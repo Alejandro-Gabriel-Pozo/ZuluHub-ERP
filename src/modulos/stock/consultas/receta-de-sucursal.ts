@@ -1,4 +1,5 @@
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
+import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import { exigirSucursal } from "../../../capacidades/permisos/alcance";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { sucursalId as aSucursalId } from "../../../primitivas/identificadores/marca";
@@ -29,6 +30,10 @@ export type RecetaDeSucursal = Readonly<{
   origenNumero: number | null;
   /** Rige una propia y la central tiene una versión más nueva que aquella de la que nació. */
   centralCambio: boolean;
+  /** Con `composiciones.editar` y alcance sobre TODAS las sucursales: puede guardar la receta de la central. Es solo la ayuda que decide qué botones se ofrecen: guardar vuelve a pasar por el guard. */
+  puedeEditarLaCentral: boolean;
+  /** Con `composiciones.editar` (la sucursal ya está en su alcance): puede guardar la propia de esta sucursal y volver a la central. Ayuda para los botones; el guard decide al guardar. */
+  puedeEditarLaPropia: boolean;
   /** La ficha de la versión que rige (con costos solo con `costos.ver`, calculados con la receta de esta sucursal); `null` si no hay receta que rija (nunca tuvo o la central la retiró). */
   ficha: FichaDeReceta | null;
 }>;
@@ -70,11 +75,21 @@ export function armarConsultaDeRecetaDeSucursal(leer: Lector, reglas: ReglasDeEm
           producto.id,
           sucursal,
         );
+        const edita = (
+          await exigirAccion(reglas, "composiciones.editar", () =>
+            tx.autorizacion.delActor(contexto),
+          )
+        ).ok;
+        const permisos = {
+          puedeEditarLaCentral: edita && alcance === "TODAS",
+          puedeEditarLaPropia: edita,
+        };
         const ultimaCentral = central?.numero ?? 0;
         const rigePropia = propia !== null && propia.componentes.length > 0;
         const version = rigePropia ? propia : central;
         const base = {
           producto: datos,
+          ...permisos,
           ultimaCentral,
           ultimaPropia: propia?.numero ?? 0,
         };

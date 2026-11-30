@@ -1,7 +1,11 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import type { ErrorPublico, Respuesta } from "../../../src/capacidades/experiencia/respuesta";
+import {
+  errorDeCodigo,
+  type ErrorPublico,
+  type Respuesta,
+} from "../../../src/capacidades/experiencia/respuesta";
 import {
   leerElFormularioDeReceta,
   type EntradaDeLaListaDeRecetas,
@@ -24,6 +28,11 @@ import type {
   RecetaDeProducto,
   RecetaDeSucursal,
 } from "../../../src/modulos/stock/publico";
+import {
+  guardarLaRecetaPropia,
+  volverALaCentralDeLaReceta,
+  type DependenciasDeRecetasPropiasWeb,
+} from "../../../src/composicion/recetas-propias-web";
 import {
   verLaRecetaDeLaSucursal,
   type DependenciasDeRecetaDeSucursalWeb,
@@ -55,6 +64,11 @@ const dependencias: DependenciasDeRecetasWeb = {
 
 const dependenciasDeLaSucursal: DependenciasDeRecetaDeSucursalWeb = {
   consultas: web.consultasDeStock,
+  respuesta: dependenciasDeSesion.respuesta,
+};
+
+const dependenciasPropias: DependenciasDeRecetasPropiasWeb = {
+  casosDeUso: web.casosDeUsoDeStock,
   respuesta: dependenciasDeSesion.respuesta,
 };
 
@@ -160,6 +174,84 @@ export async function confirmarLaReceta(
 ): Promise<ResultadoDeLaConfirmacion> {
   const respuesta = await conLaEmpresa((contexto) =>
     verLaConfirmacionDeLaReceta(dependencias, contexto, pedidoDe(ligado, datos)),
+  );
+  return respuesta.ok ? { error: null, vista: respuesta.dato } : { error: respuesta.error };
+}
+
+/**
+ * Receta propia por sucursal. La sucursal NO viaja en lo que liga la página: se resuelve acá, en el servidor, en el momento de actuar (la elegida y validada contra las que la persona puede elegir);
+ * sin ninguna que rija, el genérico y no se escribe nada. Lo que liga la página es lo que la persona VIO: la última versión propia (`versionEsperada`) y la de la central de la que parte (`origenNumero`).
+ */
+export type LigadoDeLaRecetaPropia = Readonly<{
+  productoId: string;
+  versionEsperada: number;
+  origenNumero: number;
+  unidades: Readonly<Record<string, string>>;
+}>;
+
+const SIN_SUCURSAL = errorDeCodigo("RECETA_ACCION_NO_PERMITIDA");
+
+/** Guarda la receta propia de la sucursal de trabajo; si sale bien, vuelve a la ficha (que ahora dice «Receta propia de esta sucursal»). */
+export async function guardarLaRecetaPropiaDelFormulario(
+  ligado: LigadoDeLaRecetaPropia,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  const respuesta = await conLaEmpresa(
+    async (contexto): ReturnType<typeof guardarLaRecetaPropia> => {
+      const sucursal = await sucursalDelPedido(contexto);
+      if (!sucursal.ok) return sucursal;
+      if (sucursal.dato.efectiva === "") return { ok: false, error: SIN_SUCURSAL };
+      return guardarLaRecetaPropia(dependenciasPropias, contexto, pedidoDe(ligado, datos), {
+        sucursalId: sucursal.dato.efectiva,
+        origenNumero: ligado.origenNumero,
+      });
+    },
+  );
+  revalidatePath(RUTA_DE_RECETAS);
+  if (!respuesta.ok) return { error: respuesta.error };
+  revalidatePath(rutaDeLaReceta(respuesta.dato.productoId));
+  redirect(rutaDeLaReceta(respuesta.dato.productoId));
+}
+
+/** La sucursal de trabajo vuelve a la receta de la central. */
+export async function volverALaCentralDeLaSucursal(
+  ligado: Readonly<{ productoId: string; versionEsperada: number }>,
+): Promise<ResultadoDeAccion> {
+  const respuesta = await conLaEmpresa(
+    async (contexto): ReturnType<typeof volverALaCentralDeLaReceta> => {
+      const sucursal = await sucursalDelPedido(contexto);
+      if (!sucursal.ok) return sucursal;
+      if (sucursal.dato.efectiva === "") return { ok: false, error: SIN_SUCURSAL };
+      return volverALaCentralDeLaReceta(dependenciasPropias, contexto, {
+        productoId: ligado.productoId,
+        sucursalId: sucursal.dato.efectiva,
+        versionEsperada: ligado.versionEsperada,
+      });
+    },
+  );
+  revalidatePath(RUTA_DE_RECETAS);
+  if (!respuesta.ok) return { error: respuesta.error };
+  revalidatePath(rutaDeLaReceta(respuesta.dato.productoId));
+  redirect(rutaDeLaReceta(respuesta.dato.productoId));
+}
+
+/** La confirmación de la propia: el costo se calcula con lo que rige en la sucursal de trabajo (sin sucursal que rija, el genérico). */
+export async function confirmarLaRecetaPropia(
+  ligado: LigadoDeLaRecetaPropia,
+  datos: FormData,
+): Promise<ResultadoDeLaConfirmacion> {
+  const respuesta = await conLaEmpresa(
+    async (contexto): ReturnType<typeof verLaConfirmacionDeLaReceta> => {
+      const sucursal = await sucursalDelPedido(contexto);
+      if (!sucursal.ok) return sucursal;
+      if (sucursal.dato.efectiva === "") return { ok: false, error: SIN_SUCURSAL };
+      return verLaConfirmacionDeLaReceta(
+        dependencias,
+        contexto,
+        pedidoDe(ligado, datos),
+        sucursal.dato.efectiva,
+      );
+    },
   );
   return respuesta.ok ? { error: null, vista: respuesta.dato } : { error: respuesta.error };
 }
