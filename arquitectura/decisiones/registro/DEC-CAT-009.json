@@ -4,7 +4,7 @@
   "quien": "sesión",
   "tipo": "CLIENTE",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "Ficha de la familia con sus productos (agregar y quitar) y los interruptores Agrupar en la carta y Agrupar en el POS. Textos nuevos de la maqueta familias.html: cinco etiquetas; el resto reusa texto aprobado.",
-  "que_cambia": "Pantalla nueva sobre editarFamilia, agregarProductoAFamilia y quitarProductoDeFamilia ya existentes (productos.ver para ver, productos.editar para cambiar); sin migración ni permiso nuevo. Quitar pide confirmación como la maqueta. SUPUESTO: sin precios, vista previa ni Aplicar el precio por medida (otra pieza); un producto de otra familia da el mensaje genérico.",
+  "decision": "Ficha de la familia con sus productos (agregar y quitar) y los interruptores «Agrupar en la carta» y «Agrupar en el POS». Cinco textos nuevos de la maqueta familias.html; el resto reusa lo aprobado.",
+  "que_cambia": "Pantalla nueva sobre casos de uso ya existentes; sin migración ni permiso nuevo. Quitar pide confirmación como la maqueta. SUPUESTO: sin precios ni vista previa; un producto de otra familia da el genérico.",
   "donde": "PantallaDeLaFamilia.tsx; modelo-de-familia.ts; textos-de-familias.ts; maqueta familias.html (12/11/2026); inventario por delegación (decisiones-del-dueno-2026-11.md, fila 173)"
 }
