@@ -143,6 +143,8 @@ export type ComposicionGuardada = Readonly<{
   creadaEn: Date;
   /** E6 (0032): los pasos de la ficha de cocina, o `null`. */
   pasos: string | null;
+  /** Receta propia por sucursal (0116): la sucursal dueña de la versión, o `null` si es de la central (la de la empresa). */
+  sucursalId: string | null;
   componentes: readonly ComponenteGuardado[];
 }>;
 

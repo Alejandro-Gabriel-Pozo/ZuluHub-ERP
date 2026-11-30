@@ -17,7 +17,7 @@ import {
 import type { Transacciones } from "../../src/puertos/transacciones";
 import { productoDeBase } from "./catalogo-apoyo";
 import type { TxDePrueba } from "./entorno";
-import { articuloDeBase, depositoDeBase, existenciaDe } from "./stock-apoyo";
+import { articuloDeBase, depositoDeBase } from "./stock-apoyo";
 import {
   montarVentas,
   nuevoId,
@@ -27,7 +27,7 @@ import {
 } from "./ventas-apoyo";
 
 /**
- * Receta propia por sucursal, T2: las lecturas de hoy (lista, ficha, versiones, ficha de cocina, guardar, la explosión de la venta y los ciclos) siguen siendo de la receta de la CENTRAL aunque en la base
+ * Receta propia por sucursal, T2: las lecturas de hoy (lista, ficha, versiones, ficha de cocina y guardar) siguen siendo de la receta de la CENTRAL aunque en la base
  * haya recetas propias de la sucursal. Las propias se insertan con SQL del dueño de la base: ningún camino de la aplicación puede escribirlas todavía (la migración no da permiso sobre las columnas nuevas).
  * Previene: la primera propia con un número más alto se leería como «la vigente de la empresa» y filtraría a toda la empresa.
  */
@@ -132,7 +132,6 @@ describe.skipIf(base === null)("las lecturas de recetas ignoran las recetas prop
     }
     return { e, dep, harina, queso, plato };
   };
-  const existencia = (dep: string, articulo: string) => existenciaDe(m.dueno, dep, articulo);
 
   it("la lista, la ficha, las versiones y la ficha de cocina muestran la central (versión 1), no la propia (versión 2)", async () => {
     const { e, plato, harina } = await escenario();
@@ -176,30 +175,6 @@ describe.skipIf(base === null)("las lecturas de recetas ignoran las recetas prop
       ["propia", 2],
     ]);
     expect(queso.articulo).not.toBe(harina.articulo);
-  });
-
-  it("la venta en la sucursal con propias descuenta la receta de la CENTRAL (harina) y no la propia (queso); se anuló nada y la línea explica de qué versión salió", async () => {
-    const { e, dep, harina, queso, plato } = await escenario();
-    const cuenta = nuevoId();
-    valorDe(await m.casos.abrirCuenta(e.gerente, { cuentaId: cuenta, sucursalId: e.sucursal }));
-    valorDe(
-      await m.casos.agregarLinea(e.gerente, {
-        cuentaId: cuenta,
-        lineaId: nuevoId(),
-        productoId: plato,
-        opcionIds: [],
-        cantidad: "3",
-      }),
-    );
-    valorDe(await m.casos.cerrarCuenta(e.gerente, { cuentaId: cuenta, ejemplarId: nuevoId() }));
-    expect(await existencia(dep, harina.articulo)).toBe("9.7000");
-    expect(await existencia(dep, queso.articulo)).toBe("10.0000");
-    const sellada = await m.filas<{ sucursal_id: string | null; numero: number }>(
-      `select c.sucursal_id, c.numero from renglon_de_movimiento r join composicion c on c.id = r.composicion_id and c.empresa_id = r.empresa_id
-        where r.empresa_id = $1 and r.articulo_id = (select id from articulo_de_stock where producto_id = $2 and empresa_id = $1)`,
-      [e.empresa, harina.producto],
-    );
-    expect(sellada.filter((f) => f.sucursal_id === null && f.numero === 1)).toHaveLength(1);
   });
 
   it("una receta propia de otra empresa tampoco se mezcla: la lista de una empresa no ve las propias de otra", async () => {

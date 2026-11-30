@@ -19,6 +19,14 @@
     "apps/web/**/*.tsx",
     "apps/plataforma/**/*.tsx"
   ],
+  "test/arquitectura/funciones-con-pantalla-apoyo.ts": [
+    "apps/web/app/**/page.tsx",
+    "apps/plataforma/app/**/page.tsx"
+  ],
+  "test/arquitectura/funciones-con-pantalla.test.ts": [
+    "apps/web/app/**/page.tsx",
+    "apps/plataforma/app/**/page.tsx"
+  ],
   "test/arquitectura/fuente-unica-limites-de-division.test.ts": ["apps/**"],
   "test/arquitectura/fuente-unica.test.ts": ["apps/**"],
   "test/arquitectura/grafo-lectores.ts": ["apps/**"],

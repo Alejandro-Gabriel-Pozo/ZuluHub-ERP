@@ -63,6 +63,8 @@ export type StockDeVentas<Tx = never> = Readonly<{
     tx: Tx,
     contexto: ContextoOperativo,
     productoIds: readonly string[],
+    /** La sucursal de la cuenta: rige su receta propia si la tiene (0116); ausente = la central. */
+    sucursalId?: string,
   ): Promise<ReadonlyMap<string, Readonly<{ controla: boolean }>>>;
   /** El depósito de venta activo de la sucursal, o `null` si no hay. */
   depositoDeVenta(

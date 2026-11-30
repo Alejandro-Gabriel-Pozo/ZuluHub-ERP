@@ -224,9 +224,14 @@ export async function agregarLineaEnTx(
   const controlaStock =
     ventaOpciones.stock === undefined
       ? false
-      : (await ventaOpciones.stock.controla(tx, contexto, [instantanea.productoId])).get(
-          instantanea.productoId,
-        )?.controla === true;
+      : (
+          await ventaOpciones.stock.controla(
+            tx,
+            contexto,
+            [instantanea.productoId],
+            cuenta.sucursalId,
+          )
+        ).get(instantanea.productoId)?.controla === true;
 
   const posicion = await tx.cuentas.reservarPosicion(empresaId, cuenta.id);
   if (posicion === null) return err("CUENTA_NO_ABIERTA");
