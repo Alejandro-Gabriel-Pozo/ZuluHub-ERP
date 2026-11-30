@@ -10,9 +10,6 @@ import { rutaDeAgregarAFamilia, rutaDeLaFamilia } from "./modelo-de-familias";
  * algo sale solo si la persona puede editar productos (la ayuda que apaga el botón; el guard decide): sin permiso «Guardar» y «Quitar» salen apagados y «Agregar producto» no se ofrece.
  */
 
-/** El nombre con el que viaja el producto elegido en «Agregar producto» (igual que en las secciones). */
-export const CAMPO_DE_AGREGAR_A_FAMILIA = "agregar";
-
 /** Lo que entrega el servidor (`src/composicion/miembros-de-familia-web.ts`, que la interfaz no importa: las apps entran por `apps/web/servidor`). Misma forma, declarada acá por lo que la pantalla usa. */
 export type FamiliaParaLaPantalla = Readonly<{
   id: string;
@@ -103,7 +100,7 @@ export function armarLaFichaDeFamilia(
   };
 }
 
-export type FilaDeCandidatoDeFamilia = Readonly<{
+type FilaDeCandidatoDeFamilia = Readonly<{
   id: string;
   nombre: string;
   /** «Falta completar» si no se puede elegir; vacío si se puede. */
