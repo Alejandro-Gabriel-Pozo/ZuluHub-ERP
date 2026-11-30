@@ -167,7 +167,7 @@ export function PlantillaLibro({
           <CabeceraDeLaCarta vista={vista} />
           <div className={estilos["portada"]}>
             <ControlDeLetra paso={paso} alElegir={alElegirLetra} textos={textos} />
-            <p className={estilos["desliza"]}>{textos.libroDesliza}</p>
+            <p className={estilos["desliza"]}>{vista.mensajeDePortada ?? textos.libroDesliza}</p>
             <Boton variante="secundaria" alTocar={alVerComoLista}>
               {textos.libroVerComoLista}
             </Boton>
