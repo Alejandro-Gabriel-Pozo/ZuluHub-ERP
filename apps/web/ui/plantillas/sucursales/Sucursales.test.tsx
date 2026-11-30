@@ -60,10 +60,9 @@ describe("PantallaDeListaDeSucursales", () => {
       ),
     );
     expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
-    const nombres = page
-      .getByRole("listitem")
-      .elements()
-      .map((li) => li.querySelector("span")?.textContent);
+    const nombres = [...document.querySelectorAll("main li")].map(
+      (li) => li.querySelector("span")?.textContent,
+    );
     expect(nombres).toEqual(["Casa Central", "Centro", "Antigua"]);
     expect(page.getByText("Desactivado").elements()).toHaveLength(1);
     expect(page.getByRole("button", { name: "Desactivar" }).elements()).toHaveLength(2);
