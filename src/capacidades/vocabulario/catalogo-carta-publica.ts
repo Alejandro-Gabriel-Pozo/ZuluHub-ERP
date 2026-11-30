@@ -87,4 +87,25 @@ export const TEXTOS_DE_CARTA_PUBLICA = {
     usos: [USO_EN_EL_LIBRO],
     fuente: { decision: "DEC-CAT-003" },
   },
+  // Modelo de la carta (DEC-CAT-004): el dueño pidió el selector Lista/Libro el 27/11/2026. «Lista» y «Libro» son de `portal-de-la-empresa.html` (aprobados); «Modelo» es propuesta aceptada por delegación (fila 173).
+  "catalogo.carta.mensaje_de_portada": {
+    porDefecto: "Mensaje de portada",
+    usos: [{ como: "DATO", dato: "mensaje-de-portada-de-la-carta" }],
+    fuente: { decision: "DEC-CAT-004" },
+  },
+  "catalogo.carta.modelo": {
+    porDefecto: "Modelo",
+    usos: [{ como: "DATO", dato: "modelo-de-la-carta" }],
+    fuente: { decision: "DEC-CAT-004" },
+  },
+  "catalogo.carta.modelo_lista": {
+    porDefecto: "Lista",
+    usos: [{ como: "DATO", dato: "modelo-de-la-carta" }],
+    fuente: { decision: "DEC-CAT-004" },
+  },
+  "catalogo.carta.modelo_libro": {
+    porDefecto: "Libro",
+    usos: [{ como: "DATO", dato: "modelo-de-la-carta" }],
+    fuente: { decision: "DEC-CAT-004" },
+  },
 } as const;

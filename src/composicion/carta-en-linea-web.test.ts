@@ -119,7 +119,7 @@ describe("verLaCartaEnLinea: dirección propia (DEC-0913)", () => {
 });
 
 describe("verLaCartaEnLinea", () => {
-  it("trae la carta sin el código ni el mensaje, la dirección, un QR que no lleva el texto de la dirección y la cuenta de productos", async () => {
+  it("trae la carta con su mensaje de portada pero sin el código, la dirección, un QR que no lleva el texto de la dirección y la cuenta de productos", async () => {
     const { d } = montar();
     const r = await verLaCartaEnLinea(d, contexto, {
       sucursalId: SUCURSAL,
@@ -132,6 +132,8 @@ describe("verLaCartaEnLinea", () => {
       nombre: "Parador",
       rubro: "Parrilla",
       lugar: null,
+      mensajeDePortada: "Desliza para ver el menú",
+      modelo: "LISTA",
       estado: "FUERA_DE_LINEA",
       version: 3,
       cara: "BOLICHE",
@@ -143,7 +145,7 @@ describe("verLaCartaEnLinea", () => {
     expect(r.dato.qrSvg).not.toContain(CODIGO);
     expect(r.dato.salen).toBe(12);
     expect(r.dato.faltan).toEqual({ sinPrecio: 4, sinSeccion: 3, desactivados: 1, ocultos: 2 });
-    expect(JSON.stringify(r)).not.toContain("Desliza");
+    expect(JSON.stringify(r.dato.carta)).not.toContain(CODIGO);
   });
 
   it("sin carta: sin dirección ni QR, pero con la cuenta; sin host: la dirección es el camino y no hay QR", async () => {
@@ -221,7 +223,7 @@ describe("guardarLaCartaEnLinea", () => {
     });
   });
 
-  it("la identidad del pedido reemplaza a la vigente: la cara, la paleta o «otro» color y el logo como PARTES; vacío es «sin elegir»; el modelo es siempre el vigente", async () => {
+  it("la identidad del pedido reemplaza a la vigente: la cara, la paleta o «otro» color y el logo como PARTES; vacío es «sin elegir»; el modelo es el del pedido o, si no lo trae, el vigente", async () => {
     const { m, d } = montar();
     await guardarLaCartaEnLinea(
       d,
@@ -236,15 +238,23 @@ describe("guardarLaCartaEnLinea", () => {
       SUCURSAL,
     );
     expect(m.llamadas[1]?.entrada).toMatchObject({
-      modelo: "LISTA",
+      modelo: "LIBRO",
       cara: "NOCHE",
       colorPropio: "#0e7490",
       logo: { ...VIGENTE.logo, idPublico: "logos/nuevo" },
     });
     await guardarLaCartaEnLinea(d, contexto, pedido({ cara: "", paleta: "", logo: "" }), SUCURSAL);
     expect(m.llamadas[3]?.entrada).toMatchObject({ cara: null, colorPropio: null, logo: null });
+    // Sin modelo en el pedido queda el vigente (otra pantalla, un reintento viejo).
+    expect(m.llamadas[3]?.entrada).toMatchObject({ modelo: "LISTA" });
     await guardarLaCartaEnLinea(d, contexto, pedido({ paleta: "#17562f" }), SUCURSAL);
     expect(m.llamadas[5]?.entrada).toMatchObject({ colorPropio: "#17562f" });
+    // El mensaje de portada: sin él en el pedido queda el vigente; el del pedido lo reemplaza y vacío lo borra.
+    expect(m.llamadas[5]?.entrada).toMatchObject({ mensajeDePortada: "Desliza para ver el menú" });
+    await guardarLaCartaEnLinea(d, contexto, pedido({ mensaje: "Bienvenidos" }), SUCURSAL);
+    expect(m.llamadas[7]?.entrada).toMatchObject({ mensajeDePortada: "Bienvenidos" });
+    await guardarLaCartaEnLinea(d, contexto, pedido({ mensaje: "" }), SUCURSAL);
+    expect(m.llamadas[9]?.entrada).toMatchObject({ mensajeDePortada: "" });
   });
 
   it("valores fuera de la lista: cara «X», color «#12345», «otro» sin color, un script en el color y un logo de otro proveedor son el genérico y no se llama a nada", async () => {
