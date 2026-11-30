@@ -98,7 +98,12 @@ describe.skipIf(base === null)("recorrido de Desactivar y Reactivar un producto"
     await iraLaListaPorElMenu();
     const fila = pagina.getByRole("link", { name: /Medialuna/ });
     await fila.waitFor();
-    await pagina.getByText("Desactivado", { exact: true }).first().waitFor();
+    // La marca está en la tarjeta del producto (el filtro de estado también tiene una opción «Desactivado», oculta).
+    await pagina
+      .locator("li")
+      .filter({ hasText: "Medialuna" })
+      .getByText("Desactivado", { exact: true })
+      .waitFor();
   });
 
   it("«Reactivar» lo devuelve: activo otra vez, la marca desaparece y queda UNA entrada de auditoría de cada cambio", async () => {
