@@ -102,6 +102,11 @@ del ingeniero. Las decisiones están en el repositorio de documentos (ADR 001 a 
   solo baja (`arquitectura/deuda/campos-sin-dato.json`), no una excepción silenciosa. Previene: la primitiva del CUIT existía y el campo de documento de
   «Emitir» no la usaba (el CUIT quedó escrito como nombre). Chequeo: `test/arquitectura/campos-con-dato.test.ts`, con una violación
   inyectada por cada caso.
+- **Registro de funciones (dueño, 27/11/2026, reglas de pantallas, regla b).** Todo caso de uso o consulta declarado (cada constante exportada `DECLARACIONES…` de `src/`) figura en `arquitectura/pantallas/funciones.json` como `CON_PANTALLA`
+  (`ruta` de una página que existe, `web:/s/app/caja`) o `SOLO_SERVIDOR` (`motivo`, `tramo` previsto y `vence` ≤ 90 días). Lo nuevo sin declarar, una ruta inexistente, un vencimiento vencido o pasado de 90 días y una declaración de algo que ya no existe fallan.
+  Lo que al activarse la regla no tenía pantalla entra como `SOLO_SERVIDOR` con `legada: true`: deuda con cuenta por área en `arquitectura/deuda/funciones-sin-pantalla.json` que es exacta y solo baja (la suma máxima está fija en la prueba).
+  Previene: servidor «hecho» sin que nadie sepa que falta la pantalla (27/11/2026: 95 funciones sin pantalla ni declaración, el portal entero sin cablear). Chequeo: `test/arquitectura/funciones-con-pantalla.test.ts`, con una violación inyectada por caso.
+  No ve: que la `ruta` declarada de verdad llame a la función (lo cubren las reglas de alcanzabilidad y de recorrido).
 - **Decisiones por familia (dueño, 25/11/2026).** Toda decisión NUEVA del registro (`arquitectura/decisiones/registro/`) lleva el código de su familia: `DEC-<FAM>-<NNN>` (p. ej. `DEC-SAL-001`),
   con el contador POR FAMILIA: la sesión dueña de la familia toma el siguiente número de SU familia, así dos PR de familias distintas nunca eligen el mismo id. Las familias son una lista
   cerrada en `arquitectura/decisiones/familias.json` (ANO, CAT, CCL, CI, COM, DOM, FIS, IDE, PRO, SAL, STK, VEN; una familia nueva se agrega ahí, en un PR); las `DEC-NNNN` anteriores al `corte`

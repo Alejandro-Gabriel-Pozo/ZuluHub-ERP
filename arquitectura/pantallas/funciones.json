@@ -1,0 +1,2161 @@
+{
+  "funciones": {
+    "caja.abrirSesion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja"
+    },
+    "caja.anularDevolucion": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "caja.anularMovimientoDeCaja": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja"
+    },
+    "caja.asegurarCajaPorDefecto": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "caja.cancelarCierre": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja"
+    },
+    "caja.cerrarSesion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja"
+    },
+    "caja.cobradoPorOrigenDeLaJornada": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "caja.cobrosDeLaJornada": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cierre-del-dia"
+    },
+    "caja.cobrosDevolublesDeUnOrigen": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "caja.conciliacionDeLaJornada": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cierre-del-dia"
+    },
+    "caja.corregirMedioDeCobro": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cierre-del-dia"
+    },
+    "caja.crearCaja": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cajas"
+    },
+    "caja.crearCuentaDeCobro": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cuentas-de-cobro"
+    },
+    "caja.crearMedioDePago": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/medios-de-pago"
+    },
+    "caja.darConformeGeneral": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cierre-del-dia"
+    },
+    "caja.declararTotal": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cierre-del-dia"
+    },
+    "caja.desactivarCaja": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cajas"
+    },
+    "caja.desactivarCuentaDeCobro": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cuentas-de-cobro"
+    },
+    "caja.desactivarMedioDePago": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/medios-de-pago"
+    },
+    "caja.devolverDinero": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "caja.editarCaja": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cajas"
+    },
+    "caja.editarCuentaDeCobro": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cuentas-de-cobro"
+    },
+    "caja.editarMedioDePago": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/medios-de-pago"
+    },
+    "caja.estadoDeLaCaja": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja"
+    },
+    "caja.fichaDeSesion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja"
+    },
+    "caja.informeDeCajaDelDia": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "caja.iniciarCierre": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja"
+    },
+    "caja.listarCajas": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cajas"
+    },
+    "caja.listarCuentasDeCobro": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cierre-del-dia"
+    },
+    "caja.listarMediosDePago": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cierre-del-dia"
+    },
+    "caja.listarSesiones": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "caja.movimientosDeSesion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja"
+    },
+    "caja.movimientosManualesDeLaJornada": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "caja.opcionesDeApertura": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "caja.prepararCierre": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja"
+    },
+    "caja.reactivarCaja": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cajas"
+    },
+    "caja.reactivarCuentaDeCobro": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cuentas-de-cobro"
+    },
+    "caja.reactivarMedioDePago": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/medios-de-pago"
+    },
+    "caja.registrarAjuste": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja"
+    },
+    "caja.registrarMovimientoManual": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja"
+    },
+    "caja.registrarSalidaDeDinero": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "caja.registrarSalidaDeDineroPorOtroMedio": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "caja.resumenDeSesion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja"
+    },
+    "caja.sesionesDeLaJornada": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "caja.ultimaSesionDeLaCaja": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja"
+    },
+    "catalogo.agregarProductoAFamilia": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "catalogo.cambiarFormaDeVenta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/planes"
+    },
+    "catalogo.cambiarPrecio": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/productos/[id]/precios"
+    },
+    "catalogo.clasificarProducto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/productos/[id]"
+    },
+    "catalogo.copiarOpciones": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/productos/[id]/opciones"
+    },
+    "catalogo.crearFamilia": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "catalogo.crearNodoDeClasificacion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/clasificacion"
+    },
+    "catalogo.crearPresentacion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/productos/[id]/compra"
+    },
+    "catalogo.crearProducto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/productos/nuevo"
+    },
+    "catalogo.crearProductoRapido": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "catalogo.crearSeccionDeCarta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/secciones"
+    },
+    "catalogo.declararCuentaDeImagen": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/carta-en-linea/cuentas-de-fotos"
+    },
+    "catalogo.desactivarNodoDeClasificacion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/clasificacion"
+    },
+    "catalogo.desactivarProducto": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "catalogo.desactivarSeccionDeCarta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/secciones"
+    },
+    "catalogo.destacarRenglon": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "catalogo.destinosParaMoverNodo": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "catalogo.editarFamilia": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "catalogo.editarOpciones": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/productos/[id]/opciones"
+    },
+    "catalogo.editarPresentacion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/productos/[id]/compra"
+    },
+    "catalogo.editarProducto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/productos/[id]"
+    },
+    "catalogo.editarSeccionDeCarta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/secciones"
+    },
+    "catalogo.guardarCartaPublica": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/carta-en-linea"
+    },
+    "catalogo.guardarConsumoDeGrupo": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/productos/[id]/opciones/[grupoId]/consumo"
+    },
+    "catalogo.listarClasificacion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/clasificacion"
+    },
+    "catalogo.listarCuentasDeImagen": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/carta-en-linea/cuentas-de-fotos"
+    },
+    "catalogo.listarFamilias": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "catalogo.listarProductos": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/productos"
+    },
+    "catalogo.listarSeccionesDeCarta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/productos/[id]"
+    },
+    "catalogo.listarSeccionesParaGestionar": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/secciones"
+    },
+    "catalogo.listarUnidades": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/productos/[id]/opciones/[grupoId]/consumo"
+    },
+    "catalogo.moverNodoDeClasificacion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/clasificacion"
+    },
+    "catalogo.ocultarProducto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/productos"
+    },
+    "catalogo.ordenarRenglonesDeSeccion": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "catalogo.preciosDelProducto": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "catalogo.productosOcultos": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/productos"
+    },
+    "catalogo.productosParaConsumo": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/productos/[id]/opciones/[grupoId]/consumo"
+    },
+    "catalogo.productosParaCopiar": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/productos/[id]/opciones"
+    },
+    "catalogo.productosParaVender": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cuenta/[mesaId]"
+    },
+    "catalogo.quitarProductoDeFamilia": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "catalogo.reactivarNodoDeClasificacion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/clasificacion"
+    },
+    "catalogo.reactivarProducto": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "catalogo.reactivarSeccionDeCarta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/secciones"
+    },
+    "catalogo.renombrarNodoDeClasificacion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/clasificacion"
+    },
+    "catalogo.reordenarSeccionesDeCarta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/secciones"
+    },
+    "catalogo.retirarCuentaDeImagen": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/carta-en-linea/cuentas-de-fotos"
+    },
+    "catalogo.verCartaPublica": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/carta-en-linea"
+    },
+    "catalogo.verClasificacionDelProducto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/clasificacion"
+    },
+    "catalogo.verFamilia": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "catalogo.verPresentacionesDelProducto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/productos/[id]/compra"
+    },
+    "catalogo.verProducto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/productos/[id]"
+    },
+    "catalogo.vistaPreviaDeCopiaDeOpciones": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/productos/[id]/opciones"
+    },
+    "cierre.cancelarAuditoria": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cierre-del-dia"
+    },
+    "cierre.cerrarJornada": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cierre-del-dia"
+    },
+    "cierre.controlesDeLaJornada": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cierre-del-dia"
+    },
+    "cierre.estadoDeJornada": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cierre-del-dia"
+    },
+    "cierre.iniciarAuditoria": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cierre-del-dia"
+    },
+    "cierre.jornadaDeHoy": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cierre-del-dia"
+    },
+    "cierre.listarJornadas": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cierre-del-dia"
+    },
+    "clientes.anonimizarParte": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "clientes.buscarPartes": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/clientes"
+    },
+    "clientes.cambiarRolesDeParte": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "clientes.crearParte": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/clientes"
+    },
+    "clientes.desactivarParte": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/clientes"
+    },
+    "clientes.desvincularContacto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/clientes"
+    },
+    "clientes.editarParte": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "clientes.editarParteConRoles": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/clientes"
+    },
+    "clientes.fichaDeParte": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/clientes"
+    },
+    "clientes.posiblesDuplicados": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/clientes/[id]"
+    },
+    "clientes.reactivarParte": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/clientes"
+    },
+    "clientes.vincularContacto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/clientes"
+    },
+    "comandas.anularItemEnviado": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/comandas"
+    },
+    "comandas.cambiarNota": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cuenta/[mesaId]"
+    },
+    "comandas.cambiarSalida": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cuenta/[mesaId]"
+    },
+    "comandas.declararResultadoDeImpresion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/comandas"
+    },
+    "comandas.desactivarImpresora": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/comandas"
+    },
+    "comandas.documentoParaImprimir": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/comandas"
+    },
+    "comandas.editarImpresora": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/comandas"
+    },
+    "comandas.enviarACocina": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cuenta/[mesaId]"
+    },
+    "comandas.enviosDeCuenta": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "comandas.fichaDeEnvio": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "comandas.impresorasDeLaSucursal": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/comandas"
+    },
+    "comandas.pedirQueSalga": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cuenta/[mesaId]"
+    },
+    "comandas.quitarSinEnviar": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/comandas"
+    },
+    "comandas.registrarImpresora": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/comandas"
+    },
+    "comandas.solicitarCopia": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/comandas"
+    },
+    "comandas.solicitarImpresion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/comandas"
+    },
+    "comandas.trabajosDeImpresion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/comandas"
+    },
+    "comandas.trabajosPendientesDeLaSucursal": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/comandas"
+    },
+    "composicion.cargoACobrarDelCliente": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cuenta-corriente/[parteId]/cobrar"
+    },
+    "composicion.cuentaDelProveedor": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "La usa solo código de servidor (ruta de API, trabajo programado o composición): ninguna página la alcanza al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "composicion.nombreDeLaSucursal": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cuentas-de-cobro"
+    },
+    "composicion.saldoDelClienteACuenta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cuenta-corriente/[parteId]/cobrar"
+    },
+    "composicion.ticketACobrar": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cuenta-corriente/[parteId]/cobrar"
+    },
+    "compras.agregarComprobante": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/proveedores/[id]"
+    },
+    "compras.agregarPuntoDeVenta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/proveedores/[id]"
+    },
+    "compras.anularCompra": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/[id]/corregir/[linea]"
+    },
+    "compras.anularConciliacion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/[id]/cambiar-comprobante"
+    },
+    "compras.anularDevolucion": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "compras.anularFactura": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "compras.anularNotaDeCredito": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/facturas/[id]/notas"
+    },
+    "compras.anularNotaDeDebito": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/facturas/[id]/notas"
+    },
+    "compras.anularOrden": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/produccion"
+    },
+    "compras.anularPago": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/[id]"
+    },
+    "compras.anularRecepcionPendiente": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/recepciones"
+    },
+    "compras.cambiarElComprobanteDeLaCompra": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/[id]/cambiar-comprobante"
+    },
+    "compras.cerrarOrden": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/produccion"
+    },
+    "compras.comprasSinPrecio": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "compras.comprobantesDelProveedor": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/proveedores/[id]"
+    },
+    "compras.conciliacionesDeFactura": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/facturas"
+    },
+    "compras.conciliarFactura": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/facturas"
+    },
+    "compras.configurarCompras": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/nivel"
+    },
+    "compras.configurarTolerancias": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "compras.confirmarRecepcion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/recepciones"
+    },
+    "compras.corregirCompra": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/[id]/corregir/[linea]"
+    },
+    "compras.corregirLoRecibido": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/recepciones"
+    },
+    "compras.cotizarCompra": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/nueva"
+    },
+    "compras.cotizarFactura": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/[id]/cambiar-comprobante"
+    },
+    "compras.crearOrden": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "compras.declararPago": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/[id]/pago"
+    },
+    "compras.dejarDeUsarComprobante": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/proveedores/[id]"
+    },
+    "compras.dejarDeUsarPuntoDeVenta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/proveedores/[id]"
+    },
+    "compras.devolverAlProveedor": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "compras.editarOrden": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "compras.exportarCompras": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "La usa solo código de servidor (ruta de API, trabajo programado o composición): ninguna página la alcanza al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "compras.fichaDeCompra": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras"
+    },
+    "compras.fichaDeFacturaSeparada": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/facturas"
+    },
+    "compras.fichaDeRecepcionSeparada": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/recepciones"
+    },
+    "compras.fichaDelProveedorParaCompras": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/proveedores/[id]"
+    },
+    "compras.listarCompras": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras"
+    },
+    "compras.listarDevoluciones": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "compras.listarDiferencias": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "compras.listarFacturasSeparadas": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/facturas"
+    },
+    "compras.listarNotasDeCredito": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "compras.listarNotasDeDebito": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "compras.listarOrdenes": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/produccion"
+    },
+    "compras.listarRecepcionesSeparadas": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/recepciones"
+    },
+    "compras.nivelDeCompras": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/nivel"
+    },
+    "compras.nivelParaComprar": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/nueva"
+    },
+    "compras.notasDeLaFactura": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/facturas/[id]/notas"
+    },
+    "compras.obtenerDevolucion": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "compras.obtenerNotaDeCredito": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "compras.obtenerNotaDeDebito": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "compras.obtenerOrden": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "compras.obtenerTolerancias": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "compras.pedirComprobante": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/proveedores/[id]"
+    },
+    "compras.pedirOrden": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "compras.pedirPuntoDeVenta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/proveedores/[id]"
+    },
+    "compras.productosParaComprar": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/[id]/cambiar-comprobante"
+    },
+    "compras.proponerConciliacion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/facturas"
+    },
+    "compras.proveedoresDelProducto": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "compras.queHayQueDeshacerAntes": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/[id]/cambiar-comprobante"
+    },
+    "compras.queHayQueDeshacerAntesDeCambiarElComprobante": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/[id]/cambiar-comprobante"
+    },
+    "compras.reemplazarFactura": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/[id]/cambiar-comprobante"
+    },
+    "compras.registrarCompra": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/[id]/cambiar-comprobante"
+    },
+    "compras.registrarCompraConFactura": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/nueva"
+    },
+    "compras.registrarFactura": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/facturas"
+    },
+    "compras.registrarNotaDeCredito": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/facturas/[id]/notas/nueva"
+    },
+    "compras.registrarNotaDeDebito": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/facturas/[id]/notas"
+    },
+    "compras.registrarRecepcion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/recepciones"
+    },
+    "compras.resolverDiferencia": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "compras.resolverPedido": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/proveedores/[id]"
+    },
+    "compras.tomarElCosto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/facturas/[id]"
+    },
+    "cuenta_corriente.anularCargoDeVentaEnTx": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "La usa solo código de servidor (ruta de API, trabajo programado o composición): ninguna página la alcanza al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "cuenta_corriente.anularCobranzaDeVentaEnTx": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "La usa solo código de servidor (ruta de API, trabajo programado o composición): ninguna página la alcanza al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "cuenta_corriente.aprobarExcesoEnTx": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "cuenta_corriente.cambiarCondicionesDeLaCuenta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cuenta-corriente"
+    },
+    "cuenta_corriente.cargarVentaEnTx": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "La usa solo código de servidor (ruta de API, trabajo programado o composición): ninguna página la alcanza al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "cuenta_corriente.cobrarVentaEnTx": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "La usa solo código de servidor (ruta de API, trabajo programado o composición): ninguna página la alcanza al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "cuenta_corriente.exportarCuentaCorriente": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "La usa solo código de servidor (ruta de API, trabajo programado o composición): ninguna página la alcanza al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "cuenta_corriente.habilitarCuentaDelCliente": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cuenta-corriente"
+    },
+    "cuenta_corriente.listarClientesConCuenta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cuenta-corriente"
+    },
+    "cuenta_corriente.listarClientesParaVender": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
+    },
+    "cuenta_corriente.listarClientesSinCuenta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cuenta-corriente"
+    },
+    "cuenta_corriente.reactivarCuentaDelCliente": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cuenta-corriente"
+    },
+    "cuenta_corriente.suspenderCuentaDelCliente": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cuenta-corriente"
+    },
+    "cuenta_corriente.verClienteParaVender": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
+    },
+    "cuenta_corriente.verCuentaDelCliente": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "cuenta_corriente.verEstadoDeCuenta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cuenta-corriente"
+    },
+    "empresas.crearSucursal": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/cuenta/sucursales"
+    },
+    "empresas.desactivarSucursal": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "empresas.editarSucursal": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/cuenta/contacto-de-la-sucursal"
+    },
+    "empresas.fichaDeSucursal": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/cuenta/contacto-de-la-sucursal"
+    },
+    "empresas.listarSucursales": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/carta-en-linea"
+    },
+    "empresas.permisosDelActor": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app"
+    },
+    "empresas.planYModulos": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "empresas.reactivarSucursal": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "empresas.sucursalesElegibles": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app"
+    },
+    "fiscal.activarPuntoDeVenta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/configuracion-fiscal"
+    },
+    "fiscal.cambiarAmbienteDePuntoDeVenta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/facturacion/comprobantes"
+    },
+    "fiscal.cargarCertificado": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/configuracion-fiscal/certificado-de-arca"
+    },
+    "fiscal.cerrarReservaDeNumero": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "fiscal.comprobanteVigenteDeUnOrigen": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "fiscal.confirmarDatosFiscales": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/configuracion-fiscal"
+    },
+    "fiscal.confirmarReglaDeEmisor": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "fiscal.crearPuntoDeVenta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/configuracion-fiscal"
+    },
+    "fiscal.datosFiscalesDelEmisor": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/configuracion-fiscal"
+    },
+    "fiscal.desactivarPuntoDeVenta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/configuracion-fiscal"
+    },
+    "fiscal.descartarComprobante": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/facturacion/comprobantes"
+    },
+    "fiscal.discriminaIvaAlEmitir": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/facturacion/comprobantes"
+    },
+    "fiscal.editarPuntoDeVenta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/configuracion-fiscal"
+    },
+    "fiscal.emitirComprobanteManual": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app"
+    },
+    "fiscal.emitirFacturaDeOrigen": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "fiscal.emitirNotaDeCredito": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/facturacion/comprobantes"
+    },
+    "fiscal.emitirNotaDeDebito": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/facturacion/comprobantes"
+    },
+    "fiscal.empezarCorreccionDeDatosFiscales": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/configuracion-fiscal"
+    },
+    "fiscal.estadoDeCertificados": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/configuracion-fiscal/certificado-de-arca"
+    },
+    "fiscal.estadoDeLaConfiguracionFiscal": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app"
+    },
+    "fiscal.generarPedidoDeCertificado": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/configuracion-fiscal/certificado-de-arca"
+    },
+    "fiscal.guardarBorradorDeDatosFiscales": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/configuracion-fiscal"
+    },
+    "fiscal.listarComprobantes": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/facturacion/comprobantes"
+    },
+    "fiscal.listarPuntosDeVentaDeLaSucursal": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/facturacion/comprobantes"
+    },
+    "fiscal.listarPuntosDeVentaParaEmitir": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/facturacion/comprobantes"
+    },
+    "fiscal.modeloDeImpresion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/facturacion/comprobantes"
+    },
+    "fiscal.puntosDeVentaDelEmisor": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/configuracion-fiscal"
+    },
+    "fiscal.reconciliarComprobantes": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "La usa solo código de servidor (ruta de API, trabajo programado o composición): ninguna página la alcanza al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "fiscal.reconciliarSerie": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "fiscal.reconciliarSeriesVencidas": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "fiscal.reintentarComprobante": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/facturacion/comprobantes"
+    },
+    "fiscal.reservarNumeroDeComprobante": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "La usa solo código de servidor (ruta de API, trabajo programado o composición): ninguna página la alcanza al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "fiscal.resincronizarSerie": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/facturacion/comprobantes"
+    },
+    "fiscal.validarComprobante": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja"
+    },
+    "fiscal.verComprobante": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/facturacion/comprobantes"
+    },
+    "fiscal.vigenciaDeComprobantes": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "grupo.listarEmpresasDelGrupo": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "La usa solo código de servidor (ruta de API, trabajo programado o composición): ninguna página la alcanza al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "identidad.accionesParaElegir": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/cuenta/roles"
+    },
+    "identidad.aceptarInvitacion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/carta-en-linea"
+    },
+    "identidad.aceptarTraspaso": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "identidad.apagarMembresia": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/cuenta/usuarios"
+    },
+    "identidad.archivarRol": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/cuenta/roles"
+    },
+    "identidad.asignarRol": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/cuenta/roles"
+    },
+    "identidad.asignarSucursales": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/cuenta/usuarios"
+    },
+    "identidad.cancelarTraspaso": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "identidad.crearRol": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/cuenta/roles"
+    },
+    "identidad.editarRol": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/cuenta/roles"
+    },
+    "identidad.historialDelRol": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/cuenta/roles"
+    },
+    "identidad.invitarUsuario": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/cuenta/contacto-de-la-sucursal"
+    },
+    "identidad.listarInvitacionesPendientes": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/cuenta/usuarios"
+    },
+    "identidad.listarMiembros": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/cuenta/usuarios"
+    },
+    "identidad.listarRoles": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/cuenta/roles"
+    },
+    "identidad.personasParaMostrar": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cierre-del-dia"
+    },
+    "identidad.proponerTraspaso": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "identidad.rechazarTraspaso": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "identidad.reenviarInvitacion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/cuenta/usuarios"
+    },
+    "identidad.revocarInvitacion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/cuenta/usuarios"
+    },
+    "identidad.rolesAsignables": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/cuenta/roles"
+    },
+    "identidad.traspasoEnCurso": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "identidad.verRol": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/cuenta/roles"
+    },
+    "plataforma.activarDominio": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/dominios"
+    },
+    "plataforma.activarModuloDeEmpresa": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/"
+    },
+    "plataforma.agregarDominio": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/"
+    },
+    "plataforma.agregarValorDeLista": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/"
+    },
+    "plataforma.ajustarPerilla": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/"
+    },
+    "plataforma.altaDeEmpresa": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/"
+    },
+    "plataforma.arrepentirCambioDePlan": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/empresas/[id]/plan"
+    },
+    "plataforma.asignarPlan": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/dominios"
+    },
+    "plataforma.buscarReferencia": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/"
+    },
+    "plataforma.cancelarAlta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/"
+    },
+    "plataforma.cancelarAltasVencidas": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/"
+    },
+    "plataforma.catalogoDePerillas": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/planes"
+    },
+    "plataforma.catalogosDeMarca": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/submarcas"
+    },
+    "plataforma.condicionesDeCambioDePlan": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/empresas/[id]/plan"
+    },
+    "plataforma.confirmarVersionDeMarca": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/submarcas"
+    },
+    "plataforma.consultarAuditoria": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/empresas/[id]/plan"
+    },
+    "plataforma.corregirNombreDeValor": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/"
+    },
+    "plataforma.crearMarca": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/"
+    },
+    "plataforma.crearPlan": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/planes"
+    },
+    "plataforma.definirPoliticaDeCambioDePlan": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/politica-de-plan"
+    },
+    "plataforma.derechosDeUsoDeEmpresa": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/empresas/[id]/plan"
+    },
+    "plataforma.desactivarDominio": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/dominios"
+    },
+    "plataforma.desactivarModuloDeEmpresa": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/"
+    },
+    "plataforma.desactivarValorDeLista": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/"
+    },
+    "plataforma.diferenciaEntreVersiones": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/planes/[id]/borrador"
+    },
+    "plataforma.explicarPorQue": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/"
+    },
+    "plataforma.fichaDeMarca": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/submarcas"
+    },
+    "plataforma.fichaDePlan": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/planes"
+    },
+    "plataforma.guardarBorradorDeMarca": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/submarcas"
+    },
+    "plataforma.guardarBorradorDePlan": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/planes"
+    },
+    "plataforma.listarAltasPendientes": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/empresas/[id]/plan"
+    },
+    "plataforma.listarDominios": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/dominios"
+    },
+    "plataforma.listarEmpresas": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/dominios"
+    },
+    "plataforma.listarInvitaciones": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/empresas/[id]/plan"
+    },
+    "plataforma.listarMarcas": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/empresas"
+    },
+    "plataforma.listarPlanes": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/empresas"
+    },
+    "plataforma.listarTenants": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/empresas/[id]/plan"
+    },
+    "plataforma.listarTrabajosFallidos": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/empresas/[id]/plan"
+    },
+    "plataforma.listarValoresDeLista": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/listas"
+    },
+    "plataforma.marcasParaElAlta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/empresas"
+    },
+    "plataforma.migrarTenantsDeVersion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/submarcas"
+    },
+    "plataforma.planDelTenant": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/empresas/[id]/plan"
+    },
+    "plataforma.publicarVersionDePlan": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/planes"
+    },
+    "plataforma.reactivarEmpresa": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "plataforma.reactivarPersona": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "plataforma.reactivarTenant": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "plataforma.reactivarValorDeLista": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/"
+    },
+    "plataforma.reenviarInvitacionDelAlta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/"
+    },
+    "plataforma.registrarReferenciaDeError": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/"
+    },
+    "plataforma.retirarDominio": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/dominios"
+    },
+    "plataforma.revocarInvitacionDelAlta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/"
+    },
+    "plataforma.suspenderEmpresa": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "plataforma.suspenderPersona": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/"
+    },
+    "plataforma.suspenderTenant": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "plataforma.tenantsConLaVersion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/planes"
+    },
+    "plataforma.verConfiguracion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/"
+    },
+    "plataforma.verPoliticaDeCambioDePlan": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/politica-de-plan"
+    },
+    "plataforma.verificarDominio": {
+      "estado": "CON_PANTALLA",
+      "ruta": "plataforma:/dominios"
+    },
+    "portal.guardarPortalDeLaVidriera": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "portal.verPortalDeLaVidriera": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "produccion.abrirOrden": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/produccion"
+    },
+    "produccion.anularOrden": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/produccion"
+    },
+    "produccion.cancelarOrden": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/produccion"
+    },
+    "produccion.cerrarOrden": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/produccion"
+    },
+    "produccion.fichaDeOrden": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/produccion"
+    },
+    "produccion.listarOrdenes": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/produccion"
+    },
+    "salon.agregarAlPedido": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon"
+    },
+    "salon.anularItemEnviado": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/comandas"
+    },
+    "salon.cambiarDeMesa": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cuenta/[mesaId]"
+    },
+    "salon.cerrarMesaACuenta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
+    },
+    "salon.cobrarMesa": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
+    },
+    "salon.crearMesa": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon"
+    },
+    "salon.desactivarMesa": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon"
+    },
+    "salon.dividirCuenta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon"
+    },
+    "salon.editarMesa": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon"
+    },
+    "salon.enviarACocina": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cuenta/[mesaId]"
+    },
+    "salon.fichaDeMesa": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon"
+    },
+    "salon.liberarMesa": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon"
+    },
+    "salon.listarMesas": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon"
+    },
+    "salon.mapaDeMesas": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon"
+    },
+    "salon.numerosDeMesaDeCuentas": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cierre-del-dia"
+    },
+    "salon.pedirQueSalga": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cuenta/[mesaId]"
+    },
+    "salon.reactivarMesa": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon"
+    },
+    "salon.tomarPedido": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cuenta/[mesaId]"
+    },
+    "salon.unirMesas": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon"
+    },
+    "stock.abrirConteo": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/conteo"
+    },
+    "stock.ajustar": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/existencias"
+    },
+    "stock.anularMovimiento": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/movimientos/[id]/anular"
+    },
+    "stock.aplicarConteo": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/conteo"
+    },
+    "stock.articulosControlados": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/produccion"
+    },
+    "stock.cambiarCalidadDeLote": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "stock.cancelarConteo": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/conteo"
+    },
+    "stock.candidatosDeConteo": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "stock.compararVersiones": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "stock.composicionDeProducto": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "stock.controlDeStockDelProducto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/productos/[id]"
+    },
+    "stock.controlarArticulo": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/productos/[id]"
+    },
+    "stock.controlarLote": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/lotes/reasignar"
+    },
+    "stock.corregirLote": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/conteo"
+    },
+    "stock.costoDeRenglon": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "stock.crearDeposito": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/depositos"
+    },
+    "stock.dejarDeControlar": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/productos/[id]"
+    },
+    "stock.dejarDeControlarLote": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/lotes/reasignar"
+    },
+    "stock.desactivarDeposito": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/depositos"
+    },
+    "stock.editarDeposito": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/depositos"
+    },
+    "stock.existenciaValorizada": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "stock.existencias": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/existencias"
+    },
+    "stock.existenciasNegativas": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "stock.existenciasValorizadas": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/valorizado"
+    },
+    "stock.fichaDeCocina": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/recetas"
+    },
+    "stock.fichaDeConteo": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/conteo"
+    },
+    "stock.fichaDeMovimiento": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "stock.fichaDeReceta": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "stock.guardarComposicion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/recetas"
+    },
+    "stock.ingredientesParaReceta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/recetas"
+    },
+    "stock.libroDeArticulo": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "stock.listarConteos": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/conteo"
+    },
+    "stock.listarDepositos": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/produccion"
+    },
+    "stock.listarRecetas": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/produccion"
+    },
+    "stock.lotesDeArticulo": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/lotes"
+    },
+    "stock.movimientosDelDeposito": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/existencias"
+    },
+    "stock.movimientosPorOrigen": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "stock.reactivarDeposito": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/depositos"
+    },
+    "stock.reasignarLote": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/conteo"
+    },
+    "stock.recetaDeProducto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/recetas"
+    },
+    "stock.registrarConteo": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/conteo"
+    },
+    "stock.registrarEntrada": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/carga-inicial"
+    },
+    "stock.registrarSalida": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/movimientos/[id]/anular"
+    },
+    "stock.retirarComposicion": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "stock.transferir": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/existencias"
+    },
+    "stock.trazabilidadDeLote": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "stock.ultimoCostoDeCompra": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "stock.vencimientosProximos": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/lotes"
+    },
+    "stock.verificarSaldos": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "stock.versionesDeReceta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/recetas"
+    },
+    "stock.vistaPreviaDeReceta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/recetas"
+    },
+    "ventas.abrirCuenta": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "ventas.agregarLinea": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "ventas.anulacionesDeLaJornada": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "ventas.anularCuenta": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "ventas.anularLinea": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "ventas.anularTicket": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
+    },
+    "ventas.cerrarCuenta": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "ventas.cobrar": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cuenta-corriente/[parteId]/cobrar"
+    },
+    "ventas.correccionesDeLaJornada": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "ventas.cortesiasDeLaJornada": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "ventas.cotizarVentaRapida": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cuenta/[mesaId]"
+    },
+    "ventas.documentoDelTicket": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
+    },
+    "ventas.emitirComprobanteDeTicket": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/facturacion/comprobantes/emitir/venta/[ticketId]"
+    },
+    "ventas.estadoDeCajasParaCobrar": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cuenta-corriente/[parteId]/cobrar"
+    },
+    "ventas.fichaDeCuenta": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "ventas.fichaDeTicket": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "ventas.fichaDelTicketDelDia": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas/tickets-del-dia"
+    },
+    "ventas.listarTickets": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cierre-del-dia"
+    },
+    "ventas.opcionesParaCobrar": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cuenta-corriente/[parteId]/cobrar"
+    },
+    "ventas.resumenDeVentasDeLaJornada": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "ventas.ticketParaFacturar": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/facturacion/comprobantes/emitir/venta/[ticketId]"
+    },
+    "ventas.ticketsDeLaJornada": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "ventas.ticketsDelDia": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas/tickets-del-dia"
+    },
+    "ventas.ticketsPendientesDeFacturar": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/facturacion/comprobantes/emitir/venta/[ticketId]"
+    },
+    "ventas.ticketsPorCobranza": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "La usa solo código de servidor (ruta de API, trabajo programado o composición): ninguna página la alcanza al activarse el registro (censo del 30/11/2026).",
+      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
+      "vence": "2027-02-26",
+      "legada": true
+    },
+    "ventas.venderACuenta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
+    },
+    "ventas.venderYCobrar": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
+    }
+  }
+}

@@ -42,7 +42,9 @@ export default async function PaginaDelConteo({ searchParams }: PropsDePagina) {
     const { depositos, depositoId, conteoId, articulos } = cargado.dato;
     return (
       <>
-        <PestanasDeStock pestanas={pestanasDeStock("conteo")} />
+        <PestanasDeStock
+          pestanas={pestanasDeStock("conteo", await puedeEnStock(contexto, "costos.ver"))}
+        />
         <SelectorDeDeposito
           rotulo={texto({}, "stock.pantalla.depositos")}
           opciones={depositos.map((d) => ({

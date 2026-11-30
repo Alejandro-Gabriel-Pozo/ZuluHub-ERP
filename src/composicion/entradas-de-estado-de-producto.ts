@@ -1,0 +1,26 @@
+import { z } from "zod";
+import { err, type Resultado } from "../primitivas/resultado/resultado";
+import { identificador, leer } from "./entradas-de-facturacion";
+
+/**
+ * La entrada de «Desactivar» / «Reactivar» un producto: de lo que arma la página a lo que aceptan `desactivarProducto` y `reactivarProducto`. Pura: sin base ni servidor.
+ *
+ * Lista de permitidos: del pedido solo se leen estas claves (`z.strictObject`: una de más lo rechaza entero; la empresa y la persona las pone el servidor). `activo` es el ESTADO que se quiere
+ * (no alterna): por eso repetir el pedido es seguro (regla `YA_ESTABA` del caso de uso). Previene: un pedido que alterna y el doble toque deshace lo hecho, o uno que trae la empresa o la persona
+ * del navegador. Chequeo: `entradas-de-estado-de-producto.test.ts`.
+ */
+
+const FORMA_DEL_PEDIDO = z.strictObject({
+  productoId: identificador,
+  activo: z.boolean(),
+});
+
+export type PedidoDeEstadoDeProducto = z.output<typeof FORMA_DEL_PEDIDO>;
+
+/** El pedido, o `"PEDIDO_INVALIDO"` si no tiene la forma pedida (sin decir cuál campo ni el valor recibido). */
+export function leerElPedidoDeEstadoDeProducto(
+  crudo: unknown,
+): Resultado<PedidoDeEstadoDeProducto, "PEDIDO_INVALIDO"> {
+  const forma = leer(FORMA_DEL_PEDIDO, crudo);
+  return forma.ok ? forma : err("PEDIDO_INVALIDO");
+}

@@ -129,6 +129,7 @@ describe.skipIf(base === null)("ficha de datos de un producto de la web", () => 
       nombre: "Milanesa",
       claseDeUso: "VENDIBLE",
       unidadBaseId: "UNIDAD",
+      activo: true,
       seVende: true,
       seCompra: false,
       admiteControlDeStock: false,
