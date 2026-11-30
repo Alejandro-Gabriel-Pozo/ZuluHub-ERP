@@ -21,7 +21,9 @@ export default async function PaginaDeDepositos() {
     if (!depositos.ok) return <ErrorDelDetalle error={depositos.error} />;
     return (
       <>
-        <PestanasDeStock pestanas={pestanasDeStock("depositos")} />
+        <PestanasDeStock
+          pestanas={pestanasDeStock("depositos", await puedeEnStock(contexto, "costos.ver"))}
+        />
         <PantallaDeDepositos
           filas={armarLaListaDeDepositos(depositos.dato.depositos, (clave) => texto({}, clave))}
           textos={{
