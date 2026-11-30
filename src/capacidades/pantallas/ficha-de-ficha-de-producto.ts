@@ -52,8 +52,12 @@ export const FICHA_DE_FICHA_DE_PRODUCTO = {
     "apps/web/app/s/app/acciones-de-productos.ts",
     "apps/web/servidor/ficha-de-producto.ts",
     "apps/web/servidor/control-de-stock.ts",
+    "apps/web/servidor/estado-de-producto.ts",
+    "apps/web/app/s/app/acciones-de-estado-de-producto.ts",
     "apps/web/ui/componentes/Casilla.tsx",
     `${USO}FormularioDeFichaDeProducto.cliente.tsx`,
+    `${USO}EstadoDeLaFichaDeProducto.cliente.tsx`,
+    `${USO}modelo-de-estado-de-producto.ts`,
     `${USO}modelo-de-ficha-de-producto.ts`,
   ],
   rutas: ["/catalogo/productos/[id]"],
@@ -62,6 +66,18 @@ export const FICHA_DE_FICHA_DE_PRODUCTO = {
       id: "guardar",
       texto: "catalogo.accion.guardar",
       hace: { envia: "productos.editar" },
+      sinPermiso: "APAGADO",
+    },
+    {
+      id: "desactivar",
+      texto: "catalogo.accion.desactivar",
+      hace: { envia: "productos.desactivar" },
+      sinPermiso: "APAGADO",
+    },
+    {
+      id: "reactivar",
+      texto: "catalogo.accion.reactivar",
+      hace: { envia: "productos.reactivar" },
       sinPermiso: "APAGADO",
     },
   ],
@@ -78,6 +94,20 @@ export const FICHA_DE_FICHA_DE_PRODUCTO = {
   estados: { ERROR: "catalogo.error.accion_no_permitida" },
   textos: {
     "catalogo.accion.guardar": { usos: ["botón único de la ficha"], fuente: DEL_DUENO },
+    "catalogo.accion.desactivar": {
+      usos: [
+        "botón del estado, con el producto activo (con existencia o conteo abierto el servidor lo frena)",
+      ],
+      fuente: DEL_DUENO,
+    },
+    "catalogo.accion.reactivar": {
+      usos: ["botón del estado, con el producto desactivado"],
+      fuente: DEL_DUENO,
+    },
+    "catalogo.estado.desactivado": {
+      usos: ["marca del estado, junto al botón, con el producto desactivado"],
+      fuente: DEL_DUENO,
+    },
     "catalogo.dato.nombre": { usos: ["rótulo del campo"], fuente: DEL_DUENO },
     "catalogo.dato.nombre_de_cocina": { usos: ["rótulo del campo"], fuente: DEL_DUENO },
     "catalogo.dato.codigo_interno": { usos: ["rótulo del campo"], fuente: DEL_DUENO },
