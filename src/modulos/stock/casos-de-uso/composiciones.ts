@@ -259,7 +259,6 @@ export function armarGuardarComposicion(dependencias: DependenciasDeStock) {
     contexto: ContextoOperativo,
     entrada: EntradaDeGuardarComposicion,
   ): Promise<R<SalidaDeGuardarComposicion>> {
-    const { empresaId } = contexto;
     const resultado = await dependencias.transacciones.ejecutar({ contexto }, (tx) =>
       guardarVersion(tx, dependencias, contexto, entrada, null),
     );
