@@ -18,7 +18,7 @@ export type ResultadoDeHoja =
   | Readonly<{ estado: "HECHO"; ruta: string }>
   | Readonly<{ estado: "ERROR"; error: ErrorPublico }>;
 
-export type CampoDelMotivo = Readonly<{ valor: string; alCambiar: (valor: string) => void }>;
+type CampoDelMotivo = Readonly<{ valor: string; alCambiar: (valor: string) => void }>;
 
 export type PropsDeHojaDeAccionConMotivo<R extends ResultadoDeHoja> = Readonly<{
   /** La acción del servidor con el recurso ya ligado (`.bind`): el id no viaja en el formulario. El campo del motivo se manda como `motivo`. */
