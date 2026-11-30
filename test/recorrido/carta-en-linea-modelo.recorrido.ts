@@ -1,5 +1,5 @@
 import { chromium, type Browser, type Page } from "playwright";
-import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { precioDeBase, productoDeBase } from "../integracion/catalogo-apoyo";
 import { crearDominio } from "../integracion/marcas-apoyo";
 import { levantarFachadaHttps, type FachadaHttps } from "./apoyo/fachada-https";
@@ -127,7 +127,10 @@ describe.skipIf(base === null)("recorrido del modelo y el mensaje de portada de 
       );
       await pagina.getByRole("radio", { name: "Lista" }).check();
       await pagina.getByRole("button", { name: "Guardar" }).click();
-      await pagina.waitForLoadState("networkidle");
+      // Se espera a que el guardado llegue a la base antes de mirar la carta pública.
+      await vi.waitFor(async () => {
+        expect((await filas(mundo))[0]?.modelo).toBe("LISTA");
+      });
       await publica.goto(direccion);
       await publica.getByText("Milanesa a la napolitana").first().waitFor();
       expect(await publica.getByRole("button", { name: "Siguiente" }).count()).toBe(0);
