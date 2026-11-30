@@ -112,6 +112,7 @@ describe("las rutas y las pestañas de Stock", () => {
       "conteo",
       "depositos",
       "lotes",
+      "valorizado",
     ]);
   });
 

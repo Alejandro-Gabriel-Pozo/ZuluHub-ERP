@@ -96,6 +96,7 @@ describe("verLaFichaDeProducto", () => {
         nombre: "Milanesa",
         claseDeUso: "VENDIBLE",
         unidadBaseId: "UNIDAD",
+        activo: true,
         seVende: true,
         seCompra: false,
         admiteControlDeStock: false,
