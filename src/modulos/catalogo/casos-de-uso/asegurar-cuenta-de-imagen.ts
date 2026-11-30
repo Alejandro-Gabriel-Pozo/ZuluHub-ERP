@@ -48,7 +48,7 @@ export async function asegurarCuentaDeImagen(
   const insertada = await tx.cuentasDeImagen.insertar(empresaId, {
     proveedor: partes.proveedor,
     cuenta: partes.cuenta,
-    claveDeIdempotencia: `auto-${huella.slice(0, 32)}`,
+    claveDeIdempotencia: `auto-${huella}`,
     huella,
     declaradaPor: persona,
   });

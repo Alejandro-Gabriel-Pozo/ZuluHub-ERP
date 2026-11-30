@@ -266,7 +266,7 @@ describe.skipIf(base === null)("cuentas de imagen declaradas: casos de uso", () 
         [a.empresa],
       );
       expect(anotada.rows[0]?.declarada_por).toBe(a.personaDelGerente);
-      expect(anotada.rows[0]?.clave_idempotencia).toMatch(/^auto-[0-9a-f]{32}$/);
+      expect(anotada.rows[0]?.clave_idempotencia).toMatch(/^auto-[0-9a-f]{64}$/);
       // Repetir el mismo logo (otra carta de otra sucursal, o la misma) no duplica la cuenta ni audita de nuevo.
       valorDe(
         await c.casos.guardarCartaPublica(a.gerente, {
