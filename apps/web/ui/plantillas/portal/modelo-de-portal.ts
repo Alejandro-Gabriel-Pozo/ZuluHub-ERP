@@ -15,7 +15,7 @@ import { OTRO_COLOR, TEXTO_DE_LA_PALETA, paletaDe } from "../carta/modelo-de-car
  *  - **Los tres colores**: «Usar lo de la empresa», una de las seis paletas u «Otro color»; sin elegir es lo de la empresa.
  */
 
-/** La pantalla y su única dirección. SUPUESTO (DEC-CAT-007): hermana de «Carta en línea», que sigue el patrón de `/catalogo/secciones`. Revertir: cambiar esta constante y la carpeta de la página. */
+/** La pantalla y su única dirección. SUPUESTO (DEC-CAT-008): hermana de «Carta en línea», que sigue el patrón de `/catalogo/secciones`. Revertir: cambiar esta constante y la carpeta de la página. */
 export const RUTA_DEL_PORTAL = "/catalogo/portal";
 
 /** Lo que entrega la composición (la misma forma, sin importar de dónde venga; la UI no importa los módulos). */

@@ -8,7 +8,7 @@ import type { FichaDePantalla } from "./ficha-de-mesas";
  * Qué se ve sin permiso de guardar: el formulario con todo apagado y «Guardar» apagado (la consulta de ver pide `vidrieras.ver`, la de los tres roles). Todo rechazo (versión vieja, dato inválido, falta de permiso)
  * sale con el genérico aprobado («Esta acción no está permitida»).
  *
- * SUPUESTOS (DEC-CAT-007; el orquestador los acepta por delegación; se revierten cambiando lo dicho):
+ * SUPUESTOS (DEC-CAT-008; el orquestador los acepta por delegación; se revierten cambiando lo dicho):
  *  1. La ruta es propia, hermana de «Carta en línea», CON entrada en el menú (la regla de pantalla exige fila o enlace): grupo «Carta», módulo `vidriera` y perilla `vidriera_por_qr`, la que gobierna si el portal se sirve (0083).
  *  2. Esta primera entrega trae el aspecto (variante, línea, título, colores, logo, imagen). Las tarjetas (variante A) y las zonas (variante B), y la vista previa, llegan con E-2; el QR, con E-4.
  *  3. Las pestañas «Colores» y «Modelo» de la maqueta se muestran como grupos del mismo formulario (sin navegación interna) hasta que E-2 sume la vista previa.
@@ -17,9 +17,9 @@ import type { FichaDePantalla } from "./ficha-de-mesas";
 
 const DE_LA_MAQUETA = {
   decidio:
-    "el dueño, maqueta portal-de-la-empresa.html (aprobada) y pedido del 12/11/2026; por delegación (fila 173) el orquestador acepta el inventario de textos (DEC-CAT-007)",
+    "el dueño, maqueta portal-de-la-empresa.html (aprobada) y pedido del 12/11/2026; por delegación (fila 173) el orquestador acepta el inventario de textos (DEC-CAT-008)",
   donde:
-    "Pedernal-docs 10-ux-ui, maqueta portal-de-la-empresa.html y carta-libro.html; arquitectura/decisiones/registro/DEC-CAT-007.json",
+    "Pedernal-docs 10-ux-ui, maqueta portal-de-la-empresa.html y carta-libro.html; arquitectura/decisiones/registro/DEC-CAT-008.json",
 } as const;
 const YA_APROBADO = {
   decidio:

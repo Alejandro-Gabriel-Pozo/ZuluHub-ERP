@@ -11,7 +11,7 @@ const USO_EN_EL_LIBRO: UsoDeTexto = {
  * Los textos de la carta pública (C-2): lo que lee el comensal. En su archivo para que `catalogo.ts` no pase el tope de líneas; `CATALOGO_DE_TEXTOS` los suma con un spread.
  */
 export const TEXTOS_DE_CARTA_PUBLICA = {
-  // La pantalla «Portal» de la empresa (DEC-CAT-007): sus textos nuevos viven en `textos-del-portal.ts`.
+  // La pantalla «Portal» de la empresa (DEC-CAT-008): sus textos nuevos viven en `textos-del-portal.ts`.
   ...TEXTOS_DEL_PORTAL,
   // Carta pública (C-2): lo que lee el comensal. La interfaz recibe estos textos ya resueltos.
   "vidriera.letra.etiqueta": { porDefecto: "Letra" },

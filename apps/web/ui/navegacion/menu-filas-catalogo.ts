@@ -65,7 +65,7 @@ export const FILAS_DE_CATALOGO = [
     etiqueta: "catalogo.carta.titulo",
     departamento: null,
   },
-  // «Portal» de la empresa (E-1; DEC-CAT-007): en Catálogo, grupo «Carta», junto a «Carta en línea». SUPUESTO (DEC-CAT-007): el módulo y la perilla son los de la carta (`vidriera_por_qr`: es la que
+  // «Portal» de la empresa (E-1; DEC-CAT-008): en Catálogo, grupo «Carta», junto a «Carta en línea». SUPUESTO (DEC-CAT-008): el módulo y la perilla son los de la carta (`vidriera_por_qr`: es la que
   // gobierna si el portal se sirve, 0083). Rótulo: el título de la pantalla.
   {
     tipo: "pantalla",

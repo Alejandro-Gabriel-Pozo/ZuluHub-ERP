@@ -1,9 +1,9 @@
 /**
  * Los textos nuevos de la pantalla «Portal» de la empresa (maqueta `portal-de-la-empresa.html`, claves `portal.*`; las letras A y B, de `carta-libro.html`). En su archivo para que `catalogo.ts`
  * no pase el tope de líneas; `TEXTOS_DE_CARTA_PUBLICA` los suma con un spread. Lo que ya existe se reusa y NO se repite acá: «Colores», «Usar lo de la empresa», las seis paletas, «Otro color», «Logo»,
- * «Quitar», «Dirección de la imagen», «La dirección no sirve», «Guardar». Fuente: el inventario aceptado por delegación del orquestador (fila 173), `DEC-CAT-007`.
+ * «Quitar», «Dirección de la imagen», «La dirección no sirve», «Guardar». Fuente: el inventario aceptado por delegación del orquestador (fila 173), `DEC-CAT-008`.
  */
-const FUENTE = { decision: "DEC-CAT-007" } as const;
+const FUENTE = { decision: "DEC-CAT-008" } as const;
 
 export const TEXTOS_DEL_PORTAL = {
   "portal.titulo": { porDefecto: "Portal", usos: ["DE_FICHA"], fuente: FUENTE },

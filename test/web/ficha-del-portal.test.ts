@@ -45,7 +45,7 @@ describe("ficha de la pantalla «Portal»", () => {
         CATALOGO_DE_TEXTOS as Record<string, { porDefecto: string; fuente?: unknown }>
       )[clave];
       expect(definicion?.porDefecto, clave).toBe(texto);
-      expect(definicion?.fuente, clave).toEqual({ decision: "DEC-CAT-007" });
+      expect(definicion?.fuente, clave).toEqual({ decision: "DEC-CAT-008" });
     }
     expect(
       Object.keys(CATALOGO_DE_TEXTOS)
