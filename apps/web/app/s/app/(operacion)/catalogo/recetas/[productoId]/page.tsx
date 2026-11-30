@@ -1,7 +1,7 @@
 import { errorDeCodigo } from "../../../../../../../../../src/capacidades/experiencia/respuesta";
 import { conTitulo, pantallaDeOperacion } from "../../../../../../../pantallas/operacion";
 import { puedeEditarRecetas } from "../../../../../../../servidor/ofertas-de-stock";
-import { cargarLaReceta } from "../../../../../../../servidor/recetas";
+import { cargarLaReceta, cargarLaRecetaDeLaSucursal } from "../../../../../../../servidor/recetas";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
 import { armarLaReceta } from "../../../../../../../ui/plantillas/recetas/modelo-de-receta";
 import { PantallaDeUnaReceta } from "../../../../../../../ui/plantillas/recetas/PantallaDeUnaReceta";
@@ -14,6 +14,19 @@ type PropsDePagina = Readonly<{ params: Promise<{ productoId: string }> }>;
 export default async function PaginaDeUnaReceta({ params }: PropsDePagina) {
   const { productoId } = await params;
   return pantallaDeOperacion({ titulo: "receta.pantalla.recetas" }, async ({ contexto }) => {
+    // Con una sucursal con la que trabajar, la receta es la que rige en ella (propia o de la central); sin sucursal que rija, la de la central, como siempre.
+    const deLaSucursal = await cargarLaRecetaDeLaSucursal(contexto, productoId);
+    if (!deLaSucursal.ok) return <ErrorDelDetalle error={deLaSucursal.error} />;
+    if (deLaSucursal.dato !== null) {
+      const { rige, centralCambio, producto, ficha } = deLaSucursal.dato;
+      const receta = armarLaReceta(
+        { producto, ficha },
+        { editar: await puedeEditarRecetas(contexto) },
+        {},
+        ficha === null ? null : { rige, centralCambio },
+      );
+      return conTitulo(receta.titulo, <PantallaDeUnaReceta receta={receta} />);
+    }
     const respuesta = await cargarLaReceta(contexto, productoId);
     if (!respuesta.ok) return <ErrorDelDetalle error={respuesta.error} />;
     if (respuesta.dato === null) {

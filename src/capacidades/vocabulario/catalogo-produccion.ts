@@ -95,6 +95,40 @@ export const TEXTOS_DE_PRODUCCION = {
   // receta.html, fila «Ficha» (decisión 74; «Receta de la central» y «Receta propia» quedan fuera: P-3).
   "receta.ficha.version": { porDefecto: "Versión" },
   "receta.ficha.vigente": { porDefecto: "vigente" },
+  // Receta propia por sucursal (CYN 74): los tres textos aprobados el 09/11/2026 en `receta.html` («Receta de la central», «Receta propia de esta sucursal», «La central cambió»), ahora que se construye; DEC-PRO-006.
+  "receta.ficha.receta_de_la_central": {
+    porDefecto: "Receta de la central",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/recetas/modelo-de-receta.ts",
+        nombre: "armarLaReceta",
+      },
+    ],
+    fuente: { decision: "DEC-PRO-006" },
+  },
+  "receta.ficha.receta_propia_de_esta_sucursal": {
+    porDefecto: "Receta propia de esta sucursal",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/recetas/modelo-de-receta.ts",
+        nombre: "armarLaReceta",
+      },
+    ],
+    fuente: { decision: "DEC-PRO-006" },
+  },
+  "receta.ficha.la_central_cambio": {
+    porDefecto: "La central cambió",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/recetas/modelo-de-receta.ts",
+        nombre: "armarLaReceta",
+      },
+    ],
+    fuente: { decision: "DEC-PRO-006" },
+  },
   // receta.html, fila «Ficha»: ingredientes, merma, bruto, costo, food cost y margen (decisión 74).
   "receta.ficha.ingredientes": { porDefecto: "Ingredientes" },
   "receta.ficha.merma": { porDefecto: "Merma" },

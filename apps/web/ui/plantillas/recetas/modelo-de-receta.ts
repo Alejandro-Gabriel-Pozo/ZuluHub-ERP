@@ -66,7 +66,12 @@ export type RecetaArmada = Readonly<{
   cocina: Readonly<{ href: string; texto: string }> | null;
   /** «Editar» (o «Nueva receta» si el producto no tiene), solo si el servidor deja guardar hoy; `null` si no. */
   editar: Readonly<{ href: string; texto: string }> | null;
+  /** Con sucursal elegida: el rótulo de cuál receta rige («Receta de la central» o «Receta propia de esta sucursal») y, si la central avanzó, «La central cambió». `null` sin sucursal. */
+  ambito: Readonly<{ rotulo: string; aviso: string | null }> | null;
 }>;
+
+/** Con una sucursal elegida (receta propia por sucursal): cuál receta rige en ella y si la central avanzó desde que nació la propia. Lo calcula el servidor; la pantalla solo lo dice. */
+export type AmbitoDeLaReceta = Readonly<{ rige: "CENTRAL" | "PROPIA"; centralCambio: boolean }>;
 
 const CLASES_CONOCIDAS = new Map<string, ClaveDeTexto>(Object.entries(CLAVE_DE_CLASE));
 
@@ -109,6 +114,7 @@ export function armarLaReceta(
   receta: RecetaDeLaFicha,
   acciones: AccionesDeLasRecetas = {},
   d: DiccionarioResuelto = {},
+  ambito: AmbitoDeLaReceta | null = null,
 ): RecetaArmada {
   const { ficha } = receta;
   const titulo = receta.producto.nombre;
@@ -128,6 +134,7 @@ export function armarLaReceta(
               texto: texto(d, "receta.lista.nueva_receta"),
             }
           : null,
+      ambito: null,
     };
   }
   const datos: DatoArmado[] = [
@@ -164,13 +171,24 @@ export function armarLaReceta(
       href: rutaDeLaCocina(receta.producto.id),
       texto: texto(d, "receta.ficha_de_cocina.titulo"),
     },
+    // Una propia se edita en su propio camino (otro tramo): acá no se ofrece la edición de la central sobre ella.
     editar:
-      acciones.editar === true
+      acciones.editar === true && ambito?.rige !== "PROPIA"
         ? {
             href: rutaDeEditarLaReceta(receta.producto.id),
             texto: texto(d, "receta.edicion.editar"),
           }
         : null,
+    ambito:
+      ambito === null
+        ? null
+        : {
+            rotulo:
+              ambito.rige === "PROPIA"
+                ? texto(d, "receta.ficha.receta_propia_de_esta_sucursal")
+                : texto(d, "receta.ficha.receta_de_la_central"),
+            aviso: ambito.centralCambio ? texto(d, "receta.ficha.la_central_cambio") : null,
+          },
   };
 }
 

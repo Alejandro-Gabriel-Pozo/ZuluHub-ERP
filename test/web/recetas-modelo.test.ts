@@ -290,6 +290,35 @@ describe("la ficha de una receta", () => {
     expect(armarLaReceta(sin, { editar: false }).editar).toBeNull();
   });
 
+  it("con sucursal elegida dice cuál receta rige: «Receta de la central» o «Receta propia de esta sucursal»; «La central cambió» solo si la central avanzó; sin sucursal no hay rótulo", () => {
+    expect(armarLaReceta(receta()).ambito).toBeNull();
+    expect(
+      armarLaReceta(receta(), {}, {}, { rige: "CENTRAL", centralCambio: false }).ambito,
+    ).toEqual({
+      rotulo: "Receta de la central",
+      aviso: null,
+    });
+    expect(
+      armarLaReceta(receta(), {}, {}, { rige: "PROPIA", centralCambio: false }).ambito,
+    ).toEqual({
+      rotulo: "Receta propia de esta sucursal",
+      aviso: null,
+    });
+    expect(armarLaReceta(receta(), {}, {}, { rige: "PROPIA", centralCambio: true }).ambito).toEqual(
+      {
+        rotulo: "Receta propia de esta sucursal",
+        aviso: "La central cambió",
+      },
+    );
+  });
+
+  it("sobre una propia no se ofrece «Editar» (editar la central sobre ella sería pisar el ámbito): se ofrece sobre la de la central", () => {
+    const rige = (r: "CENTRAL" | "PROPIA") =>
+      armarLaReceta(receta(), { editar: true }, {}, { rige: r, centralCambio: false }).editar;
+    expect(rige("CENTRAL")).toEqual({ href: `/catalogo/recetas/${ID}/editar`, texto: "Editar" });
+    expect(rige("PROPIA")).toBeNull();
+  });
+
   it("una versión vieja no dice «vigente»; sin pasos no hay sección", () => {
     const armada = armarLaReceta(receta({ esLaVigente: false, pasos: null }));
     expect(armada.version).toBe("Versión 3");
@@ -307,6 +336,7 @@ describe("la ficha de una receta", () => {
       pasos: null,
       cocina: null,
       editar: null,
+      ambito: null,
     });
   });
 

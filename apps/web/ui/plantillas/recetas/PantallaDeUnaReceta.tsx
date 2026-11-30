@@ -23,8 +23,15 @@ export function PantallaDeUnaReceta({ receta }: PropsDePantallaDeUnaReceta) {
       </div>
     );
   }
+  const aviso = receta.ambito?.aviso ?? null;
   return (
     <div className={estilos["raiz"]}>
+      {receta.ambito === null ? null : (
+        <Texto como="h2" variante="subtitulo">
+          {receta.ambito.rotulo}
+        </Texto>
+      )}
+      {aviso === null ? null : <Aviso tono="info">{aviso}</Aviso>}
       {receta.version === null ? null : <Texto>{receta.version}</Texto>}
       <div className={estilos["resumen"]}>
         {receta.datos.map((dato) => (

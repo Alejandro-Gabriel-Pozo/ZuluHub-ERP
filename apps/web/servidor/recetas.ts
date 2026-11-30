@@ -19,12 +19,21 @@ import {
   type PaginaDeRecetasParaLaPantalla,
 } from "../../../src/composicion/recetas-web";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
-import type { FichaDeCocina, RecetaDeProducto } from "../../../src/modulos/stock/publico";
+import type {
+  FichaDeCocina,
+  RecetaDeProducto,
+  RecetaDeSucursal,
+} from "../../../src/modulos/stock/publico";
+import {
+  verLaRecetaDeLaSucursal,
+  type DependenciasDeRecetaDeSucursalWeb,
+} from "../../../src/composicion/receta-de-sucursal-web";
 import { rutaDeLaReceta, RUTA_DE_RECETAS } from "../ui/plantillas/recetas/filtros-de-recetas";
 import type { ResultadoDeAccion } from "./acciones";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
 import { dependenciasDeSesion } from "./sesion";
+import { sucursalDelPedido } from "./sucursal-elegida";
 
 /**
  * Las lecturas de «Recetas» (maqueta `receta.html`): la lista, la ficha de una receta y su ficha de cocina. Finas a propósito (ADR-015, punto 2): resuelven QUIÉN y DÓNDE actúa (el contexto lo
@@ -44,6 +53,11 @@ const dependencias: DependenciasDeRecetasWeb = {
   respuesta: dependenciasDeSesion.respuesta,
 };
 
+const dependenciasDeLaSucursal: DependenciasDeRecetaDeSucursalWeb = {
+  consultas: web.consultasDeStock,
+  respuesta: dependenciasDeSesion.respuesta,
+};
+
 /** Las recetas de la empresa con el filtro de la dirección. */
 export function cargarLasRecetas(
   contexto: ContextoOperativo,
@@ -58,6 +72,23 @@ export function cargarLaReceta(
   productoId: string,
 ): Promise<Respuesta<RecetaDeProducto | null>> {
   return verLaReceta(dependencias, contexto, { productoId });
+}
+
+/**
+ * La receta tal como rige en la sucursal con la que se trabaja (la elegida y validada en el servidor, nunca la del navegador). Sin sucursal que rija (`""`: ninguna elegida y varias posibles) no
+ * se asume «todas»: devuelve `null` y la página muestra la receta de la central como siempre.
+ */
+export async function cargarLaRecetaDeLaSucursal(
+  contexto: ContextoOperativo,
+  productoId: string,
+): Promise<Respuesta<RecetaDeSucursal | null>> {
+  const sucursal = await sucursalDelPedido(contexto);
+  if (!sucursal.ok) return sucursal;
+  if (sucursal.dato.efectiva === "") return { ok: true, dato: null };
+  return verLaRecetaDeLaSucursal(dependenciasDeLaSucursal, contexto, {
+    productoId,
+    sucursalId: sucursal.dato.efectiva,
+  });
 }
 
 /** La ficha de cocina de la versión vigente (`null` si no hay receta). */

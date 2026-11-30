@@ -1956,6 +1956,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/recetas"
     },
+    "stock.recetaDeSucursal": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/recetas"
+    },
     "stock.registrarConteo": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/stock/conteo"

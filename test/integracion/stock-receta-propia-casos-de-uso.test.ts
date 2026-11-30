@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
@@ -7,16 +6,10 @@ import {
   type CasosDeUsoDeStock,
   type TxDeStock,
 } from "../../src/modulos/stock/publico";
-import { empresaId, personaId } from "../../src/primitivas/identificadores/marca";
 import type { Transacciones } from "../../src/puertos/transacciones";
 import { productoDeBase } from "./catalogo-apoyo";
 import type { TxDePrueba } from "./entorno";
-import { comoEmpresa } from "./entorno";
-import {
-  crearAsignacionDeBase,
-  crearMembresiaDeBase,
-  crearPersonaDeBase,
-} from "./fixtures-identidad";
+import { personaConRolPropio } from "./roles-propios-apoyo";
 import { articuloDeBase } from "./stock-apoyo";
 import { firme } from "./stock-casos-apoyo";
 import { montarVentas, valorDe, type EscenarioDeVentas, type MundoDeVentas } from "./ventas-apoyo";
@@ -29,13 +22,6 @@ import { montarVentas, valorDe, type EscenarioDeVentas, type MundoDeVentas } fro
 const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 600_000 });
 
-/** Lo que todo rol propio lleva sí o sí (los pisos de la plataforma): la base no deja guardar un rol sin ellas. */
-const PISOS_DE_LA_PLATAFORMA = [
-  "gerencia.aceptar_traspaso",
-  "gerencia.rechazar_traspaso",
-  "gerencia.ver_traspaso",
-  "permisos.ver_propios",
-];
 const kilos = { unidadBase: "KILOGRAMO", dimension: "MASA" } as const;
 
 describe.skipIf(base === null)("receta propia por sucursal: casos de uso (T4)", () => {
@@ -77,31 +63,14 @@ describe.skipIf(base === null)("receta propia por sucursal: casos de uso (T4)", 
     if (base !== null) await m.cerrar();
   });
 
-  /**
-   * Una persona con un ROL PROPIO de la empresa («Gerente de sucursal») que lleva `composiciones.editar` y está asignada a UNA sola sucursal: así se arma hoy el gerente de una sucursal, sin tocar el
-   * modelo de permisos (el gerente y el administrador operan en todas las sucursales; el rol propio, solo en las asignadas).
-   */
-  const gerenteDe = async (e: EscenarioDeVentas, sucursal: string) => {
-    const p = await crearPersonaDeBase(m.dueno);
-    await crearMembresiaDeBase(m.dueno, e.empresa, p.id, "OPERADOR");
-    await crearAsignacionDeBase(m.dueno, e.empresa, p.id, sucursal);
-    const rol = randomUUID();
-    await m.dueno.query(
-      "insert into rol_de_empresa (id, empresa_id, nombre, nombre_clave) values ($1, $2, $3, $3)",
-      [rol, e.empresa, `Gerente de sucursal ${rol}`],
-    );
-    await m.dueno.query(
-      "insert into version_de_rol (empresa_id, rol_id, numero, acciones, creado_por, creado_en) values ($1, $2, 1, $3::text[], $4, now())",
-      [e.empresa, rol, [...PISOS_DE_LA_PLATAFORMA, "composiciones.editar", "stock.ver"], p.id],
-    );
-    await m.dueno.query("alter table membresia disable trigger membresia_cambio");
-    await m.dueno.query(
-      "update membresia set rol = 'PROPIO', rol_propio_id = $3 where empresa_id = $1 and persona_id = $2",
-      [e.empresa, p.id, rol],
-    );
-    await m.dueno.query("alter table membresia enable trigger membresia_cambio");
-    return { ...comoEmpresa(empresaId(e.empresa), personaId(p.id)), ahora: e.gerente.ahora };
-  };
+  /** Quien tiene `composiciones.editar` con un rol propio y UNA sola sucursal asignada (el «gerente de sucursal»). */
+  const gerenteDe = (e: EscenarioDeVentas, sucursal: string) =>
+    personaConRolPropio(m.dueno, {
+      empresa: e.empresa,
+      sucursal,
+      acciones: ["composiciones.editar", "stock.ver"],
+      ahora: e.gerente.ahora,
+    });
   const linea = (productoId: string, cantidad: string) => ({
     productoId,
     cantidad,

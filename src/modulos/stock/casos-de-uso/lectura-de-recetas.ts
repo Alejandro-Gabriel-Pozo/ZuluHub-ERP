@@ -299,10 +299,11 @@ export async function fichaDeLaVersion(
   version: ComposicionGuardada,
   ultima: ComposicionGuardada,
   conCostos: boolean,
+  sucursalId: string | null = null,
 ): Promise<FichaDeReceta> {
   const resueltos = await resolverComponentes(tx, contexto, version);
   const costo = conCostos
-    ? await costearVersion(tx, contexto, alcance, version, 1, new Map())
+    ? await costearVersion(tx, contexto, alcance, version, 1, new Map(), sucursalId)
     : null;
   const costoDe = new Map(costo?.lineas.map((l) => [l.clave, l.costo]) ?? []);
   const componentes = resueltos.map((r): LineaDeFicha => {
