@@ -8,6 +8,7 @@ import {
   entradaDeApertura,
   entradaDeCierreDeCaja,
   entradaDeMovimientoDeCaja,
+  entradaDeSalidaDeDinero,
   entradaDeSesionDeCaja,
 } from "./entradas-de-sesion-de-caja";
 import { accionDeCaja } from "./errores-de-caja";
@@ -35,6 +36,7 @@ export type DependenciasDeSesionDeCajaWeb = Readonly<{
     | "cancelarCierre"
     | "cerrarSesion"
     | "registrarMovimientoManual"
+    | "registrarSalidaDeDinero"
     | "registrarAjuste"
     | "anularMovimientoDeCaja"
   >;
@@ -146,6 +148,24 @@ export function registrarElMovimiento(
     crudo,
     entradaDeMovimientoDeCaja,
     (entrada) => d.casosDeUso().registrarMovimientoManual(contexto, entrada),
+    (salida) => ({ movimientoId: salida.movimientoId, yaExistia: salida.yaExistia }),
+  );
+}
+
+/**
+ * La salida de dinero sin compra (maqueta `salida-de-dinero.html`): categoría, importe, motivo, quién recibió (un nombre o nadie) y referencia. El permiso (`salidas_de_dinero.registrar`, y el del
+ * medio si no es efectivo), la caja abierta, la categoría válida y el tope los decide el caso de uso dentro de su transacción. Repetir con la misma clave devuelve lo hecho (`yaExistia`).
+ */
+export function registrarLaSalidaDeDinero(
+  d: DependenciasDeSesionDeCajaWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<Readonly<{ movimientoId: string; yaExistia: boolean }>>> {
+  return accionDeCaja(
+    d.respuesta,
+    crudo,
+    entradaDeSalidaDeDinero,
+    (entrada) => d.casosDeUso().registrarSalidaDeDinero(contexto, entrada),
     (salida) => ({ movimientoId: salida.movimientoId, yaExistia: salida.yaExistia }),
   );
 }
