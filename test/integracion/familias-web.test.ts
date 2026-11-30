@@ -7,6 +7,7 @@ import {
 import {
   montarCatalogo,
   nuevoId,
+  valorDe,
   productoDeBase,
   type EscenarioDeCatalogo,
 } from "./catalogo-apoyo";
@@ -73,7 +74,7 @@ describe.skipIf(base === null)("la lista de familias desde la web", () => {
     const e = await c.escenario();
     const id = await familia(e, "Cafés");
     const producto = await productoDeBase(c.dueno, e.empresa, {});
-    datoDe(
+    valorDe(
       await c.casos.agregarProductoAFamilia(e.gerente, {
         familiaId: id,
         productoId: producto,
@@ -111,7 +112,7 @@ describe.skipIf(base === null)("la lista de familias desde la web", () => {
     const e = await c.escenario();
     const id = await familia(e, "Bebidas");
     const producto = await productoDeBase(c.dueno, e.empresa, {});
-    datoDe(
+    valorDe(
       await c.casos.agregarProductoAFamilia(e.gerente, {
         familiaId: id,
         productoId: producto,
