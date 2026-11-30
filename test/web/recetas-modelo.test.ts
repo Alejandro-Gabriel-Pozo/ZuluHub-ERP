@@ -312,11 +312,20 @@ describe("la ficha de una receta", () => {
     );
   });
 
-  it("sobre una propia no se ofrece «Editar» (editar la central sobre ella sería pisar el ámbito): se ofrece sobre la de la central", () => {
-    const rige = (r: "CENTRAL" | "PROPIA") =>
-      armarLaReceta(receta(), { editar: true }, {}, { rige: r, centralCambio: false }).editar;
-    expect(rige("CENTRAL")).toEqual({ href: `/catalogo/recetas/${ID}/editar`, texto: "Editar" });
-    expect(rige("PROPIA")).toBeNull();
+  it("«Volver a la central» solo sobre una propia y solo si el servidor deja; «Editar» sigue significando editar", () => {
+    const con = (r: "CENTRAL" | "PROPIA", acciones: { editar?: boolean; volver?: boolean }) =>
+      armarLaReceta(receta(), acciones, {}, { rige: r, centralCambio: false });
+    expect(con("PROPIA", { volver: true }).volver).toEqual({ texto: "Volver a la central" });
+    expect(con("PROPIA", { volver: false }).volver).toBeNull();
+    expect(con("PROPIA", {}).volver).toBeNull();
+    expect(con("CENTRAL", { volver: true }).volver).toBeNull();
+    expect(armarLaReceta(receta(), { volver: true }).volver).toBeNull();
+    for (const rige of ["CENTRAL", "PROPIA"] as const) {
+      expect(con(rige, { editar: true }).editar).toEqual({
+        href: `/catalogo/recetas/${ID}/editar`,
+        texto: "Editar",
+      });
+    }
   });
 
   it("una versión vieja no dice «vigente»; sin pasos no hay sección", () => {
@@ -336,6 +345,7 @@ describe("la ficha de una receta", () => {
       pasos: null,
       cocina: null,
       editar: null,
+      volver: null,
       ambito: null,
     });
   });

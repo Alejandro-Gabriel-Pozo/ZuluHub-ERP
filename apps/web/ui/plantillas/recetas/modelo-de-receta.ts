@@ -66,6 +66,8 @@ export type RecetaArmada = Readonly<{
   cocina: Readonly<{ href: string; texto: string }> | null;
   /** «Editar» (o «Nueva receta» si el producto no tiene), solo si el servidor deja guardar hoy; `null` si no. */
   editar: Readonly<{ href: string; texto: string }> | null;
+  /** Receta propia por sucursal: «Volver a la central», solo si rige una propia y el servidor deja hoy; `null` si no. */
+  volver: Readonly<{ texto: string }> | null;
   /** Con sucursal elegida: el rótulo de cuál receta rige («Receta de la central» o «Receta propia de esta sucursal») y, si la central avanzó, «La central cambió». `null` sin sucursal. */
   ambito: Readonly<{ rotulo: string; aviso: string | null }> | null;
 }>;
@@ -134,6 +136,7 @@ export function armarLaReceta(
               texto: texto(d, "receta.lista.nueva_receta"),
             }
           : null,
+      volver: null,
       ambito: null,
     };
   }
@@ -171,13 +174,16 @@ export function armarLaReceta(
       href: rutaDeLaCocina(receta.producto.id),
       texto: texto(d, "receta.ficha_de_cocina.titulo"),
     },
-    // Una propia se edita en su propio camino (otro tramo): acá no se ofrece la edición de la central sobre ella.
     editar:
-      acciones.editar === true && ambito?.rige !== "PROPIA"
+      acciones.editar === true
         ? {
             href: rutaDeEditarLaReceta(receta.producto.id),
             texto: texto(d, "receta.edicion.editar"),
           }
+        : null,
+    volver:
+      acciones.volver === true && ambito?.rige === "PROPIA"
+        ? { texto: texto(d, "receta.edicion.volver_a_la_central") }
         : null,
     ambito:
       ambito === null

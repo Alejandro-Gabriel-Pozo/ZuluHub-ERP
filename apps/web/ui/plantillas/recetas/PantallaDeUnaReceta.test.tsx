@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { page } from "vitest/browser";
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
@@ -136,7 +137,32 @@ describe("ficha de una receta", () => {
     const cuerpo = document.body.textContent ?? "";
     expect(cuerpo).toContain("Receta propia de esta sucursal");
     expect(cuerpo).toContain("La central cambió");
-    expect(document.body.querySelector('a[href$="/editar"]')).toBeNull();
+    expect(document.body.querySelector('a[href$="/editar"]')).not.toBeNull();
+    expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
+    legibleYTocable();
+  });
+
+  it("sobre una propia ofrece «Volver a la central» (un botón de 48 px, accesible) y lo manda a su acción", async () => {
+    await ventana(390);
+    const volver = vi.fn(() => Promise.resolve({ error: null }));
+    await render(
+      armazon(
+        "Pizza muzzarella",
+        <PantallaDeUnaReceta
+          receta={armarLaReceta(
+            receta(),
+            { editar: true, volver: true },
+            {},
+            { rige: "PROPIA", centralCambio: false },
+          )}
+          accionVolver={volver}
+        />,
+      ),
+    );
+    await userEvent.click(page.getByRole("button", { name: "Volver a la central", exact: true }));
+    await vi.waitFor(() => {
+      expect(volver).toHaveBeenCalledTimes(1);
+    });
     expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
     legibleYTocable();
   });

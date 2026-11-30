@@ -4,6 +4,7 @@ import { puedeEditarRecetas } from "../../../../../../../servidor/ofertas-de-sto
 import { cargarLaReceta, cargarLaRecetaDeLaSucursal } from "../../../../../../../servidor/recetas";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
 import { armarLaReceta } from "../../../../../../../ui/plantillas/recetas/modelo-de-receta";
+import { volverALaCentralAccion } from "../../../../acciones-de-recetas";
 import { PantallaDeUnaReceta } from "../../../../../../../ui/plantillas/recetas/PantallaDeUnaReceta";
 
 type PropsDePagina = Readonly<{ params: Promise<{ productoId: string }> }>;
@@ -18,14 +19,29 @@ export default async function PaginaDeUnaReceta({ params }: PropsDePagina) {
     const deLaSucursal = await cargarLaRecetaDeLaSucursal(contexto, productoId);
     if (!deLaSucursal.ok) return <ErrorDelDetalle error={deLaSucursal.error} />;
     if (deLaSucursal.dato !== null) {
-      const { rige, centralCambio, producto, ficha } = deLaSucursal.dato;
+      const sucursal = deLaSucursal.dato;
+      const { rige, centralCambio, producto, ficha } = sucursal;
+      // Ocultar no es autorizar: guardar y volver a la central vuelven a pasar por el guard con el alcance de la sucursal.
+      const puede = (await puedeEditarRecetas(contexto)) && sucursal.puedeEditarLaPropia;
       const receta = armarLaReceta(
         { producto, ficha },
-        { editar: await puedeEditarRecetas(contexto) },
+        {
+          editar: (await puedeEditarRecetas(contexto)) && (sucursal.puedeEditarLaCentral || puede),
+          volver: puede,
+        },
         {},
         ficha === null ? null : { rige, centralCambio },
       );
-      return conTitulo(receta.titulo, <PantallaDeUnaReceta receta={receta} />);
+      return conTitulo(
+        receta.titulo,
+        <PantallaDeUnaReceta
+          receta={receta}
+          accionVolver={volverALaCentralAccion.bind(null, {
+            productoId: producto.id,
+            versionEsperada: sucursal.ultimaPropia,
+          })}
+        />,
+      );
     }
     const respuesta = await cargarLaReceta(contexto, productoId);
     if (!respuesta.ok) return <ErrorDelDetalle error={respuesta.error} />;

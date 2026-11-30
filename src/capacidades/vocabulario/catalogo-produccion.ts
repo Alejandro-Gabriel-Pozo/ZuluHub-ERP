@@ -118,6 +118,29 @@ export const TEXTOS_DE_PRODUCCION = {
     ],
     fuente: { decision: "DEC-PRO-006" },
   },
+  // Receta propia por sucursal: «Guardar como receta propia» (aprobado el 09/11/2026 en receta.html) y «Volver a la central» (propuesto; aceptado por delegación, fila 173), DEC-PRO-006.
+  "receta.edicion.guardar_como_receta_propia": {
+    porDefecto: "Guardar como receta propia",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/recetas/modelo-de-formulario-de-receta.ts",
+        nombre: "textosDelFormulario",
+      },
+    ],
+    fuente: { decision: "DEC-PRO-006" },
+  },
+  "receta.edicion.volver_a_la_central": {
+    porDefecto: "Volver a la central",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/recetas/modelo-de-receta.ts",
+        nombre: "armarLaReceta",
+      },
+    ],
+    fuente: { decision: "DEC-PRO-006" },
+  },
   "receta.ficha.la_central_cambio": {
     porDefecto: "La central cambió",
     usos: [

@@ -68,6 +68,7 @@ export type TextosDelFormulario = Readonly<{
   quitar: string;
   guardar: string;
   guardarComoVersion: string;
+  guardarComoRecetaPropia: string;
   volverAEditar: string;
   cancelar: string;
   costoAntes: string;
@@ -121,6 +122,7 @@ const CLAVES_DE_TEXTOS = {
   quitar: "catalogo.accion.quitar",
   guardar: "catalogo.accion.guardar",
   guardarComoVersion: "receta.edicion.guardar_como_version",
+  guardarComoRecetaPropia: "receta.edicion.guardar_como_receta_propia",
   volverAEditar: "receta.edicion.volver_a_editar",
   cancelar: "catalogo.accion.cancelar",
   costoAntes: "receta.edicion.costo_antes",

@@ -1,6 +1,15 @@
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { verLaRecetaDeLaSucursal } from "../../src/composicion/receta-de-sucursal-web";
 import {
+  guardarLaRecetaPropia,
+  volverALaCentralDeLaReceta,
+} from "../../src/composicion/recetas-propias-web";
+import {
+  verLaConfirmacionDeLaReceta,
+  type DependenciasDeRecetasWeb,
+} from "../../src/composicion/recetas-web";
+import { crearConsultasDeIdentidad } from "../../src/modulos/identidad/publico";
+import {
   crearCasosDeUsoDeStock,
   crearConsultasDeStock,
   type CasosDeUsoDeStock,
@@ -207,5 +216,103 @@ describe.skipIf(base === null)("la receta que rige en una sucursal (T5.1)", () =
       sucursalId: e.sucursal,
     });
     expect(r).toMatchObject({ ok: true, dato: { rige: "PROPIA" } });
+  });
+
+  it("qué puede hacer cada persona: gerente (alcance total) edita la central y la propia; rol propio con una sucursal, solo la propia; sin `composiciones.editar`, nada", async () => {
+    const { e, plato } = await escenario(true);
+    const deSucursal = await personaConRolPropio(m.dueno, {
+      empresa: e.empresa,
+      sucursal: e.sucursal,
+      acciones: ["composiciones.editar", "stock.ver"],
+      ahora: e.gerente.ahora,
+    });
+    const soloMira = await personaConRolPropio(m.dueno, {
+      empresa: e.empresa,
+      sucursal: e.sucursal,
+      acciones: ["stock.ver"],
+      ahora: e.gerente.ahora,
+    });
+    const puede = async (contexto: typeof deSucursal) => {
+      const r = valorDe(
+        await consultas.recetaDeSucursal(contexto, { productoId: plato, sucursalId: e.sucursal }),
+      );
+      return [r?.puedeEditarLaCentral, r?.puedeEditarLaPropia];
+    };
+    expect(await puede(e.gerente)).toEqual([true, true]);
+    expect(await puede(deSucursal)).toEqual([false, true]);
+    expect(await puede(soloMira)).toEqual([false, false]);
+  });
+
+  /** Las dependencias de la composición web de recetas, con la misma base. */
+  const dependencias = () => {
+    const d: DependenciasDeRecetasWeb = {
+      casosDeUso: () => stock,
+      consultas: () => consultas,
+      personas: () => crearConsultasDeIdentidad({ transacciones: m.entorno, reglas: m.reglas }),
+      respuesta: { registrar: () => undefined },
+    };
+    return d;
+  };
+  const pedido = (
+    productoId: string,
+    versionEsperada: number,
+    ingrediente: string,
+    bruto: string,
+  ) => ({
+    productoId,
+    versionEsperada,
+    rinde: "1",
+    pasos: "",
+    lineas: [{ ingredienteId: ingrediente, bruto, merma: "" }],
+    unidades: { [ingrediente]: "KILOGRAMO" },
+  });
+
+  it("guardar la propia por la composición web: crea la versión de la sucursal, repetir es yaExistia y volver a la central dos veces es ok", async () => {
+    const { e, plato, queso } = await escenario(false);
+    const d = { casosDeUso: () => stock, respuesta: { registrar: () => undefined } };
+    const donde = { sucursalId: e.sucursal, origenNumero: 1 };
+    const crudo = pedido(plato, 0, queso.producto, "0.5");
+    expect(await guardarLaRecetaPropia(d, e.gerente, crudo, donde)).toEqual({
+      ok: true,
+      dato: { productoId: plato, version: 1, yaExistia: false },
+    });
+    expect(await guardarLaRecetaPropia(d, e.gerente, crudo, donde)).toMatchObject({
+      ok: true,
+      dato: { version: 1, yaExistia: true },
+    });
+    expect((await ver(e, plato, e.sucursal))?.rige).toBe("PROPIA");
+    const volver = { productoId: plato, sucursalId: e.sucursal, versionEsperada: 1 };
+    expect(await volverALaCentralDeLaReceta(d, e.gerente, volver)).toEqual({
+      ok: true,
+      dato: { productoId: plato },
+    });
+    expect(await volverALaCentralDeLaReceta(d, e.gerente, volver)).toMatchObject({ ok: true });
+    expect((await ver(e, plato, e.sucursal))?.rige).toBe("CENTRAL");
+    // Un pedido mal formado sale como el genérico, sin escribir.
+    expect(
+      await volverALaCentralDeLaReceta(d, e.gerente, { ...volver, sucursalId: "x" }),
+    ).toMatchObject({
+      ok: false,
+    });
+  });
+
+  it("la confirmación de la propia calcula con la sucursal: sin costos conocidos «ahora» es null, nunca cero, y trae los netos", async () => {
+    const { e, plato, queso } = await escenario(true);
+    const r = await verLaConfirmacionDeLaReceta(
+      dependencias(),
+      e.gerente,
+      pedido(plato, 1, queso.producto, "0.7"),
+      e.sucursal,
+    );
+    expect(r).toMatchObject({ ok: true });
+    expect(r.ok && r.dato?.netos[queso.producto]).toBeDefined();
+    // Una sucursal fuera del alcance de quien pide no se calcula.
+    const fuera = await verLaConfirmacionDeLaReceta(
+      dependencias(),
+      e.operador,
+      pedido(plato, 1, queso.producto, "0.7"),
+      e.otraSucursal,
+    );
+    expect(fuera.ok && fuera.dato).toBeNull();
   });
 });
