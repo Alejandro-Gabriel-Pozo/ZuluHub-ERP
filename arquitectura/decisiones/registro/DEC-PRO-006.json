@@ -4,7 +4,7 @@
   "quien": "padre",
   "tipo": "COMERCIAL",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "La ficha de una receta, con una sucursal con la que se trabaja, dice cuál receta rige en ella con los textos aprobados el 09/11/2026 en receta.html: «Receta de la central», «Receta propia de esta sucursal» y, si la central tiene una versión más nueva que aquella de la que nació la propia, «La central cambió». Sin sucursal que rija no se muestra ningún rótulo (nunca se asume «todas»).",
-  "que_cambia": "Tres textos nuevos en el catálogo (receta.ficha.receta_de_la_central, receta.ficha.receta_propia_de_esta_sucursal, receta.ficha.la_central_cambio). Construcción aprobada por el dueño el 27/11/2026 (decisión 74). SUPUESTO: «Comparar» desde el aviso llega con la pantalla de versiones; este tramo no suma ese enlace. Revertir: sacar los rótulos de la ficha.",
-  "donde": "apps/web/ui/plantillas/recetas/modelo-de-receta.ts; src/capacidades/vocabulario/catalogo-produccion.ts; fila 173 de decisiones-del-dueno-2026-11.md (textos); 11-especificaciones/fichas-de-pantalla/receta-propia-por-sucursal.md del repositorio de documentos; orquestador, 30/11/2026 (aceptación por delegación pendiente)"
+  "decision": "La ficha de una receta con sucursal elegida dice cuál rige: «Receta de la central» o «Receta propia de esta sucursal», y «La central cambió» si la central avanzó. Sin sucursal, sin rótulo.",
+  "que_cambia": "Tres textos del catálogo, aprobados el 09/11/2026 en receta.html. «Comparar» desde el aviso llega con la pantalla de versiones. Revertir: sacar los rótulos de la ficha.",
+  "donde": "modelo-de-receta.ts y catalogo-produccion.ts; fila 173 de decisiones-del-dueno-2026-11.md; orquestador aceptó por delegación el 30/11/2026"
 }
