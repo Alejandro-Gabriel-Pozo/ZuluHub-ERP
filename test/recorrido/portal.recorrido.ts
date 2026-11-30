@@ -1,0 +1,124 @@
+import { chromium, type Browser, type Page } from "playwright";
+import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
+import { armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
+
+/**
+ * EL «PORTAL» DE LA EMPRESA, de punta a punta en la app REAL construida y como lo haría el gerente: entra por el menú (Catálogo, «Portal»), escribe la línea y el título, elige un color de paleta, quita el logo,
+ * pasa a la B, pega la dirección de una imagen, guarda, recarga y ve lo guardado; en la base queda UN portal con la cuenta de la imagen anotada sola y su auditoría. Sin la perilla `vidriera_por_qr` la entrada no está.
+ */
+const base = inject("baseDePruebas");
+const interruptor = { tipo: "INTERRUPTOR", encendida: true };
+const IMAGEN = "https://res.cloudinary.com/mi-cuenta/image/upload/v1700000000/portal/fondo.jpg";
+
+describe.skipIf(base === null)("recorrido del portal de la empresa", () => {
+  let navegador: Browser;
+
+  beforeAll(async () => {
+    const ejecutable = process.env["PEDERNAL_NAVEGADOR"];
+    navegador = await chromium.launch({
+      ...(ejecutable === undefined || ejecutable === "" ? {} : { executablePath: ejecutable }),
+      args: ["--no-proxy-server"],
+    });
+  });
+  afterAll(async () => {
+    await navegador?.close();
+  });
+
+  const menu = (pagina: Page) => pagina.getByRole("navigation", { name: "Navegación principal" });
+  const abrir = async (mundo: MundoDelRecorrido): Promise<Page> => {
+    const contexto = await navegador.newContext({ ignoreHTTPSErrors: true });
+    await contexto.addCookies([...mundo.cookies]);
+    const pagina = await contexto.newPage();
+    await pagina.goto(`${mundo.url}/`);
+    return pagina;
+  };
+
+  it("entrando por el menú: guardar el aspecto, recargar y ver lo guardado; la cuenta de la imagen se anota sola", async () => {
+    if (base === null) return;
+    const mundo = await armarMundoDelRecorrido(base, {
+      modulosAdicionales: ["catalogo", "vidriera"],
+      perillas: { vidriera_por_qr: interruptor },
+      activarModulosEnDesarrollo: true,
+    });
+    try {
+      const pagina = await abrir(mundo);
+      const entrada = menu(pagina).locator('a[href="/catalogo/portal"]');
+      await entrada.waitFor({ state: "attached" });
+      expect((await entrada.textContent())?.trim()).toBe("Portal");
+      // Las entradas del área cuelgan de un desplegable: el clic va directo al enlace, que es lo que haría el toque.
+      await entrada.dispatchEvent("click");
+      await pagina.waitForURL(/\/catalogo\/portal$/);
+      await pagina.getByLabel("Línea sobre el título").waitFor();
+
+      await pagina.getByLabel("Línea sobre el título").fill("Nuestros locales");
+      await pagina.getByLabel("Título", { exact: true }).fill("Elegí dónde ir");
+      await pagina.getByLabel("Encabezado").selectOption({ label: "Azul" });
+      await pagina.getByRole("button", { name: "Quitar" }).first().click();
+      await pagina.getByLabel("B · Imagen con tarjetas").check();
+      await pagina.getByLabel("Dirección de la imagen").fill(IMAGEN);
+      await pagina.getByRole("button", { name: "Guardar" }).click();
+      await pagina.waitForLoadState("networkidle");
+
+      await pagina.reload();
+      await pagina.getByLabel("Línea sobre el título").waitFor();
+      expect(await pagina.getByLabel("Línea sobre el título").inputValue()).toBe(
+        "Nuestros locales",
+      );
+      expect(await pagina.getByLabel("Título", { exact: true }).inputValue()).toBe(
+        "Elegí dónde ir",
+      );
+      expect(await pagina.getByLabel("Dirección de la imagen").inputValue()).toBe(IMAGEN);
+      await pagina.getByRole("button", { name: "Volver a mostrar" }).waitFor();
+
+      const dueno = mundo.mundo.dueno;
+      const portales = await dueno.query<{
+        variante: string;
+        titulo: string | null;
+        logo_visible: boolean;
+        imagen_cuenta: string | null;
+        color_encabezado: string | null;
+      }>(
+        "select variante, titulo, logo_visible, imagen_cuenta, color_encabezado from portal_de_empresa where empresa_id = $1",
+        [mundo.empresa],
+      );
+      expect(portales.rows).toHaveLength(1);
+      expect(portales.rows[0]).toMatchObject({
+        variante: "B",
+        titulo: "Elegí dónde ir",
+        logo_visible: false,
+        imagen_cuenta: "mi-cuenta",
+      });
+      expect(portales.rows[0]?.color_encabezado).toMatch(/^#[0-9a-f]{6}$/);
+      const cuentas = await dueno.query(
+        "select 1 from cuenta_de_imagen_declarada where empresa_id = $1 and cuenta = 'mi-cuenta' and estado = 'ACTIVA'",
+        [mundo.empresa],
+      );
+      expect(cuentas.rowCount).toBe(1);
+      const auditoria = await dueno.query(
+        "select accion from auditoria_empresa where empresa_id = $1 and accion in ('PORTAL_CREADO', 'CUENTA_DE_IMAGEN_DECLARADA') order by accion",
+        [mundo.empresa],
+      );
+      expect(auditoria.rows.map((f: { accion: string }) => f.accion)).toEqual([
+        "CUENTA_DE_IMAGEN_DECLARADA",
+        "PORTAL_CREADO",
+      ]);
+    } finally {
+      await mundo.cerrar();
+    }
+  });
+
+  it("sin la perilla (apagada de base) la entrada no está", async () => {
+    if (base === null) return;
+    const mundo = await armarMundoDelRecorrido(base, {
+      modulosAdicionales: ["catalogo", "vidriera"],
+      activarModulosEnDesarrollo: true,
+    });
+    try {
+      const pagina = await abrir(mundo);
+      await pagina.waitForLoadState("networkidle");
+      expect(await menu(pagina).locator('a[href="/catalogo/portal"]').count()).toBe(0);
+    } finally {
+      await mundo.cerrar();
+    }
+  });
+});
