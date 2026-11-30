@@ -29,7 +29,11 @@ export default async function PaginaDeLotes({ searchParams }: PropsDePagina) {
   const params = await searchParams;
   const pedido = leerLosLotes(params);
   return pantallaDeOperacion({ titulo: "stock.lotes.pantalla" }, async ({ contexto }) => {
-    const pestanas = <PestanasDeStock pestanas={pestanasDeStock("lotes")} />;
+    const pestanas = (
+      <PestanasDeStock
+        pestanas={pestanasDeStock("lotes", await puedeEnStock(contexto, "costos.ver"))}
+      />
+    );
     if (pedido.vencimientos) {
       const cargado = await cargarLosVencimientos(
         contexto,

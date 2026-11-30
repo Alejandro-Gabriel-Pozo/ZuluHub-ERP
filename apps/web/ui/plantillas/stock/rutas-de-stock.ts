@@ -10,6 +10,8 @@ export const RUTAS_DE_STOCK = {
   conteo: "/stock/conteo",
   depositos: "/stock/depositos",
   lotes: "/stock/lotes",
+  /** «Valorizado» (DEC-STK-009): el stock valorizado de hoy; solo con `costos.ver`. */
+  valorizado: "/stock/valorizado",
   /** La revisión y el resultado de un conteo (FP-STK-11 y FP-STK-12): no es pestaña, se llega desde Conteo. */
   revisarConteo: "/stock/conteo/revisar",
   /** Corregir y Reasignar un lote (FP-STK-16): no son pestañas, se llega desde los lotes de un artículo. */
@@ -27,6 +29,7 @@ export const PESTANAS_CONSTRUIDAS = [
   "conteo",
   "depositos",
   "lotes",
+  "valorizado",
 ] as const;
 
 /** Una pestaña de Stock: adónde lleva, su texto ya resuelto y si es la pantalla actual. */

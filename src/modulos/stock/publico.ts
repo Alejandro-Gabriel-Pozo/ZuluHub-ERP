@@ -190,8 +190,11 @@ export type {
   CostoCongeladoDeRenglon,
   EntradaDeCostoDeRenglon,
   EntradaDeExistenciaValorizada,
+  EntradaDeExistenciasValorizadas,
   EntradaDeUltimoCostoDeCompra,
   ExistenciaValorizada,
+  ExistenciasValorizadas,
+  FilaDeExistenciaValorizada,
   UltimoCostoDeCompra,
 } from "./consultas/costos";
 export type {

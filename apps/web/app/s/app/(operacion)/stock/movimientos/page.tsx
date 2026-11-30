@@ -23,7 +23,9 @@ export default async function PaginaDeMovimientos({ searchParams }: PropsDePagin
     if (!cargado.ok) return <ErrorDelDetalle error={cargado.error} />;
     return (
       <>
-        <PestanasDeStock pestanas={pestanasDeStock("movimientos")} />
+        <PestanasDeStock
+          pestanas={pestanasDeStock("movimientos", await puedeEnStock(contexto, "costos.ver"))}
+        />
         <PantallaDeMovimientos
           vista={armarLosMovimientos(cargado.dato, (clave) => texto({}, clave))}
           textos={{
