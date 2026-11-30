@@ -136,8 +136,15 @@ export async function fichaDeLaOrden(
   const empresa = contexto.empresaId;
   const producto = (await tx.productosParaStock.porIds(empresa, [orden.productoId]))[0];
   const sellada = await tx.composicionesDeStock.obtener(empresa, orden.composicionId);
-  const vigente = await tx.composicionesDeStock.ultimaVersion(empresa, orden.productoId);
   if (sellada === null) throw new Error("producción: la receta sellada de una orden no existe");
+  // Receta propia por sucursal (0116): la que rige hoy es la de la sucursal del depósito de origen (el mismo criterio con el que se selló al abrir).
+  const origen = await tx.depositos.obtener(empresa, orden.depositoId);
+  if (origen === null) throw new Error("producción: el depósito de una orden no existe");
+  const vigente = await tx.composicionesDeStock.vigenteParaSucursal(
+    empresa,
+    orden.productoId,
+    origen.sucursalId,
+  );
   const renglones = await tx.ordenesDeProduccion.renglonesDe(empresa, orden.id);
   const insumos = await tx.articulosDeStock.porIds(
     empresa,
@@ -166,7 +173,10 @@ export async function fichaDeLaOrden(
     nombre: producto?.nombre ?? orden.productoId,
     unidadId: producto?.unidadBaseId ?? "",
     version: sellada.numero,
-    recetaCambiada: vigente !== null && recetaCambiada(sellada.numero, vigente.numero),
+    // Cambió si hay una versión posterior en el mismo ámbito, o si hoy rige otro ámbito (apareció una propia o se volvió a la central).
+    recetaCambiada:
+      vigente !== null &&
+      (vigente.sucursalId !== sellada.sucursalId || recetaCambiada(sellada.numero, vigente.numero)),
     depositoId: orden.depositoId,
     depositoDestinoId: orden.depositoDestinoId,
     cantidadEsperada: orden.cantidadEsperada,

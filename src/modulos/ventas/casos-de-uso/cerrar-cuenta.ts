@@ -115,7 +115,12 @@ async function descontarStock(
 ): Promise<R<null>> {
   const marcadas = datos.vigentes.filter((l) => l.controlaStock);
   if (stock === undefined || marcadas.length === 0) return ok(null);
-  const hoy = await stock.controla(tx, contexto, [...new Set(marcadas.map((l) => l.productoId))]);
+  const hoy = await stock.controla(
+    tx,
+    contexto,
+    [...new Set(marcadas.map((l) => l.productoId))],
+    datos.sucursalId,
+  );
   const aDescontar = marcadas.filter((l) => hoy.get(l.productoId)?.controla === true);
   if (aDescontar.length === 0) return ok(null);
   const deposito = await stock.depositoDeVenta(tx, contexto, datos.sucursalId);
