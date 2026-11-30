@@ -90,6 +90,10 @@ del ingeniero. Las decisiones están en el repositorio de documentos (ADR 001 a 
   límite de seguridad; lo que ahí figura como límite es deuda a anotar si aparece en el código). No mira las pruebas (`*.test.*`, `test/`): usan estas expresiones como ejemplo. Los formatos de máquinas de terceros
   (`set-cookie.ts`, `saneamiento.ts` de ARCA) están eximidos con lista exacta y cuenta exacta en la prueba (dueño, 2026-11-06, pregunta directa al orquestador; constancia en
   `11-especificaciones/decisiones-del-dueno-2026-11.md` del repo de docs; un archivo nuevo en esa categoría requiere aprobación del dueño).
+- **Alcanzabilidad de pantallas (dueño, 27/11/2026, reglas de pantallas, regla a).** Toda página de `apps/web` y `apps/plataforma` tiene una fila de menú o un enlace (`href`, `redirect` de otra página, ruta armada por un helper) desde otro archivo, o figura en
+  `arquitectura/pantallas/alcanzabilidad.json` como `entrada` (se llega desde afuera, con motivo) o `huerfana` (deuda con motivo y `vence` ≤ 90 días, cuenta máxima fija en la prueba que solo baja). Una ruta declarada en una constante que nadie usa, y `revalidatePath`, no son un enlace.
+  Una página nueva sin acceso, una huérfana que ya tiene acceso o ya no existe, y una vencida fallan. Previene: pantallas terminadas a las que nadie llega (27/11/2026: cuentas de fotos de la carta en línea). Chequeo: `test/arquitectura/alcanzabilidad.test.ts`, con una violación inyectada por caso.
+  No ve: que el enlace esté visible para quien tiene permiso, ni enlaces armados con partes calculadas.
 - **Sin dato registrado no hay campo (dueño, 2026-11-05).** Todo campo de entrada de `apps/web` y `apps/plataforma` es un componente de
   campo con la prop `dato`, y ese dato está en `src/capacidades/datos/registro.ts` (primitiva, propósitos con fuente, consumidores, quién
   lo pone, qué necesita). Un `<input>`, `<textarea>` o `<select>` crudo, un campo sin dato o con un dato no registrado, un consumidor no

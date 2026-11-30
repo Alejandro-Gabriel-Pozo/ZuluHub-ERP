@@ -19,6 +19,14 @@
     "apps/web/**/*.tsx",
     "apps/plataforma/**/*.tsx"
   ],
+  "test/arquitectura/alcanzabilidad-apoyo.ts": [
+    "apps/web/**/*.{ts,tsx}",
+    "apps/plataforma/**/*.{ts,tsx}"
+  ],
+  "test/arquitectura/alcanzabilidad.test.ts": [
+    "apps/web/**/*.{ts,tsx}",
+    "apps/plataforma/**/*.{ts,tsx}"
+  ],
   "test/arquitectura/fuente-unica-limites-de-division.test.ts": ["apps/**"],
   "test/arquitectura/fuente-unica.test.ts": ["apps/**"],
   "test/arquitectura/grafo-lectores.ts": ["apps/**"],

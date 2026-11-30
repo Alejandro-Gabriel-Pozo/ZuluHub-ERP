@@ -1,0 +1,43 @@
+{
+  "entradas": [
+    {
+      "ruta": "plataforma:/",
+      "motivo": "Raíz de la consola de plataforma: se entra por la dirección del sitio, sin enlace previo."
+    },
+    {
+      "ruta": "web:/s/app",
+      "motivo": "Raíz de la aplicación: se entra por la dirección del sitio o después de ingresar."
+    },
+    {
+      "ruta": "web:/s/carta",
+      "motivo": "Carta pública: se llega desde afuera (código QR o enlace compartido)."
+    },
+    {
+      "ruta": "web:/s/carta/[codigo]",
+      "motivo": "Carta pública de una empresa: se llega desde afuera (código QR o enlace compartido)."
+    },
+    {
+      "ruta": "web:/s/carta/[codigo]/[producto]",
+      "motivo": "Ficha pública de un producto de la carta: se llega desde afuera (enlace compartido)."
+    },
+    {
+      "ruta": "web:/s/landing",
+      "motivo": "Sitio de presentación: se llega desde afuera por la dirección del sitio."
+    },
+    {
+      "ruta": "web:/s/landing/[...ruta]",
+      "motivo": "Páginas del sitio de presentación: se llega desde afuera por su dirección."
+    },
+    {
+      "ruta": "web:/s/neutra",
+      "motivo": "Superficie neutra de un dominio sin empresa: se llega por la dirección, sin enlace previo."
+    }
+  ],
+  "huerfanas": [
+    {
+      "ruta": "web:/s/app/catalogo/carta-en-linea/cuentas-de-fotos",
+      "motivo": "Pantalla terminada (migración 0102) sin fila de menú ni enlace desde la carta en línea: la ruta solo se usa para refrescar la página al guardar.",
+      "vence": "2027-02-26"
+    }
+  ]
+}
