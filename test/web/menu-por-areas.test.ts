@@ -276,6 +276,15 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "catalogo.seccion.titulo",
       ],
       [
+        "familias",
+        "catalogo",
+        "carta",
+        "catalogo",
+        "productos.ver",
+        "/catalogo/familias",
+        "catalogo.familia.titulo",
+      ],
+      [
         "carta-en-linea",
         "catalogo",
         "carta",
@@ -624,6 +633,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
     "productos",
     "clasificacion",
     "secciones",
+    "familias",
     "carta-en-linea",
     "stock",
     "produccion",
@@ -706,7 +716,13 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
             ],
           ],
         ],
-        ["carta", [["pantalla", "secciones", "/catalogo/secciones", "catalogo.seccion.titulo"]]],
+        [
+          "carta",
+          [
+            ["pantalla", "secciones", "/catalogo/secciones", "catalogo.seccion.titulo"],
+            ["pantalla", "familias", "/catalogo/familias", "catalogo.familia.titulo"],
+          ],
+        ],
         ["stock", [["pantalla", "stock", "/stock/existencias", "stock.pantalla.stock"]]],
         [
           "produccion",

@@ -1,5 +1,6 @@
 import { RUTA_DE_LA_CARTA_EN_LINEA } from "../plantillas/carta/modelo-de-carta-en-linea";
 import { RUTA_DE_PRODUCTOS } from "../plantillas/catalogo/filtros-de-productos";
+import { RUTA_DE_FAMILIAS } from "../plantillas/catalogo/modelo-de-familias";
 import { RUTA_DE_CLASIFICACION } from "../plantillas/catalogo/modelo-de-clasificacion";
 import { RUTA_DE_SECCIONES } from "../plantillas/catalogo/modelo-de-secciones";
 import { RUTA_DE_PRODUCCION } from "../plantillas/produccion/filtros-de-ordenes";
@@ -48,6 +49,19 @@ export const FILAS_DE_CATALOGO = [
     perilla: null,
     href: RUTA_DE_SECCIONES,
     etiqueta: "catalogo.seccion.titulo",
+    departamento: null,
+  },
+  // «Familias» (C1, dueño: pantalla de familias): en Catálogo, grupo «Carta», con la acción de su consulta (`productos.ver`, los tres roles; quien opera las ve y no las cambia). Rótulo corto aprobado el 13/11/2026.
+  {
+    tipo: "pantalla",
+    clave: "familias",
+    area: "catalogo",
+    grupo: "carta",
+    modulo: "catalogo",
+    accion: "productos.ver",
+    perilla: null,
+    href: RUTA_DE_FAMILIAS,
+    etiqueta: "catalogo.familia.titulo",
     departamento: null,
   },
   // «Carta en línea» (C1; dueño, 27/11/2026: la pantalla existía y no tenía entrada): en Catálogo, grupo «Carta», con el módulo y la acción de su consulta (`vidrieras.ver`) y la perilla que
