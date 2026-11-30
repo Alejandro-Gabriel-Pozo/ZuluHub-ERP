@@ -1,5 +1,9 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { ajustarPerillasDeCliente } from "../../scripts/ejecutar-ajustar-perillas-de-cliente";
+import { leerEstadoDePerillas } from "../../src/adaptadores/postgres/estado-de-perillas";
 import { altaDeCliente } from "../../scripts/ejecutar-alta-de-cliente";
 import { reemitirInvitacionDeCliente } from "../../scripts/ejecutar-reemitir-invitacion-de-cliente";
 import { leerEstadoDelAlta } from "../../src/adaptadores/postgres/estado-del-alta";
@@ -214,5 +218,74 @@ describe.skipIf(base === null)("alta de un cliente de punta a punta", () => {
     expect(await total()).toBe(antes + 2);
     expect(await pendientes()).toHaveLength(1);
     expect(await pendientes()).not.toEqual([nueva]);
+  });
+
+  it("ajustar las perillas del cliente: `ver` no escribe, `aplicar` ajusta las 12 con el caso real y repetir no cambia nada", async () => {
+    if (base === null) return;
+    const clave = `${String(propia.base.clave.kid)}:${propia.base.clave.secreto.toString("hex")}`;
+    const entorno = {
+      PEDERNAL_DB_MIGRACIONES: propia.base.dueno,
+      PEDERNAL_DB_PLATAFORMA: propia.base.plataforma,
+      PEDERNAL_CLAVE_CONTEXTO: clave,
+      PEDERNAL_HOST_DE_LA_BASE: new URL(propia.base.dueno).hostname,
+    };
+    const leerJson = (nombre: string): unknown =>
+      JSON.parse(readFileSync(join(import.meta.dirname, "../../scripts/clientes", nombre), "utf8"));
+    const plan = leerJson("hdn.json") as {
+      plan: { perillas: Record<string, { encendida?: boolean }> };
+    };
+    const salida: string[] = [];
+    const correr = async (modo: "ver" | "aplicar") => {
+      const plataforma = armarPlataforma({ fuente: () => entorno });
+      try {
+        return await ajustarPerillasDeCliente({
+          ambiente: "cliente-hdn",
+          modo,
+          entorno,
+          leerEstado: leerEstadoDePerillas,
+          leerDatosDelCliente: () => ({
+            perillas: leerJson("hdn-perillas.json"),
+            encendidasEnElPlan: Object.entries(plan.plan.perillas)
+              .filter(([, v]) => v.encendida === true)
+              .map(([k]) => k),
+          }),
+          ejecutarCaso: ejecutorDeCasos({
+            entorno,
+            ahora: () => new Date(),
+            buscarAdmin: plataforma.buscarAdmin,
+            casos: armarCasosDeLaLista(plataforma),
+          }),
+          info: (l) => salida.push(l),
+          error: (l) => salida.push(`ERR ${l}`),
+          comando: () => undefined,
+        });
+      } finally {
+        await plataforma.cerrar();
+      }
+    };
+    const ajustes = async () =>
+      Number(
+        (
+          (await dueno.query("select count(*) as n from ajuste_de_perilla")).rows[0] as {
+            n: string;
+          }
+        ).n,
+      );
+
+    expect(await correr("ver"), salida.join("\n")).toBe(0);
+    expect(await ajustes()).toBe(0);
+    expect(await correr("aplicar"), salida.join("\n")).toBe(0);
+    expect(await ajustes()).toBe(12);
+    const encendidas = (
+      await dueno.query<{ perilla: string; valor: string }>(
+        "select perilla, valor from ajuste_de_perilla order by perilla",
+      )
+    ).rows;
+    expect(encendidas.find((a) => a.perilla === "salon")?.valor).toBe("1");
+    expect(encendidas.find((a) => a.perilla === "cajas_por_sucursal")?.valor).toBe("ILIMITADO");
+    expect(encendidas.some((a) => a.perilla === "facturar_antes_de_cobrar")).toBe(false);
+    // Repetir: no cambia nada.
+    expect(await correr("aplicar"), salida.join("\n")).toBe(0);
+    expect(await ajustes()).toBe(12);
   });
 });
