@@ -1900,6 +1900,12 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/recetas"
     },
+    "stock.guardarComposicionPropia": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Receta propia por sucursal, tramo T4 (servidor): la pantalla de la receta con ámbito llega en el tramo T5.",
+      "tramo": "T5 de receta propia por sucursal (pantallas): la ficha de la receta con «Receta propia» y «Volver a la central».",
+      "vence": "2027-02-26"
+    },
     "stock.ingredientesParaReceta": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/recetas"
@@ -2005,6 +2011,12 @@
     "stock.vistaPreviaDeReceta": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/recetas"
+    },
+    "stock.volverALaCentral": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Receta propia por sucursal, tramo T4 (servidor): la pantalla de la receta con ámbito llega en el tramo T5.",
+      "tramo": "T5 de receta propia por sucursal (pantallas): la ficha de la receta con «Receta propia» y «Volver a la central».",
+      "vence": "2027-02-26"
     },
     "ventas.abrirCuenta": {
       "estado": "SOLO_SERVIDOR",

@@ -69,6 +69,11 @@ export type {
   SalidaDeGuardarComposicion,
   SalidaDeRetirarComposicion,
 } from "./casos-de-uso/composiciones";
+export type {
+  EntradaDeGuardarComposicionPropia,
+  EntradaDeVolverALaCentral,
+  SalidaDeVolverALaCentral,
+} from "./casos-de-uso/composiciones-propias";
 export type { RenglonPedido } from "./casos-de-uso/movimientos-comun";
 // El núcleo que escribe un movimiento en la transacción de OTRO módulo (salida por venta, reversión y entrada por origen: E5-T7 y E12).
 export {

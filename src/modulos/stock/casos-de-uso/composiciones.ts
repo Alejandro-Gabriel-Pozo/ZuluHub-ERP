@@ -1,11 +1,12 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { cantidadATexto, cantidadDesdeTexto } from "../../../primitivas/cantidad/cantidad";
 import { porcentajeATexto } from "../../../primitivas/cantidad/porcentaje";
+import { sucursalId as aSucursalId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { validarComposicion, type ComponenteAValidar } from "../dominio/composicion";
 import { esUuid } from "../persistencia/filas";
 import { comprobarArbolDeRecetas } from "./arbol-de-recetas";
-import { autorizar, exigirAlcanceTotal, traducir } from "./comun";
+import { autorizar, exigirAlcanceDeSucursal, exigirAlcanceTotal, traducir } from "./comun";
 import {
   contenidoCanonico,
   contenidoDeLaVersion,
@@ -17,7 +18,7 @@ import {
   perillasDeLaReceta,
   resumenDeLaVersion,
 } from "./composiciones-comun";
-import type { DependenciasDeStock } from "./contrato";
+import type { DependenciasDeStock, TxDeStock } from "./contrato";
 import type { ErrorDeStock } from "./errores";
 
 type R<S> = Resultado<S, ErrorDeStock>;
@@ -56,10 +57,193 @@ export type EntradaDeRetirarComposicion = Readonly<{
 }>;
 export type SalidaDeRetirarComposicion = Readonly<{ version: number; yaEstaba: boolean }>;
 
+/** Dónde se guarda la versión: `null` = la receta de la central (la de la empresa); una propia lleva su sucursal y la versión de la central que vio la persona. */
+export type AmbitoDeGuardado = Readonly<{ sucursalId: string; origenNumero: number }> | null;
+
+/**
+ * El guardado de una versión, común a la central y a una propia de sucursal: una sola regla (validación, ciclos, repetición, versión esperada, auditoría) y lo que cambia por ámbito
+ * (alcance exigido, de qué versión parte `versionEsperada`, el grafo de ciclos y las columnas que se escriben).
+ */
+export async function guardarVersion(
+  tx: TxDeStock,
+  dependencias: DependenciasDeStock,
+  contexto: ContextoOperativo,
+  entrada: EntradaDeGuardarComposicion,
+  ambito: AmbitoDeGuardado,
+): Promise<R<SalidaDeGuardarComposicion>> {
+  const { empresaId } = contexto;
+  const permiso = await autorizar(tx, contexto, dependencias.reglas, ["composiciones.editar"]);
+  if (!permiso.ok) return permiso;
+  // La central exige alcance sobre TODAS las sucursales; una propia, sobre SU sucursal (y que exista en la empresa).
+  if (ambito === null) {
+    const alcance = await exigirAlcanceTotal(tx, contexto);
+    if (!alcance.ok) return alcance;
+  } else {
+    const sucursal = aSucursalId(ambito.sucursalId);
+    const alcance = await exigirAlcanceDeSucursal(tx, contexto, sucursal);
+    if (!alcance.ok) return alcance;
+    if ((await tx.sucursales.obtener(empresaId, sucursal)) === null)
+      return err("SUCURSAL_NO_ENCONTRADA");
+  }
+  const persona = contexto.personaId;
+  if (persona === null) return err("SIN_PERMISO");
+  const versionEsperada = leerVersionEsperada(entrada.versionEsperada);
+  if (!versionEsperada.ok) return versionEsperada;
+  if (typeof entrada.productoId !== "string" || !esUuid(entrada.productoId)) {
+    return err("PRODUCTO_NO_ENCONTRADO");
+  }
+  const leidos = leerComponentes(entrada.componentes);
+  if (!leidos.ok) return leidos;
+  const rinde = leerRinde(entrada.rinde);
+  const pasos = leerPasos(entrada.pasos);
+  if (!pasos.ok) return pasos;
+
+  // `FOR SHARE`: desactivar el producto a la vez espera a este comando (o este ve el producto ya desactivado).
+  const producto = await tx.productosParaStock.bloquearCompartido(empresaId, entrada.productoId);
+  if (producto === null) return err("PRODUCTO_NO_ENCONTRADO");
+  if (producto.claseDeUso !== "VENDIBLE" && producto.claseDeUso !== "ELABORADO") {
+    return err("PRODUCTO_NO_LLEVA_RECETA");
+  }
+  // La versión de la que parte `versionEsperada`: la última del ámbito (la de la central, o la última propia de la sucursal, aunque esté vacía).
+  const vigente =
+    ambito === null
+      ? await tx.composicionesDeStock.ultimaVersion(empresaId, producto.id)
+      : await tx.composicionesDeStock.ultimaPropia(empresaId, producto.id, ambito.sucursalId);
+
+  // Cada componente es un producto: un elaborado entra como elaborado; el resto, por su artículo (activo o no por ahora: una repetición
+  // no depende de cómo esté el catálogo hoy).
+  const idsDeComponentes = leidos.valor.map((c) => c.productoId);
+  const productos = await tx.productosParaStock.porIds(empresaId, idsDeComponentes);
+  const productoDe = new Map(productos.map((p) => [p.id, p]));
+  const articulos = await tx.articulosDeStock.porProductos(empresaId, idsDeComponentes);
+  const articuloDe = new Map(articulos.map((a) => [a.productoId, a]));
+  const aValidar: ComponenteAValidar[] = [];
+  const componentesDeStock: Array<(typeof articulos)[number]> = [];
+  const elaborados: Array<(typeof productos)[number]> = [];
+  /** La dimensión de cada componente (artículo o elaborado), por su id: la base exige la unidad de esa dimensión. */
+  const dimensionDe = new Map<string, string>();
+  for (const c of leidos.valor) {
+    const componente = productoDe.get(c.productoId);
+    if (componente === undefined) return err("COMPONENTE_NO_CONTROLADO");
+    // La receta lleva solo ingredientes (materia prima, elaborado y reventa): el packaging y la limpieza (clase «insumo») no entran
+    // (decisión del dueño del 14/11/2026, decisiones-del-dueno-2026-11.md, «Receta e insumos operativos»). Las versiones ya guardadas
+    // con un insumo no se tocan; guardar una versión nueva con él, sí se rechaza.
+    if (componente.claseDeUso === "INSUMO") return err("COMPONENTE_ES_INSUMO");
+    if (componente.claseDeUso === "ELABORADO") {
+      elaborados.push(componente);
+      dimensionDe.set(componente.id, componente.dimension);
+      aValidar.push({
+        articuloId: null,
+        compuestoId: componente.id,
+        cantidad: c.cantidad,
+        unidadId: c.unidadId,
+        unidadDeStockId: componente.unidadBaseId,
+        perdida: c.perdida,
+      });
+      continue;
+    }
+    const articulo = articuloDe.get(c.productoId);
+    if (articulo === undefined) return err("COMPONENTE_NO_CONTROLADO");
+    componentesDeStock.push(articulo);
+    dimensionDe.set(articulo.id, articulo.dimension);
+    aValidar.push({
+      articuloId: articulo.id,
+      compuestoId: null,
+      cantidad: c.cantidad,
+      unidadId: c.unidadId,
+      unidadDeStockId: articulo.unidadDeStockId,
+      perdida: c.perdida,
+    });
+  }
+  const perillas = await perillasDeLaReceta(
+    tx,
+    contexto,
+    elaborados.length > 0 ||
+      leidos.valor.some((c) => c.perdida !== null && c.perdida.unidades !== 0n),
+  );
+  // Con la lista vacía el dominio dice `COMPOSICION_VACIA` antes de mirar el rinde: así el orden de los errores es el de la spec.
+  const validada = validarComposicion(
+    rinde.ok ? rinde.valor : cantidadDesdeTexto("0"),
+    aValidar,
+    perillas,
+  );
+  if (!validada.ok) return err(errorDeComposicion(validada.error));
+
+  const componentes = validada.valor.componentes.map((c) => {
+    const dimension = dimensionDe.get(c.articuloId ?? c.compuestoId ?? "");
+    if (dimension === undefined) {
+      throw new Error("el componente de una receta validada no tiene dimensión");
+    }
+    return {
+      articuloId: c.articuloId,
+      compuestoId: c.compuestoId,
+      cantidad: cantidadATexto(c.cantidad),
+      unidadId: c.unidadId,
+      dimension,
+      perdida: c.perdida === null ? null : porcentajeATexto(c.perdida),
+    };
+  });
+  const pedido = contenidoCanonico(cantidadATexto(validada.valor.rinde), pasos.valor, componentes);
+  if (vigente !== null && contenidoDeLaVersion(vigente) === pedido) {
+    return ok({ version: vigente.numero, yaExistia: true });
+  }
+  if (!producto.activo) return err("PRODUCTO_INACTIVO");
+  if ((vigente?.numero ?? 0) !== versionEsperada.valor) {
+    return err("COMPOSICION_DESACTUALIZADA");
+  }
+  if (componentesDeStock.some((a) => !a.activo)) return err("COMPONENTE_NO_CONTROLADO");
+  if (elaborados.some((e) => !e.activo)) return err("PRODUCTO_INACTIVO");
+  if (elaborados.length > 0) {
+    const arbol = await comprobarArbolDeRecetas(
+      tx,
+      empresaId,
+      producto.id,
+      elaborados.map((e) => e.id),
+      ambito === null ? null : ambito.sucursalId,
+    );
+    if (arbol !== null) return err(arbol);
+  }
+
+  if (ambito !== null) {
+    // La propia nace de una versión de la central que existe: el número que vio la persona no puede ser mayor que la última de la central (la base lo exige también).
+    const central = await tx.composicionesDeStock.ultimaVersion(empresaId, producto.id);
+    if (central === null) return err("SIN_COMPOSICION");
+    if (ambito.origenNumero > central.numero) return err("COMPOSICION_DESACTUALIZADA");
+  }
+  const guardada = await tx.composicionesDeStock.insertarVersion(empresaId, {
+    productoId: producto.id,
+    ...(ambito === null
+      ? {}
+      : { sucursalId: ambito.sucursalId, origenNumero: ambito.origenNumero }),
+    numero: (vigente?.numero ?? 0) + 1,
+    rinde: cantidadATexto(validada.valor.rinde),
+    pasos: pasos.valor,
+    creadaPor: persona,
+    creadaEn: contexto.ahora,
+    componentes,
+  });
+  await tx.auditoria.registrar({
+    empresaId,
+    actorPersonaId: contexto.personaId,
+    accion: ambito === null ? "COMPOSICION_GUARDADA" : "COMPOSICION_PROPIA_GUARDADA",
+    entidad: "composicion",
+    entidadId: guardada.id,
+    antes: vigente === null ? null : { productoId: producto.id, ...resumenDeLaVersion(vigente) },
+    despues: {
+      productoId: producto.id,
+      ...(ambito === null
+        ? {}
+        : { sucursalId: ambito.sucursalId, origenNumero: ambito.origenNumero }),
+      ...resumenDeLaVersion(guardada),
+    },
+  });
+  return ok({ version: guardada.numero, yaExistia: false });
+}
+
 /**
  * Guardar la receta de un producto vendible o elaborado (E5 §3.2, E6 §3.2): el CONJUNTO FINAL de componentes con su `rinde` y sus pasos, no una
- * diferencia, como una versión nueva (solo inserción; vale la de mayor número). Guard `composiciones.editar` con alcance TODAS (la receta es
- * de la empresa, no de una sucursal: SUPUESTO (DEC-0074), como los artículos). Solo un producto `VENDIBLE` o `ELABORADO` lleva receta
+ * diferencia, como una versión nueva (solo inserción; vale la de mayor número). Guard `composiciones.editar` con alcance TODAS (la receta de la
+ * central es de la empresa; la propia de una sucursal es `guardarComposicionPropia`: la decisión 74 del dueño superó el SUPUESTO de DEC-0074). Solo un producto `VENDIBLE` o `ELABORADO` lleva receta
  * (`PRODUCTO_NO_LLEVA_RECETA`). Cada componente es un producto: un `ELABORADO` entra como elaborado (subcomposición: perilla `subcomposiciones`;
  * con stock propio la explosión descuenta su artículo y sin él baja a sus ingredientes) y cualquier otro como artículo de stock ACTIVO
  * (`COMPONENTE_NO_CONTROLADO`). El dominio comprueba el resto (`validarComposicion`: no vacía, `rinde` mayor que cero, sin repetidos, cantidad y
@@ -76,157 +260,8 @@ export function armarGuardarComposicion(dependencias: DependenciasDeStock) {
     entrada: EntradaDeGuardarComposicion,
   ): Promise<R<SalidaDeGuardarComposicion>> {
     const { empresaId } = contexto;
-    const resultado = await dependencias.transacciones.ejecutar(
-      { contexto },
-      async (tx): Promise<R<SalidaDeGuardarComposicion>> => {
-        const permiso = await autorizar(tx, contexto, dependencias.reglas, [
-          "composiciones.editar",
-        ]);
-        if (!permiso.ok) return permiso;
-        const alcance = await exigirAlcanceTotal(tx, contexto);
-        if (!alcance.ok) return alcance;
-        const persona = contexto.personaId;
-        if (persona === null) return err("SIN_PERMISO");
-        const versionEsperada = leerVersionEsperada(entrada.versionEsperada);
-        if (!versionEsperada.ok) return versionEsperada;
-        if (typeof entrada.productoId !== "string" || !esUuid(entrada.productoId)) {
-          return err("PRODUCTO_NO_ENCONTRADO");
-        }
-        const leidos = leerComponentes(entrada.componentes);
-        if (!leidos.ok) return leidos;
-        const rinde = leerRinde(entrada.rinde);
-        const pasos = leerPasos(entrada.pasos);
-        if (!pasos.ok) return pasos;
-
-        // `FOR SHARE`: desactivar el producto a la vez espera a este comando (o este ve el producto ya desactivado).
-        const producto = await tx.productosParaStock.bloquearCompartido(
-          empresaId,
-          entrada.productoId,
-        );
-        if (producto === null) return err("PRODUCTO_NO_ENCONTRADO");
-        if (producto.claseDeUso !== "VENDIBLE" && producto.claseDeUso !== "ELABORADO") {
-          return err("PRODUCTO_NO_LLEVA_RECETA");
-        }
-        const vigente = await tx.composicionesDeStock.ultimaVersion(empresaId, producto.id);
-
-        // Cada componente es un producto: un elaborado entra como elaborado; el resto, por su artículo (activo o no por ahora: una repetición
-        // no depende de cómo esté el catálogo hoy).
-        const idsDeComponentes = leidos.valor.map((c) => c.productoId);
-        const productos = await tx.productosParaStock.porIds(empresaId, idsDeComponentes);
-        const productoDe = new Map(productos.map((p) => [p.id, p]));
-        const articulos = await tx.articulosDeStock.porProductos(empresaId, idsDeComponentes);
-        const articuloDe = new Map(articulos.map((a) => [a.productoId, a]));
-        const aValidar: ComponenteAValidar[] = [];
-        const componentesDeStock: Array<(typeof articulos)[number]> = [];
-        const elaborados: Array<(typeof productos)[number]> = [];
-        /** La dimensión de cada componente (artículo o elaborado), por su id: la base exige la unidad de esa dimensión. */
-        const dimensionDe = new Map<string, string>();
-        for (const c of leidos.valor) {
-          const componente = productoDe.get(c.productoId);
-          if (componente === undefined) return err("COMPONENTE_NO_CONTROLADO");
-          // La receta lleva solo ingredientes (materia prima, elaborado y reventa): el packaging y la limpieza (clase «insumo») no entran
-          // (decisión del dueño del 14/11/2026, decisiones-del-dueno-2026-11.md, «Receta e insumos operativos»). Las versiones ya guardadas
-          // con un insumo no se tocan; guardar una versión nueva con él, sí se rechaza.
-          if (componente.claseDeUso === "INSUMO") return err("COMPONENTE_ES_INSUMO");
-          if (componente.claseDeUso === "ELABORADO") {
-            elaborados.push(componente);
-            dimensionDe.set(componente.id, componente.dimension);
-            aValidar.push({
-              articuloId: null,
-              compuestoId: componente.id,
-              cantidad: c.cantidad,
-              unidadId: c.unidadId,
-              unidadDeStockId: componente.unidadBaseId,
-              perdida: c.perdida,
-            });
-            continue;
-          }
-          const articulo = articuloDe.get(c.productoId);
-          if (articulo === undefined) return err("COMPONENTE_NO_CONTROLADO");
-          componentesDeStock.push(articulo);
-          dimensionDe.set(articulo.id, articulo.dimension);
-          aValidar.push({
-            articuloId: articulo.id,
-            compuestoId: null,
-            cantidad: c.cantidad,
-            unidadId: c.unidadId,
-            unidadDeStockId: articulo.unidadDeStockId,
-            perdida: c.perdida,
-          });
-        }
-        const perillas = await perillasDeLaReceta(
-          tx,
-          contexto,
-          elaborados.length > 0 ||
-            leidos.valor.some((c) => c.perdida !== null && c.perdida.unidades !== 0n),
-        );
-        // Con la lista vacía el dominio dice `COMPOSICION_VACIA` antes de mirar el rinde: así el orden de los errores es el de la spec.
-        const validada = validarComposicion(
-          rinde.ok ? rinde.valor : cantidadDesdeTexto("0"),
-          aValidar,
-          perillas,
-        );
-        if (!validada.ok) return err(errorDeComposicion(validada.error));
-
-        const componentes = validada.valor.componentes.map((c) => {
-          const dimension = dimensionDe.get(c.articuloId ?? c.compuestoId ?? "");
-          if (dimension === undefined) {
-            throw new Error("el componente de una receta validada no tiene dimensión");
-          }
-          return {
-            articuloId: c.articuloId,
-            compuestoId: c.compuestoId,
-            cantidad: cantidadATexto(c.cantidad),
-            unidadId: c.unidadId,
-            dimension,
-            perdida: c.perdida === null ? null : porcentajeATexto(c.perdida),
-          };
-        });
-        const pedido = contenidoCanonico(
-          cantidadATexto(validada.valor.rinde),
-          pasos.valor,
-          componentes,
-        );
-        if (vigente !== null && contenidoDeLaVersion(vigente) === pedido) {
-          return ok({ version: vigente.numero, yaExistia: true });
-        }
-        if (!producto.activo) return err("PRODUCTO_INACTIVO");
-        if ((vigente?.numero ?? 0) !== versionEsperada.valor) {
-          return err("COMPOSICION_DESACTUALIZADA");
-        }
-        if (componentesDeStock.some((a) => !a.activo)) return err("COMPONENTE_NO_CONTROLADO");
-        if (elaborados.some((e) => !e.activo)) return err("PRODUCTO_INACTIVO");
-        if (elaborados.length > 0) {
-          const arbol = await comprobarArbolDeRecetas(
-            tx,
-            empresaId,
-            producto.id,
-            elaborados.map((e) => e.id),
-          );
-          if (arbol !== null) return err(arbol);
-        }
-
-        const guardada = await tx.composicionesDeStock.insertarVersion(empresaId, {
-          productoId: producto.id,
-          numero: (vigente?.numero ?? 0) + 1,
-          rinde: cantidadATexto(validada.valor.rinde),
-          pasos: pasos.valor,
-          creadaPor: persona,
-          creadaEn: contexto.ahora,
-          componentes,
-        });
-        await tx.auditoria.registrar({
-          empresaId,
-          actorPersonaId: contexto.personaId,
-          accion: "COMPOSICION_GUARDADA",
-          entidad: "composicion",
-          entidadId: guardada.id,
-          antes:
-            vigente === null ? null : { productoId: producto.id, ...resumenDeLaVersion(vigente) },
-          despues: { productoId: producto.id, ...resumenDeLaVersion(guardada) },
-        });
-        return ok({ version: guardada.numero, yaExistia: false });
-      },
+    const resultado = await dependencias.transacciones.ejecutar({ contexto }, (tx) =>
+      guardarVersion(tx, dependencias, contexto, entrada, null),
     );
     return traducir(resultado);
   };

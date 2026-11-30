@@ -105,6 +105,7 @@ export async function vistaPreviaDeLaVersion(
     rinde: cantidadATexto(validada.valor.rinde),
     pasos: null,
     sucursalId: null,
+    origenNumero: null,
     creadaPor: persona,
     creadaEn: contexto.ahora,
     componentes,
