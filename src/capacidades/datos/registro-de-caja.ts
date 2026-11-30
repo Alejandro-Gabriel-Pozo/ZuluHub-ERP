@@ -50,7 +50,7 @@ const HOJA_DE_ANULAR_DEVOLUCION =
 const DEVOLUCION_PROPOSITO = (para: string): Proposito => ({
   para,
   fuente:
-    "arquitectura/decisiones/registro/DEC-VEN-004.json (quién devuelve y anula) y DEC-VEN-005 (la hoja en la ficha del ticket, SUPUESTO (DEC-VEN-005) de Padre del 30/11/2026); casos de uso devolver-dinero.ts y anular-devolucion.ts",
+    "Pedernal-docs/11-especificaciones/escaleras/b-caja-cobros-y-correcciones.md §3.2 (escalera «devolver dinero», D2) y 11-especificaciones/caja-y-cobros.md (devoluciones.registrar: gerente y administrador); la hoja en la ficha del ticket es el SUPUESTO (DEC-VEN-005) de Padre del 30/11/2026",
 });
 const MEDIOS_PROPOSITO_TIPO: Proposito = {
   para: "Tipo de un medio de pago, de una lista cerrada, al agregarlo (pantalla «Medios de pago»); no se cambia después.",
