@@ -278,11 +278,8 @@
       "ruta": "web:/s/app/catalogo/clasificacion"
     },
     "catalogo.desactivarProducto": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
-      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
-      "vence": "2027-02-26",
-      "legada": true
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/productos/[id]"
     },
     "catalogo.desactivarSeccionDeCarta": {
       "estado": "CON_PANTALLA",
@@ -303,11 +300,8 @@
       "legada": true
     },
     "catalogo.editarFamilia": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
-      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
-      "vence": "2027-02-26",
-      "legada": true
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/familias"
     },
     "catalogo.editarOpciones": {
       "estado": "CON_PANTALLA",
@@ -342,11 +336,8 @@
       "ruta": "web:/s/app/catalogo/carta-en-linea/cuentas-de-fotos"
     },
     "catalogo.listarFamilias": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
-      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
-      "vence": "2027-02-26",
-      "legada": true
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/familias"
     },
     "catalogo.listarProductos": {
       "estado": "CON_PANTALLA",
@@ -414,11 +405,8 @@
       "ruta": "web:/s/app/catalogo/clasificacion"
     },
     "catalogo.reactivarProducto": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
-      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
-      "vence": "2027-02-26",
-      "legada": true
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/productos/[id]"
     },
     "catalogo.reactivarSeccionDeCarta": {
       "estado": "CON_PANTALLA",
