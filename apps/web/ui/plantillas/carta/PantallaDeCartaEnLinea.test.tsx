@@ -165,6 +165,22 @@ describe("PantallaDeCartaEnLinea", () => {
     await expect.element(page.getByText("Enlace copiado")).toBeVisible();
   });
 
+  describe("mensaje de portada (DEC-CAT-004)", () => {
+    it("es un campo opcional que parte del guardado y guardar lo manda", async () => {
+      const envio = vi.fn((_previo: unknown, datos: FormData) => {
+        void datos;
+        return Promise.resolve({ error: null });
+      });
+      await render(pantalla(dato(), TODO, envio));
+      const campo = page.getByLabelText("Mensaje de portada");
+      await expect.element(campo).toHaveValue("");
+      await userEvent.fill(campo, "Bienvenidos");
+      await userEvent.click(page.getByRole("button", { name: "Guardar" }));
+      await vi.waitFor(() => expect(envio).toHaveBeenCalledTimes(1));
+      expect(envio.mock.calls[0]?.[1]?.get("mensaje")).toBe("Bienvenidos");
+    });
+  });
+
   describe("modelo: Lista o Libro (DEC-CAT-004)", () => {
     it("ofrece Lista y Libro, parte del guardado y guardar manda el elegido", async () => {
       const envio = vi.fn((_previo: unknown, datos: FormData) => {

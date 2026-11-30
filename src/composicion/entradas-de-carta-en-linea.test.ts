@@ -188,6 +188,21 @@ describe("guardar la identidad (cara, color y logo)", () => {
     expect(leerElPedidoDeGuardarLaCarta(base)).toEqual({ ok: true, valor: base });
   });
 
+  it("el mensaje de portada viaja tal cual (vacío lo borra); ausente, no se lee", () => {
+    expect(leerElPedidoDeGuardarLaCarta({ ...base, mensaje: "Bienvenidos" })).toEqual({
+      ok: true,
+      valor: { ...base, mensaje: "Bienvenidos" },
+    });
+    expect(leerElPedidoDeGuardarLaCarta({ ...base, mensaje: "" })).toEqual({
+      ok: true,
+      valor: { ...base, mensaje: "" },
+    });
+    expect(leerElPedidoDeGuardarLaCarta({ ...base, mensaje: 3 })).toEqual({
+      ok: false,
+      error: "PEDIDO_INVALIDO",
+    });
+  });
+
   it("un modelo que la pantalla no ofrece (Cuadrícula, vacío, inventado) es PEDIDO_INVALIDO", () => {
     for (const modelo of ["CUADRICULA", "", "libro", "X", 3]) {
       expect(leerElPedidoDeGuardarLaCarta({ ...base, modelo })).toEqual({

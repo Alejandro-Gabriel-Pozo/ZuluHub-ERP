@@ -53,6 +53,17 @@ export const DATOS_DE_CARTA = {
     ponerPor: PONER_POR,
     requiere: REQUIERE_VIDRIERA,
   },
+  "mensaje-de-portada-de-la-carta": {
+    ficha: "src/primitivas/texto/datos-de-carta-publica.ts",
+    propositos: [
+      PROPOSITO(
+        "Mensaje de la portada del Libro (la línea de abajo de todo): texto libre y opcional, hasta 60 caracteres; vacío, la portada muestra su invitación de siempre.",
+      ),
+    ],
+    consumidores: [FORMULARIO_DE_CARTA],
+    ponerPor: PONER_POR,
+    requiere: REQUIERE_VIDRIERA,
+  },
   "lugar-de-la-carta": {
     ficha: "src/primitivas/texto/datos-de-carta-publica.ts",
     propositos: [

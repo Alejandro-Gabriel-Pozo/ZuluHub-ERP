@@ -103,6 +103,18 @@ describe("armarLaCartaEnLinea", () => {
     });
   });
 
+  it("el mensaje de portada (DEC-CAT-004): rótulo aprobado; vacío sin carta o sin mensaje, el guardado si lo hay", () => {
+    const sin = armarLaCartaEnLinea(dato(), TODO).formulario.mensaje;
+    expect(sin).toEqual({ etiqueta: "Mensaje de portada", valorInicial: "" });
+    const con = armarLaCartaEnLinea(
+      dato({ carta: { ...CARTA, mensajeDePortada: "Bienvenidos" } }),
+      TODO,
+    );
+    expect(con.formulario.mensaje.valorInicial).toBe("Bienvenidos");
+    const nulo = armarLaCartaEnLinea(dato({ carta: { ...CARTA, mensajeDePortada: null } }), TODO);
+    expect(nulo.formulario.mensaje.valorInicial).toBe("");
+  });
+
   it("el modelo (DEC-CAT-004): Lista o Libro con sus textos; sin carta o con otro valor parte de Lista; con Libro guardado parte de Libro; sin permiso sale apagado", () => {
     const sin = armarLaCartaEnLinea(dato(), TODO).formulario.identidad;
     expect(sin.modelo.etiqueta).toBe("Modelo");

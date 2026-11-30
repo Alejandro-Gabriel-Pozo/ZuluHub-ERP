@@ -38,6 +38,8 @@ export type CartaEnLineaDeLaPantalla = Readonly<{
     lugar: string | null;
     estado: "EN_LINEA" | "FUERA_DE_LINEA";
     version: number;
+    /** El mensaje de la portada del Libro (DEC-CAT-004). */
+    mensajeDePortada?: string | null;
     /** El modelo guardado (Lista o Libro; DEC-CAT-004). */
     modelo?: string | null;
     /** La identidad elegida: `null` es «sin elegir». El logo, como la dirección guardada. */
@@ -74,6 +76,8 @@ export type CartaEnLineaArmada = Readonly<{
     nombre: Readonly<{ etiqueta: string; valorInicial: string }>;
     rubro: Readonly<{ etiqueta: string; valorInicial: string }>;
     lugar: Readonly<{ etiqueta: string; valorInicial: string }>;
+    /** El mensaje de portada del Libro (opcional, hasta 60). */
+    mensaje: Readonly<{ etiqueta: string; valorInicial: string }>;
     /** Cara, color y logo: se ven apagados sin permiso de editar. */
     identidad: Readonly<{
       apagada: boolean;
@@ -189,6 +193,10 @@ export function armarLaCartaEnLinea(
       nombre: { etiqueta: texto(d, "catalogo.dato.nombre"), valorInicial: carta?.nombre ?? "" },
       rubro: { etiqueta: texto(d, "catalogo.carta.rubro"), valorInicial: carta?.rubro ?? "" },
       lugar: { etiqueta: texto(d, "catalogo.carta.lugar"), valorInicial: carta?.lugar ?? "" },
+      mensaje: {
+        etiqueta: texto(d, "catalogo.carta.mensaje_de_portada"),
+        valorInicial: carta?.mensajeDePortada ?? "",
+      },
       identidad: {
         apagada: !puede(oferta.guardar),
         modelo: {

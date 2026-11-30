@@ -36,6 +36,7 @@ const FORMA_DE_GUARDAR = z.object({
   nombre: texto,
   rubro: texto,
   lugar: texto,
+  mensaje: texto.optional(),
   modelo: z.enum(MODELOS_ELEGIBLES_EN_LA_PANTALLA).optional(),
   cara: z.enum(["", ...CARAS_DE_VIDRIERA]).optional(),
   paleta: z.union([z.literal(""), z.literal("otro"), z.string().regex(COLOR_RRGGBB)]).optional(),
@@ -57,6 +58,7 @@ export type PedidoDeGuardarLaCarta = Readonly<{
   nombre: string;
   rubro: string;
   lugar: string;
+  mensaje?: string;
   modelo?: (typeof MODELOS_ELEGIBLES_EN_LA_PANTALLA)[number];
   cara?: string | null;
   colorPropio?: string | null;
@@ -84,7 +86,7 @@ function colorElegido(paleta: string, colorPropio: string | undefined): Pedido<s
 export function leerElPedidoDeGuardarLaCarta(crudo: unknown): Pedido<PedidoDeGuardarLaCarta> {
   const forma = leido(FORMA_DE_GUARDAR, crudo);
   if (!forma.ok) return forma;
-  const { cara, paleta, colorPropio, logo, modelo, ...base } = forma.valor;
+  const { cara, paleta, colorPropio, logo, modelo, mensaje, ...base } = forma.valor;
   const color = paleta === undefined ? ok(undefined) : colorElegido(paleta, colorPropio);
   if (!color.ok) return color;
   let elLogo: PartesDeDireccion | null | undefined;
@@ -98,6 +100,7 @@ export function leerElPedidoDeGuardarLaCarta(crudo: unknown): Pedido<PedidoDeGua
   return ok({
     ...base,
     ...(modelo === undefined ? {} : { modelo }),
+    ...(mensaje === undefined ? {} : { mensaje }),
     ...(cara === undefined ? {} : { cara: cara === "" ? null : cara }),
     ...(color.valor === undefined ? {} : { colorPropio: color.valor }),
     ...(elLogo === undefined ? {} : { logo: elLogo }),

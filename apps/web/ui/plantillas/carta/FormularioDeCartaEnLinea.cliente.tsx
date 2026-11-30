@@ -39,6 +39,7 @@ export function FormularioDeCartaEnLinea({ formulario, accion }: PropsDeFormular
   const [nombre, setNombre] = useState(formulario.nombre.valorInicial);
   const [rubro, setRubro] = useState(formulario.rubro.valorInicial);
   const [lugar, setLugar] = useState(formulario.lugar.valorInicial);
+  const [mensaje, setMensaje] = useState(formulario.mensaje.valorInicial);
   const { identidad } = formulario;
   const [modelo, setModelo] = useState(identidad.modelo.valorInicial);
   const [cara, setCara] = useState(identidad.cara.valorInicial);
@@ -81,6 +82,14 @@ export function FormularioDeCartaEnLinea({ formulario, accion }: PropsDeFormular
             nombre="lugar"
             valor={lugar}
             alCambiar={setLugar}
+            autoComplete="off"
+          />
+          <Campo
+            dato="mensaje-de-portada-de-la-carta"
+            etiqueta={formulario.mensaje.etiqueta}
+            nombre="mensaje"
+            valor={mensaje}
+            alCambiar={setMensaje}
             autoComplete="off"
           />
           <fieldset className={estilos["grupo"]}>

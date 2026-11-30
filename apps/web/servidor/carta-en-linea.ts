@@ -100,6 +100,7 @@ export async function guardarLosTextosDeLaCarta(
         nombre: textoDe(datos, "nombre"),
         rubro: textoDe(datos, "rubro"),
         lugar: textoDe(datos, "lugar"),
+        mensaje: identidadDe(datos, "mensaje"),
         cara: identidadDe(datos, "cara"),
         modelo: identidadDe(datos, "modelo"),
         paleta: identidadDe(datos, "paleta"),

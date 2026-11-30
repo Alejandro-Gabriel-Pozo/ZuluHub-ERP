@@ -178,6 +178,11 @@ export const TEXTOS_DE_CATALOGO = {
   "catalogo.carta.oculto": { porDefecto: "Oculto" },
   "catalogo.carta.no_disponible": { porDefecto: "No disponible" },
   // Modelo de la carta (DEC-CAT-004): el dueño pidió el selector Lista/Libro el 27/11/2026. «Lista» y «Libro» son de `portal-de-la-empresa.html` (aprobados); «Modelo» es propuesta aceptada por delegación (fila 173).
+  "catalogo.carta.mensaje_de_portada": {
+    porDefecto: "Mensaje de portada",
+    usos: [{ como: "DATO", dato: "mensaje-de-portada-de-la-carta" }],
+    fuente: { decision: "DEC-CAT-004" },
+  },
   "catalogo.carta.modelo": {
     porDefecto: "Modelo",
     usos: [{ como: "DATO", dato: "modelo-de-la-carta" }],
