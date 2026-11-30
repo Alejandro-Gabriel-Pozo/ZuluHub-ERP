@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-004",
+  "fecha": "2026-11-27",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "«Carta en línea» ofrece elegir el modelo (Lista o Libro) y cargar el mensaje de portada. Textos nuevos: «Modelo» y «Mensaje de portada»; «Lista» y «Libro» son de la maqueta.",
+  "que_cambia": "Gerente y administrador eligen modelo y mensaje al guardar; Libro exige la función del plan (sin ella, error genérico). SUPUESTO: sin mensaje la portada dice «Desliza para ver el menú». Revertir: quitar los campos y los 4 textos.",
+  "donde": "FormularioDeCartaEnLinea.cliente.tsx; modelo-de-carta-en-linea.ts; PlantillaLibro.tsx; catalogo-catalogo.ts; dueño 27/11/2026 vía el orquestador; textos por delegación (decisiones-del-dueno-2026-11.md, fila 173)"
+}

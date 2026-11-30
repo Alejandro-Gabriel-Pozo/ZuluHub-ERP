@@ -41,12 +41,16 @@ export type DependenciasDeCartaEnLineaWeb = Readonly<{
   respuesta: DependenciasDeRespuesta;
 }>;
 
-/** La carta como la ve quien la administra (sin el mensaje de portada: esta pantalla no lo edita). */
+/** La carta como la ve quien la administra. */
 export type CartaDeLaPantalla = Readonly<{
   id: string;
   nombre: string;
   rubro: string | null;
   lugar: string | null;
+  /** El mensaje de la portada del Libro (DEC-CAT-004): `null` si no tiene. */
+  mensajeDePortada: string | null;
+  /** El modelo guardado (Lista o Libro; DEC-CAT-004): la pantalla parte de él, para que guardar otra cosa no lo cambie. */
+  modelo: string;
   estado: "EN_LINEA" | "FUERA_DE_LINEA";
   version: number;
   /** La identidad que eligió la persona (V1): `null` es «sin elegir» (usa lo de la empresa); el logo, como la dirección guardada. */
@@ -132,6 +136,8 @@ export async function verLaCartaEnLinea(
                 nombre: carta.nombre,
                 rubro: carta.rubro,
                 lugar: carta.lugar,
+                mensajeDePortada: carta.mensajeDePortada,
+                modelo: carta.modelo,
                 estado: carta.estado,
                 version: carta.version,
                 cara: carta.cara,
@@ -191,10 +197,11 @@ export async function guardarLaCartaEnLinea(
       nombre: p.nombre,
       rubro: p.rubro,
       lugar: p.lugar,
-      mensajeDePortada: vigente?.mensajeDePortada ?? null,
+      // El mensaje de portada: el del pedido (vacío lo borra) o, si no lo trae, el vigente (DEC-CAT-004).
+      mensajeDePortada: p.mensaje ?? vigente?.mensajeDePortada ?? null,
       estado: vigente?.estado ?? ("FUERA_DE_LINEA" as const),
-      // La identidad: lo que el pedido trae, o lo vigente si no la trae (el modelo siempre es el vigente: la pantalla no lo ofrece, VYP-3).
-      modelo: vigente?.modelo ?? null,
+      // La identidad: lo que el pedido trae, o lo vigente si no la trae (el modelo, igual: el elegido en la pantalla, DEC-CAT-004, o el vigente).
+      modelo: p.modelo ?? vigente?.modelo ?? null,
       cara: p.cara === undefined ? (vigente?.cara ?? null) : p.cara,
       colorPropio: p.colorPropio === undefined ? (vigente?.colorPropio ?? null) : p.colorPropio,
       logo: p.logo === undefined ? (vigente?.logo ?? null) : p.logo,
