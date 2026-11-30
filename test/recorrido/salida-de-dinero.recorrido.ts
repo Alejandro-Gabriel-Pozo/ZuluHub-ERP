@@ -1,0 +1,174 @@
+import { randomUUID } from "node:crypto";
+import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
+import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
+import { crearCasosDeUsoDeCaja } from "../../src/modulos/caja/publico";
+import { empresaId, personaId, sucursalId } from "../../src/primitivas/identificadores/marca";
+import { comoEmpresa, crearEntornoDePrueba } from "../integracion/entorno";
+import { ahoraDeLaCorrida } from "../integracion/reloj-de-la-corrida";
+import { REGLAS_DE_PRUEBA, valorDe } from "../integracion/ventas-apoyo";
+import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
+import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
+
+/**
+ * «Salida de dinero» de punta a punta en la app REAL construida, con un navegador real y DESDE EL MENÚ: la persona abre la pantalla por la fila «Salida de dinero» del menú «Caja», carga categoría,
+ * importe, motivo y quién recibió, y con DOBLE TOQUE en «Registrar salida» queda UNA sola salida (un egreso y un acto, el esperado baja); después la anula con motivo (registro espejo, nada se borra).
+ * Sin caja abierta ve el aviso. La caja se abre por el camino real (el caso de uso de caja, con la base y el rol reales). Lo que ven las pruebas de componentes y no esta: la página en el servidor
+ * (qué caja y qué medio), la acción de servidor, la CSP y que ningún componente rompa en el navegador (React #441). Los módulos en desarrollo se leen «disponibles» SOLO en el proceso de la app.
+ */
+const base = inject("baseDePruebas");
+
+describe.skipIf(base === null)(
+  "recorrido de salida de dinero: del menú a la salida anulada",
+  () => {
+    let mundo: MundoDelRecorrido;
+    let navegador: Browser;
+    let contexto: BrowserContext;
+    let pagina: Page;
+    let vigilante: Vigilante;
+    let sucursal = "";
+    let persona = "";
+    let cajaId = "";
+    let abrirLaCaja: () => Promise<void> = () => Promise.resolve();
+
+    const consulta = async <T extends Record<string, unknown>>(texto: string, p: unknown[] = []) =>
+      (await mundo.mundo.dueno.query<T>(texto, p)).rows;
+    const contar = async (tabla: string, extra = "") =>
+      Number(
+        (
+          await consulta<{ n: string }>(
+            `select count(*)::text as n from ${tabla} where empresa_id = $1 ${extra}`,
+            [mundo.empresa],
+          )
+        )[0]?.n,
+      );
+    const menu = () => pagina.getByRole("navigation", { name: "Navegación principal" });
+    const sinViolacionesDeAxe = async () =>
+      expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+
+    beforeAll(async () => {
+      if (base === null) return;
+      mundo = await armarMundoDelRecorrido(base, {
+        modulosAdicionales: ["caja"],
+        activarModulosEnDesarrollo: true,
+      });
+      sucursal = (
+        await consulta<{ id: string }>("select id from sucursal where empresa_id = $1 limit 1", [
+          mundo.empresa,
+        ])
+      )[0]?.id as string;
+      persona = (
+        await consulta<{ persona_id: string }>(
+          "select persona_id from membresia where empresa_id = $1 limit 1",
+          [mundo.empresa],
+        )
+      )[0]?.persona_id as string;
+      cajaId = (
+        await consulta<{ id: string }>(
+          "insert into caja (empresa_id, sucursal_id, nombre) values ($1, $2, 'Caja 1') returning id",
+          [mundo.empresa, sucursal],
+        )
+      )[0]?.id as string;
+      await mundo.mundo.dueno.query(
+        "insert into medio_de_pago (empresa_id, tipo) values ($1, 'EFECTIVO') on conflict do nothing",
+        [mundo.empresa],
+      );
+      // La caja se abre por el camino real (abrirla es otra pantalla): fondo de $ 1.000, así el esperado en efectivo se ve bajar.
+      abrirLaCaja = async () => {
+        const entorno = crearEntornoDePrueba(mundo.mundo.propia.base, 4);
+        try {
+          const caja = crearCasosDeUsoDeCaja({ transacciones: entorno, reglas: REGLAS_DE_PRUEBA });
+          valorDe(
+            await caja.abrirSesion(
+              {
+                ...comoEmpresa(empresaId(mundo.empresa), personaId(persona), mundo.mundo.marcaA),
+                ahora: ahoraDeLaCorrida(),
+              },
+              {
+                claveDeIdempotencia: `clave-${randomUUID()}`,
+                sucursalId: sucursalId(sucursal),
+                cajaId,
+                fondoInicial: { moneda: "ARS", monto: "1000.00" },
+              },
+            ),
+          );
+        } finally {
+          await entorno.cerrar();
+        }
+      };
+      const ejecutable = process.env["PEDERNAL_NAVEGADOR"];
+      navegador = await chromium.launch({
+        ...(ejecutable === undefined || ejecutable === "" ? {} : { executablePath: ejecutable }),
+        args: ["--no-proxy-server"],
+      });
+      contexto = await navegador.newContext({ ignoreHTTPSErrors: true });
+      await contexto.addCookies([...mundo.cookies]);
+      pagina = await contexto.newPage();
+      vigilante = await vigilar(pagina, HOST_DEL_RECORRIDO);
+    });
+    afterAll(async () => {
+      await navegador?.close();
+      await mundo?.cerrar();
+    });
+
+    it("sin caja abierta: se llega por el menú y dice «Abrí la caja para cobrar» con «Abrir caja»", async () => {
+      await pagina.goto(`${mundo.url}/`);
+      await pagina.waitForLoadState("networkidle");
+      await menu().getByRole("link", { name: "Salida de dinero" }).click();
+      await pagina.waitForURL(/\/caja\/salida-de-dinero$/);
+      await pagina.getByText("Abrí la caja para cobrar").waitFor();
+      expect(await pagina.getByRole("link", { name: "Abrir caja" }).getAttribute("href")).toBe(
+        "/caja",
+      );
+      await sinViolacionesDeAxe();
+      expect(vigilante.tomar()).toEqual([]);
+    });
+
+    it("con la caja abierta: carga la salida y con DOBLE TOQUE queda una sola; el esperado en efectivo baja", async () => {
+      await abrirLaCaja();
+      await pagina.goto(`${mundo.url}/caja/salida-de-dinero`);
+      await pagina.waitForLoadState("networkidle");
+      await pagina.getByLabel("Categoría").selectOption("GASTO_MENOR");
+      await pagina.getByRole("textbox", { name: "Importe" }).fill("250,50");
+      await pagina.getByLabel("Motivo").fill("Compra de hielo");
+      await pagina.getByLabel("Quién recibió").fill("Proveedor de ejemplo");
+      await sinViolacionesDeAxe();
+      await pagina.getByRole("button", { name: "Registrar salida" }).dblclick();
+      await pagina.getByText("Salida registrada").waitFor();
+      expect(await pagina.getByText("$ 250,50").first().isVisible()).toBe(true);
+      expect(await contar("movimiento_caja", "and clase = 'EGRESO_MANUAL'")).toBe(1);
+      expect(await contar("movimiento_de_dinero")).toBe(1);
+      expect(await contar("auditoria_empresa", "and accion = 'SALIDA_DE_DINERO_REGISTRADA'")).toBe(
+        1,
+      );
+      const fila = (
+        await consulta<{ importe: string; motivo: string }>(
+          "select importe::text as importe, motivo from movimiento_caja where empresa_id = $1 and clase = 'EGRESO_MANUAL'",
+          [mundo.empresa],
+        )
+      )[0];
+      expect(fila).toEqual({ importe: "-250.50", motivo: "Compra de hielo" });
+      await sinViolacionesDeAxe();
+      expect(vigilante.tomar()).toEqual([]);
+    });
+
+    it("la anula con motivo: registro espejo, el esperado vuelve al fondo, nada se borra, y queda «Anulado»", async () => {
+      await pagina.getByRole("button", { name: "Anular", exact: true }).click();
+      const confirmar = pagina.getByRole("button", { name: "Anular", exact: true });
+      expect(await confirmar.isDisabled()).toBe(true);
+      await pagina.getByLabel("Motivo").fill("Error de carga");
+      await confirmar.dblclick();
+      await pagina.getByText("Anulado", { exact: true }).waitFor();
+      expect(await contar("movimiento_caja", "and clase = 'ANULACION'")).toBe(1);
+      expect(await contar("movimiento_caja", "and clase = 'EGRESO_MANUAL'")).toBe(1);
+      const esperado = (
+        await consulta<{ total: string }>(
+          "select sum(importe)::text as total from movimiento_caja where empresa_id = $1",
+          [mundo.empresa],
+        )
+      )[0]?.total;
+      expect(esperado).toBe("1000.00");
+      await sinViolacionesDeAxe();
+      expect(vigilante.tomar()).toEqual([]);
+    });
+  },
+);

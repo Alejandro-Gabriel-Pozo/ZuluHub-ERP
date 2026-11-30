@@ -4,7 +4,7 @@
   "quien": "sesión",
   "tipo": "CLIENTE",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "Los doce textos nuevos de la pantalla «Salida de dinero» de la caja (título, cinco categorías, tres rótulos, etiqueta, botón y resultado) salen de la maqueta M2; los de borde naranja (A CONFIRMAR) esperan el OK.",
+  "decision": "Los doce textos nuevos de la pantalla «Salida de dinero» de la caja (maqueta M2) quedan pendientes del OK; lo ya aprobado reusa su clave.",
   "que_cambia": "Palabras que ve quien saca plata de la caja; sin dinero ni permisos nuevos (la acción ya existe). Si el dueño corrige una palabra, se cambia una línea del catálogo de caja. Lo ya aprobado (Motivo, Anular, Cancelar, Efectivo, el genérico) reusa su clave.",
   "donde": "Pedernal-docs 10-ux-ui/prototipos-gastronomia/salida-de-dinero.html (maqueta M2, tabla de textos); src/capacidades/vocabulario/catalogo-caja.ts (caja.salida.*)"
 }
