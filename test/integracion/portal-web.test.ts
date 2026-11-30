@@ -137,6 +137,51 @@ describe.skipIf(base === null)("portal de la web", () => {
     expect(await verElPortal(d, b.e.gerente)).toEqual({ ok: true, dato: null });
   });
 
+  it("la vista trae las sucursales activas con el estado de su carta: sin carta o fuera de línea figura cartaEnLinea false; lo de otra empresa no se ve", async () => {
+    const a = await empresaConPortal(c);
+    const b = await empresaConPortal(c);
+    valorDe(await toResultado(guardarElPortal(d, a.e.gerente, pedido())));
+    const nombres = async (e: typeof a.e) => {
+      const vista = await verElPortal(d, e.gerente);
+      if (!vista.ok || vista.dato === null) throw new Error("se esperaba el portal");
+      return vista.dato.sucursales;
+    };
+    const inicial = await nombres(a.e);
+    expect(inicial.map((s) => s.id).sort()).toEqual([a.e.sucursal, a.e.otraSucursal].sort());
+    expect(inicial.every((s) => s.cartaEnLinea)).toBe(true);
+    // Una carta fuera de línea y otra sucursal sin carta: ninguna lleva tarjeta ni zona.
+    await c.dueno.query(
+      "update carta_publica set estado = 'FUERA_DE_LINEA' where sucursal_id = $1",
+      [a.e.otraSucursal],
+    );
+    const fuera = await nombres(a.e);
+    expect(fuera.find((s) => s.id === a.e.otraSucursal)?.cartaEnLinea).toBe(false);
+    expect(fuera.find((s) => s.id === a.e.sucursal)?.cartaEnLinea).toBe(true);
+    const sin = await c.dueno.query<{ id: string }>(
+      "insert into sucursal (empresa_id, nombre) values ($1, 'Sur') returning id",
+      [a.e.empresa],
+    );
+    const idSinCarta = sin.rows[0]?.id ?? "";
+    const sinCarta = await nombres(a.e);
+    expect(sinCarta.find((s) => s.id === idSinCarta)?.cartaEnLinea).toBe(false);
+    // Aislamiento: la otra empresa guarda su portal y ve SOLO sus sucursales.
+    valorDe(await toResultado(guardarElPortal(d, b.e.gerente, pedido())));
+    const deB = await nombres(b.e);
+    expect(deB.map((s) => s.id).sort()).toEqual([b.e.sucursal, b.e.otraSucursal].sort());
+    for (const s of deB) expect([a.e.sucursal, a.e.otraSucursal]).not.toContain(s.id);
+  });
+
+  it("alcance: quien opera una sola sucursal ve solo esa; el gerente, todas las activas; una sucursal desactivada no figura", async () => {
+    const { e } = await empresaConPortal(c);
+    valorDe(await toResultado(guardarElPortal(d, e.gerente, pedido())));
+    const vista = await verElPortal(d, e.administradorDeUnaSucursal);
+    expect(vista.ok && vista.dato !== null && vista.dato.sucursales.length).toBe(1);
+    await c.dueno.query("update sucursal set activa = false where id = $1", [e.otraSucursal]);
+    const todas = await verElPortal(d, e.gerente);
+    if (!todas.ok || todas.dato === null) throw new Error("se esperaba el portal");
+    expect(todas.dato.sucursales.map((s) => s.id)).toEqual([e.sucursal]);
+  });
+
   it("la imagen anota su cuenta sola en la misma transacción; una dirección inválida es el genérico y no deja nada", async () => {
     const { e } = await empresaConPortal(c);
     const mala = await guardarElPortal(

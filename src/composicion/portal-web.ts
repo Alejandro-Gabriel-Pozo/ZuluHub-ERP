@@ -57,6 +57,12 @@ export type ZonaParaLaPantalla = Readonly<{
   visible: boolean;
 }>;
 
+export type SucursalParaLaPantalla = Readonly<{
+  id: string;
+  nombre: string;
+  cartaEnLinea: boolean;
+}>;
+
 export type PortalParaLaPantalla = Readonly<{
   id: string;
   version: number;
@@ -70,6 +76,8 @@ export type PortalParaLaPantalla = Readonly<{
   imagen: string | null;
   /** El camino público del portal (`/s/portal/<código>`); el host lo suma la pantalla. */
   rutaPublica: string;
+  /** Las sucursales activas que quien pide puede ver y si su carta está en línea (sin carta en línea no hay tarjeta ni zona). */
+  sucursales: readonly SucursalParaLaPantalla[];
   tarjetas: readonly TarjetaParaLaPantalla[];
   zonas: readonly ZonaParaLaPantalla[];
 }>;
@@ -90,7 +98,7 @@ export async function verElPortal(
     const vista = await d.consultas().verPortalDeLaVidriera(contexto);
     if (!vista.ok) return conError(vista.error, d);
     if (vista.valor === null) return { ok: true, dato: null };
-    const { portal, rutaPublica } = vista.valor;
+    const { portal, rutaPublica, sucursales } = vista.valor;
     const { datos } = portal;
     return {
       ok: true,
@@ -106,6 +114,11 @@ export async function verElPortal(
         logoVisible: datos.logoVisible,
         imagen: datos.imagen === null ? null : direccionCanonica(datos.imagen),
         rutaPublica,
+        sucursales: sucursales.map((s) => ({
+          id: s.id,
+          nombre: s.nombre,
+          cartaEnLinea: s.cartaEnLinea,
+        })),
         tarjetas: portal.tarjetas.map((t) => ({
           sucursalId: t.sucursalId,
           orden: t.orden,

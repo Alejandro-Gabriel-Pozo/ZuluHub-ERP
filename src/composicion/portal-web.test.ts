@@ -48,7 +48,15 @@ const montar = (cambios: Partial<{ ver: () => unknown; guardar: () => unknown }>
   const llamadas: { que: string; entrada: unknown }[] = [];
   const registrados: string[] = [];
   const m = {
-    ver: () => ok({ portal: PORTAL, rutaPublica: `/s/portal/${CODIGO}` }),
+    ver: () =>
+      ok({
+        portal: PORTAL,
+        rutaPublica: `/s/portal/${CODIGO}`,
+        sucursales: [
+          { id: SUC, nombre: "Casa central", cartaEnLinea: true },
+          { id: ID, nombre: "Norte", cartaEnLinea: false },
+        ],
+      }),
     guardar: () => ok({ portalId: ID, codigo: CODIGO, version: 4, yaExistia: false }),
     ...cambios,
   };
@@ -84,6 +92,10 @@ describe("verElPortal", () => {
       "https://res.cloudinary.com/demo/image/upload/v1700000000/portal/fondo.jpg",
     );
     expect(r.dato.rutaPublica).toBe(`/s/portal/${CODIGO}`);
+    expect(r.dato.sucursales).toEqual([
+      { id: SUC, nombre: "Casa central", cartaEnLinea: true },
+      { id: ID, nombre: "Norte", cartaEnLinea: false },
+    ]);
     expect(r.dato.zonas).toEqual([
       {
         id: ID,
