@@ -48,6 +48,13 @@ describe("PlantillaLibro (modelo Libro sobre la Lista)", () => {
     expect(page.getByRole("button", { name: "Ver como libro" }).elements()).toHaveLength(0);
   });
 
+  it("la portada muestra el mensaje de la carta; sin él, la invitación de siempre", async () => {
+    entorno();
+    await abrir({ ...libro(), mensajeDePortada: "Bienvenidos al Parador" });
+    await expect.element(page.getByText("Bienvenidos al Parador")).toBeVisible();
+    expect(page.getByText("Desliza para ver el menú").elements()).toHaveLength(0);
+  });
+
   it("con modelo Libro y buen entorno monta el Libro: portada, índice y contador único", async () => {
     entorno();
     await abrir();
