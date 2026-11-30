@@ -33,6 +33,8 @@ export interface RepositorioDeCuentasDeImagen {
     proveedor: "CLOUDINARY",
     cuenta: string,
   ): Promise<CuentaDeImagenDeclarada | null>;
+  /** ¿La empresa ya tuvo esta cuenta y la RETIRÓ? Una cuenta retirada no se vuelve a activar sola al pegar un link (`asegurarCuentaDeImagen`). */
+  fueRetirada(empresa: EmpresaId, proveedor: "CLOUDINARY", cuenta: string): Promise<boolean>;
   /** Toma la fila (`FOR UPDATE`): dos retiros a la vez se ponen en fila. */
   bloquear(empresa: EmpresaId, id: string): Promise<CuentaDeImagenDeclarada | null>;
   insertar(empresa: EmpresaId, alta: AltaDeCuentaDeImagen): Promise<CuentaDeImagenDeclarada | null>;
@@ -102,6 +104,18 @@ export function crearRepositorioDeCuentasDeImagen(
         .where("estado", "=", "ACTIVA")
         .executeTakeFirst();
       return fila === undefined ? null : aCuenta(fila);
+    },
+    async fueRetirada(empresa, proveedor, cuenta) {
+      const fila = await db
+        .selectFrom("cuenta_de_imagen_declarada")
+        .select("id")
+        .where("empresa_id", "=", empresa)
+        .where("proveedor", "=", proveedor)
+        .where("cuenta", "=", cuenta)
+        .where("estado", "=", "RETIRADA")
+        .limit(1)
+        .executeTakeFirst();
+      return fila !== undefined;
     },
     async bloquear(empresa, id) {
       if (!FORMA_DE_UUID.test(id)) return null;
