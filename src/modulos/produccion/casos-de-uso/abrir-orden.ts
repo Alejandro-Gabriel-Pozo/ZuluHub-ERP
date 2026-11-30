@@ -185,7 +185,12 @@ export function armarAbrirOrden(dependencias: DependenciasDeProduccion) {
         if (!producto.activo) return err("PRODUCTO_INACTIVO");
         const articulo = (await tx.articulosDeStock.porProductos(empresaId, [producto.id]))[0];
         if (articulo === undefined || !articulo.activo) return err("PRODUCTO_NO_SE_PRODUCE");
-        const receta = await tx.composicionesDeStock.ultimaVersion(empresaId, producto.id);
+        // Receta propia por sucursal (0116): rige la de la sucursal del depósito de origen (de donde salen los insumos).
+        const receta = await tx.composicionesDeStock.vigenteParaSucursal(
+          empresaId,
+          producto.id,
+          origen.sucursalId,
+        );
         if (receta === null || receta.componentes.length === 0) return err("PRODUCTO_SIN_RECETA");
         if (!origen.activo) return err("DEPOSITO_INACTIVO");
         if (!destino.activo) return err("DEPOSITO_INACTIVO");
@@ -193,7 +198,12 @@ export function armarAbrirOrden(dependencias: DependenciasDeProduccion) {
         if (destino.uso !== "NORMAL") return err("DEPOSITO_DE_DESTINO_NO_NORMAL");
 
         // Los esperados: la receta vigente (ya con sus elaborados) escalada; se explota SU receta, no su stock propio.
-        const productos = await productosParaExplotar(tx, contexto, [producto.id]);
+        const productos = await productosParaExplotar(
+          tx,
+          contexto,
+          [producto.id],
+          origen.sucursalId,
+        );
         const raiz = productos.get(producto.id);
         if (raiz === undefined) return err("PRODUCTO_NO_ENCONTRADO");
         const explosion = explotarConsumo({

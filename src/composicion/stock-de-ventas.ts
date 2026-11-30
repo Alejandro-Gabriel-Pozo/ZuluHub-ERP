@@ -32,8 +32,8 @@ function comoTxDeApp(tx: object): TxDeApp {
 export function crearStockDeVentas(reglas: ReglasDeEmpresa): StockDeVentas<object> {
   const puertos = crearPuertosDeStock({ reglas });
   return {
-    controla: (tx, contexto, productoIds) =>
-      puertos.articulosDeVenta.controla(comoTxDeApp(tx), contexto, productoIds),
+    controla: (tx, contexto, productoIds, sucursalId) =>
+      puertos.articulosDeVenta.controla(comoTxDeApp(tx), contexto, productoIds, sucursalId),
     depositoDeVenta: (tx, contexto, sucursalId) =>
       puertos.depositoDeVenta.deVenta(comoTxDeApp(tx), contexto, sucursalId),
     async registrarSalidaEnTx(tx, contexto, entrada) {

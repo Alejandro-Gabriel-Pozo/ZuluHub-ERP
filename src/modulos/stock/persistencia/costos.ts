@@ -35,6 +35,33 @@ export type ResumenDeValorizacion = Readonly<{
   paresConUnidadesSinCosto: number;
 }>;
 
+/** Dónde sigue el detalle valorizado: la terna por la que se ordena (nombre del producto, artículo, depósito), igual que la lista de existencias. */
+export type CursorDeDetalleDeValorizacion = Readonly<{
+  nombreClave: string;
+  articuloId: string;
+  depositoId: string;
+}>;
+
+export type FiltroDeDetalleDeValorizacion = FiltroDeValorizacion &
+  Readonly<{ despuesDe?: CursorDeDetalleDeValorizacion | undefined; limite: number }>;
+
+/**
+ * Un par (depósito, artículo) con su existencia y su estado de costo, tal como están guardados (texto decimal exacto). `costoUnitario` y
+ * `cantidadValorizada` son `null` si el par nunca tuvo costo; `cantidadSinCosto` es lo que la existencia tiene de más que lo valorizado (nunca negativa).
+ */
+export type FilaDeDetalleDeValorizacion = Readonly<{
+  articuloId: string;
+  productoId: string;
+  nombre: string;
+  nombreClave: string;
+  unidadId: string;
+  depositoId: string;
+  existencia: string;
+  costoUnitario: string | null;
+  cantidadValorizada: string | null;
+  cantidadSinCosto: string;
+}>;
+
 export type UltimaCompraConCosto = Readonly<{
   movimientoId: string;
   numero: number;
@@ -82,6 +109,14 @@ export interface RepositorioDeCostos {
     numero: number,
   ): Promise<CostoDeRenglonGuardado | null>;
   valorizacion(empresa: EmpresaId, filtro: FiltroDeValorizacion): Promise<ResumenDeValorizacion>;
+  /**
+   * Una fila por par (depósito, artículo) con existencia o con unidades valorizadas, por nombre de producto, artículo y depósito, paginada por cursor.
+   * Los pares con existencia cero y sin unidades valorizadas no figuran (no tienen nada que valorizar). Mismos filtros de alcance y depósito que `valorizacion`.
+   */
+  detalleDeValorizacion(
+    empresa: EmpresaId,
+    filtro: FiltroDeDetalleDeValorizacion,
+  ): Promise<FilaDeDetalleDeValorizacion[]>;
   /**
    * El costo promedio vigente de cada artículo en sus depósitos de venta activos del alcance (E6: el costo de la receta cuando el artículo
    * nunca se compró). Si hay varios depósitos con costo, el de mayor cantidad valorizada (el más representativo; a igualdad, por id): SUPUESTO (DEC-0111).
@@ -242,6 +277,59 @@ export function crearRepositorioDeCostos(db: Kysely<StockDb>): RepositorioDeCost
         if (f.sin_costo) sinCosto += 1;
       }
       return { conCosto, paresConUnidadesSinCosto: sinCosto };
+    },
+    async detalleDeValorizacion(empresa, filtro) {
+      if (!enAlcance(filtro.alcance)) return [];
+      if (filtro.depositoId !== undefined && !esUuid(filtro.depositoId)) return [];
+      const cursor = filtro.despuesDe;
+      if (cursor !== undefined && (!esUuid(cursor.articuloId) || !esUuid(cursor.depositoId))) {
+        return [];
+      }
+      const { rows } = await sql<{
+        articulo_id: string;
+        producto_id: string;
+        nombre: string;
+        nombre_clave: string;
+        unidad_de_stock_id: string;
+        deposito_id: string;
+        existencia: string;
+        costo_unitario: string | null;
+        cantidad_valorizada: string | null;
+        cantidad_sin_costo: string;
+      }>`
+        select s.articulo_id, a.producto_id, p.nombre, p.nombre_clave, a.unidad_de_stock_id, s.deposito_id,
+               s.existencia::text as existencia, c.costo_unitario::text as costo_unitario,
+               c.cantidad_valorizada::text as cantidad_valorizada,
+               greatest(s.existencia - coalesce(c.cantidad_valorizada, 0), 0)::text as cantidad_sin_costo
+          from saldo_de_stock s
+          join articulo_de_stock a on a.empresa_id = s.empresa_id and a.id = s.articulo_id
+          join producto p on p.empresa_id = a.empresa_id and p.id = a.producto_id
+          join deposito d on d.empresa_id = s.empresa_id and d.id = s.deposito_id
+          left join costo_de_articulo c
+            on c.empresa_id = s.empresa_id and c.deposito_id = s.deposito_id and c.articulo_id = s.articulo_id
+         where s.empresa_id = ${empresa}
+           and (s.existencia <> 0 or coalesce(c.cantidad_valorizada, 0) <> 0)
+           ${filtro.alcance === "TODAS" ? sql`` : sql`and d.sucursal_id in (${sql.join([...filtro.alcance])})`}
+           ${filtro.depositoId === undefined ? sql`` : sql`and s.deposito_id = ${filtro.depositoId}::uuid`}
+           ${
+             cursor === undefined
+               ? sql``
+               : sql`and (p.nombre_clave, s.articulo_id, s.deposito_id) > (${cursor.nombreClave}, ${cursor.articuloId}::uuid, ${cursor.depositoId}::uuid)`
+           }
+         order by p.nombre_clave, s.articulo_id, s.deposito_id
+         limit ${filtro.limite}`.execute(db);
+      return rows.map((f) => ({
+        articuloId: f.articulo_id,
+        productoId: f.producto_id,
+        nombre: f.nombre,
+        nombreClave: f.nombre_clave,
+        unidadId: f.unidad_de_stock_id,
+        depositoId: f.deposito_id,
+        existencia: f.existencia,
+        costoUnitario: f.costo_unitario,
+        cantidadValorizada: f.cantidad_valorizada,
+        cantidadSinCosto: f.cantidad_sin_costo,
+      }));
     },
     async promediosEnDepositosDeVenta(empresa, alcance, articuloIds) {
       const promedios = new Map<string, string>();

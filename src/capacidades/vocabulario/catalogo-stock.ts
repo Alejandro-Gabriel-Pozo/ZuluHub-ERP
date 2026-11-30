@@ -143,6 +143,12 @@ export const TEXTOS_DE_STOCK = {
     usos: ["DE_FICHA"],
     fuente: { decision: "DEC-STK-003" },
   },
+  // Valorizado (lectura; DEC-STK-009): «Valorizado» sale de «stock valorizado», el informe que el dueño pidió el 16/11/2026 (fila 194, punto 5A); el resto de los rótulos de la pestaña reutiliza textos ya aprobados.
+  "stock.valorizado.pantalla": {
+    porDefecto: "Valorizado",
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-STK-009" },
+  },
   // Lotes (STK-E, lectura): «Lotes» (L-01) lo aprobó el dueño el 25/11/2026 (fila 449) y el resto de los rótulos (L-03, L-04, L-10, L-11, L-12, L-16) los aceptó el orquestador por delegación (fila 173); DEC-STK-002.
   "stock.lotes.pantalla": {
     porDefecto: "Lotes",
