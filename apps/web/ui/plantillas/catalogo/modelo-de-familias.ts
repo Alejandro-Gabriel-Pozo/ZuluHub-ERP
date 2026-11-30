@@ -12,6 +12,9 @@ import {
 
 /** La dirección de la lista de familias. */
 export const RUTA_DE_FAMILIAS = "/catalogo/familias";
+/** La ficha de una familia y la pantalla de agregarle un producto: la dirección de cada una. */
+export const rutaDeLaFamilia = (id: string): string => `${RUTA_DE_FAMILIAS}/${id}`;
+export const rutaDeAgregarAFamilia = (id: string): string => `${rutaDeLaFamilia(id)}/agregar`;
 
 /** Una familia como la entrega el servidor (`src/composicion/familias-web.ts`, que la interfaz no importa: las apps entran por `apps/web/servidor`). Misma forma, declarada acá por lo que la pantalla usa. */
 export type FamiliaParaLaPantalla = Readonly<{
@@ -25,6 +28,8 @@ export type FamiliaParaLaPantalla = Readonly<{
 export type FilaDeFamiliaArmada = Readonly<{
   id: string;
   nombre: string;
+  /** La ficha de la familia (el nombre es el enlace). */
+  href: string;
   /** «3 productos» / «1 producto». */
   productos: string;
   /** La marca «Desactivado»; `null` si la familia está activa. */
@@ -46,6 +51,7 @@ export function armarLaListaDeFamilias(
   return familias.map((f) => ({
     id: f.id,
     nombre: f.nombre,
+    href: rutaDeLaFamilia(f.id),
     productos:
       f.miembros === 1
         ? texto(d, "catalogo.familia.un_producto")

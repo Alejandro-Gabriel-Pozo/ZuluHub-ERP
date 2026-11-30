@@ -217,11 +217,8 @@
       "ruta": "web:/s/app/caja"
     },
     "catalogo.agregarProductoAFamilia": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
-      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
-      "vence": "2027-02-26",
-      "legada": true
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/familias/[id]/agregar"
     },
     "catalogo.cambiarFormaDeVenta": {
       "estado": "CON_PANTALLA",
@@ -394,11 +391,8 @@
       "ruta": "web:/s/app/salon/cuenta/[mesaId]"
     },
     "catalogo.quitarProductoDeFamilia": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
-      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
-      "vence": "2027-02-26",
-      "legada": true
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/familias/[id]"
     },
     "catalogo.reactivarNodoDeClasificacion": {
       "estado": "CON_PANTALLA",
@@ -433,11 +427,8 @@
       "ruta": "web:/s/app/catalogo/clasificacion"
     },
     "catalogo.verFamilia": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
-      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
-      "vence": "2027-02-26",
-      "legada": true
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/familias/[id]"
     },
     "catalogo.verPresentacionesDelProducto": {
       "estado": "CON_PANTALLA",

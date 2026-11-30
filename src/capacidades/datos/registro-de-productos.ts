@@ -47,8 +47,37 @@ const CLASIFICACION_PROPOSITO = (para: string): Proposito => ({
 });
 const FORMULARIO_DE_SECCION_DE_CARTA =
   "apps/web/ui/plantillas/catalogo/FormularioDeSeccionDeCarta.cliente.tsx";
+const INTERRUPTORES_DE_FAMILIA =
+  "apps/web/ui/plantillas/catalogo/FormularioDeInterruptoresDeFamilia.cliente.tsx";
+const FAMILIA_PROPOSITO = (para: string): Proposito => ({
+  para,
+  fuente:
+    "Pedernal-docs/10-ux-ui/prototipos-gastronomia/familias.html (maqueta aprobada el 12/11/2026: «Sí, aprobado, integrá todo»; interruptores «Agrupar en la carta» y «Agrupar en el POS») y 11-especificaciones/decisiones-del-dueno-2026-11.md (filas del 12/11 y del 16/11/2026, familias de productos)",
+});
 
 export const DATOS_DE_PRODUCTOS = {
+  "agrupar-familia-en-carta": {
+    ficha: "src/modulos/catalogo/casos-de-uso/familias.ts",
+    propositos: [
+      FAMILIA_PROPOSITO(
+        "Si los productos de la familia salen agrupados en la carta (una tabla o una línea) o sueltos: un sí o un no que se guarda con la familia (nace en no).",
+      ),
+    ],
+    consumidores: [INTERRUPTORES_DE_FAMILIA],
+    ponerPor: ["productos.editar"],
+    requiere: REQUIERE_CATALOGO,
+  },
+  "agrupar-familia-en-pos": {
+    ficha: "src/modulos/catalogo/casos-de-uso/familias.ts",
+    propositos: [
+      FAMILIA_PROPOSITO(
+        "Si los productos de la familia salen agrupados en el POS o sueltos: un sí o un no que se guarda con la familia (nace en no).",
+      ),
+    ],
+    consumidores: [INTERRUPTORES_DE_FAMILIA],
+    ponerPor: ["productos.editar"],
+    requiere: REQUIERE_CATALOGO,
+  },
   "texto-de-busqueda-de-producto": {
     ficha: "src/primitivas/texto/termino-de-busqueda-de-producto.ts",
     propositos: [

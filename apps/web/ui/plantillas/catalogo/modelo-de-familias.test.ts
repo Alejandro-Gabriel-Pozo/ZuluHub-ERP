@@ -9,6 +9,7 @@ describe("armarLaListaDeFamilias", () => {
       {
         id: "f-1",
         nombre: "Cafés",
+        href: "/catalogo/familias/f-1",
         productos: "3 productos",
         marca: null,
         boton: "Desactivar",

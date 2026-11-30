@@ -23,7 +23,9 @@ export function PantallaDeListaDeFamilias({ filas, acciones }: PropsDePantallaDe
         return (
           <li key={f.id} className={estilos["fila"]}>
             <div className={estilos["datos"]}>
-              <span className={estilos["nombre"]}>{f.nombre}</span>
+              <a className={estilos["nombre"]} href={f.href}>
+                {f.nombre}
+              </a>
               <span className={estilos["detalle"]}>{f.productos}</span>
               {f.marca === null ? null : <Insignia tono="aviso">{f.marca}</Insignia>}
             </div>

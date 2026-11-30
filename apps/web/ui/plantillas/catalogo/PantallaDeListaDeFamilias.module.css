@@ -30,6 +30,13 @@
 .nombre {
   font-weight: var(--tipo-peso-fuerte);
   overflow-wrap: anywhere;
+  color: inherit;
+  text-decoration: none;
+}
+
+.nombre:focus-visible {
+  outline: var(--borde-grosor-fuerte) solid var(--accion-primaria-fondo);
+  outline-offset: var(--espacio-1);
 }
 
 .detalle {
