@@ -92,7 +92,8 @@ describe("PantallaDeLaFamilia", () => {
     const pedidos: Record<string, string[]>[] = [];
     const interruptores: AccionDeFormulario = (_previo, datos) => {
       const lectura: Record<string, string[]> = {};
-      for (const [k, v] of datos.entries()) (lectura[k] ??= []).push(String(v));
+      for (const [k, v] of datos.entries())
+        (lectura[k] ??= []).push(typeof v === "string" ? v : "(archivo)");
       pedidos.push(lectura);
       return Promise.resolve({ error: null });
     };
