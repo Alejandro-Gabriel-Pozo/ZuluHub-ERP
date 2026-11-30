@@ -118,6 +118,29 @@ describe("ficha de una receta", () => {
     legibleYTocable();
   });
 
+  it("con sucursal elegida dice cuál receta rige y, si la central avanzó, «La central cambió»: accesible, legible y sin tapar nada", async () => {
+    await ventana(390);
+    const conAmbito = (rige: "CENTRAL" | "PROPIA", centralCambio: boolean) =>
+      armazon(
+        "Pizza muzzarella",
+        <PantallaDeUnaReceta
+          receta={armarLaReceta(receta(), { editar: true }, {}, { rige, centralCambio })}
+        />,
+      );
+    const central = await render(conAmbito("CENTRAL", false));
+    expect(document.body.textContent ?? "").toContain("Receta de la central");
+    expect(document.body.textContent ?? "").not.toContain("La central cambió");
+    expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
+    await central.unmount();
+    await render(conAmbito("PROPIA", true));
+    const cuerpo = document.body.textContent ?? "";
+    expect(cuerpo).toContain("Receta propia de esta sucursal");
+    expect(cuerpo).toContain("La central cambió");
+    expect(document.body.querySelector('a[href$="/editar"]')).toBeNull();
+    expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
+    legibleYTocable();
+  });
+
   it("dice la versión, el rinde, el costo de la comida, los ingredientes con su costo, la merma y el neto, y los pasos", async () => {
     await render(pantallaDeLaReceta(receta()));
     const cuerpo = document.body.textContent ?? "";
