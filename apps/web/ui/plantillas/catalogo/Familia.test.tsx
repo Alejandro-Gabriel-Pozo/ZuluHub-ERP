@@ -1,0 +1,196 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { render } from "vitest-browser-react";
+import { page } from "vitest/browser";
+import { errorDeCodigo } from "../../../../../src/capacidades/experiencia/respuesta";
+import { tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
+import { legibleYTocable } from "../../pruebas/ayudas-de-emision";
+import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
+import { ArmazonDeOperacion } from "../sesion/ArmazonDeOperacion";
+import {
+  armarLaFichaDeFamilia,
+  armarLosCandidatosDeFamilia,
+  type FamiliaParaLaPantalla,
+} from "./modelo-de-familia";
+import { PantallaDeAgregarAFamilia } from "./PantallaDeAgregarAFamilia";
+import { PantallaDeLaFamilia } from "./PantallaDeLaFamilia";
+
+/**
+ * La ficha de una familia y «Agregar producto» en Chromium (maqueta `familias.html`): los interruptores mandan el ESTADO de las dos casillas, «Quitar» pregunta antes y recién «Sí, quitar» envía
+ * (con un solo envío ante el doble toque), «No» vuelve atrás, sin permiso los botones salen apagados y «Agregar producto» no se ofrece, el rechazo del servidor sale debajo con el genérico, y los
+ * candidatos mandan el producto tocado (el que falta completar no se elige). Axe en 390 y 1280 px.
+ */
+const FAMILIA: FamiliaParaLaPantalla = {
+  id: "0b0b0b0b-1111-4222-8333-444444444441",
+  nombre: "Cafés",
+  activa: true,
+  version: 4,
+  agruparEnCarta: true,
+  agruparEnPos: false,
+  miembros: [
+    { productoId: "p-1", nombre: "Cortado", activo: true },
+    { productoId: "p-2", nombre: "Lágrima", activo: false },
+  ],
+};
+const ok: AccionDeFormulario = () => Promise.resolve({ error: null });
+
+const conArmazon = (hijo: React.ReactNode) => (
+  <ArmazonDeOperacion titulo="Cafés" marca="Zulú Pan" empresa="Lácteos del Sur">
+    {hijo}
+  </ArmazonDeOperacion>
+);
+const ficha = (
+  puede = true,
+  acciones: {
+    interruptores?: AccionDeFormulario;
+    quitar?: Record<string, AccionDeFormulario>;
+  } = {},
+) => {
+  const armada = armarLaFichaDeFamilia(FAMILIA, puede);
+  return conArmazon(
+    <PantallaDeLaFamilia
+      ficha={armada}
+      accionDeInterruptores={acciones.interruptores ?? ok}
+      accionesDeQuitar={Object.fromEntries(
+        armada.miembros.map((m) => [m.productoId, acciones.quitar?.[m.productoId] ?? ok]),
+      )}
+    />,
+  );
+};
+const boton = (nombre: string) => page.getByRole("button", { name: nombre, exact: true });
+
+afterEach(async () => {
+  await page.viewport(390, 844);
+});
+
+describe("PantallaDeLaFamilia", () => {
+  it("axe, tamaños y sin desborde en 390 y 1280 px", async () => {
+    for (const [ancho, alto] of [
+      [390, 900],
+      [1280, 700],
+    ] as const) {
+      await page.viewport(ancho, alto);
+      const { unmount } = await render(ficha());
+      expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
+      legibleYTocable();
+      await unmount();
+    }
+  });
+
+  it("muestra las casillas con su estado, los productos (el desactivado con su marca) y «Agregar producto»", async () => {
+    await render(ficha());
+    await expect.element(page.getByLabelText("Agrupar en la carta")).toBeChecked();
+    await expect.element(page.getByLabelText("Agrupar en el POS")).not.toBeChecked();
+    await expect.element(page.getByText("Cortado")).toBeVisible();
+    await expect.element(page.getByText("Lágrima")).toBeVisible();
+    await expect.element(page.getByText("Desactivado", { exact: true })).toBeVisible();
+    await expect
+      .element(page.getByRole("link", { name: "Agregar producto" }))
+      .toHaveAttribute("href", `/catalogo/familias/${FAMILIA.id}/agregar`);
+  });
+
+  it("«Guardar» manda el estado de las dos casillas (la marcada como on, la desmarcada no viaja)", async () => {
+    const pedidos: Record<string, string[]>[] = [];
+    const interruptores: AccionDeFormulario = (_previo, datos) => {
+      const lectura: Record<string, string[]> = {};
+      for (const [k, v] of datos.entries()) (lectura[k] ??= []).push(String(v));
+      pedidos.push(lectura);
+      return Promise.resolve({ error: null });
+    };
+    await render(ficha(true, { interruptores }));
+    await page.getByLabelText("Agrupar en el POS").click();
+    await page.getByLabelText("Agrupar en la carta").click();
+    tocar(boton("Guardar"));
+    await vi.waitFor(() => expect(pedidos).toHaveLength(1));
+    expect(pedidos[0]).toEqual({ agruparEnPos: ["on"] });
+  });
+
+  it("«Quitar» pregunta antes: «No» vuelve atrás sin enviar y «Sí, quitar» envía una sola vez aun con doble toque", async () => {
+    let liberar: () => void = () => undefined;
+    const quitar = vi.fn(async () => {
+      await new Promise<void>((r) => {
+        liberar = r;
+      });
+      return { error: null };
+    });
+    await render(ficha(true, { quitar: { "p-1": quitar } }));
+    tocar(page.getByRole("button", { name: "Quitar" }).first());
+    await expect
+      .element(page.getByText("¿Quitar? Sale suelto en la carta y en el POS."))
+      .toBeVisible();
+    expect(quitar).not.toHaveBeenCalled();
+
+    tocar(boton("No"));
+    await expect
+      .element(page.getByText("¿Quitar? Sale suelto en la carta y en el POS."))
+      .not.toBeInTheDocument();
+    expect(quitar).not.toHaveBeenCalled();
+
+    tocar(page.getByRole("button", { name: "Quitar" }).first());
+    await expect.element(boton("Sí, quitar")).toBeVisible();
+    tocar(boton("Sí, quitar"));
+    await expect.element(boton("Sí, quitar")).toHaveAttribute("aria-busy", "true");
+    tocar(boton("Sí, quitar"));
+    tocar(boton("Sí, quitar"));
+    await vi.waitFor(() => expect(quitar).toHaveBeenCalledTimes(1));
+    liberar();
+    expect(quitar).toHaveBeenCalledTimes(1);
+  });
+
+  it("sin permiso «Guardar» y «Quitar» salen apagados, las casillas no se pueden cambiar y «Agregar producto» no se ofrece", async () => {
+    await render(ficha(false));
+    await expect.element(boton("Guardar")).toBeDisabled();
+    await expect.element(page.getByRole("button", { name: "Quitar" }).first()).toBeDisabled();
+    await expect.element(page.getByLabelText("Agrupar en la carta")).toBeDisabled();
+    expect(page.getByRole("link", { name: "Agregar producto" }).elements()).toHaveLength(0);
+  });
+
+  it("el rechazo del servidor sale debajo con el mensaje genérico", async () => {
+    const rechazo: AccionDeFormulario = () =>
+      Promise.resolve({ error: errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA") });
+    await render(ficha(true, { interruptores: rechazo }));
+    tocar(boton("Guardar"));
+    await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
+    expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
+  });
+});
+
+describe("PantallaDeAgregarAFamilia", () => {
+  const candidatos = (puede = true) =>
+    armarLosCandidatosDeFamilia(
+      {
+        familia: { id: FAMILIA.id, nombre: FAMILIA.nombre, version: 4 },
+        candidatos: [
+          { id: "p-3", nombre: "Latte", faltaCompletar: false },
+          { id: "p-4", nombre: "Moka", faltaCompletar: true },
+        ],
+        siguiente: null,
+      },
+      "",
+      puede,
+    );
+
+  it("axe, el producto tocado viaja en «agregar», el que falta completar no se elige y «Cancelar» vuelve a la ficha", async () => {
+    const pedidos: string[][] = [];
+    const accion: AccionDeFormulario = (_previo, datos) => {
+      pedidos.push(datos.getAll("agregar").map(String));
+      return Promise.resolve({ error: null });
+    };
+    await render(
+      conArmazon(<PantallaDeAgregarAFamilia candidatos={candidatos()} accion={accion} />),
+    );
+    expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
+    await expect.element(page.getByRole("button", { name: /Moka/ })).toBeDisabled();
+    await expect
+      .element(page.getByRole("link", { name: "Cancelar" }))
+      .toHaveAttribute("href", `/catalogo/familias/${FAMILIA.id}`);
+    tocar(page.getByRole("button", { name: /Latte/ }));
+    await vi.waitFor(() => expect(pedidos).toEqual([["p-3"]]));
+  });
+
+  it("sin permiso ningún candidato se puede elegir", async () => {
+    await render(
+      conArmazon(<PantallaDeAgregarAFamilia candidatos={candidatos(false)} accion={ok} />),
+    );
+    await expect.element(page.getByRole("button", { name: /Latte/ })).toBeDisabled();
+  });
+});
