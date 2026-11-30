@@ -1,14 +1,16 @@
 import type { FichaDePantalla } from "./ficha-de-mesas";
 
 /**
- * LA FICHA DE LA PANTALLA «SUCURSALES» (DDD:174: toda pantalla nueva nace con ficha). Dos rutas: la lista de sucursales activas (`/cuenta/sucursales`) y el alta (`/cuenta/sucursales/nueva`), para quien tiene `sucursales.ver`
+ * LA FICHA DE LA PANTALLA «SUCURSALES» (DDD:174: toda pantalla nueva nace con ficha). Dos rutas: la lista de sucursales, activas y desactivadas (`/cuenta/sucursales`) y el alta (`/cuenta/sucursales/nueva`), para quien tiene `sucursales.ver`
  * (gerente y administrador). Misma forma que `ficha-de-mesas.ts` (el tipo se importa de ahí: una regla, un lugar) y la comprueba `test/web/ficha-de-sucursales.test.ts` contra el catálogo de textos, el de permisos y la tabla
  * del menú, para que no se desfase. No crea acciones ni permisos: declara los que ya existen (`sucursales.ver` y `sucursales.crear`).
  *
  * PASOS Y CAMPOS: alta = nombre (`nombre-de-sucursal`). Nada más: el contacto se carga después en «Contacto de la sucursal».
- * BOTONES: «Nueva sucursal» (navega al alta) y «Guardar» (crea). Sin permiso ningún botón se dibuja (`AUSENTE`); es solo una ayuda, el servidor vuelve a exigir el permiso. «Cancelar» es un enlace de vuelta a la lista.
- * MODALES: ninguno. ESTADOS: la lista muestra solo las sucursales activas, sin estados ni insignias; repetir el alta con el mismo nombre devuelve la misma sucursal (vuelve a la lista sin error); un nombre igual al de
- * una sucursal desactivada, cualquier otra falla y la falta de permiso salen con el mensaje genérico.
+ * BOTONES: «Nueva sucursal» (navega al alta), «Guardar» (crea), «Desactivar» (en cada sucursal activa; `sucursales.desactivar`, solo el gerente) y «Reactivar» (en cada desactivada; `sucursales.reactivar`, solo el gerente). Sin permiso ningún
+ * botón se dibuja (`AUSENTE`); es solo una ayuda, el servidor vuelve a exigir el permiso. «Cancelar» es un enlace de vuelta a la lista.
+ * MODALES: ninguno (SUPUESTO, DEC-IDE-007: desactivar no pide confirmar; es reversible con «Reactivar» y nada se borra). ESTADOS: la lista muestra las activas y, al final, las desactivadas con «Desactivado»; repetir el alta con el mismo nombre devuelve la misma sucursal (vuelve a la lista sin error); un nombre igual al de
+ * una sucursal desactivada, cualquier otra falla y la falta de permiso salen con el mensaje genérico. Desactivar una sucursal con movimiento en su jornada, con la jornada en auditoría o la última activa se rechaza con el genérico
+ * (decisión 178); una sucursal activa sin movimiento y con la jornada abierta se desactiva y su jornada se cierra sola en la misma transacción.
  * SUPUESTO (DEC-IDE-006, declarado, reversible): los permisos de crear quedan como están (gerente y administrador). Casa Central no lleva marca de «no vende»: es una sucursal más.
  *
  * Previene: un botón o un texto que nadie aprobó, y una ruta o una fila de menú que se mueve sin que la ficha lo note.
@@ -60,6 +62,18 @@ export const FICHA_DE_SUCURSALES = {
       hace: { envia: "sucursales.crear" },
       sinPermiso: "AUSENTE",
     },
+    {
+      id: "desactivar",
+      texto: "caja.accion.desactivar",
+      hace: { envia: "sucursales.desactivar" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "reactivar",
+      texto: "caja.accion.reactivar",
+      hace: { envia: "sucursales.reactivar" },
+      sinPermiso: "AUSENTE",
+    },
   ],
   estados: { ERROR: "GENERICO", SIN_PERMISO: "GENERICO" },
   textos: {
@@ -74,6 +88,9 @@ export const FICHA_DE_SUCURSALES = {
     "caja.campo.nombre": { usos: [USO_DEL_ALTA], fuente: REUSADO },
     "caja.accion.guardar": { usos: [USO_DEL_ALTA], fuente: REUSADO },
     "caja.accion.cancelar": { usos: [USO_DEL_ALTA], fuente: REUSADO },
+    "caja.accion.desactivar": { usos: [USO_DE_LA_LISTA], fuente: REUSADO },
+    "caja.accion.reactivar": { usos: [USO_DE_LA_LISTA], fuente: REUSADO },
+    "caja.estado.desactivado": { usos: [USO_DE_LA_LISTA], fuente: REUSADO },
   },
   estadoDeLaFicha: "TERMINADA",
 } as const satisfies FichaDePantalla;

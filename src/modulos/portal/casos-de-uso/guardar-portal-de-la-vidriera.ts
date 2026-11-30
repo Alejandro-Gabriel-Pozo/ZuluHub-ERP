@@ -10,9 +10,11 @@ import {
   textoDesdeCentesimas,
   validarPortal,
   type EntradaDePortal,
+  type Imagen,
   type Portal,
   type PortalValidado,
 } from "../dominio/portal";
+import { asegurarCuentaDeImagen } from "../../catalogo/publico";
 import { DECLARACIONES } from "./declaraciones";
 import { autorizar, exigirAlcanceTotal, traducir } from "./comun";
 import type { DependenciasDePortal, TxDePortal } from "./contrato";
@@ -102,6 +104,39 @@ async function exigirSucursalesDeLaEmpresa(
   return ok(null);
 }
 
+const claveDeImagen = (i: Imagen | null): string | null =>
+  i === null ? null : JSON.stringify([i.proveedor, i.cuenta, i.idPublico, i.version, i.extension]);
+
+/**
+ * La cuenta de cada imagen NUEVA o CAMBIADA (la del portal y la foto de cada tarjeta) se anota sola en la empresa si todavía no figura, dentro de esta transacción y antes de
+ * escribir (`asegurarCuentaDeImagen`, decisión del dueño 30/11/2026). Una imagen que no cambia no se revisa: un portal con una imagen de una cuenta que la empresa después
+ * retiró sigue editándose (esa imagen no se emite). Una cuenta por vez, en orden fijo: dos guardados a la vez piden las cuentas en el mismo orden.
+ */
+async function asegurarCuentasDeLasImagenes(
+  tx: TxDePortal,
+  contexto: ContextoOperativo,
+  v: PortalValidado,
+  actual: Portal | null,
+): Promise<R<null>> {
+  const previas = new Set<string | null>([
+    claveDeImagen(actual?.datos.imagen ?? null),
+    ...(actual?.tarjetas.map((t) => claveDeImagen(t.foto)) ?? []),
+  ]);
+  const nuevas = new Map<string, Imagen>();
+  for (const i of [v.datos.imagen, ...v.tarjetas.map((t) => t.foto)]) {
+    const clave = claveDeImagen(i);
+    if (i !== null && clave !== null && !previas.has(clave))
+      nuevas.set(`${i.proveedor}/${i.cuenta}`, i);
+  }
+  for (const clave of [...nuevas.keys()].sort()) {
+    const imagen = nuevas.get(clave);
+    if (imagen === undefined) continue;
+    const asegurada = await asegurarCuentaDeImagen(tx, contexto, imagen);
+    if (!asegurada.ok) return err(asegurada.error);
+  }
+  return ok(null);
+}
+
 /**
  * Guardar el portal de la vidriera (portal de la vidriera §2.3 a §2.5): UNA acción que lo crea (uno por empresa), edita su texto, colores, imagen, tarjetas (variante A) y
  * zonas (variante B) y cambia de variante SIN perder lo cargado en la otra. Siempre `vidrieras.administrar_portal` (gerente y administrador) y alcance TODAS: el portal
@@ -153,6 +188,8 @@ export function armarGuardarPortalDeLaVidriera(d: DependenciasDePortal) {
           }
           if (iguales(existente, v)) return ok(salida(existente, true));
           if (entrada.versionEsperada !== existente.version) return err("VERSION_DESACTUALIZADA");
+          const cuentas = await asegurarCuentasDeLasImagenes(tx, contexto, v, existente);
+          if (!cuentas.ok) return cuentas;
           const cambio = await tx.portales.actualizar(
             empresa,
             existente.id,
@@ -178,6 +215,8 @@ export function armarGuardarPortalDeLaVidriera(d: DependenciasDePortal) {
         // Alta: una por empresa.
         const codigo = codigoDeCartaDesdeTexto(d.generarCodigoDePortal());
         if (!codigo.ok) return err("CODIGO_DE_PORTAL_INVALIDO");
+        const cuentas = await asegurarCuentasDeLasImagenes(tx, contexto, v, null);
+        if (!cuentas.ok) return cuentas;
         const insertado = await tx.portales.insertar(empresa, {
           id: entrada.id,
           codigo: codigo.valor,

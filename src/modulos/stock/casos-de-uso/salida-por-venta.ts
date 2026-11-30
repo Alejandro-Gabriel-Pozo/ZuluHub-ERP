@@ -239,6 +239,8 @@ export async function registrarSalidaPorVenta(
     tx,
     contexto,
     lineas.valor.map((l) => l.productoId),
+    // Receta propia por sucursal (0116): rige la de la sucursal del depósito del que sale la mercadería.
+    deposito.valor.sucursalId,
   );
   if (lineas.valor.some((l) => !productos.has(l.productoId))) return err("PRODUCTO_NO_ENCONTRADO");
   const elegidas = await opcionesParaExplotar(tx, contexto, lineas.valor);

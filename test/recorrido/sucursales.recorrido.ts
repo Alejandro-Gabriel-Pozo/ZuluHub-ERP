@@ -5,10 +5,12 @@ import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilan
 
 /**
  * «Sucursales» de punta a punta en la app REAL construida, con un navegador real y una base real. El gerente entra a Cuenta → «Sucursales» y:
- *  S1 ve la lista de las sucursales activas y toca «Nueva sucursal»;
+ *  S1 ve la lista de las sucursales y toca «Nueva sucursal»;
  *  S2 escribe el nombre y toca «Guardar» dos veces seguidas: queda UNA sucursal (con su «Caja 1») y vuelve a la lista, donde figura;
  *  S3 repetir el alta con el mismo nombre no crea otra y vuelve a la lista sin error;
- *  S4 un nombre igual al de una sucursal desactivada muestra el mensaje genérico, no crea nada y la desactivada no figura en la lista.
+ *  S4 un nombre igual al de una sucursal desactivada muestra el mensaje genérico y no crea nada; la desactivada figura al final de la lista con «Desactivado» y «Reactivar»;
+ *  S5 «Desactivar» en una sucursal, tocado dos veces seguidas: queda desactivada con UN solo registro de auditoría y la fila pasa a «Desactivado» con «Reactivar»;
+ *  S6 «Reactivar» la deja activa de nuevo, con UN solo registro de auditoría, y vuelve a ofrecer «Desactivar».
  * Además: la entrada «Sucursales» figura en el menú de Cuenta del gerente y no hay violaciones graves de accesibilidad.
  * Lo que esta prueba ve y las de componentes y las de integración no: la acción de servidor en el navegador (la navegación tras crear) y la lista que se vuelve a leer.
  */
@@ -91,14 +93,16 @@ describe.skipIf(base === null)("recorrido de sucursales", () => {
     expect(await pagina.getByText(GENERICO).count()).toBe(0);
   });
 
-  it("S4: un nombre igual al de una sucursal desactivada muestra el mensaje genérico y no crea nada; la desactivada no figura en la lista", async () => {
+  it("S4: un nombre igual al de una sucursal desactivada muestra el mensaje genérico y no crea nada; la desactivada figura en la lista con «Desactivado» y «Reactivar»", async () => {
     await consulta(
       "insert into sucursal (empresa_id, nombre, activa) values ($1, 'Cerrada', false)",
       [mundo.empresa],
     );
     await ir("/cuenta/sucursales");
     await pagina.getByText("Terminal", { exact: true }).waitFor();
-    expect(await pagina.getByText("Cerrada").count()).toBe(0);
+    const filaCerrada = pagina.getByRole("listitem").filter({ hasText: "Cerrada" });
+    await filaCerrada.getByText("Desactivado").waitFor();
+    await filaCerrada.getByRole("button", { name: "Reactivar" }).waitFor();
 
     await ir("/cuenta/sucursales/nueva");
     await pagina.getByLabel("Nombre").fill("cerrada");
@@ -106,6 +110,46 @@ describe.skipIf(base === null)("recorrido de sucursales", () => {
     await pagina.getByText(GENERICO).waitFor();
     await sinViolacionesDeAxe();
     expect(await sucursalesLlamadas("Cerrada")).toHaveLength(1);
+  });
+
+  const auditorias = async (id: string, accion: string) =>
+    Number(
+      (
+        await consulta<{ n: string }>(
+          "select count(*) as n from auditoria_empresa where empresa_id = $1 and entidad_id = $2 and accion = $3",
+          [mundo.empresa, id, accion],
+        )
+      )[0]?.n,
+    );
+
+  it("S5: «Desactivar» tocado dos veces seguidas deja la sucursal desactivada con UN registro de auditoría, y la fila ofrece «Reactivar»", async () => {
+    await ir("/cuenta/sucursales");
+    const id = (await sucursalesLlamadas("Terminal"))[0]?.id ?? "";
+    const fila = pagina.getByRole("listitem").filter({ hasText: "Terminal" });
+    await sinViolacionesDeAxe();
+
+    await fila.getByRole("button", { name: "Desactivar" }).dblclick();
+    await fila.getByText("Desactivado").waitFor({ timeout: 30_000 });
+    await fila.getByRole("button", { name: "Reactivar" }).waitFor();
+
+    expect((await sucursalesLlamadas("Terminal"))[0]?.activa).toBe(false);
+    expect(await auditorias(id, "SUCURSAL_DESACTIVADA")).toBe(1);
+    await sinViolacionesDeAxe();
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("S6: «Reactivar» deja la sucursal activa de nuevo con UN registro de auditoría y vuelve a ofrecer «Desactivar»", async () => {
+    await ir("/cuenta/sucursales");
+    const id = (await sucursalesLlamadas("Terminal"))[0]?.id ?? "";
+    const fila = pagina.getByRole("listitem").filter({ hasText: "Terminal" });
+
+    await fila.getByRole("button", { name: "Reactivar" }).dblclick();
+    await fila.getByRole("button", { name: "Desactivar" }).waitFor({ timeout: 30_000 });
+
+    expect((await sucursalesLlamadas("Terminal"))[0]?.activa).toBe(true);
+    expect(await auditorias(id, "SUCURSAL_REACTIVADA")).toBe(1);
+    expect(await fila.getByText("Desactivado").count()).toBe(0);
+    expect(vigilante.tomar()).toEqual([]);
   });
 
   it("la entrada «Sucursales» figura en el menú de Cuenta del gerente", async () => {

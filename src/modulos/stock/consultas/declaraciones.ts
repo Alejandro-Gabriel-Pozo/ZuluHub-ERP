@@ -43,6 +43,7 @@ export const DECLARACIONES_DE_CONSULTAS = {
   trazabilidadDeLote: { accion: "lotes.ver" },
   // Costos (E5-T10, P-1): quien no puede ver costos no los ve nunca. Solo gerente y administrador (`costos.ver`).
   existenciaValorizada: { accion: "costos.ver" },
+  existenciasValorizadas: { accion: "costos.ver" },
   costoDeRenglon: { accion: "costos.ver" },
   ultimoCostoDeCompra: { accion: "costos.ver" },
 } as const satisfies Record<string, DeclaracionDeCaso>;

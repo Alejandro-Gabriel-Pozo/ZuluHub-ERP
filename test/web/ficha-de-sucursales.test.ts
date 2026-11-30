@@ -41,10 +41,12 @@ describe("ficha de la pantalla «Sucursales»", () => {
     }
   });
 
-  it("sus botones son nueva y guardar, cada uno con su permiso, y sin permiso ninguno se dibuja; los dos estados son el genérico", () => {
+  it("sus botones son nueva, guardar, desactivar y reactivar, cada uno con su permiso, y sin permiso ninguno se dibuja; los dos estados son el genérico", () => {
     expect(FICHA_DE_SUCURSALES.botones.map((b) => [b.id, b.hace, b.sinPermiso])).toEqual([
       ["nueva", { navega: "/cuenta/sucursales/nueva" }, "AUSENTE"],
       ["guardar", { envia: "sucursales.crear" }, "AUSENTE"],
+      ["desactivar", { envia: "sucursales.desactivar" }, "AUSENTE"],
+      ["reactivar", { envia: "sucursales.reactivar" }, "AUSENTE"],
     ]);
     expect(FICHA_DE_SUCURSALES.estados).toEqual({ ERROR: "GENERICO", SIN_PERMISO: "GENERICO" });
   });

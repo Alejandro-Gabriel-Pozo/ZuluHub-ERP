@@ -5,7 +5,7 @@ import { RUTAS_DE_STOCK } from "../rutas-de-stock";
  * El depósito y el cursor viajan en la dirección (`?deposito=` y `?despues=`); la sucursal, no: la fija el servidor. Puro: sin React ni servidor.
  */
 
-type Pantalla = "existencias" | "movimientos";
+type Pantalla = "existencias" | "movimientos" | "valorizado";
 
 /** La dirección de una pantalla de lectura con su depósito y, si hay, la página que sigue. El cursor es opaco: se pasa tal cual. */
 export function hrefDeLectura(
