@@ -5,6 +5,7 @@ import { armarWeb } from "./web";
 import type { BaseDeWeb } from "./web-base";
 import { armarWebDeCaja } from "./web-de-caja";
 import { armarWebDeCatalogo } from "./web-de-catalogo";
+import { armarWebDePortal } from "./web-de-portal";
 import { armarWebDeCierre } from "./web-de-cierre";
 import { armarWebDeClientes } from "./web-de-clientes";
 import { armarWebDeComandas } from "./web-de-comandas";
@@ -51,6 +52,7 @@ const CLAVES_DE_WEB = [
   "casosDeUsoDeEmpresas",
   "casosDeUsoDeFacturacion",
   "casosDeUsoDeIdentidad",
+  "casosDeUsoDePortal",
   "casosDeUsoDeProduccion",
   "casosDeUsoDeSalon",
   "casosDeUsoDeStock",
@@ -67,6 +69,7 @@ const CLAVES_DE_WEB = [
   "consultasDeEmpresas",
   "consultasDeFacturacion",
   "consultasDeIdentidad",
+  "consultasDePortal",
   "consultasDeProduccion",
   "consultasDeSalon",
   "consultasDeSesion",
@@ -162,7 +165,7 @@ describe("armarWeb por partes: las mismas claves que antes", () => {
   it("la lista de claves de Web es exactamente la de antes de partir el archivo", () => {
     const web = armarWeb(conexionesQueLanzan());
     expect(Object.keys(web).sort()).toEqual([...CLAVES_DE_WEB].sort());
-    expect(CLAVES_DE_WEB).toHaveLength(42);
+    expect(CLAVES_DE_WEB).toHaveLength(44);
   });
 
   it("cada entrada de Web se pide como función (no hay valores sueltos)", () => {
@@ -174,12 +177,13 @@ describe("armarWeb por partes: las mismas claves que antes", () => {
 });
 
 describe("ninguna clave repetida entre partes", () => {
-  it("las 14 partes y las cinco de infraestructura no comparten ninguna clave", () => {
+  it("las 15 partes y las cinco de infraestructura no comparten ninguna clave", () => {
     const base = baseDeMentira(conexionesQueLanzan());
     const grupos = {
       infraestructura: CLAVES_DE_INFRAESTRUCTURA,
       empresas: Object.keys(armarWebDeEmpresas(base)),
       catalogo: Object.keys(armarWebDeCatalogo(base)),
+      portal: Object.keys(armarWebDePortal(base)),
       cierre: Object.keys(armarWebDeCierre(base)),
       caja: Object.keys(armarWebDeCaja(base)),
       ventas: Object.keys(armarWebDeVentas(base)),
@@ -218,6 +222,7 @@ describe("armar no lee nada", () => {
     const partes = [
       armarWebDeEmpresas,
       armarWebDeCatalogo,
+      armarWebDePortal,
       armarWebDeCierre,
       armarWebDeCaja,
       armarWebDeVentas,
