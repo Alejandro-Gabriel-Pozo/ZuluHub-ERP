@@ -85,9 +85,12 @@ const MOTIVOS_DE_RECHAZO: ReadonlySet<unknown> = new Set<string>([
 ]);
 
 const forma = z.object({ depositoId: identificador.optional(), despues: texto.optional() });
-type EntradaDeLectura = Readonly<{ depositoId: string | undefined; despues: string | undefined }>;
+export type EntradaDeLectura = Readonly<{
+  depositoId: string | undefined;
+  despues: string | undefined;
+}>;
 
-function entradaDeLectura(crudo: unknown): Resultado<EntradaDeLectura, ErrorDeEntrada> {
+export function entradaDeLectura(crudo: unknown): Resultado<EntradaDeLectura, ErrorDeEntrada> {
   const leida = leer(forma, crudo);
   return leida.ok
     ? ok({ depositoId: leida.valor.depositoId, despues: leida.valor.despues })
@@ -95,10 +98,10 @@ function entradaDeLectura(crudo: unknown): Resultado<EntradaDeLectura, ErrorDeEn
 }
 
 /** El cursor de las dos listas viaja como texto opaco: JSON en base64 de URL. Uno que no vuelve a la forma pedida no se acepta. */
-const codificar = (cursor: object): string =>
+export const codificar = (cursor: object): string =>
   Buffer.from(JSON.stringify(cursor)).toString("base64url");
 
-function decodificar<S extends z.ZodType>(
+export function decodificar<S extends z.ZodType>(
   opaco: string | undefined,
   forma: S,
 ): z.output<S> | undefined | "ROTO" {
@@ -112,7 +115,7 @@ function decodificar<S extends z.ZodType>(
 }
 
 /** La forma de cada cursor: solo lo que el servidor entrega y nada más (lista de permitidos; ante la duda se rechaza). La del cursor de movimientos es la de `CursorDeMovimientosDeDeposito`. */
-const formaDelCursorDeExistencias = z
+export const formaDelCursorDeExistencias = z
   .object({ nombreClave: z.string(), articuloId: z.string(), depositoId: z.string() })
   .strict();
 const formaDelCursorDeMovimientos = z
@@ -120,8 +123,8 @@ const formaDelCursorDeMovimientos = z
   .strict() satisfies z.ZodType<CursorDeMovimientosDeDeposito>;
 
 /** Los depósitos de la sucursal que se ofrecen en el selector (los activos) y el elegido: el pedido si es uno de ellos, si no el primero. Pedir uno que no está es el genérico. */
-async function depositosYElegido(
-  d: DependenciasDeExistenciasYLibroWeb,
+export async function depositosYElegido(
+  d: Readonly<{ consultas: () => Pick<ReturnType<Web["consultasDeStock"]>, "listarDepositos"> }>,
   contexto: ContextoOperativo,
   sucursalId: string,
   pedido: string | undefined,
@@ -136,7 +139,7 @@ async function depositosYElegido(
   return ok({ depositos, depositoId: pedido ?? depositos[0]?.id ?? null });
 }
 
-type Elegido = Readonly<{
+export type Elegido = Readonly<{
   depositos: readonly DepositoParaElSelector[];
   depositoId: string | null;
 }>;

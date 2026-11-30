@@ -3,13 +3,13 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import {
   comparacionDeVersiones,
   costoPorUnidadDeLaVersion,
-  fichaDeCocinaDe,
   fichaDeLaVersion,
   type ComparacionDeVersiones,
   type FichaDeCocina,
   type FichaDeReceta,
   type VersionDeReceta,
 } from "../casos-de-uso/lectura-de-recetas";
+import { fichaDeCocinaDe } from "../casos-de-uso/ficha-de-cocina";
 import { esUuid } from "../persistencia/filas";
 import { type Lector, type RDeConsulta } from "./comun";
 import { DECLARACIONES_DE_CONSULTAS } from "./declaraciones";

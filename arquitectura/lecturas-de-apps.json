@@ -19,6 +19,14 @@
     "apps/web/**/*.tsx",
     "apps/plataforma/**/*.tsx"
   ],
+  "test/arquitectura/funciones-con-pantalla-apoyo.ts": [
+    "apps/web/app/**/page.tsx",
+    "apps/plataforma/app/**/page.tsx"
+  ],
+  "test/arquitectura/funciones-con-pantalla.test.ts": [
+    "apps/web/app/**/page.tsx",
+    "apps/plataforma/app/**/page.tsx"
+  ],
   "test/arquitectura/fuente-unica-limites-de-division.test.ts": ["apps/**"],
   "test/arquitectura/fuente-unica.test.ts": ["apps/**"],
   "test/arquitectura/grafo-lectores.ts": ["apps/**"],
@@ -91,6 +99,9 @@
     "apps/web/app/s/app/(operacion)/stock/existencias/**",
     "apps/web/app/s/app/(operacion)/stock/movimientos/**",
     "apps/web/app/s/app/(operacion)/stock/lotes/**",
+    "apps/web/app/s/app/(operacion)/stock/valorizado/**",
+    "apps/web/ui/plantillas/stock/valorizado/*",
+    "apps/web/servidor/valorizado-de-stock.ts",
     "apps/web/app/s/app/acciones-de-lotes.ts",
     "apps/web/servidor/lotes-escritura-de-stock.ts",
     "apps/web/app/s/app/(operacion)/stock/carga-inicial/**",
