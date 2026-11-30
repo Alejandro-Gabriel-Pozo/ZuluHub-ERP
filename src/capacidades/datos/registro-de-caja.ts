@@ -67,7 +67,7 @@ const ANULAR_SALIDA = "apps/web/ui/plantillas/caja/HojaDeAnularLaSalida.cliente.
 const SALIDA_PROPOSITO = (para: string): Proposito => ({
   para,
   fuente:
-    "Pedernal-docs/10-ux-ui/prototipos-gastronomia/salida-de-dinero.html (maqueta M2) y 11-especificaciones/briefs/ventas/DISENO-ingreso-y-salida-de-dinero-y-cobro-en-partes.md",
+    "Pedernal-docs 10-ux-ui, maqueta salida-de-dinero.html (M2) y 11-especificaciones/briefs/ventas/DISENO-ingreso-y-salida-de-dinero-y-cobro-en-partes.md",
 });
 
 export const DATOS_DE_CAJA = {

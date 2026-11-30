@@ -7,7 +7,7 @@ import type { FichaDePantalla } from "./ficha-de-mesas";
  * de OK del dueño.
  *
  * DIFERENCIAS CON LA MAQUETA (cada una con su costo de revertir; todas SUPUESTOS (DEC-VEN-008) hasta el OK):
- *  1. Quién la ve: la maqueta dice «solo gerente y administrador; el operador no ve la entrada». Rige la decisión más nueva del dueño (26/11/2026, Q-D8 A): el efectivo sale por la acción de piso
+ *  1. Quién la ve: la maqueta dice «solo gerente y administrador; el operador no ve la entrada». Hoy el servidor ya lo permite así: el efectivo sale por la acción de piso
  *     `movimientos_caja.registrar_manual` (gerente, administrador y operador); solo los otros medios piden `salidas_de_dinero.registrar`. Revertir: cambiar la acción de la fila del menú y el piso del caso
  *     de uso (una línea cada uno).
  *  2. Solo efectivo: la maqueta no trae otro medio (el caso de uso admite cualquiera desde el 19/11). Revertir: sumar un selector de medio (texto «Medio de pago» ya existe).
@@ -20,13 +20,13 @@ const MAQUETA_M2 = {
   decidio:
     "el dueño, 18/11/2026 (maqueta M2 «Salida de dinero» y las palabras «Salida de dinero» y las cinco categorías; Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md, filas del 18/11) y sus textos «A CONFIRMAR», pendientes de OK (DEC-VEN-007)",
   donde:
-    "Pedernal-docs 10-ux-ui/prototipos-gastronomia/salida-de-dinero.html (tabla de textos) y 11-especificaciones/briefs/ventas/DISENO-ingreso-y-salida-de-dinero-y-cobro-en-partes.md",
+    "Pedernal-docs 10-ux-ui, maqueta salida-de-dinero.html (tabla de textos) y 11-especificaciones/briefs/ventas/DISENO-ingreso-y-salida-de-dinero-y-cobro-en-partes.md",
 } as const;
 const REUTILIZADO = {
   decidio:
     "el dueño, ya aprobado en otras pantallas (la maqueta M2 los lista como «ya aprobados»: Motivo, Escribí el motivo, Cancelar, Anular, Efectivo, el genérico)",
   donde:
-    "Pedernal-docs 10-ux-ui/prototipos-gastronomia/salida-de-dinero.html, tabla de textos, primera fila («Ya aprobados»)",
+    "Pedernal-docs 10-ux-ui, maqueta salida-de-dinero.html, tabla de textos, primera fila («Ya aprobados»)",
 } as const;
 const USO_DEL_FORMULARIO = "FormularioDeSalidaDeDinero.cliente.tsx";
 const USO_DEL_MODELO = "modelo-de-salida-de-dinero.ts (categorías)";
