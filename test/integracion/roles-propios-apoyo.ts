@@ -9,7 +9,7 @@ import {
 } from "./fixtures-identidad";
 
 /** Lo que todo rol propio lleva sí o sí (los pisos de la plataforma): la base no deja guardar un rol sin ellas. */
-export const PISOS_DE_LA_PLATAFORMA = [
+const PISOS_DE_LA_PLATAFORMA = [
   "gerencia.aceptar_traspaso",
   "gerencia.rechazar_traspaso",
   "gerencia.ver_traspaso",
