@@ -39,6 +39,17 @@ describe.skipIf(base === null || !stockAbierto)("recorrido del valorizado de sto
     await mundo?.cerrar();
   });
 
+  // La entrada necesita un depósito: se agrega uno desde la pantalla de Depósitos, como lo haría la persona.
+  const agregarDeposito = async (nombre: string) => {
+    await pagina.goto(`${mundo.url}/stock/depositos/nuevo`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByLabel("Nombre", { exact: true }).fill(nombre);
+    await pagina.getByLabel("De venta").check();
+    await pagina.getByRole("button", { name: "Agregar depósito" }).click();
+    await pagina.waitForURL((url) => url.pathname === "/stock/depositos");
+    await pagina.getByText(nombre, { exact: true }).waitFor();
+  };
+
   const registrarEntrada = async (articulo: string, cantidad: string, costo?: string) => {
     await pagina.goto(`${mundo.url}/stock/existencias`);
     await pagina.waitForLoadState("networkidle");
@@ -46,6 +57,7 @@ describe.skipIf(base === null || !stockAbierto)("recorrido del valorizado de sto
     await pagina.waitForURL("**/stock/movimientos/entrada");
     await pagina.getByLabel("Artículo").selectOption(articulo);
     await pagina.getByLabel("Cantidad").fill(cantidad);
+    await pagina.getByLabel("Motivo").selectOption({ label: "Compra" });
     if (costo !== undefined) await pagina.getByLabel("Costo por unidad").fill(costo);
     await pagina.getByRole("button", { name: "Registrar" }).dblclick();
     await pagina.waitForURL((url) => url.pathname === "/stock/movimientos");
@@ -53,6 +65,7 @@ describe.skipIf(base === null || !stockAbierto)("recorrido del valorizado de sto
   };
 
   it("desde el menú «Stock» se llega a la pestaña «Valorizado»: muestra el total, el costo y el valor de lo que tiene costo y marca «Sin costo» lo que no, sin ponerlo en cero", async () => {
+    await agregarDeposito("Cocina");
     const conCosto = await articuloDeBase(mundo.mundo.dueno, { empresa: mundo.empresa });
     const sinCosto = await articuloDeBase(mundo.mundo.dueno, { empresa: mundo.empresa });
     await registrarEntrada(conCosto.articulo, "10", "125");
