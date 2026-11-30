@@ -73,7 +73,7 @@ export function HojaDeAccionConMotivo<R extends ResultadoDeHoja>({
   // React tipa el estado de la acción como `Awaited<R>`, que TypeScript no iguala a un `R` genérico: se mira como el resultado común, que es todo lo que acá se usa.
   const [resultado, enviar, enviando] = useActionState(
     accion as (previo: ResultadoDeHoja, datos: FormData) => Promise<ResultadoDeHoja>,
-    inicial as ResultadoDeHoja,
+    inicial,
   );
   const envolturaDelBoton = useRef<HTMLSpanElement>(null);
   const estabaAbierta = useRef(false);
