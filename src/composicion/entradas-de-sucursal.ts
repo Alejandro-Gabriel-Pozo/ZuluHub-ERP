@@ -78,3 +78,18 @@ export function entradaDeAltaDeSucursal(
   const forma = leer(formaDeAlta, crudo);
   return forma.ok ? ok({ nombre: forma.valor.nombre }) : forma;
 }
+
+/**
+ * Desactivar o reactivar una sucursal (pantalla «Sucursales»): lo único que viaja es el id de la sucursal de la fila, que la acción liga con `.bind` (Next lo cifra); no hay campo en el formulario. La empresa y quien actúa salen de
+ * la sesión. Esta capa dice si el id tiene la FORMA de un identificador; si existe y es de esta empresa lo decide el caso de uso dentro de la transacción (una ajena o inexistente es el genérico).
+ */
+const formaDeCambioDeEstado = z.object({ sucursalId: identificador });
+
+export type EntradaDeCambioDeEstadoDeSucursal = Readonly<{ sucursalId: SucursalId }>;
+
+export function entradaDeCambioDeEstadoDeSucursal(
+  crudo: unknown,
+): Resultado<EntradaDeCambioDeEstadoDeSucursal, ErrorDeEntrada> {
+  const forma = leer(formaDeCambioDeEstado, crudo);
+  return forma.ok ? ok({ sucursalId: sucursalId(forma.valor.sucursalId) }) : forma;
+}

@@ -15,7 +15,9 @@
 
 .fila {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  gap: var(--espacio-3);
   min-height: var(--objetivo-minimo);
   padding: var(--espacio-3);
   border: var(--borde-grosor) solid var(--color-borde);
@@ -23,6 +25,7 @@
 }
 
 .nombre {
+  flex: 1 1 auto;
   font-weight: var(--tipo-peso-fuerte);
   overflow-wrap: anywhere;
 }
