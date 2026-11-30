@@ -10,7 +10,10 @@ export const generarCodigoDePortal = (): string => randomBytes(16).toString("bas
  * El portal de la vidriera (0078): su caso de uso de guardar y su consulta de administración, sobre las transacciones de la app (la `Tx` compuesta ya lleva `portales`, `cuentasDeImagen`,
  * `sucursales`, la auditoría y la autorización). El guard exige `vidrieras.administrar_portal` para guardar y `vidrieras.ver` para leer, dentro de la transacción.
  */
-export function armarWebDePortal({ conexiones, reglas }: BaseDeWeb) {
+export function armarPortalEnLaWeb({
+  conexiones,
+  reglas,
+}: Pick<BaseDeWeb, "conexiones" | "reglas">) {
   return {
     casosDeUsoDePortal: perezoso(() =>
       crearCasosDeUsoDePortal({

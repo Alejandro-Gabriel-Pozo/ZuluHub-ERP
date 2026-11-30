@@ -16,7 +16,6 @@ import { armarEmisionFiscal } from "./emision-fiscal";
 import type { BaseDeWeb } from "./web-base";
 import { armarWebDeCaja } from "./web-de-caja";
 import { armarWebDeCatalogo } from "./web-de-catalogo";
-import { armarWebDePortal } from "./web-de-portal";
 import { armarWebDeCierre } from "./web-de-cierre";
 import { armarWebDeClientes } from "./web-de-clientes";
 import { armarWebDeComandas } from "./web-de-comandas";
@@ -76,7 +75,6 @@ export function armarWeb(conexiones: Conexiones, opciones: OpcionesDeWeb = {}) {
     lecturasCompartidas: (): LecturasCompartidas => conexiones.transaccionesDeApp(),
     ...armarWebDeEmpresas(base),
     ...armarWebDeCatalogo(base),
-    ...armarWebDePortal(base),
     ...armarWebDeCierre(base),
     ...armarWebDeCaja(base),
     ...armarWebDeVentas(base),
