@@ -309,7 +309,11 @@ const esCodigoEjecutable = (nodo: ts.Node): boolean => {
  * Las direcciones (segmentos) que hay en un conjunto de archivos. Una dirección dentro de una constante de datos solo cuenta si la
  * constante se usa desde código, directo o a través de otra constante de datos que se usa.
  */
-export function direccionesDeEnlaces(fuentes: readonly Fuente[]): Enlace[] {
+export function direccionesDeEnlaces(
+  fuentes: readonly Fuente[],
+  /** Archivos donde una referencia a una constante de texto (`ir(RUTA)`) también es una dirección, no solo dentro de una plantilla. */
+  conReferencias: (archivo: string) => boolean = () => false,
+): Enlace[] {
   type Constante = {
     nombre: string;
     archivo: string;
@@ -459,7 +463,19 @@ export function direccionesDeEnlaces(fuentes: readonly Fuente[]): Enlace[] {
       if (!muerto) {
         if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n))
           agregar(n.text, archivo);
-        else if (ts.isTemplateExpression(n)) {
+        else if (
+          conReferencias(archivo) &&
+          (ts.isIdentifier(n) || ts.isPropertyAccessExpression(n)) &&
+          !(
+            ts.isPropertyAccessExpression(n.parent) &&
+            n.parent.expression === n &&
+            ts.isPropertyAccessExpression(n)
+          ) &&
+          !(ts.isVariableDeclaration(n.parent) && n.parent.name === n)
+        ) {
+          const v = evaluar(n);
+          if (typeof v === "string") agregar(v, archivo);
+        } else if (ts.isTemplateExpression(n)) {
           const v = evaluar(n);
           if (typeof v === "string") agregar(v, archivo);
         }

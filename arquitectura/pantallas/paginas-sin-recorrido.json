@@ -1,0 +1,85 @@
+{
+  "motivo": "Página con funciones CON_PANTALLA sin recorrido real que la visite al activarse la regla (30/11/2026): se escribe el recorrido (menú → función) por módulo.",
+  "pendientes": [
+    {
+      "ruta": "plataforma:/",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "plataforma:/dominios",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "plataforma:/empresas",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "plataforma:/empresas/[id]/plan",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "plataforma:/listas",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "plataforma:/planes",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "plataforma:/planes/[id]/borrador",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "plataforma:/politica-de-plan",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "plataforma:/submarcas",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/caja/cajas",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/caja/cuenta-corriente/[parteId]/cobrar",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/caja/cuentas-de-cobro",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/caja/medios-de-pago",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/catalogo/produccion",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/catalogo/productos/[id]/opciones/[grupoId]/consumo",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/catalogo/recetas",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/configuracion-fiscal/certificado-de-arca",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/cuenta/contacto-de-la-sucursal",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/stock/movimientos/[id]/anular",
+      "vence": "2027-02-26"
+    }
+  ]
+}

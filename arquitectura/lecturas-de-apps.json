@@ -15,6 +15,22 @@
   "test/arquitectura/cobrar-no-expuesto.test.ts": ["apps/**"],
   "test/arquitectura/cuenta-de-documento.test.ts": ["apps/**"],
   "test/arquitectura/declaracion-de-pantallas.test.ts": ["apps/**"],
+  "test/arquitectura/ficha-obligatoria-apoyo.ts": [
+    "apps/web/app/**/page.tsx",
+    "apps/plataforma/app/**/page.tsx"
+  ],
+  "test/arquitectura/ficha-obligatoria.test.ts": [
+    "apps/web/app/**/page.tsx",
+    "apps/plataforma/app/**/page.tsx"
+  ],
+  "test/arquitectura/recorrido-por-pantalla-apoyo.ts": [
+    "apps/web/**/*.{ts,tsx}",
+    "apps/plataforma/**/*.{ts,tsx}"
+  ],
+  "test/arquitectura/recorrido-por-pantalla.test.ts": [
+    "apps/web/app/**/page.tsx",
+    "apps/plataforma/app/**/page.tsx"
+  ],
   "test/arquitectura/formularios-sin-reinicio.test.ts": [
     "apps/web/**/*.tsx",
     "apps/plataforma/**/*.tsx"

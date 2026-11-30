@@ -1,0 +1,289 @@
+{
+  "motivo": "Página existente sin ficha de pantalla (decisión del dueño, fila 174) al activarse la regla (30/11/2026): se escribe su ficha, con su decisión, por módulo.",
+  "pendientes": [
+    {
+      "ruta": "plataforma:/",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "plataforma:/empresas",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "plataforma:/empresas/[id]/plan",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "plataforma:/empresas/nueva",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "plataforma:/ingreso",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "plataforma:/ingreso/alta",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "plataforma:/ingreso/codigo",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "plataforma:/listas",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "plataforma:/listas/[lista]",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "plataforma:/submarcas",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "plataforma:/submarcas/[id]",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/[...ruta]",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/caja/cajas",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/caja/cajas/[id]",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/caja/cajas/nuevo",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/caja/cuentas-de-cobro",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/caja/cuentas-de-cobro/[id]",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/caja/cuentas-de-cobro/nuevo",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/caja/medios-de-pago",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/caja/medios-de-pago/[id]",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/caja/medios-de-pago/nuevo",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/catalogo/clasificacion",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/catalogo/produccion",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/catalogo/produccion/[id]",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/catalogo/produccion/[id]/cerrar",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/catalogo/produccion/nueva",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/catalogo/productos",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/catalogo/productos/[id]/opciones",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/catalogo/productos/[id]/opciones/[grupoId]",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/catalogo/productos/[id]/opciones/[grupoId]/consumo",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/catalogo/productos/[id]/opciones/nuevo",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/catalogo/productos/[id]/opciones/variante",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/catalogo/productos/[id]/precios",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/catalogo/productos/[id]/precios/medidas",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/catalogo/productos/nuevo",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/catalogo/recetas",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/catalogo/recetas/[productoId]",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/catalogo/recetas/[productoId]/cocina",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/catalogo/recetas/[productoId]/editar",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/catalogo/recetas/nueva",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/catalogo/secciones",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/catalogo/secciones/[id]",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/catalogo/secciones/[id]/agregar",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/catalogo/secciones/[id]/nombre",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/catalogo/secciones/nueva",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/configuracion-fiscal",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/configuracion-fiscal/certificado-de-arca",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/configuracion-fiscal/certificado-de-arca/[ambiente]",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/configuracion-fiscal/datos-fiscales",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/configuracion-fiscal/puntos-de-venta",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/configuracion-fiscal/puntos-de-venta/[id]",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/configuracion-fiscal/puntos-de-venta/nuevo",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/cuenta/contacto-de-la-sucursal",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/empresa",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/facturacion/comprobantes",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/facturacion/comprobantes/[id]",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/facturacion/comprobantes/[id]/anular",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/facturacion/comprobantes/[id]/imprimir",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/facturacion/comprobantes/emitir",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/facturacion/comprobantes/emitir/venta/[ticketId]",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/facturacion/comprobantes/pendientes",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/ingreso",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/invitacion",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/sucursal",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/carta",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/carta/[codigo]",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/carta/[codigo]/[producto]",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/landing",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/landing/[...ruta]",
+      "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/neutra",
+      "vence": "2027-02-26"
+    }
+  ]
+}
