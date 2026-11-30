@@ -49,6 +49,8 @@ export type CartaDeLaPantalla = Readonly<{
   lugar: string | null;
   /** El mensaje de la portada del Libro (DEC-CAT-004): `null` si no tiene. */
   mensajeDePortada: string | null;
+  /** El modelo guardado (Lista o Libro; DEC-CAT-004): la pantalla parte de él, para que guardar otra cosa no lo cambie. */
+  modelo: string;
   estado: "EN_LINEA" | "FUERA_DE_LINEA";
   version: number;
   /** La identidad que eligió la persona (V1): `null` es «sin elegir» (usa lo de la empresa); el logo, como la dirección guardada. */
@@ -135,6 +137,7 @@ export async function verLaCartaEnLinea(
                 rubro: carta.rubro,
                 lugar: carta.lugar,
                 mensajeDePortada: carta.mensajeDePortada,
+                modelo: carta.modelo,
                 estado: carta.estado,
                 version: carta.version,
                 cara: carta.cara,

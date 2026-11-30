@@ -133,6 +133,7 @@ describe("verLaCartaEnLinea", () => {
       rubro: "Parrilla",
       lugar: null,
       mensajeDePortada: "Desliza para ver el menú",
+      modelo: "LISTA",
       estado: "FUERA_DE_LINEA",
       version: 3,
       cara: "BOLICHE",
