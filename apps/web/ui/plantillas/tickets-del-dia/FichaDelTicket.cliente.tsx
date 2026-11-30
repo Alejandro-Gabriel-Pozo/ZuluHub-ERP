@@ -128,7 +128,13 @@ export function FichaDelTicket({
           {rotuloDelTicket(ficha.numero)}
         </h2>
       </header>
-      <div className={estilos["cuerpo"]}>
+      <div
+        className={
+          sePuedeDevolver(ficha.estado, ficha.cobranzaId, hojaDeDevolver)
+            ? `${estilos["cuerpo"] ?? ""} ${estilos["reservaDelPie"] ?? ""}`
+            : estilos["cuerpo"]
+        }
+      >
         {huboRechazo && estaAnulado ? <Aviso tono="peligro">{textos.noPermitido}</Aviso> : null}
         {estaAnulado && ficha.anulacion !== null ? (
           <Aviso tono="info" titulo={textoDelEstadoEscrito}>
