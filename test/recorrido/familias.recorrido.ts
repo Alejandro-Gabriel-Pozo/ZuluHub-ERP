@@ -40,7 +40,6 @@ describe.skipIf(base === null)("recorrido de Familias: Desactivar y Reactivar", 
       ).rows[0]?.n,
     );
   const menu = () => pagina.getByRole("navigation", { name: "Navegación principal" });
-  const boton = (nombre: string) => pagina.getByRole("button", { name: nombre, exact: true });
   const fila = () => pagina.locator("li").filter({ hasText: "Cafés" });
   /** Catálogo → Familias desde el menú, como lo hace la persona (la entrada cuelga de un desplegable: el clic va directo al enlace). */
   const iraLaListaPorElMenu = async () => {

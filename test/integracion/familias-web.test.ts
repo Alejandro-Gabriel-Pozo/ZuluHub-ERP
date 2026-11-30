@@ -41,8 +41,7 @@ describe.skipIf(base === null)("la lista de familias desde la web", () => {
 
   const familia = async (e: EscenarioDeCatalogo, nombre: string) => {
     const id = nuevoId();
-    const r = await c.casos.crearFamilia(e.gerente, { id, nombre });
-    if (!r.ok) throw new Error(`no se pudo crear la familia: ${r.error}`);
+    valorDe(await c.casos.crearFamilia(e.gerente, { id, nombre }));
     return id;
   };
   const lista = async (contexto: EscenarioDeCatalogo["gerente"]) => {
@@ -88,7 +87,7 @@ describe.skipIf(base === null)("la lista de familias desde la web", () => {
       id,
       nombre: "Cafés",
       activa: true,
-      version: expect.any(Number),
+      version: expect.any(Number) as number,
       miembros: 1,
     });
     expect(Object.keys(f).sort()).toEqual(["activa", "id", "miembros", "nombre", "version"]);
