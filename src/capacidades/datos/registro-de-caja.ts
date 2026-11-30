@@ -44,6 +44,14 @@ const MOSTRADOR_PROPOSITO = (para: string): Proposito => ({
   fuente:
     "Pedernal-docs/11-especificaciones/e3-caja-y-cobros-especificacion.md §3.2 y §3.9, la maqueta aprobada `caja.html` (carpeta de prototipos de Pedernal-docs 10-ux-ui) y 11-especificaciones/decisiones-del-dueno-2026-11.md (filas del 15/11/2026: textos aceptados por el dueño y delegación de las filas 173 y 174)",
 });
+const HOJA_DE_DEVOLVER = "apps/web/ui/plantillas/tickets-del-dia/HojaDeDevolver.cliente.tsx";
+const HOJA_DE_ANULAR_DEVOLUCION =
+  "apps/web/ui/plantillas/tickets-del-dia/HojaDeAnularDevolucion.cliente.tsx";
+const DEVOLUCION_PROPOSITO = (para: string): Proposito => ({
+  para,
+  fuente:
+    "arquitectura/decisiones/registro/DEC-VEN-004.json (quién devuelve y anula) y DEC-VEN-005 (la hoja en la ficha del ticket, SUPUESTO (DEC-VEN-005) de Padre del 30/11/2026); casos de uso devolver-dinero.ts y anular-devolucion.ts",
+});
 const MEDIOS_PROPOSITO_TIPO: Proposito = {
   para: "Tipo de un medio de pago, de una lista cerrada, al agregarlo (pantalla «Medios de pago»); no se cambia después.",
   fuente:
@@ -231,6 +239,30 @@ export const DATOS_DE_CAJA = {
     ],
     consumidores: [COBRO_FILA, COBRAR_A_CUENTA, MODAL_DE_CORREGIR_MEDIO],
     ponerPor: ["tickets.cobrar", "cobros.corregir_medio"],
+    requiere: REQUIERE_CAJA,
+  },
+  // La hoja «Devolver» de la ficha del ticket y la de anular una devolución (SUPUESTO (DEC-VEN-005) de Padre del 30/11/2026: devolver lo cobrado de un ticket por el medio con que se cobró). El importe
+  // se tipea sin signo (`CampoImporte`), uno por medio cobrado, y viaja como texto decimal; el tope por cobranza, el efectivo que no alcanza y el motivo los decide el dominio de caja y la base.
+  "importe-de-devolucion": {
+    ficha: "src/modulos/caja/dominio/importes.ts",
+    propositos: [
+      DEVOLUCION_PROPOSITO(
+        "Importe en pesos que se devuelve por cada medio con que se cobró un ticket, en la hoja «Devolver» de su ficha; vacío es «no se devuelve nada por ese medio».",
+      ),
+    ],
+    consumidores: [HOJA_DE_DEVOLVER],
+    ponerPor: ["devoluciones.registrar"],
+    requiere: REQUIERE_CAJA,
+  },
+  "motivo-de-devolucion": {
+    ficha: "src/modulos/caja/dominio/texto.ts",
+    propositos: [
+      DEVOLUCION_PROPOSITO(
+        "Motivo, obligatorio, con el que se devuelve lo cobrado de un ticket o se anula esa devolución, en las hojas «Devolver» y «Anular» de su ficha; queda en el movimiento y en la auditoría.",
+      ),
+    ],
+    consumidores: [HOJA_DE_DEVOLVER, HOJA_DE_ANULAR_DEVOLUCION],
+    ponerPor: ["devoluciones.registrar"],
     requiere: REQUIERE_CAJA,
   },
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;

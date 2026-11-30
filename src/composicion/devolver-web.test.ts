@@ -1,0 +1,346 @@
+import { describe, expect, it, vi } from "vitest";
+import type { ContextoOperativo } from "../contexto/contexto";
+import { err, ok } from "../primitivas/resultado/resultado";
+import {
+  anularLaDevolucion,
+  datosDeLaHojaDeDevolver,
+  devolverLoCobrado,
+  type DependenciasDeDevolverWeb,
+} from "./devolver-web";
+
+/**
+ * Devolver lo cobrado de un ticket y anular la devolución en la composición, con lo que devuelven los casos de uso y las consultas simulado: la caja y la sucursal las pone el SERVIDOR (nunca el pedido),
+ * sin una caja abierta no se llama al caso de uso, cada rechazo sale como el genérico y repetir un pedido ya hecho sale como lo hecho. Con la base de verdad (tope, concurrencia, idempotencia):
+ * `test/integracion/caja-devolucion.test.ts`.
+ */
+
+const CONTEXTO = { empresaId: "empresa-1", personaId: "persona-1" } as unknown as ContextoOperativo;
+const SUCURSAL = "5e1f6a1e-2c3d-4e5f-8a7b-9c0d1e2f3a4b";
+const CAJA = "00000000-0000-4000-8000-0000000000c1";
+const COBRANZA = "00000000-0000-4000-8000-0000000000b1";
+const MEDIO = "00000000-0000-4000-8000-0000000000e1";
+const CUENTA = "00000000-0000-4000-8000-0000000000f1";
+const DEVOLUCION = "00000000-0000-4000-8000-0000000000d1";
+const CLAVE = "00000000-0000-4000-8000-0000000000a1";
+const P1 = "00000000-0000-4000-8000-000000000001";
+const pesos = (monto: string) => ({ moneda: "ARS", monto });
+const GENERICO = "CAJA_ACCION_NO_PERMITIDA";
+
+const abierta = { cajaId: CAJA, estado: "ABIERTA", jornadaVencida: false } as const;
+const estadoDe = (cajas: readonly unknown[], jornada = "ABIERTA") =>
+  ok({ cajas, jornadaActual: { estado: jornada } });
+
+function armar(cambios: Partial<Record<string, unknown>> = {}) {
+  const f = {
+    devolverDinero: vi.fn(() =>
+      Promise.resolve(
+        cambios["devolver"] ??
+          ok({
+            devolucionId: DEVOLUCION,
+            actos: [],
+            quedaPorDevolver: pesos("3000.00"),
+            avisos: [],
+            yaExistia: false,
+          }),
+      ),
+    ),
+    anularDevolucion: vi.fn(() =>
+      Promise.resolve(
+        cambios["anular"] ??
+          ok({ anulaciones: ["m1"], quedaPorDevolver: pesos("10000.00"), yaExistia: false }),
+      ),
+    ),
+    estadoDeLaCaja: vi.fn(() => Promise.resolve(cambios["estado"] ?? estadoDe([abierta]))),
+    cobrosDevolublesDeUnOrigen: vi.fn(() =>
+      Promise.resolve(
+        cambios["cobros"] ??
+          ok({
+            devoluciones: [
+              {
+                devolucionId: DEVOLUCION,
+                importe: pesos("7000.00"),
+                motivo: "Error de cobro",
+                registradoEn: "2026-11-30T15:00:00.000Z",
+                registradoPor: P1,
+                anulada: false,
+              },
+            ],
+            cobradoPorMedio: [
+              { medioDePagoId: MEDIO, cuentaDeCobroId: CUENTA, importe: pesos("10000.00") },
+            ],
+            yaDevuelto: pesos("7000.00"),
+            quedaPorDevolver: pesos("3000.00"),
+            mediosCobrados: [MEDIO],
+          }),
+      ),
+    ),
+    listarMediosDePago: vi.fn(() =>
+      Promise.resolve(
+        cambios["medios"] ??
+          ok({ medios: [{ id: MEDIO, tipo: "TRANSFERENCIA", nombre: null, activo: true }] }),
+      ),
+    ),
+    listarCuentasDeCobro: vi.fn(() =>
+      Promise.resolve(
+        cambios["cuentas"] ?? ok({ cuentas: [{ id: CUENTA, nombre: "Banco Río", activa: true }] }),
+      ),
+    ),
+    personasParaMostrar: vi.fn(() =>
+      Promise.resolve(cambios["personas"] ?? ok(new Map([[P1, "gerente@hotel.test"]]))),
+    ),
+  };
+  const registrados: string[] = [];
+  const d = {
+    casosDeUso: () => f,
+    consultas: () => f,
+    consultasDeIdentidad: () => f,
+    respuesta: {
+      registrar: (x: string) => registrados.push(x),
+      azar: () => new Uint8Array([9, 9, 9, 9]),
+    },
+  } as unknown as DependenciasDeDevolverWeb;
+  return { d, f, registrados };
+}
+
+const pedido = (mas: Record<string, unknown> = {}) => ({
+  claveIdempotencia: CLAVE,
+  cobranzaId: COBRANZA,
+  lineas: [{ medioDePagoId: MEDIO, cuentaDeCobroId: CUENTA, importe: "7000.00" }],
+  motivo: "Error de cobro",
+  ...mas,
+});
+const codigo = (r: { ok: boolean; error?: { codigo: string } }) => (r.ok ? null : r.error?.codigo);
+
+describe("la hoja de devolver", () => {
+  it("arma lo cobrado por medio con sus nombres, lo que queda y las devoluciones con el correo; el id de persona no sale", async () => {
+    const { d } = armar();
+    const r = await datosDeLaHojaDeDevolver(d, CONTEXTO, { cobranzaId: COBRANZA });
+    expect(r).toEqual({
+      ok: true,
+      dato: {
+        cobranzaId: COBRANZA,
+        lineas: [
+          {
+            medioDePagoId: MEDIO,
+            cuentaDeCobroId: CUENTA,
+            medioTipo: "TRANSFERENCIA",
+            medioNombre: null,
+            cuentaNombre: "Banco Río",
+            cobrado: pesos("10000.00"),
+          },
+        ],
+        yaDevuelto: pesos("7000.00"),
+        quedaPorDevolver: pesos("3000.00"),
+        devoluciones: [
+          {
+            devolucionId: DEVOLUCION,
+            importe: pesos("7000.00"),
+            motivo: "Error de cobro",
+            registradaEn: "2026-11-30T15:00:00.000Z",
+            registradaPor: "gerente@hotel.test",
+            anulada: false,
+          },
+        ],
+      },
+    });
+    expect(JSON.stringify(r)).not.toContain(P1);
+  });
+
+  it("sin permiso para ver personas la hoja sale igual con el correo en null; otro fallo no se esconde", async () => {
+    const sinPermiso = armar({ personas: err("SIN_PERMISO") });
+    const a = await datosDeLaHojaDeDevolver(sinPermiso.d, CONTEXTO, { cobranzaId: COBRANZA });
+    expect(a.ok && a.dato.devoluciones[0]?.registradaPor).toBeNull();
+    const roto = armar({ personas: err({ codigo: "ERROR_DE_BASE" }) });
+    const b = await datosDeLaHojaDeDevolver(roto.d, CONTEXTO, { cobranzaId: COBRANZA });
+    expect(b.ok).toBe(false);
+  });
+
+  it("una cobranza que no existe o un pedido mal formado es el genérico y no lee nada más", async () => {
+    const { d, f } = armar({ cobros: err("COBRANZA_NO_ENCONTRADA") });
+    expect(codigo(await datosDeLaHojaDeDevolver(d, CONTEXTO, { cobranzaId: COBRANZA }))).toBe(
+      GENERICO,
+    );
+    expect(f.listarMediosDePago).not.toHaveBeenCalled();
+    const malo = armar();
+    expect(codigo(await datosDeLaHojaDeDevolver(malo.d, CONTEXTO, { cobranzaId: "x" }))).toBe(
+      GENERICO,
+    );
+    expect(malo.f.cobrosDevolublesDeUnOrigen).not.toHaveBeenCalled();
+  });
+});
+
+describe("devolver lo cobrado", () => {
+  it("manda al caso de uso la ÚNICA caja abierta de la sucursal del servidor, con el importe en pesos", async () => {
+    const { d, f } = armar();
+    const r = await devolverLoCobrado(d, CONTEXTO, SUCURSAL, pedido());
+    expect(r).toEqual({
+      ok: true,
+      dato: {
+        devolucionId: DEVOLUCION,
+        quedaPorDevolver: pesos("3000.00"),
+        efectivoNoAlcanzaba: false,
+        yaExistia: false,
+      },
+    });
+    expect(f.estadoDeLaCaja).toHaveBeenCalledWith(CONTEXTO, { sucursalId: SUCURSAL });
+    expect(f.devolverDinero).toHaveBeenCalledWith(CONTEXTO, {
+      claveDeIdempotencia: CLAVE,
+      cobranzaId: COBRANZA,
+      cajaId: CAJA,
+      lineas: [{ medioDePagoId: MEDIO, cuentaDeCobroId: CUENTA, importe: pesos("7000.00") }],
+      motivo: "Error de cobro",
+    });
+  });
+
+  it("la caja, la sucursal y la moneda del pedido no se leen: un campo que no declara rechaza el pedido entero", async () => {
+    for (const extra of [
+      { cajaId: CAJA },
+      { sucursalId: SUCURSAL },
+      { empresaId: "otra" },
+      { lineas: [{ medioDePagoId: MEDIO, cuentaDeCobroId: null, importe: "1.00", moneda: "USD" }] },
+    ]) {
+      const { d, f } = armar();
+      expect(codigo(await devolverLoCobrado(d, CONTEXTO, SUCURSAL, pedido(extra)))).toBe(GENERICO);
+      expect(f.devolverDinero).not.toHaveBeenCalled();
+    }
+  });
+
+  it("un importe con signo o con letras se rechaza antes de llegar al caso de uso", async () => {
+    for (const importe of ["-1.00", "1e3", " 5", "1,5", ""]) {
+      const { d, f } = armar();
+      const lineas = [{ medioDePagoId: MEDIO, cuentaDeCobroId: null, importe }];
+      expect(codigo(await devolverLoCobrado(d, CONTEXTO, SUCURSAL, pedido({ lineas })))).toBe(
+        GENERICO,
+      );
+      expect(f.devolverDinero).not.toHaveBeenCalled();
+    }
+  });
+
+  it("sin caja abierta, con dos abiertas, en cierre o con el día cerrado: el genérico y NO se llama al caso de uso", async () => {
+    const casos = [
+      estadoDe([{ cajaId: CAJA, estado: "SIN_SESION", jornadaVencida: false }]),
+      estadoDe([abierta, { ...abierta, cajaId: "00000000-0000-4000-8000-0000000000c2" }]),
+      estadoDe([{ cajaId: CAJA, estado: "EN_CIERRE", jornadaVencida: false }]),
+      estadoDe([abierta], "EN_AUDITORIA"),
+      estadoDe([{ ...abierta, jornadaVencida: true }]),
+      estadoDe([]),
+    ];
+    for (const estado of casos) {
+      const { d, f } = armar({ estado });
+      expect(codigo(await devolverLoCobrado(d, CONTEXTO, SUCURSAL, pedido()))).toBe(GENERICO);
+      expect(f.devolverDinero).not.toHaveBeenCalled();
+    }
+  });
+
+  it("cada rechazo del negocio sale como el genérico: pasarse del tope, otra sucursal, clave reutilizada, sesión en cierre", async () => {
+    for (const rechazo of [
+      "DEVOLUCION_SUPERA_LO_COBRADO",
+      "COBRANZA_DE_OTRA_SUCURSAL",
+      "CLAVE_REUTILIZADA",
+      "SESION_EN_CIERRE",
+    ]) {
+      const { d } = armar({ devolver: err(rechazo) });
+      expect(codigo(await devolverLoCobrado(d, CONTEXTO, SUCURSAL, pedido()))).toBe(GENERICO);
+    }
+  });
+
+  it("REPETICIÓN: el mismo pedido dos veces con la misma clave manda la misma clave las dos veces y la repetida sale como lo hecho", async () => {
+    const { d, f } = armar();
+    f.devolverDinero
+      .mockResolvedValueOnce(
+        ok({
+          devolucionId: DEVOLUCION,
+          actos: [],
+          quedaPorDevolver: pesos("3000.00"),
+          avisos: [],
+          yaExistia: false,
+        }),
+      )
+      .mockResolvedValueOnce(
+        ok({
+          devolucionId: DEVOLUCION,
+          actos: [],
+          quedaPorDevolver: pesos("3000.00"),
+          avisos: [],
+          yaExistia: true,
+        }),
+      );
+    const a = await devolverLoCobrado(d, CONTEXTO, SUCURSAL, pedido());
+    const b = await devolverLoCobrado(d, CONTEXTO, SUCURSAL, pedido());
+    expect(a.ok && a.dato.yaExistia).toBe(false);
+    expect(b.ok && b.dato.yaExistia).toBe(true);
+    expect(
+      f.devolverDinero.mock.calls.map(
+        (c) => (c as unknown as [unknown, { claveDeIdempotencia: string }])[1].claveDeIdempotencia,
+      ),
+    ).toEqual([CLAVE, CLAVE]);
+  });
+
+  it("el efectivo que no alcanza avisa pero la devolución entra", async () => {
+    const { d } = armar({
+      devolver: ok({
+        devolucionId: DEVOLUCION,
+        actos: [],
+        quedaPorDevolver: pesos("0.00"),
+        avisos: ["EFECTIVO_NO_ALCANZA"],
+        yaExistia: false,
+      }),
+    });
+    const r = await devolverLoCobrado(d, CONTEXTO, SUCURSAL, pedido());
+    expect(r.ok && r.dato.efectivoNoAlcanzaba).toBe(true);
+  });
+});
+
+describe("anular la devolución", () => {
+  it("manda la clave, la devolución y el motivo; la sucursal no viaja (la valida el caso de uso contra lo guardado)", async () => {
+    const { d, f } = armar();
+    const r = await anularLaDevolucion(d, CONTEXTO, {
+      claveIdempotencia: CLAVE,
+      devolucionId: DEVOLUCION,
+      motivo: "Se cargó mal",
+    });
+    expect(r).toEqual({
+      ok: true,
+      dato: { quedaPorDevolver: pesos("10000.00"), yaExistia: false },
+    });
+    expect(f.anularDevolucion).toHaveBeenCalledWith(CONTEXTO, {
+      claveDeIdempotencia: CLAVE,
+      devolucionId: DEVOLUCION,
+      motivo: "Se cargó mal",
+    });
+  });
+
+  it("un campo de más, un id mal formado o un rechazo es el genérico; ya anulada con otra clave también", async () => {
+    const a = armar();
+    expect(
+      codigo(
+        await anularLaDevolucion(a.d, CONTEXTO, {
+          claveIdempotencia: CLAVE,
+          devolucionId: DEVOLUCION,
+          motivo: "x",
+          sucursalId: SUCURSAL,
+        }),
+      ),
+    ).toBe(GENERICO);
+    expect(
+      codigo(
+        await anularLaDevolucion(a.d, CONTEXTO, {
+          claveIdempotencia: CLAVE,
+          devolucionId: "no",
+          motivo: "x",
+        }),
+      ),
+    ).toBe(GENERICO);
+    expect(a.f.anularDevolucion).not.toHaveBeenCalled();
+    const b = armar({ anular: err("DEVOLUCION_YA_ANULADA") });
+    expect(
+      codigo(
+        await anularLaDevolucion(b.d, CONTEXTO, {
+          claveIdempotencia: CLAVE,
+          devolucionId: DEVOLUCION,
+          motivo: "x",
+        }),
+      ),
+    ).toBe(GENERICO);
+  });
+});

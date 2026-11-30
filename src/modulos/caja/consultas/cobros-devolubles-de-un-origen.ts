@@ -31,7 +31,19 @@ export type CobradoPorMedio = Readonly<{
   importe: ImporteJson;
 }>;
 
+/** Un pedido de devolución de la cobranza (sus líneas agrupadas por `devolucionId`): lo que se devolvió, quién y cuándo, y si ya se anuló (todas sus líneas o ninguna). */
+export type DevolucionDeUnOrigen = Readonly<{
+  devolucionId: string;
+  importe: ImporteJson;
+  motivo: string | null;
+  registradoEn: string;
+  registradoPor: string;
+  anulada: boolean;
+}>;
+
 export type CobrosDevolublesDeUnOrigen = Readonly<{
+  /** Las devoluciones ya hechas, de la más reciente a la más antigua (las anuladas también: se ven como anuladas, no se borran). */
+  devoluciones: readonly DevolucionDeUnOrigen[];
   cobradoPorMedio: readonly CobradoPorMedio[];
   yaDevuelto: ImporteJson;
   quedaPorDevolver: ImporteJson;
@@ -110,7 +122,33 @@ export function armarCobrosDevolublesDeUnOrigen({
           cuentaDeCobroId: p.cuentaDeCobroId,
           importe: importeAJson(p.importes.reduce(sumar, importeCero(ARS))),
         }));
+        const lineas = await tx.movimientosDeDinero.deDevolucionesDeOrigen(
+          empresaId,
+          ORIGEN_DE_LA_COBRANZA,
+          entrada.cobranzaId,
+        );
+        const pedidos = new Map<string, (typeof lineas)[number][]>();
+        for (const l of lineas) {
+          const devolucionId = l.devuelveOrigen?.devolucionId;
+          if (devolucionId === undefined) continue;
+          pedidos.set(devolucionId, [...(pedidos.get(devolucionId) ?? []), l]);
+        }
+        const devoluciones: DevolucionDeUnOrigen[] = [...pedidos.entries()]
+          .map(([devolucionId, ls]) => {
+            const primera = ls[0];
+            if (primera === undefined) throw new Error("invariante rota: pedido sin líneas");
+            return {
+              devolucionId,
+              importe: importeAJson(ls.reduce((a, l) => sumar(a, l.importe), importeCero(ARS))),
+              motivo: primera.motivo,
+              registradoEn: primera.registradoEn.toISOString(),
+              registradoPor: primera.registradoPor,
+              anulada: ls.every((l) => l.anulada),
+            };
+          })
+          .reverse();
         return ok({
+          devoluciones,
           cobradoPorMedio,
           yaDevuelto: importeAJson(
             await tx.movimientosDeDinero.devueltoDeOrigen(
