@@ -146,7 +146,12 @@ export function armarCobrosDevolublesDeUnOrigen({
               anulada: ls.every((l) => l.anulada),
             };
           })
-          .reverse();
+          // La más reciente primero; con el mismo instante, por id: el orden no depende de cómo la base devuelva las filas.
+          .sort(
+            (a, b) =>
+              b.registradoEn.localeCompare(a.registradoEn) ||
+              a.devolucionId.localeCompare(b.devolucionId),
+          );
         return ok({
           devoluciones,
           cobradoPorMedio,

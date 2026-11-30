@@ -686,9 +686,17 @@ describe.skipIf(base === null)("caja: devolver dinero de un cobro de ticket", ()
       ]);
       const otraCobranza = await cobranza(m, [["EFECTIVO", "1000.00"]]);
       const primera = await exito(
-        devolver(m, c, [linea(m, "EFECTIVO", "1000.00"), linea(m, "TRANSFERENCIA", "500.00")]),
+        devolver(
+          m,
+          c,
+          [linea(m, "EFECTIVO", "1000.00"), linea(m, "TRANSFERENCIA", "500.00")],
+          {},
+          ctxEn(m, 6),
+        ),
       );
-      const segunda = await exito(devolver(m, c, [linea(m, "TRANSFERENCIA", "2000.00")]));
+      const segunda = await exito(
+        devolver(m, c, [linea(m, "TRANSFERENCIA", "2000.00")], {}, ctxEn(m, 7)),
+      );
       await exito(devolver(m, otraCobranza, [linea(m, "EFECTIVO", "300.00")]));
       await exito(anular(m, primera.devolucionId));
       const r = await exito(caja.consultas.cobrosDevolublesDeUnOrigen(ctxEn(m), { cobranzaId: c }));
