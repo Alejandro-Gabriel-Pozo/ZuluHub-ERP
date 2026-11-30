@@ -53,7 +53,7 @@ const DEL_DUENO: FuenteDeTexto = {
 };
 const DE_DEVOLVER: FuenteDeTexto = {
   decidio:
-    "SUPUESTO de Padre (orquestador), 30/11/2026: la devolución de lo cobrado de un ticket se hace desde su ficha; textos nuevos por delegación (filas 173 y 174), pendiente de aceptación (DEC-VEN-005)",
+    "A falta de maqueta del dueño, SUPUESTO de Padre (orquestador), 30/11/2026: la devolución de lo cobrado de un ticket se hace desde su ficha; textos nuevos por delegación (filas 173 y 174), pendiente de aceptación (DEC-VEN-005)",
   donde:
     "arquitectura/decisiones/registro/DEC-VEN-005.json; Pedernal-docs 10-ux-ui, maqueta movimientos-de-dinero-de-la-jornada.html (estado «Devolución (hoja)»: «Devolver» figura «A CONFIRMAR»)",
 };
