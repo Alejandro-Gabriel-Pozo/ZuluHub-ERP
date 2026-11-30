@@ -1,5 +1,6 @@
 import { RUTA_DE_LA_CUENTA_CORRIENTE } from "../plantillas/cuenta-corriente/rutas-de-cuenta-corriente";
 import { RUTA_DE_LA_CAJA } from "../plantillas/caja/lista-de-caja";
+import { RUTA_DE_SALIDA_DE_DINERO } from "../plantillas/caja/modelo-de-salida-de-dinero";
 import { RUTA_DE_CLIENTES } from "../plantillas/clientes/modelo-de-directorio";
 import { RUTA_DEL_CIERRE } from "../plantillas/cierre/ruta-del-cierre";
 import { RUTA_DE_IMPRESORAS } from "../plantillas/salon/modelo-de-impresoras";
@@ -62,6 +63,20 @@ export const FILAS_DE_VENTAS = [
     perilla: null,
     href: RUTA_DE_LA_CAJA,
     etiqueta: "caja.pantalla.titulo",
+    departamento: null,
+  },
+  // «Salida de dinero» (B1; maqueta M2 `salida-de-dinero.html`, grupo «Caja»): sacar efectivo de la caja sin compra. Módulo `caja` y la acción de piso `movimientos_caja.registrar_manual` (la que tiene el operador para el
+  // efectivo, decisión del dueño 26/11/2026, Q-D8 A): nace cerrada, sin matriz nueva. SUPUESTO: la maqueta decía «solo gerente y administrador»; rige la decisión más nueva.
+  {
+    tipo: "pantalla",
+    clave: "salida-de-dinero",
+    area: "ventas",
+    grupo: "caja",
+    modulo: "caja",
+    accion: "movimientos_caja.registrar_manual",
+    perilla: null,
+    href: RUTA_DE_SALIDA_DE_DINERO,
+    etiqueta: "caja.salida.titulo",
     departamento: null,
   },
   {

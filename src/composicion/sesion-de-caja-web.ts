@@ -160,13 +160,20 @@ export function registrarLaSalidaDeDinero(
   d: DependenciasDeSesionDeCajaWeb,
   contexto: ContextoOperativo,
   crudo: unknown,
-): Promise<Respuesta<Readonly<{ movimientoId: string; yaExistia: boolean }>>> {
+): Promise<
+  Respuesta<Readonly<{ movimientoId: string; yaExistia: boolean; sinIdentificar: boolean }>>
+> {
   return accionDeCaja(
     d.respuesta,
     crudo,
     entradaDeSalidaDeDinero,
     (entrada) => d.casosDeUso().registrarSalidaDeDinero(contexto, entrada),
-    (salida) => ({ movimientoId: salida.movimientoId, yaExistia: salida.yaExistia }),
+    (salida) => ({
+      movimientoId: salida.movimientoId,
+      yaExistia: salida.yaExistia,
+      // Lo dice el servidor (la categoría lo exige y no se dijo quién recibió): la pantalla no lo recalcula.
+      sinIdentificar: salida.sinIdentificar,
+    }),
   );
 }
 
