@@ -9,6 +9,7 @@ import {
   type EmpresaNoOpera,
   type EstadosDeEmpresa,
 } from "../../../contexto/estados";
+import { ERRORES_DE_CUENTAS_DE_IMAGEN_POR_RESTRICCION } from "../../catalogo/publico";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
@@ -58,11 +59,17 @@ export function traducir<T>(
   if (
     (error.tipo !== "Unicidad" && error.tipo !== "Referencia" && error.tipo !== "Check") ||
     error.restriccion === null ||
-    !Object.hasOwn(ERRORES_DE_PORTAL_POR_RESTRICCION, error.restriccion)
+    !(
+      Object.hasOwn(ERRORES_DE_PORTAL_POR_RESTRICCION, error.restriccion) ||
+      Object.hasOwn(ERRORES_DE_CUENTAS_DE_IMAGEN_POR_RESTRICCION, error.restriccion)
+    )
   ) {
     return resultado;
   }
-  const codigo = ERRORES_DE_PORTAL_POR_RESTRICCION[error.restriccion];
+  // Las restricciones de las cuentas de imagen (el tope de 2, por ejemplo) salen del guardado de una imagen: las traduce el mapa del catálogo, que es su dueño.
+  const codigo = Object.hasOwn(ERRORES_DE_PORTAL_POR_RESTRICCION, error.restriccion)
+    ? ERRORES_DE_PORTAL_POR_RESTRICCION[error.restriccion]
+    : ERRORES_DE_CUENTAS_DE_IMAGEN_POR_RESTRICCION[error.restriccion];
   return codigo === undefined || codigo === "NO_TRADUCIDA"
     ? resultado
     : err(codigo as ErrorDeGuardarPortal);

@@ -144,6 +144,12 @@ export {
   type RepositorioDeCartas,
 } from "./persistencia/repositorio-de-cartas";
 export {
+  asegurarCuentaDeImagen,
+  type ErrorDeAsegurarCuentaDeImagen,
+  type TxParaAsegurarCuentaDeImagen,
+} from "./casos-de-uso/asegurar-cuenta-de-imagen";
+export { ERRORES_DE_CUENTAS_DE_IMAGEN_POR_RESTRICCION } from "./persistencia/esquema-de-cuentas-de-imagen";
+export {
   crearRepositorioDeCuentasDeImagen,
   type AltaDeCuentaDeImagen,
   type RepositorioDeCuentasDeImagen,

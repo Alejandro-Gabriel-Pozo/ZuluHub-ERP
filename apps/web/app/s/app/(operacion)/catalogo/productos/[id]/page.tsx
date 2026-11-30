@@ -9,6 +9,7 @@ import { cargarLaFicha } from "../../../../../../../servidor/ficha-de-producto";
 import { cargarLaVisibilidad } from "../../../../../../../servidor/ocultar";
 import {
   produccionEncendida,
+  puedeCambiarElEstadoDelProducto,
   puedeControlarElStock,
 } from "../../../../../../../servidor/ofertas-de-catalogo";
 import {
@@ -17,6 +18,7 @@ import {
   puedeOcultarEnLaEmpresa,
 } from "../../../../../../../servidor/modulos";
 import { EnlaceDeAccion } from "../../../../../../../ui/componentes/EnlaceDeAccion";
+import { EstadoDeLaFichaDeProducto } from "../../../../../../../ui/plantillas/catalogo/EstadoDeLaFichaDeProducto.cliente";
 import { ClasificacionDelProducto } from "../../../../../../../ui/plantillas/catalogo/ClasificacionDelProducto.cliente";
 import { FormularioDeFichaDeProducto } from "../../../../../../../ui/plantillas/catalogo/FormularioDeFichaDeProducto.cliente";
 import { armarLaClasificacionDelProducto } from "../../../../../../../ui/plantillas/catalogo/modelo-de-clasificacion";
@@ -27,12 +29,14 @@ import {
 import { rutaDeLosPrecios } from "../../../../../../../ui/plantillas/catalogo/modelo-de-precios-de-producto";
 import { rutaDeLasOpciones } from "../../../../../../../ui/plantillas/catalogo/modelo-de-opciones";
 import { rutaDeLaCompraDelProducto } from "../../../../../../../ui/plantillas/catalogo/modelo-de-presentaciones";
+import { armarElEstadoDelProducto } from "../../../../../../../ui/plantillas/catalogo/modelo-de-estado-de-producto";
 import { armarLaVisibilidad } from "../../../../../../../ui/plantillas/catalogo/modelo-de-visibilidad-de-producto";
 import { VisibilidadDeLaFichaDeProducto } from "../../../../../../../ui/plantillas/catalogo/VisibilidadDeLaFichaDeProducto.cliente";
 import { Pila } from "../../../../../../../ui/primitivas/Pila";
 import { Texto } from "../../../../../../../ui/primitivas/Texto";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
 import { clasificarProductoAccion } from "../../../../acciones-de-clasificacion";
+import { cambiarElEstadoDelProductoAccion } from "../../../../acciones-de-estado-de-producto";
 import { ocultarOMostrarAccion } from "../../../../acciones-de-ocultar";
 import { guardarFichaAccion } from "../../../../acciones-de-productos";
 
@@ -41,6 +45,7 @@ type PropsDePagina = Readonly<{ params: Promise<{ id: string }> }>;
 // `/catalogo/productos/[id]`: los datos de un producto (maqueta `productos.html`, solapa «Datos», 12/11/2026). El id de la dirección es lo único que viene del navegador: se busca entre
 // los productos de la empresa; uno que no está ahí (ajeno, inexistente, mal escrito) sale como el genérico y no dice cuál de los casos es. La acción lleva la versión que se vio; si
 // otra persona guardó antes, el servidor rechaza. Se llega desde la lista de productos (el nombre de cada tarjeta enlaza acá). El permiso (`productos.ver`) y el módulo en desarrollo los decide la consulta.
+// Desactivar y reactivar (CAT-C1): un botón con la marca «Desactivado»; el estado que se quiere lo liga la página con `.bind` y el permiso y las condiciones (existencia, conteo abierto) los decide el servidor.
 // Debajo, la tarjeta de visibilidad (A15, «Ocultar»): solo si se pudo leer dónde está oculto (la consulta pide `vidrieras.ver` y el módulo `vidriera` activo; si no, la ficha sigue sin ella).
 export default async function PaginaDeLaFichaDeUnProducto({ params }: PropsDePagina) {
   const { id } = await params;
@@ -121,6 +126,13 @@ export default async function PaginaDeLaFichaDeUnProducto({ params }: PropsDePag
             }}
           />
         ) : null}
+        <EstadoDeLaFichaDeProducto
+          estado={armarElEstadoDelProducto(
+            respuesta.dato.activo,
+            await puedeCambiarElEstadoDelProducto(contexto, respuesta.dato.activo),
+          )}
+          accion={cambiarElEstadoDelProductoAccion.bind(null, ficha.id, !respuesta.dato.activo)}
+        />
         {/* La solapa «Precios» (maqueta `productos.html`): solo para lo que se vende, que es lo único que tiene precio; su página vuelve a decidir con la consulta. */}
         {respuesta.dato.seVende ? (
           <EnlaceDeAccion href={rutaDeLosPrecios(ficha.id)}>
