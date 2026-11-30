@@ -130,7 +130,7 @@ describe.skipIf(base === null)("recorrido de la receta propia por sucursal (ver 
     expect(vigilante.tomar()).toEqual([]);
   });
 
-  it("con una propia de la sucursal dice «Receta propia de esta sucursal» y lleva sus ingredientes; no ofrece «Editar» sobre ella", async () => {
+  it("con una propia de la sucursal dice «Receta propia de esta sucursal» y lleva sus ingredientes; ofrece «Editar» y «Volver a la central»", async () => {
     await version(1, [{ articulo: queso, cantidad: "0.5" }], { sucursal, origen: 1 });
     await pagina.reload();
     await pagina.waitForLoadState("networkidle");
@@ -138,7 +138,8 @@ describe.skipIf(base === null)("recorrido de la receta propia por sucursal (ver 
     expect(await pagina.getByText("Queso").count()).toBeGreaterThan(0);
     expect(await pagina.getByText("Harina").count()).toBe(0);
     expect(await pagina.getByText("La central cambió").count()).toBe(0);
-    expect(await pagina.getByRole("link", { name: "Editar", exact: true }).count()).toBe(0);
+    expect(await pagina.getByRole("link", { name: "Editar", exact: true }).count()).toBe(1);
+    await pagina.getByRole("button", { name: "Volver a la central", exact: true }).waitFor();
     expect(vigilante.tomar()).toEqual([]);
   });
 
