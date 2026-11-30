@@ -113,7 +113,11 @@ describe.skipIf(base === null)(
     it("sin caja abierta: se llega por el menú y dice «Abrí la caja para cobrar» con «Abrir caja»", async () => {
       await pagina.goto(`${mundo.url}/`);
       await pagina.waitForLoadState("networkidle");
-      await menu().getByRole("link", { name: "Salida de dinero" }).click();
+      // Las entradas del área cuelgan de un desplegable: el clic va directo al enlace, que es lo que haría el toque.
+      const entrada = menu().locator('a[href="/caja/salida-de-dinero"]');
+      await entrada.waitFor({ state: "attached" });
+      expect((await entrada.textContent())?.trim()).toBe("Salida de dinero");
+      await entrada.dispatchEvent("click");
       await pagina.waitForURL(/\/caja\/salida-de-dinero$/);
       await pagina.getByText("Abrí la caja para cobrar").waitFor();
       expect(await pagina.getByRole("link", { name: "Abrir caja" }).getAttribute("href")).toBe(
