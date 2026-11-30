@@ -5,7 +5,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  * las fija el servidor, no el formulario. La validez de cada dato la decide la composición (`entradas-de-portal.test.ts`), no esta capa.
  */
 vi.mock("server-only", () => ({}));
-const mundo = vi.hoisted(() => ({ pedidos: [] as unknown[][] }));
+const revalidar = vi.hoisted(() => vi.fn());
+vi.mock("next/cache", () => ({ revalidatePath: revalidar }));
+const mundo = vi.hoisted(() => ({
+  pedidos: [] as unknown[][],
+  error: null as { codigo: string } | null,
+}));
 vi.mock("../../apps/web/servidor/composicion", () => ({
   web: { casosDeUsoDePortal: () => ({}), consultasDePortal: () => ({}) },
 }));
@@ -16,7 +21,9 @@ vi.mock("../../apps/web/servidor/con-la-empresa", () => ({
 vi.mock("../../src/composicion/portal-web", () => ({
   guardarElPortal: (...args: unknown[]) => {
     mundo.pedidos.push(["guardar", ...args]);
-    return Promise.resolve({ ok: true, dato: {} });
+    return Promise.resolve(
+      mundo.error === null ? { ok: true, dato: {} } : { ok: false, error: mundo.error },
+    );
   },
   verElPortal: (...args: unknown[]) => {
     mundo.pedidos.push(["ver", ...args]);
@@ -24,10 +31,17 @@ vi.mock("../../src/composicion/portal-web", () => ({
   },
 }));
 
-import { cargarElPortal, guardarElPortalDeLaEmpresa } from "../../apps/web/servidor/portal";
+import {
+  cargarElPortal,
+  guardarElAspectoDelPortal,
+  guardarElPortalDeLaEmpresa,
+  nuevaClaveDePortal,
+} from "../../apps/web/servidor/portal";
 
 beforeEach(() => {
   mundo.pedidos.length = 0;
+  mundo.error = null;
+  revalidar.mockClear();
 });
 
 describe("el servidor del portal", () => {
@@ -44,5 +58,74 @@ describe("el servidor del portal", () => {
     const contexto = { empresaId: "e9" } as never;
     expect(await cargarElPortal(contexto)).toEqual({ ok: true, dato: null });
     expect(mundo.pedidos[0]?.[2]).toBe(contexto);
+  });
+});
+
+describe("guardar el aspecto del portal", () => {
+  const formulario = (campos: Record<string, string>) => {
+    const datos = new FormData();
+    for (const [k, v] of Object.entries(campos)) datos.set(k, v);
+    return datos;
+  };
+  const ligado = { portalId: "p-1", versionEsperada: 3 };
+
+  it("arma el pedido con lo ligado por la página y los campos del formulario; la empresa y la persona no viajan; lo que no vino queda sin definir", async () => {
+    const datos = formulario({
+      variante: "B",
+      lineaSuperior: "Nuestros locales",
+      titulo: "",
+      colorEncabezado: "#1f4e79",
+      colorPagina: "",
+      colorDetras: "#abc123",
+      logoVisible: "false",
+      imagen: "https://res.cloudinary.com/demo/image/upload/v1700000000/portal/fondo.jpg",
+      empresaId: "otra",
+    });
+    expect(await guardarElAspectoDelPortal(ligado, datos)).toEqual({ error: null });
+    expect(mundo.pedidos[0]?.[3]).toEqual({
+      portalId: "p-1",
+      versionEsperada: 3,
+      variante: "B",
+      lineaSuperior: "Nuestros locales",
+      titulo: "",
+      colorEncabezado: "#1f4e79",
+      colorPagina: "",
+      colorDetras: "#abc123",
+      logoVisible: false,
+      imagen: "https://res.cloudinary.com/demo/image/upload/v1700000000/portal/fondo.jpg",
+    });
+    expect(JSON.stringify(mundo.pedidos[0]?.[3])).not.toContain("otra");
+  });
+
+  it("sin imagen en el formulario (la A) no manda la imagen: se conserva la que tiene el portal", async () => {
+    await guardarElAspectoDelPortal(ligado, formulario({ variante: "A", logoVisible: "true" }));
+    const pedido = mundo.pedidos[0]?.[3] as Record<string, unknown>;
+    expect(pedido["imagen"]).toBeUndefined();
+    expect(pedido["logoVisible"]).toBe(true);
+  });
+
+  it("un logoVisible que no es «true» ni «false», o un archivo en vez de texto, no es un valor (lo rechaza la composición)", async () => {
+    await guardarElAspectoDelPortal(ligado, formulario({ variante: "A", logoVisible: "quizás" }));
+    expect((mundo.pedidos[0]?.[3] as Record<string, unknown>)["logoVisible"]).toBeUndefined();
+    const conArchivo = new FormData();
+    conArchivo.set("titulo", new Blob(["x"]), "x.txt");
+    await guardarElAspectoDelPortal(ligado, conArchivo);
+    expect((mundo.pedidos[1]?.[3] as Record<string, unknown>)["titulo"]).toBeUndefined();
+  });
+
+  it("tras CUALQUIER resultado vuelve a pedir la página; un error sale tal cual", async () => {
+    await guardarElAspectoDelPortal(ligado, formulario({ variante: "A" }));
+    expect(revalidar).toHaveBeenCalledWith("/catalogo/portal");
+    mundo.error = { codigo: "CATALOGO_ACCION_NO_PERMITIDA" };
+    expect(await guardarElAspectoDelPortal(ligado, formulario({ variante: "A" }))).toEqual({
+      error: { codigo: "CATALOGO_ACCION_NO_PERMITIDA" },
+    });
+    expect(revalidar).toHaveBeenCalledTimes(2);
+  });
+
+  it("la clave del gesto es nueva en cada llamada y con forma de UUID", () => {
+    const a = nuevaClaveDePortal();
+    expect(a).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
+    expect(nuevaClaveDePortal()).not.toBe(a);
   });
 });

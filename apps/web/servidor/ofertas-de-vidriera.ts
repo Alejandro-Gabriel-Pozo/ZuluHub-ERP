@@ -32,3 +32,13 @@ export async function puedeOcultarEnLaEmpresa(contexto: ContextoOperativo): Prom
   const permisos = await permisosDeLaPersona(contexto);
   return permisos !== null && ofertaDe("vidrieras.ocultar_en_empresa", permisos).permitida;
 }
+
+/** Qué se ofrece activo en «Portal» hoy: la oferta de `vidrieras.administrar_portal`; sin permisos legibles, `false`. Solo apaga botones: el guard decide. Chequeo: `test/web/portal-acceso.test.ts`. */
+export type OfertaDelPortal = Readonly<{ guardar: boolean }>;
+
+export async function ofertaDelPortal(contexto: ContextoOperativo): Promise<OfertaDelPortal> {
+  const permisos = await permisosDeLaPersona(contexto);
+  return {
+    guardar: permisos !== null && ofertaDe("vidrieras.administrar_portal", permisos).permitida,
+  };
+}

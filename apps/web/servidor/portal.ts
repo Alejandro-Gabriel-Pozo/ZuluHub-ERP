@@ -1,4 +1,5 @@
 import "server-only";
+import { revalidatePath } from "next/cache";
 import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import {
   guardarElPortal,
@@ -7,6 +8,8 @@ import {
   type PortalParaLaPantalla,
 } from "../../../src/composicion/portal-web";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
+import { RUTA_DEL_PORTAL } from "../ui/plantillas/portal/modelo-de-portal";
+import type { ResultadoDeAccion } from "./acciones";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
 import { dependenciasDeSesion } from "./sesion";
@@ -29,6 +32,47 @@ export function cargarElPortal(
   contexto: ContextoOperativo,
 ): Promise<Respuesta<PortalParaLaPantalla | null>> {
   return verElPortal(dependencias, contexto);
+}
+
+/**
+ * La clave de UN gesto de guardar: la fija la página al abrirse (es el `id` del portal si todavía no existe). Recargar es otro gesto; reenviar el mismo formulario es el mismo. Previene: que un doble
+ * toque o un reintento por red cortada creen dos portales. Chequeo: `test/web/portal-pagina.test.ts`.
+ */
+export const nuevaClaveDePortal = (): string => crypto.randomUUID();
+
+/** Un campo del formulario: su texto, o `undefined` si el formulario no lo trajo (lo ausente se conserva; lo vacío lo quita). La validez la decide `leerElPedidoDeGuardarElPortal`: acá no se interpreta. */
+const campoDe = (datos: FormData, nombre: string): string | undefined => {
+  const valor = datos.get(nombre);
+  return typeof valor === "string" ? valor : undefined;
+};
+
+/** Lo que una acción devuelve: siempre vuelve a pedir la página, con éxito o sin él. */
+function seQuedaEnLaPantalla<D>(respuesta: Respuesta<D>): ResultadoDeAccion {
+  revalidatePath(RUTA_DEL_PORTAL);
+  return respuesta.ok ? { error: null } : { error: respuesta.error };
+}
+
+/**
+ * Guarda el aspecto del portal que mandó el formulario. La clave del gesto, el portal y la versión que se vio los ligó la página; la empresa y la persona las fija el servidor. `logoVisible` llega como
+ * `"true"` o `"false"`; cualquier otro valor no es un pedido.
+ */
+export async function guardarElAspectoDelPortal(
+  ligado: Readonly<{ portalId: string; versionEsperada: number | null }>,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  const logo = campoDe(datos, "logoVisible");
+  const respuesta = await guardarElPortalDeLaEmpresa({
+    ...ligado,
+    variante: campoDe(datos, "variante"),
+    lineaSuperior: campoDe(datos, "lineaSuperior"),
+    titulo: campoDe(datos, "titulo"),
+    colorEncabezado: campoDe(datos, "colorEncabezado"),
+    colorPagina: campoDe(datos, "colorPagina"),
+    colorDetras: campoDe(datos, "colorDetras"),
+    logoVisible: logo === "true" ? true : logo === "false" ? false : undefined,
+    imagen: campoDe(datos, "imagen"),
+  });
+  return seQuedaEnLaPantalla(respuesta);
 }
 
 /** Guarda el portal con el pedido tal como lo mandó el formulario: la empresa elegida y la persona las fija el servidor. */

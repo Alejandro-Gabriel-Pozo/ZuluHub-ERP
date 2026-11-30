@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-007",
+  "fecha": "2026-11-30",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Pantalla Portal de la empresa: 10 textos nuevos de la maqueta portal-de-la-empresa.html, inventario aceptado por delegación (fila 173).",
+  "que_cambia": "Lo que ve el gerente al configurar el portal de la empresa: Portal, Aspecto, Línea sobre el título, Título, Encabezado, Página, Detrás de la imagen, Volver a mostrar y las dos opciones A y B. SUPUESTO: la fila de menú va junto a Carta en línea con la perilla vidriera_por_qr.",
+  "donde": "portal-de-la-empresa.html y carta-libro.html (10-ux-ui del repo de docs); textos-del-portal.ts; menu-filas-catalogo.ts; ficha-del-portal.ts"
+}
