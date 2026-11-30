@@ -35,6 +35,7 @@ describe.skipIf(base === null)("recorrido de la receta propia por sucursal (ver 
     numero: number,
     ingredientes: readonly Readonly<{ articulo: string; cantidad: string }>[],
     propia: Readonly<{ sucursal: string; origen: number }> | null,
+    deProducto: string = plato,
   ) => {
     await mundo.mundo.dueno.query("begin");
     const { rows } = await sql(
@@ -42,7 +43,7 @@ describe.skipIf(base === null)("recorrido de la receta propia por sucursal (ver 
        values ($1, $2, $3, 1, $4, now(), $5, $6) returning id`,
       [
         mundo.empresa,
-        plato,
+        deProducto,
         numero,
         persona,
         propia?.sucursal ?? null,
@@ -75,15 +76,15 @@ describe.skipIf(base === null)("recorrido de la receta propia por sucursal (ver 
     return { producto, articulo: id };
   };
   /** Catálogo → Recetas desde el menú, y de la lista a la receta (la entrada cuelga de un desplegable: el clic va directo al enlace). */
-  const abrirLaRecetaPorElMenu = async () => {
+  const abrirLaRecetaPorElMenu = async (nombre: RegExp = /Pizza/, id: string = plato) => {
     await pagina.goto(`${mundo.url}/cuenta`);
     await pagina.waitForLoadState("networkidle");
     await menu().getByText("Catálogo", { exact: true }).first().click();
     await menu().locator('a[href="/catalogo/recetas"]').dispatchEvent("click");
     await pagina.waitForURL(/\/catalogo\/recetas$/);
     await pagina.waitForLoadState("networkidle");
-    await pagina.getByRole("link", { name: /Pizza/ }).click();
-    await pagina.waitForURL(new RegExp(`/catalogo/recetas/${plato}$`));
+    await pagina.getByRole("link", { name: nombre }).click();
+    await pagina.waitForURL(new RegExp(`/catalogo/recetas/${id}$`));
     await pagina.waitForLoadState("networkidle");
   };
 
@@ -154,6 +155,67 @@ describe.skipIf(base === null)("recorrido de la receta propia por sucursal (ver 
     await pagina.getByText("La central cambió").waitFor();
     await pagina.getByRole("heading", { name: "Receta propia de esta sucursal" }).waitFor();
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("desde la ficha: Editar → «Guardar como receta propia» (con DOBLE toque) crea UNA propia de la sucursal; la central no se toca; «Volver a la central» (doble toque) la deja de usar", async () => {
+    const harina = (
+      await sql(
+        "select a.id from articulo_de_stock a join producto p on p.id = a.producto_id where a.empresa_id = $1 and p.nombre = 'Harina'",
+        [mundo.empresa],
+      )
+    ).rows[0]?.id as string;
+    const tarta = await productoDeBase(mundo.mundo.dueno, mundo.empresa, { nombre: "Tarta" });
+    await version(1, [{ articulo: harina, cantidad: "0.1" }], null, tarta);
+    const contar = async (consulta: string) =>
+      Number((await sql(consulta, [mundo.empresa, tarta])).rows[0]?.id);
+    await abrirLaRecetaPorElMenu(/Tarta/, tarta);
+    await pagina.getByRole("link", { name: "Editar", exact: true }).click();
+    await pagina.waitForURL(new RegExp(`/catalogo/recetas/${tarta}/editar$`));
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByLabel("Bruto (Kilogramo)").fill("0,3");
+    await pagina.getByRole("button", { name: "Guardar", exact: true }).click();
+    // Dos guardados explícitos: la central (con alcance total) y la propia.
+    await pagina.getByRole("button", { name: /Guardar como versión/ }).waitFor();
+    const respuesta = pagina.waitForResponse((r) => r.request().method() === "POST");
+    await pagina
+      .getByRole("button", { name: "Guardar como receta propia", exact: true })
+      .dblclick();
+    await respuesta;
+    await pagina.waitForURL(new RegExp(`/catalogo/recetas/${tarta}$`));
+    await pagina.getByRole("heading", { name: "Receta propia de esta sucursal" }).waitFor();
+    expect(await pagina.getByText(/0,3/).count()).toBeGreaterThan(0);
+    expect(
+      await contar(
+        "select count(*)::text as id from composicion where empresa_id = $1 and producto_id = $2 and sucursal_id is not null",
+      ),
+    ).toBe(1);
+    expect(
+      await contar(
+        "select count(*)::text as id from composicion where empresa_id = $1 and producto_id = $2 and sucursal_id is null",
+      ),
+    ).toBe(1);
+    expect(
+      await contar(
+        "select count(*)::text as id from auditoria_empresa a join composicion c on c.id::text = a.entidad_id::text where a.empresa_id = $1 and c.producto_id = $2 and a.accion = 'COMPOSICION_PROPIA_GUARDADA'",
+      ),
+    ).toBe(1);
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+
+    const vuelta = pagina.waitForResponse((r) => r.request().method() === "POST");
+    await pagina.getByRole("button", { name: "Volver a la central", exact: true }).dblclick();
+    await vuelta;
+    await pagina.getByRole("heading", { name: "Receta de la central" }).waitFor();
+    expect(
+      await contar(
+        "select count(*)::text as id from composicion c where c.empresa_id = $1 and c.producto_id = $2 and c.sucursal_id is not null and not exists (select 1 from componente_de_composicion k where k.composicion_id = c.id)",
+      ),
+    ).toBe(1);
+    expect(
+      await contar(
+        "select count(*)::text as id from auditoria_empresa a join composicion c on c.id::text = a.entidad_id::text where a.empresa_id = $1 and c.producto_id = $2 and a.accion = 'COMPOSICION_VUELTA_A_LA_CENTRAL'",
+      ),
+    ).toBe(1);
     expect(vigilante.tomar()).toEqual([]);
   });
 });
