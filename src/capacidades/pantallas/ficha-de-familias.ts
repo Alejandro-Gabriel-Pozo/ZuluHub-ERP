@@ -8,23 +8,23 @@ import type { FichaDePantalla } from "./ficha-de-mesas";
  *
  * BOTONES: «Desactivar» o «Reactivar» por fila (envían `productos.editar`; sin permiso salen apagados, no desaparecen: el guard decide). MODALES: ninguno. ESTADOS: una fila por familia, también las
  * desactivadas (con su marca «Desactivado»); ante cualquier falla o sin permiso, el mensaje genérico, sin filas. Repetir el toque no duplica ni deshace.
- * SUPUESTO (DEC-CAT-005, declarado, reversible): el botón va en la fila de la lista; la maqueta `familias.html` no dibuja desactivar en la familia. Revertirlo cuesta mover el botón a la ficha de la familia.
+ * SUPUESTO (DEC-CAT-007, declarado, reversible): el botón va en la fila de la lista; la maqueta `familias.html` no dibuja desactivar en la familia. Revertirlo cuesta mover el botón a la ficha de la familia.
  *
  * Previene: un botón o un texto que nadie aprobó, y una ruta o una fila de menú que se mueve sin que la ficha lo note.
  */
 
-/** Lo que el dueño aprobó de la maqueta de familias (12/11/2026) y los rótulos del menú (13/11/2026); DEC-CAT-005 lo asienta. */
+/** Lo que el dueño aprobó de la maqueta de familias (12/11/2026) y los rótulos del menú (13/11/2026); DEC-CAT-007 lo asienta. */
 const DE_LA_MAQUETA = {
   decidio:
-    "el dueño, 12/11/2026 («Sí, aprobado, integrá todo»: maqueta `familias.html`) y 13/11/2026 (rótulos del menú: «Familias»); DEC-CAT-005",
+    "el dueño, 12/11/2026 («Sí, aprobado, integrá todo»: maqueta `familias.html`) y 13/11/2026 (rótulos del menú: «Familias»); DEC-CAT-007",
   donde:
     "Pedernal-docs 10-ux-ui, maqueta familias.html (vista «Lista») y decisiones-del-dueno-2026-11.md (filas del 12/11/2026 y del 13/11/2026)",
 } as const;
 
-/** El singular de la cantidad, que se suma por delegación de textos (fila 173; DEC-CAT-005). */
+/** El singular de la cantidad, que se suma por delegación de textos (fila 173; DEC-CAT-007). */
 const ETIQUETA_DELEGADA = {
   decidio:
-    "el dueño, por la delegación de textos del 15/11/2026 (DDD:173; etiqueta simple, sin dinero, permisos ni fiscal); DEC-CAT-005",
+    "el dueño, por la delegación de textos del 15/11/2026 (DDD:173; etiqueta simple, sin dinero, permisos ni fiscal); DEC-CAT-007",
   donde:
     "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md, fila 173 (delegación de textos); inventario de textos de la pantalla Familias",
 } as const;

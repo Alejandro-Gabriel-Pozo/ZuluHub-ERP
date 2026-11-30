@@ -1,10 +1,10 @@
 {
-  "id": "DEC-CAT-005",
+  "id": "DEC-CAT-007",
   "fecha": "2026-11-30",
-  "quien": "sesión",
+  "quien": "padre",
   "tipo": "CLIENTE",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "Lista «Familias» en Catálogo (grupo Carta) con «Desactivar» y «Reactivar» por fila. Textos nuevos: «Familias», «n productos» y «1 producto»; el resto reusa texto aprobado.",
   "que_cambia": "Pantalla nueva sobre editarFamilia ya existente (productos.ver para ver, productos.editar para cambiar); sin migración ni permiso nuevo. SUPUESTO: el botón va en la fila de la lista (la maqueta no dibuja desactivar en la familia); revertir: moverlo a la ficha (PR siguiente).",
-  "donde": "PantallaDeListaDeFamilias.tsx; modelo-de-familias.ts; textos-de-familias.ts; menu-filas-catalogo.ts; maqueta familias.html (12/11/2026) y rótulos del menú (13/11/2026); inventario por delegación (decisiones-del-dueno-2026-11.md, fila 173)"
+  "donde": "PantallaDeListaDeFamilias.tsx; modelo-de-familias.ts; textos-de-familias.ts; menu-filas-catalogo.ts; maqueta familias.html (12/11/2026) y rótulos del menú (13/11/2026); aceptada por delegación, fila 173 (decisiones-del-dueno-2026-11.md), por el orquestador el 30/11/2026"
 }
