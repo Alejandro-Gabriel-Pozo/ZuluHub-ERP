@@ -24,7 +24,9 @@ export default async function PaginaDeExistencias({ searchParams }: PropsDePagin
     if (!cargado.ok) return <ErrorDelDetalle error={cargado.error} />;
     return (
       <>
-        <PestanasDeStock pestanas={pestanasDeStock("existencias")} />
+        <PestanasDeStock
+          pestanas={pestanasDeStock("existencias", await puedeEnStock(contexto, "costos.ver"))}
+        />
         <PantallaDeExistencias
           vista={armarLasExistencias(cargado.dato)}
           textos={{
