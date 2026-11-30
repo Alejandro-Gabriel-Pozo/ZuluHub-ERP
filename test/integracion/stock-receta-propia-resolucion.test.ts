@@ -443,7 +443,7 @@ describe.skipIf(base === null)("la receta que rige en cada sucursal (T3)", () =>
 
     const cambio = async (ordenId: string) => {
       const ficha = await consultasDeProduccion().fichaDeOrden(e.gerente, { ordenId });
-      return ficha.ok ? ficha.dato?.recetaCambiada : undefined;
+      return ficha.ok ? ficha.valor?.recetaCambiada : undefined;
     };
     expect(await cambio(aqui.ordenId)).toBe(false);
     expect(await cambio(alla.ordenId)).toBe(false);
