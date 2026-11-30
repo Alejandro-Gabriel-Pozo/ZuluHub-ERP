@@ -374,7 +374,7 @@ describe.skipIf(base === null)("receta propia por sucursal: casos de uso (T4)", 
     expect(await propias(plato)).toHaveLength(1);
   });
 
-  it("idempotencia: volver a la central dos veces es ok y no escribe ni audita la segunda; sin propia tampoco escribe", async () => {
+  it("idempotencia: volver a la central dos veces es ok y no escribe ni audita la segunda", async () => {
     const { e, queso, plato, gerenteA } = await escenario();
     const pedido = { productoId: plato, sucursalId: e.sucursal, versionEsperada: 1 };
     // Sin propia: ya rige la central.
