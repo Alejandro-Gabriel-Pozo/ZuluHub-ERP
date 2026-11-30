@@ -1,5 +1,6 @@
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
+import { productoDeBase } from "../integracion/catalogo-apoyo";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
 
@@ -8,6 +9,9 @@ import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilan
  * doble toque) → queda «Desactivado» con «Reactivar» → «Reactivar» → vuelve a estar activa. Nada se borra (la fila y sus productos quedan) y cada cambio deja UNA entrada de auditoría. Lo que esta
  * prueba ve y las de componentes y las de integración no: la página en el servidor (permisos, lectura de la base), la acción de servidor ligada con `.bind` (familia, versión y estado), la lista que
  * se vuelve a leer con la versión nueva y que ningún componente rompa en el navegador (React #441).
+ *
+ * Después, la FICHA de la familia (también entrando por el menú): fija «Agrupar en la carta» y «Guardar» con doble toque (un solo cambio, una sola auditoría), «Agregar producto» (busca, elige y vuelve a la
+ * ficha con el producto adentro) y «Quitar» (pregunta, «No» vuelve atrás, «Sí, quitar» lo saca; el producto sigue existiendo y el vínculo queda con quién y cuándo).
  *
  * El módulo `catalogo` está «en desarrollo» en la app real: SOLO en el proceso de esta prueba se lee como «disponible» (`apoyo/activar-modulos-en-desarrollo.mjs`); la empresa lo tiene activo por su
  * plan, como pide el guard.
@@ -30,6 +34,25 @@ describe.skipIf(base === null)("recorrido de Familias: Desactivar y Reactivar", 
         [mundo.empresa, FAMILIA],
       )
     ).rows[0]?.activa;
+  let producto = "";
+  const miembrosVigentes = async () =>
+    Number(
+      (
+        await mundo.mundo.dueno.query<{ n: string }>(
+          "select count(*)::text as n from miembro_de_familia where empresa_id = $1 and familia_id = $2 and quitado_en is null",
+          [mundo.empresa, FAMILIA],
+        )
+      ).rows[0]?.n,
+    );
+  const auditoriasDe = async (accion: string) =>
+    Number(
+      (
+        await mundo.mundo.dueno.query<{ n: string }>(
+          "select count(*)::text as n from auditoria_empresa where empresa_id = $1 and entidad_id = $2 and accion = $3",
+          [mundo.empresa, FAMILIA, accion],
+        )
+      ).rows[0]?.n,
+    );
   const auditorias = async () =>
     Number(
       (
@@ -59,6 +82,7 @@ describe.skipIf(base === null)("recorrido de Familias: Desactivar y Reactivar", 
       "insert into familia_de_producto (id, empresa_id, nombre, nombre_clave) values ($1, $2, 'Cafés', 'cafés')",
       [FAMILIA, mundo.empresa],
     );
+    producto = await productoDeBase(mundo.mundo.dueno, mundo.empresa, { nombre: "Cortado" });
     const ejecutable = process.env["PEDERNAL_NAVEGADOR"];
     navegador = await chromium.launch({
       ...(ejecutable === undefined || ejecutable === "" ? {} : { executablePath: ejecutable }),
@@ -103,6 +127,70 @@ describe.skipIf(base === null)("recorrido de Familias: Desactivar y Reactivar", 
     expect(await fila().getByText("Desactivado", { exact: true }).count()).toBe(0);
     expect(await activa()).toBe(true);
     expect(await auditorias()).toBe(2);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("la ficha (por el menú y el nombre de la familia): «Agrupar en la carta» y «Guardar» con DOBLE TOQUE dejan un solo cambio y una sola auditoría", async () => {
+    await iraLaListaPorElMenu();
+    await pagina.getByRole("link", { name: "Cafés" }).click();
+    await pagina.waitForURL(new RegExp(`/catalogo/familias/${FAMILIA}$`));
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("heading", { name: "Cafés" }).waitFor();
+    await pagina.getByLabel("Agrupar en la carta").check();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+
+    await pagina.getByRole("button", { name: "Guardar", exact: true }).dblclick();
+    await expect
+      .poll(
+        async () =>
+          (
+            await mundo.mundo.dueno.query<{ agrupar_en_carta: boolean }>(
+              "select agrupar_en_carta from familia_de_producto where id = $1",
+              [FAMILIA],
+            )
+          ).rows[0]?.agrupar_en_carta,
+      )
+      .toBe(true);
+    await pagina.waitForLoadState("networkidle");
+    expect(await pagina.getByLabel("Agrupar en la carta").isChecked()).toBe(true);
+    expect(await auditorias()).toBe(3);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("«Agregar producto»: busca, elige el producto y vuelve a la ficha con él adentro, una sola vez", async () => {
+    await pagina.getByRole("link", { name: "Agregar producto" }).click();
+    await pagina.waitForURL(new RegExp(`/catalogo/familias/${FAMILIA}/agregar$`));
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByLabel("Buscar").fill("Cort");
+    await pagina.getByRole("button", { name: "Buscar", exact: true }).click();
+    await pagina.waitForLoadState("networkidle");
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+
+    await pagina.getByRole("button", { name: /Cortado/ }).dblclick();
+    await pagina.waitForURL(new RegExp(`/catalogo/familias/${FAMILIA}$`));
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByText("Cortado", { exact: true }).waitFor();
+    expect(await miembrosVigentes()).toBe(1);
+    expect(await auditoriasDe("PRODUCTO_AGREGADO_A_FAMILIA")).toBe(1);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("«Quitar» pregunta primero: «No» vuelve atrás sin cambiar nada; «Sí, quitar» lo saca, el producto sigue existiendo y el vínculo queda terminado", async () => {
+    await pagina.getByRole("button", { name: "Quitar", exact: true }).click();
+    await pagina.getByText("¿Quitar? Sale suelto en la carta y en el POS.").waitFor();
+    await pagina.getByRole("button", { name: "No", exact: true }).click();
+    await pagina.getByRole("button", { name: "Quitar", exact: true }).waitFor();
+    expect(await miembrosVigentes()).toBe(1);
+
+    await pagina.getByRole("button", { name: "Quitar", exact: true }).click();
+    await pagina.getByRole("button", { name: "Sí, quitar", exact: true }).dblclick();
+    await expect.poll(miembrosVigentes).toBe(0);
+    await pagina.waitForLoadState("networkidle");
+    expect(await pagina.getByText("Cortado", { exact: true }).count()).toBe(0);
+    expect(
+      (await mundo.mundo.dueno.query("select 1 from producto where id = $1", [producto])).rowCount,
+    ).toBe(1);
+    expect(await auditoriasDe("PRODUCTO_QUITADO_DE_FAMILIA")).toBe(1);
     expect(vigilante.tomar()).toEqual([]);
   });
 
