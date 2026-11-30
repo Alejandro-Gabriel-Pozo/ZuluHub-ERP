@@ -53,12 +53,35 @@ export const DATOS_DE_CARTA = {
     ponerPor: PONER_POR,
     requiere: REQUIERE_VIDRIERA,
   },
+  "mensaje-de-portada-de-la-carta": {
+    ficha: "src/primitivas/texto/datos-de-carta-publica.ts",
+    propositos: [
+      PROPOSITO(
+        "Mensaje de la portada del Libro (la línea de abajo de todo): texto libre y opcional, hasta 60 caracteres; vacío, la portada muestra su invitación de siempre.",
+      ),
+    ],
+    consumidores: [FORMULARIO_DE_CARTA],
+    ponerPor: PONER_POR,
+    requiere: REQUIERE_VIDRIERA,
+  },
   "lugar-de-la-carta": {
     ficha: "src/primitivas/texto/datos-de-carta-publica.ts",
     propositos: [
       PROPOSITO(
         `Lugar de la carta en línea (la línea de abajo del nombre en la portada): texto libre y opcional, hasta ${LARGO_MAXIMO_DEL_LUGAR_DE_CARTA} caracteres.`,
       ),
+    ],
+    consumidores: [FORMULARIO_DE_CARTA],
+    ponerPor: PONER_POR,
+    requiere: REQUIERE_VIDRIERA,
+  },
+  "modelo-de-la-carta": {
+    ficha: "src/capacidades/experiencia/vidriera/modelos.ts",
+    propositos: [
+      {
+        para: "Modelo de la carta en línea: Lista o Libro; elegir Libro exige la función del plan «vidriera_modelo_libro» y, sin ella o con ahorro de datos, la carta se ve como Lista.",
+        fuente: FUENTE_DE_IDENTIDAD,
+      },
     ],
     consumidores: [FORMULARIO_DE_CARTA],
     ponerPor: PONER_POR,

@@ -1,10 +1,10 @@
 {
   "id": "DEC-CAT-004",
-  "fecha": "2026-11-30",
-  "quien": "dueño",
-  "tipo": "COMERCIAL",
+  "fecha": "2026-11-27",
+  "quien": "padre",
+  "tipo": "CLIENTE",
   "estado": "CONFIRMADA",
-  "decision": "La cuenta de Cloudinary se anota sola al pegar la primera imagen de una empresa: se saca el paso previo de «declarar».",
-  "que_cambia": "Se pega el link y listo. Siguen el host exacto, solo image/upload, la versión obligatoria y el máximo de 2 cuentas por empresa; una cuenta retirada no emite sus imágenes.",
-  "donde": "Dueño 30/11/2026 («sacalo»), vía el orquestador Padre; src/modulos/catalogo/casos-de-uso/asegurar-cuenta-de-imagen.ts; direccion-externa-de-imagen.md y 03-experiencia-de-la-carta.md §5.7.2 y §5.7.5 del repositorio de documentos"
+  "decision": "«Carta en línea» ofrece elegir el modelo (Lista o Libro) y cargar el mensaje de portada. Textos nuevos: «Modelo» y «Mensaje de portada»; «Lista» y «Libro» son de la maqueta.",
+  "que_cambia": "Gerente y administrador eligen modelo y mensaje al guardar; Libro exige la función del plan (sin ella, error genérico). SUPUESTO: sin mensaje la portada dice «Desliza para ver el menú». Revertir: quitar los campos y los 4 textos.",
+  "donde": "FormularioDeCartaEnLinea.cliente.tsx; modelo-de-carta-en-linea.ts; PlantillaLibro.tsx; catalogo-catalogo.ts; dueño 27/11/2026 vía el orquestador; textos por delegación (decisiones-del-dueno-2026-11.md, fila 173)"
 }

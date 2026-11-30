@@ -21,7 +21,7 @@ export type ErrorDeAsegurarCuentaDeImagen =
  *
  * - Idempotente: si la cuenta ya está activa (anotada sola o declarada a mano) no escribe ni audita; dos pegados a la vez de la misma cuenta dejan UNA fila (la base tiene la
  *   única parcial `(empresa, proveedor, cuenta)` entre las activas; el pedido que pierde la carrera relee y devuelve la fila ganadora).
- * - Una cuenta que la empresa RETIRÓ no se reactiva sola (SUPUESTO (DEC-CAT-005): retirar es una decisión explícita del gerente; costo de revertirlo: quitar la consulta `fueRetirada`):
+ * - Una cuenta que la empresa RETIRÓ no se reactiva sola (SUPUESTO (DEC-CAT-006): retirar es una decisión explícita del gerente; costo de revertirlo: quitar la consulta `fueRetirada`):
  *   `CUENTA_DE_IMAGEN_RETIRADA`.
  * - El tope de 2 cuentas activas por empresa lo impone la base (restricción `cuenta_de_imagen_tope`, serializada por empresa): no se repite acá.
  * - Solo `CLOUDINARY` y una cuenta con la forma del proveedor; la clave de idempotencia sale de la huella de la cuenta (la misma cuenta, la misma clave).
