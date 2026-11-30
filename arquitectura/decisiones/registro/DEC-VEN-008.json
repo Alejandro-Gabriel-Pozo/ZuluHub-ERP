@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-008",
+  "fecha": "2026-11-30",
+  "quien": "sesión",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "«Salida de dinero» solo saca efectivo y la ve quien tiene movimientos_caja.registrar_manual (incluye al operador); la maqueta M2 decía solo gerente y administrador.",
+  "que_cambia": "Quién ve la entrada del menú y sale por el efectivo. Revertir: cambiar la acción de la fila del menú y el piso del caso de uso (una línea cada uno). Quién es el tercero y otros medios, sin cambio.",
+  "donde": "Rige la decisión del 26/11/2026 (Q-D8 A) sobre la maqueta M2; apps/web/ui/navegacion/menu-filas-ventas.ts (fila salida-de-dinero) y src/capacidades/pantallas/ficha-de-salida-de-dinero.ts"
+}

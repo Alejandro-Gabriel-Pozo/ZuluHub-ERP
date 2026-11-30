@@ -6,7 +6,7 @@ import type { FichaDePantalla } from "./ficha-de-mesas";
  * Lo ya aprobado reusa su clave («Motivo», «Anular», «Importe», «Cancelar», «Anulado», «Abrí la caja para cobrar», «Abrir caja», «Elegí una opción»); los doce textos nuevos están en DEC-VEN-007, PENDIENTE
  * de OK del dueño.
  *
- * DIFERENCIAS CON LA MAQUETA (cada una con su costo de revertir; todas SUPUESTOS hasta el OK):
+ * DIFERENCIAS CON LA MAQUETA (cada una con su costo de revertir; todas SUPUESTOS (DEC-VEN-008) hasta el OK):
  *  1. Quién la ve: la maqueta dice «solo gerente y administrador; el operador no ve la entrada». Rige la decisión más nueva del dueño (26/11/2026, Q-D8 A): el efectivo sale por la acción de piso
  *     `movimientos_caja.registrar_manual` (gerente, administrador y operador); solo los otros medios piden `salidas_de_dinero.registrar`. Revertir: cambiar la acción de la fila del menú y el piso del caso
  *     de uso (una línea cada uno).

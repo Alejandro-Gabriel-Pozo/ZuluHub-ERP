@@ -66,7 +66,7 @@ export const FILAS_DE_VENTAS = [
     departamento: null,
   },
   // «Salida de dinero» (B1; maqueta M2 `salida-de-dinero.html`, grupo «Caja»): sacar efectivo de la caja sin compra. Módulo `caja` y la acción de piso `movimientos_caja.registrar_manual` (la que tiene el operador para el
-  // efectivo, decisión del dueño 26/11/2026, Q-D8 A): nace cerrada, sin matriz nueva. SUPUESTO: la maqueta decía «solo gerente y administrador»; rige la decisión más nueva.
+  // efectivo, decisión del dueño 26/11/2026, Q-D8 A): nace cerrada, sin matriz nueva. SUPUESTO (DEC-VEN-008): la maqueta decía «solo gerente y administrador»; rige la decisión más nueva.
   {
     tipo: "pantalla",
     clave: "salida-de-dinero",

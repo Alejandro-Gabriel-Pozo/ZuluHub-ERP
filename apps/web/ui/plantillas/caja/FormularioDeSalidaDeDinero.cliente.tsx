@@ -44,7 +44,7 @@ function leerLaRespuesta(dato: unknown): { movimientoId: string; sinIdentificar:
 }
 
 /**
- * «Salida de dinero» (maqueta M2 `salida-de-dinero.html`): categoría, importe, motivo, quién recibió (un nombre, opcional) y referencia (opcional). Solo efectivo (SUPUESTO: la maqueta no trae otro
+ * «Salida de dinero» (maqueta M2 `salida-de-dinero.html`): categoría, importe, motivo, quién recibió (un nombre, opcional) y referencia (opcional). Solo efectivo (SUPUESTO, DEC-VEN-008: la maqueta no trae otro
  * medio). Registra y advierte; no impide: si supera el efectivo se registra igual, sin tope dibujado. El envío es idempotente por intento (ver `useEnvioDeCaja`): el doble toque en «Registrar salida» es
  * una sola salida. El servidor decide el permiso, la caja abierta y la categoría; su rechazo se muestra como viene (el genérico).
  */
