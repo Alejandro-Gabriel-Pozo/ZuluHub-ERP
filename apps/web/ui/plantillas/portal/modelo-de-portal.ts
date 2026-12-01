@@ -144,9 +144,9 @@ export type PortalArmado = Readonly<{
 }>;
 
 /** De texto con punto (`"12.50"`) a como se escribe en pantalla (`"12,50"`). */
-export const aComa = (t: string): string => t.replace(".", ",");
+const aComa = (t: string): string => t.replace(".", ",");
 /** De lo escrito (`"12,5"`) al texto con punto que entiende el servidor; no valida: lo decide el servidor. */
-export const aPunto = (t: string): string => t.trim().replace(",", ".");
+const aPunto = (t: string): string => t.trim().replace(",", ".");
 
 const filaDe = (
   d: DiccionarioResuelto,
