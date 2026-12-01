@@ -3,8 +3,8 @@
   "fecha": "2026-12-01",
   "quien": "padre",
   "tipo": "CLIENTE",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "Crear y renombrar familias desde la web (pedido aceptado por el dueño el 30/11/2026). Dos textos nuevos: «Nueva familia» y «Ya existe una familia con ese nombre»; el resto reusa lo aprobado.",
   "que_cambia": "Pantallas nuevas sobre casos de uso ya existentes; sin migración ni permiso nuevo. La maqueta familias.html no dibuja el alta ni el renombrado: textos por analogía con las secciones. Revertir: quitar las dos claves.",
-  "donde": "FormularioDeNombreDeFamilia.cliente.tsx; modelo-de-familias.ts; textos-de-familias.ts; pendiente que el orquestador acepte el inventario por delegación, fila 173 (decisiones-del-dueno-2026-11.md)"
+  "donde": "FormularioDeNombreDeFamilia.cliente.tsx; modelo-de-familias.ts; textos-de-familias.ts; aceptada por delegación, fila 173 (decisiones-del-dueno-2026-11.md), por el orquestador el 01/12/2026; el dueño aprobó crear y renombrar familias («Acepto tus recomendaciones»)"
 }
