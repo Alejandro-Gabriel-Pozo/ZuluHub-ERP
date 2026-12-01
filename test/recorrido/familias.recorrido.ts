@@ -186,7 +186,7 @@ describe.skipIf(base === null)("recorrido de Familias: Desactivar y Reactivar", 
     await pagina.getByRole("button", { name: "Sí, quitar", exact: true }).dblclick();
     await expect.poll(miembrosVigentes).toBe(0);
     await pagina.waitForLoadState("networkidle");
-    expect(await pagina.getByText("Cortado", { exact: true }).count()).toBe(0);
+    await expect.poll(() => pagina.getByText("Cortado", { exact: true }).count()).toBe(0);
     expect(
       (await mundo.mundo.dueno.query("select 1 from producto where id = $1", [producto])).rowCount,
     ).toBe(1);
