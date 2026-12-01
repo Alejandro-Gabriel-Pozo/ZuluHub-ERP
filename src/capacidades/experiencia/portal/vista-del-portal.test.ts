@@ -8,15 +8,17 @@ const TEXTOS = {
   lineaPorDefecto: "Nuestros restaurantes",
   tituloPorDefecto: "Hacé clic en el restaurante",
 } as const;
-const SIN_IMAGENES: RutasDeImagenDelPortal = { imagen: null, foto: () => null };
+const SIN_IMAGENES: RutasDeImagenDelPortal = { imagen: null, logo: null, foto: () => null };
 const CON_IMAGENES: RutasDeImagenDelPortal = {
   imagen: "/portal/CODIGO/imagen/1.webp",
+  logo: "/portal/CODIGO/logo/5.webp",
   foto: (indice) => `/portal/CODIGO/foto/${String(indice)}/1.webp`,
 };
 
 const PORTAL: PortalPublicado = {
   codigo: "CODIGO",
   cuentasDeImagen: ["mi-cuenta"],
+  logo: null,
   variante: "B",
   lineaSuperior: "Nuestros locales",
   titulo: "Elegí dónde ir",
@@ -212,5 +214,12 @@ describe("armarVistaDelPortal", () => {
     ]);
     expect(v.css).toContain(".pt0{--portal-tarjeta:#4b2e83}");
     expect(v.css).not.toContain("red");
+  });
+
+  it("el logo de la empresa: sale por la ruta del portal cuando hay uno servible; sin ruta, el encabezado no lleva logo", () => {
+    expect(armarVistaDelPortal(PORTAL, TEXTOS, CON_IMAGENES).logo).toBe(
+      "/portal/CODIGO/logo/5.webp",
+    );
+    expect(armarVistaDelPortal(PORTAL, TEXTOS, SIN_IMAGENES).logo).toBeNull();
   });
 });

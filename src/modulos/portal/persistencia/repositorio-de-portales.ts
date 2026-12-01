@@ -67,6 +67,14 @@ const columnasDeImagen = (i: Imagen | null) =>
         imagen_extension: i.extension,
       };
 
+const columnasDeLogo = (i: Imagen | null) => ({
+  logo_proveedor: i?.proveedor ?? null,
+  logo_cuenta: i?.cuenta ?? null,
+  logo_id_publico: i?.idPublico ?? null,
+  logo_version: i?.version ?? null,
+  logo_extension: i?.extension ?? null,
+});
+
 const columnasDeFoto = (i: Imagen | null) => ({
   foto_proveedor: i?.proveedor ?? null,
   foto_cuenta: i?.cuenta ?? null,
@@ -165,6 +173,13 @@ export const aDatosDelPortal = (
     version: f.imagen_version,
     extension: f.imagen_extension,
   }),
+  logo: imagenDeLaFila({
+    proveedor: f.logo_proveedor,
+    cuenta: f.logo_cuenta,
+    idPublico: f.logo_id_publico,
+    version: f.logo_version,
+    extension: f.logo_extension,
+  }),
 });
 
 export function crearRepositorioDePortales(db: Kysely<PortalDb>): RepositorioDePortales {
@@ -213,6 +228,7 @@ export function crearRepositorioDePortales(db: Kysely<PortalDb>): RepositorioDeP
     color_detras: d.colorDetras,
     logo_visible: d.logoVisible,
     ...columnasDeImagen(d.imagen),
+    ...columnasDeLogo(d.logo),
   });
   const columnasDeLaTarjeta = (t: Tarjeta) => ({
     orden: t.orden,

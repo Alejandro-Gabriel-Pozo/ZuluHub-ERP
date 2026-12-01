@@ -52,6 +52,7 @@ export type ErrorDePortal =
   | "TITULO_DEL_PORTAL_INVALIDO"
   | "COLOR_INVALIDO"
   | "IMAGEN_DEL_PORTAL_INVALIDA"
+  | "LOGO_DEL_PORTAL_INVALIDO"
   | "TARJETA_INVALIDA"
   | "NOMBRE_DE_TARJETA_INVALIDO"
   | "TELEFONO_DE_TARJETA_INVALIDO"
@@ -95,6 +96,8 @@ export type EntradaDePortal = Readonly<{
   colorDetras?: string | null;
   logoVisible: boolean;
   imagen?: string | null;
+  /** El logo de la empresa que se ve en el encabezado del portal: la dirección que pegó el comerciante; vacío o `null` lo quita; ausente conserva el que ya tiene. */
+  logo?: string | null;
   tarjetas?: readonly EntradaDeTarjeta[];
   zonas?: readonly EntradaDeZona[];
 }>;
@@ -128,9 +131,12 @@ export type DatosDelPortal = Readonly<{
   colorDetras: string | null;
   logoVisible: boolean;
   imagen: Imagen | null;
+  logo: Imagen | null;
 }>;
 
 export type PortalValidado = Readonly<{
+  /** `true` si la entrada no trae `logo` (ausente): se conserva el que ya tiene el portal. `null` o vacío lo quita. */
+  conservarLogo: boolean;
   /** `true` si la entrada no trae `imagen` (ausente): se conserva la que ya tiene el portal. `null` o vacío la quita. Así cambiar de variante no pierde la imagen de la B. */
   conservarImagen: boolean;
   datos: DatosDelPortal;
@@ -226,6 +232,8 @@ export function validarPortal(entrada: EntradaDePortal): R<PortalValidado> {
   for (const c of colores) if (!c.ok) return c;
   const portada = imagen(entrada.imagen, "IMAGEN_DEL_PORTAL_INVALIDA");
   if (!portada.ok) return portada;
+  const logo = imagen(entrada.logo, "LOGO_DEL_PORTAL_INVALIDO");
+  if (!logo.ok) return logo;
   const tarjetas: Tarjeta[] = [];
   for (const t of entrada.tarjetas ?? []) {
     const v = validarTarjeta(t);
@@ -248,6 +256,7 @@ export function validarPortal(entrada: EntradaDePortal): R<PortalValidado> {
   const [encabezado, pagina, detras] = colores.map((c) => (c.ok ? c.valor : null));
   return ok({
     conservarImagen: entrada.imagen === undefined,
+    conservarLogo: entrada.logo === undefined,
     datos: {
       variante,
       lineaSuperior: linea.valor,
@@ -257,6 +266,7 @@ export function validarPortal(entrada: EntradaDePortal): R<PortalValidado> {
       colorDetras: detras ?? null,
       logoVisible: entrada.logoVisible,
       imagen: portada.valor,
+      logo: logo.valor,
     },
     tarjetas,
     zonas,
@@ -280,7 +290,8 @@ export const mismosDatosDelPortal = (a: DatosDelPortal, b: DatosDelPortal): bool
   a.colorPagina === b.colorPagina &&
   a.colorDetras === b.colorDetras &&
   a.logoVisible === b.logoVisible &&
-  mismaImagen(a.imagen, b.imagen);
+  mismaImagen(a.imagen, b.imagen) &&
+  mismaImagen(a.logo, b.logo);
 
 export const mismaTarjeta = (a: Tarjeta, b: Tarjeta): boolean =>
   a.sucursalId === b.sucursalId &&

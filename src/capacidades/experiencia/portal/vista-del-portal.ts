@@ -15,6 +15,8 @@ import { colorDeLaCarta, type TextoSobreColor } from "../vidriera/color-de-la-ca
 /** Cómo se llega a cada imagen servida por nosotros (la CSP no deja imágenes de otro sitio); `null` si todavía no se sirve. */
 export type RutasDeImagenDelPortal = Readonly<{
   imagen: string | null;
+  /** El logo de la empresa para el encabezado (servido por el portal); `null` si no se muestra. */
+  logo: string | null;
   /** La foto de la tarjeta que ocupa ese lugar del listado (de 0 en adelante, en el orden de `tarjetasEnOrden`). */
   foto: (indice: number) => string | null;
 }>;
@@ -62,6 +64,7 @@ export type VistaDelPortal = Readonly<{
   pagina: ColorVisto | null;
   detras: ColorVisto | null;
   imagen: string | null;
+  logo: string | null;
   tarjetas: readonly TarjetaVista[];
   zonas: readonly ZonaVista[];
   /** La hoja de estilo del portal (colores y posición de las zonas): solo números con forma de porcentaje y colores `#rrggbb` ya validados. */
@@ -159,6 +162,7 @@ export function armarVistaDelPortal(
     pagina,
     detras,
     imagen: conImagen ? rutas.imagen : null,
+    logo: rutas.logo,
     tarjetas,
     zonas,
     css: cssDelPortal(

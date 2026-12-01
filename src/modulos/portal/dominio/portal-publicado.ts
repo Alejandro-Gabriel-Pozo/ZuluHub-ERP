@@ -44,6 +44,10 @@ export type PortalLeido = Readonly<{
  * Solo salen las tarjetas y zonas visibles de una sucursal con su carta EN LÍNEA (lo decide la base con sus políticas y esta función lo vuelve a exigir). Nada se guarda
  * entre visitas.
  */
+/** Una imagen solo si su cuenta está entre las que la empresa tiene declaradas y activas. */
+const servible = (partes: PartesDeDireccion | null, cuentas: readonly string[]): PartesDeDireccion | null =>
+  partes !== null && cuentas.includes(partes.cuenta) ? partes : null;
+
 /** El logo de la carta solo si su cuenta está entre las que la empresa tiene declaradas y activas (la misma regla que la carta): si no, la tarjeta sale sin logo. */
 const logoServible = (
   carta: CartaDelPortal,
@@ -77,6 +81,8 @@ export function armarPortalPublicado(
     colorDetras: leido.datos.colorDetras,
     logoVisible: leido.datos.logoVisible,
     imagen: leido.datos.imagen,
+    // El logo de la empresa en el encabezado: solo si el portal lo muestra y su cuenta está declarada y activa (la misma regla que el logo de la carta).
+    logo: leido.datos.logoVisible ? servible(leido.datos.logo, leido.cuentasDeImagen) : null,
     tarjetas: leido.tarjetas.flatMap((t) => {
       const carta = cartaDe.get(t.sucursalId);
       if (!t.visible || carta === undefined) return [];

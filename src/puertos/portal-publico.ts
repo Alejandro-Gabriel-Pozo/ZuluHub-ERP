@@ -43,6 +43,8 @@ export type PortalPublicado = Readonly<{
   colorDetras: string | null;
   logoVisible: boolean;
   imagen: PartesDeDireccion | null;
+  /** El logo de la empresa para el encabezado: `null` si no tiene, si el portal lo oculta o si su cuenta no está declarada. */
+  logo: PartesDeDireccion | null;
   tarjetas: readonly TarjetaPublicada[];
   zonas: readonly ZonaPublicada[];
 }>;

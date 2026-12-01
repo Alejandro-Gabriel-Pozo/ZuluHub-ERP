@@ -1,6 +1,7 @@
 import {
   armarDestino,
   armarDestinoDeImagenDelPortal,
+  armarDestinoDeLogo,
   direccionCanonica,
   type DestinoValidado,
   type PartesDeDireccion,
@@ -26,11 +27,13 @@ import { tarjetasEnOrden } from "./vista-del-portal";
 
 /** Qué imagen del portal se pide: la de la variante B o la foto de la tarjeta que ocupa ese lugar del listado. */
 export type ImagenDelPortalPedida =
-  Readonly<{ tipo: "IMAGEN" }> | Readonly<{ tipo: "FOTO"; indice: number }>;
+  | Readonly<{ tipo: "IMAGEN" }>
+  | Readonly<{ tipo: "FOTO"; indice: number }>
+  | Readonly<{ tipo: "LOGO" }>;
 
 export type DependenciasDeLaImagenDelPortal = Readonly<{
   portal: Pick<PortalPublico, "porCodigo">;
-  traedor: Pick<ImagenesExternas, "traerImagenDelPortal">;
+  traedor: Pick<ImagenesExternas, "traerImagenDelPortal" | "traerLogo">;
   memoria: MemoriaDeLogos;
 }>;
 
@@ -40,6 +43,8 @@ const ANCHO_DE_LA_FOTO_DE_TARJETA = 480;
 /** La dirección de la imagen servida (relativa al host de carta): la que arma la página y la que atiende la ruta. */
 export const rutaDeLaImagenDelPortal = (codigo: string, version: string): string =>
   `/portal/${encodeURIComponent(codigo)}/imagen/${version}${EXTENSION_DE_LOGO_SERVIDO}`;
+export const rutaDelLogoDelPortal = (codigo: string, version: string): string =>
+  `/portal/${encodeURIComponent(codigo)}/logo/${version}${EXTENSION_DE_LOGO_SERVIDO}`;
 export const rutaDeLaFotoDelPortal = (codigo: string, indice: number, version: string): string =>
   `/portal/${encodeURIComponent(codigo)}/foto/${String(indice)}/${version}${EXTENSION_DE_LOGO_SERVIDO}`;
 
@@ -52,6 +57,7 @@ function partesDe(
   portal: PortalPublicado,
   pedida: ImagenDelPortalPedida,
 ): PartesDeDireccion | null {
+  if (pedida.tipo === "LOGO") return portal.logo;
   if (pedida.tipo === "IMAGEN") return portal.variante === "B" ? portal.imagen : null;
   return tarjetasEnOrden(portal)[pedida.indice]?.foto ?? null;
 }
@@ -62,9 +68,11 @@ function destinoDe(
   cuentas: readonly string[],
 ): DestinoValidado | null {
   const destino =
-    pedida.tipo === "IMAGEN"
-      ? armarDestinoDeImagenDelPortal(partes, cuentas)
-      : armarDestino(partes, ANCHO_DE_LA_FOTO_DE_TARJETA, cuentas);
+    pedida.tipo === "LOGO"
+      ? armarDestinoDeLogo(partes, cuentas)
+      : pedida.tipo === "IMAGEN"
+        ? armarDestinoDeImagenDelPortal(partes, cuentas)
+        : armarDestino(partes, ANCHO_DE_LA_FOTO_DE_TARJETA, cuentas);
   return destino.ok ? destino.valor : null;
 }
 
@@ -84,9 +92,13 @@ export async function imagenPublicaDelPortal(
   const destino = destinoDe(partes, pedida, portal.cuentasDeImagen);
   if (destino === null) return null;
   // El portal, qué imagen y su dirección exacta: una imagen cambiada (otra versión, otra dirección) nunca hereda los bytes ni el fallo de la anterior.
-  const clave = `portal|${portal.codigo}|${pedida.tipo === "IMAGEN" ? "imagen" : `foto-${String(pedida.indice)}`}|${direccionCanonica(partes)}`;
+  const clave = `portal|${portal.codigo}|${pedida.tipo === "LOGO" ? "logo" : pedida.tipo === "IMAGEN" ? "imagen" : `foto-${String(pedida.indice)}`}|${direccionCanonica(partes)}`;
   return dependencias.memoria.obtener(clave, async () => {
-    const traido = await dependencias.traedor.traerImagenDelPortal(destino);
+    // El logo se pide con el traedor del logo (240 de lado, 100 kB): es el mismo recorrido, con su propio perfil.
+    const traido =
+      pedida.tipo === "LOGO"
+        ? await dependencias.traedor.traerLogo(destino)
+        : await dependencias.traedor.traerImagenDelPortal(destino);
     if (traido.ok) return ok(traido.valor);
     return err<FalloDeTraida>({ transitorio: traido.error === "OCUPADO" });
   });

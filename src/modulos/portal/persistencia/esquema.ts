@@ -23,6 +23,11 @@ export type TablasDePortal = {
     imagen_id_publico: string | null;
     imagen_version: string | null;
     imagen_extension: string | null;
+    logo_proveedor: string | null;
+    logo_cuenta: string | null;
+    logo_id_publico: string | null;
+    logo_version: string | null;
+    logo_extension: string | null;
     creado_por: string | null;
     creado_en: Generated<Date>;
     actualizado_en: Generated<Date>;
@@ -79,6 +84,11 @@ export const COLUMNAS_DE_PORTAL = {
     "imagen_id_publico",
     "imagen_version",
     "imagen_extension",
+    "logo_proveedor",
+    "logo_cuenta",
+    "logo_id_publico",
+    "logo_version",
+    "logo_extension",
     "creado_por",
     "creado_en",
     "actualizado_en",
@@ -138,6 +148,11 @@ export const COLUMNAS_PUBLICAS_DE_PORTAL = {
     "imagen_id_publico",
     "imagen_version",
     "imagen_extension",
+    "logo_proveedor",
+    "logo_cuenta",
+    "logo_id_publico",
+    "logo_version",
+    "logo_extension",
   ],
   portal_tarjeta: [
     "portal_id",
@@ -183,6 +198,7 @@ export const ERRORES_DE_PORTAL_POR_RESTRICCION: Readonly<Record<string, string>>
   portal_de_empresa_color_pagina_ck: "COLOR_INVALIDO",
   portal_de_empresa_color_detras_ck: "COLOR_INVALIDO",
   portal_de_empresa_imagen_ck: "IMAGEN_DEL_PORTAL_INVALIDA",
+  portal_de_empresa_logo_ck: "LOGO_DEL_PORTAL_INVALIDO",
   portal_de_empresa_id_empresa_uk: "NO_TRADUCIDA",
   portal_de_empresa_empresa_uk: "PORTAL_YA_EXISTE",
   portal_de_empresa_codigo_uk: "CODIGO_DE_PORTAL_REPETIDO",

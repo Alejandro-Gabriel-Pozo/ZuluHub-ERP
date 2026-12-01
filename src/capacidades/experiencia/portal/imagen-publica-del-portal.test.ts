@@ -9,6 +9,7 @@ import {
   indiceDeLaRuta,
   rutaDeLaFotoDelPortal,
   rutaDeLaImagenDelPortal,
+  rutaDelLogoDelPortal,
   type DependenciasDeLaImagenDelPortal,
 } from "./imagen-publica-del-portal";
 
@@ -28,6 +29,7 @@ const partes = (
 const PORTAL: PortalPublicado = {
   codigo: "CODIGO-DEL-PORTAL-1234567",
   cuentasDeImagen: ["mi-cuenta"],
+  logo: partes("empresa/logo", "1700000005"),
   variante: "B",
   lineaSuperior: null,
   titulo: null,
@@ -75,12 +77,13 @@ function armar(
 ) {
   const porCodigo = vi.fn(() => Promise.resolve(portal));
   const traerImagenDelPortal = vi.fn(traedor);
+  const traerLogo = vi.fn(traedor);
   const dependencias: DependenciasDeLaImagenDelPortal = {
     portal: { porCodigo },
-    traedor: { traerImagenDelPortal },
+    traedor: { traerImagenDelPortal, traerLogo },
     memoria: crearMemoriaDeLogos(() => 0),
   };
-  return { dependencias, porCodigo, traerImagenDelPortal };
+  return { dependencias, porCodigo, traerImagenDelPortal, traerLogo };
 }
 const pedirImagen = (d: DependenciasDeLaImagenDelPortal, tramo = "1700000000.webp") =>
   imagenPublicaDelPortal(d, HOST, PORTAL.codigo, { tipo: "IMAGEN" }, tramo);
@@ -174,5 +177,27 @@ describe("imagenPublicaDelPortal", () => {
     expect(await pedirImagen(ocupado.dependencias)).toBeNull();
     expect(await pedirImagen(ocupado.dependencias)).toBeNull();
     expect(ocupado.traerImagenDelPortal).toHaveBeenCalledTimes(2);
+  });
+
+  it("el logo de la empresa: sale por el traedor del LOGO (240 de lado) con la transformación de logo; versión distinta, cuenta no declarada o sin logo: `null` sin pedir nada", async () => {
+    expect(rutaDelLogoDelPortal("ABC", "17")).toBe("/portal/ABC/logo/17.webp");
+    const { dependencias, traerLogo, traerImagenDelPortal } = armar(PORTAL);
+    const pedir = (d: DependenciasDeLaImagenDelPortal, tramo = "1700000005.webp") =>
+      imagenPublicaDelPortal(d, HOST, PORTAL.codigo, { tipo: "LOGO" }, tramo);
+    expect(await pedir(dependencias)).toBe(BYTES);
+    const destino = traerLogo.mock.calls[0]?.[0] as { ruta: string };
+    expect(destino.ruta).toContain("c_limit,w_240,h_240,f_webp,q_80");
+    expect(traerImagenDelPortal).not.toHaveBeenCalled();
+    const otras = [
+      armar(PORTAL),
+      armar({ ...PORTAL, cuentasDeImagen: [] }),
+      armar({ ...PORTAL, logo: null }),
+    ];
+    expect(
+      await pedir(otras[0]?.dependencias as DependenciasDeLaImagenDelPortal, "1799999999.webp"),
+    ).toBeNull();
+    expect(await pedir(otras[1]?.dependencias as DependenciasDeLaImagenDelPortal)).toBeNull();
+    expect(await pedir(otras[2]?.dependencias as DependenciasDeLaImagenDelPortal)).toBeNull();
+    for (const x of otras) expect(x.traerLogo).not.toHaveBeenCalled();
   });
 });

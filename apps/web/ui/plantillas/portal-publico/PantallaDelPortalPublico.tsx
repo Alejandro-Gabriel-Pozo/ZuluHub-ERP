@@ -12,6 +12,9 @@ export function PantallaDelPortalPublico({ vista }: PropsDePantallaDelPortalPubl
   return (
     <div className={estilos["pagina"]}>
       <header className={estilos["encabezado"]}>
+        {vista.logo === null ? null : (
+          <img className={estilos["logoDeLaEmpresa"]} src={vista.logo} alt="" />
+        )}
         <p className={estilos["linea"]}>{vista.lineaSuperior}</p>
         <h1 className={estilos["titulo"]}>{vista.titulo}</h1>
       </header>

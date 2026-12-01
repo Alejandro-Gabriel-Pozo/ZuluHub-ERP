@@ -148,3 +148,13 @@
   height: 3rem;
   object-fit: contain;
 }
+
+/* El logo de la empresa en el encabezado: decorativo (el título ya dice quién es), contenido en su caja, sin deformarse. */
+.logoDeLaEmpresa {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: 4rem;
+  margin: 0 auto var(--espacio-2);
+  object-fit: contain;
+}

@@ -70,6 +70,7 @@ const aDato = (p: Portal | PortalValidado, codigo?: string): Record<string, Dato
     colorDetras: d.colorDetras,
     logoVisible: d.logoVisible,
     imagen: d.imagen === null ? null : `${d.imagen.cuenta}/${d.imagen.idPublico}`,
+    logo: d.logo === null ? null : `${d.logo.cuenta}/${d.logo.idPublico}`,
     tarjetas: p.tarjetas.map((t) => ({
       sucursalId: t.sucursalId,
       orden: t.orden,
@@ -120,10 +121,11 @@ async function asegurarCuentasDeLasImagenes(
 ): Promise<R<null>> {
   const previas = new Set<string | null>([
     claveDeImagen(actual?.datos.imagen ?? null),
+    claveDeImagen(actual?.datos.logo ?? null),
     ...(actual?.tarjetas.map((t) => claveDeImagen(t.foto)) ?? []),
   ]);
   const nuevas = new Map<string, Imagen>();
-  for (const i of [v.datos.imagen, ...v.tarjetas.map((t) => t.foto)]) {
+  for (const i of [v.datos.imagen, v.datos.logo, ...v.tarjetas.map((t) => t.foto)]) {
     const clave = claveDeImagen(i);
     if (i !== null && clave !== null && !previas.has(clave))
       nuevas.set(`${i.proveedor}/${i.cuenta}`, i);
@@ -173,12 +175,16 @@ export function armarGuardarPortalDeLaVidriera(d: DependenciasDePortal) {
         const existente = await tx.portales.bloquearDeLaEmpresa(empresa);
         // Sin `imagen` en la entrada se conserva la que ya tiene (cambiar de variante no pierde la imagen de la B); `null` la quita.
         const v: PortalValidado =
-          validadoSinImagen.conservarImagen && existente !== null
-            ? {
+          existente === null
+            ? validadoSinImagen
+            : {
                 ...validadoSinImagen,
-                datos: { ...validadoSinImagen.datos, imagen: existente.datos.imagen },
-              }
-            : validadoSinImagen;
+                datos: {
+                  ...validadoSinImagen.datos,
+                  ...(validadoSinImagen.conservarImagen ? { imagen: existente.datos.imagen } : {}),
+                  ...(validadoSinImagen.conservarLogo ? { logo: existente.datos.logo } : {}),
+                },
+              };
         if (existente !== null) {
           if (existente.id !== entrada.id) {
             // Otro portal ya es el de la empresa (otro administrador llegó primero con otro id): repetir lo mismo no cambia nada; si no, hay que releer.
