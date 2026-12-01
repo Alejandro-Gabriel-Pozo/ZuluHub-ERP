@@ -58,6 +58,8 @@ const {
     dependencias: Record<string, string[]>;
     ci?: Ci;
     lecturas?: Record<string, string[]>;
+    lecturasDeDatos?: Record<string, string[]>;
+    borrados?: string[];
   }) => Plan;
   planificarEstabilidad: (e: { cambios: string[]; dependencias: Record<string, string[]> }) => {
     corre: boolean;

@@ -175,7 +175,7 @@ describe("el trazador de verdad", () => {
         ["--require", join(RAIZ, "arquitectura/trazar-lecturas.cjs"), "-e", codigo],
         {
           cwd: RAIZ,
-          env: { PATH: process.env["PATH"] ?? "", TRAZA_SALIDA: salida, TRAZA_PRUEBA: prueba },
+          env: { ...process.env, NODE_OPTIONS: "", TRAZA_SALIDA: salida, TRAZA_PRUEBA: prueba },
         },
       );
       return existsSync(salida) ? readFileSync(salida, "utf8") : "";
@@ -208,7 +208,7 @@ describe("el trazador de verdad", () => {
         "-e",
         `process.stdout.write("ok")`,
       ],
-      { cwd: RAIZ, env: { PATH: process.env["PATH"] ?? "" }, encoding: "utf8" },
+      { cwd: RAIZ, env: { ...process.env, NODE_OPTIONS: "", TRAZA_SALIDA: "" }, encoding: "utf8" },
     );
     expect(r.stdout).toBe("ok");
   });
