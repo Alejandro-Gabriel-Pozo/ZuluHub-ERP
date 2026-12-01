@@ -14,6 +14,14 @@ const USO_DE_LAS_NOTAS = [
   },
 ] as const;
 
+const USO_DE_LAS_DEVOLUCIONES = [
+  {
+    como: "FUNCION",
+    archivo: "apps/web/ui/plantillas/compras/devoluciones/textos-de-devoluciones.ts",
+    nombre: "textosDeDevoluciones",
+  },
+] as const;
+
 /**
  * El texto de «Tomar el costo de la factura» (prefijo `compras.`, Compras 4, PR C). Es el botón y el título de la hoja que toma el costo de una línea recibida de la factura que la cubre; lo aprobó el dueño
  * el 25/11/2026 (pregunta 2 de Compras 4, «b chica»; DEC-0903). Va en su archivo porque `catalogo-compras.ts` está en el tope de 400 líneas (hallazgo: ese tope obliga a abrir una parte nueva por cada
@@ -159,4 +167,23 @@ export const TEXTOS_DE_COMPRAS_COSTO = {
   "compras.orden.orden": { porDefecto: "Orden" },
   "compras.orden.pedido": { porDefecto: "Pedido" },
   "compras.orden.recibido": { porDefecto: "Recibido" },
+  // «Devoluciones al proveedor» (Compras N4): los tres textos nuevos de la pantalla; los demás («Devolver al proveedor», «Cantidad a devolver», «Motivo de la devolución», «Anulada», «Sin resultados»…) ya existen y se reutilizan.
+  "compras.devolucion_proveedor.titulo_lista": {
+    porDefecto: "Devoluciones al proveedor",
+    usos: [
+      ...USO_DE_LAS_DEVOLUCIONES,
+      { como: "FUNCION", archivo: "apps/web/ui/navegacion/menu.ts", nombre: "FILAS_DEL_MENU" },
+    ],
+    fuente: { decision: "DEC-COM-020" },
+  },
+  "compras.devolucion_proveedor.devolucion": {
+    porDefecto: "Devolución",
+    usos: USO_DE_LAS_DEVOLUCIONES,
+    fuente: { decision: "DEC-COM-020" },
+  },
+  "compras.devolucion_proveedor.anular_devolucion": {
+    porDefecto: "Anular devolución",
+    usos: USO_DE_LAS_DEVOLUCIONES,
+    fuente: { decision: "DEC-COM-020" },
+  },
 } as const;

@@ -8,6 +8,8 @@
       // como muertas y no hace falta una excepción nueva en `ignoreIssues` (que sumaría deuda).
       // Igual `arquitectura/fragmento-de-pruebas.cjs` (lo carga `vitest.config.ts` por `createRequire` y lo prueban las pruebas de arquitectura)
       // y `arquitectura/grupos-por-filtro.cjs` (su paridad con `vitest list` la prueba una prueba de arquitectura por `createRequire`).
+      // Igual `arquitectura/verificar-lecturas-de-datos.cjs` (lo prueba `lecturas-de-datos.test.ts` por `createRequire` y lo lanza el cierre de la corrida) y `arquitectura/trazar-lecturas.cjs`
+      // (se carga con `NODE_OPTIONS=--require` en el job `pruebas`, no con un `import`).
       "entry": [
         "src/**/*.ts",
         "test/**/*.test.ts",
@@ -16,7 +18,9 @@
         "arquitectura/deuda/*.cjs",
         "arquitectura/grupos-de-mutacion.cjs",
         "arquitectura/fragmento-de-pruebas.cjs",
-        "arquitectura/grupos-por-filtro.cjs"
+        "arquitectura/grupos-por-filtro.cjs",
+        "arquitectura/verificar-lecturas-de-datos.cjs",
+        "arquitectura/trazar-lecturas.cjs"
       ],
       "project": ["src/**/*.ts", "test/**/*.ts", "arquitectura/**/*.cjs"],
       "ignoreDependencies": ["@stryker-mutator/command-runner"],

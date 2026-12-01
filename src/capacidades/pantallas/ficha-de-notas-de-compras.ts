@@ -3,7 +3,8 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
 
 /**
  * LA FICHA DE LAS PANTALLAS DE NOTAS DEL PROVEEDOR (DDD:174: toda pantalla nueva nace con ficha; NOTAS-2c-1). Dos rutas nuevas: «Notas de la factura» (`/compras/facturas/[id]/notas`, pantalla 9 de la maqueta de Diseño 2) y
- * «Cargar una nota del proveedor» (`/compras/facturas/[id]/notas/nueva?clase=credito|debito`, pantalla 10), más lo que cambia en la ficha de la compra y en el detalle de la factura (el enlace «Notas de crédito», «Saldada por
+ * «Cargar una nota del proveedor» (`/compras/facturas/[id]/notas/nueva?clase=credito|debito`, pantalla 10) y la LISTA de notas de crédito de la empresa (`/compras/notas`, entrada «Notas de crédito» del menú; maqueta `compra.html`, COM-4: proveedor, tipo y número,
+ * fecha, factura que corrige, importe y «Anulada» con su motivo; solo lectura, cada fila lleva a «Notas de la factura» de la factura que corrige y de ahí se carga y se anula; sin textos nuevos), más lo que cambia en la ficha de la compra y en el detalle de la factura (el enlace «Notas de crédito», «Saldada por
  * notas» y el enlace «Pagar» oculto con neto cero). La comprueba `test/web/ficha-de-notas-de-compras.test.ts` contra el catálogo de textos y el de permisos. No crea acciones ni permisos. Previene: un botón o un texto que nadie
  * aprobó, y una ruta que se mueve sin que la ficha lo note.
  *
@@ -11,6 +12,7 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
  *  1. «Importe a pagar» es el neto del servidor (total menos notas de crédito): la nota de débito se paga aparte y NO entra (decisión del dueño Q-3, 25/11/2026; DEC-COM-010). La maqueta lo sumaba.
  *  2. Se omiten «Qué cambia al guardar» y «Bienes ya dados de alta» (sin texto aprobado; el segundo es de ACT-2) y los botones «Cargar nota de crédito/débito» van en la lista, no en el pie.
  *  3. La factura que la nota corrige viene fija de la ruta (sin selector) y una sola alícuota por nota; sumar filas pide un texto («Agregar») que nadie aprobó.
+ *  5. SUPUESTO (DEC-COM-017, a confirmar por el dueño): la lista de la empresa muestra SOLO notas de crédito (la maqueta COM-4 no dibuja la de débito) y no ofrece «Cargar nota» (sin selector de factura: la carga parte de la factura, ver 3). Revertir: bajo (solo pantalla).
  *  4. El «Pagar» del dueño (26/11/2026, fila 13): con el neto en cero el enlace no se ofrece (el servidor sigue rechazando con el genérico); solo en la ficha de la compra (N1 y N2), el único lugar donde hoy hay «Pagar».
  */
 
@@ -47,25 +49,35 @@ const DE_LA_MAQUETA: FuenteDeTexto = {
   donde:
     "Pedernal-docs 11-especificaciones/briefs/maquetas/servicios-y-bienes-de-uso.html (pantallas 9 y 10) y briefs/notas-servicios-activos/PR-NOTAS-1-notas-de-credito-y-debito-con-pagos.md; decisiones-del-dueno-2026-11.md filas 173 y 174",
 };
+const DE_LA_LISTA: FuenteDeTexto = {
+  decidio:
+    "el dueño aprobó «Notas de crédito» y «Factura que corrige» en la maqueta de compras del 09/11/2026 y la lista de notas (proveedor, tipo y número, fecha, factura que corrige, importe, «Anulada» con motivo) con su ajuste COM-4 (DDD:285); «Sin notas» y «Página siguiente» ya existían y se reusan, sin texto nuevo",
+  donde:
+    "Pedernal-docs 11-especificaciones/conceptos/compras-n3-n4-maquetas-ajuste.md (líneas 14 y 67) y 11-especificaciones/decisiones-del-dueno-2026-11.md filas 173, 174 y 285",
+};
 const USO = "apps/web/ui/plantillas/compras/notas/";
 
 export const FICHA_DE_NOTAS_DE_COMPRAS = {
   archivos: [
     "apps/web/app/s/app/(operacion)/compras/facturas/[id]/notas/page.tsx",
     "apps/web/app/s/app/(operacion)/compras/facturas/[id]/notas/nueva/page.tsx",
+    "apps/web/app/s/app/(operacion)/compras/notas/page.tsx",
     "apps/web/app/s/app/acciones-de-notas.ts",
     "apps/web/servidor/notas.ts",
     "apps/web/ui/plantillas/compras/rutas-de-compras.ts",
     "apps/web/ui/plantillas/compras/notas/FormularioDeCargarNota.cliente.tsx",
+    "apps/web/ui/plantillas/compras/notas/PantallaDeListaDeNotas.tsx",
     "apps/web/ui/plantillas/compras/notas/PantallaDeNotas.tsx",
+    "apps/web/ui/plantillas/compras/notas/modelo-de-lista-de-notas.ts",
     "apps/web/ui/plantillas/compras/notas/modelo-de-notas.ts",
     "apps/web/ui/plantillas/compras/notas/modelo-de-pedido-de-nota.ts",
     "apps/web/ui/plantillas/compras/notas/textos-de-notas.ts",
     "src/composicion/entradas-de-notas.ts",
     "src/composicion/notas-web.ts",
   ],
-  rutas: ["/compras/facturas/[id]/notas", "/compras/facturas/[id]/notas/nueva"],
+  rutas: ["/compras/notas", "/compras/facturas/[id]/notas", "/compras/facturas/[id]/notas/nueva"],
   accesos: {
+    "/compras/notas": ["notas_de_credito_de_proveedor.ver"],
     "/compras/facturas/[id]/notas": [
       "notas_de_credito_de_proveedor.ver",
       "notas_de_debito_de_proveedor.ver",
@@ -128,6 +140,18 @@ export const FICHA_DE_NOTAS_DE_COMPRAS = {
     ERROR: "compras.error.sin_permiso",
   },
   textos: {
+    "compras.factura.factura_que_corrige": {
+      usos: ["rótulo de la factura que corrige cada nota en la lista de notas de crédito"],
+      fuente: DE_LA_LISTA,
+    },
+    "fiscal.pantalla.sin_notas": {
+      usos: ["la lista de notas de crédito vacía"],
+      fuente: DE_LA_LISTA,
+    },
+    "fiscal.pantalla.listado_pagina_siguiente": {
+      usos: ["«Página siguiente» de la lista de notas de crédito"],
+      fuente: DE_LA_LISTA,
+    },
     "compras.notas.titulo": {
       usos: [`${USO}textos-de-notas.ts`, "título de «Notas de la factura»"],
       fuente: DE_LA_MAQUETA,
@@ -189,6 +213,7 @@ export const FICHA_DE_NOTAS_DE_COMPRAS = {
     "compras.factura.notas_de_credito": {
       usos: [
         "enlace de la ficha de la compra y del detalle de la factura hacia «Notas de la factura»",
+        "título de «Notas de crédito» (lista de la empresa) y su entrada del menú",
       ],
       fuente: DE_LA_MAQUETA,
     },

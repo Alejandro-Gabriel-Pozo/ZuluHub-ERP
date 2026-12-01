@@ -31,6 +31,12 @@ export type FilaDeListaDeNotas = Readonly<{
   /** Lo que dice el papel de la nota. */
   total: string;
   estado: EstadoDeComprobante;
+  /** Cómo se nombra la factura que corrige o vincula (tipo, punto de venta y número); `null` sin factura. */
+  facturaTipo: string | null;
+  facturaPuntoDeVenta: number | null;
+  facturaNumero: number | null;
+  /** El motivo con el que se anuló; `null` si está vigente. */
+  motivoDeAnulacion: string | null;
 }>;
 
 /**
@@ -73,6 +79,11 @@ export function crearRepositorioDeNotasDeCredito(
       if (filtro.sucursales !== "TODAS" && filtro.sucursales.length === 0) return [];
       let consulta = db
         .selectFrom("comprobante_de_proveedor as c")
+        .leftJoin("comprobante_de_proveedor as f", (unir) =>
+          unir
+            .onRef("f.id", "=", "c.comprobante_asociado_id")
+            .onRef("f.empresa_id", "=", "c.empresa_id"),
+        )
         .select([
           "c.id",
           "c.proveedor_id",
@@ -81,6 +92,10 @@ export function crearRepositorioDeNotasDeCredito(
           "c.punto_de_venta",
           "c.numero",
           "c.estado",
+          "c.motivo_de_anulacion",
+          "f.tipo as factura_tipo",
+          "f.punto_de_venta as factura_punto_de_venta",
+          "f.numero as factura_numero",
           sql<string>`c.fecha_negocio::text`.as("fecha_negocio"),
           sql<string>`c.total_segun_factura::text`.as("total"),
         ])
@@ -124,6 +139,10 @@ export function crearRepositorioDeNotasDeCredito(
           fechaNegocio: f.fecha_negocio,
           total: f.total,
           estado: f.estado,
+          facturaTipo: f.factura_tipo,
+          facturaPuntoDeVenta: f.factura_punto_de_venta,
+          facturaNumero: f.factura_numero,
+          motivoDeAnulacion: f.motivo_de_anulacion,
         };
       });
     },

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-017",
+  "fecha": "2026-12-01",
+  "quien": "sesión",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "La lista «Notas de crédito» del menú muestra solo notas de crédito y no ofrece «Cargar nota»: se carga desde la factura que corrige, adonde lleva cada fila.",
+  "que_cambia": "Lista de notas de crédito de toda la empresa con su factura y motivo de anulación; las de débito solo dentro de «Notas de la factura». Revertir: solapa de débito o selector de factura (solo pantalla).",
+  "donde": "src/capacidades/pantallas/ficha-de-notas-de-compras.ts (diferencia 5), apps/web/ui/navegacion/menu-filas-compras.ts, apps/web/app/s/app/(operacion)/compras/notas/page.tsx; maqueta compra.html (COM-4, DDD:285)"
+}

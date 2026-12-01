@@ -1,5 +1,6 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
+import { crearDirectorioDePartes } from "../../clientes/publico";
 import { esUuid } from "../dominio/identificadores";
 import type {
   EstadoDeDevolucion,
@@ -14,6 +15,8 @@ import { TAMANO_DE_PAGINA } from "./lectura";
  */
 
 export type EntradaDeListarDevoluciones = Readonly<{
+  /** Una sola sucursal (la de trabajo de quien pide): se cruza con su alcance, nunca lo amplía. */
+  sucursalId?: string | undefined;
   proveedorId?: string | undefined;
   estado?: string | undefined;
   /** El `siguiente` de la página anterior. */
@@ -25,6 +28,8 @@ export type DevolucionDeLista = Readonly<{
   numero: number;
   sucursalId: string;
   proveedorId: string;
+  /** El nombre del proveedor; `null` si no se puede mostrar (parte anonimizada). */
+  proveedorNombre: string | null;
   /** El nombre del motivo en la lista del sistema. */
   motivo: string;
   /** Jornada de la sucursal (`YYYY-MM-DD`). */
@@ -42,6 +47,9 @@ export type LineaDeDevolucionDeDetalle = Readonly<{
   numero: number;
   depositoId: string;
   articuloId: string;
+  productoNombre: string;
+  /** La unidad base del producto: en ella está `cantidad`. */
+  unidadId: string;
   cantidad: string;
   /** De qué línea recibida se devolvió, si se dijo. */
   recepcionId: string | null;
@@ -53,6 +61,7 @@ export type DevolucionDeDetalle = Readonly<{
   numero: number;
   sucursalId: string;
   proveedorId: string;
+  proveedorNombre: string | null;
   motivo: string;
   remitoNumero: string | null;
   remitoFecha: string | null;
@@ -63,10 +72,12 @@ export type DevolucionDeDetalle = Readonly<{
   lineas: readonly LineaDeDevolucionDeDetalle[];
 }>;
 
+const directorio = crearDirectorioDePartes();
+
 type RLectura<S> = Resultado<S, "CURSOR_INVALIDO" | "IDENTIFICADOR_INVALIDO">;
 
 /** `registrado_en` en texto de Postgres (con microsegundos y desfase) y el id, separados por `|`. */
-const FORMA_DEL_CURSOR_DE_DEVOLUCIONES =
+export const FORMA_DEL_CURSOR_DE_DEVOLUCIONES =
   /^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(?:\.\d{1,6})?[+-]\d{2}(?::\d{2})?)\|([0-9a-f-]{36})$/;
 
 const ESTADOS: readonly string[] = [
@@ -83,6 +94,9 @@ export async function listarDevolucionesDentro(
   if (entrada.proveedorId !== undefined && !esUuid(entrada.proveedorId)) {
     return err("IDENTIFICADOR_INVALIDO");
   }
+  if (entrada.sucursalId !== undefined && !esUuid(entrada.sucursalId)) {
+    return err("IDENTIFICADOR_INVALIDO");
+  }
   if (entrada.estado !== undefined && !esEstado(entrada.estado)) {
     return err("IDENTIFICADOR_INVALIDO");
   }
@@ -92,20 +106,33 @@ export async function listarDevolucionesDentro(
     if (partes === null || !esUuid(partes[2] as string)) return err("CURSOR_INVALIDO");
     despuesDe = { registradoTexto: partes[1] as string, id: partes[2] as string };
   }
+  const alcance = await tx.autorizacion.sucursalesDelActor(contexto);
+  // Una sola sucursal se cruza con el alcance: pedir una ajena da una lista vacía (indistinguible de que no haya), nunca «todas».
+  const sucursales: FiltroDeListaDeDevoluciones["sucursales"] =
+    entrada.sucursalId === undefined
+      ? alcance
+      : alcance === "TODAS" || alcance.some((s) => s === entrada.sucursalId)
+        ? [entrada.sucursalId]
+        : [];
   const filas = await tx.devolucionesAProveedor.listar(contexto.empresaId, {
-    sucursales: await tx.autorizacion.sucursalesDelActor(contexto),
+    sucursales,
     proveedorId: entrada.proveedorId ?? null,
     estado: entrada.estado ?? null,
     despuesDe,
     limite: TAMANO_DE_PAGINA + 1,
   });
-  const ultima = filas.slice(0, TAMANO_DE_PAGINA).at(-1);
+  const pagina = filas.slice(0, TAMANO_DE_PAGINA);
+  const ultima = pagina.at(-1);
+  const nombres = await directorio.nombresParaMostrar(tx, contexto.empresaId, [
+    ...new Set(pagina.map((f) => f.proveedorId)),
+  ]);
   return ok({
-    filas: filas.slice(0, TAMANO_DE_PAGINA).map((f) => ({
+    filas: pagina.map((f) => ({
       devolucionId: f.id,
       numero: f.numero,
       sucursalId: f.sucursalId,
       proveedorId: f.proveedorId,
+      proveedorNombre: nombres.get(f.proveedorId) ?? null,
       motivo: f.motivo,
       fechaNegocio: f.fechaNegocio,
       estado: f.estado,
@@ -130,11 +157,13 @@ export async function obtenerDevolucionDentro(
   const alcance = await tx.autorizacion.sucursalesDelActor(contexto);
   if (alcance !== "TODAS" && !alcance.some((s) => s === devolucion.sucursalId)) return null;
   const lineas = await tx.devolucionesAProveedor.lineasDe(empresaId, devolucion.id);
+  const nombres = await directorio.nombresParaMostrar(tx, empresaId, [devolucion.proveedorId]);
   return {
     devolucionId: devolucion.id,
     numero: devolucion.numero,
     sucursalId: devolucion.sucursalId,
     proveedorId: devolucion.proveedorId,
+    proveedorNombre: nombres.get(devolucion.proveedorId) ?? null,
     motivo: devolucion.motivo,
     remitoNumero: devolucion.remitoNumero,
     remitoFecha: devolucion.remitoFecha,
@@ -146,9 +175,20 @@ export async function obtenerDevolucionDentro(
       numero: l.numero,
       depositoId: l.depositoId,
       articuloId: l.articuloId,
+      productoNombre: l.productoNombre,
+      unidadId: l.unidadId,
       cantidad: l.cantidad,
       recepcionId: l.recepcionId,
       lineaDeRecepcion: l.lineaDeRecepcion,
     })),
   };
+}
+
+export type MotivoDeDevolucion = Readonly<{ id: string; nombre: string }>;
+
+/** Los motivos que se ofrecen al devolver: la lista del sistema de motivos de rechazo, solo los activos (la base vuelve a comprobarlo al guardar). */
+export async function motivosDeDevolucionDentro(
+  tx: TxDeConsultasDeCompras,
+): Promise<readonly MotivoDeDevolucion[]> {
+  return tx.devolucionesAProveedor.motivosActivos();
 }

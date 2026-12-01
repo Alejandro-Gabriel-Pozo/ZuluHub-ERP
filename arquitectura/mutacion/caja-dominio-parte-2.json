@@ -1,0 +1,7 @@
+{
+  "grupo": "caja (dominio, parte 2)",
+  "archivos": "src/modulos/caja/dominio/**/*.ts,src/modulos/caja/estados.ts,!src/modulos/caja/dominio/arqueo.ts,!src/modulos/caja/dominio/configuracion.ts,!src/modulos/caja/dominio/conciliacion.ts,!src/modulos/caja/dominio/movimiento.ts,!src/modulos/caja/dominio/medios.ts,!src/modulos/caja/dominio/controles-del-dia.ts,!src/modulos/caja/dominio/movimiento-de-dinero.ts,!src/modulos/caja/dominio/devolucion.ts,!src/modulos/caja/dominio/sesion.ts,!src/modulos/caja/dominio/datos-del-cobro.ts",
+  "minutos": 7.5,
+  "pruebas": "src/modulos/caja",
+  "nivel": "CRITICO"
+}

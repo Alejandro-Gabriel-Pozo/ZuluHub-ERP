@@ -291,5 +291,49 @@
   },
   "compras.orden.recibido": {
     "porDefecto": "Recibido"
+  },
+  "compras.devolucion_proveedor.titulo_lista": {
+    "porDefecto": "Devoluciones al proveedor",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/devoluciones/textos-de-devoluciones.ts",
+        "nombre": "textosDeDevoluciones"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/navegacion/menu.ts",
+        "nombre": "FILAS_DEL_MENU"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-020"
+    }
+  },
+  "compras.devolucion_proveedor.devolucion": {
+    "porDefecto": "Devolución",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/devoluciones/textos-de-devoluciones.ts",
+        "nombre": "textosDeDevoluciones"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-020"
+    }
+  },
+  "compras.devolucion_proveedor.anular_devolucion": {
+    "porDefecto": "Anular devolución",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/devoluciones/textos-de-devoluciones.ts",
+        "nombre": "textosDeDevoluciones"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-020"
+    }
   }
 }
