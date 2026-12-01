@@ -283,7 +283,7 @@ describe.skipIf(base === null)("composición web: Órdenes de compra", () => {
     esGenerico(await pedir(x, ordenId));
   });
 
-  it("anular y pedir a la vez dejan un estado consistente (o pedida o anulada, nunca las dos) y una sola auditoría de la transición ganadora", async () => {
+  it("anular y pedir a la vez dejan la orden ANULADA, con una sola anulación y como mucho un pedido (el número solo existe si se alcanzó a pedir)", async () => {
     for (let i = 0; i < RONDAS; i++) {
       const { x, m } = await mundo();
       const ordenId = idDe(await crear(x, pedido(m, x)));
@@ -297,7 +297,8 @@ describe.skipIf(base === null)("composición web: Órdenes de compra", () => {
           [ordenId],
         )
       )[0];
-      expect(["PEDIDA", "ANULADA"]).toContain(fila?.estado);
+      // Pedir y después anular, o anular y después pedir (que ya no puede): en los dos órdenes queda ANULADA, una sola anulación y, como mucho, un pedido.
+      expect(fila?.estado).toBe("ANULADA");
       const pedidas = (await c.auditoria(x.empresa, "ORDEN_DE_COMPRA_PEDIDA")).filter(
         (a) => a.entidad_id === ordenId,
       ).length;
@@ -305,7 +306,8 @@ describe.skipIf(base === null)("composición web: Órdenes de compra", () => {
         (a) => a.entidad_id === ordenId,
       ).length;
       expect(anuladas).toBe(1);
-      expect(pedidas).toBe(fila?.estado === "PEDIDA" ? 1 : 0);
+      expect(pedidas).toBeLessThanOrEqual(1);
+      expect(fila?.numero !== null).toBe(pedidas === 1);
     }
   });
 
