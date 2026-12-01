@@ -5,7 +5,7 @@
  */
 type Importe = Readonly<{ moneda: string; monto: string }>;
 
-export type ServicioParaLaPantalla = Readonly<{
+type ServicioParaLaPantalla = Readonly<{
   servicioId: string;
   numero: number;
   fechaNegocio: string;
