@@ -95,6 +95,8 @@ export type FichaDelTicketParaLaPantalla = Readonly<{
     importe: string;
   }>[];
   caja: Readonly<{ id: string; nombre: string }> | null;
+  /** La cobranza del ticket (lo que se devuelve desde la ficha); `null` si no tiene cobros. */
+  cobranzaId: string | null;
   cobros: readonly Readonly<{
     orden: number;
     medioTipo: string;
@@ -171,6 +173,7 @@ export function fichaDelTicketParaLaPantalla(
         importe: r.importe,
       })),
       caja: f.caja === null ? null : { id: f.caja.id, nombre: f.caja.nombre },
+      cobranzaId: f.cobranzaId,
       cobros: f.cobros.map((c) => ({
         orden: c.orden,
         medioTipo: c.medioTipo,

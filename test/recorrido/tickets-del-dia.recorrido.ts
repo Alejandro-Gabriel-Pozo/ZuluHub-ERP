@@ -164,6 +164,52 @@ describe.skipIf(base === null)(
       pantallaLimpia();
     });
 
+    it("devolver: desde la ficha, sin importe no manda nada; con importe y motivo y DOBLE TOQUE queda UNA devolución (un egreso y su acto), la ficha la lista y pasarse de lo cobrado se rechaza con el genérico", async () => {
+      const hoja = pagina.getByRole("dialog");
+      await pagina.getByRole("button", { name: "Devolver", exact: true }).click();
+      await hoja.getByRole("button", { name: "Devolver", exact: true }).click();
+      expect(await contar("movimiento_de_dinero")).toBe(0);
+      await hoja.getByRole("textbox", { name: "Efectivo" }).fill("300");
+      await hoja.getByRole("textbox", { name: "Motivo" }).fill("Cobro de más");
+      await sinViolacionesDeAxe();
+      await hoja.getByRole("button", { name: "Devolver", exact: true }).dblclick();
+      await pagina.getByRole("heading", { name: "Devoluciones" }).waitFor();
+      expect(await hoja.count()).toBe(0);
+      expect(await contar("movimiento_de_dinero")).toBe(1);
+      expect(await contar("movimiento_caja")).toBe(2);
+      const fila = pagina.locator("[data-devolucion]");
+      expect(await fila.count()).toBe(1);
+      expect(await fila.innerText()).toContain("$ 300,00");
+      expect(await fila.innerText()).toContain("Cobro de más");
+      // Lo cobrado fue $ 800: devolver $ 600 más pasa el tope y la base lo impide (el genérico, sin escribir nada).
+      await pagina.getByRole("button", { name: "Devolver", exact: true }).click();
+      await hoja.getByRole("textbox", { name: "Efectivo" }).fill("600");
+      await hoja.getByRole("textbox", { name: "Motivo" }).fill("Pasada");
+      await hoja.getByRole("button", { name: "Devolver", exact: true }).click();
+      await hoja.getByText("Esta acción no está permitida").waitFor();
+      expect(await contar("movimiento_de_dinero")).toBe(1);
+      await hoja.getByRole("button", { name: "Cancelar", exact: true }).click();
+      pantallaLimpia();
+    });
+
+    it("anular la devolución: pide el motivo; con motivo y DOBLE TOQUE queda una sola anulación, la ficha la marca «Anulado» y ya no ofrece anularla", async () => {
+      const hoja = pagina.getByRole("dialog");
+      await pagina.locator("[data-devolucion]").getByRole("button", { name: "Anular" }).click();
+      await hoja.getByRole("button", { name: "Anular", exact: true }).click();
+      await hoja.getByText("Escribí el motivo").waitFor();
+      await hoja.getByRole("textbox", { name: "Motivo" }).fill("Se cargó mal");
+      await hoja.getByRole("button", { name: "Anular", exact: true }).dblclick();
+      await pagina.locator("[data-devolucion]").getByText("Anulado").waitFor();
+      expect(await hoja.count()).toBe(0);
+      expect(await contar("movimiento_de_dinero")).toBe(1);
+      expect(await contar("movimiento_caja")).toBe(3);
+      expect(
+        await pagina.locator("[data-devolucion]").getByRole("button", { name: "Anular" }).count(),
+      ).toBe(0);
+      await sinViolacionesDeAxe();
+      pantallaLimpia();
+    });
+
     it("anular: motivo vacío dice «Escribí el motivo»; con motivo y DOBLE TOQUE queda una sola anulación y la ficha dice «Anulado» con el motivo y el correo; la lista lo muestra tachado", async () => {
       const hoja = pagina.getByRole("dialog");
       await pagina.getByRole("button", { name: "Anular", exact: true }).click();
