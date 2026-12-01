@@ -1,6 +1,6 @@
 -- 0119_revertir_servicio_de_sucursal: quita el servicio de la sucursal y las columnas `servicio_id` de la cuenta y el ticket, como estaban en 0118. FRENA (55000) si hay algún servicio: la tabla es de solo
 -- inserción (un servicio no se borra) y su historial no se descarta sin decisión del dueño (avisarle antes de correrla). Se corre en UNA sola transacción, con el dueño de la base (evade RLS: sin eso el
--- conteo no vería las filas de las empresas y la reversión pasaría con datos). Se puede repetir sin que cambie nada.
+-- conteo no vería las filas de las empresas y la reversión pasaría con datos). Repetirla con la migración ya revertida avisa (55000) y no cambia nada.
 --
 --     BEGIN;
 --     \i migraciones/reversiones/0119_revertir_servicio_de_sucursal.sql
