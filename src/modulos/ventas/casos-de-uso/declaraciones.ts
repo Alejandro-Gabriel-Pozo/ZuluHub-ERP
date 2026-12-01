@@ -131,7 +131,7 @@ export const DECLARACIONES = {
       regla: "YA_ESTABA",
       prueba: {
         archivo: ARCHIVO_DE_SERVICIO,
-        it: "I2: cerrar dos veces el mismo servicio es ok y no audita la segunda; nunca se reabre",
+        it: "I2: cerrar dos veces el mismo servicio es ok y no audita la segunda; nunca se reabre y el siguiente es el número 2",
       },
     },
   },
