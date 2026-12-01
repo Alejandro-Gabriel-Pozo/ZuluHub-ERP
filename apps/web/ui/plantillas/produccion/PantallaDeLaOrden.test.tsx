@@ -8,6 +8,9 @@ import { ArmazonDeOperacion } from "../sesion/ArmazonDeOperacion";
 import { armarLaOrden, type OrdenDeLaFicha } from "./modelo-de-orden";
 import { PantallaDeLaOrden } from "./PantallaDeLaOrden";
 
+// La hoja de motivo vuelve a leer la ficha tras un rechazo (`router.refresh`): fuera de la app no hay router.
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+
 /**
  * La ficha de una orden de producción y su hoja de motivo en Chromium (maqueta `produccion.html`, 09/11/2026), en el celular (390 px) y en escritorio (1280 px): axe como página sin
  * violaciones, letra de 16 px o más, controles de 48 px o más, sin desborde lateral; la abierta ofrece «Cancelar la orden» y la cerrada «Anular la orden» (solo si el modelo las ofrece);

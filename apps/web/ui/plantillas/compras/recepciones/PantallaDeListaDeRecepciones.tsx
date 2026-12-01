@@ -1,4 +1,5 @@
 import { EnlaceDeAccion } from "../../../componentes/EnlaceDeAccion";
+import { PaginaSiguiente } from "../../../patrones/PaginaSiguiente";
 import { RUTA_DE_RECIBIR } from "../rutas-de-compras";
 import {
   armarLaListaDeRecepciones,
@@ -44,11 +45,7 @@ export function PantallaDeListaDeRecepciones({
       ) : (
         <p className={estilos["suave"]}>{armada.vacio}</p>
       )}
-      {armada.paginaSiguiente === null ? null : (
-        <EnlaceDeAccion href={armada.paginaSiguiente.href} variante="secundaria">
-          {armada.paginaSiguiente.texto}
-        </EnlaceDeAccion>
-      )}
+      <PaginaSiguiente enlace={armada.paginaSiguiente} />
     </div>
   );
 }

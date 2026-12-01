@@ -29,8 +29,10 @@ export type ResultadoDeConfirmar = Readonly<
 
 export type PropsDeFormularioDeReceta = Readonly<{
   formulario: FormularioArmado;
-  /** La acción de servidor de guardar (`guardarRecetaAccion` ya ligada al producto, a la versión que se vio y a las unidades). */
-  accion: AccionDeFormulario;
+  /** La acción de servidor de guardar la receta de la CENTRAL (`guardarRecetaAccion` ya ligada al producto, a la versión que se vio y a las unidades); `null` si la persona no puede guardar la de la central. */
+  accion: AccionDeFormulario | null;
+  /** Receta propia por sucursal: la acción de guardar la PROPIA de la sucursal de trabajo (`guardarRecetaPropiaAccion` ya ligada igual); ausente si no se ofrece. */
+  accionPropia?: AccionDeFormulario | undefined;
   /** La acción de servidor que calcula la confirmación (`confirmarRecetaAccion` ya ligada igual); no guarda nada. */
   confirmar: (datos: FormData) => Promise<ResultadoDeConfirmar>;
 }>;
@@ -48,7 +50,12 @@ const hayCantidad = (valor: string): boolean => /[1-9]/.test(valor);
  * viajan como texto decimal canónico (`CampoNumero`, ADR-006). Repetir el envío no duplica: guardar el mismo contenido no crea otra versión; el botón solo ignora el segundo toque. Un rechazo
  * (otra persona guardó antes, sin permiso, merma con la perilla apagada…) sale como el genérico debajo y la persona vuelve a abrir la receta.
  */
-export function FormularioDeReceta({ formulario, accion, confirmar }: PropsDeFormularioDeReceta) {
+export function FormularioDeReceta({
+  formulario,
+  accion,
+  accionPropia,
+  confirmar,
+}: PropsDeFormularioDeReceta) {
   const { textos } = formulario;
   const [errorDeGuardar, setErrorDeGuardar] = useState<ErrorPublico | null>(null);
   const [enviando, setEnviando] = useState(false);
@@ -92,13 +99,13 @@ export function FormularioDeReceta({ formulario, accion, confirmar }: PropsDeFor
   };
 
   /** Guarda. Si sale bien, el servidor redirige a la ficha (esta pantalla se va); si no, vuelve el error ya traducido y se queda con lo escrito. */
-  const guardar = async () => {
+  const guardar = async (cual: AccionDeFormulario) => {
     if (enCurso.current) return;
     enCurso.current = true;
     setEnviando(true);
     setErrorDeGuardar(null);
     try {
-      const r = await accion(SIN_ERROR, datos());
+      const r = await cual(SIN_ERROR, datos());
       setErrorDeGuardar(r.error);
     } finally {
       enCurso.current = false;
@@ -164,14 +171,27 @@ export function FormularioDeReceta({ formulario, accion, confirmar }: PropsDeFor
           </>
         )}
         {errorDeGuardar === null ? null : <ErrorDeRespuesta error={errorDeGuardar} />}
-        <Boton
-          enviando={enviando}
-          alTocar={() => {
-            void guardar();
-          }}
-        >
-          {textos.guardarComoVersion}
-        </Boton>
+        {accion === null ? null : (
+          <Boton
+            enviando={enviando}
+            alTocar={() => {
+              void guardar(accion);
+            }}
+          >
+            {textos.guardarComoVersion}
+          </Boton>
+        )}
+        {accionPropia === undefined ? null : (
+          <Boton
+            enviando={enviando}
+            {...(accion === null ? {} : { variante: "secundaria" as const })}
+            alTocar={() => {
+              void guardar(accionPropia);
+            }}
+          >
+            {textos.guardarComoRecetaPropia}
+          </Boton>
+        )}
         <Boton
           variante="secundaria"
           deshabilitado={enviando}

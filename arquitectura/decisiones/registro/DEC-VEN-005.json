@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-005",
+  "fecha": "2026-11-30",
+  "quien": "sesión",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Devolver lo cobrado de un ticket y anular la devolución se hacen desde la ficha del ticket (hoja «Devolver»), sin fila de menú. Dos textos nuevos: «Devolver» y «Devoluciones».",
+  "que_cambia": "Una hoja nueva en la ficha del ticket sobre devolverDinero y anularDevolucion; sin migración ni permiso nuevo (DEC-VEN-004). SUPUESTO de Padre 30/11/2026: la maqueta M3 es de otra cosa. Revertir cuesta poco: capa web.",
+  "donde": "Mensaje de Padre (orquestador) a la sesión «Caja devoluciones», 30/11/2026: Camino A, entrada desde la ficha del ticket cobrado; aceptación por delegación filas 173 y 174 pendiente"
+}

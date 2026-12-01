@@ -294,6 +294,15 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "catalogo.carta.titulo",
       ],
       [
+        "portal",
+        "catalogo",
+        "carta",
+        "vidriera",
+        "vidrieras.ver",
+        "/catalogo/portal",
+        "portal.titulo",
+      ],
+      [
         "stock",
         "catalogo",
         "stock",
@@ -635,6 +644,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
     "clasificacion",
     "secciones",
     "carta-en-linea",
+    "portal",
     "stock",
     "produccion",
     "recetas",

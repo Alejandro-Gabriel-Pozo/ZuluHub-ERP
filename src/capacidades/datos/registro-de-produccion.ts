@@ -7,6 +7,8 @@ import type { DefinicionDeDato } from "./tipos-de-datos";
 
 const REQUIERE_PRODUCCION = { modulo: "produccion", estadoDeEmpresa: ["ACTIVE"] } as const;
 const HOJA_DE_MOTIVO = "apps/web/ui/plantillas/produccion/HojaDeMotivo.cliente.tsx";
+/** La prueba de la hoja común con motivo dibuja el campo con este dato (la hoja recibe el campo de quien la usa). */
+const PRUEBA_DE_LA_HOJA_CON_MOTIVO = "apps/web/ui/patrones/HojaDeAccionConMotivo.test.tsx";
 const FORMULARIO_DE_NUEVA_ORDEN =
   "apps/web/ui/plantillas/produccion/FormularioDeNuevaOrden.cliente.tsx";
 const FORMULARIO_DE_CIERRE =
@@ -26,7 +28,7 @@ export const DATOS_DE_PRODUCCION = {
           "Pedernal-docs/11-especificaciones/pantallas-de-produccion-inventario.md §4 F4 y §9 (el servidor y la base exigen el motivo al cancelar y al anular) y la fila del 15/11/2026 de decisiones-del-dueno-2026-11.md («Resueltas por el orquestador… Producción», Q1: al cancelar se pide el motivo con la misma hoja de «Anular»); maqueta `produccion.html` (hoja «Anular la orden», 09/11/2026)",
       },
     ],
-    consumidores: [HOJA_DE_MOTIVO],
+    consumidores: [HOJA_DE_MOTIVO, PRUEBA_DE_LA_HOJA_CON_MOTIVO],
     ponerPor: ["transformaciones.cancelar", "transformaciones.anular"],
     requiere: REQUIERE_PRODUCCION,
   },

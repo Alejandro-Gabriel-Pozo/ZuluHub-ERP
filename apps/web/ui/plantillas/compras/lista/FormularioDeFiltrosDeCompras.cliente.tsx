@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Boton } from "../../../componentes/Boton.cliente";
 import { Campo } from "../../../componentes/Campo";
 import { OpcionesExcluyentes } from "../../../componentes/OpcionesExcluyentes";
+import { FormularioDeFiltros } from "../../../patrones/FormularioDeFiltros";
 import type { FiltroAplicado } from "../rutas-de-compras";
 import type { OpcionDeEstado } from "./modelo-de-lista-de-compras";
 import estilos from "./FormularioDeFiltrosDeCompras.module.css";
@@ -31,7 +31,7 @@ export function FormularioDeFiltrosDeCompras({
   const [desde, setDesde] = useState(filtro.desde ?? "");
   const [hasta, setHasta] = useState(filtro.hasta ?? "");
   return (
-    <form method="get" action={accion} className={estilos["formulario"]}>
+    <FormularioDeFiltros accion={accion} aplicar={textos.aplicar}>
       <OpcionesExcluyentes
         dato="estado-de-compra-de-busqueda"
         nombre="estado"
@@ -57,9 +57,6 @@ export function FormularioDeFiltrosDeCompras({
           alCambiar={setHasta}
         />
       </div>
-      <div className={estilos["acciones"]}>
-        <Boton tipo="submit">{textos.aplicar}</Boton>
-      </div>
-    </form>
+    </FormularioDeFiltros>
   );
 }

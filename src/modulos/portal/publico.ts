@@ -9,6 +9,7 @@ export {
   crearConsultasDePortal,
   type ConsultasDePortal,
   type PortalParaAdministrar,
+  type SucursalDelPortal,
   type TxDeConsultasDePortal,
 } from "./consultas/consultas";
 export type {
@@ -21,7 +22,9 @@ export {
   TOPE_DE_BYTES_DE_LA_IMAGEN_DEL_PORTAL,
   VARIANTES_DE_PORTAL,
   imagenEntraEnElPortal,
+  textoDesdeCentesimas,
   type DatosDelPortal,
+  type EntradaDePortal,
   type EntradaDeTarjeta,
   type EntradaDeZona,
   type ErrorDePortal,

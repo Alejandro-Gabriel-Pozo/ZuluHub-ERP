@@ -56,7 +56,7 @@ describe("los textos de producción, receta y lotes", () => {
       "No se puede enviar sin conexión.",
     ]);
   });
-  it("receta: los de receta.html «Textos aprobados», sin la receta por sucursal", () => {
+  it("receta: los de receta.html «Textos aprobados», con la receta propia por sucursal (DEC-PRO-006)", () => {
     expect(Object.values(propios(["receta."]))).toEqual([
       "Recetas",
       "Sin receta",
@@ -64,6 +64,12 @@ describe("los textos de producción, receta y lotes", () => {
       "Este producto no tiene receta",
       "Versión",
       "vigente",
+      // Receta propia por sucursal: aprobados el 09/11/2026 en receta.html y aceptados por delegación (fila 173), DEC-PRO-006.
+      "Receta de la central",
+      "Receta propia de esta sucursal",
+      "Guardar como receta propia",
+      "Volver a la central",
+      "La central cambió",
       "Ingredientes",
       "Merma",
       "Bruto",

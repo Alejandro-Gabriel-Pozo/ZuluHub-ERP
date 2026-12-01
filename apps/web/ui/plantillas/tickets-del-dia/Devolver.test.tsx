@@ -1,0 +1,327 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { render } from "vitest-browser-react";
+import { page, userEvent } from "vitest/browser";
+import {
+  errorDeCodigo,
+  type Respuesta,
+} from "../../../../../src/capacidades/experiencia/respuesta";
+import { restaurarConexion, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
+import { textosDeCobrar } from "../cobrar/textos-de-cobrar";
+import { FichaDelTicket } from "./FichaDelTicket.cliente";
+import type { DevolucionAnulada, DevolucionHecha, HojaDeDevolver } from "./modelo-de-devolver";
+import type { FichaDelTicketParaLaPantalla } from "./modelo-de-tickets-del-dia";
+import { textosDeTicketsDelDia } from "./textos-de-tickets-del-dia";
+
+const router = { push: vi.fn(), refresh: vi.fn() };
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
+
+beforeEach(() => {
+  router.push.mockReset();
+  router.refresh.mockReset();
+});
+afterEach(() => {
+  restaurarConexion();
+  vi.restoreAllMocks();
+});
+
+const monto = (m: string) => ({ moneda: "ARS", monto: m });
+const UUID = "0b0b0b0b-1111-4222-8333-444444444444";
+const COBRANZA = "0b0b0b0b-1111-4222-8333-4444444444b1";
+const MEDIO_EFECTIVO = "0b0b0b0b-1111-4222-8333-4444444444e1";
+const MEDIO_TRANSFERENCIA = "0b0b0b0b-1111-4222-8333-4444444444e2";
+const CUENTA = "0b0b0b0b-1111-4222-8333-4444444444f1";
+const DEVOLUCION = "0b0b0b0b-1111-4222-8333-4444444444d1";
+const GENERICO = { ok: false, error: errorDeCodigo("CAJA_ACCION_NO_PERMITIDA") } as const;
+
+const FICHA: FichaDelTicketParaLaPantalla = {
+  ticketId: UUID,
+  numero: 14,
+  numeroDeCorreccion: 0,
+  estado: "COBRADO",
+  fechaNegocio: "2026-11-17",
+  ejemplarVigenteId: "ejemplar-1",
+  totalOriginal: monto("10000.00"),
+  totalVigente: monto("10000.00"),
+  emitidoPor: "gerente@ejemplo.com",
+  emitidoEn: "2026-11-18T00:14:00.000Z",
+  facturado: false,
+  renglones: [],
+  caja: { id: "c-1", nombre: "Caja 1" },
+  cobranzaId: COBRANZA,
+  cobros: [
+    { orden: 1, medioTipo: "EFECTIVO", cuentaDeCobro: null, importe: monto("6000.00") },
+    {
+      orden: 2,
+      medioTipo: "TRANSFERENCIA",
+      cuentaDeCobro: { id: CUENTA, nombre: "Banco Río" },
+      importe: monto("4000.00"),
+    },
+  ],
+  anulacion: null,
+  imprimible: true,
+};
+
+const HOJA: HojaDeDevolver = {
+  cobranzaId: COBRANZA,
+  lineas: [
+    {
+      medioDePagoId: MEDIO_EFECTIVO,
+      cuentaDeCobroId: null,
+      medioTipo: "EFECTIVO",
+      medioNombre: null,
+      cuentaNombre: null,
+      cobrado: monto("6000.00"),
+    },
+    {
+      medioDePagoId: MEDIO_TRANSFERENCIA,
+      cuentaDeCobroId: CUENTA,
+      medioTipo: "TRANSFERENCIA",
+      medioNombre: null,
+      cuentaNombre: "Banco Río",
+      cobrado: monto("4000.00"),
+    },
+  ],
+  yaDevuelto: monto("0.00"),
+  quedaPorDevolver: monto("10000.00"),
+  devoluciones: [],
+};
+
+const HECHA: Respuesta<DevolucionHecha> = {
+  ok: true,
+  dato: {
+    devolucionId: DEVOLUCION,
+    quedaPorDevolver: monto("7000.00"),
+    efectivoNoAlcanzaba: false,
+    yaExistia: false,
+  },
+};
+const ANULADA: Respuesta<DevolucionAnulada> = {
+  ok: true,
+  dato: { quedaPorDevolver: monto("10000.00"), yaExistia: false },
+};
+
+type Devolver = (pedido: unknown) => Promise<Respuesta<DevolucionHecha>>;
+type Anular = (pedido: unknown) => Promise<Respuesta<DevolucionAnulada>>;
+
+function armar(
+  hoja: HojaDeDevolver | null,
+  opciones: Readonly<{ devolver?: Devolver; anular?: Anular }> = {},
+) {
+  const devolver = vi.fn<Devolver>(opciones.devolver ?? (() => Promise.resolve(HECHA)));
+  const anularDevolucion = vi.fn<Anular>(opciones.anular ?? (() => Promise.resolve(ANULADA)));
+  const elemento = (fi: FichaDelTicketParaLaPantalla, h: HojaDeDevolver | null = hoja) => (
+    <FichaDelTicket
+      ficha={fi}
+      textos={textosDeTicketsDelDia()}
+      textosDeCobrar={textosDeCobrar()}
+      anular={() => Promise.resolve(GENERICO)}
+      imprimir={() => Promise.resolve(GENERICO)}
+      hojaDeDevolver={h}
+      devolver={devolver}
+      anularDevolucion={anularDevolucion}
+      esperaEntreVerificacionesMs={10}
+    />
+  );
+  return { devolver, anularDevolucion, elemento };
+}
+
+const boton = (nombre: string) => page.getByRole("button", { name: nombre, exact: true });
+
+describe("«Devolver» en la ficha del ticket", () => {
+  it("se ofrece solo en un ticket cobrado con la hoja leída; anulado, por cobrar o sin la hoja no aparece", async () => {
+    const a = armar(HOJA);
+    const { rerender } = await render(a.elemento(FICHA));
+    await expect.element(boton("Devolver")).toBeVisible();
+    await rerender(a.elemento({ ...FICHA, estado: "ANULADO", imprimible: false }));
+    expect(page.getByRole("button", { name: "Devolver", exact: true }).elements()).toHaveLength(0);
+    await rerender(a.elemento(FICHA, null));
+    expect(page.getByRole("button", { name: "Devolver", exact: true }).elements()).toHaveLength(0);
+  });
+
+  it("la hoja ofrece un importe por medio cobrado (con lo cobrado), el motivo y «Cancelar» antes que «Devolver»; es accesible", async () => {
+    await render(armar(HOJA).elemento(FICHA));
+    await userEvent.click(boton("Devolver"));
+    const hoja = page.getByRole("dialog");
+    await expect.element(hoja).toBeVisible();
+    await expect.element(hoja.getByRole("textbox", { name: "Efectivo" })).toBeVisible();
+    await expect
+      .element(hoja.getByRole("textbox", { name: "Transferencia · Banco Río" }))
+      .toBeVisible();
+    await expect.element(hoja.getByRole("textbox", { name: "Motivo" })).toBeVisible();
+    const nombres = hoja
+      .getByRole("button")
+      .elements()
+      .map((b) => b.textContent);
+    expect(nombres.indexOf("Cancelar")).toBeLessThan(nombres.indexOf("Devolver"));
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("sin ningún importe no manda nada; con importe y sin motivo pide el motivo; en cero no se manda", async () => {
+    const { devolver, elemento } = armar(HOJA);
+    await render(elemento(FICHA));
+    await userEvent.click(boton("Devolver"));
+    const hoja = page.getByRole("dialog");
+    await userEvent.click(hoja.getByRole("button", { name: "Devolver", exact: true }));
+    expect(devolver).not.toHaveBeenCalled();
+    await userEvent.fill(hoja.getByRole("textbox", { name: "Efectivo" }), "0");
+    await userEvent.click(hoja.getByRole("button", { name: "Devolver", exact: true }));
+    expect(devolver).not.toHaveBeenCalled();
+    await userEvent.fill(hoja.getByRole("textbox", { name: "Efectivo" }), "7000");
+    await userEvent.click(hoja.getByRole("button", { name: "Devolver", exact: true }));
+    await expect.element(page.getByText("Escribí el motivo")).toBeVisible();
+    expect(devolver).not.toHaveBeenCalled();
+  });
+
+  it("manda solo los medios con importe, con el motivo, y devuelto cierra la hoja y vuelve a leer la ficha", async () => {
+    const { devolver, elemento } = armar(HOJA);
+    await render(elemento(FICHA));
+    await userEvent.click(boton("Devolver"));
+    const hoja = page.getByRole("dialog");
+    await userEvent.fill(hoja.getByRole("textbox", { name: "Transferencia · Banco Río" }), "4000");
+    await userEvent.fill(hoja.getByRole("textbox", { name: "Motivo" }), "Cobro de más");
+    await userEvent.click(hoja.getByRole("button", { name: "Devolver", exact: true }));
+    await vi.waitFor(() => {
+      expect(router.refresh).toHaveBeenCalledTimes(1);
+    });
+    expect(devolver).toHaveBeenCalledTimes(1);
+    expect(devolver).toHaveBeenCalledWith(
+      expect.objectContaining({
+        cobranzaId: COBRANZA,
+        lineas: [
+          { medioDePagoId: MEDIO_TRANSFERENCIA, cuentaDeCobroId: CUENTA, importe: "4000.00" },
+        ],
+        motivo: "Cobro de más",
+        claveIdempotencia: expect.any(String) as string,
+      }),
+    );
+    expect(page.getByRole("dialog").elements()).toHaveLength(0);
+  });
+
+  it("REPETICIÓN: el doble toque manda UNA sola devolución; con el servidor lento y dos toques seguidos sigue siendo una", async () => {
+    let entregar: (r: Respuesta<DevolucionHecha>) => void = () => undefined;
+    const { devolver, elemento } = armar(HOJA, {
+      devolver: () =>
+        new Promise((resolver) => {
+          entregar = resolver;
+        }),
+    });
+    await render(elemento(FICHA));
+    await userEvent.click(boton("Devolver"));
+    const hoja = page.getByRole("dialog");
+    await userEvent.fill(hoja.getByRole("textbox", { name: "Efectivo" }), "1000");
+    await userEvent.fill(hoja.getByRole("textbox", { name: "Motivo" }), "Cobro de más");
+    const enviar = hoja.getByRole("button", { name: "Devolver", exact: true });
+    await userEvent.click(enviar);
+    await userEvent.click(enviar, { force: true }).catch(() => undefined);
+    entregar(HECHA);
+    await vi.waitFor(() => {
+      expect(router.refresh).toHaveBeenCalledTimes(1);
+    });
+    expect(devolver).toHaveBeenCalledTimes(1);
+  });
+
+  it("un rechazo (p. ej. se pasa de lo cobrado) muestra el genérico adentro de la hoja, que sigue abierta, y relee la ficha", async () => {
+    const { elemento } = armar(HOJA, { devolver: () => Promise.resolve(GENERICO) });
+    await render(elemento(FICHA));
+    await userEvent.click(boton("Devolver"));
+    const hoja = page.getByRole("dialog");
+    await userEvent.fill(hoja.getByRole("textbox", { name: "Efectivo" }), "99999");
+    await userEvent.fill(hoja.getByRole("textbox", { name: "Motivo" }), "Prueba");
+    await userEvent.click(hoja.getByRole("button", { name: "Devolver", exact: true }));
+    await expect.element(hoja.getByText("Esta acción no está permitida")).toBeVisible();
+    expect(router.refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("«Cancelar» y Escape cierran la hoja sin mandar nada", async () => {
+    const { devolver, elemento } = armar(HOJA);
+    await render(elemento(FICHA));
+    await userEvent.click(boton("Devolver"));
+    await userEvent.click(
+      page.getByRole("dialog").getByRole("button", { name: "Cancelar", exact: true }),
+    );
+    expect(page.getByRole("dialog").elements()).toHaveLength(0);
+    await userEvent.click(boton("Devolver"));
+    await userEvent.keyboard("{Escape}");
+    expect(page.getByRole("dialog").elements()).toHaveLength(0);
+    expect(devolver).not.toHaveBeenCalled();
+  });
+});
+
+describe("las devoluciones hechas y «Anular»", () => {
+  const CON_DEVOLUCIONES: HojaDeDevolver = {
+    ...HOJA,
+    yaDevuelto: monto("7000.00"),
+    quedaPorDevolver: monto("3000.00"),
+    devoluciones: [
+      {
+        devolucionId: DEVOLUCION,
+        importe: monto("7000.00"),
+        motivo: "Cobro de más",
+        registradaEn: "2026-11-18T01:00:00.000Z",
+        registradaPor: "gerente@ejemplo.com",
+        anulada: false,
+      },
+      {
+        devolucionId: "0b0b0b0b-1111-4222-8333-4444444444d2",
+        importe: monto("500.00"),
+        motivo: "Error",
+        registradaEn: "2026-11-18T00:30:00.000Z",
+        registradaPor: null,
+        anulada: true,
+      },
+    ],
+  };
+
+  it("la sección «Devoluciones» lista cada una con su importe, motivo y quién; la anulada dice «Anulado» y no ofrece «Anular»", async () => {
+    await render(armar(CON_DEVOLUCIONES).elemento(FICHA));
+    await expect.element(page.getByRole("heading", { name: "Devoluciones" })).toBeVisible();
+    const filas = document.querySelectorAll("[data-devolucion]");
+    expect(filas).toHaveLength(2);
+    expect(filas[0]?.textContent).toContain("Cobro de más");
+    expect(filas[0]?.textContent).toContain("gerente@ejemplo.com");
+    expect(filas[1]?.textContent).toContain("Anulado");
+    expect(filas[1]?.querySelectorAll("button")).toHaveLength(0);
+  });
+
+  it("sin devoluciones no se dibuja la sección", async () => {
+    await render(armar(HOJA).elemento(FICHA));
+    expect(page.getByRole("heading", { name: "Devoluciones" }).elements()).toHaveLength(0);
+  });
+
+  it("«Anular» pide el motivo; con motivo manda la devolución y, anulada, cierra la hoja y relee la ficha", async () => {
+    const { anularDevolucion, elemento } = armar(CON_DEVOLUCIONES);
+    await render(elemento(FICHA));
+    await userEvent.click(
+      document.querySelector("[data-devolucion] button") as unknown as HTMLElement,
+    );
+    const hoja = page.getByRole("dialog");
+    await userEvent.click(hoja.getByRole("button", { name: "Anular", exact: true }));
+    await expect.element(page.getByText("Escribí el motivo")).toBeVisible();
+    expect(anularDevolucion).not.toHaveBeenCalled();
+    await userEvent.fill(hoja.getByRole("textbox", { name: "Motivo" }), "Se cargó mal");
+    const anular = hoja.getByRole("button", { name: "Anular", exact: true });
+    await userEvent.click(anular);
+    await userEvent.click(anular, { force: true }).catch(() => undefined);
+    await vi.waitFor(() => {
+      expect(router.refresh).toHaveBeenCalledTimes(1);
+    });
+    expect(anularDevolucion).toHaveBeenCalledTimes(1);
+    expect(anularDevolucion).toHaveBeenCalledWith(
+      expect.objectContaining({ devolucionId: DEVOLUCION, motivo: "Se cargó mal" }),
+    );
+    expect(page.getByRole("dialog").elements()).toHaveLength(0);
+  });
+
+  it("anular rechazado (otra persona ya la anuló) muestra el genérico adentro y relee la ficha", async () => {
+    const { elemento } = armar(CON_DEVOLUCIONES, { anular: () => Promise.resolve(GENERICO) });
+    await render(elemento(FICHA));
+    await userEvent.click(
+      document.querySelector("[data-devolucion] button") as unknown as HTMLElement,
+    );
+    const hoja = page.getByRole("dialog");
+    await userEvent.fill(hoja.getByRole("textbox", { name: "Motivo" }), "Se cargó mal");
+    await userEvent.click(hoja.getByRole("button", { name: "Anular", exact: true }));
+    await expect.element(hoja.getByText("Esta acción no está permitida")).toBeVisible();
+    expect(router.refresh).toHaveBeenCalledTimes(1);
+  });
+});

@@ -19,6 +19,8 @@ export type TextosDeTicketsDelDia = Readonly<{
   volver: string;
   imprimirTicket: string;
   anular: string;
+  devolver: string;
+  devoluciones: string;
   noPermitido: string;
 }>;
 
@@ -36,6 +38,8 @@ export function textosDeTicketsDelDia(): TextosDeTicketsDelDia {
     volver: texto({}, "ventas.ticket.volver"),
     imprimirTicket: texto({}, "ventas.ticket.imprimir_ticket"),
     anular: texto({}, "ventas.ticket.anular"),
+    devolver: texto({}, "ventas.ticket.devolver"),
+    devoluciones: texto({}, "ventas.ticket.devoluciones"),
     noPermitido: texto({}, "ventas.error.accion_no_permitida"),
   };
 }

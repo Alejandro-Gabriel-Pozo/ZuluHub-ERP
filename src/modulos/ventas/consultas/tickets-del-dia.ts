@@ -203,6 +203,8 @@ export type FichaDelTicketDelDia = Readonly<{
   /** Lo que se vendió: los del ejemplar vigente o, si el ticket está anulado, los del ORIGINAL (DDD:293, punto 5). */
   renglones: readonly RenglonParaFacturar[];
   caja: Readonly<{ id: string; nombre: string }> | null;
+  /** La cobranza del ticket (el origen que se devuelve en caja); `null` si no tiene cobros (por cobrar, cortesía). */
+  cobranzaId: string | null;
   cobros: readonly CobroDeLaFicha[];
   anulacion: Readonly<{ motivo: string; hechaPor: string; hechaEn: string }> | null;
   /** false si está ANULADO o es de CORTESÍA (la misma regla que el papel del ticket). */
@@ -282,6 +284,7 @@ export async function fichaDelTicketDelDia(
     facturado: facturados.valor.has(t.id),
     renglones: t.estado === "ANULADO" ? ficha.renglonesDelOriginal : ficha.renglonesDelVigente,
     caja,
+    cobranzaId: ficha.cobranza === null ? null : ficha.cobranza.id,
     cobros,
     imprimible: esImprimible(t.estado),
     ...conCliente(clientes.get(t.id)),
