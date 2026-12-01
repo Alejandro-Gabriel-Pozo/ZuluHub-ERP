@@ -93,7 +93,14 @@ describe.skipIf(base === null)("lectura pública del portal (0078 y 0083)", () =
     ]);
     expect(p?.tarjetas[0]?.telefono).toBe("1155550000");
     expect(p?.zonas).toEqual([
-      { x: "10.00", y: "10.00", ancho: "20.00", alto: "20.00", codigoDeCarta: m.carta1.codigo },
+      {
+        nombre: "Casa central",
+        x: "10.00",
+        y: "10.00",
+        ancho: "20.00",
+        alto: "20.00",
+        codigoDeCarta: m.carta1.codigo,
+      },
     ]);
   });
 

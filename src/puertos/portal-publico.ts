@@ -19,6 +19,8 @@ export type TarjetaPublicada = Readonly<{
 
 /** Porcentajes de la imagen con dos decimales, como texto decimal. */
 export type ZonaPublicada = Readonly<{
+  /** El nombre de la carta a la que lleva (para «Ver la carta de …»). */
+  nombre: string;
   x: string;
   y: string;
   ancho: string;

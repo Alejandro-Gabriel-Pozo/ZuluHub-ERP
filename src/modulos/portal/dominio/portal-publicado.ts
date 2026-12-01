@@ -77,6 +77,7 @@ export function armarPortalPublicado(
       if (!z.visible || carta === undefined) return [];
       return [
         {
+          nombre: carta.nombre,
           x: textoDesdeCentesimas(z.x),
           y: textoDesdeCentesimas(z.y),
           ancho: textoDesdeCentesimas(z.ancho),

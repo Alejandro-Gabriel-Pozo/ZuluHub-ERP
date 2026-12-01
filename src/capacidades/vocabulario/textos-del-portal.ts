@@ -65,4 +65,49 @@ export const TEXTOS_DEL_PORTAL = {
     fuente: FUENTE,
   },
   "portal.vista_previa": { porDefecto: "Vista previa", usos: ["DE_FICHA"], fuente: FUENTE },
+  "portal.ver_la_carta": {
+    porDefecto: "Ver la carta de {nombre}",
+    marcadores: ["nombre"],
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/servidor/portal-publico.ts",
+        nombre: "portalParaLaPantalla",
+      },
+    ],
+    fuente: FUENTE,
+  },
+  "portal.volver": {
+    porDefecto: "← PORTAL",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/servidor/portal-publico.ts",
+        nombre: "portalParaLaPantalla",
+      },
+    ],
+    fuente: FUENTE,
+  },
+  "portal.linea_por_defecto": {
+    porDefecto: "Nuestros restaurantes",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/servidor/portal-publico.ts",
+        nombre: "portalParaLaPantalla",
+      },
+    ],
+    fuente: FUENTE,
+  },
+  "portal.titulo_por_defecto": {
+    porDefecto: "Hacé clic en el restaurante",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/servidor/portal-publico.ts",
+        nombre: "portalParaLaPantalla",
+      },
+    ],
+    fuente: FUENTE,
+  },
 } as const;
