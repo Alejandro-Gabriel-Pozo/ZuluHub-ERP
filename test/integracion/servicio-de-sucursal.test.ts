@@ -1,5 +1,4 @@
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
-import type { Transacciones } from "../../src/puertos/transacciones";
 import { crearServicioAbierto, type TxDeConsultasDeVentas } from "../../src/modulos/ventas/publico";
 import { montarSalon, type MundoDeSalon } from "./salon-apoyo";
 import { nuevoId, valorDe, type EscenarioDeVentas } from "./ventas-apoyo";
@@ -58,7 +57,7 @@ describe.skipIf(base === null)("servicio de la sucursal", () => {
     contexto = e.gerente,
   ) =>
     crearServicioAbierto({
-      transacciones: m.entorno as unknown as Transacciones<TxDeConsultasDeVentas>,
+      transacciones: m.entorno,
       reglas: m.reglas,
     }).servicioAbierto(contexto, { sucursalId: sucursal });
 

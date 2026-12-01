@@ -92,7 +92,7 @@ describe.skipIf(base === null)("migración 0119: el servicio de la sucursal (SQL
 
   it("a lo sumo UN servicio abierto por sucursal (servicio_un_abierto_uk); cerrado el primero entra el segundo; otra sucursal no choca", async () => {
     await conAppDe(b(), m, async (s) => {
-      const primero = idDe(await abrir(s));
+      acepta(await abrir(s));
       const segundo = await abrir(s, { numero: 2 });
       expect(!segundo.ok && segundo.restriccion).toBe("servicio_un_abierto_uk");
     });
