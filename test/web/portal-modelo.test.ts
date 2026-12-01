@@ -96,6 +96,11 @@ describe("armarElPortal", () => {
       visibleInicial: false,
       quitar: "Quitar",
       volverAMostrar: "Volver a mostrar",
+      direccion: {
+        etiqueta: "Dirección del logo",
+        valorInicial: "",
+        direccionNoSirve: "La dirección no sirve",
+      },
     });
     expect(f.imagen.valorInicial).toBe(PORTAL.imagen);
     expect(f.imagen.etiqueta).toBe("Dirección de la imagen");

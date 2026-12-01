@@ -20,6 +20,10 @@ const base = inject("baseDePruebas");
 const HOST = "portal.imagenes.localhost";
 const IMAGEN = "/demo/image/upload/c_limit,w_1600,h_1600,f_webp,q_80/v1700000000/portal/fondo.jpg";
 const FOTO = "/demo/image/upload/c_fill,ar_4:3,w_480,f_webp,q_80/v1700000001/portal/foto.jpg";
+const LOGO_DE_LA_EMPRESA =
+  "/demo/image/upload/c_limit,w_240,h_240,f_webp,q_80/v1700000005/empresa/h.png";
+const LOGO_DE_LA_CARTA =
+  "/demo/image/upload/c_limit,w_240,h_240,f_webp,q_80/v1700000009/logos/sucursal.png";
 
 describe.skipIf(base === null)("recorrido de las imágenes del portal público", () => {
   let proveedor: ProveedorDeImagenesSimulado;
@@ -45,6 +49,8 @@ describe.skipIf(base === null)("recorrido de las imágenes del portal público",
     proveedor = await levantarProveedorDeImagenesSimulado();
     proveedor.servir(IMAGEN);
     proveedor.servir(FOTO);
+    proveedor.servir(LOGO_DE_LA_EMPRESA);
+    proveedor.servir(LOGO_DE_LA_CARTA);
     mundo = await armarMundoDelRecorrido(base, {
       modulosAdicionales: ["catalogo", "vidriera"],
       perillas: { vidriera_por_qr: { tipo: "INTERRUPTOR", encendida: true } },
@@ -70,14 +76,20 @@ describe.skipIf(base === null)("recorrido de las imágenes del portal público",
       )
     ).rows[0]?.persona_id as string;
     empresaCuenta = await cuentaDeImagenDeBase(dueno, mundo.empresa, persona, "demo");
-    codigoDeLaCarta = (
-      await cartaDeBase(dueno, mundo.empresa, sucursal, { nombre: "Casa central" })
-    ).codigo;
+    const carta = await cartaDeBase(dueno, mundo.empresa, sucursal, { nombre: "Casa central" });
+    codigoDeLaCarta = carta.codigo;
+    // La identidad propia de esa sucursal: su color y su logo (la carta ya los guarda).
+    await dueno.query(
+      `update carta_publica set color_propio = '#4b2e83', logo_proveedor = 'CLOUDINARY', logo_cuenta = 'demo', logo_id_publico = 'logos/sucursal',
+         logo_version = '1700000009', logo_extension = 'png' where id = $1`,
+      [carta.id],
+    );
     codigoDelPortal = randomBytes(16).toString("base64url");
     const portal = (
       await dueno.query<{ id: string }>(
-        `insert into portal_de_empresa (empresa_id, codigo, variante, imagen_proveedor, imagen_cuenta, imagen_id_publico, imagen_version, imagen_extension)
-         values ($1, $2, 'B', 'CLOUDINARY', 'demo', 'portal/fondo', '1700000000', 'jpg') returning id`,
+        `insert into portal_de_empresa (empresa_id, codigo, variante, imagen_proveedor, imagen_cuenta, imagen_id_publico, imagen_version, imagen_extension,
+           logo_proveedor, logo_cuenta, logo_id_publico, logo_version, logo_extension)
+         values ($1, $2, 'B', 'CLOUDINARY', 'demo', 'portal/fondo', '1700000000', 'jpg', 'CLOUDINARY', 'demo', 'empresa/h', '1700000005', 'png') returning id`,
         [mundo.empresa, codigoDelPortal],
       )
     ).rows[0]?.id as string;
@@ -152,6 +164,42 @@ describe.skipIf(base === null)("recorrido de las imágenes del portal público",
     expect(vigilante.tomar()).toEqual([]);
   });
 
+  it("el encabezado lleva el logo de la empresa y la tarjeta de cada sucursal el arco con SU color y SU logo, todo servido desde nuestro dominio", async () => {
+    await pagina.goto(url(`/portal/${codigoDelPortal}`));
+    const logoDeLaEmpresa = pagina.locator(
+      `img[src='/portal/${codigoDelPortal}/logo/1700000005.webp']`,
+    );
+    await logoDeLaEmpresa.waitFor();
+    const logoDeLaSucursal = pagina.locator(`img[src='/${codigoDeLaCarta}/logo/1700000009.webp']`);
+    await logoDeLaSucursal.waitFor();
+    await pagina.waitForLoadState("networkidle");
+    for (const sel of [
+      `img[src='/portal/${codigoDelPortal}/logo/1700000005.webp']`,
+      `img[src='/${codigoDeLaCarta}/logo/1700000009.webp']`,
+    ]) {
+      expect(await pagina.evaluate(`(() => document.querySelector("${sel}").naturalWidth)()`)).toBe(
+        120,
+      );
+    }
+    // El arco de la tarjeta lleva el color propio de la sucursal (púrpura), puesto por la hoja de estilo con nonce (la CSP no deja `style` en línea).
+    const arco = await pagina.evaluate(
+      `(() => { const li = document.querySelector("li[class*='pt0']"); return getComputedStyle(li).borderLeftColor; })()`,
+    );
+    expect(arco).toBe("rgb(75, 46, 131)");
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("el logo de la empresa servido: image/webp validada; versión que no es la guardada, 404 sin viaje al proveedor; el logo de la carta sigue por su propia ruta", async () => {
+    const r = await pedir(`/portal/${codigoDelPortal}/logo/1700000005.webp`);
+    expect(r.status()).toBe(200);
+    expect(r.headers()["content-type"]).toBe("image/webp");
+    const antes = proveedor.pedidos.length;
+    const mala = await pedir(`/portal/${codigoDelPortal}/logo/1699999999.webp`);
+    expect(mala.status()).toBe(404);
+    expect(proveedor.pedidos).toHaveLength(antes);
+    expect((await pedir(`/${codigoDeLaCarta}/logo/1700000009.webp`)).status()).toBe(200);
+  });
+
   it("la imagen servida es image/webp validada y al proveedor salió un viaje por imagen (la memoria evita el resto)", async () => {
     const respuesta = await pedir(`/portal/${codigoDelPortal}/imagen/1700000000.webp`);
     expect(respuesta.status()).toBe(200);
@@ -160,7 +208,9 @@ describe.skipIf(base === null)("recorrido de las imágenes del portal público",
     expect(respuesta.headers()["set-cookie"]).toBeUndefined();
     const cuerpo = await respuesta.body();
     expect(cuerpo.subarray(0, 4).toString("latin1")).toBe("RIFF");
-    expect(proveedor.pedidos.map((p) => p.ruta).sort()).toEqual([FOTO, IMAGEN].sort());
+    expect(proveedor.pedidos.map((p) => p.ruta).sort()).toEqual(
+      [FOTO, IMAGEN, LOGO_DE_LA_EMPRESA, LOGO_DE_LA_CARTA].sort(),
+    );
     expect(proveedor.pedidos.every((p) => p.hostDelProveedor === "res.cloudinary.com")).toBe(true);
   });
 

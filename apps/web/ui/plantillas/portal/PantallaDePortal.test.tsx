@@ -184,6 +184,37 @@ describe("PantallaDePortal", () => {
     await expect.element(page.getByRole("button", { name: "Quitar" }).first()).toBeDisabled();
   });
 
+  describe("el logo de la empresa", () => {
+    const LOGO =
+      "https://res.cloudinary.com/bk64dbfb/image/upload/v1786632558/copy_of_descarga_oem0dn.png";
+
+    it("muestra la dirección guardada, avisa si no sirve y apaga «Guardar» hasta corregirla", async () => {
+      await render(pantalla({ ...PORTAL, variante: "A", imagen: null, logo: LOGO }));
+      const campo = page.getByLabelText("Dirección del logo");
+      await expect.element(campo).toHaveValue(LOGO);
+      await userEvent.fill(campo, "https://ejemplo.com/logo.png");
+      await expect.element(page.getByText("La dirección no sirve")).toBeVisible();
+      await expect.element(page.getByRole("button", { name: "Guardar" })).toBeDisabled();
+      await userEvent.fill(campo, "");
+      await expect.element(page.getByRole("button", { name: "Guardar" })).toBeEnabled();
+    });
+
+    it("«Guardar» manda la dirección del logo tal como quedó (vacía la quita)", async () => {
+      const envios: FormData[] = [];
+      const guardar: AccionDeFormulario = (_p, datos) => {
+        envios.push(datos);
+        return Promise.resolve({ error: null });
+      };
+      await render(
+        pantalla({ ...PORTAL, variante: "A", imagen: null }, { guardar: true }, guardar),
+      );
+      await userEvent.fill(page.getByLabelText("Dirección del logo"), LOGO);
+      await userEvent.click(page.getByRole("button", { name: "Guardar" }));
+      await vi.waitFor(() => expect(envios).toHaveLength(1));
+      expect(envios[0]?.get("logo")).toBe(LOGO);
+    });
+  });
+
   describe("las sucursales", () => {
     it("axe, tamaños y sin desborde con la A y con la B, y las filas sin carta en línea solo dicen «Fuera de línea»", async () => {
       for (const variante of ["A", "B"]) {

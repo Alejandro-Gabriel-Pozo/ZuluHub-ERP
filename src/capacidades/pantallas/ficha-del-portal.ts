@@ -102,6 +102,7 @@ export const FICHA_DEL_PORTAL = {
     "portal.arriba": { usos: [USO_EDITOR], fuente: DE_LA_MAQUETA },
     "portal.ancho": { usos: [USO_EDITOR], fuente: DE_LA_MAQUETA },
     "portal.alto": { usos: [USO_EDITOR], fuente: DE_LA_MAQUETA },
+    "portal.logo_direccion": { usos: [USO], fuente: DE_LA_MAQUETA },
     "portal.vista_previa": { usos: ["título de la vista previa"], fuente: DE_LA_MAQUETA },
     "usuarios.campo.sucursales": { usos: ["leyenda de las sucursales"], fuente: YA_APROBADO },
     "catalogo.dato.nombre": { usos: [USO_EDITOR], fuente: YA_APROBADO },
