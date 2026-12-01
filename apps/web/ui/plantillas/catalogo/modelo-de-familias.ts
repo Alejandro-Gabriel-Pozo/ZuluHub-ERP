@@ -15,6 +15,9 @@ export const RUTA_DE_FAMILIAS = "/catalogo/familias";
 /** La ficha de una familia y la pantalla de agregarle un producto: la dirección de cada una. */
 export const rutaDeLaFamilia = (id: string): string => `${RUTA_DE_FAMILIAS}/${id}`;
 export const rutaDeAgregarAFamilia = (id: string): string => `${rutaDeLaFamilia(id)}/agregar`;
+/** «Nueva familia» y el nombre de una familia (el mismo formulario del alta y de «Renombrar»). */
+const RUTA_DE_LA_FAMILIA_NUEVA = `${RUTA_DE_FAMILIAS}/nueva`;
+export const rutaDelNombreDeLaFamilia = (id: string): string => `${rutaDeLaFamilia(id)}/nombre`;
 
 /** Una familia como la entrega el servidor (`src/composicion/familias-web.ts`, que la interfaz no importa: las apps entran por `apps/web/servidor`). Misma forma, declarada acá por lo que la pantalla usa. */
 export type FamiliaParaLaPantalla = Readonly<{
@@ -62,4 +65,14 @@ export function armarLaListaDeFamilias(
     version: f.version,
     puede: puedeEditar,
   }));
+}
+
+/** «Nueva familia» (al final de la lista, como en «Secciones»): `null` si la persona no puede editar productos (la ayuda; el guard decide). */
+export function armarElEnlaceDeNuevaFamilia(
+  puedeEditar: boolean,
+  d: DiccionarioResuelto = {},
+): Readonly<{ href: string; texto: string }> | null {
+  return puedeEditar
+    ? { href: RUTA_DE_LA_FAMILIA_NUEVA, texto: texto(d, "catalogo.familia.nueva") }
+    : null;
 }

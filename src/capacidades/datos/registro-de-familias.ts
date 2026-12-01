@@ -8,6 +8,8 @@ import type { DefinicionDeDato, Proposito } from "./tipos-de-datos";
 const REQUIERE_CATALOGO = { modulo: "catalogo", estadoDeEmpresa: ["ACTIVE"] } as const;
 const INTERRUPTORES_DE_FAMILIA =
   "apps/web/ui/plantillas/catalogo/FormularioDeInterruptoresDeFamilia.cliente.tsx";
+const FORMULARIO_DE_NOMBRE_DE_FAMILIA =
+  "apps/web/ui/plantillas/catalogo/FormularioDeNombreDeFamilia.cliente.tsx";
 const FAMILIA_PROPOSITO = (para: string): Proposito => ({
   para,
   fuente:
@@ -15,6 +17,18 @@ const FAMILIA_PROPOSITO = (para: string): Proposito => ({
 });
 
 export const DATOS_DE_FAMILIAS = {
+  "nombre-de-familia": {
+    // La regla del nombre es la MISMA que la del nombre de un producto (`nombreDeFamiliaDesdeTexto` la reusa): largo y conjunto permitido viven ahí, una sola vez; la pantalla no escribe ningún número.
+    ficha: "src/primitivas/texto/nombre-de-producto.ts",
+    propositos: [
+      FAMILIA_PROPOSITO(
+        "Nombre de una familia de productos, al crearla («Nueva familia») y al renombrarla: la regla del nombre de un producto, único por empresa sin distinguir mayúsculas.",
+      ),
+    ],
+    consumidores: [FORMULARIO_DE_NOMBRE_DE_FAMILIA],
+    ponerPor: ["productos.editar"],
+    requiere: REQUIERE_CATALOGO,
+  },
   "agrupar-familia-en-carta": {
     ficha: "src/modulos/catalogo/casos-de-uso/familias.ts",
     propositos: [

@@ -37,6 +37,18 @@
     "tickets.corregir": {
       "capacidad": null,
       "efecto": "COMPLETA_CIERRA"
+    },
+    "servicio.ver": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
+    "servicio.abrir": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "servicio.cerrar": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
     }
   }
 }

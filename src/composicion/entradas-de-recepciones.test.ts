@@ -26,6 +26,7 @@ describe("entradaDeRegistrarRecepcion: lista de permitidos y SIN precio", () => 
         clave: OTRO,
         proveedorId: ID,
         remito: null,
+        contraOrden: [],
         renglones: [
           {
             productoId: ID,
@@ -40,6 +41,24 @@ describe("entradaDeRegistrarRecepcion: lista de permitidos y SIN precio", () => 
         ],
       },
     });
+  });
+
+  it("contra una orden: toma la línea de la recepción, la orden y su línea; la confirmación de pasarse nunca viaja", () => {
+    const vinculo = { linea: 1, ordenId: OTRO, lineaDeOrden: 3 };
+    expect(entradaDeRegistrarRecepcion(registrar({ contraOrden: [vinculo] }))).toMatchObject({
+      ok: true,
+      valor: { contraOrden: [{ ...vinculo, confirmoExceso: false }] },
+    });
+    for (const malo of [
+      { ...vinculo, confirmoExceso: true },
+      { ...vinculo, linea: 0 },
+      { ...vinculo, lineaDeOrden: 0 },
+      { ...vinculo, linea: 1.5 },
+      { ...vinculo, ordenId: "no" },
+      { ...vinculo, empresaId: ID },
+    ]) {
+      expect(entradaDeRegistrarRecepcion(registrar({ contraOrden: [malo] })).ok).toBe(false);
+    }
   });
 
   it("un precio, un «precio por», una unidad de precio o un campo inventado NO se ignoran: el pedido es inválido", () => {

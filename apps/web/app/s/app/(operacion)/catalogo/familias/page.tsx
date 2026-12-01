@@ -2,7 +2,10 @@ import { pantallaDeOperacion } from "../../../../../../pantallas/operacion";
 import { cargarLasFamilias } from "../../../../../../servidor/familias";
 import { puedeEditarProductos } from "../../../../../../servidor/ofertas-de-catalogo";
 import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
-import { armarLaListaDeFamilias } from "../../../../../../ui/plantillas/catalogo/modelo-de-familias";
+import {
+  armarElEnlaceDeNuevaFamilia,
+  armarLaListaDeFamilias,
+} from "../../../../../../ui/plantillas/catalogo/modelo-de-familias";
 import { PantallaDeListaDeFamilias } from "../../../../../../ui/plantillas/catalogo/PantallaDeListaDeFamilias";
 import { cambiarElEstadoDeLaFamiliaAccion } from "../../../acciones-de-familias";
 
@@ -13,7 +16,8 @@ export default async function PaginaDeFamilias() {
   return pantallaDeOperacion({ titulo: "catalogo.familia.titulo" }, async ({ contexto }) => {
     const familias = await cargarLasFamilias(contexto);
     if (!familias.ok) return <ErrorDelDetalle error={familias.error} />;
-    const filas = armarLaListaDeFamilias(familias.dato, await puedeEditarProductos(contexto));
+    const puedeEditar = await puedeEditarProductos(contexto);
+    const filas = armarLaListaDeFamilias(familias.dato, puedeEditar);
     return (
       <PantallaDeListaDeFamilias
         filas={filas}
@@ -23,6 +27,7 @@ export default async function PaginaDeFamilias() {
             cambiarElEstadoDeLaFamiliaAccion.bind(null, f.id, f.version, f.activaPedida),
           ]),
         )}
+        nueva={armarElEnlaceDeNuevaFamilia(puedeEditar)}
       />
     );
   });

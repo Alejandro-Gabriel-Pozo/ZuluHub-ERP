@@ -304,6 +304,7 @@ describe("los controles", () => {
           anulacionesDeLaJornada: vacio,
           correccionesDeLaJornada: vacio,
         },
+        servicios: { abiertoDeLaSucursal: () => Promise.resolve(null) },
       },
       { empresaId: "e", sucursalId: "s", fechaDeNegocio: "2026-11-09" } as never,
     );

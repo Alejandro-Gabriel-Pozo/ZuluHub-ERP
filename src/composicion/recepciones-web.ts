@@ -202,6 +202,7 @@ export function registrarLaRecepcion(
         proveedorId: entrada.proveedorId,
         remito: entrada.remito,
         renglones: entrada.renglones,
+        contraOrden: entrada.contraOrden,
       }),
     (salida) => ({ recepcionId: salida.recepcionId, yaExistia: salida.yaExistia }),
   );
