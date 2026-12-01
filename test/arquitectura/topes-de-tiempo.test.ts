@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { TOPE_DE_PRUEBAS_LARGAS_MS, topeDeLaPrueba } from "../integracion/topes";
 
 /**
- * Una prueba que recorre archivos no puede quedar con el tope por defecto de vitest (5 s): con los runners saturados `menu-por-areas > ningún archivo de apps/web la nombra` tardó 5.054 y
+ * Una prueba que recorre archivos no puede quedar con el tope por defecto de vitest (5 s): con los runners saturados `menu-por-areas > ningún archivo de la web la nombra` tardó 5.054 y
  * 5.307 ms y bloqueó merges (01/12/2026). El tope vive en `test/integracion/topes.ts`; esto lo comprueba sobre las pruebas reales y con violaciones inyectadas.
  */
 const RAIZ = join(import.meta.dirname, "../..");

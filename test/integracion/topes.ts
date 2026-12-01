@@ -9,7 +9,7 @@ import { expect, vi } from "vitest";
  *  - las de integración: crear una base aparte, migrarla o encadenar carreras con reintentos (visto en `identidad-concurrencia`, `concurrencia`, `catalogo`, `autorizacion`,
  *    `plataforma-auditoria-idempotencia`);
  *  - las que RECORREN ARCHIVOS (`test/arquitectura/**` y cualquier prueba que lista el repositorio o lanza un proceso: `globSync`, `readdirSync`, `execFileSync`…): su duración
- *    depende del disco y de la cola de la máquina (visto el 01/12/2026: `menu-por-areas > ningún archivo de apps/web la nombra` con 5.054 y 5.307 ms contra el tope de 5.000 hizo
+ *    depende del disco y de la cola de la máquina (visto el 01/12/2026: `menu-por-areas > ningún archivo de la web la nombra` con 5.054 y 5.307 ms contra el tope de 5.000 hizo
  *    fallar el CI de `main` y dos veces `compat-con-main`, requerido para mergear; la misma clase que `pruebas-sin-azar`).
  * Un colgado real (una transacción que no termina, un bloqueo que no se libera, un recorrido que no termina) sigue haciendo fallar la prueba, solo que a los 60 s. Las pruebas
  * unitarias que no recorren nada conservan sus topes cortos. Un archivo que necesite más lo sube con su propio `vi.setConfig`. La decisión es esta función y la prueba que
