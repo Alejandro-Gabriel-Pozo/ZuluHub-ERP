@@ -1,0 +1,7 @@
+{
+  "grupo": "compras (dominio, parte 1)",
+  "archivos": "src/modulos/compras/dominio/comprobante.ts,src/modulos/compras/dominio/pago.ts,src/modulos/compras/dominio/correccion.ts,src/modulos/compras/dominio/factura.ts,src/modulos/compras/dominio/registrar-compra.ts,src/modulos/compras/dominio/devolucion.ts,src/modulos/compras/dominio/orden-de-compra.ts",
+  "minutos": 14.1,
+  "pruebas": "src/modulos/compras",
+  "nivel": "CRITICO"
+}

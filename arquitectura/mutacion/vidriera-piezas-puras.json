@@ -1,7 +1,7 @@
 {
   "grupo": "vidriera (piezas puras)",
   "archivos": "src/capacidades/experiencia/vidriera/**/*.ts",
-  "minutos": 5.4,
+  "minutos": 13.2,
   "pruebas": "src/capacidades/experiencia/vidriera",
   "nivel": "CRITICO"
 }
