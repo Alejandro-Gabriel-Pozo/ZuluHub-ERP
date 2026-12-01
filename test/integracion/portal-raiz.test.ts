@@ -1,8 +1,10 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { Kysely, PostgresDialect, sql, type KyselyPlugin } from "kysely";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { aplicarMigraciones } from "../../src/adaptadores/postgres/migraciones";
+import { crearLecturaPublicaDePortales } from "../../src/modulos/portal/publico";
 import { valorDe } from "./catalogo-apoyo";
 import type { BaseDePruebas } from "./global";
 import {
@@ -145,6 +147,108 @@ describe.skipIf(base === null)("la raíz del host como portal (0122)", () => {
         comoPublicoDelHost({ "app.marca_del_host": marcaId }, sentencia),
         sentencia,
       ).rejects.toMatchObject({ code: "42501" });
+    }
+  });
+
+  it("la lectura por CÓDIGO sigue igual con y sin las variables de host, con las dos juntas no hay recursión de políticas, y la basura (no uuid) no ve nada ni da error", async () => {
+    const m = await conPortal();
+    const marcaId = hostDeLaMarca().marcaId;
+    // Con el código (como el lector) y con las variables de host a la vez: tenant, empresa y portal se leen sin «infinite recursion».
+    const ambas = {
+      "app.codigo_de_portal": m.codigo,
+      "app.marca_del_host": marcaId,
+      "app.empresa_del_host": m.e.empresa,
+    };
+    for (const tabla of ["portal_de_empresa", "empresa", "tenant"]) {
+      await expect(
+        comoPublicoDelHost(ambas, `select 1 from ${tabla}`),
+        tabla,
+      ).resolves.toBeDefined();
+      await expect(
+        comoPublicoDelHost({ "app.codigo_de_portal": m.codigo }, `select 1 from ${tabla}`),
+        tabla,
+      ).resolves.toBeDefined();
+    }
+    // La lectura por código es la misma con y sin variables de host.
+    const sinHost = await c.portalPublico.porCodigo(hostDeLaMarca(), m.codigo);
+    expect(sinHost).not.toBeNull();
+    expect(await c.portalPublico.porCodigo(hostDeLaMarca(), m.codigo)).toEqual(sinHost);
+    // La basura en cualquiera de las cuatro variables: cero filas y ningún error (se compara como texto, no se castea a uuid).
+    for (const clave of [
+      "app.marca_del_host",
+      "app.tenants_del_host",
+      "app.empresas_del_host",
+      "app.empresa_del_host",
+    ]) {
+      for (const tabla of ["portal_de_empresa", "empresa", "tenant"]) {
+        expect(
+          await comoPublicoDelHost({ [clave]: "no-es-un-uuid,';--" }, `select 1 from ${tabla}`),
+          `${clave} ${tabla}`,
+        ).toEqual([]);
+      }
+    }
+  });
+
+  it("las variables viven solo en la transacción: en una conexión REUSADA la lectura siguiente, sin variables, no ve nada; y si el encadenado falla a la mitad, el `finally` las deja vacías", async () => {
+    const marcaId = hostDeLaMarca().marcaId;
+    const cliente = new pg.Client({ connectionString: c.propia.base.publico });
+    await cliente.connect();
+    try {
+      await cliente.query("begin");
+      await cliente.query("select set_config('app.marca_del_host', $1, true)", [marcaId]);
+      expect((await cliente.query("select id from tenant")).rowCount).toBeGreaterThan(0);
+      await cliente.query("commit");
+      // La misma conexión, otra transacción, sin variables: nada.
+      await cliente.query("begin");
+      expect((await cliente.query("select id from tenant")).rowCount).toBe(0);
+      expect(
+        (await cliente.query("select current_setting('app.marca_del_host', true) as v")).rows[0].v,
+      ).toBe("");
+      await cliente.query("commit");
+      // Incluso tras un error a mitad de transacción (rollback): la variable no sobrevive.
+      await cliente.query("begin");
+      await cliente.query("select set_config('app.marca_del_host', $1, true)", [marcaId]);
+      await expect(cliente.query("select 1/0")).rejects.toBeDefined();
+      await cliente.query("rollback");
+      await cliente.query("begin");
+      expect((await cliente.query("select id from tenant")).rowCount).toBe(0);
+      await cliente.query("commit");
+    } finally {
+      await cliente.end();
+    }
+
+    // El lector con una excepción inyectada en el paso de las empresas: el `finally` deja las cuatro variables vacías aunque la transacción siga viva.
+    const falla: KyselyPlugin = {
+      transformQuery: (args) => {
+        if (JSON.stringify(args.node).includes('"empresa"')) throw new Error("falla inyectada");
+        return args.node;
+      },
+      transformResult: (args) => Promise.resolve(args.result),
+    };
+    const db = new Kysely<object>({
+      dialect: new PostgresDialect({
+        pool: new pg.Pool({ connectionString: c.propia.base.publico, max: 1 }),
+      }),
+      plugins: [falla],
+    });
+    try {
+      const lectura = crearLecturaPublicaDePortales(db as never);
+      const variables = await db.transaction().execute(async (trx) => {
+        const dentro = crearLecturaPublicaDePortales(trx as never);
+        await expect(dentro.codigosDelHost({ marcaId, empresaId: null }, 5)).rejects.toThrow(
+          "falla inyectada",
+        );
+        const { rows } = await sql<{ clave: string; valor: string }>`
+          select 'marca' as clave, current_setting('app.marca_del_host', true) as valor
+          union all select 'tenants', current_setting('app.tenants_del_host', true)
+          union all select 'empresas', current_setting('app.empresas_del_host', true)
+          union all select 'empresa', current_setting('app.empresa_del_host', true)`.execute(trx);
+        return rows.map((f) => f.valor);
+      });
+      expect(variables).toEqual(["", "", "", ""]);
+      expect(lectura).toBeDefined();
+    } finally {
+      await db.destroy();
     }
   });
 

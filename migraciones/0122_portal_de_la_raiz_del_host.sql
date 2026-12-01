@@ -9,6 +9,8 @@
 --   3. `portal_de_empresa_publico_de_host`: los portales de las empresas en `app.empresas_del_host` (los ids del paso 2) (columnas de 0078/0120 ya otorgadas).
 -- Sin la variable de su paso (o vacía) ninguna deja ver nada: `nullif(…, '')` vuelve el texto vacío en NULL y NULL nunca es igual a nada (denegar por defecto). Se SUMAN (permisivas) a las de 0044, 0078 y 0083, que
 -- siguen mirando el código del portal: la lectura por código no cambia. Con el host de una marca no se ve NINGÚN tenant, empresa ni portal de otra marca: la cadena parte de la marca.
+-- COSTO: las comparaciones son por TEXTO (`id::text = ANY (string_to_array(…))`, a propósito: una variable con basura no revienta con un cast a uuid; solo no coincide) y no usan índice; las listas son de ids de UNA marca (tablas chicas) y la lectura
+-- se hace una sola vez por visita a la raíz de un host.
 -- QUÉ NO CAMBIA: ningún GRANT, ninguna escritura (el rol público sigue sin poder escribir), ninguna otra tabla. Con el código anterior y esta base todo anda igual (nadie fija esas variables).
 -- Reversión: `migraciones/reversiones/0122_revertir_portal_de_la_raiz_del_host.sql` (quita las tres políticas; no toca datos). DEPENDE de 0044 (tenant, empresa), 0078 (portal_de_empresa); se comprueba al empezar.
 
