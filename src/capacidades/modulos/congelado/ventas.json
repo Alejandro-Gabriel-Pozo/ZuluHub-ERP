@@ -1,0 +1,42 @@
+{
+  "estado": "disponible",
+  "obligatorio": false,
+  "requiere": ["administracion", "catalogo", "caja"],
+  "usaSiExiste": ["facturacion", "stock"],
+  "datosRequeridos": [],
+  "implementadoPor": ["modulos/ventas"],
+  "acciones": {
+    "ventas.ver": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
+    "cuentas.abrir": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "cuentas.agregar_linea": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "cuentas.cerrar": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "cuentas.anular_linea": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "cuentas.anular": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "tickets.cobrar": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "tickets.corregir": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    }
+  }
+}
