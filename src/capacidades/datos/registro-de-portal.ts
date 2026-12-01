@@ -79,6 +79,18 @@ export const DATOS_DE_PORTAL = {
   "color-detras-de-la-imagen-del-portal": COLOR(
     "la tarjeta redondeada detrás de la imagen o del listado",
   ),
+  "logo-del-portal": {
+    ficha: "src/capacidades/activos/direccion-externa.ts",
+    propositos: [
+      {
+        para: "Logo de la empresa en el encabezado del portal público, por dirección de la imagen en un proveedor permitido (no se suben archivos): jpg, png o webp; vacío no muestra logo.",
+        fuente: FUENTE,
+      },
+    ],
+    consumidores: [FORMULARIO],
+    ponerPor: PONER_POR,
+    requiere: REQUIERE,
+  },
   "imagen-del-portal": {
     ficha: "src/capacidades/activos/direccion-externa.ts",
     propositos: [

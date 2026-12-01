@@ -229,6 +229,132 @@ describe.skipIf(base === null)("lectura pública del portal (0078 y 0083)", () =
     }
   });
 
+  it("la identidad de cada sucursal llega a su tarjeta: el color propio y el logo de SU carta (solo si la cuenta del logo está declarada y activa); lo de otra empresa nunca", async () => {
+    const a = await empresaConPortalGuardado();
+    const b = await empresaConPortalGuardado();
+    await c.dueno.query(
+      `update carta_publica set color_propio = '#4b2e83', logo_proveedor = 'CLOUDINARY', logo_cuenta = 'mi-cuenta', logo_id_publico = 'logos/h',
+         logo_version = '1700000009', logo_extension = 'png' where sucursal_id = $1`,
+      [a.e.sucursal],
+    );
+    const p = await vista(a.codigoDePortal);
+    const deLaSucursal = p?.tarjetas.find((t) => t.nombre === "Casa central");
+    expect(deLaSucursal).toMatchObject({ color: "#4b2e83" });
+    expect(deLaSucursal?.logo).toEqual({
+      proveedor: "CLOUDINARY",
+      cuenta: "mi-cuenta",
+      idPublico: "logos/h",
+      version: "1700000009",
+      extension: "png",
+    });
+    // La otra sucursal no eligió nada; y la otra empresa no ve nada de esto.
+    expect(p?.tarjetas.find((t) => t.nombre === "El Norte")).toMatchObject({
+      color: null,
+      logo: null,
+    });
+    expect(
+      (await vista(b.codigoDePortal))?.tarjetas.every((t) => t.color === null && t.logo === null),
+    ).toBe(true);
+    // Con la cuenta retirada el logo no sale (el color sí: no depende de la cuenta).
+    await c.dueno.query(
+      "update cuenta_de_imagen_declarada set estado = 'RETIRADA', retirada_por = $2, motivo_de_retiro = 'prueba' where empresa_id = $1",
+      [a.e.empresa, a.e.gerente.personaId],
+    );
+    const sinCuenta = (await vista(a.codigoDePortal))?.tarjetas.find(
+      (t) => t.nombre === "Casa central",
+    );
+    expect(sinCuenta).toMatchObject({ color: "#4b2e83", logo: null });
+  });
+
+  it("el logo de la empresa llega a la lectura pública (con su cuenta declarada y la bandera de mostrar); oculto o con la cuenta retirada no sale; otra empresa no lo ve", async () => {
+    const m = await empresaConPortal(c);
+    const otra = await empresaConPortalGuardado();
+    const LOGO =
+      "https://res.cloudinary.com/bk64dbfb/image/upload/v1786632558/copy_of_descarga_oem0dn.png";
+    const guardar = async (logoVisible: boolean, version: number | null, id: string) =>
+      valorDe(
+        await c.casos.guardarPortalDeLaVidriera(m.e.gerente, {
+          id,
+          variante: "A",
+          logoVisible,
+          logo: LOGO,
+          ...(version === null ? {} : { versionEsperada: version }),
+        }),
+      );
+    const id = nuevoId();
+    const g = await guardar(true, null, id);
+    expect((await vista(g.codigo))?.logo).toEqual({
+      proveedor: "CLOUDINARY",
+      cuenta: "bk64dbfb",
+      idPublico: "copy_of_descarga_oem0dn",
+      version: "1786632558",
+      extension: "png",
+    });
+    expect((await vista(otra.codigoDePortal))?.logo).toBeNull();
+    // La bandera «Quitar»: el logo sigue guardado pero no se publica.
+    const oculto = await guardar(false, g.version, id);
+    expect((await vista(g.codigo))?.logo).toBeNull();
+    // Mostrar de nuevo y retirar la cuenta: sin cuenta declarada y activa no se sirve.
+    await guardar(true, oculto.version, id);
+    expect((await vista(g.codigo))?.logo).not.toBeNull();
+    await c.dueno.query(
+      "update cuenta_de_imagen_declarada set estado = 'RETIRADA', retirada_por = $2, motivo_de_retiro = 'prueba' where empresa_id = $1 and cuenta = 'bk64dbfb'",
+      [m.e.empresa, m.e.gerente.personaId],
+    );
+    expect((await vista(g.codigo))?.logo).toBeNull();
+  });
+
+  it("0120: el rol público lee las columnas del logo solo del portal de su código, no puede escribirlas, y un portal sin cuenta ACTIVA no sirve su logo", async () => {
+    const a = await empresaConPortalGuardado();
+    const b = await empresaConPortalGuardado();
+    const LOGO =
+      "https://res.cloudinary.com/bk64dbfb/image/upload/v1786632558/copy_of_descarga_oem0dn.png";
+    for (const [x, version] of [
+      [a, 1],
+      [b, 1],
+    ] as const) {
+      valorDe(
+        await c.casos.guardarPortalDeLaVidriera(x.e.gerente, {
+          id: x.portalId,
+          variante: "A",
+          logoVisible: true,
+          logo: LOGO,
+          versionEsperada: version,
+        }),
+      );
+    }
+    const logos = (codigo: string | null) =>
+      comoPublicoDelPortal<{ v: string; cuenta: string }>(
+        c.propia.base.publico,
+        codigo,
+        "select empresa_id::text as v, logo_cuenta as cuenta from portal_de_empresa",
+      );
+    // Con el código de A solo se ve el logo de A; sin código, ninguno.
+    expect(await logos(a.codigoDePortal)).toEqual([{ v: a.e.empresa, cuenta: "bk64dbfb" }]);
+    expect(await logos(null)).toEqual([]);
+    // Escribir no puede: el rol público no tiene INSERT ni UPDATE sobre ninguna de las cinco columnas (y leerlas sí).
+    for (const columna of [
+      "logo_proveedor",
+      "logo_cuenta",
+      "logo_id_publico",
+      "logo_version",
+      "logo_extension",
+    ]) {
+      const permisos = await c.dueno.query<{ leer: boolean; escribir: boolean; insertar: boolean }>(
+        "select has_column_privilege('pedernal_publico', 'portal_de_empresa', $1, 'SELECT') as leer, has_column_privilege('pedernal_publico', 'portal_de_empresa', $1, 'UPDATE') as escribir, has_column_privilege('pedernal_publico', 'portal_de_empresa', $1, 'INSERT') as insertar",
+        [columna],
+      );
+      expect(permisos.rows[0], columna).toEqual({ leer: true, escribir: false, insertar: false });
+    }
+    // Sin cuenta ACTIVA de esa empresa (retirada), la lectura que arma la página no sirve el logo; la de la otra empresa sí.
+    await c.dueno.query(
+      "update cuenta_de_imagen_declarada set estado = 'RETIRADA', retirada_por = $2, motivo_de_retiro = 'prueba' where empresa_id = $1 and cuenta = 'bk64dbfb'",
+      [a.e.empresa, a.e.gerente.personaId],
+    );
+    expect((await vista(a.codigoDePortal))?.logo).toBeNull();
+    expect((await vista(b.codigoDePortal))?.logo).not.toBeNull();
+  });
+
   it("aislamiento: un portal nunca muestra cartas, sucursales, tarjetas ni zonas de otra empresa, ni el plan de otro tenant", async () => {
     const a = await empresaConPortalGuardado();
     const b = await empresaConPortalGuardado();

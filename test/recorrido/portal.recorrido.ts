@@ -1,5 +1,7 @@
 import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
+import { qrComoSvg } from "../../src/adaptadores/qr/qr-svg";
+import { leerElQrDelSvg } from "../utilidades/qr-svg";
 import { cartaDeBase } from "../integracion/carta-publica-apoyo";
 import { armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 
@@ -11,6 +13,8 @@ import { armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 const base = inject("baseDePruebas");
 const interruptor = { tipo: "INTERRUPTOR", encendida: true };
 const IMAGEN = "https://res.cloudinary.com/mi-cuenta/image/upload/v1700000000/portal/fondo.jpg";
+// El logo de la empresa, pegado con la forma de siempre (misma cuenta que la imagen: la cuenta se anota una sola vez).
+const LOGO = "https://res.cloudinary.com/mi-cuenta/image/upload/v1700000007/empresa/h.png";
 
 describe.skipIf(base === null)("recorrido del portal de la empresa", () => {
   let navegador: Browser;
@@ -55,6 +59,7 @@ describe.skipIf(base === null)("recorrido del portal de la empresa", () => {
       await pagina.getByLabel("Línea sobre el título").fill("Nuestros locales");
       await pagina.getByLabel("Título", { exact: true }).fill("Elegí dónde ir");
       await pagina.getByLabel("Encabezado").selectOption({ label: "Azul" });
+      await pagina.getByLabel("Dirección del logo").fill(LOGO);
       await pagina.getByRole("button", { name: "Quitar" }).first().click();
       await pagina.getByLabel("B · Imagen con tarjetas").check();
       await pagina.getByLabel("Dirección de la imagen").fill(IMAGEN);
@@ -82,6 +87,18 @@ describe.skipIf(base === null)("recorrido del portal de la empresa", () => {
         "Elegí dónde ir",
       );
       expect(await pagina.getByLabel("Dirección de la imagen").inputValue()).toBe(IMAGEN);
+      expect(await pagina.getByLabel("Dirección del logo").inputValue()).toBe(LOGO);
+      // Con el portal creado aparece su dirección pública y el QR descargable de ESA dirección (el SVG que baja es el que se dibuja a partir del texto que se ve).
+      const direccion =
+        (await pagina.locator("p", { hasText: "/portal/" }).first().textContent())?.trim() ?? "";
+      expect(direccion).toMatch(/^https:\/\/[^/]+\/portal\/[A-Za-z0-9_-]{22,64}$/);
+      const descarga = pagina.getByRole("link", { name: "Descargar QR" });
+      expect(await descarga.getAttribute("download")).toBe("qr-del-portal.svg");
+      const href = (await descarga.getAttribute("href")) ?? "";
+      const svgBajado = decodeURIComponent(href.replace("data:image/svg+xml;charset=utf-8,", ""));
+      // Lo que baja se lee y dice la dirección que se ve; con el logo (si el traedor llegó a traerlo) o sin él, nunca otra cosa.
+      expect(leerElQrDelSvg(svgBajado)).toBe(direccion);
+      if (!svgBajado.includes("<image")) expect(svgBajado).toBe(qrComoSvg(direccion, "H"));
       await pagina.getByRole("button", { name: "Volver a mostrar" }).waitFor();
 
       const portales = await dueno.query<{
@@ -89,9 +106,10 @@ describe.skipIf(base === null)("recorrido del portal de la empresa", () => {
         titulo: string | null;
         logo_visible: boolean;
         imagen_cuenta: string | null;
+        logo_id_publico: string | null;
         color_encabezado: string | null;
       }>(
-        "select variante, titulo, logo_visible, imagen_cuenta, color_encabezado from portal_de_empresa where empresa_id = $1",
+        "select variante, titulo, logo_visible, imagen_cuenta, logo_id_publico, color_encabezado from portal_de_empresa where empresa_id = $1",
         [mundo.empresa],
       );
       expect(portales.rows).toHaveLength(1);
@@ -100,6 +118,7 @@ describe.skipIf(base === null)("recorrido del portal de la empresa", () => {
         titulo: "Elegí dónde ir",
         logo_visible: false,
         imagen_cuenta: "mi-cuenta",
+        logo_id_publico: "empresa/h",
       });
       expect(portales.rows[0]?.color_encabezado).toMatch(/^#[0-9a-f]{6}$/);
       const cuentas = await dueno.query(

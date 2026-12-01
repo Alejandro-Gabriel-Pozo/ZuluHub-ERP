@@ -1,5 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { crearMemoriaDeLogos } from "../../src/capacidades/activos/memoria-de-logos";
+import { err, ok } from "../../src/primitivas/resultado/resultado";
+import { leerElQrDelSvg } from "../utilidades/qr-svg";
 import {
   guardarElPortal,
   verElPortal,
@@ -20,7 +23,10 @@ const GENERICO = "CATALOGO_ACCION_NO_PERMITIDA";
 
 describe.skipIf(base === null)("portal de la web", () => {
   let c: Montaje;
+  const memoria = crearMemoriaDeLogos(() => Date.now());
   let d: DependenciasDePortalWeb;
+  const traidos: string[] = [];
+  let traedorRoto = false;
   beforeAll(async () => {
     if (base === null) return;
     c = await montarPortal(base);
@@ -28,6 +34,16 @@ describe.skipIf(base === null)("portal de la web", () => {
       casosDeUso: () => c.casos,
       consultas: () => c.consultas,
       respuesta: { registrar: () => undefined },
+      hostPropioDeLaCarta: () => () => Promise.resolve(null),
+      traedorDeLogo: () => ({
+        traerLogo: (destino) => {
+          traidos.push(destino.url);
+          return Promise.resolve(
+            traedorRoto ? err("SIN_CONEXION") : ok(new Uint8Array([82, 73, 70, 70, 1, 2, 3])),
+          );
+        },
+      }),
+      memoriaDeLogo: () => memoria,
     };
   });
   afterAll(async () => {
@@ -48,10 +64,10 @@ describe.skipIf(base === null)("portal de la web", () => {
 
   it("sin portal la vista es null; guardar lo crea y la vista lo devuelve con su versión, su ruta y SIN el código ni la empresa en los datos", async () => {
     const { e } = await empresaConPortal(c);
-    expect(await verElPortal(d, e.gerente)).toEqual({ ok: true, dato: null });
+    expect(await verElPortal(d, e.gerente, null)).toEqual({ ok: true, dato: null });
     const guardado = await guardarElPortal(d, e.gerente, pedido({ titulo: "Elegí dónde ir" }));
     expect(guardado).toMatchObject({ ok: true, dato: { version: 1, yaExistia: false } });
-    const vista = await verElPortal(d, e.gerente);
+    const vista = await verElPortal(d, e.gerente, null);
     expect(vista).toMatchObject({
       ok: true,
       dato: { version: 1, titulo: "Elegí dónde ir", variante: "B" },
@@ -59,6 +75,49 @@ describe.skipIf(base === null)("portal de la web", () => {
     if (vista.ok && vista.dato !== null) {
       expect(vista.dato.rutaPublica).toMatch(/^\/s\/portal\/[A-Za-z0-9_-]{22,64}$/);
       expect(JSON.stringify(vista.dato)).not.toContain(e.empresa);
+    }
+  });
+
+  it("el QR lleva el logo de la empresa en el centro y se lee igual; sin logo, con el logo oculto o si el traedor falla, sale sin logo; el logo se trae una sola vez", async () => {
+    const { e } = await empresaConPortal(c);
+    const p = pedido({ titulo: "Con logo", logo: direccionDeImagen("logos/h", "cuenta-qr") });
+    expect(await guardarElPortal(d, e.gerente, p)).toMatchObject({ ok: true });
+    const antes = traidos.length;
+    const vista = await verElPortal(d, e.gerente, "marca.pedernal.app");
+    await verElPortal(d, e.gerente, "marca.pedernal.app");
+    expect(vista.ok && vista.dato !== null).toBe(true);
+    if (!vista.ok || vista.dato === null) return;
+    expect(vista.dato.qrSvg).toContain("<image");
+    expect(leerElQrDelSvg(vista.dato.qrSvg ?? "")).toBe(vista.dato.direccion);
+    expect(traidos.length - antes).toBe(1);
+    // Logo oculto: sin logo en el QR.
+    const oculto = await guardarElPortal(d, e.gerente, {
+      ...p,
+      versionEsperada: 1,
+      logoVisible: false,
+    });
+    expect(oculto).toMatchObject({ ok: true });
+    const sinLogo = await verElPortal(d, e.gerente, "marca.pedernal.app");
+    expect(sinLogo.ok && sinLogo.dato?.qrSvg).not.toContain("<image");
+    expect(leerElQrDelSvg(sinLogo.ok ? (sinLogo.dato?.qrSvg ?? "") : "")).toBe(
+      sinLogo.ok ? sinLogo.dato?.direccion : "x",
+    );
+  });
+
+  it("si el traedor falla, la pantalla igual carga y el QR sale sin logo", async () => {
+    const { e } = await empresaConPortal(c);
+    await guardarElPortal(
+      d,
+      e.gerente,
+      pedido({ logo: direccionDeImagen("logos/otro", "cuenta-qr2") }),
+    );
+    traedorRoto = true;
+    try {
+      const vista = await verElPortal(d, e.gerente, "marca.pedernal.app");
+      expect(vista.ok && vista.dato?.qrSvg).toMatch(/^<svg\b/);
+      expect(vista.ok && vista.dato?.qrSvg).not.toContain("<image");
+    } finally {
+      traedorRoto = false;
     }
   });
 
@@ -99,7 +158,7 @@ describe.skipIf(base === null)("portal de la web", () => {
     expect(await editar(creado.version, "Dos")).toMatchObject({ ok: true, dato: { version: 2 } });
     const vieja = await editar(creado.version, "Tres");
     expect(vieja).toMatchObject({ ok: false, error: { codigo: GENERICO } });
-    const vista = await verElPortal(d, e.gerente);
+    const vista = await verElPortal(d, e.gerente, null);
     expect(vista).toMatchObject({ ok: true, dato: { titulo: "Dos", version: 2 } });
   });
 
@@ -119,7 +178,7 @@ describe.skipIf(base === null)("portal de la web", () => {
   it("el operador ve y no guarda (SIN_PERMISO, sin escribir); el administrador de una sola sucursal tampoco", async () => {
     const { e } = await empresaConPortal(c);
     valorDe(await toResultado(guardarElPortal(d, e.gerente, pedido())));
-    expect(await verElPortal(d, e.operador)).toMatchObject({ ok: true });
+    expect(await verElPortal(d, e.operador, null)).toMatchObject({ ok: true });
     expect(await guardarElPortal(d, e.operador, pedido())).toMatchObject({
       ok: false,
       error: { codigo: "SIN_PERMISO" },
@@ -134,7 +193,7 @@ describe.skipIf(base === null)("portal de la web", () => {
     const a = await empresaConPortal(c);
     const b = await empresaConPortal(c);
     valorDe(await toResultado(guardarElPortal(d, a.e.gerente, pedido({ titulo: "De A" }))));
-    expect(await verElPortal(d, b.e.gerente)).toEqual({ ok: true, dato: null });
+    expect(await verElPortal(d, b.e.gerente, null)).toEqual({ ok: true, dato: null });
   });
 
   it("la vista trae las sucursales activas con el estado de su carta: sin carta o fuera de línea figura cartaEnLinea false; lo de otra empresa no se ve", async () => {
@@ -142,7 +201,7 @@ describe.skipIf(base === null)("portal de la web", () => {
     const b = await empresaConPortal(c);
     valorDe(await toResultado(guardarElPortal(d, a.e.gerente, pedido())));
     const nombres = async (e: typeof a.e) => {
-      const vista = await verElPortal(d, e.gerente);
+      const vista = await verElPortal(d, e.gerente, null);
       if (!vista.ok || vista.dato === null) throw new Error("se esperaba el portal");
       return vista.dato.sucursales;
     };
@@ -174,10 +233,10 @@ describe.skipIf(base === null)("portal de la web", () => {
   it("alcance: quien opera una sola sucursal ve solo esa; el gerente, todas las activas; una sucursal desactivada no figura", async () => {
     const { e } = await empresaConPortal(c);
     valorDe(await toResultado(guardarElPortal(d, e.gerente, pedido())));
-    const vista = await verElPortal(d, e.administradorDeUnaSucursal);
+    const vista = await verElPortal(d, e.administradorDeUnaSucursal, null);
     expect(vista.ok && vista.dato !== null && vista.dato.sucursales.length).toBe(1);
     await c.dueno.query("update sucursal set activa = false where id = $1", [e.otraSucursal]);
-    const todas = await verElPortal(d, e.gerente);
+    const todas = await verElPortal(d, e.gerente, null);
     if (!todas.ok || todas.dato === null) throw new Error("se esperaba el portal");
     expect(todas.dato.sucursales.map((s) => s.id)).toEqual([e.sucursal]);
   });
@@ -198,7 +257,7 @@ describe.skipIf(base === null)("portal de la web", () => {
     );
     expect(buena.ok).toBe(true);
     expect(await auditorias(e, "CUENTA_DE_IMAGEN_DECLARADA")).toBe(1);
-    const vista = await verElPortal(d, e.gerente);
+    const vista = await verElPortal(d, e.gerente, null);
     expect(vista).toMatchObject({
       ok: true,
       dato: { imagen: direccionDeImagen("fondo", "mi-cuenta") },

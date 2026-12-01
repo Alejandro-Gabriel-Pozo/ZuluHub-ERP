@@ -12,6 +12,9 @@ export function PantallaDelPortalPublico({ vista }: PropsDePantallaDelPortalPubl
   return (
     <div className={estilos["pagina"]}>
       <header className={estilos["encabezado"]}>
+        {vista.logo === null ? null : (
+          <img className={estilos["logoDeLaEmpresa"]} src={vista.logo} alt="" />
+        )}
         <p className={estilos["linea"]}>{vista.lineaSuperior}</p>
         <h1 className={estilos["titulo"]}>{vista.titulo}</h1>
       </header>
@@ -36,7 +39,11 @@ export function PantallaDelPortalPublico({ vista }: PropsDePantallaDelPortalPubl
         )}
         <ul className={estilos["tarjetas"]}>
           {vista.tarjetas.map((t) => (
-            <li key={t.href} className={estilos["tarjeta"]}>
+            <li
+              key={t.href}
+              className={`${estilos["tarjeta"] ?? ""} ${t.clase ?? ""} ${t.clase === null ? "" : (estilos["conColor"] ?? "")}`}
+            >
+              {t.logo === null ? null : <img className={estilos["logo"]} src={t.logo} alt="" />}
               {t.foto === null ? null : <img className={estilos["foto"]} src={t.foto} alt="" />}
               <div className={estilos["datos"]}>
                 <a className={estilos["enlace"]} href={t.href} aria-label={t.etiqueta}>

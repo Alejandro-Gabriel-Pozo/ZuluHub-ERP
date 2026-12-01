@@ -70,3 +70,51 @@ export const qrComoSvg = (
   correccion: NivelDeCorreccion,
   etiqueta?: string,
 ): string => svgDeLaMatriz(matrizDelQr(texto, correccion), etiqueta);
+
+/**
+ * El tope del logo en el centro de un QR: su respaldo blanco ocupa, como mucho, esta fracción del LADO del dibujo de módulos (sin el margen), o sea el 4 % del área, muy por debajo de lo que el nivel «H»
+ * (30 % de corrección) recupera. UNA constante: quien llama no elige un logo más grande; si pide más, se reduce a este tope.
+ */
+export const FRACCION_MAXIMA_DEL_LOGO_EN_EL_QR = 0.2;
+
+/** Solo un WebP en base64 (lo que entrega el traedor seguro del logo): lo demás no entra en el SVG. Lista de permitidos. */
+const DATA_URI_DE_WEBP = /^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/;
+
+/** Dónde cae el logo en un QR de `modulos` por lado: un cuadrado centrado, con su respaldo blanco (un módulo de aire alrededor). Coordenadas del dibujo, con el margen ya sumado. */
+export function geometriaDelLogoEnElQr(
+  modulos: number,
+  fraccion: number = FRACCION_MAXIMA_DEL_LOGO_EN_EL_QR,
+): Readonly<{
+  respaldo: Readonly<{ x: number; y: number; lado: number }>;
+  logo: Readonly<{ x: number; y: number; lado: number }>;
+}> {
+  // Nunca más que el tope, aunque se pida más; y al menos 3 módulos de respaldo (uno de aire por lado y uno de logo).
+  const tope = Math.min(fraccion, FRACCION_MAXIMA_DEL_LOGO_EN_EL_QR);
+  const ladoDelRespaldo = Math.max(3, Math.floor(modulos * tope));
+  const origen = MARGEN_EN_MODULOS + (modulos - ladoDelRespaldo) / 2;
+  return {
+    respaldo: { x: origen, y: origen, lado: ladoDelRespaldo },
+    logo: { x: origen + 1, y: origen + 1, lado: ladoDelRespaldo - 2 },
+  };
+}
+
+/**
+ * El QR de `texto` (siempre nivel «H») con el logo de la empresa en el centro, embebido como `data:` WebP dentro del propio SVG (así el archivo que se descarga se ve igual en cualquier lado, sin pedir nada).
+ * El logo va sobre un respaldo blanco y ocupa a lo sumo `FRACCION_MAXIMA_DEL_LOGO_EN_EL_QR`. Falla cerrado: un `data:` que no es un WebP en base64 devuelve el QR SIN logo (un QR sin logo se lee igual).
+ * El texto codificado no aparece en ningún atributo; el único dato nuevo del SVG es el logo.
+ */
+export function qrConLogoComoSvg(
+  texto: string,
+  logoComoDataUri: string,
+  etiqueta?: string,
+  fraccion: number = FRACCION_MAXIMA_DEL_LOGO_EN_EL_QR,
+): string {
+  const matriz = matrizDelQr(texto, "H");
+  const base = svgDeLaMatriz(matriz, etiqueta);
+  if (!DATA_URI_DE_WEBP.test(logoComoDataUri)) return base;
+  const g = geometriaDelLogoEnElQr(matriz.length, fraccion);
+  const centro =
+    `<rect x="${g.respaldo.x}" y="${g.respaldo.y}" width="${g.respaldo.lado}" height="${g.respaldo.lado}" fill="#ffffff"/>` +
+    `<image x="${g.logo.x}" y="${g.logo.y}" width="${g.logo.lado}" height="${g.logo.lado}" preserveAspectRatio="xMidYMid meet" href="${logoComoDataUri}"/>`;
+  return base.replace(/<\/svg>$/, `${centro}</svg>`);
+}

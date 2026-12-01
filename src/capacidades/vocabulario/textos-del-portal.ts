@@ -64,6 +64,11 @@ export const TEXTOS_DEL_PORTAL = {
     usos: [{ como: "DATO", dato: "alto-de-la-zona-del-portal" }],
     fuente: FUENTE,
   },
+  "portal.logo_direccion": {
+    porDefecto: "Dirección del logo",
+    usos: [{ como: "DATO", dato: "logo-del-portal" }],
+    fuente: FUENTE,
+  },
   "portal.vista_previa": { porDefecto: "Vista previa", usos: ["DE_FICHA"], fuente: FUENTE },
   "portal.ver_la_carta": {
     porDefecto: "Ver la carta de {nombre}",

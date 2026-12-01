@@ -1,3 +1,4 @@
+import type { PartesDeDireccion } from "../../../capacidades/activos/direccion-externa";
 import type { AlcanceDelHost } from "../../../capacidades/experiencia/puerta";
 import { estadoEfectivo, puedeOperar } from "../../../contexto/estados";
 import type { PortalPublicado } from "../../../puertos/portal-publico";
@@ -6,7 +7,14 @@ import type { EmpresaId, TenantId } from "../../../primitivas/identificadores/ma
 import { textoDesdeCentesimas, type DatosDelPortal, type Tarjeta, type Zona } from "./portal";
 
 /** La carta en línea de una sucursal del portal: lo que hace falta para enlazar la tarjeta o la zona. */
-export type CartaDelPortal = Readonly<{ sucursalId: string; codigo: string; nombre: string }>;
+export type CartaDelPortal = Readonly<{
+  sucursalId: string;
+  codigo: string;
+  nombre: string;
+  /** La identidad propia de esa carta (la de su sucursal): su color y su logo, tal como la carta los guarda. */
+  colorPropio: string | null;
+  logo: PartesDeDireccion | null;
+}>;
 
 export type PortalLeido = Readonly<{
   /** Las cuentas de imagen ACTIVAS que la empresa declaró (0102): solo las imágenes de esas cuentas se sirven. */
@@ -36,6 +44,19 @@ export type PortalLeido = Readonly<{
  * Solo salen las tarjetas y zonas visibles de una sucursal con su carta EN LÍNEA (lo decide la base con sus políticas y esta función lo vuelve a exigir). Nada se guarda
  * entre visitas.
  */
+/** Una imagen solo si su cuenta está entre las que la empresa tiene declaradas y activas. */
+const servible = (
+  partes: PartesDeDireccion | null,
+  cuentas: readonly string[],
+): PartesDeDireccion | null => (partes !== null && cuentas.includes(partes.cuenta) ? partes : null);
+
+/** El logo de la carta solo si su cuenta está entre las que la empresa tiene declaradas y activas (la misma regla que la carta): si no, la tarjeta sale sin logo. */
+const logoServible = (
+  carta: CartaDelPortal,
+  cuentas: readonly string[],
+): PartesDeDireccion | null =>
+  carta.logo !== null && cuentas.includes(carta.logo.cuenta) ? carta.logo : null;
+
 export function armarPortalPublicado(
   leido: PortalLeido,
   host: AlcanceDelHost,
@@ -62,6 +83,8 @@ export function armarPortalPublicado(
     colorDetras: leido.datos.colorDetras,
     logoVisible: leido.datos.logoVisible,
     imagen: leido.datos.imagen,
+    // El logo de la empresa en el encabezado: solo si el portal lo muestra y su cuenta está declarada y activa (la misma regla que el logo de la carta).
+    logo: leido.datos.logoVisible ? servible(leido.datos.logo, leido.cuentasDeImagen) : null,
     tarjetas: leido.tarjetas.flatMap((t) => {
       const carta = cartaDe.get(t.sucursalId);
       if (!t.visible || carta === undefined) return [];
@@ -72,6 +95,8 @@ export function armarPortalPublicado(
           telefono: t.telefono,
           foto: t.foto,
           codigoDeCarta: carta.codigo,
+          color: carta.colorPropio,
+          logo: logoServible(carta, leido.cuentasDeImagen),
         },
       ];
     }),

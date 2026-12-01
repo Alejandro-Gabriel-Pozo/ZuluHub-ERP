@@ -21,6 +21,8 @@ const TARJETAS = [
     href: "/carta-central",
     etiqueta: "Ver la carta de Casa central",
     foto: null,
+    clase: null,
+    logo: null,
   },
   {
     nombre: "Norte",
@@ -29,6 +31,8 @@ const TARJETAS = [
     href: "/carta-norte",
     etiqueta: "Ver la carta de Norte",
     foto: null,
+    clase: null,
+    logo: null,
   },
 ] as const;
 const VISTA: VistaDelPortal = {
@@ -39,6 +43,7 @@ const VISTA: VistaDelPortal = {
   pagina: null,
   detras: null,
   imagen: null,
+  logo: null,
   tarjetas: TARJETAS,
   zonas: [],
   css: "",

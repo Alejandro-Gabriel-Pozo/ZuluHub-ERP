@@ -1,5 +1,6 @@
 import { pantallaDeOperacion } from "../../../../../../pantallas/operacion";
 import { cargarElPortal, nuevaClaveDePortal } from "../../../../../../servidor/portal";
+import { empresaDelPedido } from "../../../../../../servidor/sesion";
 import { ofertaDelPortal } from "../../../../../../servidor/ofertas-de-vidriera";
 import { armarElPortal } from "../../../../../../ui/plantillas/portal/modelo-de-portal";
 import { PantallaDePortal } from "../../../../../../ui/plantillas/portal/PantallaDePortal";
@@ -11,7 +12,8 @@ import { guardarElAspectoDelPortalAccion } from "../../../acciones-de-portal";
 // el portal y su versión: el doble toque y el reintento son una sola alta.
 export default async function PaginaDelPortal() {
   return pantallaDeOperacion({ titulo: "portal.titulo" }, async ({ contexto }) => {
-    const respuesta = await cargarElPortal(contexto);
+    const { puerta } = await empresaDelPedido();
+    const respuesta = await cargarElPortal(contexto, puerta.marca.hostDeApp);
     if (!respuesta.ok) return <ErrorDelDetalle error={respuesta.error} />;
     const existente = respuesta.dato;
     const portal = armarElPortal(existente, await ofertaDelPortal(contexto));

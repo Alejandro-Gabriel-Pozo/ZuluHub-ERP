@@ -152,6 +152,18 @@
       "decision": "DEC-CAT-008"
     }
   },
+  "portal.logo_direccion": {
+    "porDefecto": "Dirección del logo",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "logo-del-portal"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-008"
+    }
+  },
   "portal.vista_previa": {
     "porDefecto": "Vista previa",
     "usos": ["DE_FICHA"],

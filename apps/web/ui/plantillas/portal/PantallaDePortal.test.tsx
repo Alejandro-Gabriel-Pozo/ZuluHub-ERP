@@ -22,6 +22,9 @@ const PORTAL: PortalDeLaPantalla = {
   colorDetras: null,
   logoVisible: true,
   imagen: "https://res.cloudinary.com/demo/image/upload/v1700000000/portal/fondo.jpg",
+  logo: null,
+  direccion: "https://marca.test/portal/CODIGO",
+  qrSvg: "<svg></svg>",
   sucursales: [],
   tarjetas: [],
   zonas: [],
@@ -181,6 +184,51 @@ describe("PantallaDePortal", () => {
     await expect.element(page.getByRole("button", { name: "Guardar" })).toBeDisabled();
     await expect.element(page.getByLabelText("Título")).toBeDisabled();
     await expect.element(page.getByRole("button", { name: "Quitar" }).first()).toBeDisabled();
+  });
+
+  describe("la dirección y el QR", () => {
+    it("con portal: la dirección, «Copiar» y «Descargar QR» como un enlace que baja el SVG del portal; sin portal, nada de eso", async () => {
+      const { unmount } = await render(pantalla());
+      await expect.element(page.getByText("https://marca.test/portal/CODIGO")).toBeVisible();
+      await expect.element(page.getByRole("button", { name: "Copiar" })).toBeVisible();
+      const descargar = page.getByRole("link", { name: "Descargar QR" });
+      await expect.element(descargar).toHaveAttribute("download", "qr-del-portal.svg");
+      expect(descargar.element().getAttribute("href")).toMatch(/^data:image\/svg\+xml/);
+      await unmount();
+      await render(pantalla(null));
+      expect(document.body.textContent).not.toContain("Descargar QR");
+    });
+  });
+
+  describe("el logo de la empresa", () => {
+    const LOGO =
+      "https://res.cloudinary.com/bk64dbfb/image/upload/v1786632558/copy_of_descarga_oem0dn.png";
+
+    it("muestra la dirección guardada, avisa si no sirve y apaga «Guardar» hasta corregirla", async () => {
+      await render(pantalla({ ...PORTAL, variante: "A", imagen: null, logo: LOGO }));
+      const campo = page.getByLabelText("Dirección del logo");
+      await expect.element(campo).toHaveValue(LOGO);
+      await userEvent.fill(campo, "https://ejemplo.com/logo.png");
+      await expect.element(page.getByText("La dirección no sirve")).toBeVisible();
+      await expect.element(page.getByRole("button", { name: "Guardar" })).toBeDisabled();
+      await userEvent.fill(campo, "");
+      await expect.element(page.getByRole("button", { name: "Guardar" })).toBeEnabled();
+    });
+
+    it("«Guardar» manda la dirección del logo tal como quedó (vacía la quita)", async () => {
+      const envios: FormData[] = [];
+      const guardar: AccionDeFormulario = (_p, datos) => {
+        envios.push(datos);
+        return Promise.resolve({ error: null });
+      };
+      await render(
+        pantalla({ ...PORTAL, variante: "A", imagen: null }, { guardar: true }, guardar),
+      );
+      await userEvent.fill(page.getByLabelText("Dirección del logo"), LOGO);
+      await userEvent.click(page.getByRole("button", { name: "Guardar" }));
+      await vi.waitFor(() => expect(envios).toHaveLength(1));
+      expect(envios[0]?.get("logo")).toBe(LOGO);
+    });
   });
 
   describe("las sucursales", () => {

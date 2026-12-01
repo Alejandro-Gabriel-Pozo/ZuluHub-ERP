@@ -11,6 +11,7 @@ import {
   imagenPublicaDelPortal,
   rutaDeLaFotoDelPortal,
   rutaDeLaImagenDelPortal,
+  rutaDelLogoDelPortal,
   type ImagenDelPortalPedida,
 } from "../../../src/capacidades/experiencia/portal/imagen-publica-del-portal";
 import { texto } from "../../../src/capacidades/vocabulario/vocabulario";
@@ -33,6 +34,10 @@ function rutasDeImagenDe(portal: PortalPublicado): RutasDeImagenDelPortal {
   const declarada = (cuenta: string): boolean => portal.cuentasDeImagen.includes(cuenta);
   const tarjetas = tarjetasEnOrden(portal);
   return {
+    logo:
+      portal.logo !== null && declarada(portal.logo.cuenta)
+        ? rutaDelLogoDelPortal(portal.codigo, portal.logo.version)
+        : null,
     imagen:
       portal.variante === "B" && portal.imagen !== null && declarada(portal.imagen.cuenta)
         ? rutaDeLaImagenDelPortal(portal.codigo, portal.imagen.version)

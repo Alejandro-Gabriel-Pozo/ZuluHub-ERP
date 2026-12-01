@@ -44,6 +44,7 @@ describe("ficha de la pantalla «Portal»", () => {
       ["portal.ancho", "Ancho"],
       ["portal.alto", "Alto"],
       ["portal.vista_previa", "Vista previa"],
+      ["portal.logo_direccion", "Dirección del logo"],
       // La página pública del comensal (E-3): sin ficha de la pantalla de configuración, con su decisión.
       ["portal.ver_la_carta", "Ver la carta de {nombre}"],
       ["portal.volver", "← PORTAL"],
