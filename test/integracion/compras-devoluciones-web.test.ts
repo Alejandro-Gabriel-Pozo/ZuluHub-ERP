@@ -309,7 +309,7 @@ describe.skipIf(base === null)("composición web: Devoluciones al proveedor", ()
     expect(await c.existencia(a.m.deposito, a.m.harina.articulo)).toBe("9900.0000");
   });
 
-  it("la hoja: ofrece los motivos de la lista del sistema y solo los depósitos de cuarentena y rechazo de la sucursal con lo que hay (sin lo que está en cero)", async () => {
+  it("la hoja: ofrece los motivos de la lista del sistema y los depósitos activos de la sucursal (normal, rechazo y cuarentena) con lo que hay (sin lo que está en cero)", async () => {
     const { x, m } = await mundo();
     const rechazo = await c.deposito(x, { uso: "RECHAZO" });
     const vacio = await c.deposito(x, { uso: "CUARENTENA" });
@@ -344,7 +344,10 @@ describe.skipIf(base === null)("composición web: Devoluciones al proveedor", ()
     const ids = hoja.dato.depositos.map((o) => o.id);
     expect(ids).toContain(rechazo);
     expect(ids).toContain(vacio);
-    expect(ids).not.toContain(m.deposito);
+    expect(ids).toContain(m.deposito);
+    expect(hoja.dato.depositos.find((o) => o.id === m.deposito)?.productos).toEqual([
+      expect.objectContaining({ productoId: m.harina.producto, existencia: "10000.0000" }),
+    ]);
     expect(hoja.dato.depositos.find((o) => o.id === rechazo)?.productos).toEqual([
       expect.objectContaining({
         productoId: m.harina.producto,

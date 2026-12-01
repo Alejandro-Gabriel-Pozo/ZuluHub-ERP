@@ -11,12 +11,10 @@ const deposito = (extra: Partial<{ activo: boolean; uso: string; sucursalId: str
 });
 
 describe("seOfreceParaDevolver: qué depósitos ofrece la hoja", () => {
-  it("rechazo y cuarentena activos de la sucursal de trabajo se ofrecen", () => {
+  it("normal, rechazo y cuarentena activos de la sucursal de trabajo se ofrecen (decisión del dueño, 01/12/2026)", () => {
+    expect(seOfreceParaDevolver(deposito({ uso: "NORMAL" }), S)).toBe(true);
     expect(seOfreceParaDevolver(deposito({ uso: "RECHAZO" }), S)).toBe(true);
     expect(seOfreceParaDevolver(deposito({ uso: "CUARENTENA" }), S)).toBe(true);
-  });
-  it("un depósito normal no se ofrece (hasta que el dueño decida otra cosa)", () => {
-    expect(seOfreceParaDevolver(deposito({ uso: "NORMAL" }), S)).toBe(false);
   });
   it("uno inactivo o de otra sucursal no se ofrece, tampoco un uso desconocido", () => {
     expect(seOfreceParaDevolver(deposito({ activo: false }), S)).toBe(false);

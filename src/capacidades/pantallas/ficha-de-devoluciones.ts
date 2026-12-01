@@ -7,8 +7,8 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
  * textos, el de permisos y la tabla del menú. No crea acciones ni permisos. Previene: un botón o un texto que nadie aprobó, y una ruta o una fila de menú que se mueve sin que la ficha lo note.
  *
  * DIFERENCIAS CON LA CAPTURA (`compras-devolver-al-proveedor.png`) Y LA FICHA DE CONCEPTO (`conceptos/devolucion-al-proveedor.md`), cada una con su fundamento (lo decide el dueño, DDD:294):
- *  1. **Por producto y depósito, no por lote.** La devolución que ya está construida (migración 0084, `devolverAlProveedor`) es de un producto desde un depósito de cuarentena o rechazo; la salida de stock elige los
- *     lotes sola. La captura dice «Lote — · 24 unidades» con un solo producto: acá la hoja lista los productos que hay en el depósito («24 unidades») y la cantidad se escribe por producto. SUPUESTO (DEC-COM-020) a confirmar.
+ *  1. **Por producto y depósito, no por lote.** La devolución que ya está construida (migración 0084, `devolverAlProveedor`) es de un producto desde un depósito de la sucursal (normal, cuarentena o rechazo: decisión del dueño del 01/12/2026, DEC-COM-021); la salida de stock elige los
+ *     lotes sola. La captura dice «Lote — · 24 unidades» con un solo producto: acá la hoja lista los productos que hay en el depósito elegido («24 unidades») y la cantidad se escribe por producto. SUPUESTO (DEC-COM-020) a confirmar.
  *  2. **El tope es el del control de existencia negativa de la empresa**, no un tope duro por lote: la pantalla muestra lo que hay y manda lo que se escribe; el servidor decide.
  *  3. **No crea una nota de crédito «A solicitar»** (decisión del dueño del 15/11/2026: devolver mercadería no devuelve dinero ni crea una nota; el código de dominio y la migración 0084 lo dicen). La ficha de concepto
  *     y la decisión CYN 119 decían lo contrario: el conflicto de documentos queda para el dueño.
@@ -170,7 +170,7 @@ export const FICHA_DE_DEVOLUCIONES = {
     },
     "compras.compra.proveedor": { usos: ["buscador del proveedor"], fuente: DE_LA_CAPTURA },
     "compras.compra.deposito": {
-      usos: ["selector del depósito de cuarentena o rechazo, solo si hay más de uno"],
+      usos: ["selector del depósito de donde sale la mercadería, solo si hay más de uno"],
       fuente: DE_LA_CAPTURA,
     },
     "ventas.ticket.anular": { usos: ["botón de la hoja de anular"], fuente: DE_LA_CAPTURA },

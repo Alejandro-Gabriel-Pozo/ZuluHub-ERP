@@ -34,11 +34,11 @@ export const DATOS_DE_COMPRAS_DEVOLUCIONES = {
     requiere: REQUIERE_COMPRAS,
   },
   "deposito-de-la-devolucion": {
-    // El depósito sale de los de cuarentena y rechazo de la sucursal que informa stock; el servidor vuelve a validar que sea de la sucursal, esté activo y en el alcance (`DEPOSITO_NO_ENCONTRADO`).
+    // El depósito sale de los depósitos activos de la sucursal que informa stock; el servidor vuelve a validar que sea de la sucursal, esté activo y en el alcance (`DEPOSITO_NO_ENCONTRADO`).
     ficha: "src/modulos/compras/casos-de-uso/devoluciones.ts",
     propositos: [
       DE_DEVOLVER(
-        "Depósito de cuarentena o rechazo de donde sale la mercadería devuelta, solo cuando la sucursal tiene más de uno (con uno solo, sale de ahí sin preguntar).",
+        "Depósito de la sucursal (normal, cuarentena o rechazo) de donde sale la mercadería devuelta, solo cuando la sucursal tiene más de uno (con uno solo, sale de ahí sin preguntar).",
       ),
     ],
     consumidores: [HOJA_DE_DEVOLVER],
@@ -85,7 +85,7 @@ export const DATOS_DE_COMPRAS_DEVOLUCIONES = {
     ficha: "src/modulos/compras/dominio/decimal.ts",
     propositos: [
       DE_DEVOLVER(
-        "Cuánto se devuelve de un producto que hay en el depósito de cuarentena o rechazo, en la unidad base del producto; en blanco, no se devuelve.",
+        "Cuánto se devuelve de un producto que hay en el depósito, en la unidad base del producto; en blanco, no se devuelve.",
       ),
     ],
     consumidores: [HOJA_DE_DEVOLVER],

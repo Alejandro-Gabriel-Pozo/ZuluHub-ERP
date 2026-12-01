@@ -18,7 +18,7 @@ import type { Web } from "./web";
  * stock y la auditoría (`devolverAlProveedor`, `anularDevolucion`: la anulación es un registro espejo, nada se borra). Acá solo se arma el pedido:
  *  - **La empresa y la persona salen del contexto; la sucursal de la lista y de la hoja la pone el servidor** (la elegida en este dispositivo y validada contra el alcance de la persona), nunca la del navegador.
  *  - **La ficha de una devolución de otra sucursal es indistinguible de una que no existe.**
- *  - **Se devuelve de los depósitos de la sucursal que NO son de uso normal** (cuarentena y rechazo): lo que la hoja ofrece sale de la existencia que stock informa para esos depósitos; el depósito y los
+ *  - **Se devuelve de los depósitos activos de la sucursal** (normales, cuarentena y rechazo; `seOfreceParaDevolver`): lo que la hoja ofrece sale de la existencia que stock informa para esos depósitos; el depósito y los
  *    productos que viajan igual los vuelve a validar el caso de uso. El tope lo pone el control `stock.existencia_negativa` de la empresa (no hay tope duro por lote: la devolución es por producto y depósito).
  *  - Todo sale campo por campo (lista de permitidos). Los ids de persona NO salen. Los errores de negocio salen como el genérico (`errores-de-compras.ts`).
  * Previene: una devolución repetida por doble toque o reintento, una devolución en la sucursal o empresa que diga el navegador, una ficha ajena. Chequeo: `test/integracion/compras-devoluciones-web.test.ts`.
@@ -148,7 +148,7 @@ export function fichaDeLaDevolucion(
 }
 
 export type HojaDeDevolverParaLaPantalla = Readonly<{
-  /** Los depósitos de la sucursal que no son de uso normal, activos, con lo que hay para devolver en cada uno. */
+  /** Los depósitos activos de la sucursal (cualquier uso), con lo que hay para devolver en cada uno. */
   depositos: readonly Readonly<{
     id: string;
     nombre: string;
@@ -163,8 +163,12 @@ export type HojaDeDevolverParaLaPantalla = Readonly<{
   motivos: readonly MotivoDeDevolucion[];
 }>;
 
-/** Los usos de depósito de los que se ofrece devolver (decisión del dueño pendiente, P5): cambiar de dónde se ofrece es cambiar ESTA línea (agregar «NORMAL» ofrece también los depósitos normales). */
-export const USOS_DE_DEPOSITO_PARA_DEVOLVER: readonly string[] = ["CUARENTENA", "RECHAZO"];
+/** Los usos de depósito de los que se ofrece devolver (decisión del dueño, 01/12/2026, DEC-COM-021: también los depósitos normales): cambiar de dónde se ofrece es cambiar ESTA línea. */
+export const USOS_DE_DEPOSITO_PARA_DEVOLVER: readonly string[] = [
+  "NORMAL",
+  "CUARENTENA",
+  "RECHAZO",
+];
 
 /** Un depósito se ofrece en la hoja si está activo, es de la sucursal de trabajo y es de un uso de los que se devuelve. Una regla, un lugar. */
 export function seOfreceParaDevolver(
@@ -186,7 +190,7 @@ const hayExistencia = (existencia: string): boolean =>
   !existencia.startsWith("-") && /[1-9]/.test(existencia);
 
 /**
- * Lo que la hoja «Devolver» necesita: los depósitos de cuarentena y rechazo de la sucursal con sus existencias, y los motivos de la lista del sistema. Es una LECTURA: pide `stock.ver` (la existencia) y
+ * Lo que la hoja «Devolver» necesita: los depósitos de la sucursal con sus existencias, y los motivos de la lista del sistema. Es una LECTURA: pide `stock.ver` (la existencia) y
  * `devoluciones_a_proveedor.registrar` (los motivos): quien no puede devolver no ve la hoja. Sin depósitos de ese uso la hoja queda vacía (la pantalla lo dice).
  */
 export async function hojaDeDevolver(
