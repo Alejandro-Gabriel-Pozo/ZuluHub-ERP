@@ -72,6 +72,8 @@ export type AltaDeTicket = Readonly<{
   sesionDeCajaId?: string | undefined;
   /** El cliente al que se le carga la venta (ya validado por quien llama); sin él, el ticket nace sin cliente. */
   cargadoAParteId?: string | undefined;
+  /** El servicio de la cuenta de la que sale el ticket (0119); sin él, el ticket nace sin servicio. */
+  servicioId?: string | null | undefined;
 }>;
 
 export type AltaDeEjemplar = Readonly<{
@@ -235,6 +237,7 @@ export function crearRepositorioDeTickets(db: Kysely<VentasDb>): RepositorioDeTi
           emitido_en: alta.emitidoEn,
           sesion_de_caja_id: alta.sesionDeCajaId ?? null,
           cargado_a_parte_id: alta.cargadoAParteId ?? null,
+          servicio_id: alta.servicioId ?? null,
         })
         .returning(["id", sql<string>`fecha_negocio::text`.as("fecha_negocio")])
         .executeTakeFirstOrThrow();

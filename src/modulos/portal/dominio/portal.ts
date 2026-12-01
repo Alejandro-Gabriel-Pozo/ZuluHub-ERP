@@ -2,6 +2,7 @@ import {
   leerDireccionPegada,
   type PartesDeDireccion,
 } from "../../../capacidades/activos/direccion-externa";
+import { PESO_MAXIMO_DE_IMAGEN_DEL_PORTAL } from "../../../capacidades/activos/proveedores-de-imagen";
 import { esUuidCanonico } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { nombreDeCartaDesdeTexto } from "../../../primitivas/texto/datos-de-carta-publica";
@@ -25,7 +26,7 @@ export type VarianteDePortal = (typeof VARIANTES_DE_PORTAL)[number];
  * El tope de la imagen del portal: 3 MB (decimales, como `KB` de `activos/validacion.ts`), decisión del orquestador (DDD 54, SUPUESTO (DEC-0482)). Se comprueba SOLO cuando el
  * servidor pide los bytes al proveedor; guardar el portal no los pide (se guardan las partes de la dirección, nunca la imagen). Costo de revertir: la constante.
  */
-export const TOPE_DE_BYTES_DE_LA_IMAGEN_DEL_PORTAL = 3_000_000;
+export const TOPE_DE_BYTES_DE_LA_IMAGEN_DEL_PORTAL = PESO_MAXIMO_DE_IMAGEN_DEL_PORTAL;
 
 /** ¿Una imagen de este tamaño entra en el portal? Falla cerrado: cero, negativo o no entero no entra. */
 export const imagenEntraEnElPortal = (bytes: number): boolean =>

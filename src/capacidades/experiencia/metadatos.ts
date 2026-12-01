@@ -23,7 +23,9 @@ export type ImagenParaCompartir = Readonly<{ url: string; ancho: number }>;
 
 export type PaginaDeCarta =
   | Readonly<{ tipo: "CARTA"; nombre: string; rubro: string | null; lugar: string | null }>
-  | Readonly<{ tipo: "PRODUCTO"; nombreDelProducto: string; nombreDeLaCarta: string }>;
+  | Readonly<{ tipo: "PRODUCTO"; nombreDelProducto: string; nombreDeLaCarta: string }>
+  /** El portal de la empresa (la página del QR): su título; nunca se indexa. */
+  | Readonly<{ tipo: "PORTAL"; titulo: string }>;
 
 export type EntradaDeMetadatos = Readonly<{
   pagina: PaginaDeCarta;
@@ -92,7 +94,9 @@ export function metadatosDePagina(entrada: EntradaDeMetadatos): MetadatosDePagin
   const titulo =
     pagina.tipo === "CARTA"
       ? `${pagina.nombre.trim()}${SEPARADOR_DE_TITULO}${sitio}`
-      : `${pagina.nombreDelProducto.trim()}${SEPARADOR_DE_TITULO}${pagina.nombreDeLaCarta.trim()}`;
+      : pagina.tipo === "PORTAL"
+        ? `${pagina.titulo.trim()}${SEPARADOR_DE_TITULO}${sitio}`
+        : `${pagina.nombreDelProducto.trim()}${SEPARADOR_DE_TITULO}${pagina.nombreDeLaCarta.trim()}`;
   return {
     titulo: acortar(titulo, LARGO_DEL_TITULO_DE_PAGINA),
     descripcion:
@@ -106,7 +110,7 @@ export function metadatosDePagina(entrada: EntradaDeMetadatos): MetadatosDePagin
     canonica: `https://${entrada.host}${entrada.ruta}`,
     nombreDelSitio: sitio,
     idioma: IDIOMA_DE_LA_PAGINA,
-    // Un producto nunca se indexa (§2.3): decenas de páginas casi iguales a la carta.
+    // Un producto nunca se indexa (§2.3): decenas de páginas casi iguales a la carta. Tampoco el portal (SUPUESTO DEC-CAT-011: como las cartas del host compartido, hasta que el dueño decida otra cosa).
     indexable: esCarta && entrada.superficieIndexable,
   };
 }

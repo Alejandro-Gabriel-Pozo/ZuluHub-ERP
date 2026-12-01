@@ -17,8 +17,11 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { cargarLosGrupos } = require("./grupos-de-mutacion.cjs");
 
-/** Minutos DECLARADOS de cada grupo (los lee el cargador de grupos) que suma como máximo un paquete. Con los datos del 13-15/11/2026: 44 jobs, el más largo = el grupo más largo. */
-const TOPE_DE_MINUTOS_DECLARADOS = 8;
+/**
+ * Minutos DECLARADOS de cada grupo (los lee el cargador de grupos) que suma como máximo un paquete. Medido el 01/12/2026 (run 46600581673, con los minutos de cada grupo ya recalibrados con lo que tardó en el CI): con 8 salen 68 jobs; con 12, 56
+ * (los mismos que antes de partir los grupos lentos) y el camino crítico no cambia (21,9 min en los dos); con 16 el camino crítico sube a 25,3 min. Cada job chico paga ~1,5 min de arranque y compite por un runner (esperas de hasta 12 min), así que 12 es el tope más alto que no alarga el CI.
+ */
+const TOPE_DE_MINUTOS_DECLARADOS = 12;
 
 /** El nombre del job: el primer grupo y, si hay más, cuántos van con él. Cada grupo igual se nombra en el log, en el resumen y en cada falla. */
 const etiquetaDe = (grupos) =>

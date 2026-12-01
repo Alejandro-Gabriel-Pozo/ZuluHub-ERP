@@ -282,5 +282,14 @@
     "fuente": {
       "decision": "DEC-COM-016"
     }
+  },
+  "compras.orden.orden": {
+    "porDefecto": "Orden"
+  },
+  "compras.orden.pedido": {
+    "porDefecto": "Pedido"
+  },
+  "compras.orden.recibido": {
+    "porDefecto": "Recibido"
   }
 }

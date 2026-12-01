@@ -1,4 +1,8 @@
-import { crearCasosDeUsoDeVentas, crearConsultasDeVentas } from "../modulos/ventas/publico";
+import {
+  crearCasosDeUsoDeVentas,
+  crearConsultasDeServicio,
+  crearConsultasDeVentas,
+} from "../modulos/ventas/publico";
 import { crearCuentaCorrienteDeVentas } from "./cuenta-corriente-de-ventas";
 import { crearFacturadorDeTickets } from "./facturacion-de-tickets";
 import { perezoso } from "./perezoso";
@@ -29,6 +33,10 @@ export function armarWebDeVentas({ conexiones, reglas }: BaseDeWeb) {
         reglas,
         facturador: crearFacturadorDeTickets(reglas),
       }),
+    ),
+    /** Las lecturas del servicio de la sucursal (SAL-SRV): el abierto, la lista y el detalle. */
+    consultasDeServicio: perezoso(() =>
+      crearConsultasDeServicio({ transacciones: conexiones.transaccionesDeApp(), reglas }),
     ),
   };
 }

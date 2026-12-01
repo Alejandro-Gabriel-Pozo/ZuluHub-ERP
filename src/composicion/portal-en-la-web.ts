@@ -1,4 +1,11 @@
 import { randomBytes } from "node:crypto";
+import {
+  CAPACIDAD_DE_LA_MEMORIA_DE_IMAGENES_DEL_PORTAL,
+  crearMemoriaDeLogos,
+} from "../capacidades/activos/memoria-de-logos";
+import { crearPortalPublico } from "../adaptadores/postgres/portal-publico";
+import { CATALOGO_DE_MODULOS } from "../capacidades/modulos/catalogo";
+import { CATALOGO_DE_PERILLAS } from "../capacidades/planes/perillas";
 import { crearCasosDeUsoDePortal, crearConsultasDePortal } from "../modulos/portal/publico";
 import { perezoso } from "./perezoso";
 import type { BaseDeWeb } from "./web-base";
@@ -13,8 +20,25 @@ export const generarCodigoDePortal = (): string => randomBytes(16).toString("bas
 export function armarPortalEnLaWeb({
   conexiones,
   reglas,
-}: Pick<BaseDeWeb, "conexiones" | "reglas">) {
+  reloj,
+}: Pick<BaseDeWeb, "conexiones" | "reglas" | "reloj">) {
   return {
+    /** El portal PÚBLICO (la página del comensal): la lectura por código dentro de la marca del host, sobre la puerta pública (rol `pedernal_publico`, solo lectura); el plan se mira en cada visita. */
+    portalPublico: perezoso(() =>
+      crearPortalPublico(conexiones.transaccionesPublicas(), reloj, {
+        catalogoDeModulos: CATALOGO_DE_MODULOS,
+        catalogoDePerillas: CATALOGO_DE_PERILLAS,
+      }),
+    ),
+    /**
+     * La memoria de los bytes de la imagen del portal y de las fotos de sus tarjetas (acotada, con corte de fallos): una sola por instancia del servidor, compartida por todos los pedidos. Es la
+     * MISMA pieza que la de los logos, con otra capacidad (cada imagen puede pesar 3 MB). El traedor es `imagenesExternas` (el de siempre).
+     */
+    memoriaDeImagenesDelPortal: perezoso(() =>
+      crearMemoriaDeLogos(() => reloj.ahora().getTime(), {
+        capacidad: CAPACIDAD_DE_LA_MEMORIA_DE_IMAGENES_DEL_PORTAL,
+      }),
+    ),
     casosDeUsoDePortal: perezoso(() =>
       crearCasosDeUsoDePortal({
         transacciones: conexiones.transaccionesDeApp(),

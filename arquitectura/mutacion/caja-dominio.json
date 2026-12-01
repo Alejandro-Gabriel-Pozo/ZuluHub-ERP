@@ -1,7 +1,7 @@
 {
   "grupo": "caja (dominio)",
   "archivos": "src/modulos/caja/dominio/**/*.ts,src/modulos/caja/estados.ts",
-  "minutos": 4,
+  "minutos": 17.5,
   "pruebas": "src/modulos/caja",
   "nivel": "CRITICO"
 }

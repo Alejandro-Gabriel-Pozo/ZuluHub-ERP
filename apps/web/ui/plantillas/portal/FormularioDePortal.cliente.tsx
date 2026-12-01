@@ -16,8 +16,15 @@ import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.clien
 import { sinReiniciar } from "../../patrones/sin-reinicio";
 import { Pila } from "../../primitivas/Pila";
 import { OTRO_COLOR } from "../carta/modelo-de-carta-en-linea";
+import { EditorDeSucursalesDelPortal } from "./EditorDeSucursalesDelPortal.cliente";
+import { VistaPreviaDelPortal } from "./VistaPreviaDelPortal";
 import estilos from "./PantallaDePortal.module.css";
 import type { ColorArmado, PortalArmado } from "./modelo-de-portal";
+import {
+  armarElEnvioDeSucursales,
+  armarLaVistaPrevia,
+  type FilaDeSucursal,
+} from "./modelo-de-sucursales-del-portal";
 
 export type PropsDeFormularioDePortal = Readonly<{
   formulario: PortalArmado["formulario"];
@@ -112,6 +119,9 @@ export function FormularioDePortal({ formulario, accion }: PropsDeFormularioDePo
   const [otros, setOtros] = useState(formulario.colores.campos.map((c) => c.otro.valorInicial));
   const [logoVisible, setLogoVisible] = useState(formulario.logo.visibleInicial);
   const [imagen, setImagen] = useState(formulario.imagen.valorInicial);
+  const [filas, setFilas] = useState<readonly FilaDeSucursal[]>(formulario.sucursales.filas);
+  // La clave de una zona NUEVA se fija una vez por sucursal al abrirse: reenviar el mismo formulario manda la misma clave.
+  const [clavesDeZonas] = useState(() => new Map<string, string>());
 
   // El formulario manda lo elegido ya resuelto: lo que decide el servidor llega con la forma que espera.
   const conLoElegido: AccionDeFormulario = (previo, datos) => {
@@ -119,6 +129,13 @@ export function FormularioDePortal({ formulario, accion }: PropsDeFormularioDePo
       datos.set(campo.nombre, colorElegido(paletas[i] ?? "", otros[i] ?? ""));
     });
     datos.set("logoVisible", logoVisible ? "true" : "false");
+    const envio = armarElEnvioDeSucursales(filas, formulario.sucursales.conservadas, (id) => {
+      const clave = clavesDeZonas.get(id) ?? crypto.randomUUID();
+      clavesDeZonas.set(id, clave);
+      return clave;
+    });
+    datos.set("tarjetas", JSON.stringify(envio.tarjetas));
+    datos.set("zonas", JSON.stringify(envio.zonas));
     return accion(previo, datos);
   };
   const [resultado, enviar, enviando] = useActionState(conLoElegido, SIN_ERROR);
@@ -227,6 +244,26 @@ export function FormularioDePortal({ formulario, accion }: PropsDeFormularioDePo
               )}
             </Pila>
           ) : null}
+          {filas.length === 0 ? null : (
+            <fieldset className={estilos["grupo"]}>
+              <legend className={estilos["leyenda"]}>{formulario.sucursales.etiqueta}</legend>
+              <EditorDeSucursalesDelPortal
+                textos={formulario.sucursales}
+                filas={filas}
+                alCambiar={setFilas}
+                variante={variante}
+                apagado={apagado}
+              />
+            </fieldset>
+          )}
+          {filas.length === 0 ? null : (
+            <VistaPreviaDelPortal
+              titulo={formulario.sucursales.vistaPrevia}
+              variante={variante}
+              imagen={imagen}
+              vista={armarLaVistaPrevia(filas)}
+            />
+          )}
           {error === null ? null : <ErrorDeRespuesta error={error} />}
           {formulario.puedeGuardar && !colorMalEscrito && !imagenMalEscrita ? (
             <BotonDeEnvio>{formulario.guardar}</BotonDeEnvio>

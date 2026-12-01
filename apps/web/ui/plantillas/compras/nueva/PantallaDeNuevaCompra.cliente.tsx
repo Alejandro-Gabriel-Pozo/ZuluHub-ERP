@@ -2,20 +2,20 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { Respuesta } from "../../../../../../src/capacidades/experiencia/respuesta";
-import { Aviso } from "../../../componentes/Aviso";
 import { Boton } from "../../../componentes/Boton.cliente";
 import { BuscadorEnLista } from "../../../componentes/BuscadorEnLista";
 import { Campo } from "../../../componentes/Campo";
 import { Selector } from "../../../componentes/Selector";
 import { ErrorDelDetalle } from "../../../patrones/ErrorDelDetalle";
-import { Texto } from "../../../primitivas/Texto";
 import { rutaDeLaCompra, rutaDeLaRecepcion } from "../rutas-de-compras";
+import { AvisoDeEnvioIncierto } from "./AvisoDeEnvioIncierto.cliente";
 import { BloqueDeFactura } from "./BloqueDeFactura.cliente";
 import { HojaDeNuevoProveedor, type AgregarProveedor } from "./HojaDeNuevoProveedor.cliente";
 import {
   armarElPedido,
   armarElPedidoDeRecepcion,
   type CompraCotizada,
+  type ContraLaOrden,
   conRenglon,
   idSiguiente,
   nombreDeUnidad,
@@ -65,6 +65,8 @@ export type PropsDePantallaDeNuevaCompra = Readonly<{
    * que al terminar abre el detalle de la recepción. Por defecto es «Nueva compra».
    */
   modo?: "COMPRA" | "RECEPCION";
+  /** «Recibir contra una orden» (N4, con `modo="RECEPCION"`): proveedor fijo y renglones con lo que falta recibir; lo recibido de más o de menos lo decide el servidor. */
+  contraOrden?: ContraLaOrden;
   /** Adónde va al terminar. Por defecto, una navegación completa a la ficha de la compra. */
   irA?: (ruta: string) => void;
   esperaEntreVerificacionesMs?: number | undefined;
@@ -89,6 +91,7 @@ export function PantallaDeNuevaCompra({
   puedeAgregarProveedor,
   depositos,
   modo = "COMPRA",
+  contraOrden,
   irA = irAPorDefecto,
   esperaEntreVerificacionesMs,
   esperaDeLaLecturaMs,
@@ -96,11 +99,14 @@ export function PantallaDeNuevaCompra({
   const recepcion = modo === "RECEPCION";
   // «Recibir» nunca lleva factura: se carga aparte y se concilia.
   const conFactura = conFacturaPedida && !recepcion;
-  const [proveedor, setProveedor] = useState<ProveedorParaElegir | null>(null);
-  const [consultaDeProveedor, setConsultaDeProveedor] = useState("");
+  const deLaOrden = contraOrden?.proveedor ?? null;
+  const [proveedor, setProveedor] = useState(deLaOrden);
+  const [consultaDeProveedor, setConsultaDeProveedor] = useState(deLaOrden?.nombre ?? "");
   const [hojaAbierta, setHojaAbierta] = useState(false);
   const [consultaDeProducto, setConsultaDeProducto] = useState("");
-  const [renglones, setRenglones] = useState<readonly RenglonEscrito[]>([]);
+  const [renglones, setRenglones] = useState<readonly RenglonEscrito[]>(
+    contraOrden?.renglones ?? [],
+  );
   const [remito, setRemito] = useState<RemitoEscrito>(REMITO_VACIO);
   const [depositoId, setDepositoId] = useState("");
   const [factura, setFactura] = useState<FacturaEscrita>(FACTURA_VACIA);
@@ -184,7 +190,7 @@ export function PantallaDeNuevaCompra({
   const tocarComprar = () => {
     if (!editable || !listo) return;
     if (recepcion) {
-      comprar(armarElPedidoDeRecepcion(proveedor.id, remito, renglones));
+      comprar(armarElPedidoDeRecepcion(proveedor.id, remito, renglones, contraOrden?.ordenId));
       return;
     }
     comprar(
@@ -226,9 +232,9 @@ export function PantallaDeNuevaCompra({
           }}
           opciones={opcionesDeProveedor}
           anuncio={anuncioDeResultados(opcionesDeProveedor.length, textos.sinResultados)}
-          deshabilitado={!editable}
+          deshabilitado={!editable || contraOrden !== undefined}
         />
-        {puedeAgregarProveedor ? (
+        {puedeAgregarProveedor && contraOrden === undefined ? (
           <Boton
             ancho="completo"
             variante="secundaria"
@@ -355,19 +361,13 @@ export function PantallaDeNuevaCompra({
         <ErrorDelDetalle error={cotizacion.error} />
       ) : null}
       {incierto ? (
-        <Aviso
-          tono="aviso"
-          accion={
-            envio.enCurso ? undefined : (
-              <Boton ancho="completo" variante="secundaria" alTocar={envio.enviar}>
-                {textos.reintentar}
-              </Boton>
-            )
-          }
-        >
-          <Texto>{envio.motivoQueNoPuede ?? ""}</Texto>
-          {inesperado?.referencia === undefined ? null : <Texto>{inesperado.referencia}</Texto>}
-        </Aviso>
+        <AvisoDeEnvioIncierto
+          motivo={envio.motivoQueNoPuede}
+          referencia={inesperado?.referencia}
+          enCurso={envio.enCurso}
+          alReintentar={envio.enviar}
+          textoDeReintentar={textos.reintentar}
+        />
       ) : null}
 
       <Boton

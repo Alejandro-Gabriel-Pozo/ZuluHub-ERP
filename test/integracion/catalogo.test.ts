@@ -118,6 +118,8 @@ const TABLAS_DE_NEGOCIO = [
   // Cierre del día (0026_cierre)
   "jornada_de_sucursal",
   "control_de_jornada_cerrada",
+  // El servicio de la sucursal (0119, SAL-SRV)
+  "servicio_de_sucursal",
   // Caja y cobros (0027_caja): `valor_de_lista` es la única tabla GLOBAL de negocio con escritura de la plataforma (sin `empresa_id`)
   "caja",
   "medio_de_pago",
@@ -461,6 +463,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "serie_comprobante:SELECT", // 0006
           "jornada_de_sucursal:SELECT", // 0026
           "control_de_jornada_cerrada:SELECT", // 0026
+          "servicio_de_sucursal:SELECT", // 0119
           // 0027: caja y cobros y la contribución de caja al cierre del día (solo lectura de tabla; escritura por columna, abajo)
           ...[
             "caja",
@@ -807,6 +810,10 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "huella_de_cierre",
             "observacion",
           ].map((c) => `pedernal_app:jornada_de_sucursal.${c}`),
+          // 0119: el servicio de la sucursal solo se cierra (ABIERTO → CERRADO); la identidad y quién lo abrió no cambian
+          ...["estado", "cerrado_en", "cerrado_por"].map(
+            (c) => `pedernal_app:servicio_de_sucursal.${c}`,
+          ),
           // 0027: configuración de caja (el tipo, la empresa y el sello no se cambian) y la máquina de estados de la sesión
           ...["nombre", "activa"].map((c) => `pedernal_app:caja.${c}`),
           ...[
@@ -1645,6 +1652,16 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["telefono", "correo", "web"].map((c) => `sucursal.${c}`), // 0019
           // 0026: la jornada nace ABIERTA y sin marcas; la foto de controles entra completa al cerrar
           ...["empresa_id", "sucursal_id", "fecha_negocio"].map((c) => `jornada_de_sucursal.${c}`),
+          // 0119: el servicio nace ABIERTO (quién lo abre lo fija un disparador desde el contexto firmado)
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "fecha_negocio",
+            "numero",
+            "abierto_en",
+            "abierto_por",
+          ].map((c) => `servicio_de_sucursal.${c}`),
           ...[
             "empresa_id",
             "sucursal_id",
@@ -1882,7 +1899,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "abierta_en",
           ].map((c) => `cuenta_consumo.${c}`),
           // 0048: el departamento con el que se abre la cuenta se fija al insertar (ningún UPDATE de esa columna)
-          ...["departamento_id"].map((c) => `cuenta_consumo.${c}`),
+          ...["departamento_id", "servicio_id"].map((c) => `cuenta_consumo.${c}`), // 0119: el servicio se fija al insertar
           ...[
             "id",
             "empresa_id",
@@ -2070,6 +2087,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "emitido_por",
             "emitido_en",
             "cargado_a_parte_id", // 0107
+            "servicio_id", // 0119
           ].map((c) => `ticket.${c}`),
           ...[
             "id",

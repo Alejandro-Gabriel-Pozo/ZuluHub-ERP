@@ -46,6 +46,24 @@ const campoDe = (datos: FormData, nombre: string): string | undefined => {
   return typeof valor === "string" ? valor : undefined;
 };
 
+/** Tope del texto de tarjetas o zonas que acepta una acción: acota lo que se lee antes de interpretarlo (el pedido ya limita la cantidad de elementos). */
+const TOPE_DE_CARACTERES_DE_UNA_LISTA = 100_000;
+
+/**
+ * Una lista (`tarjetas` o `zonas`) que el formulario manda como texto JSON: `undefined` si no vino (lo ausente se conserva), y `null` si vino y no es JSON o es enorme: `null` no es una lista, así que
+ * el pedido sale inválido sin decir por qué. Solo se parsea acá; qué es una tarjeta o una zona válidas lo decide `leerElPedidoDeGuardarElPortal` y el dominio.
+ */
+const listaDe = (datos: FormData, nombre: string): unknown => {
+  const crudo = campoDe(datos, nombre);
+  if (crudo === undefined) return undefined;
+  if (crudo.length > TOPE_DE_CARACTERES_DE_UNA_LISTA) return null;
+  try {
+    return JSON.parse(crudo) as unknown;
+  } catch {
+    return null;
+  }
+};
+
 /** Lo que una acción devuelve: siempre vuelve a pedir la página, con éxito o sin él. */
 function seQuedaEnLaPantalla<D>(respuesta: Respuesta<D>): ResultadoDeAccion {
   revalidatePath(RUTA_DEL_PORTAL);
@@ -71,6 +89,8 @@ export async function guardarElAspectoDelPortal(
     colorDetras: campoDe(datos, "colorDetras"),
     logoVisible: logo === "true" ? true : logo === "false" ? false : undefined,
     imagen: campoDe(datos, "imagen"),
+    tarjetas: listaDe(datos, "tarjetas"),
+    zonas: listaDe(datos, "zonas"),
   });
   return seQuedaEnLaPantalla(respuesta);
 }

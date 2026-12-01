@@ -2,9 +2,10 @@ import type { DefinicionDeDato } from "./tipos-de-datos";
 
 /**
  * Los datos del portal de la vidriera del registro de datos (ver `registro.ts`), en su propio archivo. Los largos NO se repiten acá: viven una vez en la primitiva (`datos-de-portal.ts`); la base los copia
- * en los CHECK de `portal_de_empresa` y una prueba falla si difieren. Los datos de las tarjetas y las zonas llegan con su pantalla (E-2).
+ * en los CHECK de `portal_de_empresa` y una prueba falla si difieren.
  */
 const FORMULARIO = "apps/web/ui/plantillas/portal/FormularioDePortal.cliente.tsx";
+const EDITOR = "apps/web/ui/plantillas/portal/EditorDeSucursalesDelPortal.cliente.tsx";
 const PONER_POR = ["vidrieras.administrar_portal"] as const;
 const REQUIERE = { modulo: "vidriera", estadoDeEmpresa: ["ACTIVE"] } as const;
 const FUENTE =
@@ -19,6 +20,19 @@ const COLOR = (donde: string): DefinicionDeDato => ({
     },
   ],
   consumidores: [FORMULARIO],
+  ponerPor: PONER_POR,
+  requiere: REQUIERE,
+});
+
+const DE_ZONA = (lado: string): DefinicionDeDato => ({
+  ficha: "src/modulos/portal/dominio/portal.ts",
+  propositos: [
+    {
+      para: `${lado} de la zona de una sucursal sobre la imagen del portal (variante B), en porcentaje de la imagen con hasta dos decimales (de 0 a 100); la zona tiene que entrar entera en la imagen.`,
+      fuente: FUENTE,
+    },
+  ],
+  consumidores: [EDITOR],
   ponerPor: PONER_POR,
   requiere: REQUIERE,
 });
@@ -77,4 +91,44 @@ export const DATOS_DE_PORTAL = {
     ponerPor: PONER_POR,
     requiere: REQUIERE,
   },
+  "nombre-de-la-tarjeta-del-portal": {
+    ficha: "src/primitivas/texto/datos-de-carta-publica.ts",
+    propositos: [
+      {
+        para: "Nombre que muestra la tarjeta de una sucursal en el portal (variante A): el mismo dato que el nombre de la carta; vacío muestra el nombre de la sucursal.",
+        fuente: FUENTE,
+      },
+    ],
+    consumidores: [EDITOR],
+    ponerPor: PONER_POR,
+    requiere: REQUIERE,
+  },
+  "telefono-de-la-tarjeta-del-portal": {
+    ficha: "src/primitivas/texto/datos-de-portal.ts",
+    propositos: [
+      {
+        para: "Teléfono de la tarjeta de una sucursal en el portal: solo números y con el largo que fija su primitiva; vacío no muestra teléfono.",
+        fuente: FUENTE,
+      },
+    ],
+    consumidores: [EDITOR],
+    ponerPor: PONER_POR,
+    requiere: REQUIERE,
+  },
+  "foto-de-la-tarjeta-del-portal": {
+    ficha: "src/capacidades/activos/direccion-externa.ts",
+    propositos: [
+      {
+        para: "Foto de la tarjeta de una sucursal en el portal, por dirección de la imagen en un proveedor permitido (no se suben archivos); vacío no muestra foto.",
+        fuente: FUENTE,
+      },
+    ],
+    consumidores: [EDITOR],
+    ponerPor: PONER_POR,
+    requiere: REQUIERE,
+  },
+  "izquierda-de-la-zona-del-portal": DE_ZONA("Distancia al borde izquierdo"),
+  "arriba-de-la-zona-del-portal": DE_ZONA("Distancia al borde de arriba"),
+  "ancho-de-la-zona-del-portal": DE_ZONA("Ancho"),
+  "alto-de-la-zona-del-portal": DE_ZONA("Alto"),
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;

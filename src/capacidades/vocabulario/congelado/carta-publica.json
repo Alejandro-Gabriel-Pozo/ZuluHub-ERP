@@ -104,6 +104,114 @@
       "decision": "DEC-CAT-008"
     }
   },
+  "portal.izquierda": {
+    "porDefecto": "Izquierda",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "izquierda-de-la-zona-del-portal"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-008"
+    }
+  },
+  "portal.arriba": {
+    "porDefecto": "Arriba",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "arriba-de-la-zona-del-portal"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-008"
+    }
+  },
+  "portal.ancho": {
+    "porDefecto": "Ancho",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "ancho-de-la-zona-del-portal"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-008"
+    }
+  },
+  "portal.alto": {
+    "porDefecto": "Alto",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "alto-de-la-zona-del-portal"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-008"
+    }
+  },
+  "portal.vista_previa": {
+    "porDefecto": "Vista previa",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-CAT-008"
+    }
+  },
+  "portal.ver_la_carta": {
+    "porDefecto": "Ver la carta de {nombre}",
+    "marcadores": ["nombre"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/servidor/portal-publico.ts",
+        "nombre": "portalParaLaPantalla"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-008"
+    }
+  },
+  "portal.volver": {
+    "porDefecto": "← PORTAL",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/servidor/portal-publico.ts",
+        "nombre": "enlaceAlPortalDeLaCarta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-008"
+    }
+  },
+  "portal.linea_por_defecto": {
+    "porDefecto": "Nuestros restaurantes",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/servidor/portal-publico.ts",
+        "nombre": "portalParaLaPantalla"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-008"
+    }
+  },
+  "portal.titulo_por_defecto": {
+    "porDefecto": "Hacé clic en el restaurante",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/servidor/portal-publico.ts",
+        "nombre": "portalParaLaPantalla"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-008"
+    }
+  },
   "vidriera.letra.etiqueta": {
     "porDefecto": "Letra"
   },

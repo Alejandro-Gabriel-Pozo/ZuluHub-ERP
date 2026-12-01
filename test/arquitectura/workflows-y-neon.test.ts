@@ -27,6 +27,8 @@ import { describe, expect, it } from "vitest";
 const CON_CADENA_DEL_DUENO: readonly string[] = [
   // Los dos de un cliente con base propia (dueño, 27/11/2026, eligió workflow para el alta del hotel): el alta escribe con el login temporal del rol de plataforma
   // (la cadena del dueño solo siembra al primer administrador y lee) y el despliegue solo la usa para mirar que la base esté al día (`migrar --ver`).
+  "ajustar-perillas-de-cliente.yml",
+  // Cuarto flujo de un cliente con base propia (dueño, 01/12/2026, «Si»; sin NEON_API_KEY ni snapshot: los ajustes son solo inserción y reversibles): enciende las perillas del plan con el login temporal del rol de plataforma.
   "alta-de-cliente.yml",
   "cargar-entorno-consola.yml",
   "cargar-entorno.yml",
@@ -109,6 +111,19 @@ describe("workflows y Neon: el conjunto", () => {
     }
     // La lista de la clave de Neon es un subconjunto de la de la cadena del dueño: quien crea el respaldo es quien migra.
     for (const nombre of CON_CLAVE_DE_NEON) expect(CON_CADENA_DEL_DUENO).toContain(nombre);
+  });
+
+  it("los workflows de un cliente con base propia con la cadena del dueño son exactamente estos cuatro (excepción de CLAUDE.md): un quinto es decisión del dueño", () => {
+    const deCliente = CON_CADENA_DEL_DUENO.filter((n) => n.includes("cliente"))
+      .filter((n) => !n.startsWith("cargar-entorno"))
+      .sort();
+    expect(deCliente).toEqual([
+      "ajustar-perillas-de-cliente.yml",
+      "alta-de-cliente.yml",
+      "desplegar-cliente.yml",
+      "reemitir-invitacion-de-cliente.yml",
+    ]);
+    expect(CON_CADENA_DEL_DUENO).toHaveLength(8);
   });
 
   it("cumplen todas las propiedades", () => {

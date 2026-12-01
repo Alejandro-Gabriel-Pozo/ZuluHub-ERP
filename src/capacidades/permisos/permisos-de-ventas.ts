@@ -12,6 +12,10 @@ export const PERMISOS_DE_VENTAS = {
   "cuentas.anular": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "tickets.cobrar": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "tickets.corregir": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
+  // El servicio de la sucursal (dueño 30/11/2026, DEC-VEN-009): el operador abre y cierra, como el gerente y el administrador; los tres lo ven. Sin piso, delegable.
+  "servicio.ver": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
+  "servicio.abrir": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
+  "servicio.cerrar": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
 } as const satisfies Record<
   keyof (typeof CATALOGO_DE_MODULOS)["ventas"]["acciones"],
   readonly RolDeEmpresa[]
