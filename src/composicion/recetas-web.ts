@@ -134,15 +134,21 @@ export async function verLaReceta(
   }
 }
 
-/** La ficha de cocina de la versión vigente (cantidades brutas y pasos, sin costos ni precios: la consulta no los trae); `null` si no hay receta (también un id mal formado). */
+/** La ficha de cocina de la versión vigente, sin costos ni precios; con `sucursalId` (la resuelve el servidor), la que rige en esa sucursal. `null` si no hay receta o el id está mal formado. */
 export async function verLaFichaDeCocina(
   d: DependenciasDeRecetasWeb,
   contexto: ContextoOperativo,
   productoId: string,
+  sucursalId?: string,
 ): Promise<Respuesta<FichaDeCocina | null>> {
   if (!identificador.safeParse(productoId).success) return { ok: true, dato: null };
+  if (sucursalId !== undefined && !identificador.safeParse(sucursalId).success) {
+    return { ok: true, dato: null };
+  }
   try {
-    const ficha = await d.consultas().fichaDeCocina(contexto, { productoId });
+    const ficha = await d
+      .consultas()
+      .fichaDeCocina(contexto, { productoId, ...(sucursalId === undefined ? {} : { sucursalId }) });
     return ficha.ok ? { ok: true, dato: ficha.valor } : conError(ficha.error, d);
   } catch (excepcion) {
     return aRespuestaDeExcepcion(excepcion, d.respuesta);

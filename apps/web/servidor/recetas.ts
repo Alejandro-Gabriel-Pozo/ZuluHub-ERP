@@ -105,12 +105,22 @@ export async function cargarLaRecetaDeLaSucursal(
   });
 }
 
-/** La ficha de cocina de la versión vigente (`null` si no hay receta). */
-export function cargarLaFichaDeCocina(
+/**
+ * La ficha de cocina de lo que rige hoy (`null` si no hay receta): con una sucursal con la que trabajar (la elegida y validada en el servidor), la de esa sucursal (propia o, si no tiene, la de la
+ * central); sin sucursal que rija (`""`: nunca se asume «todas»), la de la central, como siempre.
+ */
+export async function cargarLaFichaDeCocina(
   contexto: ContextoOperativo,
   productoId: string,
 ): Promise<Respuesta<FichaDeCocina | null>> {
-  return verLaFichaDeCocina(dependencias, contexto, productoId);
+  const sucursal = await sucursalDelPedido(contexto);
+  if (!sucursal.ok) return sucursal;
+  return verLaFichaDeCocina(
+    dependencias,
+    contexto,
+    productoId,
+    sucursal.dato.efectiva === "" ? undefined : sucursal.dato.efectiva,
+  );
 }
 
 /** Los productos que se pueden elaborar y todavía no tienen receta (el selector de «Nueva receta»), todos. */

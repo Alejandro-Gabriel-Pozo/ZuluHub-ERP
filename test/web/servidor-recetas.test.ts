@@ -26,16 +26,21 @@ const mundo = vi.hoisted(
     cocinas: unknown[][];
     guardados: unknown[][];
     vistas: unknown[][];
+    deSucursal: unknown[][];
     revalidadas: string[];
     guardado: unknown;
+    /** La sucursal con la que trabaja el servidor (`""`: ninguna que rija). */
+    efectiva: string;
   } => ({
     listados: [],
     recetas: [],
     cocinas: [],
     guardados: [],
     vistas: [],
+    deSucursal: [],
     revalidadas: [],
     guardado: null,
+    efectiva: "",
   }),
 );
 vi.mock("../../apps/web/servidor/composicion", () => ({
@@ -52,6 +57,10 @@ vi.mock("../../apps/web/servidor/composicion", () => ({
       vistaPreviaDeReceta: (...a: unknown[]) => {
         mundo.vistas.push(a);
         return Promise.resolve(ok({ componentes: [{ productoId: OTRO, neto: "2.2500" }] }));
+      },
+      recetaDeSucursal: (...a: unknown[]) => {
+        mundo.deSucursal.push(a);
+        return Promise.resolve(ok(null));
       },
       fichaDeCocina: (...a: unknown[]) => {
         mundo.cocinas.push(a);
@@ -70,6 +79,10 @@ vi.mock("../../apps/web/servidor/composicion", () => ({
 vi.mock("../../apps/web/servidor/con-la-empresa", () => ({
   conLaEmpresa: (hacer: (contexto: unknown) => unknown) => hacer(CONTEXTO),
 }));
+vi.mock("../../apps/web/servidor/sucursal-elegida", () => ({
+  sucursalDelPedido: () =>
+    Promise.resolve({ ok: true, dato: { elegibles: [], elegida: null, efectiva: mundo.efectiva } }),
+}));
 vi.mock("../../apps/web/servidor/sesion", () => ({
   dependenciasDeSesion: {
     respuesta: { registrar: () => undefined, azar: () => new Uint8Array(4) },
@@ -78,6 +91,7 @@ vi.mock("../../apps/web/servidor/sesion", () => ({
 
 import {
   cargarLaFichaDeCocina,
+  cargarLaRecetaDeLaSucursal,
   cargarLaReceta,
   cargarLasRecetas,
   confirmarLaReceta,
@@ -113,6 +127,8 @@ beforeEach(() => {
     cocinas: [],
     guardados: [],
     vistas: [],
+    deSucursal: [],
+    efectiva: "",
     revalidadas: [],
     guardado: ok({ version: 3, yaExistia: false }),
   });
@@ -161,6 +177,32 @@ describe("una receta y su ficha de cocina", () => {
     });
     expect(mundo.recetas).toEqual([]);
     expect(mundo.cocinas).toEqual([]);
+  });
+});
+
+describe("receta propia por sucursal: la sucursal la resuelve el servidor", () => {
+  const SUCURSAL = "5a1c2d3e-4f50-4a61-8b72-9c83d4e5f607";
+  it("con una sucursal con la que trabajar, la ficha de cocina y la receta piden lo que rige en ella", async () => {
+    mundo.efectiva = SUCURSAL;
+    try {
+      await cargarLaFichaDeCocina(CONTEXTO as never, ID);
+      await cargarLaRecetaDeLaSucursal(CONTEXTO as never, ID);
+    } finally {
+      mundo.efectiva = "";
+    }
+    expect(mundo.cocinas).toEqual([[CONTEXTO, { productoId: ID, sucursalId: SUCURSAL }]]);
+    expect(mundo.deSucursal).toEqual([[CONTEXTO, { productoId: ID, sucursalId: SUCURSAL }]]);
+  });
+
+  it("sin sucursal que rija nunca se asume «todas»: la cocina es la de la central y la receta de sucursal es «no hay»", async () => {
+    mundo.efectiva = "";
+    expect(await cargarLaRecetaDeLaSucursal(CONTEXTO as never, ID)).toEqual({
+      ok: true,
+      dato: null,
+    });
+    await cargarLaFichaDeCocina(CONTEXTO as never, ID);
+    expect(mundo.deSucursal).toEqual([]);
+    expect(mundo.cocinas).toEqual([[CONTEXTO, { productoId: ID }]]);
   });
 });
 

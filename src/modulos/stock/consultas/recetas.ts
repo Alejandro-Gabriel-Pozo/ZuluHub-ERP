@@ -1,5 +1,7 @@
+import { exigirSucursal } from "../../../capacidades/permisos/alcance";
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import type { ContextoOperativo } from "../../../contexto/contexto";
+import { sucursalId as aSucursalId } from "../../../primitivas/identificadores/marca";
 import {
   comparacionDeVersiones,
   costoPorUnidadDeLaVersion,
@@ -131,18 +133,32 @@ export function armarConsultasDeRecetas(leer: Lector, reglas: ReglasDeEmpresa) {
         return lista;
       }),
 
-    /** La ficha de cocina de la versión vigente: cantidades BRUTAS y pasos, sin costos ni precios (D99, idea 6). */
+    /**
+     * La ficha de cocina de la versión vigente: cantidades BRUTAS y pasos, sin costos ni precios (D99, idea 6). Con `sucursalId` (receta propia por sucursal) es la receta que RIGE en esa sucursal
+     * (la propia si no está vacía, si no la de la central): la que se imprime en su cocina. Una sucursal fuera del alcance de quien pide o mal escrita es indistinguible de un producto sin receta (`null`).
+     */
     fichaDeCocina: (
       contexto: ContextoOperativo,
-      entrada: Readonly<{ productoId: string }>,
+      entrada: Readonly<{ productoId: string; sucursalId?: string | undefined }>,
     ): Promise<RDeConsulta<FichaDeCocina | null>> =>
-      leer(contexto, DECLARACIONES_DE_CONSULTAS.fichaDeCocina.accion, async (tx) => {
+      leer(contexto, DECLARACIONES_DE_CONSULTAS.fichaDeCocina.accion, async (tx, alcance) => {
         if (typeof entrada.productoId !== "string" || !esUuid(entrada.productoId)) return null;
-        const version = await tx.composicionesDeStock.ultimaVersion(
+        if (entrada.sucursalId === undefined) {
+          const version = await tx.composicionesDeStock.ultimaVersion(
+            contexto.empresaId,
+            entrada.productoId,
+          );
+          return version === null ? null : fichaDeCocinaDe(tx, contexto, version);
+        }
+        if (typeof entrada.sucursalId !== "string" || !esUuid(entrada.sucursalId)) return null;
+        const sucursal = entrada.sucursalId.toLowerCase();
+        if (!exigirSucursal(alcance, aSucursalId(sucursal)).ok) return null;
+        const vigente = await tx.composicionesDeStock.vigenteParaSucursal(
           contexto.empresaId,
           entrada.productoId,
+          sucursal,
         );
-        return version === null ? null : fichaDeCocinaDe(tx, contexto, version);
+        return vigente === null ? null : fichaDeCocinaDe(tx, contexto, vigente);
       }),
   };
 }
