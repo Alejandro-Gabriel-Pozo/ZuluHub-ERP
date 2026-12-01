@@ -1,0 +1,295 @@
+{
+  "compras.factura.tomar_costo": {
+    "porDefecto": "Tomar el costo de la factura",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/facturas/textos-de-facturas.ts",
+        "nombre": "textosDeFacturas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0903"
+    }
+  },
+  "compras.notas.titulo": {
+    "porDefecto": "Notas de la factura",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/notas/textos-de-notas.ts",
+        "nombre": "textosDeNotas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-012"
+    }
+  },
+  "compras.notas.cargar_titulo": {
+    "porDefecto": "Cargar una nota del proveedor",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/notas/textos-de-notas.ts",
+        "nombre": "textosDeNotas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-012"
+    }
+  },
+  "compras.notas.total_de_la_factura": {
+    "porDefecto": "Total de la factura",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/notas/textos-de-notas.ts",
+        "nombre": "textosDeNotas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-012"
+    }
+  },
+  "compras.notas.creditos_vigentes": {
+    "porDefecto": "Notas de crédito vigentes",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/notas/textos-de-notas.ts",
+        "nombre": "textosDeNotas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-012"
+    }
+  },
+  "compras.notas.debitos_vinculados": {
+    "porDefecto": "Notas de débito vinculadas",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/notas/textos-de-notas.ts",
+        "nombre": "textosDeNotas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-012"
+    }
+  },
+  "compras.notas.cargar_nota_de_debito": {
+    "porDefecto": "Cargar nota de débito",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/notas/textos-de-notas.ts",
+        "nombre": "textosDeNotas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-012"
+    }
+  },
+  "compras.notas.vigente": {
+    "porDefecto": "Vigente",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/notas/textos-de-notas.ts",
+        "nombre": "textosDeNotas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-012"
+    }
+  },
+  "compras.notas.total_de_la_nota": {
+    "porDefecto": "Total de la nota",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/notas/textos-de-notas.ts",
+        "nombre": "textosDeNotas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-012"
+    }
+  },
+  "compras.notas.importe_a_pagar": {
+    "porDefecto": "Importe a pagar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/notas/textos-de-notas.ts",
+        "nombre": "textosDeNotas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-013"
+    }
+  },
+  "compras.notas.todavia_se_puede_acreditar": {
+    "porDefecto": "Todavía se puede acreditar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/notas/textos-de-notas.ts",
+        "nombre": "textosDeNotas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-013"
+    }
+  },
+  "compras.notas.saldada_por_notas": {
+    "porDefecto": "Saldada por notas",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/notas/textos-de-notas.ts",
+        "nombre": "textosDeNotas"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/textos-de-compras.ts",
+        "nombre": "textosDeCompras"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-014"
+    }
+  },
+  "compras.notas.saldo_a_favor": {
+    "porDefecto": "Saldo a favor",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/notas/textos-de-notas.ts",
+        "nombre": "textosDeNotas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-014"
+    }
+  },
+  "compras.error.nota_con_pago": {
+    "porDefecto": "Primero anulá el pago: se pagó con esta nota descontada",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/capacidades/experiencia/respuesta-de-compras.ts",
+        "nombre": "CLAVES_DE_ERRORES_DE_COMPRAS"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-014"
+    }
+  },
+  "compras.reemplazo.titulo": {
+    "porDefecto": "Reemplazar el comprobante",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/reemplazo/textos-de-reemplazo.ts",
+        "nombre": "textosDeReemplazo"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-015"
+    }
+  },
+  "compras.reemplazo.que_deshacer_antes": {
+    "porDefecto": "Qué hay que deshacer antes",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/reemplazo/textos-de-reemplazo.ts",
+        "nombre": "textosDeReemplazo"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-015"
+    }
+  },
+  "compras.reemplazo.comprobante_nuevo": {
+    "porDefecto": "Comprobante nuevo",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/reemplazo/textos-de-reemplazo.ts",
+        "nombre": "textosDeReemplazo"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-015"
+    }
+  },
+  "compras.reemplazo.cambiar_comprobante": {
+    "porDefecto": "Cambiar el comprobante de la compra",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/reemplazo/textos-de-reemplazo.ts",
+        "nombre": "textosDeReemplazo"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/textos-de-compras.ts",
+        "nombre": "textosDeCompras"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-015"
+    }
+  },
+  "compras.reemplazo.pago": {
+    "porDefecto": "Pago",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/reemplazo/textos-de-reemplazo.ts",
+        "nombre": "textosDeReemplazo"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-015"
+    }
+  },
+  "compras.reemplazo.motivo_por_defecto": {
+    "porDefecto": "Reemplazada por la factura {numero}",
+    "marcadores": ["numero"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/reemplazo/textos-de-reemplazo.ts",
+        "nombre": "textosDeReemplazo"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-016"
+    }
+  },
+  "compras.reemplazo.costo_no_cambia": {
+    "porDefecto": "El costo del stock no cambia; si hace falta, usá Corregir lo recibido",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/reemplazo/textos-de-reemplazo.ts",
+        "nombre": "textosDeReemplazo"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-016"
+    }
+  },
+  "compras.orden.orden": {
+    "porDefecto": "Orden"
+  },
+  "compras.orden.pedido": {
+    "porDefecto": "Pedido"
+  },
+  "compras.orden.recibido": {
+    "porDefecto": "Recibido"
+  }
+}

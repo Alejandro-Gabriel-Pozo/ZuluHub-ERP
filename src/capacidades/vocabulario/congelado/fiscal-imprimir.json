@@ -1,0 +1,140 @@
+{
+  "fiscal.pantalla.imprimir_boton": {
+    "porDefecto": "Imprimir",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/app/s/app/(operacion)/facturacion/comprobantes/[id]/imprimir/page.tsx",
+        "nombre": "OPCIONES"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/facturacion/PantallaDeImprimirComprobante.cliente.tsx",
+        "nombre": "PantallaDeImprimirComprobante"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/facturacion/modelo-del-detalle.ts",
+        "nombre": "accionDeImprimirDelDetalle"
+      }
+    ],
+    "fuente": "HEREDADO"
+  },
+  "fiscal.pantalla.imprimir_formato_a4": {
+    "porDefecto": "A4",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/facturacion/PantallaDeImprimirComprobante.cliente.tsx",
+        "nombre": "FORMATOS"
+      }
+    ],
+    "fuente": "HEREDADO"
+  },
+  "fiscal.pantalla.imprimir_formato_ticket": {
+    "porDefecto": "Ticket",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/facturacion/PantallaDeImprimirComprobante.cliente.tsx",
+        "nombre": "FORMATOS"
+      }
+    ],
+    "fuente": "HEREDADO"
+  },
+  "fiscal.pantalla.imprimir_rotulo_importe": {
+    "porDefecto": "Importe",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/facturacion/impresion/modelo-de-la-hoja.ts",
+        "nombre": "columnasDe"
+      }
+    ],
+    "fuente": "HEREDADO"
+  },
+  "fiscal.pantalla.imprimir_neto_gravado": {
+    "porDefecto": "Neto gravado {alicuota} %",
+    "marcadores": ["alicuota"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/facturacion/impresion/modelo-de-la-hoja.ts",
+        "nombre": "totalesDe"
+      }
+    ],
+    "fuente": "HEREDADO"
+  },
+  "fiscal.pantalla.imprimir_codigo": {
+    "porDefecto": "COD.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/facturacion/impresion/modelo-de-la-hoja.ts",
+        "nombre": "armarLaHoja"
+      }
+    ],
+    "fuente": "HEREDADO"
+  },
+  "fiscal.pantalla.imprimir_a_transportar": {
+    "porDefecto": "A transportar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/facturacion/impresion/modelo-de-la-hoja.ts",
+        "nombre": "armarLaHoja"
+      }
+    ],
+    "fuente": "HEREDADO"
+  },
+  "fiscal.pantalla.imprimir_transporte": {
+    "porDefecto": "Transporte",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/facturacion/impresion/modelo-de-la-hoja.ts",
+        "nombre": "armarLaHoja"
+      }
+    ],
+    "fuente": "HEREDADO"
+  },
+  "fiscal.pantalla.imprimir_hoja": {
+    "porDefecto": "Hoja {k} de {n}",
+    "marcadores": ["k", "n"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/facturacion/impresion/modelo-de-la-hoja.ts",
+        "nombre": "textoDeLaHoja"
+      }
+    ],
+    "fuente": "HEREDADO"
+  },
+  "fiscal.pantalla.imprimir_ingresos_brutos": {
+    "porDefecto": "Ingresos Brutos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/configuracion-fiscal/FormularioDeDatosFiscales.cliente.tsx",
+        "nombre": "FormularioDeDatosFiscales"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/facturacion/impresion/modelo-de-la-hoja.ts",
+        "nombre": "armarLaHoja"
+      }
+    ],
+    "fuente": "HEREDADO"
+  },
+  "fiscal.pantalla.imprimir_descargar_pdf": {
+    "porDefecto": "Descargar PDF",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/facturacion/PantallaDeImprimirComprobante.cliente.tsx",
+        "nombre": "PantallaDeImprimirComprobante"
+      }
+    ],
+    "fuente": "HEREDADO"
+  }
+}

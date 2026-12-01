@@ -1,0 +1,42 @@
+{
+  "estado": "disponible",
+  "obligatorio": false,
+  "requiere": ["ventas"],
+  "usaSiExiste": ["stock"],
+  "datosRequeridos": [],
+  "implementadoPor": ["modulos/comandas"],
+  "acciones": {
+    "comandas.ver": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
+    "comandas.enviar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "impresiones.imprimir": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "impresiones.reimprimir": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "impresoras.ver": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
+    "impresoras.crear": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "impresoras.editar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "impresoras.desactivar": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    }
+  }
+}

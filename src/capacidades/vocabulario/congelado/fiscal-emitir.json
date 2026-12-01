@@ -1,0 +1,91 @@
+{
+  "fiscal.pantalla.emitir_titulo": {
+    "porDefecto": "Emitir factura"
+  },
+  "fiscal.pantalla.emitir_paso_revisar": {
+    "porDefecto": "Revisar"
+  },
+  "fiscal.pantalla.emitir_revisa_y_emiti": {
+    "porDefecto": "Revisá y emití"
+  },
+  "fiscal.pantalla.emitir_agregar_renglon": {
+    "porDefecto": "+ Agregar renglón"
+  },
+  "fiscal.pantalla.listado_emitir": {
+    "porDefecto": "+ Emitir"
+  },
+  "fiscal.pantalla.emitir_descripcion": {
+    "porDefecto": "Descripción"
+  },
+  "fiscal.pantalla.emitir_cantidad": {
+    "porDefecto": "Cantidad"
+  },
+  "fiscal.pantalla.emitir_precio_con_iva": {
+    "porDefecto": "Precio con IVA"
+  },
+  "fiscal.pantalla.emitir_iva": {
+    "porDefecto": "IVA"
+  },
+  "fiscal.pantalla.emitir_nombre": {
+    "porDefecto": "Nombre o razón social"
+  },
+  "fiscal.pantalla.emitir_precio": {
+    "porDefecto": "Precio"
+  },
+  "fiscal.pantalla.emitir_renglon_numero": {
+    "porDefecto": "Renglón {numero}",
+    "marcadores": ["numero"]
+  },
+  "fiscal.pantalla.emitir_quitar_renglon": {
+    "porDefecto": "Quitar renglón {numero}",
+    "marcadores": ["numero"]
+  },
+  "fiscal.pantalla.emitir_punto_de_venta_con_marca": {
+    "porDefecto": "{numero} · {marca}",
+    "marcadores": ["marca", "numero"]
+  },
+  "fiscal.pantalla.emitir_condicion_responsable_inscripto": {
+    "porDefecto": "IVA Responsable Inscripto"
+  },
+  "fiscal.pantalla.emitir_condicion_monotributo": {
+    "porDefecto": "Responsable Monotributo"
+  },
+  "fiscal.pantalla.emitir_condicion_monotributista_social": {
+    "porDefecto": "Monotributista Social"
+  },
+  "fiscal.pantalla.emitir_condicion_monotributo_promovido": {
+    "porDefecto": "Monotributo Trabajador Independiente Promovido",
+    "largoMaximo": 120
+  },
+  "fiscal.pantalla.emitir_condicion_exento": {
+    "porDefecto": "IVA Sujeto Exento"
+  },
+  "fiscal.pantalla.emitir_condicion_no_categorizado": {
+    "porDefecto": "Sujeto No Categorizado"
+  },
+  "fiscal.pantalla.emitir_condicion_proveedor_del_exterior": {
+    "porDefecto": "Proveedor del Exterior"
+  },
+  "fiscal.pantalla.emitir_condicion_cliente_del_exterior": {
+    "porDefecto": "Cliente del Exterior"
+  },
+  "fiscal.pantalla.emitir_condicion_iva_liberado": {
+    "porDefecto": "IVA Liberado – Ley N° 19.640"
+  },
+  "fiscal.pantalla.emitir_condicion_iva_no_alcanzado": {
+    "porDefecto": "IVA No Alcanzado"
+  },
+  "fiscal.pantalla.emitir_condicion_consumidor_final": {
+    "porDefecto": "Consumidor Final"
+  },
+  "fiscal.pantalla.emitir_venta_numero": {
+    "porDefecto": "Venta N.º {numero}",
+    "marcadores": ["numero"]
+  },
+  "fiscal.pantalla.pendientes_titulo": {
+    "porDefecto": "Pendientes de facturar"
+  },
+  "fiscal.pantalla.pendientes_vacio": {
+    "porDefecto": "No hay ventas pendientes de facturar"
+  }
+}

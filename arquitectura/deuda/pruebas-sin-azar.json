@@ -1,0 +1,18 @@
+{
+  "vence": "2027-02-26",
+  "archivos": {
+    "src/capacidades/experiencia/respuesta.test.ts": 1,
+    "src/composicion/a-respuesta.test.ts": 1,
+    "src/composicion/precios-de-producto-web.test.ts": 1,
+    "src/modulos/fiscal/consultas/lecturas-para-emitir.test.ts": 1,
+    "test/integracion/compras-exportacion.test.ts": 1,
+    "test/integracion/cuenta-corriente-estado-y-exportacion.test.ts": 1,
+    "test/integracion/cuenta-corriente-exportacion-web.test.ts": 1,
+    "test/integracion/cuenta-corriente-vender-a-cuenta-web.test.ts": 1,
+    "test/integracion/fiscal-lecturas-para-emitir.test.ts": 2,
+    "test/integracion/fiscal-sucursal-web.test.ts": 2,
+    "test/integracion/precios-de-producto-web.test.ts": 1,
+    "test/recorrido/compras-exportar.recorrido.ts": 1,
+    "test/recorrido/cuenta-corriente-exportar.recorrido.ts": 1
+  }
+}

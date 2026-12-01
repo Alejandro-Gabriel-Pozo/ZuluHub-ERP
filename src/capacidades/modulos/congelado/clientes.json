@@ -1,0 +1,46 @@
+{
+  "estado": "disponible",
+  "obligatorio": true,
+  "requiere": ["administracion"],
+  "usaSiExiste": [],
+  "datosRequeridos": [],
+  "implementadoPor": ["modulos/clientes"],
+  "acciones": {
+    "partes.ver": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
+    "partes.crear": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "partes.editar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "partes.cambiar_roles": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "partes.vincular_contacto": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "partes.desvincular_contacto": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "partes.desactivar": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "partes.anonimizar": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "partes.reactivar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    }
+  }
+}
