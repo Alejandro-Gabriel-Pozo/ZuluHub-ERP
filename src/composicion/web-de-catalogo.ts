@@ -24,10 +24,10 @@ export function armarWebDeCatalogo({ conexiones, reglas, reloj }: BaseDeWeb) {
       .transaccionesDeApp()
       .ejecutar({ contexto, aislamiento: "read committed", soloLectura: true }, async (tx) => {
         const propio = await tx.hostsPropios.activoDe("CARTA");
-        if (propio !== null) return ok({ host: propio as string, propio: true });
+        if (propio !== null) return ok({ host: propio, propio: true });
         if (contexto.marcaDeEntrada === null) return ok(null);
         const deLaMarca = await tx.hostsPropios.canonicoDeLaCartaDeLaMarca(contexto.marcaDeEntrada);
-        return ok(deLaMarca === null ? null : { host: deLaMarca as string, propio: false });
+        return ok(deLaMarca === null ? null : { host: deLaMarca, propio: false });
       });
     // `ok` es el único camino: lo demás (un error de la base) sale como excepción y llega a `aRespuestaDeExcepcion`.
     return leido.ok ? leido.valor : null;
