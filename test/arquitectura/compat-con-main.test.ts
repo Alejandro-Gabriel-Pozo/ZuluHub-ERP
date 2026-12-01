@@ -4,13 +4,27 @@ import { describe, expect, it } from "vitest";
 
 /**
  * `compat-con-main.yml` publica el estado «compat-con-main» de cada pull request sobre el resultado de su merge con la `main` de hoy. Esta prueba fija lo que no puede perder para ser seguro y útil:
- * los dos disparadores (push a `main` y el pull request, para que un pull request nuevo tenga el estado), los permisos mínimos (nada a nivel del workflow; `statuses: write` solo en el job que publica), ningún
- * secreto ni `pull_request_target`, el checkout del merge sin credenciales guardadas, que corra lo rápido de arquitectura, que publique verde Y rojo, y que los borradores no gasten una verificación.
- * Previene: un estado requerido que nunca llega (un pull request nuevo bloqueado para siempre), un token con más permisos de los necesarios en un workflow que ejecuta código del pull request, y un estado verde
- * publicado sin haber corrido nada. LÍMITE: lee el texto del archivo (no hay un lector de YAML entre las dependencias); `zizmor` (job «flujos» del CI) revisa el resto. Cada propiedad trae su violación inyectada.
+ *  - SEPARACIÓN DE PRIVILEGIOS (hallazgo de seguridad de #698, 01/12/2026): el job que corre el código del pull request (`verificar`) tiene solo `contents: read`, sin `GH_TOKEN` y sin caché de npm; el estado lo publica OTRO job
+ *    (`publicar`) sin checkout ni nada del pull request, con `statuses: write` y `actions: read`. Previene: que un pull request (incluso de un fork) lea el token desde un script de instalación o una prueba y falsifique estados (incluso
+ *    de un check requerido con otro nombre) o envenene el caché de `main`;
+ *  - los dos disparadores (push a `main` y el pull request, para que un pull request nuevo tenga el estado), ningún secreto ni `pull_request_target`, el checkout del merge sin credenciales guardadas, que corra lo rápido de arquitectura con el
+ *    Postgres que pide el `globalSetup` de vitest, que publique verde Y rojo (y nada si la pieza se canceló) y que los borradores no gasten una verificación.
+ * LÍMITE: lee el texto del archivo (no hay un lector de YAML entre las dependencias); `zizmor` (job «flujos» del CI) revisa el resto. Cada propiedad trae su violación inyectada.
  */
 const ARCHIVO = join(import.meta.dirname, "../../.github/workflows/compat-con-main.yml");
 const REAL = readFileSync(ARCHIVO, "utf8");
+
+/** El texto de un job (de `  <id>:` hasta el próximo job o el final), sin líneas de comentario. */
+function job(texto: string, id: string, siguiente?: string): string {
+  const desde = texto.indexOf(`\n  ${id}:\n`);
+  const hasta = siguiente === undefined ? texto.length : texto.indexOf(`\n  ${siguiente}:\n`);
+  if (desde < 0) return "";
+  return texto
+    .slice(desde, hasta < 0 ? texto.length : hasta)
+    .split("\n")
+    .filter((l) => !l.trimStart().startsWith("#"))
+    .join("\n");
+}
 
 /** Lo que está mal en el texto de `compat-con-main.yml` (vacío = cumple). */
 function problemas(texto: string): string[] {
@@ -39,9 +53,21 @@ function problemas(texto: string): string[] {
       `el único permiso de escritura tiene que ser statuses (hay: ${escrituras.join(", ") || "ninguno"})`,
     );
   }
-  const verificar = sinComentarios.slice(sinComentarios.indexOf("\n  verificar:\n"));
-  if (!/permissions:\n {6}contents: read\n {6}statuses: write\n/.test(verificar)) {
-    salida.push("el job que publica tiene que tener solo `contents: read` y `statuses: write`");
+
+  // El job que corre el código del pull request: solo lectura, sin token, sin caché.
+  const verificar = job(texto, "verificar", "publicar");
+  if (!/permissions:\n {6}contents: read\n {4}(?:services|env|steps):/.test(verificar)) {
+    salida.push(
+      "`verificar` (corre código del pull request) tiene que tener SOLO `contents: read`",
+    );
+  }
+  if (/GH_TOKEN|github\.token|statuses/.test(verificar)) {
+    salida.push(
+      "`verificar` (corre código del pull request) no puede tener el token ni `statuses`",
+    );
+  }
+  if (/cache:/.test(verificar)) {
+    salida.push("`verificar` (corre código del pull request) no puede usar el caché de npm");
   }
   if (
     !/ref: refs\/pull\/\$\{\{ matrix\.pr\.n \}\}\/merge\n {10}persist-credentials: false/.test(
@@ -62,17 +88,40 @@ function problemas(texto: string): string[] {
   }
   if (
     !verificar.includes("- run: npm run arquitectura") ||
-    !verificar.includes("test/arquitectura")
+    !verificar.includes("- run: npx vitest run --project node test/arquitectura")
   ) {
     salida.push("tiene que correr `npm run arquitectura` y las pruebas de test/arquitectura");
   }
-  if (
-    !/if: success\(\)[\s\S]*state=success[\s\S]*if: failure\(\)[\s\S]*state=failure/.test(verificar)
-  ) {
-    salida.push("tiene que publicar el estado verde con success() y el rojo con failure()");
+
+  // El job que publica: sin código del pull request, solo la API.
+  const publicar = job(texto, "publicar");
+  if (!/permissions:\n {6}actions: read\n {6}statuses: write\n {4}steps:/.test(publicar)) {
+    salida.push("`publicar` tiene que tener solo `actions: read` y `statuses: write`");
   }
-  if ((verificar.match(/context=compat-con-main/g) ?? []).length !== 2) {
-    salida.push("los dos estados tienen que llevar el contexto compat-con-main");
+  if (/^\s*(?:- )?uses:|\b(?:npm|npx|node) /m.test(publicar)) {
+    salida.push("`publicar` no puede hacer checkout ni correr nada del pull request");
+  }
+  if (!/needs: \[listar, verificar\]/.test(publicar) || !publicar.includes("!cancelled()")) {
+    salida.push(
+      "`publicar` tiene que esperar a `verificar` y correr aunque falle (pero no si se canceló)",
+    );
+  }
+  if (
+    !publicar.includes(".conclusion") ||
+    !/success\) estado=success/.test(publicar) ||
+    !/failure\) estado=failure/.test(publicar)
+  ) {
+    salida.push(
+      "`publicar` tiene que leer cómo terminó cada pieza y publicar verde (success) y rojo (failure)",
+    );
+  }
+  if (!/\*\) .*continue ;;/.test(publicar)) {
+    salida.push(
+      "`publicar` no tiene que publicar nada si la pieza se canceló o no tiene resultado",
+    );
+  }
+  if ((publicar.match(/context=compat-con-main/g) ?? []).length !== 1) {
+    salida.push("el estado tiene que llevar el contexto compat-con-main");
   }
   if (
     !sinComentarios.includes("select(.draft == false)") ||
@@ -112,11 +161,7 @@ describe("compat-con-main.yml", () => {
     );
     caso(
       "un secreto",
-      (t) =>
-        t.replace(
-          "GH_TOKEN: ${{ github.token }}\n      REPOSITORIO",
-          "GH_TOKEN: ${{ secrets.TOKEN }}\n      REPOSITORIO",
-        ),
+      (t) => t.replace("GH_TOKEN: ${{ github.token }}", "GH_TOKEN: ${{ secrets.TOKEN }}"),
       "usa secretos",
     );
     caso(
@@ -130,13 +175,49 @@ describe("compat-con-main.yml", () => {
       "el único permiso de escritura",
     );
     caso(
-      "el job que publica con checks: write de más",
+      "`verificar` (que corre código del pull request) con `statuses: write`",
       (t) =>
         t.replace(
-          "      contents: read\n      statuses: write",
-          "      checks: write\n      statuses: write",
+          "    permissions:\n      contents: read\n    # Las pruebas",
+          "    permissions:\n      contents: read\n      statuses: write\n    # Las pruebas",
         ),
-      "contents: read",
+      "SOLO `contents: read`",
+    );
+    caso(
+      "`verificar` con el token en el entorno (lo leería un script de instalación)",
+      (t) =>
+        t.replace(
+          "    env:\n      PRUEBAS_DATABASE_URL:",
+          "    env:\n      GH_TOKEN: ${{ github.token }}\n      PRUEBAS_DATABASE_URL:",
+        ),
+      "no puede tener el token",
+    );
+    caso(
+      "`verificar` con el caché de npm compartido (se podría envenenar el de main)",
+      (t) =>
+        t.replace(
+          "          node-version: 24\n      - run: npm ci",
+          "          node-version: 24\n          cache: npm\n      - run: npm ci",
+        ),
+      "no puede usar el caché de npm",
+    );
+    caso(
+      "`publicar` con checkout (ejecutaría algo del pull request junto al token)",
+      (t) =>
+        t.replace(
+          "    steps:\n      - name: Publicar el estado",
+          "    steps:\n      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1\n      - name: Publicar el estado",
+        ),
+      "no puede hacer checkout",
+    );
+    caso(
+      "`publicar` con `contents: write` de más",
+      (t) =>
+        t.replace(
+          "      actions: read\n      statuses: write\n",
+          "      actions: read\n      statuses: write\n      contents: read\n",
+        ),
+      "solo `actions: read` y `statuses: write`",
     );
     caso(
       "checkout con credenciales guardadas",
@@ -148,24 +229,29 @@ describe("compat-con-main.yml", () => {
       "persist-credentials: false",
     );
     caso(
-      "sin el Postgres que necesita el globalSetup de la suite (falló así en el primer intento, 01/12/2026)",
-      (t) => t.replace("image: postgres:18", "image: postgres:17"),
-      "Postgres de la suite",
-    );
-    caso(
       "sin correr las pruebas de arquitectura",
       (t) => t.replace("      - run: npx vitest run --project node test/arquitectura\n", ""),
       "test/arquitectura",
     );
     caso(
-      "solo publica verde (un choque no se vería)",
-      (t) => t.replace("state=failure", "state=pending"),
-      "failure()",
+      "sin el Postgres que necesita el globalSetup de la suite (falló así en el primer intento, 01/12/2026)",
+      (t) => t.replace("image: postgres:18", "image: postgres:17"),
+      "Postgres de la suite",
     );
     caso(
-      "un estado sin su contexto",
-      (t) => t.replace("-f state=failure -f context=compat-con-main", "-f state=failure"),
-      "contexto compat-con-main",
+      "solo publica verde (un choque no se vería)",
+      (t) => t.replace("failure) estado=failure", "failure) estado=pending"),
+      "verde (success) y rojo (failure)",
+    );
+    caso(
+      "publica también si la pieza se canceló",
+      (t) => t.replace("continue ;;", "estado=failure ;;"),
+      "no tiene que publicar nada si la pieza se canceló",
+    );
+    caso(
+      "`publicar` no espera a `verificar`",
+      (t) => t.replace("needs: [listar, verificar]", "needs: [listar]"),
+      "tiene que esperar a `verificar`",
     );
     caso(
       "verifica también los borradores",
