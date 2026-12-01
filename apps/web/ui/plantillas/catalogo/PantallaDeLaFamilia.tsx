@@ -1,3 +1,4 @@
+import { Boton } from "../../componentes/Boton.cliente";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { Insignia } from "../../componentes/Insignia";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
@@ -36,11 +37,20 @@ export function PantallaDeLaFamilia({
         accion={accionDeInterruptores}
       />
       <ListaDeMiembrosDeFamilia filas={ficha.miembros} acciones={accionesDeQuitar} />
-      {ficha.agregar === null ? null : (
-        <div>
+      <div className={estilos["acciones"]}>
+        {ficha.agregar === null ? null : (
           <EnlaceDeAccion href={ficha.agregar.href}>{ficha.agregar.texto}</EnlaceDeAccion>
-        </div>
-      )}
+        )}
+        {ficha.nombreDeLaFamilia.href === null ? (
+          <Boton variante="secundaria" deshabilitado>
+            {ficha.nombreDeLaFamilia.texto}
+          </Boton>
+        ) : (
+          <EnlaceDeAccion href={ficha.nombreDeLaFamilia.href} variante="secundaria">
+            {ficha.nombreDeLaFamilia.texto}
+          </EnlaceDeAccion>
+        )}
+      </div>
     </div>
   );
 }

@@ -13,6 +13,7 @@ describe("códigos públicos de la ficha de un producto", () => {
       CATALOGO_NOMBRE_REPETIDO: "catalogo.error.nombre_repetido",
       CATALOGO_CODIGO_REPETIDO: "catalogo.error.codigo_repetido",
       CATALOGO_SECCION_REPETIDA: "catalogo.error.seccion_repetida",
+      CATALOGO_FAMILIA_REPETIDA: "catalogo.error.familia_repetida",
       CATALOGO_CODIGO_DE_BARRAS_INVALIDO: "catalogo.error.codigo_de_barras_invalido",
       CATALOGO_ELEGI_LA_ALICUOTA: "catalogo.error.elegi_la_alicuota",
       CATALOGO_FALTA_EL_NOMBRE: "catalogo.error.falta_el_nombre",
@@ -39,6 +40,10 @@ describe("códigos públicos de la ficha de un producto", () => {
     // productos-secciones.html:333 (`sec.duplicada`), aprobado por el dueño el 12/11/2026 (pedido del orquestador del 15/11/2026).
     expect(CATALOGO_DE_TEXTOS["catalogo.error.seccion_repetida"].porDefecto).toBe(
       "Ya existe una sección con ese nombre",
+    );
+    // Familias de productos (DEC-CAT-010): la misma frase que la de las secciones, con «familia».
+    expect(CATALOGO_DE_TEXTOS["catalogo.error.familia_repetida"].porDefecto).toBe(
+      "Ya existe una familia con ese nombre",
     );
     expect(CATALOGO_DE_TEXTOS["catalogo.error.codigo_repetido"].porDefecto).toBe(
       "Ya existe un producto con ese código",

@@ -2,6 +2,7 @@ import type { DeclaracionDeCasoDeUso } from "../../../capacidades/permisos/decla
 
 const ARCHIVO = "test/integracion/ventas-casos-de-uso.test.ts";
 const ARCHIVO_DE_COBRO = "test/integracion/ventas-cobro.test.ts";
+const ARCHIVO_DE_SERVICIO = "test/integracion/servicio-de-sucursal.test.ts";
 
 /**
  * Los casos de uso de ventas (E4 §3.4 y §3.8) y la acción que cada uno exige al guard (cruce X1 de ADR-003), con cómo se repite sin duplicar
@@ -111,6 +112,26 @@ export const DECLARACIONES = {
       prueba: {
         archivo: "test/integracion/ventas-vender-a-cuenta.test.ts",
         it: "I9: repetir venderACuenta con la misma cuenta deja una venta, un ticket y un cargo, y devuelve yaEstabaCerrada",
+      },
+    },
+  },
+  abrirServicio: {
+    accion: "servicio.abrir",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: ARCHIVO_DE_SERVICIO,
+        it: "I1: repetir abrirServicio con el mismo id deja un servicio y devuelve yaExistia; con otra sucursal, SERVICIO_ID_EN_USO",
+      },
+    },
+  },
+  cerrarServicio: {
+    accion: "servicio.cerrar",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: ARCHIVO_DE_SERVICIO,
+        it: "I2: cerrar dos veces el mismo servicio es ok y no audita la segunda; nunca se reabre y el siguiente es el número 2",
       },
     },
   },

@@ -21,5 +21,9 @@ export const MODULO_DE_VENTAS = {
     "cuentas.anular": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     "tickets.cobrar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     "tickets.corregir": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+    // El servicio de la sucursal (0119; dueño 30/11/2026): abrirlo y cerrarlo lo hacen los tres roles, y los tres lo ven (SUPUESTO (DEC-VEN-009): el nombre de las acciones y que vivan en ventas).
+    "servicio.ver": { capacidad: null, efecto: "LECTURA" },
+    "servicio.abrir": { capacidad: null, efecto: "CREA_AMPLIA" },
+    "servicio.cerrar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
   },
 } as const;

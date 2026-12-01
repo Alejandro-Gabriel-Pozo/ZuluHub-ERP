@@ -1482,6 +1482,45 @@
       "decision": "DEC-IDE-002"
     }
   },
+  "roles.accion.servicio.ver": {
+    "porDefecto": "Ver los servicios",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-002"
+    }
+  },
+  "roles.accion.servicio.abrir": {
+    "porDefecto": "Abrir el servicio",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-002"
+    }
+  },
+  "roles.accion.servicio.cerrar": {
+    "porDefecto": "Cerrar el servicio",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-002"
+    }
+  },
   "roles.accion.cuentas.abrir": {
     "porDefecto": "Abrir una cuenta",
     "usos": [

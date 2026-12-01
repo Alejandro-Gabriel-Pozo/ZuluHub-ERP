@@ -402,6 +402,7 @@ describe("armarCasosDeLaLista: cada nombre corre su caso", () => {
         "asignarPlan",
         "activarModuloDeEmpresa",
         "desactivarModuloDeEmpresa",
+        "ajustarPerilla",
       ]),
     casosDeUsoDeDominios: () =>
       espia("dominios", [
@@ -430,6 +431,7 @@ describe("armarCasosDeLaLista: cada nombre corre su caso", () => {
     altaDeEmpresa: "altas.altaDeEmpresa",
     activarModuloDeEmpresa: "marcasYPlanes.activarModuloDeEmpresa",
     desactivarModuloDeEmpresa: "marcasYPlanes.desactivarModuloDeEmpresa",
+    ajustarPerilla: "marcasYPlanes.ajustarPerilla",
     reenviarInvitacionDelAlta: "altas.reenviarInvitacionDelAlta",
   };
 

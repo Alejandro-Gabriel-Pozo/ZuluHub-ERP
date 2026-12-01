@@ -112,10 +112,13 @@ export async function abrirCuentaEnTx(
   );
   if (!elegido.ok) return elegido;
   const departamento = elegido.valor;
+  // El servicio abierto de la sucursal (si hay): lo pone el servidor, nunca el pedido. `FOR SHARE` ordena esta apertura contra quien cierra el servicio a la vez.
+  const servicio = await tx.servicios.abiertoDeLaSucursal(empresaId, sucursal, "COMPARTIR");
   const insertada = await tx.cuentas.insertar(empresaId, {
     id,
     sucursalId: sucursal,
     departamentoId: departamento,
+    servicioId: servicio === null ? null : servicio.id,
     ancla: pedido.ancla,
     etiqueta: pedido.etiqueta,
     abiertaPor: persona,

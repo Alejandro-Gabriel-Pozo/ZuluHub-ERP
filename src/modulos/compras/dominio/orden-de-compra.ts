@@ -1,5 +1,6 @@
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import {
+  leerCantidad,
   leerCantidadPositiva,
   leerPrecioPositivo,
   textoDeCantidad,
@@ -103,6 +104,51 @@ export function huellaDeLaOrden(orden: OrdenPedida): string {
     [orden.proveedorId, orden.sucursalId, orden.entrega],
     orden.lineas.map((l) => [l.productoId, l.cantidad, l.precio]),
   );
+}
+
+/**
+ * Cuánto de lo pedido llegó: se CALCULA con lo recibido, nunca se guarda (CYN 127, E9 S-12). `SIN_RECIBIR` si ninguna línea viva recibió algo, `RECIBIDA` si todas llegaron a lo pedido
+ * (o más), `RECIBIDA_PARCIAL` en el medio. Las líneas retiradas no cuentan; una orden sin líneas vivas o un dato ilegible no se da por recibida (cae a `SIN_RECIBIR`).
+ */
+export type CoberturaDeOrden = "SIN_RECIBIR" | "RECIBIDA_PARCIAL" | "RECIBIDA";
+
+export function coberturaDeLaOrden(
+  lineas: readonly Readonly<{
+    cantidadPedida: string;
+    /** `null` si la línea no tiene saldo (la orden sigue en borrador). */
+    cantidadRecibida: string | null;
+    retirada: boolean;
+  }>[],
+): CoberturaDeOrden {
+  const vivas = lineas.filter((l) => !l.retirada);
+  if (vivas.length === 0) return "SIN_RECIBIR";
+  let algoRecibido = false;
+  let todoRecibido = true;
+  for (const l of vivas) {
+    const pedida = leerCantidad(l.cantidadPedida);
+    const recibida = l.cantidadRecibida === null ? 0n : leerCantidad(l.cantidadRecibida);
+    if (pedida === null || recibida === null) return "SIN_RECIBIR";
+    if (recibida > 0n) algoRecibido = true;
+    if (recibida < pedida) todoRecibido = false;
+  }
+  if (!algoRecibido) return "SIN_RECIBIR";
+  return todoRecibido ? "RECIBIDA" : "RECIBIDA_PARCIAL";
+}
+
+/**
+ * Lo que falta recibir de una línea: lo pedido menos lo recibido, en texto decimal sin ceros de más («6», «2.5»); `"0"` si ya llegó todo o más (nunca negativo) y `null` si un dato es ilegible.
+ * Sin saldo (`null`: la orden sigue en borrador) falta todo lo pedido.
+ */
+export function cantidadPendiente(
+  cantidadPedida: string,
+  cantidadRecibida: string | null,
+): string | null {
+  const pedida = leerCantidad(cantidadPedida);
+  const recibida = cantidadRecibida === null ? 0n : leerCantidad(cantidadRecibida);
+  if (pedida === null || recibida === null) return null;
+  const falta = pedida > recibida ? pedida - recibida : 0n;
+  const texto = textoDeCantidad(falta);
+  return texto.includes(".") ? texto.replace(/0+$/, "").replace(/\.$/, "") : texto;
 }
 
 /** «Esta línea recibida es contra esta línea de la orden» (N4-2): la línea de la recepción (por posición), la orden y la línea de la orden. */

@@ -121,6 +121,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0116_receta_propia_por_sucursal.sql",
         "0117_receta_propia_permiso_de_escritura.sql",
         "0118_cuentas_de_imagen_del_portal.sql",
+        "0119_servicio_de_sucursal.sql",
         "0120_logo_del_portal.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
@@ -224,6 +225,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0116_receta_propia_por_sucursal.sql",
           "0117_receta_propia_permiso_de_escritura.sql",
           "0118_cuentas_de_imagen_del_portal.sql",
+          "0119_servicio_de_sucursal.sql",
           "0120_logo_del_portal.sql",
         ],
       });
@@ -433,6 +435,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0116_receta_propia_por_sucursal.sql",
         "0117_receta_propia_permiso_de_escritura.sql",
         "0118_cuentas_de_imagen_del_portal.sql",
+        "0119_servicio_de_sucursal.sql",
         "0120_logo_del_portal.sql",
       ]);
     } finally {

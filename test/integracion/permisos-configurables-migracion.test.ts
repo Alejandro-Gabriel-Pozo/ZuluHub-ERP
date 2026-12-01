@@ -617,20 +617,28 @@ describe.skipIf(base === null)("migración 0094: permisos configurables (T1 de H
       const sql =
         "insert into version_de_plantilla (clave, numero, acciones, autor) values ($1, $2, $3::text[], 'prueba')";
       const oper = [...tabla.OPERADOR];
-      expect(await comoDuenoSinConfirmar(sql, ["OPERADOR", 2, oper])).toBeNull();
-      expect(await comoDuenoSinConfirmar(sql, ["OPERADOR", 3, oper])).toBe(
+      // El siguiente número sale de la base: cada acción nueva declarada en el código suma una versión por la sincronización, y esta prueba no depende de cuántas haya.
+      const siguiente = Number(
+        (
+          await dueno.query<{ n: string }>(
+            "select (coalesce(max(numero), 0) + 1)::text as n from version_de_plantilla where clave = 'OPERADOR'",
+          )
+        ).rows[0]?.n,
+      );
+      expect(await comoDuenoSinConfirmar(sql, ["OPERADOR", siguiente, oper])).toBeNull();
+      expect(await comoDuenoSinConfirmar(sql, ["OPERADOR", siguiente + 1, oper])).toBe(
         "23514:version_de_plantilla_numero_invalido",
       );
       expect(await comoDuenoSinConfirmar(sql, ["OPERADOR", 1, oper])).toBe(
         "23514:version_de_plantilla_numero_invalido",
       );
-      expect(await comoDuenoSinConfirmar(sql, ["OPERADOR", 2, [...oper, "cajas.crear"]])).toBe(
-        "23514:version_de_plantilla_pisos",
-      );
+      expect(
+        await comoDuenoSinConfirmar(sql, ["OPERADOR", siguiente, [...oper, "cajas.crear"]]),
+      ).toBe("23514:version_de_plantilla_pisos");
       expect(
         await comoDuenoSinConfirmar(sql, [
           "OPERADOR",
-          2,
+          siguiente,
           oper.filter((a) => a !== "permisos.ver_propios"),
         ]),
       ).toBe("23514:version_de_plantilla_pisos");
@@ -651,9 +659,13 @@ describe.skipIf(base === null)("migración 0094: permisos configurables (T1 de H
         SesionDePrueba.abrir(base as BaseDePruebas, "pedernal_plataforma", c);
       const s = await abrir(admin);
       try {
-        const r = await s.intentar(sql, [[...tabla.OPERADOR], actor, 2]);
+        const siguiente = await s.intentar(
+          "select (coalesce(max(numero), 0) + 1)::int as n from version_de_plantilla where clave = 'OPERADOR'",
+        );
+        const n = siguiente.ok ? Number((siguiente.rows[0] as { n: number }).n) : 2;
+        const r = await s.intentar(sql, [[...tabla.OPERADOR], actor, n]);
         expect(r.ok).toBe(true);
-        const ajeno = await s.intentar(sql, [[...tabla.OPERADOR], "otro actor", 3]);
+        const ajeno = await s.intentar(sql, [[...tabla.OPERADOR], "otro actor", n + 1]);
         expect(ajeno).toMatchObject({ ok: false, codigo: "42501" });
       } finally {
         await s.cerrar(); // nunca se confirma: la tabla es global

@@ -75,6 +75,7 @@ type FilaDeCuenta = Readonly<{
   id: string;
   sucursal_id: string;
   departamento_id: string | null;
+  servicio_id: string | null;
   ancla_tipo: string | null;
   ancla_id: string | null;
   etiqueta: string | null;
@@ -94,6 +95,7 @@ function aCuenta(f: FilaDeCuenta): Cuenta {
     id: cuentaId(f.id),
     sucursalId: sucursalId(f.sucursal_id),
     departamentoId: f.departamento_id,
+    servicioId: f.servicio_id,
     ancla:
       f.ancla_tipo === null || f.ancla_id === null ? null : { tipo: f.ancla_tipo, id: f.ancla_id },
     etiqueta: f.etiqueta,
@@ -119,6 +121,7 @@ export function crearRepositorioDeCuentas(db: Kysely<VentasDb>): RepositorioDeCu
         "id",
         "sucursal_id",
         "departamento_id",
+        "servicio_id",
         "ancla_tipo",
         "ancla_id",
         "etiqueta",
@@ -141,6 +144,7 @@ export function crearRepositorioDeCuentas(db: Kysely<VentasDb>): RepositorioDeCu
           empresa_id: empresa,
           sucursal_id: alta.sucursalId,
           departamento_id: alta.departamentoId,
+          servicio_id: alta.servicioId,
           ancla_tipo: alta.ancla === null ? null : alta.ancla.tipo,
           ancla_id: alta.ancla === null ? null : alta.ancla.id,
           etiqueta: alta.etiqueta,

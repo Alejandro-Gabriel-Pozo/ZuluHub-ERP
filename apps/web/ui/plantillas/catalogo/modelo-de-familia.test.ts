@@ -63,6 +63,14 @@ describe("armarLaFichaDeFamilia", () => {
     expect(ficha.interruptores.puede).toBe(false);
     expect(ficha.miembros.every((m) => !m.puede)).toBe(true);
     expect(ficha.agregar).toBeNull();
+    expect(ficha.nombreDeLaFamilia).toEqual({ texto: "Nombre", href: null });
+  });
+
+  it("«Nombre» lleva a renombrar la familia cuando se puede editar", () => {
+    expect(armarLaFichaDeFamilia(FAMILIA, true).nombreDeLaFamilia).toEqual({
+      texto: "Nombre",
+      href: `/catalogo/familias/${FAMILIA.id}/nombre`,
+    });
   });
 });
 

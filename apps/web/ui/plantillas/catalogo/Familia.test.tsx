@@ -88,6 +88,17 @@ describe("PantallaDeLaFamilia", () => {
       .toHaveAttribute("href", `/catalogo/familias/${FAMILIA.id}/agregar`);
   });
 
+  it("«Nombre» (junto a «Agregar producto») lleva a renombrar la familia; sin permiso sale apagado y sin enlace", async () => {
+    const { unmount } = await render(ficha());
+    await expect
+      .element(page.getByRole("link", { name: "Nombre" }))
+      .toHaveAttribute("href", `/catalogo/familias/${FAMILIA.id}/nombre`);
+    await unmount();
+    await render(ficha(false));
+    expect(page.getByRole("link", { name: "Nombre" }).elements()).toHaveLength(0);
+    await expect.element(page.getByRole("button", { name: "Nombre" })).toBeDisabled();
+  });
+
   it("«Guardar» manda el estado de las dos casillas (la marcada como on, la desmarcada no viaja)", async () => {
     const pedidos: Record<string, string[]>[] = [];
     const interruptores: AccionDeFormulario = (_previo, datos) => {

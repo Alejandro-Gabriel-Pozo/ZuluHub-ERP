@@ -73,6 +73,10 @@ async function tomar(
     if (!usable.ok) return usable;
     return ok({ cuentaId: ocupada.id, yaExistia: true });
   }
+  // Sin servicio abierto en la sucursal no se toman pedidos en el salón (D4, fijo). `FOR SHARE` ordena esta apertura contra quien cierra el servicio a la vez.
+  if ((await tx.servicios.abiertoDeLaSucursal(empresaId, mesa.sucursalId, "COMPARTIR")) === null) {
+    return err("SERVICIO_NO_ABIERTO");
+  }
   const abierta = await abrirCuentaEnTx(tx, contexto, persona, {
     cuentaId: entrada.cuentaId,
     sucursalId: mesa.sucursalId,
@@ -119,6 +123,12 @@ async function agregar(
   if (!alcance.ok) return alcance;
   const usable = exigirCuentaUsable(await claseDeCuenta(tx, contexto, cuenta), true);
   if (!usable.ok) return usable;
+  // Sin servicio abierto en la sucursal tampoco se agrega al pedido (D4, fijo): lo ya abierto antes de la migración espera a que alguien abra el servicio.
+  if (
+    (await tx.servicios.abiertoDeLaSucursal(empresaId, cuenta.sucursalId, "COMPARTIR")) === null
+  ) {
+    return err("SERVICIO_NO_ABIERTO");
+  }
   const { salida: _salida, nota: _nota, ...paraVentas } = entrada;
   void _salida;
   void _nota;
