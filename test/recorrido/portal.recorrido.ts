@@ -57,7 +57,19 @@ describe.skipIf(base === null)("recorrido del portal de la empresa", () => {
       await pagina.getByLabel("B · Imagen con tarjetas").check();
       await pagina.getByLabel("Dirección de la imagen").fill(IMAGEN);
       await pagina.getByRole("button", { name: "Guardar" }).click();
-      await pagina.waitForLoadState("networkidle");
+      // Se espera a que el servidor haya guardado (no a que la red se aquiete): recargar antes de eso leería el portal sin crear.
+      const dueno = mundo.mundo.dueno;
+      await expect
+        .poll(
+          async () =>
+            (
+              await dueno.query("select 1 from portal_de_empresa where empresa_id = $1", [
+                mundo.empresa,
+              ])
+            ).rowCount,
+          { timeout: 30_000 },
+        )
+        .toBe(1);
 
       await pagina.reload();
       await pagina.getByLabel("Línea sobre el título").waitFor();
@@ -70,7 +82,6 @@ describe.skipIf(base === null)("recorrido del portal de la empresa", () => {
       expect(await pagina.getByLabel("Dirección de la imagen").inputValue()).toBe(IMAGEN);
       await pagina.getByRole("button", { name: "Volver a mostrar" }).waitFor();
 
-      const dueno = mundo.mundo.dueno;
       const portales = await dueno.query<{
         variante: string;
         titulo: string | null;
