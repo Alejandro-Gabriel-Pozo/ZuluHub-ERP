@@ -2,12 +2,7 @@ import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import type { EstadoDeDevolucion, MotivoDeDevolucion } from "../modulos/compras/publico";
 import { err, ok } from "../primitivas/resultado/resultado";
-import {
-  aRespuesta,
-  aRespuestaDeExcepcion,
-  errorAPublico,
-  type DependenciasDeRespuesta,
-} from "./a-respuesta";
+import { aRespuestaDeExcepcion, errorAPublico, type DependenciasDeRespuesta } from "./a-respuesta";
 import {
   entradaDeAnularDevolucion,
   entradaDeDevolverAlProveedor,
