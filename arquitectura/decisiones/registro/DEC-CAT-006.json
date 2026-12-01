@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-006",
+  "fecha": "2026-11-30",
+  "quien": "sesión",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Una cuenta de imagen RETIRADA no se reactiva sola al pegar un link de esa cuenta: se rechaza («cuenta retirada»).",
+  "que_cambia": "Retirar es explícito: pegar un link no la reactiva. Para volver a usarla hay que declararla de nuevo. Revertir: quitar `fueRetirada` de `asegurarCuentaDeImagen`.",
+  "donde": "src/modulos/catalogo/casos-de-uso/asegurar-cuenta-de-imagen.ts"
+}

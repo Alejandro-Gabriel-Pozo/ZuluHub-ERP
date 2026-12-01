@@ -248,33 +248,37 @@ describe.skipIf(base === null)("cuentas de imagen declaradas: casos de uso", () 
   });
 
   describe("el logo de la carta al guardar", () => {
-    it("un logo de una cuenta NO declarada se rechaza y no guarda nada; con la cuenta declarada se guarda; un logo de la cuenta de OTRA empresa no vale", async () => {
+    it("un logo de una cuenta que la empresa nunca declaró anota la cuenta sola y se guarda; la cuenta de OTRA empresa no vale ni se mezcla", async () => {
       const a = await c.escenario();
       const b = await c.escenario();
-      const pedido = nueva(a, { logo: LOGO });
-      expect(await c.casos.guardarCartaPublica(a.gerente, pedido)).toEqual({
-        ok: false,
-        error: "LOGO_DE_CARTA_CUENTA_NO_DECLARADA",
-      });
-      expect(
-        await c.contar("select count(*) as n from carta_publica where empresa_id = $1", [
-          a.empresa,
-        ]),
-      ).toBe(0);
-      // La declara B: a A no le sirve.
+      // La declara B: a A no le sirve, y A no ve la fila de B.
       valorDe(await declarar(b, LOGO.cuenta));
-      expect(await c.casos.guardarCartaPublica(a.gerente, pedido)).toEqual({
-        ok: false,
-        error: "LOGO_DE_CARTA_CUENTA_NO_DECLARADA",
-      });
-      // La declara A: ahora sí, y también B puede usar la suya.
-      valorDe(await declarar(a, LOGO.cuenta));
-      const guardada = valorDe(await c.casos.guardarCartaPublica(a.gerente, pedido));
+      expect(await filas(a)).toBe(0);
+      const guardada = valorDe(
+        await c.casos.guardarCartaPublica(a.gerente, nueva(a, { logo: LOGO })),
+      );
       expect(await logoGuardado(guardada.cartaId)).toBe(LOGO.cuenta);
-      valorDe(await c.casos.guardarCartaPublica(b.gerente, nueva(b, { logo: LOGO })));
+      expect(await filas(a, "ACTIVA")).toBe(1);
+      expect(await filas(b, "ACTIVA")).toBe(1);
+      expect(await auditorias(a, "CUENTA_DE_IMAGEN_DECLARADA")).toBe(1);
+      const anotada = await c.dueno.query<{ declarada_por: string; clave_idempotencia: string }>(
+        "select declarada_por, clave_idempotencia from cuenta_de_imagen_declarada where empresa_id = $1",
+        [a.empresa],
+      );
+      expect(anotada.rows[0]?.declarada_por).toBe(a.personaDelGerente);
+      expect(anotada.rows[0]?.clave_idempotencia).toMatch(/^auto-[0-9a-f]{64}$/);
+      // Repetir el mismo logo (otra carta de otra sucursal, o la misma) no duplica la cuenta ni audita de nuevo.
+      valorDe(
+        await c.casos.guardarCartaPublica(a.gerente, {
+          ...nueva(a, { logo: LOGO }),
+          sucursalId: a.otraSucursal,
+        }),
+      );
+      expect(await filas(a)).toBe(1);
+      expect(await auditorias(a, "CUENTA_DE_IMAGEN_DECLARADA")).toBe(1);
     });
 
-    it("cambiar el logo a otra cuenta no declarada se rechaza; un logo que NO cambia (de una cuenta retirada) no traba la edición de lo demás; quitar el logo siempre se puede", async () => {
+    it("cambiar el logo a una cuenta que la empresa RETIRÓ se rechaza (no se reactiva sola); un logo que NO cambia (de una cuenta retirada) no traba la edición de lo demás; quitar el logo siempre se puede", async () => {
       const e = await c.escenario();
       const { cuenta } = valorDe(await declarar(e, LOGO.cuenta));
       const creada = valorDe(
@@ -302,20 +306,18 @@ describe.skipIf(base === null)("cuentas de imagen declaradas: casos de uso", () 
         }),
       );
       expect(editada.version).toBe(creada.version + 1);
-      // Otra versión del logo de la cuenta retirada, o de una cuenta nunca declarada: no.
-      for (const logo of [
-        { ...LOGO, version: "1800000000" },
-        { ...LOGO, cuenta: "nunca-declarada" },
-      ]) {
-        expect(
-          await c.casos.guardarCartaPublica(e.gerente, {
-            ...base2,
-            nombre: "Otro nombre",
-            logo,
-            versionEsperada: editada.version,
-          }),
-        ).toEqual({ ok: false, error: "LOGO_DE_CARTA_CUENTA_NO_DECLARADA" });
-      }
+      // Otra versión del logo de la cuenta retirada: no se reactiva sola, y no se escribe ni se audita nada.
+      const antes = await filas(e);
+      expect(
+        await c.casos.guardarCartaPublica(e.gerente, {
+          ...base2,
+          nombre: "Otro nombre",
+          logo: { ...LOGO, version: "1800000000" },
+          versionEsperada: editada.version,
+        }),
+      ).toEqual({ ok: false, error: "CUENTA_DE_IMAGEN_RETIRADA" });
+      expect(await filas(e)).toBe(antes);
+      expect(await filas(e, "ACTIVA")).toBe(0);
       expect(await logoGuardado(creada.cartaId)).toBe(LOGO.cuenta);
       // Quitar el logo siempre se puede.
       valorDe(
@@ -479,7 +481,7 @@ describe.skipIf(base === null)("cuentas de imagen declaradas: casos de uso", () 
       }
     });
 
-    it("declarar y guardar una carta con ese logo a la vez: la carta nunca queda con el logo de una cuenta que no está declarada", async () => {
+    it("declarar y guardar una carta con ese logo a la vez: queda UNA cuenta activa y la carta con su logo (nunca a medias)", async () => {
       for (let ronda = 0; ronda < 3; ronda++) {
         const e = await c.escenario();
         const [a, b] = await aLaVez(
@@ -489,19 +491,68 @@ describe.skipIf(base === null)("cuentas de imagen declaradas: casos de uso", () 
           ],
           ronda,
         );
-        expect(a.ok, `ronda ${ronda}`).toBe(true);
-        if (b.ok) {
-          expect(await logoGuardado(b.valor.cartaId)).toBe(LOGO.cuenta);
-        } else {
-          // Si la carta llegó antes que la declaración, se rechaza con su error (nunca queda a medias).
-          expect(b.error).toBe("LOGO_DE_CARTA_CUENTA_NO_DECLARADA");
-        }
-        const huerfanas = await c.contar(
-          `select count(*) as n from carta_publica p where p.empresa_id = $1 and p.logo_cuenta is not null
-             and not exists (select 1 from cuenta_de_imagen_declarada d where d.empresa_id = p.empresa_id and d.cuenta = p.logo_cuenta)`,
-          [e.empresa],
+        // La carta se guarda siempre (anota la cuenta si llegó primero); declarar es ok si llegó primero o YA_DECLARADA si la carta anotó la cuenta antes.
+        expect(b.ok, `ronda ${ronda}`).toBe(true);
+        if (b.ok) expect(await logoGuardado(b.valor.cartaId)).toBe(LOGO.cuenta);
+        if (!a.ok) expect(a.error).toBe("CUENTA_DE_IMAGEN_YA_DECLARADA");
+        expect(await filas(e, "ACTIVA"), `ronda ${ronda}`).toBe(1);
+      }
+    });
+
+    it("dos cartas (dos sucursales) con la misma cuenta nueva a la vez: UNA sola fila de cuenta y UNA auditoría", async () => {
+      for (let ronda = 0; ronda < 3; ronda++) {
+        const e = await c.escenario();
+        const [a, b] = await aLaVez(
+          [
+            () => c.casos.guardarCartaPublica(e.gerente, nueva(e, { logo: LOGO })),
+            () =>
+              c.casos.guardarCartaPublica(e.gerente, {
+                ...nueva(e, { logo: { ...LOGO, idPublico: "logos/otra" } }),
+                sucursalId: e.otraSucursal,
+              }),
+          ],
+          ronda,
         );
-        expect(huerfanas).toBe(0);
+        expect(a.ok && b.ok, `ronda ${ronda}`).toBe(true);
+        expect(await filas(e), `ronda ${ronda}`).toBe(1);
+        expect(await auditorias(e, "CUENTA_DE_IMAGEN_DECLARADA")).toBe(1);
+      }
+    });
+
+    it("tope: con dos cuentas activas, una tercera pegada en un logo es CUENTA_DE_IMAGEN_TOPE y la carta no se guarda; dos cuentas nuevas a la vez no pasan de dos", async () => {
+      const e = await c.escenario();
+      valorDe(await declarar(e, "cuenta-uno"));
+      valorDe(await declarar(e, "cuenta-dos"));
+      expect(await c.casos.guardarCartaPublica(e.gerente, nueva(e, { logo: LOGO }))).toEqual({
+        ok: false,
+        error: "CUENTA_DE_IMAGEN_TOPE",
+      });
+      expect(await filas(e, "ACTIVA")).toBe(2);
+      expect(
+        await c.contar("select count(*) as n from carta_publica where empresa_id = $1", [
+          e.empresa,
+        ]),
+      ).toBe(0);
+      for (let ronda = 0; ronda < 3; ronda++) {
+        const f = await c.escenario();
+        valorDe(await declarar(f, "cuenta-uno"));
+        const [x, y] = await aLaVez(
+          [
+            () =>
+              c.casos.guardarCartaPublica(
+                f.gerente,
+                nueva(f, { logo: { ...LOGO, cuenta: "cuenta-x" } }),
+              ),
+            () =>
+              c.casos.guardarCartaPublica(f.gerente, {
+                ...nueva(f, { logo: { ...LOGO, cuenta: "cuenta-y" } }),
+                sucursalId: f.otraSucursal,
+              }),
+          ],
+          ronda,
+        );
+        expect([x.ok, y.ok].filter(Boolean).length, `ronda ${ronda}`).toBe(1);
+        expect(await filas(f, "ACTIVA"), `ronda ${ronda}`).toBe(2);
       }
     });
   });

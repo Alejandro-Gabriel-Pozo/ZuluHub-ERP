@@ -55,6 +55,8 @@ export type FichaParaLaPantalla = Readonly<{
   nombre: string;
   claseDeUso: string;
   unidadBaseId: string;
+  /** `false`: el producto está desactivado (no se ofrece en la venta ni en la carta; conserva su historia). */
+  activo: boolean;
   /** Si la clase lleva nombre de cocina, alícuota y sección. */
   seVende: boolean;
   /** Si la clase se compra (materia prima, insumo o reventa): solo ahí la ficha enlaza a «Cómo se compra», las presentaciones (una sola regla: `esClaseComprable`). */
@@ -98,6 +100,7 @@ export async function verLaFichaDeProducto(
         nombre: p.nombre,
         claseDeUso: p.claseDeUso,
         unidadBaseId: p.unidadBaseId,
+        activo: p.activo,
         seVende: vendeLaClase(p.claseDeUso),
         seCompra: esClaseComprable(p.claseDeUso),
         admiteControlDeStock: p.activo && seControlaStockLaClase(p.claseDeUso),
