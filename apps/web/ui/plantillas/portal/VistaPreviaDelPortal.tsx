@@ -1,0 +1,58 @@
+import estilos from "./PantallaDePortal.module.css";
+import type { VistaPreviaArmada } from "./modelo-de-sucursales-del-portal";
+
+export type PropsDeVistaPreviaDelPortal = Readonly<{
+  titulo: string;
+  variante: string;
+  /** La dirección de la imagen de la variante B tal como se escribió (vacía: sin imagen). */
+  imagen: string;
+  vista: VistaPreviaArmada;
+}>;
+
+/**
+ * La vista previa del portal con lo que está escrito en el formulario (todavía sin guardar): la A, el listado de tarjetas visibles; la B, la imagen con las zonas visibles encima. Es solo una ayuda
+ * para ver el resultado: lo que se publica lo decide lo guardado. Sin textos propios (el título llega resuelto) y sin datos de entrada.
+ */
+export function VistaPreviaDelPortal({
+  titulo,
+  variante,
+  imagen,
+  vista,
+}: PropsDeVistaPreviaDelPortal) {
+  return (
+    <section className={estilos["grupo"]} aria-label={titulo}>
+      <h2 className={estilos["leyenda"]}>{titulo}</h2>
+      {variante === "B" ? (
+        <div className={estilos["lienzo"]}>
+          {imagen.trim() === "" ? null : (
+            // La imagen es de un proveedor externo permitido; es una vista previa, sin texto alternativo propio.
+            <img className={estilos["imagen"]} src={imagen.trim()} alt="" />
+          )}
+          {vista.zonas.map((z) => (
+            <div
+              key={z.sucursalId}
+              className={estilos["zona"]}
+              style={{
+                left: `${z.izquierda}%`,
+                top: `${z.arriba}%`,
+                width: `${z.ancho}%`,
+                height: `${z.alto}%`,
+              }}
+            >
+              {z.nombre}
+            </div>
+          ))}
+        </div>
+      ) : (
+        <ul className={estilos["tarjetas"]}>
+          {vista.tarjetas.map((t) => (
+            <li key={t.sucursalId} className={estilos["tarjeta"]}>
+              <strong>{t.nombre}</strong>
+              {t.telefono === "" ? null : <span>{t.telefono}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}

@@ -1,0 +1,57 @@
+{
+  "lotes.calidad.cuarentena": {
+    "porDefecto": "Cuarentena"
+  },
+  "lotes.calidad.en_cuarentena": {
+    "porDefecto": "En cuarentena"
+  },
+  "lotes.calidad.en_revision": {
+    "porDefecto": "En revisión"
+  },
+  "lotes.calidad.liberar": {
+    "porDefecto": "Liberar"
+  },
+  "lotes.calidad.rechazar": {
+    "porDefecto": "Rechazar"
+  },
+  "lotes.calidad.dejar_en_revision": {
+    "porDefecto": "Dejar en revisión"
+  },
+  "lotes.calidad.no_se_puede_vender_ni_usar": {
+    "porDefecto": "No se puede vender ni usar"
+  },
+  "lotes.vencimiento.por_vencer": {
+    "porDefecto": "Por vencer"
+  },
+  "lotes.vencimiento.vencido": {
+    "porDefecto": "Vencido"
+  },
+  "lotes.vencimiento.vence_hoy": {
+    "porDefecto": "Vence hoy"
+  },
+  "lotes.vencimiento.vence_en_dias": {
+    "porDefecto": "Vence en {dias} días",
+    "marcadores": ["dias"]
+  },
+  "lotes.vencimiento.dar_de_baja": {
+    "porDefecto": "Dar de baja por vencimiento"
+  },
+  "lotes.vencimiento.se_pierde": {
+    "porDefecto": "Se pierde"
+  },
+  "lotes.lote.lote": {
+    "porDefecto": "Lote"
+  },
+  "lotes.lote.vence": {
+    "porDefecto": "Vence"
+  },
+  "lotes.error.vencimiento_requerido": {
+    "porDefecto": "Falta la fecha de vencimiento"
+  },
+  "lotes.error.vencimiento_pasado": {
+    "porDefecto": "Ya está vencido"
+  },
+  "lotes.error.sin_permiso": {
+    "porDefecto": "Esta acción no está permitida"
+  }
+}

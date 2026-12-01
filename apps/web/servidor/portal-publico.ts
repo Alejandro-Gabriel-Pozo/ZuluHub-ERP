@@ -1,0 +1,106 @@
+import "server-only";
+
+import type { AlcanceDelHost } from "../../../src/capacidades/experiencia/puerta";
+import {
+  armarVistaDelPortal,
+  tarjetasEnOrden,
+  type RutasDeImagenDelPortal,
+  type VistaDelPortal,
+} from "../../../src/capacidades/experiencia/portal/vista-del-portal";
+import {
+  imagenPublicaDelPortal,
+  rutaDeLaFotoDelPortal,
+  rutaDeLaImagenDelPortal,
+  type ImagenDelPortalPedida,
+} from "../../../src/capacidades/experiencia/portal/imagen-publica-del-portal";
+import { texto } from "../../../src/capacidades/vocabulario/vocabulario";
+import type { PortalPublicado } from "../../../src/puertos/portal-publico";
+import { web } from "./composicion";
+
+/**
+ * Lo que la página pública del portal pide al servidor (la que ve el comensal al escanear el QR de la empresa). Es el único lugar que elige la implementación del puerto `PortalPublico`: el
+ * adaptador real de la composición (la puerta pública, rol `pedernal_publico`, solo lectura). `puerta` es la resuelta para el host del pedido (`exigirPuerta("CARTA")`), nunca un dato del cliente:
+ * lleva la marca y el dueño del host, y un host dedicado a una empresa solo sirve el portal de ella. Sin vocabulario de marca todavía: los textos son los del catálogo.
+ */
+
+export type PortalParaElComensal = Readonly<{ vista: VistaDelPortal }>;
+
+/**
+ * Las direcciones de las imágenes que el portal sirve desde la suya: solo las de una cuenta que la empresa tiene declarada y activa (la ruta lo vuelve a exigir), así la página no enlaza una imagen que
+ * no se va a servir. La imagen es de la variante B; la foto, de la tarjeta que ocupa ese lugar del listado.
+ */
+function rutasDeImagenDe(portal: PortalPublicado): RutasDeImagenDelPortal {
+  const declarada = (cuenta: string): boolean => portal.cuentasDeImagen.includes(cuenta);
+  const tarjetas = tarjetasEnOrden(portal);
+  return {
+    imagen:
+      portal.variante === "B" && portal.imagen !== null && declarada(portal.imagen.cuenta)
+        ? rutaDeLaImagenDelPortal(portal.codigo, portal.imagen.version)
+        : null,
+    foto: (indice) => {
+      const foto = tarjetas[indice]?.foto ?? null;
+      return foto !== null && declarada(foto.cuenta)
+        ? rutaDeLaFotoDelPortal(portal.codigo, indice, foto.version)
+        : null;
+    },
+  };
+}
+
+/** El portal listo para pintar, o `null` si no se sirve (código inexistente, de otra marca o de otra empresa en un host dedicado, plan que no lo deja, empresa que no opera: la misma respuesta para todo). */
+export async function portalParaLaPantalla(
+  puerta: AlcanceDelHost,
+  codigo: string,
+): Promise<PortalParaElComensal | null> {
+  const portal = await web.portalPublico().porCodigo(puerta, codigo);
+  if (portal === null) return null;
+  return {
+    vista: armarVistaDelPortal(
+      portal,
+      {
+        verLaCarta: texto({}, "portal.ver_la_carta"),
+        volverAlPortal: texto({}, "portal.volver"),
+        lineaPorDefecto: texto({}, "portal.linea_por_defecto"),
+        tituloPorDefecto: texto({}, "portal.titulo_por_defecto"),
+      },
+      rutasDeImagenDe(portal),
+    ),
+  };
+}
+
+export type EnlaceAlPortal = Readonly<{ href: string; texto: string }>;
+
+/**
+ * El enlace «← PORTAL» de UNA carta, o `null` si la carta no tiene portal que se sirva (sin portal servible no hay flecha). El camino del portal en la dirección pública es `/portal/<código>` (la
+ * puerta lo reescribe dentro de la carta). `puerta` es la resuelta para el host del pedido, nunca un dato del cliente.
+ */
+export async function enlaceAlPortalDeLaCarta(
+  puerta: AlcanceDelHost,
+  codigoDeCarta: string,
+): Promise<EnlaceAlPortal | null> {
+  const codigo = await web.portalPublico().codigoDelPortalDeLaCarta(puerta, codigoDeCarta);
+  if (codigo === null) return null;
+  return { href: `/portal/${encodeURIComponent(codigo)}`, texto: texto({}, "portal.volver") };
+}
+
+/**
+ * Los bytes de la imagen del portal o de la foto de una tarjeta, o `null` (la ruta responde un 404 neutro). El portal se lee con la misma puerta que la página; el resto es `imagenPublicaDelPortal`.
+ * `puerta` es la resuelta para el host del pedido (S2), nunca un dato del cliente.
+ */
+export function imagenDelPortal(
+  puerta: AlcanceDelHost,
+  codigo: string,
+  pedida: ImagenDelPortalPedida,
+  tramoDeVersion: string,
+): Promise<Uint8Array | null> {
+  return imagenPublicaDelPortal(
+    {
+      portal: web.portalPublico(),
+      traedor: web.imagenesExternas(),
+      memoria: web.memoriaDeImagenesDelPortal(),
+    },
+    puerta,
+    codigo,
+    pedida,
+    tramoDeVersion,
+  );
+}

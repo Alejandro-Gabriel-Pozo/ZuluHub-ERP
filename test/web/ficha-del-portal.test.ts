@@ -39,6 +39,16 @@ describe("ficha de la pantalla «Portal»", () => {
       ["portal.pag", "Página"],
       ["portal.detras", "Detrás de la imagen"],
       ["portal.mostrar", "Volver a mostrar"],
+      ["portal.izquierda", "Izquierda"],
+      ["portal.arriba", "Arriba"],
+      ["portal.ancho", "Ancho"],
+      ["portal.alto", "Alto"],
+      ["portal.vista_previa", "Vista previa"],
+      // La página pública del comensal (E-3): sin ficha de la pantalla de configuración, con su decisión.
+      ["portal.ver_la_carta", "Ver la carta de {nombre}"],
+      ["portal.volver", "← PORTAL"],
+      ["portal.linea_por_defecto", "Nuestros restaurantes"],
+      ["portal.titulo_por_defecto", "Hacé clic en el restaurante"],
     ];
     for (const [clave, texto] of nuevos) {
       const definicion = (
@@ -60,6 +70,8 @@ describe("ficha de la pantalla «Portal»", () => {
       "apps/web/ui/plantillas/portal/modelo-de-portal.ts",
       "apps/web/ui/plantillas/portal/PantallaDePortal.tsx",
       "apps/web/ui/plantillas/portal/FormularioDePortal.cliente.tsx",
+      "apps/web/ui/plantillas/portal/EditorDeSucursalesDelPortal.cliente.tsx",
+      "apps/web/ui/plantillas/portal/VistaPreviaDelPortal.tsx",
     ]
       .map((a) => readFileSync(a, "utf8"))
       .join("\n");

@@ -1,0 +1,46 @@
+{
+  "estado": "disponible",
+  "obligatorio": false,
+  "requiere": ["administracion"],
+  "usaSiExiste": [],
+  "datosRequeridos": ["emisor_principal.datos_fiscales_confirmados", "punto_de_venta.activo"],
+  "implementadoPor": ["modulos/fiscal"],
+  "acciones": {
+    "comprobantes.emitir": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "comprobantes.ver": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
+    "comprobantes.emitir_manual": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "notas_de_credito.emitir": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "comprobantes.descartar": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "comprobantes.reintentar": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "series.resincronizar": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "puntos_de_venta.cambiar_ambiente": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "certificados.gestionar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    }
+  }
+}

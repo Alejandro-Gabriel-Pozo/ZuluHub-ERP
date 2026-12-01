@@ -1,0 +1,42 @@
+{
+  "estado": "disponible",
+  "obligatorio": false,
+  "requiere": ["administracion"],
+  "usaSiExiste": [],
+  "datosRequeridos": [],
+  "implementadoPor": ["modulos/catalogo"],
+  "acciones": {
+    "productos.ver": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
+    "productos.crear": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "productos.editar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "productos.reactivar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "productos.cambiar_precio": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "productos.desactivar": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "opciones.editar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "variantes.editar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    }
+  }
+}

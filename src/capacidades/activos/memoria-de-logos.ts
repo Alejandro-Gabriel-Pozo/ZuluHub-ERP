@@ -11,6 +11,8 @@ import type { Resultado } from "../../primitivas/resultado/resultado";
  */
 
 export const CAPACIDAD_DE_LA_MEMORIA_DE_LOGOS = 200;
+/** La memoria de las imágenes del portal y de sus fotos: pocas, porque cada una puede pesar hasta 3 MB (20 por instancia son 60 MB como mucho). */
+export const CAPACIDAD_DE_LA_MEMORIA_DE_IMAGENES_DEL_PORTAL = 20;
 export const RETENCION_DE_FALLOS_MS = 300_000;
 
 /** `transitorio`: el fallo es del momento («no hay lugar ahora») y no se recuerda; si no, es del logo y se recuerda. */
