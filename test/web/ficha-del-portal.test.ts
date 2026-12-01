@@ -56,7 +56,10 @@ describe("ficha de la pantalla «Portal»", () => {
         CATALOGO_DE_TEXTOS as Record<string, { porDefecto: string; fuente?: unknown }>
       )[clave];
       expect(definicion?.porDefecto, clave).toBe(texto);
-      expect(definicion?.fuente, clave).toEqual({ decision: "DEC-CAT-008" });
+      // Las dos etiquetas del Aspecto las decidió el dueño el 01/12/2026 (DEC-CAT-013); el resto, la maqueta (DEC-CAT-008).
+      const decision =
+        clave === "portal.linea" || clave === "portal.tit" ? "DEC-CAT-013" : "DEC-CAT-008";
+      expect(definicion?.fuente, clave).toEqual({ decision });
     }
     expect(
       Object.keys(CATALOGO_DE_TEXTOS)

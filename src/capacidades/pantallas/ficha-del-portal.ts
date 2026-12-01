@@ -23,6 +23,12 @@ const DE_LA_MAQUETA = {
   donde:
     "Pedernal-docs 10-ux-ui, maqueta portal-de-la-empresa.html y carta-libro.html; arquitectura/decisiones/registro/DEC-CAT-008.json",
 } as const;
+const DEL_DUENIO_01_12 = {
+  decidio:
+    "el dueño, chat del 01/12/2026: «Línea sobre el título» pasa a «Nombre de la empresa» y «Título» a «Texto debajo del nombre» (DEC-CAT-013)",
+  donde:
+    "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md (chat del 01/12/2026); arquitectura/decisiones/registro/DEC-CAT-013.json",
+} as const;
 const YA_APROBADO = {
   decidio:
     "el dueño, 09/11/2026 y 15/11/2026 (maquetas carta.html y productos.html aprobadas, fila 171); por delegación (fila 173) el orquestador acepta los textos ya aprobados",
@@ -96,8 +102,8 @@ export const FICHA_DEL_PORTAL = {
     "portal.mostrar": { usos: [USO], fuente: DE_LA_MAQUETA },
     "portal.modelo_a": { usos: [USO], fuente: DE_LA_MAQUETA },
     "portal.modelo_b": { usos: [USO], fuente: DE_LA_MAQUETA },
-    "portal.linea": { usos: [USO], fuente: { decision: "DEC-CAT-013" } },
-    "portal.tit": { usos: [USO], fuente: { decision: "DEC-CAT-013" } },
+    "portal.linea": { usos: [USO], fuente: DEL_DUENIO_01_12 },
+    "portal.tit": { usos: [USO], fuente: DEL_DUENIO_01_12 },
     "portal.enc": { usos: [USO], fuente: DE_LA_MAQUETA },
     "portal.pag": { usos: [USO], fuente: DE_LA_MAQUETA },
     "portal.detras": { usos: [USO], fuente: DE_LA_MAQUETA },
