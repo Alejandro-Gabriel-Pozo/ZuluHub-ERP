@@ -39,7 +39,7 @@ export type SaldoDeOrden = Readonly<{
 }>;
 
 export type FiltroDeListaDeOrdenes = Readonly<{
-  /** `TODAS` o las sucursales del alcance del actor; una orden sin sucursal de destino solo la ve quien tiene `TODAS` (nunca se asume «todas» por ella). */
+  /** `TODAS` o las sucursales del alcance del actor; salvo las PEDIDAS (visibles en toda la empresa), una orden sin sucursal de destino solo la ve quien tiene `TODAS` (nunca se asume «todas» por ella). */
   sucursales: "TODAS" | readonly string[];
   proveedorId: string | null;
   estado: EstadoDeOrden | null;
@@ -125,7 +125,7 @@ export interface RepositorioDeOrdenes {
     recepcionId: string,
     vinculos: readonly VinculoDeOrden[],
   ): Promise<void>;
-  /** De la más nueva a la más vieja (`creado_en`, `id`), con el filtro y el alcance de sucursales. */
+  /** De la más nueva a la más vieja (`creado_en`, `id`), con el filtro y el alcance de sucursales (las PEDIDAS se ven en toda la empresa). */
   listar(
     empresa: EmpresaId,
     filtro: FiltroDeListaDeOrdenes,
@@ -325,7 +325,6 @@ export function crearRepositorioDeOrdenes(db: Kysely<ComprasDb>): RepositorioDeO
         .execute();
     },
     async listar(empresa, filtro) {
-      if (filtro.sucursales !== "TODAS" && filtro.sucursales.length === 0) return [];
       let consulta = seleccion()
         .select([
           sql<string>`creado_en::text`.as("creado_texto"),
@@ -334,8 +333,15 @@ export function crearRepositorioDeOrdenes(db: Kysely<ComprasDb>): RepositorioDeO
           ),
         ])
         .where("empresa_id", "=", empresa);
+      // Las PEDIDAS se ven en toda la empresa (se recibe donde llega la mercadería: dueño, 01/12/2026); el resto (borradores, cerradas, anuladas), solo con destino en el alcance. Sin alcance, solo las pedidas.
       if (filtro.sucursales !== "TODAS") {
-        consulta = consulta.where("sucursal_destino_id", "in", [...filtro.sucursales]);
+        const alcance = [...filtro.sucursales];
+        consulta =
+          alcance.length === 0
+            ? consulta.where("estado", "=", "PEDIDA")
+            : consulta.where((eb) =>
+                eb.or([eb("estado", "=", "PEDIDA"), eb("sucursal_destino_id", "in", alcance)]),
+              );
       }
       if (filtro.proveedorId !== null)
         consulta = consulta.where("proveedor_id", "=", filtro.proveedorId);
