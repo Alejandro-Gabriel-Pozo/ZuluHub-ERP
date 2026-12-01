@@ -8,6 +8,7 @@ import { PantallaDeDetalleDeFactura } from "../facturas/PantallaDeDetalleDeFactu
 import type { FichaDeFacturaParaLaPantalla } from "../facturas/modelo-de-facturas";
 import { textosDeFacturas } from "../facturas/textos-de-facturas";
 import { FormularioDeCargarNota } from "./FormularioDeCargarNota.cliente";
+import { PantallaDeListaDeNotas } from "./PantallaDeListaDeNotas";
 import { PantallaDeNotas } from "./PantallaDeNotas";
 import {
   armarLaPantallaDeNotas,
@@ -390,5 +391,45 @@ describe("el enlace «Notas de crédito» del detalle de la factura", () => {
     await expect
       .element(enlace("Notas de crédito"))
       .toHaveAttribute("href", `/compras/facturas/${FACTURA}/notas`);
+  });
+});
+
+describe("Notas de crédito (lista de la empresa)", () => {
+  const LISTA = {
+    notas: [
+      {
+        comprobanteId: NOTA,
+        proveedor: "Distribuidora Central",
+        tipo: "NOTA_CREDITO_A",
+        puntoDeVenta: 3,
+        numero: 77,
+        fechaNegocio: "2026-11-27",
+        facturaId: FACTURA,
+        facturaTipo: "FACTURA_A",
+        facturaPuntoDeVenta: 1,
+        facturaNumero: 10,
+        total: "100.00",
+        estado: "ANULADO",
+        motivoDeAnulacion: "Se cargó mal",
+      },
+    ],
+    siguiente: "2026-11-27|6e6e6e6e-1111-4222-8333-444444444444",
+  };
+
+  it("cada fila es un enlace a las notas de su factura, con «Anulada» y su motivo; hay página siguiente y no hay botones de carga", async () => {
+    await render(<PantallaDeListaDeNotas lista={LISTA} textos={textos} />);
+    await expect
+      .element(page.getByRole("link", { name: /Distribuidora Central · A 0003-00000077/ }))
+      .toHaveAttribute("href", `/compras/facturas/${FACTURA}/notas`);
+    await expect.element(page.getByText("Anulada")).toBeVisible();
+    await expect.element(page.getByText("Se cargó mal")).toBeVisible();
+    await expect.element(page.getByRole("link", { name: "Página siguiente" })).toBeVisible();
+    await expect.element(page.getByRole("button")).not.toBeInTheDocument();
+    expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+  });
+
+  it("sin filas dice «Sin notas»", async () => {
+    await render(<PantallaDeListaDeNotas lista={{ notas: [], siguiente: null }} textos={textos} />);
+    await expect.element(page.getByText("Sin notas")).toBeVisible();
   });
 });

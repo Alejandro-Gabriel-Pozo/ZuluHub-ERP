@@ -71,6 +71,10 @@ export type AltaDeDevolucion = Readonly<{
 
 export type NuevaLineaDeDevolucion = LineaDeDevolucionGuardada;
 
+/** Una línea ya guardada, con el producto del artículo para mostrarla (nombre y unidad base). */
+export type LineaDeDevolucionConProducto = LineaDeDevolucionGuardada &
+  Readonly<{ productoId: string; productoNombre: string; unidadId: string }>;
+
 /**
  * Las devoluciones de mercadería al proveedor (0084): la cabecera (con el número y la jornada que fija la base), sus líneas (con el renglón de stock de cada una) y la
  * anulación. La base impone que solo cambie su estado, el tope de lo recibido y el motivo de la lista; acá solo se lee y se escribe.
@@ -87,13 +91,18 @@ export interface RepositorioDeDevoluciones {
     devolucionId: string,
     lineas: readonly NuevaLineaDeDevolucion[],
   ): Promise<void>;
-  lineasDe(empresa: EmpresaId, devolucionId: string): Promise<readonly LineaDeDevolucionGuardada[]>;
+  lineasDe(
+    empresa: EmpresaId,
+    devolucionId: string,
+  ): Promise<readonly LineaDeDevolucionConProducto[]>;
   /** De CONFIRMADA a ANULADA, con quién y por qué; el momento lo fija la base. */
   anular(
     empresa: EmpresaId,
     id: string,
     datos: Readonly<{ por: PersonaId; motivo: string }>,
   ): Promise<void>;
+  /** Los motivos activos de la lista del sistema (`MOTIVOS_DE_RECHAZO`), por nombre: lo que se ofrece al devolver. */
+  motivosActivos(): Promise<readonly Readonly<{ id: string; nombre: string }>[]>;
   /** De la más nueva a la más vieja (`registrado_en`, `id`), con el filtro y el alcance de sucursales. */
   listar(
     empresa: EmpresaId,
@@ -239,20 +248,29 @@ export function crearRepositorioDeDevoluciones(db: Kysely<ComprasDb>): Repositor
     async lineasDe(empresa, devolucionId) {
       if (!esUuid(devolucionId)) return [];
       const filas = await db
-        .selectFrom("linea_de_devolucion")
+        .selectFrom("linea_de_devolucion as l")
+        .innerJoin("articulo_de_stock as a", (j) =>
+          j.onRef("a.id", "=", "l.articulo_id").onRef("a.empresa_id", "=", "l.empresa_id"),
+        )
+        .innerJoin("producto as p", (j) =>
+          j.onRef("p.id", "=", "a.producto_id").onRef("p.empresa_id", "=", "a.empresa_id"),
+        )
         .select([
-          "numero",
-          "deposito_id",
-          "articulo_id",
-          sql<string>`cantidad::text`.as("cantidad"),
-          "recepcion_id",
-          "linea_de_recepcion",
-          "movimiento_id",
-          "renglon_numero",
+          "l.numero as numero",
+          "l.deposito_id as deposito_id",
+          "l.articulo_id as articulo_id",
+          sql<string>`l.cantidad::text`.as("cantidad"),
+          "l.recepcion_id as recepcion_id",
+          "l.linea_de_recepcion as linea_de_recepcion",
+          "l.movimiento_id as movimiento_id",
+          "l.renglon_numero as renglon_numero",
+          "p.id as producto_id",
+          "p.nombre as producto_nombre",
+          "p.unidad_base_id as unidad_id",
         ])
-        .where("empresa_id", "=", empresa)
-        .where("devolucion_id", "=", devolucionId)
-        .orderBy("numero")
+        .where("l.empresa_id", "=", empresa)
+        .where("l.devolucion_id", "=", devolucionId)
+        .orderBy("l.numero")
         .execute();
       return filas.map((f) => ({
         numero: f.numero,
@@ -263,6 +281,9 @@ export function crearRepositorioDeDevoluciones(db: Kysely<ComprasDb>): Repositor
         lineaDeRecepcion: f.linea_de_recepcion,
         movimientoId: f.movimiento_id,
         renglonNumero: f.renglon_numero,
+        productoId: f.producto_id,
+        productoNombre: f.producto_nombre,
+        unidadId: f.unidad_id,
       }));
     },
     async anular(empresa, id, datos) {
@@ -271,6 +292,16 @@ export function crearRepositorioDeDevoluciones(db: Kysely<ComprasDb>): Repositor
         .set({ estado: "ANULADA", anulada_por: datos.por, motivo_de_anulacion: datos.motivo })
         .where("empresa_id", "=", empresa)
         .where("id", "=", id)
+        .execute();
+    },
+    async motivosActivos() {
+      return await db
+        .selectFrom("valor_de_lista")
+        .select(["id", "nombre"])
+        .where("lista", "=", "MOTIVOS_DE_RECHAZO")
+        .where("activo", "=", true)
+        .orderBy("nombre")
+        .orderBy("id")
         .execute();
     },
     async listar(empresa, filtro) {

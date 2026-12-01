@@ -393,6 +393,24 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "compras.orden.ordenes_de_compra",
       ],
       [
+        "devoluciones-al-proveedor",
+        "compras",
+        "compras",
+        "compras",
+        "devoluciones_a_proveedor.ver",
+        "/compras/devoluciones",
+        "compras.devolucion_proveedor.titulo_lista",
+      ],
+      [
+        "notas-de-credito",
+        "compras",
+        "compras",
+        "compras",
+        "notas_de_credito_de_proveedor.ver",
+        "/compras/notas",
+        "compras.factura.notas_de_credito",
+      ],
+      [
         "proveedores",
         "compras",
         "proveedores",
@@ -682,6 +700,8 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
     "recepciones",
     "facturas",
     "ordenes-de-compra",
+    "devoluciones-al-proveedor",
+    "notas-de-credito",
     "proveedores",
     "configuracion-fiscal",
     "medios-de-pago",
@@ -783,6 +803,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
           [
             ["pantalla", "compras", "/compras", "compras.compra.compras"],
             ["pantalla", "nivel-de-compras", "/compras/nivel", "compras.nivel.titulo"],
+            ["pantalla", "notas-de-credito", "/compras/notas", "compras.factura.notas_de_credito"],
           ],
         ],
         [

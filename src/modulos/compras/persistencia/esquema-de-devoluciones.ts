@@ -7,6 +7,12 @@ type SoloAlInsertar<T> = ColumnType<T, T, never>;
 
 /** Las tablas de las devoluciones al proveedor (0084) y la lista del sistema que lee su motivo; `ComprasDb` las suma (el esquema de compras no pasa del tope de líneas). */
 export type EsquemaDeDevoluciones = {
+  /** Compras solo lee de qué producto es el artículo de cada línea devuelta (para mostrar su nombre); la tabla es de stock. */
+  articulo_de_stock: {
+    id: string;
+    empresa_id: string;
+    producto_id: string;
+  };
   /** N4 (0084): la lista del sistema de motivos (global); compras solo la lee, para mostrar el motivo de una devolución. */
   valor_de_lista: {
     id: string;
