@@ -181,7 +181,9 @@ export function decidirSalidaDeDinero(
   if (!referencia.ok) return referencia;
   const tercero = terceroDesdeEntrada(entrada.tercero);
   if (!tercero.ok) return tercero;
+  // Stryker disable next-line ConditionalExpression,BlockStatement: rama muerta: la salida admite todo tercero; la regla vive en tipoAdmitido para la entrada
   if (tercero.valor !== null && !tipoAdmitido("SALIDA", tercero.valor)) {
+    // Stryker disable next-line StringLiteral: rama muerta: la salida admite todo tercero; la regla vive en tipoAdmitido para la entrada
     return err("TERCERO_INVALIDO");
   }
   return ok({

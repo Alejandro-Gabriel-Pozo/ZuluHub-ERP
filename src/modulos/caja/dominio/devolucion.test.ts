@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { importeDesdeTexto, importeATexto } from "../../../primitivas/dinero/importe";
 import { ARS } from "../../../primitivas/dinero/moneda";
@@ -174,5 +175,71 @@ describe("claveDeAnulacionDeLinea", () => {
     expect(claveDeAnulacionDeLinea("clave-de-anular-0001", 1)).not.toBe(
       claveDeLinea("clave-de-anular-0001", 1),
     );
+  });
+});
+
+const AVISO_DE_HUELLA =
+  "Cambiar el orden o las marcas de la huella rompe la idempotencia de lo ya guardado: una repetición pasaría a ser CLAVE_REUTILIZADA.";
+
+describe("valores exactos que la base y los reintentos dependen de que no cambien", () => {
+  const sha = (partes: readonly unknown[]) =>
+    createHash("sha256").update(JSON.stringify(partes)).digest("hex");
+
+  it("la huella es el sha256 de la lista marcada con el nombre del acto, con las líneas ordenadas por (medio, cuenta)", () => {
+    const lineas: LineaDeDevolucion[] = [
+      { medioDePagoId: "a", cuentaDeCobroId: "b", importe: imp("2.00") },
+      { medioDePagoId: "a", cuentaDeCobroId: "a", importe: imp("1.00") },
+    ];
+    const esperada = sha([
+      "caja.devolucion_de_un_cobro",
+      "cb",
+      "s",
+      JSON.stringify([
+        ["a", "a", "1.00"],
+        ["a", "b", "2.00"],
+      ]),
+      "Error de cobro",
+    ]);
+    const pedido = { cobranzaId: "cb", sesionId: "s", motivo: "Error de cobro" };
+    // Las dos órdenes de entrada dan la misma huella: el desempate usa el separador «|» de los dos lados.
+    expect(huellaDeLaDevolucion({ ...pedido, lineas }), AVISO_DE_HUELLA).toBe(esperada);
+    expect(
+      huellaDeLaDevolucion({ ...pedido, lineas: [...lineas].reverse() }),
+      AVISO_DE_HUELLA,
+    ).toBe(esperada);
+  });
+  it("una línea sin cuenta ordena como cuenta vacía y se escribe con cuenta vacía", () => {
+    const lineas: LineaDeDevolucion[] = [
+      { medioDePagoId: "m1", cuentaDeCobroId: "c1", importe: imp("3.00") },
+      { medioDePagoId: "m1", cuentaDeCobroId: null, importe: imp("4.50") },
+    ];
+    const esperada = sha([
+      "caja.devolucion_de_un_cobro",
+      "cb",
+      "s",
+      JSON.stringify([
+        ["m1", "", "4.50"],
+        ["m1", "c1", "3.00"],
+      ]),
+      "Motivo",
+    ]);
+    const pedido = { cobranzaId: "cb", sesionId: "s", motivo: "Motivo" };
+    expect(huellaDeLaDevolucion({ ...pedido, lineas }), AVISO_DE_HUELLA).toBe(esperada);
+    expect(
+      huellaDeLaDevolucion({ ...pedido, lineas: [...lineas].reverse() }),
+      AVISO_DE_HUELLA,
+    ).toBe(esperada);
+  });
+  it("las claves y el id derivados de una clave de pedido son siempre los mismos", () => {
+    expect(claveDeLinea("clave-del-pedido-0001", 1)).toBe(
+      "dev_ce9ae25e35c6036c4acdd275089d624ce2a29b9bcf4880eae8ef8faf98e9e894",
+    );
+    expect(claveDeAnulacionDeLinea("clave-del-pedido-0001", 1)).toBe(
+      "deva_68dca130ed293db41e18a6d1b38d243ea1b6e8e5745e250f502d05690bfb09f7",
+    );
+    expect(devolucionIdDe("clave-del-pedido-0001")).toBe("6a8c365f-1267-5be4-b87f-adab34a51625");
+  });
+  it("el límite de líneas es 10", () => {
+    expect(MAXIMO_DE_LINEAS_DE_UNA_DEVOLUCION).toBe(10);
   });
 });
