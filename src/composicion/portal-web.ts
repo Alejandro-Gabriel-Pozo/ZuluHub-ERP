@@ -1,5 +1,6 @@
-import { qrComoSvg } from "../adaptadores/qr/qr-svg";
-import { direccionCanonica } from "../capacidades/activos/direccion-externa";
+import { qrComoSvg, qrConLogoComoSvg } from "../adaptadores/qr/qr-svg";
+import { armarDestinoDeLogo, direccionCanonica } from "../capacidades/activos/direccion-externa";
+import type { MemoriaDeLogos } from "../capacidades/activos/memoria-de-logos";
 import { errorDeCodigo, type Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import {
@@ -7,7 +8,8 @@ import {
   type CasosDeUsoDePortal,
   type ConsultasDePortal,
 } from "../modulos/portal/publico";
-import { err } from "../primitivas/resultado/resultado";
+import { err, ok } from "../primitivas/resultado/resultado";
+import type { ImagenesExternas } from "../puertos/imagenes-externas";
 import {
   aRespuesta,
   aRespuestaDeExcepcion,
@@ -37,6 +39,9 @@ export type DependenciasDePortalWeb = Readonly<{
   respuesta: DependenciasDeRespuesta;
   /** La dirección propia ACTIVA de la carta de la empresa del contexto (dominio propio), o `null`: el QR del portal apunta ahí si existe. */
   hostPropioDeLaCarta: () => (contexto: ContextoOperativo) => Promise<string | null>;
+  /** Para el logo del centro del QR: el traedor seguro del logo (el mismo de la página pública) y la memoria de sus bytes. */
+  traedorDeLogo: () => Pick<ImagenesExternas, "traerLogo">;
+  memoriaDeLogo: () => MemoriaDeLogos;
 }>;
 
 export type TarjetaParaLaPantalla = Readonly<{
@@ -107,6 +112,28 @@ export function direccionPublicaDelPortal(host: string | null, codigo: string): 
   return host === null ? camino : `https://${host}${camino}`;
 }
 
+/**
+ * Los bytes del logo de la empresa para el centro del QR, como `data:` WebP; `null` si no hay qué poner (sin logo, logo oculto, cuenta no activa, o el traedor no pudo): el QR sale
+ * entonces sin logo. Mismo recorrido y misma clave de memoria que la página pública: el logo se trae con el traedor seguro (nunca un fetch propio) y sin repetir viajes.
+ */
+async function logoParaElQr(
+  d: DependenciasDePortalWeb,
+  codigo: string,
+  datos: Readonly<{ logoVisible: boolean; logo: Parameters<typeof armarDestinoDeLogo>[0] | null }>,
+  cuentas: readonly string[],
+): Promise<string | null> {
+  if (!datos.logoVisible || datos.logo === null) return null;
+  const destino = armarDestinoDeLogo(datos.logo, cuentas);
+  if (!destino.ok) return null;
+  const bytes = await d
+    .memoriaDeLogo()
+    .obtener(`portal|${codigo}|logo|${direccionCanonica(datos.logo)}`, async () => {
+      const traido = await d.traedorDeLogo().traerLogo(destino.valor);
+      return traido.ok ? ok(traido.valor) : err({ transitorio: traido.error === "OCUPADO" });
+    });
+  return bytes === null ? null : `data:image/webp;base64,${Buffer.from(bytes).toString("base64")}`;
+}
+
 /** El portal de la empresa (o `null` si todavía no lo creó). Es una LECTURA: no escribe ni audita. */
 export async function verElPortal(
   d: DependenciasDePortalWeb,
@@ -117,11 +144,16 @@ export async function verElPortal(
     const vista = await d.consultas().verPortalDeLaVidriera(contexto);
     if (!vista.ok) return conError(vista.error, d);
     if (vista.valor === null) return { ok: true, dato: null };
-    const { portal, rutaPublica, sucursales } = vista.valor;
+    const { portal, rutaPublica, sucursales, cuentasDeImagen } = vista.valor;
     // DEC-0913 (como la carta): con dirección propia activa, el portal se publica ahí; sin ella, en el host de la marca. El portal se ve en el host de carta, igual que la carta.
     const host = (await d.hostPropioDeLaCarta()(contexto)) ?? hostDeApp;
     const direccion = direccionPublicaDelPortal(host, portal.codigo);
     const { datos } = portal;
+    // Sin host no hay dirección completa que codificar (y no se trae el logo en vano). Un fallo al traer el logo no rompe la pantalla: el QR sale sin logo.
+    const logoDelQr =
+      host === null
+        ? null
+        : await logoParaElQr(d, portal.codigo, datos, cuentasDeImagen).catch(() => null);
     return {
       ok: true,
       dato: {
@@ -137,7 +169,12 @@ export async function verElPortal(
         imagen: datos.imagen === null ? null : direccionCanonica(datos.imagen),
         logo: datos.logo === null ? null : direccionCanonica(datos.logo),
         direccion,
-        qrSvg: host === null ? null : qrComoSvg(direccion, "H"),
+        qrSvg:
+          host === null
+            ? null
+            : logoDelQr === null
+              ? qrComoSvg(direccion, "H")
+              : qrConLogoComoSvg(direccion, logoDelQr),
         rutaPublica,
         sucursales: sucursales.map((s) => ({
           id: s.id,

@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { matrizDelQr, qrComoSvg, svgDeLaMatriz } from "./qr-svg";
+import { leerElQrDelSvg } from "../../../test/utilidades/qr-svg";
+import {
+  FRACCION_MAXIMA_DEL_LOGO_EN_EL_QR,
+  geometriaDelLogoEnElQr,
+  matrizDelQr,
+  qrComoSvg,
+  qrConLogoComoSvg,
+  svgDeLaMatriz,
+} from "./qr-svg";
 
 /**
  * El QR del alta del segundo factor. La matriz de «A» (versión 1, 21 × 21, corrección «M») es un vector CONOCIDO: se la
@@ -191,5 +199,51 @@ describe("svgDeLaMatriz", () => {
     expect(qrComoSvg("A", "M")).toBe(svgDeLaMatriz(matrizDelQr("A", "M")));
     expect(qrComoSvg("A", "M")).not.toBe(qrComoSvg("B", "M"));
     expect(qrComoSvg("A", "L")).not.toBe(qrComoSvg("A", "H"));
+  });
+});
+
+describe("el QR con el logo en el centro", () => {
+  const URL_DEL_PORTAL = "https://carta.hotel.com.ar/portal/AbCdEfGhIjKlMnOpQrStUv";
+  const LOGO = `data:image/webp;base64,${Buffer.from("logo-de-prueba").toString("base64")}`;
+
+  it("un lector decodifica la dirección exacta, con el logo y con un logo pedido por encima del tope", () => {
+    expect(leerElQrDelSvg(qrComoSvg(URL_DEL_PORTAL, "H"))).toBe(URL_DEL_PORTAL);
+    expect(leerElQrDelSvg(qrConLogoComoSvg(URL_DEL_PORTAL, LOGO))).toBe(URL_DEL_PORTAL);
+    expect(leerElQrDelSvg(qrConLogoComoSvg(URL_DEL_PORTAL, LOGO, undefined, 0.9))).toBe(
+      URL_DEL_PORTAL,
+    );
+  });
+
+  it("el respaldo y el logo quedan centrados y nunca pasan del tope, aunque se pida más (el tope vive en una constante)", () => {
+    for (const modulos of [25, 41, 57, 77]) {
+      for (const pedido of [0.1, FRACCION_MAXIMA_DEL_LOGO_EN_EL_QR, 0.5, 1]) {
+        const g = geometriaDelLogoEnElQr(modulos, pedido);
+        expect(g.respaldo.lado).toBeLessThanOrEqual(modulos * FRACCION_MAXIMA_DEL_LOGO_EN_EL_QR);
+        expect(g.respaldo.x + g.respaldo.lado / 2).toBeCloseTo(4 + modulos / 2, 5);
+        expect(g.logo.lado).toBe(g.respaldo.lado - 2);
+        expect(g.logo.x).toBe(g.respaldo.x + 1);
+      }
+    }
+    expect(FRACCION_MAXIMA_DEL_LOGO_EN_EL_QR).toBe(0.2);
+  });
+
+  it("el SVG lleva el respaldo blanco y el logo embebido, y nada del texto codificado", () => {
+    const svg = qrConLogoComoSvg(URL_DEL_PORTAL, LOGO, "QR del portal");
+    expect(svg).toContain(`href="${LOGO}"`);
+    expect(svg.match(/<image /g)).toHaveLength(1);
+    expect(svg).not.toContain("hotel.com.ar");
+    expect(svg).toMatch(/<\/svg>$/);
+  });
+
+  it("falla cerrado: lo que no es un WebP en base64 deja el QR sin logo", () => {
+    const sin = qrComoSvg(URL_DEL_PORTAL, "H");
+    for (const malo of [
+      "",
+      "https://res.cloudinary.com/x.png",
+      "data:image/svg+xml;base64,AAAA",
+      'data:image/webp;base64,AAAA"/><script>',
+      "data:image/webp;base64,",
+    ])
+      expect(qrConLogoComoSvg(URL_DEL_PORTAL, malo)).toBe(sin);
   });
 });

@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { crearMemoriaDeLogos } from "../capacidades/activos/memoria-de-logos";
+import { leerElQrDelSvg } from "../../test/utilidades/qr-svg";
 import type { ContextoOperativo } from "../contexto/contexto";
 import { err, ok } from "../primitivas/resultado/resultado";
 import {
@@ -50,9 +52,18 @@ const PORTAL = {
   zonas: [{ id: ID, sucursalId: SUC, x: 1250, y: 0, ancho: 5000, alto: 10000, visible: true }],
 };
 
+const LOGO = {
+  proveedor: "CLOUDINARY",
+  cuenta: "demo",
+  idPublico: "logos/h",
+  version: "1700000001",
+  extension: "png",
+};
+
 const montar = (
   cambios: Partial<{ ver: () => unknown; guardar: () => unknown }> = {},
   hostPropio: string | null = null,
+  traedor: (() => unknown) | null = null,
 ) => {
   const llamadas: { que: string; entrada: unknown }[] = [];
   const registrados: string[] = [];
@@ -65,6 +76,7 @@ const montar = (
           { id: SUC, nombre: "Casa central", cartaEnLinea: true },
           { id: ID, nombre: "Norte", cartaEnLinea: false },
         ],
+        cuentasDeImagen: ["demo"],
       }),
     guardar: () => ok({ portalId: ID, codigo: CODIGO, version: 4, yaExistia: false }),
     ...cambios,
@@ -84,6 +96,13 @@ const montar = (
     }),
     respuesta: { registrar: (detalle: string) => registrados.push(detalle) },
     hostPropioDeLaCarta: () => () => Promise.resolve(hostPropio),
+    traedorDeLogo: () => ({
+      traerLogo: () => {
+        llamadas.push({ que: "traerLogo", entrada: null });
+        return Promise.resolve(traedor === null ? err("SIN_CONEXION") : traedor());
+      },
+    }),
+    memoriaDeLogo: () => crearMemoriaDeLogos(() => 0),
   } as unknown as DependenciasDePortalWeb;
   return { d, llamadas, registrados };
 };
@@ -155,6 +174,42 @@ describe("la dirección y el QR del portal", () => {
     expect(dato(ninguno)?.qrSvg).toBeNull();
     // El QR no lleva el texto codificado en ningún atributo (el adaptador dibuja solo formas): la dirección no se filtra al HTML.
     expect(dato(marca)?.qrSvg).not.toContain("pedernal.app");
+  });
+
+  it("con logo cargado, visible y de una cuenta activa, el QR lleva el logo y se lee igual; en cualquier otro caso sale sin logo y no se sale a pedir nada", async () => {
+    const conLogo = (extra: Record<string, unknown>, cuentas: string[]) =>
+      ok({
+        portal: { ...PORTAL, datos: { ...PORTAL.datos, logo: LOGO, ...extra } },
+        rutaPublica: `/s/portal/${CODIGO}`,
+        sucursales: [],
+        cuentasDeImagen: cuentas,
+      });
+    const bytes = () => ok(new Uint8Array([82, 73, 70, 70, 1, 2, 3]));
+    const caso = async (ver: () => unknown, traedor: (() => unknown) | null) => {
+      const m = montar({ ver }, null, traedor);
+      const r = await verElPortal(m.d, contexto, "marca.pedernal.app");
+      return { r, pedidos: m.llamadas.filter((l) => l.que === "traerLogo").length };
+    };
+    const bueno = await caso(() => conLogo({}, ["demo"]), bytes);
+    const svg = bueno.r.ok ? (bueno.r.dato?.qrSvg ?? "") : "";
+    expect(svg).toContain("<image");
+    expect(bueno.pedidos).toBe(1);
+    expect(leerElQrDelSvg(svg)).toBe(`https://marca.pedernal.app/portal/${CODIGO}`);
+    for (const [ver, traedor, pedidos] of [
+      [() => conLogo({ logoVisible: false }, ["demo"]), bytes, 0],
+      [() => conLogo({}, ["otra"]), bytes, 0],
+      [() => conLogo({ logo: null }, ["demo"]), bytes, 0],
+      [() => conLogo({}, ["demo"]), null, 1],
+    ] as const) {
+      const r = await caso(ver, traedor);
+      expect(r.r.ok && r.r.dato?.qrSvg).toMatch(/^<svg\b/);
+      expect(r.r.ok && r.r.dato?.qrSvg).not.toContain("<image");
+      expect(r.pedidos).toBe(pedidos);
+    }
+    // Sin host no hay QR ni se trae el logo.
+    const m = montar({ ver: () => conLogo({}, ["demo"]) }, null, bytes);
+    await verElPortal(m.d, contexto, null);
+    expect(m.llamadas.some((l) => l.que === "traerLogo")).toBe(false);
   });
 
   it("la dirección se arma en un solo lugar: el código se codifica para el camino", () => {

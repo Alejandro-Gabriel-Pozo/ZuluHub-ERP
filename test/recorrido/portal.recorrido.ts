@@ -1,6 +1,7 @@
 import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { qrComoSvg } from "../../src/adaptadores/qr/qr-svg";
+import { leerElQrDelSvg } from "../utilidades/qr-svg";
 import { cartaDeBase } from "../integracion/carta-publica-apoyo";
 import { armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 
@@ -94,9 +95,10 @@ describe.skipIf(base === null)("recorrido del portal de la empresa", () => {
       const descarga = pagina.getByRole("link", { name: "Descargar QR" });
       expect(await descarga.getAttribute("download")).toBe("qr-del-portal.svg");
       const href = (await descarga.getAttribute("href")) ?? "";
-      expect(decodeURIComponent(href.replace("data:image/svg+xml;charset=utf-8,", ""))).toBe(
-        qrComoSvg(direccion, "H"),
-      );
+      const svgBajado = decodeURIComponent(href.replace("data:image/svg+xml;charset=utf-8,", ""));
+      // Lo que baja se lee y dice la dirección que se ve; con el logo (si el traedor llegó a traerlo) o sin él, nunca otra cosa.
+      expect(leerElQrDelSvg(svgBajado)).toBe(direccion);
+      if (!svgBajado.includes("<image")) expect(svgBajado).toBe(qrComoSvg(direccion, "H"));
       await pagina.getByRole("button", { name: "Volver a mostrar" }).waitFor();
 
       const portales = await dueno.query<{

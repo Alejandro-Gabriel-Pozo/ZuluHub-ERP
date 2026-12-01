@@ -3,7 +3,7 @@ import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { empresaId } from "../../../primitivas/identificadores/marca";
-import type { RepositorioDeCartas } from "../../catalogo/publico";
+import type { RepositorioDeCartas, RepositorioDeCuentasDeImagen } from "../../catalogo/publico";
 import type { RepositorioDeSucursales } from "../../empresas/publico";
 import { ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia, Transacciones } from "../../../puertos/transacciones";
@@ -18,6 +18,8 @@ export type TxDeConsultasDePortal = Readonly<{
   /** Las sucursales de la empresa y la carta de cada una: lo que el editor del portal necesita para ofrecer su tarjeta o su zona. */
   sucursales: Pick<RepositorioDeSucursales, "listar">;
   cartasPublicas: Pick<RepositorioDeCartas, "deLaSucursal">;
+  /** Las cuentas de imagen ACTIVAS de la empresa: el logo del QR solo se trae de una cuenta que la empresa declaró y tiene activa. */
+  cuentasDeImagen: Pick<RepositorioDeCuentasDeImagen, "activas">;
 }>;
 
 export type DependenciasDeConsultasDePortal = Readonly<{
@@ -36,6 +38,8 @@ export type PortalParaAdministrar = Readonly<{
   portal: Portal;
   rutaPublica: string;
   sucursales: readonly SucursalDelPortal[];
+  /** Los nombres de las cuentas de imagen activas de la empresa. */
+  cuentasDeImagen: readonly string[];
 }>;
 
 /**
@@ -74,7 +78,13 @@ export function crearConsultasDePortal(d: DependenciasDeConsultasDePortal) {
               cartaEnLinea: carta?.estado === "EN_LINEA",
             });
           }
-          return ok({ portal, rutaPublica: `/s/portal/${portal.codigo}`, sucursales });
+          const cuentasDeImagen = (await tx.cuentasDeImagen.activas(empresa)).map((x) => x.cuenta);
+          return ok({
+            portal,
+            rutaPublica: `/s/portal/${portal.codigo}`,
+            sucursales,
+            cuentasDeImagen,
+          });
         },
       );
     },

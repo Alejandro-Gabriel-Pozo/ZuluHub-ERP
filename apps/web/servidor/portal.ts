@@ -26,6 +26,8 @@ const dependencias: DependenciasDePortalWeb = {
   consultas: web.consultasDePortal,
   respuesta: dependenciasDeSesion.respuesta,
   hostPropioDeLaCarta: web.hostPropioDeLaCarta,
+  traedorDeLogo: web.imagenesExternas,
+  memoriaDeLogo: web.memoriaDeImagenesDelPortal,
 };
 
 /** El portal de la empresa, con el contexto que ya resolvió la página (o `null` si todavía no lo creó). */

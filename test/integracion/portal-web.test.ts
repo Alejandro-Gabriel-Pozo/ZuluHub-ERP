@@ -1,5 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { crearMemoriaDeLogos } from "../../src/capacidades/activos/memoria-de-logos";
+import { err, ok } from "../../src/primitivas/resultado/resultado";
+import { leerElQrDelSvg } from "../utilidades/qr-svg";
 import {
   guardarElPortal,
   verElPortal,
@@ -20,7 +23,10 @@ const GENERICO = "CATALOGO_ACCION_NO_PERMITIDA";
 
 describe.skipIf(base === null)("portal de la web", () => {
   let c: Montaje;
+  const memoria = crearMemoriaDeLogos(() => Date.now());
   let d: DependenciasDePortalWeb;
+  const traidos: string[] = [];
+  let traedorRoto = false;
   beforeAll(async () => {
     if (base === null) return;
     c = await montarPortal(base);
@@ -29,6 +35,15 @@ describe.skipIf(base === null)("portal de la web", () => {
       consultas: () => c.consultas,
       respuesta: { registrar: () => undefined },
       hostPropioDeLaCarta: () => () => Promise.resolve(null),
+      traedorDeLogo: () => ({
+        traerLogo: (destino) => {
+          traidos.push(destino.url);
+          return Promise.resolve(
+            traedorRoto ? err("SIN_CONEXION") : ok(new Uint8Array([82, 73, 70, 70, 1, 2, 3])),
+          );
+        },
+      }),
+      memoriaDeLogo: () => memoria,
     };
   });
   afterAll(async () => {
@@ -60,6 +75,49 @@ describe.skipIf(base === null)("portal de la web", () => {
     if (vista.ok && vista.dato !== null) {
       expect(vista.dato.rutaPublica).toMatch(/^\/s\/portal\/[A-Za-z0-9_-]{22,64}$/);
       expect(JSON.stringify(vista.dato)).not.toContain(e.empresa);
+    }
+  });
+
+  it("el QR lleva el logo de la empresa en el centro y se lee igual; sin logo, con el logo oculto o si el traedor falla, sale sin logo; el logo se trae una sola vez", async () => {
+    const { e } = await empresaConPortal(c);
+    const p = pedido({ titulo: "Con logo", logo: direccionDeImagen("logos/h", "cuenta-qr") });
+    expect(await guardarElPortal(d, e.gerente, p)).toMatchObject({ ok: true });
+    const antes = traidos.length;
+    const vista = await verElPortal(d, e.gerente, "marca.pedernal.app");
+    await verElPortal(d, e.gerente, "marca.pedernal.app");
+    expect(vista.ok && vista.dato !== null).toBe(true);
+    if (!vista.ok || vista.dato === null) return;
+    expect(vista.dato.qrSvg).toContain("<image");
+    expect(leerElQrDelSvg(vista.dato.qrSvg ?? "")).toBe(vista.dato.direccion);
+    expect(traidos.length - antes).toBe(1);
+    // Logo oculto: sin logo en el QR.
+    const oculto = await guardarElPortal(d, e.gerente, {
+      ...p,
+      versionEsperada: 1,
+      logoVisible: false,
+    });
+    expect(oculto).toMatchObject({ ok: true });
+    const sinLogo = await verElPortal(d, e.gerente, "marca.pedernal.app");
+    expect(sinLogo.ok && sinLogo.dato?.qrSvg).not.toContain("<image");
+    expect(leerElQrDelSvg(sinLogo.ok ? (sinLogo.dato?.qrSvg ?? "") : "")).toBe(
+      sinLogo.ok ? sinLogo.dato?.direccion : "x",
+    );
+  });
+
+  it("si el traedor falla, la pantalla igual carga y el QR sale sin logo", async () => {
+    const { e } = await empresaConPortal(c);
+    await guardarElPortal(
+      d,
+      e.gerente,
+      pedido({ logo: direccionDeImagen("logos/otro", "cuenta-qr2") }),
+    );
+    traedorRoto = true;
+    try {
+      const vista = await verElPortal(d, e.gerente, "marca.pedernal.app");
+      expect(vista.ok && vista.dato?.qrSvg).toMatch(/^<svg\b/);
+      expect(vista.ok && vista.dato?.qrSvg).not.toContain("<image");
+    } finally {
+      traedorRoto = false;
     }
   });
 
