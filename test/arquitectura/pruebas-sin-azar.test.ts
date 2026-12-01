@@ -92,7 +92,10 @@ function leerReales(): { reales: Map<string, number>; noAnalizables: string[] } 
       if (!ES_DE_PRUEBA.test(r)) continue;
       const archivo = `${base}/${r}`;
       try {
-        const encontradas = aserciones(archivo, readFileSync(join(RAIZ, archivo), "utf8"));
+        const codigo = readFileSync(join(RAIZ, archivo), "utf8");
+        // Solo se parsean los archivos que pueden tener la forma (mirar todo el árbol con TypeScript pasa del tope de la prueba).
+        if (!codigo.includes("JSON.stringify") || !codigo.includes(".not.")) continue;
+        const encontradas = aserciones(archivo, codigo);
         if (encontradas.length > 0) reales.set(archivo, encontradas.length);
       } catch (error) {
         noAnalizables.push(`${archivo}: ${error instanceof Error ? error.message : String(error)}`);

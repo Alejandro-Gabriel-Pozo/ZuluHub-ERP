@@ -1721,6 +1721,14 @@ const INVARIANTES = [
         },
       },
       {
+        id: "I9-borrador-sin-que-el-gate-lo-vea",
+        tipo: "desconexion",
+        objetivo: "workflow",
+        descripcion:
+          "El trabajo `pruebas` se saltea en borradores pero el Gate deja de recibir `BORRADOR`: un borrador con las pruebas saltadas quedaría verde.",
+        esperado: { codigo: "ci-job-condicionado", archivo: CI, lineaDe: "draft != true" },
+      },
+      {
         id: "I9-job-solo-en-un-evento",
         tipo: "exclusion",
         objetivo: "workflow",

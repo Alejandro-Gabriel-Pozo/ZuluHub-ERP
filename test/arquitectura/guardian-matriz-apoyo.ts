@@ -1542,6 +1542,13 @@ export const APLICADORES: Record<string, Aplicador> = {
         '"guardian": "node arquitectura/contratos/guardian.cjs || true"',
       ),
   }),
+  "I9-borrador-sin-que-el-gate-lo-vea": enWorkflow((t) =>
+    reemplazar(
+      t,
+      "          BORRADOR: ${{ github.event.pull_request.draft }}\n",
+      "          SIN_BORRADOR: ${{ github.event.pull_request.draft }}\n",
+    ),
+  ),
   "I9-sin-disparador-de-pull-request": enWorkflow((t) => reemplazar(t, "  pull_request:\n", "")),
   "I9-disparador-con-filtro-de-rutas": enWorkflow((t) =>
     reemplazar(t, "  pull_request:\n", '  pull_request:\n    paths-ignore: ["**/*.md"]\n'),
