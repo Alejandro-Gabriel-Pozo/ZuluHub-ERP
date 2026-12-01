@@ -4,7 +4,8 @@ import { Boton } from "../../componentes/Boton.cliente";
 import { Campo } from "../../componentes/Campo";
 import { Pila } from "../../primitivas/Pila";
 import estilos from "./PantallaDePortal.module.css";
-import type { FilaDeSucursal, PortalArmado } from "./modelo-de-portal";
+import type { PortalArmado } from "./modelo-de-portal";
+import type { FilaDeSucursal } from "./modelo-de-sucursales-del-portal";
 
 export type PropsDelEditorDeSucursales = Readonly<{
   textos: PortalArmado["formulario"]["sucursales"];

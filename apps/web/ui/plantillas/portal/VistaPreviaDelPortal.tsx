@@ -1,5 +1,5 @@
 import estilos from "./PantallaDePortal.module.css";
-import type { VistaPreviaArmada } from "./modelo-de-portal";
+import type { VistaPreviaArmada } from "./modelo-de-sucursales-del-portal";
 
 export type PropsDeVistaPreviaDelPortal = Readonly<{
   titulo: string;

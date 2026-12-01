@@ -19,13 +19,12 @@ import { OTRO_COLOR } from "../carta/modelo-de-carta-en-linea";
 import { EditorDeSucursalesDelPortal } from "./EditorDeSucursalesDelPortal.cliente";
 import { VistaPreviaDelPortal } from "./VistaPreviaDelPortal";
 import estilos from "./PantallaDePortal.module.css";
+import type { ColorArmado, PortalArmado } from "./modelo-de-portal";
 import {
   armarElEnvioDeSucursales,
   armarLaVistaPrevia,
-  type ColorArmado,
   type FilaDeSucursal,
-  type PortalArmado,
-} from "./modelo-de-portal";
+} from "./modelo-de-sucursales-del-portal";
 
 export type PropsDeFormularioDePortal = Readonly<{
   formulario: PortalArmado["formulario"];

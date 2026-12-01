@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
-  armarElEnvioDeSucursales,
   armarElPortal,
-  armarLaVistaPrevia,
-  armarLasFilas,
   type PortalDeLaPantalla,
 } from "../../apps/web/ui/plantillas/portal/modelo-de-portal";
+import {
+  armarElEnvioDeSucursales,
+  armarLaVistaPrevia,
+  armarLasFilas,
+} from "../../apps/web/ui/plantillas/portal/modelo-de-sucursales-del-portal";
 
 /**
  * El modelo de vista de «Portal» (maqueta aprobada `portal-de-la-empresa.html`): solo textos del catálogo, todo apagado sin permiso (lo que no sea exactamente `true` cierra), sin portal arranca con la A y
