@@ -156,7 +156,7 @@ const abiertas = (s: SucursalDelPedido): readonly SucursalParaElegir[] =>
   s.elegibles.filter((e) => e.activa);
 
 /**
- * Lo que «Recibir contra esta orden» necesita: la orden tiene que estar PEDIDA, con algo por recibir, de ESTA sucursal (o sin destino) y la persona puede registrar recepciones. Las líneas llevan lo que falta
+ * Lo que «Recibir contra esta orden» necesita: la orden tiene que estar PEDIDA, con algo por recibir, y la persona puede registrar recepciones. Se recibe en CUALQUIER sucursal con alcance de quien recibe (decisión del dueño, 01/12/2026): el destino de la orden es solo informativo («dónde se espera recibir»); el stock entra en la sucursal donde se recibe. Las líneas llevan lo que falta
  * recibir (lo calcula el servidor); las retiradas y las ya completas no se ofrecen. Cualquier otra cosa sale como el genérico: nunca una pantalla a medias.
  */
 export async function cargarLaOrdenParaRecibir(
@@ -170,9 +170,7 @@ export async function cargarLaOrdenParaRecibir(
   const ficha = await fichaDeLaOrden(dependencias, contexto, ordenId, false);
   if (!ficha.ok) return ficha;
   const orden = ficha.dato;
-  const esDeEstaSucursal =
-    orden.sucursalDestinoId === null || orden.sucursalDestinoId === sucursal.dato.efectiva;
-  if (orden.estado !== "PEDIDA" || !esDeEstaSucursal || orden.proveedor === null) return GENERICO;
+  if (orden.estado !== "PEDIDA" || orden.proveedor === null) return GENERICO;
   const lineas = orden.lineas.flatMap((l) =>
     l.producto === null || l.unidad === null || l.cantidadPendiente === null
       ? []

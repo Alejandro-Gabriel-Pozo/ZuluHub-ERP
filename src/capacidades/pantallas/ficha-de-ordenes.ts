@@ -14,7 +14,7 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
  *  3. «Nueva orden» guarda el borrador y abre su detalle, donde está «Pedir»; la maqueta tiene el formulario y el detalle en la misma pantalla. El botón del formulario es «Guardar» (texto ya aprobado).
  *  4. Los errores no tienen texto propio (Interfaz sobria): todo rechazo sale con el mensaje genérico aprobado, no los cinco textos de errores de la maqueta.
  *  5. Quién puede: lo que ya está en el servidor (gerente y administrador crean, piden y anulan; los tres roles ven; el operador ve la orden sin precios). La ficha del concepto marca la asignación por rol como abierta.
- *  6. «Recibir» en el detalle de una orden PEDIDA abre el formulario de recibir con el proveedor y lo que falta recibir; recibir de más o de menos lo decide el servidor (sin confirmación de exceso en esta versión).
+ *  6. «Recibir» en el detalle de una orden PEDIDA abre el formulario de recibir con el proveedor y lo que falta recibir; recibir de más o de menos lo decide el servidor (sin confirmación de exceso en esta versión). Se recibe en cualquier sucursal con alcance de quien recibe (dueño, 01/12/2026): el destino de la orden es solo informativo.
  *  7. La orden es de las empresas con tres vías (la perilla del plan, `conciliacion_de_tres_vias`): sin ella la entrada del menú no se ofrece y el servidor no deja crear.
  */
 

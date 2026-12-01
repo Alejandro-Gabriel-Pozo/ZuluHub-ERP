@@ -425,6 +425,85 @@ describe.skipIf(base === null)("composición web: Órdenes de compra", () => {
     expect(completa.lineas.map((l) => l.cantidadPendiente)).toEqual(["0", "0"]);
   });
 
+  it("se recibe en CUALQUIER sucursal con alcance (decisión del dueño, 01/12/2026): una orden con destino A se recibe en B, el stock entra en el depósito de B, la recepción guarda B, la orden queda «Recibida parcial»; sin alcance sobre B, rechazo", async () => {
+    const { x, m } = await mundo();
+    const ordenId = idDe(await crear(x, pedido(m, x, { sucursalId: x.sucursal })));
+    numeroDe(await pedir(x, ordenId));
+    const depositoDeB = await c.deposito({ ...x, sucursal: x.otraSucursal });
+    const dependencias = {
+      consultas: () => c.consultas,
+      casosDeUso: () => c.casos,
+      respuesta: { registrar: () => undefined },
+    };
+    const crudo = () => ({
+      clave: nuevoId(),
+      proveedorId: m.proveedor,
+      renglones: [{ productoId: m.harina, unidadDeCompraId: "KILOGRAMO", cantidad: "4" }],
+      contraOrden: [{ linea: 1, ordenId, lineaDeOrden: 1 }],
+    });
+    // El operador solo tiene alcance sobre «Casa central»: recibir en «Norte» se rechaza y no queda nada.
+    esGenerico(await registrarLaRecepcion(dependencias, x.operador, x.otraSucursal, crudo()));
+    expect(
+      await c.contar("select count(*) as n from recepcion where proveedor_id = $1", [m.proveedor]),
+    ).toBe(0);
+    // El gerente (todas las sucursales) recibe en B la orden de A.
+    const r = await registrarLaRecepcion(dependencias, x.gerente, x.otraSucursal, crudo());
+    expect(r).toMatchObject({ ok: true });
+    if (!r.ok) return;
+    const fila = (
+      await c.filas<{ sucursal_id: string }>("select sucursal_id from recepcion where id = $1", [
+        r.dato.recepcionId,
+      ])
+    )[0];
+    expect(fila?.sucursal_id).toBe(x.otraSucursal);
+    valorDe(
+      await c.casos.confirmarRecepcion(x.gerente, {
+        recepcionId: r.dato.recepcionId,
+        depositoId: depositoDeB,
+      }),
+    );
+    expect(
+      Number(
+        await c.existencia(
+          depositoDeB,
+          (
+            await c.filas<{ id: string }>(
+              "select id from articulo_de_stock where producto_id = $1",
+              [m.harina],
+            )
+          )[0]?.id ?? "",
+        ),
+      ),
+    ).toBe(4000);
+    expect(
+      Number(
+        await c.existencia(
+          m.deposito,
+          (
+            await c.filas<{ id: string }>(
+              "select id from articulo_de_stock where producto_id = $1",
+              [m.harina],
+            )
+          )[0]?.id ?? "",
+        ),
+      ),
+    ).toBe(0);
+    const ficha = await fichaDeLaOrden(d, x.gerente, ordenId, false);
+    expect(ficha).toMatchObject({
+      ok: true,
+      dato: { cobertura: "RECIBIDA_PARCIAL", sucursalDestinoId: x.sucursal },
+    });
+    // Aislamiento por empresa intacto: otra empresa no ve ni recibe contra esta orden.
+    const otra = await mundo();
+    esGenerico(await fichaDeLaOrden(d, otra.x.gerente, ordenId, false));
+    esGenerico(
+      await registrarLaRecepcion(dependencias, otra.x.gerente, otra.x.sucursal, {
+        ...crudo(),
+        proveedorId: otra.m.proveedor,
+      }),
+    );
+  });
+
   it("el vínculo con una línea de la orden de otro proveedor o con una orden que no existe se rechaza y no deja recepción", async () => {
     const { x, m } = await mundo();
     const ordenId = idDe(await crear(x, pedido(m, x)));
