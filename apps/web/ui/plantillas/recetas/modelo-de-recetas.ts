@@ -53,7 +53,11 @@ export type ListaDeRecetasArmada = Readonly<{
 }>;
 
 /** Qué deja hacer hoy el servidor, ya resuelto (`puedeEditarRecetas`): todo lo que no sea exactamente `true` no se ofrece. */
-export type AccionesDeLasRecetas = Readonly<{ editar?: boolean | undefined }>;
+export type AccionesDeLasRecetas = Readonly<{
+  editar?: boolean | undefined;
+  /** Receta propia por sucursal: «Volver a la central» (solo se arma sobre una propia). */
+  volver?: boolean | undefined;
+}>;
 
 const FILTROS = [
   { filtro: "", clave: "receta.lista.todas" },

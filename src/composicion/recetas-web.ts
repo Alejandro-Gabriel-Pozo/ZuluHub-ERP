@@ -61,6 +61,7 @@ export type DependenciasDeRecetasWeb = Readonly<{
     | "ingredientesParaReceta"
     | "vistaPreviaDeReceta"
     | "versionesDeReceta"
+    | "recetaDeSucursal"
   >;
   personas: () => Pick<ConsultasDeIdentidad, "personasParaMostrar">;
   respuesta: DependenciasDeRespuesta;
@@ -296,11 +297,15 @@ function diferenciaDeCostos(ahora: string | null, antes: string | null): string 
   );
 }
 
-/** Calcula la confirmación sin guardar nada. `null` si lo pedido no se puede calcular (un producto que no es de la empresa, una cantidad inválida…). */
+/**
+ * Calcula la confirmación sin guardar nada. `null` si lo pedido no se puede calcular (un producto que no es de la empresa, una cantidad inválida…). Con `sucursalId` (receta propia por sucursal) el
+ * costo de «ahora» usa las sub-recetas de esa sucursal y el de «antes» es el de la receta que rige hoy en ella (también la primera vez: la propia nace de lo que rige).
+ */
 export async function verLaConfirmacionDeLaReceta(
   d: DependenciasDeRecetasWeb,
   contexto: ContextoOperativo,
   crudo: unknown,
+  sucursalId?: string,
 ): Promise<Respuesta<ConfirmacionDeLaReceta | null>> {
   const leido = leerElPedidoDeReceta(crudo);
   if (!leido.ok) return { ok: false, error: GENERICO };
@@ -311,6 +316,7 @@ export async function verLaConfirmacionDeLaReceta(
       productoId: entrada.productoId,
       rinde: entrada.rinde,
       componentes: entrada.componentes,
+      ...(sucursalId === undefined ? {} : { sucursalId }),
     });
     if (!vista.ok) return conError(vista.error, d);
     if (vista.valor === null) return { ok: true, dato: null };
@@ -318,10 +324,15 @@ export async function verLaConfirmacionDeLaReceta(
     if (vista.valor.costos === undefined) return { ok: true, dato: { netos } };
     const ahora = costoSiSeSabe(vista.valor.costos);
     const costos = { moneda: vista.valor.costos.moneda, ahora };
-    if (entrada.versionEsperada === 0) return { ok: true, dato: { netos, costos } };
-    const vigente = await d
-      .consultas()
-      .recetaDeProducto(contexto, { productoId: entrada.productoId });
+    if (entrada.versionEsperada === 0 && sucursalId === undefined) {
+      return { ok: true, dato: { netos, costos } };
+    }
+    const vigente =
+      sucursalId === undefined
+        ? await d.consultas().recetaDeProducto(contexto, { productoId: entrada.productoId })
+        : await d
+            .consultas()
+            .recetaDeSucursal(contexto, { productoId: entrada.productoId, sucursalId });
     if (!vigente.ok) return conError(vigente.error, d);
     const costosDeAntes = vigente.valor?.ficha?.costos;
     if (costosDeAntes === undefined) return { ok: true, dato: { netos, costos } };

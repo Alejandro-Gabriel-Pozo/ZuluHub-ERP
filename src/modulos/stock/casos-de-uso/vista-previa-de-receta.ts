@@ -32,7 +32,13 @@ export async function vistaPreviaDeLaVersion(
   tx: TxDeConsultasDeStock,
   contexto: ContextoOperativo,
   alcance: AlcanceDeSucursales,
-  entrada: Readonly<{ productoId: unknown; rinde: unknown; componentes: unknown }>,
+  entrada: Readonly<{
+    productoId: unknown;
+    rinde: unknown;
+    componentes: unknown;
+    /** Receta propia por sucursal: el costo se calcula con las sub-recetas que rigen en esa sucursal (ya validada contra el alcance por quien llama); ausente = la central. */
+    sucursalId?: string | undefined;
+  }>,
   conCostos: boolean,
 ): Promise<VistaPreviaDeReceta | null> {
   const empresa = contexto.empresaId;
@@ -105,11 +111,20 @@ export async function vistaPreviaDeLaVersion(
     rinde: cantidadATexto(validada.valor.rinde),
     pasos: null,
     sucursalId: null,
+    origenNumero: null,
     creadaPor: persona,
     creadaEn: contexto.ahora,
     componentes,
   };
-  const ficha = await fichaDeLaVersion(tx, contexto, alcance, sinGuardar, sinGuardar, conCostos);
+  const ficha = await fichaDeLaVersion(
+    tx,
+    contexto,
+    alcance,
+    sinGuardar,
+    sinGuardar,
+    conCostos,
+    entrada.sucursalId ?? null,
+  );
   return {
     componentes: ficha.componentes.map((c) => ({ productoId: c.productoId, neto: c.neto })),
     ...(ficha.costos === undefined ? {} : { costos: ficha.costos }),
