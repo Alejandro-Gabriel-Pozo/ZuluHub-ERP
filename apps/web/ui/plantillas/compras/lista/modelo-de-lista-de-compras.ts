@@ -1,4 +1,8 @@
 import { formatearImporte, formatearPuntoDeVenta } from "../../../patrones/formato-fiscal";
+import {
+  paginaSiguienteDe,
+  type EnlaceDePaginaSiguiente,
+} from "../../../patrones/paginacion-por-cursor";
 import { nombreDe } from "../../facturacion/modelo-del-detalle";
 import { direccionDeLaLista, rutaDeLaCompra, type FiltroAplicado } from "../rutas-de-compras";
 import type { TextosDeCompras } from "../textos-de-compras";
@@ -70,7 +74,7 @@ export type ListaArmada = Readonly<{
   /** «Sin resultados» y «Ver todas» si no hay filas; `null` si las hay. */
   vacio: Readonly<{ texto: string; verTodas: Readonly<{ texto: string; href: string }> }> | null;
   /** «Página siguiente»: solo si el servidor dio un cursor. */
-  paginaSiguiente: Readonly<{ texto: string; href: string }> | null;
+  paginaSiguiente: EnlaceDePaginaSiguiente;
 }>;
 
 const SIN_DATO = "—";
@@ -110,12 +114,8 @@ export function armarLaLista(
             },
           }
         : null,
-    paginaSiguiente:
-      lista.siguiente === null
-        ? null
-        : {
-            texto: textos.paginaSiguiente,
-            href: direccionDeLaLista(lista.filtros, lista.siguiente),
-          },
+    paginaSiguiente: paginaSiguienteDe(lista.siguiente, textos.paginaSiguiente, (despues) =>
+      direccionDeLaLista(lista.filtros, despues),
+    ),
   };
 }

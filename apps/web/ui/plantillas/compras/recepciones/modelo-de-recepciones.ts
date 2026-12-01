@@ -1,4 +1,8 @@
 import { formatearCantidad, formatearFecha } from "../../../patrones/formato-fiscal";
+import {
+  paginaSiguienteDe,
+  type EnlaceDePaginaSiguiente,
+} from "../../../patrones/paginacion-por-cursor";
 import { numeroImpreso } from "../lista/modelo-de-lista-de-compras";
 import { nombreDeUnidad } from "../nueva/modelo-de-nueva-compra";
 import { direccionDeLaListaDeRecepciones, rutaDeLaRecepcion } from "../rutas-de-compras";
@@ -114,7 +118,7 @@ export type ListaDeRecepcionesArmada = Readonly<{
   filas: readonly FilaArmada[];
   /** «Sin resultados» si no hay filas; `null` si las hay. */
   vacio: string | null;
-  paginaSiguiente: Readonly<{ texto: string; href: string }> | null;
+  paginaSiguiente: EnlaceDePaginaSiguiente;
 }>;
 
 export function armarLaListaDeRecepciones(
@@ -135,13 +139,11 @@ export function armarLaListaDeRecepciones(
   return {
     filas,
     vacio: filas.length === 0 ? textos.sinResultados : null,
-    paginaSiguiente:
-      lista.siguiente === null
-        ? null
-        : {
-            texto: textos.paginaSiguiente,
-            href: direccionDeLaListaDeRecepciones(lista.siguiente),
-          },
+    paginaSiguiente: paginaSiguienteDe(
+      lista.siguiente,
+      textos.paginaSiguiente,
+      direccionDeLaListaDeRecepciones,
+    ),
   };
 }
 
