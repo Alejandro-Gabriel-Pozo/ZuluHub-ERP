@@ -7,11 +7,14 @@ import type { ContextoOperativo } from "../contexto/contexto";
 import { crearCasosDeUsoDeCatalogo, crearConsultasDeCatalogo } from "../modulos/catalogo/publico";
 import { crearExistenciasDeCatalogo, generarCodigoDeCarta } from "./existencias-de-catalogo";
 import { ok } from "../primitivas/resultado/resultado";
+import { armarPortalEnLaWeb } from "./portal-en-la-web";
 import { perezoso } from "./perezoso";
 import type { BaseDeWeb } from "./web-base";
 
 export function armarWebDeCatalogo({ conexiones, reglas, reloj }: BaseDeWeb) {
   return {
+    /** El portal de la vidriera (0078): su caso de uso de guardar y su consulta. */
+    ...armarPortalEnLaWeb({ conexiones, reglas }),
     /**
      * La carta pública con datos REALES (T3 de la carta real): la misma puerta pública (`PEDERNAL_DB_PUBLICO`, rol `pedernal_publico`), solo lectura. Hoy `apps/web`
      * sigue con la carta de ejemplo hasta que T5 la corte y la pantalla lea de acá.
