@@ -10,8 +10,10 @@ import type { FichaDePantalla } from "./ficha-de-mesas";
  *
  * SUPUESTOS (DEC-CAT-008; el orquestador los acepta por delegación; se revierten cambiando lo dicho):
  *  1. La ruta es propia, hermana de «Carta en línea», CON entrada en el menú (la regla de pantalla exige fila o enlace): grupo «Carta», módulo `vidriera` y perilla `vidriera_por_qr`, la que gobierna si el portal se sirve (0083).
- *  2. Esta primera entrega trae el aspecto (variante, línea, título, colores, logo, imagen). Las tarjetas (variante A) y las zonas (variante B), y la vista previa, llegan con E-2; el QR, con E-4.
- *  3. Las pestañas «Colores» y «Modelo» de la maqueta se muestran como grupos del mismo formulario (sin navegación interna) hasta que E-2 sume la vista previa.
+ *  2. La pantalla trae el aspecto (variante, línea, título, colores, logo con su dirección, imagen) y, por sucursal con carta en línea, la tarjeta (variante A: nombre, teléfono, foto, orden con «Subir» y «Bajar», ocultar) o la zona (variante B: izquierda, arriba, ancho y alto en %, con coma decimal), con su vista previa. Una sucursal sin carta en línea dice «Fuera de línea». Los porcentajes se escriben, no se arrastran.
+ *  3. Las pestañas «Colores» y «Modelo» de la maqueta se muestran como grupos del mismo formulario (sin navegación interna).
+ *  4. Guardar manda SIEMPRE las dos listas completas (tarjetas y zonas): cambiar de variante no pierde lo cargado en la otra; lo de una sucursal que acá no se edita (sin carta en línea o fuera de tu alcance) se manda tal cual para no perderlo. Una tarjeta se crea por cada sucursal con carta en línea al guardar. Revertir: no mandar tarjetas sin cargar.
+ *  5. E-4: con el portal creado, debajo del formulario se ve su dirección pública (`/portal/<código>` en el dominio propio activo de la empresa o, si no, en el host de la marca, como la carta) con «Copiar» y su QR descargable en SVG (los textos y el componente de la carta en línea; sin logo en el QR: queda para después). Sin portal creado no hay QR. Revertir: quitar la sección.
  * Previene: un botón o un texto que nadie aprobó, y una acción de permiso que se mueve sin que la ficha lo note.
  */
 
@@ -37,6 +39,7 @@ export const FICHA_DEL_PORTAL = {
     "apps/web/servidor/portal.ts",
     "apps/web/ui/plantillas/portal/PantallaDePortal.tsx",
     "apps/web/ui/plantillas/portal/FormularioDePortal.cliente.tsx",
+    "apps/web/ui/plantillas/carta/DireccionDeLaCarta.cliente.tsx",
     "apps/web/ui/plantillas/portal/EditorDeSucursalesDelPortal.cliente.tsx",
     "apps/web/ui/plantillas/portal/VistaPreviaDelPortal.tsx",
     "apps/web/ui/plantillas/portal/modelo-de-portal.ts",
@@ -121,6 +124,13 @@ export const FICHA_DEL_PORTAL = {
       usos: ["botón de bajar la tarjeta, con la sucursal"],
       fuente: YA_APROBADO,
     },
+    "catalogo.carta.direccion": {
+      usos: ["título de la dirección pública y su QR"],
+      fuente: YA_APROBADO,
+    },
+    "catalogo.accion.copiar": { usos: ["botón que copia la dirección"], fuente: YA_APROBADO },
+    "vidriera.producto.enlace_copiado": { usos: ["aviso al copiar"], fuente: YA_APROBADO },
+    "catalogo.carta.descargar_qr": { usos: ["enlace que descarga el QR"], fuente: YA_APROBADO },
     "catalogo.accion.guardar": { usos: ["botón de guardar"], fuente: YA_APROBADO },
     "catalogo.carta.quitar": { usos: ["botón de quitar el logo y la imagen"], fuente: YA_APROBADO },
     "catalogo.carta.colores": { usos: [USO], fuente: YA_APROBADO },

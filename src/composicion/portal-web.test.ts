@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { ContextoOperativo } from "../contexto/contexto";
 import { err, ok } from "../primitivas/resultado/resultado";
-import { guardarElPortal, verElPortal, type DependenciasDePortalWeb } from "./portal-web";
+import {
+  direccionPublicaDelPortal,
+  guardarElPortal,
+  verElPortal,
+  type DependenciasDePortalWeb,
+} from "./portal-web";
 
 /** El portal de la vidriera con el módulo simulado: qué pide la composición y qué sale hacia la pantalla. Contra la base real, `test/integracion/portal-web.test.ts`. */
 const ID = "0b9f6a1e-2c3d-4e5f-8a7b-9c0d1e2f3a4b";
@@ -37,6 +42,7 @@ const PORTAL = {
       version: "1700000000",
       extension: "jpg",
     },
+    logo: null,
   },
   tarjetas: [
     { sucursalId: SUC, orden: 0, visible: true, nombre: null, telefono: null, foto: null },
@@ -44,7 +50,10 @@ const PORTAL = {
   zonas: [{ id: ID, sucursalId: SUC, x: 1250, y: 0, ancho: 5000, alto: 10000, visible: true }],
 };
 
-const montar = (cambios: Partial<{ ver: () => unknown; guardar: () => unknown }> = {}) => {
+const montar = (
+  cambios: Partial<{ ver: () => unknown; guardar: () => unknown }> = {},
+  hostPropio: string | null = null,
+) => {
   const llamadas: { que: string; entrada: unknown }[] = [];
   const registrados: string[] = [];
   const m = {
@@ -74,6 +83,7 @@ const montar = (cambios: Partial<{ ver: () => unknown; guardar: () => unknown }>
       },
     }),
     respuesta: { registrar: (detalle: string) => registrados.push(detalle) },
+    hostPropioDeLaCarta: () => () => Promise.resolve(hostPropio),
   } as unknown as DependenciasDePortalWeb;
   return { d, llamadas, registrados };
 };
@@ -81,11 +91,11 @@ const pedido = { portalId: ID, versionEsperada: 3, variante: "B", logoVisible: t
 
 describe("verElPortal", () => {
   it("sin portal: null; con portal: sin el código ni la empresa, con la ruta pública, la imagen armada de sus partes y los porcentajes como texto", async () => {
-    expect(await verElPortal(montar({ ver: () => ok(null) }).d, contexto)).toEqual({
+    expect(await verElPortal(montar({ ver: () => ok(null) }).d, contexto, null)).toEqual({
       ok: true,
       dato: null,
     });
-    const r = await verElPortal(montar().d, contexto);
+    const r = await verElPortal(montar().d, contexto, null);
     expect(r).toMatchObject({ ok: true });
     if (!r.ok || r.dato === null) return;
     expect(r.dato.imagen).toBe(
@@ -112,17 +122,44 @@ describe("verElPortal", () => {
   });
 
   it("sin permiso sale SIN_PERMISO; un fallo inesperado sale sin detalle y con referencia", async () => {
-    const sin = await verElPortal(montar({ ver: () => err("SIN_PERMISO") }).d, contexto);
+    const sin = await verElPortal(montar({ ver: () => err("SIN_PERMISO") }).d, contexto, null);
     expect(sin).toMatchObject({ ok: false, error: { codigo: "SIN_PERMISO" } });
     const { d, registrados } = montar({
       ver: () => {
         throw new Error("se cayó la base con datos de la empresa");
       },
     });
-    const r = await verElPortal(d, contexto);
+    const r = await verElPortal(d, contexto, null);
     expect(r.ok).toBe(false);
     expect(JSON.stringify(r)).not.toContain("se cayó");
     expect(registrados).toHaveLength(1);
+  });
+});
+
+describe("la dirección y el QR del portal", () => {
+  it("con dominio propio activo, el QR apunta ahí; sin él, al host de la marca; sin ninguno, solo el camino y sin QR", async () => {
+    const propio = await verElPortal(
+      montar({}, "carta.hotel.com.ar").d,
+      contexto,
+      "marca.pedernal.app",
+    );
+    const marca = await verElPortal(montar().d, contexto, "marca.pedernal.app");
+    const ninguno = await verElPortal(montar().d, contexto, null);
+    for (const r of [propio, marca, ninguno]) expect(r.ok).toBe(true);
+    const dato = (r: typeof propio) => (r.ok ? r.dato : null);
+    expect(dato(propio)?.direccion).toBe(`https://carta.hotel.com.ar/portal/${CODIGO}`);
+    expect(dato(marca)?.direccion).toBe(`https://marca.pedernal.app/portal/${CODIGO}`);
+    expect(dato(ninguno)?.direccion).toBe(`/portal/${CODIGO}`);
+    expect(dato(propio)?.qrSvg).toMatch(/^<svg\b/);
+    expect(dato(marca)?.qrSvg).toMatch(/^<svg\b/);
+    expect(dato(ninguno)?.qrSvg).toBeNull();
+    // El QR no lleva el texto codificado en ningún atributo (el adaptador dibuja solo formas): la dirección no se filtra al HTML.
+    expect(dato(marca)?.qrSvg).not.toContain("pedernal.app");
+  });
+
+  it("la dirección se arma en un solo lugar: el código se codifica para el camino", () => {
+    expect(direccionPublicaDelPortal("h.test", "a b")).toBe("https://h.test/portal/a%20b");
+    expect(direccionPublicaDelPortal(null, "x")).toBe("/portal/x");
   });
 });
 

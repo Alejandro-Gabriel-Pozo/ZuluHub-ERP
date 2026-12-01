@@ -1,3 +1,4 @@
+import { qrComoSvg } from "../adaptadores/qr/qr-svg";
 import { direccionCanonica } from "../capacidades/activos/direccion-externa";
 import { errorDeCodigo, type Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
@@ -34,6 +35,8 @@ export type DependenciasDePortalWeb = Readonly<{
   casosDeUso: () => Pick<CasosDeUsoDePortal, "guardarPortalDeLaVidriera">;
   consultas: () => Pick<ConsultasDePortal, "verPortalDeLaVidriera">;
   respuesta: DependenciasDeRespuesta;
+  /** La dirección propia ACTIVA de la carta de la empresa del contexto (dominio propio), o `null`: el QR del portal apunta ahí si existe. */
+  hostPropioDeLaCarta: () => (contexto: ContextoOperativo) => Promise<string | null>;
 }>;
 
 export type TarjetaParaLaPantalla = Readonly<{
@@ -76,6 +79,10 @@ export type PortalParaLaPantalla = Readonly<{
   imagen: string | null;
   /** La dirección del logo de la empresa, armada de sus partes; `null` si no tiene. */
   logo: string | null;
+  /** La dirección pública del portal (`https://<host>/portal/<código>`): el dominio propio activo de la empresa si lo tiene, si no el host de la marca; sin ninguno, solo el camino. */
+  direccion: string;
+  /** El QR de esa dirección como SVG (nivel «H»); `null` si no hay host (sin dirección completa no hay qué codificar). */
+  qrSvg: string | null;
   /** El camino público del portal (`/s/portal/<código>`); el host lo suma la pantalla. */
   rutaPublica: string;
   /** Las sucursales activas que quien pide puede ver y si su carta está en línea (sin carta en línea no hay tarjeta ni zona). */
@@ -91,16 +98,29 @@ const conError = (error: unknown, d: DependenciasDePortalWeb): Respuesta<never> 
   error: errorAPublico(traducirErrorDeCatalogo(error), d.respuesta),
 });
 
+/**
+ * La dirección pública del portal: el host y el camino `/portal/<código>` del host de carta (SUPUESTO DEC-CAT-011; el mismo criterio de host que la carta, SUPUESTO DEC-0546). Sin host, solo el camino
+ * (y sin QR). UN solo lugar: si el camino o el host cambian, se cambia acá.
+ */
+export function direccionPublicaDelPortal(host: string | null, codigo: string): string {
+  const camino = `/portal/${encodeURIComponent(codigo)}`;
+  return host === null ? camino : `https://${host}${camino}`;
+}
+
 /** El portal de la empresa (o `null` si todavía no lo creó). Es una LECTURA: no escribe ni audita. */
 export async function verElPortal(
   d: DependenciasDePortalWeb,
   contexto: ContextoOperativo,
+  hostDeApp: string | null,
 ): Promise<Respuesta<PortalParaLaPantalla | null>> {
   try {
     const vista = await d.consultas().verPortalDeLaVidriera(contexto);
     if (!vista.ok) return conError(vista.error, d);
     if (vista.valor === null) return { ok: true, dato: null };
     const { portal, rutaPublica, sucursales } = vista.valor;
+    // DEC-0913 (como la carta): con dirección propia activa, el portal se publica ahí; sin ella, en el host de la marca. El portal se ve en el host de carta, igual que la carta.
+    const host = (await d.hostPropioDeLaCarta()(contexto)) ?? hostDeApp;
+    const direccion = direccionPublicaDelPortal(host, portal.codigo);
     const { datos } = portal;
     return {
       ok: true,
@@ -116,6 +136,8 @@ export async function verElPortal(
         logoVisible: datos.logoVisible,
         imagen: datos.imagen === null ? null : direccionCanonica(datos.imagen),
         logo: datos.logo === null ? null : direccionCanonica(datos.logo),
+        direccion,
+        qrSvg: host === null ? null : qrComoSvg(direccion, "H"),
         rutaPublica,
         sucursales: sucursales.map((s) => ({
           id: s.id,

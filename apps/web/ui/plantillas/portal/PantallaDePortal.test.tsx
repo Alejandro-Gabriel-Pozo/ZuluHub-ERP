@@ -23,6 +23,8 @@ const PORTAL: PortalDeLaPantalla = {
   logoVisible: true,
   imagen: "https://res.cloudinary.com/demo/image/upload/v1700000000/portal/fondo.jpg",
   logo: null,
+  direccion: "https://marca.test/portal/CODIGO",
+  qrSvg: "<svg></svg>",
   sucursales: [],
   tarjetas: [],
   zonas: [],
@@ -182,6 +184,20 @@ describe("PantallaDePortal", () => {
     await expect.element(page.getByRole("button", { name: "Guardar" })).toBeDisabled();
     await expect.element(page.getByLabelText("Título")).toBeDisabled();
     await expect.element(page.getByRole("button", { name: "Quitar" }).first()).toBeDisabled();
+  });
+
+  describe("la dirección y el QR", () => {
+    it("con portal: la dirección, «Copiar» y «Descargar QR» como un enlace que baja el SVG del portal; sin portal, nada de eso", async () => {
+      const { unmount } = await render(pantalla());
+      await expect.element(page.getByText("https://marca.test/portal/CODIGO")).toBeVisible();
+      await expect.element(page.getByRole("button", { name: "Copiar" })).toBeVisible();
+      const descargar = page.getByRole("link", { name: "Descargar QR" });
+      await expect.element(descargar).toHaveAttribute("download", "qr-del-portal.svg");
+      expect(descargar.element().getAttribute("href")).toMatch(/^data:image\/svg\+xml/);
+      await unmount();
+      await render(pantalla(null));
+      expect(document.body.textContent).not.toContain("Descargar QR");
+    });
   });
 
   describe("el logo de la empresa", () => {

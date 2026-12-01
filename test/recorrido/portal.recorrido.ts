@@ -1,5 +1,6 @@
 import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
+import { qrComoSvg } from "../../src/adaptadores/qr/qr-svg";
 import { cartaDeBase } from "../integracion/carta-publica-apoyo";
 import { armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 
@@ -86,6 +87,16 @@ describe.skipIf(base === null)("recorrido del portal de la empresa", () => {
       );
       expect(await pagina.getByLabel("Dirección de la imagen").inputValue()).toBe(IMAGEN);
       expect(await pagina.getByLabel("Dirección del logo").inputValue()).toBe(LOGO);
+      // Con el portal creado aparece su dirección pública y el QR descargable de ESA dirección (el SVG que baja es el que se dibuja a partir del texto que se ve).
+      const direccion =
+        (await pagina.locator("p", { hasText: "/portal/" }).first().textContent())?.trim() ?? "";
+      expect(direccion).toMatch(/^https:\/\/[^/]+\/portal\/[A-Za-z0-9_-]{22,64}$/);
+      const descarga = pagina.getByRole("link", { name: "Descargar QR" });
+      expect(await descarga.getAttribute("download")).toBe("qr-del-portal.svg");
+      const href = (await descarga.getAttribute("href")) ?? "";
+      expect(decodeURIComponent(href.replace("data:image/svg+xml;charset=utf-8,", ""))).toBe(
+        qrComoSvg(direccion, "H"),
+      );
       await pagina.getByRole("button", { name: "Volver a mostrar" }).waitFor();
 
       const portales = await dueno.query<{

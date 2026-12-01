@@ -13,7 +13,12 @@ import {
   type TarjetaDelPortal,
   type ZonaDelPortal,
 } from "./modelo-de-sucursales-del-portal";
-import { OTRO_COLOR, TEXTO_DE_LA_PALETA, paletaDe } from "../carta/modelo-de-carta-en-linea";
+import {
+  OTRO_COLOR,
+  TEXTO_DE_LA_PALETA,
+  paletaDe,
+  type CartaEnLineaArmada,
+} from "../carta/modelo-de-carta-en-linea";
 
 /**
  * El modelo de vista de la pantalla «Portal» de la empresa (maqueta aprobada `portal-de-la-empresa.html`): de lo que entrega la composición, lo que se ve y NADA más. Puro: sin React ni servidor.
@@ -40,6 +45,9 @@ export type PortalDeLaPantalla = Readonly<{
   logoVisible: boolean;
   imagen: string | null;
   logo: string | null;
+  /** La dirección pública del portal y su QR (SVG); el QR es `null` si no hay host. */
+  direccion: string;
+  qrSvg: string | null;
   /** Las sucursales activas que quien mira puede ver, y si su carta está en línea. */
   sucursales: readonly SucursalDelPortal[];
   tarjetas: readonly TarjetaDelPortal[];
@@ -63,6 +71,8 @@ export type ColorArmado = Readonly<{
 export type PortalArmado = Readonly<{
   /** `null` si la empresa todavía no tiene portal (se crea al guardar). */
   existe: boolean;
+  /** La dirección pública del portal con su QR y sus botones (los mismos de la carta en línea); `null` mientras el portal no existe: sin portal no hay QR. */
+  direccion: CartaEnLineaArmada["direccion"];
   formulario: Readonly<{
     apagado: boolean;
     variante: Readonly<{ etiqueta: string; valorInicial: string; opciones: Opciones }>;
@@ -153,6 +163,18 @@ export function armarElPortal(
     portal?.variante === "B" || portal?.variante === "A" ? portal.variante : VARIANTE_POR_DEFECTO;
   return {
     existe: portal !== null,
+    direccion:
+      portal === null
+        ? null
+        : {
+            titulo: texto(d, "catalogo.carta.direccion"),
+            valor: portal.direccion,
+            copiar: texto(d, "catalogo.accion.copiar"),
+            copiado: texto(d, "vidriera.producto.enlace_copiado"),
+            descargar: texto(d, "catalogo.carta.descargar_qr"),
+            qrSvg: portal.qrSvg,
+            noDisponible: null,
+          },
     formulario: {
       apagado: !puede(oferta.guardar),
       variante: {

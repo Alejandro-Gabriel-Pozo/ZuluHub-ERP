@@ -82,6 +82,8 @@ const EXISTENTE = {
   logoVisible: true,
   imagen: "https://res.cloudinary.com/demo/image/upload/v1700000000/portal/fondo.jpg",
   logo: null,
+  direccion: "https://marca.test/portal/CODIGO",
+  qrSvg: "<svg></svg>",
   sucursales: [],
   tarjetas: [],
   zonas: [],

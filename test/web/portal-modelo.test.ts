@@ -25,6 +25,8 @@ const PORTAL: PortalDeLaPantalla = {
   logoVisible: false,
   imagen: "https://res.cloudinary.com/demo/image/upload/v1700000000/portal/fondo.jpg",
   logo: null,
+  direccion: "https://marca.test/portal/CODIGO",
+  qrSvg: "<svg></svg>",
   sucursales: [],
   tarjetas: [],
   zonas: [],
@@ -281,5 +283,19 @@ describe("las sucursales del portal", () => {
   it("el modelo es solo datos: pasa a un componente de cliente sin funciones (lo que no se puede serializar rompe la página real)", () => {
     const m = armarElPortal(CON_SUCURSALES, { guardar: true });
     expect(JSON.parse(JSON.stringify(m))).toEqual(m);
+  });
+
+  it("la dirección pública y el QR: solo con portal creado, con los textos aprobados de la carta en línea", () => {
+    expect(armarElPortal(null, { guardar: true }).direccion).toBeNull();
+    const d = armarElPortal(PORTAL, { guardar: true }).direccion;
+    expect(d).toEqual({
+      titulo: "Dirección pública",
+      valor: "https://marca.test/portal/CODIGO",
+      copiar: "Copiar",
+      copiado: "Enlace copiado",
+      descargar: "Descargar QR",
+      qrSvg: "<svg></svg>",
+      noDisponible: null,
+    });
   });
 });

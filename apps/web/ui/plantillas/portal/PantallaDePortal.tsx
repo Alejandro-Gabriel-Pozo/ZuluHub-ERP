@@ -1,4 +1,5 @@
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
+import { DireccionDeLaCarta } from "../carta/DireccionDeLaCarta.cliente";
 import { FormularioDePortal } from "./FormularioDePortal.cliente";
 import estilos from "./PantallaDePortal.module.css";
 import type { PortalArmado } from "./modelo-de-portal";
@@ -14,6 +15,9 @@ export function PantallaDePortal({ portal, accionDeGuardar }: PropsDePantallaDeP
   return (
     <div className={estilos["raiz"]}>
       <FormularioDePortal formulario={portal.formulario} accion={accionDeGuardar} />
+      {portal.direccion === null ? null : (
+        <DireccionDeLaCarta direccion={portal.direccion} archivo="qr-del-portal.svg" />
+      )}
     </div>
   );
 }
