@@ -27,6 +27,8 @@ import { describe, expect, it } from "vitest";
 const CON_CADENA_DEL_DUENO: readonly string[] = [
   // Los dos de un cliente con base propia (dueño, 27/11/2026, eligió workflow para el alta del hotel): el alta escribe con el login temporal del rol de plataforma
   // (la cadena del dueño solo siembra al primer administrador y lee) y el despliegue solo la usa para mirar que la base esté al día (`migrar --ver`).
+  "ajustar-perillas-de-cliente.yml",
+  // Cuarto flujo de un cliente con base propia (dueño, 01/12/2026, «Si»; sin NEON_API_KEY ni snapshot: los ajustes son solo inserción y reversibles): enciende las perillas del plan con el login temporal del rol de plataforma.
   "alta-de-cliente.yml",
   "cargar-entorno-consola.yml",
   "cargar-entorno.yml",
