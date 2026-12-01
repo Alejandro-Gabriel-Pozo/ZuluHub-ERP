@@ -1,4 +1,114 @@
 {
+  "catalogo.familia.titulo": {
+    "porDefecto": "Familias",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/app/s/app/(operacion)/catalogo/familias/page.tsx",
+        "nombre": "PaginaDeFamilias"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/navegacion/menu.ts",
+        "nombre": "FILAS_DEL_MENU"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-007"
+    }
+  },
+  "catalogo.familia.productos": {
+    "porDefecto": "{n} productos",
+    "marcadores": ["n"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-familias.ts",
+        "nombre": "armarLaListaDeFamilias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-007"
+    }
+  },
+  "catalogo.familia.un_producto": {
+    "porDefecto": "1 producto",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-familias.ts",
+        "nombre": "armarLaListaDeFamilias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-007"
+    }
+  },
+  "catalogo.familia.agrupar_en_carta": {
+    "porDefecto": "Agrupar en la carta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-familia.ts",
+        "nombre": "armarLaFichaDeFamilia"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-009"
+    }
+  },
+  "catalogo.familia.agrupar_en_pos": {
+    "porDefecto": "Agrupar en el POS",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-familia.ts",
+        "nombre": "armarLaFichaDeFamilia"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-009"
+    }
+  },
+  "catalogo.familia.pregunta_quitar": {
+    "porDefecto": "¿Quitar? Sale suelto en la carta y en el POS.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-familia.ts",
+        "nombre": "armarLaFichaDeFamilia"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-009"
+    }
+  },
+  "catalogo.familia.si_quitar": {
+    "porDefecto": "Sí, quitar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-familia.ts",
+        "nombre": "armarLaFichaDeFamilia"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-009"
+    }
+  },
+  "catalogo.familia.no_quitar": {
+    "porDefecto": "No",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-familia.ts",
+        "nombre": "armarLaFichaDeFamilia"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-009"
+    }
+  },
   "catalogo.lista.titulo": {
     "porDefecto": "Productos"
   },
