@@ -87,3 +87,13 @@ export function direccionDeExportar(filtro: FiltroAplicado): string | null {
     ["hasta", filtro.hasta],
   ]).toString()}`;
 }
+
+/** «Devoluciones al proveedor» (Compras N4): la lista, «Devolver» y el detalle de una devolución. El id del detalle es un UUID que sale de la consulta del servidor, nunca de un texto libre. */
+export const RUTA_DE_DEVOLUCIONES = `${RUTA_DE_COMPRAS}/devoluciones`;
+export const RUTA_DE_DEVOLVER = `${RUTA_DE_DEVOLUCIONES}/nueva`;
+export const rutaDeLaDevolucion = (devolucionId: string): string =>
+  `${RUTA_DE_DEVOLUCIONES}/${devolucionId}`;
+
+/** La lista de devoluciones; con cursor, la página que sigue (lo único que la dirección aporta: la sucursal la pone el servidor). */
+export const direccionDeLaListaDeDevoluciones = (despues: string | null): string =>
+  direccionConCursor(RUTA_DE_DEVOLUCIONES, despues);

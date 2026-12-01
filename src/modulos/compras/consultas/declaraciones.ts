@@ -26,6 +26,7 @@ export const DECLARACIONES_DE_CONSULTAS = {
   obtenerOrden: { accion: "ordenes_de_compra.ver" },
   listarDevoluciones: { accion: "devoluciones_a_proveedor.ver" },
   obtenerDevolucion: { accion: "devoluciones_a_proveedor.ver" },
+  motivosDeDevolucion: { accion: "devoluciones_a_proveedor.registrar" },
   listarNotasDeCredito: { accion: "notas_de_credito_de_proveedor.ver" },
   obtenerNotaDeCredito: { accion: "notas_de_credito_de_proveedor.ver" },
   queHayQueDeshacerAntes: { accion: "comprobantes_de_proveedor.reemplazar" },

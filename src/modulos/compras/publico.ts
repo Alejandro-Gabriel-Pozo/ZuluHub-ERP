@@ -74,6 +74,13 @@ export {
   MAXIMO_DE_LA_NOTA_DE_CORRECCION,
   type CausaDeCorreccion,
 } from "./dominio/correccion-de-lo-recibido";
+export {
+  FORMA_DEL_CURSOR_DE_DEVOLUCIONES,
+  type DevolucionDeDetalle,
+  type DevolucionDeLista,
+  type MotivoDeDevolucion,
+} from "./casos-de-uso/lectura-devoluciones";
+export type { EstadoDeDevolucion } from "./persistencia/repositorio-de-devoluciones";
 export { FORMA_DEL_CURSOR_SEPARADO as FORMA_DEL_CURSOR_DE_RECEPCIONES } from "./casos-de-uso/lectura-separada";
 export type {
   FacturaSeparadaDeLista,

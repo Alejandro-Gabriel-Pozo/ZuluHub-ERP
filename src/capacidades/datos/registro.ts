@@ -6,6 +6,7 @@ import { DATOS_DE_CARTA } from "./registro-de-carta";
 import { DATOS_DE_PORTAL } from "./registro-de-portal";
 import { DATOS_DE_COMANDAS } from "./registro-de-comandas";
 import { DATOS_DE_COMPRAS } from "./registro-de-compras";
+import { DATOS_DE_COMPRAS_DEVOLUCIONES } from "./registro-de-compras-devoluciones";
 import { DATOS_DE_COMPRAS_FACTURA_Y_PAGO } from "./registro-de-compras-factura-y-pago";
 import { DATOS_DE_CONSUMO_DE_OPCION } from "./registro-de-consumo";
 import { DATOS_DE_FACTURACION } from "./registro-de-facturacion";
@@ -60,6 +61,7 @@ export const FRAGMENTOS_DEL_REGISTRO = {
   portal: DATOS_DE_PORTAL,
   comandas: DATOS_DE_COMANDAS,
   compras: DATOS_DE_COMPRAS,
+  "compras-devoluciones": DATOS_DE_COMPRAS_DEVOLUCIONES,
   "compras-factura-y-pago": DATOS_DE_COMPRAS_FACTURA_Y_PAGO,
   consumo: DATOS_DE_CONSUMO_DE_OPCION,
   "cuenta-corriente": DATOS_DE_CUENTA_CORRIENTE,
@@ -87,6 +89,7 @@ export const REGISTRO_DE_DATOS = {
   ...DATOS_DE_PORTAL,
   ...DATOS_DE_COMANDAS,
   ...DATOS_DE_COMPRAS,
+  ...DATOS_DE_COMPRAS_DEVOLUCIONES,
   ...DATOS_DE_COMPRAS_FACTURA_Y_PAGO,
   ...DATOS_DE_CONSUMO_DE_OPCION,
   ...DATOS_DE_CUENTA_CORRIENTE,
