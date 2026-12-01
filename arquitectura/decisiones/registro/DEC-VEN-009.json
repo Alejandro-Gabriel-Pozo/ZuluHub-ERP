@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-009",
+  "fecha": "2026-12-01",
+  "quien": "sesión",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Abrir, cerrar y ver el servicio de la sucursal: tres acciones nuevas (servicio.abrir, servicio.cerrar, servicio.ver) de ventas, para operador, gerente y administrador, delegables.",
+  "que_cambia": "Quién abre y cierra el servicio del salón: operador, gerente y administrador; los tres lo ven (dueño 30/11). El nombre de las acciones y que vivan en ventas son SUPUESTO. Revertir: una línea por acción.",
+  "donde": "Dueño 30/11/2026 (D2 y D10 de SAL-SRV, decisiones-del-dueno-2026-11.md); src/capacidades/modulos/catalogo-ventas.ts y src/capacidades/permisos/permisos-de-ventas.ts"
+}

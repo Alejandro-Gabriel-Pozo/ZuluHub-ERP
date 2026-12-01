@@ -2011,6 +2011,12 @@
       "vence": "2027-02-26",
       "legada": true
     },
+    "ventas.abrirServicio": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "SRV-1 (SAL-SRV): el caso de uso del servicio de la sucursal; la franja abrir/cerrar y las pantallas Servicios son SRV-2.",
+      "tramo": "SRV-2: franja abrir/cerrar en venta rápida y salón, y pantallas Servicios (lista y detalle).",
+      "vence": "2027-02-26"
+    },
     "ventas.agregarLinea": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
@@ -2049,6 +2055,12 @@
       "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
       "vence": "2027-02-26",
       "legada": true
+    },
+    "ventas.cerrarServicio": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "SRV-1 (SAL-SRV): el caso de uso del servicio de la sucursal; la franja abrir/cerrar y las pantallas Servicios son SRV-2.",
+      "tramo": "SRV-2: franja abrir/cerrar en venta rápida y salón, y pantallas Servicios (lista y detalle).",
+      "vence": "2027-02-26"
     },
     "ventas.cobrar": {
       "estado": "CON_PANTALLA",
@@ -2116,6 +2128,12 @@
       "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
       "vence": "2027-02-26",
       "legada": true
+    },
+    "ventas.servicioAbierto": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "SRV-1 (SAL-SRV): la lectura del servicio abierto de la sucursal; la consume la franja abrir/cerrar de SRV-2.",
+      "tramo": "SRV-2: franja abrir/cerrar en venta rápida y salón, y pantallas Servicios (lista y detalle).",
+      "vence": "2027-02-26"
     },
     "ventas.ticketParaFacturar": {
       "estado": "CON_PANTALLA",

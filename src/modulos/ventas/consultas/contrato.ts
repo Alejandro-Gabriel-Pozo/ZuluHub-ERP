@@ -10,6 +10,7 @@ import type { LecturasDeVentas } from "../persistencia/repositorio-de-lecturas";
 import type { FacturadorDeTickets } from "../casos-de-uso/puertos-de-facturacion";
 import type { RepositorioDeDocumentos } from "../persistencia/repositorio-de-documentos";
 import type { RepositorioDeCuentas } from "../persistencia/repositorio-de-cuentas";
+import type { RepositorioDeServicios } from "../persistencia/repositorio-de-servicios";
 
 /** Lo que recibe el trabajo de una consulta (ADR-005): solo lecturas y la carga de autorización. Por tipos, una consulta no escribe. */
 export type TxDeConsultasDeVentas = LecturasDeCatalogo &
@@ -18,6 +19,8 @@ export type TxDeConsultasDeVentas = LecturasDeCatalogo &
   Readonly<{
     lecturasDeVentas: LecturasDeVentas;
     cuentas: Pick<RepositorioDeCuentas, "obtener" | "lineasDeCuenta">;
+    /** El servicio abierto de la sucursal (0119). */
+    servicios: Pick<RepositorioDeServicios, "abiertoDeLaSucursal">;
     /** El puntero ticket → comprobante (E1, 0029): qué tickets ya tienen documento. */
     documentos: Pick<RepositorioDeDocumentos, "vigentesDe">;
     /** Solo para mostrar el nombre del cliente cargado al ticket (`nombresParaMostrar`). */

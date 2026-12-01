@@ -10,11 +10,17 @@ import {
   crearLecturaDeTicketsParaCuentas,
   type LecturaDeTicketsParaCuentas,
 } from "./lectura-de-tickets-para-cuentas";
+import {
+  crearRepositorioDeServicios,
+  type RepositorioDeServicios,
+} from "./repositorio-de-servicios";
 import { crearRepositorioDeTickets, type RepositorioDeTickets } from "./repositorio-de-tickets";
 
 /** Los repositorios de ventas, armados sobre la MISMA conexión de la transacción (la composición los suma a la `Tx` compuesta). */
 export type RepositoriosDeVentas = Readonly<{
   cuentas: RepositorioDeCuentas;
+  /** 0119: el servicio de la sucursal (abrir y cerrar el servicio). */
+  servicios: RepositorioDeServicios;
   tickets: RepositorioDeTickets;
   documentos: RepositorioDeDocumentos;
   lecturasDeVentas: LecturasDeVentas;
@@ -28,6 +34,7 @@ export function crearRepositoriosDeVentas(db: {
   const conexion = db.withTables<VentasDb>();
   return {
     cuentas: crearRepositorioDeCuentas(conexion),
+    servicios: crearRepositorioDeServicios(conexion),
     tickets: crearRepositorioDeTickets(conexion),
     documentos: crearRepositorioDeDocumentos(conexion),
     lecturasDeVentas: crearRepositorioDeLecturas(conexion),

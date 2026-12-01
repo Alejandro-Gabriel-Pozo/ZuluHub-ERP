@@ -30,11 +30,13 @@ import {
   crearLecturaDeTicketsParaCuentas,
   crearRepositorioDeCuentas,
   crearRepositorioDeDocumentos,
+  crearRepositorioDeServicios,
   crearRepositorioDeLecturas,
   crearRepositorioDeTickets,
   type LecturaDeTicketsParaCuentas,
   type LecturasDeVentas,
   type RepositorioDeCuentas,
+  type RepositorioDeServicios,
   type RepositorioDeDocumentos,
   type RepositorioDeTickets,
   type VentasDb,
@@ -171,6 +173,8 @@ export type TxDePrueba = Readonly<{
   sucursalBloqueada: LecturaDeSucursalBloqueada;
   /** Ventas (E4, 0028). */
   cuentas: RepositorioDeCuentas;
+  /** El servicio de la sucursal (0119). */
+  servicios: RepositorioDeServicios;
   tickets: RepositorioDeTickets;
   /** El puntero ticket → comprobante (E1, 0029). */
   documentos: RepositorioDeDocumentos;
@@ -239,6 +243,7 @@ export function crearEntornoDePrueba(
       ...armarPiezasDeCajaEnTx(db),
       ...crearRepositoriosDeClientes(db),
       cuentas: crearRepositorioDeCuentas(db.withTables<VentasDb>()),
+      servicios: crearRepositorioDeServicios(db.withTables<VentasDb>()),
       tickets: crearRepositorioDeTickets(db.withTables<VentasDb>()),
       documentos: crearRepositorioDeDocumentos(db.withTables<VentasDb>()),
       lecturasDeVentas: crearRepositorioDeLecturas(db.withTables<VentasDb>()),

@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import type { ReglasDeEmpresa } from "../../src/capacidades/permisos/empresa";
 import type { Transacciones } from "../../src/puertos/transacciones";
@@ -105,8 +106,25 @@ export async function montarSalon(
         : REGLAS_DE_SALON;
   const transacciones = m.entorno as unknown as Transacciones<TxDeSalon>;
   const lecturas = m.entorno as unknown as Transacciones<TxDeConsultasDeSalon>;
+  /**
+   * El escenario del salón deja el SERVICIO de la sucursal principal ABIERTO: sin servicio abierto no se toman pedidos en el salón (SAL-SRV, D4). Las pruebas de lo que pasa sin
+   * servicio lo cierran (`cerrarServicio`) o usan `m.escenario()` de ventas.
+   */
+  const escenario = async () => {
+    const e = await m.escenario();
+    const abierto = await m.casos.abrirServicio(e.gerente, {
+      servicioId: randomUUID(),
+      sucursalId: e.sucursal,
+    });
+    if (!abierto.ok)
+      throw new Error(`no se pudo abrir el servicio de prueba: ${JSON.stringify(abierto.error)}`);
+    return e;
+  };
   return {
     ...m,
+    escenario,
+    /** El escenario de ventas SIN abrir el servicio (para probar lo que pasa sin servicio). */
+    escenarioSinServicio: m.escenario,
     reglas,
     /** Apaga o enciende la perilla `salon` del plan (extra de pago): encendida de entrada. */
     perillaSalon: (encendida: boolean) => {

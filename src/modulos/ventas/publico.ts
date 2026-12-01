@@ -18,6 +18,17 @@ export {
   type EntradaDeAbrirCuenta,
   type SalidaDeAbrirCuenta,
 } from "./casos-de-uso/abrir-cuenta";
+export type { EntradaDeAbrirServicio, SalidaDeAbrirServicio } from "./casos-de-uso/abrir-servicio";
+export {
+  crearServicioAbierto,
+  DECLARACIONES_DE_SERVICIO_ABIERTO,
+  type ErrorDeServicioAbierto,
+  type ServicioAbierto,
+} from "./consultas/servicio-abierto";
+export type {
+  EntradaDeCerrarServicio,
+  SalidaDeCerrarServicio,
+} from "./casos-de-uso/cerrar-servicio";
 export {
   agregarLineaEnTx,
   type EntradaDeAgregarLinea,
@@ -119,6 +130,13 @@ export {
   crearRepositorioDeCuentas,
   type RepositorioDeCuentas,
 } from "./persistencia/repositorio-de-cuentas";
+export {
+  crearRepositorioDeServicios,
+  type AltaDeServicio,
+  type CuentaConAnclaAbierta,
+  type RepositorioDeServicios,
+  type Servicio,
+} from "./persistencia/repositorio-de-servicios";
 export {
   crearRepositorioDeDocumentos,
   type DocumentoDeTicket,
