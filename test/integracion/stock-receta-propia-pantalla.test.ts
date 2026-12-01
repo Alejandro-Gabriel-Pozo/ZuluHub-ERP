@@ -315,4 +315,37 @@ describe.skipIf(base === null)("la receta que rige en una sucursal (T5.1)", () =
     );
     expect(fuera.ok && fuera.dato).toBeNull();
   });
+
+  it("la ficha de cocina de la sucursal imprime la propia; la de otra sucursal y la sin sucursal, la de la central; fuera del alcance o mal escrita, nada", async () => {
+    const { e, plato, harina, queso } = await escenario(true);
+    const cocina = async (contexto: typeof e.gerente, sucursalId?: string) => {
+      const r = valorDe(
+        await consultas.fichaDeCocina(contexto, {
+          productoId: plato,
+          ...(sucursalId === undefined ? {} : { sucursalId }),
+        }),
+      );
+      return r?.componentes.map((c) => c.productoId) ?? null;
+    };
+    expect(await cocina(e.gerente, e.sucursal)).toEqual([queso.producto]);
+    expect(await cocina(e.gerente, e.otraSucursal)).toEqual([harina.producto]);
+    expect(await cocina(e.gerente)).toEqual([harina.producto]);
+    // Volver a la central: la cocina de la sucursal vuelve a imprimir la central.
+    valorDe(
+      await stock.volverALaCentral(e.gerente, {
+        productoId: plato,
+        sucursalId: e.sucursal,
+        versionEsperada: 1,
+      }),
+    );
+    expect(await cocina(e.gerente, e.sucursal)).toEqual([harina.producto]);
+    // El operador (solo su sucursal) no ve la cocina de otra sucursal; un id mal escrito, tampoco.
+    expect(await cocina(e.operador, e.otraSucursal)).toBeNull();
+    expect(await cocina(e.gerente, "no-es-un-uuid")).toBeNull();
+    // Sin ficha de cocina con costos ni precios: la consulta no los trae.
+    const r = valorDe(
+      await consultas.fichaDeCocina(e.gerente, { productoId: plato, sucursalId: e.sucursal }),
+    );
+    expect(JSON.stringify(r)).not.toMatch(/costo|precio/i);
+  });
 });

@@ -159,6 +159,19 @@ describe.skipIf(base === null)("recorrido de la receta propia por sucursal (ver 
     expect(vigilante.tomar()).toEqual([]);
   });
 
+  it("desde la ficha: «Ficha de cocina» imprime la receta PROPIA de la sucursal (cantidades brutas, sin costos), no la de la central", async () => {
+    await pagina.goto(`${mundo.url}/catalogo/recetas/${plato}`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("link", { name: "Ficha de cocina", exact: true }).click();
+    await pagina.waitForURL(new RegExp(`/catalogo/recetas/${plato}/cocina$`));
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByText("Queso").first().waitFor();
+    expect(await pagina.getByText("Harina").count()).toBe(0);
+    expect(await pagina.getByText("$").count()).toBe(0);
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
   it("desde la ficha: Editar → «Guardar como receta propia» (con DOBLE toque) crea UNA propia de la sucursal; la central no se toca; «Volver a la central» (doble toque) la deja de usar", async () => {
     const harina = (
       await sql(
