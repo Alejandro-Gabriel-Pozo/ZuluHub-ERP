@@ -1,8 +1,10 @@
 name: Reintento por runner caído
 
-# Cuando el CI falla en su PRIMER intento porque se cayó la máquina (no por una prueba), lo vuelve a correr UNA vez, solo los jobs que fallaron (`gh run rerun --failed`).
+# Cuando el CI falla en su PRIMER intento porque se cayó la máquina o la red de la instalación (no por una prueba), lo vuelve a correr UNA vez, solo los jobs que fallaron (`gh run rerun --failed`).
 # Previene: un PR rojo por «The hosted runner lost communication» o «The runner has received a shutdown signal» que alguien tiene que reintentar a mano (cada vuelta cuesta una hora de cola
-# con el CI saturado), sin esconder una falla real: se reintenta SOLO si todos los jobs fallidos (salvo el Gate, que falla como consecuencia) tienen en su anotación uno de esos dos mensajes.
+# con el CI saturado), o por un fallo de red al instalar (apt, npm, docker: «Connection timed out», «Temporary failure in name resolution», «TLS handshake timeout»; visto el 01/12/2026 en «Recorrido (2)»
+# antes de correr una sola prueba), sin esconder una falla real: se reintenta SOLO si todos los jobs fallidos (salvo el Gate, que falla como consecuencia) tienen en su anotación uno de los dos
+# mensajes del runner, o fallaron SOLO en un paso de preparación (preparar el job, checkout, Node, instalación, Chromium: nunca uno que corre pruebas) y el log del job trae uno de esos mensajes de red.
 # Nunca con el intento 2 o más (un segundo intento caído lo ve una persona), nunca si algún job falló por otra causa (una prueba, el estático) y nunca si no hay un job fallido propio.
 # Sin código de nadie: este workflow no hace checkout ni ejecuta nada del pull request; solo consulta la API de GitHub con un token de permisos mínimos
 # (`actions: write` para reintentar, `checks: read` para leer las anotaciones de los jobs). Sin secretos.
@@ -48,10 +50,21 @@ jobs:
           fi
           for url in ${fallidos}; do
             anotaciones="$(gh api "${url}/annotations" --jq '.[].message')"
-            if ! grep -qF -e "The hosted runner lost communication" -e "received a shutdown signal" <<<"${anotaciones}"; then
-              echo "Un job fallido no fue por el runner (${url}): no se reintenta."
+            if grep -qF -e "The hosted runner lost communication" -e "received a shutdown signal" <<<"${anotaciones}"; then
+              continue
+            fi
+            # Fallo de red al preparar: los pasos que fallaron son SOLO de preparación (nunca uno que corre pruebas) y el log trae un mensaje de red.
+            job="${url##*/}"
+            pasos="$(gh api "repos/${REPOSITORIO}/actions/jobs/${job}" --jq '.steps[] | select(.conclusion == "failure") | .name')"
+            if [ -z "${pasos}" ] || grep -qvE '^(Set up job|Initialize containers|Run actions/|Run npm ci|Chromium de Playwright)' <<<"${pasos}"; then
+              echo "Un job fallido no fue por el runner ni por la preparación (${url}): no se reintenta."
+              exit 0
+            fi
+            registro="$(gh api "repos/${REPOSITORIO}/actions/jobs/${job}/logs" | tail -n 400)"
+            if ! grep -qF -e "Connection timed out" -e "Temporary failure in name resolution" -e "TLS handshake timeout" <<<"${registro}"; then
+              echo "Un job fallido en la preparación no fue por la red (${url}): no se reintenta."
               exit 0
             fi
           done
-          echo "Todos los jobs fallidos fueron por el runner: se reintentan una vez."
+          echo "Todos los jobs fallidos fueron por el runner o por la red de la preparación: se reintentan una vez."
           gh run rerun "${CORRIDA}" --failed --repo "${REPOSITORIO}"
