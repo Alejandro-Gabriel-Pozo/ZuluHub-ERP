@@ -74,6 +74,9 @@ export type FilaDeSucursal = Readonly<{
   zonaY: string;
   zonaAncho: string;
   zonaAlto: string;
+  /** Los nombres de «Subir» y «Bajar» con la sucursal (texto ya resuelto: a un componente de cliente no se le pasan funciones). */
+  subir: string;
+  bajar: string;
 }>;
 
 export type OfertaDelPortal = Readonly<{ guardar: boolean }>;
@@ -133,8 +136,6 @@ export type PortalArmado = Readonly<{
       ocultar: string;
       oculto: string;
       volverAMostrar: string;
-      subir: (nombre: string) => string;
-      bajar: (nombre: string) => string;
       vistaPrevia: string;
     }>;
     guardar: string;
@@ -148,6 +149,7 @@ export const aComa = (t: string): string => t.replace(".", ",");
 export const aPunto = (t: string): string => t.trim().replace(",", ".");
 
 const filaDe = (
+  d: DiccionarioResuelto,
   s: PortalDeLaPantalla["sucursales"][number],
   t: TarjetaDelPortal | undefined,
   z: ZonaDelPortal | undefined,
@@ -165,10 +167,15 @@ const filaDe = (
   zonaY: z === undefined ? "" : aComa(z.y),
   zonaAncho: z === undefined ? "" : aComa(z.ancho),
   zonaAlto: z === undefined ? "" : aComa(z.alto),
+  subir: texto(d, "catalogo.seccion.subir", { nombre: s.nombre }),
+  bajar: texto(d, "catalogo.seccion.bajar", { nombre: s.nombre }),
 });
 
 /** Las filas en el orden de las tarjetas guardadas y, después, las sucursales que todavía no tienen tarjeta en el orden en que llegan. */
-export function armarLasFilas(portal: PortalDeLaPantalla | null): readonly FilaDeSucursal[] {
+export function armarLasFilas(
+  portal: PortalDeLaPantalla | null,
+  d: DiccionarioResuelto = {},
+): readonly FilaDeSucursal[] {
   if (portal === null) return [];
   const tarjetas = new Map(portal.tarjetas.map((t) => [t.sucursalId, t]));
   const zonas = new Map(portal.zonas.map((z) => [z.sucursalId, z]));
@@ -176,7 +183,9 @@ export function armarLasFilas(portal: PortalDeLaPantalla | null): readonly FilaD
     .filter((s) => tarjetas.has(s.id))
     .sort((a, b) => (tarjetas.get(a.id)?.orden ?? 0) - (tarjetas.get(b.id)?.orden ?? 0));
   const sinTarjeta = portal.sucursales.filter((s) => !tarjetas.has(s.id));
-  return [...conTarjeta, ...sinTarjeta].map((s) => filaDe(s, tarjetas.get(s.id), zonas.get(s.id)));
+  return [...conTarjeta, ...sinTarjeta].map((s) =>
+    filaDe(d, s, tarjetas.get(s.id), zonas.get(s.id)),
+  );
 }
 
 /** Lo guardado de sucursales que la pantalla no edita: no entran en las filas con carta en línea. */
@@ -377,7 +386,7 @@ export function armarElPortal(
       },
       sucursales: {
         etiqueta: texto(d, "usuarios.campo.sucursales"),
-        filas: armarLasFilas(portal),
+        filas: armarLasFilas(portal, d),
         conservadas: armarLasConservadas(portal),
         fueraDeLinea: texto(d, "catalogo.carta.fuera_de_linea"),
         nombre: texto(d, "catalogo.dato.nombre"),
@@ -390,8 +399,6 @@ export function armarElPortal(
         ocultar: texto(d, "catalogo.ocultar.ocultar"),
         oculto: texto(d, "catalogo.carta.oculto"),
         volverAMostrar: texto(d, "portal.mostrar"),
-        subir: (nombre) => texto(d, "catalogo.seccion.subir", { nombre }),
-        bajar: (nombre) => texto(d, "catalogo.seccion.bajar", { nombre }),
         vistaPrevia: texto(d, "portal.vista_previa"),
       },
       guardar: texto(d, "catalogo.accion.guardar"),

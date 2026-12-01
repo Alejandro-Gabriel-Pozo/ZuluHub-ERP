@@ -175,7 +175,7 @@ describe("las sucursales del portal", () => {
     expect(conservadas.zonas.map((z) => z.id)).toEqual(["z-4"]);
   });
 
-  it("los textos son los aprobados del catálogo y los de subir y bajar llevan la sucursal", () => {
+  it("los textos son los aprobados del catálogo y los de subir y bajar de cada fila llevan la sucursal", () => {
     const t = armarElPortal(CON_SUCURSALES, { guardar: true }).formulario.sucursales;
     expect(t).toMatchObject({
       etiqueta: "Sucursales",
@@ -191,8 +191,8 @@ describe("las sucursales del portal", () => {
       volverAMostrar: "Volver a mostrar",
       vistaPrevia: "Vista previa",
     });
-    expect(t.subir("Costa")).toBe("Subir Costa");
-    expect(t.bajar("Costa")).toBe("Bajar Costa");
+    const costa = t.filas.find((f) => f.nombre === "Costa");
+    expect(costa).toMatchObject({ subir: "Subir Costa", bajar: "Bajar Costa" });
   });
 
   it("el envío: una tarjeta por sucursal con carta en línea (orden de la lista), una zona por sucursal con algún porcentaje, porcentajes con punto, y lo conservado tal cual", () => {
@@ -268,5 +268,10 @@ describe("las sucursales del portal", () => {
     expect(armarLaVistaPrevia(rota).zonas).toEqual([]);
     const pasada = filas.map((f) => (f.sucursalId === S1 ? { ...f, zonaAlto: "101" } : f));
     expect(armarLaVistaPrevia(pasada).zonas).toEqual([]);
+  });
+
+  it("el modelo es solo datos: pasa a un componente de cliente sin funciones (lo que no se puede serializar rompe la página real)", () => {
+    const m = armarElPortal(CON_SUCURSALES, { guardar: true });
+    expect(JSON.parse(JSON.stringify(m))).toEqual(m);
   });
 });

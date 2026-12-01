@@ -175,7 +175,7 @@ export function EditorDeSucursalesDelPortal({
                           alCambiar(movida(filas, i, -1));
                         }}
                       >
-                        {textos.subir(fila.nombre)}
+                        {fila.subir}
                       </Boton>
                       <Boton
                         variante="secundaria"
@@ -184,7 +184,7 @@ export function EditorDeSucursalesDelPortal({
                           alCambiar(movida(filas, i, 1));
                         }}
                       >
-                        {textos.bajar(fila.nombre)}
+                        {fila.bajar}
                       </Boton>
                     </>
                   )}
