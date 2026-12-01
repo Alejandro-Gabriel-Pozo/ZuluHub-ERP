@@ -13,7 +13,7 @@ const ACCIONES_DE_LA_ORDEN = "apps/web/ui/plantillas/compras/ordenes/AccionesDeL
 const CREAR_ORDEN = ["ordenes_de_compra.crear"] as const;
 
 const FUENTE_DE_LA_ORDEN =
-  "Pedernal-docs, maqueta `10-ux-ui/prototipos-gastronomia/orden.html` (aprobada por el dueño el 09/11/2026, ajustada el 18/11/2026, fila 285) y ficha `11-especificaciones/conceptos/orden-de-compra.md`; quién: gerente y administrador (`ordenes_de_compra.crear` y `ordenes_de_compra.anular`, decisión del dueño del 16/11/2026); aceptada por delegación de pantallas (fila 174)";
+  "Pedernal-docs, maqueta `orden.html` (10-ux-ui) (aprobada por el dueño el 09/11/2026, ajustada el 18/11/2026, fila 285) y ficha `11-especificaciones/conceptos/orden-de-compra.md`; quién: gerente y administrador (`ordenes_de_compra.crear` y `ordenes_de_compra.anular`, decisión del dueño del 16/11/2026); aceptada por delegación de pantallas (fila 174)";
 const DE_LA_ORDEN = (para: string): Proposito => ({ para, fuente: FUENTE_DE_LA_ORDEN });
 
 export const DATOS_DE_COMPRAS_ORDENES = {
