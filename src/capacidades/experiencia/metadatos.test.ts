@@ -108,6 +108,17 @@ describe("metadatosDePagina: espacios sobrantes y largo justo", () => {
   });
 });
 
+describe("metadatosDePagina: el portal", () => {
+  it("el título lleva el del portal sin espacios sobrantes y el sitio; sin descripción; nunca se indexa, ni con la superficie abierta", () => {
+    const m = metadatosDePagina(
+      base({ pagina: { tipo: "PORTAL", titulo: "  Elegí dónde ir  " }, superficieIndexable: true }),
+    );
+    expect(m.titulo).toBe("Elegí dónde ir · Hostería Los Andes");
+    expect(m.descripcion).toBeNull();
+    expect(m.indexable).toBe(false);
+  });
+});
+
 describe("metadatosDePagina: indexable", () => {
   it("la carta toma lo que decide la única regla (esIndexable); no lo inventa", () => {
     expect(metadatosDePagina(base({ superficieIndexable: false })).indexable).toBe(false);

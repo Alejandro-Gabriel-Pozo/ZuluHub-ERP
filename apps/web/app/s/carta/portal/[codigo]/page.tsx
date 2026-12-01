@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { EstiloDeMarca } from "../../../../../ui/componentes/EstiloDeMarca";
 import { PantallaDelPortalPublico } from "../../../../../ui/plantillas/portal-publico/PantallaDelPortalPublico";
-import { METADATOS_DE_CARTA_NO_DISPONIBLE } from "../../../../../servidor/metadatos-de-carta";
+import {
+  METADATOS_DE_CARTA_NO_DISPONIBLE,
+  metadatosDeLaCarta,
+} from "../../../../../servidor/metadatos-de-carta";
 import { exigirPuerta, nonceDelPedido } from "../../../../../servidor/pedido";
 import { portalParaLaPantalla } from "../../../../../servidor/portal-publico";
 
@@ -14,10 +17,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const puerta = await exigirPuerta("CARTA");
   const portal = await portalParaLaPantalla(puerta, (await params).codigo);
   if (portal === null) return METADATOS_DE_CARTA_NO_DISPONIBLE;
-  return {
-    title: portal.vista.titulo,
-    robots: { index: false, follow: false },
-  };
+  const { codigo } = await params;
+  return metadatosDeLaCarta(
+    puerta,
+    { tipo: "PORTAL", titulo: portal.vista.titulo },
+    `/portal/${encodeURIComponent(codigo)}`,
+  );
 }
 
 export default async function PaginaDelPortal({ params }: Props) {
