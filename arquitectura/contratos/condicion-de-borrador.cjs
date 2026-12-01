@@ -20,4 +20,4 @@ function aceptaBorrador(valor, lineasDelGate) {
   );
 }
 
-module.exports = { CONDICION_DE_BORRADOR, aceptaBorrador };
+module.exports = { aceptaBorrador };

@@ -9,17 +9,17 @@ import { describe, expect, it } from "vitest";
  * y mergeable, y que la excepción se estire a cualquier otra condición. Cada caso de abajo es una violación inyectada contra el `ci.yml` real.
  */
 const require = createRequire(import.meta.url);
-const { aceptaBorrador, CONDICION_DE_BORRADOR } =
-  require("../../arquitectura/contratos/condicion-de-borrador.cjs") as {
-    aceptaBorrador: (valor: string, lineasDelGate: readonly string[]) => boolean;
-    CONDICION_DE_BORRADOR: string;
-  };
+const { aceptaBorrador } = require("../../arquitectura/contratos/condicion-de-borrador.cjs") as {
+  aceptaBorrador: (valor: string, lineasDelGate: readonly string[]) => boolean;
+};
 const { verificarWorkflowDeCi } =
   require("../../arquitectura/contratos/verificar-mecanismo.cjs") as {
     verificarWorkflowDeCi: (texto: string) => { codigo: string; linea: number }[];
   };
 
 const CI = readFileSync(join(import.meta.dirname, "../../.github/workflows/ci.yml"), "utf8");
+/** La condición de borrador, escrita a mano a propósito: si cambia en el verificador, esta prueba lo tiene que notar. */
+const CONDICION_DE_BORRADOR = "github.event.pull_request.draft != true";
 const GATE_CON = ["          BORRADOR: ${{ github.event.pull_request.draft }}"];
 
 describe("aceptaBorrador", () => {
