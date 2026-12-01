@@ -41,8 +41,8 @@ export type CuentaConAnclaAbierta = Readonly<{
   etiqueta: string | null;
 }>;
 
-/** Cómo se lee el servicio abierto: `COMPARTIR` (`FOR SHARE`: quien abre una mesa) o `BLOQUEAR` (`FOR UPDATE`: quien lo cierra). */
-export type ModoDeLectura = "VER" | "COMPARTIR" | "BLOQUEAR";
+/** Cómo se lee el servicio abierto: `COMPARTIR` (`FOR SHARE`: quien abre una mesa) o `EXCLUSIVO` (`FOR UPDATE`: quien lo cierra). */
+export type ModoDeLectura = "VER" | "COMPARTIR" | "EXCLUSIVO";
 
 /**
  * Persistencia del servicio de la sucursal (0119). Todo corre dentro de la transacción del caso de uso, filtra SIEMPRE por la empresa (y la RLS lo repite)
@@ -51,7 +51,7 @@ export type ModoDeLectura = "VER" | "COMPARTIR" | "BLOQUEAR";
 export interface RepositorioDeServicios {
   obtener(empresa: EmpresaId, id: string): Promise<Servicio | null>;
   /**
-   * El servicio ABIERTO de la sucursal, si hay (a lo sumo uno: la única parcial de la base). Con `COMPARTIR` o `BLOQUEAR` toma el bloqueo de la fila hasta el fin de la transacción:
+   * El servicio ABIERTO de la sucursal, si hay (a lo sumo uno: la única parcial de la base). Con `COMPARTIR` o `EXCLUSIVO` toma el bloqueo de la fila hasta el fin de la transacción:
    * es lo que ordena «abrir una mesa» contra «cerrar el servicio».
    */
   abiertoDeLaSucursal(

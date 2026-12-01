@@ -40,7 +40,7 @@ async function cerrar(
   const bloqueado = await tx.servicios.abiertoDeLaSucursal(
     empresaId,
     servicio.sucursalId,
-    "BLOQUEAR",
+    "EXCLUSIVO",
   );
   if (bloqueado === null || bloqueado.id !== servicio.id) {
     return ok({ servicioId: servicio.id, yaCerrado: true });
