@@ -20,7 +20,10 @@ export type TxDeConsultasDeVentas = LecturasDeCatalogo &
     lecturasDeVentas: LecturasDeVentas;
     cuentas: Pick<RepositorioDeCuentas, "obtener" | "lineasDeCuenta">;
     /** El servicio abierto de la sucursal (0119). */
-    servicios: Pick<RepositorioDeServicios, "abiertoDeLaSucursal">;
+    servicios: Pick<
+      RepositorioDeServicios,
+      "abiertoDeLaSucursal" | "obtener" | "listar" | "ticketsDelServicio" | "totalCobrado"
+    >;
     /** El puntero ticket → comprobante (E1, 0029): qué tickets ya tienen documento. */
     documentos: Pick<RepositorioDeDocumentos, "vigentesDe">;
     /** Solo para mostrar el nombre del cliente cargado al ticket (`nombresParaMostrar`). */

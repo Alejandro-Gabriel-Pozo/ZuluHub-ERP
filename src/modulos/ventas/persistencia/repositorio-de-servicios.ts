@@ -33,6 +33,23 @@ export type AltaDeServicio = Readonly<{
   abiertoEn: Date;
 }>;
 
+/** Dónde se quedó la lista de servicios: el último que se vio. */
+export type CursorDeServicios = Readonly<{ abiertoEn: string; id: string }>;
+/** Dónde se quedó la lista de tickets del servicio: el último que se vio. */
+export type CursorDeTicketsDelServicio = Readonly<{ emitidoEn: string; id: string }>;
+
+/** Un ticket de un servicio, con lo que muestra el detalle. */
+export type TicketDelServicio = Readonly<{
+  ticketId: string;
+  numero: number;
+  estado: string;
+  /** El total del ejemplar vigente (0 si el ticket está anulado). */
+  totalVigente: string;
+  /** Lo cobrado de verdad: la suma de las aplicaciones de cobro de su cobranza. */
+  totalCobrado: string;
+  emitidoEn: Date;
+}>;
+
 /** Una cuenta con ancla (una mesa, una parte de una mesa dividida) todavía ABIERTA: lo que impide cerrar el servicio. */
 export type CuentaConAnclaAbierta = Readonly<{
   cuentaId: string;
@@ -69,6 +86,28 @@ export interface RepositorioDeServicios {
   insertar(empresa: EmpresaId, alta: AltaDeServicio): Promise<void>;
   /** `UPDATE … WHERE estado = 'ABIERTO'`: `true` si lo cerró, `false` si ya estaba cerrado (o no existe). */
   cerrar(empresa: EmpresaId, id: string, persona: PersonaId, ahora: Date): Promise<boolean>;
+  /**
+   * Los servicios de la sucursal, el más reciente primero, hasta `limite` (paginados por cursor: `despuesDe` es el último que se vio). El orden es `(abierto_en, id)` descendente, que no
+   * cambia aunque se abran servicios nuevos mientras se pagina.
+   */
+  listar(
+    empresa: EmpresaId,
+    sucursal: SucursalId,
+    despuesDe: CursorDeServicios | null,
+    limite: number,
+  ): Promise<readonly Servicio[]>;
+  /** Los tickets de un servicio, el más reciente primero, hasta `limite` (por cursor `(emitido_en, id)`). */
+  ticketsDelServicio(
+    empresa: EmpresaId,
+    servicioId: string,
+    despuesDe: CursorDeTicketsDelServicio | null,
+    limite: number,
+  ): Promise<readonly TicketDelServicio[]>;
+  /**
+   * El total cobrado del servicio: la suma de lo cobrado de los tickets que NO están anulados. NO descuenta devoluciones (dueño, 30/11/2026): una devolución es un movimiento de dinero aparte.
+   * Cada importe es un decimal exacto (`numeric`); la suma sale de la base y viaja como texto.
+   */
+  totalCobrado(empresa: EmpresaId, servicioId: string): Promise<string>;
   /** Las cuentas ABIERTAS con ancla de la sucursal, por orden de apertura (la lista de mesas que impide cerrar). */
   cuentasConAnclaAbiertas(
     empresa: EmpresaId,
@@ -181,6 +220,59 @@ export function crearRepositorioDeServicios(db: Kysely<VentasDb>): RepositorioDe
         .returning("id")
         .executeTakeFirst();
       return fila !== undefined;
+    },
+
+    async listar(empresa, sucursal, despuesDe, limite) {
+      let consulta = seleccionar()
+        .where("empresa_id", "=", empresa)
+        .where("sucursal_id", "=", sucursal);
+      if (despuesDe !== null) {
+        consulta = consulta.where(
+          sql<boolean>`(abierto_en, id) < (${despuesDe.abiertoEn}::timestamptz, ${despuesDe.id}::uuid)`,
+        );
+      }
+      const filas = await consulta
+        .orderBy("abierto_en", "desc")
+        .orderBy("id", "desc")
+        .limit(limite)
+        .execute();
+      return filas.map(aServicio);
+    },
+
+    async ticketsDelServicio(empresa, servicioId, despuesDe, limite) {
+      if (!esUuid(servicioId)) return [];
+      const filas = await sql<Record<string, unknown>>`
+        select t.id, t.numero, t.estado, t.emitido_en,
+               (case when t.estado = 'ANULADO' then 0::numeric(18,2) else ev.total end)::text as total_vigente,
+               coalesce((select sum(a.importe) from aplicacion_de_cobro a where a.empresa_id = t.empresa_id and a.cobranza_id = c.id), 0::numeric(18,2))::text as total_cobrado
+          from ticket t
+          join ticket_ejemplar ev on ev.empresa_id = t.empresa_id and ev.ticket_id = t.id and ev.numero_de_ejemplar = t.ejemplar_vigente
+          left join cobranza_de_ticket c on c.empresa_id = t.empresa_id and c.ticket_id = t.id
+         where t.empresa_id = ${empresa} and t.servicio_id = ${servicioId}
+           ${despuesDe === null ? sql`` : sql`and (t.emitido_en, t.id) < (${despuesDe.emitidoEn}::timestamptz, ${despuesDe.id}::uuid)`}
+         order by t.emitido_en desc, t.id desc
+         limit ${limite}`.execute(db);
+      return filas.rows.map((f) => ({
+        ticketId: String(f["id"]),
+        numero: Number(f["numero"]),
+        estado: String(f["estado"]),
+        totalVigente: String(f["total_vigente"]),
+        totalCobrado: String(f["total_cobrado"]),
+        emitidoEn: f["emitido_en"] as Date,
+      }));
+    },
+
+    async totalCobrado(empresa, servicioId) {
+      if (!esUuid(servicioId)) return "0.00";
+      const fila = await sql<{ total: string }>`
+        select coalesce(sum(a.importe), 0::numeric(18,2))::text as total
+          from ticket t
+          join cobranza_de_ticket c on c.empresa_id = t.empresa_id and c.ticket_id = t.id
+          join aplicacion_de_cobro a on a.empresa_id = c.empresa_id and a.cobranza_id = c.id
+         where t.empresa_id = ${empresa} and t.servicio_id = ${servicioId} and t.estado <> 'ANULADO'`.execute(
+        db,
+      );
+      return fila.rows[0]?.total ?? "0.00";
     },
 
     async cuentasConAnclaAbiertas(empresa, sucursal) {

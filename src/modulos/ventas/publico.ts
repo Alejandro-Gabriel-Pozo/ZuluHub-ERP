@@ -20,11 +20,21 @@ export {
 } from "./casos-de-uso/abrir-cuenta";
 export type { EntradaDeAbrirServicio, SalidaDeAbrirServicio } from "./casos-de-uso/abrir-servicio";
 export {
-  crearServicioAbierto,
-  DECLARACIONES_DE_SERVICIO_ABIERTO,
-  type ErrorDeServicioAbierto,
+  crearConsultasDeServicio,
+  DECLARACIONES_DE_CONSULTAS_DE_SERVICIO,
+  MAXIMO_POR_PAGINA_DE_SERVICIOS,
+  SERVICIOS_POR_PAGINA,
+  type DetalleDelServicio,
+  type ErrorDeConsultaDeServicio,
+  type PaginaDeServicios,
   type ServicioAbierto,
-} from "./consultas/servicio-abierto";
+  type ServicioDeLaLista,
+  type TicketDelDetalle,
+} from "./consultas/servicios";
+export type {
+  CursorDeServicios,
+  CursorDeTicketsDelServicio,
+} from "./persistencia/repositorio-de-servicios";
 export type {
   EntradaDeCerrarServicio,
   SalidaDeCerrarServicio,

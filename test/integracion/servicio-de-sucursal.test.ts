@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
-import { crearServicioAbierto } from "../../src/modulos/ventas/publico";
+import { crearConsultasDeServicio } from "../../src/modulos/ventas/publico";
 import { montarSalon, type MundoDeSalon } from "./salon-apoyo";
 import { nuevoId, valorDe, type EscenarioDeVentas } from "./ventas-apoyo";
 
@@ -56,7 +56,7 @@ describe.skipIf(base === null)("servicio de la sucursal", () => {
     sucursal: string = e.sucursal,
     contexto = e.gerente,
   ) =>
-    crearServicioAbierto({
+    crearConsultasDeServicio({
       transacciones: m.entorno,
       reglas: m.reglas,
     }).servicioAbierto(contexto, { sucursalId: sucursal });

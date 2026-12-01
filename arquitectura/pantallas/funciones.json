@@ -2129,12 +2129,6 @@
       "vence": "2027-02-26",
       "legada": true
     },
-    "ventas.servicioAbierto": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "SRV-1 (SAL-SRV): la lectura del servicio abierto de la sucursal; la consume la franja abrir/cerrar de SRV-2.",
-      "tramo": "SRV-2: franja abrir/cerrar en venta rápida y salón, y pantallas Servicios (lista y detalle).",
-      "vence": "2027-02-26"
-    },
     "ventas.ticketParaFacturar": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/facturacion/comprobantes/emitir/venta/[ticketId]"

@@ -47,7 +47,7 @@ import {
 } from "../../src/modulos/caja/publico";
 import {
   DECLARACIONES_DE_CONSULTAS_DE_VENTAS,
-  DECLARACIONES_DE_SERVICIO_ABIERTO,
+  DECLARACIONES_DE_CONSULTAS_DE_SERVICIO,
   DECLARACIONES_DE_VENTAS,
 } from "../../src/modulos/ventas/publico";
 import {
@@ -313,11 +313,11 @@ describe("P6: el catálogo REAL cumple los cruces", () => {
     ),
     "modulos/caja": accionesDe(DECLARACIONES_DE_CAJA, DECLARACIONES_DE_CONSULTAS_DE_CAJA),
     "modulos/cierre": accionesDe(DECLARACIONES_DE_CIERRE, DECLARACIONES_DE_CONSULTAS_DE_CIERRE),
-    // «Servicio abierto» (SAL-SRV) es una pieza aparte de las consultas de ventas (su archivo está en el tope de líneas): su acción también cuenta.
+    // Las lecturas del servicio (SAL-SRV) son una pieza aparte de las consultas de ventas (su archivo está en el tope de líneas): su acción también cuenta.
     "modulos/ventas": accionesDe(
       DECLARACIONES_DE_VENTAS,
       DECLARACIONES_DE_CONSULTAS_DE_VENTAS,
-      DECLARACIONES_DE_SERVICIO_ABIERTO,
+      DECLARACIONES_DE_CONSULTAS_DE_SERVICIO,
     ),
     "modulos/stock": accionesDe(DECLARACIONES_DE_STOCK, DECLARACIONES_DE_CONSULTAS_DE_STOCK),
     "modulos/produccion": accionesDe(
