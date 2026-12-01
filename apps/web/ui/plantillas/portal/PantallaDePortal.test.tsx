@@ -88,7 +88,9 @@ describe("PantallaDePortal", () => {
     await expect
       .element(page.getByLabelText("Nombre de la empresa"))
       .toHaveValue("Nuestros locales");
-    await expect.element(page.getByLabelText("Texto debajo del nombre")).toHaveValue("Elegí dónde ir");
+    await expect
+      .element(page.getByLabelText("Texto debajo del nombre"))
+      .toHaveValue("Elegí dónde ir");
     await expect.element(page.getByLabelText("Encabezado")).toBeVisible();
     await expect.element(page.getByLabelText("Página")).toBeVisible();
     await expect.element(page.getByLabelText("Detrás de la imagen")).toBeVisible();

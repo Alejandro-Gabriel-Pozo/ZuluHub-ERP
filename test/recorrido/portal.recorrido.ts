@@ -80,9 +80,7 @@ describe.skipIf(base === null)("recorrido del portal de la empresa", () => {
 
       await pagina.reload();
       await pagina.getByLabel("Nombre de la empresa").waitFor();
-      expect(await pagina.getByLabel("Nombre de la empresa").inputValue()).toBe(
-        "Nuestros locales",
-      );
+      expect(await pagina.getByLabel("Nombre de la empresa").inputValue()).toBe("Nuestros locales");
       expect(await pagina.getByLabel("Texto debajo del nombre", { exact: true }).inputValue()).toBe(
         "Elegí dónde ir",
       );
