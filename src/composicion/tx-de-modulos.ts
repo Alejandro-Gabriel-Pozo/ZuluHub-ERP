@@ -7,6 +7,11 @@ import {
   type RepositorioDeRoles,
 } from "../modulos/identidad/publico";
 import { crearRepositoriosDeComandas } from "../modulos/comandas/publico";
+import {
+  crearRepositorioDePortales,
+  type PortalDb,
+  type RepositorioDePortales,
+} from "../modulos/portal/publico";
 import { crearRepositoriosDeSalon } from "../modulos/salon/publico";
 import {
   crearRepositoriosDeClientes,
@@ -46,7 +51,9 @@ export type PiezasDeModulosEnTx = ReturnType<typeof crearRepositoriosDeCatalogo>
   /** El libro de saldos (L1: compras asienta el cargo de la factura en su transacción): sus repositorios; la auditoría ya la trae la `Tx` base. */
   Pick<ReturnType<typeof armarTxDeSaldos>, "asientos" | "imputaciones" | "saldos"> &
   /** El host activo propio de la empresa por superficie (dominio propio): solo lectura; la base deja ver únicamente lo activo de la empresa del contexto (0095). */
-  Readonly<{ hostsPropios: LecturaDeHostsPropios }>;
+  Readonly<{ hostsPropios: LecturaDeHostsPropios }> &
+  /** El portal de la vidriera de la empresa (0078): lo usan su caso de uso de guardar y su consulta, sobre la misma conexión (la cuenta de la imagen se anota en esa misma transacción). */
+  Readonly<{ portales: RepositorioDePortales }>;
 
 export function armarPiezasDeModulosEnTx(
   db: Parameters<ConfiguracionDeTransacciones<unknown>["armar"]>[0],
@@ -65,6 +72,7 @@ export function armarPiezasDeModulosEnTx(
     ...armarAnonimizacionDePartesEnTx(db),
     ...piezasDelLibro(db),
     hostsPropios: crearLecturaDeHostsPropios(db.withTables<HostsPropiosDb>()),
+    portales: crearRepositorioDePortales(db.withTables<PortalDb>()),
   };
 }
 

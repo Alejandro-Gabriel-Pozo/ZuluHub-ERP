@@ -14,6 +14,7 @@ import {
   iniciarElCierreDeCaja,
   registrarElAjuste,
   registrarElMovimiento,
+  registrarLaSalidaDeDinero,
   type DependenciasDeSesionDeCajaWeb,
 } from "../../../src/composicion/sesion-de-caja-web";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
@@ -83,4 +84,8 @@ export function registrarElAjusteDeCaja(pedido: unknown) {
 
 export function anularElMovimientoDeCaja(pedido: unknown) {
   return conLaEmpresa((contexto) => anularElMovimiento(dependencias, contexto, pedido));
+}
+
+export function registrarLaSalidaDeDineroDeCaja(pedido: unknown) {
+  return conLaEmpresa((contexto) => registrarLaSalidaDeDinero(dependencias, contexto, pedido));
 }

@@ -87,6 +87,15 @@ export interface RepositorioDeMovimientosDeDinero {
   ): Promise<MovimientoDeDineroGuardado | null>;
   /** Las líneas (actos) de un pedido de devolución, por orden de registro. Vacío si no existe en la empresa. Solo lectura. */
   deLaDevolucion(empresa: EmpresaId, devolucionId: string): Promise<MovimientoDeDineroGuardado[]>;
+  /**
+   * Todas las líneas de devolución que citan un origen (una cobranza), vigentes y anuladas, por orden de registro. `anulada`: su egreso tiene una anulación espejo (la misma regla
+   * que el tope de la base). Solo lectura, con la empresa en el filtro.
+   */
+  deDevolucionesDeOrigen(
+    empresa: EmpresaId,
+    tipo: OrigenDevoluble,
+    id: string,
+  ): Promise<Array<MovimientoDeDineroGuardado & Readonly<{ anulada: boolean }>>>;
   /** Lo ya devuelto de una cobranza: Σ de sus devoluciones vigentes (las que no tienen su egreso anulado). */
   devueltoDeOrigen(empresa: EmpresaId, tipo: OrigenDevoluble, id: string): Promise<Importe>;
   /** Lo que queda por devolver de un origen (una entrada de dinero o una cobranza de ticket): la función de la base, la regla única del tope. */
@@ -284,6 +293,33 @@ export function crearRepositorioDeMovimientosDeDinero(
         .orderBy("d.id")
         .execute();
       return filas.map(aGuardado);
+    },
+
+    async deDevolucionesDeOrigen(empresa, tipo, id) {
+      if (!esUuid(id)) return [];
+      const filas = await db
+        .selectFrom("movimiento_de_dinero as d")
+        .select(columnas)
+        .select((eb) =>
+          eb
+            .exists(
+              eb
+                .selectFrom("movimiento_caja as a")
+                .select("a.id")
+                .whereRef("a.empresa_id", "=", "d.empresa_id")
+                .whereRef("a.anula_a", "=", "d.movimiento_id")
+                .where("a.clase", "=", "ANULACION"),
+            )
+            .as("anulada"),
+        )
+        .where("d.empresa_id", "=", empresa)
+        .where("d.devuelve_origen_tipo", "=", tipo)
+        .where("d.devuelve_origen_id", "=", id)
+        .where("d.devolucion_id", "is not", null)
+        .orderBy("d.registrado_en")
+        .orderBy("d.id")
+        .execute();
+      return filas.map((f) => ({ ...aGuardado(f), anulada: f.anulada === true }));
     },
 
     async devueltoDeOrigen(empresa, tipo, id) {

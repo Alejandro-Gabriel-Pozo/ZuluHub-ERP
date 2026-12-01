@@ -3,6 +3,7 @@ import { DATOS_DE_CAJA } from "./registro-de-caja";
 import { DATOS_DE_CIERRE } from "./registro-de-cierre";
 import { DATOS_DE_CLIENTES } from "./registro-de-clientes";
 import { DATOS_DE_CARTA } from "./registro-de-carta";
+import { DATOS_DE_PORTAL } from "./registro-de-portal";
 import { DATOS_DE_COMANDAS } from "./registro-de-comandas";
 import { DATOS_DE_COMPRAS } from "./registro-de-compras";
 import { DATOS_DE_COMPRAS_FACTURA_Y_PAGO } from "./registro-de-compras-factura-y-pago";
@@ -57,6 +58,7 @@ export const FRAGMENTOS_DEL_REGISTRO = {
   cierre: DATOS_DE_CIERRE,
   clientes: DATOS_DE_CLIENTES,
   carta: DATOS_DE_CARTA,
+  portal: DATOS_DE_PORTAL,
   comandas: DATOS_DE_COMANDAS,
   compras: DATOS_DE_COMPRAS,
   "compras-factura-y-pago": DATOS_DE_COMPRAS_FACTURA_Y_PAGO,
@@ -84,6 +86,7 @@ export const REGISTRO_DE_DATOS = {
   ...DATOS_DE_CIERRE,
   ...DATOS_DE_CLIENTES,
   ...DATOS_DE_CARTA,
+  ...DATOS_DE_PORTAL,
   ...DATOS_DE_COMANDAS,
   ...DATOS_DE_COMPRAS,
   ...DATOS_DE_COMPRAS_FACTURA_Y_PAGO,

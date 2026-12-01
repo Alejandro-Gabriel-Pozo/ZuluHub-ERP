@@ -8,11 +8,14 @@ import {
 import type { MotivoDeRechazo } from "../capacidades/permisos/guard";
 import type {
   ErrorAlAbrirSesion,
+  ErrorAlAnularDevolucion,
   ErrorAlAnularMovimientoDeCaja,
   ErrorAlCancelarCierre,
   ErrorAlCerrarSesion,
+  ErrorAlConsultarCobrosDevolubles,
   ErrorAlConsultarElEstadoDeLaCaja,
   ErrorAlConsultarOpcionesDeApertura,
+  ErrorAlDevolverDinero,
   ErrorAlIniciarCierre,
   ErrorAlListarMovimientos,
   ErrorAlPrepararCierre,
@@ -71,6 +74,9 @@ type ErrorDeCaja =
   | ErrorAlRegistrarMovimientoManual
   | ErrorAlRegistrarAjuste
   | ErrorAlAnularMovimientoDeCaja
+  | ErrorAlDevolverDinero
+  | ErrorAlAnularDevolucion
+  | ErrorAlConsultarCobrosDevolubles
   | ErrorAlConsultarElEstadoDeLaCaja
   | ErrorAlVerLaUltimaSesion
   | ErrorAlConsultarOpcionesDeApertura
@@ -139,6 +145,17 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCaja | Codigo
   CUENTA_DE_COBRO_INCOMPATIBLE: "CAJA_ACCION_NO_PERMITIDA",
   CURSOR_INVALIDO: "CAJA_ACCION_NO_PERMITIDA",
   LIMITE_INVALIDO: "CAJA_ACCION_NO_PERMITIDA",
+  // Devolver lo cobrado de un ticket y anular la devolución (hoja de la ficha del ticket): sin texto aprobado propio, todos el genérico.
+  LINEAS_INVALIDAS: "CAJA_ACCION_NO_PERMITIDA",
+  LINEA_REPETIDA: "CAJA_ACCION_NO_PERMITIDA",
+  DEVOLUCION_SUPERA_LO_COBRADO: "CAJA_ACCION_NO_PERMITIDA",
+  CAJA_DE_OTRA_SUCURSAL: "CAJA_ACCION_NO_PERMITIDA",
+  COBRANZA_NO_ENCONTRADA: "CAJA_ACCION_NO_PERMITIDA",
+  COBRANZA_DE_OTRA_SUCURSAL: "CAJA_ACCION_NO_PERMITIDA",
+  SIN_COBRO_PARA_DEVOLVER: "CAJA_ACCION_NO_PERMITIDA",
+  DEVOLUCION_NO_ENCONTRADA: "CAJA_ACCION_NO_PERMITIDA",
+  DEVOLUCION_YA_ANULADA: "CAJA_ACCION_NO_PERMITIDA",
+  MEDIO_NO_ADMITIDO: "CAJA_ACCION_NO_PERMITIDA",
 };
 
 /** Los errores con forma de objeto que son del negocio y no tienen texto propio: el dato que el medio no admite, los límites del plan (la caja de más) y los de la operación de la caja. Todos, el genérico. */

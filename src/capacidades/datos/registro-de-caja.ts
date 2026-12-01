@@ -44,6 +44,14 @@ const MOSTRADOR_PROPOSITO = (para: string): Proposito => ({
   fuente:
     "Pedernal-docs/11-especificaciones/e3-caja-y-cobros-especificacion.md §3.2 y §3.9, la maqueta aprobada `caja.html` (carpeta de prototipos de Pedernal-docs 10-ux-ui) y 11-especificaciones/decisiones-del-dueno-2026-11.md (filas del 15/11/2026: textos aceptados por el dueño y delegación de las filas 173 y 174)",
 });
+const HOJA_DE_DEVOLVER = "apps/web/ui/plantillas/tickets-del-dia/HojaDeDevolver.cliente.tsx";
+const HOJA_DE_ANULAR_DEVOLUCION =
+  "apps/web/ui/plantillas/tickets-del-dia/HojaDeAnularDevolucion.cliente.tsx";
+const DEVOLUCION_PROPOSITO = (para: string): Proposito => ({
+  para,
+  fuente:
+    "Pedernal-docs/11-especificaciones/escaleras/b-caja-cobros-y-correcciones.md §3.2 (escalera «devolver dinero», D2) y 11-especificaciones/caja-y-cobros.md (devoluciones.registrar: gerente y administrador); la hoja en la ficha del ticket es el SUPUESTO (DEC-VEN-005) de Padre del 30/11/2026",
+});
 const MEDIOS_PROPOSITO_TIPO: Proposito = {
   para: "Tipo de un medio de pago, de una lista cerrada, al agregarlo (pantalla «Medios de pago»); no se cambia después.",
   fuente:
@@ -59,6 +67,15 @@ const COBRO_PROPOSITO = (para: string): Proposito => ({
   para,
   fuente:
     "Pedernal-docs/11-especificaciones/conceptos/pantalla-cobrar.md §2 y servidor-del-mostrador-minimo.md §7; la maqueta de venta rápida `venta-rapida-v4.html` (zona cobro, carpeta de prototipos de Pedernal-docs 10-ux-ui); fila 247 (punto 1) de 11-especificaciones/decisiones-del-dueno-2026-11.md",
+});
+
+/** La pantalla «Salida de dinero» (maqueta M2 `salida-de-dinero.html`, decisiones del 18/11 y 26/11/2026 sobre el acto de ingreso y salida de dinero): sus campos y los de su hoja «Anular». */
+const SALIDA = "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx";
+const ANULAR_SALIDA = "apps/web/ui/plantillas/caja/HojaDeAnularLaSalida.cliente.tsx";
+const SALIDA_PROPOSITO = (para: string): Proposito => ({
+  para,
+  fuente:
+    "Pedernal-docs 10-ux-ui, maqueta salida-de-dinero.html (M2) y 11-especificaciones/briefs/ventas/DISENO-ingreso-y-salida-de-dinero-y-cobro-en-partes.md",
 });
 
 export const DATOS_DE_CAJA = {
@@ -231,6 +248,97 @@ export const DATOS_DE_CAJA = {
     ],
     consumidores: [COBRO_FILA, COBRAR_A_CUENTA, MODAL_DE_CORREGIR_MEDIO],
     ponerPor: ["tickets.cobrar", "cobros.corregir_medio"],
+    requiere: REQUIERE_CAJA,
+  },
+  // Pantalla «Salida de dinero»: el importe se tipea sin signo y viaja como texto decimal (el servidor pone el signo negativo); categoría, tercero, referencia y motivo los valida el dominio una vez.
+  "categoria-de-salida-de-dinero": {
+    ficha: "src/modulos/caja/dominio/movimiento-de-dinero.ts",
+    propositos: [
+      SALIDA_PROPOSITO(
+        "Categoría de una salida de dinero, de una lista cerrada (retiro del dueño, gasto menor, adelanto de sueldo, propina entregada, otro); la devolución de un cobro no se elige acá.",
+      ),
+    ],
+    consumidores: [SALIDA],
+    ponerPor: ["movimientos_caja.registrar_manual", "salidas_de_dinero.registrar"],
+    requiere: REQUIERE_CAJA,
+  },
+  "importe-de-salida-de-dinero": {
+    ficha: "src/modulos/caja/dominio/importes.ts",
+    propositos: [
+      SALIDA_PROPOSITO(
+        "Importe en pesos, positivo, de una salida de dinero de la caja; el servidor lo guarda como egreso (signo negativo).",
+      ),
+    ],
+    consumidores: [SALIDA],
+    ponerPor: ["movimientos_caja.registrar_manual", "salidas_de_dinero.registrar"],
+    requiere: REQUIERE_CAJA,
+  },
+  "motivo-de-salida-de-dinero": {
+    ficha: "src/modulos/caja/dominio/texto.ts",
+    propositos: [
+      SALIDA_PROPOSITO(
+        "Motivo, obligatorio, de una salida de dinero de la caja; en la categoría «otro» lo escribe la persona.",
+      ),
+    ],
+    consumidores: [SALIDA],
+    ponerPor: ["movimientos_caja.registrar_manual", "salidas_de_dinero.registrar"],
+    requiere: REQUIERE_CAJA,
+  },
+  "quien-recibio-la-salida-de-dinero": {
+    ficha: "src/modulos/caja/dominio/movimiento-de-dinero.ts",
+    propositos: [
+      SALIDA_PROPOSITO(
+        "Nombre escrito de quien recibió el dinero de una salida; opcional (sin dato se registra igual y queda «sin identificar»; el retiro del dueño no lo pide).",
+      ),
+    ],
+    consumidores: [SALIDA],
+    ponerPor: ["movimientos_caja.registrar_manual", "salidas_de_dinero.registrar"],
+    requiere: REQUIERE_CAJA,
+  },
+  "referencia-de-salida-de-dinero": {
+    ficha: "src/modulos/caja/dominio/movimiento-de-dinero.ts",
+    propositos: [
+      SALIDA_PROPOSITO(
+        "Referencia, opcional, de una salida de dinero (por ejemplo, el número de un comprobante).",
+      ),
+    ],
+    consumidores: [SALIDA],
+    ponerPor: ["movimientos_caja.registrar_manual", "salidas_de_dinero.registrar"],
+    requiere: REQUIERE_CAJA,
+  },
+  "motivo-de-anulacion-de-movimiento-de-caja": {
+    ficha: "src/modulos/caja/dominio/texto.ts",
+    propositos: [
+      SALIDA_PROPOSITO(
+        "Motivo, obligatorio, al anular un movimiento de dinero de la caja (registro espejo, el mismo día): nada se borra.",
+      ),
+    ],
+    consumidores: [ANULAR_SALIDA],
+    ponerPor: ["movimientos_caja.anular", "movimientos_caja.anular_de_otros"],
+    requiere: REQUIERE_CAJA,
+  },
+  // La hoja «Devolver» de la ficha del ticket y la de anular una devolución (SUPUESTO (DEC-VEN-005) de Padre del 30/11/2026: devolver lo cobrado de un ticket por el medio con que se cobró). El importe
+  // se tipea sin signo (`CampoImporte`), uno por medio cobrado, y viaja como texto decimal; el tope por cobranza, el efectivo que no alcanza y el motivo los decide el dominio de caja y la base.
+  "importe-de-devolucion": {
+    ficha: "src/modulos/caja/dominio/importes.ts",
+    propositos: [
+      DEVOLUCION_PROPOSITO(
+        "Importe en pesos que se devuelve por cada medio con que se cobró un ticket, en la hoja «Devolver» de su ficha; vacío es «no se devuelve nada por ese medio».",
+      ),
+    ],
+    consumidores: [HOJA_DE_DEVOLVER],
+    ponerPor: ["devoluciones.registrar"],
+    requiere: REQUIERE_CAJA,
+  },
+  "motivo-de-devolucion": {
+    ficha: "src/modulos/caja/dominio/texto.ts",
+    propositos: [
+      DEVOLUCION_PROPOSITO(
+        "Motivo, obligatorio, con el que se devuelve lo cobrado de un ticket o se anula esa devolución, en las hojas «Devolver» y «Anular» de su ficha; queda en el movimiento y en la auditoría.",
+      ),
+    ],
+    consumidores: [HOJA_DE_DEVOLVER, HOJA_DE_ANULAR_DEVOLUCION],
+    ponerPor: ["devoluciones.registrar"],
     requiere: REQUIERE_CAJA,
   },
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;

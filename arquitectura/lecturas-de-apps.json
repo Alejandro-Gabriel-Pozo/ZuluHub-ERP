@@ -52,6 +52,12 @@
     "apps/plataforma/pantallas/*",
     "apps/plataforma/logica/*"
   ],
+  "test/web/ficha-de-salida-de-dinero.test.ts": [
+    "apps/web/app/s/app/(operacion)/caja/salida-de-dinero/page.tsx",
+    "apps/web/app/s/app/acciones-de-sesion-de-caja.ts",
+    "apps/web/servidor/sesion-de-caja.ts",
+    "apps/web/ui/plantillas/caja/*"
+  ],
   "test/web/ficha-de-caja.test.ts": [
     "apps/web/app/s/app/(operacion)/caja/page.tsx",
     "apps/web/ui/plantillas/caja/*"
@@ -73,6 +79,10 @@
   "test/web/ficha-de-cuentas-de-fotos.test.ts": [
     "apps/web/app/s/app/(operacion)/catalogo/carta-en-linea/cuentas-de-fotos/**",
     "apps/web/ui/plantillas/carta/*"
+  ],
+  "test/web/ficha-del-portal.test.ts": [
+    "apps/web/app/s/app/(operacion)/catalogo/portal/page.tsx",
+    "apps/web/ui/plantillas/portal/*"
   ],
   "test/web/ficha-de-depositos.test.ts": [
     "apps/web/app/s/app/(operacion)/stock/depositos/**",

@@ -8,6 +8,12 @@ const USO_DE_TEXTOS_DE_COBRAR = {
   nombre: "textosDeCobrar",
 } as const;
 const FUENTE_DE_COBRAR_COMO_LA_MAQUETA = { decision: "DEC-0769" } as const;
+const USO_DE_TEXTOS_DE_TICKETS_DEL_DIA = {
+  como: "FUNCION",
+  archivo: "apps/web/ui/plantillas/tickets-del-dia/textos-de-tickets-del-dia.ts",
+  nombre: "textosDeTicketsDelDia",
+} as const;
+const FUENTE_DE_DEVOLVER_EN_LA_FICHA = { decision: "DEC-VEN-005" } as const;
 
 export const TEXTOS_DE_VENTAS = {
   // El genérico aprobado por el dueño el 30/10/2026 («Interfaz sobria»: mensaje genérico antes que uno por acción; `CLAUDE.md`); el mismo texto ya aprobado de `caja.error.accion_no_permitida`
@@ -161,6 +167,18 @@ export const TEXTOS_DE_VENTAS = {
   "ventas.ticket.estado.por_cobrar": { porDefecto: "Por cobrar" },
   "ventas.ticket.estado.cobrado_y_facturado": { porDefecto: "Cobrado y facturado" },
   "ventas.ticket.cobros": { porDefecto: "Cobros" },
+  // Devolver lo cobrado de un ticket desde su ficha (SUPUESTO (DEC-VEN-005) de Padre del 30/11/2026; la maqueta M3 es de otra cosa). «Devolver» figura «A CONFIRMAR» en M3 y «Devoluciones» es la sección de la ficha:
+  // los dos esperan la aceptación del orquestador por delegación (filas 173 y 174). El motivo, «Cancelar», «Anular», «Anulado» y el genérico reusan las claves aprobadas.
+  "ventas.ticket.devolver": {
+    porDefecto: "Devolver",
+    usos: [USO_DE_TEXTOS_DE_TICKETS_DEL_DIA],
+    fuente: FUENTE_DE_DEVOLVER_EN_LA_FICHA,
+  },
+  "ventas.ticket.devoluciones": {
+    porDefecto: "Devoluciones",
+    usos: [USO_DE_TEXTOS_DE_TICKETS_DEL_DIA],
+    fuente: FUENTE_DE_DEVOLVER_EN_LA_FICHA,
+  },
   "ventas.error.ticket_con_factura_vigente": {
     porDefecto: "Primero acreditá la factura con una nota de crédito",
   },

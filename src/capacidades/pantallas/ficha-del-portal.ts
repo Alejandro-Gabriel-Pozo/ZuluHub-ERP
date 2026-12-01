@@ -1,0 +1,97 @@
+import type { FichaDePantalla } from "./ficha-de-mesas";
+
+/**
+ * LA FICHA DE LA PANTALLA «PORTAL» (portal de la vidriera, 0078; DDD:174: toda pantalla tiene su ficha). Una ruta, `/catalogo/portal`, de la EMPRESA (no de una sucursal): el aspecto del portal (variante A o B, línea
+ * y título, tres colores, logo y, con la B, la imagen por dirección externa). Misma forma que `ficha-de-cuentas-de-fotos.ts` y la comprueba `test/web/ficha-del-portal.test.ts` contra el catálogo de textos y
+ * el de permisos. No crea acciones ni permisos: declara los que ya existen (`vidrieras.ver` para ver, `vidrieras.administrar_portal` para guardar: gerente y administrador).
+ *
+ * Qué se ve sin permiso de guardar: el formulario con todo apagado y «Guardar» apagado (la consulta de ver pide `vidrieras.ver`, la de los tres roles). Todo rechazo (versión vieja, dato inválido, falta de permiso)
+ * sale con el genérico aprobado («Esta acción no está permitida»).
+ *
+ * SUPUESTOS (DEC-CAT-008; el orquestador los acepta por delegación; se revierten cambiando lo dicho):
+ *  1. La ruta es propia, hermana de «Carta en línea», CON entrada en el menú (la regla de pantalla exige fila o enlace): grupo «Carta», módulo `vidriera` y perilla `vidriera_por_qr`, la que gobierna si el portal se sirve (0083).
+ *  2. Esta primera entrega trae el aspecto (variante, línea, título, colores, logo, imagen). Las tarjetas (variante A) y las zonas (variante B), y la vista previa, llegan con E-2; el QR, con E-4.
+ *  3. Las pestañas «Colores» y «Modelo» de la maqueta se muestran como grupos del mismo formulario (sin navegación interna) hasta que E-2 sume la vista previa.
+ * Previene: un botón o un texto que nadie aprobó, y una acción de permiso que se mueve sin que la ficha lo note.
+ */
+
+const DE_LA_MAQUETA = {
+  decidio:
+    "el dueño, maqueta portal-de-la-empresa.html (aprobada) y pedido del 12/11/2026; por delegación (fila 173) el orquestador acepta el inventario de textos (DEC-CAT-008)",
+  donde:
+    "Pedernal-docs 10-ux-ui, maqueta portal-de-la-empresa.html y carta-libro.html; arquitectura/decisiones/registro/DEC-CAT-008.json",
+} as const;
+const YA_APROBADO = {
+  decidio:
+    "el dueño, 09/11/2026 y 15/11/2026 (maquetas carta.html y productos.html aprobadas, fila 171); por delegación (fila 173) el orquestador acepta los textos ya aprobados",
+  donde:
+    "Pedernal-docs 10-ux-ui, maquetas carta.html y productos.html; catálogo de textos: `catalogo.carta.*` y `catalogo.accion.guardar`",
+} as const;
+const USO = "FormularioDePortal.cliente.tsx";
+
+export const FICHA_DEL_PORTAL = {
+  archivos: [
+    "apps/web/app/s/app/(operacion)/catalogo/portal/page.tsx",
+    "apps/web/app/s/app/acciones-de-portal.ts",
+    "apps/web/servidor/portal.ts",
+    "apps/web/ui/plantillas/portal/PantallaDePortal.tsx",
+    "apps/web/ui/plantillas/portal/FormularioDePortal.cliente.tsx",
+    "apps/web/ui/plantillas/portal/modelo-de-portal.ts",
+  ],
+  rutas: ["/catalogo/portal"],
+  titulo: "portal.titulo",
+  acceso: "vidrieras.administrar_portal",
+  botones: [
+    {
+      id: "guardar",
+      texto: "catalogo.accion.guardar",
+      hace: { envia: "vidrieras.administrar_portal" },
+      sinPermiso: "APAGADO",
+    },
+    {
+      id: "quitar",
+      texto: "catalogo.carta.quitar",
+      hace: { envia: "vidrieras.administrar_portal" },
+      sinPermiso: "APAGADO",
+    },
+    {
+      id: "volver-a-mostrar",
+      texto: "portal.mostrar",
+      hace: { envia: "vidrieras.administrar_portal" },
+      sinPermiso: "APAGADO",
+    },
+  ],
+  estados: { ERROR: "GENERICO", SIN_PERMISO: "GENERICO" },
+  textos: {
+    "portal.titulo": {
+      usos: ["título de la pantalla y leyenda de la variante"],
+      fuente: DE_LA_MAQUETA,
+    },
+    "portal.aspecto": { usos: [USO], fuente: DE_LA_MAQUETA },
+    "portal.mostrar": { usos: [USO], fuente: DE_LA_MAQUETA },
+    "portal.modelo_a": { usos: [USO], fuente: DE_LA_MAQUETA },
+    "portal.modelo_b": { usos: [USO], fuente: DE_LA_MAQUETA },
+    "portal.linea": { usos: [USO], fuente: DE_LA_MAQUETA },
+    "portal.tit": { usos: [USO], fuente: DE_LA_MAQUETA },
+    "portal.enc": { usos: [USO], fuente: DE_LA_MAQUETA },
+    "portal.pag": { usos: [USO], fuente: DE_LA_MAQUETA },
+    "portal.detras": { usos: [USO], fuente: DE_LA_MAQUETA },
+    "catalogo.accion.guardar": { usos: ["botón de guardar"], fuente: YA_APROBADO },
+    "catalogo.carta.quitar": { usos: ["botón de quitar el logo y la imagen"], fuente: YA_APROBADO },
+    "catalogo.carta.colores": { usos: [USO], fuente: YA_APROBADO },
+    "catalogo.carta.usar_empresa": { usos: [USO], fuente: YA_APROBADO },
+    "catalogo.carta.otro_color": { usos: [USO], fuente: YA_APROBADO },
+    "catalogo.carta.color_invalido": { usos: [USO], fuente: YA_APROBADO },
+    "catalogo.carta.contraste_aviso": { usos: [USO], fuente: YA_APROBADO },
+    "catalogo.carta.logo": { usos: [USO], fuente: YA_APROBADO },
+    "catalogo.carta.direccion_de_la_imagen": { usos: [USO], fuente: YA_APROBADO },
+    "catalogo.carta.direccion_no_sirve": { usos: [USO], fuente: YA_APROBADO },
+    "catalogo.carta.paleta_azul": { usos: [USO], fuente: YA_APROBADO },
+    "catalogo.carta.paleta_verde": { usos: [USO], fuente: YA_APROBADO },
+    "catalogo.carta.paleta_bordo": { usos: [USO], fuente: YA_APROBADO },
+    "catalogo.carta.paleta_tostado": { usos: [USO], fuente: YA_APROBADO },
+    "catalogo.carta.paleta_negro": { usos: [USO], fuente: YA_APROBADO },
+    "catalogo.carta.paleta_violeta": { usos: [USO], fuente: YA_APROBADO },
+  },
+  estadoDeLaFicha: "EN_CONSTRUCCION",
+} as const satisfies FichaDePantalla;
