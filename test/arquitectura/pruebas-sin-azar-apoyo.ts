@@ -68,7 +68,7 @@ export function esRamaDeDigitos(rama: string): boolean {
 }
 
 /** ¿Este texto pide solo dígitos y se puede encontrar por azar en un UUID (2 o más)? */
-export const esTextoDeDigitos = (texto: string): boolean => /^\d{2,}$/.test(texto);
+const esTextoDeDigitos = (texto: string): boolean => /^\d{2,}$/.test(texto);
 
 const sinParentesis = (nodo: ts.Expression): ts.Expression =>
   ts.isParenthesizedExpression(nodo) || ts.isAwaitExpression(nodo)
