@@ -1,15 +1,48 @@
-import type {
-  DetalleDelServicioParaLaPantalla,
-  ListaDeServiciosParaLaPantalla,
-  ServicioAbiertoParaLaPantalla,
-} from "../../../../../src/composicion/servicios-web";
-
 /**
  * El modelo de las pantallas del servicio de la sucursal (SAL-SRV): las rutas, el pedido de cada acción y el cursor de las páginas. Puro: sin React ni servidor. La pantalla no valida el negocio (permiso,
- * sucursal, mesas abiertas): lo decide el servidor dentro de su transacción.
+ * sucursal, mesas abiertas): lo decide el servidor dentro de su transacción. Los tipos son lo que entrega `servicios-web.ts` (`ServicioAbiertoParaLaPantalla`, `ListaDeServiciosParaLaPantalla`,
+ * `DetalleDelServicioParaLaPantalla`) escrito acá, sin importarlo: la UI no importa la composición (el compilador comprueba que el servidor los entrega).
  */
-export type { DetalleDelServicioParaLaPantalla, ListaDeServiciosParaLaPantalla };
-export type ServicioAbierto = NonNullable<ServicioAbiertoParaLaPantalla>;
+type Importe = Readonly<{ moneda: string; monto: string }>;
+
+export type ServicioParaLaPantalla = Readonly<{
+  servicioId: string;
+  numero: number;
+  fechaNegocio: string;
+  estado: "ABIERTO" | "CERRADO";
+  abiertoEn: string;
+  /** El correo de quien lo abrió; `null` si no se puede mostrar. */
+  abiertoPor: string | null;
+  cerradoEn: string | null;
+  cerradoPor: string | null;
+}>;
+
+export type ServicioAbierto = Readonly<{
+  servicioId: string;
+  numero: number;
+  fechaNegocio: string;
+  abiertoEn: string;
+  abiertoPor: string | null;
+}>;
+
+export type ListaDeServiciosParaLaPantalla = Readonly<{
+  servicios: readonly ServicioParaLaPantalla[];
+  siguiente: Readonly<{ abiertoEn: string; id: string }> | null;
+}>;
+
+export type DetalleDelServicioParaLaPantalla = Readonly<{
+  servicio: ServicioParaLaPantalla;
+  totalCobrado: Importe;
+  tickets: readonly Readonly<{
+    ticketId: string;
+    numero: number;
+    estado: string;
+    totalVigente: Importe;
+    totalCobrado: Importe;
+    emitidoEn: string;
+  }>[];
+  siguiente: Readonly<{ emitidoEn: string; id: string }> | null;
+}>;
 
 /** La ruta de la lista de servicios (la fila del menú, la ficha y los enlaces la importan de acá). */
 export const RUTA_DE_SERVICIOS = "/ventas/servicios";
