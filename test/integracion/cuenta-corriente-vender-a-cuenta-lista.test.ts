@@ -192,9 +192,10 @@ describe.skipIf(base === null)("cuenta corriente: vender a cuenta, lista y previ
       });
       expect(await constancias()).toBe(antes + 1);
       const filas = await m.auditoria(e.empresa, "CUENTA_CORRIENTE_CONSULTADA_AL_VENDER");
-      const ultima = JSON.stringify(filas[filas.length - 1]?.despues);
-      expect(ultima).toContain(e.sucursal);
-      expect(ultima).not.toMatch(/1000|4000|5000|monto/);
+      // Por CLAVES, no por dígitos en el texto: los ids son UUID al azar y pueden contener «1000» o «5000» (falló en #681). La constancia lleva solo dónde y de quién; nunca un importe.
+      const despues = filas[filas.length - 1]?.despues as Record<string, unknown>;
+      expect(Object.keys(despues).sort()).toEqual(["parteId", "sucursalId"]);
+      expect(despues["sucursalId"]).toBe(e.sucursal);
     });
 
     it("una sucursal fuera del alcance del cajero, de otra empresa o mal escrita, y un cliente ajeno o sin ficha: el MISMO rechazo y sin constancia", async () => {
