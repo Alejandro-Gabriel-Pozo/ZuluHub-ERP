@@ -1,4 +1,5 @@
 import { EnlaceDeAccion } from "../../../componentes/EnlaceDeAccion";
+import { PaginaSiguiente } from "../../../patrones/PaginaSiguiente";
 import type { TextosDeCompras } from "../textos-de-compras";
 import { direccionDeExportar, RUTA_DE_COMPRAS, RUTA_DE_NUEVA_COMPRA } from "../rutas-de-compras";
 import { FormularioDeFiltrosDeCompras } from "./FormularioDeFiltrosDeCompras.cliente";
@@ -65,11 +66,7 @@ export function PantallaDeListaDeCompras({
           </EnlaceDeAccion>
         </div>
       )}
-      {armada.paginaSiguiente === null ? null : (
-        <EnlaceDeAccion href={armada.paginaSiguiente.href} variante="secundaria">
-          {armada.paginaSiguiente.texto}
-        </EnlaceDeAccion>
-      )}
+      <PaginaSiguiente enlace={armada.paginaSiguiente} />
     </div>
   );
 }

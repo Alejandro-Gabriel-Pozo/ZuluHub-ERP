@@ -8,6 +8,9 @@ import { PantallaDeDetalleDeRecepcion } from "./PantallaDeDetalleDeRecepcion";
 import type { FichaDeRecepcionParaLaPantalla } from "./modelo-de-recepciones";
 import { textosDeRecepciones } from "./textos-de-recepciones";
 
+// La hoja de anular vuelve a leer la ficha tras un rechazo (`router.refresh`): fuera de la app no hay router.
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+
 /**
  * «Corregir lo recibido» en Chromium (Compras 4, PR D; maqueta «Tomar el costo», estado «Corregir»): el botón de cada línea de una recepción CONFIRMADA solo con el permiso, la hoja con lo que rige hoy, la cantidad,
  * el motivo de una lista cerrada y la nota opcional, el aviso de «Reparto interno», el envío idempotente por intento (un doble toque es UN pedido; un reintento manda la MISMA clave con el MISMO pedido), el rechazo

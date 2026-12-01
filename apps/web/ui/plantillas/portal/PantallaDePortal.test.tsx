@@ -1,0 +1,153 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { render } from "vitest-browser-react";
+import { page, userEvent } from "vitest/browser";
+import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
+import { legibleYTocable } from "../../pruebas/ayudas-de-emision";
+import { tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
+import { PantallaDePortal } from "./PantallaDePortal";
+import { armarElPortal, type PortalDeLaPantalla } from "./modelo-de-portal";
+
+/**
+ * «Portal» en Chromium (maqueta `portal-de-la-empresa.html`): la variante, línea y título, los tres colores, el logo («Quitar» y «Volver a mostrar» en un solo interruptor) y, con la B, la imagen; lo que viaja
+ * al tocar «Guardar» (colores y logo ya resueltos), el doble toque (un solo envío), el error debajo, sin permiso, axe, tamaños y sin desborde en 390 y 1280 px.
+ */
+const PORTAL: PortalDeLaPantalla = {
+  id: "p-1",
+  version: 3,
+  variante: "B",
+  lineaSuperior: "Nuestros locales",
+  titulo: "Elegí dónde ir",
+  colorEncabezado: "#1f4e79",
+  colorPagina: null,
+  colorDetras: null,
+  logoVisible: true,
+  imagen: "https://res.cloudinary.com/demo/image/upload/v1700000000/portal/fondo.jpg",
+};
+const ok: AccionDeFormulario = () => Promise.resolve({ error: null });
+const pantalla = (
+  portal: PortalDeLaPantalla | null = PORTAL,
+  oferta = { guardar: true },
+  guardar: AccionDeFormulario = ok,
+) => <PantallaDePortal portal={armarElPortal(portal, oferta)} accionDeGuardar={guardar} />;
+
+afterEach(async () => {
+  await page.viewport(390, 844);
+});
+
+describe("PantallaDePortal", () => {
+  it("axe, tamaños y sin desborde en 390 y 1280 px", async () => {
+    for (const [ancho, alto] of [
+      [390, 1100],
+      [1280, 900],
+    ] as const) {
+      await page.viewport(ancho, alto);
+      const { unmount } = await render(pantalla());
+      expect(await violacionesDeAccesibilidad()).toEqual([]);
+      legibleYTocable();
+      await unmount();
+    }
+  });
+
+  it("muestra la variante, la línea y el título, los tres colores, el logo y la imagen de la B", async () => {
+    await render(pantalla());
+    await expect
+      .element(page.getByLabelText("Línea sobre el título"))
+      .toHaveValue("Nuestros locales");
+    await expect.element(page.getByLabelText("Título")).toHaveValue("Elegí dónde ir");
+    await expect.element(page.getByLabelText("Encabezado")).toBeVisible();
+    await expect.element(page.getByLabelText("Página")).toBeVisible();
+    await expect.element(page.getByLabelText("Detrás de la imagen")).toBeVisible();
+    await expect
+      .element(page.getByLabelText("Dirección de la imagen"))
+      .toHaveValue(PORTAL.imagen ?? "");
+    await expect.element(page.getByRole("button", { name: "Quitar" }).first()).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Guardar" })).toBeEnabled();
+  });
+
+  it("con la A no se pide la imagen; al elegir la B aparece", async () => {
+    await render(pantalla({ ...PORTAL, variante: "A", imagen: null }));
+    expect(document.body.textContent).not.toContain("Dirección de la imagen");
+    await userEvent.click(page.getByLabelText("B · Imagen con tarjetas"));
+    await expect.element(page.getByLabelText("Dirección de la imagen")).toBeVisible();
+  });
+
+  it("«Quitar» saca el logo y el mismo botón pasa a «Volver a mostrar»", async () => {
+    await render(pantalla({ ...PORTAL, variante: "A", imagen: null }));
+    const boton = page.getByRole("button", { name: "Quitar" });
+    await userEvent.click(boton);
+    await expect.element(page.getByRole("button", { name: "Volver a mostrar" })).toBeVisible();
+    await userEvent.click(page.getByRole("button", { name: "Volver a mostrar" }));
+    await expect.element(page.getByRole("button", { name: "Quitar" })).toBeVisible();
+  });
+
+  it("«Otro color» pide el color y avisa si está mal escrito; «Guardar» se apaga hasta que se corrige", async () => {
+    await render(pantalla({ ...PORTAL, variante: "A", imagen: null }));
+    await userEvent.selectOptions(page.getByLabelText("Página"), "otro");
+    const otro = page.getByLabelText("Otro color");
+    await userEvent.fill(otro, "rojo");
+    await expect.element(page.getByText("Escribí el color como #0e7490")).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Guardar" })).toBeDisabled();
+    await userEvent.fill(otro, "#0e7490");
+    await expect.element(page.getByRole("button", { name: "Guardar" })).toBeEnabled();
+  });
+
+  it("una dirección de imagen que no sirve se avisa y no deja guardar", async () => {
+    await render(pantalla());
+    await userEvent.fill(
+      page.getByLabelText("Dirección de la imagen"),
+      "https://ejemplo.com/x.jpg",
+    );
+    await expect.element(page.getByText("La dirección no sirve")).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Guardar" })).toBeDisabled();
+  });
+
+  it("«Guardar» manda lo elegido ya resuelto (colores y logo); el segundo toque no manda un segundo envío", async () => {
+    let liberar: () => void = () => undefined;
+    const envios: FormData[] = [];
+    const envio = vi.fn(async (_previo: unknown, datos: FormData) => {
+      envios.push(datos);
+      await new Promise<void>((r) => {
+        liberar = r;
+      });
+      return { error: null };
+    });
+    await render(pantalla(PORTAL, { guardar: true }, envio));
+    await userEvent.click(page.getByRole("button", { name: "Quitar" }).first());
+    const boton = page.getByRole("button", { name: "Guardar" });
+    tocar(boton);
+    await expect.element(boton).toHaveAttribute("aria-busy", "true");
+    tocar(boton);
+    tocar(boton);
+    await vi.waitFor(() => expect(envio).toHaveBeenCalledTimes(1));
+    liberar();
+    await expect.element(boton).not.toHaveAttribute("aria-busy", "true");
+    expect(envio).toHaveBeenCalledTimes(1);
+    const datos = envios[0];
+    expect(datos?.get("colorEncabezado")).toBe("#1f4e79");
+    expect(datos?.get("colorPagina")).toBe("");
+    expect(datos?.get("logoVisible")).toBe("false");
+    expect(datos?.get("variante")).toBe("B");
+    expect(datos?.get("imagen")).toBe(PORTAL.imagen);
+  });
+
+  it("el error de la acción sale debajo del botón", async () => {
+    const rechazo: AccionDeFormulario = () =>
+      Promise.resolve({
+        error: {
+          codigo: "CATALOGO_ACCION_NO_PERMITIDA",
+          clave: "catalogo.error.accion_no_permitida",
+          presentacion: "AVISO",
+        },
+      });
+    await render(pantalla(PORTAL, { guardar: true }, rechazo));
+    await userEvent.click(page.getByRole("button", { name: "Guardar" }));
+    await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
+  });
+
+  it("sin permiso todo sale apagado, «Guardar» incluido", async () => {
+    await render(pantalla(PORTAL, { guardar: false }));
+    await expect.element(page.getByRole("button", { name: "Guardar" })).toBeDisabled();
+    await expect.element(page.getByLabelText("Título")).toBeDisabled();
+    await expect.element(page.getByRole("button", { name: "Quitar" }).first()).toBeDisabled();
+  });
+});

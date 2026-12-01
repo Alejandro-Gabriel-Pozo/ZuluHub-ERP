@@ -1,3 +1,4 @@
+import { TEXTOS_DEL_PORTAL } from "./textos-del-portal";
 import type { UsoDeTexto } from "./uso-y-fuente-de-texto";
 
 const USO_EN_EL_LIBRO: UsoDeTexto = {
@@ -10,6 +11,8 @@ const USO_EN_EL_LIBRO: UsoDeTexto = {
  * Los textos de la carta pública (C-2): lo que lee el comensal. En su archivo para que `catalogo.ts` no pase el tope de líneas; `CATALOGO_DE_TEXTOS` los suma con un spread.
  */
 export const TEXTOS_DE_CARTA_PUBLICA = {
+  // La pantalla «Portal» de la empresa (DEC-CAT-008): sus textos nuevos viven en `textos-del-portal.ts`.
+  ...TEXTOS_DEL_PORTAL,
   // Carta pública (C-2): lo que lee el comensal. La interfaz recibe estos textos ya resueltos.
   "vidriera.letra.etiqueta": { porDefecto: "Letra" },
   "vidriera.letra.grupo": { porDefecto: "Tamaño de la letra" },
@@ -86,5 +89,26 @@ export const TEXTOS_DE_CARTA_PUBLICA = {
     porDefecto: "Ver como libro",
     usos: [USO_EN_EL_LIBRO],
     fuente: { decision: "DEC-CAT-003" },
+  },
+  // Modelo de la carta (DEC-CAT-004): el dueño pidió el selector Lista/Libro el 27/11/2026. «Lista» y «Libro» son de `portal-de-la-empresa.html` (aprobados); «Modelo» es propuesta aceptada por delegación (fila 173).
+  "catalogo.carta.mensaje_de_portada": {
+    porDefecto: "Mensaje de portada",
+    usos: [{ como: "DATO", dato: "mensaje-de-portada-de-la-carta" }],
+    fuente: { decision: "DEC-CAT-004" },
+  },
+  "catalogo.carta.modelo": {
+    porDefecto: "Modelo",
+    usos: [{ como: "DATO", dato: "modelo-de-la-carta" }],
+    fuente: { decision: "DEC-CAT-004" },
+  },
+  "catalogo.carta.modelo_lista": {
+    porDefecto: "Lista",
+    usos: [{ como: "DATO", dato: "modelo-de-la-carta" }],
+    fuente: { decision: "DEC-CAT-004" },
+  },
+  "catalogo.carta.modelo_libro": {
+    porDefecto: "Libro",
+    usos: [{ como: "DATO", dato: "modelo-de-la-carta" }],
+    fuente: { decision: "DEC-CAT-004" },
   },
 } as const;

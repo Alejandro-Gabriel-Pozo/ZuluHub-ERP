@@ -111,6 +111,7 @@ const FICHA = {
   nombre: "Milanesa",
   claseDeUso: "VENDIBLE",
   unidadBaseId: "UNIDAD",
+  activo: true,
   seVende: true,
   seCompra: false,
   admiteControlDeStock: false,
@@ -250,7 +251,7 @@ describe("la página de la ficha de datos de un producto", () => {
         .replace(/\s+/g, " ")
         .trim(),
     );
-    expect(rotulos.filter((r) => r !== "" && !/^(Inicio|Cuenta)/.test(r)).slice(-13)).toEqual([
+    expect(rotulos.filter((r) => r !== "" && !/^(Inicio|Cuenta)/.test(r)).slice(-14)).toEqual([
       "¿Qué es?",
       "Nombre",
       "Nombre de cocina",
@@ -265,6 +266,8 @@ describe("la página de la ficha de datos de un producto", () => {
       "Categoría",
       "Vigente desde",
       "Cambiar",
+      // El estado (Desactivar / Reactivar) va al final de la ficha, debajo de la clasificación.
+      "Desactivar",
     ]);
   });
 

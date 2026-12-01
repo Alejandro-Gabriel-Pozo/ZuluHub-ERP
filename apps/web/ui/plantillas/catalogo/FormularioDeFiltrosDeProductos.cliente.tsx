@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Boton } from "../../componentes/Boton.cliente";
 import { Campo } from "../../componentes/Campo";
 import { Selector } from "../../componentes/Selector";
+import { FormularioDeFiltros } from "../../patrones/FormularioDeFiltros";
 import estilos from "./FormularioDeFiltrosDeProductos.module.css";
 import type { FiltrosArmados } from "./filtros-de-productos";
 
@@ -20,7 +20,12 @@ export function FormularioDeFiltrosDeProductos({ filtros }: PropsDeFormularioDeF
   const [clase, setClase] = useState<string>(valores.clase);
   const [estado, setEstado] = useState<string>(valores.estado);
   return (
-    <form method="get" action={filtros.accion} role="search" className={estilos["formulario"]}>
+    <FormularioDeFiltros
+      accion={filtros.accion}
+      aplicar={textos.aplicar}
+      buscador
+      clase={estilos["formulario"]}
+    >
       <div className={estilos["buscar"]}>
         <Campo
           dato="texto-de-busqueda-de-producto"
@@ -50,9 +55,6 @@ export function FormularioDeFiltrosDeProductos({ filtros }: PropsDeFormularioDeF
         textoDeElegir={textos.todos}
         opciones={filtros.estados}
       />
-      <div className={estilos["acciones"]}>
-        <Boton tipo="submit">{textos.aplicar}</Boton>
-      </div>
-    </form>
+    </FormularioDeFiltros>
   );
 }

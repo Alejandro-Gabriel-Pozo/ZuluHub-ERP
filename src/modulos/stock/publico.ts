@@ -69,6 +69,11 @@ export type {
   SalidaDeGuardarComposicion,
   SalidaDeRetirarComposicion,
 } from "./casos-de-uso/composiciones";
+export type {
+  EntradaDeGuardarComposicionPropia,
+  EntradaDeVolverALaCentral,
+  SalidaDeVolverALaCentral,
+} from "./casos-de-uso/composiciones-propias";
 export type { RenglonPedido } from "./casos-de-uso/movimientos-comun";
 // El núcleo que escribe un movimiento en la transacción de OTRO módulo (salida por venta, reversión y entrada por origen: E5-T7 y E12).
 export {
@@ -190,8 +195,11 @@ export type {
   CostoCongeladoDeRenglon,
   EntradaDeCostoDeRenglon,
   EntradaDeExistenciaValorizada,
+  EntradaDeExistenciasValorizadas,
   EntradaDeUltimoCostoDeCompra,
   ExistenciaValorizada,
+  ExistenciasValorizadas,
+  FilaDeExistenciaValorizada,
   UltimoCostoDeCompra,
 } from "./consultas/costos";
 export type {
@@ -211,6 +219,7 @@ export type {
   RecetaDeProducto,
   VistaPreviaDeReceta,
 } from "./consultas/recetas-para-pantalla";
+export type { RecetaDeSucursal } from "./consultas/receta-de-sucursal";
 export type { DiferenciaDeSaldo } from "./persistencia/lecturas-del-libro";
 export { COLUMNAS_DE_STOCK, type StockDb } from "./persistencia/esquema";
 export { ERRORES_DE_STOCK_POR_RESTRICCION } from "./persistencia/errores-por-restriccion";

@@ -11,6 +11,9 @@ import type {
 import type { ResultadoDeLaRecepcion } from "./resultado-de-recepcion";
 import { textosDeRecepciones } from "./textos-de-recepciones";
 
+// La hoja de anular vuelve a leer la ficha tras un rechazo (`router.refresh`): fuera de la app no hay router.
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+
 /**
  * «Recepciones» en Chromium (Compras 4; maqueta `compra-recibir.html`): la lista con su estado en texto, el detalle con lo recibido SIN precios, y los botones «Confirmar recepción» y «Anular recepción» solo con la
  * recepción «Por confirmar» y el permiso. Los botones se apagan mientras envían (un segundo toque no manda nada) y el depósito se pide solo si hay más de uno.

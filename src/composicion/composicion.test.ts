@@ -2,6 +2,10 @@ import {
   DECLARACIONES_DE_CATALOGO,
   DECLARACIONES_DE_CONSULTAS_DE_CATALOGO,
 } from "../modulos/catalogo/publico";
+import {
+  DECLARACIONES_DE_CONSULTAS_DE_PORTAL,
+  DECLARACIONES_DE_PORTAL,
+} from "../modulos/portal/publico";
 import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -644,6 +648,8 @@ function incumplimientosDeLaWeb(
 const DECISIONES_DE_WEB: Record<keyof ReturnType<typeof armarWeb>, Decision> = {
   casosDeUsoDeCatalogo: { conGuard: DECLARACIONES_DE_CATALOGO },
   consultasDeCatalogo: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_CATALOGO },
+  casosDeUsoDePortal: { conGuard: DECLARACIONES_DE_PORTAL },
+  consultasDePortal: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_PORTAL },
   casosDeUsoDeEmpresas: { conGuard: DECLARACIONES_DE_EMPRESAS },
   consultasDeEmpresas: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_EMPRESAS },
   casosDeUsoDeCaja: { conGuard: DECLARACIONES_DE_CAJA },

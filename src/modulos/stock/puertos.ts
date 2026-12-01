@@ -81,6 +81,8 @@ export interface ArticulosDeVenta {
     tx: TxDeStock,
     contexto: ContextoOperativo,
     productoIds: readonly string[],
+    /** La sucursal de la cuenta: rige su receta propia si la tiene (0116); ausente = la central. */
+    sucursalId?: string,
   ): Promise<ReadonlyMap<string, ControlDeUnProducto>>;
 }
 
@@ -159,7 +161,8 @@ export const crearDepositoDeVenta = (): DepositoDeVenta => ({ deVenta: depositoD
 export const crearArticulosDeVenta = ({
   reglas,
 }: DependenciasDePuertosDeStock): ArticulosDeVenta => ({
-  controla: (tx, contexto, productoIds) => controlaStock(tx, contexto, reglas, productoIds),
+  controla: (tx, contexto, productoIds, sucursalId) =>
+    controlaStock(tx, contexto, reglas, productoIds, sucursalId ?? null),
 });
 
 export const crearExistenciaParaMostrar = (): ExistenciaParaMostrar => ({

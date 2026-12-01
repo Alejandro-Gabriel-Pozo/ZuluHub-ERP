@@ -3,6 +3,7 @@ import { RUTA_DE_PRODUCTOS } from "../plantillas/catalogo/filtros-de-productos";
 import { RUTA_DE_CLASIFICACION } from "../plantillas/catalogo/modelo-de-clasificacion";
 import { RUTA_DE_SECCIONES } from "../plantillas/catalogo/modelo-de-secciones";
 import { RUTA_DE_PRODUCCION } from "../plantillas/produccion/filtros-de-ordenes";
+import { RUTA_DEL_PORTAL } from "../plantillas/portal/modelo-de-portal";
 import { RUTA_DE_RECETAS } from "../plantillas/recetas/filtros-de-recetas";
 import { RUTAS_DE_STOCK } from "../plantillas/stock/rutas-de-stock";
 
@@ -62,6 +63,20 @@ export const FILAS_DE_CATALOGO = [
     perilla: "vidriera_por_qr",
     href: RUTA_DE_LA_CARTA_EN_LINEA,
     etiqueta: "catalogo.carta.titulo",
+    departamento: null,
+  },
+  // «Portal» de la empresa (E-1; DEC-CAT-008): en Catálogo, grupo «Carta», junto a «Carta en línea». SUPUESTO (DEC-CAT-008): el módulo y la perilla son los de la carta (`vidriera_por_qr`: es la que
+  // gobierna si el portal se sirve, 0083). Rótulo: el título de la pantalla.
+  {
+    tipo: "pantalla",
+    clave: "portal",
+    area: "catalogo",
+    grupo: "carta",
+    modulo: "vidriera",
+    accion: "vidrieras.ver",
+    perilla: "vidriera_por_qr",
+    href: RUTA_DEL_PORTAL,
+    etiqueta: "portal.titulo",
     departamento: null,
   },
   {

@@ -1,0 +1,195 @@
+import type { Respuesta } from "../capacidades/experiencia/respuesta";
+import type { ContextoOperativo } from "../contexto/contexto";
+import type { ImporteJson } from "../primitivas/dinero/importe";
+import { personaId } from "../primitivas/identificadores/marca";
+import { err, ok } from "../primitivas/resultado/resultado";
+import type { DependenciasDeRespuesta } from "./a-respuesta";
+import { decidirLaCaja } from "./decidir-la-caja";
+import {
+  entradaDeAnularDevolucion,
+  entradaDeDevolver,
+  entradaDeLaHojaDeDevolver,
+} from "./entradas-de-devolver";
+import { accionDeCaja } from "./errores-de-caja";
+import type { Web } from "./web";
+
+/**
+ * «Devolver» lo cobrado de un ticket y «Anular» esa devolución, desde la ficha del ticket (SUPUESTO (DEC-VEN-005) de Padre del 30/11/2026: la maqueta M3 es de otra cosa, devolver un ingreso sin ticket).
+ * Los casos de uso (`devolverDinero`, `anularDevolucion`) y la consulta de lo devolvible ya existen en caja; acá solo se arma la frontera web. Reglas:
+ *  - **La caja y la sucursal las fija el servidor, nunca el pedido.** La sucursal es la de trabajo (validada contra el alcance); la caja es la ÚNICA abierta de esa sucursal con la
+ *    jornada abierta (`decidirLaCaja`: una regla, un lugar). Sin una, o con más de una, el genérico «Esta acción no está permitida»: ante la duda cierra, nunca se elige una por la persona.
+ *  - **El permiso lo exige el caso de uso adentro** (`devoluciones.registrar`: gerente y administrador); la pantalla no lo replica. El tope por cobranza, el efectivo que no alcanza (aviso, no bloquea)
+ *    y la sesión en cierre los decide la base y el dominio: cualquier rechazo sale como el genérico.
+ *  - **Repetir no duplica**: devolver y anular llevan la clave que generó la pantalla al abrir la hoja (la misma clave devuelve lo hecho con `yaExistia`; con otro contenido, rechazo). Dos devoluciones
+ *    a la vez que no caben juntas: una entra y la otra es el genérico (lo impone la base, no esta capa).
+ *  - **Dinero** como texto decimal con moneda (ARS); la lectura de la hoja trae los nombres de medio y cuenta para escribir cada línea; los ids de persona NO salen (sale el correo si se puede ver).
+ * Previene: que la pantalla elija la caja o la sucursal, y que un reintento devuelva la plata dos veces.
+ */
+
+export type DependenciasDeDevolverWeb = Readonly<{
+  casosDeUso: () => Pick<
+    ReturnType<Web["casosDeUsoDeCaja"]>,
+    "devolverDinero" | "anularDevolucion"
+  >;
+  consultas: () => Pick<
+    ReturnType<Web["consultasDeCaja"]>,
+    "cobrosDevolublesDeUnOrigen" | "estadoDeLaCaja" | "listarMediosDePago" | "listarCuentasDeCobro"
+  >;
+  consultasDeIdentidad: () => Pick<ReturnType<Web["consultasDeIdentidad"]>, "personasParaMostrar">;
+  respuesta: DependenciasDeRespuesta;
+}>;
+
+const MOTIVOS_DE_RECHAZO: ReadonlySet<string> = new Set([
+  "MODULO_EN_DESARROLLO",
+  "MODULO_NO_ACTIVO",
+  "MODULO_EN_SOLO_LECTURA",
+  "SIN_CAPACIDAD",
+  "SIN_PERMISO",
+]);
+
+export type LineaCobradaParaLaPantalla = Readonly<{
+  medioDePagoId: string;
+  cuentaDeCobroId: string | null;
+  /** El tipo del medio (para el vocabulario) y su nombre propio si lo tiene. */
+  medioTipo: string;
+  medioNombre: string | null;
+  cuentaNombre: string | null;
+  /** Lo cobrado por ese par con las correcciones de medio ya aplicadas. */
+  cobrado: ImporteJson;
+}>;
+
+export type DevolucionParaLaPantalla = Readonly<{
+  devolucionId: string;
+  importe: ImporteJson;
+  motivo: string | null;
+  registradaEn: string;
+  /** El correo de quien la registró; `null` si no se puede mostrar. */
+  registradaPor: string | null;
+  anulada: boolean;
+}>;
+
+export type HojaDeDevolverParaLaPantalla = Readonly<{
+  cobranzaId: string;
+  lineas: readonly LineaCobradaParaLaPantalla[];
+  yaDevuelto: ImporteJson;
+  quedaPorDevolver: ImporteJson;
+  devoluciones: readonly DevolucionParaLaPantalla[];
+}>;
+
+/** Lo que la hoja necesita para devolver una cobranza: lo cobrado por medio y cuenta (con nombres), lo ya devuelto, lo que queda y las devoluciones hechas. Es una LECTURA (`cajas.ver`). */
+export function datosDeLaHojaDeDevolver(
+  d: DependenciasDeDevolverWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<HojaDeDevolverParaLaPantalla>> {
+  return accionDeCaja(
+    d.respuesta,
+    crudo,
+    entradaDeLaHojaDeDevolver,
+    async (entrada) => {
+      const cobros = await d.consultas().cobrosDevolublesDeUnOrigen(contexto, {
+        cobranzaId: entrada.cobranzaId,
+      });
+      if (!cobros.ok) return cobros;
+      const medios = await d.consultas().listarMediosDePago(contexto, { incluirInactivos: true });
+      if (!medios.ok) return medios;
+      const cuentas = await d
+        .consultas()
+        .listarCuentasDeCobro(contexto, { incluirInactivas: true });
+      if (!cuentas.ok) return cuentas;
+      const ids = [...new Set(cobros.valor.devoluciones.map((x) => x.registradoPor))];
+      const personas = await d.consultasDeIdentidad().personasParaMostrar(contexto, { ids });
+      // Sin permiso para ver personas, la hoja sale con el correo en `null`; cualquier otro fallo no se esconde.
+      if (
+        !personas.ok &&
+        !(typeof personas.error === "string" && MOTIVOS_DE_RECHAZO.has(personas.error))
+      )
+        return err(personas.error);
+      const correos = personas.ok ? personas.valor : new Map<string, string>();
+      return ok({
+        cobranzaId: entrada.cobranzaId,
+        cobros: cobros.valor,
+        medios: new Map(medios.valor.medios.map((m) => [m.id, m])),
+        cuentas: new Map(cuentas.valor.cuentas.map((c) => [c.id, c])),
+        correoDe: (id: string) => correos.get(personaId(id)) ?? null,
+      });
+    },
+    ({ cobranzaId, cobros, medios, cuentas, correoDe }) => ({
+      cobranzaId,
+      lineas: cobros.cobradoPorMedio.map((c) => ({
+        medioDePagoId: c.medioDePagoId,
+        cuentaDeCobroId: c.cuentaDeCobroId,
+        medioTipo: medios.get(c.medioDePagoId)?.tipo ?? "",
+        medioNombre: medios.get(c.medioDePagoId)?.nombre ?? null,
+        cuentaNombre:
+          c.cuentaDeCobroId === null ? null : (cuentas.get(c.cuentaDeCobroId)?.nombre ?? null),
+        cobrado: c.importe,
+      })),
+      yaDevuelto: cobros.yaDevuelto,
+      quedaPorDevolver: cobros.quedaPorDevolver,
+      devoluciones: cobros.devoluciones.map((x) => ({
+        devolucionId: x.devolucionId,
+        importe: x.importe,
+        motivo: x.motivo,
+        registradaEn: x.registradoEn,
+        registradaPor: correoDe(x.registradoPor),
+        anulada: x.anulada,
+      })),
+    }),
+  );
+}
+
+export type DevolucionHechaParaLaPantalla = Readonly<{
+  devolucionId: string;
+  quedaPorDevolver: ImporteJson;
+  /** El efectivo esperado no alcanzaba: la devolución entró igual y quedó la constancia. */
+  efectivoNoAlcanzaba: boolean;
+  yaExistia: boolean;
+}>;
+
+/** Devuelve lo cobrado de un ticket por uno o varios medios, desde la ÚNICA caja abierta de la sucursal de trabajo (nunca la que diga el pedido). */
+export function devolverLoCobrado(
+  d: DependenciasDeDevolverWeb,
+  contexto: ContextoOperativo,
+  sucursalId: string,
+  crudo: unknown,
+): Promise<Respuesta<DevolucionHechaParaLaPantalla>> {
+  return accionDeCaja(
+    d.respuesta,
+    crudo,
+    entradaDeDevolver,
+    async (entrada) => {
+      const estado = await d.consultas().estadoDeLaCaja(contexto, { sucursalId });
+      if (!estado.ok) return estado;
+      const decision = decidirLaCaja(estado.valor);
+      if (decision.tipo !== "LISTA") return err("CAJA_REQUERIDA" as const);
+      return d.casosDeUso().devolverDinero(contexto, { ...entrada, cajaId: decision.cajaId });
+    },
+    (salida) => ({
+      devolucionId: salida.devolucionId,
+      quedaPorDevolver: salida.quedaPorDevolver,
+      efectivoNoAlcanzaba: salida.avisos.includes("EFECTIVO_NO_ALCANZA"),
+      yaExistia: salida.yaExistia,
+    }),
+  );
+}
+
+export type DevolucionAnuladaParaLaPantalla = Readonly<{
+  quedaPorDevolver: ImporteJson;
+  yaExistia: boolean;
+}>;
+
+/** Anula una devolución entera (todas sus líneas o ninguna), con motivo. La sucursal y la sesión salen del propio pedido guardado: el caso de uso las valida contra el alcance. */
+export function anularLaDevolucion(
+  d: DependenciasDeDevolverWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<DevolucionAnuladaParaLaPantalla>> {
+  return accionDeCaja(
+    d.respuesta,
+    crudo,
+    entradaDeAnularDevolucion,
+    (entrada) => d.casosDeUso().anularDevolucion(contexto, entrada),
+    (salida) => ({ quedaPorDevolver: salida.quedaPorDevolver, yaExistia: salida.yaExistia }),
+  );
+}

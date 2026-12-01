@@ -2171,7 +2171,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             (c) => `calidad_de_lote.${c}`,
           ),
           ...["compuesto_id"].map((c) => `componente_de_composicion.${c}`),
-          ...["pasos"].map((c) => `composicion.${c}`),
+          // 0117: una receta propia por sucursal escribe su sucursal y la versión de la central de la que nació
+          ...["pasos", "sucursal_id", "origen_numero"].map((c) => `composicion.${c}`),
           ...["empresa_id", "ultimo"].map((c) => `contador_de_ordenes.${c}`),
           ...["articulo_id", "con_calidad", "empresa_id", "modo"].map(
             (c) => `control_de_lote.${c}`,

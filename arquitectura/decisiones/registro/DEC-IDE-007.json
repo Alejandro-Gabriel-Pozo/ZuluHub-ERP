@@ -1,0 +1,10 @@
+{
+  "id": "DEC-IDE-007",
+  "fecha": "2026-11-30",
+  "quien": "sesión",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "En «Sucursales» el gerente desactiva y reactiva con un botón por fila, sin confirmar y sin texto nuevo; las desactivadas van al final. Permisos existentes: sucursales.desactivar y .reactivar.",
+  "que_cambia": "SUPUESTO: sin cuadro de confirmar (es reversible y nada se borra); revertir = sumar el cuadro con un texto nuevo. Las reglas de jornada son las de la decisión 178, ya vigentes. Sin migración.",
+  "donde": "apps/web/ui/plantillas/sucursales; src/composicion/sucursales-web.ts; src/capacidades/pantallas/ficha-de-sucursales.ts"
+}

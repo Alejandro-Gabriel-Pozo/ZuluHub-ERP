@@ -5,7 +5,9 @@ import type { Respuesta } from "../../src/capacidades/experiencia/respuesta";
 import { armarConexiones, type Conexiones } from "../../src/composicion/conexiones";
 import {
   crearUnaSucursal,
+  desactivarUnaSucursal,
   listarLasSucursales,
+  reactivarUnaSucursal,
   type DependenciasDeSucursalesWeb,
 } from "../../src/composicion/sucursales-web";
 import { armarWeb } from "../../src/composicion/web";
@@ -15,7 +17,9 @@ import { crearEscenarioDeConfiguracion } from "./fiscal-configuracion-apoyo";
 /**
  * La pantalla «Sucursales» de /cuenta con la composición REAL (conexiones y web, base de verdad, roles limitados y las reglas reales de empresa). Lo que se prueba es el CABLEADO (las reglas de `crearSucursal` están
  * en `sucursales-casos-de-uso.test.ts`): gerente y administrador pueden ver y crear, el empleado no; aislamiento entre empresas; crear es idempotente por nombre (doble clic y dos pedidos a la vez dejan UNA
- * sucursal, UNA «Caja 1» y UNA auditoría); un nombre igual al de una sucursal desactivada da el genérico y no escribe; la lista trae solo las activas y solo id y nombre; una forma inválida no llega a la base.
+ * sucursal, UNA «Caja 1» y UNA auditoría); un nombre igual al de una sucursal desactivada da el genérico y no escribe; la lista trae activas y desactivadas y solo id, nombre y si está activa; una forma inválida no llega a la base.
+ * Desactivar y reactivar (solo el gerente): nada se borra, queda UNA auditoría aunque se repita o se pida a la vez, no se toca la sucursal de otra empresa, y con movimiento en la jornada o siendo la última activa rechaza (las reglas
+ * finas de la jornada están en `desactivar-sucursal-jornada.test.ts` y la carrera de las dos últimas en `desactivar-sucursal-concurrencia.test.ts`).
  */
 
 const base = inject("baseDePruebas");
@@ -80,6 +84,7 @@ describe.skipIf(base === null)("sucursales: lista y alta de la empresa (web)", (
     expect(lista.find((s) => s.id === creada.sucursalId)).toEqual({
       id: creada.sucursalId,
       nombre: "Centro",
+      activa: true,
     });
     expect(
       await cuenta("select count(*) as n from caja where empresa_id = $1 and sucursal_id = $2", [
@@ -173,7 +178,7 @@ describe.skipIf(base === null)("sucursales: lista y alta de la empresa (web)", (
     expect(await sucursalesConNombre(b.mundo.empresa, "Solo de A")).toBe(1);
   });
 
-  it("la lista trae solo las activas y solo id y nombre; un nombre igual al de una desactivada da el genérico y no escribe", async () => {
+  it("la lista trae activas y desactivadas y solo id, nombre y si está activa; un nombre igual al de una desactivada da el genérico y no escribe", async () => {
     const e = await nuevo("GERENTE");
     const vieja = datosDe(await crearUnaSucursal(d(), e.como(AHORA), { nombre: "Vieja" }));
     datosDe(await crearUnaSucursal(d(), e.como(AHORA), { nombre: "Nueva" }));
@@ -182,11 +187,149 @@ describe.skipIf(base === null)("sucursales: lista y alta de la empresa (web)", (
     const lista = datosDe(await listarLasSucursales(d(), e.como(AHORA)));
     const choque = await crearUnaSucursal(d(), e.como(AHORA), { nombre: "vieja" });
 
-    expect(lista.map((s) => s.nombre)).toContain("Nueva");
-    expect(lista.map((s) => s.nombre)).not.toContain("Vieja");
-    for (const s of lista) expect(Object.keys(s).sort()).toEqual(["id", "nombre"]);
+    expect(lista.find((s) => s.nombre === "Nueva")?.activa).toBe(true);
+    expect(lista.find((s) => s.nombre === "Vieja")?.activa).toBe(false);
+    for (const s of lista) expect(Object.keys(s).sort()).toEqual(["activa", "id", "nombre"]);
     expect(choque).toMatchObject(GENERICO);
     expect(await sucursalesConNombre(e.mundo.empresa, "Vieja")).toBe(1);
+  });
+
+  const activa = async (id: string): Promise<boolean> =>
+    (await dueno.query<{ activa: boolean }>("select activa from sucursal where id = $1", [id]))
+      .rows[0]?.activa === true;
+  const auditorias = (empresa: string, id: string, accion: string) =>
+    cuenta(
+      "select count(*) as n from auditoria_empresa where empresa_id = $1 and entidad_id = $2 and accion = $3",
+      [empresa, id, accion],
+    );
+
+  it("el gerente desactiva y reactiva: nada se borra, queda su registro de quién y cuándo, y repetir no escribe ni audita otra vez", async () => {
+    const e = await nuevo("GERENTE");
+    const { sucursalId } = datosDe(await crearUnaSucursal(d(), e.como(AHORA), { nombre: "Sur" }));
+
+    const baja = datosDe(await desactivarUnaSucursal(d(), e.como(AHORA), { sucursalId }));
+    const bajaOtraVez = datosDe(await desactivarUnaSucursal(d(), e.como(AHORA), { sucursalId }));
+
+    expect(baja).toEqual({ yaEstaba: false });
+    expect(bajaOtraVez).toEqual({ yaEstaba: true });
+    expect(await activa(sucursalId)).toBe(false);
+    expect(await sucursalesConNombre(e.mundo.empresa, "Sur")).toBe(1);
+    expect(await auditorias(e.mundo.empresa, sucursalId, "SUCURSAL_DESACTIVADA")).toBe(1);
+    const lista = datosDe(await listarLasSucursales(d(), e.como(AHORA)));
+    expect(lista.find((s) => s.id === sucursalId)?.activa).toBe(false);
+
+    const alta = datosDe(await reactivarUnaSucursal(d(), e.como(AHORA), { sucursalId }));
+    const altaOtraVez = datosDe(await reactivarUnaSucursal(d(), e.como(AHORA), { sucursalId }));
+
+    expect(alta).toEqual({ yaEstaba: false });
+    expect(altaOtraVez).toEqual({ yaEstaba: true });
+    expect(await activa(sucursalId)).toBe(true);
+    expect(await auditorias(e.mundo.empresa, sucursalId, "SUCURSAL_REACTIVADA")).toBe(1);
+  });
+
+  it("dos desactivaciones a la vez (y dos reactivaciones a la vez) dejan UNA escritura y UNA auditoría; las dos responden bien", async () => {
+    const e = await nuevo("GERENTE");
+    const { sucursalId } = datosDe(await crearUnaSucursal(d(), e.como(AHORA), { nombre: "Norte" }));
+
+    const bajas = await Promise.all([
+      desactivarUnaSucursal(d(), e.como(AHORA), { sucursalId }),
+      desactivarUnaSucursal(d(), e.como(AHORA), { sucursalId }),
+    ]);
+    expect(bajas.map((r) => datosDe(r).yaEstaba).sort()).toEqual([false, true]);
+    expect(await auditorias(e.mundo.empresa, sucursalId, "SUCURSAL_DESACTIVADA")).toBe(1);
+
+    const altas = await Promise.all([
+      reactivarUnaSucursal(d(), e.como(AHORA), { sucursalId }),
+      reactivarUnaSucursal(d(), e.como(AHORA), { sucursalId }),
+    ]);
+    expect(altas.map((r) => datosDe(r).yaEstaba).sort()).toEqual([false, true]);
+    expect(await auditorias(e.mundo.empresa, sucursalId, "SUCURSAL_REACTIVADA")).toBe(1);
+    expect(await activa(sucursalId)).toBe(true);
+  });
+
+  it("el administrador y el empleado reciben el genérico al desactivar y al reactivar (es del gerente) y no se escribe nada", async () => {
+    const g = await nuevo("GERENTE");
+    const { sucursalId } = datosDe(await crearUnaSucursal(d(), g.como(AHORA), { nombre: "Este" }));
+    const inactiva = datosDe(await crearUnaSucursal(d(), g.como(AHORA), { nombre: "Oeste" }));
+    await dueno.query("update sucursal set activa = false where id = $1", [inactiva.sucursalId]);
+    for (const rol of ["ADMINISTRADOR", "OPERADOR"] as const) {
+      const otro = await crearEscenarioDeConfiguracion(dueno, { rol });
+      const propia = await dueno.query<{ id: string }>(
+        "select id from sucursal where empresa_id = $1 limit 1",
+        [otro.mundo.empresa],
+      );
+      const id = propia.rows[0]?.id ?? "";
+
+      expect(await desactivarUnaSucursal(d(), otro.como(AHORA), { sucursalId: id })).toMatchObject(
+        GENERICO,
+      );
+      expect(
+        await reactivarUnaSucursal(d(), otro.como(AHORA), { sucursalId: inactiva.sucursalId }),
+      ).toMatchObject(GENERICO);
+      expect(await activa(id)).toBe(true);
+    }
+    expect(await activa(sucursalId)).toBe(true);
+    expect(await activa(inactiva.sucursalId)).toBe(false);
+  });
+
+  it("no se toca la sucursal de otra empresa: desactivar o reactivar un id ajeno o inexistente da el genérico y no escribe", async () => {
+    const a = await nuevo("GERENTE");
+    const b = await nuevo("GERENTE");
+    const deA = datosDe(await crearUnaSucursal(d(), a.como(AHORA), { nombre: "Solo A" }));
+
+    const ajena = await desactivarUnaSucursal(d(), b.como(AHORA), { sucursalId: deA.sucursalId });
+    const ajenaReactivar = await reactivarUnaSucursal(d(), b.como(AHORA), {
+      sucursalId: deA.sucursalId,
+    });
+    const inexistente = await desactivarUnaSucursal(d(), b.como(AHORA), {
+      sucursalId: "0b0b0b0b-1111-4222-8333-444444444999",
+    });
+
+    expect(ajena).toMatchObject(GENERICO);
+    expect(ajenaReactivar).toMatchObject(GENERICO);
+    expect(inexistente).toMatchObject(GENERICO);
+    expect(await activa(deA.sucursalId)).toBe(true);
+    expect(await auditorias(a.mundo.empresa, deA.sucursalId, "SUCURSAL_DESACTIVADA")).toBe(0);
+  });
+
+  it("la última sucursal activa no se desactiva (genérico, sigue activa) y una forma inválida no llega a la base", async () => {
+    const e = await nuevo("GERENTE");
+    const unica = (
+      await dueno.query<{ id: string }>("select id from sucursal where empresa_id = $1", [
+        e.mundo.empresa,
+      ])
+    ).rows;
+    expect(unica).toHaveLength(1);
+    const id = unica[0]?.id ?? "";
+
+    const ultima = await desactivarUnaSucursal(d(), e.como(AHORA), { sucursalId: id });
+    const invalidas = [
+      await desactivarUnaSucursal(d(), e.como(AHORA), {}),
+      await desactivarUnaSucursal(d(), e.como(AHORA), undefined),
+      await desactivarUnaSucursal(d(), e.como(AHORA), { sucursalId: 7 }),
+      await reactivarUnaSucursal(d(), e.como(AHORA), { sucursalId: "no-es-un-id" }),
+    ];
+
+    expect(ultima).toMatchObject(GENERICO);
+    for (const r of invalidas) expect(r.ok).toBe(false);
+    expect(await activa(id)).toBe(true);
+    expect(await auditorias(e.mundo.empresa, id, "SUCURSAL_DESACTIVADA")).toBe(0);
+  });
+
+  it("la empresa sale de la sesión: un campo de más (empresaId) en el pedido de desactivar se ignora", async () => {
+    const e = await nuevo("GERENTE");
+    const otra = await nuevo("GERENTE");
+    const deOtra = datosDe(await crearUnaSucursal(d(), otra.como(AHORA), { nombre: "Ajena" }));
+    const propia = datosDe(await crearUnaSucursal(d(), e.como(AHORA), { nombre: "Propia" }));
+
+    const r = await desactivarUnaSucursal(d(), e.como(AHORA), {
+      sucursalId: deOtra.sucursalId,
+      empresaId: otra.mundo.empresa,
+    });
+
+    expect(r).toMatchObject(GENERICO);
+    expect(await activa(deOtra.sucursalId)).toBe(true);
+    expect(await activa(propia.sucursalId)).toBe(true);
   });
 
   it("una forma inválida (sin nombre, con el nombre de otro tipo) o un nombre vacío no llega a la base", async () => {

@@ -53,17 +53,18 @@ export const unidadConocida = (texto: string) => {
  * y su receta vigente (la última versión; una versión vacía retira la receta y vale `null`) con la merma de cada componente y los elaborados
  * que lleva. Los elaborados de las recetas se leen también, hasta `MAXIMO_DE_NIVELES_DE_RECETA` + 1 rondas (una más que las que explota:
  * la explosión dice `RECETA_DEMASIADO_ANIDADA` en lugar de un producto desconocido). Los ids que no existen no figuran. Todo se lee en la
- * transacción del llamador.
+ * transacción del llamador. Con `sucursalId` (receta propia por sucursal, 0116) la receta vigente es la que rige en esa sucursal (la propia si no está vacía, si no la central); sin ella, la central, como siempre.
  */
 export async function productosParaExplotar(
   tx: Pick<TxDeLecturaDeStock, "articulosDeStock" | "composicionesDeStock" | "productosParaStock">,
   contexto: Pick<ContextoOperativo, "empresaId">,
   productoIds: readonly string[],
+  sucursalId: string | null = null,
 ): Promise<Map<string, ProductoParaExplotar>> {
   const resultado = new Map<string, ProductoParaExplotar>();
   let pendientes: readonly string[] = [...new Set(productoIds)];
   for (let ronda = 0; ronda <= MAXIMO_DE_NIVELES_DE_RECETA && pendientes.length > 0; ronda++) {
-    const leidos = await productosDeUnaRonda(tx, contexto, pendientes);
+    const leidos = await productosDeUnaRonda(tx, contexto, pendientes, sucursalId);
     const siguientes = new Set<string>();
     for (const [id, producto] of leidos.productos) {
       resultado.set(id, producto);
@@ -80,6 +81,7 @@ async function productosDeUnaRonda(
   tx: Pick<TxDeLecturaDeStock, "articulosDeStock" | "composicionesDeStock" | "productosParaStock">,
   contexto: Pick<ContextoOperativo, "empresaId">,
   productoIds: readonly string[],
+  sucursalId: string | null,
 ): Promise<
   Readonly<{
     productos: Map<string, ProductoParaExplotar>;
@@ -91,7 +93,10 @@ async function productosDeUnaRonda(
   const ids = productos.map((p) => p.id);
   const articulos = await tx.articulosDeStock.porProductos(empresa, ids);
   const articuloDe = new Map(articulos.map((a) => [a.productoId, a]));
-  const recetas = await tx.composicionesDeStock.ultimasVersiones(empresa, ids);
+  const recetas =
+    sucursalId === null
+      ? await tx.composicionesDeStock.ultimasVersiones(empresa, ids)
+      : await tx.composicionesDeStock.vigentesParaSucursal(empresa, ids, sucursalId);
   const deComponentes = await tx.articulosDeStock.porIds(
     empresa,
     [...recetas.values()].flatMap((r) =>
@@ -170,19 +175,20 @@ export const soloUuids = (ids: readonly string[]): string[] => [...new Set(ids.f
  * ¿Controla stock y le falta receta cada uno de estos productos? Es `situacionDeConsumo` del dominio (una sola regla): controla = tiene
  * artículo activo o una receta con componentes; falta receta = es `VENDIBLE` y no tiene ninguna de las dos. Con el módulo apagado (o fuera de
  * su plan) NADA controla (P20): el producto sigue vendiéndose sin descontar. Un producto que no existe en la empresa no controla ni falta
- * receta; todo id pedido figura en el resultado.
+ * receta; todo id pedido figura en el resultado. Con `sucursalId` (0116) vale la receta que rige en esa sucursal; sin ella, la central.
  */
 export async function controlaStock(
   tx: Pick<TxDeStock, "autorizacion"> & TxDeLecturaDeStock,
   contexto: ContextoOperativo,
   reglas: ReglasDeEmpresa,
   productoIds: readonly string[],
+  sucursalId: string | null = null,
 ): Promise<ReadonlyMap<string, ControlDeUnProducto>> {
   const resultado = new Map<string, ControlDeUnProducto>(
     productoIds.map((id) => [id, { controla: false, faltaReceta: false }]),
   );
   if ((await estadoDelModuloDeStock(tx, contexto, reglas)) !== "ACTIVO") return resultado;
-  const productos = await productosParaExplotar(tx, contexto, soloUuids(productoIds));
+  const productos = await productosParaExplotar(tx, contexto, soloUuids(productoIds), sucursalId);
   for (const id of productoIds) {
     const producto = productos.get(id.toLowerCase());
     if (producto === undefined) continue;

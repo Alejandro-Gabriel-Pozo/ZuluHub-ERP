@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-007",
+  "fecha": "2026-11-30",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Los doce textos nuevos de la pantalla «Salida de dinero» de la caja (maqueta M2) quedan pendientes del OK; lo ya aprobado reusa su clave.",
+  "que_cambia": "Palabras que ve quien saca plata de la caja; sin dinero ni permisos nuevos (la acción ya existe). Si el dueño corrige una palabra, se cambia una línea del catálogo de caja. Lo ya aprobado (Motivo, Anular, Cancelar, Efectivo, el genérico) reusa su clave.",
+  "donde": "Delegación fila 173, aceptación del orquestador 30/11/2026 (inventario de textos del PR #685, salidos de la maqueta M2); src/capacidades/vocabulario/catalogo-caja.ts (caja.salida.*)"
+}

@@ -358,6 +358,8 @@ describe.skipIf(base === null)(
     beforeAll(async () => {
       todas = (await readdir(CARPETA_DE_MIGRACIONES))
         .filter((n) => /^\d{4}_[a-z0-9_]+\.sql$/.test(n))
+        // Solo hasta 0116 (las posteriores, como 0117 que da el permiso de escritura, tienen su propia prueba).
+        .filter((n) => n <= MIGRACION)
         .sort();
       sinLaNueva = todas.filter((n) => n !== MIGRACION);
       previa = await baseConMigraciones(b(), sinLaNueva);

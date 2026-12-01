@@ -474,7 +474,7 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
     });
   });
 
-  it("los textos de stock son exactamente los que el dueño aprobó (el 09/11/2026 en stock.html «Textos nuevos», D125, los seis del conteo con hora el 14/11/2026 y los tres errores de gestión de depósitos el 25/11/2026, los cuatro textos del libro de Movimientos de DEC-1022 los tres de los formularios de movimientos de DEC-STK-001 los siete de la pestaña Lotes de DEC-STK-002 y los siete de la carga inicial de DEC-STK-003), y ninguno más", () => {
+  it("los textos de stock son exactamente los que el dueño aprobó (el 09/11/2026 en stock.html «Textos nuevos», D125, los seis del conteo con hora el 14/11/2026 y los tres errores de gestión de depósitos el 25/11/2026, los cuatro textos del libro de Movimientos de DEC-1022 los tres de los formularios de movimientos de DEC-STK-001 los siete de la pestaña Lotes de DEC-STK-002, el de la pestaña Valorizado de DEC-STK-009 y los siete de la carga inicial de DEC-STK-003), y ninguno más", () => {
     expect(
       Object.fromEntries(
         claves
@@ -563,6 +563,7 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
       "stock.error.lote_con_otra_fecha":
         "Ese lote ya está cargado con otra fecha de vencimiento. Para cambiarla, usá Corregir.",
       "stock.error.saldo_de_lote_insuficiente": "El lote no tiene tanta existencia",
+      "stock.valorizado.pantalla": "Valorizado",
       "stock.lotes.pantalla": "Lotes",
       "stock.lotes.vence": "Vence",
       "stock.lotes.sin_asignar": "Sin asignar",

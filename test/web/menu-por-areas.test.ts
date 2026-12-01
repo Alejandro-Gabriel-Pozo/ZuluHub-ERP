@@ -202,6 +202,15 @@ describe("la tabla real: lo declarado por pantalla", () => {
       ],
       ["caja", "ventas", "caja", "caja", "cajas.ver", "/caja", "caja.pantalla.titulo"],
       [
+        "salida-de-dinero",
+        "ventas",
+        "caja",
+        "caja",
+        "movimientos_caja.registrar_manual",
+        "/caja/salida-de-dinero",
+        "caja.salida.titulo",
+      ],
+      [
         "cierre-del-dia",
         "ventas",
         "caja",
@@ -283,6 +292,15 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "vidrieras.ver",
         "/catalogo/carta-en-linea",
         "catalogo.carta.titulo",
+      ],
+      [
+        "portal",
+        "catalogo",
+        "carta",
+        "vidriera",
+        "vidrieras.ver",
+        "/catalogo/portal",
+        "portal.titulo",
       ],
       [
         "stock",
@@ -614,6 +632,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
     "tickets-del-dia",
     "comprobantes",
     "caja",
+    "salida-de-dinero",
     "cierre-del-dia",
     "cuenta-corriente",
     "salon",
@@ -625,6 +644,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
     "clasificacion",
     "secciones",
     "carta-en-linea",
+    "portal",
     "stock",
     "produccion",
     "recetas",
@@ -667,6 +687,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
           "caja",
           [
             ["pantalla", "caja", "/caja", "caja.pantalla.titulo"],
+            ["pantalla", "salida-de-dinero", "/caja/salida-de-dinero", "caja.salida.titulo"],
             ["pantalla", "cierre-del-dia", "/caja/cierre-del-dia", "cierre.titulo"],
             [
               "pantalla",
