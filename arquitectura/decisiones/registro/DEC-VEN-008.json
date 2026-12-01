@@ -6,5 +6,5 @@
   "estado": "CONFIRMADA",
   "decision": "«Salida de dinero» saca solo efectivo y la ve quien tiene movimientos_caja.registrar_manual (incluye al operador, como hoy en el servidor); la maqueta M2 decía solo gerente y administrador.",
   "que_cambia": "Quién ve la entrada del menú y sale por el efectivo. Revertir: cambiar la acción de la fila del menú y el piso del caso de uso (una línea cada uno). Quién es el tercero y otros medios, sin cambio.",
-  "donde": "Mensaje del dueño, 30/11/2026: «Acepto tus recomendaciones» (el operador sigue sacando efectivo); Comportamiento actual del servidor (acción de piso del efectivo, sin cambio) frente a la maqueta M2; apps/web/ui/navegacion/menu-filas-ventas.ts (fila salida-de-dinero) y src/capacidades/pantallas/ficha-de-salida-de-dinero.ts"
+  "donde": "Mensaje del dueño, 30/11/2026: «Acepto tus recomendaciones»; fila salida-de-dinero en menu-filas-ventas.ts"
 }
