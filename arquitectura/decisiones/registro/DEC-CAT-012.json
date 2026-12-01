@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-012",
+  "fecha": "2026-12-01",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "El logo de la empresa del portal se guarda en el propio portal y cada tarjeta muestra el color y el logo de la carta de su sucursal.",
+  "que_cambia": "El encabezado del portal público muestra el logo de la empresa que se pega por su link de Cloudinary en la pantalla Portal. Cada tarjeta lleva el arco con el color propio de su sucursal y su logo. Moverlo a otra tabla es otra migración.",
+  "donde": "portal_de_empresa (migración 0120); apps/web/ui/plantillas/portal; apps/web/ui/plantillas/portal-publico"
+}
