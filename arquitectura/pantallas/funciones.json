@@ -1868,6 +1868,10 @@
       "vence": "2027-02-26",
       "legada": true
     },
+    "stock.existenciasValorizadas": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/valorizado"
+    },
     "stock.fichaDeCocina": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/recetas"
