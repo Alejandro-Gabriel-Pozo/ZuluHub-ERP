@@ -1,4 +1,5 @@
 import { EnlaceDeAccion } from "../../../componentes/EnlaceDeAccion";
+import { PaginaSiguiente } from "../../../patrones/PaginaSiguiente";
 import { RUTA_DE_CARGAR_FACTURA } from "../rutas-de-compras";
 import { armarLaListaDeFacturas, type ListaDeFacturasParaLaPantalla } from "./modelo-de-facturas";
 import type { TextosDeFacturas } from "./textos-de-facturas";
@@ -41,11 +42,7 @@ export function PantallaDeListaDeFacturas({
       ) : (
         <p className={estilos["suave"]}>{armada.vacio}</p>
       )}
-      {armada.paginaSiguiente === null ? null : (
-        <EnlaceDeAccion href={armada.paginaSiguiente.href} variante="secundaria">
-          {armada.paginaSiguiente.texto}
-        </EnlaceDeAccion>
-      )}
+      <PaginaSiguiente enlace={armada.paginaSiguiente} />
     </div>
   );
 }

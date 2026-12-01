@@ -49,6 +49,7 @@ export type FichaDelTicketParaLaPantalla = Readonly<{
     importe: string;
   }>[];
   caja: Readonly<{ id: string; nombre: string }> | null;
+  cobranzaId: string | null;
   cobros: readonly Readonly<{
     orden: number;
     medioTipo: string;

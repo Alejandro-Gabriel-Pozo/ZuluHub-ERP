@@ -1,10 +1,15 @@
 import { pantallaDeOperacion } from "../../../../../../../pantallas/operacion";
+import { hojaDeDevolverDeLaPagina } from "../../../../../../../servidor/devolver";
 import { fichaDelTicketDeLaPagina } from "../../../../../../../servidor/tickets-del-dia";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
 import { textosDeCobrar } from "../../../../../../../ui/plantillas/cobrar/textos-de-cobrar";
 import { FichaDelTicket } from "../../../../../../../ui/plantillas/tickets-del-dia/FichaDelTicket.cliente";
 import { textosDeTicketsDelDia } from "../../../../../../../ui/plantillas/tickets-del-dia/textos-de-tickets-del-dia";
 import { anularElTicketAccion, papelDelTicketAccion } from "../../../../acciones-de-cobrar";
+import {
+  anularLaDevolucionAccion,
+  devolverLoCobradoAccion,
+} from "../../../../acciones-de-devolver";
 
 // `/ventas/tickets-del-dia/[ticketId]`: la ficha de un ticket (renglones, cobros, quién y cuándo) con «Imprimir ticket» y «Anular». El id es lo único que viene de la URL: la empresa, la persona y el alcance de
 // sucursal los decide el servidor. Un id mal escrito, de otra empresa o de otra sucursal sale igual que uno que no existe (el genérico): no se distingue. «Anular» reutiliza la acción del cobro (`acciones-de-cobrar.ts`).
@@ -17,9 +22,17 @@ export default async function PaginaDeLaFichaDelTicket({
   return pantallaDeOperacion({ titulo: "ventas.tickets.titulo" }, async ({ contexto }) => {
     const ficha = await fichaDelTicketDeLaPagina(contexto, ticketId);
     if (!ficha.ok) return <ErrorDelDetalle error={ficha.error} />;
+    // La hoja de devolver (lo cobrado por medio y las devoluciones hechas): una lectura de caja con su propio permiso; si no se puede leer, la ficha sale igual sin «Devolver» ni la sección.
+    const hoja =
+      ficha.dato.cobranzaId === null
+        ? null
+        : await hojaDeDevolverDeLaPagina(contexto, ficha.dato.cobranzaId);
     return (
       <FichaDelTicket
         ficha={ficha.dato}
+        hojaDeDevolver={hoja !== null && hoja.ok ? hoja.dato : null}
+        devolver={devolverLoCobradoAccion}
+        anularDevolucion={anularLaDevolucionAccion}
         textos={textosDeTicketsDelDia()}
         textosDeCobrar={textosDeCobrar()}
         anular={anularElTicketAccion}

@@ -239,6 +239,39 @@ describe("FormularioDeReceta, la confirmación", () => {
     liberar();
   });
 
+  it("receta propia por sucursal: con las dos acciones ofrece «Guardar como versión N» y «Guardar como receta propia», y cada una manda a SU acción; el acotado solo ve la propia", async () => {
+    const central = vi.fn(ok);
+    const propia = vi.fn(ok);
+    const dos = await render(
+      <FormularioDeReceta
+        formulario={armarElFormulario(EDITAR)}
+        accion={central}
+        accionPropia={propia}
+        confirmar={sinVista}
+      />,
+    );
+    await userEvent.click(boton("Guardar"));
+    await expect.element(boton("Guardar como versión 3")).toBeVisible();
+    await userEvent.click(boton("Guardar como receta propia"));
+    await vi.waitFor(() => {
+      expect(propia).toHaveBeenCalledTimes(1);
+    });
+    expect(central).not.toHaveBeenCalled();
+    await dos.unmount();
+    await render(
+      <FormularioDeReceta
+        formulario={armarElFormulario(EDITAR)}
+        accion={null}
+        accionPropia={propia}
+        confirmar={sinVista}
+      />,
+    );
+    await userEvent.click(boton("Guardar"));
+    await expect.element(boton("Guardar como receta propia")).toBeVisible();
+    expect(boton("Guardar como versión 3").elements()).toHaveLength(0);
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
   it("un rechazo del servidor al guardar sale como el genérico debajo, sin perder lo escrito", async () => {
     const error: ErrorPublico = errorDeCodigo("RECETA_ACCION_NO_PERMITIDA");
     await render(formulario(armarElFormulario(EDITAR), () => Promise.resolve({ error })));

@@ -101,4 +101,138 @@ export const TEXTOS_DE_CAJA = {
   "caja.movimiento.cobro": { porDefecto: "Cobro" },
   "caja.movimiento.fondo_inicial": { porDefecto: "Fondo inicial" },
   "caja.movimiento.anulacion": { porDefecto: "Anulación" },
+  // SALIDA DE DINERO (maqueta M2 `salida-de-dinero.html`, tabla de textos; DEC-VEN-007, pendiente de OK del dueño): «Salida de dinero» es palabra del dueño; los demás son los textos
+  // «A CONFIRMAR» de la maqueta. «Motivo», «Anular», «Escribí el motivo», «Importe», «Cancelar», «Anulado», «Efectivo» y el genérico reusan las claves ya aprobadas.
+  "caja.salida.titulo": {
+    porDefecto: "Salida de dinero",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx",
+        nombre: "FormularioDeSalidaDeDinero",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-007" },
+  },
+  "caja.salida.categoria.retiro_del_dueno": {
+    porDefecto: "Retiro del dueño",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/caja/modelo-de-salida-de-dinero.ts",
+        nombre: "categoriasDeSalida",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-007" },
+  },
+  "caja.salida.categoria.gasto_menor": {
+    porDefecto: "Gasto menor",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/caja/modelo-de-salida-de-dinero.ts",
+        nombre: "categoriasDeSalida",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-007" },
+  },
+  "caja.salida.categoria.adelanto_de_sueldo": {
+    porDefecto: "Adelanto de sueldo",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/caja/modelo-de-salida-de-dinero.ts",
+        nombre: "categoriasDeSalida",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-007" },
+  },
+  "caja.salida.categoria.propina_entregada": {
+    porDefecto: "Propina entregada",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/caja/modelo-de-salida-de-dinero.ts",
+        nombre: "categoriasDeSalida",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-007" },
+  },
+  "caja.salida.categoria.otro": {
+    porDefecto: "Otro",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/caja/modelo-de-salida-de-dinero.ts",
+        nombre: "categoriasDeSalida",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-007" },
+  },
+  "caja.salida.campo.categoria": {
+    porDefecto: "Categoría",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx",
+        nombre: "FormularioDeSalidaDeDinero",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-007" },
+  },
+  "caja.salida.campo.quien_recibio": {
+    porDefecto: "Quién recibió",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx",
+        nombre: "FormularioDeSalidaDeDinero",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-007" },
+  },
+  "caja.salida.campo.referencia": {
+    porDefecto: "Referencia",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx",
+        nombre: "FormularioDeSalidaDeDinero",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-007" },
+  },
+  "caja.salida.sin_identificar": {
+    porDefecto: "Sin identificar",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx",
+        nombre: "FormularioDeSalidaDeDinero",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-007" },
+  },
+  "caja.salida.registrar": {
+    porDefecto: "Registrar salida",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx",
+        nombre: "FormularioDeSalidaDeDinero",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-007" },
+  },
+  "caja.salida.registrada": {
+    porDefecto: "Salida registrada",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx",
+        nombre: "FormularioDeSalidaDeDinero",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-007" },
+  },
 } as const;

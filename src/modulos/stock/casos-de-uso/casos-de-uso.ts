@@ -5,6 +5,7 @@ import { armarCambiarCalidadDeLote, armarControlarLote, armarDejarDeControlarLot
 import { armarCorregirLote } from "./corregir-lote";
 import { armarReasignarLote } from "./reasignar-lote";
 import { armarGuardarComposicion, armarRetirarComposicion } from "./composiciones";
+import { armarGuardarComposicionPropia, armarVolverALaCentral } from "./composiciones-propias";
 import type { DependenciasDeStock } from "./contrato";
 import type { DECLARACIONES } from "./declaraciones";
 import { armarAnularMovimiento } from "./anulaciones";
@@ -48,6 +49,9 @@ export function crearCasosDeUsoDeStock(dependencias: DependenciasDeStock) {
     // composiciones (E5-T7)
     guardarComposicion: armarGuardarComposicion(dependencias),
     retirarComposicion: armarRetirarComposicion(dependencias),
+    // receta propia por sucursal (CYN 74)
+    guardarComposicionPropia: armarGuardarComposicionPropia(dependencias),
+    volverALaCentral: armarVolverALaCentral(dependencias),
     // lotes y calidad (E6-T7)
     controlarLote: armarControlarLote(dependencias),
     dejarDeControlarLote: armarDejarDeControlarLote(dependencias),

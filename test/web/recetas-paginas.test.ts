@@ -54,6 +54,11 @@ vi.mock("../../apps/web/servidor/recetas", () => ({
     mundo.pedidos.push({ quien: "ingredientes", contexto, dato: id });
     return Promise.resolve(mundo.ingredientes);
   },
+  // Receta propia por sucursal: estas pantallas prueban la receta de la central (sin sucursal que rija); las de la sucursal, `stock-receta-propia-pantalla` y el recorrido.
+  cargarLaRecetaDeLaSucursal: () => Promise.resolve({ ok: true, dato: null }),
+  guardarLaRecetaPropiaDelFormulario: () => Promise.resolve({ error: null }),
+  confirmarLaRecetaPropia: () => Promise.resolve({ error: null, vista: null }),
+  volverALaCentralDeLaSucursal: () => Promise.resolve({ error: null }),
   guardarLaRecetaDelFormulario: () => Promise.resolve({ error: null }),
   confirmarLaReceta: () => Promise.resolve({ error: null, vista: null }),
   cargarLaFichaDeCocina: (contexto: unknown, id: string) => {

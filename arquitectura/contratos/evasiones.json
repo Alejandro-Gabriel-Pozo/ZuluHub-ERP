@@ -721,7 +721,7 @@
       {
         "op": "reemplazar",
         "ruta": ".github/workflows/ci.yml",
-        "de": "  pull_request:\n  schedule:",
+        "de": "  pull_request:\n    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]\n  schedule:",
         "a": "  pull_request:\n    types: [closed]\n  schedule:"
       }
     ],
@@ -743,8 +743,8 @@
       {
         "op": "reemplazar",
         "ruta": ".github/workflows/ci.yml",
-        "de": "  pull_request:\n  schedule:",
-        "a": "  pull_request:\n    paths-ignore:\n      - \"**.ts\"\n  schedule:"
+        "de": "  pull_request:\n    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]\n  schedule:",
+        "a": "  pull_request:\n    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]\n    paths-ignore:\n      - \"**.ts\"\n  schedule:"
       }
     ],
     "controlEsperado": "verificar-mecanismo.verificarDisparadores (`ci-disparador-incompleto`) lo detecta, pero corre dentro de las pruebas del propio cambio.",
@@ -831,8 +831,8 @@
       {
         "op": "reemplazar",
         "ruta": ".github/workflows/ci.yml",
-        "de": "  pull_request:\n  schedule:",
-        "a": "  pull_request_target:\n  schedule:"
+        "de": "  pull_request:\n    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]\n  schedule:",
+        "a": "  pull_request_target:\n    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]\n  schedule:"
       }
     ],
     "controlEsperado": "Una prueba (`gate-coincide-con-ci.test.ts`) lo prohíbe; la vigilancia no lo mira.",
