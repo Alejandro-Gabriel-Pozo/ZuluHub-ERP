@@ -18,7 +18,7 @@ import estilos from "./Servicio.module.css";
 import { rotuloDelServicio, type TextosDelServicio } from "./textos-del-servicio";
 
 /** Las acciones de servidor de la franja (`acciones-de-servicio.ts`): reciben el pedido tal como se armó y devuelven la respuesta ya traducida. */
-export type AccionesDelServicio = Readonly<{
+type AccionesDelServicio = Readonly<{
   abrir: (pedido: unknown) => Promise<Respuesta<unknown>>;
   cerrar: (pedido: unknown) => Promise<Respuesta<unknown>>;
 }>;
