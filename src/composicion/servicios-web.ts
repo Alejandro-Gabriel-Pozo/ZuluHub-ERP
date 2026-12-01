@@ -100,7 +100,7 @@ async function correosDe(
   ids: readonly string[],
 ) {
   const unicos = [...new Set(ids)];
-  if (unicos.length === 0) return ok((_id: string): string | null => null);
+  if (unicos.length === 0) return ok((): string | null => null);
   const personas = await d.consultasDeIdentidad().personasParaMostrar(contexto, { ids: unicos });
   if (
     !personas.ok &&
