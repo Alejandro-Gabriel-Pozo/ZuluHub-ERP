@@ -8,7 +8,7 @@ import { portalParaLaPantalla } from "../../../../../servidor/portal-publico";
 
 type Props = Readonly<{ params: Promise<{ codigo: string }> }>;
 
-// El portal de la empresa que ve el comensal al escanear el QR: `/portal/<código>` en el host de carta (la puerta lo reescribe a `/s/carta/portal/<código>`). SUPUESTO: nunca se indexa (como las
+// El portal de la empresa que ve el comensal al escanear el QR: `/portal/<código>` en el host de carta (la puerta lo reescribe a `/s/carta/portal/<código>`). SUPUESTO (DEC-CAT-011): nunca se indexa (como las
 // cartas del host compartido, hasta que el dueño decida otra cosa). El título es el del portal (o el de siempre). Un portal que no se sirve responde la misma página neutra que una carta.
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const puerta = await exigirPuerta("CARTA");
