@@ -28,6 +28,7 @@ const YA_APROBADO = {
     "Pedernal-docs 10-ux-ui, maquetas carta.html y productos.html; catálogo de textos: `catalogo.carta.*` y `catalogo.accion.guardar`",
 } as const;
 const USO = "FormularioDePortal.cliente.tsx";
+const USO_EDITOR = "EditorDeSucursalesDelPortal.cliente.tsx";
 
 export const FICHA_DEL_PORTAL = {
   archivos: [
@@ -36,6 +37,8 @@ export const FICHA_DEL_PORTAL = {
     "apps/web/servidor/portal.ts",
     "apps/web/ui/plantillas/portal/PantallaDePortal.tsx",
     "apps/web/ui/plantillas/portal/FormularioDePortal.cliente.tsx",
+    "apps/web/ui/plantillas/portal/EditorDeSucursalesDelPortal.cliente.tsx",
+    "apps/web/ui/plantillas/portal/VistaPreviaDelPortal.tsx",
     "apps/web/ui/plantillas/portal/modelo-de-portal.ts",
   ],
   rutas: ["/catalogo/portal"],
@@ -51,6 +54,24 @@ export const FICHA_DEL_PORTAL = {
     {
       id: "quitar",
       texto: "catalogo.carta.quitar",
+      hace: { envia: "vidrieras.administrar_portal" },
+      sinPermiso: "APAGADO",
+    },
+    {
+      id: "ocultar",
+      texto: "catalogo.ocultar.ocultar",
+      hace: { envia: "vidrieras.administrar_portal" },
+      sinPermiso: "APAGADO",
+    },
+    {
+      id: "subir",
+      texto: "catalogo.seccion.subir",
+      hace: { envia: "vidrieras.administrar_portal" },
+      sinPermiso: "APAGADO",
+    },
+    {
+      id: "bajar",
+      texto: "catalogo.seccion.bajar",
       hace: { envia: "vidrieras.administrar_portal" },
       sinPermiso: "APAGADO",
     },
@@ -76,6 +97,28 @@ export const FICHA_DEL_PORTAL = {
     "portal.enc": { usos: [USO], fuente: DE_LA_MAQUETA },
     "portal.pag": { usos: [USO], fuente: DE_LA_MAQUETA },
     "portal.detras": { usos: [USO], fuente: DE_LA_MAQUETA },
+    "portal.izquierda": { usos: [USO_EDITOR], fuente: DE_LA_MAQUETA },
+    "portal.arriba": { usos: [USO_EDITOR], fuente: DE_LA_MAQUETA },
+    "portal.ancho": { usos: [USO_EDITOR], fuente: DE_LA_MAQUETA },
+    "portal.alto": { usos: [USO_EDITOR], fuente: DE_LA_MAQUETA },
+    "portal.vista_previa": { usos: ["título de la vista previa"], fuente: DE_LA_MAQUETA },
+    "usuarios.campo.sucursales": { usos: ["leyenda de las sucursales"], fuente: YA_APROBADO },
+    "catalogo.dato.nombre": { usos: [USO_EDITOR], fuente: YA_APROBADO },
+    "sucursal.telefono": { usos: [USO_EDITOR], fuente: YA_APROBADO },
+    "catalogo.ocultar.ocultar": {
+      usos: ["botón de ocultar la tarjeta o la zona"],
+      fuente: YA_APROBADO,
+    },
+    "catalogo.carta.oculto": { usos: [USO_EDITOR], fuente: YA_APROBADO },
+    "catalogo.carta.fuera_de_linea": { usos: [USO_EDITOR], fuente: YA_APROBADO },
+    "catalogo.seccion.subir": {
+      usos: ["botón de subir la tarjeta, con la sucursal"],
+      fuente: YA_APROBADO,
+    },
+    "catalogo.seccion.bajar": {
+      usos: ["botón de bajar la tarjeta, con la sucursal"],
+      fuente: YA_APROBADO,
+    },
     "catalogo.accion.guardar": { usos: ["botón de guardar"], fuente: YA_APROBADO },
     "catalogo.carta.quitar": { usos: ["botón de quitar el logo y la imagen"], fuente: YA_APROBADO },
     "catalogo.carta.colores": { usos: [USO], fuente: YA_APROBADO },

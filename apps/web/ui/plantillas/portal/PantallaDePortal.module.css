@@ -23,3 +23,45 @@
 .atenuado {
   opacity: 0.45;
 }
+
+.lienzo {
+  position: relative;
+  min-height: 8rem;
+  border: 1px solid var(--color-borde);
+  overflow: hidden;
+}
+
+.imagen {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.zona {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--color-info);
+  background: color-mix(in srgb, var(--color-info) 20%, transparent);
+  color: var(--color-texto);
+  font-size: var(--tipo-tamano-chico);
+  overflow: hidden;
+}
+
+.tarjetas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  padding: var(--espacio-3);
+  border: 1px solid var(--color-borde);
+}

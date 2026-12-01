@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  armarElEnvioDeSucursales,
   armarElPortal,
+  armarLaVistaPrevia,
+  armarLasFilas,
   type PortalDeLaPantalla,
 } from "../../apps/web/ui/plantillas/portal/modelo-de-portal";
 
@@ -19,6 +22,48 @@ const PORTAL: PortalDeLaPantalla = {
   colorDetras: "#abc123",
   logoVisible: false,
   imagen: "https://res.cloudinary.com/demo/image/upload/v1700000000/portal/fondo.jpg",
+  sucursales: [],
+  tarjetas: [],
+  zonas: [],
+};
+
+const S1 = "11111111-1111-4111-8111-111111111111";
+const S2 = "22222222-2222-4222-8222-222222222222";
+const S3 = "33333333-3333-4333-8333-333333333333";
+const S4 = "44444444-4444-4444-8444-444444444444";
+const CON_SUCURSALES: PortalDeLaPantalla = {
+  ...PORTAL,
+  sucursales: [
+    { id: S1, nombre: "Centro", cartaEnLinea: true },
+    { id: S2, nombre: "Costa", cartaEnLinea: true },
+    { id: S3, nombre: "Sin carta", cartaEnLinea: false },
+  ],
+  tarjetas: [
+    {
+      sucursalId: S2,
+      orden: 0,
+      visible: false,
+      nombre: "La Costa",
+      telefono: "299123",
+      foto: null,
+    },
+    { sucursalId: S1, orden: 1, visible: true, nombre: null, telefono: null, foto: null },
+    // De una sucursal fuera de línea y de otra fuera de tu alcance: no se editan, se conservan.
+    { sucursalId: S3, orden: 2, visible: true, nombre: "Vieja", telefono: null, foto: null },
+    { sucursalId: S4, orden: 3, visible: true, nombre: "Ajena", telefono: null, foto: null },
+  ],
+  zonas: [
+    {
+      id: "z-1",
+      sucursalId: S1,
+      x: "10.50",
+      y: "20.00",
+      ancho: "30.25",
+      alto: "40.00",
+      visible: true,
+    },
+    { id: "z-4", sucursalId: S4, x: "0.00", y: "0.00", ancho: "5.00", alto: "5.00", visible: true },
+  ],
 };
 
 describe("armarElPortal", () => {
@@ -97,5 +142,131 @@ describe("armarElPortal", () => {
       armarElPortal({ ...PORTAL, variante: "Z" }, { guardar: true }).formulario.variante
         .valorInicial,
     ).toBe("A");
+  });
+});
+
+describe("las sucursales del portal", () => {
+  it("las filas siguen el orden de las tarjetas guardadas y las que no tienen tarjeta van al final; los porcentajes se escriben con coma", () => {
+    const filas = armarLasFilas(CON_SUCURSALES);
+    expect(filas.map((f) => f.sucursalId)).toEqual([S2, S1, S3]);
+    expect(filas[0]).toMatchObject({
+      nombre: "Costa",
+      enLinea: true,
+      tarjetaVisible: false,
+      tarjetaNombre: "La Costa",
+      tarjetaTelefono: "299123",
+      zonaId: null,
+      zonaX: "",
+    });
+    expect(filas[1]).toMatchObject({
+      zonaId: "z-1",
+      zonaX: "10,50",
+      zonaY: "20,00",
+      zonaAncho: "30,25",
+      zonaAlto: "40,00",
+    });
+    expect(filas[2]).toMatchObject({ nombre: "Sin carta", enLinea: false });
+  });
+
+  it("sin portal no hay filas; con portal, lo de sucursales que no se edita queda como conservado", () => {
+    expect(armarElPortal(null, { guardar: true }).formulario.sucursales.filas).toEqual([]);
+    const { conservadas } = armarElPortal(CON_SUCURSALES, { guardar: true }).formulario.sucursales;
+    expect(conservadas.tarjetas.map((t) => t.sucursalId)).toEqual([S3, S4]);
+    expect(conservadas.zonas.map((z) => z.id)).toEqual(["z-4"]);
+  });
+
+  it("los textos son los aprobados del catálogo y los de subir y bajar llevan la sucursal", () => {
+    const t = armarElPortal(CON_SUCURSALES, { guardar: true }).formulario.sucursales;
+    expect(t).toMatchObject({
+      etiqueta: "Sucursales",
+      fueraDeLinea: "Fuera de línea",
+      nombre: "Nombre",
+      telefono: "Teléfono",
+      izquierda: "Izquierda",
+      arriba: "Arriba",
+      ancho: "Ancho",
+      alto: "Alto",
+      ocultar: "Ocultar",
+      oculto: "Oculto",
+      volverAMostrar: "Volver a mostrar",
+      vistaPrevia: "Vista previa",
+    });
+    expect(t.subir("Costa")).toBe("Subir Costa");
+    expect(t.bajar("Costa")).toBe("Bajar Costa");
+  });
+
+  it("el envío: una tarjeta por sucursal con carta en línea (orden de la lista), una zona por sucursal con algún porcentaje, porcentajes con punto, y lo conservado tal cual", () => {
+    const m = armarElPortal(CON_SUCURSALES, { guardar: true }).formulario.sucursales;
+    const envio = armarElEnvioDeSucursales(m.filas, m.conservadas, (id) => `nueva-${id}`);
+    expect(envio.tarjetas.map((t) => [t.sucursalId, t.orden, t.visible])).toEqual([
+      [S2, 4, false],
+      [S1, 5, true],
+      [S3, 2, true],
+      [S4, 3, true],
+    ]);
+    expect(envio.zonas).toEqual([
+      {
+        id: "z-1",
+        sucursalId: S1,
+        x: "10.50",
+        y: "20.00",
+        ancho: "30.25",
+        alto: "40.00",
+        visible: true,
+      },
+      {
+        id: "z-4",
+        sucursalId: S4,
+        x: "0.00",
+        y: "0.00",
+        ancho: "5.00",
+        alto: "5.00",
+        visible: true,
+      },
+    ]);
+  });
+
+  it("una zona nueva toma la clave que se le da; sin ningún porcentaje escrito no se manda zona", () => {
+    const m = armarElPortal(CON_SUCURSALES, { guardar: true }).formulario.sucursales;
+    const filas = m.filas.map((f) =>
+      f.sucursalId === S2 ? { ...f, zonaX: "1,5", zonaY: "2", zonaAncho: "3", zonaAlto: "4" } : f,
+    );
+    const envio = armarElEnvioDeSucursales(filas, m.conservadas, (id) => `nueva-${id}`);
+    expect(envio.zonas.find((z) => z.sucursalId === S2)).toEqual({
+      id: `nueva-${S2}`,
+      sucursalId: S2,
+      x: "1.5",
+      y: "2",
+      ancho: "3",
+      alto: "4",
+      visible: true,
+    });
+    const sinNada = armarElEnvioDeSucursales(
+      filas.map((f) => ({ ...f, zonaX: "", zonaY: "", zonaAncho: "", zonaAlto: "" })),
+      { tarjetas: [], zonas: [] },
+      () => "x",
+    );
+    expect(sinNada.zonas).toEqual([]);
+  });
+
+  it("la vista previa: solo lo visible con carta en línea; la tarjeta sin nombre usa el de la sucursal; una zona mal escrita no se dibuja", () => {
+    const filas = armarLasFilas(CON_SUCURSALES);
+    const v = armarLaVistaPrevia(filas);
+    // Costa está oculta; Sin carta no tiene carta en línea.
+    expect(v.tarjetas).toEqual([{ sucursalId: S1, nombre: "Centro", telefono: "", foto: "" }]);
+    expect(v.zonas).toEqual([
+      {
+        sucursalId: S1,
+        nombre: "Centro",
+        izquierda: "10.50",
+        arriba: "20.00",
+        ancho: "30.25",
+        alto: "40.00",
+      },
+    ]);
+    const rota = filas.map((f) => (f.sucursalId === S1 ? { ...f, zonaAncho: "abc" } : f));
+    expect(armarLaVistaPrevia(rota).zonas).toEqual([]);
+    const pasada = filas.map((f) => (f.sucursalId === S1 ? { ...f, zonaAlto: "101" } : f));
+    expect(armarLaVistaPrevia(pasada).zonas).toEqual([]);
   });
 });
