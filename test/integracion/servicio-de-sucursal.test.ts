@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
-import { crearServicioAbierto, type TxDeConsultasDeVentas } from "../../src/modulos/ventas/publico";
+import { crearServicioAbierto } from "../../src/modulos/ventas/publico";
 import { montarSalon, type MundoDeSalon } from "./salon-apoyo";
 import { nuevoId, valorDe, type EscenarioDeVentas } from "./ventas-apoyo";
 
