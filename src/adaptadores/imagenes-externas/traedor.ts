@@ -4,7 +4,9 @@ import { request as pedirPorHttps, type RequestOptions } from "node:https";
 import type { DestinoValidado } from "../../capacidades/activos/direccion-externa";
 import { analizarFoto } from "../../capacidades/activos/limpieza";
 import {
+  LADO_MAXIMO_DE_IMAGEN_DEL_PORTAL,
   LADO_MAXIMO_DE_LOGO_EXTERNO,
+  PESO_MAXIMO_DE_IMAGEN_DEL_PORTAL,
   PESO_MAXIMO_DE_LOGO_EXTERNO,
 } from "../../capacidades/activos/proveedores-de-imagen";
 import { direccionDeRedPermitida } from "../../capacidades/activos/red";
@@ -29,9 +31,22 @@ export const LIMITES_DEL_TRAEDOR = {
   conexionMs: 2_000,
   totalMs: 4_000,
   simultaneas: 8,
+  /** La imagen del portal y las fotos de sus tarjetas: más peso y más tiempo (un logo no llega a 100 kB; una imagen, hasta 3 MB). Mismo tope de conexiones simultáneas que el logo. */
+  pesoMaximoDelPortal: PESO_MAXIMO_DE_IMAGEN_DEL_PORTAL,
+  totalMsDelPortal: 8_000,
 } as const;
 
-export type LimitesDelTraedor = { -readonly [K in keyof typeof LIMITES_DEL_TRAEDOR]: number };
+export type LimitesDelTraedor = {
+  -readonly [K in keyof typeof LIMITES_DEL_TRAEDOR]: number;
+} extends infer L
+  ? Omit<L, "pesoMaximoDelPortal" | "totalMsDelPortal"> &
+      Partial<
+        Pick<
+          L & { pesoMaximoDelPortal: number; totalMsDelPortal: number },
+          "pesoMaximoDelPortal" | "totalMsDelPortal"
+        >
+      >
+  : never;
 
 /** Lo que se reemplaza SOLO en pruebas (un servidor de bucle local en vez de internet); en producción rigen los valores de `traerImagenExterna`. */
 export type DependenciasDelTraedor = Readonly<{
@@ -68,14 +83,20 @@ export const DEPENDENCIAS_DE_PRODUCCION: DependenciasDelTraedor = {
   limites: { ...LIMITES_DEL_TRAEDOR },
 };
 
-function validarImagen(bytes: Uint8Array): Resultado<Uint8Array, ErrorDeTraida> {
+/** Lo que distingue lo que se trae: el peso que se acepta, el lado máximo de lo que vuelve y cuánto se espera en total. Lo demás (red, DNS, cabeceras, WebP) es igual para todo. */
+type Perfil = Readonly<{ pesoMaximo: number; ladoMaximo: number; totalMs: number }>;
+
+function validarImagen(
+  bytes: Uint8Array,
+  ladoMaximo: number,
+): Resultado<Uint8Array, ErrorDeTraida> {
   const analisis = analizarFoto(bytes);
   if (!analisis.ok) return err("NO_ES_UNA_IMAGEN");
   const { cabecera } = analisis.valor;
   if (cabecera.formato !== "webp") return err("NO_ES_UNA_IMAGEN");
   const { ancho, alto, animado } = cabecera;
   // El lector de cabeceras ya garantiza lado mínimo 1: solo falta el máximo.
-  if (animado || ancho > LADO_MAXIMO_DE_LOGO_EXTERNO || alto > LADO_MAXIMO_DE_LOGO_EXTERNO) {
+  if (animado || ancho > ladoMaximo || alto > ladoMaximo) {
     return err("IMAGEN_NO_PERMITIDA");
   }
   return ok(analisis.valor.bytes);
@@ -86,6 +107,7 @@ function pedirBytes(
   destino: DestinoValidado,
   direccion: string,
   senal: AbortSignal,
+  pesoMaximo: number,
 ): Promise<Resultado<Uint8Array, ErrorDeTraida>> {
   return new Promise((resolver) => {
     let esperaDeConexion: ReturnType<typeof setTimeout> | undefined;
@@ -118,12 +140,12 @@ function pedirBytes(
           return cortar("TIPO_NO_PERMITIDO");
         }
         const declarado = Number(respuesta.headers["content-length"]);
-        if (declarado > d.limites.pesoMaximo) return cortar("DEMASIADO_GRANDE");
+        if (declarado > pesoMaximo) return cortar("DEMASIADO_GRANDE");
         const trozos: Buffer[] = [];
         let total = 0;
         respuesta.on("data", (trozo: Buffer) => {
           total += trozo.length;
-          if (total > d.limites.pesoMaximo) return cortar("DEMASIADO_GRANDE");
+          if (total > pesoMaximo) return cortar("DEMASIADO_GRANDE");
           trozos.push(trozo);
         });
         respuesta.on("end", () => {
@@ -173,22 +195,43 @@ async function direccionPublicaDe(
  */
 export function crearTraedor(d: DependenciasDelTraedor): ImagenesExternas {
   let activos = 0;
+  async function traer(
+    destino: DestinoValidado,
+    perfil: Perfil,
+  ): Promise<Resultado<Uint8Array, ErrorDeTraida>> {
+    if (activos >= d.limites.simultaneas) return err("OCUPADO");
+    activos += 1;
+    const control = new AbortController();
+    const plazo = setTimeout(() => control.abort(), perfil.totalMs);
+    try {
+      const direccion = await direccionPublicaDe(d, destino.host, control.signal);
+      if (!direccion.ok) return direccion;
+      const bytes = await pedirBytes(
+        d,
+        destino,
+        direccion.valor,
+        control.signal,
+        perfil.pesoMaximo,
+      );
+      return bytes.ok ? validarImagen(bytes.valor, perfil.ladoMaximo) : bytes;
+    } finally {
+      clearTimeout(plazo);
+      activos -= 1;
+    }
+  }
   return {
-    async traerLogo(destino) {
-      if (activos >= d.limites.simultaneas) return err("OCUPADO");
-      activos += 1;
-      const control = new AbortController();
-      const plazo = setTimeout(() => control.abort(), d.limites.totalMs);
-      try {
-        const direccion = await direccionPublicaDe(d, destino.host, control.signal);
-        if (!direccion.ok) return direccion;
-        const bytes = await pedirBytes(d, destino, direccion.valor, control.signal);
-        return bytes.ok ? validarImagen(bytes.valor) : bytes;
-      } finally {
-        clearTimeout(plazo);
-        activos -= 1;
-      }
-    },
+    traerLogo: (destino) =>
+      traer(destino, {
+        pesoMaximo: d.limites.pesoMaximo,
+        ladoMaximo: LADO_MAXIMO_DE_LOGO_EXTERNO,
+        totalMs: d.limites.totalMs,
+      }),
+    traerImagenDelPortal: (destino) =>
+      traer(destino, {
+        pesoMaximo: d.limites.pesoMaximoDelPortal ?? PESO_MAXIMO_DE_IMAGEN_DEL_PORTAL,
+        ladoMaximo: LADO_MAXIMO_DE_IMAGEN_DEL_PORTAL,
+        totalMs: d.limites.totalMsDelPortal ?? LIMITES_DEL_TRAEDOR.totalMsDelPortal,
+      }),
   };
 }
 

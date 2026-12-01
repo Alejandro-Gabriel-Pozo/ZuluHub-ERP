@@ -86,7 +86,9 @@ describe("apps/web/servidor/composicion.ts", () => {
       "hostPropioDeLaCarta",
       "imagenesExternas",
       "lecturasCompartidas",
+      "memoriaDeImagenesDelPortal",
       "memoriaDeLogos",
+      "portalPublico",
       "resolucionDeHost",
       "vidrieraPublica",
     ]);

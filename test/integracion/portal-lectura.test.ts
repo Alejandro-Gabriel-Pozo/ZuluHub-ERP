@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { asignarVersion, versionDeLaCarta } from "./carta-publica-lectura-apoyo";
-import { codigoAlAzar } from "./carta-publica-apoyo";
+import { codigoAlAzar, cuentaDeImagenDeBase } from "./carta-publica-apoyo";
 import type { BaseDePruebas } from "./global";
 import { valorDe } from "./catalogo-apoyo";
 import {
@@ -93,7 +93,14 @@ describe.skipIf(base === null)("lectura pública del portal (0078 y 0083)", () =
     ]);
     expect(p?.tarjetas[0]?.telefono).toBe("1155550000");
     expect(p?.zonas).toEqual([
-      { x: "10.00", y: "10.00", ancho: "20.00", alto: "20.00", codigoDeCarta: m.carta1.codigo },
+      {
+        nombre: "Casa central",
+        x: "10.00",
+        y: "10.00",
+        ancho: "20.00",
+        alto: "20.00",
+        codigoDeCarta: m.carta1.codigo,
+      },
     ]);
   });
 
@@ -147,6 +154,79 @@ describe.skipIf(base === null)("lectura pública del portal (0078 y 0083)", () =
       "select codigo from portal_de_empresa",
     );
     expect(conElDeCarta).toEqual([]);
+  });
+
+  it("0118: con el código de un portal la puerta pública ve las cuentas de imagen ACTIVAS de SU empresa y de ninguna otra; sin código (o con uno que no es de un portal) ninguna; una retirada no", async () => {
+    const a = await empresaConPortalGuardado();
+    const b = await empresaConPortalGuardado();
+    const cuentas = (codigo: string | null) =>
+      comoPublicoDelPortal<{ v: string; cuenta: string }>(
+        c.propia.base.publico,
+        codigo,
+        "select empresa_id::text as v, cuenta from cuenta_de_imagen_declarada",
+      );
+    // Guardar el portal declaró sola la cuenta de su imagen (decisión del dueño 30/11/2026): cada empresa ve la suya.
+    expect(await cuentas(a.codigoDePortal)).toEqual([{ v: a.e.empresa, cuenta: "mi-cuenta" }]);
+    expect(await cuentas(b.codigoDePortal)).toEqual([{ v: b.e.empresa, cuenta: "mi-cuenta" }]);
+    expect(await cuentas(null)).toEqual([]);
+    expect(await cuentas("no-es-de-ningun-portal-1234567")).toEqual([]);
+    // La lectura que arma la página y la ruta de la imagen trae esas mismas cuentas.
+    expect((await vista(a.codigoDePortal))?.cuentasDeImagen).toEqual(["mi-cuenta"]);
+    // Retirada: deja de verse (y la imagen de esa cuenta deja de servirse).
+    await c.dueno.query(
+      "update cuenta_de_imagen_declarada set estado = 'RETIRADA', retirada_por = $2, motivo_de_retiro = 'prueba' where empresa_id = $1",
+      [a.e.empresa, a.e.gerente.personaId],
+    );
+    expect(await cuentas(a.codigoDePortal)).toEqual([]);
+    expect((await vista(a.codigoDePortal))?.cuentasDeImagen).toEqual([]);
+    expect(await cuentas(b.codigoDePortal)).toEqual([{ v: b.e.empresa, cuenta: "mi-cuenta" }]);
+  });
+
+  it("0118: una empresa SIN portal no muestra sus cuentas a ningún código de portal, y el rol público solo lee las cuatro columnas otorgadas", async () => {
+    const a = await empresaConPortalGuardado();
+    const sinPortal = await empresaConPortal(c);
+    await cuentaDeImagenDeBase(
+      c.dueno,
+      sinPortal.e.empresa,
+      String(a.e.gerente.personaId),
+      "cuenta-sin-portal",
+    );
+    const filas = await comoPublicoDelPortal<{ v: string }>(
+      c.propia.base.publico,
+      a.codigoDePortal,
+      "select empresa_id::text as v from cuenta_de_imagen_declarada",
+    );
+    expect(filas.map((f) => f.v)).toEqual([a.e.empresa]);
+    // Con un código que no es de ningún portal, tampoco: sin portal no hay cuentas que ver.
+    expect(
+      await comoPublicoDelPortal(
+        c.propia.base.publico,
+        "no-es-de-ningun-portal-1234567",
+        "select cuenta from cuenta_de_imagen_declarada",
+      ),
+    ).toEqual([]);
+    // Las columnas: las cuatro otorgadas se leen; cualquier otra (quién la declaró, la huella, el motivo) es «permiso denegado».
+    await comoPublicoDelPortal(
+      c.propia.base.publico,
+      a.codigoDePortal,
+      "select empresa_id, proveedor, cuenta, estado from cuenta_de_imagen_declarada",
+    );
+    for (const columna of [
+      "declarada_por",
+      "huella",
+      "clave_idempotencia",
+      "motivo_de_retiro",
+      "id",
+    ]) {
+      await expect(
+        comoPublicoDelPortal(
+          c.propia.base.publico,
+          a.codigoDePortal,
+          `select ${columna} from cuenta_de_imagen_declarada`,
+        ),
+        columna,
+      ).rejects.toThrow(/permission denied|permiso denegado/i);
+    }
   });
 
   it("aislamiento: un portal nunca muestra cartas, sucursales, tarjetas ni zonas de otra empresa, ni el plan de otro tenant", async () => {

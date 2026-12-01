@@ -1,10 +1,12 @@
 import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
+import { cartaDeBase } from "../integracion/carta-publica-apoyo";
 import { armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 
 /**
  * EL «PORTAL» DE LA EMPRESA, de punta a punta en la app REAL construida y como lo haría el gerente: entra por el menú (Catálogo, «Portal»), escribe la línea y el título, elige un color de paleta, quita el logo,
- * pasa a la B, pega la dirección de una imagen, guarda, recarga y ve lo guardado; en la base queda UN portal con la cuenta de la imagen anotada sola y su auditoría. Sin la perilla `vidriera_por_qr` la entrada no está.
+ * pasa a la B, pega la dirección de una imagen, guarda, recarga y ve lo guardado; en la base queda UN portal con la cuenta de la imagen anotada sola y su auditoría. Después, con la carta de la sucursal en línea,
+ * escribe su zona (B), pasa a la A, escribe su tarjeta y guarda: quedan las dos (cambiar de variante no pierde la otra). Sin la perilla `vidriera_por_qr` la entrada no está.
  */
 const base = inject("baseDePruebas");
 const interruptor = { tipo: "INTERRUPTOR", encendida: true };
@@ -113,6 +115,60 @@ describe.skipIf(base === null)("recorrido del portal de la empresa", () => {
         "CUENTA_DE_IMAGEN_DECLARADA",
         "PORTAL_CREADO",
       ]);
+
+      // Las sucursales: con la carta en línea hay zona (B) y tarjeta (A); las dos se guardan y sobreviven al cambio de variante.
+      const sucursales = await dueno.query<{ id: string; nombre: string }>(
+        "select id, nombre from sucursal where empresa_id = $1 order by nombre",
+        [mundo.empresa],
+      );
+      expect(sucursales.rows).toHaveLength(1);
+      const sucursalId = sucursales.rows[0]?.id ?? "";
+      const nombreDeLaSucursal = sucursales.rows[0]?.nombre ?? "";
+      await cartaDeBase(dueno, mundo.empresa, sucursalId, { nombre: "Casa central" });
+      await pagina.reload();
+      await pagina.getByRole("group", { name: nombreDeLaSucursal }).waitFor();
+      await pagina.getByLabel("Izquierda").fill("10,5");
+      await pagina.getByLabel("Arriba").fill("20");
+      await pagina.getByLabel("Ancho").fill("30");
+      await pagina.getByLabel("Alto").fill("40,25");
+      await pagina.getByRole("button", { name: "Guardar" }).click();
+      await expect
+        .poll(
+          async () =>
+            (
+              await dueno.query(
+                "select 1 from portal_zona where empresa_id = $1 and sucursal_id = $2 and x = 10.50 and alto = 40.25",
+                [mundo.empresa, sucursalId],
+              )
+            ).rowCount,
+          { timeout: 30_000 },
+        )
+        .toBe(1);
+      await pagina.reload();
+      await pagina.getByLabel("A · Listado de tarjetas").check();
+      await pagina.getByLabel("Nombre").fill("Casa central");
+      await pagina.getByLabel("Teléfono").fill("299123456");
+      await pagina
+        .getByRole("region", { name: "Vista previa" })
+        .getByText("Casa central")
+        .waitFor();
+      await pagina.getByRole("button", { name: "Guardar" }).click();
+      await expect
+        .poll(
+          async () =>
+            (
+              await dueno.query(
+                "select 1 from portal_tarjeta where empresa_id = $1 and sucursal_id = $2 and nombre = 'Casa central' and telefono = '299123456' and visible",
+                [mundo.empresa, sucursalId],
+              )
+            ).rowCount,
+          { timeout: 30_000 },
+        )
+        .toBe(1);
+      const zonas = await dueno.query("select 1 from portal_zona where empresa_id = $1", [
+        mundo.empresa,
+      ]);
+      expect(zonas.rowCount).toBe(1);
     } finally {
       await mundo.cerrar();
     }

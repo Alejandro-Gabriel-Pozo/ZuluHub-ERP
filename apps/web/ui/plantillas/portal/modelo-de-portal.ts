@@ -4,6 +4,15 @@ import {
   texto,
   type DiccionarioResuelto,
 } from "../../../../../src/capacidades/vocabulario/vocabulario";
+import {
+  armarLasConservadas,
+  armarLasFilas,
+  type ConservadasDelPortal,
+  type FilaDeSucursal,
+  type SucursalDelPortal,
+  type TarjetaDelPortal,
+  type ZonaDelPortal,
+} from "./modelo-de-sucursales-del-portal";
 import { OTRO_COLOR, TEXTO_DE_LA_PALETA, paletaDe } from "../carta/modelo-de-carta-en-linea";
 
 /**
@@ -30,6 +39,10 @@ export type PortalDeLaPantalla = Readonly<{
   colorDetras: string | null;
   logoVisible: boolean;
   imagen: string | null;
+  /** Las sucursales activas que quien mira puede ver, y si su carta está en línea. */
+  sucursales: readonly SucursalDelPortal[];
+  tarjetas: readonly TarjetaDelPortal[];
+  zonas: readonly ZonaDelPortal[];
 }>;
 
 export type OfertaDelPortal = Readonly<{ guardar: boolean }>;
@@ -69,6 +82,24 @@ export type PortalArmado = Readonly<{
       valorInicial: string;
       direccionNoSirve: string;
       quitar: string;
+    }>;
+    sucursales: Readonly<{
+      etiqueta: string;
+      filas: readonly FilaDeSucursal[];
+      /** Lo que ya tiene el portal de sucursales que acá no se editan (fuera de línea o fuera de tu alcance): se manda tal cual para no perderlo. */
+      conservadas: ConservadasDelPortal;
+      fueraDeLinea: string;
+      nombre: string;
+      telefono: string;
+      foto: string;
+      izquierda: string;
+      arriba: string;
+      ancho: string;
+      alto: string;
+      ocultar: string;
+      oculto: string;
+      volverAMostrar: string;
+      vistaPrevia: string;
     }>;
     guardar: string;
     puedeGuardar: boolean;
@@ -162,6 +193,23 @@ export function armarElPortal(
         valorInicial: portal?.imagen ?? "",
         direccionNoSirve: texto(d, "catalogo.carta.direccion_no_sirve"),
         quitar: texto(d, "catalogo.carta.quitar"),
+      },
+      sucursales: {
+        etiqueta: texto(d, "usuarios.campo.sucursales"),
+        filas: armarLasFilas(portal, d),
+        conservadas: armarLasConservadas(portal),
+        fueraDeLinea: texto(d, "catalogo.carta.fuera_de_linea"),
+        nombre: texto(d, "catalogo.dato.nombre"),
+        telefono: texto(d, "sucursal.telefono"),
+        foto: texto(d, "catalogo.carta.direccion_de_la_imagen"),
+        izquierda: texto(d, "portal.izquierda"),
+        arriba: texto(d, "portal.arriba"),
+        ancho: texto(d, "portal.ancho"),
+        alto: texto(d, "portal.alto"),
+        ocultar: texto(d, "catalogo.ocultar.ocultar"),
+        oculto: texto(d, "catalogo.carta.oculto"),
+        volverAMostrar: texto(d, "portal.mostrar"),
+        vistaPrevia: texto(d, "portal.vista_previa"),
       },
       guardar: texto(d, "catalogo.accion.guardar"),
       puedeGuardar: puede(oferta.guardar),

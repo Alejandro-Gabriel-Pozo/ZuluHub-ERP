@@ -1,6 +1,6 @@
 /**
  * Los textos nuevos de la pantalla «Portal» de la empresa (maqueta `portal-de-la-empresa.html`, claves `portal.*`; las letras A y B, de `carta-libro.html`). En su archivo para que `catalogo.ts`
- * no pase el tope de líneas; `TEXTOS_DE_CARTA_PUBLICA` los suma con un spread. Lo que ya existe se reusa y NO se repite acá: «Colores», «Usar lo de la empresa», las seis paletas, «Otro color», «Logo»,
+ * no pase el tope de líneas; `TEXTOS_DE_CARTA_PUBLICA` los suma con un spread. Lo que ya existe se reusa y NO se repite acá: «Sucursales», «Nombre», «Teléfono», «Ocultar», «Oculto», «Fuera de línea», «Subir» y «Bajar» (con la sucursal), «Colores», «Usar lo de la empresa», las seis paletas, «Otro color», «Logo»,
  * «Quitar», «Dirección de la imagen», «La dirección no sirve», «Guardar». Fuente: el inventario aceptado por delegación del orquestador (fila 173), `DEC-CAT-008`.
  */
 const FUENTE = { decision: "DEC-CAT-008" } as const;
@@ -44,4 +44,70 @@ export const TEXTOS_DEL_PORTAL = {
     fuente: FUENTE,
   },
   "portal.mostrar": { porDefecto: "Volver a mostrar", usos: ["DE_FICHA"], fuente: FUENTE },
+  "portal.izquierda": {
+    porDefecto: "Izquierda",
+    usos: [{ como: "DATO", dato: "izquierda-de-la-zona-del-portal" }],
+    fuente: FUENTE,
+  },
+  "portal.arriba": {
+    porDefecto: "Arriba",
+    usos: [{ como: "DATO", dato: "arriba-de-la-zona-del-portal" }],
+    fuente: FUENTE,
+  },
+  "portal.ancho": {
+    porDefecto: "Ancho",
+    usos: [{ como: "DATO", dato: "ancho-de-la-zona-del-portal" }],
+    fuente: FUENTE,
+  },
+  "portal.alto": {
+    porDefecto: "Alto",
+    usos: [{ como: "DATO", dato: "alto-de-la-zona-del-portal" }],
+    fuente: FUENTE,
+  },
+  "portal.vista_previa": { porDefecto: "Vista previa", usos: ["DE_FICHA"], fuente: FUENTE },
+  "portal.ver_la_carta": {
+    porDefecto: "Ver la carta de {nombre}",
+    marcadores: ["nombre"],
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/servidor/portal-publico.ts",
+        nombre: "portalParaLaPantalla",
+      },
+    ],
+    fuente: FUENTE,
+  },
+  "portal.volver": {
+    porDefecto: "← PORTAL",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/servidor/portal-publico.ts",
+        nombre: "enlaceAlPortalDeLaCarta",
+      },
+    ],
+    fuente: FUENTE,
+  },
+  "portal.linea_por_defecto": {
+    porDefecto: "Nuestros restaurantes",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/servidor/portal-publico.ts",
+        nombre: "portalParaLaPantalla",
+      },
+    ],
+    fuente: FUENTE,
+  },
+  "portal.titulo_por_defecto": {
+    porDefecto: "Hacé clic en el restaurante",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/servidor/portal-publico.ts",
+        nombre: "portalParaLaPantalla",
+      },
+    ],
+    fuente: FUENTE,
+  },
 } as const;
