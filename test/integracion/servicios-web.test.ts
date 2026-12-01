@@ -28,10 +28,8 @@ import {
 
 const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 180_000 });
-const GENERICO = expect.objectContaining({
-  ok: false,
-  error: expect.objectContaining({ codigo: "VENTAS_ACCION_NO_PERMITIDA" }),
-});
+const CODIGO_GENERICO: unknown = expect.objectContaining({ codigo: "VENTAS_ACCION_NO_PERMITIDA" });
+const GENERICO: unknown = expect.objectContaining({ ok: false, error: CODIGO_GENERICO });
 
 describe.skipIf(base === null)("composición web: servicios de la sucursal", () => {
   let m: MundoDeVentas;
