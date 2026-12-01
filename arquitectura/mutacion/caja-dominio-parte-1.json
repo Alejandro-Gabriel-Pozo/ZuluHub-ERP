@@ -1,0 +1,7 @@
+{
+  "grupo": "caja (dominio, parte 1)",
+  "archivos": "src/modulos/caja/dominio/arqueo.ts,src/modulos/caja/dominio/configuracion.ts,src/modulos/caja/dominio/conciliacion.ts,src/modulos/caja/dominio/movimiento.ts,src/modulos/caja/dominio/medios.ts,src/modulos/caja/dominio/controles-del-dia.ts",
+  "minutos": 14.5,
+  "pruebas": "src/modulos/caja",
+  "nivel": "CRITICO"
+}
