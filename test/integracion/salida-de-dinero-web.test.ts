@@ -1,0 +1,305 @@
+import { randomUUID } from "node:crypto";
+import pg from "pg";
+import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import {
+  abrirLaCaja,
+  anularElMovimiento,
+  registrarLaSalidaDeDinero,
+  type DependenciasDeSesionDeCajaWeb,
+} from "../../src/composicion/sesion-de-caja-web";
+import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
+import { armarCaja, crearEntornoDeCaja, sumarPersona } from "./caja-configuracion-apoyo";
+import {
+  conAhora,
+  crearMundoDeOperacion,
+  instanteLocal,
+  type MundoDeOperacion,
+} from "./caja-operacion-apoyo";
+
+/**
+ * La pantalla «Salida de dinero» de la caja (servidor + composición web) contra una base real y los roles reales: registrar una salida de efectivo sin compra con su categoría, su motivo y
+ * quién recibió; que repetir (doble clic, reintento) no duplica nada; que dos salidas a la vez no se pisan y el esperado es la suma exacta; que el permiso, la caja y la empresa los decide el
+ * servidor; que la categoría es de lista cerrada; y que anular deja un registro espejo. El caso de uso en sí tiene sus pruebas en `caja-operacion-*.test.ts`.
+ */
+
+const base = inject("baseDePruebas");
+vi.setConfig({ testTimeout: 90_000 });
+
+const GENERICO = "CAJA_ACCION_NO_PERMITIDA";
+const clave = (): string => randomUUID();
+
+describe.skipIf(base === null)("pantalla «Salida de dinero» de la caja", () => {
+  let propia: Awaited<ReturnType<typeof crearBaseAparte>>;
+  let entornoBase: ReturnType<typeof crearEntornoDePrueba>;
+  let entorno: ReturnType<typeof crearEntornoDeCaja>;
+  let dueno: pg.Client;
+  let d: DependenciasDeSesionDeCajaWeb;
+
+  beforeAll(async () => {
+    if (base === null) return;
+    propia = await crearBaseAparte(base);
+    entornoBase = crearEntornoDePrueba(propia.base, 4);
+    entorno = crearEntornoDeCaja(propia.base, 8);
+    const caja = armarCaja(entorno);
+    d = {
+      casosDeUso: () => caja.casos,
+      consultas: () => caja.consultas,
+      respuesta: { registrar: () => undefined },
+    };
+    dueno = new pg.Client({ connectionString: propia.base.dueno });
+    await dueno.connect();
+  });
+  afterAll(async () => {
+    await dueno.end();
+    await entorno.cerrar();
+    await entornoBase.cerrar();
+    await propia.destruir();
+  });
+
+  const mundo = () => crearMundoDeOperacion(entornoBase, dueno, armarCaja(entorno));
+  const ctx = (m: MundoDeOperacion, minutos = 0) =>
+    conAhora(m.ctx(), new Date(instanteLocal(1, "10:00").getTime() + minutos * 60_000));
+  const filas = async <T extends Record<string, unknown>>(texto: string, parametros: unknown[]) =>
+    (await dueno.query<T>(texto, parametros)).rows;
+  const contar = async (texto: string, parametros: unknown[]) =>
+    Number((await filas<{ n: string }>(texto, parametros))[0]?.n);
+  const codigoDe = (r: { ok: boolean; error?: { codigo: string } }) =>
+    r.ok ? "OK" : (r.error?.codigo ?? "?");
+  const efectivoDe = async (m: MundoDeOperacion) =>
+    (
+      await filas<{ id: string }>(
+        "select id from medio_de_pago where empresa_id = $1 and tipo = 'EFECTIVO'",
+        [m.empresa],
+      )
+    )[0]?.id as string;
+  const abrir = async (m: MundoDeOperacion, fondo = "1000.00") => {
+    const r = await abrirLaCaja(d, ctx(m), m.sucursal, {
+      claveDeIdempotencia: clave(),
+      cajaId: m.cajaId,
+      fondoInicial: fondo,
+    });
+    if (!r.ok) throw new Error(`no se pudo abrir: ${r.error.codigo}`);
+    return r.dato.sesionId;
+  };
+  const pedidoDe = async (m: MundoDeOperacion, extra: Record<string, unknown> = {}) => ({
+    claveDeIdempotencia: clave(),
+    cajaId: m.cajaId,
+    medioDePagoId: await efectivoDe(m),
+    cuentaDeCobroId: null,
+    categoria: "GASTO_MENOR",
+    importe: "250.50",
+    motivo: "Compra de hielo",
+    quienRecibio: "Proveedor de ejemplo",
+    referencia: "Ticket 123",
+    ...extra,
+  });
+  const salida = async (
+    m: MundoDeOperacion,
+    extra: Record<string, unknown> = {},
+    minutos = 5,
+    contexto = ctx(m, minutos),
+  ) => registrarLaSalidaDeDinero(d, contexto, await pedidoDe(m, extra));
+  const egresos = (m: MundoDeOperacion) =>
+    contar(
+      "select count(*) as n from movimiento_caja where empresa_id = $1 and clase = 'EGRESO_MANUAL'",
+      [m.empresa],
+    );
+  const actos = (m: MundoDeOperacion) =>
+    contar("select count(*) as n from movimiento_de_dinero where empresa_id = $1", [m.empresa]);
+  const auditorias = (m: MundoDeOperacion) =>
+    contar(
+      "select count(*) as n from auditoria_empresa where empresa_id = $1 and accion = 'SALIDA_DE_DINERO_REGISTRADA'",
+      [m.empresa],
+    );
+
+  it("registra la salida con su categoría, quién recibió, referencia y motivo, en pesos y con quién y cuándo, y deja el acto y su auditoría", async () => {
+    const m = await mundo();
+    const sesionId = await abrir(m);
+    const r = await salida(m);
+    if (!r.ok) throw new Error(codigoDe(r));
+    expect(r.dato.yaExistia).toBe(false);
+    expect(
+      await filas(
+        "select clase, importe::text, moneda, motivo, registrado_por from movimiento_caja where id = $1",
+        [r.dato.movimientoId],
+      ),
+    ).toEqual([
+      {
+        clase: "EGRESO_MANUAL",
+        importe: "-250.50",
+        moneda: "ARS",
+        motivo: "Compra de hielo",
+        registrado_por: m.persona,
+      },
+    ]);
+    expect(
+      await filas(
+        "select sentido, categoria, tercero_nombre, referencia from movimiento_de_dinero where movimiento_id = $1",
+        [r.dato.movimientoId],
+      ),
+    ).toEqual([
+      {
+        sentido: "SALIDA",
+        categoria: "GASTO_MENOR",
+        tercero_nombre: "Proveedor de ejemplo",
+        referencia: "Ticket 123",
+      },
+    ]);
+    expect(await auditorias(m)).toBe(1);
+    expect(sesionId).toBeTruthy();
+  });
+
+  it("DINERO: 0,10 + 0,20 salen exactos (0,30), sin flotantes", async () => {
+    const m = await mundo();
+    await abrir(m, "0.00");
+    expect((await salida(m, { importe: "0.10", motivo: "Uno" })).ok).toBe(true);
+    expect((await salida(m, { importe: "0.20", motivo: "Dos" }, 6)).ok).toBe(true);
+    expect(
+      (
+        await filas<{ total: string }>(
+          "select sum(importe)::text as total from movimiento_caja where empresa_id = $1 and clase = 'EGRESO_MANUAL'",
+          [m.empresa],
+        )
+      )[0]?.total,
+    ).toBe("-0.30");
+  });
+
+  it("IDEMPOTENCIA: la misma clave dos veces es una sola salida (yaExistia la segunda); con otro importe es rechazada y nada cambia", async () => {
+    const m = await mundo();
+    await abrir(m);
+    const k = clave();
+    const a = await salida(m, { claveDeIdempotencia: k });
+    const b = await salida(m, { claveDeIdempotencia: k }, 6);
+    if (!a.ok || !b.ok) throw new Error(`${codigoDe(a)} ${codigoDe(b)}`);
+    expect(b.dato.movimientoId).toBe(a.dato.movimientoId);
+    expect([a.dato.yaExistia, b.dato.yaExistia]).toEqual([false, true]);
+    expect(await egresos(m)).toBe(1);
+    expect(await actos(m)).toBe(1);
+    expect(await auditorias(m)).toBe(1);
+    expect(codigoDe(await salida(m, { claveDeIdempotencia: k, importe: "999.00" }, 7))).toBe(
+      GENERICO,
+    );
+    expect(await egresos(m)).toBe(1);
+  });
+
+  it("CONCURRENCIA + IDEMPOTENCIA: doble clic simultáneo (misma clave) deja una sola salida y los dos correctos", async () => {
+    const m = await mundo();
+    await abrir(m);
+    const k = clave();
+    const [a, b] = await Promise.all([
+      salida(m, { claveDeIdempotencia: k }),
+      salida(m, { claveDeIdempotencia: k }),
+    ]);
+    if (!a.ok || !b.ok) throw new Error(`${codigoDe(a)} ${codigoDe(b)}`);
+    expect(a.dato.movimientoId).toBe(b.dato.movimientoId);
+    expect(await egresos(m)).toBe(1);
+    expect(await actos(m)).toBe(1);
+    expect(await auditorias(m)).toBe(1);
+  });
+
+  it("CONCURRENCIA: diez salidas distintas a la vez se registran las diez, aunque superen el efectivo (se registra y advierte, no bloquea)", async () => {
+    const m = await mundo();
+    await abrir(m, "10.00");
+    const rs = await Promise.all(
+      Array.from({ length: 10 }, (_, i) => salida(m, { importe: "5.00", motivo: `Gasto ${i}` })),
+    );
+    expect(rs.map(codigoDe)).toEqual(Array(10).fill("OK"));
+    expect(await egresos(m)).toBe(10);
+    expect(await actos(m)).toBe(10);
+  });
+
+  it("AUTORIZACIÓN: el operador con alcance saca efectivo (la acción de piso, como hoy); sin alcance a la sucursal el servidor lo rechaza y nada se escribe", async () => {
+    const m = await mundo();
+    await abrir(m);
+    const sinAlcance = await sumarPersona(dueno, m, "OPERADOR", false);
+    expect(codigoDe(await salida(m, {}, 5, conAhora(sinAlcance(), ctx(m, 5).ahora)))).not.toBe(
+      "OK",
+    );
+    expect(await egresos(m)).toBe(0);
+    expect(await actos(m)).toBe(0);
+    const operador = await sumarPersona(dueno, m, "OPERADOR", true);
+    expect((await salida(m, {}, 6, conAhora(operador(), ctx(m, 6).ahora))).ok).toBe(true);
+    expect(await egresos(m)).toBe(1);
+  });
+
+  it("sin caja abierta no se registra; una caja de otra empresa es el genérico y no escribe", async () => {
+    const m = await mundo();
+    expect(codigoDe(await salida(m))).not.toBe("OK");
+    expect(await egresos(m)).toBe(0);
+    const ajena = await mundo();
+    await abrir(ajena);
+    await abrir(m);
+    expect(codigoDe(await registrarLaSalidaDeDinero(d, ctx(m, 5), await pedidoDe(ajena)))).toBe(
+      GENERICO,
+    );
+    expect(await egresos(m)).toBe(0);
+    expect(await egresos(ajena)).toBe(0);
+  });
+
+  it("la categoría es de lista cerrada: una inventada o la devolución de un cobro se rechazan y no escriben", async () => {
+    const m = await mundo();
+    await abrir(m);
+    for (const categoria of ["INVENTADA", "DEVOLUCION_DE_UN_COBRO", ""]) {
+      expect(codigoDe(await salida(m, { categoria }))).not.toBe("OK");
+    }
+    expect(await egresos(m)).toBe(0);
+    expect(await actos(m)).toBe(0);
+  });
+
+  it("el motivo es obligatorio y el importe, positivo y con a lo sumo dos decimales; el pedido no manda empresa ni sucursal (se ignoran)", async () => {
+    const m = await mundo();
+    await abrir(m);
+    expect(codigoDe(await salida(m, { motivo: "" }))).not.toBe("OK");
+    expect(codigoDe(await salida(m, { importe: "0" }))).not.toBe("OK");
+    expect(codigoDe(await salida(m, { importe: "1.005" }))).not.toBe("OK");
+    expect(codigoDe(await salida(m, { importe: "-5.00" }))).not.toBe("OK");
+    expect(await egresos(m)).toBe(0);
+    const otra = await mundo();
+    expect((await salida(m, { empresaId: otra.empresa, sucursalId: otra.sucursal }, 8)).ok).toBe(
+      true,
+    );
+    expect(await egresos(otra)).toBe(0);
+  });
+
+  it("sin «quién recibió» se registra igual y queda sin identificar; el retiro del dueño no lo pide", async () => {
+    const m = await mundo();
+    await abrir(m);
+    const sin = await salida(m, { quienRecibio: "" });
+    const retiro = await salida(m, { categoria: "RETIRO_DEL_DUENO", quienRecibio: "" }, 6);
+    if (!sin.ok || !retiro.ok) throw new Error(`${codigoDe(sin)} ${codigoDe(retiro)}`);
+    expect(await egresos(m)).toBe(2);
+  });
+
+  it("se anula con un registro espejo y un motivo: el original queda; el esperado vuelve; repetir no anula dos veces", async () => {
+    const m = await mundo();
+    const sesionId = await abrir(m);
+    const r = await salida(m);
+    if (!r.ok) throw new Error(codigoDe(r));
+    const k = clave();
+    const anular = (minutos: number) =>
+      anularElMovimiento(d, ctx(m, minutos), {
+        claveDeIdempotencia: k,
+        movimientoId: r.dato.movimientoId,
+        motivo: "Error de carga",
+      });
+    const a = await anular(10);
+    const b = await anular(11);
+    if (!a.ok || !b.ok) throw new Error(`${codigoDe(a)} ${codigoDe(b)}`);
+    expect(b.dato.anulacionId).toBe(a.dato.anulacionId);
+    expect(
+      (
+        await filas<{ total: string }>(
+          "select sum(importe)::text as total from movimiento_caja where sesion_id = $1",
+          [sesionId],
+        )
+      )[0]?.total,
+    ).toBe("1000.00");
+    expect(
+      await contar(
+        "select count(*) as n from movimiento_caja where sesion_id = $1 and clase = 'ANULACION'",
+        [sesionId],
+      ),
+    ).toBe(1);
+    expect(await egresos(m)).toBe(1);
+  });
+});
