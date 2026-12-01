@@ -47,10 +47,8 @@ describe("apt con reintentos antes de instalar Playwright", () => {
       });
     caso("se quitan los reintentos", (t) => t.replaceAll('Acquire::Retries "5";', ""));
     caso("se quita el tope de espera", (t) => t.replaceAll('Acquire::http::Timeout "30";', ""));
-    caso("el paso de apt queda después de la instalación", (t) =>
-      t
-        .replace("/etc/apt/apt.conf.d/80-reintentos", "/etc/apt/apt.conf.d/80-reintentos")
-        .replaceAll("sudo tee /etc/apt/apt.conf.d/80-reintentos", "cat >/dev/null #"),
+    caso("el paso de apt deja de escribir su configuración", (t) =>
+      t.replaceAll("sudo tee /etc/apt/apt.conf.d/80-reintentos", "cat >/dev/null #"),
     );
   });
 });
