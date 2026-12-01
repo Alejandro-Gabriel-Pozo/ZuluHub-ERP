@@ -156,6 +156,32 @@ describe.skipIf(base === null)("lectura pública del portal (0078 y 0083)", () =
     expect(conElDeCarta).toEqual([]);
   });
 
+  it("0118: con el código de un portal la puerta pública ve las cuentas de imagen ACTIVAS de SU empresa y de ninguna otra; sin código (o con uno que no es de un portal) ninguna; una retirada no", async () => {
+    const a = await empresaConPortalGuardado();
+    const b = await empresaConPortalGuardado();
+    const cuentas = (codigo: string | null) =>
+      comoPublicoDelPortal<{ v: string; cuenta: string }>(
+        c.propia.base.publico,
+        codigo,
+        "select empresa_id::text as v, cuenta from cuenta_de_imagen_declarada",
+      );
+    // Guardar el portal declaró sola la cuenta de su imagen (decisión del dueño 30/11/2026): cada empresa ve la suya.
+    expect(await cuentas(a.codigoDePortal)).toEqual([{ v: a.e.empresa, cuenta: "mi-cuenta" }]);
+    expect(await cuentas(b.codigoDePortal)).toEqual([{ v: b.e.empresa, cuenta: "mi-cuenta" }]);
+    expect(await cuentas(null)).toEqual([]);
+    expect(await cuentas("no-es-de-ningun-portal-1234567")).toEqual([]);
+    // La lectura que arma la página y la ruta de la imagen trae esas mismas cuentas.
+    expect((await vista(a.codigoDePortal))?.cuentasDeImagen).toEqual(["mi-cuenta"]);
+    // Retirada: deja de verse (y la imagen de esa cuenta deja de servirse).
+    await c.dueno.query(
+      "update cuenta_de_imagen_declarada set estado = 'RETIRADA', retirada_por = $2, motivo_de_retiro = 'prueba' where empresa_id = $1",
+      [a.e.empresa, a.e.gerente.personaId],
+    );
+    expect(await cuentas(a.codigoDePortal)).toEqual([]);
+    expect((await vista(a.codigoDePortal))?.cuentasDeImagen).toEqual([]);
+    expect(await cuentas(b.codigoDePortal)).toEqual([{ v: b.e.empresa, cuenta: "mi-cuenta" }]);
+  });
+
   it("aislamiento: un portal nunca muestra cartas, sucursales, tarjetas ni zonas de otra empresa, ni el plan de otro tenant", async () => {
     const a = await empresaConPortalGuardado();
     const b = await empresaConPortalGuardado();
