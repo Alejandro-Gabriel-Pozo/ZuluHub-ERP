@@ -227,6 +227,10 @@ describe.skipIf(base === null)("migraciones 0078 y 0083: portal de la vidriera",
     try {
       const r83 = await readFile(join(CARPETA, "0083_revertir_portal_por_plan.sql"), "utf8");
       const r78 = await readFile(join(CARPETA, "0078_revertir_portal_de_la_empresa.sql"), "utf8");
+      const r118 = await readFile(
+        join(CARPETA, "0118_revertir_cuentas_de_imagen_del_portal.sql"),
+        "utf8",
+      );
       const m = await empresaConPortal(c);
       valorDe(
         await c.casos.guardarPortalDeLaVidriera(m.e.gerente, {
@@ -249,6 +253,9 @@ describe.skipIf(base === null)("migraciones 0078 y 0083: portal de la vidriera",
       await correr(c.dueno, r83);
       expect(await politicas()).toBeLessThan(antes);
       expect(await c.contar("select count(*) as n from portal_de_empresa")).toBe(1);
+      // Las reversiones van de la última a la primera: la política de 0118 mira `portal_de_empresa`, así que sin revertirla antes la tabla no se puede quitar. Revertirla no toca filas y se puede repetir.
+      await correr(c.dueno, r118);
+      await correr(c.dueno, r118);
       await expect(correr(c.dueno, r78)).rejects.toThrow(/hay 1 filas del portal/);
       expect(await c.contar("select count(*) as n from portal_de_empresa")).toBe(1);
       await correr(c.dueno, r78, true);
@@ -266,7 +273,11 @@ describe.skipIf(base === null)("migraciones 0078 y 0083: portal de la vidriera",
       );
       expect(registro.rows).toEqual([]);
       const otra = await aplicarMigraciones(c.propia.base.dueno, join(CARPETA, ".."));
-      expect(otra.aplicadas).toEqual(["0078_portal_de_la_empresa.sql", "0083_portal_por_plan.sql"]);
+      expect(otra.aplicadas).toEqual([
+        "0078_portal_de_la_empresa.sql",
+        "0083_portal_por_plan.sql",
+        "0118_cuentas_de_imagen_del_portal.sql",
+      ]);
       expect(
         (await c.dueno.query("select to_regclass('public.portal_de_empresa') as t")).rows[0],
       ).toEqual({ t: "portal_de_empresa" });
