@@ -19,6 +19,9 @@ import {
   type CamposDeLaHuellaDelMovimientoDeDinero,
 } from "./movimiento-de-dinero";
 
+const AVISO_DE_HUELLA =
+  "Cambiar el orden o las marcas de la huella rompe la idempotencia de lo ya guardado: una repetición pasaría a ser CLAVE_REUTILIZADA.";
+
 const BASE: CamposDeLaHuellaDelMovimientoDeDinero = {
   sentido: "SALIDA",
   sesionId: "s1",
@@ -113,7 +116,7 @@ describe("huella", () => {
         ]),
       )
       .digest("hex");
-    expect(huellaDelMovimientoDeDinero(BASE)).toBe(esperada);
+    expect(huellaDelMovimientoDeDinero(BASE), AVISO_DE_HUELLA).toBe(esperada);
   });
 });
 
@@ -282,7 +285,9 @@ describe("huellaDeLaSalidaDeDinero", () => {
       "Rec 1",
       null,
     ]);
-    expect(huellaDeLaSalidaDeDinero(BASE_SALIDA)).toBe(sha([delActo, "medio-1", "cuenta-1"]));
+    expect(huellaDeLaSalidaDeDinero(BASE_SALIDA), AVISO_DE_HUELLA).toBe(
+      sha([delActo, "medio-1", "cuenta-1"]),
+    );
   });
   it("sin cuenta de cobro la escribe como null", () => {
     const delActo = huellaDelMovimientoDeDinero({

@@ -178,6 +178,9 @@ describe("claveDeAnulacionDeLinea", () => {
   });
 });
 
+const AVISO_DE_HUELLA =
+  "Cambiar el orden o las marcas de la huella rompe la idempotencia de lo ya guardado: una repetición pasaría a ser CLAVE_REUTILIZADA.";
+
 describe("valores exactos que la base y los reintentos dependen de que no cambien", () => {
   const sha = (partes: readonly unknown[]) =>
     createHash("sha256").update(JSON.stringify(partes)).digest("hex");
@@ -199,8 +202,11 @@ describe("valores exactos que la base y los reintentos dependen de que no cambie
     ]);
     const pedido = { cobranzaId: "cb", sesionId: "s", motivo: "Error de cobro" };
     // Las dos órdenes de entrada dan la misma huella: el desempate usa el separador «|» de los dos lados.
-    expect(huellaDeLaDevolucion({ ...pedido, lineas })).toBe(esperada);
-    expect(huellaDeLaDevolucion({ ...pedido, lineas: [...lineas].reverse() })).toBe(esperada);
+    expect(huellaDeLaDevolucion({ ...pedido, lineas }), AVISO_DE_HUELLA).toBe(esperada);
+    expect(
+      huellaDeLaDevolucion({ ...pedido, lineas: [...lineas].reverse() }),
+      AVISO_DE_HUELLA,
+    ).toBe(esperada);
   });
   it("una línea sin cuenta ordena como cuenta vacía y se escribe con cuenta vacía", () => {
     const lineas: LineaDeDevolucion[] = [
@@ -218,8 +224,11 @@ describe("valores exactos que la base y los reintentos dependen de que no cambie
       "Motivo",
     ]);
     const pedido = { cobranzaId: "cb", sesionId: "s", motivo: "Motivo" };
-    expect(huellaDeLaDevolucion({ ...pedido, lineas })).toBe(esperada);
-    expect(huellaDeLaDevolucion({ ...pedido, lineas: [...lineas].reverse() })).toBe(esperada);
+    expect(huellaDeLaDevolucion({ ...pedido, lineas }), AVISO_DE_HUELLA).toBe(esperada);
+    expect(
+      huellaDeLaDevolucion({ ...pedido, lineas: [...lineas].reverse() }),
+      AVISO_DE_HUELLA,
+    ).toBe(esperada);
   });
   it("las claves y el id derivados de una clave de pedido son siempre los mismos", () => {
     expect(claveDeLinea("clave-del-pedido-0001", 1)).toBe(
