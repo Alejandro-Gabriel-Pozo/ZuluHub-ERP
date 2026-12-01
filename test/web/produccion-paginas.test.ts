@@ -11,6 +11,8 @@ import { errorDeCodigo, type Respuesta } from "../../src/capacidades/experiencia
  * errores (el del guard con su motivo; el genérico para una orden que no está; el inesperado con la referencia y sin el código crudo). Un solo `h1`. Sin entrada en la barra de la página.
  */
 vi.mock("server-only", () => ({}));
+// La hoja de motivo de la ficha pide el router de la app (`useRouter`, para volver a leer la ficha tras un rechazo): al dibujarla a texto fuera de la app no hay router montado.
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => undefined }) }));
 const mundo = vi.hoisted(
   (): {
     permisos: unknown;

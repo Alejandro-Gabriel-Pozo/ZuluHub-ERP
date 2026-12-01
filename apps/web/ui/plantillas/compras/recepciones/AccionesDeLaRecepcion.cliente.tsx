@@ -6,7 +6,7 @@ import { Boton } from "../../../componentes/Boton.cliente";
 import { Selector } from "../../../componentes/Selector";
 import { ProveedorDeEnvioDeFormulario } from "../../../patrones/EnvioDeFormulario.cliente";
 import { ErrorDeRespuesta } from "../../../patrones/ErrorDeRespuesta";
-import { Superposicion } from "../../../patrones/Superposicion";
+import { HojaDeAccionConMotivo } from "../../../patrones/HojaDeAccionConMotivo.cliente";
 import { Pila } from "../../../primitivas/Pila";
 import { RECEPCION_INICIAL, type ResultadoDeLaRecepcion } from "./resultado-de-recepcion";
 import { sinReiniciar } from "../../../patrones/sin-reinicio";
@@ -54,17 +54,9 @@ export function AccionesDeLaRecepcion({
   textos,
 }: PropsDeAccionesDeLaRecepcion) {
   const [depositoId, setDepositoId] = useState("");
-  const [abierta, setAbierta] = useState(false);
-  const [motivo, setMotivo] = useState("");
   const [confirmado, confirmar, confirmando] = useActionState(accionDeConfirmar, RECEPCION_INICIAL);
-  const [anulado, anular, anulando] = useActionState(accionDeAnular, RECEPCION_INICIAL);
   const hayDepositoAElegir = depositos.length > 1;
-  const ruta =
-    confirmado.estado === "HECHO"
-      ? confirmado.ruta
-      : anulado.estado === "HECHO"
-        ? anulado.ruta
-        : null;
+  const ruta = confirmado.estado === "HECHO" ? confirmado.ruta : null;
   useEffect(() => {
     if (ruta !== null) window.location.assign(ruta);
   }, [ruta]);
@@ -98,45 +90,23 @@ export function AccionesDeLaRecepcion({
         </form>
       ) : null}
       {puedeAnular ? (
-        <>
-          <Boton variante="peligro" alTocar={() => setAbierta(true)}>
-            {textos.anularRecepcion}
-          </Boton>
-          <Superposicion
-            abierta={abierta}
-            proposito="editar"
-            titulo={textos.anularRecepcion}
-            alCerrar={() => setAbierta(false)}
-            cerrable={!anulando}
-            etiquetaDeCerrar={textos.cerrar}
-          >
-            <form action={anular} onReset={sinReiniciar}>
-              <ProveedorDeEnvioDeFormulario value={anulando}>
-                <Pila separacion={3}>
-                  <AreaDeTexto
-                    dato="motivo-de-anulacion-de-compra"
-                    etiqueta={textos.motivo}
-                    nombre="motivo"
-                    valor={motivo}
-                    alCambiar={setMotivo}
-                  />
-                  {anulado.estado === "ERROR" ? <ErrorDeRespuesta error={anulado.error} /> : null}
-                  <Boton variante="secundaria" alTocar={() => setAbierta(false)}>
-                    {textos.cancelar}
-                  </Boton>
-                  <Boton
-                    tipo="submit"
-                    variante="peligro"
-                    enviando={anulando || anulado.estado === "HECHO"}
-                    deshabilitado={motivo.trim() === ""}
-                  >
-                    {textos.anular}
-                  </Boton>
-                </Pila>
-              </ProveedorDeEnvioDeFormulario>
-            </form>
-          </Superposicion>
-        </>
+        <HojaDeAccionConMotivo
+          accion={accionDeAnular}
+          inicial={RECEPCION_INICIAL}
+          botonDeAbrir={textos.anularRecepcion}
+          botonDeConfirmar={textos.anular}
+          titulo={textos.anularRecepcion}
+          textos={{ cancelar: textos.cancelar, cerrar: textos.cerrar }}
+          campo={({ valor, alCambiar }) => (
+            <AreaDeTexto
+              dato="motivo-de-anulacion-de-compra"
+              etiqueta={textos.motivo}
+              nombre="motivo"
+              valor={valor}
+              alCambiar={alCambiar}
+            />
+          )}
+        />
       ) : null}
     </>
   );
