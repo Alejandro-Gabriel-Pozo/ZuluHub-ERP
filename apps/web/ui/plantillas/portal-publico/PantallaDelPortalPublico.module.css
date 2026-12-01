@@ -109,6 +109,9 @@
 }
 
 .enlace {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
   color: var(--color-texto);
   font-size: var(--tipo-tamano-grande);
   font-weight: var(--tipo-peso-fuerte);
@@ -116,6 +119,9 @@
 }
 
 .telefono {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
   color: var(--color-texto-suave);
 }
 
@@ -125,8 +131,8 @@
 
 .enlaceDeVuelta {
   display: inline-block;
-  min-height: 2.75rem;
-  line-height: 2.75rem;
+  min-height: 3rem;
+  line-height: 3rem;
   color: var(--color-texto);
   font-size: var(--tipo-tamano-chico);
   letter-spacing: 0.08em;
