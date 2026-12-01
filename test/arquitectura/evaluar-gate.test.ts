@@ -14,7 +14,7 @@ const require = createRequire(import.meta.url);
 const { evaluarGate, corridaReemplazada, SALTABLES_EN_PUSH } =
   require("../../arquitectura/evaluar-gate.cjs") as {
     SALTABLES_EN_PUSH: readonly string[];
-    evaluarGate: (needs: Needs, evento?: string, base?: string) => string[];
+    evaluarGate: (needs: Needs, evento?: string, base?: string, borrador?: string) => string[];
     corridaReemplazada: (e: {
       needs: Needs;
       evento?: string;
@@ -395,10 +395,51 @@ describe("Gate: un push a main corre solo lo rápido (la mutación y Estabilidad
     const job = (id: string, siguiente: string) =>
       ci.slice(ci.indexOf(`\n  ${id}:\n`), ci.indexOf(`\n  ${siguiente}:\n`));
     expect(job("mutacion-plan", "mutacion")).toContain("if: github.event_name != 'push'");
-    expect(job("estabilidad", "mutacion-plan")).toContain("if: github.event_name != 'push' &&");
+    expect(job("estabilidad", "mutacion-plan")).toContain("github.event_name != 'push' &&");
     expect(job("mutacion", "gate")).toContain("needs.mutacion-plan.outputs.hay == 'true'");
     expect(ci).toMatch(/^ {2}workflow_dispatch:\s*$/m);
     expect(ci).toMatch(/^ {2}schedule:\s*$/m);
+  });
+});
+
+/**
+ * BORRADORES (dueño, 01/12/2026): un pull request en borrador corre solo lo rápido y el Gate FALLA mientras sea borrador. Cada caso es una violación inyectada: un borrador con TODO en verde
+ * (por ejemplo, de una corrida anterior al cambio a borrador) y un borrador con lo pesado saltado no pueden dar verde; un pull request listo con lo mismo sí.
+ */
+describe("Gate: borradores", () => {
+  const PESADO_SALTADO: Needs = {
+    pruebas: { result: "skipped" },
+    web: { result: "skipped" },
+    componentes: { result: "skipped" },
+    recorrido: { result: "skipped" },
+    estabilidad: { result: "skipped" },
+    mutacion: { result: "skipped" },
+  };
+
+  it("un borrador con lo pesado saltado FALLA, con el motivo del borrador", () => {
+    const problemas = evaluarGate(con(PESADO_SALTADO), "pull_request", "main", "true");
+    expect(problemas).toHaveLength(1);
+    expect(problemas[0]).toContain("borrador");
+  });
+
+  it("un borrador con TODO en verde también FALLA (nunca mergeable sin haber corrido lo pesado en este estado)", () => {
+    expect(evaluarGate(VERDE, "pull_request", "main", "true")).not.toEqual([]);
+  });
+
+  it("un pull request listo (borrador «false» o sin dato) se evalúa como siempre", () => {
+    expect(evaluarGate(VERDE, "pull_request", "main", "false")).toEqual([]);
+    expect(evaluarGate(VERDE, "pull_request", "main", "")).toEqual([]);
+    expect(evaluarGate(VERDE, "pull_request", "main")).toEqual([]);
+  });
+
+  it("listo y con lo pesado saltado FALLA igual (el salto solo vale por el filtro del plan, no por «no es borrador»)", () => {
+    expect(evaluarGate(con(PESADO_SALTADO), "pull_request", "main", "false").join("\n")).toContain(
+      "pruebas: skipped",
+    );
+  });
+
+  it("fuera de un pull request (push a main, nocturna) el borrador no existe: «true» solo llega de un pull request", () => {
+    expect(evaluarGate(VERDE, "schedule", undefined, "")).toEqual([]);
   });
 });
 

@@ -18,6 +18,9 @@
  * para los tres de la web, dijo `toca_web == "false"`. Cualquier otra combinación (un pull request hacia `main`, un `toca_web` vacío o `true`, un plan caído, la
  * nocturna) los deja en rojo (fail-closed). Previene: 60 chequeos y 30 a 60 minutos por pull request con muchas sesiones en paralelo, sin que un salto por otra causa
  * pase por verde. El chequeo que falla si se quita: `test/arquitectura/evaluar-gate.test.ts`.
+ * BORRADORES (dueño, 01/12/2026, «Si»): un pull request en borrador corre solo lo rápido (las pruebas con Postgres, Estabilidad, la mutación, la web, los componentes y el recorrido llevan
+ * `if: github.event.pull_request.draft != true`). Con `borrador == "true"` el Gate FALLA siempre, con su propio motivo, aunque lo que corrió esté verde: un borrador no puede quedar «verde» y
+ * mergeable sin que las pruebas hayan corrido. Previene: ~una hora de máquina por push a un borrador y, a la vez, un borrador mergeado sin pruebas. Chequeo: `evaluar-gate.test.ts`.
  */
 
 /** La rama de integración (misma constante que `planificar-mutacion.cjs`: una sola fuente). */
@@ -47,9 +50,15 @@ const SALTABLES_EN_PUSH = ["mutacion-plan", "mutacion", "estabilidad"];
  * @param {Readonly<Record<string, { result?: string, outputs?: Record<string, string> }>>} needs
  * @param {string} [evento] el evento que disparó la corrida (`github.event_name`); sin él, nada se acepta saltado por filtro
  * @param {string} [base] la rama base del pull request (`github.base_ref`); sin ella, el CI liviano no se reconoce
+ * @param {string} [borrador] `"true"` si el pull request es un borrador (`github.event.pull_request.draft`); cualquier otro valor no lo es
  * @returns {string[]} motivos por los que el Gate debe fallar (vacío = verde)
  */
-function evaluarGate(needs, evento, base) {
+function evaluarGate(needs, evento, base, borrador) {
+  if (borrador === "true") {
+    return [
+      "borrador: el pull request está en borrador y no corrió lo pesado (pruebas, mutación, web); marcalo «listo para revisión» para que corra",
+    ];
+  }
   const problemas = [];
   const resultado = (job) => needs[job]?.result;
   // Solo con el evento `push` y solo para los tres jobs declarados, y solo `skipped` (un `failure` o un `cancelled` siguen en rojo).
@@ -130,7 +139,12 @@ function corridaReemplazada({ needs, evento, actual = "", deEstaCorrida = "" }) 
 
 function principal() {
   const needs = JSON.parse(process.env["NEEDS"] ?? "{}");
-  const problemas = evaluarGate(needs, process.env["EVENTO"], process.env["BASE_DEL_PR"]);
+  const problemas = evaluarGate(
+    needs,
+    process.env["EVENTO"],
+    process.env["BASE_DEL_PR"],
+    process.env["BORRADOR"],
+  );
   const reemplazada = corridaReemplazada({
     needs,
     evento: process.env["EVENTO"],
