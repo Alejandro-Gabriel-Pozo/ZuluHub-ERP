@@ -7,6 +7,7 @@
     "arquitectura/pantallas/acciones-reservadas.json",
     "arquitectura/pantallas/tope-reservadas.json"
   ],
+  "test/arquitectura/apt-con-reintentos.test.ts": [".github/workflows/gate-rapido.yml"],
   "test/arquitectura/archivos-centrales.test.ts": ["arquitectura/centrales.json"],
   "test/arquitectura/auditoria-de-dependencias.test.ts": [
     "arquitectura/auditoria-excepciones.json"
@@ -34,8 +35,7 @@
     "arquitectura/decisiones/registro/DEC-0007.json"
   ],
   "test/arquitectura/decisiones-registro-real.test.ts": [
-    "arquitectura/decisiones/cuota.json",
-    "arquitectura/decisiones/familias.json",
+    "arquitectura/decisiones/*.json",
     "arquitectura/decisiones/registro/*.json"
   ],
   "test/arquitectura/estabilidad-ajenos.test.ts": [
