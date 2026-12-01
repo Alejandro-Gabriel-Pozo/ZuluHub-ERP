@@ -113,6 +113,19 @@ describe("workflows y Neon: el conjunto", () => {
     for (const nombre of CON_CLAVE_DE_NEON) expect(CON_CADENA_DEL_DUENO).toContain(nombre);
   });
 
+  it("los workflows de un cliente con base propia con la cadena del dueño son exactamente estos cuatro (excepción de CLAUDE.md): un quinto es decisión del dueño", () => {
+    const deCliente = CON_CADENA_DEL_DUENO.filter((n) => n.includes("cliente"))
+      .filter((n) => !n.startsWith("cargar-entorno"))
+      .sort();
+    expect(deCliente).toEqual([
+      "ajustar-perillas-de-cliente.yml",
+      "alta-de-cliente.yml",
+      "desplegar-cliente.yml",
+      "reemitir-invitacion-de-cliente.yml",
+    ]);
+    expect(CON_CADENA_DEL_DUENO).toHaveLength(8);
+  });
+
   it("cumplen todas las propiedades", () => {
     expect(problemasDeLosWorkflows(TODOS)).toEqual([]);
   });
