@@ -124,10 +124,12 @@ function problemas(texto: string): string[] {
     salida.push("el estado tiene que llevar el contexto compat-con-main");
   }
   if (
-    !sinComentarios.includes("select(.draft == false)") ||
+    !sinComentarios.includes('select(.draft == false and .user.login != "dependabot[bot]")') ||
     !sinComentarios.includes('"${BORRADOR}" = "true"')
   ) {
-    salida.push("los borradores no se verifican (ni en el listado ni en el pull request)");
+    salida.push(
+      "los borradores y los de dependabot no se verifican en el listado (ni los borradores en el pull request)",
+    );
   }
   return salida;
 }
@@ -255,7 +257,12 @@ describe("compat-con-main.yml", () => {
     );
     caso(
       "verifica también los borradores",
-      (t) => t.replace("select(.draft == false) | ", ""),
+      (t) => t.replace('select(.draft == false and .user.login != "dependabot[bot]") | ', ""),
+      "borradores",
+    );
+    caso(
+      "en el push a main verifica también los pull requests de dependabot",
+      (t) => t.replace(' and .user.login != "dependabot[bot]"', ""),
       "borradores",
     );
   });

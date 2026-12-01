@@ -3,7 +3,8 @@ name: Compatibilidad con main
 # Lo rápido de arquitectura (`npm run arquitectura` y `test/arquitectura`) sobre el RESULTADO DEL MERGE de cada pull request con la `main` de hoy, y un estado de commit «compat-con-main» en la cabeza del pull request.
 # Cuando `main` avanza, un pull request que ya tenía el CI verde puede chocar con lo que entró (un registro, un catálogo, una regla nueva que él no cumple) y nadie lo ve hasta que se intenta mergear: el
 # choque de #681 (registro de funciones) con el PR de stock valorizado dejó rojo a `main` sin que ningún PR lo hubiera visto (30/11/2026). Corre en dos casos:
-#  - push a `main`: para cada pull request abierto y listo para revisión (los borradores no corren lo pesado, dueño 01/12/2026), el estado se vuelve a publicar con la `main` nueva;
+#  - push a `main`: para cada pull request abierto y listo para revisión (los borradores no corren lo pesado, dueño 01/12/2026), el estado se vuelve a publicar con la `main` nueva; los de dependabot no entran (8 viejos costaban
+#    ~5 min de máquina cada uno en CADA merge a `main`, 01/12/2026): se verifican solo en su propio pull_request;
 #  - pull request abierto, empujado, reabierto o marcado listo: el estado se publica sobre su cabeza (sin esto, un pull request nuevo no tendría el estado y, si se exige, quedaría bloqueado).
 # Un pull request con conflicto contra `main` no tiene `refs/pull/<n>/merge`: queda en rojo con ese motivo.
 # SEPARACIÓN DE PRIVILEGIOS (hallazgo de seguridad de #698, 01/12/2026): el job que corre el código del pull request (`verificar`: `npm ci` con sus scripts, `npm run arquitectura`, vitest) tiene SOLO `contents: read`, sin `GH_TOKEN` y sin caché de npm (un
@@ -56,7 +57,7 @@ jobs:
             fi
           else
             matriz="$(gh api --paginate -X GET "repos/${REPOSITORIO}/pulls" -f state=open -f per_page=100 \
-              --jq '.[] | select(.draft == false) | {n: .number, sha: .head.sha}' | jq -cs '.')"
+              --jq '.[] | select(.draft == false and .user.login != "dependabot[bot]") | {n: .number, sha: .head.sha}' | jq -cs '.')"
           fi
           hay=false
           if [ "$(jq 'length' <<<"${matriz}")" -gt 0 ]; then hay=true; fi

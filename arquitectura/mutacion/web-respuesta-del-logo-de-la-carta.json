@@ -1,7 +1,7 @@
 {
   "grupo": "web (respuesta del logo de la carta)",
   "archivos": "src/composicion/respuesta-de-logo.ts",
-  "minutos": 1,
+  "minutos": 0.3,
   "pruebas": "src/composicion/respuesta-de-logo.test.ts",
   "nivel": "CRITICO"
 }

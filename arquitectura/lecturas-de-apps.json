@@ -198,6 +198,13 @@
     "apps/web/servidor/acciones-de-la-ficha-del-proveedor.ts",
     "apps/web/ui/plantillas/compras/proveedor/*"
   ],
+  "test/web/ficha-de-devoluciones.test.ts": [
+    "apps/web/app/s/app/(operacion)/compras/devoluciones/**",
+    "apps/web/app/s/app/acciones-de-devoluciones-al-proveedor.ts",
+    "apps/web/servidor/devoluciones-al-proveedor.ts",
+    "apps/web/ui/plantillas/compras/devoluciones/*",
+    "apps/web/ui/plantillas/compras/rutas-de-compras.ts"
+  ],
   "test/web/ficha-de-recepciones.test.ts": [
     "apps/web/app/s/app/(operacion)/compras/recepciones/**",
     "apps/web/app/s/app/acciones-de-recepciones.ts",

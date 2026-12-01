@@ -3,6 +3,7 @@ import type { ContextoOperativo } from "../contexto/contexto";
 import { err, ok } from "../primitivas/resultado/resultado";
 import {
   anularLaNota,
+  listarLasNotasDeCredito,
   notasDeLaFactura,
   registrarLaNota,
   type DependenciasDeNotasWeb,
@@ -301,5 +302,118 @@ describe("anularLaNota", () => {
       expect(await anularLaNota(d, contexto, "CREDITO", crudo)).toMatchObject(GENERICO);
       expect(llamadas).toEqual([]);
     }
+  });
+});
+
+describe("listarLasNotasDeCredito", () => {
+  const CURSOR = `2026-11-30|${NOTA}`;
+  const FILA = {
+    comprobanteId: NOTA,
+    proveedorNombre: "Distribuidora Central",
+    tipo: "NOTA_CREDITO_A",
+    puntoDeVenta: 3,
+    numero: 77,
+    fechaNegocio: "2026-11-27",
+    facturaId: FACTURA,
+    facturaTipo: "FACTURA_A",
+    facturaPuntoDeVenta: 3,
+    facturaNumero: 12345,
+    total: "121000.00",
+    estado: "REGISTRADO",
+    motivoDeAnulacion: null,
+    // Campos que la pantalla no necesita no salen (lista de permitidos).
+    proveedorId: PROVEEDOR,
+    interno: "no sale",
+  };
+  const montarLista = (pagina: () => unknown = () => ok({ filas: [FILA], siguiente: null })) => {
+    const pedidos: unknown[] = [];
+    const registrados: string[] = [];
+    const d = {
+      consultas: () => ({
+        listarNotasDeCredito: (_c: unknown, entrada: unknown) => {
+          pedidos.push(entrada);
+          return Promise.resolve(pagina());
+        },
+      }),
+      casosDeUso: () => ({}),
+      respuesta: { registrar: (detalle: string) => registrados.push(detalle) },
+    } as unknown as DependenciasDeNotasWeb;
+    return { d, pedidos, registrados };
+  };
+
+  it("devuelve cada nota campo por campo (el proveedor con su nombre), sin campos de más, y el cursor que sigue", async () => {
+    const { d } = montarLista(() => ok({ filas: [FILA], siguiente: CURSOR }));
+    expect(await listarLasNotasDeCredito(d, contexto, {})).toEqual({
+      ok: true,
+      dato: {
+        notas: [
+          {
+            comprobanteId: NOTA,
+            proveedor: "Distribuidora Central",
+            tipo: "NOTA_CREDITO_A",
+            puntoDeVenta: 3,
+            numero: 77,
+            fechaNegocio: "2026-11-27",
+            facturaId: FACTURA,
+            facturaTipo: "FACTURA_A",
+            facturaPuntoDeVenta: 3,
+            facturaNumero: 12345,
+            total: "121000.00",
+            estado: "REGISTRADO",
+            motivoDeAnulacion: null,
+          },
+        ],
+        siguiente: CURSOR,
+      },
+    });
+  });
+
+  it("una nota anulada lleva su motivo y la última página no tiene cursor", async () => {
+    const { d } = montarLista(() =>
+      ok({
+        filas: [{ ...FILA, estado: "ANULADO", motivoDeAnulacion: "Error de carga" }],
+        siguiente: null,
+      }),
+    );
+    expect(await listarLasNotasDeCredito(d, contexto, {})).toMatchObject({
+      ok: true,
+      dato: {
+        notas: [{ estado: "ANULADO", motivoDeAnulacion: "Error de carga" }],
+        siguiente: null,
+      },
+    });
+  });
+
+  it("sin cursor pide la primera página sin `despuesDe`; con uno bien formado lo manda tal cual", async () => {
+    const primera = montarLista();
+    await listarLasNotasDeCredito(primera.d, contexto, {});
+    expect(primera.pedidos).toEqual([{}]);
+    expect(Object.keys(primera.pedidos[0] as object)).toEqual([]);
+    const siguiente = montarLista();
+    await listarLasNotasDeCredito(siguiente.d, contexto, { despues: CURSOR });
+    expect(siguiente.pedidos).toEqual([{ despuesDe: CURSOR }]);
+  });
+
+  it("un cursor mal formado es el genérico y no consulta nada", async () => {
+    const { d, pedidos } = montarLista();
+    expect(await listarLasNotasDeCredito(d, contexto, { despues: "cualquiera" })).toMatchObject(
+      GENERICO,
+    );
+    expect(pedidos).toEqual([]);
+  });
+
+  it("un rechazo de la consulta (sin permiso de ver) sale traducido y una excepción sale con referencia, sin detalle", async () => {
+    const sinPermiso = montarLista(() => err("SIN_PERMISO"));
+    expect(await listarLasNotasDeCredito(sinPermiso.d, contexto, {})).toMatchObject({
+      ok: false,
+      error: { codigo: "SIN_PERMISO" },
+    });
+    const rota = montarLista(() => {
+      throw new Error("detalle interno de la base");
+    });
+    const r = await listarLasNotasDeCredito(rota.d, contexto, {});
+    expect(r.ok).toBe(false);
+    expect(JSON.stringify(r)).not.toContain("detalle interno");
+    expect(rota.registrados).toHaveLength(1);
   });
 });

@@ -1,5 +1,7 @@
 import {
   listarDevolucionesDentro,
+  motivosDeDevolucionDentro,
+  type MotivoDeDevolucion,
   obtenerDevolucionDentro,
   type DevolucionDeDetalle,
   type DevolucionDeLista,
@@ -11,6 +13,7 @@ import { err } from "../../../primitivas/resultado/resultado";
 import { type Lector, type RDeConsulta } from "./comun";
 
 export type {
+  MotivoDeDevolucion,
   DevolucionDeDetalle,
   DevolucionDeLista,
   EntradaDeListarDevoluciones,
@@ -27,6 +30,14 @@ export function armarConsultasDeDevoluciones(leer: Lector) {
       return leer(contexto, ["devoluciones_a_proveedor.ver"], (tx) =>
         listarDevolucionesDentro(tx, contexto, entrada),
       ).then((r) => (r.ok ? r.valor : r));
+    },
+    /** Los motivos activos entre los que se elige al devolver (guard `devoluciones_a_proveedor.registrar`: quien no puede devolver no necesita la lista). */
+    motivosDeDevolucion(
+      contexto: Parameters<Lector>[0],
+    ): Promise<RDeConsulta<readonly MotivoDeDevolucion[]>> {
+      return leer(contexto, ["devoluciones_a_proveedor.registrar"], (tx) =>
+        motivosDeDevolucionDentro(tx),
+      );
     },
     /** El detalle de una devolución con sus líneas (guard `devoluciones_a_proveedor.ver`); `null` si no existe o no es del alcance de quien pide. */
     obtenerDevolucion(

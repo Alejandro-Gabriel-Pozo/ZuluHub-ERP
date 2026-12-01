@@ -47,6 +47,10 @@ export const rutaDeConciliar = (comprobanteId: string): string =>
 /** «Notas de la factura» (NOTAS-2c-1) y «Cargar una nota del proveedor» de crédito o de débito: la factura sale de la consulta del servidor y la clase es una de dos palabras fijas, nunca un texto libre. */
 export const rutaDeLasNotas = (comprobanteId: string): string =>
   `${rutaDeLaFactura(comprobanteId)}/notas`;
+/** «Notas de crédito» (lista de la empresa): con cursor, la página que sigue (lo único que la dirección aporta). */
+export const RUTA_DE_NOTAS = `${RUTA_DE_COMPRAS}/notas`;
+export const direccionDeLaListaDeNotas = (despues: string | null): string =>
+  direccionConCursor(RUTA_DE_NOTAS, despues);
 export type ClaseDeNotaParaLaRuta = "credito" | "debito";
 export const rutaDeCargarNota = (comprobanteId: string, clase: ClaseDeNotaParaLaRuta): string =>
   `${rutaDeLasNotas(comprobanteId)}/nueva?clase=${clase}`;
@@ -99,3 +103,13 @@ export function direccionDeExportar(filtro: FiltroAplicado): string | null {
     ["hasta", filtro.hasta],
   ]).toString()}`;
 }
+
+/** «Devoluciones al proveedor» (Compras N4): la lista, «Devolver» y el detalle de una devolución. El id del detalle es un UUID que sale de la consulta del servidor, nunca de un texto libre. */
+export const RUTA_DE_DEVOLUCIONES = `${RUTA_DE_COMPRAS}/devoluciones`;
+export const RUTA_DE_DEVOLVER = `${RUTA_DE_DEVOLUCIONES}/nueva`;
+export const rutaDeLaDevolucion = (devolucionId: string): string =>
+  `${RUTA_DE_DEVOLUCIONES}/${devolucionId}`;
+
+/** La lista de devoluciones; con cursor, la página que sigue (lo único que la dirección aporta: la sucursal la pone el servidor). */
+export const direccionDeLaListaDeDevoluciones = (despues: string | null): string =>
+  direccionConCursor(RUTA_DE_DEVOLUCIONES, despues);

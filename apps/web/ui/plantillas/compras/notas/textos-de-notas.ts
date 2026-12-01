@@ -37,6 +37,10 @@ export type TextosDeNotas = Readonly<{
   enviando: string;
   reintentar: string;
   sinElegir: string;
+  tituloDeLaLista: string;
+  facturaQueCorrige: string;
+  sinNotas: string;
+  paginaSiguiente: string;
   alicuotas: Readonly<Record<string, string>>;
 }>;
 
@@ -73,6 +77,10 @@ export function textosDeNotas(): TextosDeNotas {
     enviando: texto({}, "conexion.enviando"),
     reintentar: texto({}, "estado.reintentar"),
     sinElegir: texto({}, "catalogo.dato.sin_elegir"),
+    tituloDeLaLista: texto({}, "compras.factura.notas_de_credito"),
+    facturaQueCorrige: texto({}, "compras.factura.factura_que_corrige"),
+    sinNotas: texto({}, "fiscal.pantalla.sin_notas"),
+    paginaSiguiente: texto({}, "fiscal.pantalla.listado_pagina_siguiente"),
     alicuotas: Object.fromEntries(
       Object.entries(CLAVE_DE_TEXTO_DE_LA_ALICUOTA).map(([a, clave]) => [a, texto({}, clave)]),
     ),
