@@ -188,7 +188,7 @@ describe.skipIf(base === null)("lectura pública del portal (0078 y 0083)", () =
     await cuentaDeImagenDeBase(
       c.dueno,
       sinPortal.e.empresa,
-      a.e.gerente.personaId,
+      String(a.e.gerente.personaId),
       "cuenta-sin-portal",
     );
     const filas = await comoPublicoDelPortal<{ v: string }>(
