@@ -319,7 +319,8 @@ describe("Devoluciones: el detalle y «Anular devolución»", () => {
   const anular = (resultado: ResultadoDeLaDevolucion = DEVOLUCION_INICIAL) => {
     const motivos: string[] = [];
     const accion = (_previo: ResultadoDeLaDevolucion, datos: FormData) => {
-      motivos.push(String(datos.get("motivo")));
+      const motivo = datos.get("motivo");
+      motivos.push(typeof motivo === "string" ? motivo : "");
       return Promise.resolve(resultado);
     };
     return { accion, motivos };

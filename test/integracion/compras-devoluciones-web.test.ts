@@ -46,7 +46,7 @@ describe.skipIf(base === null)("composición web: Devoluciones al proveedor", ()
       consultas: () => c.consultas,
       consultasDeStock: () =>
         crearConsultasDeStock({
-          transacciones: c.entorno as never,
+          transacciones: c.entorno,
           reglas: c.reglas,
         }),
       casosDeUso: () => c.casos,
@@ -288,8 +288,8 @@ describe.skipIf(base === null)("composición web: Devoluciones al proveedor", ()
       dato: { numero: 1, estado: "CONFIRMADA", motivoDeAnulacion: null },
     });
     if (ficha.ok) {
-      expect(ficha.dato.lineas).toEqual([
-        { numero: 1, producto: expect.any(String), cantidad: "100.0000", unidadId: "GRAMO" },
+      expect(ficha.dato.lineas.map((l) => ({ ...l, producto: typeof l.producto }))).toEqual([
+        { numero: 1, producto: "string", cantidad: "100.0000", unidadId: "GRAMO" },
       ]);
     }
     esGenerico(await fichaDeLaDevolucion(d, x.gerente, x.otraSucursal, primera));
