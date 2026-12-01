@@ -1883,6 +1883,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/recetas"
     },
+    "stock.guardarComposicionPropia": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/recetas"
+    },
     "stock.ingredientesParaReceta": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/recetas"
@@ -1930,6 +1934,10 @@
       "ruta": "web:/s/app/stock/conteo"
     },
     "stock.recetaDeProducto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/recetas"
+    },
+    "stock.recetaDeSucursal": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/recetas"
     },
@@ -1986,6 +1994,10 @@
       "ruta": "web:/s/app/catalogo/recetas"
     },
     "stock.vistaPreviaDeReceta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/recetas"
+    },
+    "stock.volverALaCentral": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/recetas"
     },

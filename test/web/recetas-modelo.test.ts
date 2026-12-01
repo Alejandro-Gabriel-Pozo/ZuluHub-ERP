@@ -290,6 +290,44 @@ describe("la ficha de una receta", () => {
     expect(armarLaReceta(sin, { editar: false }).editar).toBeNull();
   });
 
+  it("con sucursal elegida dice cuál receta rige: «Receta de la central» o «Receta propia de esta sucursal»; «La central cambió» solo si la central avanzó; sin sucursal no hay rótulo", () => {
+    expect(armarLaReceta(receta()).ambito).toBeNull();
+    expect(
+      armarLaReceta(receta(), {}, {}, { rige: "CENTRAL", centralCambio: false }).ambito,
+    ).toEqual({
+      rotulo: "Receta de la central",
+      aviso: null,
+    });
+    expect(
+      armarLaReceta(receta(), {}, {}, { rige: "PROPIA", centralCambio: false }).ambito,
+    ).toEqual({
+      rotulo: "Receta propia de esta sucursal",
+      aviso: null,
+    });
+    expect(armarLaReceta(receta(), {}, {}, { rige: "PROPIA", centralCambio: true }).ambito).toEqual(
+      {
+        rotulo: "Receta propia de esta sucursal",
+        aviso: "La central cambió",
+      },
+    );
+  });
+
+  it("«Volver a la central» solo sobre una propia y solo si el servidor deja; «Editar» sigue significando editar", () => {
+    const con = (r: "CENTRAL" | "PROPIA", acciones: { editar?: boolean; volver?: boolean }) =>
+      armarLaReceta(receta(), acciones, {}, { rige: r, centralCambio: false });
+    expect(con("PROPIA", { volver: true }).volver).toEqual({ texto: "Volver a la central" });
+    expect(con("PROPIA", { volver: false }).volver).toBeNull();
+    expect(con("PROPIA", {}).volver).toBeNull();
+    expect(con("CENTRAL", { volver: true }).volver).toBeNull();
+    expect(armarLaReceta(receta(), { volver: true }).volver).toBeNull();
+    for (const rige of ["CENTRAL", "PROPIA"] as const) {
+      expect(con(rige, { editar: true }).editar).toEqual({
+        href: `/catalogo/recetas/${ID}/editar`,
+        texto: "Editar",
+      });
+    }
+  });
+
   it("una versión vieja no dice «vigente»; sin pasos no hay sección", () => {
     const armada = armarLaReceta(receta({ esLaVigente: false, pasos: null }));
     expect(armada.version).toBe("Versión 3");
@@ -307,6 +345,8 @@ describe("la ficha de una receta", () => {
       pasos: null,
       cocina: null,
       editar: null,
+      volver: null,
+      ambito: null,
     });
   });
 
