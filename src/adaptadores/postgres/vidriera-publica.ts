@@ -1,4 +1,5 @@
 import { codigoDeCartaDesdeTexto } from "../../primitivas/texto/datos-de-carta-publica";
+import { armarTxPublicaDePortal, type TxPublicaDePortal } from "./portal-publico";
 import type { ClaveModulo, DefinicionDeModulo } from "../../capacidades/modulos/catalogo";
 import { CATALOGO_DE_MODELOS_DE_VIDRIERA } from "../../capacidades/experiencia/vidriera/modelos";
 import { valorDePerilla } from "../../capacidades/planes/derechos";
@@ -40,13 +41,14 @@ export type TxPublicaDeCarta = Readonly<{
 }>;
 
 /** Todo lo que lee la puerta pública: marcas (resolución de host) y cartas. */
-export type TxPublicaCompleta = TxPublica & TxPublicaDeCarta;
+export type TxPublicaCompleta = TxPublica & TxPublicaDeCarta & TxPublicaDePortal;
 
 export const armarTxPublica = (db: Kysely<SinTablas>): TxPublicaCompleta => ({
   marcas: crearLecturaPublicaDeMarcas(db.withTables<PublicoDb>()),
   cartas: crearLecturaPublicaDeCartas(db),
   planes: crearLecturaDePlanes(db.withTables<PlanesDb>()),
   modulos: crearLecturaDeModulosActivados(db.withTables<PlanesDb>()),
+  portales: armarTxPublicaDePortal(db).portales,
 });
 
 /** Los catálogos con que se decide si el plan deja servir la carta: los reales en producción, los de la prueba en las pruebas. */

@@ -1,4 +1,7 @@
 import { randomBytes } from "node:crypto";
+import { crearPortalPublico } from "../adaptadores/postgres/portal-publico";
+import { CATALOGO_DE_MODULOS } from "../capacidades/modulos/catalogo";
+import { CATALOGO_DE_PERILLAS } from "../capacidades/planes/perillas";
 import { crearCasosDeUsoDePortal, crearConsultasDePortal } from "../modulos/portal/publico";
 import { perezoso } from "./perezoso";
 import type { BaseDeWeb } from "./web-base";
@@ -13,8 +16,16 @@ export const generarCodigoDePortal = (): string => randomBytes(16).toString("bas
 export function armarPortalEnLaWeb({
   conexiones,
   reglas,
-}: Pick<BaseDeWeb, "conexiones" | "reglas">) {
+  reloj,
+}: Pick<BaseDeWeb, "conexiones" | "reglas" | "reloj">) {
   return {
+    /** El portal PÚBLICO (la página del comensal): la lectura por código dentro de la marca del host, sobre la puerta pública (rol `pedernal_publico`, solo lectura); el plan se mira en cada visita. */
+    portalPublico: perezoso(() =>
+      crearPortalPublico(conexiones.transaccionesPublicas(), reloj, {
+        catalogoDeModulos: CATALOGO_DE_MODULOS,
+        catalogoDePerillas: CATALOGO_DE_PERILLAS,
+      }),
+    ),
     casosDeUsoDePortal: perezoso(() =>
       crearCasosDeUsoDePortal({
         transacciones: conexiones.transaccionesDeApp(),
