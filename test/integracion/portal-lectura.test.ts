@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { asignarVersion, versionDeLaCarta } from "./carta-publica-lectura-apoyo";
-import { codigoAlAzar } from "./carta-publica-apoyo";
+import { codigoAlAzar, cuentaDeImagenDeBase } from "./carta-publica-apoyo";
 import type { BaseDePruebas } from "./global";
 import { valorDe } from "./catalogo-apoyo";
 import {
@@ -180,6 +180,53 @@ describe.skipIf(base === null)("lectura pública del portal (0078 y 0083)", () =
     expect(await cuentas(a.codigoDePortal)).toEqual([]);
     expect((await vista(a.codigoDePortal))?.cuentasDeImagen).toEqual([]);
     expect(await cuentas(b.codigoDePortal)).toEqual([{ v: b.e.empresa, cuenta: "mi-cuenta" }]);
+  });
+
+  it("0118: una empresa SIN portal no muestra sus cuentas a ningún código de portal, y el rol público solo lee las cuatro columnas otorgadas", async () => {
+    const a = await empresaConPortalGuardado();
+    const sinPortal = await empresaConPortal(c);
+    await cuentaDeImagenDeBase(
+      c.dueno,
+      sinPortal.e.empresa,
+      a.e.gerente.personaId,
+      "cuenta-sin-portal",
+    );
+    const filas = await comoPublicoDelPortal<{ v: string }>(
+      c.propia.base.publico,
+      a.codigoDePortal,
+      "select empresa_id::text as v from cuenta_de_imagen_declarada",
+    );
+    expect(filas.map((f) => f.v)).toEqual([a.e.empresa]);
+    // Con un código que no es de ningún portal, tampoco: sin portal no hay cuentas que ver.
+    expect(
+      await comoPublicoDelPortal(
+        c.propia.base.publico,
+        "no-es-de-ningun-portal-1234567",
+        "select cuenta from cuenta_de_imagen_declarada",
+      ),
+    ).toEqual([]);
+    // Las columnas: las cuatro otorgadas se leen; cualquier otra (quién la declaró, la huella, el motivo) es «permiso denegado».
+    await comoPublicoDelPortal(
+      c.propia.base.publico,
+      a.codigoDePortal,
+      "select empresa_id, proveedor, cuenta, estado from cuenta_de_imagen_declarada",
+    );
+    for (const columna of [
+      "declarada_por",
+      "huella",
+      "clave_idempotencia",
+      "motivo_de_retiro",
+      "id",
+    ]) {
+      await expect(
+        comoPublicoDelPortal(
+          c.propia.base.publico,
+          a.codigoDePortal,
+          `select ${columna} from cuenta_de_imagen_declarada`,
+        ),
+        columna,
+      ).rejects.toThrow(/permission denied|permiso denegado/i);
+    }
   });
 
   it("aislamiento: un portal nunca muestra cartas, sucursales, tarjetas ni zonas de otra empresa, ni el plan de otro tenant", async () => {
