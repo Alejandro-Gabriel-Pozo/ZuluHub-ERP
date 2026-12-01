@@ -1,10 +1,10 @@
 {
   "id": "DEC-COM-020",
   "fecha": "2026-12-01",
-  "quien": "sesión",
+  "quien": "padre",
   "tipo": "CLIENTE",
-  "estado": "PENDIENTE_DE_OK",
-  "decision": "Textos de «Devoluciones al proveedor»: «Devoluciones al proveedor» (lista y menú), «Devolución» (antes del número) y «Anular devolución»; los demás son los ya aprobados («Devolver al proveedor», «Cantidad a devolver», «Motivo de la devolución», «Anulada», «Sin resultados»). SUPUESTO del ingeniero, a aceptar por delegación de textos (DDD fila 173).",
+  "estado": "CONFIRMADA",
+  "decision": "Textos de «Devoluciones al proveedor»: «Devoluciones al proveedor» (lista y menú), «Devolución» (antes del número) y «Anular devolución»; los demás son los ya aprobados («Devolver al proveedor», «Cantidad a devolver», «Motivo de la devolución», «Anulada», «Sin resultados»). Aceptados por el orquestador por delegación de textos.",
   "que_cambia": "Tres claves nuevas compras.devolucion_proveedor.* en el catálogo; la pantalla (lista, «Devolver al proveedor» y detalle con «Anular devolución») reutiliza el resto. Sin aviso ni ayuda nueva (interfaz sobria). Revertir: quitar las claves y volver a textos aprobados.",
-  "donde": "catalogo-compras-costo.ts, textos-de-devoluciones.ts, ficha-de-devoluciones.ts; captura compras-devolver-al-proveedor.png y control.html (textos aprobados el 09/11/2026)"
+  "donde": "catalogo-compras-costo.ts, textos-de-devoluciones.ts, ficha-de-devoluciones.ts; captura compras-devolver-al-proveedor.png y control.html (textos aprobados el 09/11/2026); delegación de textos DDD fila 173, mensaje del orquestador del 01/12/2026"
 }
