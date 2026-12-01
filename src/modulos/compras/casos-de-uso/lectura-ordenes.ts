@@ -15,7 +15,7 @@ import { TAMANO_DE_PAGINA } from "./lectura";
 
 /**
  * Lo que leen las pantallas de órdenes de compra (N4, E9 §3.10): la lista con su estado y el detalle con lo pedido y lo recibido por línea. Todo filtra por la empresa del
- * contexto y por el alcance de sucursales de quien pide (una orden sin sucursal de destino solo la ve quien tiene todas: nunca se asume «todas» por ella). Los precios solo se
+ * contexto y por el alcance de sucursales de quien pide (las PEDIDAS se ven en toda la empresa; el resto, una orden sin sucursal de destino, solo la ve quien tiene todas: nunca se asume «todas» por ella). Los precios solo se
  * leen si se piden y la consulta exige además `costos.ver` (el operador ve la orden sin precios).
  */
 
@@ -169,7 +169,9 @@ export async function obtenerOrdenDentro(
   const orden = await tx.ordenesDeCompra.obtener(empresaId, entrada.ordenId);
   if (orden === null) return null;
   const alcance = await tx.autorizacion.sucursalesDelActor(contexto);
+  // Una orden PEDIDA se ve en toda la empresa (se recibe donde llega la mercadería, dueño 01/12/2026); el resto, solo con destino en el alcance.
   if (
+    orden.estado !== "PEDIDA" &&
     alcance !== "TODAS" &&
     (orden.sucursalDestinoId === null || !alcance.some((s) => s === orden.sucursalDestinoId))
   ) {

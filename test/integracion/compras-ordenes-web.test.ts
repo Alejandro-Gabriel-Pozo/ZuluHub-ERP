@@ -504,6 +504,53 @@ describe.skipIf(base === null)("composición web: Órdenes de compra", () => {
     );
   });
 
+  it("el operador ve y recibe TODAS las órdenes PEDIDAS de su empresa (dueño, 01/12/2026) aunque el destino sea otra sucursal, sin precios; los borradores y las anuladas de otro destino siguen fuera de su vista; anular y pedir siguen siendo del gerente", async () => {
+    const { x, m } = await mundo();
+    const enNorte = pedido(m, x, { sucursalId: x.otraSucursal });
+    const pedidaEnNorte = idDe(await crear(x, enNorte));
+    numeroDe(await pedir(x, pedidaEnNorte));
+    const sinDestino = idDe(await crear(x, pedido(m, x, { sucursalId: null })));
+    numeroDe(await pedir(x, sinDestino));
+    const borradorEnNorte = idDe(await crear(x, pedido(m, x, { sucursalId: x.otraSucursal })));
+    const anuladaEnNorte = idDe(await crear(x, pedido(m, x, { sucursalId: x.otraSucursal })));
+    valorDe(await c.casos.anularOrden(x.gerente, { ordenId: anuladaEnNorte, motivo: "Prueba" }));
+    const lista = await listarLasOrdenes(d, x.operador, {});
+    const ids = lista.ok ? lista.dato.ordenes.map((o) => o.ordenId) : [];
+    expect(ids.sort()).toEqual([pedidaEnNorte, sinDestino].sort());
+    expect(ids).not.toContain(borradorEnNorte);
+    expect(ids).not.toContain(anuladaEnNorte);
+    for (const oculta of [borradorEnNorte, anuladaEnNorte]) {
+      esGenerico(await fichaDeLaOrden(d, x.operador, oculta, false));
+    }
+    const ficha = await fichaDeLaOrden(d, x.operador, pedidaEnNorte, false);
+    expect(ficha).toMatchObject({ ok: true, dato: { estado: "PEDIDA" } });
+    expect(ficha.ok && ficha.dato.lineas.every((l) => !("precio" in l))).toBe(true);
+    sinPermiso(await fichaDeLaOrden(d, x.operador, pedidaEnNorte, true));
+    sinPermiso(await anularLaOrden(d, x.operador, { ordenId: pedidaEnNorte, motivo: "No puede" }));
+    // Recibe en su sucursal («Casa central») contra la orden con destino «Norte».
+    const recibida = await registrarLaRecepcion(
+      {
+        consultas: () => c.consultas,
+        casosDeUso: () => c.casos,
+        respuesta: { registrar: () => undefined },
+      },
+      x.operador,
+      x.sucursal,
+      {
+        clave: nuevoId(),
+        proveedorId: m.proveedor,
+        renglones: [{ productoId: m.harina, unidadDeCompraId: "KILOGRAMO", cantidad: "1" }],
+        contraOrden: [{ linea: 1, ordenId: pedidaEnNorte, lineaDeOrden: 1 }],
+      },
+    );
+    expect(recibida).toMatchObject({ ok: true });
+    // Otra empresa no ve nada de esto.
+    const otra = await mundo();
+    const listaOtra = await listarLasOrdenes(d, otra.x.operador, {});
+    expect(listaOtra.ok && listaOtra.dato.ordenes).toEqual([]);
+    esGenerico(await fichaDeLaOrden(d, otra.x.operador, pedidaEnNorte, false));
+  });
+
   it("el vínculo con una línea de la orden de otro proveedor o con una orden que no existe se rechaza y no deja recepción", async () => {
     const { x, m } = await mundo();
     const ordenId = idDe(await crear(x, pedido(m, x)));

@@ -4,7 +4,7 @@
   "quien": "padre",
   "tipo": "COMERCIAL",
   "estado": "CONFIRMADA",
-  "decision": "Órdenes en pantalla: solo productos del catálogo, cantidad en unidad base, precio opcional; sin editar borrador ni cerrar; se recibe en cualquier sucursal.",
+  "decision": "Órdenes en pantalla: solo catálogo, unidad base, precio opcional, sin editar ni cerrar; se recibe en cualquier sucursal y todos ven las PEDIDAS.",
   "que_cambia": "Qué puede cargar y hacer la persona con una orden. Revertir: agregar descripción libre y producto opcional es modelo nuevo y migración (medio); presentaciones, alto; sumar editar o cerrar es solo de pantalla (bajo); cambiar quién crea o pide es una línea de la matriz de permisos (bajo).",
-  "donde": "Pedernal-docs orden.html y conceptos/orden-de-compra.md; ficha-de-ordenes.ts; dueño 01/12/2026 («Si»): solo catálogo; y «recibir en cualquier sucursal»"
+  "donde": "Pedernal-docs orden.html y orden-de-compra.md; ficha-de-ordenes.ts; dueño 01/12/2026 («Si»): solo catálogo; recibir en cualquier sucursal; operadores ven todas las pedidas"
 }
