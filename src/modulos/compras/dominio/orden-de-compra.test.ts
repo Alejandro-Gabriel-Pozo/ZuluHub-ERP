@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { huellaDeLaOrden, leerOrden, leerVinculos } from "./orden-de-compra";
+import {
+  cantidadPendiente,
+  coberturaDeLaOrden,
+  huellaDeLaOrden,
+  leerOrden,
+  leerVinculos,
+} from "./orden-de-compra";
 
 const PROVEEDOR = "00000000-0000-4000-8000-0000000000a1";
 const SUCURSAL = "00000000-0000-4000-8000-0000000000b1";
@@ -204,5 +210,70 @@ describe("leerVinculos", () => {
   it("acepta el tope de líneas", () => {
     const lista = Array.from({ length: 9_999 }, (_, i) => v({ linea: i + 1 }));
     expect(leerVinculos(lista, 9_999).ok).toBe(true);
+  });
+});
+
+describe("coberturaDeLaOrden", () => {
+  const linea = (pedida: string, recibida: string | null, retirada = false) => ({
+    cantidadPedida: pedida,
+    cantidadRecibida: recibida,
+    retirada,
+  });
+
+  it("sin nada recibido (o sin saldo todavía) es «sin recibir»", () => {
+    expect(coberturaDeLaOrden([linea("10.0000", "0.0000")])).toBe("SIN_RECIBIR");
+    expect(coberturaDeLaOrden([linea("10.0000", null)])).toBe("SIN_RECIBIR");
+  });
+
+  it("algo recibido pero no todo es «recibida parcial», aunque una línea esté completa", () => {
+    expect(coberturaDeLaOrden([linea("10.0000", "4.0000")])).toBe("RECIBIDA_PARCIAL");
+    expect(coberturaDeLaOrden([linea("10.0000", "10.0000"), linea("5.0000", "0.0000")])).toBe(
+      "RECIBIDA_PARCIAL",
+    );
+  });
+
+  it("todo lo pedido (o más) es «recibida»", () => {
+    expect(coberturaDeLaOrden([linea("10.0000", "10.0000"), linea("5.0000", "6.0000")])).toBe(
+      "RECIBIDA",
+    );
+  });
+
+  it("una línea retirada no cuenta ni para completar ni para faltar", () => {
+    expect(coberturaDeLaOrden([linea("10.0000", "10.0000"), linea("5.0000", null, true)])).toBe(
+      "RECIBIDA",
+    );
+    expect(coberturaDeLaOrden([linea("10.0000", "0.0000"), linea("5.0000", "5.0000", true)])).toBe(
+      "SIN_RECIBIR",
+    );
+  });
+
+  it("sin líneas vivas, o con un dato ilegible, nunca se da por recibida", () => {
+    expect(coberturaDeLaOrden([])).toBe("SIN_RECIBIR");
+    expect(coberturaDeLaOrden([linea("5.0000", "5.0000", true)])).toBe("SIN_RECIBIR");
+    expect(coberturaDeLaOrden([linea("diez", "10.0000")])).toBe("SIN_RECIBIR");
+    expect(coberturaDeLaOrden([linea("10.0000", "x")])).toBe("SIN_RECIBIR");
+  });
+});
+
+describe("cantidadPendiente", () => {
+  it("es lo pedido menos lo recibido, sin ceros de más", () => {
+    expect(cantidadPendiente("10.0000", "4.0000")).toBe("6");
+    expect(cantidadPendiente("10.0000", "7.5000")).toBe("2.5");
+    expect(cantidadPendiente("10.0000", "9.9999")).toBe("0.0001");
+    expect(cantidadPendiente("100.0000", "0.0000")).toBe("100");
+  });
+
+  it("sin saldo todavía (borrador) falta todo lo pedido", () => {
+    expect(cantidadPendiente("3.2500", null)).toBe("3.25");
+  });
+
+  it("si ya llegó todo o más, no falta nada y nunca da negativo", () => {
+    expect(cantidadPendiente("10.0000", "10.0000")).toBe("0");
+    expect(cantidadPendiente("10.0000", "12.0000")).toBe("0");
+  });
+
+  it("un dato ilegible no inventa una cantidad", () => {
+    expect(cantidadPendiente("diez", "1")).toBeNull();
+    expect(cantidadPendiente("10", "x")).toBeNull();
   });
 });

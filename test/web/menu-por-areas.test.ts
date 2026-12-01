@@ -366,6 +366,15 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "compras.factura.titulo_lista",
       ],
       [
+        "ordenes-de-compra",
+        "compras",
+        "compras",
+        "compras",
+        "ordenes_de_compra.ver",
+        "/compras/ordenes",
+        "compras.orden.ordenes_de_compra",
+      ],
+      [
         "proveedores",
         "compras",
         "proveedores",
@@ -652,6 +661,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
     "nivel-de-compras",
     "recepciones",
     "facturas",
+    "ordenes-de-compra",
     "proveedores",
     "configuracion-fiscal",
     "medios-de-pago",

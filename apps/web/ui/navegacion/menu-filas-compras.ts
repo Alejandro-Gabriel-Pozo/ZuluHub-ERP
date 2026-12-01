@@ -2,6 +2,7 @@ import { RUTA_DE_CLIENTES } from "../plantillas/clientes/modelo-de-directorio";
 import {
   RUTA_DE_COMPRAS,
   RUTA_DE_FACTURAS,
+  RUTA_DE_ORDENES,
   RUTA_DE_RECEPCIONES,
   RUTA_DEL_NIVEL_DE_COMPRAS,
 } from "../plantillas/compras/rutas-de-compras";
@@ -64,6 +65,20 @@ export const FILAS_DE_COMPRAS = [
     perilla: "recepcion_separada",
     href: RUTA_DE_FACTURAS,
     etiqueta: "compras.factura.titulo_lista",
+    departamento: null,
+  },
+  // «Órdenes de compra» (N4): la lista de órdenes dentro del alcance de la persona. Módulo `compras` y la acción de su lectura (`ordenes_de_compra.ver`, los tres roles); la perilla `conciliacion_de_tres_vias` es del plan
+  // de la empresa (la misma que exige crear una orden): sin ella la entrada no se ofrece. Nace cerrada: sin la acción o sin la perilla no se ofrece.
+  {
+    tipo: "pantalla",
+    clave: "ordenes-de-compra",
+    area: "compras",
+    grupo: "compras",
+    modulo: "compras",
+    accion: "ordenes_de_compra.ver",
+    perilla: "conciliacion_de_tres_vias",
+    href: RUTA_DE_ORDENES,
+    etiqueta: "compras.orden.ordenes_de_compra",
     departamento: null,
   },
   {

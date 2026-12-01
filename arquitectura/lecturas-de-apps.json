@@ -199,6 +199,15 @@
     "apps/web/ui/plantillas/compras/recepciones/*",
     "apps/web/ui/plantillas/compras/rutas-de-compras.ts"
   ],
+  "test/web/ficha-de-ordenes.test.ts": [
+    "apps/web/app/s/app/(operacion)/compras/ordenes/**",
+    "apps/web/app/s/app/(operacion)/compras/recepciones/recibir/page.tsx",
+    "apps/web/app/s/app/acciones-de-ordenes.ts",
+    "apps/web/servidor/ordenes.ts",
+    "apps/web/ui/navegacion/menu-filas-compras.ts",
+    "apps/web/ui/plantillas/compras/ordenes/*",
+    "apps/web/ui/plantillas/compras/rutas-de-compras.ts"
+  ],
   "test/web/ficha-de-dividir-la-cuenta.test.ts": [
     "apps/web/app/s/app/(operacion)/salon/cuenta/**",
     "apps/web/ui/plantillas/salon/*"
