@@ -83,17 +83,25 @@ function evaluar(entrada: {
   return problemas;
 }
 
+/** Los archivos de prueba bajo una carpeta, sin entrar a `node_modules` ni `.next` (listar todo para descartar después tardaba ~5 s en el CI y rozaba el tope de la prueba). */
+function archivosDePrueba(raiz: string, carpeta: string, salida: string[] = []): string[] {
+  for (const entrada of readdirSync(join(raiz, carpeta), { withFileTypes: true })) {
+    if (entrada.name === "node_modules" || entrada.name === ".next") continue;
+    const ruta = `${carpeta}/${entrada.name}`;
+    if (entrada.isDirectory()) archivosDePrueba(raiz, ruta, salida);
+    else if (ES_DE_PRUEBA.test(entrada.name)) salida.push(ruta);
+  }
+  return salida;
+}
+
 function leerReales(): { reales: Map<string, number>; noAnalizables: string[] } {
   const reales = new Map<string, number>();
   const noAnalizables: string[] = [];
   for (const base of ["src", "apps", "test"]) {
-    for (const r of readdirSync(join(RAIZ, base), { recursive: true, encoding: "utf8" })) {
-      if (r.split("/").some((p) => p === "node_modules" || p === ".next")) continue;
-      if (!ES_DE_PRUEBA.test(r)) continue;
-      const archivo = `${base}/${r}`;
+    for (const archivo of archivosDePrueba(RAIZ, base)) {
       try {
         const codigo = readFileSync(join(RAIZ, archivo), "utf8");
-        // Solo se parsean los archivos que pueden tener la forma (mirar todo el árbol con TypeScript pasa del tope de la prueba).
+        // Solo se parsean los archivos que pueden tener la forma (mirar todo el árbol con TypeScript es lo caro).
         if (!codigo.includes("JSON.stringify") || !codigo.includes(".not.")) continue;
         const encontradas = aserciones(archivo, codigo);
         if (encontradas.length > 0) reales.set(archivo, encontradas.length);
