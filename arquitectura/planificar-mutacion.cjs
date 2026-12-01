@@ -307,6 +307,7 @@ function pruebasAfectadas({
  *   ci?: { antes: string | null, despues: string | null },
  *   lecturas?: Readonly<Record<string, readonly string[]>>,
  *   lecturasDeDatos?: Readonly<Record<string, readonly string[]>>,
+ *   borrados?: readonly string[],
  * }} entrada
  * @returns {{ completo: boolean, motivo: string, grupos: { grupo: string, archivos: string, pruebas: string }[] }}
  */
@@ -317,6 +318,7 @@ function planificar({
   ci,
   lecturas = LECTURAS_DE_APPS,
   lecturasDeDatos = LECTURAS_DE_DATOS,
+  borrados = [],
 }) {
   const todos = (motivo) => todosLosGrupos(grupos, motivo);
 
@@ -338,7 +340,8 @@ function planificar({
       continue;
     }
     if (!(cambio in dependencias)) {
-      if (esDatoDeclarado(cambio, lecturasDeDatos)) {
+      // Un dato BORRADO no se explica por sus lectores (ya no está para leerlo): corre todo, como cualquier archivo que desaparece.
+      if (esDatoDeclarado(cambio, lecturasDeDatos) && !borrados.includes(cambio)) {
         enDatos.add(cambio);
         continue;
       }
@@ -516,6 +519,16 @@ function leerCambios(raiz) {
   return salida.split("\n").filter((linea) => linea !== "");
 }
 
+/** Archivos que el PR borró respecto de su base (el mismo diff que `leerCambios`, solo las bajas). */
+function leerBorrados(raiz) {
+  const salida = execFileSync(
+    "git",
+    ["diff", "--name-only", "--no-renames", "--diff-filter=D", "HEAD^1", "HEAD"],
+    { cwd: raiz, encoding: "utf8" },
+  );
+  return salida.split("\n").filter((linea) => linea !== "");
+}
+
 /**
  * Las dos versiones de `ci.yml` que compara el plan: la de la base del PR (primer padre del commit de merge) y la
  * del árbol. `null` si no se puede leer una (por ejemplo, el archivo no existía en la base): quien decide lo
@@ -555,7 +568,7 @@ function principal() {
       leerCambios,
       leerDependencias,
       leerCi,
-      planificar,
+      planificar: (entrada) => planificar({ ...entrada, borrados: leerBorrados(raiz) }),
       planificarEstabilidad,
       cierre,
     },

@@ -15,10 +15,22 @@ const { esDatoDeclarado } = require("./datos-declarados.cjs");
 
 const ARCHIVO_DEL_MAPA = path.join(__dirname, "lecturas-de-datos.json");
 
-/** Archivos de datos que el mapa puede declarar: JSON de `arquitectura/` (menos los contratos del guardián y los informes que genera), catálogos congelados y workflows distintos de `ci.yml`. */
+/**
+ * Lo que DEFINE o califica la mutación (los grupos, sus niveles y umbrales, las rutas sensibles): un cambio ahí cambia qué se muta o cuándo falla un grupo sin tocar código, y un grupo nuevo o
+ * movido tiene que correr entero. No es «dato de lectores»: sigue corriendo todos los grupos (fail-closed).
+ */
+const CONFIGURACION_DE_LA_MUTACION = new Set([
+  "arquitectura/niveles-de-mutacion.json",
+  "arquitectura/rutas-sensibles-de-mutacion.json",
+  "arquitectura/mutate-sin-mutar.json",
+]);
+
+/** Archivos de datos que el mapa puede declarar: JSON de `arquitectura/` (menos los contratos del guardián, los grupos y la configuración de la mutación y los informes que genera), catálogos congelados y workflows distintos de `ci.yml`. */
 const ES_DATO_VIGILADO = (archivo) =>
   (/^arquitectura\/.+\.json$/.test(archivo) &&
     !archivo.startsWith("arquitectura/contratos/") &&
+    !archivo.startsWith("arquitectura/mutacion/") &&
+    !CONFIGURACION_DE_LA_MUTACION.has(archivo) &&
     !archivo.endsWith("/informe.json")) ||
   /^src\/capacidades\/(?:vocabulario|modulos)\/congelado\/[^/]+\.json$/.test(archivo) ||
   /^\.github\/workflows\/(?!ci\.yml$)[^/]+\.yml$/.test(archivo);
@@ -86,8 +98,12 @@ function mapaDesde(medidas, existentes) {
     }
     const patrones = [];
     for (const [clave, archivos] of porCarpeta) {
-      const hoy = existentes(clave).filter(ES_DATO_VIGILADO);
-      const completa = archivos.length > 1 && hoy.length > 0 && hoy.every((a) => leidos.has(a));
+      // Se declara la carpeta solo si TODO lo que el patrón alcanza es un dato vigilado que la prueba leyó: un patrón no puede «explicar» un archivo que no es dato (la configuración de la mutación).
+      const hoy = existentes(clave);
+      const completa =
+        archivos.length > 1 &&
+        hoy.length > 0 &&
+        hoy.every((a) => ES_DATO_VIGILADO(a) && leidos.has(a));
       patrones.push(...(completa ? [clave] : archivos));
     }
     mapa[prueba] = patrones.sort();

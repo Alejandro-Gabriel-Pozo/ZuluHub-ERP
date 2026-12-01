@@ -107,18 +107,34 @@ describe("noDeclaradas: una lectura sin declarar falla", () => {
 
 describe("mapaDesde: arma el mapa desde lo medido", () => {
   const existentes = (patron: string) =>
-    patron === "arquitectura/mutacion/*.json"
-      ? ["arquitectura/mutacion/a.json", "arquitectura/mutacion/b.json"]
+    patron === "arquitectura/deuda/*.json"
+      ? ["arquitectura/deuda/a.json", "arquitectura/deuda/b.json"]
       : [patron.replace("*.json", "uno.json"), patron.replace("*.json", "dos.json")];
 
   it("si la prueba leyó TODOS los datos de una carpeta, declara la carpeta (un archivo nuevo queda cubierto)", () => {
     const m = lecturasMedidas(
       traza(
-        ["t.test.ts", "arquitectura/mutacion/a.json", "readFileSync"],
-        ["t.test.ts", "arquitectura/mutacion/b.json", "readFileSync"],
+        ["t.test.ts", "arquitectura/deuda/a.json", "readFileSync"],
+        ["t.test.ts", "arquitectura/deuda/b.json", "readFileSync"],
       ),
     );
-    expect(mapaDesde(m, existentes)).toEqual({ "t.test.ts": ["arquitectura/mutacion/*.json"] });
+    expect(mapaDesde(m, existentes)).toEqual({ "t.test.ts": ["arquitectura/deuda/*.json"] });
+  });
+
+  it("si la carpeta tiene algo que NO es un dato (la configuración de la mutación) no se declara la carpeta: un patrón no explica lo que no es dato", () => {
+    const m = lecturasMedidas(
+      traza(
+        ["t.test.ts", "arquitectura/deuda/a.json", "readFileSync"],
+        ["t.test.ts", "arquitectura/deuda/b.json", "readFileSync"],
+      ),
+    );
+    const conConfiguracion = (patron: string) => [
+      ...existentes(patron),
+      "arquitectura/niveles-de-mutacion.json",
+    ];
+    expect(mapaDesde(m, conConfiguracion)).toEqual({
+      "t.test.ts": ["arquitectura/deuda/a.json", "arquitectura/deuda/b.json"],
+    });
   });
 
   it("si leyó solo algunos, declara cada uno por su nombre", () => {

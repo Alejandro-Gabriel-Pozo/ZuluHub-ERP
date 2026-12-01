@@ -45,6 +45,7 @@ const {
   cambioDeCiAfecta,
   partirCi,
   LECTURAS_DE_APPS,
+  LECTURAS_DE_DATOS,
   JOBS_AJENOS_A_LA_MUTACION,
   expandir,
   archivoDe,
@@ -66,6 +67,7 @@ const {
   cambioDeCiAfecta: (ci: Ci | undefined, ajenos: readonly string[]) => boolean;
   partirCi: (texto: string) => { cabecera: string; jobs: Map<string, string> } | null;
   LECTURAS_DE_APPS: Record<string, string[]>;
+  LECTURAS_DE_DATOS: Record<string, string[]>;
   JOBS_AJENOS_A_LA_MUTACION: string[];
   expandir: (patrones: string, raiz: string) => string[];
   archivoDe: (entrada: string) => string;
@@ -74,6 +76,10 @@ const {
     archivosDelGuardian: string[],
   ) => Record<string, string[]>;
   leerArchivosDelGuardian: (raiz: string) => string[];
+};
+
+const { esDatoDeclarado } = require("../../arquitectura/datos-declarados.cjs") as {
+  esDatoDeclarado: (archivo: string, lecturas: Record<string, string[]>) => boolean;
 };
 
 const RAIZ = join(import.meta.dirname, "../..");
@@ -292,7 +298,7 @@ describe("planificador de mutación: el código del guardián (arquitectura/cont
         "arquitectura/contratos/a.cjs",
         "arquitectura/contratos/sub/datos.json",
         "arquitectura/deuda/c.cjs",
-        "arquitectura/deuda/registro.json",
+        // `arquitectura/deuda/registro.json` ya NO está: es un dato con lectores medidos (`lecturas-de-datos.json`), no un archivo que todo el guardián lee.
         "arquitectura/evaluar-gate.cjs",
       ]);
     } finally {
@@ -311,11 +317,17 @@ describe("planificador de mutación: el código del guardián (arquitectura/cont
     const archivosDelGuardian = leerArchivosDelGuardian(RAIZ);
     for (const mutado of mutadosDelGuardian) expect(archivosDelGuardian).toContain(mutado);
     expect(archivosDelGuardian.some((a) => a.endsWith("informe.json"))).toBe(false);
+    // los datos con lectores medidos (la deuda, el registro de decisiones) NO son archivos del guardián: los planifican sus lectores
+    for (const dato of [
+      "arquitectura/deuda/registro.json",
+      "arquitectura/deuda/configuracion.json",
+    ]) {
+      expect(archivosDelGuardian).not.toContain(dato);
+      expect(esDatoDeclarado(dato, LECTURAS_DE_DATOS), dato).toBe(true);
+    }
     // los datos de la carpeta y lo que el verificador carga del árbol también cuentan (el grafo no los ve)
     for (const dato of [
       "arquitectura/contratos/exclusiones.json",
-      "arquitectura/deuda/registro.json",
-      "arquitectura/deuda/configuracion.json",
       "arquitectura/evaluar-gate.cjs",
       "arquitectura/reglas.cjs",
     ]) {
@@ -886,16 +898,16 @@ describe("planificador de mutación: ci.yml", () => {
       expect(p.completo).toBe(true);
     });
 
-    it("los workflows que ninguna prueba lee (codeql, gate-rapido) no corren nada; migrar*.yml siguen corriendo todo", () => {
+    it("los workflows que ninguna prueba lee (codeql, gate-rapido) no corren nada; un workflow con lectores medidos (migrar.yml) corre solo lo de sus lectores y lo que no se explica (CODEOWNERS) sigue corriendo todo", () => {
       for (const ignorable of [
         ".github/workflows/codeql.yml",
         ".github/workflows/gate-rapido.yml",
       ]) {
         expect(plan([ignorable]), ignorable).toMatchObject({ completo: false, grupos: [] });
       }
-      for (const archivo of [".github/workflows/migrar.yml", ".github/CODEOWNERS"]) {
-        expect(plan([archivo]).completo, archivo).toBe(true);
-      }
+      // migrar.yml lo leen pruebas medidas (`lecturas-de-datos.json`): ya no es «lo que el grafo no explica»; en este grafo de juguete esas pruebas no existen
+      expect(plan([".github/workflows/migrar.yml"]).completo).toBe(false);
+      expect(plan([".github/CODEOWNERS"]).completo).toBe(true);
     });
   });
 });
@@ -1120,17 +1132,33 @@ describe("planificador de mutación: el registro de decisiones (arquitectura/dec
   });
 
   it("una decisión BORRADA (ya no existe en disco, no es un nodo) corre todo", () => {
-    const p = corre([DEC_NUEVA], REGISTRO);
+    const p = planificar({
+      cambios: [DEC_NUEVA],
+      grupos: GRUPOS_REGISTRO,
+      dependencias: grafo(REGISTRO),
+      borrados: [DEC_NUEVA],
+    });
     expect(p.completo).toBe(true);
     expect(nombres(p).sort()).toEqual(["ajeno", "decisiones", "guardián"]);
   });
 
-  it.each([
-    "arquitectura/decisiones/cuota.json",
-    "arquitectura/decisiones/archivos-sensibles.json",
-    "arquitectura/decisiones/registro.json",
-  ])("cualquier otro archivo de arquitectura/decisiones (%s) sigue corriendo todo", (archivo) => {
-    expect(corre([archivo]).completo).toBe(true);
+  it("un dato con lectores medidos (la cuota, los archivos sensibles) ya no corre todo: corre solo lo de sus lectores", () => {
+    for (const archivo of [
+      "arquitectura/decisiones/cuota.json",
+      "arquitectura/decisiones/archivos-sensibles.json",
+    ]) {
+      expect(corre([archivo]).completo, archivo).toBe(false);
+    }
+  });
+
+  it("lo que NO es un dato declarado de esa carpeta sigue corriendo todo (fail-closed): un archivo fuera de lo medido", () => {
+    for (const archivo of [
+      "arquitectura/otra-cosa-nueva.json",
+      "arquitectura/decisiones/notas.txt",
+      "arquitectura/mutacion/cantidad.json",
+    ]) {
+      expect(corre([archivo]).completo, archivo).toBe(true);
+    }
   });
 
   it("una prueba de arquitectura que no lee el registro no entra: su grupo no corre por una decisión sola", () => {
@@ -1149,12 +1177,16 @@ describe("planificador de mutación: el registro de decisiones (arquitectura/dec
     ).toBe(true);
   });
 
-  it("el árbol real: las decisiones están entre los archivos del guardián (todas con la forma DEC-NNNN.json o DEC-FAM-NNN.json)", () => {
-    const reales = leerArchivosDelGuardian(RAIZ).filter((a) =>
-      a.startsWith("arquitectura/decisiones/registro/"),
-    );
+  it("el árbol real: las decisiones son datos con lectores medidos y no archivos del guardián (todas con la forma DEC-NNNN.json o DEC-FAM-NNN.json)", () => {
+    expect(
+      leerArchivosDelGuardian(RAIZ).filter((a) =>
+        a.startsWith("arquitectura/decisiones/registro/"),
+      ),
+    ).toEqual([]);
+    const reales = globSync("arquitectura/decisiones/registro/*", { cwd: RAIZ });
     expect(reales.length).toBeGreaterThan(100);
     for (const archivo of reales) {
+      expect(esDatoDeclarado(archivo, LECTURAS_DE_DATOS), archivo).toBe(true);
       expect(archivo).toMatch(
         /^arquitectura\/decisiones\/registro\/DEC-(?:\d{4}|[A-Z]{2,4}-\d{3})\.json$/,
       );
@@ -1190,6 +1222,8 @@ describe("planificador de mutación: el registro de decisiones (arquitectura/dec
   // Quien la dispare, o suma su nombre a `PRUEBAS_DEL_GUARDIAN` (arquitectura/planificar-mutacion.cjs, si lee el registro) o la explica abajo
   // (no lo lee). La corrida completa de `main` y la nocturna siguen corriendo todos los grupos: un olvido se ve a los minutos.
   const NO_LEEN_EL_REGISTRO: Record<string, string> = {
+    "test/arquitectura/lecturas-de-datos.test.ts":
+      "cita rutas del registro como ejemplos de lo que es un dato; no abre el registro (la medición de lecturas de datos lo comprueba en cada pull request)",
     "test/arquitectura/catalogo-modulos.test.ts":
       "cita un identificador de decisión en un comentario; solo comprueba que existan carpetas (corrida sola y traza strace: 0 lecturas del registro)",
     "test/arquitectura/compras-fuente-unica.test.ts":

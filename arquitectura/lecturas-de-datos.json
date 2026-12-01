@@ -15,21 +15,33 @@
     "arquitectura/deuda/campos-sin-dato.json",
     "arquitectura/deuda/registro.json"
   ],
+  "test/arquitectura/campos-sin-dato-presupuesto.test.ts": [
+    "arquitectura/deuda/campos-sin-dato.json",
+    "arquitectura/deuda/validacion-de-datos.json"
+  ],
   "test/arquitectura/catalogo-modulos.test.ts": ["arquitectura/pantallas/acciones-reservadas.json"],
   "test/arquitectura/codeql-concurrencia.test.ts": [".github/workflows/codeql.yml"],
   "test/arquitectura/compat-con-main.test.ts": [".github/workflows/compat-con-main.yml"],
-  "test/arquitectura/decisiones-familias.test.ts": ["arquitectura/decisiones/familias.json"],
-  "test/arquitectura/decisiones-registro-real.test.ts": [
+  "test/arquitectura/decisiones-control.test.ts": [
     "arquitectura/decisiones/*.json",
-    "arquitectura/decisiones/registro/*.json"
+    "arquitectura/decisiones/registro/DEC-0001.json",
+    "arquitectura/decisiones/registro/DEC-0002.json"
   ],
-  "test/arquitectura/empaquetar-mutacion.test.ts": [
-    "arquitectura/mutacion/*.json",
-    "arquitectura/niveles-de-mutacion.json"
+  "test/arquitectura/decisiones-familias.test.ts": ["arquitectura/decisiones/familias.json"],
+  "test/arquitectura/decisiones-mutantes.test.ts": [
+    "arquitectura/decisiones/*.json",
+    "arquitectura/decisiones/registro/DEC-0001.json",
+    "arquitectura/decisiones/registro/DEC-0007.json"
+  ],
+  "test/arquitectura/decisiones-registro-real.test.ts": [
+    "arquitectura/decisiones/cuota.json",
+    "arquitectura/decisiones/familias.json",
+    "arquitectura/decisiones/registro/*.json"
   ],
   "test/arquitectura/estabilidad-ajenos.test.ts": [
     "arquitectura/ajenos-a-la-integracion.json",
-    "arquitectura/lecturas-de-apps.json"
+    "arquitectura/lecturas-de-apps.json",
+    "arquitectura/lecturas-de-datos.json"
   ],
   "test/arquitectura/fuente-unica.test.ts": [
     "arquitectura/deuda/registro.json",
@@ -43,15 +55,10 @@
   "test/arquitectura/gate-rapido-coincide.test.ts": [".github/workflows/gate-rapido.yml"],
   "test/arquitectura/grafo-indice-de-docs.test.ts": ["arquitectura/grafo/indice-de-docs.json"],
   "test/arquitectura/grafo.test.ts": ["arquitectura/grafo/indice-de-docs.json"],
-  "test/arquitectura/grupos-de-mutacion.test.ts": [
-    "arquitectura/mutacion/*.json",
-    "arquitectura/niveles-de-mutacion.json"
-  ],
   "test/arquitectura/grupos-por-filtro.test.ts": [
     "arquitectura/ajenos-a-la-integracion.json",
     "arquitectura/lecturas-de-apps.json",
-    "arquitectura/mutacion/*.json",
-    "arquitectura/niveles-de-mutacion.json"
+    "arquitectura/lecturas-de-datos.json"
   ],
   "test/arquitectura/guardian-deuda-control.test.ts": [
     "arquitectura/deuda/configuracion.json",
@@ -60,8 +67,7 @@
   "test/arquitectura/guardian-en-pr.test.ts": [
     "arquitectura/ajenos-a-la-integracion.json",
     "arquitectura/lecturas-de-apps.json",
-    "arquitectura/mutacion/*.json",
-    "arquitectura/niveles-de-mutacion.json"
+    "arquitectura/lecturas-de-datos.json"
   ],
   "test/arquitectura/guardian-evasion.test.ts": [
     "arquitectura/ajenos-a-la-integracion.json",
@@ -69,16 +75,20 @@
     "arquitectura/centrales.json",
     "arquitectura/decisiones/*.json",
     "arquitectura/decisiones/registro/*.json",
-    "arquitectura/deuda/*.json",
+    "arquitectura/deuda/campos-sin-dato.json",
+    "arquitectura/deuda/configuracion.json",
+    "arquitectura/deuda/funciones-sin-pantalla.json",
+    "arquitectura/deuda/pruebas-sin-azar.json",
+    "arquitectura/deuda/registro.json",
+    "arquitectura/deuda/relajaciones-de-pruebas.json",
     "arquitectura/deuda/textos-heredados/catalogo-fiscal-imprimir.json",
-    "arquitectura/grafo/*.json",
+    "arquitectura/deuda/validacion-de-datos.json",
+    "arquitectura/grafo/grafo.json",
+    "arquitectura/grafo/indice-de-docs.json",
     "arquitectura/lecturas-de-apps.json",
-    "arquitectura/mutacion/*.json",
-    "arquitectura/mutate-sin-mutar.json",
-    "arquitectura/niveles-de-mutacion.json",
+    "arquitectura/lecturas-de-datos.json",
     "arquitectura/pantallas/*.json",
-    "arquitectura/paridad/copias.json",
-    "arquitectura/rutas-sensibles-de-mutacion.json"
+    "arquitectura/paridad/copias.json"
   ],
   "test/arquitectura/guardian-matriz.test.ts": [
     "arquitectura/deuda/configuracion.json",
@@ -103,27 +113,40 @@
   "test/arquitectura/mutate-hermanos.test.ts": [
     "arquitectura/ajenos-a-la-integracion.json",
     "arquitectura/lecturas-de-apps.json",
-    "arquitectura/mutacion/*.json",
-    "arquitectura/mutate-sin-mutar.json",
-    "arquitectura/niveles-de-mutacion.json"
+    "arquitectura/lecturas-de-datos.json"
   ],
   "test/arquitectura/nombre-del-producto.test.ts": [
-    ".github/workflows/*.yml",
+    ".github/workflows/ajustar-perillas-de-cliente.yml",
+    ".github/workflows/alta-de-cliente.yml",
+    ".github/workflows/cargar-entorno-consola.yml",
+    ".github/workflows/cargar-entorno.yml",
+    ".github/workflows/codeql.yml",
+    ".github/workflows/compat-con-main.yml",
+    ".github/workflows/desplegar-cliente.yml",
+    ".github/workflows/gate-rapido.yml",
+    ".github/workflows/migrar.yml",
+    ".github/workflows/preparar-empresa-de-pruebas.yml",
+    ".github/workflows/reemitir-invitacion-de-cliente.yml",
+    ".github/workflows/reintento-por-runner-caido.yml",
     "arquitectura/ajenos-a-la-integracion.json",
     "arquitectura/auditoria-excepciones.json",
     "arquitectura/centrales.json",
     "arquitectura/decisiones/*.json",
     "arquitectura/decisiones/registro/*.json",
-    "arquitectura/deuda/*.json",
+    "arquitectura/deuda/campos-sin-dato.json",
+    "arquitectura/deuda/configuracion.json",
+    "arquitectura/deuda/funciones-sin-pantalla.json",
+    "arquitectura/deuda/pruebas-sin-azar.json",
+    "arquitectura/deuda/registro.json",
+    "arquitectura/deuda/relajaciones-de-pruebas.json",
     "arquitectura/deuda/textos-heredados/catalogo-fiscal-imprimir.json",
-    "arquitectura/grafo/*.json",
+    "arquitectura/deuda/validacion-de-datos.json",
+    "arquitectura/grafo/grafo.json",
+    "arquitectura/grafo/indice-de-docs.json",
     "arquitectura/lecturas-de-apps.json",
-    "arquitectura/mutacion/*.json",
-    "arquitectura/mutate-sin-mutar.json",
-    "arquitectura/niveles-de-mutacion.json",
+    "arquitectura/lecturas-de-datos.json",
     "arquitectura/pantallas/*.json",
     "arquitectura/paridad/copias.json",
-    "arquitectura/rutas-sensibles-de-mutacion.json",
     "src/capacidades/modulos/congelado/*.json",
     "src/capacidades/vocabulario/congelado/*.json"
   ],
@@ -132,8 +155,7 @@
   "test/arquitectura/planificar-mutacion.test.ts": [
     "arquitectura/ajenos-a-la-integracion.json",
     "arquitectura/lecturas-de-apps.json",
-    "arquitectura/mutacion/*.json",
-    "arquitectura/niveles-de-mutacion.json"
+    "arquitectura/lecturas-de-datos.json"
   ],
   "test/arquitectura/pruebas-en-shards.test.ts": [".github/workflows/gate-rapido.yml"],
   "test/arquitectura/pruebas-sin-azar.test.ts": ["arquitectura/deuda/pruebas-sin-azar.json"],
@@ -153,9 +175,7 @@
     "arquitectura/ajenos-a-la-integracion.json",
     "arquitectura/deuda/relajaciones-de-pruebas.json",
     "arquitectura/lecturas-de-apps.json",
-    "arquitectura/mutacion/*.json",
-    "arquitectura/niveles-de-mutacion.json",
-    "arquitectura/rutas-sensibles-de-mutacion.json"
+    "arquitectura/lecturas-de-datos.json"
   ],
   "test/arquitectura/textos-heredados.test.ts": [
     "arquitectura/deuda/textos-heredados/catalogo-fiscal-imprimir.json"
@@ -183,5 +203,18 @@
     ".github/workflows/migrar.yml",
     ".github/workflows/preparar-empresa-de-pruebas.yml"
   ],
-  "test/arquitectura/workflows-y-neon.test.ts": [".github/workflows/*.yml"]
+  "test/arquitectura/workflows-y-neon.test.ts": [
+    ".github/workflows/ajustar-perillas-de-cliente.yml",
+    ".github/workflows/alta-de-cliente.yml",
+    ".github/workflows/cargar-entorno-consola.yml",
+    ".github/workflows/cargar-entorno.yml",
+    ".github/workflows/codeql.yml",
+    ".github/workflows/compat-con-main.yml",
+    ".github/workflows/desplegar-cliente.yml",
+    ".github/workflows/gate-rapido.yml",
+    ".github/workflows/migrar.yml",
+    ".github/workflows/preparar-empresa-de-pruebas.yml",
+    ".github/workflows/reemitir-invitacion-de-cliente.yml",
+    ".github/workflows/reintento-por-runner-caido.yml"
+  ]
 }
