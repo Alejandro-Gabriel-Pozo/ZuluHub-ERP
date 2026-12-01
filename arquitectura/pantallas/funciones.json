@@ -2012,10 +2012,8 @@
       "legada": true
     },
     "ventas.abrirServicio": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "SRV-1 (SAL-SRV): el caso de uso del servicio de la sucursal; la franja abrir/cerrar y las pantallas Servicios son SRV-2.",
-      "tramo": "SRV-2: franja abrir/cerrar en venta rápida y salón, y pantallas Servicios (lista y detalle).",
-      "vence": "2027-02-26"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas/venta-rapida"
     },
     "ventas.agregarLinea": {
       "estado": "SOLO_SERVIDOR",
@@ -2057,10 +2055,8 @@
       "legada": true
     },
     "ventas.cerrarServicio": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "SRV-1 (SAL-SRV): el caso de uso del servicio de la sucursal; la franja abrir/cerrar y las pantallas Servicios son SRV-2.",
-      "tramo": "SRV-2: franja abrir/cerrar en venta rápida y salón, y pantallas Servicios (lista y detalle).",
-      "vence": "2027-02-26"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas/venta-rapida"
     },
     "ventas.cobrar": {
       "estado": "CON_PANTALLA",
@@ -2083,6 +2079,10 @@
     "ventas.cotizarVentaRapida": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/salon/cuenta/[mesaId]"
+    },
+    "ventas.detalleDelServicio": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas/servicios/[servicioId]"
     },
     "ventas.documentoDelTicket": {
       "estado": "CON_PANTALLA",
@@ -2128,6 +2128,14 @@
       "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
       "vence": "2027-02-26",
       "legada": true
+    },
+    "ventas.servicioAbierto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas/venta-rapida"
+    },
+    "ventas.serviciosDeLaSucursal": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas/servicios"
     },
     "ventas.ticketParaFacturar": {
       "estado": "CON_PANTALLA",

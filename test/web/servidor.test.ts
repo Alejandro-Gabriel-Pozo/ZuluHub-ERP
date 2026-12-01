@@ -79,6 +79,7 @@ describe("apps/web/servidor/composicion.ts", () => {
       "consultasDePortal",
       "consultasDeProduccion",
       "consultasDeSalon",
+      "consultasDeServicio",
       "consultasDeSesion",
       "consultasDeStock",
       "consultasDeVentas",

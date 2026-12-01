@@ -9,8 +9,10 @@ import { identificador, leer, type ErrorDeEntrada } from "./entradas-de-facturac
  */
 
 /** El cursor de la lista de servicios: el último que se vio (el instante lo valida la consulta). */
-const formaDeCursorDeServicios = z.object({ abiertoEn: z.string().max(40), id: identificador });
-const formaDeCursorDeTickets = z.object({ emitidoEn: z.string().max(40), id: identificador });
+/** Un instante ISO UTC como lo escribe `toISOString()`: «2026-11-30T20:00:00.000Z» (24 caracteres). La consulta valida la forma; acá solo se acota el largo. */
+const instante = z.string().max(24);
+const formaDeCursorDeServicios = z.object({ abiertoEn: instante, id: identificador });
+const formaDeCursorDeTickets = z.object({ emitidoEn: instante, id: identificador });
 
 /** Abrir lleva la CLAVE que la pantalla generó para el intento: es el id del servicio, así un doble clic o un reintento no abre otro. */
 const formaDeAbrir = z.object({ claveDeIdempotencia: identificador });

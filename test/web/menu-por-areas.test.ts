@@ -192,6 +192,15 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "ventas.tickets.menu",
       ],
       [
+        "servicios",
+        "ventas",
+        "mostrador",
+        "ventas",
+        "servicio.ver",
+        "/ventas/servicios",
+        "ventas.servicio.titulo",
+      ],
+      [
         "comprobantes",
         "ventas",
         "comprobantes",
@@ -630,6 +639,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
   const CLAVES_DE_HOY = [
     "venta-rapida",
     "tickets-del-dia",
+    "servicios",
     "comprobantes",
     "caja",
     "salida-de-dinero",
@@ -670,6 +680,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
           [
             ["pantalla", "venta-rapida", "/ventas/venta-rapida", "ventas.venta.menu"],
             ["pantalla", "tickets-del-dia", "/ventas/tickets-del-dia", "ventas.tickets.menu"],
+            ["pantalla", "servicios", "/ventas/servicios", "ventas.servicio.titulo"],
           ],
         ],
         [
