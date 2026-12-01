@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-021",
+  "fecha": "2026-12-01",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "La hoja «Devolver al proveedor» ofrece los depósitos activos de la sucursal de cualquier uso (normal, cuarentena y rechazo), no solo los de cuarentena y rechazo.",
+  "que_cambia": "Se puede devolver mercadería desde un depósito normal. Revertir: sacar «NORMAL» de USOS_DE_DEPOSITO_PARA_DEVOLVER (una línea) y su prueba.",
+  "donde": "devoluciones-al-proveedor-web.ts (USOS_DE_DEPOSITO_PARA_DEVOLVER, seOfreceParaDevolver); respuesta del dueño del 01/12/2026 («Sí a todo lo que recomendás») vía el orquestador"
+}
