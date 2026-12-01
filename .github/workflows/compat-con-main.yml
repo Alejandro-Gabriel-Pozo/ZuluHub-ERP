@@ -1,0 +1,107 @@
+name: Compatibilidad con main
+
+# Lo rápido de arquitectura (`npm run arquitectura` y `test/arquitectura`) sobre el RESULTADO DEL MERGE de cada pull request con la `main` de hoy, y un estado de commit «compat-con-main» en la cabeza del pull request.
+# Cuando `main` avanza, un pull request que ya tenía el CI verde puede chocar con lo que entró (un registro, un catálogo, una regla nueva que él no cumple) y nadie lo ve hasta que se intenta mergear: el
+# choque de #681 (registro de funciones) con el PR de stock valorizado dejó rojo a `main` sin que ningún PR lo hubiera visto (30/11/2026). Corre en dos casos:
+#  - push a `main`: para cada pull request abierto y listo para revisión (los borradores no corren lo pesado, dueño 01/12/2026), el estado se vuelve a publicar con la `main` nueva;
+#  - pull request abierto, empujado, reabierto o marcado listo: el estado se publica sobre su cabeza (sin esto, un pull request nuevo no tendría el estado y, si se exige, quedaría bloqueado).
+# Un pull request con conflicto contra `main` no tiene `refs/pull/<n>/merge`: queda en rojo con ese motivo.
+# NO es un secreto ni toca la base: `contents: read` para leer el código y `statuses: write` solo en el job que publica; el listado usa `pull-requests: read`.
+# Que sea un check REQUERIDO lo decide el dueño en el ruleset de `main` (un workflow no puede): sumar el contexto «compat-con-main».
+# Chequeo: `test/arquitectura/compat-con-main.test.ts` (disparadores, permisos mínimos, sin secretos y que el estado se publique siempre).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions: {}
+
+# Cada pull request tiene su grupo: un push nuevo a ese pull request cancela su verificación anterior. Los push a `main` comparten uno: el último es el que cuenta.
+concurrency:
+  group: compat-con-main-${{ github.event_name == 'pull_request' && github.event.pull_request.number || 'main' }}
+  cancel-in-progress: true
+
+jobs:
+  listar:
+    name: Pull requests a verificar
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      hay: ${{ steps.lista.outputs.hay }}
+      matriz: ${{ steps.lista.outputs.matriz }}
+    steps:
+      - id: lista
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORIO: ${{ github.repository }}
+          EVENTO: ${{ github.event_name }}
+          NUMERO: ${{ github.event.pull_request.number }}
+          CABEZA: ${{ github.event.pull_request.head.sha }}
+          BORRADOR: ${{ github.event.pull_request.draft }}
+        run: |
+          set -euo pipefail
+          if [ "${EVENTO}" = "pull_request" ]; then
+            # Un borrador no corre lo pesado: no hace falta el estado hasta que se marque listo (`ready_for_review` vuelve a disparar esto).
+            if [ "${BORRADOR}" = "true" ]; then
+              matriz='[]'
+            else
+              matriz="$(jq -cn --argjson n "${NUMERO}" --arg sha "${CABEZA}" '[{n: $n, sha: $sha}]')"
+            fi
+          else
+            matriz="$(gh api --paginate -X GET "repos/${REPOSITORIO}/pulls" -f state=open -f per_page=100 \
+              --jq '.[] | select(.draft == false) | {n: .number, sha: .head.sha}' | jq -cs '.')"
+          fi
+          hay=false
+          if [ "$(jq 'length' <<<"${matriz}")" -gt 0 ]; then hay=true; fi
+          echo "hay=${hay}" >> "$GITHUB_OUTPUT"
+          echo "matriz=${matriz}" >> "$GITHUB_OUTPUT"
+
+  verificar:
+    name: compat-con-main (PR ${{ matrix.pr.n }})
+    needs: listar
+    if: needs.listar.outputs.hay == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        pr: ${{ fromJSON(needs.listar.outputs.matriz) }}
+    permissions:
+      contents: read
+      statuses: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPOSITORIO: ${{ github.repository }}
+      CABEZA: ${{ matrix.pr.sha }}
+      NUMERO: ${{ matrix.pr.n }}
+      DETALLE: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      # El merge del pull request con la `main` de hoy. Si GitHub no pudo armarlo (conflicto), el paso falla y el estado queda en rojo con ese motivo.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/pull/${{ matrix.pr.n }}/merge
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run arquitectura
+      - run: npx vitest run --project node test/arquitectura
+      # El estado se publica SIEMPRE (verde o rojo) sobre la cabeza que se verificó; una corrida cancelada no publica nada (la que la reemplaza lo hará).
+      - name: Publicar compat-con-main (verde)
+        if: success()
+        run: |
+          gh api -X POST "repos/${REPOSITORIO}/statuses/${CABEZA}" -f state=success -f context=compat-con-main \
+            -f description="Compatible con main (arquitectura y pruebas de arquitectura sobre el merge)" -f target_url="${DETALLE}"
+      - name: Publicar compat-con-main (rojo)
+        if: failure()
+        run: |
+          gh api -X POST "repos/${REPOSITORIO}/statuses/${CABEZA}" -f state=failure -f context=compat-con-main \
+            -f description="No es compatible con main o no se pudo armar el merge: mirá el detalle" -f target_url="${DETALLE}"
