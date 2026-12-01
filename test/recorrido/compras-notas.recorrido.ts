@@ -257,7 +257,7 @@ describe.skipIf(base === null)("recorrido de compras: notas del proveedor de una
     await pagina.waitForURL(/\/compras\/notas$/);
     const filas = pagina.getByRole("link", { name: /^Carnes del Sur · C 0001-/ });
     await filas.first().waitFor();
-    const nombres = await filas.evaluateAll((e) => e.map((x) => x.getAttribute("aria-label")));
+    const nombres = await Promise.all((await filas.all()).map((f) => f.getAttribute("aria-label")));
     expect(nombres.some((n) => n?.includes("$ 300,00") === true)).toBe(true);
     expect(nombres.some((n) => n?.includes("Anulada, Se cargó mal") === true)).toBe(true);
     expect(nombres.every((n) => n?.includes("Factura que corrige A 0001-") === true)).toBe(true);
