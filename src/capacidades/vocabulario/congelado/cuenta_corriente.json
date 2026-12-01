@@ -1,0 +1,982 @@
+{
+  "cuenta_corriente.menu.entrada": {
+    "porDefecto": "Cuenta corriente",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        "nombre": "textosDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-004"
+    }
+  },
+  "cuenta_corriente.lista.titulo": {
+    "porDefecto": "Clientes con cuenta corriente",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        "nombre": "textosDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-004"
+    }
+  },
+  "cuenta_corriente.lista.ordenar_por_saldo": {
+    "porDefecto": "Ordenar por saldo",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        "nombre": "textosDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-004"
+    }
+  },
+  "cuenta_corriente.lista.ordenar_por_vencido": {
+    "porDefecto": "Ordenar por vencido",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        "nombre": "textosDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-004"
+    }
+  },
+  "cuenta_corriente.lista.ordenar_por_antiguedad": {
+    "porDefecto": "Ordenar por antigüedad",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        "nombre": "textosDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-004"
+    }
+  },
+  "cuenta_corriente.lista.saldo": {
+    "porDefecto": "Saldo",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        "nombre": "textosDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-004"
+    }
+  },
+  "cuenta_corriente.lista.vencido": {
+    "porDefecto": "Vencido",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        "nombre": "textosDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-004"
+    }
+  },
+  "cuenta_corriente.lista.limite": {
+    "porDefecto": "Límite",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        "nombre": "textosDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-004"
+    }
+  },
+  "cuenta_corriente.credito_disponible": {
+    "porDefecto": "Crédito disponible",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        "nombre": "textosDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-004"
+    }
+  },
+  "cuenta_corriente.lista.cargo_mas_antiguo": {
+    "porDefecto": "Cargo más antiguo",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        "nombre": "textosDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-004"
+    }
+  },
+  "cuenta_corriente.lista.dias": {
+    "porDefecto": "{n} días",
+    "marcadores": ["n"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/modelo-de-cuenta-corriente.ts",
+        "nombre": "armarLaListaDeCuentas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-004"
+    }
+  },
+  "cuenta_corriente.estado.habilitada": {
+    "porDefecto": "Habilitada",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        "nombre": "textosDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-004"
+    }
+  },
+  "cuenta_corriente.estado.suspendida": {
+    "porDefecto": "Suspendida",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        "nombre": "textosDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-004"
+    }
+  },
+  "cuenta_corriente.estado.excedida": {
+    "porDefecto": "Excedida",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        "nombre": "textosDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-004"
+    }
+  },
+  "cuenta_corriente.ficha.cuit": {
+    "porDefecto": "CUIT {cuit}",
+    "marcadores": ["cuit"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/modelo-de-cuenta-corriente.ts",
+        "nombre": "armarLaListaDeCuentas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-004"
+    }
+  },
+  "cuenta_corriente.ficha.limite_de_credito": {
+    "porDefecto": "Límite de crédito",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        "nombre": "textosDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-004"
+    }
+  },
+  "cuenta_corriente.ficha.plazo": {
+    "porDefecto": "Plazo",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        "nombre": "textosDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-004"
+    }
+  },
+  "cuenta_corriente.movimiento.movimiento": {
+    "porDefecto": "Movimiento",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        "nombre": "textosDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-004"
+    }
+  },
+  "cuenta_corriente.movimiento.origen_del_movimiento": {
+    "porDefecto": "Origen del movimiento",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        "nombre": "textosDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-004"
+    }
+  },
+  "cuenta_corriente.movimiento.venta_a_cuenta": {
+    "porDefecto": "Venta a cuenta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        "nombre": "textosDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-004"
+    }
+  },
+  "cuenta_corriente.movimiento.cobranza": {
+    "porDefecto": "Cobranza · {medio}",
+    "marcadores": ["medio"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/modelo-de-cuenta-corriente.ts",
+        "nombre": "armarLaListaDeCuentas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-004"
+    }
+  },
+  "cuenta_corriente.movimiento.venta_anulada": {
+    "porDefecto": "Venta anulada",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        "nombre": "textosDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-004"
+    }
+  },
+  "cuenta_corriente.movimiento.vencida": {
+    "porDefecto": "Vencida",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        "nombre": "textosDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-004"
+    }
+  },
+  "cuenta_corriente.movimiento.origen_ticket": {
+    "porDefecto": "Ticket {n} · {canal} · {sucursal}",
+    "marcadores": ["n", "canal", "sucursal"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/modelo-de-cuenta-corriente.ts",
+        "nombre": "armarLaListaDeCuentas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-004"
+    }
+  },
+  "cuenta_corriente.movimiento.origen_cobro": {
+    "porDefecto": "Cobro del ticket {n}",
+    "marcadores": ["n"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/modelo-de-cuenta-corriente.ts",
+        "nombre": "armarLaListaDeCuentas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-004"
+    }
+  },
+  "cuenta_corriente.movimiento.origen_anulacion": {
+    "porDefecto": "Ticket {n} (se anuló el cargo)",
+    "marcadores": ["n"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/modelo-de-cuenta-corriente.ts",
+        "nombre": "armarLaListaDeCuentas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-004"
+    }
+  },
+  "cuenta_corriente.ficha.suspendida": {
+    "porDefecto": "Cuenta suspendida:",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        "nombre": "textosDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-004"
+    }
+  },
+  "cuenta_corriente.ficha.suspendida_detalle": {
+    "porDefecto": "no se puede vender a cuenta a este cliente. Motivo: «{motivo}». Los cobros siguen entrando.",
+    "largoMaximo": 120,
+    "marcadores": ["motivo"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/modelo-de-cuenta-corriente.ts",
+        "nombre": "armarLaListaDeCuentas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-005"
+    }
+  },
+  "cuenta_corriente.lista.habilitar_cliente": {
+    "porDefecto": "Habilitar cliente",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        "nombre": "textosDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-006"
+    }
+  },
+  "cuenta_corriente.habilitar.titulo": {
+    "porDefecto": "Habilitar cuenta corriente",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        "nombre": "textosDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-006"
+    }
+  },
+  "cuenta_corriente.habilitar.elegir_cliente": {
+    "porDefecto": "Elegí un cliente…",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        "nombre": "textosDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-006"
+    }
+  },
+  "cuenta_corriente.habilitar.razon_social": {
+    "porDefecto": "Razón social",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        "nombre": "textosDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-006"
+    }
+  },
+  "cuenta_corriente.habilitar.limite": {
+    "porDefecto": "Límite de crédito (ARS)",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        "nombre": "textosDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-006"
+    }
+  },
+  "cuenta_corriente.habilitar.falta_cuit": {
+    "porDefecto": "Falta el CUIT:",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        "nombre": "textosDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-006"
+    }
+  },
+  "cuenta_corriente.habilitar.falta_cuit_detalle": {
+    "porDefecto": "este cliente no tiene CUIT cargado. Para habilitar la cuenta corriente, el cliente necesita CUIT y razón social. Cargalo en la ficha del cliente.",
+    "largoMaximo": 200,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        "nombre": "textosDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-006"
+    }
+  },
+  "cuenta_corriente.habilitar.habilitar": {
+    "porDefecto": "Habilitar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        "nombre": "textosDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-006"
+    }
+  },
+  "cuenta_corriente.ficha.cambiar_condiciones": {
+    "porDefecto": "Cambiar plazo o límite",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        "nombre": "textosDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-006"
+    }
+  },
+  "cuenta_corriente.ficha.suspender": {
+    "porDefecto": "Suspender cuenta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        "nombre": "textosDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-006"
+    }
+  },
+  "cuenta_corriente.ficha.motivo_de_suspension": {
+    "porDefecto": "Motivo de la suspensión (obligatorio)",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        "nombre": "textosDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-006"
+    }
+  },
+  "cuenta_corriente.ficha.motivo_de_reactivacion": {
+    "porDefecto": "Motivo de la reactivación (obligatorio)",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        "nombre": "textosDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-006"
+    }
+  },
+  "cuenta_corriente.ficha.reactivar": {
+    "porDefecto": "Reactivar cuenta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        "nombre": "textosDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-006"
+    }
+  },
+  "cuenta_corriente.vender.titulo": {
+    "porDefecto": "Vender a cuenta corriente",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-vender-a-cuenta.ts",
+        "nombre": "textosDeVenderACuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-008"
+    }
+  },
+  "cuenta_corriente.vender.saldo_actual": {
+    "porDefecto": "Saldo actual",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-vender-a-cuenta.ts",
+        "nombre": "textosDeVenderACuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-008"
+    }
+  },
+  "cuenta_corriente.vender.esta_venta": {
+    "porDefecto": "Esta venta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-vender-a-cuenta.ts",
+        "nombre": "textosDeVenderACuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-008"
+    }
+  },
+  "cuenta_corriente.vender.saldo_despues": {
+    "porDefecto": "Saldo después",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-vender-a-cuenta.ts",
+        "nombre": "textosDeVenderACuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-008"
+    }
+  },
+  "cuenta_corriente.vender.cargar": {
+    "porDefecto": "Confirmar venta a cuenta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-vender-a-cuenta.ts",
+        "nombre": "textosDeVenderACuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-008"
+    }
+  },
+  "cuenta_corriente.vender.elegir_otro_cliente": {
+    "porDefecto": "Elegir otro cliente",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-vender-a-cuenta.ts",
+        "nombre": "textosDeVenderACuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-008"
+    }
+  },
+  "cuenta_corriente.vender.supera_el_limite": {
+    "porDefecto": "Esta venta supera el límite de crédito del cliente.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-vender-a-cuenta.ts",
+        "nombre": "textosDeVenderACuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-008"
+    }
+  },
+  "cuenta_corriente.vender.sin_permiso_para_aprobar": {
+    "porDefecto": "No tenés permiso para aprobar este exceso. Pedile a un gerente o administrador que lo apruebe.",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-vender-a-cuenta.ts",
+        "nombre": "textosDeVenderACuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-008"
+    }
+  },
+  "exportacion_de_cuenta_corriente.antiguedad_en_dias": {
+    "porDefecto": "Antigüedad (días)",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/cuenta-corriente-exportacion-textos.ts",
+        "nombre": "rotulosDeLaExportacionDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-007"
+    }
+  },
+  "exportacion_de_cuenta_corriente.tramo_de_antiguedad": {
+    "porDefecto": "Tramo de antigüedad",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/cuenta-corriente-exportacion-textos.ts",
+        "nombre": "rotulosDeLaExportacionDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-007"
+    }
+  },
+  "exportacion_de_cuenta_corriente.tramo_0_a_30": {
+    "porDefecto": "0 a 30 días",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/cuenta-corriente-exportacion-textos.ts",
+        "nombre": "rotulosDeLaExportacionDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-007"
+    }
+  },
+  "exportacion_de_cuenta_corriente.tramo_31_a_60": {
+    "porDefecto": "31 a 60 días",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/cuenta-corriente-exportacion-textos.ts",
+        "nombre": "rotulosDeLaExportacionDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-007"
+    }
+  },
+  "exportacion_de_cuenta_corriente.tramo_61_a_90": {
+    "porDefecto": "61 a 90 días",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/cuenta-corriente-exportacion-textos.ts",
+        "nombre": "rotulosDeLaExportacionDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-007"
+    }
+  },
+  "exportacion_de_cuenta_corriente.tramo_mas_de_90": {
+    "porDefecto": "Más de 90 días",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/cuenta-corriente-exportacion-textos.ts",
+        "nombre": "rotulosDeLaExportacionDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-007"
+    }
+  },
+  "exportacion_de_cuenta_corriente.si": {
+    "porDefecto": "Sí",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/cuenta-corriente-exportacion-textos.ts",
+        "nombre": "rotulosDeLaExportacionDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-007"
+    }
+  },
+  "exportacion_de_cuenta_corriente.no": {
+    "porDefecto": "No",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/cuenta-corriente-exportacion-textos.ts",
+        "nombre": "rotulosDeLaExportacionDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-007"
+    }
+  },
+  "exportacion_de_cuenta_corriente.vigente": {
+    "porDefecto": "Vigente",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/cuenta-corriente-exportacion-textos.ts",
+        "nombre": "rotulosDeLaExportacionDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-007"
+    }
+  },
+  "exportacion_de_cuenta_corriente.cobranza": {
+    "porDefecto": "Cobranza",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/cuenta-corriente-exportacion-textos.ts",
+        "nombre": "rotulosDeLaExportacionDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-007"
+    }
+  },
+  "cuenta_corriente.cobro.titulo": {
+    "porDefecto": "Cobrar un ticket a cuenta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobrar-a-cuenta.ts",
+        "nombre": "textosDeCobrarACuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-009"
+    }
+  },
+  "cuenta_corriente.cobro.nota": {
+    "porDefecto": "Cobro por el total del ticket. El cobro parcial y el de varias ventas juntas todavía no están.",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobrar-a-cuenta.ts",
+        "nombre": "textosDeCobrarACuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-009"
+    }
+  },
+  "cuenta_corriente.cobro.ticket_valor": {
+    "porDefecto": "{n} · {canal} · {fecha}",
+    "marcadores": ["n", "canal", "fecha"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobrar-a-cuenta.ts",
+        "nombre": "valorDelTicket"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-009"
+    }
+  },
+  "cuenta_corriente.cobro.vencia_el": {
+    "porDefecto": "Vencía el",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobrar-a-cuenta.ts",
+        "nombre": "textosDeCobrarACuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-009"
+    }
+  },
+  "cuenta_corriente.cobro.total_a_cobrar": {
+    "porDefecto": "Total a cobrar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobrar-a-cuenta.ts",
+        "nombre": "textosDeCobrarACuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-009"
+    }
+  },
+  "cuenta_corriente.cobro.medio": {
+    "porDefecto": "Medio de cobro",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobrar-a-cuenta.ts",
+        "nombre": "textosDeCobrarACuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-009"
+    }
+  },
+  "cuenta_corriente.cobro.caja": {
+    "porDefecto": "Caja donde entra el cobro",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobrar-a-cuenta.ts",
+        "nombre": "textosDeCobrarACuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-009"
+    }
+  },
+  "cuenta_corriente.cobro.caja_opcion": {
+    "porDefecto": "{caja} · {sucursal} · sesión abierta hoy",
+    "marcadores": ["caja", "sucursal"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobrar-a-cuenta.ts",
+        "nombre": "opcionDeCaja"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-009"
+    }
+  },
+  "cuenta_corriente.cobro.entra_en_la_caja": {
+    "porDefecto": "Este cobro entra en la caja del {fecha}.",
+    "marcadores": ["fecha"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobrar-a-cuenta.ts",
+        "nombre": "entraEnLaCaja"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-009"
+    }
+  },
+  "cuenta_corriente.cobro.cobrar": {
+    "porDefecto": "Cobrar {importe}",
+    "marcadores": ["importe"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobrar-a-cuenta.ts",
+        "nombre": "cobrarImporte"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-009"
+    }
+  },
+  "cuenta_corriente.cobro.cobrado_detalle": {
+    "porDefecto": "El ticket {n} quedó cobrado el {fecha} por {medio}: {importe}. El saldo de {cliente} bajó a {saldo}.",
+    "marcadores": ["n", "fecha", "medio", "importe", "cliente", "saldo"],
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobrar-a-cuenta.ts",
+        "nombre": "detalleDelCobrado"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-009"
+    }
+  },
+  "cuenta_corriente.cobro.sin_caja": {
+    "porDefecto": "Sin caja abierta hoy no se puede cobrar: abrí una caja. Con la jornada en auditoría o cerrada, el cobro se rechaza.",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobrar-a-cuenta.ts",
+        "nombre": "textosDeCobrarACuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-009"
+    }
+  },
+  "cuenta_corriente.cobro.ver_cuenta": {
+    "porDefecto": "Ver la cuenta del cliente",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobrar-a-cuenta.ts",
+        "nombre": "textosDeCobrarACuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-009"
+    }
+  },
+  "cuenta_corriente.cobro.cobrar_otro": {
+    "porDefecto": "Cobrar otro ticket",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobrar-a-cuenta.ts",
+        "nombre": "textosDeCobrarACuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-009"
+    }
+  },
+  "cuenta_corriente.cobro.boton_de_la_ficha": {
+    "porDefecto": "Cobrar un ticket",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        "nombre": "textosDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-009"
+    }
+  }
+}
