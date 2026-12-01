@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import arranque from "../integracion/lecturas-de-datos-global";
 
 /**
  * El mapa de qué prueba lee qué archivo de datos (`arquitectura/lecturas-de-datos.json`) sale de una MEDICIÓN, no de la memoria: el trazador anota las lecturas y el verificador
@@ -28,7 +29,7 @@ const RAIZ = join(import.meta.dirname, "../..");
 const MAPA = JSON.parse(
   readFileSync(join(RAIZ, "arquitectura/lecturas-de-datos.json"), "utf8"),
 ) as Record<string, string[]>;
-const traza = (...lineas: string[][]) => lineas.map((l) => l.join("\t")).join("\n");
+const traza = (...lineas: string[][]) => lineas.map((l) => `${l.join("\t")}\n`).join("");
 
 describe("qué archivos de datos son vigilados", () => {
   it.each([
@@ -255,5 +256,60 @@ describe("el verificador de la línea de comandos", () => {
       ],
     ]);
     expect(r.status).toBe(0);
+  });
+});
+
+describe("el cierre de la corrida de Node (lo que el job `pruebas` del CI corre al terminar)", () => {
+  const conTraza = (lineas: string[][] | null, comprobar: () => void) => {
+    const carpeta = mkdtempSync(join(tmpdir(), "traza-"));
+    const anterior = process.env["TRAZA_SALIDA"];
+    try {
+      if (lineas === null) delete process.env["TRAZA_SALIDA"];
+      else {
+        const archivo = join(carpeta, "traza.tsv");
+        writeFileSync(archivo, traza(...lineas));
+        process.env["TRAZA_SALIDA"] = archivo;
+      }
+      comprobar();
+    } finally {
+      if (anterior === undefined) delete process.env["TRAZA_SALIDA"];
+      else process.env["TRAZA_SALIDA"] = anterior;
+      rmSync(carpeta, { recursive: true, force: true });
+    }
+  };
+
+  it("VIOLACIÓN INYECTADA: falla la corrida si una prueba abrió un dato que el mapa no declara", () => {
+    conTraza(
+      [
+        [
+          "test/arquitectura/inventada.test.ts",
+          "arquitectura/pantallas/funciones.json",
+          "readFileSync",
+        ],
+      ],
+      () => {
+        expect(() => arranque()()).toThrow(
+          "test/arquitectura/inventada.test.ts lee arquitectura/pantallas/funciones.json",
+        );
+      },
+    );
+  });
+
+  it("no falla si todo lo leído está declarado, ni si no hubo trazador", () => {
+    conTraza(
+      [
+        [
+          "test/arquitectura/funciones-con-pantalla.test.ts",
+          "arquitectura/pantallas/funciones.json",
+          "readFileSync",
+        ],
+      ],
+      () => {
+        expect(() => arranque()()).not.toThrow();
+      },
+    );
+    conTraza(null, () => {
+      expect(() => arranque()()).not.toThrow();
+    });
   });
 });

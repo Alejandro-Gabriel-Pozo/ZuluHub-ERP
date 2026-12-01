@@ -24,7 +24,10 @@ export default defineConfig({
           name: "node",
           include: ["src/**/*.test.ts", "test/**/*.test.ts"],
           environment: "node",
-          globalSetup: ["./test/integracion/global.ts"],
+          globalSetup: [
+            "./test/integracion/global.ts",
+            "./test/integracion/lecturas-de-datos-global.ts",
+          ],
           // Tope de 60 s solo para las pruebas de integración (crean bases enteras con la máquina cargada).
           setupFiles: ["./test/integracion/topes.ts"],
         },

@@ -181,13 +181,11 @@ jobs:
         env:
           # El fragmento de este job (`i/n`): lo lee `vitest.config.ts` (`arquitectura/fragmento-de-pruebas.cjs`) y corre solo sus archivos; el total sale del tamaño de la matriz.
           PEDERNAL_FRAGMENTO: ${{ matrix.shard }}/${{ strategy.job-total }}
-          # Anota qué archivos de datos abre cada prueba (ruta ABSOLUTA: los procesos que las pruebas lanzan desde otra carpeta también la cargan). No cambia ninguna prueba; ver el paso siguiente.
+          # Anota qué archivos de datos abre cada prueba (ruta ABSOLUTA: los procesos que las pruebas lanzan desde otra carpeta también la cargan) y, al terminar la corrida, `test/integracion/lecturas-de-datos-global.ts`
+          # falla si alguna abrió un dato que `arquitectura/lecturas-de-datos.json` no declara (el planificador de la mutación solo corre los grupos de las pruebas que LEEN un dato que cambió: sin esto, un grupo se salteaba por un mapa de memoria).
+          # Cada fragmento verifica sus pruebas. Ver `arquitectura/verificar-lecturas-de-datos.cjs`.
           NODE_OPTIONS: --require ${{ github.workspace }}/arquitectura/trazar-lecturas.cjs
           TRAZA_SALIDA: ${{ runner.temp }}/lecturas-de-datos.tsv
-      - name: Lecturas de datos declaradas
-        # El planificador de la mutación solo corre los grupos de las pruebas que LEEN un archivo de datos que cambió (`arquitectura/lecturas-de-datos.json`). Esto falla si una prueba abrió un dato que ese mapa
-        # no declara: sin él, un grupo se salteaba por un mapa de memoria. Cada fragmento verifica sus pruebas. Ver `arquitectura/verificar-lecturas-de-datos.cjs`.
-        run: node arquitectura/verificar-lecturas-de-datos.cjs "${RUNNER_TEMP}/lecturas-de-datos.tsv"
 
   seguridad:
     name: Seguridad (dependencias y secretos)

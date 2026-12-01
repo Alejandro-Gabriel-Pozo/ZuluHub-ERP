@@ -12,6 +12,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { esDatoDeclarado } = require("./datos-declarados.cjs");
+const { ARCHIVO_DE_LOS_NIVELES, CARPETA_DE_LOS_GRUPOS } = require("./grupos-de-mutacion.cjs");
 
 const ARCHIVO_DEL_MAPA = path.join(__dirname, "lecturas-de-datos.json");
 
@@ -20,7 +21,7 @@ const ARCHIVO_DEL_MAPA = path.join(__dirname, "lecturas-de-datos.json");
  * movido tiene que correr entero. No es «dato de lectores»: sigue corriendo todos los grupos (fail-closed).
  */
 const CONFIGURACION_DE_LA_MUTACION = new Set([
-  "arquitectura/niveles-de-mutacion.json",
+  ARCHIVO_DE_LOS_NIVELES,
   "arquitectura/rutas-sensibles-de-mutacion.json",
   "arquitectura/mutate-sin-mutar.json",
 ]);
@@ -29,7 +30,7 @@ const CONFIGURACION_DE_LA_MUTACION = new Set([
 const ES_DATO_VIGILADO = (archivo) =>
   (/^arquitectura\/.+\.json$/.test(archivo) &&
     !archivo.startsWith("arquitectura/contratos/") &&
-    !archivo.startsWith("arquitectura/mutacion/") &&
+    !archivo.startsWith(`${CARPETA_DE_LOS_GRUPOS}/`) &&
     !CONFIGURACION_DE_LA_MUTACION.has(archivo) &&
     !archivo.endsWith("/informe.json")) ||
   /^src\/capacidades\/(?:vocabulario|modulos)\/congelado\/[^/]+\.json$/.test(archivo) ||

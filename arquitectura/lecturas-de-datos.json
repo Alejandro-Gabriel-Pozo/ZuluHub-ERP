@@ -106,6 +106,7 @@
     "src/capacidades/modulos/congelado/*.json",
     "src/capacidades/vocabulario/congelado/*.json"
   ],
+  "test/arquitectura/lecturas-de-datos.test.ts": ["arquitectura/lecturas-de-datos.json"],
   "test/arquitectura/lista-de-permitidos.test.ts": [
     "arquitectura/deuda/registro.json",
     "arquitectura/deuda/validacion-de-datos.json"
@@ -152,6 +153,11 @@
   ],
   "test/arquitectura/operaciones-contextuales.test.ts": ["arquitectura/centrales.json"],
   "test/arquitectura/paridad-con-la-base.test.ts": ["arquitectura/paridad/copias.json"],
+  "test/arquitectura/planificar-mutacion-datos.test.ts": [
+    "arquitectura/ajenos-a-la-integracion.json",
+    "arquitectura/lecturas-de-apps.json",
+    "arquitectura/lecturas-de-datos.json"
+  ],
   "test/arquitectura/planificar-mutacion.test.ts": [
     "arquitectura/ajenos-a-la-integracion.json",
     "arquitectura/lecturas-de-apps.json",
