@@ -48,6 +48,14 @@ const CONFIGURACION_DE_APPS = /^apps\/[^/]+\/(package\.json|tsconfig[^/]*\.json)
  */
 const LECTURAS_DE_APPS = require("./lecturas-de-apps.json");
 
+/**
+ * Pruebas que LEEN archivos de datos del repositorio (`arquitectura/**.json`, los catálogos congelados, los workflows que no son `ci.yml`) como texto: el grafo de importaciones tampoco ve ese vínculo.
+ * Sale de la MEDICIÓN (`trazar-lecturas.cjs` y `verificar-lecturas-de-datos.cjs`, que en cada pull request falla si una prueba abre un dato no declarado); no se escribe de memoria. Un archivo de datos
+ * que NO figura acá sigue siendo «no explicado» y corre todo (fail-closed).
+ */
+const LECTURAS_DE_DATOS = require("./lecturas-de-datos.json");
+const { esDatoDeclarado } = require("./datos-declarados.cjs");
+
 /** Lo que vitest ejecuta antes de TODAS las pruebas (`globalSetup`, `setupFiles`): entra en el alcance de cada una. Solo el archivo mismo: lo que importa un `globalSetup` falla en la carga para todo el filtro (medido a mano) y es del grupo dueño. */
 const RAICES_GLOBALES = ["test/integracion/global.ts", "test/integracion/topes.ts"];
 
@@ -131,6 +139,7 @@ function leerArchivosDelGuardian(raiz) {
     ...OTROS_ARCHIVOS_DEL_GUARDIAN,
   ]
     .filter(presentes)
+    .filter((archivo) => !esDatoDeclarado(archivo, LECTURAS_DE_DATOS))
     .sort();
 }
 
@@ -266,7 +275,14 @@ function todosLosGrupos(grupos, motivo) {
  * vitest carga antes de todo) algún archivo cambiado del grafo, y los que leen como texto algún archivo de `apps/`
  * cambiado.
  */
-function pruebasAfectadas({ enElGrafo, enApps, dependencias, lecturas }) {
+function pruebasAfectadas({
+  enElGrafo,
+  enApps,
+  enDatos = new Set(),
+  dependencias,
+  lecturas,
+  lecturasDeDatos = {},
+}) {
   const afectadas = new Map();
   for (const archivo of Object.keys(dependencias)) {
     if (!esPruebaDeNode(archivo)) continue;
@@ -274,7 +290,8 @@ function pruebasAfectadas({ enElGrafo, enApps, dependencias, lecturas }) {
     for (const raiz of RAICES_GLOBALES) alcance.add(raiz);
     if (
       [...alcance].some((importado) => enElGrafo.has(importado)) ||
-      leeAlgunoDe(archivo, enApps, lecturas)
+      leeAlgunoDe(archivo, enApps, lecturas) ||
+      leeAlgunoDe(archivo, enDatos, lecturasDeDatos)
     ) {
       afectadas.set(archivo, alcance);
     }
@@ -289,14 +306,24 @@ function pruebasAfectadas({ enElGrafo, enApps, dependencias, lecturas }) {
  *   dependencias: Readonly<Record<string, readonly string[]>>,
  *   ci?: { antes: string | null, despues: string | null },
  *   lecturas?: Readonly<Record<string, readonly string[]>>,
+ *   lecturasDeDatos?: Readonly<Record<string, readonly string[]>>,
  * }} entrada
  * @returns {{ completo: boolean, motivo: string, grupos: { grupo: string, archivos: string, pruebas: string }[] }}
  */
-function planificar({ cambios, grupos, dependencias, ci, lecturas = LECTURAS_DE_APPS }) {
+function planificar({
+  cambios,
+  grupos,
+  dependencias,
+  ci,
+  lecturas = LECTURAS_DE_APPS,
+  lecturasDeDatos = LECTURAS_DE_DATOS,
+}) {
   const todos = (motivo) => todosLosGrupos(grupos, motivo);
 
   const enElGrafo = new Set();
   const enApps = new Set();
+  // Datos cuyo lector está declarado (medido): solo cuentan las pruebas que los leen. Los que el guardián tiene como propios (código y contratos) NO entran acá: siguen siendo grafo.
+  const enDatos = new Set();
   for (const cambio of cambios) {
     if (IGNORABLES.some((patron) => patron.test(cambio))) continue;
     if (cambio === ARCHIVO_DE_CI) {
@@ -311,16 +338,27 @@ function planificar({ cambios, grupos, dependencias, ci, lecturas = LECTURAS_DE_
       continue;
     }
     if (!(cambio in dependencias)) {
+      if (esDatoDeclarado(cambio, lecturasDeDatos)) {
+        enDatos.add(cambio);
+        continue;
+      }
       return todos(`cambia ${cambio}, que el grafo de importaciones no explica`);
     }
     enElGrafo.add(cambio);
   }
-  if (enElGrafo.size === 0 && enApps.size === 0) {
+  if (enElGrafo.size === 0 && enApps.size === 0 && enDatos.size === 0) {
     return { completo: false, motivo: "el PR no cambia nada que afecte a la mutación", grupos: [] };
   }
 
   const afectados = new Set(enElGrafo);
-  const afectadas = pruebasAfectadas({ enElGrafo, enApps, dependencias, lecturas });
+  const afectadas = pruebasAfectadas({
+    enElGrafo,
+    enApps,
+    enDatos,
+    dependencias,
+    lecturas,
+    lecturasDeDatos,
+  });
   for (const alcance of afectadas.values()) {
     for (const importado of alcance) afectados.add(importado);
   }
@@ -329,7 +367,14 @@ function planificar({ cambios, grupos, dependencias, ci, lecturas = LECTURAS_DE_
   const saltados = [];
   const contexto = { dependencias, afectadas, enElGrafo, esPruebaDeNode, archivoDe };
   const porFiltro = decidirPorFiltro(contexto);
-  for (const { grupo, pruebas, expandidos } of ordenarPorDuracion(gruposDelPlan(grupos, cambios))) {
+  // Un dato declarado no «toca el guardián» por sí mismo (ver `guardian-en-pr.cjs`): lo toca si una de las pruebas del guardián lo lee (medido), y entonces el filtro decide qué grupos.
+  const cambiosDeCodigo = cambios.filter((cambio) => !enDatos.has(cambio));
+  const leeUnDato = (prueba) => leeAlgunoDe(prueba, enDatos, lecturasDeDatos);
+  const guardianPorDatos = [...afectadas.keys()].some(
+    (prueba) => PRUEBAS_DEL_GUARDIAN.test(prueba) && leeUnDato(prueba),
+  );
+  const candidatos = guardianPorDatos ? grupos : gruposDelPlan(grupos, cambiosDeCodigo);
+  for (const { grupo, pruebas, expandidos } of ordenarPorDuracion(candidatos)) {
     const archivos = expandidos.filter((entrada) => afectados.has(archivoDe(entrada)));
     if (archivos.length === 0) continue;
     const decision = porFiltro({ grupo, pruebas, expandidos });
@@ -337,7 +382,7 @@ function planificar({ cambios, grupos, dependencias, ci, lecturas = LECTURAS_DE_
       elegidos.push({ grupo, archivos: archivos.join(","), pruebas: pruebas ?? "" });
     else saltados.push(`${grupo}: ${decision.motivo}`);
   }
-  const alcanzan = new Set([...enElGrafo, ...enApps]).size;
+  const alcanzan = new Set([...enElGrafo, ...enApps, ...enDatos]).size;
   return {
     completo: false,
     motivo: `${alcanzan} archivo(s) cambiado(s) alcanzan a ${elegidos.length} grupo(s)`,
@@ -540,6 +585,7 @@ module.exports = {
   cambioDeCiAfecta,
   partirCi,
   LECTURAS_DE_APPS,
+  LECTURAS_DE_DATOS,
   JOBS_AJENOS_A_LA_MUTACION,
   expandir,
   archivoDe,

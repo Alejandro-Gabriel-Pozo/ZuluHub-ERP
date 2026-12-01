@@ -1,0 +1,187 @@
+{
+  "src/capacidades/modulos/catalogo.partes.test.ts": ["src/capacidades/modulos/congelado/*.json"],
+  "src/capacidades/vocabulario/catalogo.partes.test.ts": [
+    "src/capacidades/vocabulario/congelado/*.json"
+  ],
+  "test/arquitectura/accion-con-caso-de-uso.test.ts": [
+    "arquitectura/pantallas/acciones-reservadas.json",
+    "arquitectura/pantallas/tope-reservadas.json"
+  ],
+  "test/arquitectura/archivos-centrales.test.ts": ["arquitectura/centrales.json"],
+  "test/arquitectura/auditoria-de-dependencias.test.ts": [
+    "arquitectura/auditoria-excepciones.json"
+  ],
+  "test/arquitectura/campos-con-dato.test.ts": [
+    "arquitectura/deuda/campos-sin-dato.json",
+    "arquitectura/deuda/registro.json"
+  ],
+  "test/arquitectura/catalogo-modulos.test.ts": ["arquitectura/pantallas/acciones-reservadas.json"],
+  "test/arquitectura/codeql-concurrencia.test.ts": [".github/workflows/codeql.yml"],
+  "test/arquitectura/compat-con-main.test.ts": [".github/workflows/compat-con-main.yml"],
+  "test/arquitectura/decisiones-familias.test.ts": ["arquitectura/decisiones/familias.json"],
+  "test/arquitectura/decisiones-registro-real.test.ts": [
+    "arquitectura/decisiones/*.json",
+    "arquitectura/decisiones/registro/*.json"
+  ],
+  "test/arquitectura/empaquetar-mutacion.test.ts": [
+    "arquitectura/mutacion/*.json",
+    "arquitectura/niveles-de-mutacion.json"
+  ],
+  "test/arquitectura/estabilidad-ajenos.test.ts": [
+    "arquitectura/ajenos-a-la-integracion.json",
+    "arquitectura/lecturas-de-apps.json"
+  ],
+  "test/arquitectura/fuente-unica.test.ts": [
+    "arquitectura/deuda/registro.json",
+    "arquitectura/deuda/validacion-de-datos.json"
+  ],
+  "test/arquitectura/funciones-con-pantalla.test.ts": [
+    "arquitectura/deuda/funciones-sin-pantalla.json",
+    "arquitectura/pantallas/funciones.json"
+  ],
+  "test/arquitectura/gate-coincide-con-ci.test.ts": [".github/workflows/gate-rapido.yml"],
+  "test/arquitectura/gate-rapido-coincide.test.ts": [".github/workflows/gate-rapido.yml"],
+  "test/arquitectura/grafo-indice-de-docs.test.ts": ["arquitectura/grafo/indice-de-docs.json"],
+  "test/arquitectura/grafo.test.ts": ["arquitectura/grafo/indice-de-docs.json"],
+  "test/arquitectura/grupos-de-mutacion.test.ts": [
+    "arquitectura/mutacion/*.json",
+    "arquitectura/niveles-de-mutacion.json"
+  ],
+  "test/arquitectura/grupos-por-filtro.test.ts": [
+    "arquitectura/ajenos-a-la-integracion.json",
+    "arquitectura/lecturas-de-apps.json",
+    "arquitectura/mutacion/*.json",
+    "arquitectura/niveles-de-mutacion.json"
+  ],
+  "test/arquitectura/guardian-deuda-control.test.ts": [
+    "arquitectura/deuda/configuracion.json",
+    "arquitectura/deuda/registro.json"
+  ],
+  "test/arquitectura/guardian-en-pr.test.ts": [
+    "arquitectura/ajenos-a-la-integracion.json",
+    "arquitectura/lecturas-de-apps.json",
+    "arquitectura/mutacion/*.json",
+    "arquitectura/niveles-de-mutacion.json"
+  ],
+  "test/arquitectura/guardian-evasion.test.ts": [
+    "arquitectura/ajenos-a-la-integracion.json",
+    "arquitectura/auditoria-excepciones.json",
+    "arquitectura/centrales.json",
+    "arquitectura/decisiones/*.json",
+    "arquitectura/decisiones/registro/*.json",
+    "arquitectura/deuda/*.json",
+    "arquitectura/deuda/textos-heredados/catalogo-fiscal-imprimir.json",
+    "arquitectura/grafo/*.json",
+    "arquitectura/lecturas-de-apps.json",
+    "arquitectura/mutacion/*.json",
+    "arquitectura/mutate-sin-mutar.json",
+    "arquitectura/niveles-de-mutacion.json",
+    "arquitectura/pantallas/*.json",
+    "arquitectura/paridad/copias.json",
+    "arquitectura/rutas-sensibles-de-mutacion.json"
+  ],
+  "test/arquitectura/guardian-matriz.test.ts": [
+    "arquitectura/deuda/configuracion.json",
+    "arquitectura/deuda/registro.json"
+  ],
+  "test/arquitectura/guardian-mutantes-d-proceso.test.ts": [
+    "arquitectura/deuda/configuracion.json",
+    "arquitectura/deuda/registro.json"
+  ],
+  "test/arquitectura/guardian-no-debilitar.test.ts": [
+    "arquitectura/deuda/configuracion.json",
+    "arquitectura/deuda/registro.json"
+  ],
+  "test/arquitectura/guardian-nucleo.test.ts": [
+    "src/capacidades/modulos/congelado/*.json",
+    "src/capacidades/vocabulario/congelado/*.json"
+  ],
+  "test/arquitectura/lista-de-permitidos.test.ts": [
+    "arquitectura/deuda/registro.json",
+    "arquitectura/deuda/validacion-de-datos.json"
+  ],
+  "test/arquitectura/mutate-hermanos.test.ts": [
+    "arquitectura/ajenos-a-la-integracion.json",
+    "arquitectura/lecturas-de-apps.json",
+    "arquitectura/mutacion/*.json",
+    "arquitectura/mutate-sin-mutar.json",
+    "arquitectura/niveles-de-mutacion.json"
+  ],
+  "test/arquitectura/nombre-del-producto.test.ts": [
+    ".github/workflows/*.yml",
+    "arquitectura/ajenos-a-la-integracion.json",
+    "arquitectura/auditoria-excepciones.json",
+    "arquitectura/centrales.json",
+    "arquitectura/decisiones/*.json",
+    "arquitectura/decisiones/registro/*.json",
+    "arquitectura/deuda/*.json",
+    "arquitectura/deuda/textos-heredados/catalogo-fiscal-imprimir.json",
+    "arquitectura/grafo/*.json",
+    "arquitectura/lecturas-de-apps.json",
+    "arquitectura/mutacion/*.json",
+    "arquitectura/mutate-sin-mutar.json",
+    "arquitectura/niveles-de-mutacion.json",
+    "arquitectura/pantallas/*.json",
+    "arquitectura/paridad/copias.json",
+    "arquitectura/rutas-sensibles-de-mutacion.json",
+    "src/capacidades/modulos/congelado/*.json",
+    "src/capacidades/vocabulario/congelado/*.json"
+  ],
+  "test/arquitectura/operaciones-contextuales.test.ts": ["arquitectura/centrales.json"],
+  "test/arquitectura/paridad-con-la-base.test.ts": ["arquitectura/paridad/copias.json"],
+  "test/arquitectura/planificar-mutacion.test.ts": [
+    "arquitectura/ajenos-a-la-integracion.json",
+    "arquitectura/lecturas-de-apps.json",
+    "arquitectura/mutacion/*.json",
+    "arquitectura/niveles-de-mutacion.json"
+  ],
+  "test/arquitectura/pruebas-en-shards.test.ts": [".github/workflows/gate-rapido.yml"],
+  "test/arquitectura/pruebas-sin-azar.test.ts": ["arquitectura/deuda/pruebas-sin-azar.json"],
+  "test/arquitectura/reglas.test.ts": [
+    "src/capacidades/modulos/congelado/*.json",
+    "src/capacidades/vocabulario/congelado/*.json"
+  ],
+  "test/arquitectura/reintento-por-runner-caido.test.ts": [
+    ".github/workflows/codeql.yml",
+    ".github/workflows/compat-con-main.yml",
+    ".github/workflows/gate-rapido.yml",
+    ".github/workflows/migrar.yml",
+    ".github/workflows/reintento-por-runner-caido.yml"
+  ],
+  "test/arquitectura/relajaciones-de-pruebas.test.ts": [
+    ".github/workflows/codeql.yml",
+    "arquitectura/ajenos-a-la-integracion.json",
+    "arquitectura/deuda/relajaciones-de-pruebas.json",
+    "arquitectura/lecturas-de-apps.json",
+    "arquitectura/mutacion/*.json",
+    "arquitectura/niveles-de-mutacion.json",
+    "arquitectura/rutas-sensibles-de-mutacion.json"
+  ],
+  "test/arquitectura/textos-heredados.test.ts": [
+    "arquitectura/deuda/textos-heredados/catalogo-fiscal-imprimir.json"
+  ],
+  "test/arquitectura/vocabulario-de-gastronomia.test.ts": [
+    "src/capacidades/modulos/congelado/*.json",
+    "src/capacidades/vocabulario/congelado/*.json"
+  ],
+  "test/arquitectura/workflow-alta-y-despliegue-de-cliente.test.ts": [
+    ".github/workflows/ajustar-perillas-de-cliente.yml",
+    ".github/workflows/alta-de-cliente.yml",
+    ".github/workflows/desplegar-cliente.yml",
+    ".github/workflows/migrar.yml",
+    ".github/workflows/reemitir-invitacion-de-cliente.yml"
+  ],
+  "test/arquitectura/workflow-cargar-entorno-consola.test.ts": [
+    ".github/workflows/cargar-entorno-consola.yml"
+  ],
+  "test/arquitectura/workflow-cargar-entorno.test.ts": [
+    ".github/workflows/cargar-entorno.yml",
+    ".github/workflows/migrar.yml"
+  ],
+  "test/arquitectura/workflow-migrar.test.ts": [".github/workflows/migrar.yml"],
+  "test/arquitectura/workflow-preparar-empresa-de-pruebas.test.ts": [
+    ".github/workflows/migrar.yml",
+    ".github/workflows/preparar-empresa-de-pruebas.yml"
+  ],
+  "test/arquitectura/workflows-y-neon.test.ts": [".github/workflows/*.yml"]
+}
