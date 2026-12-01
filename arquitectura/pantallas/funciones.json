@@ -225,11 +225,8 @@
       "ruta": "web:/s/app/catalogo/productos/[id]/opciones"
     },
     "catalogo.crearFamilia": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
-      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
-      "vence": "2027-02-26",
-      "legada": true
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/familias/nueva"
     },
     "catalogo.crearNodoDeClasificacion": {
       "estado": "CON_PANTALLA",
@@ -656,7 +653,7 @@
     },
     "compras.anularOrden": {
       "estado": "CON_PANTALLA",
-      "ruta": "web:/s/app/catalogo/produccion"
+      "ruta": "web:/s/app/compras/ordenes/[id]"
     },
     "compras.anularPago": {
       "estado": "CON_PANTALLA",
@@ -671,8 +668,11 @@
       "ruta": "web:/s/app/compras/[id]/cambiar-comprobante"
     },
     "compras.cerrarOrden": {
-      "estado": "CON_PANTALLA",
-      "ruta": "web:/s/app/catalogo/produccion"
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla: «Cerrar con saldo» no se construyó en las pantallas de órdenes (DEC-COM-018); antes figuraba por error con la pantalla de producción.",
+      "tramo": "Por agendar: decidir si se construye «Cerrar con saldo» en el detalle de la orden.",
+      "vence": "2027-02-26",
+      "legada": true
     },
     "compras.comprasSinPrecio": {
       "estado": "SOLO_SERVIDOR",
@@ -725,11 +725,8 @@
       "ruta": "web:/s/app/compras/[id]/cambiar-comprobante"
     },
     "compras.crearOrden": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
-      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
-      "vence": "2027-02-26",
-      "legada": true
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/ordenes/nueva"
     },
     "compras.declararPago": {
       "estado": "CON_PANTALLA",
@@ -818,7 +815,7 @@
     },
     "compras.listarOrdenes": {
       "estado": "CON_PANTALLA",
-      "ruta": "web:/s/app/catalogo/produccion"
+      "ruta": "web:/s/app/compras/ordenes"
     },
     "compras.listarRecepcionesSeparadas": {
       "estado": "CON_PANTALLA",
@@ -858,11 +855,8 @@
       "legada": true
     },
     "compras.obtenerOrden": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
-      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
-      "vence": "2027-02-26",
-      "legada": true
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/ordenes/[id]"
     },
     "compras.obtenerTolerancias": {
       "estado": "SOLO_SERVIDOR",
@@ -876,11 +870,8 @@
       "ruta": "web:/s/app/compras/proveedores/[id]"
     },
     "compras.pedirOrden": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
-      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
-      "vence": "2027-02-26",
-      "legada": true
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/ordenes/[id]"
     },
     "compras.pedirPuntoDeVenta": {
       "estado": "CON_PANTALLA",
@@ -1990,6 +1981,10 @@
       "vence": "2027-02-26",
       "legada": true
     },
+    "ventas.abrirServicio": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas/venta-rapida"
+    },
     "ventas.agregarLinea": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
@@ -2029,6 +2024,10 @@
       "vence": "2027-02-26",
       "legada": true
     },
+    "ventas.cerrarServicio": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas/venta-rapida"
+    },
     "ventas.cobrar": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja/cuenta-corriente/[parteId]/cobrar"
@@ -2050,6 +2049,10 @@
     "ventas.cotizarVentaRapida": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/salon/cuenta/[mesaId]"
+    },
+    "ventas.detalleDelServicio": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas/servicios/[servicioId]"
     },
     "ventas.documentoDelTicket": {
       "estado": "CON_PANTALLA",
@@ -2095,6 +2098,14 @@
       "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
       "vence": "2027-02-26",
       "legada": true
+    },
+    "ventas.servicioAbierto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas/venta-rapida"
+    },
+    "ventas.serviciosDeLaSucursal": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas/servicios"
     },
     "ventas.ticketParaFacturar": {
       "estado": "CON_PANTALLA",

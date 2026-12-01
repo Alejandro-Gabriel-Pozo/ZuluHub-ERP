@@ -22,7 +22,7 @@ export const EXTENSION_DE_LOGO_SERVIDO = ".webp";
 
 export type DependenciasDelLogoPublico = Readonly<{
   vidriera: Pick<VidrieraPublica, "porCodigo">;
-  traedor: ImagenesExternas;
+  traedor: Pick<ImagenesExternas, "traerLogo">;
   memoria: MemoriaDeLogos;
 }>;
 

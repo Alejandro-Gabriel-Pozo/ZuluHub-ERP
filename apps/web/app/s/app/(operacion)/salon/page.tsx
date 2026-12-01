@@ -1,3 +1,4 @@
+import { FranjaDelServicioDeLaPagina } from "../../../../../pantallas/franja-del-servicio";
 import { pantallaDeOperacion } from "../../../../../pantallas/operacion";
 import { cargarElMapaDeMesas } from "../../../../../servidor/salon";
 import {
@@ -16,12 +17,17 @@ type PropsDePagina = Readonly<{
 export default async function PaginaDelSalon({ searchParams }: PropsDePagina) {
   const params = await searchParams;
   const filtro = filtroDeLaDireccion(params["filtro"]);
-  return pantallaDeOperacion({ titulo: "salon.texto.grupo_salon" }, async () => {
+  return pantallaDeOperacion({ titulo: "salon.texto.grupo_salon" }, async ({ contexto }) => {
     const respuesta = await cargarElMapaDeMesas(filtro === null ? undefined : { filtro });
-    return respuesta.ok ? (
-      <PantallaDelSalon mapa={armarElMapa({}, respuesta.dato.mesas, filtro)} />
-    ) : (
-      <PantallaDelSalon mapa={null} error={<ErrorDelDetalle error={respuesta.error} />} />
+    return (
+      <>
+        <FranjaDelServicioDeLaPagina contexto={contexto} />
+        {respuesta.ok ? (
+          <PantallaDelSalon mapa={armarElMapa({}, respuesta.dato.mesas, filtro)} />
+        ) : (
+          <PantallaDelSalon mapa={null} error={<ErrorDelDetalle error={respuesta.error} />} />
+        )}
+      </>
     );
   });
 }

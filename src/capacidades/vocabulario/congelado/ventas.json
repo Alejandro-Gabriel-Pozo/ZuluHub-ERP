@@ -326,5 +326,161 @@
     "fuente": {
       "decision": "DEC-VEN-003"
     }
+  },
+  "ventas.servicio.titulo": {
+    "porDefecto": "Servicios",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/servicio/textos-del-servicio.ts",
+        "nombre": "textosDelServicio"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-010"
+    }
+  },
+  "ventas.servicio.rotulo": {
+    "porDefecto": "Servicio",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/servicio/textos-del-servicio.ts",
+        "nombre": "rotuloDelServicio"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-010"
+    }
+  },
+  "ventas.servicio.abrir": {
+    "porDefecto": "Abrir servicio",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/servicio/textos-del-servicio.ts",
+        "nombre": "textosDelServicio"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-010"
+    }
+  },
+  "ventas.servicio.cerrar": {
+    "porDefecto": "Cerrar servicio",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/servicio/textos-del-servicio.ts",
+        "nombre": "textosDelServicio"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-010"
+    }
+  },
+  "ventas.servicio.abierto": {
+    "porDefecto": "Abierto",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/servicio/textos-del-servicio.ts",
+        "nombre": "textosDelServicio"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-010"
+    }
+  },
+  "ventas.servicio.cerrado": {
+    "porDefecto": "Cerrado",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/servicio/textos-del-servicio.ts",
+        "nombre": "textosDelServicio"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-010"
+    }
+  },
+  "ventas.servicio.mesas_abiertas": {
+    "porDefecto": "Mesas con cuenta abierta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/servicio/textos-del-servicio.ts",
+        "nombre": "textosDelServicio"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-010"
+    }
+  },
+  "ventas.servicio.total_cobrado": {
+    "porDefecto": "Total cobrado",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/servicio/textos-del-servicio.ts",
+        "nombre": "textosDelServicio"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-010"
+    }
+  },
+  "ventas.servicio.abrio": {
+    "porDefecto": "Abrió",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/servicio/textos-del-servicio.ts",
+        "nombre": "textosDelServicio"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-010"
+    }
+  },
+  "ventas.servicio.cerro": {
+    "porDefecto": "Cerró",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/servicio/textos-del-servicio.ts",
+        "nombre": "textosDelServicio"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-010"
+    }
+  },
+  "ventas.servicio.vacio": {
+    "porDefecto": "Todavía no hay servicios",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/servicio/textos-del-servicio.ts",
+        "nombre": "textosDelServicio"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-010"
+    }
+  },
+  "ventas.servicio.ver_mas": {
+    "porDefecto": "Ver más",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/servicio/textos-del-servicio.ts",
+        "nombre": "textosDelServicio"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-010"
+    }
   }
 }

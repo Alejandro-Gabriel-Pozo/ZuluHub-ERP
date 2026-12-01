@@ -32,6 +32,7 @@ export const TEXTOS_DE_CIERRE = {
   "cierre.severidad.informa": { porDefecto: "Solo informa" },
   "cierre.control.sesiones_sin_cerrar": { porDefecto: "Cajas sin cerrar" },
   "cierre.control.cuentas_abiertas": { porDefecto: "Cuentas abiertas sin cobrar" },
+  "cierre.control.servicio_sin_cerrar": { porDefecto: "Servicio sin cerrar" },
   "cierre.control.diferencia_de_arqueo": { porDefecto: "Diferencias de arqueo" },
   "cierre.control.conciliacion_por_medio": { porDefecto: "Conciliación por medio" },
   "cierre.control.cobrado_contra_ticket": { porDefecto: "Cobrado contra el ticket" },

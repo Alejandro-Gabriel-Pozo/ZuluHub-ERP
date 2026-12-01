@@ -2,7 +2,11 @@ import {
   texto,
   type DiccionarioResuelto,
 } from "../../../../../src/capacidades/vocabulario/vocabulario";
-import { rutaDeAgregarAFamilia, rutaDeLaFamilia } from "./modelo-de-familias";
+import {
+  rutaDeAgregarAFamilia,
+  rutaDeLaFamilia,
+  rutaDelNombreDeLaFamilia,
+} from "./modelo-de-familias";
 
 /**
  * El modelo de vista de la ficha de una familia de productos (maqueta aprobada `familias.html`, vista «Ficha»): de lo que entrega el servidor, lo que se ve (los dos interruptores, los productos con su
@@ -54,6 +58,8 @@ export type FichaDeFamiliaArmada = Readonly<{
     puede: boolean;
   }>;
   miembros: readonly FilaDeMiembroArmada[];
+  /** «Nombre», que lleva a renombrar la familia: sin `href` (apagado) si quien mira no puede editar. */
+  nombreDeLaFamilia: Readonly<{ texto: string; href: string | null }>;
   /** «Agregar producto»: `null` si quien mira no puede editar (no se ofrece). */
   agregar: Readonly<{ href: string; texto: string }> | null;
 }>;
@@ -91,6 +97,10 @@ export function armarLaFichaDeFamilia(
       noQuitar: texto(d, "catalogo.familia.no_quitar"),
       puede: puedeEditar,
     })),
+    nombreDeLaFamilia: {
+      texto: texto(d, "catalogo.dato.nombre"),
+      href: puedeEditar ? rutaDelNombreDeLaFamilia(familia.id) : null,
+    },
     agregar: puedeEditar
       ? {
           href: rutaDeAgregarAFamilia(familia.id),

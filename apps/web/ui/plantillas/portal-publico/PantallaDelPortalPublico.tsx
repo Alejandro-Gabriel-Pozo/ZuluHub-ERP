@@ -1,0 +1,57 @@
+import type { VistaDelPortal } from "../../../../../src/capacidades/experiencia/portal/vista-del-portal";
+import estilos from "./PantallaDelPortalPublico.module.css";
+
+export type PropsDePantallaDelPortalPublico = Readonly<{ vista: VistaDelPortal }>;
+
+/**
+ * El portal de la empresa que ve el comensal (maqueta `portal-de-la-empresa.html`): la A es un listado de tarjetas; la B, la imagen con una zona por sucursal y, debajo, el MISMO listado de texto (la
+ * imagen no es la única forma de llegar). Cada zona y cada tarjeta es un enlace con foco y con el nombre «Ver la carta de …». Sin textos propios: todo llega resuelto en la vista, y no se arma
+ * ningún atributo `style` (la CSP no lo deja): los colores y la posición de las zonas salen en la hoja con el nonce que pone la página. Componente de servidor: no lleva JavaScript al navegador.
+ */
+export function PantallaDelPortalPublico({ vista }: PropsDePantallaDelPortalPublico) {
+  return (
+    <div className={estilos["pagina"]}>
+      <header className={estilos["encabezado"]}>
+        <p className={estilos["linea"]}>{vista.lineaSuperior}</p>
+        <h1 className={estilos["titulo"]}>{vista.titulo}</h1>
+      </header>
+      <main className={estilos["contenido"]}>
+        {vista.imagen === null ? null : (
+          <div className={estilos["detras"]}>
+            <div className={estilos["lienzo"]}>
+              {/* Imagen servida por esta misma aplicación (la CSP no deja las de otro sitio); decorativa: cada zona lleva su propio nombre. */}
+              <img className={estilos["imagen"]} src={vista.imagen} alt="" />
+              {vista.zonas.map((z) => (
+                <a
+                  key={z.clase}
+                  className={`${estilos["zona"] ?? ""} ${z.clase}`}
+                  href={z.href}
+                  aria-label={z.etiqueta}
+                >
+                  <span className={estilos["nombreDeLaZona"]}>{z.nombre}</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+        <ul className={estilos["tarjetas"]}>
+          {vista.tarjetas.map((t) => (
+            <li key={t.href} className={estilos["tarjeta"]}>
+              {t.foto === null ? null : <img className={estilos["foto"]} src={t.foto} alt="" />}
+              <div className={estilos["datos"]}>
+                <a className={estilos["enlace"]} href={t.href} aria-label={t.etiqueta}>
+                  {t.nombre}
+                </a>
+                {t.telefono === null || t.hrefDelTelefono === null ? null : (
+                  <a className={estilos["telefono"]} href={t.hrefDelTelefono}>
+                    {t.telefono}
+                  </a>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </main>
+    </div>
+  );
+}

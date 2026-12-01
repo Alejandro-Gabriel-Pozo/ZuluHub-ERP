@@ -8,6 +8,8 @@ import {
 } from "../../../../servidor/metadatos-de-carta";
 import { ahorroDeDatosDelPedido, exigirPuerta, nonceDelPedido } from "../../../../servidor/pedido";
 import { cssDelTemaDeLaCarta } from "../../../../../../src/capacidades/experiencia/vidriera/tema-de-la-carta";
+import { EnlaceAlPortal } from "../../../../ui/plantillas/portal-publico/EnlaceAlPortal";
+import { enlaceAlPortalDeLaCarta } from "../../../../servidor/portal-publico";
 import { EstiloDeMarca } from "../../../../ui/componentes/EstiloDeMarca";
 
 type Props = Readonly<{ params: Promise<{ codigo: string }> }>;
@@ -31,8 +33,11 @@ export default async function PaginaDeLaVidriera({ params }: Props) {
   );
   if (vidriera === null) notFound();
   const { tema } = vidriera.vista.identidad;
+  // «← PORTAL»: solo si la empresa de esta carta tiene un portal que se sirve (la misma regla que la visita al portal).
+  const alPortal = await enlaceAlPortalDeLaCarta(puerta, (await params).codigo);
   return (
     <>
+      {alPortal === null ? null : <EnlaceAlPortal href={alPortal.href} texto={alPortal.texto} />}
       <EstiloDeMarca
         css={tema === null ? "" : cssDelTemaDeLaCarta(tema)}
         nonce={await nonceDelPedido()}

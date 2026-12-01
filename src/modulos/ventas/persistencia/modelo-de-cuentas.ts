@@ -9,6 +9,8 @@ export type Cuenta = Readonly<{
   sucursalId: SucursalId;
   /** El departamento con el que se abrió (no cambia); `null` = sin departamento (cuentas anteriores a 0048 o empresa sin departamentos). */
   departamentoId: string | null;
+  /** El servicio de la sucursal con el que se abrió (0119); lo pone el servidor y no cambia. `null` = anterior a 0119 o abierta sin servicio. */
+  servicioId: string | null;
   ancla: Ancla | null;
   etiqueta: string | null;
   estado: EstadoDeCuenta;
@@ -72,6 +74,8 @@ export type AltaDeCuenta = Readonly<{
   id: CuentaId;
   sucursalId: SucursalId;
   departamentoId: string | null;
+  /** El servicio abierto de la sucursal al abrir (lo lee el servidor, nunca el navegador); `null` si no hay. */
+  servicioId: string | null;
   ancla: Ancla | null;
   etiqueta: string | null;
   abiertaPor: PersonaId;

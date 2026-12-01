@@ -21,6 +21,7 @@ import { type Cuit } from "../../src/primitivas/identificacion-fiscal/cuit";
 import {
   personaId,
   type EmpresaId,
+  type SucursalId,
   type MarcaComercialId,
   type PersonaId,
   type TenantId,
@@ -30,11 +31,13 @@ import {
   crearLecturaDeTicketsParaCuentas,
   crearRepositorioDeCuentas,
   crearRepositorioDeDocumentos,
+  crearRepositorioDeServicios,
   crearRepositorioDeLecturas,
   crearRepositorioDeTickets,
   type LecturaDeTicketsParaCuentas,
   type LecturasDeVentas,
   type RepositorioDeCuentas,
+  type RepositorioDeServicios,
   type RepositorioDeDocumentos,
   type RepositorioDeTickets,
   type VentasDb,
@@ -171,6 +174,9 @@ export type TxDePrueba = Readonly<{
   sucursalBloqueada: LecturaDeSucursalBloqueada;
   /** Ventas (E4, 0028). */
   cuentas: RepositorioDeCuentas;
+  /** El servicio de la sucursal (0119). */
+  servicios: RepositorioDeServicios;
+  hayServicioAbierto: (empresa: EmpresaId, sucursal: SucursalId) => Promise<boolean>;
   tickets: RepositorioDeTickets;
   /** El puntero ticket → comprobante (E1, 0029). */
   documentos: RepositorioDeDocumentos;
@@ -239,6 +245,13 @@ export function crearEntornoDePrueba(
       ...armarPiezasDeCajaEnTx(db),
       ...crearRepositoriosDeClientes(db),
       cuentas: crearRepositorioDeCuentas(db.withTables<VentasDb>()),
+      servicios: crearRepositorioDeServicios(db.withTables<VentasDb>()),
+      hayServicioAbierto: async (empresa, sucursal) =>
+        (await crearRepositorioDeServicios(db.withTables<VentasDb>()).abiertoDeLaSucursal(
+          empresa,
+          sucursal,
+          "VER",
+        )) !== null,
       tickets: crearRepositorioDeTickets(db.withTables<VentasDb>()),
       documentos: crearRepositorioDeDocumentos(db.withTables<VentasDb>()),
       lecturasDeVentas: crearRepositorioDeLecturas(db.withTables<VentasDb>()),

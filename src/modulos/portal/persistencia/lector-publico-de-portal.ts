@@ -10,6 +10,12 @@ export type PublicoDePortalDb = TablasDePortal & {
   empresa: { id: string; tenant_id: string; estado: string };
   tenant: { id: string; estado: string; marca_id: string };
   sucursal: { id: string; empresa_id: string; activa: boolean };
+  cuenta_de_imagen_declarada: {
+    empresa_id: string;
+    proveedor: string;
+    cuenta: string;
+    estado: string;
+  };
   carta_publica: {
     id: string;
     empresa_id: string;
@@ -108,7 +114,17 @@ export function crearLecturaPublicaDePortales(db: {
         .where("empresa_id", "=", fila.empresa_id)
         .where("activa", "=", true)
         .execute();
+      // Las cuentas ACTIVAS de la empresa de este portal (la política `cuenta_de_imagen_publico_de_portal` de 0118 deja ver solo esas): una imagen de otra cuenta no se sirve.
+      const cuentas = await k
+        .selectFrom("cuenta_de_imagen_declarada")
+        .select(["cuenta"])
+        .where("empresa_id", "=", fila.empresa_id)
+        .where("proveedor", "=", "CLOUDINARY")
+        .where("estado", "=", "ACTIVA")
+        .orderBy("cuenta")
+        .execute();
       return {
+        cuentasDeImagen: cuentas.map((x) => x.cuenta),
         sucursalesAbiertas: abiertas.map((x) => x.id),
         id: fila.id,
         codigo: fila.codigo,

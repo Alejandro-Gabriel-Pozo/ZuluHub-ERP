@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { armarLaListaDeFamilias } from "./modelo-de-familias";
+import {
+  armarElEnlaceDeNuevaFamilia,
+  armarLaListaDeFamilias,
+  rutaDelNombreDeLaFamilia,
+} from "./modelo-de-familias";
 
 const F = { id: "f-1", nombre: "Cafés", activa: true, version: 4, miembros: 3 };
 
@@ -36,5 +40,19 @@ describe("armarLaListaDeFamilias", () => {
 
   it("sin familias no hay filas", () => {
     expect(armarLaListaDeFamilias([], true)).toEqual([]);
+  });
+});
+
+describe("«Nueva familia» y el nombre", () => {
+  it("con permiso, «Nueva familia» lleva al alta; sin permiso no se ofrece", () => {
+    expect(armarElEnlaceDeNuevaFamilia(true)).toEqual({
+      href: "/catalogo/familias/nueva",
+      texto: "Nueva familia",
+    });
+    expect(armarElEnlaceDeNuevaFamilia(false)).toBeNull();
+  });
+
+  it("el nombre de una familia cuelga de su ficha", () => {
+    expect(rutaDelNombreDeLaFamilia("f-1")).toBe("/catalogo/familias/f-1/nombre");
   });
 });

@@ -37,6 +37,11 @@ const REVERSION_DE_LAS_CUENTAS_DE_IMAGEN = join(
   import.meta.dirname,
   "../../migraciones/reversiones/0102_revertir_cuentas_de_imagen_declaradas.sql",
 );
+/** 0118 (las cuentas de imagen del portal) cuelga de `portal_de_empresa` (0078): se revierte antes que 0083 y 0078. */
+const REVERSION_DE_LAS_CUENTAS_DEL_PORTAL = join(
+  import.meta.dirname,
+  "../../migraciones/reversiones/0118_revertir_cuentas_de_imagen_del_portal.sql",
+);
 /** 0078 (el portal) y 0083 (su plan) dependen de 0077: se revierten antes que ella. */
 const REVERSION_DEL_PORTAL = join(
   import.meta.dirname,
@@ -570,6 +575,7 @@ describe.skipIf(base === null)("identidad de la carta (0077)", () => {
 
         // 0078 y 0083 (el portal) usan las funciones de 0077: se revierten antes (sin datos, no frenan).
         await cl.query("begin");
+        await cl.query(await readFile(REVERSION_DE_LAS_CUENTAS_DEL_PORTAL, "utf8"));
         await cl.query(await readFile(REVERSION_DEL_PORTAL_POR_PLAN, "utf8"));
         await cl.query(await readFile(REVERSION_DEL_PORTAL, "utf8"));
         await cl.query(await readFile(REVERSION_DE_LAS_CUENTAS_DE_IMAGEN, "utf8"));

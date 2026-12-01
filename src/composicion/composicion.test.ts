@@ -43,6 +43,7 @@ import { DECLARACIONES_DE_COBRO_A_CUENTA } from "./cobro-a-cuenta";
 import { DECLARACIONES_DE_CUENTA_DEL_PROVEEDOR } from "./cuenta-del-proveedor";
 import {
   DECLARACIONES_DE_VENTAS,
+  DECLARACIONES_DE_CONSULTAS_DE_SERVICIO,
   DECLARACIONES_DE_CONSULTAS_DE_VENTAS,
 } from "../modulos/ventas/publico";
 import {
@@ -140,6 +141,11 @@ const PEDIDOS: { nombre: string; pedir: (c: Conexiones) => unknown; nombra: stri
   {
     nombre: "web.vidrieraPublica",
     pedir: (c) => armarWeb(c).vidrieraPublica(),
+    nombra: "PEDERNAL_DB_PUBLICO",
+  },
+  {
+    nombre: "web.portalPublico",
+    pedir: (c) => armarWeb(c).portalPublico(),
     nombra: "PEDERNAL_DB_PUBLICO",
   },
   {
@@ -658,6 +664,7 @@ const DECISIONES_DE_WEB: Record<keyof ReturnType<typeof armarWeb>, Decision> = {
   consultasDeCierre: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_CIERRE },
   casosDeUsoDeVentas: { conGuard: DECLARACIONES_DE_VENTAS },
   consultasDeVentas: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_VENTAS },
+  consultasDeServicio: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_SERVICIO },
   casosDeUsoDeComandas: { conGuard: DECLARACIONES_DE_COMANDAS },
   consultasDeComandas: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_COMANDAS },
   casosDeUsoDeSalon: { conGuard: DECLARACIONES_DE_SALON },
@@ -690,6 +697,9 @@ const DECISIONES_DE_WEB: Record<keyof ReturnType<typeof armarWeb>, Decision> = {
   // Sin guard por diseño. Fuentes: web.ts:23-26 (puerta pública), :36-38 (autenticación y barrido), :133 y de-la-sesion.ts:18-22 (sesión).
   resolucionDeHost: { sinGuard: "puerta pública: sin sesión, solo lectura" },
   configuracionPublicaDeHost: { sinGuard: "puerta pública: sin sesión, solo lectura" },
+  portalPublico: {
+    sinGuard: "puerta pública: sin sesión, solo lectura (el portal de la vidriera por su código)",
+  },
   vidrieraPublica: { sinGuard: "puerta pública: sin sesión, solo lectura (la carta en línea)" },
   hostPropioDeLaCarta: {
     sinGuard:
@@ -698,6 +708,9 @@ const DECISIONES_DE_WEB: Record<keyof ReturnType<typeof armarWeb>, Decision> = {
   imagenesExternas: {
     sinGuard:
       "no toca datos de nadie: pide una imagen a un destino armado desde la plantilla del proveedor",
+  },
+  memoriaDeImagenesDelPortal: {
+    sinGuard: "memoria acotada del proceso: no lee ni escribe datos de la empresa",
   },
   memoriaDeLogos: {
     sinGuard: "memoria acotada del proceso: no lee ni escribe datos de la empresa",

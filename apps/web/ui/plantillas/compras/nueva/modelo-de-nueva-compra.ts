@@ -45,6 +45,8 @@ export type RenglonEscrito = Readonly<{
   presentacionId?: string;
   /** Peso real recibido, en la unidad base: solo con una presentación de peso variable. Texto decimal o ausente/`""`. */
   pesoReal?: string;
+  /** «Recibir contra una orden»: la línea de la orden a la que corresponde este renglón; ausente en un renglón que no es de la orden. */
+  lineaDeOrden?: number;
 }>;
 
 export type OpcionDeUnidad = Readonly<{ valor: string; etiqueta: string; apagada: boolean }>;
@@ -251,19 +253,39 @@ function renglonDeRecepcionParaElServidor(r: RenglonEscrito) {
   return { productoId: r.productoId, unidadDeCompraId: r.unidadDeCompra, cantidad: r.cantidad };
 }
 
+/** «Recibir contra una orden» (N4): la orden pedida de la que se recibe, su proveedor (fijo) y los renglones con lo que falta recibir. */
+export type ContraLaOrden = Readonly<{
+  ordenId: string;
+  proveedor: ProveedorParaElegir;
+  renglones: readonly RenglonEscrito[];
+}>;
+
 export type PedidoDeRecepcion = Readonly<{
   proveedorId: string;
   remito: RemitoEscrito;
   renglones: ReturnType<typeof renglonDeRecepcionParaElServidor>[];
+  /** Solo «Recibir contra una orden»: qué renglón (por posición, desde 1) es contra qué línea de la orden. */
+  contraOrden?: readonly Readonly<{ linea: number; ordenId: string; lineaDeOrden: number }>[];
 }>;
 
-/** El pedido de «Recibir»: sin depósito (se elige al confirmar), sin factura y sin precio. Un renglón sin cantidad NO se descarta en silencio: sale igual y el servidor lo rechaza. */
+/**
+ * El pedido de «Recibir»: sin depósito (se elige al confirmar), sin factura y sin precio. Un renglón sin cantidad NO se descarta en silencio: sale igual y el servidor lo rechaza. Con `ordenId` (contra una orden),
+ * cada renglón que viene de una línea de la orden lleva su vínculo por POSICIÓN; uno agregado a mano no lleva vínculo (no es contra la orden).
+ */
 export function armarElPedidoDeRecepcion(
   proveedorId: string,
   remito: RemitoEscrito,
   renglones: readonly RenglonEscrito[],
+  ordenId?: string,
 ): PedidoDeRecepcion {
-  return { proveedorId, remito, renglones: renglones.map(renglonDeRecepcionParaElServidor) };
+  const base = { proveedorId, remito, renglones: renglones.map(renglonDeRecepcionParaElServidor) };
+  if (ordenId === undefined) return base;
+  return {
+    ...base,
+    contraOrden: renglones.flatMap((r, i) =>
+      r.lineaDeOrden === undefined ? [] : [{ linea: i + 1, ordenId, lineaDeOrden: r.lineaDeOrden }],
+    ),
+  };
 }
 
 export type RenglonCotizado = Readonly<{
