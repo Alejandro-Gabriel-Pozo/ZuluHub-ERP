@@ -1648,18 +1648,12 @@
       "ruta": "plataforma:/dominios"
     },
     "portal.guardarPortalDeLaVidriera": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
-      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
-      "vence": "2027-02-26",
-      "legada": true
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/portal"
     },
     "portal.verPortalDeLaVidriera": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
-      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
-      "vence": "2027-02-26",
-      "legada": true
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/portal"
     },
     "produccion.abrirOrden": {
       "estado": "CON_PANTALLA",

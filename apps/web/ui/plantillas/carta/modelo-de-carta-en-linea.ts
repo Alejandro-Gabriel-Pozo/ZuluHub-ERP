@@ -138,7 +138,7 @@ const TEXTO_DE_LA_CARA: Readonly<Record<(typeof CARAS_DE_VIDRIERA)[number], Clav
   BOLICHE: "catalogo.carta.cara_boliche",
   NOCHE: "catalogo.carta.cara_noche",
 };
-const TEXTO_DE_LA_PALETA: Readonly<
+export const TEXTO_DE_LA_PALETA: Readonly<
   Record<(typeof PALETAS_DE_LA_CARTA)[number]["clave"], ClaveDeTexto>
 > = {
   azul: "catalogo.carta.paleta_azul",
@@ -150,7 +150,7 @@ const TEXTO_DE_LA_PALETA: Readonly<
 };
 
 /** Qué muestra el desplegable de colores para lo guardado: nada, una paleta o «otro». */
-function paletaDe(colorPropio: string | null): string {
+export function paletaDe(colorPropio: string | null): string {
   if (colorPropio === null) return "";
   return PALETAS_DE_LA_CARTA.some((p) => p.hex === colorPropio) ? colorPropio : OTRO_COLOR;
 }

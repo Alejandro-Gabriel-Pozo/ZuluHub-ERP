@@ -14,6 +14,7 @@ import {
   crearConsultasDePortal,
   crearRepositorioDePortales,
   type PortalDb,
+  type TxDeConsultasDePortal,
   type TxDePortal,
 } from "../../src/modulos/portal/publico";
 import type { PortalPublico } from "../../src/puertos/portal-publico";
@@ -45,7 +46,7 @@ export async function montarPortal(
   opciones: Readonly<{ generarCodigoDePortal?: () => string }> = {},
 ) {
   const c = await montarCatalogo(base);
-  const transacciones: Transacciones<TxDePortal> = {
+  const transacciones: Transacciones<TxDePortal & TxDeConsultasDePortal> = {
     ejecutar: (o, trabajo) =>
       c.entorno.ejecutar(o, (tx) =>
         trabajo({ ...tx, portales: crearRepositorioDePortales(tx.db.withTables<PortalDb>()) }),
