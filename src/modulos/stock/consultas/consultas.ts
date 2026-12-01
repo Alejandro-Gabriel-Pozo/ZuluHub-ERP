@@ -11,6 +11,7 @@ import { armarConsultasDelLibroDelDeposito } from "./libro-del-deposito";
 import { armarConsultasDeLotes } from "./lotes";
 import { armarConsultasDeRecetas } from "./recetas";
 import { armarConsultasDeRecetasParaPantalla } from "./recetas-para-pantalla";
+import { armarConsultaDeRecetaDeSucursal } from "./receta-de-sucursal";
 
 /**
  * Las consultas por pantalla de stock (ADR-005): solo lectura (`read committed`), cada una pide su acción al guard dentro de su transacción.
@@ -35,6 +36,8 @@ export function crearConsultasDeStock(d: DependenciasDeConsultasDeStock) {
     ...armarConsultasDeRecetas(leer, d.reglas),
     // la pantalla de Recetas: lista, receta con última versión, ingredientes y vista previa (B1 a B4)
     ...armarConsultasDeRecetasParaPantalla(leer, d.reglas),
+    // la receta tal como rige en una sucursal (receta propia por sucursal)
+    ...armarConsultaDeRecetaDeSucursal(leer, d.reglas),
     // lotes, vencimientos y trazabilidad (E6-T7)
     ...armarConsultasDeLotes(leer, d.reglas),
     // costos (E5-T10)

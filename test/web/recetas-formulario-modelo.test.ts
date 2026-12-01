@@ -158,6 +158,7 @@ describe("los textos del formulario", () => {
       quitar: "Quitar",
       guardar: "Guardar",
       guardarComoVersion: "Guardar como versión 7",
+      guardarComoRecetaPropia: "Guardar como receta propia",
       volverAEditar: "Volver a editar",
       cancelar: "Cancelar",
       costoAntes: "Costo antes",

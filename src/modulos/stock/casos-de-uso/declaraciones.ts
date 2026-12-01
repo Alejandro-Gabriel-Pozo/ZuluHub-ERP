@@ -4,6 +4,7 @@ const ARCHIVO_DE_DEPOSITOS = "test/integracion/stock-depositos.test.ts";
 const ARCHIVO_DE_IDEMPOTENCIA = "test/integracion/stock-idempotencia.test.ts";
 const ARCHIVO_DE_CONTEOS = "test/integracion/stock-conteos.test.ts";
 const ARCHIVO_DE_COMPOSICIONES = "test/integracion/stock-composiciones.test.ts";
+const ARCHIVO_DE_RECETA_PROPIA = "test/integracion/stock-receta-propia-casos-de-uso.test.ts";
 const ARCHIVO_DE_LOTES = "test/integracion/stock-lotes.test.ts";
 
 /**
@@ -184,6 +185,27 @@ export const DECLARACIONES = {
       prueba: {
         archivo: ARCHIVO_DE_COMPOSICIONES,
         it: "I12: retirar dos veces la receta es ok y no escribe ni audita la segunda",
+      },
+    },
+  },
+  // ---- receta propia por sucursal (CYN 74): la misma acción que la central, con alcance sobre la sucursal ----
+  guardarComposicionPropia: {
+    accion: "composiciones.editar",
+    repeticion: {
+      regla: "SIN_CAMBIOS",
+      prueba: {
+        archivo: ARCHIVO_DE_RECETA_PROPIA,
+        it: "idempotencia: repetir guardarComposicionPropia con el mismo contenido devuelve la versión vigente con yaExistia, sin versión nueva ni auditoría",
+      },
+    },
+  },
+  volverALaCentral: {
+    accion: "composiciones.editar",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: ARCHIVO_DE_RECETA_PROPIA,
+        it: "idempotencia: volver a la central dos veces es ok y no escribe ni audita la segunda",
       },
     },
   },
