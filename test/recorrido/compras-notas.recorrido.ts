@@ -236,6 +236,38 @@ describe.skipIf(base === null)("recorrido de compras: notas del proveedor de una
     expect(vigilante.tomar()).toEqual([]);
   });
 
+  it("desde el menú: «Notas de crédito» abre la lista de la empresa con proveedor, número, factura que corrige e importe; una nota anulada dice «Anulada» con su motivo; cada fila lleva a las notas de su factura", async () => {
+    const { comprobanteId } = await compraConFactura();
+    await cargarNotaDeCredito(comprobanteId, "300.00");
+    await pagina.waitForURL(`**/compras/facturas/${comprobanteId}/notas`);
+    await cargarNotaDeCredito(comprobanteId, "50.00");
+    await pagina.waitForURL(`**/compras/facturas/${comprobanteId}/notas`);
+    await pagina.getByRole("button", { name: "Anular", exact: true }).first().click();
+    const hoja = pagina.getByRole("dialog");
+    await hoja.getByLabel("Motivo").fill("Se cargó mal");
+    await hoja.getByRole("button", { name: "Anular", exact: true }).click();
+    await pagina.getByText("Anulada", { exact: true }).first().waitFor();
+    // Entra por el menú (la entrada cuelga del desplegable del área: el clic va directo al enlace, como el toque).
+    await ir("/");
+    const entrada = pagina
+      .getByRole("navigation", { name: "Navegación principal" })
+      .locator('a[href="/compras/notas"]');
+    await entrada.waitFor({ state: "attached" });
+    await entrada.dispatchEvent("click");
+    await pagina.waitForURL(/\/compras\/notas$/);
+    const filas = pagina.getByRole("link", { name: /^Carnes del Sur · C 0001-/ });
+    await filas.first().waitFor();
+    const nombres = await filas.evaluateAll((e) => e.map((x) => x.getAttribute("aria-label")));
+    expect(nombres.some((n) => n?.includes("$ 300,00") === true)).toBe(true);
+    expect(nombres.some((n) => n?.includes("Anulada, Se cargó mal") === true)).toBe(true);
+    expect(nombres.every((n) => n?.includes("Factura que corrige A 0001-") === true)).toBe(true);
+    expect(await pagina.getByRole("button").count()).toBe(0);
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await pagina.locator(`a[href="/compras/facturas/${comprobanteId}/notas"]`).first().click();
+    await pagina.waitForURL(`**/compras/facturas/${comprobanteId}/notas`);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
   it("una nota que pasa el tope sale como el genérico y no escribe; el importe a pagar no cambia", async () => {
     const { comprobanteId } = await compraConFactura();
     await cargarNotaDeCredito(comprobanteId, "1210.01");

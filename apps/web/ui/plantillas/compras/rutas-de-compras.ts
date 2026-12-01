@@ -35,6 +35,10 @@ export const rutaDeConciliar = (comprobanteId: string): string =>
 /** «Notas de la factura» (NOTAS-2c-1) y «Cargar una nota del proveedor» de crédito o de débito: la factura sale de la consulta del servidor y la clase es una de dos palabras fijas, nunca un texto libre. */
 export const rutaDeLasNotas = (comprobanteId: string): string =>
   `${rutaDeLaFactura(comprobanteId)}/notas`;
+/** «Notas de crédito» (lista de la empresa): con cursor, la página que sigue (lo único que la dirección aporta). */
+export const RUTA_DE_NOTAS = `${RUTA_DE_COMPRAS}/notas`;
+export const direccionDeLaListaDeNotas = (despues: string | null): string =>
+  direccionConCursor(RUTA_DE_NOTAS, despues);
 export type ClaseDeNotaParaLaRuta = "credito" | "debito";
 export const rutaDeCargarNota = (comprobanteId: string, clase: ClaseDeNotaParaLaRuta): string =>
   `${rutaDeLasNotas(comprobanteId)}/nueva?clase=${clase}`;

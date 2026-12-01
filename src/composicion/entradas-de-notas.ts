@@ -9,6 +9,7 @@ import {
   texto,
   type ErrorDeEntrada,
 } from "./entradas-de-facturacion";
+import { entradaDeListarRecepciones } from "./entradas-de-recepciones";
 
 /**
  * La frontera de las pantallas de notas del proveedor (NOTAS-2c-1): de lo que trae el navegador a lo que reciben los casos de uso y las consultas. Lista de permitidos en todas: solo se toman los campos declarados;
@@ -91,3 +92,6 @@ export function entradaDeNotasDeLaFactura(
 ): Resultado<Readonly<{ facturaId: string }>, ErrorDeEntrada> {
   return leer(formaDeLasNotas, crudo);
 }
+
+/** La lista de notas de crédito: de la dirección solo se lee `despues` (el mismo cursor `AAAA-MM-DD|id` que la de recepciones y facturas: una regla); un cursor mal formado rechaza el pedido. Sin filtros en la primera versión. */
+export const entradaDeListarNotas = entradaDeListarRecepciones;

@@ -4,6 +4,7 @@ import { err, ok } from "../primitivas/resultado/resultado";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
 import {
   entradaDeAnularNota,
+  entradaDeListarNotas,
   entradaDeNotasDeLaFactura,
   entradaDeRegistrarNota,
 } from "./entradas-de-notas";
@@ -23,7 +24,10 @@ import type { Web } from "./web";
 export type ClaseDeNotaWeb = "CREDITO" | "DEBITO";
 
 export type DependenciasDeNotasWeb = Readonly<{
-  consultas: () => Pick<ReturnType<Web["consultasDeCompras"]>, "notasDeLaFactura">;
+  consultas: () => Pick<
+    ReturnType<Web["consultasDeCompras"]>,
+    "notasDeLaFactura" | "listarNotasDeCredito"
+  >;
   casosDeUso: () => Pick<
     ReturnType<Web["casosDeUsoDeCompras"]>,
     | "registrarNotaDeCredito"
@@ -95,6 +99,62 @@ export function notasDeLaFactura(
         total: x.total,
         estado: x.estado,
       })),
+    }),
+  );
+}
+
+export type ListaDeNotasParaLaPantalla = Readonly<{
+  notas: readonly Readonly<{
+    comprobanteId: string;
+    proveedor: string | null;
+    tipo: string;
+    puntoDeVenta: number;
+    numero: number;
+    fechaNegocio: string;
+    /** La factura que corrige (nunca falta en una nota de crédito) y cómo se la nombra. */
+    facturaId: string | null;
+    facturaTipo: string | null;
+    facturaPuntoDeVenta: number | null;
+    facturaNumero: number | null;
+    /** Lo que dice el papel de la nota, como texto decimal. */
+    total: string;
+    estado: string;
+    motivoDeAnulacion: string | null;
+  }>[];
+  siguiente: string | null;
+}>;
+
+/** Las notas de crédito del proveedor de la empresa, de la más nueva a la más vieja, paginadas por cursor (lo único que aporta la dirección es `despues`). Sin permiso de ver o con un cursor mal formado sale el genérico. */
+export function listarLasNotasDeCredito(
+  d: DependenciasDeNotasWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<ListaDeNotasParaLaPantalla>> {
+  return accionDeCompras(
+    d.respuesta,
+    crudo,
+    entradaDeListarNotas,
+    (entrada) =>
+      d.consultas().listarNotasDeCredito(contexto, {
+        ...(entrada.despuesDe === null ? {} : { despuesDe: entrada.despuesDe }),
+      }),
+    (pagina) => ({
+      notas: pagina.filas.map((n) => ({
+        comprobanteId: n.comprobanteId,
+        proveedor: n.proveedorNombre,
+        tipo: n.tipo,
+        puntoDeVenta: n.puntoDeVenta,
+        numero: n.numero,
+        fechaNegocio: n.fechaNegocio,
+        facturaId: n.facturaId,
+        facturaTipo: n.facturaTipo,
+        facturaPuntoDeVenta: n.facturaPuntoDeVenta,
+        facturaNumero: n.facturaNumero,
+        total: n.total,
+        estado: n.estado,
+        motivoDeAnulacion: n.motivoDeAnulacion,
+      })),
+      siguiente: pagina.siguiente,
     }),
   );
 }

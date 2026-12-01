@@ -366,6 +366,15 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "compras.factura.titulo_lista",
       ],
       [
+        "notas-de-credito",
+        "compras",
+        "compras",
+        "compras",
+        "notas_de_credito_de_proveedor.ver",
+        "/compras/notas",
+        "compras.factura.notas_de_credito",
+      ],
+      [
         "proveedores",
         "compras",
         "proveedores",
@@ -652,6 +661,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
     "nivel-de-compras",
     "recepciones",
     "facturas",
+    "notas-de-credito",
     "proveedores",
     "configuracion-fiscal",
     "medios-de-pago",
