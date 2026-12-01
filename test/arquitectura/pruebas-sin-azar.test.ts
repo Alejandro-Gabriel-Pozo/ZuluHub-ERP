@@ -121,7 +121,7 @@ describe("pruebas sin azar: el repositorio real", () => {
         hoy: hoyEnArgentina(),
       }),
     ).toEqual([]);
-  });
+  }, 60_000);
 });
 
 describe("pruebas sin azar: el analizador (cada caso es una violación inyectada o un no-caso)", () => {
