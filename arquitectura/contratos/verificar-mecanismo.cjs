@@ -12,6 +12,7 @@
  * configuración de GitHub (la protección de `main` vive fuera del repo; la vigila G4).
  */
 const { CODIGOS_DE_FALLA } = require("./codigos.cjs");
+const { aceptaBorrador } = require("./condicion-de-borrador.cjs");
 
 /** Códigos con los que estos verificadores fallan (distintos de los del guardián). Lista cerrada. */
 const CODIGOS_DE_MECANISMO = Object.freeze([
@@ -51,7 +52,6 @@ const CODIGOS_DE_MECANISMO = Object.freeze([
   "matriz-mutacion-sin-aplicador",
   "matriz-aplicador-huerfano",
 ]);
-
 const ARCHIVO_DE_PACKAGE_JSON = "package.json";
 const ARCHIVO_DE_CI = ".github/workflows/ci.yml";
 const ARCHIVO_DE_VITEST = "vitest.config.ts";
@@ -490,7 +490,7 @@ function verificarWorkflowDeCi(textoCi) {
               "Sacá la condición o ponela en una expresión que dependa del evento.",
             ),
           );
-        } else if (!esGate && /^ {4}if:/.test(linea)) {
+        } else if (!esGate && /^ {4}if:/.test(linea) && !aceptaBorrador(valor, gate.lineas)) {
           problemas.push(
             problema(
               "ci-job-condicionado",

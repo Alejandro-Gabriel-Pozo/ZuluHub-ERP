@@ -1,0 +1,406 @@
+{
+  "stock.pantalla.stock": {
+    "porDefecto": "Stock"
+  },
+  "stock.pantalla.existencias": {
+    "porDefecto": "Existencias"
+  },
+  "stock.pantalla.movimientos": {
+    "porDefecto": "Movimientos"
+  },
+  "stock.pantalla.conteo": {
+    "porDefecto": "Conteo"
+  },
+  "stock.pantalla.depositos": {
+    "porDefecto": "Depósitos"
+  },
+  "stock.pantalla.existencia": {
+    "porDefecto": "Existencia"
+  },
+  "stock.pantalla.disponible": {
+    "porDefecto": "Disponible"
+  },
+  "stock.pantalla.negativa": {
+    "porDefecto": "Negativa"
+  },
+  "stock.accion.entrada": {
+    "porDefecto": "Entrada"
+  },
+  "stock.accion.salida": {
+    "porDefecto": "Salida"
+  },
+  "stock.accion.transferir": {
+    "porDefecto": "Transferir"
+  },
+  "stock.accion.ajustar": {
+    "porDefecto": "Ajustar"
+  },
+  "stock.accion.anular": {
+    "porDefecto": "Anular"
+  },
+  "stock.accion.motivo": {
+    "porDefecto": "Motivo"
+  },
+  "stock.accion.detalle": {
+    "porDefecto": "Detalle"
+  },
+  "stock.accion.cantidad": {
+    "porDefecto": "Cantidad"
+  },
+  "stock.accion.costo_por_unidad": {
+    "porDefecto": "Costo por unidad"
+  },
+  "stock.accion.sin_costo": {
+    "porDefecto": "Sin costo"
+  },
+  "stock.accion.origen": {
+    "porDefecto": "Origen"
+  },
+  "stock.accion.destino": {
+    "porDefecto": "Destino"
+  },
+  "stock.accion.registrar": {
+    "porDefecto": "Registrar"
+  },
+  "stock.motivo.compra": {
+    "porDefecto": "Compra"
+  },
+  "stock.motivo.carga_inicial": {
+    "porDefecto": "Carga inicial"
+  },
+  "stock.motivo.devolucion_de_cliente": {
+    "porDefecto": "Devolución de cliente"
+  },
+  "stock.motivo.otra_entrada": {
+    "porDefecto": "Otra entrada"
+  },
+  "stock.motivo.consumo_interno": {
+    "porDefecto": "Consumo interno"
+  },
+  "stock.motivo.merma": {
+    "porDefecto": "Merma"
+  },
+  "stock.motivo.rotura": {
+    "porDefecto": "Rotura"
+  },
+  "stock.motivo.vencimiento": {
+    "porDefecto": "Vencimiento"
+  },
+  "stock.motivo.otra_salida": {
+    "porDefecto": "Otra salida"
+  },
+  "stock.motivo.correccion": {
+    "porDefecto": "Corrección"
+  },
+  "stock.conteo.abrir": {
+    "porDefecto": "Abrir conteo"
+  },
+  "stock.conteo.contado": {
+    "porDefecto": "Contado"
+  },
+  "stock.conteo.aplicar": {
+    "porDefecto": "Aplicar"
+  },
+  "stock.conteo.cancelar": {
+    "porDefecto": "Cancelar conteo"
+  },
+  "stock.conteo.diferencia": {
+    "porDefecto": "Diferencia"
+  },
+  "stock.conteo.aplicado": {
+    "porDefecto": "Aplicado"
+  },
+  "stock.deposito.agregar": {
+    "porDefecto": "Agregar depósito"
+  },
+  "stock.deposito.normal": {
+    "porDefecto": "Normal"
+  },
+  "stock.deposito.cuarentena": {
+    "porDefecto": "Cuarentena"
+  },
+  "stock.deposito.rechazo": {
+    "porDefecto": "Rechazo"
+  },
+  "stock.deposito.de_venta": {
+    "porDefecto": "De venta"
+  },
+  "stock.deposito.uso": {
+    "porDefecto": "Uso"
+  },
+  "stock.error.control_avisa": {
+    "porDefecto": "Va a quedar en negativo. ¿Confirmás?"
+  },
+  "stock.error.transferencia_al_mismo_deposito": {
+    "porDefecto": "El origen y el destino no pueden ser el mismo"
+  },
+  "stock.error.detalle_requerido": {
+    "porDefecto": "Escribí el detalle"
+  },
+  "stock.error.cantidad_invalida": {
+    "porDefecto": "La cantidad tiene que ser mayor que cero"
+  },
+  "stock.error.conteo_en_curso": {
+    "porDefecto": "Ya hay un conteo abierto en este depósito"
+  },
+  "stock.error.nombre_duplicado": {
+    "porDefecto": "Ya existe un depósito con ese nombre"
+  },
+  "stock.error.deposito_con_existencia": {
+    "porDefecto": "El depósito tiene existencia",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-1018"
+    }
+  },
+  "stock.error.es_el_de_venta": {
+    "porDefecto": "No se puede desactivar el depósito de venta",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-1018"
+    }
+  },
+  "stock.error.deposito_desactualizado": {
+    "porDefecto": "Otra persona modificó este depósito. Actualizá la pantalla",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-1018"
+    }
+  },
+  "stock.clase.transferencia": {
+    "porDefecto": "Transferencia",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-1022"
+    }
+  },
+  "stock.clase.ajuste": {
+    "porDefecto": "Ajuste",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-1022"
+    }
+  },
+  "stock.clase.anulacion": {
+    "porDefecto": "Anulación",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-1022"
+    }
+  },
+  "stock.carga.valor": {
+    "porDefecto": "Valor",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-003"
+    }
+  },
+  "stock.carga.agregar_articulo": {
+    "porDefecto": "Agregar artículo",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-003"
+    }
+  },
+  "stock.carga.resumen": {
+    "porDefecto": "{cantidad} artículos por {total}",
+    "marcadores": ["cantidad", "total"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-003"
+    }
+  },
+  "stock.carga.es_de_hoy": {
+    "porDefecto": "La carga queda con la fecha de hoy",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-003"
+    }
+  },
+  "stock.carga.revisar_costo": {
+    "porDefecto": "Revisá el costo",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-003"
+    }
+  },
+  "stock.carga.ya_hay_existencia": {
+    "porDefecto": "Este depósito ya tiene existencia. ¿Registrar igual?",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-003"
+    }
+  },
+  "stock.carga.sin_costo": {
+    "porDefecto": "{n} sin costo: no entran al promedio",
+    "marcadores": ["n"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-003"
+    }
+  },
+  "stock.valorizado.pantalla": {
+    "porDefecto": "Valorizado",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-009"
+    }
+  },
+  "stock.lotes.pantalla": {
+    "porDefecto": "Lotes",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-002"
+    }
+  },
+  "stock.lotes.vence": {
+    "porDefecto": "Vence",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-002"
+    }
+  },
+  "stock.lotes.sin_asignar": {
+    "porDefecto": "Sin asignar",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-002"
+    }
+  },
+  "stock.lotes.vencimientos": {
+    "porDefecto": "Vencimientos",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-002"
+    }
+  },
+  "stock.lotes.vencido": {
+    "porDefecto": "Vencido",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-002"
+    }
+  },
+  "stock.lotes.vence_hoy": {
+    "porDefecto": "Vence hoy",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-002"
+    }
+  },
+  "stock.lotes.dias": {
+    "porDefecto": "Vence en los próximos {dias} días",
+    "marcadores": ["dias"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-002"
+    }
+  },
+  "stock.lotes.controlar": {
+    "porDefecto": "Controlar por lote",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-005"
+    }
+  },
+  "stock.lotes.dejar_de_controlar": {
+    "porDefecto": "Dejar de controlar",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-005"
+    }
+  },
+  "stock.lotes.reasignar": {
+    "porDefecto": "Reasignar",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-005"
+    }
+  },
+  "stock.lotes.corregir": {
+    "porDefecto": "Corregir",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-005"
+    }
+  },
+  "stock.lotes.fecha_de_vencimiento": {
+    "porDefecto": "Fecha de vencimiento",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-005"
+    }
+  },
+  "stock.error.vencimiento_pasado": {
+    "porDefecto": "La fecha de vencimiento ya pasó",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-006"
+    }
+  },
+  "stock.error.lote_con_otra_fecha": {
+    "porDefecto": "Ese lote ya está cargado con otra fecha de vencimiento. Para cambiarla, usá Corregir.",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-008"
+    }
+  },
+  "stock.error.saldo_de_lote_insuficiente": {
+    "porDefecto": "El lote no tiene tanta existencia",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-005"
+    }
+  },
+  "stock.estado.anulado": {
+    "porDefecto": "Anulado",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-1022"
+    }
+  },
+  "stock.accion.articulo": {
+    "porDefecto": "Artículo",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-001"
+    }
+  },
+  "stock.ajuste.sobra": {
+    "porDefecto": "Sobra",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-001"
+    }
+  },
+  "stock.ajuste.falta": {
+    "porDefecto": "Falta",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-001"
+    }
+  },
+  "stock.error.sin_permiso": {
+    "porDefecto": "Esta acción no está permitida"
+  },
+  "stock.conteo.hora": {
+    "porDefecto": "Hora del conteo"
+  },
+  "stock.conteo.sistema_a_esa_hora": {
+    "porDefecto": "Sistema a esa hora"
+  },
+  "stock.conteo.movido_desde": {
+    "porDefecto": "Movido desde las {hora}",
+    "marcadores": ["hora"]
+  },
+  "stock.conteo.ver_detalle": {
+    "porDefecto": "Ver detalle"
+  },
+  "stock.conteo.ya_habia_ocurrido": {
+    "porDefecto": "Ya había ocurrido cuando contaste"
+  },
+  "stock.conteo.motivo_venta_no_registrada": {
+    "porDefecto": "Venta no registrada"
+  }
+}

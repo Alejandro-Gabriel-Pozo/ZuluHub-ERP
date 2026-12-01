@@ -1,0 +1,335 @@
+{
+  "portal.titulo": {
+    "porDefecto": "Portal",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-CAT-008"
+    }
+  },
+  "portal.aspecto": {
+    "porDefecto": "Aspecto",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-CAT-008"
+    }
+  },
+  "portal.modelo_a": {
+    "porDefecto": "A · Listado de tarjetas",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "variante-del-portal"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-008"
+    }
+  },
+  "portal.modelo_b": {
+    "porDefecto": "B · Imagen con tarjetas",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "variante-del-portal"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-008"
+    }
+  },
+  "portal.linea": {
+    "porDefecto": "Línea sobre el título",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "linea-superior-del-portal"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-008"
+    }
+  },
+  "portal.tit": {
+    "porDefecto": "Título",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "titulo-del-portal"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-008"
+    }
+  },
+  "portal.enc": {
+    "porDefecto": "Encabezado",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "color-del-encabezado-del-portal"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-008"
+    }
+  },
+  "portal.pag": {
+    "porDefecto": "Página",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "color-de-la-pagina-del-portal"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-008"
+    }
+  },
+  "portal.detras": {
+    "porDefecto": "Detrás de la imagen",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "color-detras-de-la-imagen-del-portal"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-008"
+    }
+  },
+  "portal.mostrar": {
+    "porDefecto": "Volver a mostrar",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-CAT-008"
+    }
+  },
+  "vidriera.letra.etiqueta": {
+    "porDefecto": "Letra"
+  },
+  "vidriera.letra.grupo": {
+    "porDefecto": "Tamaño de la letra"
+  },
+  "vidriera.letra.normal": {
+    "porDefecto": "Letra normal"
+  },
+  "vidriera.letra.grande": {
+    "porDefecto": "Letra grande"
+  },
+  "vidriera.letra.muy_grande": {
+    "porDefecto": "Letra muy grande"
+  },
+  "vidriera.buscar.etiqueta": {
+    "porDefecto": "Buscar en la carta"
+  },
+  "vidriera.buscar.un_resultado": {
+    "porDefecto": "1 resultado"
+  },
+  "vidriera.buscar.resultados": {
+    "porDefecto": "{cantidad} resultados",
+    "marcadores": ["cantidad"]
+  },
+  "vidriera.buscar.sin_resultados": {
+    "porDefecto": "No hay nada que diga «{texto}».",
+    "largoMaximo": 120,
+    "marcadores": ["texto"]
+  },
+  "vidriera.buscar.limpiar": {
+    "porDefecto": "Limpiar búsqueda"
+  },
+  "vidriera.indice.titulo": {
+    "porDefecto": "Secciones"
+  },
+  "vidriera.indice.ir": {
+    "porDefecto": "Ir al índice de secciones"
+  },
+  "vidriera.producto.agotado": {
+    "porDefecto": "Agotado"
+  },
+  "vidriera.producto.precios": {
+    "porDefecto": "Precios"
+  },
+  "vidriera.producto.cerrar": {
+    "porDefecto": "Cerrar"
+  },
+  "vidriera.producto.volver": {
+    "porDefecto": "Volver a la carta"
+  },
+  "vidriera.producto.ver_toda": {
+    "porDefecto": "Ver toda la carta"
+  },
+  "vidriera.producto.compartir": {
+    "porDefecto": "Compartir"
+  },
+  "vidriera.producto.enlace_copiado": {
+    "porDefecto": "Enlace copiado"
+  },
+  "vidriera.producto.enlace_no_copiado": {
+    "porDefecto": "No se pudo copiar el enlace. Probá de nuevo.",
+    "largoMaximo": 120
+  },
+  "vidriera.producto.no_esta": {
+    "porDefecto": "Este producto ya no está en la carta."
+  },
+  "vidriera.pie.iva": {
+    "porDefecto": "Los precios incluyen IVA."
+  },
+  "catalogo.cuentas_de_fotos.titulo": {
+    "porDefecto": "Conectá tu cuenta de fotos",
+    "fuente": {
+      "decision": "DEC-CAT-001"
+    }
+  },
+  "catalogo.cuentas_de_fotos.cuenta": {
+    "porDefecto": "Pegá el nombre de tu cuenta",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "cuenta-de-foto"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-001"
+    }
+  },
+  "vidriera.libro.desliza": {
+    "porDefecto": "Desliza para ver el menú",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/vidriera/PlantillaLibro.tsx",
+        "nombre": "PlantillaLibro"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-003"
+    }
+  },
+  "vidriera.libro.indice": {
+    "porDefecto": "Índice",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/vidriera/PlantillaLibro.tsx",
+        "nombre": "PlantillaLibro"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-003"
+    }
+  },
+  "vidriera.libro.seccion_n_de_m": {
+    "porDefecto": "Sección {n} de {m}",
+    "marcadores": ["n", "m"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/vidriera/PlantillaLibro.tsx",
+        "nombre": "PlantillaLibro"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-003"
+    }
+  },
+  "vidriera.libro.anterior": {
+    "porDefecto": "Anterior",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/vidriera/PlantillaLibro.tsx",
+        "nombre": "PlantillaLibro"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-003"
+    }
+  },
+  "vidriera.libro.siguiente": {
+    "porDefecto": "Siguiente",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/vidriera/PlantillaLibro.tsx",
+        "nombre": "PlantillaLibro"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-003"
+    }
+  },
+  "vidriera.libro.ver_como_lista": {
+    "porDefecto": "Ver como lista",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/vidriera/PlantillaLibro.tsx",
+        "nombre": "PlantillaLibro"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-003"
+    }
+  },
+  "vidriera.libro.ver_como_libro": {
+    "porDefecto": "Ver como libro",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/vidriera/PlantillaLibro.tsx",
+        "nombre": "PlantillaLibro"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-003"
+    }
+  },
+  "catalogo.carta.mensaje_de_portada": {
+    "porDefecto": "Mensaje de portada",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "mensaje-de-portada-de-la-carta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-004"
+    }
+  },
+  "catalogo.carta.modelo": {
+    "porDefecto": "Modelo",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "modelo-de-la-carta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-004"
+    }
+  },
+  "catalogo.carta.modelo_lista": {
+    "porDefecto": "Lista",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "modelo-de-la-carta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-004"
+    }
+  },
+  "catalogo.carta.modelo_libro": {
+    "porDefecto": "Libro",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "modelo-de-la-carta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-004"
+    }
+  }
+}

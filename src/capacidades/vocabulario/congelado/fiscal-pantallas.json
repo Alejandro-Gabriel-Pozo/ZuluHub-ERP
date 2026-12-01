@@ -1,0 +1,354 @@
+{
+  "fiscal.pantalla.titulo": {
+    "porDefecto": "Comprobante"
+  },
+  "fiscal.pantalla.tipo_factura": {
+    "porDefecto": "Factura"
+  },
+  "fiscal.pantalla.tipo_nota_de_credito": {
+    "porDefecto": "Nota de crédito"
+  },
+  "fiscal.pantalla.tipo_nota_de_debito": {
+    "porDefecto": "Nota de débito"
+  },
+  "fiscal.pantalla.comprobante_con_numero": {
+    "porDefecto": "{tipo} {letra} {numero}",
+    "marcadores": ["letra", "numero", "tipo"]
+  },
+  "fiscal.pantalla.comprobante_sin_numero": {
+    "porDefecto": "{tipo} {letra}",
+    "marcadores": ["letra", "tipo"]
+  },
+  "fiscal.pantalla.corresponde_a": {
+    "porDefecto": "Corresponde a {comprobante} del {fecha}",
+    "largoMaximo": 120,
+    "marcadores": ["comprobante", "fecha"]
+  },
+  "fiscal.pantalla.estado_pendiente": {
+    "porDefecto": "Pendiente de enviar"
+  },
+  "fiscal.pantalla.estado_en_validacion": {
+    "porDefecto": "Validando"
+  },
+  "fiscal.pantalla.estado_autorizado": {
+    "porDefecto": "Autorizada"
+  },
+  "fiscal.pantalla.estado_rechazado": {
+    "porDefecto": "Rechazada"
+  },
+  "fiscal.pantalla.estado_incierto": {
+    "porDefecto": "Confirmando"
+  },
+  "fiscal.pantalla.estado_conflicto": {
+    "porDefecto": "Requiere revisión"
+  },
+  "fiscal.pantalla.estado_descartado": {
+    "porDefecto": "Descartada"
+  },
+  "fiscal.pantalla.anulacion_parcial": {
+    "porDefecto": "Anulación parcial"
+  },
+  "fiscal.pantalla.anulacion_total": {
+    "porDefecto": "Anulación total"
+  },
+  "fiscal.pantalla.rotulo_fecha": {
+    "porDefecto": "Fecha"
+  },
+  "fiscal.pantalla.rotulo_cae": {
+    "porDefecto": "CAE"
+  },
+  "fiscal.pantalla.cae_con_vencimiento": {
+    "porDefecto": "{cae} · vence {vencimiento}",
+    "marcadores": ["cae", "vencimiento"]
+  },
+  "fiscal.pantalla.rotulo_cliente": {
+    "porDefecto": "Cliente"
+  },
+  "fiscal.pantalla.rotulo_punto_de_venta": {
+    "porDefecto": "Punto de venta"
+  },
+  "fiscal.pantalla.rotulo_renglones": {
+    "porDefecto": "Renglones"
+  },
+  "fiscal.pantalla.rotulo_total": {
+    "porDefecto": "Total"
+  },
+  "fiscal.pantalla.consumidor_final": {
+    "porDefecto": "Consumidor final"
+  },
+  "fiscal.pantalla.documento": {
+    "porDefecto": "{tipo} {numero}",
+    "marcadores": ["numero", "tipo"]
+  },
+  "fiscal.pantalla.documento_cuit": {
+    "porDefecto": "CUIT"
+  },
+  "fiscal.pantalla.documento_cuil": {
+    "porDefecto": "CUIL"
+  },
+  "fiscal.pantalla.documento_cdi": {
+    "porDefecto": "CDI"
+  },
+  "fiscal.pantalla.documento_dni": {
+    "porDefecto": "DNI"
+  },
+  "fiscal.pantalla.documento_pasaporte": {
+    "porDefecto": "Pasaporte"
+  },
+  "fiscal.pantalla.renglon_cuenta": {
+    "porDefecto": "{cantidad} × {precio}",
+    "marcadores": ["cantidad", "precio"]
+  },
+  "fiscal.pantalla.renglon_iva": {
+    "porDefecto": "IVA {alicuota} %",
+    "marcadores": ["alicuota"]
+  },
+  "fiscal.pantalla.ya_anulado": {
+    "porDefecto": "Ya anulado con notas de crédito"
+  },
+  "fiscal.pantalla.sin_notas": {
+    "porDefecto": "Sin notas"
+  },
+  "fiscal.pantalla.aviso_validando_titulo": {
+    "porDefecto": "Validando con ARCA…"
+  },
+  "fiscal.pantalla.aviso_validando_detalle": {
+    "porDefecto": "Todavía no tiene número."
+  },
+  "fiscal.pantalla.aviso_incierto_titulo": {
+    "porDefecto": "ARCA no respondió a tiempo"
+  },
+  "fiscal.pantalla.aviso_incierto_detalle": {
+    "porDefecto": "Lo confirmamos solos en unos minutos. No lo emitas de nuevo.",
+    "largoMaximo": 160
+  },
+  "fiscal.pantalla.aviso_rechazado_titulo": {
+    "porDefecto": "ARCA lo rechazó"
+  },
+  "fiscal.pantalla.aviso_conflicto_titulo": {
+    "porDefecto": "Otro sistema usó este número en ARCA",
+    "largoMaximo": 120
+  },
+  "fiscal.pantalla.aviso_conflicto_detalle": {
+    "porDefecto": "El punto de venta quedó bloqueado hasta resincronizar.",
+    "largoMaximo": 120
+  },
+  "fiscal.pantalla.listado_titulo": {
+    "porDefecto": "Comprobantes"
+  },
+  "fiscal.pantalla.listado_rotulo_periodo": {
+    "porDefecto": "Período"
+  },
+  "fiscal.pantalla.listado_rotulo_estado": {
+    "porDefecto": "Estado"
+  },
+  "fiscal.pantalla.listado_rotulo_letra": {
+    "porDefecto": "Letra"
+  },
+  "fiscal.pantalla.listado_rotulo_buscar": {
+    "porDefecto": "Nombre o CUIT"
+  },
+  "fiscal.pantalla.listado_rotulo_comprobante": {
+    "porDefecto": "Comprobante"
+  },
+  "fiscal.pantalla.listado_rotulo_documento": {
+    "porDefecto": "Documento"
+  },
+  "fiscal.pantalla.listado_periodo_hoy": {
+    "porDefecto": "Hoy"
+  },
+  "fiscal.pantalla.listado_periodo_ultimos_7_dias": {
+    "porDefecto": "Últimos 7 días"
+  },
+  "fiscal.pantalla.listado_periodo_este_mes": {
+    "porDefecto": "Este mes"
+  },
+  "fiscal.pantalla.listado_periodo_todo": {
+    "porDefecto": "Todo"
+  },
+  "fiscal.pantalla.listado_periodo_personalizado": {
+    "porDefecto": "Personalizado"
+  },
+  "fiscal.pantalla.listado_rotulo_desde": {
+    "porDefecto": "Desde"
+  },
+  "fiscal.pantalla.listado_rotulo_hasta": {
+    "porDefecto": "Hasta"
+  },
+  "fiscal.pantalla.listado_todos": {
+    "porDefecto": "Todos"
+  },
+  "fiscal.pantalla.listado_todas": {
+    "porDefecto": "Todas"
+  },
+  "fiscal.pantalla.listado_filtros": {
+    "porDefecto": "Filtros ({cantidad})",
+    "marcadores": ["cantidad"]
+  },
+  "fiscal.pantalla.listado_limpiar": {
+    "porDefecto": "Limpiar"
+  },
+  "fiscal.pantalla.listado_pagina_siguiente": {
+    "porDefecto": "Página siguiente"
+  },
+  "fiscal.pantalla.listado_error_fechas_invertidas": {
+    "porDefecto": "La fecha «desde» es posterior a «hasta».",
+    "largoMaximo": 120
+  },
+  "fiscal.pantalla.listado_error_texto_demasiado_largo": {
+    "porDefecto": "Buscá con menos letras.",
+    "largoMaximo": 120
+  },
+  "fiscal.pantalla.listado_vacio": {
+    "porDefecto": "No hay comprobantes con esos filtros. Probá con otro período o tocá «Limpiar».",
+    "largoMaximo": 160
+  },
+  "fiscal.pantalla.listado_error": {
+    "porDefecto": "No pudimos cargar la lista. Probá de nuevo.",
+    "largoMaximo": 120
+  },
+  "fiscal.pantalla.listado_sin_documento": {
+    "porDefecto": "—"
+  },
+  "fiscal.pantalla.listado_rotulo_sucursal": {
+    "porDefecto": "Sucursal"
+  },
+  "fiscal.pantalla.listado_elegir_sucursal": {
+    "porDefecto": "Elegí una sucursal para ver sus comprobantes.",
+    "largoMaximo": 120
+  },
+  "fiscal.pantalla.listado_ver_comprobantes": {
+    "porDefecto": "Ver comprobantes"
+  },
+  "fiscal.pantalla.listado_sucursal_cerrada": {
+    "porDefecto": "{nombre} · Cerrada",
+    "marcadores": ["nombre"]
+  },
+  "fiscal.pantalla.listado_punto_de_venta_no_activo": {
+    "porDefecto": "{numero} · No activo",
+    "marcadores": ["numero"]
+  },
+  "fiscal.pantalla.listado_aplicar": {
+    "porDefecto": "Aplicar filtros"
+  },
+  "fiscal.pantalla.listado_error_fecha_desde_no_existe": {
+    "porDefecto": "La fecha «desde» no existe.",
+    "largoMaximo": 120
+  },
+  "fiscal.pantalla.listado_error_fecha_hasta_no_existe": {
+    "porDefecto": "La fecha «hasta» no existe.",
+    "largoMaximo": 120
+  },
+  "fiscal.pantalla.anular_titulo": {
+    "porDefecto": "Anular comprobante"
+  },
+  "fiscal.pantalla.anular_subtitulo": {
+    "porDefecto": "{comprobante} · {cliente}",
+    "marcadores": ["cliente", "comprobante"]
+  },
+  "fiscal.pantalla.anular_paso_que": {
+    "porDefecto": "Qué anular"
+  },
+  "fiscal.pantalla.anular_paso_motivo": {
+    "porDefecto": "Motivo y revisar"
+  },
+  "fiscal.pantalla.anular_cancelar": {
+    "porDefecto": "Cancelar"
+  },
+  "fiscal.pantalla.anular_siguiente": {
+    "porDefecto": "Siguiente"
+  },
+  "fiscal.pantalla.anular_volver": {
+    "porDefecto": "Volver"
+  },
+  "fiscal.pantalla.anular_boton_final": {
+    "porDefecto": "Anular comprobante"
+  },
+  "fiscal.pantalla.anular_enviando": {
+    "porDefecto": "Anulando…"
+  },
+  "fiscal.pantalla.anular_se_anula_el_total": {
+    "porDefecto": "Se anula el total"
+  },
+  "fiscal.pantalla.anular_solo_una_parte": {
+    "porDefecto": "Anular solo una parte"
+  },
+  "fiscal.pantalla.anular_elegi": {
+    "porDefecto": "Elegí qué anular"
+  },
+  "fiscal.pantalla.anular_a_anular": {
+    "porDefecto": "A anular"
+  },
+  "fiscal.pantalla.anular_el_total": {
+    "porDefecto": "Anular el total"
+  },
+  "fiscal.pantalla.anular_total_de_la_factura": {
+    "porDefecto": "Total de la factura"
+  },
+  "fiscal.pantalla.anular_facturado": {
+    "porDefecto": "Facturado"
+  },
+  "fiscal.pantalla.anular_importe_con_iva": {
+    "porDefecto": "Importe a anular (con IVA incluido)"
+  },
+  "fiscal.pantalla.anular_importe": {
+    "porDefecto": "Importe a anular"
+  },
+  "fiscal.pantalla.anular_alicuota_exento": {
+    "porDefecto": "Exento"
+  },
+  "fiscal.pantalla.anular_alicuota_no_gravado": {
+    "porDefecto": "No gravado"
+  },
+  "fiscal.pantalla.anular_aviso_supera_c": {
+    "porDefecto": "El importe supera lo facturado.",
+    "largoMaximo": 120
+  },
+  "fiscal.pantalla.anular_total_de_la_nota_de_debito": {
+    "porDefecto": "Total de la nota de débito"
+  },
+  "fiscal.pantalla.anular_aviso_supera": {
+    "porDefecto": "El importe supera lo facturado con IVA {alicuota} %.",
+    "largoMaximo": 120,
+    "marcadores": ["alicuota"]
+  },
+  "fiscal.pantalla.anular_motivo": {
+    "porDefecto": "Motivo (obligatorio)"
+  },
+  "fiscal.pantalla.anular_motivo_guardado": {
+    "porDefecto": "Queda guardado junto a la nota de crédito.",
+    "largoMaximo": 120
+  },
+  "fiscal.pantalla.anular_contador": {
+    "porDefecto": "{cantidad} / {limite}",
+    "marcadores": ["cantidad", "limite"]
+  },
+  "fiscal.pantalla.anular_se_va_a_emitir": {
+    "porDefecto": "Se va a emitir una nota de crédito {letra}",
+    "marcadores": ["letra"]
+  },
+  "fiscal.pantalla.anular_a_anular_ahora": {
+    "porDefecto": "A anular ahora"
+  },
+  "fiscal.pantalla.anular_descripcion": {
+    "porDefecto": "{anulacion} de la {clase} {numero}",
+    "marcadores": ["anulacion", "clase", "numero"]
+  },
+  "fiscal.pantalla.anular_descripcion_con_iva": {
+    "porDefecto": "{anulacion} de la {clase} {numero}, {iva}",
+    "marcadores": ["anulacion", "clase", "iva", "numero"]
+  },
+  "fiscal.pantalla.anular_clase_factura": {
+    "porDefecto": "factura"
+  },
+  "fiscal.pantalla.anular_clase_nota_de_debito": {
+    "porDefecto": "nota de débito"
+  },
+  "fiscal.pantalla.detalle_anular": {
+    "porDefecto": "Anular con nota de crédito"
+  },
+  "fiscal.pantalla.detalle_anular_motivo": {
+    "porDefecto": "Solo se anula una factura o una nota de débito Autorizada.",
+    "largoMaximo": 120
+  }
+}
