@@ -58,6 +58,13 @@
     "apps/web/servidor/sesion-de-caja.ts",
     "apps/web/ui/plantillas/caja/*"
   ],
+  "test/web/ficha-de-servicios.test.ts": [
+    "apps/web/app/s/app/(operacion)/ventas/servicios/**",
+    "apps/web/app/s/app/acciones-de-servicio.ts",
+    "apps/web/pantallas/franja-del-servicio.tsx",
+    "apps/web/servidor/servicios.ts",
+    "apps/web/ui/plantillas/servicio/*"
+  ],
   "test/web/ficha-de-caja.test.ts": [
     "apps/web/app/s/app/(operacion)/caja/page.tsx",
     "apps/web/ui/plantillas/caja/*"

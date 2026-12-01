@@ -17,6 +17,7 @@ import type { ErrorDelCargoACuenta } from "./puertos-de-cuenta-corriente";
 import type { ErrorDelStock } from "./puertos-de-stock";
 import type { ErrorDeDepartamento } from "../dominio/departamento";
 import type { ErrorDeMotivo } from "../dominio/motivo";
+import type { CuentaConAnclaAbierta } from "../persistencia/repositorio-de-servicios";
 
 /**
  * Los errores con nombre de los comandos de ventas (E4 §3.4 y §3.8). Cada comando devuelve un subconjunto; el contrato público de cada uno
@@ -77,6 +78,15 @@ export type ErrorDeVentas =
   /** El departamento que se nombró al abrir la cuenta no existe o está desactivado (`departamentoDeLaCuenta`). */
   | ErrorDeDepartamento
   | "CUENTA_ID_EN_USO"
+  /** SAL-SRV: el servicio no existe en la empresa; el mismo id con otra sucursal; dos aperturas a la vez (la única de la base deja pasar a una); y sin servicio abierto no se toman pedidos en el salón (D4). */
+  | "SERVICIO_NO_ENCONTRADO"
+  | "SERVICIO_ID_EN_USO"
+  | "SERVICIO_YA_ABIERTO"
+  | "SERVICIO_NO_ABIERTO"
+  /** SAL-SRV (D6): una caja de la sucursal se está cerrando; no se abre un servicio nuevo hasta que se cancele o termine el cierre. */
+  | "CAJA_EN_CIERRE"
+  /** SAL-SRV (D3): cerrar con cuentas de mesa abiertas se rechaza y devuelve cuáles son (la pantalla las muestra). */
+  | Readonly<{ error: "SERVICIO_CON_MESAS_ABIERTAS"; mesas: readonly CuentaConAnclaAbierta[] }>
   | "CUENTA_NO_ENCONTRADA"
   /** R2 mínimo: el cliente que se carga al cerrar no existe en la empresa, no está activo o no es cliente (un solo motivo: no distingue lo que hay en otra empresa). */
   | "CLIENTE_NO_VALIDO"

@@ -5,6 +5,29 @@
  * de importes o de números): es un defecto del código, no un error del usuario.
  */
 export const ERRORES_DE_VENTAS_POR_RESTRICCION: Readonly<Record<string, string>> = {
+  // 0119 (SAL-SRV): el servicio de la sucursal. Dos aperturas a la vez (o el mismo número de la jornada) las decide la única parcial: se traduce a «ya abierto» y el caso de uso devuelve el
+  // que ganó. Cerrar con mesas abiertas lo comprueba antes el caso de uso (con la lista); si la base salta es la carrera que la serializable no vio: un defecto, no un error del usuario.
+  servicio_un_abierto_uk: "SERVICIO_YA_ABIERTO",
+  servicio_numero_uk: "SERVICIO_YA_ABIERTO",
+  servicio_cierre_sin_mesas: "INVARIANTE_DE_VENTAS",
+  servicio_de_sucursal_pkey: "SERVICIO_ID_EN_USO",
+  servicio_id_empresa_uk: "NO_TRADUCIDA",
+  servicio_id_empresa_sucursal_uk: "NO_TRADUCIDA",
+  servicio_empresa_fkey: "NO_TRADUCIDA",
+  servicio_sucursal_fkey: "NO_TRADUCIDA",
+  servicio_abierto_por_fkey: "NO_TRADUCIDA",
+  servicio_cerrado_por_fkey: "NO_TRADUCIDA",
+  servicio_estado_ck: "NO_TRADUCIDA",
+  servicio_numero_ck: "NO_TRADUCIDA",
+  servicio_fecha_ck: "NO_TRADUCIDA",
+  servicio_estado_marcas_ck: "NO_TRADUCIDA",
+  servicio_nace_abierto: "NO_TRADUCIDA",
+  servicio_persona_del_contexto: "NO_TRADUCIDA",
+  servicio_inmutable: "NO_TRADUCIDA",
+  servicio_cerrado_congelado: "NO_TRADUCIDA",
+  servicio_transicion_invalida: "NO_TRADUCIDA",
+  cuenta_servicio_fkey: "NO_TRADUCIDA",
+  ticket_servicio_fkey: "NO_TRADUCIDA",
   // 0038 (E7): el importe fijo y la copia de una línea (unir, dividir, anular una parte). Los casos de uso validan antes; si la base salta es un defecto.
   linea_importe_fijo_ck: "NO_TRADUCIDA",
   linea_importe_fijo_solo_compartida: "INVARIANTE_DE_VENTAS",

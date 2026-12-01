@@ -1,0 +1,84 @@
+.franja {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  padding: var(--espacio-3);
+  border-bottom: var(--borde-grosor) solid var(--color-borde);
+}
+
+.renglon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-3);
+}
+
+.enlace {
+  font-weight: var(--tipo-peso-fuerte);
+  color: inherit;
+}
+
+.suave {
+  margin: 0;
+  color: var(--color-texto-suave);
+}
+
+.mesas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+}
+
+.vacio {
+  margin: 0;
+  color: var(--color-texto-suave);
+}
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fila {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--espacio-1) var(--espacio-3);
+  min-height: var(--objetivo-minimo);
+  padding: var(--espacio-3);
+  border: var(--borde-grosor) solid var(--color-borde);
+  border-radius: var(--radio-base);
+  color: inherit;
+  text-decoration: none;
+}
+
+.fila:focus-visible {
+  outline: var(--borde-grosor-fuerte) solid var(--accion-primaria-fondo);
+  outline-offset: var(--espacio-1);
+}
+
+.titulo {
+  font-weight: var(--tipo-peso-fuerte);
+}
+
+.total {
+  margin: 0;
+  font-weight: var(--tipo-peso-fuerte);
+}
+
+.importe {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
