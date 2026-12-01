@@ -1,0 +1,356 @@
+{
+  "caja.medios.titulo": {
+    "porDefecto": "Medios de pago"
+  },
+  "caja.medios.agregar": {
+    "porDefecto": "Agregar medio"
+  },
+  "caja.accion.editar": {
+    "porDefecto": "Editar"
+  },
+  "caja.accion.desactivar": {
+    "porDefecto": "Desactivar"
+  },
+  "caja.accion.reactivar": {
+    "porDefecto": "Reactivar"
+  },
+  "caja.accion.guardar": {
+    "porDefecto": "Guardar"
+  },
+  "caja.estado.activo": {
+    "porDefecto": "Activo"
+  },
+  "caja.estado.desactivado": {
+    "porDefecto": "Desactivado"
+  },
+  "caja.campo.nombre": {
+    "porDefecto": "Nombre"
+  },
+  "caja.campo.tipo": {
+    "porDefecto": "Tipo"
+  },
+  "caja.campo.nombre_opcional": {
+    "porDefecto": "Nombre (opcional)"
+  },
+  "caja.medios.cuenta_no_lleva": {
+    "porDefecto": "Cuenta de cobro: no lleva"
+  },
+  "caja.medios.cuenta_opcional": {
+    "porDefecto": "Cuenta de cobro: opcional"
+  },
+  "caja.medios.tipo.efectivo": {
+    "porDefecto": "Efectivo"
+  },
+  "caja.medios.tipo.tarjeta_debito": {
+    "porDefecto": "Tarjeta de débito"
+  },
+  "caja.medios.tipo.tarjeta_credito": {
+    "porDefecto": "Tarjeta de crédito"
+  },
+  "caja.medios.tipo.transferencia": {
+    "porDefecto": "Transferencia"
+  },
+  "caja.medios.tipo.qr": {
+    "porDefecto": "QR"
+  },
+  "caja.medios.tipo.otro": {
+    "porDefecto": "Otro"
+  },
+  "caja.cuentas.titulo": {
+    "porDefecto": "Cuentas de cobro"
+  },
+  "caja.cuentas.agregar": {
+    "porDefecto": "Agregar cuenta"
+  },
+  "caja.cajas.titulo": {
+    "porDefecto": "Cajas"
+  },
+  "caja.cajas.agregar": {
+    "porDefecto": "Agregar caja"
+  },
+  "caja.campo.identificador_opcional": {
+    "porDefecto": "Identificador (opcional)"
+  },
+  "caja.campo.sucursal": {
+    "porDefecto": "Sucursal"
+  },
+  "caja.cuentas.tipo.terminal": {
+    "porDefecto": "Terminal"
+  },
+  "caja.cuentas.tipo.cuenta_bancaria": {
+    "porDefecto": "Cuenta bancaria"
+  },
+  "caja.error.cuenta_repetida": {
+    "porDefecto": "Ya existe una cuenta con ese nombre"
+  },
+  "caja.error.caja_repetida": {
+    "porDefecto": "Ya existe una caja con ese nombre"
+  },
+  "caja.error.identificador_invalido": {
+    "porDefecto": "Identificador no válido"
+  },
+  "caja.medios.datos_que_se_piden": {
+    "porDefecto": "Datos que se piden al cobrar"
+  },
+  "caja.dato.cupon": {
+    "porDefecto": "Cupón"
+  },
+  "caja.dato.ultimos4": {
+    "porDefecto": "Últimos 4 dígitos"
+  },
+  "caja.dato.marca": {
+    "porDefecto": "Marca de la tarjeta"
+  },
+  "caja.dato.cuotas": {
+    "porDefecto": "Cuotas"
+  },
+  "caja.dato.dni": {
+    "porDefecto": "DNI"
+  },
+  "caja.error.medio_repetido": {
+    "porDefecto": "Ya existe un medio con ese nombre"
+  },
+  "caja.error.accion_no_permitida": {
+    "porDefecto": "Esta acción no está permitida"
+  },
+  "caja.pantalla.titulo": {
+    "porDefecto": "Caja"
+  },
+  "caja.estado.abierta": {
+    "porDefecto": "Abierta"
+  },
+  "caja.estado.cerrada": {
+    "porDefecto": "Cerrada"
+  },
+  "caja.sesion.abrir": {
+    "porDefecto": "Abrir caja"
+  },
+  "caja.sesion.jornada": {
+    "porDefecto": "Jornada"
+  },
+  "caja.sesion.corte": {
+    "porDefecto": "Corte"
+  },
+  "caja.campo.fondo_inicial": {
+    "porDefecto": "Fondo inicial"
+  },
+  "caja.accion.cancelar": {
+    "porDefecto": "Cancelar"
+  },
+  "caja.sesion.cerrar": {
+    "porDefecto": "Cerrar caja"
+  },
+  "caja.sesion.cancelar_cierre": {
+    "porDefecto": "Cancelar cierre"
+  },
+  "caja.sesion.contar": {
+    "porDefecto": "Contar"
+  },
+  "caja.arqueo.esperado": {
+    "porDefecto": "Esperado"
+  },
+  "caja.arqueo.contado": {
+    "porDefecto": "Contado"
+  },
+  "caja.arqueo.diferencia": {
+    "porDefecto": "Diferencia"
+  },
+  "caja.arqueo.observacion_opcional": {
+    "porDefecto": "Observación (opcional)"
+  },
+  "caja.arqueo.billetes": {
+    "porDefecto": "Billetes"
+  },
+  "caja.arqueo.cantidad": {
+    "porDefecto": "Cantidad"
+  },
+  "caja.arqueo.monedas": {
+    "porDefecto": "Monedas"
+  },
+  "caja.arqueo.total_contado": {
+    "porDefecto": "Total contado"
+  },
+  "caja.conforme": {
+    "porDefecto": "Conforme"
+  },
+  "caja.conforme_general": {
+    "porDefecto": "Conforme general"
+  },
+  "caja.sin_declarar": {
+    "porDefecto": "Sin declarar"
+  },
+  "caja.sin_cuenta": {
+    "porDefecto": "Sin cuenta"
+  },
+  "caja.sesion.ultima": {
+    "porDefecto": "Última sesión"
+  },
+  "caja.estado.anulado": {
+    "porDefecto": "Anulado"
+  },
+  "caja.movimiento.cobro": {
+    "porDefecto": "Cobro"
+  },
+  "caja.movimiento.fondo_inicial": {
+    "porDefecto": "Fondo inicial"
+  },
+  "caja.movimiento.anulacion": {
+    "porDefecto": "Anulación"
+  },
+  "caja.salida.titulo": {
+    "porDefecto": "Salida de dinero",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx",
+        "nombre": "FormularioDeSalidaDeDinero"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-007"
+    }
+  },
+  "caja.salida.categoria.retiro_del_dueno": {
+    "porDefecto": "Retiro del dueño",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/caja/modelo-de-salida-de-dinero.ts",
+        "nombre": "categoriasDeSalida"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-007"
+    }
+  },
+  "caja.salida.categoria.gasto_menor": {
+    "porDefecto": "Gasto menor",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/caja/modelo-de-salida-de-dinero.ts",
+        "nombre": "categoriasDeSalida"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-007"
+    }
+  },
+  "caja.salida.categoria.adelanto_de_sueldo": {
+    "porDefecto": "Adelanto de sueldo",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/caja/modelo-de-salida-de-dinero.ts",
+        "nombre": "categoriasDeSalida"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-007"
+    }
+  },
+  "caja.salida.categoria.propina_entregada": {
+    "porDefecto": "Propina entregada",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/caja/modelo-de-salida-de-dinero.ts",
+        "nombre": "categoriasDeSalida"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-007"
+    }
+  },
+  "caja.salida.categoria.otro": {
+    "porDefecto": "Otro",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/caja/modelo-de-salida-de-dinero.ts",
+        "nombre": "categoriasDeSalida"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-007"
+    }
+  },
+  "caja.salida.campo.categoria": {
+    "porDefecto": "Categoría",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx",
+        "nombre": "FormularioDeSalidaDeDinero"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-007"
+    }
+  },
+  "caja.salida.campo.quien_recibio": {
+    "porDefecto": "Quién recibió",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx",
+        "nombre": "FormularioDeSalidaDeDinero"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-007"
+    }
+  },
+  "caja.salida.campo.referencia": {
+    "porDefecto": "Referencia",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx",
+        "nombre": "FormularioDeSalidaDeDinero"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-007"
+    }
+  },
+  "caja.salida.sin_identificar": {
+    "porDefecto": "Sin identificar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx",
+        "nombre": "FormularioDeSalidaDeDinero"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-007"
+    }
+  },
+  "caja.salida.registrar": {
+    "porDefecto": "Registrar salida",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx",
+        "nombre": "FormularioDeSalidaDeDinero"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-007"
+    }
+  },
+  "caja.salida.registrada": {
+    "porDefecto": "Salida registrada",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx",
+        "nombre": "FormularioDeSalidaDeDinero"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-007"
+    }
+  }
+}

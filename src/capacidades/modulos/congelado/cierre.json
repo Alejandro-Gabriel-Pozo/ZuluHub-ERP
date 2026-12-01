@@ -1,0 +1,26 @@
+{
+  "estado": "disponible",
+  "obligatorio": false,
+  "requiere": ["administracion"],
+  "usaSiExiste": [],
+  "datosRequeridos": [],
+  "implementadoPor": ["modulos/cierre"],
+  "acciones": {
+    "jornadas.ver": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
+    "jornadas.iniciar_auditoria": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "jornadas.cancelar_auditoria": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "jornadas.cerrar": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    }
+  }
+}

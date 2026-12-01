@@ -1,0 +1,30 @@
+{
+  "estado": "disponible",
+  "obligatorio": false,
+  "requiere": ["stock"],
+  "usaSiExiste": ["catalogo"],
+  "datosRequeridos": [],
+  "implementadoPor": ["modulos/produccion"],
+  "acciones": {
+    "transformaciones.ver": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
+    "transformaciones.abrir": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "transformaciones.cerrar": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "transformaciones.cancelar": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "transformaciones.anular": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    }
+  }
+}

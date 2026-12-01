@@ -1,0 +1,376 @@
+{
+  "comandas.texto.envio_enviar_a_cocina": {
+    "porDefecto": "Enviar a cocina"
+  },
+  "comandas.texto.envio_envio_n": {
+    "porDefecto": "Envío N"
+  },
+  "comandas.texto.envio_enviado_a_cocina": {
+    "porDefecto": "Enviado a cocina"
+  },
+  "comandas.texto.envio_reimprimir": {
+    "porDefecto": "Reimprimir"
+  },
+  "comandas.texto.envio_item_anulado": {
+    "porDefecto": "Ítem anulado"
+  },
+  "comandas.texto.anulacion_anular": {
+    "porDefecto": "Anular"
+  },
+  "comandas.texto.anulacion_motivo": {
+    "porDefecto": "Motivo"
+  },
+  "comandas.texto.anulacion_cancelar": {
+    "porDefecto": "Cancelar"
+  },
+  "comandas.texto.anulacion_anulo": {
+    "porDefecto": "Anuló"
+  },
+  "comandas.texto.anulacion_quedan": {
+    "porDefecto": "Quedan"
+  },
+  "comandas.texto.nota_nota_para_la_cocina": {
+    "porDefecto": "Nota para la cocina"
+  },
+  "comandas.texto.salida_sale_ahora": {
+    "porDefecto": "Sale ahora"
+  },
+  "comandas.texto.salida_sale_despues": {
+    "porDefecto": "Sale después"
+  },
+  "comandas.texto.salida_cuando_sale": {
+    "porDefecto": "Cuándo sale"
+  },
+  "comandas.texto.salida_para_enviar": {
+    "porDefecto": "Para enviar"
+  },
+  "comandas.texto.salida_esperan_para_despues": {
+    "porDefecto": "Esperan para después"
+  },
+  "comandas.texto.salida_enviadas": {
+    "porDefecto": "Enviadas"
+  },
+  "comandas.texto.salida_pedir_que_salga": {
+    "porDefecto": "Pedir que salga"
+  },
+  "comandas.texto.salida_pedir_que_salga_todo": {
+    "porDefecto": "Pedir que salga todo"
+  },
+  "comandas.texto.salida_piden_que_salga": {
+    "porDefecto": "Piden que salga"
+  },
+  "comandas.texto.salida_salen_despues": {
+    "porDefecto": "Salen después"
+  },
+  "comandas.texto.salida_hay_platos_sin_pedir": {
+    "porDefecto": "Hay platos sin pedir"
+  },
+  "comandas.texto.salida_quitar": {
+    "porDefecto": "Quitar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/salon/modelo-de-impresoras.ts",
+        "nombre": "armarLaListaDeImpresoras"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0715"
+    }
+  },
+  "comandas.texto.salida_sin_platos": {
+    "porDefecto": "Sin platos"
+  },
+  "comandas.texto.papel_comanda": {
+    "porDefecto": "COMANDA"
+  },
+  "comandas.texto.papel_cocina": {
+    "porDefecto": "COCINA"
+  },
+  "comandas.texto.papel_anulacion": {
+    "porDefecto": "ANULACIÓN"
+  },
+  "comandas.texto.papel_no_preparar": {
+    "porDefecto": "NO PREPARAR"
+  },
+  "comandas.texto.papel_tomo": {
+    "porDefecto": "Tomó"
+  },
+  "comandas.texto.papel_sin_precios": {
+    "porDefecto": "Sin precios"
+  },
+  "comandas.texto.papel_copia": {
+    "porDefecto": "Copia"
+  },
+  "comandas.texto.stock_stock_insuficiente": {
+    "porDefecto": "Stock insuficiente"
+  },
+  "comandas.texto.stock_enviar_igual": {
+    "porDefecto": "Enviar igual"
+  },
+  "comandas.texto.imprimir_imprimir": {
+    "porDefecto": "Imprimir",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/patrones/papel/textos-de-imprimir.ts",
+        "nombre": "armarLosTextosDeImprimir"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0715"
+    }
+  },
+  "comandas.texto.imprimir_imprimiendo": {
+    "porDefecto": "Imprimiendo",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/patrones/papel/textos-de-imprimir.ts",
+        "nombre": "armarLosTextosDeImprimir"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/salon/modelo-de-impresoras.ts",
+        "nombre": "armarLaListaDeImpresoras"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0715"
+    }
+  },
+  "comandas.texto.imprimir_impresa": {
+    "porDefecto": "Impresa",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/patrones/papel/textos-de-imprimir.ts",
+        "nombre": "armarLosTextosDeImprimir"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0715"
+    }
+  },
+  "comandas.texto.imprimir_no_se_pudo_imprimir": {
+    "porDefecto": "No se pudo imprimir",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/patrones/papel/textos-de-imprimir.ts",
+        "nombre": "armarLosTextosDeImprimir"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0715"
+    }
+  },
+  "comandas.texto.imprimir_reintentar": {
+    "porDefecto": "Reintentar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/patrones/papel/textos-de-imprimir.ts",
+        "nombre": "armarLosTextosDeImprimir"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0715"
+    }
+  },
+  "comandas.texto.imprimir_ver_en_pantalla": {
+    "porDefecto": "Ver en pantalla",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/patrones/papel/textos-de-imprimir.ts",
+        "nombre": "armarLosTextosDeImprimir"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0715"
+    }
+  },
+  "comandas.texto.imprimir_reimprimir": {
+    "porDefecto": "Reimprimir"
+  },
+  "comandas.texto.imprimir_se_imprime_una_copia_con_la_hora_del_envio_origina": {
+    "porDefecto": "Se imprime una copia con la hora del envío original"
+  },
+  "comandas.texto.imprimir_impresoras": {
+    "porDefecto": "Impresoras",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/salon/modelo-de-impresoras.ts",
+        "nombre": "armarElFormularioDeImpresora"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/navegacion/menu.ts",
+        "nombre": "FILAS_DEL_MENU"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/app/s/app/(operacion)/salon/impresoras/page.tsx",
+        "nombre": "PaginaDeLaListaDeImpresoras"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/app/s/app/(operacion)/salon/impresoras/[id]/page.tsx",
+        "nombre": "PaginaDeLaImpresora"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0715"
+    }
+  },
+  "comandas.texto.imprimir_agregar_impresora": {
+    "porDefecto": "Agregar impresora",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/salon/modelo-de-impresoras.ts",
+        "nombre": "armarLaListaDeImpresoras"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/salon/modelo-de-impresoras.ts",
+        "nombre": "armarElFormularioDeImpresora"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/app/s/app/(operacion)/salon/impresoras/nueva/page.tsx",
+        "nombre": "PaginaDeLaImpresoraNueva"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0715"
+    }
+  },
+  "comandas.texto.imprimir_nombre": {
+    "porDefecto": "Nombre",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/salon/modelo-de-impresoras.ts",
+        "nombre": "armarElFormularioDeImpresora"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0715"
+    }
+  },
+  "comandas.texto.imprimir_para_que_sirve": {
+    "porDefecto": "Para qué sirve",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/salon/modelo-de-impresoras.ts",
+        "nombre": "armarElFormularioDeImpresora"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0715"
+    }
+  },
+  "comandas.texto.imprimir_comanda_de_cocina": {
+    "porDefecto": "Comanda de cocina",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/salon/modelo-de-impresoras.ts",
+        "nombre": "textoDelUso"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0715"
+    }
+  },
+  "comandas.texto.imprimir_ticket_del_cliente": {
+    "porDefecto": "Ticket del cliente",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/salon/modelo-de-impresoras.ts",
+        "nombre": "textoDelUso"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0715"
+    }
+  },
+  "comandas.texto.imprimir_papel": {
+    "porDefecto": "Papel",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/salon/modelo-de-impresoras.ts",
+        "nombre": "armarElFormularioDeImpresora"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0715"
+    }
+  },
+  "comandas.texto.imprimir_imprimir_prueba": {
+    "porDefecto": "Imprimir prueba",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/salon/modelo-de-impresoras.ts",
+        "nombre": "armarLaListaDeImpresoras"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0715"
+    }
+  },
+  "comandas.texto.imprimir_no_hay_impresoras": {
+    "porDefecto": "No hay impresoras",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/salon/modelo-de-impresoras.ts",
+        "nombre": "armarLaListaDeImpresoras"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0715"
+    }
+  },
+  "comandas.texto.imprimir_no_hay_impresora_para_la_comanda_de_cocina": {
+    "porDefecto": "No hay impresora para la comanda de cocina",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/patrones/papel/textos-de-imprimir.ts",
+        "nombre": "armarLosTextosDeImprimir"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0715"
+    }
+  },
+  "comandas.texto.imprimir_configurar_impresoras": {
+    "porDefecto": "Configurar impresoras"
+  },
+  "comandas.texto.cocina_comandas": {
+    "porDefecto": "Comandas",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/salon/modelo-de-la-cocina.ts",
+        "nombre": "armarLaCocina"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/navegacion/menu.ts",
+        "nombre": "FILAS_DEL_MENU"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-1042"
+    }
+  }
+}
