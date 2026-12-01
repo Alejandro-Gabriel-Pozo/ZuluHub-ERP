@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import {
   anularLaNota,
+  listarLasNotasDeCredito,
   notasDeLaFactura,
   registrarLaNota,
   type DependenciasDeNotasWeb,
@@ -398,5 +399,62 @@ describe.skipIf(base === null)("composición web: notas del proveedor", () => {
     esGenerico(await notasDeLaFactura(d, m.e.gerente, nuevoId()));
     expect(await cuantasNotas(m)).toBe(1);
     expect(await notas(m)).toMatchObject({ ok: true, dato: { acreditado: "200.00" } });
+  });
+
+  it("la lista de la empresa: solo notas de crédito (no las de débito), con proveedor, factura que corrige, importe y motivo de la anulada; paginada por cursor sin repetir ni perder filas", async () => {
+    const m = await armar();
+    const unica = await cargar(m, "5.00");
+    const anulada = await cargar(m, "7.00");
+    await cargar(m, "9.00", "DEBITO");
+    const idAnulada = anulada.ok ? anulada.dato.comprobanteId : "";
+    await anularLaNota(d, m.e.gerente, "CREDITO", { notaId: idAnulada, motivo: "Se cargó mal" });
+    const lista = await listarLasNotasDeCredito(d, m.e.gerente, {});
+    expect(lista).toMatchObject({ ok: true, dato: { siguiente: null } });
+    const filas = lista.ok ? lista.dato.notas : [];
+    expect(filas.map((n) => n.total).sort()).toEqual(["5.00", "7.00"]);
+    expect(filas.every((n) => n.proveedor !== null && n.facturaId === m.factura)).toBe(true);
+    expect(filas.find((n) => n.comprobanteId === idAnulada)).toMatchObject({
+      estado: "ANULADO",
+      motivoDeAnulacion: "Se cargó mal",
+      facturaTipo: "FACTURA_A",
+      facturaPuntoDeVenta: 5,
+      tipo: "NOTA_CREDITO_A",
+    });
+    expect(
+      filas.find((n) => n.comprobanteId === (unica.ok ? unica.dato.comprobanteId : "")),
+    ).toMatchObject({
+      estado: "REGISTRADO",
+      motivoDeAnulacion: null,
+    });
+    // El operador ve la lista (la acción de ver es de los tres roles); otra empresa no ve nada de esta.
+    expect(await listarLasNotasDeCredito(d, m.e.operador, {})).toMatchObject({ ok: true });
+    const otra = await armar();
+    expect(await listarLasNotasDeCredito(d, otra.e.gerente, {})).toEqual({
+      ok: true,
+      dato: { notas: [], siguiente: null },
+    });
+  });
+
+  it("la lista de notas pagina por cursor: 52 notas son dos páginas, sin repetir ni perder; un cursor mal formado es el genérico", async () => {
+    const m = await armar();
+    const ids: string[] = [];
+    for (let i = 0; i < 52; i += 1) {
+      const r = await cargar(m, "1.00");
+      ids.push(r.ok ? r.dato.comprobanteId : "");
+    }
+    const primera = await listarLasNotasDeCredito(d, m.e.gerente, {});
+    expect(primera.ok && primera.dato.notas).toHaveLength(50);
+    const cursor = primera.ok ? primera.dato.siguiente : null;
+    expect(cursor).not.toBeNull();
+    const segunda = await listarLasNotasDeCredito(d, m.e.gerente, { despues: cursor });
+    expect(segunda.ok && segunda.dato.notas).toHaveLength(2);
+    expect(segunda.ok && segunda.dato.siguiente).toBeNull();
+    const vistas = [
+      ...(primera.ok ? primera.dato.notas : []),
+      ...(segunda.ok ? segunda.dato.notas : []),
+    ].map((n) => n.comprobanteId);
+    expect(new Set(vistas).size).toBe(52);
+    expect([...vistas].sort()).toEqual([...ids].sort());
+    esGenerico(await listarLasNotasDeCredito(d, m.e.gerente, { despues: "no-es-un-cursor" }));
   });
 });

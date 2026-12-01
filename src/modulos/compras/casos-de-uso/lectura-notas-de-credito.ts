@@ -9,6 +9,7 @@ import type {
   FiltroDeListaDeNotas,
 } from "../persistencia/repositorio-de-notas-de-credito";
 import { netoAPagar } from "../dominio/pago";
+import { crearDirectorioDePartes } from "../../clientes/publico";
 import type { TxDeConsultasDeCompras } from "./contrato";
 import { TAMANO_DE_PAGINA } from "./lectura";
 
@@ -37,10 +38,16 @@ export type NotaDeLista = Readonly<{
   /** Lo que dice el papel de la nota. */
   total: string;
   estado: EstadoDeComprobante;
+  /** Cómo se nombra la factura que corrige o vincula; `null` en lo que no tiene. */
+  facturaTipo: string | null;
+  facturaPuntoDeVenta: number | null;
+  facturaNumero: number | null;
+  /** El motivo con el que se anuló; `null` si está vigente. */
+  motivoDeAnulacion: string | null;
 }>;
 
 export type PaginaDeNotasDeCredito = Readonly<{
-  filas: readonly NotaDeLista[];
+  filas: readonly (NotaDeLista & { proveedorNombre: string | null })[];
   siguiente: string | null;
 }>;
 
@@ -69,6 +76,8 @@ export type NotaDeDetalle = Readonly<{
   acreditadoDeLaFactura: string | null;
 }>;
 
+const directorio = crearDirectorioDePartes();
+
 type RLectura<S> = Resultado<S, "CURSOR_INVALIDO" | "IDENTIFICADOR_INVALIDO">;
 
 /** `fecha_negocio` (fecha civil) y el id, separados por `|`. */
@@ -90,6 +99,10 @@ const enLista = (f: FilaDeListaDeNotas): NotaDeLista => ({
   fechaNegocio: f.fechaNegocio,
   total: f.total,
   estado: f.estado,
+  facturaTipo: f.facturaTipo,
+  facturaPuntoDeVenta: f.facturaPuntoDeVenta,
+  facturaNumero: f.facturaNumero,
+  motivoDeAnulacion: f.motivoDeAnulacion,
 });
 
 /** Lo que un pago ya hecho supera a lo que hay que pagar hoy (texto decimal), o `null` si no lo supera. */
@@ -126,9 +139,16 @@ async function listarNotasDentro(
     despuesDe,
     limite: TAMANO_DE_PAGINA + 1,
   });
-  const ultima = filas.slice(0, TAMANO_DE_PAGINA).at(-1);
+  const pagina = filas.slice(0, TAMANO_DE_PAGINA);
+  const ultima = pagina.at(-1);
+  const nombres = await directorio.nombresParaMostrar(tx, contexto.empresaId, [
+    ...new Set(pagina.map((f) => f.proveedorId)),
+  ]);
   return ok({
-    filas: filas.slice(0, TAMANO_DE_PAGINA).map(enLista),
+    filas: pagina.map((f) => ({
+      ...enLista(f),
+      proveedorNombre: nombres.get(f.proveedorId) ?? null,
+    })),
     siguiente:
       filas.length > TAMANO_DE_PAGINA && ultima !== undefined
         ? `${ultima.fechaNegocio}|${ultima.id}`

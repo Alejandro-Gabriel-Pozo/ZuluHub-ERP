@@ -3,6 +3,7 @@ import {
   RUTA_DE_COMPRAS,
   RUTA_DE_DEVOLUCIONES,
   RUTA_DE_FACTURAS,
+  RUTA_DE_NOTAS,
   RUTA_DE_RECEPCIONES,
   RUTA_DEL_NIVEL_DE_COMPRAS,
 } from "../plantillas/compras/rutas-de-compras";
@@ -79,6 +80,20 @@ export const FILAS_DE_COMPRAS = [
     perilla: "conciliacion_de_tres_vias",
     href: RUTA_DE_DEVOLUCIONES,
     etiqueta: "compras.devolucion_proveedor.titulo_lista",
+    departamento: null,
+  },
+  // «Notas de crédito» (Compras 4, notas del proveedor): la lista de notas de crédito de la empresa. Módulo `compras` y la acción de su lectura (`notas_de_credito_de_proveedor.ver`, los tres roles); SIN
+  // perilla: es la misma condición con la que se ofrece hoy el enlace «Notas de crédito» de la ficha de la compra y del detalle de la factura (solo el permiso de ver; el plan decide lo que se puede cargar, no lo que se ve). Nace cerrada: sin la acción no se ofrece.
+  {
+    tipo: "pantalla",
+    clave: "notas-de-credito",
+    area: "compras",
+    grupo: "compras",
+    modulo: "compras",
+    accion: "notas_de_credito_de_proveedor.ver",
+    perilla: null,
+    href: RUTA_DE_NOTAS,
+    etiqueta: "compras.factura.notas_de_credito",
     departamento: null,
   },
   {
