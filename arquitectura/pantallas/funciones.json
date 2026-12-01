@@ -671,8 +671,11 @@
       "ruta": "web:/s/app/compras/[id]/cambiar-comprobante"
     },
     "compras.cerrarOrden": {
-      "estado": "CON_PANTALLA",
-      "ruta": "web:/s/app/catalogo/produccion"
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla: «Cerrar con saldo» no se construyó en las pantallas de órdenes (DEC-COM-018); antes figuraba por error con la pantalla de producción.",
+      "tramo": "Por agendar: decidir si se construye «Cerrar con saldo» en el detalle de la orden.",
+      "vence": "2027-02-26",
+      "legada": true
     },
     "compras.comprasSinPrecio": {
       "estado": "SOLO_SERVIDOR",
