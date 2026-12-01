@@ -50,7 +50,7 @@ const DE_LA_CAPTURA: FuenteDeTexto = {
   decidio:
     "el dueño: textos de la captura y de `control.html` (aprobados el 09/11/2026) y, para los nuevos, aceptación del orquestador por delegación de textos (DDD:173), DEC-COM-020",
   donde:
-    "Pedernal-docs 10-ux-ui/prototipos-gastronomia/capturas/compras-devolver-al-proveedor.png y control.html («Textos nuevos»); 11-especificaciones/conceptos/devolucion-al-proveedor.md; decisiones-del-dueno-2026-11.md filas 173 y 174",
+    "Pedernal-docs 10-ux-ui, captura compras-devolver-al-proveedor.png y control.html («Textos nuevos»); 11-especificaciones/conceptos/devolucion-al-proveedor.md; decisiones-del-dueno-2026-11.md filas 173 y 174",
 };
 const USO = "apps/web/ui/plantillas/compras/devoluciones/";
 

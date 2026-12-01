@@ -22,7 +22,7 @@ const MAXIMO_DE_LINEAS = 100;
 const formaDeLinea = z.strictObject({ productoId: identificador, cantidad: decimal });
 
 /** El remito de devolución es opcional; si se manda va completo (número y fecha): qué es válido de cada uno lo decide el dominio (`leerDevolucion`). */
-const formaDelRemito = z.strictObject({ numero: texto, fecha: z.string().max(40) });
+const formaDelRemito = z.strictObject({ numero: texto, fecha: z.string().max(10) });
 
 const formaDeDevolver = z.strictObject({
   clave: identificador,

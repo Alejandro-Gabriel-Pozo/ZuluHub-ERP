@@ -17,7 +17,7 @@ const REQUIERE_COMPRAS = { modulo: "compras", estadoDeEmpresa: ["ACTIVE"] } as c
 const DE_DEVOLVER = (para: string): Proposito => ({
   para,
   fuente:
-    "Pedernal-docs, captura `10-ux-ui/prototipos-gastronomia/capturas/compras-devolver-al-proveedor.png` (textos aprobados el 09/11/2026, `control.html`), `11-especificaciones/conceptos/devolucion-al-proveedor.md` §1 y `e9-compras-especificacion.md` §3.8; quién: gerente y administrador (`devoluciones_a_proveedor.registrar`, DEC-0712, a confirmar por el dueño); aceptada por delegación de pantallas (DEC-COM-020)",
+    "Pedernal-docs, captura `10-ux-ui, captura compras-devolver-al-proveedor.png` (textos aprobados el 09/11/2026, `control.html`), `11-especificaciones/conceptos/devolucion-al-proveedor.md` §1 y `e9-compras-especificacion.md` §3.8; quién: gerente y administrador (`devoluciones_a_proveedor.registrar`, DEC-0712, a confirmar por el dueño); aceptada por delegación de pantallas (DEC-COM-020)",
 });
 
 export const DATOS_DE_COMPRAS_DEVOLUCIONES = {
