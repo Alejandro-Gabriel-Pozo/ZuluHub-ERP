@@ -137,3 +137,14 @@
   font-size: var(--tipo-tamano-chico);
   letter-spacing: 0.08em;
 }
+
+/* La identidad de la sucursal: el arco con su color propio (el que la carta le dio, con su contraste) y su logo. */
+.conColor {
+  border-left: 0.5rem solid var(--portal-tarjeta);
+}
+
+.logo {
+  width: 3rem;
+  height: 3rem;
+  object-fit: contain;
+}

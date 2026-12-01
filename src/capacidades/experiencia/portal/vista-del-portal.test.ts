@@ -32,6 +32,8 @@ const PORTAL: PortalPublicado = {
       telefono: "299 123-456",
       foto: null,
       codigoDeCarta: "carta-norte",
+      color: null,
+      logo: null,
     },
     {
       orden: 1,
@@ -39,6 +41,8 @@ const PORTAL: PortalPublicado = {
       telefono: null,
       foto: null,
       codigoDeCarta: "carta/central",
+      color: null,
+      logo: null,
     },
   ],
   zonas: [
@@ -159,5 +163,54 @@ describe("armarVistaDelPortal", () => {
     ]);
     const con = armarVistaDelPortal(PORTAL, TEXTOS, SIN_IMAGENES);
     expect([con.lineaSuperior, con.titulo]).toEqual(["Nuestros locales", "Elegí dónde ir"]);
+  });
+
+  it("la identidad de cada sucursal: su color propio pinta el arco de su tarjeta (con el contraste de la carta) y su logo sale por la ruta de su propia carta; sin color ni logo, ninguno", () => {
+    const portal: PortalPublicado = {
+      ...PORTAL,
+      tarjetas: [
+        {
+          orden: 1,
+          nombre: "La Fragua",
+          telefono: null,
+          foto: null,
+          codigoDeCarta: "carta-fragua",
+          color: "#4b2e83",
+          logo: {
+            proveedor: "CLOUDINARY",
+            cuenta: "mi-cuenta",
+            idPublico: "logos/h",
+            version: "1700000009",
+            extension: "png",
+          },
+        },
+        {
+          orden: 2,
+          nombre: "Sin identidad",
+          telefono: null,
+          foto: null,
+          codigoDeCarta: "carta-otra",
+          color: null,
+          logo: null,
+        },
+        {
+          orden: 3,
+          nombre: "Color roto",
+          telefono: null,
+          foto: null,
+          codigoDeCarta: "carta-rota",
+          color: "red;}x{",
+          logo: null,
+        },
+      ],
+    };
+    const v = armarVistaDelPortal(portal, TEXTOS, SIN_IMAGENES);
+    expect(v.tarjetas.map((t) => [t.clase, t.logo])).toEqual([
+      ["pt0", "/carta-fragua/logo/1700000009.webp"],
+      [null, null],
+      [null, null],
+    ]);
+    expect(v.css).toContain(".pt0{--portal-tarjeta:#4b2e83}");
+    expect(v.css).not.toContain("red");
   });
 });

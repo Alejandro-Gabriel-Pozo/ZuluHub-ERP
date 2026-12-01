@@ -1,4 +1,5 @@
 import type { PortalPublicado } from "../../../puertos/portal-publico";
+import { rutaDelLogoServido } from "../vidriera/logo-publico";
 import { colorDeLaCarta, type TextoSobreColor } from "../vidriera/color-de-la-carta";
 
 /**
@@ -39,6 +40,10 @@ export type TarjetaVista = Readonly<{
   /** El nombre accesible del enlace: «Ver la carta de {nombre}». */
   etiqueta: string;
   foto: string | null;
+  /** La clase CSS que pinta el color propio de esa sucursal (`pt0`, `pt1`…) o `null` si no tiene color; la regla sale en `css`. */
+  clase: string | null;
+  /** El logo de esa sucursal (el de su carta, servido por la ruta de la carta); `null` si no lo tiene o su cuenta no está declarada. */
+  logo: string | null;
 }>;
 
 export type ZonaVista = Readonly<{
@@ -85,6 +90,7 @@ function cssDelPortal(
     detras: ColorVisto | null;
   }>,
   zonas: readonly Readonly<{ clase: string; x: string; y: string; ancho: string; alto: string }>[],
+  coloresDeTarjetas: readonly Readonly<{ clase: string; color: ColorVisto }>[],
 ): string {
   const variable = (nombre: string, c: ColorVisto | null): string =>
     c === null
@@ -94,7 +100,8 @@ function cssDelPortal(
   const reglas = zonas.map(
     (z) => `.${z.clase}{left:${z.x}%;top:${z.y}%;width:${z.ancho}%;height:${z.alto}%}`,
   );
-  return [raiz === "" ? "" : `:root{${raiz}}`, ...reglas].join("");
+  const tarjetas = coloresDeTarjetas.map((t) => `.${t.clase}{--portal-tarjeta:${t.color.hex}}`);
+  return [raiz === "" ? "" : `:root{${raiz}}`, ...tarjetas, ...reglas].join("");
 }
 
 /** Las tarjetas en el orden en que se ven (por `orden`; a igual `orden`, el de la lectura): el lugar de cada una es el que usa la dirección de su foto. Una sola definición del orden. */
@@ -109,9 +116,17 @@ export function armarVistaDelPortal(
   const encabezado = colorVisto(portal.colorEncabezado);
   const pagina = colorVisto(portal.colorPagina);
   const detras = colorVisto(portal.colorDetras);
+  const coloresDeTarjetas: { clase: string; color: ColorVisto }[] = [];
   const tarjetas: TarjetaVista[] = tarjetasEnOrden(portal).map((t, indice) => {
     const digitos = t.telefono === null ? "" : soloDigitos(t.telefono);
+    // La identidad de la sucursal: su color propio (con el contraste de la carta) y el logo de su carta, que sale por la ruta de la propia carta.
+    const color = colorVisto(t.color);
+    const clase = color === null ? null : `pt${String(indice)}`;
+    if (color !== null && clase !== null) coloresDeTarjetas.push({ clase, color });
     return {
+      clase,
+      logo:
+        t.logo === null ? null : rutaDelLogoServido(enlaceDeCarta(t.codigoDeCarta), t.logo.version),
       nombre: t.nombre,
       telefono: t.telefono,
       hrefDelTelefono: digitos === "" ? null : `tel:${digitos}`,
@@ -155,6 +170,7 @@ export function armarVistaDelPortal(
         ancho: z.ancho,
         alto: z.alto,
       })),
+      coloresDeTarjetas,
     ),
   };
 }

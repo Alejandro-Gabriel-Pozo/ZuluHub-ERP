@@ -43,6 +43,8 @@ const PORTAL: PortalPublicado = {
       telefono: null,
       foto: partes("portal/norte", "1700000002"),
       codigoDeCarta: "c2",
+      color: null,
+      logo: null,
     },
     {
       orden: 1,
@@ -50,8 +52,18 @@ const PORTAL: PortalPublicado = {
       telefono: null,
       foto: partes("portal/centro", "1700000001"),
       codigoDeCarta: "c1",
+      color: null,
+      logo: null,
     },
-    { orden: 3, nombre: "Sin foto", telefono: null, foto: null, codigoDeCarta: "c3" },
+    {
+      orden: 3,
+      nombre: "Sin foto",
+      telefono: null,
+      foto: null,
+      codigoDeCarta: "c3",
+      color: null,
+      logo: null,
+    },
   ],
   zonas: [],
 };

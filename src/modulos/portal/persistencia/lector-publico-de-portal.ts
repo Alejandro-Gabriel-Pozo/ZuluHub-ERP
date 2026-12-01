@@ -3,7 +3,7 @@ import type { EstadoDeEmpresa, EstadoDeTenant } from "../../../contexto/estados"
 import { empresaId, tenantId } from "../../../primitivas/identificadores/marca";
 import type { CartaDelPortal, PortalLeido } from "../dominio/portal-publicado";
 import { COLUMNAS_PUBLICAS_DE_PORTAL, type TablasDePortal } from "./esquema";
-import { aDatosDelPortal, aTarjeta, aZona } from "./repositorio-de-portales";
+import { aDatosDelPortal, aTarjeta, aZona, imagenDeLaFila } from "./repositorio-de-portales";
 
 /** Las tablas que el portal público mira y no son del portal (0044 y 0078: columnas exactas). */
 export type PublicoDePortalDb = TablasDePortal & {
@@ -23,6 +23,12 @@ export type PublicoDePortalDb = TablasDePortal & {
     codigo: string;
     nombre: string;
     estado: string;
+    color_propio: string | null;
+    logo_proveedor: string | null;
+    logo_cuenta: string | null;
+    logo_id_publico: string | null;
+    logo_version: string | null;
+    logo_extension: string | null;
   };
 };
 
@@ -103,7 +109,17 @@ export function crearLecturaPublicaDePortales(db: {
         .execute();
       const cartas = await k
         .selectFrom("carta_publica")
-        .select(["sucursal_id", "codigo", "nombre"])
+        .select([
+          "sucursal_id",
+          "codigo",
+          "nombre",
+          "color_propio",
+          "logo_proveedor",
+          "logo_cuenta",
+          "logo_id_publico",
+          "logo_version",
+          "logo_extension",
+        ])
         .where("empresa_id", "=", fila.empresa_id)
         .where("estado", "=", "EN_LINEA")
         .orderBy("sucursal_id")
@@ -140,6 +156,14 @@ export function crearLecturaPublicaDePortales(db: {
           sucursalId: c.sucursal_id,
           codigo: c.codigo,
           nombre: c.nombre,
+          colorPropio: c.color_propio,
+          logo: imagenDeLaFila({
+            proveedor: c.logo_proveedor,
+            cuenta: c.logo_cuenta,
+            idPublico: c.logo_id_publico,
+            version: c.logo_version,
+            extension: c.logo_extension,
+          }),
         })),
       };
     },

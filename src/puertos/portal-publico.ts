@@ -15,6 +15,9 @@ export type TarjetaPublicada = Readonly<{
   foto: PartesDeDireccion | null;
   /** La carta en línea a la que lleva (el enlace es `/s/carta/<código>`). */
   codigoDeCarta: string;
+  /** El color propio de la carta de esa sucursal (`#rrggbb`) y su logo (solo si su cuenta está declarada): la identidad de la sucursal en su tarjeta. */
+  color: string | null;
+  logo: PartesDeDireccion | null;
 }>;
 
 /** Porcentajes de la imagen con dos decimales, como texto decimal. */

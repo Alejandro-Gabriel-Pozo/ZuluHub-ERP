@@ -229,6 +229,43 @@ describe.skipIf(base === null)("lectura pública del portal (0078 y 0083)", () =
     }
   });
 
+  it("la identidad de cada sucursal llega a su tarjeta: el color propio y el logo de SU carta (solo si la cuenta del logo está declarada y activa); lo de otra empresa nunca", async () => {
+    const a = await empresaConPortalGuardado();
+    const b = await empresaConPortalGuardado();
+    await c.dueno.query(
+      `update carta_publica set color_propio = '#4b2e83', logo_proveedor = 'CLOUDINARY', logo_cuenta = 'mi-cuenta', logo_id_publico = 'logos/h',
+         logo_version = '1700000009', logo_extension = 'png' where sucursal_id = $1`,
+      [a.e.sucursal],
+    );
+    const p = await vista(a.codigoDePortal);
+    const deLaSucursal = p?.tarjetas.find((t) => t.nombre === "Casa central");
+    expect(deLaSucursal).toMatchObject({ color: "#4b2e83" });
+    expect(deLaSucursal?.logo).toEqual({
+      proveedor: "CLOUDINARY",
+      cuenta: "mi-cuenta",
+      idPublico: "logos/h",
+      version: "1700000009",
+      extension: "png",
+    });
+    // La otra sucursal no eligió nada; y la otra empresa no ve nada de esto.
+    expect(p?.tarjetas.find((t) => t.nombre === "El Norte")).toMatchObject({
+      color: null,
+      logo: null,
+    });
+    expect(
+      (await vista(b.codigoDePortal))?.tarjetas.every((t) => t.color === null && t.logo === null),
+    ).toBe(true);
+    // Con la cuenta retirada el logo no sale (el color sí: no depende de la cuenta).
+    await c.dueno.query(
+      "update cuenta_de_imagen_declarada set estado = 'RETIRADA', retirada_por = $2, motivo_de_retiro = 'prueba' where empresa_id = $1",
+      [a.e.empresa, a.e.gerente.personaId],
+    );
+    const sinCuenta = (await vista(a.codigoDePortal))?.tarjetas.find(
+      (t) => t.nombre === "Casa central",
+    );
+    expect(sinCuenta).toMatchObject({ color: "#4b2e83", logo: null });
+  });
+
   it("aislamiento: un portal nunca muestra cartas, sucursales, tarjetas ni zonas de otra empresa, ni el plan de otro tenant", async () => {
     const a = await empresaConPortalGuardado();
     const b = await empresaConPortalGuardado();
