@@ -9,6 +9,7 @@
  * y la nocturna corre todo igual. Datos vigilados: los de `ES_DATO_VIGILADO`; el código y los contratos del guardián (`arquitectura/contratos/`, `*.cjs`) y `ci.yml` NO son datos: siguen siendo «lo que el grafo no explica».
  * Chequeo que falla si se quita: `test/arquitectura/lecturas-de-datos.test.ts` (violación inyectada: una lectura no declarada falla; una declarada pasa; un dato sin declarar sigue corriendo todo).
  */
+const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 const { esDatoDeclarado } = require("./datos-declarados.cjs");
@@ -112,6 +113,27 @@ function mapaDesde(medidas, existentes) {
   return mapa;
 }
 
+/**
+ * Quita de lo medido todo archivo que git no versiona: uno generado o ignorado (p. ej. `arquitectura/grafo/grafo.json`) no puede cambiar en un pull request y en el CI ni existe.
+ * @param {Map<string, Set<string>>} medidas se modifica
+ * @param {string} raiz
+ * @returns {Set<string>} los archivos versionados
+ */
+function soloVersionados(medidas, raiz) {
+  const versionados = new Set(
+    execFileSync("git", ["ls-files"], {
+      cwd: raiz,
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
+    }).split("\n"),
+  );
+  for (const [prueba, archivos] of medidas) {
+    for (const archivo of [...archivos]) if (!versionados.has(archivo)) archivos.delete(archivo);
+    if (archivos.size === 0) medidas.delete(prueba);
+  }
+  return versionados;
+}
+
 function principal(argumentos) {
   const escribir = argumentos.includes("--escribir");
   const trazas = argumentos.filter((a) => !a.startsWith("--"));
@@ -127,9 +149,13 @@ function principal(argumentos) {
     }
   }
   const raiz = path.resolve(__dirname, "..");
+  const versionados = soloVersionados(medidas, raiz);
   if (escribir) {
     const mapa = mapaDesde(medidas, (patron) =>
-      fs.globSync(patron, { cwd: raiz }).map((a) => a.split(path.sep).join("/")),
+      fs
+        .globSync(patron, { cwd: raiz })
+        .map((a) => a.split(path.sep).join("/"))
+        .filter((a) => versionados.has(a)),
     );
     fs.writeFileSync(ARCHIVO_DEL_MAPA, `${JSON.stringify(mapa, null, 2)}\n`);
     process.stdout.write(

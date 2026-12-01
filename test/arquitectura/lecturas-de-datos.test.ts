@@ -1,4 +1,4 @@
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, globSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { createRequire } from "node:module";
@@ -29,6 +29,10 @@ const RAIZ = join(import.meta.dirname, "../..");
 const MAPA = JSON.parse(
   readFileSync(join(RAIZ, "arquitectura/lecturas-de-datos.json"), "utf8"),
 ) as Record<string, string[]>;
+// Solo lo que git versiona: un informe generado en tu máquina no cuenta (en el CI no existe).
+const VERSIONADOS = new Set(
+  execFileSync("git", ["ls-files"], { cwd: RAIZ, encoding: "utf8" }).split("\n"),
+);
 const traza = (...lineas: string[][]) => lineas.map((l) => `${l.join("\t")}\n`).join("");
 
 describe("qué archivos de datos son vigilados", () => {
@@ -151,7 +155,7 @@ describe("el mapa declarado", () => {
       expect(existsSync(join(RAIZ, prueba)), prueba).toBe(true);
       expect(patrones.length, prueba).toBeGreaterThan(0);
       for (const patron of patrones) {
-        const archivos = globSync(patron, { cwd: RAIZ });
+        const archivos = globSync(patron, { cwd: RAIZ }).filter((a) => VERSIONADOS.has(a));
         expect(archivos.length, `${prueba}: ${patron}`).toBeGreaterThan(0);
         for (const archivo of archivos) expect(ES_DATO_VIGILADO(archivo), archivo).toBe(true);
       }
