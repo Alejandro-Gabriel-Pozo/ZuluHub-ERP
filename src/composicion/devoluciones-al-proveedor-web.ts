@@ -168,6 +168,21 @@ export type HojaDeDevolverParaLaPantalla = Readonly<{
   motivos: readonly MotivoDeDevolucion[];
 }>;
 
+/** Los usos de depósito de los que se ofrece devolver (decisión del dueño pendiente, P5): cambiar de dónde se ofrece es cambiar ESTA línea (agregar «NORMAL» ofrece también los depósitos normales). */
+export const USOS_DE_DEPOSITO_PARA_DEVOLVER: readonly string[] = ["CUARENTENA", "RECHAZO"];
+
+/** Un depósito se ofrece en la hoja si está activo, es de la sucursal de trabajo y es de un uso de los que se devuelve. Una regla, un lugar. */
+export function seOfreceParaDevolver(
+  deposito: Readonly<{ activo: boolean; uso: string; sucursalId: string }>,
+  sucursalId: string,
+): boolean {
+  return (
+    deposito.activo &&
+    deposito.sucursalId === sucursalId &&
+    USOS_DE_DEPOSITO_PARA_DEVOLVER.includes(deposito.uso)
+  );
+}
+
 /** Las páginas de existencias que se recorren por depósito antes de dejar de pedir más (un depósito de rechazo con más de 50 × este número de productos es raro: lo que sobre no se ofrece). */
 const PAGINAS_POR_DEPOSITO = 20;
 
@@ -195,8 +210,7 @@ export async function hojaDeDevolver(
     if (!lista.ok) return fallo(lista.error);
     const depositos = [];
     for (const deposito of lista.valor) {
-      if (!deposito.activo || deposito.uso === "NORMAL" || deposito.sucursalId !== sucursalId)
-        continue;
+      if (!seOfreceParaDevolver(deposito, sucursalId)) continue;
       const productos = [];
       let despuesDe = undefined;
       for (let pagina = 0; pagina < PAGINAS_POR_DEPOSITO; pagina++) {

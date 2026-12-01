@@ -2,7 +2,7 @@ import type { DefinicionDeDato, Proposito } from "./tipos-de-datos";
 
 /**
  * Los datos de «Devoluciones al proveedor» (Compras N4) del registro de datos (ver `registro.ts`), en su propio archivo (una línea en el registro por módulo, sin pisar a los demás): los campos de la hoja
- * «Devolver al proveedor» y el motivo de «Anular devolución». Quién los pone: gerente y administrador (`devoluciones_a_proveedor.registrar` y `.anular`, DEC-0712, SUPUESTO a confirmar por el dueño). Qué es
+ * «Devolver al proveedor» y el motivo de «Anular devolución». Quién los pone: gerente y administrador (`devoluciones_a_proveedor.registrar` y `.anular`, DEC-0712, SUPUESTO (DEC-0712) a confirmar por el dueño). Qué es
  * válido lo decide el servidor al guardar (la pantalla no copia ninguna regla): la cantidad es la de todo el módulo (`decimal.ts`), el motivo de la devolución es un valor activo de la lista del sistema de
  * motivos de rechazo (`MOTIVOS_DE_RECHAZO`: lo comprueba la base, 0084) y el motivo de la anulación es el de toda anulación de compras (`registrar-compra.ts`).
  */

@@ -8,7 +8,7 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
  *
  * DIFERENCIAS CON LA CAPTURA (`compras-devolver-al-proveedor.png`) Y LA FICHA DE CONCEPTO (`conceptos/devolucion-al-proveedor.md`), cada una con su fundamento (lo decide el dueño, DDD:294):
  *  1. **Por producto y depósito, no por lote.** La devolución que ya está construida (migración 0084, `devolverAlProveedor`) es de un producto desde un depósito de cuarentena o rechazo; la salida de stock elige los
- *     lotes sola. La captura dice «Lote — · 24 unidades» con un solo producto: acá la hoja lista los productos que hay en el depósito («24 unidades») y la cantidad se escribe por producto. SUPUESTO a confirmar.
+ *     lotes sola. La captura dice «Lote — · 24 unidades» con un solo producto: acá la hoja lista los productos que hay en el depósito («24 unidades») y la cantidad se escribe por producto. SUPUESTO (DEC-COM-020) a confirmar.
  *  2. **El tope es el del control de existencia negativa de la empresa**, no un tope duro por lote: la pantalla muestra lo que hay y manda lo que se escribe; el servidor decide.
  *  3. **No crea una nota de crédito «A solicitar»** (decisión del dueño del 15/11/2026: devolver mercadería no devuelve dinero ni crea una nota; el código de dominio y la migración 0084 lo dicen). La ficha de concepto
  *     y la decisión CYN 119 decían lo contrario: el conflicto de documentos queda para el dueño.
@@ -48,7 +48,7 @@ export type FichaDeDevoluciones = Readonly<{
 
 const DE_LA_CAPTURA: FuenteDeTexto = {
   decidio:
-    "el dueño: textos de la captura y de `control.html` (aprobados el 09/11/2026) y, para los nuevos, aceptación del orquestador por delegación de textos (DDD:173), DEC-COM-020 (SUPUESTO a aceptar)",
+    "el dueño: textos de la captura y de `control.html` (aprobados el 09/11/2026) y, para los nuevos, aceptación del orquestador por delegación de textos (DDD:173), DEC-COM-020",
   donde:
     "Pedernal-docs 10-ux-ui/prototipos-gastronomia/capturas/compras-devolver-al-proveedor.png y control.html («Textos nuevos»); 11-especificaciones/conceptos/devolucion-al-proveedor.md; decisiones-del-dueno-2026-11.md filas 173 y 174",
 };
