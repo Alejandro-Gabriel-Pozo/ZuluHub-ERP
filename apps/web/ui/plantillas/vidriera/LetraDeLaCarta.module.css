@@ -1,0 +1,12 @@
+/*
+ * La letra de la carta: un solo tamaño base (18 px, en `rem` para que respete el que la persona ya configuró en su celular). Desde el 01/12/2026 no hay control «Letra» ni perilla `letra_base`
+ * (DEC-CAT-013). Todo lo de adentro mide en `em`, así que cambiar acá cambia toda la carta. Nunca hay un `px` fijo de tipografía (regla de lint).
+ */
+.base {
+  font-family: var(--tipo-familia-cuerpo);
+  font-size: 1.125rem;
+  line-height: 1.45;
+  color: var(--color-texto);
+  /* Una palabra larga se parte antes de salirse de la pantalla: nunca desplazamiento horizontal. */
+  overflow-wrap: anywhere;
+}

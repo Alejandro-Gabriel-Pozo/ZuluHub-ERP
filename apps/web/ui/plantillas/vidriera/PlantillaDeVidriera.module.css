@@ -63,28 +63,15 @@
   line-height: 1.45;
 }
 
-/* Letra y buscar. Antes de hidratar hay un hueco del mismo alto: no se mueve nada cuando llegan. */
+/* Buscar. Antes de hidratar hay un hueco del mismo alto: no se mueve nada cuando llegan. */
 .herramientas {
   display: flex;
   flex-direction: column;
   gap: var(--espacio-3);
-  min-height: 4.5rem;
+  min-height: 11rem;
   padding: var(--espacio-3) var(--espacio-4);
   border-bottom: var(--borde-grosor) solid var(--color-borde);
   background: var(--color-fondo);
-}
-
-.herramientas[data-busqueda="si"] {
-  min-height: 11rem;
-}
-
-/* Una carta del modelo Libro que cae a Lista suma «Ver como libro» al hidratar: su lugar ya está reservado (sin salto de diseño). */
-.herramientas[data-libro="si"] {
-  min-height: calc(4.5rem + var(--objetivo-minimo) + var(--espacio-3));
-}
-
-.herramientas[data-libro="si"][data-busqueda="si"] {
-  min-height: calc(11rem + var(--objetivo-minimo) + var(--espacio-3));
 }
 
 .vacio {

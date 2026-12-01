@@ -224,21 +224,6 @@
       "decision": "DEC-CAT-008"
     }
   },
-  "vidriera.letra.etiqueta": {
-    "porDefecto": "Letra"
-  },
-  "vidriera.letra.grupo": {
-    "porDefecto": "Tamaño de la letra"
-  },
-  "vidriera.letra.normal": {
-    "porDefecto": "Letra normal"
-  },
-  "vidriera.letra.grande": {
-    "porDefecto": "Letra grande"
-  },
-  "vidriera.letra.muy_grande": {
-    "porDefecto": "Letra muy grande"
-  },
   "vidriera.buscar.etiqueta": {
     "porDefecto": "Buscar en la carta"
   },
@@ -378,8 +363,8 @@
       "decision": "DEC-CAT-003"
     }
   },
-  "vidriera.libro.ver_como_lista": {
-    "porDefecto": "Ver como lista",
+  "vidriera.libro.menu": {
+    "porDefecto": "Menú",
     "usos": [
       {
         "como": "FUNCION",
@@ -388,11 +373,11 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-CAT-003"
+      "decision": "DEC-CAT-013"
     }
   },
-  "vidriera.libro.ver_como_libro": {
-    "porDefecto": "Ver como libro",
+  "vidriera.libro.red_instagram": {
+    "porDefecto": "Instagram",
     "usos": [
       {
         "como": "FUNCION",
@@ -401,7 +386,46 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-CAT-003"
+      "decision": "DEC-CAT-013"
+    }
+  },
+  "vidriera.libro.red_whatsapp": {
+    "porDefecto": "WhatsApp",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/vidriera/PlantillaLibro.tsx",
+        "nombre": "PlantillaLibro"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-013"
+    }
+  },
+  "vidriera.libro.red_ubicacion": {
+    "porDefecto": "Ubicación",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/vidriera/PlantillaLibro.tsx",
+        "nombre": "PlantillaLibro"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-013"
+    }
+  },
+  "vidriera.libro.red_facebook": {
+    "porDefecto": "Facebook",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/vidriera/PlantillaLibro.tsx",
+        "nombre": "PlantillaLibro"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-013"
     }
   },
   "catalogo.carta.mensaje_de_portada": {

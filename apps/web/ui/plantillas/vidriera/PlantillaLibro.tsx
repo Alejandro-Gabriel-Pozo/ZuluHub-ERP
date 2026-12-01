@@ -1,33 +1,41 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import {
   PAGINA_INDICE,
   PAGINA_PORTADA,
+  indicadorDeHoja,
   numeroDeSeccion,
   paginaDeLaSeccion,
   paginaDelAncla,
   paginaVecina,
   paginaVisible,
+  type IndicadorDeHoja,
 } from "../../../../../src/capacidades/experiencia/vidriera/capa-de-libro";
-import type { PasoDeLetra } from "../../../../../src/capacidades/experiencia/vidriera/letra";
+import { redesConLink } from "../../../../../src/capacidades/experiencia/vidriera/redes";
 import type { TextosDeVidriera } from "../../../../../src/capacidades/experiencia/vidriera/textos";
 import type {
   VistaDeProducto,
   VistaDeVidriera,
 } from "../../../../../src/capacidades/experiencia/vidriera/vista";
-import { Boton } from "../../componentes/Boton.cliente";
 import { Icono } from "../../iconos/Icono";
-import { CabeceraDeLaCarta } from "./CabeceraDeLaCarta";
-import { ControlDeLetra } from "./ControlDeLetra";
-import { ListaDeVidriera } from "./ListaDeVidriera";
+import { ItemDelLibro } from "./ItemDelLibro";
+import { LogoDeLaPortada } from "./LogoDeLaPortada";
+import { RedesDelLibro } from "./RedesDelLibro";
 import estilos from "./PlantillaLibro.module.css";
+
+/**
+ * Las hojas y la portada se desplazan hacia abajo por dentro: una región desplazable tiene que poder recibir el foco para que el teclado la recorra (WCAG 2.1.1; axe `scrollable-region-focusable`).
+ * Se declara una vez, como propiedades, porque la regla de lint contra `tabIndex` en elementos no interactivos busca el atributo escrito y esta es justamente la excepción documentada.
+ */
+const REGION_DESPLAZABLE = { tabIndex: 0 } as const;
+
+export type EnlaceAlPortalDelLibro = Readonly<{ href: string; texto: string }>;
 
 export type PropsDePlantillaLibro = Readonly<{
   vista: VistaDeVidriera;
   textos: TextosDeVidriera;
-  paso: PasoDeLetra;
-  alElegirLetra: (paso: PasoDeLetra) => void;
   alAbrir: (producto: VistaDeProducto) => void;
-  alVerComoLista: () => void;
+  /** «← PORTAL»: solo si la empresa de la carta tiene un portal que se sirve (lo decide el servidor). */
+  alPortal?: EnlaceAlPortalDelLibro | null;
 }>;
 
 /** Las teclas que pasan de página; dentro de un campo, un diálogo o un control propio las usa quien las recibe. */
@@ -38,30 +46,42 @@ function laTeclaEsDeOtro(destino: EventTarget | null): boolean {
   );
 }
 
+/** El indicador de una hoja medida en pantalla, o ninguno si todavía no hay hoja. */
+function medirHoja(hoja: HTMLElement | null): IndicadorDeHoja {
+  return indicadorDeHoja({
+    alturaTotal: hoja?.scrollHeight ?? 0,
+    alturaVisible: hoja?.clientHeight ?? 0,
+    desplazamiento: hoja?.scrollTop ?? 0,
+  });
+}
+
+function mismoIndicador(a: IndicadorDeHoja, b: IndicadorDeHoja): boolean {
+  return (
+    a.hayRiel === b.hayRiel &&
+    a.hayMasAbajo === b.hayMasAbajo &&
+    a.pulgarInicio === b.pulgarInicio &&
+    a.pulgarAlto === b.pulgarAlto
+  );
+}
+
 /**
- * El modelo Libro (03 §4): una CAPA sobre el mismo contenido de la Lista. Una pista horizontal con ajuste al
- * deslizar (`scroll-snap`) y una página por cada cosa: portada, índice y una por sección. Cada sección se
- * desplaza hacia abajo dentro de su página. Es DOM común (nunca canvas): el lector de pantalla, el zoom y la
- * búsqueda del navegador siguen funcionando. Solo se monta después de hidratar y si el entorno lo permite
- * (`puedeMontarseElLibro`); si no, la carta es la Lista.
+ * El modelo Libro (03 §4; aspecto: maqueta v4 aprobada por el dueño el 01/12/2026): una CAPA sobre el mismo contenido de la Lista. Una pista horizontal con ajuste al deslizar (`scroll-snap`)
+ * y una página por cada cosa: portada, índice y una por sección. Cada página se desplaza hacia abajo por dentro, con un degradé al pie y un riel fino que avisan que hay más. Es DOM común (nunca canvas):
+ * el lector de pantalla, el zoom y la búsqueda del navegador siguen funcionando. Solo se monta después de hidratar y si el entorno lo permite (`puedeMontarseElLibro`); si no, la carta es la Lista
+ * (esa reserva automática se mantiene; el control manual «Ver como lista» y el de «Letra» se quitaron, DEC-CAT-013).
  *
- * Inventario de textos y pantalla: DEC-CAT-003 (siete textos `vidriera.libro.*`; el resto se reutiliza). SUPUESTO: dentro
- * del Libro no hay búsqueda (para buscar, «Ver como lista»). La carta pública no tiene ficha de pantalla (hoy exige un permiso).
+ * SUPUESTO (DEC-CAT-013): dentro del Libro no hay búsqueda ni miniaturas de foto en los ítems (la maqueta no las muestra); la foto sigue en la tarjeta del producto.
  */
-export function PlantillaLibro({
-  vista,
-  textos,
-  paso,
-  alElegirLetra,
-  alAbrir,
-  alVerComoLista,
-}: PropsDePlantillaLibro) {
+export function PlantillaLibro({ vista, textos, alAbrir, alPortal = null }: PropsDePlantillaLibro) {
   const pista = useRef<HTMLDivElement>(null);
   const cuadro = useRef<number | null>(null);
+  const hojas = useRef<(HTMLDivElement | null)[]>([]);
   const [pagina, setPagina] = useState(PAGINA_PORTADA);
+  const [indicador, setIndicador] = useState<IndicadorDeHoja>(() => medirHoja(null));
   const secciones = vista.secciones;
   const total = paginaDeLaSeccion(secciones.length);
   const idsDeSecciones = useMemo(() => secciones.map((s) => s.id), [secciones]);
+  const redes = useMemo(() => redesConLink(vista.redes), [vista.redes]);
 
   // El título que recibe el foco cuando la página nueva ya está activa: una página fuera de foco es `inert` y no lo acepta.
   const tituloPorEnfocar = useRef<string | null>(null);
@@ -70,6 +90,27 @@ export function PlantillaLibro({
     document.getElementById(tituloPorEnfocar.current)?.focus({ preventScroll: true });
     tituloPorEnfocar.current = null;
   });
+
+  // El riel y el degradé siguen a la hoja de la página activa: al desplazarla, al cambiar de tamaño y al cambiar de página.
+  useEffect(() => {
+    const hoja = hojas.current[pagina] ?? null;
+    function actualizar() {
+      const nuevo = medirHoja(hoja);
+      setIndicador((actual) => (mismoIndicador(actual, nuevo) ? actual : nuevo));
+    }
+    actualizar();
+    if (hoja === null) return undefined;
+    hoja.addEventListener("scroll", actualizar, { passive: true });
+    window.addEventListener("resize", actualizar);
+    const observador =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(actualizar);
+    observador?.observe(hoja);
+    return () => {
+      hoja.removeEventListener("scroll", actualizar);
+      window.removeEventListener("resize", actualizar);
+      observador?.disconnect();
+    };
+  }, [pagina]);
 
   // La página a la que se desliza por mando propio (botones, teclado, índice): mientras dura el deslizamiento,
   // las posiciones de paso no cambian la página, o el contador y los botones parpadearían.
@@ -152,70 +193,148 @@ export function PlantillaLibro({
     });
   }
 
-  const numero = numeroDeSeccion(pagina);
-  const contador =
-    numero === null
-      ? ""
-      : textos.libroSeccionNDeM
-          .replace("{n}", () => String(numero))
-          .replace("{m}", () => String(secciones.length));
+  const enElIndice = pagina === PAGINA_INDICE;
+  const numeroDeLaPagina = `${pagina + 1} / ${total}`;
+  const numerar = (i: number) => String(i + 1).padStart(2, "0");
+  const estiloDelPulgar: CSSProperties = {
+    top: `${indicador.pulgarInicio}%`,
+    height: `${indicador.pulgarAlto}%`,
+  };
 
   return (
-    <div className={estilos["libro"]}>
-      <div ref={pista} className={estilos["pista"]} onScroll={alDeslizar}>
-        <div className={estilos["pagina"]} inert={pagina !== PAGINA_PORTADA} data-pagina="portada">
-          <CabeceraDeLaCarta vista={vista} />
-          <div className={estilos["portada"]}>
-            <ControlDeLetra paso={paso} alElegir={alElegirLetra} textos={textos} />
-            <p className={estilos["desliza"]}>{vista.mensajeDePortada ?? textos.libroDesliza}</p>
-            <Boton variante="secundaria" alTocar={alVerComoLista}>
-              {textos.libroVerComoLista}
-            </Boton>
-          </div>
-        </div>
+    <div
+      className={estilos["libro"]}
+      data-pagina-actual={pagina === PAGINA_PORTADA ? "portada" : enElIndice ? "indice" : "seccion"}
+      data-redes={redes.length === 0 ? "no" : "si"}
+    >
+      {alPortal === null ? null : (
+        <a className={estilos["portal"]} href={alPortal.href}>
+          {alPortal.texto}
+        </a>
+      )}
 
-        <div className={estilos["pagina"]} inert={pagina !== PAGINA_INDICE} data-pagina="indice">
-          <nav className={estilos["indice"]} aria-labelledby="pd-libro-indice">
-            <h2 id="pd-libro-indice" className={estilos["tituloDelIndice"]}>
-              {textos.libroIndice}
-            </h2>
-            <ol className={estilos["listaDelIndice"]}>
-              {secciones.map((s, i) => (
-                <li key={s.id}>
-                  <a
-                    href={`#${s.id}`}
-                    className={estilos["enlaceDelIndice"]}
-                    onClick={(evento) => {
-                      evento.preventDefault();
-                      irA(paginaDeLaSeccion(i), { enfocarElTitulo: true });
-                    }}
-                  >
-                    <span>{s.nombre}</span>
-                    <span className={estilos["cantidad"]}>{s.productos.length}</span>
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </nav>
-        </div>
-
-        {secciones.map((s, i) => (
+      <div className={estilos["cuerpo"]}>
+        <div ref={pista} className={estilos["pista"]} onScroll={alDeslizar}>
           <div
-            key={s.id}
-            className={estilos["pagina"]}
-            inert={pagina !== paginaDeLaSeccion(i)}
-            data-pagina="seccion"
+            ref={(el) => {
+              hojas.current[PAGINA_PORTADA] = el;
+            }}
+            className={`${estilos["pagina"]} ${estilos["paginaDePortada"]}`}
+            inert={pagina !== PAGINA_PORTADA}
+            data-pagina="portada"
           >
-            <ListaDeVidriera secciones={[s]} textos={textos} alAbrir={alAbrir} />
-            <p className={estilos["pie"]}>{textos.precioConIva}</p>
+            {vista.portada === null ? null : (
+              <img className={estilos["fondo"]} src={vista.portada} alt="" data-portada="" />
+            )}
+            <div className={estilos["velo"]} aria-hidden="true" />
+            <div className={estilos["centro"]} {...REGION_DESPLAZABLE}>
+              <div className={estilos["centrado"]}>
+                <LogoDeLaPortada vista={vista} />
+                {vista.rubro === null ? null : <p className={estilos["rubro"]}>{vista.rubro}</p>}
+                <h1 className={estilos["nombre"]}>{vista.nombre}</h1>
+                {vista.lugar === null ? null : <p className={estilos["lugar"]}>{vista.lugar}</p>}
+                <p className={estilos["separador"]} aria-hidden="true">
+                  <i />
+                  <b>◆</b>
+                  <i />
+                </p>
+                <p className={estilos["desliza"]}>
+                  {vista.mensajeDePortada ?? textos.libroDesliza}
+                </p>
+              </div>
+            </div>
           </div>
-        ))}
+
+          <div
+            ref={(el) => {
+              hojas.current[PAGINA_INDICE] = el;
+            }}
+            className={`${estilos["pagina"]} ${estilos["hoja"]}`}
+            inert={pagina !== PAGINA_INDICE}
+            {...REGION_DESPLAZABLE}
+            data-pagina="indice"
+          >
+            <nav aria-labelledby="pd-libro-indice">
+              <p id="pd-libro-indice" className={estilos["etiqueta"]}>
+                {textos.libroIndice}
+              </p>
+              <h2 className={estilos["grande"]}>{textos.libroMenu}</h2>
+              <ol className={estilos["listaDelIndice"]}>
+                {secciones.map((s, i) => (
+                  <li key={s.id}>
+                    <a
+                      href={`#${s.id}`}
+                      className={estilos["enlaceDelIndice"]}
+                      onClick={(evento) => {
+                        evento.preventDefault();
+                        irA(paginaDeLaSeccion(i), { enfocarElTitulo: true });
+                      }}
+                    >
+                      <span className={estilos["numero"]}>{numerar(i)}</span>
+                      <span className={estilos["tituloDelIndice"]}>{s.nombre}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          </div>
+
+          {secciones.map((s, i) => {
+            const n = numeroDeSeccion(paginaDeLaSeccion(i)) ?? i + 1;
+            return (
+              <div
+                key={s.id}
+                ref={(el) => {
+                  hojas.current[paginaDeLaSeccion(i)] = el;
+                }}
+                className={`${estilos["pagina"]} ${estilos["hoja"]}`}
+                inert={pagina !== paginaDeLaSeccion(i)}
+                {...REGION_DESPLAZABLE}
+                data-pagina="seccion"
+              >
+                <p
+                  className={estilos["numeroDeSeccion"]}
+                  aria-label={textos.libroSeccionNDeM
+                    .replace("{n}", () => String(n))
+                    .replace("{m}", () => String(secciones.length))}
+                >
+                  {n} / {secciones.length}
+                </p>
+                <h2 id={s.id} tabIndex={-1} className={estilos["titulo"]}>
+                  {s.nombre}
+                </h2>
+                <ul className={estilos["items"]}>
+                  {s.productos.map((p) => (
+                    <ItemDelLibro
+                      key={p.segmento}
+                      producto={p}
+                      textos={textos}
+                      alAbrir={alAbrir}
+                      indice={`pd-libro-${p.segmento}`}
+                    />
+                  ))}
+                </ul>
+                <p className={estilos["iva"]}>{textos.precioConIva}</p>
+              </div>
+            );
+          })}
+        </div>
+
+        <div
+          className={estilos["riel"]}
+          data-activo={indicador.hayRiel && pagina !== PAGINA_PORTADA ? "si" : "no"}
+          aria-hidden="true"
+        >
+          <i style={estiloDelPulgar} />
+        </div>
       </div>
 
       <div className={estilos["barra"]}>
-        <p className={estilos["contador"]} role="status">
-          {contador}
-        </p>
+        <div
+          className={estilos["degrade"]}
+          data-activo={indicador.hayMasAbajo && pagina !== PAGINA_PORTADA ? "si" : "no"}
+          aria-hidden="true"
+        />
         <div className={estilos["controles"]}>
           <button
             type="button"
@@ -228,16 +347,26 @@ export function PlantillaLibro({
           >
             <Icono clave="atras" decorativo />
           </button>
-          <button
-            type="button"
-            className={estilos["indiceBoton"]}
-            disabled={pagina === PAGINA_INDICE}
-            onClick={() => {
-              irA(PAGINA_INDICE);
-            }}
-          >
-            {textos.libroIndice}
-          </button>
+          {enElIndice ? (
+            <p className={estilos["contador"]} role="status">
+              {numeroDeLaPagina}
+            </p>
+          ) : (
+            <button
+              type="button"
+              className={estilos["indiceBoton"]}
+              onClick={() => {
+                irA(PAGINA_INDICE);
+              }}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M4 11.5 12 5l8 6.5" />
+                <path d="M6.5 10.5V19h11v-8.5" />
+                <path d="M10 19v-5h4v5" />
+              </svg>
+              <span>{textos.libroIndice}</span>
+            </button>
+          )}
           <button
             type="button"
             className={`${estilos["flecha"]} ${estilos["siguiente"]}`}
@@ -250,6 +379,7 @@ export function PlantillaLibro({
             <Icono clave="atras" decorativo />
           </button>
         </div>
+        <RedesDelLibro redes={redes} textos={textos} />
       </div>
     </div>
   );

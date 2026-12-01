@@ -98,7 +98,6 @@ describe("armarVistaDeVidriera: la cafetería", () => {
     expect(v.lugar).toBeNull();
     expect(v.secciones.map((s) => s.nombre)).toEqual(CAFETERIA.secciones.map((s) => s.nombre));
     expect(v.totalDeProductos).toBe(60);
-    expect(v.letraBase).toBe("NORMAL");
   });
 
   it("rubro y lugar nulos pasan como nulos (la pantalla no pinta esa línea) y el mensaje de la portada viaja siempre, tal cual", () => {
@@ -152,10 +151,21 @@ describe("armarVistaDeVidriera: la cafetería", () => {
     expect(varias?.precioEnLista).toBe("desde Chico $ 2.000");
   });
 
-  it("la letra base de la carta pasa tal cual", () => {
-    expect(
-      armarVistaDeVidriera({ ...publicada(CAFETERIA), letraBase: "GRANDE" }, "/x").letraBase,
-    ).toBe("GRANDE");
+  it("la vista ya no lleva la letra base de la carta (decisión del dueño, 01/12/2026: sin control de letra)", () => {
+    expect(Object.keys(armarVistaDeVidriera(publicada(CAFETERIA), "/x"))).not.toContain(
+      "letraBase",
+    );
+  });
+
+  it("portada y redes salen vacías hasta que la lectura de la base las trae: nulos, nunca un texto inventado", () => {
+    const vista = armarVistaDeVidriera(publicada(CAFETERIA), "/x");
+    expect(vista.portada).toBeNull();
+    expect(vista.redes).toEqual({
+      instagram: null,
+      whatsapp: null,
+      ubicacion: null,
+      facebook: null,
+    });
   });
 
   it("las secciones llevan un ancla con el slug del nombre", () => {

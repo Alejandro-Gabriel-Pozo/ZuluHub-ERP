@@ -11,7 +11,6 @@ import { modeloEfectivo, type ModeloDeVidriera } from "./modelos";
 import { rutaDelLogoServido } from "./logo-publico";
 import { temaDeLaCarta, type TemaDeLaCarta } from "./tema-de-la-carta";
 import { unirConO } from "./unir-con-o";
-import type { LetraBase } from "./letra";
 import { listaDePreciosDelProducto, type GrupoDePrecios, type ListaDePrecios } from "./precios";
 
 /**
@@ -75,6 +74,22 @@ export type VistaDeIdentidad = Readonly<{
   logo: string | null;
 }>;
 
+/** Los links a las redes de la carta, ya validados y armados (`https://…`); `null` si la carta no cargó esa red. */
+export type VistaDeRedes = Readonly<{
+  instagram: string | null;
+  whatsapp: string | null;
+  ubicacion: string | null;
+  facebook: string | null;
+}>;
+
+/** Sin redes cargadas: el valor con el que sale toda vista hasta que la lectura de la base las trae. */
+const SIN_REDES: VistaDeRedes = {
+  instagram: null,
+  whatsapp: null,
+  ubicacion: null,
+  facebook: null,
+};
+
 export type VistaDeVidriera = Readonly<{
   /** El modelo con el que se dibuja HOY esta visita (`modeloEfectivo`): el elegido solo si su perilla está encendida y el pedido no pide ahorrar datos; si no, Lista. */
   modelo: ModeloDeVidriera;
@@ -83,7 +98,13 @@ export type VistaDeVidriera = Readonly<{
   lugar: string | null;
   /** La tercera línea de la portada; `null` si no hay (la pantalla decide si la muestra). */
   mensajeDePortada: string | null;
-  letraBase: LetraBase;
+  /**
+   * La imagen de la portada del Libro: una dirección PROPIA de la carta (la CSP solo deja imágenes propias, igual que `identidad.logo`), o `null` si no cargó una (la portada
+   * se ve sobre el fondo liso). Decisión del dueño, 01/12/2026 (maqueta v4 del Libro).
+   */
+  portada: string | null;
+  /** Los íconos de la barra del Libro: cada uno solo si hay link. */
+  redes: VistaDeRedes;
   identidad: VistaDeIdentidad;
   /** La dirección de la carta, para volver a ella desde un producto. */
   hrefDeLaVidriera: string;
@@ -254,7 +275,8 @@ export function armarVistaDeVidriera(
     rubro: vidriera.rubro,
     lugar: vidriera.lugar,
     mensajeDePortada: vidriera.mensajeDePortada,
-    letraBase: vidriera.letraBase,
+    portada: null,
+    redes: SIN_REDES,
     identidad: identidadParaLaVista(vidriera, rutaPublica),
     hrefDeLaVidriera: rutaPublica === "" ? "/" : rutaPublica,
     secciones,

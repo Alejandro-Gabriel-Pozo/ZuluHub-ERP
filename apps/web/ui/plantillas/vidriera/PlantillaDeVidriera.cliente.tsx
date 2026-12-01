@@ -13,20 +13,20 @@ import type {
 } from "../../../../../src/capacidades/experiencia/vidriera/vista";
 import { Boton } from "../../componentes/Boton.cliente";
 import { BuscarEnVidriera } from "./BuscarEnVidriera";
-import { ControlDeLetra } from "./ControlDeLetra";
-import escala from "./EscalaDeLetra.module.css";
+import { CLASE_DE_LETRA_DE_LA_CARTA } from "./LetraDeLaCarta";
 import { CabeceraDeLaCarta } from "./CabeceraDeLaCarta";
 import { atributosDeLaCara } from "./IdentidadDeLaCarta";
 import { BotonFlotanteDeSecciones, IndiceDeSecciones } from "./IndiceDeSecciones";
 import { ListaDeVidriera } from "./ListaDeVidriera";
 import estilos from "./PlantillaDeVidriera.module.css";
-import { PlantillaLibro } from "./PlantillaLibro";
+import { PlantillaLibro, type EnlaceAlPortalDelLibro } from "./PlantillaLibro";
 import { TarjetaDeProducto } from "./TarjetaDeProducto";
-import { usePasoDeLetra } from "./usePasoDeLetra";
 
 export type PropsDePlantillaDeVidriera = Readonly<{
   vista: VistaDeVidriera;
   textos: TextosDeVidriera;
+  /** «← PORTAL» dentro del Libro (la Lista lo recibe de la página): solo si la empresa tiene un portal que se sirve. */
+  alPortal?: EnlaceAlPortalDelLibro | null;
 }>;
 
 const nadie = () => () => {};
@@ -64,15 +64,19 @@ function segmentoGuardado(estado: unknown): string | null {
 }
 
 /**
- * La plantilla de la carta (capa 5, modelo Lista): cabecera, herramientas («Letra» y «Buscar»), índice, la
+ * La plantilla de la carta (capa 5, modelo Lista): cabecera, herramientas («Buscar»), índice, la
  * lista de secciones, el botón flotante «Secciones» y la tarjeta del producto. Todo el HTML sale del servidor
  * y se lee sin JavaScript; con él, el toque abre la tarjeta sin perder el lugar (la dirección del producto
- * entra al historial y «Atrás» la cierra), se filtra con la búsqueda y la letra se puede agrandar.
+ * entra al historial y «Atrás» la cierra) y se filtra con la búsqueda.
  *
- * La letra parte de `letra_base` de la carta y el paso de «Letra» se suma encima (D10).
+ * La letra es una sola (DEC-CAT-013, dueño 01/12/2026: se quitaron el control «Letra» y la perilla `letra_base`). Si el modelo es Libro, el navegador lo monta
+ * solo cuando el entorno lo permite; si no (ahorro de datos, red lenta, movimiento reducido), la carta se queda en Lista: esa reserva es automática y no hay control manual.
  */
-export function PlantillaDeVidriera({ vista, textos }: PropsDePlantillaDeVidriera) {
-  const [paso, cambiarPaso] = usePasoDeLetra();
+export function PlantillaDeVidriera({
+  vista,
+  textos,
+  alPortal = null,
+}: PropsDePlantillaDeVidriera) {
   const hidratada = useHidratada();
   const [consulta, setConsulta] = useState("");
   const [abierto, setAbierto] = useState<string | null>(null);
@@ -82,11 +86,7 @@ export function PlantillaDeVidriera({ vista, textos }: PropsDePlantillaDeVidrier
     () =>
       vista.modelo === "LIBRO" && typeof window !== "undefined" && medirSiPuedeMontarseElLibro(),
   );
-  // Lo que eligió quien mira con «Ver como lista» / «Ver como libro»; no se guarda: cada visita parte de cero.
-  const [eleccion, setEleccion] = useState<"LIBRO" | "LISTA" | null>(null);
-  const esDeLibro = vista.modelo === "LIBRO";
-  const enLibro =
-    esDeLibro && hidratada && (eleccion ?? (libroPosible ? "LIBRO" : "LISTA")) === "LIBRO";
+  const enLibro = vista.modelo === "LIBRO" && hidratada && libroPosible;
 
   const productos = useMemo(
     () => new Map(vista.secciones.flatMap((s) => s.productos).map((p) => [p.segmento, p])),
@@ -131,54 +131,26 @@ export function PlantillaDeVidriera({ vista, textos }: PropsDePlantillaDeVidrier
 
   return (
     <main
-      className={[escala["escala"], estilos["raiz"]].join(" ")}
-      data-letra-base={vista.letraBase}
-      data-letra={paso}
+      className={[CLASE_DE_LETRA_DE_LA_CARTA, estilos["raiz"]].join(" ")}
       {...atributosDeLaCara(vista.identidad)}
     >
       {enLibro ? (
-        <PlantillaLibro
-          vista={vista}
-          textos={textos}
-          paso={paso}
-          alElegirLetra={cambiarPaso}
-          alAbrir={abrir}
-          alVerComoLista={() => {
-            setEleccion("LISTA");
-          }}
-        />
+        <PlantillaLibro vista={vista} textos={textos} alAbrir={abrir} alPortal={alPortal} />
       ) : (
         <>
           <CabeceraDeLaCarta vista={vista} />
-          <div
-            className={estilos["herramientas"]}
-            data-busqueda={conBusqueda ? "si" : "no"}
-            data-libro={esDeLibro ? "si" : undefined}
-          >
-            {hidratada ? (
-              <>
-                <ControlDeLetra paso={paso} alElegir={cambiarPaso} textos={textos} />
-                {esDeLibro ? (
-                  <Boton
-                    variante="secundaria"
-                    alTocar={() => {
-                      setEleccion("LIBRO");
-                    }}
-                  >
-                    {textos.libroVerComoLibro}
-                  </Boton>
-                ) : null}
-                {conBusqueda ? (
-                  <BuscarEnVidriera
-                    consulta={consulta}
-                    alCambiar={setConsulta}
-                    anuncio={anuncio}
-                    textos={textos}
-                  />
-                ) : null}
-              </>
-            ) : null}
-          </div>
+          {conBusqueda ? (
+            <div className={estilos["herramientas"]}>
+              {hidratada ? (
+                <BuscarEnVidriera
+                  consulta={consulta}
+                  alCambiar={setConsulta}
+                  anuncio={anuncio}
+                  textos={textos}
+                />
+              ) : null}
+            </div>
+          ) : null}
 
           {filtrado.secciones.length === 0 ? null : (
             <IndiceDeSecciones secciones={filtrado.secciones} textos={textos} />

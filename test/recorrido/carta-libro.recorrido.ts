@@ -9,9 +9,9 @@ import { armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 /**
  * EL LIBRO DE LA CARTA (L1+L2a), de punta a punta en la app REAL construida y en Chromium: con la perilla `vidriera_modelo_libro`
  * ENCENDIDA y la carta guardada como Libro, el HTML del servidor sigue siendo la Lista (se lee sin JavaScript) y, ya hidratada, la
- * página se vuelve libro (portada, índice, una página por sección, contador único). Con movimiento reducido o con el script tardío
- * (más de 2,5 s) se queda en Lista, sin que nada se mueva, y «Ver como libro» la pasa a libro. Lo que no cambia (perilla apagada =
- * Lista de hoy) lo prueba `carta-modelo-de-la-carta.recorrido.ts`.
+ * página se vuelve libro (portada, índice numerado, una página por sección). Con movimiento reducido o con el script tardío
+ * (más de 2,5 s) se queda en Lista, sin que nada se mueva y sin botones para cambiar (el dueño quitó «Letra» y «Ver como lista» el 01/12/2026, DEC-CAT-013).
+ * Lo que no cambia (perilla apagada = Lista de hoy) lo prueba `carta-modelo-de-la-carta.recorrido.ts`.
  */
 const base = inject("baseDePruebas");
 const HOST_COMPARTIDO = "carta.libro.localhost";
@@ -106,23 +106,26 @@ describe.skipIf(base === null)("recorrido del Libro de la carta", () => {
     await ctx.close();
   });
 
-  it("hidratada, la carta se vuelve libro: portada, índice y secciones con contador único, teclado y #slug", async () => {
+  it("hidratada, la carta se vuelve libro: portada, índice numerado y secciones, con teclado, #slug, sin controles manuales y sin guardar nada", async () => {
     const ctx = await contexto();
     const pagina = await ctx.newPage();
     await pagina.goto(direccion());
     await pagina.getByText("Desliza para ver el menú").waitFor();
-    const contador = pagina.getByRole("status");
-    expect(await contador.textContent()).toBe("");
+    await pagina.locator('[data-pagina-actual="portada"]').waitFor();
+    // La maqueta v4: nada de «Letra» ni de «Ver como lista»; las flechas y el botón ÍNDICE están.
+    expect(await pagina.getByRole("button", { name: /^Letra|Ver como/ }).count()).toBe(0);
+    expect(await pagina.getByRole("button", { name: "Anterior" }).isDisabled()).toBe(true);
     await pagina.getByRole("button", { name: "Siguiente" }).click();
-    await pagina.getByRole("heading", { name: "Índice" }).waitFor();
-    await pagina.getByRole("link", { name: /^Platos/ }).click();
-    await pagina.getByRole("status").filter({ hasText: "Sección 2 de 3" }).waitFor();
+    await pagina.getByRole("heading", { name: "Menú" }).waitFor();
+    expect(await pagina.getByRole("status").textContent()).toBe("2 / 5");
+    await pagina.getByRole("link", { name: /^02 Platos/ }).click();
+    await pagina.getByLabel("Sección 2 de 3").waitFor();
     await pagina.locator("#platos:focus").waitFor();
     await pagina.keyboard.press("ArrowRight");
-    await pagina.getByRole("status").filter({ hasText: "Sección 3 de 3" }).waitFor();
+    await pagina.getByLabel("Sección 3 de 3").waitFor();
     expect(await pagina.getByRole("button", { name: "Siguiente" }).isDisabled()).toBe(true);
     await pagina.keyboard.press("ArrowLeft");
-    await pagina.getByRole("status").filter({ hasText: "Sección 2 de 3" }).waitFor();
+    await pagina.getByLabel("Sección 2 de 3").waitFor();
     // La sección de otra página no se puede tocar ni enfocar (la página fuera de foco es inerte).
     const paginas = pagina.locator('[data-pagina="seccion"]');
     expect(await paginas.nth(1).getAttribute("inert")).toBeNull();
@@ -130,25 +133,35 @@ describe.skipIf(base === null)("recorrido del Libro de la carta", () => {
     // Un enlace directo con `#postres` abre esa sección y deja el foco en su título.
     await pagina.goto(`${direccion()}#postres`);
     await pagina.reload();
-    await pagina.getByRole("status").filter({ hasText: "Sección 3 de 3" }).waitFor();
-    // «Ver como lista» vuelve a la Lista y «Ver como libro» al libro; nada queda guardado.
-    await pagina.getByRole("button", { name: "Siguiente" }).waitFor({ state: "visible" });
-    for (let i = 0; i < 4; i += 1) await pagina.keyboard.press("ArrowLeft");
-    await pagina.getByRole("button", { name: "Ver como lista" }).click();
-    await pagina.getByRole("button", { name: "Ver como libro" }).waitFor();
-    expect(await pagina.getByRole("button", { name: "Anterior" }).count()).toBe(0);
-    await pagina.getByRole("button", { name: "Ver como libro" }).click();
-    await pagina.getByText("Desliza para ver el menú").waitFor();
+    await pagina.getByLabel("Sección 3 de 3").waitFor();
+    await pagina.locator("#postres:focus").waitFor();
     expect(await pagina.evaluate("window.localStorage.length + document.cookie.length")).toBe(0);
     await ctx.close();
   });
 
-  it("con movimiento reducido se queda en Lista y ofrece «Ver como libro»", async () => {
+  it("sin redes cargadas no hay fila de íconos y en ninguna página hay desplazamiento horizontal", async () => {
+    const ctx = await contexto();
+    const pagina = await ctx.newPage();
+    await pagina.goto(direccion());
+    await pagina.getByText("Desliza para ver el menú").waitFor();
+    expect(await pagina.locator('[data-redes="no"]').count()).toBe(1);
+    expect(await pagina.evaluate("document.documentElement.scrollWidth <= window.innerWidth")).toBe(
+      true,
+    );
+    await ctx.close();
+  });
+
+  it("con movimiento reducido se queda en Lista, sin ningún botón para cambiar", async () => {
     const ctx = await contexto({ reducedMotion: "reduce" });
     const pagina = await ctx.newPage();
     await pagina.goto(direccion());
-    await pagina.getByRole("button", { name: "Ver como libro" }).waitFor();
+    await pagina.getByText("Milanesa a la napolitana").first().waitFor();
+    // Se espera a que la página termine de cargar sus scripts: si el Libro se fuera a montar, ya lo habría hecho.
+    await pagina.waitForLoadState("load");
+    await pagina.waitForTimeout(1500);
     expect(await pagina.getByRole("button", { name: "Anterior" }).count()).toBe(0);
+    expect(await pagina.getByRole("button", { name: /Ver como/ }).count()).toBe(0);
+    expect(await pagina.locator("[data-pagina-actual]").count()).toBe(0);
     expect(await pagina.getByText("Milanesa a la napolitana").first().isVisible()).toBe(true);
     await ctx.close();
   });
@@ -168,8 +181,11 @@ describe.skipIf(base === null)("recorrido del Libro de la carta", () => {
     const pagina = await ctx.newPage();
     await pagina.goto(direccion(), { waitUntil: "commit" });
     await pagina.getByText("Milanesa a la napolitana").first().waitFor();
-    await pagina.getByRole("button", { name: "Ver como libro" }).waitFor({ timeout: 20_000 });
+    // Los scripts llegan después de los 2,5 s: se espera a que corran y a que la página termine de hidratar.
+    await pagina.waitForLoadState("load", { timeout: 30_000 });
+    await pagina.waitForTimeout(2000);
     expect(await pagina.getByRole("button", { name: "Anterior" }).count()).toBe(0);
+    expect(await pagina.locator("[data-pagina-actual]").count()).toBe(0);
     expect(await pagina.evaluate("window.__cls")).toBe(0);
     await ctx.close();
   });
