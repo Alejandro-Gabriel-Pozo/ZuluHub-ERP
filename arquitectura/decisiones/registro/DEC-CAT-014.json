@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-014",
+  "fecha": "2026-12-01",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "El link de una imagen de Cloudinary puede tener puntos dentro del nombre, por ejemplo la hora 12.05.40.",
+  "que_cambia": "Se aceptan puntos dentro del nombre de la imagen y de sus carpetas; nunca al principio ni al final de un tramo, ni dos seguidos. Lo demás sigue igual (cuenta, versión, extensión y largo). La base lo copia con la migración 0121, reversible.",
+  "donde": "src/capacidades/activos/direccion-externa.ts (esIdPublico); migraciones/0121_punto_en_el_id_de_imagen.sql; chat del dueño, 01/12/2026"
+}

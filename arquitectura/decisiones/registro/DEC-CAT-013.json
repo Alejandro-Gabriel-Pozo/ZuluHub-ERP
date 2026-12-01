@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-013",
+  "fecha": "2026-12-01",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "En «Portal» → Aspecto, «Línea sobre el título» pasa a llamarse «Nombre de la empresa» y «Título» pasa a «Texto debajo del nombre».",
+  "que_cambia": "Solo cambian las etiquetas de esos dos campos (lo que se muestra arriba, p. ej. «Hoteles del Neuquén», y el texto de abajo, p. ej. «Hace clic en la hostería»). Los datos y su comportamiento no cambian.",
+  "donde": "src/capacidades/vocabulario/textos-del-portal.ts (portal.linea y portal.tit); chat del dueño, 01/12/2026"
+}

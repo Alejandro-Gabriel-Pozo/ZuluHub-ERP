@@ -88,10 +88,10 @@ describe("armarElPortal", () => {
     });
     expect(f.aspecto).toBe("Aspecto");
     expect(f.linea).toEqual({
-      etiqueta: "Línea sobre el título",
+      etiqueta: "Nombre de la empresa",
       valorInicial: "Nuestros locales",
     });
-    expect(f.titulo).toEqual({ etiqueta: "Título", valorInicial: "Elegí dónde ir" });
+    expect(f.titulo).toEqual({ etiqueta: "Texto debajo del nombre", valorInicial: "Elegí dónde ir" });
     expect(f.guardar).toBe("Guardar");
     expect(f.logo).toEqual({
       etiqueta: "Logo",

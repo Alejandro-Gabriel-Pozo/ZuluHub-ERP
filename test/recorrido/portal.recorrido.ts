@@ -54,10 +54,10 @@ describe.skipIf(base === null)("recorrido del portal de la empresa", () => {
       // Las entradas del área cuelgan de un desplegable: el clic va directo al enlace, que es lo que haría el toque.
       await entrada.dispatchEvent("click");
       await pagina.waitForURL(/\/catalogo\/portal$/);
-      await pagina.getByLabel("Línea sobre el título").waitFor();
+      await pagina.getByLabel("Nombre de la empresa").waitFor();
 
-      await pagina.getByLabel("Línea sobre el título").fill("Nuestros locales");
-      await pagina.getByLabel("Título", { exact: true }).fill("Elegí dónde ir");
+      await pagina.getByLabel("Nombre de la empresa").fill("Nuestros locales");
+      await pagina.getByLabel("Texto debajo del nombre", { exact: true }).fill("Elegí dónde ir");
       await pagina.getByLabel("Encabezado").selectOption({ label: "Azul" });
       await pagina.getByLabel("Dirección del logo").fill(LOGO);
       await pagina.getByRole("button", { name: "Quitar" }).first().click();
@@ -79,11 +79,11 @@ describe.skipIf(base === null)("recorrido del portal de la empresa", () => {
         .toBe(1);
 
       await pagina.reload();
-      await pagina.getByLabel("Línea sobre el título").waitFor();
-      expect(await pagina.getByLabel("Línea sobre el título").inputValue()).toBe(
+      await pagina.getByLabel("Nombre de la empresa").waitFor();
+      expect(await pagina.getByLabel("Nombre de la empresa").inputValue()).toBe(
         "Nuestros locales",
       );
-      expect(await pagina.getByLabel("Título", { exact: true }).inputValue()).toBe(
+      expect(await pagina.getByLabel("Texto debajo del nombre", { exact: true }).inputValue()).toBe(
         "Elegí dónde ir",
       );
       expect(await pagina.getByLabel("Dirección de la imagen").inputValue()).toBe(IMAGEN);

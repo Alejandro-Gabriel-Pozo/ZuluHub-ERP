@@ -131,12 +131,19 @@ function esVersion(version: unknown): boolean {
   );
 }
 
-/** Tramos separados por `/`, cada uno no vacío y de `[A-Za-z0-9_-]`: sin `..`, sin `%`, sin `.`. */
+/**
+ * Tramos separados por `/`; cada tramo, uno o más grupos no vacíos de `[A-Za-z0-9_-]` separados por UN solo `.` (decisión del dueño, 01/12/2026: `…_at_12.05.40_…`). Nunca un punto al principio o al final
+ * de un tramo, nunca `..`, nunca `%` ni barra invertida. La base copia la misma regla en `imagen_externa_valida` (0121) y una prueba compara las dos.
+ */
 function esIdPublico(id: unknown): boolean {
   return (
     typeof id === "string" &&
     id.length <= CLOUDINARY.largoMaximoDelId &&
-    id.split("/").every((tramo) => tramo.length >= 1 && formadoPor(tramo, ALFANUMERICOS))
+    id
+      .split("/")
+      .every((tramo) =>
+        tramo.split(".").every((grupo) => grupo.length >= 1 && formadoPor(grupo, ALFANUMERICOS)),
+      )
   );
 }
 

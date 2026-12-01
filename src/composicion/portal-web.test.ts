@@ -217,7 +217,7 @@ describe("guardarElPortal", () => {
   it("lo malformado es el genérico y no llega al caso de uso", async () => {
     const { d, llamadas } = montar();
     expect(await guardarElPortal(d, contexto, { ...pedido, variante: "Z" })).toEqual(GENERICO);
-    expect(await guardarElPortal(d, contexto)).toEqual(GENERICO);
+    expect(await guardarElPortal(d, contexto, null)).toEqual(GENERICO);
     expect(llamadas).toEqual([]);
   });
 
