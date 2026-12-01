@@ -96,6 +96,12 @@ describe.skipIf(base === null)("recorrido del portal público", () => {
     );
     await enlace.click();
     await pagina.waitForURL(new RegExp(`/${codigoDeLaCarta}$`));
+    // Desde la carta, la flecha vuelve al portal (solo hay flecha si la empresa tiene un portal que se sirve).
+    const volver = pagina.getByRole("link", { name: "← PORTAL" });
+    expect(await volver.getAttribute("href")).toBe(`/portal/${codigoDelPortal}`);
+    await volver.click();
+    await pagina.waitForURL(new RegExp(`/portal/${codigoDelPortal}$`));
+    expect(await pagina.getByRole("heading", { level: 1 }).textContent()).toBe("Elegí dónde ir");
     expect(avisos).toEqual([]);
     await contexto.close();
   });

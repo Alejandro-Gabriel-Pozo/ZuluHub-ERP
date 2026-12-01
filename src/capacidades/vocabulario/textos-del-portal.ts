@@ -83,7 +83,7 @@ export const TEXTOS_DEL_PORTAL = {
       {
         como: "FUNCION",
         archivo: "apps/web/servidor/portal-publico.ts",
-        nombre: "portalParaLaPantalla",
+        nombre: "enlaceAlPortalDeLaCarta",
       },
     ],
     fuente: FUENTE,

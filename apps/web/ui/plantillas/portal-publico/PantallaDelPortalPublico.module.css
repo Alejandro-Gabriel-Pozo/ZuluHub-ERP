@@ -118,3 +118,16 @@
 .telefono {
   color: var(--color-texto-suave);
 }
+
+.volver {
+  padding: var(--espacio-2) var(--espacio-4);
+}
+
+.enlaceDeVuelta {
+  display: inline-block;
+  min-height: 2.75rem;
+  line-height: 2.75rem;
+  color: var(--color-texto);
+  font-size: var(--tipo-tamano-chico);
+  letter-spacing: 0.08em;
+}

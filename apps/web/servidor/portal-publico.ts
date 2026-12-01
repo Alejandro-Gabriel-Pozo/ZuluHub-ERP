@@ -18,11 +18,7 @@ import { web } from "./composicion";
 /** Hasta que las imágenes se sirvan desde nuestra dirección (la CSP no deja las de otro sitio), el portal sale sin imagen ni fotos: queda el listado. */
 const SIN_IMAGENES: RutasDeImagenDelPortal = { imagen: null, foto: () => null };
 
-export type PortalParaElComensal = Readonly<{
-  vista: VistaDelPortal;
-  /** El texto del enlace de vuelta desde una carta («← PORTAL»), ya resuelto. */
-  volver: string;
-}>;
+export type PortalParaElComensal = Readonly<{ vista: VistaDelPortal }>;
 
 /** El portal listo para pintar, o `null` si no se sirve (código inexistente, de otra marca o de otra empresa en un host dedicado, plan que no lo deja, empresa que no opera: la misma respuesta para todo). */
 export async function portalParaLaPantalla(
@@ -42,18 +38,20 @@ export async function portalParaLaPantalla(
       },
       SIN_IMAGENES,
     ),
-    volver: texto({}, "portal.volver"),
   };
 }
 
+export type EnlaceAlPortal = Readonly<{ href: string; texto: string }>;
+
 /**
- * El camino del portal de la empresa de UNA carta, para el enlace «← PORTAL», o `null` si la carta no tiene portal que se sirva (sin portal servible no hay flecha). El camino del portal en la
- * dirección pública es `/portal/<código>` (la puerta lo reescribe dentro de la carta).
+ * El enlace «← PORTAL» de UNA carta, o `null` si la carta no tiene portal que se sirva (sin portal servible no hay flecha). El camino del portal en la dirección pública es `/portal/<código>` (la
+ * puerta lo reescribe dentro de la carta). `puerta` es la resuelta para el host del pedido, nunca un dato del cliente.
  */
-export async function hrefDelPortalDeLaCarta(
+export async function enlaceAlPortalDeLaCarta(
   puerta: AlcanceDelHost,
   codigoDeCarta: string,
-): Promise<string | null> {
+): Promise<EnlaceAlPortal | null> {
   const codigo = await web.portalPublico().codigoDelPortalDeLaCarta(puerta, codigoDeCarta);
-  return codigo === null ? null : `/portal/${encodeURIComponent(codigo)}`;
+  if (codigo === null) return null;
+  return { href: `/portal/${encodeURIComponent(codigo)}`, texto: texto({}, "portal.volver") };
 }
