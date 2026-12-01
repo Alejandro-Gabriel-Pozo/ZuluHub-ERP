@@ -12,6 +12,7 @@
  * configuración de GitHub (la protección de `main` vive fuera del repo; la vigila G4).
  */
 const { CODIGOS_DE_FALLA } = require("./codigos.cjs");
+const { aceptaBorrador } = require("./condicion-de-borrador.cjs");
 
 /** Códigos con los que estos verificadores fallan (distintos de los del guardián). Lista cerrada. */
 const CODIGOS_DE_MECANISMO = Object.freeze([
@@ -51,7 +52,6 @@ const CODIGOS_DE_MECANISMO = Object.freeze([
   "matriz-mutacion-sin-aplicador",
   "matriz-aplicador-huerfano",
 ]);
-
 const ARCHIVO_DE_PACKAGE_JSON = "package.json";
 const ARCHIVO_DE_CI = ".github/workflows/ci.yml";
 const ARCHIVO_DE_VITEST = "vitest.config.ts";
@@ -240,13 +240,6 @@ const corre = (linea) => CORRE_EL_GUARDIAN.test(linea) || CORRE_LAS_PRUEBAS.test
 const COMANDO_TOLERANTE =
   /(?:npm run (?:arquitectura|guardian|gate)\b|npm test\b|guardian\.cjs).*(?:\|\|\s*(?:(?:true|exit\s+0)\b|:(?!\w))|;\s*true\b)/;
 const CONDICION_FALSA = /^(?:\$\{\{\s*)?(?:false|0|''|"")(?:\s*\}\})?$/;
-/**
- * LA ÚNICA condición de trabajo que se acepta en un trabajo obligatorio (dueño, 01/12/2026, «Si»): un pull request en BORRADOR no corre las pruebas pesadas. Vale SOLO si el Gate recibe
- * `BORRADOR` (`evaluar-gate.cjs` falla mientras el pull request sea borrador): sin eso, un borrador con las pruebas saltadas quedaría verde. Cualquier otra condición sigue siendo `ci-job-condicionado`.
- */
-const CONDICION_DE_BORRADOR = "github.event.pull_request.draft != true";
-const GATE_RECIBE_EL_BORRADOR =
-  /^\s*BORRADOR:\s*\$\{\{\s*github\.event\.pull_request\.draft\s*\}\}\s*$/;
 
 /**
  * Los pasos de `steps:` de un trabajo con su texto sin comentarios: `{ lineas: [{ indice, texto }] }`.
@@ -497,14 +490,7 @@ function verificarWorkflowDeCi(textoCi) {
               "Sacá la condición o ponela en una expresión que dependa del evento.",
             ),
           );
-        } else if (
-          !esGate &&
-          /^ {4}if:/.test(linea) &&
-          !(
-            valor === CONDICION_DE_BORRADOR &&
-            gate.lineas.some((l) => GATE_RECIBE_EL_BORRADOR.test(sinComentario(l)))
-          )
-        ) {
+        } else if (!esGate && /^ {4}if:/.test(linea) && !aceptaBorrador(valor, gate.lineas)) {
           problemas.push(
             problema(
               "ci-job-condicionado",
