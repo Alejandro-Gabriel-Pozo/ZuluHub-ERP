@@ -43,6 +43,7 @@ import { DECLARACIONES_DE_COBRO_A_CUENTA } from "./cobro-a-cuenta";
 import { DECLARACIONES_DE_CUENTA_DEL_PROVEEDOR } from "./cuenta-del-proveedor";
 import {
   DECLARACIONES_DE_VENTAS,
+  DECLARACIONES_DE_CONSULTAS_DE_SERVICIO,
   DECLARACIONES_DE_CONSULTAS_DE_VENTAS,
 } from "../modulos/ventas/publico";
 import {
@@ -658,6 +659,7 @@ const DECISIONES_DE_WEB: Record<keyof ReturnType<typeof armarWeb>, Decision> = {
   consultasDeCierre: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_CIERRE },
   casosDeUsoDeVentas: { conGuard: DECLARACIONES_DE_VENTAS },
   consultasDeVentas: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_VENTAS },
+  consultasDeServicio: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_SERVICIO },
   casosDeUsoDeComandas: { conGuard: DECLARACIONES_DE_COMANDAS },
   consultasDeComandas: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_COMANDAS },
   casosDeUsoDeSalon: { conGuard: DECLARACIONES_DE_SALON },
