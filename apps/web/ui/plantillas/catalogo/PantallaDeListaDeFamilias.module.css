@@ -1,3 +1,9 @@
+.raiz {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-5);
+}
+
 .lista {
   display: flex;
   flex-direction: column;
