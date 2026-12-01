@@ -278,6 +278,10 @@
       "vence": "2027-02-26"
     },
     {
+      "ruta": "web:/s/carta/portal/[codigo]",
+      "vence": "2027-02-26"
+    },
+    {
       "ruta": "web:/s/landing",
       "vence": "2027-02-26"
     },

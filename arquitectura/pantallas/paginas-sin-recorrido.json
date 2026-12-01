@@ -92,6 +92,10 @@
     {
       "ruta": "web:/s/app/stock/movimientos/[id]/anular",
       "vence": "2027-02-26"
+    },
+    {
+      "ruta": "web:/s/app/ventas/servicios",
+      "vence": "2027-02-26"
     }
   ]
 }

@@ -21,6 +21,10 @@
       "motivo": "Ficha pública de un producto de la carta: se llega desde afuera (enlace compartido)."
     },
     {
+      "ruta": "web:/s/carta/portal/[codigo]",
+      "motivo": "Portal público del cliente de una empresa: se llega desde afuera (enlace compartido por la empresa), sin enlace previo en la aplicación."
+    },
+    {
       "ruta": "web:/s/landing",
       "motivo": "Sitio de presentación: se llega desde afuera por la dirección del sitio."
     },
