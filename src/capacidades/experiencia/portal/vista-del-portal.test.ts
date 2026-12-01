@@ -11,11 +11,12 @@ const TEXTOS = {
 const SIN_IMAGENES: RutasDeImagenDelPortal = { imagen: null, foto: () => null };
 const CON_IMAGENES: RutasDeImagenDelPortal = {
   imagen: "/portal/CODIGO/imagen/1.webp",
-  foto: (orden) => `/portal/CODIGO/foto/${String(orden)}/1.webp`,
+  foto: (indice) => `/portal/CODIGO/foto/${String(indice)}/1.webp`,
 };
 
 const PORTAL: PortalPublicado = {
   codigo: "CODIGO",
+  cuentasDeImagen: ["mi-cuenta"],
   variante: "B",
   lineaSuperior: "Nuestros locales",
   titulo: "Elegí dónde ir",
@@ -69,12 +70,13 @@ describe("armarVistaDelPortal", () => {
       etiqueta: "Ver la carta de Casa central",
       telefono: null,
       hrefDelTelefono: null,
-      foto: "/portal/CODIGO/foto/1/1.webp",
+      foto: "/portal/CODIGO/foto/0/1.webp",
     });
     expect(v.tarjetas[1]).toMatchObject({
       href: "/carta-norte",
       telefono: "299 123-456",
       hrefDelTelefono: "tel:299123456",
+      foto: "/portal/CODIGO/foto/1/1.webp",
     });
   });
 

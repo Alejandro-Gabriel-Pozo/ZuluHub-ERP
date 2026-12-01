@@ -30,6 +30,8 @@ export type ZonaPublicada = Readonly<{
 
 export type PortalPublicado = Readonly<{
   codigo: string;
+  /** Las cuentas de imagen ACTIVAS de la empresa (spec §5.7.2): solo una imagen de una de estas cuentas se sirve. */
+  cuentasDeImagen: readonly string[];
   variante: "A" | "B";
   lineaSuperior: string | null;
   titulo: string | null;

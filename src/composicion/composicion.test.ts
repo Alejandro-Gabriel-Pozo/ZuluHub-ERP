@@ -707,6 +707,9 @@ const DECISIONES_DE_WEB: Record<keyof ReturnType<typeof armarWeb>, Decision> = {
     sinGuard:
       "no toca datos de nadie: pide una imagen a un destino armado desde la plantilla del proveedor",
   },
+  memoriaDeImagenesDelPortal: {
+    sinGuard: "memoria acotada del proceso: no lee ni escribe datos de la empresa",
+  },
   memoriaDeLogos: {
     sinGuard: "memoria acotada del proceso: no lee ni escribe datos de la empresa",
   },

@@ -3,10 +3,18 @@ import "server-only";
 import type { AlcanceDelHost } from "../../../src/capacidades/experiencia/puerta";
 import {
   armarVistaDelPortal,
+  tarjetasEnOrden,
   type RutasDeImagenDelPortal,
   type VistaDelPortal,
 } from "../../../src/capacidades/experiencia/portal/vista-del-portal";
+import {
+  imagenPublicaDelPortal,
+  rutaDeLaFotoDelPortal,
+  rutaDeLaImagenDelPortal,
+  type ImagenDelPortalPedida,
+} from "../../../src/capacidades/experiencia/portal/imagen-publica-del-portal";
 import { texto } from "../../../src/capacidades/vocabulario/vocabulario";
+import type { PortalPublicado } from "../../../src/puertos/portal-publico";
 import { web } from "./composicion";
 
 /**
@@ -15,10 +23,28 @@ import { web } from "./composicion";
  * lleva la marca y el dueño del host, y un host dedicado a una empresa solo sirve el portal de ella. Sin vocabulario de marca todavía: los textos son los del catálogo.
  */
 
-/** Hasta que las imágenes se sirvan desde nuestra dirección (la CSP no deja las de otro sitio), el portal sale sin imagen ni fotos: queda el listado. */
-const SIN_IMAGENES: RutasDeImagenDelPortal = { imagen: null, foto: () => null };
-
 export type PortalParaElComensal = Readonly<{ vista: VistaDelPortal }>;
+
+/**
+ * Las direcciones de las imágenes que el portal sirve desde la suya: solo las de una cuenta que la empresa tiene declarada y activa (la ruta lo vuelve a exigir), así la página no enlaza una imagen que
+ * no se va a servir. La imagen es de la variante B; la foto, de la tarjeta que ocupa ese lugar del listado.
+ */
+function rutasDeImagenDe(portal: PortalPublicado): RutasDeImagenDelPortal {
+  const declarada = (cuenta: string): boolean => portal.cuentasDeImagen.includes(cuenta);
+  const tarjetas = tarjetasEnOrden(portal);
+  return {
+    imagen:
+      portal.variante === "B" && portal.imagen !== null && declarada(portal.imagen.cuenta)
+        ? rutaDeLaImagenDelPortal(portal.codigo, portal.imagen.version)
+        : null,
+    foto: (indice) => {
+      const foto = tarjetas[indice]?.foto ?? null;
+      return foto !== null && declarada(foto.cuenta)
+        ? rutaDeLaFotoDelPortal(portal.codigo, indice, foto.version)
+        : null;
+    },
+  };
+}
 
 /** El portal listo para pintar, o `null` si no se sirve (código inexistente, de otra marca o de otra empresa en un host dedicado, plan que no lo deja, empresa que no opera: la misma respuesta para todo). */
 export async function portalParaLaPantalla(
@@ -36,7 +62,7 @@ export async function portalParaLaPantalla(
         lineaPorDefecto: texto({}, "portal.linea_por_defecto"),
         tituloPorDefecto: texto({}, "portal.titulo_por_defecto"),
       },
-      SIN_IMAGENES,
+      rutasDeImagenDe(portal),
     ),
   };
 }
@@ -54,4 +80,27 @@ export async function enlaceAlPortalDeLaCarta(
   const codigo = await web.portalPublico().codigoDelPortalDeLaCarta(puerta, codigoDeCarta);
   if (codigo === null) return null;
   return { href: `/portal/${encodeURIComponent(codigo)}`, texto: texto({}, "portal.volver") };
+}
+
+/**
+ * Los bytes de la imagen del portal o de la foto de una tarjeta, o `null` (la ruta responde un 404 neutro). El portal se lee con la misma puerta que la página; el resto es `imagenPublicaDelPortal`.
+ * `puerta` es la resuelta para el host del pedido (S2), nunca un dato del cliente.
+ */
+export function imagenDelPortal(
+  puerta: AlcanceDelHost,
+  codigo: string,
+  pedida: ImagenDelPortalPedida,
+  tramoDeVersion: string,
+): Promise<Uint8Array | null> {
+  return imagenPublicaDelPortal(
+    {
+      portal: web.portalPublico(),
+      traedor: web.imagenesExternas(),
+      memoria: web.memoriaDeImagenesDelPortal(),
+    },
+    puerta,
+    codigo,
+    pedida,
+    tramoDeVersion,
+  );
 }

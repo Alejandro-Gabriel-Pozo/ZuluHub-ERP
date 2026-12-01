@@ -14,7 +14,8 @@ import { colorDeLaCarta, type TextoSobreColor } from "../vidriera/color-de-la-ca
 /** Cómo se llega a cada imagen servida por nosotros (la CSP no deja imágenes de otro sitio); `null` si todavía no se sirve. */
 export type RutasDeImagenDelPortal = Readonly<{
   imagen: string | null;
-  foto: (orden: number) => string | null;
+  /** La foto de la tarjeta que ocupa ese lugar del listado (de 0 en adelante, en el orden de `tarjetasEnOrden`). */
+  foto: (indice: number) => string | null;
 }>;
 
 export type TextosDelPortalPublico = Readonly<{
@@ -96,6 +97,10 @@ function cssDelPortal(
   return [raiz === "" ? "" : `:root{${raiz}}`, ...reglas].join("");
 }
 
+/** Las tarjetas en el orden en que se ven (por `orden`; a igual `orden`, el de la lectura): el lugar de cada una es el que usa la dirección de su foto. Una sola definición del orden. */
+export const tarjetasEnOrden = (portal: PortalPublicado): PortalPublicado["tarjetas"] =>
+  [...portal.tarjetas].sort((a, b) => a.orden - b.orden);
+
 export function armarVistaDelPortal(
   portal: PortalPublicado,
   textos: TextosDelPortalPublico,
@@ -104,19 +109,17 @@ export function armarVistaDelPortal(
   const encabezado = colorVisto(portal.colorEncabezado);
   const pagina = colorVisto(portal.colorPagina);
   const detras = colorVisto(portal.colorDetras);
-  const tarjetas: TarjetaVista[] = [...portal.tarjetas]
-    .sort((a, b) => a.orden - b.orden)
-    .map((t) => {
-      const digitos = t.telefono === null ? "" : soloDigitos(t.telefono);
-      return {
-        nombre: t.nombre,
-        telefono: t.telefono,
-        hrefDelTelefono: digitos === "" ? null : `tel:${digitos}`,
-        href: enlaceDeCarta(t.codigoDeCarta),
-        etiqueta: reemplazar(textos.verLaCarta, t.nombre),
-        foto: rutas.foto(t.orden),
-      };
-    });
+  const tarjetas: TarjetaVista[] = tarjetasEnOrden(portal).map((t, indice) => {
+    const digitos = t.telefono === null ? "" : soloDigitos(t.telefono);
+    return {
+      nombre: t.nombre,
+      telefono: t.telefono,
+      hrefDelTelefono: digitos === "" ? null : `tel:${digitos}`,
+      href: enlaceDeCarta(t.codigoDeCarta),
+      etiqueta: reemplazar(textos.verLaCarta, t.nombre),
+      foto: rutas.foto(indice),
+    };
+  });
   const conImagen = portal.variante === "B" && rutas.imagen !== null;
   const dibujables = conImagen
     ? portal.zonas.filter(

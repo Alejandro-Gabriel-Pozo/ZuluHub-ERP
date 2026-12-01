@@ -9,6 +9,8 @@ import { textoDesdeCentesimas, type DatosDelPortal, type Tarjeta, type Zona } fr
 export type CartaDelPortal = Readonly<{ sucursalId: string; codigo: string; nombre: string }>;
 
 export type PortalLeido = Readonly<{
+  /** Las cuentas de imagen ACTIVAS que la empresa declaró (0102): solo las imágenes de esas cuentas se sirven. */
+  cuentasDeImagen: readonly string[];
   /** Las sucursales ABIERTAS que la política deja ver en este portal (con tarjeta o zona visible y carta en línea). Una cerrada no sale. */
   sucursalesAbiertas: readonly string[];
   id: string;
@@ -51,6 +53,7 @@ export function armarPortalPublicado(
   );
   return {
     codigo: leido.codigo,
+    cuentasDeImagen: leido.cuentasDeImagen,
     variante: leido.datos.variante,
     lineaSuperior: leido.datos.lineaSuperior,
     titulo: leido.datos.titulo,
