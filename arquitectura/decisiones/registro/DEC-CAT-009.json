@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-009",
+  "fecha": "2026-11-30",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Ficha de la familia con sus productos (agregar y quitar) y los interruptores «Agrupar en la carta» y «Agrupar en el POS». Cinco textos nuevos de la maqueta familias.html; el resto reusa lo aprobado.",
+  "que_cambia": "Pantalla nueva sobre casos de uso ya existentes; sin migración ni permiso nuevo. Quitar pide confirmación como la maqueta. SUPUESTO: sin precios ni vista previa; un producto de otra familia da el genérico.",
+  "donde": "PantallaDeLaFamilia.tsx; modelo-de-familia.ts; textos-de-familias.ts; maqueta familias.html (12/11/2026); aceptada por delegación, fila 173 (decisiones-del-dueno-2026-11.md), por el orquestador el 30/11/2026"
+}

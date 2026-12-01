@@ -202,6 +202,15 @@ describe("la tabla real: lo declarado por pantalla", () => {
       ],
       ["caja", "ventas", "caja", "caja", "cajas.ver", "/caja", "caja.pantalla.titulo"],
       [
+        "salida-de-dinero",
+        "ventas",
+        "caja",
+        "caja",
+        "movimientos_caja.registrar_manual",
+        "/caja/salida-de-dinero",
+        "caja.salida.titulo",
+      ],
+      [
         "cierre-del-dia",
         "ventas",
         "caja",
@@ -274,6 +283,15 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "productos.ver",
         "/catalogo/secciones",
         "catalogo.seccion.titulo",
+      ],
+      [
+        "familias",
+        "catalogo",
+        "carta",
+        "catalogo",
+        "productos.ver",
+        "/catalogo/familias",
+        "catalogo.familia.titulo",
       ],
       [
         "carta-en-linea",
@@ -623,6 +641,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
     "tickets-del-dia",
     "comprobantes",
     "caja",
+    "salida-de-dinero",
     "cierre-del-dia",
     "cuenta-corriente",
     "salon",
@@ -633,6 +652,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
     "productos",
     "clasificacion",
     "secciones",
+    "familias",
     "carta-en-linea",
     "portal",
     "stock",
@@ -677,6 +697,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
           "caja",
           [
             ["pantalla", "caja", "/caja", "caja.pantalla.titulo"],
+            ["pantalla", "salida-de-dinero", "/caja/salida-de-dinero", "caja.salida.titulo"],
             ["pantalla", "cierre-del-dia", "/caja/cierre-del-dia", "cierre.titulo"],
             [
               "pantalla",
@@ -716,7 +737,13 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
             ],
           ],
         ],
-        ["carta", [["pantalla", "secciones", "/catalogo/secciones", "catalogo.seccion.titulo"]]],
+        [
+          "carta",
+          [
+            ["pantalla", "secciones", "/catalogo/secciones", "catalogo.seccion.titulo"],
+            ["pantalla", "familias", "/catalogo/familias", "catalogo.familia.titulo"],
+          ],
+        ],
         ["stock", [["pantalla", "stock", "/stock/existencias", "stock.pantalla.stock"]]],
         [
           "produccion",

@@ -1,10 +1,10 @@
 {
   "id": "DEC-STK-009",
   "fecha": "2026-11-30",
-  "quien": "sesión",
+  "quien": "dueño",
   "tipo": "DINERO",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "Pestaña Valorizado de Stock, solo con costos.ver: total del depósito y detalle por artículo (existencia por costo igual valor). Lo que no tiene costo sale aparte con «Sin costo», nunca como cero.",
   "que_cambia": "Una clave nueva (Valorizado). SUPUESTOS: valor de hoy y por depósito; el total suma los valores ya redondeados de cada fila (puede diferir centavos de existenciaValorizada); la pestaña no se ofrece sin permiso. Revertir: sacar clave, pestaña, ruta y consulta.",
-  "donde": "Pedernal-docs decisiones-del-dueno-2026-11.md fila 194 punto 5A (reportes mínimos); respuestas del orquestador Padre del 30/11/2026 a las preguntas 1 a 4"
+  "donde": "Mensaje del dueño, 30/11/2026: «Acepto tus recomendaciones», vía el orquestador Padre (acepta el redondeo por fila del total de «Valorizado»); Pedernal-docs decisiones-del-dueno-2026-11.md fila 194 punto 5A (reportes mínimos); respuestas del orquestador Padre del 30/11/2026 a las preguntas 1 a 4"
 }

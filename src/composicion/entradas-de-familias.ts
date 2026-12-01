@@ -1,0 +1,27 @@
+import { z } from "zod";
+import { err, type Resultado } from "../primitivas/resultado/resultado";
+import { entero, identificador, leer } from "./entradas-de-facturacion";
+
+/**
+ * La entrada de «Desactivar» / «Reactivar» una familia de productos: de lo que arma la página a lo que acepta `editarFamilia`. Pura: sin base ni servidor.
+ *
+ * Lista de permitidos: del pedido solo se leen estas claves (`z.strictObject`: una de más lo rechaza entero; la empresa y la persona las pone el servidor). `activa` es el ESTADO que se quiere
+ * (no alterna): por eso repetir el pedido es seguro (`yaEstaba` del caso de uso). `versionEsperada` es la que la persona vio (la liga la página con `.bind`): con una vieja el caso de uso rechaza.
+ * Previene: un pedido que alterna y el doble toque deshace lo hecho, o uno que trae la empresa del navegador. Chequeo: `entradas-de-familias.test.ts`.
+ */
+
+const FORMA_DEL_PEDIDO = z.strictObject({
+  familiaId: identificador,
+  versionEsperada: entero,
+  activa: z.boolean(),
+});
+
+export type PedidoDeEstadoDeFamilia = z.output<typeof FORMA_DEL_PEDIDO>;
+
+/** El pedido, o `"PEDIDO_INVALIDO"` si no tiene la forma pedida (sin decir cuál campo ni el valor recibido). */
+export function leerElPedidoDeEstadoDeFamilia(
+  crudo: unknown,
+): Resultado<PedidoDeEstadoDeFamilia, "PEDIDO_INVALIDO"> {
+  const forma = leer(FORMA_DEL_PEDIDO, crudo);
+  return forma.ok ? forma : err("PEDIDO_INVALIDO");
+}

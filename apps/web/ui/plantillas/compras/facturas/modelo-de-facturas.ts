@@ -3,6 +3,10 @@ import {
   formatearFecha,
   formatearImporte,
 } from "../../../patrones/formato-fiscal";
+import {
+  paginaSiguienteDe,
+  type EnlaceDePaginaSiguiente,
+} from "../../../patrones/paginacion-por-cursor";
 import { nombreDeLaFactura } from "../lista/modelo-de-lista-de-compras";
 import { nombreDeUnidad } from "../nueva/modelo-de-nueva-compra";
 import {
@@ -161,7 +165,7 @@ export type ListaDeFacturasArmada = Readonly<{
   filas: readonly FilaArmada[];
   /** «Sin resultados» si no hay filas; `null` si las hay. */
   vacio: string | null;
-  paginaSiguiente: Readonly<{ texto: string; href: string }> | null;
+  paginaSiguiente: EnlaceDePaginaSiguiente;
 }>;
 
 export function armarLaListaDeFacturas(
@@ -186,10 +190,11 @@ export function armarLaListaDeFacturas(
   return {
     filas,
     vacio: filas.length === 0 ? textos.sinResultados : null,
-    paginaSiguiente:
-      lista.siguiente === null
-        ? null
-        : { texto: textos.paginaSiguiente, href: direccionDeLaListaDeFacturas(lista.siguiente) },
+    paginaSiguiente: paginaSiguienteDe(
+      lista.siguiente,
+      textos.paginaSiguiente,
+      direccionDeLaListaDeFacturas,
+    ),
   };
 }
 

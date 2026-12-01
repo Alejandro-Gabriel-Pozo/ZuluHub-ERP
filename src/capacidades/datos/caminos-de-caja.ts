@@ -11,6 +11,8 @@ const FORMULARIO_DE_DATOS_DEL_MEDIO =
 const FORMULARIO_DE_CUENTA = "apps/web/ui/plantillas/caja/FormularioDeCuenta.cliente.tsx";
 const FORMULARIO_DE_CAJA = "apps/web/ui/plantillas/caja/FormularioDeCaja.cliente.tsx";
 const FORMULARIO_DE_APERTURA = "apps/web/ui/plantillas/caja/FormularioDeApertura.cliente.tsx";
+const FORMULARIO_DE_SALIDA = "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx";
+const HOJA_DE_ANULAR_LA_SALIDA = "apps/web/ui/plantillas/caja/HojaDeAnularLaSalida.cliente.tsx";
 const FORMULARIO_DE_CIERRE = "apps/web/ui/plantillas/caja/FormularioDeCierre.cliente.tsx";
 
 export const CAMINOS_DE_CAJA = {
@@ -167,6 +169,48 @@ export const CAMINOS_DE_CAJA = {
         "importe-contado-de-medio",
         "observacion-de-cierre-de-caja",
       ],
+    },
+    camposDeError: [],
+  },
+  // Salida de dinero (maqueta M2): sin compra, con su categoría, motivo, quién recibió y referencia. El importe, la categoría y el motivo son obligatorios; el tercero y la referencia, opcionales.
+  // Los rechazos (sin permiso, sin caja abierta, categoría inválida) salen con el genérico: ningún error apunta a un campo.
+  "registrar-salida-de-dinero": {
+    funcion: "Registrar una salida de dinero de la caja sin compra",
+    pantallas: [FORMULARIO_DE_SALIDA],
+    pasos: [
+      {
+        id: "salida",
+        campos: {
+          categoria: "categoria-de-salida-de-dinero",
+          importe: "importe-de-salida-de-dinero",
+          motivo: "motivo-de-salida-de-dinero",
+          quienRecibio: "quien-recibio-la-salida-de-dinero",
+          referencia: "referencia-de-salida-de-dinero",
+        },
+      },
+    ],
+    deriva: [],
+    accion: {
+      clave: "movimientos_caja.registrar_manual",
+      requiere: [
+        "categoria-de-salida-de-dinero",
+        "importe-de-salida-de-dinero",
+        "motivo-de-salida-de-dinero",
+      ],
+      admite: ["quien-recibio-la-salida-de-dinero", "referencia-de-salida-de-dinero"],
+    },
+    camposDeError: [],
+  },
+  // Anular un movimiento de dinero (la salida registrada, el mismo día): solo el motivo; el resto lo decide el servidor.
+  "anular-movimiento-de-dinero": {
+    funcion: "Anular un movimiento de dinero de la caja con su motivo",
+    pantallas: [HOJA_DE_ANULAR_LA_SALIDA],
+    pasos: [{ id: "motivo", campos: { motivo: "motivo-de-anulacion-de-movimiento-de-caja" } }],
+    deriva: [],
+    accion: {
+      clave: "movimientos_caja.anular",
+      requiere: ["motivo-de-anulacion-de-movimiento-de-caja"],
+      admite: [],
     },
     camposDeError: [],
   },

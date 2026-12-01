@@ -677,6 +677,43 @@ describe.skipIf(base === null)("caja: devolver dinero de un cobro de ticket", ()
       expect(await actosDe(m)).toHaveLength(0);
     });
 
+    it("la consulta lista las devoluciones de la cobranza, la más reciente primero, con el total de cada pedido, quién y el motivo; la anulada sigue y dice anulada; otra cobranza no mezcla", async () => {
+      const m = await mundo();
+      await abrir(m);
+      const c = await cobranza(m, [
+        ["EFECTIVO", "6000.00"],
+        ["TRANSFERENCIA", "4000.00"],
+      ]);
+      const otraCobranza = await cobranza(m, [["EFECTIVO", "1000.00"]]);
+      const primera = await exito(
+        devolver(
+          m,
+          c,
+          [linea(m, "EFECTIVO", "1000.00"), linea(m, "TRANSFERENCIA", "500.00")],
+          {},
+          ctxEn(m, 6),
+        ),
+      );
+      const segunda = await exito(
+        devolver(m, c, [linea(m, "TRANSFERENCIA", "2000.00")], {}, ctxEn(m, 7)),
+      );
+      await exito(devolver(m, otraCobranza, [linea(m, "EFECTIVO", "300.00")]));
+      await exito(anular(m, primera.devolucionId));
+      const r = await exito(caja.consultas.cobrosDevolublesDeUnOrigen(ctxEn(m), { cobranzaId: c }));
+      expect(r.devoluciones.map((d) => [d.devolucionId, d.importe, d.anulada])).toEqual([
+        [segunda.devolucionId, pesos("2000.00"), false],
+        [primera.devolucionId, pesos("1500.00"), true],
+      ]);
+      expect(r.devoluciones.every((d) => d.motivo !== null && d.registradoPor !== "")).toBe(true);
+      // Lo vigente es lo que cuenta para el tope: la anulada no se descuenta.
+      expect(r.yaDevuelto).toEqual(pesos("2000.00"));
+      expect(r.quedaPorDevolver).toEqual(pesos("8000.00"));
+      const otra = await exito(
+        caja.consultas.cobrosDevolublesDeUnOrigen(ctxEn(m), { cobranzaId: otraCobranza }),
+      );
+      expect(otra.devoluciones).toHaveLength(1);
+    });
+
     it("la consulta de cobros devolubles: cobrado por medio, ya devuelto, lo que queda y TODOS los medios cobrados; la de otra empresa no existe", async () => {
       const m = await mundo();
       const otra = await mundo();
