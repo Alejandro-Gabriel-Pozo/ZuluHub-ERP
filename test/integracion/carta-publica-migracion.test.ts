@@ -34,6 +34,11 @@ const REVERSION_DE_LAS_CUENTAS_DE_IMAGEN = join(
   import.meta.dirname,
   "../../migraciones/reversiones/0102_revertir_cuentas_de_imagen_declaradas.sql",
 );
+/** 0118 (las cuentas de imagen del portal) cuelga de `portal_de_empresa` (0078): se revierte antes que 0083 y 0078. */
+const REVERSION_DE_LAS_CUENTAS_DEL_PORTAL = join(
+  import.meta.dirname,
+  "../../migraciones/reversiones/0118_revertir_cuentas_de_imagen_del_portal.sql",
+);
 /** 0078 (el portal) y 0083 (su plan) dependen de 0077: se revierten antes que ella. */
 const REVERSION_DEL_PORTAL = join(
   import.meta.dirname,
@@ -471,6 +476,7 @@ describe.skipIf(base === null)("migración 0043: carta pública y botón «Ocult
         expect((await c.query("select to_regclass('carta_publica') as t")).rows[0]).toBeDefined();
         await c.query("begin");
         // 0083 y 0078 (el portal) usan las funciones de 0077: se revierten antes (sin datos, no frenan).
+        await c.query(await readFile(REVERSION_DE_LAS_CUENTAS_DEL_PORTAL, "utf8"));
         await c.query(await readFile(REVERSION_DEL_PORTAL_POR_PLAN, "utf8"));
         await c.query(await readFile(REVERSION_DEL_PORTAL, "utf8"));
         // Las familias (0079 a 0081) también miran `carta_publica` (su lectura pública): se revierten antes, en orden inverso.

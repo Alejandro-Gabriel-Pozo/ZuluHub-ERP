@@ -10,7 +10,14 @@ import { afterEach, describe, expect, it } from "vitest";
  * Límite que NO ve: una ruta de la carta que arme el alcance a mano (`{ marcaId, duenio: { tipo: "MARCA" } }`) o que llame al puerto por otro nombre; el revisor lo mira.
  */
 const CARPETA_DE_LA_CARTA = "apps/web/app/s/carta";
-const AYUDANTES = ["vidrieraParaLaPantalla", "productoParaLaPantalla", "atenderElLogo"] as const;
+const AYUDANTES = [
+  "vidrieraParaLaPantalla",
+  "productoParaLaPantalla",
+  "atenderElLogo",
+  "portalParaLaPantalla",
+  "atenderLaImagenDelPortal",
+  "atenderLaFotoDelPortal",
+] as const;
 
 const sinComentarios = (fuente: string): string =>
   fuente.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");

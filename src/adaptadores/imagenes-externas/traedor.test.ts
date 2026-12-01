@@ -23,6 +23,7 @@ import {
   webpVp8,
 } from "../../../test/utilidades/imagenes";
 import {
+  armarDestinoDeImagenDelPortal,
   armarDestinoDeLogo,
   type DestinoValidado,
 } from "../../capacidades/activos/direccion-externa";
@@ -782,9 +783,12 @@ describe("la configuración de producción", () => {
       conexionMs: 2_000,
       totalMs: 4_000,
       simultaneas: 8,
+      pesoMaximoDelPortal: 3_000_000,
+      totalMsDelPortal: 8_000,
     });
     expect(LIMITES_DEL_TRAEDOR).toEqual(DEPENDENCIAS_DE_PRODUCCION.limites);
     expect(typeof crearTraedorDeProduccion().traerLogo).toBe("function");
+    expect(typeof crearTraedorDeProduccion().traerImagenDelPortal).toBe("function");
   });
 
   it("el DNS de producción devuelve TODAS las direcciones como texto", async () => {
@@ -801,5 +805,97 @@ describe("la configuración de producción", () => {
       () => "falló",
     );
     expect(r).toBe("falló");
+  });
+});
+
+describe("la imagen del portal", () => {
+  const destinoDelPortal: DestinoValidado = (() => {
+    const armado = armarDestinoDeImagenDelPortal(
+      {
+        proveedor: "CLOUDINARY",
+        cuenta: "demo",
+        idPublico: "portal/fondo",
+        version: "1700000000",
+        extension: "jpg",
+      },
+      ["demo"],
+    );
+    if (!armado.ok) throw new Error("destino de prueba inválido");
+    return armado.valor;
+  })();
+  const conTopesDelPortal = (puerto: number, pesoMaximoDelPortal: number) =>
+    enBucleLocal(puerto, {
+      limites: { ...LIMITES_DE_PRUEBA, pesoMaximoDelPortal, totalMsDelPortal: 1_000 },
+    });
+  const webpDe = (ancho: number, alto: number, relleno: number): Uint8Array =>
+    construirRiff([
+      fragmentoRiff(
+        "VP8 ",
+        datosVp8(
+          ancho,
+          alto,
+          Array.from({ length: relleno }, () => 7),
+        ),
+      ),
+    ]);
+
+  it("pide el destino con `c_limit` (sin recorte) y acepta hasta 1600 de lado, mucho más que un logo", async () => {
+    const grande = webpVp8(1600, 1200);
+    const s = await servidor((_p, r) => enviar(r, grande));
+    const r = await crearTraedor(conTopesDelPortal(s.puerto, 1_000_000)).traerImagenDelPortal(
+      destinoDelPortal,
+    );
+    expect(r).toEqual({ ok: true, valor: grande });
+    expect(s.pedidos[0]?.ruta).toBe(
+      "/demo/image/upload/c_limit,w_1600,h_1600,f_webp,q_80/v1700000000/portal/fondo.jpg",
+    );
+  });
+
+  it("rechaza más de 1600 de lado y la animación, con los mismos motivos que el logo; el logo sigue en 240", async () => {
+    const ancha = webpVp8(1601, 100);
+    const s = await servidor((_p, r) => enviar(r, ancha));
+    expect(
+      await crearTraedor(conTopesDelPortal(s.puerto, 1_000_000)).traerImagenDelPortal(
+        destinoDelPortal,
+      ),
+    ).toEqual({ ok: false, error: "IMAGEN_NO_PERMITIDA" });
+    const mediana = webpVp8(500, 500);
+    const t = await servidor((_p, r) => enviar(r, mediana));
+    expect(await crearTraedor(enBucleLocal(t.puerto)).traerLogo(destino)).toEqual({
+      ok: false,
+      error: "IMAGEN_NO_PERMITIDA",
+    });
+  });
+
+  it("acepta lo que pesa más que un logo hasta su tope y corta lo que lo pasa por lo que LLEGA (aunque diga menos)", async () => {
+    const buena = webpDe(300, 200, 150_000);
+    const s = await servidor((_p, r) => enviar(r, buena));
+    expect(
+      (
+        await crearTraedor(conTopesDelPortal(s.puerto, 200_000)).traerImagenDelPortal(
+          destinoDelPortal,
+        )
+      ).ok,
+    ).toBe(true);
+    // El logo, con el mismo cuerpo, se corta: su tope sigue siendo el suyo.
+    expect(await crearTraedor(enBucleLocal(s.puerto)).traerLogo(destino)).toEqual({
+      ok: false,
+      error: "DEMASIADO_GRANDE",
+    });
+    const pasada = webpDe(300, 200, 250_000);
+    const t = await servidor((_p, r) => {
+      r.writeHead(200, { "Content-Type": "image/webp" });
+      r.end(Buffer.from(pasada));
+    });
+    expect(
+      await crearTraedor(conTopesDelPortal(t.puerto, 200_000)).traerImagenDelPortal(
+        destinoDelPortal,
+      ),
+    ).toEqual({ ok: false, error: "DEMASIADO_GRANDE" });
+  });
+
+  it("los topes de producción son los de la imagen del portal: 3 MB y un tiempo propio mayor que el del logo", () => {
+    expect(LIMITES_DEL_TRAEDOR.pesoMaximoDelPortal).toBe(3_000_000);
+    expect(LIMITES_DEL_TRAEDOR.totalMsDelPortal).toBeGreaterThan(LIMITES_DEL_TRAEDOR.totalMs);
   });
 });

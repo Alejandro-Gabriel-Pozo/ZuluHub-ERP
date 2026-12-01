@@ -81,6 +81,9 @@ const EXISTENTE = {
   colorDetras: null,
   logoVisible: true,
   imagen: "https://res.cloudinary.com/demo/image/upload/v1700000000/portal/fondo.jpg",
+  sucursales: [],
+  tarjetas: [],
+  zonas: [],
 };
 const puede = (acciones: string[]) => {
   mundo.permisos = {

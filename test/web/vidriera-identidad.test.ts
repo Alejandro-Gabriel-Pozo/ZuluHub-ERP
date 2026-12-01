@@ -49,6 +49,7 @@ vi.mock("../../apps/web/servidor/composicion", async () => {
   };
   return {
     web: {
+      portalPublico: () => ({ codigoDelPortalDeLaCarta: () => Promise.resolve(null) }),
       vidrieraPublica: () => ({
         porCodigo: async (puerta: never, codigo: string) => {
           const carta = await falsa.porCodigo(puerta, codigo);
