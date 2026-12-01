@@ -1,0 +1,146 @@
+import type { FichaDePantalla } from "./ficha-de-mesas";
+
+/**
+ * LA FICHA DE LA PANTALLA «FAMILIAS» (DDD:174: toda pantalla nueva nace con ficha), primera pieza: la lista de familias de productos (`/catalogo/familias`) con «Desactivar» y «Reactivar» por fila. Una ruta,
+ * para quien tiene `productos.ver` (los tres roles: quien opera las ve y no las cambia). Misma forma que `ficha-de-mesas.ts` (el tipo se importa de ahí: una regla, un lugar) y la comprueba
+ * `test/web/ficha-de-familias.test.ts` contra el catálogo de textos, el de permisos y la tabla del menú, para que no se desfase. No crea acciones ni permisos: declara los que ya existen (`productos.ver`
+ * y `productos.editar`). LA FICHA DE CADA FAMILIA (`/catalogo/familias/[id]`, DEC-CAT-009): los interruptores «Agrupar en la carta» y «Agrupar en el POS» con «Guardar» (datos `agrupar-familia-en-carta` y `agrupar-familia-en-pos`),
+ * los productos de la familia con «Quitar» (pide «¿Quitar? Sale suelto en la carta y en el POS.» y recién «Sí, quitar» envía; «No» vuelve atrás) y «Agregar producto» (`/catalogo/familias/[id]/agregar`: la misma
+ * pantalla de agregar de «Secciones», con buscador y candidatos). NO incluye (otra pieza, a pedido): los precios por medida, la vista previa «En la carta» y «En el POS», «Aplicar el precio por medida a toda la familia»
+ * ni renombrar o crear familias.
+ *
+ * BOTONES: «Desactivar» o «Reactivar» por fila de la lista; en la ficha, «Guardar» (interruptores), «Quitar» por producto y «Agregar producto» (solo con permiso) (envían `productos.editar`; sin permiso salen apagados, no desaparecen: el guard decide). MODALES: ninguno. ESTADOS: una fila por familia, también las
+ * desactivadas (con su marca «Desactivado»); ante cualquier falla o sin permiso, el mensaje genérico, sin filas. Repetir el toque no duplica ni deshace.
+ * SUPUESTO (DEC-CAT-007, declarado, reversible): el botón va en la fila de la lista; la maqueta `familias.html` no dibuja desactivar en la familia. Revertirlo cuesta mover el botón a la ficha de la familia.
+ *
+ * Previene: un botón o un texto que nadie aprobó, y una ruta o una fila de menú que se mueve sin que la ficha lo note.
+ */
+
+/** Lo que el dueño aprobó de la maqueta de familias (12/11/2026) y los rótulos del menú (13/11/2026); DEC-CAT-007 lo asienta. */
+const DE_LA_MAQUETA = {
+  decidio:
+    "el dueño, 12/11/2026 («Sí, aprobado, integrá todo»: maqueta `familias.html`) y 13/11/2026 (rótulos del menú: «Familias»); DEC-CAT-007",
+  donde:
+    "Pedernal-docs 10-ux-ui, maqueta familias.html (vista «Lista») y decisiones-del-dueno-2026-11.md (filas del 12/11/2026 y del 13/11/2026)",
+} as const;
+
+/** El singular de la cantidad, que se suma por delegación de textos (fila 173; DEC-CAT-007). */
+const ETIQUETA_DELEGADA = {
+  decidio:
+    "el dueño, por la delegación de textos del 15/11/2026 (DDD:173; etiqueta simple, sin dinero, permisos ni fiscal); DEC-CAT-007",
+  donde:
+    "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md, fila 173 (delegación de textos); inventario de textos de la pantalla Familias",
+} as const;
+
+/** Un texto que ya existía en el catálogo y se reusa sin cambios (una regla, un lugar). */
+const REUSADO = {
+  decidio: "el dueño (texto ya aprobado y en uso en el catálogo, reutilizado sin cambios)",
+  donde:
+    "Pedernal-docs 10-ux-ui, maqueta productos.html y productos-secciones.html y decisiones-del-dueno-2026-11.md (textos ya aprobados de Catálogo)",
+} as const;
+
+const USO_DE_LA_LISTA = "modelo-de-familias.ts (armarLaListaDeFamilias)";
+const USO_DE_LA_FICHA = "modelo-de-familia.ts (armarLaFichaDeFamilia)";
+
+/** Los cinco textos de la ficha de una familia que se suman de la maqueta (`familias.html`, 12/11/2026); DEC-CAT-009. */
+const DE_LA_MAQUETA_FICHA = {
+  decidio:
+    "el dueño, 12/11/2026 («Sí, aprobado, integrá todo»: maqueta `familias.html`, tablas «Textos por aprobar» y «Textos que se reutilizan»); DEC-CAT-009",
+  donde:
+    "Pedernal-docs 10-ux-ui, maqueta familias.html (vista «Ficha») y decisiones-del-dueno-2026-11.md (fila del 12/11/2026)",
+} as const;
+
+export const FICHA_DE_FAMILIAS = {
+  archivos: [
+    "apps/web/app/s/app/(operacion)/catalogo/familias/page.tsx",
+    "apps/web/app/s/app/acciones-de-familias.ts",
+    "apps/web/servidor/familias.ts",
+    "apps/web/ui/plantillas/catalogo/PantallaDeListaDeFamilias.tsx",
+    "apps/web/ui/plantillas/catalogo/modelo-de-familias.ts",
+    "apps/web/app/s/app/(operacion)/catalogo/familias/[id]/page.tsx",
+    "apps/web/app/s/app/(operacion)/catalogo/familias/[id]/agregar/page.tsx",
+    "apps/web/app/s/app/acciones-de-familia.ts",
+    "apps/web/servidor/familia.ts",
+    "apps/web/ui/plantillas/catalogo/PantallaDeLaFamilia.tsx",
+    "apps/web/ui/plantillas/catalogo/FormularioDeInterruptoresDeFamilia.cliente.tsx",
+    "apps/web/ui/plantillas/catalogo/ListaDeMiembrosDeFamilia.cliente.tsx",
+    "apps/web/ui/plantillas/catalogo/PantallaDeAgregarAFamilia.tsx",
+    "apps/web/ui/plantillas/catalogo/modelo-de-familia.ts",
+    "src/composicion/familias-web.ts",
+    "src/composicion/entradas-de-familias.ts",
+    "src/composicion/miembros-de-familia-web.ts",
+    "src/composicion/entradas-de-miembros-de-familia.ts",
+  ],
+  rutas: ["/catalogo/familias", "/catalogo/familias/[id]", "/catalogo/familias/[id]/agregar"],
+  titulo: "catalogo.familia.titulo",
+  acceso: "productos.ver",
+  botones: [
+    {
+      id: "desactivar",
+      texto: "catalogo.accion.desactivar",
+      hace: { envia: "productos.editar" },
+      sinPermiso: "APAGADO",
+    },
+    {
+      id: "reactivar",
+      texto: "catalogo.accion.reactivar",
+      hace: { envia: "productos.editar" },
+      sinPermiso: "APAGADO",
+    },
+    {
+      id: "guardar-interruptores",
+      texto: "caja.accion.guardar",
+      hace: { envia: "productos.editar" },
+      sinPermiso: "APAGADO",
+    },
+    {
+      id: "quitar",
+      texto: "catalogo.accion.quitar",
+      hace: { envia: "productos.editar" },
+      sinPermiso: "APAGADO",
+    },
+    {
+      id: "agregar-producto",
+      texto: "catalogo.seccion.agregar_producto",
+      hace: { navega: "/catalogo/familias/[id]/agregar" },
+      sinPermiso: "AUSENTE",
+    },
+  ],
+  estados: { ERROR: "GENERICO", SIN_PERMISO: "GENERICO" },
+  textos: {
+    "catalogo.familia.titulo": {
+      usos: ["título de la pantalla", "fila del menú de Catálogo (grupo Carta)"],
+      fuente: DE_LA_MAQUETA,
+    },
+    "catalogo.familia.productos": { usos: [USO_DE_LA_LISTA], fuente: DE_LA_MAQUETA },
+    "catalogo.familia.un_producto": { usos: [USO_DE_LA_LISTA], fuente: ETIQUETA_DELEGADA },
+    "catalogo.accion.desactivar": { usos: ["botón de cada familia activa"], fuente: REUSADO },
+    "catalogo.accion.reactivar": { usos: ["botón de cada familia desactivada"], fuente: REUSADO },
+    "catalogo.estado.desactivado": {
+      usos: ["marca de la familia desactivada", "marca de un producto desactivado de la ficha"],
+      fuente: REUSADO,
+    },
+    "catalogo.familia.agrupar_en_carta": { usos: [USO_DE_LA_FICHA], fuente: DE_LA_MAQUETA_FICHA },
+    "catalogo.familia.agrupar_en_pos": { usos: [USO_DE_LA_FICHA], fuente: DE_LA_MAQUETA_FICHA },
+    "catalogo.familia.pregunta_quitar": { usos: [USO_DE_LA_FICHA], fuente: DE_LA_MAQUETA_FICHA },
+    "catalogo.familia.si_quitar": { usos: [USO_DE_LA_FICHA], fuente: DE_LA_MAQUETA_FICHA },
+    "catalogo.familia.no_quitar": { usos: [USO_DE_LA_FICHA], fuente: DE_LA_MAQUETA_FICHA },
+    "catalogo.accion.quitar": { usos: ["botón de cada producto de la ficha"], fuente: REUSADO },
+    "catalogo.seccion.agregar_producto": {
+      usos: ["enlace de la ficha", "título de la pantalla de agregar"],
+      fuente: REUSADO,
+    },
+    "caja.accion.guardar": { usos: ["botón de los interruptores de la ficha"], fuente: REUSADO },
+    "catalogo.accion.cancelar": { usos: ["enlace de la pantalla de agregar"], fuente: REUSADO },
+    "catalogo.lista.buscar": { usos: ["buscador de la pantalla de agregar"], fuente: REUSADO },
+    "catalogo.estado.falta_completar": {
+      usos: ["marca de un candidato que no se puede elegir"],
+      fuente: REUSADO,
+    },
+    "fiscal.pantalla.listado_pagina_siguiente": {
+      usos: ["enlace de la página siguiente de la pantalla de agregar"],
+      fuente: REUSADO,
+    },
+  },
+  estadoDeLaFicha: "TERMINADA",
+} as const satisfies FichaDePantalla;
