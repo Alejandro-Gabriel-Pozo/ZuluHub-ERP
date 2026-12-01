@@ -55,6 +55,23 @@ function problemas(texto: string): string[] {
   if (!sinComentarios.includes("if ! grep -qF") || !sinComentarios.includes("exit 0")) {
     salida.push("un job fallido sin esos mensajes tiene que cortar el reintento");
   }
+  for (const mensaje of [
+    "Connection timed out",
+    "Temporary failure in name resolution",
+    "TLS handshake timeout",
+  ]) {
+    if (!sinComentarios.includes(mensaje)) salida.push(`tiene que buscar «${mensaje}»`);
+  }
+  if (
+    !sinComentarios.includes(
+      "grep -qvE '^(Set up job|Initialize containers|Run actions/|Run npm ci|Chromium de Playwright)'",
+    )
+  )
+    salida.push(
+      "la red solo cuenta si fallaron pasos de preparación (nunca uno que corre pruebas)",
+    );
+  if (!sinComentarios.includes('[ -z "${pasos}" ]'))
+    salida.push("sin pasos fallidos identificados no se reintenta");
   if (!/gh run rerun "\$\{CORRIDA\}" --failed --repo/.test(sinComentarios))
     salida.push("tiene que reintentar solo lo fallido (`gh run rerun --failed`)");
   if ((sinComentarios.match(/gh run rerun/g) ?? []).length !== 1)
@@ -107,6 +124,24 @@ describe("reintento-por-runner-caido.yml", () => {
       "cuenta el Gate como un job fallido propio (nunca habría reintento)",
       (t) => t.replace(' and .name != "Gate"', ""),
       "ignorar el Gate",
+    );
+    caso(
+      "reintenta por un mensaje de red aunque haya fallado un paso que corre pruebas",
+      (t) =>
+        t
+          .replace("|Chromium de Playwright)'", "|Chromium de Playwright|Run npm test)'")
+          .replace("grep -qvE '^(", "grep -qvE '^(Run npm test|"),
+      "pasos de preparación",
+    );
+    caso(
+      "deja de mirar uno de los mensajes de red",
+      (t) => t.replaceAll("TLS handshake timeout", "otro"),
+      "TLS handshake timeout",
+    );
+    caso(
+      "reintenta sin saber qué paso falló",
+      (t) => t.replace('[ -z "${pasos}" ] || ', ""),
+      "sin pasos fallidos",
     );
     caso(
       "sin uno de los dos mensajes",

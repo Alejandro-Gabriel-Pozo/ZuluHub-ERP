@@ -20,6 +20,7 @@ const { planificar, conEnlacesDelGuardian, expandir } =
       cambios: string[];
       grupos: Grupo[];
       dependencias: Record<string, string[]>;
+      borrados?: string[];
     }) => Plan;
     conEnlacesDelGuardian: (
       d: Record<string, string[]>,
@@ -113,7 +114,12 @@ describe("los grupos del guardián en un PR", () => {
 
   it("falla cerrado: un DEC borrado (ya no es nodo del grafo) corre TODOS", () => {
     const sinElDec = conEnlacesDelGuardian(BASE, [GUARDIAN]);
-    const p = planificar({ cambios: [DEC_NUEVA], grupos: GRUPOS, dependencias: sinElDec });
+    const p = planificar({
+      cambios: [DEC_NUEVA],
+      grupos: GRUPOS,
+      dependencias: sinElDec,
+      borrados: [DEC_NUEVA],
+    });
     expect(p.completo).toBe(true);
     expect(nombres(p)).toContain("guardián (x)");
   });
