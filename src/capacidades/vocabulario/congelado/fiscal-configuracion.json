@@ -1,0 +1,189 @@
+{
+  "fiscal.pantalla.config_titulo": {
+    "porDefecto": "Configuración fiscal"
+  },
+  "fiscal.pantalla.config_subtitulo": {
+    "porDefecto": "Lo que hace falta para emitir comprobantes"
+  },
+  "fiscal.pantalla.config_fila_datos_fiscales": {
+    "porDefecto": "Datos fiscales"
+  },
+  "fiscal.pantalla.config_puntos_de_venta": {
+    "porDefecto": "Puntos de venta"
+  },
+  "fiscal.pantalla.config_fila_certificado": {
+    "porDefecto": "Certificado de ARCA"
+  },
+  "fiscal.pantalla.config_cartel_falta_cargar": {
+    "porDefecto": "Falta cargar"
+  },
+  "fiscal.pantalla.config_cartel_pendiente": {
+    "porDefecto": "Pendiente"
+  },
+  "fiscal.pantalla.config_cartel_falta_crear_uno": {
+    "porDefecto": "Falta crear uno"
+  },
+  "fiscal.pantalla.config_cartel_vencido": {
+    "porDefecto": "Vencido"
+  },
+  "fiscal.pantalla.config_cartel_ninguno_activo": {
+    "porDefecto": "Ninguno activo"
+  },
+  "fiscal.pantalla.config_pv_agregar": {
+    "porDefecto": "Nuevo punto de venta"
+  },
+  "fiscal.pantalla.config_pv_accion_no_permitida": {
+    "porDefecto": "Esta acción no está permitida."
+  },
+  "fiscal.pantalla.config_pv_activo": {
+    "porDefecto": "Activo"
+  },
+  "fiscal.pantalla.config_pv_no_activo": {
+    "porDefecto": "No activo"
+  },
+  "fiscal.pantalla.config_pv_pruebas": {
+    "porDefecto": "Pruebas"
+  },
+  "fiscal.pantalla.config_pv_produccion": {
+    "porDefecto": "Producción"
+  },
+  "fiscal.pantalla.config_pv_pasar_a_produccion": {
+    "porDefecto": "Pasar a producción"
+  },
+  "fiscal.pantalla.config_pv_ventana_titulo": {
+    "porDefecto": "¿Pasar a producción?"
+  },
+  "fiscal.pantalla.config_pv_activar": {
+    "porDefecto": "Activar"
+  },
+  "fiscal.pantalla.config_pv_desactivar": {
+    "porDefecto": "Desactivar"
+  },
+  "fiscal.pantalla.config_pv_editar": {
+    "porDefecto": "Editar"
+  },
+  "fiscal.pantalla.config_pv_guardar": {
+    "porDefecto": "Guardar"
+  },
+  "fiscal.pantalla.config_pv_cancelar": {
+    "porDefecto": "Cancelar"
+  },
+  "fiscal.pantalla.config_pv_campo_numero": {
+    "porDefecto": "Número de punto de venta"
+  },
+  "fiscal.pantalla.config_pv_domicilio": {
+    "porDefecto": "Domicilio del punto de venta"
+  },
+  "fiscal.pantalla.config_pv_calle": {
+    "porDefecto": "Calle"
+  },
+  "fiscal.pantalla.config_pv_numero_de_calle": {
+    "porDefecto": "Número"
+  },
+  "fiscal.pantalla.config_pv_piso": {
+    "porDefecto": "Piso"
+  },
+  "fiscal.pantalla.config_pv_departamento": {
+    "porDefecto": "Departamento"
+  },
+  "fiscal.pantalla.config_pv_localidad": {
+    "porDefecto": "Localidad"
+  },
+  "fiscal.pantalla.config_pv_provincia": {
+    "porDefecto": "Provincia"
+  },
+  "fiscal.pantalla.config_pv_codigo_postal": {
+    "porDefecto": "Código postal"
+  },
+  "fiscal.pantalla.config_pv_ayuda": {
+    "porDefecto": "Tocá un punto de venta para editarlo, activarlo o desactivarlo.",
+    "largoMaximo": 120
+  },
+  "fiscal.pantalla.config_pv_vacio": {
+    "porDefecto": "Todavía no hay puntos de venta."
+  },
+  "fiscal.pantalla.config_pv_rotulo_ambiente": {
+    "porDefecto": "Ambiente"
+  },
+  "fiscal.pantalla.config_pv_aviso_pruebas": {
+    "porDefecto": "Las facturas de pruebas no tienen valor fiscal.",
+    "largoMaximo": 120
+  },
+  "fiscal.pantalla.config_pv_guardando": {
+    "porDefecto": "Guardando…"
+  },
+  "fiscal.pantalla.config_pendiente_inicio": {
+    "porDefecto": "Completá la configuración fiscal.",
+    "largoMaximo": 120
+  },
+  "fiscal.pantalla.config_pv_titulo_con_numero": {
+    "porDefecto": "Punto de venta {numero}",
+    "marcadores": ["numero"]
+  },
+  "fiscal.pantalla.config_df_guardar_borrador": {
+    "porDefecto": "Guardar borrador"
+  },
+  "fiscal.pantalla.config_df_que_rija": {
+    "porDefecto": "Confirmar"
+  },
+  "fiscal.pantalla.config_df_cuit": {
+    "porDefecto": "CUIT"
+  },
+  "fiscal.pantalla.config_df_razon_social": {
+    "porDefecto": "Razón social"
+  },
+  "fiscal.pantalla.config_df_condicion_iva": {
+    "porDefecto": "Condición frente al IVA"
+  },
+  "fiscal.pantalla.config_df_domicilio_fiscal": {
+    "porDefecto": "Domicilio"
+  },
+  "fiscal.pantalla.config_df_inicio_actividades": {
+    "porDefecto": "Inicio de actividades"
+  },
+  "fiscal.pantalla.config_df_iibb_numero": {
+    "porDefecto": "Número de inscripción"
+  },
+  "fiscal.pantalla.config_df_iibb_no_contribuyente": {
+    "porDefecto": "No contribuyente"
+  },
+  "fiscal.pantalla.config_cert_generar_pedido": {
+    "porDefecto": "Generar pedido"
+  },
+  "fiscal.pantalla.config_cert_alias": {
+    "porDefecto": "Alias"
+  },
+  "fiscal.pantalla.config_cert_cuit_titular": {
+    "porDefecto": "CUIT del titular"
+  },
+  "fiscal.pantalla.config_cert_organizacion": {
+    "porDefecto": "Organización"
+  },
+  "fiscal.pantalla.config_cert_titular": {
+    "porDefecto": "Titular"
+  },
+  "fiscal.pantalla.config_cert_vence": {
+    "porDefecto": "Vence"
+  },
+  "fiscal.pantalla.config_cert_pedido": {
+    "porDefecto": "Pedido"
+  },
+  "fiscal.pantalla.config_cert_copiar": {
+    "porDefecto": "Copiar"
+  },
+  "fiscal.pantalla.config_cert_descargar": {
+    "porDefecto": "Descargar"
+  },
+  "fiscal.pantalla.config_cert_certificado": {
+    "porDefecto": "Certificado"
+  },
+  "fiscal.pantalla.config_cert_cargar": {
+    "porDefecto": "Cargar certificado"
+  },
+  "fiscal.pantalla.config_cert_reemplazar": {
+    "porDefecto": "Reemplazar"
+  },
+  "fiscal.pantalla.config_cert_siguiente": {
+    "porDefecto": "Siguiente"
+  }
+}

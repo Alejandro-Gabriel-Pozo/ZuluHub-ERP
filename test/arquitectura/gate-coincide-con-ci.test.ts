@@ -66,7 +66,7 @@ const todosLosClasificados = (c: Clasificacion): string[] => [
  * (`toca_web == 'false'`); en push, la nocturna y a pedido corren siempre, y si el plan cae o no dice nada (salida vacía) CORREN. El Gate acepta el salto solo así (`evaluar-gate.cjs`).
  */
 const SI_DE_LA_WEB = {
-  si: "${{ !cancelled() && (github.event_name == 'push' || needs.mutacion-plan.outputs.toca_web != 'false') }}",
+  si: "${{ !cancelled() && github.event.pull_request.draft != true && (github.event_name == 'push' || needs.mutacion-plan.outputs.toca_web != 'false') }}",
   motivo:
     "se saltea solo si el plan terminó bien y dijo toca_web == 'false' en un pull request hacia la rama de integración (CI liviano); ante un plan caído o una salida vacía corre",
 };
@@ -76,6 +76,11 @@ const SI_DE_LA_WEB = {
  * tener `if`: un `if` en un job obligatorio es una forma de saltearlo sin que nadie lo note.
  */
 const SI_DE_JOB_ESPERADO: Readonly<Record<string, { si: string; motivo: string }>> = {
+  pruebas: {
+    si: "github.event.pull_request.draft != true",
+    motivo:
+      "un borrador no corre lo pesado (dueño, 01/12/2026); el Gate FALLA mientras el pull request sea borrador (`BORRADOR`), así que un salto por borrador nunca cuenta como verde",
+  },
   dependencias: {
     si: "github.event_name == 'pull_request'",
     motivo:
@@ -87,12 +92,12 @@ const SI_DE_JOB_ESPERADO: Readonly<Record<string, { si: string; motivo: string }
       "en push a main no corre (corre solo lo rápido; el Gate acepta el plan, la mutación y Estabilidad saltados solo en push: SALTABLES_EN_PUSH); en la nocturna, a pedido y en un pull request corre siempre",
   },
   estabilidad: {
-    si: "github.event_name != 'push' && (github.event_name != 'pull_request' || needs.mutacion-plan.outputs.estabilidad == 'true')",
+    si: "github.event.pull_request.draft != true && github.event_name != 'push' && (github.event_name != 'pull_request' || needs.mutacion-plan.outputs.estabilidad == 'true')",
     motivo:
       "corre siempre en la nocturna y a pedido, nunca en push a main (corrió en su pull request); en un pull request, solo si el plan dice que el cambio puede afectar a la integración (el Gate acepta el salto solo así)",
   },
   mutacion: {
-    si: "needs.mutacion-plan.outputs.hay == 'true'",
+    si: "github.event.pull_request.draft != true && needs.mutacion-plan.outputs.hay == 'true'",
     motivo:
       "sin grupos que correr no hay matriz; el Gate lo acepta skipped solo si el plan terminó bien",
   },
@@ -284,11 +289,26 @@ function verificarCI(texto: string, clasificacion: Clasificacion = CLASIFICACION
         `«${elGate.id}»: ya no le pasa \`EVENTO: \${{ github.event_name }}\` a evaluar-gate (sin él, Estabilidad saltada nunca es válida)`,
       );
     }
+    // El Gate FALLA en un borrador: sin `BORRADOR` un borrador con lo pesado saltado podría contar como verde (dueño, 01/12/2026).
+    if (!elGate.texto.includes("BORRADOR: ${{ github.event.pull_request.draft }}")) {
+      problemas.push(
+        "el Gate no recibe `BORRADOR: ${{ github.event.pull_request.draft }}`: un borrador podría quedar verde sin haber corrido lo pesado",
+      );
+    }
     if (!elGate.texto.includes("NEEDS: ${{ toJSON(needs) }}")) {
       problemas.push(
         `«${elGate.id}»: ya no le pasa \`NEEDS: \${{ toJSON(needs) }}\` a evaluar-gate`,
       );
     }
+  }
+
+  // (e2) Borradores (dueño, 01/12/2026): al marcarlo «listo para revisión» tiene que disparar lo pesado, y al volverlo borrador, cancelarlo.
+  if (
+    !texto.includes("types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]")
+  ) {
+    problemas.push(
+      "el evento `pull_request` ya no incluye `ready_for_review` y `converted_to_draft`: al marcar el borrador «listo» no correría lo pesado",
+    );
   }
 
   // (f) La política de concurrencia: los pull requests y los push a main se cancelan entre sí; la nocturna no.
@@ -659,7 +679,7 @@ const CASOS: Caso[] = [
     // `mutacion-plan` y los de la web ya tienen un `if` permitido: un segundo `if` lo cambia y se dice «debe ser».
     esperado: [
       `«${id}»`,
-      id === "mutacion-plan" || ["web", "componentes", "recorrido"].includes(id)
+      id === "mutacion-plan" || id === "pruebas" || ["web", "componentes", "recorrido"].includes(id)
         ? "debe ser"
         : "if: false",
     ],
@@ -677,6 +697,28 @@ const CASOS: Caso[] = [
     alterar: (t) =>
       enJob(t, "recorrido", (b) => reemplazarUnico(b, "    needs: mutacion-plan\n", "")),
     esperado: ["«recorrido»"],
+  },
+  {
+    nombre:
+      "borradores: el Gate deja de recibir BORRADOR (un borrador con lo pesado saltado podría quedar verde)",
+    alterar: (t) =>
+      reemplazarUnico(t, "          BORRADOR: ${{ github.event.pull_request.draft }}\n", ""),
+    esperado: ["Gate", "BORRADOR"],
+  },
+  {
+    nombre: "borradores: «pruebas» corre también en un borrador (pierde su if)",
+    alterar: (t) =>
+      enJob(t, "pruebas", (b) =>
+        reemplazarUnico(b, "    if: github.event.pull_request.draft != true\n", ""),
+      ),
+    esperado: ["«pruebas»", "debe ser"],
+  },
+  {
+    nombre:
+      "borradores: el evento pull_request pierde ready_for_review (marcar «listo» no dispararía lo pesado)",
+    alterar: (t) =>
+      reemplazarUnico(t, "reopened, ready_for_review, converted_to_draft]", "reopened]"),
+    esperado: ["ready_for_review"],
   },
   {
     nombre: "agregar un if que saltea al job «mutacion-plan» con la forma del de dependencias",
@@ -931,8 +973,8 @@ const CASOS: Caso[] = [
     alterar: (t) =>
       reemplazarUnico(
         t,
-        "if: needs.mutacion-plan.outputs.hay == 'true'",
-        "if: needs.mutacion-plan.outputs.hay == 'true' && false",
+        "needs.mutacion-plan.outputs.hay == 'true'",
+        "needs.mutacion-plan.outputs.hay == 'true' && false",
       ),
     esperado: ["«mutacion»", "debe ser"],
   },

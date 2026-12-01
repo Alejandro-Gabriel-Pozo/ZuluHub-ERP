@@ -1,0 +1,262 @@
+{
+  "usuarios.lista.titulo": {
+    "porDefecto": "Usuarios",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/app/s/app/(operacion)/cuenta/usuarios/page.tsx",
+        "nombre": "PaginaDeUsuarios"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/app/s/app/(operacion)/cuenta/usuarios/[personaId]/page.tsx",
+        "nombre": "PaginaDeFichaDeUsuario"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/navegacion/menu.ts",
+        "nombre": "FILAS_DEL_MENU"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0851"
+    }
+  },
+  "usuarios.lista.invitaciones": {
+    "porDefecto": "Invitaciones",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/usuarios/modelo-de-usuarios.ts",
+        "nombre": "armarLaListaDeUsuarios"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0851"
+    }
+  },
+  "usuarios.campo.rol": {
+    "porDefecto": "Rol",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/usuarios/modelo-de-usuarios.ts",
+        "nombre": "armarLaFichaDeUsuario"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/usuarios/modelo-de-invitaciones.ts",
+        "nombre": "armarElFormularioDeInvitacion"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/usuarios/modelo-de-invitaciones.ts",
+        "nombre": "armarLaFichaDeInvitacion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0851"
+    }
+  },
+  "usuarios.invitacion.vencida": {
+    "porDefecto": "Vencida",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/usuarios/modelo-de-usuarios.ts",
+        "nombre": "armarLaListaDeUsuarios"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/usuarios/modelo-de-invitaciones.ts",
+        "nombre": "armarLaFichaDeInvitacion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0851"
+    }
+  },
+  "usuarios.invitacion.vence_el": {
+    "porDefecto": "Vence el {fecha}",
+    "marcadores": ["fecha"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/usuarios/modelo-de-usuarios.ts",
+        "nombre": "armarLaListaDeUsuarios"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/usuarios/modelo-de-invitaciones.ts",
+        "nombre": "armarLaFichaDeInvitacion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0851"
+    }
+  },
+  "usuarios.desactivar.titulo": {
+    "porDefecto": "¿Desactivar a {email}?",
+    "marcadores": ["email"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/usuarios/modelo-de-usuarios.ts",
+        "nombre": "armarLaFichaDeUsuario"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0857"
+    }
+  },
+  "usuarios.desactivar.detalle": {
+    "porDefecto": "Se corta su acceso ahora.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/usuarios/modelo-de-usuarios.ts",
+        "nombre": "armarLaFichaDeUsuario"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0857"
+    }
+  },
+  "usuarios.error.accion_no_permitida": {
+    "porDefecto": "Esta acción no está permitida",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/capacidades/experiencia/respuesta-de-usuarios.ts",
+        "nombre": "CLAVES_DE_ERRORES_DE_USUARIOS"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0851"
+    }
+  },
+  "usuarios.lista.invitar": {
+    "porDefecto": "Invitar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/usuarios/modelo-de-usuarios.ts",
+        "nombre": "armarLaListaDeUsuarios"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0852"
+    }
+  },
+  "usuarios.campo.sucursales": {
+    "porDefecto": "Sucursales",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/usuarios/modelo-de-usuarios.ts",
+        "nombre": "armarElEditorDeSucursales"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/usuarios/modelo-de-invitaciones.ts",
+        "nombre": "armarElFormularioDeInvitacion"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/usuarios/modelo-de-invitaciones.ts",
+        "nombre": "armarLaFichaDeInvitacion"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/usuarios/modelo-de-usuarios.ts",
+        "nombre": "armarElEditorDeSucursales"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0852"
+    }
+  },
+  "usuarios.invitar.enviar": {
+    "porDefecto": "Enviar invitación",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/usuarios/modelo-de-invitaciones.ts",
+        "nombre": "armarElFormularioDeInvitacion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0852"
+    }
+  },
+  "usuarios.invitar.ya_habia": {
+    "porDefecto": "Ya había una invitación pendiente para ese email",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/usuarios/modelo-de-invitaciones.ts",
+        "nombre": "armarElFormularioDeInvitacion"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "src/capacidades/experiencia/respuesta-de-usuarios.ts",
+        "nombre": "CLAVES_DE_ERRORES_DE_USUARIOS"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0852"
+    }
+  },
+  "usuarios.error.ya_es_miembro": {
+    "porDefecto": "Ya es parte de la empresa",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/capacidades/experiencia/respuesta-de-usuarios.ts",
+        "nombre": "CLAVES_DE_ERRORES_DE_USUARIOS"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0852"
+    }
+  },
+  "usuarios.invitacion.reenviar": {
+    "porDefecto": "Reenviar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/usuarios/modelo-de-invitaciones.ts",
+        "nombre": "armarLaFichaDeInvitacion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0852"
+    }
+  },
+  "usuarios.invitacion.revocar": {
+    "porDefecto": "Revocar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/usuarios/modelo-de-invitaciones.ts",
+        "nombre": "armarLaFichaDeInvitacion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0852"
+    }
+  },
+  "usuarios.invitar.email_de_google": {
+    "porDefecto": "El email tiene que ser de una cuenta de Google",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/usuarios/modelo-de-invitaciones.ts",
+        "nombre": "armarElFormularioDeInvitacion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0859"
+    }
+  }
+}

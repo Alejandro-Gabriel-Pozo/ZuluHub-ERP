@@ -1,0 +1,146 @@
+{
+  "estado": "disponible",
+  "obligatorio": false,
+  "requiere": ["administracion", "clientes", "catalogo"],
+  "usaSiExiste": ["stock"],
+  "datosRequeridos": [],
+  "implementadoPor": ["modulos/compras"],
+  "acciones": {
+    "proveedores.editar_ficha": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "proveedores.pedir_ficha": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "recepciones.ver": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
+    "recepciones.registrar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "recepciones.anular": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "recepciones.confirmar": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "conciliaciones.ver": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
+    "conciliaciones.conciliar": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "conciliaciones.anular": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "comprobantes_de_proveedor.ver": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
+    "comprobantes_de_proveedor.registrar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "comprobantes_de_proveedor.pagar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "comprobantes_de_proveedor.anular": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "comprobantes_de_proveedor.anular_pago": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "comprobantes_de_proveedor.reemplazar": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "ordenes_de_compra.ver": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
+    "ordenes_de_compra.crear": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "ordenes_de_compra.pedir": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "ordenes_de_compra.cerrar": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "ordenes_de_compra.anular": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "devoluciones_a_proveedor.ver": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
+    "devoluciones_a_proveedor.registrar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "devoluciones_a_proveedor.anular": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "notas_de_credito_de_proveedor.ver": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
+    "notas_de_debito_de_proveedor.ver": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
+    "notas_de_credito_de_proveedor.registrar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "notas_de_debito_de_proveedor.registrar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "notas_de_credito_de_proveedor.anular": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "notas_de_debito_de_proveedor.anular": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "diferencias_de_compra.ver": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
+    "diferencias_de_compra.resolver": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "compras.configurar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "compras.corregir": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "compras.exportar": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    }
+  }
+}

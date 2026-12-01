@@ -1,0 +1,101 @@
+import { describe, expect, it } from "vitest";
+import {
+  armarLaFichaDeFamilia,
+  armarLosCandidatosDeFamilia,
+  type FamiliaParaLaPantalla,
+} from "./modelo-de-familia";
+import { rutaDeAgregarAFamilia, rutaDeLaFamilia } from "./modelo-de-familias";
+
+const FAMILIA: FamiliaParaLaPantalla = {
+  id: "f-1",
+  nombre: "Cafés",
+  activa: true,
+  version: 4,
+  agruparEnCarta: true,
+  agruparEnPos: false,
+  miembros: [
+    { productoId: "p-1", nombre: "Cortado", activo: true },
+    { productoId: "p-2", nombre: "Lágrima", activo: false },
+  ],
+};
+
+describe("las direcciones de la familia", () => {
+  it("la ficha y agregar cuelgan de la lista", () => {
+    expect(rutaDeLaFamilia("f-1")).toBe("/catalogo/familias/f-1");
+    expect(rutaDeAgregarAFamilia("f-1")).toBe("/catalogo/familias/f-1/agregar");
+  });
+});
+
+describe("armarLaFichaDeFamilia", () => {
+  it("trae los interruptores con su estado, los productos con sus marcas y «Agregar producto» con permiso", () => {
+    const ficha = armarLaFichaDeFamilia(FAMILIA, true);
+    expect(ficha).toMatchObject({
+      id: "f-1",
+      nombre: "Cafés",
+      marca: null,
+      version: 4,
+      interruptores: {
+        carta: { etiqueta: "Agrupar en la carta", marcada: true },
+        pos: { etiqueta: "Agrupar en el POS", marcada: false },
+        guardar: "Guardar",
+        puede: true,
+      },
+      agregar: { href: "/catalogo/familias/f-1/agregar", texto: "Agregar producto" },
+    });
+    expect(ficha.miembros.map((m) => [m.nombre, m.marca, m.puede])).toEqual([
+      ["Cortado", null, true],
+      ["Lágrima", "Desactivado", true],
+    ]);
+    expect(ficha.miembros[0]).toMatchObject({
+      quitar: "Quitar",
+      confirmar: "¿Quitar? Sale suelto en la carta y en el POS.",
+      siQuitar: "Sí, quitar",
+      noQuitar: "No",
+    });
+  });
+
+  it("una familia desactivada lleva su marca", () => {
+    expect(armarLaFichaDeFamilia({ ...FAMILIA, activa: false }, true).marca).toBe("Desactivado");
+  });
+
+  it("sin permiso «Guardar» y «Quitar» salen apagados y «Agregar producto» no se ofrece", () => {
+    const ficha = armarLaFichaDeFamilia(FAMILIA, false);
+    expect(ficha.interruptores.puede).toBe(false);
+    expect(ficha.miembros.every((m) => !m.puede)).toBe(true);
+    expect(ficha.agregar).toBeNull();
+  });
+});
+
+describe("armarLosCandidatosDeFamilia", () => {
+  const dato = {
+    familia: { id: "f-1", nombre: "Cafés", version: 4 },
+    candidatos: [
+      { id: "p-3", nombre: "Latte", faltaCompletar: false },
+      { id: "p-4", nombre: "Moka", faltaCompletar: true },
+    ],
+    siguiente: "clave",
+  };
+
+  it("arma el buscador, las filas (la que falta completar sale apagada), la versión que se vio y la página siguiente", () => {
+    const c = armarLosCandidatosDeFamilia(dato, "la", true);
+    expect(c.version).toBe(4);
+    expect(c.buscador).toEqual({
+      accion: "/catalogo/familias/f-1/agregar",
+      etiqueta: "Buscar",
+      boton: "Buscar",
+      valorInicial: "la",
+    });
+    expect(c.filas).toEqual([
+      { id: "p-3", nombre: "Latte", donde: "", apagada: false },
+      { id: "p-4", nombre: "Moka", donde: "Falta completar", apagada: true },
+    ]);
+    expect(c.cancelar.href).toBe("/catalogo/familias/f-1");
+    expect(c.siguiente?.href).toBe("/catalogo/familias/f-1/agregar?texto=la&despues=clave");
+  });
+
+  it("sin permiso todos salen apagados y sin más páginas no hay «siguiente»", () => {
+    const c = armarLosCandidatosDeFamilia({ ...dato, siguiente: null }, "", false);
+    expect(c.filas.every((f) => f.apagada)).toBe(true);
+    expect(c.siguiente).toBeNull();
+  });
+});

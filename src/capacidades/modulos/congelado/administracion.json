@@ -1,0 +1,130 @@
+{
+  "estado": "disponible",
+  "obligatorio": true,
+  "requiere": [],
+  "usaSiExiste": [],
+  "datosRequeridos": [],
+  "implementadoPor": ["modulos/identidad", "modulos/empresas", "modulos/fiscal"],
+  "acciones": {
+    "usuarios.invitar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "usuarios.reenviar_invitacion": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "usuarios.apagar": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "usuarios.ver": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
+    "usuarios.asignar_sucursales": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "usuarios.revocar_invitacion": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "roles.ver": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
+    "roles.crear": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "roles.editar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "roles.archivar": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "usuarios.asignar_rol": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "sucursales.ver": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
+    "sucursales.crear": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "sucursales.editar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "sucursales.desactivar": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "sucursales.reactivar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "gerencia.proponer_traspaso": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "gerencia.cancelar_traspaso": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "gerencia.ver_traspaso": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
+    "gerencia.aceptar_traspaso": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "gerencia.rechazar_traspaso": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "modulos.ver": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
+    "permisos.ver_propios": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
+    "datos_fiscales.editar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "datos_fiscales.confirmar": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "puntos_de_venta.crear": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "puntos_de_venta.editar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "puntos_de_venta.activar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "puntos_de_venta.desactivar": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "emisores.confirmar_regla": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    }
+  }
+}
