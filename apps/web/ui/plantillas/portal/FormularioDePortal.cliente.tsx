@@ -119,6 +119,7 @@ export function FormularioDePortal({ formulario, accion }: PropsDeFormularioDePo
   const [otros, setOtros] = useState(formulario.colores.campos.map((c) => c.otro.valorInicial));
   const [logoVisible, setLogoVisible] = useState(formulario.logo.visibleInicial);
   const [imagen, setImagen] = useState(formulario.imagen.valorInicial);
+  const [logo, setLogo] = useState(formulario.logo.direccion.valorInicial);
   const [filas, setFilas] = useState<readonly FilaDeSucursal[]>(formulario.sucursales.filas);
   // La clave de una zona NUEVA se fija una vez por sucursal al abrirse: reenviar el mismo formulario manda la misma clave.
   const [clavesDeZonas] = useState(() => new Map<string, string>());
@@ -129,6 +130,7 @@ export function FormularioDePortal({ formulario, accion }: PropsDeFormularioDePo
       datos.set(campo.nombre, colorElegido(paletas[i] ?? "", otros[i] ?? ""));
     });
     datos.set("logoVisible", logoVisible ? "true" : "false");
+    datos.set("logo", logo);
     const envio = armarElEnvioDeSucursales(filas, formulario.sucursales.conservadas, (id) => {
       const clave = clavesDeZonas.get(id) ?? crypto.randomUUID();
       clavesDeZonas.set(id, clave);
@@ -143,6 +145,7 @@ export function FormularioDePortal({ formulario, accion }: PropsDeFormularioDePo
   const colorMalEscrito = formulario.colores.campos.some(
     (_c, i) => paletas[i] === OTRO_COLOR && !COLOR_RRGGBB.test(otros[i] ?? ""),
   );
+  const logoMalEscrito = logo.trim() !== "" && !leerDireccionPegada(logo).ok;
   const conImagen = variante === "B";
   const imagenMalEscrita = conImagen && imagen.trim() !== "" && !leerDireccionPegada(imagen).ok;
   const apagado = formulario.apagado;
@@ -208,15 +211,28 @@ export function FormularioDePortal({ formulario, accion }: PropsDeFormularioDePo
           </fieldset>
           <fieldset className={estilos["grupo"]}>
             <legend className={estilos["leyenda"]}>{formulario.logo.etiqueta}</legend>
-            <Boton
-              variante="secundaria"
-              deshabilitado={apagado}
-              alTocar={() => {
-                setLogoVisible(!logoVisible);
-              }}
-            >
-              {logoVisible ? formulario.logo.quitar : formulario.logo.volverAMostrar}
-            </Boton>
+            <Pila separacion={2}>
+              <Campo
+                dato="logo-del-portal"
+                etiqueta={formulario.logo.direccion.etiqueta}
+                nombre="logo"
+                valor={logo}
+                alCambiar={setLogo}
+                autoComplete="off"
+                autoCapitalize="off"
+                error={logoMalEscrito ? formulario.logo.direccion.direccionNoSirve : undefined}
+                deshabilitado={apagado}
+              />
+              <Boton
+                variante="secundaria"
+                deshabilitado={apagado}
+                alTocar={() => {
+                  setLogoVisible(!logoVisible);
+                }}
+              >
+                {logoVisible ? formulario.logo.quitar : formulario.logo.volverAMostrar}
+              </Boton>
+            </Pila>
           </fieldset>
           {conImagen ? (
             <Pila separacion={2}>
@@ -265,7 +281,7 @@ export function FormularioDePortal({ formulario, accion }: PropsDeFormularioDePo
             />
           )}
           {error === null ? null : <ErrorDeRespuesta error={error} />}
-          {formulario.puedeGuardar && !colorMalEscrito && !imagenMalEscrita ? (
+          {formulario.puedeGuardar && !colorMalEscrito && !imagenMalEscrita && !logoMalEscrito ? (
             <BotonDeEnvio>{formulario.guardar}</BotonDeEnvio>
           ) : (
             <Boton deshabilitado>{formulario.guardar}</Boton>

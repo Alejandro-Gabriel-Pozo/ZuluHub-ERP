@@ -89,6 +89,7 @@ export async function guardarElAspectoDelPortal(
     colorDetras: campoDe(datos, "colorDetras"),
     logoVisible: logo === "true" ? true : logo === "false" ? false : undefined,
     imagen: campoDe(datos, "imagen"),
+    logo: campoDe(datos, "logo"),
     tarjetas: listaDe(datos, "tarjetas"),
     zonas: listaDe(datos, "zonas"),
   });

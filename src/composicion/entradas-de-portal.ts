@@ -44,6 +44,7 @@ const FORMA_DE_GUARDAR = z.object({
   colorDetras: texto.nullable().optional(),
   logoVisible: z.boolean(),
   imagen: texto.nullable().optional(),
+  logo: texto.nullable().optional(),
   tarjetas: z.array(TARJETA).max(TOPE_DE_ELEMENTOS_DEL_PORTAL_POR_PEDIDO).optional(),
   zonas: z.array(ZONA).max(TOPE_DE_ELEMENTOS_DEL_PORTAL_POR_PEDIDO).optional(),
 });
@@ -77,6 +78,7 @@ export function leerElPedidoDeGuardarElPortal(crudo: unknown): Pedido<PedidoDeGu
       ...si("colorPagina", f.colorPagina),
       ...si("colorDetras", f.colorDetras),
       ...si("imagen", f.imagen),
+      ...si("logo", f.logo),
       ...si(
         "tarjetas",
         f.tarjetas?.map((t) => ({

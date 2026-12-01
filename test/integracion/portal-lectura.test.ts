@@ -266,6 +266,44 @@ describe.skipIf(base === null)("lectura pública del portal (0078 y 0083)", () =
     expect(sinCuenta).toMatchObject({ color: "#4b2e83", logo: null });
   });
 
+  it("el logo de la empresa llega a la lectura pública (con su cuenta declarada y la bandera de mostrar); oculto o con la cuenta retirada no sale; otra empresa no lo ve", async () => {
+    const m = await empresaConPortal(c);
+    const otra = await empresaConPortalGuardado();
+    const LOGO =
+      "https://res.cloudinary.com/bk64dbfb/image/upload/v1786632558/copy_of_descarga_oem0dn.png";
+    const guardar = async (logoVisible: boolean, version: number | null, id: string) =>
+      valorDe(
+        await c.casos.guardarPortalDeLaVidriera(m.e.gerente, {
+          id,
+          variante: "A",
+          logoVisible,
+          logo: LOGO,
+          ...(version === null ? {} : { versionEsperada: version }),
+        }),
+      );
+    const id = nuevoId();
+    const g = await guardar(true, null, id);
+    expect((await vista(g.codigo))?.logo).toEqual({
+      proveedor: "CLOUDINARY",
+      cuenta: "bk64dbfb",
+      idPublico: "copy_of_descarga_oem0dn",
+      version: "1786632558",
+      extension: "png",
+    });
+    expect((await vista(otra.codigoDePortal))?.logo).toBeNull();
+    // La bandera «Quitar»: el logo sigue guardado pero no se publica.
+    const oculto = await guardar(false, g.version, id);
+    expect((await vista(g.codigo))?.logo).toBeNull();
+    // Mostrar de nuevo y retirar la cuenta: sin cuenta declarada y activa no se sirve.
+    await guardar(true, oculto.version, id);
+    expect((await vista(g.codigo))?.logo).not.toBeNull();
+    await c.dueno.query(
+      "update cuenta_de_imagen_declarada set estado = 'RETIRADA', retirada_por = $2, motivo_de_retiro = 'prueba' where empresa_id = $1 and cuenta = 'bk64dbfb'",
+      [m.e.empresa, m.e.gerente.personaId],
+    );
+    expect((await vista(g.codigo))?.logo).toBeNull();
+  });
+
   it("aislamiento: un portal nunca muestra cartas, sucursales, tarjetas ni zonas de otra empresa, ni el plan de otro tenant", async () => {
     const a = await empresaConPortalGuardado();
     const b = await empresaConPortalGuardado();

@@ -45,8 +45,10 @@ export type PortalLeido = Readonly<{
  * entre visitas.
  */
 /** Una imagen solo si su cuenta está entre las que la empresa tiene declaradas y activas. */
-const servible = (partes: PartesDeDireccion | null, cuentas: readonly string[]): PartesDeDireccion | null =>
-  partes !== null && cuentas.includes(partes.cuenta) ? partes : null;
+const servible = (
+  partes: PartesDeDireccion | null,
+  cuentas: readonly string[],
+): PartesDeDireccion | null => (partes !== null && cuentas.includes(partes.cuenta) ? partes : null);
 
 /** El logo de la carta solo si su cuenta está entre las que la empresa tiene declaradas y activas (la misma regla que la carta): si no, la tarjeta sale sin logo. */
 const logoServible = (

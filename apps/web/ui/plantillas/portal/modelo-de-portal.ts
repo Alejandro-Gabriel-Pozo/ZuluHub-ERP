@@ -39,6 +39,7 @@ export type PortalDeLaPantalla = Readonly<{
   colorDetras: string | null;
   logoVisible: boolean;
   imagen: string | null;
+  logo: string | null;
   /** Las sucursales activas que quien mira puede ver, y si su carta está en línea. */
   sucursales: readonly SucursalDelPortal[];
   tarjetas: readonly TarjetaDelPortal[];
@@ -76,6 +77,8 @@ export type PortalArmado = Readonly<{
       visibleInicial: boolean;
       quitar: string;
       volverAMostrar: string;
+      /** El logo de la empresa que se ve en el encabezado del portal público: su dirección y el texto de aviso si no sirve. */
+      direccion: Readonly<{ etiqueta: string; valorInicial: string; direccionNoSirve: string }>;
     }>;
     imagen: Readonly<{
       etiqueta: string;
@@ -187,6 +190,11 @@ export function armarElPortal(
         visibleInicial: portal?.logoVisible ?? true,
         quitar: texto(d, "catalogo.carta.quitar"),
         volverAMostrar: texto(d, "portal.mostrar"),
+        direccion: {
+          etiqueta: texto(d, "portal.logo_direccion"),
+          valorInicial: portal?.logo ?? "",
+          direccionNoSirve: texto(d, "catalogo.carta.direccion_no_sirve"),
+        },
       },
       imagen: {
         etiqueta: texto(d, "catalogo.carta.direccion_de_la_imagen"),

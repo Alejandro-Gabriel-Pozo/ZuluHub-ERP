@@ -74,6 +74,8 @@ export type PortalParaLaPantalla = Readonly<{
   colorDetras: string | null;
   logoVisible: boolean;
   imagen: string | null;
+  /** La dirección del logo de la empresa, armada de sus partes; `null` si no tiene. */
+  logo: string | null;
   /** El camino público del portal (`/s/portal/<código>`); el host lo suma la pantalla. */
   rutaPublica: string;
   /** Las sucursales activas que quien pide puede ver y si su carta está en línea (sin carta en línea no hay tarjeta ni zona). */
@@ -113,6 +115,7 @@ export async function verElPortal(
         colorDetras: datos.colorDetras,
         logoVisible: datos.logoVisible,
         imagen: datos.imagen === null ? null : direccionCanonica(datos.imagen),
+        logo: datos.logo === null ? null : direccionCanonica(datos.logo),
         rutaPublica,
         sucursales: sucursales.map((s) => ({
           id: s.id,

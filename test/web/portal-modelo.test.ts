@@ -24,6 +24,7 @@ const PORTAL: PortalDeLaPantalla = {
   colorDetras: "#abc123",
   logoVisible: false,
   imagen: "https://res.cloudinary.com/demo/image/upload/v1700000000/portal/fondo.jpg",
+  logo: null,
   sucursales: [],
   tarjetas: [],
   zonas: [],

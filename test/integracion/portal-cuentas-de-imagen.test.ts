@@ -277,4 +277,75 @@ describe.skipIf(base === null)("portal: la cuenta de la imagen se anota sola", (
       expect(huerfana.rowCount, `ronda ${ronda}`).toBe(0);
     }
   });
+
+  it("el logo de la empresa: el link del dueño se guarda en el portal y su cuenta se anota sola; un guardado sin `logo` lo conserva, vacío lo quita, repetir no duplica ni cambia la versión", async () => {
+    const m = await empresaConPortal(c);
+    const id = nuevoId();
+    const LOGO =
+      "https://res.cloudinary.com/bk64dbfb/image/upload/v1786632558/copy_of_descarga_oem0dn.png";
+    const a = valorDe(
+      await c.casos.guardarPortalDeLaVidriera(m.e.gerente, {
+        variante: "A",
+        logoVisible: true,
+        id,
+        logo: LOGO,
+      }),
+    );
+    expect(await cuentas(m.e.empresa, "ACTIVA")).toBe(1);
+    const fila = await c.dueno.query<{
+      logo_cuenta: string;
+      logo_id_publico: string;
+      logo_extension: string;
+    }>(
+      "select logo_cuenta, logo_id_publico, logo_extension from portal_de_empresa where empresa_id = $1",
+      [m.e.empresa],
+    );
+    expect(fila.rows[0]).toEqual({
+      logo_cuenta: "bk64dbfb",
+      logo_id_publico: "copy_of_descarga_oem0dn",
+      logo_extension: "png",
+    });
+    // Repetir lo mismo no duplica la cuenta ni sube la versión.
+    const otra = valorDe(
+      await c.casos.guardarPortalDeLaVidriera(m.e.gerente, {
+        variante: "A",
+        logoVisible: true,
+        id,
+        logo: LOGO,
+        versionEsperada: a.version,
+      }),
+    );
+    expect(otra.version).toBe(a.version);
+    expect(await cuentas(m.e.empresa)).toBe(1);
+    // Sin `logo` en el pedido se conserva el que tiene el portal (cambiar de variante no lo pierde).
+    const b = valorDe(
+      await c.casos.guardarPortalDeLaVidriera(m.e.gerente, {
+        variante: "B",
+        logoVisible: true,
+        id,
+        versionEsperada: a.version,
+      }),
+    );
+    expect(b.version).toBeGreaterThan(a.version);
+    const conservado = await c.dueno.query(
+      "select 1 from portal_de_empresa where empresa_id = $1 and logo_cuenta = 'bk64dbfb'",
+      [m.e.empresa],
+    );
+    expect(conservado.rowCount).toBe(1);
+    // Vacío lo quita.
+    valorDe(
+      await c.casos.guardarPortalDeLaVidriera(m.e.gerente, {
+        variante: "B",
+        logoVisible: true,
+        id,
+        logo: "",
+        versionEsperada: b.version,
+      }),
+    );
+    const quitado = await c.dueno.query(
+      "select 1 from portal_de_empresa where empresa_id = $1 and logo_cuenta is null",
+      [m.e.empresa],
+    );
+    expect(quitado.rowCount).toBe(1);
+  });
 });
