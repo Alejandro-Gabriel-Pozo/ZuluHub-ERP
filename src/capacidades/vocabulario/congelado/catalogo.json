@@ -109,6 +109,32 @@
       "decision": "DEC-CAT-009"
     }
   },
+  "catalogo.familia.nueva": {
+    "porDefecto": "Nueva familia",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-familias.ts",
+        "nombre": "armarElEnlaceDeNuevaFamilia"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-010"
+    }
+  },
+  "catalogo.error.familia_repetida": {
+    "porDefecto": "Ya existe una familia con ese nombre",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/errores-de-catalogo.ts",
+        "nombre": "traducirErrorDeCatalogo"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-010"
+    }
+  },
   "catalogo.lista.titulo": {
     "porDefecto": "Productos"
   },

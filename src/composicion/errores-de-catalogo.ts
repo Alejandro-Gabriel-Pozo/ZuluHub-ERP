@@ -28,6 +28,8 @@ const CON_TEXTO_PROPIO: Readonly<Record<string, ErrorConTexto>> = {
   CODIGO_DUPLICADO: { codigo: "CATALOGO_CODIGO_REPETIDO", campo: "codigo" },
   // Secciones de la carta: el texto es `sec.duplicada` de productos-secciones.html:333 (aprobado por el dueño el 12/11/2026).
   SECCION_DUPLICADA: { codigo: "CATALOGO_SECCION_REPETIDA", campo: "nombre" },
+  // Familias de productos: el texto «Ya existe una familia con ese nombre» se suma por delegación (DEC-CAT-010), igual que el de las secciones.
+  FAMILIA_DUPLICADA: { codigo: "CATALOGO_FAMILIA_REPETIDA", campo: "nombre" },
   CODIGO_DE_BARRAS_INVALIDO: {
     codigo: "CATALOGO_CODIGO_DE_BARRAS_INVALIDO",
     campo: "codigoDeBarras",

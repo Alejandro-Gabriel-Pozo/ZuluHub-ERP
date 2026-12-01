@@ -32,11 +32,19 @@ const formaDeRenglon = z.strictObject({
   pesoReal: decimal.nullish(),
 });
 
+/** «Esta línea recibida es contra esta línea de esta orden» (N4): la posición de la línea en la recepción (desde 1) y la línea de la orden. La confirmación de pasarse de lo pedido NO viaja: se pasa de más y el servidor rechaza. */
+const formaDelVinculo = z.strictObject({
+  linea: z.number().int().min(1),
+  ordenId: identificador,
+  lineaDeOrden: z.number().int().min(1),
+});
+
 const formaDeRegistrar = z.strictObject({
   clave: identificador,
   proveedorId: identificador,
   remito: formaDelRemitoEscrito.nullish(),
   renglones: z.array(formaDeRenglon).min(1),
+  contraOrden: z.array(formaDelVinculo).nullish(),
 });
 
 export type EntradaWebDeRegistrarRecepcion = Readonly<{
@@ -52,6 +60,13 @@ export type EntradaWebDeRegistrarRecepcion = Readonly<{
     precioPor: "UNIDAD";
     unidadDePrecioId: null;
     precio: null;
+  }>[];
+  /** Contra qué línea de qué orden pedida se recibe cada línea; vacío = no es contra una orden. */
+  contraOrden: readonly Readonly<{
+    linea: number;
+    ordenId: string;
+    lineaDeOrden: number;
+    confirmoExceso: false;
   }>[];
 }>;
 
@@ -75,6 +90,12 @@ export function entradaDeRegistrarRecepcion(
       precioPor: "UNIDAD" as const,
       unidadDePrecioId: null,
       precio: null,
+    })),
+    contraOrden: (forma.valor.contraOrden ?? []).map((v) => ({
+      linea: v.linea,
+      ordenId: v.ordenId,
+      lineaDeOrden: v.lineaDeOrden,
+      confirmoExceso: false as const,
     })),
   });
 }

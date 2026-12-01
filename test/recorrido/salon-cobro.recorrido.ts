@@ -2,6 +2,7 @@ import { chromium, type Browser, type BrowserContext, type Page } from "playwrig
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { precioDeBase, productoDeBase } from "../integracion/catalogo-apoyo";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
+import { abrirElServicioDelSalon } from "./apoyo/servicio-abierto";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
 
 /**
@@ -139,6 +140,7 @@ describe.skipIf(base === null)(
       await contexto.addCookies([...mundo.cookies]);
       pagina = await contexto.newPage();
       vigilante = await vigilar(pagina, HOST_DEL_RECORRIDO);
+      await abrirElServicioDelSalon(pagina, mundo.url);
     });
     afterAll(async () => {
       await navegador?.close();

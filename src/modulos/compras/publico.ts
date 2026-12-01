@@ -139,3 +139,5 @@ export type {
   EntradaDeExportarCompras,
   SalidaDeExportarCompras,
 } from "./casos-de-uso/exportar-compras";
+export { FORMA_DEL_CURSOR_DE_ORDENES } from "./casos-de-uso/lectura-ordenes";
+export type { CoberturaDeOrden, EstadoDeOrden } from "./dominio/orden-de-compra";

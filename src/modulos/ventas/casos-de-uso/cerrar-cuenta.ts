@@ -244,6 +244,7 @@ export async function cerrarCuentaEnTx(
     emitidoEn: contexto.ahora,
     sesionDeCajaId: opciones.sesionDeCajaId,
     cargadoAParteId: entrada.clienteId,
+    servicioId: cuenta.servicioId,
   });
   const original = ejemplarId(entrada.ejemplarId);
   await tx.tickets.insertarEjemplar(empresaId, {

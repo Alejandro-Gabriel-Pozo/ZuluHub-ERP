@@ -26,6 +26,9 @@
   "cierre.control.cuentas_abiertas": {
     "porDefecto": "Cuentas abiertas sin cobrar"
   },
+  "cierre.control.servicio_sin_cerrar": {
+    "porDefecto": "Servicio sin cerrar"
+  },
   "cierre.control.diferencia_de_arqueo": {
     "porDefecto": "Diferencias de arqueo"
   },

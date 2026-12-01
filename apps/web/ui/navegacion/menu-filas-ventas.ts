@@ -8,6 +8,7 @@ import { RUTA_DE_LA_COCINA } from "../plantillas/salon/modelo-de-la-cocina";
 import { RUTA_DE_MESAS } from "../plantillas/salon/modelo-de-mesas";
 import { RUTA_DEL_SALON } from "../plantillas/salon/rutas-del-salon";
 import { RUTA_DEL_LISTADO } from "../plantillas/facturacion/filtros-del-listado";
+import { RUTA_DE_SERVICIOS } from "../plantillas/servicio/modelo-del-servicio";
 import { RUTA_DE_LA_VENTA, RUTA_DE_TICKETS_DEL_DIA } from "../plantillas/venta/rutas-de-venta";
 
 /**
@@ -38,6 +39,19 @@ export const FILAS_DE_VENTAS = [
     perilla: null,
     href: RUTA_DE_TICKETS_DEL_DIA,
     etiqueta: "ventas.tickets.menu",
+    departamento: null,
+  },
+  // Los servicios de la sucursal (SAL-SRV, D9): la lista y, desde ahí, el detalle. SUPUESTO (DEC-VEN-009): en el grupo «Mostrador», con `servicio.ver` (los tres roles).
+  {
+    tipo: "pantalla",
+    clave: "servicios",
+    area: "ventas",
+    grupo: "mostrador",
+    modulo: "ventas",
+    accion: "servicio.ver",
+    perilla: null,
+    href: RUTA_DE_SERVICIOS,
+    etiqueta: "ventas.servicio.titulo",
     departamento: null,
   },
   {

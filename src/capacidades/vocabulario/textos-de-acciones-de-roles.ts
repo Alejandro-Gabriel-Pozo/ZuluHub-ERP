@@ -154,6 +154,10 @@ export const TEXTOS_DE_ACCIONES_DE_ROLES = {
   "roles.accion.jornadas.cancelar_auditoria": nombre("Cancelar la auditoría del día"),
   "roles.accion.jornadas.cerrar": nombre("Cerrar el día"),
   "roles.accion.ventas.ver": nombre("Ver las ventas"),
+  // El servicio de la sucursal (dueño 30/11/2026; DEC-VEN-009): textos propuestos, hasta que el dueño los apruebe.
+  "roles.accion.servicio.ver": nombre("Ver los servicios"),
+  "roles.accion.servicio.abrir": nombre("Abrir el servicio"),
+  "roles.accion.servicio.cerrar": nombre("Cerrar el servicio"),
   "roles.accion.cuentas.abrir": nombre("Abrir una cuenta"),
   "roles.accion.cuentas.agregar_linea": nombre("Agregar renglones a una cuenta"),
   "roles.accion.cuentas.cerrar": nombre("Cerrar una cuenta"),

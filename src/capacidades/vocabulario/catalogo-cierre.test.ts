@@ -28,6 +28,7 @@ describe("catalogo-cierre: los textos aprobados, exactamente", () => {
       "cierre.control.anulaciones": "Anulaciones",
       "cierre.control.correcciones": "Correcciones",
       "cierre.control.pendientes_de_facturar": "Pendientes de facturar",
+      "cierre.control.servicio_sin_cerrar": "Servicio sin cerrar",
       "cierre.control.cobros_corregidos": "Cobros corregidos",
       "cierre.control.ajustes_a_jornadas_cerradas": "Ajustes de días cerrados",
       "cierre.reconocer": "Reconocer",

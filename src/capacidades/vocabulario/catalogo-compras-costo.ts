@@ -162,6 +162,11 @@ export const TEXTOS_DE_COMPRAS_COSTO = {
     usos: USO_DEL_REEMPLAZO,
     fuente: { decision: "DEC-COM-016" },
   },
+  // «Órdenes de compra» (N4, pantallas): `orden.html`, tabla «Textos nuevos» (aprobados por el dueño el 09/11/2026, ajustada el 18/11/2026, fila 285): «Pedido» y «Recibido» (columnas del detalle). «Orden» es la palabra del
+  // título «Orden 12» de la lista y del detalle (aceptada por delegación de textos, DDD:173).
+  "compras.orden.orden": { porDefecto: "Orden" },
+  "compras.orden.pedido": { porDefecto: "Pedido" },
+  "compras.orden.recibido": { porDefecto: "Recibido" },
   // «Devoluciones al proveedor» (Compras N4): los tres textos nuevos de la pantalla; los demás («Devolver al proveedor», «Cantidad a devolver», «Motivo de la devolución», «Anulada», «Sin resultados»…) ya existen y se reutilizan.
   "compras.devolucion_proveedor.titulo_lista": {
     porDefecto: "Devoluciones al proveedor",

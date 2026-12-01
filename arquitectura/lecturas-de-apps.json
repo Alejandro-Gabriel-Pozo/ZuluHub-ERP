@@ -58,6 +58,13 @@
     "apps/web/servidor/sesion-de-caja.ts",
     "apps/web/ui/plantillas/caja/*"
   ],
+  "test/web/ficha-de-servicios.test.ts": [
+    "apps/web/app/s/app/(operacion)/ventas/servicios/**",
+    "apps/web/app/s/app/acciones-de-servicio.ts",
+    "apps/web/pantallas/franja-del-servicio.tsx",
+    "apps/web/servidor/servicios.ts",
+    "apps/web/ui/plantillas/servicio/*"
+  ],
   "test/web/ficha-de-caja.test.ts": [
     "apps/web/app/s/app/(operacion)/caja/page.tsx",
     "apps/web/ui/plantillas/caja/*"
@@ -204,6 +211,15 @@
     "apps/web/servidor/recepciones.ts",
     "apps/web/ui/plantillas/compras/nueva/PantallaDeNuevaCompra.cliente.tsx",
     "apps/web/ui/plantillas/compras/recepciones/*",
+    "apps/web/ui/plantillas/compras/rutas-de-compras.ts"
+  ],
+  "test/web/ficha-de-ordenes.test.ts": [
+    "apps/web/app/s/app/(operacion)/compras/ordenes/**",
+    "apps/web/app/s/app/(operacion)/compras/recepciones/recibir/page.tsx",
+    "apps/web/app/s/app/acciones-de-ordenes.ts",
+    "apps/web/servidor/ordenes.ts",
+    "apps/web/ui/navegacion/menu-filas-compras.ts",
+    "apps/web/ui/plantillas/compras/ordenes/*",
     "apps/web/ui/plantillas/compras/rutas-de-compras.ts"
   ],
   "test/web/ficha-de-dividir-la-cuenta.test.ts": [

@@ -6,7 +6,11 @@ import { tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import { legibleYTocable } from "../../pruebas/ayudas-de-emision";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import { ArmazonDeOperacion } from "../sesion/ArmazonDeOperacion";
-import { armarLaListaDeFamilias, type FamiliaParaLaPantalla } from "./modelo-de-familias";
+import {
+  armarElEnlaceDeNuevaFamilia,
+  armarLaListaDeFamilias,
+  type FamiliaParaLaPantalla,
+} from "./modelo-de-familias";
 import { PantallaDeListaDeFamilias } from "./PantallaDeListaDeFamilias";
 
 /**
@@ -43,6 +47,7 @@ const pantalla = (
     <PantallaDeListaDeFamilias
       filas={filas}
       acciones={Object.fromEntries(filas.map((f) => [f.id, acciones[f.id] ?? ok]))}
+      nueva={armarElEnlaceDeNuevaFamilia(puede)}
     />,
   );
 };
@@ -53,6 +58,16 @@ afterEach(async () => {
 });
 
 describe("PantallaDeListaDeFamilias", () => {
+  it("«Nueva familia» va al final y lleva al alta; sin permiso no se ofrece", async () => {
+    const { unmount } = await render(pantalla([familia(1, "Cafés")]));
+    await expect
+      .element(page.getByRole("link", { name: "Nueva familia" }))
+      .toHaveAttribute("href", "/catalogo/familias/nueva");
+    await unmount();
+    await render(pantalla([familia(1, "Cafés")], false));
+    expect(page.getByRole("link", { name: "Nueva familia" }).elements()).toHaveLength(0);
+  });
+
   it("axe, tamaños y sin desborde en 390 y 1280 px", async () => {
     for (const [ancho, alto] of [
       [390, 900],

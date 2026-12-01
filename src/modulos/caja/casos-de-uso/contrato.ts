@@ -1,6 +1,6 @@
 import type { NivelesDeControl } from "../../../capacidades/controles/niveles";
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
-import type { EmpresaId, PersonaId } from "../../../primitivas/identificadores/marca";
+import type { EmpresaId, PersonaId, SucursalId } from "../../../primitivas/identificadores/marca";
 import type { Auditoria } from "../../../puertos/auditoria";
 import type { CargaDeAutorizacion } from "../../../puertos/autorizacion";
 import type { LecturaDeDerechosDeUso } from "../../../puertos/derechos-de-uso";
@@ -58,6 +58,12 @@ export type TxDeCaja = LecturaDeEstados &
     auditoria: Auditoria;
     /** Quién es el actor, qué módulos tiene la empresa y a qué sucursales llega, leído dentro de la transacción (sin caché). */
     autorizacion: CargaDeAutorizacion;
+    /**
+     * SAL-SRV (D6): ¿la sucursal tiene un servicio ABIERTO? Lo único que caja mira del servicio (lo arma la composición con el repositorio de ventas, dueño de la tabla). Con servicio abierto
+     * no se inicia el cierre de la caja. Sin él (una transacción que no lo trae) caja no mira ningún servicio.
+     */
+    hayServicioAbierto?:
+      ((empresa: EmpresaId, sucursal: SucursalId) => Promise<boolean>) | undefined;
   }>;
 
 export type DependenciasDeCaja = Readonly<{

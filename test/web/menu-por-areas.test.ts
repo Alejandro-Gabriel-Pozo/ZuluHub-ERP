@@ -192,6 +192,15 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "ventas.tickets.menu",
       ],
       [
+        "servicios",
+        "ventas",
+        "mostrador",
+        "ventas",
+        "servicio.ver",
+        "/ventas/servicios",
+        "ventas.servicio.titulo",
+      ],
+      [
         "comprobantes",
         "ventas",
         "comprobantes",
@@ -373,6 +382,15 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "comprobantes_de_proveedor.ver",
         "/compras/facturas",
         "compras.factura.titulo_lista",
+      ],
+      [
+        "ordenes-de-compra",
+        "compras",
+        "compras",
+        "compras",
+        "ordenes_de_compra.ver",
+        "/compras/ordenes",
+        "compras.orden.ordenes_de_compra",
       ],
       [
         "devoluciones-al-proveedor",
@@ -657,6 +675,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
   const CLAVES_DE_HOY = [
     "venta-rapida",
     "tickets-del-dia",
+    "servicios",
     "comprobantes",
     "caja",
     "salida-de-dinero",
@@ -680,6 +699,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
     "nivel-de-compras",
     "recepciones",
     "facturas",
+    "ordenes-de-compra",
     "devoluciones-al-proveedor",
     "notas-de-credito",
     "proveedores",
@@ -700,6 +720,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
           [
             ["pantalla", "venta-rapida", "/ventas/venta-rapida", "ventas.venta.menu"],
             ["pantalla", "tickets-del-dia", "/ventas/tickets-del-dia", "ventas.tickets.menu"],
+            ["pantalla", "servicios", "/ventas/servicios", "ventas.servicio.titulo"],
           ],
         ],
         [
