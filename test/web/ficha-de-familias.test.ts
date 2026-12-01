@@ -40,13 +40,16 @@ describe("ficha de la pantalla «Familias»", () => {
     }
   });
 
-  it("sus botones son desactivar, reactivar, guardar los interruptores, quitar y agregar, cada uno con su permiso, y sin permiso salen apagados (agregar no se ofrece); los dos estados son el genérico", () => {
+  it("sus botones son desactivar, reactivar, guardar los interruptores, quitar, agregar, nueva familia, el nombre y guardar el nombre, cada uno con su permiso, y sin permiso salen apagados (agregar y nueva familia no se ofrecen); los dos estados son el genérico", () => {
     expect(FICHA_DE_FAMILIAS.botones.map((b) => [b.id, b.hace, b.sinPermiso])).toEqual([
       ["desactivar", { envia: "productos.editar" }, "APAGADO"],
       ["reactivar", { envia: "productos.editar" }, "APAGADO"],
       ["guardar-interruptores", { envia: "productos.editar" }, "APAGADO"],
       ["quitar", { envia: "productos.editar" }, "APAGADO"],
       ["agregar-producto", { navega: "/catalogo/familias/[id]/agregar" }, "AUSENTE"],
+      ["nueva-familia", { navega: "/catalogo/familias/nueva" }, "AUSENTE"],
+      ["nombre-de-la-familia", { navega: "/catalogo/familias/[id]/nombre" }, "APAGADO"],
+      ["guardar-nombre", { envia: "productos.editar" }, "APAGADO"],
     ]);
     expect(FICHA_DE_FAMILIAS.estados).toEqual({ ERROR: "GENERICO", SIN_PERMISO: "GENERICO" });
   });
@@ -76,6 +79,8 @@ describe("ficha de la pantalla «Familias»", () => {
       RUTA_DE_FAMILIAS,
       "/catalogo/familias/[id]",
       "/catalogo/familias/[id]/agregar",
+      "/catalogo/familias/nueva",
+      "/catalogo/familias/[id]/nombre",
     ]);
   });
 });
