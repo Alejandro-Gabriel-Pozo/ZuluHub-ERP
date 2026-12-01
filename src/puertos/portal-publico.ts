@@ -19,6 +19,8 @@ export type TarjetaPublicada = Readonly<{
 
 /** Porcentajes de la imagen con dos decimales, como texto decimal. */
 export type ZonaPublicada = Readonly<{
+  /** El nombre de la carta a la que lleva (para «Ver la carta de …»). */
+  nombre: string;
   x: string;
   y: string;
   ancho: string;
@@ -28,6 +30,8 @@ export type ZonaPublicada = Readonly<{
 
 export type PortalPublicado = Readonly<{
   codigo: string;
+  /** Las cuentas de imagen ACTIVAS de la empresa (spec §5.7.2): solo una imagen de una de estas cuentas se sirve. */
+  cuentasDeImagen: readonly string[];
   variante: "A" | "B";
   lineaSuperior: string | null;
   titulo: string | null;

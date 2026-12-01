@@ -34,7 +34,9 @@ vi.mock("../../apps/web/servidor/composicion", async () => {
     "ejemplo-hosteria": MARCA_A.id,
     "ejemplo-panaderia": MARCA_B.id,
   });
-  return { web: { vidrieraPublica: () => falsa } };
+  // La empresa de estas cartas no tiene portal que se sirva: sin «← PORTAL» (el enlace lo cubre el recorrido del portal público).
+  const sinPortal = { codigoDelPortalDeLaCarta: () => Promise.resolve(null) };
+  return { web: { vidrieraPublica: () => falsa, portalPublico: () => sinPortal } };
 });
 
 const HOST_VIDRIERA_B = "carta.panaderialospinos.test";

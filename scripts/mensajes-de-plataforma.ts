@@ -37,6 +37,8 @@ const DESCRIPCION_DE_TIPO: Readonly<Record<NonNullable<ProblemaDeForma["esperado
   mapaDeTextos: "un objeto cuyos valores son todos textos",
   listaDeTextos: "una lista de textos",
   listaDeTextosONula: "una lista de textos, o null",
+  valorDePerilla:
+    '"DEL_PLAN" o un objeto { "tipo": "INTERRUPTOR", "encendida": true } o { "tipo": "LIMITE", "limite": 3 }',
   duenio: '{ "tipo": "MARCA", "marcaId": "..." } o { "tipo": "EMPRESA", "empresaId": "..." }',
 };
 

@@ -23,4 +23,9 @@ export type ErrorDeTraida =
 export interface ImagenesExternas {
   /** WebP ya sin metadatos (EXIF ni XMP), de a lo sumo el lado y el peso del logo. Nunca lanza por lo que haga el tercero. */
   traerLogo(destino: DestinoValidado): Promise<Resultado<Uint8Array, ErrorDeTraida>>;
+  /**
+   * La imagen del portal o la foto de una tarjeta (portal de la vidriera, E-3): WebP ya sin metadatos, de a lo sumo el lado y el peso de la imagen del portal (`LADO_MAXIMO_DE_IMAGEN_DEL_PORTAL`,
+   * `PESO_MAXIMO_DE_IMAGEN_DEL_PORTAL`, 3 MB). Mismas puertas que el logo (destino armado, DNS público, sin redirecciones, tope por lo que llega, tiempo total). Nunca lanza por lo que haga el tercero.
+   */
+  traerImagenDelPortal(destino: DestinoValidado): Promise<Resultado<Uint8Array, ErrorDeTraida>>;
 }

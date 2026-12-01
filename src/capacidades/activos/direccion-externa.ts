@@ -75,7 +75,7 @@ export interface DestinoValidado {
   readonly ruta: string;
   /** Siempre `https://` + host + ruta. */
   readonly url: string;
-  readonly variante: VarianteDeFoto | "LOGO";
+  readonly variante: VarianteDeFoto | "LOGO" | "PORTAL";
 }
 
 const CLOUDINARY = PROVEEDORES_DE_IMAGEN.CLOUDINARY;
@@ -286,4 +286,16 @@ export function armarDestinoDeLogo(
   if (!sonPartesValidas(partes)) return err("PARTES_INVALIDAS");
   if (!cuentasDeclaradas.includes(partes.cuenta)) return err("CUENTA_NO_DECLARADA");
   return ok(destinoDe(partes, CLOUDINARY.transformacionDeLogo, "LOGO"));
+}
+
+/**
+ * Lo mismo para la IMAGEN del portal (variante B): una sola variante, con `c_limit` (achica sin recortar) a lo sumo `LADO_MAXIMO_DE_IMAGEN_DEL_PORTAL`. Las fotos de las tarjetas usan `armarDestino`.
+ */
+export function armarDestinoDeImagenDelPortal(
+  partes: PartesDeDireccion,
+  cuentasDeclaradas: readonly string[],
+): Resultado<DestinoValidado, ErrorDeDestino> {
+  if (!sonPartesValidas(partes)) return err("PARTES_INVALIDAS");
+  if (!cuentasDeclaradas.includes(partes.cuenta)) return err("CUENTA_NO_DECLARADA");
+  return ok(destinoDe(partes, CLOUDINARY.transformacionDeImagenDelPortal, "PORTAL"));
 }

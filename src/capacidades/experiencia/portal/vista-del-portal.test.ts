@@ -1,0 +1,163 @@
+import { describe, expect, it } from "vitest";
+import type { PortalPublicado } from "../../../puertos/portal-publico";
+import { armarVistaDelPortal, type RutasDeImagenDelPortal } from "./vista-del-portal";
+
+const TEXTOS = {
+  verLaCarta: "Ver la carta de {nombre}",
+  volverAlPortal: "← PORTAL",
+  lineaPorDefecto: "Nuestros restaurantes",
+  tituloPorDefecto: "Hacé clic en el restaurante",
+} as const;
+const SIN_IMAGENES: RutasDeImagenDelPortal = { imagen: null, foto: () => null };
+const CON_IMAGENES: RutasDeImagenDelPortal = {
+  imagen: "/portal/CODIGO/imagen/1.webp",
+  foto: (indice) => `/portal/CODIGO/foto/${String(indice)}/1.webp`,
+};
+
+const PORTAL: PortalPublicado = {
+  codigo: "CODIGO",
+  cuentasDeImagen: ["mi-cuenta"],
+  variante: "B",
+  lineaSuperior: "Nuestros locales",
+  titulo: "Elegí dónde ir",
+  colorEncabezado: "#1f4e79",
+  colorPagina: null,
+  colorDetras: "#ffff00",
+  logoVisible: true,
+  imagen: null,
+  tarjetas: [
+    {
+      orden: 2,
+      nombre: "Norte",
+      telefono: "299 123-456",
+      foto: null,
+      codigoDeCarta: "carta-norte",
+    },
+    {
+      orden: 1,
+      nombre: "Casa central",
+      telefono: null,
+      foto: null,
+      codigoDeCarta: "carta/central",
+    },
+  ],
+  zonas: [
+    {
+      nombre: "Casa central",
+      x: "10.50",
+      y: "20.00",
+      ancho: "30.00",
+      alto: "40.25",
+      codigoDeCarta: "carta-central",
+    },
+    {
+      nombre: "Norte",
+      x: "60.00",
+      y: "5.00",
+      ancho: "25.00",
+      alto: "25.00",
+      codigoDeCarta: "carta-norte",
+    },
+  ],
+};
+
+describe("armarVistaDelPortal", () => {
+  it("el listado sigue el orden de las tarjetas; cada una enlaza a la carta de su sucursal con el nombre «Ver la carta de …» y el teléfono sale como `tel:` con solo los dígitos", () => {
+    const v = armarVistaDelPortal(PORTAL, TEXTOS, CON_IMAGENES);
+    expect(v.tarjetas.map((t) => t.nombre)).toEqual(["Casa central", "Norte"]);
+    expect(v.tarjetas[0]).toMatchObject({
+      href: "/carta%2Fcentral",
+      etiqueta: "Ver la carta de Casa central",
+      telefono: null,
+      hrefDelTelefono: null,
+      foto: "/portal/CODIGO/foto/0/1.webp",
+    });
+    expect(v.tarjetas[1]).toMatchObject({
+      href: "/carta-norte",
+      telefono: "299 123-456",
+      hrefDelTelefono: "tel:299123456",
+      foto: "/portal/CODIGO/foto/1/1.webp",
+    });
+  });
+
+  it("la B con imagen: una zona por sucursal con su enlace y su nombre, y la hoja de estilo las posiciona con números de porcentaje", () => {
+    const v = armarVistaDelPortal(PORTAL, TEXTOS, CON_IMAGENES);
+    expect(v.imagen).toBe("/portal/CODIGO/imagen/1.webp");
+    expect(v.zonas).toEqual([
+      {
+        clase: "pz0",
+        nombre: "Casa central",
+        href: "/carta-central",
+        etiqueta: "Ver la carta de Casa central",
+      },
+      { clase: "pz1", nombre: "Norte", href: "/carta-norte", etiqueta: "Ver la carta de Norte" },
+    ]);
+    expect(v.css).toContain(".pz0{left:10.50%;top:20.00%;width:30.00%;height:40.25%}");
+    expect(v.css).toContain(".pz1{left:60.00%;top:5.00%;width:25.00%;height:25.00%}");
+  });
+
+  it("sin imagen servida (o con la A) no hay zonas ni hoja de zonas: queda el listado", () => {
+    expect(armarVistaDelPortal(PORTAL, TEXTOS, SIN_IMAGENES)).toMatchObject({
+      imagen: null,
+      zonas: [],
+    });
+    const a = armarVistaDelPortal({ ...PORTAL, variante: "A" }, TEXTOS, CON_IMAGENES);
+    expect(a).toMatchObject({ variante: "A", imagen: null, zonas: [] });
+    expect(a.css).not.toContain(".pz0");
+  });
+
+  it("una zona cuyo número no tiene forma de porcentaje no se dibuja ni se escribe en la hoja de estilo (nada de lo que llegue se interpola a ciegas)", () => {
+    const rota = {
+      ...PORTAL,
+      zonas: [
+        {
+          nombre: "Mala",
+          x: "10;}body{display:none",
+          y: "1",
+          ancho: "2",
+          alto: "3",
+          codigoDeCarta: "c1",
+        },
+        { nombre: "Buena", x: "1", y: "1.5", ancho: "2", alto: "3.25", codigoDeCarta: "c2" },
+      ],
+    };
+    const v = armarVistaDelPortal(rota, TEXTOS, CON_IMAGENES);
+    expect(v.zonas.map((z) => z.nombre)).toEqual(["Buena"]);
+    expect(v.css).not.toContain("display");
+    expect(v.css).toContain(".pz0{left:1%;top:1.5%;width:2%;height:3.25%}");
+  });
+
+  it("los colores salen con el contraste de la carta: el texto lo elige el sistema (blanco sobre oscuro, negro sobre claro); sin color, nada", () => {
+    const v = armarVistaDelPortal(PORTAL, TEXTOS, SIN_IMAGENES);
+    expect(v.encabezado).toEqual({ hex: "#1f4e79", texto: "BLANCO" });
+    expect(v.pagina).toBeNull();
+    expect(v.detras).toEqual({ hex: "#ffff00", texto: "NEGRO" });
+    expect(v.css).toContain("--portal-encabezado:#1f4e79;--portal-encabezado-texto:#ffffff;");
+    expect(v.css).not.toContain("--portal-pagina");
+  });
+
+  it("un color guardado que no es `#rrggbb` no se usa (nace cerrado)", () => {
+    const v = armarVistaDelPortal({ ...PORTAL, colorEncabezado: "red;}x{" }, TEXTOS, SIN_IMAGENES);
+    expect(v.encabezado).toBeNull();
+    expect(v.css).not.toContain("red");
+  });
+
+  it("es solo datos: sin funciones (viaja a un componente de cliente sin romper la página)", () => {
+    const v = armarVistaDelPortal(PORTAL, TEXTOS, CON_IMAGENES);
+    expect(JSON.parse(JSON.stringify(v))).toEqual(v);
+  });
+
+  it("sin línea ni título propios se ven los de siempre; con los propios, los propios", () => {
+    const sin = armarVistaDelPortal(
+      { ...PORTAL, lineaSuperior: null, titulo: null },
+      TEXTOS,
+      SIN_IMAGENES,
+    );
+    expect([sin.lineaSuperior, sin.titulo]).toEqual([
+      "Nuestros restaurantes",
+      "Hacé clic en el restaurante",
+    ]);
+    const con = armarVistaDelPortal(PORTAL, TEXTOS, SIN_IMAGENES);
+    expect([con.lineaSuperior, con.titulo]).toEqual(["Nuestros locales", "Elegí dónde ir"]);
+  });
+});

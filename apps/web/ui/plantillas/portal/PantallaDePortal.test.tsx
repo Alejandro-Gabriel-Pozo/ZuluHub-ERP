@@ -22,6 +22,38 @@ const PORTAL: PortalDeLaPantalla = {
   colorDetras: null,
   logoVisible: true,
   imagen: "https://res.cloudinary.com/demo/image/upload/v1700000000/portal/fondo.jpg",
+  sucursales: [],
+  tarjetas: [],
+  zonas: [],
+};
+const S1 = "11111111-1111-4111-8111-111111111111";
+const S2 = "22222222-2222-4222-8222-222222222222";
+const S3 = "33333333-3333-4333-8333-333333333333";
+const CON_SUCURSALES: PortalDeLaPantalla = {
+  ...PORTAL,
+  variante: "A",
+  sucursales: [
+    { id: S1, nombre: "Centro", cartaEnLinea: true },
+    { id: S2, nombre: "Costa", cartaEnLinea: true },
+    { id: S3, nombre: "Sin carta", cartaEnLinea: false },
+  ],
+  tarjetas: [
+    {
+      sucursalId: S1,
+      orden: 0,
+      visible: true,
+      nombre: "El Centro",
+      telefono: "299111",
+      foto: null,
+    },
+    { sucursalId: S2, orden: 1, visible: true, nombre: null, telefono: null, foto: null },
+  ],
+  zonas: [],
+};
+/** Una lista que el formulario manda como texto JSON. */
+const lista = (datos: FormData | undefined, nombre: string): string => {
+  const valor = datos?.get(nombre);
+  return typeof valor === "string" ? valor : "[]";
 };
 const ok: AccionDeFormulario = () => Promise.resolve({ error: null });
 const pantalla = (
@@ -149,5 +181,98 @@ describe("PantallaDePortal", () => {
     await expect.element(page.getByRole("button", { name: "Guardar" })).toBeDisabled();
     await expect.element(page.getByLabelText("Título")).toBeDisabled();
     await expect.element(page.getByRole("button", { name: "Quitar" }).first()).toBeDisabled();
+  });
+
+  describe("las sucursales", () => {
+    it("axe, tamaños y sin desborde con la A y con la B, y las filas sin carta en línea solo dicen «Fuera de línea»", async () => {
+      for (const variante of ["A", "B"]) {
+        for (const [ancho, alto] of [
+          [390, 1400],
+          [1280, 1000],
+        ] as const) {
+          await page.viewport(ancho, alto);
+          const { unmount } = await render(pantalla({ ...CON_SUCURSALES, variante }));
+          expect(await violacionesDeAccesibilidad()).toEqual([]);
+          legibleYTocable();
+          await unmount();
+        }
+      }
+      await render(pantalla(CON_SUCURSALES));
+      await expect.element(page.getByText("Fuera de línea")).toBeVisible();
+    });
+
+    it("con la A: la tarjeta de cada sucursal con lo guardado, y la vista previa lista las visibles", async () => {
+      await render(pantalla(CON_SUCURSALES));
+      await expect.element(page.getByLabelText("Nombre").first()).toHaveValue("El Centro");
+      await expect.element(page.getByLabelText("Teléfono").first()).toHaveValue("299111");
+      const vista = page.getByRole("region", { name: "Vista previa" });
+      await expect.element(vista).toBeVisible();
+      await expect.element(vista.getByText("El Centro")).toBeVisible();
+      await expect.element(vista.getByText("Costa")).toBeVisible();
+    });
+
+    it("«Ocultar» oculta la tarjeta (dice «Oculto», sale de la vista previa) y «Volver a mostrar» la devuelve", async () => {
+      await render(pantalla(CON_SUCURSALES));
+      const vista = page.getByRole("region", { name: "Vista previa" });
+      await userEvent.click(page.getByRole("button", { name: "Ocultar" }).first());
+      await expect.element(page.getByText("Oculto")).toBeVisible();
+      expect(vista.element().textContent).not.toContain("El Centro");
+      await userEvent.click(page.getByRole("button", { name: "Volver a mostrar" }).first());
+      await expect.element(vista.getByText("El Centro")).toBeVisible();
+    });
+
+    it("«Subir» y «Bajar» cambian el orden de las tarjetas, y el primero no sube ni el último baja", async () => {
+      const envios: FormData[] = [];
+      const guardar: AccionDeFormulario = (_p, datos) => {
+        envios.push(datos);
+        return Promise.resolve({ error: null });
+      };
+      await render(pantalla(CON_SUCURSALES, { guardar: true }, guardar));
+      await expect.element(page.getByRole("button", { name: "Subir Centro" })).toBeDisabled();
+      await expect.element(page.getByRole("button", { name: "Bajar Costa" })).toBeDisabled();
+      await userEvent.click(page.getByRole("button", { name: "Subir Costa" }));
+      await userEvent.click(page.getByRole("button", { name: "Guardar" }));
+      await vi.waitFor(() => expect(envios).toHaveLength(1));
+      const tarjetas = JSON.parse(lista(envios[0], "tarjetas")) as {
+        sucursalId: string;
+        orden: number;
+      }[];
+      expect(tarjetas.map((t) => t.sucursalId)).toEqual([S2, S1]);
+      expect(tarjetas[0]?.orden).toBeLessThan(tarjetas[1]?.orden ?? 0);
+    });
+
+    it("con la B: la zona de cada sucursal en % con coma, dibujada en la vista previa, y viaja con punto", async () => {
+      const envios: FormData[] = [];
+      const guardar: AccionDeFormulario = (_p, datos) => {
+        envios.push(datos);
+        return Promise.resolve({ error: null });
+      };
+      await render(pantalla({ ...CON_SUCURSALES, variante: "B" }, { guardar: true }, guardar));
+      await userEvent.fill(page.getByLabelText("Izquierda").first(), "10,5");
+      await userEvent.fill(page.getByLabelText("Arriba").first(), "20");
+      await userEvent.fill(page.getByLabelText("Ancho").first(), "30");
+      await userEvent.fill(page.getByLabelText("Alto").first(), "40,25");
+      const vista = page.getByRole("region", { name: "Vista previa" });
+      await expect.element(vista.getByText("Centro")).toBeVisible();
+      await userEvent.click(page.getByRole("button", { name: "Guardar" }));
+      await vi.waitFor(() => expect(envios).toHaveLength(1));
+      const zonas = JSON.parse(lista(envios[0], "zonas")) as Record<string, unknown>[];
+      expect(zonas).toHaveLength(1);
+      expect(zonas[0]).toMatchObject({
+        sucursalId: S1,
+        x: "10.5",
+        y: "20",
+        ancho: "30",
+        alto: "40.25",
+        visible: true,
+      });
+      expect(String(zonas[0]?.["id"])).toMatch(/^[0-9a-f-]{36}$/);
+    });
+
+    it("sin permiso las sucursales también salen apagadas", async () => {
+      await render(pantalla(CON_SUCURSALES, { guardar: false }));
+      await expect.element(page.getByLabelText("Nombre").first()).toBeDisabled();
+      await expect.element(page.getByRole("button", { name: "Ocultar" }).first()).toBeDisabled();
+    });
   });
 });

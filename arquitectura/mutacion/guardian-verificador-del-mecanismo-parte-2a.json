@@ -1,0 +1,7 @@
+{
+  "grupo": "guardián (verificador del mecanismo, parte 2a)",
+  "archivos": "arquitectura/contratos/verificar-mecanismo.cjs:319-520",
+  "minutos": 11.2,
+  "pruebas": "test/arquitectura/guardian-matriz.test.ts test/arquitectura/guardian-mutantes-c-verificador.test.ts test/arquitectura/guardian-condicion-de-borrador.test.ts",
+  "nivel": "CRITICO"
+}

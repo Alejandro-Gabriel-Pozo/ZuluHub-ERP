@@ -15,6 +15,7 @@ const LEER = (nombre: string) =>
 const ALTA = LEER("alta-de-cliente.yml");
 const DESPLIEGUE = LEER("desplegar-cliente.yml");
 const REEMISION = LEER("reemitir-invitacion-de-cliente.yml");
+const PERILLAS = LEER("ajustar-perillas-de-cliente.yml");
 const MIGRAR = LEER("migrar.yml");
 
 const sinComentarios = (texto: string) =>
@@ -332,6 +333,95 @@ function problemasDeLaReemision(texto: string): string[] {
   exigir(
     "solo-los-secretos-del-cliente",
     secretos.every((x) => ["PEDERNAL_DB_DUENO_DIRECTA", "PEDERNAL_VERCEL_TOKEN"].includes(x)),
+  );
+  return problemas;
+}
+
+function problemasDeLasPerillas(texto: string): string[] {
+  const limpio = sinComentarios(texto);
+  const pasos = pasosDe(texto, "ajustar");
+  const problemas: string[] = [];
+  const exigir = (codigo: string, cumple: boolean) => {
+    CODIGOS.add(codigo);
+    if (!cumple) problemas.push(codigo);
+  };
+  const dentroDeOn = texto.slice(texto.indexOf("on:\n"), texto.indexOf("\npermissions:"));
+  exigir(
+    "solo-a-mano",
+    JSON.stringify(dentroDeOn.match(/^ {2}[a-z_]+:/gm)) === '["  workflow_dispatch:"]',
+  );
+  exigir(
+    "tres-entradas-ambiente-modo-y-frase",
+    JSON.stringify(dentroDeOn.match(/^ {6}[a-z_]+:$/gm)) ===
+      '["      ambiente:","      modo:","      confirmacion:"]',
+  );
+  exigir(
+    "ambiente-es-la-lista-cerrada-de-clientes",
+    JSON.stringify(opcionesDeAmbiente(texto)) ===
+      JSON.stringify(Object.keys(PROYECTOS_DE_VERCEL_DE_CLIENTES)),
+  );
+  exigir("solo-desde-main", /"\$REF" != "refs\/heads\/main"/.test(texto));
+  exigir(
+    "aplicar-exige-la-frase",
+    /aplicar\)\n\s+if \[ "\$CONFIRMACION" != "\$esperado" \]/.test(texto) &&
+      /AJUSTAR PERILLAS CLIENTE-[A-Z]+/.test(texto),
+  );
+  exigir(
+    "environment-del-cliente-con-revisor",
+    /^ {4}environment: \$\{\{ needs\.validar\.outputs\.ambiente \}\}$/m.test(texto),
+  );
+  exigir(
+    "comparte-el-grupo-de-migrar",
+    /group: migrar-\$\{\{ inputs\.ambiente \}\}/.test(limpio) &&
+      /cancel-in-progress: false/.test(limpio),
+  );
+  exigir("sin-expresiones-en-run", !/\$\{\{/.test(textoDeLosRun(texto)));
+  exigir(
+    "acciones-fijadas-por-sha",
+    [...limpio.matchAll(/uses: (\S+)/g)].every((m) => /@[0-9a-f]{40}$/.test(m[1] as string)),
+  );
+  exigir("exige-base-al-dia", /! grep -q "la base está al día"/.test(limpio));
+  exigir("sin-neon-ni-migraciones", !/NEON_|migrar -- --aplicar/.test(limpio));
+  const secretos = [...limpio.matchAll(/secrets\.([A-Z_]+)/g)].map((m) => m[1] as string);
+  exigir(
+    "solo-la-cadena-del-dueno",
+    secretos.length > 0 && secretos.every((x) => x === "PEDERNAL_DB_DUENO_DIRECTA"),
+  );
+  const conCadena = limpio
+    .split(/\n {6}- /)
+    .filter((p) => /npm run plataforma:ajustar-perillas/.test(p));
+  exigir(
+    "candado-de-host-en-cada-paso-con-la-cadena",
+    conCadena.length === 2 &&
+      conCadena.every((p) =>
+        p.includes("PEDERNAL_HOST_DE_LA_BASE: ${{ vars.PEDERNAL_HOST_DE_LA_BASE }}"),
+      ),
+  );
+  const i = (parte: string) => pasos.findIndex((x) => x.nombre.includes(parte));
+  const orden = [
+    "La base tiene que estar al día",
+    "Ver el estado de las perillas",
+    "Abrir el login",
+    "Aplicar los ajustes",
+    "Cerrar el login",
+  ].map(i);
+  exigir(
+    "orden-de-los-pasos",
+    orden.every((p, k) => p >= 0 && (k === 0 || (orden[k - 1] as number) < p)),
+  );
+  exigir(
+    "aplicar-solo-en-modo-aplicar",
+    pasos
+      .filter((p) =>
+        /ajustar-perillas -- "\$AMBIENTE" aplicar|abrir sin-clave-propia/.test(p.texto),
+      )
+      .every((p) => /if: needs\.validar\.outputs\.modo == 'aplicar'/.test(p.texto)),
+  );
+  const cerrar = pasos.find((p) => p.nombre.includes("Cerrar el login"));
+  exigir(
+    "cierra-siempre",
+    cerrar !== undefined &&
+      /if: always\(\) && steps\.abrir\.conclusion != 'skipped'/.test(cerrar.texto),
   );
   return problemas;
 }
@@ -662,6 +752,100 @@ describe("workflow reemitir-invitacion-de-cliente.yml", () => {
   });
 });
 
+const VIOLACIONES_PERILLAS: Array<[string, (t: string) => string]> = [
+  [
+    "solo-a-mano",
+    (t) => t.replace("on:\n  workflow_dispatch:", "on:\n  push:\n  workflow_dispatch:"),
+  ],
+  [
+    "ambiente-es-la-lista-cerrada-de-clientes",
+    (t) => t.replace("          - cliente-hdn\n", "          - cliente-hdn\n          - preview\n"),
+  ],
+  ["solo-desde-main", (t) => t.replace('"$REF" != "refs/heads/main"', '"$REF" != "refs/heads/x"')],
+  ["aplicar-exige-la-frase", (t) => t.replace('if [ "$CONFIRMACION" != "$esperado" ]', "if false")],
+  [
+    "environment-del-cliente-con-revisor",
+    (t) =>
+      t.replace("environment: ${{ needs.validar.outputs.ambiente }}", "environment: produccion"),
+  ],
+  [
+    "comparte-el-grupo-de-migrar",
+    (t) => t.replace("group: migrar-${{ inputs.ambiente }}", "group: perillas"),
+  ],
+  [
+    "sin-expresiones-en-run",
+    (t) =>
+      t.replace(
+        'run: npm run plataforma:ajustar-perillas -- "$AMBIENTE" ver',
+        "run: npm run plataforma:ajustar-perillas -- ${{ inputs.ambiente }} ver",
+      ),
+  ],
+  [
+    "acciones-fijadas-por-sha",
+    (t) => t.replace(/actions\/checkout@[0-9a-f]{40}/, "actions/checkout@main"),
+  ],
+  [
+    "exige-base-al-dia",
+    (t) => t.replace('! grep -q "la base está al día"', 'grep -q "faltan aplicar"'),
+  ],
+  [
+    "sin-neon-ni-migraciones",
+    (t) =>
+      t.replace(
+        "PEDERNAL_HOST_DE_LA_BASE: ${{ vars.PEDERNAL_HOST_DE_LA_BASE }}\n\n      - uses",
+        "PEDERNAL_HOST_DE_LA_BASE: ${{ vars.PEDERNAL_HOST_DE_LA_BASE }}\n          NEON_API_KEY: x\n\n      - uses",
+      ),
+  ],
+  [
+    "solo-la-cadena-del-dueno",
+    (t) =>
+      t.replace(
+        "secrets.PEDERNAL_DB_DUENO_DIRECTA }}\n          PEDERNAL_HOST_DE_LA_BASE: ${{ vars.PEDERNAL_HOST_DE_LA_BASE }}\n\n      - uses",
+        "secrets.PEDERNAL_VERCEL_TOKEN }}\n          PEDERNAL_HOST_DE_LA_BASE: ${{ vars.PEDERNAL_HOST_DE_LA_BASE }}\n\n      - uses",
+      ),
+  ],
+  [
+    "candado-de-host-en-cada-paso-con-la-cadena",
+    (t) =>
+      t.replaceAll(
+        "          PEDERNAL_HOST_DE_LA_BASE: ${{ vars.PEDERNAL_HOST_DE_LA_BASE }}\n",
+        "",
+      ),
+  ],
+  [
+    "orden-de-los-pasos",
+    (t) => t.replace("name: Ver el estado de las perillas", "name: Otro paso"),
+  ],
+  [
+    "aplicar-solo-en-modo-aplicar",
+    (t) =>
+      t.replace(
+        "        if: needs.validar.outputs.modo == 'aplicar'\n        run: npm run plataforma:ajustar-perillas",
+        "        run: npm run plataforma:ajustar-perillas",
+      ),
+  ],
+  [
+    "cierra-siempre",
+    (t) => t.replace("if: always() && steps.abrir.conclusion != 'skipped'", "if: success()"),
+  ],
+  [
+    "tres-entradas-ambiente-modo-y-frase",
+    (t) => t.replace("      modo:\n", "      modo:\n        type: choice\n      otra:\n"),
+  ],
+];
+
+describe("workflow ajustar-perillas-de-cliente.yml", () => {
+  it("cumple todas las propiedades", () => {
+    expect(problemasDeLasPerillas(PERILLAS)).toEqual([]);
+  });
+
+  it.each(VIOLACIONES_PERILLAS)("violación inyectada: %s", (codigo, romper) => {
+    const roto = romper(PERILLAS);
+    expect(roto).not.toBe(PERILLAS);
+    expect(problemasDeLasPerillas(roto)).toContain(codigo);
+  });
+});
+
 describe("workflow alta-de-cliente.yml", () => {
   it("cumple todas las propiedades", () => {
     expect(problemasDelAlta(ALTA)).toEqual([]);
@@ -693,7 +877,12 @@ describe("workflow desplegar-cliente.yml", () => {
 
   it("toda propiedad evaluada tiene su violación inyectada (en alguno de los dos flujos)", () => {
     const cubiertos = new Set(
-      [...VIOLACIONES_ALTA, ...VIOLACIONES_DESPLIEGUE, ...VIOLACIONES_REEMISION].map(([c]) => c),
+      [
+        ...VIOLACIONES_ALTA,
+        ...VIOLACIONES_DESPLIEGUE,
+        ...VIOLACIONES_REEMISION,
+        ...VIOLACIONES_PERILLAS,
+      ].map(([c]) => c),
     );
     for (const codigo of CODIGOS) {
       // Dos propiedades son estructurales y las cubre otra prueba de este archivo.

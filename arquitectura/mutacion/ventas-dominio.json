@@ -1,7 +1,7 @@
 {
   "grupo": "ventas (dominio)",
   "archivos": "src/modulos/ventas/dominio/**/*.ts",
-  "minutos": 3,
+  "minutos": 9.5,
   "pruebas": "src/modulos/ventas/dominio",
   "nivel": "CRITICO"
 }

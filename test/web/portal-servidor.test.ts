@@ -104,6 +104,38 @@ describe("guardar el aspecto del portal", () => {
     expect(pedido["logoVisible"]).toBe(true);
   });
 
+  it("las tarjetas y las zonas viajan como lista (JSON); lo que no es una lista, o es enorme, no es un valor y lo rechaza la composición; sin ellas no se mandan", async () => {
+    const tarjetas = [{ sucursalId: "s-1", orden: 0, visible: true }];
+    await guardarElAspectoDelPortal(
+      ligado,
+      formulario({
+        variante: "A",
+        logoVisible: "true",
+        tarjetas: JSON.stringify(tarjetas),
+        zonas: "[]",
+      }),
+    );
+    const primero = mundo.pedidos[0]?.[3] as Record<string, unknown>;
+    expect(primero["tarjetas"]).toEqual(tarjetas);
+    expect(primero["zonas"]).toEqual([]);
+    await guardarElAspectoDelPortal(
+      ligado,
+      formulario({
+        variante: "A",
+        logoVisible: "true",
+        tarjetas: "{no es json",
+        zonas: "x".repeat(100_001),
+      }),
+    );
+    const segundo = mundo.pedidos[1]?.[3] as Record<string, unknown>;
+    expect(segundo["tarjetas"]).toBeNull();
+    expect(segundo["zonas"]).toBeNull();
+    await guardarElAspectoDelPortal(ligado, formulario({ variante: "A", logoVisible: "true" }));
+    const tercero = mundo.pedidos[2]?.[3] as Record<string, unknown>;
+    expect(tercero["tarjetas"]).toBeUndefined();
+    expect(tercero["zonas"]).toBeUndefined();
+  });
+
   it("un logoVisible que no es «true» ni «false», o un archivo en vez de texto, no es un valor (lo rechaza la composición)", async () => {
     await guardarElAspectoDelPortal(ligado, formulario({ variante: "A", logoVisible: "quizás" }));
     expect((mundo.pedidos[0]?.[3] as Record<string, unknown>)["logoVisible"]).toBeUndefined();

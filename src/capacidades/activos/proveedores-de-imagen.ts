@@ -13,6 +13,13 @@
 export const LADO_MAXIMO_DE_LOGO_EXTERNO = 240;
 export const PESO_MAXIMO_DE_LOGO_EXTERNO = 100_000;
 
+/**
+ * La imagen del portal (variante B) y las fotos de sus tarjetas por dirección externa: se piden ya achicadas a este lado como máximo (sin recorte) y con este peso como tope. 3 MB (decimales),
+ * decisión del orquestador (DDD 54, SUPUESTO DEC-0482): el dominio del portal la re-exporta como su tope y el traedor la usa para cortar lo que llega. Una sola vez.
+ */
+export const PESO_MAXIMO_DE_IMAGEN_DEL_PORTAL = 3_000_000;
+export const LADO_MAXIMO_DE_IMAGEN_DEL_PORTAL = 1600;
+
 /** Los anchos que pedimos al proveedor (la transformación fija el recorte 4:3). */
 export const VARIANTES_DE_FOTO = [480, 1200] as const;
 export type VarianteDeFoto = (typeof VARIANTES_DE_FOTO)[number];
@@ -32,6 +39,8 @@ export interface DefinicionDeProveedor {
   readonly transformacion: (variante: VarianteDeFoto) => string;
   /** La que pedimos para el logo de la carta: sin recorte 4:3, nunca más grande que el lado máximo. */
   readonly transformacionDeLogo: string;
+  /** La que pedimos para la imagen del portal: `c_limit` achica sin agrandar ni recortar, conserva la proporción (y las zonas, que son % de la imagen, siguen cayendo donde se marcaron). */
+  readonly transformacionDeImagenDelPortal: string;
 }
 
 export const PROVEEDORES_DE_IMAGEN = {
@@ -46,6 +55,7 @@ export const PROVEEDORES_DE_IMAGEN = {
     transformacion: (variante) => `c_fill,ar_4:3,w_${variante},f_webp,q_80`,
     // `c_limit` achica sin agrandar ni recortar: el logo conserva su proporción.
     transformacionDeLogo: `c_limit,w_${LADO_MAXIMO_DE_LOGO_EXTERNO},h_${LADO_MAXIMO_DE_LOGO_EXTERNO},f_webp,q_80`,
+    transformacionDeImagenDelPortal: `c_limit,w_${LADO_MAXIMO_DE_IMAGEN_DEL_PORTAL},h_${LADO_MAXIMO_DE_IMAGEN_DEL_PORTAL},f_webp,q_80`,
   },
 } as const satisfies Record<string, DefinicionDeProveedor>;
 
