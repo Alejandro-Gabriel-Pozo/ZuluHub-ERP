@@ -42,7 +42,7 @@ describe.skipIf(base === null)("carta en línea de la web", () => {
     d = {
       casosDeUso: () => c.casos,
       consultas: () => c.consultas,
-      hostPropioDeLaCarta: () => () => Promise.resolve(null),
+      hostPublicoDeLaCarta: () => () => Promise.resolve(HOST),
       respuesta: { registrar: () => undefined },
     };
   });
@@ -97,7 +97,7 @@ describe.skipIf(base === null)("carta en línea de la web", () => {
     return { ...r.dato, id: pedido.cartaId };
   };
   const ver = async (e: EscenarioDeCatalogo, contexto = e.gerente) => {
-    const r = await verLaCartaEnLinea(d, contexto, { sucursalId: e.sucursal, hostDeApp: HOST });
+    const r = await verLaCartaEnLinea(d, contexto, { sucursalId: e.sucursal });
     if (!r.ok) throw new Error(`se esperaba la carta y vino ${r.error.codigo}`);
     return r.dato;
   };
@@ -363,7 +363,6 @@ describe.skipIf(base === null)("carta en línea de la web", () => {
     // La sucursal de A mirada con el contexto de B: fuera del alcance / inexistente.
     const mirada = await verLaCartaEnLinea(d, b.gerente, {
       sucursalId: a.sucursal,
-      hostDeApp: HOST,
     });
     expect(mirada.ok).toBe(false);
     expect(JSON.stringify(mirada)).not.toContain("Parador El Ensayo");
@@ -476,7 +475,6 @@ describe.skipIf(base === null)("carta en línea de la web", () => {
     expect(
       await verLaCartaEnLinea(dependencias, otra.gerente, {
         sucursalId: otra.sucursal,
-        hostDeApp: HOST,
       }),
     ).toMatchObject({ ok: true, dato: { carta: null } });
   });

@@ -37,7 +37,7 @@ export type DependenciasDeCartaEnLineaWeb = Readonly<{
   casosDeUso: () => Pick<CasosDeUsoDeCatalogo, "guardarCartaPublica">;
   consultas: () => Pick<ConsultasDeCatalogo, "verCartaPublica">;
   /** La dirección propia activa de la carta de la empresa, o `null` si no tiene (entonces vale la de la marca). */
-  hostPropioDeLaCarta: () => (contexto: ContextoOperativo) => Promise<string | null>;
+  hostPublicoDeLaCarta: () => (contexto: ContextoOperativo) => Promise<string | null>;
   respuesta: DependenciasDeRespuesta;
 }>;
 
@@ -101,30 +101,27 @@ const conError = (error: unknown, d: DependenciasDeCartaEnLineaWeb): Respuesta<n
 });
 
 /**
- * La dirección pública de la carta: el host de la marca y el camino de la carta (`/<código>` en el host compartido, el mismo de `rutaPublicaDe` de la vidriera).
- * SUPUESTO (DEC-0546): el host de la carta es el de la aplicación de la marca; sin host, solo el camino (y sin QR). UN solo lugar: si el host público es otro, se cambia acá.
+ * La dirección pública de la carta: el host público de la carta (`hostPublicoDeLaCarta`: el propio de la empresa o el de su marca, nunca el de la aplicación) y el camino de la carta
+ * (`/<código>`, el mismo de `rutaPublicaDe` de la vidriera); sin host, solo el camino (y sin QR). UN solo lugar para armarla.
  */
-export function direccionPublicaDeLaCarta(hostDeApp: string | null, codigo: string): string {
+export function direccionPublicaDeLaCarta(host: string | null, codigo: string): string {
   const camino = `/${encodeURIComponent(codigo)}`;
-  return hostDeApp === null ? camino : `https://${hostDeApp}${camino}`;
+  return host === null ? camino : `https://${host}${camino}`;
 }
 
 /** La carta de la sucursal con su dirección, su QR y cuántos productos salen. Es una LECTURA: no escribe ni audita. */
 export async function verLaCartaEnLinea(
   d: DependenciasDeCartaEnLineaWeb,
   contexto: ContextoOperativo,
-  entrada: Readonly<{ sucursalId: string; hostDeApp: string | null }>,
+  entrada: Readonly<{ sucursalId: string }>,
 ): Promise<Respuesta<CartaEnLineaParaLaPantalla>> {
   try {
     const vista = await d.consultas().verCartaPublica(contexto, { sucursalId: entrada.sucursalId });
     if (!vista.ok) return conError(vista.error, d);
     const { carta, visibilidad } = vista.valor;
-    // DEC-0913: con dirección propia activa, la carta se publica ahí; sin ella, en el host de la marca (como hasta ahora).
-    const hostPropio = carta === null ? null : await d.hostPropioDeLaCarta()(contexto);
-    const direccion =
-      carta === null
-        ? null
-        : direccionPublicaDeLaCarta(hostPropio ?? entrada.hostDeApp, carta.codigo);
+    // El host público de la carta (propio de la empresa o el de su marca; nunca el de la app, donde la carta no se sirve).
+    const host = carta === null ? null : await d.hostPublicoDeLaCarta()(contexto);
+    const direccion = carta === null ? null : direccionPublicaDeLaCarta(host, carta.codigo);
     return {
       ok: true,
       dato: {
@@ -146,7 +143,7 @@ export async function verLaCartaEnLinea(
               },
         direccion,
         // El QR de la dirección completa; nivel «H» (el de la maqueta: deja sumar el logo después sin cambiar la dirección). Sin host, no hay dirección completa que codificar.
-        qrSvg: direccion === null || entrada.hostDeApp === null ? null : qrComoSvg(direccion, "H"),
+        qrSvg: direccion === null || host === null ? null : qrComoSvg(direccion, "H"),
         salen: visibilidad.salen,
         faltan: {
           sinPrecio: visibilidad.faltan.sinPrecio,

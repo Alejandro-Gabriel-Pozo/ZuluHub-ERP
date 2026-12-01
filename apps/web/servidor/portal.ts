@@ -25,7 +25,7 @@ const dependencias: DependenciasDePortalWeb = {
   casosDeUso: web.casosDeUsoDePortal,
   consultas: web.consultasDePortal,
   respuesta: dependenciasDeSesion.respuesta,
-  hostPropioDeLaCarta: web.hostPropioDeLaCarta,
+  hostPublicoDeLaCarta: web.hostPublicoDeLaCarta,
   traedorDeLogo: web.imagenesExternas,
   memoriaDeLogo: web.memoriaDeImagenesDelPortal,
 };
@@ -33,9 +33,8 @@ const dependencias: DependenciasDePortalWeb = {
 /** El portal de la empresa, con el contexto que ya resolvió la página (o `null` si todavía no lo creó). */
 export function cargarElPortal(
   contexto: ContextoOperativo,
-  hostDeApp: string | null,
 ): Promise<Respuesta<PortalParaLaPantalla | null>> {
-  return verElPortal(dependencias, contexto, hostDeApp);
+  return verElPortal(dependencias, contexto);
 }
 
 /**

@@ -6,7 +6,6 @@ import {
   sucursalDeLaCarta,
 } from "../../../../../../servidor/carta-en-linea";
 import { ofertaDeLaCartaEnLinea } from "../../../../../../servidor/modulos";
-import { empresaDelPedido } from "../../../../../../servidor/sesion";
 import { armarLaCartaEnLinea } from "../../../../../../ui/plantillas/carta/modelo-de-carta-en-linea";
 import { PantallaDeCartaEnLinea } from "../../../../../../ui/plantillas/carta/PantallaDeCartaEnLinea";
 import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
@@ -20,8 +19,7 @@ export default async function PaginaDeLaCartaEnLinea() {
   return pantallaDeOperacion({ titulo: "catalogo.carta.titulo" }, async ({ contexto }) => {
     const sucursalId = await sucursalDeLaCarta(contexto);
     if (sucursalId === "") redirect("/sucursal");
-    const { puerta } = await empresaDelPedido();
-    const respuesta = await cargarLaCartaEnLinea(contexto, sucursalId, puerta.marca.hostDeApp);
+    const respuesta = await cargarLaCartaEnLinea(contexto, sucursalId);
     if (!respuesta.ok) return <ErrorDelDetalle error={respuesta.error} />;
     const dato = respuesta.dato;
     const carta = armarLaCartaEnLinea(dato, await ofertaDeLaCartaEnLinea(contexto));

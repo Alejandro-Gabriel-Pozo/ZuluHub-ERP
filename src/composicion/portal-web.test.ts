@@ -95,7 +95,7 @@ const montar = (
       },
     }),
     respuesta: { registrar: (detalle: string) => registrados.push(detalle) },
-    hostPropioDeLaCarta: () => () => Promise.resolve(hostPropio),
+    hostPublicoDeLaCarta: () => () => Promise.resolve(hostPropio),
     traedorDeLogo: () => ({
       traerLogo: () => {
         llamadas.push({ que: "traerLogo", entrada: null });
@@ -110,11 +110,11 @@ const pedido = { portalId: ID, versionEsperada: 3, variante: "B", logoVisible: t
 
 describe("verElPortal", () => {
   it("sin portal: null; con portal: sin el código ni la empresa, con la ruta pública, la imagen armada de sus partes y los porcentajes como texto", async () => {
-    expect(await verElPortal(montar({ ver: () => ok(null) }).d, contexto, null)).toEqual({
+    expect(await verElPortal(montar({ ver: () => ok(null) }).d, contexto)).toEqual({
       ok: true,
       dato: null,
     });
-    const r = await verElPortal(montar().d, contexto, null);
+    const r = await verElPortal(montar().d, contexto);
     expect(r).toMatchObject({ ok: true });
     if (!r.ok || r.dato === null) return;
     expect(r.dato.imagen).toBe(
@@ -141,14 +141,14 @@ describe("verElPortal", () => {
   });
 
   it("sin permiso sale SIN_PERMISO; un fallo inesperado sale sin detalle y con referencia", async () => {
-    const sin = await verElPortal(montar({ ver: () => err("SIN_PERMISO") }).d, contexto, null);
+    const sin = await verElPortal(montar({ ver: () => err("SIN_PERMISO") }).d, contexto);
     expect(sin).toMatchObject({ ok: false, error: { codigo: "SIN_PERMISO" } });
     const { d, registrados } = montar({
       ver: () => {
         throw new Error("se cayó la base con datos de la empresa");
       },
     });
-    const r = await verElPortal(d, contexto, null);
+    const r = await verElPortal(d, contexto);
     expect(r.ok).toBe(false);
     expect(JSON.stringify(r)).not.toContain("se cayó");
     expect(registrados).toHaveLength(1);
@@ -156,24 +156,19 @@ describe("verElPortal", () => {
 });
 
 describe("la dirección y el QR del portal", () => {
-  it("con dominio propio activo, el QR apunta ahí; sin él, al host de la marca; sin ninguno, solo el camino y sin QR", async () => {
-    const propio = await verElPortal(
-      montar({}, "carta.hotel.com.ar").d,
-      contexto,
-      "marca.pedernal.app",
-    );
-    const marca = await verElPortal(montar().d, contexto, "marca.pedernal.app");
-    const ninguno = await verElPortal(montar().d, contexto, null);
-    for (const r of [propio, marca, ninguno]) expect(r.ok).toBe(true);
-    const dato = (r: typeof propio) => (r.ok ? r.dato : null);
-    expect(dato(propio)?.direccion).toBe(`https://carta.hotel.com.ar/portal/${CODIGO}`);
-    expect(dato(marca)?.direccion).toBe(`https://marca.pedernal.app/portal/${CODIGO}`);
+  it("la dirección y el QR salen con el host público de la carta que entrega la dependencia (propio o de la marca); sin host, solo el camino y sin QR; la dirección nunca lleva el host de la app", async () => {
+    const con = await verElPortal(montar({}, "carta.hotel.com.ar").d, contexto);
+    const ninguno = await verElPortal(montar().d, contexto);
+    for (const r of [con, ninguno]) expect(r.ok).toBe(true);
+    const dato = (r: typeof con) => (r.ok ? r.dato : null);
+    expect(dato(con)?.direccion).toBe(`https://carta.hotel.com.ar/portal/${CODIGO}`);
     expect(dato(ninguno)?.direccion).toBe(`/portal/${CODIGO}`);
-    expect(dato(propio)?.qrSvg).toMatch(/^<svg\b/);
-    expect(dato(marca)?.qrSvg).toMatch(/^<svg\b/);
+    expect(dato(con)?.qrSvg).toMatch(/^<svg\b/);
     expect(dato(ninguno)?.qrSvg).toBeNull();
     // El QR no lleva el texto codificado en ningún atributo (el adaptador dibuja solo formas): la dirección no se filtra al HTML.
-    expect(dato(marca)?.qrSvg).not.toContain("pedernal.app");
+    expect(dato(con)?.qrSvg).not.toContain("hotel.com.ar");
+    // Ninguna entrada de la pantalla puede traer otro host: la firma ya no lo recibe.
+    expect(verElPortal.length).toBe(2);
   });
 
   it("con logo cargado, visible y de una cuenta activa, el QR lleva el logo y se lee igual; en cualquier otro caso sale sin logo y no se sale a pedir nada", async () => {
@@ -186,15 +181,15 @@ describe("la dirección y el QR del portal", () => {
       });
     const bytes = () => ok(new Uint8Array([82, 73, 70, 70, 1, 2, 3]));
     const caso = async (ver: () => unknown, traedor: (() => unknown) | null) => {
-      const m = montar({ ver }, null, traedor);
-      const r = await verElPortal(m.d, contexto, "marca.pedernal.app");
+      const m = montar({ ver }, "carta.hotel.test", traedor);
+      const r = await verElPortal(m.d, contexto);
       return { r, pedidos: m.llamadas.filter((l) => l.que === "traerLogo").length };
     };
     const bueno = await caso(() => conLogo({}, ["demo"]), bytes);
     const svg = bueno.r.ok ? (bueno.r.dato?.qrSvg ?? "") : "";
     expect(svg).toContain("<image");
     expect(bueno.pedidos).toBe(1);
-    expect(leerElQrDelSvg(svg)).toBe(`https://marca.pedernal.app/portal/${CODIGO}`);
+    expect(leerElQrDelSvg(svg)).toBe(`https://carta.hotel.test/portal/${CODIGO}`);
     for (const [ver, traedor, pedidos] of [
       [() => conLogo({ logoVisible: false }, ["demo"]), bytes, 0],
       [() => conLogo({}, ["otra"]), bytes, 0],
@@ -208,7 +203,7 @@ describe("la dirección y el QR del portal", () => {
     }
     // Sin host no hay QR ni se trae el logo.
     const m = montar({ ver: () => conLogo({}, ["demo"]) }, null, bytes);
-    await verElPortal(m.d, contexto, null);
+    await verElPortal(m.d, contexto);
     expect(m.llamadas.some((l) => l.que === "traerLogo")).toBe(false);
   });
 
@@ -222,7 +217,7 @@ describe("guardarElPortal", () => {
   it("lo malformado es el genérico y no llega al caso de uso", async () => {
     const { d, llamadas } = montar();
     expect(await guardarElPortal(d, contexto, { ...pedido, variante: "Z" })).toEqual(GENERICO);
-    expect(await guardarElPortal(d, contexto, null)).toEqual(GENERICO);
+    expect(await guardarElPortal(d, contexto)).toEqual(GENERICO);
     expect(llamadas).toEqual([]);
   });
 

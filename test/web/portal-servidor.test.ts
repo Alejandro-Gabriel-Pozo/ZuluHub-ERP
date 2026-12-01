@@ -56,7 +56,7 @@ describe("el servidor del portal", () => {
 
   it("cargar pide el portal con el contexto de la página", async () => {
     const contexto = { empresaId: "e9" } as never;
-    expect(await cargarElPortal(contexto, "marca.test")).toEqual({ ok: true, dato: null });
+    expect(await cargarElPortal(contexto)).toEqual({ ok: true, dato: null });
     expect(mundo.pedidos[0]?.[2]).toBe(contexto);
   });
 });

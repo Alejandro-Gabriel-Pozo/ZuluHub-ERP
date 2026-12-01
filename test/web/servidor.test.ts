@@ -84,7 +84,7 @@ describe("apps/web/servidor/composicion.ts", () => {
       "consultasDeStock",
       "consultasDeVentas",
       "cuentaDelProveedor",
-      "hostPropioDeLaCarta",
+      "hostPublicoDeLaCarta",
       "imagenesExternas",
       "lecturasCompartidas",
       "memoriaDeImagenesDelPortal",

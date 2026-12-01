@@ -26,16 +26,25 @@ export function armarWebDeCatalogo({ conexiones, reglas, reloj }: BaseDeWeb) {
       }),
     ),
     /**
-     * La dirección propia ACTIVA de la carta de la empresa del contexto (dominio propio): una lectura de solo lectura con el rol de la app, que ve únicamente lo de su empresa
-     * (0095). El permiso ya lo exigió la consulta de la carta que la precede; acá no se decide ninguno.
+     * El host PÚBLICO de la carta de la empresa del contexto: el ÚNICO lugar que lo decide (la dirección y el QR de la «Carta en línea» y del «Portal» salen de acá). Primero la dirección
+     * propia ACTIVA de la empresa (dominio propio, 0095); si no tiene, el host CANÓNICO de la superficie CARTA de su marca (el que registra el alta, p. ej. `carta.<hotel>`); si no hay ninguno,
+     * `null` (sin dirección completa ni QR). NUNCA el host de la aplicación: /portal/<código> y /<código> son de la superficie CARTA y la puerta no las sirve en un host APP (404).
+     * Lectura de solo lectura con el rol de la app; el permiso ya lo exigió la consulta que la precede. Sin marca de entrada en el contexto no se mira ninguna marca (falla cerrado).
      */
-    hostPropioDeLaCarta: perezoso(
+    hostPublicoDeLaCarta: perezoso(
       () =>
         async (contexto: ContextoOperativo): Promise<string | null> => {
           const leido = await conexiones
             .transaccionesDeApp()
-            .ejecutar({ contexto, aislamiento: "read committed", soloLectura: true }, async (tx) =>
-              ok(await tx.hostsPropios.activoDe("CARTA")),
+            .ejecutar(
+              { contexto, aislamiento: "read committed", soloLectura: true },
+              async (tx) => {
+                const propio = await tx.hostsPropios.activoDe("CARTA");
+                if (propio !== null || contexto.marcaDeEntrada === null) return ok(propio);
+                return ok(
+                  await tx.hostsPropios.canonicoDeLaCartaDeLaMarca(contexto.marcaDeEntrada),
+                );
+              },
             );
           // `ok` es el único camino: lo demás (un error de la base) sale como excepción y llega a `aRespuestaDeExcepcion`.
           return leido.ok ? leido.valor : null;
