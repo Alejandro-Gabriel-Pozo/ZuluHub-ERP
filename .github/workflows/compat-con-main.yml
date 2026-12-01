@@ -75,7 +75,21 @@ jobs:
     permissions:
       contents: read
       statuses: write
+    # Las pruebas de `test/arquitectura` arrancan con el `globalSetup` de la suite (`test/integracion/global.ts`), que necesita un Postgres: el mismo servicio descartable del job `pruebas` de `ci.yml` (sin contraseña).
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     env:
+      PRUEBAS_DATABASE_URL: postgres://postgres@localhost:5432/postgres
       GH_TOKEN: ${{ github.token }}
       REPOSITORIO: ${{ github.repository }}
       CABEZA: ${{ matrix.pr.sha }}

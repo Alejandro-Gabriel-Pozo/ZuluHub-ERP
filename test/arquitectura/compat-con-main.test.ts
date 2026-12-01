@@ -53,6 +53,14 @@ function problemas(texto: string): string[] {
     );
   }
   if (
+    !verificar.includes("image: postgres:18") ||
+    !verificar.includes("PRUEBAS_DATABASE_URL: postgres://postgres@localhost:5432/postgres")
+  ) {
+    salida.push(
+      "el job tiene que tener el Postgres de la suite (el globalSetup de vitest lo necesita) y PRUEBAS_DATABASE_URL",
+    );
+  }
+  if (
     !verificar.includes("- run: npm run arquitectura") ||
     !verificar.includes("test/arquitectura")
   ) {
@@ -138,6 +146,11 @@ describe("compat-con-main.yml", () => {
           "      - uses: actions/setup-node",
         ),
       "persist-credentials: false",
+    );
+    caso(
+      "sin el Postgres que necesita el globalSetup de la suite (falló así en el primer intento, 01/12/2026)",
+      (t) => t.replace("image: postgres:18", "image: postgres:17"),
+      "Postgres de la suite",
     );
     caso(
       "sin correr las pruebas de arquitectura",
