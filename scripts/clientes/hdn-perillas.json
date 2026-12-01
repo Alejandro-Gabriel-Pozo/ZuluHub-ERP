@@ -1,0 +1,16 @@
+{
+  "interruptores": [
+    "composiciones_con_perdida",
+    "subcomposiciones",
+    "composiciones_por_tamano",
+    "lotes",
+    "calidad_de_lote",
+    "produccion",
+    "conjuntos",
+    "salon",
+    "venta_por_fracciones_y_peso",
+    "recepcion_separada",
+    "conciliacion_de_tres_vias"
+  ],
+  "limites": { "cajas_por_sucursal": "ILIMITADO" }
+}

@@ -180,6 +180,30 @@ const VALIDOS: Record<NombreDeCaso, { json: unknown; entrada: unknown }> = {
     json: { claveDeIdempotencia: CLAVE, empresaId: ID_B, modulo: "facturacion" },
     entrada: { claveDeIdempotencia: CLAVE, empresaId: ID_B, modulo: "facturacion" },
   },
+  ajustarPerilla: {
+    json: {
+      claveDeIdempotencia: CLAVE,
+      tenantId: ID_A,
+      empresaId: null,
+      perilla: "salon",
+      valor: { tipo: "INTERRUPTOR", encendida: true },
+      vigenteDesde: "2026-11-30T12:00:00Z",
+      motivo: "Encender todo",
+      numeroEsperado: null,
+      reemplazaProgramada: false,
+    },
+    entrada: {
+      claveDeIdempotencia: CLAVE,
+      tenantId: ID_A,
+      empresaId: null,
+      perilla: "salon",
+      valor: { tipo: "INTERRUPTOR", encendida: true },
+      vigenteDesde: new Date("2026-11-30T12:00:00Z"),
+      motivo: "Encender todo",
+      numeroEsperado: null,
+      reemplazaProgramada: false,
+    },
+  },
   reenviarInvitacionDelAlta: {
     json: { claveDeIdempotencia: CLAVE, empresaId: ID_A },
     entrada: { claveDeIdempotencia: CLAVE, empresaId: ID_A },
@@ -220,6 +244,7 @@ describe("la lista cerrada de casos", () => {
       "altaDeEmpresa",
       "activarModuloDeEmpresa",
       "desactivarModuloDeEmpresa",
+      "ajustarPerilla",
       "reenviarInvitacionDelAlta",
     ]);
   });
@@ -231,7 +256,6 @@ describe("la lista cerrada de casos", () => {
   it.each([
     "suspenderTenant",
     "cancelarAlta",
-    "ajustarPerilla",
     "CREARMARCA",
     "crearMarca ",
     "",

@@ -1,0 +1,160 @@
+name: Ajustar las perillas de un cliente
+
+# Enciende, en la base PROPIA de un cliente, las perillas de `scripts/clientes/<codigo>-perillas.json` (hoy, `cliente-hdn`): Actions → «Ajustar las perillas de un cliente» → Run workflow.
+# Solo a mano, solo desde main, solo para un cliente de la lista cerrada, con la aprobación del dueño (Environment del cliente) y, para «aplicar», con su frase.
+#
+#  - Dos modos: `ver` (muestra el estado de cada perilla y NO escribe) y `aplicar` (ajusta SOLO las que faltan). Conviene correr `ver` antes de `aplicar`.
+#  - Usa el caso de plataforma `ajustarPerilla` (acción `perillas.ajustar`, solo ADMIN): solo INSERCIÓN, «la última decisión manda»; se revierte con otro ajuste (`DEL_PLAN`) y no borra nada. Deja la
+#    constancia de quién y cuándo en la auditoría de plataforma y en la de cada empresa. Repetir no cambia nada: lo que ya está como se pide se saltea.
+#  - SIN snapshot ni rama de respaldo de Neon (decisión del orquestador, 30/11/2026): no usa NEON_API_KEY; los ajustes son reversibles. Si se quiere un respaldo, se toma a mano en la consola antes de «aplicar».
+#  - Cerraduras de los otros flujos de cliente: grupo de concurrencia `migrar-<ambiente>`, candado de host de la base, base al día, login temporal del rol de plataforma (clave al azar, vence a los 30
+#    minutos, el cierre corre SIEMPRE) que firma con la clave de contexto que ya tiene la base. Nunca enciende `facturar_antes_de_cobrar`.
+#  - Secretos del Environment del cliente (nunca en el repositorio): PEDERNAL_DB_DUENO_DIRECTA. Variable (no secreta): PEDERNAL_HOST_DE_LA_BASE. Ningún paso imprime un secreto.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ambiente:
+        description: "Qué cliente"
+        type: choice
+        required: true
+        options:
+          # Clientes con base propia (lista cerrada): `- cliente-<codigo>`, la misma de `migrar.yml`.
+          - cliente-hdn
+      modo:
+        description: "ver = solo mirar (no cambia nada) · aplicar = ajustar las que faltan"
+        type: choice
+        required: true
+        default: ver
+        options:
+          - ver
+          - aplicar
+      confirmacion:
+        description: "Solo para «aplicar»: escribir AJUSTAR PERILLAS CLIENTE-HDN"
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  # El MISMO grupo que `migrar.yml`, el alta y el despliegue de ese cliente. Lo que ya corre nunca se cancela: el nuevo espera.
+  group: migrar-${{ inputs.ambiente }}
+  cancel-in-progress: false
+
+jobs:
+  validar:
+    name: Validar la corrida
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    outputs:
+      ambiente: ${{ steps.validar.outputs.ambiente }}
+      modo: ${{ steps.validar.outputs.modo }}
+    steps:
+      - id: validar
+        run: |
+          set -eu
+          if [ "$REF" != "refs/heads/main" ]; then
+            echo "::error::Solo se ajustan perillas desde la rama main (esta corrida es de $REF). Volvé a correrlo eligiendo main en «Use workflow from»."
+            exit 1
+          fi
+          case "$AMBIENTE" in
+            # Un cliente con base propia (lista cerrada), con su frase: `cliente-<codigo>) esperado="AJUSTAR PERILLAS CLIENTE-<CODIGO>" ;;`
+            cliente-hdn) esperado="AJUSTAR PERILLAS CLIENTE-HDN" ;;
+            *) echo "::error::Ambiente no permitido."; exit 1 ;;
+          esac
+          case "$MODO" in
+            ver) ;;
+            aplicar)
+              if [ "$CONFIRMACION" != "$esperado" ]; then
+                echo "::error::Para aplicar en $AMBIENTE hay que escribir exactamente «$esperado» en el campo de confirmación."
+                exit 1
+              fi
+              ;;
+            *) echo "::error::Modo no permitido (ver o aplicar)."; exit 1 ;;
+          esac
+          echo "ambiente=$AMBIENTE" >> "$GITHUB_OUTPUT"
+          echo "modo=$MODO" >> "$GITHUB_OUTPUT"
+        env:
+          REF: ${{ github.ref }}
+          AMBIENTE: ${{ inputs.ambiente }}
+          MODO: ${{ inputs.modo }}
+          CONFIRMACION: ${{ inputs.confirmacion }}
+
+  ajustar:
+    name: Perillas de ${{ needs.validar.outputs.ambiente }} (${{ needs.validar.outputs.modo }})
+    needs: validar
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Los revisores obligatorios (el dueño) aprueban ANTES de que arranque cualquier paso de este job.
+    environment: ${{ needs.validar.outputs.ambiente }}
+    permissions:
+      contents: read
+    steps:
+      - name: Comprobar que el Environment tiene todo lo necesario (solo se nombran las que faltan)
+        run: |
+          set -eu
+          faltan=""
+          [ -n "${PEDERNAL_DB_MIGRACIONES:-}" ] || faltan="$faltan PEDERNAL_DB_DUENO_DIRECTA"
+          [ -n "${PEDERNAL_HOST_DE_LA_BASE:-}" ] || faltan="$faltan PEDERNAL_HOST_DE_LA_BASE"
+          if [ -n "$faltan" ]; then
+            echo "::error::Faltan estos secretos o variables en el Environment del cliente (Settings → Environments → Secrets y Variables):$faltan"
+            exit 1
+          fi
+        env:
+          PEDERNAL_DB_MIGRACIONES: ${{ secrets.PEDERNAL_DB_DUENO_DIRECTA }}
+          PEDERNAL_HOST_DE_LA_BASE: ${{ vars.PEDERNAL_HOST_DE_LA_BASE }}
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          # Sin caché de npm: este job tiene los secretos y no restaura nada que no sea el lockfile.
+      - name: Dependencias (solo las de producción, sin scripts de instalación)
+        run: npm ci --omit=dev --ignore-scripts
+
+      - name: La base tiene que estar al día
+        # Este flujo no migra: eso es de `migrar.yml`. Fail closed (igual que `migrar.yml`): solo pasa con el texto «la base está al día». `shell: bash` activa `pipefail`.
+        shell: bash
+        run: |
+          set -eu
+          npm run migrar -- --ver | tee "$RUNNER_TEMP/estado.txt"
+          if ! grep -q "la base está al día" "$RUNNER_TEMP/estado.txt"; then
+            echo "::error::No se pudo confirmar que la base esté al día (hay migraciones pendientes o la salida de «ver» no tiene un resultado conocido). Corré antes «Migrar» para este cliente y volvé a correr este flujo."
+            exit 1
+          fi
+        env:
+          PEDERNAL_DB_MIGRACIONES: ${{ secrets.PEDERNAL_DB_DUENO_DIRECTA }}
+
+      - name: Ver el estado de las perillas (solo lectura; no cambia nada)
+        run: npm run plataforma:ajustar-perillas -- "$AMBIENTE" ver
+        env:
+          AMBIENTE: ${{ needs.validar.outputs.ambiente }}
+          PEDERNAL_DB_MIGRACIONES: ${{ secrets.PEDERNAL_DB_DUENO_DIRECTA }}
+          PEDERNAL_HOST_DE_LA_BASE: ${{ vars.PEDERNAL_HOST_DE_LA_BASE }}
+
+      - name: Abrir el login temporal del rol de plataforma (clave al azar de esta corrida)
+        id: abrir
+        if: needs.validar.outputs.modo == 'aplicar'
+        run: npm run plataforma:login-temporal -- abrir sin-clave-propia
+        env:
+          PEDERNAL_DB_MIGRACIONES: ${{ secrets.PEDERNAL_DB_DUENO_DIRECTA }}
+
+      - name: Aplicar los ajustes (sin mostrar secretos ni datos personales)
+        if: needs.validar.outputs.modo == 'aplicar'
+        run: npm run plataforma:ajustar-perillas -- "$AMBIENTE" aplicar
+        env:
+          AMBIENTE: ${{ needs.validar.outputs.ambiente }}
+          PEDERNAL_DB_MIGRACIONES: ${{ secrets.PEDERNAL_DB_DUENO_DIRECTA }}
+          PEDERNAL_HOST_DE_LA_BASE: ${{ vars.PEDERNAL_HOST_DE_LA_BASE }}
+
+      - name: Cerrar el login temporal del rol de plataforma (siempre; falla si no queda cerrado)
+        # Corre aunque un paso anterior haya fallado o la corrida se cancele. Solo se saltea si «Abrir» nunca llegó a correr (modo ver).
+        if: always() && steps.abrir.conclusion != 'skipped'
+        run: npm run plataforma:login-temporal -- cerrar
+        env:
+          PEDERNAL_DB_MIGRACIONES: ${{ secrets.PEDERNAL_DB_DUENO_DIRECTA }}
