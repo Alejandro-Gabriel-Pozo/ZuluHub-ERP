@@ -124,6 +124,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0119_servicio_de_sucursal.sql",
         "0120_logo_del_portal.sql",
         "0121_punto_en_el_id_de_imagen.sql",
+        "0122_portal_de_la_raiz_del_host.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
       expect(segunda).toEqual({
@@ -229,6 +230,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0119_servicio_de_sucursal.sql",
           "0120_logo_del_portal.sql",
           "0121_punto_en_el_id_de_imagen.sql",
+          "0122_portal_de_la_raiz_del_host.sql",
         ],
       });
     } finally {
@@ -440,6 +442,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0119_servicio_de_sucursal.sql",
         "0120_logo_del_portal.sql",
         "0121_punto_en_el_id_de_imagen.sql",
+        "0122_portal_de_la_raiz_del_host.sql",
       ]);
     } finally {
       await aparte.destruir();

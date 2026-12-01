@@ -45,6 +45,15 @@ export interface LecturaPublicaDePortales {
    * Usa la política `portal_de_empresa_publico_de_carta` (0078): quien lee una carta con su código lee el portal de SU empresa y de ninguna otra.
    */
   codigoDelPortalDeLaCarta(codigoDeCarta: string): Promise<string | null>;
+  /**
+   * Los códigos de los portales de UN host, a lo sumo `tope`, en orden estable: los de las empresas de la marca del host o, si el host es de una empresa, solo el de ella. Usa las políticas
+   * `*_publico_de_host` (0122): dentro de esta consulta fijan `app.marca_del_host` y `app.empresa_del_host`, y al terminar las vuelven a vaciar para que lo que siga en la misma transacción no vea
+   * de más. Quien llama confirma cada código con `porCodigo` (plan, cuenta, empresa que opera): esto solo dice cuáles son los candidatos.
+   */
+  codigosDelHost(
+    host: Readonly<{ marcaId: string; empresaId: string | null }>,
+    tope: number,
+  ): Promise<readonly string[]>;
 }
 
 const COMO_ESTADO_DE_EMPRESA: readonly EstadoDeEmpresa[] = [
@@ -68,6 +77,36 @@ export function crearLecturaPublicaDePortales(db: {
 }): LecturaPublicaDePortales {
   const k = db.withTables<object>();
   return {
+    async codigosDelHost(host, tope) {
+      const fijar = async (clave: string, valor: string): Promise<void> => {
+        await sql`select set_config(${clave}, ${valor}, true)`.execute(k);
+      };
+      const variables = [
+        "app.marca_del_host",
+        "app.empresa_del_host",
+        "app.tenants_del_host",
+        "app.empresas_del_host",
+      ] as const;
+      try {
+        // Paso a paso, cada paso con lo que la base le dejó ver al anterior (sin subconsultas entre políticas, 0122): la marca → sus tenants → sus empresas → sus portales.
+        await fijar("app.marca_del_host", host.marcaId);
+        await fijar("app.empresa_del_host", host.empresaId ?? "");
+        const tenants = await k.selectFrom("tenant").select(["id"]).orderBy("id").execute();
+        await fijar("app.tenants_del_host", tenants.map((t) => t.id).join(","));
+        const empresas = await k.selectFrom("empresa").select(["id"]).orderBy("id").execute();
+        await fijar("app.empresas_del_host", empresas.map((e) => e.id).join(","));
+        const filas = await k
+          .selectFrom("portal_de_empresa")
+          .select(["codigo"])
+          .orderBy("codigo")
+          .limit(tope)
+          .execute();
+        return filas.map((f) => f.codigo);
+      } finally {
+        // Lo que siga en la misma transacción no tiene que ver de más.
+        for (const clave of variables) await fijar(clave, "");
+      }
+    },
     async porCodigo(codigo) {
       // El código de la visita: desde acá y hasta el final de la transacción, las políticas dejan ver solo ese portal y lo suyo.
       await sql`select set_config('app.codigo_de_portal', ${codigo}, true)`.execute(k);
