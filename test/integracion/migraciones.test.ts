@@ -119,6 +119,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0114_devolucion_de_un_cobro_de_ticket.sql",
         "0115_cierre_de_caja_cobrado_neto_de_devoluciones.sql",
         "0116_receta_propia_por_sucursal.sql",
+        "0117_receta_propia_permiso_de_escritura.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
       expect(segunda).toEqual({
@@ -219,6 +220,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0114_devolucion_de_un_cobro_de_ticket.sql",
           "0115_cierre_de_caja_cobrado_neto_de_devoluciones.sql",
           "0116_receta_propia_por_sucursal.sql",
+          "0117_receta_propia_permiso_de_escritura.sql",
         ],
       });
     } finally {
@@ -425,6 +427,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0114_devolucion_de_un_cobro_de_ticket.sql",
         "0115_cierre_de_caja_cobrado_neto_de_devoluciones.sql",
         "0116_receta_propia_por_sucursal.sql",
+        "0117_receta_propia_permiso_de_escritura.sql",
       ]);
     } finally {
       await aparte.destruir();
