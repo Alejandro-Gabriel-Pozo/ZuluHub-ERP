@@ -2,6 +2,12 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  direccionesDeEnlaces,
+  leerCodigoDeEnlaces,
+  leerPaginasConArchivo,
+  tieneAcceso,
+} from "./alcanzabilidad-apoyo";
+import {
   areaDe,
   constantesExportadas,
   type EntradaDeLaRegla,
@@ -45,7 +51,8 @@ const con = (ruta = "web:/s/app/caja") => ({ estado: "CON_PANTALLA", ruta });
 const SANO: EntradaDeLaRegla = {
   funciones: ["caja.abrir", "caja.cerrar", "ventas.cobrar"],
   noAnalizables: [],
-  paginas: new Set(["web:/s/app/caja", "plataforma:/empresas"]),
+  paginas: new Set(["web:/s/app/caja", "plataforma:/empresas", "web:/s/app/escondida"]),
+  inalcanzables: new Set(["web:/s/app/escondida"]),
   registro: {
     funciones: {
       "caja.abrir": con(),
@@ -100,6 +107,14 @@ describe("registro de funciones: cada caso inyectado falla", () => {
     ).toEqual(["caja.abrir: CON_PANTALLA sin ruta"]);
     expect(evaluarRegistroDeFunciones(conFunciones(base({ "caja.abrir": con("  ") })))).toEqual([
       "caja.abrir: CON_PANTALLA sin ruta",
+    ]);
+  });
+
+  it("CON_PANTALLA hacia una página que nadie alcanza (sin menú ni enlace) falla", () => {
+    expect(
+      evaluarRegistroDeFunciones(conFunciones(base({ "caja.abrir": con("web:/s/app/escondida") }))),
+    ).toEqual([
+      "caja.abrir: la ruta «web:/s/app/escondida» existe pero nadie llega a ella (sin menú ni enlace)",
     ]);
   });
 
@@ -254,11 +269,23 @@ describe("registro de funciones: la lectura del código", () => {
 describe("registro de funciones: el repositorio real", () => {
   it("toda función declarada figura en el registro, con una ruta que existe o con vencimiento vigente, y la deuda no sube", async () => {
     const { funciones, noAnalizables } = await leerFunciones(RAIZ);
+    const detalladas = leerPaginasConArchivo(RAIZ);
+    const enlaces = direccionesDeEnlaces(leerCodigoDeEnlaces(RAIZ));
+    // Entradas desde afuera y huérfanas declaradas (deuda con vencimiento en `alcanzabilidad.json`) no cuentan como inalcanzables.
+    const declaradas = leerJson("arquitectura/pantallas/alcanzabilidad.json") as {
+      entradas: { ruta: string }[];
+      huerfanas: { ruta: string }[];
+    };
+    const entradas = new Set([...declaradas.entradas, ...declaradas.huerfanas].map((e) => e.ruta));
+    const inalcanzables = new Set(
+      detalladas.filter((p) => !entradas.has(p.id) && !tieneAcceso(p, enlaces)).map((p) => p.id),
+    );
     expect(funciones.length).toBeGreaterThan(300);
     const problemas = evaluarRegistroDeFunciones({
       funciones,
       noAnalizables,
       paginas: leerPaginas(RAIZ),
+      inalcanzables,
       registro: leerJson("arquitectura/pantallas/funciones.json"),
       presupuesto: leerJson("arquitectura/deuda/funciones-sin-pantalla.json"),
       topeMaximo: TOPE_MAXIMO,

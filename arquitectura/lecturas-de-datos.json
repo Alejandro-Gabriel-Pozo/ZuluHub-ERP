@@ -7,6 +7,7 @@
     "arquitectura/pantallas/acciones-reservadas.json",
     "arquitectura/pantallas/tope-reservadas.json"
   ],
+  "test/arquitectura/alcanzabilidad.test.ts": ["arquitectura/pantallas/alcanzabilidad.json"],
   "test/arquitectura/apt-con-reintentos.test.ts": [".github/workflows/gate-rapido.yml"],
   "test/arquitectura/archivos-centrales.test.ts": ["arquitectura/centrales.json"],
   "test/arquitectura/auditoria-de-dependencias.test.ts": [
@@ -43,12 +44,14 @@
     "arquitectura/lecturas-de-apps.json",
     "arquitectura/lecturas-de-datos.json"
   ],
+  "test/arquitectura/ficha-obligatoria.test.ts": ["arquitectura/pantallas/paginas-sin-ficha.json"],
   "test/arquitectura/fuente-unica.test.ts": [
     "arquitectura/deuda/registro.json",
     "arquitectura/deuda/validacion-de-datos.json"
   ],
   "test/arquitectura/funciones-con-pantalla.test.ts": [
     "arquitectura/deuda/funciones-sin-pantalla.json",
+    "arquitectura/pantallas/alcanzabilidad.json",
     "arquitectura/pantallas/funciones.json"
   ],
   "test/arquitectura/gate-coincide-con-ci.test.ts": [".github/workflows/gate-rapido.yml"],
@@ -151,6 +154,10 @@
   ],
   "test/arquitectura/pruebas-en-shards.test.ts": [".github/workflows/gate-rapido.yml"],
   "test/arquitectura/pruebas-sin-azar.test.ts": ["arquitectura/deuda/pruebas-sin-azar.json"],
+  "test/arquitectura/recorrido-por-pantalla.test.ts": [
+    "arquitectura/pantallas/funciones.json",
+    "arquitectura/pantallas/paginas-sin-recorrido.json"
+  ],
   "test/arquitectura/reglas.test.ts": [
     "src/capacidades/modulos/congelado/*.json",
     "src/capacidades/vocabulario/congelado/*.json"

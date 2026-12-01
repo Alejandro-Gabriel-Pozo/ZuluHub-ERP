@@ -30,6 +30,8 @@ export type EntradaDeLaRegla = Readonly<{
   noAnalizables: readonly string[];
   /** Las páginas existentes, `web:/s/app/caja` (de `leerPaginas`). */
   paginas: ReadonlySet<string>;
+  /** Las páginas a las que nadie llega (de la regla de alcanzabilidad: sin acceso y sin declarar como entrada ni como huérfana con vencimiento); una `CON_PANTALLA` hacia una de ellas falla. */
+  inalcanzables: ReadonlySet<string>;
   /** Contenido de `funciones.json`, sin validar. */
   registro: unknown;
   /** Contenido de `funciones-sin-pantalla.json`, sin validar. */
@@ -118,6 +120,10 @@ export function evaluarRegistroDeFunciones(entrada: EntradaDeLaRegla): string[] 
       if (!esTexto(fila["ruta"])) problemas.push(`${id}: CON_PANTALLA sin ruta`);
       else if (!paginas.has(fila["ruta"])) {
         problemas.push(`${id}: la ruta «${fila["ruta"]}» no es una página que exista`);
+      } else if (entrada.inalcanzables.has(fila["ruta"])) {
+        problemas.push(
+          `${id}: la ruta «${fila["ruta"]}» existe pero nadie llega a ella (sin menú ni enlace)`,
+        );
       }
     } else if (fila["estado"] === "SOLO_SERVIDOR") {
       for (const clave of Object.keys(fila)) {
