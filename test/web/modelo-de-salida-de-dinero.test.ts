@@ -1,0 +1,74 @@
+import { describe, expect, it } from "vitest";
+import {
+  RUTA_DE_SALIDA_DE_DINERO,
+  SALIDA_VACIA,
+  TEXTO_DE_CATEGORIA_DE_SALIDA,
+  armarElPedidoDeAnulacionDeSalida,
+  armarElPedidoDeSalida,
+  opcionesDeCategoria,
+  puedeRegistrarLaSalida,
+} from "../../apps/web/ui/plantillas/caja/modelo-de-salida-de-dinero";
+import { CATEGORIAS_ELEGIBLES_DE_SALIDA } from "../../src/modulos/caja/publico";
+
+/**
+ * El modelo de «Salida de dinero»: la tabla de textos de las categorías no se desfasa de la lista cerrada del dominio (una categoría nueva sin texto no se ofrece; un texto sin categoría sobra), el
+ * botón se enciende solo con categoría, importe positivo y motivo, y el pedido lleva solo lo que la frontera lee (ni empresa, ni sucursal, ni persona).
+ */
+describe("modelo de «Salida de dinero»", () => {
+  it("la tabla de textos tiene exactamente las categorías que el dominio deja elegir", () => {
+    expect(Object.keys(TEXTO_DE_CATEGORIA_DE_SALIDA).sort()).toEqual(
+      [...CATEGORIAS_ELEGIBLES_DE_SALIDA].sort(),
+    );
+  });
+
+  it("ofrece las categorías del dominio en su orden con su texto, y esconde una sin texto aprobado", () => {
+    expect(opcionesDeCategoria(CATEGORIAS_ELEGIBLES_DE_SALIDA).map((o) => o.etiqueta)).toEqual([
+      "Retiro del dueño",
+      "Gasto menor",
+      "Adelanto de sueldo",
+      "Propina entregada",
+      "Otro",
+    ]);
+    expect(opcionesDeCategoria(["GASTO_MENOR", "NUEVA_SIN_TEXTO", "toString"])).toEqual([
+      { valor: "GASTO_MENOR", etiqueta: "Gasto menor" },
+    ]);
+  });
+
+  it("el botón se enciende con categoría, importe positivo (hasta 2 decimales) y motivo escrito", () => {
+    const listo = { ...SALIDA_VACIA, categoria: "GASTO_MENOR", importe: "0.10", motivo: "Hielo" };
+    expect(puedeRegistrarLaSalida(listo)).toBe(true);
+    expect(puedeRegistrarLaSalida({ ...listo, categoria: "" })).toBe(false);
+    expect(puedeRegistrarLaSalida({ ...listo, motivo: "   " })).toBe(false);
+    for (const importe of ["", "0", "0.00", "-5", "1.005", "1e3", "1,5"]) {
+      expect(puedeRegistrarLaSalida({ ...listo, importe }), importe).toBe(false);
+    }
+  });
+
+  it("el pedido lleva su clave, la caja, el medio y los valores como texto; sin empresa, sucursal ni persona", () => {
+    const pedido = armarElPedidoDeSalida("clave-del-intento-0001", "caja-1", "medio-ef", {
+      categoria: "GASTO_MENOR",
+      importe: "250.50",
+      motivo: "Compra de hielo",
+      quienRecibio: "Proveedor",
+      referencia: "Ticket 123",
+    });
+    expect(pedido).toEqual({
+      claveDeIdempotencia: "clave-del-intento-0001",
+      cajaId: "caja-1",
+      medioDePagoId: "medio-ef",
+      cuentaDeCobroId: null,
+      categoria: "GASTO_MENOR",
+      importe: "250.50",
+      motivo: "Compra de hielo",
+      quienRecibio: "Proveedor",
+      referencia: "Ticket 123",
+    });
+    expect(Object.keys(pedido)).not.toContain("empresaId");
+    expect(armarElPedidoDeAnulacionDeSalida("clave-0002", "mov-1", "Error")).toEqual({
+      claveDeIdempotencia: "clave-0002",
+      movimientoId: "mov-1",
+      motivo: "Error",
+    });
+    expect(RUTA_DE_SALIDA_DE_DINERO).toBe("/caja/salida-de-dinero");
+  });
+});
