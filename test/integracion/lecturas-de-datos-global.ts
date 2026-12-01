@@ -20,7 +20,7 @@ export default function setup(): () => void {
       );
     } catch (error) {
       const salida = error as { stderr?: string };
-      throw new Error(salida.stderr ?? String(error));
+      throw new Error(salida.stderr ?? String(error), { cause: error });
     }
   };
 }

@@ -12,9 +12,11 @@
  * No cuenta `stat`, `exists`, `access` ni la copia de un archivo: no leen su contenido (el que lo lee después aparece por su cuenta).
  * Chequeo: `test/arquitectura/lecturas-de-datos.test.ts` (corre el trazador de verdad sobre una prueba chica).
  */
+const { Buffer } = require("node:buffer");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
+const { URL } = require("node:url");
 
 const salida = process.env["TRAZA_SALIDA"];
 if (salida !== undefined && salida !== "") {
