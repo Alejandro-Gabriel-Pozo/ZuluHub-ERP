@@ -1,0 +1,58 @@
+{
+  "estado": "disponible",
+  "obligatorio": false,
+  "requiere": ["catalogo"],
+  "usaSiExiste": [],
+  "datosRequeridos": [],
+  "implementadoPor": ["modulos/catalogo"],
+  "acciones": {
+    "vidrieras.ver": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
+    "vidrieras.marcar_disponibilidad": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "vidrieras.ocultar_en_empresa": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "vidrieras.crear": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "vidrieras.editar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "vidrieras.publicar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "vidrieras.retirar": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "vidrieras.publicar_en_linea": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "vidrieras.renovar_enlace": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "vidrieras.retirar_de_linea": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "vidrieras.administrar_portal": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "vidrieras.administrar_cuentas_de_imagen": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    }
+  }
+}

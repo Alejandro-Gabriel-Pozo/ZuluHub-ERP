@@ -3,7 +3,10 @@ name: CI
 on:
   push:
     branches: [main]
+  # `ready_for_review` y `converted_to_draft`: un borrador corre solo lo rápido (estático, guardián, seguridad, flujos, dependencias, plan); al marcarlo «listo para revisión» corre lo pesado
+  # (dueño, 01/12/2026, «Si»). Previene: ~una hora de máquina por cada push a un borrador que todavía no se revisa, con la cola de los PR listos esperando detrás.
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
   schedule:
     # Corrida completa de toda la mutación y de la integración repetida cada noche (06:17 UTC): en los pull requests solo corren
     # los grupos que el cambio alcanza (ver `mutacion-plan`) y en push a `main` no corren (ver abajo); esta es la red que lo respalda.
@@ -123,6 +126,7 @@ jobs:
 
   pruebas:
     name: Pruebas (con Postgres real)
+    if: github.event.pull_request.draft != true
     runs-on: ubuntu-latest
     # Cuatro fragmentos de la suite en paralelo (`vitest` con `shard`, por archivo; cada uno con su propio Postgres): con un solo job la suite (17-20 min, p90 de 19-22) se cancelaba por timeout al borde del límite
     # (run 43989591478 del 17/11/2026: tres intentos de 20 min 16 s, 20 min 5 s y 19 min 27 s) y dejaba el PR «unstable». Con tres fragmentos cada uno tardaba ~10,6 min (mediana de 90 corridas: `npm test` 558 s más ~80 s de arranque) y pasó a ser el camino crítico al partir `recorrido`; con cuatro se esperan ~7-8 min (la suite se reparte casi pareja: ver `pruebas-en-shards.test.ts`); el tope de 20 es más del doble.
@@ -258,7 +262,7 @@ jobs:
     # `planificarEstabilidad`). Saltearlo por esa salida es válido solo en un pull request y lo verifica `arquitectura/evaluar-gate.cjs`.
     name: Estabilidad (integración, copia ${{ matrix.corrida }})
     needs: mutacion-plan
-    if: github.event_name != 'push' && (github.event_name != 'pull_request' || needs.mutacion-plan.outputs.estabilidad == 'true')
+    if: github.event.pull_request.draft != true && github.event_name != 'push' && (github.event_name != 'pull_request' || needs.mutacion-plan.outputs.estabilidad == 'true')
     runs-on: ubuntu-latest
     # 40 y no 25 ni 15: la suite de integración pasó de ~13 a más de 15 min con E4, E1 y E5 (ver #253 y #255) y el tope de 15 canceló el job; después el tope de 25 canceló
     # el job con la suite en 25 min (#495 y #357, 25/11/2026: ningún test falló, cortó el tiempo). En las últimas corridas de pull request las copias tardan entre 15 y 25 min según
@@ -357,7 +361,7 @@ jobs:
     # en el log, en el resumen y en su error (`correr-paquete-de-mutacion.cjs`); si uno falla, los demás igual corren.
     name: Mutación (${{ matrix.etiqueta }})
     needs: mutacion-plan
-    if: needs.mutacion-plan.outputs.hay == 'true'
+    if: github.event.pull_request.draft != true && needs.mutacion-plan.outputs.hay == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
@@ -429,6 +433,8 @@ jobs:
           EVENTO: ${{ github.event_name }}
           # La rama base del pull request: el Gate todavía conserva, inerte, la aceptación del CI liviano (retirado) hacia la rama de integración.
           BASE_DEL_PR: ${{ github.base_ref }}
+          # Un borrador no corre lo pesado: el Gate FALLA mientras el pull request sea borrador (nunca «verde» ni mergeable sin haber corrido las pruebas).
+          BORRADOR: ${{ github.event.pull_request.draft }}
           # Con la cabeza actual y la de esta corrida, el Gate distingue «reemplazada por un push nuevo» de una falla real.
           CABEZA_ACTUAL: ${{ steps.cabeza.outputs.actual }}
           CABEZA_DE_ESTA_CORRIDA: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -438,7 +444,7 @@ jobs:
     # leen al primer uso, nunca al compilar; si alguien lee una al importar, este job falla.
     name: Web y consola (next build sin variables PEDERNAL_*)
     needs: mutacion-plan
-    if: ${{ !cancelled() && (github.event_name == 'push' || needs.mutacion-plan.outputs.toca_web != 'false') }}
+    if: ${{ !cancelled() && github.event.pull_request.draft != true && (github.event_name == 'push' || needs.mutacion-plan.outputs.toca_web != 'false') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -470,7 +476,7 @@ jobs:
     # no lo necesita. El navegador se cachea por versión de Playwright.
     name: Componentes (axe, foco y envío en Chromium)
     needs: mutacion-plan
-    if: ${{ !cancelled() && (github.event_name == 'push' || needs.mutacion-plan.outputs.toca_web != 'false') }}
+    if: ${{ !cancelled() && github.event.pull_request.draft != true && (github.event_name == 'push' || needs.mutacion-plan.outputs.toca_web != 'false') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -506,7 +512,7 @@ jobs:
     # entorno cerrado desde la prueba; este job no define ninguna variable PEDERNAL_*.
     name: Recorrido (app real, Chromium y Postgres)
     needs: mutacion-plan
-    if: ${{ !cancelled() && (github.event_name == 'push' || needs.mutacion-plan.outputs.toca_web != 'false') }}
+    if: ${{ !cancelled() && github.event.pull_request.draft != true && (github.event_name == 'push' || needs.mutacion-plan.outputs.toca_web != 'false') }}
     runs-on: ubuntu-latest
     # Tres fragmentos de los recorridos en paralelo (`vitest` con `shard`, por archivo; cada uno con su propio Postgres y su propia compilación). Como un solo job serial tardaba 13,7 min de mediana
     # (máximo 15,0) y en c03db61a (26/11/2026) se canceló dos veces seguidas por su tope con 40 de 42 archivos ya en verde. Por fragmento se esperan ~6-7 min (~4 min de pruebas, medido con el reparto real:

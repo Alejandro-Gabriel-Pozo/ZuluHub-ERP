@@ -1,3 +1,5 @@
+import { TEXTOS_DE_FAMILIAS } from "./textos-de-familias";
+
 /**
  * Los textos del módulo `catalogo` (prefijo `catalogo.`). Nace vacío (E0-T4): cada etapa que construye el módulo suma acá los suyos, cada uno con su fuente verificable, sin tocar
  * `catalogo.ts` (que ya lo incluye). Existe aparte para que E2, E3 y E4 no editen el mismo archivo.
@@ -10,6 +12,7 @@
  * («Precios de», «La empresa», «Ejemplo», «Cómo se vende», «Ocultar»…).
  */
 export const TEXTOS_DE_CATALOGO = {
+  ...TEXTOS_DE_FAMILIAS,
   // productos.html, «Textos nuevos», fila «Lista y ficha».
   "catalogo.lista.titulo": { porDefecto: "Productos" },
   "catalogo.lista.nuevo": { porDefecto: "Nuevo producto" },
