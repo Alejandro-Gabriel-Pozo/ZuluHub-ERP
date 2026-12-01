@@ -3,10 +3,12 @@ import { errorDeCodigo, type Respuesta } from "../../../src/capacidades/experien
 import type { ClaveAccion } from "../../../src/capacidades/modulos/catalogo";
 import {
   anularLaNota,
+  listarLasNotasDeCredito,
   notasDeLaFactura,
   registrarLaNota,
   type ClaseDeNotaWeb,
   type DependenciasDeNotasWeb,
+  type ListaDeNotasParaLaPantalla,
   type NotaRegistradaParaLaPantalla,
 } from "../../../src/composicion/notas-web";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
@@ -28,7 +30,7 @@ import { dependenciasDeSesion } from "./sesion";
  * acreditable y la idempotencia los decide el servidor dentro de su transacción. Ninguna acción redirige (un `redirect` dentro de una acción pierde el host): devuelven el resultado y la pantalla navega.
  */
 
-export type { NotaRegistradaParaLaPantalla, NotasParaLaPantalla };
+export type { ListaDeNotasParaLaPantalla, NotaRegistradaParaLaPantalla, NotasParaLaPantalla };
 
 const dependencias: DependenciasDeNotasWeb = {
   consultas: web.consultasDeCompras,
@@ -59,6 +61,14 @@ export async function puedeVerLasNotas(contexto: ContextoOperativo): Promise<boo
     permisos.acciones.includes("notas_de_credito_de_proveedor.ver") &&
     permisos.acciones.includes("notas_de_debito_de_proveedor.ver")
   );
+}
+
+/** Las notas de crédito de la empresa; `parametros` es lo que trae la dirección (la consulta toma solo el cursor). */
+export function cargarLasNotasDeCredito(
+  contexto: ContextoOperativo,
+  parametros: unknown,
+): Promise<Respuesta<ListaDeNotasParaLaPantalla>> {
+  return listarLasNotasDeCredito(dependencias, contexto, parametros);
 }
 
 /** Las notas de una factura de la empresa con lo que se acredita, lo que se debita y el neto a pagar; una factura que no existe o es de otra empresa sale igual (el genérico). */

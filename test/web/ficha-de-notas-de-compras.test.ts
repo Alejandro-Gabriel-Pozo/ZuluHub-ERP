@@ -40,15 +40,14 @@ describe("ficha de las pantallas de notas del proveedor", () => {
 
   it("cada ruta tiene su página y cada botón que envía nace ausente sin permiso", () => {
     const paginas: Record<string, string> = {
-      "/compras/facturas/[id]/notas": "[id]/notas/page.tsx",
-      "/compras/facturas/[id]/notas/nueva": "[id]/notas/nueva/page.tsx",
+      "/compras/notas": "notas/page.tsx",
+      "/compras/facturas/[id]/notas": "facturas/[id]/notas/page.tsx",
+      "/compras/facturas/[id]/notas/nueva": "facturas/[id]/notas/nueva/page.tsx",
     };
     for (const ruta of ficha.rutas) {
       const pagina = paginas[ruta];
       expect(pagina).toBeDefined();
-      expect(existsSync(`apps/web/app/s/app/(operacion)/compras/facturas/${pagina ?? ""}`)).toBe(
-        true,
-      );
+      expect(existsSync(`apps/web/app/s/app/(operacion)/compras/${pagina ?? ""}`)).toBe(true);
     }
     for (const b of ficha.botones) {
       if (typeof b.hace === "object" && "envia" in b.hace) expect(b.sinPermiso).toBe("AUSENTE");

@@ -1,7 +1,9 @@
 import { RUTA_DE_CLIENTES } from "../plantillas/clientes/modelo-de-directorio";
 import {
   RUTA_DE_COMPRAS,
+  RUTA_DE_DEVOLUCIONES,
   RUTA_DE_FACTURAS,
+  RUTA_DE_NOTAS,
   RUTA_DE_ORDENES,
   RUTA_DE_RECEPCIONES,
   RUTA_DEL_NIVEL_DE_COMPRAS,
@@ -79,6 +81,34 @@ export const FILAS_DE_COMPRAS = [
     perilla: "conciliacion_de_tres_vias",
     href: RUTA_DE_ORDENES,
     etiqueta: "compras.orden.ordenes_de_compra",
+    departamento: null,
+  },
+  // «Devoluciones al proveedor» (Compras N4): la lista de devoluciones de la sucursal. Módulo `compras` y la acción de su lectura (`devoluciones_a_proveedor.ver`, los tres roles); la perilla
+  // `conciliacion_de_tres_vias` es del plan de la empresa: sin ella la entrada no se ofrece. Nace cerrada: sin la acción o sin la perilla no se ofrece.
+  {
+    tipo: "pantalla",
+    clave: "devoluciones-al-proveedor",
+    area: "compras",
+    grupo: "compras",
+    modulo: "compras",
+    accion: "devoluciones_a_proveedor.ver",
+    perilla: "conciliacion_de_tres_vias",
+    href: RUTA_DE_DEVOLUCIONES,
+    etiqueta: "compras.devolucion_proveedor.titulo_lista",
+    departamento: null,
+  },
+  // «Notas de crédito» (Compras 4, notas del proveedor): la lista de notas de crédito de la empresa. Módulo `compras` y la acción de su lectura (`notas_de_credito_de_proveedor.ver`, los tres roles); SIN
+  // perilla: es la misma condición con la que se ofrece hoy el enlace «Notas de crédito» de la ficha de la compra y del detalle de la factura (solo el permiso de ver; el plan decide lo que se puede cargar, no lo que se ve). Nace cerrada: sin la acción no se ofrece.
+  {
+    tipo: "pantalla",
+    clave: "notas-de-credito",
+    area: "compras",
+    grupo: "compras",
+    modulo: "compras",
+    accion: "notas_de_credito_de_proveedor.ver",
+    perilla: null,
+    href: RUTA_DE_NOTAS,
+    etiqueta: "compras.factura.notas_de_credito",
     departamento: null,
   },
   {
