@@ -7,7 +7,7 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
  * La comprueba `test/web/ficha-de-ordenes.test.ts` contra el catálogo de textos, el de permisos y la tabla del menú. No crea acciones ni permisos. Previene: un botón o un texto que nadie aprobó, y una ruta o una fila
  * de menú que se mueve sin que la ficha lo note.
  *
- * DIFERENCIAS CON LA MAQUETA (`orden.html`; la maqueta manda: cada desvío lleva su fundamento y lo decide el dueño, DDD:294). cada uno es un SUPUESTO (DEC-COM-017) a confirmar por el dueño (las preguntas pendientes van en el PR):
+ * DIFERENCIAS CON LA MAQUETA (`orden.html`; la maqueta manda: cada desvío lleva su fundamento y lo decide el dueño, DDD:294). cada uno es un SUPUESTO (DEC-COM-018) a confirmar por el dueño (las preguntas pendientes van en el PR):
  *  1. La línea es un PRODUCTO con su cantidad en la unidad base y su precio opcional: sin descripción libre ni producto opcional (el servidor guarda solo producto; agregarlo es migración y modelo nuevo). Sin presentaciones
  *     ni peso variable (la pregunta 3 de la maqueta sigue abierta; el servidor ya guarda en unidad base).
  *  2. No se EDITA un borrador ni se CIERRA una orden con saldo desde esta pantalla (el servidor sí lo permite): un borrador equivocado se anula y se hace otro. Quedan en «Hallazgos aparte».

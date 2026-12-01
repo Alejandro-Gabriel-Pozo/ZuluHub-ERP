@@ -1,10 +1,10 @@
 {
-  "id": "DEC-COM-017",
+  "id": "DEC-COM-018",
   "fecha": "2026-12-01",
   "quien": "padre",
   "tipo": "COMERCIAL",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "Órdenes de compra en pantalla: la línea es producto, cantidad en unidad base y precio opcional (sin descripción libre ni presentaciones); sin editar borrador ni cerrar con saldo.",
   "que_cambia": "Qué puede cargar y hacer la persona con una orden. Revertir: agregar descripción libre y producto opcional es modelo nuevo y migración (medio); presentaciones, alto; sumar editar o cerrar es solo de pantalla (bajo); cambiar quién crea o pide es una línea de la matriz de permisos (bajo).",
-  "donde": "Pedernal-docs `orden.html` (aprobada 09/11/2026, ajustada el 18/11/2026) y `conceptos/orden-de-compra.md` (preguntas abiertas 2, 4 y 5); ficha-de-ordenes.ts (diferencias 1 a 7); encargo de G1 de Compras, preguntas pendientes enviadas al orquestador"
+  "donde": "Pedernal-docs orden.html (aprobada 09/11/2026, ajuste 18/11) y conceptos/orden-de-compra.md; ficha-de-ordenes.ts; dueño 01/12/2026 («Si»): solo productos del catálogo"
 }
