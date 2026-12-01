@@ -313,6 +313,74 @@ describe.skipIf(base === null)("servicio de la sucursal", () => {
     expect(await servicios(e.empresa)).toHaveLength(0);
   });
 
+  it("el cierre del día: un servicio abierto BLOQUEA empezar el cierre (ventas.servicio_sin_cerrar); cerrado el servicio, empieza", async () => {
+    const e = await sinServicio();
+    const { servicioId, fechaNegocio } = valorDe(await abrir(e));
+    const entrada = { sucursalId: e.sucursal, fechaDeNegocio: fechaNegocio };
+    const bloqueada = await m.cierre.iniciarAuditoria(e.gerente, entrada);
+    expect(bloqueada).toMatchObject({
+      ok: false,
+      error: {
+        codigo: "JORNADA_CON_IMPEDIMENTOS",
+        impedimentos: [{ modulo: "ventas", clave: "ventas.servicio_sin_cerrar", cantidad: 1 }],
+      },
+    });
+    valorDe(await cerrar(e, servicioId));
+    valorDe(await m.cierre.iniciarAuditoria(e.gerente, entrada));
+    // Con la jornada en auditoría ya no se abre otro servicio.
+    expect(await abrir(e)).toMatchObject({ ok: false });
+  });
+
+  it("la caja: con servicio abierto no se inicia el cierre (SERVICIO_ABIERTO); cerrado el servicio, sí", async () => {
+    const e = await sinServicio();
+    const { sesionId } = await m.cajaAbierta(e);
+    const { servicioId } = valorDe(await abrir(e));
+    expect(await m.caja.iniciarCierre(e.gerente, { sesionId })).toEqual({
+      ok: false,
+      error: "SERVICIO_ABIERTO",
+    });
+    valorDe(await cerrar(e, servicioId));
+    expect(valorDe(await m.caja.iniciarCierre(e.gerente, { sesionId })).yaEstabaEnCierre).toBe(
+      false,
+    );
+  });
+
+  it("con una caja de la sucursal EN_CIERRE no se abre un servicio (CAJA_EN_CIERRE); cancelado el cierre, sí", async () => {
+    const e = await sinServicio();
+    const { sesionId } = await m.cajaAbierta(e);
+    valorDe(await m.caja.iniciarCierre(e.gerente, { sesionId }));
+    expect(await abrir(e)).toEqual({ ok: false, error: "CAJA_EN_CIERRE" });
+    valorDe(await m.caja.cancelarCierre(e.gerente, { sesionId }));
+    expect(valorDe(await abrir(e)).yaExistia).toBe(false);
+  });
+
+  it("C4: iniciar el cierre de la caja ‖ abrir el servicio, quince veces: nunca queda la caja EN_CIERRE con un servicio abierto", async () => {
+    let cierres = 0;
+    let aperturas = 0;
+    for (let ronda = 0; ronda < 15; ronda++) {
+      const e = await sinServicio();
+      const { sesionId } = await m.cajaAbierta(e);
+      const [cierre, apertura] = await Promise.all([
+        m.caja.iniciarCierre(e.gerente, { sesionId }),
+        abrir(e),
+      ]);
+      const [sesion] = await m.filas<{ estado: string }>(
+        "select estado from sesion_caja where id = $1",
+        [sesionId],
+      );
+      const abiertos = await m.contar(
+        "select count(*) as n from servicio_de_sucursal where empresa_id = $1 and estado = 'ABIERTO'",
+        [e.empresa],
+      );
+      expect(sesion?.estado === "EN_CIERRE" && abiertos > 0).toBe(false);
+      if (cierre.ok) cierres++;
+      if (apertura.ok) aperturas++;
+      // Exactamente uno de los dos ganó.
+      expect(cierre.ok !== apertura.ok).toBe(true);
+    }
+    expect(cierres + aperturas).toBe(15);
+  });
+
   it("la lectura: sin servicio es null; abierto, lo devuelve; cerrado, vuelve a null", async () => {
     const e = await sinServicio();
     expect(valorDe(await leerServicio(e))).toBeNull();

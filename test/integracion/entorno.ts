@@ -21,6 +21,7 @@ import { type Cuit } from "../../src/primitivas/identificacion-fiscal/cuit";
 import {
   personaId,
   type EmpresaId,
+  type SucursalId,
   type MarcaComercialId,
   type PersonaId,
   type TenantId,
@@ -175,6 +176,7 @@ export type TxDePrueba = Readonly<{
   cuentas: RepositorioDeCuentas;
   /** El servicio de la sucursal (0119). */
   servicios: RepositorioDeServicios;
+  hayServicioAbierto: (empresa: EmpresaId, sucursal: SucursalId) => Promise<boolean>;
   tickets: RepositorioDeTickets;
   /** El puntero ticket → comprobante (E1, 0029). */
   documentos: RepositorioDeDocumentos;
@@ -244,6 +246,12 @@ export function crearEntornoDePrueba(
       ...crearRepositoriosDeClientes(db),
       cuentas: crearRepositorioDeCuentas(db.withTables<VentasDb>()),
       servicios: crearRepositorioDeServicios(db.withTables<VentasDb>()),
+      hayServicioAbierto: async (empresa, sucursal) =>
+        (await crearRepositorioDeServicios(db.withTables<VentasDb>()).abiertoDeLaSucursal(
+          empresa,
+          sucursal,
+          "VER",
+        )) !== null,
       tickets: crearRepositorioDeTickets(db.withTables<VentasDb>()),
       documentos: crearRepositorioDeDocumentos(db.withTables<VentasDb>()),
       lecturasDeVentas: crearRepositorioDeLecturas(db.withTables<VentasDb>()),

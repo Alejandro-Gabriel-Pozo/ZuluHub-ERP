@@ -13,6 +13,7 @@ import {
   type FilaDelDetalle,
 } from "./dominio/detalle-del-control";
 import type { LecturasDeVentas } from "./persistencia/repositorio-de-lecturas";
+import type { RepositorioDeServicios } from "./persistencia/repositorio-de-servicios";
 
 /**
  * LO QUE VENTAS REVISA AL CIERRE DEL DÍA (E4 §3.15): implementa `AporteAlCierreDelDia` de `cierre`, que la composición registra. Solo lee y
@@ -31,6 +32,8 @@ export type TxDeAporteDeVentas = Readonly<{
     | "anulacionesDeLaJornada"
     | "correccionesDeLaJornada"
   >;
+  /** SAL-SRV: el servicio abierto de la sucursal (0119): un servicio sin cerrar impide empezar el cierre del día. */
+  servicios: Pick<RepositorioDeServicios, "abiertoDeLaSucursal">;
 }>;
 
 function control(
@@ -55,14 +58,24 @@ async function leerControles(
 ): Promise<ControlDelDia[]> {
   const l = tx.lecturasDeVentas;
   const { empresaId, sucursalId, fechaDeNegocio } = jornada;
-  const [abiertas, tickets, cortesias, anulaciones, correcciones] = await Promise.all([
+  const [abiertas, tickets, cortesias, anulaciones, correcciones, servicio] = await Promise.all([
     l.cuentasAbiertas(empresaId, sucursalId),
     l.ticketsDeLaJornada(empresaId, sucursalId, fechaDeNegocio),
     l.cortesiasDeLaJornada(empresaId, sucursalId, fechaDeNegocio),
     l.anulacionesDeLaJornada(empresaId, sucursalId, fechaDeNegocio),
     l.correccionesDeLaJornada(empresaId, sucursalId, fechaDeNegocio),
+    tx.servicios.abiertoDeLaSucursal(empresaId, sucursalId, "VER"),
   ]);
   return [
+    // SAL-SRV (D6): un servicio todavía abierto de esta jornada (o de una anterior) impide empezar el cierre del día; la salida es cerrarlo (resolviendo las mesas). Uno abierto de una jornada POSTERIOR no.
+    control(
+      "servicio_sin_cerrar",
+      "BLOQUEA",
+      "ventas.servicio",
+      servicio !== null && servicio.fechaNegocio <= fechaDeNegocio
+        ? [{ numero: servicio.numero, id: servicio.id, datos: servicio.fechaNegocio }]
+        : [],
+    ),
     control(
       "cuentas_abiertas",
       "BLOQUEA",

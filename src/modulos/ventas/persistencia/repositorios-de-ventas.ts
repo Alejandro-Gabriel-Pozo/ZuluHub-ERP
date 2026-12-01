@@ -1,4 +1,5 @@
 import type { Kysely } from "kysely";
+import type { EmpresaId, SucursalId } from "../../../primitivas/identificadores/marca";
 import type { VentasDb } from "./esquema";
 import {
   crearRepositorioDeDocumentos,
@@ -21,6 +22,8 @@ export type RepositoriosDeVentas = Readonly<{
   cuentas: RepositorioDeCuentas;
   /** 0119: el servicio de la sucursal (abrir y cerrar el servicio). */
   servicios: RepositorioDeServicios;
+  /** SAL-SRV (D6): lo único que caja mira del servicio, con la forma que caja espera (`TxDeCaja.hayServicioAbierto`). */
+  hayServicioAbierto: (empresa: EmpresaId, sucursal: SucursalId) => Promise<boolean>;
   tickets: RepositorioDeTickets;
   documentos: RepositorioDeDocumentos;
   lecturasDeVentas: LecturasDeVentas;
@@ -32,9 +35,12 @@ export function crearRepositoriosDeVentas(db: {
   withTables<T extends object>(): Kysely<T & VentasDb>;
 }): RepositoriosDeVentas {
   const conexion = db.withTables<VentasDb>();
+  const servicios = crearRepositorioDeServicios(conexion);
   return {
     cuentas: crearRepositorioDeCuentas(conexion),
-    servicios: crearRepositorioDeServicios(conexion),
+    servicios,
+    hayServicioAbierto: async (empresa, sucursal) =>
+      (await servicios.abiertoDeLaSucursal(empresa, sucursal, "VER")) !== null,
     tickets: crearRepositorioDeTickets(conexion),
     documentos: crearRepositorioDeDocumentos(conexion),
     lecturasDeVentas: crearRepositorioDeLecturas(conexion),

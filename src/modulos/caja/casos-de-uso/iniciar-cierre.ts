@@ -21,7 +21,7 @@ export type SalidaDeIniciarCierre = Readonly<{
   yaEstabaEnCierre: boolean;
 }>;
 
-type ErrorPropio = "SESION_NO_ENCONTRADA" | ErrorDeEstadoDeSesion;
+type ErrorPropio = "SESION_NO_ENCONTRADA" | "SERVICIO_ABIERTO" | ErrorDeEstadoDeSesion;
 
 export type ErrorAlIniciarCierre =
   ErrorPropio | MotivoDeRechazo | EmpresaNoOpera | ErrorDeAlcance | ErrorDePersistencia;
@@ -56,6 +56,10 @@ export function armarIniciarCierre({ transacciones, reglas }: DependenciasDeCaja
         const decision = decidirIniciarCierre(sesion.valor.estado);
         if (!decision.ok) return decision;
         if (decision.valor === "YA_ESTABA") return ok({ yaEstabaEnCierre: true });
+        // SAL-SRV (D6): con un servicio abierto en la sucursal no se inicia el cierre de la caja. La apertura de un servicio mira a su vez las sesiones EN_CIERRE: dos que se pisan, una pierde.
+        if (await tx.hayServicioAbierto?.(empresaId, sesion.valor.sucursalId)) {
+          return err("SERVICIO_ABIERTO");
+        }
 
         const cambio = await tx.sesiones.iniciarCierre(
           empresaId,

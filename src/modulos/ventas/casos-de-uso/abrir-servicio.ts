@@ -70,6 +70,8 @@ async function abrir(
   const abierto = await tx.servicios.abiertoDeLaSucursal(empresaId, sucursal, "VER");
   if (abierto !== null) return ok(salida(abierto, true));
 
+  // Con una caja de la sucursal cerrándose no se abre un servicio nuevo (D6): el cierre de la caja mira a su vez el servicio abierto, así que dos que se pisan, una pierde.
+  if (await tx.sesiones.hayEnCierre(empresaId, sucursal)) return err("CAJA_EN_CIERRE");
   const fecha = await jornadaPorReloj(tx, contexto, sucursal);
   if (!fecha.ok) return fecha;
   const jornada = await exigirJornadaAbierta(tx, contexto, sucursal, fecha.valor);

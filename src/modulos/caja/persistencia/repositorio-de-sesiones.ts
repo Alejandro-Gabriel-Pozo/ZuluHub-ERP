@@ -93,6 +93,8 @@ export interface RepositorioDeSesiones {
   ultimaCerradaDeLaCaja(empresa: EmpresaId, cajaId: string): Promise<SesionGuardada | null>;
   /** Las sesiones de una sucursal entre dos fechas de negocio (inclusive), de la más nueva a la más vieja. Solo lectura. */
   listar(filtro: FiltroDeSesiones): Promise<SesionGuardada[]>;
+  /** ¿Alguna caja de la sucursal tiene una sesión EN_CIERRE? (SAL-SRV: con una caja cerrándose no se abre un servicio nuevo). */
+  hayEnCierre(empresa: EmpresaId, sucursal: SucursalId): Promise<boolean>;
   /**
    * TODAS las sesiones de la jornada `(sucursal, fecha de negocio)`, de la más vieja a la más nueva, sin tope: el cierre del día no puede
    * ignorar una sesión (una sin cerrar bloquea). Una jornada tiene unas pocas por caja.
@@ -296,6 +298,16 @@ export function crearRepositorioDeSesiones(db: Kysely<CajaDb>): RepositorioDeSes
         .limit(filtro.limite)
         .execute();
       return filas.map(aSesion);
+    },
+
+    async hayEnCierre(empresa, sucursal) {
+      const fila = await seleccionar()
+        .where("s.empresa_id", "=", empresa)
+        .where("c.sucursal_id", "=", sucursal)
+        .where("s.estado", "=", "EN_CIERRE")
+        .limit(1)
+        .executeTakeFirst();
+      return fila !== undefined;
     },
 
     async deLaJornada(empresa, sucursal, fecha) {
