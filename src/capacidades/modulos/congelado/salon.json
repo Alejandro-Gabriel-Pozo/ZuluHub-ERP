@@ -1,0 +1,42 @@
+{
+  "estado": "disponible",
+  "obligatorio": false,
+  "requiere": ["ventas", "comandas"],
+  "usaSiExiste": [],
+  "datosRequeridos": [],
+  "implementadoPor": ["modulos/salon"],
+  "acciones": {
+    "mesas.ver": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
+    "mesas.crear": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "mesas.editar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "mesas.reactivar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "mesas.desactivar": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "salon.cambiar_mesa": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "salon.unir": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "salon.dividir": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    }
+  }
+}

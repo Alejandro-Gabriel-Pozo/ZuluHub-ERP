@@ -1,0 +1,30 @@
+{
+  "estado": "disponible",
+  "obligatorio": false,
+  "requiere": ["clientes"],
+  "usaSiExiste": [],
+  "datosRequeridos": [],
+  "implementadoPor": ["modulos/cuenta_corriente"],
+  "acciones": {
+    "cuenta_corriente.ver": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
+    "cuenta_corriente.administrar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "cuenta_corriente.cargar_a_cuenta": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "cuenta_corriente.aprobar_exceso": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "cuenta_corriente.consultar_al_vender": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    }
+  }
+}

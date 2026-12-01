@@ -1,0 +1,1467 @@
+{
+  "compras.compra.compras": {
+    "porDefecto": "Compras"
+  },
+  "compras.compra.compra": {
+    "porDefecto": "Compra",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/textos-de-compras.ts",
+        "nombre": "textosDeCompras"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0838"
+    }
+  },
+  "compras.nivel.titulo": {
+    "porDefecto": "Nivel de compras",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/nivel/textos-de-nivel-de-compras.ts",
+        "nombre": "textosDeNivelDeCompras"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/navegacion/menu.ts",
+        "nombre": "FILAS_DEL_MENU"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0870"
+    }
+  },
+  "compras.nivel.compra_simple": {
+    "porDefecto": "Sin factura",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/nivel/textos-de-nivel-de-compras.ts",
+        "nombre": "textosDeNivelDeCompras"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0870"
+    }
+  },
+  "compras.nivel.con_comprobante": {
+    "porDefecto": "Con factura",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/nivel/textos-de-nivel-de-compras.ts",
+        "nombre": "textosDeNivelDeCompras"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0870"
+    }
+  },
+  "compras.correccion.corregir": {
+    "porDefecto": "Corregir",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/textos-de-compras.ts",
+        "nombre": "textosDeCompras"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0871"
+    }
+  },
+  "compras.correccion.antes": {
+    "porDefecto": "Antes",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/textos-de-compras.ts",
+        "nombre": "textosDeCompras"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0871"
+    }
+  },
+  "compras.compra.por_recibir": {
+    "porDefecto": "Por recibir"
+  },
+  "compras.compra.sin_facturar": {
+    "porDefecto": "Sin facturar"
+  },
+  "compras.compra.pedida": {
+    "porDefecto": "Pedida"
+  },
+  "compras.compra.recibida_parcial": {
+    "porDefecto": "Recibida parcial"
+  },
+  "compras.compra.recibida_sin_facturar": {
+    "porDefecto": "Recibida sin facturar"
+  },
+  "compras.compra.facturada_falta_recibir": {
+    "porDefecto": "Facturada, falta recibir"
+  },
+  "compras.compra.la_factura_llego_antes_que_la_mercaderia": {
+    "porDefecto": "La factura llegó antes que la mercadería"
+  },
+  "compras.compra.el_stock_no_entra_hasta_recibirla": {
+    "porDefecto": "El stock no entra hasta recibirla"
+  },
+  "compras.compra.nueva_compra": {
+    "porDefecto": "Nueva compra"
+  },
+  "compras.compra.proveedor": {
+    "porDefecto": "Proveedor"
+  },
+  "compras.compra.como_se_compra": {
+    "porDefecto": "Cómo se compra"
+  },
+  "compras.compra.cantidad": {
+    "porDefecto": "Cantidad"
+  },
+  "compras.compra.precio_por": {
+    "porDefecto": "Precio por"
+  },
+  "compras.compra.entra_a_tu_stock": {
+    "porDefecto": "Entra a tu stock"
+  },
+  "compras.compra.costo_por_unidad_de_stock": {
+    "porDefecto": "Costo por unidad de stock"
+  },
+  "compras.compra.pedir": {
+    "porDefecto": "Pedir"
+  },
+  "compras.compra.comprar_y_recibir": {
+    "porDefecto": "Comprar y recibir"
+  },
+  "compras.recepcion.recibir": {
+    "porDefecto": "Recibir"
+  },
+  "compras.recepcion.cantidad_recibida": {
+    "porDefecto": "Cantidad recibida"
+  },
+  "compras.recepcion.peso_recibido": {
+    "porDefecto": "Peso recibido"
+  },
+  "compras.recepcion.validar_recepcion": {
+    "porDefecto": "Confirmar recepción"
+  },
+  "compras.recepcion.titulo_lista": {
+    "porDefecto": "Recepciones",
+    "fuente": {
+      "decision": "DEC-0906"
+    }
+  },
+  "compras.recepcion.recepcion": {
+    "porDefecto": "Recepción",
+    "fuente": {
+      "decision": "DEC-0906"
+    }
+  },
+  "compras.recepcion.anular_recepcion": {
+    "porDefecto": "Anular recepción",
+    "fuente": {
+      "decision": "DEC-0906"
+    }
+  },
+  "compras.recepcion.estado_por_validar": {
+    "porDefecto": "Por confirmar",
+    "fuente": {
+      "decision": "DEC-0906"
+    }
+  },
+  "compras.recepcion.estado_facturada_en_parte": {
+    "porDefecto": "Facturada en parte",
+    "fuente": {
+      "decision": "DEC-0906"
+    }
+  },
+  "compras.recepcion.estado_facturada": {
+    "porDefecto": "Facturada",
+    "fuente": {
+      "decision": "DEC-0906"
+    }
+  },
+  "compras.factura.titulo_lista": {
+    "porDefecto": "Facturas",
+    "fuente": {
+      "decision": "DEC-0935"
+    }
+  },
+  "compras.conciliacion.conciliar": {
+    "porDefecto": "Conciliar",
+    "fuente": {
+      "decision": "DEC-0935"
+    }
+  },
+  "compras.conciliacion.validar_conciliacion": {
+    "porDefecto": "Confirmar conciliación",
+    "fuente": {
+      "decision": "DEC-0935"
+    }
+  },
+  "compras.conciliacion.facturado": {
+    "porDefecto": "Facturado",
+    "fuente": {
+      "decision": "DEC-0935"
+    }
+  },
+  "compras.conciliacion.recibido": {
+    "porDefecto": "Recibido",
+    "fuente": {
+      "decision": "DEC-0935"
+    }
+  },
+  "compras.conciliacion.todo_coincide": {
+    "porDefecto": "Todo coincide",
+    "fuente": {
+      "decision": "DEC-0935"
+    }
+  },
+  "compras.conciliacion.a_conciliar": {
+    "porDefecto": "A conciliar",
+    "fuente": {
+      "decision": "DEC-0935"
+    }
+  },
+  "compras.conciliacion.conciliado": {
+    "porDefecto": "Conciliado",
+    "fuente": {
+      "decision": "DEC-0935"
+    }
+  },
+  "compras.conciliacion.conciliaciones": {
+    "porDefecto": "Conciliaciones",
+    "fuente": {
+      "decision": "DEC-0935"
+    }
+  },
+  "compras.conciliacion.anular": {
+    "porDefecto": "Anular conciliación",
+    "fuente": {
+      "decision": "DEC-0935"
+    }
+  },
+  "compras.conciliacion.estado_falta_conciliar": {
+    "porDefecto": "Falta conciliar",
+    "fuente": {
+      "decision": "DEC-0935"
+    }
+  },
+  "compras.conciliacion.estado_conciliada_en_parte": {
+    "porDefecto": "Conciliada en parte",
+    "fuente": {
+      "decision": "DEC-0935"
+    }
+  },
+  "compras.recepcion.corregir_recibido": {
+    "porDefecto": "Corregir lo recibido",
+    "fuente": {
+      "decision": "DEC-0937"
+    }
+  },
+  "compras.recepcion.motivo_correccion": {
+    "porDefecto": "Motivo de la corrección",
+    "fuente": {
+      "decision": "DEC-0937"
+    }
+  },
+  "compras.recepcion.causa_error_de_carga": {
+    "porDefecto": "Error de carga",
+    "fuente": {
+      "decision": "DEC-0937"
+    }
+  },
+  "compras.recepcion.causa_reparto_interno": {
+    "porDefecto": "Reparto interno",
+    "fuente": {
+      "decision": "DEC-0937"
+    }
+  },
+  "compras.recepcion.causa_faltante": {
+    "porDefecto": "Faltante del proveedor",
+    "fuente": {
+      "decision": "DEC-0937"
+    }
+  },
+  "compras.recepcion.aviso_reparto": {
+    "porDefecto": "Corregí también la otra sucursal.",
+    "fuente": {
+      "decision": "DEC-0937"
+    }
+  },
+  "compras.recepcion.caja_de_peso_variable": {
+    "porDefecto": "Caja de peso variable"
+  },
+  "compras.recepcion.el_peso_real_se_carga_al_recibir": {
+    "porDefecto": "el peso real se carga al recibir"
+  },
+  "compras.recepcion.se_valida_al_pesar": {
+    "porDefecto": "se confirma al pesar"
+  },
+  "compras.recepcion.falta_pesar": {
+    "porDefecto": "Falta pesar"
+  },
+  "compras.recepcion.total_de_la_linea": {
+    "porDefecto": "Total de la línea"
+  },
+  "compras.recepcion.remito_del_proveedor": {
+    "porDefecto": "Remito del proveedor"
+  },
+  "compras.recepcion.sin_remito": {
+    "porDefecto": "Sin remito"
+  },
+  "compras.recepcion.fecha_del_remito": {
+    "porDefecto": "Fecha del remito"
+  },
+  "compras.compra.deposito": {
+    "porDefecto": "Depósito",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/nueva/textos-de-nueva-compra.ts",
+        "nombre": "textosDeNuevaCompra"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0864"
+    }
+  },
+  "compras.recepcion.numero": {
+    "porDefecto": "Número",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/nueva/textos-de-nueva-compra.ts",
+        "nombre": "textosDeNuevaCompra"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0861"
+    }
+  },
+  "compras.ficha.agregar_proveedor": {
+    "porDefecto": "Agregar proveedor"
+  },
+  "compras.ficha.ya_existe_un_proveedor_con_ese_nombre": {
+    "porDefecto": "Ya existe un proveedor con ese nombre"
+  },
+  "compras.ficha.cuit": {
+    "porDefecto": "CUIT"
+  },
+  "compras.ficha.condicion_frente_al_iva": {
+    "porDefecto": "Condición frente al IVA"
+  },
+  "compras.ficha.datos_del_directorio": {
+    "porDefecto": "Datos del directorio"
+  },
+  "compras.ficha.comprobantes_que_emite": {
+    "porDefecto": "Comprobantes que emite"
+  },
+  "compras.ficha.puntos_de_venta": {
+    "porDefecto": "Puntos de venta"
+  },
+  "compras.ficha.que_le_compramos": {
+    "porDefecto": "Qué le compramos"
+  },
+  "compras.ficha.facturas_y_notas": {
+    "porDefecto": "Facturas y notas"
+  },
+  "compras.ficha.agregar_punto_de_venta": {
+    "porDefecto": "Agregar punto de venta"
+  },
+  "compras.ficha.dejar_de_usar": {
+    "porDefecto": "Dejar de usar"
+  },
+  "compras.ficha.pedir_punto_de_venta": {
+    "porDefecto": "Pedir punto de venta"
+  },
+  "compras.ficha.pedir_otro_comprobante": {
+    "porDefecto": "Pedir otro comprobante"
+  },
+  "compras.ficha.enviar_pedido": {
+    "porDefecto": "Enviar pedido"
+  },
+  "compras.ficha.pedidos_pendientes": {
+    "porDefecto": "Pedidos pendientes"
+  },
+  "compras.ficha.aprobar": {
+    "porDefecto": "Aprobar"
+  },
+  "compras.ficha.rechazar": {
+    "porDefecto": "Rechazar"
+  },
+  "compras.ficha.proveedores_del_producto": {
+    "porDefecto": "Proveedores del producto"
+  },
+  "compras.ficha.mas_barato_por_unidad": {
+    "porDefecto": "Más barato por unidad"
+  },
+  "compras.ficha.ver_todas": {
+    "porDefecto": "Ver todas"
+  },
+  "compras.ficha.por_ser": {
+    "porDefecto": "Por ser"
+  },
+  "compras.ficha.emite": {
+    "porDefecto": "emite"
+  },
+  "compras.ficha.condicion_no_define_la_letra": {
+    "porDefecto": "Su condición no define la letra: se elige a mano"
+  },
+  "compras.ficha.todavia_no_se_le_compro_nada": {
+    "porDefecto": "Todavía no se le compró nada"
+  },
+  "compras.ficha.todavia_no_tiene_facturas": {
+    "porDefecto": "Todavía no tiene facturas"
+  },
+  "compras.ficha.ninguno_cargado": {
+    "porDefecto": "Ninguno cargado"
+  },
+  "compras.ficha.sin_puntos_de_venta": {
+    "porDefecto": "Sin puntos de venta"
+  },
+  "compras.ficha.ultima_compra": {
+    "porDefecto": "Última compra"
+  },
+  "compras.ficha.agregar_otro_comprobante": {
+    "porDefecto": "Agregar otro comprobante"
+  },
+  "compras.ficha.pedido_lo_aprueba_quien_administra": {
+    "porDefecto": "Lo tiene que aprobar quien administra. Hasta entonces no se puede usar en una factura",
+    "largoMaximo": 120
+  },
+  "compras.ficha.pedido_el": {
+    "porDefecto": "Pedido el"
+  },
+  "compras.ficha.pedido_pendiente": {
+    "porDefecto": "Pedido pendiente"
+  },
+  "compras.ficha.falta_que_lo_apruebe": {
+    "porDefecto": "Falta que lo apruebe quien administra"
+  },
+  "compras.ficha.se_agrega_a_la_ficha_de": {
+    "porDefecto": "Se agrega a la ficha de"
+  },
+  "compras.ficha.despues_solo_se_elige_entre_los_de_la_ficha": {
+    "porDefecto": "Después solo se puede elegir entre los puntos de venta de la ficha"
+  },
+  "compras.ficha.numero_del_punto_de_venta": {
+    "porDefecto": "Número del punto de venta"
+  },
+  "compras.ficha.las_facturas_cargadas_no_cambian": {
+    "porDefecto": "Las facturas ya cargadas no cambian. Si el proveedor vuelve a usarlo, se agrega de nuevo",
+    "largoMaximo": 120
+  },
+  "compras.ficha.agregar": {
+    "porDefecto": "Agregar"
+  },
+  "compras.factura.cargar_factura": {
+    "porDefecto": "Cargar factura"
+  },
+  "compras.factura.comprobante": {
+    "porDefecto": "Comprobante"
+  },
+  "compras.factura.tipo": {
+    "porDefecto": "Tipo"
+  },
+  "compras.factura.fecha_de_la_factura": {
+    "porDefecto": "Fecha de la factura"
+  },
+  "compras.factura.vencimiento_de_pago": {
+    "porDefecto": "Vencimiento de pago"
+  },
+  "compras.factura.cantidad_facturada": {
+    "porDefecto": "Cantidad facturada"
+  },
+  "compras.factura.precio_neto": {
+    "porDefecto": "Precio neto"
+  },
+  "compras.factura.iva": {
+    "porDefecto": "IVA"
+  },
+  "compras.factura.importes": {
+    "porDefecto": "Importes"
+  },
+  "compras.factura.percepciones": {
+    "porDefecto": "Percepciones"
+  },
+  "compras.factura.total_calculado": {
+    "porDefecto": "Total calculado"
+  },
+  "compras.factura.total_segun_la_factura": {
+    "porDefecto": "Total según la factura"
+  },
+  "compras.factura.cargar_nota_de_credito": {
+    "porDefecto": "Cargar nota de crédito"
+  },
+  "compras.factura.factura_que_corrige": {
+    "porDefecto": "Factura que corrige"
+  },
+  "compras.factura.importe_con_iva": {
+    "porDefecto": "Importe con IVA"
+  },
+  "compras.factura.notas_de_credito": {
+    "porDefecto": "Notas de crédito"
+  },
+  "compras.factura.a_solicitar": {
+    "porDefecto": "A solicitar"
+  },
+  "compras.factura.solicitada": {
+    "porDefecto": "Solicitada"
+  },
+  "compras.factura.recibida": {
+    "porDefecto": "Recibida"
+  },
+  "compras.factura.aplicada": {
+    "porDefecto": "Aplicada"
+  },
+  "compras.factura.sin_iva_discriminado": {
+    "porDefecto": "Sin IVA discriminado: es un comprobante B o C"
+  },
+  "compras.factura.neto_sin_iva_discriminado": {
+    "porDefecto": "Neto (sin IVA discriminado)"
+  },
+  "compras.factura.neto_de_la_linea": {
+    "porDefecto": "Neto de la línea"
+  },
+  "compras.factura.falta_la_factura": {
+    "porDefecto": "Falta la factura"
+  },
+  "compras.control.lote": {
+    "porDefecto": "Lote"
+  },
+  "compras.control.vence": {
+    "porDefecto": "Vence"
+  },
+  "compras.control.temperatura": {
+    "porDefecto": "Temperatura"
+  },
+  "compras.control.falta_la_temperatura": {
+    "porDefecto": "Falta la temperatura"
+  },
+  "compras.control.condicion": {
+    "porDefecto": "Condición"
+  },
+  "compras.control.conforme": {
+    "porDefecto": "Conforme"
+  },
+  "compras.control.con_observaciones": {
+    "porDefecto": "Con observaciones"
+  },
+  "compras.control.rechazada": {
+    "porDefecto": "Rechazada"
+  },
+  "compras.control.motivo_del_rechazo": {
+    "porDefecto": "Motivo del rechazo"
+  },
+  "compras.control.observacion": {
+    "porDefecto": "Observación"
+  },
+  "compras.control.queda_en_cuarentena": {
+    "porDefecto": "Queda en cuarentena"
+  },
+  "compras.control.se_rechaza": {
+    "porDefecto": "Se rechaza"
+  },
+  "compras.control.cuarentena": {
+    "porDefecto": "Cuarentena"
+  },
+  "compras.control.en_revision": {
+    "porDefecto": "En revisión"
+  },
+  "compras.control.liberar": {
+    "porDefecto": "Liberar"
+  },
+  "compras.control.devolver_al_proveedor": {
+    "porDefecto": "Devolver al proveedor"
+  },
+  "compras.control.cantidad_a_devolver": {
+    "porDefecto": "Cantidad a devolver"
+  },
+  "compras.control.motivo_de_la_devolucion": {
+    "porDefecto": "Motivo de la devolución"
+  },
+  "compras.control.calidad": {
+    "porDefecto": "Calidad"
+  },
+  "compras.control.vencida_al_recibir": {
+    "porDefecto": "Vencida al recibir"
+  },
+  "compras.control.error_del_proveedor": {
+    "porDefecto": "Error del proveedor"
+  },
+  "compras.control.se_pide_la_nota_de_credito": {
+    "porDefecto": "Se pide la nota de crédito"
+  },
+  "compras.orden.ordenes_de_compra": {
+    "porDefecto": "Órdenes de compra"
+  },
+  "compras.orden.nueva_orden": {
+    "porDefecto": "Nueva orden"
+  },
+  "compras.orden.borrador": {
+    "porDefecto": "Borrador"
+  },
+  "compras.orden.cerrada": {
+    "porDefecto": "Cerrada"
+  },
+  "compras.orden.anulada": {
+    "porDefecto": "Anulada"
+  },
+  "compras.orden.sin_recibir": {
+    "porDefecto": "Sin recibir"
+  },
+  "compras.orden.sucursal_de_destino": {
+    "porDefecto": "Sucursal de destino"
+  },
+  "compras.orden.entrega_prevista": {
+    "porDefecto": "Entrega prevista"
+  },
+  "compras.orden.cerrar_con_saldo": {
+    "porDefecto": "Cerrar con saldo"
+  },
+  "compras.orden.reemplazar": {
+    "porDefecto": "Reemplazar"
+  },
+  "compras.error.remito_ya_registrado": {
+    "porDefecto": "Ese remito ya está cargado"
+  },
+  "compras.error.remito_ya_registrado_detalle": {
+    "porDefecto": "Está en la compra"
+  },
+  "compras.error.comprobante_ya_registrado": {
+    "porDefecto": "Esa factura ya está cargada"
+  },
+  "compras.error.nota_ya_registrada": {
+    "porDefecto": "Esa nota ya está cargada"
+  },
+  "compras.error.punto_de_venta_no_declarado": {
+    "porDefecto": "Falta declarar los puntos de venta"
+  },
+  "compras.error.punto_de_venta_no_declarado_detalle": {
+    "porDefecto": "Sin ellos no se puede cargar una factura"
+  },
+  "compras.error.letra_proveedor_emite": {
+    "porDefecto": "Este proveedor emite"
+  },
+  "compras.error.letra_esta_es": {
+    "porDefecto": "Esta es"
+  },
+  "compras.error.letra_se_carga_igual": {
+    "porDefecto": "Se carga igual, tal como vino"
+  },
+  "compras.error.total_coincide": {
+    "porDefecto": "El total coincide con la factura"
+  },
+  "compras.error.total_no_coincide": {
+    "porDefecto": "El total no coincide"
+  },
+  "compras.error.cantidad_invalida": {
+    "porDefecto": "La cantidad tiene que ser mayor que cero"
+  },
+  "compras.error.precio_invalido": {
+    "porDefecto": "Escribí un precio válido"
+  },
+  "compras.error.proveedor_no_encontrado": {
+    "porDefecto": "El proveedor ya no está disponible"
+  },
+  "compras.error.sin_permiso": {
+    "porDefecto": "Esta acción no está permitida"
+  },
+  "compras.factura.tipo_factura_a": {
+    "porDefecto": "Factura A",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/nueva/textos-de-nueva-compra.ts",
+        "nombre": "textosDeNuevaCompra"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0896"
+    }
+  },
+  "compras.factura.tipo_factura_b": {
+    "porDefecto": "Factura B",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/nueva/textos-de-nueva-compra.ts",
+        "nombre": "textosDeNuevaCompra"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0896"
+    }
+  },
+  "compras.factura.tipo_factura_c": {
+    "porDefecto": "Factura C",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/nueva/textos-de-nueva-compra.ts",
+        "nombre": "textosDeNuevaCompra"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0896"
+    }
+  },
+  "compras.pago.declarar": {
+    "porDefecto": "Declarar pago",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/textos-de-compras.ts",
+        "nombre": "textosDeCompras"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0891"
+    }
+  },
+  "compras.exportacion.exportar": {
+    "porDefecto": "Exportar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/textos-de-compras.ts",
+        "nombre": "textosDeCompras"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0921"
+    }
+  },
+  "compras.exportacion.nombre_del_archivo": {
+    "porDefecto": "compras",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "nombreDelArchivoDeCompras"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0921"
+    }
+  },
+  "compras.exportacion.hoja_cabecera": {
+    "porDefecto": "Cabecera",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "hojasDeLaExportacion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0921"
+    }
+  },
+  "compras.exportacion.hoja_detalle": {
+    "porDefecto": "Detalle",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "hojasDeLaExportacion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0921"
+    }
+  },
+  "compras.exportacion.hoja_resumen": {
+    "porDefecto": "Resumen",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "hojasDeLaExportacion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0921"
+    }
+  },
+  "compras.exportacion.hoja_pagos": {
+    "porDefecto": "Pagos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "hojasDeLaExportacion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-004"
+    }
+  },
+  "compras.exportacion.pagos.id_del_pago": {
+    "porDefecto": "ID del pago",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDePagos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-004"
+    }
+  },
+  "compras.exportacion.cabecera.id": {
+    "porDefecto": "ID de la compra",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeCabecera"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0921"
+    }
+  },
+  "compras.exportacion.cabecera.numero": {
+    "porDefecto": "Número de compra",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeCabecera"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0921"
+    }
+  },
+  "compras.exportacion.cabecera.fecha_de_negocio": {
+    "porDefecto": "Fecha de negocio",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeCabecera"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0921"
+    }
+  },
+  "compras.exportacion.cabecera.cuit": {
+    "porDefecto": "CUIT del proveedor",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeCabecera"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0920"
+    }
+  },
+  "compras.exportacion.cabecera.punto_de_venta": {
+    "porDefecto": "Punto de venta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeCabecera"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0920"
+    }
+  },
+  "compras.exportacion.cabecera.numero_del_comprobante": {
+    "porDefecto": "Número del comprobante",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeCabecera"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0920"
+    }
+  },
+  "compras.exportacion.cabecera.fecha_del_comprobante": {
+    "porDefecto": "Fecha del comprobante",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeCabecera"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0920"
+    }
+  },
+  "compras.exportacion.cabecera.moneda": {
+    "porDefecto": "Moneda",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeCabecera"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0920"
+    }
+  },
+  "compras.exportacion.cabecera.neto_gravado": {
+    "porDefecto": "Neto gravado",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeCabecera"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0920"
+    }
+  },
+  "compras.exportacion.cabecera.no_gravado": {
+    "porDefecto": "No gravado",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeCabecera"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0920"
+    }
+  },
+  "compras.exportacion.cabecera.exento": {
+    "porDefecto": "Exento",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeCabecera"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0920"
+    }
+  },
+  "compras.exportacion.cabecera.iva": {
+    "porDefecto": "IVA",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeCabecera"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0920"
+    }
+  },
+  "compras.exportacion.cabecera.tributos": {
+    "porDefecto": "Tributos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeCabecera"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0920"
+    }
+  },
+  "compras.exportacion.cabecera.total_calculado": {
+    "porDefecto": "Total calculado",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeCabecera"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0920"
+    }
+  },
+  "compras.exportacion.cabecera.total_segun_factura": {
+    "porDefecto": "Total según factura",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeCabecera"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0920"
+    }
+  },
+  "compras.exportacion.cabecera.importe_de_las_lineas": {
+    "porDefecto": "Importe de las líneas",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeCabecera"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0920"
+    }
+  },
+  "compras.exportacion.cabecera.cantidad_de_renglones": {
+    "porDefecto": "Cantidad de renglones",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeCabecera"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0921"
+    }
+  },
+  "compras.exportacion.cabecera.estado_del_pago": {
+    "porDefecto": "Estado del pago",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeCabecera"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0920"
+    }
+  },
+  "compras.exportacion.cabecera.importe_abonado": {
+    "porDefecto": "Importe abonado",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeCabecera"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0920"
+    }
+  },
+  "compras.exportacion.cabecera.saldo": {
+    "porDefecto": "Saldo",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeCabecera"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0920"
+    }
+  },
+  "compras.exportacion.cabecera.fecha_de_pago": {
+    "porDefecto": "Fecha de pago",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeCabecera"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0920"
+    }
+  },
+  "compras.exportacion.cabecera.medio_de_pago": {
+    "porDefecto": "Medio de pago",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeCabecera"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0920"
+    }
+  },
+  "compras.exportacion.cabecera.estado_de_la_factura": {
+    "porDefecto": "Estado de la factura",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeCabecera"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0920"
+    }
+  },
+  "compras.exportacion.cabecera.registrado_el": {
+    "porDefecto": "Registrado el",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeCabecera"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0921"
+    }
+  },
+  "compras.exportacion.cabecera.registrado_por": {
+    "porDefecto": "Registrado por",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeCabecera"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0921"
+    }
+  },
+  "compras.exportacion.cabecera.signo": {
+    "porDefecto": "Signo",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeCabecera"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0920"
+    }
+  },
+  "compras.exportacion.detalle.linea": {
+    "porDefecto": "Línea",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeDetalle"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0921"
+    }
+  },
+  "compras.exportacion.detalle.codigo_del_producto": {
+    "porDefecto": "Código del producto",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeDetalle"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0921"
+    }
+  },
+  "compras.exportacion.detalle.clasificacion": {
+    "porDefecto": "Clasificación",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeDetalle"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0921"
+    }
+  },
+  "compras.exportacion.detalle.presentacion": {
+    "porDefecto": "Presentación",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeDetalle"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0921"
+    }
+  },
+  "compras.exportacion.detalle.cantidad_de_la_presentacion": {
+    "porDefecto": "Cantidad de la presentación",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeDetalle"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0921"
+    }
+  },
+  "compras.exportacion.detalle.cantidad_de_compra": {
+    "porDefecto": "Cantidad de compra",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeDetalle"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0921"
+    }
+  },
+  "compras.exportacion.detalle.unidad_de_compra": {
+    "porDefecto": "Unidad de compra",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeDetalle"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0921"
+    }
+  },
+  "compras.exportacion.detalle.peso_real": {
+    "porDefecto": "Peso real",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeDetalle"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0921"
+    }
+  },
+  "compras.exportacion.detalle.cantidad_en_stock": {
+    "porDefecto": "Cantidad en stock",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeDetalle"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0921"
+    }
+  },
+  "compras.exportacion.detalle.unidad_de_stock": {
+    "porDefecto": "Unidad de stock",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeDetalle"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0921"
+    }
+  },
+  "compras.exportacion.detalle.precio": {
+    "porDefecto": "Precio",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeDetalle"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0920"
+    }
+  },
+  "compras.exportacion.detalle.precio_por": {
+    "porDefecto": "Precio por",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeDetalle"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0920"
+    }
+  },
+  "compras.exportacion.detalle.unidad_de_precio": {
+    "porDefecto": "Unidad de precio",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeDetalle"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0920"
+    }
+  },
+  "compras.exportacion.detalle.importe_vigente": {
+    "porDefecto": "Importe vigente",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeDetalle"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0920"
+    }
+  },
+  "compras.exportacion.detalle.costo_por_unidad_de_stock": {
+    "porDefecto": "Costo por unidad de stock",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeDetalle"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0920"
+    }
+  },
+  "compras.exportacion.detalle.estado_del_pago_de_la_factura": {
+    "porDefecto": "Estado del pago de la factura",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeDetalle"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0920"
+    }
+  },
+  "compras.exportacion.detalle.importe_abonado_derivado": {
+    "porDefecto": "Importe abonado (derivado)",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeDetalle"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0920"
+    }
+  },
+  "compras.exportacion.detalle.costo_por_kilo_derivado": {
+    "porDefecto": "Costo por kilo (derivado)",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeDetalle"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0920"
+    }
+  },
+  "compras.exportacion.resumen.compras": {
+    "porDefecto": "Compras",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeResumen"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0921"
+    }
+  },
+  "compras.exportacion.resumen.renglones": {
+    "porDefecto": "Renglones",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeResumen"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0921"
+    }
+  },
+  "compras.exportacion.resumen.renglones_sin_precio": {
+    "porDefecto": "Renglones sin precio",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "encabezadosDeResumen"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0920"
+    }
+  },
+  "compras.exportacion.valor.compra_vigente": {
+    "porDefecto": "Confirmada",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "rotulosDeExportacion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0921"
+    }
+  },
+  "compras.exportacion.valor.pagado": {
+    "porDefecto": "Pagado",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "rotulosDeExportacion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0920"
+    }
+  },
+  "compras.exportacion.valor.registrado": {
+    "porDefecto": "Registrado",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/compras-exportacion-textos.ts",
+        "nombre": "rotulosDeExportacion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0920"
+    }
+  }
+}

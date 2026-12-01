@@ -1,0 +1,289 @@
+{
+  "produccion.pantalla.produccion": {
+    "porDefecto": "Producción"
+  },
+  "produccion.pantalla.nueva_orden": {
+    "porDefecto": "Nueva orden"
+  },
+  "produccion.pantalla.orden": {
+    "porDefecto": "Orden"
+  },
+  "produccion.pantalla.tanda": {
+    "porDefecto": "Tanda"
+  },
+  "produccion.estado.abierta": {
+    "porDefecto": "Abierta"
+  },
+  "produccion.estado.cerrada": {
+    "porDefecto": "Cerrada"
+  },
+  "produccion.estado.cancelada": {
+    "porDefecto": "Cancelada"
+  },
+  "produccion.estado.anulada": {
+    "porDefecto": "Anulada"
+  },
+  "produccion.orden.cantidad_a_producir": {
+    "porDefecto": "Cantidad a producir"
+  },
+  "produccion.orden.consume": {
+    "porDefecto": "Consume"
+  },
+  "produccion.orden.obtiene": {
+    "porDefecto": "Obtiene"
+  },
+  "produccion.orden.en_stock": {
+    "porDefecto": "En stock"
+  },
+  "produccion.orden.rinde": {
+    "porDefecto": "Rinde"
+  },
+  "produccion.orden.receta_cambio": {
+    "porDefecto": "La receta cambió desde que abriste la orden"
+  },
+  "produccion.orden.costo_estimado": {
+    "porDefecto": "Costo estimado"
+  },
+  "produccion.accion.abrir_orden": {
+    "porDefecto": "Abrir orden"
+  },
+  "produccion.accion.cerrar_con_lo_real": {
+    "porDefecto": "Cerrar con lo real"
+  },
+  "produccion.accion.cerrar_la_orden": {
+    "porDefecto": "Cerrar la orden"
+  },
+  "produccion.accion.cancelar_la_orden": {
+    "porDefecto": "Cancelar la orden"
+  },
+  "produccion.accion.anular_la_orden": {
+    "porDefecto": "Anular la orden"
+  },
+  "produccion.cierre.cantidad_obtenida": {
+    "porDefecto": "Cantidad obtenida"
+  },
+  "produccion.cierre.vence": {
+    "porDefecto": "Vence"
+  },
+  "produccion.cierre.lote": {
+    "porDefecto": "Lote"
+  },
+  "produccion.cierre.costo_por_unidad": {
+    "porDefecto": "Costo por unidad"
+  },
+  "produccion.faltante.stock_insuficiente": {
+    "porDefecto": "Stock insuficiente"
+  },
+  "produccion.faltante.producir_igual": {
+    "porDefecto": "Producir igual"
+  },
+  "produccion.elaborado.se_produce_en_tanda": {
+    "porDefecto": "Se produce en tanda"
+  },
+  "produccion.elaborado.se_arma_al_usarlo": {
+    "porDefecto": "Se arma al usarlo"
+  },
+  "produccion.elaborado.tiene_stock_propio": {
+    "porDefecto": "Tiene stock propio: {existencia}",
+    "marcadores": ["existencia"]
+  },
+  "produccion.elaborado.no_tiene_stock_propio": {
+    "porDefecto": "No tiene stock propio: descuenta sus ingredientes."
+  },
+  "produccion.elaborado.aviso_al_encender": {
+    "largoMaximo": 160,
+    "porDefecto": "Al encenderlo, este producto deja de descontar sus ingredientes al venderse: se descuentan al producir."
+  },
+  "produccion.elaborado.aviso_cuentas_abiertas": {
+    "largoMaximo": 160,
+    "porDefecto": "Hay cuentas abiertas con este plato. Al cerrarlas se descontará el plato y no sus ingredientes. ¿Confirmás?",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/capacidades/experiencia/respuesta-de-produccion.ts",
+        "nombre": "CLAVES_DE_ERRORES_DE_PRODUCCION"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PRO-004"
+    }
+  },
+  "produccion.lista.todas": {
+    "porDefecto": "Todas"
+  },
+  "produccion.lista.abiertas": {
+    "porDefecto": "Abiertas"
+  },
+  "produccion.orden.consumio": {
+    "porDefecto": "Consumió"
+  },
+  "produccion.orden.anulada": {
+    "porDefecto": "Orden anulada"
+  },
+  "produccion.accion.anular_explicacion": {
+    "porDefecto": "Se devuelve lo consumido y se saca lo producido. Queda el registro de la orden."
+  },
+  "produccion.cierre.esperado_obtenido": {
+    "porDefecto": "Esperado {esperado} · obtenido {obtenido}",
+    "marcadores": ["esperado", "obtenido"]
+  },
+  "produccion.accion.sin_conexion": {
+    "porDefecto": "No se puede enviar sin conexión."
+  },
+  "receta.pantalla.recetas": {
+    "porDefecto": "Recetas"
+  },
+  "receta.lista.sin_receta": {
+    "porDefecto": "Sin receta"
+  },
+  "receta.lista.con_receta": {
+    "porDefecto": "Con receta"
+  },
+  "receta.lista.producto_sin_receta": {
+    "porDefecto": "Este producto no tiene receta"
+  },
+  "receta.ficha.version": {
+    "porDefecto": "Versión"
+  },
+  "receta.ficha.vigente": {
+    "porDefecto": "vigente"
+  },
+  "receta.ficha.receta_de_la_central": {
+    "porDefecto": "Receta de la central",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/recetas/modelo-de-receta.ts",
+        "nombre": "armarLaReceta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PRO-006"
+    }
+  },
+  "receta.ficha.receta_propia_de_esta_sucursal": {
+    "porDefecto": "Receta propia de esta sucursal",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/recetas/modelo-de-receta.ts",
+        "nombre": "armarLaReceta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PRO-006"
+    }
+  },
+  "receta.edicion.guardar_como_receta_propia": {
+    "porDefecto": "Guardar como receta propia",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/recetas/modelo-de-formulario-de-receta.ts",
+        "nombre": "textosDelFormulario"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PRO-006"
+    }
+  },
+  "receta.edicion.volver_a_la_central": {
+    "porDefecto": "Volver a la central",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/recetas/modelo-de-receta.ts",
+        "nombre": "armarLaReceta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PRO-006"
+    }
+  },
+  "receta.ficha.la_central_cambio": {
+    "porDefecto": "La central cambió",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/recetas/modelo-de-receta.ts",
+        "nombre": "armarLaReceta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PRO-006"
+    }
+  },
+  "receta.ficha.ingredientes": {
+    "porDefecto": "Ingredientes"
+  },
+  "receta.ficha.merma": {
+    "porDefecto": "Merma"
+  },
+  "receta.ficha.bruto": {
+    "porDefecto": "Bruto"
+  },
+  "receta.ficha.costo": {
+    "porDefecto": "Costo"
+  },
+  "receta.ficha.food_cost": {
+    "porDefecto": "Food cost"
+  },
+  "receta.ficha.margen": {
+    "porDefecto": "Margen"
+  },
+  "receta.ficha.segun_lo_que_elija_el_cliente": {
+    "porDefecto": "Según lo que elija el cliente"
+  },
+  "receta.ficha.no_entran_en_el_costo": {
+    "porDefecto": "No entran en el costo"
+  },
+  "receta.edicion.editar": {
+    "porDefecto": "Editar"
+  },
+  "receta.edicion.guardar_como_version": {
+    "porDefecto": "Guardar como versión {numero}",
+    "marcadores": ["numero"]
+  },
+  "receta.edicion.versiones": {
+    "porDefecto": "Versiones"
+  },
+  "receta.edicion.comparar": {
+    "porDefecto": "Comparar"
+  },
+  "receta.ficha.neto": {
+    "porDefecto": "Neto"
+  },
+  "receta.ficha.rinde": {
+    "porDefecto": "Rinde"
+  },
+  "receta.ficha.pasos": {
+    "porDefecto": "Pasos"
+  },
+  "receta.ficha.costo_de_la_comida": {
+    "porDefecto": "Costo de la comida"
+  },
+  "receta.lista.todas": {
+    "porDefecto": "Todas"
+  },
+  "receta.edicion.costo_antes": {
+    "porDefecto": "Costo antes"
+  },
+  "receta.edicion.costo_ahora": {
+    "porDefecto": "Costo ahora"
+  },
+  "receta.edicion.diferencia": {
+    "porDefecto": "Diferencia"
+  },
+  "receta.edicion.volver_a_editar": {
+    "porDefecto": "Volver a editar"
+  },
+  "receta.lista.nueva_receta": {
+    "porDefecto": "Nueva receta"
+  },
+  "receta.ficha_de_cocina.titulo": {
+    "porDefecto": "Ficha de cocina"
+  },
+  "receta.error.accion_no_permitida": {
+    "porDefecto": "Esta acción no está permitida"
+  }
+}
