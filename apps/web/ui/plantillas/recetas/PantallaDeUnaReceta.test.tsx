@@ -349,11 +349,19 @@ describe("versiones de la receta y comparar", () => {
               desde: 1,
               hasta: 2,
               cambios: [
-                { productoId: "p1", nombre: "Queso", tipo: "AGREGADO" },
+                {
+                  productoId: "p1",
+                  nombre: "Queso",
+                  tipo: "AGREGADO",
+                  antes: null,
+                  ahora: { bruto: "0.0500", unidadId: "KILOGRAMO", merma: "0.0000" },
+                },
                 {
                   productoId: "p2",
                   nombre: "Harina de una marca con un nombre larguísimo",
                   tipo: "CAMBIADO",
+                  antes: { bruto: "0.1000", unidadId: "KILOGRAMO", merma: "5.0000" },
+                  ahora: { bruto: "0.2000", unidadId: "KILOGRAMO", merma: "5.0000" },
                 },
               ],
               costos: {
@@ -372,6 +380,8 @@ describe("versiones de la receta y comparar", () => {
         "Queso",
         "Agregado",
         "Cambió",
+        "Antes Bruto — · Merma — → ahora Bruto 0,05 Kilogramo · Merma 0 %",
+        "Antes Bruto 0,1 Kilogramo · Merma 5 % → ahora Bruto 0,2 Kilogramo · Merma 5 %",
         "Costo antes",
         "Costo ahora",
         "Diferencia",

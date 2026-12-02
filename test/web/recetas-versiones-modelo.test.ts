@@ -70,10 +70,14 @@ describe("armarLasVersiones", () => {
 });
 
 describe("armarLaComparacion", () => {
+  const lado = (bruto: string, merma = "0.0000") => ({ bruto, unidadId: "KILOGRAMO", merma });
+  /** Por defecto: agregado (sin «antes»), quitado (sin «ahora») y cambiado (de 0,1 a 0,2 Kilogramo). */
   const cambio = (tipo: "AGREGADO" | "QUITADO" | "CAMBIADO", nombre: string, id = nombre) => ({
     productoId: id,
     nombre,
     tipo,
+    antes: tipo === "AGREGADO" ? null : lado("0.1000", "5.0000"),
+    ahora: tipo === "QUITADO" ? null : lado(tipo === "CAMBIADO" ? "0.2000" : "0.0500", "5.0000"),
   });
 
   it("dice «Versión A → B», cada ingrediente con su marca y, con costos.ver, antes, ahora y diferencia", () => {
@@ -98,6 +102,12 @@ describe("armarLaComparacion", () => {
       ["Queso", "Agregado"],
       ["Harina", "Quitado"],
       ["Sal", "Cambió"],
+    ]);
+    // Cómo estaba y cómo está; del lado donde no estaba, «—» en cada dato.
+    expect(armada.cambios.map((c) => c.detalle)).toEqual([
+      "Antes Bruto — · Merma — → ahora Bruto 0,05 Kilogramo · Merma 5 %",
+      "Antes Bruto 0,1 Kilogramo · Merma 5 % → ahora Bruto — · Merma —",
+      "Antes Bruto 0,1 Kilogramo · Merma 5 % → ahora Bruto 0,2 Kilogramo · Merma 5 %",
     ]);
     expect(armada.costos).toEqual([
       { rotulo: "Costo antes", valor: "$ 10,00", fuerte: false },

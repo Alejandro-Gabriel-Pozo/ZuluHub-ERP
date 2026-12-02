@@ -2,6 +2,8 @@ import {
   texto,
   type DiccionarioResuelto,
 } from "../../../../../src/capacidades/vocabulario/vocabulario";
+import { formatearCantidad } from "../../patrones/formato-fiscal";
+import { cantidadConUnidad } from "../produccion/modelo-de-ordenes";
 import { fechaYHoraParaMostrar } from "../../../../../src/primitivas/tiempo/instante-para-mostrar";
 import { rutaDeCompararLasVersiones } from "./filtros-de-recetas";
 import { costoODiferencia } from "./modelo-de-formulario-de-receta";
@@ -10,7 +12,7 @@ import { costoODiferencia } from "./modelo-de-formulario-de-receta";
  * El modelo de vista de las versiones de una receta y de su comparación (maqueta aprobada `receta.html`, 09/11/2026, funciones `vVersiones` y `vComparar`; decisión 99): de lo que entrega la
  * composición, lo que se ve y NADA más. Puro: sin React ni servidor. Las versiones son las de la receta de la CENTRAL, de la más nueva a la más vieja («Versión N · vigente» la primera), con su
  * costo por unidad (solo con `costos.ver`: sin él la composición no lo trae; «Sin costo» si no se sabe, nunca cero), cuándo (hora de Argentina, DD/MM/AAAA HH:MM) y quién la guardó (si se sabe), y
- * «Comparar» con la anterior desde la segunda. Comparar dice qué ingredientes se agregaron, se quitaron o cambiaron y, con `costos.ver`, el costo antes, ahora y la diferencia (con los precios de hoy en las dos versiones);
+ * «Comparar» con la anterior desde la segunda. Comparar dice qué ingredientes se agregaron, se quitaron o cambiaron, con cómo estaba cada uno antes y cómo está ahora (bruto y merma; «—» del lado donde no estaba) y, con `costos.ver`, el costo antes, ahora y la diferencia (con los precios de hoy en las dos versiones);
  * si falta el costo de algún componente en alguna de las dos, los tres dicen «Sin costo». Los costos son TEXTO decimal: nada pasa por `Number` (ADR-006). Los textos salen del catálogo.
  */
 
@@ -74,6 +76,9 @@ export function armarLasVersiones(
 }
 
 /** La comparación como la entrega la composición. */
+/** Un ingrediente en una de las dos versiones, como lo entrega la composición. */
+type LadoDeUnCambio = Readonly<{ bruto: string; unidadId: string; merma: string }>;
+
 export type ComparacionDeLaPantalla = Readonly<{
   desde: number;
   hasta: number;
@@ -81,6 +86,8 @@ export type ComparacionDeLaPantalla = Readonly<{
     productoId: string;
     nombre: string;
     tipo: "AGREGADO" | "QUITADO" | "CAMBIADO";
+    antes: LadoDeUnCambio | null;
+    ahora: LadoDeUnCambio | null;
   }>[];
   costos?:
     | Readonly<{
@@ -96,12 +103,27 @@ export type ComparacionArmada = Readonly<{
   titulo: string;
   /** «Versión 2 → 3». */
   encabezado: string;
-  cambios: readonly Readonly<{ clave: string; nombre: string; marca: string }>[];
+  cambios: readonly Readonly<{
+    clave: string;
+    nombre: string;
+    marca: string;
+    /** «Antes Bruto 0,1 Kilogramo · Merma 5 % → ahora Bruto 0,2 Kilogramo · Merma 5 %»; el lado donde no estaba lleva «—» en cada dato. */
+    detalle: string;
+  }>[];
   /** «No hay cambios.» si ningún ingrediente cambió; `null` si hay cambios. */
   sinCambios: string | null;
   /** Costo antes, ahora y diferencia; vacío sin `costos.ver`. */
   costos: readonly Readonly<{ rotulo: string; valor: string; fuerte: boolean }>[];
 }>;
+
+/** «Bruto 0,1 Kilogramo · Merma 5 %»; si el ingrediente no estaba de ese lado, «Bruto — · Merma —». */
+function ladoEscrito(lado: LadoDeUnCambio | null, d: DiccionarioResuelto): string {
+  const bruto = texto(d, "receta.ficha.bruto");
+  const merma = texto(d, "receta.ficha.merma");
+  return lado === null
+    ? `${bruto} — · ${merma} —`
+    : `${bruto} ${cantidadConUnidad(lado.bruto, lado.unidadId, d)} · ${merma} ${formatearCantidad(lado.merma)} %`;
+}
 
 export function armarLaComparacion(
   producto: ProductoDeLaPantalla,
@@ -122,6 +144,7 @@ export function armarLaComparacion(
       clave: `${cambio.tipo}-${cambio.productoId}`,
       nombre: cambio.nombre,
       marca: marcas[cambio.tipo],
+      detalle: `${texto(d, "receta.comparar.antes")} ${ladoEscrito(cambio.antes, d)} → ${texto(d, "receta.comparar.ahora")} ${ladoEscrito(cambio.ahora, d)}`,
     })),
     sinCambios: comparacion.cambios.length === 0 ? texto(d, "receta.comparar.sin_cambios") : null,
     costos:

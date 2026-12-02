@@ -23,6 +23,7 @@ export function PantallaDeCompararVersiones({ comparacion }: PropsDePantallaDeCo
                 <span className={estilos["nombre"]}>{cambio.nombre}</span>
                 <span className={estilos["rotulo"]}>{cambio.marca}</span>
               </span>
+              <span className={estilos["detalle"]}>{cambio.detalle}</span>
             </li>
           ))}
         </ul>

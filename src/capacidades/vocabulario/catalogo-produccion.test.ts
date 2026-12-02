@@ -75,6 +75,9 @@ describe("los textos de producción, receta y lotes", () => {
       "Quitado",
       "Cambió",
       "No hay cambios.",
+      // «Antes… → ahora…» de «Comparar», aprobados por el dueño el 02/12/2026 (DEC-PRO-008).
+      "Antes",
+      "ahora",
       "Ingredientes",
       "Merma",
       "Bruto",

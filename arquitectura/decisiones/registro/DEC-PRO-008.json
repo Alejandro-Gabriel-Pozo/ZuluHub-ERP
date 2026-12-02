@@ -1,0 +1,10 @@
+{
+  "id": "DEC-PRO-008",
+  "fecha": "2026-12-02",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "«Comparar» muestra por cada ingrediente cómo estaba antes y cómo está ahora (bruto y merma), con «—» del lado donde no estaba.",
+  "que_cambia": "Dos textos del catálogo: «Antes» y «ahora». Cada ingrediente que cambió lleva una línea de detalle. Revertir: quitar la línea de detalle.",
+  "donde": "Chat 02/12/2026 («Aprobado las tres», vía el orquestador Padre); modelo-de-versiones.ts y catalogo-produccion.ts; maqueta receta.html (textoCambio)"
+}
