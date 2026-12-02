@@ -210,6 +210,7 @@ export type {
   LadoDeUnCambio,
   LineaDeCocina,
   LineaDeFicha,
+  VentaDeFicha,
   VersionDeReceta,
 } from "./consultas/recetas";
 export type {

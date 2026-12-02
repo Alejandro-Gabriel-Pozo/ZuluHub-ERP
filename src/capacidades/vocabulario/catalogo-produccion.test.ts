@@ -78,6 +78,9 @@ describe("los textos de producción, receta y lotes", () => {
       // «Antes… → ahora…» de «Comparar», aprobados por el dueño el 02/12/2026 (DEC-PRO-008).
       "Antes",
       "ahora",
+      // Food cost y margen en la ficha, aprobados por el dueño el 02/12/2026 (DEC-PRO-009).
+      "Precio sin IVA",
+      "Sin dato",
       "Ingredientes",
       "Merma",
       "Bruto",

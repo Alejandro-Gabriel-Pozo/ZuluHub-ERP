@@ -291,6 +291,32 @@
       "decision": "DEC-PRO-008"
     }
   },
+  "receta.ficha.precio_sin_iva": {
+    "porDefecto": "Precio sin IVA",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/recetas/modelo-de-receta.ts",
+        "nombre": "armarLaReceta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PRO-009"
+    }
+  },
+  "receta.ficha.sin_dato": {
+    "porDefecto": "Sin dato",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/recetas/modelo-de-receta.ts",
+        "nombre": "armarLaReceta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PRO-009"
+    }
+  },
   "receta.ficha.ingredientes": {
     "porDefecto": "Ingredientes"
   },

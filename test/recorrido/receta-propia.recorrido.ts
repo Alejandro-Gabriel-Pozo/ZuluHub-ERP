@@ -130,6 +130,18 @@ describe.skipIf(base === null)("recorrido de la receta propia por sucursal (ver 
     expect(vigilante.tomar()).toEqual([]);
   });
 
+  it("la ficha de la central dice «Precio sin IVA», «Food cost» y «Margen»: sin costo completo o sin precio, «Sin dato» (nunca un número inventado)", async () => {
+    await abrirLaRecetaPorElMenu();
+    for (const rotulo of ["Precio sin IVA", "Food cost", "Margen"]) {
+      await pagina.getByText(rotulo, { exact: true }).waitFor();
+    }
+    // La receta no tiene costo (nadie compró harina): el costo está incompleto, así que los tres dicen «Sin dato» y el costo de la comida, «Sin costo».
+    expect(await pagina.getByText("Sin dato", { exact: true }).count()).toBe(3);
+    expect(await pagina.getByText("Sin costo").count()).toBeGreaterThan(0);
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
   it("con una propia de la sucursal dice «Receta propia de esta sucursal» y lleva sus ingredientes; ofrece «Editar» y «Volver a la central»", async () => {
     await version(1, [{ articulo: queso, cantidad: "0.5" }], { sucursal, origen: 1 });
     await pagina.reload();

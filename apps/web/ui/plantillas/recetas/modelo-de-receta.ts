@@ -6,6 +6,7 @@ import {
 import { formatearCantidad } from "../../patrones/formato-fiscal";
 import { CLAVE_DE_CLASE } from "../catalogo/filtros-de-productos";
 import { costoRedondeado } from "../produccion/modelo-de-orden";
+import { costoODiferencia } from "./modelo-de-formulario-de-receta";
 import { cantidadConUnidad } from "../produccion/modelo-de-ordenes";
 import {
   rutaDeCompararLasVersiones,
@@ -36,6 +37,14 @@ type LineaDeLaFicha = Readonly<{
   costo?: string | null | undefined;
 }>;
 
+/** El precio sin IVA, el food cost y el margen como los entrega la composición (texto decimal ya redondeado por el servidor; `null` si no se pudo calcular). */
+type VentaDeLaFicha = Readonly<{
+  precioSinIva: string | null;
+  foodCost: string | null;
+  margen: string | null;
+  margenPorcentaje: string | null;
+}>;
+
 /** La receta como la entrega la composición (la misma forma, sin importar de dónde venga; la UI no importa la composición). */
 export type RecetaDeLaFicha = Readonly<{
   producto: Readonly<{ id: string; nombre: string }>;
@@ -45,7 +54,14 @@ export type RecetaDeLaFicha = Readonly<{
     rinde: string;
     pasos: string | null;
     componentes: readonly LineaDeLaFicha[];
-    costos?: Readonly<{ porUnidad: string; incompleto: boolean }> | undefined;
+    costos?:
+      | Readonly<{
+          porUnidad: string;
+          incompleto: boolean;
+          /** Precio sin IVA, food cost y margen; cada dato `null` si no se pudo calcular. */
+          venta?: VentaDeLaFicha | undefined;
+        }>
+      | undefined;
   }> | null;
 }>;
 
@@ -132,6 +148,34 @@ function lineaArmada(l: LineaDeLaFicha, d: DiccionarioResuelto): LineaArmada {
   };
 }
 
+/** Un porcentaje con signo y un decimal («38.5», «-3.5») a «38,5 %»; sin signo de más ni ceros de más (como la merma). */
+const porcentajeEscrito = (porcentaje: string): string => `${formatearCantidad(porcentaje)} %`;
+
+/**
+ * «Precio sin IVA», «Food cost» y «Margen» debajo del costo de la comida. Lo que no se pudo calcular dice «Sin dato» (nunca un número inventado); el margen lleva pesos y porcentaje («$ 6.150,00 · 61,5 %»)
+ * y, si falta cualquiera de los dos, «Sin dato». El costo mayor que el precio se muestra tal cual: food cost sobre 100 % y margen con su signo.
+ */
+function filasDeVenta(venta: VentaDeLaFicha, d: DiccionarioResuelto): readonly DatoArmado[] {
+  const sinDato = texto(d, "receta.ficha.sin_dato");
+  const margen =
+    venta.margen === null || venta.margenPorcentaje === null
+      ? sinDato
+      : `${costoODiferencia(venta.margen, sinDato)} · ${porcentajeEscrito(venta.margenPorcentaje)}`;
+  return [
+    {
+      rotulo: texto(d, "receta.ficha.precio_sin_iva"),
+      valor: costoODiferencia(venta.precioSinIva, sinDato),
+      fuerte: false,
+    },
+    {
+      rotulo: texto(d, "receta.ficha.food_cost"),
+      valor: venta.foodCost === null ? sinDato : porcentajeEscrito(venta.foodCost),
+      fuerte: false,
+    },
+    { rotulo: texto(d, "receta.ficha.margen"), valor: margen, fuerte: true },
+  ];
+}
+
 export function armarLaReceta(
   receta: RecetaDeLaFicha,
   acciones: AccionesDeLasRecetas = {},
@@ -176,6 +220,7 @@ export function armarLaReceta(
         : costoRedondeado(ficha.costos.porUnidad),
       fuerte: true,
     });
+    if (ficha.costos.venta !== undefined) datos.push(...filasDeVenta(ficha.costos.venta, d));
   }
   const numero = String(ficha.version);
   return {

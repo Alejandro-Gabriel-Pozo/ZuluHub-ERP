@@ -9,6 +9,9 @@ import { porcentajeDesdeTexto } from "../../../primitivas/cantidad/porcentaje";
 import { convertirCantidad } from "../../../primitivas/unidades/convertir-cantidad";
 import type { ClaseDeUso } from "../../catalogo/publico";
 import type { TxDeConsultasDeStock } from "./contrato";
+import { ventaDeLaFicha, type VentaDeFicha } from "./ficha-de-venta";
+
+export type { VentaDeFicha };
 import { unidadConocida } from "./lectura-de-venta";
 import {
   costearReceta,
@@ -53,6 +56,8 @@ export type CostosDeFicha = Readonly<{
   incompleto: boolean;
   /** Los productos que cuentan y no tienen costo. */
   sinCosto: readonly string[];
+  /** El precio sin IVA, el food cost y el margen (cada uno `null` si no se puede calcular). SOLO con `costos.ver`, como el resto de los costos. */
+  venta: VentaDeFicha;
 }>;
 
 export type FichaDeReceta = Readonly<{
@@ -330,6 +335,26 @@ export async function fichaDeLaVersion(
     const linea = costoDe.get(r.clave);
     return { ...base, costo: linea === undefined || linea === null ? null : costoATexto(linea) };
   });
+  // El precio, el food cost y el margen se calculan con el costo por unidad completo (nunca con uno parcial).
+  const costos: CostosDeFicha | undefined =
+    costo === null
+      ? undefined
+      : {
+          moneda: "ARS",
+          total: costoATexto(costo.costoTotal),
+          porUnidad: costoATexto(costo.costoPorUnidad),
+          incompleto: costo.incompleto,
+          sinCosto: costo.sinCosto.map(
+            (clave) => resueltos.find((r) => r.clave === clave)?.productoId ?? clave,
+          ),
+          venta: await ventaDeLaFicha(
+            tx,
+            contexto,
+            version.productoId,
+            sucursalId,
+            costo.incompleto ? null : costoATexto(costo.costoPorUnidad),
+          ),
+        };
   return {
     productoId: version.productoId,
     version: version.numero,
@@ -337,18 +362,6 @@ export async function fichaDeLaVersion(
     rinde: version.rinde,
     pasos: version.pasos,
     componentes,
-    ...(costo === null
-      ? {}
-      : {
-          costos: {
-            moneda: "ARS" as const,
-            total: costoATexto(costo.costoTotal),
-            porUnidad: costoATexto(costo.costoPorUnidad),
-            incompleto: costo.incompleto,
-            sinCosto: costo.sinCosto.map(
-              (clave) => resueltos.find((r) => r.clave === clave)?.productoId ?? clave,
-            ),
-          },
-        }),
+    ...(costos === undefined ? {} : { costos }),
   };
 }
