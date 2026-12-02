@@ -1,3 +1,4 @@
+import { UNIDADES } from "../../src/primitivas/unidades/unidades";
 import { describe, expect, it } from "vitest";
 import {
   armarElFormulario,
@@ -85,6 +86,28 @@ describe("armar el formulario de una receta nueva", () => {
       { clave: "REVENTA", rotulo: "Reventa" },
     ]);
     expect(unidadesDelFormulario(f)).toEqual({ [HARINA]: "KILOGRAMO", [SAL]: "GRAMO" });
+  });
+});
+
+describe("lo que ofrece «Nuevo producto» dentro de la hoja (DEC-PRO-011)", () => {
+  const { altaRapida } = armarElFormulario(base);
+
+  it("ofrece las tres clases de la cocina con su texto, en el orden de los grupos, y parte de «Materia prima»", () => {
+    expect(altaRapida.clases).toEqual([
+      { valor: "MATERIA_PRIMA", etiqueta: "Materia prima" },
+      { valor: "ELABORADO", etiqueta: "Elaborado" },
+      { valor: "REVENTA", etiqueta: "Reventa" },
+    ]);
+    expect(altaRapida.claseInicial).toBe("MATERIA_PRIMA");
+  });
+
+  it("ofrece cada unidad de medida con su nombre y parte de «Unidad»", () => {
+    expect(altaRapida.unidades.map((u) => u.valor)).toEqual(Object.keys(UNIDADES));
+    expect(altaRapida.unidades).toContainEqual({ valor: "KILOGRAMO", etiqueta: "Kilogramo" });
+    expect(altaRapida.unidades).toContainEqual({ valor: "UNIDAD", etiqueta: "Unidad" });
+    for (const u of altaRapida.unidades) expect(u.etiqueta.length).toBeGreaterThan(0);
+    expect(altaRapida.unidadInicial).toBe("UNIDAD");
+    expect(altaRapida.unidades.map((u) => u.valor)).toContain(altaRapida.unidadInicial);
   });
 });
 
