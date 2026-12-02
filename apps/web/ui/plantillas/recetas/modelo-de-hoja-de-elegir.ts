@@ -37,10 +37,9 @@ export function armarLaHoja(
   grupos: readonly GrupoDeclarado[],
 ): readonly GrupoDeLaHoja[] {
   const buscada = claveDeNombre(consulta.trim());
-  const coinciden = opciones.filter(
-    (o) => buscada === "" || claveDeNombre(o.nombre).includes(buscada),
-  );
-  const declaradas = new Set(grupos.map((g) => g.clave));
+  // El buscador vacío muestra todo: todo nombre «contiene» el texto vacío.
+  const coinciden = opciones.filter((o) => claveDeNombre(o.nombre).includes(buscada));
+  const declaradas = new Set<string | undefined>(grupos.map((g) => g.clave));
   const filaDe = (o: OpcionDeLaHoja): FilaDeLaHoja => ({
     valor: o.valor,
     nombre: o.nombre,
@@ -52,7 +51,7 @@ export function armarLaHoja(
     filas: coinciden.filter((o) => o.grupo === g.clave).map(filaDe),
   }));
   // Sin grupo, o de un grupo que nadie declaró: la lista sin rótulo, a continuación.
-  const sueltas = coinciden.filter((o) => o.grupo === undefined || !declaradas.has(o.grupo));
+  const sueltas = coinciden.filter((o) => !declaradas.has(o.grupo));
   return [...armados, { clave: SIN_GRUPO, rotulo: null, filas: sueltas.map(filaDe) }].filter(
     (g) => g.filas.length > 0,
   );

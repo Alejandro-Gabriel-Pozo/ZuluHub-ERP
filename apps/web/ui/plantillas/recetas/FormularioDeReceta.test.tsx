@@ -9,6 +9,7 @@ import { legibleYTocable } from "../../pruebas/ayudas-de-emision";
 import { tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import { FormularioDeReceta, type ResultadoDeConfirmar } from "./FormularioDeReceta.cliente";
+import type { ResultadoDeCrearProducto } from "./NuevoProductoEnLaHoja.cliente";
 import {
   armarElFormulario,
   type EntradaDelFormulario,
@@ -253,6 +254,183 @@ describe("FormularioDeReceta, la hoja de elegir", () => {
       expect(await violacionesDeAccesibilidad()).toEqual([]);
       legibleYTocable();
       expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(ancho);
+      await unmount();
+    }
+  });
+});
+
+describe("FormularioDeReceta, «Nuevo producto» dentro de la hoja (DEC-PRO-011)", () => {
+  const NUEVO = "7c6ad18f-93a4-4fc6-81e2-6d7e8f90a1b2";
+  const creado = (controlado: boolean, yaExistia = false): ResultadoDeCrearProducto => ({
+    error: null,
+    producto: { productoId: NUEVO, yaExistia, controlado },
+  });
+  const conCrear = (crear: (datos: FormData) => Promise<ResultadoDeCrearProducto>) => (
+    <FormularioDeReceta
+      formulario={armarElFormulario(NUEVA)}
+      accion={ok}
+      confirmar={sinVista}
+      crearProducto={crear}
+    />
+  );
+  /** El mismo formulario cuando la página ya ofrece el producto nuevo (lo que llega con la respuesta de la acción). */
+  const conElNuevo = (crear: (datos: FormData) => Promise<ResultadoDeCrearProducto>) => (
+    <FormularioDeReceta
+      formulario={armarElFormulario({
+        ...NUEVA,
+        ingredientes: [
+          ...NUEVA.ingredientes,
+          {
+            productoId: NUEVO,
+            nombre: "Harina 000",
+            unidadId: "UNIDAD",
+            claseDeUso: "MATERIA_PRIMA",
+          },
+        ],
+      })}
+      accion={ok}
+      confirmar={sinVista}
+      crearProducto={crear}
+    />
+  );
+  const dialogo = () => page.getByRole("dialog");
+  const abrirNuevo = async (escrito = "") => {
+    await userEvent.click(boton("Agregar ingrediente"));
+    if (escrito !== "")
+      await userEvent.fill(dialogo().getByLabelText("Buscar", { exact: true }), escrito);
+    await userEvent.click(dialogo().getByRole("button", { name: "Nuevo producto", exact: true }));
+  };
+
+  it("sin la acción de alta la hoja no ofrece «Nuevo producto»", async () => {
+    await render(formulario(armarElFormulario(NUEVA)));
+    await userEvent.click(boton("Agregar ingrediente"));
+    expect(dialogo().getByRole("button", { name: "Nuevo producto" }).elements()).toHaveLength(0);
+  });
+
+  it("abre el alta con lo escrito en «Buscar» como nombre, «Materia prima» y «Unidad» de partida, y el foco adentro; «Cancelar» vuelve a la lista", async () => {
+    await render(conCrear(() => Promise.resolve(creado(true))));
+    await abrirNuevo("har");
+    await expect.element(dialogo().getByRole("heading", { name: "Nuevo producto" })).toBeVisible();
+    await expect
+      .element(dialogo().getByLabelText("¿Qué es?", { exact: true }))
+      .toHaveValue("MATERIA_PRIMA");
+    await expect.element(dialogo().getByLabelText("Nombre", { exact: true })).toHaveValue("har");
+    await expect.element(dialogo().getByLabelText("Unidad", { exact: true })).toHaveValue("UNIDAD");
+    await expect.element(dialogo().getByLabelText("¿Qué es?", { exact: true })).toHaveFocus();
+    const clases = dialogo()
+      .getByLabelText("¿Qué es?", { exact: true })
+      .getByRole("option")
+      .elements()
+      .map((e) => e.textContent);
+    expect(clases).toEqual(["Materia prima", "Elaborado", "Reventa"]);
+    await userEvent.click(dialogo().getByRole("button", { name: "Cancelar", exact: true }));
+    await expect
+      .element(dialogo().getByRole("heading", { name: "Agregar ingrediente" }))
+      .toBeVisible();
+    await expect.element(dialogo().getByLabelText("Buscar", { exact: true })).toHaveFocus();
+  });
+
+  it("«Guardar» manda clase, unidad, nombre y una clave de creación; cierra la hoja y, cuando la página ofrece el producto, lo agrega con el foco en «Bruto»", async () => {
+    const crear = vi.fn(() => Promise.resolve(creado(true)));
+    const pantalla = await render(conCrear(crear));
+    await abrirNuevo();
+    await userEvent.fill(dialogo().getByLabelText("Nombre", { exact: true }), "Harina 000");
+    await userEvent.selectOptions(dialogo().getByLabelText("Unidad", { exact: true }), "KILOGRAMO");
+    await userEvent.click(dialogo().getByRole("button", { name: "Guardar", exact: true }));
+    await vi.waitFor(() => {
+      expect(crear).toHaveBeenCalledTimes(1);
+    });
+    const datos = enviado(crear, 0, 0);
+    expect(datos).toMatchObject({
+      claseDeUso: "MATERIA_PRIMA",
+      unidadBaseId: "KILOGRAMO",
+      nombre: "Harina 000",
+    });
+    expect(datos["claveDeCreacion"]).toMatch(/^[0-9a-f-]{36}$/);
+    expect(page.getByRole("dialog").elements()).toHaveLength(0);
+    // La respuesta de la acción trae la página con el producto ofrecido: recién ahí entra a la receta.
+    expect(document.querySelectorAll("fieldset")).toHaveLength(0);
+    await pantalla.rerender(conElNuevo(crear));
+    await expect.element(page.getByRole("group", { name: "Harina 000" })).toBeVisible();
+    await expect.element(campo("Bruto (Unidad)")).toHaveFocus();
+  });
+
+  it("un elaborado entra a la receta aunque no quede «controlado»; una materia prima que no quedó controlando stock NO entra y se avisa", async () => {
+    const elaborado = await render(conCrear(() => Promise.resolve(creado(false))));
+    await abrirNuevo();
+    await userEvent.selectOptions(
+      dialogo().getByLabelText("¿Qué es?", { exact: true }),
+      "ELABORADO",
+    );
+    await userEvent.fill(dialogo().getByLabelText("Nombre", { exact: true }), "Salsa casera");
+    await userEvent.click(dialogo().getByRole("button", { name: "Guardar", exact: true }));
+    await elaborado.rerender(conElNuevo(() => Promise.resolve(creado(false))));
+    await expect.element(page.getByRole("group", { name: "Harina 000" })).toBeVisible();
+    expect(document.body.textContent).not.toContain("Se creó sin controlar el stock");
+    await elaborado.unmount();
+
+    await render(conCrear(() => Promise.resolve(creado(false))));
+    await abrirNuevo();
+    await userEvent.fill(dialogo().getByLabelText("Nombre", { exact: true }), "Harina 000");
+    await userEvent.click(dialogo().getByRole("button", { name: "Guardar", exact: true }));
+    await expect.element(page.getByText("Se creó sin controlar el stock")).toBeVisible();
+    expect(document.querySelectorAll("fieldset")).toHaveLength(0);
+    expect(page.getByRole("dialog").elements()).toHaveLength(0);
+    // El aviso se va al volver a abrir la hoja.
+    await userEvent.click(boton("Agregar ingrediente"));
+    expect(page.getByText("Se creó sin controlar el stock").elements()).toHaveLength(0);
+  });
+
+  it("un rechazo del servidor sale debajo, la hoja sigue abierta con lo escrito y reintentar usa la MISMA clave de creación", async () => {
+    const error: ErrorPublico = errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA");
+    const crear = vi
+      .fn<(datos: FormData) => Promise<ResultadoDeCrearProducto>>()
+      .mockResolvedValueOnce({ error })
+      .mockResolvedValueOnce(creado(true));
+    await render(conCrear(crear));
+    await abrirNuevo("Harina");
+    await userEvent.click(dialogo().getByRole("button", { name: "Guardar", exact: true }));
+    await expect.element(dialogo().getByText("Esta acción no está permitida")).toBeVisible();
+    await expect.element(dialogo().getByLabelText("Nombre", { exact: true })).toHaveValue("Harina");
+    await userEvent.click(dialogo().getByRole("button", { name: "Guardar", exact: true }));
+    await vi.waitFor(() => {
+      expect(crear).toHaveBeenCalledTimes(2);
+    });
+    const claves = crear.mock.calls.map((l) => l[0].get("claveDeCreacion") as string);
+    expect(claves[0]).toBe(claves[1]);
+  });
+
+  it("IDEMPOTENCIA: el doble toque en «Guardar» manda un solo pedido", async () => {
+    let liberar: () => void = () => undefined;
+    const crear = vi.fn(
+      () =>
+        new Promise<ResultadoDeCrearProducto>((resolver) => {
+          liberar = () => {
+            resolver(creado(true));
+          };
+        }),
+    );
+    await render(conCrear(crear));
+    await abrirNuevo("Harina");
+    const guardar = dialogo().getByRole("button", { name: "Guardar", exact: true });
+    tocar(guardar);
+    tocar(guardar);
+    await vi.waitFor(() => {
+      expect(crear).toHaveBeenCalledTimes(1);
+    });
+    liberar();
+  });
+
+  it("axe, tamaños y sin desborde con «Nuevo producto» abierto, en 390 y 1280 px", async () => {
+    for (const [ancho, alto] of [
+      [390, 900],
+      [1280, 900],
+    ] as const) {
+      await page.viewport(ancho, alto);
+      const { unmount } = await render(conCrear(() => Promise.resolve(creado(true))));
+      await abrirNuevo("har");
+      expect(await violacionesDeAccesibilidad()).toEqual([]);
+      legibleYTocable();
       await unmount();
     }
   });

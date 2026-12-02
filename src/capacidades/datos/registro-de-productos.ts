@@ -17,6 +17,7 @@ const BUSCADOR_DE_LA_VENTA = "apps/web/ui/plantillas/venta/PantallaDeVentaRapida
 const BUSCADOR_DE_LA_MESA = "apps/web/ui/plantillas/salon/CatalogoDeLaMesa.cliente.tsx";
 const FICHA_DE_PRODUCTO = "apps/web/ui/plantillas/catalogo/FormularioDeFichaDeProducto.cliente.tsx";
 const ALTA_DE_PRODUCTO = "apps/web/ui/plantillas/catalogo/FormularioDeAltaDeProducto.cliente.tsx";
+const ALTA_RAPIDA = "apps/web/ui/plantillas/recetas/NuevoProductoEnLaHoja.cliente.tsx";
 const ALTA_PROPOSITO = (para: string): Proposito => ({
   para,
   fuente:
@@ -88,7 +89,7 @@ export const DATOS_DE_PRODUCTOS = {
         "Clase de uso de un producto nuevo en el alta («¿Qué es?»): una de las cinco; se elige al crear y no se cambia después (una clase equivocada se corrige creando el producto correcto y desactivando el otro).",
       ),
     ],
-    consumidores: [LISTA_DE_PRODUCTOS, ALTA_DE_PRODUCTO],
+    consumidores: [LISTA_DE_PRODUCTOS, ALTA_DE_PRODUCTO, ALTA_RAPIDA],
     ponerPor: ["productos.ver", "productos.crear"],
     requiere: REQUIERE_CATALOGO,
   },
@@ -114,7 +115,7 @@ export const DATOS_DE_PRODUCTOS = {
       ),
       ALTA_PROPOSITO("Nombre de un producto nuevo en el alta (obligatorio, único por empresa)."),
     ],
-    consumidores: [FICHA_DE_PRODUCTO, ALTA_DE_PRODUCTO],
+    consumidores: [FICHA_DE_PRODUCTO, ALTA_DE_PRODUCTO, ALTA_RAPIDA],
     ponerPor: ["productos.editar", "productos.crear"],
     requiere: REQUIERE_CATALOGO,
   },
@@ -226,7 +227,7 @@ export const DATOS_DE_PRODUCTOS = {
         "Unidad base de un producto nuevo en el alta: una de las 14 unidades de medida; se elige al crear y no se cambia después.",
       ),
     ],
-    consumidores: [ALTA_DE_PRODUCTO],
+    consumidores: [ALTA_DE_PRODUCTO, ALTA_RAPIDA],
     ponerPor: ["productos.crear"],
     requiere: REQUIERE_CATALOGO,
   },

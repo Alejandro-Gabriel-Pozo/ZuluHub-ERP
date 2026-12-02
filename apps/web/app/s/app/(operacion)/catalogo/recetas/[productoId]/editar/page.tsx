@@ -1,3 +1,4 @@
+import { altaRapidaDeProductoAccion } from "../../../../../acciones-de-alta-rapida";
 import { errorDeCodigo } from "../../../../../../../../../../src/capacidades/experiencia/respuesta";
 import { conTitulo, pantallaDeOperacion } from "../../../../../../../../pantallas/operacion";
 import { puedeEditarRecetas } from "../../../../../../../../servidor/ofertas-de-stock";
@@ -71,6 +72,7 @@ export default async function PaginaDeEditarLaReceta({ params }: PropsDePagina) 
         <FormularioDeReceta
           key={`${producto.id}-${String(sucursal.ultimaCentral)}-${String(sucursal.ultimaPropia)}`}
           formulario={formulario}
+          crearProducto={altaRapidaDeProductoAccion}
           accion={
             ofreceLaCentral
               ? guardarRecetaAccion.bind(null, {
@@ -129,6 +131,7 @@ export default async function PaginaDeEditarLaReceta({ params }: PropsDePagina) 
       <FormularioDeReceta
         key={`${producto.id}-${String(ultimaVersion)}`}
         formulario={formulario}
+        crearProducto={altaRapidaDeProductoAccion}
         accion={guardarRecetaAccion.bind(null, ligado)}
         confirmar={confirmarRecetaAccion.bind(null, ligado)}
       />,
