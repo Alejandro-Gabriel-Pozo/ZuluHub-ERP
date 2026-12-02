@@ -73,7 +73,12 @@ describe.skipIf(base === null)("alta rápida de un producto de la cocina", () =>
     const r = await darDeAltaRapidaElProducto(d, e.gerente, p);
     expect(r).toEqual({
       ok: true,
-      dato: { productoId: p.claveDeCreacion, yaExistia: false, controlado: true },
+      dato: {
+        productoId: p.claveDeCreacion,
+        yaExistia: false,
+        controlado: true,
+        sinControlar: false,
+      },
     });
     expect(await fila(p.claveDeCreacion)).toEqual({
       clase_de_uso: "MATERIA_PRIMA",
@@ -94,7 +99,12 @@ describe.skipIf(base === null)("alta rápida de un producto de la cocina", () =>
     const elaborado = pedido({ claseDeUso: "ELABORADO", unidadBaseId: "LITRO" });
     expect(await darDeAltaRapidaElProducto(d, e.gerente, elaborado)).toEqual({
       ok: true,
-      dato: { productoId: elaborado.claveDeCreacion, yaExistia: false, controlado: false },
+      dato: {
+        productoId: elaborado.claveDeCreacion,
+        yaExistia: false,
+        controlado: false,
+        sinControlar: false,
+      },
     });
     expect(await articulos(elaborado.claveDeCreacion)).toBe(0);
     expect((await fila(elaborado.claveDeCreacion))?.clase_de_uso).toBe("ELABORADO");
@@ -108,7 +118,12 @@ describe.skipIf(base === null)("alta rápida de un producto de la cocina", () =>
     for (let i = 0; i < RONDAS; i++) {
       expect(await darDeAltaRapidaElProducto(d, e.gerente, p)).toEqual({
         ok: true,
-        dato: { productoId: p.claveDeCreacion, yaExistia: true, controlado: true },
+        dato: {
+          productoId: p.claveDeCreacion,
+          yaExistia: true,
+          controlado: true,
+          sinControlar: false,
+        },
       });
     }
     expect(await productos()).toBe(productosAntes);
@@ -192,7 +207,7 @@ describe.skipIf(base === null)("alta rápida de un producto de la cocina", () =>
     ).toBe(0);
     expect(await darDeAltaRapidaElProducto(d, otra.gerente, pedido({ nombre }))).toMatchObject({
       ok: true,
-      dato: { yaExistia: false, controlado: true },
+      dato: { yaExistia: false, controlado: true, sinControlar: false },
     });
   });
 
@@ -204,7 +219,12 @@ describe.skipIf(base === null)("alta rápida de un producto de la cocina", () =>
     const p = pedido();
     expect(await darDeAltaRapidaElProducto(sinControl, e.gerente, p)).toEqual({
       ok: true,
-      dato: { productoId: p.claveDeCreacion, yaExistia: false, controlado: false },
+      dato: {
+        productoId: p.claveDeCreacion,
+        yaExistia: false,
+        controlado: false,
+        sinControlar: true,
+      },
     });
     expect((await fila(p.claveDeCreacion))?.clase_de_uso).toBe("MATERIA_PRIMA");
     expect(await articulos(p.claveDeCreacion)).toBe(0);
@@ -224,7 +244,12 @@ describe.skipIf(base === null)("alta rápida de un producto de la cocina", () =>
     expect(await fila(p.claveDeCreacion)).toBeDefined();
     expect(await darDeAltaRapidaElProducto(d, e.gerente, p)).toEqual({
       ok: true,
-      dato: { productoId: p.claveDeCreacion, yaExistia: true, controlado: true },
+      dato: {
+        productoId: p.claveDeCreacion,
+        yaExistia: true,
+        controlado: true,
+        sinControlar: false,
+      },
     });
     expect(await articulos(p.claveDeCreacion)).toBe(1);
     expect(
@@ -257,15 +282,30 @@ describe.skipIf(base === null)("alta rápida de un producto de la cocina", () =>
         dato: [
           {
             ok: true,
-            dato: { productoId: lista[0]?.claveDeCreacion, yaExistia: false, controlado: true },
+            dato: {
+              productoId: lista[0]?.claveDeCreacion,
+              yaExistia: false,
+              controlado: true,
+              sinControlar: false,
+            },
           },
           {
             ok: true,
-            dato: { productoId: lista[1]?.claveDeCreacion, yaExistia: false, controlado: false },
+            dato: {
+              productoId: lista[1]?.claveDeCreacion,
+              yaExistia: false,
+              controlado: false,
+              sinControlar: false,
+            },
           },
           {
             ok: true,
-            dato: { productoId: lista[2]?.claveDeCreacion, yaExistia: false, controlado: true },
+            dato: {
+              productoId: lista[2]?.claveDeCreacion,
+              yaExistia: false,
+              controlado: true,
+              sinControlar: false,
+            },
           },
         ],
       });
@@ -383,7 +423,9 @@ describe.skipIf(base === null)("alta rápida de un producto de la cocina", () =>
       };
       const lista = filas(2);
       const r = await darDeAltaRapidaLasFilas(sinControl, e.gerente, lista);
-      expect(r.ok && r.dato.every((x) => x.ok && !x.dato.controlado)).toBe(true);
+      expect(r.ok && r.dato.every((x) => x.ok && !x.dato.controlado && x.dato.sinControlar)).toBe(
+        true,
+      );
       expect(await productosDe(nombres(lista))).toBe(2);
       expect(await articulosDe(nombres(lista))).toBe(0);
     });

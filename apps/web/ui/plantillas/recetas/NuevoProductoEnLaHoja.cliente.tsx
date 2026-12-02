@@ -8,11 +8,12 @@ import { CamposDeAltaRapida } from "../catalogo/CamposDeAltaRapida.cliente";
 import { Pila } from "../../primitivas/Pila";
 import type { FormularioArmado } from "./modelo-de-formulario-de-receta";
 
-/** Lo que quedó del alta rápida (la misma forma que devuelve el servidor): el producto, si ya existía y si quedó controlando stock. */
+/** Lo que quedó del alta rápida (la misma forma que devuelve el servidor): el producto, si ya existía, si quedó controlando stock y si falta controlarlo (`sinControlar`; la regla de qué clases se controlan la decide el servidor). */
 export type ProductoCreado = Readonly<{
   productoId: string;
   yaExistia: boolean;
   controlado: boolean;
+  sinControlar: boolean;
 }>;
 
 /** Lo que devuelve la acción de servidor del alta rápida: el error ya traducido, o lo que quedó. */
@@ -27,8 +28,8 @@ export type PropsDeNuevoProductoEnLaHoja = Readonly<{
   nombreInicial: string;
   /** La acción de servidor del alta rápida (`altaRapidaDeProductoAccion`). */
   crear: (datos: FormData) => Promise<ResultadoDeCrearProducto>;
-  /** Se llama con lo que quedó y con la clase elegida; quien la usa decide qué hacer (agregarlo a la receta, avisar). */
-  alCrear: (producto: ProductoCreado, claseDeUso: string) => void;
+  /** Se llama con lo que quedó; quien la usa decide qué hacer (agregarlo a la receta, avisar). */
+  alCrear: (producto: ProductoCreado) => void;
   alCancelar: () => void;
 }>;
 
@@ -77,7 +78,7 @@ export function NuevoProductoEnLaHoja({
         setError(r.error);
         return;
       }
-      alCrear(r.producto, clase);
+      alCrear(r.producto);
     } finally {
       enCurso.current = false;
       setEnviando(false);

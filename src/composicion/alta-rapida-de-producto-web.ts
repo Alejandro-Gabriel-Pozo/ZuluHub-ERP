@@ -32,11 +32,15 @@ export type DependenciasDeAltaRapidaWeb = Readonly<{
   respuesta: DependenciasDeRespuesta;
 }>;
 
-/** Lo que devuelve el alta: el producto, si ya existía y si quedó controlando stock (`false` también para las clases que no se controlan: el elaborado aparece solo). */
+/**
+ * Lo que devuelve el alta: el producto, si ya existía, si quedó controlando stock (`false` también para las clases que no se controlan: el elaborado aparece solo) y si falta controlarlo
+ * (`sinControlar`: la clase lleva stock y no se pudo dejar controlada, por falta de permiso o de módulo). La regla de qué clases se controlan vive acá y no en la pantalla.
+ */
 export type ResultadoDeAltaRapida = Readonly<{
   productoId: string;
   yaExistia: boolean;
   controlado: boolean;
+  sinControlar: boolean;
 }>;
 
 const GENERICO = errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA");
@@ -88,12 +92,12 @@ export async function darDeAltaRapidaElProducto(
     const productoId = creado.valor.productoId;
     const base = { productoId, yaExistia: creado.valor.yaExistia };
     if (!seControlaStockLaClase(pedido.valor.claseDeUso)) {
-      return { ok: true, dato: { ...base, controlado: false } };
+      return { ok: true, dato: { ...base, controlado: false, sinControlar: false } };
     }
     const control = await d.casosDeUsoDeStock().controlarArticulo(contexto, { productoId });
-    if (control.ok) return { ok: true, dato: { ...base, controlado: true } };
+    if (control.ok) return { ok: true, dato: { ...base, controlado: true, sinControlar: false } };
     if (SIN_CONTROL.has(control.error)) {
-      return { ok: true, dato: { ...base, controlado: false } };
+      return { ok: true, dato: { ...base, controlado: false, sinControlar: true } };
     }
     return { ok: false, error: errorDelControl(control.error, d) };
   } catch (excepcion) {
