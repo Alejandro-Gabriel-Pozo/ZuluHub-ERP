@@ -9,7 +9,6 @@ import type { DefinicionDeDato, Proposito } from "./tipos-de-datos";
 const REQUIERE_STOCK = { modulo: "stock", estadoDeEmpresa: ["ACTIVE"] } as const;
 const FORMULARIO_DE_RECETA = "apps/web/ui/plantillas/recetas/FormularioDeReceta.cliente.tsx";
 const HOJA_DE_ELEGIR = "apps/web/ui/plantillas/recetas/HojaDeElegirEnLaReceta.cliente.tsx";
-const CONSULTAS_DE_RECETAS = "src/modulos/stock/consultas/recetas-para-pantalla.ts";
 const RECETA_PROPOSITO = (para: string): Proposito => ({
   para,
   fuente:
