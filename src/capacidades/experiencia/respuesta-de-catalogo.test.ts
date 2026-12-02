@@ -12,6 +12,7 @@ describe("códigos públicos de la ficha de un producto", () => {
     expect(CLAVES_DE_ERRORES_DE_CATALOGO).toEqual({
       CATALOGO_NOMBRE_REPETIDO: "catalogo.error.nombre_repetido",
       CATALOGO_CODIGO_REPETIDO: "catalogo.error.codigo_repetido",
+      CATALOGO_NOMBRE_DE_DIRECCION_EN_USO: "catalogo.error.nombre_de_direccion_en_uso",
       CATALOGO_SECCION_REPETIDA: "catalogo.error.seccion_repetida",
       CATALOGO_FAMILIA_REPETIDA: "catalogo.error.familia_repetida",
       CATALOGO_CODIGO_DE_BARRAS_INVALIDO: "catalogo.error.codigo_de_barras_invalido",
@@ -33,6 +34,10 @@ describe("códigos públicos de la ficha de un producto", () => {
     );
     expect(CATALOGO_DE_TEXTOS["catalogo.error.conteo_abierto_con_el_producto"].porDefecto).toBe(
       "Hay un conteo abierto con este producto.",
+    );
+    // Dirección elegida de la carta (DEC-CAT-017): texto aprobado por el dueño el 02/12/2026.
+    expect(CATALOGO_DE_TEXTOS["catalogo.error.nombre_de_direccion_en_uso"].porDefecto).toBe(
+      "Ese nombre ya está en uso",
     );
     expect(CATALOGO_DE_TEXTOS["catalogo.error.nombre_repetido"].porDefecto).toBe(
       "Ya existe un producto con ese nombre",

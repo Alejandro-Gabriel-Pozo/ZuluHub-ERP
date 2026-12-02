@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-018",
+  "fecha": "2026-12-02",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Cada carta en línea puede tener su imagen de portada por dirección externa del proveedor de imágenes, con la regla del logo: cuenta declarada y activa, servida desde la dirección propia de la carta.",
+  "que_cambia": "Antes la portada del Libro no tenía imagen propia. Ahora la empresa pega el enlace; se guardan sus partes y la web la trae por el servidor (hasta 1600 px y 3 MB). Con la cuenta retirada deja de mostrarse. El texto del campo queda para la pantalla.",
+  "donde": "migraciones/0124_portada_de_la_carta.sql; src/capacidades/experiencia/vidriera/portada-publica.ts; ruta de la portada de la carta"
+}

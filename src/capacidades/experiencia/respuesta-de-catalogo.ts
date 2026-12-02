@@ -12,6 +12,8 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
 export const CLAVES_DE_ERRORES_DE_CATALOGO = {
   CATALOGO_NOMBRE_REPETIDO: "catalogo.error.nombre_repetido",
   CATALOGO_CODIGO_REPETIDO: "catalogo.error.codigo_repetido",
+  // Dirección elegida de la carta (DEC-CAT-017): «Ese nombre ya está en uso» (dueño, 02/12/2026).
+  CATALOGO_NOMBRE_DE_DIRECCION_EN_USO: "catalogo.error.nombre_de_direccion_en_uso",
   CATALOGO_SECCION_REPETIDA: "catalogo.error.seccion_repetida",
   CATALOGO_FAMILIA_REPETIDA: "catalogo.error.familia_repetida",
   CATALOGO_CODIGO_DE_BARRAS_INVALIDO: "catalogo.error.codigo_de_barras_invalido",

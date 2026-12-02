@@ -125,6 +125,9 @@ describe.skipIf(base === null)("migraciones", () => {
         "0120_logo_del_portal.sql",
         "0121_punto_en_el_id_de_imagen.sql",
         "0122_portal_de_la_raiz_del_host.sql",
+        "0123_nombre_de_direccion_de_la_carta.sql",
+        "0124_portada_de_la_carta.sql",
+        "0125_redes_de_la_carta.sql",
         "0126_ficha_de_opcion.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
@@ -232,6 +235,9 @@ describe.skipIf(base === null)("migraciones", () => {
           "0120_logo_del_portal.sql",
           "0121_punto_en_el_id_de_imagen.sql",
           "0122_portal_de_la_raiz_del_host.sql",
+          "0123_nombre_de_direccion_de_la_carta.sql",
+          "0124_portada_de_la_carta.sql",
+          "0125_redes_de_la_carta.sql",
           "0126_ficha_de_opcion.sql",
         ],
       });
@@ -445,6 +451,9 @@ describe.skipIf(base === null)("migraciones", () => {
         "0120_logo_del_portal.sql",
         "0121_punto_en_el_id_de_imagen.sql",
         "0122_portal_de_la_raiz_del_host.sql",
+        "0123_nombre_de_direccion_de_la_carta.sql",
+        "0124_portada_de_la_carta.sql",
+        "0125_redes_de_la_carta.sql",
         "0126_ficha_de_opcion.sql",
       ]);
     } finally {

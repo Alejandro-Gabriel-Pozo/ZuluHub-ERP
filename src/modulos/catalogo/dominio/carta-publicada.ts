@@ -12,12 +12,18 @@ import type {
 } from "../../../puertos/vidriera-publica";
 import type { AlcanceDelHost } from "../../../capacidades/experiencia/puerta";
 import {
+  armarDestinoDeImagenDelPortal,
   armarDestinoDeLogo,
   type PartesDeDireccion,
 } from "../../../capacidades/activos/direccion-externa";
 import type { CaraDeVidriera } from "../../../capacidades/experiencia/vidriera/caras";
 import type { ModeloDeVidriera } from "../../../capacidades/experiencia/vidriera/modelos";
-import { ocultoPor, type Disponibilidad, type EstadoDeCarta } from "./carta-publica";
+import {
+  ocultoPor,
+  type Disponibilidad,
+  type EstadoDeCarta,
+  type RedesDeCarta,
+} from "./carta-publica";
 import { filaConPrecio } from "./fila-con-precio";
 
 /**
@@ -78,6 +84,9 @@ export type CartaLeida = Readonly<{
     cara: CaraDeVidriera | null;
     colorPropio: string | null;
     logo: PartesDeDireccion | null;
+    /** La portada del Libro (0124) y las redes (0125), tal cual están guardadas. */
+    portada: PartesDeDireccion | null;
+    redes: RedesDeCarta;
   }>;
   /** El color de la empresa para sus cartas (`identidad_de_carta_empresa.color_principal`); `null` si no cargó ninguno (rige el color de la marca). */
   colorDeLaEmpresa: string | null;
@@ -228,7 +237,14 @@ export function armarVidrieraPublicada(
         leida.carta.logo !== null && armarDestinoDeLogo(leida.carta.logo, leida.cuentasDeImagen).ok
           ? leida.carta.logo
           : null,
+      // La portada, con la misma regla: de una cuenta que la empresa no declaró (o retiró) NO se muestra (con la misma regla que decide si se trae: `armarDestinoDeImagenDelPortal`).
+      portada:
+        leida.carta.portada !== null &&
+        armarDestinoDeImagenDelPortal(leida.carta.portada, leida.cuentasDeImagen).ok
+          ? leida.carta.portada
+          : null,
     },
+    redes: leida.carta.redes,
     perillasDeModelo: [],
     cuentasDeImagen: leida.cuentasDeImagen,
     letraBase: "NORMAL",

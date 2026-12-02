@@ -38,8 +38,24 @@ const VIGENTE = {
     version: "1700000000",
     extension: "png",
   },
+  nombreDeDireccion: null,
+  portada: {
+    proveedor: "CLOUDINARY",
+    cuenta: "demo",
+    idPublico: "portadas/parador",
+    version: "1700000001",
+    extension: "jpg",
+  },
+  redes: {
+    instagram: "https://www.instagram.com/parador",
+    whatsapp: "542991234567",
+    ubicacion: null,
+    facebook: null,
+  },
   version: 3,
 };
+const PORTADA_DIRECCION =
+  "https://res.cloudinary.com/demo/image/upload/v1700000001/portadas/parador.jpg";
 const LOGO_DIRECCION = "https://res.cloudinary.com/demo/image/upload/v1700000000/logos/parador.png";
 const VISIBILIDAD = {
   salen: 12,
@@ -119,6 +135,133 @@ describe("verLaCartaEnLinea: el host público de la carta", () => {
   });
 });
 
+describe("el nombre de la dirección (DEC-CAT-017)", () => {
+  it("con nombre elegido la dirección y el QR salen con `/<nombre>`; sin nombre, con el código; el QR de uno y otro difieren", async () => {
+    const conNombre = montar(
+      {
+        vista: () =>
+          ok({
+            carta: { ...VIGENTE, nombreDeDireccion: "mi-parador" },
+            sucursalActiva: true,
+            visibilidad: VISIBILIDAD,
+          }),
+      },
+      "carta.cliente.test",
+    );
+    const r = await verLaCartaEnLinea(conNombre.d, contexto, { sucursalId: SUCURSAL });
+    expect(r.ok && r.dato.direccion).toBe("https://carta.cliente.test/mi-parador");
+    const sinNombre = await verLaCartaEnLinea(montar({}, "carta.cliente.test").d, contexto, {
+      sucursalId: SUCURSAL,
+    });
+    expect(r.ok && sinNombre.ok && r.dato.qrSvg !== sinNombre.dato.qrSvg).toBe(true);
+    expect(direccionPublicaDeLaCarta("carta.cliente.test", CODIGO, "mi-parador")).toBe(
+      "https://carta.cliente.test/mi-parador",
+    );
+  });
+
+  it("guardar: lo que el pedido no trae (nombre, portada, redes) conserva lo vigente; lo que trae lo reemplaza; vacío lo quita; una red sola no toca las otras", async () => {
+    const { m, d } = montar();
+    const pedido = (extra: Record<string, unknown>) => ({
+      cartaId: CARTA,
+      sucursalId: SUCURSAL,
+      versionEsperada: 3,
+      nombre: "Parador",
+      rubro: "",
+      lugar: "",
+      ...extra,
+    });
+    await guardarLaCartaEnLinea(d, contexto, pedido({}), SUCURSAL);
+    expect(m.llamadas[1]?.entrada).toMatchObject({
+      nombreDeDireccion: null,
+      portada: VIGENTE.portada,
+      redes: VIGENTE.redes,
+    });
+    await guardarLaCartaEnLinea(
+      d,
+      contexto,
+      pedido({
+        nombreDeDireccion: "otro-nombre",
+        portada: PORTADA_DIRECCION.replace("parador", "nueva"),
+        facebook: "https://www.facebook.com/parador",
+      }),
+      SUCURSAL,
+    );
+    expect(m.llamadas[3]?.entrada).toMatchObject({
+      nombreDeDireccion: "otro-nombre",
+      portada: { ...VIGENTE.portada, idPublico: "portadas/nueva" },
+      redes: { ...VIGENTE.redes, facebook: "https://www.facebook.com/parador" },
+    });
+    await guardarLaCartaEnLinea(
+      d,
+      contexto,
+      pedido({ nombreDeDireccion: "", portada: "", instagram: "", whatsapp: "" }),
+      SUCURSAL,
+    );
+    expect(m.llamadas[5]?.entrada).toMatchObject({
+      nombreDeDireccion: null,
+      portada: null,
+      redes: { instagram: null, whatsapp: null, ubicacion: null, facebook: null },
+    });
+    // Una portada que no es una dirección de un proveedor permitido no es un pedido.
+    expect(
+      await guardarLaCartaEnLinea(
+        d,
+        contexto,
+        pedido({ portada: "https://otro.sitio/x.png" }),
+        SUCURSAL,
+      ),
+    ).toEqual(GENERICO);
+  });
+
+  it("un nombre que ya tiene otra carta de la marca sale con su texto propio («Ese nombre ya está en uso»), sobre el campo del nombre", async () => {
+    const { d } = montar({ guardar: () => err("NOMBRE_DE_DIRECCION_EN_USO") });
+    const r = await guardarLaCartaEnLinea(
+      d,
+      contexto,
+      {
+        cartaId: CARTA,
+        sucursalId: SUCURSAL,
+        versionEsperada: 3,
+        nombre: "Parador",
+        rubro: "",
+        lugar: "",
+        nombreDeDireccion: "mi-parador",
+      },
+      SUCURSAL,
+    );
+    expect(r).toMatchObject({
+      ok: false,
+      error: {
+        codigo: "CATALOGO_NOMBRE_DE_DIRECCION_EN_USO",
+        clave: "catalogo.error.nombre_de_direccion_en_uso",
+        campo: "nombreDeDireccion",
+      },
+    });
+  });
+
+  it("poner en línea o sacar de línea conserva el nombre, la portada y las redes vigentes (si no, un clic las borraría)", async () => {
+    const { m, d } = montar({
+      vista: () =>
+        ok({
+          carta: { ...VIGENTE, nombreDeDireccion: "mi-parador" },
+          sucursalActiva: true,
+          visibilidad: VISIBILIDAD,
+        }),
+    });
+    await cambiarElEstadoDeLaCartaEnLinea(
+      d,
+      contexto,
+      { cartaId: CARTA, sucursalId: SUCURSAL, versionEsperada: 3, estado: "EN_LINEA" },
+      SUCURSAL,
+    );
+    expect(m.llamadas[1]?.entrada).toMatchObject({
+      nombreDeDireccion: "mi-parador",
+      portada: VIGENTE.portada,
+      redes: VIGENTE.redes,
+    });
+  });
+});
+
 describe("verLaCartaEnLinea", () => {
   it("trae la carta con su mensaje de portada pero sin el código, la dirección, un QR que no lleva el texto de la dirección y la cuenta de productos", async () => {
     const { d } = montar({}, "carta.ejemplo.test");
@@ -137,6 +280,9 @@ describe("verLaCartaEnLinea", () => {
       cara: "BOLICHE",
       colorPropio: "#1f4e79",
       logo: LOGO_DIRECCION,
+      nombreDeDireccion: null,
+      portada: PORTADA_DIRECCION,
+      redes: VIGENTE.redes,
     });
     expect(r.dato.direccion).toBe(`https://carta.ejemplo.test/${CODIGO}`);
     expect(r.dato.qrSvg).toMatch(/^<svg /);
@@ -213,6 +359,9 @@ describe("guardarLaCartaEnLinea", () => {
       cara: "BOLICHE",
       colorPropio: "#1f4e79",
       logo: VIGENTE.logo,
+      nombreDeDireccion: VIGENTE.nombreDeDireccion,
+      portada: VIGENTE.portada,
+      redes: VIGENTE.redes,
       versionEsperada: 3,
     });
   });
@@ -299,6 +448,9 @@ describe("guardarLaCartaEnLinea", () => {
       cara: null,
       colorPropio: null,
       logo: null,
+      nombreDeDireccion: null,
+      portada: null,
+      redes: { instagram: null, whatsapp: null, ubicacion: null, facebook: null },
     });
   });
 
@@ -362,6 +514,9 @@ describe("cambiarElEstadoDeLaCartaEnLinea", () => {
       cara: "BOLICHE",
       colorPropio: "#1f4e79",
       logo: VIGENTE.logo,
+      nombreDeDireccion: VIGENTE.nombreDeDireccion,
+      portada: VIGENTE.portada,
+      redes: VIGENTE.redes,
       versionEsperada: 3,
     });
   });

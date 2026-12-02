@@ -423,6 +423,10 @@
         "como": "FUNCION",
         "archivo": "apps/web/ui/plantillas/vidriera/PlantillaLibro.tsx",
         "nombre": "PlantillaLibro"
+      },
+      {
+        "como": "DATO",
+        "dato": "instagram-de-la-carta"
       }
     ],
     "fuente": {
@@ -436,6 +440,10 @@
         "como": "FUNCION",
         "archivo": "apps/web/ui/plantillas/vidriera/PlantillaLibro.tsx",
         "nombre": "PlantillaLibro"
+      },
+      {
+        "como": "DATO",
+        "dato": "whatsapp-de-la-carta"
       }
     ],
     "fuente": {
@@ -449,6 +457,10 @@
         "como": "FUNCION",
         "archivo": "apps/web/ui/plantillas/vidriera/PlantillaLibro.tsx",
         "nombre": "PlantillaLibro"
+      },
+      {
+        "como": "DATO",
+        "dato": "ubicacion-de-la-carta"
       }
     ],
     "fuente": {
@@ -462,6 +474,10 @@
         "como": "FUNCION",
         "archivo": "apps/web/ui/plantillas/vidriera/PlantillaLibro.tsx",
         "nombre": "PlantillaLibro"
+      },
+      {
+        "como": "DATO",
+        "dato": "facebook-de-la-carta"
       }
     ],
     "fuente": {
@@ -478,6 +494,42 @@
     ],
     "fuente": {
       "decision": "DEC-CAT-004"
+    }
+  },
+  "catalogo.carta.nombre_de_direccion": {
+    "porDefecto": "Nombre de la dirección",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "nombre-de-direccion-de-la-carta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-017"
+    }
+  },
+  "catalogo.carta.portada": {
+    "porDefecto": "Imagen de portada",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "portada-de-la-carta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-018"
+    }
+  },
+  "catalogo.error.nombre_de_direccion_en_uso": {
+    "porDefecto": "Ese nombre ya está en uso",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "nombre-de-direccion-de-la-carta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-017"
     }
   },
   "catalogo.carta.modelo": {

@@ -82,6 +82,9 @@ describe.skipIf(base === null)(
       cara: null,
       colorPropio: null,
       logo: null,
+      nombreDeDireccion: null,
+      portada: null,
+      redes: { instagram: null, whatsapp: null, ubicacion: null, facebook: null },
       creadoPor: personaId(e.persona),
       ...datos,
     });
@@ -126,6 +129,9 @@ describe.skipIf(base === null)(
           cara: null,
           colorPropio: null,
           logo: null,
+          nombreDeDireccion: null,
+          portada: null,
+          redes: { instagram: null, whatsapp: null, ubicacion: null, facebook: null },
           version: 1,
         });
         expect(
@@ -260,6 +266,9 @@ describe.skipIf(base === null)(
           cara: null,
           colorPropio: null,
           logo: null,
+          nombreDeDireccion: null,
+          portada: null,
+          redes: { instagram: null, whatsapp: null, ubicacion: null, facebook: null },
         };
         const editada = valor(
           await como(a, (r) =>
@@ -315,6 +324,9 @@ describe.skipIf(base === null)(
                   cara: null,
                   colorPropio: null,
                   logo: null,
+                  nombreDeDireccion: null,
+                  portada: null,
+                  redes: { instagram: null, whatsapp: null, ubicacion: null, facebook: null },
                 }),
               ),
             (x) => {

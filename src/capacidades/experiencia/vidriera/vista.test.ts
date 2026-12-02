@@ -35,7 +35,9 @@ function publicada(c: VidrieraDeEjemplo, lugar: string | null = null): VidrieraP
       colorPropio: null,
       colorDeLaEmpresa: null,
       logo: null,
+      portada: null,
     },
+    redes: { instagram: null, whatsapp: null, ubicacion: null, facebook: null },
     cuentasDeImagen: [],
     letraBase: "NORMAL",
     secciones: c.secciones,
@@ -153,7 +155,7 @@ describe("armarVistaDeVidriera: la cafetería", () => {
     );
   });
 
-  it("la guía de opciones sale vacía y ninguna opción lleva descripción hasta que la lectura de la base las trae (dueño, 02/12/2026)", () => {
+  it("sin descripciones cargadas la guía sale vacía y ninguna opción lleva descripción (dueño, 02/12/2026)", () => {
     const vista = armarVistaDeVidriera(publicada(CAFETERIA), "/x");
     expect(vista.guia).toEqual({ grupos: [] });
     const opciones = vista.secciones
@@ -164,7 +166,7 @@ describe("armarVistaDeVidriera: la cafetería", () => {
     for (const o of opciones) expect(o.descripcion).toBeNull();
   });
 
-  it("portada y redes salen vacías hasta que la lectura de la base las trae: nulos, nunca un texto inventado", () => {
+  it("sin portada ni redes cargadas salen vacías: nulos, nunca un texto inventado", () => {
     const vista = armarVistaDeVidriera(publicada(CAFETERIA), "/x");
     expect(vista.portada).toBeNull();
     expect(vista.redes).toEqual({
@@ -172,6 +174,40 @@ describe("armarVistaDeVidriera: la cafetería", () => {
       whatsapp: null,
       ubicacion: null,
       facebook: null,
+    });
+  });
+
+  it("la portada sale desde la dirección PROPIA de la carta (`<ruta>/portada/<versión>.webp`, nunca la del proveedor) y las redes con su enlace: WhatsApp arma `https://wa.me/<número>`, las demás como se guardaron", () => {
+    const base = publicada(CAFETERIA);
+    const vista = armarVistaDeVidriera(
+      {
+        ...base,
+        identidad: {
+          ...base.identidad,
+          portada: {
+            proveedor: "CLOUDINARY",
+            cuenta: "demo",
+            idPublico: "portadas/cafe",
+            version: "1700000001",
+            extension: "jpg",
+          },
+        },
+        redes: {
+          instagram: "https://www.instagram.com/mi.cafe",
+          whatsapp: "542991234567",
+          ubicacion: null,
+          facebook: "https://www.facebook.com/mi.cafe",
+        },
+      },
+      "/cafe-1",
+    );
+    expect(vista.portada).toBe("/cafe-1/portada/1700000001.webp");
+    expect(JSON.stringify(vista.portada)).not.toContain("cloudinary");
+    expect(vista.redes).toEqual({
+      instagram: "https://www.instagram.com/mi.cafe",
+      whatsapp: "https://wa.me/542991234567",
+      ubicacion: null,
+      facebook: "https://www.facebook.com/mi.cafe",
     });
   });
 

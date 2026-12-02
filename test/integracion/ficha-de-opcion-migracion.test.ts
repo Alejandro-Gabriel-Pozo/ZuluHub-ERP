@@ -396,7 +396,7 @@ describe.skipIf(base === null)("migración 0126: ficha de opción", () => {
       }
     });
 
-    it("convive con las otras variables públicas (host y portal, 0078 y 0122): la ficha sale solo por el código de la carta, sin error de recursión y sin lecturas cruzadas", async () => {
+    it("convive con las otras variables públicas (host, portal y nombre de la dirección: 0078, 0122 y 0123): la ficha sale solo por el código de la carta, sin error de recursión y sin lecturas cruzadas", async () => {
       const grupo = nombreUnico("Salsa");
       const nombre = nombreUnico("Cruce");
       // Una empresa propia: una carta por sucursal, y otras pruebas ya usaron la de `empresa`.
@@ -437,6 +437,14 @@ describe.skipIf(base === null)("migración 0126: ficha de opción", () => {
           ["app.empresa_del_portal", otra],
         ]),
       ).toEqual([deA]);
+      // Con las variables de la dirección por nombre (0123) junto al código de A: sigue siendo solo la de A; sin código, ninguna.
+      const porNombre = [
+        ["app.nombre_de_carta", "la-carta"],
+        ["app.marca_del_host", randomUUID()],
+        ["app.empresa_del_nombre", otra],
+      ] as const;
+      expect(await leer([["app.codigo_de_carta", codigo], ...porNombre])).toEqual([deA]);
+      expect(await leer([...porNombre])).toEqual([]);
       // El host y el portal de B sin código: ninguna ficha.
       expect(
         await leer([

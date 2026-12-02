@@ -88,7 +88,7 @@ export const TEXTOS_DE_CARTA_PUBLICA = {
     usos: [USO_EN_EL_LIBRO],
     fuente: { decision: "DEC-CAT-003" },
   },
-  // Maqueta v4 del Libro (DEC-CAT-016): el título del índice y los nombres de los íconos de las redes.
+  // Maqueta v4 del Libro (DEC-CAT-016): el título del índice y los nombres de los íconos de las redes. Los mismos nombres rotulan los campos de las redes en «Carta en línea» (DEC-CAT-019): un solo texto por red.
   "vidriera.libro.menu": {
     porDefecto: "Menú",
     usos: [USO_EN_EL_LIBRO],
@@ -119,22 +119,22 @@ export const TEXTOS_DE_CARTA_PUBLICA = {
   },
   "vidriera.libro.red_instagram": {
     porDefecto: "Instagram",
-    usos: [USO_EN_EL_LIBRO],
+    usos: [USO_EN_EL_LIBRO, { como: "DATO", dato: "instagram-de-la-carta" }],
     fuente: { decision: "DEC-CAT-016" },
   },
   "vidriera.libro.red_whatsapp": {
     porDefecto: "WhatsApp",
-    usos: [USO_EN_EL_LIBRO],
+    usos: [USO_EN_EL_LIBRO, { como: "DATO", dato: "whatsapp-de-la-carta" }],
     fuente: { decision: "DEC-CAT-016" },
   },
   "vidriera.libro.red_ubicacion": {
     porDefecto: "Ubicación",
-    usos: [USO_EN_EL_LIBRO],
+    usos: [USO_EN_EL_LIBRO, { como: "DATO", dato: "ubicacion-de-la-carta" }],
     fuente: { decision: "DEC-CAT-016" },
   },
   "vidriera.libro.red_facebook": {
     porDefecto: "Facebook",
-    usos: [USO_EN_EL_LIBRO],
+    usos: [USO_EN_EL_LIBRO, { como: "DATO", dato: "facebook-de-la-carta" }],
     fuente: { decision: "DEC-CAT-016" },
   },
   // Modelo de la carta (DEC-CAT-004): el dueño pidió el selector Lista/Libro el 27/11/2026. «Lista» y «Libro» son de `portal-de-la-empresa.html` (aprobados); «Modelo» es propuesta aceptada por delegación (fila 173).
@@ -142,6 +142,23 @@ export const TEXTOS_DE_CARTA_PUBLICA = {
     porDefecto: "Mensaje de portada",
     usos: [{ como: "DATO", dato: "mensaje-de-portada-de-la-carta" }],
     fuente: { decision: "DEC-CAT-004" },
+  },
+  // Dirección elegida de la carta (DEC-CAT-017): «Nombre de la dirección», aprobado por el dueño el 01/12/2026, y «Ese nombre ya está en uso», aprobado el 02/12/2026. La portada del Libro (DEC-CAT-018):
+  // «Imagen de portada» es SUPUESTO (DEC-CAT-018) hasta que el dueño confirme el rótulo (cuesta cambiar este texto); su campo reusa los textos del logo («Dirección de la imagen», «Quitar», «La dirección no sirve»), sin duplicarlos.
+  "catalogo.carta.nombre_de_direccion": {
+    porDefecto: "Nombre de la dirección",
+    usos: [{ como: "DATO", dato: "nombre-de-direccion-de-la-carta" }],
+    fuente: { decision: "DEC-CAT-017" },
+  },
+  "catalogo.carta.portada": {
+    porDefecto: "Imagen de portada",
+    usos: [{ como: "DATO", dato: "portada-de-la-carta" }],
+    fuente: { decision: "DEC-CAT-018" },
+  },
+  "catalogo.error.nombre_de_direccion_en_uso": {
+    porDefecto: "Ese nombre ya está en uso",
+    usos: [{ como: "DATO", dato: "nombre-de-direccion-de-la-carta" }],
+    fuente: { decision: "DEC-CAT-017" },
   },
   "catalogo.carta.modelo": {
     porDefecto: "Modelo",
