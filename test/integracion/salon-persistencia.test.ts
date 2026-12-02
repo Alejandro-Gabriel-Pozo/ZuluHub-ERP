@@ -56,9 +56,15 @@ describe.skipIf(base === null)("salón: la persistencia contra el esquema real",
     const deSalon = migracion
       .split("-- SALÓN: la mesa y sus casillas")[1]
       ?.split("-- COMANDAS: contador y envíos")[0] as string;
-    const deDisparadores = [...deSalon.matchAll(/CONSTRAINT = '(\w+)'/g)].map(
-      (m) => m[1] as string,
+    // Y los de la capacidad del salón (0128), que lanzan sus propios disparadores.
+    const capacidad = await readFile(
+      join(import.meta.dirname, "../../migraciones/0128_capacidad_del_salon.sql"),
+      "utf8",
     );
+    const deDisparadores = [
+      ...deSalon.matchAll(/CONSTRAINT = '(\w+)'/g),
+      ...capacidad.matchAll(/CONSTRAINT = '(\w+)'/g),
+    ].map((m) => m[1] as string);
     expect(deDisparadores.length).toBeGreaterThan(3);
     const existentes = new Set([...rows.map((r) => r.nombre), ...deDisparadores]);
     const traducidas = new Set(Object.keys(ERRORES_DE_SALON_POR_RESTRICCION));

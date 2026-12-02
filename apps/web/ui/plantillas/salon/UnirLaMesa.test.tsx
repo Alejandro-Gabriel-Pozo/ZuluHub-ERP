@@ -3,6 +3,7 @@ import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import { errorDeCodigo } from "../../../../../src/capacidades/experiencia/respuesta";
 import { tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
+import { armarLaCapacidadDeLaMesa } from "./modelo-de-la-capacidad";
 import { textosDeLaMesa } from "./modelo-de-la-mesa";
 import { UnirLaMesa, type PropsDeUnirLaMesa } from "./UnirLaMesa.cliente";
 
@@ -15,6 +16,15 @@ const candidatas = [
   { mesaId: "m5", cuentaId: "c5", titulo: "Mesa 5", total: { moneda: "ARS", monto: "1000.01" } },
   { mesaId: "m6", cuentaId: "c6", titulo: "Mesa 6", total: { moneda: "ARS", monto: "50.00" } },
 ];
+
+/** Esta mesa: 2 sillas y 2 comensales; la 5: 4 sillas y 3 comensales; la 6: 2 sillas y 1 comensal. */
+const capacidad = armarLaCapacidadDeLaMesa(
+  { sillas: 2, ocupacion: { comensales: 2, sillas: 2, excedeLasSillas: false, version: 1 } },
+  [
+    { mesaId: "m5", sillas: 4, comensales: 3 },
+    { mesaId: "m6", sillas: 2, comensales: 1 },
+  ],
+);
 
 const montar = (
   extra: Partial<PropsDeUnirLaMesa> = {},
@@ -31,6 +41,7 @@ const montar = (
         cuentaId="c2"
         total={{ moneda: "ARS", monto: "2345.66" }}
         candidatas={candidatas}
+        capacidad={capacidad}
         textos={{ ...t, cancelar: "Cancelar", cerrar: "Cerrar" }}
         ocupado={false}
         error={null}
@@ -98,6 +109,28 @@ describe("UnirLaMesa", () => {
     expect(llamadas[1]?.["clave"]).toBe(llamadas[0]?.["clave"]);
     expect(llamadas[2]?.["unionId"]).not.toBe(llamadas[0]?.["unionId"]);
     expect(llamadas[2]?.["cuentaDestinoId"]).toBe("c6");
+  });
+
+  it("propone la suma de sillas y comensales; sin tocarla no manda nada (la suma la hace el servidor); corregida, manda solo lo corregido y avisa el exceso", async () => {
+    const unir = vi.fn<(pedido: unknown, alTerminar: () => void) => void>();
+    const m = montar({}, unir);
+    await render(m.vista);
+    await userEvent.click(page.getByRole("button", { name: "Unir con otra mesa" }));
+    await userEvent.click(page.getByRole("button", { name: "Mesa 5" }));
+    await expect.element(page.getByLabelText("Sillas")).toHaveValue("6");
+    await expect.element(page.getByLabelText("Comensales")).toHaveValue("5");
+    expect(page.getByText("Hay más comensales que sillas").elements()).toHaveLength(0);
+    await userEvent.click(page.getByRole("button", { name: "Confirmar unión" }));
+    const [sin] = unir.mock.calls[0] as unknown as [Record<string, unknown>];
+    expect(Object.keys(sin)).not.toContain("sillas");
+    expect(Object.keys(sin)).not.toContain("comensales");
+    await userEvent.fill(page.getByLabelText("Comensales"), "9");
+    await expect.element(page.getByText("Hay más comensales que sillas")).toBeVisible();
+    await userEvent.fill(page.getByLabelText("Sillas"), "8");
+    await userEvent.click(page.getByRole("button", { name: "Confirmar unión" }));
+    const [corregido] = unir.mock.calls[1] as unknown as [Record<string, unknown>];
+    expect(corregido).toMatchObject({ sillas: "8", comensales: "9" });
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
   it("el rechazo del servidor sale dentro de la hoja bajo «No se pueden unir» y «Cancelar» no manda nada", async () => {

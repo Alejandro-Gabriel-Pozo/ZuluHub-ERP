@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
 import { Boton } from "../../componentes/Boton.cliente";
 import { HojaDeUnir, type PropsDeHojaDeUnir } from "./HojaDeUnir.cliente";
+import type { CapacidadDeLaMesa } from "./modelo-de-la-capacidad";
 import type { MesaParaUnir } from "./modelo-de-la-mesa";
 import estilos from "./PantallaDeLaMesa.module.css";
 
@@ -12,6 +13,7 @@ export type PropsDeUnirLaMesa = Readonly<{
   cuentaId: string;
   total: PropsDeHojaDeUnir["total"];
   candidatas: readonly MesaParaUnir[];
+  capacidad: CapacidadDeLaMesa;
   textos: PropsDeHojaDeUnir["textos"];
   ocupado: boolean;
   error: ErrorPublico | null;
@@ -31,6 +33,7 @@ export function UnirLaMesa({
   cuentaId,
   total,
   candidatas,
+  capacidad,
   textos,
   ocupado,
   error,
@@ -56,13 +59,14 @@ export function UnirLaMesa({
         <HojaDeUnir
           total={total}
           candidatas={candidatas}
+          capacidad={capacidad}
           textos={textos}
           ocupado={ocupado}
           error={error}
           alCancelar={() => {
             setAbierta(false);
           }}
-          alConfirmar={(destino) => {
+          alConfirmar={(destino, corregidas) => {
             if (intento.current?.destinoId !== destino.cuentaId) {
               intento.current = {
                 destinoId: destino.cuentaId,
@@ -72,7 +76,13 @@ export function UnirLaMesa({
             }
             const { unionId, clave } = intento.current;
             unir(
-              { unionId, cuentaDestinoId: destino.cuentaId, cuentaOrigenId: cuentaId, clave },
+              {
+                unionId,
+                cuentaDestinoId: destino.cuentaId,
+                cuentaOrigenId: cuentaId,
+                clave,
+                ...corregidas,
+              },
               () => {
                 intento.current = null;
                 setAbierta(false);

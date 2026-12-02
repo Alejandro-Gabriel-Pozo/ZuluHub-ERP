@@ -45,6 +45,7 @@ describe.skipIf(base === null)("recorrido de la cocina: de la mesa a Â«ComandasÂ
       .first()
       .waitFor();
     if ((await pagina.getByRole("button", { name: "Tomar pedido" }).count()) > 0) {
+      await pagina.getByLabel("Comensales", { exact: true }).fill("2");
       await pagina.getByRole("button", { name: "Tomar pedido" }).click();
       await pagina.getByText("La mesa no tiene pedido").waitFor();
     }
@@ -91,6 +92,7 @@ describe.skipIf(base === null)("recorrido de la cocina: de la mesa a Â«ComandasÂ
     await pagina.getByLabel("NÃºmero", { exact: true }).fill("7");
     await pagina.getByLabel("Columna", { exact: true }).fill("3");
     await pagina.getByLabel("Fila", { exact: true }).fill("2");
+    await pagina.getByLabel("Sillas", { exact: true }).fill("4");
     await pagina.getByRole("button", { name: "Guardar" }).click();
     await pagina.waitForURL("**/salon/mesas");
     await espiar(false);

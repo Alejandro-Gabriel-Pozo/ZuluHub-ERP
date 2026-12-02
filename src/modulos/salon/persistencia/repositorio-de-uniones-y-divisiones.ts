@@ -16,7 +16,16 @@ export type UnionDeMesas = Readonly<{
   unidaEn: Date;
 }>;
 
-export type AltaDeUnion = UnionDeMesas;
+/** Lo que se sumó y lo que quedó de sillas y comensales al unir (0128); cero = sin dato. Sin él (las uniones sin nada que registrar) las cuatro columnas quedan nulas. */
+export type CapacidadDeLaUnionGuardada = Readonly<{
+  sillasSumadas: number;
+  comensalesSumados: number;
+  sillas: number;
+  comensales: number;
+}>;
+
+export type AltaDeUnion = UnionDeMesas &
+  Readonly<{ capacidad?: CapacidadDeLaUnionGuardada | undefined }>;
 
 /** Una división por ítems: la cuenta madre queda ABIERTA y sin líneas (la «cuenta de reserva») hasta que se cobra la última hija. */
 export type DivisionDeCuenta = Readonly<{
@@ -164,6 +173,10 @@ export function crearRepositorioDeUnionesYDivisiones(
           clave: alta.clave,
           unida_por: alta.unidaPor,
           unida_en: alta.unidaEn,
+          sillas_sumadas: alta.capacidad?.sillasSumadas ?? null,
+          comensales_sumados: alta.capacidad?.comensalesSumados ?? null,
+          sillas_resultantes: alta.capacidad?.sillas ?? null,
+          comensales_resultantes: alta.capacidad?.comensales ?? null,
         })
         .onConflict((oc) => oc.doNothing())
         .returning("id")

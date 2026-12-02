@@ -13,6 +13,7 @@ import {
 } from "../../ventas/publico";
 import { notaDeCocinaDesdeTexto } from "../../../primitivas/texto/nota-de-cocina";
 import { registrarLineaDeComandaEnTx } from "../../comandas/publico";
+import { comensalesDeCuenta, excedeLasSillas } from "../dominio/capacidad";
 import { armarComando, exigirAlcance, exigirUuid } from "./comun";
 import type { DependenciasDeSalon, TxDeSalon } from "./contrato";
 import {
@@ -22,6 +23,7 @@ import {
   MOTIVO_MESA_LIBERADA,
 } from "./cuenta-de-mesa";
 import type { ErrorDeSalon } from "./errores";
+import { ocupacionParaAuditar, vistaDeLaOcupacion, type OcupacionVista } from "./ocupacion";
 import { accionesDeCaso } from "../../../capacidades/permisos/declaracion";
 import { DECLARACIONES } from "./declaraciones";
 
@@ -31,10 +33,13 @@ export type EntradaDeTomarPedido = Readonly<{
   /** Lo manda la pantalla: es la clave de idempotencia del alta de la cuenta. */
   cuentaId: string;
   mesaId: string;
+  /** Cuántos comensales se sentaron: obligatorio y sin valor por defecto (dueño, 02/12/2026). Si la mesa ya tenía cuenta, la del primero manda y esto no se escribe. */
+  comensales: number;
   /** Solo si se nombra uno (la pantalla de la mesa no lo manda: el departamento sale del producto). Ver `EntradaDeAbrirCuenta.departamentoId`. */
   departamentoId?: string | undefined;
 }>;
-export type SalidaDeTomarPedido = Readonly<{ cuentaId: string; yaExistia: boolean }>;
+export type SalidaDeTomarPedido = OcupacionVista &
+  Readonly<{ cuentaId: string; yaExistia: boolean }>;
 
 export type EntradaDeAgregarAlPedido = EntradaDeAgregarLinea &
   Readonly<{
@@ -48,9 +53,10 @@ export type SalidaDeLiberarMesa = Readonly<{ yaEstabaLibre: boolean }>;
 
 /**
  * `tomarPedido` (E7 §3.4): abre la cuenta de una mesa con la mesa como ancla. Guard (`cuentas.abrir`), la mesa existe, está en el alcance de quien pide y
- * está activa. Si la mesa ya tiene una cuenta abierta devuelve ESA (dos mozos que tocan «Tomar pedido»: misma cuenta, `yaExistia`); si es la cuenta de
- * reserva de una unión o una división, `MESA_UNIDA` o `MESA_DIVIDIDA` (el índice de ancla de la base lo impondría aunque este código fallara). Abrir la
- * pantalla de una mesa libre NO abre cuenta. Audita `PEDIDO_TOMADO`.
+ * está activa. Los comensales son obligatorios (entero de 1 a 99): se validan antes de leer nada. Si la mesa ya tiene una cuenta abierta devuelve ESA (dos mozos que
+ * tocan «Tomar pedido»: misma cuenta, `yaExistia`, con los comensales del primero); si es la cuenta de reserva de una unión o una división, `MESA_UNIDA` o `MESA_DIVIDIDA` (el índice de ancla
+ * de la base lo impondría aunque este código fallara). Al abrir, guarda en la misma transacción los comensales y las sillas de la mesa; si hay más comensales que sillas AVISA y lo
+ * registra (`excedeLasSillas`), no bloquea. Abrir la pantalla de una mesa libre NO abre cuenta. Audita `PEDIDO_TOMADO` con los comensales.
  */
 async function tomar(
   tx: TxDeSalon,
@@ -59,6 +65,8 @@ async function tomar(
   entrada: EntradaDeTomarPedido,
 ): Promise<R<SalidaDeTomarPedido>> {
   const { empresaId } = contexto;
+  const comensales = comensalesDeCuenta(entrada.comensales);
+  if (!comensales.ok) return comensales;
   const ids = exigirUuid(entrada.cuentaId, entrada.mesaId);
   if (!ids.ok) return ids;
   const mesa = await tx.mesas.obtener(empresaId, entrada.mesaId);
@@ -71,7 +79,8 @@ async function tomar(
   if (ocupada !== null) {
     const usable = exigirCuentaUsable(await claseDeCuenta(tx, contexto, ocupada), false);
     if (!usable.ok) return usable;
-    return ok({ cuentaId: ocupada.id, yaExistia: true });
+    const vigente = await tx.ocupaciones.obtener(empresaId, ocupada.id);
+    return ok({ cuentaId: ocupada.id, yaExistia: true, ...vistaDeLaOcupacion(vigente) });
   }
   // Sin servicio abierto en la sucursal no se toman pedidos en el salón (D4, fijo). `FOR SHARE` ordena esta apertura contra quien cierra el servicio a la vez.
   if ((await tx.servicios.abiertoDeLaSucursal(empresaId, mesa.sucursalId, "COMPARTIR")) === null) {
@@ -85,17 +94,45 @@ async function tomar(
     etiqueta: `Mesa ${mesa.numero}`,
   });
   if (!abierta.ok) return abierta;
-  if (!abierta.valor.yaExistia) {
-    await tx.auditoria.registrar({
-      empresaId,
-      actorPersonaId: persona,
-      accion: "PEDIDO_TOMADO",
-      entidad: "cuenta_consumo",
-      entidadId: abierta.valor.cuentaId,
-      despues: { mesaId: mesa.id, numero: mesa.numero, sucursalId: mesa.sucursalId },
+  if (abierta.valor.yaExistia) {
+    // Otra operación la abrió entre la lectura y el alta: queda la del primero.
+    const vigente = await tx.ocupaciones.obtener(empresaId, abierta.valor.cuentaId);
+    return ok({
+      cuentaId: abierta.valor.cuentaId,
+      yaExistia: true,
+      ...vistaDeLaOcupacion(vigente),
     });
   }
-  return ok({ cuentaId: abierta.valor.cuentaId, yaExistia: abierta.valor.yaExistia });
+  const ocupacion = {
+    cuentaId: abierta.valor.cuentaId,
+    sucursalId: mesa.sucursalId,
+    mesaId: mesa.id,
+    comensales: comensales.valor,
+    sillas: mesa.sillas,
+    registradaPor: persona,
+    registradaEn: contexto.ahora,
+  };
+  await tx.ocupaciones.insertar(empresaId, ocupacion);
+  await tx.auditoria.registrar({
+    empresaId,
+    actorPersonaId: persona,
+    accion: "PEDIDO_TOMADO",
+    entidad: "cuenta_consumo",
+    entidadId: abierta.valor.cuentaId,
+    despues: {
+      mesaId: mesa.id,
+      numero: mesa.numero,
+      sucursalId: mesa.sucursalId,
+      ...ocupacionParaAuditar(ocupacion),
+    },
+  });
+  return ok({
+    cuentaId: abierta.valor.cuentaId,
+    yaExistia: false,
+    comensales: ocupacion.comensales,
+    sillas: ocupacion.sillas,
+    excedeLasSillas: excedeLasSillas(ocupacion.comensales, ocupacion.sillas),
+  });
 }
 
 /**

@@ -44,6 +44,7 @@ describe.skipIf(base === null)("salón: número de mesa de las cuentas", () => {
         numero: n + 20,
         forma: "CUADRADA",
         tamano: "CHICA",
+        sillas: 4,
         columna: 1 + ((n - 1) % 7) * 2,
         fila: 1 + Math.floor((n - 1) / 7) * 2,
       }),
@@ -54,7 +55,11 @@ describe.skipIf(base === null)("salón: número de mesa de las cuentas", () => {
   const mesaConPedido = async (e: EscenarioDeVentas) => {
     const mesa = await nuevaMesa(e);
     const cuentaId = valorDe(
-      await m.salon.tomarPedido(e.gerente, { cuentaId: nuevoId(), mesaId: mesa.mesaId }),
+      await m.salon.tomarPedido(e.gerente, {
+        comensales: 2,
+        cuentaId: nuevoId(),
+        mesaId: mesa.mesaId,
+      }),
     ).cuentaId;
     valorDe(
       await m.salon.agregarAlPedido(e.gerente, {

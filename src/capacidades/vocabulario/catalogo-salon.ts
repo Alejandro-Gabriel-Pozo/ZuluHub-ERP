@@ -121,6 +121,19 @@ export const TEXTOS_DE_SALON = {
     marcadores: ["numero"],
   },
 
+  // Capacidad operativa del salón (dueño, 02/12/2026, «Sí, corregir comensales; aprobado»; DEC-SAL-011): los siete textos nuevos que aprobó con la maqueta.
+  "salon.texto.capacidad_sillas": { porDefecto: "Sillas" },
+  "salon.texto.capacidad_comensales": { porDefecto: "Comensales" },
+  "salon.texto.capacidad_capacidad": { porDefecto: "Capacidad" },
+  "salon.texto.capacidad_ocupacion": { porDefecto: "Ocupación" },
+  "salon.texto.capacidad_hay_mas_comensales_que_sillas": {
+    porDefecto: "Hay más comensales que sillas",
+  },
+  "salon.texto.admin_escribi_un_numero_del_1_al_40": {
+    porDefecto: "Escribí un número del 1 al 40",
+  },
+  "salon.texto.no_hay_un_servicio_abierto": { porDefecto: "No hay un servicio abierto" },
+
   // Menú (menu-por-areas.html, texto `p.salon`, aprobado por el dueño: «Salón» como nombre del grupo del área Ventas).
   "salon.texto.grupo_salon": { porDefecto: "Salón" },
 

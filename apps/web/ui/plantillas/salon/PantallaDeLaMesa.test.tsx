@@ -14,6 +14,7 @@ import type { ProductoDeLaVenta } from "../venta/modelo-de-venta-rapida";
 import { textosDeLaVenta } from "../venta/modelo-de-venta-rapida";
 import { PantallaDeLaMesa, type PropsDePantallaDeLaMesa } from "./PantallaDeLaMesa.cliente";
 import { textosDeDividir } from "./textos-de-dividir";
+import { armarLaCapacidadDeLaMesa, type CapacidadDeLaMesa } from "./modelo-de-la-capacidad";
 import {
   armarLaMesa,
   textosDeLaMesa,
@@ -133,8 +134,13 @@ const trabajo = (extra: Partial<TrabajoDeImpresion> = {}): Respuesta<TrabajoDeIm
     ...extra,
   },
 });
+/** La capacidad operativa de la mesa de la prueba: 4 sillas y, si se pide, una ocupación vigente. */
+const capacidadDe = (ocupacion: CapacidadDeLaMesa["ocupacion"] = null): CapacidadDeLaMesa => ({
+  ...armarLaCapacidadDeLaMesa({ sillas: 4, ocupacion }, []),
+});
 const accionesFalsas = () => ({
   tomarPedido: accionFalsa(),
+  corregirComensales: accionFalsa(),
   agregar: accionFalsa(),
   cambiarSalida: accionFalsa(),
   cambiarNota: accionFalsa(),
@@ -203,6 +209,7 @@ const pantalla = (
     }}
     rutaDeImpresoras={null}
     mesasParaUnir={null}
+    capacidad={capacidadDe()}
     catalogo={null}
     {...extra}
   />
@@ -255,6 +262,7 @@ describe("PantallaDeLaMesa", () => {
         }),
     );
     await render(pantalla(fichaLibre, acciones));
+    await userEvent.fill(page.getByLabelText("Comensales"), "3");
     const boton = page.getByRole("button", { name: "Tomar pedido" });
     tocar(boton);
     tocar(boton);
@@ -262,12 +270,73 @@ describe("PantallaDeLaMesa", () => {
     await vi.waitFor(() => {
       expect(acciones.tomarPedido).toHaveBeenCalledTimes(1);
     });
-    expect(acciones.tomarPedido).toHaveBeenCalledWith({ cuentaId: "cuenta-nueva", mesaId: "m1" });
+    expect(acciones.tomarPedido).toHaveBeenCalledWith({
+      cuentaId: "cuenta-nueva",
+      mesaId: "m1",
+      comensales: "3",
+    });
     liberar();
     await vi.waitFor(() => {
       expect(router.refresh).toHaveBeenCalledTimes(1);
     });
     expect(acciones.tomarPedido).toHaveBeenCalledTimes(1);
+  });
+
+  it("mesa libre: los comensales son obligatorios y sin valor por defecto («Tomar pedido» apagado); más comensales que sillas avisa y no bloquea", async () => {
+    const acciones = accionesFalsas();
+    await render(pantalla(fichaLibre, acciones));
+    const campo = page.getByLabelText("Comensales");
+    await expect.element(campo).toHaveValue("");
+    await expect.element(page.getByRole("button", { name: "Tomar pedido" })).toBeDisabled();
+    await userEvent.fill(campo, "0");
+    await expect.element(page.getByRole("button", { name: "Tomar pedido" })).toBeDisabled();
+    await userEvent.fill(campo, "4");
+    expect(page.getByText("Hay más comensales que sillas").elements()).toHaveLength(0);
+    await userEvent.fill(campo, "6");
+    await expect.element(page.getByText("Hay más comensales que sillas")).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Tomar pedido" })).toBeEnabled();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("con cuenta: «Comensales» muestra lo vigente, «Guardar» solo con un número distinto, avisa el exceso y manda la versión que se vio", async () => {
+    const acciones = accionesFalsas();
+    await render(
+      pantalla(fichaConPlatos, acciones, {
+        capacidad: capacidadDe({ comensales: 3, sillas: 4, excedeLasSillas: false, version: 2 }),
+      }),
+    );
+    const campo = page.getByLabelText("Comensales");
+    await expect.element(campo).toHaveValue("3");
+    const guardar = page.getByRole("button", { name: "Guardar", exact: true });
+    await expect.element(guardar).toBeDisabled();
+    await userEvent.fill(campo, "5");
+    await expect.element(page.getByText("Hay más comensales que sillas")).toBeVisible();
+    await expect.element(guardar).toBeEnabled();
+    await userEvent.click(guardar);
+    await vi.waitFor(() => {
+      expect(acciones.corregirComensales).toHaveBeenCalledTimes(1);
+    });
+    expect(acciones.corregirComensales).toHaveBeenCalledWith(
+      expect.objectContaining({ comensales: "5", versionEsperada: 2 }),
+    );
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("con cuenta anterior a la capacidad operativa (sin ocupación): el campo sale vacío y se guarda sin versión", async () => {
+    const acciones = accionesFalsas();
+    await render(pantalla(fichaConPlatos, acciones));
+    const campo = page.getByLabelText("Comensales");
+    await expect.element(campo).toHaveValue("");
+    await userEvent.fill(campo, "2");
+    await userEvent.click(page.getByRole("button", { name: "Guardar", exact: true }));
+    await vi.waitFor(() => {
+      expect(acciones.corregirComensales).toHaveBeenCalledTimes(1);
+    });
+    const [pedido] = acciones.corregirComensales.mock.calls[0] as unknown as [
+      Record<string, unknown>,
+    ];
+    expect(pedido["comensales"]).toBe("2");
+    expect(Object.keys(pedido)).not.toContain("versionEsperada");
   });
 
   it("con platos: agrupados, con el total; «Quitar» y la salida solo en lo no enviado; sin «Liberar mesa»; axe y tamaños", async () => {

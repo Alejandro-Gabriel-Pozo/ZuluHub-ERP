@@ -56,6 +56,7 @@ describe.skipIf(base === null)("salón: cerrar la mesa a cuenta", () => {
         numero: n,
         forma: "CUADRADA",
         tamano: "CHICA",
+        sillas: 4,
         columna: 1 + ((n - 1) % 7) * 2,
         fila: 1 + Math.floor((n - 1) / 7) * 2,
       }),
@@ -66,7 +67,7 @@ describe.skipIf(base === null)("salón: cerrar la mesa a cuenta", () => {
   const mesaConPlato = async (escenario = e, enviado = true) => {
     const mesaId = await nuevaMesa(escenario);
     const cuenta = valorDe(
-      await m.salon.tomarPedido(escenario.gerente, { cuentaId: nuevoId(), mesaId }),
+      await m.salon.tomarPedido(escenario.gerente, { comensales: 2, cuentaId: nuevoId(), mesaId }),
     ).cuentaId;
     const lineaId = nuevoId();
     valorDe(
@@ -185,8 +186,13 @@ describe.skipIf(base === null)("salón: cerrar la mesa a cuenta", () => {
     });
     // La mesa quedó libre: se puede tomar un pedido nuevo.
     expect(
-      valorDe(await m.salon.tomarPedido(e.gerente, { cuentaId: nuevoId(), mesaId: p.mesaId }))
-        .yaExistia,
+      valorDe(
+        await m.salon.tomarPedido(e.gerente, {
+          comensales: 2,
+          cuentaId: nuevoId(),
+          mesaId: p.mesaId,
+        }),
+      ).yaExistia,
     ).toBe(false);
   });
 
@@ -496,8 +502,13 @@ describe.skipIf(base === null)("salón: cerrar la mesa a cuenta", () => {
     expect(await tickets(p.cuenta)).toHaveLength(1);
     expect(await asientos(c)).toHaveLength(1);
     expect(
-      valorDe(await m.salon.tomarPedido(e.gerente, { cuentaId: nuevoId(), mesaId: p.mesaId }))
-        .yaExistia,
+      valorDe(
+        await m.salon.tomarPedido(e.gerente, {
+          comensales: 2,
+          cuentaId: nuevoId(),
+          mesaId: p.mesaId,
+        }),
+      ).yaExistia,
     ).toBe(false);
   });
 });

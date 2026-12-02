@@ -164,6 +164,7 @@ const TABLAS_DE_NEGOCIO = [
   "mesa",
   "mesa_celda",
   "union_de_mesas",
+  "ocupacion_de_mesa", // 0128
   "linea_unida",
   "division_de_cuenta",
   "parte_de_division",
@@ -510,6 +511,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "mesa:SELECT", // 0038
           "mesa_celda:SELECT", // 0038
           "union_de_mesas:SELECT", // 0038
+          "ocupacion_de_mesa:SELECT", // 0128
           "linea_unida:SELECT", // 0038
           "division_de_cuenta:SELECT", // 0038
           "parte_de_division:SELECT", // 0038
@@ -863,8 +865,12 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["ultimo"].map((c) => `pedernal_app:contador_de_envios.${c}`),
           ...["activa", "nombre", "papel_mm", "uso"].map((c) => `pedernal_app:impresora.${c}`),
           ...["envio_id", "nota", "salida"].map((c) => `pedernal_app:linea_de_comanda.${c}`), // 0104: la nota se cambia mientras no se envió
-          ...["activa", "columna", "fila", "forma", "numero", "tamano"].map(
+          ...["activa", "columna", "fila", "forma", "numero", "sillas", "tamano"].map(
             (c) => `pedernal_app:mesa.${c}`,
+          ),
+          // 0128: la ocupación de la cuenta de una mesa se corrige (comensales y sillas) y se mueve de mesa
+          ...["actualizada_en", "actualizada_por", "comensales", "mesa_id", "sillas"].map(
+            (c) => `pedernal_app:ocupacion_de_mesa.${c}`,
           ),
           ...["activa"].map((c) => `pedernal_app:mesa_celda.${c}`),
           ...["estado", "intentos"].map((c) => `pedernal_app:trabajo_de_impresion.${c}`),
@@ -2064,9 +2070,23 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "forma",
             "id",
             "numero",
+            "sillas", // 0128
             "sucursal_id",
             "tamano",
           ].map((c) => `mesa.${c}`),
+          // 0128: la ocupación de la cuenta de una mesa (la columna `excede` es generada: no se da de alta a mano)
+          ...[
+            "actualizada_en",
+            "actualizada_por",
+            "comensales",
+            "cuenta_id",
+            "empresa_id",
+            "mesa_id",
+            "registrada_en",
+            "registrada_por",
+            "sillas",
+            "sucursal_id",
+          ].map((c) => `ocupacion_de_mesa.${c}`),
           ...["columna", "empresa_id", "fila", "mesa_id", "sucursal_id"].map(
             (c) => `mesa_celda.${c}`,
           ),
@@ -2108,6 +2128,11 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "sucursal_id",
             "unida_en",
             "unida_por",
+            // 0128: lo que se sumó y lo que quedó al unir
+            "sillas_sumadas",
+            "comensales_sumados",
+            "sillas_resultantes",
+            "comensales_resultantes",
           ].map((c) => `union_de_mesas.${c}`),
           ...[
             "id",

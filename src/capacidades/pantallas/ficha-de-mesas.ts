@@ -44,6 +44,12 @@ const MAQUETA_APROBADA: FuenteDeTexto = {
   donde:
     "Pedernal-docs 10-ux-ui, maqueta mesas.html (tabla «Textos nuevos») y e7-salon-e-impresion-especificacion.md §10, fila «Mesas (administración)»",
 };
+const CAPACIDAD_APROBADA: FuenteDeTexto = {
+  decidio:
+    "el dueño, 02/12/2026 («Sí, corregir comensales; aprobado»: aprobó la maqueta, el plan y los textos de la capacidad operativa del salón; DEC-SAL-011)",
+  donde:
+    "Pedernal-docs: la decisión del 02/12/2026 (capacidad operativa del salón; por asentar en 11-especificaciones/decisiones-del-dueno-2026-11.md) y arquitectura/decisiones/registro/DEC-SAL-011.json del repositorio de código",
+};
 const USO_DEL_FORMULARIO = "FormularioDeMesa.cliente.tsx";
 const USO_DE_LA_LISTA = "modelo-de-mesas.ts (lista)";
 const USO_DEL_PLANO = "PlanoDeMesas.cliente.tsx (mapa chico del salón)";
@@ -113,6 +119,27 @@ export const FICHA_DE_MESAS = {
     "salon.texto.admin_editar_mesa": {
       usos: [USO_DE_LA_LISTA, "título de la edición"],
       fuente: MAQUETA_APROBADA,
+    },
+    "salon.texto.capacidad_sillas": {
+      usos: [USO_DEL_FORMULARIO, USO_DE_LA_LISTA],
+      fuente: CAPACIDAD_APROBADA,
+    },
+    "salon.texto.capacidad_comensales": { usos: [USO_DE_LA_LISTA], fuente: CAPACIDAD_APROBADA },
+    "salon.texto.capacidad_capacidad": {
+      usos: ["encabezado de la lista"],
+      fuente: CAPACIDAD_APROBADA,
+    },
+    "salon.texto.capacidad_ocupacion": {
+      usos: ["encabezado de la lista"],
+      fuente: CAPACIDAD_APROBADA,
+    },
+    "salon.texto.capacidad_hay_mas_comensales_que_sillas": {
+      usos: [USO_DE_LA_LISTA],
+      fuente: CAPACIDAD_APROBADA,
+    },
+    "salon.texto.admin_escribi_un_numero_del_1_al_40": {
+      usos: ["error del servidor (SALON_SILLAS_INVALIDAS)"],
+      fuente: CAPACIDAD_APROBADA,
     },
     "salon.texto.admin_plano": {
       usos: [USO_DEL_PLANO],
