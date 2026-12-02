@@ -55,7 +55,6 @@ describe("ficha de la pantalla «Carta en línea»", () => {
       expect(JSON.stringify(CATALOGO_DE_TEXTOS[clave]), clave).toMatch(
         /"decision":"DEC-CAT-01[789]"/,
       );
-    });
     }
     for (const red of ["instagram", "whatsapp", "ubicacion", "facebook"] as const) {
       const clave = `vidriera.libro.red_${red}` as const;
