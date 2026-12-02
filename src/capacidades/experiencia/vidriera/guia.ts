@@ -1,5 +1,11 @@
 import type { ProductoPublicado } from "../../../puertos/vidriera-publica";
-import type { VistaDeGrupoDeGuia, VistaDeGuia } from "./vista";
+
+export type VistaDeOpcionDeGuia = Readonly<{ nombre: string; descripcion: string }>;
+export type VistaDeGrupoDeGuia = Readonly<{
+  titulo: string;
+  opciones: readonly VistaDeOpcionDeGuia[];
+}>;
+export type VistaDeGuia = Readonly<{ grupos: readonly VistaDeGrupoDeGuia[] }>;
 
 const ORDEN = new Intl.Collator("es-AR");
 

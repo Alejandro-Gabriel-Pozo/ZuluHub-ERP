@@ -11,9 +11,12 @@ import { modeloEfectivo, type ModeloDeVidriera } from "./modelos";
 import { rutaDelLogoServido } from "./logo-publico";
 import { temaDeLaCarta, type TemaDeLaCarta } from "./tema-de-la-carta";
 import { LARGO_MAXIMO_DEL_NOMBRE_DE_ELECCION } from "../../../primitivas/texto/nombre-de-eleccion";
-import { guiaDeLaCarta } from "./guia";
+import { guiaDeLaCarta, type VistaDeGuia } from "./guia";
+
 import { unirConO } from "./unir-con-o";
 import { listaDePreciosDelProducto, type GrupoDePrecios, type ListaDePrecios } from "./precios";
+
+export type { VistaDeGrupoDeGuia, VistaDeGuia, VistaDeOpcionDeGuia } from "./guia";
 
 /**
  * Lo que la pantalla de la carta recibe, ya resuelto (C-2): precios en texto es-AR, direcciones sin ids
@@ -37,13 +40,6 @@ export type VistaDeGrupo = Readonly<{ titulo: string; opciones: readonly VistaDe
  * La guía de opciones de la carta (dueño, 02/12/2026): UNA por empresa, de solo lectura. Llega ya armada: solo las opciones con descripción, sin repetir una opción compartida entre platos,
  * agrupadas por el título del grupo y en orden alfabético. La pantalla no ordena ni decide qué entra. Sin guía (`grupos` vacío) no hay enlace ni fila de índice.
  */
-export type VistaDeOpcionDeGuia = Readonly<{ nombre: string; descripcion: string }>;
-export type VistaDeGrupoDeGuia = Readonly<{
-  titulo: string;
-  opciones: readonly VistaDeOpcionDeGuia[];
-}>;
-export type VistaDeGuia = Readonly<{ grupos: readonly VistaDeGrupoDeGuia[] }>;
-
 export type VistaDeTamano = Readonly<{ nombre: string; precio: string }>;
 
 export type VistaDeProducto = Readonly<{
