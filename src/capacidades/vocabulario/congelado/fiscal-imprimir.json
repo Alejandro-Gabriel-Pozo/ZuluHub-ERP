@@ -55,9 +55,7 @@
   },
   "fiscal.pantalla.imprimir_neto_gravado": {
     "porDefecto": "Neto gravado {alicuota} %",
-    "marcadores": [
-      "alicuota"
-    ],
+    "marcadores": ["alicuota"],
     "usos": [
       {
         "como": "FUNCION",
@@ -102,10 +100,7 @@
   },
   "fiscal.pantalla.imprimir_hoja": {
     "porDefecto": "Hoja {k} de {n}",
-    "marcadores": [
-      "k",
-      "n"
-    ],
+    "marcadores": ["k", "n"],
     "usos": [
       {
         "como": "FUNCION",

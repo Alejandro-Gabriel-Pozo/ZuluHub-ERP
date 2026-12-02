@@ -1,18 +1,14 @@
 {
   "portal.titulo": {
     "porDefecto": "Portal",
-    "usos": [
-      "DE_FICHA"
-    ],
+    "usos": ["DE_FICHA"],
     "fuente": {
       "decision": "DEC-CAT-008"
     }
   },
   "portal.aspecto": {
     "porDefecto": "Aspecto",
-    "usos": [
-      "DE_FICHA"
-    ],
+    "usos": ["DE_FICHA"],
     "fuente": {
       "decision": "DEC-CAT-008"
     }
@@ -103,9 +99,7 @@
   },
   "portal.mostrar": {
     "porDefecto": "Volver a mostrar",
-    "usos": [
-      "DE_FICHA"
-    ],
+    "usos": ["DE_FICHA"],
     "fuente": {
       "decision": "DEC-CAT-008"
     }
@@ -172,18 +166,14 @@
   },
   "portal.vista_previa": {
     "porDefecto": "Vista previa",
-    "usos": [
-      "DE_FICHA"
-    ],
+    "usos": ["DE_FICHA"],
     "fuente": {
       "decision": "DEC-CAT-008"
     }
   },
   "portal.ver_la_carta": {
     "porDefecto": "Ver la carta de {nombre}",
-    "marcadores": [
-      "nombre"
-    ],
+    "marcadores": ["nombre"],
     "usos": [
       {
         "como": "FUNCION",
@@ -242,16 +232,12 @@
   },
   "vidriera.buscar.resultados": {
     "porDefecto": "{cantidad} resultados",
-    "marcadores": [
-      "cantidad"
-    ]
+    "marcadores": ["cantidad"]
   },
   "vidriera.buscar.sin_resultados": {
     "porDefecto": "No hay nada que diga «{texto}».",
     "largoMaximo": 120,
-    "marcadores": [
-      "texto"
-    ]
+    "marcadores": ["texto"]
   },
   "vidriera.buscar.limpiar": {
     "porDefecto": "Limpiar búsqueda"
@@ -292,9 +278,7 @@
   },
   "vidriera.producto.con_a_eleccion": {
     "porDefecto": "Con {grupo} a elección",
-    "marcadores": [
-      "grupo"
-    ],
+    "marcadores": ["grupo"],
     "usos": [
       {
         "como": "FUNCION",
@@ -355,10 +339,7 @@
   },
   "vidriera.libro.seccion_n_de_m": {
     "porDefecto": "Sección {n} de {m}",
-    "marcadores": [
-      "n",
-      "m"
-    ],
+    "marcadores": ["n", "m"],
     "usos": [
       {
         "como": "FUNCION",

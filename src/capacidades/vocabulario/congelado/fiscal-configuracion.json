@@ -118,9 +118,7 @@
   },
   "fiscal.pantalla.config_pv_titulo_con_numero": {
     "porDefecto": "Punto de venta {numero}",
-    "marcadores": [
-      "numero"
-    ]
+    "marcadores": ["numero"]
   },
   "fiscal.pantalla.config_df_guardar_borrador": {
     "porDefecto": "Guardar borrador"

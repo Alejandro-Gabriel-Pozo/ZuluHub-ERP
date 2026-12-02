@@ -258,9 +258,7 @@
   },
   "compras.reemplazo.motivo_por_defecto": {
     "porDefecto": "Reemplazada por la factura {numero}",
-    "marcadores": [
-      "numero"
-    ],
+    "marcadores": ["numero"],
     "usos": [
       {
         "como": "FUNCION",

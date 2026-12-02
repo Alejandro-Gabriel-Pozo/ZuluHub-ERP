@@ -85,9 +85,7 @@
   },
   "produccion.elaborado.tiene_stock_propio": {
     "porDefecto": "Tiene stock propio: {existencia}",
-    "marcadores": [
-      "existencia"
-    ]
+    "marcadores": ["existencia"]
   },
   "produccion.elaborado.no_tiene_stock_propio": {
     "porDefecto": "No tiene stock propio: descuenta sus ingredientes."
@@ -127,10 +125,7 @@
   },
   "produccion.cierre.esperado_obtenido": {
     "porDefecto": "Esperado {esperado} · obtenido {obtenido}",
-    "marcadores": [
-      "esperado",
-      "obtenido"
-    ]
+    "marcadores": ["esperado", "obtenido"]
   },
   "produccion.accion.sin_conexion": {
     "porDefecto": "No se puede enviar sin conexión."
@@ -247,9 +242,7 @@
   },
   "receta.edicion.guardar_como_version": {
     "porDefecto": "Guardar como versión {numero}",
-    "marcadores": [
-      "numero"
-    ]
+    "marcadores": ["numero"]
   },
   "receta.edicion.versiones": {
     "porDefecto": "Versiones"

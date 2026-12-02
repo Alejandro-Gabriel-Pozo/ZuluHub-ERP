@@ -78,9 +78,7 @@
   },
   "usuarios.invitacion.vence_el": {
     "porDefecto": "Vence el {fecha}",
-    "marcadores": [
-      "fecha"
-    ],
+    "marcadores": ["fecha"],
     "usos": [
       {
         "como": "FUNCION",
@@ -99,9 +97,7 @@
   },
   "usuarios.desactivar.titulo": {
     "porDefecto": "¿Desactivar a {email}?",
-    "marcadores": [
-      "email"
-    ],
+    "marcadores": ["email"],
     "usos": [
       {
         "como": "FUNCION",

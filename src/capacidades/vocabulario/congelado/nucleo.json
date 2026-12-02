@@ -34,9 +34,7 @@
   "error.limite_del_plan": {
     "porDefecto": "El plan de la empresa llegó a su límite: {limite}.",
     "largoMaximo": 160,
-    "marcadores": [
-      "limite"
-    ]
+    "marcadores": ["limite"]
   },
   "error.funcion_no_incluida": {
     "porDefecto": "Esta función no está incluida en el plan de la empresa.",
@@ -90,8 +88,6 @@
   },
   "error.referencia": {
     "porDefecto": "Referencia: {referencia}",
-    "marcadores": [
-      "referencia"
-    ]
+    "marcadores": ["referencia"]
   }
 }
