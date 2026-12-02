@@ -20,6 +20,14 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
  *     servidor va a rechazar (Interfaz sobria). Decide el servidor al guardar. Revertirlo es una línea por campo.
  *  2. La descripción es un campo de UNA línea, no una caja de dos renglones: el texto de la ficha es de una línea (la primitiva la rechaza con saltos de línea) y el navegador ya impide escribirlos.
  *  3. El contador «12 / 120» sale del largo de la primitiva (una regla, un lugar) y no es un texto del catálogo: son dos números.
+ *
+ * FUERA DE ALCANCE (no hecho a propósito; lo aprobado es la maqueta v3, sus cuatro supuestos y sus textos nuevos):
+ *  - Una pantalla aparte para ver o administrar todas las fichas de la empresa (supuesto 1 de la maqueta).
+ *  - «Lleva receta» en la lista de opciones (supuesto 4): solo se ve al editar el grupo.
+ *  - Guía o descripciones en la variante (medida): no se ofrecen.
+ *  - Alérgenos, fotos u otros datos de la ficha: sin datos confirmados no se agrega nada (DEC-CAT-021).
+ *  - La pantalla de «Qué consume»: no se toca (sigue con su ficha pendiente).
+ *  - Apagar los campos cuando falta el permiso: no se cambia el resto del formulario (diferencia 1).
  */
 
 type FuenteDeTexto = Readonly<{ decidio: string; donde: string }>;
