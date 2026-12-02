@@ -63,6 +63,13 @@ export function usuarioFirmado(usuario: UsuarioAuthId): string {
 
 export type ClaveDeContexto = Readonly<{ kid: number; secreto: Buffer }>;
 
+/**
+ * El único rol de sesión distinto de los cuatro de siempre que se puede firmar: el login EFÍMERO de la carga de la carta de un cliente (`cargar-carta-de-cliente.yml`), miembro de `pedernal_app`,
+ * creado y borrado dentro de la corrida. La base exige `u` = `session_user` (`contexto_firmado()`), así que ese login firma con SU nombre; el prefijo fijo y los 16 dígitos hexadecimales al azar
+ * son la lista de lo permitido (nada más pasa). Una sola definición: el adaptador que lo crea y el que firma salen de acá.
+ */
+export const FORMA_DEL_ROL_DE_CARGA = /^carga_tmp_[0-9a-f]{16}$/;
+
 export type RolDeContexto =
   "pedernal_app" | "pedernal_grupo" | "pedernal_trabajos" | "pedernal_plataforma";
 
@@ -210,11 +217,21 @@ export function firmarContexto(
   clave: ClaveDeContexto,
   contexto: Contexto,
   ahoraEnSegundos: number,
+  /** Solo para la carga de la carta: el login efímero con el que entra la sesión (ver `FORMA_DEL_ROL_DE_CARGA`). Solo con la puerta operativa. */
+  rolDeSesion?: string,
 ): string {
+  if (rolDeSesion !== undefined) {
+    if (!FORMA_DEL_ROL_DE_CARGA.test(rolDeSesion) || contexto.tipo !== "OPERATIVO") {
+      throw new RangeError(
+        "rol de sesión no permitido: solo el login efímero de la carga, en la puerta operativa",
+      );
+    }
+  }
   if (contexto.tipo === "INVITACION" && !/^[0-9a-f]{64}$/.test(contexto.tokenHash)) {
     throw new RangeError("tokenHash debe ser un sha256 en hexadecimal minúsculo (64 caracteres)");
   }
-  return firmarCarga(clave, cargaDe(contexto, ahoraEnSegundos + VIGENCIA_DEL_CONTEXTO_EN_S));
+  const carga = cargaDe(contexto, ahoraEnSegundos + VIGENCIA_DEL_CONTEXTO_EN_S);
+  return firmarCarga(clave, rolDeSesion === undefined ? carga : { ...carga, u: rolDeSesion });
 }
 
 /**

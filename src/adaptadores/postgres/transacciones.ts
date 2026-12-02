@@ -8,7 +8,7 @@ import type {
 } from "../../puertos/transacciones";
 import { err, type Resultado } from "../../primitivas/resultado/resultado";
 import type { LecturasCompartidas } from "../../puertos/transacciones";
-import { firmarContexto, type ClaveDeContexto } from "./contexto-firmado";
+import { FORMA_DEL_ROL_DE_CARGA, firmarContexto, type ClaveDeContexto } from "./contexto-firmado";
 import {
   ErrorDeConfiguracion,
   esConexionCortada,
@@ -58,6 +58,11 @@ export type ConfiguracionDeTransacciones<Tx> = Readonly<{
    */
   armarDeLectura?: (db: Kysely<SinTablas>, contexto: Contexto) => Tx;
   maximoDeConexiones?: number;
+  /**
+   * Solo la carga de la carta de un cliente: el login efímero (`carga_tmp_<hex>`) con el que entra la puerta operativa; el contexto se firma con ESE nombre (la base exige `u` = `session_user`).
+   * Cualquier otro valor falla al armar. Por omisión, el rol de cada puerta.
+   */
+  rolDeSesion?: string;
   /** Cuánto espera un pedido por una conexión libre (por omisión, `PLAZO_PARA_CONSEGUIR_CONEXION_EN_MS`). Lo fija el primero que arma el pozo. */
   plazoParaConseguirConexionEnMs?: number;
   /**
@@ -107,6 +112,13 @@ export function crearTransacciones<Tx>(
   ) {
     throw new ErrorDeConfiguracion("falta la clave de contexto (de 32 bytes o más)");
   }
+  if (
+    configuracion.rolDeSesion !== undefined &&
+    !FORMA_DEL_ROL_DE_CARGA.test(configuracion.rolDeSesion)
+  ) {
+    throw new ErrorDeConfiguracion("el rol de sesión no es el login efímero de la carga");
+  }
+  const rolDeSesion = configuracion.rolDeSesion;
   // Una conexión por CADENA (es decir, por rol de base), no por puerta: las puertas que entran con el mismo rol comparten pozo.
   const conexiones = new Map<string, Kysely<SinTablas>>();
 
@@ -156,7 +168,12 @@ export function crearTransacciones<Tx>(
       return await transaccion.execute(async (trx) => {
         // Se firma en cada intento, con el reloj real del servidor (no `contexto.ahora`: ese es un
         // dato de negocio). El token fijado vale solo dentro de esta transacción.
-        const token = firmarContexto(clave, opciones.contexto, Math.floor(Date.now() / 1000));
+        const token = firmarContexto(
+          clave,
+          opciones.contexto,
+          Math.floor(Date.now() / 1000),
+          rolDeSesion,
+        );
         await sql`select set_config('app.ctx', ${token}, true)`.execute(trx);
         const resultado = await trabajo(
           (opciones.soloLectura === true
@@ -226,7 +243,12 @@ export function crearTransacciones<Tx>(
         .setAccessMode("read only")
         .execute();
       try {
-        const token = firmarContexto(clave, unidad.contexto, Math.floor(Date.now() / 1000));
+        const token = firmarContexto(
+          clave,
+          unidad.contexto,
+          Math.floor(Date.now() / 1000),
+          rolDeSesion,
+        );
         await sql`select set_config('app.ctx', ${token}, true)`.execute(trx);
         return {
           trx,
