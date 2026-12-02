@@ -26,7 +26,6 @@ const cuenta = (conRenglon: boolean, conContacto = false, conUsuarios = false) =
         rol: "GERENTE",
         estadoEfectivo: "OPERA",
       }}
-      sucursales={[]}
       {...(conRenglon
         ? { configuracionFiscal: { texto: "Configuración fiscal", href: "/configuracion-fiscal" } }
         : {})}
