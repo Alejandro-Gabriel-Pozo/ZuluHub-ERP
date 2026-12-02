@@ -67,10 +67,17 @@ export type FichaDeReceta = Readonly<{
   costos?: CostosDeFicha | undefined;
 }>;
 
+/** Lo que lleva un ingrediente en una de las dos versiones comparadas: el bruto (texto decimal), su unidad y la merma (porcentaje, texto decimal). */
+export type LadoDeUnCambio = Readonly<{ bruto: string; unidadId: string; merma: string }>;
+
 export type CambioDeComponente = Readonly<{
   productoId: string;
   nombre: string;
   tipo: "AGREGADO" | "QUITADO" | "CAMBIADO";
+  /** Cómo estaba en la versión `desde`; `null` si no estaba (AGREGADO). */
+  antes: LadoDeUnCambio | null;
+  /** Cómo está en la versión `hasta`; `null` si ya no está (QUITADO). */
+  ahora: LadoDeUnCambio | null;
 }>;
 
 export type ComparacionDeVersiones = Readonly<{
@@ -366,6 +373,10 @@ export async function comparacionDeVersiones(
   const porClave = new Map(
     [...resueltosDesde, ...resueltosHasta].map((r) => [r.clave, r] as const),
   );
+  const deLaVersionDesde = new Map(resueltosDesde.map((r) => [r.clave, r] as const));
+  const deLaVersionHasta = new Map(resueltosHasta.map((r) => [r.clave, r] as const));
+  const ladoDe = (r: Resuelto | undefined): LadoDeUnCambio | null =>
+    r === undefined ? null : { bruto: r.cantidad, unidadId: r.unidadId, merma: r.perdida };
   const cambios = compararVersionesDeReceta(
     paraComparar(resueltosDesde),
     paraComparar(resueltosHasta),
@@ -375,6 +386,8 @@ export async function comparacionDeVersiones(
       productoId: r?.productoId ?? cambio.clave,
       nombre: r?.nombre ?? "",
       tipo: cambio.tipo,
+      antes: ladoDe(deLaVersionDesde.get(cambio.clave)),
+      ahora: ladoDe(deLaVersionHasta.get(cambio.clave)),
     };
   });
   const base = { productoId: desde.productoId, desde: desde.numero, hasta: hasta.numero, cambios };

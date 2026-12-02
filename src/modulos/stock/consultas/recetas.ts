@@ -23,6 +23,7 @@ export type {
   CostosDeFicha,
   FichaDeCocina,
   FichaDeReceta,
+  LadoDeUnCambio,
   LineaDeCocina,
   LineaDeFicha,
   VersionDeReceta,
