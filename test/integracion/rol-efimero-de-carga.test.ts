@@ -135,6 +135,22 @@ describe.skipIf(base === null)("rol efímero de la carga contra una base real", 
     expect(await conContexto(cadena, firmar(empresaA), ids)).toEqual([]);
   });
 
+  it("el token de un login efímero no sirve en la sesión de OTRO login efímero ni vence distinto que cualquier contexto", async () => {
+    const uno = await abrir();
+    const dos = await abrir();
+    expect(await conContexto(dos.cadena, firmar(empresaA, uno.rol), ids)).toEqual([]);
+    expect(await conContexto(uno.cadena, firmar(empresaA, uno.rol), ids)).toEqual([productoA]);
+    // Vencido (firmado hace más que la vigencia): no ve nada, como cualquier contexto.
+    if (base === null) return;
+    const viejo = firmarContexto(
+      base.clave,
+      comoEmpresa(empresaId(empresaA), personaId(persona)),
+      Math.floor(Date.now() / 1000) - 3600,
+      uno.rol,
+    );
+    expect(await conContexto(uno.cadena, viejo, ids)).toEqual([]);
+  });
+
   it("sin contexto no ve nada", async () => {
     const { cadena } = await abrir();
     expect(await conContexto(cadena, "", ids)).toEqual([]);

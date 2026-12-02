@@ -69,6 +69,8 @@ export type EntradaDeLaCorrida = Readonly<{
 /** El archivo de la carta es EXACTAMENTE `scripts/clientes/<codigo>-carta.json` del cliente pedido: ninguna otra ruta. */
 const rutaDeLaCarta = (codigo: string): string => `scripts/clientes/${codigo}-carta.json`;
 export const BANDERA_INCLUIR_PROPUESTAS = "--incluir-propuestas";
+/** `--empresa=<8 hex>`: el prefijo del id de la empresa que el dueño escribió en la frase. Obligatorio en `aplicar`: la carga solo escribe si coincide con la empresa de la base. */
+const FORMA_DE_LA_BANDERA_DE_EMPRESA = /^--empresa=([0-9a-f]{8})$/;
 
 const MENSAJE_DE_IDENTIDAD: Readonly<Record<ProblemaDeIdentidad, string>> = {
   SIN_EMPRESA: "la base no tiene ninguna empresa",
@@ -116,14 +118,21 @@ export async function ejecutarCargaDeCarta(entrada: EntradaDeLaCorrida): Promise
   const [cliente, modo, archivo, ...banderas] = entrada.argumentos;
   const codigo = codigoDelCliente(cliente);
   const incluirPropuestas = banderas.includes(BANDERA_INCLUIR_PROPUESTAS);
+  const prefijoDeEmpresa = banderas
+    .map((b) => FORMA_DE_LA_BANDERA_DE_EMPRESA.exec(b)?.[1])
+    .find((p) => p !== undefined);
   if (
     codigo === null ||
     (modo !== "ver" && modo !== "aplicar") ||
     archivo === undefined ||
-    banderas.some((b) => b !== BANDERA_INCLUIR_PROPUESTAS)
+    banderas.some(
+      (b) => b !== BANDERA_INCLUIR_PROPUESTAS && !FORMA_DE_LA_BANDERA_DE_EMPRESA.test(b),
+    ) ||
+    banderas.filter((b) => FORMA_DE_LA_BANDERA_DE_EMPRESA.test(b)).length > 1 ||
+    (modo === "aplicar" && prefijoDeEmpresa === undefined)
   ) {
     error(
-      "ERROR: uso: carta:cargar <cliente de la lista cerrada> <ver|aplicar> <scripts/clientes/<codigo>-carta.json>. No se hizo nada.",
+      "ERROR: uso: carta:cargar <cliente de la lista cerrada> <ver|aplicar> <scripts/clientes/<codigo>-carta.json> [--empresa=<8 dígitos hexadecimales>, obligatorio en «aplicar»]. No se hizo nada.",
     );
     return 2;
   }
@@ -197,6 +206,12 @@ export async function ejecutarCargaDeCarta(entrada: EntradaDeLaCorrida): Promise
     );
     return 1;
   }
+  if (modo === "aplicar" && !identidad.empresaId.startsWith(prefijoDeEmpresa ?? "-")) {
+    error(
+      `ERROR: la empresa de la base empieza con ${identidad.empresaId.slice(0, 8)}, no con ${prefijoDeEmpresa ?? ""}: la frase de confirmación no es la de esta base. No se hizo nada.`,
+    );
+    return 1;
+  }
   const secreto = claveCruda.split(":")[1];
   tapados.push(claveCruda, secreto);
   if (entorno["GITHUB_ACTIONS"] === "true") {
@@ -204,7 +219,7 @@ export async function ejecutarCargaDeCarta(entrada: EntradaDeLaCorrida): Promise
     if (secreto !== undefined) entrada.comando(`::add-mask::${secreto}`);
   }
   info(
-    `Empresa y persona: ${String(identidad.sucursales.length)} sucursal(es) (la carga es de la EMPRESA: las sucursales la ven por defecto: ${identidad.sucursales.map((s) => s.nombre).join(", ")}). Firma el contexto un ${identidad.persona.rol} con usuario vinculado.`,
+    `Empresa y persona: ${String(identidad.sucursales.length)} sucursal(es) (la carga es de la EMPRESA: las sucursales la ven por defecto: ${identidad.sucursales.map((s) => s.nombre).join(", ")}). Firma el contexto un ${identidad.persona.rol} con usuario vinculado (persona ${identidad.persona.id}) · commit ${(entorno["GITHUB_SHA"] ?? "(local)").slice(0, 12)} · empresa ${identidad.empresaId.slice(0, 8)}. Para aplicar, la frase termina con ese prefijo de empresa.`,
   );
 
   // ---- 3 y 4. el login efímero, la carga, y el cierre SIEMPRE ----

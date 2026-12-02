@@ -222,4 +222,26 @@ describe("rol-efimero-de-carga.ts: la lista exacta de DDL", () => {
       .sort();
     expect(conDdl).toEqual([RUTA].sort());
   });
+
+  it("solo el comando de la carga puede pasar `rolDeSesion`: ni la web, ni un caso de uso, ni una puerta pública (lista exacta de archivos)", () => {
+    const archivos = [
+      ...globSync("src/**/*.{ts,tsx}", { cwd: RAIZ }),
+      ...globSync("scripts/**/*.ts", { cwd: RAIZ }),
+      ...globSync("apps/**/*.{ts,tsx}", {
+        cwd: RAIZ,
+        exclude: (n) => n === "node_modules" || n === ".next",
+      }),
+    ].filter((a) => !/\.test\.tsx?$/.test(a));
+    const quienes = archivos
+      .filter((a) => /rolDeSesion/.test(sinComentarios(readFileSync(join(RAIZ, a), "utf8"))))
+      .sort();
+    expect(quienes).toEqual(
+      [
+        "scripts/puertos-de-la-carga-de-carta.ts",
+        "src/adaptadores/postgres/contexto-firmado.ts",
+        "src/adaptadores/postgres/transacciones.ts",
+        "src/composicion/conexiones.ts",
+      ].sort(),
+    );
+  });
 });

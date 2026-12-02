@@ -1,5 +1,5 @@
 import { createHmac } from "node:crypto";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   adminPlataformaId,
   empresaId,
@@ -19,6 +19,7 @@ import {
   PEDERNAL_CLAVE_CONTEXTO,
   actorFirmado,
   firmarCarga,
+  firmarAhora,
   firmarContexto,
   leerClaveDeContexto,
   rolDeContexto,
@@ -601,6 +602,18 @@ describe("firmarContexto con el rol de sesión de la carga de la carta", () => {
     const sesion: Contexto = { tipo: "SESION", usuarioAuth: usuarioAuthId(USUARIO), ahora: AHORA };
     for (const otro of [trabajos, grupo, sesion]) {
       expect(() => firmarContexto(CLAVE, otro, AHORA_EN_S, ROL)).toThrow(RangeError);
+    }
+  });
+
+  it("firmarAhora sin rol de sesión firma lo mismo que firmarContexto con el reloj real (el camino de siempre no cambia)", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-02T12:00:00Z"));
+    try {
+      const ahora = Math.floor(Date.now() / 1000);
+      expect(firmarAhora(CLAVE, operativo)).toBe(firmarContexto(CLAVE, operativo, ahora));
+      expect(firmarAhora(CLAVE, operativo, ROL)).toBe(firmarContexto(CLAVE, operativo, ahora, ROL));
+    } finally {
+      vi.useRealTimers();
     }
   });
 

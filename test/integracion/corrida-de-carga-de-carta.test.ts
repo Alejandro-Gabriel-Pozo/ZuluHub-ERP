@@ -62,6 +62,7 @@ describe.skipIf(base === null)("corrida de la carga de la carta, de punta a punt
     const correr = (
       modo: "ver" | "aplicar",
       extra: {
+        banderas?: string[];
         archivo?: string;
         contenido?: string;
         puertos?: PuertosDeLaCarga;
@@ -69,7 +70,12 @@ describe.skipIf(base === null)("corrida de la carga de la carta, de punta a punt
       } = {},
     ) =>
       ejecutarCargaDeCarta({
-        argumentos: ["cliente-hdn", modo, extra.archivo ?? RUTA],
+        argumentos: [
+          "cliente-hdn",
+          modo,
+          extra.archivo ?? RUTA,
+          ...(extra.banderas ?? (modo === "aplicar" ? [`--empresa=${e.empresa.slice(0, 8)}`] : [])),
+        ],
         entorno: {
           PEDERNAL_DB_MIGRACIONES: propia.base.dueno,
           PEDERNAL_HOST_DE_LA_BASE: new URL(propia.base.dueno).hostname,
@@ -270,5 +276,26 @@ describe.skipIf(base === null)("corrida de la carga de la carta, de punta a punt
     expect(todo).not.toContain(new URL(m.cadena).password || "contraseña-vacía-imposible");
     expect(todo).not.toContain(clave ?? "sin-clave");
     expect(todo).not.toContain((clave ?? ":").split(":")[1] ?? "sin-secreto");
+  });
+
+  it("`aplicar` sin el prefijo de la empresa sale con 2; con uno que no es el de la base, con 1: no abre ningún login ni escribe nada", async () => {
+    const m = await montar();
+    expect(await m.correr("aplicar", { banderas: [] })).toBe(2);
+    expect(await m.correr("aplicar", { banderas: ["--empresa=zzzzzzzz"] })).toBe(2);
+    expect(await m.correr("aplicar", { banderas: ["--empresa=00000000"] })).toBe(1);
+    expect(m.errores.join("\n")).toContain("la frase de confirmación no es la de esta base");
+    expect(await m.contar("producto")).toBe(0);
+    expect(await m.rolesTemporales()).toBe("0");
+    expect(m.lineas.join("\n")).not.toContain("Login efímero abierto");
+  });
+
+  it("el informe dice qué persona firmó, el commit, el id de la corrida y el prefijo de empresa que hay que escribir", async () => {
+    const m = await montar();
+    expect(await m.correr("ver", { entorno: { GITHUB_SHA: "0123456789abcdef0123" } })).toBe(0);
+    const texto = m.lineas.join("\n");
+    expect(texto).toMatch(/persona [0-9a-f-]{36}/);
+    expect(texto).toContain("commit 0123456789ab");
+    expect(texto).toContain(`empresa ${m.empresa.slice(0, 8)}`);
+    expect(texto).toContain("corrida de GitHub 123456");
   });
 });

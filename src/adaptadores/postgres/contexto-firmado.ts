@@ -310,3 +310,12 @@ export async function leerClaveDeContextoVigente(urlDueno: string): Promise<stri
     await cliente.end();
   }
 }
+
+/** Firma con el reloj real del servidor (lo que hace cada transacción); `rolDeSesion` solo para la carga de la carta (ver `firmarContexto`). */
+export function firmarAhora(
+  clave: ClaveDeContexto,
+  contexto: Contexto,
+  rolDeSesion?: string,
+): string {
+  return firmarContexto(clave, contexto, Math.floor(Date.now() / 1000), rolDeSesion);
+}

@@ -31,7 +31,7 @@ on:
           - ver
           - aplicar
       confirmacion:
-        description: "Solo para «aplicar»: escribir CARGAR CARTA CLIENTE-HDN"
+        description: "Solo para «aplicar»: escribir CARGAR CARTA CLIENTE-HDN seguido de un espacio y los 8 primeros dígitos del id de la empresa (el modo «ver» los muestra)"
         type: string
         required: false
         default: ""
@@ -53,6 +53,7 @@ jobs:
     outputs:
       ambiente: ${{ steps.validar.outputs.ambiente }}
       modo: ${{ steps.validar.outputs.modo }}
+      empresa: ${{ steps.validar.outputs.empresa }}
     steps:
       - id: validar
         run: |
@@ -69,10 +70,13 @@ jobs:
           case "$MODO" in
             ver) ;;
             aplicar)
-              if [ "$CONFIRMACION" != "$esperado" ]; then
-                echo "::error::Para aplicar en $AMBIENTE hay que escribir exactamente «$esperado» en el campo de confirmación."
+              # La frase lleva el prefijo del id de la empresa: el comando lo compara con la empresa de la base antes de escribir.
+              prefijo="${CONFIRMACION##* }"
+              if [ "${CONFIRMACION% *}" != "$esperado" ] || ! printf '%s' "$prefijo" | grep -Eq '^[0-9a-f]{8}$'; then
+                echo "::error::Para aplicar en $AMBIENTE hay que escribir «$esperado» seguido de un espacio y los 8 primeros dígitos del id de la empresa (el modo «ver» los muestra)."
                 exit 1
               fi
+              echo "empresa=$prefijo" >> "$GITHUB_OUTPUT"
               ;;
             *) echo "::error::Modo no permitido (ver o aplicar)."; exit 1 ;;
           esac
@@ -133,9 +137,10 @@ jobs:
 
       - name: Cargar la carta (el login efímero se abre y se borra adentro; sin mostrar secretos ni datos personales)
         # Un solo paso: abrir el login, cargar y borrarlo es una sola corrida del comando (el borrado corre aunque la carga falle). Si el proceso muriera, el login vence solo a los 30 minutos y la próxima corrida lo limpia.
-        run: npm run carta:cargar -- "$AMBIENTE" "$MODO" "scripts/clientes/${AMBIENTE#cliente-}-carta.json"
+        run: npm run carta:cargar -- "$AMBIENTE" "$MODO" "scripts/clientes/${AMBIENTE#cliente-}-carta.json" ${EMPRESA:+"--empresa=$EMPRESA"}
         env:
           AMBIENTE: ${{ needs.validar.outputs.ambiente }}
           MODO: ${{ needs.validar.outputs.modo }}
+          EMPRESA: ${{ needs.validar.outputs.empresa }}
           PEDERNAL_DB_MIGRACIONES: ${{ secrets.PEDERNAL_DB_DUENO_DIRECTA }}
           PEDERNAL_HOST_DE_LA_BASE: ${{ vars.PEDERNAL_HOST_DE_LA_BASE }}

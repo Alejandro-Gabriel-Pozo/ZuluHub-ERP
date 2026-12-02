@@ -95,7 +95,8 @@ function problemasDeLaCarga(texto: string): string[] {
   exigir("solo-desde-main", /"\$REF" != "refs\/heads\/main"/.test(texto));
   exigir(
     "aplicar-exige-la-frase-del-cliente",
-    /aplicar\)\n\s+if \[ "\$CONFIRMACION" != "\$esperado" \]/.test(texto) &&
+    /aplicar\)[\s\S]*?if \[ "\$\{CONFIRMACION% \*\}" != "\$esperado" \]/.test(texto) &&
+      /grep -Eq '\^\[0-9a-f\]\{8\}\$'/.test(texto) &&
       clientes.every((c) => texto.includes(`${c}) esperado="CARGAR CARTA ${c.toUpperCase()}"`)),
   );
   exigir(
@@ -146,7 +147,7 @@ function problemasDeLaCarga(texto: string): string[] {
   exigir(
     "un-solo-paso-de-carga-con-el-archivo-del-cliente",
     conCarga.length === 1 &&
-      /npm run carta:cargar -- "\$AMBIENTE" "\$MODO" "scripts\/clientes\/\$\{AMBIENTE#cliente-\}-carta\.json"/.test(
+      /npm run carta:cargar -- "\$AMBIENTE" "\$MODO" "scripts\/clientes\/\$\{AMBIENTE#cliente-\}-carta\.json" \$\{EMPRESA:\+"--empresa=\$EMPRESA"\}/.test(
         conCarga[0]?.texto ?? "",
       ),
   );
@@ -200,7 +201,11 @@ const VIOLACIONES: Array<[string, (t: string) => string]> = [
   ["solo-desde-main", (t) => t.replace('"$REF" != "refs/heads/main"', '"$REF" != "refs/heads/x"')],
   [
     "aplicar-exige-la-frase-del-cliente",
-    (t) => t.replace('if [ "$CONFIRMACION" != "$esperado" ]', 'if [ -z "$CONFIRMACION" ]'),
+    (t) => t.replace('if [ "${CONFIRMACION% *}" != "$esperado" ]', 'if [ -z "$CONFIRMACION" ]'),
+  ],
+  [
+    "aplicar-exige-la-frase-del-cliente",
+    (t) => t.replace("grep -Eq '^[0-9a-f]{8}$'", "grep -Eq '.*'"),
   ],
   [
     "aplicar-exige-la-frase-del-cliente",

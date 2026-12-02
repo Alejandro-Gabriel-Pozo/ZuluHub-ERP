@@ -227,7 +227,7 @@ export type Conexiones = Readonly<{
 }>;
 
 export type OpcionesDeConexiones = Readonly<{
-  /** Solo la carga de la carta de un cliente: el login efímero con el que entra la puerta de la aplicación (ver `FORMA_DEL_ROL_DE_CARGA`). */
+  /** Solo la carga de la carta: el login efímero con el que entra la puerta de la aplicación. */
   rolDeSesionDeLaApp?: string;
   /** De dónde se leen las variables; por defecto, el entorno del proceso. Se evalúa en cada armado. */
   fuente?: () => FuenteDeEntorno;
@@ -340,9 +340,7 @@ export function armarConexiones(opciones: OpcionesDeConexiones = {}): Conexiones
       crearTransacciones<TxDeApp>({
         urls: { OPERATIVO: valores.PEDERNAL_DB_APP },
         clave: leerClaveDeContexto(valores[PEDERNAL_CLAVE_CONTEXTO]),
-        ...(opciones.rolDeSesionDeLaApp === undefined
-          ? {}
-          : { rolDeSesion: opciones.rolDeSesionDeLaApp }),
+        rolDeSesion: opciones.rolDeSesionDeLaApp,
         armar: (db) =>
           armarTxDeEscritura(db, crearAutorizacionDePostgres(db.withTables<AutorizacionDb>())),
         // En lectura, los permisos se resuelven una vez por transacción (o por pedido, con `conLecturasCompartidas`); al escribir, la
