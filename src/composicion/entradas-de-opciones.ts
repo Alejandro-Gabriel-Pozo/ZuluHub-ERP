@@ -26,6 +26,12 @@ const FORMA_DE_UNA_OPCION = z.object({
   id: identificador.nullable(),
   nombre: texto,
   recargo: decimal,
+  /** La descripción de la opción (su ficha compartida, DEC-CAT-021): `null` o vacía = sin ficha; la valida el dominio. Ausente en la variante (no lleva descripciones). */
+  descripcion: texto.nullable().optional(),
+  /** La versión de la ficha que la pantalla vio; `null` si la opción no tenía ficha. */
+  fichaVersion: entero.nullable().optional(),
+  /** El estado deseado de la ficha ya existente; `null` si la opción no tenía ficha. */
+  fichaActiva: z.boolean().nullable().optional(),
 });
 
 const FORMA_DEL_PEDIDO_DE_GRUPO = z.object({
@@ -44,6 +50,8 @@ const FORMA_DEL_PEDIDO_DE_GRUPO = z.object({
   esObligatorio: z.boolean(),
   admiteVarias: z.boolean(),
   seMuestraEnCarta: z.boolean(),
+  /** Si el grupo entra en la guía de la carta (DEC-CAT-023); la variante no lo manda. */
+  apareceEnLaGuia: z.boolean().optional(),
   opciones: z.array(FORMA_DE_UNA_OPCION).max(MAXIMO_DE_OPCIONES_POR_PEDIDO),
 });
 
@@ -70,25 +78,37 @@ export function leerElPedidoDeCopia(crudo: unknown): Resultado<PedidoDeCopia, "P
   return forma.ok ? forma : err("PEDIDO_INVALIDO");
 }
 
-const CAMPO_DE_OPCION = /^opcion_(e\d{1,3}|n\d{1,3})_(nombre|recargo)$/;
+const CAMPO_DE_OPCION =
+  /^opcion_(e\d{1,3}|n\d{1,3})_(nombre|recargo|descripcion|fichaActiva|fichaVersion)$/;
+
+type CampoDeFila = "nombre" | "recargo" | "descripcion" | "fichaActiva" | "fichaVersion";
+
+/** La versión de la ficha viaja como texto de dígitos; lo que no lo es sale como `NaN` y el esquema lo rechaza (la forma, no un valor inventado). */
+const versionDeLaFicha = (valor: string | undefined): number | null =>
+  valor === undefined ? null : /^\d{1,10}$/.test(valor) ? Number(valor) : Number.NaN;
+
+/** `"on"` es activa y el texto vacío es desactivada (como una casilla); ausente o cualquier otra cosa es «no se sabe». */
+const estadoDeLaFicha = (valor: string | undefined): boolean | null =>
+  valor === "on" ? true : valor === "" ? false : null;
 
 /**
  * Las filas de opciones que mandó el formulario, en el orden en que aparecen (el del formulario). Una fila `e<i>` es la opción que la página ligó en la posición i de `idsLigados`;
  * una `e<i>` que no apunta a ninguna (más allá de lo ligado) no existe y se descarta, igual que todo campo cuyo nombre no tiene la forma pedida: lo que no se declara no se lee. Una fila
  * sin recargo trae el texto vacío (lo rechaza el dominio); una fila repetida conserva el primer valor de cada campo. Una fila cuyo nombre queda vacío tras recortar NO es una opción
  * (como en la maqueta, que no guarda las filas sin nombre): se descarta. Si era una opción guardada, al no figurar el caso de uso la desactiva (nada se borra); si no queda ninguna, el
- * dominio rechaza el grupo sin opciones.
+ * dominio rechaza el grupo sin opciones. De la ficha de la opción (DEC-CAT-021) se leen, SOLO si el formulario las mandó, `descripcion` (texto), `fichaVersion` (dígitos; otra cosa sale `NaN` y el
+ * esquema la rechaza) y `fichaActiva` (`"on"` = activa, vacío = desactivada).
  */
 export function leerLasFilasDeOpciones(
   campos: Iterable<readonly [string, unknown]>,
   idsLigados: readonly string[],
 ): readonly OpcionPedidaDeLaPantalla[] {
-  const filas = new Map<string, { nombre?: string; recargo?: string }>();
+  const filas = new Map<string, Partial<Record<CampoDeFila, string>>>();
   for (const [nombre, valor] of campos) {
     const partes = CAMPO_DE_OPCION.exec(nombre);
     if (partes === null || typeof valor !== "string") continue;
     const clave = partes[1] as string;
-    const campo = partes[2] as "nombre" | "recargo";
+    const campo = partes[2] as CampoDeFila;
     const fila = filas.get(clave) ?? {};
     fila[campo] ??= valor;
     filas.set(clave, fila);
@@ -100,7 +120,18 @@ export function leerLasFilasDeOpciones(
     if (id === undefined) continue;
     const nombre = fila.nombre ?? "";
     if (nombre.trim() === "") continue;
-    salida.push({ clave, id, nombre, recargo: fila.recargo ?? "" });
+    salida.push({
+      clave,
+      id,
+      nombre,
+      recargo: fila.recargo ?? "",
+      // Solo lo que el formulario mandó: la variante no manda descripciones y una opción sin ficha no manda ni versión ni estado.
+      ...(fila.descripcion === undefined ? {} : { descripcion: fila.descripcion }),
+      ...(fila.fichaVersion === undefined
+        ? {}
+        : { fichaVersion: versionDeLaFicha(fila.fichaVersion) }),
+      ...(fila.fichaActiva === undefined ? {} : { fichaActiva: estadoDeLaFicha(fila.fichaActiva) }),
+    });
   }
   return salida;
 }

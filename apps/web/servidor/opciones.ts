@@ -107,6 +107,8 @@ export async function guardarElGrupo(
       esObligatorio: marcada(datos, "esObligatorio"),
       admiteVarias: marcada(datos, "admiteVarias"),
       seMuestraEnCarta: !marcada(datos, "fueraDeLaCarta"),
+      // La variante no se ofrece en la guía (la casilla ni viaja): nunca se manda `true` desde ella. Lo decide el servidor al guardar.
+      apareceEnLaGuia: ligado.esVariante !== true && marcada(datos, "apareceEnLaGuia"),
       opciones: leerLasFilasDeOpciones(datos.entries(), ligado.idsDeOpciones),
     }),
   );

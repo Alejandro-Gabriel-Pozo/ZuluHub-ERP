@@ -340,3 +340,114 @@ describe("leerLasFilasDeOpciones", () => {
     expect(leerLasFilasDeOpciones([], IDS)).toEqual([]);
   });
 });
+
+describe("la ficha de la opción (DEC-CAT-021) y la guía (DEC-CAT-023)", () => {
+  const IDS = [ID, OTRO];
+
+  it("lee, solo si el formulario las mandó, la descripción, la versión y el estado de la ficha de cada fila", () => {
+    const filas = leerLasFilasDeOpciones(
+      [
+        ["opcion_e0_nombre", "Rosa"],
+        ["opcion_e0_recargo", "0.00"],
+        ["opcion_e0_descripcion", "Tomate y crema"],
+        ["opcion_e0_fichaActiva", "on"],
+        ["opcion_e0_fichaVersion", "7"],
+        ["opcion_e1_nombre", "Fileto"],
+        ["opcion_e1_recargo", "0.00"],
+        ["opcion_e1_descripcion", ""],
+        ["opcion_e1_fichaActiva", ""],
+        ["opcion_e1_fichaVersion", "0"],
+        ["opcion_n0_nombre", "Blanca"],
+        ["opcion_n0_recargo", "0.00"],
+        ["opcion_n0_descripcion", "Crema"],
+      ],
+      IDS,
+    );
+    expect(filas).toEqual([
+      {
+        clave: "e0",
+        id: ID,
+        nombre: "Rosa",
+        recargo: "0.00",
+        descripcion: "Tomate y crema",
+        fichaVersion: 7,
+        fichaActiva: true,
+      },
+      {
+        clave: "e1",
+        id: OTRO,
+        nombre: "Fileto",
+        recargo: "0.00",
+        descripcion: "",
+        fichaVersion: 0,
+        fichaActiva: false,
+      },
+      { clave: "n0", id: null, nombre: "Blanca", recargo: "0.00", descripcion: "Crema" },
+    ]);
+  });
+
+  it("una fila que no mandó nada de la ficha (la variante, una opción sin ficha) no trae esas claves", () => {
+    const [fila] = leerLasFilasDeOpciones(
+      [
+        ["opcion_e0_nombre", "Chico"],
+        ["opcion_e0_recargo", "0.00"],
+      ],
+      IDS,
+    );
+    expect(fila).toBeDefined();
+    expect(Object.keys(fila as object).sort()).toEqual(["clave", "id", "nombre", "recargo"]);
+  });
+
+  it("una versión que no son dígitos sale NaN y el pedido entero se rechaza; un estado raro es «no se sabe»", () => {
+    const [fila] = leerLasFilasDeOpciones(
+      [
+        ["opcion_e0_nombre", "Rosa"],
+        ["opcion_e0_recargo", "0.00"],
+        ["opcion_e0_fichaVersion", "7.5"],
+        ["opcion_e0_fichaActiva", "talvez"],
+      ],
+      IDS,
+    );
+    expect(Number.isNaN(fila?.fichaVersion)).toBe(true);
+    expect(fila?.fichaActiva).toBeNull();
+    expect(leerElPedidoDeGrupo({ ...PEDIDO, opciones: [fila] })).toEqual({
+      ok: false,
+      error: "PEDIDO_INVALIDO",
+    });
+  });
+
+  it("el pedido admite la guía y la ficha de cada opción con su forma; sin ellas sigue siendo válido", () => {
+    expect(leerElPedidoDeGrupo(PEDIDO)).toMatchObject({ ok: true });
+    const conFicha = {
+      ...PEDIDO,
+      apareceEnLaGuia: true,
+      opciones: [
+        {
+          clave: "e0",
+          id: OTRO,
+          nombre: "Rosa",
+          recargo: "0.00",
+          descripcion: "Tomate y crema",
+          fichaVersion: 3,
+          fichaActiva: true,
+        },
+        {
+          clave: "n1",
+          id: null,
+          nombre: "Blanca",
+          recargo: "0.00",
+          descripcion: null,
+          fichaVersion: null,
+          fichaActiva: null,
+        },
+      ],
+    };
+    expect(leerElPedidoDeGrupo(conFicha)).toEqual({ ok: true, valor: conFicha });
+  });
+
+  it("la guía solo vale como sí o no; la versión de la ficha, como entero no negativo", () => {
+    expect(leerElPedidoDeGrupo({ ...PEDIDO, apareceEnLaGuia: "si" })).toMatchObject({ ok: false });
+    const opcion = { clave: "e0", id: OTRO, nombre: "Rosa", recargo: "0.00", fichaVersion: -1 };
+    expect(leerElPedidoDeGrupo({ ...PEDIDO, opciones: [opcion] })).toMatchObject({ ok: false });
+  });
+});

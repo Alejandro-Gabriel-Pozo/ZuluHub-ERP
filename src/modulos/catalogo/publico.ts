@@ -88,6 +88,18 @@ export type {
   SalidaDeMarcarGrupoEnLaGuia,
 } from "./casos-de-uso/grupo-en-la-guia";
 export type {
+  EntradaDeGuardarGrupoDeOpciones,
+  ErrorDeGuardarGrupoDeOpciones,
+  OpcionAGuardar,
+  SalidaDeGuardarGrupoDeOpciones,
+} from "./casos-de-uso/guardar-grupo-de-opciones-contrato";
+export type {
+  FichaParaEditar,
+  GrupoParaEditar,
+  OpcionParaEditar,
+  OpcionesParaLaPantalla,
+} from "./consultas/opciones-para-la-pantalla-contrato";
+export type {
   EntradaDeCrearSeccion,
   EntradaDeEditarSeccion,
   SalidaDeCrearSeccion,
