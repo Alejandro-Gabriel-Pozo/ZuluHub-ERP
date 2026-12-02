@@ -94,6 +94,29 @@ export const TEXTOS_DE_CARTA_PUBLICA = {
     usos: [USO_EN_EL_LIBRO],
     fuente: { decision: "DEC-CAT-016" },
   },
+  // La guía de opciones (dueño, 02/12/2026, «Sí a las 4»): el título de la guía y el enlace de la tarjeta.
+  "vidriera.guia.titulo": {
+    porDefecto: "Conocé nuestras opciones",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/vidriera/GuiaDelLibro.tsx",
+        nombre: "GuiaDelLibro",
+      },
+    ],
+    fuente: { decision: "DEC-CAT-020" },
+  },
+  "vidriera.guia.enlace": {
+    porDefecto: "¿No conocés alguna? Ver la guía",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/vidriera/DetalleDeProducto.tsx",
+        nombre: "DetalleDeProducto",
+      },
+    ],
+    fuente: { decision: "DEC-CAT-020" },
+  },
   "vidriera.libro.red_instagram": {
     porDefecto: "Instagram",
     usos: [USO_EN_EL_LIBRO, { como: "DATO", dato: "instagram-de-la-carta" }],

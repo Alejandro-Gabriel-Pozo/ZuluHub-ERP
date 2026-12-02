@@ -572,3 +572,64 @@ describe("armarVidrieraPublicada: dueño del host (H-DOM-1)", () => {
     expect(() => armarVidrieraPublicada(carta, sinDuenio)).toThrow();
   });
 });
+
+describe("la descripción de la opción (ficha, 0126)", () => {
+  const conDescripciones: GrupoLeido = {
+    titulo: "Salsa",
+    clase: "INCLUIDA",
+    esObligatorio: true,
+    opciones: [
+      { nombre: "Rosa", recargoDeLaVersion: "0", precio: null, descripcion: "Tomate y crema" },
+      { nombre: "Crema", recargoDeLaVersion: "0", precio: null, descripcion: null },
+      { nombre: "Boloñesa", recargoDeLaVersion: "0", precio: null },
+    ],
+  };
+  const extra: GrupoLeido = {
+    titulo: "Extras",
+    clase: "ADICIONAL",
+    esObligatorio: false,
+    opciones: [
+      {
+        nombre: "Parmesano",
+        recargoDeLaVersion: "300",
+        precio: null,
+        descripcion: "Rallado en el momento",
+      },
+    ],
+  };
+  const de = (nombre: string) =>
+    armarVidrieraPublicada(
+      ensayo({
+        productos: [
+          producto("p-tallarines", "Tallarines", "platos", {
+            precioBase: empresa("8000"),
+            grupos: [conDescripciones, extra],
+          }),
+        ],
+      }),
+      deLaMarca(MARCA),
+    )
+      ?.secciones.flatMap((s) => s.productos)
+      .find((p) => p.nombre === nombre);
+
+  it("la descripción de una opción con ficha viaja con la opción, en las obligatorias y en las adicionales", () => {
+    const tallarines = de("Tallarines");
+    expect(tallarines?.obligatorios[0]?.opciones[0]).toEqual({
+      nombre: "Rosa",
+      recargo: "0",
+      descripcion: "Tomate y crema",
+    });
+    expect(tallarines?.adicionales[0]?.opciones[0]).toEqual({
+      nombre: "Parmesano",
+      recargo: "300",
+      descripcion: "Rallado en el momento",
+    });
+  });
+
+  it("sin ficha (nula o ausente) la opción sale exactamente como antes: sin la clave `descripcion`", () => {
+    const opciones = de("Tallarines")?.obligatorios[0]?.opciones ?? [];
+    expect(opciones[1]).toEqual({ nombre: "Crema", recargo: "0" });
+    expect(opciones[2]).toEqual({ nombre: "Boloñesa", recargo: "0" });
+    expect(Object.keys(opciones[1] ?? {})).not.toContain("descripcion");
+  });
+});

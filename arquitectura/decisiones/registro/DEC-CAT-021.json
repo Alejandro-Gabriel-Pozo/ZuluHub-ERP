@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-021",
+  "fecha": "2026-12-02",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "La descripción de una opción (hasta 120 caracteres) se escribe una vez por empresa, en una ficha, y la ven todos los platos que la usan. Se desactiva, no se borra; al copiar opciones va el vínculo.",
+  "que_cambia": "Antes la opción no tenía descripción. Ahora hay una ficha por empresa, única por grupo y nombre de opción; solo la ve la carta pública de esa empresa, y una ficha desactivada deja de mostrarse sin perder el vínculo. Sin alérgenos en esta etapa.",
+  "donde": "migraciones/0126_ficha_de_opcion.sql; src/primitivas/texto/descripcion-de-opcion.ts; src/modulos/catalogo/casos-de-uso/fichas-de-opcion.ts"
+}

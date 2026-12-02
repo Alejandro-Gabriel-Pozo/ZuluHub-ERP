@@ -124,6 +124,8 @@ import {
   crearRepositorioDeDisponibilidad,
   crearRepositorioDeFamilias,
   type RepositorioDeFamilias,
+  crearRepositorioDeFichasDeOpcion,
+  type RepositorioDeFichasDeOpcion,
   crearRepositorioDeSecciones,
   crearRepositorioDeClasificacion,
   crearRepositorioDeUnidades,
@@ -208,6 +210,7 @@ export type TxDePrueba = Readonly<{
   cuentasDeImagen: RepositorioDeCuentasDeImagen;
   disponibilidadDeProductos: RepositorioDeDisponibilidad;
   familias: RepositorioDeFamilias;
+  fichasDeOpcion: RepositorioDeFichasDeOpcion;
   seccionesDeCarta: RepositorioDeSecciones;
   /** La clasificación comercial (0045, A2b). */
   clasificacion: RepositorioDeClasificacion;
@@ -286,6 +289,7 @@ export function crearEntornoDePrueba(
       cuentasDeImagen: crearRepositorioDeCuentasDeImagen(db.withTables<CatalogoDb>()),
       disponibilidadDeProductos: crearRepositorioDeDisponibilidad(db.withTables<CatalogoDb>()),
       familias: crearRepositorioDeFamilias(db.withTables<CatalogoDb>()),
+      fichasDeOpcion: crearRepositorioDeFichasDeOpcion(db.withTables<CatalogoDb>()),
       seccionesDeCarta: crearRepositorioDeSecciones(db.withTables<CatalogoDb>()),
       clasificacion: crearRepositorioDeClasificacion(db.withTables<CatalogoDb>()),
       unidades: crearRepositorioDeUnidades(db.withTables<CatalogoDb>()),
