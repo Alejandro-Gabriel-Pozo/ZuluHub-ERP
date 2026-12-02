@@ -500,6 +500,7 @@ describe.skipIf(base === null)("migración 0043: carta pública y botón «Ocult
         // Las familias (0079 a 0081) también miran `carta_publica` (su lectura pública): se revierten antes, en orden inverso.
         await c.query("set local pedernal.confirmar_reversion = 'SI'");
         for (const n of [
+          "0126_revertir_ficha_de_opcion", // la ficha de la opción (0126) también mira `carta_publica`
           "0081_revertir_orden_y_destacado_de_la_carta",
           "0080_revertir_aplicacion_de_precio_de_familia",
           "0079_revertir_familias_de_productos",

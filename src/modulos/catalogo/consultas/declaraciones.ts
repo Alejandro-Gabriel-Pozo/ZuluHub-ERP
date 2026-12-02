@@ -15,6 +15,8 @@ export const DECLARACIONES_DE_CONSULTAS = {
   vistaPreviaDeCopiaDeOpciones: { accion: "productos.ver" },
   listarSeccionesDeCarta: { accion: "productos.ver" },
   listarSeccionesParaGestionar: { accion: "productos.ver" },
+  listarFichasDeOpcion: { accion: "productos.ver" },
+  fichasDeLasOpcionesDelProducto: { accion: "productos.ver" },
   listarFamilias: { accion: "productos.ver" },
   verFamilia: { accion: "productos.ver" },
   listarUnidades: { accion: "productos.ver" },

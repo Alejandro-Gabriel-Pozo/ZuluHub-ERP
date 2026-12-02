@@ -346,6 +346,7 @@ describe.skipIf(base === null)("lectura pública de la carta (0044) con el rol r
         ),
         grupo_de_elecciones: ordenadas(
           "activo",
+          "aparece_en_la_guia", // 0127
           "clase",
           "empresa_id",
           "es_obligatorio",
@@ -355,7 +356,9 @@ describe.skipIf(base === null)("lectura pública de la carta (0044) con el rol r
           "producto_id",
           "se_muestra_en_carta",
         ),
-        opcion: ordenadas("activa", "empresa_id", "grupo_id", "id", "orden"),
+        opcion: ordenadas("activa", "empresa_id", "ficha_id", "grupo_id", "id", "orden"),
+        // La descripción de una opción (0126): solo el texto y si está activa; ni quién la escribió, ni cuándo, ni la versión.
+        ficha_de_opcion: ordenadas("activa", "descripcion", "empresa_id", "id", "nombre"),
         version_de_opcion: ordenadas("empresa_id", "nombre", "numero", "opcion_id", "recargo"),
         // El plan de la empresa de la carta (0050, T6; decisión del dueño del 13/11/2026): módulos, asignaciones, versiones (solo módulos y perillas, sin nombre
         // comercial) y ajustes (sin motivo ni autor). Si esto cambia, que sea a propósito.

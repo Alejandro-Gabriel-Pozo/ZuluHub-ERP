@@ -1,0 +1,7 @@
+{
+  "grupo": "catálogo (ficha de opción: reglas de la descripción y del vínculo)",
+  "archivos": "src/modulos/catalogo/dominio/ficha-de-opcion.ts",
+  "minutos": 1,
+  "pruebas": "src/modulos/catalogo/dominio/ficha-de-opcion.test.ts",
+  "nivel": "SERVIDOR"
+}

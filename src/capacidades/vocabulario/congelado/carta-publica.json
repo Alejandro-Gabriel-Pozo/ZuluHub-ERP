@@ -390,6 +390,45 @@
       "decision": "DEC-CAT-016"
     }
   },
+  "vidriera.guia.titulo": {
+    "porDefecto": "Guía de la carta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/vidriera/GuiaDelLibro.tsx",
+        "nombre": "GuiaDelLibro"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-023"
+    }
+  },
+  "vidriera.guia.subtitulo": {
+    "porDefecto": "Salsas, guarniciones, aderezos y otras preparaciones",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/vidriera/GuiaDelLibro.tsx",
+        "nombre": "GuiaDelLibro"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-023"
+    }
+  },
+  "vidriera.guia.enlace": {
+    "porDefecto": "¿No conocés alguna? Ver la guía",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/vidriera/DetalleDeProducto.tsx",
+        "nombre": "DetalleDeProducto"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-020"
+    }
+  },
   "vidriera.libro.red_instagram": {
     "porDefecto": "Instagram",
     "usos": [

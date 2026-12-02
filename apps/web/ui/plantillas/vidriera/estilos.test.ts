@@ -21,7 +21,8 @@ describe("CSS de la carta", () => {
       for (const m of (texto as string).matchAll(/(?<![-\w])color:\s*([^;]+);/g)) {
         const valor = m[1] ?? "";
         const esDelLibro =
-          archivo.endsWith("PlantillaLibro.module.css") &&
+          (archivo.endsWith("PlantillaLibro.module.css") ||
+            archivo.endsWith("PlantillaDeVidriera.module.css")) &&
           /^(var\(--libro-(texto|tenue|etiqueta|acento)\)|currentcolor)$/.test(valor);
         const permitido =
           esDelLibro ||

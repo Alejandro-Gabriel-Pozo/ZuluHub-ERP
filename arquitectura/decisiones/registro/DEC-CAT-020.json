@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-020",
+  "fecha": "2026-12-02",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Descripción breve por opción en la carta pública: tarjeta oscura desde el Libro y enlace «¿No conocés alguna? Ver la guía». El título de la guía y qué entra en ella pasaron a DEC-CAT-023.",
+  "que_cambia": "La tarjeta de un plato muestra una línea bajo cada opción (hasta 120 caracteres) y, si la empresa tiene guía, un enlace; la guía es de solo lectura (cómo se arma: DEC-CAT-023) y el índice del Libro suma una fila. SUPUESTO: la guía solo se ve en el Libro, no en la Lista.",
+  "donde": "Maqueta de la guía aprobada por el dueño el 02/12/2026 (Sí a las 4), trasladada por el orquestador; GuiaDelLibro.tsx, DetalleDeProducto.tsx, catalogo-carta-publica.ts y vista.ts."
+}

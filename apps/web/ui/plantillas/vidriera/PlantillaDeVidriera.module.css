@@ -88,3 +88,57 @@
   color: var(--color-texto-suave);
   font-size: 0.9em;
 }
+
+/*
+ * La carta en modelo Libro es toda oscura (maqueta v4 y maqueta de la guía, dueño 01/12 y 02/12/2026): la tarjeta de un plato que se abre desde el Libro toma la paleta `--libro-*` en vez de la de la Lista,
+ * poniendo los tokens del sistema a esos valores en este ámbito (el diálogo es descendiente de la raíz, así que los hereda). Los botones se ven como en el Libro: contorno de acento, esquina redonda.
+ */
+.raiz[data-libro] {
+  --color-fondo: var(--libro-fondo);
+  --color-superficie: var(--libro-fondo);
+  --color-superficie-elevada: var(--libro-fondo);
+  --color-texto: var(--libro-texto);
+  --color-texto-suave: var(--libro-tenue);
+  --color-borde: color-mix(in srgb, var(--libro-texto) 30%, transparent);
+  --color-foco: var(--libro-acento);
+  --color-agotado: var(--libro-etiqueta);
+  --color-velo: color-mix(in srgb, var(--libro-sombra) 62%, transparent);
+  --tipo-familia-titulos: var(--libro-serif);
+  --radio-grande: var(--radio-libro);
+}
+
+.raiz[data-libro] [data-variante="primaria"],
+.raiz[data-libro] [data-variante="primaria"]:hover,
+.raiz[data-libro] [data-variante="primaria"]:active {
+  border-color: var(--libro-acento);
+  border-radius: var(--radio-libro);
+  background: transparent;
+  color: var(--libro-acento);
+}
+
+.raiz[data-libro] [data-variante="secundaria"] {
+  border-radius: var(--radio-libro);
+}
+
+.raiz[data-libro] [data-guia-enlace] {
+  color: var(--libro-acento);
+}
+
+/* Dentro de la tarjeta oscura (maqueta aprobada): título en serif liviano, grupos como etiquetas chicas y nombres de opción en serif. */
+.raiz[data-libro] [data-proposito="vistazo"] h2 {
+  font-size: 1.6rem;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.raiz[data-libro] [data-detalle="grupo"] {
+  color: var(--libro-etiqueta);
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.28em;
+}
+
+.raiz[data-libro] [data-detalle="opcion"] {
+  font-family: var(--libro-serif);
+  font-weight: 600;
+}

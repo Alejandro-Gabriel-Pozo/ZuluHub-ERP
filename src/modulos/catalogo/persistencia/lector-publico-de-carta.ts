@@ -229,7 +229,14 @@ export function crearLecturaPublicaDeCartas(db: {
           ? []
           : await k
               .selectFrom("grupo_de_elecciones")
-              .select(["id", "producto_id", "clase", "nombre", "es_obligatorio"])
+              .select([
+                "id",
+                "producto_id",
+                "clase",
+                "nombre",
+                "es_obligatorio",
+                "aparece_en_la_guia",
+              ])
               .where("empresa_id", "=", empresa)
               .where("producto_id", "in", ids)
               .orderBy("producto_id")
@@ -242,7 +249,7 @@ export function crearLecturaPublicaDeCartas(db: {
           ? []
           : await k
               .selectFrom("opcion")
-              .select(["id", "grupo_id"])
+              .select(["id", "grupo_id", "ficha_id"])
               .where("empresa_id", "=", empresa)
               .where("grupo_id", "in", gruposIds)
               .orderBy("grupo_id")
@@ -267,6 +274,22 @@ export function crearLecturaPublicaDeCartas(db: {
         }
       }
 
+      // La descripción de la opción sale de su ficha (0126), solo si la ficha está activa: una ficha desactivada deja de mostrar su texto sin desvincular nada.
+      const fichaIds = [
+        ...new Set(opcionesFilas.flatMap((o) => (o.ficha_id === null ? [] : [o.ficha_id]))),
+      ];
+      const descripciones = new Map<string, string>();
+      if (fichaIds.length > 0) {
+        const fichas = await k
+          .selectFrom("ficha_de_opcion")
+          .select(["id", "descripcion"])
+          .where("empresa_id", "=", empresa)
+          .where("id", "in", fichaIds)
+          .where("activa", "=", true)
+          .execute();
+        for (const f of fichas) descripciones.set(f.id, f.descripcion);
+      }
+
       const precioDe = async (producto: string, opcion: string | null) =>
         aPrecioLeido(
           await precios.vigente(empresaId(empresa), producto, opcion, cartaFila.sucursal_id, ahora),
@@ -284,11 +307,18 @@ export function crearLecturaPublicaDeCartas(db: {
             opciones.push({
               nombre: version.nombre,
               recargoDeLaVersion: version.recargo,
+              descripcion: o.ficha_id === null ? null : (descripciones.get(o.ficha_id) ?? null),
               // Las opciones incluidas no llevan precio propio (recargo siempre 0): no se pregunta.
               precio: clase === "INCLUIDA" ? null : await precioDe(p.id, o.id),
             });
           }
-          grupos.push({ titulo: g.nombre, clase, esObligatorio: g.es_obligatorio, opciones });
+          grupos.push({
+            titulo: g.nombre,
+            clase,
+            esObligatorio: g.es_obligatorio,
+            apareceEnLaGuia: g.aparece_en_la_guia,
+            opciones,
+          });
         }
         const conTamanos = grupos.some((g) => g.clase === "VARIANTE");
         productos.push({
