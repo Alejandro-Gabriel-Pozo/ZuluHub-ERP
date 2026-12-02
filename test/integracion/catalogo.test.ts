@@ -96,6 +96,7 @@ const TABLAS_DE_NEGOCIO = [
   "grupo_de_elecciones",
   "opcion",
   "version_de_opcion",
+  "ficha_de_opcion", // 0126
   "consumo_de_opcion",
   "precio_de_venta",
   "copia_de_opciones",
@@ -591,6 +592,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...[
             "consumo_de_opcion",
             "copia_de_opciones",
+            "ficha_de_opcion", // 0126
             "grupo_de_elecciones",
             "opcion",
             "precio_de_venta",
@@ -788,7 +790,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "orden",
             "se_muestra_en_carta",
           ].map((c) => `pedernal_app:grupo_de_elecciones.${c}`),
-          ...["activa", "orden"].map((c) => `pedernal_app:opcion.${c}`),
+          ...["activa", "ficha_id", "orden"].map((c) => `pedernal_app:opcion.${c}`), // 0126: ficha_id
+          ...["activa", "descripcion"].map((c) => `pedernal_app:ficha_de_opcion.${c}`), // 0126
           ...["activa", "nombre", "nombre_clave", "orden"].map(
             (c) => `pedernal_app:seccion_de_carta.${c}`,
           ),
@@ -1577,9 +1580,20 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "producto_id",
           "se_muestra_en_carta",
         ].map((c) => `grupo_de_elecciones.${c}`),
-        ...["empresa_id", "grupo_id", "id", "nombre_clave", "orden", "producto_id"].map(
+        ...["empresa_id", "ficha_id", "grupo_id", "id", "nombre_clave", "orden", "producto_id"].map(
           (c) => `opcion.${c}`,
-        ),
+        ), // 0126: ficha_id
+        // 0126: la ficha de la opción (la base fija version, creado_en y actualizado_en)
+        ...[
+          "activa",
+          "creado_por",
+          "descripcion",
+          "empresa_id",
+          "grupo_clave",
+          "id",
+          "nombre",
+          "nombre_clave",
+        ].map((c) => `ficha_de_opcion.${c}`),
         ...[
           "cargado_por",
           "empresa_id",
