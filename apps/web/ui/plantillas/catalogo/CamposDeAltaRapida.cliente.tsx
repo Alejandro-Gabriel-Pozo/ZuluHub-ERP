@@ -4,7 +4,7 @@ import { Campo } from "../../componentes/Campo";
 import { Selector } from "../../componentes/Selector";
 import type { OpcionesDeAltaRapida } from "./modelo-de-alta-rapida";
 
-export type ValoresDeAltaRapida = Readonly<{ clase: string; nombre: string; unidad: string }>;
+type ValoresDeAltaRapida = Readonly<{ clase: string; nombre: string; unidad: string }>;
 
 export type PropsDeCamposDeAltaRapida = Readonly<{
   textos: Readonly<{ queEs: string; nombre: string; unidad: string }>;

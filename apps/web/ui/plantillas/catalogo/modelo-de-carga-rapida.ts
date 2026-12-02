@@ -18,7 +18,7 @@ import { armarLasOpcionesDeAltaRapida, type OpcionesDeAltaRapida } from "./model
 
 export const RUTA_DE_LA_CARGA_RAPIDA = `${RUTA_DE_PRODUCTOS}/carga-rapida`;
 
-export type TextosDeLaCargaRapida = Readonly<{
+type TextosDeLaCargaRapida = Readonly<{
   queEs: string;
   nombre: string;
   unidad: string;
