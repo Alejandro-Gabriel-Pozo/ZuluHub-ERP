@@ -15,7 +15,7 @@ const DEL_DUENO = {
   decidio:
     "el dueño («Sí a las tres, aprobado», vía el orquestador; DEC-PRO-013): la carga rápida con una fila por producto, «Nombre», «Unidad» y «¿Qué es?»; el texto «Carga rápida» lo aprobó el dueño en el mismo mensaje",
   donde:
-    "Pedernal-docs 10-ux-ui/prototipos-gastronomia, maqueta hoja-de-ingredientes.html (carga rápida) y 11-especificaciones/decisiones-del-dueno-2026-11.md",
+    "Pedernal-docs 10-ux-ui, maqueta hoja-de-ingredientes.html (carga rápida) y 11-especificaciones/decisiones-del-dueno-2026-11.md",
 } as const;
 const YA_APROBADO = {
   decidio:
