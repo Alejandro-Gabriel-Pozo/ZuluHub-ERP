@@ -397,6 +397,19 @@ describe.skipIf(base === null)("carga de la carta contra una base real", () => {
         [e.empresa],
       ),
     ).toBe(real.carta.productos.filter((p) => p.seccion === null).length);
+    // «Salsa» y «Guarnición» quedan marcadas en la guía (la variante y los demás grupos, no).
+    expect(
+      await c.contar(
+        "select count(*) as n from grupo_de_elecciones where empresa_id = $1 and aparece_en_la_guia",
+        [e.empresa],
+      ),
+    ).toBe(real.carta.productos.reduce((n, p) => n + p.grupos.filter((g) => g.enGuia).length, 0));
+    expect(
+      await c.contar(
+        "select count(*) as n from grupo_de_elecciones where empresa_id = $1 and aparece_en_la_guia and nombre not in ('Salsa', 'Guarnición')",
+        [e.empresa],
+      ),
+    ).toBe(0);
     // Decisión del dueño (02/12/2026): la carta real NO lleva ninguna descripción de opción (la ensalada queda «Ensalada mixta (consultar ingredientes)»): cero fichas.
     expect(
       await c.contar("select count(*) as n from ficha_de_opcion where empresa_id = $1", [
@@ -448,6 +461,11 @@ describe.skipIf(base === null)("carga de la carta contra una base real", () => {
         "select id, descripcion from ficha_de_opcion where empresa_id = $1",
         [empresa],
       );
+    const enLaGuia = (empresa: string) =>
+      c.contar(
+        "select count(*) as n from grupo_de_elecciones where empresa_id = $1 and aparece_en_la_guia",
+        [empresa],
+      );
     const vinculadas = (empresa: string) =>
       c.contar("select count(*) as n from opcion where empresa_id = $1 and ficha_id is not null", [
         empresa,
@@ -460,6 +478,7 @@ describe.skipIf(base === null)("carga de la carta contra una base real", () => {
       expect(ver.ok).toBe(true);
       expect(acciones(ver, "CREAR").some((r) => r.tipo === "ficha")).toBe(true);
       expect(await fichas(e.empresa)).toHaveLength(0);
+      expect(await enLaGuia(e.empresa)).toBe(0);
       const primera = await cargar(e, "aplicar", { carta });
       expect(primera.ok).toBe(true);
       const guardadas = await fichas(e.empresa);
@@ -470,8 +489,10 @@ describe.skipIf(base === null)("carga de la carta contra una base real", () => {
         },
       ]);
       expect(await vinculadas(e.empresa)).toBe(2);
-      const guia = acciones(primera, "NO_CARGADA").filter((r) => r.tipo === "guia");
+      // «Aparece en la guía»: el estado no se puede leer todavía (se informa «no verificable») y `aplicar` lo marca por estado explícito.
+      const guia = acciones(primera, "NO_VERIFICABLE").filter((r) => r.tipo === "guia");
       expect(guia.map((r) => r.clave)).toEqual(["Guarnición"]);
+      expect(await enLaGuia(e.empresa)).toBe(2);
       const antes = await huella(e.empresa);
       const segunda = await cargar(e, "aplicar", { carta });
       expect(segunda.ok && segunda.cuenta.CREAR === 0).toBe(true);

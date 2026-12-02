@@ -43,6 +43,7 @@ export type CasosDeLaCarga = Pick<
   | "agregarProductoAFamilia"
   | "crearFichaDeOpcion"
   | "vincularFichaDeOpcion"
+  | "marcarGrupoEnLaGuia"
 >;
 export type ConsultasDeLaCarga = Pick<
   ConsultasDeCatalogo,
@@ -67,7 +68,7 @@ export type TipoDeRenglon =
   | "familia"
   | "miembro";
 export type AccionDeRenglon =
-  "CREAR" | "SIN_CAMBIOS" | "DIFIERE" | "RECHAZO" | "NO_CARGADA" | "FALLA";
+  "CREAR" | "SIN_CAMBIOS" | "DIFIERE" | "RECHAZO" | "NO_CARGADA" | "NO_VERIFICABLE" | "FALLA";
 
 export type RenglonDelInforme = Readonly<{
   tipo: TipoDeRenglon;
@@ -103,6 +104,7 @@ const CUENTA_VACIA: Record<AccionDeRenglon, number> = {
   DIFIERE: 0,
   RECHAZO: 0,
   NO_CARGADA: 0,
+  NO_VERIFICABLE: 0,
   FALLA: 0,
 };
 
@@ -449,19 +451,40 @@ async function planificarYCargar(entrada: EntradaDeCargarCarta): Promise<Informe
     });
   }
 
-  // 3b. «aparece en la guía» (todavía no hay caso de uso que lo marque: #716, 0127) y fichas de las opciones (la descripción de cada opción y su vínculo con ella)
+  // 3b. «aparece en la guía» de las salsas y guarniciones (el grupo, nunca la variante) y fichas de las opciones (la descripción de cada opción y su vínculo con ella).
+  // El estado de la marca TODAVÍA no se puede leer por una consulta de catálogo (llega en una rama siguiente): `ver` lo informa como «no verificable» y `aplicar` lo marca
+  // con el estado explícito (`marcarGrupoEnLaGuia` es idempotente por estado deseado: repetirlo da «ya estaba» sin escribir ni auditar).
   const gruposEnGuia = new Map<string, number>();
   for (const p of carta.productos) {
+    if (sinGruposNuestros.has(p.clave)) continue;
     for (const g of p.grupos) {
-      if (g.enGuia) gruposEnGuia.set(g.nombre, (gruposEnGuia.get(g.nombre) ?? 0) + 1);
+      if (!g.enGuia) continue;
+      gruposEnGuia.set(g.nombre, (gruposEnGuia.get(g.nombre) ?? 0) + 1);
+      const productoId = idDe(`producto:${p.clave}`);
+      const grupoId = idDe(`grupo:${p.clave}/${g.clave}`);
+      pasos.push(async () => {
+        const hoy = await fichaDe(p.clave, productoId);
+        if (hoy === null)
+          throw new Falla("guia", `${p.clave}/${g.clave}`, "PRODUCTO_NO_ENCONTRADO");
+        exigir(
+          "guia",
+          `${p.clave}/${g.clave}`,
+          await casos.marcarGrupoEnLaGuia(contexto, {
+            productoId,
+            grupoId,
+            enLaGuia: true,
+            versionDeOpcionesEsperada: hoy.versionDeOpciones,
+          }),
+        );
+      });
     }
   }
   for (const [nombre, platos] of gruposEnGuia) {
     nota(
       "guia",
       nombre,
-      "NO_CARGADA",
-      `${String(platos)} platos lo piden en el archivo; la función que marca «aparece en la guía» todavía no existe (#716, 0127)`,
+      "NO_VERIFICABLE",
+      `${String(platos)} platos lo piden «en la guía»; su estado todavía no se puede leer: «aplicar» lo marca y repetirlo es seguro`,
     );
   }
   type FichaPedida = Readonly<{ id: string; grupo: string; nombre: string; descripcion: string }>;
