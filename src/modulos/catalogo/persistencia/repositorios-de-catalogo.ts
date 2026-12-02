@@ -16,6 +16,10 @@ import {
   type RepositorioDeDisponibilidad,
 } from "./repositorio-de-disponibilidad";
 import { crearRepositorioDeFamilias, type RepositorioDeFamilias } from "./repositorio-de-familias";
+import {
+  crearRepositorioDeFichasDeOpcion,
+  type RepositorioDeFichasDeOpcion,
+} from "./repositorio-de-fichas-de-opcion";
 import { crearRepositorioDeOpciones, type RepositorioDeOpciones } from "./repositorio-de-opciones";
 import { crearRepositorioDePrecios, type RepositorioDePrecios } from "./repositorio-de-precios";
 import {
@@ -41,6 +45,7 @@ export type RepositoriosDeCatalogo = Readonly<{
   cuentasDeImagen: RepositorioDeCuentasDeImagen;
   disponibilidadDeProductos: RepositorioDeDisponibilidad;
   familias: RepositorioDeFamilias;
+  fichasDeOpcion: RepositorioDeFichasDeOpcion;
   seccionesDeCarta: RepositorioDeSecciones;
   clasificacion: RepositorioDeClasificacion;
   unidades: RepositorioDeUnidades;
@@ -60,6 +65,7 @@ export function crearRepositoriosDeCatalogo(db: {
     cuentasDeImagen: crearRepositorioDeCuentasDeImagen(conexion),
     disponibilidadDeProductos: crearRepositorioDeDisponibilidad(conexion),
     familias: crearRepositorioDeFamilias(conexion),
+    fichasDeOpcion: crearRepositorioDeFichasDeOpcion(conexion),
     seccionesDeCarta: crearRepositorioDeSecciones(conexion),
     clasificacion: crearRepositorioDeClasificacion(conexion),
     unidades: crearRepositorioDeUnidades(conexion),

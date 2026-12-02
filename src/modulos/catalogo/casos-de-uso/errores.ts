@@ -6,6 +6,7 @@ import type { EmpresaNoOpera } from "../../../contexto/estados";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import type { ErrorDeCotizacion } from "../dominio/cotizar";
 import type { ErrorDeFicha } from "../dominio/producto";
+import type { ErrorDeFichaDeOpcion } from "../dominio/ficha-de-opcion";
 import type { ErrorDeFormaDeVenta } from "../dominio/forma-de-venta";
 import type { ErrorDeOpciones } from "../dominio/opciones";
 import type { MotivoDeRechazoDeClasificacion } from "../../../primitivas/clasificacion/arbol";
@@ -18,6 +19,7 @@ export type ErrorDeCatalogo =
   | ErrorDeFicha
   | ErrorDeFormaDeVenta
   | ErrorDeOpciones
+  | ErrorDeFichaDeOpcion
   | ErrorDeCotizacion
   | ErrorDeAlcance
   | MotivoDeRechazo
@@ -86,6 +88,11 @@ export type ErrorDeCatalogo =
   | "PRODUCTO_NO_COMPRABLE"
   | "PRESENTACION_NO_ENCONTRADA"
   | "PRESENTACION_REPETIDA"
+  | "FICHA_DE_OPCION_NO_ENCONTRADA"
+  | "FICHA_DE_OPCION_DUPLICADA"
+  | "FICHA_DE_OPCION_DESACTIVADA"
+  | "FICHA_NO_COINCIDE_CON_LA_OPCION"
+  | "OPCION_NO_ENCONTRADA"
   | "NOMBRE_DE_FAMILIA_INVALIDO"
   | "FAMILIA_DUPLICADA"
   | "FAMILIA_NO_ENCONTRADA"

@@ -53,7 +53,8 @@ export interface RepositorioDeOpciones {
     empresa: EmpresaId,
     producto: ProductoId,
     grupo: GrupoDeEleccionesId,
-    opcion: Pick<OpcionValida, "nombreClave" | "orden"> & Readonly<{ id?: string }>,
+    opcion: Pick<OpcionValida, "nombreClave" | "orden"> &
+      Readonly<{ id?: string; fichaId?: string | null }>,
   ): Promise<OpcionId>;
   actualizarOpcion(empresa: EmpresaId, id: OpcionId, orden: number, activa: boolean): Promise<void>;
   /** Inserta una versión nueva (solo inserción) y devuelve su id, que genera la base. */
@@ -185,6 +186,7 @@ export function crearRepositorioDeOpciones(db: Kysely<CatalogoDb>): RepositorioD
           grupo_id: grupo,
           nombre_clave: o.nombreClave,
           orden: o.orden,
+          ...(o.fichaId === undefined ? {} : { ficha_id: o.fichaId }),
         })
         .returning("id")
         .executeTakeFirstOrThrow();

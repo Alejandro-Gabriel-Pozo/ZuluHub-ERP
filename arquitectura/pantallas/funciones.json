@@ -228,6 +228,12 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/familias/nueva"
     },
+    "catalogo.crearFichaDeOpcion": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla todavía: la maqueta HTML (administrar fichas, vincular a la opción e indicador «lleva receta») espera la aprobación del dueño (02/12/2026); la carga de carta y la carta pública ya usan el dato.",
+      "tramo": "Opciones: receta y ficha, pantallas: maqueta aprobada por el dueño y construcción en el tramo siguiente.",
+      "vence": "2027-02-28"
+    },
     "catalogo.crearNodoDeClasificacion": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/clasificacion"
@@ -285,6 +291,12 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/familias"
     },
+    "catalogo.editarFichaDeOpcion": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla todavía: la maqueta HTML (administrar fichas, vincular a la opción e indicador «lleva receta») espera la aprobación del dueño (02/12/2026); la carga de carta y la carta pública ya usan el dato.",
+      "tramo": "Opciones: receta y ficha, pantallas: maqueta aprobada por el dueño y construcción en el tramo siguiente.",
+      "vence": "2027-02-28"
+    },
     "catalogo.editarOpciones": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos/[id]/opciones"
@@ -300,6 +312,12 @@
     "catalogo.editarSeccionDeCarta": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/secciones"
+    },
+    "catalogo.fichasDeLasOpcionesDelProducto": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla todavía: la maqueta HTML (administrar fichas, vincular a la opción e indicador «lleva receta») espera la aprobación del dueño (02/12/2026); la carga de carta y la carta pública ya usan el dato.",
+      "tramo": "Opciones: receta y ficha, pantallas: maqueta aprobada por el dueño y construcción en el tramo siguiente.",
+      "vence": "2027-02-28"
     },
     "catalogo.guardarCartaPublica": {
       "estado": "CON_PANTALLA",
@@ -320,6 +338,12 @@
     "catalogo.listarFamilias": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/familias"
+    },
+    "catalogo.listarFichasDeOpcion": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla todavía: la maqueta HTML (administrar fichas, vincular a la opción e indicador «lleva receta») espera la aprobación del dueño (02/12/2026); la carga de carta y la carta pública ya usan el dato.",
+      "tramo": "Opciones: receta y ficha, pantallas: maqueta aprobada por el dueño y construcción en el tramo siguiente.",
+      "vence": "2027-02-28"
     },
     "catalogo.listarProductos": {
       "estado": "CON_PANTALLA",
@@ -422,6 +446,12 @@
     "catalogo.verProducto": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos/[id]"
+    },
+    "catalogo.vincularFichaDeOpcion": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla todavía: la maqueta HTML (administrar fichas, vincular a la opción e indicador «lleva receta») espera la aprobación del dueño (02/12/2026); la carga de carta y la carta pública ya usan el dato.",
+      "tramo": "Opciones: receta y ficha, pantallas: maqueta aprobada por el dueño y construcción en el tramo siguiente.",
+      "vence": "2027-02-28"
     },
     "catalogo.vistaPreviaDeCopiaDeOpciones": {
       "estado": "CON_PANTALLA",
