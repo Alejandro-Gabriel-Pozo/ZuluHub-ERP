@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-024",
+  "fecha": "2026-12-02",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Pantallas de opciones del administrador: descripción por opción, casilla «Aparece en la guía» por grupo, rótulo «Lleva receta» y ficha compartida, con un solo «Guardar» por grupo.",
+  "que_cambia": "La solapa «Opciones» suma la descripción (hasta 120, una por empresa), «Aparece en la guía» (no en la variante), «En la guía» en la lista y «Lleva receta» o «Sin receta» (solo lectura). «Guardar» es una acción, todo o nada. Permiso: opciones.editar.",
+  "donde": "Maqueta «Opciones del administrador» v3, aprobada por el dueño el 02/12/2026 («Aprobado», con sus cuatro supuestos y los textos nuevos); textos-de-opciones.ts, ficha-de-opciones.ts y apps/web/ui/plantillas/catalogo."
+}
