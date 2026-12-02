@@ -182,7 +182,8 @@
             },
             {
               "clave": "ensalada-mixta-consultar-ingredientes",
-              "nombre": "Ensalada mixta (consultar ingredientes)"
+              "nombre": "Ensalada mixta",
+              "descripcion": "Consultar ingredientes"
             },
             {
               "clave": "pure-de-papa",
@@ -226,7 +227,8 @@
             },
             {
               "clave": "ensalada-mixta-consultar-ingredientes",
-              "nombre": "Ensalada mixta (consultar ingredientes)"
+              "nombre": "Ensalada mixta",
+              "descripcion": "Consultar ingredientes"
             },
             {
               "clave": "pure-de-papa",
@@ -279,7 +281,8 @@
             },
             {
               "clave": "ensalada-mixta-consultar-ingredientes",
-              "nombre": "Ensalada mixta (consultar ingredientes)"
+              "nombre": "Ensalada mixta",
+              "descripcion": "Consultar ingredientes"
             },
             {
               "clave": "pure-de-papa",
@@ -322,7 +325,8 @@
             },
             {
               "clave": "ensalada-mixta-consultar-ingredientes",
-              "nombre": "Ensalada mixta (consultar ingredientes)"
+              "nombre": "Ensalada mixta",
+              "descripcion": "Consultar ingredientes"
             },
             {
               "clave": "pure-de-papa",
@@ -365,7 +369,8 @@
             },
             {
               "clave": "ensalada-mixta-consultar-ingredientes",
-              "nombre": "Ensalada mixta (consultar ingredientes)"
+              "nombre": "Ensalada mixta",
+              "descripcion": "Consultar ingredientes"
             },
             {
               "clave": "pure-de-papa",
@@ -408,7 +413,8 @@
             },
             {
               "clave": "ensalada-mixta-consultar-ingredientes",
-              "nombre": "Ensalada mixta (consultar ingredientes)"
+              "nombre": "Ensalada mixta",
+              "descripcion": "Consultar ingredientes"
             },
             {
               "clave": "pure-de-papa",
@@ -451,7 +457,8 @@
             },
             {
               "clave": "ensalada-mixta-consultar-ingredientes",
-              "nombre": "Ensalada mixta (consultar ingredientes)"
+              "nombre": "Ensalada mixta",
+              "descripcion": "Consultar ingredientes"
             },
             {
               "clave": "pure-de-papa",
@@ -494,7 +501,8 @@
             },
             {
               "clave": "ensalada-mixta-consultar-ingredientes",
-              "nombre": "Ensalada mixta (consultar ingredientes)"
+              "nombre": "Ensalada mixta",
+              "descripcion": "Consultar ingredientes"
             },
             {
               "clave": "pure-de-papa",

@@ -397,6 +397,23 @@ describe.skipIf(base === null)("carga de la carta contra una base real", () => {
         [e.empresa],
       ),
     ).toBe(real.carta.productos.filter((p) => p.seccion === null).length);
+    // La única descripción de la carta real: «Ensalada mixta» → «Consultar ingredientes», una sola ficha vinculada a cada plato que la nombra.
+    expect(
+      await c.filas<{ nombre: string; descripcion: string }>(
+        "select nombre, descripcion from ficha_de_opcion where empresa_id = $1",
+        [e.empresa],
+      ),
+    ).toEqual([{ nombre: "Ensalada mixta", descripcion: "Consultar ingredientes" }]);
+    expect(
+      await c.contar(
+        "select count(*) as n from opcion where empresa_id = $1 and ficha_id is not null",
+        [e.empresa],
+      ),
+    ).toBe(
+      real.carta.productos.filter((p) =>
+        p.grupos.some((g) => g.opciones.some((o) => o.descripcion !== null)),
+      ).length,
+    );
     const despues = await huella(e.empresa);
     const segunda = await cargar(e, "aplicar", { carta: real.carta });
     expect(segunda.ok && segunda.cuenta.CREAR === 0).toBe(true);

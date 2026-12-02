@@ -1,5 +1,5 @@
 {
-  "_aviso": "PROPUESTA. No se carga: este archivo no lo lee ningún comando. Los textos son del cliente y solo se cargan cuando el dueño los aprueba (se pasan a `descripcion` de cada opción en hdn-carta.json).",
+  "_aviso": "BORRADOR SIN USO. No se carga: ningún comando lo lee. Los textos «mínimos» (que repiten el nombre) NO se cargan (decisión del dueño, 02/12/2026); el dueño escribirá los textos reales más adelante. La única descripción que lleva hdn-carta.json es la de «Ensalada mixta» («Consultar ingredientes», de la propia carta del dueño).",
   "descripciones": [
     {
       "grupo": "Salsa",
@@ -115,10 +115,10 @@
     },
     {
       "grupo": "Guarnición",
-      "opcion": "Ensalada mixta (consultar ingredientes)",
-      "descripcion": "Consultar ingredientes.",
+      "opcion": "Ensalada mixta",
+      "descripcion": "Consultar ingredientes",
       "fuente": "carta del dueño",
-      "largo": 23
+      "largo": 22
     }
   ]
 }
