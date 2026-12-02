@@ -103,9 +103,22 @@ export function armarGuardarGrupoDeOpciones(dependencias: DependenciasDeCatalogo
         const producto = await tx.productos.bloquear(empresaId, entrada.productoId);
         if (producto === null) return err("PRODUCTO_NO_ENCONTRADO");
         const actuales = await tx.opciones.gruposDelProducto(empresaId, producto.id);
-        const objetivo = actuales.find((g) => g.grupo.id === entrada.grupoId);
-        if (objetivo === undefined) return err("GRUPO_NO_ENCONTRADO");
-        const esTamano = objetivo.grupo.clase === "VARIANTE";
+        const existente = actuales.find((g) => g.grupo.id === entrada.grupoId);
+        if (
+          entrada.clase !== undefined &&
+          entrada.clase !== "INCLUIDA" &&
+          entrada.clase !== "ADICIONAL"
+        )
+          return err("CLASE_DE_GRUPO_INVALIDA");
+        if (existente === undefined && entrada.clase === undefined)
+          return err("GRUPO_NO_ENCONTRADO");
+        if (
+          existente !== undefined &&
+          entrada.clase !== undefined &&
+          entrada.clase !== existente.grupo.clase
+        )
+          return err("CLASE_DE_GRUPO_INVALIDA");
+        const esTamano = existente !== undefined && existente.grupo.clase === "VARIANTE";
         if (esTamano) {
           if (entrada.apareceEnLaGuia) return err("GRUPO_DE_TAMANO_NO_VA_A_LA_GUIA");
           const conTexto = entrada.opciones.find((o) => (o.descripcion ?? "").trim() !== "");
@@ -113,29 +126,48 @@ export function armarGuardarGrupoDeOpciones(dependencias: DependenciasDeCatalogo
             return fallaEn(conTexto.clave, "DESCRIPCION_EN_GRUPO_DE_TAMANO");
         }
 
-        // 1. El grupo y sus opciones: el conjunto final del producto, con este grupo reemplazado y los demás tal cual están.
-        const guardadas = new Map(objetivo.opciones.map((o) => [o.id as string, o] as const));
-        const pedidoDelGrupo: GrupoPedido = {
-          ...aPedido(objetivo),
-          nombre: entrada.nombre,
-          esObligatorio: entrada.esObligatorio,
-          admiteVarias: entrada.admiteVarias,
-          seMuestraEnCarta: entrada.seMuestraEnCarta,
-          opciones: entrada.opciones.map((o, i) => ({
-            id: o.id,
-            nombre: o.nombre,
-            recargo: o.recargo,
-            orden: i,
-            activa: o.activa,
-            factorDeTamano: guardadas.get(o.id)?.factorDeTamano,
-          })),
-        };
+        // 1. El grupo y sus opciones: el conjunto final del producto, con este grupo reemplazado (o agregado, si es un alta) y los demás tal cual están.
+        const guardadas = new Map(
+          (existente?.opciones ?? []).map((o) => [o.id as string, o] as const),
+        );
+        const opcionesPedidas = entrada.opciones.map((o, i) => ({
+          id: o.id,
+          nombre: o.nombre,
+          recargo: o.recargo,
+          orden: i,
+          activa: o.activa,
+          factorDeTamano: guardadas.get(o.id)?.factorDeTamano,
+        }));
+        const pedidoDelGrupo: GrupoPedido =
+          existente === undefined
+            ? {
+                id: entrada.grupoId,
+                // `clase` está definida: sin ella y sin grupo ya se devolvió `GRUPO_NO_ENCONTRADO`.
+                clase: entrada.clase ?? "ADICIONAL",
+                nombre: entrada.nombre,
+                esTamano: false,
+                esObligatorio: entrada.esObligatorio,
+                admiteVarias: entrada.admiteVarias,
+                seMuestraEnCarta: entrada.seMuestraEnCarta,
+                orden: actuales.reduce((m, g) => Math.max(m, g.grupo.orden), -1) + 1,
+                activo: true,
+                opciones: opcionesPedidas,
+              }
+            : {
+                ...aPedido(existente),
+                nombre: entrada.nombre,
+                esObligatorio: entrada.esObligatorio,
+                admiteVarias: entrada.admiteVarias,
+                seMuestraEnCarta: entrada.seMuestraEnCarta,
+                opciones: opcionesPedidas,
+              };
         const edicion = await editarOpcionesEnTx(dependencias, tx, contexto, {
           productoId: producto.id,
           versionDeOpcionesEsperada: entrada.versionDeOpcionesEsperada,
-          grupos: actuales.map((g) =>
-            g.grupo.id === entrada.grupoId ? pedidoDelGrupo : aPedido(g),
-          ),
+          grupos:
+            existente === undefined
+              ? [...actuales.map(aPedido), pedidoDelGrupo]
+              : actuales.map((g) => (g.grupo.id === entrada.grupoId ? pedidoDelGrupo : aPedido(g))),
         });
         if (!edicion.ok) return edicion;
 
