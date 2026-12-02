@@ -77,8 +77,7 @@ export type CatalogoDb = TablasDeFichasDeOpcion &
       es_obligatorio: boolean;
       admite_varias: boolean;
       se_muestra_en_carta: Generated<boolean>;
-      /** 0127: el grupo sale en la guía de la carta; nace en false y un grupo de tamaño nunca lo tiene (CHECK). */
-      aparece_en_la_guia: Generated<boolean>;
+      aparece_en_la_guia: Generated<boolean>; // 0127: nace en false; un tamaño nunca lo tiene (CHECK)
       orden: number;
       activo: Generated<boolean>;
       creado_en: Generated<Date>;
