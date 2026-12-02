@@ -342,6 +342,11 @@ describe("PantallaDePortal", () => {
       const caja = lienzo?.getBoundingClientRect();
       expect(lienzo !== null && getComputedStyle(lienzo as Element).aspectRatio).toBe("16 / 9");
       expect(Math.abs((caja?.width ?? 0) / (caja?.height ?? 1) - 16 / 9)).toBeLessThan(0.02);
+      expect(vista.getByRole("listitem").elements()).toHaveLength(0);
+      // Sin zona la sucursal vuelve como tarjeta debajo de la imagen (como en el portal público).
+      await userEvent.clear(page.getByLabelText("Ancho").nth(1));
+      await expect.element(vista.getByRole("listitem")).toHaveTextContent("Costa");
+      await userEvent.fill(page.getByLabelText("Ancho").nth(1), "100");
       await userEvent.click(page.getByRole("button", { name: "Guardar" }));
       await vi.waitFor(() => expect(envios).toHaveLength(1));
       expect(JSON.parse(lista(envios[0], "zonas")) as unknown[]).toHaveLength(2);

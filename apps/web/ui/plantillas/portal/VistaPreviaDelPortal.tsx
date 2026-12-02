@@ -23,33 +23,44 @@ export function VistaPreviaDelPortal({
     <section className={estilos["grupo"]} aria-label={titulo}>
       <h2 className={estilos["leyenda"]}>{titulo}</h2>
       {variante === "B" ? (
-        <div
-          className={
-            imagen.trim() === ""
-              ? `${estilos["lienzo"]} ${estilos["sinImagen"]}`
-              : estilos["lienzo"]
-          }
-        >
-          {imagen.trim() === "" ? null : (
-            // La imagen es de un proveedor externo permitido; es una vista previa, sin texto alternativo propio.
-            <img className={estilos["imagen"]} src={imagen.trim()} alt="" />
-          )}
-          {vista.zonas.map((z) => (
-            <div
-              key={z.sucursalId}
-              className={z.pisada ? `${estilos["zona"]} ${estilos["pisada"]}` : estilos["zona"]}
-              data-pisada={z.pisada ? "si" : "no"}
-              style={{
-                left: `${z.izquierda}%`,
-                top: `${z.arriba}%`,
-                width: `${z.ancho}%`,
-                height: `${z.alto}%`,
-              }}
-            >
-              {z.nombre}
-            </div>
-          ))}
-        </div>
+        <>
+          <div
+            className={
+              imagen.trim() === ""
+                ? `${estilos["lienzo"]} ${estilos["sinImagen"]}`
+                : estilos["lienzo"]
+            }
+          >
+            {imagen.trim() === "" ? null : (
+              // La imagen es de un proveedor externo permitido; es una vista previa, sin texto alternativo propio.
+              <img className={estilos["imagen"]} src={imagen.trim()} alt="" />
+            )}
+            {vista.zonas.map((z) => (
+              <div
+                key={z.sucursalId}
+                className={z.pisada ? `${estilos["zona"]} ${estilos["pisada"]}` : estilos["zona"]}
+                data-pisada={z.pisada ? "si" : "no"}
+                style={{
+                  left: `${z.izquierda}%`,
+                  top: `${z.arriba}%`,
+                  width: `${z.ancho}%`,
+                  height: `${z.alto}%`,
+                }}
+              >
+                {z.nombre}
+              </div>
+            ))}
+          </div>
+          {/* Como en el portal público: la sucursal sin zona se ve como tarjeta debajo de la imagen. */}
+          <ul className={estilos["tarjetas"]}>
+            {vista.tarjetasSinZona.map((t) => (
+              <li key={t.sucursalId} className={estilos["tarjeta"]}>
+                <strong>{t.nombre}</strong>
+                {t.telefono === "" ? null : <span>{t.telefono}</span>}
+              </li>
+            ))}
+          </ul>
+        </>
       ) : (
         <ul className={estilos["tarjetas"]}>
           {vista.tarjetas.map((t) => (

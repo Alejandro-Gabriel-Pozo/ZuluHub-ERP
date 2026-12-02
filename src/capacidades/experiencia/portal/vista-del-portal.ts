@@ -120,7 +120,8 @@ export function armarVistaDelPortal(
   const pagina = colorVisto(portal.colorPagina);
   const detras = colorVisto(portal.colorDetras);
   const coloresDeTarjetas: { clase: string; color: ColorVisto }[] = [];
-  const tarjetas: TarjetaVista[] = tarjetasEnOrden(portal).map((t, indice) => {
+  const enOrden = tarjetasEnOrden(portal);
+  const tarjetasDeTodas: TarjetaVista[] = enOrden.map((t, indice) => {
     const digitos = t.telefono === null ? "" : soloDigitos(t.telefono);
     // La identidad de la sucursal: su color propio (con el contraste de la carta) y el logo de su carta, que sale por la ruta de la propia carta.
     const color = colorVisto(t.color);
@@ -148,6 +149,10 @@ export function armarVistaDelPortal(
           PORCENTAJE.test(z.alto),
       )
     : [];
+  // La B muestra la sucursal CON zona solo como zona (transparente, sobre la imagen) y la que NO tiene zona dibujable como tarjeta debajo, para que siga alcanzable (dueño, 03/12/2026: «Sí, tarjeta para la
+  // que no tenga zona»). La A, y la B sin imagen, muestran todas las tarjetas. La zona se une a su tarjeta por la carta de la sucursal.
+  const conZona = new Set(dibujables.map((z) => z.codigoDeCarta));
+  const tarjetas = tarjetasDeTodas.filter((_, i) => !conZona.has(enOrden[i]?.codigoDeCarta ?? ""));
   const zonas: ZonaVista[] = dibujables.map((z, i) => ({
     clase: `pz${String(i)}`,
     nombre: z.nombre,

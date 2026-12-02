@@ -178,6 +178,13 @@ export type VistaPreviaArmada = Readonly<{
     telefono: string;
     foto: string;
   }>[];
+  /** Las tarjetas visibles de las sucursales que NO tienen zona dibujada: en la B se ven debajo de la imagen (dueño, 03/12/2026), como en el portal público. */
+  tarjetasSinZona: readonly Readonly<{
+    sucursalId: string;
+    nombre: string;
+    telefono: string;
+    foto: string;
+  }>[];
   zonas: readonly Readonly<{
     sucursalId: string;
     nombre: string;
@@ -226,18 +233,21 @@ export function armarLaVistaPrevia(filas: readonly FilaDeSucursal[]): VistaPrevi
       },
     ];
   });
+  const tarjetas = enLinea
+    .filter((f) => f.tarjetaVisible)
+    .map((f) => ({
+      sucursalId: f.sucursalId,
+      nombre: f.tarjetaNombre.trim() === "" ? f.nombre : f.tarjetaNombre.trim(),
+      telefono: f.tarjetaTelefono.trim(),
+      foto: f.tarjetaFoto.trim(),
+    }));
+  const conZona = new Set(zonas.map((z) => z.sucursalId));
   return {
     zonas: zonas.map(({ caja, ...z }) => ({
       ...z,
       pisada: zonas.some((o) => o.sucursalId !== z.sucursalId && sePisan(caja, o.caja)),
     })),
-    tarjetas: enLinea
-      .filter((f) => f.tarjetaVisible)
-      .map((f) => ({
-        sucursalId: f.sucursalId,
-        nombre: f.tarjetaNombre.trim() === "" ? f.nombre : f.tarjetaNombre.trim(),
-        telefono: f.tarjetaTelefono.trim(),
-        foto: f.tarjetaFoto.trim(),
-      })),
+    tarjetas,
+    tarjetasSinZona: tarjetas.filter((t) => !conZona.has(t.sucursalId)),
   };
 }

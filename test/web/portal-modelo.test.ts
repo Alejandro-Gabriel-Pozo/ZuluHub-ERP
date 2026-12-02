@@ -313,6 +313,14 @@ describe("las sucursales del portal", () => {
       [S4, true],
     ]);
     expect(armarLaVistaPrevia(iguales).zonas.map((z) => z.izquierda)).toEqual(["0", "0", "0", "0"]);
+    // Con zona de todas, ninguna tarjeta debajo; la sucursal sin zona dibujable (oculta o sin porcentajes) sigue alcanzable como tarjeta.
+    expect(armarLaVistaPrevia(iguales).tarjetasSinZona).toEqual([]);
+    const sinZona = armarLaVistaPrevia([
+      zona(S1, "0", "0", "10", "10"),
+      zona(S2, "", "", "", ""),
+      zona(S3, "0", "50", "10", "10", false),
+    ]);
+    expect(sinZona.tarjetasSinZona.map((t) => t.sucursalId)).toEqual([S2, S3]);
     // Se tocan por el borde (0 a 50 y 50 a 100): no se pisan. Con coma y decimales: 49,99 sí pisa a 50.
     expect(pisadas([zona(S1, "0", "0", "50", "50"), zona(S2, "50", "0", "50", "50")])).toEqual([
       [S1, false],
