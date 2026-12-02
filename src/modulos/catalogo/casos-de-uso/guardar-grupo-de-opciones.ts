@@ -13,6 +13,7 @@ import type { ErrorDeCatalogo } from "./errores";
 import type {
   EntradaDeGuardarGrupoDeOpciones,
   ErrorDeGuardarGrupoDeOpciones,
+  OpcionAGuardar,
   SalidaDeGuardarGrupoDeOpciones,
 } from "./guardar-grupo-de-opciones-contrato";
 
@@ -47,13 +48,17 @@ function formaInvalida(entrada: EntradaDeGuardarGrupoDeOpciones): boolean {
     typeof entrada.esObligatorio !== "boolean" ||
     typeof entrada.admiteVarias !== "boolean" ||
     typeof entrada.seMuestraEnCarta !== "boolean" ||
-    typeof entrada.apareceEnLaGuia !== "boolean" ||
-    !Array.isArray(entrada.opciones)
+    typeof entrada.apareceEnLaGuia !== "boolean"
   )
     return true;
+  // Quien llama es la pantalla: lo que no es una lista no se recorre.
+  const opciones: readonly OpcionAGuardar[] = Array.isArray(entrada.opciones)
+    ? entrada.opciones
+    : [];
+  if (opciones !== entrada.opciones) return true;
   const ids = new Set<string>();
   const claves = new Set<string>();
-  for (const o of entrada.opciones) {
+  for (const o of opciones) {
     if (
       !esUuid(o.id) ||
       typeof o.clave !== "string" ||
