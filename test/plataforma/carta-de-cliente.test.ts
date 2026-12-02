@@ -1,5 +1,13 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { idDeCarta, leerCarta, mapaDeIds, ORDEN_DE_LA_CARGA } from "../../scripts/carta-de-cliente";
+import {
+  idDeCarta,
+  leerCarta,
+  mapaDeIds,
+  ORDEN_DE_LA_CARGA,
+  precioDeUnTamano,
+} from "../../scripts/carta-de-cliente";
 
 const EMPRESA_A = "11111111-1111-4111-8111-111111111111";
 const EMPRESA_B = "22222222-2222-4222-8222-222222222222";
@@ -239,5 +247,107 @@ describe("orden de la carga", () => {
       "asignar-seccion",
       "familias",
     ]);
+  });
+});
+
+describe("extensiones: clase de grupo, recargo por opción, banderas de familia", () => {
+  const cafe = (cambios: Record<string, unknown> = {}, grupo: Record<string, unknown> = {}) => ({
+    ...base(),
+    familias: [],
+    productos: [
+      {
+        clave: "cafe",
+        nombre: "Café",
+        claseDeUso: "VENDIBLE",
+        alicuota: "21",
+        precio: "4000.00",
+        grupos: [
+          {
+            clave: "tamano",
+            nombre: "Tamaño",
+            clase: "VARIANTE",
+            esObligatorio: true,
+            admiteVarias: false,
+            opciones: [
+              { clave: "chico", nombre: "Chico", recargo: "0.00" },
+              { clave: "mediano", nombre: "Mediano", recargo: "100.00" },
+              { clave: "grande", nombre: "Grande", recargo: "300.00" },
+            ],
+            ...grupo,
+          },
+        ],
+        ...cambios,
+      },
+    ],
+  });
+
+  it("la variante de tamaño con recargos se lee", () => {
+    expect(problemasDe(cafe())).toEqual([]);
+  });
+
+  it("el precio de cada tamaño es la suma exacta del base y el recargo", () => {
+    expect(precioDeUnTamano("4000.00", "0.00")).toBe(precioDeUnTamano("4000", "0"));
+    expect(precioDeUnTamano("4000.00", "100.00")).toBe(precioDeUnTamano("4100", "0"));
+    expect(precioDeUnTamano("0.10", "0.20")).toBe(precioDeUnTamano("0.30", "0"));
+  });
+
+  it("con variante no hay precio de producto en el mapa: cada tamaño tiene el suyo", () => {
+    const leida = leerCarta(cafe());
+    if (!leida.ok) throw new Error("no sirve");
+    const claves = Object.keys(mapaDeIds(EMPRESA_A, leida.carta));
+    expect(claves).not.toContain("precio:cafe");
+    expect(claves).toContain("precio:cafe/tamano/mediano");
+  });
+
+  it.each([
+    ["clase de grupo inventada", cafe({}, { clase: "OTRA" })],
+    ["variante opcional", cafe({}, { esObligatorio: false })],
+    ["variante con varias elecciones", cafe({}, { admiteVarias: true })],
+    ["recargo en un grupo INCLUIDA", cafe({}, { clase: "INCLUIDA" })],
+    ["recargo con coma", cafe({}, { opciones: [{ clave: "a", nombre: "A", recargo: "1,5" }] })],
+    ["recargo negativo", cafe({}, { opciones: [{ clave: "a", nombre: "A", recargo: "-1" }] })],
+    ["recargo numérico", cafe({}, { opciones: [{ clave: "a", nombre: "A", recargo: 100 }] })],
+  ])("rechaza: %s", (_nombre, carta) => {
+    expect(problemasDe(carta).length).toBeGreaterThan(0);
+  });
+
+  it("dos variantes en un producto se rechazan", () => {
+    const una = cafe().productos[0]?.grupos?.[0];
+    expect(
+      problemasDe(cafe({ grupos: [una, { ...una, clave: "otra", nombre: "Otra" }] })).length,
+    ).toBeGreaterThan(0);
+  });
+
+  it("las banderas de familia son opcionales y booleanas", () => {
+    const carta = base();
+    const f = carta.familias[0];
+    expect(
+      problemasDe({ ...carta, familias: [{ ...f, agruparEnCarta: true, propuesta: false }] }),
+    ).toEqual([]);
+    expect(
+      problemasDe({ ...carta, familias: [{ ...f, agruparEnCarta: "si" }] }).length,
+    ).toBeGreaterThan(0);
+    const leida = leerCarta(carta);
+    expect(leida.ok && leida.carta.familias[0]?.agruparEnCarta).toBe(false);
+  });
+});
+
+describe("la carta real del hotel (scripts/clientes/hdn-carta.json)", () => {
+  const crudo: unknown = JSON.parse(
+    readFileSync(join(import.meta.dirname, "../../scripts/clientes/hdn-carta.json"), "utf8"),
+  );
+
+  it("el archivo pasa la lista de permitidos", () => {
+    expect(problemasDe(crudo)).toEqual([]);
+  });
+
+  it("tiene 102 productos (69 VENDIBLE y 33 REVENTA) y todo en ARS con IVA 21", () => {
+    const leida = leerCarta(crudo);
+    if (!leida.ok) throw new Error(leida.problemas.join(" | "));
+    const clases = leida.carta.productos.map((p) => p.claseDeUso);
+    expect(leida.carta.productos).toHaveLength(102);
+    expect(clases.filter((c) => c === "VENDIBLE")).toHaveLength(69);
+    expect(clases.filter((c) => c === "REVENTA")).toHaveLength(33);
+    expect(new Set(leida.carta.productos.map((p) => p.alicuota))).toEqual(new Set(["21"]));
   });
 });

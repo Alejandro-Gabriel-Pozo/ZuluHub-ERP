@@ -1,6 +1,7 @@
 import { esClaseDeUso } from "../src/modulos/catalogo/publico";
 import { esAlicuotaDelProducto } from "../src/modulos/fiscal/publico";
-import { precioDeVentaDesdeTexto } from "../src/primitivas/dinero/precio-de-venta";
+import { precioDeVentaDesdeTexto, sumarPrecios } from "../src/primitivas/dinero/precio-de-venta";
+import { precioUnitarioATexto } from "../src/primitivas/dinero/precio-unitario";
 import { uuidV5DeLista } from "../src/primitivas/identificadores/uuid-determinista";
 import { UNIDADES } from "../src/primitivas/unidades/unidades";
 import { descripcionDeCartaDesdeTexto } from "../src/primitivas/texto/descripcion-de-carta";
@@ -37,11 +38,20 @@ const MAXIMO_DE_MIEMBROS_DE_FAMILIA = 50;
 const FORMA_DE_CLAVE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const LARGO_MAXIMO_DE_CLAVE = 80;
 /** Dinero: entero sin ceros a la izquierda y hasta 2 decimales (centavos); sin signo, miles ni exponente. */
+/** Un recargo: igual que un precio pero admite cero. */
+const FORMA_DEL_RECARGO = /^(0|[1-9][0-9]{0,11})(\.[0-9]{1,2})?$/;
 const FORMA_DEL_PRECIO = /^(0|[1-9][0-9]{0,11})(\.[0-9]{1,2})?$/;
 
-export type OpcionDeCarta = Readonly<{ clave: string; nombre: string }>;
+export const CLASES_DE_GRUPO_DE_CARTA = ["INCLUIDA", "VARIANTE", "ADICIONAL"] as const;
+export type ClaseDeGrupoDeCarta = (typeof CLASES_DE_GRUPO_DE_CARTA)[number];
+/**
+ * `recargo`: texto decimal ARS ≥ 0 (por omisión «0»). En un grupo INCLUIDA tiene que ser 0. En un ADICIONAL es el recargo de la empresa de esa opción. En la VARIANTE (tamaño) NO es un recargo del caso de uso
+ * (`editarOpciones` lo rechaza en la variante): es la diferencia sobre el `precio` del producto, y el ejecutor carga el precio de cada tamaño como `precio + recargo` (cambiarPrecio por opción).
+ */
+export type OpcionDeCarta = Readonly<{ clave: string; nombre: string; recargo: string }>;
 export type GrupoDeCarta = Readonly<{
   clave: string;
+  clase: ClaseDeGrupoDeCarta;
   nombre: string;
   esObligatorio: boolean;
   admiteVarias: boolean;
@@ -63,6 +73,10 @@ export type ProductoDeCarta = Readonly<{
 export type FamiliaDeCarta = Readonly<{
   clave: string;
   nombre: string;
+  /** Si la carta junta a los miembros de la familia en un solo renglón (por omisión, no). */
+  agruparEnCarta: boolean;
+  /** Informativo: la familia es una propuesta que el dueño no confirmó. Se carga igual y el informe la marca. */
+  propuesta: boolean;
   productos: readonly string[];
 }>;
 export type CartaLeida = Readonly<{
@@ -150,13 +164,17 @@ function leerGrupo(donde: string, crudo: unknown, problemas: string[]): GrupoDeC
     donde,
     crudo,
     ["clave", "nombre", "esObligatorio", "admiteVarias", "opciones"],
-    [],
+    ["clase"],
     problemas,
   );
   const clave = leerClave(`${donde}.clave`, crudo["clave"], problemas);
   const nombre = nombreDeEleccionDesdeTexto(comoTexto(crudo["nombre"]));
   if (typeof crudo["nombre"] !== "string" || !nombre.ok)
     problemas.push(`${donde}.nombre: no es un nombre de grupo válido`);
+  const claseCruda = crudo["clase"] ?? "INCLUIDA";
+  const clase = CLASES_DE_GRUPO_DE_CARTA.find((c) => c === claseCruda);
+  if (clase === undefined)
+    problemas.push(`${donde}.clase: tiene que ser ${CLASES_DE_GRUPO_DE_CARTA.join(", ")}`);
   const esObligatorio = leerBooleano(`${donde}.esObligatorio`, crudo["esObligatorio"], problemas);
   const admiteVarias = leerBooleano(`${donde}.admiteVarias`, crudo["admiteVarias"], problemas);
   const opciones: OpcionDeCarta[] = [];
@@ -175,7 +193,7 @@ function leerGrupo(donde: string, crudo: unknown, problemas: string[]): GrupoDeC
       problemas.push(`${dondeOpcion}: tiene que ser un objeto`);
       return;
     }
-    revisarCampos(dondeOpcion, o, ["clave", "nombre"], [], problemas);
+    revisarCampos(dondeOpcion, o, ["clave", "nombre"], ["recargo"], problemas);
     const claveOpcion = leerClave(`${dondeOpcion}.clave`, o["clave"], problemas);
     const nombreOpcion = nombreDeEleccionDesdeTexto(comoTexto(o["nombre"]));
     if (typeof o["nombre"] !== "string" || !nombreOpcion.ok) {
@@ -189,10 +207,34 @@ function leerGrupo(donde: string, crudo: unknown, problemas: string[]): GrupoDeC
       problemas.push(`${dondeOpcion}: el nombre «${nombreOpcion.valor}» está repetido en el grupo`);
     clavesDeOpcion.add(claveOpcion);
     nombresDeOpcion.add(claveDeNombre(nombreOpcion.valor));
-    opciones.push({ clave: claveOpcion, nombre: nombreOpcion.valor });
+    const recargo = o["recargo"] ?? "0";
+    if (
+      typeof recargo !== "string" ||
+      !FORMA_DEL_RECARGO.test(recargo) ||
+      !precioDeVentaDesdeTexto(recargo).ok
+    ) {
+      problemas.push(
+        `${dondeOpcion}.recargo: tiene que ser texto decimal ${MONEDA_DE_LA_CARTA}, 0 o más, con hasta 2 decimales`,
+      );
+      return;
+    }
+    if (clase === "INCLUIDA" && /[1-9]/.test(recargo)) {
+      problemas.push(`${dondeOpcion}.recargo: un grupo INCLUIDA no lleva recargo`);
+    }
+    opciones.push({ clave: claveOpcion, nombre: nombreOpcion.valor, recargo });
   });
-  if (clave === null || !nombre.ok || esObligatorio === null || admiteVarias === null) return null;
-  return { clave, nombre: nombre.valor, esObligatorio, admiteVarias, opciones };
+  if (
+    clave === null ||
+    !nombre.ok ||
+    clase === undefined ||
+    esObligatorio === null ||
+    admiteVarias === null
+  )
+    return null;
+  // La variante de tamaño es siempre obligatoria y de una sola elección (el dominio lo fija así): el archivo no puede pedir otra cosa.
+  if (clase === "VARIANTE" && (!esObligatorio || admiteVarias))
+    problemas.push(`${donde}: la variante es obligatoria y de una sola elección`);
+  return { clave, clase, nombre: nombre.valor, esObligatorio, admiteVarias, opciones };
 }
 
 function leerProducto(
@@ -272,6 +314,8 @@ function leerProducto(
           problemas.push(
             `${donde}.grupos[${String(i)}]: el nombre «${grupo.nombre}» está repetido`,
           );
+        if (grupo.clase === "VARIANTE" && grupos.some((otro) => otro.clase === "VARIANTE"))
+          problemas.push(`${donde}.grupos[${String(i)}]: un producto tiene a lo sumo una variante`);
         clavesDeGrupo.add(grupo.clave);
         nombresDeGrupo.add(claveDeNombre(grupo.nombre));
         grupos.push(grupo);
@@ -371,7 +415,21 @@ export function leerCarta(crudo: unknown): ResultadoDeLeerCarta {
         problemas.push(`${donde}: tiene que ser un objeto`);
         return;
       }
-      revisarCampos(donde, f, ["clave", "nombre", "productos"], [], problemas);
+      revisarCampos(
+        donde,
+        f,
+        ["clave", "nombre", "productos"],
+        ["agruparEnCarta", "propuesta"],
+        problemas,
+      );
+      const agruparEnCarta =
+        f["agruparEnCarta"] === undefined
+          ? false
+          : leerBooleano(`${donde}.agruparEnCarta`, f["agruparEnCarta"], problemas);
+      const propuesta =
+        f["propuesta"] === undefined
+          ? false
+          : leerBooleano(`${donde}.propuesta`, f["propuesta"], problemas);
       const clave = leerClave(`${donde}.clave`, f["clave"], problemas);
       const nombre = nombreDeProductoDesdeTexto(comoTexto(f["nombre"]));
       if (typeof f["nombre"] !== "string" || !nombre.ok) {
@@ -407,7 +465,14 @@ export function leerCarta(crudo: unknown): ResultadoDeLeerCarta {
         problemas.push(`${donde}: el nombre «${nombre.valor}» está repetido`);
       clavesDeFamilia.add(clave);
       nombresDeFamilia.add(claveDeNombre(nombre.valor));
-      familias.push({ clave, nombre: nombre.valor, productos: miembros });
+      if (agruparEnCarta === null || propuesta === null) return;
+      familias.push({
+        clave,
+        nombre: nombre.valor,
+        agruparEnCarta,
+        propuesta,
+        productos: miembros,
+      });
     });
   }
 
@@ -440,7 +505,9 @@ export function mapaDeIds(empresaId: string, carta: CartaLeida): MapaDeIds {
     mapa[`familia:${f.clave}`] = idDeCarta(empresaId, "familia", [f.clave]);
   for (const p of carta.productos) {
     mapa[`producto:${p.clave}`] = idDeCarta(empresaId, "producto", [p.clave]);
-    mapa[`precio:${p.clave}`] = idDeCarta(empresaId, "precio", [p.clave]);
+    // Con variante, el precio del producto no existe: cada tamaño tiene el suyo (`PRECIO_DE_PRODUCTO_CON_VARIANTE`).
+    if (!p.grupos.some((g) => g.clase === "VARIANTE"))
+      mapa[`precio:${p.clave}`] = idDeCarta(empresaId, "precio", [p.clave]);
     for (const g of p.grupos) {
       mapa[`grupo:${p.clave}/${g.clave}`] = idDeCarta(empresaId, "grupo", [p.clave, g.clave]);
       for (const o of g.opciones) {
@@ -449,6 +516,12 @@ export function mapaDeIds(empresaId: string, carta: CartaLeida): MapaDeIds {
           g.clave,
           o.clave,
         ]);
+        if (g.clase === "VARIANTE")
+          mapa[`precio:${p.clave}/${g.clave}/${o.clave}`] = idDeCarta(empresaId, "precio", [
+            p.clave,
+            g.clave,
+            o.clave,
+          ]);
       }
     }
   }
@@ -464,3 +537,14 @@ export const ORDEN_DE_LA_CARGA = [
   "asignar-seccion",
   "familias",
 ] as const;
+
+/**
+ * El precio de un tamaño de la variante: `precio` del producto + `recargo` de la opción, exacto (bigint, escala 6; nunca `number`). Los dos vienen ya revisados por `leerCarta`.
+ * Previene: sumar en coma flotante (0.1 + 0.2) o escribir a mano el precio de cada tamaño y que no cierre con el base.
+ */
+export function precioDeUnTamano(precio: string, recargo: string): string {
+  const base = precioDeVentaDesdeTexto(precio);
+  const extra = precioDeVentaDesdeTexto(recargo);
+  if (!base.ok || !extra.ok) throw new RangeError("precio o recargo inválido");
+  return precioUnitarioATexto(sumarPrecios(base.valor, [extra.valor]));
+}
