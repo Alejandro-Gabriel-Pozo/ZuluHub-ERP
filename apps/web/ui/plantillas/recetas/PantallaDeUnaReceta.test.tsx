@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { page } from "vitest/browser";
@@ -107,6 +107,11 @@ afterEach(async () => {
 });
 
 describe("ficha de una receta", () => {
+  // Con «Editar», «Versiones» y «Ficha de cocina» la fila de acciones ocupa dos renglones: la ventana alcanza para toda la página, o la barra inferior `sticky` tapa el último enlace (axe: target-size).
+  beforeEach(async () => {
+    await ventana(390);
+  });
+
   it("en el celular: accesible como página, legible y tocable, con un solo h1", async () => {
     await ventana(390);
     await render(pantallaDeLaReceta(receta()));
