@@ -711,6 +711,10 @@ describe.skipIf(base === null)("carta pública y «Ocultar»: casos de uso", () 
         cara: null,
         colorPropio: null,
         logo: null,
+        // Sin dirección elegida, sin portada y sin redes (DEC-CAT-017 a 019).
+        nombreDeDireccion: null,
+        portada: null,
+        redes: { instagram: null, whatsapp: null, ubicacion: null, facebook: null },
         version: 1,
       });
       await c.dueno.query("update sucursal set activa = false where id = $1", [e.sucursal]);

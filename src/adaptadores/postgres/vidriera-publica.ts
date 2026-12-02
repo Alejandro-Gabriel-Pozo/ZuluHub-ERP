@@ -1,4 +1,5 @@
 import { codigoDeCartaDesdeTexto } from "../../primitivas/texto/datos-de-carta-publica";
+import { tieneFormaDeNombreDeDireccion } from "../../primitivas/texto/nombre-de-direccion-de-carta";
 import {
   crearLecturaPublicaDePortales,
   type LecturaPublicaDePortales,
@@ -121,6 +122,19 @@ export function crearVidrieraPublica(
   };
   return {
     porCodigo,
+    async codigoDeLaDireccion(host, nombre) {
+      if (!tieneFormaDeNombreDeDireccion(nombre)) return null;
+      const alcance = {
+        marcaId: host.marcaId,
+        empresaId: host.duenio.tipo === "EMPRESA" ? host.duenio.empresaId : null,
+      };
+      const leida = await transacciones.leer((tx) =>
+        tx.cartas.codigoDeLaDireccion(alcance, nombre),
+      );
+      if (!leida.ok)
+        throw new Error(`no se pudo leer la dirección de la carta: ${leida.error.tipo}`);
+      return leida.valor;
+    },
     async listarDelHost(host) {
       // El host compartido (dueño: la marca) no lista nada: sin tocar la base. Solo un host dedicado a UNA empresa lista las suyas.
       if (host.duenio.tipo !== "EMPRESA") return [];

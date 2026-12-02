@@ -3,7 +3,7 @@ import type { EmpresaId, PersonaId, SucursalId } from "../../../primitivas/ident
 import type { PartesDeDireccion } from "../../../capacidades/activos/direccion-externa";
 import type { CaraDeVidriera } from "../../../capacidades/experiencia/vidriera/caras";
 import type { ModeloDeVidriera } from "../../../capacidades/experiencia/vidriera/modelos";
-import type { CartaPublica, EstadoDeCarta } from "../dominio/carta-publica";
+import type { CartaPublica, EstadoDeCarta, RedesDeCarta } from "../dominio/carta-publica";
 import type { CartaPublicaId } from "../dominio/identificadores";
 import type { CatalogoDb } from "./esquema";
 import { aCartaPublica } from "./filas-de-carta";
@@ -27,6 +27,9 @@ export type AltaDeCartaPublica = Readonly<{
   cara: CaraDeVidriera | null;
   colorPropio: string | null;
   logo: PartesDeDireccion | null;
+  nombreDeDireccion: string | null;
+  portada: PartesDeDireccion | null;
+  redes: RedesDeCarta;
   creadoPor: PersonaId | null;
 }>;
 
@@ -40,6 +43,9 @@ export type CambiosDeCartaPublica = Readonly<{
   cara: CaraDeVidriera | null;
   colorPropio: string | null;
   logo: PartesDeDireccion | null;
+  nombreDeDireccion: string | null;
+  portada: PartesDeDireccion | null;
+  redes: RedesDeCarta;
 }>;
 
 /** Las cinco columnas del logo (todas nulas o todas con valor: la base lo exige). */
@@ -49,6 +55,29 @@ const columnasDelLogo = (logo: PartesDeDireccion | null) => ({
   logo_id_publico: logo === null ? null : logo.idPublico,
   logo_version: logo === null ? null : logo.version,
   logo_extension: logo === null ? null : logo.extension,
+});
+
+/** Las cinco columnas de la portada (0124): como el logo, todas nulas o todas con valor. */
+const columnasDeLaPortada = (portada: PartesDeDireccion | null) => ({
+  portada_proveedor: portada === null ? null : portada.proveedor,
+  portada_cuenta: portada === null ? null : portada.cuenta,
+  portada_id_publico: portada === null ? null : portada.idPublico,
+  portada_version: portada === null ? null : portada.version,
+  portada_extension: portada === null ? null : portada.extension,
+});
+
+/** Todo lo que 0123 a 0125 sumaron a la carta, en un solo lugar para el alta y el cambio. `marca_id` NO está: lo fija el disparador. */
+const columnasDeLaDireccionYLasRedes = (c: {
+  nombreDeDireccion: string | null;
+  portada: PartesDeDireccion | null;
+  redes: RedesDeCarta;
+}) => ({
+  nombre_de_direccion: c.nombreDeDireccion,
+  ...columnasDeLaPortada(c.portada),
+  red_instagram: c.redes.instagram,
+  red_whatsapp: c.redes.whatsapp,
+  red_ubicacion: c.redes.ubicacion,
+  red_facebook: c.redes.facebook,
 });
 
 /**
@@ -115,6 +144,7 @@ export function crearRepositorioDeCartas(db: Kysely<CatalogoDb>): RepositorioDeC
           cara: alta.cara,
           color_propio: alta.colorPropio,
           ...columnasDelLogo(alta.logo),
+          ...columnasDeLaDireccionYLasRedes(alta),
           creado_por: alta.creadoPor,
         });
       const fila = await insertarIdempotente(
@@ -148,6 +178,7 @@ export function crearRepositorioDeCartas(db: Kysely<CatalogoDb>): RepositorioDeC
           cara: cambios.cara,
           color_propio: cambios.colorPropio,
           ...columnasDelLogo(cambios.logo),
+          ...columnasDeLaDireccionYLasRedes(cambios),
         })
         .where("empresa_id", "=", empresa)
         .where("id", "=", id)

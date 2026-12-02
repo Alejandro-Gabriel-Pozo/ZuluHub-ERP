@@ -2,7 +2,11 @@ import { qrComoSvg } from "../adaptadores/qr/qr-svg";
 import { direccionCanonica } from "../capacidades/activos/direccion-externa";
 import { errorDeCodigo, type Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
-import type { CasosDeUsoDeCatalogo, ConsultasDeCatalogo } from "../modulos/catalogo/publico";
+import type {
+  CasosDeUsoDeCatalogo,
+  ConsultasDeCatalogo,
+  RedesDeCarta,
+} from "../modulos/catalogo/publico";
 import { err } from "../primitivas/resultado/resultado";
 import {
   aRespuesta,
@@ -57,6 +61,10 @@ export type CartaDeLaPantalla = Readonly<{
   cara: string | null;
   colorPropio: string | null;
   logo: string | null;
+  /** DEC-CAT-017 a 019: cómo termina la dirección elegida, la portada (como la dirección guardada) y los enlaces de las redes (WhatsApp, sólo el número); `null` = sin eso. */
+  nombreDeDireccion: string | null;
+  portada: string | null;
+  redes: RedesDeCarta;
 }>;
 
 export type CartaEnLineaParaLaPantalla = Readonly<{
@@ -77,6 +85,13 @@ export type CartaEnLineaParaLaPantalla = Readonly<{
 }>;
 
 const GENERICO = errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA");
+
+const SIN_REDES: RedesDeCarta = {
+  instagram: null,
+  whatsapp: null,
+  ubicacion: null,
+  facebook: null,
+};
 
 /**
  * El error de la carta tal como lo entiende `aRespuesta`. `traducirErrorDeCatalogo` deja pasar sin cambios un objeto con `codigo`, y el error de la perilla del QR
@@ -102,10 +117,14 @@ const conError = (error: unknown, d: DependenciasDeCartaEnLineaWeb): Respuesta<n
 
 /**
  * La dirección pública de la carta: el host público de la carta (`hostPublicoDeLaCarta`: el propio de la empresa o el de su marca, nunca el de la aplicación) y el camino de la carta
- * (`/<código>`, el mismo de `rutaPublicaDe` de la vidriera); sin host, solo el camino (y sin QR). UN solo lugar para armarla.
+ * (`/<nombre>` si la empresa eligió uno, DEC-CAT-017; si no, `/<código>`, el mismo de `rutaPublicaDe` de la vidriera); sin host, solo el camino (y sin QR). UN solo lugar para armarla.
  */
-export function direccionPublicaDeLaCarta(host: string | null, codigo: string): string {
-  const camino = `/${encodeURIComponent(codigo)}`;
+export function direccionPublicaDeLaCarta(
+  host: string | null,
+  codigo: string,
+  nombreDeDireccion: string | null = null,
+): string {
+  const camino = `/${encodeURIComponent(nombreDeDireccion ?? codigo)}`;
   return host === null ? camino : `https://${host}${camino}`;
 }
 
@@ -121,7 +140,10 @@ export async function verLaCartaEnLinea(
     const { carta, visibilidad } = vista.valor;
     // El host público de la carta (propio de la empresa o el de su marca; nunca el de la app, donde la carta no se sirve).
     const host = carta === null ? null : await d.hostPublicoDeLaCarta()(contexto);
-    const direccion = carta === null ? null : direccionPublicaDeLaCarta(host, carta.codigo);
+    const direccion =
+      carta === null
+        ? null
+        : direccionPublicaDeLaCarta(host, carta.codigo, carta.nombreDeDireccion);
     return {
       ok: true,
       dato: {
@@ -140,6 +162,9 @@ export async function verLaCartaEnLinea(
                 cara: carta.cara,
                 colorPropio: carta.colorPropio,
                 logo: carta.logo === null ? null : direccionCanonica(carta.logo),
+                nombreDeDireccion: carta.nombreDeDireccion,
+                portada: carta.portada === null ? null : direccionCanonica(carta.portada),
+                redes: carta.redes,
               },
         direccion,
         // El QR de la dirección completa; nivel «H» (el de la maqueta: deja sumar el logo después sin cambiar la dirección). Sin host, no hay dirección completa que codificar.
@@ -202,6 +227,13 @@ export async function guardarLaCartaEnLinea(
       cara: p.cara === undefined ? (vigente?.cara ?? null) : p.cara,
       colorPropio: p.colorPropio === undefined ? (vigente?.colorPropio ?? null) : p.colorPropio,
       logo: p.logo === undefined ? (vigente?.logo ?? null) : p.logo,
+      nombreDeDireccion:
+        p.nombreDeDireccion === undefined
+          ? (vigente?.nombreDeDireccion ?? null)
+          : p.nombreDeDireccion,
+      portada: p.portada === undefined ? (vigente?.portada ?? null) : p.portada,
+      // Cada red ausente conserva la vigente; la que viene (aun vacía) manda.
+      redes: { ...(vigente?.redes ?? SIN_REDES), ...p.redes },
       ...(p.versionEsperada === null ? {} : { versionEsperada: p.versionEsperada }),
     };
     const guardada = await d.casosDeUso().guardarCartaPublica(contexto, entrada);
@@ -253,6 +285,9 @@ export async function cambiarElEstadoDeLaCartaEnLinea(
       cara: vigente.cara,
       colorPropio: vigente.colorPropio,
       logo: vigente.logo,
+      nombreDeDireccion: vigente.nombreDeDireccion,
+      portada: vigente.portada,
+      redes: vigente.redes,
       versionEsperada: p.versionEsperada,
     });
     return aRespuesta(

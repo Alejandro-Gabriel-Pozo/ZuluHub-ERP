@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-017",
+  "fecha": "2026-12-02",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "La empresa puede elegir un nombre para la dirección de su carta en línea (https://host/nombre), único en la marca, además del código. Nombre ya tomado: «Ese nombre ya está en uso» (dueño, 02/12/2026).",
+  "que_cambia": "Antes la dirección terminaba siempre en el código largo. Con nombre (minúsculas, dígitos y guiones, de 3 a 21, sin reservados) la dirección y el QR terminan en él; el código sigue andando. Cambiar el nombre deja sin efecto los QR con el viejo.",
+  "donde": "migraciones/0123_nombre_de_direccion_de_la_carta.sql; src/primitivas/texto/nombre-de-direccion-de-carta.ts; guardar-carta-publica.ts"
+}
