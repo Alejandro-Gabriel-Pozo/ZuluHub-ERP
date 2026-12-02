@@ -9,7 +9,6 @@ const ARCHIVO_DE_FAMILIAS = "test/integracion/familias-casos-de-uso.test.ts";
 const ARCHIVO_DE_ORDEN = "test/integracion/familias-orden.test.ts";
 const ARCHIVO_DE_FICHAS = "test/integracion/fichas-de-opcion-casos-de-uso.test.ts";
 const ARCHIVO_DE_GUIA = "test/integracion/grupo-en-la-guia-casos-de-uso.test.ts";
-const ARCHIVO_DE_GUARDAR_GRUPO = "test/integracion/guardar-grupo-de-opciones.test.ts";
 const ARCHIVO_DE_CUENTAS_DE_IMAGEN = "test/integracion/cuentas-de-imagen-casos-de-uso.test.ts";
 
 /**
@@ -333,7 +332,7 @@ export const DECLARACIONES = {
     repeticion: {
       regla: "YA_ESTABA",
       prueba: {
-        archivo: ARCHIVO_DE_GUARDAR_GRUPO,
+        archivo: "test/integracion/guardar-grupo-de-opciones.test.ts",
         it: "guardar: repetir el mismo pedido es yaEstaba, sin escribir ni auditar la segunda aunque la versión esperada sea vieja",
       },
     },
