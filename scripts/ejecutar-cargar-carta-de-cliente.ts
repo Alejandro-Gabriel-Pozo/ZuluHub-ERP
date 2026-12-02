@@ -100,7 +100,7 @@ function lineasDelInforme(informe: InformeDeLaCarga): string[] {
   }
   const c = informe.cuenta;
   lineas.push(
-    `${informe.modo === "ver" ? "VER" : "APLICAR"}: ${String(c.CREAR)} por crear/crear, ${String(c.SIN_CAMBIOS)} sin cambios, ${String(c.DIFIERE)} difieren (no se tocan), ${String(c.NO_CARGADA)} no cargadas, ${String(c.RECHAZO)} rechazos, ${String(c.FALLA)} fallas.`,
+    `${informe.modo === "ver" ? "VER" : "APLICAR"}: ${String(c.CREAR)} por crear/crear, ${String(c.SIN_CAMBIOS)} sin cambios, ${String(c.DIFIERE)} difieren (no se tocan), ${String(c.NO_CARGADA)} no cargadas, ${String(c.NO_VERIFICABLE)} no verificables, ${String(c.RECHAZO)} rechazos, ${String(c.FALLA)} fallas.`,
   );
   return lineas;
 }

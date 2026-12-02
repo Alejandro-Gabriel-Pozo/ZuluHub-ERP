@@ -648,6 +648,67 @@ describe.each(PANTALLAS)("PlantillaLibro en %i × %i", (ancho, alto) => {
   });
 });
 
+describe("PlantillaLibro: el índice según el ancho (dueño, 02/12/2026, «A+B»)", () => {
+  async function conIndice(ancho: number, alto: number, vista: VistaDeVidriera) {
+    await page.viewport(ancho, alto);
+    entorno();
+    await abrir(vista, PORTAL);
+    await irAlIndice();
+    return [...hojaActiva().querySelectorAll<HTMLElement>("ol li")];
+  }
+  const izquierdosDe = (filas: readonly HTMLElement[]) =>
+    new Set(filas.map((f) => Math.round(f.getBoundingClientRect().left)));
+
+  it.each([
+    [390, 844],
+    [360, 640],
+  ])(
+    "en celular (%i×%i) el índice de 15 secciones con nombres largos va en UNA columna y los títulos arrancan alineados",
+    async (ancho, alto) => {
+      const base = conSecciones(15);
+      const nombres = [
+        "Bebidas sin alcohol (prueba)",
+        "Entradas",
+        "Pizzas y empanadas",
+        "Clásicos",
+      ];
+      const vista = {
+        ...base,
+        secciones: base.secciones.map((s, i) => ({
+          ...s,
+          nombre: nombres[i % nombres.length] ?? s.nombre,
+        })),
+      };
+      const filas = await conIndice(ancho, alto, vista);
+      expect(filas.length).toBe(15);
+      expect(izquierdosDe(filas).size).toBe(1);
+      expect(new Set(filas.map((f) => Math.round(f.getBoundingClientRect().top))).size).toBe(15);
+      // Los títulos arrancan todos en el mismo punto sea cual sea el número (ancho fijo y cifras tabulares).
+      const titulos = filas.map((f) =>
+        Math.round(
+          (f.querySelector("a > span:last-child") as HTMLElement).getBoundingClientRect().left,
+        ),
+      );
+      expect(new Set(titulos).size).toBe(1);
+      const numero = filas[0]?.querySelector("a > span") as HTMLElement;
+      expect(window.getComputedStyle(numero).fontVariantNumeric).toContain("tabular-nums");
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+      expect(await violacionesDeAccesibilidad()).toEqual([]);
+    },
+  );
+
+  it.each([
+    [700, 2],
+    [1280, 3],
+  ])(
+    "desde 640 px el índice vuelve a varias columnas: a %i px, %i columnas",
+    async (ancho, columnas) => {
+      const filas = await conIndice(ancho, 900, conSecciones(15));
+      expect(izquierdosDe(filas).size).toBe(columnas);
+    },
+  );
+});
+
 describe("PlantillaLibro: colores y contraste (maqueta v4)", () => {
   const FONDO = "#181818";
 

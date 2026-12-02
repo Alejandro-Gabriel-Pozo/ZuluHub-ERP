@@ -300,11 +300,18 @@
 
 .listaDelIndice {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   column-gap: 1.375rem;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* Desde 640 px, dos columnas (en celular una sola: con nombres reales los títulos saltan de renglón y dos columnas se leen como una hoja doble; dueño, 02/12/2026, «A+B»). */
+@media (min-width: 40rem) {
+  .listaDelIndice {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .listaDelIndice li {
@@ -324,8 +331,10 @@
 
 .numero {
   flex: none;
+  min-width: 1.6em;
   color: var(--libro-etiqueta);
   font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
   letter-spacing: 0.18em;
 }
 
