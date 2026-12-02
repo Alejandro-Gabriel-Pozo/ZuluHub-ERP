@@ -11,7 +11,6 @@ import type { ClaseDeUso } from "../../catalogo/publico";
 import type { TxDeConsultasDeStock } from "./contrato";
 import { unidadConocida } from "./lectura-de-venta";
 import {
-  compararVersiones as compararVersionesDeReceta,
   costearReceta,
   type ComponenteParaCosto,
   type CostoDeReceta,
@@ -22,7 +21,8 @@ import type { ComposicionGuardada } from "../persistencia/modelo";
 
 /** Escala del costo (`numeric(18,6)`): los costos de la receta salen con 6 decimales, en pesos (`ARS`). */
 const ESCALA_DEL_COSTO = 6;
-const costoATexto = (unidades: bigint): string => formatearDecimalFijo(unidades, ESCALA_DEL_COSTO);
+export const costoATexto = (unidades: bigint): string =>
+  formatearDecimalFijo(unidades, ESCALA_DEL_COSTO);
 
 export type LineaDeFicha = Readonly<{
   numero: number;
@@ -130,7 +130,7 @@ export type FichaDeCocina = Readonly<{
 type Tx = TxDeConsultasDeStock;
 
 /** Lo que se sabe de cada componente de una versión, por su clave (id del artículo o del elaborado). */
-type Resuelto = Readonly<{
+export type Resuelto = Readonly<{
   clave: string;
   numero: number;
   productoId: string;
@@ -186,7 +186,7 @@ export async function resolverComponentes(
 }
 
 /** Cuánto cuesta la receta de una versión (puro sobre lo leído) y lo que dice cada línea; la raíz del costeo recursivo de los elaborados. */
-async function costearVersion(
+export async function costearVersion(
   tx: Tx,
   contexto: ContextoOperativo,
   alcance: AlcanceDeSucursales,
@@ -350,62 +350,5 @@ export async function fichaDeLaVersion(
             ),
           },
         }),
-  };
-}
-
-/** Qué cambió entre dos versiones y, con `conCostos`, cuánto cambia el costo por unidad con los precios de hoy. */
-export async function comparacionDeVersiones(
-  tx: Tx,
-  contexto: ContextoOperativo,
-  alcance: AlcanceDeSucursales,
-  desde: ComposicionGuardada,
-  hasta: ComposicionGuardada,
-  conCostos: boolean,
-): Promise<ComparacionDeVersiones> {
-  const resueltosDesde = await resolverComponentes(tx, contexto, desde);
-  const resueltosHasta = await resolverComponentes(tx, contexto, hasta);
-  const paraComparar = (rs: readonly Resuelto[]) =>
-    rs.map((r) => ({
-      clave: r.clave,
-      bruto: cantidadDesdeTexto(r.cantidad),
-      merma: porcentajeDesdeTexto(r.perdida),
-    }));
-  const porClave = new Map(
-    [...resueltosDesde, ...resueltosHasta].map((r) => [r.clave, r] as const),
-  );
-  const deLaVersionDesde = new Map(resueltosDesde.map((r) => [r.clave, r] as const));
-  const deLaVersionHasta = new Map(resueltosHasta.map((r) => [r.clave, r] as const));
-  const ladoDe = (r: Resuelto | undefined): LadoDeUnCambio | null =>
-    r === undefined ? null : { bruto: r.cantidad, unidadId: r.unidadId, merma: r.perdida };
-  const cambios = compararVersionesDeReceta(
-    paraComparar(resueltosDesde),
-    paraComparar(resueltosHasta),
-  ).map((cambio): CambioDeComponente => {
-    const r = porClave.get(cambio.clave);
-    return {
-      productoId: r?.productoId ?? cambio.clave,
-      nombre: r?.nombre ?? "",
-      tipo: cambio.tipo,
-      antes: ladoDe(deLaVersionDesde.get(cambio.clave)),
-      ahora: ladoDe(deLaVersionHasta.get(cambio.clave)),
-    };
-  });
-  const base = { productoId: desde.productoId, desde: desde.numero, hasta: hasta.numero, cambios };
-  if (!conCostos) return base;
-  const costoDesde = await costearVersion(tx, contexto, alcance, desde, 1, new Map());
-  const costoHasta = await costearVersion(tx, contexto, alcance, hasta, 1, new Map());
-  if (costoDesde === null || costoHasta === null) return base;
-  const incompleto = costoDesde.incompleto || costoHasta.incompleto;
-  return {
-    ...base,
-    costos: {
-      moneda: "ARS",
-      porUnidadDesde: costoATexto(costoDesde.costoPorUnidad),
-      porUnidadHasta: costoATexto(costoHasta.costoPorUnidad),
-      diferencia: incompleto
-        ? null
-        : costoATexto(costoHasta.costoPorUnidad - costoDesde.costoPorUnidad),
-      incompleto,
-    },
   };
 }
