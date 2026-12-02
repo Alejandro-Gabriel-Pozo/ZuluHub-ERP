@@ -17,18 +17,6 @@ const RECETA_PROPOSITO = (para: string): Proposito => ({
 });
 
 export const DATOS_DE_RECETAS = {
-  "producto-de-receta": {
-    // Una referencia a un producto activo de la empresa que se vende o se elabora y todavía no tiene receta: la fuente de la lista es `listarRecetas` con `conReceta: false`.
-    ficha: CONSULTAS_DE_RECETAS,
-    propositos: [
-      RECETA_PROPOSITO(
-        "Producto al que se le carga la primera receta: uno de los productos activos de la empresa, vendible o elaborado, que todavía no tiene receta.",
-      ),
-    ],
-    consumidores: [FORMULARIO_DE_RECETA],
-    ponerPor: ["composiciones.editar"],
-    requiere: REQUIERE_STOCK,
-  },
   "texto-de-busqueda-de-ingrediente": {
     // Es el mismo texto que el buscador de productos (un ingrediente es un producto): la misma primitiva, la misma lista de permitidos y el mismo largo.
     ficha: "src/primitivas/texto/termino-de-busqueda-de-producto.ts",
@@ -52,18 +40,7 @@ export const DATOS_DE_RECETAS = {
     ponerPor: ["composiciones.editar"],
     requiere: REQUIERE_STOCK,
   },
-  "ingrediente-de-receta": {
-    // Una referencia a un ingrediente que se ofrece: un artículo de stock activo que no es insumo, o un elaborado activo (`ingredientesParaReceta`).
-    ficha: CONSULTAS_DE_RECETAS,
-    propositos: [
-      RECETA_PROPOSITO(
-        "Ingrediente de la receta: un artículo de stock activo que no es insumo (materia prima o reventa) o un elaborado activo, sin repetir dentro de la receta.",
-      ),
-    ],
-    consumidores: [FORMULARIO_DE_RECETA],
-    ponerPor: ["composiciones.editar"],
-    requiere: REQUIERE_STOCK,
-  },
+
   "bruto-de-ingrediente-de-receta": {
     ficha: "src/primitivas/cantidad/cantidad.ts",
     propositos: [
