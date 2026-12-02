@@ -8,7 +8,10 @@ import { comoEmpresa, crearBaseAparte, crearEmpresaActiva, crearEntornoDePrueba 
 import { grupoDeBase, opcionDeBase, productoDeBase } from "./catalogo-apoyo";
 import type { BaseDePruebas } from "./global";
 import { SesionDePrueba } from "./sesiones";
-import { LARGO_MAXIMO_DE_LA_DESCRIPCION_DE_OPCION } from "../../src/primitivas/texto/descripcion-de-opcion";
+import {
+  LARGO_MAXIMO_DE_LA_DESCRIPCION_DE_OPCION,
+  descripcionDeOpcionDesdeTexto,
+} from "../../src/primitivas/texto/descripcion-de-opcion";
 
 /**
  * 0126 (ficha de opción por empresa) contra una base real: forma y privilegios, la lectura pública por columna, aislamiento entre empresas, la ficha única por (grupo, nombre),
@@ -191,6 +194,40 @@ describe.skipIf(base === null)("migración 0126: ficha de opción", () => {
       expect(await alta(" con espacio al borde ")).toBe("23514:ficha_de_opcion_descripcion_ck");
     });
 
+    it("espejo carácter por carácter: la base acepta una descripción si y solo si la primitiva la acepta tal cual (todo el plano básico, los signos del catálogo, invisibles y planos altos)", async () => {
+      const puntos: number[] = [];
+      // U+0000 no cabe en un texto de Postgres: ni llega a la base; la primitiva lo rechaza.
+      expect(descripcionDeOpcionDesdeTexto("a\u0000b").ok).toBe(false);
+      for (let i = 1; i <= 0x2fff; i += 1) if (i < 0xd800 || i > 0xdfff) puntos.push(i);
+      for (let i = 0xfe00; i <= 0xffff; i += 1) puntos.push(i);
+      for (const i of [0x10000, 0x1f1e6, 0x1f600, 0x1f9d1, 0xe0001, 0xe0020, 0x10ffff])
+        puntos.push(i);
+      const textos = puntos.map((i) => `a${String.fromCodePoint(i)}b`);
+      const enLaBase = await dueno.query<{ t: string; ok: boolean }>(
+        "select t, texto_de_catalogo_valido(t, $2) as ok from unnest($1::text[]) as t",
+        [textos, LARGO_MAXIMO_DE_LA_DESCRIPCION_DE_OPCION],
+      );
+      const distintos = enLaBase.rows
+        .filter((f) => {
+          const r = descripcionDeOpcionDesdeTexto(f.t);
+          return f.ok !== (r.ok && r.valor === f.t);
+        })
+        .map((f) => `U+${(f.t.codePointAt(1) ?? 0).toString(16).toUpperCase()}`);
+      expect(distintos, "caracteres que la base y la primitiva juzgan distinto").toEqual([]);
+      // Los seis signos del catálogo valen en las dos.
+      for (const signo of ["¿", "¡", "?", "!", "%", "$"]) {
+        const t = `Papa ${signo}`;
+        expect(descripcionDeOpcionDesdeTexto(t).ok).toBe(true);
+        expect(
+          (
+            await dueno.query<{ ok: boolean }>("select texto_de_catalogo_valido($1, 120) as ok", [
+              t,
+            ])
+          ).rows[0]?.ok,
+        ).toBe(true);
+      }
+    });
+
     it("nace activa y en la versión 1; reescribir la descripción sube la versión; lo que la identifica no cambia ni por el dueño; no se borra", async () => {
       const id = await ficha(empresa, nombreUnico("Salsa"), nombreUnico("Crema"));
       const antes = await dueno.query("select activa, version from ficha_de_opcion where id = $1", [
@@ -357,6 +394,56 @@ describe.skipIf(base === null)("migración 0126: ficha de opción", () => {
       } finally {
         await s.cerrar();
       }
+    });
+
+    it("convive con las otras variables públicas (host y portal, 0078 y 0122): la ficha sale solo por el código de la carta, sin error de recursión y sin lecturas cruzadas", async () => {
+      const grupo = nombreUnico("Salsa");
+      const nombre = nombreUnico("Cruce");
+      // Una empresa propia: una carta por sucursal, y otras pruebas ya usaron la de `empresa`.
+      const propiaA = (await crearEmpresaActiva(entorno)).empresa;
+      const deA = await ficha(propiaA, grupo, nombre, "Solo de A");
+      const deB = await ficha(otra, grupo, nombre, "Solo de B");
+      const sucursal = (
+        await dueno.query<{ id: string }>("select id from sucursal where empresa_id = $1 limit 1", [
+          propiaA,
+        ])
+      ).rows[0]?.id;
+      const codigo = randomUUID().replace(/-/g, "") + "cd";
+      await dueno.query(
+        "insert into carta_publica (id, empresa_id, sucursal_id, codigo, nombre, estado) values ($1, $2, $3, $4, 'Carta', 'EN_LINEA')",
+        [randomUUID(), propiaA, sucursal, codigo],
+      );
+      const leer = async (ajustes: readonly (readonly [string, string])[]) => {
+        const s = await SesionDePrueba.abrir(propia.base, "pedernal_publico", null);
+        try {
+          for (const [n, v] of ajustes) await s.directo("select set_config($1, $2, true)", [n, v]);
+          const r = await s.intentar(
+            "select id from ficha_de_opcion where id = any($1) order by descripcion",
+            [[deA, deB]],
+          );
+          if (!r.ok) throw new Error(`la lectura falló: ${r.codigo}`);
+          return r.rows.map((f) => (f as { id: string }).id);
+        } finally {
+          await s.cerrar();
+        }
+      };
+      // Solo el código de A: la ficha de A.
+      expect(await leer([["app.codigo_de_carta", codigo]])).toEqual([deA]);
+      // El código de A junto con el host y el portal de B: sigue siendo solo la de A (las otras variables no abren fichas).
+      expect(
+        await leer([
+          ["app.codigo_de_carta", codigo],
+          ["app.empresa_del_host", otra],
+          ["app.empresa_del_portal", otra],
+        ]),
+      ).toEqual([deA]);
+      // El host y el portal de B sin código: ninguna ficha.
+      expect(
+        await leer([
+          ["app.empresa_del_host", otra],
+          ["app.empresa_del_portal", otra],
+        ]),
+      ).toEqual([]);
     });
   });
 
