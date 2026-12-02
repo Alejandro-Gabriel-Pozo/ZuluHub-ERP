@@ -16,6 +16,7 @@ import {
 import {
   agregarAlPedidoDeLaMesaDelSalon,
   cambiarDeMesaLaCuentaDelSalon,
+  corregirLosComensalesDeLaCuentaDelSalon,
   dividirLaCuentaDelSalon,
   unirLasMesasDelSalon,
   liberarLaMesaDelSalon,
@@ -30,6 +31,10 @@ import {
 
 export async function tomarPedidoAccion(pedido: unknown): Promise<Respuesta<unknown>> {
   return tomarElPedidoDeLaMesa(pedido);
+}
+
+export async function corregirComensalesAccion(pedido: unknown): Promise<Respuesta<unknown>> {
+  return corregirLosComensalesDeLaCuentaDelSalon(pedido);
 }
 
 export async function agregarAlPedidoAccion(pedido: unknown): Promise<Respuesta<unknown>> {

@@ -348,7 +348,28 @@ export function crearConsultasDeSalon(dependencias: DependenciasDeConsultasDeSal
           cuentas: paraElEstado,
           unidaAMesa,
         });
-        return ok({ mesaId: mesa.id, numero: mesa.numero, estado, unidaAMesa, cuentas });
+        // Los comensales viven en la cuenta de la mesa (o en la madre de una división); la cuenta de reserva de una unión no los lleva.
+        const ocupacion =
+          abierta === null || unidaAMesa !== null
+            ? null
+            : await tx.ocupaciones.obtener(empresaId, abierta.id);
+        return ok({
+          mesaId: mesa.id,
+          numero: mesa.numero,
+          estado,
+          unidaAMesa,
+          cuentas,
+          sillas: mesa.sillas,
+          ocupacion:
+            ocupacion === null
+              ? null
+              : {
+                  comensales: ocupacion.comensales,
+                  sillas: ocupacion.sillas,
+                  excedeLasSillas: ocupacion.excede,
+                  version: ocupacion.version,
+                },
+        });
       }),
   };
 }

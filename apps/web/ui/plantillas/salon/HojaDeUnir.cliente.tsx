@@ -4,8 +4,10 @@ import { useState } from "react";
 import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
 import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
+import { Campo } from "../../componentes/Campo";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { Superposicion } from "../../patrones/Superposicion";
+import { pasaDeLasSillas, sumaParaUnir, type CapacidadDeLaMesa } from "./modelo-de-la-capacidad";
 import { cuantoQuedaAlUnir, type MesaParaUnir } from "./modelo-de-la-mesa";
 import estilos from "./PantallaDeLaMesa.module.css";
 
@@ -13,6 +15,8 @@ export type PropsDeHojaDeUnir = Readonly<{
   /** El total de la mesa que se une (la actual): con el del destino sale «Cuánto queda». */
   total: Readonly<{ moneda: string; monto: string }>;
   candidatas: readonly MesaParaUnir[];
+  /** Sillas y comensales de esta mesa y de las demás: se proponen sus sumas y quien une puede corregirlas. */
+  capacidad: CapacidadDeLaMesa;
   textos: Readonly<{
     unirConOtraMesa: string;
     confirmarUnion: string;
@@ -26,7 +30,11 @@ export type PropsDeHojaDeUnir = Readonly<{
   ocupado: boolean;
   /** El rechazo del servidor, dentro de la hoja (la pantalla de atrás queda inerte). */
   error: ErrorPublico | null;
-  alConfirmar: (destino: MesaParaUnir) => void;
+  /** `corregidas` lleva solo lo que quien une cambió respecto de la suma propuesta: lo demás lo suma el servidor. */
+  alConfirmar: (
+    destino: MesaParaUnir,
+    corregidas: Readonly<{ sillas?: string; comensales?: string }>,
+  ) => void;
   alCancelar: () => void;
 }>;
 
@@ -37,6 +45,7 @@ export type PropsDeHojaDeUnir = Readonly<{
 export function HojaDeUnir({
   total,
   candidatas,
+  capacidad,
   textos,
   ocupado,
   error,
@@ -44,6 +53,14 @@ export function HojaDeUnir({
   alCancelar,
 }: PropsDeHojaDeUnir) {
   const [elegida, setElegida] = useState<MesaParaUnir | null>(null);
+  const actual = {
+    sillas: capacidad.ocupacion === null ? capacidad.sillas : capacidad.ocupacion.sillas,
+    comensales: capacidad.ocupacion === null ? null : capacidad.ocupacion.comensales,
+  };
+  const propuesta =
+    elegida === null ? null : sumaParaUnir(actual, capacidad.deLasMesas[elegida.mesaId]);
+  const [sillas, setSillas] = useState("");
+  const [comensales, setComensales] = useState("");
   const queda = elegida === null ? null : cuantoQuedaAlUnir(total, elegida.total);
   return (
     <Superposicion
@@ -62,6 +79,9 @@ export function HojaDeUnir({
               deshabilitado={ocupado}
               alTocar={() => {
                 setElegida(c);
+                const suma = sumaParaUnir(actual, capacidad.deLasMesas[c.mesaId]);
+                setSillas(suma.sillas);
+                setComensales(suma.comensales);
               }}
             >
               {c.titulo}
@@ -75,6 +95,29 @@ export function HojaDeUnir({
             <span>{textos.cuantoQueda}</span>
             <strong>{queda}</strong>
           </p>
+          <Campo
+            dato="sillas-de-la-union"
+            etiqueta={capacidad.textos.sillas}
+            nombre="sillas"
+            valor={sillas}
+            alCambiar={setSillas}
+            inputMode="numeric"
+            autoComplete="off"
+            deshabilitado={ocupado}
+          />
+          <Campo
+            dato="comensales-de-la-cuenta"
+            etiqueta={capacidad.textos.comensales}
+            nombre="comensales"
+            valor={comensales}
+            alCambiar={setComensales}
+            inputMode="numeric"
+            autoComplete="off"
+            deshabilitado={ocupado}
+          />
+          {sillas !== "" && pasaDeLasSillas(comensales, Number(sillas)) ? (
+            <Aviso tono="aviso">{capacidad.textos.hayMasComensalesQueSillas}</Aviso>
+          ) : null}
           <p>{textos.noSeDeshace}</p>
           {error === null ? null : (
             <Aviso tono="peligro" titulo={textos.noSePuedenUnir}>
@@ -88,7 +131,14 @@ export function HojaDeUnir({
             <Boton
               enviando={ocupado}
               alTocar={() => {
-                alConfirmar(elegida);
+                alConfirmar(elegida, {
+                  ...(propuesta !== null && sillas !== propuesta.sillas && sillas !== ""
+                    ? { sillas }
+                    : {}),
+                  ...(propuesta !== null && comensales !== propuesta.comensales && comensales !== ""
+                    ? { comensales }
+                    : {}),
+                });
               }}
             >
               {textos.confirmarUnion}
