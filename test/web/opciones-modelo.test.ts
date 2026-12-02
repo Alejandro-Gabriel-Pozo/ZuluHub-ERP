@@ -307,8 +307,8 @@ describe("la guía, la descripción y el rótulo de la receta (DEC-CAT-021, 022 
     const filas = armarElGrupo(EDITAR(CON_FICHA)).opciones.filas;
     expect(filas.map((f) => f.descripcion)).toEqual(["Tomate y crema", "Tomate natural", ""]);
     expect(filas.map((f) => f.ficha)).toEqual([
-      { usaEn: "Se usa en 4 platos", activa: true, version: 7 },
-      { usaEn: "Se usa en 1 plato", activa: false, version: 3 },
+      { usaEn: "Se usa en 4 platos", activa: true },
+      { usaEn: "Se usa en 1 plato", activa: false },
       null,
     ]);
     expect(filas.map((f) => f.receta)).toEqual([
