@@ -37,6 +37,7 @@ describe.skipIf(base === null)("migración 0128: capacidad operativa del salón"
     await aparte.destruir();
   });
 
+  let proximaMesa = 0;
   const unaFila = async <T extends Record<string, unknown>>(texto: string, p: unknown[] = []) =>
     (await c.query<T>(texto, p)).rows[0] as T;
   const mesaCon = async (sillas: number | null) => {
@@ -45,7 +46,7 @@ describe.skipIf(base === null)("migración 0128: capacidad operativa del salón"
     await c.query(
       `insert into mesa (id, empresa_id, sucursal_id, numero, forma, tamano, columna, fila, creada_por, creada_en, sillas)
        values ($1, $2, $3, $4, 'REDONDA', 'CHICA', 1, 1, $5, $6, $7)`,
-      [id, m.empresa, m.sucursal, Math.floor(Math.random() * 90) + 1, m.persona, AHORA, sillas],
+      [id, m.empresa, m.sucursal, ++proximaMesa, m.persona, AHORA, sillas],
     );
     await c.query(
       "insert into mesa_celda (empresa_id, sucursal_id, mesa_id, columna, fila) values ($1, $2, $3, 1, 1)",
