@@ -274,6 +274,19 @@ export const TEXTOS_DE_PRODUCCION = {
   "receta.edicion.costo_ahora": { porDefecto: "Costo ahora" },
   "receta.edicion.diferencia": { porDefecto: "Diferencia" },
   "receta.edicion.volver_a_editar": { porDefecto: "Volver a editar" },
+  // «Agregar ingrediente»: el botón y el título de la hoja de ingredientes (`receta.html`, `vHoja`). Aprobado por el dueño el 15/11/2026, fila 171 (T28 y T29); se declara acá porque hasta ahora la
+  // pantalla usaba «Agregar» (`compras.ficha.agregar`). Lo usa el formulario de la receta; DEC-PRO-010.
+  "receta.edicion.agregar_ingrediente": {
+    porDefecto: "Agregar ingrediente",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/recetas/modelo-de-formulario-de-receta.ts",
+        nombre: "textosDelFormulario",
+      },
+    ],
+    fuente: { decision: "DEC-PRO-010" },
+  },
   // «Nueva receta» (TP-16): el patrón aprobado «Nuevo producto», «Nueva compra», «Nueva orden» (`textos-por-aprobar.html:39`, N.° 68 y 278) y la decisión del dueño del 15/11/2026 (DDD:165). Aceptado por
   // delegación del orquestador (fila 173, DEC-1068); se cambia su porDefecto acá.
   "receta.lista.nueva_receta": { porDefecto: "Nueva receta" },

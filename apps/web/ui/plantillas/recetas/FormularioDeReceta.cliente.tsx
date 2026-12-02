@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   REGLA_DE_CANTIDAD,
   REGLA_DE_MERMA,
@@ -9,12 +9,12 @@ import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/re
 import { Boton } from "../../componentes/Boton.cliente";
 import { Campo } from "../../componentes/Campo";
 import { CampoNumero } from "../../componentes/CampoNumero";
-import { Selector } from "../../componentes/Selector";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import { Pila } from "../../primitivas/Pila";
 import { Texto } from "../../primitivas/Texto";
 import estilos from "./FormularioDeReceta.module.css";
+import { HojaDeElegirEnLaReceta } from "./HojaDeElegirEnLaReceta.cliente";
 import {
   armarLaConfirmacion,
   type FormularioArmado,
@@ -67,18 +67,28 @@ export function FormularioDeReceta({
   const [pasos, setPasos] = useState(formulario.pasos);
   const [lineas, setLineas] = useState<readonly LineaDelFormulario[]>(formulario.lineas);
   const [siguiente, setSiguiente] = useState(formulario.siguienteLinea);
-  const [aAgregar, setAAgregar] = useState("");
+  /** Qué hoja de elegir está abierta: la de ingredientes, la del producto de una receta nueva o ninguna. */
+  const [hoja, setHoja] = useState<"INGREDIENTE" | "PRODUCTO" | null>(null);
+  /** La línea recién agregada: al cerrarse la hoja, el foco va a su «Bruto» (lo que sigue es cargar la cantidad). */
+  const [aEnfocar, setAEnfocar] = useState<string | null>(null);
   const [vista, setVista] = useState<VistaDeLaConfirmacion | null>(null);
   const [errorDeLaVista, setErrorDeLaVista] = useState<ErrorPublico | null>(null);
   const [calculando, setCalculando] = useState(false);
 
   const enIngredientes = new Set(lineas.map((l) => l.ingredienteId));
   const disponibles = formulario.ofrecidos.filter((o) => !enIngredientes.has(o.valor));
+  const elProducto = formulario.productos?.find((p) => p.valor === producto);
   const sePuedeGuardar =
     (formulario.modo === "EDITAR" || producto !== "") &&
     hayCantidad(rinde) &&
     lineas.length > 0 &&
     lineas.every((l) => hayCantidad(l.bruto));
+
+  useEffect(() => {
+    if (aEnfocar === null) return;
+    document.querySelector<HTMLInputElement>(`#linea-${aEnfocar} input`)?.focus();
+    setAEnfocar(null);
+  }, [aEnfocar]);
 
   const cambiar = (clave: string, cambio: Partial<LineaDelFormulario>) => {
     setLineas((actuales) => actuales.map((l) => (l.clave === clave ? { ...l, ...cambio } : l)));
@@ -208,14 +218,21 @@ export function FormularioDeReceta({
   return (
     <Pila separacion={3}>
       {formulario.productos === null ? null : (
-        <Selector
-          dato="producto-de-receta"
-          etiqueta={textos.producto}
-          valor={producto}
-          alCambiar={setProducto}
-          opciones={formulario.productos}
-          textoDeElegir={textos.sinElegir}
-        />
+        <div role="group" aria-labelledby="rotulo-del-producto" className={estilos["producto"]}>
+          <span id="rotulo-del-producto" className={estilos["titulo"]}>
+            {textos.producto}
+          </span>
+          <div>
+            <Boton
+              variante="secundaria"
+              alTocar={() => {
+                setHoja("PRODUCTO");
+              }}
+            >
+              {elProducto?.nombre ?? textos.sinElegir}
+            </Boton>
+          </div>
+        </div>
       )}
       <CampoNumero
         dato="rinde-de-receta"
@@ -228,7 +245,7 @@ export function FormularioDeReceta({
       {lineas.map((l) => {
         const ingrediente = formulario.catalogo[l.ingredienteId];
         return (
-          <fieldset key={l.clave} className={estilos["linea"]}>
+          <fieldset key={l.clave} id={`linea-${l.clave}`} className={estilos["linea"]}>
             <legend>{ingrediente?.nombre ?? ""}</legend>
             <CampoNumero
               dato="bruto-de-ingrediente-de-receta"
@@ -261,30 +278,54 @@ export function FormularioDeReceta({
           </fieldset>
         );
       })}
-      <Selector
-        dato="ingrediente-de-receta"
-        etiqueta={textos.ingredientes}
-        valor={aAgregar}
-        alCambiar={setAAgregar}
-        opciones={disponibles}
-        textoDeElegir={textos.sinElegir}
-      />
       <div>
         <Boton
           variante="secundaria"
-          deshabilitado={aAgregar === "" || !enIngredientesDisponible(disponibles, aAgregar)}
           alTocar={() => {
-            setLineas((actuales) => [
-              ...actuales,
-              { clave: `l${String(siguiente)}`, ingredienteId: aAgregar, bruto: "", merma: "" },
-            ]);
-            setSiguiente(siguiente + 1);
-            setAAgregar("");
+            setHoja("INGREDIENTE");
           }}
         >
-          {textos.agregar}
+          {textos.agregarIngrediente}
         </Boton>
       </div>
+      <HojaDeElegirEnLaReceta
+        abierta={hoja === "INGREDIENTE"}
+        titulo={textos.agregarIngrediente}
+        textos={textos}
+        opciones={disponibles}
+        grupos={formulario.clases}
+        alElegir={(valor) => {
+          // Uno que ya está en la receta no se repite (la hoja solo ofrece los que faltan; esto cubre un doble toque).
+          if (!disponibles.some((o) => o.valor === valor)) return;
+          const clave = `l${String(siguiente)}`;
+          setLineas((actuales) => [
+            ...actuales,
+            { clave, ingredienteId: valor, bruto: "", merma: "" },
+          ]);
+          setSiguiente(siguiente + 1);
+          setHoja(null);
+          setAEnfocar(clave);
+        }}
+        alCerrar={() => {
+          setHoja(null);
+        }}
+      />
+      {formulario.productos === null ? null : (
+        <HojaDeElegirEnLaReceta
+          abierta={hoja === "PRODUCTO"}
+          titulo={textos.producto}
+          textos={textos}
+          opciones={formulario.productos}
+          grupos={[]}
+          alElegir={(valor) => {
+            setProducto(valor);
+            setHoja(null);
+          }}
+          alCerrar={() => {
+            setHoja(null);
+          }}
+        />
+      )}
       <Campo dato="pasos-de-receta" etiqueta={textos.pasos} valor={pasos} alCambiar={setPasos} />
       {errorDeLaVista === null ? null : <ErrorDeRespuesta error={errorDeLaVista} />}
       <Boton
@@ -299,9 +340,3 @@ export function FormularioDeReceta({
     </Pila>
   );
 }
-
-/** ¿El ingrediente elegido sigue entre los que se pueden agregar? (uno ya agregado no se repite). */
-const enIngredientesDisponible = (
-  disponibles: readonly Readonly<{ valor: string }>[],
-  elegido: string,
-): boolean => disponibles.some((o) => o.valor === elegido);

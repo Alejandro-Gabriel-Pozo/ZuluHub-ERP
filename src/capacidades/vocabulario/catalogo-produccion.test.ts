@@ -104,6 +104,7 @@ describe("los textos de producción, receta y lotes", () => {
       "Costo ahora",
       "Diferencia",
       "Volver a editar",
+      "Agregar ingrediente",
       "Nueva receta",
       "Ficha de cocina",
       "Esta acción no está permitida",

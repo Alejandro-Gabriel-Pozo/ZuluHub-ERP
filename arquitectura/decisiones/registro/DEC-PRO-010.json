@@ -1,0 +1,10 @@
+{
+  "id": "DEC-PRO-010",
+  "fecha": "2026-12-02",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "Los ingredientes de la receta y el producto de una receta nueva se eligen en una hoja con «Buscar», agrupada por clase, con la unidad fija a la derecha de cada fila.",
+  "que_cambia": "Reemplaza los selectores por la hoja (el nombre contiene lo escrito). Un texto nuevo: «Agregar ingrediente» (aprobado el 15/11/2026, fila 171). Sin migración. Revertir: volver al selector.",
+  "donde": "Chat («Sí a las tres, aprobado», vía el orquestador Padre) sobre la maqueta hoja-de-ingredientes y la maqueta aprobada receta.html del 15/11/2026 (vHoja); HojaDeElegirEnLaReceta.cliente.tsx, modelo-de-hoja-de-elegir.ts, FormularioDeReceta.cliente.tsx"
+}

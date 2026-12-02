@@ -6,18 +6,23 @@ import {
 import { formatearCantidad } from "../../patrones/formato-fiscal";
 import { costoRedondeado } from "../produccion/modelo-de-orden";
 import { cantidadConUnidad, textoDeLaUnidad } from "../produccion/modelo-de-ordenes";
+import type { GrupoDeclarado, OpcionDeLaHoja } from "./modelo-de-hoja-de-elegir";
 
 /**
  * El modelo de vista del formulario de la receta (maqueta aprobada `receta.html`, 15/11/2026, funciones `vEditar` y de confirmar): de lo que entrega la composición, lo que se arma y NADA más.
  * Puro: sin React ni servidor. Una receta nueva elige el producto; una existente lo trae fijo. Cada ingrediente es una línea con su bruto (en la unidad del ingrediente, que NO se elige) y su
- * merma; los ingredientes se eligen de una lista completa (la hoja con buscador es de otro tramo). Las cantidades son TEXTO decimal: nada pasa por `Number` (ADR-006); el costo se muestra a
+ * merma; los ingredientes (y el producto de una receta nueva) se eligen en la hoja con buscador, agrupada por clase (`modelo-de-hoja-de-elegir.ts`, DEC-PRO-010). Las cantidades son TEXTO decimal: nada pasa por `Number` (ADR-006); el costo se muestra a
  * 2 decimales con la primitiva de dinero. Los textos salen del catálogo (ya aprobados); sin «Nueva receta» fuera de su pantalla ni textos por iniciativa propia.
  */
+
+/** Las clases que se ofrecen como ingrediente; el insumo (packaging, limpieza) nunca. */
+type ClaseDeIngrediente = "MATERIA_PRIMA" | "ELABORADO" | "REVENTA";
 
 type IngredienteOfrecido = Readonly<{
   productoId: string;
   nombre: string;
   unidadId: string;
+  claseDeUso: ClaseDeIngrediente;
 }>;
 
 /** Una línea de la receta que ya existe: con su nombre y su unidad, porque el ingrediente pudo dejar de ofrecerse (se desactivó) y la versión nueva lo conserva igual. */
@@ -46,8 +51,6 @@ export type EntradaDelFormulario = Readonly<{
   version: number;
 }>;
 
-type Opcion = Readonly<{ valor: string; etiqueta: string }>;
-
 export type LineaDelFormulario = Readonly<{
   clave: string;
   ingredienteId: string;
@@ -64,7 +67,10 @@ export type TextosDelFormulario = Readonly<{
   merma: string;
   neto: string;
   pasos: string;
-  agregar: string;
+  agregarIngrediente: string;
+  buscar: string;
+  sinResultados: string;
+  cerrar: string;
   quitar: string;
   guardar: string;
   guardarComoVersion: string;
@@ -81,11 +87,13 @@ export type FormularioArmado = Readonly<{
   modo: "NUEVA" | "EDITAR";
   /** El título de la pantalla: «Nueva receta» o el nombre del producto. */
   titulo: string;
-  /** Al crear, las opciones del selector «Producto»; al editar, `null` (no se cambia). */
-  productos: readonly Opcion[] | null;
+  /** Al crear, las filas de la hoja «Producto» (lista plana); al editar, `null` (no se cambia). */
+  productos: readonly OpcionDeLaHoja[] | null;
   productoInicial: string;
-  /** Los ingredientes que se pueden agregar, con la unidad entre paréntesis para distinguirlos. */
-  ofrecidos: readonly Opcion[];
+  /** Los ingredientes que se pueden agregar: cada uno con su unidad fija y su clase (el grupo de la hoja). */
+  ofrecidos: readonly OpcionDeLaHoja[];
+  /** Los grupos de la hoja de ingredientes, en orden: Materia prima, Elaborado y Reventa (los textos de clase ya aprobados). */
+  clases: readonly GrupoDeclarado[];
   /** Nombre y unidad de cada ingrediente que puede haber en una línea (los ofrecidos y los de la receta que ya existe), por su id. */
   catalogo: Readonly<
     Record<string, Readonly<{ nombre: string; unidad: string; unidadId: string }>>
@@ -118,7 +126,10 @@ const CLAVES_DE_TEXTOS = {
   merma: "receta.ficha.merma",
   neto: "receta.ficha.neto",
   pasos: "receta.ficha.pasos",
-  agregar: "compras.ficha.agregar",
+  agregarIngrediente: "receta.edicion.agregar_ingrediente",
+  buscar: "catalogo.lista.buscar",
+  sinResultados: "catalogo.lista.sin_resultados",
+  cerrar: "vidriera.producto.cerrar",
   quitar: "catalogo.accion.quitar",
   guardar: "catalogo.accion.guardar",
   guardarComoVersion: "receta.edicion.guardar_como_version",
@@ -130,6 +141,13 @@ const CLAVES_DE_TEXTOS = {
   diferencia: "receta.edicion.diferencia",
   sinCosto: "stock.accion.sin_costo",
 } as const satisfies Readonly<Record<keyof TextosDelFormulario, ClaveDeTexto>>;
+
+/** El orden de los grupos de la hoja de ingredientes y el texto de cada clase (los de `productos.html`, ya aprobados). */
+const CLASES_DE_LA_HOJA = [
+  { clase: "MATERIA_PRIMA", texto: "catalogo.clase.materia_prima" },
+  { clase: "ELABORADO", texto: "catalogo.clase.elaborado" },
+  { clase: "REVENTA", texto: "catalogo.clase.reventa" },
+] as const satisfies readonly Readonly<{ clase: ClaseDeIngrediente; texto: ClaveDeTexto }>[];
 
 export function textosDelFormulario(
   versionNueva: number,
@@ -170,15 +188,18 @@ export function armarElFormulario(
     modo: nueva ? "NUEVA" : "EDITAR",
     titulo: nueva ? texto(d, "receta.lista.nueva_receta") : entrada.producto.nombre,
     productos: nueva
-      ? entrada.productos.map((p) => ({ valor: p.productoId, etiqueta: p.nombre }))
+      ? entrada.productos.map((p) => ({ valor: p.productoId, nombre: p.nombre }))
       : null,
     productoInicial: entrada.productos.some((p) => p.productoId === entrada.productoElegido)
       ? entrada.productoElegido
       : "",
     ofrecidos: entrada.ingredientes.map((i) => ({
       valor: i.productoId,
-      etiqueta: `${i.nombre} (${textoDeLaUnidad(i.unidadId, d)})`,
+      nombre: i.nombre,
+      unidad: textoDeLaUnidad(i.unidadId, d),
+      grupo: i.claseDeUso,
     })),
+    clases: CLASES_DE_LA_HOJA.map((c) => ({ clave: c.clase, rotulo: texto(d, c.texto) })),
     catalogo,
     rinde: sinCerosDeRelleno(entrada.rinde),
     pasos: entrada.pasos ?? "",

@@ -2,12 +2,13 @@ import type { DefinicionDeDato, Proposito } from "./tipos-de-datos";
 
 /**
  * Los datos de la pantalla de Recetas (REC-B: nueva receta y editar) del registro de datos (ver `registro.ts`), en su propio archivo para que dos ramas que suman datos de módulos
- * distintos no toquen las mismas líneas. Un dato no puede estar en dos fragmentos (lo comprueba `test/arquitectura/datos-por-modulo.test.ts`). El buscador de la hoja de ingredientes
- * (`texto-de-busqueda-de-ingrediente`) se suma con esa hoja, que no entra en este tramo: los ingredientes se eligen en un selector con la lista completa.
+ * distintos no toquen las mismas líneas. Un dato no puede estar en dos fragmentos (lo comprueba `test/arquitectura/datos-por-modulo.test.ts`). El buscador de la hoja de elegir
+ * (`texto-de-busqueda-de-ingrediente`) se suma con esa hoja (DEC-PRO-010).
  */
 
 const REQUIERE_STOCK = { modulo: "stock", estadoDeEmpresa: ["ACTIVE"] } as const;
 const FORMULARIO_DE_RECETA = "apps/web/ui/plantillas/recetas/FormularioDeReceta.cliente.tsx";
+const HOJA_DE_ELEGIR = "apps/web/ui/plantillas/recetas/HojaDeElegirEnLaReceta.cliente.tsx";
 const CONSULTAS_DE_RECETAS = "src/modulos/stock/consultas/recetas-para-pantalla.ts";
 const RECETA_PROPOSITO = (para: string): Proposito => ({
   para,
@@ -25,6 +26,18 @@ export const DATOS_DE_RECETAS = {
       ),
     ],
     consumidores: [FORMULARIO_DE_RECETA],
+    ponerPor: ["composiciones.editar"],
+    requiere: REQUIERE_STOCK,
+  },
+  "texto-de-busqueda-de-ingrediente": {
+    // Es el mismo texto que el buscador de productos (un ingrediente es un producto): la misma primitiva, la misma lista de permitidos y el mismo largo.
+    ficha: "src/primitivas/texto/termino-de-busqueda-de-producto.ts",
+    propositos: [
+      RECETA_PROPOSITO(
+        "Texto con el que se busca por nombre en la hoja de elegir de la receta, para un ingrediente o para el producto de una receta nueva (se filtra la lista ya cargada; el buscador vacío muestra todo). DEC-PRO-010.",
+      ),
+    ],
+    consumidores: [HOJA_DE_ELEGIR],
     ponerPor: ["composiciones.editar"],
     requiere: REQUIERE_STOCK,
   },
