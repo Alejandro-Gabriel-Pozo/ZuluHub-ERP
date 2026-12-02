@@ -1,0 +1,1661 @@
+{
+ "version": 1,
+ "moneda": "ARS",
+ "secciones": [
+  {
+   "clave": "entradas",
+   "nombre": "Entradas"
+  },
+  {
+   "clave": "pizzas-y-empanadas",
+   "nombre": "Pizzas y empanadas"
+  },
+  {
+   "clave": "platos-principales",
+   "nombre": "Platos principales"
+  },
+  {
+   "clave": "clasicos",
+   "nombre": "Clásicos"
+  },
+  {
+   "clave": "pastas-caseras",
+   "nombre": "Pastas caseras"
+  },
+  {
+   "clave": "ensaladas",
+   "nombre": "Ensaladas"
+  },
+  {
+   "clave": "entre-panes",
+   "nombre": "Entre panes"
+  },
+  {
+   "clave": "postres",
+   "nombre": "Postres"
+  },
+  {
+   "clave": "bebidas-sin-alcohol",
+   "nombre": "Bebidas sin alcohol"
+  },
+  {
+   "clave": "bebidas-con-alcohol",
+   "nombre": "Bebidas con alcohol"
+  },
+  {
+   "clave": "vinos-neuquinos",
+   "nombre": "Vinos neuquinos"
+  },
+  {
+   "clave": "tragos",
+   "nombre": "Tragos"
+  },
+  {
+   "clave": "confiteria",
+   "nombre": "Confitería"
+  },
+  {
+   "clave": "jugos-y-licuados",
+   "nombre": "Jugos y licuados"
+  }
+ ],
+ "productos": [
+  {
+   "clave": "escabeche-de-pollo-con-pan-casero",
+   "nombre": "Escabeche de pollo con pan casero",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "8000.00",
+   "seccion": "entradas"
+  },
+  {
+   "clave": "escabeche-de-chivo-con-pan-casero",
+   "nombre": "Escabeche de chivo con pan casero",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "8000.00",
+   "seccion": "entradas"
+  },
+  {
+   "clave": "tabla-de-picada-la-fragua-para-dos",
+   "nombre": "Tabla de picada La Fragua para dos",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "35000.00",
+   "seccion": "entradas",
+   "descripcion": "Degustación de escabeches, fiambres y quesos"
+  },
+  {
+   "clave": "porcion-de-papas-fritas",
+   "nombre": "Porción de papas fritas",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "13000.00",
+   "seccion": "entradas"
+  },
+  {
+   "clave": "empanada-de-carne-con-criolla",
+   "nombre": "Empanada de carne con criolla",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "4000.00",
+   "seccion": "entradas"
+  },
+  {
+   "clave": "empanadas-de-carne-por-6-unidades",
+   "nombre": "Empanadas de carne por 6 unidades",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "18000.00",
+   "seccion": "pizzas-y-empanadas"
+  },
+  {
+   "clave": "bruschetta-con-humus-y-verduras-salteadas",
+   "nombre": "Bruschetta con humus y verduras salteadas",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "4000.00",
+   "seccion": "entradas"
+  },
+  {
+   "clave": "pechuga-de-pollo-grille-con-salsa-de-mostaza-miel-y-limon",
+   "nombre": "Pechuga de pollo grillé con salsa de mostaza, miel y limón",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "30000.00",
+   "seccion": "platos-principales",
+   "descripcion": "Con papas"
+  },
+  {
+   "clave": "trucha",
+   "nombre": "Trucha",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "43000.00",
+   "seccion": "platos-principales",
+   "descripcion": "Con puré",
+   "grupos": [
+    {
+     "clave": "salsa",
+     "nombre": "Salsa",
+     "esObligatorio": true,
+     "admiteVarias": false,
+     "opciones": [
+      {
+       "clave": "crema-de-limon",
+       "nombre": "Crema de limón"
+      },
+      {
+       "clave": "roquefort",
+       "nombre": "Roquefort"
+      },
+      {
+       "clave": "manteca-negra",
+       "nombre": "Manteca negra"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "clave": "bife-de-chorizo",
+   "nombre": "Bife de chorizo",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "38000.00",
+   "seccion": "platos-principales",
+   "grupos": [
+    {
+     "clave": "guarnicion",
+     "nombre": "Guarnición",
+     "esObligatorio": true,
+     "admiteVarias": false,
+     "opciones": [
+      {
+       "clave": "papas-fritas",
+       "nombre": "Papas fritas"
+      },
+      {
+       "clave": "papas-rusticas",
+       "nombre": "Papas rústicas"
+      },
+      {
+       "clave": "ensalada-mixta-consultar-ingredientes",
+       "nombre": "Ensalada mixta (consultar ingredientes)"
+      },
+      {
+       "clave": "pure-de-papa",
+       "nombre": "Puré de papa"
+      },
+      {
+       "clave": "pure-mixto",
+       "nombre": "Puré mixto"
+      },
+      {
+       "clave": "verduras-asadas",
+       "nombre": "Verduras asadas"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "clave": "chivo-del-norte-neuquino",
+   "nombre": "Chivo del norte Neuquino",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "40000.00",
+   "seccion": "platos-principales",
+   "descripcion": "Cocción al horno. Consultar y pedir con anticipación",
+   "grupos": [
+    {
+     "clave": "guarnicion",
+     "nombre": "Guarnición",
+     "esObligatorio": true,
+     "admiteVarias": false,
+     "opciones": [
+      {
+       "clave": "papas-fritas",
+       "nombre": "Papas fritas"
+      },
+      {
+       "clave": "papas-rusticas",
+       "nombre": "Papas rústicas"
+      },
+      {
+       "clave": "ensalada-mixta-consultar-ingredientes",
+       "nombre": "Ensalada mixta (consultar ingredientes)"
+      },
+      {
+       "clave": "pure-de-papa",
+       "nombre": "Puré de papa"
+      },
+      {
+       "clave": "pure-mixto",
+       "nombre": "Puré mixto"
+      },
+      {
+       "clave": "verduras-asadas",
+       "nombre": "Verduras asadas"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "clave": "lomo-con-salsa-de-hongos",
+   "nombre": "Lomo con salsa de hongos",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "38000.00",
+   "seccion": "platos-principales",
+   "descripcion": "Con papas"
+  },
+  {
+   "clave": "chivo-al-disco",
+   "nombre": "Chivo al disco",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "40000.00",
+   "seccion": "platos-principales",
+   "descripcion": "Consultar y pedir con anticipación",
+   "grupos": [
+    {
+     "clave": "guarnicion",
+     "nombre": "Guarnición",
+     "esObligatorio": true,
+     "admiteVarias": false,
+     "opciones": [
+      {
+       "clave": "papas-fritas",
+       "nombre": "Papas fritas"
+      },
+      {
+       "clave": "papas-rusticas",
+       "nombre": "Papas rústicas"
+      },
+      {
+       "clave": "ensalada-mixta-consultar-ingredientes",
+       "nombre": "Ensalada mixta (consultar ingredientes)"
+      },
+      {
+       "clave": "pure-de-papa",
+       "nombre": "Puré de papa"
+      },
+      {
+       "clave": "pure-mixto",
+       "nombre": "Puré mixto"
+      },
+      {
+       "clave": "verduras-asadas",
+       "nombre": "Verduras asadas"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "clave": "milanesa-de-carne",
+   "nombre": "Milanesa de carne",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "28000.00",
+   "seccion": "clasicos",
+   "grupos": [
+    {
+     "clave": "guarnicion",
+     "nombre": "Guarnición",
+     "esObligatorio": true,
+     "admiteVarias": false,
+     "opciones": [
+      {
+       "clave": "papas-fritas",
+       "nombre": "Papas fritas"
+      },
+      {
+       "clave": "papas-rusticas",
+       "nombre": "Papas rústicas"
+      },
+      {
+       "clave": "ensalada-mixta-consultar-ingredientes",
+       "nombre": "Ensalada mixta (consultar ingredientes)"
+      },
+      {
+       "clave": "pure-de-papa",
+       "nombre": "Puré de papa"
+      },
+      {
+       "clave": "pure-mixto",
+       "nombre": "Puré mixto"
+      },
+      {
+       "clave": "verduras-asadas",
+       "nombre": "Verduras asadas"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "clave": "milanesa-de-carne-napolitana",
+   "nombre": "Milanesa de carne napolitana",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "30000.00",
+   "seccion": "clasicos",
+   "grupos": [
+    {
+     "clave": "guarnicion",
+     "nombre": "Guarnición",
+     "esObligatorio": true,
+     "admiteVarias": false,
+     "opciones": [
+      {
+       "clave": "papas-fritas",
+       "nombre": "Papas fritas"
+      },
+      {
+       "clave": "papas-rusticas",
+       "nombre": "Papas rústicas"
+      },
+      {
+       "clave": "ensalada-mixta-consultar-ingredientes",
+       "nombre": "Ensalada mixta (consultar ingredientes)"
+      },
+      {
+       "clave": "pure-de-papa",
+       "nombre": "Puré de papa"
+      },
+      {
+       "clave": "pure-mixto",
+       "nombre": "Puré mixto"
+      },
+      {
+       "clave": "verduras-asadas",
+       "nombre": "Verduras asadas"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "clave": "milanesa-de-pollo",
+   "nombre": "Milanesa de pollo",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "25000.00",
+   "seccion": "clasicos",
+   "grupos": [
+    {
+     "clave": "guarnicion",
+     "nombre": "Guarnición",
+     "esObligatorio": true,
+     "admiteVarias": false,
+     "opciones": [
+      {
+       "clave": "papas-fritas",
+       "nombre": "Papas fritas"
+      },
+      {
+       "clave": "papas-rusticas",
+       "nombre": "Papas rústicas"
+      },
+      {
+       "clave": "ensalada-mixta-consultar-ingredientes",
+       "nombre": "Ensalada mixta (consultar ingredientes)"
+      },
+      {
+       "clave": "pure-de-papa",
+       "nombre": "Puré de papa"
+      },
+      {
+       "clave": "pure-mixto",
+       "nombre": "Puré mixto"
+      },
+      {
+       "clave": "verduras-asadas",
+       "nombre": "Verduras asadas"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "clave": "milanesa-de-pollo-napolitana",
+   "nombre": "Milanesa de pollo napolitana",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "30000.00",
+   "seccion": "clasicos",
+   "grupos": [
+    {
+     "clave": "guarnicion",
+     "nombre": "Guarnición",
+     "esObligatorio": true,
+     "admiteVarias": false,
+     "opciones": [
+      {
+       "clave": "papas-fritas",
+       "nombre": "Papas fritas"
+      },
+      {
+       "clave": "papas-rusticas",
+       "nombre": "Papas rústicas"
+      },
+      {
+       "clave": "ensalada-mixta-consultar-ingredientes",
+       "nombre": "Ensalada mixta (consultar ingredientes)"
+      },
+      {
+       "clave": "pure-de-papa",
+       "nombre": "Puré de papa"
+      },
+      {
+       "clave": "pure-mixto",
+       "nombre": "Puré mixto"
+      },
+      {
+       "clave": "verduras-asadas",
+       "nombre": "Verduras asadas"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "clave": "pechuga-grille",
+   "nombre": "Pechuga grillé",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "25000.00",
+   "seccion": "clasicos",
+   "grupos": [
+    {
+     "clave": "guarnicion",
+     "nombre": "Guarnición",
+     "esObligatorio": true,
+     "admiteVarias": false,
+     "opciones": [
+      {
+       "clave": "papas-fritas",
+       "nombre": "Papas fritas"
+      },
+      {
+       "clave": "papas-rusticas",
+       "nombre": "Papas rústicas"
+      },
+      {
+       "clave": "ensalada-mixta-consultar-ingredientes",
+       "nombre": "Ensalada mixta (consultar ingredientes)"
+      },
+      {
+       "clave": "pure-de-papa",
+       "nombre": "Puré de papa"
+      },
+      {
+       "clave": "pure-mixto",
+       "nombre": "Puré mixto"
+      },
+      {
+       "clave": "verduras-asadas",
+       "nombre": "Verduras asadas"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "clave": "extra-huevo-frito",
+   "nombre": "Extra huevo frito",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "2000.00",
+   "seccion": "clasicos"
+  },
+  {
+   "clave": "canelones-de-verdura",
+   "nombre": "Canelones de verdura",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "25000.00",
+   "seccion": "pastas-caseras"
+  },
+  {
+   "clave": "sorrentinos-de-chivo",
+   "nombre": "Sorrentinos de chivo",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "26000.00",
+   "seccion": "pastas-caseras",
+   "grupos": [
+    {
+     "clave": "salsa",
+     "nombre": "Salsa",
+     "esObligatorio": true,
+     "admiteVarias": false,
+     "opciones": [
+      {
+       "clave": "crema-de-verdeo",
+       "nombre": "Crema de verdeo"
+      },
+      {
+       "clave": "rosa",
+       "nombre": "Rosa"
+      },
+      {
+       "clave": "filetto",
+       "nombre": "Filetto"
+      },
+      {
+       "clave": "bolonesa",
+       "nombre": "Boloñesa"
+      },
+      {
+       "clave": "tuco-de-chivo",
+       "nombre": "Tuco de chivo"
+      },
+      {
+       "clave": "parisienne",
+       "nombre": "Parisienne"
+      },
+      {
+       "clave": "crema",
+       "nombre": "Crema"
+      },
+      {
+       "clave": "salsa-de-hongos",
+       "nombre": "Salsa de hongos"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "clave": "sorrentinos-de-calabaza",
+   "nombre": "Sorrentinos de calabaza",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "24000.00",
+   "seccion": "pastas-caseras",
+   "grupos": [
+    {
+     "clave": "salsa",
+     "nombre": "Salsa",
+     "esObligatorio": true,
+     "admiteVarias": false,
+     "opciones": [
+      {
+       "clave": "crema-de-verdeo",
+       "nombre": "Crema de verdeo"
+      },
+      {
+       "clave": "rosa",
+       "nombre": "Rosa"
+      },
+      {
+       "clave": "filetto",
+       "nombre": "Filetto"
+      },
+      {
+       "clave": "bolonesa",
+       "nombre": "Boloñesa"
+      },
+      {
+       "clave": "tuco-de-chivo",
+       "nombre": "Tuco de chivo"
+      },
+      {
+       "clave": "parisienne",
+       "nombre": "Parisienne"
+      },
+      {
+       "clave": "crema",
+       "nombre": "Crema"
+      },
+      {
+       "clave": "salsa-de-hongos",
+       "nombre": "Salsa de hongos"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "clave": "sorrentinos-de-jamon-y-queso",
+   "nombre": "Sorrentinos de jamón y queso",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "24000.00",
+   "seccion": "pastas-caseras",
+   "grupos": [
+    {
+     "clave": "salsa",
+     "nombre": "Salsa",
+     "esObligatorio": true,
+     "admiteVarias": false,
+     "opciones": [
+      {
+       "clave": "crema-de-verdeo",
+       "nombre": "Crema de verdeo"
+      },
+      {
+       "clave": "rosa",
+       "nombre": "Rosa"
+      },
+      {
+       "clave": "filetto",
+       "nombre": "Filetto"
+      },
+      {
+       "clave": "bolonesa",
+       "nombre": "Boloñesa"
+      },
+      {
+       "clave": "tuco-de-chivo",
+       "nombre": "Tuco de chivo"
+      },
+      {
+       "clave": "parisienne",
+       "nombre": "Parisienne"
+      },
+      {
+       "clave": "crema",
+       "nombre": "Crema"
+      },
+      {
+       "clave": "salsa-de-hongos",
+       "nombre": "Salsa de hongos"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "clave": "sorrentinos-de-trucha",
+   "nombre": "Sorrentinos de trucha",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "26000.00",
+   "seccion": "pastas-caseras",
+   "grupos": [
+    {
+     "clave": "salsa",
+     "nombre": "Salsa",
+     "esObligatorio": true,
+     "admiteVarias": false,
+     "opciones": [
+      {
+       "clave": "crema-de-verdeo",
+       "nombre": "Crema de verdeo"
+      },
+      {
+       "clave": "rosa",
+       "nombre": "Rosa"
+      },
+      {
+       "clave": "filetto",
+       "nombre": "Filetto"
+      },
+      {
+       "clave": "bolonesa",
+       "nombre": "Boloñesa"
+      },
+      {
+       "clave": "tuco-de-chivo",
+       "nombre": "Tuco de chivo"
+      },
+      {
+       "clave": "parisienne",
+       "nombre": "Parisienne"
+      },
+      {
+       "clave": "crema",
+       "nombre": "Crema"
+      },
+      {
+       "clave": "salsa-de-hongos",
+       "nombre": "Salsa de hongos"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "clave": "tallarines-al-huevo",
+   "nombre": "Tallarines al huevo",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "20000.00",
+   "seccion": "pastas-caseras",
+   "grupos": [
+    {
+     "clave": "salsa",
+     "nombre": "Salsa",
+     "esObligatorio": true,
+     "admiteVarias": false,
+     "opciones": [
+      {
+       "clave": "crema-de-verdeo",
+       "nombre": "Crema de verdeo"
+      },
+      {
+       "clave": "rosa",
+       "nombre": "Rosa"
+      },
+      {
+       "clave": "filetto",
+       "nombre": "Filetto"
+      },
+      {
+       "clave": "bolonesa",
+       "nombre": "Boloñesa"
+      },
+      {
+       "clave": "tuco-de-chivo",
+       "nombre": "Tuco de chivo"
+      },
+      {
+       "clave": "parisienne",
+       "nombre": "Parisienne"
+      },
+      {
+       "clave": "crema",
+       "nombre": "Crema"
+      },
+      {
+       "clave": "salsa-de-hongos",
+       "nombre": "Salsa de hongos"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "clave": "pizza-muzzarella",
+   "nombre": "Pizza muzzarella",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "20000.00",
+   "seccion": "pizzas-y-empanadas"
+  },
+  {
+   "clave": "pizza-fugazzeta",
+   "nombre": "Pizza fugazzeta",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "24000.00",
+   "seccion": "pizzas-y-empanadas"
+  },
+  {
+   "clave": "pizza-napolitana",
+   "nombre": "Pizza napolitana",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "24000.00",
+   "seccion": "pizzas-y-empanadas"
+  },
+  {
+   "clave": "pizza-de-verduras-asadas",
+   "nombre": "Pizza de verduras asadas",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "26000.00",
+   "seccion": "pizzas-y-empanadas"
+  },
+  {
+   "clave": "pizza-bomba",
+   "nombre": "Pizza bomba",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "29000.00",
+   "seccion": "pizzas-y-empanadas",
+   "descripcion": "Huevo frito y papas"
+  },
+  {
+   "clave": "pizza-especial",
+   "nombre": "Pizza especial",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "26000.00",
+   "seccion": "pizzas-y-empanadas",
+   "descripcion": "Morrón y huevo"
+  },
+  {
+   "clave": "ensalada",
+   "nombre": "Ensalada",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "10000.00",
+   "seccion": "ensaladas"
+  },
+  {
+   "clave": "hamburguesa-completa",
+   "nombre": "Hamburguesa completa",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "26000.00",
+   "seccion": "entre-panes",
+   "descripcion": "Con papas fritas"
+  },
+  {
+   "clave": "sandwich-de-milanesa-de-carne",
+   "nombre": "Sándwich de milanesa de carne",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "28000.00",
+   "seccion": "entre-panes"
+  },
+  {
+   "clave": "sandwich-de-milanesa-de-pollo",
+   "nombre": "Sándwich de milanesa de pollo",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "28000.00",
+   "seccion": "entre-panes"
+  },
+  {
+   "clave": "sandwich-de-bondiola",
+   "nombre": "Sándwich de bondiola",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "28000.00",
+   "seccion": "entre-panes"
+  },
+  {
+   "clave": "hamburguesa-de-lentejas",
+   "nombre": "Hamburguesa de lentejas",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "24000.00",
+   "seccion": "entre-panes"
+  },
+  {
+   "clave": "sandwich-de-vegetales-y-queso",
+   "nombre": "Sándwich de vegetales y queso",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "24000.00",
+   "seccion": "entre-panes"
+  },
+  {
+   "clave": "ensalada-de-frutas",
+   "nombre": "Ensalada de frutas",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "8000.00",
+   "seccion": "postres"
+  },
+  {
+   "clave": "flan-casero",
+   "nombre": "Flan casero",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "9000.00",
+   "seccion": "postres",
+   "grupos": [
+    {
+     "clave": "acompanamiento",
+     "nombre": "Acompañamiento",
+     "esObligatorio": false,
+     "admiteVarias": true,
+     "opciones": [
+      {
+       "clave": "dulce-de-leche",
+       "nombre": "Dulce de leche"
+      },
+      {
+       "clave": "crema-chantilly",
+       "nombre": "Crema chantilly"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "clave": "brownie",
+   "nombre": "Brownie",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "11000.00",
+   "seccion": "postres",
+   "descripcion": "Con crema americana y frutos rojos"
+  },
+  {
+   "clave": "tiramisu",
+   "nombre": "Tiramisú",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "11000.00",
+   "seccion": "postres"
+  },
+  {
+   "clave": "cheesecake",
+   "nombre": "Cheesecake",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "11000.00",
+   "seccion": "postres"
+  },
+  {
+   "clave": "bombon-suizo",
+   "nombre": "Bombón suizo",
+   "claseDeUso": "REVENTA",
+   "alicuota": "21",
+   "precio": "9000.00",
+   "seccion": "postres"
+  },
+  {
+   "clave": "bombon-escoces",
+   "nombre": "Bombón escocés",
+   "claseDeUso": "REVENTA",
+   "alicuota": "21",
+   "precio": "9000.00",
+   "seccion": "postres"
+  },
+  {
+   "clave": "bombon-almendrado",
+   "nombre": "Bombón almendrado",
+   "claseDeUso": "REVENTA",
+   "alicuota": "21",
+   "precio": "9000.00",
+   "seccion": "postres"
+  },
+  {
+   "clave": "copa-la-fragua",
+   "nombre": "Copa La Fragua",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "11000.00",
+   "seccion": "postres",
+   "descripcion": "Ensalada de frutas con helado, salsa de frutos rojos y crocante de ñaco"
+  },
+  {
+   "clave": "jugo-fresli-de-frutos-rojos",
+   "nombre": "Jugo Fresli de frutos rojos",
+   "claseDeUso": "REVENTA",
+   "alicuota": "21",
+   "precio": "6000.00",
+   "seccion": "bebidas-sin-alcohol"
+  },
+  {
+   "clave": "jugo-fresli-de-limon-con-jengibre-y-menta",
+   "nombre": "Jugo Fresli de limón con jengibre y menta",
+   "claseDeUso": "REVENTA",
+   "alicuota": "21",
+   "precio": "6000.00",
+   "seccion": "bebidas-sin-alcohol"
+  },
+  {
+   "clave": "jugo-fresli-de-arandanos",
+   "nombre": "Jugo Fresli de arándanos",
+   "claseDeUso": "REVENTA",
+   "alicuota": "21",
+   "precio": "6000.00",
+   "seccion": "bebidas-sin-alcohol"
+  },
+  {
+   "clave": "jugo-fresli-de-limon-con-matcha",
+   "nombre": "Jugo Fresli de limón con matcha",
+   "claseDeUso": "REVENTA",
+   "alicuota": "21",
+   "precio": "6000.00",
+   "seccion": "bebidas-sin-alcohol"
+  },
+  {
+   "clave": "corona-710-cc",
+   "nombre": "Corona 710 CC",
+   "claseDeUso": "REVENTA",
+   "alicuota": "21",
+   "precio": "11000.00",
+   "seccion": "bebidas-con-alcohol"
+  },
+  {
+   "clave": "patagonia-botella",
+   "nombre": "Patagonia botella",
+   "claseDeUso": "REVENTA",
+   "alicuota": "21",
+   "precio": "14000.00",
+   "seccion": "bebidas-con-alcohol"
+  },
+  {
+   "clave": "cerveza-artesanal-kawin-1-litro",
+   "nombre": "Cerveza artesanal Kawin 1 litro",
+   "claseDeUso": "REVENTA",
+   "alicuota": "21",
+   "precio": "13000.00",
+   "seccion": "bebidas-con-alcohol"
+  },
+  {
+   "clave": "malbec-la-poderosa-700-cc",
+   "nombre": "Malbec La Poderosa 700 CC",
+   "claseDeUso": "REVENTA",
+   "alicuota": "21",
+   "precio": "15000.00",
+   "seccion": "vinos-neuquinos",
+   "descripcion": "Bodega Fin del Mundo"
+  },
+  {
+   "clave": "chardonnay-postales-roble",
+   "nombre": "Chardonnay Postales Roble",
+   "claseDeUso": "REVENTA",
+   "alicuota": "21",
+   "precio": "13000.00",
+   "seccion": "vinos-neuquinos",
+   "descripcion": "Bodega Fin del Mundo"
+  },
+  {
+   "clave": "postales-malbec",
+   "nombre": "Postales Malbec",
+   "claseDeUso": "REVENTA",
+   "alicuota": "21",
+   "precio": "12000.00",
+   "seccion": "vinos-neuquinos",
+   "descripcion": "Bodega Fin del Mundo"
+  },
+  {
+   "clave": "ventus-malbec-750-cc",
+   "nombre": "Ventus Malbec 750 CC",
+   "claseDeUso": "REVENTA",
+   "alicuota": "21",
+   "precio": "12000.00",
+   "seccion": "vinos-neuquinos",
+   "descripcion": "Bodega Fin del Mundo"
+  },
+  {
+   "clave": "newen-reservado-malbec-750-cc",
+   "nombre": "Newen Reservado Malbec 750 CC",
+   "claseDeUso": "REVENTA",
+   "alicuota": "21",
+   "precio": "14000.00",
+   "seccion": "vinos-neuquinos",
+   "descripcion": "Bodega Fin del Mundo"
+  },
+  {
+   "clave": "fin",
+   "nombre": "FIN",
+   "claseDeUso": "REVENTA",
+   "alicuota": "21",
+   "precio": "68000.00",
+   "seccion": "vinos-neuquinos",
+   "descripcion": "Bodega Fin del Mundo"
+  },
+  {
+   "clave": "organic-vineyard-malbec",
+   "nombre": "Organic Vineyard Malbec",
+   "claseDeUso": "REVENTA",
+   "alicuota": "21",
+   "precio": "29000.00",
+   "seccion": "vinos-neuquinos",
+   "descripcion": "Bodega Fin del Mundo"
+  },
+  {
+   "clave": "organic-vineyard-pinot-noir",
+   "nombre": "Organic Vineyard Pinot Noir",
+   "claseDeUso": "REVENTA",
+   "alicuota": "21",
+   "precio": "29000.00",
+   "seccion": "vinos-neuquinos",
+   "descripcion": "Bodega Fin del Mundo"
+  },
+  {
+   "clave": "saurus-estate-malbec-750-cc",
+   "nombre": "Saurus Estate Malbec 750 CC",
+   "claseDeUso": "REVENTA",
+   "alicuota": "21",
+   "precio": "28000.00",
+   "seccion": "vinos-neuquinos",
+   "descripcion": "Bodega Schroeder"
+  },
+  {
+   "clave": "saurus-estate-chardonnay-750-cc",
+   "nombre": "Saurus Estate Chardonnay 750 CC",
+   "claseDeUso": "REVENTA",
+   "alicuota": "21",
+   "precio": "20000.00",
+   "seccion": "vinos-neuquinos",
+   "descripcion": "Bodega Schroeder"
+  },
+  {
+   "clave": "saurus-select-pinot-noir-750-cc",
+   "nombre": "Saurus Select Pinot Noir 750 CC",
+   "claseDeUso": "REVENTA",
+   "alicuota": "21",
+   "precio": "28000.00",
+   "seccion": "vinos-neuquinos",
+   "descripcion": "Bodega Schroeder"
+  },
+  {
+   "clave": "saurus-sauvignon-blanc-750-cc",
+   "nombre": "Saurus Sauvignon Blanc 750 CC",
+   "claseDeUso": "REVENTA",
+   "alicuota": "21",
+   "precio": "27000.00",
+   "seccion": "vinos-neuquinos",
+   "descripcion": "Bodega Schroeder"
+  },
+  {
+   "clave": "espumante-deseado",
+   "nombre": "Espumante Deseado",
+   "claseDeUso": "REVENTA",
+   "alicuota": "21",
+   "precio": "30000.00",
+   "seccion": "vinos-neuquinos",
+   "descripcion": "Bodega Schroeder"
+  },
+  {
+   "clave": "zorro-y-arena-malbec",
+   "nombre": "Zorro y Arena Malbec",
+   "claseDeUso": "REVENTA",
+   "alicuota": "21",
+   "precio": "19000.00",
+   "seccion": "vinos-neuquinos",
+   "descripcion": "Bodega Huellas del Limay"
+  },
+  {
+   "clave": "zorro-y-arena-merlot",
+   "nombre": "Zorro y Arena Merlot",
+   "claseDeUso": "REVENTA",
+   "alicuota": "21",
+   "precio": "19000.00",
+   "seccion": "vinos-neuquinos",
+   "descripcion": "Bodega Huellas del Limay"
+  },
+  {
+   "clave": "huellas-del-limay-malbec",
+   "nombre": "Huellas del Limay Malbec",
+   "claseDeUso": "REVENTA",
+   "alicuota": "21",
+   "precio": "41000.00",
+   "seccion": "vinos-neuquinos",
+   "descripcion": "Bodega Huellas del Limay"
+  },
+  {
+   "clave": "huellas-del-limay-pinot-noir",
+   "nombre": "Huellas del Limay Pinot Noir",
+   "claseDeUso": "REVENTA",
+   "alicuota": "21",
+   "precio": "41000.00",
+   "seccion": "vinos-neuquinos",
+   "descripcion": "Bodega Huellas del Limay"
+  },
+  {
+   "clave": "mabellini-malbec",
+   "nombre": "Mabellini Malbec",
+   "claseDeUso": "REVENTA",
+   "alicuota": "21",
+   "precio": "66000.00",
+   "seccion": "vinos-neuquinos",
+   "descripcion": "Bodega Mabellini Wines"
+  },
+  {
+   "clave": "mabellini-cabernet-franc",
+   "nombre": "Mabellini Cabernet Franc",
+   "claseDeUso": "REVENTA",
+   "alicuota": "21",
+   "precio": "66000.00",
+   "seccion": "vinos-neuquinos",
+   "descripcion": "Bodega Mabellini Wines"
+  },
+  {
+   "clave": "mabellini-merlot",
+   "nombre": "Mabellini Merlot",
+   "claseDeUso": "REVENTA",
+   "alicuota": "21",
+   "precio": "66000.00",
+   "seccion": "vinos-neuquinos",
+   "descripcion": "Bodega Mabellini Wines"
+  },
+  {
+   "clave": "mabellini-pinot-pinot",
+   "nombre": "Mabellini Pinot-Pinot",
+   "claseDeUso": "REVENTA",
+   "alicuota": "21",
+   "precio": "66000.00",
+   "seccion": "vinos-neuquinos",
+   "descripcion": "Bodega Mabellini Wines"
+  },
+  {
+   "clave": "cutral-co-malbec",
+   "nombre": "Cutral Co Malbec",
+   "claseDeUso": "REVENTA",
+   "alicuota": "21",
+   "precio": "14000.00",
+   "seccion": "vinos-neuquinos",
+   "descripcion": "Bodega Agua de Fuego"
+  },
+  {
+   "clave": "familia-aicardi",
+   "nombre": "Familia Aicardi",
+   "claseDeUso": "REVENTA",
+   "alicuota": "21",
+   "precio": "29000.00",
+   "seccion": "vinos-neuquinos",
+   "descripcion": "Bodega Aicardi"
+  },
+  {
+   "clave": "copa-de-vino",
+   "nombre": "Copa de vino",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "5000.00",
+   "seccion": "vinos-neuquinos"
+  },
+  {
+   "clave": "fernet-branca",
+   "nombre": "Fernet Branca",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "12000.00",
+   "seccion": "tragos"
+  },
+  {
+   "clave": "gancia",
+   "nombre": "Gancia",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "9000.00",
+   "seccion": "tragos"
+  },
+  {
+   "clave": "campari",
+   "nombre": "Campari",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "9000.00",
+   "seccion": "tragos"
+  },
+  {
+   "clave": "gin-zorro-colorado",
+   "nombre": "Gin Zorro Colorado",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "12000.00",
+   "seccion": "tragos"
+  },
+  {
+   "clave": "vermut-zorro-colorado",
+   "nombre": "Vermut Zorro Colorado",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "9000.00",
+   "seccion": "tragos"
+  },
+  {
+   "clave": "aperol",
+   "nombre": "Aperol",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "9000.00",
+   "seccion": "tragos"
+  },
+  {
+   "clave": "tostadas-2-unidades",
+   "nombre": "Tostadas (2 unidades)",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "3000.00",
+   "seccion": "confiteria",
+   "grupos": [
+    {
+     "clave": "untable",
+     "nombre": "Untable",
+     "esObligatorio": true,
+     "admiteVarias": false,
+     "opciones": [
+      {
+       "clave": "manteca",
+       "nombre": "Manteca"
+      },
+      {
+       "clave": "dulce",
+       "nombre": "Dulce"
+      },
+      {
+       "clave": "queso",
+       "nombre": "Queso"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "clave": "huevos-revueltos",
+   "nombre": "Huevos revueltos",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "5000.00",
+   "seccion": "confiteria"
+  },
+  {
+   "clave": "medialunas-x3",
+   "nombre": "Medialunas x3",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "8000.00",
+   "seccion": "confiteria"
+  },
+  {
+   "clave": "medialuna-con-jamon-y-queso",
+   "nombre": "Medialuna con jamón y queso",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "4000.00",
+   "seccion": "confiteria"
+  },
+  {
+   "clave": "waffles-con-frutos-rojos",
+   "nombre": "Waffles con frutos rojos",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "10000.00",
+   "seccion": "confiteria",
+   "grupos": [
+    {
+     "clave": "acompanamiento",
+     "nombre": "Acompañamiento",
+     "esObligatorio": true,
+     "admiteVarias": false,
+     "opciones": [
+      {
+       "clave": "crema",
+       "nombre": "Crema"
+      },
+      {
+       "clave": "helado",
+       "nombre": "Helado"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "clave": "pasteleria-del-dia",
+   "nombre": "Pastelería del día",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "10000.00",
+   "seccion": "confiteria",
+   "descripcion": "Consultar"
+  },
+  {
+   "clave": "tostado-de-pan-casero-jamon-y-queso",
+   "nombre": "Tostado de pan casero, jamón y queso",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "9000.00",
+   "seccion": "confiteria"
+  },
+  {
+   "clave": "cafe",
+   "nombre": "Café",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "4000.00",
+   "seccion": "confiteria",
+   "grupos": [
+    {
+     "clave": "tamano",
+     "nombre": "Tamaño",
+     "clase": "VARIANTE",
+     "esObligatorio": true,
+     "admiteVarias": false,
+     "opciones": [
+      {
+       "clave": "chico",
+       "nombre": "Chico",
+       "recargo": "0.00"
+      },
+      {
+       "clave": "mediano",
+       "nombre": "Mediano",
+       "recargo": "100.00"
+      },
+      {
+       "clave": "grande",
+       "nombre": "Grande",
+       "recargo": "300.00"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "clave": "cafe-con-leche",
+   "nombre": "Café con leche",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "4000.00",
+   "seccion": "confiteria",
+   "grupos": [
+    {
+     "clave": "tamano",
+     "nombre": "Tamaño",
+     "clase": "VARIANTE",
+     "esObligatorio": true,
+     "admiteVarias": false,
+     "opciones": [
+      {
+       "clave": "chico",
+       "nombre": "Chico",
+       "recargo": "0.00"
+      },
+      {
+       "clave": "mediano",
+       "nombre": "Mediano",
+       "recargo": "100.00"
+      },
+      {
+       "clave": "grande",
+       "nombre": "Grande",
+       "recargo": "300.00"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "clave": "lagrima",
+   "nombre": "Lágrima",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "4000.00",
+   "seccion": "confiteria",
+   "grupos": [
+    {
+     "clave": "tamano",
+     "nombre": "Tamaño",
+     "clase": "VARIANTE",
+     "esObligatorio": true,
+     "admiteVarias": false,
+     "opciones": [
+      {
+       "clave": "chico",
+       "nombre": "Chico",
+       "recargo": "0.00"
+      },
+      {
+       "clave": "mediano",
+       "nombre": "Mediano",
+       "recargo": "100.00"
+      },
+      {
+       "clave": "grande",
+       "nombre": "Grande",
+       "recargo": "300.00"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "clave": "cortado",
+   "nombre": "Cortado",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "4000.00",
+   "seccion": "confiteria",
+   "grupos": [
+    {
+     "clave": "tamano",
+     "nombre": "Tamaño",
+     "clase": "VARIANTE",
+     "esObligatorio": true,
+     "admiteVarias": false,
+     "opciones": [
+      {
+       "clave": "chico",
+       "nombre": "Chico",
+       "recargo": "0.00"
+      },
+      {
+       "clave": "mediano",
+       "nombre": "Mediano",
+       "recargo": "100.00"
+      },
+      {
+       "clave": "grande",
+       "nombre": "Grande",
+       "recargo": "300.00"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "clave": "submarino",
+   "nombre": "Submarino",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "8000.00",
+   "seccion": "confiteria"
+  },
+  {
+   "clave": "cappuccino",
+   "nombre": "Cappuccino",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "8000.00",
+   "seccion": "confiteria"
+  },
+  {
+   "clave": "limonada-en-jarra",
+   "nombre": "Limonada en jarra",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "12000.00",
+   "seccion": "jugos-y-licuados"
+  },
+  {
+   "clave": "licuado-de-multifrutas",
+   "nombre": "Licuado de multifrutas",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "8000.00",
+   "seccion": "jugos-y-licuados"
+  },
+  {
+   "clave": "licuado-de-durazno",
+   "nombre": "Licuado de durazno",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "8000.00",
+   "seccion": "jugos-y-licuados"
+  },
+  {
+   "clave": "licuado-de-banana",
+   "nombre": "Licuado de banana",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "8000.00",
+   "seccion": "jugos-y-licuados"
+  },
+  {
+   "clave": "copa-saludable",
+   "nombre": "Copa saludable",
+   "claseDeUso": "VENDIBLE",
+   "alicuota": "21",
+   "precio": "9000.00",
+   "seccion": "jugos-y-licuados",
+   "descripcion": "Yogur, granola o cereales y frutas"
+  }
+ ],
+ "familias": [
+  {
+   "clave": "milanesas",
+   "nombre": "Milanesas",
+   "productos": [
+    "milanesa-de-carne",
+    "milanesa-de-carne-napolitana",
+    "milanesa-de-pollo",
+    "milanesa-de-pollo-napolitana"
+   ],
+   "agruparEnCarta": false,
+   "propuesta": false
+  },
+  {
+   "clave": "cafe",
+   "nombre": "Café",
+   "productos": [
+    "cafe",
+    "cafe-con-leche",
+    "lagrima",
+    "cortado"
+   ],
+   "agruparEnCarta": true,
+   "propuesta": false
+  },
+  {
+   "clave": "fin-del-mundo",
+   "nombre": "Fin del Mundo",
+   "productos": [
+    "malbec-la-poderosa-700-cc",
+    "chardonnay-postales-roble",
+    "postales-malbec",
+    "ventus-malbec-750-cc",
+    "newen-reservado-malbec-750-cc",
+    "fin",
+    "organic-vineyard-malbec",
+    "organic-vineyard-pinot-noir"
+   ],
+   "agruparEnCarta": false,
+   "propuesta": true
+  },
+  {
+   "clave": "schroeder",
+   "nombre": "Schroeder",
+   "productos": [
+    "saurus-estate-malbec-750-cc",
+    "saurus-estate-chardonnay-750-cc",
+    "saurus-select-pinot-noir-750-cc",
+    "saurus-sauvignon-blanc-750-cc",
+    "espumante-deseado"
+   ],
+   "agruparEnCarta": false,
+   "propuesta": true
+  },
+  {
+   "clave": "huellas-del-limay",
+   "nombre": "Huellas del Limay",
+   "productos": [
+    "zorro-y-arena-malbec",
+    "zorro-y-arena-merlot",
+    "huellas-del-limay-malbec",
+    "huellas-del-limay-pinot-noir"
+   ],
+   "agruparEnCarta": false,
+   "propuesta": true
+  },
+  {
+   "clave": "mabellini",
+   "nombre": "Mabellini",
+   "productos": [
+    "mabellini-malbec",
+    "mabellini-cabernet-franc",
+    "mabellini-merlot",
+    "mabellini-pinot-pinot"
+   ],
+   "agruparEnCarta": false,
+   "propuesta": true
+  }
+ ]
+}
