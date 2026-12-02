@@ -19,7 +19,7 @@ const PONER_MESAS = ["mesas.crear", "mesas.editar"] as const;
 const DE_LA_CAPACIDAD = (para: string): Proposito => ({
   para,
   fuente:
-    "Decisión del dueño del 02/12/2026 («Sí, corregir comensales; aprobado»), DEC-SAL-011, y la maqueta de capacidad operativa del salón que aprobó; quién: Gerente y Administrador cargan las sillas (mesas.*); abrir y corregir la cuenta, los tres roles (cuentas.abrir); unir, salon.unir",
+    "Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-11.md (fila del 02/12/2026 por asentar: «Sí, corregir comensales; aprobado», capacidad operativa del salón; DEC-SAL-011) y la maqueta que el dueño aprobó; quién: Gerente y Administrador cargan las sillas (mesas.*); abrir y corregir la cuenta, los tres roles (cuentas.abrir); unir, salon.unir",
 });
 
 const DE_LA_MESA = (para: string): Proposito => ({
