@@ -135,6 +135,124 @@
       "decision": "DEC-CAT-010"
     }
   },
+  "catalogo.opciones.descripcion": {
+    "porDefecto": "Descripción",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "descripcion-de-opcion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-024"
+    }
+  },
+  "catalogo.opciones.aparece_en_la_guia": {
+    "porDefecto": "Aparece en la guía",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "aparicion-en-la-guia-de-grupo-de-opciones"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-024"
+    }
+  },
+  "catalogo.opciones.en_la_guia": {
+    "porDefecto": "En la guía",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-opciones.ts",
+        "nombre": "armarLasOpciones"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-024"
+    }
+  },
+  "catalogo.opciones.lleva_receta": {
+    "porDefecto": "Lleva receta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-ficha-de-opcion.ts",
+        "nombre": "armarElRotuloDeLaReceta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-024"
+    }
+  },
+  "catalogo.opciones.sin_receta": {
+    "porDefecto": "Sin receta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-ficha-de-opcion.ts",
+        "nombre": "armarElRotuloDeLaReceta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-024"
+    }
+  },
+  "catalogo.opciones.se_usa_en": {
+    "porDefecto": "Se usa en {cantidad} platos",
+    "marcadores": ["cantidad"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-ficha-de-opcion.ts",
+        "nombre": "armarLaFichaDeLaFila"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-024"
+    }
+  },
+  "catalogo.opciones.se_usa_en_uno": {
+    "porDefecto": "Se usa en 1 plato",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-ficha-de-opcion.ts",
+        "nombre": "armarLaFichaDeLaFila"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-024"
+    }
+  },
+  "catalogo.opciones.activar": {
+    "porDefecto": "Activar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-ficha-de-opcion.ts",
+        "nombre": "armarLosTextosDeLaFicha"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-024"
+    }
+  },
+  "catalogo.error.descripcion_larga": {
+    "porDefecto": "La descripción admite hasta 120 caracteres",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-CAT-024"
+    }
+  },
+  "catalogo.error.otra_persona_cambio_las_opciones": {
+    "porDefecto": "Otra persona cambió las opciones. Volvé a abrir el grupo.",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-CAT-024"
+    }
+  },
   "catalogo.lista.titulo": {
     "porDefecto": "Productos"
   },

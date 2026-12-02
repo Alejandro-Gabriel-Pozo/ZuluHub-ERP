@@ -101,6 +101,7 @@ describe("armarLasOpciones", () => {
               texto: "Qué consume",
               apagado: false,
             },
+            enLaGuia: null,
           },
           {
             id: "g2",
@@ -118,6 +119,7 @@ describe("armarLasOpciones", () => {
               texto: "Qué consume",
               apagado: false,
             },
+            enLaGuia: null,
           },
         ],
       },
@@ -195,19 +197,33 @@ describe("armarElGrupo", () => {
       obligatorio: { etiqueta: "Obligatorio", valor: false },
       varias: { etiqueta: "Se puede elegir más de una", valor: true },
       fueraDeLaCarta: { etiqueta: "No figura en la carta", valor: false },
+      apareceEnLaGuia: { etiqueta: "Aparece en la guía", valor: false, apagada: false },
+      consumo: {
+        texto: "Qué consume",
+        href: `/catalogo/productos/${ID}/opciones/${GRUPO}/consumo`,
+      },
       opciones: {
+        ficha: {
+          descripcionDelCampo: "Descripción",
+          largoMaximoDeLaDescripcion: 120,
+          desactivar: "Desactivar",
+          activar: "Activar",
+          desactivado: "Desactivado",
+        },
         nombreDelCampo: "Nombre",
         recargoDelCampo: "Recargo",
         filas: [
-          { clave: "e0", nombre: "Mayonesa", recargo: "500.00" },
-          { clave: "e1", nombre: "Ketchup", recargo: "0.00" },
+          { ...SIN_FICHA, clave: "e0", nombre: "Mayonesa", recargo: "500.00" },
+          { ...SIN_FICHA, clave: "e1", nombre: "Ketchup", recargo: "0.00" },
         ],
-        nuevaFila: { clave: "n", nombre: "", recargo: "0.00" },
+        nuevaFila: { ...SIN_FICHA, clave: "n", nombre: "", recargo: "0.00" },
         agregar: "Agregar opción",
       },
       guardar: "Guardar",
     });
   });
+
+  const SIN_FICHA = { descripcion: "", ficha: null, receta: null } as const;
 
   it("un grupo nuevo (maqueta, «Agregar grupo»): nace en «Incluida», obligatorio, con dos filas vacías y la clase sin apagar", () => {
     expect(armarElGrupo(NUEVO)).toMatchObject({
@@ -220,10 +236,12 @@ describe("armarElGrupo", () => {
       fueraDeLaCarta: { valor: false },
       opciones: {
         filas: [
-          { clave: "n0", nombre: "", recargo: "0.00" },
-          { clave: "n1", nombre: "", recargo: "0.00" },
+          { ...SIN_FICHA, clave: "n0", nombre: "", recargo: "0.00" },
+          { ...SIN_FICHA, clave: "n1", nombre: "", recargo: "0.00" },
         ],
       },
+      apareceEnLaGuia: { valor: false, apagada: false },
+      consumo: null,
     });
   });
 
@@ -242,8 +260,89 @@ describe("armarElGrupo", () => {
       opciones: [{ id: "o", nombre: "Caro", recargo: "28333.333333" }],
     };
     expect(armarElGrupo({ ...EXISTENTE, grupo: g }).opciones.filas).toEqual([
-      { clave: "e0", nombre: "Caro", recargo: "" },
+      { ...SIN_FICHA, clave: "e0", nombre: "Caro", recargo: "" },
     ]);
+  });
+});
+
+describe("la guía, la descripción y el rótulo de la receta (DEC-CAT-021, 022 y 023; maqueta v3)", () => {
+  const CON_FICHA: GrupoDeLaPantalla = {
+    ...SALSAS,
+    apareceEnLaGuia: true,
+    opciones: [
+      {
+        id: "o1",
+        nombre: "Rosa",
+        recargo: "0.00",
+        llevaReceta: true,
+        ficha: { descripcion: "Tomate y crema", activa: true, usos: 4 },
+      },
+      {
+        id: "o2",
+        nombre: "Fileto",
+        recargo: "0.00",
+        llevaReceta: false,
+        ficha: { descripcion: "Tomate natural", activa: false, usos: 1 },
+      },
+      { id: "o3", nombre: "Blanca", recargo: "0.00", llevaReceta: false, ficha: null },
+    ],
+  };
+  const EDITAR = (grupo: GrupoDeLaPantalla): GrupoParaEditarDeLaPantalla => ({
+    id: ID,
+    nombre: "Milanesa",
+    versionDeOpciones: 4,
+    grupo,
+    claveDelCambio: "clave",
+  });
+
+  it("la lista marca «En la guía» solo en los grupos que aparecen en la guía", () => {
+    const armadas = armarLasOpciones(
+      { ...OPCIONES, grupos: [CON_FICHA, { ...PUNTO, apareceEnLaGuia: false }, PUNTO] },
+      true,
+    );
+    expect(armadas.grupos.tarjetas.map((t) => t.enLaGuia)).toEqual(["En la guía", null, null]);
+  });
+
+  it("cada opción trae su descripción, «Se usa en N platos» (con el singular), su estado y «Lleva receta» o «Sin receta»", () => {
+    const filas = armarElGrupo(EDITAR(CON_FICHA)).opciones.filas;
+    expect(filas.map((f) => f.descripcion)).toEqual(["Tomate y crema", "Tomate natural", ""]);
+    expect(filas.map((f) => f.ficha)).toEqual([
+      { usaEn: "Se usa en 4 platos", activa: true },
+      { usaEn: "Se usa en 1 plato", activa: false },
+      null,
+    ]);
+    expect(filas.map((f) => f.receta)).toEqual([
+      { texto: "Lleva receta", lleva: true },
+      { texto: "Sin receta", lleva: false },
+      { texto: "Sin receta", lleva: false },
+    ]);
+  });
+
+  it("la casilla «Aparece en la guía» sale marcada si el grupo aparece, y «Qué consume» lleva a su pantalla", () => {
+    const armado = armarElGrupo(EDITAR(CON_FICHA));
+    expect(armado.apareceEnLaGuia).toEqual({
+      etiqueta: "Aparece en la guía",
+      valor: true,
+      apagada: false,
+    });
+    expect(armado.consumo).toEqual({
+      texto: "Qué consume",
+      href: `/catalogo/productos/${ID}/opciones/${GRUPO}/consumo`,
+    });
+  });
+
+  it("la variante nunca ofrece la guía: la casilla sale apagada y desmarcada aunque el dato diga que sí, y no hay «Qué consume»", () => {
+    const variante = armarLaVariante(
+      EDITAR({ ...CON_FICHA, clase: "VARIANTE", esTamano: true, apareceEnLaGuia: true }),
+    );
+    expect(variante.apareceEnLaGuia).toMatchObject({ valor: false, apagada: true });
+    expect(variante.consumo).toBeNull();
+  });
+
+  it("sin los datos nuevos de la lectura todo se toma como «no»: sin guía, sin ficha y sin rótulo de receta", () => {
+    const armado = armarElGrupo(EDITAR(SALSAS));
+    expect(armado.apareceEnLaGuia.valor).toBe(false);
+    expect(armado.opciones.filas.every((f) => f.ficha === null && f.receta === null)).toBe(true);
   });
 });
 

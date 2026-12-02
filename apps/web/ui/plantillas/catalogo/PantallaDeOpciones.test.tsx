@@ -80,6 +80,30 @@ describe("PantallaDeOpciones", () => {
     await expect.element(page.getByText("Adicional")).toBeVisible();
   });
 
+  it("«En la guía» aparece solo en las tarjetas de los grupos que aparecen en la guía de la carta (DEC-CAT-023), con axe en 390 y 1280", async () => {
+    const [salsas, guarnicion] = OPCIONES.grupos;
+    const conGuia: OpcionesDeLaPantalla = {
+      ...OPCIONES,
+      grupos: [{ ...(salsas as never), apareceEnLaGuia: true }, guarnicion as never],
+    };
+    for (const [ancho, alto] of [
+      [390, 1200],
+      [1280, 900],
+    ] as const) {
+      await page.viewport(ancho, alto);
+      const { unmount } = await render(
+        <PantallaDeOpciones opciones={armarLasOpciones(conGuia, true)} />,
+      );
+      expect(page.getByText("En la guía").elements()).toHaveLength(1);
+      const tarjetas = [...document.querySelectorAll("ul > li")];
+      expect(tarjetas[0]?.textContent).toContain("En la guía");
+      expect(tarjetas[1]?.textContent).not.toContain("En la guía");
+      expect(await violacionesDeAccesibilidad()).toEqual([]);
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(ancho);
+      await unmount();
+    }
+  });
+
   it("con permiso, los enlaces de «Copiar de otro producto», «Editar» (uno por grupo) y «Agregar grupo» llevan a su pantalla", async () => {
     await render(<PantallaDeOpciones opciones={armarLasOpciones(OPCIONES, true)} />);
     await expect

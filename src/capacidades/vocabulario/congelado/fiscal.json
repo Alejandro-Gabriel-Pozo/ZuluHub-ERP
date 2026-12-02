@@ -314,17 +314,23 @@
   "fiscal.arca.error_generico": {
     "porDefecto": "ARCA no aceptó el comprobante. Código {codigo}.",
     "largoMaximo": 160,
-    "marcadores": ["codigo"]
+    "marcadores": [
+      "codigo"
+    ]
   },
   "fiscal.arca.observacion_generica": {
     "porDefecto": "ARCA agregó una observación al comprobante. Código {codigo}.",
     "largoMaximo": 160,
-    "marcadores": ["codigo"]
+    "marcadores": [
+      "codigo"
+    ]
   },
   "fiscal.arca.evento_generico": {
     "porDefecto": "ARCA informó un evento sobre el comprobante. Código {codigo}.",
     "largoMaximo": 160,
-    "marcadores": ["codigo"]
+    "marcadores": [
+      "codigo"
+    ]
   },
   "fiscal.arca.autorizacion": {
     "porDefecto": "ARCA no reconoció la autorización del certificado. Revisá que esté autorizado para facturar.",

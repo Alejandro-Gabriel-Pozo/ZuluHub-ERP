@@ -19,7 +19,9 @@
   },
   "ventas.venta.sin_resultados": {
     "porDefecto": "No encontré productos con «{busqueda}»",
-    "marcadores": ["busqueda"],
+    "marcadores": [
+      "busqueda"
+    ],
     "largoMaximo": 120
   },
   "ventas.venta.sin_resultados_ayuda": {
@@ -224,14 +226,18 @@
   },
   "ventas.cobro.error.cuotas": {
     "porDefecto": "Escribí cuotas de 1 a {maximo}",
-    "marcadores": ["maximo"]
+    "marcadores": [
+      "maximo"
+    ]
   },
   "ventas.cobro.error.dni": {
     "porDefecto": "El DNI no es válido"
   },
   "ventas.ticket.numero": {
     "porDefecto": "Ticket N.º {numero}",
-    "marcadores": ["numero"]
+    "marcadores": [
+      "numero"
+    ]
   },
   "ventas.ticket.anular": {
     "porDefecto": "Anular"
@@ -271,7 +277,9 @@
   },
   "ventas.tickets.jornada": {
     "porDefecto": "Jornada {fecha}",
-    "marcadores": ["fecha"]
+    "marcadores": [
+      "fecha"
+    ]
   },
   "ventas.ticket.estado.cortesia": {
     "porDefecto": "Cortesía"

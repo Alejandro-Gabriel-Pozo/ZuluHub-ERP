@@ -38,6 +38,37 @@ const GUARDADO: GrupoParaEditarDeLaPantalla = {
   },
 };
 const NUEVO: GrupoParaEditarDeLaPantalla = { ...GUARDADO, grupo: null };
+/** Un grupo con la ficha de cada opción (DEC-CAT-021, 022 y 023): con receta, sin receta y desactivada, y sin ficha. */
+const CON_FICHAS: GrupoParaEditarDeLaPantalla = {
+  ...GUARDADO,
+  grupo: {
+    id: "g1",
+    nombre: "Salsas",
+    clase: "ADICIONAL",
+    esTamano: false,
+    esObligatorio: false,
+    admiteVarias: true,
+    seMuestraEnCarta: true,
+    apareceEnLaGuia: true,
+    opciones: [
+      {
+        id: "o1",
+        nombre: "Rosa",
+        recargo: "0.000000",
+        llevaReceta: true,
+        ficha: { descripcion: "Tomate y crema", activa: true, usos: 4 },
+      },
+      {
+        id: "o2",
+        nombre: "Fileto",
+        recargo: "0.000000",
+        llevaReceta: false,
+        ficha: { descripcion: "Tomate natural", activa: false, usos: 1 },
+      },
+      { id: "o3", nombre: "Blanca", recargo: "0.000000", llevaReceta: false, ficha: null },
+    ],
+  },
+};
 const ok: AccionDeFormulario = () => Promise.resolve({ error: null });
 const rechazo =
   (error: ErrorPublico): AccionDeFormulario =>
@@ -137,6 +168,166 @@ describe("FormularioDeGrupoDeOpciones: la variante", () => {
     expect(
       page.getByLabelText("Nombre", { exact: true }).first().element().getAttribute("aria-invalid"),
     ).toBe("true");
+  });
+});
+
+describe("FormularioDeGrupoDeOpciones: la ficha de cada opción (DEC-CAT-021, 022 y 023)", () => {
+  const filas = () => [...document.querySelectorAll("ul > li")];
+
+  it("muestra la descripción, el contador, «Lleva receta» o «Sin receta», cuántos platos la usan, «Desactivado» y «Qué consume»; axe en 390 y 1280", async () => {
+    for (const [ancho, alto] of [
+      [390, 2000],
+      [1280, 1400],
+    ] as const) {
+      await page.viewport(ancho, alto);
+      const { unmount } = await render(formulario(armarElGrupo(CON_FICHAS)));
+      const [rosa, fileto, blanca] = filas();
+      expect(rosa?.textContent).toContain("Lleva receta");
+      expect(rosa?.textContent).toContain("Se usa en 4 platos");
+      expect(rosa?.textContent).toContain("14 / 120");
+      expect(rosa?.textContent).not.toContain("Desactivado");
+      expect(fileto?.textContent).toContain("Sin receta");
+      expect(fileto?.textContent).toContain("Se usa en 1 plato");
+      expect(fileto?.textContent).toContain("Desactivado");
+      expect(blanca?.textContent).toContain("Sin receta");
+      expect(blanca?.textContent).not.toContain("Se usa en");
+      expect(blanca?.textContent).toContain("0 / 120");
+      expect(page.getByLabelText("Descripción", { exact: true }).elements()).toHaveLength(3);
+      expect(page.getByRole("link", { name: "Qué consume" }).elements()).toHaveLength(3);
+      expect(await violacionesDeAccesibilidad()).toEqual([]);
+      legibleYTocable();
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(ancho);
+      await unmount();
+    }
+  });
+
+  it("«Aparece en la guía» sale marcada si el grupo aparece, viaja al guardar, y desmarcada no viaja", async () => {
+    const accion = vi.fn(ok);
+    await render(formulario(armarElGrupo(CON_FICHAS), accion));
+    const casilla = page.getByRole("checkbox", { name: "Aparece en la guía" });
+    await expect.element(casilla).toBeChecked();
+    tocar(guardar());
+    await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(1));
+    expect(Object.fromEntries(enviado(accion))).toMatchObject({ apareceEnLaGuia: "on" });
+    await userEvent.click(casilla);
+    tocar(guardar());
+    await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(2));
+    expect(Object.fromEntries(enviado(accion, 1))).not.toHaveProperty("apareceEnLaGuia");
+  });
+
+  it("escribir la descripción actualiza el contador y viaja con su fila; la de las filas sin ficha viaja vacía", async () => {
+    const accion = vi.fn(ok);
+    await render(formulario(armarElGrupo(CON_FICHAS), accion));
+    const descripciones = page.getByLabelText("Descripción", { exact: true });
+    await userEvent.fill(descripciones.nth(2), "Crema y ajo");
+    expect(filas()[2]?.textContent).toContain("11 / 120");
+    tocar(guardar());
+    await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(1));
+    expect(Object.fromEntries(enviado(accion))).toMatchObject({
+      opcion_e0_descripcion: "Tomate y crema",
+      opcion_e1_descripcion: "Tomate natural",
+      opcion_e2_descripcion: "Crema y ajo",
+    });
+  });
+
+  it("«Desactivar» y «Activar» cambian el estado de la ficha en la pantalla y viajan al guardar; una opción sin ficha no manda estado", async () => {
+    const accion = vi.fn(ok);
+    await render(formulario(armarElGrupo(CON_FICHAS), accion));
+    await userEvent.click(page.getByRole("button", { name: "Desactivar" }));
+    await userEvent.click(page.getByRole("button", { name: "Activar" }).nth(1));
+    expect(filas()[0]?.textContent).toContain("Desactivado");
+    expect(filas()[1]?.textContent).not.toContain("Desactivado");
+    tocar(guardar());
+    await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(1));
+    const datos = Object.fromEntries(enviado(accion));
+    expect(datos).toMatchObject({ opcion_e0_fichaActiva: "", opcion_e1_fichaActiva: "on" });
+    expect(datos).not.toHaveProperty("opcion_e2_fichaActiva");
+  });
+
+  it("una fila nueva no muestra receta ni ficha ni «Qué consume»: solo la descripción", async () => {
+    await render(formulario(armarElGrupo(NUEVO)));
+    for (const fila of filas()) {
+      expect(fila.textContent).not.toMatch(/receta|Se usa en|Desactivado/);
+    }
+    expect(page.getByRole("link", { name: "Qué consume" }).elements()).toHaveLength(0);
+    expect(page.getByLabelText("Descripción", { exact: true }).elements()).toHaveLength(2);
+  });
+
+  it("el error de una descripción se asocia a su campo y no se repite debajo", async () => {
+    await render(
+      formulario(
+        armarElGrupo(CON_FICHAS),
+        rechazo({
+          codigo: "CATALOGO_DESCRIPCION_LARGA",
+          clave: "catalogo.error.descripcion_larga",
+          presentacion: "AVISO",
+          campo: "descripcion_e1",
+        }),
+      ),
+    );
+    tocar(guardar());
+    const texto = "La descripción admite hasta 120 caracteres";
+    await expect.element(page.getByText(texto)).toBeVisible();
+    expect(
+      document.body.textContent?.match(/La descripción admite hasta 120 caracteres/g),
+    ).toHaveLength(1);
+    const entrada = page.getByLabelText("Descripción", { exact: true }).nth(1).element();
+    expect(entrada.getAttribute("aria-invalid")).toBe("true");
+    expect(document.querySelectorAll("[aria-invalid=true]")).toHaveLength(1);
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("«Otra persona cambió las opciones» sale debajo con el patrón común y ningún campo queda inválido", async () => {
+    await render(
+      formulario(
+        armarElGrupo(CON_FICHAS),
+        rechazo({
+          codigo: "CATALOGO_VERSION_DESACTUALIZADA",
+          clave: "catalogo.error.otra_persona_cambio_las_opciones",
+          presentacion: "AVISO",
+        }),
+      ),
+    );
+    tocar(guardar());
+    await expect
+      .element(page.getByText("Otra persona cambió las opciones. Volvé a abrir el grupo."))
+      .toBeVisible();
+    expect(document.querySelector("[aria-invalid=true]")).toBeNull();
+  });
+
+  it("sin permiso, «Desactivar» y «Qué consume» salen apagados (se ven, no se esconden) y «Guardar» no envía", async () => {
+    const accion = vi.fn(ok);
+    await render(formulario(armarElGrupo(CON_FICHAS), accion, false));
+    await expect.element(page.getByRole("button", { name: "Desactivar" })).toBeDisabled();
+    await expect.element(page.getByRole("button", { name: "Activar" })).toBeDisabled();
+    expect(page.getByRole("button", { name: "Qué consume" }).elements()).toHaveLength(3);
+    expect(page.getByRole("link", { name: "Qué consume" }).elements()).toHaveLength(0);
+    tocar(guardar());
+    expect(accion).not.toHaveBeenCalled();
+  });
+
+  it("la variante no ofrece la guía ni descripciones ni «Qué consume»: la casilla sale apagada y desmarcada", async () => {
+    const variante = armarLaVariante({
+      ...CON_FICHAS,
+      grupo: {
+        id: "v1",
+        nombre: "Tamaño",
+        clase: "VARIANTE",
+        esTamano: true,
+        esObligatorio: true,
+        admiteVarias: false,
+        seMuestraEnCarta: true,
+        apareceEnLaGuia: true,
+        opciones: [{ id: "a", nombre: "Chico", recargo: "0.000000", llevaReceta: true }],
+      },
+    });
+    await render(formulario(variante));
+    const casilla = page.getByRole("checkbox", { name: "Aparece en la guía" });
+    await expect.element(casilla).toBeDisabled();
+    await expect.element(casilla).not.toBeChecked();
+    expect(page.getByLabelText("Descripción", { exact: true }).elements()).toHaveLength(0);
+    expect(page.getByRole("link", { name: "Qué consume" }).elements()).toHaveLength(0);
+    expect(document.body.textContent).not.toMatch(/receta/);
   });
 });
 
@@ -249,8 +440,10 @@ describe("FormularioDeGrupoDeOpciones", () => {
       fueraDeLaCarta: "on",
       opcion_e0_nombre: "Mayonesa",
       opcion_e0_recargo: "1234.50",
+      opcion_e0_descripcion: "",
       opcion_e1_nombre: "Ketchup",
       opcion_e1_recargo: "0.00",
+      opcion_e1_descripcion: "",
     });
   });
 
@@ -416,11 +609,11 @@ describe("FormularioDeGrupoDeOpciones", () => {
     ).toBeGreaterThanOrEqual(48);
   });
 
-  it("el teclado recorre el nombre, los botones de opción (una parada), las casillas, las filas y llega a «Guardar»", async () => {
+  it("el teclado recorre el nombre, los botones de opción (una parada), las casillas, las filas (nombre, recargo y descripción) y llega a «Guardar»", async () => {
     await render(formulario(armarElGrupo(NUEVO)));
     await userEvent.click(page.getByLabelText("Nombre", { exact: true }).first());
     const orden: string[] = [];
-    for (let i = 0; i < 10; i += 1) {
+    for (let i = 0; i < 13; i += 1) {
       await userEvent.tab();
       const activo = document.activeElement;
       orden.push(
@@ -432,7 +625,7 @@ describe("FormularioDeGrupoDeOpciones", () => {
     }
     expect(orden.at(-1)).toBe("Guardar");
     expect(orden.filter((x) => x === "radio")).toHaveLength(1);
-    expect(orden.filter((x) => x === "checkbox")).toHaveLength(3);
+    expect(orden.filter((x) => x === "checkbox")).toHaveLength(4);
     // El botón de opción enfocado muestra el anillo de foco y se cambia con las flechas.
     await userEvent.click(page.getByLabelText("Nombre", { exact: true }).first());
     await userEvent.tab();

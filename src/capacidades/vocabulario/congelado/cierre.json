@@ -65,12 +65,18 @@
   "cierre.reconocido_por": {
     "porDefecto": "Reconocido por {persona} · {cuando}",
     "largoMaximo": 120,
-    "marcadores": ["persona", "cuando"]
+    "marcadores": [
+      "persona",
+      "cuando"
+    ]
   },
   "cierre.cerrada_por": {
     "porDefecto": "{persona} · {cuando}",
     "largoMaximo": 120,
-    "marcadores": ["persona", "cuando"]
+    "marcadores": [
+      "persona",
+      "cuando"
+    ]
   },
   "cierre.conciliacion.registrado": {
     "porDefecto": "Registrado"
@@ -90,15 +96,22 @@
   "cierre.corregido_por": {
     "porDefecto": "Corregido por {persona} · {cuando}",
     "largoMaximo": 120,
-    "marcadores": ["persona", "cuando"]
+    "marcadores": [
+      "persona",
+      "cuando"
+    ]
   },
   "cierre.ticket_numero": {
     "porDefecto": "Ticket {numero}",
-    "marcadores": ["numero"]
+    "marcadores": [
+      "numero"
+    ]
   },
   "cierre.diferencia_por_anulacion_de_la_mesa": {
     "porDefecto": "Diferencia por anulación de la mesa {mesa}",
-    "marcadores": ["mesa"]
+    "marcadores": [
+      "mesa"
+    ]
   },
   "cierre.error.accion_no_permitida": {
     "porDefecto": "Esta acción no está permitida"

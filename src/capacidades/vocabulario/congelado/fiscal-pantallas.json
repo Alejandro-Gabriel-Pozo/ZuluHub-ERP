@@ -13,16 +13,26 @@
   },
   "fiscal.pantalla.comprobante_con_numero": {
     "porDefecto": "{tipo} {letra} {numero}",
-    "marcadores": ["letra", "numero", "tipo"]
+    "marcadores": [
+      "letra",
+      "numero",
+      "tipo"
+    ]
   },
   "fiscal.pantalla.comprobante_sin_numero": {
     "porDefecto": "{tipo} {letra}",
-    "marcadores": ["letra", "tipo"]
+    "marcadores": [
+      "letra",
+      "tipo"
+    ]
   },
   "fiscal.pantalla.corresponde_a": {
     "porDefecto": "Corresponde a {comprobante} del {fecha}",
     "largoMaximo": 120,
-    "marcadores": ["comprobante", "fecha"]
+    "marcadores": [
+      "comprobante",
+      "fecha"
+    ]
   },
   "fiscal.pantalla.estado_pendiente": {
     "porDefecto": "Pendiente de enviar"
@@ -59,7 +69,10 @@
   },
   "fiscal.pantalla.cae_con_vencimiento": {
     "porDefecto": "{cae} · vence {vencimiento}",
-    "marcadores": ["cae", "vencimiento"]
+    "marcadores": [
+      "cae",
+      "vencimiento"
+    ]
   },
   "fiscal.pantalla.rotulo_cliente": {
     "porDefecto": "Cliente"
@@ -78,7 +91,10 @@
   },
   "fiscal.pantalla.documento": {
     "porDefecto": "{tipo} {numero}",
-    "marcadores": ["numero", "tipo"]
+    "marcadores": [
+      "numero",
+      "tipo"
+    ]
   },
   "fiscal.pantalla.documento_cuit": {
     "porDefecto": "CUIT"
@@ -97,11 +113,16 @@
   },
   "fiscal.pantalla.renglon_cuenta": {
     "porDefecto": "{cantidad} × {precio}",
-    "marcadores": ["cantidad", "precio"]
+    "marcadores": [
+      "cantidad",
+      "precio"
+    ]
   },
   "fiscal.pantalla.renglon_iva": {
     "porDefecto": "IVA {alicuota} %",
-    "marcadores": ["alicuota"]
+    "marcadores": [
+      "alicuota"
+    ]
   },
   "fiscal.pantalla.ya_anulado": {
     "porDefecto": "Ya anulado con notas de crédito"
@@ -183,7 +204,9 @@
   },
   "fiscal.pantalla.listado_filtros": {
     "porDefecto": "Filtros ({cantidad})",
-    "marcadores": ["cantidad"]
+    "marcadores": [
+      "cantidad"
+    ]
   },
   "fiscal.pantalla.listado_limpiar": {
     "porDefecto": "Limpiar"
@@ -222,11 +245,15 @@
   },
   "fiscal.pantalla.listado_sucursal_cerrada": {
     "porDefecto": "{nombre} · Cerrada",
-    "marcadores": ["nombre"]
+    "marcadores": [
+      "nombre"
+    ]
   },
   "fiscal.pantalla.listado_punto_de_venta_no_activo": {
     "porDefecto": "{numero} · No activo",
-    "marcadores": ["numero"]
+    "marcadores": [
+      "numero"
+    ]
   },
   "fiscal.pantalla.listado_aplicar": {
     "porDefecto": "Aplicar filtros"
@@ -244,7 +271,10 @@
   },
   "fiscal.pantalla.anular_subtitulo": {
     "porDefecto": "{comprobante} · {cliente}",
-    "marcadores": ["cliente", "comprobante"]
+    "marcadores": [
+      "cliente",
+      "comprobante"
+    ]
   },
   "fiscal.pantalla.anular_paso_que": {
     "porDefecto": "Qué anular"
@@ -310,7 +340,9 @@
   "fiscal.pantalla.anular_aviso_supera": {
     "porDefecto": "El importe supera lo facturado con IVA {alicuota} %.",
     "largoMaximo": 120,
-    "marcadores": ["alicuota"]
+    "marcadores": [
+      "alicuota"
+    ]
   },
   "fiscal.pantalla.anular_motivo": {
     "porDefecto": "Motivo (obligatorio)"
@@ -321,22 +353,36 @@
   },
   "fiscal.pantalla.anular_contador": {
     "porDefecto": "{cantidad} / {limite}",
-    "marcadores": ["cantidad", "limite"]
+    "marcadores": [
+      "cantidad",
+      "limite"
+    ]
   },
   "fiscal.pantalla.anular_se_va_a_emitir": {
     "porDefecto": "Se va a emitir una nota de crédito {letra}",
-    "marcadores": ["letra"]
+    "marcadores": [
+      "letra"
+    ]
   },
   "fiscal.pantalla.anular_a_anular_ahora": {
     "porDefecto": "A anular ahora"
   },
   "fiscal.pantalla.anular_descripcion": {
     "porDefecto": "{anulacion} de la {clase} {numero}",
-    "marcadores": ["anulacion", "clase", "numero"]
+    "marcadores": [
+      "anulacion",
+      "clase",
+      "numero"
+    ]
   },
   "fiscal.pantalla.anular_descripcion_con_iva": {
     "porDefecto": "{anulacion} de la {clase} {numero}, {iva}",
-    "marcadores": ["anulacion", "clase", "iva", "numero"]
+    "marcadores": [
+      "anulacion",
+      "clase",
+      "iva",
+      "numero"
+    ]
   },
   "fiscal.pantalla.anular_clase_factura": {
     "porDefecto": "factura"

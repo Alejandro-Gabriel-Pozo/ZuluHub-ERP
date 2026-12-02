@@ -1,5 +1,6 @@
 import { USOS_DE_LA_IMAGEN_DE_CARTA } from "./usos-de-la-imagen-de-carta";
 import { TEXTOS_DE_FAMILIAS } from "./textos-de-familias";
+import { TEXTOS_DE_OPCIONES } from "./textos-de-opciones";
 
 /**
  * Los textos del módulo `catalogo` (prefijo `catalogo.`). Nace vacío (E0-T4): cada etapa que construye el módulo suma acá los suyos, cada uno con su fuente verificable, sin tocar
@@ -14,6 +15,7 @@ import { TEXTOS_DE_FAMILIAS } from "./textos-de-familias";
  */
 export const TEXTOS_DE_CATALOGO = {
   ...TEXTOS_DE_FAMILIAS,
+  ...TEXTOS_DE_OPCIONES,
   // productos.html, «Textos nuevos», fila «Lista y ficha».
   "catalogo.lista.titulo": { porDefecto: "Productos" },
   "catalogo.lista.nuevo": { porDefecto: "Nuevo producto" },

@@ -118,23 +118,7 @@
       "vence": "2027-02-26"
     },
     {
-      "ruta": "web:/s/app/catalogo/productos/[id]/opciones",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/catalogo/productos/[id]/opciones/[grupoId]",
-      "vence": "2027-02-26"
-    },
-    {
       "ruta": "web:/s/app/catalogo/productos/[id]/opciones/[grupoId]/consumo",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/catalogo/productos/[id]/opciones/nuevo",
-      "vence": "2027-02-26"
-    },
-    {
-      "ruta": "web:/s/app/catalogo/productos/[id]/opciones/variante",
       "vence": "2027-02-26"
     },
     {

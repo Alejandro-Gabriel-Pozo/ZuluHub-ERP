@@ -131,7 +131,9 @@
   },
   "cuenta_corriente.lista.dias": {
     "porDefecto": "{n} días",
-    "marcadores": ["n"],
+    "marcadores": [
+      "n"
+    ],
     "usos": [
       {
         "como": "FUNCION",
@@ -184,7 +186,9 @@
   },
   "cuenta_corriente.ficha.cuit": {
     "porDefecto": "CUIT {cuit}",
-    "marcadores": ["cuit"],
+    "marcadores": [
+      "cuit"
+    ],
     "usos": [
       {
         "como": "FUNCION",
@@ -263,7 +267,9 @@
   },
   "cuenta_corriente.movimiento.cobranza": {
     "porDefecto": "Cobranza · {medio}",
-    "marcadores": ["medio"],
+    "marcadores": [
+      "medio"
+    ],
     "usos": [
       {
         "como": "FUNCION",
@@ -303,7 +309,11 @@
   },
   "cuenta_corriente.movimiento.origen_ticket": {
     "porDefecto": "Ticket {n} · {canal} · {sucursal}",
-    "marcadores": ["n", "canal", "sucursal"],
+    "marcadores": [
+      "n",
+      "canal",
+      "sucursal"
+    ],
     "usos": [
       {
         "como": "FUNCION",
@@ -317,7 +327,9 @@
   },
   "cuenta_corriente.movimiento.origen_cobro": {
     "porDefecto": "Cobro del ticket {n}",
-    "marcadores": ["n"],
+    "marcadores": [
+      "n"
+    ],
     "usos": [
       {
         "como": "FUNCION",
@@ -331,7 +343,9 @@
   },
   "cuenta_corriente.movimiento.origen_anulacion": {
     "porDefecto": "Ticket {n} (se anuló el cargo)",
-    "marcadores": ["n"],
+    "marcadores": [
+      "n"
+    ],
     "usos": [
       {
         "como": "FUNCION",
@@ -359,7 +373,9 @@
   "cuenta_corriente.ficha.suspendida_detalle": {
     "porDefecto": "no se puede vender a cuenta a este cliente. Motivo: «{motivo}». Los cobros siguen entrando.",
     "largoMaximo": 120,
-    "marcadores": ["motivo"],
+    "marcadores": [
+      "motivo"
+    ],
     "usos": [
       {
         "como": "FUNCION",
@@ -805,7 +821,11 @@
   },
   "cuenta_corriente.cobro.ticket_valor": {
     "porDefecto": "{n} · {canal} · {fecha}",
-    "marcadores": ["n", "canal", "fecha"],
+    "marcadores": [
+      "n",
+      "canal",
+      "fecha"
+    ],
     "usos": [
       {
         "como": "FUNCION",
@@ -871,7 +891,10 @@
   },
   "cuenta_corriente.cobro.caja_opcion": {
     "porDefecto": "{caja} · {sucursal} · sesión abierta hoy",
-    "marcadores": ["caja", "sucursal"],
+    "marcadores": [
+      "caja",
+      "sucursal"
+    ],
     "usos": [
       {
         "como": "FUNCION",
@@ -885,7 +908,9 @@
   },
   "cuenta_corriente.cobro.entra_en_la_caja": {
     "porDefecto": "Este cobro entra en la caja del {fecha}.",
-    "marcadores": ["fecha"],
+    "marcadores": [
+      "fecha"
+    ],
     "usos": [
       {
         "como": "FUNCION",
@@ -899,7 +924,9 @@
   },
   "cuenta_corriente.cobro.cobrar": {
     "porDefecto": "Cobrar {importe}",
-    "marcadores": ["importe"],
+    "marcadores": [
+      "importe"
+    ],
     "usos": [
       {
         "como": "FUNCION",
@@ -913,7 +940,14 @@
   },
   "cuenta_corriente.cobro.cobrado_detalle": {
     "porDefecto": "El ticket {n} quedó cobrado el {fecha} por {medio}: {importe}. El saldo de {cliente} bajó a {saldo}.",
-    "marcadores": ["n", "fecha", "medio", "importe", "cliente", "saldo"],
+    "marcadores": [
+      "n",
+      "fecha",
+      "medio",
+      "importe",
+      "cliente",
+      "saldo"
+    ],
     "largoMaximo": 120,
     "usos": [
       {

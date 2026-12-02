@@ -154,7 +154,9 @@
   },
   "salon.texto.admin_mesa_numero": {
     "porDefecto": "Mesa {numero}",
-    "marcadores": ["numero"]
+    "marcadores": [
+      "numero"
+    ]
   },
   "salon.texto.admin_agregar_mesa": {
     "porDefecto": "Agregar mesa"
@@ -239,7 +241,9 @@
   },
   "salon.error.se_superpone_con_la_mesa": {
     "porDefecto": "Se superpone con la mesa {numero}",
-    "marcadores": ["numero"]
+    "marcadores": [
+      "numero"
+    ]
   },
   "salon.texto.grupo_salon": {
     "porDefecto": "Salón"
