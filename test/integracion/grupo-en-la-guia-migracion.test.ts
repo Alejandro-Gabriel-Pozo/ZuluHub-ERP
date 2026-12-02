@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import pg from "pg";
@@ -247,7 +246,7 @@ describe.skipIf(base === null)("migración 0127: grupo en la guía de la carta",
         expect(fuera.rows[0]).toEqual({ c: 0, k: 0 });
         expect(await registro()).toBe(0);
         await c.query(migracion);
-        const dentro = await c.query(
+        const dentro = await c.query<{ c: number }>(
           `select count(*)::int as c from information_schema.columns where table_name = 'grupo_de_elecciones' and column_name = 'aparece_en_la_guia'`,
         );
         expect(dentro.rows[0]?.c).toBe(1);
