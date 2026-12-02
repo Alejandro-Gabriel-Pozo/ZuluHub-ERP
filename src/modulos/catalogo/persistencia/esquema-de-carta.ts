@@ -141,6 +141,7 @@ export const ERRORES_DE_CARTA_POR_RESTRICCION: Readonly<Record<string, string>> 
   carta_publica_logo_ck: "LOGO_DE_CARTA_INVALIDO",
   carta_publica_nombre_de_direccion_ck: "NOMBRE_DE_DIRECCION_INVALIDO",
   carta_publica_nombre_con_marca_ck: "NO_TRADUCIDA",
+  carta_publica_marca_id_fkey: "NO_TRADUCIDA",
   carta_publica_nombre_de_direccion_uk: "NOMBRE_DE_DIRECCION_EN_USO",
   carta_publica_portada_ck: "PORTADA_DE_CARTA_INVALIDA",
   carta_publica_red_instagram_ck: "RED_DE_CARTA_INVALIDA",
