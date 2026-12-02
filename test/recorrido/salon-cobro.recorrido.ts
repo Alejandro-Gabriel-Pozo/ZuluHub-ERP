@@ -68,6 +68,22 @@ describe.skipIf(base === null)(
       await pagina.getByRole("button", { name: /^Agregar( ·|$)/ }).click();
       await pagina.getByRole("heading", { name: "Para enviar" }).waitFor();
     };
+    /**
+     * Agrega un producto MÁS a una cuenta que ya tiene platos. Tras agregar uno, la pantalla se refresca desde el servidor y una hoja abierta justo en ese momento puede cerrarse (en el CI, más lento, pasó una
+     * vez: el botón «Agregar» nunca apareció): si no aparece enseguida, se vuelve a elegir el producto. Es solo del recorrido; el producto no cambia.
+     */
+    const agregarOtroProducto = async (nombre: RegExp) => {
+      const agregar = pagina.getByRole("button", { name: /^Agregar( ·|$)/ });
+      for (let intento = 0; intento < 3; intento += 1) {
+        await pagina.getByRole("button", { name: nombre }).click();
+        const aparecio = await agregar.waitFor({ timeout: 10_000 }).then(
+          () => true,
+          () => false,
+        );
+        if (aparecio) break;
+      }
+      await agregar.click();
+    };
     const enviarYRecargar = async () => {
       await pagina.getByRole("button", { name: "Enviar a cocina" }).click();
       await pagina.getByText("No hay impresora para la comanda de cocina").waitFor();
@@ -271,8 +287,7 @@ describe.skipIf(base === null)(
     it("DIVIDIR: la mesa 11 con dos platos se divide por ítems (doble toque en «Confirmar división»: UNA división y dos cuentas), cada cuenta se cobra sola y al cobrar la última dice «Mesa cobrada» y la mesa queda libre", async () => {
       await mesaConPedido(11, 11);
       await pagina.waitForLoadState("networkidle");
-      await pagina.getByRole("button", { name: /^Café/ }).click();
-      await pagina.getByRole("button", { name: /^Agregar( ·|$)/ }).click();
+      await agregarOtroProducto(/^Café/);
       await pagina.getByText("1 × Café").waitFor();
       await enviarYRecargar();
       await pagina.getByRole("button", { name: "Dividir la cuenta" }).click();
