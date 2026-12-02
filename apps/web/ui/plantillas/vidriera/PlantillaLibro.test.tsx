@@ -719,30 +719,23 @@ describe("PlantillaLibro: colores y contraste (maqueta v4)", () => {
   });
 });
 
-/** Un PNG de un solo color, en una dirección `data:` (el logo de prueba). */
-function pngLiso(r: number, g: number, b: number, lado = 64): string {
-  const lienzo = document.createElement("canvas");
-  lienzo.width = lienzo.height = lado;
-  const c = lienzo.getContext("2d") as CanvasRenderingContext2D;
-  c.fillStyle = `rgb(${r} ${g} ${b})`;
-  c.fillRect(0, 0, lado, lado);
-  return lienzo.toDataURL("image/png");
+/** Una imagen SVG en una dirección `data:` (el logo y la portada de prueba: colores exactos, sin pedidos de red). */
+function svgEnLinea(ancho: number, alto: number, dibujo: string): string {
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${ancho} ${alto}' width='${ancho}' height='${alto}'>${dibujo}</svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
+/** Un logo de un solo color (121,125,98), como el del hotel. */
+const pngLiso = (): string =>
+  svgEnLinea(64, 64, "<rect width='64' height='64' fill='rgb(121,125,98)'/>");
+
 /** Una portada de prueba: el fondo (51,55,54) con un arco del mismo verde que el logo (125,129,104), como la del hotel (maqueta v4). */
-function portadaConArco(ancho: number, alto: number): string {
-  const lienzo = document.createElement("canvas");
-  lienzo.width = ancho;
-  lienzo.height = alto;
-  const c = lienzo.getContext("2d") as CanvasRenderingContext2D;
-  c.fillStyle = "rgb(51 55 54)";
-  c.fillRect(0, 0, ancho, alto);
-  c.fillStyle = "rgb(125 129 104)";
-  c.beginPath();
-  c.ellipse(ancho / 2, alto * 0.55, ancho * 0.4, alto * 0.5, 0, 0, Math.PI * 2);
-  c.fill();
-  return lienzo.toDataURL("image/png");
-}
+const portadaConArco = (ancho: number, alto: number): string =>
+  svgEnLinea(
+    ancho,
+    alto,
+    `<rect width='${ancho}' height='${alto}' fill='rgb(51,55,54)'/><ellipse cx='${ancho / 2}' cy='${alto * 0.55}' rx='${ancho * 0.4}' ry='${alto * 0.5}' fill='rgb(125,129,104)'/>`,
+  );
 
 describe("PlantillaLibro: el logo se distingue del arco de la portada (3:1 o más)", () => {
   function luminancia([r, g, b]: readonly number[]): number {
@@ -762,7 +755,7 @@ describe("PlantillaLibro: el logo se distingue del arco de la portada (3:1 o má
     async (ancho, alto) => {
       await page.viewport(ancho, alto);
       entorno();
-      const logo = pngLiso(121, 125, 98);
+      const logo = pngLiso();
       const portada = portadaConArco(Math.max(ancho, 400), Math.max(alto, 600));
       await abrir(libro({ portada, logo }));
       const imagen = enRaiz<HTMLImageElement>("img[data-logo]") as HTMLImageElement;
@@ -774,10 +767,10 @@ describe("PlantillaLibro: el logo se distingue del arco de la portada (3:1 o má
       const captura = await page.screenshot({ save: false, base64: true });
       const bytes = Uint8Array.from(atob(captura), (letra) => letra.charCodeAt(0));
       const bitmap = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
-      const lienzo = document.createElement("canvas");
-      lienzo.width = bitmap.width;
-      lienzo.height = bitmap.height;
-      const c = lienzo.getContext("2d", { willReadFrequently: true }) as CanvasRenderingContext2D;
+      const lienzo = new OffscreenCanvas(bitmap.width, bitmap.height);
+      const c = lienzo.getContext("2d", {
+        willReadFrequently: true,
+      }) as OffscreenCanvasRenderingContext2D;
       c.drawImage(bitmap, 0, 0);
       const escala = bitmap.width / window.innerWidth;
       const pixel = (x: number, y: number) =>
