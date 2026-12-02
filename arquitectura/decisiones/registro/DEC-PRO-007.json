@@ -3,8 +3,8 @@
   "fecha": "2026-12-02",
   "quien": "padre",
   "tipo": "COMERCIAL",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "Versiones de la receta y «Comparar» como en receta.html; solo cuatro textos nuevos: «Agregado», «Quitado», «Cambió» y «No hay cambios.».",
   "que_cambia": "Cuatro textos del catálogo para marcar cada ingrediente que cambió y el vacío. SUPUESTO: la comparación lista el ingrediente y qué le pasó, sin el detalle de cantidades antes y ahora de la maqueta (sin fila de aprobación). Revertir: sumar cantidades.",
-  "donde": "modelo-de-versiones.ts y catalogo-produccion.ts; fila 173 de decisiones-del-dueno-2026-11.md; receta.html (vVersiones, vComparar); aprobado por el dueño el 01/12/2026 (vía el orquestador)"
+  "donde": "Fila 173, decisiones-del-dueno-2026-11.md (textos aceptados por delegación el 02/12/2026); modelo-de-versiones.ts y catalogo-produccion.ts; maqueta receta.html (vVersiones, vComparar)"
 }
