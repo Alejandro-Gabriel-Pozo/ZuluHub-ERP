@@ -18,15 +18,12 @@ import type {
 } from "../../../../../src/capacidades/experiencia/vidriera/vista";
 import { Icono } from "../../iconos/Icono";
 import { ItemDelLibro } from "./ItemDelLibro";
-import { LogoDeLaPortada } from "./LogoDeLaPortada";
+import { GuiaDelLibro } from "./GuiaDelLibro";
+import { IndiceDelLibro } from "./IndiceDelLibro";
+import { PortadaDelLibro } from "./PortadaDelLibro";
+import { REGION_DESPLAZABLE } from "./RegionDesplazable";
 import { RedesDelLibro } from "./RedesDelLibro";
 import estilos from "./PlantillaLibro.module.css";
-
-/**
- * Las hojas y la portada se desplazan hacia abajo por dentro: una región desplazable tiene que poder recibir el foco para que el teclado la recorra (WCAG 2.1.1; axe `scrollable-region-focusable`).
- * Se declara una vez, como propiedades, porque la regla de lint contra `tabIndex` en elementos no interactivos busca el atributo escrito y esta es justamente la excepción documentada.
- */
-const REGION_DESPLAZABLE = { tabIndex: 0 } as const;
 
 export type EnlaceAlPortalDelLibro = Readonly<{ href: string; texto: string }>;
 
@@ -36,6 +33,12 @@ export type PropsDePlantillaLibro = Readonly<{
   alAbrir: (producto: VistaDeProducto) => void;
   /** «← PORTAL»: solo si la empresa de la carta tiene un portal que se sirve (lo decide el servidor). */
   alPortal?: EnlaceAlPortalDelLibro | null;
+  /** La guía de opciones está abierta (la historia del navegador manda; `PlantillaDeVidriera` la lleva). */
+  guiaAbierta?: boolean;
+  /** Hay una tarjeta de plato abierta: al cerrar la guía, el foco es de ella y no de la fila del índice. */
+  tarjetaAbierta?: boolean;
+  alAbrirGuia?: () => void;
+  alCerrarGuia?: () => void;
 }>;
 
 /** Las teclas que pasan de página; dentro de un campo, un diálogo o un control propio las usa quien las recibe. */
@@ -72,7 +75,24 @@ function mismoIndicador(a: IndicadorDeHoja, b: IndicadorDeHoja): boolean {
  *
  * SUPUESTO (DEC-CAT-016): dentro del Libro no hay búsqueda ni miniaturas de foto en los ítems (la maqueta no las muestra); la foto sigue en la tarjeta del producto.
  */
-export function PlantillaLibro({ vista, textos, alAbrir, alPortal = null }: PropsDePlantillaLibro) {
+export function PlantillaLibro({
+  vista,
+  textos,
+  alAbrir,
+  alPortal = null,
+  guiaAbierta = false,
+  tarjetaAbierta = false,
+  alAbrirGuia,
+  alCerrarGuia,
+}: PropsDePlantillaLibro) {
+  const hayGuia = vista.guia.grupos.length > 0 && alAbrirGuia !== undefined;
+  const filaDeLaGuia = useRef<HTMLAnchorElement>(null);
+  // Al cerrar la guía desde el índice, el foco vuelve a su fila; si vino de una tarjeta, la tarjeta se encarga.
+  const estabaAbierta = useRef(false);
+  useEffect(() => {
+    if (estabaAbierta.current && !guiaAbierta && !tarjetaAbierta) filaDeLaGuia.current?.focus();
+    estabaAbierta.current = guiaAbierta;
+  }, [guiaAbierta, tarjetaAbierta]);
   const pista = useRef<HTMLDivElement>(null);
   const cuadro = useRef<number | null>(null);
   const hojas = useRef<(HTMLDivElement | null)[]>([]);
@@ -158,6 +178,8 @@ export function PlantillaLibro({ vista, textos, alAbrir, alPortal = null }: Prop
 
   useEffect(() => {
     function alTocarUnaTecla(evento: KeyboardEvent) {
+      // Con la guía abierta las flechas no pasan de página del Libro que quedó debajo.
+      if (guiaAbierta) return;
       if (evento.defaultPrevented || evento.altKey || evento.ctrlKey || evento.metaKey) return;
       if (evento.key !== "ArrowLeft" && evento.key !== "ArrowRight") return;
       if (laTeclaEsDeOtro(evento.target)) return;
@@ -168,7 +190,7 @@ export function PlantillaLibro({ vista, textos, alAbrir, alPortal = null }: Prop
     return () => {
       window.removeEventListener("keydown", alTocarUnaTecla);
     };
-  }, [total, irA]);
+  }, [total, irA, guiaAbierta]);
 
   useEffect(
     () => () => {
@@ -195,7 +217,6 @@ export function PlantillaLibro({ vista, textos, alAbrir, alPortal = null }: Prop
 
   const enElIndice = pagina === PAGINA_INDICE;
   const numeroDeLaPagina = `${pagina + 1} / ${total}`;
-  const numerar = (i: number) => String(i + 1).padStart(2, "0");
   const estiloDelPulgar: CSSProperties = {
     top: `${indicador.pulgarInicio}%`,
     height: `${indicador.pulgarAlto}%`,
@@ -213,7 +234,7 @@ export function PlantillaLibro({ vista, textos, alAbrir, alPortal = null }: Prop
         </a>
       )}
 
-      <div className={estilos["cuerpo"]}>
+      <div className={estilos["cuerpo"]} inert={guiaAbierta}>
         <div ref={pista} className={estilos["pista"]} onScroll={alDeslizar}>
           <div
             ref={(el) => {
@@ -223,26 +244,7 @@ export function PlantillaLibro({ vista, textos, alAbrir, alPortal = null }: Prop
             inert={pagina !== PAGINA_PORTADA}
             data-pagina="portada"
           >
-            {vista.portada === null ? null : (
-              <img className={estilos["fondo"]} src={vista.portada} alt="" data-portada="" />
-            )}
-            <div className={estilos["velo"]} aria-hidden="true" />
-            <div className={estilos["centro"]} {...REGION_DESPLAZABLE}>
-              <div className={estilos["centrado"]}>
-                <LogoDeLaPortada vista={vista} />
-                {vista.rubro === null ? null : <p className={estilos["rubro"]}>{vista.rubro}</p>}
-                <h1 className={estilos["nombre"]}>{vista.nombre}</h1>
-                {vista.lugar === null ? null : <p className={estilos["lugar"]}>{vista.lugar}</p>}
-                <p className={estilos["separador"]} aria-hidden="true">
-                  <i />
-                  <b>◆</b>
-                  <i />
-                </p>
-                <p className={estilos["desliza"]}>
-                  {vista.mensajeDePortada ?? textos.libroDesliza}
-                </p>
-              </div>
-            </div>
+            <PortadaDelLibro vista={vista} textos={textos} />
           </div>
 
           <div
@@ -254,29 +256,15 @@ export function PlantillaLibro({ vista, textos, alAbrir, alPortal = null }: Prop
             {...REGION_DESPLAZABLE}
             data-pagina="indice"
           >
-            <nav aria-labelledby="pd-libro-indice">
-              <p id="pd-libro-indice" className={estilos["etiqueta"]}>
-                {textos.libroIndice}
-              </p>
-              <h2 className={estilos["grande"]}>{textos.libroMenu}</h2>
-              <ol className={estilos["listaDelIndice"]}>
-                {secciones.map((s, i) => (
-                  <li key={s.id}>
-                    <a
-                      href={`#${s.id}`}
-                      className={estilos["enlaceDelIndice"]}
-                      onClick={(evento) => {
-                        evento.preventDefault();
-                        irA(paginaDeLaSeccion(i), { enfocarElTitulo: true });
-                      }}
-                    >
-                      <span className={estilos["numero"]}>{numerar(i)}</span>
-                      <span className={estilos["tituloDelIndice"]}>{s.nombre}</span>
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            </nav>
+            <IndiceDelLibro
+              secciones={secciones}
+              textos={textos}
+              alIrALaSeccion={(i) => {
+                irA(paginaDeLaSeccion(i), { enfocarElTitulo: true });
+              }}
+              {...(hayGuia ? { alAbrirGuia } : {})}
+              refDeLaFilaDeLaGuia={filaDeLaGuia}
+            />
           </div>
 
           {secciones.map((s, i) => {
@@ -329,7 +317,7 @@ export function PlantillaLibro({ vista, textos, alAbrir, alPortal = null }: Prop
         </div>
       </div>
 
-      <div className={estilos["barra"]}>
+      <div className={estilos["barra"]} inert={guiaAbierta}>
         <div
           className={estilos["degrade"]}
           data-activo={indicador.hayMasAbajo && pagina !== PAGINA_PORTADA ? "si" : "no"}
@@ -381,6 +369,10 @@ export function PlantillaLibro({ vista, textos, alAbrir, alPortal = null }: Prop
         </div>
         <RedesDelLibro redes={redes} textos={textos} />
       </div>
+
+      {guiaAbierta && alCerrarGuia !== undefined ? (
+        <GuiaDelLibro guia={vista.guia} textos={textos} alCerrar={alCerrarGuia} />
+      ) : null}
     </div>
   );
 }

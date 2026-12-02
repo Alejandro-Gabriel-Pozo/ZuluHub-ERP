@@ -390,6 +390,32 @@
       "decision": "DEC-CAT-016"
     }
   },
+  "vidriera.guia.titulo": {
+    "porDefecto": "Conocé nuestras opciones",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/vidriera/GuiaDelLibro.tsx",
+        "nombre": "GuiaDelLibro"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-018"
+    }
+  },
+  "vidriera.guia.enlace": {
+    "porDefecto": "¿No conocés alguna? Ver la guía",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/vidriera/DetalleDeProducto.tsx",
+        "nombre": "DetalleDeProducto"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-018"
+    }
+  },
   "vidriera.libro.red_instagram": {
     "porDefecto": "Instagram",
     "usos": [

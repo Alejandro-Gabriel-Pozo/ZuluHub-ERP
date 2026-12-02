@@ -5,6 +5,7 @@
 .libro {
   --libro-linea: color-mix(in srgb, var(--libro-texto) 30%, transparent);
   --libro-margen: 22px;
+  --libro-alto-portal: 2.875rem;
   /* El alto de la barra de abajo (controles y, si hay, la fila de redes): lo que las hojas dejan libre al pie. */
   --libro-alto-barra: calc(4.5rem + env(safe-area-inset-bottom, 0px));
 
@@ -38,8 +39,12 @@
 }
 
 .portal {
+  display: flex;
   flex: none;
-  padding: 0.9rem var(--libro-margen);
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--libro-alto-portal);
+  padding: 0 var(--libro-margen);
   border-bottom: 1px solid var(--libro-linea);
   background: var(--libro-fondo);
   color: var(--libro-texto);
@@ -655,5 +660,187 @@
 
   .precio {
     font-size: 1.75rem;
+  }
+}
+
+/* La fila de la guía en el índice: sin número, con el rombo de la portada y el acento, ocupa todo el ancho. */
+.listaDelIndice .filaDeLaGuia {
+  grid-column: 1 / -1;
+  margin-top: 0.875rem;
+  border-top: 1px solid var(--libro-acento);
+  border-bottom: 1px solid var(--libro-acento);
+}
+
+.filaDeLaGuia .enlaceDelIndice {
+  align-items: center;
+  color: var(--libro-acento);
+}
+
+.filaDeLaGuia .numero {
+  color: var(--libro-acento);
+  letter-spacing: 0;
+}
+
+/* La guía de opciones: cubre el Libro debajo de la barra «← PORTAL». */
+.guia {
+  position: absolute;
+  top: var(--libro-alto-portal);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--libro-fondo);
+}
+
+.guiaCuerpo {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.guiaHoja {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.5rem var(--libro-margen) 1.5rem;
+  scrollbar-width: none;
+}
+
+.guiaHoja::-webkit-scrollbar {
+  display: none;
+}
+
+.guiaHoja:focus-visible {
+  outline: 2px solid var(--libro-acento);
+  outline-offset: -2px;
+}
+
+.guiaTitulo {
+  margin: 0 0 0.5rem;
+  color: var(--libro-texto);
+  font-family: var(--libro-serif);
+  font-size: 2.3rem;
+  font-weight: 400;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.guiaTitulo:focus-visible {
+  outline: 2px solid var(--libro-acento);
+  outline-offset: 4px;
+}
+
+.guiaGrupo {
+  display: flex;
+  gap: 0.625rem;
+  align-items: baseline;
+  margin: 1.625rem 0 0.25rem;
+  color: var(--libro-etiqueta);
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.guiaGrupo::after {
+  flex: 1;
+  height: 1px;
+  background: var(--libro-linea);
+  content: "";
+}
+
+.guiaOpciones {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guiaOpciones li {
+  padding: 0.8125rem 0;
+  border-bottom: 1px solid var(--libro-linea);
+}
+
+.guiaNombre {
+  margin: 0;
+  color: var(--libro-texto);
+  font-family: var(--libro-serif);
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.guiaRiel {
+  position: absolute;
+  top: 0.625rem;
+  right: 5px;
+  bottom: 0.625rem;
+  width: 4px;
+  border-radius: var(--radio-chico);
+  background: color-mix(in srgb, var(--libro-texto) 14%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duracion-media);
+}
+
+.guiaRiel[data-activo="si"] {
+  opacity: 1;
+}
+
+.guiaRiel i {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-radius: var(--radio-chico);
+  background: var(--libro-etiqueta);
+}
+
+.guiaDegrade {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3.5rem;
+  background: linear-gradient(to bottom, transparent, var(--libro-fondo) 92%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duracion-media);
+}
+
+.guiaDegrade[data-activo="si"] {
+  opacity: 1;
+}
+
+.guiaBarra {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  padding: 0.75rem var(--libro-margen) calc(0.875rem + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--libro-linea);
+  background: var(--libro-fondo);
+}
+
+.guiaBarra .indiceBoton {
+  justify-content: center;
+  width: min(100%, 22.5rem);
+}
+
+@media (min-width: 48rem) {
+  .guiaHoja {
+    padding-top: 2rem;
+  }
+
+  .guiaTitulo {
+    font-size: 3.4rem;
+  }
+
+  .guiaColumnas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 3.5rem;
+  }
+
+  .guiaNombre {
+    font-size: 1.5rem;
   }
 }

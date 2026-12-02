@@ -3,6 +3,7 @@ import type {
   VistaDeGrupo,
   VistaDeProducto,
 } from "../../../../../src/capacidades/experiencia/vidriera/vista";
+import type { ReactNode } from "react";
 import estilos from "./DetalleDeProducto.module.css";
 import { FotoDeProducto } from "./FotoDeProducto.cliente";
 
@@ -16,25 +17,46 @@ export type PropsDeDetalleDeProducto = Readonly<{
   textos: TextosDeVidriera;
   /** Nivel de los títulos de grupo: 2 en la página del producto (bajo el `h1`), 3 en la hoja (bajo su `h2`). */
   nivelDeTitulos: 2 | 3;
+  /**
+   * Abre la guía de opciones de la carta (dueño, 02/12/2026). Si viene, el enlace se dibuja UNA vez, debajo del último grupo del plato que tiene alguna opción con descripción; sin esto (la carta no
+   * tiene guía, o es la Lista) no hay enlace.
+   */
+  alAbrirGuia?: () => void;
 }>;
 
-function Grupo({ grupo, Titulo }: Readonly<{ grupo: VistaDeGrupo; Titulo: "h2" | "h3" }>) {
+function Grupo({
+  grupo,
+  Titulo,
+  enlaceALaGuia,
+}: Readonly<{ grupo: VistaDeGrupo; Titulo: "h2" | "h3"; enlaceALaGuia: ReactNode }>) {
   return (
     <section>
-      <Titulo className={estilos["titulo"]}>{grupo.titulo}</Titulo>
+      <Titulo className={estilos["titulo"]} data-detalle="grupo">
+        {grupo.titulo}
+      </Titulo>
       <ul className={estilos["lista"]}>
         {grupo.opciones.map((opcion) => (
           <li key={opcion.nombre} className={estilos["renglon"]}>
-            <span className={estilos["nombreDelRenglon"]}>{opcion.nombre}</span>
+            <span className={estilos["nombreDelRenglon"]} data-detalle="opcion">
+              {opcion.nombre}
+            </span>
             {opcion.recargo === null ? null : (
               <span className={estilos["importe"]}>{opcion.recargo}</span>
+            )}
+            {opcion.descripcion === null ? null : (
+              <span className={estilos["descripcionDeOpcion"]}>{opcion.descripcion}</span>
             )}
           </li>
         ))}
       </ul>
+      {enlaceALaGuia}
     </section>
   );
 }
+
+/** Si alguna opción del grupo tiene descripción. */
+const tieneDescripcion = (grupo: VistaDeGrupo): boolean =>
+  grupo.opciones.some((o) => o.descripcion !== null);
 
 /**
  * Lo que muestra la tarjeta de un producto, en este orden (§3.1): foto, estado «Agotado», precio (o la lista
@@ -42,8 +64,27 @@ function Grupo({ grupo, Titulo }: Readonly<{ grupo: VistaDeGrupo; Titulo: "h2" |
  * falta NO se dibuja: ni marco vacío, ni «Sin descripción», ni una foto de relleno. El nombre es el título de
  * quien lo contiene (la hoja o la página).
  */
-export function DetalleDeProducto({ producto, textos, nivelDeTitulos }: PropsDeDetalleDeProducto) {
+export function DetalleDeProducto({
+  producto,
+  textos,
+  nivelDeTitulos,
+  alAbrirGuia,
+}: PropsDeDetalleDeProducto) {
   const Titulo = nivelDeTitulos === 2 ? "h2" : "h3";
+  const grupos = [...producto.obligatorios, ...producto.adicionales];
+  const ultimoConDescripcion = grupos.findLastIndex(tieneDescripcion);
+  const enlace = (i: number): ReactNode =>
+    alAbrirGuia === undefined || i !== ultimoConDescripcion ? null : (
+      <button
+        type="button"
+        className={estilos["enlaceALaGuia"]}
+        data-guia-enlace=""
+        onClick={alAbrirGuia}
+      >
+        <span>{textos.guiaEnlace}</span>
+        <span aria-hidden="true">&gt;</span>
+      </button>
+    );
   return (
     <div className={estilos["raiz"]}>
       {producto.foto === null ? null : (
@@ -70,11 +111,8 @@ export function DetalleDeProducto({ producto, textos, nivelDeTitulos }: PropsDeD
       {producto.descripcion === null ? null : (
         <p className={estilos["descripcion"]}>{producto.descripcion}</p>
       )}
-      {producto.obligatorios.map((grupo) => (
-        <Grupo key={grupo.titulo} grupo={grupo} Titulo={Titulo} />
-      ))}
-      {producto.adicionales.map((grupo) => (
-        <Grupo key={grupo.titulo} grupo={grupo} Titulo={Titulo} />
+      {grupos.map((grupo, i) => (
+        <Grupo key={grupo.titulo} grupo={grupo} Titulo={Titulo} enlaceALaGuia={enlace(i)} />
       ))}
     </div>
   );

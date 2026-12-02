@@ -35,6 +35,8 @@ export type TextosDeVidriera = Readonly<{
   libroAnterior: string;
   libroSiguiente: string;
   libroMenu: string;
+  guiaTitulo: string;
+  guiaEnlace: string;
   libroRedInstagram: string;
   libroRedWhatsapp: string;
   libroRedUbicacion: string;
@@ -69,6 +71,8 @@ export function textosDeVidriera(diccionario: DiccionarioResuelto): TextosDeVidr
     libroAnterior: t("vidriera.libro.anterior"),
     libroSiguiente: t("vidriera.libro.siguiente"),
     libroMenu: t("vidriera.libro.menu"),
+    guiaTitulo: t("vidriera.guia.titulo"),
+    guiaEnlace: t("vidriera.guia.enlace"),
     libroRedInstagram: t("vidriera.libro.red_instagram"),
     libroRedWhatsapp: t("vidriera.libro.red_whatsapp"),
     libroRedUbicacion: t("vidriera.libro.red_ubicacion"),

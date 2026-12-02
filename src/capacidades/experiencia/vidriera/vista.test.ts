@@ -153,6 +153,17 @@ describe("armarVistaDeVidriera: la cafetería", () => {
     );
   });
 
+  it("la guía de opciones sale vacía y ninguna opción lleva descripción hasta que la lectura de la base las trae (dueño, 02/12/2026)", () => {
+    const vista = armarVistaDeVidriera(publicada(CAFETERIA), "/x");
+    expect(vista.guia).toEqual({ grupos: [] });
+    const opciones = vista.secciones
+      .flatMap((s) => s.productos)
+      .flatMap((p) => [...p.obligatorios, ...p.adicionales])
+      .flatMap((g) => g.opciones);
+    expect(opciones.length).toBeGreaterThan(0);
+    for (const o of opciones) expect(o.descripcion).toBeNull();
+  });
+
   it("portada y redes salen vacías hasta que la lectura de la base las trae: nulos, nunca un texto inventado", () => {
     const vista = armarVistaDeVidriera(publicada(CAFETERIA), "/x");
     expect(vista.portada).toBeNull();
@@ -204,9 +215,9 @@ describe("armarVistaDeVidriera: la cafetería", () => {
       {
         titulo: "Para sumar",
         opciones: [
-          { nombre: "Leche de almendras", recargo: "+ $ 600" },
-          { nombre: "Shot extra", recargo: "+ $ 700" },
-          { nombre: "Crema", recargo: null },
+          { nombre: "Leche de almendras", recargo: "+ $ 600", descripcion: null },
+          { nombre: "Shot extra", recargo: "+ $ 700", descripcion: null },
+          { nombre: "Crema", recargo: null, descripcion: null },
         ],
       },
     ]);
@@ -491,6 +502,7 @@ describe("guarnición", () => {
     expect(p?.obligatorios[0]?.opciones[1]).toEqual({
       nombre: "Papas con cheddar",
       recargo: "+ $ 800",
+      descripcion: null,
     });
   });
 

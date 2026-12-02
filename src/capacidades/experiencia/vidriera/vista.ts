@@ -26,9 +26,25 @@ export type VistaDeOpcion = Readonly<{
   nombre: string;
   /** «+ $ 600»; `null` si no cobra (se muestra solo el nombre). */
   recargo: string | null;
+  /** Una línea breve de la opción («Tomate y crema»); `null` si el comerciante no la cargó (la opción se lee solo por su nombre). Dueño, 02/12/2026. */
+  descripcion: string | null;
 }>;
 
 export type VistaDeGrupo = Readonly<{ titulo: string; opciones: readonly VistaDeOpcion[] }>;
+
+/**
+ * La guía de opciones de la carta (dueño, 02/12/2026): UNA por empresa, de solo lectura. Llega ya armada: solo las opciones con descripción, sin repetir una opción compartida entre platos,
+ * agrupadas por el título del grupo y en orden alfabético. La pantalla no ordena ni decide qué entra. Sin guía (`grupos` vacío) no hay enlace ni fila de índice.
+ */
+export type VistaDeOpcionDeGuia = Readonly<{ nombre: string; descripcion: string }>;
+export type VistaDeGrupoDeGuia = Readonly<{
+  titulo: string;
+  opciones: readonly VistaDeOpcionDeGuia[];
+}>;
+export type VistaDeGuia = Readonly<{ grupos: readonly VistaDeGrupoDeGuia[] }>;
+
+/** Sin guía: el valor con el que sale toda vista hasta que la lectura de la base la trae. */
+const SIN_GUIA: VistaDeGuia = { grupos: [] };
 
 export type VistaDeTamano = Readonly<{ nombre: string; precio: string }>;
 
@@ -106,6 +122,8 @@ export type VistaDeVidriera = Readonly<{
   portada: string | null;
   /** Los íconos de la barra del Libro: cada uno solo si hay link. */
   redes: VistaDeRedes;
+  /** La guía de opciones de la empresa; `{ grupos: [] }` si no hay. */
+  guia: VistaDeGuia;
   identidad: VistaDeIdentidad;
   /** La dirección de la carta, para volver a ella desde un producto. */
   hrefDeLaVidriera: string;
@@ -164,6 +182,8 @@ function grupoParaLaVista(grupo: GrupoDePrecios): VistaDeGrupo {
     opciones: grupo.opciones.map((o) => ({
       nombre: o.nombre,
       recargo: o.recargo === null ? null : `+ ${formatearImporte(o.recargo)}`,
+      // Hasta que el puerto traiga la descripción de la opción, ninguna la tiene.
+      descripcion: null,
     })),
   };
 }
@@ -299,6 +319,7 @@ export function armarVistaDeVidriera(
     mensajeDePortada: vidriera.mensajeDePortada,
     portada: null,
     redes: SIN_REDES,
+    guia: SIN_GUIA,
     identidad: identidadParaLaVista(vidriera, rutaPublica),
     hrefDeLaVidriera: rutaPublica === "" ? "/" : rutaPublica,
     secciones,
