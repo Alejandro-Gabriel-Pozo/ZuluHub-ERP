@@ -27,7 +27,7 @@ const FUENTE_DE_IDENTIDAD =
 const FUENTE_DE_DIRECCION =
   "Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-11.md (01/12/2026: campo «Nombre de la dirección»; 02/12/2026: «Ese nombre ya está en uso»); arquitectura/decisiones/registro/DEC-CAT-017.json";
 const FUENTE_DE_PORTADA =
-  "Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-11.md (01/12/2026: maqueta v4 del Libro, imagen de portada); el rótulo «Imagen de portada» es SUPUESTO hasta que el dueño lo confirme; arquitectura/decisiones/registro/DEC-CAT-018.json";
+  "Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-11.md (01/12/2026: maqueta v4 del Libro, imagen de portada); el rótulo «Imagen de portada» es SUPUESTO (DEC-CAT-018) hasta que el dueño lo confirme; arquitectura/decisiones/registro/DEC-CAT-018.json";
 const FUENTE_DE_REDES =
   "Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-11.md (01/12/2026: maqueta v4 del Libro, íconos de Instagram, WhatsApp, ubicación y Facebook solo si hay enlace); arquitectura/decisiones/registro/DEC-CAT-019.json y DEC-CAT-016.json";
 

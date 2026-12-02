@@ -1,5 +1,4 @@
 import type { PartesDeDireccion } from "../../../capacidades/activos/direccion-externa";
-import type { RedesDeCarta } from "../dominio/carta-publica";
 import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import { exigirSucursal } from "../../../capacidades/permisos/alcance";
 import type { ContextoOperativo } from "../../../contexto/contexto";
@@ -9,6 +8,7 @@ import { FORMA_DE_UUID } from "../persistencia/filas";
 import type {
   DependenciasDeConsultasDeCatalogo,
   EstadoDeCarta,
+  RedesDeCarta,
   TxDeConsultasDeCatalogo,
 } from "../casos-de-uso/contrato";
 import type { ErrorDeCatalogo } from "../casos-de-uso/errores";

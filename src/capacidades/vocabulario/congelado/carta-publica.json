@@ -470,6 +470,42 @@
       "decision": "DEC-CAT-004"
     }
   },
+  "catalogo.carta.nombre_de_direccion": {
+    "porDefecto": "Nombre de la dirección",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "nombre-de-direccion-de-la-carta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-017"
+    }
+  },
+  "catalogo.carta.portada": {
+    "porDefecto": "Imagen de portada",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "portada-de-la-carta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-018"
+    }
+  },
+  "catalogo.error.nombre_de_direccion_en_uso": {
+    "porDefecto": "Ese nombre ya está en uso",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "nombre-de-direccion-de-la-carta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-017"
+    }
+  },
   "catalogo.carta.modelo": {
     "porDefecto": "Modelo",
     "usos": [

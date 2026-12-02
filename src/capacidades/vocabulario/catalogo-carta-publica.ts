@@ -120,6 +120,23 @@ export const TEXTOS_DE_CARTA_PUBLICA = {
     usos: [{ como: "DATO", dato: "mensaje-de-portada-de-la-carta" }],
     fuente: { decision: "DEC-CAT-004" },
   },
+  // Dirección elegida de la carta (DEC-CAT-017): «Nombre de la dirección», aprobado por el dueño el 01/12/2026, y «Ese nombre ya está en uso», aprobado el 02/12/2026. La portada del Libro (DEC-CAT-018):
+  // «Imagen de portada» es SUPUESTO (DEC-CAT-018) hasta que el dueño confirme el rótulo (cuesta cambiar este texto); su campo reusa los textos del logo («Dirección de la imagen», «Quitar», «La dirección no sirve»), sin duplicarlos.
+  "catalogo.carta.nombre_de_direccion": {
+    porDefecto: "Nombre de la dirección",
+    usos: [{ como: "DATO", dato: "nombre-de-direccion-de-la-carta" }],
+    fuente: { decision: "DEC-CAT-017" },
+  },
+  "catalogo.carta.portada": {
+    porDefecto: "Imagen de portada",
+    usos: [{ como: "DATO", dato: "portada-de-la-carta" }],
+    fuente: { decision: "DEC-CAT-018" },
+  },
+  "catalogo.error.nombre_de_direccion_en_uso": {
+    porDefecto: "Ese nombre ya está en uso",
+    usos: [{ como: "DATO", dato: "nombre-de-direccion-de-la-carta" }],
+    fuente: { decision: "DEC-CAT-017" },
+  },
   "catalogo.carta.modelo": {
     porDefecto: "Modelo",
     usos: [{ como: "DATO", dato: "modelo-de-la-carta" }],
