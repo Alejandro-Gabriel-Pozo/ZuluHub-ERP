@@ -169,7 +169,7 @@ describe.skipIf(base === null)("recorrido del portal de la empresa", () => {
         .toBe(1);
       await pagina.reload();
       await pagina.getByLabel("A · Listado de tarjetas").check();
-      await pagina.getByLabel("Nombre").fill("Casa central");
+      await pagina.getByLabel("Nombre", { exact: true }).fill("Casa central");
       await pagina.getByLabel("Teléfono").fill("299123456");
       await pagina
         .getByRole("region", { name: "Vista previa" })
