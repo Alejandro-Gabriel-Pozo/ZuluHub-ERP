@@ -134,7 +134,12 @@ export {
 } from "./persistencia/repositorio-de-precios";
 
 // La carta pública y el botón «Ocultar» (carta real §3.2 y §3.2b): el dato es del catálogo; los casos de uso (T2) y el adaptador de lectura (T3) los leen por estos tipos.
-export type { CartaPublica, Disponibilidad, EstadoDeCarta } from "./dominio/carta-publica";
+export type {
+  CartaPublica,
+  Disponibilidad,
+  EstadoDeCarta,
+  RedesDeCarta,
+} from "./dominio/carta-publica";
 export { ocultoPor } from "./dominio/carta-publica";
 export type { CartaPublicaId } from "./dominio/identificadores";
 export {

@@ -31,7 +31,32 @@ export function caraDeCarta(texto: string | null) {
   throw new RangeError(`cara de carta inválida en la base: ${texto}`);
 }
 
-/** Las cinco partes juntas o ninguna (la base lo exige con `carta_publica_logo_ck`); si llegan mal, falla en vez de servir una imagen dudosa. */
+type ColumnasDeImagen = Readonly<{
+  proveedor: string | null;
+  cuenta: string | null;
+  idPublico: string | null;
+  version: string | null;
+  extension: string | null;
+}>;
+
+/** Las cinco partes juntas o ninguna (la base lo exige con la restricción de cada imagen); si llegan mal, falla en vez de servir una imagen dudosa. */
+function imagenDeCarta(c: ColumnasDeImagen, cual: string): PartesDeDireccion | null {
+  const { proveedor: p, cuenta, idPublico, version, extension } = c;
+  if (p === null && cuenta === null && idPublico === null && version === null && extension === null)
+    return null;
+  if (
+    p === "CLOUDINARY" &&
+    cuenta !== null &&
+    idPublico !== null &&
+    version !== null &&
+    extension !== null &&
+    sonPartesValidas({ proveedor: p, cuenta, idPublico, version, extension })
+  ) {
+    return { proveedor: p, cuenta, idPublico, version, extension };
+  }
+  throw new RangeError(`${cual} de carta inválido en la base: ${JSON.stringify(c)}`);
+}
+
 export function logoDeCarta(
   f: Readonly<{
     logo_proveedor: string | null;
@@ -41,21 +66,38 @@ export function logoDeCarta(
     logo_extension: string | null;
   }>,
 ): PartesDeDireccion | null {
-  const { logo_proveedor: p, logo_cuenta: c, logo_id_publico: i, logo_version: v } = f;
-  const e = f.logo_extension;
-  if (p === null && c === null && i === null && v === null && e === null) return null;
-  const partes = { proveedor: p, cuenta: c, idPublico: i, version: v, extension: e };
-  if (
-    p === "CLOUDINARY" &&
-    c !== null &&
-    i !== null &&
-    v !== null &&
-    e !== null &&
-    sonPartesValidas({ proveedor: p, cuenta: c, idPublico: i, version: v, extension: e })
-  ) {
-    return { proveedor: p, cuenta: c, idPublico: i, version: v, extension: e };
-  }
-  throw new RangeError(`logo de carta inválido en la base: ${JSON.stringify(partes)}`);
+  return imagenDeCarta(
+    {
+      proveedor: f.logo_proveedor,
+      cuenta: f.logo_cuenta,
+      idPublico: f.logo_id_publico,
+      version: f.logo_version,
+      extension: f.logo_extension,
+    },
+    "logo",
+  );
+}
+
+/** La portada del Libro (0124): las mismas cinco partes, en sus propias columnas. */
+export function portadaDeCarta(
+  f: Readonly<{
+    portada_proveedor: string | null;
+    portada_cuenta: string | null;
+    portada_id_publico: string | null;
+    portada_version: string | null;
+    portada_extension: string | null;
+  }>,
+): PartesDeDireccion | null {
+  return imagenDeCarta(
+    {
+      proveedor: f.portada_proveedor,
+      cuenta: f.portada_cuenta,
+      idPublico: f.portada_id_publico,
+      version: f.portada_version,
+      extension: f.portada_extension,
+    },
+    "portada",
+  );
 }
 
 export function aCartaPublica(fila: Selectable<TablasDeCarta["carta_publica"]>): CartaPublica {
@@ -73,6 +115,14 @@ export function aCartaPublica(fila: Selectable<TablasDeCarta["carta_publica"]>):
     cara: caraDeCarta(fila.cara),
     colorPropio: fila.color_propio,
     logo: logoDeCarta(fila),
+    nombreDeDireccion: fila.nombre_de_direccion,
+    portada: portadaDeCarta(fila),
+    redes: {
+      instagram: fila.red_instagram,
+      whatsapp: fila.red_whatsapp,
+      ubicacion: fila.red_ubicacion,
+      facebook: fila.red_facebook,
+    },
     version: fila.version,
   };
 }

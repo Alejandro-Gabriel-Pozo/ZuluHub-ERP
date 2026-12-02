@@ -250,3 +250,83 @@ describe("poner en línea o sacar de línea", () => {
       });
   });
 });
+
+describe("guardar la dirección, la portada y las redes (DEC-CAT-017 a 019)", () => {
+  const base = {
+    cartaId: CARTA,
+    sucursalId: SUCURSAL,
+    versionEsperada: 3,
+    nombre: "P",
+    rubro: "",
+    lugar: "",
+  };
+  const PORTADA = "https://res.cloudinary.com/demo/image/upload/v1700000001/portadas/parador.jpg";
+
+  it("sin nada de esto en el pedido no se lee nada (conserva lo vigente)", () => {
+    const r = leerElPedidoDeGuardarLaCarta(base);
+    expect(r).toEqual({ ok: true, valor: base });
+    expect(r.ok && Object.keys(r.valor)).not.toEqual(
+      expect.arrayContaining(["nombreDeDireccion", "portada", "redes"]),
+    );
+  });
+
+  it("el nombre viaja tal cual (la forma la decide el dominio); vacío lo quita", () => {
+    expect(leerElPedidoDeGuardarLaCarta({ ...base, nombreDeDireccion: "mi-hotel" })).toMatchObject({
+      ok: true,
+      valor: { nombreDeDireccion: "mi-hotel" },
+    });
+    expect(leerElPedidoDeGuardarLaCarta({ ...base, nombreDeDireccion: "  " })).toMatchObject({
+      valor: { nombreDeDireccion: null },
+    });
+    expect(leerElPedidoDeGuardarLaCarta({ ...base, nombreDeDireccion: 3 })).toEqual({
+      ok: false,
+      error: "PEDIDO_INVALIDO",
+    });
+  });
+
+  it("la portada viaja en PARTES (nunca la dirección pegada); vacía la quita; lo que no es una dirección de un proveedor permitido se rechaza", () => {
+    expect(leerElPedidoDeGuardarLaCarta({ ...base, portada: PORTADA })).toMatchObject({
+      ok: true,
+      valor: {
+        portada: {
+          proveedor: "CLOUDINARY",
+          cuenta: "demo",
+          idPublico: "portadas/parador",
+          version: "1700000001",
+          extension: "jpg",
+        },
+      },
+    });
+    expect(
+      JSON.stringify(leerElPedidoDeGuardarLaCarta({ ...base, portada: PORTADA })),
+    ).not.toContain("res.cloudinary.com");
+    expect(leerElPedidoDeGuardarLaCarta({ ...base, portada: "" })).toMatchObject({
+      valor: { portada: null },
+    });
+    for (const malo of ["https://ejemplo.com/p.jpg", "javascript:alert(1)", "x".repeat(1001)])
+      expect(leerElPedidoDeGuardarLaCarta({ ...base, portada: malo })).toEqual({
+        ok: false,
+        error: "PEDIDO_INVALIDO",
+      });
+  });
+
+  it("cada red que viene viaja sola (vacía la quita) y las que no vienen no se tocan; la forma de cada una la decide el dominio", () => {
+    expect(
+      leerElPedidoDeGuardarLaCarta({
+        ...base,
+        instagram: "https://www.instagram.com/mi.hotel",
+        whatsapp: "",
+      }),
+    ).toEqual({
+      ok: true,
+      valor: {
+        ...base,
+        redes: { instagram: "https://www.instagram.com/mi.hotel", whatsapp: null },
+      },
+    });
+    expect(leerElPedidoDeGuardarLaCarta({ ...base, facebook: 5 })).toEqual({
+      ok: false,
+      error: "PEDIDO_INVALIDO",
+    });
+  });
+});

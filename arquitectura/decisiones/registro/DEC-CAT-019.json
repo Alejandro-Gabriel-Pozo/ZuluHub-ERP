@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-019",
+  "fecha": "2026-12-02",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Cada carta en línea puede mostrar cuatro redes como íconos, solo si cargó el enlace: Instagram, WhatsApp, ubicación de Google Maps y Facebook. Solo enlaces https de esos sitios; WhatsApp, el número.",
+  "que_cambia": "Antes la carta no tenía redes. Instagram, ubicación y Facebook se guardan como enlace de una lista cerrada de sitios (sin usuario, puerto ni fragmento); WhatsApp como número de 8 a 15 dígitos, con el que la web arma el enlace de wa.me.",
+  "donde": "migraciones/0125_redes_de_la_carta.sql; src/primitivas/texto/redes-de-carta.ts; guardar-carta-publica.ts"
+}

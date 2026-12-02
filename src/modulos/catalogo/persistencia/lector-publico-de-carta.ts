@@ -10,7 +10,7 @@ import type {
   ProductoLeido,
 } from "../dominio/carta-publicada";
 import { productoId } from "../dominio/identificadores";
-import { caraDeCarta, logoDeCarta, modeloDeCarta } from "./filas-de-carta";
+import { caraDeCarta, logoDeCarta, modeloDeCarta, portadaDeCarta } from "./filas-de-carta";
 import { FORMA_DE_UUID } from "./filas";
 import type { CatalogoDb } from "./esquema";
 import { crearRepositorioDePrecios } from "./repositorio-de-precios";
@@ -39,6 +39,14 @@ export interface LecturaPublicaDeCartas {
    * nada y no toca la base. Con la política de 0096 ausente devuelve lista vacía (falla cerrado).
    */
   codigosDeLaEmpresa(empresa: string, tope: number): Promise<readonly string[]>;
+  /**
+   * El código de la carta EN LÍNEA con ese nombre de dirección (0123) dentro del alcance del host: la marca y, si el host es de una empresa, esa empresa (`null` = host de la marca). Sólo un
+   * candidato: el llamador lo confirma con `porCodigo`. Ids que no tienen la forma de un id no leen nada y no tocan la base. Con la política de 0123 ausente devuelve `null` (falla cerrado).
+   */
+  codigoDeLaDireccion(
+    alcance: Readonly<{ marcaId: string; empresaId: string | null }>,
+    nombre: string,
+  ): Promise<string | null>;
 }
 
 const COMO_ESTADO_DE_EMPRESA: readonly EstadoDeEmpresa[] = [
@@ -83,6 +91,30 @@ export function crearLecturaPublicaDeCartas(db: {
         .execute();
       return filas.map((f) => f.codigo);
     },
+    async codigoDeLaDireccion(alcance, nombre) {
+      if (!FORMA_DE_UUID.test(alcance.marcaId)) return null;
+      if (alcance.empresaId !== null && !FORMA_DE_UUID.test(alcance.empresaId)) return null;
+      const marca = alcance.marcaId.toLowerCase();
+      const empresa = alcance.empresaId === null ? "" : alcance.empresaId.toLowerCase();
+      // Las tres variables valen hasta el final de la transacción; la política de 0123 compara contra ellas (sin subconsultas) y el `where` repite el nombre. Se vuelven a vaciar al terminar: una conexión
+      // que se reuse no hereda el alcance de esta visita.
+      await sql`select set_config('app.marca_del_host', ${marca}, true), set_config('app.empresa_del_nombre', ${empresa}, true), set_config('app.nombre_de_carta', ${nombre}, true)`.execute(
+        k,
+      );
+      try {
+        const fila = await k
+          .selectFrom("carta_publica")
+          .select(["codigo"])
+          .where("nombre_de_direccion", "=", nombre)
+          .where("estado", "=", "EN_LINEA")
+          .executeTakeFirst();
+        return fila?.codigo ?? null;
+      } finally {
+        await sql`select set_config('app.marca_del_host', '', true), set_config('app.empresa_del_nombre', '', true), set_config('app.nombre_de_carta', '', true)`.execute(
+          k,
+        );
+      }
+    },
     async porCodigo(codigo, ahora) {
       // El código de la visita: desde acá y hasta el final de la transacción, las políticas dejan ver solo esa carta (y solo si está en línea).
       await sql`select set_config('app.codigo_de_carta', ${codigo}, true)`.execute(k);
@@ -106,6 +138,15 @@ export function crearLecturaPublicaDeCartas(db: {
           "logo_id_publico",
           "logo_version",
           "logo_extension",
+          "portada_proveedor",
+          "portada_cuenta",
+          "portada_id_publico",
+          "portada_version",
+          "portada_extension",
+          "red_instagram",
+          "red_whatsapp",
+          "red_ubicacion",
+          "red_facebook",
         ])
         .where("codigo", "=", codigo)
         .executeTakeFirst();
@@ -275,6 +316,13 @@ export function crearLecturaPublicaDeCartas(db: {
           cara: caraDeCarta(cartaFila.cara),
           colorPropio: cartaFila.color_propio,
           logo: logoDeCarta(cartaFila),
+          portada: portadaDeCarta(cartaFila),
+          redes: {
+            instagram: cartaFila.red_instagram,
+            whatsapp: cartaFila.red_whatsapp,
+            ubicacion: cartaFila.red_ubicacion,
+            facebook: cartaFila.red_facebook,
+          },
         },
         colorDeLaEmpresa: identidadDeLaEmpresa?.color_principal ?? null,
         cuentasDeImagen: cuentasDeImagen.map((c) => c.cuenta),

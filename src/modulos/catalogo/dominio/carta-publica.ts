@@ -12,6 +12,14 @@ import type { CartaPublicaId, ProductoId } from "./identificadores";
 /** «Retirar» una carta conserva su código: el QR impreso vuelve a andar al ponerla en línea otra vez. Nace `FUERA_DE_LINEA`. */
 export type EstadoDeCarta = "EN_LINEA" | "FUERA_DE_LINEA";
 
+/** Los enlaces de las redes de la carta (DEC-CAT-019), ya validados: Instagram, ubicación y Facebook como se pegaron; WhatsApp sólo el número (el enlace lo arma la web). `null` = no cargó esa red. */
+export type RedesDeCarta = Readonly<{
+  instagram: string | null;
+  whatsapp: string | null;
+  ubicacion: string | null;
+  facebook: string | null;
+}>;
+
 /** La carta en línea de una sucursal (una por sucursal). El `codigo` es la llave pública del QR y no cambia nunca. */
 export type CartaPublica = Readonly<{
   id: CartaPublicaId;
@@ -30,6 +38,11 @@ export type CartaPublica = Readonly<{
   colorPropio: string | null;
   /** Las partes de la imagen en el proveedor (nunca la dirección pegada); nulo = usa el logo de la empresa. */
   logo: PartesDeDireccion | null;
+  /** Cómo termina la dirección elegida (`https://<host>/<nombre>`, DEC-CAT-017); nulo = sólo el código. Único por marca. */
+  nombreDeDireccion: string | null;
+  /** La imagen de portada del Libro (DEC-CAT-018): las partes en el proveedor; nulo = sin portada. */
+  portada: PartesDeDireccion | null;
+  redes: RedesDeCarta;
   version: number;
 }>;
 

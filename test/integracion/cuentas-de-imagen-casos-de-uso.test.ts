@@ -350,6 +350,9 @@ describe.skipIf(base === null)("cuentas de imagen declaradas: casos de uso", () 
             cara: null,
             colorPropio: null,
             logo: { ...LOGO, cuenta: "fantasma" },
+            nombreDeDireccion: null,
+            portada: null,
+            redes: { instagram: null, whatsapp: null, ubicacion: null, facebook: null },
           }),
         ),
       );

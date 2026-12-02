@@ -57,7 +57,9 @@ const vidriera: fc.Arbitrary<VidrieraPublicada> = fc.record({
     colorPropio: null,
     colorDeLaEmpresa: null,
     logo: null,
+    portada: null,
   }),
+  redes: fc.constant({ instagram: null, whatsapp: null, ubicacion: null, facebook: null }),
   cuentasDeImagen: fc.constant([]),
   letraBase: fc.constantFrom("NORMAL" as const, "GRANDE" as const),
   secciones: fc.array(

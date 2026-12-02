@@ -65,4 +65,5 @@ export const ERRORES_DE_CUENTAS_DE_IMAGEN_POR_RESTRICCION: Readonly<Record<strin
   cuenta_de_imagen_transicion_invalida: "NO_TRADUCIDA",
   // Lo que lanza el disparador de `carta_publica` cuando el logo es de una cuenta que la empresa no declaró (o retiró).
   carta_publica_logo_cuenta_declarada: "LOGO_DE_CARTA_CUENTA_NO_DECLARADA",
+  carta_publica_portada_cuenta_declarada: "PORTADA_DE_CARTA_CUENTA_NO_DECLARADA",
 };
