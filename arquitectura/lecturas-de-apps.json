@@ -291,5 +291,6 @@
     "apps/web/app/s/app/(operacion)/salon/comandas/**",
     "apps/web/ui/plantillas/salon/*",
     "apps/web/ui/patrones/papel/*"
-  ]
+  ],
+  "test/arquitectura/rol-efimero-de-carga.test.ts": ["apps/**"]
 }

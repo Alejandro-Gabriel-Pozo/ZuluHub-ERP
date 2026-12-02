@@ -28,6 +28,9 @@ const CON_CADENA_DEL_DUENO: readonly string[] = [
   // Los dos de un cliente con base propia (dueño, 27/11/2026, eligió workflow para el alta del hotel): el alta escribe con el login temporal del rol de plataforma
   // (la cadena del dueño solo siembra al primer administrador y lee) y el despliegue solo la usa para mirar que la base esté al día (`migrar --ver`).
   "ajustar-perillas-de-cliente.yml",
+  // Quinto flujo de un cliente con base propia (dueño, 02/12/2026): carga la carta del hotel con los casos de uso del catálogo; la cadena solo LEE la identidad y crea y borra el login efímero (`carga_tmp_<hex>`, miembro
+  // de `pedernal_app`: su DDL exacta la fija `rol-efimero-de-carga.test.ts` y sus cerraduras `workflow-cargar-carta-de-cliente.test.ts`). Sin NEON_API_KEY ni snapshot: solo agrega datos, con auditoría a nombre de la persona del contexto.
+  "cargar-carta-de-cliente.yml",
   // Cuarto flujo de un cliente con base propia (dueño, 01/12/2026, «Si»; sin NEON_API_KEY ni snapshot: los ajustes son solo inserción y reversibles): enciende las perillas del plan con el login temporal del rol de plataforma.
   "alta-de-cliente.yml",
   "cargar-entorno-consola.yml",
@@ -113,17 +116,18 @@ describe("workflows y Neon: el conjunto", () => {
     for (const nombre of CON_CLAVE_DE_NEON) expect(CON_CADENA_DEL_DUENO).toContain(nombre);
   });
 
-  it("los workflows de un cliente con base propia con la cadena del dueño son exactamente estos cuatro (excepción de CLAUDE.md): un quinto es decisión del dueño", () => {
+  it("los workflows de un cliente con base propia con la cadena del dueño son exactamente estos cinco (excepción de CLAUDE.md): un sexto es decisión del dueño", () => {
     const deCliente = CON_CADENA_DEL_DUENO.filter((n) => n.includes("cliente"))
       .filter((n) => !n.startsWith("cargar-entorno"))
       .sort();
     expect(deCliente).toEqual([
       "ajustar-perillas-de-cliente.yml",
       "alta-de-cliente.yml",
+      "cargar-carta-de-cliente.yml",
       "desplegar-cliente.yml",
       "reemitir-invitacion-de-cliente.yml",
     ]);
-    expect(CON_CADENA_DEL_DUENO).toHaveLength(8);
+    expect(CON_CADENA_DEL_DUENO).toHaveLength(9);
   });
 
   it("cumplen todas las propiedades", () => {
