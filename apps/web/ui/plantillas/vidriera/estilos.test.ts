@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 /**
  * Los CSS de la plantilla de la carta: texto solo con tokens semánticos (nunca el color de la marca, que
  * solo pinta fondos) y tamaños siempre relativos (rem/em). El Libro es la excepción declarada: tiene su propia mirada oscura (maqueta v4, DEC-CAT-016) y pinta el texto con
- * su paleta `--libro-*`, que no sale de la marca y que `PlantillaLibro.test.tsx` mide a 7:1 sobre el fondo.
+ * su paleta `--libro-*` (definida en `tokens.css`), que no sale de la marca y que `PlantillaLibro.test.tsx` mide a 7:1 sobre el fondo.
  */
 const fuentes = import.meta.glob("./*.module.css", {
   query: "?raw",
@@ -43,13 +43,12 @@ describe("CSS de la carta", () => {
     }
   });
 
-  it("la paleta del Libro es fija y propia: ningún `--libro-*` toma un valor de la marca", () => {
+  it("el Libro no declara colores propios: su paleta `--libro-*` vive en tokens.css", () => {
     const libro = Object.entries(fuentes).find(([archivo]) =>
       archivo.endsWith("PlantillaLibro.module.css"),
     )?.[1] as string;
-    for (const m of libro.matchAll(/--libro-(fondo|acento|texto|tenue|etiqueta):\s*([^;]+);/g)) {
-      expect(m[2], `--libro-${m[1]}`).toMatch(/^#[0-9a-f]{6}$/);
-    }
+    expect(libro).not.toMatch(/--libro-(fondo|acento|texto|tenue|etiqueta|sombra):/);
+    expect(libro).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
   });
 
   it("ningún font-size en px", () => {

@@ -1,16 +1,9 @@
 /*
- * El Libro (maqueta v4 aprobada por el dueño el 01/12/2026, DEC-CAT-016): UNA mirada oscura (la cara «Noche») que no toma los colores de la marca. Fondo #181818 en todas las páginas, acento #98bdbc
- * y textos #f5efe2 / #cfc8b8 / #b4d4d3, todos a 7:1 o más sobre el fondo (lo comprueba `PlantillaLibro.test.tsx`). Serif y sans del sistema: sin archivos de fuente. Los tamaños de letra van en rem.
+ * El Libro (maqueta v4 aprobada por el dueño el 01/12/2026, DEC-CAT-016): UNA mirada oscura (la cara «Noche») que no toma los colores de la marca. La paleta (`--libro-*`), la serif y la esquina redonda
+ * viven en `tokens.css`; acá solo se usan. Todos los textos llegan a 7:1 o más sobre el fondo (lo comprueba `PlantillaLibro.test.tsx`). Los tamaños de letra van en rem.
  */
 .libro {
-  --libro-fondo: #181818;
-  --libro-acento: #98bdbc;
-  --libro-texto: #f5efe2;
-  --libro-tenue: #cfc8b8;
-  --libro-etiqueta: #b4d4d3;
-  --libro-linea: rgb(245 239 226 / 30%);
-  --libro-serif: Georgia, "Times New Roman", serif;
-  --libro-sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --libro-linea: color-mix(in srgb, var(--libro-texto) 30%, transparent);
   --libro-margen: 22px;
   /* El alto de la barra de abajo (controles y, si hay, la fila de redes): lo que las hojas dejan libre al pie. */
   --libro-alto-barra: calc(4.5rem + env(safe-area-inset-bottom, 0px));
@@ -22,7 +15,7 @@
   flex-direction: column;
   background: var(--libro-fondo);
   color: var(--libro-texto);
-  font-family: var(--libro-sans);
+  font-family: var(--tipo-familia-cuerpo);
   line-height: 1.45;
   /* Una palabra larga se parte antes de salirse de la pantalla: nunca desplazamiento horizontal. */
   overflow-wrap: anywhere;
@@ -46,7 +39,6 @@
 
 .portal {
   flex: none;
-  z-index: 6;
   padding: 0.9rem var(--libro-margen);
   border-bottom: 1px solid var(--libro-linea);
   background: var(--libro-fondo);
@@ -132,8 +124,8 @@
   pointer-events: none;
   background: radial-gradient(
     ellipse 70% 60% at 50% 50%,
-    rgb(14 12 10 / 55%) 0%,
-    rgb(14 12 10 / 0%) 100%
+    color-mix(in srgb, var(--libro-sombra) 55%, transparent) 0%,
+    transparent 100%
   );
 }
 
@@ -150,8 +142,6 @@
 .centro {
   position: absolute;
   inset: 0;
-  /* Su propio plano de apilado: el halo del logo (z-index -1) queda DELANTE de la imagen de portada pero detrás de todo el texto; sin esto se pinta detrás de la imagen y no se ve, y con el plano en el logo oscurecería el rubro y el nombre. */
-  isolation: isolate;
   display: flex;
   overflow-y: auto;
   padding: 1rem 1.5rem calc(var(--libro-alto-barra) + 0.5rem);
@@ -172,6 +162,11 @@
   margin: auto;
 }
 
+/* Todo lo que va dentro es posicionado y en orden de aparición: así el halo del logo (el primero) queda detrás del texto y del logo, y delante de la imagen de portada, sin usar capas. */
+.centrado > * {
+  position: relative;
+}
+
 .logo {
   position: relative;
   display: grid;
@@ -185,7 +180,6 @@
 .logo::before {
   content: "";
   position: absolute;
-  z-index: -1;
   top: 50%;
   left: 50%;
   width: 15rem;
@@ -194,16 +188,15 @@
   transform: translate(-50%, -50%);
   background: radial-gradient(
     circle,
-    rgb(12 11 10 / 74%) 0%,
-    rgb(12 11 10 / 74%) 24%,
-    rgb(12 11 10 / 36%) 48%,
-    rgb(12 11 10 / 0%) 70%
+    color-mix(in srgb, var(--libro-sombra) 74%, transparent) 0%,
+    color-mix(in srgb, var(--libro-sombra) 74%, transparent) 24%,
+    color-mix(in srgb, var(--libro-sombra) 36%, transparent) 48%,
+    transparent 70%
   );
 }
 
 .logoImagen {
   position: relative;
-  z-index: 1;
   display: block;
   width: 100%;
   height: 100%;
@@ -212,14 +205,13 @@
 
 .inicial {
   position: relative;
-  z-index: 1;
   display: grid;
   place-items: center;
   box-sizing: border-box;
   width: 100%;
   height: 100%;
   border: 1px solid var(--libro-etiqueta);
-  border-radius: 0.875rem;
+  border-radius: var(--radio-grande);
   color: var(--libro-etiqueta);
   font-family: var(--libro-serif);
   font-size: 1.375rem;
@@ -445,16 +437,15 @@
 /* Indicador de «hay más»: riel fino a la derecha con un pulgar proporcional y degradé al pie. Solo se ven mientras hay contenido por recorrer. */
 .riel {
   position: absolute;
-  z-index: 7;
   right: 5px;
   top: 0.625rem;
   bottom: calc(var(--libro-alto-barra) + 0.625rem);
   width: 4px;
-  border-radius: 2px;
-  background: rgb(245 239 226 / 14%);
+  border-radius: var(--radio-chico);
+  background: color-mix(in srgb, var(--libro-texto) 14%, transparent);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.25s;
+  transition: opacity var(--duracion-media);
 }
 
 .riel[data-activo="si"] {
@@ -465,14 +456,13 @@
   position: absolute;
   left: 0;
   right: 0;
-  border-radius: 2px;
+  border-radius: var(--radio-chico);
   background: var(--libro-etiqueta);
 }
 
 /* Barra de abajo: flechas redondas en los extremos, el botón ÍNDICE (o el contador, en el índice) al centro y las redes en una fila aparte, centrada. */
 .barra {
   position: absolute;
-  z-index: 6;
   right: 0;
   bottom: 0;
   left: 0;
@@ -489,7 +479,10 @@
   border-top-color: transparent;
   /* Sin esto el degradé se repite también bajo el borde y deja una línea oscura de 1 px arriba. */
   background-origin: border-box;
-  background: linear-gradient(rgb(24 24 24 / 0%), rgb(24 24 24 / 94%) 38%);
+  background: linear-gradient(
+    transparent,
+    color-mix(in srgb, var(--libro-fondo) 94%, transparent) 38%
+  );
 }
 
 .degrade {
@@ -501,7 +494,7 @@
   pointer-events: none;
   background: linear-gradient(to bottom, transparent, var(--libro-fondo) 92%);
   opacity: 0;
-  transition: opacity 0.25s;
+  transition: opacity var(--duracion-media);
 }
 
 .degrade[data-activo="si"] {
@@ -535,7 +528,7 @@
   height: 2.75rem;
   padding: 0;
   border: 1px solid var(--libro-linea);
-  border-radius: 50%;
+  border-radius: var(--radio-libro);
   background: transparent;
   color: var(--libro-texto);
   font: inherit;
@@ -559,7 +552,7 @@
   height: 2.75rem;
   padding: 0 1.5rem;
   border: 1px solid var(--libro-acento);
-  border-radius: 1.375rem;
+  border-radius: var(--radio-libro);
   background: transparent;
   color: var(--libro-acento);
   font: inherit;
@@ -601,8 +594,8 @@
   box-sizing: border-box;
   width: 2.75rem;
   height: 2.75rem;
-  border: 1px solid rgb(152 189 188 / 55%);
-  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--libro-acento) 55%, transparent);
+  border-radius: var(--radio-libro);
 }
 
 .red svg {
