@@ -86,9 +86,11 @@ describe("PantallaDePortal", () => {
   it("muestra la variante, la línea y el título, los tres colores, el logo y la imagen de la B", async () => {
     await render(pantalla());
     await expect
-      .element(page.getByLabelText("Línea sobre el título"))
+      .element(page.getByLabelText("Nombre de la empresa"))
       .toHaveValue("Nuestros locales");
-    await expect.element(page.getByLabelText("Título")).toHaveValue("Elegí dónde ir");
+    await expect
+      .element(page.getByLabelText("Texto debajo del nombre"))
+      .toHaveValue("Elegí dónde ir");
     await expect.element(page.getByLabelText("Encabezado")).toBeVisible();
     await expect.element(page.getByLabelText("Página")).toBeVisible();
     await expect.element(page.getByLabelText("Detrás de la imagen")).toBeVisible();
@@ -182,7 +184,7 @@ describe("PantallaDePortal", () => {
   it("sin permiso todo sale apagado, «Guardar» incluido", async () => {
     await render(pantalla(PORTAL, { guardar: false }));
     await expect.element(page.getByRole("button", { name: "Guardar" })).toBeDisabled();
-    await expect.element(page.getByLabelText("Título")).toBeDisabled();
+    await expect.element(page.getByLabelText("Texto debajo del nombre")).toBeDisabled();
     await expect.element(page.getByRole("button", { name: "Quitar" }).first()).toBeDisabled();
   });
 

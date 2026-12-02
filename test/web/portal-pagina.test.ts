@@ -106,7 +106,7 @@ describe("la página del Portal", () => {
     const m = await html();
     expect(h1(m)).toEqual(["Portal"]);
     expect(m).toContain("A · Listado de tarjetas");
-    expect(m).toContain("Línea sobre el título");
+    expect(m).toContain("Nombre de la empresa");
     expect(mundo.claves).toEqual(["clave-1"]);
     expect(mundo.ligadas).toEqual([[null, { portalId: "clave-1", versionEsperada: null }]]);
     expect(m).not.toContain("Dirección de la imagen");
@@ -143,6 +143,6 @@ describe("la página del Portal", () => {
     } satisfies Respuesta<unknown>;
     const m = await html();
     expect(h1(m)).toEqual(["Portal"]);
-    expect(m).not.toContain("Línea sobre el título");
+    expect(m).not.toContain("Nombre de la empresa");
   });
 });

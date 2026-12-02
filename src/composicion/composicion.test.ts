@@ -701,7 +701,7 @@ const DECISIONES_DE_WEB: Record<keyof ReturnType<typeof armarWeb>, Decision> = {
     sinGuard: "puerta pública: sin sesión, solo lectura (el portal de la vidriera por su código)",
   },
   vidrieraPublica: { sinGuard: "puerta pública: sin sesión, solo lectura (la carta en línea)" },
-  hostPropioDeLaCarta: {
+  hostPublicoDeLaCarta: {
     sinGuard:
       "lectura del host propio de la empresa del contexto (política 0095); solo la llama la pantalla de la carta después de `verCartaPublica`, que exige `vidrieras.ver`",
   },

@@ -254,6 +254,11 @@ export function crearLecturaDeMarcaParaMail(db: Kysely<MarcasParaMailDb>): Lectu
  */
 export interface LecturaDeHostsPropios {
   activoDe(superficie: "APP" | "CARTA"): Promise<Host | null>;
+  /**
+   * El host ACTIVO y CANÓNICO de la CARTA de UNA marca (el host compartido por sus empresas, p. ej. `carta.<hotel>`): el que el alta registra para la marca. La app lo ve por la política
+   * `dominio_app_leer` (0007: activo y canónico, de cualquier marca), así que se pide SIEMPRE con la marca (`marca_id`, columna que el rol puede leer): nunca el de otra. `null` si no hay.
+   */
+  canonicoDeLaCartaDeLaMarca(marca: string): Promise<Host | null>;
 }
 
 export function crearLecturaDeHostsPropios(db: Kysely<HostsPropiosDb>): LecturaDeHostsPropios {
@@ -268,6 +273,18 @@ export function crearLecturaDeHostsPropios(db: Kysely<HostsPropiosDb>): LecturaD
         .limit(1)
         .executeTakeFirst();
       // El CHECK `dominio_host_ck` garantiza la forma de un host normalizado.
+      return fila === undefined ? null : (fila.host as Host);
+    },
+    async canonicoDeLaCartaDeLaMarca(marca) {
+      const fila = await db
+        .selectFrom("dominio")
+        .select("host")
+        .where("superficie", "=", "CARTA")
+        .where("es_canonico", "=", true)
+        .where("marca_id", "=", marca)
+        .orderBy("host")
+        .limit(1)
+        .executeTakeFirst();
       return fila === undefined ? null : (fila.host as Host);
     },
   };

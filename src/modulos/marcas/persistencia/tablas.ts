@@ -42,7 +42,7 @@ export type DominiosDb = {
  * La app ve además los canónicos de su marca (0007): por eso el lector pide `es_canonico = false`.
  */
 export type HostsPropiosDb = {
-  dominio: { host: string; superficie: string; es_canonico: boolean };
+  dominio: { host: string; superficie: string; es_canonico: boolean; marca_id: string };
 };
 
 type Iguales<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;

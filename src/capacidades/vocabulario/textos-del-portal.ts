@@ -19,14 +19,14 @@ export const TEXTOS_DEL_PORTAL = {
     fuente: FUENTE,
   },
   "portal.linea": {
-    porDefecto: "Línea sobre el título",
+    porDefecto: "Nombre de la empresa",
     usos: [{ como: "DATO", dato: "linea-superior-del-portal" }],
-    fuente: FUENTE,
+    fuente: { decision: "DEC-CAT-013" },
   },
   "portal.tit": {
-    porDefecto: "Título",
+    porDefecto: "Texto debajo del nombre",
     usos: [{ como: "DATO", dato: "titulo-del-portal" }],
-    fuente: FUENTE,
+    fuente: { decision: "DEC-CAT-013" },
   },
   "portal.enc": {
     porDefecto: "Encabezado",

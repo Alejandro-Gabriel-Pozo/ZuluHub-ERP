@@ -35,7 +35,7 @@ import { textoDe } from "./formularios-de-caja";
 const dependencias: DependenciasDeCartaEnLineaWeb = {
   casosDeUso: web.casosDeUsoDeCatalogo,
   consultas: web.consultasDeCatalogo,
-  hostPropioDeLaCarta: web.hostPropioDeLaCarta,
+  hostPublicoDeLaCarta: web.hostPublicoDeLaCarta,
   respuesta: dependenciasDeSesion.respuesta,
 };
 
@@ -47,13 +47,12 @@ const GENERICO = errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA");
  */
 export const nuevaClaveDeCarta = (): string => crypto.randomUUID();
 
-/** La carta de la sucursal, con el contexto que ya resolvió la página. `hostDeApp` es el de la marca del pedido. */
+/** La carta de la sucursal, con el contexto que ya resolvió la página. */
 export function cargarLaCartaEnLinea(
   contexto: ContextoOperativo,
   sucursalId: string,
-  hostDeApp: string | null,
 ): Promise<Respuesta<CartaEnLineaParaLaPantalla>> {
-  return verLaCartaEnLinea(dependencias, contexto, { sucursalId, hostDeApp });
+  return verLaCartaEnLinea(dependencias, contexto, { sucursalId });
 }
 
 /** La sucursal con la que se trabaja (la elegida en el dispositivo, o la única abierta); `""` si ninguna: la página manda a elegirla. Nunca «todas». */

@@ -77,7 +77,7 @@ const montar = (
         return Promise.resolve(m.vista());
       },
     }),
-    hostPropioDeLaCarta: () => () => Promise.resolve(hostPropio),
+    hostPublicoDeLaCarta: () => () => Promise.resolve(hostPropio),
     respuesta: { registrar: (detalle: string) => m.registrados.push(detalle) },
   } as unknown as DependenciasDeCartaEnLineaWeb;
   return { m, d };
@@ -101,30 +101,28 @@ describe("direccionPublicaDeLaCarta", () => {
   });
 });
 
-describe("verLaCartaEnLinea: dirección propia (DEC-0913)", () => {
-  it("con dirección propia activa, la dirección sale ahí; sin ella, en el host de la marca", async () => {
-    const propio = montar({}, "carta.cliente.test");
-    const r1 = await verLaCartaEnLinea(propio.d, contexto, {
-      sucursalId: SUCURSAL,
-      hostDeApp: "app.ejemplo.test",
-    });
+describe("verLaCartaEnLinea: el host público de la carta", () => {
+  it("la dirección sale con el host público de la carta que entrega la dependencia (propio o de la marca); sin host, solo el camino y sin QR: nunca el host de la aplicación", async () => {
+    const con = montar({}, "carta.cliente.test");
+    const r1 = await verLaCartaEnLinea(con.d, contexto, { sucursalId: SUCURSAL });
     expect(r1.ok && r1.dato.direccion).toBe(`https://carta.cliente.test/${CODIGO}`);
     const sin = montar();
-    const r2 = await verLaCartaEnLinea(sin.d, contexto, {
+    const r2 = await verLaCartaEnLinea(sin.d, contexto, { sucursalId: SUCURSAL });
+    expect(r2.ok && r2.dato.direccion).toBe(`/${CODIGO}`);
+    expect(r2.ok && r2.dato.qrSvg).toBeNull();
+    // La entrada ya no trae ningún host: lo que mande el pedido no cambia la dirección.
+    const r3 = await verLaCartaEnLinea(con.d, contexto, {
       sucursalId: SUCURSAL,
       hostDeApp: "app.ejemplo.test",
-    });
-    expect(r2.ok && r2.dato.direccion).toBe(`https://app.ejemplo.test/${CODIGO}`);
+    } as never);
+    expect(r3.ok && r3.dato.direccion).toBe(`https://carta.cliente.test/${CODIGO}`);
   });
 });
 
 describe("verLaCartaEnLinea", () => {
   it("trae la carta con su mensaje de portada pero sin el código, la dirección, un QR que no lleva el texto de la dirección y la cuenta de productos", async () => {
-    const { d } = montar();
-    const r = await verLaCartaEnLinea(d, contexto, {
-      sucursalId: SUCURSAL,
-      hostDeApp: "app.ejemplo.test",
-    });
+    const { d } = montar({}, "carta.ejemplo.test");
+    const r = await verLaCartaEnLinea(d, contexto, { sucursalId: SUCURSAL });
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(r.dato.carta).toEqual({
@@ -140,7 +138,7 @@ describe("verLaCartaEnLinea", () => {
       colorPropio: "#1f4e79",
       logo: LOGO_DIRECCION,
     });
-    expect(r.dato.direccion).toBe(`https://app.ejemplo.test/${CODIGO}`);
+    expect(r.dato.direccion).toBe(`https://carta.ejemplo.test/${CODIGO}`);
     expect(r.dato.qrSvg).toMatch(/^<svg /);
     expect(r.dato.qrSvg).not.toContain(CODIGO);
     expect(r.dato.salen).toBe(12);
@@ -152,16 +150,12 @@ describe("verLaCartaEnLinea", () => {
     const sin = montar({
       vista: () => ok({ carta: null, sucursalActiva: true, visibilidad: VISIBILIDAD }),
     });
-    expect(
-      await verLaCartaEnLinea(sin.d, contexto, { sucursalId: SUCURSAL, hostDeApp: "h" }),
-    ).toMatchObject({
+    expect(await verLaCartaEnLinea(sin.d, contexto, { sucursalId: SUCURSAL })).toMatchObject({
       ok: true,
       dato: { carta: null, direccion: null, qrSvg: null, salen: 12 },
     });
     const { d } = montar();
-    expect(
-      await verLaCartaEnLinea(d, contexto, { sucursalId: SUCURSAL, hostDeApp: null }),
-    ).toMatchObject({
+    expect(await verLaCartaEnLinea(d, contexto, { sucursalId: SUCURSAL })).toMatchObject({
       ok: true,
       dato: { direccion: `/${CODIGO}`, qrSvg: null },
     });
@@ -169,14 +163,14 @@ describe("verLaCartaEnLinea", () => {
 
   it("el motivo del guard sale tal cual y una excepción sale sin detalle, con referencia", async () => {
     const guard = montar({ vista: () => err("MODULO_EN_DESARROLLO") });
-    const r = await verLaCartaEnLinea(guard.d, contexto, { sucursalId: SUCURSAL, hostDeApp: null });
+    const r = await verLaCartaEnLinea(guard.d, contexto, { sucursalId: SUCURSAL });
     expect(!r.ok && r.error.codigo).toBe("MODULO_EN_DESARROLLO");
     const rota = montar({
       vista: () => {
         throw new Error("la base no responde");
       },
     });
-    const e = await verLaCartaEnLinea(rota.d, contexto, { sucursalId: SUCURSAL, hostDeApp: null });
+    const e = await verLaCartaEnLinea(rota.d, contexto, { sucursalId: SUCURSAL });
     expect(e.ok).toBe(false);
     expect(JSON.stringify(e)).not.toContain("la base no responde");
     expect(rota.m.registrados.join(" ")).toContain("la base no responde");

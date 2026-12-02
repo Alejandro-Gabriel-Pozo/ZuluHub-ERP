@@ -38,7 +38,7 @@
     }
   },
   "portal.linea": {
-    "porDefecto": "Línea sobre el título",
+    "porDefecto": "Nombre de la empresa",
     "usos": [
       {
         "como": "DATO",
@@ -46,11 +46,11 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-CAT-008"
+      "decision": "DEC-CAT-013"
     }
   },
   "portal.tit": {
-    "porDefecto": "Título",
+    "porDefecto": "Texto debajo del nombre",
     "usos": [
       {
         "como": "DATO",
@@ -58,7 +58,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-CAT-008"
+      "decision": "DEC-CAT-013"
     }
   },
   "portal.enc": {

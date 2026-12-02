@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-015",
+  "fecha": "2026-12-01",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "La dirección pública y el QR del portal y de la carta en línea usan el host de carta de la empresa (el propio, o el de su marca), nunca el de la aplicación.",
+  "que_cambia": "Antes, sin dominio propio, la dirección salía con el host de la aplicación y daba «no disponible». Ahora sale con el host de carta de la marca; si no hay ninguno, queda solo el camino y no hay QR. Reemplaza el supuesto de que el host de la carta era el de la aplicación.",
+  "donde": "src/composicion/web-de-catalogo.ts (hostPublicoDeLaCarta); portal-web.ts; carta-en-linea-web.ts"
+}

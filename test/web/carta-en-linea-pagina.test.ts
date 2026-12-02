@@ -147,7 +147,7 @@ describe("la página «Carta en línea»", () => {
   it("un solo h1, con la sucursal que fija el servidor y el host de la marca; sin sucursal manda a elegirla (nunca «todas»)", async () => {
     const marcado = await html();
     expect(h1(marcado)).toEqual(["Carta en línea"]);
-    expect(mundo.llamadas).toEqual([[{ id: "contexto" }, SUCURSAL, "app.ejemplo.test"]]);
+    expect(mundo.llamadas).toEqual([[{ id: "contexto" }, SUCURSAL]]);
     mundo.sucursal = "";
     mundo.llamadas = [];
     await expect(html()).rejects.toThrow("REDIRECT");
