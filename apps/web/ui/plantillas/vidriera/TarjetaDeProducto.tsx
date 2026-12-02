@@ -11,6 +11,8 @@ export type PropsDeTarjetaDeProducto = Readonly<{
   producto: VistaDeProducto | null;
   textos: TextosDeVidriera;
   alCerrar: () => void;
+  /** Abre la guía de opciones; sin esto la tarjeta no ofrece el enlace. */
+  alAbrirGuia?: () => void;
 }>;
 
 /**
@@ -18,7 +20,12 @@ export type PropsDeTarjetaDeProducto = Readonly<{
  * celular) con el detalle del producto, «Compartir» y «Volver a la carta» al pie, al alcance del pulgar.
  * Cerrar (el botón de arriba, «Volver», Escape, tocar el fondo o «Atrás») devuelve el foco al ítem.
  */
-export function TarjetaDeProducto({ producto, textos, alCerrar }: PropsDeTarjetaDeProducto) {
+export function TarjetaDeProducto({
+  producto,
+  textos,
+  alCerrar,
+  alAbrirGuia,
+}: PropsDeTarjetaDeProducto) {
   return (
     <Superposicion
       abierta={producto !== null}
@@ -31,7 +38,12 @@ export function TarjetaDeProducto({ producto, textos, alCerrar }: PropsDeTarjeta
     >
       {producto === null ? null : (
         <>
-          <DetalleDeProducto producto={producto} textos={textos} nivelDeTitulos={3} />
+          <DetalleDeProducto
+            producto={producto}
+            textos={textos}
+            nivelDeTitulos={3}
+            {...(alAbrirGuia === undefined ? {} : { alAbrirGuia })}
+          />
           <div className={estilos["acciones"]}>
             <Compartir enlace={producto.href} titulo={producto.nombre} textos={textos} />
             <Boton ancho="completo" alTocar={alCerrar}>

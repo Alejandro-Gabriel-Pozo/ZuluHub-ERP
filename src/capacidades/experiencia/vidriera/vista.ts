@@ -13,8 +13,12 @@ import { rutaDeLaPortadaServida } from "./portada-publica";
 import { enlaceDeLaRed } from "../../../primitivas/texto/redes-de-carta";
 import { temaDeLaCarta, type TemaDeLaCarta } from "./tema-de-la-carta";
 import { LARGO_MAXIMO_DEL_NOMBRE_DE_ELECCION } from "../../../primitivas/texto/nombre-de-eleccion";
+import { guiaDeLaCarta, type VistaDeGuia } from "./guia";
+
 import { unirConO } from "./unir-con-o";
 import { listaDePreciosDelProducto, type GrupoDePrecios, type ListaDePrecios } from "./precios";
+
+export type { VistaDeGrupoDeGuia, VistaDeGuia, VistaDeOpcionDeGuia } from "./guia";
 
 /**
  * Lo que la pantalla de la carta recibe, ya resuelto (C-2): precios en texto es-AR, direcciones sin ids
@@ -28,10 +32,16 @@ export type VistaDeOpcion = Readonly<{
   nombre: string;
   /** «+ $ 600»; `null` si no cobra (se muestra solo el nombre). */
   recargo: string | null;
+  /** Una línea breve de la opción («Tomate y crema»); `null` si el comerciante no la cargó (la opción se lee solo por su nombre). Dueño, 02/12/2026. */
+  descripcion: string | null;
 }>;
 
 export type VistaDeGrupo = Readonly<{ titulo: string; opciones: readonly VistaDeOpcion[] }>;
 
+/**
+ * La guía de opciones de la carta (dueño, 02/12/2026): UNA por empresa, de solo lectura. Llega ya armada: solo las opciones con descripción, sin repetir una opción compartida entre platos,
+ * agrupadas por el título del grupo y en orden alfabético. La pantalla no ordena ni decide qué entra. Sin guía (`grupos` vacío) no hay enlace ni fila de índice.
+ */
 export type VistaDeTamano = Readonly<{ nombre: string; precio: string }>;
 
 export type VistaDeProducto = Readonly<{
@@ -112,6 +122,8 @@ export type VistaDeVidriera = Readonly<{
   portada: string | null;
   /** Los íconos de la barra del Libro: cada uno solo si hay link. */
   redes: VistaDeRedes;
+  /** La guía de opciones de la empresa; `{ grupos: [] }` si no hay. */
+  guia: VistaDeGuia;
   identidad: VistaDeIdentidad;
   /** La dirección de la carta, para volver a ella desde un producto. */
   hrefDeLaVidriera: string;
@@ -170,6 +182,7 @@ function grupoParaLaVista(grupo: GrupoDePrecios): VistaDeGrupo {
     opciones: grupo.opciones.map((o) => ({
       nombre: o.nombre,
       recargo: o.recargo === null ? null : `+ ${formatearImporte(o.recargo)}`,
+      descripcion: o.descripcion ?? null,
     })),
   };
 }
@@ -309,6 +322,7 @@ export function armarVistaDeVidriera(
         ? null
         : rutaDeLaPortadaServida(rutaPublica, vidriera.identidad.portada.version),
     redes: redesParaLaVista(vidriera.redes),
+    guia: guiaDeLaCarta(todos),
     identidad: identidadParaLaVista(vidriera, rutaPublica),
     hrefDeLaVidriera: rutaPublica === "" ? "/" : rutaPublica,
     secciones,

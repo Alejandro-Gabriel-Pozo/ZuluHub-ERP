@@ -2,6 +2,7 @@ import { textosDeVidriera } from "../../../../../src/capacidades/experiencia/vid
 import type {
   VistaDeVidriera,
   VistaDeFoto,
+  VistaDeGuia,
   VistaDeProducto,
   VistaDeRedes,
   VistaDeSeccion,
@@ -71,9 +72,9 @@ const ADICIONALES = [
   {
     titulo: "Para sumar",
     opciones: [
-      { nombre: "Leche de almendras", recargo: "+ $ 600" },
-      { nombre: "Shot extra", recargo: "+ $ 700" },
-      { nombre: "Crema", recargo: null },
+      { nombre: "Leche de almendras", recargo: "+ $ 600", descripcion: null },
+      { nombre: "Shot extra", recargo: "+ $ 700", descripcion: null },
+      { nombre: "Crema", recargo: null, descripcion: null },
     ],
   },
 ];
@@ -98,13 +99,67 @@ export const MILANESA = productoDePrueba("Sándwich de milanesa", 3, {
     {
       titulo: "Guarnición",
       opciones: [
-        { nombre: "Papas fritas", recargo: null },
-        { nombre: "Puré", recargo: null },
-        { nombre: "Ensalada", recargo: null },
+        { nombre: "Papas fritas", recargo: null, descripcion: null },
+        { nombre: "Puré", recargo: null, descripcion: null },
+        { nombre: "Ensalada", recargo: null, descripcion: null },
       ],
     },
   ],
 });
+
+/** Un plato con dos grupos obligatorios cuyas opciones llevan descripción (menos «Puré») y uno de adicionales sin ninguna: el caso de la guía de opciones (dueño, 02/12/2026). */
+export const CON_OPCIONES_DESCRITAS = productoDePrueba("Milanesa a la napolitana", 8, {
+  precioEnLista: "$ 9.800",
+  descripcion: "Con jamón, salsa y queso gratinado.",
+  obligatorios: [
+    {
+      titulo: "Guarnición",
+      opciones: [
+        {
+          nombre: "Papas fritas",
+          recargo: null,
+          descripcion: "Bastones, fritas en aceite de girasol.",
+        },
+        { nombre: "Puré", recargo: null, descripcion: null },
+      ],
+    },
+    {
+      titulo: "Salsa",
+      opciones: [
+        { nombre: "Barbacoa", recargo: null, descripcion: "Ahumada, con un toque dulce." },
+        { nombre: "Rosa", recargo: null, descripcion: "Tomate y crema." },
+      ],
+    },
+  ],
+  adicionales: [
+    {
+      titulo: "Para sumar",
+      opciones: [{ nombre: "Huevo frito", recargo: "+ $ 800", descripcion: null }],
+    },
+  ],
+});
+
+/** La guía de la empresa de ejemplo: ya armada, filtrada y ordenada como la entrega el servidor. */
+export const GUIA_DE_PRUEBA: VistaDeGuia = {
+  grupos: [
+    {
+      titulo: "Guarnición",
+      opciones: [
+        { nombre: "Ensalada mixta", descripcion: "Lechuga, tomate y cebolla." },
+        { nombre: "Papas fritas", descripcion: "Bastones, fritas en aceite de girasol." },
+      ],
+    },
+    {
+      titulo: "Salsa",
+      opciones: [
+        { nombre: "Barbacoa", descripcion: "Ahumada, con un toque dulce." },
+        { nombre: "Rosa", descripcion: "Tomate y crema." },
+      ],
+    },
+  ],
+};
+
+export const SIN_GUIA_DE_PRUEBA: VistaDeGuia = { grupos: [] };
 export const NOQUIS = productoDePrueba("Ñoquis de calabaza", 4, {
   precioEnLista: "$ 9.400",
   descripcion: "Salsa fileto o crema.\nCon queso rallado.",
@@ -166,6 +221,9 @@ export function vidrieraDePrueba(
     cantidad?: number;
     portada?: string | null;
     redes?: VistaDeRedes;
+    guia?: VistaDeGuia;
+    /** Sustituye a los siete productos con forma propia (para armar un caso puntual). */
+    propios?: readonly VistaDeProducto[];
     logo?: string | null;
     lugar?: string | null;
     rubro?: string | null;
@@ -177,11 +235,20 @@ export function vidrieraDePrueba(
     cantidad = 60,
     portada = null,
     redes = SIN_REDES_DE_PRUEBA,
+    guia = SIN_GUIA_DE_PRUEBA,
     logo = null,
     lugar = "Av. Belgrano 412 · todos los días de 7 a 21",
     rubro = "Cafetería",
   } = opciones;
-  const propios = [CAPUCHINO, CAFE_HELADO, MILANESA, NOQUIS, SIN_NADA, CON_FOTO, LARGO];
+  const propios = opciones.propios ?? [
+    CAPUCHINO,
+    CAFE_HELADO,
+    MILANESA,
+    NOQUIS,
+    SIN_NADA,
+    CON_FOTO,
+    LARGO,
+  ];
   const relleno = Array.from({ length: Math.max(0, cantidad - propios.length) }, (_, i) =>
     productoDePrueba(`${NOMBRES[i % NOMBRES.length] ?? "Producto"} ${i + 1}`, 100 + i, {
       precioEnLista: `$ ${String(1000 + i * 100)}`,
@@ -214,6 +281,7 @@ export function vidrieraDePrueba(
     lugar,
     portada,
     redes,
+    guia,
     identidad: { cara: "DIA", tema: null, inicial: "L", logo },
     hrefDeLaVidriera: RUTA,
     secciones,
