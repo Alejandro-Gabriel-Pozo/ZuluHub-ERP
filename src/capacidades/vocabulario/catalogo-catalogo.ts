@@ -107,6 +107,11 @@ export const TEXTOS_DE_CATALOGO = {
 
   // productos.html, «Textos nuevos», fila «Errores» (solo los de lista, ficha, alta y precio; los de variantes y opciones son de T4).
   "catalogo.error.nombre_repetido": { porDefecto: "Ya existe un producto con ese nombre" },
+  // Dirección elegida de la carta (DEC-CAT-017): el texto lo aprobó el dueño el 02/12/2026 (lo relaya el orquestador). Un solo texto para «ese nombre ya lo tiene otra carta de la marca».
+  "catalogo.error.nombre_de_direccion_en_uso": {
+    porDefecto: "Ese nombre ya está en uso",
+    fuente: { decision: "DEC-CAT-017" },
+  },
   // productos-secciones.html:333, `sec.duplicada` (aprobado por el dueño el 12/11/2026; misma frase que «Ya existe un depósito con ese nombre»).
   "catalogo.error.seccion_repetida": { porDefecto: "Ya existe una sección con ese nombre" },
   "catalogo.error.codigo_repetido": { porDefecto: "Ya existe un producto con ese código" },

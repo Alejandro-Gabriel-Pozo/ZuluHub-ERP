@@ -311,6 +311,12 @@
   "catalogo.error.nombre_repetido": {
     "porDefecto": "Ya existe un producto con ese nombre"
   },
+  "catalogo.error.nombre_de_direccion_en_uso": {
+    "porDefecto": "Ese nombre ya está en uso",
+    "fuente": {
+      "decision": "DEC-CAT-017"
+    }
+  },
   "catalogo.error.seccion_repetida": {
     "porDefecto": "Ya existe una sección con ese nombre"
   },

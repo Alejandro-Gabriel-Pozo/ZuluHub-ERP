@@ -213,6 +213,32 @@ describe("el nombre de la dirección (DEC-CAT-017)", () => {
     ).toEqual(GENERICO);
   });
 
+  it("un nombre que ya tiene otra carta de la marca sale con su texto propio («Ese nombre ya está en uso»), sobre el campo del nombre", async () => {
+    const { d } = montar({ guardar: () => err("NOMBRE_DE_DIRECCION_EN_USO") });
+    const r = await guardarLaCartaEnLinea(
+      d,
+      contexto,
+      {
+        cartaId: CARTA,
+        sucursalId: SUCURSAL,
+        versionEsperada: 3,
+        nombre: "Parador",
+        rubro: "",
+        lugar: "",
+        nombreDeDireccion: "mi-parador",
+      },
+      SUCURSAL,
+    );
+    expect(r).toMatchObject({
+      ok: false,
+      error: {
+        codigo: "CATALOGO_NOMBRE_DE_DIRECCION_EN_USO",
+        clave: "catalogo.error.nombre_de_direccion_en_uso",
+        campo: "nombreDeDireccion",
+      },
+    });
+  });
+
   it("poner en línea o sacar de línea conserva el nombre, la portada y las redes vigentes (si no, un clic las borraría)", async () => {
     const { m, d } = montar({
       vista: () =>
