@@ -7,7 +7,13 @@ import { formatearCantidad } from "../../patrones/formato-fiscal";
 import { CLAVE_DE_CLASE } from "../catalogo/filtros-de-productos";
 import { costoRedondeado } from "../produccion/modelo-de-orden";
 import { cantidadConUnidad } from "../produccion/modelo-de-ordenes";
-import { rutaDeEditarLaReceta, rutaDeLaCocina, rutaDeLaRecetaNueva } from "./filtros-de-recetas";
+import {
+  rutaDeCompararLasVersiones,
+  rutaDeEditarLaReceta,
+  rutaDeLaCocina,
+  rutaDeLaRecetaNueva,
+  rutaDeLasVersiones,
+} from "./filtros-de-recetas";
 import type { AccionesDeLasRecetas } from "./modelo-de-recetas";
 
 /**
@@ -68,12 +74,26 @@ export type RecetaArmada = Readonly<{
   editar: Readonly<{ href: string; texto: string }> | null;
   /** Receta propia por sucursal: «Volver a la central», solo si rige una propia y el servidor deja hoy; `null` si no. */
   volver: Readonly<{ texto: string }> | null;
-  /** Con sucursal elegida: el rótulo de cuál receta rige («Receta de la central» o «Receta propia de esta sucursal») y, si la central avanzó, «La central cambió». `null` sin sucursal. */
-  ambito: Readonly<{ rotulo: string; aviso: string | null }> | null;
+  /** «Versiones»: la lista de versiones de la receta de la CENTRAL; solo cuando lo que se ve es la de la central (sin sucursal o con la central rigiendo), no la propia. `null` si no corresponde. */
+  versiones: Readonly<{ href: string; texto: string }> | null;
+  /**
+   * Con sucursal elegida: el rótulo de cuál receta rige («Receta de la central» o «Receta propia de esta sucursal») y, si la central avanzó, «La central cambió» con «Comparar» (la versión de la
+   * central de la que nació la propia contra la última; `null` si no se sabe de cuál nació). `null` sin sucursal.
+   */
+  ambito: Readonly<{
+    rotulo: string;
+    aviso: string | null;
+    comparar: Readonly<{ href: string; texto: string }> | null;
+  }> | null;
 }>;
 
 /** Con una sucursal elegida (receta propia por sucursal): cuál receta rige en ella y si la central avanzó desde que nació la propia. Lo calcula el servidor; la pantalla solo lo dice. */
-export type AmbitoDeLaReceta = Readonly<{ rige: "CENTRAL" | "PROPIA"; centralCambio: boolean }>;
+export type AmbitoDeLaReceta = Readonly<{
+  rige: "CENTRAL" | "PROPIA";
+  centralCambio: boolean;
+  /** Para «Comparar» en el aviso: de qué versión de la central nació la propia y cuál es la última de la central. */
+  central?: Readonly<{ origen: number | null; ultima: number }> | undefined;
+}>;
 
 const CLASES_CONOCIDAS = new Map<string, ClaveDeTexto>(Object.entries(CLAVE_DE_CLASE));
 
@@ -137,6 +157,7 @@ export function armarLaReceta(
             }
           : null,
       volver: null,
+      versiones: null,
       ambito: null,
     };
   }
@@ -185,6 +206,13 @@ export function armarLaReceta(
       acciones.volver === true && ambito?.rige === "PROPIA"
         ? { texto: texto(d, "receta.edicion.volver_a_la_central") }
         : null,
+    versiones:
+      ambito === null || ambito.rige === "CENTRAL"
+        ? {
+            href: rutaDeLasVersiones(receta.producto.id),
+            texto: texto(d, "receta.edicion.versiones"),
+          }
+        : null,
     ambito:
       ambito === null
         ? null
@@ -194,6 +222,20 @@ export function armarLaReceta(
                 ? texto(d, "receta.ficha.receta_propia_de_esta_sucursal")
                 : texto(d, "receta.ficha.receta_de_la_central"),
             aviso: ambito.centralCambio ? texto(d, "receta.ficha.la_central_cambio") : null,
+            comparar:
+              ambito.centralCambio &&
+              ambito.central?.origen !== undefined &&
+              ambito.central.origen !== null &&
+              ambito.central.origen >= 1
+                ? {
+                    href: rutaDeCompararLasVersiones(
+                      receta.producto.id,
+                      ambito.central.origen,
+                      ambito.central.ultima,
+                    ),
+                    texto: texto(d, "receta.edicion.comparar"),
+                  }
+                : null,
           },
   };
 }

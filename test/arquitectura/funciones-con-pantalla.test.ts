@@ -30,7 +30,7 @@ import {
 
 const RAIZ = join(import.meta.dirname, "../..");
 /** La suma más alta que se aceptó jamás para la deuda (estado inicial del 30/11/2026). Subirla exige cambiar esta línea a propósito, a la vista del PR. */
-const TOPE_MAXIMO = 111;
+const TOPE_MAXIMO = 110;
 
 const leerJson = (ruta: string): unknown => JSON.parse(readFileSync(join(RAIZ, ruta), "utf8"));
 /** La fecha de hoy en Argentina (UTC-3), formato AAAA-MM-DD. */

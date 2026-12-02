@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { page } from "vitest/browser";
@@ -6,7 +6,10 @@ import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { verificarFoco, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import { ArmazonDeOperacion } from "../sesion/ArmazonDeOperacion";
 import { armarLaCocina, armarLaReceta, type RecetaDeLaFicha } from "./modelo-de-receta";
+import { armarLaComparacion, armarLasVersiones } from "./modelo-de-versiones";
+import { PantallaDeCompararVersiones } from "./PantallaDeCompararVersiones";
 import { PantallaDeFichaDeCocina } from "./PantallaDeFichaDeCocina";
+import { PantallaDeVersionesDeReceta } from "./PantallaDeVersionesDeReceta";
 import { PantallaDeUnaReceta } from "./PantallaDeUnaReceta";
 
 /**
@@ -104,6 +107,11 @@ afterEach(async () => {
 });
 
 describe("ficha de una receta", () => {
+  // Con «Editar», «Versiones» y «Ficha de cocina» la fila de acciones ocupa dos renglones: la ventana alcanza para toda la página, o la barra inferior `sticky` tapa el último enlace (axe: target-size).
+  beforeEach(async () => {
+    await ventana(390);
+  });
+
   it("en el celular: accesible como página, legible y tocable, con un solo h1", async () => {
     await ventana(390);
     await render(pantallaDeLaReceta(receta()));
@@ -261,5 +269,133 @@ describe("ficha de cocina", () => {
     expect(cuerpo).toContain("Amasar y hornear.");
     expect(cuerpo).not.toMatch(/\$|Costo|Precio|Imprimir/);
     expect(document.body.querySelectorAll("button, input, form")).toHaveLength(0);
+  });
+});
+
+describe("versiones de la receta y comparar", () => {
+  const PRODUCTO = { id: "0b9f6a1e-2c3d-4e5f-8a7b-9c0d1e2f3a4b", nombre: "Pizza muzzarella" };
+
+  it("la ficha de la central ofrece «Versiones» y la de una propia, no; el aviso «La central cambió» lleva «Comparar»: enlaces de 48 px, accesible", async () => {
+    await ventana(390);
+    const central = await render(pantallaDeLaReceta(receta()));
+    expect(document.body.querySelector('a[href$="/versiones"]')).not.toBeNull();
+    await central.unmount();
+    await render(
+      armazon(
+        "Pizza muzzarella",
+        <PantallaDeUnaReceta
+          receta={armarLaReceta(
+            receta(),
+            {},
+            {},
+            { rige: "PROPIA", centralCambio: true, central: { origen: 1, ultima: 3 } },
+          )}
+        />,
+      ),
+    );
+    expect(document.body.querySelector('a[href$="/versiones"]')).toBeNull();
+    expect(
+      document.body.querySelector('a[href$="/versiones/comparar?desde=1&hasta=3"]'),
+    ).not.toBeNull();
+    expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
+    legibleYTocable();
+  });
+
+  it.each([390, 1280])(
+    "la lista de versiones, a %i px: accesible, legible, tocable y con «Comparar» salvo en la primera",
+    async (ancho) => {
+      await ventana(ancho);
+      await render(
+        armazon(
+          "Versiones",
+          <PantallaDeVersionesDeReceta
+            versiones={armarLasVersiones(PRODUCTO, [
+              {
+                version: 2,
+                creadaPorNombre: "ana@ejemplo.test",
+                creadaEn: new Date("2026-12-02T12:00:00Z"),
+                moneda: "ARS",
+                costoPorUnidad: "300.500000",
+              },
+              {
+                version: 1,
+                creadaPorNombre: null,
+                creadaEn: new Date("2026-11-15T12:00:00Z"),
+                moneda: "ARS",
+                costoPorUnidad: null,
+              },
+            ])}
+          />,
+        ),
+      );
+      const cuerpo = document.body.textContent ?? "";
+      expect(cuerpo).toContain("Versión 2 · vigente");
+      expect(cuerpo).toContain("Sin costo");
+      expect(document.body.querySelectorAll('a[href*="/versiones/comparar"]')).toHaveLength(1);
+      expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
+      legibleYTocable();
+    },
+  );
+
+  it.each([390, 1280])(
+    "comparar, a %i px: accesible y legible, con cada ingrediente y su marca y los tres costos",
+    async (ancho) => {
+      await ventana(ancho);
+      await render(
+        armazon(
+          "Comparar",
+          <PantallaDeCompararVersiones
+            comparacion={armarLaComparacion(PRODUCTO, {
+              desde: 1,
+              hasta: 2,
+              cambios: [
+                { productoId: "p1", nombre: "Queso", tipo: "AGREGADO" },
+                {
+                  productoId: "p2",
+                  nombre: "Harina de una marca con un nombre larguísimo",
+                  tipo: "CAMBIADO",
+                },
+              ],
+              costos: {
+                porUnidadDesde: "10.000000",
+                porUnidadHasta: "12.500000",
+                diferencia: "2.500000",
+                incompleto: false,
+              },
+            })}
+          />,
+        ),
+      );
+      const cuerpo = document.body.textContent ?? "";
+      for (const esperado of [
+        "Versión 1 → 2",
+        "Queso",
+        "Agregado",
+        "Cambió",
+        "Costo antes",
+        "Costo ahora",
+        "Diferencia",
+      ]) {
+        expect(cuerpo).toContain(esperado);
+      }
+      expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
+      legibleYTocable();
+    },
+  );
+
+  it("sin cambios dice «No hay cambios.» y sin costos.ver no hay costos", async () => {
+    await ventana(390);
+    await render(
+      armazon(
+        "Comparar",
+        <PantallaDeCompararVersiones
+          comparacion={armarLaComparacion(PRODUCTO, { desde: 2, hasta: 3, cambios: [] })}
+        />,
+      ),
+    );
+    const cuerpo = document.body.textContent ?? "";
+    expect(cuerpo).toContain("No hay cambios.");
+    expect(cuerpo).not.toContain("Costo antes");
+    expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
   });
 });

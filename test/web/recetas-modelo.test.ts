@@ -297,19 +297,47 @@ describe("la ficha de una receta", () => {
     ).toEqual({
       rotulo: "Receta de la central",
       aviso: null,
+      comparar: null,
     });
     expect(
       armarLaReceta(receta(), {}, {}, { rige: "PROPIA", centralCambio: false }).ambito,
     ).toEqual({
       rotulo: "Receta propia de esta sucursal",
       aviso: null,
+      comparar: null,
     });
     expect(armarLaReceta(receta(), {}, {}, { rige: "PROPIA", centralCambio: true }).ambito).toEqual(
       {
         rotulo: "Receta propia de esta sucursal",
         aviso: "La central cambió",
+        comparar: null,
       },
     );
+  });
+
+  it("«Versiones» solo cuando lo que se ve es la receta de la central; «Comparar» del aviso lleva de la versión de la que nació la propia a la última de la central", () => {
+    expect(armarLaReceta(receta()).versiones).toEqual({
+      href: `/catalogo/recetas/${ID}/versiones`,
+      texto: "Versiones",
+    });
+    expect(
+      armarLaReceta(receta(), {}, {}, { rige: "CENTRAL", centralCambio: false }).versiones,
+    ).toEqual({ href: `/catalogo/recetas/${ID}/versiones`, texto: "Versiones" });
+    expect(
+      armarLaReceta(receta(), {}, {}, { rige: "PROPIA", centralCambio: false }).versiones,
+    ).toBeNull();
+    const aviso = (central: { origen: number | null; ultima: number } | undefined, cambio = true) =>
+      armarLaReceta(receta(), {}, {}, { rige: "PROPIA", centralCambio: cambio, central }).ambito
+        ?.comparar;
+    expect(aviso({ origen: 2, ultima: 5 })).toEqual({
+      href: `/catalogo/recetas/${ID}/versiones/comparar?desde=2&hasta=5`,
+      texto: "Comparar",
+    });
+    // Sin saber de cuál nació, o si la central no cambió, no hay a qué comparar.
+    expect(aviso({ origen: null, ultima: 5 })).toBeNull();
+    expect(aviso({ origen: 0, ultima: 5 })).toBeNull();
+    expect(aviso(undefined)).toBeNull();
+    expect(aviso({ origen: 2, ultima: 5 }, false)).toBeNull();
   });
 
   it("«Volver a la central» solo sobre una propia y solo si el servidor deja; «Editar» sigue significando editar", () => {
@@ -346,6 +374,7 @@ describe("la ficha de una receta", () => {
       cocina: null,
       editar: null,
       volver: null,
+      versiones: null,
       ambito: null,
     });
   });
