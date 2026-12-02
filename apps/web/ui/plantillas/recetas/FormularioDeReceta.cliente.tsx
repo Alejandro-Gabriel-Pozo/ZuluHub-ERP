@@ -6,7 +6,6 @@ import {
   REGLA_DE_MERMA,
 } from "../../../../../src/capacidades/experiencia/reglas-de-cantidad";
 import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
-import type { ResultadoDeAltaRapida } from "../../../../../src/composicion/alta-rapida-de-producto-web";
 import { Boton } from "../../componentes/Boton.cliente";
 import { Campo } from "../../componentes/Campo";
 import { CampoNumero } from "../../componentes/CampoNumero";
@@ -16,7 +15,7 @@ import { Pila } from "../../primitivas/Pila";
 import { Texto } from "../../primitivas/Texto";
 import estilos from "./FormularioDeReceta.module.css";
 import { HojaDeElegirEnLaReceta } from "./HojaDeElegirEnLaReceta.cliente";
-import type { ResultadoDeCrearProducto } from "./NuevoProductoEnLaHoja.cliente";
+import type { ProductoCreado, ResultadoDeCrearProducto } from "./NuevoProductoEnLaHoja.cliente";
 import {
   armarLaConfirmacion,
   type FormularioArmado,
@@ -113,7 +112,7 @@ export function FormularioDeReceta({
   }
 
   /** «Nuevo producto» creó el producto: entra a la receta si ya se puede usar como ingrediente (el elaborado aparece solo; materia prima y reventa, si quedaron controlando stock); si no, avisa. */
-  const alCrearProducto = (producto: ResultadoDeAltaRapida, claseDeUso: string) => {
+  const alCrearProducto = (producto: ProductoCreado, claseDeUso: string) => {
     setHoja(null);
     if (claseDeUso === "ELABORADO" || producto.controlado) setPorAgregar(producto.productoId);
     else setAviso(textos.sinControlDeStock);

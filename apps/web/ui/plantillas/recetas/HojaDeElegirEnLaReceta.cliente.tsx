@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { ResultadoDeAltaRapida } from "../../../../../src/composicion/alta-rapida-de-producto-web";
 import { Boton } from "../../componentes/Boton.cliente";
 import { Campo } from "../../componentes/Campo";
 import { Superposicion } from "../../patrones/Superposicion";
@@ -29,7 +28,7 @@ type TextosDeLaHojaDeElegir = Readonly<{
 type NuevoEnLaHoja = Readonly<{
   altaRapida: FormularioArmado["altaRapida"];
   crear: (datos: FormData) => Promise<ResultadoDeCrearProducto>;
-  alCrear: (producto: ResultadoDeAltaRapida, claseDeUso: string) => void;
+  alCrear: (producto: ProductoCreado, claseDeUso: string) => void;
 }>;
 
 export type PropsDeHojaDeElegirEnLaReceta = Readonly<{
