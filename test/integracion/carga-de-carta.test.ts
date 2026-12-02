@@ -397,6 +397,17 @@ describe.skipIf(base === null)("carga de la carta contra una base real", () => {
         [e.empresa],
       ),
     ).toBe(real.carta.productos.filter((p) => p.seccion === null).length);
+    // Decisión del dueño (02/12/2026): la carta real NO lleva ninguna descripción de opción (la ensalada queda «Ensalada mixta (consultar ingredientes)»): cero fichas.
+    expect(
+      await c.contar("select count(*) as n from ficha_de_opcion where empresa_id = $1", [
+        e.empresa,
+      ]),
+    ).toBe(0);
+    expect(
+      real.carta.productos.some((p) =>
+        p.grupos.some((g) => g.opciones.some((o) => o.descripcion !== null)),
+      ),
+    ).toBe(false);
     const despues = await huella(e.empresa);
     const segunda = await cargar(e, "aplicar", { carta: real.carta });
     expect(segunda.ok && segunda.cuenta.CREAR === 0).toBe(true);
