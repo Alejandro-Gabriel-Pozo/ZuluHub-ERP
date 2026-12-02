@@ -1,5 +1,6 @@
 "use client";
 
+import { SucursalDelTotal } from "../../patrones/SucursalDelArmazon.cliente";
 import { useEffect, useRef, useState } from "react";
 import {
   texto,
@@ -283,6 +284,7 @@ export function PantallaDeEmitirFactura({
             </div>
           )}
           <div className={estilos["accion"]}>
+            {paso === 3 ? <SucursalDelTotal /> : null}
             {paso === 3 ? (
               <Boton
                 ancho="completo"

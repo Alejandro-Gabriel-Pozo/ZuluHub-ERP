@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type * as SucursalElegida from "../../apps/web/servidor/sucursal-elegida";
 import { errorDeCodigo, type Respuesta } from "../../src/capacidades/experiencia/respuesta";
 import { base } from "../utilidades/detalle-de-comprobante";
 
@@ -12,6 +13,12 @@ import { base } from "../utilidades/detalle-de-comprobante";
  * «Imprimir» del detalle: aparece solo con el comprobante Autorizado y lleva a esta página.
  */
 vi.mock("server-only", () => ({}));
+// La sucursal de la barra (dueño, 02/12/2026) sale de otra consulta: acá no hay sucursales que mostrar.
+vi.mock("../../apps/web/servidor/sucursal-elegida", async (importOriginal) => ({
+  ...(await importOriginal<typeof SucursalElegida>()),
+  sucursalDelPedido: () =>
+    Promise.resolve({ ok: true, dato: { elegibles: [], elegida: null, efectiva: "" } }),
+}));
 vi.mock("../../apps/web/servidor/composicion", () => ({
   web: {
     consultasDeEmpresas: () => ({

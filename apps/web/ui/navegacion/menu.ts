@@ -94,6 +94,11 @@ export const FILAS_DEL_MENU = [
   ...FILAS_DE_CUENTA,
 ] as const satisfies readonly FilaDelMenu[];
 
+/** Las direcciones de las pantallas de la tabla (con su filtro, si lo llevan): a dónde puede volver quien cambia de sucursal desde la barra. */
+export const HREFS_DE_PANTALLAS_DEL_MENU: readonly string[] = FILAS_DEL_MENU.flatMap((f) =>
+  f.tipo === "pantalla" ? [f.href] : [],
+);
+
 /** Las claves de las filas de la tabla: salen de ella (sumar una pantalla es una sola edición, la fila). */
 export type ClaveDeFila = (typeof FILAS_DEL_MENU)[number]["clave"];
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { SucursalDelTotal } from "../../patrones/SucursalDelArmazon.cliente";
 import { useEffect, useId, useRef, useState } from "react";
 import type {
   CodigoPublico,
@@ -265,6 +266,7 @@ export function PantallaDeCobro({
             <span>{textos.total}</span>
             <strong data-total-del-cobro>{formatearImporte(total.monto)}</strong>
           </p>
+          <SucursalDelTotal />
           {preparado.estado === "LISTO"
             ? pagos.map((pago, indice) => (
                 <FilaDeCobro
