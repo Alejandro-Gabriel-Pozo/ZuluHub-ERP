@@ -27,10 +27,22 @@ afterEach(async () => {
 });
 
 function entorno(
-  opciones: { ms?: number; saveData?: boolean; tipo?: string; reducido?: boolean } = {},
+  opciones: {
+    ms?: number;
+    /** Instante de la primera pintura (ms desde el inicio de la navegación); sin él, el navegador no la informa. */
+    pintura?: number;
+    saveData?: boolean;
+    tipo?: string;
+    reducido?: boolean;
+  } = {},
 ) {
-  const { ms = 400, saveData = false, tipo = "4g", reducido = false } = opciones;
+  const { ms = 400, pintura, saveData = false, tipo = "4g", reducido = false } = opciones;
   vi.spyOn(performance, "now").mockReturnValue(ms);
+  vi.spyOn(performance, "getEntriesByName").mockImplementation((nombre: string) =>
+    nombre === "first-contentful-paint" && pintura !== undefined
+      ? [{ startTime: pintura } as PerformanceEntry]
+      : [],
+  );
   Object.defineProperty(navigator, "connection", {
     configurable: true,
     value: { saveData, effectiveType: tipo },
@@ -112,8 +124,18 @@ describe("PlantillaLibro: cuándo se monta", () => {
     await expect.element(page.getByRole("button", { name: "Anterior" })).toBeDisabled();
   });
 
+  it("con el servidor en frío pero pintando rápido (llegó a 4,8 s, pintó a 3 s) monta el Libro: se cuenta desde la primera pintura", async () => {
+    entorno({ ms: 4800, pintura: 3000 });
+    await abrir();
+    expect(paginaActual()).toBe("portada");
+  });
+
   it.each([
     ["el script tardó más de 2,5 s", { ms: 2501 }],
+    [
+      "la Lista ya llevaba más de 2,5 s a la vista (pintó a 0,8 s, hidrató a 5 s)",
+      { ms: 5000, pintura: 800 },
+    ],
     ["hay ahorro de datos", { saveData: true }],
     ["la red es 2g", { tipo: "2g" }],
     ["la red es slow-2g", { tipo: "slow-2g" }],
