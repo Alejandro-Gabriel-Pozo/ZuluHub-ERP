@@ -4,6 +4,12 @@
   font-weight: var(--tipo-peso-fuerte);
 }
 
+.producto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
 .linea {
   display: flex;
   flex-direction: column;

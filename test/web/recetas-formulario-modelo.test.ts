@@ -26,8 +26,8 @@ const base: EntradaDelFormulario = {
   ],
   productoElegido: "",
   ingredientes: [
-    { productoId: HARINA, nombre: "Harina", unidadId: "KILOGRAMO" },
-    { productoId: SAL, nombre: "Sal", unidadId: "GRAMO" },
+    { productoId: HARINA, nombre: "Harina", unidadId: "KILOGRAMO", claseDeUso: "MATERIA_PRIMA" },
+    { productoId: SAL, nombre: "Sal", unidadId: "GRAMO", claseDeUso: "REVENTA" },
   ],
   rinde: "",
   pasos: null,
@@ -53,8 +53,8 @@ describe("armar el formulario de una receta nueva", () => {
     expect(f.modo).toBe("NUEVA");
     expect(f.titulo).toBe("Nueva receta");
     expect(f.productos).toEqual([
-      { valor: P1, etiqueta: "Pizza" },
-      { valor: P2, etiqueta: "Flan" },
+      { valor: P1, nombre: "Pizza" },
+      { valor: P2, nombre: "Flan" },
     ]);
     expect(f).toMatchObject({
       productoInicial: "",
@@ -73,11 +73,16 @@ describe("armar el formulario de una receta nueva", () => {
     expect(armarElFormulario({ ...base, productoElegido: "../x" }).productoInicial).toBe("");
   });
 
-  it("ofrece cada ingrediente con su unidad, y la unidad de cada uno la fija el servidor", () => {
+  it("ofrece cada ingrediente con su unidad y su clase, los grupos van en orden y la unidad de cada uno la fija el servidor", () => {
     const f = armarElFormulario(base);
     expect(f.ofrecidos).toEqual([
-      { valor: HARINA, etiqueta: "Harina (Kilogramo)" },
-      { valor: SAL, etiqueta: "Sal (Gramo)" },
+      { valor: HARINA, nombre: "Harina", unidad: "Kilogramo", grupo: "MATERIA_PRIMA" },
+      { valor: SAL, nombre: "Sal", unidad: "Gramo", grupo: "REVENTA" },
+    ]);
+    expect(f.clases).toEqual([
+      { clave: "MATERIA_PRIMA", rotulo: "Materia prima" },
+      { clave: "ELABORADO", rotulo: "Elaborado" },
+      { clave: "REVENTA", rotulo: "Reventa" },
     ]);
     expect(unidadesDelFormulario(f)).toEqual({ [HARINA]: "KILOGRAMO", [SAL]: "GRAMO" });
   });
@@ -154,7 +159,10 @@ describe("los textos del formulario", () => {
       merma: "Merma",
       neto: "Neto",
       pasos: "Pasos",
-      agregar: "Agregar",
+      agregarIngrediente: "Agregar ingrediente",
+      buscar: "Buscar",
+      sinResultados: "Sin resultados",
+      cerrar: "Cerrar",
       quitar: "Quitar",
       guardar: "Guardar",
       guardarComoVersion: "Guardar como versión 7",
@@ -173,8 +181,8 @@ describe("la confirmación", () => {
   const f = armarElFormulario({
     ...base,
     ingredientes: [
-      { productoId: HARINA, nombre: "Harina", unidadId: "KILOGRAMO" },
-      { productoId: SAL, nombre: "Sal", unidadId: "GRAMO" },
+      { productoId: HARINA, nombre: "Harina", unidadId: "KILOGRAMO", claseDeUso: "MATERIA_PRIMA" },
+      { productoId: SAL, nombre: "Sal", unidadId: "GRAMO", claseDeUso: "REVENTA" },
     ],
   });
   const estado = {

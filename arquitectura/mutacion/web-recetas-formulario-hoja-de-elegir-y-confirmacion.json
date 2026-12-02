@@ -1,0 +1,7 @@
+{
+  "grupo": "web (recetas: formulario, hoja de elegir y confirmación)",
+  "archivos": "apps/web/ui/plantillas/recetas/modelo-de-formulario-de-receta.ts,apps/web/ui/plantillas/recetas/modelo-de-hoja-de-elegir.ts",
+  "minutos": 3,
+  "pruebas": "test/web/recetas-formulario-modelo.test.ts test/web/hoja-de-elegir-modelo.test.ts",
+  "nivel": "CRITICO"
+}

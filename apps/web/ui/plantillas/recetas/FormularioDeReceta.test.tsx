@@ -23,6 +23,8 @@ import {
 const P1 = "0b9f6a1e-2c3d-4e5f-8a7b-9c0d1e2f3a4b";
 const HARINA = "2d1b8c3a-4e5f-4a71-8c9d-1e2f3a4b5c6d";
 const SAL = "3e2c9d4b-5f60-4b82-9dae-2f3a4b5c6d7e";
+const SALSA = "5a4ebf6d-7182-4da4-9fc0-4b5c6d7e8f90";
+const GASEOSA = "6b5fc07e-8293-4eb5-80d1-5c6d7e8f90a1";
 
 const NUEVA: EntradaDelFormulario = {
   producto: null,
@@ -32,8 +34,10 @@ const NUEVA: EntradaDelFormulario = {
   ],
   productoElegido: "",
   ingredientes: [
-    { productoId: HARINA, nombre: "Harina", unidadId: "KILOGRAMO" },
-    { productoId: SAL, nombre: "Sal", unidadId: "GRAMO" },
+    { productoId: SALSA, nombre: "Salsa", unidadId: "LITRO", claseDeUso: "ELABORADO" },
+    { productoId: HARINA, nombre: "Harina", unidadId: "KILOGRAMO", claseDeUso: "MATERIA_PRIMA" },
+    { productoId: SAL, nombre: "Sal", unidadId: "GRAMO", claseDeUso: "MATERIA_PRIMA" },
+    { productoId: GASEOSA, nombre: "Gaseosa", unidadId: "UNIDAD", claseDeUso: "REVENTA" },
   ],
   rinde: "",
   pasos: null,
@@ -70,6 +74,13 @@ const formulario = (
 
 const boton = (nombre: string) => page.getByRole("button", { name: nombre, exact: true });
 const campo = (etiqueta: string) => page.getByLabelText(etiqueta, { exact: true });
+/** Abre una hoja con su botón y toca una fila por su nombre (el nombre accesible de la fila es «nombre unidad»). */
+const elegirEnLaHoja = async (abrir: string, fila: string) => {
+  await userEvent.click(boton(abrir));
+  await userEvent.click(page.getByRole("dialog").getByRole("button", { name: fila, exact: true }));
+};
+const agregarIngrediente = (fila: string) => elegirEnLaHoja("Agregar ingrediente", fila);
+const elegirProducto = (nombre: string) => elegirEnLaHoja("Sin elegir", nombre);
 const enviado = (mock: ReturnType<typeof vi.fn>, llamada = 0, argumento = 1) =>
   Object.fromEntries((mock.mock.calls[llamada]?.[argumento] as FormData).entries());
 
@@ -96,7 +107,8 @@ describe("FormularioDeReceta, el paso de editar", () => {
 
   it("una receta nueva arranca vacía y con «Guardar» apagado", async () => {
     await render(formulario(armarElFormulario(NUEVA)));
-    await expect.element(campo("Producto")).toHaveValue("");
+    await expect.element(page.getByRole("group", { name: "Producto" })).toBeVisible();
+    await expect.element(boton("Sin elegir")).toBeVisible();
     await expect.element(campo("Rinde")).toHaveValue("");
     await expect.element(boton("Guardar")).toBeDisabled();
   });
@@ -114,11 +126,10 @@ describe("FormularioDeReceta, el paso de editar", () => {
 
   it("«Guardar» se enciende recién con producto, rinde, un ingrediente y su bruto; un bruto en cero lo apaga", async () => {
     await render(formulario(armarElFormulario(NUEVA)));
-    await userEvent.selectOptions(campo("Producto"), P1);
+    await elegirProducto("Pizza");
     await userEvent.fill(campo("Rinde"), "10");
     await expect.element(boton("Guardar")).toBeDisabled();
-    await userEvent.selectOptions(campo("Ingredientes"), HARINA);
-    await userEvent.click(boton("Agregar"));
+    await agregarIngrediente("Harina Kilogramo");
     await expect.element(boton("Guardar")).toBeDisabled();
     await userEvent.fill(campo("Bruto (Kilogramo)"), "0");
     await expect.element(boton("Guardar")).toBeDisabled();
@@ -128,32 +139,131 @@ describe("FormularioDeReceta, el paso de editar", () => {
     await expect.element(boton("Guardar")).toBeDisabled();
   });
 
-  it("agregar sin elegir no hace nada; un ingrediente agregado deja de ofrecerse; quitar lo devuelve", async () => {
+  it("un ingrediente agregado deja de ofrecerse en la hoja; quitarlo lo devuelve", async () => {
     await render(formulario(armarElFormulario(NUEVA)));
-    await expect.element(boton("Agregar")).toBeDisabled();
-    await userEvent.selectOptions(campo("Ingredientes"), HARINA);
-    await userEvent.click(boton("Agregar"));
+    await agregarIngrediente("Harina Kilogramo");
     await expect.element(page.getByRole("group", { name: "Harina" })).toBeVisible();
-    const opciones = () =>
-      page
-        .getByLabelText("Ingredientes", { exact: true })
-        .getByRole("option")
+    const filas = async () => {
+      await userEvent.click(boton("Agregar ingrediente"));
+      const nombres = page
+        .getByRole("dialog")
+        .getByRole("listitem")
         .elements()
-        .map((e) => e.getAttribute("value"));
-    expect(opciones()).toEqual(["", SAL]);
+        .map((e) => e.textContent);
+      await userEvent.click(page.getByRole("dialog").getByRole("button", { name: "Cancelar" }));
+      return nombres;
+    };
+    expect(await filas()).toEqual(["SalGramo", "SalsaLitro", "GaseosaUnidad"]);
     await userEvent.click(boton("Quitar"));
     expect(page.getByRole("group", { name: "Harina" }).elements()).toHaveLength(0);
-    expect(opciones()).toEqual(["", HARINA, SAL]);
+    expect(await filas()).toEqual(["HarinaKilogramo", "SalGramo", "SalsaLitro", "GaseosaUnidad"]);
+  });
+});
+
+describe("FormularioDeReceta, la hoja de elegir", () => {
+  const dialogo = () => page.getByRole("dialog");
+
+  it("abre con «Buscar» enfocado, agrupa por clase en el orden Materia prima, Elaborado, Reventa y muestra la unidad fija de cada fila", async () => {
+    await render(formulario(armarElFormulario(NUEVA)));
+    await userEvent.click(boton("Agregar ingrediente"));
+    await expect
+      .element(dialogo().getByRole("heading", { name: "Agregar ingrediente" }))
+      .toBeVisible();
+    await expect.element(dialogo().getByLabelText("Buscar", { exact: true })).toHaveFocus();
+    const titulos = dialogo()
+      .getByRole("heading", { level: 3 })
+      .elements()
+      .map((e) => e.textContent);
+    expect(titulos).toEqual(["Materia prima", "Elaborado", "Reventa"]);
+    const filas = dialogo()
+      .getByRole("listitem")
+      .elements()
+      .map((e) => e.textContent);
+    expect(filas).toEqual(["HarinaKilogramo", "SalGramo", "SalsaLitro", "GaseosaUnidad"]);
+  });
+
+  it("«Buscar» filtra por lo que el nombre contiene, sin distinguir mayúsculas; sin coincidencias dice «Sin resultados»", async () => {
+    await render(formulario(armarElFormulario(NUEVA)));
+    await userEvent.click(boton("Agregar ingrediente"));
+    await userEvent.fill(dialogo().getByLabelText("Buscar", { exact: true }), "SAL");
+    expect(
+      dialogo()
+        .getByRole("listitem")
+        .elements()
+        .map((e) => e.textContent),
+    ).toEqual(["SalGramo", "SalsaLitro"]);
+    expect(dialogo().getByRole("heading", { level: 3 }).elements()).toHaveLength(2);
+    await userEvent.fill(dialogo().getByLabelText("Buscar", { exact: true }), "caja");
+    await expect.element(dialogo().getByText("Sin resultados")).toBeVisible();
+    expect(dialogo().getByRole("listitem").elements()).toHaveLength(0);
+  });
+
+  it("elegir una fila agrega la línea, cierra la hoja y deja el foco en su «Bruto»; lo escrito en «Buscar» no queda para la próxima vez", async () => {
+    await render(formulario(armarElFormulario(NUEVA)));
+    await userEvent.click(boton("Agregar ingrediente"));
+    await userEvent.fill(dialogo().getByLabelText("Buscar", { exact: true }), "har");
+    await userEvent.click(dialogo().getByRole("button", { name: "Harina Kilogramo", exact: true }));
+    expect(page.getByRole("dialog").elements()).toHaveLength(0);
+    await expect.element(campo("Bruto (Kilogramo)")).toHaveFocus();
+    await userEvent.click(boton("Agregar ingrediente"));
+    await expect.element(dialogo().getByLabelText("Buscar", { exact: true })).toHaveValue("");
+  });
+
+  it("«Cancelar» y Escape cierran sin agregar nada", async () => {
+    await render(formulario(armarElFormulario(NUEVA)));
+    await userEvent.click(boton("Agregar ingrediente"));
+    await userEvent.click(dialogo().getByRole("button", { name: "Cancelar", exact: true }));
+    expect(page.getByRole("dialog").elements()).toHaveLength(0);
+    await userEvent.click(boton("Agregar ingrediente"));
+    await userEvent.keyboard("{Escape}");
+    expect(page.getByRole("dialog").elements()).toHaveLength(0);
+    expect(document.querySelectorAll("fieldset")).toHaveLength(0);
+  });
+
+  it("el «Producto» de una receta nueva usa la misma hoja: lista plana con «Buscar», sin unidad, y el elegido queda a la vista", async () => {
+    await render(formulario(armarElFormulario(NUEVA)));
+    await userEvent.click(boton("Sin elegir"));
+    await expect.element(dialogo().getByRole("heading", { name: "Producto" })).toBeVisible();
+    expect(dialogo().getByRole("heading", { level: 3 }).elements()).toHaveLength(0);
+    await userEvent.fill(dialogo().getByLabelText("Buscar", { exact: true }), "fla");
+    expect(
+      dialogo()
+        .getByRole("listitem")
+        .elements()
+        .map((e) => e.textContent),
+    ).toEqual(["Flan"]);
+    await userEvent.click(dialogo().getByRole("button", { name: "Flan", exact: true }));
+    await expect.element(boton("Flan")).toBeVisible();
+    expect(boton("Sin elegir").elements()).toHaveLength(0);
+  });
+
+  it("al editar una receta no hay hoja de producto", async () => {
+    await render(formulario(armarElFormulario(EDITAR)));
+    expect(page.getByRole("group", { name: "Producto" }).elements()).toHaveLength(0);
+  });
+
+  it("axe, tamaños y sin desborde con la hoja abierta, en 390 y 1280 px", async () => {
+    for (const [ancho, alto] of [
+      [390, 800],
+      [1280, 800],
+    ] as const) {
+      await page.viewport(ancho, alto);
+      const { unmount } = await render(formulario(armarElFormulario(NUEVA)));
+      await userEvent.click(boton("Agregar ingrediente"));
+      expect(await violacionesDeAccesibilidad()).toEqual([]);
+      legibleYTocable();
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(ancho);
+      await unmount();
+    }
   });
 });
 
 describe("FormularioDeReceta, la confirmación", () => {
   const completar = async () => {
-    await userEvent.selectOptions(campo("Producto"), P1);
+    await elegirProducto("Pizza");
     await userEvent.fill(campo("Rinde"), "10");
     await userEvent.fill(campo("Pasos"), "Hornear.");
-    await userEvent.selectOptions(campo("Ingredientes"), HARINA);
-    await userEvent.click(boton("Agregar"));
+    await agregarIngrediente("Harina Kilogramo");
     await userEvent.fill(campo("Bruto (Kilogramo)"), "2,5");
     await userEvent.fill(campo("Merma (%)"), "10");
   };
