@@ -15,6 +15,8 @@ const base = inject("baseDePruebas");
 const interruptor = { tipo: "INTERRUPTOR", encendida: true };
 const IMAGEN = "https://res.cloudinary.com/mi-cuenta/image/upload/v1700000000/portal/fondo.jpg";
 // El logo de la empresa, pegado con la forma de siempre (misma cuenta que la imagen: la cuenta se anota una sola vez).
+// El host de carta de la marca que el recorrido da de alta: con UN solo portal servible, la raíz de ese host es el portal y su dirección corta es el host solo (PR 2, 0122).
+const HOST_DE_CARTA = "carta.portal.localhost";
 const LOGO = "https://res.cloudinary.com/mi-cuenta/image/upload/v1700000007/empresa/h.png";
 
 describe.skipIf(base === null)("recorrido del portal de la empresa", () => {
@@ -49,7 +51,7 @@ describe.skipIf(base === null)("recorrido del portal de la empresa", () => {
     });
     try {
       await crearDominio(mundo.mundo.dueno, mundo.mundo.marcaA, {
-        host: "carta.portal.localhost",
+        host: HOST_DE_CARTA,
         superficie: "CARTA",
         canonico: true,
       });
@@ -92,10 +94,17 @@ describe.skipIf(base === null)("recorrido del portal de la empresa", () => {
       );
       expect(await pagina.getByLabel("Dirección de la imagen").inputValue()).toBe(IMAGEN);
       expect(await pagina.getByLabel("Dirección del logo").inputValue()).toBe(LOGO);
-      // Con el portal creado aparece su dirección pública (con el host de carta de la marca, que el recorrido da de alta; sin host no hay dirección completa ni QR) y el QR descargable de ESA dirección (el SVG que baja es el que se dibuja a partir del texto que se ve).
+      // Con el portal creado aparece su dirección pública y el QR descargable de ESA dirección (el SVG que baja es el que se dibuja a partir del texto que se ve). Con el host de carta de la marca dado de
+      // alta y UN solo portal servible, la raíz del host es el portal: la dirección es el host solo (la corta). Sin host no hay dirección completa ni QR; con varios portales vale `/portal/<código>`
+      // (lo cubren `portal-web.test.ts` y `portal-raiz.test.ts`).
       const direccion =
-        (await pagina.locator("p", { hasText: "/portal/" }).first().textContent())?.trim() ?? "";
-      expect(direccion).toMatch(/^https:\/\/[^/]+\/portal\/[A-Za-z0-9_-]{22,64}$/);
+        (
+          await pagina
+            .locator("p", { hasText: `https://${HOST_DE_CARTA}` })
+            .first()
+            .textContent()
+        )?.trim() ?? "";
+      expect(direccion).toBe(`https://${HOST_DE_CARTA}`);
       const descarga = pagina.getByRole("link", { name: "Descargar QR" });
       expect(await descarga.getAttribute("download")).toBe("qr-del-portal.svg");
       const href = (await descarga.getAttribute("href")) ?? "";

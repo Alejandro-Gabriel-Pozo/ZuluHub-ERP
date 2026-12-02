@@ -72,6 +72,18 @@ export async function portalParaLaPantalla(
   };
 }
 
+/** El camino público de un portal en el host de carta (`/portal/<código>`): UN solo lugar, lo usan el enlace «← PORTAL» y la raíz del host. */
+export const rutaPublicaDelPortal = (codigo: string): string =>
+  `/portal/${encodeURIComponent(codigo)}`;
+
+/**
+ * El código del portal que muestra la RAÍZ del host, o `null` si no hay ninguno que se sirva o hay más de uno (la raíz queda como siempre). `puerta` es la resuelta para el host del pedido
+ * (`exigirPuerta("CARTA")`), nunca un dato del cliente.
+ */
+export function codigoDelPortalDeLaRaiz(puerta: AlcanceDelHost): Promise<string | null> {
+  return web.portalPublico().codigoDeLaRaiz(puerta);
+}
+
 export type EnlaceAlPortal = Readonly<{ href: string; texto: string }>;
 
 /**
@@ -84,7 +96,7 @@ export async function enlaceAlPortalDeLaCarta(
 ): Promise<EnlaceAlPortal | null> {
   const codigo = await web.portalPublico().codigoDelPortalDeLaCarta(puerta, codigoDeCarta);
   if (codigo === null) return null;
-  return { href: `/portal/${encodeURIComponent(codigo)}`, texto: texto({}, "portal.volver") };
+  return { href: rutaPublicaDelPortal(codigo), texto: texto({}, "portal.volver") };
 }
 
 /**

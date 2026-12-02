@@ -90,6 +90,7 @@ describe("apps/web/servidor/composicion.ts", () => {
       "memoriaDeImagenesDelPortal",
       "memoriaDeLogos",
       "portalPublico",
+      "raizPublicaDelPortal",
       "resolucionDeHost",
       "vidrieraPublica",
     ]);

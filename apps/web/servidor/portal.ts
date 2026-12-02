@@ -25,7 +25,7 @@ const dependencias: DependenciasDePortalWeb = {
   casosDeUso: web.casosDeUsoDePortal,
   consultas: web.consultasDePortal,
   respuesta: dependenciasDeSesion.respuesta,
-  hostPublicoDeLaCarta: web.hostPublicoDeLaCarta,
+  raizPublicaDelPortal: web.raizPublicaDelPortal,
   traedorDeLogo: web.imagenesExternas,
   memoriaDeLogo: web.memoriaDeImagenesDelPortal,
 };
