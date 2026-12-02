@@ -1,9 +1,9 @@
 import { textosDeVidriera } from "../../../../../src/capacidades/experiencia/vidriera/textos";
-import type { LetraBase } from "../../../../../src/capacidades/experiencia/vidriera/letra";
 import type {
   VistaDeVidriera,
   VistaDeFoto,
   VistaDeProducto,
+  VistaDeRedes,
   VistaDeSeccion,
 } from "../../../../../src/capacidades/experiencia/vidriera/vista";
 
@@ -142,6 +142,21 @@ const NOMBRES = [
   "Alfajor de maicena",
 ];
 
+const SIN_REDES_DE_PRUEBA: VistaDeRedes = {
+  instagram: null,
+  whatsapp: null,
+  ubicacion: null,
+  facebook: null,
+};
+
+/** Las cuatro redes cargadas, con direcciones de ejemplo. */
+export const REDES_DE_PRUEBA: VistaDeRedes = {
+  instagram: "https://www.instagram.com/laesquinacafe",
+  whatsapp: "https://wa.me/5492991234567",
+  ubicacion: "https://maps.google.com/?q=Av.+Belgrano+412",
+  facebook: "https://www.facebook.com/laesquinacafe",
+};
+
 /**
  * Una carta de `cantidad` productos (los 7 con forma propia y el resto de relleno) repartidos en seis secciones.
  * `cantidad` por encima de 40 hace aparecer la búsqueda.
@@ -149,7 +164,9 @@ const NOMBRES = [
 export function vidrieraDePrueba(
   opciones: {
     cantidad?: number;
-    letraBase?: LetraBase;
+    portada?: string | null;
+    redes?: VistaDeRedes;
+    logo?: string | null;
     lugar?: string | null;
     rubro?: string | null;
     modelo?: VistaDeVidriera["modelo"];
@@ -158,7 +175,9 @@ export function vidrieraDePrueba(
   const {
     modelo = "LISTA",
     cantidad = 60,
-    letraBase = "NORMAL",
+    portada = null,
+    redes = SIN_REDES_DE_PRUEBA,
+    logo = null,
     lugar = "Av. Belgrano 412 · todos los días de 7 a 21",
     rubro = "Cafetería",
   } = opciones;
@@ -193,8 +212,9 @@ export function vidrieraDePrueba(
     rubro,
     mensajeDePortada: null,
     lugar,
-    letraBase,
-    identidad: { cara: "DIA", tema: null, inicial: "L", logo: null },
+    portada,
+    redes,
+    identidad: { cara: "DIA", tema: null, inicial: "L", logo },
     hrefDeLaVidriera: RUTA,
     secciones,
     totalDeProductos: secciones.reduce((n, s) => n + s.productos.length, 0),

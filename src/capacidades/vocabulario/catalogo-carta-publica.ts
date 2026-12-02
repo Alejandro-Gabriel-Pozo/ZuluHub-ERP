@@ -14,11 +14,6 @@ export const TEXTOS_DE_CARTA_PUBLICA = {
   // La pantalla «Portal» de la empresa (DEC-CAT-008): sus textos nuevos viven en `textos-del-portal.ts`.
   ...TEXTOS_DEL_PORTAL,
   // Carta pública (C-2): lo que lee el comensal. La interfaz recibe estos textos ya resueltos.
-  "vidriera.letra.etiqueta": { porDefecto: "Letra" },
-  "vidriera.letra.grupo": { porDefecto: "Tamaño de la letra" },
-  "vidriera.letra.normal": { porDefecto: "Letra normal" },
-  "vidriera.letra.grande": { porDefecto: "Letra grande" },
-  "vidriera.letra.muy_grande": { porDefecto: "Letra muy grande" },
   "vidriera.buscar.etiqueta": { porDefecto: "Buscar en la carta" },
   "vidriera.buscar.un_resultado": { porDefecto: "1 resultado" },
   "vidriera.buscar.resultados": { porDefecto: "{cantidad} resultados", marcadores: ["cantidad"] },
@@ -42,6 +37,19 @@ export const TEXTOS_DE_CARTA_PUBLICA = {
     largoMaximo: 120,
   },
   "vidriera.producto.no_esta": { porDefecto: "Este producto ya no está en la carta." },
+  // La línea corta de un plato con muchas opciones (dueño, 02/12/2026): «Con guarnición a elección», «Con salsa a elección». El grupo es dato de la carta.
+  "vidriera.producto.con_a_eleccion": {
+    porDefecto: "Con {grupo} a elección",
+    marcadores: ["grupo"],
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "src/capacidades/experiencia/vidriera/vista.ts",
+        nombre: "armarVistaDeVidriera",
+      },
+    ],
+    fuente: { decision: "DEC-CAT-016" },
+  },
   "vidriera.pie.iva": { porDefecto: "Los precios incluyen IVA." },
   // «Conectá tu cuenta de fotos» (cuentas de imagen declaradas, 0102): PROPUESTA de la sesión de construcción, pendiente del OK del dueño (DEC-CAT-001). CD-2 y CD-4 no están; los errores son el genérico aprobado.
   "catalogo.cuentas_de_fotos.titulo": {
@@ -80,15 +88,31 @@ export const TEXTOS_DE_CARTA_PUBLICA = {
     usos: [USO_EN_EL_LIBRO],
     fuente: { decision: "DEC-CAT-003" },
   },
-  "vidriera.libro.ver_como_lista": {
-    porDefecto: "Ver como lista",
+  // Maqueta v4 del Libro (DEC-CAT-016): el título del índice y los nombres de los íconos de las redes.
+  "vidriera.libro.menu": {
+    porDefecto: "Menú",
     usos: [USO_EN_EL_LIBRO],
-    fuente: { decision: "DEC-CAT-003" },
+    fuente: { decision: "DEC-CAT-016" },
   },
-  "vidriera.libro.ver_como_libro": {
-    porDefecto: "Ver como libro",
+  "vidriera.libro.red_instagram": {
+    porDefecto: "Instagram",
     usos: [USO_EN_EL_LIBRO],
-    fuente: { decision: "DEC-CAT-003" },
+    fuente: { decision: "DEC-CAT-016" },
+  },
+  "vidriera.libro.red_whatsapp": {
+    porDefecto: "WhatsApp",
+    usos: [USO_EN_EL_LIBRO],
+    fuente: { decision: "DEC-CAT-016" },
+  },
+  "vidriera.libro.red_ubicacion": {
+    porDefecto: "Ubicación",
+    usos: [USO_EN_EL_LIBRO],
+    fuente: { decision: "DEC-CAT-016" },
+  },
+  "vidriera.libro.red_facebook": {
+    porDefecto: "Facebook",
+    usos: [USO_EN_EL_LIBRO],
+    fuente: { decision: "DEC-CAT-016" },
   },
   // Modelo de la carta (DEC-CAT-004): el dueño pidió el selector Lista/Libro el 27/11/2026. «Lista» y «Libro» son de `portal-de-la-empresa.html` (aprobados); «Modelo» es propuesta aceptada por delegación (fila 173).
   "catalogo.carta.mensaje_de_portada": {

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import { violacionesDeAccesibilidad } from "../../pruebas/ayudas";
-import { ContenedorDeLetra } from "./ContenedorDeLetra.cliente";
+import { LetraDeLaCarta } from "./LetraDeLaCarta";
 import { PaginaDeProducto, PaginaDeProductoQueYaNoEsta } from "./PaginaDeProducto";
 import { CAPUCHINO, CON_FOTO, SIN_NADA, TEXTOS } from "./datosDePrueba";
 
@@ -13,14 +13,14 @@ afterEach(() => {
 });
 
 const pagina = (producto = CAPUCHINO) => (
-  <ContenedorDeLetra letraBase="NORMAL">
+  <LetraDeLaCarta>
     <PaginaDeProducto
       producto={producto}
       vidriera="La Esquina Café"
       hrefDeLaVidriera="/ejemplo#cafes"
       textos={TEXTOS}
     />
-  </ContenedorDeLetra>
+  </LetraDeLaCarta>
 );
 
 describe("página del producto (entrada directa, §3.2)", () => {
@@ -54,15 +54,13 @@ describe("página del producto (entrada directa, §3.2)", () => {
     expect(img?.getAttribute("width")).toBe("480");
   });
 
-  it("respeta el paso de «Letra» recordado: 25 px con «muy grande»", async () => {
+  it("usa la letra única de la carta (18 px), sin depender de lo que haya guardado el navegador", async () => {
     window.localStorage.setItem("pd-vidriera-letra", "MUY_GRANDE");
     await render(pagina());
     await vi.waitFor(() => {
-      const h2 = document.querySelector("h2") as Element;
-      expect(parseFloat(getComputedStyle(h2).fontSize)).toBeGreaterThanOrEqual(16);
       expect(
         parseFloat(getComputedStyle(document.querySelector("main") as Element).fontSize),
-      ).toBeCloseTo(25, 1);
+      ).toBeCloseTo(18, 1);
     });
   });
 

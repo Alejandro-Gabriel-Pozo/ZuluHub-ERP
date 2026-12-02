@@ -2,12 +2,11 @@ import { describe, expect, it } from "vitest";
 import { CATALOGO_DE_TEXTOS } from "./catalogo";
 
 /**
- * Decisión del dueño (12/11/2026, A10): cuando una pantalla nombra la medida de un producto se dice «medida», nunca «tamaño». No cambian «Tamaño de la letra», los tamaños de archivo,
+ * Decisión del dueño (12/11/2026, A10): cuando una pantalla nombra la medida de un producto se dice «medida», nunca «tamaño». No cambian los tamaños de archivo,
  * imagen o pantalla ni los valores «Chico/Mediano/Grande». Previene: que un texto nuevo del catálogo vuelva a decir «tamaño» para la medida de un producto (el vocabulario ya cumple hoy).
  * Un texto con «tamaño» solo pasa si figura acá, con su motivo: lista cerrada (denegar por defecto).
  */
 const EXCEPCIONES: Readonly<Record<string, string>> = {
-  "vidriera.letra.grupo": "«Tamaño de la letra» de la carta: no es la medida de un producto",
   "salon.texto.admin_tamano": "el tamaño de una mesa en el salón: no es la medida de un producto",
 };
 

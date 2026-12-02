@@ -89,6 +89,20 @@
      (nunca toma la marca). Lo verifica `plantillas/vidriera/contraste.test.ts`. */
   --color-agotado: #8f1d16;
 
+  /*
+   * El Libro de la carta pública (maqueta v4 aprobada por el dueño, 01/12/2026, DEC-CAT-016): una sola mirada oscura que no toma los colores de la marca ni cambia con la superficie. Cada texto llega a 7:1 sobre
+   * `--libro-fondo` (lo mide `plantillas/vidriera/PlantillaLibro.test.tsx`). `--libro-sombra` es la mancha detrás del logo y el velo de la portada. Serif del sistema para títulos y precios: no se descarga ninguna fuente.
+   * `--radio-libro` (20 px, el tope del sistema) da los botones y los íconos redondos de la maqueta sin llegar a la píldora.
+   */
+  --libro-fondo: #181818;
+  --libro-acento: #98bdbc;
+  --libro-texto: #f5efe2;
+  --libro-tenue: #cfc8b8;
+  --libro-etiqueta: #b4d4d3;
+  --libro-sombra: #0c0b0a;
+  --libro-serif: Georgia, "Times New Roman", serif;
+  --radio-libro: 1.25rem;
+
   /* Capas (z-index): una escala corta con nombre por función; ningún `z-index` suelto en los componentes. */
   --capa-sobre-contenido: 1;
   --capa-franja-de-aviso: 10;
