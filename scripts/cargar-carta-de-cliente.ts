@@ -54,6 +54,7 @@ export type ConsultasDeLaCarga = Pick<
   | "verFamilia"
   | "listarFichasDeOpcion"
   | "fichasDeLasOpcionesDelProducto"
+  | "opcionesParaLaPantalla"
 >;
 
 export type TipoDeRenglon =
@@ -452,16 +453,36 @@ async function planificarYCargar(entrada: EntradaDeCargarCarta): Promise<Informe
   }
 
   // 3b. «aparece en la guía» de las salsas y guarniciones (el grupo, nunca la variante) y fichas de las opciones (la descripción de cada opción y su vínculo con ella).
-  // El estado de la marca TODAVÍA no se puede leer por una consulta de catálogo (llega en una rama siguiente): `ver` lo informa como «no verificable» y `aplicar` lo marca
-  // con el estado explícito (`marcarGrupoEnLaGuia` es idempotente por estado deseado: repetirlo da «ya estaba» sin escribir ni auditar).
-  const gruposEnGuia = new Map<string, number>();
+  // El estado de la marca se lee con `opcionesParaLaPantalla` (`apareceEnLaGuia` del grupo): `ver` informa por nombre de grupo cuántos platos faltan marcar (CREAR) o ya están marcados (SIN_CAMBIOS);
+  // `aplicar` marca con el estado explícito (`marcarGrupoEnLaGuia` es idempotente por estado deseado: repetirlo da «ya estaba» sin escribir ni auditar). Un plato cuyos grupos no son los del archivo
+  // (DIFIERE) no se marca; uno que esta corrida crea se marca al crearse.
+  type CuentaDeGuia = { porMarcar: number; marcados: number; difieren: number };
+  const gruposEnGuia = new Map<string, CuentaDeGuia>();
   for (const p of carta.productos) {
-    if (sinGruposNuestros.has(p.clave)) continue;
+    const productoId = idDe(`producto:${p.clave}`);
     for (const g of p.grupos) {
       if (!g.enGuia) continue;
-      gruposEnGuia.set(g.nombre, (gruposEnGuia.get(g.nombre) ?? 0) + 1);
-      const productoId = idDe(`producto:${p.clave}`);
+      const cuenta = gruposEnGuia.get(g.nombre) ?? { porMarcar: 0, marcados: 0, difieren: 0 };
+      gruposEnGuia.set(g.nombre, cuenta);
+      if (sinGruposNuestros.has(p.clave)) {
+        cuenta.difieren += 1;
+        continue;
+      }
       const grupoId = idDe(`grupo:${p.clave}/${g.clave}`);
+      let yaMarcado = false;
+      if (existentes.has(p.clave) && !seCrean.has(p.clave)) {
+        const hoy = leer(
+          "guia",
+          `${p.clave}/${g.clave}`,
+          await consultas.opcionesParaLaPantalla(contexto, { productoId }),
+        );
+        yaMarcado = hoy.grupos.find((x) => x.id === grupoId)?.apareceEnLaGuia === true;
+      }
+      if (yaMarcado) {
+        cuenta.marcados += 1;
+        continue;
+      }
+      cuenta.porMarcar += 1;
       pasos.push(async () => {
         const hoy = await fichaDe(p.clave, productoId);
         if (hoy === null)
@@ -479,12 +500,13 @@ async function planificarYCargar(entrada: EntradaDeCargarCarta): Promise<Informe
       });
     }
   }
-  for (const [nombre, platos] of gruposEnGuia) {
+  for (const [nombre, c] of gruposEnGuia) {
+    const detalle = `${String(c.porMarcar)} por marcar, ${String(c.marcados)} ya marcados, ${String(c.difieren)} con otros grupos (no se tocan)`;
     nota(
       "guia",
       nombre,
-      "NO_VERIFICABLE",
-      `${String(platos)} platos lo piden «en la guía»; su estado todavía no se puede leer: «aplicar» lo marca y repetirlo es seguro`,
+      c.porMarcar > 0 ? "CREAR" : c.difieren > 0 ? "DIFIERE" : "SIN_CAMBIOS",
+      detalle,
     );
   }
   type FichaPedida = Readonly<{ id: string; grupo: string; nombre: string; descripcion: string }>;

@@ -471,7 +471,7 @@ describe.skipIf(base === null)("carga de la carta contra una base real", () => {
         empresa,
       ]);
 
-    it("una ficha por (grupo, opción), vinculada a cada plato que la nombra; repetir no cambia nada; la guía se informa como no cargada", async () => {
+    it("una ficha por (grupo, opción), vinculada a cada plato que la nombra; repetir no cambia nada; la guía se lee: por marcar → marcada → sin cambios", async () => {
       const e = await c.escenario();
       const carta = conFichas();
       const ver = await cargar(e, "ver", { carta });
@@ -479,6 +479,11 @@ describe.skipIf(base === null)("carga de la carta contra una base real", () => {
       expect(acciones(ver, "CREAR").some((r) => r.tipo === "ficha")).toBe(true);
       expect(await fichas(e.empresa)).toHaveLength(0);
       expect(await enLaGuia(e.empresa)).toBe(0);
+      expect(
+        acciones(ver, "CREAR")
+          .filter((r) => r.tipo === "guia")
+          .map((r) => r.clave),
+      ).toEqual(["Guarnición"]);
       const primera = await cargar(e, "aplicar", { carta });
       expect(primera.ok).toBe(true);
       const guardadas = await fichas(e.empresa);
@@ -489,10 +494,20 @@ describe.skipIf(base === null)("carga de la carta contra una base real", () => {
         },
       ]);
       expect(await vinculadas(e.empresa)).toBe(2);
-      // «Aparece en la guía»: el estado no se puede leer todavía (se informa «no verificable») y `aplicar` lo marca por estado explícito.
-      const guia = acciones(primera, "NO_VERIFICABLE").filter((r) => r.tipo === "guia");
-      expect(guia.map((r) => r.clave)).toEqual(["Guarnición"]);
+      // «Aparece en la guía»: `aplicar` marca por estado explícito (2 platos); después `ver` lo lee y lo informa «sin cambios».
+      expect(
+        acciones(primera, "CREAR")
+          .filter((r) => r.tipo === "guia")
+          .map((r) => r.clave),
+      ).toEqual(["Guarnición"]);
       expect(await enLaGuia(e.empresa)).toBe(2);
+      const despues = await cargar(e, "ver", { carta });
+      expect(
+        acciones(despues, "SIN_CAMBIOS")
+          .filter((r) => r.tipo === "guia")
+          .map((r) => r.clave),
+      ).toEqual(["Guarnición"]);
+      expect(acciones(despues, "CREAR").filter((r) => r.tipo === "guia")).toHaveLength(0);
       const antes = await huella(e.empresa);
       const segunda = await cargar(e, "aplicar", { carta });
       expect(segunda.ok && segunda.cuenta.CREAR === 0).toBe(true);
