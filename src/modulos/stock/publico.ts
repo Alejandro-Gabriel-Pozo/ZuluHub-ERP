@@ -203,6 +203,8 @@ export type {
   UltimoCostoDeCompra,
 } from "./consultas/costos";
 export type {
+  CambioDeComponente,
+  ComparacionDeVersiones,
   FichaDeCocina,
   FichaDeReceta,
   LineaDeCocina,

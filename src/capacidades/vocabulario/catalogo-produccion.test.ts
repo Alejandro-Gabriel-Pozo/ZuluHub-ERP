@@ -70,6 +70,11 @@ describe("los textos de producción, receta y lotes", () => {
       "Guardar como receta propia",
       "Volver a la central",
       "La central cambió",
+      // Versiones y «Comparar» (entrega 2 de Recetas), propuestos y aceptados por delegación (fila 173), DEC-PRO-007.
+      "Agregado",
+      "Quitado",
+      "Cambió",
+      "No hay cambios.",
       "Ingredientes",
       "Merma",
       "Bruto",
