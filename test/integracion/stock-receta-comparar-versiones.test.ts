@@ -57,13 +57,12 @@ describe.skipIf(base === null)("versiones de la receta y comparar", () => {
     consultas: () => consultas,
     respuesta: { registrar: () => undefined },
   });
-  const dependenciasConPersonas = (): DependenciasDeRecetasWeb =>
-    ({
-      casosDeUso: () => stock,
-      consultas: () => consultas,
-      personas: () => crearConsultasDeIdentidad({ transacciones: m.entorno, reglas: m.reglas }),
-      respuesta: { registrar: () => undefined },
-    }) as unknown as DependenciasDeRecetasWeb;
+  const dependenciasConPersonas = (): DependenciasDeRecetasWeb => ({
+    casosDeUso: () => stock,
+    consultas: () => consultas,
+    personas: () => crearConsultasDeIdentidad({ transacciones: m.entorno, reglas: m.reglas }),
+    respuesta: { registrar: () => undefined },
+  });
 
   /** Un plato con tres versiones centrales: 1 = harina; 2 = harina (más) y queso; 3 = solo queso. Y una propia de la sucursal principal. */
   const escenario = async () => {
