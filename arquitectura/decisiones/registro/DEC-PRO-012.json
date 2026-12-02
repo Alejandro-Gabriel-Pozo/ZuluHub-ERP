@@ -1,0 +1,10 @@
+{
+  "id": "DEC-PRO-012",
+  "fecha": "2026-12-02",
+  "quien": "sesión",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Sin permiso de controlar el stock, «Nuevo producto» crea igual el producto y avisa «Se creó sin controlar el stock» sin agregarlo a la receta.",
+  "que_cambia": "Un texto nuevo para el cliente: «Se creó sin controlar el stock». Si se corrige, cambia solo el texto del aviso. SUPUESTO de la sesión: el dueño pidió un aviso sin dar el texto.",
+  "donde": "alta-rapida-de-producto-web.ts, HojaDeElegirEnLaReceta.cliente.tsx, catalogo-produccion.ts (receta.edicion.sin_control_de_stock); pedido del orquestador del 03/12 («un aviso dice que no se controló»)"
+}

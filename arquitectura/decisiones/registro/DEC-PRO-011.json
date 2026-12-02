@@ -1,0 +1,10 @@
+{
+  "id": "DEC-PRO-011",
+  "fecha": "2026-12-02",
+  "quien": "dueño",
+  "tipo": "DATOS",
+  "estado": "CONFIRMADA",
+  "decision": "Dentro de la hoja de ingredientes, «Nuevo producto» da de alta con ¿Qué es?, Nombre y Unidad, deja controlando stock a la materia prima y a la reventa, y lo agrega a la receta.",
+  "que_cambia": "Excepción a la decisión del 13/11/2026 (el alta nace sin controlar stock) solo para el alta rápida de la cocina. El «insumo» de la cocina se da de alta como «Materia prima». Sin permiso de controlar, se crea igual con un aviso.",
+  "donde": "Chat («Sí a las tres, aprobado», vía el orquestador Padre); alta-rapida-de-producto-web.ts, HojaDeElegirEnLaReceta.cliente.tsx; maqueta hoja-de-ingredientes"
+}

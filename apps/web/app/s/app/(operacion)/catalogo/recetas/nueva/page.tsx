@@ -1,3 +1,4 @@
+import { altaRapidaDeProductoAccion } from "../../../../acciones-de-alta-rapida";
 import { errorDeCodigo } from "../../../../../../../../../src/capacidades/experiencia/respuesta";
 import { conTitulo, pantallaDeOperacion } from "../../../../../../../pantallas/operacion";
 import { puedeEditarRecetas } from "../../../../../../../servidor/ofertas-de-stock";
@@ -50,6 +51,7 @@ export default async function PaginaDeLaRecetaNueva({ searchParams }: PropsDePag
       formulario.titulo,
       <FormularioDeReceta
         formulario={formulario}
+        crearProducto={altaRapidaDeProductoAccion}
         accion={guardarRecetaAccion.bind(null, ligado)}
         confirmar={confirmarRecetaAccion.bind(null, ligado)}
       />,

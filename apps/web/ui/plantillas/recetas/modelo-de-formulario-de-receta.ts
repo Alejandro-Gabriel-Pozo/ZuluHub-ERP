@@ -5,6 +5,7 @@ import {
 } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { formatearCantidad } from "../../patrones/formato-fiscal";
 import { costoRedondeado } from "../produccion/modelo-de-orden";
+import { UNIDADES } from "../../../../../src/primitivas/unidades/unidades";
 import { cantidadConUnidad, textoDeLaUnidad } from "../produccion/modelo-de-ordenes";
 import type { GrupoDeclarado, OpcionDeLaHoja } from "./modelo-de-hoja-de-elegir";
 
@@ -51,6 +52,8 @@ export type EntradaDelFormulario = Readonly<{
   version: number;
 }>;
 
+type Opcion = Readonly<{ valor: string; etiqueta: string }>;
+
 export type LineaDelFormulario = Readonly<{
   clave: string;
   ingredienteId: string;
@@ -71,6 +74,11 @@ export type TextosDelFormulario = Readonly<{
   buscar: string;
   sinResultados: string;
   cerrar: string;
+  nuevoProducto: string;
+  queEs: string;
+  nombre: string;
+  unidad: string;
+  sinControlDeStock: string;
   quitar: string;
   guardar: string;
   guardarComoVersion: string;
@@ -94,6 +102,13 @@ export type FormularioArmado = Readonly<{
   ofrecidos: readonly OpcionDeLaHoja[];
   /** Los grupos de la hoja de ingredientes, en orden: Materia prima, Elaborado y Reventa (los textos de clase ya aprobados). */
   clases: readonly GrupoDeclarado[];
+  /** Lo que ofrece «Nuevo producto» dentro de la hoja (DEC-PRO-011): las clases de la cocina (las mismas de los grupos), las unidades con su nombre y los valores de partida. */
+  altaRapida: Readonly<{
+    clases: readonly Opcion[];
+    unidades: readonly Opcion[];
+    claseInicial: string;
+    unidadInicial: string;
+  }>;
   /** Nombre y unidad de cada ingrediente que puede haber en una línea (los ofrecidos y los de la receta que ya existe), por su id. */
   catalogo: Readonly<
     Record<string, Readonly<{ nombre: string; unidad: string; unidadId: string }>>
@@ -130,6 +145,11 @@ const CLAVES_DE_TEXTOS = {
   buscar: "catalogo.lista.buscar",
   sinResultados: "catalogo.lista.sin_resultados",
   cerrar: "vidriera.producto.cerrar",
+  nuevoProducto: "catalogo.lista.nuevo",
+  queEs: "catalogo.lista.que_es",
+  nombre: "catalogo.dato.nombre",
+  unidad: "catalogo.dato.unidad",
+  sinControlDeStock: "receta.edicion.sin_control_de_stock",
   quitar: "catalogo.accion.quitar",
   guardar: "catalogo.accion.guardar",
   guardarComoVersion: "receta.edicion.guardar_como_version",
@@ -141,6 +161,9 @@ const CLAVES_DE_TEXTOS = {
   diferencia: "receta.edicion.diferencia",
   sinCosto: "stock.accion.sin_costo",
 } as const satisfies Readonly<Record<keyof TextosDelFormulario, ClaveDeTexto>>;
+
+/** La unidad con la que abre «Nuevo producto»: la misma con la que abre el alta de un producto. */
+const UNIDAD_INICIAL = "UNIDAD";
 
 /** El orden de los grupos de la hoja de ingredientes y el texto de cada clase (los de `productos.html`, ya aprobados). */
 const CLASES_DE_LA_HOJA = [
@@ -200,6 +223,15 @@ export function armarElFormulario(
       grupo: i.claseDeUso,
     })),
     clases: CLASES_DE_LA_HOJA.map((c) => ({ clave: c.clase, rotulo: texto(d, c.texto) })),
+    altaRapida: {
+      clases: CLASES_DE_LA_HOJA.map((c) => ({ valor: c.clase, etiqueta: texto(d, c.texto) })),
+      unidades: Object.keys(UNIDADES).map((id) => ({
+        valor: id,
+        etiqueta: textoDeLaUnidad(id, d),
+      })),
+      claseInicial: CLASES_DE_LA_HOJA[0].clase,
+      unidadInicial: UNIDAD_INICIAL,
+    },
     catalogo,
     rinde: sinCerosDeRelleno(entrada.rinde),
     pasos: entrada.pasos ?? "",

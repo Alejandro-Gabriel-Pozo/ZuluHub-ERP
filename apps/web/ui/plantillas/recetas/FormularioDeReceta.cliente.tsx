@@ -6,6 +6,7 @@ import {
   REGLA_DE_MERMA,
 } from "../../../../../src/capacidades/experiencia/reglas-de-cantidad";
 import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
+import type { ResultadoDeAltaRapida } from "../../../../../src/composicion/alta-rapida-de-producto-web";
 import { Boton } from "../../componentes/Boton.cliente";
 import { Campo } from "../../componentes/Campo";
 import { CampoNumero } from "../../componentes/CampoNumero";
@@ -15,6 +16,7 @@ import { Pila } from "../../primitivas/Pila";
 import { Texto } from "../../primitivas/Texto";
 import estilos from "./FormularioDeReceta.module.css";
 import { HojaDeElegirEnLaReceta } from "./HojaDeElegirEnLaReceta.cliente";
+import type { ResultadoDeCrearProducto } from "./NuevoProductoEnLaHoja.cliente";
 import {
   armarLaConfirmacion,
   type FormularioArmado,
@@ -35,6 +37,8 @@ export type PropsDeFormularioDeReceta = Readonly<{
   accionPropia?: AccionDeFormulario | undefined;
   /** La acción de servidor que calcula la confirmación (`confirmarRecetaAccion` ya ligada igual); no guarda nada. */
   confirmar: (datos: FormData) => Promise<ResultadoDeConfirmar>;
+  /** La acción de servidor del alta rápida (`altaRapidaDeProductoAccion`, DEC-PRO-011): con ella la hoja de ingredientes ofrece «Nuevo producto»; sin ella no. */
+  crearProducto?: ((datos: FormData) => Promise<ResultadoDeCrearProducto>) | undefined;
 }>;
 
 const SIN_ERROR: Readonly<{ error: ErrorPublico | null }> = { error: null };
@@ -55,6 +59,7 @@ export function FormularioDeReceta({
   accion,
   accionPropia,
   confirmar,
+  crearProducto,
 }: PropsDeFormularioDeReceta) {
   const { textos } = formulario;
   const [errorDeGuardar, setErrorDeGuardar] = useState<ErrorPublico | null>(null);
@@ -70,7 +75,11 @@ export function FormularioDeReceta({
   /** Qué hoja de elegir está abierta: la de ingredientes, la del producto de una receta nueva o ninguna. */
   const [hoja, setHoja] = useState<"INGREDIENTE" | "PRODUCTO" | null>(null);
   /** La línea recién agregada: al cerrarse la hoja, el foco va a su «Bruto» (lo que sigue es cargar la cantidad). */
-  const aEnfocar = useRef<string | null>(null);
+  const [aEnfocar, setAEnfocar] = useState<string | null>(null);
+  /** El producto recién creado en «Nuevo producto» que se agrega a la receta apenas la página trae su unidad (el servidor la fija al volver a leer lo que se ofrece). */
+  const [porAgregar, setPorAgregar] = useState<string | null>(null);
+  /** El aviso de «Nuevo producto» cuando el producto se creó pero no quedó controlando stock. */
+  const [aviso, setAviso] = useState<string | null>(null);
   const [vista, setVista] = useState<VistaDeLaConfirmacion | null>(null);
   const [errorDeLaVista, setErrorDeLaVista] = useState<ErrorPublico | null>(null);
   const [calculando, setCalculando] = useState(false);
@@ -85,10 +94,30 @@ export function FormularioDeReceta({
     lineas.every((l) => hayCantidad(l.bruto));
 
   useEffect(() => {
-    if (aEnfocar.current === null) return;
-    document.querySelector<HTMLInputElement>(`#linea-${aEnfocar.current} input`)?.focus();
-    aEnfocar.current = null;
-  }, [lineas]);
+    if (aEnfocar === null) return;
+    document.querySelector<HTMLInputElement>(`#linea-${aEnfocar} input`)?.focus();
+  }, [aEnfocar]);
+
+  /** Agrega la línea de un ingrediente (la hoja y «Nuevo producto» terminan acá) y deja el foco en su «Bruto». */
+  const agregarLinea = (ingredienteId: string) => {
+    const clave = `l${String(siguiente)}`;
+    setLineas((actuales) => [...actuales, { clave, ingredienteId, bruto: "", merma: "" }]);
+    setSiguiente(siguiente + 1);
+    setAEnfocar(clave);
+  };
+
+  // El producto recién creado entra a la receta cuando la página ya lo ofrece con su unidad (llega con la respuesta de la acción; se ajusta durante el render, sin cuadro intermedio).
+  if (porAgregar !== null && formulario.catalogo[porAgregar] !== undefined) {
+    setPorAgregar(null);
+    if (!lineas.some((l) => l.ingredienteId === porAgregar)) agregarLinea(porAgregar);
+  }
+
+  /** «Nuevo producto» creó el producto: entra a la receta si ya se puede usar como ingrediente (el elaborado aparece solo; materia prima y reventa, si quedaron controlando stock); si no, avisa. */
+  const alCrearProducto = (producto: ResultadoDeAltaRapida, claseDeUso: string) => {
+    setHoja(null);
+    if (claseDeUso === "ELABORADO" || producto.controlado) setPorAgregar(producto.productoId);
+    else setAviso(textos.sinControlDeStock);
+  };
 
   const cambiar = (clave: string, cambio: Partial<LineaDelFormulario>) => {
     setLineas((actuales) => actuales.map((l) => (l.clave === clave ? { ...l, ...cambio } : l)));
@@ -278,10 +307,12 @@ export function FormularioDeReceta({
           </fieldset>
         );
       })}
+      {aviso === null ? null : <p role="status">{aviso}</p>}
       <div>
         <Boton
           variante="secundaria"
           alTocar={() => {
+            setAviso(null);
             setHoja("INGREDIENTE");
           }}
         >
@@ -294,17 +325,20 @@ export function FormularioDeReceta({
         textos={textos}
         opciones={disponibles}
         grupos={formulario.clases}
+        nuevo={
+          crearProducto === undefined
+            ? undefined
+            : {
+                altaRapida: formulario.altaRapida,
+                crear: crearProducto,
+                alCrear: alCrearProducto,
+              }
+        }
         alElegir={(valor) => {
           // Uno que ya está en la receta no se repite (la hoja solo ofrece los que faltan; esto cubre un doble toque).
           if (!disponibles.some((o) => o.valor === valor)) return;
-          const clave = `l${String(siguiente)}`;
-          setLineas((actuales) => [
-            ...actuales,
-            { clave, ingredienteId: valor, bruto: "", merma: "" },
-          ]);
-          setSiguiente(siguiente + 1);
           setHoja(null);
-          aEnfocar.current = clave;
+          agregarLinea(valor);
         }}
         alCerrar={() => {
           setHoja(null);
