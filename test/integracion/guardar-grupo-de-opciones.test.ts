@@ -361,4 +361,139 @@ describe.skipIf(base === null)("guardar el grupo de opciones: caso de uso atómi
     expect(await fichas(e)).toBe(0);
     expect(await marca(p.grupo)).toBe(false);
   });
+
+  describe("ALTA de un grupo nuevo (con `clase` y un `grupoId` que genera quien llama)", () => {
+    const alta = (
+      producto: string,
+      version: number,
+      extra: Partial<EntradaDeGuardarGrupoDeOpciones> = {},
+    ): EntradaDeGuardarGrupoDeOpciones => ({
+      productoId: producto,
+      grupoId: randomUUID(),
+      clase: "INCLUIDA",
+      versionDeOpcionesEsperada: version,
+      nombre: "Guarnición",
+      esObligatorio: true,
+      admiteVarias: false,
+      seMuestraEnCarta: false,
+      apareceEnLaGuia: true,
+      opciones: ["Puré", "Papas fritas"].map((nombre, i) => ({
+        id: randomUUID(),
+        clave: `fila-${i}`,
+        nombre,
+        recargo: "0",
+        activa: true,
+        descripcion: `Descripción de ${nombre}`,
+        fichaVersion: null,
+        fichaActiva: null,
+      })),
+      ...extra,
+    });
+    const gruposDe = (producto: string) =>
+      c.contar("select count(*) as n from grupo_de_elecciones where producto_id = $1", [producto]);
+
+    it("crea el grupo, sus opciones, la marca de la guía y las fichas en una sola transacción; repetir el alta es yaEstaba", async () => {
+      const e = await c.escenario();
+      const producto = await productoDeBase(c.dueno, e.empresa);
+      const v = await versionDeOpciones(producto);
+      const entrada = alta(producto, v);
+      const primera = valorDe(await guardar(e, entrada));
+      expect(primera.yaEstaba).toBe(false);
+      expect(await gruposDe(producto)).toBe(1);
+      expect(await marca(entrada.grupoId)).toBe(true);
+      expect(await fichas(e)).toBe(2);
+      const l = await lectura(e, producto);
+      expect(l.grupos[0]).toMatchObject({
+        id: entrada.grupoId,
+        clase: "INCLUIDA",
+        apareceEnLaGuia: true,
+      });
+      expect(l.grupos[0]?.opciones.map((o) => [o.nombre, o.ficha?.descripcion])).toEqual([
+        ["Puré", "Descripción de Puré"],
+        ["Papas fritas", "Descripción de Papas fritas"],
+      ]);
+      // El mismo alta, con la versión que ya quedó vieja: nada se duplica ni se audita de nuevo.
+      const auditoriasAntes = await auditorias(e, "FICHA_DE_OPCION_CREADA");
+      expect(valorDe(await guardar(e, entrada))).toEqual({
+        versionDeOpciones: primera.versionDeOpciones,
+        yaEstaba: true,
+      });
+      expect(await gruposDe(producto)).toBe(1);
+      expect(await fichas(e)).toBe(2);
+      expect(await auditorias(e, "FICHA_DE_OPCION_CREADA")).toBe(auditoriasAntes);
+    });
+
+    it("dos altas simultáneas con el MISMO grupoId dejan un solo grupo y las fichas una vez", async () => {
+      const e = await c.escenario();
+      const producto = await productoDeBase(c.dueno, e.empresa);
+      const entrada = alta(producto, await versionDeOpciones(producto));
+      const resultados = await Promise.all([guardar(e, entrada), guardar(e, entrada)]);
+      expect(resultados.filter((r) => r.ok && !r.valor.yaEstaba)).toHaveLength(1);
+      for (const r of resultados.filter((x) => !x.ok))
+        expect([
+          "OPCIONES_DESACTUALIZADAS",
+          "ID_REUTILIZADO",
+          "FICHA_DE_OPCION_DUPLICADA",
+        ]).toContain(r.ok ? "" : r.error.codigo);
+      expect(await gruposDe(producto)).toBe(1);
+      expect(await fichas(e)).toBe(2);
+    });
+
+    it("TODO O NADA: un error en la segunda fila no deja ni el grupo, ni sus opciones, ni la primera ficha", async () => {
+      const e = await c.escenario();
+      const producto = await productoDeBase(c.dueno, e.empresa);
+      const v = await versionDeOpciones(producto);
+      const base_ = alta(producto, v);
+      const entrada = alta(producto, v, {
+        opciones: base_.opciones.map((o, i) => ({
+          ...o,
+          descripcion: i === 0 ? "Válida" : "a".repeat(121),
+        })),
+      });
+      expect(await guardar(e, entrada)).toEqual({
+        ok: false,
+        error: { codigo: "DESCRIPCION_DE_OPCION_INVALIDA", opcion: "fila-1" },
+      });
+      expect(await gruposDe(producto)).toBe(0);
+      expect(await fichas(e)).toBe(0);
+      expect(await versionDeOpciones(producto)).toBe(v);
+    });
+
+    it("la clase solo vale en el alta: la variante de tamaño no se crea por acá, ni se cambia la clase de un grupo que existe; un nombre repetido es GRUPO_DUPLICADO", async () => {
+      const e = await c.escenario();
+      const producto = await productoDeBase(c.dueno, e.empresa);
+      const v = await versionDeOpciones(producto);
+      expect(
+        await guardar(e, alta(producto, v, { clase: "VARIANTE" as unknown as "INCLUIDA" })),
+      ).toEqual({ ok: false, error: { codigo: "CLASE_DE_GRUPO_INVALIDA" } });
+      const creada = alta(producto, v);
+      valorDe(await guardar(e, creada));
+      const v2 = await versionDeOpciones(producto);
+      expect(
+        await guardar(e, { ...creada, clase: "ADICIONAL", versionDeOpcionesEsperada: v2 }),
+      ).toEqual({
+        ok: false,
+        error: { codigo: "CLASE_DE_GRUPO_INVALIDA" },
+      });
+      expect(await guardar(e, alta(producto, v2))).toEqual({
+        ok: false,
+        error: { codigo: "GRUPO_DUPLICADO" },
+      });
+      expect(await gruposDe(producto)).toBe(1);
+    });
+
+    it("con la versión de las opciones vieja, un alta es OPCIONES_DESACTUALIZADAS y no crea nada; el operador no puede dar de alta", async () => {
+      const e = await c.escenario();
+      const producto = await productoDeBase(c.dueno, e.empresa);
+      const v = await versionDeOpciones(producto);
+      const entrada = alta(producto, v + 3);
+      expect(await guardar(e, entrada)).toEqual({
+        ok: false,
+        error: { codigo: "OPCIONES_DESACTUALIZADAS" },
+      });
+      expect(await guardar(e, alta(producto, v), "operador")).toMatchObject({ ok: false });
+      expect(await gruposDe(producto)).toBe(0);
+      expect(await fichas(e)).toBe(0);
+    });
+  });
 });

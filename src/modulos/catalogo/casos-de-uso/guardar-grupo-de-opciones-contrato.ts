@@ -17,6 +17,9 @@ import type { ErrorDeCatalogo } from "./errores";
  *    ficha por (grupo, nombre de la opción), comparados por clave, se vincula a ella y, si el texto cambió, se REESCRIBE la compartida (la ven todos los platos que la usan); si no hay,
  *    se crea y se vincula. `fichaActiva` (solo si la opción ya tenía ficha) activa o desactiva la compartida; desactivarla no desvincula. 1 a 120 caracteres, lista de permitidos.
  *  - Auditoría en la misma transacción: una entrada por lo que cambió (opciones, marca de la guía, cada ficha).
+ *  - ALTA de un grupo nuevo (decisión del orquestador, 02/12/2026): con `clase` y un `grupoId` que no existe en el producto (lo genera quien llama: es la clave de idempotencia), el grupo se CREA en
+ *    la misma transacción, con sus opciones, su marca de guía y sus descripciones, todo o nada. `clase` solo vale si el grupo no existe (con el grupo ya creado, la misma `clase` es lo mismo; otra es
+ *    `CLASE_DE_GRUPO_INVALIDA`); la variante de tamaño no se crea por acá. Repetir el alta con el mismo `grupoId` es `yaEstaba`. Sin `clase`, un `grupoId` que no existe es `GRUPO_NO_ENCONTRADO`.
  *  - Errores de una fila llevan `opcion` = la `clave` que mandó la pantalla para esa fila, así el mensaje sale en su campo.
  */
 export type OpcionAGuardar = Readonly<{
@@ -39,8 +42,11 @@ export type OpcionAGuardar = Readonly<{
 
 export type EntradaDeGuardarGrupoDeOpciones = Readonly<{
   productoId: string;
+  /** El grupo que se guarda. Para un grupo NUEVO lo genera quien llama (junto con `clase`). */
   grupoId: string;
-  /** La `versionDeOpciones` del producto que la pantalla leyó al abrir el grupo. */
+  /** Solo para el ALTA de un grupo que todavía no existe: su clase. La variante de tamaño no se crea por acá. */
+  clase?: "INCLUIDA" | "ADICIONAL" | undefined;
+  /** La `versionDeOpciones` del producto que la pantalla leyó al abrir el grupo (en un alta, la del producto). */
   versionDeOpcionesEsperada: number;
   nombre: string;
   esObligatorio: boolean;
