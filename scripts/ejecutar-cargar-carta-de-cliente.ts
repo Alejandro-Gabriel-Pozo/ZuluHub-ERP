@@ -240,7 +240,9 @@ export async function ejecutarCargaDeCarta(entrada: EntradaDeLaCorrida): Promise
       })(),
     );
     if (entorno["GITHUB_ACTIONS"] === "true") entrada.comando(`::add-mask::${cadenaDelRol}`);
-    info(`Login efímero abierto (${rol.rol}); se borra al terminar.`);
+    info(
+      `Login efímero abierto (${rol.rol}); se borra al terminar.${modo === "ver" ? " Aviso: «ver» también crea y borra este login (un rol de la base) aunque no escriba datos de negocio." : ""}`,
+    );
     catalogo = puertos.armarCatalogo({ cadenaDelRol, clave: claveCruda, rol: rol.rol });
     const contexto: ContextoOperativo = {
       tipo: "OPERATIVO",
