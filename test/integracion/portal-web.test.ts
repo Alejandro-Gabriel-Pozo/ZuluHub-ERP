@@ -34,7 +34,8 @@ describe.skipIf(base === null)("portal de la web", () => {
       casosDeUso: () => c.casos,
       consultas: () => c.consultas,
       respuesta: { registrar: () => undefined },
-      hostPublicoDeLaCarta: () => () => Promise.resolve("carta.hotel.test"),
+      raizPublicaDelPortal: () => () =>
+        Promise.resolve({ host: "carta.hotel.test", codigoDelPortal: null }),
       traedorDeLogo: () => ({
         traerLogo: (destino) => {
           traidos.push(destino.url);

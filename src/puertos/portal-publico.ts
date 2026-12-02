@@ -56,4 +56,10 @@ export interface PortalPublico {
    * portal o el portal no se sirve (mismo plan y mismo estado que `porCodigo`): sin portal servible no hay flecha.
    */
   codigoDelPortalDeLaCarta(host: AlcanceDelHost, codigoDeCarta: string): Promise<string | null>;
+  /**
+   * El código del portal que muestra la RAÍZ del host (decisión del dueño, 01/12/2026: el portal manda sobre la lista de cartas): el único portal SERVIBLE del host (las empresas de su marca o,
+   * si es un host de una empresa, el de ella). `null` si no hay ninguno o hay más de uno (ambiguo: 404 como siempre) y para cualquier cosa que no se sirve: mismo plan, misma empresa que opera y misma
+   * puerta que `porCodigo`. Sin oráculo: no distingue entre «ninguno» y «varios».
+   */
+  codigoDeLaRaiz(host: AlcanceDelHost): Promise<string | null>;
 }

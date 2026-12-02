@@ -12,6 +12,7 @@ import type { RepositorioDeCartas } from "../persistencia/repositorio-de-cartas"
 import type { RepositorioDeCuentasDeImagen } from "../persistencia/repositorio-de-cuentas-de-imagen";
 import type { RepositorioDeDisponibilidad } from "../persistencia/repositorio-de-disponibilidad";
 import type { RepositorioDeFamilias } from "../persistencia/repositorio-de-familias";
+import type { RepositorioDeFichasDeOpcion } from "../persistencia/repositorio-de-fichas-de-opcion";
 import type { RepositorioDeUnidades } from "../persistencia/repositorio-de-unidades";
 import type { RepositorioDeClasificacion } from "../persistencia/repositorio-de-clasificacion";
 import type { RepositorioDeSecciones } from "../persistencia/repositorio-de-secciones";
@@ -37,6 +38,7 @@ export type LecturasDeCatalogo = Readonly<{
   presentacionesDeProducto: Pick<RepositorioDePresentaciones, "delProducto">;
   seccionesDeCarta: Pick<RepositorioDeSecciones, "todas" | "todasConProductos">;
   familias: Pick<RepositorioDeFamilias, "todas" | "obtener" | "miembrosVigentes">;
+  fichasDeOpcion: Pick<RepositorioDeFichasDeOpcion, "todas" | "vinculosDelProducto">;
   clasificacion: Pick<RepositorioDeClasificacion, "todos" | "vigenteDelProducto">;
   unidades: Pick<RepositorioDeUnidades, "todas">;
   cartasPublicas: Pick<RepositorioDeCartas, "deLaSucursal">;
@@ -65,6 +67,8 @@ export type TxDeCatalogo = LecturaDeEstados &
     disponibilidadDeProductos: RepositorioDeDisponibilidad;
     /** Las familias de productos (0079, A8). */
     familias: RepositorioDeFamilias;
+    /** Las fichas de opción por empresa (0126). */
+    fichasDeOpcion: RepositorioDeFichasDeOpcion;
     seccionesDeCarta: RepositorioDeSecciones;
     /** La clasificación comercial (0045, A2b). */
     clasificacion: RepositorioDeClasificacion;

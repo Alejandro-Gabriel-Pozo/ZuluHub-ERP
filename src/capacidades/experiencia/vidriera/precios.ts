@@ -28,7 +28,12 @@ import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado
  */
 
 /** Una opción de un grupo: su nombre y su recargo sobre el precio base (texto decimal, ≥ 0). */
-export type OpcionConRecargo = Readonly<{ nombre: string; recargo: string }>;
+export type OpcionConRecargo = Readonly<{
+  nombre: string;
+  recargo: string;
+  /** La descripción breve de la opción (su ficha, 0126); ausente si no tiene. La sesión de la carta decide cómo se muestra. */
+  descripcion?: string;
+}>;
 
 export type GrupoConRecargos = Readonly<{ titulo: string; opciones: readonly OpcionConRecargo[] }>;
 

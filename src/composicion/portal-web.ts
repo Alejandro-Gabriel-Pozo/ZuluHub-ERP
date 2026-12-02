@@ -37,8 +37,13 @@ export type DependenciasDePortalWeb = Readonly<{
   casosDeUso: () => Pick<CasosDeUsoDePortal, "guardarPortalDeLaVidriera">;
   consultas: () => Pick<ConsultasDePortal, "verPortalDeLaVidriera">;
   respuesta: DependenciasDeRespuesta;
-  /** El host público de la carta de la empresa del contexto (el propio, o el de su marca; nunca el de la app), o `null`: la dirección y el QR del portal salen de acá. */
-  hostPublicoDeLaCarta: () => (contexto: ContextoOperativo) => Promise<string | null>;
+  /**
+   * El host público de la carta de la empresa del contexto (el propio, o el de su marca; nunca el de la app) y el código del portal que muestra la RAÍZ de ese host (o `null`), o `null` si no hay host:
+   * la dirección y el QR del portal salen de acá.
+   */
+  raizPublicaDelPortal: () => (
+    contexto: ContextoOperativo,
+  ) => Promise<Readonly<{ host: string; codigoDelPortal: string | null }> | null>;
   /** Para el logo del centro del QR: el traedor seguro del logo (el mismo de la página pública) y la memoria de sus bytes. */
   traedorDeLogo: () => Pick<ImagenesExternas, "traerLogo">;
   memoriaDeLogo: () => MemoriaDeLogos;
@@ -104,10 +109,15 @@ const conError = (error: unknown, d: DependenciasDePortalWeb): Respuesta<never> 
 });
 
 /**
- * La dirección pública del portal: el host público de la carta (`hostPublicoDeLaCarta`: el propio de la empresa o el canónico CARTA de su marca) y el camino `/portal/<código>`. Sin host, solo el camino
- * (y sin QR). UN solo lugar: si el camino o el host cambian, se cambia acá.
+ * La dirección pública del portal: el host público de la carta (`raizPublicaDelPortal`: el propio de la empresa o el canónico CARTA de su marca) y, si la raíz de ese host muestra este portal, nada más (la dirección corta); si no, el camino
+ * `/portal/<código>`. Sin host, solo el camino (y sin QR). UN solo lugar: si el camino o el host cambian, se cambia acá.
  */
-export function direccionPublicaDelPortal(host: string | null, codigo: string): string {
+export function direccionPublicaDelPortal(
+  host: string | null,
+  codigo: string,
+  esLaRaiz = false,
+): string {
+  if (host !== null && esLaRaiz) return `https://${host}`;
   const camino = `/portal/${encodeURIComponent(codigo)}`;
   return host === null ? camino : `https://${host}${camino}`;
 }
@@ -145,8 +155,14 @@ export async function verElPortal(
     if (vista.valor === null) return { ok: true, dato: null };
     const { portal, rutaPublica, sucursales, cuentasDeImagen } = vista.valor;
     // El portal se ve en el host de CARTA, igual que la carta (propio de la empresa o el de su marca; nunca el de la app: ahí /portal/<código> es un 404).
-    const host = await d.hostPublicoDeLaCarta()(contexto);
-    const direccion = direccionPublicaDelPortal(host, portal.codigo);
+    const raiz = await d.raizPublicaDelPortal()(contexto);
+    const host = raiz?.host ?? null;
+    // La dirección corta (el host solo) cuando la raíz de ese host muestra ESTE portal; si no, `/portal/<código>`, que sigue valiendo siempre.
+    const direccion = direccionPublicaDelPortal(
+      host,
+      portal.codigo,
+      raiz?.codigoDelPortal === portal.codigo,
+    );
     const { datos } = portal;
     // Sin host no hay dirección completa que codificar (y no se trae el logo en vano). Un fallo al traer el logo no rompe la pantalla: el QR sale sin logo.
     const logoDelQr =

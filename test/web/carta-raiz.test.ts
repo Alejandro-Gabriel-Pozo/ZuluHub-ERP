@@ -22,6 +22,9 @@ const HOST_DE_APP = "app.cliente.test";
 const estado = vi.hoisted(() => ({
   cartas: [] as readonly CartaDeLaLista[],
   pedidos: [] as AlcanceDelHost[],
+  /** El código del portal que sirve la raíz del host (lo decide la lectura pública; acá se simula) o `null`. */
+  portal: null as string | null,
+  pedidosDeLaRaiz: [] as AlcanceDelHost[],
 }));
 
 vi.mock("../../apps/web/servidor/fuente-de-puertas", async () => {
@@ -50,6 +53,12 @@ vi.mock("../../apps/web/servidor/fuente-de-puertas", async () => {
 });
 vi.mock("../../apps/web/servidor/composicion", () => ({
   web: {
+    portalPublico: () => ({
+      codigoDeLaRaiz: (alcance: AlcanceDelHost) => {
+        estado.pedidosDeLaRaiz.push(alcance);
+        return Promise.resolve(estado.portal);
+      },
+    }),
     vidrieraPublica: () => ({
       porCodigo: () => Promise.resolve(null),
       // Como el real: en un host de la marca, siempre vacío.
@@ -98,7 +107,49 @@ async function resultado(): Promise<
 beforeEach(() => {
   estado.cartas = [];
   estado.pedidos = [];
+  estado.portal = null;
+  estado.pedidosDeLaRaiz = [];
   vi.stubEnv("VERCEL_ENV", "preview");
+});
+
+describe("la raíz de la carta con un portal que se sirve en el host", () => {
+  const PORTAL = "codigo-del-portal-xxxxxxxxxxxxxxxx";
+
+  it("el portal MANDA sobre la lista de cartas: 307 temporal a /portal/<código>, aunque haya cartas", async () => {
+    estado.portal = PORTAL;
+    estado.cartas = [carta(1), carta(2)];
+    comoPedido(HOST_DE_EMPRESA);
+    const r = await resultado();
+    expect(r.tipo).toBe("redireccion");
+    if (r.tipo !== "redireccion") return;
+    expect(r.digest).toContain(`/portal/${PORTAL}`);
+    expect(r.digest).toContain("307");
+    // No llegó a pedir la lista de cartas: el portal decidió antes.
+    expect(estado.pedidos).toEqual([]);
+  });
+
+  it("en el host compartido de la marca (el del hotel): con un portal, redirige a él; sin portal, la 404 de siempre", async () => {
+    estado.portal = PORTAL;
+    comoPedido(HOST_COMPARTIDO);
+    const r = await resultado();
+    expect(r.tipo).toBe("redireccion");
+    if (r.tipo === "redireccion") expect(r.digest).toContain(`/portal/${PORTAL}`);
+    estado.portal = null;
+    expect(await resultado()).toEqual({ tipo: "noEncontrada" });
+  });
+
+  it("la lectura recibe el alcance de la puerta (marca y dueño), nunca un dato del navegador; un host que no es de carta ni la consulta", async () => {
+    comoPedido(HOST_COMPARTIDO);
+    await resultado();
+    expect(estado.pedidosDeLaRaiz).toHaveLength(1);
+    expect(estado.pedidosDeLaRaiz[0]).toMatchObject({ marcaId: MARCA, duenio: { tipo: "MARCA" } });
+    estado.pedidosDeLaRaiz = [];
+    for (const host of [HOST_DE_APP, "desconocido.test"]) {
+      comoPedido(host);
+      expect(await resultado()).toEqual({ tipo: "noEncontrada" });
+    }
+    expect(estado.pedidosDeLaRaiz).toEqual([]);
+  });
 });
 
 describe("la raíz de la carta en un host de carta", () => {

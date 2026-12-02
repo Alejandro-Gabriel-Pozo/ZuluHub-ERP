@@ -11,6 +11,11 @@ import {
   type TablasDeCuentasDeImagen,
 } from "./esquema-de-cuentas-de-imagen";
 import {
+  COLUMNAS_DE_FICHAS_DE_OPCION,
+  ERRORES_DE_FICHAS_DE_OPCION_POR_RESTRICCION,
+  type TablasDeFichasDeOpcion,
+} from "./esquema-de-fichas-de-opcion";
+import {
   COLUMNAS_DE_PRESENTACIONES,
   ERRORES_DE_PRESENTACIONES_POR_RESTRICCION,
   type TablasDePresentaciones,
@@ -20,7 +25,8 @@ import {
  * Las tablas del catálogo (0025). Los decimales llegan como TEXTO (`numeric` de Postgres): nunca se pasan por `number` (ADR-006). Un test
  * compara estas columnas con el catálogo de la base (`catalogo-persistencia.test.ts`).
  */
-export type CatalogoDb = TablasDePresentaciones &
+export type CatalogoDb = TablasDeFichasDeOpcion &
+  TablasDePresentaciones &
   TablasDeCarta &
   TablasDeCuentasDeImagen &
   clasificacion.TablasDeClasificacion & {
@@ -89,6 +95,8 @@ export type CatalogoDb = TablasDePresentaciones &
       creado_en: Generated<Date>;
       actualizado_en: Generated<Date>;
       version: Generated<number>;
+      /** 0126: la ficha de la opción (el texto que el cliente lee), por id; `null` si no tiene. */
+      ficha_id: Generated<string | null>;
     };
     version_de_opcion: {
       /** Lo genera la base (`gen_random_uuid()`): no hay un pedido que repetir. */
@@ -131,6 +139,7 @@ export type CatalogoDb = TablasDePresentaciones &
   };
 
 export const COLUMNAS_DE_CATALOGO = {
+  ...COLUMNAS_DE_FICHAS_DE_OPCION,
   ...COLUMNAS_DE_PRESENTACIONES,
   ...COLUMNAS_DE_CARTA,
   ...COLUMNAS_DE_CUENTAS_DE_IMAGEN,
@@ -191,6 +200,8 @@ export const COLUMNAS_DE_CATALOGO = {
     "creado_en",
     "actualizado_en",
     "version",
+    // 0126 la agrega con ALTER TABLE: queda al final.
+    "ficha_id",
   ],
   version_de_opcion: [
     "id",
@@ -245,6 +256,7 @@ export const COLUMNAS_DE_CATALOGO = {
  */
 export const ERRORES_DE_CATALOGO_POR_RESTRICCION: Readonly<Record<string, string>> = {
   ...ERRORES_DE_PRESENTACIONES_POR_RESTRICCION,
+  ...ERRORES_DE_FICHAS_DE_OPCION_POR_RESTRICCION,
   ...ERRORES_DE_CARTA_POR_RESTRICCION,
   ...ERRORES_DE_CUENTAS_DE_IMAGEN_POR_RESTRICCION,
   ...clasificacion.ERRORES_DE_CLASIFICACION_POR_RESTRICCION,

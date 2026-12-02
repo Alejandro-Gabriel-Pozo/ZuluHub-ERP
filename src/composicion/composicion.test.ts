@@ -705,6 +705,10 @@ const DECISIONES_DE_WEB: Record<keyof ReturnType<typeof armarWeb>, Decision> = {
     sinGuard:
       "lectura del host propio de la empresa del contexto (política 0095); solo la llama la pantalla de la carta después de `verCartaPublica`, que exige `vidrieras.ver`",
   },
+  raizPublicaDelPortal: {
+    sinGuard:
+      "lectura del host de carta de la empresa del contexto (política 0095 y la canónica de la marca) y del portal que muestra su raíz (lectura pública, solo lo que se sirve); solo la llama la pantalla del portal después de `verPortalDeLaVidriera`, que exige `vidrieras.ver`",
+  },
   imagenesExternas: {
     sinGuard:
       "no toca datos de nadie: pide una imagen a un destino armado desde la plantilla del proveedor",

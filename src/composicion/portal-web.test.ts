@@ -64,6 +64,7 @@ const montar = (
   cambios: Partial<{ ver: () => unknown; guardar: () => unknown }> = {},
   hostPropio: string | null = null,
   traedor: (() => unknown) | null = null,
+  raiz: string | null = null,
 ) => {
   const llamadas: { que: string; entrada: unknown }[] = [];
   const registrados: string[] = [];
@@ -95,7 +96,8 @@ const montar = (
       },
     }),
     respuesta: { registrar: (detalle: string) => registrados.push(detalle) },
-    hostPublicoDeLaCarta: () => () => Promise.resolve(hostPropio),
+    raizPublicaDelPortal: () => () =>
+      Promise.resolve(hostPropio === null ? null : { host: hostPropio, codigoDelPortal: raiz }),
     traedorDeLogo: () => ({
       traerLogo: () => {
         llamadas.push({ que: "traerLogo", entrada: null });
@@ -171,6 +173,20 @@ describe("la dirección y el QR del portal", () => {
     expect(verElPortal.length).toBe(2);
   });
 
+  it("la dirección corta (el host solo) cuando la raíz de ese host muestra ESTE portal; con otro portal en la raíz, o ninguno, queda /portal/<código>", async () => {
+    const dir = async (raiz: string | null) => {
+      const r = await verElPortal(montar({}, "carta.hotel.com.ar", null, raiz).d, contexto);
+      return r.ok ? r.dato : null;
+    };
+    expect((await dir(CODIGO))?.direccion).toBe("https://carta.hotel.com.ar");
+    expect((await dir(null))?.direccion).toBe(`https://carta.hotel.com.ar/portal/${CODIGO}`);
+    expect((await dir("otro-portal-xxxxxxxxxxxxxxxxxxxxxxxx"))?.direccion).toBe(
+      `https://carta.hotel.com.ar/portal/${CODIGO}`,
+    );
+    // El QR codifica la MISMA dirección que se ve (la corta): se lee con un lector.
+    expect(leerElQrDelSvg((await dir(CODIGO))?.qrSvg ?? "")).toBe("https://carta.hotel.com.ar");
+  });
+
   it("con logo cargado, visible y de una cuenta activa, el QR lleva el logo y se lee igual; en cualquier otro caso sale sin logo y no se sale a pedir nada", async () => {
     const conLogo = (extra: Record<string, unknown>, cuentas: string[]) =>
       ok({
@@ -210,6 +226,9 @@ describe("la dirección y el QR del portal", () => {
   it("la dirección se arma en un solo lugar: el código se codifica para el camino", () => {
     expect(direccionPublicaDelPortal("h.test", "a b")).toBe("https://h.test/portal/a%20b");
     expect(direccionPublicaDelPortal(null, "x")).toBe("/portal/x");
+    expect(direccionPublicaDelPortal("h.test", "x", true)).toBe("https://h.test");
+    // Sin host no hay raíz: solo el camino, aunque se diga que es la raíz.
+    expect(direccionPublicaDelPortal(null, "x", true)).toBe("/portal/x");
   });
 });
 
