@@ -9,7 +9,9 @@ import { porcentajeDesdeTexto } from "../../../primitivas/cantidad/porcentaje";
 import { convertirCantidad } from "../../../primitivas/unidades/convertir-cantidad";
 import type { ClaseDeUso } from "../../catalogo/publico";
 import type { TxDeConsultasDeStock } from "./contrato";
-import { ventaDeLaFicha } from "./ficha-de-venta";
+import { ventaDeLaFicha, type VentaDeFicha } from "./ficha-de-venta";
+
+export type { VentaDeFicha };
 import { unidadConocida } from "./lectura-de-venta";
 import {
   costearReceta,
@@ -56,18 +58,6 @@ export type CostosDeFicha = Readonly<{
   sinCosto: readonly string[];
   /** El precio sin IVA, el food cost y el margen (cada uno `null` si no se puede calcular). SOLO con `costos.ver`, como el resto de los costos. */
   venta: VentaDeFicha;
-}>;
-
-/** Precio sin IVA, food cost y margen de la receta (con IVA excluido del precio; ver `valoresDeVenta`). Cada dato es `null` si no se puede calcular: la ficha dice «Sin dato», nunca un número inventado. */
-export type VentaDeFicha = Readonly<{
-  /** El precio de venta sin IVA, a 2 decimales (pesos). */
-  precioSinIva: string | null;
-  /** Costo sobre precio sin IVA, en %, a 1 decimal; puede pasar de 100. */
-  foodCost: string | null;
-  /** Precio sin IVA menos costo, a 2 decimales y con signo. */
-  margen: string | null;
-  /** Margen sobre precio sin IVA, en %, a 1 decimal y con signo. */
-  margenPorcentaje: string | null;
 }>;
 
 export type FichaDeReceta = Readonly<{

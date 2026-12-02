@@ -2,9 +2,20 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { cantidadDesdeTexto } from "../../../primitivas/cantidad/cantidad";
 import { valoresDeVenta } from "../dominio/valores-de-venta";
 import type { TxDeConsultasDeStock } from "./contrato";
-import type { VentaDeFicha } from "./lectura-de-recetas";
 
 type Tx = TxDeConsultasDeStock;
+
+/** Precio sin IVA, food cost y margen de la receta (con IVA excluido del precio; ver `valoresDeVenta`). Cada dato es `null` si no se puede calcular: la ficha dice «Sin dato», nunca un número inventado. */
+export type VentaDeFicha = Readonly<{
+  /** El precio de venta sin IVA, a 2 decimales (pesos). */
+  precioSinIva: string | null;
+  /** Costo sobre precio sin IVA, en %, a 1 decimal; puede pasar de 100. */
+  foodCost: string | null;
+  /** Precio sin IVA menos costo, a 2 decimales y con signo. */
+  margen: string | null;
+  /** Margen sobre precio sin IVA, en %, a 1 decimal y con signo. */
+  margenPorcentaje: string | null;
+}>;
 
 /** Todo sin dato: lo que la ficha dice cuando no se puede calcular (nunca un número inventado). */
 const SIN_DATO: VentaDeFicha = {
