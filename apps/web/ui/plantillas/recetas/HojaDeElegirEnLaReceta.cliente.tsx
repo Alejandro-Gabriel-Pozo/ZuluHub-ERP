@@ -9,6 +9,7 @@ import type { FormularioArmado } from "./modelo-de-formulario-de-receta";
 import { armarLaHoja, type GrupoDeclarado, type OpcionDeLaHoja } from "./modelo-de-hoja-de-elegir";
 import {
   NuevoProductoEnLaHoja,
+  type ProductoCreado,
   type ResultadoDeCrearProducto,
 } from "./NuevoProductoEnLaHoja.cliente";
 

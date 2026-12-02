@@ -73,7 +73,6 @@ export default async function PaginaDeEditarLaReceta({ params }: PropsDePagina) 
           key={`${producto.id}-${String(sucursal.ultimaCentral)}-${String(sucursal.ultimaPropia)}`}
           formulario={formulario}
           crearProducto={altaRapidaDeProductoAccion}
-          crearProducto={altaRapidaDeProductoAccion}
           accion={
             ofreceLaCentral
               ? guardarRecetaAccion.bind(null, {
