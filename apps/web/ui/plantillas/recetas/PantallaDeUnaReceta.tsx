@@ -37,7 +37,20 @@ export function PantallaDeUnaReceta({ receta, accionVolver }: PropsDePantallaDeU
           {receta.ambito.rotulo}
         </Texto>
       )}
-      {aviso === null ? null : <Aviso tono="info">{aviso}</Aviso>}
+      {aviso === null ? null : (
+        <Aviso
+          tono="info"
+          accion={
+            receta.ambito?.comparar == null ? undefined : (
+              <EnlaceDeAccion href={receta.ambito.comparar.href} variante="secundaria">
+                {receta.ambito.comparar.texto}
+              </EnlaceDeAccion>
+            )
+          }
+        >
+          {aviso}
+        </Aviso>
+      )}
       {receta.version === null ? null : <Texto>{receta.version}</Texto>}
       <div className={estilos["resumen"]}>
         {receta.datos.map((dato) => (
@@ -86,10 +99,15 @@ export function PantallaDeUnaReceta({ receta, accionVolver }: PropsDePantallaDeU
       {receta.volver === null || accionVolver === undefined ? null : (
         <VolverALaCentral texto={receta.volver.texto} accion={accionVolver} />
       )}
-      {receta.cocina === null && receta.editar === null ? null : (
+      {receta.cocina === null && receta.editar === null && receta.versiones === null ? null : (
         <div className={estilos["acciones"]}>
           {receta.editar === null ? null : (
             <EnlaceDeAccion href={receta.editar.href}>{receta.editar.texto}</EnlaceDeAccion>
+          )}
+          {receta.versiones === null ? null : (
+            <EnlaceDeAccion href={receta.versiones.href} variante="secundaria">
+              {receta.versiones.texto}
+            </EnlaceDeAccion>
           )}
           {receta.cocina === null ? null : (
             <EnlaceDeAccion href={receta.cocina.href} variante="secundaria">

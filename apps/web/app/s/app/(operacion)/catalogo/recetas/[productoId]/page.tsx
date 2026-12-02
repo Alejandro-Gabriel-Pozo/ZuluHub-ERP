@@ -30,7 +30,13 @@ export default async function PaginaDeUnaReceta({ params }: PropsDePagina) {
           volver: puede,
         },
         {},
-        ficha === null ? null : { rige, centralCambio },
+        ficha === null
+          ? null
+          : {
+              rige,
+              centralCambio,
+              central: { origen: sucursal.origenNumero, ultima: sucursal.ultimaCentral },
+            },
       );
       return conTitulo(
         receta.titulo,

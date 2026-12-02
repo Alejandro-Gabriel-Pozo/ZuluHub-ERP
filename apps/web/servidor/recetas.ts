@@ -13,6 +13,7 @@ import {
 import {
   guardarLaReceta,
   listarLasRecetas,
+  listarLasVersionesDeLaReceta,
   ofrecerTodosLosIngredientes,
   ofrecerTodosLosProductosSinReceta,
   verLaConfirmacionDeLaReceta,
@@ -21,9 +22,15 @@ import {
   type ConfirmacionDeLaReceta,
   type DependenciasDeRecetasWeb,
   type PaginaDeRecetasParaLaPantalla,
+  type VersionParaLaPantalla,
 } from "../../../src/composicion/recetas-web";
+import {
+  compararLasVersionesDeLaReceta,
+  type DependenciasDeCompararVersionesWeb,
+} from "../../../src/composicion/comparar-versiones-web";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import type {
+  ComparacionDeVersiones,
   FichaDeCocina,
   RecetaDeProducto,
   RecetaDeSucursal,
@@ -67,6 +74,11 @@ const dependenciasDeLaSucursal: DependenciasDeRecetaDeSucursalWeb = {
   respuesta: dependenciasDeSesion.respuesta,
 };
 
+const dependenciasDeComparar: DependenciasDeCompararVersionesWeb = {
+  consultas: web.consultasDeStock,
+  respuesta: dependenciasDeSesion.respuesta,
+};
+
 const dependenciasPropias: DependenciasDeRecetasPropiasWeb = {
   casosDeUso: web.casosDeUsoDeStock,
   respuesta: dependenciasDeSesion.respuesta,
@@ -86,6 +98,22 @@ export function cargarLaReceta(
   productoId: string,
 ): Promise<Respuesta<RecetaDeProducto | null>> {
   return verLaReceta(dependencias, contexto, { productoId });
+}
+
+/** Las versiones de la receta de la central de un producto (de la más nueva a la más vieja, con quién la guardó); vacía si no existe, es de otra empresa o el id está mal formado. */
+export function cargarLasVersionesDeLaReceta(
+  contexto: ContextoOperativo,
+  productoId: string,
+): Promise<Respuesta<readonly VersionParaLaPantalla[]>> {
+  return listarLasVersionesDeLaReceta(dependencias, contexto, productoId);
+}
+
+/** Qué cambió entre dos versiones de la receta de la central (`null` si alguna no existe, el producto es de otra empresa o un dato está mal formado: indistinguibles). */
+export function cargarLaComparacionDeVersiones(
+  contexto: ContextoOperativo,
+  entrada: Readonly<{ productoId: string; desde: number; hasta: number }>,
+): Promise<Respuesta<ComparacionDeVersiones | null>> {
+  return compararLasVersionesDeLaReceta(dependenciasDeComparar, contexto, entrada);
 }
 
 /**

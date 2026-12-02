@@ -62,3 +62,31 @@ export const rutaDeEditarLaReceta = (productoId: string): string =>
 /** El producto que pide la dirección de la receta nueva (`?producto=`); la página lo usa solo si es uno de los que se ofrecen. `""` si no hay. */
 export const leerElProductoDeLaDireccion = (params: ParametrosDeLaDireccion): string =>
   primero(params, "producto");
+
+/** La dirección de las versiones de una receta (la lista, de la más nueva a la más vieja). */
+export const rutaDeLasVersiones = (productoId: string): string =>
+  `${rutaDeLaReceta(productoId)}/versiones`;
+
+/** La dirección de comparar dos versiones de la receta de la central. Los números los dio el servidor (enteros): no se arman desde el navegador. */
+export const rutaDeCompararLasVersiones = (
+  productoId: string,
+  desde: number,
+  hasta: number,
+): string =>
+  `${rutaDeLasVersiones(productoId)}/comparar?${new URLSearchParams([
+    ["desde", String(desde)],
+    ["hasta", String(hasta)],
+  ]).toString()}`;
+
+/** Un entero positivo escrito solo con dígitos; todo lo demás («1.5», «-1», «1e3», « 2», vacío) no es una versión. */
+const aNumeroDeVersion = (texto: string): number | null =>
+  /^[1-9][0-9]{0,8}$/.test(texto) ? Number(texto) : null;
+
+/** Las dos versiones que pide la dirección de comparar (`?desde=&hasta=`); `null` si falta una o no es un número de versión. */
+export function leerLasVersionesAComparar(
+  params: ParametrosDeLaDireccion,
+): Readonly<{ desde: number; hasta: number }> | null {
+  const desde = aNumeroDeVersion(primero(params, "desde"));
+  const hasta = aNumeroDeVersion(primero(params, "hasta"));
+  return desde === null || hasta === null ? null : { desde, hasta };
+}

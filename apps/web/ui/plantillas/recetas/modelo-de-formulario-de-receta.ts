@@ -226,7 +226,8 @@ export type ConfirmacionArmada = Readonly<{
 /** ¿La merma tipeada es distinta de cero? Es texto decimal: sin pasar por `Number`. En blanco o «0» es sin merma. */
 const hayMerma = (merma: string): boolean => /[1-9]/.test(merma);
 
-const costoODiferencia = (valor: string | null, sinCosto: string): string =>
+/** Un costo o una diferencia (con signo) a 2 decimales; `null` es «Sin costo». La usan también las versiones y su comparación. */
+export const costoODiferencia = (valor: string | null, sinCosto: string): string =>
   valor === null
     ? sinCosto
     : valor.startsWith("-")

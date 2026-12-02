@@ -159,6 +159,25 @@ describe.skipIf(base === null)("recorrido de la receta propia por sucursal (ver 
     expect(vigilante.tomar()).toEqual([]);
   });
 
+  it("desde el aviso «La central cambió»: «Comparar» muestra qué cambió en la central entre la versión de la que nació la propia y la última", async () => {
+    await pagina.goto(`${mundo.url}/catalogo/recetas/${plato}`);
+    await pagina.waitForLoadState("networkidle");
+    // Con la propia rigiendo no se ofrece la lista de versiones de la central: solo el «Comparar» del aviso.
+    expect(await pagina.getByRole("link", { name: "Versiones", exact: true }).count()).toBe(0);
+    await pagina.getByRole("link", { name: "Comparar", exact: true }).click();
+    await pagina.waitForURL(
+      new RegExp(`/catalogo/recetas/${plato}/versiones/comparar\\?desde=1&hasta=2$`),
+    );
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByText("Versión 1 → 2", { exact: true }).waitFor();
+    await pagina.getByText("Harina").first().waitFor();
+    await pagina.getByText("Cambió", { exact: true }).waitFor();
+    await pagina.getByText("Costo antes").waitFor();
+    await pagina.getByText("Diferencia").waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
   it("desde la ficha: «Ficha de cocina» imprime la receta PROPIA de la sucursal (cantidades brutas, sin costos), no la de la central", async () => {
     await pagina.goto(`${mundo.url}/catalogo/recetas/${plato}`);
     await pagina.waitForLoadState("networkidle");
@@ -230,6 +249,59 @@ describe.skipIf(base === null)("recorrido de la receta propia por sucursal (ver 
         "select count(*)::text as id from auditoria_empresa a join composicion c on c.id::text = a.entidad_id::text where a.empresa_id = $1 and c.producto_id = $2 and a.accion = 'COMPOSICION_VUELTA_A_LA_CENTRAL'",
       ),
     ).toBe(1);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("por el menú: la receta de la central → «Versiones» (de la más nueva a la más vieja) → «Comparar» con la anterior: el ingrediente nuevo figura «Agregado»", async () => {
+    const harina = (
+      await sql(
+        "select a.id from articulo_de_stock a join producto p on p.id = a.producto_id where a.empresa_id = $1 and p.nombre = 'Harina'",
+        [mundo.empresa],
+      )
+    ).rows[0]?.id as string;
+    const empanada = await productoDeBase(mundo.mundo.dueno, mundo.empresa, {
+      nombre: "Empanada",
+    });
+    await version(1, [{ articulo: harina, cantidad: "0.1" }], null, empanada);
+    await version(
+      2,
+      [
+        { articulo: harina, cantidad: "0.1" },
+        { articulo: queso, cantidad: "0.05" },
+      ],
+      null,
+      empanada,
+    );
+    await abrirLaRecetaPorElMenu(/Empanada/, empanada);
+    await pagina.getByRole("link", { name: "Versiones", exact: true }).click();
+    await pagina.waitForURL(new RegExp(`/catalogo/recetas/${empanada}/versiones$`));
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByText("Versión 2 · vigente", { exact: true }).waitFor();
+    await pagina.getByText("Versión 1", { exact: true }).waitFor();
+    // Solo la versión 2 tiene anterior: un único «Comparar».
+    expect(await pagina.getByRole("link", { name: "Comparar", exact: true }).count()).toBe(1);
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await pagina.getByRole("link", { name: "Comparar", exact: true }).click();
+    await pagina.waitForURL(
+      new RegExp(`/catalogo/recetas/${empanada}/versiones/comparar\\?desde=1&hasta=2$`),
+    );
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByText("Versión 1 → 2", { exact: true }).waitFor();
+    await pagina.getByText("Queso").first().waitFor();
+    await pagina.getByText("Agregado", { exact: true }).waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("una dirección mal escrita o con una versión que no existe sale como el genérico, sin decir cuál es el problema; la lista de versiones es la de la central aunque la sucursal tenga propia", async () => {
+    await pagina.goto(`${mundo.url}/catalogo/recetas/${plato}/versiones/comparar?desde=x&hasta=2`);
+    await pagina.getByText("Esta acción no está permitida").waitFor();
+    await pagina.goto(`${mundo.url}/catalogo/recetas/${plato}/versiones/comparar?desde=1&hasta=9`);
+    await pagina.getByText("Esta acción no está permitida").waitFor();
+    await pagina.goto(`${mundo.url}/catalogo/recetas/${plato}/versiones`);
+    await pagina.getByText("Versión 2 · vigente", { exact: true }).waitFor();
+    expect(await pagina.getByText("Queso").count()).toBe(0);
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     expect(vigilante.tomar()).toEqual([]);
   });
 });
