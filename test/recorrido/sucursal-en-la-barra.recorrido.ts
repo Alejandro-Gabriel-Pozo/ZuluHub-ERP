@@ -27,6 +27,20 @@ describe.skipIf(base === null)("recorrido de la sucursal en la barra", () => {
     await pagina.goto(`${mundo.url}${ruta}`);
     await pagina.waitForLoadState("networkidle");
   };
+  /**
+   * Elegir una sucursal guarda la cookie con una acción de servidor y la app recarga la pantalla (una petición POST y una navegación de documento a la misma dirección). La cookie ya está
+   * escrita cuando esa navegación todavía va en camino: si la prueba seguía con un `goto` a la misma dirección, chocaba con ella («Navigation … is interrupted by another navigation»).
+   * Por eso, tras elegir se espera a que la navegación empiece (el evento se escucha ANTES del clic) y a que la página termine de cargar; recién ahí se sigue.
+   */
+  const eligiendo = async (elegir: () => Promise<void>) => {
+    const navegado = pagina.waitForEvent("framenavigated", {
+      predicate: (marco) => marco === pagina.mainFrame(),
+    });
+    await elegir();
+    await navegado;
+    await pagina.waitForLoadState("load");
+    await pagina.waitForLoadState("networkidle");
+  };
   const cookieDeSucursal = async () =>
     (await contexto.cookies()).find((c) => c.name.endsWith(COOKIE))?.value ?? null;
 
@@ -71,8 +85,7 @@ describe.skipIf(base === null)("recorrido de la sucursal en la barra", () => {
     expect(await cookieDeSucursal()).toBeNull();
     await ir("/sucursal");
     await pagina.getByLabel("Sucursal", { exact: true }).selectOption(primera);
-    await pagina.getByRole("button", { name: "Continuar" }).click();
-    await pagina.waitForLoadState("networkidle");
+    await eligiendo(() => pagina.getByRole("button", { name: "Continuar" }).click());
     await expect.poll(cookieDeSucursal).toBe(primera);
     expect(vigilante.tomar()).toEqual([]);
   });
@@ -99,11 +112,8 @@ describe.skipIf(base === null)("recorrido de la sucursal en la barra", () => {
       nombreDeLaPrimera,
       NOMBRE_DE_LA_SEGUNDA,
     ]);
-    await hoja.getByRole("button", { name: NOMBRE_DE_LA_SEGUNDA }).click();
-    await expect.poll(cookieDeSucursal).toBe(segunda);
-    await pagina.waitForLoadState("networkidle");
+    await eligiendo(() => hoja.getByRole("button", { name: NOMBRE_DE_LA_SEGUNDA }).click());
     expect(new URL(pagina.url()).pathname).toBe("/cuenta");
-    await ir("/cuenta");
     await pagina.getByRole("banner").getByRole("button", { name: NOMBRE_DE_LA_SEGUNDA }).waitFor();
     expect(await cookieDeSucursal()).toBe(segunda);
     await ir("/");
@@ -119,8 +129,9 @@ describe.skipIf(base === null)("recorrido de la sucursal en la barra", () => {
     await pagina.getByRole("dialog").waitFor({ state: "detached" });
     expect(await cookieDeSucursal()).toBe(segunda);
     await barra.getByRole("button", { name: NOMBRE_DE_LA_SEGUNDA }).click();
-    await pagina.getByRole("dialog").getByRole("button", { name: NOMBRE_DE_LA_SEGUNDA }).click();
-    await pagina.waitForLoadState("networkidle");
+    await eligiendo(() =>
+      pagina.getByRole("dialog").getByRole("button", { name: NOMBRE_DE_LA_SEGUNDA }).click(),
+    );
     expect(new URL(pagina.url()).pathname).toBe("/cuenta");
     expect(await cookieDeSucursal()).toBe(segunda);
   });
