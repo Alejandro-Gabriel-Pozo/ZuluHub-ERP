@@ -37,12 +37,13 @@ export default async function PaginaDeLaVidriera({ params }: Props) {
   const alPortal = await enlaceAlPortalDeLaCarta(puerta, codigo);
   return (
     <>
+      {/* El Libro, cuando se monta, cubre la pantalla y dibuja su propia barra «← PORTAL» (`alPortal`); este enlace es el de la Lista y el de antes de hidratar. */}
       {alPortal === null ? null : <EnlaceAlPortal href={alPortal.href} texto={alPortal.texto} />}
       <EstiloDeMarca
         css={tema === null ? "" : cssDelTemaDeLaCarta(tema)}
         nonce={await nonceDelPedido()}
       />
-      <PlantillaDeVidriera vista={vidriera.vista} textos={vidriera.textos} />
+      <PlantillaDeVidriera vista={vidriera.vista} textos={vidriera.textos} alPortal={alPortal} />
     </>
   );
 }

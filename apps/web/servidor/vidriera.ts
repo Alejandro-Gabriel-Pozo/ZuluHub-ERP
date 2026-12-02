@@ -67,9 +67,15 @@ export async function vidrieraParaLaPantalla(
 ): Promise<VidrieraParaLaPantalla | null> {
   const vidriera = await vidrieras().porCodigo(puerta, codigo);
   if (vidriera === null) return null;
+  const textos = textosDeVidriera({});
   return {
-    vista: armarVistaDeVidriera(vidriera, rutaPublicaDe(codigo), ahorroDeDatos),
-    textos: textosDeVidriera({}),
+    vista: armarVistaDeVidriera(
+      vidriera,
+      rutaPublicaDe(codigo),
+      ahorroDeDatos,
+      textos.conAEleccion,
+    ),
+    textos,
   };
 }
 
@@ -89,7 +95,8 @@ export async function productoParaLaPantalla(
 ): Promise<(VidrieraParaLaPantalla & Readonly<{ producto: VistaDeProducto }>) | null> {
   const vidriera = await vidrieras().porCodigo(puerta, codigo);
   if (vidriera === null) return null;
-  const vista = armarVistaDeVidriera(vidriera, rutaPublicaDe(codigo));
+  const textos = textosDeVidriera({});
+  const vista = armarVistaDeVidriera(vidriera, rutaPublicaDe(codigo), false, textos.conAEleccion);
   const resuelto = resolverProductoPorSegmento(
     vidriera.id,
     vidriera.secciones
@@ -101,7 +108,7 @@ export async function productoParaLaPantalla(
   const producto = vista.secciones
     .flatMap((s) => s.productos)
     .find((p) => p.segmento === resuelto.valor.direccion.segmento);
-  return producto === undefined ? null : { vista, textos: textosDeVidriera({}), producto };
+  return producto === undefined ? null : { vista, textos, producto };
 }
 
 /**

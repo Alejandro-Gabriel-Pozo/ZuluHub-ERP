@@ -4,7 +4,6 @@ import { renderToString } from "react-dom/server";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import { CARAS_DE_VIDRIERA } from "../../../../../src/capacidades/experiencia/vidriera/caras";
-import { CLAVE_DE_LETRA_GUARDADA } from "../../../../../src/capacidades/experiencia/vidriera/letra";
 import {
   cssDelTemaDeLaCarta,
   temaDeLaCarta,
@@ -41,8 +40,7 @@ afterEach(() => {
 
 async function abrirVidriera(vista: VistaDeVidriera = vidrieraDePrueba()) {
   const pantalla = await render(<PlantillaDeVidriera vista={vista} textos={TEXTOS} />);
-  // El control «Letra» aparece al hidratar.
-  await expect.element(page.getByRole("button", { name: "Letra normal" })).toBeVisible();
+  await expect.element(page.getByRole("heading", { level: 1 })).toBeVisible();
   return pantalla;
 }
 
@@ -74,10 +72,6 @@ function conTexto(raiz: ParentNode): HTMLElement[] {
   );
 }
 
-const elegirLetra = async (nombre: "Letra normal" | "Letra grande" | "Letra muy grande") => {
-  await userEvent.click(page.getByRole("button", { name: nombre }));
-};
-
 describe("carta: accesibilidad y estructura (C-4, D9)", () => {
   it("sin violaciones de axe (contraste incluido), con la tarjeta cerrada y abierta", async () => {
     await abrirVidriera();
@@ -88,12 +82,6 @@ describe("carta: accesibilidad y estructura (C-4, D9)", () => {
     await vi.waitFor(() => {
       expect(getComputedStyle(document.querySelector("dialog") as Element).opacity).toBe("1");
     });
-    expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
-  });
-
-  it("sin violaciones con «muy grande» y con la letra base grande", async () => {
-    await abrirVidriera(vidrieraDePrueba({ letraBase: "GRANDE" }));
-    await elegirLetra("Letra muy grande");
     expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
   });
 
@@ -220,65 +208,29 @@ describe("carta: producto sin foto, sin descripción, agotado y con foto (C-7)",
   });
 });
 
-describe("carta: tamaño de la letra (D4 y D10)", () => {
-  const PASOS = [
-    ["Letra normal", 18],
-    ["Letra grande", 22],
-    ["Letra muy grande", 25],
-  ] as const;
-
-  it.each(PASOS)(
-    "%s: nombre y precio ≥ 18 px, precio con peso ≥ 600 y nada bajo 16 px",
-    async (paso, base) => {
-      await abrirVidriera();
-      await elegirLetra(paso);
-      const [nombre, precio] = nombreYPrecio(enlaceDe("Capuchino"));
-      expect(px(nombre)).toBeGreaterThanOrEqual(18);
-      expect(px(precio)).toBeGreaterThanOrEqual(18);
-      expect(px(precio)).toBeCloseTo(base, 1);
-      expect(parseInt(getComputedStyle(precio).fontWeight, 10)).toBeGreaterThanOrEqual(600);
-      await userEvent.click(enlaceDe("Café helado"));
-      for (const el of conTexto(document.querySelector("main") as HTMLElement)) {
-        expect(px(el), `${el.className}: ${el.textContent}`).toBeGreaterThanOrEqual(16);
-        expect(px(el, "lineHeight") / px(el), el.textContent ?? "").toBeGreaterThanOrEqual(1.4);
-      }
-    },
-  );
-
-  it("los tres pasos cambian el tamaño (18, 22 y 25 px) y la perilla del comerciante parte de otro valor", async () => {
-    const { unmount } = await abrirVidriera();
-    const tamanos: number[] = [];
-    for (const [paso] of PASOS) {
-      await elegirLetra(paso);
-      tamanos.push(px(nombreYPrecio(enlaceDe("Capuchino"))[1]));
-    }
-    expect(tamanos.map(Math.round)).toEqual([18, 22, 25]);
-    await unmount();
-    window.localStorage.clear();
-    await abrirVidriera(vidrieraDePrueba({ letraBase: "GRANDE" }));
-    expect(px(nombreYPrecio(enlaceDe("Capuchino"))[1])).toBeCloseTo(22, 1);
-    await elegirLetra("Letra grande");
-    expect(px(nombreYPrecio(enlaceDe("Capuchino"))[1])).toBeGreaterThan(26);
-  });
-
-  it("el control tiene tres pasos de 48 x 48 px o más, con el elegido marcado", async () => {
+describe("carta: tamaño de la letra (D4; única desde el 01/12/2026, DEC-CAT-016)", () => {
+  it("no hay control «Letra» ni pasos para elegir", async () => {
     await abrirVidriera();
-    const botones = ["Letra normal", "Letra grande", "Letra muy grande"].map((n) =>
-      page.getByRole("button", { name: n }).element(),
-    );
-    for (const b of botones) {
-      const r = b.getBoundingClientRect();
-      expect(r.width).toBeGreaterThanOrEqual(48);
-      expect(r.height).toBeGreaterThanOrEqual(48);
-    }
-    expect(botones.map((b) => b.getAttribute("aria-pressed"))).toEqual(["true", "false", "false"]);
-    await elegirLetra("Letra grande");
-    expect(botones.map((b) => b.getAttribute("aria-pressed"))).toEqual(["false", "true", "false"]);
+    expect(page.getByRole("group", { name: "Tamaño de la letra" }).elements()).toHaveLength(0);
+    expect(page.getByRole("button", { name: /^Letra/ }).elements()).toHaveLength(0);
   });
 
-  it("sin JavaScript (antes de hidratar) la carta ya está con el tamaño de partida y sin control", () => {
+  it("nombre y precio ≥ 18 px, precio con peso ≥ 600 y nada bajo 16 px", async () => {
+    await abrirVidriera();
+    const [nombre, precio] = nombreYPrecio(enlaceDe("Capuchino"));
+    expect(px(nombre)).toBeGreaterThanOrEqual(18);
+    expect(px(precio)).toBeCloseTo(18, 1);
+    expect(parseInt(getComputedStyle(precio).fontWeight, 10)).toBeGreaterThanOrEqual(600);
+    await userEvent.click(enlaceDe("Café helado"));
+    for (const el of conTexto(document.querySelector("main") as HTMLElement)) {
+      expect(px(el), `${el.className}: ${el.textContent}`).toBeGreaterThanOrEqual(16);
+      expect(px(el, "lineHeight") / px(el), el.textContent ?? "").toBeGreaterThanOrEqual(1.4);
+    }
+  });
+
+  it("sin JavaScript (antes de hidratar) la carta ya trae sus precios y nombres y ninguna marca de letra", () => {
     const html = renderToString(<PlantillaDeVidriera vista={vidrieraDePrueba()} textos={TEXTOS} />);
-    expect(html).toContain('data-letra="NORMAL"');
+    expect(html).not.toContain("data-letra");
     expect(html).toContain("desde $ 3.300");
     expect(html).toContain("Capuchino");
     expect(html).not.toContain("Letra normal");
@@ -286,17 +238,16 @@ describe("carta: tamaño de la letra (D4 y D10)", () => {
 });
 
 describe("carta: hidratación", () => {
-  it("el HTML del servidor se hidrata sin diferencias, aun con un paso guardado, y aparece el control", async () => {
-    window.localStorage.setItem(CLAVE_DE_LETRA_GUARDADA, "GRANDE");
+  it("el HTML del servidor se hidrata sin diferencias, aun con un valor viejo de «Letra» guardado en el navegador", async () => {
+    window.localStorage.setItem("pd-vidriera-letra", "GRANDE");
     const errores = vi.spyOn(console, "error").mockImplementation(() => {});
     const vista = vidrieraDePrueba();
     const contenedor = document.createElement("div");
     contenedor.innerHTML = renderToString(<PlantillaDeVidriera vista={vista} textos={TEXTOS} />);
     document.body.append(contenedor);
     const raiz = hydrateRoot(contenedor, <PlantillaDeVidriera vista={vista} textos={TEXTOS} />);
-    await expect
-      .element(page.getByRole("button", { name: "Letra grande" }))
-      .toHaveAttribute("aria-pressed", "true");
+    // El buscador solo aparece al hidratar: es la señal de que la hidratación terminó.
+    await expect.element(page.getByRole("searchbox")).toBeVisible();
     expect(errores).not.toHaveBeenCalled();
     raiz.unmount();
     contenedor.remove();
@@ -323,22 +274,19 @@ describe("carta: sin desplazamiento horizontal ni texto cortado (D10 c)", () => 
     }
   }
 
-  it("con «muy grande»", async () => {
+  it("con la letra base", async () => {
     await abrirVidriera();
-    await elegirLetra("Letra muy grande");
     sinDesbordes();
   });
 
-  it("con «muy grande» y la letra de la página al 200 %", async () => {
-    await abrirVidriera(vidrieraDePrueba({ letraBase: "GRANDE" }));
-    await elegirLetra("Letra muy grande");
+  it("con la letra de la página al 200 %", async () => {
+    await abrirVidriera();
     document.documentElement.style.fontSize = "200%";
     sinDesbordes();
   });
 
-  it("con «muy grande», 200 % y la tarjeta abierta no hay desborde horizontal", async () => {
+  it("con 200 % y la tarjeta abierta no hay desborde horizontal", async () => {
     await abrirVidriera();
-    await elegirLetra("Letra muy grande");
     document.documentElement.style.fontSize = "200%";
     await userEvent.click(enlaceDe("Capuchino"));
     const dialogo = document.querySelector("dialog") as HTMLDialogElement;
@@ -346,9 +294,8 @@ describe("carta: sin desplazamiento horizontal ni texto cortado (D10 c)", () => 
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
   });
 
-  it("en una ventana angosta (equivale a 200 % de zoom del navegador) con «muy grande»", async () => {
+  it("en una ventana angosta (equivale a 200 % de zoom del navegador)", async () => {
     await abrirVidriera();
-    await elegirLetra("Letra muy grande");
     await page.viewport(195, 844);
     try {
       sinDesbordes();
@@ -617,63 +564,14 @@ describe("carta: buscar (D8)", () => {
   });
 });
 
-describe("carta: «Letra» se recuerda y no depende del almacenamiento (D10)", () => {
-  it("se guarda al elegir y la próxima visita parte de ahí", async () => {
-    const { unmount } = await abrirVidriera();
-    await elegirLetra("Letra muy grande");
-    expect(window.localStorage.getItem(CLAVE_DE_LETRA_GUARDADA)).toBe("MUY_GRANDE");
-    await unmount();
-    await abrirVidriera();
-    await expect
-      .element(page.getByRole("button", { name: "Letra muy grande" }))
-      .toHaveAttribute("aria-pressed", "true");
-    expect(px(nombreYPrecio(enlaceDe("Capuchino"))[1])).toBeCloseTo(25, 1);
-  });
-
-  it("un valor roto en el almacenamiento vuelve al paso normal", async () => {
-    window.localStorage.setItem(CLAVE_DE_LETRA_GUARDADA, "ENORME");
-    await abrirVidriera();
-    await expect
-      .element(page.getByRole("button", { name: "Letra normal" }))
-      .toHaveAttribute("aria-pressed", "true");
-  });
-
-  it("con el almacenamiento bloqueado (ventana privada) la letra cambia igual y nada se rompe", async () => {
-    const bloqueo = () => {
-      throw new DOMException("bloqueado", "SecurityError");
-    };
-    vi.spyOn(Storage.prototype, "setItem").mockImplementation(bloqueo);
-    vi.spyOn(Storage.prototype, "getItem").mockImplementation(bloqueo);
-    const errores: string[] = [];
-    const alError = (e: ErrorEvent) => {
-      e.preventDefault();
-      errores.push(e.message);
-    };
-    window.addEventListener("error", alError);
-    await abrirVidriera();
-    await elegirLetra("Letra grande");
-    window.removeEventListener("error", alError);
-    // Si guardar lanzara, el error saldría del manejador del toque: no tiene que haber ninguno.
-    expect(errores).toEqual([]);
-    expect(px(nombreYPrecio(enlaceDe("Capuchino"))[1])).toBeCloseTo(22, 1);
-    await expect
-      .element(page.getByRole("button", { name: "Letra grande" }))
-      .toHaveAttribute("aria-pressed", "true");
-  });
-});
-
-describe("carta: sin cookies ni almacenamiento salvo «Letra» (C-13)", () => {
-  it("usarla (abrir tarjetas, buscar, ir a una sección) no deja cookies ni claves; solo «Letra» guarda su paso", async () => {
+describe("carta: sin cookies ni almacenamiento (C-13)", () => {
+  it("usarla (abrir tarjetas, buscar, ir a una sección) no deja cookies ni claves: ya no guarda nada, ni siquiera la letra", async () => {
     await abrirVidriera();
     await userEvent.click(enlaceDe("Capuchino"));
     await userEvent.keyboard("{Escape}");
     await userEvent.fill(page.getByRole("searchbox"), "caf");
     expect(document.cookie).toBe("");
     expect(window.localStorage.length).toBe(0);
-    expect(window.sessionStorage.length).toBe(0);
-    await elegirLetra("Letra grande");
-    expect(document.cookie).toBe("");
-    expect(Object.keys(window.localStorage)).toEqual([CLAVE_DE_LETRA_GUARDADA]);
     expect(window.sessionStorage.length).toBe(0);
   });
 });

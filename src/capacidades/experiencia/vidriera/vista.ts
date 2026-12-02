@@ -10,8 +10,8 @@ import { direccionesDeVidriera, slugDeNombre } from "./direccion";
 import { modeloEfectivo, type ModeloDeVidriera } from "./modelos";
 import { rutaDelLogoServido } from "./logo-publico";
 import { temaDeLaCarta, type TemaDeLaCarta } from "./tema-de-la-carta";
+import { LARGO_MAXIMO_DEL_NOMBRE_DE_ELECCION } from "../../../primitivas/texto/nombre-de-eleccion";
 import { unirConO } from "./unir-con-o";
-import type { LetraBase } from "./letra";
 import { listaDePreciosDelProducto, type GrupoDePrecios, type ListaDePrecios } from "./precios";
 
 /**
@@ -75,6 +75,22 @@ export type VistaDeIdentidad = Readonly<{
   logo: string | null;
 }>;
 
+/** Los links a las redes de la carta, ya validados y armados (`https://…`); `null` si la carta no cargó esa red. */
+export type VistaDeRedes = Readonly<{
+  instagram: string | null;
+  whatsapp: string | null;
+  ubicacion: string | null;
+  facebook: string | null;
+}>;
+
+/** Sin redes cargadas: el valor con el que sale toda vista hasta que la lectura de la base las trae. */
+const SIN_REDES: VistaDeRedes = {
+  instagram: null,
+  whatsapp: null,
+  ubicacion: null,
+  facebook: null,
+};
+
 export type VistaDeVidriera = Readonly<{
   /** El modelo con el que se dibuja HOY esta visita (`modeloEfectivo`): el elegido solo si su perilla está encendida y el pedido no pide ahorrar datos; si no, Lista. */
   modelo: ModeloDeVidriera;
@@ -83,7 +99,13 @@ export type VistaDeVidriera = Readonly<{
   lugar: string | null;
   /** La tercera línea de la portada; `null` si no hay (la pantalla decide si la muestra). */
   mensajeDePortada: string | null;
-  letraBase: LetraBase;
+  /**
+   * La imagen de la portada del Libro: una dirección PROPIA de la carta (la CSP solo deja imágenes propias, igual que `identidad.logo`), o `null` si no cargó una (la portada
+   * se ve sobre el fondo liso). Decisión del dueño, 01/12/2026 (maqueta v4 del Libro).
+   */
+  portada: string | null;
+  /** Los íconos de la barra del Libro: cada uno solo si hay link. */
+  redes: VistaDeRedes;
   identidad: VistaDeIdentidad;
   /** La dirección de la carta, para volver a ella desde un producto. */
   hrefDeLaVidriera: string;
@@ -93,7 +115,6 @@ export type VistaDeVidriera = Readonly<{
 
 /** Hasta dónde llega la línea de guarniciones antes de caer a «a elección» (§3.1). */
 export const LARGO_MAXIMO_DE_LA_GUARNICION = 60;
-export const GUARNICION_A_ELECCION = "Con guarnición a elección";
 
 const PUNTO = ".";
 
@@ -119,12 +140,22 @@ function minusculaInicial(texto: string): string {
   return texto.charAt(0).toLowerCase() + texto.slice(1);
 }
 
-/** «Con papas fritas, puré o ensalada»; si no entra en 60 caracteres, «Con guarnición a elección». */
-function lineaDeGuarnicion(nombres: readonly string[]): string {
-  const opciones = nombres.map(minusculaInicial);
-  const lista = unirConO(opciones);
-  const linea = `Con ${lista}`;
-  return linea.length <= LARGO_MAXIMO_DE_LA_GUARNICION ? linea : GUARNICION_A_ELECCION;
+/**
+ * «Con papas fritas, puré o ensalada»; si no entra en 60 caracteres, la frase aprobada «Con {grupo} a elección» con el título del grupo en minúscula inicial (dueño, 02/12/2026): «Con guarnición a elección»,
+ * «Con salsa a elección». La plantilla es un texto del catálogo (`vidriera.producto.con_a_eleccion`) y llega de afuera: acá no se escribe. Sin plantilla, o con un título vacío o más largo que el máximo del dato
+ * (no debería llegar de la base), no hay línea: ante la duda no se inventa un texto.
+ */
+function lineaDeGuarnicion(
+  grupo: GrupoDePrecios,
+  plantillaDeAEleccion: string | null,
+): string | null {
+  const opciones = grupo.opciones.map((o) => minusculaInicial(o.nombre));
+  const linea = `Con ${unirConO(opciones)}`;
+  if (linea.length <= LARGO_MAXIMO_DE_LA_GUARNICION) return linea;
+  const titulo = grupo.titulo.trim();
+  if (plantillaDeAEleccion === null || titulo === "") return null;
+  if (Array.from(titulo).length > LARGO_MAXIMO_DEL_NOMBRE_DE_ELECCION) return null;
+  return plantillaDeAEleccion.replace("{grupo}", () => minusculaInicial(titulo));
 }
 
 function grupoParaLaVista(grupo: GrupoDePrecios): VistaDeGrupo {
@@ -138,9 +169,9 @@ function grupoParaLaVista(grupo: GrupoDePrecios): VistaDeGrupo {
 }
 
 /** La guarnición es el primer grupo obligatorio donde ninguna opción cobra de más (§3.1). */
-function guarnicionDe(lista: ListaDePrecios): string | null {
+function guarnicionDe(lista: ListaDePrecios, plantillaDeAEleccion: string | null): string | null {
   const grupo = lista.obligatorios.find((g) => g.opciones.every((o) => o.recargo === null));
-  return grupo === undefined ? null : lineaDeGuarnicion(grupo.opciones.map((o) => o.nombre));
+  return grupo === undefined ? null : lineaDeGuarnicion(grupo, plantillaDeAEleccion);
 }
 
 function fotoParaLaVista(foto: FotoPublicada | null, nombre: string): VistaDeFoto | null {
@@ -171,6 +202,7 @@ function productoParaLaVista(
   segmento: string,
   rutaPublica: string,
   seccion: string,
+  plantillaDeAEleccion: string | null,
 ): VistaDeProducto {
   const desde = lista.desde ? "desde " : "";
   const medida = lista.medidaDeLista === null ? "" : `${lista.medidaDeLista} `;
@@ -182,7 +214,7 @@ function productoParaLaVista(
     descripcion: producto.descripcion,
     agotado: producto.agotado,
     precioEnLista: `${desde}${medida}${formatearImporte(lista.precioDeLista)}`,
-    guarnicion: guarnicionDe(lista),
+    guarnicion: guarnicionDe(lista, plantillaDeAEleccion),
     tamanos: lista.tamanos.map((t) => ({ nombre: t.nombre, precio: formatearImporte(t.precio) })),
     obligatorios: lista.obligatorios.map(grupoParaLaVista),
     adicionales: lista.adicionales.map(grupoParaLaVista),
@@ -225,6 +257,8 @@ export function armarVistaDeVidriera(
   rutaPublica: string,
   /** El pedido trae `Save-Data: on`: la carta se dibuja como Lista (§4.4). */
   ahorroDeDatos = false,
+  /** La frase «Con {grupo} a elección» del catálogo de textos (`textos.conAEleccion`); sin ella, un producto con demasiadas opciones no lleva línea corta. */
+  plantillaDeAEleccion: string | null = null,
 ): VistaDeVidriera {
   const todos = vidriera.secciones.flatMap((s) => s.productos);
   const direcciones = direccionesDeVidriera(
@@ -239,7 +273,16 @@ export function armarVistaDeVidriera(
       const direccion = direcciones[indice++] as { segmento: string };
       const lista = listaDePreciosDelProducto(producto);
       if (!lista.ok) return [];
-      return [productoParaLaVista(producto, lista.valor, direccion.segmento, rutaPublica, ancla)];
+      return [
+        productoParaLaVista(
+          producto,
+          lista.valor,
+          direccion.segmento,
+          rutaPublica,
+          ancla,
+          plantillaDeAEleccion,
+        ),
+      ];
     });
     return productos.length === 0 ? [] : [{ id: ancla, nombre: seccion.nombre, productos }];
   });
@@ -254,7 +297,8 @@ export function armarVistaDeVidriera(
     rubro: vidriera.rubro,
     lugar: vidriera.lugar,
     mensajeDePortada: vidriera.mensajeDePortada,
-    letraBase: vidriera.letraBase,
+    portada: null,
+    redes: SIN_REDES,
     identidad: identidadParaLaVista(vidriera, rutaPublica),
     hrefDeLaVidriera: rutaPublica === "" ? "/" : rutaPublica,
     secciones,

@@ -1,17 +1,29 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
-import type { VistaDeVidriera } from "../../../../../src/capacidades/experiencia/vidriera/vista";
+import type {
+  VistaDeSeccion,
+  VistaDeVidriera,
+} from "../../../../../src/capacidades/experiencia/vidriera/vista";
+import { contraste } from "../../pruebas/contraste";
 import { violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import { PlantillaDeVidriera } from "./PlantillaDeVidriera.cliente";
-import { TEXTOS, vidrieraDePrueba } from "./datosDePrueba";
+import {
+  REDES_DE_PRUEBA,
+  TEXTOS,
+  fotoDePrueba,
+  productoDePrueba,
+  vidrieraDePrueba,
+} from "./datosDePrueba";
 
 const URL_INICIAL = window.location.href;
+const PORTAL = { href: "/portal/hotel", texto: "← PORTAL" };
 
-afterEach(() => {
+afterEach(async () => {
   vi.restoreAllMocks();
   window.history.replaceState(null, "", URL_INICIAL);
   Reflect.deleteProperty(navigator, "connection");
+  await page.viewport(390, 844);
 });
 
 function entorno(
@@ -31,109 +43,73 @@ function entorno(
   );
 }
 
-const libro = (): VistaDeVidriera => vidrieraDePrueba({ modelo: "LIBRO", cantidad: 12 });
+const libro = (resto: Parameters<typeof vidrieraDePrueba>[0] = {}): VistaDeVidriera =>
+  vidrieraDePrueba({ modelo: "LIBRO", cantidad: 12, ...resto });
 
-async function abrir(vista: VistaDeVidriera = libro()) {
-  await render(<PlantillaDeVidriera vista={vista} textos={TEXTOS} />);
+async function abrir(
+  vista: VistaDeVidriera = libro(),
+  alPortal: { href: string; texto: string } | null = null,
+) {
+  await render(<PlantillaDeVidriera vista={vista} textos={TEXTOS} alPortal={alPortal} />);
 }
 
-const contador = () => document.querySelector('[role="status"]')?.textContent ?? "";
+/** Una carta con `n` secciones de 3 productos cada una (el índice largo) o una con una sección de `productos` ítems (la hoja larga). */
+function conSecciones(n: number, productos = 3): VistaDeVidriera {
+  const base = libro();
+  const secciones: VistaDeSeccion[] = Array.from({ length: n }, (_, i) => ({
+    id: `seccion-${i + 1}`,
+    nombre: `Sección de prueba número ${i + 1}`,
+    productos: Array.from({ length: productos }, (_, j) => ({
+      ...productoDePrueba(`Plato ${i + 1}-${j + 1}`, 1000 + i * 100 + j, {
+        descripcion: "Una descripción que ocupa un renglón o dos según el ancho.",
+      }),
+      seccion: `seccion-${i + 1}`,
+    })),
+  }));
+  return { ...base, secciones, totalDeProductos: n * productos };
+}
 
-describe("PlantillaLibro (modelo Libro sobre la Lista)", () => {
-  it("con el modelo Lista no monta el Libro ni ofrece cambiar", async () => {
+const raiz = () => document.querySelector("[data-pagina-actual]") as HTMLElement;
+const paginaActual = () => raiz().dataset["paginaActual"];
+const contador = () => document.querySelector('[role="status"]')?.textContent ?? "";
+const hojaActiva = () =>
+  document.querySelector(
+    '[data-pagina]:not([inert])[data-pagina]:not([data-pagina="portada"])',
+  ) as HTMLElement;
+const enRaiz = <T extends Element>(selector: string) => raiz().querySelector<T>(selector);
+const barra = () => enRaiz<HTMLElement>('[class*="barra"]') as HTMLElement;
+const riel = () => enRaiz<HTMLElement>('[class*="riel"]') as HTMLElement;
+const degrade = () => enRaiz<HTMLElement>('[class*="degrade"]') as HTMLElement;
+
+async function irAlIndice() {
+  await userEvent.click(page.getByRole("button", { name: "Siguiente" }));
+  await vi.waitFor(() => {
+    expect(paginaActual()).toBe("indice");
+  });
+}
+
+async function irALaSeccion(i: number) {
+  await irAlIndice();
+  await userEvent.click(
+    page.getByRole("link", { name: new RegExp(`^${String(i).padStart(2, "0")} `) }),
+  );
+  await vi.waitFor(() => {
+    expect(paginaActual()).toBe("seccion");
+  });
+}
+
+describe("PlantillaLibro: cuándo se monta", () => {
+  it("con el modelo Lista no monta el Libro", async () => {
     entorno();
     await abrir(vidrieraDePrueba({ modelo: "LISTA", cantidad: 12 }));
-    await expect.element(page.getByRole("button", { name: "Letra normal" })).toBeVisible();
     expect(page.getByRole("button", { name: "Anterior" }).elements()).toHaveLength(0);
-    expect(page.getByRole("button", { name: "Ver como libro" }).elements()).toHaveLength(0);
   });
 
-  it("la portada muestra el mensaje de la carta; sin él, la invitación de siempre", async () => {
-    entorno();
-    await abrir({ ...libro(), mensajeDePortada: "Bienvenidos al Parador" });
-    await expect.element(page.getByText("Bienvenidos al Parador")).toBeVisible();
-    expect(page.getByText("Desliza para ver el menú").elements()).toHaveLength(0);
-  });
-
-  it("con modelo Libro y buen entorno monta el Libro: portada, índice y contador único", async () => {
+  it("con modelo Libro y buen entorno monta el Libro", async () => {
     entorno();
     await abrir();
-    await expect.element(page.getByText("Desliza para ver el menú")).toBeVisible();
+    expect(paginaActual()).toBe("portada");
     await expect.element(page.getByRole("button", { name: "Anterior" })).toBeDisabled();
-    expect(contador()).toBe("");
-    await userEvent.click(page.getByRole("button", { name: "Siguiente" }));
-    await expect.element(page.getByRole("heading", { name: "Índice" })).toBeVisible();
-    expect(contador()).toBe("");
-    await userEvent.click(page.getByRole("link", { name: /^Infusiones/ }));
-    await vi.waitFor(() => {
-      expect(contador()).toBe("Sección 2 de 6");
-    });
-    expect(document.activeElement?.id).toBe("infusiones");
-  });
-
-  it("Siguiente, Anterior, ÍNDICE y las flechas del teclado pasan de página", async () => {
-    entorno();
-    await abrir();
-    await userEvent.click(page.getByRole("button", { name: "Siguiente" }));
-    await userEvent.keyboard("{ArrowRight}");
-    await vi.waitFor(() => {
-      expect(contador()).toBe("Sección 1 de 6");
-    });
-    await userEvent.keyboard("{ArrowRight}");
-    await vi.waitFor(() => {
-      expect(contador()).toBe("Sección 2 de 6");
-    });
-    await userEvent.keyboard("{ArrowLeft}");
-    await vi.waitFor(() => {
-      expect(contador()).toBe("Sección 1 de 6");
-    });
-    await userEvent.click(page.getByRole("button", { name: "Anterior" }));
-    await expect.element(page.getByRole("heading", { name: "Índice" })).toBeVisible();
-    await userEvent.click(page.getByRole("button", { name: "Siguiente" }));
-    await userEvent.click(page.getByRole("button", { name: "Índice" }));
-    await vi.waitFor(() => {
-      expect(contador()).toBe("");
-    });
-  });
-
-  it("en la última sección «Siguiente» queda sin uso", async () => {
-    entorno();
-    await abrir();
-    await userEvent.click(page.getByRole("button", { name: "Siguiente" }));
-    for (let i = 0; i < 6; i += 1) await userEvent.keyboard("{ArrowRight}");
-    await vi.waitFor(() => {
-      expect(contador()).toBe("Sección 6 de 6");
-    });
-    await expect.element(page.getByRole("button", { name: "Siguiente" })).toBeDisabled();
-  });
-
-  it("`#slug` abre esa sección y deja el foco en su título", async () => {
-    entorno();
-    window.history.replaceState(null, "", "#salados");
-    await abrir();
-    await vi.waitFor(() => {
-      expect(contador()).toBe("Sección 5 de 6");
-    });
-    expect(document.activeElement?.id).toBe("salados");
-  });
-
-  it("un `#slug` que no existe deja la portada", async () => {
-    entorno();
-    window.history.replaceState(null, "", "#no-existe");
-    await abrir();
-    await expect.element(page.getByText("Desliza para ver el menú")).toBeVisible();
-  });
-
-  it("«Ver como lista» y «Ver como libro» alternan sin guardar nada", async () => {
-    entorno();
-    await abrir();
-    await userEvent.click(page.getByRole("button", { name: "Ver como lista" }));
-    await expect.element(page.getByRole("button", { name: "Ver como libro" })).toBeVisible();
-    expect(page.getByRole("button", { name: "Anterior" }).elements()).toHaveLength(0);
-    await userEvent.click(page.getByRole("button", { name: "Ver como libro" }));
-    await expect.element(page.getByText("Desliza para ver el menú")).toBeVisible();
-    expect(window.localStorage.length).toBe(0);
-    expect(document.cookie).toBe("");
   });
 
   it.each([
@@ -142,37 +118,677 @@ describe("PlantillaLibro (modelo Libro sobre la Lista)", () => {
     ["la red es 2g", { tipo: "2g" }],
     ["la red es slow-2g", { tipo: "slow-2g" }],
     ["se pidió movimiento reducido", { reducido: true }],
-  ])("cuando %s se queda en Lista y ofrece «Ver como libro»", async (_motivo, opciones) => {
-    entorno(opciones);
+  ])(
+    "cuando %s se queda en Lista (reserva automática), sin controles para cambiar",
+    async (_m, opciones) => {
+      entorno(opciones);
+      await abrir();
+      // Lo que se ve es la Lista de siempre, con su índice de anclas y sin ningún botón para pasar a libro.
+      await expect.element(page.getByRole("heading", { level: 1 })).toBeVisible();
+      expect(document.querySelector("#pd-indice")).not.toBeNull();
+      expect(document.querySelector("[data-pagina-actual]")).toBeNull();
+      expect(page.getByRole("button", { name: "Anterior" }).elements()).toHaveLength(0);
+      expect(page.getByRole("button", { name: /Ver como/ }).elements()).toHaveLength(0);
+    },
+  );
+});
+
+describe("PlantillaLibro: sin controles manuales (dueño, 01/12/2026)", () => {
+  it("ni el Libro ni la Lista ofrecen «Letra» ni «Ver como lista» / «Ver como libro»", async () => {
+    entorno();
     await abrir();
-    await expect.element(page.getByRole("button", { name: "Ver como libro" })).toBeVisible();
-    expect(page.getByRole("button", { name: "Anterior" }).elements()).toHaveLength(0);
-    // Lo que se ve es la Lista de siempre, con su índice de anclas.
-    expect(document.querySelector("#pd-indice")).not.toBeNull();
-    await userEvent.click(page.getByRole("button", { name: "Ver como libro" }));
+    for (const nombre of [/^Letra/, /Ver como/, /Tamaño de la letra/]) {
+      expect(page.getByRole("button", { name: nombre }).elements()).toHaveLength(0);
+      expect(page.getByRole("group", { name: nombre }).elements()).toHaveLength(0);
+    }
+    expect(document.body.textContent).not.toMatch(/Ver como|Letra normal|Letra grande/);
+  });
+
+  it("recorrer el Libro no guarda nada en el navegador", async () => {
+    entorno();
+    await abrir();
+    await irAlIndice();
+    await userEvent.keyboard("{ArrowRight}");
+    expect(window.localStorage.length).toBe(0);
+    expect(window.sessionStorage.length).toBe(0);
+    expect(document.cookie).toBe("");
+  });
+});
+
+describe("PlantillaLibro: portada", () => {
+  it("muestra la imagen a pantalla completa, el logo sin recuadro, rubro, nombre, lugar y la invitación", async () => {
+    entorno();
+    const portada = fotoDePrueba(120, 800, 1200).direccion;
+    const logo = fotoDePrueba(60, 64, 64).direccion;
+    await abrir(libro({ portada, logo }));
+    const imagen = enRaiz<HTMLImageElement>("img[data-portada]");
+    expect(imagen?.getAttribute("src")).toBe(portada);
+    expect(imagen?.getAttribute("alt")).toBe("");
+    const pagina = enRaiz<HTMLElement>('[data-pagina="portada"]') as HTMLElement;
+    const caja = imagen?.getBoundingClientRect() as DOMRect;
+    expect(caja.width).toBeCloseTo(pagina.getBoundingClientRect().width, 0);
+    expect(caja.height).toBeCloseTo(pagina.getBoundingClientRect().height, 0);
+    expect(enRaiz("img[data-logo]")?.getAttribute("src")).toBe(logo);
+    await expect
+      .element(page.getByRole("heading", { level: 1 }))
+      .toHaveTextContent("La Esquina Café");
+    await expect.element(page.getByText("Cafetería")).toBeVisible();
+    await expect.element(page.getByText(/^Av\. Belgrano 412/)).toBeVisible();
     await expect.element(page.getByText("Desliza para ver el menú")).toBeVisible();
   });
 
-  it("sin violaciones de axe en la portada, el índice y una sección", async () => {
+  it("el logo no lleva placa ni recuadro: sin borde, sin fondo y sin sombra propios", async () => {
+    entorno();
+    await abrir(libro({ logo: fotoDePrueba(60, 64, 64).direccion }));
+    const marco = enRaiz<HTMLElement>("img[data-logo]")?.parentElement as HTMLElement;
+    for (const el of [marco, enRaiz("img[data-logo]") as HTMLElement]) {
+      const estilo = getComputedStyle(el);
+      expect(estilo.borderTopWidth).toBe("0px");
+      expect(estilo.backgroundColor).toBe("rgba(0, 0, 0, 0)");
+      expect(estilo.boxShadow).toBe("none");
+    }
+  });
+
+  it("detrás del logo hay un halo oscuro (la mancha de fondo del marco del logo)", async () => {
+    entorno();
+    await abrir(libro({ logo: fotoDePrueba(60, 64, 64).direccion }));
+    const marco = enRaiz<HTMLElement>("img[data-logo]")?.parentElement as HTMLElement;
+    const halo = getComputedStyle(marco, "::before");
+    expect(halo.backgroundImage).toContain("radial-gradient");
+    expect(parseFloat(halo.width)).toBeGreaterThanOrEqual(200);
+  });
+
+  it("un logo que no llega se quita y queda la inicial, sin imagen rota", async () => {
+    entorno();
+    await abrir(libro({ logo: "/no-existe-logo.webp" }));
+    await vi.waitFor(() => {
+      expect(enRaiz("img[data-logo]")).toBeNull();
+    });
+    expect(enRaiz("[data-logo-inicial]")?.textContent).toBe("L");
+  });
+
+  it("sin imagen de portada no hay <img> de fondo y la portada se lee igual", async () => {
+    entorno();
+    await abrir(libro({ portada: null }));
+    expect(enRaiz("img[data-portada]")).toBeNull();
+    await expect.element(page.getByText("Desliza para ver el menú")).toBeVisible();
+  });
+
+  it("el mensaje de portada de la carta reemplaza a la invitación de siempre", async () => {
+    entorno();
+    await abrir({ ...libro(), mensajeDePortada: "Bienvenidos al Parador" });
+    await expect.element(page.getByText("Bienvenidos al Parador")).toBeVisible();
+    expect(page.getByText("Desliza para ver el menú").elements()).toHaveLength(0);
+  });
+
+  it("sin rubro ni lugar no hay esas líneas", async () => {
+    entorno();
+    await abrir(libro({ rubro: null, lugar: null }));
+    expect(page.getByText("Cafetería").elements()).toHaveLength(0);
+    expect(page.getByText(/Belgrano/).elements()).toHaveLength(0);
+  });
+});
+
+describe("PlantillaLibro: «← PORTAL»", () => {
+  it("es una barra fija con su línea inferior en la portada, el índice y las secciones", async () => {
+    entorno();
+    await abrir(libro(), PORTAL);
+    const enlace = () => page.getByRole("link", { name: "← PORTAL" });
+    await expect.element(enlace()).toBeVisible();
+    expect(enlace().element().getAttribute("href")).toBe("/portal/hotel");
+    expect(getComputedStyle(enlace().element()).borderBottomWidth).toBe("1px");
+    await irAlIndice();
+    await expect.element(enlace()).toBeVisible();
+    await userEvent.click(page.getByRole("link", { name: /^01 / }));
+    await vi.waitFor(() => {
+      expect(paginaActual()).toBe("seccion");
+    });
+    await expect.element(enlace()).toBeVisible();
+    // Fija: no se mueve cuando la hoja baja.
+    const antes = enlace().element().getBoundingClientRect().top;
+    hojaActiva().scrollTop = 999;
+    expect(enlace().element().getBoundingClientRect().top).toBe(antes);
+  });
+
+  it("sin portal que se sirva no hay barra", async () => {
+    entorno();
+    await abrir(libro(), null);
+    expect(page.getByRole("link", { name: "← PORTAL" }).elements()).toHaveLength(0);
+  });
+});
+
+describe("PlantillaLibro: índice, secciones y barra de abajo", () => {
+  it("el índice numera 01, 02… a la izquierda del título; en la barra va «n / total» en vez del botón ÍNDICE", async () => {
     entorno();
     await abrir();
-    expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
-    await userEvent.click(page.getByRole("button", { name: "Siguiente" }));
-    expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
-    await userEvent.click(page.getByRole("link", { name: /^Cafés/ }));
+    await expect.element(page.getByRole("button", { name: "Índice" })).toBeVisible();
+    expect(contador()).toBe("");
+    await irAlIndice();
+    expect(contador()).toBe("2 / 8");
+    expect(page.getByRole("button", { name: "Índice" }).elements()).toHaveLength(0);
+    const filas = [...document.querySelectorAll("[data-pagina='indice'] ol li a")];
+    expect(filas.map((a) => a.children[0]?.textContent)).toEqual([
+      "01",
+      "02",
+      "03",
+      "04",
+      "05",
+      "06",
+    ]);
+    expect(filas.map((a) => a.children[1]?.textContent)).toEqual(
+      libro().secciones.map((s) => s.nombre),
+    );
+    // Mismo renglón: el número queda a la izquierda y a la altura del primer renglón del título (que puede ocupar dos).
+    for (const a of filas) {
+      const [n, t] = [a.children[0], a.children[1]].map((e) => e?.getBoundingClientRect()) as [
+        DOMRect,
+        DOMRect,
+      ];
+      expect(n.top).toBeGreaterThanOrEqual(t.top - 2);
+      expect(n.bottom).toBeLessThanOrEqual(t.top + 34);
+      expect(n.right).toBeLessThanOrEqual(t.left);
+    }
+    // El índice ya no muestra la cantidad de productos.
+    expect(document.querySelector("[data-pagina='indice']")?.textContent).not.toMatch(/\d+\s*$/m);
+  });
+
+  it("la sección muestra «n / m» arriba (con «Sección n de m» para lectores de pantalla), título, ítems y la nota de IVA", async () => {
+    entorno();
+    await abrir();
+    await irALaSeccion(2);
+    const hoja = hojaActiva();
+    const numero = hoja.querySelector('[class*="numeroDeSeccion"]') as HTMLElement;
+    expect(numero.textContent).toBe("2 / 6");
+    expect(numero.getAttribute("aria-label")).toBe("Sección 2 de 6");
     await vi.waitFor(() => {
-      expect(contador()).toBe("Sección 1 de 6");
+      expect(document.activeElement?.id).toBe("infusiones");
+    });
+    expect(hoja.querySelector("h2")?.textContent).toBe("Infusiones");
+    expect(hoja.querySelectorAll("li").length).toBeGreaterThan(0);
+    expect(hoja.textContent).toContain("Los precios incluyen IVA.");
+    // Los precios siguen con el formato de siempre.
+    expect(hoja.textContent).toMatch(/\$ \d{1,3}(\.\d{3})*/);
+  });
+
+  it("los ítems llevan nombre, descripción y precio a la derecha, y «Agotado» y guarnición cuando corresponden", async () => {
+    entorno();
+    await abrir(libro({ cantidad: 12 }));
+    await irALaSeccion(1);
+    const capuchino = page.getByRole("link", { name: "Capuchino" });
+    await expect.element(capuchino).toBeVisible();
+    await expect
+      .element(capuchino)
+      .toHaveAccessibleDescription(/desde \$ 3\.300.*Espresso, leche espumada y cacao amargo\./);
+    const li = capuchino.element().closest("li") as HTMLElement;
+    const precio = li.querySelector('[class*="precio"]') as HTMLElement;
+    expect(precio.textContent).toBe("desde $ 3.300");
+    expect(precio.getBoundingClientRect().left).toBeGreaterThan(
+      capuchino.element().getBoundingClientRect().right - 1,
+    );
+    expect(getComputedStyle(capuchino.element()).fontFamily).toMatch(/Georgia|serif/);
+    expect(parseInt(getComputedStyle(capuchino.element()).fontWeight, 10)).toBeGreaterThanOrEqual(
+      600,
+    );
+  });
+
+  it("tocar un ítem abre su tarjeta y «Atrás» la cierra; con Ctrl sigue siendo un enlace", async () => {
+    entorno();
+    await abrir(libro({ cantidad: 12 }));
+    await irALaSeccion(1);
+    await userEvent.click(page.getByRole("link", { name: "Capuchino" }));
+    await expect.element(page.getByRole("dialog")).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+    await vi.waitFor(() => {
+      expect(document.querySelector("dialog[open]")).toBeNull();
+    });
+    const enlace = page.getByRole("link", { name: "Capuchino" }).element();
+    // Se mira DESPUÉS de que React atendió el toque (el documento está más arriba) y se cancela la navegación para no sacar a la prueba de la página.
+    let sePrevinoAntes: boolean | null = null;
+    document.addEventListener(
+      "click",
+      (e) => {
+        sePrevinoAntes = e.defaultPrevented;
+        e.preventDefault();
+      },
+      { once: true },
+    );
+    enlace.dispatchEvent(
+      new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey: true }),
+    );
+    expect(sePrevinoAntes).toBe(false);
+    expect(document.querySelector("dialog[open]")).toBeNull();
+  });
+
+  it("Siguiente, Anterior, ÍNDICE y las flechas del teclado pasan de página", async () => {
+    entorno();
+    await abrir();
+    await irAlIndice();
+    await userEvent.keyboard("{ArrowRight}");
+    await vi.waitFor(() => {
+      expect(paginaActual()).toBe("seccion");
+    });
+    await userEvent.keyboard("{ArrowRight}");
+    await userEvent.keyboard("{ArrowLeft}");
+    await userEvent.click(page.getByRole("button", { name: "Anterior" }));
+    await vi.waitFor(() => {
+      expect(paginaActual()).toBe("indice");
+    });
+    await userEvent.click(page.getByRole("button", { name: "Siguiente" }));
+    await userEvent.click(page.getByRole("button", { name: "Índice" }));
+    await vi.waitFor(() => {
+      expect(paginaActual()).toBe("indice");
+    });
+  });
+
+  it("en la última sección «Siguiente» queda sin uso", async () => {
+    entorno();
+    await abrir();
+    await irAlIndice();
+    for (let i = 0; i < 6; i += 1) await userEvent.keyboard("{ArrowRight}");
+    await expect.element(page.getByRole("button", { name: "Siguiente" })).toBeDisabled();
+  });
+
+  it("`#slug` abre esa sección y deja el foco en su título; uno inexistente deja la portada", async () => {
+    entorno();
+    window.history.replaceState(null, "", "#salados");
+    await abrir();
+    await vi.waitFor(() => {
+      expect(document.activeElement?.id).toBe("salados");
+    });
+    expect(paginaActual()).toBe("seccion");
+  });
+
+  it("un `#slug` que no existe deja la portada", async () => {
+    entorno();
+    window.history.replaceState(null, "", "#no-existe");
+    await abrir();
+    expect(paginaActual()).toBe("portada");
+  });
+
+  it("las páginas que no se ven son inertes (no se enfocan ni se tocan)", async () => {
+    entorno();
+    await abrir();
+    const paginas = [...raiz().querySelectorAll("[data-pagina]")];
+    expect(paginas.map((p) => p.hasAttribute("inert"))).toEqual([
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+    ]);
+  });
+});
+
+describe("PlantillaLibro: redes", () => {
+  it("con las cuatro cargadas: una fila centrada de íconos con su nombre, que abren afuera sin pasar el origen", async () => {
+    entorno();
+    await abrir(libro({ redes: REDES_DE_PRUEBA }));
+    const enlaces = [...raiz().querySelectorAll<HTMLAnchorElement>('[class*="redes"] a')];
+    expect(enlaces.map((a) => a.getAttribute("aria-label"))).toEqual([
+      "Instagram",
+      "WhatsApp",
+      "Ubicación",
+      "Facebook",
+    ]);
+    expect(enlaces.map((a) => a.getAttribute("href"))).toEqual([
+      REDES_DE_PRUEBA.instagram,
+      REDES_DE_PRUEBA.whatsapp,
+      REDES_DE_PRUEBA.ubicacion,
+      REDES_DE_PRUEBA.facebook,
+    ]);
+    for (const a of enlaces) {
+      expect(a.getAttribute("target")).toBe("_blank");
+      expect(a.getAttribute("rel")).toBe("noopener noreferrer");
+      expect(a.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
+    }
+    // Centrada: el medio de la fila coincide con el medio de la pantalla.
+    const izquierda = enlaces[0]?.getBoundingClientRect().left ?? 0;
+    const derecha = enlaces[3]?.getBoundingClientRect().right ?? 0;
+    expect((izquierda + derecha) / 2).toBeCloseTo(window.innerWidth / 2, 0);
+    // También en el índice y las secciones.
+    await irAlIndice();
+    expect(raiz().querySelectorAll('[class*="redes"] a')).toHaveLength(4);
+  });
+
+  it("cada ícono aparece solo si hay link", async () => {
+    entorno();
+    await abrir(libro({ redes: { ...REDES_DE_PRUEBA, instagram: null, ubicacion: null } }));
+    expect(
+      [...raiz().querySelectorAll('[class*="redes"] a')].map((a) => a.getAttribute("aria-label")),
+    ).toEqual(["WhatsApp", "Facebook"]);
+  });
+
+  it("sin ninguna red no hay fila", async () => {
+    entorno();
+    await abrir(libro());
+    expect(raiz().querySelector('[class*="redes"]')).toBeNull();
+    expect(raiz().dataset["redes"]).toBe("no");
+  });
+
+  it("un link que no es https no se dibuja", async () => {
+    entorno();
+    await abrir(
+      libro({
+        redes: {
+          instagram: "javascript:alert(1)",
+          whatsapp: "http://wa.me/1",
+          ubicacion: "https://maps.example/x",
+          facebook: null,
+        },
+      }),
+    );
+    expect(
+      [...raiz().querySelectorAll('[class*="redes"] a')].map((a) => a.getAttribute("href")),
+    ).toEqual(["https://maps.example/x"]);
+  });
+});
+
+/** Los cuatro tamaños que se prueban: el celular más chico, uno chico, uno común y escritorio. */
+const PANTALLAS = [
+  [320, 568],
+  [360, 640],
+  [390, 844],
+  [1280, 800],
+] as const;
+
+describe.each(PANTALLAS)("PlantillaLibro en %i × %i", (ancho, alto) => {
+  async function preparar(vista: VistaDeVidriera) {
+    await page.viewport(ancho, alto);
+    entorno();
+    await abrir(vista, PORTAL);
+  }
+
+  function sinScrollHorizontal() {
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+    expect(document.body.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+    for (const hoja of raiz().querySelectorAll<HTMLElement>("[data-pagina]")) {
+      expect(hoja.scrollWidth, hoja.dataset["pagina"]).toBeLessThanOrEqual(hoja.clientWidth + 1);
+    }
+  }
+
+  it("sin scroll horizontal en la portada, el índice y una sección", async () => {
+    await preparar(conSecciones(14, 6));
+    sinScrollHorizontal();
+    await irAlIndice();
+    sinScrollHorizontal();
+    await userEvent.keyboard("{ArrowRight}");
+    await vi.waitFor(() => {
+      expect(paginaActual()).toBe("seccion");
+    });
+    sinScrollHorizontal();
+  });
+
+  it("el índice de 14 secciones se recorre entero bajando: el último renglón queda sobre la barra de abajo", async () => {
+    await preparar(conSecciones(14));
+    await irAlIndice();
+    const hoja = hojaActiva();
+    hoja.scrollTop = hoja.scrollHeight;
+    const ultimo = hoja.querySelector("ol li:last-child") as HTMLElement;
+    expect(ultimo.textContent).toContain("14");
+    await vi.waitFor(() => {
+      expect(ultimo.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+        barra().getBoundingClientRect().top + 1,
+      );
+    });
+    // Y se puede entrar a la última sección desde ahí.
+    await userEvent.click(page.getByRole("link", { name: /^14 / }));
+    await vi.waitFor(() => {
+      expect(paginaActual()).toBe("seccion");
+    });
+  });
+
+  it("una sección larga se recorre entera: el último ítem y la nota de IVA quedan sobre la barra", async () => {
+    await preparar(conSecciones(2, 40));
+    await irALaSeccion(1);
+    const hoja = hojaActiva();
+    hoja.scrollTop = hoja.scrollHeight;
+    const nota = hoja.querySelector('[class*="iva"]') as HTMLElement;
+    await vi.waitFor(() => {
+      expect(nota.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+        barra().getBoundingClientRect().top + 1,
+      );
+    });
+    const ultimo = hoja.querySelector("li:last-child") as HTMLElement;
+    expect(ultimo.getBoundingClientRect().top).toBeGreaterThan(0);
+  });
+
+  it("el riel y el degradé se ven solo mientras hay contenido por recorrer y se ocultan al llegar al final", async () => {
+    await preparar(conSecciones(2, 40));
+    await irALaSeccion(1);
+    const hoja = hojaActiva();
+    // Arriba de todo: hay riel y hay más abajo.
+    await vi.waitFor(() => {
+      expect(riel().dataset["activo"]).toBe("si");
+    });
+    expect(degrade().dataset["activo"]).toBe("si");
+    expect(riel().getAttribute("aria-hidden")).toBe("true");
+    expect(degrade().getAttribute("aria-hidden")).toBe("true");
+    const pulgar = riel().querySelector("i") as HTMLElement;
+    const inicio = parseFloat(pulgar.style.top);
+    // A mitad: el pulgar bajó.
+    hoja.scrollTop = (hoja.scrollHeight - hoja.clientHeight) / 2;
+    await vi.waitFor(() => {
+      expect(parseFloat(pulgar.style.top)).toBeGreaterThan(inicio);
+    });
+    // Al final: el degradé se va; el riel sigue (la hoja sigue siendo desplazable) con el pulgar abajo.
+    hoja.scrollTop = hoja.scrollHeight;
+    await vi.waitFor(() => {
+      expect(degrade().dataset["activo"]).toBe("no");
+    });
+    expect(riel().dataset["activo"]).toBe("si");
+    expect(parseFloat(pulgar.style.top) + parseFloat(pulgar.style.height)).toBeCloseTo(100, 0);
+    expect(parseFloat(getComputedStyle(degrade()).opacity)).toBeLessThanOrEqual(1);
+  });
+
+  it("una hoja que entra entera no muestra riel ni degradé", async () => {
+    await page.viewport(ancho, Math.max(alto, 1400));
+    entorno();
+    await abrir(conSecciones(2, 1), PORTAL);
+    await irALaSeccion(1);
+    await vi.waitFor(() => {
+      expect(riel().dataset["activo"]).toBe("no");
+    });
+    expect(degrade().dataset["activo"]).toBe("no");
+    expect(getComputedStyle(riel()).opacity).toBe("0");
+  });
+
+  it("la hoja se enfoca con el teclado y baja con las flechas; el riel no es enfocable", async () => {
+    await preparar(conSecciones(2, 40));
+    await irALaSeccion(1);
+    const hoja = hojaActiva();
+    expect(hoja.getAttribute("tabindex")).toBe("0");
+    hoja.focus();
+    await userEvent.keyboard("{PageDown}");
+    await vi.waitFor(() => {
+      expect(hoja.scrollTop).toBeGreaterThan(0);
+    });
+    expect(riel().querySelector("[tabindex]")).toBeNull();
+    expect(riel().querySelectorAll("a, button")).toHaveLength(0);
+  });
+
+  it("los botones y enlaces miden 44 px o más y se operan con el teclado", async () => {
+    await preparar(libro({ redes: REDES_DE_PRUEBA }));
+    const controles = [
+      ...raiz().querySelectorAll<HTMLElement>(
+        '[class*="barra"] button:not([disabled]), [class*="barra"] a',
+      ),
+    ];
+    expect(controles.length).toBeGreaterThanOrEqual(6);
+    for (const c of controles) {
+      const r = c.getBoundingClientRect();
+      expect(r.width, c.getAttribute("aria-label") ?? c.textContent ?? "").toBeGreaterThanOrEqual(
+        44,
+      );
+      expect(r.height, c.getAttribute("aria-label") ?? c.textContent ?? "").toBeGreaterThanOrEqual(
+        44,
+      );
+    }
+    const portal = page.getByRole("link", { name: "← PORTAL" }).element().getBoundingClientRect();
+    expect(portal.height).toBeGreaterThanOrEqual(44 - 4);
+    page.getByRole("button", { name: "Índice" }).element().focus();
+    await userEvent.keyboard("{Enter}");
+    await vi.waitFor(() => {
+      expect(paginaActual()).toBe("indice");
+    });
+  });
+
+  it("sin violaciones de axe en la portada, el índice y una sección", async () => {
+    await preparar(conSecciones(14, 6));
+    expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
+    await irAlIndice();
+    expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
+    await userEvent.keyboard("{ArrowRight}");
+    await vi.waitFor(() => {
+      expect(paginaActual()).toBe("seccion");
     });
     expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
   });
+});
 
-  it("los controles miden 48 px o más", async () => {
+describe("PlantillaLibro: colores y contraste (maqueta v4)", () => {
+  const FONDO = "#181818";
+
+  function color(nombre: string): string {
+    const crudo = getComputedStyle(raiz()).getPropertyValue(nombre).trim();
+    return crudo;
+  }
+
+  it("la paleta es la de la maqueta: fondo #181818, acento #98bdbc y los tres textos", async () => {
     entorno();
     await abrir();
-    for (const nombre of ["Anterior", "Índice", "Siguiente"]) {
-      const caja = page.getByRole("button", { name: nombre }).element().getBoundingClientRect();
-      expect(caja.width, nombre).toBeGreaterThanOrEqual(48);
-      expect(caja.height, nombre).toBeGreaterThanOrEqual(48);
+    expect(color("--libro-fondo")).toBe(FONDO);
+    expect(color("--libro-acento")).toBe("#98bdbc");
+    expect(color("--libro-texto")).toBe("#f5efe2");
+    expect(color("--libro-tenue")).toBe("#cfc8b8");
+    expect(color("--libro-etiqueta")).toBe("#b4d4d3");
+    expect(getComputedStyle(raiz()).backgroundColor).toBe("rgb(24, 24, 24)");
+  });
+
+  it.each(["--libro-texto", "--libro-tenue", "--libro-etiqueta", "--libro-acento"])(
+    "%s sobre el fondo llega a 7:1",
+    async (nombre) => {
+      entorno();
+      await abrir();
+      expect(contraste(color(nombre), FONDO)).toBeGreaterThanOrEqual(7);
+    },
+  );
+
+  it("el fondo es el mismo en la portada, el índice y las secciones", async () => {
+    entorno();
+    await abrir();
+    expect(getComputedStyle(enlaceBarra()).backgroundColor).toBeDefined();
+    for (const pagina of ["portada", "indice", "seccion"]) {
+      const hoja = raiz().querySelector(`[data-pagina="${pagina}"]`) as HTMLElement;
+      const fondo = getComputedStyle(hoja).backgroundColor;
+      expect(["rgb(24, 24, 24)", "rgba(0, 0, 0, 0)"]).toContain(fondo);
     }
   });
+
+  function enlaceBarra(): HTMLElement {
+    return barra();
+  }
+
+  it("todo texto de las hojas se pinta con un color de la paleta a 7:1 o más sobre el fondo", async () => {
+    entorno();
+    await abrir(libro({ redes: REDES_DE_PRUEBA }), PORTAL);
+    await irALaSeccion(1);
+    const paleta = new Set(
+      ["--libro-texto", "--libro-tenue", "--libro-etiqueta", "--libro-acento"].map(color),
+    );
+    const rgb = (hex: string) => {
+      const n = parseInt(hex.slice(1), 16);
+      return `rgb(${n >> 16}, ${(n >> 8) & 255}, ${n & 255})`;
+    };
+    const permitidos = new Set([...paleta].map(rgb));
+    const visibles = [...raiz().querySelectorAll<HTMLElement>("*")].filter(
+      (el) =>
+        el.closest("[inert]") === null &&
+        [...el.childNodes].some(
+          (n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? "").trim() !== "",
+        ),
+    );
+    expect(visibles.length).toBeGreaterThan(5);
+    for (const el of visibles) {
+      expect(permitidos.has(getComputedStyle(el).color), `${el.className}: ${el.textContent}`).toBe(
+        true,
+      );
+    }
+  });
+});
+
+/** Una imagen SVG en una dirección `data:` (el logo y la portada de prueba: colores exactos, sin pedidos de red). */
+function svgEnLinea(ancho: number, alto: number, dibujo: string): string {
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${ancho} ${alto}' width='${ancho}' height='${alto}'>${dibujo}</svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
+
+/** Un logo de un solo color (121,125,98), como el del hotel. */
+const pngLiso = (): string =>
+  svgEnLinea(64, 64, "<rect width='64' height='64' fill='rgb(121,125,98)'/>");
+
+/** Una portada de prueba: el fondo (51,55,54) con un arco del mismo verde que el logo (125,129,104), como la del hotel (maqueta v4). */
+const portadaConArco = (ancho: number, alto: number): string =>
+  svgEnLinea(
+    ancho,
+    alto,
+    `<rect width='${ancho}' height='${alto}' fill='rgb(51,55,54)'/><ellipse cx='${ancho / 2}' cy='${alto * 0.55}' rx='${ancho * 0.4}' ry='${alto * 0.5}' fill='rgb(125,129,104)'/>`,
+  );
+
+describe("PlantillaLibro: el logo se distingue del arco de la portada (3:1 o más)", () => {
+  function luminancia([r, g, b]: readonly number[]): number {
+    const canal = (v: number) => {
+      const c = v / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    };
+    return 0.2126 * canal(r ?? 0) + 0.7152 * canal(g ?? 0) + 0.0722 * canal(b ?? 0);
+  }
+  const razon = (a: readonly number[], b: readonly number[]) => {
+    const [x, y] = [luminancia(a), luminancia(b)].sort((p, q) => q - p);
+    return ((x ?? 0) + 0.05) / ((y ?? 0) + 0.05);
+  };
+
+  it.each(PANTALLAS)(
+    "con la portada y el logo del hotel (arco verde detrás del logo) en %i × %i",
+    async (ancho, alto) => {
+      await page.viewport(ancho, alto);
+      entorno();
+      const logo = pngLiso();
+      const portada = portadaConArco(Math.max(ancho, 400), Math.max(alto, 600));
+      await abrir(libro({ portada, logo }));
+      const imagen = enRaiz<HTMLImageElement>("img[data-logo]") as HTMLImageElement;
+      await vi.waitFor(() => {
+        expect(imagen.complete && imagen.naturalWidth > 0).toBe(true);
+      });
+      const caja = imagen.getBoundingClientRect();
+      // Sin guardar archivo (`save: false`) devuelve la imagen como texto base64.
+      const captura = await page.screenshot({ save: false, base64: true });
+      const bytes = Uint8Array.from(atob(captura), (letra) => letra.charCodeAt(0));
+      const bitmap = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
+      const lienzo = new OffscreenCanvas(bitmap.width, bitmap.height);
+      const c = lienzo.getContext("2d", {
+        willReadFrequently: true,
+      }) as OffscreenCanvasRenderingContext2D;
+      c.drawImage(bitmap, 0, 0);
+      const escala = bitmap.width / window.innerWidth;
+      const pixel = (x: number, y: number) =>
+        [...c.getImageData(Math.round(x * escala), Math.round(y * escala), 1, 1).data].slice(0, 3);
+      const centro = pixel(caja.left + caja.width / 2, caja.top + caja.height / 2);
+      // Lo que rodea al logo: pegado a cada lado (6 px afuera), donde el halo lo separa del arco.
+      const vecinos = [
+        pixel(caja.left - 6, caja.top + caja.height / 2),
+        pixel(caja.right + 6, caja.top + caja.height / 2),
+        pixel(caja.left + caja.width / 2, caja.top - 6),
+        pixel(caja.left + caja.width / 2, caja.bottom + 6),
+      ];
+      for (const v of vecinos) {
+        expect(
+          razon(centro, v),
+          `logo ${centro.join(",")} contra ${v.join(",")}`,
+        ).toBeGreaterThanOrEqual(3);
+      }
+    },
+  );
 });
