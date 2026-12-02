@@ -3,9 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
 import { Boton } from "../../componentes/Boton.cliente";
-import { Campo } from "../../componentes/Campo";
-import { Selector } from "../../componentes/Selector";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
+import { CamposDeAltaRapida } from "../catalogo/CamposDeAltaRapida.cliente";
 import { Pila } from "../../primitivas/Pila";
 import type { FormularioArmado } from "./modelo-de-formulario-de-receta";
 
@@ -94,26 +93,15 @@ export function NuevoProductoEnLaHoja({
       }}
     >
       <Pila separacion={3}>
-        <Selector
-          dato="clase-de-uso-de-producto"
-          etiqueta={textos.queEs}
-          valor={clase}
-          alCambiar={setClase}
-          opciones={altaRapida.clases}
-        />
-        <Campo
-          dato="nombre-de-producto"
-          etiqueta={textos.nombre}
-          autoComplete="off"
-          valor={nombre}
-          alCambiar={setNombre}
-        />
-        <Selector
-          dato="unidad-de-medida-de-producto"
-          etiqueta={textos.unidad}
-          valor={unidad}
-          alCambiar={setUnidad}
-          opciones={altaRapida.unidades}
+        <CamposDeAltaRapida
+          textos={textos}
+          opciones={altaRapida}
+          valores={{ clase, nombre, unidad }}
+          alCambiar={(cambio) => {
+            if (cambio.clase !== undefined) setClase(cambio.clase);
+            if (cambio.nombre !== undefined) setNombre(cambio.nombre);
+            if (cambio.unidad !== undefined) setUnidad(cambio.unidad);
+          }}
         />
         {error === null ? null : <ErrorDeRespuesta error={error} />}
         <Boton tipo="submit" enviando={enviando}>

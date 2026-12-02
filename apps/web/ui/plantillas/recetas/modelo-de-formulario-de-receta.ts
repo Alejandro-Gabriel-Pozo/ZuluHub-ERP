@@ -5,8 +5,12 @@ import {
 } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { formatearCantidad } from "../../patrones/formato-fiscal";
 import { costoRedondeado } from "../produccion/modelo-de-orden";
-import { UNIDADES } from "../../../../../src/primitivas/unidades/unidades";
 import { cantidadConUnidad, textoDeLaUnidad } from "../produccion/modelo-de-ordenes";
+import {
+  armarLasOpcionesDeAltaRapida,
+  CLASES_DE_LA_COCINA,
+  type OpcionesDeAltaRapida,
+} from "../catalogo/modelo-de-alta-rapida";
 import type { GrupoDeclarado, OpcionDeLaHoja } from "./modelo-de-hoja-de-elegir";
 
 /**
@@ -103,12 +107,7 @@ export type FormularioArmado = Readonly<{
   /** Los grupos de la hoja de ingredientes, en orden: Materia prima, Elaborado y Reventa (los textos de clase ya aprobados). */
   clases: readonly GrupoDeclarado[];
   /** Lo que ofrece «Nuevo producto» dentro de la hoja (DEC-PRO-011): las clases de la cocina (las mismas de los grupos), las unidades con su nombre y los valores de partida. */
-  altaRapida: Readonly<{
-    clases: readonly Opcion[];
-    unidades: readonly Opcion[];
-    claseInicial: string;
-    unidadInicial: string;
-  }>;
+  altaRapida: OpcionesDeAltaRapida;
   /** Nombre y unidad de cada ingrediente que puede haber en una línea (los ofrecidos y los de la receta que ya existe), por su id. */
   catalogo: Readonly<
     Record<string, Readonly<{ nombre: string; unidad: string; unidadId: string }>>
@@ -162,16 +161,6 @@ const CLAVES_DE_TEXTOS = {
   sinCosto: "stock.accion.sin_costo",
 } as const satisfies Readonly<Record<keyof TextosDelFormulario, ClaveDeTexto>>;
 
-/** La unidad con la que abre «Nuevo producto»: la misma con la que abre el alta de un producto. */
-const UNIDAD_INICIAL = "UNIDAD";
-
-/** El orden de los grupos de la hoja de ingredientes y el texto de cada clase (los de `productos.html`, ya aprobados). */
-const CLASES_DE_LA_HOJA = [
-  { clase: "MATERIA_PRIMA", texto: "catalogo.clase.materia_prima" },
-  { clase: "ELABORADO", texto: "catalogo.clase.elaborado" },
-  { clase: "REVENTA", texto: "catalogo.clase.reventa" },
-] as const satisfies readonly Readonly<{ clase: ClaseDeIngrediente; texto: ClaveDeTexto }>[];
-
 export function textosDelFormulario(
   versionNueva: number,
   d: DiccionarioResuelto = {},
@@ -222,16 +211,8 @@ export function armarElFormulario(
       unidad: textoDeLaUnidad(i.unidadId, d),
       grupo: i.claseDeUso,
     })),
-    clases: CLASES_DE_LA_HOJA.map((c) => ({ clave: c.clase, rotulo: texto(d, c.texto) })),
-    altaRapida: {
-      clases: CLASES_DE_LA_HOJA.map((c) => ({ valor: c.clase, etiqueta: texto(d, c.texto) })),
-      unidades: Object.keys(UNIDADES).map((id) => ({
-        valor: id,
-        etiqueta: textoDeLaUnidad(id, d),
-      })),
-      claseInicial: CLASES_DE_LA_HOJA[0].clase,
-      unidadInicial: UNIDAD_INICIAL,
-    },
+    clases: CLASES_DE_LA_COCINA.map((c) => ({ clave: c.clase, rotulo: texto(d, c.texto) })),
+    altaRapida: armarLasOpcionesDeAltaRapida(d),
     catalogo,
     rinde: sinCerosDeRelleno(entrada.rinde),
     pasos: entrada.pasos ?? "",
