@@ -1,13 +1,7 @@
-import { exigirPerilla, type ErrorDePerilla } from "../../../capacidades/planes/derechos";
-import { exigirSucursal, type ErrorDeAlcance } from "../../../capacidades/permisos/alcance";
-import { exigirAccion } from "../../../capacidades/permisos/exigir";
-import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
+import { exigirSucursal } from "../../../capacidades/permisos/alcance";
 import type { ContextoOperativo } from "../../../contexto/contexto";
-import { comprobarQueOpera, type EmpresaNoOpera } from "../../../contexto/estados";
-import { sucursalId, type SucursalId } from "../../../primitivas/identificadores/marca";
+import { sucursalId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
-import type { ErrorDePersistencia } from "../../../puertos/transacciones";
-import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
 import {
   calcularLasLineas,
   cuentasAbiertasPorAncla,
@@ -21,7 +15,7 @@ import type { CuentaDeLaFicha, FichaDeMesa, LineaDeLaFicha } from "./ficha-de-me
 import type { Mesa } from "../persistencia/repositorio-de-mesas";
 import { crearConsultaDeCapacidad } from "./capacidad";
 import { previo, type ErrorDeConsultaDeSalon } from "./previo";
-import type { DependenciasDeConsultasDeSalon, TxDeConsultasDeSalon } from "./contrato";
+import type { DependenciasDeConsultasDeSalon } from "./contrato";
 import {
   numerosDeMesaDeCuentas,
   type EntradaDeNumerosDeMesa,

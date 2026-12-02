@@ -37,7 +37,8 @@ describe.skipIf(base === null)("migración 0128: capacidad operativa del salón"
     await aparte.destruir();
   });
 
-  const unaFila = async (texto: string, p: unknown[] = []) => (await c.query(texto, p)).rows[0];
+  const unaFila = async <T extends Record<string, unknown>>(texto: string, p: unknown[] = []) =>
+    (await c.query<T>(texto, p)).rows[0] as T;
   const mesaCon = async (sillas: number | null) => {
     const id = randomUUID();
     await c.query("begin");
@@ -55,7 +56,7 @@ describe.skipIf(base === null)("migración 0128: capacidad operativa del salón"
   };
 
   it("la función de la ocupación no es SECURITY DEFINER y fija su search_path", async () => {
-    const f = await unaFila(
+    const f = await unaFila<{ prosecdef: boolean; proconfig: string[] | null }>(
       "select prosecdef, proconfig from pg_proc where proname = 'ocupacion_validar' and pronamespace = 'public'::regnamespace",
     );
     expect(f.prosecdef).toBe(false);
@@ -66,7 +67,7 @@ describe.skipIf(base === null)("migración 0128: capacidad operativa del salón"
     for (const permiso of ["SELECT", "INSERT", "UPDATE", "DELETE"]) {
       expect(
         (
-          await unaFila(
+          await unaFila<{ t: boolean }>(
             "select has_table_privilege('pedernal_publico', 'ocupacion_de_mesa', $1) as t",
             [permiso],
           )
@@ -82,17 +83,17 @@ describe.skipIf(base === null)("migración 0128: capacidad operativa del salón"
     ] as const) {
       expect(
         (
-          await unaFila("select has_column_privilege('pedernal_publico', $1, $2, 'SELECT') as t", [
-            tabla,
-            columna,
-          ])
+          await unaFila<{ t: boolean }>(
+            "select has_column_privilege('pedernal_publico', $1, $2, 'SELECT') as t",
+            [tabla, columna],
+          )
         ).t,
         `${tabla}.${columna}`,
       ).toBe(false);
     }
     expect(
       (
-        await unaFila(
+        await unaFila<{ t: boolean }>(
           "select has_table_privilege('pedernal_app', 'ocupacion_de_mesa', 'SELECT') as t",
         )
       ).t,
@@ -100,14 +101,14 @@ describe.skipIf(base === null)("migración 0128: capacidad operativa del salón"
     for (const permiso of ["DELETE", "TRUNCATE"]) {
       expect(
         (
-          await unaFila(
+          await unaFila<{ t: boolean }>(
             "select has_table_privilege('pedernal_app', 'ocupacion_de_mesa', $1) as t",
             [permiso],
           )
         ).t,
       ).toBe(false);
     }
-    const rls = await unaFila(
+    const rls = await unaFila<{ relrowsecurity: boolean; relforcerowsecurity: boolean }>(
       "select relrowsecurity, relforcerowsecurity from pg_class where relname = 'ocupacion_de_mesa' and relnamespace = 'public'::regnamespace",
     );
     expect(rls).toEqual({ relrowsecurity: true, relforcerowsecurity: true });
