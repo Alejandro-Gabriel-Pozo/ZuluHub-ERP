@@ -556,7 +556,12 @@ describe("el repositorio real", () => {
       por("DINERO_EXACTO")
         .map((g) => g.id)
         .sort(),
-    ).toEqual(["dinero-calculo-exacto-y-redondeo", "dinero-importe-prorrateo-y-moneda"]);
+    ).toEqual([
+      "dinero-calculo-exacto-y-redondeo",
+      "dinero-importe-prorrateo-y-moneda",
+      // Food cost y margen (02/12/2026): cálculo puro de dinero con el redondeo del sistema; 100 % como el resto.
+      "stock-precio-sin-iva-food-cost-y-margen",
+    ]);
     expect(new Set(grupos.map((g) => g.umbral))).toEqual(new Set([100, 95, 80, 60]));
   });
 

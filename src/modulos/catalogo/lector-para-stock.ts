@@ -26,6 +26,19 @@ export type ConsumoDeVersion = Readonly<{
   escalaConTamano: boolean;
 }>;
 
+/**
+ * El precio de venta vigente de un producto para costear su margen (food cost): el de la sucursal si tiene el suyo y, si no, el de la empresa (la regla vive en la base: `precio_vigente`). `precio` es
+ * texto decimal exacto (6 decimales, pesos argentinos, IVA incluido) o `null` si el precio es abierto; viene con la unidad y el paso con que se cargó, la unidad base del producto y su IVA en puntos
+ * (`null` si el producto no lleva alícuota o es una que no se conoce). Un producto sin ninguna fila de precio no devuelve nada.
+ */
+export type PrecioDeVentaParaStock = Readonly<{
+  precio: string | null;
+  unidadDelPrecioId: string;
+  pasoMinimo: string;
+  unidadBaseId: string;
+  ivaEnPuntos: string | null;
+}>;
+
 export interface ProductosParaStock {
   obtener(empresa: EmpresaId, id: string): Promise<ProductoParaStock | null>;
   /**
@@ -42,4 +55,11 @@ export interface ProductosParaStock {
   ): Promise<Map<string, ConsumoDeVersion[]>>;
   /** El factor de tamaño de cada versión de opción (texto decimal), por id de versión; 1 por defecto en la base. */
   factoresDeTamano(empresa: EmpresaId, versiones: readonly string[]): Promise<Map<string, string>>;
+  /** El precio de venta vigente en `en` (de la sucursal, si se da y tiene el suyo; si no, el de la empresa). `null` si el producto no existe o nunca tuvo precio. Solo lectura. */
+  precioDeVenta(
+    empresa: EmpresaId,
+    productoId: string,
+    sucursalId: string | null,
+    en: Date,
+  ): Promise<PrecioDeVentaParaStock | null>;
 }

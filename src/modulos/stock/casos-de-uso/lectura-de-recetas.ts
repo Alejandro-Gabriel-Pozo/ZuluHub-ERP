@@ -9,6 +9,7 @@ import { porcentajeDesdeTexto } from "../../../primitivas/cantidad/porcentaje";
 import { convertirCantidad } from "../../../primitivas/unidades/convertir-cantidad";
 import type { ClaseDeUso } from "../../catalogo/publico";
 import type { TxDeConsultasDeStock } from "./contrato";
+import { ventaDeLaFicha } from "./ficha-de-venta";
 import { unidadConocida } from "./lectura-de-venta";
 import {
   costearReceta,
@@ -53,6 +54,20 @@ export type CostosDeFicha = Readonly<{
   incompleto: boolean;
   /** Los productos que cuentan y no tienen costo. */
   sinCosto: readonly string[];
+  /** El precio sin IVA, el food cost y el margen (cada uno `null` si no se puede calcular). SOLO con `costos.ver`, como el resto de los costos. */
+  venta: VentaDeFicha;
+}>;
+
+/** Precio sin IVA, food cost y margen de la receta (con IVA excluido del precio; ver `valoresDeVenta`). Cada dato es `null` si no se puede calcular: la ficha dice «Sin dato», nunca un número inventado. */
+export type VentaDeFicha = Readonly<{
+  /** El precio de venta sin IVA, a 2 decimales (pesos). */
+  precioSinIva: string | null;
+  /** Costo sobre precio sin IVA, en %, a 1 decimal; puede pasar de 100. */
+  foodCost: string | null;
+  /** Precio sin IVA menos costo, a 2 decimales y con signo. */
+  margen: string | null;
+  /** Margen sobre precio sin IVA, en %, a 1 decimal y con signo. */
+  margenPorcentaje: string | null;
 }>;
 
 export type FichaDeReceta = Readonly<{
@@ -330,6 +345,26 @@ export async function fichaDeLaVersion(
     const linea = costoDe.get(r.clave);
     return { ...base, costo: linea === undefined || linea === null ? null : costoATexto(linea) };
   });
+  // El precio, el food cost y el margen se calculan con el costo por unidad completo (nunca con uno parcial).
+  const costos: CostosDeFicha | undefined =
+    costo === null
+      ? undefined
+      : {
+          moneda: "ARS",
+          total: costoATexto(costo.costoTotal),
+          porUnidad: costoATexto(costo.costoPorUnidad),
+          incompleto: costo.incompleto,
+          sinCosto: costo.sinCosto.map(
+            (clave) => resueltos.find((r) => r.clave === clave)?.productoId ?? clave,
+          ),
+          venta: await ventaDeLaFicha(
+            tx,
+            contexto,
+            version.productoId,
+            sucursalId,
+            costo.incompleto ? null : costoATexto(costo.costoPorUnidad),
+          ),
+        };
   return {
     productoId: version.productoId,
     version: version.numero,
@@ -337,18 +372,6 @@ export async function fichaDeLaVersion(
     rinde: version.rinde,
     pasos: version.pasos,
     componentes,
-    ...(costo === null
-      ? {}
-      : {
-          costos: {
-            moneda: "ARS" as const,
-            total: costoATexto(costo.costoTotal),
-            porUnidad: costoATexto(costo.costoPorUnidad),
-            incompleto: costo.incompleto,
-            sinCosto: costo.sinCosto.map(
-              (clave) => resueltos.find((r) => r.clave === clave)?.productoId ?? clave,
-            ),
-          },
-        }),
+    ...(costos === undefined ? {} : { costos }),
   };
 }

@@ -26,6 +26,7 @@ export type {
   LadoDeUnCambio,
   LineaDeCocina,
   LineaDeFicha,
+  VentaDeFicha,
   VersionDeReceta,
 } from "../casos-de-uso/lectura-de-recetas";
 

@@ -1,0 +1,7 @@
+{
+  "grupo": "stock (precio sin IVA, food cost y margen)",
+  "archivos": "src/modulos/stock/dominio/valores-de-venta.ts",
+  "minutos": 2,
+  "pruebas": "src/modulos/stock/dominio/valores-de-venta.test.ts",
+  "nivel": "DINERO_EXACTO"
+}

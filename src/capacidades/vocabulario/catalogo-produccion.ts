@@ -220,6 +220,29 @@ export const TEXTOS_DE_PRODUCCION = {
     ],
     fuente: { decision: "DEC-PRO-008" },
   },
+  // Food cost y margen en la ficha (maqueta aprobada por el dueño el 02/12/2026, «Aprobado las tres»): los dos textos nuevos, DEC-PRO-009.
+  "receta.ficha.precio_sin_iva": {
+    porDefecto: "Precio sin IVA",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/recetas/modelo-de-receta.ts",
+        nombre: "armarLaReceta",
+      },
+    ],
+    fuente: { decision: "DEC-PRO-009" },
+  },
+  "receta.ficha.sin_dato": {
+    porDefecto: "Sin dato",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/recetas/modelo-de-receta.ts",
+        nombre: "armarLaReceta",
+      },
+    ],
+    fuente: { decision: "DEC-PRO-009" },
+  },
   // receta.html, fila «Ficha»: ingredientes, merma, bruto, costo, food cost y margen (decisión 74).
   "receta.ficha.ingredientes": { porDefecto: "Ingredientes" },
   "receta.ficha.merma": { porDefecto: "Merma" },

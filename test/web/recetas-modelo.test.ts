@@ -257,6 +257,86 @@ describe("la ficha de una receta", () => {
     });
   });
 
+  describe("precio sin IVA, food cost y margen", () => {
+    const conVenta = (venta: {
+      precioSinIva: string | null;
+      foodCost: string | null;
+      margen: string | null;
+      margenPorcentaje: string | null;
+    }) =>
+      armarLaReceta(receta({ costos: { porUnidad: "3850.000000", incompleto: false, venta } }))
+        .datos;
+
+    it("con todo calculado: «Precio sin IVA», «Food cost» y «Margen» (pesos y porcentaje) debajo de «Costo de la comida»", () => {
+      expect(
+        conVenta({
+          precioSinIva: "10000.00",
+          foodCost: "38.5",
+          margen: "6150.00",
+          margenPorcentaje: "61.5",
+        }),
+      ).toEqual([
+        { rotulo: "Rinde", valor: "10", fuerte: false },
+        { rotulo: "Costo de la comida", valor: "$ 3.850,00", fuerte: true },
+        { rotulo: "Precio sin IVA", valor: "$ 10.000,00", fuerte: false },
+        { rotulo: "Food cost", valor: "38,5 %", fuerte: false },
+        { rotulo: "Margen", valor: "$ 6.150,00 · 61,5 %", fuerte: true },
+      ]);
+    });
+
+    it("costo mayor que el precio: food cost sobre 100 % y margen negativo con su signo (no se corta ni se pone en cero)", () => {
+      const filas = conVenta({
+        precioSinIva: "3719.01",
+        foodCost: "103.5",
+        margen: "-130.99",
+        margenPorcentaje: "-3.5",
+      });
+      expect(filas.map((f) => f.valor).slice(2)).toEqual([
+        "$ 3.719,01",
+        "103,5 %",
+        "-$ 130,99 · -3,5 %",
+      ]);
+    });
+
+    it("sin dato: cada fila lo dice con «Sin dato», nunca un cero ni un número inventado", () => {
+      const filas = conVenta({
+        precioSinIva: null,
+        foodCost: null,
+        margen: null,
+        margenPorcentaje: null,
+      });
+      expect(filas.map((f) => [f.rotulo, f.valor]).slice(2)).toEqual([
+        ["Precio sin IVA", "Sin dato"],
+        ["Food cost", "Sin dato"],
+        ["Margen", "Sin dato"],
+      ]);
+    });
+
+    it("el margen lleva pesos Y porcentaje: si falta uno de los dos, «Sin dato»", () => {
+      const filas = conVenta({
+        precioSinIva: "10000.00",
+        foodCost: "38.5",
+        margen: "6150.00",
+        margenPorcentaje: null,
+      });
+      expect(filas.at(-1)?.valor).toBe("Sin dato");
+      const otro = conVenta({
+        precioSinIva: "10000.00",
+        foodCost: "38.5",
+        margen: null,
+        margenPorcentaje: "61.5",
+      });
+      expect(otro.at(-1)?.valor).toBe("Sin dato");
+    });
+
+    it("sin la venta en la consulta (no la trajo) no hay filas nuevas", () => {
+      expect(armarLaReceta(receta()).datos.map((d) => d.rotulo)).toEqual([
+        "Rinde",
+        "Costo de la comida",
+      ]);
+    });
+  });
+
   it("sin costos en la consulta (un operador): ni «Costo de la comida» ni costo por línea ni huecos", () => {
     const sinCostos = receta();
     const ficha = sinCostos.ficha!;

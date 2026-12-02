@@ -1,0 +1,10 @@
+{
+  "id": "DEC-PRO-009",
+  "fecha": "2026-12-02",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "La ficha de la receta muestra precio sin IVA, food cost y margen sobre el precio sin IVA; sin costo completo o sin precio vigente dice «Sin dato».",
+  "que_cambia": "Tres filas en la ficha con costos.ver y dos textos: «Precio sin IVA» y «Sin dato». Importes a 2 decimales y porcentajes a 1, mitad hacia arriba; producto con precio por tamaño: «Sin dato». Revertir: quitar las filas.",
+  "donde": "Chat 02/12/2026 («Acepto tus recomendaciones» y «Aprobado las tres», vía el orquestador Padre); valores-de-venta.ts, ficha-de-venta.ts, modelo-de-receta.ts; maqueta food cost y margen"
+}

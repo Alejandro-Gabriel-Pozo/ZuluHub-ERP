@@ -244,7 +244,13 @@ export {
   crearRepositoriosDeCatalogo,
   type RepositoriosDeCatalogo,
 } from "./persistencia/repositorios-de-catalogo";
-export type { ConsumoDeVersion, ProductoParaStock, ProductosParaStock } from "./lector-para-stock";
+export type {
+  ConsumoDeVersion,
+  PrecioDeVentaParaStock,
+  ProductoParaStock,
+  ProductosParaStock,
+} from "./lector-para-stock";
+export { ivaEnPuntosDelProducto } from "./dominio/iva-del-producto";
 
 // Presentaciones de compra de un producto (E9 §3.2, X5): el dato es del catálogo; compras lo lee por estos tipos y por el repositorio de la `Tx`.
 export { CLASES_COMPRABLES, esClaseComprable } from "./dominio/clase-comprable";

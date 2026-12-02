@@ -120,6 +120,47 @@ describe("ficha de una receta", () => {
     expect(document.body.querySelectorAll("h1")).toHaveLength(1);
   });
 
+  it.each([390, 1280])(
+    "con precio sin IVA, food cost y margen (a %i px): se ven los tres, accesibles, legibles y sin desborde",
+    async (ancho) => {
+      await ventana(ancho);
+      const base = receta();
+      const conVenta: RecetaDeLaFicha = {
+        ...base,
+        ficha:
+          base.ficha === null
+            ? null
+            : {
+                ...base.ficha,
+                costos: {
+                  porUnidad: "3850.000000",
+                  incompleto: false,
+                  venta: {
+                    precioSinIva: "10000.00",
+                    foodCost: "38.5",
+                    margen: "6150.00",
+                    margenPorcentaje: "61.5",
+                  },
+                },
+              },
+      };
+      await render(pantallaDeLaReceta(conVenta));
+      const cuerpo = document.body.textContent ?? "";
+      for (const esperado of [
+        "Precio sin IVA",
+        "$ 10.000,00",
+        "Food cost",
+        "38,5 %",
+        "Margen",
+        "$ 6.150,00 · 61,5 %",
+      ]) {
+        expect(cuerpo).toContain(esperado);
+      }
+      expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
+      legibleYTocable();
+    },
+  );
+
   it("en escritorio: accesible como página, legible y tocable", async () => {
     await ventana(1280);
     await render(pantallaDeLaReceta(receta()));
