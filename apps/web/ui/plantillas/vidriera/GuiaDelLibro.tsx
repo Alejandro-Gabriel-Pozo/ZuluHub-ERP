@@ -6,8 +6,8 @@ import { REGION_DESPLAZABLE } from "./RegionDesplazable";
 import { useIndicadorDeHoja } from "./useIndicadorDeHoja";
 
 /**
- * La guía de opciones (maqueta aprobada por el dueño el 02/12/2026, DEC-CAT-020): una página de solo lectura, una por empresa, que cubre el Libro debajo de la barra «← PORTAL». Muestra cada grupo de
- * opciones (Guarnición, Salsa…) con sus opciones y la descripción de cada una; la guía llega ya armada y ordenada (`VistaDeGuia`), esta pieza no ordena ni filtra. Al abrirse el título recibe el foco;
+ * La guía de la carta (maqueta aprobada por el dueño el 02/12/2026, DEC-CAT-020; título y subtítulo, DEC-CAT-023): una página de solo lectura, una por empresa, que cubre el Libro debajo de la barra «← PORTAL». Muestra cada grupo
+ * marcado «aparece en la guía» (Guarnición, Salsa…) con sus opciones y la descripción de cada una; la guía llega ya armada y ordenada (`VistaDeGuia`), esta pieza no ordena ni filtra. Al abrirse el título recibe el foco;
  * «Volver a la carta» cierra (la historia del navegador lo hace igual con «Atrás»). Con más contenido que pantalla se desplaza por dentro, con riel y degradé como el resto del Libro.
  */
 export function GuiaDelLibro({
@@ -35,6 +35,7 @@ export function GuiaDelLibro({
           <h2 ref={titulo} tabIndex={-1} className={estilos["guiaTitulo"]}>
             {textos.guiaTitulo}
           </h2>
+          <p className={estilos["guiaSubtitulo"]}>{textos.guiaSubtitulo}</p>
           <div className={estilos["guiaColumnas"]}>
             {guia.grupos.map((grupo, g) => (
               <section key={grupo.titulo} aria-labelledby={`pd-guia-grupo-${g}`}>

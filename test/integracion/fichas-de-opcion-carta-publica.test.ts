@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { deLaMarca } from "../utilidades/alcance-del-host";
+import { guiaDeLaCarta } from "../../src/capacidades/experiencia/vidriera/guia";
 import type { VidrieraPublicada } from "../../src/puertos/vidriera-publica";
 import { valorDe } from "./catalogo-apoyo";
 import {
@@ -128,5 +129,59 @@ describe.skipIf(base === null)("fichas de opción: la carta pública (0126)", ()
       { nombre: "Ensalada", recargo: "0" },
       { nombre: "Papas fritas", recargo: "0" },
     ]);
+  });
+
+  describe("la guía de la carta se arma con los grupos marcados (0127)", () => {
+    const productosDe = async (en: Ensayo) =>
+      (
+        (await vidriera.porCodigo(deLaMarca(MARCA_DEL_HOST), en.carta1.codigo)) as VidrieraPublicada
+      ).secciones.flatMap((s) => s.productos);
+    const grupoDe = async (en: Ensayo, nombre: string) =>
+      (
+        await c.dueno.query<{ id: string }>(
+          "select id from grupo_de_elecciones where producto_id = $1 and nombre = $2",
+          [en.p.milanesa, nombre],
+        )
+      ).rows[0]?.id as string;
+    const marcar = async (en: Ensayo, grupo: string, enLaGuia: boolean) =>
+      valorDe(
+        await c.casos.marcarGrupoEnLaGuia(en.e.gerente, {
+          productoId: en.p.milanesa,
+          grupoId: grupo,
+          enLaGuia,
+          versionDeOpcionesEsperada: await versionDeOpciones(en.p.milanesa),
+        }),
+      );
+
+    it("sin marca no hay guía aunque haya descripciones; al marcar el grupo, entra solo ese; al desmarcar, sale", async () => {
+      const en = await montarEnsayo(c);
+      await vincular(en, "Guarnición", "Puré", "Papa y manteca");
+      expect(guiaDeLaCarta(await productosDe(en))).toEqual({ grupos: [] });
+      const guarnicion = await grupoDe(en, "Guarnición");
+      await marcar(en, guarnicion, true);
+      expect(guiaDeLaCarta(await productosDe(en))).toEqual({
+        grupos: [
+          { titulo: "Guarnición", opciones: [{ nombre: "Puré", descripcion: "Papa y manteca" }] },
+        ],
+      });
+      await marcar(en, guarnicion, false);
+      expect(guiaDeLaCarta(await productosDe(en))).toEqual({ grupos: [] });
+    });
+
+    it("la marca de un grupo oculto en la carta no aparece (el rol público no lo lee); y la de otra empresa no cruza", async () => {
+      const a = await montarEnsayo(c);
+      const b = await montarEnsayo(c);
+      await vincular(a, "Guarnición", "Puré", "Solo de A");
+      await vincular(b, "Guarnición", "Puré", "Solo de B");
+      await marcar(a, await grupoDe(a, "Guarnición"), true);
+      expect(guiaDeLaCarta(await productosDe(b))).toEqual({ grupos: [] });
+      expect(guiaDeLaCarta(await productosDe(a)).grupos).toHaveLength(1);
+      // Se oculta el grupo de la carta: sale de la carta y de la guía (la guía es lo marcado Y visible).
+      await c.dueno.query(
+        "update grupo_de_elecciones set se_muestra_en_carta = false where id = $1",
+        [await grupoDe(a, "Guarnición")],
+      );
+      expect(guiaDeLaCarta(await productosDe(a))).toEqual({ grupos: [] });
+    });
   });
 });

@@ -361,6 +361,12 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos/[id]/opciones/[grupoId]/consumo"
     },
+    "catalogo.marcarGrupoEnLaGuia": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla todavía: marcar un grupo «aparece en la guía» no tiene maqueta aprobada (dueño, 02/12/2026); la carga de carta y la guía pública ya usan el dato.",
+      "tramo": "Opciones: receta y ficha, pantallas: maqueta aprobada por el dueño y construcción en el tramo siguiente.",
+      "vence": "2027-02-28"
+    },
     "catalogo.moverNodoDeClasificacion": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/clasificacion"

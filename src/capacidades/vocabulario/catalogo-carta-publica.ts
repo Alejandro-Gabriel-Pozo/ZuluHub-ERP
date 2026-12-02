@@ -94,9 +94,10 @@ export const TEXTOS_DE_CARTA_PUBLICA = {
     usos: [USO_EN_EL_LIBRO],
     fuente: { decision: "DEC-CAT-016" },
   },
-  // La guía de opciones (dueño, 02/12/2026, «Sí a las 4»): el título de la guía y el enlace de la tarjeta.
+  // La guía de la carta (dueño, 02/12/2026): el enlace de la tarjeta lo aprobó la maqueta («Sí a las 4», DEC-CAT-020); el título «Guía de la carta» y su subtítulo los pidió el dueño
+  // después, cuando la guía pasó a armarse con los grupos marcados (DEC-CAT-023).
   "vidriera.guia.titulo": {
-    porDefecto: "Conocé nuestras opciones",
+    porDefecto: "Guía de la carta",
     usos: [
       {
         como: "FUNCION",
@@ -104,7 +105,18 @@ export const TEXTOS_DE_CARTA_PUBLICA = {
         nombre: "GuiaDelLibro",
       },
     ],
-    fuente: { decision: "DEC-CAT-020" },
+    fuente: { decision: "DEC-CAT-023" },
+  },
+  "vidriera.guia.subtitulo": {
+    porDefecto: "Salsas, guarniciones, aderezos y otras preparaciones",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/vidriera/GuiaDelLibro.tsx",
+        nombre: "GuiaDelLibro",
+      },
+    ],
+    fuente: { decision: "DEC-CAT-023" },
   },
   "vidriera.guia.enlace": {
     porDefecto: "¿No conocés alguna? Ver la guía",

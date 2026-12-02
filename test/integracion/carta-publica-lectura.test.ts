@@ -346,6 +346,7 @@ describe.skipIf(base === null)("lectura pública de la carta (0044) con el rol r
         ),
         grupo_de_elecciones: ordenadas(
           "activo",
+          "aparece_en_la_guia", // 0127
           "clase",
           "empresa_id",
           "es_obligatorio",

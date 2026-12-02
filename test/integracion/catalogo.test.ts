@@ -783,6 +783,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...[
             "activo",
             "admite_varias",
+            "aparece_en_la_guia", // 0127
             "es_obligatorio",
             "es_tamano",
             "nombre",
@@ -1589,6 +1590,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
         ...[
           "activo",
           "admite_varias",
+          "aparece_en_la_guia", // 0127
           "clase",
           "empresa_id",
           "es_obligatorio",

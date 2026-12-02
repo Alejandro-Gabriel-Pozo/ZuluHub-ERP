@@ -8,6 +8,7 @@ const ARCHIVO_DE_FORMA = "test/integracion/catalogo-forma-de-venta.test.ts";
 const ARCHIVO_DE_FAMILIAS = "test/integracion/familias-casos-de-uso.test.ts";
 const ARCHIVO_DE_ORDEN = "test/integracion/familias-orden.test.ts";
 const ARCHIVO_DE_FICHAS = "test/integracion/fichas-de-opcion-casos-de-uso.test.ts";
+const ARCHIVO_DE_GUIA = "test/integracion/grupo-en-la-guia-casos-de-uso.test.ts";
 const ARCHIVO_DE_CUENTAS_DE_IMAGEN = "test/integracion/cuentas-de-imagen-casos-de-uso.test.ts";
 
 /**
@@ -313,6 +314,16 @@ export const DECLARACIONES = {
       prueba: {
         archivo: ARCHIVO_DE_FICHAS,
         it: "vincular: vincular dos veces la misma ficha es yaEstaba, sin escribir ni auditar la segunda",
+      },
+    },
+  },
+  marcarGrupoEnLaGuia: {
+    accion: "opciones.editar",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: ARCHIVO_DE_GUIA,
+        it: "marcar: poner dos veces el mismo estado es yaEstaba, sin escribir ni auditar la segunda aunque la versión esperada sea vieja",
       },
     },
   },

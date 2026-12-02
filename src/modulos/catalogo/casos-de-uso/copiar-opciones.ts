@@ -111,6 +111,8 @@ export function armarCopiarOpciones(dependencias: DependenciasDeCatalogo) {
             esObligatorio: grupo.esObligatorio,
             admiteVarias: grupo.admiteVarias,
             seMuestraEnCarta: grupo.seMuestraEnCarta,
+            // Lo que la copia lleva de la guía es la MARCA del grupo (0127): quien copia un plato con su guarnición en la guía no tiene que volver a marcarla.
+            ...(grupo.apareceEnLaGuia === true ? { apareceEnLaGuia: true } : {}),
             orden: grupo.orden,
             activo: true,
           });

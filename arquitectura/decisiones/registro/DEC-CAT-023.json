@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-023",
+  "fecha": "2026-12-02",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "La guía de la carta se arma solo con los grupos que el comerciante marca «aparece en la guía» (nace sin marca; los tamaños nunca). Se titula «Guía de la carta», con subtítulo.",
+  "que_cambia": "Antes entraba en la guía toda opción con descripción; ahora solo los grupos marcados (0127; copiar opciones lleva la marca; un tamaño no se marca). Título «Guía de la carta» y subtítulo «Salsas, guarniciones, aderezos y otras preparaciones». El enlace de la tarjeta no cambia (SUPUESTO).",
+  "donde": "Mensaje del dueño del 02/12/2026 trasladado por el orquestador; migraciones/0127_grupo_en_la_guia_de_la_carta.sql; guia.ts; GuiaDelLibro.tsx"
+}
