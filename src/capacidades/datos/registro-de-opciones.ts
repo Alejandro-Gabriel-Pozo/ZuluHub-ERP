@@ -11,7 +11,7 @@ const FORMULARIO_DE_GRUPO =
 const OPCIONES_PROPOSITO = (para: string): Proposito => ({
   para,
   fuente:
-    "DEC-CAT-024 (arquitectura/decisiones/registro/DEC-CAT-024.json): la maqueta «Opciones del administrador» (versión 3), aprobada por el dueño el 02/12/2026 («Aprobado»), sobre DEC-CAT-021 (ficha de opción) y DEC-CAT-023 (la guía, explícita por grupo); permiso `opciones.editar`.",
+    "Pedernal-docs/11-especificaciones/pantallas-de-catalogo-restante-inventario.md §2.2 (`editarOpciones`, permiso `opciones.editar`) y la maqueta «Opciones del administrador» (versión 3), aprobada por el dueño el 02/12/2026 (DEC-CAT-021, DEC-CAT-023 y DEC-CAT-024).",
 });
 
 export const DATOS_DE_OPCIONES = {

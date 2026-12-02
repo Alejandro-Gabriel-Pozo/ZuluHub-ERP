@@ -51,6 +51,7 @@ describe("las acciones de servidor de las opciones expuestas a Next", () => {
         "g-1",
         "clave-1",
         ["o-1", "o-2"],
+        [7, null],
         { error: null },
         datos,
       ),
@@ -63,6 +64,7 @@ describe("las acciones de servidor de las opciones expuestas a Next", () => {
           grupoId: "g-1",
           claveDelCambio: "clave-1",
           idsDeOpciones: ["o-1", "o-2"],
+          versionesDeFichas: [7, null],
         },
         datos,
       ],
@@ -77,10 +79,15 @@ describe("las acciones de servidor de las opciones expuestas a Next", () => {
       null,
       "clave-1",
       [],
+      [],
       { error: null },
       new FormData(),
     );
-    expect(delegadas.guardar[0]?.[0]).toMatchObject({ grupoId: null, idsDeOpciones: [] });
+    expect(delegadas.guardar[0]?.[0]).toMatchObject({
+      grupoId: null,
+      idsDeOpciones: [],
+      versionesDeFichas: [],
+    });
   });
 
   it("la variante delega igual, marcada como variante por la acción (no por el formulario)", async () => {

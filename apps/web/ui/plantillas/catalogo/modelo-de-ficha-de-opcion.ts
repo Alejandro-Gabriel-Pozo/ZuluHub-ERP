@@ -18,7 +18,7 @@ export type FichaDeLaPantalla = Readonly<{
   activa: boolean;
   /** Cuántas opciones de la empresa la usan (incluida esta). */
   usos: number;
-  /** La versión que se vio de la ficha compartida: al guardar viaja de vuelta, y si otra persona la cambió en otro plato el servidor rechaza («Otra persona cambió las opciones»). */
+  /** La versión que se vio de la ficha compartida: la página la liga a la acción (no viaja en el formulario) y, si otra persona la cambió en otro plato, el servidor rechaza («Otra persona cambió las opciones»). */
   version: number;
 }>;
 
@@ -28,8 +28,6 @@ export type FichaDeLaFilaArmada = Readonly<{
   usaEn: string;
   /** Si está activa: los botones «Desactivar» / «Activar» y el rótulo «Desactivado» dependen de esto. */
   activa: boolean;
-  /** La versión de la ficha que se vio (`FichaDeLaPantalla.version`): viaja al guardar en `opcion_<fila>_fichaVersion`. */
-  version: number;
 }>;
 
 /** Los textos de la ficha que comparten todas las filas de un grupo. */
@@ -63,7 +61,6 @@ export function armarLaFichaDeLaFila(
         ? texto(d, "catalogo.opciones.se_usa_en_uno")
         : texto(d, "catalogo.opciones.se_usa_en", { cantidad: String(ficha.usos) }),
     activa: ficha.activa,
-    version: ficha.version,
   };
 }
 

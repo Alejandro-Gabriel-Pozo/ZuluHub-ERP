@@ -78,33 +78,40 @@ export function leerElPedidoDeCopia(crudo: unknown): Resultado<PedidoDeCopia, "P
   return forma.ok ? forma : err("PEDIDO_INVALIDO");
 }
 
-const CAMPO_DE_OPCION =
-  /^opcion_(e\d{1,3}|n\d{1,3})_(nombre|recargo|descripcion|fichaActiva|fichaVersion)$/;
+const CAMPO_DE_OPCION = /^opcion_(e\d{1,3}|n\d{1,3})_(nombre|recargo|descripcion)$/;
 
-type CampoDeFila = "nombre" | "recargo" | "descripcion" | "fichaActiva" | "fichaVersion";
+type CampoDeFila = "nombre" | "recargo" | "descripcion";
 
-/** La versión de la ficha viaja como texto de dígitos; lo que no lo es sale como `NaN` y el esquema lo rechaza (la forma, no un valor inventado). */
-const versionDeLaFicha = (valor: string | undefined): number | null =>
-  valor === undefined ? null : /^\d{1,10}$/.test(valor) ? Number(valor) : Number.NaN;
-
-/** `"on"` es activa y el texto vacío es desactivada (como una casilla); ausente o cualquier otra cosa es «no se sabe». */
-const estadoDeLaFicha = (valor: string | undefined): boolean | null =>
-  valor === "on" ? true : valor === "" ? false : null;
+/**
+ * El estado de la ficha de una fila viaja en un campo oculto de nombre fijo (`fichaActiva`, uno por fila con ficha) con el valor `<fila>:on` o `<fila>:off`: así el campo no depende de la fila
+ * (un campo oculto de nombre calculado sería un campo sin dato). Lo que no tiene esa forma no se lee.
+ */
+const ESTADO_DE_LA_FICHA = /^(e\d{1,3}|n\d{1,3}):(on|off)$/;
 
 /**
  * Las filas de opciones que mandó el formulario, en el orden en que aparecen (el del formulario). Una fila `e<i>` es la opción que la página ligó en la posición i de `idsLigados`;
  * una `e<i>` que no apunta a ninguna (más allá de lo ligado) no existe y se descarta, igual que todo campo cuyo nombre no tiene la forma pedida: lo que no se declara no se lee. Una fila
  * sin recargo trae el texto vacío (lo rechaza el dominio); una fila repetida conserva el primer valor de cada campo. Una fila cuyo nombre queda vacío tras recortar NO es una opción
  * (como en la maqueta, que no guarda las filas sin nombre): se descarta. Si era una opción guardada, al no figurar el caso de uso la desactiva (nada se borra); si no queda ninguna, el
- * dominio rechaza el grupo sin opciones. De la ficha de la opción (DEC-CAT-021) se leen, SOLO si el formulario las mandó, `descripcion` (texto), `fichaVersion` (dígitos; otra cosa sale `NaN` y el
- * esquema la rechaza) y `fichaActiva` (`"on"` = activa, vacío = desactivada).
+ * dominio rechaza el grupo sin opciones. De la ficha de la opción (DEC-CAT-021): `descripcion` (texto) y `fichaActiva` salen del formulario solo si lo mandó; `fichaVersion` NO viaja en el
+ * formulario: la página liga la versión que vio de cada ficha (como los ids) y acá se pone en la fila `e<i>` que le corresponde.
  */
 export function leerLasFilasDeOpciones(
   campos: Iterable<readonly [string, unknown]>,
   idsLigados: readonly string[],
+  /** La versión de la ficha que la pantalla vio de cada opción ligada (o `null` si no tenía), en el mismo orden que `idsLigados`. Si no se pasa, el pedido no lleva versiones. */
+  versionesDeFichasLigadas?: readonly (number | null)[],
 ): readonly OpcionPedidaDeLaPantalla[] {
   const filas = new Map<string, Partial<Record<CampoDeFila, string>>>();
+  const estados = new Map<string, boolean>();
   for (const [nombre, valor] of campos) {
+    if (nombre === "fichaActiva" && typeof valor === "string") {
+      const estado = ESTADO_DE_LA_FICHA.exec(valor);
+      if (estado !== null && !estados.has(estado[1] as string)) {
+        estados.set(estado[1] as string, estado[2] === "on");
+      }
+      continue;
+    }
     const partes = CAMPO_DE_OPCION.exec(nombre);
     if (partes === null || typeof valor !== "string") continue;
     const clave = partes[1] as string;
@@ -125,12 +132,12 @@ export function leerLasFilasDeOpciones(
       id,
       nombre,
       recargo: fila.recargo ?? "",
-      // Solo lo que el formulario mandó: la variante no manda descripciones y una opción sin ficha no manda ni versión ni estado.
+      // Solo lo que corresponde: la variante no manda descripciones y una opción sin ficha no manda ni versión ni estado.
       ...(fila.descripcion === undefined ? {} : { descripcion: fila.descripcion }),
-      ...(fila.fichaVersion === undefined
+      ...(versionesDeFichasLigadas === undefined || !existente
         ? {}
-        : { fichaVersion: versionDeLaFicha(fila.fichaVersion) }),
-      ...(fila.fichaActiva === undefined ? {} : { fichaActiva: estadoDeLaFicha(fila.fichaActiva) }),
+        : { fichaVersion: versionesDeFichasLigadas[Number(clave.slice(1))] ?? null }),
+      ...(estados.has(clave) ? { fichaActiva: estados.get(clave) as boolean } : {}),
     });
   }
   return salida;

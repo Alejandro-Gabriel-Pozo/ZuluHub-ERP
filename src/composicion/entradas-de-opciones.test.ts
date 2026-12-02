@@ -344,24 +344,23 @@ describe("leerLasFilasDeOpciones", () => {
 describe("la ficha de la opción (DEC-CAT-021) y la guía (DEC-CAT-023)", () => {
   const IDS = [ID, OTRO];
 
-  it("lee, solo si el formulario las mandó, la descripción, la versión y el estado de la ficha de cada fila", () => {
+  it("lee la descripción y el estado de la ficha que mandó el formulario, y pone la versión que ligó la página en la fila existente que le corresponde", () => {
     const filas = leerLasFilasDeOpciones(
       [
         ["opcion_e0_nombre", "Rosa"],
         ["opcion_e0_recargo", "0.00"],
         ["opcion_e0_descripcion", "Tomate y crema"],
-        ["opcion_e0_fichaActiva", "on"],
-        ["opcion_e0_fichaVersion", "7"],
+        ["fichaActiva", "e0:on"],
         ["opcion_e1_nombre", "Fileto"],
         ["opcion_e1_recargo", "0.00"],
         ["opcion_e1_descripcion", ""],
-        ["opcion_e1_fichaActiva", ""],
-        ["opcion_e1_fichaVersion", "0"],
+        ["fichaActiva", "e1:off"],
         ["opcion_n0_nombre", "Blanca"],
         ["opcion_n0_recargo", "0.00"],
         ["opcion_n0_descripcion", "Crema"],
       ],
       IDS,
+      [7, 0],
     );
     expect(filas).toEqual([
       {
@@ -386,7 +385,23 @@ describe("la ficha de la opción (DEC-CAT-021) y la guía (DEC-CAT-023)", () => 
     ]);
   });
 
-  it("una fila que no mandó nada de la ficha (la variante, una opción sin ficha) no trae esas claves", () => {
+  it("la versión de la ficha NO se lee del formulario: un campo que la manda no cuenta; una opción sin ficha ligada lleva versión nula", () => {
+    const filas = leerLasFilasDeOpciones(
+      [
+        ["opcion_e0_nombre", "Rosa"],
+        ["opcion_e0_recargo", "0.00"],
+        ["opcion_e0_fichaVersion", "99"],
+        ["fichaVersion", "e0:99"],
+        ["opcion_e1_nombre", "Fileto"],
+        ["opcion_e1_recargo", "0.00"],
+      ],
+      IDS,
+      [null],
+    );
+    expect(filas.map((f) => f.fichaVersion)).toEqual([null, null]);
+  });
+
+  it("sin versiones ligadas (la variante) la fila no trae versión, y una fila que no mandó nada de la ficha no trae esas claves", () => {
     const [fila] = leerLasFilasDeOpciones(
       [
         ["opcion_e0_nombre", "Chico"],
@@ -398,22 +413,20 @@ describe("la ficha de la opción (DEC-CAT-021) y la guía (DEC-CAT-023)", () => 
     expect(Object.keys(fila as object).sort()).toEqual(["clave", "id", "nombre", "recargo"]);
   });
 
-  it("una versión que no son dígitos sale NaN y el pedido entero se rechaza; un estado raro es «no se sabe»", () => {
-    const [fila] = leerLasFilasDeOpciones(
+  it("un estado de ficha que no tiene la forma pedida no se lee; el primero de una fila repetida manda", () => {
+    const filas = leerLasFilasDeOpciones(
       [
         ["opcion_e0_nombre", "Rosa"],
         ["opcion_e0_recargo", "0.00"],
-        ["opcion_e0_fichaVersion", "7.5"],
-        ["opcion_e0_fichaActiva", "talvez"],
+        ["fichaActiva", "e0:talvez"],
+        ["fichaActiva", "e0:on"],
+        ["fichaActiva", "e0:off"],
+        ["fichaActiva", "e9999:on"],
+        ["fichaActiva", 7],
       ],
       IDS,
     );
-    expect(Number.isNaN(fila?.fichaVersion)).toBe(true);
-    expect(fila?.fichaActiva).toBeNull();
-    expect(leerElPedidoDeGrupo({ ...PEDIDO, opciones: [fila] })).toEqual({
-      ok: false,
-      error: "PEDIDO_INVALIDO",
-    });
+    expect(filas[0]?.fichaActiva).toBe(true);
   });
 
   it("el pedido admite la guía y la ficha de cada opción con su forma; sin ellas sigue siendo válido", () => {

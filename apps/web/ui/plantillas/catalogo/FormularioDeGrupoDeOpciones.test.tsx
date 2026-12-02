@@ -230,7 +230,7 @@ describe("FormularioDeGrupoDeOpciones: la ficha de cada opción (DEC-CAT-021, 02
     });
   });
 
-  it("«Desactivar» y «Activar» cambian el estado de la ficha en la pantalla y viajan al guardar; una opción sin ficha no manda estado", async () => {
+  it("«Desactivar» y «Activar» cambian el estado de la ficha en la pantalla y viajan al guardar en un campo oculto por fila; la versión de la ficha no viaja; una opción sin ficha no manda estado", async () => {
     const accion = vi.fn(ok);
     await render(formulario(armarElGrupo(CON_FICHAS), accion));
     await userEvent.click(page.getByRole("button", { name: "Desactivar" }));
@@ -239,12 +239,12 @@ describe("FormularioDeGrupoDeOpciones: la ficha de cada opción (DEC-CAT-021, 02
     expect(filas()[1]?.textContent).not.toContain("Desactivado");
     tocar(guardar());
     await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(1));
-    const datos = Object.fromEntries(enviado(accion));
-    expect(datos).toMatchObject({ opcion_e0_fichaActiva: "", opcion_e1_fichaActiva: "on" });
-    // La versión de la ficha que se vio viaja con la fila (otra persona pudo cambiarla desde otro plato); una opción sin ficha no manda ni estado ni versión.
-    expect(datos).toMatchObject({ opcion_e0_fichaVersion: "7", opcion_e1_fichaVersion: "3" });
-    expect(datos).not.toHaveProperty("opcion_e2_fichaActiva");
-    expect(datos).not.toHaveProperty("opcion_e2_fichaVersion");
+    // El estado de cada ficha viaja en un campo oculto de nombre fijo, uno por fila con ficha («e0:off»); la versión que se vio NO viaja: la liga la página. Una opción sin ficha no manda nada.
+    expect(enviado(accion).filter(([k]) => k === "fichaActiva")).toEqual([
+      ["fichaActiva", "e0:off"],
+      ["fichaActiva", "e1:on"],
+    ]);
+    expect(enviado(accion).some(([k]) => /fichaVersion/.test(k))).toBe(false);
   });
 
   it("una fila nueva no muestra receta ni ficha ni «Qué consume»: solo la descripción", async () => {
