@@ -37,6 +37,19 @@ export const TEXTOS_DE_CARTA_PUBLICA = {
     largoMaximo: 120,
   },
   "vidriera.producto.no_esta": { porDefecto: "Este producto ya no está en la carta." },
+  // La línea corta de un plato con muchas opciones (dueño, 02/12/2026): «Con guarnición a elección», «Con salsa a elección». El grupo es dato de la carta.
+  "vidriera.producto.con_a_eleccion": {
+    porDefecto: "Con {grupo} a elección",
+    marcadores: ["grupo"],
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "src/capacidades/experiencia/vidriera/vista.ts",
+        nombre: "armarVistaDeVidriera",
+      },
+    ],
+    fuente: { decision: "DEC-CAT-016" },
+  },
   "vidriera.pie.iva": { porDefecto: "Los precios incluyen IVA." },
   // «Conectá tu cuenta de fotos» (cuentas de imagen declaradas, 0102): PROPUESTA de la sesión de construcción, pendiente del OK del dueño (DEC-CAT-001). CD-2 y CD-4 no están; los errores son el genérico aprobado.
   "catalogo.cuentas_de_fotos.titulo": {

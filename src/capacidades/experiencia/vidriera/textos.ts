@@ -25,6 +25,8 @@ export type TextosDeVidriera = Readonly<{
   enlaceCopiado: string;
   enlaceNoCopiado: string;
   productoNoEsta: string;
+  /** Con el marcador `{grupo}`: el título del grupo de opciones del producto. */
+  conAEleccion: string;
   precioConIva: string;
   libroDesliza: string;
   libroIndice: string;
@@ -59,6 +61,7 @@ export function textosDeVidriera(diccionario: DiccionarioResuelto): TextosDeVidr
     enlaceCopiado: t("vidriera.producto.enlace_copiado"),
     enlaceNoCopiado: t("vidriera.producto.enlace_no_copiado"),
     productoNoEsta: t("vidriera.producto.no_esta"),
+    conAEleccion: t("vidriera.producto.con_a_eleccion"),
     precioConIva: t("vidriera.pie.iva"),
     libroDesliza: t("vidriera.libro.desliza"),
     libroIndice: t("vidriera.libro.indice"),

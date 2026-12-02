@@ -13,6 +13,7 @@ describe("textosDeVidriera", () => {
       porDefecto.libroRedUbicacion,
       porDefecto.libroRedFacebook,
     ]).toEqual(["Instagram", "WhatsApp", "Ubicación", "Facebook"]);
+    expect(porDefecto.conAEleccion).toBe("Con {grupo} a elección");
     expect(porDefecto.agotado).toBe("Agotado");
     expect(porDefecto.volver).toBe("Volver a la carta");
     expect(porDefecto.enlaceCopiado).toBe("Enlace copiado");
@@ -29,6 +30,7 @@ describe("textosDeVidriera", () => {
   it("los marcadores quedan a la vista para que la pantalla ponga el dato", () => {
     expect(porDefecto.buscarResultados).toContain("{cantidad}");
     expect(porDefecto.buscarSinResultados).toContain("{texto}");
+    expect(porDefecto.conAEleccion).toContain("{grupo}");
   });
 
   it("el vocabulario de la marca reemplaza la redacción", () => {

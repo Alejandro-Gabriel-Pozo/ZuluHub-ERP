@@ -4,7 +4,7 @@
   "quien": "dueño",
   "tipo": "CLIENTE",
   "estado": "CONFIRMADA",
-  "decision": "Aspecto del Libro de la carta pública según la maqueta v4 aprobada: sin los controles manuales Letra y Ver como lista; reemplaza a D10 en lo del control manual.",
-  "que_cambia": "La carta pública ya no tiene control Letra (una sola letra; letra_base deja de leerse sin borrar datos) ni Ver como lista o libro; sigue la reserva automática a Lista. Suma portada, redes y barra PORTAL. Textos nuevos: Menú, Instagram, WhatsApp, Ubicación, Facebook.",
-  "donde": "Maqueta Carta Libro versión 4, aprobada por el dueño el 01/12/2026 y trasladada por el orquestador; PlantillaLibro.tsx, catalogo-carta-publica.ts y vista.ts. SUPUESTO: sin miniaturas de foto dentro del Libro, la maqueta no las muestra."
+  "decision": "Aspecto del Libro según maqueta v4 y fin de los controles Letra y Ver como lista; la línea corta del plato usa el nombre del grupo de opciones.",
+  "que_cambia": "Sin control Letra ni Ver como lista (letra_base no se lee); suma portada, redes y barra PORTAL. Textos nuevos: Menú, redes y la frase Con y el grupo a elección (dueño 02/12): el grupo Salsa dice Con salsa a elección.",
+  "donde": "Maqueta Carta Libro versión 4 (dueño 01/12/2026) y pedido del dueño del 02/12/2026; PlantillaLibro.tsx, catalogo-carta-publica.ts y vista.ts. SUPUESTO: sin miniaturas de foto en el Libro; título de grupo vacío o largo, sin línea."
 }

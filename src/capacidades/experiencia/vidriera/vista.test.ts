@@ -1,3 +1,4 @@
+import { LARGO_MAXIMO_DEL_NOMBRE_DE_ELECCION } from "../../../primitivas/texto/nombre-de-eleccion";
 import { describe, expect, it } from "vitest";
 import {
   BARBERIA,
@@ -12,7 +13,6 @@ import { COLOR_POR_DEFECTO_DE_LA_CARTA } from "./color-de-la-carta";
 import { resolverProductoPorSegmento } from "./direccion";
 import { temaDeLaCarta } from "./tema-de-la-carta";
 import {
-  GUARNICION_A_ELECCION,
   LARGO_MAXIMO_DE_LA_GUARNICION,
   armarVistaDeVidriera,
   formatearImporte,
@@ -72,10 +72,6 @@ describe("formatearImporte (es-AR, D3)", () => {
     ["10.10", "$ 10,10"],
   ])("%s → %s (centavos solo si no son cero)", (monto, esperado) => {
     expect(formatearImporte(ars(monto))).toBe(esperado);
-  });
-
-  it("el texto de «a elección» es el del spec (§3.1)", () => {
-    expect(GUARNICION_A_ELECCION).toBe("Con guarnición a elección");
   });
 
   it("sin parte decimal también anda", () => {
@@ -392,7 +388,12 @@ describe("guarnición", () => {
   const uno = CAFETERIA.secciones[0]?.productos[0] as NonNullable<
     (typeof CAFETERIA.secciones)[number]["productos"][number]
   >;
-  const conGuarniciones = (opciones: { nombre: string; recargo: string }[]) =>
+  const PLANTILLA = "Con {grupo} a elección";
+  const conGuarniciones = (
+    opciones: { nombre: string; recargo: string }[],
+    titulo = "Guarnición",
+    plantilla: string | null = PLANTILLA,
+  ) =>
     armarVistaDeVidriera(
       {
         ...base,
@@ -400,11 +401,13 @@ describe("guarnición", () => {
           {
             id: "a",
             nombre: "A",
-            productos: [{ ...uno, obligatorios: [{ titulo: "Guarnición", opciones }] }],
+            productos: [{ ...uno, obligatorios: [{ titulo, opciones }] }],
           },
         ],
       },
       "/x",
+      false,
+      plantilla,
     ).secciones[0]?.productos[0];
 
   it("una sola opción: «Con puré»", () => {
@@ -437,11 +440,45 @@ describe("guarnición", () => {
     );
   });
 
-  it(`si la línea pasa de ${LARGO_MAXIMO_DE_LA_GUARNICION} caracteres cae a «a elección»`, () => {
+  const LARGA = (n = 1) => [
+    { nombre: "a".repeat(LARGO_MAXIMO_DE_LA_GUARNICION - "Con ".length + n - 1), recargo: "0" },
+  ];
+
+  it(`si la línea pasa de ${LARGO_MAXIMO_DE_LA_GUARNICION} caracteres cae a «Con {grupo} a elección» con el título del grupo`, () => {
     const justo = "a".repeat(LARGO_MAXIMO_DE_LA_GUARNICION - "Con ".length);
     expect(conGuarniciones([{ nombre: justo, recargo: "0" }])?.guarnicion).toBe(`Con ${justo}`);
-    expect(conGuarniciones([{ nombre: `${justo}a`, recargo: "0" }])?.guarnicion).toBe(
-      GUARNICION_A_ELECCION,
+    expect(conGuarniciones(LARGA(2))?.guarnicion).toBe("Con guarnición a elección");
+  });
+
+  it("el grupo da el nombre: «Salsa» dice «Con salsa a elección»; solo baja la inicial", () => {
+    expect(conGuarniciones(LARGA(2), "Salsa")?.guarnicion).toBe("Con salsa a elección");
+    expect(conGuarniciones(LARGA(2), "Punto DE la carne")?.guarnicion).toBe(
+      "Con punto DE la carne a elección",
+    );
+    expect(conGuarniciones(LARGA(2), "  Acompañamiento  ")?.guarnicion).toBe(
+      "Con acompañamiento a elección",
+    );
+  });
+
+  it("la frase sale de la plantilla del catálogo, no de un texto escrito acá", () => {
+    expect(conGuarniciones(LARGA(2), "Salsa", "Elegí {grupo}")?.guarnicion).toBe("Elegí salsa");
+    expect(conGuarniciones(LARGA(2), "Salsa", "Con $& {grupo}")?.guarnicion).toBe("Con $& salsa");
+  });
+
+  it("un título de exactamente el máximo del dato se usa; uno más largo, vacío o sin plantilla no deja línea", () => {
+    const maximo = "S".repeat(LARGO_MAXIMO_DEL_NOMBRE_DE_ELECCION);
+    expect(conGuarniciones(LARGA(2), maximo)?.guarnicion).toBe(
+      `Con ${"s"}${"S".repeat(79)} a elección`,
+    );
+    expect(conGuarniciones(LARGA(2), `${maximo}S`)?.guarnicion).toBeNull();
+    expect(conGuarniciones(LARGA(2), "")?.guarnicion).toBeNull();
+    expect(conGuarniciones(LARGA(2), "   ")?.guarnicion).toBeNull();
+    expect(conGuarniciones(LARGA(2), "Salsa", null)?.guarnicion).toBeNull();
+  });
+
+  it("la línea de pocas opciones no depende de la plantilla", () => {
+    expect(conGuarniciones([{ nombre: "Puré", recargo: "0" }], "Salsa", null)?.guarnicion).toBe(
+      "Con puré",
     );
   });
 

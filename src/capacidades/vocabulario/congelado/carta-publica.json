@@ -276,6 +276,20 @@
   "vidriera.producto.no_esta": {
     "porDefecto": "Este producto ya no está en la carta."
   },
+  "vidriera.producto.con_a_eleccion": {
+    "porDefecto": "Con {grupo} a elección",
+    "marcadores": ["grupo"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/capacidades/experiencia/vidriera/vista.ts",
+        "nombre": "armarVistaDeVidriera"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-016"
+    }
+  },
   "vidriera.pie.iva": {
     "porDefecto": "Los precios incluyen IVA."
   },
