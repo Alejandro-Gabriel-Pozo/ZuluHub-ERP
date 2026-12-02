@@ -17,6 +17,7 @@ export const DECLARACIONES_DE_CONSULTAS = {
   listarSeccionesParaGestionar: { accion: "productos.ver" },
   listarFichasDeOpcion: { accion: "productos.ver" },
   fichasDeLasOpcionesDelProducto: { accion: "productos.ver" },
+  opcionesParaLaPantalla: { accion: "productos.ver" },
   listarFamilias: { accion: "productos.ver" },
   verFamilia: { accion: "productos.ver" },
   listarUnidades: { accion: "productos.ver" },

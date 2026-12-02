@@ -34,7 +34,13 @@ export type OpcionParaVincular = Readonly<{
   fichaId: string | null;
 }>;
 
-export type VinculoDeOpcion = Readonly<{ opcionId: string; ficha: FichaDeOpcion | null }>;
+/** Una opción del producto con su ficha (o `null`) y las claves con las que se busca una ficha para ella: su grupo y su nombre (las que se guardaron al crearlos). */
+export type VinculoDeOpcion = Readonly<{
+  opcionId: string;
+  grupoClave: string;
+  nombreClave: string;
+  ficha: FichaDeOpcion | null;
+}>;
 
 export type FichaConUso = Readonly<{ ficha: FichaDeOpcion; opcionesVinculadas: number }>;
 
@@ -46,6 +52,14 @@ export interface RepositorioDeFichasDeOpcion {
   obtener(empresa: EmpresaId, id: string): Promise<FichaDeOpcion | null>;
   /** Como `obtener`, tomando la fila (`FOR UPDATE`): serializa a quienes cambian la misma ficha. */
   bloquear(empresa: EmpresaId, id: string): Promise<FichaDeOpcion | null>;
+  /** La ficha de ese grupo y nombre (por clave), tomada `FOR UPDATE`; `null` si no hay. */
+  buscarPorClave(
+    empresa: EmpresaId,
+    grupoClave: string,
+    nombreClave: string,
+  ): Promise<FichaDeOpcion | null>;
+  /** Crea la ficha con el `id` que genera la base y la devuelve; un (grupo, nombre) repetido lo rechaza la base (`ficha_de_opcion_nombre_uk`). Para «Guardar» el grupo, que no manda ids de ficha. */
+  crear(empresa: EmpresaId, alta: Omit<AltaDeFichaDeOpcion, "id">): Promise<FichaDeOpcion>;
   /** `false` si ya había una ficha con ese `id` (la repetición). Un (grupo, nombre) repetido lo rechaza la base (`ficha_de_opcion_nombre_uk`). */
   insertar(empresa: EmpresaId, alta: AltaDeFichaDeOpcion): Promise<boolean>;
   /** Cambia solo si la versión es la esperada; `null` si ya no lo es (o no es de la empresa). */
@@ -109,6 +123,32 @@ export function crearRepositorioDeFichasDeOpcion(
   return {
     obtener: (empresa, id) => leer(empresa, id, false),
     bloquear: (empresa, id) => leer(empresa, id, true),
+    async buscarPorClave(empresa, grupoClave, nombreClave) {
+      const f = await db
+        .selectFrom("ficha_de_opcion")
+        .selectAll()
+        .where("empresa_id", "=", empresa)
+        .where("grupo_clave", "=", grupoClave)
+        .where("nombre_clave", "=", nombreClave)
+        .forUpdate()
+        .executeTakeFirst();
+      return f === undefined ? null : aFicha(f);
+    },
+    async crear(empresa, alta) {
+      const f = await db
+        .insertInto("ficha_de_opcion")
+        .values({
+          empresa_id: empresa,
+          grupo_clave: alta.grupoClave,
+          nombre: alta.nombre,
+          nombre_clave: alta.nombreClave,
+          descripcion: alta.descripcion,
+          creado_por: alta.creadoPor,
+        })
+        .returningAll()
+        .executeTakeFirstOrThrow();
+      return aFicha(f);
+    },
     async insertar(empresa, alta) {
       const nueva = () =>
         db.insertInto("ficha_de_opcion").values({
@@ -232,8 +272,13 @@ export function crearRepositorioDeFichasDeOpcion(
         .leftJoin("ficha_de_opcion as f", (join) =>
           join.onRef("f.id", "=", "o.ficha_id").onRef("f.empresa_id", "=", "o.empresa_id"),
         )
+        .innerJoin("grupo_de_elecciones as g", (join) =>
+          join.onRef("g.id", "=", "o.grupo_id").onRef("g.empresa_id", "=", "o.empresa_id"),
+        )
         .select([
           "o.id as opcion_id",
+          "o.nombre_clave as o_nombre_clave",
+          "g.nombre_clave as g_nombre_clave",
           "f.id as f_id",
           "f.grupo_clave as f_grupo_clave",
           "f.nombre as f_nombre",
@@ -249,6 +294,8 @@ export function crearRepositorioDeFichasDeOpcion(
         .execute();
       return filas.map((f) => ({
         opcionId: f.opcion_id,
+        grupoClave: f.g_nombre_clave,
+        nombreClave: f.o_nombre_clave,
         ficha:
           f.f_id === null ||
           f.f_grupo_clave === null ||

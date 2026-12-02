@@ -29,6 +29,9 @@ export default async function PaginaDeUnGrupoDeOpciones({ params }: PropsDePagin
           grupoId,
           respuesta.dato.claveDelCambio,
           respuesta.dato.grupo === null ? [] : respuesta.dato.grupo.opciones.map((o) => o.id),
+          respuesta.dato.grupo === null
+            ? []
+            : respuesta.dato.grupo.opciones.map((o) => o.ficha?.version ?? null),
         )}
         puedeGuardar={await puedeEditarOpciones(contexto)}
       />,

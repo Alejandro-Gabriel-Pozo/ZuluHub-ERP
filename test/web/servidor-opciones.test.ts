@@ -30,6 +30,7 @@ const mundo = vi.hoisted(
   (): {
     contextos: unknown[];
     ediciones: unknown[];
+    guardados: unknown[];
     copias: unknown[];
     resultado: unknown;
     producto: unknown;
@@ -38,6 +39,7 @@ const mundo = vi.hoisted(
   } => ({
     contextos: [],
     ediciones: [],
+    guardados: [],
     copias: [],
     resultado: null,
     producto: null,
@@ -52,6 +54,15 @@ vi.mock("../../apps/web/servidor/composicion", () => ({
         mundo.contextos.push(contexto);
         mundo.ediciones.push(entrada);
         return Promise.resolve(mundo.resultado);
+      },
+      guardarGrupoDeOpciones: (contexto: unknown, entrada: unknown) => {
+        mundo.contextos.push(contexto);
+        mundo.guardados.push(entrada);
+        // El error de la acción atómica es un objeto con el código (los demás casos de uso devuelven el código solo).
+        const r = mundo.resultado as { ok: boolean; error?: unknown };
+        return Promise.resolve(
+          !r.ok && typeof r.error === "string" ? { ok: false, error: { codigo: r.error } } : r,
+        );
       },
       copiarOpciones: (contexto: unknown, entrada: unknown) => {
         mundo.contextos.push(contexto);
@@ -73,6 +84,21 @@ vi.mock("../../apps/web/servidor/composicion", () => ({
                 },
           ),
         ),
+      opcionesParaLaPantalla: () => {
+        const producto = mundo.producto as { versionDeOpciones: number } | null;
+        const grupos = mundo.grupos as { opciones: Record<string, unknown>[] }[];
+        return Promise.resolve(
+          ok({
+            productoId: ID,
+            versionDeOpciones: producto === null ? 0 : producto.versionDeOpciones,
+            grupos: grupos.map((g) => ({
+              ...g,
+              apareceEnLaGuia: false,
+              opciones: g.opciones.map((o) => ({ ...o, llevaReceta: false, ficha: null })),
+            })),
+          }),
+        );
+      },
       productosParaCopiar: () => Promise.resolve(ok([{ id: ORIGEN, nombre: "Hamburguesa" }])),
       vistaPreviaDeCopiaDeOpciones: (_contexto: unknown, entrada: unknown) => {
         mundo.vistasPrevias.push(entrada);
@@ -149,6 +175,7 @@ beforeEach(() => {
   Object.assign(mundo, {
     contextos: [],
     ediciones: [],
+    guardados: [],
     copias: [],
     vistasPrevias: [],
     resultado: ok({ versionDeOpciones: 5, yaEstaba: false }),
@@ -208,21 +235,20 @@ describe("guardarElGrupo", () => {
       ),
     ).rejects.toThrow(`${REDIRIGIO} /catalogo/productos/${ID}/opciones`);
     expect(mundo.contextos).toEqual([CONTEXTO]);
-    expect(mundo.ediciones).toHaveLength(1);
-    expect(mundo.ediciones[0]).toMatchObject({
+    // El alta va por la acción atómica: el id del grupo es la clave del cambio de la página.
+    expect(mundo.ediciones).toEqual([]);
+    expect(mundo.guardados).toHaveLength(1);
+    expect(mundo.guardados[0]).toMatchObject({
       productoId: ID,
       versionDeOpcionesEsperada: 4,
-      grupos: [
-        {
-          id: CLAVE,
-          clase: "ADICIONAL",
-          nombre: "Agregados",
-          esObligatorio: false,
-          admiteVarias: true,
-          seMuestraEnCarta: true,
-          opciones: [{ nombre: "Queso", recargo: "500.00", activa: true }],
-        },
-      ],
+      grupoId: CLAVE,
+      clase: "ADICIONAL",
+      nombre: "Agregados",
+      esObligatorio: false,
+      admiteVarias: true,
+      seMuestraEnCarta: true,
+      apareceEnLaGuia: false,
+      opciones: [{ nombre: "Queso", recargo: "500.00", activa: true }],
     });
     // También al salir bien se pide la pantalla de destino de nuevo: la memoria del navegador no puede mostrar lo viejo.
     expect(revalidadas).toEqual([`/catalogo/productos/${ID}/opciones`]);
@@ -243,10 +269,11 @@ describe("guardarElGrupo", () => {
         }),
       ),
     ).rejects.toThrow(REDIRIGIO);
-    expect(mundo.ediciones[0]).toMatchObject({
-      grupos: [
-        { clase: "INCLUIDA", esObligatorio: true, admiteVarias: false, seMuestraEnCarta: false },
-      ],
+    expect(mundo.guardados[0]).toMatchObject({
+      clase: "INCLUIDA",
+      esObligatorio: true,
+      admiteVarias: false,
+      seMuestraEnCarta: false,
     });
     await expect(
       guardarElGrupo(
@@ -259,9 +286,7 @@ describe("guardarElGrupo", () => {
         }),
       ),
     ).rejects.toThrow(REDIRIGIO);
-    expect(mundo.ediciones[1]).toMatchObject({
-      grupos: [{ clase: "INCLUIDA", seMuestraEnCarta: true }],
-    });
+    expect(mundo.guardados[1]).toMatchObject({ clase: "INCLUIDA", seMuestraEnCarta: true });
   });
 
   it("editar un grupo: las opciones existentes se ligan a los ids de la página, no a lo que diga el formulario", async () => {
@@ -281,8 +306,13 @@ describe("guardarElGrupo", () => {
         }),
       ),
     ).rejects.toThrow(REDIRIGIO);
-    expect(mundo.ediciones[0]).toMatchObject({
-      grupos: [{ id: GRUPO, opciones: [{ id: OPCION, nombre: "Mayonesa", recargo: "12.00" }] }],
+    // Un grupo que ya existe va por la acción atómica de «Guardar», no por `editarOpciones`.
+    expect(mundo.ediciones).toEqual([]);
+    expect(mundo.guardados[0]).toMatchObject({
+      productoId: ID,
+      grupoId: GRUPO,
+      versionDeOpcionesEsperada: 4,
+      opciones: [{ id: OPCION, nombre: "Mayonesa", recargo: "12.00" }],
     });
   });
 
@@ -304,8 +334,8 @@ describe("guardarElGrupo", () => {
         }),
       ),
     ).rejects.toThrow(REDIRIGIO);
-    expect(mundo.ediciones[0]).toMatchObject({ productoId: ID, versionDeOpcionesEsperada: 4 });
-    expect(JSON.stringify(mundo.ediciones[0])).not.toContain("otra");
+    expect(mundo.guardados[0]).toMatchObject({ productoId: ID, versionDeOpcionesEsperada: 4 });
+    expect(JSON.stringify(mundo.guardados[0])).not.toContain("otra");
   });
 
   it.each([["falta"], ["VARIANTE"], ["adicional"], ["on"]])(
@@ -321,6 +351,7 @@ describe("guardarElGrupo", () => {
       const r = await guardarElGrupo(LIGADO, datos);
       expect(r.error?.codigo).toBe("CATALOGO_ACCION_NO_PERMITIDA");
       expect(mundo.ediciones).toEqual([]);
+      expect(mundo.guardados).toEqual([]);
     },
   );
 
@@ -340,13 +371,11 @@ describe("guardarElGrupo", () => {
         }),
       ),
     ).rejects.toThrow(REDIRIGIO);
-    // La opción con el nombre vaciado y la fila vacía no figuran en lo que se manda: el caso de uso desactiva lo que falta (nada se borra; se prueba en `opciones-web.test.ts`).
-    const [grupo] = (
-      mundo.ediciones[0] as { grupos: { opciones: { nombre: string; activa: boolean }[] }[] }
-    ).grupos;
-    expect(grupo?.opciones.map((o) => o.nombre)).toEqual(["Ketchup"]);
-    expect(JSON.stringify(mundo.ediciones[0])).not.toContain("Mayonesa");
-    expect(JSON.stringify(mundo.ediciones[0])).not.toContain('"nombre":""');
+    // La opción con el nombre vaciado y la fila vacía no figuran en lo que se manda: la acción atómica desactiva lo que falta (nada se borra; se prueba en `opciones-web.test.ts`).
+    const [guardado] = mundo.guardados as { opciones: { nombre: string }[] }[];
+    expect(guardado?.opciones.map((o) => o.nombre)).toEqual(["Ketchup"]);
+    expect(JSON.stringify(mundo.guardados[0])).not.toContain("Mayonesa");
+    expect(JSON.stringify(mundo.guardados[0])).not.toContain('"nombre":""');
   });
 
   it("un nombre que no es texto (un archivo) o que falta es vacío: «Falta el nombre», sin salir del formulario ni escribir", async () => {
@@ -372,7 +401,7 @@ describe("guardarElGrupo", () => {
         opcion_n0_recargo: "1.00",
       }),
     );
-    expect(r.error?.codigo).toBe("CATALOGO_ACCION_NO_PERMITIDA");
+    expect(r.error?.codigo).toBe("CATALOGO_OPCIONES_DESACTUALIZADAS");
     expect(revalidadas).toEqual([`/catalogo/productos/${ID}/opciones`]);
   });
 
@@ -402,8 +431,8 @@ describe("guardarElGrupo", () => {
       });
     await expect(guardarElGrupo(LIGADO, datos())).rejects.toThrow(REDIRIGIO);
     await expect(guardarElGrupo(LIGADO, datos())).rejects.toThrow(REDIRIGIO);
-    expect(mundo.ediciones).toHaveLength(2);
-    expect(mundo.ediciones[0]).toEqual(mundo.ediciones[1]);
+    expect(mundo.guardados).toHaveLength(2);
+    expect(mundo.guardados[0]).toEqual(mundo.guardados[1]);
   });
 });
 
@@ -458,7 +487,8 @@ describe("guardarElGrupo: la variante", () => {
         }),
       ),
     ).rejects.toThrow(REDIRIGIO);
-    expect(mundo.ediciones[1]).toMatchObject({ grupos: [{ clase: "INCLUIDA", esTamano: false }] });
+    // Sin la marca de la acción es un grupo común (esTamano se ignora): va por la acción atómica.
+    expect(mundo.guardados[0]).toMatchObject({ clase: "INCLUIDA", grupoId: CLAVE });
   });
 });
 

@@ -13,6 +13,7 @@ import { DATOS_DE_CONSUMO_DE_OPCION } from "./registro-de-consumo";
 import { DATOS_DE_FAMILIAS } from "./registro-de-familias";
 import { DATOS_DE_FACTURACION } from "./registro-de-facturacion";
 import { DATOS_DE_FISCAL } from "./registro-de-fiscal";
+import { DATOS_DE_OPCIONES } from "./registro-de-opciones";
 import { DATOS_DE_PRESENTACIONES } from "./registro-de-presentaciones";
 import { DATOS_DE_PRODUCCION } from "./registro-de-produccion";
 import { DATOS_DE_PLATAFORMA } from "./registro-de-plataforma";
@@ -71,6 +72,7 @@ export const FRAGMENTOS_DEL_REGISTRO = {
   familias: DATOS_DE_FAMILIAS,
   facturacion: DATOS_DE_FACTURACION,
   fiscal: DATOS_DE_FISCAL,
+  opciones: DATOS_DE_OPCIONES,
   produccion: DATOS_DE_PRODUCCION,
   plataforma: DATOS_DE_PLATAFORMA,
   presentaciones: DATOS_DE_PRESENTACIONES,
@@ -101,6 +103,7 @@ export const REGISTRO_DE_DATOS = {
   ...DATOS_DE_FAMILIAS,
   ...DATOS_DE_FACTURACION,
   ...DATOS_DE_FISCAL,
+  ...DATOS_DE_OPCIONES,
   ...DATOS_DE_PRODUCCION,
   ...DATOS_DE_PLATAFORMA,
   ...DATOS_DE_PRESENTACIONES,

@@ -327,6 +327,16 @@ export const DECLARACIONES = {
       },
     },
   },
+  guardarGrupoDeOpciones: {
+    accion: "opciones.editar",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: "test/integracion/guardar-grupo-de-opciones.test.ts",
+        it: "guardar: repetir el mismo pedido es yaEstaba, sin escribir ni auditar la segunda aunque la versión esperada sea vieja",
+      },
+    },
+  },
   crearFamilia: {
     accion: "productos.editar",
     repeticion: {
