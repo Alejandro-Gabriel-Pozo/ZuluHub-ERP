@@ -104,7 +104,7 @@ export const TEXTOS_DE_CARTA_PUBLICA = {
         nombre: "GuiaDelLibro",
       },
     ],
-    fuente: { decision: "DEC-CAT-018" },
+    fuente: { decision: "DEC-CAT-020" },
   },
   "vidriera.guia.enlace": {
     porDefecto: "¿No conocés alguna? Ver la guía",
@@ -115,7 +115,7 @@ export const TEXTOS_DE_CARTA_PUBLICA = {
         nombre: "DetalleDeProducto",
       },
     ],
-    fuente: { decision: "DEC-CAT-018" },
+    fuente: { decision: "DEC-CAT-020" },
   },
   "vidriera.libro.red_instagram": {
     porDefecto: "Instagram",
