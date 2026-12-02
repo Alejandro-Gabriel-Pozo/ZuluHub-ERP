@@ -319,6 +319,34 @@ describe("PantallaDePortal", () => {
       expect(String(zonas[0]?.["id"])).toMatch(/^[0-9a-f-]{36}$/);
     });
 
+    it("con la B sin imagen: el lienzo tiene proporción 16/9, y dos zonas con las mismas coordenadas se marcan como pisadas sin impedir guardar", async () => {
+      const envios: FormData[] = [];
+      const guardar: AccionDeFormulario = (_p, datos) => {
+        envios.push(datos);
+        return Promise.resolve({ error: null });
+      };
+      await render(
+        pantalla({ ...CON_SUCURSALES, variante: "B", imagen: null }, { guardar: true }, guardar),
+      );
+      for (const i of [0, 1]) {
+        await userEvent.fill(page.getByLabelText("Izquierda").nth(i), "0");
+        await userEvent.fill(page.getByLabelText("Arriba").nth(i), "0");
+        await userEvent.fill(page.getByLabelText("Ancho").nth(i), "100");
+        await userEvent.fill(page.getByLabelText("Alto").nth(i), "40");
+      }
+      const vista = page.getByRole("region", { name: "Vista previa" });
+      await expect.element(vista.getByText("Costa")).toBeVisible();
+      const zonas = document.querySelectorAll("[data-pisada]");
+      expect([...zonas].map((z) => z.getAttribute("data-pisada"))).toEqual(["si", "si"]);
+      const lienzo = zonas[0]?.parentElement;
+      const caja = lienzo?.getBoundingClientRect();
+      expect(lienzo !== null && getComputedStyle(lienzo as Element).aspectRatio).toBe("16 / 9");
+      expect(Math.abs((caja?.width ?? 0) / (caja?.height ?? 1) - 16 / 9)).toBeLessThan(0.02);
+      await userEvent.click(page.getByRole("button", { name: "Guardar" }));
+      await vi.waitFor(() => expect(envios).toHaveLength(1));
+      expect(JSON.parse(lista(envios[0], "zonas")) as unknown[]).toHaveLength(2);
+    });
+
     it("sin permiso las sucursales también salen apagadas", async () => {
       await render(pantalla(CON_SUCURSALES, { guardar: false }));
       await expect.element(page.getByLabelText("Nombre").first()).toBeDisabled();

@@ -23,7 +23,13 @@ export function VistaPreviaDelPortal({
     <section className={estilos["grupo"]} aria-label={titulo}>
       <h2 className={estilos["leyenda"]}>{titulo}</h2>
       {variante === "B" ? (
-        <div className={estilos["lienzo"]}>
+        <div
+          className={
+            imagen.trim() === ""
+              ? `${estilos["lienzo"]} ${estilos["sinImagen"]}`
+              : estilos["lienzo"]
+          }
+        >
           {imagen.trim() === "" ? null : (
             // La imagen es de un proveedor externo permitido; es una vista previa, sin texto alternativo propio.
             <img className={estilos["imagen"]} src={imagen.trim()} alt="" />
@@ -31,7 +37,8 @@ export function VistaPreviaDelPortal({
           {vista.zonas.map((z) => (
             <div
               key={z.sucursalId}
-              className={estilos["zona"]}
+              className={z.pisada ? `${estilos["zona"]} ${estilos["pisada"]}` : estilos["zona"]}
+              data-pisada={z.pisada ? "si" : "no"}
               style={{
                 left: `${z.izquierda}%`,
                 top: `${z.arriba}%`,

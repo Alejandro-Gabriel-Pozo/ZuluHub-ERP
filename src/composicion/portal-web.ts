@@ -1,5 +1,5 @@
 import { qrComoSvg, qrConLogoComoSvg } from "../adaptadores/qr/qr-svg";
-import { armarDestinoDeLogo, direccionCanonica } from "../capacidades/activos/direccion-externa";
+import { direccionCanonica } from "../capacidades/activos/direccion-externa";
 import type { MemoriaDeLogos } from "../capacidades/activos/memoria-de-logos";
 import { errorDeCodigo, type Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
@@ -18,6 +18,7 @@ import {
 } from "./a-respuesta";
 import { traducirErrorDeCatalogo } from "./errores-de-catalogo";
 import { leerElPedidoDeGuardarElPortal } from "./entradas-de-portal";
+import { logoParaElQr } from "./logo-para-el-qr";
 
 /**
  * El portal de la vidriera para la pantalla de configuración: ver el portal de la empresa y guardarlo. Vive acá, y no en `apps/web`, para probarse con la base real sin levantar Next (igual
@@ -123,25 +124,22 @@ export function direccionPublicaDelPortal(
 }
 
 /**
- * Los bytes del logo de la empresa para el centro del QR, como `data:` WebP; `null` si no hay qué poner (sin logo, logo oculto, cuenta no activa, o el traedor no pudo): el QR sale
- * entonces sin logo. Mismo recorrido y misma clave de memoria que la página pública: el logo se trae con el traedor seguro (nunca un fetch propio) y sin repetir viajes.
+ * Los bytes del logo de la empresa para el centro del QR del portal; `null` si no hay qué poner (sin logo, logo oculto, cuenta no activa, o el traedor no pudo). Mismo recorrido y misma clave de memoria
+ * que la página pública (`logoParaElQr`).
  */
-async function logoParaElQr(
+async function logoDelPortalParaElQr(
   d: DependenciasDePortalWeb,
   codigo: string,
-  datos: Readonly<{ logoVisible: boolean; logo: Parameters<typeof armarDestinoDeLogo>[0] | null }>,
+  datos: Readonly<{ logoVisible: boolean; logo: Parameters<typeof logoParaElQr>[2] | null }>,
   cuentas: readonly string[],
 ): Promise<string | null> {
   if (!datos.logoVisible || datos.logo === null) return null;
-  const destino = armarDestinoDeLogo(datos.logo, cuentas);
-  if (!destino.ok) return null;
-  const bytes = await d
-    .memoriaDeLogo()
-    .obtener(`portal|${codigo}|logo|${direccionCanonica(datos.logo)}`, async () => {
-      const traido = await d.traedorDeLogo().traerLogo(destino.valor);
-      return traido.ok ? ok(traido.valor) : err({ transitorio: traido.error === "OCUPADO" });
-    });
-  return bytes === null ? null : `data:image/webp;base64,${Buffer.from(bytes).toString("base64")}`;
+  return logoParaElQr(
+    { traedor: d.traedorDeLogo(), memoria: d.memoriaDeLogo() },
+    `portal|${codigo}|logo|${direccionCanonica(datos.logo)}`,
+    datos.logo,
+    cuentas,
+  );
 }
 
 /** El portal de la empresa (o `null` si todavía no lo creó). Es una LECTURA: no escribe ni audita. */
@@ -168,7 +166,7 @@ export async function verElPortal(
     const logoDelQr =
       host === null
         ? null
-        : await logoParaElQr(d, portal.codigo, datos, cuentasDeImagen).catch(() => null);
+        : await logoDelPortalParaElQr(d, portal.codigo, datos, cuentasDeImagen).catch(() => null);
     return {
       ok: true,
       dato: {

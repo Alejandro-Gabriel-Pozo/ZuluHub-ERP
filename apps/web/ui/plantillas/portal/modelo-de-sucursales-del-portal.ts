@@ -185,13 +185,52 @@ export type VistaPreviaArmada = Readonly<{
     arriba: string;
     ancho: string;
     alto: string;
+    /** Se pisa con otra zona visible (decisión del dueño, 02/12/2026: solo se marca, no se empuja ni se bloquea el guardado). */
+    pisada: boolean;
   }>[];
 }>;
+
+/** Un porcentaje ya validado para dibujar (`"12.5"`) en centésimas enteras (`1250`): se compara sin números de coma flotante. */
+const aCentesimas = (t: string): number => {
+  const [entero = "0", fraccion = ""] = t.split(".");
+  return Number(entero) * 100 + Number(fraccion.padEnd(2, "0"));
+};
+
+type RectanguloEnCentesimas = Readonly<{ x0: number; y0: number; x1: number; y1: number }>;
+
+/** Dos rectángulos se pisan si comparten un área mayor que cero (tocarse por el borde no cuenta). */
+const sePisan = (a: RectanguloEnCentesimas, b: RectanguloEnCentesimas): boolean =>
+  a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
 
 /** La vista previa: lo visible de las sucursales con carta en línea. Una zona con un porcentaje que no se puede dibujar no sale. */
 export function armarLaVistaPrevia(filas: readonly FilaDeSucursal[]): VistaPreviaArmada {
   const enLinea = filas.filter((f) => f.enLinea);
+  const zonas = enLinea.flatMap((f) => {
+    const izquierda = porcentajeParaDibujar(f.zonaX);
+    const arriba = porcentajeParaDibujar(f.zonaY);
+    const ancho = porcentajeParaDibujar(f.zonaAncho);
+    const alto = porcentajeParaDibujar(f.zonaAlto);
+    if (!f.zonaVisible || izquierda === null || arriba === null || ancho === null || alto === null)
+      return [];
+    const x0 = aCentesimas(izquierda);
+    const y0 = aCentesimas(arriba);
+    return [
+      {
+        sucursalId: f.sucursalId,
+        nombre: f.nombre,
+        izquierda,
+        arriba,
+        ancho,
+        alto,
+        caja: { x0, y0, x1: x0 + aCentesimas(ancho), y1: y0 + aCentesimas(alto) },
+      },
+    ];
+  });
   return {
+    zonas: zonas.map(({ caja, ...z }) => ({
+      ...z,
+      pisada: zonas.some((o) => o.sucursalId !== z.sucursalId && sePisan(caja, o.caja)),
+    })),
     tarjetas: enLinea
       .filter((f) => f.tarjetaVisible)
       .map((f) => ({
@@ -200,20 +239,5 @@ export function armarLaVistaPrevia(filas: readonly FilaDeSucursal[]): VistaPrevi
         telefono: f.tarjetaTelefono.trim(),
         foto: f.tarjetaFoto.trim(),
       })),
-    zonas: enLinea.flatMap((f) => {
-      const izquierda = porcentajeParaDibujar(f.zonaX);
-      const arriba = porcentajeParaDibujar(f.zonaY);
-      const ancho = porcentajeParaDibujar(f.zonaAncho);
-      const alto = porcentajeParaDibujar(f.zonaAlto);
-      if (
-        !f.zonaVisible ||
-        izquierda === null ||
-        arriba === null ||
-        ancho === null ||
-        alto === null
-      )
-        return [];
-      return [{ sucursalId: f.sucursalId, nombre: f.nombre, izquierda, arriba, ancho, alto }];
-    }),
   };
 }

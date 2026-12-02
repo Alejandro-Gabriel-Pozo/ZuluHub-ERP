@@ -1,13 +1,17 @@
-import { qrComoSvg } from "../adaptadores/qr/qr-svg";
+import { qrComoSvg, qrConLogoComoSvg } from "../adaptadores/qr/qr-svg";
 import { direccionCanonica } from "../capacidades/activos/direccion-externa";
+import type { MemoriaDeLogos } from "../capacidades/activos/memoria-de-logos";
 import { errorDeCodigo, type Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import type {
   CasosDeUsoDeCatalogo,
   ConsultasDeCatalogo,
   RedesDeCarta,
+  VistaDeCartaPublica,
 } from "../modulos/catalogo/publico";
+import type { ConsultasDePortal } from "../modulos/portal/publico";
 import { err } from "../primitivas/resultado/resultado";
+import type { ImagenesExternas } from "../puertos/imagenes-externas";
 import {
   aRespuesta,
   aRespuestaDeExcepcion,
@@ -15,6 +19,7 @@ import {
   type DependenciasDeRespuesta,
 } from "./a-respuesta";
 import { traducirErrorDeCatalogo } from "./errores-de-catalogo";
+import { logoParaElQr } from "./logo-para-el-qr";
 import {
   leerElPedidoDeCambiarElEstadoDeLaCarta,
   leerElPedidoDeGuardarLaCarta,
@@ -43,6 +48,10 @@ export type DependenciasDeCartaEnLineaWeb = Readonly<{
   /** La dirección propia activa de la carta de la empresa, o `null` si no tiene (entonces vale la de la marca). */
   hostPublicoDeLaCarta: () => (contexto: ContextoOperativo) => Promise<string | null>;
   respuesta: DependenciasDeRespuesta;
+  /** Para el logo del centro del QR: el traedor seguro del logo (el mismo de la página pública), la memoria de sus bytes y el portal (su logo es el de la empresa). */
+  traedorDeLogo: () => Pick<ImagenesExternas, "traerLogo">;
+  memoriaDeLogo: () => MemoriaDeLogos;
+  portal: () => Pick<ConsultasDePortal, "verPortalDeLaVidriera">;
 }>;
 
 /** La carta como la ve quien la administra. */
@@ -128,6 +137,36 @@ export function direccionPublicaDeLaCarta(
   return host === null ? camino : `https://${host}${camino}`;
 }
 
+/**
+ * Los bytes del logo del QR de la carta (DDD:60, 12/11/2026): el de la SUCURSAL (el que eligió en «Identidad»); si no tiene, el de la EMPRESA (el del portal, si lo muestra); si tampoco, ninguno y el QR
+ * sale común. Falla cerrado: cualquier problema (cuenta no activa, el traedor no pudo, el portal no se pudo leer) es QR común, nunca un error en la pantalla. La dirección que codifica no cambia.
+ */
+async function logoDelQrDeLaCarta(
+  d: DependenciasDeCartaEnLineaWeb,
+  contexto: ContextoOperativo,
+  carta: NonNullable<VistaDeCartaPublica["carta"]>,
+  cuentas: readonly string[],
+): Promise<string | null> {
+  const traedor = { traedor: d.traedorDeLogo(), memoria: d.memoriaDeLogo() };
+  if (carta.logo !== null)
+    return logoParaElQr(
+      traedor,
+      `carta|${carta.codigo}|logo|${direccionCanonica(carta.logo)}`,
+      carta.logo,
+      cuentas,
+    );
+  const portal = await d.portal().verPortalDeLaVidriera(contexto);
+  if (!portal.ok || portal.valor === null) return null;
+  const { datos } = portal.valor.portal;
+  if (!datos.logoVisible || datos.logo === null) return null;
+  return logoParaElQr(
+    traedor,
+    `portal|${portal.valor.portal.codigo}|logo|${direccionCanonica(datos.logo)}`,
+    datos.logo,
+    portal.valor.cuentasDeImagen,
+  );
+}
+
 /** La carta de la sucursal con su dirección, su QR y cuántos productos salen. Es una LECTURA: no escribe ni audita. */
 export async function verLaCartaEnLinea(
   d: DependenciasDeCartaEnLineaWeb,
@@ -137,13 +176,17 @@ export async function verLaCartaEnLinea(
   try {
     const vista = await d.consultas().verCartaPublica(contexto, { sucursalId: entrada.sucursalId });
     if (!vista.ok) return conError(vista.error, d);
-    const { carta, visibilidad } = vista.valor;
+    const { carta, visibilidad, cuentasDeImagen } = vista.valor;
     // El host público de la carta (propio de la empresa o el de su marca; nunca el de la app, donde la carta no se sirve).
     const host = carta === null ? null : await d.hostPublicoDeLaCarta()(contexto);
     const direccion =
       carta === null
         ? null
         : direccionPublicaDeLaCarta(host, carta.codigo, carta.nombreDeDireccion);
+    const logoDelQr =
+      carta === null || host === null
+        ? null
+        : await logoDelQrDeLaCarta(d, contexto, carta, cuentasDeImagen).catch(() => null);
     return {
       ok: true,
       dato: {
@@ -167,8 +210,13 @@ export async function verLaCartaEnLinea(
                 redes: carta.redes,
               },
         direccion,
-        // El QR de la dirección completa; nivel «H» (el de la maqueta: deja sumar el logo después sin cambiar la dirección). Sin host, no hay dirección completa que codificar.
-        qrSvg: direccion === null || host === null ? null : qrComoSvg(direccion, "H"),
+        // El QR de la dirección completa, nivel «H», con el logo en el centro si lo hay (el logo cambia el dibujo, no la dirección). Sin host, no hay dirección completa que codificar.
+        qrSvg:
+          direccion === null || host === null
+            ? null
+            : logoDelQr === null
+              ? qrComoSvg(direccion, "H")
+              : qrConLogoComoSvg(direccion, logoDelQr),
         salen: visibilidad.salen,
         faltan: {
           sinPrecio: visibilidad.faltan.sinPrecio,
