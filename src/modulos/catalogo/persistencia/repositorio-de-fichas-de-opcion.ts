@@ -46,6 +46,14 @@ export interface RepositorioDeFichasDeOpcion {
   obtener(empresa: EmpresaId, id: string): Promise<FichaDeOpcion | null>;
   /** Como `obtener`, tomando la fila (`FOR UPDATE`): serializa a quienes cambian la misma ficha. */
   bloquear(empresa: EmpresaId, id: string): Promise<FichaDeOpcion | null>;
+  /** La ficha de ese grupo y nombre (por clave), tomada `FOR UPDATE`; `null` si no hay. */
+  buscarPorClave(
+    empresa: EmpresaId,
+    grupoClave: string,
+    nombreClave: string,
+  ): Promise<FichaDeOpcion | null>;
+  /** Crea la ficha con el `id` que genera la base y la devuelve; un (grupo, nombre) repetido lo rechaza la base (`ficha_de_opcion_nombre_uk`). Para «Guardar» el grupo, que no manda ids de ficha. */
+  crear(empresa: EmpresaId, alta: Omit<AltaDeFichaDeOpcion, "id">): Promise<FichaDeOpcion>;
   /** `false` si ya había una ficha con ese `id` (la repetición). Un (grupo, nombre) repetido lo rechaza la base (`ficha_de_opcion_nombre_uk`). */
   insertar(empresa: EmpresaId, alta: AltaDeFichaDeOpcion): Promise<boolean>;
   /** Cambia solo si la versión es la esperada; `null` si ya no lo es (o no es de la empresa). */
@@ -109,6 +117,32 @@ export function crearRepositorioDeFichasDeOpcion(
   return {
     obtener: (empresa, id) => leer(empresa, id, false),
     bloquear: (empresa, id) => leer(empresa, id, true),
+    async buscarPorClave(empresa, grupoClave, nombreClave) {
+      const f = await db
+        .selectFrom("ficha_de_opcion")
+        .selectAll()
+        .where("empresa_id", "=", empresa)
+        .where("grupo_clave", "=", grupoClave)
+        .where("nombre_clave", "=", nombreClave)
+        .forUpdate()
+        .executeTakeFirst();
+      return f === undefined ? null : aFicha(f);
+    },
+    async crear(empresa, alta) {
+      const f = await db
+        .insertInto("ficha_de_opcion")
+        .values({
+          empresa_id: empresa,
+          grupo_clave: alta.grupoClave,
+          nombre: alta.nombre,
+          nombre_clave: alta.nombreClave,
+          descripcion: alta.descripcion,
+          creado_por: alta.creadoPor,
+        })
+        .returningAll()
+        .executeTakeFirstOrThrow();
+      return aFicha(f);
+    },
     async insertar(empresa, alta) {
       const nueva = () =>
         db.insertInto("ficha_de_opcion").values({

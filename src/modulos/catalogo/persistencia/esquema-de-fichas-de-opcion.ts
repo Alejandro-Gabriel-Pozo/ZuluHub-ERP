@@ -6,8 +6,8 @@ import type { Generated } from "kysely";
  */
 export type TablasDeFichasDeOpcion = {
   ficha_de_opcion: {
-    /** El que manda la aplicación (idempotencia del alta). */
-    id: string;
+    /** El que manda la aplicación (idempotencia del alta); si no lo manda, lo genera la base. */
+    id: Generated<string>;
     empresa_id: string;
     grupo_clave: string;
     nombre: string;

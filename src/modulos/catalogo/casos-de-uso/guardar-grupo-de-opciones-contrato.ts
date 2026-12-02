@@ -61,6 +61,6 @@ export type SalidaDeGuardarGrupoDeOpciones = Readonly<{
 
 /** El error de «Guardar»: el código del catálogo y, si es de una fila, la `clave` que mandó la pantalla para ella. */
 export type ErrorDeGuardarGrupoDeOpciones = Readonly<{
-  codigo: ErrorDeCatalogo | "DESCRIPCION_EN_GRUPO_DE_TAMANO";
+  codigo: ErrorDeCatalogo;
   opcion?: string;
 }>;
