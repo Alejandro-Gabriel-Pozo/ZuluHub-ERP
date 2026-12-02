@@ -119,8 +119,18 @@ describe.skipIf(base === null)("versiones de la receta y comparar", () => {
         [queso.producto, "AGREGADO"],
       ].sort(),
     );
+    // Cómo estaba cada ingrediente y cómo está: el bruto es el de cada versión; del lado donde no estaba, null.
+    const deHarina = c12?.cambios.find((x) => x.productoId === harina.producto);
+    expect(deHarina?.antes).toMatchObject({ unidadId: "KILOGRAMO", merma: "0.0000" });
+    expect(Number(deHarina?.antes?.bruto)).toBe(0.1);
+    expect(Number(deHarina?.ahora?.bruto)).toBe(0.2);
+    const deQueso = c12?.cambios.find((x) => x.productoId === queso.producto);
+    expect(deQueso?.antes).toBeNull();
+    expect(Number(deQueso?.ahora?.bruto)).toBe(0.05);
     const c23 = await comparar(e.gerente, plato, 2, 3);
     expect(c23?.cambios.map((x) => [x.productoId, x.tipo])).toEqual([[harina.producto, "QUITADO"]]);
+    expect(c23?.cambios[0]?.ahora).toBeNull();
+    expect(Number(c23?.cambios[0]?.antes?.bruto)).toBe(0.2);
     expect(c12?.costos).toMatchObject({ moneda: "ARS", incompleto: true, diferencia: null });
     // Una versión contra sí misma: no hay cambios.
     expect((await comparar(e.gerente, plato, 2, 2))?.cambios).toEqual([]);

@@ -207,6 +207,7 @@ export type {
   ComparacionDeVersiones,
   FichaDeCocina,
   FichaDeReceta,
+  LadoDeUnCambio,
   LineaDeCocina,
   LineaDeFicha,
   VersionDeReceta,

@@ -265,6 +265,32 @@
       "decision": "DEC-PRO-007"
     }
   },
+  "receta.comparar.antes": {
+    "porDefecto": "Antes",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/recetas/modelo-de-versiones.ts",
+        "nombre": "armarLaComparacion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PRO-008"
+    }
+  },
+  "receta.comparar.ahora": {
+    "porDefecto": "ahora",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/recetas/modelo-de-versiones.ts",
+        "nombre": "armarLaComparacion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PRO-008"
+    }
+  },
   "receta.ficha.ingredientes": {
     "porDefecto": "Ingredientes"
   },

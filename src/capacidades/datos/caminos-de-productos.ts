@@ -264,6 +264,7 @@ export const CAMINOS_DE_PRODUCTOS = {
           esObligatorio: "obligatoriedad-de-grupo-de-opciones",
           admiteVarias: "eleccion-multiple-de-grupo-de-opciones",
           fueraDeLaCarta: "visibilidad-en-la-carta-de-grupo-de-opciones",
+          apareceEnLaGuia: "aparicion-en-la-guia-de-grupo-de-opciones",
         },
       },
       {
@@ -271,6 +272,7 @@ export const CAMINOS_DE_PRODUCTOS = {
         campos: {
           opcion: "nombre-de-opcion-de-producto",
           recargo: "recargo-de-opcion-de-producto",
+          descripcion: "descripcion-de-opcion",
         },
       },
     ],
@@ -283,10 +285,12 @@ export const CAMINOS_DE_PRODUCTOS = {
         "obligatoriedad-de-grupo-de-opciones",
         "eleccion-multiple-de-grupo-de-opciones",
         "visibilidad-en-la-carta-de-grupo-de-opciones",
+        "aparicion-en-la-guia-de-grupo-de-opciones",
         "recargo-de-opcion-de-producto",
+        "descripcion-de-opcion",
       ],
     },
-    camposDeError: ["nombre", "recargo"],
+    camposDeError: ["nombre", "recargo", "descripcion"],
   },
   // Productos, precios por medida (A13): un precio por medida (campos `precio_<i>`, acá `precio`); el producto, la clave del cambio y por medida su id y la fila vista los fija la página.
   "cambiar-precios-por-medida": {

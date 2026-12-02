@@ -83,6 +83,8 @@ export type LigadoDeUnGrupo = Readonly<{
   claveDelCambio: string;
   /** Los ids de las opciones que se vieron, en el orden de las filas `e0`, `e1`… */
   idsDeOpciones: readonly string[];
+  /** La versión de la ficha que se vio de cada una de esas opciones (`null` si no tenía), en el mismo orden: los liga la página, no viajan en el formulario. Sin ellas (la variante) no hay fichas. */
+  versionesDeFichas?: readonly (number | null)[];
 }>;
 
 /** Una casilla marcada manda `"on"`; desmarcada no manda nada. */
@@ -107,7 +109,13 @@ export async function guardarElGrupo(
       esObligatorio: marcada(datos, "esObligatorio"),
       admiteVarias: marcada(datos, "admiteVarias"),
       seMuestraEnCarta: !marcada(datos, "fueraDeLaCarta"),
-      opciones: leerLasFilasDeOpciones(datos.entries(), ligado.idsDeOpciones),
+      // La variante no se ofrece en la guía (la casilla ni viaja): nunca se manda `true` desde ella. Lo decide el servidor al guardar.
+      apareceEnLaGuia: ligado.esVariante !== true && marcada(datos, "apareceEnLaGuia"),
+      opciones: leerLasFilasDeOpciones(
+        datos.entries(),
+        ligado.idsDeOpciones,
+        ligado.versionesDeFichas,
+      ),
     }),
   );
   if (!respuesta.ok) {

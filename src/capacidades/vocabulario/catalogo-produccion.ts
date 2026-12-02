@@ -197,6 +197,29 @@ export const TEXTOS_DE_PRODUCCION = {
     ],
     fuente: { decision: "DEC-PRO-007" },
   },
+  // «Antes… → ahora…» de «Comparar» (maqueta `receta.html`, `textoCambio`): los dos textos aprobados por el dueño el 02/12/2026, DEC-PRO-008.
+  "receta.comparar.antes": {
+    porDefecto: "Antes",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/recetas/modelo-de-versiones.ts",
+        nombre: "armarLaComparacion",
+      },
+    ],
+    fuente: { decision: "DEC-PRO-008" },
+  },
+  "receta.comparar.ahora": {
+    porDefecto: "ahora",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/recetas/modelo-de-versiones.ts",
+        nombre: "armarLaComparacion",
+      },
+    ],
+    fuente: { decision: "DEC-PRO-008" },
+  },
   // receta.html, fila «Ficha»: ingredientes, merma, bruto, costo, food cost y margen (decisión 74).
   "receta.ficha.ingredientes": { porDefecto: "Ingredientes" },
   "receta.ficha.merma": { porDefecto: "Merma" },

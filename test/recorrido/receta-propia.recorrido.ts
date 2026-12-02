@@ -172,6 +172,9 @@ describe.skipIf(base === null)("recorrido de la receta propia por sucursal (ver 
     await pagina.getByText("Versión 1 → 2", { exact: true }).waitFor();
     await pagina.getByText("Harina").first().waitFor();
     await pagina.getByText("Cambió", { exact: true }).waitFor();
+    await pagina
+      .getByText("Antes Bruto 0,1 Kilogramo · Merma 0 % → ahora Bruto 0,2 Kilogramo · Merma 0 %")
+      .waitFor();
     await pagina.getByText("Costo antes").waitFor();
     await pagina.getByText("Diferencia").waitFor();
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
@@ -289,6 +292,9 @@ describe.skipIf(base === null)("recorrido de la receta propia por sucursal (ver 
     await pagina.getByText("Versión 1 → 2", { exact: true }).waitFor();
     await pagina.getByText("Queso").first().waitFor();
     await pagina.getByText("Agregado", { exact: true }).waitFor();
+    await pagina
+      .getByText("Antes Bruto — · Merma — → ahora Bruto 0,05 Kilogramo · Merma 0 %")
+      .waitFor();
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     expect(vigilante.tomar()).toEqual([]);
   });

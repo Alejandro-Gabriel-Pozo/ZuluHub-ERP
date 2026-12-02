@@ -25,6 +25,8 @@ describe("códigos públicos de la ficha de un producto", () => {
       CATALOGO_CONSUMO_REPETIDO: "catalogo.error.insumo_ya_cargado",
       CATALOGO_CANTIDAD_INVALIDA: "catalogo.error.cantidad_mayor_que_cero",
       CATALOGO_SEGUNDA_VARIANTE: "catalogo.error.una_sola_variante",
+      CATALOGO_DESCRIPCION_LARGA: "catalogo.error.descripcion_larga",
+      CATALOGO_OPCIONES_DESACTUALIZADAS: "catalogo.error.otra_persona_cambio_las_opciones",
       CATALOGO_ACCION_NO_PERMITIDA: "catalogo.error.accion_no_permitida",
       CATALOGO_PRODUCTO_CON_EXISTENCIA: "catalogo.error.primero_existencia_en_cero",
       CATALOGO_PRODUCTO_CON_CONTEO_ABIERTO: "catalogo.error.conteo_abierto_con_el_producto",
@@ -34,6 +36,13 @@ describe("códigos públicos de la ficha de un producto", () => {
     );
     expect(CATALOGO_DE_TEXTOS["catalogo.error.conteo_abierto_con_el_producto"].porDefecto).toBe(
       "Hay un conteo abierto con este producto.",
+    );
+    // Opciones, ficha de la opción (DEC-CAT-024): textos aprobados por el dueño el 02/12/2026 (maqueta «Opciones del administrador» v3).
+    expect(CATALOGO_DE_TEXTOS["catalogo.error.descripcion_larga"].porDefecto).toBe(
+      "La descripción admite hasta 120 caracteres",
+    );
+    expect(CATALOGO_DE_TEXTOS["catalogo.error.otra_persona_cambio_las_opciones"].porDefecto).toBe(
+      "Otra persona cambió las opciones. Volvé a abrir el grupo.",
     );
     // Dirección elegida de la carta (DEC-CAT-017): texto aprobado por el dueño el 02/12/2026.
     expect(CATALOGO_DE_TEXTOS["catalogo.error.nombre_de_direccion_en_uso"].porDefecto).toBe(

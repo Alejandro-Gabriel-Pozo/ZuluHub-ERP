@@ -21,7 +21,7 @@ function BotonDeNavegacionDeOpciones({ boton }: Readonly<{ boton: BotonDeNavegac
 
 /**
  * Las opciones de un producto (A13, tramo Opciones; maqueta `productos.html`, solapa «Opciones», función `vOpciones`): «Copiar de otro producto» arriba, el título «Grupos de opciones»,
- * una tarjeta por grupo (nombre, «Incluida» o «Adicional», «(obligatorio)» u «(opcional)» con « · no figura en la carta» si corresponde, las opciones con su recargo y «Editar») y
+ * una tarjeta por grupo (nombre, «Incluida» o «Adicional», «(obligatorio)» u «(opcional)» con « · no figura en la carta» si corresponde, las opciones con su recargo, «Editar» y, si el grupo aparece en la guía de la carta, «En la guía») y
  * «Agregar grupo» al final. Los botones siempre se dibujan: sin permiso van apagados, no ausentes. Sin textos propios: todos llegan resueltos. El `h1` lo pone el armazón.
  */
 export function PantallaDeOpciones({ opciones }: PropsDePantallaDeOpciones) {
@@ -74,6 +74,9 @@ export function PantallaDeOpciones({ opciones }: PropsDePantallaDeOpciones) {
               <div className={estilos["acciones"]}>
                 <BotonDeNavegacionDeOpciones boton={tarjeta.editar} />
                 <BotonDeNavegacionDeOpciones boton={tarjeta.consumo} />
+                {tarjeta.enLaGuia === null ? null : (
+                  <Insignia tono="info">{tarjeta.enLaGuia}</Insignia>
+                )}
               </div>
             </li>
           ))}

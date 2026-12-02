@@ -28,6 +28,7 @@ export default async function PaginaDeUnGrupoNuevoDeOpciones({ params }: PropsDe
           null,
           respuesta.dato.claveDelCambio,
           [],
+          [],
         )}
         puedeGuardar={await puedeEditarOpciones(contexto)}
       />,

@@ -327,6 +327,12 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos/[id]/opciones/[grupoId]/consumo"
     },
+    "catalogo.guardarGrupoDeOpciones": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla todavía en el servidor: la pantalla de opciones del administrador (maqueta aprobada por el dueño el 02/12/2026) la cablea Libro en su rama; al entrar pasa a CON_PANTALLA.",
+      "tramo": "Opciones: pantallas (servidor primero, pantalla de Libro encima).",
+      "vence": "2027-02-28"
+    },
     "catalogo.listarClasificacion": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/clasificacion"
@@ -374,6 +380,12 @@
     "catalogo.ocultarProducto": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos"
+    },
+    "catalogo.opcionesParaLaPantalla": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla todavía en el servidor: la pantalla de opciones del administrador (maqueta aprobada por el dueño el 02/12/2026) la cablea Libro en su rama; al entrar pasa a CON_PANTALLA.",
+      "tramo": "Opciones: pantallas (servidor primero, pantalla de Libro encima).",
+      "vence": "2027-02-28"
     },
     "catalogo.ordenarRenglonesDeSeccion": {
       "estado": "SOLO_SERVIDOR",

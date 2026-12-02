@@ -2,8 +2,8 @@ import { exigirSucursal } from "../../../capacidades/permisos/alcance";
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { sucursalId as aSucursalId } from "../../../primitivas/identificadores/marca";
+import { comparacionDeVersiones } from "../casos-de-uso/comparacion-de-versiones";
 import {
-  comparacionDeVersiones,
   costoPorUnidadDeLaVersion,
   fichaDeLaVersion,
   type ComparacionDeVersiones,
@@ -23,6 +23,7 @@ export type {
   CostosDeFicha,
   FichaDeCocina,
   FichaDeReceta,
+  LadoDeUnCambio,
   LineaDeCocina,
   LineaDeFicha,
   VersionDeReceta,
