@@ -76,6 +76,18 @@ export type {
   SalidaDeEditarFamilia,
 } from "./casos-de-uso/familias";
 export type {
+  EntradaDeCrearFichaDeOpcion,
+  EntradaDeEditarFichaDeOpcion,
+  EntradaDeVincularFichaDeOpcion,
+  SalidaDeCrearFichaDeOpcion,
+  SalidaDeEditarFichaDeOpcion,
+  SalidaDeVincularFichaDeOpcion,
+} from "./casos-de-uso/fichas-de-opcion";
+export type {
+  EntradaDeMarcarGrupoEnLaGuia,
+  SalidaDeMarcarGrupoEnLaGuia,
+} from "./casos-de-uso/grupo-en-la-guia";
+export type {
   EntradaDeCrearSeccion,
   EntradaDeEditarSeccion,
   SalidaDeCrearSeccion,
@@ -179,6 +191,13 @@ export {
   type MiembroDeFamilia,
   type RepositorioDeFamilias,
 } from "./persistencia/repositorio-de-familias";
+export {
+  crearRepositorioDeFichasDeOpcion,
+  type FichaConUso,
+  type FichaDeOpcion,
+  type RepositorioDeFichasDeOpcion,
+  type VinculoDeOpcion,
+} from "./persistencia/repositorio-de-fichas-de-opcion";
 export {
   crearRepositorioDeSecciones,
   type RepositorioDeSecciones,

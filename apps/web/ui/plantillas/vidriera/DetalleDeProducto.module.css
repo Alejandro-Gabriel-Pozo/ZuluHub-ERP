@@ -67,3 +67,30 @@
   white-space: pre-line;
   line-height: 1.45;
 }
+
+/* La descripción breve de una opción (dueño, 02/12/2026): bajo el nombre, en su propio renglón. */
+.descripcionDeOpcion {
+  flex: 0 0 100%;
+  color: var(--color-texto-suave);
+  font-size: 0.9em;
+  line-height: 1.4;
+}
+
+/* El enlace a la guía de opciones: de ancho completo (se toca fácil), subrayado y con el signo «>» a la derecha. */
+.enlaceALaGuia {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  width: 100%;
+  min-height: var(--objetivo-minimo);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-texto);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}

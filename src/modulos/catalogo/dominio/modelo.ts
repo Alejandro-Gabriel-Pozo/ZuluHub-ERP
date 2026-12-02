@@ -47,6 +47,8 @@ export type Grupo = Readonly<{
   esObligatorio: boolean;
   admiteVarias: boolean;
   seMuestraEnCarta: boolean;
+  /** 0127: el grupo sale en la guía de la carta. Lo cambia SOLO `marcarGrupoEnLaGuia`; ausente = no (todo nace cerrado). */
+  apareceEnLaGuia?: boolean;
   orden: number;
   activo: boolean;
 }>;

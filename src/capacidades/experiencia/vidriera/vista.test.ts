@@ -155,6 +155,17 @@ describe("armarVistaDeVidriera: la cafetería", () => {
     );
   });
 
+  it("sin descripciones cargadas la guía sale vacía y ninguna opción lleva descripción (dueño, 02/12/2026)", () => {
+    const vista = armarVistaDeVidriera(publicada(CAFETERIA), "/x");
+    expect(vista.guia).toEqual({ grupos: [] });
+    const opciones = vista.secciones
+      .flatMap((s) => s.productos)
+      .flatMap((p) => [...p.obligatorios, ...p.adicionales])
+      .flatMap((g) => g.opciones);
+    expect(opciones.length).toBeGreaterThan(0);
+    for (const o of opciones) expect(o.descripcion).toBeNull();
+  });
+
   it("sin portada ni redes cargadas salen vacías: nulos, nunca un texto inventado", () => {
     const vista = armarVistaDeVidriera(publicada(CAFETERIA), "/x");
     expect(vista.portada).toBeNull();
@@ -240,9 +251,9 @@ describe("armarVistaDeVidriera: la cafetería", () => {
       {
         titulo: "Para sumar",
         opciones: [
-          { nombre: "Leche de almendras", recargo: "+ $ 600" },
-          { nombre: "Shot extra", recargo: "+ $ 700" },
-          { nombre: "Crema", recargo: null },
+          { nombre: "Leche de almendras", recargo: "+ $ 600", descripcion: null },
+          { nombre: "Shot extra", recargo: "+ $ 700", descripcion: null },
+          { nombre: "Crema", recargo: null, descripcion: null },
         ],
       },
     ]);
@@ -527,6 +538,7 @@ describe("guarnición", () => {
     expect(p?.obligatorios[0]?.opciones[1]).toEqual({
       nombre: "Papas con cheddar",
       recargo: "+ $ 800",
+      descripcion: null,
     });
   });
 
@@ -708,5 +720,53 @@ describe("armarVistaDeVidriera: el modelo efectivo (L1 del Libro)", () => {
 
   it("Cuadrícula sin ninguna foto visible cae a Lista aunque su perilla esté encendida", () => {
     expect(con("CUADRICULA", ["vidriera_modelo_cuadricula"])).toBe("LISTA");
+  });
+});
+
+describe("la descripción de la opción y la guía llegan de la lectura", () => {
+  const base = publicada(CAFETERIA);
+  const uno = base.secciones[0]!.productos[0]!;
+  const armar = (
+    opciones: { nombre: string; recargo: string; descripcion?: string }[],
+    enGuia = false,
+  ) =>
+    armarVistaDeVidriera(
+      {
+        ...base,
+        secciones: [
+          {
+            id: "a",
+            nombre: "A",
+            productos: [
+              {
+                ...uno,
+                obligatorios: [{ titulo: "Salsas", ...(enGuia ? { enGuia } : {}), opciones }],
+                adicionales: [],
+              },
+            ],
+          },
+        ],
+      },
+      "/x",
+    );
+
+  it("la descripción de la opción sale en la vista; sin ficha, null", () => {
+    const v = armar([
+      { nombre: "Rosa", recargo: "0", descripcion: "Tomate y crema" },
+      { nombre: "Fileto", recargo: "0" },
+    ]);
+    expect(v.secciones[0]?.productos[0]?.obligatorios[0]?.opciones).toEqual([
+      { nombre: "Rosa", recargo: null, descripcion: "Tomate y crema" },
+      { nombre: "Fileto", recargo: null, descripcion: null },
+    ]);
+  });
+
+  it("la guía sale armada de los grupos marcados con opciones con descripción; sin marca o sin descripción, vacía", () => {
+    const rosa = { nombre: "Rosa", recargo: "0", descripcion: "Tomate y crema" };
+    expect(armar([rosa], true).guia).toEqual({
+      grupos: [{ titulo: "Salsas", opciones: [{ nombre: "Rosa", descripcion: "Tomate y crema" }] }],
+    });
+    expect(armar([rosa]).guia).toEqual({ grupos: [] });
+    expect(armar([{ nombre: "Rosa", recargo: "0" }], true).guia).toEqual({ grupos: [] });
   });
 });

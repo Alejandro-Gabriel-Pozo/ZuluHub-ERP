@@ -63,6 +63,13 @@ function segmentoGuardado(estado: unknown): string | null {
   return typeof estado.zhTarjeta === "string" ? estado.zhTarjeta : null;
 }
 
+/** Si el estado del historial dice que la guía de opciones está abierta (`history.pushState` al abrirla). */
+function guiaGuardada(estado: unknown): boolean {
+  return (
+    typeof estado === "object" && estado !== null && "zhGuia" in estado && estado.zhGuia === true
+  );
+}
+
 /**
  * La plantilla de la carta (capa 5, modelo Lista): cabecera, herramientas («Buscar»), índice, la
  * lista de secciones, el botón flotante «Secciones» y la tarjeta del producto. Todo el HTML sale del servidor
@@ -80,6 +87,8 @@ export function PlantillaDeVidriera({
   const hidratada = useHidratada();
   const [consulta, setConsulta] = useState("");
   const [abierto, setAbierto] = useState<string | null>(null);
+  // La guía de opciones (dueño, 02/12/2026): como la tarjeta, vive en el historial, así «Atrás» la cierra y vuelve a donde se estaba.
+  const [guiaAbierta, setGuiaAbierta] = useState(false);
   // Se mide una vez, en la primera pintura con JavaScript (en el servidor no hay nada que medir: queda en `false`).
   // El Libro igual espera a `hidratada`, así que lo que sale del servidor y la hidratación coinciden.
   const [libroPosible] = useState(
@@ -103,6 +112,7 @@ export function PlantillaDeVidriera({
   useEffect(() => {
     function alMoverseEnElHistorial() {
       setAbierto(segmentoGuardado(window.history.state));
+      setGuiaAbierta(guiaGuardada(window.history.state));
     }
     window.addEventListener("popstate", alMoverseEnElHistorial);
     return () => {
@@ -113,6 +123,18 @@ export function PlantillaDeVidriera({
   function abrir(producto: VistaDeProducto) {
     window.history.pushState({ zhTarjeta: producto.segmento }, "", producto.href);
     setAbierto(producto.segmento);
+  }
+
+  function abrirGuia() {
+    // La tarjeta (si la guía se abrió desde ella) queda en el historial: «Atrás» la devuelve.
+    window.history.pushState({ zhGuia: true }, "", window.location.href);
+    setGuiaAbierta(true);
+    setAbierto(null);
+  }
+
+  function cerrarGuia() {
+    if (guiaGuardada(window.history.state)) window.history.back();
+    else setGuiaAbierta(false);
   }
 
   function cerrar() {
@@ -132,10 +154,20 @@ export function PlantillaDeVidriera({
   return (
     <main
       className={[CLASE_DE_LETRA_DE_LA_CARTA, estilos["raiz"]].join(" ")}
+      data-libro={enLibro ? "" : undefined}
       {...atributosDeLaCara(vista.identidad)}
     >
       {enLibro ? (
-        <PlantillaLibro vista={vista} textos={textos} alAbrir={abrir} alPortal={alPortal} />
+        <PlantillaLibro
+          vista={vista}
+          textos={textos}
+          alAbrir={abrir}
+          alPortal={alPortal}
+          guiaAbierta={guiaAbierta}
+          tarjetaAbierta={abierto !== null}
+          alAbrirGuia={abrirGuia}
+          alCerrarGuia={cerrarGuia}
+        />
       ) : (
         <>
           <CabeceraDeLaCarta vista={vista} />
@@ -179,6 +211,7 @@ export function PlantillaDeVidriera({
         producto={abierto === null ? null : (productos.get(abierto) ?? null)}
         textos={textos}
         alCerrar={cerrar}
+        {...(enLibro && vista.guia.grupos.length > 0 ? { alAbrirGuia: abrirGuia } : {})}
       />
     </main>
   );
