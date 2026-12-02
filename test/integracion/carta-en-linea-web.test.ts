@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { crearMemoriaDeLogos } from "../../src/capacidades/activos/memoria-de-logos";
+import { err, ok } from "../../src/primitivas/resultado/resultado";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import { PERMISOS_DE_EMPRESA } from "../../src/capacidades/permisos/empresa";
 import { cuentaDeImagenDeBase } from "./carta-publica-apoyo";
@@ -44,6 +46,10 @@ describe.skipIf(base === null)("carta en línea de la web", () => {
       consultas: () => c.consultas,
       hostPublicoDeLaCarta: () => () => Promise.resolve(HOST),
       respuesta: { registrar: () => undefined },
+      // Sin red en las pruebas: el traedor no puede y el QR sale común; el portal no se mira (la carta sin logo propio cae a «sin portal»).
+      traedorDeLogo: () => ({ traerLogo: () => Promise.resolve(err("SIN_CONEXION")) }),
+      memoriaDeLogo: () => crearMemoriaDeLogos(() => Date.now()),
+      portal: () => ({ verPortalDeLaVidriera: () => Promise.resolve(ok(null)) }),
     };
   });
   afterAll(async () => {

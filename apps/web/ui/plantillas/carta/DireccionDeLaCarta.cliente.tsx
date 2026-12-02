@@ -16,7 +16,7 @@ export type PropsDeDireccionDeLaCarta = Readonly<{
 /**
  * La dirección pública de la carta, el QR y sus dos botones (maqueta `carta-en-linea.html`). «Copiar» copia la dirección y avisa «Enlace copiado» (si el navegador no deja copiar, no avisa: no
  * se dice algo que no pasó). «Descargar QR» baja el QR como SVG: es un enlace de descarga, así que tocarlo dos veces seguidas baja un solo archivo por toque y no escribe nada en el servidor. El QR se
- * muestra como imagen, nunca como HTML. Sin logo todavía (otro tramo).
+ * muestra como imagen, nunca como HTML. El logo del centro (si lo hay) lo pone el servidor al armar el QR.
  */
 export function DireccionDeLaCarta({
   direccion,

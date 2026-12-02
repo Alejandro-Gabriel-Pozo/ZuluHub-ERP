@@ -69,7 +69,7 @@ const PORTAL: PortalPublicado = {
 
 describe("armarVistaDelPortal", () => {
   it("el listado sigue el orden de las tarjetas; cada una enlaza a la carta de su sucursal con el nombre «Ver la carta de …» y el teléfono sale como `tel:` con solo los dígitos", () => {
-    const v = armarVistaDelPortal(PORTAL, TEXTOS, CON_IMAGENES);
+    const v = armarVistaDelPortal({ ...PORTAL, variante: "A" }, TEXTOS, CON_IMAGENES);
     expect(v.tarjetas.map((t) => t.nombre)).toEqual(["Casa central", "Norte"]);
     expect(v.tarjetas[0]).toMatchObject({
       href: "/carta%2Fcentral",
@@ -84,6 +84,39 @@ describe("armarVistaDelPortal", () => {
       hrefDelTelefono: "tel:299123456",
       foto: "/portal/CODIGO/foto/1/1.webp",
     });
+  });
+
+  it("la B con imagen: la sucursal CON zona sale solo como zona y la que NO tiene zona dibujable sale como tarjeta debajo (dueño, 03/12/2026); sin imagen o con la A salen todas las tarjetas", () => {
+    // «Norte» tiene zona; «Casa central» no (su zona es de otra carta): queda su tarjeta, con la foto de su lugar.
+    const b = armarVistaDelPortal(PORTAL, TEXTOS, CON_IMAGENES);
+    expect(b.tarjetas.map((t) => t.nombre)).toEqual(["Casa central"]);
+    expect(b.tarjetas[0]?.foto).toBe("/portal/CODIGO/foto/0/1.webp");
+    // Con la zona de las dos: ninguna tarjeta.
+    const todas = armarVistaDelPortal(
+      {
+        ...PORTAL,
+        zonas: PORTAL.zonas.map((z) =>
+          z.nombre === "Casa central" ? { ...z, codigoDeCarta: "carta/central" } : z,
+        ),
+      },
+      TEXTOS,
+      CON_IMAGENES,
+    );
+    expect(todas.tarjetas).toEqual([]);
+    expect(todas.zonas).toHaveLength(2);
+    // Una zona con un porcentaje que no se puede dibujar es «sin zona»: la sucursal sigue alcanzable por su tarjeta.
+    const rota = armarVistaDelPortal(
+      {
+        ...PORTAL,
+        zonas: PORTAL.zonas.map((z) => (z.nombre === "Norte" ? { ...z, ancho: "x" } : z)),
+      },
+      TEXTOS,
+      CON_IMAGENES,
+    );
+    expect(rota.tarjetas.map((t) => t.nombre)).toEqual(["Casa central", "Norte"]);
+    // Sin imagen servida no hay zonas dibujadas: todas las tarjetas.
+    const sinImagen = armarVistaDelPortal(PORTAL, TEXTOS, SIN_IMAGENES);
+    expect(sinImagen.tarjetas.map((t) => t.nombre)).toEqual(["Casa central", "Norte"]);
   });
 
   it("la B con imagen: una zona por sucursal con su enlace y su nombre, y la hoja de estilo las posiciona con números de porcentaje", () => {

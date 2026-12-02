@@ -4,8 +4,8 @@ import estilos from "./PantallaDelPortalPublico.module.css";
 export type PropsDePantallaDelPortalPublico = Readonly<{ vista: VistaDelPortal }>;
 
 /**
- * El portal de la empresa que ve el comensal (maqueta `portal-de-la-empresa.html`): la A es un listado de tarjetas; la B, la imagen con una zona por sucursal y, debajo, el MISMO listado de texto (la
- * imagen no es la única forma de llegar). Cada zona y cada tarjeta es un enlace con foco y con el nombre «Ver la carta de …». Sin textos propios: todo llega resuelto en la vista, y no se arma
+ * El portal de la empresa que ve el comensal (maqueta `portal-de-la-empresa.html`): la A es un listado de tarjetas; la B, la imagen con una zona TRANSPARENTE por sucursal que tiene zona y, debajo, la tarjeta de las que no la tienen (dueño, 03/12/2026: así siguen
+ * alcanzables). La zona solo se ve al apuntarla o con el foco del teclado (el nombre ya está dibujado en la imagen). Cada zona y cada tarjeta es un enlace con foco y con el nombre «Ver la carta de …». Sin textos propios: todo llega resuelto en la vista, y no se arma
  * ningún atributo `style` (la CSP no lo deja): los colores y la posición de las zonas salen en la hoja con el nonce que pone la página. Componente de servidor: no lleva JavaScript al navegador.
  */
 export function PantallaDelPortalPublico({ vista }: PropsDePantallaDelPortalPublico) {
@@ -30,9 +30,7 @@ export function PantallaDelPortalPublico({ vista }: PropsDePantallaDelPortalPubl
                   className={`${estilos["zona"] ?? ""} ${z.clase}`}
                   href={z.href}
                   aria-label={z.etiqueta}
-                >
-                  <span className={estilos["nombreDeLaZona"]}>{z.nombre}</span>
-                </a>
+                />
               ))}
             </div>
           </div>

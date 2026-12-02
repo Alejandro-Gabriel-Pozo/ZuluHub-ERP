@@ -36,6 +36,9 @@ const dependencias: DependenciasDeCartaEnLineaWeb = {
   casosDeUso: web.casosDeUsoDeCatalogo,
   consultas: web.consultasDeCatalogo,
   hostPublicoDeLaCarta: web.hostPublicoDeLaCarta,
+  traedorDeLogo: web.imagenesExternas,
+  memoriaDeLogo: web.memoriaDeLogos,
+  portal: web.consultasDePortal,
   respuesta: dependenciasDeSesion.respuesta,
 };
 
