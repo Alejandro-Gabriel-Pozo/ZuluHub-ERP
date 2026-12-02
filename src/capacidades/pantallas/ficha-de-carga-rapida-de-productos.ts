@@ -7,7 +7,7 @@ import type { FichaDePantalla } from "./ficha-de-mesas";
  * módulo `stock`, que decide el servidor por fila).
  * «Agregar» y «Quitar» solo suman o sacan una fila de la pantalla (no envían nada), por eso no figuran entre los botones con acción y sí entre los textos. Sin el permiso de crear la página no se ofrece y el botón
  * «Carga rápida» de Productos no se dibuja (nace cerrado); el servidor vuelve a decidir fila por fila al guardar. Una fila con error queda con el mensaje del alta (el genérico si no tiene texto propio); la que
- * se guardó sin poder controlar el stock queda con «Se creó sin controlar el stock» (supuesto a aprobar, DEC-PRO-012).
+ * se guardó sin poder controlar el stock queda con «Se creó sin controlar el stock» (aprobado por el dueño, DEC-PRO-012).
  * Previene: un botón o un texto que nadie aprobó, y una ruta que se mueve sin que la ficha lo note.
  */
 
@@ -25,9 +25,9 @@ const YA_APROBADO = {
 } as const;
 const SIN_CONTROL = {
   decidio:
-    "la sesión de Producción, como SUPUESTO a aprobar: el dueño pidió un aviso cuando no se controla el stock y no dio la frase (DEC-PRO-012); el dueño ya aprobó el aviso, no su texto",
+    "el dueño, 02/12/2026 («Acepto recomendaciones», vía el orquestador): el aviso «Se creó sin controlar el stock» tal como se propuso (DEC-PRO-012)",
   donde:
-    "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md («Sí a las tres, aprobado»); pendiente de confirmar el texto",
+    "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md («Acepto recomendaciones», 02/12/2026) y DEC-PRO-012",
 } as const;
 const USO_DE_LA_PANTALLA = "CargaRapidaDeProductos.cliente.tsx";
 const USO_DE_LOS_CAMPOS = "CamposDeAltaRapida.cliente.tsx";
