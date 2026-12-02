@@ -38,10 +38,7 @@ export type LecturasDeCatalogo = Readonly<{
   presentacionesDeProducto: Pick<RepositorioDePresentaciones, "delProducto">;
   seccionesDeCarta: Pick<RepositorioDeSecciones, "todas" | "todasConProductos">;
   familias: Pick<RepositorioDeFamilias, "todas" | "obtener" | "miembrosVigentes">;
-  fichasDeOpcion: Pick<
-    RepositorioDeFichasDeOpcion,
-    "todas" | "vinculosDelProducto" | "opcionParaVincular"
-  >;
+  fichasDeOpcion: Pick<RepositorioDeFichasDeOpcion, "todas" | "vinculosDelProducto">;
   clasificacion: Pick<RepositorioDeClasificacion, "todos" | "vigenteDelProducto">;
   unidades: Pick<RepositorioDeUnidades, "todas">;
   cartasPublicas: Pick<RepositorioDeCartas, "deLaSucursal">;

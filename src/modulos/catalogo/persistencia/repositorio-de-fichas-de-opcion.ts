@@ -34,7 +34,13 @@ export type OpcionParaVincular = Readonly<{
   fichaId: string | null;
 }>;
 
-export type VinculoDeOpcion = Readonly<{ opcionId: string; ficha: FichaDeOpcion | null }>;
+/** Una opción del producto con su ficha (o `null`) y las claves con las que se busca una ficha para ella: su grupo y su nombre (las que se guardaron al crearlos). */
+export type VinculoDeOpcion = Readonly<{
+  opcionId: string;
+  grupoClave: string;
+  nombreClave: string;
+  ficha: FichaDeOpcion | null;
+}>;
 
 export type FichaConUso = Readonly<{ ficha: FichaDeOpcion; opcionesVinculadas: number }>;
 
@@ -266,8 +272,13 @@ export function crearRepositorioDeFichasDeOpcion(
         .leftJoin("ficha_de_opcion as f", (join) =>
           join.onRef("f.id", "=", "o.ficha_id").onRef("f.empresa_id", "=", "o.empresa_id"),
         )
+        .innerJoin("grupo_de_elecciones as g", (join) =>
+          join.onRef("g.id", "=", "o.grupo_id").onRef("g.empresa_id", "=", "o.empresa_id"),
+        )
         .select([
           "o.id as opcion_id",
+          "o.nombre_clave as o_nombre_clave",
+          "g.nombre_clave as g_nombre_clave",
           "f.id as f_id",
           "f.grupo_clave as f_grupo_clave",
           "f.nombre as f_nombre",
@@ -283,6 +294,8 @@ export function crearRepositorioDeFichasDeOpcion(
         .execute();
       return filas.map((f) => ({
         opcionId: f.opcion_id,
+        grupoClave: f.g_nombre_clave,
+        nombreClave: f.o_nombre_clave,
         ficha:
           f.f_id === null ||
           f.f_grupo_clave === null ||

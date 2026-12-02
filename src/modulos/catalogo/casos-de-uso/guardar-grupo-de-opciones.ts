@@ -42,7 +42,7 @@ const aPedido = (g: GrupoConOpciones): GrupoPedido => ({
 /** La forma del pedido (ids, tipos, filas repetidas): lo que no se puede ni intentar. */
 function formaInvalida(entrada: EntradaDeGuardarGrupoDeOpciones): boolean {
   if (!esUuid(entrada.productoId) || !esUuid(entrada.grupoId)) return true;
-  if (!Number.isInteger(entrada.versionDeOpcionesEsperada) || entrada.versionDeOpcionesEsperada < 1)
+  if (!Number.isInteger(entrada.versionDeOpcionesEsperada) || entrada.versionDeOpcionesEsperada < 0)
     return true;
   if (
     typeof entrada.esObligatorio !== "boolean" ||

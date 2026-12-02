@@ -111,7 +111,7 @@ export function crearConsultasDeFichasDeOpcion(d: DependenciasDeConsultasDeCatal
         const consumo = await tx.opciones.consumoDeVersiones(empresaId, versiones);
         const vinculos = new Map(
           (await tx.fichasDeOpcion.vinculosDelProducto(empresaId, producto.id)).map(
-            (v) => [v.opcionId, v.ficha] as const,
+            (v) => [v.opcionId, v] as const,
           ),
         );
         const fichas = await tx.fichasDeOpcion.todas(empresaId);
@@ -124,7 +124,8 @@ export function crearConsultasDeFichasDeOpcion(d: DependenciasDeConsultasDeCatal
           const opciones = [];
           for (const o of g.opciones) {
             let ficha: FichaParaEditar | null = null;
-            const vinculada = vinculos.get(o.id) ?? null;
+            const vinculo = vinculos.get(o.id);
+            const vinculada = vinculo?.ficha ?? null;
             if (vinculada !== null) {
               ficha = {
                 id: vinculada.id,
@@ -134,16 +135,11 @@ export function crearConsultasDeFichasDeOpcion(d: DependenciasDeConsultasDeCatal
                 usos: usosDe.get(vinculada.id) ?? 1,
               };
             } else if (g.grupo.clase !== "VARIANTE") {
-              // Sin vínculo: ¿ya hay una ficha para este grupo y nombre? (las claves son las de la opción y su grupo, no las que se lean del nombre de hoy.)
-              const clave = await tx.fichasDeOpcion.opcionParaVincular(
-                empresaId,
-                producto.id,
-                o.id,
-              );
+              // Sin vínculo: ¿ya hay una ficha para este grupo y nombre? (las claves son las que se guardaron al crear el grupo y la opción.)
               const hallada =
-                clave === null
+                vinculo === undefined
                   ? undefined
-                  : porClave.get(`${clave.grupoClave}\u0000${clave.nombreClave}`);
+                  : porClave.get(`${vinculo.grupoClave}\u0000${vinculo.nombreClave}`);
               if (hallada !== undefined) {
                 ficha = {
                   id: hallada.ficha.id,
