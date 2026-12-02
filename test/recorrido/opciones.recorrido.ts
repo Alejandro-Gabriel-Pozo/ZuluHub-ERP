@@ -188,6 +188,58 @@ describe.skipIf(base === null)(
       pantallaLimpia();
     });
 
+    it("descripción, guía y receta: escribe la descripción de una opción y marca «Aparece en la guía» con UN solo «Guardar» (doble toque: una sola vez); la lista dice «En la guía»; «Sin receta» es solo lectura", async () => {
+      await pagina.getByRole("link", { name: "Editar" }).click();
+      await pagina.getByRole("heading", { name: "Editar" }).waitFor();
+      // «Lleva receta» no se escribe: se muestra y no es un campo.
+      await pagina.getByText("Sin receta").first().waitFor();
+      await pagina.getByLabel("Descripción", { exact: true }).first().fill("Cheddar fundido");
+      await pagina.getByRole("checkbox", { name: "Aparece en la guía" }).check();
+      await sinViolacionesDeAxe();
+      const versionAntes = (
+        await consultar<{ v: number }>(
+          "select version_de_opciones as v from producto where id = $1",
+          [milanesa],
+        )
+      )[0]?.v;
+      await pagina.getByRole("button", { name: "Guardar" }).dblclick();
+      await alTerminar();
+      await pagina.getByText("En la guía").first().waitFor();
+      expect(
+        await consultar<{ descripcion: string; activa: boolean }>(
+          "select f.descripcion, f.activa from ficha_de_opcion f join opcion o on o.ficha_id = f.id where o.producto_id = $1",
+          [milanesa],
+        ),
+      ).toEqual([{ descripcion: "Cheddar fundido", activa: true }]);
+      expect(
+        await consultar<{ aparece_en_la_guia: boolean }>(
+          "select aparece_en_la_guia from grupo_de_elecciones where producto_id = $1",
+          [milanesa],
+        ),
+      ).toEqual([{ aparece_en_la_guia: true }]);
+      // El doble toque escribió una sola vez: la versión de las opciones subió una sola vez.
+      expect(
+        (
+          await consultar<{ v: number }>(
+            "select version_de_opciones as v from producto where id = $1",
+            [milanesa],
+          )
+        )[0]?.v,
+      ).toBe((versionAntes ?? 0) + 1);
+      // Al volver a abrir el grupo: la descripción, «Se usa en 1 plato» y los botones de la ficha.
+      await pagina.getByRole("link", { name: "Editar" }).click();
+      await pagina.getByRole("heading", { name: "Editar" }).waitFor();
+      expect(await pagina.getByLabel("Descripción", { exact: true }).first().inputValue()).toBe(
+        "Cheddar fundido",
+      );
+      await pagina.getByText("Se usa en 1 plato").waitFor();
+      expect(await pagina.getByRole("button", { name: "Desactivar" }).count()).toBe(1);
+      await sinViolacionesDeAxe();
+      pantallaLimpia();
+      // Vuelve a la lista para el paso siguiente.
+      await ir(`/catalogo/productos/${milanesa}/opciones`);
+    });
+
     it("un nombre de grupo vacío no se guarda: «Falta el nombre» queda en su campo; un grupo con nombre y todas las filas vacías sale como el genérico; no se escribe nada", async () => {
       await pagina.getByRole("link", { name: "Agregar grupo" }).click();
       await pagina.waitForURL("**/opciones/nuevo");

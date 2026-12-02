@@ -81,10 +81,9 @@ describe("PantallaDeOpciones", () => {
   });
 
   it("«En la guía» aparece solo en las tarjetas de los grupos que aparecen en la guía de la carta (DEC-CAT-023), con axe en 390 y 1280", async () => {
-    const [salsas, guarnicion] = OPCIONES.grupos;
     const conGuia: OpcionesDeLaPantalla = {
       ...OPCIONES,
-      grupos: [{ ...(salsas as never), apareceEnLaGuia: true }, guarnicion as never],
+      grupos: OPCIONES.grupos.map((g, i) => (i === 0 ? { ...g, apareceEnLaGuia: true } : g)),
     };
     for (const [ancho, alto] of [
       [390, 1200],

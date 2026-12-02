@@ -285,7 +285,7 @@ describe("FormularioDeGrupoDeOpciones: la ficha de cada opción (DEC-CAT-021, 02
       formulario(
         armarElGrupo(CON_FICHAS),
         rechazo({
-          codigo: "CATALOGO_VERSION_DESACTUALIZADA",
+          codigo: "CATALOGO_OPCIONES_DESACTUALIZADAS",
           clave: "catalogo.error.otra_persona_cambio_las_opciones",
           presentacion: "AVISO",
         }),
