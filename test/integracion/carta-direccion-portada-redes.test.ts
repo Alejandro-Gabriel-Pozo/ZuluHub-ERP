@@ -6,7 +6,6 @@ import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { ok } from "../../src/primitivas/resultado/resultado";
 import {
   NOMBRES_RESERVADOS_DE_DIRECCION,
-  nombreDeDireccionDesdeTexto,
   tieneFormaDeNombreDeDireccion,
 } from "../../src/primitivas/texto/nombre-de-direccion-de-carta";
 import {
@@ -754,10 +753,11 @@ describe.skipIf(base === null)(
           await cl.query("update carta_publica set nombre_de_direccion = 'mi-casa' where id = $1", [
             id,
           ]);
-          expect(
-            (await cl.query("select marca_id::text as m from carta_publica where id = $1", [id]))
-              .rows[0]?.m,
-          ).toBe(principal);
+          const marca = await cl.query<{ m: string }>(
+            "select marca_id::text as m from carta_publica where id = $1",
+            [id],
+          );
+          expect(marca.rows[0]?.m).toBe(principal);
         } finally {
           await cl.end();
           await otra.destruir();

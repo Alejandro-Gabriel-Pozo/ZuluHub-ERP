@@ -52,9 +52,10 @@ describe("ficha de la pantalla «Carta en línea»", () => {
       "catalogo.error.nombre_de_direccion_en_uso",
     ] as const) {
       expect(Object.keys(ficha.textos), clave).toContain(clave);
-      expect(CATALOGO_DE_TEXTOS[clave], clave).toMatchObject({
-        fuente: { decision: expect.stringMatching(/^DEC-CAT-01[789]$/) as unknown as string },
-      });
+      expect(JSON.stringify(CATALOGO_DE_TEXTOS[clave]), clave).toMatch(
+        /"decision":"DEC-CAT-01[789]"/,
+      );
+    });
     }
     for (const red of ["instagram", "whatsapp", "ubicacion", "facebook"] as const) {
       const clave = `vidriera.libro.red_${red}` as const;
