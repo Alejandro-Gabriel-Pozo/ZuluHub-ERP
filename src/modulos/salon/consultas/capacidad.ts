@@ -5,8 +5,8 @@ import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado
 import { cuentasAbiertasPorAncla, esUuid } from "../../ventas/publico";
 import { ANCLA_DE_MESA } from "../casos-de-uso/cuenta-de-mesa";
 import { capacidadDeLaSucursal, porcentajeDeOcupacion } from "../dominio/capacidad";
-import type { DependenciasDeConsultasDeSalon, TxDeConsultasDeSalon } from "./contrato";
-import type { ErrorDeConsultaDeSalon } from "./consultas";
+import type { DependenciasDeConsultasDeSalon } from "./contrato";
+import { previo, type ErrorDeConsultaDeSalon } from "./previo";
 
 export type EntradaDeCapacidadDelSalon = Readonly<{ sucursalId: string }>;
 
@@ -32,20 +32,11 @@ export type CapacidadDelSalon = Readonly<{
   mesas: readonly MesaDeLaCapacidad[];
 }>;
 
-type Previo = (
-  tx: TxDeConsultasDeSalon,
-  contexto: ContextoOperativo,
-  dependencias: DependenciasDeConsultasDeSalon,
-) => Promise<Resultado<"TODAS" | readonly ReturnType<typeof sucursalId>[], ErrorDeConsultaDeSalon>>;
-
 /**
  * La capacidad y la ocupación del salón de una sucursal AHORA (dueño, 02/12/2026): capacidad = suma de las sillas de las mesas activas; ocupación = los comensales de las cuentas de mesa abiertas.
  * Una sola pasada de lecturas en lote, sin una consulta por mesa. Es de solo lectura y de quien puede mirar mesas (`mesas.ver`). El histórico por jornada no está: la cuenta no guarda su servicio.
  */
-export function crearConsultaDeCapacidad(
-  previo: Previo,
-  dependencias: DependenciasDeConsultasDeSalon,
-) {
+export function crearConsultaDeCapacidad(dependencias: DependenciasDeConsultasDeSalon) {
   return {
     capacidadDelSalon: (
       contexto: ContextoOperativo,

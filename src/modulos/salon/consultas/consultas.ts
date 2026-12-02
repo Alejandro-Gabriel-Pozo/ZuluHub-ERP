@@ -20,6 +20,7 @@ import { estadoDeMesa, type EstadoDeMesa } from "../dominio/estado-de-mesa";
 import type { CuentaDeLaFicha, FichaDeMesa, LineaDeLaFicha } from "./ficha-de-mesa";
 import type { Mesa } from "../persistencia/repositorio-de-mesas";
 import { crearConsultaDeCapacidad } from "./capacidad";
+import { previo, type ErrorDeConsultaDeSalon } from "./previo";
 import type { DependenciasDeConsultasDeSalon, TxDeConsultasDeSalon } from "./contrato";
 import {
   numerosDeMesaDeCuentas,
@@ -27,20 +28,12 @@ import {
   type NumeroDeMesaDeUnaCuenta,
 } from "./numeros-de-mesa";
 
-export type ErrorDeConsultaDeSalon =
-  | MotivoDeRechazo
-  | EmpresaNoOpera
-  | ErrorDeAlcance
-  | ErrorDePersistencia
-  | ErrorDePerilla
-  | "IDENTIFICADOR_INVALIDO"
-  | "MESA_NO_ENCONTRADA";
-
 type R<S> = Resultado<S, ErrorDeConsultaDeSalon>;
 
 const ARS = "ARS";
 const importe = (monto: string): ImporteJson => ({ moneda: ARS, monto });
 
+export type { ErrorDeConsultaDeSalon } from "./previo";
 export type FiltroDelMapa = "TODAS" | "LIBRES" | "EN_PEDIDO" | "OCUPADAS";
 export type EntradaDeMapaDeMesas = Readonly<{
   sucursalId: string;
@@ -76,34 +69,9 @@ export type EntradaDeListarMesas = Readonly<{
   incluirInactivas?: boolean | undefined;
 }>;
 
-/** El guard (`mesas.ver`), que la empresa opere, la perilla `salon` del plan y el alcance de sucursales de quien pide: lo primero de toda consulta. */
-export async function previo(
-  tx: TxDeConsultasDeSalon,
-  contexto: ContextoOperativo,
-  dependencias: DependenciasDeConsultasDeSalon,
-): Promise<
-  Resultado<"TODAS" | readonly SucursalId[], MotivoDeRechazo | EmpresaNoOpera | ErrorDePerilla>
-> {
-  const permiso = await exigirAccion(dependencias.reglas, "mesas.ver", () =>
-    tx.autorizacion.delActor(contexto),
-  );
-  if (!permiso.ok) return permiso;
-  const opera = comprobarQueOpera(
-    contexto.empresaId,
-    await cargarEstadosDeLaEmpresa(tx, contexto.empresaId),
-  );
-  if (!opera.ok) return opera;
-  // El salón es un extra de pago: sin la perilla `salon` no se lee nada de él (las comandas, en cambio, no piden perilla).
-  const incluido = exigirPerilla(await tx.derechos.deLaEmpresa(contexto), "salon", {
-    empresaId: contexto.empresaId,
-  });
-  if (!incluido.ok) return incluido;
-  return ok(await tx.autorizacion.sucursalesDelActor(contexto));
-}
-
 export function crearConsultasDeSalon(dependencias: DependenciasDeConsultasDeSalon) {
   return {
-    ...crearConsultaDeCapacidad(previo, dependencias),
+    ...crearConsultaDeCapacidad(dependencias),
     /** La lista de administración de las mesas de la sucursal, por número (sin las desactivadas salvo que se pidan). */
     listarMesas: (contexto: ContextoOperativo, entrada: EntradaDeListarMesas): Promise<R<Mesa[]>> =>
       dependencias.transacciones.ejecutar<Mesa[], ErrorDeConsultaDeSalon>(
