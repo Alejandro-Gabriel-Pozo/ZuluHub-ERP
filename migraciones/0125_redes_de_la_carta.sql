@@ -23,13 +23,13 @@ $$
   SELECT p_valor IS NOT NULL AND CASE p_red
     WHEN 'INSTAGRAM' THEN
       char_length(p_valor) <= 200
-      AND p_valor ~ '^https://(www\.)?instagram\.com/[A-Za-z0-9._-]{1,60}/?(\?[A-Za-z0-9._~%=&-]{1,100})?$'
+      AND p_valor ~ '^https://(www\.)?instagram\.com/[A-Za-z0-9._-]{1,50}/?(\?[A-Za-z0-9._~%=&-]{1,100})?$'
     WHEN 'FACEBOOK' THEN
       char_length(p_valor) <= 200
       AND p_valor ~ '^https://(www\.|m\.)?(facebook|fb)\.com/[A-Za-z0-9._/-]{1,100}(\?[A-Za-z0-9._~%=&-]{1,100})?$'
     WHEN 'UBICACION' THEN
       char_length(p_valor) <= 500
-      AND p_valor ~ '^https://(maps\.app\.goo\.gl/[A-Za-z0-9_-]{4,40}|goo\.gl/maps/[A-Za-z0-9_-]{4,40}|(www\.)?google\.com/maps([/?][A-Za-z0-9._~%/@,+=&?:!;-]{0,255})?|maps\.google\.com/[A-Za-z0-9._~%/@,+=&?:!;-]{0,255})$'
+      AND p_valor ~ '^https://(maps\.app\.goo\.gl/[A-Za-z0-9_-]{4,45}|goo\.gl/maps/[A-Za-z0-9_-]{4,45}|(www\.)?google\.com/maps([/?][A-Za-z0-9._~%/@,+=&?:!;-]{0,255})?|maps\.google\.com/[A-Za-z0-9._~%/@,+=&?:!;-]{0,255})$'
     WHEN 'WHATSAPP' THEN
       p_valor ~ '^[0-9]{8,15}$'
     ELSE false

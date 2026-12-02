@@ -9,6 +9,8 @@ import { COLOR_POR_DEFECTO_DE_LA_CARTA } from "./color-de-la-carta";
 import { direccionesDeVidriera, slugDeNombre } from "./direccion";
 import { modeloEfectivo, type ModeloDeVidriera } from "./modelos";
 import { rutaDelLogoServido } from "./logo-publico";
+import { rutaDeLaPortadaServida } from "./portada-publica";
+import { enlaceDeLaRed } from "../../../primitivas/texto/redes-de-carta";
 import { temaDeLaCarta, type TemaDeLaCarta } from "./tema-de-la-carta";
 import { LARGO_MAXIMO_DEL_NOMBRE_DE_ELECCION } from "../../../primitivas/texto/nombre-de-eleccion";
 import { unirConO } from "./unir-con-o";
@@ -83,13 +85,17 @@ export type VistaDeRedes = Readonly<{
   facebook: string | null;
 }>;
 
-/** Sin redes cargadas: el valor con el que sale toda vista hasta que la lectura de la base las trae. */
-const SIN_REDES: VistaDeRedes = {
-  instagram: null,
-  whatsapp: null,
-  ubicacion: null,
-  facebook: null,
-};
+/** Los enlaces de las redes de la vista: cada una solo si la carta la cargó; WhatsApp guarda el número y su enlace (`https://wa.me/<número>`) se arma acá, una sola vez (`enlaceDeLaRed`). */
+function redesParaLaVista(redes: VidrieraPublicada["redes"]): VistaDeRedes {
+  const enlace = (red: Parameters<typeof enlaceDeLaRed>[0], valor: string | null) =>
+    valor === null ? null : enlaceDeLaRed(red, valor);
+  return {
+    instagram: enlace("INSTAGRAM", redes.instagram),
+    whatsapp: enlace("WHATSAPP", redes.whatsapp),
+    ubicacion: enlace("UBICACION", redes.ubicacion),
+    facebook: enlace("FACEBOOK", redes.facebook),
+  };
+}
 
 export type VistaDeVidriera = Readonly<{
   /** El modelo con el que se dibuja HOY esta visita (`modeloEfectivo`): el elegido solo si su perilla está encendida y el pedido no pide ahorrar datos; si no, Lista. */
@@ -297,8 +303,12 @@ export function armarVistaDeVidriera(
     rubro: vidriera.rubro,
     lugar: vidriera.lugar,
     mensajeDePortada: vidriera.mensajeDePortada,
-    portada: null,
-    redes: SIN_REDES,
+    // La portada se sirve desde la dirección de la propia carta (`/<código>/portada/<versión>.webp`); el lector ya la anuló si su cuenta no está activa.
+    portada:
+      vidriera.identidad.portada === null
+        ? null
+        : rutaDeLaPortadaServida(rutaPublica, vidriera.identidad.portada.version),
+    redes: redesParaLaVista(vidriera.redes),
     identidad: identidadParaLaVista(vidriera, rutaPublica),
     hrefDeLaVidriera: rutaPublica === "" ? "/" : rutaPublica,
     secciones,

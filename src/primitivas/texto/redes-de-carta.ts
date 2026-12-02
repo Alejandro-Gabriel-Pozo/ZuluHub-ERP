@@ -15,7 +15,7 @@ const FORMAS: Readonly<Record<RedDeCarta, Readonly<{ maximo: number; forma: RegE
   INSTAGRAM: {
     maximo: 200,
     forma:
-      /^https:\/\/(www\.)?instagram\.com\/[A-Za-z0-9._-]{1,60}\/?(\?[A-Za-z0-9._~%=&-]{1,100})?$/,
+      /^https:\/\/(www\.)?instagram\.com\/[A-Za-z0-9._-]{1,50}\/?(\?[A-Za-z0-9._~%=&-]{1,100})?$/,
   },
   FACEBOOK: {
     maximo: 200,
@@ -25,7 +25,7 @@ const FORMAS: Readonly<Record<RedDeCarta, Readonly<{ maximo: number; forma: RegE
   UBICACION: {
     maximo: 500,
     forma:
-      /^https:\/\/(maps\.app\.goo\.gl\/[A-Za-z0-9_-]{4,40}|goo\.gl\/maps\/[A-Za-z0-9_-]{4,40}|(www\.)?google\.com\/maps([/?][A-Za-z0-9._~%/@,+=&?:!;-]{0,255})?|maps\.google\.com\/[A-Za-z0-9._~%/@,+=&?:!;-]{0,255})$/,
+      /^https:\/\/(maps\.app\.goo\.gl\/[A-Za-z0-9_-]{4,45}|goo\.gl\/maps\/[A-Za-z0-9_-]{4,45}|(www\.)?google\.com\/maps([/?][A-Za-z0-9._~%/@,+=&?:!;-]{0,255})?|maps\.google\.com\/[A-Za-z0-9._~%/@,+=&?:!;-]{0,255})$/,
   },
   WHATSAPP: { maximo: 15, forma: /^[0-9]{8,15}$/ },
 };

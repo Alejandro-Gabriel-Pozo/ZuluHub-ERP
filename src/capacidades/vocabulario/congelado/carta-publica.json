@@ -397,6 +397,10 @@
         "como": "FUNCION",
         "archivo": "apps/web/ui/plantillas/vidriera/PlantillaLibro.tsx",
         "nombre": "PlantillaLibro"
+      },
+      {
+        "como": "DATO",
+        "dato": "instagram-de-la-carta"
       }
     ],
     "fuente": {
@@ -410,6 +414,10 @@
         "como": "FUNCION",
         "archivo": "apps/web/ui/plantillas/vidriera/PlantillaLibro.tsx",
         "nombre": "PlantillaLibro"
+      },
+      {
+        "como": "DATO",
+        "dato": "whatsapp-de-la-carta"
       }
     ],
     "fuente": {
@@ -423,6 +431,10 @@
         "como": "FUNCION",
         "archivo": "apps/web/ui/plantillas/vidriera/PlantillaLibro.tsx",
         "nombre": "PlantillaLibro"
+      },
+      {
+        "como": "DATO",
+        "dato": "ubicacion-de-la-carta"
       }
     ],
     "fuente": {
@@ -436,6 +448,10 @@
         "como": "FUNCION",
         "archivo": "apps/web/ui/plantillas/vidriera/PlantillaLibro.tsx",
         "nombre": "PlantillaLibro"
+      },
+      {
+        "como": "DATO",
+        "dato": "facebook-de-la-carta"
       }
     ],
     "fuente": {

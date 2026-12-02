@@ -85,7 +85,7 @@ const identidadDe = (datos: FormData, nombre: string): string | undefined => {
   return typeof valor === "string" ? valor : undefined;
 };
 
-/** Guarda los textos y la identidad (cara, color y logo); crea la carta fuera de línea si no existía. `versionEsperada` es `null` para una carta nueva. */
+/** Guarda los textos, la identidad (cara, color y logo), el nombre de la dirección, la portada y las redes; crea la carta fuera de línea si no existía. `versionEsperada` es `null` para una carta nueva. */
 export async function guardarLosTextosDeLaCarta(
   ligado: Readonly<{ cartaId: string; sucursalId: string; versionEsperada: number | null }>,
   datos: FormData,
@@ -105,6 +105,12 @@ export async function guardarLosTextosDeLaCarta(
         paleta: identidadDe(datos, "paleta"),
         colorPropio: identidadDe(datos, "colorPropio"),
         logo: identidadDe(datos, "logo"),
+        nombreDeDireccion: identidadDe(datos, "nombreDeDireccion"),
+        portada: identidadDe(datos, "portada"),
+        instagram: identidadDe(datos, "instagram"),
+        whatsapp: identidadDe(datos, "whatsapp"),
+        ubicacion: identidadDe(datos, "ubicacion"),
+        facebook: identidadDe(datos, "facebook"),
       },
       sucursalId,
     ),

@@ -636,12 +636,40 @@
       "decision": "DEC-0827"
     }
   },
+  "catalogo.carta.nombre_de_direccion": {
+    "porDefecto": "Nombre de la dirección",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "nombre-de-direccion-de-la-carta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-017"
+    }
+  },
+  "catalogo.carta.portada": {
+    "porDefecto": "Imagen de portada",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "portada-de-la-carta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-018"
+    }
+  },
   "catalogo.carta.direccion_de_la_imagen": {
     "porDefecto": "Dirección de la imagen",
     "usos": [
       {
         "como": "DATO",
         "dato": "logo-de-la-carta"
+      },
+      {
+        "como": "DATO",
+        "dato": "portada-de-la-carta"
       }
     ],
     "fuente": {
@@ -654,6 +682,10 @@
       {
         "como": "DATO",
         "dato": "logo-de-la-carta"
+      },
+      {
+        "como": "DATO",
+        "dato": "portada-de-la-carta"
       }
     ],
     "fuente": {
@@ -666,6 +698,10 @@
       {
         "como": "DATO",
         "dato": "logo-de-la-carta"
+      },
+      {
+        "como": "DATO",
+        "dato": "portada-de-la-carta"
       }
     ],
     "fuente": {

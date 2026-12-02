@@ -88,7 +88,7 @@ export const TEXTOS_DE_CARTA_PUBLICA = {
     usos: [USO_EN_EL_LIBRO],
     fuente: { decision: "DEC-CAT-003" },
   },
-  // Maqueta v4 del Libro (DEC-CAT-016): el título del índice y los nombres de los íconos de las redes.
+  // Maqueta v4 del Libro (DEC-CAT-016): el título del índice y los nombres de los íconos de las redes. Los mismos nombres rotulan los campos de las redes en «Carta en línea» (DEC-CAT-019): un solo texto por red.
   "vidriera.libro.menu": {
     porDefecto: "Menú",
     usos: [USO_EN_EL_LIBRO],
@@ -96,22 +96,22 @@ export const TEXTOS_DE_CARTA_PUBLICA = {
   },
   "vidriera.libro.red_instagram": {
     porDefecto: "Instagram",
-    usos: [USO_EN_EL_LIBRO],
+    usos: [USO_EN_EL_LIBRO, { como: "DATO", dato: "instagram-de-la-carta" }],
     fuente: { decision: "DEC-CAT-016" },
   },
   "vidriera.libro.red_whatsapp": {
     porDefecto: "WhatsApp",
-    usos: [USO_EN_EL_LIBRO],
+    usos: [USO_EN_EL_LIBRO, { como: "DATO", dato: "whatsapp-de-la-carta" }],
     fuente: { decision: "DEC-CAT-016" },
   },
   "vidriera.libro.red_ubicacion": {
     porDefecto: "Ubicación",
-    usos: [USO_EN_EL_LIBRO],
+    usos: [USO_EN_EL_LIBRO, { como: "DATO", dato: "ubicacion-de-la-carta" }],
     fuente: { decision: "DEC-CAT-016" },
   },
   "vidriera.libro.red_facebook": {
     porDefecto: "Facebook",
-    usos: [USO_EN_EL_LIBRO],
+    usos: [USO_EN_EL_LIBRO, { como: "DATO", dato: "facebook-de-la-carta" }],
     fuente: { decision: "DEC-CAT-016" },
   },
   // Modelo de la carta (DEC-CAT-004): el dueño pidió el selector Lista/Libro el 27/11/2026. «Lista» y «Libro» son de `portal-de-la-empresa.html` (aprobados); «Modelo» es propuesta aceptada por delegación (fila 173).

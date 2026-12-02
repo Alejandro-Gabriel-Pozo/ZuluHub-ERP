@@ -21,6 +21,7 @@ import { montarCatalogo, valorDe, type EscenarioDeCatalogo } from "./catalogo-ap
 import { agotadaEnElResultado, perdedorAceptable, repetirSiAgotada } from "./concurrencia-apoyo";
 import { crearBaseAparte } from "./entorno";
 import type { BaseDePruebas } from "./global";
+import { sufijoUnico } from "./unicos";
 import { crearMarca, crearMundoDeMarca, marcaPrincipal } from "./marcas-apoyo";
 
 /**
@@ -67,7 +68,7 @@ describe.skipIf(base === null)(
       estado: "FUERA_DE_LINEA" as const,
       ...extra,
     });
-    const nombreAlAzar = () => `n${randomUUID().replaceAll("-", "").slice(0, 12)}`;
+    const nombreAlAzar = () => `n${sufijoUnico()}`;
     const fila = async (id: string) =>
       (
         await sql(

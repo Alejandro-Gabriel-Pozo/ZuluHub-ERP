@@ -268,19 +268,40 @@ export const TEXTOS_DE_CATALOGO = {
     usos: [{ como: "DATO", dato: "logo-de-la-carta" }],
     fuente: { decision: "DEC-0827" },
   },
+  // Dirección elegida de la carta (DEC-CAT-017): «Nombre de la dirección», aprobado por el dueño el 01/12/2026. La portada del Libro (DEC-CAT-018): «Imagen de portada» es SUPUESTO hasta que el dueño confirme el rótulo
+  // (cuesta cambiar este texto); su campo reusa los textos del logo («Dirección de la imagen», «Quitar», «La dirección no sirve»), sin duplicarlos.
+  "catalogo.carta.nombre_de_direccion": {
+    porDefecto: "Nombre de la dirección",
+    usos: [{ como: "DATO", dato: "nombre-de-direccion-de-la-carta" }],
+    fuente: { decision: "DEC-CAT-017" },
+  },
+  "catalogo.carta.portada": {
+    porDefecto: "Imagen de portada",
+    usos: [{ como: "DATO", dato: "portada-de-la-carta" }],
+    fuente: { decision: "DEC-CAT-018" },
+  },
   "catalogo.carta.direccion_de_la_imagen": {
     porDefecto: "Dirección de la imagen",
-    usos: [{ como: "DATO", dato: "logo-de-la-carta" }],
+    usos: [
+      { como: "DATO", dato: "logo-de-la-carta" },
+      { como: "DATO", dato: "portada-de-la-carta" },
+    ],
     fuente: { decision: "DEC-0827" },
   },
   "catalogo.carta.direccion_no_sirve": {
     porDefecto: "La dirección no sirve",
-    usos: [{ como: "DATO", dato: "logo-de-la-carta" }],
+    usos: [
+      { como: "DATO", dato: "logo-de-la-carta" },
+      { como: "DATO", dato: "portada-de-la-carta" },
+    ],
     fuente: { decision: "DEC-0827" },
   },
   "catalogo.carta.quitar": {
     porDefecto: "Quitar",
-    usos: [{ como: "DATO", dato: "logo-de-la-carta" }],
+    usos: [
+      { como: "DATO", dato: "logo-de-la-carta" },
+      { como: "DATO", dato: "portada-de-la-carta" },
+    ],
     fuente: { decision: "DEC-0827" },
   },
   // «Copiar» ya existe en el vocabulario de fiscal (`fiscal.pantalla.config_cert_copiar`); se registra aparte por módulo, con el mismo texto y la misma maqueta (`productos.html`, «Textos nuevos», 09/11/2026).
