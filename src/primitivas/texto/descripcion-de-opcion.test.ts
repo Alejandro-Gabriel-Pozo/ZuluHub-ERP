@@ -38,4 +38,9 @@ describe("descripción de una opción", () => {
     expect(descripcionDeOpcionDesdeTexto("+ crema").ok).toBe(false);
     expect(descripcionDeOpcionDesdeTexto("-crema").ok).toBe(false);
   });
+
+  it("no exige una letra: una descripción de solo números y signos del catálogo es válida (como «100%» o «¡2x1!»)", () => {
+    expect(descripcionDeOpcionDesdeTexto("100%")).toEqual({ ok: true, valor: "100%" });
+    expect(descripcionDeOpcionDesdeTexto("¡2 !")).toEqual({ ok: true, valor: "¡2 !" });
+  });
 });
