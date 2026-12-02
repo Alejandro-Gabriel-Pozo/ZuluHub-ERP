@@ -195,12 +195,13 @@ describe.skipIf(base === null)("impresoras de la web con acciones a la vez", () 
           numero: n % 99 === 0 ? 98 : n % 99,
           forma: "CUADRADA",
           tamano: "CHICA",
+          sillas: 4,
           columna: 1 + (proxima % 7) * 2,
           fila: 1 + Math.floor(proxima / 7) * 2,
         }),
       );
       const cuentaId = valorDe(
-        await m.salon.tomarPedido(e.gerente, { cuentaId: nuevoId(), mesaId }),
+        await m.salon.tomarPedido(e.gerente, { comensales: 2, cuentaId: nuevoId(), mesaId }),
       ).cuentaId;
       valorDe(
         await m.salon.agregarAlPedido(e.gerente, {

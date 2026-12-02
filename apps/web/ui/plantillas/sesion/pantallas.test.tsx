@@ -539,17 +539,9 @@ describe("armazón de operación", () => {
         marca="Hotel del Lago"
         empresa="Café del Puerto"
       >
-        <PantallaDeCuenta
-          empresa={empresa("Café del Puerto")}
-          sucursales={[
-            { id: "s1", nombre: "Casa central" },
-            { id: "s2", nombre: "Sucursal Norte" },
-          ]}
-          accionDeCerrarSesion={accionVacia}
-        />
+        <PantallaDeCuenta empresa={empresa("Café del Puerto")} accionDeCerrarSesion={accionVacia} />
       </ArmazonDeOperacion>,
     );
     await expect.element(page.getByRole("button", { name: "Cerrar sesión" })).toBeVisible();
-    await expect.element(page.getByRole("combobox", { name: "Sucursal" })).toBeVisible();
   });
 });

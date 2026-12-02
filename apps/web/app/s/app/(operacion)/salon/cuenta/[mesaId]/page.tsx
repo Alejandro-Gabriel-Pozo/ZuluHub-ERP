@@ -9,6 +9,7 @@ import {
 } from "../../../../../../../servidor/modulos";
 import {
   cargarElMapaDeMesas,
+  cargarLaCapacidadDelSalon,
   cargarLaFichaDeLaMesa,
   nuevoIdDeCuentaDeMesa,
 } from "../../../../../../../servidor/salon";
@@ -26,6 +27,7 @@ import {
   mesasParaUnir,
   textosDeLaMesa,
 } from "../../../../../../../ui/plantillas/salon/modelo-de-la-mesa";
+import { armarLaCapacidadDeLaMesa } from "../../../../../../../ui/plantillas/salon/modelo-de-la-capacidad";
 import { RUTA_DE_IMPRESORAS } from "../../../../../../../ui/plantillas/salon/modelo-de-impresoras";
 import { textosDeDividir } from "../../../../../../../ui/plantillas/salon/textos-de-dividir";
 import { PantallaDeLaMesa } from "../../../../../../../ui/plantillas/salon/PantallaDeLaMesa.cliente";
@@ -33,6 +35,7 @@ import { textosDeLaVenta } from "../../../../../../../ui/plantillas/venta/modelo
 import {
   agregarAlPedidoAccion,
   anularItemEnviadoAccion,
+  corregirComensalesAccion,
   dividirCuentaAccion,
   cambiarDeMesaAccion,
   cambiarNotaAccion,
@@ -100,6 +103,12 @@ export default async function PaginaDeLaMesa({ params }: PropsDePagina) {
     // Las mesas a las que se puede unir esta: solo si se ofrece unir; si no se pudo leer el mapa, no se ofrece.
     const mapa = cocina.unir ? await cargarElMapaDeMesas({ filtro: "TODAS" }) : null;
     const paraUnir = mapa?.ok === true ? mesasParaUnir({}, mapa.dato.mesas, mesaId) : null;
+    // Sillas y comensales de cada mesa (para proponer la suma al unir): una ayuda, si no se pudo leer se arma sin las demás mesas.
+    const deLaSucursal = await cargarLaCapacidadDelSalon(contexto);
+    const capacidad = armarLaCapacidadDeLaMesa(
+      ficha.dato,
+      deLaSucursal.ok ? deLaSucursal.dato.mesas : [],
+    );
     const configurarImpresoras = conCuenta && (await puedeAdministrarImpresoras(contexto));
     return conTitulo(
       mesa.titulo,
@@ -116,6 +125,7 @@ export default async function PaginaDeLaMesa({ params }: PropsDePagina) {
           textosDeDividir={textosDeDividir()}
           acciones={{
             tomarPedido: tomarPedidoAccion,
+            corregirComensales: corregirComensalesAccion,
             agregar: agregarAlPedidoAccion,
             cambiarSalida: cambiarSalidaAccion,
             cambiarNota: cambiarNotaAccion,
@@ -135,6 +145,7 @@ export default async function PaginaDeLaMesa({ params }: PropsDePagina) {
           textosDeImprimir={armarLosTextosDeImprimir()}
           puede={cocina}
           mesasParaUnir={paraUnir}
+          capacidad={capacidad}
           rutaDeImpresoras={configurarImpresoras ? RUTA_DE_IMPRESORAS : null}
           cuentaNuevaId={nuevoIdDeCuentaDeMesa()}
           mesasLibres={

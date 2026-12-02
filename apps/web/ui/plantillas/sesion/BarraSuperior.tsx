@@ -15,6 +15,8 @@ export type PropsDeBarraSuperior = Readonly<{
   hrefDeCambiarEmpresa: string;
   /** El indicador del estado de la sesión (cliente). */
   indicadorDeSesion: ReactNode;
+  /** La sucursal con la que se trabaja (fila propia, siempre visible); sin ella (sin permiso para listarlas) no se dibuja nada. */
+  sucursal?: ReactNode;
   diccionario?: DiccionarioResuelto;
 }>;
 
@@ -27,6 +29,7 @@ export function BarraSuperior({
   empresa,
   hrefDeCambiarEmpresa,
   indicadorDeSesion,
+  sucursal,
   diccionario = {},
 }: PropsDeBarraSuperior) {
   return (
@@ -42,6 +45,7 @@ export function BarraSuperior({
         </a>
         {indicadorDeSesion}
       </div>
+      {sucursal}
     </div>
   );
 }

@@ -31,6 +31,11 @@ export function PantallaDeListaDeMesas({
       {error ?? null}
       {lista === null ? null : (
         <>
+          {lista.capacidad === null ? null : (
+            <p className={estilos["detalle"]}>
+              {lista.capacidad.capacidad} · {lista.capacidad.ocupacion}
+            </p>
+          )}
           <PlanoDeMesas plano={lista.plano} />
           <ul className={estilos["lista"]}>
             {lista.filas.map((fila) => (
@@ -40,6 +45,7 @@ export function PantallaDeListaDeMesas({
                   {fila.marca === null ? null : <Insignia tono="aviso">{fila.marca}</Insignia>}
                 </div>
                 <p className={estilos["detalle"]}>{fila.detalle}</p>
+                {fila.aviso === null ? null : <Insignia tono="aviso">{fila.aviso}</Insignia>}
                 <div className={estilos["acciones"]}>
                   {fila.editar.href === null ? (
                     <span className={estilos["secundario"]} aria-disabled="true">

@@ -50,9 +50,7 @@ vi.mock("../../apps/web/servidor/configuracion-fiscal", () => ({
     return Promise.resolve(mundo.estado);
   },
 }));
-vi.mock("../../apps/web/servidor/empresas", () => ({
-  sucursalesDelContexto: () => Promise.resolve({ ok: true, dato: [] }),
-}));
+vi.mock("../../apps/web/servidor/empresas", () => ({}));
 vi.mock("../../apps/web/app/s/app/acciones", () => ({ cerrarSesionAccion: () => null }));
 vi.mock("../../apps/web/servidor/sesion", () => ({
   // Sin lecturas compartidas: cada consulta abre la suya (la página las pide igual).

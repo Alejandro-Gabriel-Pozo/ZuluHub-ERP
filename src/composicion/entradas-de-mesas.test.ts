@@ -6,7 +6,14 @@ import {
 } from "./entradas-de-mesas";
 
 const ID = "11111111-1111-4111-8111-111111111111";
-const datos = { numero: "7", forma: "REDONDA", tamano: "CHICA", columna: "1", fila: "1" };
+const datos = {
+  numero: "7",
+  forma: "REDONDA",
+  tamano: "CHICA",
+  columna: "1",
+  fila: "1",
+  sillas: "4",
+};
 
 describe("entradas de la pantalla «Mesas»", () => {
   it("crear: convierte el número, la columna y la fila y descarta todo lo no declarado (empresa, sucursal, estado)", () => {
@@ -26,7 +33,21 @@ describe("entradas de la pantalla «Mesas»", () => {
         tamano: "CHICA",
         columna: 1,
         fila: 1,
+        sillas: 4,
       },
+    });
+  });
+
+  it("las sillas sin forma de dos dígitos son un pedido inválido, no un número de mesa inválido", () => {
+    for (const sillas of ["", "abc", "123", "-1", "1.5", " 4"]) {
+      expect(leerElPedidoDeCrearMesa({ claveDeCreacion: ID, ...datos, sillas })).toEqual({
+        ok: false,
+        error: "PEDIDO_INVALIDO",
+      });
+    }
+    expect(leerElPedidoDeCrearMesa({ claveDeCreacion: ID, ...datos, sillas: undefined })).toEqual({
+      ok: false,
+      error: "PEDIDO_INVALIDO",
     });
   });
 

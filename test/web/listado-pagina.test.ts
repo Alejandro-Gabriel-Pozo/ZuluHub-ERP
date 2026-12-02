@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type * as SucursalElegida from "../../apps/web/servidor/sucursal-elegida";
 import { errorDeCodigo, type Respuesta } from "../../src/capacidades/experiencia/respuesta";
 import { PAGINA, SUCURSALES } from "../utilidades/listado-de-comprobantes";
 
@@ -12,6 +13,12 @@ import { PAGINA, SUCURSALES } from "../utilidades/listado-de-comprobantes";
  * fuera de alcance, vacío, errores (con la referencia, sin el código crudo) y clave de página que no sirve (vuelve a la primera).
  */
 vi.mock("server-only", () => ({}));
+// La sucursal de la barra (dueño, 02/12/2026) sale de otra consulta: acá no hay sucursales que mostrar.
+vi.mock("../../apps/web/servidor/sucursal-elegida", async (importOriginal) => ({
+  ...(await importOriginal<typeof SucursalElegida>()),
+  sucursalDelPedido: () =>
+    Promise.resolve({ ok: true, dato: { elegibles: [], elegida: null, efectiva: "" } }),
+}));
 // La barra pide los permisos de la persona (`permisosDelActor`): acá ve «Ventas» (el área de Comprobantes; el filtro se prueba en `modulos-de-la-barra.test.ts`).
 const permisos = vi.hoisted(() => ({ acciones: ["comprobantes.ver"] as string[] }));
 vi.mock("../../apps/web/servidor/composicion", () => ({

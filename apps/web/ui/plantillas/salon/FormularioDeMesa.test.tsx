@@ -10,7 +10,7 @@ import { armarElFormularioDeMesa } from "./modelo-de-mesas";
 import { MEDIDAS_DE_PRUEBA } from "../../pruebas/ayudas-de-mesas";
 
 /**
- * El formulario de una mesa en Chromium (maqueta `mesas.html`, «Agregar mesa» y «Editar mesa»): los cinco campos, lo que viaja al guardar, el doble toque (un solo envío), sin permiso, el error
+ * El formulario de una mesa en Chromium (maqueta `mesas.html`, «Agregar mesa» y «Editar mesa»): los seis campos, lo que viaja al guardar, el doble toque (un solo envío), sin permiso, el error
  * debajo, axe y tamaños en 390 y 1280 px.
  */
 const ok: AccionDeFormulario = () => Promise.resolve({ error: null });
@@ -28,6 +28,7 @@ const formulario = (accion: AccionDeFormulario = ok, puede = true) => (
 const guardar = () => page.getByRole("button", { name: "Guardar" });
 const llenar = async () => {
   await userEvent.fill(page.getByLabelText("Número", { exact: true }), "7");
+  await userEvent.fill(page.getByLabelText("Sillas", { exact: true }), "4");
   await userEvent.fill(page.getByLabelText("Columna", { exact: true }), "3");
   await userEvent.fill(page.getByLabelText("Fila", { exact: true }), "2");
 };
@@ -46,14 +47,14 @@ describe("FormularioDeMesa", () => {
     }
   });
 
-  it("abre con «Guardar» apagado hasta tener número, columna y fila", async () => {
+  it("abre con «Guardar» apagado hasta tener número, sillas, columna y fila", async () => {
     await render(formulario());
     await expect.element(guardar()).toBeDisabled();
     await llenar();
     await expect.element(guardar()).toBeEnabled();
   });
 
-  it("al guardar manda solo los cinco datos, tal como se escribieron (la sucursal, la empresa y la clave no viajan)", async () => {
+  it("al guardar manda solo los seis datos, tal como se escribieron (la sucursal, la empresa y la clave no viajan)", async () => {
     const accion = vi.fn(ok);
     await render(formulario(accion));
     await llenar();
@@ -64,6 +65,7 @@ describe("FormularioDeMesa", () => {
       numero: "7",
       forma: "REDONDA",
       tamano: "CHICA",
+      sillas: "4",
       columna: "3",
       fila: "2",
     });

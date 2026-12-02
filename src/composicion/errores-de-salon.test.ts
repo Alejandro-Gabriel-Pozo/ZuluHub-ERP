@@ -26,6 +26,12 @@ describe("traducirErrorDeSalon", () => {
       expect(traducirErrorDeSalon({ error: "MESA_SUPERPUESTA", numeros })).toEqual(GENERICO);
     }
     expect(traducirErrorDeSalon("MESA_SUPERPUESTA_AL_GUARDAR")).toEqual(GENERICO);
+    // Capacidad operativa (DEC-SAL-011): las sillas fuera de rango y el servicio cerrado tienen texto propio; los comensales fuera de rango, el genérico.
+    expect(traducirErrorDeSalon("SILLAS_INVALIDAS")).toEqual({ codigo: "SALON_SILLAS_INVALIDAS" });
+    expect(traducirErrorDeSalon("SERVICIO_NO_ABIERTO")).toEqual({
+      codigo: "SALON_SERVICIO_NO_ABIERTO",
+    });
+    expect(traducirErrorDeSalon("COMENSALES_INVALIDOS")).toEqual(GENERICO);
   });
 
   it("lo demás es el genérico; los motivos del guard y el defecto de la base pasan sin cambios", () => {

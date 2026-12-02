@@ -20,6 +20,8 @@ export type SalonDb = {
     creado_en: Generated<Date>;
     actualizado_en: Generated<Date>;
     version: Generated<number>;
+    /** Las sillas (1 a 40); nula = sin cargar (0128). */
+    sillas: number | null;
   };
   mesa_celda: {
     empresa_id: string;
@@ -42,6 +44,11 @@ export type SalonDb = {
     unida_por: string;
     unida_en: Date;
     creado_en: Generated<Date>;
+    /** Lo que se sumó y lo que quedó al unir (0128); cero = sin dato; nulas en las uniones anteriores. */
+    sillas_sumadas: number | null;
+    comensales_sumados: number | null;
+    sillas_resultantes: number | null;
+    comensales_resultantes: number | null;
   };
   linea_unida: {
     empresa_id: string;
@@ -69,6 +76,23 @@ export type SalonDb = {
     cuenta_id: string;
     creado_en: Generated<Date>;
   };
+  ocupacion_de_mesa: {
+    empresa_id: string;
+    cuenta_id: string;
+    sucursal_id: string;
+    mesa_id: string;
+    comensales: number;
+    sillas: number | null;
+    /** Generada: más comensales que sillas. */
+    excede: Generated<boolean>;
+    registrada_por: string;
+    registrada_en: Date;
+    actualizada_por: string;
+    actualizada_en: Date;
+    creado_en: Generated<Date>;
+    actualizado_en: Generated<Date>;
+    version: Generated<number>;
+  };
 };
 
 /** Tablas y columnas del módulo, en el orden de la base; un test las compara con el catálogo. */
@@ -88,6 +112,7 @@ export const COLUMNAS_DE_SALON = {
     "creado_en",
     "actualizado_en",
     "version",
+    "sillas",
   ],
   mesa_celda: ["empresa_id", "sucursal_id", "mesa_id", "columna", "fila", "activa", "creado_en"],
   union_de_mesas: [
@@ -102,6 +127,10 @@ export const COLUMNAS_DE_SALON = {
     "unida_por",
     "unida_en",
     "creado_en",
+    "sillas_sumadas",
+    "comensales_sumados",
+    "sillas_resultantes",
+    "comensales_resultantes",
   ],
   linea_unida: ["empresa_id", "linea_id", "union_id", "mesa_origen_id", "creado_en"],
   division_de_cuenta: [
@@ -117,4 +146,20 @@ export const COLUMNAS_DE_SALON = {
     "creado_en",
   ],
   parte_de_division: ["empresa_id", "division_id", "numero", "cuenta_id", "creado_en"],
+  ocupacion_de_mesa: [
+    "empresa_id",
+    "cuenta_id",
+    "sucursal_id",
+    "mesa_id",
+    "comensales",
+    "sillas",
+    "excede",
+    "registrada_por",
+    "registrada_en",
+    "actualizada_por",
+    "actualizada_en",
+    "creado_en",
+    "actualizado_en",
+    "version",
+  ],
 } as const;

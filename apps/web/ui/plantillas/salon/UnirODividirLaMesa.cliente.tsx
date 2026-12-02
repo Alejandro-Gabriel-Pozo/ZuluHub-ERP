@@ -6,6 +6,7 @@ import { DividirLaMesa } from "./DividirLaMesa.cliente";
 import type { MesaArmada, MesaParaUnir, TextosDeLaMesa } from "./modelo-de-la-mesa";
 import type { TextosDeDividir } from "./textos-de-dividir";
 import { UnirLaMesa } from "./UnirLaMesa.cliente";
+import type { CapacidadDeLaMesa } from "./modelo-de-la-capacidad";
 
 export type PropsDeUnirODividirLaMesa = Readonly<{
   mesa: MesaArmada;
@@ -15,6 +16,8 @@ export type PropsDeUnirODividirLaMesa = Readonly<{
   puede: Readonly<{ unir: boolean; dividir: boolean }>;
   /** Las mesas a las que se puede unir esta; `null` si no se pudieron leer: no se ofrece unir. */
   mesasParaUnir: readonly MesaParaUnir[] | null;
+  /** Sillas y comensales de esta mesa y de las demás, para proponer la suma al unir. */
+  capacidad: CapacidadDeLaMesa;
   ocupado: boolean;
   error: ErrorPublico | null;
   acciones: Pick<AccionesDelServidorDeLaMesa, "unir" | "dividir">;
@@ -31,6 +34,7 @@ export function UnirODividirLaMesa({
   textosDeDividir,
   puede,
   mesasParaUnir,
+  capacidad,
   ocupado,
   error,
   acciones,
@@ -50,6 +54,7 @@ export function UnirODividirLaMesa({
           cuentaId={mesa.cuentaId}
           total={mesa.totalACobrar}
           candidatas={mesasParaUnir}
+          capacidad={capacidad}
           textos={textos}
           ocupado={ocupado}
           error={error}

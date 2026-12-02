@@ -2,6 +2,7 @@ import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { ClaveDeTexto } from "../../src/capacidades/vocabulario/catalogo";
 import { describe, expect, it, vi } from "vitest";
+import type * as SucursalElegida from "../../apps/web/servidor/sucursal-elegida";
 
 /// <reference path="../../apps/web/ui/css-modules.d.ts" />
 
@@ -11,6 +12,15 @@ import { describe, expect, it, vi } from "vitest";
  * Solo se simula lo externo: la sesión, la puerta y la empresa.
  */
 vi.mock("server-only", () => ({}));
+// La sucursal de la barra (dueño, 02/12/2026) sale de otra consulta: cada prueba dice qué sucursales hay (por defecto, ninguna que mostrar).
+type RespuestaDeSucursales = { ok: boolean; dato?: unknown };
+const sucursales = vi.hoisted((): { respuesta: RespuestaDeSucursales } => ({
+  respuesta: { ok: true, dato: { elegibles: [], efectiva: "" } },
+}));
+vi.mock("../../apps/web/servidor/sucursal-elegida", async (importOriginal) => ({
+  ...(await importOriginal<typeof SucursalElegida>()),
+  sucursalDelPedido: () => Promise.resolve(sucursales.respuesta),
+}));
 // La barra pide los permisos de la persona (`permisosDelActor`): acá ve «Comprobantes» (el filtro se prueba en `modulos-de-la-barra.test.ts`).
 vi.mock("../../apps/web/servidor/composicion", () => ({
   web: {
@@ -96,5 +106,57 @@ describe("pantallaDeOperacion y conTitulo", () => {
       createElement("p", null, "cuerpo"),
     );
     expect(renderToStaticMarkup(arbol)).not.toContain("aria-current");
+  });
+
+  describe("la sucursal en la barra", () => {
+    const armar = async (): Promise<string> => {
+      const { pantallaDeOperacion } = await cargar();
+      const arbol = await pantallaDeOperacion({ titulo: "inicio.titulo", actual: "inicio" }, () =>
+        createElement("p", null, "cuerpo"),
+      );
+      return renderToStaticMarkup(arbol);
+    };
+    const poner = (elegibles: { id: string; nombre: string; activa: boolean }[], efectiva = "") => {
+      sucursales.respuesta = { ok: true, dato: { elegibles, efectiva } };
+    };
+    const centro = { id: "s-1", nombre: "Centro", activa: true };
+    const norte = { id: "s-2", nombre: "Norte", activa: true };
+
+    it("sin sucursales que listar no se dibuja la fila y la pantalla sale igual", async () => {
+      poner([]);
+      const marcado = await armar();
+      expect(marcado).not.toContain("Sucursal:");
+      expect(marcado).toContain("<p>cuerpo</p>");
+    });
+
+    it("con una sola es solo el nombre, sin botón para cambiar", async () => {
+      poner([centro], "s-1");
+      const marcado = await armar();
+      expect(marcado).toContain("Sucursal:");
+      expect(marcado).toContain("Centro");
+      expect(marcado).not.toContain("aria-haspopup");
+    });
+
+    it("con varias, la elegida es un botón que abre la lista", async () => {
+      poner([centro, norte], "s-2");
+      const marcado = await armar();
+      expect(marcado).toContain("Sucursal:");
+      expect(marcado).toContain("Norte");
+      expect(marcado).toContain('aria-haspopup="dialog"');
+    });
+
+    it("con varias y ninguna elegida pide elegir, nunca dice «todas»", async () => {
+      poner([centro, norte], "");
+      const marcado = await armar();
+      expect(marcado).toContain("Elegí una sucursal");
+      expect(marcado.toLowerCase()).not.toContain("todas");
+    });
+
+    it("si la consulta falla, no hay fila y la pantalla sale igual (todo nace cerrado)", async () => {
+      sucursales.respuesta = { ok: false };
+      const marcado = await armar();
+      expect(marcado).not.toContain("Sucursal:");
+      expect(marcado).toContain("<p>cuerpo</p>");
+    });
   });
 });

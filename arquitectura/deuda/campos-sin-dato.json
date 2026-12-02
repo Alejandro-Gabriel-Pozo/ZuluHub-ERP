@@ -84,11 +84,6 @@
     "crudos": 3,
     "dinamicos": 0
   },
-  "apps/web/ui/patrones/SelectorDeSucursal.cliente.tsx": {
-    "pendientes": 1,
-    "crudos": 0,
-    "dinamicos": 0
-  },
   "apps/web/ui/patrones/Superposicion.test.tsx": {
     "pendientes": 1,
     "crudos": 0,

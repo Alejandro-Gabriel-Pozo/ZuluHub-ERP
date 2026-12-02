@@ -27,6 +27,9 @@ export function unirLasMesas(
       lineasMovidas: number;
       totalDestino: { moneda: string; monto: string };
       yaExistia: boolean;
+      comensales: number | null;
+      sillas: number | null;
+      excedeLasSillas: boolean;
     }>
   >
 > {
@@ -41,6 +44,9 @@ export function unirLasMesas(
       lineasMovidas: s.lineasMovidas,
       totalDestino: { moneda: s.totalDestino.moneda, monto: s.totalDestino.monto },
       yaExistia: s.yaExistia,
+      comensales: s.comensales,
+      sillas: s.sillas,
+      excedeLasSillas: s.excedeLasSillas,
     }),
   );
 }

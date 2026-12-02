@@ -1842,11 +1842,11 @@ describe("facturación F6: las consultas del facturador (spec H7 facturación §
 
   // Tope propio (estabilidad bajo carga, 23/11/2026): corre dependency-cruiser varias veces; 0,5 s medido solo y más de 5 s con la máquina cargada.
   it(
-    "una consulta de salón importa el estado de la mesa y una de comandas, el papel y el estado del trabajo; ningún otro archivo del dominio ni los de otro módulo",
+    "una consulta de salón importa el estado de la mesa y la capacidad, y una de comandas, el papel y el estado del trabajo; ningún otro archivo del dominio ni los de otro módulo",
     { timeout: 30_000 },
     async () => {
       const casos: Record<string, readonly string[]> = {
-        salon: ["estado-de-mesa"],
+        salon: ["estado-de-mesa", "capacidad"],
         comandas: ["documento", "impresion"],
       };
       for (const [modulo, permitidos] of Object.entries(casos)) {
@@ -1867,6 +1867,7 @@ describe("facturación F6: las consultas del facturador (spec H7 facturación §
         ["salon", "mesa"],
         ["salon", "division"],
         ["salon", "estado-de-mesa-de-otra-cosa"],
+        ["salon", "capacidad-de-otra-cosa"],
         ["comandas", "envio"],
         ["comandas", "huella"],
         ["comandas", "documento-de-otra-cosa"],
