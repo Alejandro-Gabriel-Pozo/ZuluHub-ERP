@@ -35,7 +35,12 @@ export type OpcionConRecargo = Readonly<{
   descripcion?: string;
 }>;
 
-export type GrupoConRecargos = Readonly<{ titulo: string; opciones: readonly OpcionConRecargo[] }>;
+export type GrupoConRecargos = Readonly<{
+  titulo: string;
+  /** El comerciante puso el grupo en la guía de la carta (0127); ausente = no. Solo lo mira la guía: no cambia nada del precio. */
+  enGuia?: boolean;
+  opciones: readonly OpcionConRecargo[];
+}>;
 
 export type ProductoParaPrecios = Readonly<{
   /** Precio base con IVA, texto decimal. */

@@ -29,6 +29,7 @@ import {
   armarEditarFichaDeOpcion,
   armarVincularFichaDeOpcion,
 } from "./fichas-de-opcion";
+import { armarMarcarGrupoEnLaGuia } from "./grupo-en-la-guia";
 import { armarDeclararCuentaDeImagen } from "./declarar-cuenta-de-imagen";
 import { armarGuardarCartaPublica } from "./guardar-carta-publica";
 import { armarRetirarCuentaDeImagen } from "./retirar-cuenta-de-imagen";
@@ -63,6 +64,7 @@ export function crearCasosDeUsoDeCatalogo(dependencias: DependenciasDeCatalogo) 
     crearFichaDeOpcion: armarCrearFichaDeOpcion(dependencias),
     editarFichaDeOpcion: armarEditarFichaDeOpcion(dependencias),
     vincularFichaDeOpcion: armarVincularFichaDeOpcion(dependencias),
+    marcarGrupoEnLaGuia: armarMarcarGrupoEnLaGuia(dependencias),
     crearPresentacion: armarCrearPresentacion(dependencias),
     editarPresentacion: armarEditarPresentacion(dependencias),
     crearSeccionDeCarta: armarCrearSeccionDeCarta(dependencias),

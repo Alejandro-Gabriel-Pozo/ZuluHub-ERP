@@ -633,3 +633,51 @@ describe("la descripción de la opción (ficha, 0126)", () => {
     expect(Object.keys(opciones[1] ?? {})).not.toContain("descripcion");
   });
 });
+
+describe("la marca «aparece en la guía» del grupo (0127)", () => {
+  const grupo = (titulo: string, extra: Partial<GrupoLeido> = {}): GrupoLeido => ({
+    titulo,
+    clase: "INCLUIDA",
+    esObligatorio: true,
+    opciones: [{ nombre: "Rosa", recargoDeLaVersion: "0", precio: null }],
+    ...extra,
+  });
+  const de = (grupos: GrupoLeido[]) =>
+    armarVidrieraPublicada(
+      ensayo({
+        productos: [
+          producto("p-tallarines", "Tallarines", "platos", {
+            precioBase: empresa("8000"),
+            grupos,
+          }),
+        ],
+      }),
+      deLaMarca(MARCA),
+    )
+      ?.secciones.flatMap((s) => s.productos)
+      .find((p) => p.nombre === "Tallarines");
+
+  it("un grupo marcado viaja con `enGuia: true`, en las obligatorias y en las adicionales", () => {
+    const p = de([
+      grupo("Salsa", { apareceEnLaGuia: true }),
+      grupo("Extras", { clase: "ADICIONAL", esObligatorio: false, apareceEnLaGuia: true }),
+    ]);
+    expect(p?.obligatorios[0]?.enGuia).toBe(true);
+    expect(p?.adicionales[0]?.enGuia).toBe(true);
+  });
+
+  it("un grupo sin marca (ausente o false) sale como antes: sin la clave `enGuia`", () => {
+    const p = de([grupo("Salsa"), grupo("Guarnición", { apareceEnLaGuia: false })]);
+    expect(Object.keys(p?.obligatorios[0] ?? {})).not.toContain("enGuia");
+    expect(Object.keys(p?.obligatorios[1] ?? {})).not.toContain("enGuia");
+  });
+
+  it("la marca no cambia nada del precio ni de las opciones del grupo", () => {
+    const marcado = de([grupo("Salsa", { apareceEnLaGuia: true })]);
+    const sinMarcar = de([grupo("Salsa")]);
+    expect({ ...marcado?.obligatorios[0], enGuia: undefined }).toEqual({
+      ...sinMarcar?.obligatorios[0],
+      enGuia: undefined,
+    });
+  });
+});

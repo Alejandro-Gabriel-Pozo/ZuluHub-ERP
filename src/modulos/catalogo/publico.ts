@@ -84,6 +84,10 @@ export type {
   SalidaDeVincularFichaDeOpcion,
 } from "./casos-de-uso/fichas-de-opcion";
 export type {
+  EntradaDeMarcarGrupoEnLaGuia,
+  SalidaDeMarcarGrupoEnLaGuia,
+} from "./casos-de-uso/grupo-en-la-guia";
+export type {
   EntradaDeCrearSeccion,
   EntradaDeEditarSeccion,
   SalidaDeCrearSeccion,

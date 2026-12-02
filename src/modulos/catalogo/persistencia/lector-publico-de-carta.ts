@@ -229,7 +229,14 @@ export function crearLecturaPublicaDeCartas(db: {
           ? []
           : await k
               .selectFrom("grupo_de_elecciones")
-              .select(["id", "producto_id", "clase", "nombre", "es_obligatorio"])
+              .select([
+                "id",
+                "producto_id",
+                "clase",
+                "nombre",
+                "es_obligatorio",
+                "aparece_en_la_guia",
+              ])
               .where("empresa_id", "=", empresa)
               .where("producto_id", "in", ids)
               .orderBy("producto_id")
@@ -305,7 +312,13 @@ export function crearLecturaPublicaDeCartas(db: {
               precio: clase === "INCLUIDA" ? null : await precioDe(p.id, o.id),
             });
           }
-          grupos.push({ titulo: g.nombre, clase, esObligatorio: g.es_obligatorio, opciones });
+          grupos.push({
+            titulo: g.nombre,
+            clase,
+            esObligatorio: g.es_obligatorio,
+            apareceEnLaGuia: g.aparece_en_la_guia,
+            opciones,
+          });
         }
         const conTamanos = grupos.some((g) => g.clase === "VARIANTE");
         productos.push({

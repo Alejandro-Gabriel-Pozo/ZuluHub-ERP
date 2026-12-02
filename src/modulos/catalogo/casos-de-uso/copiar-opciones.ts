@@ -100,6 +100,7 @@ export function armarCopiarOpciones(dependencias: DependenciasDeCatalogo) {
           origen.id,
         );
         let gruposCopiados = 0;
+        let gruposEnLaGuia = 0;
         let opcionesCopiadas = 0;
         let preciosCopiados = 0;
         for (const { grupo, opciones: activas } of gruposACopiar) {
@@ -111,10 +112,13 @@ export function armarCopiarOpciones(dependencias: DependenciasDeCatalogo) {
             esObligatorio: grupo.esObligatorio,
             admiteVarias: grupo.admiteVarias,
             seMuestraEnCarta: grupo.seMuestraEnCarta,
+            // Lo que la copia lleva de la guía es la MARCA del grupo (0127): quien copia un plato con su guarnición en la guía no tiene que volver a marcarla.
+            ...(grupo.apareceEnLaGuia === true ? { apareceEnLaGuia: true } : {}),
             orden: grupo.orden,
             activo: true,
           });
           gruposCopiados += 1;
+          if (grupo.apareceEnLaGuia === true) gruposEnLaGuia += 1;
           for (const o of activas) {
             const nombreClave = claveDeNombre(o.nombre);
             const ficha = fichasDelOrigen.get(o.id);
@@ -202,6 +206,7 @@ export function armarCopiarOpciones(dependencias: DependenciasDeCatalogo) {
             origenId: origen.id,
             copiaId,
             gruposCopiados,
+            gruposEnLaGuia,
             opcionesCopiadas,
             preciosCopiados,
           },

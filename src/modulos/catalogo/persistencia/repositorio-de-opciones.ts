@@ -8,10 +8,10 @@ import type {
   ProductoId,
   VersionDeOpcionId,
 } from "../dominio/identificadores";
-import type { LineaDeConsumo } from "../dominio/modelo";
+import type { ClaseDeGrupo, LineaDeConsumo } from "../dominio/modelo";
 import type { GrupoValido, OpcionValida } from "../dominio/opciones";
 import type { CatalogoDb } from "./esquema";
-import { aGrupo, aOpcion, FORMA_DE_UUID, type FilaDeOpcionVigente } from "./filas";
+import { aGrupo, aOpcion, claseDeGrupo, FORMA_DE_UUID, type FilaDeOpcionVigente } from "./filas";
 
 export type CopiaRegistrada = Readonly<{
   id: CopiaDeOpcionesId;
@@ -30,6 +30,14 @@ export type NuevaVersion = Readonly<{
   creadaEn: Date;
 }>;
 
+/** El grupo con lo que hace falta para marcarlo o sacarlo de la guía de la carta (0127). */
+export type GrupoEnLaGuia = Readonly<{
+  id: GrupoDeEleccionesId;
+  clase: ClaseDeGrupo;
+  activo: boolean;
+  apareceEnLaGuia: boolean;
+}>;
+
 export interface RepositorioDeOpciones {
   /** Todos los grupos del producto (activos o no) con sus opciones y la versión vigente de cada una, en orden. */
   gruposDelProducto(empresa: EmpresaId, producto: string): Promise<GrupoConOpciones[]>;
@@ -42,8 +50,21 @@ export interface RepositorioDeOpciones {
   insertarGrupo(
     empresa: EmpresaId,
     producto: ProductoId,
-    grupo: Omit<GrupoValido, "id" | "opciones"> & Readonly<{ id?: string }>,
+    grupo: Omit<GrupoValido, "id" | "opciones"> &
+      Readonly<{ id?: string; apareceEnLaGuia?: boolean }>,
   ): Promise<string>;
+  /** El grupo del producto, tomado `FOR UPDATE` (dos marcas a la vez se ponen en fila); `null` si no existe o es de otro producto o empresa. */
+  grupoEnLaGuia(
+    empresa: EmpresaId,
+    producto: ProductoId,
+    grupo: string,
+  ): Promise<GrupoEnLaGuia | null>;
+  /** Pone o saca la marca de la guía; devuelve `false` si el grupo no existe. La versión del grupo sube sola (disparador). */
+  marcarGrupoEnLaGuia(
+    empresa: EmpresaId,
+    grupo: GrupoDeEleccionesId,
+    valor: boolean,
+  ): Promise<boolean>;
   /** Lo que se puede cambiar de un grupo ya creado (la clase y el producto no cambian). */
   actualizarGrupo(empresa: EmpresaId, grupo: GrupoValido): Promise<void>;
   /** Desactiva un grupo (lo que el conjunto final ya no nombra); nada se borra. */
@@ -141,12 +162,43 @@ export function crearRepositorioDeOpciones(db: Kysely<CatalogoDb>): RepositorioD
           es_obligatorio: g.esObligatorio,
           admite_varias: g.admiteVarias,
           se_muestra_en_carta: g.seMuestraEnCarta,
+          ...(g.apareceEnLaGuia === undefined ? {} : { aparece_en_la_guia: g.apareceEnLaGuia }),
           orden: g.orden,
           activo: g.activo,
         })
         .returning("id")
         .executeTakeFirstOrThrow();
       return fila.id;
+    },
+
+    async grupoEnLaGuia(empresa, producto, grupo) {
+      if (!FORMA_DE_UUID.test(grupo) || !FORMA_DE_UUID.test(producto)) return null;
+      const fila = await db
+        .selectFrom("grupo_de_elecciones")
+        .select(["id", "clase", "activo", "aparece_en_la_guia"])
+        .where("empresa_id", "=", empresa)
+        .where("producto_id", "=", producto)
+        .where("id", "=", grupo)
+        .forUpdate()
+        .executeTakeFirst();
+      return fila === undefined
+        ? null
+        : {
+            id: fila.id as GrupoDeEleccionesId,
+            clase: claseDeGrupo(fila.clase),
+            activo: fila.activo,
+            apareceEnLaGuia: fila.aparece_en_la_guia,
+          };
+    },
+
+    async marcarGrupoEnLaGuia(empresa, grupo, valor) {
+      const r = await db
+        .updateTable("grupo_de_elecciones")
+        .set({ aparece_en_la_guia: valor })
+        .where("empresa_id", "=", empresa)
+        .where("id", "=", grupo)
+        .executeTakeFirst();
+      return Number(r.numUpdatedRows) > 0;
     },
 
     async desactivarGrupo(empresa, id) {

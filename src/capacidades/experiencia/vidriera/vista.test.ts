@@ -726,7 +726,10 @@ describe("armarVistaDeVidriera: el modelo efectivo (L1 del Libro)", () => {
 describe("la descripción de la opción y la guía llegan de la lectura", () => {
   const base = publicada(CAFETERIA);
   const uno = base.secciones[0]!.productos[0]!;
-  const armar = (opciones: { nombre: string; recargo: string; descripcion?: string }[]) =>
+  const armar = (
+    opciones: { nombre: string; recargo: string; descripcion?: string }[],
+    enGuia = false,
+  ) =>
     armarVistaDeVidriera(
       {
         ...base,
@@ -735,7 +738,11 @@ describe("la descripción de la opción y la guía llegan de la lectura", () => 
             id: "a",
             nombre: "A",
             productos: [
-              { ...uno, obligatorios: [{ titulo: "Salsas", opciones }], adicionales: [] },
+              {
+                ...uno,
+                obligatorios: [{ titulo: "Salsas", ...(enGuia ? { enGuia } : {}), opciones }],
+                adicionales: [],
+              },
             ],
           },
         ],
@@ -754,10 +761,12 @@ describe("la descripción de la opción y la guía llegan de la lectura", () => 
     ]);
   });
 
-  it("la guía sale armada de las opciones con descripción; sin ninguna, vacía", () => {
-    expect(armar([{ nombre: "Rosa", recargo: "0", descripcion: "Tomate y crema" }]).guia).toEqual({
+  it("la guía sale armada de los grupos marcados con opciones con descripción; sin marca o sin descripción, vacía", () => {
+    const rosa = { nombre: "Rosa", recargo: "0", descripcion: "Tomate y crema" };
+    expect(armar([rosa], true).guia).toEqual({
       grupos: [{ titulo: "Salsas", opciones: [{ nombre: "Rosa", descripcion: "Tomate y crema" }] }],
     });
-    expect(armar([{ nombre: "Rosa", recargo: "0" }]).guia).toEqual({ grupos: [] });
+    expect(armar([rosa]).guia).toEqual({ grupos: [] });
+    expect(armar([{ nombre: "Rosa", recargo: "0" }], true).guia).toEqual({ grupos: [] });
   });
 });

@@ -182,7 +182,10 @@ describe("la guía de opciones", () => {
     await abrir();
     await abrirLaGuiaDesdeLaTarjeta();
     const guia = guiaEnPantalla() as HTMLElement;
-    expect(guia.querySelector("h2")?.textContent).toBe("Conocé nuestras opciones");
+    expect(guia.querySelector("h2")?.textContent).toBe("Guía de la carta");
+    expect(guia.querySelector("h2 + p")?.textContent).toBe(
+      "Salsas, guarniciones, aderezos y otras preparaciones",
+    );
     await vi.waitFor(() => {
       expect(document.activeElement).toBe(guia.querySelector("h2"));
     });
@@ -240,11 +243,11 @@ describe("la guía de opciones", () => {
     });
     const filas = [...raiz().querySelectorAll('[data-pagina="indice"] ol li')];
     expect(filas).toHaveLength(7);
-    expect(filas[6]?.textContent).toContain("Conocé nuestras opciones");
+    expect(filas[6]?.textContent).toContain("Guía de la carta");
     expect(filas[6]?.textContent).not.toMatch(/\d/);
     // El contador no cambia: la guía no es una página del carrusel.
     expect(document.querySelector('[role="status"]')?.textContent).toBe("2 / 8");
-    await userEvent.click(page.getByRole("link", { name: "Conocé nuestras opciones" }));
+    await userEvent.click(page.getByRole("link", { name: "Guía de la carta" }));
     await vi.waitFor(() => {
       expect(guiaEnPantalla()).not.toBeNull();
     });
@@ -253,9 +256,7 @@ describe("la guía de opciones", () => {
       expect(guiaEnPantalla()).toBeNull();
     });
     expect(paginaActual()).toBe("indice");
-    expect((document.activeElement as HTMLElement).textContent).toContain(
-      "Conocé nuestras opciones",
-    );
+    expect((document.activeElement as HTMLElement).textContent).toContain("Guía de la carta");
   });
 
   it("sin guía el índice queda exactamente como antes: ninguna fila de más", async () => {
@@ -266,14 +267,14 @@ describe("la guía de opciones", () => {
       expect(paginaActual()).toBe("indice");
     });
     expect(raiz().querySelectorAll('[data-pagina="indice"] ol li')).toHaveLength(6);
-    expect(page.getByText("Conocé nuestras opciones").elements()).toHaveLength(0);
+    expect(page.getByText("Guía de la carta").elements()).toHaveLength(0);
   });
 
   it("con la guía abierta las flechas del teclado no pasan de página del Libro que quedó debajo, y lo de abajo es inerte", async () => {
     entorno();
     await abrir();
     await userEvent.click(page.getByRole("button", { name: "Siguiente" }));
-    await userEvent.click(page.getByRole("link", { name: "Conocé nuestras opciones" }));
+    await userEvent.click(page.getByRole("link", { name: "Guía de la carta" }));
     await vi.waitFor(() => {
       expect(guiaEnPantalla()).not.toBeNull();
     });
@@ -331,7 +332,7 @@ describe.each(PANTALLAS)("tarjeta y guía en %i × %i", (ancho, alto) => {
   it("la guía no desborda hacia los costados, se recorre entera con riel y degradé, y «Volver» mide 44 px o más", async () => {
     await preparar(GUIA_LARGA);
     await userEvent.click(page.getByRole("button", { name: "Siguiente" }));
-    await userEvent.click(page.getByRole("link", { name: "Conocé nuestras opciones" }));
+    await userEvent.click(page.getByRole("link", { name: "Guía de la carta" }));
     await vi.waitFor(() => {
       expect(guiaEnPantalla()).not.toBeNull();
     });
@@ -366,7 +367,7 @@ describe.each(PANTALLAS)("tarjeta y guía en %i × %i", (ancho, alto) => {
   it("la guía sin violaciones de axe y la hoja se enfoca con el teclado", async () => {
     await preparar();
     await userEvent.click(page.getByRole("button", { name: "Siguiente" }));
-    await userEvent.click(page.getByRole("link", { name: "Conocé nuestras opciones" }));
+    await userEvent.click(page.getByRole("link", { name: "Guía de la carta" }));
     await vi.waitFor(() => {
       expect(guiaEnPantalla()).not.toBeNull();
     });
@@ -385,7 +386,7 @@ describe.each(PANTALLAS)("tarjeta y guía en %i × %i", (ancho, alto) => {
       expect(paginaActual()).toBe("indice");
     });
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
-    const fila = page.getByRole("link", { name: "Conocé nuestras opciones" }).element();
+    const fila = page.getByRole("link", { name: "Guía de la carta" }).element();
     expect(fila.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
     expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
   });
