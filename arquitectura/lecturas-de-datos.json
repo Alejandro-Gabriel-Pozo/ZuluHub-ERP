@@ -115,6 +115,7 @@
   "test/arquitectura/nombre-del-producto.test.ts": [
     ".github/workflows/ajustar-perillas-de-cliente.yml",
     ".github/workflows/alta-de-cliente.yml",
+    ".github/workflows/cargar-carta-de-cliente.yml",
     ".github/workflows/cargar-entorno-consola.yml",
     ".github/workflows/cargar-entorno.yml",
     ".github/workflows/codeql.yml",
@@ -190,6 +191,9 @@
     ".github/workflows/migrar.yml",
     ".github/workflows/reemitir-invitacion-de-cliente.yml"
   ],
+  "test/arquitectura/workflow-cargar-carta-de-cliente.test.ts": [
+    ".github/workflows/cargar-carta-de-cliente.yml"
+  ],
   "test/arquitectura/workflow-cargar-entorno-consola.test.ts": [
     ".github/workflows/cargar-entorno-consola.yml"
   ],
@@ -205,6 +209,7 @@
   "test/arquitectura/workflows-y-neon.test.ts": [
     ".github/workflows/ajustar-perillas-de-cliente.yml",
     ".github/workflows/alta-de-cliente.yml",
+    ".github/workflows/cargar-carta-de-cliente.yml",
     ".github/workflows/cargar-entorno-consola.yml",
     ".github/workflows/cargar-entorno.yml",
     ".github/workflows/codeql.yml",
