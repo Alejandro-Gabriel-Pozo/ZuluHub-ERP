@@ -78,6 +78,8 @@ function ensayo(cambios: Partial<CartaLeida> = {}): CartaLeida {
       cara: null,
       colorPropio: null,
       logo: null,
+      portada: null,
+      redes: { instagram: null, whatsapp: null, ubicacion: null, facebook: null },
     },
     colorDeLaEmpresa: null,
     cuentasDeImagen: [],
@@ -188,6 +190,7 @@ describe("L-1: lo que sale y en qué orden", () => {
       colorPropio: "#112233",
       colorDeLaEmpresa: "#445566",
       logo,
+      portada: null,
     });
     expect(armarVidrieraPublicada(ensayo(), deLaMarca(MARCA))?.identidad).toEqual({
       modelo: "LISTA",
@@ -195,6 +198,41 @@ describe("L-1: lo que sale y en qué orden", () => {
       colorPropio: null,
       colorDeLaEmpresa: null,
       logo: null,
+      portada: null,
+    });
+  });
+
+  it("la portada y las redes (DEC-CAT-018 y 019) salen tal cual; una portada de una cuenta que la empresa NO declaró (o retiró) no se muestra, como el logo", () => {
+    const portada = {
+      proveedor: "CLOUDINARY",
+      cuenta: "mi-cafe",
+      idPublico: "carta/portada",
+      version: "1712345679",
+      extension: "jpg",
+    } as const;
+    const redes = {
+      instagram: "https://www.instagram.com/mi.cafe",
+      whatsapp: "542991234567",
+      ubicacion: null,
+      facebook: null,
+    };
+    const con = (cuentas: readonly string[]) =>
+      armarVidrieraPublicada(
+        ensayo({ carta: { ...ensayo().carta, portada, redes }, cuentasDeImagen: cuentas }),
+        deLaMarca(MARCA),
+      );
+    expect(con(["mi-cafe"])?.identidad.portada).toEqual(portada);
+    expect(con(["mi-cafe"])?.redes).toEqual(redes);
+    // Cuenta no declarada o retirada: sin portada (ni se muestra ni se trae); las redes no dependen de la cuenta.
+    expect(con([])?.identidad.portada).toBeNull();
+    expect(con(["otra-cuenta"])?.identidad.portada).toBeNull();
+    expect(con([])?.redes).toEqual(redes);
+    // Sin nada cargado: sin portada y sin redes.
+    expect(armarVidrieraPublicada(ensayo(), deLaMarca(MARCA))?.redes).toEqual({
+      instagram: null,
+      whatsapp: null,
+      ubicacion: null,
+      facebook: null,
     });
   });
 

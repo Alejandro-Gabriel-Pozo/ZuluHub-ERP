@@ -14,6 +14,8 @@ import {
 } from "../../../capacidades/experiencia/vidriera/modelos";
 import { CATALOGO_DE_PERILLAS } from "../../../capacidades/planes/perillas";
 import { COLOR_RRGGBB } from "../../../primitivas/color/contraste";
+import { nombreDeDireccionDesdeTexto } from "../../../primitivas/texto/nombre-de-direccion-de-carta";
+import { redDeCartaDesdeTexto, type RedDeCarta } from "../../../primitivas/texto/redes-de-carta";
 import { exigirAcciones } from "../../../capacidades/permisos/exigir";
 import type { ClaveAccion } from "../../../capacidades/modulos/catalogo";
 import { exigirPerilla } from "../../../capacidades/planes/derechos";
@@ -27,8 +29,7 @@ import {
   nombreDeCartaDesdeTexto,
   rubroDeCartaDesdeTexto,
 } from "../../../primitivas/texto/datos-de-carta-publica";
-import type { MotivoDeTextoInvalido } from "../../../primitivas/texto/texto-de-una-linea";
-import type { CartaPublica, EstadoDeCarta } from "../dominio/carta-publica";
+import type { CartaPublica, EstadoDeCarta, RedesDeCarta } from "../dominio/carta-publica";
 import { cartaPublicaId, esUuid } from "../dominio/identificadores";
 import { autorizar, exigirAlcanceTotal, exigirSucursalAbierta, traducir } from "./comun";
 import { exigirCuentaDelLogo, mismoLogo } from "./cuenta-del-logo";
@@ -58,6 +59,13 @@ export type EntradaDeGuardarCartaPublica = Readonly<{
   cara?: string | null;
   colorPropio?: string | null;
   logo?: PartesDeDireccion | null;
+  /**
+   * Cómo termina la dirección elegida (DEC-CAT-017), la portada del Libro (DEC-CAT-018, en PARTES como el logo) y los enlaces de las redes (DEC-CAT-019; WhatsApp, sólo el número). Como el rubro: ausente o
+   * vacío es «sin eso» (`null`); si trae algo tiene que tener la forma exacta de su primitiva. Quien quiere CONSERVAR lo vigente lo manda (la capa web lo hace).
+   */
+  nombreDeDireccion?: string | null;
+  portada?: PartesDeDireccion | null;
+  redes?: Partial<Readonly<Record<keyof RedesDeCarta, string | null>>>;
   /** Obligatoria para CAMBIAR una carta que ya existe; repetir lo ya guardado no la pide. */
   versionEsperada?: number;
 }>;
@@ -81,16 +89,22 @@ type Datos = Readonly<{
   cara: CaraDeVidriera | null;
   colorPropio: string | null;
   logo: PartesDeDireccion | null;
+  nombreDeDireccion: string | null;
+  portada: PartesDeDireccion | null;
+  redes: RedesDeCarta;
 }>;
 
 /** Un texto o una elección opcional: ausente o en blanco es `null`. */
 const enBlanco = (v: unknown): boolean =>
   v === undefined || v === null || (typeof v === "string" && v.trim() === "");
 
-/** El logo recibido, rearmado con SOLO las cinco partes y validado con la regla única de `direccion-externa.ts`; cualquier otra cosa se rechaza. */
-function logoValido(v: unknown): R<PartesDeDireccion | null> {
+/** Una imagen recibida (el logo o la portada), rearmada con SOLO las cinco partes y validada con la regla única de `direccion-externa.ts`; cualquier otra cosa se rechaza con el error de esa imagen. */
+function imagenValida(
+  v: unknown,
+  error: "LOGO_DE_CARTA_INVALIDO" | "PORTADA_DE_CARTA_INVALIDA",
+): R<PartesDeDireccion | null> {
   if (v === undefined || v === null) return ok(null);
-  if (typeof v !== "object") return err("LOGO_DE_CARTA_INVALIDO");
+  if (typeof v !== "object") return err(error);
   const o = v as Record<string, unknown>;
   const { proveedor, cuenta, idPublico, version, extension } = o;
   if (
@@ -100,23 +114,52 @@ function logoValido(v: unknown): R<PartesDeDireccion | null> {
     typeof version !== "string" ||
     typeof extension !== "string"
   )
-    return err("LOGO_DE_CARTA_INVALIDO");
+    return err(error);
   const partes = { proveedor, cuenta, idPublico, version, extension };
   if (partes.proveedor !== "CLOUDINARY" || !sonPartesValidas(partes as PartesDeDireccion))
-    return err("LOGO_DE_CARTA_INVALIDO");
+    return err(error);
   return ok({ ...partes, proveedor: "CLOUDINARY" });
 }
 
 /** Un texto opcional: ausente o en blanco es «sin esa línea» (`null`); si trae algo tiene que ser válido. */
 function opcional(
   texto: string | null | undefined,
-  convertir: (t: string) => Resultado<string, MotivoDeTextoInvalido>,
+  convertir: (t: string) => Resultado<string, unknown>,
   error: ErrorDeCatalogo,
 ): R<string | null> {
   if (texto === undefined || texto === null || texto.trim() === "") return ok(null);
   const valido = convertir(texto);
   return valido.ok ? ok(valido.valor) : err(error);
 }
+
+const REDES: readonly (readonly [keyof RedesDeCarta, RedDeCarta])[] = [
+  ["instagram", "INSTAGRAM"],
+  ["whatsapp", "WHATSAPP"],
+  ["ubicacion", "UBICACION"],
+  ["facebook", "FACEBOOK"],
+];
+
+/** Las redes: cada una ausente o en blanco es «sin esa red»; si trae algo tiene que ser de su lista de permitidos. */
+function redesValidas(entrada: EntradaDeGuardarCartaPublica["redes"]): R<RedesDeCarta> {
+  const valores: Record<keyof RedesDeCarta, string | null> = {
+    instagram: null,
+    whatsapp: null,
+    ubicacion: null,
+    facebook: null,
+  };
+  for (const [clave, red] of REDES) {
+    const crudo = entrada?.[clave];
+    if (crudo === undefined || crudo === null || crudo.trim() === "") continue;
+    if (typeof crudo !== "string") return err("RED_DE_CARTA_INVALIDA");
+    const valida = redDeCartaDesdeTexto(red, crudo);
+    if (!valida.ok) return err("RED_DE_CARTA_INVALIDA");
+    valores[clave] = valida.valor;
+  }
+  return ok(valores);
+}
+
+const mismasRedes = (a: RedesDeCarta, b: RedesDeCarta): boolean =>
+  REDES.every(([clave]) => a[clave] === b[clave]);
 
 function validar(entrada: EntradaDeGuardarCartaPublica): R<Datos> {
   const nombre = nombreDeCartaDesdeTexto(entrada.nombre);
@@ -141,8 +184,18 @@ function validar(entrada: EntradaDeGuardarCartaPublica): R<Datos> {
   const elColor = enBlanco(entrada.colorPropio) ? null : entrada.colorPropio;
   if (elColor !== null && (typeof elColor !== "string" || !COLOR_RRGGBB.test(elColor)))
     return err("COLOR_DE_CARTA_INVALIDO");
-  const elLogo = logoValido(entrada.logo);
+  const elLogo = imagenValida(entrada.logo, "LOGO_DE_CARTA_INVALIDO");
   if (!elLogo.ok) return elLogo;
+  const direccion = opcional(
+    entrada.nombreDeDireccion,
+    nombreDeDireccionDesdeTexto,
+    "NOMBRE_DE_DIRECCION_INVALIDO",
+  );
+  if (!direccion.ok) return direccion;
+  const laPortada = imagenValida(entrada.portada, "PORTADA_DE_CARTA_INVALIDA");
+  if (!laPortada.ok) return laPortada;
+  const lasRedes = redesValidas(entrada.redes);
+  if (!lasRedes.ok) return lasRedes;
   return ok({
     nombre: nombre.valor,
     rubro: rubro.valor,
@@ -153,6 +206,9 @@ function validar(entrada: EntradaDeGuardarCartaPublica): R<Datos> {
     cara: laCara,
     colorPropio: elColor,
     logo: elLogo.valor,
+    nombreDeDireccion: direccion.valor,
+    portada: laPortada.valor,
+    redes: lasRedes.valor,
   });
 }
 
@@ -165,7 +221,21 @@ const igual = (c: CartaPublica, d: Datos): boolean =>
   c.modelo === d.modelo &&
   c.cara === d.cara &&
   c.colorPropio === d.colorPropio &&
-  mismoLogo(c.logo, d.logo);
+  mismoLogo(c.logo, d.logo) &&
+  c.nombreDeDireccion === d.nombreDeDireccion &&
+  mismoLogo(c.portada, d.portada) &&
+  mismasRedes(c.redes, d.redes);
+
+const partesParaLaAuditoria = (p: PartesDeDireccion | null) =>
+  p === null
+    ? null
+    : {
+        proveedor: p.proveedor,
+        cuenta: p.cuenta,
+        idPublico: p.idPublico,
+        version: p.version,
+        extension: p.extension,
+      };
 
 const aDato = (c: Datos | CartaPublica) => ({
   nombre: c.nombre,
@@ -176,16 +246,10 @@ const aDato = (c: Datos | CartaPublica) => ({
   modelo: c.modelo,
   cara: c.cara,
   colorPropio: c.colorPropio,
-  logo:
-    c.logo === null
-      ? null
-      : {
-          proveedor: c.logo.proveedor,
-          cuenta: c.logo.cuenta,
-          idPublico: c.logo.idPublico,
-          version: c.logo.version,
-          extension: c.logo.extension,
-        },
+  logo: partesParaLaAuditoria(c.logo),
+  nombreDeDireccion: c.nombreDeDireccion,
+  portada: partesParaLaAuditoria(c.portada),
+  redes: { ...c.redes },
 });
 
 /**
@@ -277,6 +341,13 @@ export function armarGuardarCartaPublica(dependencias: DependenciasDeCatalogo) {
             existente.logo,
           );
           if (!cuentaDelLogo.ok) return cuentaDelLogo;
+          const cuentaDeLaPortada = await exigirCuentaDelLogo(
+            tx,
+            contexto,
+            datos.valor.portada,
+            existente.portada,
+          );
+          if (!cuentaDeLaPortada.ok) return cuentaDeLaPortada;
           const cambiaElEstado = existente.estado !== datos.valor.estado;
           if (cambiaElEstado) {
             const exige = await pedir([
@@ -334,6 +405,13 @@ export function armarGuardarCartaPublica(dependencias: DependenciasDeCatalogo) {
         }
         const cuentaDelLogo = await exigirCuentaDelLogo(tx, contexto, datos.valor.logo, null);
         if (!cuentaDelLogo.ok) return cuentaDelLogo;
+        const cuentaDeLaPortada = await exigirCuentaDelLogo(
+          tx,
+          contexto,
+          datos.valor.portada,
+          null,
+        );
+        if (!cuentaDeLaPortada.ok) return cuentaDeLaPortada;
         const codigo = codigoDeCartaDesdeTexto(dependencias.generarCodigoDeCarta());
         if (!codigo.ok) return err("CODIGO_DE_CARTA_INVALIDO");
         const insertada = await tx.cartasPublicas.insertar(empresaId, {

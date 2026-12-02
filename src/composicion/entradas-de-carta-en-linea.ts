@@ -42,6 +42,13 @@ const FORMA_DE_GUARDAR = z.object({
   paleta: z.union([z.literal(""), z.literal("otro"), z.string().regex(COLOR_RRGGBB)]).optional(),
   colorPropio: z.string().max(7).optional(),
   logo: texto.optional(),
+  // DEC-CAT-017 a 019: el nombre de la dirección, la portada (como el logo: la dirección pegada) y las cuatro redes. Ausente conserva lo vigente; vacío lo quita. Qué es válido lo decide el dominio.
+  nombreDeDireccion: texto.optional(),
+  portada: texto.optional(),
+  instagram: texto.optional(),
+  whatsapp: texto.optional(),
+  ubicacion: texto.optional(),
+  facebook: texto.optional(),
 });
 const FORMA_DE_CAMBIAR_EL_ESTADO = z.object({
   cartaId: identificador,
@@ -63,6 +70,12 @@ export type PedidoDeGuardarLaCarta = Readonly<{
   cara?: string | null;
   colorPropio?: string | null;
   logo?: PartesDeDireccion | null;
+  nombreDeDireccion?: string | null;
+  portada?: PartesDeDireccion | null;
+  /** Sólo las redes que el pedido trae (vacía = quitarla); las ausentes conservan lo vigente. */
+  redes?: Partial<
+    Readonly<Record<"instagram" | "whatsapp" | "ubicacion" | "facebook", string | null>>
+  >;
 }>;
 export type PedidoDeCambiarElEstadoDeLaCarta = z.output<typeof FORMA_DE_CAMBIAR_EL_ESTADO>;
 
@@ -82,28 +95,57 @@ function colorElegido(paleta: string, colorPropio: string | undefined): Pedido<s
     : err("PEDIDO_INVALIDO");
 }
 
+/** Una imagen pegada (el logo o la portada): ausente conserva (`undefined`), vacía la quita (`null`), y si trae algo se lee con `leerDireccionPegada` y viaja en PARTES, nunca como dirección. */
+function imagenPegada(pegada: string | undefined): Pedido<PartesDeDireccion | null | undefined> {
+  if (pegada === undefined) return ok(undefined);
+  if (pegada.trim() === "") return ok(null);
+  const leida = leerDireccionPegada(pegada);
+  return leida.ok ? ok(leida.valor.partes) : err("PEDIDO_INVALIDO");
+}
+
 /** El pedido, o `"PEDIDO_INVALIDO"` si no tiene la forma pedida (sin decir cuál campo ni el valor recibido). */
 export function leerElPedidoDeGuardarLaCarta(crudo: unknown): Pedido<PedidoDeGuardarLaCarta> {
   const forma = leido(FORMA_DE_GUARDAR, crudo);
   if (!forma.ok) return forma;
-  const { cara, paleta, colorPropio, logo, modelo, mensaje, ...base } = forma.valor;
+  const {
+    cara,
+    paleta,
+    colorPropio,
+    logo,
+    modelo,
+    mensaje,
+    nombreDeDireccion,
+    portada,
+    instagram,
+    whatsapp,
+    ubicacion,
+    facebook,
+    ...base
+  } = forma.valor;
   const color = paleta === undefined ? ok(undefined) : colorElegido(paleta, colorPropio);
   if (!color.ok) return color;
-  let elLogo: PartesDeDireccion | null | undefined;
-  if (logo === undefined) elLogo = undefined;
-  else if (logo.trim() === "") elLogo = null;
-  else {
-    const leida = leerDireccionPegada(logo);
-    if (!leida.ok) return err("PEDIDO_INVALIDO");
-    elLogo = leida.valor.partes;
-  }
+  const elLogo = imagenPegada(logo);
+  if (!elLogo.ok) return elLogo;
+  const laPortada = imagenPegada(portada);
+  if (!laPortada.ok) return laPortada;
+  const redes = {
+    ...(instagram === undefined ? {} : { instagram: instagram.trim() === "" ? null : instagram }),
+    ...(whatsapp === undefined ? {} : { whatsapp: whatsapp.trim() === "" ? null : whatsapp }),
+    ...(ubicacion === undefined ? {} : { ubicacion: ubicacion.trim() === "" ? null : ubicacion }),
+    ...(facebook === undefined ? {} : { facebook: facebook.trim() === "" ? null : facebook }),
+  };
   return ok({
     ...base,
     ...(modelo === undefined ? {} : { modelo }),
     ...(mensaje === undefined ? {} : { mensaje }),
     ...(cara === undefined ? {} : { cara: cara === "" ? null : cara }),
     ...(color.valor === undefined ? {} : { colorPropio: color.valor }),
-    ...(elLogo === undefined ? {} : { logo: elLogo }),
+    ...(elLogo.valor === undefined ? {} : { logo: elLogo.valor }),
+    ...(nombreDeDireccion === undefined
+      ? {}
+      : { nombreDeDireccion: nombreDeDireccion.trim() === "" ? null : nombreDeDireccion }),
+    ...(laPortada.valor === undefined ? {} : { portada: laPortada.valor }),
+    ...(Object.keys(redes).length === 0 ? {} : { redes }),
   });
 }
 export const leerElPedidoDeCambiarElEstadoDeLaCarta = (

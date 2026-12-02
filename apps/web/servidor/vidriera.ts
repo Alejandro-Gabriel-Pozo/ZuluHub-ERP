@@ -12,7 +12,9 @@ import {
 } from "../../../src/capacidades/experiencia/vidriera/vista";
 import type { AlcanceDelHost } from "../../../src/capacidades/experiencia/puerta";
 import { logoPublicoDeLaCarta } from "../../../src/capacidades/experiencia/vidriera/logo-publico";
+import { portadaPublicaDeLaCarta } from "../../../src/capacidades/experiencia/vidriera/portada-publica";
 import type { CartaDeLaLista, VidrieraPublica } from "../../../src/puertos/vidriera-publica";
+import { tieneFormaDeNombreDeDireccion } from "../../../src/primitivas/texto/nombre-de-direccion-de-carta";
 import { web } from "./composicion";
 
 /**
@@ -36,6 +38,20 @@ export type VidrieraParaLaPantalla = Readonly<{ vista: VistaDeVidriera; textos: 
  */
 export function rutaPublicaDe(codigo: string): string {
   return `/${encodeURIComponent(codigo)}`;
+}
+
+/**
+ * El código de la carta que nombra el primer tramo de la dirección (DEC-CAT-017): si el tramo tiene la forma de un NOMBRE de dirección (3 a 21 caracteres: nunca un código, que tiene 22 o más) se resuelve
+ * por nombre dentro del alcance del host; si no, es el código y se devuelve tal cual (`porCodigo` lo valida). `null` = no hay tal carta (la misma respuesta para todo). `puerta` es la resuelta para el
+ * host del pedido, nunca un dato del cliente. De acá en adelante la página sigue por código: el logo, los productos y la portada se sirven desde `/<código>/…`.
+ */
+export async function codigoDeLaCartaDeLaRuta(
+  puerta: AlcanceDelHost,
+  tramo: string,
+): Promise<string | null> {
+  return tieneFormaDeNombreDeDireccion(tramo)
+    ? vidrieras().codigoDeLaDireccion(puerta, tramo)
+    : tramo;
 }
 
 /**
@@ -98,6 +114,27 @@ export async function logoDeLaVidriera(
   tramoDeVersion: string,
 ): Promise<Uint8Array | null> {
   return logoPublicoDeLaCarta(
+    {
+      vidriera: vidrieras(),
+      traedor: web.imagenesExternas(),
+      memoria: web.memoriaDeLogos(),
+    },
+    puerta,
+    codigo,
+    tramoDeVersion,
+  );
+}
+
+/**
+ * Los bytes de la imagen de portada de la carta (DEC-CAT-018), o `null` (la ruta responde un 404 neutro): la misma puerta que la página y el resto es `portadaPublicaDeLaCarta`.
+ * `puerta` es la resuelta para el host del pedido (S2), nunca un dato del cliente.
+ */
+export async function portadaDeLaVidriera(
+  puerta: AlcanceDelHost,
+  codigo: string,
+  tramoDeVersion: string,
+): Promise<Uint8Array | null> {
+  return portadaPublicaDeLaCarta(
     {
       vidriera: vidrieras(),
       traedor: web.imagenesExternas(),
