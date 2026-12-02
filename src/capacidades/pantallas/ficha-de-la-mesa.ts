@@ -1,4 +1,5 @@
 import type { FichaDePantalla } from "./ficha-de-mesas";
+import { TEXTOS_DE_CAPACIDAD } from "./textos-de-capacidad-de-la-mesa";
 
 /**
  * LA FICHA DE LA PANTALLA «MESA» (SAL-B, la ficha de una mesa del salón; DDD:174: toda pantalla nueva nace con ficha). Declara lo que la pantalla ofrece: ruta y archivos, el acceso, los botones con la acción de permiso
@@ -47,12 +48,6 @@ const NOTA_APROBADA = {
 } as const;
 const USO_DE_IMPRIMIR = "BotonDeImprimir.cliente.tsx";
 const USO_DEL_MODELO = "modelo-de-la-mesa.ts (ficha de la mesa)";
-const CAPACIDAD_APROBADA: FuenteDeTexto = {
-  decidio:
-    "el dueño, 02/12/2026 («Sí, corregir comensales; aprobado»: aprobó la maqueta, el plan y los textos de la capacidad operativa del salón; DEC-SAL-011)",
-  donde:
-    "Pedernal-docs: la decisión del 02/12/2026 (capacidad operativa del salón; por asentar en 11-especificaciones/decisiones-del-dueno-2026-11.md) y arquitectura/decisiones/registro/DEC-SAL-011.json del repositorio de código",
-};
 const USO_DE_LA_PANTALLA = "PantallaDeLaMesa.cliente.tsx";
 
 export const FICHA_DE_LA_MESA = {
@@ -183,6 +178,7 @@ export const FICHA_DE_LA_MESA = {
   ],
   estados: { ERROR: "GENERICO", SIN_PERMISO: "GENERICO" },
   textos: {
+    ...TEXTOS_DE_CAPACIDAD,
     "salon.texto.admin_mesa_numero": {
       usos: ["título de la pantalla («Mesa 7»)", USO_DEL_MODELO],
       fuente: {
@@ -190,34 +186,6 @@ export const FICHA_DE_LA_MESA = {
           "el dueño, 09/11/2026 (maqueta `mesas.html`, rótulo de cada tarjeta; el mismo «Mesa 5» del papel de la comanda)",
         donde: "Pedernal-docs 10-ux-ui, maqueta mesas.html, función `vLista`",
       },
-    },
-    "salon.texto.admin_guardar": {
-      usos: ["ComensalesDeLaCuenta.cliente.tsx (corregir los comensales)"],
-      fuente: CAPACIDAD_APROBADA,
-    },
-    "salon.texto.capacidad_comensales": {
-      usos: [
-        "AbrirLaMesa.cliente.tsx",
-        "ComensalesDeLaCuenta.cliente.tsx",
-        "HojaDeUnir.cliente.tsx",
-      ],
-      fuente: CAPACIDAD_APROBADA,
-    },
-    "salon.texto.capacidad_sillas": {
-      usos: ["HojaDeUnir.cliente.tsx"],
-      fuente: CAPACIDAD_APROBADA,
-    },
-    "salon.texto.capacidad_hay_mas_comensales_que_sillas": {
-      usos: [
-        "AbrirLaMesa.cliente.tsx",
-        "ComensalesDeLaCuenta.cliente.tsx",
-        "HojaDeUnir.cliente.tsx",
-      ],
-      fuente: CAPACIDAD_APROBADA,
-    },
-    "salon.texto.no_hay_un_servicio_abierto": {
-      usos: ["error del servidor (SALON_SERVICIO_NO_ABIERTO) al tomar pedido y al agregar"],
-      fuente: CAPACIDAD_APROBADA,
     },
     "salon.texto.mesa_mesa_libre": { usos: [USO_DE_LA_PANTALLA], fuente: MAQUETA_APROBADA },
     "salon.texto.mesa_tomar_pedido": { usos: [USO_DE_LA_PANTALLA], fuente: MAQUETA_APROBADA },
