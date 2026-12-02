@@ -4,6 +4,7 @@ import {
   PORCENTAJE_MINIMO_DEL_PULGAR,
   PX_DE_TOLERANCIA_DEL_INDICADOR,
   indicadorDeHoja,
+  msConLaListaALaVista,
   PAGINA_INDICE,
   PAGINA_PORTADA,
   numeroDeSeccion,
@@ -16,7 +17,7 @@ import {
 } from "./capa-de-libro";
 
 const BUENO: EntornoDelLibro = {
-  msHastaElScript: 800,
+  msConLaListaALaVista: 800,
   ahorroDeDatos: false,
   tipoDeRed: "4g",
   movimientoReducido: false,
@@ -31,15 +32,15 @@ describe("puedeMontarseElLibro", () => {
   });
   it("el límite de tiempo es inclusivo: 2,5 s entra y un milisegundo más no", () => {
     expect(
-      puedeMontarseElLibro({ ...BUENO, msHastaElScript: MS_MAXIMOS_PARA_MONTAR_EL_LIBRO }),
+      puedeMontarseElLibro({ ...BUENO, msConLaListaALaVista: MS_MAXIMOS_PARA_MONTAR_EL_LIBRO }),
     ).toBe(true);
     expect(
-      puedeMontarseElLibro({ ...BUENO, msHastaElScript: MS_MAXIMOS_PARA_MONTAR_EL_LIBRO + 1 }),
+      puedeMontarseElLibro({ ...BUENO, msConLaListaALaVista: MS_MAXIMOS_PARA_MONTAR_EL_LIBRO + 1 }),
     ).toBe(false);
   });
   it("un tiempo que no se pudo medir no monta", () => {
-    expect(puedeMontarseElLibro({ ...BUENO, msHastaElScript: Number.NaN })).toBe(false);
-    expect(puedeMontarseElLibro({ ...BUENO, msHastaElScript: Number.POSITIVE_INFINITY })).toBe(
+    expect(puedeMontarseElLibro({ ...BUENO, msConLaListaALaVista: Number.NaN })).toBe(false);
+    expect(puedeMontarseElLibro({ ...BUENO, msConLaListaALaVista: Number.POSITIVE_INFINITY })).toBe(
       false,
     );
   });
@@ -53,6 +54,57 @@ describe("puedeMontarseElLibro", () => {
     expect(puedeMontarseElLibro({ ...BUENO, tipoDeRed: "2g" })).toBe(false);
     expect(puedeMontarseElLibro({ ...BUENO, tipoDeRed: "slow-2g" })).toBe(false);
     expect(puedeMontarseElLibro({ ...BUENO, tipoDeRed: "3g" })).toBe(true);
+  });
+});
+
+describe("msConLaListaALaVista", () => {
+  it("cuenta desde la primera pintura", () => {
+    expect(msConLaListaALaVista(4800, 1200)).toBe(3600);
+    expect(msConLaListaALaVista(1900, 1200)).toBe(700);
+  });
+  it("sin primera pintura medida cuenta desde el inicio de la navegación (como antes)", () => {
+    expect(msConLaListaALaVista(1900, null)).toBe(1900);
+    expect(msConLaListaALaVista(1900, Number.NaN)).toBe(1900);
+    expect(msConLaListaALaVista(1900, -5)).toBe(1900);
+  });
+  it("nunca da negativo ni oculta un tiempo que no se pudo medir", () => {
+    expect(msConLaListaALaVista(100, 300)).toBe(0);
+    expect(Number.isNaN(msConLaListaALaVista(Number.NaN, 300))).toBe(true);
+  });
+});
+
+describe("el Libro según el entorno medido (dueño, 02/12/2026)", () => {
+  // ahora = performance.now() al hidratar; pintura = primera pintura; lo demás, lo que informa el navegador.
+  const entorno = (
+    ahora: number,
+    pintura: number | null,
+    resto: Partial<EntornoDelLibro> = {},
+  ): EntornoDelLibro => ({
+    ...BUENO,
+    msConLaListaALaVista: msConLaListaALaVista(ahora, pintura),
+    ...resto,
+  });
+
+  it("rápido: pintó a 0,6 s e hidrató a 1,7 s → Libro", () => {
+    expect(puedeMontarseElLibro(entorno(1700, 600))).toBe(true);
+  });
+  it("servidor en frío, pintó rápido: llegó a 4,8 s pero pintó a 3,0 s → Libro (antes quedaba en Lista)", () => {
+    expect(puedeMontarseElLibro(entorno(4800, 3000))).toBe(true);
+  });
+  it("lento de verdad: pintó a 0,8 s y la hidratación llegó a 5 s → Lista", () => {
+    expect(puedeMontarseElLibro(entorno(5000, 800))).toBe(false);
+  });
+  it("ahorro de datos → Lista aunque sea rápido", () => {
+    expect(puedeMontarseElLibro(entorno(1700, 600, { ahorroDeDatos: true }))).toBe(false);
+  });
+  it("movimiento reducido → Lista aunque sea rápido", () => {
+    expect(puedeMontarseElLibro(entorno(1700, 600, { movimientoReducido: true }))).toBe(false);
+  });
+  it("2g → Lista aunque sea rápido", () => {
+    expect(puedeMontarseElLibro(entorno(1700, 600, { tipoDeRed: "2g" }))).toBe(false);
+  });
+  it("sin primera pintura y tarde (4,8 s) → Lista: ante la duda, como antes", () => {
+    expect(puedeMontarseElLibro(entorno(4800, null))).toBe(false);
   });
 });
 
