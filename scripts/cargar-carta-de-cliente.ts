@@ -41,6 +41,9 @@ export type CasosDeLaCarga = Pick<
   | "crearFamilia"
   | "editarFamilia"
   | "agregarProductoAFamilia"
+  | "crearFichaDeOpcion"
+  | "vincularFichaDeOpcion"
+  | "marcarGrupoEnLaGuia"
 >;
 export type ConsultasDeLaCarga = Pick<
   ConsultasDeCatalogo,
@@ -49,12 +52,24 @@ export type ConsultasDeLaCarga = Pick<
   | "listarSeccionesParaGestionar"
   | "listarFamilias"
   | "verFamilia"
+  | "listarFichasDeOpcion"
+  | "fichasDeLasOpcionesDelProducto"
+  | "opcionesParaLaPantalla"
 >;
 
 export type TipoDeRenglon =
-  "seccion" | "producto" | "opciones" | "precio" | "asignar-seccion" | "familia" | "miembro";
+  | "seccion"
+  | "producto"
+  | "opciones"
+  | "ficha"
+  | "vinculo"
+  | "guia"
+  | "precio"
+  | "asignar-seccion"
+  | "familia"
+  | "miembro";
 export type AccionDeRenglon =
-  "CREAR" | "SIN_CAMBIOS" | "DIFIERE" | "RECHAZO" | "NO_CARGADA" | "FALLA";
+  "CREAR" | "SIN_CAMBIOS" | "DIFIERE" | "RECHAZO" | "NO_CARGADA" | "NO_VERIFICABLE" | "FALLA";
 
 export type RenglonDelInforme = Readonly<{
   tipo: TipoDeRenglon;
@@ -90,6 +105,7 @@ const CUENTA_VACIA: Record<AccionDeRenglon, number> = {
   DIFIERE: 0,
   RECHAZO: 0,
   NO_CARGADA: 0,
+  NO_VERIFICABLE: 0,
   FALLA: 0,
 };
 
@@ -395,6 +411,8 @@ async function planificarYCargar(entrada: EntradaDeCargarCarta): Promise<Informe
   }
 
   // 3. grupos y opciones
+  /** Los productos cuyos grupos de hoy no son los del archivo: no se les vincula ninguna ficha (las opciones pueden no ser las nuestras). */
+  const sinGruposNuestros = new Set<string>();
   for (const p of carta.productos) {
     if (p.grupos.length === 0) continue;
     const id = idDe(`producto:${p.clave}`);
@@ -412,6 +430,7 @@ async function planificarYCargar(entrada: EntradaDeCargarCarta): Promise<Informe
           "DIFIERE",
           "los grupos de hoy no son los del archivo: no se tocan",
         );
+        sinGruposNuestros.add(p.clave);
         continue;
       }
     } else nota("opciones", p.clave, "CREAR");
@@ -431,6 +450,175 @@ async function planificarYCargar(entrada: EntradaDeCargarCarta): Promise<Informe
         }),
       );
     });
+  }
+
+  // 3b. «aparece en la guía» de las salsas y guarniciones (el grupo, nunca la variante) y fichas de las opciones (la descripción de cada opción y su vínculo con ella).
+  // El estado de la marca se lee con `opcionesParaLaPantalla` (`apareceEnLaGuia` del grupo): `ver` informa por nombre de grupo cuántos platos faltan marcar (CREAR) o ya están marcados (SIN_CAMBIOS);
+  // `aplicar` marca con el estado explícito (`marcarGrupoEnLaGuia` es idempotente por estado deseado: repetirlo da «ya estaba» sin escribir ni auditar). Un plato cuyos grupos no son los del archivo
+  // (DIFIERE) no se marca; uno que esta corrida crea se marca al crearse.
+  type CuentaDeGuia = { porMarcar: number; marcados: number; difieren: number };
+  const gruposEnGuia = new Map<string, CuentaDeGuia>();
+  for (const p of carta.productos) {
+    const productoId = idDe(`producto:${p.clave}`);
+    for (const g of p.grupos) {
+      if (!g.enGuia) continue;
+      const cuenta = gruposEnGuia.get(g.nombre) ?? { porMarcar: 0, marcados: 0, difieren: 0 };
+      gruposEnGuia.set(g.nombre, cuenta);
+      if (sinGruposNuestros.has(p.clave)) {
+        cuenta.difieren += 1;
+        continue;
+      }
+      const grupoId = idDe(`grupo:${p.clave}/${g.clave}`);
+      let yaMarcado = false;
+      if (existentes.has(p.clave) && !seCrean.has(p.clave)) {
+        const hoy = leer(
+          "guia",
+          `${p.clave}/${g.clave}`,
+          await consultas.opcionesParaLaPantalla(contexto, { productoId }),
+        );
+        yaMarcado = hoy.grupos.find((x) => x.id === grupoId)?.apareceEnLaGuia === true;
+      }
+      if (yaMarcado) {
+        cuenta.marcados += 1;
+        continue;
+      }
+      cuenta.porMarcar += 1;
+      pasos.push(async () => {
+        const hoy = await fichaDe(p.clave, productoId);
+        if (hoy === null)
+          throw new Falla("guia", `${p.clave}/${g.clave}`, "PRODUCTO_NO_ENCONTRADO");
+        exigir(
+          "guia",
+          `${p.clave}/${g.clave}`,
+          await casos.marcarGrupoEnLaGuia(contexto, {
+            productoId,
+            grupoId,
+            enLaGuia: true,
+            versionDeOpcionesEsperada: hoy.versionDeOpciones,
+          }),
+        );
+      });
+    }
+  }
+  for (const [nombre, c] of gruposEnGuia) {
+    const detalle = `${String(c.porMarcar)} por marcar, ${String(c.marcados)} ya marcados, ${String(c.difieren)} con otros grupos (no se tocan)`;
+    nota(
+      "guia",
+      nombre,
+      c.porMarcar > 0 ? "CREAR" : c.difieren > 0 ? "DIFIERE" : "SIN_CAMBIOS",
+      detalle,
+    );
+  }
+  type FichaPedida = Readonly<{ id: string; grupo: string; nombre: string; descripcion: string }>;
+  const clavesDeFicha = (grupo: string, opcion: string) =>
+    [claveDeNombre(grupo), claveDeNombre(opcion)] as const;
+  const fichasPedidas = new Map<string, FichaPedida>();
+  for (const p of carta.productos) {
+    for (const g of p.grupos) {
+      for (const o of g.opciones) {
+        if (o.descripcion === null) continue;
+        const [gk, ok] = clavesDeFicha(g.nombre, o.nombre);
+        const clave = `${gk}|${ok}`;
+        if (!fichasPedidas.has(clave))
+          fichasPedidas.set(clave, {
+            id: idDe(`ficha:${gk}/${ok}`),
+            grupo: g.nombre,
+            nombre: o.nombre,
+            descripcion: o.descripcion,
+          });
+      }
+    }
+  }
+  /** Las fichas con las que NO se vincula (existen distintas, con otro id o desactivadas): lo que alguien decidió no se pisa. */
+  const fichasSinVincular = new Set<string>();
+  if (fichasPedidas.size > 0) {
+    const fichasActuales = leer("ficha", "(lista)", await consultas.listarFichasDeOpcion(contexto));
+    const fichaPorId = new Map(fichasActuales.map((f) => [f.ficha.id, f.ficha]));
+    const fichaPorNombre = new Map(
+      fichasActuales.map((f) => [`${f.ficha.grupoClave}|${f.ficha.nombreClave}`, f.ficha]),
+    );
+    for (const [clave, f] of fichasPedidas) {
+      const etiqueta = `${f.grupo}/${f.nombre}`;
+      const actual = fichaPorId.get(f.id);
+      if (actual !== undefined) {
+        if (!actual.activa) {
+          nota("ficha", etiqueta, "DIFIERE", "la ficha está desactivada: no se toca ni se vincula");
+          fichasSinVincular.add(clave);
+        } else if (actual.descripcion !== f.descripcion)
+          nota("ficha", etiqueta, "DIFIERE", "tiene otra descripción que el archivo: no se toca");
+        else nota("ficha", etiqueta, "SIN_CAMBIOS");
+      } else if (fichaPorNombre.has(clave)) {
+        nota(
+          "ficha",
+          etiqueta,
+          "DIFIERE",
+          "ya tiene una ficha propia (otro id): no se toca ni se vincula",
+        );
+        fichasSinVincular.add(clave);
+      } else {
+        nota("ficha", etiqueta, "CREAR");
+        pasos.push(async () => {
+          exigir(
+            "ficha",
+            etiqueta,
+            await casos.crearFichaDeOpcion(contexto, {
+              id: f.id,
+              grupo: f.grupo,
+              nombre: f.nombre,
+              descripcion: f.descripcion,
+            }),
+          );
+        });
+      }
+    }
+    for (const p of carta.productos) {
+      if (sinGruposNuestros.has(p.clave)) continue;
+      const productoId = idDe(`producto:${p.clave}`);
+      const existe = existentes.has(p.clave) && !seCrean.has(p.clave);
+      const vinculosDeHoy = existe
+        ? new Map(
+            leer(
+              "vinculo",
+              p.clave,
+              await consultas.fichasDeLasOpcionesDelProducto(contexto, { productoId }),
+            ).map((v) => [v.opcionId, v.fichaId] as const),
+          )
+        : new Map<string, string | null>();
+      for (const g of p.grupos) {
+        for (const o of g.opciones) {
+          if (o.descripcion === null) continue;
+          const [gk, ok] = clavesDeFicha(g.nombre, o.nombre);
+          if (fichasSinVincular.has(`${gk}|${ok}`)) continue;
+          const fichaId = idDe(`ficha:${gk}/${ok}`);
+          const opcionId = idDe(`opcion:${p.clave}/${g.clave}/${o.clave}`);
+          const etiqueta = `${p.clave}/${g.clave}/${o.clave}`;
+          const hoyVinculada = vinculosDeHoy.get(opcionId);
+          if (hoyVinculada === fichaId) {
+            nota("vinculo", etiqueta, "SIN_CAMBIOS");
+            continue;
+          }
+          if (hoyVinculada !== undefined && hoyVinculada !== null) {
+            nota("vinculo", etiqueta, "DIFIERE", "ya está vinculada a otra ficha: no se cambia");
+            continue;
+          }
+          nota("vinculo", etiqueta, "CREAR");
+          pasos.push(async () => {
+            const hoy = await fichaDe(p.clave, productoId);
+            if (hoy === null) throw new Falla("vinculo", etiqueta, "PRODUCTO_NO_ENCONTRADO");
+            exigir(
+              "vinculo",
+              etiqueta,
+              await casos.vincularFichaDeOpcion(contexto, {
+                productoId,
+                opcionId,
+                fichaId,
+                versionDeOpcionesEsperada: hoy.versionDeOpciones,
+              }),
+            );
+          });
+        }
+      }
+    }
   }
 
   // 4. precios (de la empresa; con variante, uno por tamaño)

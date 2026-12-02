@@ -243,6 +243,7 @@ describe("orden de la carga", () => {
       "secciones",
       "productos",
       "opciones",
+      "fichas",
       "precios",
       "asignar-seccion",
       "familias",
@@ -349,5 +350,66 @@ describe("la carta real del hotel (scripts/clientes/hdn-carta.json)", () => {
     expect(clases.filter((c) => c === "VENDIBLE")).toHaveLength(69);
     expect(clases.filter((c) => c === "REVENTA")).toHaveLength(33);
     expect(new Set(leida.carta.productos.map((p) => p.alicuota))).toEqual(new Set(["21"]));
+  });
+});
+
+describe("guía y descripciones de opciones", () => {
+  const conGrupo = (grupo: Record<string, unknown>) => {
+    const carta = base();
+    const g0 = carta.productos[0]?.grupos?.[0];
+    return {
+      ...carta,
+      productos: [
+        { ...carta.productos[0], grupos: [{ ...g0, ...grupo }] },
+        ...carta.productos.slice(1),
+      ],
+    };
+  };
+  it("enGuia es opcional, booleano y la variante de tamaño nunca la lleva", () => {
+    expect(problemasDe(conGrupo({ enGuia: true }))).toEqual([]);
+    expect(problemasDe(conGrupo({ enGuia: "si" })).length).toBeGreaterThan(0);
+    expect(problemasDe(conGrupo({ enGuia: true, clase: "VARIANTE" })).length).toBeGreaterThan(0);
+    const leida = leerCarta(base());
+    expect(leida.ok && leida.carta.productos[0]?.grupos[0]?.enGuia).toBe(false);
+  });
+  it("la descripción de una opción es opcional, de una línea y de hasta 120", () => {
+    const opciones = (descripcion: unknown) => [
+      { clave: "papas", nombre: "Papas fritas", descripcion },
+    ];
+    expect(problemasDe(conGrupo({ opciones: opciones("Papas fritas.") }))).toEqual([]);
+    for (const mala of ["", "a".repeat(121), "dos\nlíneas", 5]) {
+      expect(problemasDe(conGrupo({ opciones: opciones(mala) })).length).toBeGreaterThan(0);
+    }
+  });
+  it("la misma opción con dos textos distintos en dos platos se rechaza; con el mismo texto, no", () => {
+    const carta = base();
+    const g = carta.productos[0]?.grupos?.[0];
+    const con = (descripcion: string) => ({
+      ...g,
+      opciones: [{ clave: "papas", nombre: "Papas fritas", descripcion }],
+    });
+    const dos = (a: string, b: string) => ({
+      ...carta,
+      familias: [],
+      productos: [
+        { ...carta.productos[0], grupos: [con(a)] },
+        { ...carta.productos[1], grupos: [{ ...con(b), clave: "guarnicion" }] },
+        carta.productos[2],
+      ],
+    });
+    expect(problemasDe(dos("Papas fritas.", "Papas fritas."))).toEqual([]);
+    expect(problemasDe(dos("Papas fritas.", "Otro texto.")).length).toBeGreaterThan(0);
+  });
+  it("el mapa de ids trae la ficha una sola vez por (grupo, opción)", () => {
+    const leida = leerCarta(
+      conGrupo({
+        opciones: [{ clave: "papas", nombre: "Papas fritas", descripcion: "Papas fritas." }],
+      }),
+    );
+    if (!leida.ok) throw new Error(leida.problemas.join("|"));
+    const fichas = Object.keys(mapaDeIds(EMPRESA_A, leida.carta)).filter((k) =>
+      k.startsWith("ficha:"),
+    );
+    expect(fichas).toHaveLength(1);
   });
 });
