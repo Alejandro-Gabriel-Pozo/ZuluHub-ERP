@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { GrupoParaEditar } from "../modulos/catalogo/publico";
 import { idDerivado } from "./conjunto-de-opciones";
-import { armarLaEntradaDeGuardar } from "./entrada-de-guardar-grupo";
+import { armarLaEntradaDeAlta, armarLaEntradaDeGuardar } from "./entrada-de-guardar-grupo";
 import type { PedidoDeGrupo } from "./entradas-de-opciones";
 
 const PRODUCTO = "11111111-1111-4111-8111-111111111111";
@@ -153,5 +153,46 @@ describe("armarLaEntradaDeGuardar", () => {
     ["el grupo leído es otro", { ...GRUPO_LEIDO, id: O1 }, pedido()],
   ])("no es editable por esta acción cuando %s", (_caso, grupo, p) => {
     expect(armarLaEntradaDeGuardar(grupo, p)).toBe("GRUPO_NO_EDITABLE");
+  });
+});
+
+describe("armarLaEntradaDeAlta", () => {
+  const alta = (resto: Partial<PedidoDeGrupo> = {}) =>
+    pedido({
+      grupoId: null,
+      apareceEnLaGuia: true,
+      opciones: [
+        fila({ clave: "n0", nombre: "Barbacoa", descripcion: "Ahumada" }),
+        fila({ clave: "n1", nombre: "Ketchup" }),
+      ] as never,
+      ...resto,
+    });
+
+  it("el id del grupo es la clave del cambio, lleva la clase y todas las filas son nuevas con ids derivados", () => {
+    const r = armarLaEntradaDeAlta(alta());
+    if (r === "NO_ES_UN_ALTA") throw new Error("se esperaba una entrada");
+    expect(r).toMatchObject({
+      productoId: PRODUCTO,
+      grupoId: CLAVE,
+      clase: "ADICIONAL",
+      versionDeOpcionesEsperada: 4,
+      apareceEnLaGuia: true,
+    });
+    expect(r.opciones.map((o) => o.id)).toEqual([idDerivado(CLAVE, 0), idDerivado(CLAVE, 1)]);
+    expect(r.opciones[0]).toMatchObject({ descripcion: "Ahumada", fichaVersion: null });
+    expect(armarLaEntradaDeAlta(alta())).toEqual(r);
+  });
+
+  it("sin la marca de la guía va en falso", () => {
+    const r = armarLaEntradaDeAlta(alta({ apareceEnLaGuia: undefined }));
+    expect(r === "NO_ES_UN_ALTA" ? null : r.apareceEnLaGuia).toBe(false);
+  });
+
+  it.each([
+    ["no es un alta (trae grupo)", alta({ grupoId: GRUPO })],
+    ["es de la variante", alta({ esVariante: true })],
+    ["la clase no es de la lista", alta({ clase: "VARIANTE" as never })],
+  ])("no es un alta cuando %s", (_caso, p) => {
+    expect(armarLaEntradaDeAlta(p)).toBe("NO_ES_UN_ALTA");
   });
 });

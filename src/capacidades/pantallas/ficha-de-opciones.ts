@@ -24,7 +24,8 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
  * FUERA DE ALCANCE (no hecho a propósito; lo aprobado es la maqueta v3, sus cuatro supuestos y sus textos nuevos):
  *  - Una pantalla aparte para ver o administrar todas las fichas de la empresa (supuesto 1 de la maqueta).
  *  - «Lleva receta» en la lista de opciones (supuesto 4): solo se ve al editar el grupo.
- *  - Guía o descripciones en la variante (medida): no se ofrecen.
+ *  - Guía o descripciones en la variante (medida): no se ofrecen; la variante sigue por su acción de hoy (`editarOpciones`).
+ *  - Un aviso o una ayuda sobre la descripción compartida cuando el nombre coincide con una ficha ya existente al crear un grupo: no se agrega nada.
  *  - Alérgenos, fotos u otros datos de la ficha: sin datos confirmados no se agrega nada (DEC-CAT-021).
  *  - La pantalla de «Qué consume»: no se toca (sigue con su ficha pendiente).
  *  - Apagar los campos cuando falta el permiso: no se cambia el resto del formulario (diferencia 1).

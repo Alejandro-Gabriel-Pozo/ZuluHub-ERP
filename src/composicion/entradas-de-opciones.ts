@@ -137,7 +137,7 @@ export function leerLasFilasDeOpciones(
       ...(versionesDeFichasLigadas === undefined || !existente
         ? {}
         : { fichaVersion: versionesDeFichasLigadas[Number(clave.slice(1))] ?? null }),
-      ...(estados.has(clave) ? { fichaActiva: estados.get(clave) as boolean } : {}),
+      ...(estados.has(clave) ? { fichaActiva: estados.get(clave) } : {}),
     });
   }
   return salida;

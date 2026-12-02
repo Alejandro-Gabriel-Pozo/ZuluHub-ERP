@@ -2,7 +2,6 @@ import { errorDeCodigo, type Respuesta } from "../capacidades/experiencia/respue
 import type { ContextoOperativo } from "../contexto/contexto";
 import {
   vendeLaClase,
-  type ErrorDeGuardarGrupoDeOpciones,
   type GrupoDeFicha,
   type GrupoDeVistaPrevia,
   type GrupoParaEditar as GrupoLeidoParaEditar,
@@ -15,12 +14,8 @@ import {
   type DependenciasDeRespuesta,
 } from "./a-respuesta";
 import { armarElConjunto } from "./conjunto-de-opciones";
-import { armarLaEntradaDeGuardar } from "./entrada-de-guardar-grupo";
-import {
-  leerElPedidoDeCopia,
-  leerElPedidoDeGrupo,
-  type PedidoDeGrupo,
-} from "./entradas-de-opciones";
+import { guardarConLaAccionAtomica } from "./guardar-grupo-web";
+import { leerElPedidoDeCopia, leerElPedidoDeGrupo } from "./entradas-de-opciones";
 import { identificador } from "./entradas-de-facturacion";
 import { traducirErrorDeCatalogo } from "./errores-de-catalogo";
 import type { Web } from "./web";
@@ -293,45 +288,6 @@ export async function verLasOpcionesParaCopiar(
   }
 }
 
-/** El error de la acción atómica de «Guardar» tal como sale a la pantalla: la descripción inválida bajo su campo, que otra persona cambió las opciones o la ficha, y el resto del catálogo como siempre. */
-function errorDeGuardarUnGrupo(
-  error: ErrorDeGuardarGrupoDeOpciones,
-  respuesta: DependenciasDeRespuesta,
-): ReturnType<typeof errorAPublico> {
-  if (error.codigo === "DESCRIPCION_DE_OPCION_INVALIDA") {
-    return errorAPublico(
-      {
-        codigo: "CATALOGO_DESCRIPCION_LARGA",
-        ...(error.opcion === undefined ? {} : { campo: `descripcion_${error.opcion}` }),
-      },
-      respuesta,
-    );
-  }
-  if (error.codigo === "OPCIONES_DESACTUALIZADAS" || error.codigo === "VERSION_DESACTUALIZADA")
-    return errorAPublico({ codigo: "CATALOGO_OPCIONES_DESACTUALIZADAS" }, respuesta);
-  return errorAPublico(traducirErrorDeCatalogo(error.codigo), respuesta);
-}
-
-/** Guarda un grupo que ya existe con la acción atómica: lee el grupo, arma la entrada (ids estables de las filas nuevas) y escribe todo o nada. */
-async function guardarUnGrupoExistente(
-  d: DependenciasDeOpcionesWeb,
-  contexto: ContextoOperativo,
-  pedido: PedidoDeGrupo,
-): Promise<Respuesta<Readonly<{ productoId: string }>>> {
-  const leida = await d
-    .consultas()
-    .opcionesParaLaPantalla(contexto, { productoId: pedido.productoId });
-  if (!leida.ok) return conError(leida.error, d.respuesta);
-  const entrada = armarLaEntradaDeGuardar(
-    leida.valor.grupos.find((g) => g.id === pedido.grupoId),
-    pedido,
-  );
-  if (entrada === "GRUPO_NO_EDITABLE") return { ok: false, error: GENERICO };
-  const guardado = await d.casosDeUso().guardarGrupoDeOpciones(contexto, entrada);
-  if (!guardado.ok) return { ok: false, error: errorDeGuardarUnGrupo(guardado.error, d.respuesta) };
-  return { ok: true, dato: { productoId: pedido.productoId } };
-}
-
 /** Guarda un grupo (nuevo o existente) con sus opciones; devuelve el id del producto. Ver las reglas arriba. */
 export async function guardarUnGrupoDeOpciones(
   d: DependenciasDeOpcionesWeb,
@@ -344,10 +300,9 @@ export async function guardarUnGrupoDeOpciones(
   // El nombre vacío del grupo tiene su texto aprobado («Falta el nombre»); cualquier otro nombre inválido es del dominio. Las filas de opciones sin nombre ya no llegan: se descartaron al leerlas.
   if (pedido.nombre.trim() === "") return sinNombre("nombre", d.respuesta);
   try {
-    // Un grupo que ya existe (no la variante): UNA acción atómica con todo lo que edita la pantalla (opciones, guía y fichas).
-    if (pedido.grupoId !== null && !pedido.esVariante)
-      return await guardarUnGrupoExistente(d, contexto, pedido);
-    // El alta de un grupo y la variante siguen por el camino de hoy, que no sabe de guía ni de descripciones: si el pedido las trae, no se las ignora en silencio.
+    // Un grupo común (alta o edición; no la variante): UNA acción atómica con todo lo que edita la pantalla (opciones, guía y fichas).
+    if (!pedido.esVariante) return await guardarConLaAccionAtomica(d, contexto, pedido);
+    // La variante sigue por el camino de hoy, que no sabe de guía ni de descripciones: si el pedido las trae, no se las ignora en silencio.
     if (
       pedido.apareceEnLaGuia === true ||
       pedido.opciones.some((o) => (o.descripcion ?? "").trim() !== "")
