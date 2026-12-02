@@ -5,6 +5,7 @@ import type {
 } from "../../../../../src/capacidades/experiencia/vidriera/vista";
 import type { ReactNode } from "react";
 import estilos from "./DetalleDeProducto.module.css";
+import { EnlaceALaGuia } from "./EnlaceALaGuia.cliente";
 import { FotoDeProducto } from "./FotoDeProducto.cliente";
 
 /** El id de lo que describe la hoja o la página: el precio y el estado (`aria-describedby`, §3.2). */
@@ -75,15 +76,7 @@ export function DetalleDeProducto({
   const ultimoConDescripcion = grupos.findLastIndex(tieneDescripcion);
   const enlace = (i: number): ReactNode =>
     alAbrirGuia === undefined || i !== ultimoConDescripcion ? null : (
-      <button
-        type="button"
-        className={estilos["enlaceALaGuia"]}
-        data-guia-enlace=""
-        onClick={alAbrirGuia}
-      >
-        <span>{textos.guiaEnlace}</span>
-        <span aria-hidden="true">&gt;</span>
-      </button>
+      <EnlaceALaGuia texto={textos.guiaEnlace} alAbrir={alAbrirGuia} />
     );
   return (
     <div className={estilos["raiz"]}>
