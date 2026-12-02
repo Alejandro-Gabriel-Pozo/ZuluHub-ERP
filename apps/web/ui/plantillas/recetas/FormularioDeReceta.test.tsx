@@ -340,7 +340,7 @@ describe("FormularioDeReceta, «Nuevo producto» dentro de la hoja (DEC-PRO-011)
     await vi.waitFor(() => {
       expect(crear).toHaveBeenCalledTimes(1);
     });
-    const datos = enviado(crear as unknown as ReturnType<typeof vi.fn>, 0, 0);
+    const datos = enviado(crear, 0, 0);
     expect(datos).toMatchObject({
       claseDeUso: "MATERIA_PRIMA",
       unidadBaseId: "KILOGRAMO",
