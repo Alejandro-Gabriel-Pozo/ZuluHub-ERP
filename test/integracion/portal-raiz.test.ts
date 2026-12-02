@@ -201,9 +201,10 @@ describe.skipIf(base === null)("la raíz del host como portal (0122)", () => {
       // La misma conexión, otra transacción, sin variables: nada.
       await cliente.query("begin");
       expect((await cliente.query("select id from tenant")).rowCount).toBe(0);
-      expect(
-        (await cliente.query("select current_setting('app.marca_del_host', true) as v")).rows[0].v,
-      ).toBe("");
+      const variable = await cliente.query<{ v: string }>(
+        "select current_setting('app.marca_del_host', true) as v",
+      );
+      expect(variable.rows[0]?.v).toBe("");
       await cliente.query("commit");
       // Incluso tras un error a mitad de transacción (rollback): la variable no sobrevive.
       await cliente.query("begin");
@@ -232,7 +233,7 @@ describe.skipIf(base === null)("la raíz del host como portal (0122)", () => {
       plugins: [falla],
     });
     try {
-      const lectura = crearLecturaPublicaDePortales(db as never);
+      const lectura = crearLecturaPublicaDePortales(db);
       const variables = await db.transaction().execute(async (trx) => {
         const dentro = crearLecturaPublicaDePortales(trx as never);
         await expect(dentro.codigosDelHost({ marcaId, empresaId: null }, 5)).rejects.toThrow(
