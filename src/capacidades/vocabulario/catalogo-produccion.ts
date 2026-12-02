@@ -152,6 +152,51 @@ export const TEXTOS_DE_PRODUCCION = {
     ],
     fuente: { decision: "DEC-PRO-006" },
   },
+  // Versiones y «Comparar» (entrega 2 de Recetas; maqueta `receta.html`, decisión 99): los únicos textos nuevos, propuestos y aceptados por delegación (fila 173), DEC-PRO-007.
+  "receta.comparar.agregado": {
+    porDefecto: "Agregado",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/recetas/modelo-de-versiones.ts",
+        nombre: "armarLaComparacion",
+      },
+    ],
+    fuente: { decision: "DEC-PRO-007" },
+  },
+  "receta.comparar.quitado": {
+    porDefecto: "Quitado",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/recetas/modelo-de-versiones.ts",
+        nombre: "armarLaComparacion",
+      },
+    ],
+    fuente: { decision: "DEC-PRO-007" },
+  },
+  "receta.comparar.cambio": {
+    porDefecto: "Cambió",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/recetas/modelo-de-versiones.ts",
+        nombre: "armarLaComparacion",
+      },
+    ],
+    fuente: { decision: "DEC-PRO-007" },
+  },
+  "receta.comparar.sin_cambios": {
+    porDefecto: "No hay cambios.",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/recetas/modelo-de-versiones.ts",
+        nombre: "armarLaComparacion",
+      },
+    ],
+    fuente: { decision: "DEC-PRO-007" },
+  },
   // receta.html, fila «Ficha»: ingredientes, merma, bruto, costo, food cost y margen (decisión 74).
   "receta.ficha.ingredientes": { porDefecto: "Ingredientes" },
   "receta.ficha.merma": { porDefecto: "Merma" },

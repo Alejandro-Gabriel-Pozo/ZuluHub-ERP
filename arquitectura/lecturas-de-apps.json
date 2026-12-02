@@ -246,6 +246,13 @@
     "apps/web/ui/plantillas/compras/ordenes/*",
     "apps/web/ui/plantillas/compras/rutas-de-compras.ts"
   ],
+  "test/web/ficha-de-versiones-de-receta.test.ts": [
+    "apps/web/app/s/app/(operacion)/catalogo/recetas/*/versiones/**",
+    "apps/web/servidor/recetas.ts",
+    "apps/web/ui/plantillas/recetas/PantallaDeCompararVersiones.tsx",
+    "apps/web/ui/plantillas/recetas/PantallaDeVersionesDeReceta.tsx",
+    "apps/web/ui/plantillas/recetas/modelo-de-versiones.ts"
+  ],
   "test/web/ficha-de-dividir-la-cuenta.test.ts": [
     "apps/web/app/s/app/(operacion)/salon/cuenta/**",
     "apps/web/ui/plantillas/salon/*"
