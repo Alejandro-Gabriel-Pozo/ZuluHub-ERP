@@ -402,4 +402,134 @@ describe.skipIf(base === null)("carga de la carta contra una base real", () => {
     expect(segunda.ok && segunda.cuenta.CREAR === 0).toBe(true);
     expect(await huella(e.empresa)).toEqual(despues);
   });
+
+  describe("guía y descripciones de las opciones (fichas)", () => {
+    const conFichas = (
+      descripcion = "Papas fritas.",
+      extra: Record<string, unknown> = {},
+    ): CartaLeida => {
+      const cruda = cartaCruda();
+      const guarnicion = (clave: string) => ({
+        clave,
+        nombre: "Guarnición",
+        esObligatorio: true,
+        admiteVarias: false,
+        enGuia: true,
+        opciones: [
+          { clave: "papas", nombre: "Papas fritas", descripcion },
+          { clave: "pure", nombre: "Puré" },
+        ],
+        ...extra,
+      });
+      const productos = cruda.productos.map((p) =>
+        p.clave === "milanesa-de-carne"
+          ? { ...p, grupos: [guarnicion("guarnicion")] }
+          : p.clave === "milanesa-de-pollo"
+            ? { ...p, grupos: [guarnicion("guarnicion")] }
+            : p,
+      );
+      const r = leerCarta({ ...cruda, productos });
+      if (!r.ok) throw new Error(r.problemas.join(" | "));
+      return r.carta;
+    };
+    const fichas = (empresa: string) =>
+      c.filas<{ id: string; descripcion: string }>(
+        "select id, descripcion from ficha_de_opcion where empresa_id = $1",
+        [empresa],
+      );
+    const vinculadas = (empresa: string) =>
+      c.contar("select count(*) as n from opcion where empresa_id = $1 and ficha_id is not null", [
+        empresa,
+      ]);
+
+    it("una ficha por (grupo, opción), vinculada a cada plato que la nombra; repetir no cambia nada; la guía se informa como no cargada", async () => {
+      const e = await c.escenario();
+      const carta = conFichas();
+      const ver = await cargar(e, "ver", { carta });
+      expect(ver.ok).toBe(true);
+      expect(acciones(ver, "CREAR").some((r) => r.tipo === "ficha")).toBe(true);
+      expect(await fichas(e.empresa)).toHaveLength(0);
+      const primera = await cargar(e, "aplicar", { carta });
+      expect(primera.ok).toBe(true);
+      const guardadas = await fichas(e.empresa);
+      expect(guardadas).toEqual([
+        {
+          id: Object.values(primera.ids).find((id) => id === guardadas[0]?.id),
+          descripcion: "Papas fritas.",
+        },
+      ]);
+      expect(await vinculadas(e.empresa)).toBe(2);
+      const guia = acciones(primera, "NO_CARGADA").filter((r) => r.tipo === "guia");
+      expect(guia.map((r) => r.clave)).toEqual(["Guarnición"]);
+      const antes = await huella(e.empresa);
+      const segunda = await cargar(e, "aplicar", { carta });
+      expect(segunda.ok && segunda.cuenta.CREAR === 0).toBe(true);
+      expect(await huella(e.empresa)).toEqual(antes);
+      expect(await fichas(e.empresa)).toHaveLength(1);
+      expect(await vinculadas(e.empresa)).toBe(2);
+    });
+
+    it("una ficha editada a mano después NO se pisa: figura como «difiere» y todo sigue igual", async () => {
+      const e = await c.escenario();
+      const carta = conFichas();
+      const primera = await cargar(e, "aplicar", { carta });
+      const fichaId = (await fichas(e.empresa))[0]?.id as string;
+      valorDe(
+        await c.casos.editarFichaDeOpcion(e.gerente, {
+          fichaId,
+          versionEsperada: 1,
+          descripcion: "Texto del dueño.",
+        }),
+      );
+      const segunda = await cargar(e, "aplicar", { carta });
+      expect(segunda.ok).toBe(true);
+      expect(acciones(segunda, "DIFIERE").map((r) => r.tipo)).toEqual(["ficha"]);
+      expect(segunda.cuenta.CREAR).toBe(0);
+      expect((await fichas(e.empresa))[0]?.descripcion).toBe("Texto del dueño.");
+      expect(primera.ok).toBe(true);
+    });
+
+    it("una ficha que ya existía con otro id (del dueño) no se pisa ni se vincula", async () => {
+      const e = await c.escenario();
+      valorDe(
+        await c.casos.crearFichaDeOpcion(e.gerente, {
+          id: nuevoId(),
+          grupo: "Guarnición",
+          nombre: "Papas fritas",
+          descripcion: "La del dueño.",
+        }),
+      );
+      const informe = await cargar(e, "aplicar", { carta: conFichas() });
+      expect(informe.ok).toBe(true);
+      expect(acciones(informe, "DIFIERE").map((r) => r.tipo)).toEqual(["ficha"]);
+      expect(await fichas(e.empresa)).toHaveLength(1);
+      expect(await vinculadas(e.empresa)).toBe(0);
+    });
+
+    it("dos cargas a la vez con fichas no duplican ni dejan vínculos a medias (concurrencia)", async () => {
+      const e = await c.escenario();
+      const carta = conFichas();
+      const [a, b] = await Promise.all([
+        cargar(e, "aplicar", { carta }),
+        cargar(e, "aplicar", { carta }),
+      ]);
+      expect(a.cuenta.RECHAZO + b.cuenta.RECHAZO).toBe(0);
+      const tercera = await cargar(e, "aplicar", { carta });
+      expect(tercera.ok && tercera.cuenta.CREAR === 0).toBe(true);
+      expect(await fichas(e.empresa)).toHaveLength(1);
+      expect(await vinculadas(e.empresa)).toBe(2);
+    });
+
+    it("la ficha de una empresa no se ve en otra (aislamiento) y sin permiso no se escribe nada", async () => {
+      const a = await c.escenario();
+      const b = await c.escenario();
+      await cargar(a, "aplicar", { carta: conFichas() });
+      expect(await fichas(b.empresa)).toHaveLength(0);
+      const antes = await huella(b.empresa);
+      const sinPermiso = await cargar(b, "aplicar", { contexto: b.operador, carta: conFichas() });
+      expect(sinPermiso.ok).toBe(false);
+      expect(await huella(b.empresa)).toEqual(antes);
+      expect(await fichas(b.empresa)).toHaveLength(0);
+    });
+  });
 });

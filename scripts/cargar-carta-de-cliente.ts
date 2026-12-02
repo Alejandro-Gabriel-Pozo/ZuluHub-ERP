@@ -41,6 +41,8 @@ export type CasosDeLaCarga = Pick<
   | "crearFamilia"
   | "editarFamilia"
   | "agregarProductoAFamilia"
+  | "crearFichaDeOpcion"
+  | "vincularFichaDeOpcion"
 >;
 export type ConsultasDeLaCarga = Pick<
   ConsultasDeCatalogo,
@@ -49,10 +51,21 @@ export type ConsultasDeLaCarga = Pick<
   | "listarSeccionesParaGestionar"
   | "listarFamilias"
   | "verFamilia"
+  | "listarFichasDeOpcion"
+  | "fichasDeLasOpcionesDelProducto"
 >;
 
 export type TipoDeRenglon =
-  "seccion" | "producto" | "opciones" | "precio" | "asignar-seccion" | "familia" | "miembro";
+  | "seccion"
+  | "producto"
+  | "opciones"
+  | "ficha"
+  | "vinculo"
+  | "guia"
+  | "precio"
+  | "asignar-seccion"
+  | "familia"
+  | "miembro";
 export type AccionDeRenglon =
   "CREAR" | "SIN_CAMBIOS" | "DIFIERE" | "RECHAZO" | "NO_CARGADA" | "FALLA";
 
@@ -395,6 +408,8 @@ async function planificarYCargar(entrada: EntradaDeCargarCarta): Promise<Informe
   }
 
   // 3. grupos y opciones
+  /** Los productos cuyos grupos de hoy no son los del archivo: no se les vincula ninguna ficha (las opciones pueden no ser las nuestras). */
+  const sinGruposNuestros = new Set<string>();
   for (const p of carta.productos) {
     if (p.grupos.length === 0) continue;
     const id = idDe(`producto:${p.clave}`);
@@ -412,6 +427,7 @@ async function planificarYCargar(entrada: EntradaDeCargarCarta): Promise<Informe
           "DIFIERE",
           "los grupos de hoy no son los del archivo: no se tocan",
         );
+        sinGruposNuestros.add(p.clave);
         continue;
       }
     } else nota("opciones", p.clave, "CREAR");
@@ -431,6 +447,133 @@ async function planificarYCargar(entrada: EntradaDeCargarCarta): Promise<Informe
         }),
       );
     });
+  }
+
+  // 3b. «aparece en la guía» (todavía no hay caso de uso que lo marque: #716, 0127) y fichas de las opciones (la descripción de cada opción y su vínculo con ella)
+  const gruposEnGuia = new Map<string, number>();
+  for (const p of carta.productos) {
+    for (const g of p.grupos) {
+      if (g.enGuia) gruposEnGuia.set(g.nombre, (gruposEnGuia.get(g.nombre) ?? 0) + 1);
+    }
+  }
+  for (const [nombre, platos] of gruposEnGuia) {
+    nota(
+      "guia",
+      nombre,
+      "NO_CARGADA",
+      `${String(platos)} platos lo piden en el archivo; la función que marca «aparece en la guía» todavía no existe (#716, 0127)`,
+    );
+  }
+  type FichaPedida = Readonly<{ id: string; grupo: string; nombre: string; descripcion: string }>;
+  const clavesDeFicha = (grupo: string, opcion: string) =>
+    [claveDeNombre(grupo), claveDeNombre(opcion)] as const;
+  const fichasPedidas = new Map<string, FichaPedida>();
+  for (const p of carta.productos) {
+    for (const g of p.grupos) {
+      for (const o of g.opciones) {
+        if (o.descripcion === null) continue;
+        const [gk, ok] = clavesDeFicha(g.nombre, o.nombre);
+        const clave = `${gk}|${ok}`;
+        if (!fichasPedidas.has(clave))
+          fichasPedidas.set(clave, {
+            id: idDe(`ficha:${gk}/${ok}`),
+            grupo: g.nombre,
+            nombre: o.nombre,
+            descripcion: o.descripcion,
+          });
+      }
+    }
+  }
+  /** Las fichas con las que NO se vincula (existen distintas, con otro id o desactivadas): lo que alguien decidió no se pisa. */
+  const fichasSinVincular = new Set<string>();
+  if (fichasPedidas.size > 0) {
+    const fichasActuales = leer("ficha", "(lista)", await consultas.listarFichasDeOpcion(contexto));
+    const fichaPorId = new Map(fichasActuales.map((f) => [f.ficha.id, f.ficha]));
+    const fichaPorNombre = new Map(
+      fichasActuales.map((f) => [`${f.ficha.grupoClave}|${f.ficha.nombreClave}`, f.ficha]),
+    );
+    for (const [clave, f] of fichasPedidas) {
+      const etiqueta = `${f.grupo}/${f.nombre}`;
+      const actual = fichaPorId.get(f.id);
+      if (actual !== undefined) {
+        if (!actual.activa) {
+          nota("ficha", etiqueta, "DIFIERE", "la ficha está desactivada: no se toca ni se vincula");
+          fichasSinVincular.add(clave);
+        } else if (actual.descripcion !== f.descripcion)
+          nota("ficha", etiqueta, "DIFIERE", "tiene otra descripción que el archivo: no se toca");
+        else nota("ficha", etiqueta, "SIN_CAMBIOS");
+      } else if (fichaPorNombre.has(clave)) {
+        nota(
+          "ficha",
+          etiqueta,
+          "DIFIERE",
+          "ya tiene una ficha propia (otro id): no se toca ni se vincula",
+        );
+        fichasSinVincular.add(clave);
+      } else {
+        nota("ficha", etiqueta, "CREAR");
+        pasos.push(async () => {
+          exigir(
+            "ficha",
+            etiqueta,
+            await casos.crearFichaDeOpcion(contexto, {
+              id: f.id,
+              grupo: f.grupo,
+              nombre: f.nombre,
+              descripcion: f.descripcion,
+            }),
+          );
+        });
+      }
+    }
+    for (const p of carta.productos) {
+      if (sinGruposNuestros.has(p.clave)) continue;
+      const productoId = idDe(`producto:${p.clave}`);
+      const existe = existentes.has(p.clave) && !seCrean.has(p.clave);
+      const vinculosDeHoy = existe
+        ? new Map(
+            leer(
+              "vinculo",
+              p.clave,
+              await consultas.fichasDeLasOpcionesDelProducto(contexto, { productoId }),
+            ).map((v) => [v.opcionId, v.fichaId] as const),
+          )
+        : new Map<string, string | null>();
+      for (const g of p.grupos) {
+        for (const o of g.opciones) {
+          if (o.descripcion === null) continue;
+          const [gk, ok] = clavesDeFicha(g.nombre, o.nombre);
+          if (fichasSinVincular.has(`${gk}|${ok}`)) continue;
+          const fichaId = idDe(`ficha:${gk}/${ok}`);
+          const opcionId = idDe(`opcion:${p.clave}/${g.clave}/${o.clave}`);
+          const etiqueta = `${p.clave}/${g.clave}/${o.clave}`;
+          const hoyVinculada = vinculosDeHoy.get(opcionId);
+          if (hoyVinculada === fichaId) {
+            nota("vinculo", etiqueta, "SIN_CAMBIOS");
+            continue;
+          }
+          if (hoyVinculada !== undefined && hoyVinculada !== null) {
+            nota("vinculo", etiqueta, "DIFIERE", "ya está vinculada a otra ficha: no se cambia");
+            continue;
+          }
+          nota("vinculo", etiqueta, "CREAR");
+          pasos.push(async () => {
+            const hoy = await fichaDe(p.clave, productoId);
+            if (hoy === null) throw new Falla("vinculo", etiqueta, "PRODUCTO_NO_ENCONTRADO");
+            exigir(
+              "vinculo",
+              etiqueta,
+              await casos.vincularFichaDeOpcion(contexto, {
+                productoId,
+                opcionId,
+                fichaId,
+                versionDeOpcionesEsperada: hoy.versionDeOpciones,
+              }),
+            );
+          });
+        }
+      }
+    }
   }
 
   // 4. precios (de la empresa; con variante, uno por tamaño)
