@@ -52,6 +52,8 @@ export type OpcionDePrecio = Readonly<{
   nombre: string;
   /** `null` cuando el recargo es cero a la vista: se muestra solo el nombre, sin «+ $ 0». */
   recargo: ImporteJson | null;
+  /** La descripción breve de la opción (su ficha); ausente si no tiene. */
+  descripcion?: string;
 }>;
 
 export type GrupoDePrecios = Readonly<{ titulo: string; opciones: readonly OpcionDePrecio[] }>;
@@ -80,7 +82,7 @@ export type ErrorDePrecios = Readonly<{
 
 const UNO = cantidadDesdeTexto("1");
 
-type OpcionLeida = Readonly<{ nombre: string; recargo: PrecioUnitario }>;
+type OpcionLeida = Readonly<{ nombre: string; recargo: PrecioUnitario; descripcion?: string }>;
 type GrupoLeido = Readonly<{ titulo: string; opciones: readonly OpcionLeida[] }>;
 
 function leerPrecio(texto: string, ubicacion: string): Resultado<PrecioUnitario, ErrorDePrecios> {
@@ -101,7 +103,11 @@ function leerOpciones(
   for (const [i, opcion] of opciones.entries()) {
     const recargo = leerPrecio(opcion.recargo, `${ubicacion}.${i}`);
     if (!recargo.ok) return recargo;
-    leidas.push({ nombre: opcion.nombre, recargo: recargo.valor });
+    leidas.push({
+      nombre: opcion.nombre,
+      recargo: recargo.valor,
+      ...(opcion.descripcion === undefined ? {} : { descripcion: opcion.descripcion }),
+    });
   }
   return ok(leidas);
 }
@@ -155,6 +161,7 @@ function mostrarGrupo(grupo: GrupoLeido): GrupoDePrecios {
       return {
         nombre: o.nombre,
         recargo: importesIguales(recargo, importeCero(ARS)) ? null : importeAJson(recargo),
+        ...(o.descripcion === undefined ? {} : { descripcion: o.descripcion }),
       };
     }),
   };

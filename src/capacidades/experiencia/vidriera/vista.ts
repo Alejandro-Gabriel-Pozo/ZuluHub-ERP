@@ -11,6 +11,7 @@ import { modeloEfectivo, type ModeloDeVidriera } from "./modelos";
 import { rutaDelLogoServido } from "./logo-publico";
 import { temaDeLaCarta, type TemaDeLaCarta } from "./tema-de-la-carta";
 import { LARGO_MAXIMO_DEL_NOMBRE_DE_ELECCION } from "../../../primitivas/texto/nombre-de-eleccion";
+import { guiaDeLaCarta } from "./guia";
 import { unirConO } from "./unir-con-o";
 import { listaDePreciosDelProducto, type GrupoDePrecios, type ListaDePrecios } from "./precios";
 
@@ -42,9 +43,6 @@ export type VistaDeGrupoDeGuia = Readonly<{
   opciones: readonly VistaDeOpcionDeGuia[];
 }>;
 export type VistaDeGuia = Readonly<{ grupos: readonly VistaDeGrupoDeGuia[] }>;
-
-/** Sin guía: el valor con el que sale toda vista hasta que la lectura de la base la trae. */
-const SIN_GUIA: VistaDeGuia = { grupos: [] };
 
 export type VistaDeTamano = Readonly<{ nombre: string; precio: string }>;
 
@@ -182,8 +180,7 @@ function grupoParaLaVista(grupo: GrupoDePrecios): VistaDeGrupo {
     opciones: grupo.opciones.map((o) => ({
       nombre: o.nombre,
       recargo: o.recargo === null ? null : `+ ${formatearImporte(o.recargo)}`,
-      // Hasta que el puerto traiga la descripción de la opción, ninguna la tiene.
-      descripcion: null,
+      descripcion: o.descripcion ?? null,
     })),
   };
 }
@@ -319,7 +316,7 @@ export function armarVistaDeVidriera(
     mensajeDePortada: vidriera.mensajeDePortada,
     portada: null,
     redes: SIN_REDES,
-    guia: SIN_GUIA,
+    guia: guiaDeLaCarta(todos),
     identidad: identidadParaLaVista(vidriera, rutaPublica),
     hrefDeLaVidriera: rutaPublica === "" ? "/" : rutaPublica,
     secciones,

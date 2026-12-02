@@ -686,3 +686,42 @@ describe("armarVistaDeVidriera: el modelo efectivo (L1 del Libro)", () => {
     expect(con("CUADRICULA", ["vidriera_modelo_cuadricula"])).toBe("LISTA");
   });
 });
+
+describe("la descripción de la opción y la guía llegan de la lectura", () => {
+  const base = publicada(CAFETERIA);
+  const uno = base.secciones[0]!.productos[0]!;
+  const armar = (opciones: { nombre: string; recargo: string; descripcion?: string }[]) =>
+    armarVistaDeVidriera(
+      {
+        ...base,
+        secciones: [
+          {
+            id: "a",
+            nombre: "A",
+            productos: [
+              { ...uno, obligatorios: [{ titulo: "Salsas", opciones }], adicionales: [] },
+            ],
+          },
+        ],
+      },
+      "/x",
+    );
+
+  it("la descripción de la opción sale en la vista; sin ficha, null", () => {
+    const v = armar([
+      { nombre: "Rosa", recargo: "0", descripcion: "Tomate y crema" },
+      { nombre: "Fileto", recargo: "0" },
+    ]);
+    expect(v.secciones[0]?.productos[0]?.obligatorios[0]?.opciones).toEqual([
+      { nombre: "Rosa", recargo: null, descripcion: "Tomate y crema" },
+      { nombre: "Fileto", recargo: null, descripcion: null },
+    ]);
+  });
+
+  it("la guía sale armada de las opciones con descripción; sin ninguna, vacía", () => {
+    expect(armar([{ nombre: "Rosa", recargo: "0", descripcion: "Tomate y crema" }]).guia).toEqual({
+      grupos: [{ titulo: "Salsas", opciones: [{ nombre: "Rosa", descripcion: "Tomate y crema" }] }],
+    });
+    expect(armar([{ nombre: "Rosa", recargo: "0" }]).guia).toEqual({ grupos: [] });
+  });
+});
