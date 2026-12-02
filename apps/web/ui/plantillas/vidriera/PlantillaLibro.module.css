@@ -1,5 +1,5 @@
 /*
- * El Libro (maqueta v4 aprobada por el dueño el 01/12/2026, DEC-CAT-013): UNA mirada oscura (la cara «Noche») que no toma los colores de la marca. Fondo #181818 en todas las páginas, acento #98bdbc
+ * El Libro (maqueta v4 aprobada por el dueño el 01/12/2026, DEC-CAT-016): UNA mirada oscura (la cara «Noche») que no toma los colores de la marca. Fondo #181818 en todas las páginas, acento #98bdbc
  * y textos #f5efe2 / #cfc8b8 / #b4d4d3, todos a 7:1 o más sobre el fondo (lo comprueba `PlantillaLibro.test.tsx`). Serif y sans del sistema: sin archivos de fuente. Los tamaños de letra van en rem.
  */
 .libro {

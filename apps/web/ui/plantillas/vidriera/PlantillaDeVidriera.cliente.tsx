@@ -69,7 +69,7 @@ function segmentoGuardado(estado: unknown): string | null {
  * y se lee sin JavaScript; con él, el toque abre la tarjeta sin perder el lugar (la dirección del producto
  * entra al historial y «Atrás» la cierra) y se filtra con la búsqueda.
  *
- * La letra es una sola (DEC-CAT-013, dueño 01/12/2026: se quitaron el control «Letra» y la perilla `letra_base`). Si el modelo es Libro, el navegador lo monta
+ * La letra es una sola (DEC-CAT-016, dueño 01/12/2026: se quitaron el control «Letra» y la perilla `letra_base`). Si el modelo es Libro, el navegador lo monta
  * solo cuando el entorno lo permite; si no (ahorro de datos, red lenta, movimiento reducido), la carta se queda en Lista: esa reserva es automática y no hay control manual.
  */
 export function PlantillaDeVidriera({

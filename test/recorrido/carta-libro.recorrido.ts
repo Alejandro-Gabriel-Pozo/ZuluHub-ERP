@@ -10,7 +10,7 @@ import { armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
  * EL LIBRO DE LA CARTA (L1+L2a), de punta a punta en la app REAL construida y en Chromium: con la perilla `vidriera_modelo_libro`
  * ENCENDIDA y la carta guardada como Libro, el HTML del servidor sigue siendo la Lista (se lee sin JavaScript) y, ya hidratada, la
  * página se vuelve libro (portada, índice numerado, una página por sección). Con movimiento reducido o con el script tardío
- * (más de 2,5 s) se queda en Lista, sin que nada se mueva y sin botones para cambiar (el dueño quitó «Letra» y «Ver como lista» el 01/12/2026, DEC-CAT-013).
+ * (más de 2,5 s) se queda en Lista, sin que nada se mueva y sin botones para cambiar (el dueño quitó «Letra» y «Ver como lista» el 01/12/2026, DEC-CAT-016).
  * Lo que no cambia (perilla apagada = Lista de hoy) lo prueba `carta-modelo-de-la-carta.recorrido.ts`.
  */
 const base = inject("baseDePruebas");

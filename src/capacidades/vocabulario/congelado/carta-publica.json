@@ -373,7 +373,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-CAT-013"
+      "decision": "DEC-CAT-016"
     }
   },
   "vidriera.libro.red_instagram": {
@@ -386,7 +386,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-CAT-013"
+      "decision": "DEC-CAT-016"
     }
   },
   "vidriera.libro.red_whatsapp": {
@@ -399,7 +399,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-CAT-013"
+      "decision": "DEC-CAT-016"
     }
   },
   "vidriera.libro.red_ubicacion": {
@@ -412,7 +412,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-CAT-013"
+      "decision": "DEC-CAT-016"
     }
   },
   "vidriera.libro.red_facebook": {
@@ -425,7 +425,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-CAT-013"
+      "decision": "DEC-CAT-016"
     }
   },
   "catalogo.carta.mensaje_de_portada": {

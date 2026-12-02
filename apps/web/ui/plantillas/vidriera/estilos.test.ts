@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 /**
  * Los CSS de la plantilla de la carta: texto solo con tokens semánticos (nunca el color de la marca, que
- * solo pinta fondos) y tamaños siempre relativos (rem/em). El Libro es la excepción declarada: tiene su propia mirada oscura (maqueta v4, DEC-CAT-013) y pinta el texto con
+ * solo pinta fondos) y tamaños siempre relativos (rem/em). El Libro es la excepción declarada: tiene su propia mirada oscura (maqueta v4, DEC-CAT-016) y pinta el texto con
  * su paleta `--libro-*`, que no sale de la marca y que `PlantillaLibro.test.tsx` mide a 7:1 sobre el fondo.
  */
 const fuentes = import.meta.glob("./*.module.css", {

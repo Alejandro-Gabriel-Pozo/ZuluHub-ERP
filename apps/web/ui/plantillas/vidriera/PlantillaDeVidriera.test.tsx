@@ -208,7 +208,7 @@ describe("carta: producto sin foto, sin descripción, agotado y con foto (C-7)",
   });
 });
 
-describe("carta: tamaño de la letra (D4; única desde el 01/12/2026, DEC-CAT-013)", () => {
+describe("carta: tamaño de la letra (D4; única desde el 01/12/2026, DEC-CAT-016)", () => {
   it("no hay control «Letra» ni pasos para elegir", async () => {
     await abrirVidriera();
     expect(page.getByRole("group", { name: "Tamaño de la letra" }).elements()).toHaveLength(0);
