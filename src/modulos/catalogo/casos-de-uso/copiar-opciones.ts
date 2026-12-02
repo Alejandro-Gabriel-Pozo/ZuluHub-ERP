@@ -100,6 +100,7 @@ export function armarCopiarOpciones(dependencias: DependenciasDeCatalogo) {
           origen.id,
         );
         let gruposCopiados = 0;
+        let gruposEnLaGuia = 0;
         let opcionesCopiadas = 0;
         let preciosCopiados = 0;
         for (const { grupo, opciones: activas } of gruposACopiar) {
@@ -117,6 +118,7 @@ export function armarCopiarOpciones(dependencias: DependenciasDeCatalogo) {
             activo: true,
           });
           gruposCopiados += 1;
+          if (grupo.apareceEnLaGuia === true) gruposEnLaGuia += 1;
           for (const o of activas) {
             const nombreClave = claveDeNombre(o.nombre);
             const ficha = fichasDelOrigen.get(o.id);
@@ -204,6 +206,7 @@ export function armarCopiarOpciones(dependencias: DependenciasDeCatalogo) {
             origenId: origen.id,
             copiaId,
             gruposCopiados,
+            gruposEnLaGuia,
             opcionesCopiadas,
             preciosCopiados,
           },

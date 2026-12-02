@@ -4,7 +4,7 @@
   "quien": "padre",
   "tipo": "CLIENTE",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "La guía de la carta se arma solo con los grupos que el comerciante marca «aparece en la guía» (nace sin marca; los tamaños nunca). Se titula «Guía de la carta», con subtítulo.",
-  "que_cambia": "Antes entraba en la guía toda opción con descripción; ahora solo los grupos marcados (0127; copiar opciones lleva la marca; un tamaño no se marca). Título «Guía de la carta» y subtítulo «Salsas, guarniciones, aderezos y otras preparaciones». El enlace de la tarjeta no cambia (SUPUESTO).",
-  "donde": "Mensaje del dueño del 02/12/2026 trasladado por el orquestador; migraciones/0127_grupo_en_la_guia_de_la_carta.sql; guia.ts; GuiaDelLibro.tsx"
+  "decision": "La guía de la carta se arma solo con los grupos marcados «aparece en la guía» (nace sin marca; los tamaños nunca). Título «Guía de la carta» con subtítulo. Copiar opciones lleva la marca.",
+  "que_cambia": "Antes entraba toda opción con descripción; ahora solo los grupos marcados (0127). Copiar opciones lleva la marca del origen y la auditoría de la copia la cuenta; un tamaño no se marca. Subtítulo «Salsas, guarniciones, aderezos y otras preparaciones». El enlace de la tarjeta no cambia.",
+  "donde": "Mensajes del dueño del 02/12/2026 trasladados por el orquestador («tiene que ser A», «Dejalo así»); migraciones/0127_grupo_en_la_guia_de_la_carta.sql; copiar-opciones.ts; guia.ts"
 }

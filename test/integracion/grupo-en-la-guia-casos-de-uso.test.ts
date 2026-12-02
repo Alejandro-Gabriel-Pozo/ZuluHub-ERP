@@ -248,7 +248,7 @@ describe.skipIf(base === null)("marcar un grupo en la guía de la carta: casos d
     expect(await marca(grupo)).toBe(true);
   });
 
-  it("«Copiar de otro producto» lleva la marca del grupo; un grupo sin marca sigue sin ella", async () => {
+  it("«Copiar de otro producto» lleva la marca SOLO de los grupos que la tenían, jamás la de un tamaño, y la auditoría de la copia la registra", async () => {
     const e = await c.escenario();
     const origen = await productoDeBase(c.dueno, e.empresa);
     const marcado = await grupoDeBase(c.dueno, e.empresa, origen, {
@@ -259,9 +259,15 @@ describe.skipIf(base === null)("marcar un grupo en la guía de la carta: casos d
       clase: "ADICIONAL",
       nombre: "Extras",
     });
+    const tamano = await grupoDeBase(c.dueno, e.empresa, origen, {
+      clase: "VARIANTE",
+      nombre: "Tamaño",
+    });
     await opcionDeBase(c.dueno, e.empresa, origen, marcado, { nombre: "Rosa" });
     await opcionDeBase(c.dueno, e.empresa, origen, extras, { nombre: "Huevo" });
+    await opcionDeBase(c.dueno, e.empresa, origen, tamano, { nombre: "Grande" });
     valorDe(await marcar(e, { producto: origen, grupo: marcado }, true));
+    expect(await marcar(e, { producto: origen, grupo: tamano }, true)).toMatchObject({ ok: false });
     const destino = await productoDeBase(c.dueno, e.empresa);
     valorDe(
       await c.casos.copiarOpciones(e.gerente, {
@@ -271,13 +277,23 @@ describe.skipIf(base === null)("marcar un grupo en la guía de la carta: casos d
         versionDeOpcionesEsperada: await versionDeOpciones(destino),
       }),
     );
-    const { rows } = await c.dueno.query<{ nombre: string; m: boolean }>(
-      "select nombre, aparece_en_la_guia as m from grupo_de_elecciones where producto_id = $1 order by nombre",
+    const { rows } = await c.dueno.query<{ nombre: string; clase: string; m: boolean }>(
+      "select nombre, clase, aparece_en_la_guia as m from grupo_de_elecciones where producto_id = $1 order by nombre",
       [destino],
     );
-    expect(rows).toEqual([
-      { nombre: "Extras", m: false },
-      { nombre: "Salsa", m: true },
+    expect(rows.map((r) => [r.nombre, r.m])).toEqual([
+      ["Extras", false],
+      ["Salsa", true],
+      ["Tamaño", false],
     ]);
+    expect(rows.every((r) => r.clase !== "VARIANTE" || !r.m)).toBe(true);
+    // La auditoría de la copia dice cuántos grupos viajaron con la marca.
+    const copias = (await c.auditoria(e.empresa, "OPCIONES_COPIADAS")) as unknown as {
+      entidad_id: string;
+      despues: { gruposEnLaGuia: number };
+    }[];
+    expect(
+      copias.filter((x) => x.entidad_id === destino).map((x) => x.despues.gruposEnLaGuia),
+    ).toEqual([1]);
   });
 });
