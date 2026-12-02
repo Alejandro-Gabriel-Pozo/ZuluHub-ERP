@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { qrComoSvg } from "../../src/adaptadores/qr/qr-svg";
 import { leerElQrDelSvg } from "../utilidades/qr-svg";
 import { cartaDeBase } from "../integracion/carta-publica-apoyo";
+import { crearDominio } from "../integracion/marcas-apoyo";
 import { armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 
 /**
@@ -47,6 +48,11 @@ describe.skipIf(base === null)("recorrido del portal de la empresa", () => {
       activarModulosEnDesarrollo: true,
     });
     try {
+      await crearDominio(mundo.mundo.dueno, mundo.mundo.marcaA, {
+        host: "carta.portal.localhost",
+        superficie: "CARTA",
+        canonico: true,
+      });
       const pagina = await abrir(mundo);
       const entrada = menu(pagina).locator('a[href="/catalogo/portal"]');
       await entrada.waitFor({ state: "attached" });
@@ -54,10 +60,10 @@ describe.skipIf(base === null)("recorrido del portal de la empresa", () => {
       // Las entradas del área cuelgan de un desplegable: el clic va directo al enlace, que es lo que haría el toque.
       await entrada.dispatchEvent("click");
       await pagina.waitForURL(/\/catalogo\/portal$/);
-      await pagina.getByLabel("Línea sobre el título").waitFor();
+      await pagina.getByLabel("Nombre de la empresa").waitFor();
 
-      await pagina.getByLabel("Línea sobre el título").fill("Nuestros locales");
-      await pagina.getByLabel("Título", { exact: true }).fill("Elegí dónde ir");
+      await pagina.getByLabel("Nombre de la empresa").fill("Nuestros locales");
+      await pagina.getByLabel("Texto debajo del nombre", { exact: true }).fill("Elegí dónde ir");
       await pagina.getByLabel("Encabezado").selectOption({ label: "Azul" });
       await pagina.getByLabel("Dirección del logo").fill(LOGO);
       await pagina.getByRole("button", { name: "Quitar" }).first().click();
@@ -79,16 +85,14 @@ describe.skipIf(base === null)("recorrido del portal de la empresa", () => {
         .toBe(1);
 
       await pagina.reload();
-      await pagina.getByLabel("Línea sobre el título").waitFor();
-      expect(await pagina.getByLabel("Línea sobre el título").inputValue()).toBe(
-        "Nuestros locales",
-      );
-      expect(await pagina.getByLabel("Título", { exact: true }).inputValue()).toBe(
+      await pagina.getByLabel("Nombre de la empresa").waitFor();
+      expect(await pagina.getByLabel("Nombre de la empresa").inputValue()).toBe("Nuestros locales");
+      expect(await pagina.getByLabel("Texto debajo del nombre", { exact: true }).inputValue()).toBe(
         "Elegí dónde ir",
       );
       expect(await pagina.getByLabel("Dirección de la imagen").inputValue()).toBe(IMAGEN);
       expect(await pagina.getByLabel("Dirección del logo").inputValue()).toBe(LOGO);
-      // Con el portal creado aparece su dirección pública y el QR descargable de ESA dirección (el SVG que baja es el que se dibuja a partir del texto que se ve).
+      // Con el portal creado aparece su dirección pública (con el host de carta de la marca, que el recorrido da de alta; sin host no hay dirección completa ni QR) y el QR descargable de ESA dirección (el SVG que baja es el que se dibuja a partir del texto que se ve).
       const direccion =
         (await pagina.locator("p", { hasText: "/portal/" }).first().textContent())?.trim() ?? "";
       expect(direccion).toMatch(/^https:\/\/[^/]+\/portal\/[A-Za-z0-9_-]{22,64}$/);
@@ -165,7 +169,7 @@ describe.skipIf(base === null)("recorrido del portal de la empresa", () => {
         .toBe(1);
       await pagina.reload();
       await pagina.getByLabel("A · Listado de tarjetas").check();
-      await pagina.getByLabel("Nombre").fill("Casa central");
+      await pagina.getByLabel("Nombre", { exact: true }).fill("Casa central");
       await pagina.getByLabel("Teléfono").fill("299123456");
       await pagina
         .getByRole("region", { name: "Vista previa" })

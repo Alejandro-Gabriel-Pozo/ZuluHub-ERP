@@ -1,8 +1,8 @@
 import type { FichaDePantalla } from "./ficha-de-mesas";
 
 /**
- * LA FICHA DE LA PANTALLA «PORTAL» (portal de la vidriera, 0078; DDD:174: toda pantalla tiene su ficha). Una ruta, `/catalogo/portal`, de la EMPRESA (no de una sucursal): el aspecto del portal (variante A o B, línea
- * y título, tres colores, logo y, con la B, la imagen por dirección externa). Misma forma que `ficha-de-cuentas-de-fotos.ts` y la comprueba `test/web/ficha-del-portal.test.ts` contra el catálogo de textos y
+ * LA FICHA DE LA PANTALLA «PORTAL» (portal de la vidriera, 0078; DDD:174: toda pantalla tiene su ficha). Una ruta, `/catalogo/portal`, de la EMPRESA (no de una sucursal): el aspecto del portal (variante A o B, nombre de la empresa
+ * y texto debajo del nombre, tres colores, logo y, con la B, la imagen por dirección externa). Misma forma que `ficha-de-cuentas-de-fotos.ts` y la comprueba `test/web/ficha-del-portal.test.ts` contra el catálogo de textos y
  * el de permisos. No crea acciones ni permisos: declara los que ya existen (`vidrieras.ver` para ver, `vidrieras.administrar_portal` para guardar: gerente y administrador).
  *
  * Qué se ve sin permiso de guardar: el formulario con todo apagado y «Guardar» apagado (la consulta de ver pide `vidrieras.ver`, la de los tres roles). Todo rechazo (versión vieja, dato inválido, falta de permiso)
@@ -10,10 +10,10 @@ import type { FichaDePantalla } from "./ficha-de-mesas";
  *
  * SUPUESTOS (DEC-CAT-008; el orquestador los acepta por delegación; se revierten cambiando lo dicho):
  *  1. La ruta es propia, hermana de «Carta en línea», CON entrada en el menú (la regla de pantalla exige fila o enlace): grupo «Carta», módulo `vidriera` y perilla `vidriera_por_qr`, la que gobierna si el portal se sirve (0083).
- *  2. La pantalla trae el aspecto (variante, línea, título, colores, logo con su dirección, imagen) y, por sucursal con carta en línea, la tarjeta (variante A: nombre, teléfono, foto, orden con «Subir» y «Bajar», ocultar) o la zona (variante B: izquierda, arriba, ancho y alto en %, con coma decimal), con su vista previa. Una sucursal sin carta en línea dice «Fuera de línea». Los porcentajes se escriben, no se arrastran.
+ *  2. La pantalla trae el aspecto (variante, nombre de la empresa, texto debajo del nombre, colores, logo con su dirección, imagen) y, por sucursal con carta en línea, la tarjeta (variante A: nombre, teléfono, foto, orden con «Subir» y «Bajar», ocultar) o la zona (variante B: izquierda, arriba, ancho y alto en %, con coma decimal), con su vista previa. Una sucursal sin carta en línea dice «Fuera de línea». Los porcentajes se escriben, no se arrastran.
  *  3. Las pestañas «Colores» y «Modelo» de la maqueta se muestran como grupos del mismo formulario (sin navegación interna).
  *  4. Guardar manda SIEMPRE las dos listas completas (tarjetas y zonas): cambiar de variante no pierde lo cargado en la otra; lo de una sucursal que acá no se edita (sin carta en línea o fuera de tu alcance) se manda tal cual para no perderlo. Una tarjeta se crea por cada sucursal con carta en línea al guardar. Revertir: no mandar tarjetas sin cargar.
- *  5. E-4: con el portal creado, debajo del formulario se ve su dirección pública (`/portal/<código>` en el dominio propio activo de la empresa o, si no, en el host de la marca, como la carta) con «Copiar» y su QR descargable en SVG (los textos y el componente de la carta en línea). El QR lleva en el centro el logo de la empresa (a lo sumo el 20 % del lado, sobre un respaldo blanco, nivel «H»; traído con el traedor seguro del logo) solo si el logo está cargado, visible y de una cuenta activa; si no, sale sin logo y se lee igual. Sin portal creado no hay QR. Revertir: quitar el logo del QR o la sección.
+ *  5. E-4: con el portal creado, debajo del formulario se ve su dirección pública (`/portal/<código>` en el host PÚBLICO de la carta: el dominio propio activo de la empresa o, si no, el host canónico de CARTA de su marca; nunca el de la aplicación, donde el portal no se sirve; sin ninguno, solo el camino y sin QR) con «Copiar» y su QR descargable en SVG (los textos y el componente de la carta en línea). El QR lleva en el centro el logo de la empresa (a lo sumo el 20 % del lado, sobre un respaldo blanco, nivel «H»; traído con el traedor seguro del logo) solo si el logo está cargado, visible y de una cuenta activa; si no, sale sin logo y se lee igual. Sin portal creado no hay QR. Revertir: quitar el logo del QR o la sección.
  * Previene: un botón o un texto que nadie aprobó, y una acción de permiso que se mueve sin que la ficha lo note.
  */
 
@@ -22,6 +22,12 @@ const DE_LA_MAQUETA = {
     "el dueño, maqueta portal-de-la-empresa.html (aprobada) y pedido del 12/11/2026; por delegación (fila 173) el orquestador acepta el inventario de textos (DEC-CAT-008)",
   donde:
     "Pedernal-docs 10-ux-ui, maqueta portal-de-la-empresa.html y carta-libro.html; arquitectura/decisiones/registro/DEC-CAT-008.json",
+} as const;
+const DEL_DUENIO_01_12 = {
+  decidio:
+    "el dueño, chat del 01/12/2026: «Línea sobre el título» pasa a «Nombre de la empresa» y «Título» a «Texto debajo del nombre» (DEC-CAT-013)",
+  donde:
+    "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md (chat del 01/12/2026); arquitectura/decisiones/registro/DEC-CAT-013.json",
 } as const;
 const YA_APROBADO = {
   decidio:
@@ -96,8 +102,8 @@ export const FICHA_DEL_PORTAL = {
     "portal.mostrar": { usos: [USO], fuente: DE_LA_MAQUETA },
     "portal.modelo_a": { usos: [USO], fuente: DE_LA_MAQUETA },
     "portal.modelo_b": { usos: [USO], fuente: DE_LA_MAQUETA },
-    "portal.linea": { usos: [USO], fuente: DE_LA_MAQUETA },
-    "portal.tit": { usos: [USO], fuente: DE_LA_MAQUETA },
+    "portal.linea": { usos: [USO], fuente: DEL_DUENIO_01_12 },
+    "portal.tit": { usos: [USO], fuente: DEL_DUENIO_01_12 },
     "portal.enc": { usos: [USO], fuente: DE_LA_MAQUETA },
     "portal.pag": { usos: [USO], fuente: DE_LA_MAQUETA },
     "portal.detras": { usos: [USO], fuente: DE_LA_MAQUETA },

@@ -152,6 +152,53 @@ describe.skipIf(base === null)(
       });
     });
 
+    describe("el lector del host CANÓNICO de la carta de la marca (el host público cuando la empresa no tiene propio)", () => {
+      /** Con el rol real de la app y el contexto firmado de una empresa, pidiendo el canónico de CARTA de una marca. */
+      async function canonicoDeCarta(empresa: string, marca: string) {
+        return exito(
+          await entorno.ejecutar({ contexto: comoEmpresa(empresa as never) }, async ({ db }) => {
+            const lector = crearLecturaDeHostsPropios(db.withTables<HostsPropiosDb>());
+            return { ok: true as const, valor: await lector.canonicoDeLaCartaDeLaMarca(marca) };
+          }),
+        );
+      }
+
+      it("devuelve el canónico ACTIVO de CARTA de ESA marca; nunca el de otra marca, ni uno de otra superficie, ni uno pendiente; sin ninguno, null", async () => {
+        const empresa = (await crearEmpresaActiva(entorno)).empresa;
+        const marca = await crearMarca(dueno);
+        const otraMarca = await crearMarca(dueno);
+        expect(await canonicoDeCarta(empresa, marca)).toBeNull();
+        // Un canónico ACTIVO de la superficie APP de la marca y uno PENDIENTE de CARTA: ninguno sirve.
+        await crearDominio(dueno, marca, { superficie: "APP", canonico: true, estado: "ACTIVO" });
+        await crearDominio(dueno, marca, {
+          superficie: "CARTA",
+          canonico: true,
+          estado: "PENDIENTE_VERIFICACION",
+        });
+        expect(await canonicoDeCarta(empresa, marca)).toBeNull();
+        const deLaOtra = await crearDominio(dueno, otraMarca, {
+          superficie: "CARTA",
+          canonico: true,
+          estado: "ACTIVO",
+        });
+        // El de otra marca existe y la app lo ve (`dominio_app_leer`): por eso se pide siempre con la marca.
+        expect(await canonicoDeCarta(empresa, marca)).toBeNull();
+        expect(await canonicoDeCarta(empresa, otraMarca)).toBe(deLaOtra.host);
+      });
+
+      it("la marca con su CARTA canónica ACTIVA: la empresa sin dominio propio lo lee", async () => {
+        const empresa = (await crearEmpresaActiva(entorno)).empresa;
+        const marca = await crearMarca(dueno);
+        const carta = await crearDominio(dueno, marca, {
+          superficie: "CARTA",
+          canonico: true,
+          estado: "ACTIVO",
+        });
+        expect(await hostActivo(empresa, "CARTA")).toBeNull();
+        expect(await canonicoDeCarta(empresa, marca)).toBe(carta.host);
+      });
+    });
+
     describe("la política dominio_app_leer_propio", () => {
       it("la empresa A ve solo sus hosts ACTIVOS: no los pendientes ni los retirados suyos, ni los de B", async () => {
         expect(await lecturaDeLaApp(a)).toEqual([h.cartaA.host]);
