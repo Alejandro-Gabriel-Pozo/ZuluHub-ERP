@@ -6,7 +6,7 @@ import {
 import type { ContextoOperativo } from "../contexto/contexto";
 import { seControlaStockLaClase } from "../modulos/catalogo/publico";
 import { aRespuestaDeExcepcion, errorAPublico, type DependenciasDeRespuesta } from "./a-respuesta";
-import { leerElPedidoDeAltaRapida } from "./entradas-de-alta-rapida";
+import { leerElPedidoDeAltaRapida, leerLasFilasDeAltaRapida } from "./entradas-de-alta-rapida";
 import { traducirErrorDeCatalogo } from "./errores-de-catalogo";
 import type { Web } from "./web";
 
@@ -99,4 +99,24 @@ export async function darDeAltaRapidaElProducto(
   } catch (excepcion) {
     return aRespuestaDeExcepcion(excepcion, d.respuesta);
   }
+}
+
+/**
+ * La carga rápida (DEC-PRO-013): da de alta cada fila con `darDeAltaRapidaElProducto`, UNA POR UNA y en el orden en que llegaron, y devuelve el resultado de cada fila en ese mismo orden. Cada fila es
+ * independiente: una con error (nombre repetido, clase inválida, sin permiso…) queda con su error y las demás se guardan igual; no hay una transacción que las una (cada fila ya es atómica por
+ * sí sola, ver arriba). Repetir el mismo pedido no duplica nada: cada fila lleva su clave de creación y la ya creada vuelve como `yaExistia`. Un pedido que no es una lista, vacío o con más filas
+ * que el tope sale como el genérico sin escribir nada.
+ */
+export async function darDeAltaRapidaLasFilas(
+  d: DependenciasDeAltaRapidaWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<readonly Respuesta<ResultadoDeAltaRapida>[]>> {
+  const filas = leerLasFilasDeAltaRapida(crudo);
+  if (!filas.ok) return { ok: false, error: GENERICO };
+  const resultados: Respuesta<ResultadoDeAltaRapida>[] = [];
+  for (const fila of filas.valor) {
+    resultados.push(await darDeAltaRapidaElProducto(d, contexto, fila));
+  }
+  return { ok: true, dato: resultados };
 }
