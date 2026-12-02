@@ -1,0 +1,141 @@
+name: Cargar la carta de un cliente
+
+# Carga, en la base PROPIA de un cliente, la carta de `scripts/clientes/<codigo>-carta.json` (hoy, `cliente-hdn`): Actions → «Cargar la carta de un cliente» → Run workflow.
+# Solo a mano, solo desde main, solo para un cliente de la lista cerrada, con la aprobación del dueño (Environment del cliente) y, para «aplicar», con su frase.
+#
+#  - Dos modos: `ver` (valida todo contra la base real y lista qué crearía, qué ya está, qué difiere y qué rechazaría: NO escribe datos) y `aplicar` (carga lo que falta). Conviene correr `ver` antes de `aplicar`.
+#  - Escribe SOLO a través de los casos de uso del catálogo (los mismos de la pantalla: permiso, validación, idempotencia, versiones y auditoría), con un contexto operativo firmado de la persona GERENTE (o
+#    ADMINISTRADOR) de la empresa. La carga solo AGREGA: lo ya cargado se saltea, lo que alguien cambió después no se pisa y un choque frena todo antes de escribir. Repetir no cambia nada.
+#  - Credenciales (ninguna otra): la cadena del dueño (`PEDERNAL_DB_DUENO_DIRECTA`) para (1) LEER la identidad y la clave de contexto vigente y (2) crear y borrar el login EFÍMERO `carga_tmp_<hex>`, miembro de
+#    `pedernal_app` (vence a los 30 minutos y se borra siempre al terminar; no toca la clave de la web ni deja un rol permanente). Los datos de negocio los escribe ese login, nunca la cadena del dueño.
+#  - SIN snapshot ni rama de respaldo de Neon (no usa NEON_API_KEY): la carga solo agrega datos y todo queda en la auditoría a nombre de la persona del contexto.
+#  - Cerraduras de los otros flujos de cliente: grupo de concurrencia `migrar-<ambiente>`, candado de host de la base, base al día. El informe lleva el id de esta corrida y el mapa «clave → id».
+#  - Secretos del Environment del cliente (nunca en el repositorio): PEDERNAL_DB_DUENO_DIRECTA. Variable (no secreta): PEDERNAL_HOST_DE_LA_BASE. Ningún paso imprime un secreto.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ambiente:
+        description: "Qué cliente"
+        type: choice
+        required: true
+        options:
+          # Clientes con base propia (lista cerrada): `- cliente-<codigo>`, la misma de `migrar.yml`.
+          - cliente-hdn
+      modo:
+        description: "ver = solo mirar (no escribe datos) · aplicar = cargar lo que falta"
+        type: choice
+        required: true
+        default: ver
+        options:
+          - ver
+          - aplicar
+      confirmacion:
+        description: "Solo para «aplicar»: escribir CARGAR CARTA CLIENTE-HDN"
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  # El MISMO grupo que `migrar.yml`, el alta, el despliegue y las perillas de ese cliente. Lo que ya corre nunca se cancela: el nuevo espera.
+  group: migrar-${{ inputs.ambiente }}
+  cancel-in-progress: false
+
+jobs:
+  validar:
+    name: Validar la corrida
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    outputs:
+      ambiente: ${{ steps.validar.outputs.ambiente }}
+      modo: ${{ steps.validar.outputs.modo }}
+    steps:
+      - id: validar
+        run: |
+          set -eu
+          if [ "$REF" != "refs/heads/main" ]; then
+            echo "::error::Solo se carga la carta desde la rama main (esta corrida es de $REF). Volvé a correrlo eligiendo main en «Use workflow from»."
+            exit 1
+          fi
+          case "$AMBIENTE" in
+            # Un cliente con base propia (lista cerrada), con su frase: `cliente-<codigo>) esperado="CARGAR CARTA CLIENTE-<CODIGO>" ;;`
+            cliente-hdn) esperado="CARGAR CARTA CLIENTE-HDN" ;;
+            *) echo "::error::Ambiente no permitido."; exit 1 ;;
+          esac
+          case "$MODO" in
+            ver) ;;
+            aplicar)
+              if [ "$CONFIRMACION" != "$esperado" ]; then
+                echo "::error::Para aplicar en $AMBIENTE hay que escribir exactamente «$esperado» en el campo de confirmación."
+                exit 1
+              fi
+              ;;
+            *) echo "::error::Modo no permitido (ver o aplicar)."; exit 1 ;;
+          esac
+          echo "ambiente=$AMBIENTE" >> "$GITHUB_OUTPUT"
+          echo "modo=$MODO" >> "$GITHUB_OUTPUT"
+        env:
+          REF: ${{ github.ref }}
+          AMBIENTE: ${{ inputs.ambiente }}
+          MODO: ${{ inputs.modo }}
+          CONFIRMACION: ${{ inputs.confirmacion }}
+
+  cargar:
+    name: Carta de ${{ needs.validar.outputs.ambiente }} (${{ needs.validar.outputs.modo }})
+    needs: validar
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Los revisores obligatorios (el dueño) aprueban ANTES de que arranque cualquier paso de este job.
+    environment: ${{ needs.validar.outputs.ambiente }}
+    permissions:
+      contents: read
+    steps:
+      - name: Comprobar que el Environment tiene todo lo necesario (solo se nombran las que faltan)
+        run: |
+          set -eu
+          faltan=""
+          [ -n "${PEDERNAL_DB_MIGRACIONES:-}" ] || faltan="$faltan PEDERNAL_DB_DUENO_DIRECTA"
+          [ -n "${PEDERNAL_HOST_DE_LA_BASE:-}" ] || faltan="$faltan PEDERNAL_HOST_DE_LA_BASE"
+          if [ -n "$faltan" ]; then
+            echo "::error::Faltan estos secretos o variables en el Environment del cliente (Settings → Environments → Secrets y Variables):$faltan"
+            exit 1
+          fi
+        env:
+          PEDERNAL_DB_MIGRACIONES: ${{ secrets.PEDERNAL_DB_DUENO_DIRECTA }}
+          PEDERNAL_HOST_DE_LA_BASE: ${{ vars.PEDERNAL_HOST_DE_LA_BASE }}
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          # Sin caché de npm: este job tiene los secretos y no restaura nada que no sea el lockfile.
+      - name: Dependencias (solo las de producción, sin scripts de instalación)
+        run: npm ci --omit=dev --ignore-scripts
+
+      - name: La base tiene que estar al día
+        # Este flujo no migra: eso es de `migrar.yml`. Fail closed (igual que `migrar.yml`): solo pasa con el texto «la base está al día». `shell: bash` activa `pipefail`.
+        shell: bash
+        run: |
+          set -eu
+          npm run migrar -- --ver | tee "$RUNNER_TEMP/estado.txt"
+          if ! grep -q "la base está al día" "$RUNNER_TEMP/estado.txt"; then
+            echo "::error::No se pudo confirmar que la base esté al día (hay migraciones pendientes o la salida de «ver» no tiene un resultado conocido). Corré antes «Migrar» para este cliente y volvé a correr este flujo."
+            exit 1
+          fi
+        env:
+          PEDERNAL_DB_MIGRACIONES: ${{ secrets.PEDERNAL_DB_DUENO_DIRECTA }}
+
+      - name: Cargar la carta (el login efímero se abre y se borra adentro; sin mostrar secretos ni datos personales)
+        # Un solo paso: abrir el login, cargar y borrarlo es una sola corrida del comando (el borrado corre aunque la carga falle). Si el proceso muriera, el login vence solo a los 30 minutos y la próxima corrida lo limpia.
+        run: npm run carta:cargar -- "$AMBIENTE" "$MODO" "scripts/clientes/${AMBIENTE#cliente-}-carta.json"
+        env:
+          AMBIENTE: ${{ needs.validar.outputs.ambiente }}
+          MODO: ${{ needs.validar.outputs.modo }}
+          PEDERNAL_DB_MIGRACIONES: ${{ secrets.PEDERNAL_DB_DUENO_DIRECTA }}
+          PEDERNAL_HOST_DE_LA_BASE: ${{ vars.PEDERNAL_HOST_DE_LA_BASE }}
