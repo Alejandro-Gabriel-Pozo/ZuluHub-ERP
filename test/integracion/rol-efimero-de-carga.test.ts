@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { firmarContexto } from "../../src/adaptadores/postgres/contexto-firmado";
@@ -18,7 +18,7 @@ import { crearPersonaDeBase } from "./fixtures-identidad";
 const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 120_000 });
 
-const hex = () => randomUUID().replaceAll("-", "").slice(0, 16);
+const hex = () => randomBytes(8).toString("hex");
 
 describe.skipIf(base === null)("rol efímero de la carga contra una base real", () => {
   let dueno: pg.Client;
