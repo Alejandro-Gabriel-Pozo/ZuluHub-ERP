@@ -70,7 +70,7 @@ export function FormularioDeReceta({
   /** Qué hoja de elegir está abierta: la de ingredientes, la del producto de una receta nueva o ninguna. */
   const [hoja, setHoja] = useState<"INGREDIENTE" | "PRODUCTO" | null>(null);
   /** La línea recién agregada: al cerrarse la hoja, el foco va a su «Bruto» (lo que sigue es cargar la cantidad). */
-  const [aEnfocar, setAEnfocar] = useState<string | null>(null);
+  const aEnfocar = useRef<string | null>(null);
   const [vista, setVista] = useState<VistaDeLaConfirmacion | null>(null);
   const [errorDeLaVista, setErrorDeLaVista] = useState<ErrorPublico | null>(null);
   const [calculando, setCalculando] = useState(false);
@@ -85,10 +85,10 @@ export function FormularioDeReceta({
     lineas.every((l) => hayCantidad(l.bruto));
 
   useEffect(() => {
-    if (aEnfocar === null) return;
-    document.querySelector<HTMLInputElement>(`#linea-${aEnfocar} input`)?.focus();
-    setAEnfocar(null);
-  }, [aEnfocar]);
+    if (aEnfocar.current === null) return;
+    document.querySelector<HTMLInputElement>(`#linea-${aEnfocar.current} input`)?.focus();
+    aEnfocar.current = null;
+  }, [lineas]);
 
   const cambiar = (clave: string, cambio: Partial<LineaDelFormulario>) => {
     setLineas((actuales) => actuales.map((l) => (l.clave === clave ? { ...l, ...cambio } : l)));
@@ -304,7 +304,7 @@ export function FormularioDeReceta({
           ]);
           setSiguiente(siguiente + 1);
           setHoja(null);
-          setAEnfocar(clave);
+          aEnfocar.current = clave;
         }}
         alCerrar={() => {
           setHoja(null);
