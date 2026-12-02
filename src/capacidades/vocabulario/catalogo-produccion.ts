@@ -276,7 +276,7 @@ export const TEXTOS_DE_PRODUCCION = {
   "receta.edicion.volver_a_editar": { porDefecto: "Volver a editar" },
   // «Agregar ingrediente»: el botón y el título de la hoja de ingredientes (`receta.html`, `vHoja`). Aprobado por el dueño el 15/11/2026, fila 171 (T28 y T29); se declara acá porque hasta ahora la
   // pantalla usaba «Agregar» (`compras.ficha.agregar`). Lo usa el formulario de la receta; DEC-PRO-010.
-  // El aviso cuando «Nuevo producto» dentro de la hoja crea el producto pero no lo puede dejar controlando stock (la persona no tiene el permiso de controlar): SUPUESTO a aprobar, DEC-PRO-012.
+  // El aviso cuando «Nuevo producto» dentro de la hoja crea el producto pero no lo puede dejar controlando stock (la persona no tiene el permiso de controlar): texto aprobado por el dueño el 02/12/2026 («Acepto recomendaciones»), DEC-PRO-012.
   "receta.edicion.sin_control_de_stock": {
     porDefecto: "Se creó sin controlar el stock",
     usos: [
