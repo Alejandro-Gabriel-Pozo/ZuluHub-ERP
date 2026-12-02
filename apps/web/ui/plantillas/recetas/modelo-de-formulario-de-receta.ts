@@ -56,8 +56,6 @@ export type EntradaDelFormulario = Readonly<{
   version: number;
 }>;
 
-type Opcion = Readonly<{ valor: string; etiqueta: string }>;
-
 export type LineaDelFormulario = Readonly<{
   clave: string;
   ingredienteId: string;

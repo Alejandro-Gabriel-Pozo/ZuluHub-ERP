@@ -74,7 +74,7 @@ describe("CargaRapidaDeProductos", () => {
     await vi.waitFor(() => {
       expect(guardar).toHaveBeenCalledTimes(1);
     });
-    const filas = enviado(guardar as unknown as ReturnType<typeof vi.fn>);
+    const filas = enviado(guardar);
     expect(filas).toHaveLength(2);
     expect(filas[0]).toMatchObject({
       claseDeUso: "MATERIA_PRIMA",
