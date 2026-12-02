@@ -2,8 +2,10 @@ import { errorDeCodigo, type Respuesta } from "../capacidades/experiencia/respue
 import type { ContextoOperativo } from "../contexto/contexto";
 import {
   vendeLaClase,
+  type ErrorDeGuardarGrupoDeOpciones,
   type GrupoDeFicha,
   type GrupoDeVistaPrevia,
+  type GrupoParaEditar as GrupoLeidoParaEditar,
 } from "../modulos/catalogo/publico";
 import { err } from "../primitivas/resultado/resultado";
 import {
@@ -13,7 +15,12 @@ import {
   type DependenciasDeRespuesta,
 } from "./a-respuesta";
 import { armarElConjunto } from "./conjunto-de-opciones";
-import { leerElPedidoDeCopia, leerElPedidoDeGrupo } from "./entradas-de-opciones";
+import { armarLaEntradaDeGuardar } from "./entrada-de-guardar-grupo";
+import {
+  leerElPedidoDeCopia,
+  leerElPedidoDeGrupo,
+  type PedidoDeGrupo,
+} from "./entradas-de-opciones";
 import { identificador } from "./entradas-de-facturacion";
 import { traducirErrorDeCatalogo } from "./errores-de-catalogo";
 import type { Web } from "./web";
@@ -40,18 +47,29 @@ import type { Web } from "./web";
 export type DependenciasDeOpcionesWeb = Readonly<{
   casosDeUso: () => Pick<
     ReturnType<Web["casosDeUsoDeCatalogo"]>,
-    "editarOpciones" | "copiarOpciones"
+    "editarOpciones" | "copiarOpciones" | "guardarGrupoDeOpciones"
   >;
   consultas: () => Pick<
     ReturnType<Web["consultasDeCatalogo"]>,
-    "verProducto" | "productosParaCopiar" | "vistaPreviaDeCopiaDeOpciones"
+    | "verProducto"
+    | "productosParaCopiar"
+    | "vistaPreviaDeCopiaDeOpciones"
+    | "opcionesParaLaPantalla"
   >;
   respuesta: DependenciasDeRespuesta;
   /** Un identificador nuevo (uuid) para la clave del cambio; entra como dato para poder probarlo. */
   nuevoId: () => string;
 }>;
 
-export type OpcionParaLaPantalla = Readonly<{ id: string; nombre: string; recargo: string }>;
+export type OpcionParaLaPantalla = Readonly<{
+  id: string;
+  nombre: string;
+  recargo: string;
+  /** Derivado del consumo de la versión vigente de la opción (DEC-CAT-022); `solo lectura`. */
+  llevaReceta: boolean;
+  /** La ficha compartida de la opción (DEC-CAT-021) con la versión que se vio y cuántas opciones la usan; `null` si no tiene. */
+  ficha: Readonly<{ descripcion: string; activa: boolean; version: number; usos: number }> | null;
+}>;
 
 export type GrupoParaLaPantalla = Readonly<{
   id: string;
@@ -62,6 +80,8 @@ export type GrupoParaLaPantalla = Readonly<{
   esObligatorio: boolean;
   admiteVarias: boolean;
   seMuestraEnCarta: boolean;
+  /** Si el grupo entra en la guía de la carta (DEC-CAT-023); siempre `false` en la variante. */
+  apareceEnLaGuia: boolean;
   opciones: readonly OpcionParaLaPantalla[];
 }>;
 
@@ -112,8 +132,13 @@ const sinNombre = (campo: string, respuesta: DependenciasDeRespuesta): Respuesta
   error: errorAPublico({ codigo: "CATALOGO_FALTA_EL_NOMBRE", campo }, respuesta),
 });
 
-function deLaPantalla(g: GrupoDeFicha): GrupoParaLaPantalla | null {
+/** Lo que la lectura de la solapa trae de más por grupo (la guía, el rótulo de la receta y la ficha de cada opción), por id de grupo. */
+type Ampliados = ReadonlyMap<string, GrupoLeidoParaEditar>;
+
+function deLaPantalla(g: GrupoDeFicha, ampliados: Ampliados): GrupoParaLaPantalla | null {
   if (!g.activo) return null;
+  const leido = ampliados.get(g.id);
+  const opcionLeida = (id: string) => leido?.opciones.find((o) => o.id === id);
   return {
     id: g.id,
     nombre: g.nombre,
@@ -122,18 +147,39 @@ function deLaPantalla(g: GrupoDeFicha): GrupoParaLaPantalla | null {
     esObligatorio: g.esObligatorio,
     admiteVarias: g.admiteVarias,
     seMuestraEnCarta: g.seMuestraEnCarta,
+    apareceEnLaGuia: g.clase !== "VARIANTE" && leido?.apareceEnLaGuia === true,
     opciones: [...g.opciones]
       .filter((o) => o.activa)
       .sort((a, b) => a.orden - b.orden || a.id.localeCompare(b.id))
-      .map((o) => ({ id: o.id, nombre: o.nombre, recargo: o.recargo })),
+      .map((o) => {
+        const ficha = opcionLeida(o.id)?.ficha ?? null;
+        return {
+          id: o.id,
+          nombre: o.nombre,
+          recargo: o.recargo,
+          llevaReceta: opcionLeida(o.id)?.llevaReceta === true,
+          ficha:
+            ficha === null
+              ? null
+              : {
+                  descripcion: ficha.descripcion,
+                  activa: ficha.activa,
+                  version: ficha.version,
+                  usos: ficha.usos,
+                },
+        };
+      }),
   };
 }
 
 /** Los grupos de la pantalla en el orden de la carta (`orden`, y el id para desempatar). */
-function gruposDeLaPantalla(grupos: readonly GrupoDeFicha[]): readonly GrupoParaLaPantalla[] {
+function gruposDeLaPantalla(
+  grupos: readonly GrupoDeFicha[],
+  ampliados: Ampliados,
+): readonly GrupoParaLaPantalla[] {
   return [...grupos]
     .sort((a, b) => a.orden - b.orden || a.id.localeCompare(b.id))
-    .flatMap((g) => (g.clase === "VARIANTE" ? [] : (deLaPantalla(g) ?? [])));
+    .flatMap((g) => (g.clase === "VARIANTE" ? [] : (deLaPantalla(g, ampliados) ?? [])));
 }
 
 /** Las opciones de un producto de la empresa. Es una LECTURA: no escribe ni audita. */
@@ -152,14 +198,18 @@ export async function verLasOpcionesDeUnProducto(
     const variante = grupos.find((g) => g.clase === "VARIANTE" && g.activo);
     // Una clase que no se vende no tiene solapa de opciones (maqueta): sale como un producto que no está.
     if (!vendeLaClase(producto.claseDeUso)) return { ok: false, error: GENERICO };
+    // Lo que trae de más la lectura de la solapa: la guía de cada grupo y, por opción, «lleva receta» y su ficha compartida.
+    const ampliada = await d.consultas().opcionesParaLaPantalla(contexto, { productoId });
+    if (!ampliada.ok) return conError(ampliada.error, d.respuesta);
+    const ampliados: Ampliados = new Map(ampliada.valor.grupos.map((g) => [g.id, g]));
     return {
       ok: true,
       dato: {
         id: producto.id,
         nombre: producto.nombre,
         versionDeOpciones: producto.versionDeOpciones,
-        grupos: gruposDeLaPantalla(grupos),
-        variante: variante === undefined ? null : deLaPantalla(variante),
+        grupos: gruposDeLaPantalla(grupos, ampliados),
+        variante: variante === undefined ? null : deLaPantalla(variante, ampliados),
         claveDelCambio: d.nuevoId(),
       },
     };
@@ -243,6 +293,45 @@ export async function verLasOpcionesParaCopiar(
   }
 }
 
+/** El error de la acción atómica de «Guardar» tal como sale a la pantalla: la descripción inválida bajo su campo, que otra persona cambió las opciones o la ficha, y el resto del catálogo como siempre. */
+function errorDeGuardarUnGrupo(
+  error: ErrorDeGuardarGrupoDeOpciones,
+  respuesta: DependenciasDeRespuesta,
+): ReturnType<typeof errorAPublico> {
+  if (error.codigo === "DESCRIPCION_DE_OPCION_INVALIDA") {
+    return errorAPublico(
+      {
+        codigo: "CATALOGO_DESCRIPCION_LARGA",
+        ...(error.opcion === undefined ? {} : { campo: `descripcion_${error.opcion}` }),
+      },
+      respuesta,
+    );
+  }
+  if (error.codigo === "OPCIONES_DESACTUALIZADAS" || error.codigo === "VERSION_DESACTUALIZADA")
+    return errorAPublico({ codigo: "CATALOGO_OPCIONES_DESACTUALIZADAS" }, respuesta);
+  return errorAPublico(traducirErrorDeCatalogo(error.codigo), respuesta);
+}
+
+/** Guarda un grupo que ya existe con la acción atómica: lee el grupo, arma la entrada (ids estables de las filas nuevas) y escribe todo o nada. */
+async function guardarUnGrupoExistente(
+  d: DependenciasDeOpcionesWeb,
+  contexto: ContextoOperativo,
+  pedido: PedidoDeGrupo,
+): Promise<Respuesta<Readonly<{ productoId: string }>>> {
+  const leida = await d
+    .consultas()
+    .opcionesParaLaPantalla(contexto, { productoId: pedido.productoId });
+  if (!leida.ok) return conError(leida.error, d.respuesta);
+  const entrada = armarLaEntradaDeGuardar(
+    leida.valor.grupos.find((g) => g.id === pedido.grupoId),
+    pedido,
+  );
+  if (entrada === "GRUPO_NO_EDITABLE") return { ok: false, error: GENERICO };
+  const guardado = await d.casosDeUso().guardarGrupoDeOpciones(contexto, entrada);
+  if (!guardado.ok) return { ok: false, error: errorDeGuardarUnGrupo(guardado.error, d.respuesta) };
+  return { ok: true, dato: { productoId: pedido.productoId } };
+}
+
 /** Guarda un grupo (nuevo o existente) con sus opciones; devuelve el id del producto. Ver las reglas arriba. */
 export async function guardarUnGrupoDeOpciones(
   d: DependenciasDeOpcionesWeb,
@@ -255,6 +344,15 @@ export async function guardarUnGrupoDeOpciones(
   // El nombre vacío del grupo tiene su texto aprobado («Falta el nombre»); cualquier otro nombre inválido es del dominio. Las filas de opciones sin nombre ya no llegan: se descartaron al leerlas.
   if (pedido.nombre.trim() === "") return sinNombre("nombre", d.respuesta);
   try {
+    // Un grupo que ya existe (no la variante): UNA acción atómica con todo lo que edita la pantalla (opciones, guía y fichas).
+    if (pedido.grupoId !== null && !pedido.esVariante)
+      return await guardarUnGrupoExistente(d, contexto, pedido);
+    // El alta de un grupo y la variante siguen por el camino de hoy, que no sabe de guía ni de descripciones: si el pedido las trae, no se las ignora en silencio.
+    if (
+      pedido.apareceEnLaGuia === true ||
+      pedido.opciones.some((o) => (o.descripcion ?? "").trim() !== "")
+    )
+      return { ok: false, error: GENERICO };
     const ficha = await d.consultas().verProducto(contexto, { productoId: pedido.productoId });
     if (!ficha.ok) return conError(ficha.error, d.respuesta);
     if (ficha.valor === null) return { ok: false, error: GENERICO };

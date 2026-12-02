@@ -30,6 +30,9 @@ export const CLAVES_DE_ERRORES_DE_CATALOGO = {
   CATALOGO_CONSUMO_REPETIDO: "catalogo.error.insumo_ya_cargado",
   CATALOGO_CANTIDAD_INVALIDA: "catalogo.error.cantidad_mayor_que_cero",
   CATALOGO_SEGUNDA_VARIANTE: "catalogo.error.una_sola_variante",
+  // Opciones, ficha de la opción (DEC-CAT-024; maqueta «Opciones del administrador» v3, aprobada por el dueño el 02/12/2026): la descripción inválida (bajo su campo) y que otra persona cambió las opciones o la ficha compartida.
+  CATALOGO_DESCRIPCION_LARGA: "catalogo.error.descripcion_larga",
+  CATALOGO_OPCIONES_DESACTUALIZADAS: "catalogo.error.otra_persona_cambio_las_opciones",
   CATALOGO_ACCION_NO_PERMITIDA: "catalogo.error.accion_no_permitida",
   // Ocultar (A15): los dos bloqueos con texto propio, aprobados por el dueño el 12/11/2026 (`productos.html:318`). Valen igual para desactivar.
   CATALOGO_PRODUCTO_CON_EXISTENCIA: "catalogo.error.primero_existencia_en_cero",

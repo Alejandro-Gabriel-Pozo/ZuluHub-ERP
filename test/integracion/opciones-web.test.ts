@@ -11,6 +11,7 @@ import {
   type GrupoParaLaPantalla,
 } from "../../src/composicion/opciones-web";
 import { leerLasFilasDeOpciones } from "../../src/composicion/entradas-de-opciones";
+import { LARGO_MAXIMO_DE_LA_DESCRIPCION_DE_OPCION } from "../../src/primitivas/texto/descripcion-de-opcion";
 import {
   grupoDeBase,
   montarCatalogo,
@@ -176,7 +177,16 @@ describe.skipIf(base === null)("opciones de un producto de la web", () => {
         esObligatorio: true,
         admiteVarias: false,
         seMuestraEnCarta: false,
-        opciones: [{ id: expect.any(String) as string, nombre: "Papas", recargo: "0.000000" }],
+        apareceEnLaGuia: false,
+        opciones: [
+          {
+            id: expect.any(String) as string,
+            nombre: "Papas",
+            recargo: "0.000000",
+            llevaReceta: false,
+            ficha: null,
+          },
+        ],
       },
       {
         id: adicional,
@@ -186,7 +196,16 @@ describe.skipIf(base === null)("opciones de un producto de la web", () => {
         esObligatorio: false,
         admiteVarias: false,
         seMuestraEnCarta: false,
-        opciones: [{ id: expect.any(String) as string, nombre: "Bacon", recargo: "0.000000" }],
+        apareceEnLaGuia: false,
+        opciones: [
+          {
+            id: expect.any(String) as string,
+            nombre: "Bacon",
+            recargo: "0.000000",
+            llevaReceta: false,
+            ficha: null,
+          },
+        ],
       },
     ]);
     expect(JSON.stringify(v)).not.toContain(e.personaDelGerente);
@@ -271,6 +290,102 @@ describe.skipIf(base === null)("opciones de un producto de la web", () => {
       antes.filter((f) => f["nombre"] === "Soda"),
     );
     expect(grupoPorNombre(v2, "Bebidas").opciones).toMatchObject([{ nombre: "Soda" }]);
+  });
+
+  describe("guardar un grupo existente con guía y descripciones (acción atómica)", () => {
+    const filasDe = (g: GrupoParaLaPantalla, descripciones: Record<string, string>) =>
+      g.opciones.map((o, i) => ({
+        clave: `e${String(i)}`,
+        id: o.id,
+        nombre: o.nombre,
+        recargo: o.recargo,
+        descripcion: descripciones[o.nombre] ?? "",
+        fichaVersion: o.ficha?.version ?? null,
+        fichaActiva: o.ficha?.activa ?? null,
+      }));
+    const grupoCreado = async () => {
+      const id = await nuevoProducto();
+      const v0 = await opciones(id);
+      expect(await guardar(id, v0)).toMatchObject({ ok: true });
+      const v1 = await opciones(id);
+      return { id, v1, g: grupoPorNombre(v1, "Agregados") };
+    };
+
+    it("la descripción y la marca de la guía se guardan juntas y la pantalla las ve; «Se usa en» cuenta los platos", async () => {
+      const { id, v1, g } = await grupoCreado();
+      const r = await guardar(id, v1, {
+        grupoId: g.id,
+        apareceEnLaGuia: true,
+        opciones: filasDe(g, { "Queso extra": "Cheddar fundido" }),
+      });
+      expect(r).toMatchObject({ ok: true });
+      const v2 = await opciones(id);
+      const despues = grupoPorNombre(v2, "Agregados");
+      expect(despues.apareceEnLaGuia).toBe(true);
+      expect(despues.opciones.find((o) => o.nombre === "Queso extra")?.ficha).toMatchObject({
+        descripcion: "Cheddar fundido",
+        activa: true,
+        usos: 1,
+      });
+      expect(despues.opciones.find((o) => o.nombre === "Huevo")?.ficha).toBeNull();
+    });
+
+    it("repetir el mismo guardado (doble toque) no cambia nada más: no sube la versión ni duplica", async () => {
+      const { id, v1, g } = await grupoCreado();
+      const pedidoIgual = {
+        grupoId: g.id,
+        apareceEnLaGuia: true,
+        opciones: filasDe(g, { "Queso extra": "Cheddar fundido" }),
+      };
+      expect(await guardar(id, v1, pedidoIgual)).toMatchObject({ ok: true });
+      const v2 = await opciones(id);
+      // El segundo toque llega con la misma página (versión y clave vieja): no escribe otra vez ni se queja.
+      const segundo = await guardar(id, v1, pedidoIgual);
+      expect([codigoDe(segundo)]).toEqual(["OK"]);
+      const v3 = await opciones(id);
+      expect(v3.versionDeOpciones).toBe(v2.versionDeOpciones);
+      expect(grupoPorNombre(v3, "Agregados").opciones).toHaveLength(2);
+    });
+
+    it("dos personas con la misma página: la segunda recibe «otra persona cambió las opciones» y no pisa nada", async () => {
+      const { id, v1, g } = await grupoCreado();
+      expect(
+        await guardar(id, v1, { grupoId: g.id, opciones: filasDe(g, { Huevo: "Pochado" }) }),
+      ).toMatchObject({ ok: true });
+      const segunda = await guardar(id, v1, {
+        grupoId: g.id,
+        nombre: "Otro nombre",
+        opciones: filasDe(g, { Huevo: "Duro" }),
+      });
+      expect(codigoDe(segunda)).toBe("CATALOGO_OPCIONES_DESACTUALIZADAS");
+      const v2 = await opciones(id);
+      expect(
+        grupoPorNombre(v2, "Agregados").opciones.find((o) => o.nombre === "Huevo")?.ficha,
+      ).toMatchObject({ descripcion: "Pochado" });
+      expect(v2.grupos.some((x) => x.nombre === "Otro nombre")).toBe(false);
+    });
+
+    it("una descripción demasiado larga se rechaza con el campo de esa fila y no guarda nada del grupo", async () => {
+      const { id, v1, g } = await grupoCreado();
+      const r = await guardar(id, v1, {
+        grupoId: g.id,
+        nombre: "No debe quedar",
+        opciones: filasDe(g, { Huevo: "x".repeat(LARGO_MAXIMO_DE_LA_DESCRIPCION_DE_OPCION + 1) }),
+      });
+      expect(r.ok ? "OK" : r.error.codigo).toBe("CATALOGO_DESCRIPCION_LARGA");
+      expect(r.ok ? null : r.error.campo).toBe("descripcion_e1");
+      const v2 = await opciones(id);
+      expect(v2.versionDeOpciones).toBe(v1.versionDeOpciones);
+      expect(v2.grupos.some((x) => x.nombre === "No debe quedar")).toBe(false);
+    });
+
+    it("el alta de un grupo con guía o descripciones todavía no está habilitada: genérico, sin escribir", async () => {
+      const id = await nuevoProducto();
+      const v0 = await opciones(id);
+      const r = await guardar(id, v0, { apareceEnLaGuia: true });
+      expect(codigoDe(r)).toBe("CATALOGO_ACCION_NO_PERMITIDA");
+      expect((await opciones(id)).versionDeOpciones).toBe(v0.versionDeOpciones);
+    });
   });
 
   it("guardar un grupo sin cambiar nada no escribe, no audita y no sube la versión (aunque haya grupos cargados con otra forma)", async () => {

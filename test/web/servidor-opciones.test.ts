@@ -30,6 +30,7 @@ const mundo = vi.hoisted(
   (): {
     contextos: unknown[];
     ediciones: unknown[];
+    guardados: unknown[];
     copias: unknown[];
     resultado: unknown;
     producto: unknown;
@@ -38,6 +39,7 @@ const mundo = vi.hoisted(
   } => ({
     contextos: [],
     ediciones: [],
+    guardados: [],
     copias: [],
     resultado: null,
     producto: null,
@@ -51,6 +53,11 @@ vi.mock("../../apps/web/servidor/composicion", () => ({
       editarOpciones: (contexto: unknown, entrada: unknown) => {
         mundo.contextos.push(contexto);
         mundo.ediciones.push(entrada);
+        return Promise.resolve(mundo.resultado);
+      },
+      guardarGrupoDeOpciones: (contexto: unknown, entrada: unknown) => {
+        mundo.contextos.push(contexto);
+        mundo.guardados.push(entrada);
         return Promise.resolve(mundo.resultado);
       },
       copiarOpciones: (contexto: unknown, entrada: unknown) => {
@@ -73,6 +80,21 @@ vi.mock("../../apps/web/servidor/composicion", () => ({
                 },
           ),
         ),
+      opcionesParaLaPantalla: () => {
+        const producto = mundo.producto as { versionDeOpciones: number } | null;
+        const grupos = mundo.grupos as { opciones: Record<string, unknown>[] }[];
+        return Promise.resolve(
+          ok({
+            productoId: ID,
+            versionDeOpciones: producto === null ? 0 : producto.versionDeOpciones,
+            grupos: grupos.map((g) => ({
+              ...g,
+              apareceEnLaGuia: false,
+              opciones: g.opciones.map((o) => ({ ...o, llevaReceta: false, ficha: null })),
+            })),
+          }),
+        );
+      },
       productosParaCopiar: () => Promise.resolve(ok([{ id: ORIGEN, nombre: "Hamburguesa" }])),
       vistaPreviaDeCopiaDeOpciones: (_contexto: unknown, entrada: unknown) => {
         mundo.vistasPrevias.push(entrada);
@@ -149,6 +171,7 @@ beforeEach(() => {
   Object.assign(mundo, {
     contextos: [],
     ediciones: [],
+    guardados: [],
     copias: [],
     vistasPrevias: [],
     resultado: ok({ versionDeOpciones: 5, yaEstaba: false }),
@@ -281,8 +304,13 @@ describe("guardarElGrupo", () => {
         }),
       ),
     ).rejects.toThrow(REDIRIGIO);
-    expect(mundo.ediciones[0]).toMatchObject({
-      grupos: [{ id: GRUPO, opciones: [{ id: OPCION, nombre: "Mayonesa", recargo: "12.00" }] }],
+    // Un grupo que ya existe va por la acción atómica de «Guardar», no por `editarOpciones`.
+    expect(mundo.ediciones).toEqual([]);
+    expect(mundo.guardados[0]).toMatchObject({
+      productoId: ID,
+      grupoId: GRUPO,
+      versionDeOpcionesEsperada: 4,
+      opciones: [{ id: OPCION, nombre: "Mayonesa", recargo: "12.00" }],
     });
   });
 
@@ -340,13 +368,11 @@ describe("guardarElGrupo", () => {
         }),
       ),
     ).rejects.toThrow(REDIRIGIO);
-    // La opción con el nombre vaciado y la fila vacía no figuran en lo que se manda: el caso de uso desactiva lo que falta (nada se borra; se prueba en `opciones-web.test.ts`).
-    const [grupo] = (
-      mundo.ediciones[0] as { grupos: { opciones: { nombre: string; activa: boolean }[] }[] }
-    ).grupos;
-    expect(grupo?.opciones.map((o) => o.nombre)).toEqual(["Ketchup"]);
-    expect(JSON.stringify(mundo.ediciones[0])).not.toContain("Mayonesa");
-    expect(JSON.stringify(mundo.ediciones[0])).not.toContain('"nombre":""');
+    // La opción con el nombre vaciado y la fila vacía no figuran en lo que se manda: la acción atómica desactiva lo que falta (nada se borra; se prueba en `opciones-web.test.ts`).
+    const [guardado] = mundo.guardados as { opciones: { nombre: string }[] }[];
+    expect(guardado?.opciones.map((o) => o.nombre)).toEqual(["Ketchup"]);
+    expect(JSON.stringify(mundo.guardados[0])).not.toContain("Mayonesa");
+    expect(JSON.stringify(mundo.guardados[0])).not.toContain('"nombre":""');
   });
 
   it("un nombre que no es texto (un archivo) o que falta es vacío: «Falta el nombre», sin salir del formulario ni escribir", async () => {
