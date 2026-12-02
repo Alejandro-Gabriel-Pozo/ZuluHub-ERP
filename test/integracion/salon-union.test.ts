@@ -37,6 +37,7 @@ describe.skipIf(base === null)("salón: unir mesas", () => {
         numero: n,
         forma: "CUADRADA",
         tamano: "CHICA",
+        sillas: 4,
         columna: 1 + ((n - 1) % 7) * 2,
         fila: 1 + Math.floor((n - 1) / 7) * 2,
       }),
@@ -47,7 +48,11 @@ describe.skipIf(base === null)("salón: unir mesas", () => {
   const conPedido = async (platos: number, enviado = false) => {
     const mesaDe = await mesa();
     const cuenta = valorDe(
-      await m.salon.tomarPedido(e.gerente, { cuentaId: nuevoId(), mesaId: mesaDe.id }),
+      await m.salon.tomarPedido(e.gerente, {
+        comensales: 2,
+        cuentaId: nuevoId(),
+        mesaId: mesaDe.id,
+      }),
     ).cuentaId;
     for (let i = 0; i < platos; i++) {
       valorDe(
@@ -150,7 +155,11 @@ describe.skipIf(base === null)("salón: unir mesas", () => {
     const a = await conPedido(1);
     const libre = await mesa();
     const cuentaLibre = valorDe(
-      await m.salon.tomarPedido(e.gerente, { cuentaId: nuevoId(), mesaId: libre.id }),
+      await m.salon.tomarPedido(e.gerente, {
+        comensales: 2,
+        cuentaId: nuevoId(),
+        mesaId: libre.id,
+      }),
     ).cuentaId;
     expect(await unir(a.cuenta, cuentaLibre)).toEqual({ ok: false, error: "MESA_LIBRE" });
     expect(await unir(cuentaLibre, a.cuenta)).toEqual({ ok: false, error: "MESA_LIBRE" });
@@ -173,7 +182,9 @@ describe.skipIf(base === null)("salón: unir mesas", () => {
     const a = await conPedido(1);
     const b = await conPedido(1);
     valorDe(await unir(a.cuenta, b.cuenta));
-    expect(await m.salon.tomarPedido(e.gerente, { cuentaId: nuevoId(), mesaId: b.id })).toEqual({
+    expect(
+      await m.salon.tomarPedido(e.gerente, { comensales: 2, cuentaId: nuevoId(), mesaId: b.id }),
+    ).toEqual({
       ok: false,
       error: "MESA_UNIDA",
     });
@@ -350,12 +361,14 @@ describe.skipIf(base === null)("salón: unir mesas", () => {
       )[0]?.motivo,
     ).toBe("UNIDA_COBRADA");
     expect(
-      valorDe(await m.salon.tomarPedido(e.gerente, { cuentaId: nuevoId(), mesaId: b.id }))
-        .yaExistia,
+      valorDe(
+        await m.salon.tomarPedido(e.gerente, { comensales: 2, cuentaId: nuevoId(), mesaId: b.id }),
+      ).yaExistia,
     ).toBe(false);
     expect(
-      valorDe(await m.salon.tomarPedido(e.gerente, { cuentaId: nuevoId(), mesaId: a.id }))
-        .yaExistia,
+      valorDe(
+        await m.salon.tomarPedido(e.gerente, { comensales: 2, cuentaId: nuevoId(), mesaId: a.id }),
+      ).yaExistia,
     ).toBe(false);
   });
 
@@ -370,6 +383,7 @@ describe.skipIf(base === null)("salón: unir mesas", () => {
           numero: n,
           forma: "CUADRADA",
           tamano: "CHICA",
+          sillas: 4,
           columna: c,
           fila: 1,
         }),
@@ -380,7 +394,7 @@ describe.skipIf(base === null)("salón: unir mesas", () => {
     const cuentas: string[] = [];
     for (const id of ids) {
       const c = valorDe(
-        await m.salon.tomarPedido(x.gerente, { cuentaId: nuevoId(), mesaId: id }),
+        await m.salon.tomarPedido(x.gerente, { comensales: 2, cuentaId: nuevoId(), mesaId: id }),
       ).cuentaId;
       valorDe(
         await m.salon.agregarAlPedido(x.gerente, {

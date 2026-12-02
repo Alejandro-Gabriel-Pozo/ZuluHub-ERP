@@ -36,12 +36,13 @@ describe.skipIf(base === null)("comandas: la nota libre en la base (0104)", () =
         numero: n,
         forma: "CUADRADA",
         tamano: "CHICA",
+        sillas: 4,
         columna: 1 + ((n - 1) % 7) * 2,
         fila: 1 + Math.floor((n - 1) / 7) * 2,
       }),
     );
     const cuentaId = valorDe(
-      await m.salon.tomarPedido(e.gerente, { cuentaId: nuevoId(), mesaId }),
+      await m.salon.tomarPedido(e.gerente, { comensales: 2, cuentaId: nuevoId(), mesaId }),
     ).cuentaId;
     const lineaId = nuevoId();
     valorDe(

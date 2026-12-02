@@ -61,6 +61,7 @@ describe.skipIf(base === null)("cuenta de mesa de la web", () => {
         numero: n,
         forma: "CUADRADA",
         tamano: "CHICA",
+        sillas: 4,
         columna: 1 + ((n - 1) % 7) * 2,
         fila: 1 + Math.floor((n - 1) / 7) * 2,
       }),
@@ -68,7 +69,7 @@ describe.skipIf(base === null)("cuenta de mesa de la web", () => {
     return id;
   };
   const tomar = (mesaId: string, cuentaId = nuevoId(), escenario = e, contexto = e.gerente) =>
-    tomarElPedido(d, contexto, escenario.sucursal, { cuentaId, mesaId });
+    tomarElPedido(d, contexto, escenario.sucursal, { cuentaId, mesaId, comensales: "2" });
   /** Quien pierde una carrera puede recibir el agotamiento del motor (reintentar con el mismo pedido es seguro): se repite y se juzga el resultado de negocio. */
   const repetir = <R extends { ok: boolean; error?: { codigo?: unknown } }>(
     trabajo: () => Promise<R>,
@@ -80,7 +81,11 @@ describe.skipIf(base === null)("cuenta de mesa de la web", () => {
     const libre = await mesa();
     const conPedido = await mesa();
     const cuenta = valorDe(
-      await m.salon.tomarPedido(e.gerente, { cuentaId: nuevoId(), mesaId: conPedido }),
+      await m.salon.tomarPedido(e.gerente, {
+        comensales: 2,
+        cuentaId: nuevoId(),
+        mesaId: conPedido,
+      }),
     ).cuentaId;
     valorDe(
       await m.salon.agregarAlPedido(e.gerente, {
@@ -259,14 +264,22 @@ describe.skipIf(base === null)("cuenta de mesa de la web", () => {
     const cuentaId = nuevoId();
     await tomar(id, cuentaId);
     expect(codigo(await verElMapaDeMesas(d, e.gerente, ""))).toBe(GENERICO);
-    expect(codigo(await tomarElPedido(d, e.gerente, "", { cuentaId: nuevoId(), mesaId: id }))).toBe(
-      GENERICO,
-    );
+    expect(
+      codigo(
+        await tomarElPedido(d, e.gerente, "", { cuentaId: nuevoId(), mesaId: id, comensales: "2" }),
+      ),
+    ).toBe(GENERICO);
     // Desde la otra sucursal de la misma empresa: ni la mesa ni la cuenta son suyas.
     const otra = e.otraSucursal;
     expect(codigo(await verLaFichaDeLaMesa(d, e.gerente, otra, { mesaId: id }))).toBe(GENERICO);
     expect(
-      codigo(await tomarElPedido(d, e.gerente, otra, { cuentaId: nuevoId(), mesaId: id })),
+      codigo(
+        await tomarElPedido(d, e.gerente, otra, {
+          cuentaId: nuevoId(),
+          mesaId: id,
+          comensales: "2",
+        }),
+      ),
     ).toBe(GENERICO);
     const destino = await mesa();
     expect(
@@ -280,7 +293,11 @@ describe.skipIf(base === null)("cuenta de mesa de la web", () => {
     const otra = await m.escenario();
     const ajena = await mesa(otra);
     const cuentaAjena = valorDe(
-      await m.salon.tomarPedido(otra.gerente, { cuentaId: nuevoId(), mesaId: ajena }),
+      await m.salon.tomarPedido(otra.gerente, {
+        comensales: 2,
+        cuentaId: nuevoId(),
+        mesaId: ajena,
+      }),
     ).cuentaId;
     expect(codigo(await verLaFichaDeLaMesa(d, e.gerente, e.sucursal, { mesaId: ajena }))).toBe(
       GENERICO,
@@ -357,7 +374,9 @@ describe.skipIf(base === null)("cuenta de mesa de la web", () => {
     const conCuenta = async (escenario = x) => {
       const id = await mesa(escenario);
       const cuentaId = nuevoId();
-      valorDe(await m.salon.tomarPedido(escenario.gerente, { cuentaId, mesaId: id }));
+      valorDe(
+        await m.salon.tomarPedido(escenario.gerente, { comensales: 2, cuentaId, mesaId: id }),
+      );
       return { id, cuentaId };
     };
 

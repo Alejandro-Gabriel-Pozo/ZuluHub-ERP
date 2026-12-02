@@ -19,6 +19,7 @@ import { ANCLA_DE_MESA } from "../casos-de-uso/cuenta-de-mesa";
 import { estadoDeMesa, type EstadoDeMesa } from "../dominio/estado-de-mesa";
 import type { CuentaDeLaFicha, FichaDeMesa, LineaDeLaFicha } from "./ficha-de-mesa";
 import type { Mesa } from "../persistencia/repositorio-de-mesas";
+import { crearConsultaDeCapacidad } from "./capacidad";
 import type { DependenciasDeConsultasDeSalon, TxDeConsultasDeSalon } from "./contrato";
 import {
   numerosDeMesaDeCuentas,
@@ -76,7 +77,7 @@ export type EntradaDeListarMesas = Readonly<{
 }>;
 
 /** El guard (`mesas.ver`), que la empresa opere, la perilla `salon` del plan y el alcance de sucursales de quien pide: lo primero de toda consulta. */
-async function previo(
+export async function previo(
   tx: TxDeConsultasDeSalon,
   contexto: ContextoOperativo,
   dependencias: DependenciasDeConsultasDeSalon,
@@ -102,6 +103,7 @@ async function previo(
 
 export function crearConsultasDeSalon(dependencias: DependenciasDeConsultasDeSalon) {
   return {
+    ...crearConsultaDeCapacidad(previo, dependencias),
     /** La lista de administración de las mesas de la sucursal, por número (sin las desactivadas salvo que se pidan). */
     listarMesas: (contexto: ContextoOperativo, entrada: EntradaDeListarMesas): Promise<R<Mesa[]>> =>
       dependencias.transacciones.ejecutar<Mesa[], ErrorDeConsultaDeSalon>(

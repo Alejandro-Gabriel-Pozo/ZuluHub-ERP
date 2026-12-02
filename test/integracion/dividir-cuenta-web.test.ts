@@ -41,12 +41,13 @@ describe.skipIf(base === null)("composición web: dividir la cuenta", () => {
         numero: n,
         forma: "CUADRADA",
         tamano: "CHICA",
+        sillas: 4,
         columna: 1 + ((n - 1) % 7) * 2,
         fila: 1 + Math.floor((n - 1) / 7) * 2,
       }),
     );
     const cuentaId = valorDe(
-      await m.salon.tomarPedido(e.gerente, { cuentaId: nuevoId(), mesaId }),
+      await m.salon.tomarPedido(e.gerente, { comensales: 2, cuentaId: nuevoId(), mesaId }),
     ).cuentaId;
     const plato = await m.productoVendible(e.empresa, "3001.00");
     const agregar = async (productoId: string, cantidad: string) => {

@@ -11,6 +11,7 @@ import { aRespuestaDeExcepcion, errorAPublico, type DependenciasDeRespuesta } fr
 import {
   leerElPedidoDeAgregarAlPedido,
   leerElPedidoDeCambiarDeMesa,
+  leerElPedidoDeCorregirComensales,
   leerElPedidoDeTomarPedido,
   leerElPedidoDeUnaCuenta,
   leerElPedidoDelMapa,
@@ -39,7 +40,7 @@ import { accionDelSalon, traducirErrorDeSalon } from "./errores-de-salon";
 export type DependenciasDeCuentaDeMesaWeb = Readonly<{
   casosDeUso: () => Pick<
     CasosDeUsoDeSalon,
-    "tomarPedido" | "agregarAlPedido" | "liberarMesa" | "cambiarDeMesa"
+    "tomarPedido" | "corregirComensales" | "agregarAlPedido" | "liberarMesa" | "cambiarDeMesa"
   >;
   consultas: () => Pick<ConsultasDeSalon, "mapaDeMesas" | "fichaDeMesa">;
   respuesta: DependenciasDeRespuesta;
@@ -51,6 +52,13 @@ type ConElMapa = Readonly<{ consultas: () => Pick<ConsultasDeSalon, "mapaDeMesas
 export type MesaDelMapaParaLaPantalla = MesaDelMapa;
 export type MapaParaLaPantalla = Readonly<{ mesas: readonly MesaDelMapaParaLaPantalla[] }>;
 export type FichaParaLaPantalla = FichaDeMesa;
+
+/** Lo que la pantalla ve de la ocupación de una cuenta de mesa (nulos = la cuenta es anterior a este registro). */
+export type OcupacionParaLaPantalla = Readonly<{
+  comensales: number | null;
+  sillas: number | null;
+  excedeLasSillas: boolean;
+}>;
 
 const GENERICO = errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA");
 
@@ -206,7 +214,9 @@ export function tomarElPedido(
   contexto: ContextoOperativo,
   sucursalId: string,
   crudo: unknown,
-): Promise<Respuesta<Readonly<{ cuentaId: string; yaExistia: boolean }>>> {
+): Promise<
+  Respuesta<Readonly<{ cuentaId: string; yaExistia: boolean }> & OcupacionParaLaPantalla>
+> {
   return accionDelSalon(
     d.respuesta,
     sucursalId,
@@ -216,10 +226,52 @@ export function tomarElPedido(
       const es = await laMesaEsDeLaSucursal(d, contexto, sucursalId, pedido.mesaId);
       if (!es.ok) return es;
       return es.valor
-        ? d.casosDeUso().tomarPedido(contexto, { cuentaId: pedido.cuentaId, mesaId: pedido.mesaId })
+        ? d.casosDeUso().tomarPedido(contexto, {
+            cuentaId: pedido.cuentaId,
+            mesaId: pedido.mesaId,
+            comensales: pedido.comensales,
+          })
         : null;
     },
-    (salida) => ({ cuentaId: salida.cuentaId, yaExistia: salida.yaExistia }),
+    (salida) => ({
+      cuentaId: salida.cuentaId,
+      yaExistia: salida.yaExistia,
+      comensales: salida.comensales,
+      sillas: salida.sillas,
+      excedeLasSillas: salida.excedeLasSillas,
+    }),
+  );
+}
+
+/** Corregir los comensales de una cuenta abierta de una mesa de la sucursal de trabajo (con la versión que la persona vio, si la cuenta ya tenía ocupación). */
+export function corregirLosComensales(
+  d: DependenciasDeCuentaDeMesaWeb,
+  contexto: ContextoOperativo,
+  sucursalId: string,
+  crudo: unknown,
+): Promise<
+  Respuesta<
+    Readonly<{ cuentaId: string; version: number; yaExistia: boolean }> & OcupacionParaLaPantalla
+  >
+> {
+  return accionDelSalon(
+    d.respuesta,
+    sucursalId,
+    crudo,
+    leerElPedidoDeCorregirComensales,
+    async (pedido) => {
+      const cuenta = await laCuentaEsDeLaSucursal(d, contexto, sucursalId, pedido.cuentaId);
+      if (!cuenta.ok) return cuenta;
+      return cuenta.valor ? d.casosDeUso().corregirComensales(contexto, pedido) : null;
+    },
+    (salida) => ({
+      cuentaId: salida.cuentaId,
+      version: salida.version,
+      yaExistia: salida.yaExistia,
+      comensales: salida.comensales,
+      sillas: salida.sillas,
+      excedeLasSillas: salida.excedeLasSillas,
+    }),
   );
 }
 
@@ -284,7 +336,7 @@ export function cambiarDeMesaLaCuenta(
   contexto: ContextoOperativo,
   sucursalId: string,
   crudo: unknown,
-): Promise<Respuesta<Readonly<{ yaExistia: boolean }>>> {
+): Promise<Respuesta<Readonly<{ yaExistia: boolean; excedeLasSillas: boolean }>>> {
   return accionDelSalon(
     d.respuesta,
     sucursalId,
@@ -297,6 +349,6 @@ export function cambiarDeMesaLaCuenta(
       if (!destino.ok) return destino;
       return cuenta.valor && destino.valor ? d.casosDeUso().cambiarDeMesa(contexto, pedido) : null;
     },
-    (salida) => ({ yaExistia: salida.yaExistia }),
+    (salida) => ({ yaExistia: salida.yaExistia, excedeLasSillas: salida.excedeLasSillas }),
   );
 }

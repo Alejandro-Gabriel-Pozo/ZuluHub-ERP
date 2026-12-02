@@ -24,6 +24,7 @@ const datos = (numero: string, columna: string, fila: string, extra = {}) => ({
   numero,
   forma: "CUADRADA",
   tamano: "CHICA",
+  sillas: "4",
   columna,
   fila,
   ...extra,
@@ -64,7 +65,7 @@ describe.skipIf(base === null)("mesas de la web", () => {
     if (!lista.ok) return;
     const mesa = lista.dato.mesas.find((x) => x.id === id);
     expect(Object.keys(mesa ?? {}).sort()).toEqual(
-      ["activa", "columna", "fila", "forma", "id", "numero", "tamano", "version"].sort(),
+      ["activa", "columna", "fila", "forma", "id", "numero", "sillas", "tamano", "version"].sort(),
     );
     expect(mesa).toMatchObject({ numero: 7, forma: "CUADRADA", tamano: "CHICA", activa: true });
   });

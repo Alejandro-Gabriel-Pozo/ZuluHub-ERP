@@ -58,6 +58,8 @@ export type MesaParaLaPantalla = Readonly<{
   fila: number;
   activa: boolean;
   version: number;
+  /** Las sillas (1 a 40); `null` = sin cargar (las mesas anteriores a la 0128). */
+  sillas: number | null;
 }>;
 
 export type MesasParaLaPantalla = Readonly<{ mesas: readonly MesaParaLaPantalla[] }>;
@@ -104,6 +106,7 @@ const aPantalla = (m: {
   fila: number;
   activa: boolean;
   version: number;
+  sillas: number | null;
 }): MesaParaLaPantalla => ({
   id: m.id,
   numero: m.numero,
@@ -113,6 +116,7 @@ const aPantalla = (m: {
   fila: m.fila,
   activa: m.activa,
   version: m.version,
+  sillas: m.sillas,
 });
 
 /** Todas las mesas de la sucursal (activas y desactivadas), por número. Es una LECTURA: no escribe ni audita. Sin sucursal, el genérico. */

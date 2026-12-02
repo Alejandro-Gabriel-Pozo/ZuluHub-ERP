@@ -34,7 +34,21 @@ const FILTROS = [
 ] as const satisfies readonly FiltroDelMapa[];
 
 const FORMA_DEL_MAPA = z.object({ filtro: z.enum(FILTROS).optional() });
-const FORMA_DE_TOMAR_PEDIDO = z.object({ cuentaId: identificador, mesaId: identificador });
+/** Uno o dos dígitos: la forma de los comensales y de las sillas (el rango lo decide el dominio de salón, `dominio/capacidad.ts`). */
+const CANTIDAD_DE_PERSONAS = z
+  .string()
+  .regex(/^[0-9]{1,2}$/)
+  .transform(Number);
+const FORMA_DE_TOMAR_PEDIDO = z.object({
+  cuentaId: identificador,
+  mesaId: identificador,
+  comensales: CANTIDAD_DE_PERSONAS,
+});
+const FORMA_DE_CORREGIR_COMENSALES = z.object({
+  cuentaId: identificador,
+  comensales: CANTIDAD_DE_PERSONAS,
+  versionEsperada: z.number().int().min(1).max(1_000_000).optional(),
+});
 const FORMA_DE_UNA_CUENTA = z.object({ cuentaId: identificador });
 const FORMA_DE_CAMBIAR_DE_MESA = z.object({
   cuentaId: identificador,
@@ -46,6 +60,8 @@ const FORMA_DE_UNIR = z.object({
   cuentaDestinoId: identificador,
   cuentaOrigenId: identificador,
   clave: texto,
+  sillas: CANTIDAD_DE_PERSONAS.optional(),
+  comensales: CANTIDAD_DE_PERSONAS.optional(),
 });
 
 /** Una cuenta hija es un número de 1 hasta el máximo por ítems; la pantalla manda una asignación por línea vigente. */
@@ -89,6 +105,7 @@ type Pedido<T> = Resultado<T, ErrorDeEntrada>;
 
 export type PedidoDelMapa = Readonly<{ filtro: FiltroDelMapa }>;
 export type PedidoDeTomarPedido = z.output<typeof FORMA_DE_TOMAR_PEDIDO>;
+export type PedidoDeCorregirComensales = z.output<typeof FORMA_DE_CORREGIR_COMENSALES>;
 export type PedidoDeUnaCuenta = z.output<typeof FORMA_DE_UNA_CUENTA>;
 export type PedidoDeCambiarDeMesa = z.output<typeof FORMA_DE_CAMBIAR_DE_MESA>;
 export type PedidoDeUnir = z.output<typeof FORMA_DE_UNIR>;
@@ -103,6 +120,10 @@ export function leerElPedidoDelMapa(crudo: unknown): Pedido<PedidoDelMapa> {
 
 export const leerElPedidoDeTomarPedido = (crudo: unknown): Pedido<PedidoDeTomarPedido> =>
   leer(FORMA_DE_TOMAR_PEDIDO, crudo);
+
+export const leerElPedidoDeCorregirComensales = (
+  crudo: unknown,
+): Pedido<PedidoDeCorregirComensales> => leer(FORMA_DE_CORREGIR_COMENSALES, crudo);
 
 export const leerElPedidoDeUnaCuenta = (crudo: unknown): Pedido<PedidoDeUnaCuenta> =>
   leer(FORMA_DE_UNA_CUENTA, crudo);
