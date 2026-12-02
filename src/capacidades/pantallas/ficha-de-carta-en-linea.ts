@@ -4,7 +4,7 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
 /**
  * LA FICHA DE LA PANTALLA «CARTA EN LÍNEA» (DDD:174: toda pantalla nace con ficha). Una ruta, `/catalogo/carta-en-linea`, de UNA sucursal: el estado de la carta y su botón, los tres textos, la identidad (cara,
  * color y logo; V1), la dirección pública con su QR y cuántos productos salen. Es solo una declaración: la comprueba `test/web/ficha-de-carta-en-linea.test.ts` contra el catálogo de textos y el de permisos.
- * No crea acciones ni permisos. Los campos y sus datos son los del formulario (`nombre-de-la-carta`, `rubro-de-la-carta`, `lugar-de-la-carta`, `cara-de-la-carta`, `color-de-la-carta` y `logo-de-la-carta`: no se
+ * No crea acciones ni permisos. Los campos y sus datos son los del formulario (`nombre-de-la-carta`, `rubro-de-la-carta`, `lugar-de-la-carta`, `cara-de-la-carta`, `color-de-la-carta`, `logo-de-la-carta`, `nombre-de-direccion-de-la-carta`, `portada-de-la-carta` y los de las cuatro redes: no se
  * repiten acá). Previene: un botón o un texto que nadie aprobó, y una acción de permiso que se mueve sin que la ficha lo note.
  *
  * Estados: sin carta (solo el formulario), fuera de línea, en línea y sin sucursal elegida (la página manda a `/sucursal`). Sin permiso, los controles salen apagados y el servidor devuelve el genérico. Sin modales.
@@ -51,6 +51,12 @@ const DE_LA_IDENTIDAD: FuenteDeTexto = {
   donde:
     "Pedernal-docs 10-ux-ui, maquetas carta.html y carta-caras.html (Colores, Logo, paletas, Usar lo de la empresa); DEC-0827",
 };
+const DE_LA_DIRECCION: FuenteDeTexto = {
+  decidio:
+    "el dueño, 01/12/2026 (aprobó «Nombre de la dirección» y la maqueta v4 del Libro: portada e íconos de las redes) y 02/12/2026 («Ese nombre ya está en uso»); por delegación (fila 173) el orquestador acepta el resto (DEC-CAT-017 a 019)",
+  donde:
+    "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md y la maqueta v4 del Libro; arquitectura/decisiones/registro/DEC-CAT-017.json, DEC-CAT-018.json y DEC-CAT-019.json",
+};
 const USO = "apps/web/ui/plantillas/carta/";
 
 export const FICHA_DE_CARTA_EN_LINEA = {
@@ -90,6 +96,12 @@ export const FICHA_DE_CARTA_EN_LINEA = {
       hace: { envia: "vidrieras.editar" },
       sinPermiso: "APAGADO",
     },
+    {
+      id: "quitar-la-portada",
+      texto: "catalogo.carta.quitar",
+      hace: { envia: "vidrieras.editar" },
+      sinPermiso: "APAGADO",
+    },
   ],
   rotulos: {
     nombre: "catalogo.dato.nombre",
@@ -99,6 +111,12 @@ export const FICHA_DE_CARTA_EN_LINEA = {
     paleta: "catalogo.carta.colores",
     colorPropio: "catalogo.carta.otro_color",
     logo: "catalogo.carta.direccion_de_la_imagen",
+    nombreDeDireccion: "catalogo.carta.nombre_de_direccion",
+    portada: "catalogo.carta.direccion_de_la_imagen",
+    instagram: "vidriera.libro.red_instagram",
+    whatsapp: "vidriera.libro.red_whatsapp",
+    ubicacion: "vidriera.libro.red_ubicacion",
+    facebook: "vidriera.libro.red_facebook",
   },
   // Todo rechazo del servidor sale como el genérico: no se crea un texto por motivo.
   estados: { ERROR: "catalogo.error.accion_no_permitida" },
@@ -167,14 +185,45 @@ export const FICHA_DE_CARTA_EN_LINEA = {
     },
     "catalogo.carta.logo": { usos: ["leyenda del grupo del logo"], fuente: DE_LA_IDENTIDAD },
     "catalogo.carta.direccion_de_la_imagen": {
-      usos: ["rótulo del campo del logo"],
+      usos: ["rótulo del campo del logo y del campo de la portada"],
       fuente: DE_LA_IDENTIDAD,
     },
     "catalogo.carta.direccion_no_sirve": {
-      usos: ["error de la dirección del logo"],
+      usos: ["error de la dirección del logo y de la portada"],
       fuente: DE_LA_IDENTIDAD,
     },
-    "catalogo.carta.quitar": { usos: ["botón que vacía el logo"], fuente: DE_LA_IDENTIDAD },
+    "catalogo.carta.quitar": {
+      usos: ["botón que vacía el logo y botón que vacía la portada"],
+      fuente: DE_LA_IDENTIDAD,
+    },
+    "catalogo.carta.nombre_de_direccion": {
+      usos: ["rótulo del campo del nombre de la dirección"],
+      fuente: DE_LA_DIRECCION,
+    },
+    "catalogo.carta.portada": {
+      usos: ["leyenda del grupo de la imagen de portada"],
+      fuente: DE_LA_DIRECCION,
+    },
+    "vidriera.libro.red_instagram": {
+      usos: ["rótulo del campo de Instagram"],
+      fuente: DE_LA_DIRECCION,
+    },
+    "vidriera.libro.red_whatsapp": {
+      usos: ["rótulo del campo de WhatsApp"],
+      fuente: DE_LA_DIRECCION,
+    },
+    "vidriera.libro.red_ubicacion": {
+      usos: ["rótulo del campo de la ubicación"],
+      fuente: DE_LA_DIRECCION,
+    },
+    "vidriera.libro.red_facebook": {
+      usos: ["rótulo del campo de Facebook"],
+      fuente: DE_LA_DIRECCION,
+    },
+    "catalogo.error.nombre_de_direccion_en_uso": {
+      usos: ["error del nombre de la dirección que ya tiene otra carta de la marca"],
+      fuente: DE_LA_DIRECCION,
+    },
     "catalogo.error.accion_no_permitida": {
       usos: ["rechazo del servidor al guardar o cambiar el estado"],
       fuente: DE_LA_CARTA,

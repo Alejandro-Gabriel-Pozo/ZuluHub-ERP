@@ -29,6 +29,12 @@ const REVERSION_DE_LA_IDENTIDAD = join(
   import.meta.dirname,
   "../../migraciones/reversiones/0077_revertir_identidad_de_la_carta.sql",
 );
+/** 0123 a 0125 (nombre de la dirección, portada y redes) suman columnas y funciones a `carta_publica`: se revierten antes que 0077 (sin datos, no frenan). */
+const REVERSIONES_DE_LA_DIRECCION_LA_PORTADA_Y_LAS_REDES = [
+  "0125_revertir_redes_de_la_carta.sql",
+  "0124_revertir_portada_de_la_carta.sql",
+  "0123_revertir_nombre_de_direccion_de_la_carta.sql",
+].map((archivo) => join(import.meta.dirname, "../../migraciones/reversiones", archivo));
 /** 0102 (las cuentas de imagen declaradas) cuelga de las columnas del logo de 0077: se revierte antes que ella (sin cuentas declaradas, no frena). */
 const REVERSION_DE_LAS_CUENTAS_DE_IMAGEN = join(
   import.meta.dirname,
@@ -443,6 +449,16 @@ describe.skipIf(base === null)("migración 0043: carta pública y botón «Ocult
         "carta_publica.mensaje_de_portada:SELECT",
         "carta_publica.modelo:SELECT", // 0077
         "carta_publica.nombre:SELECT",
+        "carta_publica.nombre_de_direccion:SELECT", // 0123
+        "carta_publica.portada_cuenta:SELECT", // 0124
+        "carta_publica.portada_extension:SELECT",
+        "carta_publica.portada_id_publico:SELECT",
+        "carta_publica.portada_proveedor:SELECT",
+        "carta_publica.portada_version:SELECT",
+        "carta_publica.red_facebook:SELECT", // 0125
+        "carta_publica.red_instagram:SELECT",
+        "carta_publica.red_ubicacion:SELECT",
+        "carta_publica.red_whatsapp:SELECT",
         "carta_publica.rubro:SELECT",
         "carta_publica.sucursal_id:SELECT",
         "disponibilidad_de_producto.empresa_id:SELECT",
@@ -476,6 +492,8 @@ describe.skipIf(base === null)("migración 0043: carta pública y botón «Ocult
         expect((await c.query("select to_regclass('carta_publica') as t")).rows[0]).toBeDefined();
         await c.query("begin");
         // 0083 y 0078 (el portal) usan las funciones de 0077: se revierten antes (sin datos, no frenan).
+        for (const archivo of REVERSIONES_DE_LA_DIRECCION_LA_PORTADA_Y_LAS_REDES)
+          await c.query(await readFile(archivo, "utf8"));
         await c.query(await readFile(REVERSION_DE_LAS_CUENTAS_DEL_PORTAL, "utf8"));
         await c.query(await readFile(REVERSION_DEL_PORTAL_POR_PLAN, "utf8"));
         await c.query(await readFile(REVERSION_DEL_PORTAL, "utf8"));

@@ -46,6 +46,12 @@ export type CartaEnLineaDeLaPantalla = Readonly<{
     cara: string | null;
     colorPropio: string | null;
     logo: string | null;
+    /** DEC-CAT-017 a 019: el nombre elegido de la dirección, la portada (como la dirección guardada) y los enlaces de las redes (WhatsApp, solo el número). Ausentes = sin cargar. */
+    nombreDeDireccion?: string | null;
+    portada?: string | null;
+    redes?: Readonly<
+      Partial<Record<"instagram" | "whatsapp" | "ubicacion" | "facebook", string | null>>
+    >;
   }> | null;
   direccion: string | null;
   qrSvg: string | null;
@@ -78,6 +84,14 @@ export type CartaEnLineaArmada = Readonly<{
     lugar: Readonly<{ etiqueta: string; valorInicial: string }>;
     /** El mensaje de portada del Libro (opcional, hasta 60). */
     mensaje: Readonly<{ etiqueta: string; valorInicial: string }>;
+    /** Cómo termina la dirección elegida (DEC-CAT-017); vacío = la dirección del código. */
+    nombreDeDireccion: Readonly<{ etiqueta: string; valorInicial: string }>;
+    /** Las cuatro redes (DEC-CAT-019), en el orden del Libro; cada una con su nombre de campo y el enlace guardado (WhatsApp, el número). */
+    redes: readonly Readonly<{
+      red: "instagram" | "whatsapp" | "ubicacion" | "facebook";
+      etiqueta: string;
+      valorInicial: string;
+    }>[];
     /** Cara, color y logo: se ven apagados sin permiso de editar. */
     identidad: Readonly<{
       apagada: boolean;
@@ -102,6 +116,13 @@ export type CartaEnLineaArmada = Readonly<{
         contrasteAviso: string;
       }>;
       logo: Readonly<{
+        etiqueta: string;
+        direccion: Readonly<{ etiqueta: string; valorInicial: string }>;
+        quitar: string;
+        direccionNoSirve: string;
+      }>;
+      /** La imagen de portada del Libro (DEC-CAT-018): la dirección guardada, con los mismos textos del logo para quitarla y para avisar que no sirve. */
+      portada: Readonly<{
         etiqueta: string;
         direccion: Readonly<{ etiqueta: string; valorInicial: string }>;
         quitar: string;
@@ -132,6 +153,17 @@ export const OTRO_COLOR = "otro";
 const TEXTO_DEL_MODELO: Readonly<
   Record<(typeof MODELOS_ELEGIBLES_EN_LA_PANTALLA)[number], ClaveDeTexto>
 > = { LISTA: "catalogo.carta.modelo_lista", LIBRO: "catalogo.carta.modelo_libro" };
+
+/** Las cuatro redes de la carta, en el orden del Libro; el rótulo de cada campo es el mismo texto que da nombre al ícono (`vidriera.libro.red_*`, DEC-CAT-016): un solo texto por red. */
+const REDES_DEL_FORMULARIO: readonly Readonly<{
+  red: "instagram" | "whatsapp" | "ubicacion" | "facebook";
+  clave: ClaveDeTexto;
+}>[] = [
+  { red: "instagram", clave: "vidriera.libro.red_instagram" },
+  { red: "whatsapp", clave: "vidriera.libro.red_whatsapp" },
+  { red: "ubicacion", clave: "vidriera.libro.red_ubicacion" },
+  { red: "facebook", clave: "vidriera.libro.red_facebook" },
+];
 
 const TEXTO_DE_LA_CARA: Readonly<Record<(typeof CARAS_DE_VIDRIERA)[number], ClaveDeTexto>> = {
   DIA: "catalogo.carta.cara_dia",
@@ -197,6 +229,15 @@ export function armarLaCartaEnLinea(
         etiqueta: texto(d, "catalogo.carta.mensaje_de_portada"),
         valorInicial: carta?.mensajeDePortada ?? "",
       },
+      nombreDeDireccion: {
+        etiqueta: texto(d, "catalogo.carta.nombre_de_direccion"),
+        valorInicial: carta?.nombreDeDireccion ?? "",
+      },
+      redes: REDES_DEL_FORMULARIO.map(({ red, clave }) => ({
+        red,
+        etiqueta: texto(d, clave),
+        valorInicial: carta?.redes?.[red] ?? "",
+      })),
       identidad: {
         apagada: !puede(oferta.guardar),
         modelo: {
@@ -240,6 +281,15 @@ export function armarLaCartaEnLinea(
           direccion: {
             etiqueta: texto(d, "catalogo.carta.direccion_de_la_imagen"),
             valorInicial: carta?.logo ?? "",
+          },
+          quitar: texto(d, "catalogo.carta.quitar"),
+          direccionNoSirve: texto(d, "catalogo.carta.direccion_no_sirve"),
+        },
+        portada: {
+          etiqueta: texto(d, "catalogo.carta.portada"),
+          direccion: {
+            etiqueta: texto(d, "catalogo.carta.direccion_de_la_imagen"),
+            valorInicial: carta?.portada ?? "",
           },
           quitar: texto(d, "catalogo.carta.quitar"),
           direccionNoSirve: texto(d, "catalogo.carta.direccion_no_sirve"),

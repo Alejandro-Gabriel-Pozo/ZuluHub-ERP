@@ -24,6 +24,13 @@ const PONER_POR = ["vidrieras.editar", "vidrieras.crear"] as const;
 const FUENTE_DE_IDENTIDAD =
   "Pedernal-docs 10-ux-ui (carpeta de prototipos), carta.html y carta-caras.html (maquetas aprobadas el 09/11/2026) y carta-identidad-y-portal-datos-diseno.md §2.1 y §7; filas 232 y 235 de decisiones-del-dueno-2026-11.md (colores libres con contraste 7:1; logo por dirección externa)";
 
+const FUENTE_DE_DIRECCION =
+  "Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-11.md (01/12/2026: campo «Nombre de la dirección»; 02/12/2026: «Ese nombre ya está en uso»); arquitectura/decisiones/registro/DEC-CAT-017.json";
+const FUENTE_DE_PORTADA =
+  "Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-11.md (01/12/2026: maqueta v4 del Libro, imagen de portada); el rótulo «Imagen de portada» es SUPUESTO (DEC-CAT-018) hasta que el dueño lo confirme; arquitectura/decisiones/registro/DEC-CAT-018.json";
+const FUENTE_DE_REDES =
+  "Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-11.md (01/12/2026: maqueta v4 del Libro, íconos de Instagram, WhatsApp, ubicación y Facebook solo si hay enlace); arquitectura/decisiones/registro/DEC-CAT-019.json y DEC-CAT-016.json";
+
 const PROPOSITO = (para: string): Proposito => ({
   para,
   fuente:
@@ -117,6 +124,78 @@ export const DATOS_DE_CARTA = {
       {
         para: "Logo propio de la carta en línea, por dirección de la imagen en un proveedor permitido (no se suben archivos); vacío usa el logo de la empresa.",
         fuente: FUENTE_DE_IDENTIDAD,
+      },
+    ],
+    consumidores: [FORMULARIO_DE_CARTA],
+    ponerPor: PONER_POR,
+    requiere: REQUIERE_VIDRIERA,
+  },
+  "nombre-de-direccion-de-la-carta": {
+    ficha: "src/primitivas/texto/nombre-de-direccion-de-carta.ts",
+    propositos: [
+      {
+        para: "Nombre elegido para la dirección de la carta en línea (https://host/nombre): minúsculas, dígitos y guiones, de 3 a 21 caracteres, único dentro de la marca y sin los nombres reservados de la web; vacío, la dirección es la del código de siempre.",
+        fuente: FUENTE_DE_DIRECCION,
+      },
+    ],
+    consumidores: [FORMULARIO_DE_CARTA],
+    ponerPor: PONER_POR,
+    requiere: REQUIERE_VIDRIERA,
+  },
+  "portada-de-la-carta": {
+    ficha: "src/capacidades/activos/direccion-externa.ts",
+    propositos: [
+      {
+        para: "Imagen de portada del Libro, por dirección de la imagen en un proveedor permitido y de una cuenta declarada de la empresa (no se suben archivos); vacío, la portada se ve sobre el fondo liso.",
+        fuente: FUENTE_DE_PORTADA,
+      },
+    ],
+    consumidores: [FORMULARIO_DE_CARTA],
+    ponerPor: PONER_POR,
+    requiere: REQUIERE_VIDRIERA,
+  },
+  "instagram-de-la-carta": {
+    ficha: "src/primitivas/texto/redes-de-carta.ts",
+    propositos: [
+      {
+        para: "Enlace de Instagram de la carta: una dirección https de instagram.com; el ícono de la carta aparece solo si hay enlace.",
+        fuente: FUENTE_DE_REDES,
+      },
+    ],
+    consumidores: [FORMULARIO_DE_CARTA],
+    ponerPor: PONER_POR,
+    requiere: REQUIERE_VIDRIERA,
+  },
+  "whatsapp-de-la-carta": {
+    ficha: "src/primitivas/texto/redes-de-carta.ts",
+    propositos: [
+      {
+        para: "Número de WhatsApp de la carta, de 8 a 15 dígitos con código de país; con él la carta arma el enlace de wa.me, y el ícono aparece solo si hay número.",
+        fuente: FUENTE_DE_REDES,
+      },
+    ],
+    consumidores: [FORMULARIO_DE_CARTA],
+    ponerPor: PONER_POR,
+    requiere: REQUIERE_VIDRIERA,
+  },
+  "ubicacion-de-la-carta": {
+    ficha: "src/primitivas/texto/redes-de-carta.ts",
+    propositos: [
+      {
+        para: "Enlace a la ubicación de la carta en Google Maps (una dirección https de maps.app.goo.gl, goo.gl/maps, google.com/maps o maps.google.com); el ícono aparece solo si hay enlace.",
+        fuente: FUENTE_DE_REDES,
+      },
+    ],
+    consumidores: [FORMULARIO_DE_CARTA],
+    ponerPor: PONER_POR,
+    requiere: REQUIERE_VIDRIERA,
+  },
+  "facebook-de-la-carta": {
+    ficha: "src/primitivas/texto/redes-de-carta.ts",
+    propositos: [
+      {
+        para: "Enlace de Facebook de la carta: una dirección https de facebook.com o fb.com; el ícono aparece solo si hay enlace.",
+        fuente: FUENTE_DE_REDES,
       },
     ],
     consumidores: [FORMULARIO_DE_CARTA],

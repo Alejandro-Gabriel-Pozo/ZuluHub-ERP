@@ -976,8 +976,18 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "mensaje_de_portada",
             "modelo",
             "nombre",
+            "nombre_de_direccion",
+            "portada_cuenta",
+            "portada_extension",
+            "portada_id_publico",
+            "portada_proveedor",
+            "portada_version",
+            "red_facebook",
+            "red_instagram",
+            "red_ubicacion",
+            "red_whatsapp",
             "rubro",
-          ].map((c) => `pedernal_app:carta_publica.${c}`), // 0043 y 0077
+          ].map((c) => `pedernal_app:carta_publica.${c}`), // 0043, 0077 y 0123 a 0125
           "pedernal_app:identidad_de_carta_empresa.color_principal", // 0077
           ...["estado", "motivo_de_retiro", "retirada_por"].map(
             (c) => `pedernal_app:cuenta_de_imagen_declarada.${c}`,
@@ -1457,9 +1467,19 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "mensaje_de_portada",
           "modelo",
           "nombre",
+          "nombre_de_direccion",
+          "portada_cuenta",
+          "portada_extension",
+          "portada_id_publico",
+          "portada_proveedor",
+          "portada_version",
+          "red_facebook",
+          "red_instagram",
+          "red_ubicacion",
+          "red_whatsapp",
           "rubro",
           "sucursal_id",
-        ].map((c) => `carta_publica.${c}`), // 0043 y 0077
+        ].map((c) => `carta_publica.${c}`), // 0043, 0077 y 0123 a 0125
         // 0102: las cuentas de imagen declaradas (lo que escribe la aplicación al declarar; el retiro va por UPDATE)
         ...[
           "id",
@@ -3252,10 +3272,13 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
         )
       ).rows;
 
-    it("toda restricción única de una tabla con empresa_id la incluye (nada de detectar datos de otro cliente), salvo las excepciones explícitas carta_publica_codigo_uk, emisor_cuit_uk, portal_de_empresa_codigo_uk y referencia_de_error_referencia_uk", async () => {
+    it("toda restricción única de una tabla con empresa_id la incluye (nada de detectar datos de otro cliente), salvo las excepciones explícitas carta_publica_codigo_uk, carta_publica_nombre_de_direccion_uk, emisor_cuit_uk, portal_de_empresa_codigo_uk y referencia_de_error_referencia_uk", async () => {
       expect(await unicasSinEmpresa(dueno)).toEqual([
         // El código de una carta es la llave pública del QR: único en TODA la plataforma, o dos empresas tendrían el mismo QR (0043, carta real §3.2).
         { tabla: "carta_publica", indice: "carta_publica_codigo_uk" },
+        // El nombre de la dirección de la carta es único por MARCA (la dueña del host compartido), no por empresa: dos empresas de la misma marca no pueden tener la misma dirección `https://<host>/<nombre>`
+        // (0123). Lo que revela un choque es que ese nombre ya está tomado, y un nombre tomado es una dirección pública: ver «la premisa de carta_publica_nombre_de_direccion_uk».
+        { tabla: "carta_publica", indice: "carta_publica_nombre_de_direccion_uk" },
         { tabla: "emisor", indice: "emisor_cuit_uk" }, // el CUIT del secundario es único en toda la instalación
         // El código del portal es la llave pública del QR de la empresa, única en toda la plataforma, como carta_publica_codigo_uk (0078).
         { tabla: "portal_de_empresa", indice: "portal_de_empresa_codigo_uk" },
@@ -3273,6 +3296,45 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
         [[...ROLES]],
       );
       expect(leen).toEqual([{ grantee: "pedernal_plataforma" }]);
+    });
+
+    it("la premisa de carta_publica_nombre_de_direccion_uk: lo escribe solo la aplicación, lo lee el rol público únicamente con la política por nombre (y su alcance: marca y empresa del host), y la marca de la carta no la escribe nadie", async () => {
+      const privilegios = async (columna: string) =>
+        filas<{ grantee: string; privilege_type: string }>(
+          `select grantee, privilege_type from information_schema.column_privileges
+           where table_schema = 'public' and table_name = 'carta_publica' and column_name = $2
+             and (grantee = any($1) or grantee = 'PUBLIC' or grantee in ('pedernal_autenticacion', 'pedernal_publico'))
+           order by 1, 2`,
+          [[...ROLES], columna],
+        );
+      const delNombre = await privilegios("nombre_de_direccion");
+      expect(delNombre.filter((p) => p.privilege_type !== "SELECT")).toEqual([
+        { grantee: "pedernal_app", privilege_type: "INSERT" },
+        { grantee: "pedernal_app", privilege_type: "UPDATE" },
+      ]);
+      expect(delNombre.filter((p) => p.privilege_type === "SELECT").map((p) => p.grantee)).toEqual([
+        "pedernal_app",
+        "pedernal_publico",
+      ]);
+      // `marca_id` la fija un disparador desde la empresa: nadie tiene permiso para escribirla ni el rol público para leerla.
+      expect(
+        (await privilegios("marca_id")).filter(
+          (p) => p.grantee !== "pedernal_app" || p.privilege_type !== "SELECT",
+        ),
+      ).toEqual([]);
+      const porNombre = (
+        await filas<{ qual: string }>(
+          `select qual from pg_policies where tablename = 'carta_publica' and 'pedernal_publico' = any(roles) and qual like '%app.nombre_de_carta%'`,
+        )
+      ).map((p) => p.qual);
+      expect(porNombre).toHaveLength(1);
+      expect(porNombre[0]).toContain("EN_LINEA");
+      expect(porNombre[0]).toContain("app.marca_del_host");
+      expect(porNombre[0]).toContain("app.empresa_del_nombre");
+      // Y NO la de la raíz del host: no activa la política de 0096 (cartas de una empresa por su variable).
+      expect(porNombre[0]).not.toContain("app.empresa_del_host");
+      expect(porNombre[0]).not.toContain("app.codigo_de_carta");
+      expect(porNombre[0]).not.toContain("SELECT");
     });
 
     it("la premisa de carta_publica_codigo_uk: el código nace en el alta y nadie lo cambia, y el rol público solo ve el de la carta que pide por su código", async () => {
@@ -3301,7 +3363,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
       // Tres políticas públicas: la de siempre por `app.codigo_de_carta` (UNA carta), la del portal (0078), por `app.empresa_del_portal`, que solo deja ver las cartas EN LÍNEA
       // de sucursales con una tarjeta o una zona del portal (ver `portal-lectura.test.ts`, «variante B»), y la de la raíz del host dedicado (0096), por `app.empresa_del_host`, que
       // deja ver las cartas EN LÍNEA de UNA empresa (ver `carta-publica-raiz*.test.ts`). Cada una mira solo SU variable.
-      expect(politicasPublicas).toHaveLength(3);
+      // Y la cuarta (0123), por `app.nombre_de_carta`, `app.marca_del_host` y `app.empresa_del_nombre`: UNA carta EN LÍNEA por su nombre de dirección dentro de la marca del host (ver `carta-nombre-de-direccion.test.ts`).
+      expect(politicasPublicas).toHaveLength(4);
       const porCarta = politicasPublicas.find((p) => p.qual.includes("app.codigo_de_carta"));
       const porPortal = politicasPublicas.find((p) => p.qual.includes("app.empresa_del_portal"));
       expect(porCarta?.qual).not.toContain("app.empresa_del_portal");
@@ -3349,6 +3412,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
         await cliente.query(`create table producto_global (id uuid primary key, sku text unique)`);
         expect(await unicasSinEmpresa(cliente)).toEqual([
           { tabla: "carta_publica", indice: "carta_publica_codigo_uk" }, // la excepción explícita de 0043
+          { tabla: "carta_publica", indice: "carta_publica_nombre_de_direccion_uk" }, // la excepción explícita de 0123
           { tabla: "emisor", indice: "emisor_cuit_uk" }, // la excepción explícita de 0006
           { tabla: "portal_de_empresa", indice: "portal_de_empresa_codigo_uk" }, // la excepción explícita de 0078
           { tabla: "producto_clave_propia", indice: "producto_clave_propia_pkey" },

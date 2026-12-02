@@ -98,7 +98,31 @@ describe("guardarLosTextosDeLaCarta: del formulario al pedido", () => {
         "paleta",
         "colorPropio",
         "logo",
+        "nombreDeDireccion",
+        "portada",
+        "instagram",
+        "whatsapp",
+        "ubicacion",
+        "facebook",
       ].sort(),
     );
+  });
+
+  it("el nombre de la dirección, la portada y las cuatro redes viajan como texto tal cual (vacío, vacío); lo que no trae el formulario, `undefined` (conserva lo vigente)", async () => {
+    const datos = new FormData();
+    datos.set("nombre", "Parador");
+    datos.set("nombreDeDireccion", "mi-parador");
+    datos.set("portada", "https://res.cloudinary.com/demo/image/upload/v1/p.jpg");
+    datos.set("instagram", "https://www.instagram.com/mi.parador");
+    datos.set("whatsapp", "");
+    datos.set("ubicacion", new Blob(["x"]), "u.txt");
+    await guardarLosTextosDeLaCarta(LIGADO, datos);
+    const crudo = crudoDe();
+    expect(crudo["nombreDeDireccion"]).toBe("mi-parador");
+    expect(crudo["portada"]).toBe("https://res.cloudinary.com/demo/image/upload/v1/p.jpg");
+    expect(crudo["instagram"]).toBe("https://www.instagram.com/mi.parador");
+    expect(crudo["whatsapp"]).toBe("");
+    expect(crudo["ubicacion"]).toBeUndefined();
+    expect(crudo["facebook"]).toBeUndefined();
   });
 });

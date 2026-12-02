@@ -33,6 +33,20 @@ export type TablasDeCarta = TablasDeFamilias & {
     logo_id_publico: string | null;
     logo_version: string | null;
     logo_extension: string | null;
+    /** 0123: el nombre elegido de la dirección y la marca de la empresa (la fija un disparador, nadie la escribe). */
+    nombre_de_direccion: string | null;
+    marca_id: string | null;
+    /** 0124: la imagen de portada, por dirección externa (las cinco partes juntas o ninguna). */
+    portada_proveedor: string | null;
+    portada_cuenta: string | null;
+    portada_id_publico: string | null;
+    portada_version: string | null;
+    portada_extension: string | null;
+    /** 0125: los enlaces de las redes (WhatsApp, sólo el número). */
+    red_instagram: string | null;
+    red_whatsapp: string | null;
+    red_ubicacion: string | null;
+    red_facebook: string | null;
     creado_por: string | null;
     creado_en: Generated<Date>;
     actualizado_en: Generated<Date>;
@@ -77,6 +91,18 @@ export const COLUMNAS_DE_CARTA = {
     "logo_id_publico",
     "logo_version",
     "logo_extension",
+    // 0123 a 0125, en el orden de la base.
+    "nombre_de_direccion",
+    "marca_id",
+    "portada_proveedor",
+    "portada_cuenta",
+    "portada_id_publico",
+    "portada_version",
+    "portada_extension",
+    "red_instagram",
+    "red_whatsapp",
+    "red_ubicacion",
+    "red_facebook",
   ],
   disponibilidad_de_producto: [
     "empresa_id",
@@ -113,6 +139,15 @@ export const ERRORES_DE_CARTA_POR_RESTRICCION: Readonly<Record<string, string>> 
   carta_publica_cara_ck: "CARA_DE_CARTA_INVALIDA",
   carta_publica_color_ck: "COLOR_DE_CARTA_INVALIDO",
   carta_publica_logo_ck: "LOGO_DE_CARTA_INVALIDO",
+  carta_publica_nombre_de_direccion_ck: "NOMBRE_DE_DIRECCION_INVALIDO",
+  carta_publica_nombre_con_marca_ck: "NO_TRADUCIDA",
+  carta_publica_marca_id_fkey: "NO_TRADUCIDA",
+  carta_publica_nombre_de_direccion_uk: "NOMBRE_DE_DIRECCION_EN_USO",
+  carta_publica_portada_ck: "PORTADA_DE_CARTA_INVALIDA",
+  carta_publica_red_instagram_ck: "RED_DE_CARTA_INVALIDA",
+  carta_publica_red_whatsapp_ck: "RED_DE_CARTA_INVALIDA",
+  carta_publica_red_ubicacion_ck: "RED_DE_CARTA_INVALIDA",
+  carta_publica_red_facebook_ck: "RED_DE_CARTA_INVALIDA",
   carta_publica_codigo_inmutable: "NO_TRADUCIDA",
   carta_publica_sucursal_inmutable: "NO_TRADUCIDA",
   carta_publica_identidad_inmutable: "NO_TRADUCIDA",

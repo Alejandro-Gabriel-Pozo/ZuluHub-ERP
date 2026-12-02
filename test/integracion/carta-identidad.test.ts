@@ -32,6 +32,12 @@ const REVERSION = join(
 );
 
 const MIGRACION = join(import.meta.dirname, "../../migraciones/0077_identidad_de_la_carta.sql");
+/** 0123 a 0125 (nombre de la dirección, portada y redes) suman columnas y funciones a `carta_publica` (0125 y 0124 usan `imagen_externa_valida` y 0102): se revierten antes que ellas (sin datos, no frenan). */
+const REVERSIONES_DE_LA_DIRECCION_LA_PORTADA_Y_LAS_REDES = [
+  "0125_revertir_redes_de_la_carta.sql",
+  "0124_revertir_portada_de_la_carta.sql",
+  "0123_revertir_nombre_de_direccion_de_la_carta.sql",
+].map((archivo) => join(import.meta.dirname, "../../migraciones/reversiones", archivo));
 /** 0102 (las cuentas de imagen declaradas) cuelga de las columnas del logo de 0077: se revierte antes que ella (sin cuentas declaradas, no frena). */
 const REVERSION_DE_LAS_CUENTAS_DE_IMAGEN = join(
   import.meta.dirname,
@@ -517,6 +523,7 @@ describe.skipIf(base === null)("identidad de la carta (0077)", () => {
           colorPropio: null,
           colorDeLaEmpresa: null,
           logo: null,
+          portada: null,
         });
         // Con identidad en la carta y color de la empresa. La cuenta del logo se declara ANTES (la base no deja guardar el logo de una cuenta no declarada).
         await cuentaDeImagenDeBase(c.dueno, en.e.empresa, en.e.personaDelGerente, LOGO.cuenta);
@@ -535,6 +542,7 @@ describe.skipIf(base === null)("identidad de la carta (0077)", () => {
           colorPropio: "#0e7490",
           colorDeLaEmpresa: "#1f4e79",
           logo: LOGO,
+          portada: null,
         });
         // La carta 2 es de la misma empresa: hereda el color de la empresa; la otra empresa no tiene ninguno.
         expect((await leer(en.carta2.codigo))?.identidad.colorDeLaEmpresa).toBe("#1f4e79");
@@ -586,6 +594,8 @@ describe.skipIf(base === null)("identidad de la carta (0077)", () => {
 
         // 0078 y 0083 (el portal) usan las funciones de 0077: se revierten antes (sin datos, no frenan).
         await cl.query("begin");
+        for (const archivo of REVERSIONES_DE_LA_DIRECCION_LA_PORTADA_Y_LAS_REDES)
+          await cl.query(await readFile(archivo, "utf8"));
         await cl.query(await readFile(REVERSION_DE_LAS_CUENTAS_DEL_PORTAL, "utf8"));
         await cl.query(await readFile(REVERSION_DEL_PORTAL_POR_PLAN, "utf8"));
         await cl.query(await readFile(REVERSION_DEL_PORTAL, "utf8"));
