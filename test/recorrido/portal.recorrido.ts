@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { qrComoSvg } from "../../src/adaptadores/qr/qr-svg";
 import { leerElQrDelSvg } from "../utilidades/qr-svg";
 import { cartaDeBase } from "../integracion/carta-publica-apoyo";
+import { crearDominio } from "../integracion/marcas-apoyo";
 import { armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 
 /**
@@ -47,6 +48,11 @@ describe.skipIf(base === null)("recorrido del portal de la empresa", () => {
       activarModulosEnDesarrollo: true,
     });
     try {
+      await crearDominio(mundo.mundo.dueno, mundo.mundo.marcaA, {
+        host: "carta.portal.localhost",
+        superficie: "CARTA",
+        canonico: true,
+      });
       const pagina = await abrir(mundo);
       const entrada = menu(pagina).locator('a[href="/catalogo/portal"]');
       await entrada.waitFor({ state: "attached" });
@@ -86,10 +92,10 @@ describe.skipIf(base === null)("recorrido del portal de la empresa", () => {
       );
       expect(await pagina.getByLabel("Dirección de la imagen").inputValue()).toBe(IMAGEN);
       expect(await pagina.getByLabel("Dirección del logo").inputValue()).toBe(LOGO);
-      // Sin host público de la carta (este recorrido no da de alta ninguno) la dirección es la ruta sola; con host, la completa. Con el portal creado aparece su dirección pública y el QR descargable de ESA dirección (el SVG que baja es el que se dibuja a partir del texto que se ve).
+      // Con el portal creado aparece su dirección pública (con el host de carta de la marca, que el recorrido da de alta; sin host no hay dirección completa ni QR) y el QR descargable de ESA dirección (el SVG que baja es el que se dibuja a partir del texto que se ve).
       const direccion =
         (await pagina.locator("p", { hasText: "/portal/" }).first().textContent())?.trim() ?? "";
-      expect(direccion).toMatch(/^(https:\/\/[^/]+)?\/portal\/[A-Za-z0-9_-]{22,64}$/);
+      expect(direccion).toMatch(/^https:\/\/[^/]+\/portal\/[A-Za-z0-9_-]{22,64}$/);
       const descarga = pagina.getByRole("link", { name: "Descargar QR" });
       expect(await descarga.getAttribute("download")).toBe("qr-del-portal.svg");
       const href = (await descarga.getAttribute("href")) ?? "";
