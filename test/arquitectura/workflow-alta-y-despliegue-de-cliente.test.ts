@@ -239,13 +239,32 @@ function problemasDelDespliegue(texto: string): string[] {
         i("La base tiene que estar al día") >= 0 &&
         i("La base tiene que estar al día") < i("Confirmar el proyecto") &&
         i("Confirmar el proyecto") < i("Desplegar a producción") &&
-        i("Desplegar a producción") < i("Verificar el despliegue")
+        i("Desplegar a producción") < i("Confirmar que este es el último despliegue") &&
+        i("Confirmar que este es el último despliegue") < i("Verificar el despliegue")
       );
     })(),
   );
+  // La verificación ata el dominio a ESTE despliegue (API de Vercel) y mira el dominio real del cliente, nunca la dirección técnica protegida; y ninguno de los dos pasos se puede saltear ni ignorar.
+  const atar = pasos.find((p) => p.nombre.includes("Confirmar que este es el último despliegue"));
+  const verificar = pasos.find((p) => p.nombre.includes("Verificar el despliegue"));
   exigir(
-    "verifica-despues-de-desplegar",
-    /desplegar-cliente -- verificar "\$DIRECCION"/.test(limpio),
+    "ata-el-resultado-a-este-despliegue",
+    atar !== undefined &&
+      /desplegar-cliente -- comprobar "\$AMBIENTE" "\$DIRECCION"/.test(atar.texto),
+  );
+  exigir(
+    "verifica-en-el-dominio-del-cliente",
+    verificar !== undefined &&
+      /run: npm run desplegar-cliente -- verificar "\$AMBIENTE"/.test(verificar.texto) &&
+      !/DIRECCION|vercel\.app|secrets\./.test(verificar.texto),
+  );
+  exigir(
+    "la-verificacion-no-se-ignora",
+    atar !== undefined &&
+      verificar !== undefined &&
+      [atar.texto, verificar.texto].every(
+        (t) => !/continue-on-error|\|\| true|\n\s+if:|\bset \+e\b/.test(t),
+      ),
   );
   exigir(
     "solo-produccion",
@@ -573,15 +592,15 @@ const VIOLACIONES_DESPLIEGUE: Array<[string, (t: string) => string]> = [
     "sin-expresiones-en-run",
     (t) =>
       t.replace(
-        'run: npm run desplegar-cliente -- verificar "$DIRECCION"',
-        "run: npm run desplegar-cliente -- verificar ${{ steps.desplegar.outputs.direccion }}",
+        'run: npm run desplegar-cliente -- verificar "$AMBIENTE"',
+        "run: npm run desplegar-cliente -- verificar ${{ needs.validar.outputs.ambiente }}",
       ),
   ],
   [
     "secretos-solo-en-env",
     (t) =>
       t.replace(
-        'run: npm run desplegar-cliente -- verificar "$DIRECCION"',
+        'run: npm run desplegar-cliente -- verificar "$AMBIENTE"',
         "run: echo ${{ secrets.PEDERNAL_VERCEL_TOKEN }}",
       ),
   ],
@@ -607,7 +626,30 @@ const VIOLACIONES_DESPLIEGUE: Array<[string, (t: string) => string]> = [
       ),
   ],
   ["proyecto-sale-de-la-lista-cerrada", (t) => t.replace('datos "$AMBIENTE"', 'datos "otro"')],
-  ["verifica-despues-de-desplegar", (t) => t.replace('verificar "$DIRECCION"', 'verificar "x"')],
+  [
+    "verifica-en-el-dominio-del-cliente",
+    (t) =>
+      t.replace(
+        'run: npm run desplegar-cliente -- verificar "$AMBIENTE"',
+        'run: npm run desplegar-cliente -- verificar "$DIRECCION"',
+      ),
+  ],
+  [
+    "ata-el-resultado-a-este-despliegue",
+    (t) =>
+      t.replace(
+        'run: npm run desplegar-cliente -- comprobar "$AMBIENTE" "$DIRECCION"',
+        'run: echo "$AMBIENTE" "$DIRECCION"',
+      ),
+  ],
+  [
+    "la-verificacion-no-se-ignora",
+    (t) =>
+      t.replace(
+        'run: npm run desplegar-cliente -- verificar "$AMBIENTE"',
+        'run: npm run desplegar-cliente -- verificar "$AMBIENTE" || true',
+      ),
+  ],
   [
     "solo-los-secretos-del-cliente",
     (t) =>
@@ -622,7 +664,11 @@ const VIOLACIONES_DESPLIEGUE: Array<[string, (t: string) => string]> = [
   ],
   [
     "orden-de-los-pasos",
-    (t) => t.replace("name: Verificar el despliegue (/api/salud)", "name: Otro paso"),
+    (t) =>
+      t.replace(
+        "name: Verificar el despliegue (/api/salud en el dominio del cliente)",
+        "name: Otro paso",
+      ),
   ],
 ];
 

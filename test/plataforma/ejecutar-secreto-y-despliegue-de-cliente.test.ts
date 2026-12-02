@@ -4,7 +4,8 @@ import {
   PEDIDOS_DE_SALUD,
   comprobarUltimoDespliegue,
   datosDelDespliegue,
-  verificarDespliegue,
+  hostDeLaAppDelCliente,
+  verificarEnElDominio,
 } from "../../scripts/ejecutar-despliegue-de-cliente";
 import {
   prepararSecretoDeInvitaciones,
@@ -15,7 +16,7 @@ import { err, ok } from "../../src/primitivas/resultado/resultado";
 
 /**
  * Los dos pasos de apoyo del alta y del despliegue de un cliente, con todo inyectado: el secreto de invitaciones (se escribe en Vercel solo si la empresa no existe, y nunca se imprime) y
- * los datos y la verificación del despliegue (el proyecto sale de la lista cerrada; una dirección protegida no cuenta como OK).
+ * los datos y la verificación del despliegue (el proyecto sale de la lista cerrada; el dominio del cliente se mira con /api/salud y una redirección o protección no cuenta como OK).
  */
 
 const PROYECTO = PROYECTOS_DE_VERCEL_DE_CLIENTES["cliente-hdn"] as string;
@@ -246,24 +247,37 @@ describe("datos del despliegue del cliente", () => {
   });
 });
 
-describe("verificación del despliegue del cliente", () => {
-  const URL = "https://pedernal-hdn-abc123.vercel.app";
+describe("verificación del despliegue en el dominio del cliente", () => {
+  const HOST = "app.hotelesdelneuquen.com.ar";
+  const DATOS = {
+    dominios: [
+      { host: HOST, superficie: "APP", titular: "OPERADOR" },
+      { host: "carta.hotelesdelneuquen.com.ar", superficie: "CARTA", titular: "OPERADOR" },
+    ],
+  };
   const armar = (
     respuestas: Array<{ estado: number; cuerpo: string } | "falla">,
-    url: string | undefined,
+    ambiente: string | null = "cliente-hdn",
+    datos: unknown = DATOS,
   ) => {
     const cola = [...respuestas];
     const pedidos: string[] = [];
     const esperas: number[] = [];
     const salida: string[] = [];
     const errores: string[] = [];
+    const leidos: string[] = [];
     return {
       pedidos,
       esperas,
       salida,
       errores,
+      leidos,
       entrada: {
-        url,
+        ambiente: ambiente ?? undefined,
+        leerDatosDelCliente: (codigo: string) => {
+          leidos.push(codigo);
+          return datos;
+        },
         pedir: (u: string) => {
           pedidos.push(u);
           const r = cola.length > 1 ? cola.shift() : cola[0];
@@ -282,47 +296,130 @@ describe("verificación del despliegue del cliente", () => {
   };
   const SANO = { estado: 200, cuerpo: '{"ok":true}' };
 
-  it("200 con ok=true: LISTO, pidiendo /api/salud", async () => {
-    const t = armar([SANO], URL);
-    expect(await verificarDespliegue(t.entrada)).toBe(0);
-    expect(t.pedidos).toEqual([`${URL}/api/salud`]);
+  it("200 con ok=true en el dominio de la app del cliente: LISTO (solo ese dominio, por HTTPS)", async () => {
+    const t = armar([SANO]);
+    expect(await verificarEnElDominio(t.entrada)).toBe(0);
+    expect(t.leidos).toEqual(["hdn"]);
+    expect(t.pedidos).toEqual([`https://${HOST}/api/salud`]);
   });
 
-  it("reintenta un despliegue que todavía no contesta y termina en LISTO", async () => {
-    const t = armar([{ estado: 502, cuerpo: "" }, "falla", SANO], URL);
-    expect(await verificarDespliegue(t.entrada)).toBe(0);
-    expect(t.pedidos).toHaveLength(3);
-    expect(t.esperas).toHaveLength(2);
+  it("reintenta un dominio que todavía no contesta (alias que tarda) y termina en LISTO", async () => {
+    const t = armar([{ estado: 502, cuerpo: "" }, "falla", { estado: 404, cuerpo: "" }, SANO]);
+    expect(await verificarEnElDominio(t.entrada)).toBe(0);
+    expect(t.pedidos).toHaveLength(4);
+    expect(t.esperas).toHaveLength(3);
   });
 
-  it.each([401, 403])("%s: NO VERIFICADO (código 3), nunca un OK silencioso", async (estado) => {
-    const t = armar([{ estado, cuerpo: "" }], URL);
-    expect(await verificarDespliegue(t.entrada)).toBe(3);
-    expect(t.errores.join("\n")).toContain("NO VERIFICADO");
+  it.each([301, 302, 307, 308, 401, 403])(
+    "%s: NO VERIFICADO (código 3) sin reintentos, nunca un OK silencioso",
+    async (estado) => {
+      const t = armar([{ estado, cuerpo: "" }]);
+      expect(await verificarEnElDominio(t.entrada)).toBe(3);
+      expect(t.pedidos).toHaveLength(1);
+      expect(t.esperas).toEqual([]);
+      expect(t.errores.join("\n")).toContain("NO VERIFICADO");
+      expect(t.salida).toEqual([]);
+    },
+  );
+
+  it("200 sin ok=true no es sano: agota los intentos y falla (código 1)", async () => {
+    const t = armar([{ estado: 200, cuerpo: '{"ok":false}' }]);
+    expect(await verificarEnElDominio(t.entrada)).toBe(1);
+    expect(t.pedidos).toHaveLength(PEDIDOS_DE_SALUD);
     expect(t.salida).toEqual([]);
   });
 
-  it("200 sin ok=true no es sano: agota los intentos y falla", async () => {
-    const t = armar([{ estado: 200, cuerpo: '{"ok":false}' }], URL);
-    expect(await verificarDespliegue(t.entrada)).toBe(1);
+  it("503 y cuerpo que no es JSON tampoco son sanos", async () => {
+    const t = armar([
+      { estado: 503, cuerpo: '{"ok":false}' },
+      { estado: 200, cuerpo: "<html>" },
+    ]);
+    expect(await verificarEnElDominio(t.entrada)).toBe(1);
     expect(t.pedidos).toHaveLength(PEDIDOS_DE_SALUD);
   });
 
-  it.each([
-    undefined,
-    "",
-    "http://pedernal-hdn.vercel.app",
-    "https://evil.example/x.vercel.app",
-    "https://a.vercel.app/ruta",
-    "https://a.vercel.app@evil.test",
-  ])(
-    "una dirección que no es https://<nombre>.vercel.app (%s) se rechaza sin pedir nada",
-    async (url) => {
-      const t = armar([SANO], url);
-      expect(await verificarDespliegue(t.entrada)).toBe(2);
+  it("el mensaje de error no lleva el token ni datos personales (solo el host público y el estado)", async () => {
+    const t = armar([{ estado: 302, cuerpo: "location: https://vercel.com/sso?token=SECRETO" }]);
+    await verificarEnElDominio(t.entrada);
+    const texto = t.errores.join("\n");
+    expect(texto).not.toContain("SECRETO");
+    expect(texto).toContain(HOST);
+  });
+
+  it.each([null, "", "preview", "cliente-otro", "cliente-", "cliente-hdn/../x"])(
+    "un ambiente fuera de la lista cerrada (%s) se rechaza sin leer ni pedir nada",
+    async (ambiente) => {
+      const t = armar([SANO], ambiente);
+      expect(await verificarEnElDominio(t.entrada)).toBe(2);
+      expect(t.leidos).toEqual([]);
       expect(t.pedidos).toEqual([]);
     },
   );
+
+  it("si los datos del cliente no dan un único dominio APP válido: código 2 sin pedir nada", async () => {
+    for (const datos of [
+      null,
+      {},
+      { dominios: [] },
+      { dominios: [{ host: HOST, superficie: "CARTA" }] },
+    ]) {
+      const t = armar([SANO], "cliente-hdn", datos);
+      expect(await verificarEnElDominio(t.entrada)).toBe(2);
+      expect(t.pedidos).toEqual([]);
+    }
+  });
+
+  it("si no se puede leer el archivo del cliente: código 2 sin pedir nada", async () => {
+    const t = armar([SANO]);
+    const entrada = {
+      ...t.entrada,
+      leerDatosDelCliente: () => {
+        throw new Error("no existe");
+      },
+    };
+    expect(await verificarEnElDominio(entrada)).toBe(2);
+    expect(t.pedidos).toEqual([]);
+  });
+
+  describe("hostDeLaAppDelCliente (lista de lo permitido)", () => {
+    const con = (host: unknown) => ({ dominios: [{ host, superficie: "APP" }] });
+    it("acepta un nombre de dominio en minúsculas", () => {
+      expect(hostDeLaAppDelCliente(con(HOST))).toBe(HOST);
+    });
+    it.each([
+      "https://app.ejemplo.com",
+      "app.ejemplo.com/ruta",
+      "app.ejemplo.com:8443",
+      "app@ejemplo.com",
+      "evil.test@app.ejemplo.com",
+      "APP.ejemplo.com",
+      "localhost",
+      "-app.ejemplo.com",
+      "app..ejemplo.com",
+      "app.ejemplo.com ",
+      "",
+      42,
+      null,
+    ])("rechaza %j", (host) => {
+      expect(hostDeLaAppDelCliente(con(host))).toBeNull();
+    });
+    it("rechaza dos dominios APP (ambiguo)", () => {
+      expect(
+        hostDeLaAppDelCliente({
+          dominios: [
+            { host: HOST, superficie: "APP" },
+            { host: "otra.ejemplo.com", superficie: "APP" },
+          ],
+        }),
+      ).toBeNull();
+    });
+  });
+
+  it("el archivo real del hotel da exactamente app.hotelesdelneuquen.com.ar", async () => {
+    const { readFileSync } = await import("node:fs");
+    const datos = JSON.parse(readFileSync("scripts/clientes/hdn.json", "utf8")) as unknown;
+    expect(hostDeLaAppDelCliente(datos)).toBe(HOST);
+  });
 });
 
 describe("comprobar el último despliegue de producción del cliente (antes de emitir)", () => {

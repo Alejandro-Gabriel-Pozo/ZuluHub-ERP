@@ -14,10 +14,12 @@ import {
  *
  *  1. `datosDelDespliegue`: de la LISTA CERRADA de clientes sale el proyecto (nunca de una entrada), se le pregunta a Vercel a qué cuenta pertenece y se entregan al runner `VERCEL_ORG_ID` y
  *     `VERCEL_PROJECT_ID` (lo que la CLI lee para saber adónde desplegar, sin carpeta `.vercel`). Si Vercel no confirma que ese proyecto existe y a quién pertenece, no se despliega nada.
- *  2. `verificarDespliegue`: contra la dirección técnica que imprimió la CLI (solo `https://<algo>.vercel.app`), pide `/api/salud` con reintentos (un despliegue recién hecho tarda en responder).
- *     Resultado: LISTO (200 con `{"ok":true}`), PROTEGIDO (401 o 403: Vercel protege la dirección técnica y no se pudo mirar; NO es un OK) o FALLA.
+ *  2. `verificarEnElDominio`: contra el dominio REAL del cliente (el host de la superficie APP de `scripts/clientes/<codigo>.json`, de la lista cerrada; nunca una entrada), pide `https://<host>/api/salud`
+ *     con reintentos (un despliegue recién hecho tarda en responder). La dirección técnica del despliegue (`*.vercel.app`) está protegida por Vercel (302 al login) y NO sirve de prueba. Antes, el workflow corre
+ *     `comprobarUltimoDespliegue`, que ata el dominio a ESTE despliegue (el último de producción es el recién hecho y está READY): si no puede atarlo, no se verifica.
+ *     Resultado: LISTO (200 con `{"ok":true}`), NO VERIFICADO (cualquier redirección 3xx, 401 o 403: no se reintenta y NO es un OK) o FALLA.
  *
- * El token viaja solo en un encabezado y nunca se imprime. Salida: 0 hecho, 1 falla, 2 datos incorrectos, 3 protegido (NO VERIFICADO).
+ * El token viaja solo en un encabezado y nunca se imprime. Salida: 0 hecho, 1 falla, 2 datos incorrectos, 3 NO VERIFICADO.
  */
 
 export const PEDIDOS_DE_SALUD = 12;
@@ -102,27 +104,55 @@ export async function datosDelDespliegue(entrada: EntradaDeDatosDelDespliegue): 
   return 0;
 }
 
+/** Un nombre de dominio en minúsculas: etiquetas de letras, dígitos y guion separadas por puntos, con al menos un punto (lista de lo permitido; sin esquema, puerto, ruta ni arroba). */
+const HOST_DEL_CLIENTE =
+  /^(?=.{4,253}$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/;
+
+/** El host de la superficie APP de los datos versionados del cliente; `null` si no hay exactamente uno o no tiene la forma permitida. */
+export function hostDeLaAppDelCliente(datos: unknown): string | null {
+  const dominios = (datos as { dominios?: unknown } | null)?.dominios;
+  if (!Array.isArray(dominios)) return null;
+  const apps = dominios.filter(
+    (d): d is Record<string, unknown> =>
+      typeof d === "object" && d !== null && (d as Record<string, unknown>)["superficie"] === "APP",
+  );
+  const host = apps.length === 1 ? apps[0]?.["host"] : undefined;
+  return typeof host === "string" && HOST_DEL_CLIENTE.test(host) ? host : null;
+}
+
 export type EntradaDeVerificacion = Readonly<{
-  /** Lo que imprimió la CLI de Vercel como dirección del despliegue. */
-  url: string | undefined;
+  /** El ambiente del cliente (lista cerrada): de él sale el archivo y el host; nunca el host. */
+  ambiente: string | undefined;
+  /** Lee `scripts/clientes/<codigo>.json` (lo inyecta el ejecutable; las pruebas, un objeto). */
+  leerDatosDelCliente: (codigo: string) => unknown;
   pedir: Pedido;
   esperar: (milisegundos: number) => Promise<void>;
   info: (linea: string) => void;
   error: (linea: string) => void;
 }>;
 
-export async function verificarDespliegue(entrada: EntradaDeVerificacion): Promise<number> {
-  const url = entrada.url?.trim() ?? "";
-  if (!DIRECCION_TECNICA.test(url)) {
+export async function verificarEnElDominio(entrada: EntradaDeVerificacion): Promise<number> {
+  if (leerPedidoDeVercel(entrada.ambiente) === null || !entrada.ambiente?.startsWith("cliente-")) {
+    entrada.error("ERROR: el ambiente no es un cliente de la lista cerrada. No se verificó nada.");
+    return 2;
+  }
+  const codigo = entrada.ambiente.slice("cliente-".length);
+  let host: string | null;
+  try {
+    host = hostDeLaAppDelCliente(entrada.leerDatosDelCliente(codigo));
+  } catch {
+    host = null;
+  }
+  if (host === null) {
     entrada.error(
-      "ERROR: la dirección del despliegue no tiene la forma https://<nombre>.vercel.app. No se verificó nada.",
+      `ERROR: no se pudo sacar el dominio de la app del cliente (scripts/clientes/${codigo}.json: tiene que haber exactamente un dominio de superficie APP con forma de nombre de dominio). No se verificó nada.`,
     );
     return 2;
   }
   let ultimo: number | null = null;
   for (let intento = 1; intento <= PEDIDOS_DE_SALUD; intento += 1) {
     try {
-      const respuesta = await entrada.pedir(`${url}/api/salud`);
+      const respuesta = await entrada.pedir(`https://${host}/api/salud`);
       ultimo = respuesta.estado;
       if (respuesta.estado === 200) {
         let ok = false;
@@ -132,13 +162,17 @@ export async function verificarDespliegue(entrada: EntradaDeVerificacion): Promi
           ok = false;
         }
         if (ok) {
-          entrada.info("LISTO: /api/salud contestó 200 con ok=true.");
+          entrada.info(`LISTO: https://${host}/api/salud contestó 200 con ok=true.`);
           return 0;
         }
       }
-      if (respuesta.estado === 401 || respuesta.estado === 403) {
+      if (
+        (respuesta.estado >= 300 && respuesta.estado < 400) ||
+        respuesta.estado === 401 ||
+        respuesta.estado === 403
+      ) {
         entrada.error(
-          "NO VERIFICADO: Vercel protege la dirección técnica del despliegue (401/403) y no se pudo mirar /api/salud. Esto NO es un OK: se mira la dirección pública cuando el dominio ya apunte y el estado del despliegue en Vercel.",
+          `NO VERIFICADO: https://${host}/api/salud contestó ${String(respuesta.estado)} (una redirección o una protección, no la salud). No se sigue la redirección y esto NO es un OK: mirá el dominio y el estado del despliegue en Vercel.`,
         );
         return 3;
       }
@@ -148,7 +182,7 @@ export async function verificarDespliegue(entrada: EntradaDeVerificacion): Promi
     if (intento < PEDIDOS_DE_SALUD) await entrada.esperar(ESPERA_ENTRE_PEDIDOS_EN_MS);
   }
   entrada.error(
-    `ERROR: /api/salud no contestó 200 con ok=true tras ${String(PEDIDOS_DE_SALUD)} intentos (último estado: ${ultimo === null ? "sin respuesta" : String(ultimo)}).`,
+    `ERROR: https://${host}/api/salud no contestó 200 con ok=true tras ${String(PEDIDOS_DE_SALUD)} intentos (último estado: ${ultimo === null ? "sin respuesta" : String(ultimo)}).`,
   );
   return 1;
 }
