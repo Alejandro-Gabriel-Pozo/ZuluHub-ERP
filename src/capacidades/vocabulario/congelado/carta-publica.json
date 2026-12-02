@@ -391,7 +391,7 @@
     }
   },
   "vidriera.guia.titulo": {
-    "porDefecto": "Conocé nuestras opciones",
+    "porDefecto": "Guía de la carta",
     "usos": [
       {
         "como": "FUNCION",
@@ -400,7 +400,20 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-CAT-020"
+      "decision": "DEC-CAT-023"
+    }
+  },
+  "vidriera.guia.subtitulo": {
+    "porDefecto": "Salsas, guarniciones, aderezos y otras preparaciones",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/vidriera/GuiaDelLibro.tsx",
+        "nombre": "GuiaDelLibro"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-023"
     }
   },
   "vidriera.guia.enlace": {

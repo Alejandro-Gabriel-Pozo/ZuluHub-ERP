@@ -129,6 +129,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0124_portada_de_la_carta.sql",
         "0125_redes_de_la_carta.sql",
         "0126_ficha_de_opcion.sql",
+        "0127_grupo_en_la_guia_de_la_carta.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
       expect(segunda).toEqual({
@@ -239,6 +240,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0124_portada_de_la_carta.sql",
           "0125_redes_de_la_carta.sql",
           "0126_ficha_de_opcion.sql",
+          "0127_grupo_en_la_guia_de_la_carta.sql",
         ],
       });
     } finally {
@@ -455,6 +457,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0124_portada_de_la_carta.sql",
         "0125_redes_de_la_carta.sql",
         "0126_ficha_de_opcion.sql",
+        "0127_grupo_en_la_guia_de_la_carta.sql",
       ]);
     } finally {
       await aparte.destruir();

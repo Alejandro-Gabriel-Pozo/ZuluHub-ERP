@@ -732,6 +732,14 @@
   outline-offset: 4px;
 }
 
+.guiaSubtitulo {
+  margin: 0 0 0.5rem;
+  color: var(--libro-tenue);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
 .guiaGrupo {
   display: flex;
   gap: 0.625rem;

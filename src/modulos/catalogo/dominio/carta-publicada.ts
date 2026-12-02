@@ -51,6 +51,8 @@ export type GrupoLeido = Readonly<{
   titulo: string;
   clase: "VARIANTE" | "INCLUIDA" | "ADICIONAL";
   esObligatorio: boolean;
+  /** 0127: el comerciante puso el grupo en la guía de la carta (ausente = no). */
+  apareceEnLaGuia?: boolean;
   /** Las opciones ACTIVAS, en el orden del comerciante. */
   opciones: readonly OpcionLeida[];
 }>;
@@ -140,6 +142,7 @@ function gruposConRecargos(
     .filter((g) => g.opciones.length > 0 && incluir(g))
     .map((g) => ({
       titulo: g.titulo,
+      ...(g.apareceEnLaGuia === true ? { enGuia: true } : {}),
       opciones: g.opciones.map((o) =>
         opcionConRecargo(
           o.nombre,

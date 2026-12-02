@@ -77,6 +77,7 @@ export type CatalogoDb = TablasDeFichasDeOpcion &
       es_obligatorio: boolean;
       admite_varias: boolean;
       se_muestra_en_carta: Generated<boolean>;
+      aparece_en_la_guia: Generated<boolean>; // 0127: nace en false; un tamaño nunca lo tiene (CHECK)
       orden: number;
       activo: Generated<boolean>;
       creado_en: Generated<Date>;
@@ -188,6 +189,7 @@ export const COLUMNAS_DE_CATALOGO = {
     "creado_en",
     "actualizado_en",
     "version",
+    "aparece_en_la_guia", // 0127: la base la agrega al final
   ],
   opcion: [
     "id",
@@ -325,6 +327,7 @@ export const ERRORES_DE_CATALOGO_POR_RESTRICCION: Readonly<Record<string, string
   grupo_de_elecciones_nombre_uk: "GRUPO_DUPLICADO",
   grupo_de_elecciones_variante_uk: "SEGUNDA_VARIANTE",
   grupo_de_elecciones_inmutable: "NO_TRADUCIDA",
+  grupo_de_elecciones_guia_ck: "GRUPO_DE_TAMANO_NO_VA_A_LA_GUIA",
   grupo_de_producto_no_vendible: "PRODUCTO_NO_VENDIBLE",
   // opcion
   opcion_pkey: "ID_REUTILIZADO",

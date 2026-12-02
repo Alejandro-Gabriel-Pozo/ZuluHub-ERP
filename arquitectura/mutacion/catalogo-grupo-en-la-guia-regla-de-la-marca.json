@@ -1,0 +1,7 @@
+{
+  "grupo": "catálogo (grupo en la guía: regla de la marca)",
+  "archivos": "src/modulos/catalogo/dominio/grupo-en-la-guia.ts",
+  "minutos": 1,
+  "pruebas": "src/modulos/catalogo/dominio/grupo-en-la-guia.test.ts",
+  "nivel": "SERVIDOR"
+}
