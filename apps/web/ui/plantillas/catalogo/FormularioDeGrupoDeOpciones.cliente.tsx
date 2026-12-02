@@ -223,6 +223,11 @@ export function FormularioDeGrupoDeOpciones({
                           name={`opcion_${fila.clave}_fichaActiva`}
                           value={fila.ficha.activa ? "on" : ""}
                         />
+                        <input
+                          type="hidden"
+                          name={`opcion_${fila.clave}_fichaVersion`}
+                          value={String(fila.ficha.version)}
+                        />
                       </div>
                     )}
                   </div>
