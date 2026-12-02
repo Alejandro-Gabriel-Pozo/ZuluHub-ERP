@@ -3,15 +3,19 @@
  * posición de la pista horizontal. Todo es puro: el componente solo le pasa lo que mide.
  */
 
-/** Si el script llega después de esto, la carta se queda en Lista: transformar la página mientras se lee es peor que no hacerlo. */
+/**
+ * Si la Lista ya estuvo a la vista más que esto cuando llega el script, la carta se queda en Lista: transformar la página mientras se lee es peor que no hacerlo.
+ * Se cuenta desde la PRIMERA PINTURA, no desde el inicio de la navegación (dueño, 02/12/2026): el arranque en frío del servidor o una descarga lenta no son tiempo de lectura,
+ * y contarlos dejaba en Lista a una PC normal según el día (medido: 1,7 s o 4,8 s en el mismo equipo).
+ */
 export const MS_MAXIMOS_PARA_MONTAR_EL_LIBRO = 2500;
 
 /** Tipos de red (`navigator.connection.effectiveType`) con los que la carta no se transforma. */
 const REDES_LENTAS: ReadonlySet<string> = new Set(["slow-2g", "2g"]);
 
 export type EntornoDelLibro = Readonly<{
-  /** Milisegundos desde que arrancó la navegación hasta que el script del Libro corrió. */
-  msHastaElScript: number;
+  /** Milisegundos que la Lista ya estaba a la vista cuando corrió el script del Libro (`msConLaListaALaVista`). */
+  msConLaListaALaVista: number;
   /** `navigator.connection.saveData`, o `false` si el navegador no lo informa. */
   ahorroDeDatos: boolean;
   /** `navigator.connection.effectiveType`, o `null` si el navegador no lo informa. */
@@ -20,10 +24,20 @@ export type EntornoDelLibro = Readonly<{
   movimientoReducido: boolean;
 }>;
 
+/**
+ * Cuánto hace que la Lista está a la vista: `ahora` menos el instante de la primera pintura (ambos en ms desde el inicio de la navegación). Sin primera pintura medida
+ * (el navegador no la informa, o todavía no hubo) se cuenta desde el inicio de la navegación, como antes: ante la duda, el criterio más estricto (fail closed).
+ */
+export function msConLaListaALaVista(ahora: number, primeraPintura: number | null): number {
+  if (primeraPintura === null || !Number.isFinite(primeraPintura) || primeraPintura < 0)
+    return ahora;
+  return Math.max(0, ahora - primeraPintura);
+}
+
 /** Todo lo que no se pudo medir cuenta como «no se puede»: ante la duda la carta queda en Lista (fail closed). */
 export function puedeMontarseElLibro(entorno: EntornoDelLibro): boolean {
-  if (!Number.isFinite(entorno.msHastaElScript)) return false;
-  if (entorno.msHastaElScript > MS_MAXIMOS_PARA_MONTAR_EL_LIBRO) return false;
+  if (!Number.isFinite(entorno.msConLaListaALaVista)) return false;
+  if (entorno.msConLaListaALaVista > MS_MAXIMOS_PARA_MONTAR_EL_LIBRO) return false;
   if (entorno.ahorroDeDatos || entorno.movimientoReducido) return false;
   return entorno.tipoDeRed === null || !REDES_LENTAS.has(entorno.tipoDeRed);
 }

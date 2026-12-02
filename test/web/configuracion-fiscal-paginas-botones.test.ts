@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type * as SucursalElegida from "../../apps/web/servidor/sucursal-elegida";
 import type { Respuesta } from "../../src/capacidades/experiencia/respuesta";
 import { ok } from "../../src/primitivas/resultado/resultado";
 
@@ -13,6 +14,12 @@ import { ok } from "../../src/primitivas/resultado/resultado";
  * autoriza: el guard vuelve a decidir al enviar. Mismo armado que `configuracion-fiscal-paginas.test.ts` (guarda y armazón reales).
  */
 vi.mock("server-only", () => ({}));
+// La sucursal de la barra (dueño, 02/12/2026) sale de otra consulta: acá no hay sucursales que mostrar.
+vi.mock("../../apps/web/servidor/sucursal-elegida", async (importOriginal) => ({
+  ...(await importOriginal<typeof SucursalElegida>()),
+  sucursalDelPedido: () =>
+    Promise.resolve({ ok: true, dato: { elegibles: [], elegida: null, efectiva: "" } }),
+}));
 vi.mock("next/navigation", () => ({
   redirect: vi.fn(),
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),

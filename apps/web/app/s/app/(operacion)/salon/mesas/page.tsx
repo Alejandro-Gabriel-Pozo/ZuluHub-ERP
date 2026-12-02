@@ -1,6 +1,10 @@
 import { pantallaDeOperacion } from "../../../../../../pantallas/operacion";
 import { puedeAdministrarMesas } from "../../../../../../servidor/modulos";
-import { cargarLasMesas, medidasDelSalon } from "../../../../../../servidor/salon";
+import {
+  cargarLaCapacidadDelSalon,
+  cargarLasMesas,
+  medidasDelSalon,
+} from "../../../../../../servidor/salon";
 import { armarLaListaDeMesas } from "../../../../../../ui/plantillas/salon/modelo-de-mesas";
 import { PantallaDeListaDeMesas } from "../../../../../../ui/plantillas/salon/PantallaDeListaDeMesas";
 import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
@@ -12,11 +16,15 @@ import { desactivarMesaAccion, reactivarMesaAccion } from "../../../acciones-de-
 export default async function PaginaDeLaListaDeMesas() {
   return pantallaDeOperacion({ titulo: "salon.texto.admin_mesas" }, async ({ contexto }) => {
     const respuesta = await cargarLasMesas(contexto);
+    // La capacidad es una ayuda de la lista: si no se pudo leer, la lista sale igual sin ella.
+    const capacidad = respuesta.ok ? await cargarLaCapacidadDelSalon(contexto) : null;
     const lista = respuesta.ok
       ? armarLaListaDeMesas(
           respuesta.dato.mesas,
           await puedeAdministrarMesas(contexto),
           medidasDelSalon(),
+          {},
+          capacidad?.ok === true ? capacidad.dato : null,
         )
       : null;
     return (

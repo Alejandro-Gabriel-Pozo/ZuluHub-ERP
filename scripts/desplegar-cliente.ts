@@ -1,12 +1,12 @@
-import { appendFileSync } from "node:fs";
+import { appendFileSync, readFileSync } from "node:fs";
 import {
   comprobarUltimoDespliegue,
   datosDelDespliegue,
-  verificarDespliegue,
+  verificarEnElDominio,
 } from "./ejecutar-despliegue-de-cliente";
 
 /**
- * `npm run desplegar-cliente -- datos <ambiente>`, `-- verificar <dirección>` y `-- comprobar <ambiente> <dirección>`: lo corre `desplegar-cliente.yml`; ver `ejecutar-despliegue-de-cliente.ts`.
+ * `npm run desplegar-cliente -- datos <ambiente>`, `-- verificar <ambiente>` y `-- comprobar <ambiente> <dirección>`: lo corre `desplegar-cliente.yml`; ver `ejecutar-despliegue-de-cliente.ts`.
  */
 const PLAZO_EN_MS = 15_000;
 const TOPE_DEL_CUERPO_EN_BYTES = 65_536;
@@ -43,8 +43,10 @@ if (process.argv[2] === "datos") {
     });
   }
 } else if (process.argv[2] === "verificar") {
-  process.exitCode = await verificarDespliegue({
-    url: process.argv[3],
+  process.exitCode = await verificarEnElDominio({
+    ambiente: process.argv[3],
+    leerDatosDelCliente: (codigo) =>
+      JSON.parse(readFileSync(`scripts/clientes/${codigo}.json`, "utf8")) as unknown,
     pedir,
     esperar: (ms) => new Promise<void>((listo) => setTimeout(listo, ms)),
     info,
@@ -61,7 +63,7 @@ if (process.argv[2] === "datos") {
   });
 } else {
   error(
-    "Uso: npm run desplegar-cliente -- datos <ambiente> | verificar <dirección> | comprobar <ambiente> <dirección>",
+    "Uso: npm run desplegar-cliente -- datos <ambiente> | verificar <ambiente> | comprobar <ambiente> <dirección>",
   );
   process.exitCode = 2;
 }

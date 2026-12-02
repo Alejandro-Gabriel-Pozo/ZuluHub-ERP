@@ -35,6 +35,8 @@ import {
   RUTA_DEL_LISTADO,
   type PuntoDeVentaParaMostrar,
 } from "../ui/plantillas/facturacion/filtros-del-listado";
+import { HREFS_DE_PANTALLAS_DEL_MENU } from "../ui/navegacion/menu";
+import { rutaTrasCambiarDeSucursal, rutasConocidas } from "../ui/navegacion/ruta-de-retorno";
 import { type ResultadoDeAccion } from "./acciones";
 import { conLaEmpresa } from "./con-la-empresa";
 import { web } from "./composicion";
@@ -273,9 +275,27 @@ export async function elegirLaSucursalAlIngresar(datos: FormData): Promise<Resul
   redirect("/");
 }
 
+/**
+ * La sucursal elegida DESDE LA BARRA de arriba (dueño, 02/12/2026, maqueta «Sucursal en la barra»): la misma validación y la misma cookie que `elegirLaSucursal` (`fijarLaSucursal`) y se
+ * vuelve a donde se estaba. La dirección de retorno la manda el navegador (`volverA`), así que no se usa tal cual: `rutaTrasCambiarDeSucursal` solo devuelve una pantalla conocida del menú, la lista de
+ * su área si estaba en un detalle, o el Inicio. Elegir la misma dos veces deja la misma cookie y vuelve al mismo lugar; una sucursal fuera del alcance es `FISCAL_SUCURSAL_FUERA_DE_ALCANCE` y no escribe nada.
+ */
+export async function elegirLaSucursalYVolver(datos: FormData): Promise<ResultadoDeAccion> {
+  const resultado = await fijarLaSucursal(datos);
+  if (!resultado.ok) return { error: resultado.error };
+  redirect(rutaTrasCambiarDeSucursal(datos.get("volverA"), RUTAS_CONOCIDAS_DEL_MENU));
+}
+
 export function verElComprobante(entrada: unknown): Promise<Respuesta<DetalleParaLaPantalla>> {
   return conLaEmpresa((contexto) => verComprobante(dependencias, contexto, entrada));
 }
+
+/** Las pantallas del menú (sin consulta) más las fijas: a dónde puede volver quien cambia de sucursal desde la barra. */
+const RUTAS_CONOCIDAS_DEL_MENU = rutasConocidas([
+  "/cuenta",
+  "/empresa",
+  ...HREFS_DE_PANTALLAS_DEL_MENU,
+]);
 
 /** Primera versión de representación que dibuja la vista (la 1 no trae el modo de precio). */
 const VERSION_MINIMA_QUE_SE_IMPRIME = 2;

@@ -1,0 +1,7 @@
+.nombre {
+  display: block;
+  color: var(--color-texto-suave);
+  font-size: var(--tipo-tamano-base);
+  font-weight: var(--tipo-peso-fuerte);
+  text-align: center;
+}

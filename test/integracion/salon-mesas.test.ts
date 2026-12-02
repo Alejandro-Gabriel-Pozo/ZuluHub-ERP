@@ -15,6 +15,7 @@ const dato = (numero: number, columna: number, fila: number, extra = {}) => ({
   numero,
   forma: "CUADRADA",
   tamano: "CHICA",
+  sillas: 4,
   columna,
   fila,
   ...extra,

@@ -45,6 +45,7 @@ describe.skipIf(base === null)("servicio de la sucursal", () => {
         numero: n,
         forma: "CUADRADA",
         tamano: "CHICA",
+        sillas: 4,
         columna: 1 + ((n - 1) % 7) * 2,
         fila: 1 + Math.floor((n - 1) / 7) * 2,
       }),
@@ -125,10 +126,18 @@ describe.skipIf(base === null)("servicio de la sucursal", () => {
   it("sin servicio abierto no se toma pedido en una mesa (SERVICIO_NO_ABIERTO) y con servicio sí", async () => {
     const e = await sinServicio();
     const mesaId = await mesa(e);
-    const sin = await m.salon.tomarPedido(e.gerente, { cuentaId: nuevoId(), mesaId });
+    const sin = await m.salon.tomarPedido(e.gerente, {
+      comensales: 2,
+      cuentaId: nuevoId(),
+      mesaId,
+    });
     expect(sin).toEqual({ ok: false, error: "SERVICIO_NO_ABIERTO" });
     valorDe(await abrir(e));
-    const con = await m.salon.tomarPedido(e.gerente, { cuentaId: nuevoId(), mesaId });
+    const con = await m.salon.tomarPedido(e.gerente, {
+      comensales: 2,
+      cuentaId: nuevoId(),
+      mesaId,
+    });
     expect(valorDe(con).yaExistia).toBe(false);
   });
 
@@ -163,7 +172,7 @@ describe.skipIf(base === null)("servicio de la sucursal", () => {
     const { servicioId } = valorDe(await abrir(e));
     const mesaId = await mesa(e);
     const { cuentaId } = valorDe(
-      await m.salon.tomarPedido(e.gerente, { cuentaId: nuevoId(), mesaId }),
+      await m.salon.tomarPedido(e.gerente, { comensales: 2, cuentaId: nuevoId(), mesaId }),
     );
     const rechazo = await cerrar(e, servicioId);
     expect(rechazo).toMatchObject({
@@ -184,7 +193,7 @@ describe.skipIf(base === null)("servicio de la sucursal", () => {
     for (let ronda = 0; ronda < 30; ronda++) {
       const { servicioId } = valorDe(await abrir(e));
       const [pedido, cierre] = await Promise.all([
-        m.salon.tomarPedido(e.gerente, { cuentaId: nuevoId(), mesaId }),
+        m.salon.tomarPedido(e.gerente, { comensales: 2, cuentaId: nuevoId(), mesaId }),
         cerrar(e, servicioId),
       ]);
       const abiertas = await m.contar(
@@ -218,7 +227,7 @@ describe.skipIf(base === null)("servicio de la sucursal", () => {
     const { servicioId } = valorDe(await abrir(e));
     const mesaId = await mesa(e);
     const { cuentaId } = valorDe(
-      await m.salon.tomarPedido(e.gerente, { cuentaId: nuevoId(), mesaId }),
+      await m.salon.tomarPedido(e.gerente, { comensales: 2, cuentaId: nuevoId(), mesaId }),
     );
     const [cuenta] = await m.filas<{ servicio_id: string | null }>(
       "select servicio_id from cuenta_consumo where id = $1",

@@ -1,5 +1,6 @@
 "use client";
 
+import { SucursalDelTotal } from "../../patrones/SucursalDelArmazon.cliente";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import type { ErrorPublico, Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
@@ -251,6 +252,7 @@ export function PantallaDelCierre({ modelo, servidor }: Props) {
       );
       pie = (
         <>
+          <SucursalDelTotal />
           <BotonDeAccionDelCierre
             deshabilitado={!modelo.acciones.cerrar}
             accion={servidor.cerrar}

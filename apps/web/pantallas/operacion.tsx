@@ -5,6 +5,9 @@ import type { ClaveDeTexto } from "../../../src/capacidades/vocabulario/catalogo
 import { texto } from "../../../src/capacidades/vocabulario/vocabulario";
 import { dependenciasDeSesion, empresaDelPedido } from "../servidor/sesion";
 import { destinosDeModulos } from "../servidor/modulos";
+import { sucursalDelPedido } from "../servidor/sucursal-elegida";
+import { armarLaSucursalDeLaBarra } from "../ui/patrones/modelo-de-sucursal-de-la-barra";
+import { elegirSucursalDeLaBarraAccion } from "../app/s/app/acciones-de-sucursal";
 import { ArmazonDeOperacion, type DestinoActual } from "../ui/plantillas/sesion/ArmazonDeOperacion";
 import type { EmpresaParaMostrar } from "../ui/plantillas/sesion/textos-de-empresa";
 import { PantallaDeErrorDeEntrada } from "./errores";
@@ -54,6 +57,11 @@ export async function pantallaDeOperacion(
   const armar = async () => {
     const resultado = await contenido({ empresa, contexto });
     const titulado = esConTitulo(resultado);
+    // La sucursal de la barra (dueño, 02/12/2026): siempre a la vista. Sin sucursales que listar (sin permiso, o un error de la consulta) no se dibuja nada: todo nace cerrado.
+    const sucursales = await sucursalDelPedido(contexto);
+    const armada = sucursales.ok
+      ? armarLaSucursalDeLaBarra(sucursales.dato.elegibles, sucursales.dato.efectiva)
+      : null;
     return (
       <ArmazonDeOperacion
         titulo={titulado ? resultado.tituloResuelto : texto({}, opciones.titulo)}
@@ -61,6 +69,9 @@ export async function pantallaDeOperacion(
         marca={puerta.marca.nombre}
         empresa={empresa.nombre}
         modulos={await destinosDeModulos(contexto)}
+        {...(armada === null
+          ? {}
+          : { sucursal: { armada, accion: elegirSucursalDeLaBarraAccion } })}
       >
         {titulado ? resultado.cuerpo : resultado}
       </ArmazonDeOperacion>

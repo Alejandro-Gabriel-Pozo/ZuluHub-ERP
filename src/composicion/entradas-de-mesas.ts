@@ -26,6 +26,7 @@ const DATOS = {
   tamano: PALABRA,
   columna: DIGITOS,
   fila: DIGITOS,
+  sillas: DIGITOS,
 };
 const FORMA_DE_CREAR = z.object({ claveDeCreacion: identificador, ...DATOS });
 const FORMA_DE_EDITAR = z.object({ mesaId: identificador, versionEsperada: entero, ...DATOS });
@@ -37,6 +38,7 @@ export type DatosDeLaMesa = Readonly<{
   tamano: string;
   columna: number;
   fila: number;
+  sillas: number;
 }>;
 
 export type ErrorDeEntradaDeMesa = "PEDIDO_INVALIDO" | "NUMERO_DE_MESA_INVALIDO";
@@ -59,6 +61,7 @@ const aNumeros = (d: Crudos): DatosDeLaMesa => ({
   tamano: d.tamano,
   columna: Number(d.columna),
   fila: Number(d.fila),
+  sillas: Number(d.sillas),
 });
 
 export type PedidoDeCrearMesa = Readonly<{ claveDeCreacion: string }> & DatosDeLaMesa;

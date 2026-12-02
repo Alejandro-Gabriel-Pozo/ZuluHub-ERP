@@ -36,6 +36,9 @@ vi.mock("../../apps/web/servidor/composicion", () => ({
       tomarPedido: caso("tomarPedido", {
         cuentaId: "22222222-2222-4222-8222-222222222222",
         yaExistia: false,
+        comensales: 3,
+        sillas: 4,
+        excedeLasSillas: false,
       }),
       liberarMesa: caso("liberarMesa", { yaEstabaLibre: false }),
       cambiarDeMesa: caso("cambiarDeMesa", { yaExistia: false }),
@@ -51,6 +54,7 @@ vi.mock("../../apps/web/servidor/composicion", () => ({
               numero: 1,
               forma: "CUADRADA",
               tamano: "CHICA",
+              sillas: 4,
               columna: 1,
               fila: 1,
               estado: "EN_PEDIDO",
@@ -63,6 +67,7 @@ vi.mock("../../apps/web/servidor/composicion", () => ({
               numero: 2,
               forma: "CUADRADA",
               tamano: "CHICA",
+              sillas: 4,
               columna: 3,
               fila: 1,
               estado: "LIBRE",
@@ -130,14 +135,25 @@ describe("servidor del salón: cuenta de mesa", () => {
     const r = await tomarElPedidoDeLaMesa({
       cuentaId: CUENTA,
       mesaId: MESA,
+      comensales: "3",
       sucursalId: "otra",
       personaId: "otra",
       estado: "ABIERTA",
     });
-    expect(r).toEqual({ ok: true, dato: { cuentaId: CUENTA, yaExistia: false } });
+    expect(r).toEqual({
+      ok: true,
+      dato: {
+        cuentaId: CUENTA,
+        yaExistia: false,
+        comensales: 3,
+        sillas: 4,
+        excedeLasSillas: false,
+      },
+    });
     expect(mundo.llamadas.find((l) => l.caso === "tomarPedido")?.entrada).toEqual({
       cuentaId: CUENTA,
       mesaId: MESA,
+      comensales: 3,
     });
     expect(mundo.llamadas.find((l) => l.caso === "mapaDeMesas")?.entrada).toMatchObject({
       sucursalId: SUCURSAL,
@@ -147,7 +163,9 @@ describe("servidor del salón: cuenta de mesa", () => {
   it("una mesa que no es de la sucursal del servidor no llega al caso de uso", async () => {
     const { tomarElPedidoDeLaMesa, cambiarDeMesaLaCuentaDelSalon } = await cargar();
     const ajena = "55555555-5555-4555-8555-555555555555";
-    expect(await tomarElPedidoDeLaMesa({ cuentaId: CUENTA, mesaId: ajena })).toEqual(GENERICO);
+    expect(
+      await tomarElPedidoDeLaMesa({ cuentaId: CUENTA, mesaId: ajena, comensales: "2" }),
+    ).toEqual(GENERICO);
     expect(await cambiarDeMesaLaCuentaDelSalon({ cuentaId: CUENTA, mesaDestinoId: ajena })).toEqual(
       GENERICO,
     );

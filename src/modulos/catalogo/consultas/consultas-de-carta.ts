@@ -52,6 +52,8 @@ export type VistaDeCartaPublica = Readonly<{
    */
   sucursalActiva: boolean;
   visibilidad: VisibilidadDeLaCarta;
+  /** Las cuentas de imagen que la empresa tiene declaradas y activas: sin una de ellas, el logo de la carta no se trae (el QR sale sin logo). */
+  cuentasDeImagen: readonly string[];
 }>;
 
 export type ProductoOcultoParaAdministrar = Readonly<{
@@ -122,6 +124,9 @@ export function crearConsultasDeCarta(d: DependenciasDeConsultasDeCatalogo) {
                   version: carta.version,
                 },
           sucursalActiva: fila.activa,
+          cuentasDeImagen: (await tx.cuentasDeImagen.activas(contexto.empresaId)).map(
+            (x) => x.cuenta,
+          ),
           visibilidad: await visibilidadDeLaCarta(tx, {
             empresaId: contexto.empresaId,
             sucursalId: sucursal,

@@ -1,5 +1,7 @@
 import {
   Building2,
+  Check,
+  ChevronDown,
   ChevronLeft,
   CircleCheck,
   Clock,
@@ -48,6 +50,9 @@ export const CATALOGO_DE_ICONOS = {
   secciones: Menu,
   compartir: Share2,
   buscar: Search,
+  // La sucursal de la barra: el botón que abre la lista (flecha) y la sucursal con la que se trabaja (tilde).
+  desplegar: ChevronDown,
+  elegido: Check,
 } as const satisfies Record<string, LucideIcon>;
 
 export type ClaveDeIcono = keyof typeof CATALOGO_DE_ICONOS;

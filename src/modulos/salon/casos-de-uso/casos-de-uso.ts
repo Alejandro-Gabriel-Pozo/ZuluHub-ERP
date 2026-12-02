@@ -6,6 +6,7 @@ import { armarCobro } from "./cobro";
 import { armarDivision } from "./dividir";
 import { armarEnvios } from "./envios";
 import { armarMesas } from "./mesas";
+import { armarOcupacion } from "./ocupacion";
 import { armarPedido } from "./pedido";
 import { armarUnion } from "./unir";
 
@@ -17,6 +18,7 @@ export function crearCasosDeUsoDeSalon(dependencias: DependenciasDeSalon) {
   return {
     ...armarMesas(dependencias),
     ...armarPedido(dependencias),
+    ...armarOcupacion(dependencias),
     ...armarCambioDeMesa(dependencias),
     ...armarCobro(dependencias),
     ...armarCerrarMesaACuenta(dependencias),

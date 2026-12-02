@@ -20,6 +20,9 @@ const CON_TEXTO_PROPIO: Readonly<Record<string, CodigoDeSalon>> = {
   NUMERO_DE_MESA_INVALIDO: "SALON_NUMERO_DE_MESA_INVALIDO",
   NUMERO_DE_MESA_EN_USO: "SALON_NUMERO_DE_MESA_EN_USO",
   MESA_FUERA_DEL_SALON: "SALON_MESA_FUERA_DEL_SALON",
+  // Capacidad operativa (DEC-SAL-011): las sillas fuera de 1 a 40 y el servicio cerrado tienen texto propio.
+  SILLAS_INVALIDAS: "SALON_SILLAS_INVALIDAS",
+  SERVICIO_NO_ABIERTO: "SALON_SERVICIO_NO_ABIERTO",
   // Unir mesas (SAL-E1): dos motivos con texto aprobado; el resto de los rechazos de la unión sale como «No se pueden unir», sin motivo.
   MESA_LIBRE: "SALON_UNIR_MESA_LIBRE",
   MESA_CON_COBRO: "SALON_UNIR_LA_MESA_YA_TIENE_UN_COBRO",

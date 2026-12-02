@@ -24,6 +24,7 @@ const mesa = (extra: Partial<MesaDeLaLista> = {}): MesaDeLaLista => ({
   fila: 2,
   activa: true,
   version: 1,
+  sillas: 4,
   ...extra,
 });
 
@@ -33,12 +34,57 @@ describe("modelo de «Mesas»", () => {
     expect(TAMANOS.map((t) => t.valor)).toEqual([...TAMANOS_DE_MESA]);
   });
 
+  it("sillas y capacidad: la lista suma «Sillas» (con «—» si no están cargadas), «Comensales» y el aviso de exceso; arriba va la capacidad con su porcentaje", () => {
+    const sin = mesa({ id: "m2", numero: 8, sillas: null });
+    const lista = armarLaListaDeMesas(
+      [mesa(), sin],
+      true,
+      medidas,
+      {},
+      {
+        sillas: 4,
+        comensales: 5,
+        porcentaje: 125,
+        mesas: [{ mesaId: "m1", comensales: 5, excedeLasSillas: true }],
+      },
+    );
+    expect(lista.capacidad).toEqual({ capacidad: "Capacidad 4", ocupacion: "Ocupación 5 · 125 %" });
+    expect(lista.filas[0]).toMatchObject({
+      detalle: "Redonda · Chica · Columna 1 · Fila 2 · Sillas 4 · Comensales 5",
+      aviso: "Hay más comensales que sillas",
+    });
+    expect(lista.filas[1]).toMatchObject({
+      detalle: "Redonda · Chica · Columna 1 · Fila 2 · Sillas —",
+      aviso: null,
+    });
+    expect(armarLaListaDeMesas([mesa()], true, medidas).capacidad).toBeNull();
+    const sinPorcentaje = armarLaListaDeMesas(
+      [sin],
+      true,
+      medidas,
+      {},
+      { sillas: 0, comensales: 0, porcentaje: null, mesas: [] },
+    );
+    expect(sinPorcentaje.capacidad).toEqual({ capacidad: "Capacidad 0", ocupacion: "Ocupación 0" });
+  });
+
+  it("el formulario trae «Sillas» vacío al crear y para una mesa sin sillas cargadas, y con su valor al editar", () => {
+    expect(armarElFormularioDeMesa(null, true, salon).sillas).toEqual({
+      etiqueta: "Sillas",
+      valorInicial: "",
+    });
+    expect(armarElFormularioDeMesa(mesa({ sillas: null }), true, salon).sillas.valorInicial).toBe(
+      "",
+    );
+    expect(armarElFormularioDeMesa(mesa({ sillas: 6 }), true, salon).sillas.valorInicial).toBe("6");
+  });
+
   it("una fila con sus textos aprobados; «Tamaño» y no «medida»", () => {
     const lista = armarLaListaDeMesas([mesa()], true, medidas);
     expect(lista.filas[0]).toMatchObject({
       titulo: "Mesa 7",
       marca: null,
-      detalle: "Redonda · Chica · Columna 1 · Fila 2",
+      detalle: "Redonda · Chica · Columna 1 · Fila 2 · Sillas 4",
       editar: { texto: "Editar mesa", href: "/salon/mesas/m1" },
       estado: { texto: "Desactivar", reactivar: false, apagado: false },
     });

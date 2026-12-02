@@ -1686,6 +1686,12 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/salon/cuenta/[mesaId]"
     },
+    "salon.capacidadDelSalon": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Capacidad operativa del salón, PR-1 servidor (dueño 02/12/2026, «Sí, corregir comensales; aprobado»): la pantalla se construye en el PR-2 sobre este.",
+      "tramo": "PR-2 de capacidad del salón: capacidad y ocupación en la lista de mesas.",
+      "vence": "2027-01-29"
+    },
     "salon.cerrarMesaACuenta": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
@@ -1693,6 +1699,12 @@
     "salon.cobrarMesa": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
+    },
+    "salon.corregirComensales": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Capacidad operativa del salón, PR-1 servidor (dueño 02/12/2026, «Sí, corregir comensales; aprobado»): la pantalla se construye en el PR-2 sobre este.",
+      "tramo": "PR-2 de capacidad del salón: la corrección de comensales en la pantalla de la mesa.",
+      "vence": "2027-01-29"
     },
     "salon.crearMesa": {
       "estado": "CON_PANTALLA",

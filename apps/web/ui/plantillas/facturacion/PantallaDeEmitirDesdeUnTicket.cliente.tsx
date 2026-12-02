@@ -1,5 +1,6 @@
 "use client";
 
+import { SucursalDelTotal } from "../../patrones/SucursalDelArmazon.cliente";
 import { useEffect, useRef, useState } from "react";
 import {
   texto,
@@ -243,6 +244,7 @@ export function PantallaDeEmitirDesdeUnTicket({
             </div>
           )}
           <div className={estilos["accion"]}>
+            {pasoVisible === 2 ? <SucursalDelTotal /> : null}
             {pasoVisible === 2 ? (
               <Boton
                 ancho="completo"

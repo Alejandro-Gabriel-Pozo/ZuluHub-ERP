@@ -11,12 +11,7 @@ import { Boton } from "../../componentes/Boton.cliente";
 import { Insignia } from "../../componentes/Insignia";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import type { armarLosTextosDeImprimir } from "../../patrones/papel/textos-de-imprimir";
-import type { LineaElegida } from "../venta/HojaDeProducto.cliente";
-import {
-  agregarALaCuenta,
-  pedidoDeCotizacion,
-  type CotizacionDeLaVenta,
-} from "../venta/modelo-de-la-cuenta";
+import type { CotizacionDeLaVenta } from "../venta/modelo-de-la-cuenta";
 import type {
   ProductoDeLaVenta,
   SeccionDeLaVenta,
@@ -25,7 +20,9 @@ import type {
 import { AccionesDeLaMesa } from "./AccionesDeLaMesa.cliente";
 import { CatalogoDeLaMesa } from "./CatalogoDeLaMesa.cliente";
 import { EnviosDeLaMesa } from "./EnviosDeLaMesa.cliente";
-import { HojaDeAnularItem } from "./HojaDeAnularItem.cliente";
+import { AbrirLaMesa } from "./AbrirLaMesa.cliente";
+import { AnularEnLaMesa } from "./AnularEnLaMesa.cliente";
+import { ComensalesDeLaCuenta } from "./ComensalesDeLaCuenta.cliente";
 import { HojaDeCambiarDeMesa } from "./HojaDeCambiarDeMesa.cliente";
 import { ImpresionDelDocumento } from "./ImpresionDelDocumento.cliente";
 import estilos from "./PantallaDeLaMesa.module.css";
@@ -43,7 +40,9 @@ import {
 } from "./modelo-de-la-mesa";
 import { rutaDeCobrarLaCuenta, rutaDeCobrarLaMesa, rutaDeLaCuentaDeMesa } from "./rutas-del-salon";
 import type { AccionesDelServidorDeLaMesa } from "./acciones-de-la-mesa";
+import { useAgregarAlPedido } from "./useAgregarAlPedido.cliente";
 import { useCocinaDeLaMesa } from "./useCocinaDeLaMesa.cliente";
+import type { CapacidadDeLaMesa } from "./modelo-de-la-capacidad";
 
 export type PropsDePantallaDeLaMesa = Readonly<{
   mesaId: string;
@@ -70,6 +69,8 @@ export type PropsDePantallaDeLaMesa = Readonly<{
   mesasParaUnir: readonly MesaParaUnir[] | null;
   /** Adónde lleva «Configurar impresoras»; `null` si la persona no puede ir (el enlace no se ofrece). */
   rutaDeImpresoras: string | null;
+  /** Los comensales y las sillas (capacidad operativa): al abrir, al corregir y al unir. */
+  capacidad: CapacidadDeLaMesa;
   /** Lo que se ofrece para agregar; `null` si no se pudo leer (entonces no se ofrece agregar). */
   catalogo: Readonly<{
     secciones: readonly SeccionDeLaVenta[];
@@ -81,8 +82,6 @@ export type PropsDePantallaDeLaMesa = Readonly<{
 
 /** El error que se muestra: el de la respuesta o, si el pedido ni llegó a una respuesta, el genérico de «no permitido». */
 const ERROR_SIN_RESPUESTA: ErrorPublico = errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA");
-
-const nuevoId = (): string => crypto.randomUUID();
 
 /**
  * La ficha de la mesa (SAL-B, S2; maqueta `salon.html` y `salida.html`): mesa libre → «Tomar pedido»; mesa con una cuenta → los platos agrupados por su estado de comanda, el total, agregar productos (la hoja de la
@@ -102,6 +101,7 @@ export function PantallaDeLaMesa({
   puede,
   rutaDeImpresoras,
   mesasParaUnir,
+  capacidad,
   catalogo,
 }: PropsDePantallaDeLaMesa) {
   const router = useRouter();
@@ -111,8 +111,6 @@ export function PantallaDeLaMesa({
   const [anulando, setAnulando] = useState<PlatoArmado | null>(null);
   // El pedido en vuelo: una sola cosa a la vez, también contra dos toques en el mismo instante (el estado se repinta tarde; la referencia no).
   const enVuelo = useRef(false);
-  // El intento de agregar: repetir exactamente lo mismo (tras un corte de red, por ejemplo) reutiliza el id de la línea, así el servidor no la duplica; otra elección es otro intento.
-  const intento = useRef<Readonly<{ para: string; lineaId: string }> | null>(null);
 
   const ejecutar = async <R,>(
     accion: (pedido: unknown) => Promise<Respuesta<R>>,
@@ -142,26 +140,7 @@ export function PantallaDeLaMesa({
   };
   const cocina = useCocinaDeLaMesa(mesa.cuentaId, acciones, ejecutar, recargar);
 
-  const agregar = (linea: LineaElegida) => {
-    if (mesa.cuentaId === null) return;
-    const [pedido] = pedidoDeCotizacion(agregarALaCuenta([], linea)).lineas;
-    if (pedido === undefined) return;
-    // La nota (si la hay) viaja con la línea; otra nota es otro intento (otro id de línea).
-    const nota = linea.nota === undefined ? {} : { nota: linea.nota };
-    const para = JSON.stringify([mesa.cuentaId, pedido, nota]);
-    if (intento.current === null || intento.current.para !== para) {
-      intento.current = { para, lineaId: nuevoId() };
-    }
-    const lineaId = intento.current.lineaId;
-    void ejecutar(
-      acciones.agregar,
-      { ...pedido, ...nota, cuentaId: mesa.cuentaId, lineaId },
-      () => {
-        intento.current = null;
-        recargar();
-      },
-    );
-  };
+  const agregar = useAgregarAlPedido(mesa.cuentaId, acciones.agregar, ejecutar, recargar);
 
   return (
     <div className={estilos["raiz"]}>
@@ -173,17 +152,19 @@ export function PantallaDeLaMesa({
       {error === null ? null : <ErrorDeRespuesta error={error} />}
 
       {mesa.modo === "LIBRE" ? (
-        <>
-          <p>{textos.mesaLibre}</p>
-          <Boton
-            enviando={ocupado}
-            alTocar={() => {
-              void ejecutar(acciones.tomarPedido, { cuentaId: cuentaNuevaId, mesaId }, recargar);
-            }}
-          >
-            {textos.tomarPedido}
-          </Boton>
-        </>
+        <AbrirLaMesa
+          textos={textos}
+          textosDeCapacidad={capacidad.textos}
+          sillas={capacidad.sillas}
+          ocupado={ocupado}
+          alTomar={(comensales) => {
+            void ejecutar(
+              acciones.tomarPedido,
+              { cuentaId: cuentaNuevaId, mesaId, comensales },
+              recargar,
+            );
+          }}
+        />
       ) : null}
 
       {mesa.modo === "SOLO_LECTURA" && mesa.cuentasHijas.length > 0 ? (
@@ -200,6 +181,25 @@ export function PantallaDeLaMesa({
 
       {mesa.modo === "CON_CUENTA" ? (
         <>
+          <ComensalesDeLaCuenta
+            key={capacidad.ocupacion?.version ?? 0}
+            textos={capacidad.textos}
+            ocupacion={capacidad.ocupacion}
+            sillasDeLaMesa={capacidad.sillas}
+            ocupado={ocupado}
+            alGuardar={(comensales, versionEsperada) => {
+              if (mesa.cuentaId === null) return;
+              void ejecutar(
+                acciones.corregirComensales,
+                {
+                  cuentaId: mesa.cuentaId,
+                  comensales,
+                  ...(versionEsperada === null ? {} : { versionEsperada }),
+                },
+                recargar,
+              );
+            }}
+          />
           {mesa.sinPlatos ? <p>{textos.sinPedido}</p> : null}
           {cocina.documento === null ? null : (
             <ImpresionDelDocumento
@@ -326,6 +326,7 @@ export function PantallaDeLaMesa({
             textosDeDividir={textosDeDividir}
             puede={puede}
             mesasParaUnir={mesasParaUnir}
+            capacidad={capacidad}
             ocupado={ocupado}
             error={error}
             acciones={acciones}
@@ -353,23 +354,13 @@ export function PantallaDeLaMesa({
       ) : null}
 
       {anulando === null ? null : (
-        <HojaDeAnularItem
-          plato={{ id: anulando.id, nombre: anulando.nombre, cantidad: anulando.cantidad }}
-          textos={{
-            anular: textos.anular,
-            motivo: textos.motivo,
-            cantidad: textos.cantidad,
-            cancelar: textos.cancelar,
-            cerrar: textos.cerrar,
-          }}
+        <AnularEnLaMesa
+          plato={anulando}
+          textos={textos}
           ocupado={ocupado}
           error={error}
-          alAnular={(pedido) => {
-            cocina.anular(pedido, textos.itemAnulado, () => {
-              setAnulando(null);
-            });
-          }}
-          alCancelar={() => {
+          anular={cocina.anular}
+          alCerrar={() => {
             setAnulando(null);
           }}
         />

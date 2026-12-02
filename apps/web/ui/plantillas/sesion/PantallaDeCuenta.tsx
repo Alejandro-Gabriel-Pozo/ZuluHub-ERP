@@ -8,10 +8,6 @@ import {
   FormularioDeAccion,
   type AccionDeFormulario,
 } from "../../patrones/FormularioDeAccion.cliente";
-import {
-  SelectorDeSucursal,
-  type SucursalParaElegir,
-} from "../../patrones/SelectorDeSucursal.cliente";
 import { Pila } from "../../primitivas/Pila";
 import { Texto } from "../../primitivas/Texto";
 import estilos from "./PantallaDeCuenta.module.css";
@@ -19,8 +15,6 @@ import { textoDelRol, type EmpresaParaMostrar } from "./textos-de-empresa";
 
 export type PropsDePantallaDeCuenta = Readonly<{
   empresa: EmpresaParaMostrar;
-  /** Las sucursales activas que la persona puede ver; vacío si no puede listarlas (el selector no aparece). */
-  sucursales: readonly SucursalParaElegir[];
   /** El renglón «Configuración fiscal» y adónde lleva; solo para quien tiene el permiso (lo decide el servidor). Sin él, no se muestra. */
   configuracionFiscal?: Readonly<{ texto: string; href: string }>;
   /** El renglón «Contacto de la sucursal» y adónde lleva; solo para quien puede editar sucursales (lo decide el servidor). Sin él, no se muestra. */
@@ -35,10 +29,9 @@ export type PropsDePantallaDeCuenta = Readonly<{
   diccionario?: DiccionarioResuelto;
 }>;
 
-/** `/cuenta`: la empresa y el rol, la sucursal de este dispositivo y cerrar sesión. */
+/** `/cuenta`: la empresa y el rol, los accesos y cerrar sesión. La sucursal con la que se trabaja se ve y se cambia en la barra de arriba (dueño, 02/12/2026). */
 export function PantallaDeCuenta({
   empresa,
-  sucursales,
   configuracionFiscal,
   contactoDeLaSucursal,
   usuarios,
@@ -59,11 +52,6 @@ export function PantallaDeCuenta({
           </>
         )}
       </dl>
-      <SelectorDeSucursal
-        empresaId={empresa.empresaId}
-        sucursales={sucursales}
-        diccionario={diccionario}
-      />
       {configuracionFiscal === undefined ? null : (
         <Texto>
           <a className={estilos["enlace"]} href={configuracionFiscal.href}>

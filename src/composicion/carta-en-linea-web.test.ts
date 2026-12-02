@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { crearMemoriaDeLogos } from "../capacidades/activos/memoria-de-logos";
 import type { ContextoOperativo } from "../contexto/contexto";
 import { err, ok } from "../primitivas/resultado/resultado";
 import {
@@ -65,21 +66,35 @@ const VISIBILIDAD = {
 type Montaje = {
   vista: () => unknown;
   guardar: () => unknown;
+  /** Lo que devuelve el traedor del logo: por defecto no pudo (el QR sale común). */
+  logo: () => unknown;
+  /** Lo que devuelve la consulta del portal (su logo es el de la empresa): por defecto, sin portal. */
+  portal: () => unknown;
   llamadas: { que: string; entrada: unknown }[];
   registrados: string[];
 };
 const montar = (
-  cambios: Partial<Pick<Montaje, "vista" | "guardar">> = {},
+  cambios: Partial<Pick<Montaje, "vista" | "guardar" | "logo" | "portal">> = {},
   hostPropio: string | null = null,
 ) => {
   const m: Montaje = {
-    vista: () => ok({ carta: VIGENTE, sucursalActiva: true, visibilidad: VISIBILIDAD }),
+    vista: () =>
+      ok({
+        carta: VIGENTE,
+        sucursalActiva: true,
+        visibilidad: VISIBILIDAD,
+        cuentasDeImagen: ["demo"],
+      }),
     guardar: () =>
       ok({ cartaId: CARTA, codigo: CODIGO, estado: "EN_LINEA", version: 4, yaExistia: false }),
+    logo: () => err("SIN_CONEXION"),
+    portal: () => ok(null),
     llamadas: [],
     registrados: [],
     ...cambios,
   };
+  // Una memoria por montaje: un fallo recordado de una prueba no se hereda en la siguiente.
+  const memoria = crearMemoriaDeLogos(() => 0);
   const d = {
     casosDeUso: () => ({
       guardarCartaPublica: (_c: unknown, entrada: unknown) => {
@@ -95,6 +110,19 @@ const montar = (
     }),
     hostPublicoDeLaCarta: () => () => Promise.resolve(hostPropio),
     respuesta: { registrar: (detalle: string) => m.registrados.push(detalle) },
+    traedorDeLogo: () => ({
+      traerLogo: (destino: unknown) => {
+        m.llamadas.push({ que: "traerLogo", entrada: destino });
+        return Promise.resolve(m.logo());
+      },
+    }),
+    memoriaDeLogo: () => memoria,
+    portal: () => ({
+      verPortalDeLaVidriera: () => {
+        m.llamadas.push({ que: "portal", entrada: null });
+        return Promise.resolve(m.portal());
+      },
+    }),
   } as unknown as DependenciasDeCartaEnLineaWeb;
   return { m, d };
 };
@@ -294,7 +322,8 @@ describe("verLaCartaEnLinea", () => {
 
   it("sin carta: sin dirección ni QR, pero con la cuenta; sin host: la dirección es el camino y no hay QR", async () => {
     const sin = montar({
-      vista: () => ok({ carta: null, sucursalActiva: true, visibilidad: VISIBILIDAD }),
+      vista: () =>
+        ok({ carta: null, sucursalActiva: true, visibilidad: VISIBILIDAD, cuentasDeImagen: [] }),
     });
     expect(await verLaCartaEnLinea(sin.d, contexto, { sucursalId: SUCURSAL })).toMatchObject({
       ok: true,
@@ -433,7 +462,8 @@ describe("guardarLaCartaEnLinea", () => {
 
   it("una carta nueva se pide fuera de línea y sin versión", async () => {
     const { m, d } = montar({
-      vista: () => ok({ carta: null, sucursalActiva: true, visibilidad: VISIBILIDAD }),
+      vista: () =>
+        ok({ carta: null, sucursalActiva: true, visibilidad: VISIBILIDAD, cuentasDeImagen: [] }),
     });
     await guardarLaCartaEnLinea(d, contexto, pedido({ versionEsperada: null }), SUCURSAL);
     expect(m.llamadas[1]?.entrada).toEqual({
@@ -523,7 +553,8 @@ describe("cambiarElEstadoDeLaCartaEnLinea", () => {
 
   it("una carta que no existe o no es la pedida, una sucursal que no es la del servidor o un estado que no existe: el genérico, sin llamar al caso de uso", async () => {
     const sin = montar({
-      vista: () => ok({ carta: null, sucursalActiva: true, visibilidad: VISIBILIDAD }),
+      vista: () =>
+        ok({ carta: null, sucursalActiva: true, visibilidad: VISIBILIDAD, cuentasDeImagen: [] }),
     });
     expect(await cambiarElEstadoDeLaCartaEnLinea(sin.d, contexto, pedido(), SUCURSAL)).toEqual(
       GENERICO,
@@ -553,5 +584,153 @@ describe("cambiarElEstadoDeLaCartaEnLinea", () => {
         GENERICO,
       );
     }
+  });
+});
+
+/** Un WebP mínimo (los bytes importan poco: el adaptador solo exige el `data:` en base64). */
+const BYTES_DE_LOGO = new Uint8Array([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50]);
+const PORTAL_CON_LOGO = {
+  portal: {
+    codigo: "CodigoDelPortal0123456789",
+    datos: {
+      logoVisible: true,
+      logo: {
+        proveedor: "CLOUDINARY",
+        cuenta: "demo",
+        idPublico: "logos/empresa",
+        version: "1700000009",
+        extension: "png",
+      },
+    },
+  },
+  cuentasDeImagen: ["demo"],
+};
+const CON_HOST = "carta.cliente.test";
+/** El QR sin el centro del logo (el respaldo blanco y la imagen que se suman al final del SVG). */
+const sinElLogo = (svg: string): string =>
+  svg.replace(/<rect [^>]*fill="#ffffff"\/><image [^>]*\/><\/svg>$/, "</svg>");
+const qrDe = async (m: ReturnType<typeof montar>) => {
+  const r = await verLaCartaEnLinea(m.d, contexto, { sucursalId: SUCURSAL });
+  if (!r.ok) throw new Error("la carta no salió");
+  return r.dato.qrSvg ?? "";
+};
+
+describe("verLaCartaEnLinea: el QR lleva el logo de la sucursal (DDD:60)", () => {
+  it("con logo de la sucursal y su cuenta declarada: el QR trae el logo en el centro y codifica la MISMA dirección", async () => {
+    const con = montar({ logo: () => ok(BYTES_DE_LOGO) }, CON_HOST);
+    const sin = montar({}, CON_HOST);
+    const qrCon = await qrDe(con);
+    const qrSin = await qrDe(sin);
+    expect(qrCon).toContain("<image ");
+    expect(qrSin).not.toContain("<image ");
+    expect(sinElLogo(qrCon)).toBe(qrSin);
+    // No se mira el portal: la sucursal tiene su logo.
+    expect(queLlamo(con.m)).not.toContain("portal");
+  });
+
+  it("sin logo propio usa el de la empresa (el del portal); sin ninguno, QR común", async () => {
+    const sinLogoPropio = { carta: { ...VIGENTE, logo: null }, sucursalActiva: true };
+    const vista = () =>
+      ok({ ...sinLogoPropio, visibilidad: VISIBILIDAD, cuentasDeImagen: ["demo"] });
+    const conEmpresa = montar(
+      { vista, portal: () => ok(PORTAL_CON_LOGO), logo: () => ok(BYTES_DE_LOGO) },
+      CON_HOST,
+    );
+    expect(await qrDe(conEmpresa)).toContain("<image ");
+    const sinNinguno = montar(
+      { vista, portal: () => ok(null), logo: () => ok(BYTES_DE_LOGO) },
+      CON_HOST,
+    );
+    expect(await qrDe(sinNinguno)).not.toContain("<image ");
+    expect(queLlamo(sinNinguno.m)).not.toContain("traerLogo");
+    const oculto = montar(
+      {
+        vista,
+        portal: () =>
+          ok({
+            ...PORTAL_CON_LOGO,
+            portal: {
+              ...PORTAL_CON_LOGO.portal,
+              datos: { ...PORTAL_CON_LOGO.portal.datos, logoVisible: false },
+            },
+          }),
+        logo: () => ok(BYTES_DE_LOGO),
+      },
+      CON_HOST,
+    );
+    expect(await qrDe(oculto)).not.toContain("<image ");
+  });
+
+  it("falla cerrado: si el logo no se puede traer, la cuenta no está declarada o el portal no se puede leer, el QR sale común y la pantalla no falla", async () => {
+    const sinTraer = montar({ logo: () => err("TIEMPO_AGOTADO") }, CON_HOST);
+    expect(await qrDe(sinTraer)).not.toContain("<image ");
+    const cuentaNoDeclarada = montar(
+      {
+        vista: () =>
+          ok({
+            carta: VIGENTE,
+            sucursalActiva: true,
+            visibilidad: VISIBILIDAD,
+            cuentasDeImagen: [],
+          }),
+        logo: () => ok(BYTES_DE_LOGO),
+      },
+      CON_HOST,
+    );
+    expect(await qrDe(cuentaNoDeclarada)).not.toContain("<image ");
+    expect(queLlamo(cuentaNoDeclarada.m)).not.toContain("traerLogo");
+    const portalCaido = montar(
+      {
+        vista: () =>
+          ok({
+            carta: { ...VIGENTE, logo: null },
+            sucursalActiva: true,
+            visibilidad: VISIBILIDAD,
+            cuentasDeImagen: ["demo"],
+          }),
+        portal: () => err("SIN_PERMISO"),
+        logo: () => ok(BYTES_DE_LOGO),
+      },
+      CON_HOST,
+    );
+    expect(await qrDe(portalCaido)).not.toContain("<image ");
+    const portalQueLanza = montar(
+      {
+        vista: () =>
+          ok({
+            carta: { ...VIGENTE, logo: null },
+            sucursalActiva: true,
+            visibilidad: VISIBILIDAD,
+            cuentasDeImagen: ["demo"],
+          }),
+        portal: () => {
+          throw new Error("portal caído");
+        },
+      },
+      CON_HOST,
+    );
+    const r = await verLaCartaEnLinea(portalQueLanza.d, contexto, { sucursalId: SUCURSAL });
+    expect(r.ok && r.dato.qrSvg).toMatch(/^<svg /);
+  });
+
+  it("sin host no hay QR ni se trae el logo en vano", async () => {
+    const sinHost = montar({ logo: () => ok(BYTES_DE_LOGO) });
+    const r = await verLaCartaEnLinea(sinHost.d, contexto, { sucursalId: SUCURSAL });
+    expect(r.ok && r.dato.qrSvg).toBeNull();
+    expect(queLlamo(sinHost.m)).not.toContain("traerLogo");
+  });
+
+  it("lecturas repetidas y a la vez traen el logo UNA vez (memoria compartida)", async () => {
+    const otraMemoria = crearMemoriaDeLogos(() => 0);
+    const m = montar({ logo: () => ok(BYTES_DE_LOGO) }, CON_HOST);
+    const d = { ...m.d, memoriaDeLogo: () => otraMemoria } as DependenciasDeCartaEnLineaWeb;
+    const lecturas = await Promise.all([
+      verLaCartaEnLinea(d, contexto, { sucursalId: SUCURSAL }),
+      verLaCartaEnLinea(d, contexto, { sucursalId: SUCURSAL }),
+      verLaCartaEnLinea(d, contexto, { sucursalId: SUCURSAL }),
+    ]);
+    await verLaCartaEnLinea(d, contexto, { sucursalId: SUCURSAL });
+    expect(lecturas.every((l) => l.ok && (l.dato.qrSvg ?? "").includes("<image "))).toBe(true);
+    expect(queLlamo(m.m).filter((q) => q === "traerLogo")).toHaveLength(1);
   });
 });

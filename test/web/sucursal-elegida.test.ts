@@ -211,6 +211,101 @@ describe("elegir la sucursal (la acción)", () => {
   });
 });
 
+describe("elegir la sucursal desde la barra (elegir y volver)", () => {
+  const conRuta = (id: string | undefined, volverA?: unknown): FormData => {
+    const datos = formulario(id);
+    if (volverA !== undefined) datos.set("volverA", volverA);
+    return datos;
+  };
+  const adonde = (ruta: string): unknown => conDigest(new RegExp(`^NEXT_REDIRECT;[a-z]+;${ruta};`));
+
+  it("guarda la misma cookie validada y vuelve a la pantalla donde se estaba (si es del menú)", async () => {
+    const { elegirLaSucursalYVolver } = await import("../../apps/web/servidor/facturacion");
+    await expect(elegirLaSucursalYVolver(conRuta(CENTRO, "/caja"))).rejects.toMatchObject({
+      digest: adonde("\\/caja"),
+    });
+    expect(mundo.escrituras).toEqual([
+      {
+        nombre: COOKIE,
+        valor: CENTRO,
+        opciones: { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 2_592_000 },
+      },
+    ]);
+  });
+
+  it("estando en el detalle de algo de la sucursal anterior, vuelve a la lista de su área", async () => {
+    const { elegirLaSucursalYVolver } = await import("../../apps/web/servidor/facturacion");
+    await expect(
+      elegirLaSucursalYVolver(conRuta(CENTRO, "/facturacion/comprobantes/abc-123")),
+    ).rejects.toMatchObject({ digest: adonde("\\/facturacion\\/comprobantes") });
+  });
+
+  it.each([
+    ["una dirección de otro sitio", "https://sitio-ajeno.com/caja"],
+    ["una barra doble", "//sitio-ajeno.com"],
+    ["con consulta", "/caja?x=1"],
+    ["una pantalla que no existe", "/inventada"],
+    ["la puerta de elegir sucursal", "/sucursal"],
+    ["un valor que no es texto", undefined],
+  ])("%s: no se usa y vuelve al Inicio, pero la sucursal igual se guarda", async (_n, volverA) => {
+    const { elegirLaSucursalYVolver } = await import("../../apps/web/servidor/facturacion");
+    await expect(elegirLaSucursalYVolver(conRuta(CENTRO, volverA))).rejects.toMatchObject({
+      digest: adonde("\\/"),
+    });
+    expect(mundo.cookies.get(COOKIE)).toBe(CENTRO);
+  });
+
+  it("una sucursal fuera del alcance (o «todas»): error y no escribe ni redirige", async () => {
+    const { elegirLaSucursalYVolver } = await import("../../apps/web/servidor/facturacion");
+    for (const id of [AJENA, "todas"]) {
+      expect(await elegirLaSucursalYVolver(conRuta(id, "/caja"))).toEqual({
+        error: conCodigo("FISCAL_SUCURSAL_FUERA_DE_ALCANCE"),
+      });
+    }
+    expect(await elegirLaSucursalYVolver(conRuta("", "/caja"))).toEqual({
+      error: conCodigo("FISCAL_SUCURSAL_NO_ELEGIDA"),
+    });
+    expect(mundo.escrituras).toEqual([]);
+  });
+
+  it("sin sesión o de otro origen no escribe nada", async () => {
+    const { elegirLaSucursalYVolver } = await import("../../apps/web/servidor/facturacion");
+    mundo.sesion = false;
+    expect(await elegirLaSucursalYVolver(conRuta(CENTRO, "/caja"))).toEqual({
+      error: conCodigo("SESION_VENCIDA"),
+    });
+    mundo.sesion = true;
+    mundo.mismoOrigen = false;
+    expect(await elegirLaSucursalYVolver(conRuta(CENTRO, "/caja"))).toEqual({
+      error: conCodigo("SIN_PERMISO"),
+    });
+    expect(mundo.escrituras).toEqual([]);
+  });
+
+  it("se repite sin duplicar (doble toque, dos pestañas): la misma cookie y el mismo destino las dos veces", async () => {
+    const { elegirLaSucursalYVolver } = await import("../../apps/web/servidor/facturacion");
+    const destinos: unknown[] = [];
+    for (let i = 0; i < 2; i += 1) {
+      await elegirLaSucursalYVolver(conRuta(CENTRO, "/caja")).catch((e: { digest: string }) => {
+        destinos.push(e.digest);
+      });
+    }
+    expect(destinos[0]).toBe(destinos[1]);
+    expect(mundo.cookies.get(COOKIE)).toBe(CENTRO);
+    expect(mundo.cookies.size).toBe(1);
+  });
+
+  it("dos pedidos a la vez con sucursales distintas: queda la última, siempre una de las elegibles", async () => {
+    const { elegirLaSucursalYVolver } = await import("../../apps/web/servidor/facturacion");
+    await Promise.allSettled([
+      elegirLaSucursalYVolver(conRuta(CENTRO, "/caja")),
+      elegirLaSucursalYVolver(conRuta(NORTE, "/caja")),
+    ]);
+    expect([CENTRO, NORTE]).toContain(mundo.cookies.get(COOKIE));
+    expect(mundo.cookies.size).toBe(1);
+  });
+});
+
 describe("qué sucursal se le pasa a la consulta del listado", () => {
   it("la de la cookie si sigue siendo de las que puede elegir (abierta o cerrada)", async () => {
     const { listarLosComprobantes } = await import("../../apps/web/servidor/facturacion");
@@ -356,9 +451,19 @@ describe("el archivo «use server» que la expone", () => {
     expect(Object.keys(acciones)).toEqual([
       "elegirSucursalAccion",
       "elegirSucursalAlIngresarAccion",
+      "elegirSucursalDeLaBarraAccion",
     ]);
     expect(acciones.elegirSucursalAccion.constructor.name).toBe("AsyncFunction");
     expect(acciones.elegirSucursalAlIngresarAccion.constructor.name).toBe("AsyncFunction");
+    expect(acciones.elegirSucursalDeLaBarraAccion.constructor.name).toBe("AsyncFunction");
+  });
+
+  it("la acción de la barra delega en «elegir y volver» con el formulario tal cual", async () => {
+    const { elegirSucursalDeLaBarraAccion } =
+      await import("../../apps/web/app/s/app/acciones-de-sucursal");
+    expect(await elegirSucursalDeLaBarraAccion({ error: null }, formulario(AJENA))).toEqual({
+      error: conCodigo("FISCAL_SUCURSAL_FUERA_DE_ALCANCE"),
+    });
   });
 
   it("delega en la acción del servidor con el formulario tal cual", async () => {

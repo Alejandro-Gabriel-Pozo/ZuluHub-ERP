@@ -35,6 +35,7 @@ describe.skipIf(base === null)("salón: la perilla comercial", () => {
       numero: 1,
       forma: "CUADRADA",
       tamano: "CHICA",
+      sillas: 4,
       columna: 1,
       fila: 1,
     });

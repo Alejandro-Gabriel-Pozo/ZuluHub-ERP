@@ -60,6 +60,21 @@ export type MesaDeLaLista = Readonly<{
   fila: number;
   activa: boolean;
   version: number;
+  /** Las sillas; `null` = sin cargar (las mesas anteriores a la capacidad operativa). */
+  sillas: number | null;
+}>;
+
+/** La capacidad y la ocupación de la sucursal como las entrega la composición (la UI no importa los módulos). */
+export type CapacidadDeLaLista = Readonly<{
+  sillas: number;
+  comensales: number;
+  /** «75 %» sale de acá; `null` sin capacidad. */
+  porcentaje: number | null;
+  mesas: readonly Readonly<{
+    mesaId: string;
+    comensales: number | null;
+    excedeLasSillas: boolean;
+  }>[];
 }>;
 
 /** «Desactivar» si está activa, «Reactivar» si no; apagado si la persona no puede administrar. */
@@ -71,8 +86,10 @@ type FilaDeMesa = Readonly<{
   titulo: string;
   /** «Desactivada»; `null` si la mesa está activa. */
   marca: string | null;
-  /** «Redonda · Chica · Columna 1 · Fila 1». */
+  /** «Redonda · Chica · Columna 1 · Fila 1 · Sillas 4 · Comensales 3». */
   detalle: string;
+  /** «Hay más comensales que sillas» si la cuenta abierta de la mesa lo registró; `null` si no. */
+  aviso: string | null;
   editar: Readonly<{ texto: string; href: string | null }>;
   estado: EstadoArmado;
 }>;
@@ -81,9 +98,16 @@ export type ListaDeMesasArmada = Readonly<{
   /** El mapa chico del salón, arriba de la lista: todas las mesas (las desactivadas atenuadas); cada activa lleva a su edición si la persona puede administrar. */
   plano: PlanoArmado;
   filas: readonly FilaDeMesa[];
+  /** Capacidad y ocupación de la sucursal arriba de la lista («Capacidad 24 · Ocupación 16 · 67 %»); `null` si no se pudo leer. */
+  capacidad: Readonly<{ capacidad: string; ocupacion: string }> | null;
   /** «Agregar mesa»; `null` si la persona no puede administrar. */
   nueva: Readonly<{ href: string; texto: string }> | null;
 }>;
+
+const comensalesDe = (comensales: number | null, d: DiccionarioResuelto): string[] =>
+  comensales === null
+    ? []
+    : [`${texto(d, "salon.texto.capacidad_comensales")} ${String(comensales)}`];
 
 /** Todo lo que no sea exactamente `true` (falso, ausente, dudoso) cierra. */
 const puede = (puedeAdministrar: boolean | undefined): boolean => puedeAdministrar === true;
@@ -93,9 +117,21 @@ export function armarLaListaDeMesas(
   puedeAdministrar: boolean | undefined,
   medidas: MedidasDelSalon,
   d: DiccionarioResuelto = {},
+  capacidad: CapacidadDeLaLista | null = null,
 ): ListaDeMesasArmada {
   const administra = puede(puedeAdministrar);
+  const deLaMesa = new Map((capacidad?.mesas ?? []).map((m) => [m.mesaId, m]));
   return {
+    capacidad:
+      capacidad === null
+        ? null
+        : {
+            capacidad: `${texto(d, "salon.texto.capacidad_capacidad")} ${String(capacidad.sillas)}`,
+            ocupacion: [
+              `${texto(d, "salon.texto.capacidad_ocupacion")} ${String(capacidad.comensales)}`,
+              ...(capacidad.porcentaje === null ? [] : [`${String(capacidad.porcentaje)} %`]),
+            ].join(" · "),
+          },
     plano: armarElPlano(
       {
         medidas,
@@ -112,7 +148,13 @@ export function armarLaListaDeMesas(
         textoDe(TAMANOS, m.tamano, d),
         `${texto(d, "salon.texto.admin_columna")} ${String(m.columna)}`,
         `${texto(d, "salon.texto.admin_fila")} ${String(m.fila)}`,
+        `${texto(d, "salon.texto.capacidad_sillas")} ${m.sillas === null ? "—" : String(m.sillas)}`,
+        ...comensalesDe(deLaMesa.get(m.id)?.comensales ?? null, d),
       ].join(" · "),
+      aviso:
+        deLaMesa.get(m.id)?.excedeLasSillas === true
+          ? texto(d, "salon.texto.capacidad_hay_mas_comensales_que_sillas")
+          : null,
       editar: {
         texto: texto(d, "salon.texto.admin_editar_mesa"),
         href: administra && m.activa ? rutaDeLaMesa(m.id) : null,
@@ -150,6 +192,8 @@ export type FormularioDeMesaArmado = Readonly<{
   }>;
   columna: Readonly<{ etiqueta: string; valorInicial: string }>;
   fila: Readonly<{ etiqueta: string; valorInicial: string }>;
+  /** Las sillas de la mesa (1 a 40): vacío al crear y, en una mesa anterior a la capacidad operativa, vacío hasta que se carguen. */
+  sillas: Readonly<{ etiqueta: string; valorInicial: string }>;
   guardar: string;
   cancelar: Readonly<{ href: string; texto: string }>;
   volver: Readonly<{ href: string; etiqueta: string }>;
@@ -213,6 +257,10 @@ export function armarElFormularioDeMesa(
     fila: {
       etiqueta: texto(d, "salon.texto.admin_fila"),
       valorInicial: mesa === null ? "" : String(mesa.fila),
+    },
+    sillas: {
+      etiqueta: texto(d, "salon.texto.capacidad_sillas"),
+      valorInicial: mesa === null || mesa.sillas === null ? "" : String(mesa.sillas),
     },
     guardar: texto(d, "salon.texto.admin_guardar"),
     cancelar: { href: RUTA_DE_MESAS, texto: texto(d, "catalogo.accion.cancelar") },

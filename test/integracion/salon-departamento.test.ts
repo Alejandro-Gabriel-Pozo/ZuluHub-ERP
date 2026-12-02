@@ -42,6 +42,7 @@ describe.skipIf(base === null)("salón: el departamento sale del producto", () =
         numero: n,
         forma: "CUADRADA",
         tamano: "CHICA",
+        sillas: 4,
         columna: 1 + ((n - 1) % 7) * 2,
         fila: 1 + Math.floor((n - 1) / 7) * 2,
       }),
@@ -61,7 +62,11 @@ describe.skipIf(base === null)("salón: el departamento sale del producto", () =
   /** Una mesa con su cuenta (sin nombrar departamento) y un renglón de 2 unidades de cada producto. */
   const conPedido = async (e: EscenarioDeVentas, productos: readonly string[]) => {
     const cuenta = valorDe(
-      await m.salon.tomarPedido(e.gerente, { cuentaId: nuevoId(), mesaId: await mesa(e) }),
+      await m.salon.tomarPedido(e.gerente, {
+        comensales: 2,
+        cuentaId: nuevoId(),
+        mesaId: await mesa(e),
+      }),
     ).cuentaId;
     for (const productoId of productos) {
       valorDe(
@@ -98,12 +103,20 @@ describe.skipIf(base === null)("salón: el departamento sale del producto", () =
     await departamento(e.empresa, "Alojamiento");
     await departamento(e.empresa, "Restaurante");
     const conDos = valorDe(
-      await m.salon.tomarPedido(e.gerente, { cuentaId: nuevoId(), mesaId: await mesa(e) }),
+      await m.salon.tomarPedido(e.gerente, {
+        comensales: 2,
+        cuentaId: nuevoId(),
+        mesaId: await mesa(e),
+      }),
     ).cuentaId;
     expect(await departamentoDe(conDos)).toBeNull();
     await departamento(e.empresa, "Cafetería");
     const conTres = valorDe(
-      await m.salon.tomarPedido(e.gerente, { cuentaId: nuevoId(), mesaId: await mesa(e) }),
+      await m.salon.tomarPedido(e.gerente, {
+        comensales: 2,
+        cuentaId: nuevoId(),
+        mesaId: await mesa(e),
+      }),
     ).cuentaId;
     expect(await departamentoDe(conTres)).toBeNull();
   });
@@ -114,8 +127,8 @@ describe.skipIf(base === null)("salón: el departamento sale del producto", () =
     await departamento(e.empresa, "Restaurante");
     const mesaId = await mesa(e);
     const [x, y] = await Promise.all([
-      m.salon.tomarPedido(e.gerente, { cuentaId: nuevoId(), mesaId }),
-      m.salon.tomarPedido(e.gerente, { cuentaId: nuevoId(), mesaId }),
+      m.salon.tomarPedido(e.gerente, { comensales: 2, cuentaId: nuevoId(), mesaId }),
+      m.salon.tomarPedido(e.gerente, { comensales: 2, cuentaId: nuevoId(), mesaId }),
     ]);
     const cuentas = new Set([valorDe(x).cuentaId, valorDe(y).cuentaId]);
     expect(cuentas.size).toBe(1);
@@ -134,8 +147,12 @@ describe.skipIf(base === null)("salón: el departamento sale del producto", () =
     await departamento(e.empresa, "Restaurante");
     const mesaId = await mesa(e);
     const cuentaId = nuevoId();
-    const primera = valorDe(await m.salon.tomarPedido(e.gerente, { cuentaId, mesaId }));
-    const segunda = valorDe(await m.salon.tomarPedido(e.gerente, { cuentaId, mesaId }));
+    const primera = valorDe(
+      await m.salon.tomarPedido(e.gerente, { comensales: 2, cuentaId, mesaId }),
+    );
+    const segunda = valorDe(
+      await m.salon.tomarPedido(e.gerente, { comensales: 2, cuentaId, mesaId }),
+    );
     expect(segunda.cuentaId).toBe(primera.cuentaId);
     expect(await m.filas("select 1 from cuenta_consumo where id = $1", [cuentaId])).toHaveLength(1);
   });
