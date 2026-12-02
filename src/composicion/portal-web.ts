@@ -8,7 +8,7 @@ import {
   type CasosDeUsoDePortal,
   type ConsultasDePortal,
 } from "../modulos/portal/publico";
-import { err, ok } from "../primitivas/resultado/resultado";
+import { err } from "../primitivas/resultado/resultado";
 import type { ImagenesExternas } from "../puertos/imagenes-externas";
 import {
   aRespuesta,
