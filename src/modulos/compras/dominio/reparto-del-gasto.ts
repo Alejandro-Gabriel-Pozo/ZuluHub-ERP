@@ -44,6 +44,14 @@ export type PartePorSucursal = Readonly<{
   total: Importe;
 }>;
 
+/** La parte de una sucursal mientras se arma (se completa concepto por concepto); al salir es una `PartePorSucursal`. */
+type ParteEnArmado = {
+  sucursalId: string | null;
+  porcentaje: string;
+  conceptos: Record<string, Importe>;
+  total: Importe;
+};
+
 export type ErrorDeRepartoDelGasto = "IMPUTACION_INVALIDA" | "CONCEPTOS_INVALIDOS";
 
 /** Hasta dos decimales, de 0,01 a 100,00. */
@@ -92,10 +100,10 @@ export function repartoDelGasto(
     return err("IMPUTACION_INVALIDA");
   }
   const ordenadas = [...leidas].sort((a, b) => comparar(a.sucursalId, b.sucursalId));
-  const partes = ordenadas.map((i) => ({
+  const partes: ParteEnArmado[] = ordenadas.map((i) => ({
     sucursalId: i.sucursalId,
     porcentaje: textoDeCentesimas(i.centesimas),
-    conceptos: {} as Record<string, Importe>,
+    conceptos: {},
     total: importeCero(ARS),
   }));
   // El porcentaje, con sus dos decimales, es un peso exacto: se lo lleva a un `Importe` (que también tiene dos decimales) y de ahí a `MontoExacto`, sin armar valores a mano.
