@@ -315,7 +315,10 @@ describe.skipIf(base === null)("recorrido de la vista previa del portal con la C
     if (z === null || l === null) throw new Error("sin medidas");
     const desplazamientoAntes = await tactil.evaluate("window.scrollY");
     const inicio = { x: z.x + z.width / 3, y: z.y + z.height / 3 };
-    const toque = (tipo: string, p: { x: number; y: number } | null) =>
+    const toque = (
+      tipo: "touchStart" | "touchMove" | "touchEnd",
+      p: { x: number; y: number } | null,
+    ) =>
       sesion.send("Input.dispatchTouchEvent", {
         type: tipo,
         touchPoints: p === null ? [] : [{ x: p.x, y: p.y }],
