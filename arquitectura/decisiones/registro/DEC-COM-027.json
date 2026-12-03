@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-027",
+  "fecha": "2026-12-03",
+  "quien": "padre",
+  "tipo": "DATOS",
+  "estado": "CONFIRMADA",
+  "decision": "La migración 0129 de los gastos es aditiva: amplía el CHECK del sello de nivel con GASTO y no da INSERT de las columnas nuevas ni de la imputación a la aplicación hasta que GS-2 las use.",
+  "que_cambia": "Hasta GS-2 nadie puede crear un gasto. Revertir: la reversión 0129 (frena si hay gastos); GS-2 suma los permisos de columna.",
+  "donde": "respuesta del orquestador del 03/12/2026 (aprobó la decisión de GRANT mínimo); migraciones/0129_rubros_de_gasto_e_imputacion.sql"
+}

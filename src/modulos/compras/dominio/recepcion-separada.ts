@@ -2,7 +2,7 @@ import type { ControlDeLinea } from "./control-de-recepcion";
 import type { VinculoDeOrden } from "./orden-de-compra";
 import { leerCantidad } from "./decimal";
 import { huellaDeComando } from "./huella";
-import type { NivelDeCompra } from "./niveles";
+import type { SelloDeNivelDelComprobante } from "./niveles";
 import type { Remito, RenglonDeCompra } from "./registrar-compra";
 
 /**
@@ -10,7 +10,9 @@ import type { Remito, RenglonDeCompra } from "./registrar-compra";
  */
 
 /** Solo las empresas en N3 o N4 reciben así; N1 y N2 reciben y entran stock en un solo paso (decisión del dueño, 14/11/2026, Q9). */
-export const esNivelDeRecepcionSeparada = (nivel: NivelDeCompra): boolean =>
+export const esNivelDeRecepcionSeparada = (
+  nivel: SelloDeNivelDelComprobante,
+): nivel is "RECEPCION_SEPARADA" | "TRES_VIAS" =>
   nivel === "RECEPCION_SEPARADA" || nivel === "TRES_VIAS";
 
 export type PedidoDeRecepcion = Readonly<{

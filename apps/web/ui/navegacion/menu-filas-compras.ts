@@ -6,6 +6,7 @@ import {
   RUTA_DE_NOTAS,
   RUTA_DE_ORDENES,
   RUTA_DE_RECEPCIONES,
+  RUTA_DE_RUBROS_DE_GASTO,
   RUTA_DEL_NIVEL_DE_COMPRAS,
 } from "../plantillas/compras/rutas-de-compras";
 
@@ -39,6 +40,20 @@ export const FILAS_DE_COMPRAS = [
     perilla: null,
     href: RUTA_DEL_NIVEL_DE_COMPRAS,
     etiqueta: "compras.nivel.titulo",
+    departamento: null,
+  },
+  // «Rubros de gasto» (Compras GS-1): crear y desactivar los rubros con los que se imputan los gastos. Módulo `compras` y la acción de su lectura (`rubros_de_gasto.administrar`, gerente y administrador); nace
+  // cerrada: sin la acción no se ofrece. Sin perilla: la perilla «Gastos» del plan es de GS-2.
+  {
+    tipo: "pantalla",
+    clave: "rubros-de-gasto",
+    area: "compras",
+    grupo: "compras",
+    modulo: "compras",
+    accion: "rubros_de_gasto.administrar",
+    perilla: null,
+    href: RUTA_DE_RUBROS_DE_GASTO,
+    etiqueta: "compras.rubro.titulo",
     departamento: null,
   },
   // «Recepciones» (Compras 4, recepción separada): la lista de recepciones de la sucursal. Módulo `compras` y la acción de su lectura (`recepciones.ver`, los tres roles); la perilla `recepcion_separada` es del plan de la

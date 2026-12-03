@@ -12,6 +12,7 @@ import {
 import {
   CLASES_DE_COMPROBANTE_DE_PROVEEDOR,
   NIVELES_DE_COMPRA,
+  SELLOS_DE_NIVEL_DEL_COMPROBANTE,
 } from "../../src/modulos/compras/dominio/niveles";
 import { MEDIOS_DE_LA_CABECERA, MEDIOS_DE_PAGO } from "../../src/modulos/compras/dominio/pago";
 import type { BaseDePruebas } from "./global";
@@ -60,6 +61,8 @@ const TABLAS = [
   "devolucion_a_proveedor",
   "linea_de_devolucion",
   "correccion_de_lo_recibido",
+  "rubro_de_gasto",
+  "imputacion_de_comprobante",
 ];
 
 describe.skipIf(base === null)("compras: la persistencia contra el esquema real", () => {
@@ -113,7 +116,12 @@ describe.skipIf(base === null)("compras: la persistencia contra el esquema real"
       join(import.meta.dirname, "../../migraciones", "0098_correccion_de_lo_recibido.sql"),
       "utf8",
     );
+    const gastos = await readFile(
+      join(import.meta.dirname, "../../migraciones", "0129_rubros_de_gasto_e_imputacion.sql"),
+      "utf8",
+    );
     const fijas = [
+      ...gastos.matchAll(/CONSTRAINT = '(\w+)'/g),
       ...correccionDeLoRecibido.matchAll(/CONSTRAINT = '(\w+)'/g),
       ...migracion.matchAll(/CONSTRAINT = '(\w+)'/g),
       ...ordenes.matchAll(/CONSTRAINT = '(\w+)'/g),
@@ -228,8 +236,9 @@ describe.skipIf(base === null)("compras: la persistencia contra el esquema real"
       [...NIVELES_DE_COMPRA].sort(),
     );
     expect(await valores("recepcion", "recepcion_nivel_ck")).toEqual([...NIVELES_DE_COMPRA].sort());
+    // El sello de nivel del comprobante suma GASTO (0129); los demás niveles no (un gasto no tiene recepción, conciliación ni nivel de operación).
     expect(await valores("comprobante_de_proveedor", "cp_nivel_ck")).toEqual(
-      [...NIVELES_DE_COMPRA].sort(),
+      [...SELLOS_DE_NIVEL_DEL_COMPROBANTE].sort(),
     );
     expect(await valores("conciliacion", "conciliacion_nivel_ck")).toEqual(
       [...NIVELES_DE_COMPRA].sort(),

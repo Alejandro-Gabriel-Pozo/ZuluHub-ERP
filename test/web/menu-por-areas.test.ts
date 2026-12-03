@@ -366,6 +366,15 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "compras.nivel.titulo",
       ],
       [
+        "rubros-de-gasto",
+        "compras",
+        "compras",
+        "compras",
+        "rubros_de_gasto.administrar",
+        "/compras/rubros-de-gasto",
+        "compras.rubro.titulo",
+      ],
+      [
         "recepciones",
         "compras",
         "compras",
@@ -697,6 +706,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
     "recetas",
     "compras",
     "nivel-de-compras",
+    "rubros-de-gasto",
     "recepciones",
     "facturas",
     "ordenes-de-compra",
@@ -803,6 +813,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
           [
             ["pantalla", "compras", "/compras", "compras.compra.compras"],
             ["pantalla", "nivel-de-compras", "/compras/nivel", "compras.nivel.titulo"],
+            ["pantalla", "rubros-de-gasto", "/compras/rubros-de-gasto", "compras.rubro.titulo"],
             ["pantalla", "notas-de-credito", "/compras/notas", "compras.factura.notas_de_credito"],
           ],
         ],

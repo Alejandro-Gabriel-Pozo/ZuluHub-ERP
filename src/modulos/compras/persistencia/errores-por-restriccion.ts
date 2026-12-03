@@ -1,9 +1,12 @@
+import { ERRORES_DE_GASTOS_POR_RESTRICCION } from "./errores-por-restriccion-de-gastos";
+
 /**
  * Restricción de la base → error de negocio (ADR-004). Un test (`compras-persistencia.test.ts`) exige que no falte ninguna (ni las que lanzan los
  * disparadores) ni sobre una que no existe. `NO_TRADUCIDA`: una restricción que ningún caso de uso puede provocar por una razón de negocio (clave,
  * apoyo de una clave foránea, algo que el caso de uso ya valida antes de escribir): sale como el error de persistencia tipado, nunca disfrazada.
  */
 export const ERRORES_DE_COMPRAS_POR_RESTRICCION: Readonly<Record<string, string>> = {
+  ...ERRORES_DE_GASTOS_POR_RESTRICCION,
   asignacion_cantidad_ck: "NO_TRADUCIDA",
   asignacion_conciliacion_fkey: "NO_TRADUCIDA",
   asignacion_de_conciliacion_empresa_id_fkey: "NO_TRADUCIDA",

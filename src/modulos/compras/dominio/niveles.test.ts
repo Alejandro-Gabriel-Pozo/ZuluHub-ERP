@@ -6,7 +6,10 @@ import {
   NIVELES_ESTANDAR_DE_COMPRA,
   PERILLA_DEL_NIVEL,
   claseDeComprobante,
+  SELLO_DE_NIVEL_DEL_GASTO,
+  SELLOS_DE_NIVEL_DEL_COMPROBANTE,
   esNivelDeCompra,
+  esSelloDeNivelDelComprobante,
   estadoDerivadoDeCompra,
 } from "./niveles";
 
@@ -62,5 +65,28 @@ describe("estadoDerivadoDeCompra (S-12)", () => {
     expect(estadoDerivadoDeCompra("CONFIRMADA", null)).toBe("RECIBIDA_SIN_FACTURAR");
     expect(estadoDerivadoDeCompra("CONFIRMADA", "ANULADO")).toBe("RECIBIDA_SIN_FACTURAR");
     expect(estadoDerivadoDeCompra("CONFIRMADA", "REGISTRADO")).toBe("RECIBIDA_Y_FACTURADA");
+  });
+});
+
+describe("el sello de nivel del comprobante (0129)", () => {
+  it("son los cuatro niveles más GASTO; GASTO no es un nivel de operación", () => {
+    expect(SELLO_DE_NIVEL_DEL_GASTO).toBe("GASTO");
+    expect([...SELLOS_DE_NIVEL_DEL_COMPROBANTE]).toEqual([
+      "COMPRA_SIMPLE",
+      "CON_COMPROBANTE",
+      "RECEPCION_SEPARADA",
+      "TRES_VIAS",
+      "GASTO",
+    ]);
+    expect(esNivelDeCompra("GASTO")).toBe(false);
+    expect(NIVELES_ESTANDAR_DE_COMPRA).not.toContain("GASTO");
+  });
+
+  it("el sello acepta los cuatro niveles y GASTO, y nada más (ni otra mayúscula ni vacío)", () => {
+    for (const n of [...NIVELES_DE_COMPRA, "GASTO"])
+      expect(esSelloDeNivelDelComprobante(n)).toBe(true);
+    for (const n of ["gasto", "Gasto", "", "SERVICIOS", "N1", "GASTO "]) {
+      expect(esSelloDeNivelDelComprobante(n), n).toBe(false);
+    }
   });
 });

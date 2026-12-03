@@ -76,6 +76,12 @@
     "apps/plataforma/pantallas/*",
     "apps/plataforma/logica/*"
   ],
+  "test/web/ficha-de-rubros-de-gasto.test.ts": [
+    "apps/web/app/s/app/(operacion)/compras/rubros-de-gasto/**",
+    "apps/web/app/s/app/acciones-de-rubros-de-gasto.ts",
+    "apps/web/servidor/rubros-de-gasto.ts",
+    "apps/web/ui/plantillas/compras/rubros/*"
+  ],
   "test/web/ficha-de-salida-de-dinero.test.ts": [
     "apps/web/app/s/app/(operacion)/caja/salida-de-dinero/page.tsx",
     "apps/web/app/s/app/acciones-de-sesion-de-caja.ts",

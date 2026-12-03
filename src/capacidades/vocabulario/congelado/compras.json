@@ -1463,5 +1463,56 @@
     "fuente": {
       "decision": "DEC-0920"
     }
+  },
+  "compras.rubro.titulo": {
+    "porDefecto": "Rubros de gasto",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/rubros/textos-de-rubros-de-gasto.ts",
+        "nombre": "textosDeRubrosDeGasto"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/navegacion/menu.ts",
+        "nombre": "FILAS_DEL_MENU"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-026"
+    }
+  },
+  "compras.rubro.nuevo": {
+    "porDefecto": "Nuevo rubro",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/rubros/textos-de-rubros-de-gasto.ts",
+        "nombre": "textosDeRubrosDeGasto"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-026"
+    }
+  },
+  "compras.rubro.desactivar": {
+    "porDefecto": "Desactivar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/rubros/textos-de-rubros-de-gasto.ts",
+        "nombre": "textosDeRubrosDeGasto"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-026"
+    }
+  },
+  "compras.rubro.ya_existe": {
+    "porDefecto": "Ya existe un rubro con ese nombre",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-COM-026"
+    }
   }
 }

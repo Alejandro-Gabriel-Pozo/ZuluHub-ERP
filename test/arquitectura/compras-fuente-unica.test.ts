@@ -1,10 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { TIPOS_DE_MEDIO } from "../../src/modulos/caja/estados";
+import { compararCentros } from "../../src/modulos/saldos_de_partes/publico";
+import { repartoDelGasto } from "../../src/modulos/compras/dominio/reparto-del-gasto";
 import { MEDIOS_DE_PAGO } from "../../src/modulos/compras/dominio/pago";
 import { CODIGO_DE_TIPO_DE_COMPROBANTE } from "../../src/modulos/fiscal/dominio/codigos-de-arca";
 import { CODIGOS_DE_ALICUOTA } from "../../src/modulos/fiscal/dominio/alicuota";
 import { CONDICIONES_DE_IVA } from "../../src/modulos/fiscal/dominio/emisor";
 import { TIPOS_DE_COMPROBANTE } from "../../src/modulos/fiscal/dominio/comprobante-emitido";
+import {
+  NIVELES_DE_COMPRA,
+  SELLO_DE_NIVEL_DEL_GASTO,
+  SELLOS_DE_NIVEL_DEL_COMPROBANTE,
+} from "../../src/modulos/compras/dominio/niveles";
 import {
   ALICUOTAS_DE_COMPRA,
   CONDICIONES_DE_IVA_DE_LA_EMPRESA,
@@ -41,5 +48,23 @@ describe("compras copia de fiscal los tipos de comprobante y las alícuotas, y d
   });
   it("las condiciones de la empresa frente al IVA son las del emisor de fiscal, en el mismo orden (DEC-0322)", () => {
     expect([...CONDICIONES_DE_IVA_DE_LA_EMPRESA]).toEqual([...CONDICIONES_DE_IVA]);
+  });
+  it("el sello de nivel del comprobante es la lista de niveles de compra más GASTO, y GASTO nunca es un nivel de operación (0129)", () => {
+    expect([...SELLOS_DE_NIVEL_DEL_COMPROBANTE]).toEqual([...NIVELES_DE_COMPRA, "GASTO"]);
+    expect(SELLO_DE_NIVEL_DEL_GASTO).toBe("GASTO");
+    expect((NIVELES_DE_COMPRA as readonly string[]).includes(SELLO_DE_NIVEL_DEL_GASTO)).toBe(false);
+  });
+  it("el reparto de un gasto ordena las sucursales como el libro de saldos (`compararCentros`): id ascendente, «sin sucursal» al final", () => {
+    const ids = [
+      "00000000-0000-4000-8000-00000000000c",
+      null,
+      "00000000-0000-4000-8000-00000000000a",
+      "00000000-0000-4000-8000-00000000000b",
+    ];
+    const r = repartoDelGasto(
+      [],
+      ids.map((sucursalId) => ({ sucursalId, porcentaje: "25" })),
+    );
+    expect(r.ok && r.valor.map((p) => p.sucursalId)).toEqual([...ids].sort(compararCentros));
   });
 });

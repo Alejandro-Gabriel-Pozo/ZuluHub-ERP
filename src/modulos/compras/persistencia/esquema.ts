@@ -26,6 +26,19 @@ export type ComprasDb = {
     nivel: Generated<string>;
     version: Generated<number>;
   };
+  /** Los rubros de gasto (0129): la aplicación escribe el alta y desactiva; la base fija las fechas y la versión. */
+  rubro_de_gasto: {
+    id: string;
+    empresa_id: string;
+    nombre: SoloAlInsertar<string>;
+    nombre_clave: SoloAlInsertar<string>;
+    codigo_contable: SoloAlInsertar<string | null>;
+    activo: Generated<boolean>;
+    creado_por: SoloAlInsertar<string>;
+    creado_en: DeLaBase<Date>;
+    actualizado_en: DeLaBase<Date>;
+    version: Generated<number>;
+  };
   ficha_de_compra_del_proveedor: {
     empresa_id: string;
     parte_id: string;

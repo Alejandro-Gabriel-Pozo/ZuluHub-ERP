@@ -37,4 +37,5 @@ export const DECLARACIONES_DE_CONSULTAS = {
   listarDiferencias: { accion: "diferencias_de_compra.ver" },
   obtenerTolerancias: { accion: "diferencias_de_compra.ver" },
   nivelDeCompras: { accion: "compras.configurar" },
+  listarRubrosDeGasto: { accion: "rubros_de_gasto.administrar" },
 } as const satisfies Record<string, DeclaracionDeCaso>;

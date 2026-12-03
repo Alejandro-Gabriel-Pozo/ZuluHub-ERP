@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-025",
+  "fecha": "2026-12-03",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "Permiso nuevo rubros_de_gasto.administrar (crear y desactivar rubros) para gerente y administrador; gastos.ver, gastos.registrar y gastos.anular los declara GS-2 con sus casos de uso.",
+  "que_cambia": "El operador no ve ni abre «Rubros de gasto». Revertir: quitar la acción del catálogo y de la matriz (cambia plantillas-declaradas.json). La regla acción → caso de uso no deja declarar permisos sin uso.",
+  "donde": "mensaje del dueño del 03/12/2026 relayado por el orquestador (nombres y reparto); src/capacidades/permisos/permisos-de-compras.ts; test/arquitectura/accion-con-caso-de-uso.test.ts"
+}

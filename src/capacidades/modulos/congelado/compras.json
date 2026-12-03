@@ -141,6 +141,10 @@
     "compras.exportar": {
       "capacidad": null,
       "efecto": "LECTURA"
+    },
+    "rubros_de_gasto.administrar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
     }
   }
 }

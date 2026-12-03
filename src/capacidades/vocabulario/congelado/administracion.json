@@ -2379,6 +2379,19 @@
       "decision": "DEC-IDE-002"
     }
   },
+  "roles.accion.rubros_de_gasto.administrar": {
+    "porDefecto": "Administrar los rubros de gasto",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-026"
+    }
+  },
   "roles.accion.cuenta_corriente.ver": {
     "porDefecto": "Ver las cuentas corrientes",
     "usos": [

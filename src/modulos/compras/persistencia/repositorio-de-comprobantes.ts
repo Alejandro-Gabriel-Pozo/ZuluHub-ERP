@@ -1,7 +1,7 @@
 import { sql, type Kysely } from "kysely";
 import type { EmpresaId, PersonaId } from "../../../primitivas/identificadores/marca";
 import type { TipoDeComprobanteDeProveedor } from "../dominio/comprobante";
-import type { NivelDeCompra } from "../dominio/niveles";
+import type { SelloDeNivelDelComprobante } from "../dominio/niveles";
 import type { ComprasDb } from "./esquema";
 import { COLUMNAS, aComprobante, type ComprobanteGuardado } from "./comprobante-fila";
 import { esUuid } from "./filas";
@@ -31,7 +31,7 @@ export type AltaDeComprobante = Readonly<{
   proveedorCuit: string | null;
   proveedorRazonSocial: string;
   letraNoEsperada: boolean;
-  nivel: NivelDeCompra;
+  nivel: SelloDeNivelDelComprobante;
   esAtajo: boolean;
   clave: string;
   huella: string;

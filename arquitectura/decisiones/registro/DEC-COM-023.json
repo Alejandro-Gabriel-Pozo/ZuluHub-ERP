@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-023",
+  "fecha": "2026-12-03",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Un gasto es UNA factura; se reparte solo su imputación entre sucursales con porcentajes a mano de dos decimales que suman exactamente 100,00 (con «sin sucursal» como una fila más).",
+  "que_cambia": "La base rechaza una imputación que no suma 100,00. Revertir: quitar la tabla imputacion_de_comprobante (la reversión 0129 frena si hay imputaciones).",
+  "donde": "mensaje del dueño del 03/12/2026 relayado por el orquestador (D2); diseño compras-gastos-y-servicios-diseno-2026-12-03.md §0 bis y §2.3; migraciones/0129_rubros_de_gasto_e_imputacion.sql"
+}

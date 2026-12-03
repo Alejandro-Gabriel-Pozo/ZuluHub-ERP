@@ -4,7 +4,7 @@ import {
   cantidadConSignoDesdeTexto,
   negarConSigno,
 } from "../../../primitivas/cantidad/con-signo";
-import type { NivelDeCompra } from "../dominio/niveles";
+import { SELLO_DE_NIVEL_DEL_GASTO, type SelloDeNivelDelComprobante } from "../dominio/niveles";
 import { claveDeLaAnulacionDeLaConciliacion } from "../dominio/registrar-compra";
 import type { TxDeCompras } from "./contrato";
 
@@ -16,8 +16,10 @@ export async function espejarLasConciliacionesDelAtajo(
   tx: Pick<TxDeCompras, "conciliacionesDeCompra">,
   empresaId: EmpresaId,
   persona: PersonaId,
-  comprobante: Readonly<{ id: string; nivel: NivelDeCompra }>,
+  comprobante: Readonly<{ id: string; nivel: SelloDeNivelDelComprobante }>,
 ): Promise<void> {
+  // Un gasto no tiene recepción ni conciliaciones (0129): no hay nada que espejar, y el sello de una conciliación nunca es GASTO.
+  if (comprobante.nivel === SELLO_DE_NIVEL_DEL_GASTO) return;
   const conciliaciones = await tx.conciliacionesDeCompra.conciliacionesDe(
     empresaId,
     comprobante.id,

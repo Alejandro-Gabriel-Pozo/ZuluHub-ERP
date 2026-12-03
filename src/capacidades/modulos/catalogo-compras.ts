@@ -52,5 +52,7 @@ export const MODULO_DE_COMPRAS = {
     "compras.corregir": { capacidad: null, efecto: "CREA_AMPLIA" },
     // Exportar a Excel (dueño, 25/11/2026): mirar y bajar un archivo; no crea ni cierra nada de compras (la auditoría es un registro, no un efecto de negocio).
     "compras.exportar": { capacidad: null, efecto: "LECTURA" },
+    // Rubros de gasto (dueño, 03/12/2026; tramo GS-1): crear y desactivar los rubros con los que se imputan los gastos. `gastos.ver`, `gastos.registrar` y `gastos.anular` (nombres ya aprobados por el dueño) los declara GS-2 junto con sus casos de uso: la regla «acción → caso de uso» no deja declarar un permiso que nadie usa.
+    "rubros_de_gasto.administrar": { capacidad: null, efecto: "CREA_AMPLIA" },
   },
 } as const;

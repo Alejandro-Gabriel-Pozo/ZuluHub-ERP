@@ -1,5 +1,6 @@
 import type { DeclaracionDeCasoDeUso } from "../../../capacidades/permisos/declaracion";
 import { DECLARACIONES_DE_NOTAS } from "./declaraciones-de-notas";
+import { DECLARACIONES_DE_RUBROS_DE_GASTO } from "./declaraciones-de-rubros-de-gasto";
 
 const ARCHIVO_DE_FICHA = "test/integracion/compras-ficha.test.ts";
 const ARCHIVO_DE_FACTURA = "test/integracion/compras-factura.test.ts";
@@ -18,6 +19,7 @@ const ARCHIVO_DE_DEVOLUCIONES = "test/integracion/compras-n4-devoluciones.test.t
  */
 export const DECLARACIONES = {
   ...DECLARACIONES_DE_NOTAS,
+  ...DECLARACIONES_DE_RUBROS_DE_GASTO,
   agregarPuntoDeVenta: {
     accion: "proveedores.editar_ficha",
     repeticion: {

@@ -92,6 +92,8 @@ const TABLAS_DE_NEGOCIO = [
   "accion_introducida",
   "rol_de_empresa",
   "version_de_rol",
+  "rubro_de_gasto", // 0129
+  "imputacion_de_comprobante", // 0129
   "producto",
   "grupo_de_elecciones",
   "opcion",
@@ -611,7 +613,9 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "piso_de_plataforma",
             "rol_de_empresa",
             "version_de_rol",
-          ].map((t) => `${t}:SELECT`), // 0094 (la accion_introducida no la lee la aplicación)
+          ].map((t) => `${t}:SELECT`), // 0094
+          "rubro_de_gasto:SELECT", // 0129
+          "imputacion_de_comprobante:SELECT", // 0129 (la accion_introducida no la lee la aplicación)
           "carta_publica:SELECT", // 0043
           "disponibilidad_de_producto:SELECT", // 0043
           "identidad_de_carta_empresa:SELECT", // 0077
@@ -804,6 +808,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ),
           // 0094: el rol propio cambia de nombre y se archiva; la plataforma cambia el tipo de un piso (y quién lo fijó)
           ...["activo", "nombre", "nombre_clave"].map((c) => `pedernal_app:rol_de_empresa.${c}`),
+          "pedernal_app:rubro_de_gasto.activo", // 0129: un rubro se desactiva, no se borra
           ...["autor", "tipo"].map((c) => `pedernal_plataforma:piso_de_plataforma.${c}`),
           "pedernal_app:persona.usuario_auth_id", // 0010: solo el vínculo con el usuario, y solo en INVITACION
           // 0026: la jornada del cierre del día cambia de estado y de marcas (la máquina de estados la impone el disparador)
@@ -1669,6 +1674,10 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
         ),
         ...["acciones", "creado_en", "creado_por", "empresa_id", "numero", "rol_id"].map(
           (c) => `version_de_rol.${c}`,
+        ),
+        // 0129: los rubros de gasto (la versión, la fecha y el activo no se escriben a mano)
+        ...["codigo_contable", "creado_por", "empresa_id", "id", "nombre", "nombre_clave"].map(
+          (c) => `rubro_de_gasto.${c}`,
         ),
         // 0046: el vínculo del producto con vigencia (solo inserción: sin UPDATE por columna)
         ...["cargado_por", "empresa_id", "id", "nodo_id", "producto_id", "vigente_desde"].map(
