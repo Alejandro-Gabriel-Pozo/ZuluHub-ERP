@@ -157,12 +157,29 @@ describe.skipIf(base === null)("recorrido del portal de la empresa", () => {
       const sucursalId = sucursales.rows[0]?.id ?? "";
       const nombreDeLaSucursal = sucursales.rows[0]?.nombre ?? "";
       await cartaDeBase(dueno, mundo.empresa, sucursalId, { nombre: "Casa central" });
+      // La CSP real bloquea un `style=` en el HTML: la posición de la zona de la vista previa va por CSSOM (si no, la zona queda arriba a la izquierda y la consola avisa).
+      const estilosBloqueados: string[] = [];
+      pagina.on("console", (m) => {
+        if (/Applying inline style violates/.test(m.text())) estilosBloqueados.push(m.text());
+      });
       await pagina.reload();
       await pagina.getByRole("group", { name: nombreDeLaSucursal }).waitFor();
       await pagina.getByLabel("Izquierda").fill("10,5");
       await pagina.getByLabel("Arriba").fill("20");
       await pagina.getByLabel("Ancho").fill("30");
       await pagina.getByLabel("Alto").fill("40,25");
+      const zonaDeLaVista = pagina
+        .getByRole("region", { name: "Vista previa" })
+        .locator("[data-pisada]");
+      await zonaDeLaVista.waitFor();
+      const cajaDeLaZona = await zonaDeLaVista.boundingBox();
+      const cajaDelLienzo = await zonaDeLaVista.locator("xpath=..").boundingBox();
+      expect(cajaDeLaZona && cajaDelLienzo).toBeTruthy();
+      if (cajaDeLaZona !== null && cajaDelLienzo !== null) {
+        expect((cajaDeLaZona.x - cajaDelLienzo.x) / cajaDelLienzo.width).toBeCloseTo(0.105, 2);
+        expect(cajaDeLaZona.width / cajaDelLienzo.width).toBeCloseTo(0.3, 2);
+      }
+      expect(estilosBloqueados).toEqual([]);
       await pagina.getByRole("button", { name: "Guardar" }).click();
       await expect
         .poll(
