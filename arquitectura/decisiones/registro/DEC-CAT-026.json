@@ -3,8 +3,8 @@
   "fecha": "2026-12-03",
   "quien": "padre",
   "tipo": "CLIENTE",
-  "estado": "CONFIRMADA",
+  "estado": "CORREGIDA",
   "decision": "Si el navegador sabe medir la pintura pero todavía no hay primera pintura al decidir, el Libro cuenta 0 y se monta; un navegador que no la mide sigue en Lista ante la duda.",
-  "que_cambia": "Un servidor lento (HTML de 1,4 a 6 s medido en la carta real) ya no deja en Lista a quien hidrata antes de que se registre la pintura. Ahorro de datos, 2g y movimiento reducido siguen forzando Lista. Revertir: contar desde el inicio de la navegación.",
+  "que_cambia": "Un servidor lento (HTML de 1,4 a 6 s medido en la carta real) ya no deja en Lista a quien hidrata antes de que se registre la pintura. Ahorro de datos, 2g y movimiento reducido siguen forzando Lista. Revertir: contar desde el inicio de la navegación. Corregida por DEC-CAT-027.",
   "donde": "Dueño, 03/12/2026: «1 a 3, si» (respuesta a la pregunta: si el navegador sabe medir pero todavía no midió, se muestra el Libro; si no sabe, queda la Lista), vía el orquestador; amplía DEC-CAT-025; capa-de-libro.ts, PlantillaDeVidriera.cliente.tsx y pruebas."
 }

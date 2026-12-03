@@ -26,34 +26,12 @@ afterEach(async () => {
   await page.viewport(390, 844);
 });
 
+/** Un navegador «normal»: sin nada especial. Los casos que antes forzaban Lista (ahorro de datos, red lenta, movimiento reducido, tardanza) se prueban abajo con sus propias señales. */
 function entorno(
-  opciones: {
-    ms?: number;
-    /** Instante de la primera pintura (ms desde el inicio de la navegación); sin él, el navegador no la informa. */
-    pintura?: number;
-    /** El navegador NO sabe medir la pintura (`PerformanceObserver.supportedEntryTypes` sin «paint»). */
-    sinApiDePintura?: boolean;
-    saveData?: boolean;
-    tipo?: string;
-    reducido?: boolean;
-  } = {},
+  opciones: { ms?: number; saveData?: boolean; tipo?: string; reducido?: boolean } = {},
 ) {
-  const {
-    ms = 400,
-    pintura,
-    sinApiDePintura = false,
-    saveData = false,
-    tipo = "4g",
-    reducido = false,
-  } = opciones;
+  const { ms = 400, saveData = false, tipo = "4g", reducido = false } = opciones;
   vi.spyOn(performance, "now").mockReturnValue(ms);
-  if (sinApiDePintura)
-    vi.spyOn(PerformanceObserver, "supportedEntryTypes", "get").mockReturnValue(["navigation"]);
-  vi.spyOn(performance, "getEntriesByName").mockImplementation((nombre: string) =>
-    nombre === "first-contentful-paint" && pintura !== undefined
-      ? [{ startTime: pintura } as PerformanceEntry]
-      : [],
-  );
   Object.defineProperty(navigator, "connection", {
     configurable: true,
     value: { saveData, effectiveType: tipo },
@@ -135,42 +113,19 @@ describe("PlantillaLibro: cuándo se monta", () => {
     await expect.element(page.getByRole("button", { name: "Anterior" })).toBeDisabled();
   });
 
-  it("con el servidor en frío pero pintando rápido (llegó a 4,8 s, pintó a 3 s) monta el Libro: se cuenta desde la primera pintura", async () => {
-    entorno({ ms: 4800, pintura: 3000 });
-    await abrir();
-    expect(paginaActual()).toBe("portada");
-  });
-
-  it("con la hidratación ANTES de la primera pintura (el navegador la mide pero todavía no hay entrada) monta el Libro aunque el HTML haya tardado 4,8 s", async () => {
-    entorno({ ms: 4800 });
-    await abrir();
-    expect(paginaActual()).toBe("portada");
-  });
-
   it.each([
-    [
-      "el navegador no mide la pintura y el script tardó más de 2,5 s",
-      { ms: 2501, sinApiDePintura: true },
-    ],
-    [
-      "la Lista ya llevaba más de 2,5 s a la vista (pintó a 0,8 s, hidrató a 5 s)",
-      { ms: 5000, pintura: 800 },
-    ],
+    ["el HTML y el script tardaron 4,8 s", { ms: 4800 }],
     ["hay ahorro de datos", { saveData: true }],
     ["la red es 2g", { tipo: "2g" }],
     ["la red es slow-2g", { tipo: "slow-2g" }],
     ["se pidió movimiento reducido", { reducido: true }],
   ])(
-    "cuando %s se queda en Lista (reserva automática), sin controles para cambiar",
+    "cuando %s igual monta el Libro (sin reserva automática, DEC-CAT-027)",
     async (_m, opciones) => {
       entorno(opciones);
       await abrir();
-      // Lo que se ve es la Lista de siempre, con su índice de anclas y sin ningún botón para pasar a libro.
-      await expect.element(page.getByRole("heading", { level: 1 })).toBeVisible();
-      expect(document.querySelector("#pd-indice")).not.toBeNull();
-      expect(document.querySelector("[data-pagina-actual]")).toBeNull();
-      expect(page.getByRole("button", { name: "Anterior" }).elements()).toHaveLength(0);
-      expect(page.getByRole("button", { name: /Ver como/ }).elements()).toHaveLength(0);
+      expect(paginaActual()).toBe("portada");
+      await expect.element(page.getByRole("button", { name: "Anterior" })).toBeDisabled();
     },
   );
 });

@@ -9,8 +9,8 @@ import { armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 /**
  * EL LIBRO DE LA CARTA (L1+L2a), de punta a punta en la app REAL construida y en Chromium: con la perilla `vidriera_modelo_libro`
  * ENCENDIDA y la carta guardada como Libro, el HTML del servidor sigue siendo la Lista (se lee sin JavaScript) y, ya hidratada, la
- * página se vuelve libro (portada, índice numerado, una página por sección). Con movimiento reducido o con el script tardío
- * (más de 2,5 s desde la primera pintura; un servidor en frío no cuenta) se queda en Lista, sin que nada se mueva y sin botones para cambiar (el dueño quitó «Letra» y «Ver como lista» el 01/12/2026, DEC-CAT-016).
+ * página se vuelve libro (portada, índice numerado, una página por sección), también con movimiento reducido o con el script y el servidor lentos:
+ * no hay reserva automática (DEC-CAT-027, dueño 03/12/2026). Sin botones para cambiar (el dueño quitó «Letra» y «Ver como lista» el 01/12/2026, DEC-CAT-016).
  * Lo que no cambia (perilla apagada = Lista de hoy) lo prueba `carta-modelo-de-la-carta.recorrido.ts`.
  */
 const base = inject("baseDePruebas");
@@ -151,49 +151,23 @@ describe.skipIf(base === null)("recorrido del Libro de la carta", () => {
     await ctx.close();
   });
 
-  it("con movimiento reducido se queda en Lista, sin ningún botón para cambiar", async () => {
+  it("con movimiento reducido igual se vuelve libro (sin reserva automática, DEC-CAT-027)", async () => {
     const ctx = await contexto({ reducedMotion: "reduce" });
     const pagina = await ctx.newPage();
     await pagina.goto(direccion());
-    await pagina.getByText("Milanesa a la napolitana").first().waitFor();
-    // Se espera a que la página termine de cargar sus scripts: si el Libro se fuera a montar, ya lo habría hecho.
-    await pagina.waitForLoadState("load");
-    await pagina.waitForTimeout(1500);
-    expect(await pagina.getByRole("button", { name: "Anterior" }).count()).toBe(0);
+    await pagina.getByText("Desliza para ver el menú").waitFor();
+    await pagina.locator('[data-pagina-actual="portada"]').waitFor();
     expect(await pagina.getByRole("button", { name: /Ver como/ }).count()).toBe(0);
-    expect(await pagina.locator("[data-pagina-actual]").count()).toBe(0);
-    expect(await pagina.getByText("Milanesa a la napolitana").first().isVisible()).toBe(true);
     await ctx.close();
   });
 
-  it("con el script tardío (más de 2,5 s) no cambia el diseño: queda la Lista y nada se mueve", async () => {
+  it("con el script tardío (más de 2,5 s) y el servidor lento (HTML 3 s), igual se vuelve libro: no hay corte por tiempo (DEC-CAT-027)", async () => {
     const ctx = await contexto();
-    await ctx.addInitScript(`
-      window.__cls = 0;
-      new PerformanceObserver((lista) => {
-        for (const e of lista.getEntries()) if (!e.hadRecentInput) window.__cls += e.value;
-      }).observe({ type: "layout-shift", buffered: true });
-    `);
     await ctx.route(/\/_next\/static\/.*\.js/, async (ruta) => {
       await new Promise((r) => setTimeout(r, 3000));
       await ruta.continue();
     });
     const pagina = await ctx.newPage();
-    await pagina.goto(direccion(), { waitUntil: "commit" });
-    await pagina.getByText("Milanesa a la napolitana").first().waitFor();
-    // Los scripts llegan después de los 2,5 s: se espera a que corran y a que la página termine de hidratar.
-    await pagina.waitForLoadState("load", { timeout: 30_000 });
-    await pagina.waitForTimeout(2000);
-    expect(await pagina.getByRole("button", { name: "Anterior" }).count()).toBe(0);
-    expect(await pagina.locator("[data-pagina-actual]").count()).toBe(0);
-    expect(await pagina.evaluate("window.__cls")).toBe(0);
-    await ctx.close();
-  });
-
-  it("con el servidor en frío (el HTML tarda 3 s) pero pintando rápido, igual se vuelve libro: se cuenta desde la primera pintura", async () => {
-    const ctx = await contexto();
-    const pagina = await ctx.newPage();
-    // El servidor en frío: el HTML tarda 3 s en llegar, así que al hidratar el reloj de la navegación ya pasó los 2,5 s; lo que cuenta es lo que la Lista lleva a la vista.
     await pagina.route(
       (url) => url.pathname === `/${codigo}`,
       async (ruta) => {
@@ -201,67 +175,9 @@ describe.skipIf(base === null)("recorrido del Libro de la carta", () => {
         await ruta.continue();
       },
     );
-    // Los scripts llegan «enseguida de pintar»: se sueltan recién cuando el navegador ya registró la primera pintura. Sin esto la prueba dependía de una carrera del navegador (si el script
-    // hidrataba antes de que la primera pintura quedara registrada, el producto, como se aprobó, cuenta desde el inicio de la navegación y la carta se quedaba en Lista).
-    await pagina.route(/\/_next\/static\/.*\.js/, async (ruta) => {
-      await pagina.waitForFunction(
-        () => performance.getEntriesByName("first-contentful-paint").length > 0,
-        undefined,
-        { timeout: 25_000 },
-      );
-      await ruta.continue();
-    });
-    await pagina.goto(direccion(), { timeout: 30_000 });
-    await pagina.getByText("Desliza para ver el menú").waitFor({ timeout: 30_000 });
+    await pagina.goto(direccion(), { timeout: 40_000 });
+    await pagina.getByText("Desliza para ver el menú").waitFor({ timeout: 40_000 });
     await pagina.locator('[data-pagina-actual="portada"]').waitFor();
-    await ctx.close();
-  });
-
-  it("con la hidratación ANTES de que se registre la primera pintura (servidor lento: el HTML tarda 3 s), igual se vuelve libro: la Lista todavía no estuvo a la vista", async () => {
-    const ctx = await contexto();
-    // Se simula lo que a veces pasa solo: el script hidrata y el navegador todavía no tiene la entrada de la primera pintura (el navegador SÍ sabe medirla).
-    await ctx.addInitScript(`
-      const original = performance.getEntriesByName.bind(performance);
-      performance.getEntriesByName = (nombre, ...resto) =>
-        nombre === "first-contentful-paint" ? [] : original(nombre, ...resto);
-    `);
-    const pagina = await ctx.newPage();
-    await pagina.route(
-      (url) => url.pathname === `/${codigo}`,
-      async (ruta) => {
-        await new Promise((r) => setTimeout(r, 3000));
-        await ruta.continue();
-      },
-    );
-    await pagina.goto(direccion(), { timeout: 30_000 });
-    await pagina.getByText("Desliza para ver el menú").waitFor({ timeout: 30_000 });
-    await pagina.locator('[data-pagina-actual="portada"]').waitFor();
-    await ctx.close();
-  });
-
-  it("con un navegador que NO sabe medir la pintura y el servidor lento (HTML 3 s), se queda en Lista: ante la duda, como antes", async () => {
-    const ctx = await contexto();
-    await ctx.addInitScript(`
-      const original = performance.getEntriesByName.bind(performance);
-      performance.getEntriesByName = (nombre, ...resto) =>
-        nombre === "first-contentful-paint" ? [] : original(nombre, ...resto);
-      Object.defineProperty(PerformanceObserver, "supportedEntryTypes", { get: () => ["navigation"] });
-    `);
-    const pagina = await ctx.newPage();
-    await pagina.route(
-      (url) => url.pathname === `/${codigo}`,
-      async (ruta) => {
-        await new Promise((r) => setTimeout(r, 3000));
-        await ruta.continue();
-      },
-    );
-    await pagina.goto(direccion(), { timeout: 30_000 });
-    await pagina.getByText("Milanesa a la napolitana").first().waitFor();
-    // Se espera a que la página termine de cargar sus scripts: si el Libro se fuera a montar, ya lo habría hecho.
-    await pagina.waitForLoadState("load");
-    await pagina.waitForTimeout(1500);
-    expect(await pagina.locator("[data-pagina-actual]").count()).toBe(0);
-    expect(await pagina.getByRole("button", { name: "Anterior" }).count()).toBe(0);
     await ctx.close();
   });
 });
