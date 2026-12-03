@@ -5,10 +5,11 @@ import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { CATALOGO_DE_TEXTOS } from "../../src/capacidades/vocabulario/catalogo";
 import { crearBaseAparte } from "./entorno";
 import type { BaseDePruebas } from "./global";
+import { crearMarca } from "./marcas-apoyo";
 
 /**
- * 0041: el tope de textos por marca (2000, DEC-0200) con una base real: la restricción de la versión de marca usa la función ampliada, la regla de
- * cada texto sigue siendo la de 0007 (por tramos de 500), el catálogo del código cabe con margen, y la reversión deja el tope de 500.
+ * 0041 y 0131: el tope de textos por marca (2000 con DEC-0200, 4000 con DEC-COM-034) con una base real: la restricción de la versión de marca usa la función ampliada, la regla de
+ * cada texto sigue siendo la de 0007 (por tramos de 500), el catálogo del código cabe con margen, la reversión de 0131 vuelve al tope de 2000 y la de 0041 al de 500.
  */
 const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 120_000 });
@@ -16,7 +17,11 @@ const REVERSION = join(
   import.meta.dirname,
   "../../migraciones/reversiones/0041_revertir_tope_de_textos_por_marca.sql",
 );
-const TOPE = 2000;
+const REVERSION_4000 = join(
+  import.meta.dirname,
+  "../../migraciones/reversiones/0131_revertir_tope_de_textos_4000.sql",
+);
+const TOPE = 4000;
 
 describe.skipIf(base === null)("migración 0041: tope de textos por marca", () => {
   let aparte: Awaited<ReturnType<typeof crearBaseAparte>>;
@@ -46,8 +51,8 @@ describe.skipIf(base === null)("migración 0041: tope de textos por marca", () =
     expect(textos, "textos del catálogo").toBeLessThanOrEqual(TOPE - 200);
   });
 
-  it("acepta hasta 2000 claves y rechaza 2001; vacío vale; solo un objeto", async () => {
-    expect(await valida([{}, con(500), con(501), con(1999), con(TOPE), con(TOPE + 1)])).toEqual([
+  it("acepta hasta 4000 claves y rechaza 4001; vacío vale; solo un objeto", async () => {
+    expect(await valida([{}, con(500), con(501), con(3999), con(TOPE), con(TOPE + 1)])).toEqual([
       true,
       true,
       true,
@@ -109,6 +114,67 @@ describe.skipIf(base === null)("migración 0041: tope de textos por marca", () =
         `select 1 from migracion where nombre = '0041_tope_de_textos_por_marca.sql'`,
       );
       expect(reg.rowCount).toBe(0);
+    } finally {
+      await c.end();
+      await otra.destruir();
+    }
+  });
+
+  it("la reversión de 0131 deja el tope de 2000 (la regla por clave y por texto no cambia) y se puede repetir", async () => {
+    const otra = await crearBaseAparte(base as BaseDePruebas);
+    const c = new pg.Client({ connectionString: otra.base.dueno });
+    await c.connect();
+    try {
+      const sql = await readFile(REVERSION_4000, "utf8");
+      const valido = async (v: unknown) =>
+        (
+          await c.query<{ v: boolean }>("select vocabulario_valido_ampliado($1::jsonb) as v", [
+            JSON.stringify(v),
+          ])
+        ).rows[0]?.v;
+      expect(await valido(con(3000))).toBe(true);
+      for (let i = 0; i < 2; i++) {
+        await c.query("begin");
+        await c.query(sql);
+        await c.query("commit");
+      }
+      expect(await valido(con(2000))).toBe(true);
+      expect(await valido(con(2001))).toBe(false);
+      expect(await valido({ ...con(1200), "b.mala": "con <angulos>" })).toBe(false);
+      const reg = await c.query(
+        `select 1 from migracion where nombre = '0131_tope_de_textos_4000.sql'`,
+      );
+      expect(reg.rowCount).toBe(0);
+      // La restricción de la versión de marca sigue usando la función ampliada.
+      const def = await c.query<{ def: string }>(
+        `select pg_get_constraintdef(oid) as def from pg_constraint where conname = 'version_de_marca_vocabulario_ck'`,
+      );
+      expect(def.rows[0]?.def).toContain("vocabulario_valido_ampliado(vocabulario)");
+    } finally {
+      await c.end();
+      await otra.destruir();
+    }
+  });
+
+  it("la reversión de 0131 frena si una versión de marca tiene más de 2000 textos, y no cambia nada", async () => {
+    const otra = await crearBaseAparte(base as BaseDePruebas);
+    const c = new pg.Client({ connectionString: otra.base.dueno });
+    await c.connect();
+    try {
+      const marca = await crearMarca(c);
+      await c.query(
+        "insert into version_de_marca (marca_id, nombre_visible, vocabulario) values ($1, 'Grande', $2::jsonb)",
+        [marca, JSON.stringify(con(2001))],
+      );
+      const sql = await readFile(REVERSION_4000, "utf8");
+      await c.query("begin");
+      await expect(c.query(sql)).rejects.toMatchObject({ code: "55000" });
+      await c.query("rollback");
+      const sigue = await c.query<{ v: boolean }>(
+        "select vocabulario_valido_ampliado($1::jsonb) as v",
+        [JSON.stringify(con(3000))],
+      );
+      expect(sigue.rows[0]?.v).toBe(true);
     } finally {
       await c.end();
       await otra.destruir();

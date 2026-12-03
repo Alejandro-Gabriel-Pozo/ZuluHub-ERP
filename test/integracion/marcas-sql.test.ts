@@ -1216,7 +1216,7 @@ describe.skipIf(base === null)("marcas y planes: la migración 0007 contra una b
       expect(otros.map((r) => r.v)).toEqual([false, false, false, false, false]);
     });
 
-    // Se mide contra la base con TODAS las migraciones: 0041 sube el tope a 2000 (DEC-0200); la base de 0007 tiene el viejo de 500.
+    // Se mide contra la base con TODAS las migraciones: 0041 y 0131 suben el tope a 2000 y a 4000 (DEC-0200, DEC-COM-034); la base de 0007 tiene el viejo de 500.
     it("todo el catálogo de textos del código, como diccionario, es un vocabulario válido para la base", async () => {
       if (base === null) return;
       const diccionario = Object.fromEntries(
