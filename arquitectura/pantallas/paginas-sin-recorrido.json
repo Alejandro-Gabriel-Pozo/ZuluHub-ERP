@@ -66,10 +66,6 @@
       "vence": "2027-02-26"
     },
     {
-      "ruta": "web:/s/app/catalogo/portal",
-      "vence": "2027-02-26"
-    },
-    {
       "ruta": "web:/s/app/catalogo/produccion",
       "vence": "2027-02-26"
     },
