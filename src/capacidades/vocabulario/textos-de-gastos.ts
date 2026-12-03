@@ -1,7 +1,7 @@
 /**
  * Los textos de «Gastos» (prefijo `compras.gasto.`; Compras, tramo GS-2, dueño 03/12/2026): la lista, «Nuevo gasto» y su ficha. Los ocho primeros salen del inventario de textos §6 del diseño
  * `compras-gastos-y-servicios-diseno-2026-12-03.md`, aceptado por el orquestador por la delegación del 15/11/2026 (fila 173 de `decisiones-del-dueno-2026-11.md`) en DEC-COM-028. Los dos últimos NO están en
- * el inventario y esperan el OK del orquestador (DEC-COM-029, plantilla enviada el 03/12/2026): «Agregar rubro» (otro renglón del gasto) y el motivo cuando la imputación no suma 100.
+ * el inventario; los aceptó el orquestador por la misma delegación el 03/12/2026 (DEC-COM-029): «Agregar rubro» (otro renglón del gasto) y el motivo cuando la imputación no suma 100.
  * Todo lo demás de la pantalla reutiliza textos ya aprobados (`compras.factura.*`, `compras.compra.proveedor`, `caja.campo.sucursal`, `catalogo.accion.quitar`, `caja.estado.anulado`, `caja.accion.guardar`).
  * Su propio archivo para que `catalogo-compras.ts` no pase el tope de líneas.
  */
