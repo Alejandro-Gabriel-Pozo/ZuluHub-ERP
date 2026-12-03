@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type pg from "pg";
 import { claveDeCompra, huellaAlAzar } from "./compras-apoyo";
 import type { Mundo } from "./fiscal-apoyo";
-import { numeroUnico } from "./unicos";
+import { nombreUnico, numeroUnico } from "./unicos";
 
 /** Armado de gastos con SQL del dueño (lo que se prueba pasa por el rol de la aplicación o por los casos de uso): un rubro y un comprobante GASTO con su renglón y su imputación. */
 
@@ -12,7 +12,7 @@ export const CUIT_DEL_PROVEEDOR = "20123456786";
 export async function rubroDeBase(
   c: pg.Client,
   m: Pick<Mundo, "empresa" | "persona">,
-  nombre = `Rubro ${randomUUID().slice(0, 8)}`,
+  nombre = nombreUnico("Rubro"),
   activo = true,
 ): Promise<string> {
   const id = randomUUID();

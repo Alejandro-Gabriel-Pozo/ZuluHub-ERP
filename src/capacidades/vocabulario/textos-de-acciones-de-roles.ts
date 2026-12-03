@@ -241,10 +241,7 @@ export const TEXTOS_DE_ACCIONES_DE_ROLES = {
   "roles.accion.compras.configurar": nombre("Configurar las compras"),
   "roles.accion.compras.corregir": nombre("Corregir una compra ya registrada"),
   "roles.accion.compras.exportar": nombre("Exportar las compras a Excel"),
-  // Gastos y compra de servicios (GS-1): etiquetas ACEPTADAS por el orquestador (delegación del 15/11/2026, fila 173; son los nombres de los permisos que el dueño aprobó el 03/12/2026).
-  "roles.accion.gastos.ver": nombre("Ver los gastos", undefined, FUENTE_DE_GASTOS),
-  "roles.accion.gastos.registrar": nombre("Registrar un gasto", undefined, FUENTE_DE_GASTOS),
-  "roles.accion.gastos.anular": nombre("Anular un gasto", undefined, FUENTE_DE_GASTOS),
+  // Rubros de gasto (GS-1): etiqueta ACEPTADA por el orquestador (delegación del 15/11/2026, fila 173; es el nombre del permiso que el dueño aprobó el 03/12/2026). Las de `gastos.*` las suma GS-2 con sus permisos.
   "roles.accion.rubros_de_gasto.administrar": nombre(
     "Administrar los rubros de gasto",
     undefined,

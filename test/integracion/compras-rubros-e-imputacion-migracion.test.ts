@@ -25,7 +25,7 @@ import {
 } from "./fiscal-apoyo";
 import type { BaseDePruebas } from "./global";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
-import { numeroUnico } from "./unicos";
+import { nombreUnico, numeroUnico } from "./unicos";
 
 /**
  * Migración 0129 (Compras GS-1): rubros de gasto, naturaleza y período del comprobante, rubro del renglón e imputación por sucursal. Se prueba contra una base real: que es ADITIVA (lo ya cargado sigue siendo
@@ -393,7 +393,7 @@ describe.skipIf(base === null)("0129: rubros de gasto e imputación por sucursal
   });
 
   it("un rubro desactivado no entra en un renglón nuevo; uno de otra empresa tampoco; lo ya cargado no cambia", async () => {
-    const inactivo = await rubroDeBase(dueno, m, `Inactivo ${randomUUID().slice(0, 6)}`, false);
+    const inactivo = await rubroDeBase(dueno, m, nombreUnico("Inactivo"), false);
     await expect(gastoDeBase(dueno, m, proveedor, { rubro: inactivo })).rejects.toMatchObject({
       constraint: "linea_de_comprobante_rubro_inactivo",
     });
@@ -444,7 +444,7 @@ describe.skipIf(base === null)("0129: rubros de gasto e imputación por sucursal
   });
 
   it("el rol de la aplicación: lee solo lo de su empresa; crea un rubro con su propia persona y lo desactiva; NO puede escribir las columnas nuevas ni la imputación, ni cambiar el nombre ni borrar", async () => {
-    const propio = await rubroDeBase(dueno, m, `Propio ${randomUUID().slice(0, 6)}`);
+    const propio = await rubroDeBase(dueno, m, nombreUnico("Propio"));
     const ajeno = await rubroDeBase(dueno, otra);
     const gasto = await gastoDeBase(dueno, m, proveedor);
     await conAppDe(aparte.base, m, async (s) => {
