@@ -16,6 +16,7 @@ import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.clien
 import { sinReiniciar } from "../../patrones/sin-reinicio";
 import { Pila } from "../../primitivas/Pila";
 import { OTRO_COLOR } from "../carta/modelo-de-carta-en-linea";
+import { camposDeLaCaja } from "./arrastre-de-zonas";
 import { EditorDeSucursalesDelPortal } from "./EditorDeSucursalesDelPortal.cliente";
 import { VistaPreviaDelPortal } from "./VistaPreviaDelPortal.cliente";
 import estilos from "./PantallaDePortal.module.css";
@@ -286,6 +287,14 @@ export function FormularioDePortal({ formulario, accion }: PropsDeFormularioDePo
                     }
               }
               vista={armarLaVistaPrevia(filas)}
+              editable={!apagado}
+              alCambiarZona={(sucursalId, caja) => {
+                setFilas((actuales) =>
+                  actuales.map((f) =>
+                    f.sucursalId === sucursalId ? { ...f, ...camposDeLaCaja(caja) } : f,
+                  ),
+                );
+              }}
             />
           )}
           {error === null ? null : <ErrorDeRespuesta error={error} />}
