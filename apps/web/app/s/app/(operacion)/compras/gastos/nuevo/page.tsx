@@ -1,9 +1,9 @@
-import { pantallaDeOperacion } from "../../../../../../pantallas/operacion";
-import { cargarLoDeNuevoGasto } from "../../../../../../servidor/gastos";
-import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
-import { PantallaDeNuevoGasto } from "../../../../../../ui/plantillas/compras/gastos/PantallaDeNuevoGasto.cliente";
-import { textosDeGastos } from "../../../../../../ui/plantillas/compras/gastos/textos-de-gastos";
-import { textosDeNuevaCompra } from "../../../../../../ui/plantillas/compras/nueva/textos-de-nueva-compra";
+import { pantallaDeOperacion } from "../../../../../../../pantallas/operacion";
+import { cargarLoDeNuevoGasto } from "../../../../../../../servidor/gastos";
+import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
+import { PantallaDeNuevoGasto } from "../../../../../../../ui/plantillas/compras/gastos/PantallaDeNuevoGasto.cliente";
+import { textosDeGastos } from "../../../../../../../ui/plantillas/compras/gastos/textos-de-gastos";
+import { textosDeNuevaCompra } from "../../../../../../../ui/plantillas/compras/nueva/textos-de-nueva-compra";
 import { agregarProveedorAccion, buscarProveedoresAccion } from "../../../../acciones-de-comprar";
 import { cotizarGastoAccion, registrarGastoAccion } from "../../../../acciones-de-gastos";
 

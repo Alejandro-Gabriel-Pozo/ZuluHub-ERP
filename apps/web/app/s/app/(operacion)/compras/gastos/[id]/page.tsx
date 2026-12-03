@@ -1,12 +1,12 @@
-import { pantallaDeOperacion } from "../../../../../../pantallas/operacion";
+import { pantallaDeOperacion } from "../../../../../../../pantallas/operacion";
 import {
   cargarLaFichaDelGasto,
   cargarLasSucursalesDelGasto,
-} from "../../../../../../servidor/gastos";
-import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
-import { PantallaDeFichaDeGasto } from "../../../../../../ui/plantillas/compras/gastos/PantallaDeFichaDeGasto";
-import { textosDeGastos } from "../../../../../../ui/plantillas/compras/gastos/textos-de-gastos";
-import { textosDeNuevaCompra } from "../../../../../../ui/plantillas/compras/nueva/textos-de-nueva-compra";
+} from "../../../../../../../servidor/gastos";
+import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
+import { PantallaDeFichaDeGasto } from "../../../../../../../ui/plantillas/compras/gastos/PantallaDeFichaDeGasto";
+import { textosDeGastos } from "../../../../../../../ui/plantillas/compras/gastos/textos-de-gastos";
+import { textosDeNuevaCompra } from "../../../../../../../ui/plantillas/compras/nueva/textos-de-nueva-compra";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
