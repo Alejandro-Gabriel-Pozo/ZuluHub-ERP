@@ -10,7 +10,7 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
  * SIN MAQUETA (el diseño de Gastos y compra de servicios no trae una): la pantalla reutiliza lo ya aprobado y suma solo el inventario de textos §6 del diseño (DEC-COM-028):
  *  1. El comprobante es el bloque de la factura de «Nueva compra»: sus campos y textos son los mismos (cada dato registrado con el gasto como consumidor nuevo).
  *  2. El reparto es una fila por sucursal (rotulada con su nombre) más «Sin sucursal (administración central)», cada una con «Porcentaje»: no hay botón de agregar sucursal; que los porcentajes sumen 100 lo decide
- *     el servidor, y si no, el motivo es «Los porcentajes tienen que sumar 100» (PENDIENTE de OK del orquestador, DEC-COM-029, igual que «Agregar rubro»). Todo otro error sale con el genérico.
+ *     el servidor, y si no, el motivo es «Los porcentajes tienen que sumar 100» (aceptado por el orquestador, DEC-COM-029, igual que «Agregar rubro»). Todo otro error sale con el genérico.
  *  3. El estado es «A pagar» o «Anulado» (el de Caja, ya aprobado). Pagar, «Pagar ahora» y anular son de GS-3: esta pantalla no los trae.
  *  4. El aviso de un gasto parecido (mismo proveedor, mismo total, 7 días o menos) no bloquea: aparece en la ficha del gasto recién guardado, con un enlace al primero.
  *  5. Sin `costos.ver` ningún importe llega a la pantalla; sin permiso o con alcance acotado a una sola sucursal (hasta GS-3) todo sale con el genérico.
@@ -34,7 +34,7 @@ export type FichaDeGastos = Readonly<{
   /** La acción que exige la lectura de la lista y la fila del menú. */
   acceso: ClaveAccion;
   botones: readonly BotonDeFicha[];
-  /** El error y la falta de permiso salen con el mensaje genérico aprobado (salvo la suma de porcentajes, que tiene el suyo pendiente). */
+  /** El error y la falta de permiso salen con el mensaje genérico aprobado (salvo la suma de porcentajes, que tiene el suyo). */
   estados: Readonly<Record<"ERROR" | "SIN_PERMISO", "GENERICO">>;
   textos: Readonly<Partial<Record<ClaveDeTexto, TextoDeFicha>>>;
   estadoDeLaFicha: "EN_CONSTRUCCION" | "TERMINADA";
@@ -48,9 +48,9 @@ const DEL_DUENO_Y_DEL_ORQUESTADOR: FuenteDeTexto = {
 };
 const PENDIENTE_DEL_ORQUESTADOR: FuenteDeTexto = {
   decidio:
-    "el dueño pidió el comportamiento (03/12/2026, prueba «porcentajes que suman 99: no se guarda y dice por qué»); el texto exacto espera el OK del orquestador (plantilla enviada el 03/12/2026)",
+    "el dueño pidió el comportamiento (03/12/2026, prueba «porcentajes que suman 99: no se guarda y dice por qué»); el texto exacto lo aceptó el orquestador por la delegación del 15/11/2026 (fila 173) el 03/12/2026",
   donde:
-    "Pedernal-docs brief PR-GS-2-registrar-un-gasto.md §8 (prueba del dueño, punto 4); arquitectura/decisiones/registro/DEC-COM-029.json (PENDIENTE_DE_OK)",
+    "Pedernal-docs brief PR-GS-2-registrar-un-gasto.md §8 (prueba del dueño, punto 4); arquitectura/decisiones/registro/DEC-COM-029.json",
 };
 const YA_EXISTENTE: FuenteDeTexto = {
   decidio: "el dueño: texto ya aprobado y en uso en otras pantallas (se reutiliza, no se duplica)",
