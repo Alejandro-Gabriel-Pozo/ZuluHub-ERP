@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import {
   guardarElPortal,
+  imagenDelPortalParaAdministrar,
   verElPortal,
   type DependenciasDePortalWeb,
   type PortalParaLaPantalla,
@@ -35,6 +36,18 @@ export function cargarElPortal(
   contexto: ContextoOperativo,
 ): Promise<Respuesta<PortalParaLaPantalla | null>> {
   return verElPortal(dependencias, contexto);
+}
+
+/**
+ * Los bytes de la imagen GUARDADA del portal para la vista previa de esta pantalla (la ruta `/catalogo/portal/imagen/<versión>.webp`), o `null` (404 neutro). Quién y dónde lo resuelve `conLaEmpresa` (sesión, origen
+ * propio y empresa elegida: nunca el navegador); el permiso de ver lo exige la consulta. Cualquier fallo es `null`. Chequeo: `test/web/portal-servidor.test.ts`.
+ */
+export async function cargarLaImagenDelPortal(tramoDeVersion: string): Promise<Uint8Array | null> {
+  const r = await conLaEmpresa(async (contexto) => ({
+    ok: true as const,
+    dato: await imagenDelPortalParaAdministrar(dependencias, contexto, tramoDeVersion),
+  }));
+  return r.ok ? r.dato : null;
 }
 
 /**

@@ -10,13 +10,17 @@ vi.mock("next/cache", () => ({ revalidatePath: revalidar }));
 const mundo = vi.hoisted(() => ({
   pedidos: [] as unknown[][],
   error: null as { codigo: string } | null,
+  sinSesion: false,
 }));
 vi.mock("../../apps/web/servidor/composicion", () => ({
   web: { casosDeUsoDePortal: () => ({}), consultasDePortal: () => ({}) },
 }));
 vi.mock("../../apps/web/servidor/sesion", () => ({ dependenciasDeSesion: { respuesta: {} } }));
 vi.mock("../../apps/web/servidor/con-la-empresa", () => ({
-  conLaEmpresa: (hacer: (contexto: unknown) => Promise<unknown>) => hacer({ empresaId: "e1" }),
+  conLaEmpresa: (hacer: (contexto: unknown) => Promise<unknown>) =>
+    mundo.sinSesion
+      ? Promise.resolve({ ok: false, error: { codigo: "SESION_VENCIDA" } })
+      : hacer({ empresaId: "e1" }),
 }));
 vi.mock("../../src/composicion/portal-web", () => ({
   guardarElPortal: (...args: unknown[]) => {
@@ -24,6 +28,10 @@ vi.mock("../../src/composicion/portal-web", () => ({
     return Promise.resolve(
       mundo.error === null ? { ok: true, dato: {} } : { ok: false, error: mundo.error },
     );
+  },
+  imagenDelPortalParaAdministrar: (...args: unknown[]) => {
+    mundo.pedidos.push(["imagen", ...args]);
+    return Promise.resolve(new Uint8Array([1, 2, 3]));
   },
   verElPortal: (...args: unknown[]) => {
     mundo.pedidos.push(["ver", ...args]);
@@ -33,6 +41,7 @@ vi.mock("../../src/composicion/portal-web", () => ({
 
 import {
   cargarElPortal,
+  cargarLaImagenDelPortal,
   guardarElAspectoDelPortal,
   guardarElPortalDeLaEmpresa,
   nuevaClaveDePortal,
@@ -41,6 +50,7 @@ import {
 beforeEach(() => {
   mundo.pedidos.length = 0;
   mundo.error = null;
+  mundo.sinSesion = false;
   revalidar.mockClear();
 });
 
@@ -58,6 +68,21 @@ describe("el servidor del portal", () => {
     const contexto = { empresaId: "e9" } as never;
     expect(await cargarElPortal(contexto)).toEqual({ ok: true, dato: null });
     expect(mundo.pedidos[0]?.[2]).toBe(contexto);
+  });
+});
+
+describe("la imagen guardada del portal para la vista previa", () => {
+  it("la pide con el contexto que resolvió el servidor (sesión y empresa) y la versión de la ruta, y devuelve los bytes", async () => {
+    expect(await cargarLaImagenDelPortal("1700000000.webp")).toEqual(new Uint8Array([1, 2, 3]));
+    expect(mundo.pedidos[0]?.[0]).toBe("imagen");
+    expect(mundo.pedidos[0]?.[2]).toEqual({ empresaId: "e1" });
+    expect(mundo.pedidos[0]?.[3]).toBe("1700000000.webp");
+  });
+
+  it("sin sesión (o sin empresa elegida) es null y no se pide nada: el mismo 404 de una imagen que no existe", async () => {
+    mundo.sinSesion = true;
+    expect(await cargarLaImagenDelPortal("1700000000.webp")).toBeNull();
+    expect(mundo.pedidos).toEqual([]);
   });
 });
 

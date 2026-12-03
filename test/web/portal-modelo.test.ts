@@ -24,6 +24,7 @@ const PORTAL: PortalDeLaPantalla = {
   colorDetras: "#abc123",
   logoVisible: false,
   imagen: "https://res.cloudinary.com/demo/image/upload/v1700000000/portal/fondo.jpg",
+  rutaDeLaImagen: "/catalogo/portal/imagen/1700000000.webp",
   logo: null,
   direccion: "https://marca.test/portal/CODIGO",
   qrSvg: "<svg></svg>",
@@ -108,6 +109,9 @@ describe("armarElPortal", () => {
       },
     });
     expect(f.imagen.valorInicial).toBe(PORTAL.imagen);
+    expect(f.imagen.rutaDeLaImagen).toBe("/catalogo/portal/imagen/1700000000.webp");
+    // Sin portal (o sin imagen guardada) la vista previa no tiene de dónde pedirla.
+    expect(armarElPortal(null, { guardar: true }).formulario.imagen.rutaDeLaImagen).toBeNull();
     expect(f.imagen.etiqueta).toBe("Dirección de la imagen");
   });
 

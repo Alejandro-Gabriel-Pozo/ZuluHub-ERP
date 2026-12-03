@@ -6,6 +6,8 @@ import { err, ok } from "../primitivas/resultado/resultado";
 import {
   direccionPublicaDelPortal,
   guardarElPortal,
+  imagenDelPortalParaAdministrar,
+  rutaDeLaImagenParaAdministrar,
   verElPortal,
   type DependenciasDePortalWeb,
 } from "./portal-web";
@@ -68,6 +70,8 @@ const montar = (
 ) => {
   const llamadas: { que: string; entrada: unknown }[] = [];
   const registrados: string[] = [];
+  // Una memoria por montaje (compartida por todas sus lecturas): la imagen traída una vez no se vuelve a pedir.
+  const memoria = crearMemoriaDeLogos(() => 0);
   const m = {
     ver: () =>
       ok({
@@ -103,8 +107,12 @@ const montar = (
         llamadas.push({ que: "traerLogo", entrada: null });
         return Promise.resolve(traedor === null ? err("SIN_CONEXION") : traedor());
       },
+      traerImagenDelPortal: () => {
+        llamadas.push({ que: "traerImagen", entrada: null });
+        return Promise.resolve(traedor === null ? err("SIN_CONEXION") : traedor());
+      },
     }),
-    memoriaDeLogo: () => crearMemoriaDeLogos(() => 0),
+    memoriaDeLogo: () => memoria,
   } as unknown as DependenciasDePortalWeb;
   return { d, llamadas, registrados };
 };
@@ -281,5 +289,82 @@ describe("guardarElPortal", () => {
     expect(r.ok).toBe(false);
     expect(JSON.stringify(r)).not.toContain("secreto");
     expect(registrados).toHaveLength(1);
+  });
+});
+
+describe("imagenDelPortalParaAdministrar (la imagen guardada en la vista previa de la app)", () => {
+  const BYTES = new Uint8Array([82, 73, 70, 70, 1, 2, 3]);
+  const bueno = () => ok(BYTES);
+  const pedidos = (m: ReturnType<typeof montar>) =>
+    m.llamadas.filter((l) => l.que === "traerImagen").length;
+
+  it("la ruta que arma la lectura es la del host de la app, con la versión guardada; sin imagen guardada, sin ruta", async () => {
+    expect(rutaDeLaImagenParaAdministrar("1700000000")).toBe(
+      "/catalogo/portal/imagen/1700000000.webp",
+    );
+    const r = await verElPortal(montar().d, contexto);
+    expect(r.ok && r.dato?.rutaDeLaImagen).toBe("/catalogo/portal/imagen/1700000000.webp");
+    const sin = await verElPortal(
+      montar({
+        ver: () =>
+          ok({
+            portal: { ...PORTAL, datos: { ...PORTAL.datos, imagen: null } },
+            rutaPublica: `/s/portal/${CODIGO}`,
+            sucursales: [],
+            cuentasDeImagen: ["demo"],
+          }),
+      }).d,
+      contexto,
+    );
+    expect(sin.ok && sin.dato?.rutaDeLaImagen).toBeNull();
+  });
+
+  it("con la versión guardada y la cuenta declarada entrega los bytes y sale a pedir UNA vez, aunque la pidan varios a la vez (idempotente)", async () => {
+    const m = montar({}, null, bueno);
+    const lecturas = await Promise.all(
+      [1, 2, 3].map(() => imagenDelPortalParaAdministrar(m.d, contexto, "1700000000.webp")),
+    );
+    expect(lecturas.every((b) => b !== null && b.length === BYTES.length)).toBe(true);
+    await imagenDelPortalParaAdministrar(m.d, contexto, "1700000000.webp");
+    expect(pedidos(m)).toBe(1);
+  });
+
+  it("todo lo demás es null y no cuesta un pedido al proveedor: versión que no es la guardada o mal escrita, sin portal, sin imagen, cuenta no declarada, sin permiso", async () => {
+    const caso = async (tramo: string, cambios: Parameters<typeof montar>[0] = {}) => {
+      const m = montar(cambios, null, bueno);
+      return { r: await imagenDelPortalParaAdministrar(m.d, contexto, tramo), m };
+    };
+    for (const tramo of ["1699999999.webp", "1700000000", "1700000000.png", ".webp", ""]) {
+      const { r, m } = await caso(tramo);
+      expect(r, tramo).toBeNull();
+      expect(pedidos(m), tramo).toBe(0);
+    }
+    for (const cambios of [
+      { ver: () => ok(null) },
+      { ver: () => err("SIN_PERMISO") },
+      {
+        ver: () =>
+          ok({
+            portal: { ...PORTAL, datos: { ...PORTAL.datos, imagen: null } },
+            rutaPublica: "",
+            sucursales: [],
+            cuentasDeImagen: ["demo"],
+          }),
+      },
+      {
+        ver: () =>
+          ok({ portal: PORTAL, rutaPublica: "", sucursales: [], cuentasDeImagen: ["otra"] }),
+      },
+    ]) {
+      const { r, m } = await caso("1700000000.webp", cambios);
+      expect(r).toBeNull();
+      expect(pedidos(m)).toBe(0);
+    }
+  });
+
+  it("falla cerrado: si el traedor no puede, es null (nunca un error en la pantalla)", async () => {
+    const m = montar({}, null, null);
+    expect(await imagenDelPortalParaAdministrar(m.d, contexto, "1700000000.webp")).toBeNull();
+    expect(pedidos(m)).toBe(1);
   });
 });

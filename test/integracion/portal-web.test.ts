@@ -43,6 +43,7 @@ describe.skipIf(base === null)("portal de la web", () => {
             traedorRoto ? err("SIN_CONEXION") : ok(new Uint8Array([82, 73, 70, 70, 1, 2, 3])),
           );
         },
+        traerImagenDelPortal: () => Promise.resolve(err("SIN_CONEXION")),
       }),
       memoriaDeLogo: () => memoria,
     };
