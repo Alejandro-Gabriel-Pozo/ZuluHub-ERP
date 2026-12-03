@@ -1,6 +1,6 @@
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
-import pg from "pg";
+import type pg from "pg";
 import { describe, expect, inject, it, vi } from "vitest";
 import { proveedorDeBase } from "./compras-apoyo";
 import { gastoDeBase } from "./compras-gastos-apoyo";

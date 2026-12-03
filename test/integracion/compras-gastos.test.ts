@@ -158,7 +158,9 @@ describe.skipIf(base === null)("compras: registrar un gasto «a pagar»", () => 
       },
     ]);
     const porSucursal = Object.fromEntries(
-      (await distribucion(r.comprobanteId)).map((d) => [d.sucursal_id, d.importe]),
+      (await distribucion(r.comprobanteId)).map(
+        (d) => [d.sucursal_id ?? "sin", d.importe] as const,
+      ),
     );
     expect(porSucursal).toEqual({ [m.e.sucursal]: "7260.00", [m.e.otraSucursal]: "4840.00" });
     // La auditoría: quién y qué, en la misma transacción.
