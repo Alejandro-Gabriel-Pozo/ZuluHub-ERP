@@ -25,13 +25,21 @@ export type EntornoDelLibro = Readonly<{
 }>;
 
 /**
- * Cuánto hace que la Lista está a la vista: `ahora` menos el instante de la primera pintura (ambos en ms desde el inicio de la navegación). Sin primera pintura medida
- * (el navegador no la informa, o todavía no hubo) se cuenta desde el inicio de la navegación, como antes: ante la duda, el criterio más estricto (fail closed).
+ * Cuánto hace que la Lista está a la vista: `ahora` menos el instante de la primera pintura (ambos en ms desde el inicio de la navegación).
+ * Si todavía no hay primera pintura registrada hay dos casos (dueño, 03/12/2026, «asegurame el libro»; supuesto de Padre, DEC-CAT-026):
+ * - el navegador SABE medir la pintura (`navegadorMidePintura`): la hidratación llegó antes de que se registrara, o sea que la Lista todavía no estuvo a la vista, y se cuenta 0 (se monta el Libro);
+ * - el navegador NO sabe medirla: se cuenta desde el inicio de la navegación, como antes (ante la duda, Lista: red de seguridad para navegadores viejos).
+ * Un reloj que no se pudo leer (no finito) no se arregla: queda así y la carta se queda en Lista.
  */
-export function msConLaListaALaVista(ahora: number, primeraPintura: number | null): number {
-  if (primeraPintura === null || !Number.isFinite(primeraPintura) || primeraPintura < 0)
-    return ahora;
-  return Math.max(0, ahora - primeraPintura);
+export function msConLaListaALaVista(
+  ahora: number,
+  primeraPintura: number | null,
+  navegadorMidePintura: boolean,
+): number {
+  if (!Number.isFinite(ahora)) return ahora;
+  if (primeraPintura !== null && Number.isFinite(primeraPintura) && primeraPintura >= 0)
+    return Math.max(0, ahora - primeraPintura);
+  return navegadorMidePintura ? 0 : ahora;
 }
 
 /** Todo lo que no se pudo medir cuenta como «no se puede»: ante la duda la carta queda en Lista (fail closed). */

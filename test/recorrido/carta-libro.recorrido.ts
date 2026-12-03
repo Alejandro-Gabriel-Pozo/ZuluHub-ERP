@@ -216,4 +216,52 @@ describe.skipIf(base === null)("recorrido del Libro de la carta", () => {
     await pagina.locator('[data-pagina-actual="portada"]').waitFor();
     await ctx.close();
   });
+
+  it("con la hidratación ANTES de que se registre la primera pintura (servidor lento: el HTML tarda 3 s), igual se vuelve libro: la Lista todavía no estuvo a la vista", async () => {
+    const ctx = await contexto();
+    // Se simula lo que a veces pasa solo: el script hidrata y el navegador todavía no tiene la entrada de la primera pintura (el navegador SÍ sabe medirla).
+    await ctx.addInitScript(`
+      const original = performance.getEntriesByName.bind(performance);
+      performance.getEntriesByName = (nombre, ...resto) =>
+        nombre === "first-contentful-paint" ? [] : original(nombre, ...resto);
+    `);
+    const pagina = await ctx.newPage();
+    await pagina.route(
+      (url) => url.pathname === `/${codigo}`,
+      async (ruta) => {
+        await new Promise((r) => setTimeout(r, 3000));
+        await ruta.continue();
+      },
+    );
+    await pagina.goto(direccion(), { timeout: 30_000 });
+    await pagina.getByText("Desliza para ver el menú").waitFor({ timeout: 30_000 });
+    await pagina.locator('[data-pagina-actual="portada"]').waitFor();
+    await ctx.close();
+  });
+
+  it("con un navegador que NO sabe medir la pintura y el servidor lento (HTML 3 s), se queda en Lista: ante la duda, como antes", async () => {
+    const ctx = await contexto();
+    await ctx.addInitScript(`
+      const original = performance.getEntriesByName.bind(performance);
+      performance.getEntriesByName = (nombre, ...resto) =>
+        nombre === "first-contentful-paint" ? [] : original(nombre, ...resto);
+      Object.defineProperty(PerformanceObserver, "supportedEntryTypes", { get: () => ["navigation"] });
+    `);
+    const pagina = await ctx.newPage();
+    await pagina.route(
+      (url) => url.pathname === `/${codigo}`,
+      async (ruta) => {
+        await new Promise((r) => setTimeout(r, 3000));
+        await ruta.continue();
+      },
+    );
+    await pagina.goto(direccion(), { timeout: 30_000 });
+    await pagina.getByText("Milanesa a la napolitana").first().waitFor();
+    // Se espera a que la página termine de cargar sus scripts: si el Libro se fuera a montar, ya lo habría hecho.
+    await pagina.waitForLoadState("load");
+    await pagina.waitForTimeout(1500);
+    expect(await pagina.locator("[data-pagina-actual]").count()).toBe(0);
+    expect(await pagina.getByRole("button", { name: "Anterior" }).count()).toBe(0);
+    await ctx.close();
+  });
 });

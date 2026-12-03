@@ -52,6 +52,14 @@ function instanteDeLaPrimeraPintura(): number | null {
   return pintura === undefined ? null : pintura.startTime;
 }
 
+/** Si el navegador sabe medir la pintura (`PerformanceObserver.supportedEntryTypes` incluye «paint»): sin eso, no hay primera pintura que esperar y se sigue como antes. */
+function elNavegadorMideLaPintura(): boolean {
+  if (typeof PerformanceObserver === "undefined") return false;
+  const tipos = (PerformanceObserver as { supportedEntryTypes?: readonly string[] })
+    .supportedEntryTypes;
+  return tipos?.includes("paint") === true;
+}
+
 /**
  * ¿Se puede montar el Libro? Se mide una sola vez, cuando ya hay JavaScript: si la Lista ya llevaba mucho a la vista (desde la primera pintura), hay ahorro de datos,
  * red lenta o movimiento reducido, la carta se queda en Lista (03 §4.4).
@@ -59,7 +67,11 @@ function instanteDeLaPrimeraPintura(): number | null {
 function medirSiPuedeMontarseElLibro(): boolean {
   const conexion = (navigator as Navigator & { connection?: ConexionDelNavegador }).connection;
   return puedeMontarseElLibro({
-    msConLaListaALaVista: msConLaListaALaVista(performance.now(), instanteDeLaPrimeraPintura()),
+    msConLaListaALaVista: msConLaListaALaVista(
+      performance.now(),
+      instanteDeLaPrimeraPintura(),
+      elNavegadorMideLaPintura(),
+    ),
     ahorroDeDatos: conexion?.saveData === true,
     tipoDeRed: conexion?.effectiveType ?? null,
     movimientoReducido: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
