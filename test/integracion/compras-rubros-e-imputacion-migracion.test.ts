@@ -486,12 +486,17 @@ describe.skipIf(base === null)("0129: rubros de gasto e imputación por sucursal
         ajeno,
       ]);
       expect(ajena.ok && ajena.filas).toBe(0);
-      // Sin GRANT sobre lo nuevo de los gastos (lo otorga GS-2 con su caso de uso).
+      // La imputación es de solo inserción (0130 da el INSERT por columna): nadie cambia ni borra una fila, y una fila suelta, fuera de la transacción de su comprobante, no entra (disparador).
       denegado(
         await s.intentar(
-          "insert into imputacion_de_comprobante (empresa_id, comprobante_id, numero, sucursal_id, porcentaje) values ($1, $2, 9, null, 100)",
-          [m.empresa, gasto],
+          "update imputacion_de_comprobante set porcentaje = 50 where comprobante_id = $1",
+          [gasto],
         ),
+      );
+      denegado(
+        await s.intentar("delete from imputacion_de_comprobante where comprobante_id = $1", [
+          gasto,
+        ]),
       );
       denegado(
         await s.intentar(
@@ -502,15 +507,16 @@ describe.skipIf(base === null)("0129: rubros de gasto e imputación por sucursal
     });
   });
 
-  it("la aplicación no puede crear un GASTO ni fijar una naturaleza o un período: sin permiso de columna, el código de antes no puede escribir lo nuevo", async () => {
+  it("con el permiso de 0130 la aplicación escribe la naturaleza y el período, pero la base sigue rechazando un GASTO incompleto (sin CUIT del proveedor): el permiso no abre la puerta a escribir basura", async () => {
     await conAppDe(aparte.base, m, async (s) => {
-      denegado(
+      check(
         await s.intentar(
           `insert into comprobante_de_proveedor (empresa_id, proveedor_id, clase, tipo, punto_de_venta, numero, fecha_del_comprobante, neto_gravado, no_gravado, exento, iva, tributos_total,
              credito_fiscal_computable, total_calculado, total_segun_factura, proveedor_razon_social, nivel, naturaleza, clave_idempotencia, huella, registrado_por)
            values ($1, $2, 'FACTURA', 'FACTURA_A', 1, $3, '2026-11-10', 1000, 0, 0, 210, 0, 210, 1210, 1210, 'Proveedor Sur', 'GASTO', 'GASTO', $4, $5, $6)`,
           [m.empresa, proveedor, numeroUnico(), claveDeCompra(), huellaAlAzar(), m.persona],
         ),
+        "cp_gasto_completo_ck",
       );
     });
   });

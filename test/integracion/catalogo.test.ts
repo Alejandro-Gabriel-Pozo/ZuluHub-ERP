@@ -1675,6 +1675,10 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
         ...["acciones", "creado_en", "creado_por", "empresa_id", "numero", "rol_id"].map(
           (c) => `version_de_rol.${c}`,
         ),
+        // 0130: la imputación del gasto por sucursal (solo inserción; la fecha de registro la pone la base)
+        ...["comprobante_id", "empresa_id", "numero", "porcentaje", "sucursal_id"].map(
+          (c) => `imputacion_de_comprobante.${c}`,
+        ),
         // 0129: los rubros de gasto (la versión, la fecha y el activo no se escriben a mano)
         ...["codigo_contable", "creado_por", "empresa_id", "id", "nombre", "nombre_clave"].map(
           (c) => `rubro_de_gasto.${c}`,
@@ -2424,6 +2428,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "comprobante_de_proveedor.letra_no_esperada",
           "comprobante_de_proveedor.neto_gravado",
           "comprobante_de_proveedor.nivel",
+          "comprobante_de_proveedor.naturaleza", // 0130
+          "comprobante_de_proveedor.periodo", // 0130
           "comprobante_de_proveedor.no_gravado",
           "comprobante_de_proveedor.numero",
           "comprobante_de_proveedor.proveedor_cuit",
@@ -2589,6 +2595,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "linea_de_comprobante.numero",
           "linea_de_comprobante.precio_neto",
           "linea_de_comprobante.producto_id",
+          "linea_de_comprobante.concepto_id", // 0130
           "linea_de_comprobante.recepcion_id",
           "linea_de_comprobante.unidad",
           "linea_de_recepcion.cantidad_de_compra",
