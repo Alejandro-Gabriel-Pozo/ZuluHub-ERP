@@ -29,7 +29,7 @@ type TextosDeLaHojaDeElegir = Readonly<{
 type NuevoEnLaHoja = Readonly<{
   altaRapida: FormularioArmado["altaRapida"];
   crear: (datos: FormData) => Promise<ResultadoDeCrearProducto>;
-  alCrear: (producto: ProductoCreado, claseDeUso: string) => void;
+  alCrear: (producto: ProductoCreado) => void;
 }>;
 
 export type PropsDeHojaDeElegirEnLaReceta = Readonly<{

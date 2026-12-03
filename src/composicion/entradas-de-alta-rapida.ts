@@ -45,3 +45,21 @@ export function leerElPedidoDeAltaRapida(
   if (!forma.ok || !esClaseDeLaAltaRapida(forma.valor.claseDeUso)) return err("PEDIDO_INVALIDO");
   return ok({ ...forma.valor, claseDeUso: forma.valor.claseDeUso });
 }
+
+/** Cuántas filas acepta un pedido de la carga rápida: un tope de seguridad, no una regla de negocio (una cocina carga unas decenas de insumos de una vez). */
+export const MAXIMO_DE_FILAS_DE_LA_CARGA_RAPIDA = 100;
+
+/**
+ * Las filas de la carga rápida (DEC-PRO-013): una lista de 1 a `MAXIMO_DE_FILAS_DE_LA_CARGA_RAPIDA` pedidos de alta, cada uno todavía SIN validar (`leerElPedidoDeAltaRapida` lo valida fila por fila para que
+ * una fila mala no tire a las demás). Lo que no es una lista, está vacía o pasa el tope sale como `"PEDIDO_INVALIDO"`.
+ */
+export function leerLasFilasDeAltaRapida(
+  crudo: unknown,
+): Resultado<readonly unknown[], "PEDIDO_INVALIDO"> {
+  if (!Array.isArray(crudo)) return err("PEDIDO_INVALIDO");
+  const filas: readonly unknown[] = crudo;
+  if (filas.length === 0 || filas.length > MAXIMO_DE_FILAS_DE_LA_CARGA_RAPIDA) {
+    return err("PEDIDO_INVALIDO");
+  }
+  return ok(filas);
+}

@@ -15,6 +15,8 @@ export type PropsDePantallaDeListaDeProductos = Readonly<{
   error?: ReactNode;
   /** «Nuevo producto», ya armado solo si la persona puede crear; sin él (o `null`) no se muestra: nace cerrado. */
   nuevo?: Readonly<{ href: string; texto: string }> | null;
+  /** «Carga rápida» (DEC-PRO-013): el enlace a la pantalla de filas; ausente si la persona no puede crear. */
+  cargaRapida?: Readonly<{ href: string; texto: string }> | null;
   /** El filtro «Oculto» (C2), ya armado solo si se pudo leer dónde está oculto cada producto; sin él (o `null`) no se muestra. */
   filtroDeOcultos?: Readonly<{ href: string; texto: string }> | null;
 }>;
@@ -28,6 +30,7 @@ export function PantallaDeListaDeProductos({
   lista,
   error,
   nuevo = null,
+  cargaRapida = null,
   filtroDeOcultos = null,
 }: PropsDePantallaDeListaDeProductos) {
   return (
@@ -87,6 +90,11 @@ export function PantallaDeListaDeProductos({
       {nuevo === null ? null : (
         <div>
           <EnlaceDeAccion href={nuevo.href}>{nuevo.texto}</EnlaceDeAccion>
+        </div>
+      )}
+      {cargaRapida === null ? null : (
+        <div>
+          <EnlaceDeAccion href={cargaRapida.href}>{cargaRapida.texto}</EnlaceDeAccion>
         </div>
       )}
     </div>

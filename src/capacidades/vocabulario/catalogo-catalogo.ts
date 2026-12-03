@@ -19,6 +19,7 @@ export const TEXTOS_DE_CATALOGO = {
   // productos.html, «Textos nuevos», fila «Lista y ficha».
   "catalogo.lista.titulo": { porDefecto: "Productos" },
   "catalogo.lista.nuevo": { porDefecto: "Nuevo producto" },
+  "catalogo.lista.carga_rapida": { porDefecto: "Carga rápida" }, // DEC-PRO-013
   "catalogo.lista.buscar": { porDefecto: "Buscar" },
   "catalogo.ficha.datos": { porDefecto: "Datos" },
   "catalogo.ficha.precios": { porDefecto: "Precios" },

@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import {
   darDeAltaRapidaElProducto,
+  darDeAltaRapidaLasFilas,
   type DependenciasDeAltaRapidaWeb,
 } from "../../src/composicion/alta-rapida-de-producto-web";
 import { err } from "../../src/primitivas/resultado/resultado";
@@ -72,7 +73,12 @@ describe.skipIf(base === null)("alta rápida de un producto de la cocina", () =>
     const r = await darDeAltaRapidaElProducto(d, e.gerente, p);
     expect(r).toEqual({
       ok: true,
-      dato: { productoId: p.claveDeCreacion, yaExistia: false, controlado: true },
+      dato: {
+        productoId: p.claveDeCreacion,
+        yaExistia: false,
+        controlado: true,
+        sinControlar: false,
+      },
     });
     expect(await fila(p.claveDeCreacion)).toEqual({
       clase_de_uso: "MATERIA_PRIMA",
@@ -93,7 +99,12 @@ describe.skipIf(base === null)("alta rápida de un producto de la cocina", () =>
     const elaborado = pedido({ claseDeUso: "ELABORADO", unidadBaseId: "LITRO" });
     expect(await darDeAltaRapidaElProducto(d, e.gerente, elaborado)).toEqual({
       ok: true,
-      dato: { productoId: elaborado.claveDeCreacion, yaExistia: false, controlado: false },
+      dato: {
+        productoId: elaborado.claveDeCreacion,
+        yaExistia: false,
+        controlado: false,
+        sinControlar: false,
+      },
     });
     expect(await articulos(elaborado.claveDeCreacion)).toBe(0);
     expect((await fila(elaborado.claveDeCreacion))?.clase_de_uso).toBe("ELABORADO");
@@ -107,7 +118,12 @@ describe.skipIf(base === null)("alta rápida de un producto de la cocina", () =>
     for (let i = 0; i < RONDAS; i++) {
       expect(await darDeAltaRapidaElProducto(d, e.gerente, p)).toEqual({
         ok: true,
-        dato: { productoId: p.claveDeCreacion, yaExistia: true, controlado: true },
+        dato: {
+          productoId: p.claveDeCreacion,
+          yaExistia: true,
+          controlado: true,
+          sinControlar: false,
+        },
       });
     }
     expect(await productos()).toBe(productosAntes);
@@ -191,7 +207,7 @@ describe.skipIf(base === null)("alta rápida de un producto de la cocina", () =>
     ).toBe(0);
     expect(await darDeAltaRapidaElProducto(d, otra.gerente, pedido({ nombre }))).toMatchObject({
       ok: true,
-      dato: { yaExistia: false, controlado: true },
+      dato: { yaExistia: false, controlado: true, sinControlar: false },
     });
   });
 
@@ -203,7 +219,12 @@ describe.skipIf(base === null)("alta rápida de un producto de la cocina", () =>
     const p = pedido();
     expect(await darDeAltaRapidaElProducto(sinControl, e.gerente, p)).toEqual({
       ok: true,
-      dato: { productoId: p.claveDeCreacion, yaExistia: false, controlado: false },
+      dato: {
+        productoId: p.claveDeCreacion,
+        yaExistia: false,
+        controlado: false,
+        sinControlar: true,
+      },
     });
     expect((await fila(p.claveDeCreacion))?.clase_de_uso).toBe("MATERIA_PRIMA");
     expect(await articulos(p.claveDeCreacion)).toBe(0);
@@ -223,11 +244,210 @@ describe.skipIf(base === null)("alta rápida de un producto de la cocina", () =>
     expect(await fila(p.claveDeCreacion)).toBeDefined();
     expect(await darDeAltaRapidaElProducto(d, e.gerente, p)).toEqual({
       ok: true,
-      dato: { productoId: p.claveDeCreacion, yaExistia: true, controlado: true },
+      dato: {
+        productoId: p.claveDeCreacion,
+        yaExistia: true,
+        controlado: true,
+        sinControlar: false,
+      },
     });
     expect(await articulos(p.claveDeCreacion)).toBe(1);
     expect(
       await c.contar("select count(*) as n from producto where id = $1", [p.claveDeCreacion]),
     ).toBe(1);
+  });
+
+  describe("la carga rápida por filas (DEC-PRO-013)", () => {
+    const filas = (n: number, cambio: Record<string, unknown> = {}) =>
+      Array.from({ length: n }, () => pedido(cambio));
+    const nombres = (lista: readonly { claveDeCreacion: string }[]) =>
+      lista.map((f) => f.claveDeCreacion);
+    const productosDe = async (claves: readonly string[]) =>
+      c.contar("select count(*) as n from producto where id = any($1::uuid[])", [claves]);
+    const articulosDe = async (claves: readonly string[]) =>
+      c.contar(
+        "select count(*) as n from articulo_de_stock where producto_id = any($1::uuid[]) and activo",
+        [claves],
+      );
+
+    it("da de alta cada fila y la deja controlada si lleva stock; devuelve el resultado de cada una en el mismo orden", async () => {
+      const lista = [
+        pedido({ claseDeUso: "MATERIA_PRIMA" }),
+        pedido({ claseDeUso: "ELABORADO", unidadBaseId: "LITRO" }),
+        pedido({ claseDeUso: "REVENTA", unidadBaseId: "UNIDAD" }),
+      ];
+      const r = await darDeAltaRapidaLasFilas(d, e.gerente, lista);
+      expect(r).toEqual({
+        ok: true,
+        dato: [
+          {
+            ok: true,
+            dato: {
+              productoId: lista[0]?.claveDeCreacion,
+              yaExistia: false,
+              controlado: true,
+              sinControlar: false,
+            },
+          },
+          {
+            ok: true,
+            dato: {
+              productoId: lista[1]?.claveDeCreacion,
+              yaExistia: false,
+              controlado: false,
+              sinControlar: false,
+            },
+          },
+          {
+            ok: true,
+            dato: {
+              productoId: lista[2]?.claveDeCreacion,
+              yaExistia: false,
+              controlado: true,
+              sinControlar: false,
+            },
+          },
+        ],
+      });
+      expect(await productosDe(nombres(lista))).toBe(3);
+      expect(await articulosDe(nombres(lista))).toBe(2);
+    });
+
+    it("una fila con error queda con su error y las demás se guardan igual (nombre repetido, clase inválida, nombre vacío)", async () => {
+      const repetido = pedido({ nombre: "Azúcar" });
+      await darDeAltaRapidaElProducto(d, e.gerente, repetido);
+      const lista = [
+        pedido(),
+        pedido({ nombre: "Azúcar" }),
+        pedido({ claseDeUso: "VENDIBLE" }),
+        pedido({ nombre: " " }),
+        pedido(),
+      ];
+      const r = await darDeAltaRapidaLasFilas(d, e.gerente, lista);
+      expect(r.ok).toBe(true);
+      const dato = r.ok ? r.dato : [];
+      expect(dato.map((x) => x.ok)).toEqual([true, false, false, false, true]);
+      const codigoDe = (i: number) => {
+        const f = dato[i];
+        return f === undefined || f.ok ? null : f.error.codigo;
+      };
+      expect(codigoDe(2)).toBe(GENERICO);
+      expect(codigoDe(3)).toBe("CATALOGO_FALTA_EL_NOMBRE");
+      expect(await productosDe(nombres([lista[0]!, lista[4]!]))).toBe(2);
+      expect(await productosDe(nombres([lista[1]!, lista[2]!, lista[3]!]))).toBe(0);
+    });
+
+    it("IDEMPOTENCIA: guardar otra vez el mismo pedido no duplica nada ni audita de más; las filas ya creadas vuelven como «yaExistia»", async () => {
+      const lista = filas(4);
+      await darDeAltaRapidaLasFilas(d, e.gerente, lista);
+      const auditoriasAntes = await auditorias();
+      for (let i = 0; i < RONDAS; i++) {
+        const r = await darDeAltaRapidaLasFilas(d, e.gerente, lista);
+        expect(r.ok && r.dato.every((x) => x.ok && x.dato.yaExistia && x.dato.controlado)).toBe(
+          true,
+        );
+      }
+      expect(await productosDe(nombres(lista))).toBe(4);
+      expect(await articulosDe(nombres(lista))).toBe(4);
+      expect(await auditorias()).toBe(auditoriasAntes);
+    });
+
+    it("reintentar un pedido donde unas filas fallaron guarda solo las que faltan (las buenas no se duplican)", async () => {
+      const buenas = filas(2);
+      const mala = pedido({ claseDeUso: "OTRA" });
+      const primera = await darDeAltaRapidaLasFilas(d, e.gerente, [...buenas, mala]);
+      expect(primera.ok && primera.dato.map((x) => x.ok)).toEqual([true, true, false]);
+      const arreglada = { ...mala, claseDeUso: "MATERIA_PRIMA" };
+      const segunda = await darDeAltaRapidaLasFilas(d, e.gerente, [...buenas, arreglada]);
+      expect(segunda.ok && segunda.dato.map((x) => x.ok && x.dato.yaExistia)).toEqual([
+        true,
+        true,
+        false,
+      ]);
+      expect(await productosDe(nombres([...buenas, arreglada]))).toBe(3);
+    });
+
+    it("CONCURRENCIA: el mismo pedido guardado a la vez desde dos pestañas deja un solo producto y un solo artículo por fila", async () => {
+      for (let ronda = 0; ronda < RONDAS; ronda++) {
+        const lista = filas(3);
+        const rs = await Promise.all([
+          darDeAltaRapidaLasFilas(d, e.gerente, lista),
+          darDeAltaRapidaLasFilas(d, e.administrador, lista),
+        ]);
+        expect(rs.every((r) => r.ok)).toBe(true);
+        expect(await productosDe(nombres(lista))).toBe(3);
+        expect(await articulosDe(nombres(lista))).toBe(3);
+      }
+    });
+
+    it("CONCURRENCIA: dos cargas distintas con el mismo nombre dejan un solo producto de ese nombre", async () => {
+      for (let ronda = 0; ronda < RONDAS; ronda++) {
+        const nombre = nombreAlAzarDeProducto();
+        const rs = await Promise.all([
+          darDeAltaRapidaLasFilas(d, e.gerente, [pedido({ nombre })]),
+          darDeAltaRapidaLasFilas(d, e.gerente, [pedido({ nombre })]),
+        ]);
+        const resultados = rs.flatMap((r) => (r.ok ? r.dato : []));
+        expect(resultados.filter((x) => x.ok)).toHaveLength(1);
+        expect(
+          await c.contar(
+            "select count(*) as n from producto where empresa_id = $1 and nombre = $2",
+            [e.empresa, nombre],
+          ),
+        ).toBe(1);
+      }
+    });
+
+    it("el mismo nombre dos veces en un mismo pedido: la primera se guarda y la segunda sale con el rechazo", async () => {
+      const nombre = nombreAlAzarDeProducto();
+      const lista = [pedido({ nombre }), pedido({ nombre })];
+      const r = await darDeAltaRapidaLasFilas(d, e.gerente, lista);
+      expect(r.ok && r.dato.map((x) => x.ok)).toEqual([true, false]);
+      expect(await productosDe(nombres(lista))).toBe(1);
+    });
+
+    it("sin permiso de crear (operador) ninguna fila escribe y cada una sale con el motivo del guard", async () => {
+      const lista = filas(2);
+      const r = await darDeAltaRapidaLasFilas(d, e.operador, lista);
+      expect(r.ok && r.dato.map((x) => (x.ok ? null : x.error.codigo))).toEqual([
+        "SIN_PERMISO",
+        "SIN_PERMISO",
+      ]);
+      expect(await productosDe(nombres(lista))).toBe(0);
+    });
+
+    it("sin permiso de controlar las filas se crean igual y dicen que no quedaron controladas", async () => {
+      const sinControl: DependenciasDeAltaRapidaWeb = {
+        ...d,
+        casosDeUsoDeStock: () => ({ controlarArticulo: () => Promise.resolve(err("SIN_PERMISO")) }),
+      };
+      const lista = filas(2);
+      const r = await darDeAltaRapidaLasFilas(sinControl, e.gerente, lista);
+      expect(r.ok && r.dato.every((x) => x.ok && !x.dato.controlado && x.dato.sinControlar)).toBe(
+        true,
+      );
+      expect(await productosDe(nombres(lista))).toBe(2);
+      expect(await articulosDe(nombres(lista))).toBe(0);
+    });
+
+    it("AISLAMIENTO: lo cargado en una empresa no aparece en la otra, que puede usar los mismos nombres", async () => {
+      const otra = await c.escenario();
+      const lista = filas(2);
+      await darDeAltaRapidaLasFilas(d, e.gerente, lista);
+      const iguales = lista.map((f) => ({ ...f, claveDeCreacion: nuevoId() }));
+      expect(await productos(otra.empresa)).toBe(0);
+      const r = await darDeAltaRapidaLasFilas(d, otra.gerente, iguales);
+      expect(r.ok && r.dato.every((x) => x.ok)).toBe(true);
+      expect(await productos(otra.empresa)).toBe(2);
+    });
+
+    it("un pedido que no es una lista, vacío o con más filas que el tope sale como el genérico sin escribir nada", async () => {
+      const antes = await productos();
+      for (const crudo of [undefined, "x", {}, [], filas(101)]) {
+        const r = await darDeAltaRapidaLasFilas(d, e.gerente, crudo);
+        expect(r.ok ? null : r.error.codigo).toBe(GENERICO);
+      }
+      expect(await productos()).toBe(antes);
+    });
   });
 });

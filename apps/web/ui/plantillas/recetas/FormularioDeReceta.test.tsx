@@ -261,9 +261,10 @@ describe("FormularioDeReceta, la hoja de elegir", () => {
 
 describe("FormularioDeReceta, «Nuevo producto» dentro de la hoja (DEC-PRO-011)", () => {
   const NUEVO = "7c6ad18f-93a4-4fc6-81e2-6d7e8f90a1b2";
-  const creado = (controlado: boolean, yaExistia = false): ResultadoDeCrearProducto => ({
+  /** Lo que devuelve el servidor: `controlado` y, si la clase lleva stock y no quedó controlada, `sinControlar`. */
+  const creado = (controlado: boolean, sinControlar = false): ResultadoDeCrearProducto => ({
     error: null,
-    producto: { productoId: NUEVO, yaExistia, controlado },
+    producto: { productoId: NUEVO, yaExistia: false, controlado, sinControlar },
   });
   const conCrear = (crear: (datos: FormData) => Promise<ResultadoDeCrearProducto>) => (
     <FormularioDeReceta
@@ -356,7 +357,7 @@ describe("FormularioDeReceta, «Nuevo producto» dentro de la hoja (DEC-PRO-011)
   });
 
   it("un elaborado entra a la receta aunque no quede «controlado»; una materia prima que no quedó controlando stock NO entra y se avisa", async () => {
-    const elaborado = await render(conCrear(() => Promise.resolve(creado(false))));
+    const elaborado = await render(conCrear(() => Promise.resolve(creado(false, false))));
     await abrirNuevo();
     await userEvent.selectOptions(
       dialogo().getByLabelText("¿Qué es?", { exact: true }),
@@ -369,7 +370,7 @@ describe("FormularioDeReceta, «Nuevo producto» dentro de la hoja (DEC-PRO-011)
     expect(document.body.textContent).not.toContain("Se creó sin controlar el stock");
     await elaborado.unmount();
 
-    await render(conCrear(() => Promise.resolve(creado(false))));
+    await render(conCrear(() => Promise.resolve(creado(false, true))));
     await abrirNuevo();
     await userEvent.fill(dialogo().getByLabelText("Nombre", { exact: true }), "Harina 000");
     await userEvent.click(dialogo().getByRole("button", { name: "Guardar", exact: true }));

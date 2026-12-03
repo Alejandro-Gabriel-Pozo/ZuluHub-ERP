@@ -1,11 +1,14 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import type { ErrorPublico } from "../../../src/capacidades/experiencia/respuesta";
 import {
   darDeAltaRapidaElProducto,
+  darDeAltaRapidaLasFilas,
   type DependenciasDeAltaRapidaWeb,
   type ResultadoDeAltaRapida,
 } from "../../../src/composicion/alta-rapida-de-producto-web";
+import { RUTA_DE_PRODUCTOS } from "../ui/plantillas/catalogo/filtros-de-productos";
 import { RUTA_DE_RECETAS } from "../ui/plantillas/recetas/filtros-de-recetas";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
@@ -46,4 +49,28 @@ export async function darDeAltaRapidaDeUnProducto(
   // La pantalla de la receta vuelve a leer lo que se ofrece (con la unidad que el servidor fija para el producto nuevo) en la misma respuesta de la acción.
   revalidatePath(RUTA_DE_RECETAS, "layout");
   return { error: null, producto: respuesta.dato };
+}
+
+/** Lo que devuelve la carga rápida cuando no terminó del todo: el resultado de cada fila, en el orden en que llegaron (el error ya traducido o lo que quedó), o un error del pedido entero. */
+export type ResultadoDeLaCargaRapida = Readonly<
+  { error: ErrorPublico } | { error: null; filas: readonly ResultadoDeLaAltaRapida[] }
+>;
+
+/**
+ * La carga rápida de productos (DEC-PRO-013): da de alta cada fila con la misma alta rápida de siempre y devuelve el resultado de cada una. Si TODAS quedaron bien (y ninguna falta controlar), el
+ * servidor lleva a la lista de productos; si no, la pantalla se queda con las filas que fallaron y su error. Cada fila lleva su clave de creación: repetir el envío no duplica.
+ */
+export async function darDeAltaRapidaDeLasFilas(filas: unknown): Promise<ResultadoDeLaCargaRapida> {
+  const respuesta = await conLaEmpresa((contexto) =>
+    darDeAltaRapidaLasFilas(dependencias, contexto, filas),
+  );
+  if (!respuesta.ok) return { error: respuesta.error };
+  revalidatePath(RUTA_DE_PRODUCTOS);
+  revalidatePath(RUTA_DE_RECETAS, "layout");
+  const delServidor = respuesta.dato.map((f): ResultadoDeLaAltaRapida =>
+    f.ok ? { error: null, producto: f.dato } : { error: f.error },
+  );
+  const terminoBien = delServidor.every((f) => f.error === null && !f.producto.sinControlar);
+  if (terminoBien) redirect(RUTA_DE_PRODUCTOS);
+  return { error: null, filas: delServidor };
 }
