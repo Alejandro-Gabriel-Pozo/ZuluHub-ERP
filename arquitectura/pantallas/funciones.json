@@ -766,6 +766,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/[id]/cambiar-comprobante"
     },
+    "compras.cotizarGasto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/gastos/nuevo"
+    },
     "compras.crearOrden": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/ordenes/nueva"
@@ -816,6 +820,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/facturas"
     },
+    "compras.fichaDeGasto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/gastos/[id]"
+    },
     "compras.fichaDeRecepcionSeparada": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/recepciones"
@@ -843,6 +851,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/facturas"
     },
+    "compras.listarGastos": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/gastos"
+    },
     "compras.listarNotasDeCredito": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/notas"
@@ -865,6 +877,10 @@
     "compras.listarRubrosDeGasto": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/rubros-de-gasto"
+    },
+    "compras.listarRubrosParaGasto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/gastos/nuevo"
     },
     "compras.motivosDeDevolucion": {
       "estado": "CON_PANTALLA",
@@ -961,6 +977,10 @@
     "compras.registrarFactura": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/facturas"
+    },
+    "compras.registrarGasto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/gastos/nuevo"
     },
     "compras.registrarNotaDeCredito": {
       "estado": "CON_PANTALLA",

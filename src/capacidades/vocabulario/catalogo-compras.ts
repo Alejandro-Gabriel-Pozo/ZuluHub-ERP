@@ -394,7 +394,6 @@ export const TEXTOS_DE_COMPRAS = {
     ],
     fuente: { decision: "DEC-0891" },
   },
-  // La exportación a Excel (25/11/2026): su archivo propio para no pasar el tope de líneas.
   ...TEXTOS_DE_EXPORTACION_DE_COMPRAS,
   ...TEXTOS_DE_RUBROS_DE_GASTO,
 } as const;

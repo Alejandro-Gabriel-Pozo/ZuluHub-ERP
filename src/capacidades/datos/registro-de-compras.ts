@@ -1,4 +1,5 @@
 import { DEL_REEMPLAZO as R } from "./del-reemplazo-de-compras";
+import { DEL_GASTO, PANTALLA_DE_NUEVO_GASTO, REGISTRAR_UN_GASTO } from "./del-gasto-de-compras";
 import type { DefinicionDeDato, Proposito } from "./tipos-de-datos";
 
 /**
@@ -204,9 +205,12 @@ export const DATOS_DE_COMPRAS = {
       DE_FACTURAS(
         "Proveedor de la factura de la empresa, elegido buscando por nombre entre los proveedores del directorio.",
       ),
+      DEL_GASTO(
+        "Proveedor del gasto, elegido buscando por nombre entre los proveedores del directorio (o agregado en el momento).",
+      ),
     ],
-    consumidores: [PANTALLA_DE_NUEVA_COMPRA, PANTALLA_DE_CARGAR_FACTURA],
-    ponerPor: [...REGISTRAR_COMPRA, ...CARGAR_FACTURA],
+    consumidores: [PANTALLA_DE_NUEVA_COMPRA, PANTALLA_DE_CARGAR_FACTURA, PANTALLA_DE_NUEVO_GASTO],
+    ponerPor: [...REGISTRAR_COMPRA, ...CARGAR_FACTURA, ...REGISTRAR_UN_GASTO],
     requiere: REQUIERE_COMPRAS,
   },
   "deposito-de-compra": {

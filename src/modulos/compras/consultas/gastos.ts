@@ -6,14 +6,36 @@ import {
   type GastoDeLista,
 } from "../casos-de-uso/lectura-de-gastos";
 import type { PaginaDe } from "../casos-de-uso/lectura-separada";
+import {
+  cotizarFacturaDentro,
+  type EntradaDeCotizarFactura,
+  type FacturaCotizada,
+} from "../casos-de-uso/lectura-para-comprar";
+import type { ErrorDeCompras } from "../casos-de-uso/errores";
+import type { Resultado } from "../../../primitivas/resultado/resultado";
 import { esUuid } from "../persistencia/filas";
 import { err } from "../../../primitivas/resultado/resultado";
 import { type Lector, type RDeConsulta } from "./comun";
 
 export type { EntradaDeListarGastos, FichaDeGasto, GastoDeLista };
 
+type RError = Extract<Awaited<ReturnType<Lector>>, { ok: false }>["error"];
+
 export function armarConsultasDeGastos(leer: Lector) {
   return {
+    /**
+     * Las cuentas del gasto ANTES de guardarlo: la misma función del dominio que el alta (`calcularComprobante`) con cada renglón como una línea de cantidad 1; sin escribir. Acción `gastos.registrar`, la de
+     * registrar el gasto. Ver `cotizarFacturaDentro`.
+     */
+    async cotizarGasto(
+      contexto: Parameters<Lector>[0],
+      entrada: EntradaDeCotizarFactura,
+    ): Promise<Resultado<FacturaCotizada, ErrorDeCompras | RError>> {
+      const r = await leer(contexto, ["gastos.registrar"], () =>
+        Promise.resolve(cotizarFacturaDentro(entrada)),
+      );
+      return r.ok ? r.valor : r;
+    },
     /**
      * Los gastos de la empresa con su estado («A pagar» o «Anulado»), del más nuevo al más viejo, paginados por cursor (guard `gastos.ver`; hasta GS-3, solo con alcance sobre TODAS las sucursales). Con `conImportes`
      * exige además `costos.ver`: sin ella la lista sale sin importes.

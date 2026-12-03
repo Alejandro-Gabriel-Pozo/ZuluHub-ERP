@@ -19,6 +19,8 @@ export const CLAVES_DE_ERRORES_DE_COMPRAS = {
   COMPRAS_NOTA_CON_PAGO: "compras.error.nota_con_pago",
   // Rubros de gasto (GS-1, DEC-COM-026): el nombre ya está en uso.
   COMPRAS_RUBRO_YA_EXISTE: "compras.rubro.ya_existe",
+  // Gastos (GS-2, DEC-COM-029): la imputación por sucursal no suma 100.
+  COMPRAS_GASTO_IMPUTACION_INVALIDA: "compras.gasto.suma_de_porcentajes",
   COMPRAS_ACCION_NO_PERMITIDA: "compras.error.sin_permiso",
 } as const satisfies Record<string, ClaveDeTexto>;
 

@@ -10,6 +10,13 @@ export const RUTA_DE_COMPRAS = "/compras";
 export const RUTA_DEL_NIVEL_DE_COMPRAS = `${RUTA_DE_COMPRAS}/nivel`;
 /** «Rubros de gasto» (Compras GS-1): la lista, el alta y desactivar, en una sola pantalla. */
 export const RUTA_DE_RUBROS_DE_GASTO = `${RUTA_DE_COMPRAS}/rubros-de-gasto`;
+export const RUTA_DE_GASTOS = `${RUTA_DE_COMPRAS}/gastos`;
+export const RUTA_DE_NUEVO_GASTO = `${RUTA_DE_GASTOS}/nuevo`;
+export const rutaDelGasto = (comprobanteId: string): string =>
+  `${RUTA_DE_GASTOS}/${encodeURIComponent(comprobanteId)}`;
+/** La lista de gastos; con cursor, la página que sigue (lo único que la dirección aporta). */
+export const direccionDeLaListaDeGastos = (despues: string | null): string =>
+  direccionConCursor(RUTA_DE_GASTOS, despues);
 /** «Nueva compra» (Compras PR 6b). */
 export const RUTA_DE_NUEVA_COMPRA = `${RUTA_DE_COMPRAS}/nueva`;
 

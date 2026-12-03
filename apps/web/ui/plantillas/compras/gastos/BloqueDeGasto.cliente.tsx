@@ -1,0 +1,275 @@
+"use client";
+
+import { REGLA_DE_PORCENTAJE_DE_LA_PARTE } from "../../../../../../src/capacidades/experiencia/reglas-de-cantidad";
+import { Boton } from "../../../componentes/Boton.cliente";
+import { Campo } from "../../../componentes/Campo";
+import { CampoDeDocumento } from "../../../componentes/CampoDeDocumento";
+import { CampoImporte } from "../../../componentes/CampoImporte";
+import { CampoNumero } from "../../../componentes/CampoNumero";
+import { Selector } from "../../../componentes/Selector";
+import { formatearImporte } from "../../../patrones/formato-fiscal";
+import { Texto } from "../../../primitivas/Texto";
+import {
+  ALICUOTAS_PARA_ELEGIR,
+  TIPOS_DE_FACTURA,
+  discriminaIva,
+  type FacturaCotizada,
+} from "../nueva/modelo-de-factura";
+import type { TextosDeNuevaCompra } from "../nueva/textos-de-nueva-compra";
+import {
+  SIN_SUCURSAL,
+  conRenglon,
+  idSiguienteDeRenglon,
+  renglonDeGastoNuevo,
+  type GastoEscrito,
+} from "./modelo-de-nuevo-gasto";
+import type { TextosDeGastos } from "./textos-de-gastos";
+import estilos from "../nueva/NuevaCompra.module.css";
+
+export type RubroParaElegir = Readonly<{ id: string; nombre: string }>;
+export type SucursalParaElegir = Readonly<{ id: string; nombre: string }>;
+
+export type PropsDeBloqueDeGasto = Readonly<{
+  gasto: GastoEscrito;
+  alCambiar: (gasto: GastoEscrito) => void;
+  rubros: readonly RubroParaElegir[];
+  sucursales: readonly SucursalParaElegir[];
+  /** Las cuentas que hizo el servidor con lo escrito (`cotizarGasto`); `null` mientras falta algo. La pantalla no suma ni redondea. */
+  cuentas: FacturaCotizada | null;
+  /** El proveedor elegido todavía no tiene CUIT: el primer gasto lo pide acá y queda guardado en su ficha. */
+  pideCuit: boolean;
+  textos: TextosDeNuevaCompra;
+  deGastos: TextosDeGastos;
+  deshabilitado: boolean;
+}>;
+
+/**
+ * La factura del gasto de «Nuevo gasto» (Compras GS-2): el comprobante (tipo, punto de venta, número, fecha, vencimiento y período), un renglón por rubro con su neto y su IVA (una factura A; una B o C no discrimina),
+ * las percepciones, el total según la factura y el reparto entre sucursales por porcentaje (una fila por sucursal y «sin sucursal»). Lo que muestra de importes lo calcula el SERVIDOR (`cotizarGasto`, la misma cuenta
+ * del alta): la pantalla no suma nada, ni siquiera los porcentajes (que sumen 100 lo decide el servidor). Un total que no coincide avisa y deja guardar «tal como vino». Mostrar no es autorizar: el servidor decide.
+ */
+export function BloqueDeGasto({
+  gasto,
+  alCambiar,
+  rubros,
+  sucursales,
+  cuentas,
+  pideCuit,
+  textos,
+  deGastos,
+  deshabilitado,
+}: PropsDeBloqueDeGasto) {
+  const cambiar = (cambios: Partial<GastoEscrito>) => {
+    alCambiar({ ...gasto, ...cambios });
+  };
+  const discrimina = discriminaIva(gasto.tipo);
+  const repartir = (clave: string, porcentaje: string) => {
+    cambiar({ porcentajes: { ...gasto.porcentajes, [clave]: porcentaje } });
+  };
+  return (
+    <>
+      <fieldset className={estilos["remito"]} disabled={deshabilitado}>
+        <legend>{textos.comprobante}</legend>
+        <Selector
+          dato="tipo-de-comprobante-de-compra"
+          etiqueta={textos.tipo}
+          valor={gasto.tipo}
+          alCambiar={(tipo) => {
+            cambiar({ tipo });
+          }}
+          textoDeElegir={textos.sinElegir}
+          opciones={TIPOS_DE_FACTURA.map((t) => ({
+            valor: t,
+            etiqueta: textos.tiposDeFactura[t] ?? t,
+          }))}
+        />
+        <div className={estilos["fila"]}>
+          <Campo
+            dato="punto-de-venta-de-factura"
+            etiqueta={textos.puntoDeVenta}
+            inputMode="numeric"
+            autoComplete="off"
+            valor={gasto.puntoDeVenta}
+            alCambiar={(puntoDeVenta) => {
+              cambiar({ puntoDeVenta });
+            }}
+          />
+          <Campo
+            dato="numero-de-factura"
+            etiqueta={textos.numero}
+            inputMode="numeric"
+            autoComplete="off"
+            valor={gasto.numero}
+            alCambiar={(numero) => {
+              cambiar({ numero });
+            }}
+          />
+        </div>
+        <Campo
+          dato="fecha-de-factura"
+          etiqueta={textos.fechaDeLaFactura}
+          tipo="date"
+          valor={gasto.fecha}
+          alCambiar={(fecha) => {
+            cambiar({ fecha });
+          }}
+        />
+        <Campo
+          dato="vencimiento-de-pago"
+          etiqueta={textos.vencimientoDePago}
+          tipo="date"
+          valor={gasto.vencimientoDePago}
+          alCambiar={(vencimientoDePago) => {
+            cambiar({ vencimientoDePago });
+          }}
+        />
+        <Campo
+          dato="periodo-del-gasto"
+          etiqueta={deGastos.periodo}
+          tipo="date"
+          valor={gasto.periodo}
+          alCambiar={(periodo) => {
+            cambiar({ periodo });
+          }}
+        />
+        {pideCuit ? (
+          <CampoDeDocumento
+            dato="cuit-de-proveedor-nuevo"
+            etiqueta={textos.cuit}
+            tipo="CUIT"
+            valor={gasto.cuit}
+            alCambiar={(cuit) => {
+              cambiar({ cuit });
+            }}
+          />
+        ) : null}
+        {gasto.renglones.map((r, i) => (
+          <section
+            key={r.id}
+            className={estilos["tarjeta"]}
+            aria-label={`${textos.comprobante}: ${deGastos.rubro} ${String(i + 1)}`}
+          >
+            <Selector
+              dato="rubro-del-renglon-de-gasto"
+              etiqueta={deGastos.rubro}
+              nombreAccesible={`${deGastos.rubro} ${String(i + 1)}`}
+              valor={r.rubroId}
+              alCambiar={(rubroId) => {
+                alCambiar(conRenglon(gasto, r.id, { rubroId }));
+              }}
+              textoDeElegir={textos.sinElegir}
+              opciones={rubros.map((rubro) => ({ valor: rubro.id, etiqueta: rubro.nombre }))}
+            />
+            <CampoImporte
+              dato="neto-del-renglon-de-gasto"
+              etiqueta={textos.netoDeLaLinea}
+              valor={r.neto}
+              alCambiar={(neto) => {
+                alCambiar(conRenglon(gasto, r.id, { neto }));
+              }}
+            />
+            {discrimina ? (
+              <Selector
+                dato="alicuota-de-linea"
+                etiqueta={textos.iva}
+                nombreAccesible={`${textos.iva} ${String(i + 1)}`}
+                valor={r.alicuota}
+                alCambiar={(alicuota) => {
+                  alCambiar(conRenglon(gasto, r.id, { alicuota }));
+                }}
+                opciones={ALICUOTAS_PARA_ELEGIR.map((a) => ({
+                  valor: a,
+                  etiqueta: textos.alicuotas[a] ?? a,
+                }))}
+              />
+            ) : gasto.tipo === "" ? null : (
+              <Texto>{textos.sinIvaDiscriminado}</Texto>
+            )}
+            {cuentas?.lineas[i] === undefined ? null : (
+              <p className={estilos["suave"]}>
+                {textos.netoDeLaLinea}: {formatearImporte(cuentas.lineas[i].netoDeLinea)}
+              </p>
+            )}
+            {gasto.renglones.length > 1 ? (
+              <Boton
+                ancho="completo"
+                variante="secundaria"
+                deshabilitado={deshabilitado}
+                alTocar={() => {
+                  alCambiar({ ...gasto, renglones: gasto.renglones.filter((x) => x.id !== r.id) });
+                }}
+              >
+                {`${textos.quitar} ${deGastos.rubro} ${String(i + 1)}`}
+              </Boton>
+            ) : null}
+          </section>
+        ))}
+        <Boton
+          ancho="completo"
+          variante="secundaria"
+          deshabilitado={deshabilitado}
+          alTocar={() => {
+            alCambiar({
+              ...gasto,
+              renglones: [
+                ...gasto.renglones,
+                renglonDeGastoNuevo(idSiguienteDeRenglon(gasto.renglones)),
+              ],
+            });
+          }}
+        >
+          {deGastos.agregarRubro}
+        </Boton>
+        <CampoImporte
+          dato="percepciones"
+          etiqueta={textos.percepciones}
+          valor={gasto.percepciones}
+          alCambiar={(percepciones) => {
+            cambiar({ percepciones });
+          }}
+        />
+        {cuentas === null ? null : (
+          <p className={estilos["total"]}>
+            <span>{textos.totalCalculado}</span>{" "}
+            <span className={estilos["importe"]}>{formatearImporte(cuentas.totalCalculado)}</span>
+          </p>
+        )}
+        <CampoImporte
+          dato="total-segun-la-factura"
+          etiqueta={textos.totalSegunLaFactura}
+          valor={gasto.totalSegunFactura}
+          alCambiar={(totalSegunFactura) => {
+            cambiar({ totalSegunFactura });
+          }}
+        />
+        {cuentas === null ? null : (
+          <Texto>{cuentas.totalCoincide ? textos.totalCoincide : textos.totalNoCoincide}</Texto>
+        )}
+      </fieldset>
+      <fieldset className={estilos["remito"]} disabled={deshabilitado}>
+        <legend>{deGastos.porcentaje}</legend>
+        {sucursales.map((s) => (
+          <CampoNumero
+            key={s.id}
+            dato="porcentaje-de-la-imputacion"
+            etiqueta={s.nombre}
+            valor={gasto.porcentajes[s.id] ?? ""}
+            alCambiar={(porcentaje) => {
+              repartir(s.id, porcentaje);
+            }}
+            regla={REGLA_DE_PORCENTAJE_DE_LA_PARTE}
+          />
+        ))}
+        <CampoNumero
+          dato="porcentaje-de-la-imputacion"
+          etiqueta={deGastos.sinSucursal}
+          valor={gasto.porcentajes[SIN_SUCURSAL] ?? ""}
+          alCambiar={(porcentaje) => {
+            repartir(SIN_SUCURSAL, porcentaje);
+          }}
+          regla={REGLA_DE_PORCENTAJE_DE_LA_PARTE}
+        />
+      </fieldset>
+    </>
+  );
+}

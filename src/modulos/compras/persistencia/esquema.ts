@@ -1,4 +1,5 @@
 import type { ColumnType, Generated } from "kysely";
+import type { EsquemaDeGastos } from "./esquema-de-gastos";
 import type { EsquemaDePagosYDevoluciones } from "./esquema-de-pagos";
 
 /** Una columna que fija la base: se lee, no se escribe. */
@@ -24,19 +25,6 @@ export type ComprasDb = {
   configuracion_de_compras: {
     empresa_id: string;
     nivel: Generated<string>;
-    version: Generated<number>;
-  };
-  /** Los rubros de gasto (0129): la aplicación escribe el alta y desactiva; la base fija las fechas y la versión. */
-  rubro_de_gasto: {
-    id: string;
-    empresa_id: string;
-    nombre: SoloAlInsertar<string>;
-    nombre_clave: SoloAlInsertar<string>;
-    codigo_contable: SoloAlInsertar<string | null>;
-    activo: Generated<boolean>;
-    creado_por: SoloAlInsertar<string>;
-    creado_en: DeLaBase<Date>;
-    actualizado_en: DeLaBase<Date>;
     version: Generated<number>;
   };
   ficha_de_compra_del_proveedor: {
@@ -222,15 +210,6 @@ export type ComprasDb = {
     concepto_id: string | null;
     registrado_en: DeLaBase<Date>;
   };
-  /** GS-1 (0129): la imputación de un gasto por sucursal (`sucursal_id` nulo = «sin sucursal»); solo inserción, los porcentajes suman 100,00 (la base lo exige al confirmar). */
-  imputacion_de_comprobante: {
-    empresa_id: string;
-    comprobante_id: string;
-    numero: number;
-    sucursal_id: string | null;
-    porcentaje: string;
-    registrado_en: DeLaBase<Date>;
-  };
   importe_por_alicuota: {
     empresa_id: string;
     comprobante_id: string;
@@ -410,4 +389,5 @@ export type ComprasDb = {
     registrado_en: DeLaBase<Date>;
     version: Generated<number>;
   };
-} & EsquemaDePagosYDevoluciones;
+} & EsquemaDePagosYDevoluciones &
+  EsquemaDeGastos;

@@ -21,7 +21,7 @@ import { repartoDelGasto, type ConceptoDelGasto, type ImputacionPedida } from ".
  * sucursales. La factura de un gasto es la misma de Compras (`leerFactura`, `calcularComprobante`: una regla, un lugar): cada renglón es un RUBRO con su neto y su alícuota, que viaja como una línea de cantidad 1
  * (`cantidadFacturada` = «1», `precioNeto` = el neto), así el IVA y los totales salen de la misma cuenta que una factura de mercadería. Sin reloj ni azar.
  *
- * SUPUESTO: la descripción congelada del renglón es el nombre del rubro (no hay un campo de texto libre: ningún texto aprobado lo rotula). Costo de revertir: bajo (columna `descripcion` ya existente).
+ * SUPUESTO (DEC-COM-031): la descripción congelada del renglón es el nombre del rubro (no hay un campo de texto libre: ningún texto aprobado lo rotula). Costo de revertir: bajo (columna `descripcion` ya existente).
  */
 
 /** Las líneas de una factura de gasto: lo mismo que `MAXIMO_DE_LINEAS_DE_UNA_FACTURA` de la factura (el tope lo aplica `leerFactura`). */

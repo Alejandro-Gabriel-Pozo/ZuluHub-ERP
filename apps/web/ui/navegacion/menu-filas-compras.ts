@@ -6,6 +6,7 @@ import {
   RUTA_DE_NOTAS,
   RUTA_DE_ORDENES,
   RUTA_DE_RECEPCIONES,
+  RUTA_DE_GASTOS,
   RUTA_DE_RUBROS_DE_GASTO,
   RUTA_DEL_NIVEL_DE_COMPRAS,
 } from "../plantillas/compras/rutas-de-compras";
@@ -54,6 +55,19 @@ export const FILAS_DE_COMPRAS = [
     perilla: null,
     href: RUTA_DE_RUBROS_DE_GASTO,
     etiqueta: "compras.rubro.titulo",
+    departamento: null,
+  },
+  // «Gastos» (Compras GS-2): la lista de gastos y «Nuevo gasto». Módulo `compras` y la acción de su lectura (`gastos.ver`, gerente y administrador; el operador no la ve); nace cerrada: sin la acción no se ofrece.
+  {
+    tipo: "pantalla",
+    clave: "gastos",
+    area: "compras",
+    grupo: "compras",
+    modulo: "compras",
+    accion: "gastos.ver",
+    perilla: null,
+    href: RUTA_DE_GASTOS,
+    etiqueta: "compras.gasto.titulo_lista",
     departamento: null,
   },
   // «Recepciones» (Compras 4, recepción separada): la lista de recepciones de la sucursal. Módulo `compras` y la acción de su lectura (`recepciones.ver`, los tres roles); la perilla `recepcion_separada` es del plan de la

@@ -59,6 +59,7 @@ export {
 } from "./dominio/niveles";
 export type { NivelDeComprasVigente } from "./consultas/nivel";
 export type { RubroDeGasto } from "./persistencia/repositorio-de-rubros-de-gasto";
+export type { EstadoDeGasto } from "./casos-de-uso/lectura-de-gastos";
 export {
   FORMA_DEL_CURSOR as FORMA_DEL_CURSOR_DE_COMPRAS,
   type CompraDeLista,

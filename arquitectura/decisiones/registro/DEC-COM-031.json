@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-031",
+  "fecha": "2026-12-03",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Un gasto lleva el nombre del rubro como descripción, se factura por uno, su período es el mes de la fecha del comprobante y avisa sin bloquear si hay otro del mismo proveedor y total a 7 días o menos.",
+  "que_cambia": "Sin campo de descripción libre ni de cantidad en la pantalla. Revertir: la descripción y la unidad se guardan en columnas ya existentes (costo bajo).",
+  "donde": "brief PR-GS-2 (§2.1 a §2.6) y diseño §2.7 (aviso de repetido, A36 de la auditoría de motor 2); src/modulos/compras/casos-de-uso/registrar-gasto.ts"
+}

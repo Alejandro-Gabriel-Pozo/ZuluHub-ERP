@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-029",
+  "fecha": "2026-12-03",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Dos textos fuera del inventario: «Agregar rubro» (otro renglón del gasto) y «Los porcentajes tienen que sumar 100» (por qué no se guarda un reparto que no suma 100).",
+  "que_cambia": "Sin «Agregar rubro» el gasto lleva un solo rubro en la pantalla; sin el segundo texto, el error de la imputación sale con el genérico. Revertir: quitar las dos claves de textos-de-gastos.ts y el código de respuesta COMPRAS_GASTO_IMPUTACION_INVALIDA.",
+  "donde": "plantilla enviada al orquestador el 03/12/2026 durante GS-2; pendiente de su respuesta (si toca dinero, la decide el dueño)"
+}

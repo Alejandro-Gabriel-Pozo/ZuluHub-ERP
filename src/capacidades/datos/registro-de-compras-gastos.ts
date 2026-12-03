@@ -1,0 +1,59 @@
+import { DEL_GASTO, NUEVO_GASTO, REGISTRAR_UN_GASTO } from "./del-gasto-de-compras";
+import type { DefinicionDeDato } from "./tipos-de-datos";
+
+/**
+ * Los datos de «Nuevo gasto» (Compras GS-2) del registro de datos (ver `registro.ts`), en su propio archivo (una línea en el registro por módulo): el rubro, el neto, el período y el porcentaje de la imputación
+ * por sucursal. Los datos de la factura que ya existen (tipo, punto de venta, número, fecha, vencimiento, percepciones, total según la factura, CUIT y alícuota) los pide también el bloque del gasto: cada uno suma
+ * su propósito y sus consumidores en su archivo (`registro-de-compras-factura-y-pago.ts`) con las constantes de `del-gasto-de-compras.ts`. Lo pone gerente o administrador (`gastos.registrar`). Cada regla vive UNA vez en su primitiva o
+ * en el dominio; la pantalla manda lo escrito y el servidor decide.
+ */
+
+const REQUIERE_COMPRAS = { modulo: "compras", estadoDeEmpresa: ["ACTIVE"] } as const;
+
+export const DATOS_DE_COMPRAS_GASTOS = {
+  "rubro-del-renglon-de-gasto": {
+    // Sin primitiva propia: es la elección de UN rubro activo entre los de la empresa; el servidor vuelve a validar que exista, sea de la empresa y esté activo.
+    ficha: "src/primitivas/texto/nombre-de-rubro-de-gasto.ts",
+    propositos: [
+      DEL_GASTO(
+        "Rubro con el que se imputa cada renglón de un gasto, elegido entre los rubros activos de la empresa.",
+      ),
+    ],
+    consumidores: [NUEVO_GASTO],
+    ponerPor: REGISTRAR_UN_GASTO,
+    requiere: REQUIERE_COMPRAS,
+  },
+  "neto-del-renglon-de-gasto": {
+    ficha: "src/modulos/compras/dominio/decimal.ts",
+    propositos: [
+      DEL_GASTO(
+        "Neto de cada renglón de un gasto, sin IVA, en pesos; el IVA y los totales los calcula el servidor con la alícuota elegida.",
+      ),
+    ],
+    consumidores: [NUEVO_GASTO],
+    ponerPor: REGISTRAR_UN_GASTO,
+    requiere: REQUIERE_COMPRAS,
+  },
+  "periodo-del-gasto": {
+    ficha: "src/modulos/compras/dominio/gasto.ts",
+    propositos: [
+      DEL_GASTO(
+        "Mes de IVA al que pertenece el gasto (opcional: sin él es el mes de la fecha de la factura); el día que se elige no se usa, solo el mes.",
+      ),
+    ],
+    consumidores: [NUEVO_GASTO],
+    ponerPor: REGISTRAR_UN_GASTO,
+    requiere: REQUIERE_COMPRAS,
+  },
+  "porcentaje-de-la-imputacion": {
+    ficha: "src/modulos/compras/dominio/reparto-del-gasto.ts",
+    propositos: [
+      DEL_GASTO(
+        "Porcentaje del gasto que carga cada sucursal (o «sin sucursal», administración central): hasta dos decimales y la suma tiene que ser 100; lo valida el servidor y la base.",
+      ),
+    ],
+    consumidores: [NUEVO_GASTO],
+    ponerPor: REGISTRAR_UN_GASTO,
+    requiere: REQUIERE_COMPRAS,
+  },
+} as const satisfies Readonly<Record<string, DefinicionDeDato>>;

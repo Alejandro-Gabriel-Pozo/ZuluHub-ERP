@@ -41,4 +41,5 @@ export const DECLARACIONES_DE_CONSULTAS = {
   listarGastos: { accion: "gastos.ver" },
   fichaDeGasto: { accion: "gastos.ver" },
   listarRubrosParaGasto: { accion: "gastos.registrar" },
+  cotizarGasto: { accion: "gastos.registrar" },
 } as const satisfies Record<string, DeclaracionDeCaso>;
