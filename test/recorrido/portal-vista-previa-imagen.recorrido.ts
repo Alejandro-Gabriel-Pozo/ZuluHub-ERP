@@ -180,4 +180,206 @@ describe.skipIf(base === null)("recorrido de la vista previa del portal con la C
     expect(sinSesion.headers()["content-type"] ?? "").not.toContain("image/webp");
     expect(proveedor.pedidos).toHaveLength(antes);
   });
+
+  /**
+   * Arrastrar zonas (dueño, 03/12/2026: «está muy bien»; arrastre apagado hasta que la imagen escrita esté guardada). Con el puntero REAL, la CSP real y la base real. El lienzo de la vista previa
+   * y la zona (la `i`-ésima, en el orden de las sucursales) se miden en pantalla; lo que se arrastra tiene que verse en los mismos campos que escribe la persona.
+   */
+  const lienzo = async () => {
+    const c = await vista().locator("div:has(> img)").first().boundingBox();
+    if (c === null) throw new Error("sin lienzo");
+    return c;
+  };
+  const zona = (i: number) => vista().locator("[data-pisada]").nth(i);
+  const campo = (etiqueta: string, i: number) =>
+    pagina.getByLabel(etiqueta, { exact: true }).nth(i);
+  const valores = async (i: number) =>
+    (
+      await Promise.all(
+        ["Izquierda", "Arriba", "Ancho", "Alto"].map((e) => campo(e, i).inputValue()),
+      )
+    ).join("|");
+  const abrirConLaImagen = async () => {
+    // La imagen de ejemplo es cuadrada y el lienzo ocupa todo el ancho: una pantalla alta para que las zonas queden a la vista del mouse.
+    await pagina.setViewportSize({ width: 1920, height: 4600 });
+    await pagina.goto(`${mundo.url}/catalogo/portal`);
+    await vista().locator("img").waitFor();
+    await zona(0).waitFor();
+  };
+
+  it("arrastrar con el mouse mueve la zona y los campos dicen lo mismo; sin salir de la imagen; Esc cancela el arrastre", async () => {
+    await abrirConLaImagen();
+    expect((await valores(0)).split("|").map((n) => Number(n.replace(",", ".")))).toEqual([
+      10, 10, 20, 15,
+    ]);
+    const l = await lienzo();
+    const z = await zona(0).boundingBox();
+    if (z === null) throw new Error("sin zona");
+    const centro = { x: z.x + z.width / 2, y: z.y + z.height / 2 };
+    // Mover 10 % de ancho a la derecha y 20 % de alto hacia abajo.
+    await pagina.mouse.move(centro.x, centro.y);
+    await pagina.mouse.down();
+    await pagina.mouse.move(centro.x + l.width * 0.05, centro.y + l.height * 0.1, { steps: 4 });
+    await pagina.mouse.move(centro.x + l.width * 0.1, centro.y + l.height * 0.2, { steps: 4 });
+    await pagina.mouse.up();
+    const [x, y, ancho, alto] = (await valores(0))
+      .split("|")
+      .map((n) => Number(n.replace(",", ".")));
+    expect(x).toBeCloseTo(20, 0);
+    expect(y).toBeCloseTo(30, 0);
+    expect(ancho).toBe(20);
+    expect(alto).toBe(15);
+    // En pantalla la zona está donde dicen los campos.
+    const movida = await zona(0).boundingBox();
+    expect(((movida?.x ?? 0) - l.x) / l.width).toBeCloseTo((x ?? 0) / 100, 2);
+    // Muy afuera: no sale de la imagen (100 − ancho y 100 − alto como máximo).
+    const c2 = {
+      x: (movida?.x ?? 0) + (movida?.width ?? 0) / 2,
+      y: (movida?.y ?? 0) + (movida?.height ?? 0) / 2,
+    };
+    await pagina.mouse.move(c2.x, c2.y);
+    await pagina.mouse.down();
+    await pagina.mouse.move(1915, 4590, { steps: 6 });
+    await pagina.mouse.up();
+    expect(await valores(0)).toBe("80|85|20|15");
+    // Esc durante el arrastre: vuelve a donde estaba antes de empezar.
+    const antes = await valores(0);
+    const m = await zona(0).boundingBox();
+    if (m === null) throw new Error("sin zona");
+    await pagina.mouse.move(m.x + 10, m.y + 10);
+    await pagina.mouse.down();
+    await pagina.mouse.move(m.x - 120, m.y - 100, { steps: 5 });
+    expect(await valores(0)).not.toBe(antes);
+    await pagina.keyboard.press("Escape");
+    await pagina.mouse.up();
+    expect(await valores(0)).toBe(antes);
+    expect(bloqueos).toEqual([]);
+  });
+
+  it("la manija de la esquina cambia el ancho y el alto (mínimo 5 %, sin salir de la imagen); las flechas y Ctrl+Z hacen lo mismo sin mouse", async () => {
+    await abrirConLaImagen();
+    const l = await lienzo();
+    const z = await zona(1).boundingBox();
+    if (z === null) throw new Error("sin zona");
+    // La manija es la esquina inferior derecha: tirar de ella 10 % más ancho y 5 % más alto.
+    const manija = { x: z.x + z.width - 4, y: z.y + z.height - 4 };
+    await pagina.mouse.move(manija.x, manija.y);
+    await pagina.mouse.down();
+    await pagina.mouse.move(manija.x + l.width * 0.1, manija.y + l.height * 0.05, { steps: 6 });
+    await pagina.mouse.up();
+    const [x, y, ancho, alto] = (await valores(1))
+      .split("|")
+      .map((n) => Number(n.replace(",", ".")));
+    expect([x, y]).toEqual([40, 10]);
+    expect(ancho).toBeCloseTo(30, 0);
+    expect(alto).toBeCloseTo(20, 0);
+    // Hacia adentro hasta el mínimo.
+    const z2 = await zona(1).boundingBox();
+    if (z2 === null) throw new Error("sin zona");
+    await pagina.mouse.move(z2.x + z2.width - 4, z2.y + z2.height - 4);
+    await pagina.mouse.down();
+    await pagina.mouse.move(z2.x - 200, z2.y - 200, { steps: 6 });
+    await pagina.mouse.up();
+    expect((await valores(1)).split("|").slice(2).join("|")).toBe("5|5");
+    // Sin mouse: flechas con la zona enfocada y Ctrl+Z.
+    await zona(2).focus();
+    await pagina.keyboard.press("ArrowRight");
+    await pagina.keyboard.press("Shift+ArrowDown");
+    expect(await valores(2)).toBe("71|15|20|15");
+    await pagina.keyboard.press("Alt+ArrowRight");
+    expect(await valores(2)).toBe("71|15|21|15");
+    await pagina.keyboard.press("Control+z");
+    await pagina.keyboard.press("Control+z");
+    await pagina.keyboard.press("Control+z");
+    expect(await valores(2)).toBe("70|10|20|15");
+    expect(bloqueos).toEqual([]);
+  });
+
+  it("con el dedo (táctil): arrastrar mueve la zona sin desplazar la pantalla", async () => {
+    const contexto = await navegador.newContext({
+      ignoreHTTPSErrors: true,
+      hasTouch: true,
+      isMobile: true,
+      viewport: { width: 900, height: 1400 },
+    });
+    await contexto.addCookies([...mundo.cookies]);
+    const tactil = await contexto.newPage();
+    await tactil.goto(`${mundo.url}/catalogo/portal`);
+    const sesion = await contexto.newCDPSession(tactil);
+    const vistaTactil = tactil.getByRole("region", { name: "Vista previa" });
+    await vistaTactil.locator("img").waitFor();
+    await tactil.evaluate("window.scrollTo(0, 0)");
+    await vistaTactil.locator("[data-pisada]").first().scrollIntoViewIfNeeded();
+    const z = await vistaTactil.locator("[data-pisada]").first().boundingBox();
+    const l = await vistaTactil.locator("div:has(> img)").first().boundingBox();
+    if (z === null || l === null) throw new Error("sin medidas");
+    const desplazamientoAntes = await tactil.evaluate("window.scrollY");
+    const inicio = { x: z.x + z.width / 3, y: z.y + z.height / 3 };
+    const toque = (
+      tipo: "touchStart" | "touchMove" | "touchEnd",
+      p: { x: number; y: number } | null,
+    ) =>
+      sesion.send("Input.dispatchTouchEvent", {
+        type: tipo,
+        touchPoints: p === null ? [] : [{ x: p.x, y: p.y }],
+      });
+    await toque("touchStart", inicio);
+    for (let i = 1; i <= 6; i++)
+      await toque("touchMove", {
+        x: inicio.x + (l.width * 0.15 * i) / 6,
+        y: inicio.y + (l.height * 0.1 * i) / 6,
+      });
+    await toque("touchEnd", null);
+    const izquierda = await tactil.getByLabel("Izquierda", { exact: true }).first().inputValue();
+    expect(Number(izquierda.replace(",", "."))).toBeCloseTo(25, 0);
+    expect(await tactil.evaluate("window.scrollY")).toBe(desplazamientoAntes);
+    await contexto.close();
+  });
+
+  it("con la dirección escrita sin guardar el arrastre queda apagado (las zonas no son botones y el mouse no las mueve); al volver a la guardada vuelve", async () => {
+    await abrirConLaImagen();
+    const original = await valores(0);
+    await pagina.getByLabel("Dirección de la imagen").fill(`${DIRECCION}?otra=1`);
+    await expect.poll(() => vista().locator("img").count()).toBe(0);
+    expect(await vista().getByRole("button").count()).toBe(0);
+    const z = await zona(0).boundingBox();
+    if (z === null) throw new Error("sin zona");
+    await pagina.mouse.move(z.x + z.width / 2, z.y + z.height / 2);
+    await pagina.mouse.down();
+    await pagina.mouse.move(z.x + 80, z.y + 80, { steps: 4 });
+    await pagina.mouse.up();
+    expect(await valores(0)).toBe(original);
+    await pagina.getByLabel("Dirección de la imagen").fill(DIRECCION);
+    await vista().locator("img").waitFor();
+    expect(await vista().getByRole("button").count()).toBe(3);
+  });
+
+  it("lo arrastrado se guarda con «Guardar» como cualquier zona: queda en la base lo que dicen los campos", async () => {
+    await abrirConLaImagen();
+    const z = await zona(0).boundingBox();
+    const l = await lienzo();
+    if (z === null) throw new Error("sin zona");
+    await pagina.mouse.move(z.x + z.width / 2, z.y + z.height / 2);
+    await pagina.mouse.down();
+    await pagina.mouse.move(z.x + z.width / 2 + l.width * 0.1, z.y + z.height / 2, { steps: 5 });
+    await pagina.mouse.up();
+    const escrito = (await campo("Izquierda", 0).inputValue()).replace(",", ".");
+    await pagina.getByRole("button", { name: "Guardar" }).click();
+    const dueno = mundo.mundo.dueno;
+    await expect
+      .poll(
+        async () =>
+          Number(
+            (
+              await dueno.query<{ x: string }>(
+                "select min(x)::text as x from portal_zona where empresa_id = $1",
+                [mundo.empresa],
+              )
+            ).rows[0]?.x,
+          ),
+        { timeout: 30_000 },
+      )
+      .toBeCloseTo(Number(escrito), 1);
+    expect(bloqueos).toEqual([]);
+  });
 });
