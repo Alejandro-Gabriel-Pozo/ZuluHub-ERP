@@ -22,7 +22,7 @@ describe("respuestaDelLogo", () => {
     });
   });
 
-  it("la imagen para quien administra (con sesión) solo la guarda ese navegador: `private`, nunca `public`; el resto de las cabeceras no cambia", async () => {
+  it("la imagen para quien administra (con sesión) solo la guarda ese navegador: `private`, nunca `public`; el resto de las cabeceras no cambia", () => {
     const r = respuestaDelLogo(new Uint8Array([82, 73, 70, 70, 1, 2, 3]), true);
     expect(cabecerasDe(r)).toEqual({
       "content-type": "image/webp",
