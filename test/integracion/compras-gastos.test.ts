@@ -560,7 +560,7 @@ describe.skipIf(base === null)("compras: registrar un gasto «a pagar»", () => 
     expect(await gastos(m)).toBe(4);
   });
 
-  it("la lista de gastos: más nuevo primero, con su rubro, período y estado «A pagar»; sin importes por defecto y con importes si se piden; la ficha trae renglones, imputación y el importe por sucursal", async () => {
+  it("la lista de gastos: de mayor a menor (fecha de negocio, id), con su rubro, período y estado «A pagar»; sin importes por defecto y con importes si se piden; la ficha trae renglones, imputación y el importe por sucursal", async () => {
     const m = await armar();
     const viejo = valorDe(await registrar(m, pedido(m, nuevoId(), { fecha: "2026-09-01" })));
     const nuevo = valorDe(
@@ -577,10 +577,7 @@ describe.skipIf(base === null)("compras: registrar un gasto «a pagar»", () => 
     const ordenados = [viejo, nuevo].sort((a, b) => b.comprobanteId.localeCompare(a.comprobanteId));
     const total = (id: string) => (id === viejo.comprobanteId ? "12100.00" : "1210.00");
     const sin = valorDe(await c.consultas.listarGastos(m.e.gerente, {}));
-    expect(sin.filas.map((f) => f.comprobanteId)).toEqual([
-      nuevo.comprobanteId,
-      viejo.comprobanteId,
-    ]);
+    expect(sin.filas.map((f) => f.comprobanteId)).toEqual(ordenados.map((o) => o.comprobanteId));
     expect(sin.filas[0]).toMatchObject({
       rubros: ["Electricidad"],
       estado: "A_PAGAR",
