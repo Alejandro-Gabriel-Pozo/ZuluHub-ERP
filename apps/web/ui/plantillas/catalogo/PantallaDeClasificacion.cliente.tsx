@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useId, useState, type CSSProperties } from "react";
+import { useCallback, useId, useState } from "react";
 import { Boton } from "../../componentes/Boton.cliente";
+import { aplicarEstilos } from "../../primitivas/aplicar-estilos";
 import { Pila } from "../../primitivas/Pila";
 import {
   HojaDeAcciones,
@@ -48,7 +49,10 @@ function Fila({
     <li
       className={estilos["fila"]}
       data-desactivado={nodo.activo ? undefined : ""}
-      style={{ "--nivel": nodo.nivel - 1 } as CSSProperties}
+      // La sangría del nivel va por CSSOM, nunca como atributo `style=`: la CSP real de la app (`style-src` sin `unsafe-inline`) lo bloquea en el HTML del servidor y el árbol salía sin sangría.
+      ref={(fila) => {
+        aplicarEstilos(fila, { "--nivel": String(nodo.nivel - 1) });
+      }}
     >
       {nodo.tieneHijos ? (
         <button
