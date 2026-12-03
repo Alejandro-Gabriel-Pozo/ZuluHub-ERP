@@ -25,6 +25,8 @@ describe.skipIf(base === null)("recorrido de «Rubros de gasto»", () => {
   const sinViolacionesDeAxe = async () => expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
   const contar = async (consulta: string, parametros: unknown[]) =>
     Number((await mundo.mundo.dueno.query<{ n: string }>(consulta, parametros)).rows[0]?.n);
+  // La lista de rubros (el menú también son elementos de lista: se acota por su nombre).
+  const lista = () => pagina.getByRole("list", { name: "Rubros de gasto" });
   const rubros = () =>
     contar("select count(*)::text as n from rubro_de_gasto where empresa_id = $1", [mundo.empresa]);
   const auditorias = (accion: string) =>
@@ -73,7 +75,7 @@ describe.skipIf(base === null)("recorrido de «Rubros de gasto»", () => {
       "Rubros de gasto",
     ]);
     expect(await rubros()).toBe(0);
-    expect(await pagina.getByRole("listitem").count()).toBe(0);
+    expect(await lista().getByRole("listitem").count()).toBe(0);
     expect(await pagina.getByRole("button", { name: "Guardar" }).isDisabled()).toBe(true);
     await sinViolacionesDeAxe();
   });
@@ -88,7 +90,7 @@ describe.skipIf(base === null)("recorrido de «Rubros de gasto»", () => {
     expect(await auditorias("RUBRO_DE_GASTO_CREADO")).toBe(1);
     expect(await pagina.getByLabel("Nuevo rubro").inputValue()).toBe("");
     await ir("/compras/rubros-de-gasto");
-    expect(await pagina.getByRole("listitem").allTextContents()).toEqual([
+    expect(await lista().getByRole("listitem").allTextContents()).toEqual([
       expect.stringContaining("Electricidad"),
     ]);
     await sinViolacionesDeAxe();
@@ -120,7 +122,7 @@ describe.skipIf(base === null)("recorrido de «Rubros de gasto»", () => {
 
   it("«Desactivar» deja el rubro a la vista con «Desactivado» y sin botón; dos toques seguidos = UNA desactivación y UNA auditoría", async () => {
     await ir("/compras/rubros-de-gasto");
-    const fila = pagina.getByRole("listitem").filter({ hasText: "Electricidad" });
+    const fila = lista().getByRole("listitem").filter({ hasText: "Electricidad" });
     await fila.getByRole("button", { name: "Desactivar" }).dblclick();
     await expect.poll(() => auditorias("RUBRO_DE_GASTO_DESACTIVADO")).toBe(1);
     await fila.getByText("Desactivado").waitFor();
@@ -128,7 +130,7 @@ describe.skipIf(base === null)("recorrido de «Rubros de gasto»", () => {
     expect(await auditorias("RUBRO_DE_GASTO_DESACTIVADO")).toBe(1);
     // Queda a la vista tras recargar, al final de la lista, y su nombre sigue ocupado.
     await ir("/compras/rubros-de-gasto");
-    expect(await pagina.getByRole("listitem").allTextContents()).toEqual([
+    expect(await lista().getByRole("listitem").allTextContents()).toEqual([
       expect.stringContaining("Alquiler"),
       expect.stringContaining("Electricidad"),
     ]);
