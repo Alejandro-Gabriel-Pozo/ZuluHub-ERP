@@ -247,10 +247,9 @@ export const TEXTOS_DE_ACCIONES_DE_ROLES = {
     undefined,
     FUENTE_DE_GASTOS,
   ),
-  // Gastos (GS-2): etiquetas ACEPTADAS por el orquestador (mensaje del 03/12/2026: «Ver los gastos», «Registrar un gasto», «Anular un gasto»; son los nombres de los permisos que el dueño aprobó ese día).
+  // Gastos (GS-2): etiquetas ACEPTADAS por el orquestador (mensaje del 03/12/2026: «Ver los gastos» y «Registrar un gasto»; son los nombres de los permisos que el dueño aprobó ese día; «Anular un gasto» la suma GS-3 con su permiso).
   "roles.accion.gastos.ver": nombre("Ver los gastos", undefined, FUENTE_DE_GASTOS),
   "roles.accion.gastos.registrar": nombre("Registrar un gasto", undefined, FUENTE_DE_GASTOS),
-  "roles.accion.gastos.anular": nombre("Anular un gasto", undefined, FUENTE_DE_GASTOS),
   "roles.accion.cuenta_corriente.ver": nombre("Ver las cuentas corrientes"),
   "roles.accion.cuenta_corriente.administrar": nombre("Administrar las cuentas corrientes"),
   "roles.accion.cuenta_corriente.cargar_a_cuenta": nombre(
