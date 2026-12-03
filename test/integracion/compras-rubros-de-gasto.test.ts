@@ -170,7 +170,7 @@ describe.skipIf(base === null)("compras: rubros de gasto (GS-1)", () => {
     const auditoria = await c.auditoria(e.empresa, "RUBRO_DE_GASTO_DESACTIVADO");
     expect(auditoria).toHaveLength(1);
     expect(auditoria[0]).toMatchObject({
-      actor_persona_id: expect.any(String),
+      actor_persona_id: e.administrador.personaId,
       entidad_id: id,
       antes: { activo: true },
       despues: { activo: false },

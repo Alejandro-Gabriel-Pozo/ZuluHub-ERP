@@ -214,11 +214,12 @@ describe.skipIf(base === null)("0129: rubros de gasto e imputación por sucursal
         constraint: "cp_gasto_renglones_sin_rubro",
       },
     );
-    await expect(
-      gastoDeBase(dueno, m, proveedor, { naturaleza: "MERCADERIA" }),
-    ).rejects.toMatchObject({
-      constraint: expect.stringMatching(/^cp_mercaderia_con_(rubro|imputacion)$/),
-    });
+    // Una mercadería con rubro Y con imputación: la base rechaza la primera incoherencia que ve (con rubro o con imputación).
+    const rechazo = await gastoDeBase(dueno, m, proveedor, { naturaleza: "MERCADERIA" }).then(
+      () => null,
+      (error: unknown) => (error as { constraint?: string }).constraint ?? null,
+    );
+    expect(["cp_mercaderia_con_rubro", "cp_mercaderia_con_imputacion"]).toContain(rechazo);
     // Un gasto sin renglones (solo cabecera): el diferido lo rechaza al confirmar.
     await dueno.query("begin");
     const id = randomUUID();
