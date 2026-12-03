@@ -1,7 +1,7 @@
 import { sql } from "kysely";
 import { esTipoDeComprobanteDeProveedor } from "../dominio/comprobante";
-import { esNivelDeCompra } from "../dominio/niveles";
-import type { NivelDeCompra } from "../dominio/niveles";
+import { esSelloDeNivelDelComprobante } from "../dominio/niveles";
+import type { SelloDeNivelDelComprobante } from "../dominio/niveles";
 import type { TipoDeComprobanteDeProveedor } from "../dominio/comprobante";
 
 /** Las columnas de un comprobante, la fila que vuelve de la base y su paso al `ComprobanteGuardado` (separado del repositorio para no pasar del tope de líneas por archivo). */
@@ -31,7 +31,7 @@ export type ComprobanteGuardado = Readonly<{
   proveedorCuit: string | null;
   proveedorRazonSocial: string;
   letraNoEsperada: boolean;
-  nivel: NivelDeCompra;
+  nivel: SelloDeNivelDelComprobante;
   esAtajo: boolean;
   estado: EstadoDeComprobante;
   fechaNegocio: string;
@@ -115,7 +115,9 @@ export type Fila = {
 };
 
 export function aComprobante(f: Fila): ComprobanteGuardado {
-  if (!esNivelDeCompra(f.nivel)) throw new RangeError(`nivel de compra desconocido: ${f.nivel}`);
+  if (!esSelloDeNivelDelComprobante(f.nivel)) {
+    throw new RangeError(`nivel de compra desconocido: ${f.nivel}`);
+  }
   if (f.estado !== "REGISTRADO" && f.estado !== "ANULADO") {
     throw new RangeError(`estado de comprobante desconocido: ${f.estado}`);
   }

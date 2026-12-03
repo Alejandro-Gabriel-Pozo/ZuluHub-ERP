@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-022",
+  "fecha": "2026-12-03",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "Los gastos se imputan a un rubro: lista plana por empresa, vacía al inicio, nombre único sin distinguir mayúsculas, no se borra (se desactiva), no deduce IVA, con código contable opcional.",
+  "que_cambia": "Aparece «Rubros de gasto» (crear y desactivar); no hay rubros sembrados. Revertir: quitar la tabla rubro_de_gasto (la reversión 0129 frena si hay rubros o gastos).",
+  "donde": "mensaje del dueño del 03/12/2026 relayado por el orquestador; diseño compras-gastos-y-servicios-diseno-2026-12-03.md §3 y pregunta 10; migraciones/0129_rubros_de_gasto_e_imputacion.sql"
+}

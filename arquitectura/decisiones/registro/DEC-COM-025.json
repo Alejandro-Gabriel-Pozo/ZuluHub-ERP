@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-025",
+  "fecha": "2026-12-03",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "Permisos nuevos de Compras: rubros_de_gasto.administrar, gastos.ver, gastos.registrar y gastos.anular, los cuatro para gerente y administrador; en GS-1 solo se usa el de los rubros.",
+  "que_cambia": "El operador no ve ni abre «Rubros de gasto». Las de gastos aparecen en Roles pero nada las consulta hasta GS-2. Revertir: quitar las cuatro acciones del catálogo y de la matriz (cambia plantillas-declaradas.json).",
+  "donde": "mensaje del dueño del 03/12/2026 relayado por el orquestador (nombres y reparto); src/capacidades/permisos/permisos-de-compras.ts; una acción sin roles no se puede declarar en migraciones/plantillas-declaradas.json"
+}

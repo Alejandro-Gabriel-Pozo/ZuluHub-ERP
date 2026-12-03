@@ -14,6 +14,23 @@ export const NIVELES_DE_COMPRA = [
 ] as const;
 export type NivelDeCompra = (typeof NIVELES_DE_COMPRA)[number];
 
+/**
+ * El SELLO DE NIVEL del comprobante del proveedor (`comprobante_de_proveedor.nivel`): el nivel con que nació la compra, o `GASTO` (0129, Compras GS-1): un gasto o un servicio no entra por ningún nivel de
+ * ingreso de mercadería (no hay recepción, conciliación ni stock). Es un tipo APARTE de `NivelDeCompra` a propósito: el nivel de operación de la empresa (`configuracion_de_compras`) y el sello de una
+ * recepción o de una conciliación nunca son `GASTO`, y la base lo impone (sus CHECK no cambian). Una prueba de integración compara esta lista con la restricción `cp_nivel_ck`.
+ * Previene: configurar una empresa en «nivel gasto», o tratar un gasto como una compra con recepción.
+ */
+export const SELLO_DE_NIVEL_DEL_GASTO = "GASTO";
+export const SELLOS_DE_NIVEL_DEL_COMPROBANTE = [
+  ...NIVELES_DE_COMPRA,
+  SELLO_DE_NIVEL_DEL_GASTO,
+] as const;
+export type SelloDeNivelDelComprobante = (typeof SELLOS_DE_NIVEL_DEL_COMPROBANTE)[number];
+
+export function esSelloDeNivelDelComprobante(texto: string): texto is SelloDeNivelDelComprobante {
+  return (SELLOS_DE_NIVEL_DEL_COMPROBANTE as readonly string[]).includes(texto);
+}
+
 export const NIVEL_INICIAL_DE_COMPRA: NivelDeCompra = "COMPRA_SIMPLE";
 
 export function esNivelDeCompra(texto: string): texto is NivelDeCompra {

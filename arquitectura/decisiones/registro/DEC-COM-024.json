@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-024",
+  "fecha": "2026-12-03",
+  "quien": "padre",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "El reparto de cada concepto de un gasto entre sucursales usa la regla del libro (piso en centavos y el sobrante al primero del orden fijo), no «la última absorbe».",
+  "que_cambia": "Neto de 100,01 en 33,33/33,33/33,34 % da 33,34/33,33/33,34. Revertir: cambiar repartoDelGasto a otra primitiva de prorrateo (una línea) y su prueba.",
+  "donde": "respuesta del orquestador del 03/12/2026 (regla del dueño del 21/11/2026 para repartir entre sucursales); src/modulos/compras/dominio/reparto-del-gasto.ts"
+}

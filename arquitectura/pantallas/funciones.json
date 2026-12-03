@@ -770,6 +770,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/ordenes/nueva"
     },
+    "compras.crearRubroDeGasto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/rubros-de-gasto"
+    },
     "compras.declararPago": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/[id]/pago"
@@ -781,6 +785,10 @@
     "compras.dejarDeUsarPuntoDeVenta": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/proveedores/[id]"
+    },
+    "compras.desactivarRubroDeGasto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/rubros-de-gasto"
     },
     "compras.devolverAlProveedor": {
       "estado": "CON_PANTALLA",
@@ -853,6 +861,10 @@
     "compras.listarRecepcionesSeparadas": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/recepciones"
+    },
+    "compras.listarRubrosDeGasto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/rubros-de-gasto"
     },
     "compras.motivosDeDevolucion": {
       "estado": "CON_PANTALLA",

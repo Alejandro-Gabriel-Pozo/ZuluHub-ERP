@@ -45,6 +45,13 @@ export const PERMISOS_DE_COMPRAS = {
   "compras.corregir": ["GERENTE", "ADMINISTRADOR"],
   // Exportar compras a Excel (dueño, 25/11/2026, pregunta 4): quien administra o gerencia, y además `costos.ver` (la consulta exige las dos; el archivo lleva importes).
   "compras.exportar": ["GERENTE", "ADMINISTRADOR"],
+  // Gastos y compra de servicios (dueño, 03/12/2026; tramo GS-1; DEC-COM-025). Los cuatro son de quien administra o gerencia (decisión del dueño: cargan, anulan y administran los rubros el gerente y el administrador).
+  // En GS-1 SOLO se usa `rubros_de_gasto.administrar` (crear y desactivar rubros): ningún caso de uso ni pantalla consulta todavía `gastos.ver`, `gastos.registrar` ni `gastos.anular` (las usa GS-2), así que hoy no
+  // habilitan nada. Una acción sin ningún rol no se puede declarar (el cargador de las plantillas rechaza la lista vacía), por eso nacen con el reparto que decidió el dueño.
+  "gastos.ver": ["GERENTE", "ADMINISTRADOR"],
+  "gastos.registrar": ["GERENTE", "ADMINISTRADOR"],
+  "gastos.anular": ["GERENTE", "ADMINISTRADOR"],
+  "rubros_de_gasto.administrar": ["GERENTE", "ADMINISTRADOR"],
 } as const satisfies Record<
   keyof (typeof CATALOGO_DE_MODULOS)["compras"]["acciones"],
   readonly RolDeEmpresa[]

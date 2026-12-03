@@ -12,6 +12,7 @@ describe("traducirErrorDeCompras", () => {
     ["PROVEEDOR_NO_ENCONTRADO", "COMPRAS_PROVEEDOR_NO_ENCONTRADO"],
     ["PUNTO_DE_VENTA_NO_DECLARADO", "COMPRAS_PUNTO_DE_VENTA_NO_DECLARADO"],
     ["CANTIDAD_INVALIDA", "COMPRAS_CANTIDAD_INVALIDA"],
+    ["RUBRO_DE_GASTO_YA_EXISTE", "COMPRAS_RUBRO_YA_EXISTE"],
   ])("%s sale como %s", (error, codigo) => {
     expect(traducirErrorDeCompras(error)).toEqual({ codigo });
   });
@@ -21,6 +22,16 @@ describe("traducirErrorDeCompras", () => {
     { error: "REMITO_YA_REGISTRADO", recepcionId: null },
   ])("un remito ya cargado sale como COMPRAS_REMITO_REPETIDO y no lleva el id (%j)", (error) => {
     expect(traducirErrorDeCompras(error)).toEqual({ codigo: "COMPRAS_REMITO_REPETIDO" });
+  });
+
+  it("los demás errores de un rubro de gasto son el genérico (interfaz sobria)", () => {
+    for (const error of [
+      "RUBRO_DE_GASTO_NO_ENCONTRADO",
+      "RUBRO_DE_GASTO_NOMBRE_INVALIDO",
+      "RUBRO_DE_GASTO_CODIGO_INVALIDO",
+    ]) {
+      expect(traducirErrorDeCompras(error), error).toEqual(GENERICO);
+    }
   });
 
   it("anular una nota ya descontada por un pago sale con su texto propio (el del dueño, 26/11/2026), no como el genérico", () => {

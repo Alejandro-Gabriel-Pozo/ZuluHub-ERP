@@ -8,6 +8,8 @@ import { direccionConCursor } from "../../patrones/paginacion-por-cursor";
 export const RUTA_DE_COMPRAS = "/compras";
 
 export const RUTA_DEL_NIVEL_DE_COMPRAS = `${RUTA_DE_COMPRAS}/nivel`;
+/** «Rubros de gasto» (Compras GS-1): la lista, el alta y desactivar, en una sola pantalla. */
+export const RUTA_DE_RUBROS_DE_GASTO = `${RUTA_DE_COMPRAS}/rubros-de-gasto`;
 /** «Nueva compra» (Compras PR 6b). */
 export const RUTA_DE_NUEVA_COMPRA = `${RUTA_DE_COMPRAS}/nueva`;
 

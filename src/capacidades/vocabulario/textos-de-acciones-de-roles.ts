@@ -9,6 +9,7 @@ import type { FuenteDeTexto, UsosDeTexto } from "./uso-y-fuente-de-texto";
  * `claveDelNombreDeLaAccion` (`nombre-de-la-accion.ts`) es el único lugar que lo sabe.
  */
 const FUENTE: FuenteDeTexto = { decision: "DEC-IDE-002" };
+const FUENTE_DE_GASTOS: FuenteDeTexto = { decision: "DEC-COM-026" };
 const USO: UsosDeTexto = [
   {
     como: "FUNCION",
@@ -17,12 +18,12 @@ const USO: UsosDeTexto = [
   },
 ];
 
-/** Un nombre de acción con su uso y su fuente (los mismos para las 188). */
-const nombre = (porDefecto: string, largoMaximo?: number) =>
+/** Un nombre de acción con su uso y su fuente (los mismos para las 188; los de gastos traen la suya). */
+const nombre = (porDefecto: string, largoMaximo?: number, fuente: FuenteDeTexto = FUENTE) =>
   ({
     porDefecto,
     usos: USO,
-    fuente: FUENTE,
+    fuente,
     ...(largoMaximo === undefined ? {} : { largoMaximo }),
   }) as const;
 
@@ -240,6 +241,15 @@ export const TEXTOS_DE_ACCIONES_DE_ROLES = {
   "roles.accion.compras.configurar": nombre("Configurar las compras"),
   "roles.accion.compras.corregir": nombre("Corregir una compra ya registrada"),
   "roles.accion.compras.exportar": nombre("Exportar las compras a Excel"),
+  // Gastos y compra de servicios (GS-1): etiquetas ACEPTADAS por el orquestador (delegación del 15/11/2026, fila 173; son los nombres de los permisos que el dueño aprobó el 03/12/2026).
+  "roles.accion.gastos.ver": nombre("Ver los gastos", undefined, FUENTE_DE_GASTOS),
+  "roles.accion.gastos.registrar": nombre("Registrar un gasto", undefined, FUENTE_DE_GASTOS),
+  "roles.accion.gastos.anular": nombre("Anular un gasto", undefined, FUENTE_DE_GASTOS),
+  "roles.accion.rubros_de_gasto.administrar": nombre(
+    "Administrar los rubros de gasto",
+    undefined,
+    FUENTE_DE_GASTOS,
+  ),
   "roles.accion.cuenta_corriente.ver": nombre("Ver las cuentas corrientes"),
   "roles.accion.cuenta_corriente.administrar": nombre("Administrar las cuentas corrientes"),
   "roles.accion.cuenta_corriente.cargar_a_cuenta": nombre(

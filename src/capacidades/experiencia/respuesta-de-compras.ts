@@ -17,6 +17,8 @@ export const CLAVES_DE_ERRORES_DE_COMPRAS = {
   COMPRAS_PRECIO_INVALIDO: "compras.error.precio_invalido",
   COMPRAS_PROVEEDOR_NO_ENCONTRADO: "compras.error.proveedor_no_encontrado",
   COMPRAS_NOTA_CON_PAGO: "compras.error.nota_con_pago",
+  // Rubros de gasto (GS-1, DEC-COM-026): el nombre ya está en uso.
+  COMPRAS_RUBRO_YA_EXISTE: "compras.rubro.ya_existe",
   COMPRAS_ACCION_NO_PERMITIDA: "compras.error.sin_permiso",
 } as const satisfies Record<string, ClaveDeTexto>;
 
