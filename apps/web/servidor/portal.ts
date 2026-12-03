@@ -2,6 +2,10 @@ import "server-only";
 import { revalidatePath } from "next/cache";
 import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import {
+  respuestaDeFalloDelLogo,
+  respuestaDelLogo,
+} from "../../../src/composicion/respuesta-de-logo";
+import {
   guardarElPortal,
   imagenDelPortalParaAdministrar,
   verElPortal,
@@ -48,6 +52,19 @@ export async function cargarLaImagenDelPortal(tramoDeVersion: string): Promise<U
     dato: await imagenDelPortalParaAdministrar(dependencias, contexto, tramoDeVersion),
   }));
   return r.ok ? r.dato : null;
+}
+
+/**
+ * La respuesta de la ruta `/catalogo/portal/imagen/<versión>.webp`: la imagen guardada (WebP validada, `nosniff`, solo para el navegador de quien la pidió) o un 404 plano para todo lo que no se sirve (sin
+ * sesión, sin permiso, versión que no es la guardada, proveedor caído: no hay oráculo). Un fallo inesperado es un 500 sin detalle (puede traer datos de conexión). Chequeo: `test/web/portal-servidor.test.ts`.
+ */
+export async function atenderLaImagenDelPortal(tramoDeVersion: string): Promise<Response> {
+  try {
+    return respuestaDelLogo(await cargarLaImagenDelPortal(tramoDeVersion), true);
+  } catch {
+    console.error("[portal] no se pudo atender la imagen de la vista previa");
+    return respuestaDeFalloDelLogo();
+  }
 }
 
 /**

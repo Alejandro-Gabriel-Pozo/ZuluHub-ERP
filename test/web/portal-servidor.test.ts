@@ -41,6 +41,7 @@ vi.mock("../../src/composicion/portal-web", () => ({
 
 import {
   cargarElPortal,
+  atenderLaImagenDelPortal,
   cargarLaImagenDelPortal,
   guardarElAspectoDelPortal,
   guardarElPortalDeLaEmpresa,
@@ -83,6 +84,22 @@ describe("la imagen guardada del portal para la vista previa", () => {
     mundo.sinSesion = true;
     expect(await cargarLaImagenDelPortal("1700000000.webp")).toBeNull();
     expect(mundo.pedidos).toEqual([]);
+  });
+});
+
+describe("la respuesta de la imagen guardada del portal", () => {
+  it("con los bytes: 200 image/webp, `nosniff` y solo para ese navegador (private); sin bytes (sin sesión, sin permiso, versión vieja): 404 plano que nadie guarda", async () => {
+    const r = await atenderLaImagenDelPortal("1700000000.webp");
+    expect(r.status).toBe(200);
+    expect(r.headers.get("content-type")).toBe("image/webp");
+    expect(r.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(r.headers.get("cache-control")).toBe("private, max-age=86400");
+    expect(new Uint8Array(await r.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]));
+    mundo.sinSesion = true;
+    const n = await atenderLaImagenDelPortal("1700000000.webp");
+    expect(n.status).toBe(404);
+    expect(n.headers.get("cache-control")).toBe("private, no-store");
+    expect((await n.arrayBuffer()).byteLength).toBe(0);
   });
 });
 
