@@ -31,13 +31,24 @@ function entorno(
     ms?: number;
     /** Instante de la primera pintura (ms desde el inicio de la navegación); sin él, el navegador no la informa. */
     pintura?: number;
+    /** El navegador NO sabe medir la pintura (`PerformanceObserver.supportedEntryTypes` sin «paint»). */
+    sinApiDePintura?: boolean;
     saveData?: boolean;
     tipo?: string;
     reducido?: boolean;
   } = {},
 ) {
-  const { ms = 400, pintura, saveData = false, tipo = "4g", reducido = false } = opciones;
+  const {
+    ms = 400,
+    pintura,
+    sinApiDePintura = false,
+    saveData = false,
+    tipo = "4g",
+    reducido = false,
+  } = opciones;
   vi.spyOn(performance, "now").mockReturnValue(ms);
+  if (sinApiDePintura)
+    vi.spyOn(PerformanceObserver, "supportedEntryTypes", "get").mockReturnValue(["navigation"]);
   vi.spyOn(performance, "getEntriesByName").mockImplementation((nombre: string) =>
     nombre === "first-contentful-paint" && pintura !== undefined
       ? [{ startTime: pintura } as PerformanceEntry]
@@ -130,8 +141,17 @@ describe("PlantillaLibro: cuándo se monta", () => {
     expect(paginaActual()).toBe("portada");
   });
 
+  it("con la hidratación ANTES de la primera pintura (el navegador la mide pero todavía no hay entrada) monta el Libro aunque el HTML haya tardado 4,8 s", async () => {
+    entorno({ ms: 4800 });
+    await abrir();
+    expect(paginaActual()).toBe("portada");
+  });
+
   it.each([
-    ["el script tardó más de 2,5 s", { ms: 2501 }],
+    [
+      "el navegador no mide la pintura y el script tardó más de 2,5 s",
+      { ms: 2501, sinApiDePintura: true },
+    ],
     [
       "la Lista ya llevaba más de 2,5 s a la vista (pintó a 0,8 s, hidrató a 5 s)",
       { ms: 5000, pintura: 800 },

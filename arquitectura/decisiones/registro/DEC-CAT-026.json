@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-026",
+  "fecha": "2026-12-03",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: si el navegador sabe medir la pintura pero todavía no hay primera pintura al decidir, el Libro cuenta 0 y se monta; un navegador que no la mide sigue en Lista ante la duda.",
+  "que_cambia": "Un servidor lento (HTML de 1,4 a 6 s medido en la carta real) ya no deja en Lista a quien hidrata antes de que se registre la pintura. Ahorro de datos, 2g y movimiento reducido siguen forzando Lista. Revertir: contar desde el inicio de la navegación.",
+  "donde": "Dueño, 03/12/2026: «no entiendo tu pregunta pero asegurame el libro» (vía el orquestador, que fijó este supuesto); amplía DEC-CAT-025; capa-de-libro.ts, PlantillaDeVidriera.cliente.tsx y pruebas."
+}

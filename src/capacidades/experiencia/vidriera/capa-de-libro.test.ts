@@ -58,53 +58,76 @@ describe("puedeMontarseElLibro", () => {
 });
 
 describe("msConLaListaALaVista", () => {
-  it("cuenta desde la primera pintura", () => {
-    expect(msConLaListaALaVista(4800, 1200)).toBe(3600);
-    expect(msConLaListaALaVista(1900, 1200)).toBe(700);
+  it("con primera pintura registrada cuenta desde ella", () => {
+    expect(msConLaListaALaVista(4800, 1200, true)).toBe(3600);
+    expect(msConLaListaALaVista(1900, 1200, true)).toBe(700);
+    // Con pintura registrada, que el navegador diga medirla o no ya no cambia nada.
+    expect(msConLaListaALaVista(1900, 1200, false)).toBe(700);
   });
-  it("sin primera pintura medida cuenta desde el inicio de la navegación (como antes)", () => {
-    expect(msConLaListaALaVista(1900, null)).toBe(1900);
-    expect(msConLaListaALaVista(1900, Number.NaN)).toBe(1900);
-    expect(msConLaListaALaVista(1900, -5)).toBe(1900);
+  it("sin primera pintura todavía pero con un navegador que la mide: la Lista no estuvo a la vista, cuenta 0", () => {
+    expect(msConLaListaALaVista(4800, null, true)).toBe(0);
+    expect(msConLaListaALaVista(1900, Number.NaN, true)).toBe(0);
+    expect(msConLaListaALaVista(1900, -5, true)).toBe(0);
   });
-  it("nunca da negativo ni oculta un tiempo que no se pudo medir", () => {
-    expect(msConLaListaALaVista(100, 300)).toBe(0);
-    expect(Number.isNaN(msConLaListaALaVista(Number.NaN, 300))).toBe(true);
+  it("sin primera pintura y con un navegador que no la mide: desde el inicio de la navegación, como antes", () => {
+    expect(msConLaListaALaVista(1900, null, false)).toBe(1900);
+    expect(msConLaListaALaVista(1900, Number.NaN, false)).toBe(1900);
+    expect(msConLaListaALaVista(1900, -5, false)).toBe(1900);
+  });
+  it("nunca da negativo ni oculta un reloj que no se pudo leer", () => {
+    expect(msConLaListaALaVista(100, 300, true)).toBe(0);
+    expect(Number.isNaN(msConLaListaALaVista(Number.NaN, 300, true))).toBe(true);
+    expect(Number.isNaN(msConLaListaALaVista(Number.NaN, null, true))).toBe(true);
+    expect(Number.isNaN(msConLaListaALaVista(Number.NaN, null, false))).toBe(true);
   });
 });
 
-describe("el Libro según el entorno medido (dueño, 02/12/2026)", () => {
-  // ahora = performance.now() al hidratar; pintura = primera pintura; lo demás, lo que informa el navegador.
+describe("el Libro según el entorno medido (dueño, 02/12/2026 y 03/12/2026)", () => {
+  // ahora = performance.now() al hidratar; pintura = primera pintura (null: todavía no registrada); mide = el navegador sabe medir la pintura; lo demás, lo que informa el navegador.
   const entorno = (
     ahora: number,
     pintura: number | null,
+    mide = true,
     resto: Partial<EntornoDelLibro> = {},
   ): EntornoDelLibro => ({
     ...BUENO,
-    msConLaListaALaVista: msConLaListaALaVista(ahora, pintura),
+    msConLaListaALaVista: msConLaListaALaVista(ahora, pintura, mide),
     ...resto,
   });
 
   it("rápido: pintó a 0,6 s e hidrató a 1,7 s → Libro", () => {
     expect(puedeMontarseElLibro(entorno(1700, 600))).toBe(true);
   });
-  it("servidor en frío, pintó rápido: llegó a 4,8 s pero pintó a 3,0 s → Libro (antes quedaba en Lista)", () => {
+  it("servidor en frío, pintó rápido: llegó a 4,8 s pero pintó a 3,0 s → Libro", () => {
     expect(puedeMontarseElLibro(entorno(4800, 3000))).toBe(true);
   });
-  it("lento de verdad: pintó a 0,8 s y la hidratación llegó a 5 s → Lista", () => {
+  it("servidor en frío e hidratación ANTES de la primera pintura (navegador que la mide): llegó a 4,8 s, sin pintura registrada → Libro", () => {
+    expect(puedeMontarseElLibro(entorno(4800, null, true))).toBe(true);
+  });
+  it("navegador que NO mide la pintura: sin pintura y 4,8 s desde el inicio → Lista (ante la duda)", () => {
+    expect(puedeMontarseElLibro(entorno(4800, null, false))).toBe(false);
+  });
+  it("navegador que NO mide la pintura pero llegó rápido (1,7 s) → Libro, como antes", () => {
+    expect(puedeMontarseElLibro(entorno(1700, null, false))).toBe(true);
+  });
+  it("lento de verdad (pintura TARDÍA): pintó a 0,8 s y la hidratación llegó a 5 s → Lista", () => {
     expect(puedeMontarseElLibro(entorno(5000, 800))).toBe(false);
   });
-  it("ahorro de datos → Lista aunque sea rápido", () => {
-    expect(puedeMontarseElLibro(entorno(1700, 600, { ahorroDeDatos: true }))).toBe(false);
+  it("ahorro de datos → Lista aunque sea rápido, y aunque todavía no haya pintura", () => {
+    expect(puedeMontarseElLibro(entorno(1700, 600, true, { ahorroDeDatos: true }))).toBe(false);
+    expect(puedeMontarseElLibro(entorno(1700, null, true, { ahorroDeDatos: true }))).toBe(false);
   });
-  it("movimiento reducido → Lista aunque sea rápido", () => {
-    expect(puedeMontarseElLibro(entorno(1700, 600, { movimientoReducido: true }))).toBe(false);
+  it("movimiento reducido → Lista aunque sea rápido, y aunque todavía no haya pintura", () => {
+    expect(puedeMontarseElLibro(entorno(1700, 600, true, { movimientoReducido: true }))).toBe(
+      false,
+    );
+    expect(puedeMontarseElLibro(entorno(1700, null, true, { movimientoReducido: true }))).toBe(
+      false,
+    );
   });
-  it("2g → Lista aunque sea rápido", () => {
-    expect(puedeMontarseElLibro(entorno(1700, 600, { tipoDeRed: "2g" }))).toBe(false);
-  });
-  it("sin primera pintura y tarde (4,8 s) → Lista: ante la duda, como antes", () => {
-    expect(puedeMontarseElLibro(entorno(4800, null))).toBe(false);
+  it("2g y slow-2g → Lista aunque sea rápido, y aunque todavía no haya pintura", () => {
+    expect(puedeMontarseElLibro(entorno(1700, 600, true, { tipoDeRed: "2g" }))).toBe(false);
+    expect(puedeMontarseElLibro(entorno(1700, null, true, { tipoDeRed: "slow-2g" }))).toBe(false);
   });
 });
 
