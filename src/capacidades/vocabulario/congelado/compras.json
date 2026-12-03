@@ -1464,6 +1464,135 @@
       "decision": "DEC-0920"
     }
   },
+  "compras.gasto.titulo_lista": {
+    "porDefecto": "Gastos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/gastos/textos-de-gastos.ts",
+        "nombre": "textosDeGastos"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/navegacion/menu.ts",
+        "nombre": "FILAS_DEL_MENU"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-028"
+    }
+  },
+  "compras.gasto.nuevo": {
+    "porDefecto": "Nuevo gasto",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/gastos/textos-de-gastos.ts",
+        "nombre": "textosDeGastos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-028"
+    }
+  },
+  "compras.gasto.rubro": {
+    "porDefecto": "Rubro",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/gastos/textos-de-gastos.ts",
+        "nombre": "textosDeGastos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-028"
+    }
+  },
+  "compras.gasto.porcentaje": {
+    "porDefecto": "Porcentaje",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/gastos/textos-de-gastos.ts",
+        "nombre": "textosDeGastos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-028"
+    }
+  },
+  "compras.gasto.sin_sucursal": {
+    "porDefecto": "Sin sucursal (administración central)",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/gastos/textos-de-gastos.ts",
+        "nombre": "textosDeGastos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-028"
+    }
+  },
+  "compras.gasto.periodo": {
+    "porDefecto": "Período",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/gastos/textos-de-gastos.ts",
+        "nombre": "textosDeGastos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-028"
+    }
+  },
+  "compras.gasto.a_pagar": {
+    "porDefecto": "A pagar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/gastos/textos-de-gastos.ts",
+        "nombre": "textosDeGastos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-028"
+    }
+  },
+  "compras.gasto.aviso_repetido": {
+    "porDefecto": "Ya hay un gasto del mismo proveedor por el mismo importe en los últimos 7 días",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/gastos/textos-de-gastos.ts",
+        "nombre": "textosDeGastos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-028"
+    }
+  },
+  "compras.gasto.agregar_rubro": {
+    "porDefecto": "Agregar rubro",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/gastos/textos-de-gastos.ts",
+        "nombre": "textosDeGastos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-029"
+    }
+  },
+  "compras.gasto.suma_de_porcentajes": {
+    "porDefecto": "Los porcentajes tienen que sumar 100",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-COM-029"
+    }
+  },
   "compras.rubro.titulo": {
     "porDefecto": "Rubros de gasto",
     "usos": [
