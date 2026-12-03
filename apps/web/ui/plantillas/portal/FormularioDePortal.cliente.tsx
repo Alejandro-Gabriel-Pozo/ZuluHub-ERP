@@ -17,7 +17,7 @@ import { sinReiniciar } from "../../patrones/sin-reinicio";
 import { Pila } from "../../primitivas/Pila";
 import { OTRO_COLOR } from "../carta/modelo-de-carta-en-linea";
 import { EditorDeSucursalesDelPortal } from "./EditorDeSucursalesDelPortal.cliente";
-import { VistaPreviaDelPortal } from "./VistaPreviaDelPortal";
+import { VistaPreviaDelPortal } from "./VistaPreviaDelPortal.cliente";
 import estilos from "./PantallaDePortal.module.css";
 import type { ColorArmado, PortalArmado } from "./modelo-de-portal";
 import {

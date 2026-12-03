@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
-import { VistaPreviaDelPortal } from "./VistaPreviaDelPortal";
+import { VistaPreviaDelPortal } from "./VistaPreviaDelPortal.cliente";
 import { armarLaVistaPrevia, type FilaDeSucursal } from "./modelo-de-sucursales-del-portal";
 
 /**

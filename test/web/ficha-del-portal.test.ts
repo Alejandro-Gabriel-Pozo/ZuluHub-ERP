@@ -75,7 +75,7 @@ describe("ficha de la pantalla «Portal»", () => {
       "apps/web/ui/plantillas/portal/PantallaDePortal.tsx",
       "apps/web/ui/plantillas/portal/FormularioDePortal.cliente.tsx",
       "apps/web/ui/plantillas/portal/EditorDeSucursalesDelPortal.cliente.tsx",
-      "apps/web/ui/plantillas/portal/VistaPreviaDelPortal.tsx",
+      "apps/web/ui/plantillas/portal/VistaPreviaDelPortal.cliente.tsx",
     ]
       .map((a) => readFileSync(a, "utf8"))
       .join("\n");
