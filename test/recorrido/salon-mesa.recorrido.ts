@@ -219,6 +219,7 @@ describe.skipIf(base === null)("recorrido del salón: del mapa a la mesa", () =>
     await ir("/salon");
     await pagina.getByRole("link", { name: "Mesa 8" }).click();
     await pagina.waitForURL(/\/salon\/cuenta\/[0-9a-f-]{36}$/);
+    await pagina.getByLabel("Comensales", { exact: true }).fill("2");
     await pagina.getByRole("button", { name: "Tomar pedido" }).click();
     await pagina.getByText("La mesa no tiene pedido").waitFor();
 
@@ -241,7 +242,7 @@ describe.skipIf(base === null)("recorrido del salón: del mapa a la mesa", () =>
     // Pasó el bloqueo de doble toque tras cerrar la hoja: se abre la hoja de nuevo, con una nota escrita, mientras el refresco sigue en camino.
     await pagina.waitForTimeout(700);
     await pagina.getByRole("button", { name: /^Medialuna/ }).click();
-    const nota = pagina.getByLabel("Nota para la cocina", { exact: true });
+    const nota = pagina.getByRole("dialog").getByLabel("Nota para la cocina", { exact: true });
     await nota.fill("sin cebolla");
     liberarRefresco();
     // El refresco llega: la mesa ya muestra el plato agregado, y la hoja sigue abierta con lo escrito.
@@ -251,6 +252,16 @@ describe.skipIf(base === null)("recorrido del salón: del mapa a la mesa", () =>
     expect(await nota.inputValue()).toBe("sin cebolla");
     await pagina.unroute("**/*");
     expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("DIAGNOSTICO: tocar un producto apenas termina de agregar el anterior abre la hoja", async () => {
+    await ir("/salon");
+    await pagina.getByRole("link", { name: "Mesa 8" }).click();
+    await pagina.waitForURL(/\/salon\/cuenta\/[0-9a-f-]{36}$/);
+    await pagina.getByRole("button", { name: /^Medialuna/ }).click();
+    await pagina.getByRole("button", { name: /^Agregar( ·|$)/ }).click();
+    await pagina.getByRole("button", { name: /^Medialuna/ }).click();
+    await pagina.getByRole("button", { name: /^Agregar( ·|$)/ }).waitFor({ timeout: 5_000 });
   });
 
   it("una mesa que no existe o un id mal formado dan el genérico, sin romper la página", async () => {
