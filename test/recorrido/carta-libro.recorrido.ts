@@ -192,14 +192,25 @@ describe.skipIf(base === null)("recorrido del Libro de la carta", () => {
 
   it("con el servidor en frío (el HTML tarda 3 s) pero pintando rápido, igual se vuelve libro: se cuenta desde la primera pintura", async () => {
     const ctx = await contexto();
-    await ctx.route(
+    const pagina = await ctx.newPage();
+    // El servidor en frío: el HTML tarda 3 s en llegar, así que al hidratar el reloj de la navegación ya pasó los 2,5 s; lo que cuenta es lo que la Lista lleva a la vista.
+    await pagina.route(
       (url) => url.pathname === `/${codigo}`,
       async (ruta) => {
         await new Promise((r) => setTimeout(r, 3000));
         await ruta.continue();
       },
     );
-    const pagina = await ctx.newPage();
+    // Los scripts llegan «enseguida de pintar»: se sueltan recién cuando el navegador ya registró la primera pintura. Sin esto la prueba dependía de una carrera del navegador (si el script
+    // hidrataba antes de que la primera pintura quedara registrada, el producto, como se aprobó, cuenta desde el inicio de la navegación y la carta se quedaba en Lista).
+    await pagina.route(/\/_next\/static\/.*\.js/, async (ruta) => {
+      await pagina.waitForFunction(
+        () => performance.getEntriesByName("first-contentful-paint").length > 0,
+        undefined,
+        { timeout: 25_000 },
+      );
+      await ruta.continue();
+    });
     await pagina.goto(direccion(), { timeout: 30_000 });
     await pagina.getByText("Desliza para ver el menú").waitFor({ timeout: 30_000 });
     await pagina.locator('[data-pagina-actual="portada"]').waitFor();
