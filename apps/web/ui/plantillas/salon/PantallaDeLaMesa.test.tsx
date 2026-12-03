@@ -520,6 +520,103 @@ describe("PantallaDeLaMesa", () => {
       });
     });
 
+    it("REFRESCO: si el salón se refresca (una y dos veces seguidas) con la hoja de producto abierta, la hoja sigue abierta y lo escrito en ella se conserva", async () => {
+      const acciones = accionesFalsas();
+      const vista = await render(pantalla(fichaSinPlatos, acciones, { catalogo: conCatalogo }));
+      await new Promise((r) => setTimeout(r, 650));
+      await userEvent.click(page.getByRole("button", { name: /Medialuna/ }));
+      const nota = page.getByRole("textbox", { name: "Nota para la cocina" });
+      await userEvent.fill(nota, "sin cebolla");
+      // Lo que trae un refresco del servidor: la ficha nueva (ya con un plato) y un catálogo con otras referencias.
+      for (const ficha of [fichaConPlatos, fichaSinPlatos]) {
+        await vista.rerender(
+          pantalla(ficha, acciones, {
+            catalogo: {
+              ...conCatalogo,
+              productos: [...productos],
+              cotizar: vi.fn(conCatalogo.cotizar),
+            },
+          }),
+        );
+      }
+      await expect.element(page.getByRole("dialog", { name: /Medialuna/ })).toBeVisible();
+      await expect.element(nota).toHaveValue("sin cebolla");
+      await expect.element(page.getByRole("button", { name: /^Agregar( ·|$)/ })).toBeVisible();
+    });
+
+    describe("guarda de doble toque tras «Agregar»", () => {
+      const conDosProductos = {
+        ...conCatalogo,
+        productos: [
+          ...productos,
+          { ...base, id: "cafe", nombre: "Café", precio: { tipo: "BASE", importe: "500.00" } },
+        ] as readonly ProductoDeLaVenta[],
+      };
+      const hojaAbierta = () => page.getByRole("button", { name: /^Agregar( ·|$)/ });
+      const agregarMedialuna = async () => {
+        await new Promise((r) => setTimeout(r, 650));
+        await userEvent.click(page.getByRole("button", { name: /Medialuna/ }));
+        await userEvent.click(hojaAbierta());
+      };
+
+      it("un producto DISTINTO tocado enseguida abre su hoja (el toque no se pierde), y no agrega nada solo: hay que apretar «Agregar» otra vez", async () => {
+        const acciones = accionesFalsas();
+        await render(pantalla(fichaSinPlatos, acciones, { catalogo: conDosProductos }));
+        await agregarMedialuna();
+        await userEvent.click(page.getByRole("button", { name: /Café/ }));
+        await expect.element(hojaAbierta()).toBeVisible();
+        await expect.element(page.getByRole("dialog", { name: "Café" })).toBeVisible();
+        // Pasó tiempo de sobra para que cualquier envío automático hubiera salido: sigue habiendo UNA sola línea pedida, la de la Medialuna.
+        await new Promise((r) => setTimeout(r, 300));
+        expect(acciones.agregar).toHaveBeenCalledTimes(1);
+        expect(acciones.agregar.mock.calls[0]?.[0]).toMatchObject({ productoId: "medialuna" });
+        await userEvent.click(hojaAbierta());
+        await vi.waitFor(() => {
+          expect(acciones.agregar).toHaveBeenCalledTimes(2);
+        });
+        expect(acciones.agregar.mock.calls[1]?.[0]).toMatchObject({ productoId: "cafe" });
+      });
+
+      it("un doble toque sobre «Agregar» no crea dos líneas: el pedido en vuelo lo impide aunque el segundo toque caiga sobre otro producto", async () => {
+        const acciones = accionesFalsas();
+        let liberar: () => void = () => undefined;
+        acciones.agregar.mockImplementation(
+          () =>
+            new Promise<Respuesta<unknown>>((r) => {
+              liberar = () => {
+                r(resuelta);
+              };
+            }),
+        );
+        await render(pantalla(fichaSinPlatos, acciones, { catalogo: conDosProductos }));
+        await new Promise((r) => setTimeout(r, 650));
+        await userEvent.click(page.getByRole("button", { name: /Medialuna/ }));
+        await userEvent.click(hojaAbierta());
+        // Con el pedido en vuelo, los productos están apagados: el segundo toque no abre ni agrega nada.
+        await expect.element(page.getByRole("button", { name: /Café/ })).toBeDisabled();
+        await new Promise((r) => setTimeout(r, 200));
+        expect(acciones.agregar).toHaveBeenCalledTimes(1);
+        liberar();
+        await vi.waitFor(() => {
+          expect(router.refresh).toHaveBeenCalledTimes(1);
+        });
+        expect(acciones.agregar).toHaveBeenCalledTimes(1);
+      });
+
+      it("el segundo toque sobre el MISMO producto recién agregado sigue ignorado durante medio segundo; pasado ese tiempo, la hoja abre", async () => {
+        const acciones = accionesFalsas();
+        await render(pantalla(fichaSinPlatos, acciones, { catalogo: conDosProductos }));
+        await agregarMedialuna();
+        await userEvent.click(page.getByRole("button", { name: /Medialuna/ }));
+        await new Promise((r) => setTimeout(r, 200));
+        await expect.element(hojaAbierta()).not.toBeInTheDocument();
+        expect(acciones.agregar).toHaveBeenCalledTimes(1);
+        await new Promise((r) => setTimeout(r, 650));
+        await userEvent.click(page.getByRole("button", { name: /Medialuna/ }));
+        await expect.element(hojaAbierta()).toBeVisible();
+      });
+    });
+
     it("«Nota para la cocina»: lo escrito viaja como texto con la línea (y otra nota es otro intento); sin nota no viaja la clave", async () => {
       const acciones = accionesFalsas();
       await render(pantalla(fichaSinPlatos, acciones, { catalogo: conCatalogo }));

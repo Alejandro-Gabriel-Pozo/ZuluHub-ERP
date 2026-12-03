@@ -39,6 +39,13 @@ describe.skipIf(base === null)("recorrido del salón: del mapa a la mesa", () =>
     const medialuna = await productoDeBase(mundo.mundo.dueno, mundo.empresa, {
       nombre: "Medialuna",
     });
+    const cafe = await productoDeBase(mundo.mundo.dueno, mundo.empresa, { nombre: "Café" });
+    await precioDeBase(mundo.mundo.dueno, {
+      empresa: mundo.empresa,
+      producto: cafe,
+      precio: "500.00",
+      desde: DESDE,
+    });
     await precioDeBase(mundo.mundo.dueno, {
       empresa: mundo.empresa,
       producto: medialuna,
@@ -206,6 +213,66 @@ describe.skipIf(base === null)("recorrido del salón: del mapa a la mesa", () =>
     // Recargar reinició el espía: lo que cuenta ahora es solo el aviso de anulación, UN diálogo.
     expect(await impresiones()).toHaveLength(1);
     expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("REFRESCO: la hoja de producto abierta justo cuando llega el refresco del salón no se cierra ni pierde lo escrito en ella", async () => {
+    await ir("/salon/mesas/nueva");
+    await pagina.getByLabel("Número", { exact: true }).fill("8");
+    await pagina.getByLabel("Columna", { exact: true }).fill("5");
+    await pagina.getByLabel("Fila", { exact: true }).fill("2");
+    await pagina.getByLabel("Sillas", { exact: true }).fill("4");
+    await pagina.getByRole("button", { name: "Guardar" }).click();
+    await pagina.waitForURL("**/salon/mesas");
+    await ir("/salon");
+    await pagina.getByRole("link", { name: "Mesa 8" }).click();
+    await pagina.waitForURL(/\/salon\/cuenta\/[0-9a-f-]{36}$/);
+    await pagina.getByLabel("Comensales", { exact: true }).fill("2");
+    await pagina.getByRole("button", { name: "Tomar pedido" }).click();
+    await pagina.getByText("La mesa no tiene pedido").waitFor();
+
+    // El refresco que sigue a «Agregar» se demora: da el tiempo de abrir la hoja ANTES de que llegue (lo que en un servidor lento pasa solo).
+    let demorar = false;
+    let liberarRefresco: () => void = () => undefined;
+    const refrescoLiberado = new Promise<void>((resolver) => {
+      liberarRefresco = resolver;
+    });
+    await pagina.route("**/*", async (ruta) => {
+      if (demorar && ruta.request().headers()["rsc"] === "1") {
+        demorar = false;
+        await refrescoLiberado;
+      }
+      await ruta.continue();
+    });
+    demorar = true;
+    await pagina.getByRole("button", { name: /^Medialuna/ }).click();
+    await pagina.getByRole("button", { name: /^Agregar( ·|$)/ }).click();
+    // Pasó el bloqueo de doble toque tras cerrar la hoja: se abre la hoja de nuevo, con una nota escrita, mientras el refresco sigue en camino.
+    await pagina.waitForTimeout(700);
+    await pagina.getByRole("button", { name: /^Medialuna/ }).click();
+    const nota = pagina.getByRole("dialog").getByLabel("Nota para la cocina", { exact: true });
+    await nota.fill("sin cebolla");
+    liberarRefresco();
+    // El refresco llega: la mesa ya muestra el plato agregado, y la hoja sigue abierta con lo escrito.
+    await pagina.getByText("1 × Medialuna").waitFor({ state: "attached" });
+    await pagina.waitForLoadState("networkidle");
+    expect(await pagina.getByRole("dialog").isVisible()).toBe(true);
+    expect(await nota.inputValue()).toBe("sin cebolla");
+    await pagina.unroute("**/*");
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("un producto distinto tocado apenas termina de agregar el anterior abre su hoja (no se pierde el toque) y no agrega nada solo", async () => {
+    await ir("/salon");
+    await pagina.getByRole("link", { name: "Mesa 8" }).click();
+    await pagina.waitForURL(/\/salon\/cuenta\/[0-9a-f-]{36}$/);
+    await pagina.getByRole("button", { name: /^Medialuna/ }).click();
+    await pagina.getByRole("button", { name: /^Agregar( ·|$)/ }).click();
+    // Sin esperar: el botón del producto se habilita en cuanto vuelve el pedido, antes de que pasen los 500 ms de la guarda del doble toque.
+    await pagina.getByRole("button", { name: /^Café/ }).click();
+    await pagina.getByRole("dialog", { name: "Café" }).waitFor({ timeout: 5_000 });
+    await pagina.getByText("1 × Medialuna").waitFor({ state: "attached" });
+    // El toque solo abrió la hoja: nada se agregó (no hay una línea «1 × Café» en la mesa).
+    expect(await pagina.getByText("1 × Café").count()).toBe(0);
   });
 
   it("una mesa que no existe o un id mal formado dan el genérico, sin romper la página", async () => {

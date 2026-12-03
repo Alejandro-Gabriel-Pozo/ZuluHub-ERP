@@ -33,7 +33,10 @@ export type PropsDeCatalogoDeLaMesa = Readonly<{
   rotuloDeNota?: string | undefined;
 }>;
 
-/** Tras cerrar la hoja se ignora un segundo toque sobre un producto: evita abrirla dos veces con un doble toque (igual que la venta rápida). */
+/**
+ * Tras cerrar la hoja se ignora, durante este tiempo, un segundo toque sobre EL MISMO producto: evita abrirla dos veces con un doble toque. Un toque sobre OTRO producto sí pasa (con un servidor rápido
+ * es el siguiente toque legítimo del mozo); si fuera la mitad de un doble toque, solo abre la hoja de ese producto y no agrega nada hasta que se aprieta «Agregar».
+ */
 const ESPERA_TRAS_CERRAR_LA_HOJA_MS = 500;
 
 /**
@@ -52,7 +55,8 @@ export function CatalogoDeLaMesa({
   const [busqueda, setBusqueda] = useState("");
   const [seccionId, setSeccionId] = useState<string | null>(null);
   const [abierto, setAbierto] = useState<ProductoDeLaVenta | null>(null);
-  const hojaBloqueada = useRef(false);
+  /** El producto cuya hoja se cerró hace menos de `ESPERA_TRAS_CERRAR_LA_HOJA_MS`. */
+  const productoBloqueado = useRef<string | null>(null);
   const temporizador = useRef<ReturnType<typeof setTimeout> | null>(null);
   const visibles = useMemo(
     () => productosVisibles(productos, secciones, busqueda, seccionId),
@@ -61,10 +65,10 @@ export function CatalogoDeLaMesa({
   const formaAbierta = abierto === null ? null : formaDeCantidad(abierto);
 
   const cerrarHoja = () => {
-    hojaBloqueada.current = true;
+    productoBloqueado.current = abierto?.id ?? null;
     if (temporizador.current !== null) clearTimeout(temporizador.current);
     temporizador.current = setTimeout(() => {
-      hojaBloqueada.current = false;
+      productoBloqueado.current = null;
     }, ESPERA_TRAS_CERRAR_LA_HOJA_MS);
     setAbierto(null);
   };
@@ -136,7 +140,7 @@ export function CatalogoDeLaMesa({
                   className={estilosDeLaVenta["tarjeta"]}
                   disabled={!sePuedeAgregar(p) || ocupado}
                   onClick={() => {
-                    if (!hojaBloqueada.current) setAbierto(p);
+                    if (productoBloqueado.current !== p.id) setAbierto(p);
                   }}
                 >
                   <span className={estilosDeLaVenta["nombre"]}>{p.nombre}</span>
