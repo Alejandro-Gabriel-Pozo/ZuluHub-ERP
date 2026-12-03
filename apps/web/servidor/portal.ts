@@ -2,7 +2,12 @@ import "server-only";
 import { revalidatePath } from "next/cache";
 import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import {
+  respuestaDeFalloDelLogo,
+  respuestaDelLogo,
+} from "../../../src/composicion/respuesta-de-logo";
+import {
   guardarElPortal,
+  imagenDelPortalParaAdministrar,
   verElPortal,
   type DependenciasDePortalWeb,
   type PortalParaLaPantalla,
@@ -35,6 +40,31 @@ export function cargarElPortal(
   contexto: ContextoOperativo,
 ): Promise<Respuesta<PortalParaLaPantalla | null>> {
   return verElPortal(dependencias, contexto);
+}
+
+/**
+ * Los bytes de la imagen GUARDADA del portal para la vista previa de esta pantalla (la ruta `/catalogo/portal/imagen/<versión>.webp`), o `null` (404 neutro). Quién y dónde lo resuelve `conLaEmpresa` (sesión, origen
+ * propio y empresa elegida: nunca el navegador); el permiso de ver lo exige la consulta. Cualquier fallo es `null`. Chequeo: `test/web/portal-servidor.test.ts`.
+ */
+export async function cargarLaImagenDelPortal(tramoDeVersion: string): Promise<Uint8Array | null> {
+  const r = await conLaEmpresa(async (contexto) => ({
+    ok: true as const,
+    dato: await imagenDelPortalParaAdministrar(dependencias, contexto, tramoDeVersion),
+  }));
+  return r.ok ? r.dato : null;
+}
+
+/**
+ * La respuesta de la ruta `/catalogo/portal/imagen/<versión>.webp`: la imagen guardada (WebP validada, `nosniff`, solo para el navegador de quien la pidió) o un 404 plano para todo lo que no se sirve (sin
+ * sesión, sin permiso, versión que no es la guardada, proveedor caído: no hay oráculo). Un fallo inesperado es un 500 sin detalle (puede traer datos de conexión). Chequeo: `test/web/portal-servidor.test.ts`.
+ */
+export async function atenderLaImagenDelPortal(tramoDeVersion: string): Promise<Response> {
+  try {
+    return respuestaDelLogo(await cargarLaImagenDelPortal(tramoDeVersion), true);
+  } catch {
+    console.error("[portal] no se pudo atender la imagen de la vista previa");
+    return respuestaDeFalloDelLogo();
+  }
 }
 
 /**

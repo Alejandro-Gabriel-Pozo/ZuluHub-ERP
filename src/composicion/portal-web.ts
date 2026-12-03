@@ -1,5 +1,8 @@
 import { qrComoSvg, qrConLogoComoSvg } from "../adaptadores/qr/qr-svg";
-import { direccionCanonica } from "../capacidades/activos/direccion-externa";
+import {
+  armarDestinoDeImagenDelPortal,
+  direccionCanonica,
+} from "../capacidades/activos/direccion-externa";
 import type { MemoriaDeLogos } from "../capacidades/activos/memoria-de-logos";
 import { errorDeCodigo, type Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
@@ -8,7 +11,7 @@ import {
   type CasosDeUsoDePortal,
   type ConsultasDePortal,
 } from "../modulos/portal/publico";
-import { err } from "../primitivas/resultado/resultado";
+import { err, ok } from "../primitivas/resultado/resultado";
 import type { ImagenesExternas } from "../puertos/imagenes-externas";
 import {
   aRespuesta,
@@ -19,6 +22,10 @@ import {
 import { traducirErrorDeCatalogo } from "./errores-de-catalogo";
 import { leerElPedidoDeGuardarElPortal } from "./entradas-de-portal";
 import { logoParaElQr } from "./logo-para-el-qr";
+import {
+  EXTENSION_DE_LOGO_SERVIDO,
+  versionDeLaRuta,
+} from "../capacidades/experiencia/vidriera/logo-publico";
 
 /**
  * El portal de la vidriera para la pantalla de configuración: ver el portal de la empresa y guardarlo. Vive acá, y no en `apps/web`, para probarse con la base real sin levantar Next (igual
@@ -46,7 +53,7 @@ export type DependenciasDePortalWeb = Readonly<{
     contexto: ContextoOperativo,
   ) => Promise<Readonly<{ host: string; codigoDelPortal: string | null }> | null>;
   /** Para el logo del centro del QR: el traedor seguro del logo (el mismo de la página pública) y la memoria de sus bytes. */
-  traedorDeLogo: () => Pick<ImagenesExternas, "traerLogo">;
+  traedorDeLogo: () => Pick<ImagenesExternas, "traerLogo" | "traerImagenDelPortal">;
   memoriaDeLogo: () => MemoriaDeLogos;
 }>;
 
@@ -88,6 +95,8 @@ export type PortalParaLaPantalla = Readonly<{
   colorDetras: string | null;
   logoVisible: boolean;
   imagen: string | null;
+  /** Dónde la vista previa de ESTA pantalla pide la imagen guardada (`/catalogo/portal/imagen/<versión>.webp`, del host de la app: la CSP no deja la dirección externa); `null` si no hay imagen guardada. */
+  rutaDeLaImagen: string | null;
   /** La dirección del logo de la empresa, armada de sus partes; `null` si no tiene. */
   logo: string | null;
   /** La dirección pública del portal (`https://<host>/portal/<código>`): el host público de la carta de la empresa (el propio o el de su marca; nunca el de la app); sin ninguno, solo el camino. */
@@ -142,6 +151,38 @@ async function logoDelPortalParaElQr(
   );
 }
 
+/** La dirección de la imagen guardada del portal para quien lo administra (la vista previa): del host de la app, con la versión guardada. UN solo lugar: la arma la lectura y la atiende `imagenDelPortalParaAdministrar`. */
+export const rutaDeLaImagenParaAdministrar = (version: string): string =>
+  `/catalogo/portal/imagen/${version}${EXTENSION_DE_LOGO_SERVIDO}`;
+
+/**
+ * Los bytes de la imagen GUARDADA del portal para la vista previa de quien lo administra, o `null` (la ruta responde un 404 neutro: no hay oráculo). La CSP de la app solo deja imágenes propias, así que la
+ * dirección externa no se puede usar en la pantalla: el servidor la trae con el traedor seguro (el mismo del portal público: cuenta declarada, host y ruta permitidos, tamaño, WebP) y la entrega desde acá.
+ * Pasos que cortan con `null`: la versión pedida tiene que ser la guardada (ANTES de salir a ningún lado: un enlace viejo o inventado no cuesta una conexión), el portal se lee con el permiso de VER
+ * (`vidrieras.ver`, dentro de la consulta) y de la empresa de la sesión, y la imagen sale de lo guardado, nunca de lo que traiga el pedido. Cualquier fallo del portal o del traedor es `null`.
+ */
+export async function imagenDelPortalParaAdministrar(
+  d: DependenciasDePortalWeb,
+  contexto: ContextoOperativo,
+  tramoDeVersion: string,
+): Promise<Uint8Array | null> {
+  const version = versionDeLaRuta(tramoDeVersion);
+  if (version === null) return null;
+  const vista = await d.consultas().verPortalDeLaVidriera(contexto);
+  if (!vista.ok || vista.valor === null) return null;
+  const { portal, cuentasDeImagen } = vista.valor;
+  const partes = portal.datos.imagen;
+  if (partes === null || partes.version !== version) return null;
+  const destino = armarDestinoDeImagenDelPortal(partes, cuentasDeImagen);
+  if (!destino.ok) return null;
+  // La empresa (cada portal es de una) y la dirección exacta: una imagen cambiada nunca hereda los bytes ni el fallo de la anterior.
+  const clave = `portal-admin|${portal.codigo}|imagen|${direccionCanonica(partes)}`;
+  return d.memoriaDeLogo().obtener(clave, async () => {
+    const traido = await d.traedorDeLogo().traerImagenDelPortal(destino.valor);
+    return traido.ok ? ok(traido.valor) : err({ transitorio: traido.error === "OCUPADO" });
+  });
+}
+
 /** El portal de la empresa (o `null` si todavía no lo creó). Es una LECTURA: no escribe ni audita. */
 export async function verElPortal(
   d: DependenciasDePortalWeb,
@@ -180,6 +221,8 @@ export async function verElPortal(
         colorDetras: datos.colorDetras,
         logoVisible: datos.logoVisible,
         imagen: datos.imagen === null ? null : direccionCanonica(datos.imagen),
+        rutaDeLaImagen:
+          datos.imagen === null ? null : rutaDeLaImagenParaAdministrar(datos.imagen.version),
         logo: datos.logo === null ? null : direccionCanonica(datos.logo),
         direccion,
         qrSvg:

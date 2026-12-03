@@ -22,6 +22,7 @@ const PORTAL: PortalDeLaPantalla = {
   colorDetras: null,
   logoVisible: true,
   imagen: "https://res.cloudinary.com/demo/image/upload/v1700000000/portal/fondo.jpg",
+  rutaDeLaImagen: "/catalogo/portal/imagen/1700000000.webp",
   logo: null,
   direccion: "https://marca.test/portal/CODIGO",
   qrSvg: "<svg></svg>",

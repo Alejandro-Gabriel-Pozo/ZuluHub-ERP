@@ -277,6 +277,14 @@ export function FormularioDePortal({ formulario, accion }: PropsDeFormularioDePo
               titulo={formulario.sucursales.vistaPrevia}
               variante={variante}
               imagen={imagen}
+              imagenGuardada={
+                formulario.imagen.rutaDeLaImagen === null
+                  ? null
+                  : {
+                      direccion: formulario.imagen.valorInicial,
+                      ruta: formulario.imagen.rutaDeLaImagen,
+                    }
+              }
               vista={armarLaVistaPrevia(filas)}
             />
           )}

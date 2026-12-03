@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { aplicarEstilos } from "../../primitivas/aplicar-estilos";
 import estilos from "./PantallaDePortal.module.css";
 import type { VistaPreviaArmada } from "./modelo-de-sucursales-del-portal";
@@ -9,6 +10,11 @@ export type PropsDeVistaPreviaDelPortal = Readonly<{
   variante: string;
   /** La dirección de la imagen de la variante B tal como se escribió (vacía: sin imagen). */
   imagen: string;
+  /**
+   * La imagen GUARDADA y dónde pedirla a esta misma aplicación (la CSP de la app solo deja imágenes propias, así que la dirección externa escrita no se puede dibujar): se muestra solo si la dirección escrita
+   * es la guardada; si no (todavía sin guardar, o cambiada), el lienzo queda en proporción 16/9 sin imagen y al guardar aparece. `null`: no hay imagen guardada.
+   */
+  imagenGuardada: Readonly<{ direccion: string; ruta: string }> | null;
   vista: VistaPreviaArmada;
 }>;
 
@@ -20,8 +26,17 @@ export function VistaPreviaDelPortal({
   titulo,
   variante,
   imagen,
+  imagenGuardada,
   vista,
 }: PropsDeVistaPreviaDelPortal) {
+  // La ruta cuya carga falló (el servidor la corta con 404 si la cuenta ya no vale o el proveedor no responde): el lienzo vuelve a su proporción fija en vez de colapsar.
+  const [fallida, setFallida] = useState<string | null>(null);
+  const ruta =
+    imagenGuardada !== null &&
+    imagen.trim() === imagenGuardada.direccion &&
+    fallida !== imagenGuardada.ruta
+      ? imagenGuardada.ruta
+      : null;
   return (
     <section className={estilos["grupo"]} aria-label={titulo}>
       <h2 className={estilos["leyenda"]}>{titulo}</h2>
@@ -29,14 +44,19 @@ export function VistaPreviaDelPortal({
         <>
           <div
             className={
-              imagen.trim() === ""
-                ? `${estilos["lienzo"]} ${estilos["sinImagen"]}`
-                : estilos["lienzo"]
+              ruta === null ? `${estilos["lienzo"]} ${estilos["sinImagen"]}` : estilos["lienzo"]
             }
           >
-            {imagen.trim() === "" ? null : (
-              // La imagen es de un proveedor externo permitido; es una vista previa, sin texto alternativo propio.
-              <img className={estilos["imagen"]} src={imagen.trim()} alt="" />
+            {ruta === null ? null : (
+              // Imagen de esta misma aplicación (la guardada, traída por el servidor); es una vista previa, sin texto alternativo propio.
+              <img
+                className={estilos["imagen"]}
+                src={ruta}
+                alt=""
+                onError={() => {
+                  setFallida(ruta);
+                }}
+              />
             )}
             {vista.zonas.map((z) => (
               <div

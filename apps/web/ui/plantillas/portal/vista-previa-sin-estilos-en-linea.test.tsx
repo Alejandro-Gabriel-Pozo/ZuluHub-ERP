@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { VistaPreviaDelPortal } from "./VistaPreviaDelPortal.cliente";
 import { armarLaVistaPrevia, type FilaDeSucursal } from "./modelo-de-sucursales-del-portal";
@@ -51,6 +51,7 @@ const pantalla = () => (
     titulo="Vista previa"
     variante="B"
     imagen=""
+    imagenGuardada={null}
     vista={armarLaVistaPrevia(FILAS)}
   />
 );
@@ -80,5 +81,52 @@ describe("VistaPreviaDelPortal y la CSP", () => {
     expect((a?.height ?? 0) / lienzo.height).toBeCloseTo(0.4, 2);
     // Y no están amontonadas: la segunda queda a la derecha de la primera.
     expect((b?.left ?? 0) - (a?.left ?? 0)).toBeGreaterThan(lienzo.width * 0.3);
+  });
+});
+
+describe("VistaPreviaDelPortal y la imagen (la CSP solo deja imágenes de la propia app)", () => {
+  const EXTERNA = "https://res.cloudinary.com/demo/image/upload/v1700000000/portal/fondo.jpg";
+  const RUTA = "/catalogo/portal/imagen/1700000000.webp";
+  const conImagen = (escrita: string, guardada: { direccion: string; ruta: string } | null) => (
+    <VistaPreviaDelPortal
+      titulo="Vista previa"
+      variante="B"
+      imagen={escrita}
+      imagenGuardada={guardada}
+      vista={armarLaVistaPrevia(FILAS)}
+    />
+  );
+  const lienzo = () =>
+    document.querySelector<HTMLElement>("[data-pisada]")?.parentElement as HTMLElement;
+  const razon = () =>
+    lienzo().getBoundingClientRect().width / lienzo().getBoundingClientRect().height;
+
+  it("con la dirección escrita igual a la guardada pide la imagen a la propia app (nunca a la dirección externa)", async () => {
+    await render(conImagen(EXTERNA, { direccion: EXTERNA, ruta: RUTA }));
+    const imagenes = [...document.querySelectorAll("img")];
+    expect(imagenes.map((i) => i.getAttribute("src"))).toEqual([RUTA]);
+    expect(document.querySelector(`img[src^="https://"]`)).toBeNull();
+  });
+
+  it("sin imagen guardada, o con una dirección escrita que todavía no se guardó, no hay imagen y el lienzo queda en 16/9 (no colapsa)", async () => {
+    await render(conImagen(EXTERNA, null));
+    expect(document.querySelector("img")).toBeNull();
+    expect(razon()).toBeCloseTo(16 / 9, 1);
+  });
+
+  it("dirección escrita distinta de la guardada: sin imagen y en 16/9, aunque haya una guardada", async () => {
+    await render(conImagen(`${EXTERNA}?otra`, { direccion: EXTERNA, ruta: RUTA }));
+    expect(document.querySelector("img")).toBeNull();
+    expect(razon()).toBeCloseTo(16 / 9, 1);
+  });
+
+  it("si la imagen guardada no carga (404), la imagen se saca y el lienzo vuelve a 16/9 en vez de colapsar", async () => {
+    await render(
+      conImagen(EXTERNA, { direccion: EXTERNA, ruta: "/no-existe-para-la-prueba.webp" }),
+    );
+    await vi.waitFor(() => {
+      expect(document.querySelector("img")).toBeNull();
+    });
+    expect(razon()).toBeCloseTo(16 / 9, 1);
   });
 });

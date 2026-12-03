@@ -44,6 +44,8 @@ export type PortalDeLaPantalla = Readonly<{
   colorDetras: string | null;
   logoVisible: boolean;
   imagen: string | null;
+  /** Dónde la vista previa pide la imagen guardada (de esta misma aplicación); `null` si no hay. */
+  rutaDeLaImagen: string | null;
   logo: string | null;
   /** La dirección pública del portal y su QR (SVG); el QR es `null` si no hay host. */
   direccion: string;
@@ -93,6 +95,8 @@ export type PortalArmado = Readonly<{
     imagen: Readonly<{
       etiqueta: string;
       valorInicial: string;
+      /** Dónde la vista previa pide la imagen GUARDADA (de esta misma aplicación: la CSP no deja la dirección externa); `null` si no hay imagen guardada. */
+      rutaDeLaImagen: string | null;
       direccionNoSirve: string;
       quitar: string;
     }>;
@@ -221,6 +225,7 @@ export function armarElPortal(
       imagen: {
         etiqueta: texto(d, "catalogo.carta.direccion_de_la_imagen"),
         valorInicial: portal?.imagen ?? "",
+        rutaDeLaImagen: portal?.rutaDeLaImagen ?? null,
         direccionNoSirve: texto(d, "catalogo.carta.direccion_no_sirve"),
         quitar: texto(d, "catalogo.carta.quitar"),
       },
