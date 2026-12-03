@@ -1,3 +1,6 @@
+"use client";
+
+import { aplicarEstilos } from "../../primitivas/aplicar-estilos";
 import estilos from "./PantallaDePortal.module.css";
 import type { VistaPreviaArmada } from "./modelo-de-sucursales-del-portal";
 
@@ -40,11 +43,14 @@ export function VistaPreviaDelPortal({
                 key={z.sucursalId}
                 className={z.pisada ? `${estilos["zona"]} ${estilos["pisada"]}` : estilos["zona"]}
                 data-pisada={z.pisada ? "si" : "no"}
-                style={{
-                  left: `${z.izquierda}%`,
-                  top: `${z.arriba}%`,
-                  width: `${z.ancho}%`,
-                  height: `${z.alto}%`,
+                // La posición va por CSSOM, nunca como atributo `style=`: la CSP real de la app (`style-src` sin `unsafe-inline`) lo bloquea y las zonas quedaban todas amontonadas arriba a la izquierda.
+                ref={(zona) => {
+                  aplicarEstilos(zona, {
+                    left: `${z.izquierda}%`,
+                    top: `${z.arriba}%`,
+                    width: `${z.ancho}%`,
+                    height: `${z.alto}%`,
+                  });
                 }}
               >
                 {z.nombre}

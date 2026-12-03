@@ -47,7 +47,7 @@ export const FICHA_DEL_PORTAL = {
     "apps/web/ui/plantillas/portal/FormularioDePortal.cliente.tsx",
     "apps/web/ui/plantillas/carta/DireccionDeLaCarta.cliente.tsx",
     "apps/web/ui/plantillas/portal/EditorDeSucursalesDelPortal.cliente.tsx",
-    "apps/web/ui/plantillas/portal/VistaPreviaDelPortal.tsx",
+    "apps/web/ui/plantillas/portal/VistaPreviaDelPortal.cliente.tsx",
     "apps/web/ui/plantillas/portal/modelo-de-portal.ts",
     "apps/web/ui/plantillas/portal/modelo-de-sucursales-del-portal.ts",
   ],
