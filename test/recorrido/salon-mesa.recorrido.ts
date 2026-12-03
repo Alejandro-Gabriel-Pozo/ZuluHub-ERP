@@ -271,7 +271,8 @@ describe.skipIf(base === null)("recorrido del salón: del mapa a la mesa", () =>
     await pagina.getByRole("button", { name: /^Café/ }).click();
     await pagina.getByRole("dialog", { name: "Café" }).waitFor({ timeout: 5_000 });
     await pagina.getByText("1 × Medialuna").waitFor({ state: "attached" });
-    expect(await pagina.getByRole("listitem").filter({ hasText: "Café" }).count()).toBe(0);
+    // El toque solo abrió la hoja: nada se agregó (no hay una línea «1 × Café» en la mesa).
+    expect(await pagina.getByText("1 × Café").count()).toBe(0);
   });
 
   it("una mesa que no existe o un id mal formado dan el genérico, sin romper la página", async () => {
