@@ -1,0 +1,126 @@
+import { describe, expect, it } from "vitest";
+import { entradaDeRegistrarGasto } from "./entradas-de-gastos";
+
+const ID = "0b0b0b0b-1111-4222-8333-444444444444";
+const RUBRO = "0c0c0c0c-1111-4222-8333-444444444444";
+
+const gasto = (cambios: Record<string, unknown> = {}) => ({
+  tipo: "FACTURA_A",
+  puntoDeVenta: 5,
+  numero: "123",
+  fecha: "2026-10-15",
+  renglones: [{ rubroId: RUBRO, neto: "10000.00", alicuota: "21" }],
+  totalSegunFactura: "12100.00",
+  imputaciones: [
+    { sucursalId: ID, porcentaje: "60" },
+    { sucursalId: null, porcentaje: "40" },
+  ],
+  ...cambios,
+});
+const pedido = (cambios: Record<string, unknown> = {}) => ({
+  clave: ID,
+  proveedorId: ID,
+  gasto: gasto(cambios),
+});
+
+describe("la frontera de «Nuevo gasto»", () => {
+  it("toma solo lo declarado; el número que viaja como texto de dígitos es un entero; los opcionales en blanco son «no hay»", () => {
+    const r = entradaDeRegistrarGasto(
+      pedido({
+        vencimientoDePago: "  ",
+        periodo: "",
+        percepciones: " ",
+        cuitDelProveedor: "",
+        condicionIva: undefined,
+      }),
+    );
+    expect(r).toEqual({
+      ok: true,
+      valor: {
+        clave: ID,
+        proveedorId: ID,
+        gasto: {
+          tipo: "FACTURA_A",
+          puntoDeVenta: 5,
+          numero: 123,
+          fecha: "2026-10-15",
+          vencimientoDePago: null,
+          periodo: null,
+          renglones: [{ rubroId: RUBRO, neto: "10000.00", alicuota: "21" }],
+          percepciones: null,
+          totalSegunFactura: "12100.00",
+          cuitDelProveedor: null,
+          condicionIva: null,
+          imputaciones: [
+            { sucursalId: ID, porcentaje: "60" },
+            { sucursalId: null, porcentaje: "40" },
+          ],
+        },
+      },
+    });
+  });
+
+  it("una sucursal ausente es «sin sucursal» y una B no lleva alícuota", () => {
+    const r = entradaDeRegistrarGasto(
+      pedido({
+        tipo: "FACTURA_B",
+        renglones: [{ rubroId: RUBRO, neto: "5" }],
+        imputaciones: [{ porcentaje: "100" }],
+        periodo: "2026-10",
+        vencimientoDePago: "2026-11-01",
+        percepciones: "3.50",
+        cuitDelProveedor: "20123456786",
+        condicionIva: "RESPONSABLE_INSCRIPTO",
+      }),
+    );
+    expect(r).toMatchObject({
+      ok: true,
+      valor: {
+        gasto: {
+          renglones: [{ rubroId: RUBRO, neto: "5", alicuota: null }],
+          imputaciones: [{ sucursalId: null, porcentaje: "100" }],
+          periodo: "2026-10",
+          vencimientoDePago: "2026-11-01",
+          percepciones: "3.50",
+          cuitDelProveedor: "20123456786",
+          condicionIva: "RESPONSABLE_INSCRIPTO",
+        },
+      },
+    });
+  });
+
+  it("rechaza lo que no es la forma y toda clave de más (empresa, persona, estado, importes calculados, sucursal suelta)", () => {
+    const malos: unknown[] = [
+      null,
+      "texto",
+      {},
+      { ...pedido(), clave: "no-es-uuid" },
+      { ...pedido(), proveedorId: "x" },
+      { ...pedido(), empresaId: ID },
+      { ...pedido(), personaId: ID },
+      { ...pedido(), estado: "A_PAGAR" },
+      { ...pedido(), gasto: undefined },
+      pedido({ tipo: "OTRO" }),
+      pedido({ puntoDeVenta: "1.5" }),
+      pedido({ numero: -1 }),
+      pedido({ fecha: 20261015 }),
+      pedido({ renglones: [] }),
+      pedido({ renglones: [{ rubroId: "x", neto: "1" }] }),
+      pedido({ renglones: [{ rubroId: RUBRO, neto: 5 }] }),
+      pedido({ renglones: [{ rubroId: RUBRO, neto: "1", alicuota: "99" }] }),
+      pedido({ renglones: [{ rubroId: RUBRO, neto: "1", netoDeLinea: "1" }] }),
+      pedido({ renglones: [{ rubroId: RUBRO, neto: "1", productoId: ID }] }),
+      pedido({ totalSegunFactura: 12100 }),
+      pedido({ totalCalculado: "1" }),
+      pedido({ sucursalId: ID }),
+      pedido({ imputaciones: [] }),
+      pedido({ imputaciones: [{ sucursalId: "x", porcentaje: "100" }] }),
+      pedido({ imputaciones: [{ sucursalId: ID, porcentaje: 100 }] }),
+      pedido({ imputaciones: [{ sucursalId: ID, porcentaje: "100", importe: "1" }] }),
+      pedido({ percepciones: 3 }),
+    ];
+    for (const malo of malos) {
+      expect(entradaDeRegistrarGasto(malo), JSON.stringify(malo)).toMatchObject({ ok: false });
+    }
+  });
+});
