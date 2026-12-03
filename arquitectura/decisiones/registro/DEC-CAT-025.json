@@ -3,8 +3,8 @@
   "fecha": "2026-12-02",
   "quien": "dueño",
   "tipo": "CLIENTE",
-  "estado": "CONFIRMADA",
+  "estado": "CORREGIDA",
   "decision": "El Libro de la carta cuenta el tiempo de espera desde la primera pintura, no desde el inicio de la navegación; sin primera pintura, ahorro de datos, 2g o movimiento reducido, la carta sigue en Lista.",
-  "que_cambia": "Un servidor en frío o una descarga lenta ya no dejan en Lista a una PC normal: el corte de 2,5 s se mide desde que la Lista se ve. Sin primera pintura medida se cuenta como antes (ante la duda, Lista). Sin textos nuevos.",
+  "que_cambia": "Un servidor en frío o una descarga lenta ya no dejan en Lista a una PC normal: el corte de 2,5 s se mide desde que la Lista se ve. Sin primera pintura medida se cuenta como antes (ante la duda, Lista). Sin textos nuevos. Corregida por DEC-CAT-027.",
   "donde": "Dueño, 02/12/2026, «Sí a las dos, aprobado» (vía el orquestador), sobre 03-experiencia-de-la-carta.md §4.4 (dueño 13/10/2026); capa-de-libro.ts, PlantillaDeVidriera.cliente.tsx y pruebas."
 }

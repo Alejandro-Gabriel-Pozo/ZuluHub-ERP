@@ -70,8 +70,8 @@ function mismoIndicador(a: IndicadorDeHoja, b: IndicadorDeHoja): boolean {
 /**
  * El modelo Libro (03 §4; aspecto: maqueta v4 aprobada por el dueño el 01/12/2026): una CAPA sobre el mismo contenido de la Lista. Una pista horizontal con ajuste al deslizar (`scroll-snap`)
  * y una página por cada cosa: portada, índice y una por sección. Cada página se desplaza hacia abajo por dentro, con un degradé al pie y un riel fino que avisan que hay más. Es DOM común (nunca canvas):
- * el lector de pantalla, el zoom y la búsqueda del navegador siguen funcionando. Solo se monta después de hidratar y si el entorno lo permite (`puedeMontarseElLibro`); si no, la carta es la Lista
- * (esa reserva automática se mantiene; el control manual «Ver como lista» y el de «Letra» se quitaron, DEC-CAT-016).
+ * el lector de pantalla, el zoom y la búsqueda del navegador siguen funcionando. Solo se monta después de hidratar (DEC-CAT-027: sin otra condición del navegador); hasta entonces la carta es la Lista
+ * del servidor (el control manual «Ver como lista» y el de «Letra» se quitaron, DEC-CAT-016).
  *
  * SUPUESTO (DEC-CAT-016): dentro del Libro no hay búsqueda ni miniaturas de foto en los ítems (la maqueta no las muestra); la foto sigue en la tarjeta del producto.
  */
