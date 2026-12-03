@@ -1,6 +1,11 @@
-import { importeCero, sumar, type Importe } from "../../../primitivas/dinero/importe";
+import {
+  importeCero,
+  importeDesdeTexto,
+  sumar,
+  type Importe,
+} from "../../../primitivas/dinero/importe";
 import { ARS } from "../../../primitivas/dinero/moneda";
-import { crearMontoExacto } from "../../../primitivas/dinero/interno";
+import { exactoDeImporte } from "../../../primitivas/dinero/monto-exacto";
 import { prorratearConSobranteAlPrimero } from "../../../primitivas/dinero/prorrateo";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 
@@ -70,7 +75,7 @@ export function repartoDelGasto(
   if (new Set(conceptos.map((c) => c.concepto)).size !== conceptos.length) {
     return err("CONCEPTOS_INVALIDOS");
   }
-  if (conceptos.some((c) => c.importe.moneda !== ARS || c.importe.unidades < 0n)) {
+  if (conceptos.some((c) => c.importe.unidades < 0n)) {
     return err("CONCEPTOS_INVALIDOS");
   }
   if (imputaciones.length === 0) return err("IMPUTACION_INVALIDA");
@@ -87,13 +92,14 @@ export function repartoDelGasto(
     return err("IMPUTACION_INVALIDA");
   }
   const ordenadas = [...leidas].sort((a, b) => comparar(a.sucursalId, b.sucursalId));
-  const pesos = ordenadas.map((i) => crearMontoExacto(ARS, i.centesimas, 1n));
   const partes = ordenadas.map((i) => ({
     sucursalId: i.sucursalId,
     porcentaje: textoDeCentesimas(i.centesimas),
     conceptos: {} as Record<string, Importe>,
     total: importeCero(ARS),
   }));
+  // El porcentaje, con sus dos decimales, es un peso exacto: se lo lleva a un `Importe` (que también tiene dos decimales) y de ahí a `MontoExacto`, sin armar valores a mano.
+  const pesos = partes.map((p) => exactoDeImporte(importeDesdeTexto(ARS, p.porcentaje)));
   for (const { concepto, importe } of conceptos) {
     const repartido = prorratearConSobranteAlPrimero(importe, pesos);
     repartido.forEach((parte, indice) => {

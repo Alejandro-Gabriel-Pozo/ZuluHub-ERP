@@ -55,6 +55,29 @@ describe("el reparto de un gasto entre sucursales", () => {
     expect(textos(r, "iva:21")).toEqual(["7.01", "6.99", "7.00"]);
   });
 
+  it("los porcentajes se normalizan a dos decimales: «33.3», «66.70», «100», «100.0» y «100.00» valen lo que dicen", () => {
+    const r = repartoDelGasto(
+      [{ concepto: "x", importe: importe("10.00") }],
+      [
+        { sucursalId: A, porcentaje: "33.3" },
+        { sucursalId: B, porcentaje: "66.70" },
+      ],
+    );
+    expect(r.ok && r.valor.map((p) => p.porcentaje)).toEqual(["33.30", "66.70"]);
+    for (const cien of ["100", "100.0", "100.00"]) {
+      const sola = repartoDelGasto([], [{ sucursalId: A, porcentaje: cien }]);
+      expect(sola.ok && sola.valor.map((p) => p.porcentaje)).toEqual(["100.00"]);
+    }
+    const unCentesimo = repartoDelGasto(
+      [{ concepto: "x", importe: importe("100.00") }],
+      [
+        { sucursalId: A, porcentaje: "0.01" },
+        { sucursalId: B, porcentaje: "99.99" },
+      ],
+    );
+    expect(textos(unCentesimo, "x")).toEqual(["0.01", "99.99"]);
+  });
+
   it("el orden es fijo: por id ascendente y «sin sucursal» al final, venga como venga", () => {
     const r = repartoDelGasto(
       [{ concepto: "neto:21", importe: importe("100.00") }],
@@ -115,7 +138,7 @@ describe("el reparto de un gasto entre sucursales", () => {
     }
   });
 
-  it("rechaza conceptos repetidos, con importe negativo o de otra moneda", () => {
+  it("rechaza conceptos repetidos y con importe negativo", () => {
     const cien = [{ sucursalId: A, porcentaje: "100" }];
     expect(
       repartoDelGasto(
