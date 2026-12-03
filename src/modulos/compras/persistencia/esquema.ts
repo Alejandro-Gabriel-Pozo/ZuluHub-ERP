@@ -187,6 +187,10 @@ export type ComprasDb = {
     proveedor_razon_social: string;
     letra_no_esperada: Generated<boolean>;
     nivel: string;
+    /** GS-1 (0129): `MERCADERIA` (lo de siempre) o `GASTO`; el permiso de escribirlo es de 0130. */
+    naturaleza: Generated<string>;
+    /** GS-1 (0129): el mes de IVA (primer día del mes); `null` = el mes de la fecha del comprobante. */
+    periodo: string | null;
     es_atajo: boolean;
     estado: Generated<string>;
     fecha_negocio: DeLaBase<string>;
@@ -214,6 +218,17 @@ export type ComprasDb = {
     linea_de_recepcion: number | null;
     /** Solo la factura de N3 lo trae (0065); las de N1 y N2 quedan en `null`. */
     producto_id: string | null;
+    /** GS-1 (0129): el rubro de gasto del renglón (con rubro no hay producto ni recepción). */
+    concepto_id: string | null;
+    registrado_en: DeLaBase<Date>;
+  };
+  /** GS-1 (0129): la imputación de un gasto por sucursal (`sucursal_id` nulo = «sin sucursal»); solo inserción, los porcentajes suman 100,00 (la base lo exige al confirmar). */
+  imputacion_de_comprobante: {
+    empresa_id: string;
+    comprobante_id: string;
+    numero: number;
+    sucursal_id: string | null;
+    porcentaje: string;
     registrado_en: DeLaBase<Date>;
   };
   importe_por_alicuota: {

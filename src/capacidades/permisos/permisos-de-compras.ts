@@ -45,9 +45,11 @@ export const PERMISOS_DE_COMPRAS = {
   "compras.corregir": ["GERENTE", "ADMINISTRADOR"],
   // Exportar compras a Excel (dueño, 25/11/2026, pregunta 4): quien administra o gerencia, y además `costos.ver` (la consulta exige las dos; el archivo lleva importes).
   "compras.exportar": ["GERENTE", "ADMINISTRADOR"],
-  // Rubros de gasto (dueño, 03/12/2026; tramo GS-1; DEC-COM-025): crear y desactivar rubros es de quien administra o gerencia. Los permisos `gastos.ver`, `gastos.registrar` y `gastos.anular` (también para gerente y administrador, decisión del
-  // dueño) los declara GS-2 con sus casos de uso: la regla «acción → caso de uso» no deja declarar un permiso que ningún caso de uso ni consulta usa, y el cargador de las plantillas rechaza una acción sin roles.
+  // Rubros de gasto y gastos (dueño, 03/12/2026; tramos GS-1 y GS-2; DEC-COM-025): crear y desactivar rubros, mirar, registrar y anular un gasto son de quien administra o gerencia; el operador no ve «Gastos» ni «Rubros de gasto».
   "rubros_de_gasto.administrar": ["GERENTE", "ADMINISTRADOR"],
+  "gastos.ver": ["GERENTE", "ADMINISTRADOR"],
+  "gastos.registrar": ["GERENTE", "ADMINISTRADOR"],
+  "gastos.anular": ["GERENTE", "ADMINISTRADOR"],
 } as const satisfies Record<
   keyof (typeof CATALOGO_DE_MODULOS)["compras"]["acciones"],
   readonly RolDeEmpresa[]

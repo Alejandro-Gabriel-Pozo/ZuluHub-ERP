@@ -32,6 +32,10 @@ export type AltaDeComprobante = Readonly<{
   proveedorRazonSocial: string;
   letraNoEsperada: boolean;
   nivel: SelloDeNivelDelComprobante;
+  /** Solo un gasto (GS-2) la trae: sin ella la base pone `MERCADERIA` y no hace falta el permiso de la columna. */
+  naturaleza?: "MERCADERIA" | "GASTO";
+  /** El mes de IVA (primer día del mes) de un gasto; `null` = el mes de la fecha del comprobante. */
+  periodo?: string | null;
   esAtajo: boolean;
   clave: string;
   huella: string;
@@ -225,6 +229,9 @@ export function crearRepositorioDeComprobantes(db: Kysely<ComprasDb>): Repositor
           proveedor_razon_social: alta.proveedorRazonSocial,
           letra_no_esperada: alta.letraNoEsperada,
           nivel: alta.nivel,
+          ...(alta.naturaleza === undefined
+            ? {}
+            : { naturaleza: alta.naturaleza, periodo: alta.periodo ?? null }),
           es_atajo: alta.esAtajo,
           clave_idempotencia: alta.clave,
           huella: alta.huella,

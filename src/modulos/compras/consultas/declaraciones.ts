@@ -38,4 +38,7 @@ export const DECLARACIONES_DE_CONSULTAS = {
   obtenerTolerancias: { accion: "diferencias_de_compra.ver" },
   nivelDeCompras: { accion: "compras.configurar" },
   listarRubrosDeGasto: { accion: "rubros_de_gasto.administrar" },
+  listarGastos: { accion: "gastos.ver" },
+  fichaDeGasto: { accion: "gastos.ver" },
+  listarRubrosParaGasto: { accion: "gastos.registrar" },
 } as const satisfies Record<string, DeclaracionDeCaso>;
