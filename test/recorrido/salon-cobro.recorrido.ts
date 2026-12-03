@@ -68,21 +68,10 @@ describe.skipIf(base === null)(
       await pagina.getByRole("button", { name: /^Agregar( ·|$)/ }).click();
       await pagina.getByRole("heading", { name: "Para enviar" }).waitFor();
     };
-    /**
-     * Agrega un producto MÁS a una cuenta que ya tiene platos. Tras agregar uno, la pantalla se refresca desde el servidor y una hoja abierta justo en ese momento puede cerrarse (en el CI, más lento, pasó una
-     * vez: el botón «Agregar» nunca apareció): si no aparece enseguida, se vuelve a elegir el producto. Es solo del recorrido; el producto no cambia.
-     */
+    /** Agrega un producto MÁS a una cuenta que ya tiene platos (la guarda del doble toque ya no traga el toque sobre otro producto: lo cubre `salon-mesa.recorrido.ts`). */
     const agregarOtroProducto = async (nombre: RegExp) => {
-      const agregar = pagina.getByRole("button", { name: /^Agregar( ·|$)/ });
-      for (let intento = 0; intento < 3; intento += 1) {
-        await pagina.getByRole("button", { name: nombre }).click();
-        const aparecio = await agregar.waitFor({ timeout: 10_000 }).then(
-          () => true,
-          () => false,
-        );
-        if (aparecio) break;
-      }
-      await agregar.click();
+      await pagina.getByRole("button", { name: nombre }).click();
+      await pagina.getByRole("button", { name: /^Agregar( ·|$)/ }).click();
     };
     const enviarYRecargar = async () => {
       await pagina.getByRole("button", { name: "Enviar a cocina" }).click();

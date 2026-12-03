@@ -39,6 +39,13 @@ describe.skipIf(base === null)("recorrido del salón: del mapa a la mesa", () =>
     const medialuna = await productoDeBase(mundo.mundo.dueno, mundo.empresa, {
       nombre: "Medialuna",
     });
+    const cafe = await productoDeBase(mundo.mundo.dueno, mundo.empresa, { nombre: "Café" });
+    await precioDeBase(mundo.mundo.dueno, {
+      empresa: mundo.empresa,
+      producto: cafe,
+      precio: "500.00",
+      desde: DESDE,
+    });
     await precioDeBase(mundo.mundo.dueno, {
       empresa: mundo.empresa,
       producto: medialuna,
@@ -254,14 +261,17 @@ describe.skipIf(base === null)("recorrido del salón: del mapa a la mesa", () =>
     expect(vigilante.tomar()).toEqual([]);
   });
 
-  it("DIAGNOSTICO: tocar un producto apenas termina de agregar el anterior abre la hoja", async () => {
+  it("un producto distinto tocado apenas termina de agregar el anterior abre su hoja (no se pierde el toque) y no agrega nada solo", async () => {
     await ir("/salon");
     await pagina.getByRole("link", { name: "Mesa 8" }).click();
     await pagina.waitForURL(/\/salon\/cuenta\/[0-9a-f-]{36}$/);
     await pagina.getByRole("button", { name: /^Medialuna/ }).click();
     await pagina.getByRole("button", { name: /^Agregar( ·|$)/ }).click();
-    await pagina.getByRole("button", { name: /^Medialuna/ }).click();
-    await pagina.getByRole("button", { name: /^Agregar( ·|$)/ }).waitFor({ timeout: 5_000 });
+    // Sin esperar: el botón del producto se habilita en cuanto vuelve el pedido, antes de que pasen los 500 ms de la guarda del doble toque.
+    await pagina.getByRole("button", { name: /^Café/ }).click();
+    await pagina.getByRole("dialog", { name: "Café" }).waitFor({ timeout: 5_000 });
+    await pagina.getByText("1 × Medialuna").waitFor({ state: "attached" });
+    expect(await pagina.getByRole("listitem").filter({ hasText: "Café" }).count()).toBe(0);
   });
 
   it("una mesa que no existe o un id mal formado dan el genérico, sin romper la página", async () => {
