@@ -31,6 +31,12 @@
   overflow: hidden;
 }
 
+/* Sin imagen de fondo no hay alto propio: una proporción fija da a los porcentajes de las zonas un lienzo donde caber. */
+.sinImagen {
+  min-height: 0;
+  aspect-ratio: 16 / 9;
+}
+
 .imagen {
   display: block;
   width: 100%;
@@ -48,6 +54,11 @@
   color: var(--color-texto);
   font-size: var(--tipo-tamano-chico);
   overflow: hidden;
+}
+
+/* Una zona que se pisa con otra: solo se marca (borde de aviso y rayado); no se mueve ni se impide guardar. */
+.pisada {
+  border: 2px dashed var(--color-aviso);
 }
 
 .tarjetas {

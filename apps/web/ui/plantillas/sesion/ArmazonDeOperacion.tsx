@@ -8,6 +8,10 @@ import type { ClaveDeIcono } from "../../iconos/catalogo";
 import type { ClaveDeArea, ClaveDeFila } from "../../navegacion/menu";
 import { FranjaSinConexion } from "../../patrones/FranjaSinConexion.cliente";
 import { IndicadorDeSesion } from "../../patrones/IndicadorDeSesion.cliente";
+import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
+import type { SucursalDeLaBarraArmada } from "../../patrones/modelo-de-sucursal-de-la-barra";
+import { SucursalDeLaBarra } from "../../patrones/SucursalDeLaBarra.cliente";
+import { ProveedorDeLaSucursal } from "../../patrones/SucursalDelArmazon.cliente";
 import {
   PlantillaOperacion,
   type DestinoDeOperacion,
@@ -46,6 +50,8 @@ export type PropsDeArmazonDeOperacion = Readonly<{
   empresa: string;
   /** Los destinos de los módulos habilitados (en v1, ninguno). */
   modulos?: readonly DestinoDeModulo[];
+  /** La sucursal con la que se trabaja y la acción que la cambia; sin ella (sin permiso para listar sucursales) la barra no dice nada de sucursal. */
+  sucursal?: Readonly<{ armada: SucursalDeLaBarraArmada; accion: AccionDeFormulario }>;
   diccionario?: DiccionarioResuelto;
   children: ReactNode;
 }>;
@@ -62,6 +68,7 @@ export function ArmazonDeOperacion({
   marca,
   empresa,
   modulos = [],
+  sucursal,
   diccionario = {},
   children,
 }: PropsDeArmazonDeOperacion) {
@@ -115,11 +122,24 @@ export function ArmazonDeOperacion({
           empresa={empresa}
           hrefDeCambiarEmpresa="/empresa"
           indicadorDeSesion={<IndicadorDeSesion diccionario={diccionario} />}
+          {...(sucursal === undefined
+            ? {}
+            : {
+                sucursal: (
+                  <SucursalDeLaBarra
+                    sucursal={sucursal.armada}
+                    accion={sucursal.accion}
+                    diccionario={diccionario}
+                  />
+                ),
+              })}
           diccionario={diccionario}
         />
       }
     >
-      {children}
+      <ProveedorDeLaSucursal nombre={sucursal?.armada.actual ?? null}>
+        {children}
+      </ProveedorDeLaSucursal>
     </PlantillaOperacion>
   );
 }

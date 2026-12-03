@@ -9,6 +9,7 @@ export type AccionesDelServidorDeLaMesa = AccionesDeLaCocina &
   AccionesDeImpresion &
   Readonly<{
     tomarPedido: Accion;
+    corregirComensales: Accion;
     agregar: Accion;
     cambiarSalida: Accion;
     cambiarNota: Accion;

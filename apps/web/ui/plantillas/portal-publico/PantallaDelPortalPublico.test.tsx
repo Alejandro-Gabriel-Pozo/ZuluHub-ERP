@@ -52,6 +52,8 @@ const EN_B: VistaDelPortal = {
   ...VISTA,
   variante: "B",
   imagen: PUNTO,
+  // La sucursal con zona (Casa central) no lleva tarjeta; la que no tiene zona (Norte) sí (dueño, 03/12/2026).
+  tarjetas: TARJETAS.filter((t) => t.nombre === "Norte"),
   zonas: [
     {
       clase: "pz0",
@@ -102,13 +104,29 @@ describe("PantallaDelPortalPublico", () => {
       .toHaveAttribute("href", "tel:299123456");
   });
 
-  it("la B: la zona es un enlace con foco visible y el listado de texto sigue debajo; sin imagen no hay zonas", async () => {
+  it("la B: la sucursal con zona es solo una zona transparente y sin cartel (enlace con foco visible) y la que no tiene zona es una tarjeta debajo de la imagen", async () => {
     await render(<PantallaDelPortalPublico vista={EN_B} />);
-    const enlaces = page.getByRole("link", { name: "Ver la carta de Casa central" });
-    expect(enlaces.elements()).toHaveLength(2);
-    enlaces.first().element().focus();
-    expect(document.activeElement).toBe(enlaces.first().element());
-    await expect.element(page.getByRole("link", { name: "Ver la carta de Norte" })).toBeVisible();
+    const zona = page.getByRole("link", { name: "Ver la carta de Casa central" });
+    expect(zona.elements()).toHaveLength(1);
+    const enlace = zona.element();
+    // Transparente: sin relleno, sin borde y sin texto propio (el nombre ya está en la imagen); solo el foco del teclado dibuja contorno.
+    const antes = getComputedStyle(enlace);
+    expect(antes.backgroundColor).toBe("rgba(0, 0, 0, 0)");
+    expect(antes.borderTopWidth).toBe("0px");
+    expect(enlace.textContent).toBe("");
+    expect(antes.outlineStyle).toBe("none");
+    (enlace as HTMLElement).focus();
+    expect(document.activeElement).toBe(enlace);
+    expect(getComputedStyle(enlace).outlineStyle).toBe("solid");
+    expect(getComputedStyle(enlace).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+    const tarjeta = page.getByRole("link", { name: "Ver la carta de Norte" });
+    expect(tarjeta.elements()).toHaveLength(1);
+    await expect.element(tarjeta).toBeVisible();
+    // La tarjeta queda debajo de la imagen.
+    const imagen = document.querySelector("img")?.getBoundingClientRect();
+    expect(tarjeta.element().getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      imagen?.bottom ?? 0,
+    );
   });
 
   it("el enlace «← PORTAL» es un enlace con su texto", async () => {

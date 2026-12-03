@@ -5,6 +5,7 @@ import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import {
   agregarAlPedidoDeLaMesa,
   cambiarDeMesaLaCuenta,
+  corregirLosComensales,
   liberarLaMesa,
   tomarElPedido,
   verElMapaDeMesas,
@@ -26,8 +27,10 @@ import {
   crearLaMesa,
   editarLaMesa,
   medidasDelSalon,
+  verLaCapacidadDelSalon,
   verLaMesa,
   verLasMesas,
+  type CapacidadParaLaPantalla,
   type DependenciasDeMesasWeb,
   type MesaParaLaPantalla,
   type MesasParaLaPantalla,
@@ -92,6 +95,14 @@ export async function cargarLasMesas(
   return sucursal.ok ? verLasMesas(dependencias, contexto, sucursal.dato) : sucursal;
 }
 
+/** La capacidad y la ocupación AHORA de la sucursal de trabajo (sillas, comensales y porcentaje); es una lectura. */
+export async function cargarLaCapacidadDelSalon(
+  contexto: ContextoOperativo,
+): Promise<Respuesta<CapacidadParaLaPantalla>> {
+  const sucursal = await sucursalDeTrabajo(contexto);
+  return sucursal.ok ? verLaCapacidadDelSalon(dependencias, contexto, sucursal.dato) : sucursal;
+}
+
 /** Una mesa de la sucursal de trabajo (para editarla). */
 export async function cargarLaMesa(
   contexto: ContextoOperativo,
@@ -101,7 +112,7 @@ export async function cargarLaMesa(
   return sucursal.ok ? verLaMesa(dependencias, contexto, sucursal.dato, mesaId) : sucursal;
 }
 
-const DATOS_DE_LA_MESA = ["numero", "forma", "tamano", "columna", "fila"] as const;
+const DATOS_DE_LA_MESA = ["numero", "forma", "tamano", "sillas", "columna", "fila"] as const;
 const delFormulario = (datos: FormData) =>
   Object.fromEntries(DATOS_DE_LA_MESA.map((campo) => [campo, textoDe(datos, campo)]));
 
@@ -183,6 +194,12 @@ export const cargarLaFichaDeLaMesa = (crudo: unknown): Promise<Respuesta<FichaPa
 export const tomarElPedidoDeLaMesa = (crudo: unknown) =>
   enLaSucursal((contexto, sucursal) =>
     tomarElPedido(dependenciasDeLaCuenta, contexto, sucursal, crudo),
+  );
+
+/** Corregir los comensales de la cuenta abierta (`{ cuentaId, comensales, versionEsperada? }`; con la versión de la ocupación que la persona vio, si la cuenta ya la tenía). */
+export const corregirLosComensalesDeLaCuentaDelSalon = (crudo: unknown) =>
+  enLaSucursal((contexto, sucursal) =>
+    corregirLosComensales(dependenciasDeLaCuenta, contexto, sucursal, crudo),
   );
 
 /** «Agregar» un producto al pedido (`{ cuentaId, lineaId, productoId, varianteId?, opcionIds, cantidad, precioAbierto?, confirmaciones?, salida? }`; el `lineaId` lo fija la página una vez por intento). */

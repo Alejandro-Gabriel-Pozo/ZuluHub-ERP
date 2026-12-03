@@ -324,7 +324,8 @@ describe.skipIf(base === null)("recorrido de la lista de usuarios", () => {
     await pag.getByText("Desactivado").first().waitFor();
     await pag.getByRole("button", { name: "Desactivar" }).waitFor({ state: "detached" });
     // El gerente puede reasignar el rol de una persona desactivada (sigue desactivada): queda solo el «Guardar» del rol.
-    expect(await pag.getByRole("button").count()).toBe(1);
+    // Solo el contenido de la pantalla: la barra de arriba trae su propio botón de sucursal.
+    expect(await pag.getByRole("main").getByRole("button").count()).toBe(1);
     expect(await pag.getByRole("button", { name: "Guardar" }).count()).toBe(1);
     expect(
       (await aDeLaBase("select activo from membresia where persona_id = $1", [marta.id]))[0],

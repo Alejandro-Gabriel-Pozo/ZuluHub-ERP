@@ -232,12 +232,13 @@ describe.skipIf(base === null)("cuenta corriente: cerrar la mesa a cuenta en la 
         numero: n,
         forma: "CUADRADA",
         tamano: "CHICA",
+        sillas: 4,
         columna: 1 + ((n - 1) % 7) * 2,
         fila: 1 + Math.floor((n - 1) / 7) * 2,
       }),
     );
     const cuenta = valorDe(
-      await m.salon.tomarPedido(escenario.gerente, { cuentaId: nuevoId(), mesaId }),
+      await m.salon.tomarPedido(escenario.gerente, { comensales: 2, cuentaId: nuevoId(), mesaId }),
     ).cuentaId;
     valorDe(
       await m.salon.agregarAlPedido(escenario.gerente, {

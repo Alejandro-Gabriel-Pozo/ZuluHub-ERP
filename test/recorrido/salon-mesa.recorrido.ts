@@ -66,6 +66,7 @@ describe.skipIf(base === null)("recorrido del salón: del mapa a la mesa", () =>
     await pagina.getByLabel("Número", { exact: true }).fill("7");
     await pagina.getByLabel("Columna", { exact: true }).fill("3");
     await pagina.getByLabel("Fila", { exact: true }).fill("2");
+    await pagina.getByLabel("Sillas", { exact: true }).fill("4");
     await pagina.getByRole("button", { name: "Guardar" }).click();
     await pagina.waitForURL("**/salon/mesas");
 
@@ -90,6 +91,7 @@ describe.skipIf(base === null)("recorrido del salón: del mapa a la mesa", () =>
     await pagina.getByRole("link", { name: "Mesa 7" }).click();
     await pagina.waitForURL(/\/salon\/cuenta\/[0-9a-f-]{36}$/);
     await pagina.getByText("Mesa libre").waitFor();
+    await pagina.getByLabel("Comensales", { exact: true }).fill("2");
     const tomar = pagina.getByRole("button", { name: "Tomar pedido" });
     await tomar.dblclick();
     await pagina.getByText("La mesa no tiene pedido").waitFor();
@@ -157,6 +159,7 @@ describe.skipIf(base === null)("recorrido del salón: del mapa a la mesa", () =>
     await ir("/salon");
     await pagina.getByRole("link", { name: "Mesa 7" }).click();
     await pagina.waitForURL(/\/salon\/cuenta\/[0-9a-f-]{36}$/);
+    await pagina.getByLabel("Comensales", { exact: true }).fill("2");
     await pagina.getByRole("button", { name: "Tomar pedido" }).click();
     await pagina.getByText("La mesa no tiene pedido").waitFor();
     await pagina.getByRole("button", { name: /^Medialuna/ }).click();

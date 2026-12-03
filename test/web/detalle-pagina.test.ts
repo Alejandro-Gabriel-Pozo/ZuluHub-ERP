@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type * as SucursalElegida from "../../apps/web/servidor/sucursal-elegida";
 import { errorDeCodigo, type Respuesta } from "../../src/capacidades/experiencia/respuesta";
 import { base } from "../utilidades/detalle-de-comprobante";
 
@@ -11,6 +12,12 @@ import { base } from "../utilidades/detalle-de-comprobante";
  * solo con ese id (la empresa y el permiso los decide el servidor) y pinta cada error con su texto, sin el código crudo.
  */
 vi.mock("server-only", () => ({}));
+// La sucursal de la barra (dueño, 02/12/2026) sale de otra consulta: acá no hay sucursales que mostrar.
+vi.mock("../../apps/web/servidor/sucursal-elegida", async (importOriginal) => ({
+  ...(await importOriginal<typeof SucursalElegida>()),
+  sucursalDelPedido: () =>
+    Promise.resolve({ ok: true, dato: { elegibles: [], elegida: null, efectiva: "" } }),
+}));
 // La barra y el botón «Anular con nota de crédito» piden los permisos de la persona (`permisosDelActor`). Por defecto ve «Comprobantes»
 // pero no puede anular (el filtro de la barra se prueba en `modulos-de-la-barra.test.ts`).
 const permisos = vi.hoisted(

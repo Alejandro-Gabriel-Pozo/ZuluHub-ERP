@@ -6,6 +6,7 @@ import type { RepositorioDeEnvios } from "../../comandas/publico";
 import type { LecturaDeEstados } from "../../empresas/publico";
 import type { RepositorioDeCuentas, TxDeConsultasDeVentas } from "../../ventas/publico";
 import type { RepositorioDeMesas } from "../persistencia/repositorio-de-mesas";
+import type { RepositorioDeOcupaciones } from "../persistencia/repositorio-de-ocupaciones";
 import type { RepositorioDeUnionesYDivisiones } from "../persistencia/repositorio-de-uniones-y-divisiones";
 
 /** Lo que recibe el trabajo de una consulta del salón (ADR-005): solo lecturas y la carga de autorización. Por tipos, una consulta no escribe. */
@@ -13,6 +14,7 @@ export type TxDeConsultasDeSalon = TxDeConsultasDeVentas &
   LecturaDeEstados &
   Readonly<{
     mesas: Pick<RepositorioDeMesas, "listar" | "obtener" | "obtenerVarias">;
+    ocupaciones: Pick<RepositorioDeOcupaciones, "obtener" | "obtenerVarias">;
     unionesYDivisiones: Pick<
       RepositorioDeUnionesYDivisiones,
       | "reservasDeUnion"

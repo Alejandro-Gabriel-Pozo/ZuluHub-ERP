@@ -12,8 +12,8 @@ import {
 import { vigilar, type Vigilante } from "./apoyo/vigilante";
 
 /**
- * LA IMAGEN Y LAS FOTOS DEL PORTAL como las ve el comensal, de punta a punta en la app REAL y en Chromium: la variante B dibuja la imagen con una zona por sucursal (un enlace con foco y con su nombre) y la tarjeta
- * su foto, todo desde la dirección PROPIA del portal (la CSP no deja imágenes de otro sitio): el servidor las trae del proveedor (simulado en 127.0.0.1, con la guarda de red y el traedor REALES), las valida y las
+ * LA IMAGEN Y LAS FOTOS DEL PORTAL como las ve el comensal, de punta a punta en la app REAL y en Chromium: la variante B dibuja la imagen con una zona por sucursal que tiene zona (un enlace con foco y con su nombre) y, debajo,
+ * la tarjeta (con su foto) de la que NO tiene zona (dueño, 03/12/2026: «Sí, tarjeta para la que no tenga zona»). «Costa» tiene zona y «Casa central» tarjeta, todo desde la dirección PROPIA del portal (la CSP no deja imágenes de otro sitio): el servidor las trae del proveedor (simulado en 127.0.0.1, con la guarda de red y el traedor REALES), las valida y las
  * entrega. Sin violar la CSP ni salir a otro host. Una versión que no es la guardada, un lugar que no existe o una cuenta que la empresa retiró son el MISMO 404 y no cuestan un pedido al proveedor.
  */
 const base = inject("baseDePruebas");
@@ -35,6 +35,7 @@ describe.skipIf(base === null)("recorrido de las imágenes del portal público",
   let vigilante: Vigilante;
   let codigoDelPortal: string;
   let codigoDeLaCarta: string;
+  let codigoDeLaCartaConZona: string;
   let empresaCuenta: string;
 
   const url = (ruta: string) => `https://${HOST}:${fachada.puerto}${ruta}`;
@@ -98,9 +99,18 @@ describe.skipIf(base === null)("recorrido de las imágenes del portal público",
        values ($1, $2, $3, 0, true, 'Casa central', 'CLOUDINARY', 'demo', 'portal/foto', '1700000001', 'jpg')`,
       [portal, sucursal, mundo.empresa],
     );
+    // «Costa»: la sucursal CON zona (solo zona, sin tarjeta). «Casa central» queda SIN zona: se ve como tarjeta debajo de la imagen, con su foto, su color y su logo.
+    const costa = (
+      await dueno.query<{ id: string }>(
+        "insert into sucursal (empresa_id, nombre) values ($1, 'Costa') returning id",
+        [mundo.empresa],
+      )
+    ).rows[0]?.id as string;
+    codigoDeLaCartaConZona = (await cartaDeBase(dueno, mundo.empresa, costa, { nombre: "Costa" }))
+      .codigo;
     await dueno.query(
       "insert into portal_zona (portal_id, sucursal_id, empresa_id, x, y, ancho, alto, visible) values ($1, $2, $3, 10, 20, 30, 40, true)",
-      [portal, sucursal, mundo.empresa],
+      [portal, costa, mundo.empresa],
     );
     const ejecutable = process.env["PEDERNAL_NAVEGADOR"];
     navegador = await chromium.launch({
@@ -121,7 +131,7 @@ describe.skipIf(base === null)("recorrido de las imágenes del portal público",
     await proveedor?.cerrar();
   });
 
-  it("la B dibuja la imagen con su zona sobre ella y la foto de la tarjeta, todo desde la dirección propia del portal, sin violar la CSP", async () => {
+  it("la B dibuja la imagen con la zona de la sucursal que la tiene y la foto de la tarjeta de la que no, todo desde la dirección propia del portal, sin violar la CSP", async () => {
     const r = await pagina.goto(url(`/portal/${codigoDelPortal}`));
     expect(r?.status()).toBe(200);
     const imagen = pagina.locator("img[src$='/imagen/1700000000.webp']");
@@ -141,9 +151,9 @@ describe.skipIf(base === null)("recorrido de las imágenes del portal público",
         120,
       );
     }
-    // La zona es un enlace con su nombre y está donde se marcó: 10 % de izquierda y 30 % de ancho de la imagen.
+    // La zona (de «Costa») es un enlace con su nombre y está donde se marcó: 10 % de izquierda y 30 % de ancho de la imagen.
     const zona = pagina
-      .locator("a[href='/" + codigoDeLaCarta + "'][aria-label='Ver la carta de Casa central']")
+      .locator("a[href='/" + codigoDeLaCartaConZona + "'][aria-label='Ver la carta de Costa']")
       .first();
     const cajaZona = await zona.boundingBox();
     const cajaImagen = await imagen.boundingBox();
@@ -151,15 +161,17 @@ describe.skipIf(base === null)("recorrido de las imágenes del portal público",
     if (cajaZona === null || cajaImagen === null) return;
     expect((cajaZona.x - cajaImagen.x) / cajaImagen.width).toBeCloseTo(0.1, 1);
     expect(cajaZona.width / cajaImagen.width).toBeCloseTo(0.3, 1);
-    // Y se llega con el teclado: el foco cae en el enlace.
+    // Y se llega con el teclado: el primer foco cae en la zona de «Costa» y el siguiente en la tarjeta de «Casa central».
+    const etiquetaDelFoco = () =>
+      pagina.evaluate(`(() => document.activeElement?.getAttribute("aria-label"))()`);
     await pagina.keyboard.press("Tab");
+    expect(await etiquetaDelFoco()).toBe("Ver la carta de Costa");
     await pagina.keyboard.press("Tab");
-    expect(
-      await pagina.evaluate(`(() => document.activeElement?.getAttribute("aria-label"))()`),
-    ).toBe("Ver la carta de Casa central");
-    // El listado de texto sigue debajo de la imagen: la imagen no es la única forma de llegar.
+    expect(await etiquetaDelFoco()).toBe("Ver la carta de Casa central");
+    // La sucursal con zona es SOLO zona (sin tarjeta) y la que no tiene zona es tarjeta debajo de la imagen: las dos siguen alcanzables.
+    expect(await pagina.getByRole("link", { name: "Ver la carta de Costa" }).count()).toBe(1);
     expect(await pagina.getByRole("link", { name: "Ver la carta de Casa central" }).count()).toBe(
-      2,
+      1,
     );
     expect(vigilante.tomar()).toEqual([]);
   });

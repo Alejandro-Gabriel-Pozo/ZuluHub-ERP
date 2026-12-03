@@ -2,13 +2,25 @@ import type { DefinicionDeDato, Proposito } from "./tipos-de-datos";
 
 /**
  * Los datos del salón del registro de datos (ver `registro.ts`), en su propio archivo (una línea en el registro por módulo, sin pisar a los demás): los cinco datos de una mesa de la pantalla
- * «Mesas». Los rangos y las listas cerradas viven UNA vez, en `src/modulos/salon/dominio/mesa.ts` (la ficha del dato); la pantalla no escribe ningún número.
+ * «Mesas» y, desde la capacidad operativa (0128), las sillas y los comensales. Los rangos y las listas cerradas viven UNA vez, en `src/modulos/salon/dominio/mesa.ts` (la ficha del dato); la pantalla no escribe ningún número.
  */
 
 const FORMULARIO_DE_MESA = "apps/web/ui/plantillas/salon/FormularioDeMesa.cliente.tsx";
 const FICHA_DE_LA_MESA = "src/modulos/salon/dominio/mesa.ts";
+const FICHA_DE_LA_CAPACIDAD = "src/modulos/salon/dominio/capacidad.ts";
+const PANTALLAS_DE_COMENSALES = [
+  "apps/web/ui/plantillas/salon/AbrirLaMesa.cliente.tsx",
+  "apps/web/ui/plantillas/salon/ComensalesDeLaCuenta.cliente.tsx",
+  "apps/web/ui/plantillas/salon/HojaDeUnir.cliente.tsx",
+] as const;
 const REQUIERE_SALON = { modulo: "salon", estadoDeEmpresa: ["ACTIVE"] } as const;
 const PONER_MESAS = ["mesas.crear", "mesas.editar"] as const;
+
+const DE_LA_CAPACIDAD = (para: string): Proposito => ({
+  para,
+  fuente:
+    "Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-11.md (fila del 02/12/2026 por asentar: «Sí, corregir comensales; aprobado», capacidad operativa del salón; DEC-SAL-011) y la maqueta que el dueño aprobó; quién: Gerente y Administrador cargan las sillas (mesas.*); abrir y corregir la cuenta, los tres roles (cuentas.abrir); unir, salon.unir",
+});
 
 const DE_LA_MESA = (para: string): Proposito => ({
   para,
@@ -52,6 +64,35 @@ export const DATOS_DE_SALON = {
     propositos: [DE_LA_MESA("Fila de la esquina de la mesa en el plano (de 1 a 9).")],
     consumidores: [FORMULARIO_DE_MESA],
     ponerPor: PONER_MESAS,
+    requiere: REQUIERE_SALON,
+  },
+  "sillas-de-la-mesa": {
+    ficha: FICHA_DE_LA_CAPACIDAD,
+    propositos: [DE_LA_CAPACIDAD("Sillas de la mesa al crearla y editarla: de 1 a 40.")],
+    consumidores: [FORMULARIO_DE_MESA],
+    ponerPor: PONER_MESAS,
+    requiere: REQUIERE_SALON,
+  },
+  "comensales-de-la-cuenta": {
+    ficha: FICHA_DE_LA_CAPACIDAD,
+    propositos: [
+      DE_LA_CAPACIDAD(
+        "Cuántos comensales se sentaron: al abrir la cuenta de una mesa (obligatorio, de 1 a 99, sin valor por defecto), al corregirlos mientras está abierta y al unir mesas.",
+      ),
+    ],
+    consumidores: PANTALLAS_DE_COMENSALES,
+    ponerPor: ["cuentas.abrir", "salon.unir"],
+    requiere: REQUIERE_SALON,
+  },
+  "sillas-de-la-union": {
+    ficha: FICHA_DE_LA_CAPACIDAD,
+    propositos: [
+      DE_LA_CAPACIDAD(
+        "Sillas de la mesa unida: se propone la suma de las de cada mesa y quien une puede corregirla (de 1 a 99).",
+      ),
+    ],
+    consumidores: [PANTALLAS_DE_COMENSALES[2]],
+    ponerPor: ["salon.unir"],
     requiere: REQUIERE_SALON,
   },
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;

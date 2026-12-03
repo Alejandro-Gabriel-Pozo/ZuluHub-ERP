@@ -25,6 +25,8 @@ export type Mesa = Readonly<{
   creadaPor: PersonaId;
   creadaEn: Date;
   version: number;
+  /** Las sillas (1 a 40); `null` = sin cargar (las mesas anteriores a la 0128). */
+  sillas: number | null;
 }>;
 
 export type AltaDeMesa = Readonly<{
@@ -37,6 +39,7 @@ export type AltaDeMesa = Readonly<{
   fila: number;
   creadaPor: PersonaId;
   creadaEn: Date;
+  sillas: number;
 }>;
 
 export type CambioDeMesa = Readonly<{
@@ -45,6 +48,7 @@ export type CambioDeMesa = Readonly<{
   tamano: TamanoDeMesa;
   columna: number;
   fila: number;
+  sillas: number;
 }>;
 
 /**
@@ -103,6 +107,7 @@ type FilaDeMesa = Readonly<{
   creada_por: string;
   creada_en: Date;
   version: number;
+  sillas: number | null;
 }>;
 
 const aMesa = (f: FilaDeMesa): Mesa => ({
@@ -117,6 +122,7 @@ const aMesa = (f: FilaDeMesa): Mesa => ({
   creadaPor: personaId(f.creada_por),
   creadaEn: f.creada_en,
   version: f.version,
+  sillas: f.sillas,
 });
 
 export function crearRepositorioDeMesas(db: Kysely<SalonDb>): RepositorioDeMesas {
@@ -135,6 +141,7 @@ export function crearRepositorioDeMesas(db: Kysely<SalonDb>): RepositorioDeMesas
         "creada_por",
         "creada_en",
         "version",
+        "sillas",
       ]);
   return {
     async insertar(empresa, alta) {
@@ -150,6 +157,7 @@ export function crearRepositorioDeMesas(db: Kysely<SalonDb>): RepositorioDeMesas
           fila: alta.fila,
           creada_por: alta.creadaPor,
           creada_en: alta.creadaEn,
+          sillas: alta.sillas,
         });
       const fila = await insertarIdempotente(
         () =>
@@ -207,6 +215,7 @@ export function crearRepositorioDeMesas(db: Kysely<SalonDb>): RepositorioDeMesas
           tamano: cambio.tamano,
           columna: cambio.columna,
           fila: cambio.fila,
+          sillas: cambio.sillas,
         })
         .where("empresa_id", "=", empresa)
         .where("id", "=", id)

@@ -122,6 +122,7 @@ describe.skipIf(base === null || !salonAbierto)(
       await pagina.getByLabel("Número", { exact: true }).fill("7");
       await pagina.getByLabel("Columna", { exact: true }).fill("3");
       await pagina.getByLabel("Fila", { exact: true }).fill("2");
+      await pagina.getByLabel("Sillas", { exact: true }).fill("4");
       expect(await planoDelAlta.getByRole("listitem").count()).toBe(1);
 
       await pagina.getByRole("button", { name: "Guardar" }).click();

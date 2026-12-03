@@ -1,0 +1,10 @@
+{
+  "id": "DEC-SAL-012",
+  "fecha": "2026-12-02",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Los textos de las pantallas de capacidad del salón: Sillas, Comensales, Capacidad, Ocupación, «Hay más comensales que sillas», «Escribí un número del 1 al 40» y «No hay un servicio abierto».",
+  "que_cambia": "La mesa, la lista de mesas, abrir la mesa, corregir comensales y unir mesas muestran estos textos; antes no había campos de capacidad. Revertir: quitar las claves del catálogo del salón.",
+  "donde": "dueño 02/12/2026 (DEC-SAL-011) y delegación de textos del orquestador (fila 173 de decisiones-del-dueno-2026-11.md); src/capacidades/vocabulario/catalogo-salon.ts"
+}

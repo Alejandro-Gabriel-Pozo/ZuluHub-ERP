@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type * as SucursalElegida from "../../apps/web/servidor/sucursal-elegida";
 import { errorDeCodigo, type Respuesta } from "../../src/capacidades/experiencia/respuesta";
 
 /// <reference path="../../apps/web/ui/css-modules.d.ts" />
@@ -11,6 +12,12 @@ import { errorDeCodigo, type Respuesta } from "../../src/capacidades/experiencia
  * con su motivo; el genérico para un producto que no está; el inesperado con la referencia y sin el código crudo). Un solo `h1`. Solo lectura: ni formularios ni campos.
  */
 vi.mock("server-only", () => ({}));
+// La sucursal de la barra (dueño, 02/12/2026) sale de otra consulta: acá no hay sucursales que mostrar.
+vi.mock("../../apps/web/servidor/sucursal-elegida", async (importOriginal) => ({
+  ...(await importOriginal<typeof SucursalElegida>()),
+  sucursalDelPedido: () =>
+    Promise.resolve({ ok: true, dato: { elegibles: [], elegida: null, efectiva: "" } }),
+}));
 const mundo = vi.hoisted(
   (): {
     pedidos: { quien: string; contexto: unknown; dato: unknown }[];
@@ -482,18 +489,27 @@ describe("«Nueva receta» y «Editar» en la lista y la ficha", () => {
   });
 });
 
+/** El texto del botón del producto de una receta nueva: el que sigue al rótulo «Producto» dentro de su grupo. */
+const botonDelProducto = (html: string): string | null =>
+  /id="rotulo-del-producto"[^>]*>Producto<\/span><div><span[^>]*><button[^>]*>([^<]*)<\/button>/.exec(
+    html,
+  )?.[1] ?? null;
+
 describe("la página de la receta nueva", () => {
-  it("un solo h1 «Nueva receta», con el selector de producto, el rinde, los ingredientes que se ofrecen y «Guardar» apagado", async () => {
+  it("un solo h1 «Nueva receta», con el botón del producto («Sin elegir»), el rinde, «Agregar ingrediente» y «Guardar» apagado; las hojas de elegir llegan cerradas (la lista se ve al abrirlas)", async () => {
     puede(["stock.ver", "composiciones.editar"]);
     const html = await htmlDeLaNueva();
     expect(titulos(html)).toEqual(["Nueva receta"]);
     const t = aTexto(html);
     expect(t).toContain("Producto");
-    expect(t).toContain("Flan");
+    expect(t).toContain("Sin elegir");
     expect(t).toContain("Rinde");
-    expect(t).toContain("Harina (Kilogramo)");
+    expect(t).toContain("Agregar ingrediente");
     expect(t).toContain("Guardar");
     expect(html).toMatch(/<button[^>]*disabled[^>]*>Guardar</);
+    // Cerradas, las hojas no pintan la lista: ni el producto sin receta ni los ingredientes salen en el HTML del servidor.
+    expect(t).not.toContain("Flan");
+    expect(t).not.toContain("Harina");
   });
 
   it("pide los productos y los ingredientes con el contexto del servidor, sin excluir ninguno; con `?producto=` lo deja elegido solo si se ofrece", async () => {
@@ -503,10 +519,14 @@ describe("la página de la receta nueva", () => {
       { quien: "productos", contexto: { id: "contexto" }, dato: null },
       { quien: "ingredientes", contexto: { id: "contexto" }, dato: "" },
     ]);
-    expect(elegido).toMatch(/<option value="22222222-2222-4222-8222-222222222222" selected/);
-    expect(await htmlDeLaNueva({ producto: "otro" })).not.toMatch(
-      /<option value="22222222-2222-4222-8222-222222222222" selected/,
-    );
+    // Elegido: el botón del producto lleva su nombre en lugar de «Sin elegir».
+    expect(botonDelProducto(elegido)).toBe("Flan");
+    // No ofrecido o mal escrito: sigue «Sin elegir» y no aparece el producto.
+    for (const otro of ["otro", "33333333-3333-4333-8333-333333333333"]) {
+      const sin = await htmlDeLaNueva({ producto: otro });
+      expect(botonDelProducto(sin)).toBe("Sin elegir");
+      expect(aTexto(sin)).not.toContain("Flan");
+    }
   });
 
   it("sin composiciones.editar (un operador) sale el genérico y no se pide nada", async () => {

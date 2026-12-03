@@ -1,0 +1,10 @@
+{
+  "id": "DEC-IDE-008",
+  "fecha": "2026-12-02",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "La sucursal con la que se trabaja se ve siempre en la barra de operación y se cambia en un toque desde ahí; el selector local de «Cuenta» se retira.",
+  "que_cambia": "Fila «Sucursal» en la barra (una sola: solo el nombre; varias: lista; sin elegir: aviso). Elegir escribe la cookie real y vuelve a la pantalla. Sin formulario protegido al cambiar. Nombre junto al total en cobrar, emitir y cerrar caja.",
+  "donde": "Dueño, 02/12/2026, «Sí a las tres, aprobado» (retirar el selector de Cuenta; recargar sin aviso; nombre junto al total) sobre la maqueta «Sucursal en la barra»; ficha-de-sucursal-de-la-barra.ts y apps/web/ui/patrones."
+}

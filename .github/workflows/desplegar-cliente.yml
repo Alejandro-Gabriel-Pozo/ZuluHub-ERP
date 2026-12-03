@@ -7,8 +7,10 @@ name: Desplegar la web de un cliente (producción)
 #  - Sube el código de ESTE commit de main con la CLI de Vercel (versión fija, de más de dos semanas) al proyecto del cliente, a producción. El proyecto sale de la
 #    lista cerrada del código (`PROYECTOS_DE_VERCEL_DE_CLIENTES`), nunca de una entrada: un ambiente que no está en la lista no resuelve a ningún proyecto.
 #  - Antes de desplegar exige que la base del cliente esté al día (la web nueva no arranca contra un esquema viejo) y que Vercel confirme el proyecto.
-#  - Después consulta `/api/salud` de la dirección técnica del despliegue (con reintentos). Si Vercel protege esa dirección (401/403) el resultado es «NO VERIFICADO»
-#    con aviso y la corrida termina en ROJO a propósito: no se da por bueno lo que no se pudo mirar.
+#  - Después ata el resultado a ESTE despliegue (API de Vercel: el último despliegue de producción del proyecto es el recién hecho y está READY) y consulta `/api/salud` del DOMINIO REAL del cliente
+#    (el host de la superficie APP de `scripts/clientes/<codigo>.json`; con reintentos y sin seguir redirecciones). La dirección técnica `*.vercel.app` está protegida por Vercel (302 al login) y no se usa
+#    para verificar. Si no se puede atar al despliegue, o el dominio contesta una redirección o una protección (3xx, 401, 403), el resultado es «NO VERIFICADO» y la corrida termina en ROJO a propósito:
+#    no se da por bueno lo que no se pudo mirar.
 #  - Las variables de la web del cliente NO se tocan acá (las carga `cargar-entorno.yml`; el secreto de invitaciones lo escribe `alta-de-cliente.yml`). Si una variable
 #    cambió, se vuelve a desplegar para que la web la tome.
 #  - Los dominios (`app.` y `carta.`) los sirve este proyecto recién cuando el dueño cambia el DNS (H.9); este flujo no lo hace.
@@ -143,7 +145,14 @@ jobs:
           # La CLI se baja con `npx` y no corre los scripts de instalación de sus dependencias. NO VERIFICADO que la CLI funcione así: si falla, el registro lo dice (H.5).
           NPM_CONFIG_IGNORE_SCRIPTS: "true"
 
-      - name: Verificar el despliegue (/api/salud)
-        run: npm run desplegar-cliente -- verificar "$DIRECCION"
+      - name: Confirmar que este es el último despliegue de producción (API de Vercel)
+        run: npm run desplegar-cliente -- comprobar "$AMBIENTE" "$DIRECCION"
         env:
+          AMBIENTE: ${{ needs.validar.outputs.ambiente }}
           DIRECCION: ${{ steps.desplegar.outputs.direccion }}
+          PEDERNAL_VERCEL_TOKEN: ${{ secrets.PEDERNAL_VERCEL_TOKEN }}
+
+      - name: Verificar el despliegue (/api/salud en el dominio del cliente)
+        run: npm run desplegar-cliente -- verificar "$AMBIENTE"
+        env:
+          AMBIENTE: ${{ needs.validar.outputs.ambiente }}

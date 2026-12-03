@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { puedeMontarseElLibro } from "../../../../../src/capacidades/experiencia/vidriera/capa-de-libro";
+import {
+  msConLaListaALaVista,
+  puedeMontarseElLibro,
+} from "../../../../../src/capacidades/experiencia/vidriera/capa-de-libro";
 import {
   PRODUCTOS_PARA_BUSCAR,
   filtrarSecciones,
@@ -43,14 +46,20 @@ function useHidratada(): boolean {
 /** Lo que el navegador informa de la conexión; no está en los tipos de `lib.dom`. */
 type ConexionDelNavegador = Readonly<{ saveData?: boolean; effectiveType?: string }>;
 
+/** Cuándo se pintó por primera vez (ms desde el inicio de la navegación), o `null` si el navegador no lo informa o todavía no pintó. */
+function instanteDeLaPrimeraPintura(): number | null {
+  const pintura = performance.getEntriesByName("first-contentful-paint")[0];
+  return pintura === undefined ? null : pintura.startTime;
+}
+
 /**
- * ¿Se puede montar el Libro? Se mide una sola vez, cuando ya hay JavaScript: si llegó tarde, hay ahorro de datos,
+ * ¿Se puede montar el Libro? Se mide una sola vez, cuando ya hay JavaScript: si la Lista ya llevaba mucho a la vista (desde la primera pintura), hay ahorro de datos,
  * red lenta o movimiento reducido, la carta se queda en Lista (03 §4.4).
  */
 function medirSiPuedeMontarseElLibro(): boolean {
   const conexion = (navigator as Navigator & { connection?: ConexionDelNavegador }).connection;
   return puedeMontarseElLibro({
-    msHastaElScript: performance.now(),
+    msConLaListaALaVista: msConLaListaALaVista(performance.now(), instanteDeLaPrimeraPintura()),
     ahorroDeDatos: conexion?.saveData === true,
     tipoDeRed: conexion?.effectiveType ?? null,
     movimientoReducido: window.matchMedia("(prefers-reduced-motion: reduce)").matches,

@@ -45,7 +45,7 @@ export type DependenciasDeMesasWeb = Readonly<{
     CasosDeUsoDeSalon,
     "crearMesa" | "editarMesa" | "desactivarMesa" | "reactivarMesa"
   >;
-  consultas: () => Pick<ConsultasDeSalon, "listarMesas">;
+  consultas: () => Pick<ConsultasDeSalon, "listarMesas" | "capacidadDelSalon">;
   respuesta: DependenciasDeRespuesta;
 }>;
 
@@ -58,6 +58,8 @@ export type MesaParaLaPantalla = Readonly<{
   fila: number;
   activa: boolean;
   version: number;
+  /** Las sillas (1 a 40); `null` = sin cargar (las mesas anteriores a la 0128). */
+  sillas: number | null;
 }>;
 
 export type MesasParaLaPantalla = Readonly<{ mesas: readonly MesaParaLaPantalla[] }>;
@@ -104,6 +106,7 @@ const aPantalla = (m: {
   fila: number;
   activa: boolean;
   version: number;
+  sillas: number | null;
 }): MesaParaLaPantalla => ({
   id: m.id,
   numero: m.numero,
@@ -113,6 +116,7 @@ const aPantalla = (m: {
   fila: m.fila,
   activa: m.activa,
   version: m.version,
+  sillas: m.sillas,
 });
 
 /** Todas las mesas de la sucursal (activas y desactivadas), por número. Es una LECTURA: no escribe ni audita. Sin sucursal, el genérico. */
@@ -126,6 +130,49 @@ export async function verLasMesas(
     const lista = await d.consultas().listarMesas(contexto, { sucursalId, incluirInactivas: true });
     if (!lista.ok) return conError(lista.error, d);
     return { ok: true, dato: { mesas: lista.valor.map(aPantalla) } };
+  } catch (excepcion) {
+    return aRespuestaDeExcepcion(excepcion, d.respuesta);
+  }
+}
+
+/** La capacidad y la ocupación AHORA de la sucursal (la suma de sus sillas, sus comensales y el porcentaje), con el detalle por mesa. Es una LECTURA. Sin sucursal, el genérico. */
+export type CapacidadParaLaPantalla = Readonly<{
+  sillas: number;
+  mesasSinSillas: number;
+  comensales: number;
+  porcentaje: number | null;
+  mesas: readonly Readonly<{
+    mesaId: string;
+    sillas: number | null;
+    comensales: number | null;
+    excedeLasSillas: boolean;
+  }>[];
+}>;
+
+export async function verLaCapacidadDelSalon(
+  d: DependenciasDeMesasWeb,
+  contexto: ContextoOperativo,
+  sucursalId: string,
+): Promise<Respuesta<CapacidadParaLaPantalla>> {
+  if (sucursalId === "") return { ok: false, error: GENERICO };
+  try {
+    const c = await d.consultas().capacidadDelSalon(contexto, { sucursalId });
+    if (!c.ok) return conError(c.error, d);
+    return {
+      ok: true,
+      dato: {
+        sillas: c.valor.sillas,
+        mesasSinSillas: c.valor.mesasSinSillas,
+        comensales: c.valor.comensales,
+        porcentaje: c.valor.porcentaje,
+        mesas: c.valor.mesas.map((m) => ({
+          mesaId: m.mesaId,
+          sillas: m.sillas,
+          comensales: m.comensales,
+          excedeLasSillas: m.excedeLasSillas,
+        })),
+      },
+    };
   } catch (excepcion) {
     return aRespuestaDeExcepcion(excepcion, d.respuesta);
   }

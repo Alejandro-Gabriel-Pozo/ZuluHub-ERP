@@ -1,4 +1,5 @@
 import type { FichaDePantalla } from "./ficha-de-mesas";
+import { TEXTOS_DE_CAPACIDAD } from "./textos-de-capacidad-de-la-mesa";
 
 /**
  * LA FICHA DE LA PANTALLA «MESA» (SAL-B, la ficha de una mesa del salón; DDD:174: toda pantalla nueva nace con ficha). Declara lo que la pantalla ofrece: ruta y archivos, el acceso, los botones con la acción de permiso
@@ -60,6 +61,11 @@ export const FICHA_DE_LA_MESA = {
     "apps/web/ui/plantillas/salon/useCocinaDeLaMesa.cliente.tsx",
     "apps/web/ui/plantillas/salon/ImpresionDelDocumento.cliente.tsx",
     "apps/web/ui/plantillas/salon/HojaDeAnularItem.cliente.tsx",
+    "apps/web/ui/plantillas/salon/AnularEnLaMesa.cliente.tsx",
+    "apps/web/ui/plantillas/salon/useAgregarAlPedido.cliente.tsx",
+    "apps/web/ui/plantillas/salon/AbrirLaMesa.cliente.tsx",
+    "apps/web/ui/plantillas/salon/ComensalesDeLaCuenta.cliente.tsx",
+    "apps/web/ui/plantillas/salon/modelo-de-la-capacidad.ts",
     "apps/web/ui/plantillas/salon/EnviosDeLaMesa.cliente.tsx",
     "apps/web/ui/plantillas/salon/AccionesDeLaMesa.cliente.tsx",
     "apps/web/ui/plantillas/salon/UnirLaMesa.cliente.tsx",
@@ -76,6 +82,12 @@ export const FICHA_DE_LA_MESA = {
     {
       id: "tomar-pedido",
       texto: "salon.texto.mesa_tomar_pedido",
+      hace: { envia: "cuentas.abrir" },
+      sinPermiso: "APAGADO",
+    },
+    {
+      id: "guardar-comensales",
+      texto: "salon.texto.admin_guardar",
       hace: { envia: "cuentas.abrir" },
       sinPermiso: "APAGADO",
     },
@@ -166,6 +178,7 @@ export const FICHA_DE_LA_MESA = {
   ],
   estados: { ERROR: "GENERICO", SIN_PERMISO: "GENERICO" },
   textos: {
+    ...TEXTOS_DE_CAPACIDAD,
     "salon.texto.admin_mesa_numero": {
       usos: ["título de la pantalla («Mesa 7»)", USO_DEL_MODELO],
       fuente: {

@@ -275,12 +275,65 @@ describe("las sucursales del portal", () => {
         arriba: "20.00",
         ancho: "30.25",
         alto: "40.00",
+        pisada: false,
       },
     ]);
     const rota = filas.map((f) => (f.sucursalId === S1 ? { ...f, zonaAncho: "abc" } : f));
     expect(armarLaVistaPrevia(rota).zonas).toEqual([]);
     const pasada = filas.map((f) => (f.sucursalId === S1 ? { ...f, zonaAlto: "101" } : f));
     expect(armarLaVistaPrevia(pasada).zonas).toEqual([]);
+  });
+
+  it("zonas que se pisan: SOLO se marcan (decisión del dueño, 02/12/2026); tocarse por el borde o estar separadas no cuenta, y una oculta no marca a nadie", () => {
+    const zona = (
+      sucursalId: string,
+      x: string,
+      y: string,
+      ancho: string,
+      alto: string,
+      visible = true,
+    ) => ({
+      ...armarLasFilas(CON_SUCURSALES).find((f) => f.sucursalId === S1)!,
+      sucursalId,
+      nombre: sucursalId,
+      zonaVisible: visible,
+      zonaX: x,
+      zonaY: y,
+      zonaAncho: ancho,
+      zonaAlto: alto,
+    });
+    const pisadas = (filas: ReturnType<typeof zona>[]) =>
+      armarLaVistaPrevia(filas).zonas.map((z) => [z.sucursalId, z.pisada]);
+    // Cuatro zonas con las mismas coordenadas (el caso del hotel): todas marcadas, y ninguna se mueve ni se saca.
+    const iguales = [S1, S2, S3, S4].map((s) => zona(s, "0", "0", "100", "40"));
+    expect(pisadas(iguales)).toEqual([
+      [S1, true],
+      [S2, true],
+      [S3, true],
+      [S4, true],
+    ]);
+    expect(armarLaVistaPrevia(iguales).zonas.map((z) => z.izquierda)).toEqual(["0", "0", "0", "0"]);
+    // Con zona de todas, ninguna tarjeta debajo; la sucursal sin zona dibujable (oculta o sin porcentajes) sigue alcanzable como tarjeta.
+    expect(armarLaVistaPrevia(iguales).tarjetasSinZona).toEqual([]);
+    const sinZona = armarLaVistaPrevia([
+      zona(S1, "0", "0", "10", "10"),
+      zona(S2, "", "", "", ""),
+      zona(S3, "0", "50", "10", "10", false),
+    ]);
+    expect(sinZona.tarjetasSinZona.map((t) => t.sucursalId)).toEqual([S2, S3]);
+    // Se tocan por el borde (0 a 50 y 50 a 100): no se pisan. Con coma y decimales: 49,99 sí pisa a 50.
+    expect(pisadas([zona(S1, "0", "0", "50", "50"), zona(S2, "50", "0", "50", "50")])).toEqual([
+      [S1, false],
+      [S2, false],
+    ]);
+    expect(pisadas([zona(S1, "0", "0", "50,01", "50"), zona(S2, "50", "0", "50", "50")])).toEqual([
+      [S1, true],
+      [S2, true],
+    ]);
+    // Una oculta no se dibuja ni marca a la que tiene debajo.
+    expect(
+      pisadas([zona(S1, "0", "0", "100", "100"), zona(S2, "10", "10", "20", "20", false)]),
+    ).toEqual([[S1, false]]);
   });
 
   it("el modelo es solo datos: pasa a un componente de cliente sin funciones (lo que no se puede serializar rompe la página real)", () => {

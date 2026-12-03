@@ -137,6 +137,8 @@ describe.skipIf(base === null)(
     });
 
     it("la ficha trae renglones, cobros y caja; «Imprimir ticket» muestra el papel sin escribir nada y «Volver» regresa a la ficha", async () => {
+      // La prueba anterior dejó abierto el menú de «Ventas»: se vuelve a la lista con la pantalla limpia, así nada tapa la fila.
+      await ir("/ventas/tickets-del-dia");
       await pagina.getByRole("link", { name: /^Ticket N\.º 1, Cobrado/ }).click();
       await pagina.getByRole("heading", { name: "Ticket N.º 1", level: 2 }).waitFor();
       await pagina.getByText("1 Medialuna", { exact: true }).waitFor();
