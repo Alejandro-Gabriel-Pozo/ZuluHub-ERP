@@ -259,6 +259,9 @@
   "catalogo.lista.nuevo": {
     "porDefecto": "Nuevo producto"
   },
+  "catalogo.lista.carga_rapida": {
+    "porDefecto": "Carga rápida"
+  },
   "catalogo.lista.buscar": {
     "porDefecto": "Buscar"
   },

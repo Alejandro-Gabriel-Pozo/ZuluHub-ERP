@@ -299,5 +299,14 @@
     "apps/web/ui/plantillas/salon/*",
     "apps/web/ui/patrones/papel/*"
   ],
-  "test/arquitectura/rol-efimero-de-carga.test.ts": ["apps/**"]
+  "test/arquitectura/rol-efimero-de-carga.test.ts": ["apps/**"],
+  "test/web/ficha-de-carga-rapida-de-productos.test.ts": [
+    "apps/web/app/s/app/(operacion)/catalogo/productos/carga-rapida/**",
+    "apps/web/app/s/app/acciones-de-alta-rapida.ts",
+    "apps/web/servidor/alta-rapida-de-producto.ts",
+    "apps/web/ui/plantillas/catalogo/CargaRapidaDeProductos.cliente.tsx",
+    "apps/web/ui/plantillas/catalogo/CamposDeAltaRapida.cliente.tsx",
+    "apps/web/ui/plantillas/catalogo/modelo-de-carga-rapida.ts",
+    "apps/web/ui/plantillas/catalogo/modelo-de-alta-rapida.ts"
+  ]
 }

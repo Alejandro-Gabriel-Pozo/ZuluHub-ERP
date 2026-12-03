@@ -112,10 +112,10 @@ export function FormularioDeReceta({
   }
 
   /** «Nuevo producto» creó el producto: entra a la receta si ya se puede usar como ingrediente (el elaborado aparece solo; materia prima y reventa, si quedaron controlando stock); si no, avisa. */
-  const alCrearProducto = (producto: ProductoCreado, claseDeUso: string) => {
+  const alCrearProducto = (producto: ProductoCreado) => {
     setHoja(null);
-    if (claseDeUso === "ELABORADO" || producto.controlado) setPorAgregar(producto.productoId);
-    else setAviso(textos.sinControlDeStock);
+    if (producto.sinControlar) setAviso(textos.sinControlDeStock);
+    else setPorAgregar(producto.productoId);
   };
 
   const cambiar = (clave: string, cambio: Partial<LineaDelFormulario>) => {

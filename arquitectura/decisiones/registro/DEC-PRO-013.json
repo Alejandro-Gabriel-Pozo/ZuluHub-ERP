@@ -1,0 +1,10 @@
+{
+  "id": "DEC-PRO-013",
+  "fecha": "2026-12-02",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "Carga rápida: una pantalla con una fila por producto (Nombre, Unidad, ¿Qué es?) y un solo «Guardar» que da de alta cada fila; la que tiene error se marca y las demás se guardan.",
+  "que_cambia": "Un botón y una pantalla nuevos en Productos, con un texto nuevo: «Carga rápida». Es el alta rápida repetida por fila y deja controlando stock a materia prima y reventa. Revertir: quitar el botón.",
+  "donde": "Chat («Sí a las tres, aprobado», vía el orquestador Padre); CargaRapidaDeProductos.cliente.tsx, modelo-de-carga-rapida.ts, alta-rapida-de-producto-web.ts; maqueta hoja-de-ingredientes"
+}

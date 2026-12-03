@@ -1,8 +1,10 @@
 "use server";
 
 import {
+  darDeAltaRapidaDeLasFilas,
   darDeAltaRapidaDeUnProducto,
   type ResultadoDeLaAltaRapida,
+  type ResultadoDeLaCargaRapida,
 } from "../../../servidor/alta-rapida-de-producto";
 
 // La acción de servidor del alta rápida de un producto de la cocina (DEC-PRO-011), expuesta a Next. Fina a propósito (ADR-015, punto 2): la directiva `"use server"` tiene que ser lo primero de
@@ -13,4 +15,11 @@ export async function altaRapidaDeProductoAccion(
   datos: FormData,
 ): Promise<ResultadoDeLaAltaRapida> {
   return darDeAltaRapidaDeUnProducto(datos);
+}
+
+/** La carga rápida: da de alta cada fila (nombre, clase y unidad, cada una con su clave de creación) y devuelve el resultado de cada una; si todas quedaron bien, lleva a la lista de productos. */
+export async function cargaRapidaDeProductosAccion(
+  filas: unknown,
+): Promise<ResultadoDeLaCargaRapida> {
+  return darDeAltaRapidaDeLasFilas(filas);
 }

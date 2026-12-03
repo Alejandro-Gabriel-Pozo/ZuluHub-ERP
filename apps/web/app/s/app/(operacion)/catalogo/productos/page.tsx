@@ -18,6 +18,7 @@ import {
   armarElFiltroDeOcultos,
   armarLaLista,
 } from "../../../../../../ui/plantillas/catalogo/modelo-de-productos";
+import { armarElEnlaceDeCargaRapida } from "../../../../../../ui/plantillas/catalogo/modelo-de-carga-rapida";
 import { armarLosOcultos } from "../../../../../../ui/plantillas/catalogo/modelo-de-ocultos";
 import { ListaDeProductosOcultos } from "../../../../../../ui/plantillas/catalogo/ListaDeProductosOcultos.cliente";
 import { EnlaceDeAccion } from "../../../../../../ui/componentes/EnlaceDeAccion";
@@ -65,7 +66,9 @@ export default async function PaginaDeListaDeProductos({ searchParams }: PropsDe
     const filtros = leerLosFiltros(params);
     const despues = leerLaPagina(params);
     const pagina = await cargarLosProductos(contexto, { ...filtros, despues });
-    const nuevo = armarElEnlaceDeAlta(await puedeCrearProductos(contexto));
+    const puedeCrear = await puedeCrearProductos(contexto);
+    const nuevo = armarElEnlaceDeAlta(puedeCrear);
+    const cargaRapida = armarElEnlaceDeCargaRapida(puedeCrear);
     return (
       <PantallaDeListaDeProductos
         filtros={armarLosFiltros(filtros)}
@@ -81,6 +84,7 @@ export default async function PaginaDeListaDeProductos({ searchParams }: PropsDe
         }
         error={pagina.ok ? null : <ErrorDelDetalle error={pagina.error} />}
         nuevo={nuevo}
+        cargaRapida={cargaRapida}
         filtroDeOcultos={armarElFiltroDeOcultos(ocultos.ok)}
       />
     );

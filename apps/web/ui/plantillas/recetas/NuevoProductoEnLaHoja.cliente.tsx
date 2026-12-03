@@ -3,17 +3,17 @@
 import { useEffect, useRef, useState } from "react";
 import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
 import { Boton } from "../../componentes/Boton.cliente";
-import { Campo } from "../../componentes/Campo";
-import { Selector } from "../../componentes/Selector";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
+import { CamposDeAltaRapida } from "../catalogo/CamposDeAltaRapida.cliente";
 import { Pila } from "../../primitivas/Pila";
 import type { FormularioArmado } from "./modelo-de-formulario-de-receta";
 
-/** Lo que quedó del alta rápida (la misma forma que devuelve el servidor): el producto, si ya existía y si quedó controlando stock. */
+/** Lo que quedó del alta rápida (la misma forma que devuelve el servidor): el producto, si ya existía, si quedó controlando stock y si falta controlarlo (`sinControlar`; la regla de qué clases se controlan la decide el servidor). */
 export type ProductoCreado = Readonly<{
   productoId: string;
   yaExistia: boolean;
   controlado: boolean;
+  sinControlar: boolean;
 }>;
 
 /** Lo que devuelve la acción de servidor del alta rápida: el error ya traducido, o lo que quedó. */
@@ -28,8 +28,8 @@ export type PropsDeNuevoProductoEnLaHoja = Readonly<{
   nombreInicial: string;
   /** La acción de servidor del alta rápida (`altaRapidaDeProductoAccion`). */
   crear: (datos: FormData) => Promise<ResultadoDeCrearProducto>;
-  /** Se llama con lo que quedó y con la clase elegida; quien la usa decide qué hacer (agregarlo a la receta, avisar). */
-  alCrear: (producto: ProductoCreado, claseDeUso: string) => void;
+  /** Se llama con lo que quedó; quien la usa decide qué hacer (agregarlo a la receta, avisar). */
+  alCrear: (producto: ProductoCreado) => void;
   alCancelar: () => void;
 }>;
 
@@ -78,7 +78,7 @@ export function NuevoProductoEnLaHoja({
         setError(r.error);
         return;
       }
-      alCrear(r.producto, clase);
+      alCrear(r.producto);
     } finally {
       enCurso.current = false;
       setEnviando(false);
@@ -94,26 +94,15 @@ export function NuevoProductoEnLaHoja({
       }}
     >
       <Pila separacion={3}>
-        <Selector
-          dato="clase-de-uso-de-producto"
-          etiqueta={textos.queEs}
-          valor={clase}
-          alCambiar={setClase}
-          opciones={altaRapida.clases}
-        />
-        <Campo
-          dato="nombre-de-producto"
-          etiqueta={textos.nombre}
-          autoComplete="off"
-          valor={nombre}
-          alCambiar={setNombre}
-        />
-        <Selector
-          dato="unidad-de-medida-de-producto"
-          etiqueta={textos.unidad}
-          valor={unidad}
-          alCambiar={setUnidad}
-          opciones={altaRapida.unidades}
+        <CamposDeAltaRapida
+          textos={textos}
+          opciones={altaRapida}
+          valores={{ clase, nombre, unidad }}
+          alCambiar={(cambio) => {
+            if (cambio.clase !== undefined) setClase(cambio.clase);
+            if (cambio.nombre !== undefined) setNombre(cambio.nombre);
+            if (cambio.unidad !== undefined) setUnidad(cambio.unidad);
+          }}
         />
         {error === null ? null : <ErrorDeRespuesta error={error} />}
         <Boton tipo="submit" enviando={enviando}>

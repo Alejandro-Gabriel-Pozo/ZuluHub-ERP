@@ -17,7 +17,7 @@ const BUSCADOR_DE_LA_VENTA = "apps/web/ui/plantillas/venta/PantallaDeVentaRapida
 const BUSCADOR_DE_LA_MESA = "apps/web/ui/plantillas/salon/CatalogoDeLaMesa.cliente.tsx";
 const FICHA_DE_PRODUCTO = "apps/web/ui/plantillas/catalogo/FormularioDeFichaDeProducto.cliente.tsx";
 const ALTA_DE_PRODUCTO = "apps/web/ui/plantillas/catalogo/FormularioDeAltaDeProducto.cliente.tsx";
-const ALTA_RAPIDA = "apps/web/ui/plantillas/recetas/NuevoProductoEnLaHoja.cliente.tsx";
+const ALTA_RAPIDA = "apps/web/ui/plantillas/catalogo/CamposDeAltaRapida.cliente.tsx";
 const ALTA_PROPOSITO = (para: string): Proposito => ({
   para,
   fuente:
