@@ -208,6 +208,51 @@ describe.skipIf(base === null)("recorrido del salón: del mapa a la mesa", () =>
     expect(vigilante.tomar()).toEqual([]);
   });
 
+  it("REFRESCO: la hoja de producto abierta justo cuando llega el refresco del salón no se cierra ni pierde lo escrito en ella", async () => {
+    await ir("/salon/mesas/nueva");
+    await pagina.getByLabel("Número", { exact: true }).fill("8");
+    await pagina.getByLabel("Columna", { exact: true }).fill("5");
+    await pagina.getByLabel("Fila", { exact: true }).fill("2");
+    await pagina.getByLabel("Sillas", { exact: true }).fill("4");
+    await pagina.getByRole("button", { name: "Guardar" }).click();
+    await pagina.waitForURL("**/salon/mesas");
+    await ir("/salon");
+    await pagina.getByRole("link", { name: "Mesa 8" }).click();
+    await pagina.waitForURL(/\/salon\/cuenta\/[0-9a-f-]{36}$/);
+    await pagina.getByRole("button", { name: "Tomar pedido" }).click();
+    await pagina.getByText("La mesa no tiene pedido").waitFor();
+
+    // El refresco que sigue a «Agregar» se demora: da el tiempo de abrir la hoja ANTES de que llegue (lo que en un servidor lento pasa solo).
+    let demorar = false;
+    let liberarRefresco: () => void = () => undefined;
+    const refrescoLiberado = new Promise<void>((resolver) => {
+      liberarRefresco = resolver;
+    });
+    await pagina.route("**/*", async (ruta) => {
+      if (demorar && ruta.request().headers()["rsc"] === "1") {
+        demorar = false;
+        await refrescoLiberado;
+      }
+      await ruta.continue();
+    });
+    demorar = true;
+    await pagina.getByRole("button", { name: /^Medialuna/ }).click();
+    await pagina.getByRole("button", { name: /^Agregar( ·|$)/ }).click();
+    // Pasó el bloqueo de doble toque tras cerrar la hoja: se abre la hoja de nuevo, con una nota escrita, mientras el refresco sigue en camino.
+    await pagina.waitForTimeout(700);
+    await pagina.getByRole("button", { name: /^Medialuna/ }).click();
+    const nota = pagina.getByLabel("Nota para la cocina", { exact: true });
+    await nota.fill("sin cebolla");
+    liberarRefresco();
+    // El refresco llega: la mesa ya muestra el plato agregado, y la hoja sigue abierta con lo escrito.
+    await pagina.getByText("1 × Medialuna").waitFor({ state: "attached" });
+    await pagina.waitForLoadState("networkidle");
+    expect(await pagina.getByRole("dialog").isVisible()).toBe(true);
+    expect(await nota.inputValue()).toBe("sin cebolla");
+    await pagina.unroute("**/*");
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
   it("una mesa que no existe o un id mal formado dan el genérico, sin romper la página", async () => {
     for (const id of ["11111111-1111-4111-8111-111111111111", "no-es-un-id"]) {
       const respuesta = await ir(`/salon/cuenta/${id}`);

@@ -520,6 +520,30 @@ describe("PantallaDeLaMesa", () => {
       });
     });
 
+    it("REFRESCO: si el salón se refresca (una y dos veces seguidas) con la hoja de producto abierta, la hoja sigue abierta y lo escrito en ella se conserva", async () => {
+      const acciones = accionesFalsas();
+      const vista = await render(pantalla(fichaSinPlatos, acciones, { catalogo: conCatalogo }));
+      await new Promise((r) => setTimeout(r, 650));
+      await userEvent.click(page.getByRole("button", { name: /Medialuna/ }));
+      const nota = page.getByRole("textbox", { name: "Nota para la cocina" });
+      await userEvent.fill(nota, "sin cebolla");
+      // Lo que trae un refresco del servidor: la ficha nueva (ya con un plato) y un catálogo con otras referencias.
+      for (const ficha of [fichaConPlatos, fichaSinPlatos]) {
+        await vista.rerender(
+          pantalla(ficha, acciones, {
+            catalogo: {
+              ...conCatalogo,
+              productos: [...productos],
+              cotizar: vi.fn(conCatalogo.cotizar),
+            },
+          }),
+        );
+      }
+      await expect.element(page.getByRole("dialog", { name: /Medialuna/ })).toBeVisible();
+      await expect.element(nota).toHaveValue("sin cebolla");
+      await expect.element(page.getByRole("button", { name: /^Agregar( ·|$)/ })).toBeVisible();
+    });
+
     it("«Nota para la cocina»: lo escrito viaja como texto con la línea (y otra nota es otro intento); sin nota no viaja la clave", async () => {
       const acciones = accionesFalsas();
       await render(pantalla(fichaSinPlatos, acciones, { catalogo: conCatalogo }));
