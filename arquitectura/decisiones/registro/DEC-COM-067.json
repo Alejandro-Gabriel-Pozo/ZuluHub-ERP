@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-067",
+  "fecha": "2026-12-04",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "Dos textos nuevos: «Hay una salida de caja por el mismo importe en esta sucursal en los últimos 15 días» (aviso tras guardar el gasto) y «Esa salida ya tiene factura» (botón de marcar).",
+  "que_cambia": "Qué dice el aviso y el botón en la ficha del gasto; tocan dinero (sacan la salida del informe) y permisos. Revertir: cambiar la clave de texto en textos-de-gastos.ts.",
+  "donde": "Aprobados por el dueño el 04/12/2026 (respuesta «Sí», brief GS-MARCA §6), relayado por el orquestador"
+}

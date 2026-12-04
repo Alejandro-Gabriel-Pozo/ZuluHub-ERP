@@ -2,11 +2,15 @@ import {
   AJUSTAR_UNA_IMPUTACION,
   ANULAR_EL_GASTO,
   ANULAR_UN_GASTO,
+  ANULAR_UNA_MARCA,
+  DE_LA_MARCA_DE_UNA_SALIDA,
   DEL_AJUSTE_O_LA_ANULACION_DEL_GASTO,
   DEL_GASTO,
+  MARCAR_UNA_SALIDA,
   NUEVO_GASTO,
   PANTALLA_DE_AJUSTAR_IMPUTACION,
   REGISTRAR_UN_GASTO,
+  SALIDAS_DEL_GASTO,
 } from "./del-gasto-de-compras";
 import type { DefinicionDeDato } from "./tipos-de-datos";
 
@@ -86,6 +90,29 @@ export const DATOS_DE_COMPRAS_GASTOS = {
     ],
     consumidores: [ANULAR_UN_GASTO],
     ponerPor: ANULAR_EL_GASTO,
+    requiere: REQUIERE_COMPRAS,
+  },
+  "motivo-de-la-marca-de-una-salida": {
+    // La misma regla del motivo que toda anulación de compras: una vez, en el dominio.
+    ficha: "src/modulos/compras/dominio/registrar-compra.ts",
+    propositos: [
+      DE_LA_MARCA_DE_UNA_SALIDA(
+        "Motivo obligatorio de marcar una salida de Caja como «ya tiene factura» contra un gasto; queda con quién y cuándo y la salida deja de contar en el informe.",
+      ),
+    ],
+    consumidores: [SALIDAS_DEL_GASTO],
+    ponerPor: MARCAR_UNA_SALIDA,
+    requiere: REQUIERE_COMPRAS,
+  },
+  "motivo-de-anulacion-de-la-marca-de-una-salida": {
+    ficha: "src/modulos/compras/dominio/registrar-compra.ts",
+    propositos: [
+      DE_LA_MARCA_DE_UNA_SALIDA(
+        "Motivo obligatorio de anular la marca de una salida; la marca queda anulada (no se borra) y la salida vuelve a contar en el informe.",
+      ),
+    ],
+    consumidores: [SALIDAS_DEL_GASTO],
+    ponerPor: ANULAR_UNA_MARCA,
     requiere: REQUIERE_COMPRAS,
   },
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;

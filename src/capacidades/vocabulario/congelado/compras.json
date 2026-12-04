@@ -1651,6 +1651,33 @@
       "decision": "DEC-COM-036"
     }
   },
+  "compras.gasto.aviso_salida_de_caja": {
+    "porDefecto": "Hay una salida de caja por el mismo importe en esta sucursal en los últimos 15 días",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/gastos/textos-de-gastos.ts",
+        "nombre": "textosDeGastos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-067"
+    }
+  },
+  "compras.salida.marcar_con_factura": {
+    "porDefecto": "Esa salida ya tiene factura",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/gastos/textos-de-gastos.ts",
+        "nombre": "textosDeGastos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-067"
+    }
+  },
   "compras.gasto.imputacion_cambio": {
     "porDefecto": "La imputación cambió mientras la mirabas; revisá la vigente",
     "usos": ["DE_FICHA"],

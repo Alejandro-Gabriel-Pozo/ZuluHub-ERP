@@ -4,8 +4,7 @@ import { huellaDeComando } from "./huella";
 /**
  * La marca «Esa salida ya tiene factura» (Compras GS-MARCA; decisión del dueño del 03 y 04/12/2026, opción A): cuándo una salida de Caja es candidata a marcarse contra un gasto y la huella de cada pedido. Puro.
  * Una salida es CANDIDATA si cumple TODO: es una salida con rubro (gasto menor u otro), no está anulada, no tiene una marca vigente, su importe es IGUAL al total según la factura del gasto, la sucursal a la
- * que se imputa está entre las del gasto y su fecha de negocio cae a lo sumo `DIAS_DE_LA_VENTANA_DE_SALIDAS` días antes o después de la fecha del comprobante. La exactitud del importe y los ±15 días son SUPUESTOS
- * (costo de revertir bajo): son constantes de acá, una regla, un lugar. «Sin marca vigente» lo decide quien lee la base (acá no hay base).
+ * que se imputa está entre las del gasto y su fecha de negocio cae a lo sumo `DIAS_DE_LA_VENTANA_DE_SALIDAS` días antes o después de la fecha del comprobante. La exactitud del importe y los 15 días los decidió el dueño (DEC-COM-065): son constantes de acá, una regla, un lugar. «Sin marca vigente» lo decide quien lee la base (acá no hay base).
  */
 export const DIAS_DE_LA_VENTANA_DE_SALIDAS = 15;
 

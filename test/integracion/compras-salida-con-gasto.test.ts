@@ -46,18 +46,18 @@ describe.skipIf(base === null)("compras: marcar una salida de caja con su gasto 
       )
     )[0]?.id as string;
     const fecha = (
-      await c.filas<{ f: string }>("select fecha_negocio::text as f from sesion_caja where id = $1", [
-        sesionId,
-      ])
+      await c.filas<{ f: string }>(
+        "select fecha_negocio::text as f from sesion_caja where id = $1",
+        [sesionId],
+      )
     )[0]?.f as string;
     return { e, proveedor, rubro, cajaId, medioDePagoId, fecha, cuit: cuitUnico() };
   };
   type M = Awaited<ReturnType<typeof armar>>;
 
   const diasAntes = async (fecha: string, dias: number): Promise<string> =>
-    (
-      await c.filas<{ f: string }>("select (($1::date) - $2::int)::text as f", [fecha, dias])
-    )[0]?.f as string;
+    (await c.filas<{ f: string }>("select (($1::date) - $2::int)::text as f", [fecha, dias]))[0]
+      ?.f as string;
 
   /** Una salida de Caja (gasto menor, 12.100,00, rubro «Limpieza», imputada a la sucursal de la caja); `resto` pisa lo que haga falta. Devuelve el id del acto y el del egreso. */
   const salida = async (m: M, resto: Record<string, unknown> = {}) => {
@@ -126,16 +126,22 @@ describe.skipIf(base === null)("compras: marcar una salida de caja con su gasto 
       motivo: "Se marcó la salida equivocada",
       ...extra,
     });
-  const candidatas = async (m: M, comprobanteId: string, quien: ContextoOperativo = m.e.gerente) => {
+  const candidatas = async (
+    m: M,
+    comprobanteId: string,
+    quien: ContextoOperativo = m.e.gerente,
+  ) => {
     const r = await c.consultas.salidasCandidatasParaUnGasto(quien, { comprobanteId });
-    if (!r.ok || r.valor === null) throw new Error(`la consulta tenía que salir: ${JSON.stringify(r)}`);
+    if (!r.ok || r.valor === null)
+      throw new Error(`la consulta tenía que salir: ${JSON.stringify(r)}`);
     return r.valor;
   };
 
   const cuenta = (m: M, sql: string) => c.contar(`select count(*) as n from ${sql}`, [m.e.empresa]);
   const actos = (m: M) => cuenta(m, "salida_de_dinero_con_gasto where empresa_id = $1");
   const vigentes = (m: M) => cuenta(m, "salida_marcada where empresa_id = $1 and vigente");
-  const auditorias = async (m: M, accion: string) => (await c.auditoria(m.e.empresa, accion)).length;
+  const auditorias = async (m: M, accion: string) =>
+    (await c.auditoria(m.e.empresa, accion)).length;
   const nada = async (m: M) => {
     expect([await actos(m), await vigentes(m)]).toEqual([0, 0]);
     expect(await auditorias(m, "SALIDA_MARCADA_CON_GASTO")).toBe(0);
@@ -170,7 +176,11 @@ describe.skipIf(base === null)("compras: marcar una salida de caja con su gasto 
       motivo: "Limpieza general",
     });
     expect(JSON.stringify(r)).not.toContain("Pérez");
-    expect(JSON.stringify(r)).not.toContain("12100");
+    expect(Object.keys(r.candidatas[0] ?? {}).sort()).toEqual([
+      "fechaNegocio",
+      "motivo",
+      "salidaId",
+    ]);
   });
 
   it("CANDIDATAS: la ventana es de ±15 días respecto de la fecha del comprobante (15 entra, 16 no); un gasto anulado no ofrece ninguna; otra empresa no ve nada", async () => {
@@ -180,10 +190,14 @@ describe.skipIf(base === null)("compras: marcar una salida de caja con su gasto 
     const g16 = await gasto(m, { fecha: await diasAntes(m.fecha, 16) });
     expect((await candidatas(m, g15)).candidatas.map((x) => x.salidaId)).toEqual([s.id]);
     expect((await candidatas(m, g16)).candidatas).toEqual([]);
-    valorDe(await c.casos.anularGasto(m.e.gerente, { comprobanteId: g15, motivo: "Cargado por error" }));
+    valorDe(
+      await c.casos.anularGasto(m.e.gerente, { comprobanteId: g15, motivo: "Cargado por error" }),
+    );
     expect((await candidatas(m, g15)).candidatas).toEqual([]);
     const otra = await armar();
-    expect(await c.consultas.salidasCandidatasParaUnGasto(otra.e.gerente, { comprobanteId: g16 })).toEqual({
+    expect(
+      await c.consultas.salidasCandidatasParaUnGasto(otra.e.gerente, { comprobanteId: g16 }),
+    ).toEqual({
       ok: true,
       valor: null,
     });
@@ -300,10 +314,21 @@ describe.skipIf(base === null)("compras: marcar una salida de caja con su gasto 
     expect(await marcar(m, sinRubro.id, g)).toEqual({ ok: false, error: "SALIDA_NO_ENCONTRADA" });
     expect(await marcar(m, buena.id, lejano)).toEqual({ ok: false, error: "SALIDA_NO_CANDIDATA" });
     expect(await marcar(m, randomUUID(), g)).toEqual({ ok: false, error: "SALIDA_NO_ENCONTRADA" });
-    expect(await marcar(m, buena.id, randomUUID())).toEqual({ ok: false, error: "COMPROBANTE_NO_ENCONTRADO" });
-    expect(await marcar(m, "no-es-un-id", g)).toEqual({ ok: false, error: "IDENTIFICADOR_INVALIDO" });
-    expect(await marcar(m, buena.id, g, { motivo: "   " })).toEqual({ ok: false, error: "MOTIVO_REQUERIDO" });
-    valorDe(await c.casos.anularGasto(m.e.gerente, { comprobanteId: g, motivo: "Cargado por error" }));
+    expect(await marcar(m, buena.id, randomUUID())).toEqual({
+      ok: false,
+      error: "COMPROBANTE_NO_ENCONTRADO",
+    });
+    expect(await marcar(m, "no-es-un-id", g)).toEqual({
+      ok: false,
+      error: "IDENTIFICADOR_INVALIDO",
+    });
+    expect(await marcar(m, buena.id, g, { motivo: "   " })).toEqual({
+      ok: false,
+      error: "MOTIVO_REQUERIDO",
+    });
+    valorDe(
+      await c.casos.anularGasto(m.e.gerente, { comprobanteId: g, motivo: "Cargado por error" }),
+    );
     expect(await marcar(m, buena.id, g)).toEqual({ ok: false, error: "COMPROBANTE_ANULADO" });
     await nada(m);
   });
@@ -331,9 +356,15 @@ describe.skipIf(base === null)("compras: marcar una salida de caja con su gasto 
     expect(await vigentes(m)).toBe(0);
     expect((await candidatas(m, g)).candidatas.map((x) => x.salidaId)).toEqual([s.id]);
     // Una anulación no es una marca; un id que no existe tampoco.
-    expect(await anularMarca(m, primera.anulacionId)).toEqual({ ok: false, error: "MARCA_NO_ENCONTRADA" });
+    expect(await anularMarca(m, primera.anulacionId)).toEqual({
+      ok: false,
+      error: "MARCA_NO_ENCONTRADA",
+    });
     expect(await anularMarca(m, randomUUID())).toEqual({ ok: false, error: "MARCA_NO_ENCONTRADA" });
-    expect(await anularMarca(m, marca.marcaId, { motivo: " " })).toEqual({ ok: false, error: "MOTIVO_REQUERIDO" });
+    expect(await anularMarca(m, marca.marcaId, { motivo: " " })).toEqual({
+      ok: false,
+      error: "MOTIVO_REQUERIDO",
+    });
   });
 
   it("ANULAR EL GASTO no toca la marca (la regla de lectura es del informe): la marca vigente sigue y se puede anular después", async () => {
@@ -341,7 +372,9 @@ describe.skipIf(base === null)("compras: marcar una salida de caja con su gasto 
     const g = await gasto(m);
     const s = await salida(m);
     const marca = valorDe(await marcar(m, s.id, g));
-    valorDe(await c.casos.anularGasto(m.e.gerente, { comprobanteId: g, motivo: "Cargado por error" }));
+    valorDe(
+      await c.casos.anularGasto(m.e.gerente, { comprobanteId: g, motivo: "Cargado por error" }),
+    );
     expect(await vigentes(m)).toBe(1);
     expect(await actos(m)).toBe(1);
     const r = await candidatas(m, g);
@@ -374,7 +407,10 @@ describe.skipIf(base === null)("compras: marcar una salida de caja con su gasto 
     const g = await gasto(m);
     const s = await salida(m);
     const clave = nuevoId();
-    const [a, b] = await Promise.all([marcar(m, s.id, g, { clave }), marcar(m, s.id, g, { clave })]);
+    const [a, b] = await Promise.all([
+      marcar(m, s.id, g, { clave }),
+      marcar(m, s.id, g, { clave }),
+    ]);
     expect(a.ok && b.ok).toBe(true);
     expect([a, b].filter((r) => r.ok && r.valor.yaExistia)).toHaveLength(1);
     expect(await actos(m)).toBe(1);
@@ -388,13 +424,26 @@ describe.skipIf(base === null)("compras: marcar una salida de caja con su gasto 
     for (let ronda = 0; ronda < 4; ronda++) {
       const s = await salida(m);
       const primera = valorDe(await marcar(m, s.id, g1));
-      const [anulacion, nueva] = await Promise.all([anularMarca(m, primera.marcaId), marcar(m, s.id, g2)]);
+      const [anulacion, nueva] = await Promise.all([
+        anularMarca(m, primera.marcaId),
+        marcar(m, s.id, g2),
+      ]);
       expect(anulacion.ok, `ronda ${String(ronda)}`).toBe(true);
       if (nueva.ok) {
-        expect(await c.contar("select count(*) as n from salida_marcada where salida_id = $1 and vigente", [s.id])).toBe(1);
+        expect(
+          await c.contar(
+            "select count(*) as n from salida_marcada where salida_id = $1 and vigente",
+            [s.id],
+          ),
+        ).toBe(1);
       } else {
         expect(nueva.error).toMatchObject({ error: "SALIDA_YA_MARCADA" });
-        expect(await c.contar("select count(*) as n from salida_marcada where salida_id = $1 and vigente", [s.id])).toBe(0);
+        expect(
+          await c.contar(
+            "select count(*) as n from salida_marcada where salida_id = $1 and vigente",
+            [s.id],
+          ),
+        ).toBe(0);
       }
     }
   });
@@ -404,7 +453,10 @@ describe.skipIf(base === null)("compras: marcar una salida de caja con su gasto 
     const g = await gasto(m);
     const s = await salida(m);
     const marca = valorDe(await marcar(m, s.id, g));
-    const [a, b] = await Promise.all([anularMarca(m, marca.marcaId), anularMarca(m, marca.marcaId)]);
+    const [a, b] = await Promise.all([
+      anularMarca(m, marca.marcaId),
+      anularMarca(m, marca.marcaId),
+    ]);
     expect([a, b].filter((r) => r.ok)).toHaveLength(1);
     expect([a, b].find((r) => !r.ok)).toEqual({ ok: false, error: "MARCA_YA_ANULADA" });
     expect(await actos(m)).toBe(2);
@@ -436,7 +488,9 @@ describe.skipIf(base === null)("compras: marcar una salida de caja con su gasto 
     const m = await armar();
     const g = await gasto(m);
     const s = await salida(m);
-    expect(await c.consultas.salidasCandidatasParaUnGasto(m.e.operador, { comprobanteId: g })).toEqual({
+    expect(
+      await c.consultas.salidasCandidatasParaUnGasto(m.e.operador, { comprobanteId: g }),
+    ).toEqual({
       ok: false,
       error: "SIN_PERMISO",
     });
@@ -445,8 +499,14 @@ describe.skipIf(base === null)("compras: marcar una salida de caja con su gasto 
     expect(await marcar(m, s.id, g, {}, sistema)).toEqual({ ok: false, error: "SIN_PERMISO" });
     await nada(m);
     const marca = valorDe(await marcar(m, s.id, g, {}, m.e.administrador));
-    expect(await anularMarca(m, marca.marcaId, {}, m.e.operador)).toEqual({ ok: false, error: "SIN_PERMISO" });
-    expect(await anularMarca(m, marca.marcaId, {}, sistema)).toEqual({ ok: false, error: "SIN_PERMISO" });
+    expect(await anularMarca(m, marca.marcaId, {}, m.e.operador)).toEqual({
+      ok: false,
+      error: "SIN_PERMISO",
+    });
+    expect(await anularMarca(m, marca.marcaId, {}, sistema)).toEqual({
+      ok: false,
+      error: "SIN_PERMISO",
+    });
     expect(await vigentes(m)).toBe(1);
     valorDe(await anularMarca(m, marca.marcaId, {}, m.e.administrador));
     expect(await vigentes(m)).toBe(0);
@@ -464,7 +524,9 @@ describe.skipIf(base === null)("compras: marcar una salida de caja con su gasto 
     const soloNorte = personaId(m.e.personaDelGerente);
     c.alcances.set(soloNorte, [m.e.otraSucursal]);
     try {
-      expect(await c.consultas.salidasCandidatasParaUnGasto(m.e.gerente, { comprobanteId: g })).toEqual({
+      expect(
+        await c.consultas.salidasCandidatasParaUnGasto(m.e.gerente, { comprobanteId: g }),
+      ).toEqual({
         ok: false,
         error: "SUCURSAL_FUERA_DE_ALCANCE",
       });
@@ -494,9 +556,15 @@ describe.skipIf(base === null)("compras: marcar una salida de caja con su gasto 
     const deOtra = await salida(otra);
     const gDeOtra = await gasto(otra);
     expect(await marcar(m, deOtra.id, g)).toEqual({ ok: false, error: "SALIDA_NO_ENCONTRADA" });
-    expect(await marcar(m, s.id, gDeOtra)).toEqual({ ok: false, error: "COMPROBANTE_NO_ENCONTRADO" });
+    expect(await marcar(m, s.id, gDeOtra)).toEqual({
+      ok: false,
+      error: "COMPROBANTE_NO_ENCONTRADO",
+    });
     const marcaDeOtra = valorDe(await marcar(otra, deOtra.id, gDeOtra));
-    expect(await anularMarca(m, marcaDeOtra.marcaId)).toEqual({ ok: false, error: "MARCA_NO_ENCONTRADA" });
+    expect(await anularMarca(m, marcaDeOtra.marcaId)).toEqual({
+      ok: false,
+      error: "MARCA_NO_ENCONTRADA",
+    });
     expect(await vigentes(m)).toBe(0);
     expect(await vigentes(otra)).toBe(1);
   });
