@@ -5,8 +5,10 @@ import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import {
   crearElRubroDeGasto,
   desactivarElRubroDeGasto,
+  leerLosRubrosActivos,
   leerLosRubrosDeGasto,
   type DependenciasDeRubrosDeGastoWeb,
+  type RubroParaElegir,
   type RubroParaLaPantalla,
 } from "../../../src/composicion/rubros-de-gasto-web";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
@@ -40,6 +42,13 @@ export function cargarLosRubrosDeGasto(
   contexto: ContextoOperativo,
 ): Promise<Respuesta<readonly RubroParaLaPantalla[]>> {
   return leerLosRubrosDeGasto(dependencias, contexto);
+}
+
+/** Los rubros ACTIVOS para elegir el de una salida de dinero (solo lectura; `rubros_de_gasto.ver`): para quien no lo tiene, el genérico y la pantalla no ofrece el campo. */
+export function cargarLosRubrosActivos(
+  contexto: ContextoOperativo,
+): Promise<Respuesta<readonly RubroParaElegir[]>> {
+  return leerLosRubrosActivos(dependencias, contexto);
 }
 
 /** Crea el rubro; si sale bien vuelve a pedir la lista; si no, devuelve el error ya traducido. */

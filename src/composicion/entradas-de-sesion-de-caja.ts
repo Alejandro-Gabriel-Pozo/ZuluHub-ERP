@@ -101,6 +101,9 @@ const formaDeSalidaDeDinero = z.object({
   motivo: texto,
   quienRecibio: textoOpcional,
   referencia: textoOpcional,
+  /** Imputación del gasto (GS-CAJA): el rubro y la sucursal elegidos; ausentes o vacíos son «ninguno». Qué categoría los exige o los rechaza lo decide el dominio. */
+  rubroId: textoOpcional,
+  sucursalImputadaId: textoOpcional,
 });
 
 /** Un importe en pesos: la moneda la fija esta capa (ARS), nunca el navegador. */
@@ -158,6 +161,8 @@ export type EntradaWebDeSalidaDeDinero = Readonly<{
   motivo: string;
   tercero: Readonly<{ nombre: string }> | null;
   referencia: string | undefined;
+  rubroId: string | undefined;
+  sucursalImputadaId: string | undefined;
 }>;
 
 export function entradaDeApertura(crudo: unknown): Resultado<EntradaWebDeApertura, ErrorDeEntrada> {
@@ -254,5 +259,7 @@ export function entradaDeSalidaDeDinero(
     motivo: v.motivo,
     tercero: v.quienRecibio === null ? null : { nombre: v.quienRecibio },
     referencia: v.referencia ?? undefined,
+    rubroId: v.rubroId ?? undefined,
+    sucursalImputadaId: v.sucursalImputadaId ?? undefined,
   });
 }

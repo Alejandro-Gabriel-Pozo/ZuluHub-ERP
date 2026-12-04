@@ -1502,6 +1502,11 @@
         "como": "FUNCION",
         "archivo": "apps/web/ui/plantillas/compras/gastos/textos-de-gastos.ts",
         "nombre": "textosDeGastos"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx",
+        "nombre": "FormularioDeSalidaDeDinero"
       }
     ],
     "fuente": {

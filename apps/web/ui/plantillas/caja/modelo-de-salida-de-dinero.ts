@@ -48,6 +48,10 @@ export type ValoresDeLaSalida = Readonly<{
   motivo: string;
   quienRecibio: string;
   referencia: string;
+  /** El rubro elegido (`""`: ninguno). Solo viaja con una categoría que lo lleva. */
+  rubroId: string;
+  /** La sucursal a la que se imputa el gasto (`""`: ninguna, el servidor toma la de la caja). Solo viaja con una categoría que lleva rubro. */
+  sucursalImputadaId: string;
 }>;
 
 export const SALIDA_VACIA: ValoresDeLaSalida = {
@@ -56,29 +60,46 @@ export const SALIDA_VACIA: ValoresDeLaSalida = {
   motivo: "",
   quienRecibio: "",
   referencia: "",
+  rubroId: "",
+  sucursalImputadaId: "",
 };
+
+/** Una opción de los selectores de rubro y de sucursal: el id que viaja y el nombre que se ve. */
+export type OpcionDeImputacion = Readonly<{ id: string; nombre: string }>;
+
+/** Las opciones de un selector (rubro o sucursal) con la forma de `Selector`. */
+export const opcionesDeImputacion = (opciones: readonly OpcionDeImputacion[]) =>
+  opciones.map((opcion) => ({ valor: opcion.id, etiqueta: opcion.nombre }));
 
 /** Un importe positivo escrito como texto decimal canónico (`"250.50"`): lo que entrega `CampoImporte`; cero no se envía. */
 const ES_IMPORTE_POSITIVO = /^(?!0+(\.0+)?$)[0-9]+(\.[0-9]{1,2})?$/;
 
-/** Si hay con qué enviar: categoría elegida, importe positivo y motivo escrito. Es solo una ayuda (el servidor decide al enviar). */
-export function puedeRegistrarLaSalida(valores: ValoresDeLaSalida): boolean {
+/**
+ * Si hay con qué enviar: categoría elegida, importe positivo, motivo escrito y, en una categoría que lleva rubro (las que declara el dominio, que la página lee), el rubro elegido. Es solo una ayuda
+ * (el servidor decide al enviar).
+ */
+export function puedeRegistrarLaSalida(
+  valores: ValoresDeLaSalida,
+  categoriasConRubro: readonly string[],
+): boolean {
   return (
     valores.categoria !== "" &&
     ES_IMPORTE_POSITIVO.test(valores.importe) &&
-    valores.motivo.trim() !== ""
+    valores.motivo.trim() !== "" &&
+    (!categoriasConRubro.includes(valores.categoria) || valores.rubroId !== "")
   );
 }
 
 /**
- * El pedido de «Registrar salida»: solo viaja lo que la frontera lee (`entradaDeSalidaDeDinero`); la empresa, la persona y la sucursal las pone el servidor. La clave la genera la pantalla por
- * intento (`useEnvioConClave`): repetirlo no duplica la salida.
+ * El pedido de «Registrar salida»: solo viaja lo que la frontera lee (`entradaDeSalidaDeDinero`); la empresa, la persona y la sucursal de la caja las pone el servidor. La clave la genera la pantalla por
+ * intento (`useEnvioConClave`): repetirlo no duplica la salida. El rubro y la sucursal imputada viajan SOLO con una categoría que lleva rubro: lo que se eligió antes de cambiar de categoría no se manda.
  */
 export const armarElPedidoDeSalida = (
   claveDeIdempotencia: string,
   cajaId: string,
   medioDePagoId: string,
   valores: ValoresDeLaSalida,
+  categoriasConRubro: readonly string[],
 ) => ({
   claveDeIdempotencia,
   cajaId,
@@ -89,6 +110,9 @@ export const armarElPedidoDeSalida = (
   motivo: valores.motivo,
   quienRecibio: valores.quienRecibio,
   referencia: valores.referencia,
+  ...(categoriasConRubro.includes(valores.categoria)
+    ? { rubroId: valores.rubroId, sucursalImputadaId: valores.sucursalImputadaId }
+    : {}),
 });
 
 /** El pedido de anular una salida (registro espejo con motivo). */

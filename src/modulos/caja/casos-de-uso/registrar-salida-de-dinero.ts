@@ -13,8 +13,10 @@ import { decidirPorHuella } from "../dominio/huella";
 import { exigirClave, type ErrorDeClave } from "../dominio/idempotencia-de-operacion";
 import {
   categoriaAdmiteElMedio,
+  decidirImputacionDeLaSalida,
   decidirSalidaDeDinero,
   huellaDeLaSalidaDeDinero,
+  type ErrorDeImputacionDeLaSalida,
   type ErrorDeSalidaDeDinero,
 } from "../dominio/movimiento-de-dinero";
 import type { ErrorDeParDeCobro } from "../dominio/medios";
@@ -67,6 +69,13 @@ export type EntradaDeRegistrarSalidaDeDinero = Readonly<{
   /** Quién recibió: un nombre o un empleado de la empresa, nunca los dos. `null`: no se dijo. */
   tercero: Readonly<{ nombre?: string | undefined; personaId?: string | undefined }> | null;
   referencia?: string | undefined;
+  /**
+   * El rubro de gasto de la salida (GS-CAJA; dueño, 04/12/2026): OBLIGATORIO en gasto menor y «otro» (`RUBRO_OBLIGATORIO`), no se admite en las otras categorías (`RUBRO_NO_ADMITIDO`). Tiene
+   * que ser de la empresa y estar activo. Un pedido anterior al despliegue, sin este campo, sigue dando la misma huella (ver `huellaDeLaSalidaDeDinero`).
+   */
+  rubroId?: string | null | undefined;
+  /** La sucursal a la que se imputa el gasto (una sola por salida): de la empresa y dentro del alcance de quien carga. `null` o ausente: la sucursal de la caja. Solo con rubro. */
+  sucursalImputadaId?: string | null | undefined;
   /** Controles que la persona confirmó (hoy solo `caja.salida_sin_identificar`). */
   confirmaciones?: readonly string[] | undefined;
 }>;
@@ -84,6 +93,7 @@ export type SalidaDeRegistrarSalidaDeDinero = Readonly<{
 type ErrorPropio =
   | ErrorDeClave
   | ErrorDeSalidaDeDinero
+  | ErrorDeImputacionDeLaSalida
   | ErrorDeParDeCobro
   | ErrorAlEgresar
   | ErrorDeControl<typeof CONTROL_SALIDA_SIN_IDENTIFICAR>
@@ -114,6 +124,9 @@ const UNICAS_DE_LA_SALIDA = [
  * un reintento tras el cierre devuelve lo hecho; otra huella con la misma clave → `CLAVE_REUTILIZADA`), el empleado de la empresa y el control de «sin identificar»; recién
  * ahí el egreso (`registrarEgresoEnTx`: caja y jornada abiertas, medio y cuenta válidos, tipo admitido por la categoría) y el acto SALIDA. Una salida por un medio que no es
  * efectivo exige la caja abierta, como todo egreso. Egreso, acto y auditoría van juntos o no va nada; la auditoría no lleva el nombre del tercero.
+ * IMPUTACIÓN (GS-CAJA; dueño, 04/12/2026): el gasto menor y «otro» llevan un RUBRO de gasto (obligatorio) y, si se dice, una SUCURSAL imputada (nula = la de la caja); en las otras categorías no se admiten.
+ * Se valida DESPUÉS de mirar la repetición (un reintento de un pedido hecho antes de que existiera el rubro devuelve lo hecho, nunca `RUBRO_OBLIGATORIO`) y ANTES de escribir: el rubro tiene que existir
+ * en la empresa y estar activo (tomado `FOR SHARE` por el puerto `RubrosParaCaja`: desactivarlo y usarlo a la vez se serializan; la base lo repite) y la sucursal, ser de la empresa y estar en el alcance de quien carga.
  */
 /**
  * Las dos puertas de la salida de dinero, con UNA implementación: la de piso (`movimientos_caja.registrar_manual`, la que tiene el operador) solo admite medios que no piden la
@@ -188,6 +201,8 @@ function armarPuerta(
             terceroNombre,
             terceroPersonaId: terceroPersona,
             referencia: armada.referencia,
+            rubroId: entrada.rubroId,
+            sucursalImputadaId: entrada.sucursalImputadaId,
           });
           const previa = await tx.movimientosDeDinero.porClave(empresaId, clave.valor);
           const repeticion = decidirPorHuella(previa?.huella ?? null, huella);
@@ -207,6 +222,27 @@ function armarPuerta(
 
           if (!categoriaAdmiteElMedio(armada.categoria, medio.tipo))
             return err("MEDIO_NO_ADMITIDO");
+          // La imputación va DESPUÉS de la repetición: un reintento de un pedido hecho antes de que existiera el rubro (sin él) devuelve lo hecho, no `RUBRO_OBLIGATORIO`.
+          const imputacion = decidirImputacionDeLaSalida(armada.categoria, entrada);
+          if (!imputacion.ok) return imputacion;
+          const { rubroId, sucursalImputadaId } = imputacion.valor;
+          if (rubroId !== null) {
+            // `FOR SHARE`: desactivar el rubro (otra sesión) y usarlo acá se serializan; la base lo repite (`movimiento_de_dinero_rubro_inactivo`).
+            const rubro = await tx.rubros.tomarCompartido(empresaId, rubroId);
+            if (rubro === null) return err("RUBRO_NO_ENCONTRADO");
+            if (!rubro.activo) return err("RUBRO_INACTIVO");
+          }
+          if (sucursalImputadaId !== null) {
+            const alcanceImputado = await exigirAlcance(
+              tx,
+              contexto,
+              sucursalId(sucursalImputadaId),
+            );
+            if (!alcanceImputado.ok) return alcanceImputado;
+            if ((await tx.sucursales.jornadaDe(sucursalId(sucursalImputadaId))) === null) {
+              return err("SUCURSAL_NO_ENCONTRADA");
+            }
+          }
           if (terceroPersona !== null) {
             const esMiembro = await tx.empleados.esMiembroActivo(
               empresaId,
@@ -268,6 +304,8 @@ function armarPuerta(
             referencia: armada.referencia,
             devuelveA: null,
             movimientoId: egreso.valor.movimientoId,
+            rubroId,
+            sucursalImputadaId,
             claveDeIdempotencia: clave.valor,
             huella,
             registradoEn: contexto.ahora,
@@ -284,6 +322,8 @@ function armarPuerta(
               medioTipo: medio.tipo,
               importe: importeATexto(armada.importe),
               tercero: armada.tercero === null ? "NINGUNO" : armada.tercero.tipo,
+              rubroId,
+              sucursalImputadaId,
             },
           });
           if (excepcion !== null && excepcion.ok) {

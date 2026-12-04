@@ -21,6 +21,7 @@ import type { RepositorioDeMediosDePago } from "../persistencia/repositorio-de-m
 import type { RepositorioDeMovimientos } from "../persistencia/repositorio-de-movimientos";
 import type { RepositorioDeMovimientosDeDinero } from "../persistencia/repositorio-de-movimientos-de-dinero";
 import type { RepositorioDeSesiones } from "../persistencia/repositorio-de-sesiones";
+import type { RubrosParaCaja } from "./rubros-para-caja";
 
 /**
  * Lo que recibe el trabajo de una transacción de la configuración de caja (ADR-004, G5): los repositorios del módulo, la lectura de
@@ -44,6 +45,8 @@ export type TxDeCaja = LecturaDeEstados &
     empleados: Readonly<{
       esMiembroActivo(empresa: EmpresaId, persona: PersonaId): Promise<boolean>;
     }>;
+    /** Los rubros de gasto (GS-CAJA): si el de una salida existe en la empresa y está activo, tomado `FOR SHARE`. Lo implementa la composición con Compras; Caja no lo importa. */
+    rubros: RubrosParaCaja;
     /** El cobro (puerto de cobrar): su fila con el origen y los datos, y las marcas de tarjeta. */
     cobros: RepositorioDeCobros;
     arqueos: RepositorioDeArqueos;

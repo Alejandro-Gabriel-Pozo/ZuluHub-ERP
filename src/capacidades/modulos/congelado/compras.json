@@ -146,6 +146,10 @@
       "capacidad": null,
       "efecto": "CREA_AMPLIA"
     },
+    "rubros_de_gasto.ver": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
     "gastos.ver": {
       "capacidad": null,
       "efecto": "LECTURA"

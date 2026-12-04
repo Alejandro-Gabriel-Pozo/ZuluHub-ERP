@@ -2,6 +2,7 @@ import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { ok } from "../../src/primitivas/resultado/resultado";
 import { pideLaAccionDeSalida } from "../../src/modulos/caja/casos-de-uso/registrar-salida-de-dinero";
+import { rubroDeBase } from "./compras-gastos-apoyo";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
 import {
   armarCaja,
@@ -148,6 +149,18 @@ describe.skipIf(base === null)("caja: salida de dinero por cualquier medio", () 
     if (!r.ok) throw new Error(`no se pudo abrir la sesión: ${JSON.stringify(r.error)}`);
     return r.valor.sesionId;
   };
+  /** Un rubro activo por empresa para las salidas de gasto que no dicen cuál (desde GS-CAJA, el gasto menor y «otro» lo exigen). */
+  const rubrosDeMundo = new Map<string, Promise<string>>();
+  const rubroDe = (m: MundoDeOperacion): Promise<string> => {
+    // La promesa, no el valor: dos salidas a la vez de la misma empresa comparten el MISMO rubro (si no, tendrían huellas distintas).
+    const existente = rubrosDeMundo.get(m.empresa);
+    if (existente !== undefined) return existente;
+    const nuevo = rubroDeBase(dueno, m);
+    rubrosDeMundo.set(m.empresa, nuevo);
+    return nuevo;
+  };
+  const rubroPorDefecto = async (m: MundoDeOperacion, categoria: string) =>
+    categoria === "GASTO_MENOR" || categoria === "OTRO" ? { rubroId: await rubroDe(m) } : {};
   /** Una salida con valores razonables; `resto` pisa lo que haga falta. Por el efectivo usa la puerta de piso; con un medio dado, la completa. */
   const salida = async (
     m: MundoDeOperacion,
@@ -164,6 +177,7 @@ describe.skipIf(base === null)("caja: salida de dinero por cualquier medio", () 
       importe: pesos("100.00"),
       motivo: "Flete",
       tercero: { nombre: "Pérez" },
+      ...(!("rubroId" in resto) ? await rubroPorDefecto(m, resto.categoria ?? "GASTO_MENOR") : {}),
       ...resto,
     };
     const completa =

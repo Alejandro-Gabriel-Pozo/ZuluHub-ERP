@@ -147,6 +147,7 @@
     "roles.editar": ["GERENTE"],
     "roles.ver": ["GERENTE"],
     "rubros_de_gasto.administrar": ["ADMINISTRADOR", "GERENTE"],
+    "rubros_de_gasto.ver": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "salidas_de_dinero.registrar": ["ADMINISTRADOR", "GERENTE"],
     "salon.cambiar_mesa": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "salon.dividir": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],

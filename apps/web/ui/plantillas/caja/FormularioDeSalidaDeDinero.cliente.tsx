@@ -11,7 +11,9 @@ import {
   SALIDA_VACIA,
   armarElPedidoDeSalida,
   opcionesDeCategoria,
+  opcionesDeImputacion,
   puedeRegistrarLaSalida,
+  type OpcionDeImputacion,
   type ValoresDeLaSalida,
 } from "./modelo-de-salida-de-dinero";
 import { useEnvioDeCaja } from "./useEnvioDeCaja";
@@ -29,6 +31,14 @@ export type PropsDeFormularioDeSalidaDeDinero = Readonly<{
   medioDePagoId: string;
   /** Los códigos de categoría que el dominio deja elegir (la página los lee; acá solo se les pone su texto). */
   categorias: readonly string[];
+  /** Las categorías que llevan rubro y sucursal imputada (la página las lee del dominio): con ellas aparecen «Rubro» y «Sucursal»; con las otras, no. */
+  categoriasConRubro: readonly string[];
+  /** Los rubros activos para elegir; `null`: quien carga no tiene permiso de verlos y el campo no se ofrece (sin rubro, una salida de gasto no se puede cargar). Vacía: no hay rubros cargados. */
+  rubros: readonly OpcionDeImputacion[] | null;
+  /** Las sucursales de su alcance entre las que puede imputar el gasto (el servidor lo vuelve a validar). */
+  sucursales: readonly OpcionDeImputacion[];
+  /** La sucursal de la caja: con la categoría de gasto, el campo «Sucursal» arranca con ella. */
+  sucursalDeLaCajaId: string;
   /** La acción del servidor `registrarSalidaDeDineroAccion`: recibe el pedido con la clave del intento. */
   registrar: (pedido: unknown) => Promise<Respuesta<unknown>>;
   alRegistrar: (salida: SalidaRegistrada) => void;
@@ -44,7 +54,8 @@ function leerLaRespuesta(dato: unknown): { movimientoId: string; sinIdentificar:
 }
 
 /**
- * «Salida de dinero» (maqueta M2 `salida-de-dinero.html`): categoría, importe, motivo, quién recibió (un nombre, opcional) y referencia (opcional). Solo efectivo (SUPUESTO, DEC-VEN-008: la maqueta no trae otro
+ * «Salida de dinero» (maqueta M2 `salida-de-dinero.html`): categoría, importe, motivo, quién recibió (un nombre, opcional) y referencia (opcional); con una categoría de gasto, además el rubro
+ * (obligatorio) y la sucursal a la que se imputa (precargada con la de la caja; DEC-COM-052). Sin rubros cargados el selector queda vacío y el botón apagado: no se ofrece crear rubros desde acá. Solo efectivo (SUPUESTO, DEC-VEN-008: la maqueta no trae otro
  * medio). Registra y advierte; no impide: si supera el efectivo se registra igual, sin tope dibujado. El envío es idempotente por intento (ver `useEnvioDeCaja`): el doble toque en «Registrar salida» es
  * una sola salida. El servidor decide el permiso, la caja abierta y la categoría; su rechazo se muestra como viene (el genérico).
  */
@@ -52,16 +63,21 @@ export function FormularioDeSalidaDeDinero({
   cajaId,
   medioDePagoId,
   categorias,
+  categoriasConRubro,
+  rubros,
+  sucursales,
+  sucursalDeLaCajaId,
   registrar,
   alRegistrar,
 }: PropsDeFormularioDeSalidaDeDinero) {
-  const [valores, setValores] = useState<ValoresDeLaSalida>(SALIDA_VACIA);
+  const vacia: ValoresDeLaSalida = { ...SALIDA_VACIA, sucursalImputadaId: sucursalDeLaCajaId };
+  const [valores, setValores] = useState<ValoresDeLaSalida>(vacia);
   const ultima = useRef<SalidaRegistrada | null>(null);
   const { envio, enviarCon, rechazo, referenciaIncierta, ocupado } =
     useEnvioDeCaja<ValoresDeLaSalida>(
       async (enviados, clave) => {
         const respuesta = await registrar(
-          armarElPedidoDeSalida(clave, cajaId, medioDePagoId, enviados),
+          armarElPedidoDeSalida(clave, cajaId, medioDePagoId, enviados, categoriasConRubro),
         );
         const leida = respuesta.ok ? leerLaRespuesta(respuesta.dato) : null;
         if (leida !== null) ultima.current = { ...leida, valores: enviados };
@@ -80,10 +96,10 @@ export function FormularioDeSalidaDeDinero({
         enviarCon(valores);
       }}
       textoDeEnviar={texto({}, "caja.salida.registrar")}
-      puedeEnviar={puedeRegistrarLaSalida(valores) && !envio.bloqueado}
+      puedeEnviar={puedeRegistrarLaSalida(valores, categoriasConRubro) && !envio.bloqueado}
       textoDeCancelar={texto({}, "caja.accion.cancelar")}
       alCancelar={() => {
-        setValores(SALIDA_VACIA);
+        setValores(vacia);
       }}
       ocupado={ocupado}
       enCurso={envio.enCurso}
@@ -103,6 +119,31 @@ export function FormularioDeSalidaDeDinero({
         textoDeElegir={texto({}, "selector.elegir_una_opcion")}
         deshabilitado={ocupado}
       />
+      {categoriasConRubro.includes(valores.categoria) && rubros !== null ? (
+        <Selector
+          dato="rubro-de-salida-de-dinero"
+          etiqueta={texto({}, "compras.gasto.rubro")}
+          valor={valores.rubroId}
+          alCambiar={(rubroId) => {
+            cambiar({ rubroId });
+          }}
+          opciones={opcionesDeImputacion(rubros)}
+          textoDeElegir={texto({}, "selector.elegir_una_opcion")}
+          deshabilitado={ocupado}
+        />
+      ) : null}
+      {categoriasConRubro.includes(valores.categoria) ? (
+        <Selector
+          dato="sucursal-de-salida-de-dinero"
+          etiqueta={texto({}, "sucursal.etiqueta")}
+          valor={valores.sucursalImputadaId}
+          alCambiar={(sucursalImputadaId) => {
+            cambiar({ sucursalImputadaId });
+          }}
+          opciones={opcionesDeImputacion(sucursales)}
+          deshabilitado={ocupado}
+        />
+      ) : null}
       <CampoImporte
         dato="importe-de-salida-de-dinero"
         etiqueta={texto({}, "ventas.cobro.importe")}

@@ -924,6 +924,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/recepciones"
     },
+    "compras.listarRubrosActivos": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/salida-de-dinero"
+    },
     "compras.listarRubrosDeGasto": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/rubros-de-gasto"

@@ -1,9 +1,7 @@
 /**
- * Entrada pública del módulo de caja (ADR-001; e3 §3). Hoy: el dominio puro (E3, tramo 2), la configuración (tramo 3: cajas, medios de
- * pago y cuentas de cobro, con su persistencia, casos de uso y consultas) y la operación de la caja (tramo 5: sesión, cierre, movimientos
- * manuales, ajustes y anulaciones), el puerto de cobrar para ventas (tramo 6: `CajaParaVentas`) y la contribución al cierre del día (tramo 8:
- * `superficie/cierre-del-dia.ts`). La persistencia sale por `superficie/persistencia.ts`: partido por tema para que ningún archivo pase de 400
- * líneas (como fiscal); un nombre repetido entre dos partes no compila (TS2308). El módulo sigue «en desarrollo» en el catálogo.
+ * Entrada pública del módulo de caja (ADR-001; e3 §3): el dominio puro, la configuración (cajas, medios de pago y cuentas de cobro), la operación (sesión, cierre, movimientos manuales,
+ * ajustes y anulaciones), el puerto de cobrar para ventas (`CajaParaVentas`) y la contribución al cierre del día (`superficie/cierre-del-dia.ts`). La persistencia sale por
+ * `superficie/persistencia.ts`: partido por tema para que ningún archivo pase de 400 líneas (como fiscal). El módulo sigue «en desarrollo» en el catálogo.
  */
 export {
   ESTADOS_DE_SESION,
@@ -52,6 +50,7 @@ export {
   reglaDeLaCategoria,
   type CamposDeLaHuellaDelMovimientoDeDinero,
   type CategoriaDeSalida,
+  type ErrorDeImputacionDeLaSalida,
   type ReglaDeCategoria,
   type SentidoDeMovimientoDeDinero,
 } from "./dominio/movimiento-de-dinero";
@@ -204,6 +203,7 @@ export { DECLARACIONES as DECLARACIONES_DE_CAJA } from "./casos-de-uso/declaraci
 export { DECLARACIONES_DE_CONSULTAS as DECLARACIONES_DE_CONSULTAS_DE_CAJA } from "./consultas/declaraciones";
 export { crearCasosDeUsoDeCaja, type CasosDeUsoDeCaja } from "./casos-de-uso/casos-de-uso";
 export type { DependenciasDeCaja, TxDeCaja } from "./casos-de-uso/contrato";
+export type { RubrosParaCaja } from "./casos-de-uso/rubros-para-caja";
 export {
   asegurarCajaPorDefectoEnTx,
   type EntradaDeAsegurarCajaPorDefecto,

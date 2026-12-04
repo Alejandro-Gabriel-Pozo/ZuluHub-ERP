@@ -8,7 +8,10 @@ import {
   opcionesDeCategoria,
   puedeRegistrarLaSalida,
 } from "../../apps/web/ui/plantillas/caja/modelo-de-salida-de-dinero";
-import { CATEGORIAS_ELEGIBLES_DE_SALIDA } from "../../src/modulos/caja/publico";
+import { CATEGORIAS_ELEGIBLES_DE_SALIDA, reglaDeLaCategoria } from "../../src/modulos/caja/publico";
+
+/** Las categorías que llevan rubro, como las lee la página del dominio. */
+const CON_RUBRO = CATEGORIAS_ELEGIBLES_DE_SALIDA.filter((c) => reglaDeLaCategoria(c).llevaRubro);
 
 /**
  * El modelo de «Salida de dinero»: la tabla de textos de las categorías no se desfasa de la lista cerrada del dominio (una categoría nueva sin texto no se ofrece; un texto sin categoría sobra), el
@@ -34,24 +37,66 @@ describe("modelo de «Salida de dinero»", () => {
     ]);
   });
 
-  it("el botón se enciende con categoría, importe positivo (hasta 2 decimales) y motivo escrito", () => {
-    const listo = { ...SALIDA_VACIA, categoria: "GASTO_MENOR", importe: "0.10", motivo: "Hielo" };
-    expect(puedeRegistrarLaSalida(listo)).toBe(true);
-    expect(puedeRegistrarLaSalida({ ...listo, categoria: "" })).toBe(false);
-    expect(puedeRegistrarLaSalida({ ...listo, motivo: "   " })).toBe(false);
+  it("el botón se enciende con categoría, importe positivo (hasta 2 decimales) y motivo escrito; en una categoría de gasto, también con el rubro", () => {
+    const listo = {
+      ...SALIDA_VACIA,
+      categoria: "RETIRO_DEL_DUENO",
+      importe: "0.10",
+      motivo: "Hielo",
+    };
+    expect(puedeRegistrarLaSalida(listo, CON_RUBRO)).toBe(true);
+    expect(puedeRegistrarLaSalida({ ...listo, categoria: "" }, CON_RUBRO)).toBe(false);
+    expect(puedeRegistrarLaSalida({ ...listo, motivo: "   " }, CON_RUBRO)).toBe(false);
     for (const importe of ["", "0", "0.00", "-5", "1.005", "1e3", "1,5"]) {
-      expect(puedeRegistrarLaSalida({ ...listo, importe }), importe).toBe(false);
+      expect(puedeRegistrarLaSalida({ ...listo, importe }, CON_RUBRO), importe).toBe(false);
     }
+    for (const categoria of CON_RUBRO) {
+      expect(puedeRegistrarLaSalida({ ...listo, categoria }, CON_RUBRO), categoria).toBe(false);
+      expect(
+        puedeRegistrarLaSalida({ ...listo, categoria, rubroId: "rubro-1" }, CON_RUBRO),
+        categoria,
+      ).toBe(true);
+    }
+    // Un rubro que quedó elegido antes de cambiar a una categoría sin rubro no estorba ni se pide.
+    expect(puedeRegistrarLaSalida({ ...listo, rubroId: "rubro-1" }, CON_RUBRO)).toBe(true);
   });
 
-  it("el pedido lleva su clave, la caja, el medio y los valores como texto; sin empresa, sucursal ni persona", () => {
-    const pedido = armarElPedidoDeSalida("clave-del-intento-0001", "caja-1", "medio-ef", {
-      categoria: "GASTO_MENOR",
+  it("el pedido lleva su clave, la caja, el medio y los valores como texto; sin empresa, sucursal de la caja ni persona", () => {
+    const valores = {
+      categoria: "RETIRO_DEL_DUENO",
+      importe: "250.50",
+      motivo: "Compra de hielo",
+      quienRecibio: "Proveedor",
+      referencia: "Ticket 123",
+      rubroId: "rubro-1",
+      sucursalImputadaId: "sucursal-1",
+    };
+    const sinRubro = armarElPedidoDeSalida(
+      "clave-del-intento-0001",
+      "caja-1",
+      "medio-ef",
+      valores,
+      CON_RUBRO,
+    );
+    // La categoría no lleva rubro: lo elegido antes de cambiar de categoría NO viaja.
+    expect(sinRubro).toEqual({
+      claveDeIdempotencia: "clave-del-intento-0001",
+      cajaId: "caja-1",
+      medioDePagoId: "medio-ef",
+      cuentaDeCobroId: null,
+      categoria: "RETIRO_DEL_DUENO",
       importe: "250.50",
       motivo: "Compra de hielo",
       quienRecibio: "Proveedor",
       referencia: "Ticket 123",
     });
+    const pedido = armarElPedidoDeSalida(
+      "clave-del-intento-0001",
+      "caja-1",
+      "medio-ef",
+      { ...valores, categoria: "GASTO_MENOR" },
+      CON_RUBRO,
+    );
     expect(pedido).toEqual({
       claveDeIdempotencia: "clave-del-intento-0001",
       cajaId: "caja-1",
@@ -62,6 +107,8 @@ describe("modelo de «Salida de dinero»", () => {
       motivo: "Compra de hielo",
       quienRecibio: "Proveedor",
       referencia: "Ticket 123",
+      rubroId: "rubro-1",
+      sucursalImputadaId: "sucursal-1",
     });
     expect(Object.keys(pedido)).not.toContain("empresaId");
     expect(armarElPedidoDeAnulacionDeSalida("clave-0002", "mov-1", "Error")).toEqual({

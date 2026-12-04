@@ -27,6 +27,8 @@ import {
   type CierreDb,
   type TxDeCierre,
 } from "../../src/modulos/cierre/publico";
+import { rubrosParaCaja } from "../../src/composicion/tx-de-caja";
+import { crearRepositoriosDeCompras } from "../../src/modulos/compras/publico";
 import type { ContextoOperativo } from "../../src/contexto/contexto";
 import {
   crearRepositorioDeArqueos,
@@ -131,6 +133,7 @@ export function crearEntornoDeCaja(
       sesiones: crearRepositorioDeSesiones(db.withTables<CajaDb>()),
       movimientos: crearRepositorioDeMovimientos(db.withTables<CajaDb>()),
       movimientosDeDinero: crearRepositorioDeMovimientosDeDinero(db.withTables<CajaDb>()),
+      rubros: rubrosParaCaja(crearRepositoriosDeCompras(db).rubrosDeGasto),
       niveles: crearNivelesDeControlDePostgres(db.withTables<NivelesDeControlDb>()),
       empleados: {
         esMiembroActivo: async (empresa, persona) =>

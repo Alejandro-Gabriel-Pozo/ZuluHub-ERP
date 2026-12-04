@@ -24,7 +24,10 @@ export type DependenciasDeRubrosDeGastoWeb = Readonly<{
     ReturnType<Web["casosDeUsoDeCompras"]>,
     "crearRubroDeGasto" | "desactivarRubroDeGasto"
   >;
-  consultas: () => Pick<ReturnType<Web["consultasDeCompras"]>, "listarRubrosDeGasto">;
+  consultas: () => Pick<
+    ReturnType<Web["consultasDeCompras"]>,
+    "listarRubrosDeGasto" | "listarRubrosActivos"
+  >;
   respuesta: DependenciasDeRespuesta;
 }>;
 
@@ -54,6 +57,25 @@ export function leerLosRubrosDeGasto(
     () => ok(null),
     () => d.consultas().listarRubrosDeGasto(contexto),
     (rubros) => rubros.map(aLaPantalla),
+  );
+}
+
+export type RubroParaElegir = Readonly<{ id: string; nombre: string }>;
+
+/**
+ * Los rubros ACTIVOS para elegir el de una salida de dinero (GS-CAJA): solo lectura, con `rubros_de_gasto.ver` (gerente, administrador y operador). Sin ese permiso, el genérico: la pantalla no ofrece el
+ * campo. Solo salen el id y el nombre.
+ */
+export function leerLosRubrosActivos(
+  d: DependenciasDeRubrosDeGastoWeb,
+  contexto: ContextoOperativo,
+): Promise<Respuesta<readonly RubroParaElegir[]>> {
+  return accionDeCompras(
+    d.respuesta,
+    {},
+    () => ok(null),
+    () => d.consultas().listarRubrosActivos(contexto),
+    (rubros) => rubros.map((r) => ({ id: r.id, nombre: r.nombre })),
   );
 }
 

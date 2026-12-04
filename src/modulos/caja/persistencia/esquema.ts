@@ -116,6 +116,10 @@ export type CajaDb = TablasDelCierreDeCaja & {
     devuelve_origen_id: string | null;
     devolucion_id: string | null;
     movimiento_id: string | null;
+    /** El rubro de gasto de la salida (0134): obligatorio en gasto menor y «otro», nulo en las demás y en lo anterior a la migración. */
+    rubro_id: string | null;
+    /** La sucursal a la que se imputa el gasto (0134); nula = la de la caja (`sucursal_id`). */
+    sucursal_imputada_id: string | null;
     clave: string;
     huella: string;
     registrado_por: string;

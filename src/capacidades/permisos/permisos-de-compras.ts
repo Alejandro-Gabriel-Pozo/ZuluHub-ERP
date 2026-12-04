@@ -47,6 +47,8 @@ export const PERMISOS_DE_COMPRAS = {
   "compras.exportar": ["GERENTE", "ADMINISTRADOR"],
   // Rubros de gasto y gastos (dueño, 03/12/2026; tramos GS-1 y GS-2; DEC-COM-025): crear y desactivar rubros, mirar, registrar y anular un gasto son de quien administra o gerencia; el operador no ve «Gastos» ni «Rubros de gasto».
   "rubros_de_gasto.administrar": ["GERENTE", "ADMINISTRADOR"],
+  // Ver los rubros ACTIVOS, solo lectura (dueño, 04/12/2026, «opción A»; GS-CAJA): el operador los ve para elegir el rubro de una «Salida de dinero»; crear y desactivar siguen siendo de quien administra o gerencia.
+  "rubros_de_gasto.ver": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "gastos.ver": ["GERENTE", "ADMINISTRADOR"],
   "gastos.registrar": ["GERENTE", "ADMINISTRADOR"],
   "gastos.anular": ["GERENTE", "ADMINISTRADOR"],

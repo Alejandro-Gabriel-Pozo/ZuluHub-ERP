@@ -21,7 +21,9 @@ import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import { web } from "./composicion";
 import { laSucursal } from "./cajas";
 import { conLaEmpresa } from "./con-la-empresa";
+import { cargarLosRubrosActivos } from "./rubros-de-gasto";
 import { dependenciasDeSesion } from "./sesion";
+import { sucursalesAbiertasParaElegir } from "./sucursal-elegida";
 
 /**
  * La pantalla «Caja» del mostrador: las lecturas y las acciones de abrir, contar y cerrar, mover efectivo, ajustar y anular un movimiento. Finas a propósito (ADR-015, punto 2): resuelven QUIÉN y
@@ -44,6 +46,36 @@ export async function cargarLaCajaDeLaSucursal(
   const sucursal = await laSucursal(contexto);
   if (!sucursal.ok) return sucursal;
   return cargarLaCaja(dependencias, contexto, sucursal.dato);
+}
+
+/** A qué se puede imputar una salida de gasto: los rubros activos (`null` si quien mira no tiene `rubros_de_gasto.ver`), las sucursales de su alcance y la de la caja. */
+export type ImputacionParaLaSalida = Readonly<{
+  rubros: readonly Readonly<{ id: string; nombre: string }>[] | null;
+  sucursales: readonly Readonly<{ id: string; nombre: string }>[];
+  sucursalDeLaCajaId: string;
+}>;
+
+/**
+ * Lo que ofrece la pantalla «Salida de dinero» para imputar el gasto (GS-CAJA). La sucursal de la caja es la elegida en el dispositivo, validada por el servidor (`laSucursal`); las que se pueden elegir
+ * son las ABIERTAS de su alcance (el caso de uso lo vuelve a validar). Los rubros solo con `rubros_de_gasto.ver`: sin él (o si la lectura falla) no se ofrece el campo y una salida de gasto no se carga (todo
+ * nace cerrado). Solo lectura.
+ */
+export async function cargarLaImputacionDeLaSalida(
+  contexto: ContextoOperativo,
+): Promise<Respuesta<ImputacionParaLaSalida>> {
+  const sucursal = await laSucursal(contexto);
+  if (!sucursal.ok) return sucursal;
+  const sucursales = await sucursalesAbiertasParaElegir(contexto);
+  if (!sucursales.ok) return sucursales;
+  const rubros = await cargarLosRubrosActivos(contexto);
+  return {
+    ok: true,
+    dato: {
+      rubros: rubros.ok ? rubros.dato.map((r) => ({ id: r.id, nombre: r.nombre })) : null,
+      sucursales: sucursales.dato.map((s) => ({ id: s.id, nombre: s.nombre })),
+      sucursalDeLaCajaId: sucursal.dato,
+    },
+  };
 }
 
 /** Lo que hay que contar para cerrar la sesión (pantalla «Contar»). Con el contexto que ya resolvió la página. */
