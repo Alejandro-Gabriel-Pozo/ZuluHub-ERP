@@ -184,6 +184,7 @@ export async function montarCompras(
       deshacerAplicacion: real.deshacerAplicacion,
       anularRetencionDelPago: real.anularRetencionDelPago,
       creditosAbiertosDelProveedor: real.creditosAbiertosDelProveedor,
+      excedenteDelPagoACuenta: real.excedenteDelPagoACuenta,
     };
   };
   const entorno = crearEntornoDePrueba(propia.base, opciones.conexiones ?? 12, (tx) => {

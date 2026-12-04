@@ -70,7 +70,8 @@ describe.skipIf(base === null)("compras: las retenciones de un pago", () => {
     retencionId: string,
     quien = m.e.gerente,
     motivo = "Certificado mal emitido",
-  ) => c.casos.anularRetencionDePago(quien, { retencionId, motivo });
+    clave = nuevoId(),
+  ) => c.casos.anularRetencionDePago(quien, { clave, retencionId, motivo });
   const completar = (
     m: MundoDePagos,
     retencionId: string,
@@ -93,7 +94,7 @@ describe.skipIf(base === null)("compras: las retenciones de un pago", () => {
     const m = await armarMundo(c);
     const { f, pagoId, retencionId } = await pagoConRetencion(m);
     expect(await l.pendiente(f)).toBe("0.00");
-    expect(valorDe(await anularRet(m, retencionId))).toEqual({ anulada: true });
+    expect(valorDe(await anularRet(m, retencionId))).toEqual({ anulada: true, yaExistia: false });
     expect(await l.pendiente(f)).toBe("2100.00");
     expect(await l.saldo(m)).toBe("2100.00");
     expect(await l.cuantos("pago_a_proveedor", "id = $1 and anula_a is null", [pagoId])).toBe(1);
@@ -121,12 +122,24 @@ describe.skipIf(base === null)("compras: las retenciones de un pago", () => {
     expect(await l.pendiente(f)).toBe("0.00");
   });
 
-  it("I6: anular dos veces la misma retención deja un solo espejo y la segunda da RETENCION_YA_ANULADA", async () => {
+  it("I6: anular dos veces la misma retención (misma clave) deja un solo espejo y devuelve yaExistia; con otra clave, RETENCION_YA_ANULADA; la misma clave sobre otra retención, CLAVE_REUTILIZADA", async () => {
     const m = await armarMundo(c);
     const { f, retencionId } = await pagoConRetencion(m);
-    valorDe(await anularRet(m, retencionId));
+    const clave = nuevoId();
+    expect(
+      valorDe(await anularRet(m, retencionId, m.e.gerente, "Certificado mal emitido", clave)),
+    ).toEqual({ anulada: true, yaExistia: false });
+    // El mismo pedido otra vez, con el estado ya cambiado: devuelve lo hecho.
+    expect(
+      valorDe(await anularRet(m, retencionId, m.e.gerente, "Certificado mal emitido", clave)),
+    ).toEqual({ anulada: true, yaExistia: true });
     expect(codigo(await anularRet(m, retencionId))).toBe("RETENCION_YA_ANULADA");
+    const otra = await pagoConRetencion(m);
+    expect(
+      codigo(await anularRet(m, otra.retencionId, m.e.gerente, "Certificado mal emitido", clave)),
+    ).toBe("CLAVE_REUTILIZADA");
     expect(await l.cuantos("retencion_de_pago", "anula_a = $1", [retencionId])).toBe(1);
+    expect(await l.cuantos("retencion_de_pago", "anula_a = $1", [otra.retencionId])).toBe(0);
     expect(await auditorias(m, "RETENCION_ANULADA")).toBe(1);
     expect(await l.pendiente(f)).toBe("2100.00");
   });
@@ -173,7 +186,13 @@ describe.skipIf(base === null)("compras: las retenciones de un pago", () => {
       }),
     );
     valorDe(await anularRet(m, retencionId));
-    valorDe(await c.casos.anularPagoACuenta(m.e.gerente, { pagoId: a.pagoId, motivo: "Error" }));
+    valorDe(
+      await c.casos.anularPagoACuenta(m.e.gerente, {
+        clave: nuevoId(),
+        pagoId: a.pagoId,
+        motivo: "Error",
+      }),
+    );
     expect(await l.cuantos("retencion_de_pago", "anula_a = $1", [retencionId])).toBe(1);
     expect(await l.saldo(m)).toBe("12100.00");
   });
@@ -183,7 +202,9 @@ describe.skipIf(base === null)("compras: las retenciones de un pago", () => {
     const { pagoId, retencionId } = await pagoConRetencion(m);
     expect(codigo(await anularRet(m, nuevoId()))).toBe("RETENCION_NO_ENCONTRADA");
     expect(codigo(await anularRet(m, "no-es-un-id"))).toBe("RETENCION_NO_ENCONTRADA");
-    valorDe(await c.casos.anularPagoACuenta(m.e.gerente, { pagoId, motivo: "Error" }));
+    valorDe(
+      await c.casos.anularPagoACuenta(m.e.gerente, { clave: nuevoId(), pagoId, motivo: "Error" }),
+    );
     expect(codigo(await anularRet(m, retencionId))).toBe("PAGO_YA_ANULADO");
     expect(codigo(await anularRet(m, retencionId, m.e.gerente, " "))).toBe("MOTIVO_REQUERIDO");
   });
@@ -282,6 +303,33 @@ describe.skipIf(base === null)("compras: las retenciones de un pago", () => {
     ).toBe("DATOS_DE_RETENCION_CAMBIARON");
     valorDe(await completar(m, retencionId, 1, { regimen: "Ganancias 078" }));
     expect(await versiones(retencionId)).toBe(2);
+  });
+
+  it("la BASE ya cargada también pide motivo para cambiarla (define el importe retenido); escrita de otra forma pero igual (1000 y 1000.00) no cambia nada", async () => {
+    const m = await armarMundo(c);
+    const { retencionId } = await pagoConRetencion(m, { base: "1000.00" });
+    expect(codigo(await completar(m, retencionId, 0, { base: "2000.00" }))).toBe(
+      "MOTIVO_REQUERIDO",
+    );
+    expect(await versiones(retencionId)).toBe(0);
+    expect(valorDe(await completar(m, retencionId, 0, { base: "1000" }))).toEqual({
+      version: 0,
+      yaExistia: false,
+      yaEstaba: true,
+    });
+    expect(await versiones(retencionId)).toBe(0);
+    valorDe(await completar(m, retencionId, 0, { base: "2000.00", motivo: "La base estaba mal" }));
+    expect(
+      (
+        await c.filas<{ base: string; motivo: string }>(
+          "select base::text as base, motivo from dato_de_retencion where retencion_id = $1",
+          [retencionId],
+        )
+      )[0],
+    ).toEqual({ base: "2000.00", motivo: "La base estaba mal" });
+    // Completar una base que faltaba no pide motivo.
+    const sinBase = await pagoConRetencion(m);
+    valorDe(await completar(m, sinBase.retencionId, 0, { base: "500.00" }));
   });
 
   it("I7: completar los datos dos veces (misma clave) deja una sola versión y una sola auditoría y devuelve yaExistia; con otro contenido, CLAVE_REUTILIZADA", async () => {

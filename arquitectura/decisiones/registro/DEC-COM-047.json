@@ -1,10 +1,10 @@
 {
   "id": "DEC-COM-047",
   "fecha": "2026-12-04",
-  "quien": "sesión",
+  "quien": "dueño",
   "tipo": "PERMISOS",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "Deshacer una aplicación y anular una retención exigen el permiso de anular pagos, con motivo; aplicar y completar datos, el de pagar. SUPUESTO: el brief no decía el permiso de deshacer.",
   "que_cambia": "Quién puede deshacer lo aplicado y anular una retención. Revertir: pasar deshacer al permiso de pagar (una línea por caso de uso).",
-  "donde": "Brief CP-2a-2; src/modulos/compras/casos-de-uso/aplicar-anticipo.ts y retenciones-de-pago.ts"
+  "donde": "Respuesta del dueño del 04/12/2026 a Padre (pregunta 4: permiso de anular pagos)"
 }

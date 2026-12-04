@@ -35,6 +35,7 @@ export {
   ORIGEN_DEL_PAGO_A_CUENTA,
   claveDeLaImputacionDelPagoACuenta,
   claveDelAsientoDelPagoACuenta,
+  claveDeLaAnulacionDeRetencion,
   claveDelEspejoDelPagoACuenta,
   ordenDeLaRetencion,
   repartirElPagoACuenta,

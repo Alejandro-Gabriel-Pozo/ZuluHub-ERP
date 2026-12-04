@@ -143,6 +143,23 @@ describe.skipIf(base === null)("compras: pago de la factura", () => {
     expect(await pagos(m.comprobanteId)).toBe(1);
   });
 
+  it("I5b: repetir el mismo pago (misma clave) DESPUÉS de anularlo devuelve el pago original (yaExistia) y no un error ni un pago nuevo", async () => {
+    const m = await armar();
+    const pedido = pagoPedido(m);
+    const primero = valorDe(await c.casos.declararPago(m.e.gerente, pedido));
+    valorDe(
+      await c.casos.anularPago(m.e.gerente, { pagoId: primero.pagoId, motivo: "Se pagó mal" }),
+    );
+    expect(valorDe(await c.casos.declararPago(m.e.gerente, pedido))).toEqual({
+      pagoId: primero.pagoId,
+      yaExistia: true,
+    });
+    expect(
+      await c.filas("select estado from pago_de_comprobante where id = $1", [primero.pagoId]),
+    ).toEqual([{ estado: "ANULADO" }]);
+    expect(await pagos(m.comprobanteId)).toBe(1);
+  });
+
   it("una segunda declaración con otra clave es COMPROBANTE_YA_PAGADO con el id del pago vigente", async () => {
     const m = await armar();
     const primero = valorDe(await c.casos.declararPago(m.e.gerente, pagoPedido(m)));
