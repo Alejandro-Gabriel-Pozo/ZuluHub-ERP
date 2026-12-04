@@ -553,6 +553,11 @@ describe.skipIf(base === null)("0037 compras: la migración contra una base real
     }
     // Las migraciones posteriores que dependen de compras (N3: 0063) se revierten antes: sus tablas apuntan a las de 0037.
     const POSTERIORES = [
+      join(
+        CARPETA_DE_MIGRACIONES,
+        "reversiones",
+        "0132_revertir_ajuste_de_imputacion_de_gastos.sql",
+      ),
       join(CARPETA_DE_MIGRACIONES, "reversiones", "0130_revertir_gastos_permisos_de_escritura.sql"),
       join(CARPETA_DE_MIGRACIONES, "reversiones", "0129_revertir_rubros_de_gasto_e_imputacion.sql"),
       join(CARPETA_DE_MIGRACIONES, "reversiones", "0109_revertir_pago_compuesto_exigir_medios.sql"),
