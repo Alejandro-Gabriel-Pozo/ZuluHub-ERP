@@ -38,8 +38,8 @@ export function cargarLaCuenta(
   return cargarLaCuentaDelProveedor(dependencias, contexto, proveedorId);
 }
 
-const terminar = (r: Respuesta<unknown>): ResultadoDeCuenta =>
-  r.ok ? { estado: "HECHO" } : { estado: "ERROR", error: r.error };
+const terminar = (r: Respuesta<unknown>, ruta: string): ResultadoDeCuenta =>
+  r.ok ? { estado: "HECHO", ruta } : { estado: "ERROR", error: r.error };
 
 const textoDe = (datos: FormData, nombre: string): string => {
   const valor = datos.get(nombre);
@@ -109,6 +109,7 @@ function facturasDe(datos: FormData): { comprobanteId: string; importe: string }
 export async function pagarACuentaDelProveedor(
   proveedorId: string,
   clave: string,
+  ruta: string,
   datos: FormData,
 ): Promise<ResultadoDeCuenta> {
   const modo = textoDe(datos, "modo");
@@ -124,6 +125,7 @@ export async function pagarACuentaDelProveedor(
         ...(modo === "ELEGIR" ? { imputaciones: facturasDe(datos) } : { loMasAntiguo: true }),
       }),
     ),
+    ruta,
   );
 }
 
@@ -140,6 +142,7 @@ function repartoDe(datos: FormData): { sucursalId: string | null; porcentaje: st
 export async function registrarElAnticipoDelProveedor(
   proveedorId: string,
   clave: string,
+  ruta: string,
   datos: FormData,
 ): Promise<ResultadoDeCuenta> {
   return terminar(
@@ -154,12 +157,14 @@ export async function registrarElAnticipoDelProveedor(
         ...cajaDe(datos),
       }),
     ),
+    ruta,
   );
 }
 
 export async function anularElPagoACuentaDelProveedor(
   pagoId: string,
   clave: string,
+  ruta: string,
   datos: FormData,
 ): Promise<ResultadoDeCuenta> {
   return terminar(
@@ -170,12 +175,14 @@ export async function anularElPagoACuentaDelProveedor(
         motivo: textoDe(datos, "motivo"),
       }),
     ),
+    ruta,
   );
 }
 
 export async function anularLaRetencionDelPago(
   retencionId: string,
   clave: string,
+  ruta: string,
   datos: FormData,
 ): Promise<ResultadoDeCuenta> {
   return terminar(
@@ -186,5 +193,6 @@ export async function anularLaRetencionDelPago(
         motivo: textoDe(datos, "motivo"),
       }),
     ),
+    ruta,
   );
 }

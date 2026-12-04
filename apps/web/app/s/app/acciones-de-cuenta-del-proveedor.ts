@@ -15,39 +15,43 @@ import type { ResultadoDeCuenta } from "../../../ui/plantillas/compras/cuenta/re
 export async function pagarACuentaAccion(
   proveedorId: string,
   clave: string,
+  ruta: string,
   previo: ResultadoDeCuenta,
   datos: FormData,
 ): Promise<ResultadoDeCuenta> {
   void previo;
-  return pagarACuentaDelProveedor(proveedorId, clave, datos);
+  return pagarACuentaDelProveedor(proveedorId, clave, ruta, datos);
 }
 
 export async function registrarElAnticipoAccion(
   proveedorId: string,
   clave: string,
+  ruta: string,
   previo: ResultadoDeCuenta,
   datos: FormData,
 ): Promise<ResultadoDeCuenta> {
   void previo;
-  return registrarElAnticipoDelProveedor(proveedorId, clave, datos);
+  return registrarElAnticipoDelProveedor(proveedorId, clave, ruta, datos);
 }
 
 export async function anularElPagoACuentaAccion(
   pagoId: string,
   clave: string,
+  ruta: string,
   previo: ResultadoDeCuenta,
   datos: FormData,
 ): Promise<ResultadoDeCuenta> {
   void previo;
-  return anularElPagoACuentaDelProveedor(pagoId, clave, datos);
+  return anularElPagoACuentaDelProveedor(pagoId, clave, ruta, datos);
 }
 
 export async function anularLaRetencionAccion(
   retencionId: string,
   clave: string,
+  ruta: string,
   previo: ResultadoDeCuenta,
   datos: FormData,
 ): Promise<ResultadoDeCuenta> {
   void previo;
-  return anularLaRetencionDelPago(retencionId, clave, datos);
+  return anularLaRetencionDelPago(retencionId, clave, ruta, datos);
 }
