@@ -149,7 +149,7 @@ describe("leerAnticipo", () => {
 
 describe("leerAnticipo con porcentajes", () => {
   const leer = (porcentajes: unknown, extra: Record<string, unknown> = {}) =>
-    leerAnticipo({ ...base, porcentajes, ...extra }, AHORA);
+    leerAnticipo({ ...base, reparto: porcentajes, ...extra }, AHORA);
 
   it("normaliza a dos decimales, ordena por sucursal y saca las sucursales de ahí", () => {
     const r = leer([

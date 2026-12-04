@@ -149,7 +149,7 @@ export type EntradaDeRegistrarAnticipo = Comun &
     /** Las sucursales del anticipo (una o varias); sin ninguna es «sin sucursal» y solo opera quien tiene alcance sobre TODAS (D3). */
     sucursalIds?: readonly string[];
     /** El reparto a mano por sucursal, igual que el de un gasto (suma 100); sin él, partes iguales entre `sucursalIds`. */
-    porcentajes?: readonly Readonly<{ sucursalId: string | null; porcentaje: string }>[];
+    reparto?: readonly Readonly<{ sucursalId: string | null; porcentaje: string }>[];
   }>;
 
 /**

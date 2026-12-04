@@ -6,5 +6,5 @@
   "estado": "CONFIRMADA",
   "decision": "Asientos de un pago a cuenta: orden 1 lo transferido imputado, orden 2 el crédito por el excedente (descontado de lo transferido), orden 10+n la retención n, imputada después.",
   "que_cambia": "Qué asientos deja cada pago y qué parte queda a favor. Si las retenciones superan lo imputable, el resto queda abierto en la retención. Revertir: cambiar el reparto; lo ya asentado no se reescribe.",
-  "donde": "Respuesta del dueño del 04/12/2026 a Padre (pregunta 3: aceptadas 038, 039 y 041, con el reparto del anticipo igual al de un gasto; pregunta 4: permiso de anular pagos para deshacer y anular una retención)"
+  "donde": "Respuesta del dueño del 04/12/2026 a Padre (pregunta 3: aceptadas, «Lo más antiguo» con rechazo si hay deuda fuera del alcance, aprobada como está)"
 }

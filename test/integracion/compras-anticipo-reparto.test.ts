@@ -50,7 +50,7 @@ describe.skipIf(base === null)("compras: el reparto a mano del anticipo", () => 
     const m = await armarMundo(c);
     valorDe(
       await anticipo(m, {
-        porcentajes: [
+        reparto: [
           { sucursalId: m.e.sucursal, porcentaje: "60" },
           { sucursalId: m.e.otraSucursal, porcentaje: "40.00" },
         ],
@@ -68,7 +68,7 @@ describe.skipIf(base === null)("compras: el reparto a mano del anticipo", () => 
       await anticipo(
         m,
         {
-          porcentajes: [
+          reparto: [
             { sucursalId: m.e.sucursal, porcentaje: "50" },
             { sucursalId: m.e.otraSucursal, porcentaje: "50" },
           ],
@@ -87,7 +87,7 @@ describe.skipIf(base === null)("compras: el reparto a mano del anticipo", () => 
       [String(m.e.otraSucursal)]: "500.00",
     });
     const sin = await armarMundo(c);
-    valorDe(await anticipo(sin, { porcentajes: [{ sucursalId: null, porcentaje: "100" }] }));
+    valorDe(await anticipo(sin, { reparto: [{ sucursalId: null, porcentaje: "100" }] }));
     expect(await porSucursal(sin)).toEqual({ sin: "1000.00" });
   });
 
@@ -126,7 +126,7 @@ describe.skipIf(base === null)("compras: el reparto a mano del anticipo", () => 
       [[{ sucursalId: nuevoId(), porcentaje: "100" }], "SUCURSAL_NO_ENCONTRADA"],
     ];
     for (const [porcentajes, esperado, extra] of casos) {
-      expect(codigo(await anticipo(m, { porcentajes, ...extra }))).toBe(esperado);
+      expect(codigo(await anticipo(m, { reparto: porcentajes, ...extra }))).toBe(esperado);
     }
     expect(
       await c.contar("select count(*) as n from pago_a_proveedor where empresa_id = $1", [
@@ -140,7 +140,7 @@ describe.skipIf(base === null)("compras: el reparto a mano del anticipo", () => 
     const persona = m.e.administrador.personaId as string;
     c.alcances.set(persona, [m.e.sucursal]);
     const { imputaciones: _i, ...pedido } = pagoACuenta(m, {
-      porcentajes: [
+      reparto: [
         { sucursalId: m.e.sucursal, porcentaje: "50" },
         { sucursalId: m.e.otraSucursal, porcentaje: "50" },
       ],
@@ -154,7 +154,7 @@ describe.skipIf(base === null)("compras: el reparto a mano del anticipo", () => 
       const propio = {
         ...pedido,
         clave: nuevoId(),
-        porcentajes: [{ sucursalId: m.e.sucursal, porcentaje: "100" }],
+        reparto: [{ sucursalId: m.e.sucursal, porcentaje: "100" }],
       };
       valorDe(await c.casos.registrarAnticipoAProveedor(m.e.administrador, propio as never));
     } finally {
@@ -165,7 +165,7 @@ describe.skipIf(base === null)("compras: el reparto a mano del anticipo", () => 
   it("IDEMPOTENCIA: el mismo pedido con porcentajes dos veces deja un anticipo; con otros porcentajes o sin ellos, CLAVE_REUTILIZADA", async () => {
     const m = await armarMundo(c);
     const { imputaciones: _i, ...pedido } = pagoACuenta(m, {
-      porcentajes: [
+      reparto: [
         { sucursalId: m.e.sucursal, porcentaje: "60" },
         { sucursalId: m.e.otraSucursal, porcentaje: "40" },
       ],
@@ -179,7 +179,7 @@ describe.skipIf(base === null)("compras: el reparto a mano del anticipo", () => 
     // Los mismos porcentajes escritos distinto (60.00) son el mismo pedido.
     const igual = {
       ...pedido,
-      porcentajes: [
+      reparto: [
         { sucursalId: m.e.otraSucursal, porcentaje: "40.00" },
         { sucursalId: m.e.sucursal, porcentaje: "60.00" },
       ],
@@ -191,7 +191,7 @@ describe.skipIf(base === null)("compras: el reparto a mano del anticipo", () => 
     });
     const distinto = {
       ...pedido,
-      porcentajes: [
+      reparto: [
         { sucursalId: m.e.sucursal, porcentaje: "70" },
         { sucursalId: m.e.otraSucursal, porcentaje: "30" },
       ],
@@ -201,7 +201,7 @@ describe.skipIf(base === null)("compras: el reparto a mano del anticipo", () => 
     );
     const sinPorcentajes = {
       ...pedido,
-      porcentajes: undefined,
+      reparto: undefined,
       sucursalIds: [m.e.sucursal, m.e.otraSucursal],
     };
     expect(

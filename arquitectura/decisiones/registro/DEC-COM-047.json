@@ -6,5 +6,5 @@
   "estado": "CONFIRMADA",
   "decision": "Deshacer una aplicación y anular una retención exigen el permiso de anular pagos, con motivo; aplicar y completar datos, el de pagar. SUPUESTO: el brief no decía el permiso de deshacer.",
   "que_cambia": "Quién puede deshacer lo aplicado y anular una retención. Revertir: pasar deshacer al permiso de pagar (una línea por caso de uso).",
-  "donde": "Respuesta del dueño del 04/12/2026 a Padre (pregunta 3: aceptadas 038, 039 y 041, con el reparto del anticipo igual al de un gasto; pregunta 4: permiso de anular pagos para deshacer y anular una retención)"
+  "donde": "Respuesta del dueño del 04/12/2026 a Padre (pregunta 4: permiso de anular pagos)"
 }

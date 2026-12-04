@@ -178,8 +178,8 @@ export function leerPagoACuenta(
 }
 
 /**
- * El anticipo pedido: lo común más las sucursales (opcionales, una o varias, sin repetir; ninguna = «sin sucursal», D3) o, si viene `porcentajes`, el reparto a mano por sucursal: la MISMA regla que el de un gasto
- * (`repartoDelGasto`: dos decimales, sin repetir, suma exacta 100; el sobrante de centavos va a la primera sucursal al repartir). `porcentajes` y `sucursalIds` no van juntos, y «sin sucursal» no se combina con sucursales.
+ * El anticipo pedido: lo común más las sucursales (opcionales, una o varias, sin repetir; ninguna = «sin sucursal», D3) o, si viene `reparto`, el reparto a mano por sucursal: la MISMA regla que el de un gasto
+ * (`repartoDelGasto`: dos decimales, sin repetir, suma exacta 100; el sobrante de centavos va a la primera sucursal al repartir). `reparto` y `sucursalIds` no van juntos, y «sin sucursal» no se combina con sucursales.
  */
 export function leerAnticipo(
   valor: unknown,
@@ -199,7 +199,7 @@ export function leerAnticipo(
     }
     sucursales.push(s);
   }
-  const reparto = pedido["porcentajes"];
+  const reparto = pedido["reparto"];
   if (reparto === undefined || reparto === null) {
     return ok({ ...comun.valor, sucursalIds: [...sucursales].sort(), porcentajes: null });
   }
