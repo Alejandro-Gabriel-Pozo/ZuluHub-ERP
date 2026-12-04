@@ -145,6 +145,14 @@
     "rubros_de_gasto.administrar": {
       "capacidad": null,
       "efecto": "CREA_AMPLIA"
+    },
+    "gastos.ver": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
+    "gastos.registrar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
     }
   }
 }

@@ -1,8 +1,8 @@
 /**
  * Restricción de la base → error de negocio de lo que nació en 0129 (rubros de gasto, naturaleza y período del comprobante, rubro del renglón e imputación por sucursal), parte de
  * `ERRORES_DE_COMPRAS_POR_RESTRICCION` en su propio archivo (para no pasar del tope de líneas). La prueba `compras-persistencia.test.ts` exige que no falte ninguna ni sobre una que no existe.
- * `RUBRO_DE_GASTO_YA_EXISTE` es la única que un caso de uso de GS-1 puede provocar por una razón de negocio (la carrera de dos altas del mismo nombre); el resto son invariantes que el caso de uso ya
- * valida antes de escribir o que solo alcanza GS-2: salen como el error de persistencia tipado, nunca disfrazadas.
+ * `RUBRO_DE_GASTO_YA_EXISTE` (la carrera de dos altas del mismo nombre) y `RUBRO_DE_GASTO_INACTIVO` (la carrera de registrar un gasto con un rubro mientras otra sesión lo desactiva) son las que un caso de uso puede
+ * provocar por una razón de negocio; el resto son invariantes que el caso de uso ya valida antes de escribir: salen como el error de persistencia tipado, nunca disfrazadas.
  */
 export const ERRORES_DE_GASTOS_POR_RESTRICCION: Readonly<Record<string, string>> = {
   cp_gasto_completo_ck: "NO_TRADUCIDA",
@@ -24,7 +24,7 @@ export const ERRORES_DE_GASTOS_POR_RESTRICCION: Readonly<Record<string, string>>
   imputacion_de_comprobante_sucursal_uk: "NO_TRADUCIDA",
   linea_de_comprobante_concepto_ck: "NO_TRADUCIDA",
   linea_de_comprobante_concepto_fkey: "NO_TRADUCIDA",
-  linea_de_comprobante_rubro_inactivo: "NO_TRADUCIDA",
+  linea_de_comprobante_rubro_inactivo: "RUBRO_DE_GASTO_INACTIVO",
   rubro_de_gasto_codigo_ck: "NO_TRADUCIDA",
   rubro_de_gasto_creado_por_fkey: "NO_TRADUCIDA",
   rubro_de_gasto_empresa_id_fkey: "NO_TRADUCIDA",

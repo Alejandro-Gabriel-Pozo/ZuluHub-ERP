@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-030",
+  "fecha": "2026-12-03",
+  "quien": "padre",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "El cargo de un gasto se reparte entre sucursales concepto por concepto con la regla del libro; la diferencia del papel va a la primera sucursal y una que queda en cero no lleva fila de cargo.",
+  "que_cambia": "Cambia cuánto carga cada sucursal en un caso de redondeo. Revertir: repartoDelCargoDelGasto en dominio/gasto.ts (una sola función).",
+  "donde": "DEC-COM-024 (regla de reparto) y brief PR-GS-2 punto 2; propuesta del ingeniero para la diferencia del papel (SUPUESTO, costo de revertir bajo); src/modulos/compras/dominio/gasto.ts"
+}

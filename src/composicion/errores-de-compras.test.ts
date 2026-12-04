@@ -13,6 +13,7 @@ describe("traducirErrorDeCompras", () => {
     ["PUNTO_DE_VENTA_NO_DECLARADO", "COMPRAS_PUNTO_DE_VENTA_NO_DECLARADO"],
     ["CANTIDAD_INVALIDA", "COMPRAS_CANTIDAD_INVALIDA"],
     ["RUBRO_DE_GASTO_YA_EXISTE", "COMPRAS_RUBRO_YA_EXISTE"],
+    ["IMPUTACION_INVALIDA", "COMPRAS_GASTO_IMPUTACION_INVALIDA"],
   ])("%s sale como %s", (error, codigo) => {
     expect(traducirErrorDeCompras(error)).toEqual({ codigo });
   });

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-034",
+  "fecha": "2026-12-03",
+  "quien": "padre",
+  "tipo": "DATOS",
+  "estado": "CONFIRMADA",
+  "decision": "El tope de textos del vocabulario por marca sube de 2000 a 4000 y reemplaza al de DEC-0200: el catálogo del código llegó al margen y otras etapas siguen sumando textos.",
+  "que_cambia": "Cuántos textos propios puede tener una marca; no cambia ningún texto guardado. Revertir: migraciones/reversiones/0131_revertir_tope_de_textos_4000.sql, que frena si alguna marca ya pasó de 2000.",
+  "donde": "migraciones/0131_tope_de_textos_4000.sql y test/integracion/tope-de-textos.test.ts; ordenado por el orquestador el 03/12/2026 (DEC-0200 era técnico, quien sesión)"
+}

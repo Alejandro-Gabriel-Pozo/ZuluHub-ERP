@@ -1,0 +1,206 @@
+import {
+  importeATexto,
+  importeCero,
+  importeDesdeTexto,
+  restar,
+  sumar,
+  type Importe,
+} from "../../../primitivas/dinero/importe";
+import { ARS } from "../../../primitivas/dinero/moneda";
+import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
+import type { RepartoDelCargo } from "./cargo-de-factura";
+import type { ImportePorAlicuota, ComprobanteCalculado } from "./comprobante";
+import { camposDeHuellaDeFactura, leerFactura } from "./factura";
+import type { ErrorDeFactura, FacturaPedida } from "./factura";
+import { huellaDeComando } from "./huella";
+import { esUuid } from "./identificadores";
+import { repartoDelGasto, type ConceptoDelGasto, type ImputacionPedida } from "./reparto-del-gasto";
+
+/**
+ * Lo puro de registrar un GASTO «a pagar» (Compras, tramo GS-2; decisiones del dueño del 03/12/2026): leer lo que manda la pantalla como lista de PERMITIDOS, la huella del pedido y el reparto del cargo entre
+ * sucursales. La factura de un gasto es la misma de Compras (`leerFactura`, `calcularComprobante`: una regla, un lugar): cada renglón es un RUBRO con su neto y su alícuota, que viaja como una línea de cantidad 1
+ * (`cantidadFacturada` = «1», `precioNeto` = el neto), así el IVA y los totales salen de la misma cuenta que una factura de mercadería. Sin reloj ni azar.
+ *
+ * SUPUESTO (DEC-COM-031): la descripción congelada del renglón es el nombre del rubro (no hay un campo de texto libre: ningún texto aprobado lo rotula). Costo de revertir: bajo (columna `descripcion` ya existente).
+ */
+
+/** Las líneas de una factura de gasto: lo mismo que `MAXIMO_DE_LINEAS_DE_UNA_FACTURA` de la factura (el tope lo aplica `leerFactura`). */
+const MAXIMO_DE_SUCURSALES_DE_LA_IMPUTACION = 100;
+
+export type RenglonDeGastoPedido = Readonly<{
+  rubroId: string;
+  /** Texto decimal en pesos: el neto del renglón (sin IVA). */
+  neto: string;
+  /** La alícuota que elige quien carga (decisión del 12/11: el sistema no la deduce del rubro); `null` en una B o C. */
+  alicuota: string | null;
+}>;
+
+export type GastoPedido = Readonly<{
+  /** La factura con una línea por renglón (cantidad 1, precio = neto): la forma que ya usan el cálculo y la huella de Compras. */
+  factura: FacturaPedida;
+  /** El rubro de cada línea de la factura, en el mismo orden. */
+  rubros: readonly string[];
+  /** El mes de IVA al que pertenece (`AAAA-MM-01`); `null` = el mes de la fecha del comprobante. */
+  periodo: string | null;
+  imputaciones: readonly ImputacionPedida[];
+}>;
+
+export type ErrorDeGasto =
+  ErrorDeFactura | "RUBRO_DE_GASTO_NO_ENCONTRADO" | "PERIODO_INVALIDO" | "IMPUTACION_INVALIDA";
+
+const comoRegistro = (valor: unknown): Record<string, unknown> =>
+  typeof valor === "object" && valor !== null && !Array.isArray(valor)
+    ? (valor as Record<string, unknown>)
+    : {};
+
+const FORMA_DEL_PERIODO = /^(\d{4})-(0[1-9]|1[0-2])$/;
+
+/** `AAAA-MM` (lo que dice un campo de mes) pasa al primer día de ese mes; ausente o vacío es `null`; otra cosa es inválida (`undefined`). */
+function leerPeriodo(valor: unknown): string | null | undefined {
+  if (valor === undefined || valor === null || valor === "") return null;
+  if (typeof valor !== "string") return undefined;
+  return FORMA_DEL_PERIODO.test(valor) ? `${valor}-01` : undefined;
+}
+
+/** El primer día del mes de una fecha civil (`AAAA-MM-DD`): el período por defecto de un comprobante. */
+export const periodoDeLaFecha = (fecha: string): string => `${fecha.slice(0, 7)}-01`;
+
+export function leerGasto(valor: unknown): Resultado<GastoPedido, ErrorDeGasto> {
+  const g = comoRegistro(valor);
+  const renglones = g["renglones"];
+  if (!Array.isArray(renglones) || renglones.length === 0) return err("LINEAS_REQUERIDAS");
+  const rubros: string[] = [];
+  const lineas: unknown[] = [];
+  for (const [i, crudo] of (renglones as unknown[]).entries()) {
+    const r = comoRegistro(crudo);
+    const rubro = r["rubroId"];
+    // Un renglón sin un rubro con forma de identificador es un rubro que no existe (el servidor lo busca después); el neto y la alícuota los valida `leerFactura`.
+    if (typeof rubro !== "string" || !esUuid(rubro)) return err("RUBRO_DE_GASTO_NO_ENCONTRADO");
+    rubros.push(rubro);
+    lineas.push({
+      renglon: i + 1,
+      cantidadFacturada: "1",
+      precioNeto: r["neto"],
+      alicuota: r["alicuota"] ?? null,
+    });
+  }
+  const factura = leerFactura({ ...g, lineas });
+  if (!factura.ok) return factura;
+  const periodo = leerPeriodo(g["periodo"]);
+  if (periodo === undefined) return err("PERIODO_INVALIDO");
+  const imputaciones = leerImputaciones(g["imputaciones"]);
+  if (imputaciones === null) return err("IMPUTACION_INVALIDA");
+  // La suma, la forma y la repetición de las filas las revisa el reparto con cero conceptos (la misma lectura que usa para repartir: una regla, un lugar).
+  if (!repartoDelGasto([], imputaciones).ok) return err("IMPUTACION_INVALIDA");
+  return ok({ factura: factura.valor, rubros, periodo, imputaciones });
+}
+
+function leerImputaciones(valor: unknown): readonly ImputacionPedida[] | null {
+  if (!Array.isArray(valor) || valor.length === 0) return null;
+  if (valor.length > MAXIMO_DE_SUCURSALES_DE_LA_IMPUTACION) return null;
+  const leidas: ImputacionPedida[] = [];
+  for (const crudo of valor as unknown[]) {
+    const i = comoRegistro(crudo);
+    const sucursal = i["sucursalId"] ?? null;
+    if (sucursal !== null && (typeof sucursal !== "string" || !esUuid(sucursal))) return null;
+    if (typeof i["porcentaje"] !== "string") return null;
+    leidas.push({ sucursalId: sucursal, porcentaje: i["porcentaje"] });
+  }
+  return leidas;
+}
+
+/** El período que se guarda: el pedido o, si falta, el mes de la fecha del comprobante. */
+export const periodoDelGasto = (gasto: GastoPedido): string =>
+  gasto.periodo ?? periodoDeLaFecha(gasto.factura.fecha);
+
+/** La huella del pedido: la de la factura más el rubro de cada línea, el período y la imputación (otra imputación, otro pedido; el orden de las sucursales no cambia el pedido). */
+export function huellaDelGasto(proveedorId: string, gasto: GastoPedido): string {
+  const imputaciones = [...gasto.imputaciones]
+    .map((i) => [i.sucursalId, i.porcentaje] as const)
+    .sort((a, b) => `${a[0] ?? "~"}`.localeCompare(`${b[0] ?? "~"}`));
+  return huellaDeComando(
+    "registrar_gasto",
+    [
+      proveedorId,
+      ...camposDeHuellaDeFactura(gasto.factura),
+      JSON.stringify(gasto.rubros),
+      gasto.periodo,
+      JSON.stringify(imputaciones),
+    ],
+    [],
+  );
+}
+
+/** Lo que hace falta de un comprobante para repartirlo: el cálculo recién hecho (`ComprobanteCalculado`) o lo guardado (la ficha lo repite con lo que leyó, así ve el mismo reparto que el libro). */
+export type ConceptosDelComprobante = Readonly<{
+  importesPorAlicuota: readonly ImportePorAlicuota[];
+  netoGravado: string;
+  noGravado: string;
+  exento: string;
+  tributos: readonly Readonly<{ importe: string }>[];
+}>;
+
+// ---- el reparto del cargo ------------------------------------------------------------------------------------------------------------
+
+/** Los conceptos del comprobante que se reparten POR SEPARADO (neto e IVA de cada alícuota, no gravado, exento y cada percepción); los que valen cero no se reparten. Su suma es el total calculado. */
+export function conceptosDelComprobante(
+  calculado: ConceptosDelComprobante,
+): readonly ConceptoDelGasto[] {
+  const conceptos: ConceptoDelGasto[] = [];
+  const poner = (concepto: string, texto: string) => {
+    const importe = importeDesdeTexto(ARS, texto);
+    if (importe.unidades > 0n) conceptos.push({ concepto, importe });
+  };
+  const discriminadas = calculado.importesPorAlicuota.filter(
+    (i: ImportePorAlicuota) => i.alicuota !== "EXENTO" && i.alicuota !== "NO_GRAVADO",
+  );
+  let netoDiscriminado = importeCero(ARS);
+  for (const i of discriminadas) {
+    poner(`neto:${i.alicuota}`, i.neto);
+    poner(`iva:${i.alicuota}`, i.iva);
+    netoDiscriminado = sumar(netoDiscriminado, importeDesdeTexto(ARS, i.neto));
+  }
+  // Una B o C no discrimina: su neto gravado no figura por alícuota.
+  poner(
+    "neto",
+    importeATexto(restar(importeDesdeTexto(ARS, calculado.netoGravado), netoDiscriminado)),
+  );
+  poner("no_gravado", calculado.noGravado);
+  poner("exento", calculado.exento);
+  for (const [i, t] of calculado.tributos.entries()) poner(`tributo:${i + 1}`, t.importe);
+  return conceptos;
+}
+
+export type ErrorDelRepartoDelCargo = "IMPUTACION_INVALIDA" | "TOTAL_INVALIDO";
+
+/**
+ * El reparto del CARGO del gasto entre sucursales: lo que cada sucursal carga es la suma de sus conceptos (`repartoDelGasto`), y la diferencia entre el total que dice el papel y el calculado (a lo sumo un centavo en una
+ * factura que coincide; Compras no frena por ella) se suma a la PRIMERA sucursal del orden fijo, como el sobrante del redondeo. Suman exacto el total según la factura (lo exige también la base). Una sucursal que
+ * quedaría con cero no lleva fila de cargo (el libro no admite importes en cero; la imputación del gasto sí la guarda); si la diferencia dejara a la primera en negativo, o no quedara ninguna fila, `TOTAL_INVALIDO`.
+ */
+export function repartoDelCargoDelGasto(
+  calculado: ConceptosDelComprobante &
+    Pick<ComprobanteCalculado, "totalCalculado" | "totalSegunFactura">,
+  imputaciones: readonly ImputacionPedida[],
+): Resultado<readonly RepartoDelCargo[], ErrorDelRepartoDelCargo> {
+  const partes = repartoDelGasto(conceptosDelComprobante(calculado), imputaciones);
+  // Los conceptos salen del cálculo (nombres únicos, sin negativos): que el reparto los rechace sería un total que no se puede repartir.
+  if (!partes.ok)
+    return err(partes.error === "IMPUTACION_INVALIDA" ? partes.error : "TOTAL_INVALIDO");
+  const diferencia = restar(
+    importeDesdeTexto(ARS, calculado.totalSegunFactura),
+    importeDesdeTexto(ARS, calculado.totalCalculado),
+  );
+  const importes: Importe[] = partes.valor.map((p, i) =>
+    i === 0 ? sumar(p.total, diferencia) : p.total,
+  );
+  if (importes.some((i) => i.unidades < 0n)) return err("TOTAL_INVALIDO");
+  const reparto = partes.valor.flatMap((p, i) => {
+    const importe = importes[i];
+    return importe === undefined || importe.unidades === 0n
+      ? []
+      : [{ sucursalId: p.sucursalId, importe: importeATexto(importe) }];
+  });
+  // Sin ninguna fila (un total en cero): no hay cargo que repartir.
+  return reparto.length === 0 ? err("TOTAL_INVALIDO") : ok(reparto);
+}

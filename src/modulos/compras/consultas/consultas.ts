@@ -10,6 +10,7 @@ import { armarConsultasParaComprar } from "./consultas-para-comprar";
 import { armarConsultasDeNivel } from "./nivel";
 import { armarConsultasDeOrdenes } from "./ordenes";
 import { armarConsultasDeReemplazo } from "./reemplazo";
+import { armarConsultasDeGastos } from "./gastos";
 import { armarConsultasDeRubrosDeGasto } from "./rubros-de-gasto";
 
 /**
@@ -30,6 +31,7 @@ export function crearConsultasDeCompras(d: DependenciasDeConsultasDeCompras) {
     ...armarConsultasDeReemplazo(leer),
     ...armarConsultasDeDiferencias(leer),
     ...armarConsultasDeRubrosDeGasto(leer),
+    ...armarConsultasDeGastos(leer),
   };
 }
 

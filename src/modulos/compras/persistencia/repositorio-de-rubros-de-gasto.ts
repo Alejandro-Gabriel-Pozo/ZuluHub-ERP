@@ -36,6 +36,8 @@ export interface RepositorioDeRubrosDeGasto {
   porNombreClave(empresa: EmpresaId, nombreClave: string): Promise<RubroDeGasto | null>;
   /** El rubro tomado `FOR UPDATE`: desactivarlo y usarlo en un renglón a la vez se serializan. */
   bloquear(empresa: EmpresaId, id: string): Promise<RubroDeGasto | null>;
+  /** El rubro tomado `FOR SHARE`: quien lo usa en un renglón a la vez que otra sesión lo desactiva (`FOR UPDATE`) se serializa con ella; varios gastos pueden usarlo a la vez. */
+  bloquearCompartido(empresa: EmpresaId, id: string): Promise<RubroDeGasto | null>;
   /** Todos, por nombre; los desactivados solo si se piden. */
   listar(empresa: EmpresaId, incluirDesactivados: boolean): Promise<readonly RubroDeGasto[]>;
   /** `null` si la versión ya no es la esperada. */
@@ -76,14 +78,15 @@ const aRubro = (f: Fila): RubroDeGasto => ({
 });
 
 export function crearRepositorioDeRubrosDeGasto(db: Kysely<ComprasDb>): RepositorioDeRubrosDeGasto {
-  async function leer(empresa: EmpresaId, id: string, bloquear: boolean) {
+  async function leer(empresa: EmpresaId, id: string, bloquear: "NO" | "EXCLUSIVO" | "COMPARTIDO") {
     if (!esUuid(id)) return null;
     let consulta = db
       .selectFrom("rubro_de_gasto")
       .select(COLUMNAS)
       .where("empresa_id", "=", empresa)
       .where("id", "=", id);
-    if (bloquear) consulta = consulta.forUpdate();
+    if (bloquear === "EXCLUSIVO") consulta = consulta.forUpdate();
+    if (bloquear === "COMPARTIDO") consulta = consulta.forShare();
     const fila = await consulta.executeTakeFirst();
     return fila === undefined ? null : aRubro(fila);
   }
@@ -104,8 +107,9 @@ export function crearRepositorioDeRubrosDeGasto(db: Kysely<ComprasDb>): Reposito
         .executeTakeFirst();
       return fila === undefined ? undefined : aRubro(fila);
     },
-    obtener: (empresa, id) => leer(empresa, id, false),
-    bloquear: (empresa, id) => leer(empresa, id, true),
+    obtener: (empresa, id) => leer(empresa, id, "NO"),
+    bloquear: (empresa, id) => leer(empresa, id, "EXCLUSIVO"),
+    bloquearCompartido: (empresa, id) => leer(empresa, id, "COMPARTIDO"),
     async porNombreClave(empresa, nombreClave) {
       const fila = await db
         .selectFrom("rubro_de_gasto")

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-032",
+  "fecha": "2026-12-03",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "gastos.ver y gastos.registrar son de gerente y administrador; hasta GS-3 un gasto solo lo opera quien tiene alcance sobre TODAS las sucursales; gastos.anular lo declara GS-3 con su caso de uso.",
+  "que_cambia": "El operador no ve la entrada del menú ni abre la pantalla; un gerente con una sola sucursal no ve gastos hasta GS-3. Revertir: quitar las dos acciones del catálogo y de las plantillas.",
+  "donde": "decisión del dueño del 03/12/2026 relayada por el orquestador (permisos) y mensaje del orquestador a GS-2 (gastos.anular en GS-3); src/capacidades/permisos/permisos-de-compras.ts"
+}

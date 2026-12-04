@@ -1,4 +1,5 @@
 import type { ColumnType, Generated } from "kysely";
+import type { EsquemaDeGastos } from "./esquema-de-gastos";
 import type { EsquemaDePagosYDevoluciones } from "./esquema-de-pagos";
 
 /** Una columna que fija la base: se lee, no se escribe. */
@@ -24,19 +25,6 @@ export type ComprasDb = {
   configuracion_de_compras: {
     empresa_id: string;
     nivel: Generated<string>;
-    version: Generated<number>;
-  };
-  /** Los rubros de gasto (0129): la aplicación escribe el alta y desactiva; la base fija las fechas y la versión. */
-  rubro_de_gasto: {
-    id: string;
-    empresa_id: string;
-    nombre: SoloAlInsertar<string>;
-    nombre_clave: SoloAlInsertar<string>;
-    codigo_contable: SoloAlInsertar<string | null>;
-    activo: Generated<boolean>;
-    creado_por: SoloAlInsertar<string>;
-    creado_en: DeLaBase<Date>;
-    actualizado_en: DeLaBase<Date>;
     version: Generated<number>;
   };
   ficha_de_compra_del_proveedor: {
@@ -187,6 +175,10 @@ export type ComprasDb = {
     proveedor_razon_social: string;
     letra_no_esperada: Generated<boolean>;
     nivel: string;
+    /** GS-1 (0129): `MERCADERIA` (lo de siempre) o `GASTO`; el permiso de escribirlo es de 0130. */
+    naturaleza: Generated<string>;
+    /** GS-1 (0129): el mes de IVA (primer día del mes); `null` = el mes de la fecha del comprobante. */
+    periodo: string | null;
     es_atajo: boolean;
     estado: Generated<string>;
     fecha_negocio: DeLaBase<string>;
@@ -214,6 +206,8 @@ export type ComprasDb = {
     linea_de_recepcion: number | null;
     /** Solo la factura de N3 lo trae (0065); las de N1 y N2 quedan en `null`. */
     producto_id: string | null;
+    /** GS-1 (0129): el rubro de gasto del renglón (con rubro no hay producto ni recepción). */
+    concepto_id: string | null;
     registrado_en: DeLaBase<Date>;
   };
   importe_por_alicuota: {
@@ -395,4 +389,5 @@ export type ComprasDb = {
     registrado_en: DeLaBase<Date>;
     version: Generated<number>;
   };
-} & EsquemaDePagosYDevoluciones;
+} & EsquemaDePagosYDevoluciones &
+  EsquemaDeGastos;

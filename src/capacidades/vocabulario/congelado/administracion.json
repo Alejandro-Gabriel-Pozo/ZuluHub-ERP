@@ -2392,6 +2392,32 @@
       "decision": "DEC-COM-026"
     }
   },
+  "roles.accion.gastos.ver": {
+    "porDefecto": "Ver los gastos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-026"
+    }
+  },
+  "roles.accion.gastos.registrar": {
+    "porDefecto": "Registrar un gasto",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-026"
+    }
+  },
   "roles.accion.cuenta_corriente.ver": {
     "porDefecto": "Ver las cuentas corrientes",
     "usos": [

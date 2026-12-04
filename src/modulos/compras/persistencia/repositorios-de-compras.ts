@@ -60,6 +60,7 @@ import {
   crearRepositorioDeRubrosDeGasto,
   type RepositorioDeRubrosDeGasto,
 } from "./repositorio-de-rubros-de-gasto";
+import { crearRepositorioDeGastos, type RepositorioDeGastos } from "./repositorio-de-gastos";
 import { crearRepositorioDeOrdenes, type RepositorioDeOrdenes } from "./repositorio-de-ordenes";
 import {
   crearRepositorioDeDiferencias,
@@ -79,6 +80,7 @@ export type RepositoriosDeCompras = Readonly<{
   ofertasDeProveedor: RepositorioDeOfertas;
   configuracionDeCompras: RepositorioDeConfiguracionDeCompras;
   rubrosDeGasto: RepositorioDeRubrosDeGasto;
+  gastos: RepositorioDeGastos;
   recepciones: RepositorioDeRecepciones;
   recepcionesSeparadas: RepositorioDeRecepcionesSeparadas;
   lecturasDeCompras: RepositorioDeLecturasDeCompras;
@@ -107,6 +109,7 @@ export function crearRepositoriosDeCompras(db: {
     ofertasDeProveedor: crearRepositorioDeOfertas(conexion),
     configuracionDeCompras: crearRepositorioDeConfiguracionDeCompras(conexion),
     rubrosDeGasto: crearRepositorioDeRubrosDeGasto(conexion),
+    gastos: crearRepositorioDeGastos(conexion),
     recepciones: crearRepositorioDeRecepciones(conexion),
     recepcionesSeparadas: crearRepositorioDeRecepcionesSeparadas(conexion),
     lecturasDeCompras: crearRepositorioDeLecturasDeCompras(conexion),

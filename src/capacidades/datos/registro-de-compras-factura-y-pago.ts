@@ -1,3 +1,4 @@
+import { DEL_GASTO, NUEVO_GASTO, REGISTRAR_UN_GASTO } from "./del-gasto-de-compras";
 import type { DefinicionDeDato, Proposito } from "./tipos-de-datos";
 
 /**
@@ -95,9 +96,10 @@ export const DATOS_DE_COMPRAS_FACTURA_Y_PAGO = {
       DE_LA_FACTURA(
         "Tipo de la factura del proveedor (A, B o C): de la lista cerrada de comprobantes; la nota de crédito y la de débito no se cargan acá.",
       ),
+      DEL_GASTO("Tipo de la factura del gasto (A, B o C): de la lista cerrada de comprobantes."),
     ],
-    consumidores: [BLOQUE_DE_FACTURA],
-    ponerPor: REGISTRAR_COMPRA_CON_FACTURA,
+    consumidores: [BLOQUE_DE_FACTURA, NUEVO_GASTO],
+    ponerPor: [...REGISTRAR_COMPRA_CON_FACTURA, ...REGISTRAR_UN_GASTO],
     requiere: REQUIERE_COMPRAS,
   },
   "punto-de-venta-de-factura": {
@@ -109,9 +111,12 @@ export const DATOS_DE_COMPRAS_FACTURA_Y_PAGO = {
       DE_LA_NOTA(
         "Punto de venta impreso en la nota del proveedor; tiene que estar declarado en la ficha del proveedor (lo valida el servidor).",
       ),
+      DEL_GASTO(
+        "Punto de venta impreso en la factura del gasto; tiene que estar declarado en la ficha del proveedor (lo valida el servidor).",
+      ),
     ],
-    consumidores: [BLOQUE_DE_FACTURA, FORMULARIO_DE_NOTA],
-    ponerPor: [...REGISTRAR_COMPRA_CON_FACTURA, ...REGISTRAR_UNA_NOTA],
+    consumidores: [BLOQUE_DE_FACTURA, FORMULARIO_DE_NOTA, NUEVO_GASTO],
+    ponerPor: [...REGISTRAR_COMPRA_CON_FACTURA, ...REGISTRAR_UNA_NOTA, ...REGISTRAR_UN_GASTO],
     requiere: REQUIERE_COMPRAS,
   },
   "numero-de-factura": {
@@ -123,9 +128,12 @@ export const DATOS_DE_COMPRAS_FACTURA_Y_PAGO = {
       DE_LA_NOTA(
         "Número impreso en la nota del proveedor; la misma nota (proveedor, tipo, punto de venta y número) no se carga dos veces.",
       ),
+      DEL_GASTO(
+        "Número impreso en la factura del gasto; la misma factura (proveedor, tipo, punto de venta y número) no se carga dos veces.",
+      ),
     ],
-    consumidores: [BLOQUE_DE_FACTURA, FORMULARIO_DE_NOTA],
-    ponerPor: [...REGISTRAR_COMPRA_CON_FACTURA, ...REGISTRAR_UNA_NOTA],
+    consumidores: [BLOQUE_DE_FACTURA, FORMULARIO_DE_NOTA, NUEVO_GASTO],
+    ponerPor: [...REGISTRAR_COMPRA_CON_FACTURA, ...REGISTRAR_UNA_NOTA, ...REGISTRAR_UN_GASTO],
     requiere: REQUIERE_COMPRAS,
   },
   "fecha-de-factura": {
@@ -133,16 +141,20 @@ export const DATOS_DE_COMPRAS_FACTURA_Y_PAGO = {
     propositos: [
       DE_LA_FACTURA("Fecha impresa en la factura."),
       DE_LA_NOTA("Fecha impresa en la nota del proveedor."),
+      DEL_GASTO("Fecha impresa en la factura del gasto."),
     ],
-    consumidores: [BLOQUE_DE_FACTURA, FORMULARIO_DE_NOTA],
-    ponerPor: [...REGISTRAR_COMPRA_CON_FACTURA, ...REGISTRAR_UNA_NOTA],
+    consumidores: [BLOQUE_DE_FACTURA, FORMULARIO_DE_NOTA, NUEVO_GASTO],
+    ponerPor: [...REGISTRAR_COMPRA_CON_FACTURA, ...REGISTRAR_UNA_NOTA, ...REGISTRAR_UN_GASTO],
     requiere: REQUIERE_COMPRAS,
   },
   "vencimiento-de-pago": {
     ficha: "src/primitivas/tiempo/fecha-civil.ts",
-    propositos: [DE_LA_FACTURA("Fecha de vencimiento de pago de la factura (opcional).")],
-    consumidores: [BLOQUE_DE_FACTURA],
-    ponerPor: REGISTRAR_COMPRA_CON_FACTURA,
+    propositos: [
+      DE_LA_FACTURA("Fecha de vencimiento de pago de la factura (opcional)."),
+      DEL_GASTO("Fecha en que vence el pago de la factura del gasto (opcional)."),
+    ],
+    consumidores: [BLOQUE_DE_FACTURA, NUEVO_GASTO],
+    ponerPor: [...REGISTRAR_COMPRA_CON_FACTURA, ...REGISTRAR_UN_GASTO],
     requiere: REQUIERE_COMPRAS,
   },
   "cantidad-facturada-de-linea": {
@@ -174,9 +186,12 @@ export const DATOS_DE_COMPRAS_FACTURA_Y_PAGO = {
       DE_LA_NOTA(
         "Alícuota de IVA del importe de la nota del proveedor (lista cerrada del dominio).",
       ),
+      DEL_GASTO(
+        "Alícuota de IVA de cada renglón de un gasto con factura A (la elige quien carga; el sistema no la deduce del rubro).",
+      ),
     ],
-    consumidores: [BLOQUE_DE_FACTURA, FORMULARIO_DE_NOTA],
-    ponerPor: [...REGISTRAR_COMPRA_CON_FACTURA, ...REGISTRAR_UNA_NOTA],
+    consumidores: [BLOQUE_DE_FACTURA, FORMULARIO_DE_NOTA, NUEVO_GASTO],
+    ponerPor: [...REGISTRAR_COMPRA_CON_FACTURA, ...REGISTRAR_UNA_NOTA, ...REGISTRAR_UN_GASTO],
     requiere: REQUIERE_COMPRAS,
   },
   percepciones: {
@@ -185,9 +200,12 @@ export const DATOS_DE_COMPRAS_FACTURA_Y_PAGO = {
       DE_LA_FACTURA(
         "Importe de percepciones de la factura (opcional; se guarda como un tributo sin clasificar).",
       ),
+      DEL_GASTO(
+        "Importe de percepciones de la factura del gasto (opcional; se reparte entre sucursales como un concepto más).",
+      ),
     ],
-    consumidores: [BLOQUE_DE_FACTURA],
-    ponerPor: REGISTRAR_COMPRA_CON_FACTURA,
+    consumidores: [BLOQUE_DE_FACTURA, NUEVO_GASTO],
+    ponerPor: [...REGISTRAR_COMPRA_CON_FACTURA, ...REGISTRAR_UN_GASTO],
     requiere: REQUIERE_COMPRAS,
   },
   "total-segun-la-factura": {
@@ -199,9 +217,12 @@ export const DATOS_DE_COMPRAS_FACTURA_Y_PAGO = {
       DE_LA_NOTA(
         "Total que dice el papel de la nota del proveedor; el servidor lo compara con la suma de sus importes.",
       ),
+      DEL_GASTO(
+        "Total que dice el papel de la factura del gasto; si no coincide con la suma del servidor avisa y se carga igual.",
+      ),
     ],
-    consumidores: [BLOQUE_DE_FACTURA, FORMULARIO_DE_NOTA],
-    ponerPor: [...REGISTRAR_COMPRA_CON_FACTURA, ...REGISTRAR_UNA_NOTA],
+    consumidores: [BLOQUE_DE_FACTURA, FORMULARIO_DE_NOTA, NUEVO_GASTO],
+    ponerPor: [...REGISTRAR_COMPRA_CON_FACTURA, ...REGISTRAR_UNA_NOTA, ...REGISTRAR_UN_GASTO],
     requiere: REQUIERE_COMPRAS,
   },
   "tipo-de-nota-del-proveedor": {
@@ -232,9 +253,12 @@ export const DATOS_DE_COMPRAS_FACTURA_Y_PAGO = {
       DE_LA_FACTURA(
         "CUIT del proveedor, solo en su primera factura (sin CUIT en su ficha): queda guardado en la ficha del proveedor.",
       ),
+      DEL_GASTO(
+        "CUIT del proveedor, solo en su primera factura (sin CUIT en su ficha): un gasto lleva siempre el CUIT del proveedor.",
+      ),
     ],
-    consumidores: [BLOQUE_DE_FACTURA],
-    ponerPor: REGISTRAR_COMPRA_CON_FACTURA,
+    consumidores: [BLOQUE_DE_FACTURA, NUEVO_GASTO],
+    ponerPor: [...REGISTRAR_COMPRA_CON_FACTURA, ...REGISTRAR_UN_GASTO],
     requiere: REQUIERE_COMPRAS,
   },
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;
