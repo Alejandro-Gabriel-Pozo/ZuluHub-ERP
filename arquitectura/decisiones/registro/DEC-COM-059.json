@@ -4,7 +4,7 @@
   "quien": "dueño",
   "tipo": "CLIENTE",
   "estado": "CONFIRMADA",
-  "decision": "Los 7 textos de la cuenta que faltaban de los 32 aprobados (aplicar, deshacer, anticipos sin factura, retenciones incompletas, incompletas, falta, completar datos) entran con CP-2c-2; el listado reutiliza Desde, Hasta, Aplicar filtros, Página siguiente y Sin resultados.",
+  "decision": "Los 7 textos de la cuenta que faltaban de los 32 aprobados entran con CP-2c-2; el listado reutiliza Desde, Hasta, Aplicar filtros, Página siguiente y Sin resultados.",
   "que_cambia": "Qué dicen aplicar y deshacer un anticipo y el listado de retenciones con datos incompletos. Revertir: quitar esas claves compras.cuenta.* de textos-de-cuenta-del-proveedor.ts.",
   "donde": "Aprobados por el dueño el 04/12/2026 (DEC-COM-057; decisiones-del-dueno-2026-12.md, sección «Maqueta de CP-2c»); relayado por el orquestador"
 }
