@@ -27,18 +27,17 @@ import {
 } from "../pago/modelo-de-pago";
 import {
   anticipoListo,
-  faltanDatosDelCertificado,
   pagoACuentaListo,
   repartoEnPartesIguales,
   resumenDelPago,
   retencionEnBlanco,
   sumaDePorcentajesEnCentesimas,
-  TIPOS_DE_RETENCION_PARA_ELEGIR,
   type FilaDeFacturaAbierta,
   type FilaDeReparto,
   type FilaDeRetencion,
   type ModoDeAplicacion,
 } from "./modelo-de-cuenta";
+import { FilaDeRetencionDelPanel } from "./FilaDeRetencionDelPanel.cliente";
 import { CUENTA_INICIAL, type ResultadoDeCuenta } from "./resultado-de-cuenta";
 import type { TextosDeCuenta } from "./textos-de-cuenta";
 
@@ -69,11 +68,6 @@ export type PropsDePanelDeCuenta = Readonly<{
 }>;
 
 const SIN_SUCURSAL = "";
-
-function repartoInicial(cantidad: number): readonly string[] {
-  return repartoEnPartesIguales(cantidad);
-}
-
 /**
  * El panel de «Pagar a cuenta» y de «Registrar anticipo» de la ficha del proveedor (Compras CP-2c-1; maqueta `pago-a-cuenta-y-retenciones.html`). Un botón abre el panel (hoja lateral en escritorio, pantalla completa en
  * el celular): fecha, cómo se aplica (solo el pago: «La más antigua primero» o «Elegir facturas»), medios con su importe (hasta uno de cada tipo; con efectivo, la caja y el motivo), retenciones (se agregan y se «Quitan»
@@ -107,7 +101,7 @@ export function PanelDeCuenta({
   const [reparto, setReparto] = useState<readonly FilaDeReparto[]>(() =>
     filasDelReparto.map((sucursalId, i) => ({
       sucursalId,
-      porcentaje: repartoInicial(filasDelReparto.length)[i] ?? "",
+      porcentaje: repartoEnPartesIguales(filasDelReparto.length)[i] ?? "",
     })),
   );
   const [resultado, enviar, enviando] = useActionState(accion, CUENTA_INICIAL);
@@ -311,111 +305,19 @@ export function PanelDeCuenta({
               ) : null}
               <Texto>{textos.retenciones}</Texto>
               {retenciones.map((r, i) => (
-                <Pila key={r.id} separacion={2}>
-                  <Selector
-                    dato="tipo-de-retencion-del-pago-a-cuenta"
-                    etiqueta={textos.tipoDeRetencion}
-                    nombreAccesible={`${textos.tipoDeRetencion} ${String(i + 1)}`}
-                    nombre={`ret_${String(r.id)}_tipo`}
-                    valor={r.tipo}
-                    alCambiar={(tipoElegido) => {
-                      cambiarRetencion(r.id, { tipo: tipoElegido });
-                    }}
-                    textoDeElegir={textos.sinElegir}
-                    opciones={TIPOS_DE_RETENCION_PARA_ELEGIR.map((t) => ({
-                      valor: t,
-                      etiqueta: etiquetaDelTipo(t, textos),
-                    }))}
-                  />
-                  {r.tipo === "OTRA" ? (
-                    <Campo
-                      dato="descripcion-de-retencion-del-pago-a-cuenta"
-                      etiqueta={textos.descripcion}
-                      nombre={`ret_${String(r.id)}_descripcion`}
-                      valor={r.descripcion}
-                      alCambiar={(descripcion) => {
-                        cambiarRetencion(r.id, { descripcion });
-                      }}
-                    />
-                  ) : null}
-                  <CampoImporte
-                    dato="importe-de-retencion-del-pago-a-cuenta"
-                    etiqueta={`${textos.importe} ${String(i + 1)}`}
-                    nombre={`ret_${String(r.id)}_importe`}
-                    valor={r.importe}
-                    alCambiar={(importe) => {
-                      cambiarRetencion(r.id, { importe });
-                    }}
-                  />
-                  <Campo
-                    dato="numero-de-certificado-de-retencion"
-                    etiqueta={textos.numeroDeCertificado}
-                    nombre={`ret_${String(r.id)}_numero`}
-                    valor={r.numero}
-                    alCambiar={(numero) => {
-                      cambiarRetencion(r.id, { numero });
-                    }}
-                  />
-                  <Campo
-                    dato="fecha-de-certificado-de-retencion"
-                    etiqueta={textos.fechaDelCertificado}
-                    nombre={`ret_${String(r.id)}_fecha`}
-                    tipo="date"
-                    maximo={hoy}
-                    valor={r.fecha}
-                    alCambiar={(f) => {
-                      cambiarRetencion(r.id, { fecha: f });
-                    }}
-                  />
-                  <Campo
-                    dato="regimen-de-retencion-del-pago-a-cuenta"
-                    etiqueta={textos.regimen}
-                    nombre={`ret_${String(r.id)}_regimen`}
-                    valor={r.regimen}
-                    alCambiar={(regimen) => {
-                      cambiarRetencion(r.id, { regimen });
-                    }}
-                  />
-                  <CampoImporte
-                    dato="base-de-retencion-del-pago-a-cuenta"
-                    etiqueta={textos.base}
-                    nombre={`ret_${String(r.id)}_base`}
-                    valor={r.base}
-                    alCambiar={(base) => {
-                      cambiarRetencion(r.id, { base });
-                    }}
-                  />
-                  <CampoNumero
-                    dato="alicuota-de-retencion-del-pago-a-cuenta"
-                    etiqueta={textos.alicuota}
-                    nombre={`ret_${String(r.id)}_alicuota`}
-                    valor={r.alicuota}
-                    alCambiar={(alicuota) => {
-                      cambiarRetencion(r.id, { alicuota });
-                    }}
-                    regla={REGLA_DE_PORCENTAJE_DE_LA_PARTE}
-                  />
-                  <Campo
-                    dato="referencia-de-retencion-del-pago-a-cuenta"
-                    etiqueta={textos.referencia}
-                    nombre={`ret_${String(r.id)}_referencia`}
-                    valor={r.referencia}
-                    alCambiar={(referencia) => {
-                      cambiarRetencion(r.id, { referencia });
-                    }}
-                  />
-                  {faltanDatosDelCertificado(r) ? (
-                    <Aviso tono="aviso">{textos.faltanDatosDelCertificado}</Aviso>
-                  ) : null}
-                  <Boton
-                    variante="secundaria"
-                    alTocar={() => {
-                      setRetenciones((actuales) => actuales.filter((x) => x.id !== r.id));
-                    }}
-                  >
-                    {textos.quitar}
-                  </Boton>
-                </Pila>
+                <FilaDeRetencionDelPanel
+                  key={r.id}
+                  r={r}
+                  i={i}
+                  hoy={hoy}
+                  textos={textos}
+                  cambiar={(cambio) => {
+                    cambiarRetencion(r.id, cambio);
+                  }}
+                  quitar={() => {
+                    setRetenciones((actuales) => actuales.filter((x) => x.id !== r.id));
+                  }}
+                />
               ))}
               <Boton
                 variante="secundaria"
@@ -494,19 +396,4 @@ export function PanelDeCuenta({
       </Superposicion>
     </>
   );
-}
-
-function etiquetaDelTipo(tipo: (typeof TIPOS_DE_RETENCION_PARA_ELEGIR)[number], t: TextosDeCuenta) {
-  switch (tipo) {
-    case "GANANCIAS":
-      return t.ganancias;
-    case "IVA":
-      return t.iva;
-    case "INGRESOS_BRUTOS":
-      return t.ingresosBrutos;
-    case "SUSS":
-      return t.suss;
-    case "OTRA":
-      return t.otra;
-  }
 }

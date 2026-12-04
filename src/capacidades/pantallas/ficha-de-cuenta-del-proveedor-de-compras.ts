@@ -52,6 +52,7 @@ export const FICHA_DE_CUENTA_DEL_PROVEEDOR_DE_COMPRAS = {
     "apps/web/app/s/app/acciones-de-cuenta-del-proveedor.ts",
     "apps/web/servidor/cuenta-del-proveedor.ts",
     "apps/web/servidor/acciones-de-la-cuenta-del-proveedor.ts",
+    "apps/web/ui/plantillas/compras/cuenta/FilaDeRetencionDelPanel.cliente.tsx",
     "apps/web/ui/plantillas/compras/cuenta/HojaDeAnularEnLaCuenta.cliente.tsx",
     "apps/web/ui/plantillas/compras/cuenta/PanelDeCuenta.cliente.tsx",
     "apps/web/ui/plantillas/compras/cuenta/SeccionDeCuenta.tsx",

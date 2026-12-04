@@ -41,7 +41,7 @@ export function HojaDeAnularEnLaCuenta({
         <>
           {conAviso ? <Aviso tono="aviso">{textos.avisoRetencionDeclarada}</Aviso> : null}
           <AreaDeTexto
-            dato="motivo-de-anulacion-de-compra"
+            dato="motivo-de-anulacion-de-pago-a-cuenta"
             etiqueta={textos.motivo}
             nombre="motivo"
             valor={valor}
