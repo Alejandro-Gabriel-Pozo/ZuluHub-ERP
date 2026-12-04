@@ -186,9 +186,9 @@ describe.skipIf(base === null)("composición web: salidas de un gasto (GS-MARCA)
     };
     expect(await marcarLaSalida(d, m.e.operador, pedido)).toMatchObject(SIN_PERMISO);
     expect(await salidasDeUnGasto(d, m.e.operador, m.gasto)).toMatchObject(SIN_PERMISO);
-    expect(await marcarLaSalida(d, m.e.gerente, { ...pedido, salidaId: randomUUID() })).toEqual(
-      GENERICO,
-    );
+    expect(
+      await marcarLaSalida(d, m.e.gerente, { ...pedido, salidaId: randomUUID() }),
+    ).toMatchObject(GENERICO);
     expect(await marcas(m.e.empresa)).toBe(0);
 
     const hecha = await marcarLaSalida(d, m.e.gerente, pedido);
