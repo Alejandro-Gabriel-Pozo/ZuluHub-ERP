@@ -572,8 +572,18 @@ describe.skipIf(base === null)("0129: reversión sin datos", () => {
     await c.connect();
     try {
       const reversion = await REVERSION();
+      // 0134 (la salida de dinero con rubro) apunta a `rubro_de_gasto`: se revierte antes.
+      const posterior = await readFile(
+        join(
+          CARPETA_DE_MIGRACIONES,
+          "reversiones",
+          "0134_revertir_salida_de_dinero_con_rubro_y_sucursal.sql",
+        ),
+        "utf8",
+      );
       await c.query("begin");
       try {
+        acepta(await intentoDelDueno(c, posterior));
         acepta(await intentoDelDueno(c, reversion));
         acepta(await intentoDelDueno(c, reversion));
         await c.query("commit");
