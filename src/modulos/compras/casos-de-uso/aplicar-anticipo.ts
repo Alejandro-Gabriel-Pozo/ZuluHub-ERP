@@ -7,7 +7,7 @@ import { motivoDeAnulacionDesdeTexto } from "../dominio/registrar-compra";
 import { autorizar, exigirAlcanceDelComprobante, traducir } from "./comun";
 import type { DependenciasDeCompras, TxDeCompras } from "./contrato";
 import type { ErrorDeCompras } from "./errores";
-import { exigirAlcanceDeLosCentros } from "./pago-a-cuenta-comun";
+import { alcanceDelPagoExistente, exigirAlcanceDeLosCentros } from "./pago-a-cuenta-comun";
 
 type R<S> = Resultado<S, ErrorDeCompras>;
 
@@ -94,7 +94,10 @@ export function armarAplicarAnticipoAFactura(dependencias: DependenciasDeCompras
             soloRepeticion: true,
           });
           if (!previa.ok && previa.error === "CLAVE_REUTILIZADA") return err("CLAVE_REUTILIZADA");
-          if (previa.ok && previa.valor.yaExistia) return ok({ yaExistia: true });
+          if (previa.ok && previa.valor.yaExistia) {
+            const dentro = await alcanceDelPagoExistente(tx, contexto, dependencias, pago.id);
+            return dentro.ok ? ok({ yaExistia: true }) : dentro;
+          }
           if (anulado) return err("PAGO_YA_ANULADO");
           const deComprobante = await comprobanteParaOperar(
             tx,
@@ -192,7 +195,10 @@ export function armarDeshacerAplicacionDeAnticipo(dependencias: DependenciasDeCo
             soloRepeticion: true,
           });
           if (!previa.ok && previa.error === "CLAVE_REUTILIZADA") return err("CLAVE_REUTILIZADA");
-          if (previa.ok && previa.valor.yaExistia) return ok({ yaExistia: true });
+          if (previa.ok && previa.valor.yaExistia) {
+            const dentro = await alcanceDelPagoExistente(tx, contexto, dependencias, pago.id);
+            return dentro.ok ? ok({ yaExistia: true }) : dentro;
+          }
           if (anulado) return err("PAGO_YA_ANULADO");
           const deComprobante = await comprobanteParaOperar(
             tx,

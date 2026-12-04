@@ -7,7 +7,7 @@ import type { PagoACuentaGuardado } from "../persistencia/repositorio-de-pagos-a
 import { autorizar, exigirAlcanceDelComprobante, traducir } from "./comun";
 import type { DependenciasDeCompras } from "./contrato";
 import type { ErrorDeCompras } from "./errores";
-import { exigirAlcanceDeLosCentros } from "./pago-a-cuenta-comun";
+import { alcanceDelPagoExistente, exigirAlcanceDeLosCentros } from "./pago-a-cuenta-comun";
 
 type R<S> = Resultado<S, ErrorDeCompras>;
 
@@ -56,10 +56,14 @@ export function armarAnularPagoACuenta(dependencias: DependenciasDeCompras) {
           // La clave del pedido es la del espejo: repetirlo devuelve lo hecho, aunque el estado haya cambiado.
           const previa = await tx.pagosACuentaDeProveedor.porClave(empresaId, entrada.clave);
           if (previa !== null) {
-            return previa.anulaA === pago.id &&
-              decidirPorHuella(previa.huella, huella) === "REPETIDA"
-              ? ok({ anulado: true, yaExistia: true })
-              : err("CLAVE_REUTILIZADA");
+            if (
+              previa.anulaA !== pago.id ||
+              decidirPorHuella(previa.huella, huella) !== "REPETIDA"
+            ) {
+              return err("CLAVE_REUTILIZADA");
+            }
+            const dentro = await alcanceDelPagoExistente(tx, contexto, dependencias, pago.id);
+            return dentro.ok ? ok({ anulado: true, yaExistia: true }) : dentro;
           }
           if ((await tx.pagosACuentaDeProveedor.espejoDe(empresaId, pago.id)) !== null) {
             return err("PAGO_YA_ANULADO");

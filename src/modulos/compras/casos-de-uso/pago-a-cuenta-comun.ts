@@ -101,13 +101,15 @@ export async function escribirElPago(
     const ganador = await tx.pagosACuentaDeProveedor.porClave(empresaId, datos.clave);
     if (ganador === null)
       throw new Error("el pago chocó con una restricción única que no es la clave");
-    return decidirPorHuella(ganador.huella, datos.huella) === "REPETIDA"
-      ? ok({
-          pagoId: ganador.id,
-          yaExistia: true,
-          excedente: await excedenteOriginal(tx, contexto, dependencias, ganador.id),
-        })
-      : err("CLAVE_REUTILIZADA");
+    if (decidirPorHuella(ganador.huella, datos.huella) !== "REPETIDA")
+      return err("CLAVE_REUTILIZADA");
+    const alcance = await alcanceDelPagoExistente(tx, contexto, dependencias, ganador.id);
+    if (!alcance.ok) return alcance;
+    return ok({
+      pagoId: ganador.id,
+      yaExistia: true,
+      excedente: await excedenteOriginal(tx, contexto, dependencias, ganador.id),
+    });
   }
   if (leido.salida !== null) {
     // La plata de la línea en efectivo (no la del total ni las retenciones) sale de una caja abierta de una sucursal dentro del alcance de quien paga (el puerto de caja lo comprueba con la sucursal de la propia caja).
@@ -176,11 +178,32 @@ export async function repeticion(
   const previa = await tx.pagosACuentaDeProveedor.porClave(contexto.empresaId, clave);
   if (previa === null) return null;
   if (decidirPorHuella(previa.huella, huella) !== "REPETIDA") return err("CLAVE_REUTILIZADA");
+  // Lo hecho se devuelve solo a quien alcanza lo que el pago tocó (el excedente es un dato de dinero).
+  const alcance = await alcanceDelPagoExistente(tx, contexto, dependencias, previa.id);
+  if (!alcance.ok) return alcance;
   return ok({
     pagoId: previa.id,
     yaExistia: true,
     excedente: await excedenteOriginal(tx, contexto, dependencias, previa.id),
   });
+}
+
+/** El alcance de quien repite sobre los centros de costo de un pago ya hecho: sin él no se devuelve nada de lo hecho. */
+export async function alcanceDelPagoExistente(
+  tx: TxDeCompras,
+  contexto: ContextoOperativo,
+  dependencias: DependenciasDeCompras,
+  pagoId: string,
+): Promise<Resultado<null, ErrorDeCompras>> {
+  const retenciones = (
+    await tx.pagosACuentaDeProveedor.retencionesDe(contexto.empresaId, pagoId)
+  ).map((r) => r.numero);
+  const centros = await dependencias.libroDeProveedores.centrosDeCostoDelPagoACuenta(tx, contexto, {
+    pagoId,
+    retenciones,
+  });
+  if (!centros.ok) return err(centros.error);
+  return exigirAlcanceDeLosCentros(tx, contexto, centros.valor);
 }
 
 /** El excedente de un pago ya hecho, igual al que devolvió la primera vez. */

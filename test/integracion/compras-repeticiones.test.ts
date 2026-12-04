@@ -184,4 +184,46 @@ describe.skipIf(base === null)("compras: repetir un pedido después de que cambi
     );
     expect(valorDe(await completar())).toEqual({ version: 1, yaExistia: true, yaEstaba: false });
   });
+  it("ALCANCE: repetir un pedido no devuelve lo hecho (ni el excedente) a quien no alcanza las sucursales que el pago tocó", async () => {
+    const m = await armarMundo(c);
+    const f = await gastoDe(c, m, "1000.00", "1210.00", {
+      imputaciones: [{ sucursalId: m.e.otraSucursal, porcentaje: "100" }],
+    });
+    const pedido = pagoACuenta(m, {
+      medios: [{ medio: "TRANSFERENCIA", importe: "1500.00" }],
+      imputaciones: [{ comprobanteId: f, importe: "1210.00" }],
+    });
+    const primero = valorDe(await c.casos.declararPagoACuenta(m.e.gerente, pedido as never));
+    const claveDeAnular = nuevoId();
+    valorDe(
+      await c.casos.anularPagoACuenta(m.e.gerente, {
+        clave: claveDeAnular,
+        pagoId: primero.pagoId,
+        motivo: "Se pagó mal",
+      }),
+    );
+    const persona = m.e.administrador.personaId as string;
+    c.alcances.set(persona, [m.e.sucursal]);
+    try {
+      expect(codigo(await c.casos.declararPagoACuenta(m.e.administrador, pedido as never))).toBe(
+        "SUCURSAL_FUERA_DE_ALCANCE",
+      );
+      expect(
+        codigo(
+          await c.casos.anularPagoACuenta(m.e.administrador, {
+            clave: claveDeAnular,
+            pagoId: primero.pagoId,
+            motivo: "Se pagó mal",
+          }),
+        ),
+      ).toBe("SUCURSAL_FUERA_DE_ALCANCE");
+    } finally {
+      c.alcances.delete(persona);
+    }
+    // Quien sí alcanza lo ve igual que la primera vez.
+    expect(valorDe(await c.casos.declararPagoACuenta(m.e.gerente, pedido as never))).toMatchObject({
+      yaExistia: true,
+      excedente: primero.excedente,
+    });
+  });
 });

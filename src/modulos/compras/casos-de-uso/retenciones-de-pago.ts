@@ -61,7 +61,16 @@ export function armarAnularRetencionDePago(dependencias: DependenciasDeCompras) 
             },
           );
           if (!previa.ok && previa.error === "CLAVE_REUTILIZADA") return err("CLAVE_REUTILIZADA");
-          if (previa.ok && previa.valor.yaExistia) return ok({ anulada: true, yaExistia: true });
+          if (previa.ok && previa.valor.yaExistia) {
+            const centros = await dependencias.libroDeProveedores.centrosDeCostoDelPagoACuenta(
+              tx,
+              contexto,
+              { pagoId: retencion.pagoId, retenciones: [retencion.numero], soloRetencion: true },
+            );
+            if (!centros.ok) return err(centros.error);
+            const dentro = await exigirAlcanceDeLosCentros(tx, contexto, centros.valor);
+            return dentro.ok ? ok({ anulada: true, yaExistia: true }) : dentro;
+          }
           if (hallada.pagoAnulado) return err("PAGO_YA_ANULADO");
           if (retencion.anulada) return err("RETENCION_YA_ANULADA");
           const solo = {
