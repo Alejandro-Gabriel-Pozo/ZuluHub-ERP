@@ -225,7 +225,7 @@ describe("Ficha de un gasto: ajustar, anular e historial (GS-3)", () => {
     const motivos: string[] = [];
     await render(
       conAcciones({}, { puedeAjustar: false, puedeAnular: true }, (_previo, datos) => {
-        motivos.push(String(datos.get("motivo")));
+        motivos.push(datos.get("motivo") as string);
         return Promise.resolve({ estado: "HECHO", ruta: "/compras/gastos" });
       }),
     );

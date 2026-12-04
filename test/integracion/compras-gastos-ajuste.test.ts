@@ -392,6 +392,13 @@ describe.skipIf(base === null)("compras: ajustar la imputación de un gasto", ()
     } finally {
       c.alcances.delete(persona);
     }
+    // El historial no muestra una versión con una sucursal fuera del alcance de quien mira (la original era 100 % Casa central: ahora la vigente es Casa central/Norte).
+    c.alcances.set(persona, [m.e.sucursal, m.e.otraSucursal]);
+    try {
+      expect((await ficha(m, m.e.administrador)).historial.map((h) => h.numero)).toEqual([0, 1]);
+    } finally {
+      c.alcances.delete(persona);
+    }
     // Y al revés: se ajusta a Norte y quien solo alcanza Norte lo ve.
     valorDe(
       await ajustar(m, [{ sucursalId: m.e.otraSucursal, porcentaje: "100" }], { sobreAjuste: 1 }),

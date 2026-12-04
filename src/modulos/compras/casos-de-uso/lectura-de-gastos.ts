@@ -164,7 +164,8 @@ export async function fichaDeGastoDentro(
   // El alcance de un gasto es el de su imputación (GS-3): se mira ANTES de leer nada más.
   const vigente = await tx.gastos.imputacionVigenteDe(empresaId, entrada.comprobanteId);
   const imputaciones = vigente.filas;
-  if (!alcanzaAlGasto(await tx.autorizacion.sucursalesDelActor(contexto), imputaciones)) {
+  const alcanceDeQuienMira = await tx.autorizacion.sucursalesDelActor(contexto);
+  if (!alcanzaAlGasto(alcanceDeQuienMira, imputaciones)) {
     return err("SUCURSAL_FUERA_DE_ALCANCE");
   }
   const c = await tx.comprobantesDeProveedor.obtener(empresaId, entrada.comprobanteId);
@@ -224,7 +225,7 @@ export async function fichaDeGastoDentro(
       importe: importeDe(i.sucursalId),
     })),
     ajusteVigente: vigente.ajusteNumero,
-    // La historia completa: la imputación original (número 0) y cada ajuste, del primero al último; nada se borra.
+    // La historia: la imputación original (número 0) y cada ajuste, del primero al último; nada se borra. Se muestra cada versión que quien mira alcanza entera (DEC-COM-037): una anterior con una sucursal fuera de su alcance no sale.
     historial: [
       {
         numero: 0,
@@ -243,7 +244,7 @@ export async function fichaDeGastoDentro(
         registradoEn: a.registradoEn.toISOString(),
         imputaciones: a.filas.map((i) => ({ sucursalId: i.sucursalId, porcentaje: i.porcentaje })),
       })),
-    ],
+    ].filter((h) => alcanzaAlGasto(alcanceDeQuienMira, h.imputaciones)),
     totales: conImportes
       ? {
           netoGravado: c.netoGravado,
