@@ -153,6 +153,10 @@
     "gastos.registrar": {
       "capacidad": null,
       "efecto": "CREA_AMPLIA"
+    },
+    "gastos.anular": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
     }
   }
 }
