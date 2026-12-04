@@ -10,7 +10,7 @@ import type { FuenteDeTexto, UsosDeTexto } from "./uso-y-fuente-de-texto";
  */
 const FUENTE: FuenteDeTexto = { decision: "DEC-IDE-002" };
 const FUENTE_DE_GASTOS: FuenteDeTexto = { decision: "DEC-COM-026" };
-const FUENTE_DE_RUBROS_PARA_CAJA: FuenteDeTexto = { decision: "DEC-COM-051" };
+const FUENTE_DE_RUBROS_PARA_CAJA: FuenteDeTexto = { decision: "DEC-COM-054" };
 /** El permiso de ajustar la imputación de un gasto y su etiqueta: los aprobó el dueño el 04/12/2026 (DEC-COM-035). */
 const FUENTE_DE_AJUSTE_DE_GASTOS: FuenteDeTexto = { decision: "DEC-COM-035" };
 const USO: UsosDeTexto = [
@@ -250,7 +250,7 @@ export const TEXTOS_DE_ACCIONES_DE_ROLES = {
     undefined,
     FUENTE_DE_GASTOS,
   ),
-  // Ver los rubros de gasto (GS-CAJA): etiqueta PROPUESTA al orquestador (DEC-COM-051; el nombre del permiso que el dueño aprobó el 04/12/2026 es «rubros_de_gasto.ver»), pendiente de su aceptación.
+  // Ver los rubros de gasto (GS-CAJA): etiqueta ACEPTADA por el orquestador por delegación (fila 173; DEC-COM-054): es el nombre del permiso que el dueño aprobó el 04/12/2026 (DEC-COM-052).
   "roles.accion.rubros_de_gasto.ver": nombre(
     "Ver los rubros de gasto",
     undefined,

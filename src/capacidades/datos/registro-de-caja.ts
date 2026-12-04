@@ -262,7 +262,7 @@ export const DATOS_DE_CAJA = {
     ponerPor: ["movimientos_caja.registrar_manual", "salidas_de_dinero.registrar"],
     requiere: REQUIERE_CAJA,
   },
-  // GS-CAJA (dueño, 04/12/2026; DEC-COM-052): con la categoría de gasto la salida se imputa a un rubro de gasto (obligatorio) y a una sucursal (una sola; precargada con la de la caja). El servidor vuelve a validar
+  // GS-CAJA (dueño, 04/12/2026; DEC-COM-053): con la categoría de gasto la salida se imputa a un rubro de gasto (obligatorio) y a una sucursal (una sola; precargada con la de la caja). El servidor vuelve a validar
   // que el rubro exista, sea de la empresa y esté activo, y que la sucursal sea de la empresa y esté en el alcance de quien carga.
   "rubro-de-salida-de-dinero": {
     ficha: "src/primitivas/texto/nombre-de-rubro-de-gasto.ts",
@@ -270,7 +270,7 @@ export const DATOS_DE_CAJA = {
       {
         para: "Rubro de gasto con el que se imputa una salida de dinero de gasto menor u otro, elegido entre los rubros activos de la empresa.",
         fuente:
-          "Pedernal-docs 11-especificaciones/compras-gastos-y-servicios-diseno-2026-12-03.md y la decisión del dueño del 04/12/2026 (imputación de la salida de dinero por rubro y sucursal, DEC-COM-052)",
+          "Pedernal-docs 11-especificaciones/compras-gastos-y-servicios-diseno-2026-12-03.md y la decisión del dueño del 04/12/2026 (imputación de la salida de dinero por rubro y sucursal, DEC-COM-053)",
       },
     ],
     consumidores: [SALIDA],
@@ -283,7 +283,7 @@ export const DATOS_DE_CAJA = {
       {
         para: "Sucursal a la que se imputa el gasto de una salida de dinero: una sola, precargada con la de la caja y elegida entre las de su alcance.",
         fuente:
-          "Pedernal-docs 11-especificaciones/compras-gastos-y-servicios-diseno-2026-12-03.md y la decisión del dueño del 04/12/2026 (imputación de la salida de dinero por rubro y sucursal, DEC-COM-052)",
+          "Pedernal-docs 11-especificaciones/compras-gastos-y-servicios-diseno-2026-12-03.md y la decisión del dueño del 04/12/2026 (imputación de la salida de dinero por rubro y sucursal, DEC-COM-053)",
       },
     ],
     consumidores: [SALIDA],

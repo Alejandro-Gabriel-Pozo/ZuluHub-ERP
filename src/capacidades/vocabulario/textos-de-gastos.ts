@@ -26,7 +26,7 @@ export const TEXTOS_DE_GASTOS = {
   "compras.gasto.nuevo": { porDefecto: "Nuevo gasto", usos: textos, fuente: FUENTE },
   "compras.gasto.rubro": {
     porDefecto: "Rubro",
-    // GS-CAJA (DEC-COM-052): el dueño aprobó reutilizarlo en el campo «Rubro» de la pantalla «Salida de dinero» de Caja.
+    // GS-CAJA (DEC-COM-053): el dueño aprobó reutilizarlo en el campo «Rubro» de la pantalla «Salida de dinero» de Caja.
     usos: [
       ...textos,
       {

@@ -14,7 +14,7 @@ import type { FichaDePantalla } from "./ficha-de-mesas";
  *  3. «Quién recibió» es un nombre escrito; el empleado «con usuario» de la maqueta (estado «Con empleado») no está: falta la lista de personas de la empresa. Va a preguntas pendientes.
  *  4. Sin caja abierta: el aviso «Abrí la caja para cobrar» con «Abrir caja» (que lleva a la pantalla «Caja»), como la venta rápida.
  *  5. La lista de salidas del día es la maqueta M3 (`movimientos-de-dinero-de-la-jornada.html`): no está en este tramo.
- *  6. GS-CAJA (DEC-COM-052): con Gasto menor u Otro aparecen «Rubro» (obligatorio, solo con `rubros_de_gasto.ver`) y «Sucursal» (precargada con la de la caja, solo las de su alcance); sin rubros el selector
+ *  6. GS-CAJA (DEC-COM-053): con Gasto menor u Otro aparecen «Rubro» (obligatorio, solo con `rubros_de_gasto.ver`) y «Sucursal» (precargada con la de la caja, solo las de su alcance); sin rubros el selector
  *     queda vacío y «Registrar salida» apagado; no se ofrece crear rubros desde acá. Revertir: quitar los dos selectores y las props que los alimentan.
  * La comprueba `test/web/ficha-de-salida-de-dinero.test.ts`.
  */
@@ -30,12 +30,12 @@ const REUTILIZADO = {
   donde:
     "Pedernal-docs 10-ux-ui, maqueta salida-de-dinero.html, tabla de textos, primera fila («Ya aprobados»)",
 } as const;
-/** GS-CAJA: los campos «Rubro» y «Sucursal» (solo con las categorías de gasto) los aprobó el dueño el 04/12/2026 con textos ya existentes (DEC-COM-052). */
+/** GS-CAJA: los campos «Rubro» y «Sucursal» (solo con las categorías de gasto) los aprobó el dueño el 04/12/2026 con textos ya existentes (DEC-COM-053). */
 const IMPUTACION_DEL_GASTO = {
   decidio:
-    "el dueño, 04/12/2026 (imputación de la salida de dinero por rubro y sucursal; los campos «Rubro» y «Sucursal» solo con Gasto menor u Otro, con textos ya aprobados) y sus permisos (DEC-COM-051)",
+    "el dueño, 04/12/2026 (imputación de la salida de dinero por rubro y sucursal; los campos «Rubro» y «Sucursal» solo con Gasto menor u Otro, con textos ya aprobados) y sus permisos (DEC-COM-052)",
   donde:
-    "arquitectura/decisiones/registro/DEC-COM-052.json y DEC-COM-051.json; Pedernal-docs 11-especificaciones/compras-gastos-y-servicios-diseno-2026-12-03.md",
+    "arquitectura/decisiones/registro/DEC-COM-053.json y DEC-COM-052.json; Pedernal-docs 11-especificaciones/compras-gastos-y-servicios-diseno-2026-12-03.md",
 } as const;
 const USO_DEL_FORMULARIO = "FormularioDeSalidaDeDinero.cliente.tsx";
 const USO_DEL_MODELO = "modelo-de-salida-de-dinero.ts (categorías)";

@@ -83,7 +83,7 @@ describe.skipIf(base === null)("caja: salida de dinero por cualquier medio", () 
   const contar = async (texto: string, parametros: unknown[] = []) =>
     Number((await filas<{ n: string }>(texto, parametros))[0]?.n);
   const mundo = (rol: "GERENTE" | "ADMINISTRADOR" = "GERENTE") =>
-    crearMundoDeOperacion(entornoBase, dueno, caja, { rol });
+    crearMundoDeOperacion(entornoBase, dueno, caja, { rol, plan: ["caja", "cierre", "compras"] });
   const en = (minutos = 0) => new Date(instanteLocal(1, "10:00").getTime() + minutos * 60_000);
   const ctxEn = (m: MundoDeOperacion, minutos = 5) => conAhora(m.ctx(), en(minutos));
 

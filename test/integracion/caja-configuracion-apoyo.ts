@@ -98,7 +98,12 @@ import { ahoraDeLaCorrida } from "./reloj-de-la-corrida";
 
 /** Las reglas reales con `caja` ya construida: así los casos de uso y las consultas pasan el guard. */
 export const REGLAS_DE_CAJA: ReglasDeEmpresa = {
-  catalogo: { ...CATALOGO_DE_MODULOS, caja: { ...CATALOGO_DE_MODULOS.caja, estado: "disponible" } },
+  catalogo: {
+    ...CATALOGO_DE_MODULOS,
+    caja: { ...CATALOGO_DE_MODULOS.caja, estado: "disponible" },
+    // Los rubros de gasto (GS-CAJA) son de Compras: imputar una salida exige `rubros_de_gasto.ver`.
+    compras: { ...CATALOGO_DE_MODULOS.compras, estado: "disponible" },
+  },
   permisos: PERMISOS_DE_EMPRESA,
 };
 

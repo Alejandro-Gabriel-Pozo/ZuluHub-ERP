@@ -1,6 +1,7 @@
 import type { ClaveAccion } from "../../../capacidades/modulos/catalogo";
 import type { ErrorDeAlcance } from "../../../capacidades/permisos/alcance";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
+import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import { decidirControl, registroDeExcepcion } from "../../../capacidades/controles/decision";
 import type { ErrorDeControl } from "../../../capacidades/controles/decision";
 import type { ContextoOperativo } from "../../../contexto/contexto";
@@ -16,6 +17,7 @@ import {
   decidirImputacionDeLaSalida,
   decidirSalidaDeDinero,
   huellaDeLaSalidaDeDinero,
+  reglaDeLaCategoria,
   type ErrorDeImputacionDeLaSalida,
   type ErrorDeSalidaDeDinero,
 } from "../dominio/movimiento-de-dinero";
@@ -33,6 +35,9 @@ import {
 import type { DependenciasDeCaja } from "./contrato";
 import { DECLARACIONES } from "./declaraciones";
 import { traducirErrores } from "./traducir";
+
+/** La acción que hace falta para imputar una salida a un rubro (GS-CAJA; DEC-COM-052): ver los rubros activos, de Compras. */
+const ACCION_PARA_VER_LOS_RUBROS: ClaveAccion = "rubros_de_gasto.ver";
 
 /** El control de una salida sin decir quién la recibió (PR-I1): la clave vive en el catálogo de controles. */
 const CONTROL_SALIDA_SIN_IDENTIFICAR = "caja.salida_sin_identificar" as const;
@@ -223,6 +228,17 @@ function armarPuerta(
           if (!categoriaAdmiteElMedio(armada.categoria, medio.tipo))
             return err("MEDIO_NO_ADMITIDO");
           // La imputación va DESPUÉS de la repetición: un reintento de un pedido hecho antes de que existiera el rubro (sin él) devuelve lo hecho, no `RUBRO_OBLIGATORIO`.
+          // Quien imputa (o carga una categoría que exige rubro) tiene que poder VER los rubros: lo decide el servidor, no la pantalla (también cierra con Compras apagado). Sin permiso, el rechazo genérico del guard.
+          if (
+            reglaDeLaCategoria(armada.categoria).llevaRubro ||
+            (entrada.rubroId ?? null) !== null ||
+            (entrada.sucursalImputadaId ?? null) !== null
+          ) {
+            const verRubros = await exigirAccion(reglas, ACCION_PARA_VER_LOS_RUBROS, () =>
+              tx.autorizacion.delActor(contexto),
+            );
+            if (!verRubros.ok) return verRubros;
+          }
           const imputacion = decidirImputacionDeLaSalida(armada.categoria, entrada);
           if (!imputacion.ok) return imputacion;
           const { rubroId, sucursalImputadaId } = imputacion.valor;

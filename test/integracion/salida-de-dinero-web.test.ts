@@ -57,7 +57,10 @@ describe.skipIf(base === null)("pantalla «Salida de dinero» de la caja", () =>
     await propia.destruir();
   });
 
-  const mundo = () => crearMundoDeOperacion(entornoBase, dueno, armarCaja(entorno));
+  const mundo = () =>
+    crearMundoDeOperacion(entornoBase, dueno, armarCaja(entorno), {
+      plan: ["caja", "cierre", "compras"],
+    });
   const ctx = (m: MundoDeOperacion, minutos = 0) =>
     conAhora(m.ctx(), new Date(instanteLocal(1, "10:00").getTime() + minutos * 60_000));
   const filas = async <T extends Record<string, unknown>>(texto: string, parametros: unknown[]) =>

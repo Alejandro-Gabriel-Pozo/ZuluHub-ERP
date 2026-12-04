@@ -80,7 +80,11 @@ describe.skipIf(base === null)("caja: salida de dinero con rubro y sucursal (GS-
     (await dueno.query<T>(texto, parametros)).rows;
   const contar = async (texto: string, parametros: unknown[] = []) =>
     Number((await filas<{ n: string }>(texto, parametros))[0]?.n);
-  const mundo = () => crearMundoDeOperacion(entornoBase, dueno, caja, { rol: "GERENTE" });
+  const mundo = () =>
+    crearMundoDeOperacion(entornoBase, dueno, caja, {
+      rol: "GERENTE",
+      plan: ["caja", "cierre", "compras"],
+    });
   const en = (minutos = 0) => new Date(instanteLocal(1, "10:00").getTime() + minutos * 60_000);
   const ctxEn = (m: MundoDeOperacion, minutos = 5) => conAhora(m.ctx(), en(minutos));
 
@@ -530,5 +534,72 @@ describe.skipIf(base === null)("caja: salida de dinero con rubro y sucursal (GS-
         falla = "NINGUNA";
       }
     }
+  });
+
+  it("AUTORIZACIÓN (servidor): quien no tiene `rubros_de_gasto.ver` NO puede imputar aunque mande el rubroId a mano, ni cargar un gasto sin rubro; no escribe nada; lo que no lleva rubro sigue entrando", async () => {
+    const m = await mundo();
+    await abrir(m);
+    const rubro = await rubroNuevo(m);
+    // Un rol propio sin la acción de ver rubros: la autoridad es la lista de acciones del actor, a la que se le quita esa.
+    const entornoSinVer = crearEntornoDeCaja(propia.base, 4, (tx) => ({
+      ...tx,
+      autorizacion: {
+        ...tx.autorizacion,
+        delActor: async (c) => {
+          const actor = await tx.autorizacion.delActor(c);
+          return actor.acciones === undefined
+            ? actor
+            : { ...actor, acciones: actor.acciones.filter((a) => a !== "rubros_de_gasto.ver") };
+        },
+      },
+    }));
+    const sinVer = armarCaja(entornoSinVer);
+    const operador = await sumarPersona(dueno, m, "OPERADOR", true);
+    const comoOperador = conAhora(operador(), en(5));
+    const pedido = async (resto: Record<string, unknown>) => ({
+      claveDeIdempotencia: claveNueva(),
+      cajaId: m.cajaId,
+      medioDePagoId: await efectivoDe(m),
+      cuentaDeCobroId: null,
+      categoria: "GASTO_MENOR",
+      importe: pesos("10.00"),
+      motivo: "Flete",
+      tercero: { nombre: "Pérez" },
+      ...resto,
+    });
+    const antes = await foto(m);
+    for (const resto of [
+      { rubroId: rubro },
+      { rubroId: rubro, sucursalImputadaId: m.sucursal },
+      {},
+      { categoria: "RETIRO_DEL_DUENO", rubroId: rubro },
+    ]) {
+      expect(
+        await sinVer.casos.registrarSalidaDeDinero(comoOperador, await pedido(resto)),
+        JSON.stringify(resto),
+      ).toEqual(GENERICO_DE_PERMISO);
+    }
+    expect(await foto(m)).toBe(antes);
+    // Sin rubro y en una categoría que no lo lleva, no hace falta ese permiso.
+    const retiro = await sinVer.casos.registrarSalidaDeDinero(
+      comoOperador,
+      await pedido({ categoria: "RETIRO_DEL_DUENO" }),
+    );
+    expect(retiro.ok).toBe(true);
+    await entornoSinVer.cerrar();
+  });
+
+  it("AUTORIZACIÓN (servidor): con el módulo de Compras fuera del plan de la empresa no se puede imputar ni cargar un gasto (se cierra)", async () => {
+    const m = await crearMundoDeOperacion(entornoBase, dueno, caja, {
+      rol: "GERENTE",
+      plan: ["caja", "cierre"],
+    });
+    await abrir(m);
+    const rubro = await rubroNuevo(m);
+    const antes = await foto(m);
+    expect(await salida(m, { rubroId: rubro })).toMatchObject({ ok: false });
+    expect(await salida(m, { rubroId: null })).toMatchObject({ ok: false });
+    expect(await foto(m)).toBe(antes);
+    expect((await salida(m, { categoria: "RETIRO_DEL_DUENO" })).ok).toBe(true);
   });
 });
