@@ -1653,6 +1653,318 @@
       "decision": "DEC-COM-036"
     }
   },
+  "compras.cuenta.pagar_a_cuenta": {
+    "porDefecto": "Pagar a cuenta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        "nombre": "textosDeCuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-057"
+    }
+  },
+  "compras.cuenta.registrar_anticipo": {
+    "porDefecto": "Registrar anticipo",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        "nombre": "textosDeCuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-057"
+    }
+  },
+  "compras.cuenta.elegir_facturas": {
+    "porDefecto": "Elegir facturas",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        "nombre": "textosDeCuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-057"
+    }
+  },
+  "compras.cuenta.la_mas_antigua_primero": {
+    "porDefecto": "La más antigua primero",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        "nombre": "textosDeCuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-057"
+    }
+  },
+  "compras.cuenta.importe_transferido": {
+    "porDefecto": "Importe transferido",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        "nombre": "textosDeCuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-057"
+    }
+  },
+  "compras.cuenta.se_cancela_de_la_deuda": {
+    "porDefecto": "Se cancela de la deuda",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        "nombre": "textosDeCuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-057"
+    }
+  },
+  "compras.cuenta.retenciones": {
+    "porDefecto": "Retenciones",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        "nombre": "textosDeCuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-057"
+    }
+  },
+  "compras.cuenta.agregar_retencion": {
+    "porDefecto": "Agregar retención",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        "nombre": "textosDeCuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-057"
+    }
+  },
+  "compras.cuenta.tipo_de_retencion": {
+    "porDefecto": "Tipo de retención",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        "nombre": "textosDeCuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-057"
+    }
+  },
+  "compras.cuenta.referencia": {
+    "porDefecto": "Referencia",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        "nombre": "textosDeCuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-057"
+    }
+  },
+  "compras.cuenta.saldo_a_favor": {
+    "porDefecto": "Saldo a favor",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        "nombre": "textosDeCuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-057"
+    }
+  },
+  "compras.cuenta.retencion.ganancias": {
+    "porDefecto": "Ganancias",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        "nombre": "textosDeCuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-057"
+    }
+  },
+  "compras.cuenta.retencion.ingresos_brutos": {
+    "porDefecto": "Ingresos Brutos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        "nombre": "textosDeCuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-057"
+    }
+  },
+  "compras.cuenta.retencion.suss": {
+    "porDefecto": "SUSS",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        "nombre": "textosDeCuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-057"
+    }
+  },
+  "compras.cuenta.retencion.otra": {
+    "porDefecto": "Otra",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        "nombre": "textosDeCuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-057"
+    }
+  },
+  "compras.cuenta.numero_de_certificado": {
+    "porDefecto": "Número de certificado",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        "nombre": "textosDeCuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-057"
+    }
+  },
+  "compras.cuenta.fecha_del_certificado": {
+    "porDefecto": "Fecha del certificado",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        "nombre": "textosDeCuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-057"
+    }
+  },
+  "compras.cuenta.regimen": {
+    "porDefecto": "Régimen",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        "nombre": "textosDeCuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-057"
+    }
+  },
+  "compras.cuenta.base": {
+    "porDefecto": "Base",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        "nombre": "textosDeCuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-057"
+    }
+  },
+  "compras.cuenta.alicuota": {
+    "porDefecto": "Alícuota",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        "nombre": "textosDeCuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-057"
+    }
+  },
+  "compras.cuenta.faltan_datos_del_certificado": {
+    "porDefecto": "Faltan datos del certificado",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        "nombre": "textosDeCuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-057"
+    }
+  },
+  "compras.cuenta.aviso_retencion_declarada": {
+    "porDefecto": "Hay retenciones registradas: dejarlas sin efecto ante ARCA es manual",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        "nombre": "textosDeCuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-057"
+    }
+  },
+  "compras.cuenta.pendiente": {
+    "porDefecto": "Pendiente",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        "nombre": "textosDeCuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-057"
+    }
+  },
+  "compras.cuenta.pagos": {
+    "porDefecto": "Pagos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        "nombre": "textosDeCuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-057"
+    }
+  },
   "compras.rubro.titulo": {
     "porDefecto": "Rubros de gasto",
     "usos": [

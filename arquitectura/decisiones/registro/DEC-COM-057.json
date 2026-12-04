@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-057",
+  "fecha": "2026-12-04",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Textos de la cuenta del proveedor: los 30 de CP-2 más «Pendiente» y «Pagos» (32 en total); «IVA» reutiliza el texto de la factura. Los errores usan el mensaje genérico, sin textos por motivo.",
+  "que_cambia": "Qué dicen las pantallas de pagar a cuenta, anticipo, retenciones y pagos del proveedor. Revertir: quitar las claves compras.cuenta.* de textos-de-cuenta-del-proveedor.ts.",
+  "donde": "Aprobados por el dueño el 04/12/2026: los 30 textos de CP-2 (filas 2026-12-03 y 2026-12-04 de 11-especificaciones/decisiones-del-dueno-2026-11.md) y «Pendiente» y «Pagos» (respuesta literal 1 del 04/12/2026, sección «Maqueta de CP-2c, decisiones DEC-COM y briefs de lo que sigue» de 11-especificaciones/decisiones-del-dueno-2026-12.md), relayado por el orquestador"
+}
