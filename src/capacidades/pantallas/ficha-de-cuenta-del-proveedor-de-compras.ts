@@ -9,8 +9,8 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
  * quien opera no ve nada. La comprueba `test/web/ficha-de-cuenta-del-proveedor-de-compras.test.ts`. No crea acciones ni permisos. Previene: un botón o un texto que nadie aprobó, y un permiso que se mueve sin que la ficha lo note.
  *
  * DIFERENCIAS CON LA MAQUETA (`pago-a-cuenta-y-retenciones.html`; la maqueta manda: cada desvío lleva su fundamento y lo decide el dueño, DDD:294):
- *  1. «Otra» pide su descripción con el texto ya aprobado «Descripción» (`fiscal.pantalla.emitir_descripcion`): SUPUESTO a confirmar, reversible con una línea.
- *  2. Cada pago de la lista se titula con el texto del botón que lo creó («Pagar a cuenta» o «Registrar anticipo»): no hay un texto aprobado de «tipo de pago» (SUPUESTO a confirmar).
+ *  1. «Otra» pide su descripción con el texto ya aprobado «Descripción» (`fiscal.pantalla.emitir_descripcion`): SUPUESTO a confirmar, reversible con una línea (DEC-COM-058).
+ *  2. Cada pago de la lista se titula con el texto del botón que lo creó («Pagar a cuenta» o «Registrar anticipo»): no hay un texto aprobado de «tipo de pago» (SUPUESTO a confirmar, DEC-COM-058).
  *  3. El reparto del anticipo ofrece una fila por sucursal del alcance (partes iguales, el sobrante a la primera); sin sucursales, «Sin sucursal» al 100. Sin botón de agregar o quitar filas.
  *  4. La sección «Pagos» solo se dibuja si la lectura del servidor la permite: con alcance menor que todas las sucursales (DEC-COM-048) la sección queda oculta.
  *  5. Aplicar y deshacer un anticipo, completar datos de una retención y el listado de retenciones con datos incompletos son de CP-2c-2.
