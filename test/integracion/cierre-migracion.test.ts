@@ -678,7 +678,17 @@ describe.skipIf(base === null)("migración 0026: el cierre del día", () => {
           join(CARPETA_DE_MIGRACIONES, "reversiones", "0091_revertir_movimiento_de_dinero.sql"),
           "utf8",
         );
+        // El pago a cuenta (0133) apunta a la caja: se baja antes.
+        const dePagosACuenta = await readFile(
+          join(
+            CARPETA_DE_MIGRACIONES,
+            "reversiones",
+            "0133_revertir_pago_a_cuenta_y_retenciones.sql",
+          ),
+          "utf8",
+        );
         await c.query("begin");
+        await c.query(dePagosACuenta);
         await c.query(deMovimientosDeDinero);
         await c.query(deDevoluciones);
         await c.query(deCaja);
