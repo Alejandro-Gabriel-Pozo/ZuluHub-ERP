@@ -6,7 +6,7 @@ import type { AlcanceDeSucursales } from "../../../capacidades/permisos/alcance"
  * Es la regla del gasto y NO la de una factura de mercadería (que sigue por su recepción): una factura de la empresa sin recepción exige «TODAS» y eso no cambia. Puro y síncrono, sin base: el caso de uso lee
  * la imputación vigente bajo bloqueo y la pasa. Falla cerrado: una imputación sin ninguna fila con porcentaje (no debería existir: la base exige que sume 100,00) no se alcanza con una lista.
  *
- * SUPUESTO (decisión del dueño del 04/12/2026, «ver» con alcance sobre todas las sucursales del reparto): MIRAR un gasto usa esta misma regla (la conservadora); se afina si el dueño lo pide.
+ * SUPUESTO (DEC-COM-037, aceptado por el orquestador el 04/12/2026: «ver» con alcance sobre todas las sucursales del reparto): MIRAR un gasto usa esta misma regla (la conservadora); se afina si el dueño lo pide.
  */
 /** Un porcentaje en cero (`"0"`, `"0.00"`): no cuenta para el alcance (la base y el dominio no lo admiten, pero la regla no depende de eso). */
 const PORCENTAJE_EN_CERO = /^0+(?:\.0+)?$/;

@@ -1,5 +1,9 @@
 import "server-only";
-import { errorDeCodigo, type Respuesta } from "../../../src/capacidades/experiencia/respuesta";
+import {
+  errorDeCodigo,
+  type ErrorPublico,
+  type Respuesta,
+} from "../../../src/capacidades/experiencia/respuesta";
 import {
   ajustarLaImputacion,
   anularElGasto,
@@ -17,6 +21,7 @@ import {
 } from "../../../src/composicion/gastos-web";
 import type { FacturaCotizadaParaLaPantalla } from "../../../src/composicion/comprar-web";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
+import { rutaDelGasto } from "../ui/plantillas/compras/rutas-de-compras";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
 import { puedeLaAccion } from "./permisos-de-la-persona";
@@ -140,9 +145,48 @@ export function ajustarLaImputacionDelFormulario(
   return conLaEmpresa((contexto) => ajustarLaImputacion(dependencias, contexto, pedido));
 }
 
-/** «Anular» un gasto con su motivo. */
-export function anularElGastoDelFormulario(
-  pedido: unknown,
-): Promise<Respuesta<Readonly<{ anulada: true }>>> {
-  return conLaEmpresa((contexto) => anularElGasto(dependencias, contexto, pedido));
+const textoDe = (datos: FormData, nombre: string): string => {
+  const valor = datos.get(nombre);
+  return typeof valor === "string" ? valor : "";
+};
+
+/** Lo que devuelve una hoja con motivo a su pantalla (la forma que lee `useActionState`). Nunca trae un id interno de más. */
+export type ResultadoDeAnularElGasto =
+  Readonly<{ estado: "HECHO"; ruta: string }> | Readonly<{ estado: "ERROR"; error: ErrorPublico }>;
+
+/** «Anular» un gasto con el motivo del formulario; el gasto lo liga la página con `.bind` (no viaja en un campo). Repetir es seguro en el servidor (uno ya anulado no escribe). */
+export async function anularElGastoDeLaPantalla(
+  comprobanteId: string,
+  datos: FormData,
+): Promise<ResultadoDeAnularElGasto> {
+  const r = await conLaEmpresa((contexto) =>
+    anularElGasto(dependencias, contexto, { comprobanteId, motivo: textoDe(datos, "motivo") }),
+  );
+  return r.ok
+    ? { estado: "HECHO", ruta: rutaDelGasto(comprobanteId) }
+    : { estado: "ERROR", error: r.error };
+}
+
+/**
+ * Lo que necesita «Ajustar imputación»: la ficha (para ver la imputación vigente y el número del ajuste que se ve) y las sucursales para repartir. Sin permiso para ajustar la pantalla no se abre (el genérico): nace
+ * cerrada; el alcance lo vuelve a decidir la ficha (un gasto fuera del alcance de la persona sale igual que uno que no existe) y la acción.
+ */
+export async function cargarLoDeAjustarLaImputacion(
+  contexto: ContextoOperativo,
+  comprobanteId: string,
+): Promise<
+  Respuesta<
+    Readonly<{
+      ficha: FichaDeGastoParaLaPantalla;
+      sucursales: readonly Readonly<{ id: string; nombre: string }>[];
+    }>
+  >
+> {
+  if (!(await puedeLaAccion(contexto, "gastos.ajustar_imputacion"))) return NO_PERMITIDO;
+  const ficha = await fichaDelGasto(dependencias, contexto, comprobanteId, false);
+  if (!ficha.ok) return ficha;
+  return {
+    ok: true,
+    dato: { ficha: ficha.dato, sucursales: await cargarLasSucursalesDelGasto(contexto) },
+  };
 }

@@ -9,6 +9,7 @@ import { crearBaseAparte } from "./entorno";
 import { acepta, crearMundo, intentoDelDueno, sinConfirmar, type Mundo } from "./fiscal-apoyo";
 import type { BaseDePruebas } from "./global";
 import { CARPETA_DE_MIGRACIONES, baseConMigraciones } from "./marcas-apoyo";
+import { numeroUnico } from "./unicos";
 
 /**
  * Migración 0132 (Compras GS-3): el ajuste de imputación de un gasto. Contra una base real, con SQL directo del dueño (los disparadores y las restricciones valen aun para él): los porcentajes de un ajuste suman EXACTO
@@ -221,7 +222,7 @@ describe.skipIf(base === null)("0132: ajuste de imputación de gastos", () => {
         id,
         m.empresa,
         proveedor,
-        Math.floor(Math.random() * 1e8),
+        numeroUnico(),
         claveDeCompra(),
         huellaAlAzar(),
         m.persona,

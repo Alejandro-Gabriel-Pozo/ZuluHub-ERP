@@ -1593,6 +1593,66 @@
       "decision": "DEC-COM-029"
     }
   },
+  "compras.gasto.ajustar_imputacion": {
+    "porDefecto": "Ajustar imputación",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/gastos/textos-de-gastos.ts",
+        "nombre": "textosDeGastos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-036"
+    }
+  },
+  "compras.gasto.motivo_del_ajuste": {
+    "porDefecto": "Motivo del ajuste",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/gastos/textos-de-gastos.ts",
+        "nombre": "textosDeGastos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-036"
+    }
+  },
+  "compras.gasto.ajuste_no_cambia_deuda": {
+    "porDefecto": "El ajuste no cambia el cargo, el IVA ni lo que se le debe al proveedor por sucursal",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/gastos/textos-de-gastos.ts",
+        "nombre": "textosDeGastos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-035"
+    }
+  },
+  "compras.gasto.historial_de_imputacion": {
+    "porDefecto": "Historial de imputación",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/gastos/textos-de-gastos.ts",
+        "nombre": "textosDeGastos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-036"
+    }
+  },
+  "compras.gasto.imputacion_cambio": {
+    "porDefecto": "La imputación cambió mientras la mirabas; revisá la vigente",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-COM-036"
+    }
+  },
   "compras.rubro.titulo": {
     "porDefecto": "Rubros de gasto",
     "usos": [

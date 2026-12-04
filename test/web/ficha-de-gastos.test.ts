@@ -48,11 +48,26 @@ describe("ficha de las pantallas de «Gastos»", () => {
     expect(texto("compras.gasto.aviso_repetido")).toBe(
       "Ya hay un gasto del mismo proveedor por el mismo importe en los últimos 7 días",
     );
+    // GS-3: el aviso lo aprobó el dueño (DEC-COM-035) y los otros cuatro el orquestador (DEC-COM-036).
+    expect(texto("compras.gasto.ajustar_imputacion")).toBe("Ajustar imputación");
+    expect(texto("compras.gasto.motivo_del_ajuste")).toBe("Motivo del ajuste");
+    expect(texto("compras.gasto.ajuste_no_cambia_deuda")).toBe(
+      "El ajuste no cambia el cargo, el IVA ni lo que se le debe al proveedor por sucursal",
+    );
+    expect(texto("compras.gasto.historial_de_imputacion")).toBe("Historial de imputación");
+    expect(texto("compras.gasto.imputacion_cambio")).toBe(
+      "La imputación cambió mientras la mirabas; revisá la vigente",
+    );
     const propios = Object.keys(CATALOGO_DE_TEXTOS).filter((c) => c.startsWith("compras.gasto."));
     expect(propios.sort()).toEqual([
       "compras.gasto.a_pagar",
       "compras.gasto.agregar_rubro",
+      "compras.gasto.ajustar_imputacion",
+      "compras.gasto.ajuste_no_cambia_deuda",
       "compras.gasto.aviso_repetido",
+      "compras.gasto.historial_de_imputacion",
+      "compras.gasto.imputacion_cambio",
+      "compras.gasto.motivo_del_ajuste",
       "compras.gasto.nuevo",
       "compras.gasto.periodo",
       "compras.gasto.porcentaje",
@@ -62,10 +77,21 @@ describe("ficha de las pantallas de «Gastos»", () => {
       "compras.gasto.titulo_lista",
     ]);
     for (const clave of propios) {
-      const pendiente =
-        clave === "compras.gasto.agregar_rubro" || clave === "compras.gasto.suma_de_porcentajes";
+      const decision =
+        clave === "compras.gasto.agregar_rubro" || clave === "compras.gasto.suma_de_porcentajes"
+          ? "DEC-COM-029"
+          : clave === "compras.gasto.ajuste_no_cambia_deuda"
+            ? "DEC-COM-035"
+            : [
+                  "compras.gasto.ajustar_imputacion",
+                  "compras.gasto.motivo_del_ajuste",
+                  "compras.gasto.historial_de_imputacion",
+                  "compras.gasto.imputacion_cambio",
+                ].includes(clave)
+              ? "DEC-COM-036"
+              : "DEC-COM-028";
       expect(CATALOGO_DE_TEXTOS[clave as keyof typeof CATALOGO_DE_TEXTOS]).toMatchObject({
-        fuente: { decision: pendiente ? "DEC-COM-029" : "DEC-COM-028" },
+        fuente: { decision },
       });
     }
   });
@@ -75,12 +101,17 @@ describe("ficha de las pantallas de «Gastos»", () => {
       ["nuevo-gasto", { navega: RUTA_DE_NUEVO_GASTO }, "AUSENTE"],
       ["guardar-gasto", { envia: "gastos.registrar" }, "AUSENTE"],
       ["agregar-rubro", { local: expect.any(String) as string }, "AUSENTE"],
+      ["ajustar-imputacion", { navega: "/compras/gastos/[id]/ajustar" }, "AUSENTE"],
+      ["guardar-ajuste", { envia: "gastos.ajustar_imputacion" }, "AUSENTE"],
+      ["anular-gasto", { envia: "gastos.anular" }, "AUSENTE"],
     ]);
     const todas = Object.values(CATALOGO_DE_MODULOS).flatMap((m) => Object.keys(m.acciones));
     expect(todas).toContain("gastos.ver");
     expect(todas).toContain("gastos.registrar");
     expect(PERMISOS_DE_COMPRAS["gastos.ver"]).toEqual(["GERENTE", "ADMINISTRADOR"]);
     expect(PERMISOS_DE_COMPRAS["gastos.registrar"]).toEqual(["GERENTE", "ADMINISTRADOR"]);
+    expect(PERMISOS_DE_COMPRAS["gastos.ajustar_imputacion"]).toEqual(["GERENTE", "ADMINISTRADOR"]);
+    expect(PERMISOS_DE_COMPRAS["gastos.anular"]).toEqual(["GERENTE", "ADMINISTRADOR"]);
   });
 
   it("los dos estados de error son el mensaje genérico", () => {

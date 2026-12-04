@@ -4,13 +4,14 @@ import type { Respuesta } from "../../../../../src/capacidades/experiencia/respu
 import type { FacturaCotizadaParaLaPantalla } from "../../../servidor/comprar";
 import {
   ajustarLaImputacionDelFormulario,
-  anularElGastoDelFormulario,
+  anularElGastoDeLaPantalla,
   cotizarElGastoDelFormulario,
   registrarElGastoDelFormulario,
 } from "../../../servidor/gastos";
 import type {
   GastoAjustadoParaLaPantalla,
   GastoRegistradoParaLaPantalla,
+  ResultadoDeAnularElGasto,
 } from "../../../servidor/gastos";
 
 // Las acciones de servidor de «Gastos» (Compras GS-2), expuestas a Next. Finas a propósito (ADR-015, punto 2): la directiva `"use server"` tiene que ser lo primero de este archivo, así que lo que hacen vive en
@@ -36,7 +37,10 @@ export async function ajustarImputacionAccion(
 }
 
 export async function anularGastoAccion(
-  pedido: unknown,
-): Promise<Respuesta<Readonly<{ anulada: true }>>> {
-  return anularElGastoDelFormulario(pedido);
+  comprobanteId: string,
+  previo: unknown,
+  datos: FormData,
+): Promise<ResultadoDeAnularElGasto> {
+  void previo;
+  return anularElGastoDeLaPantalla(comprobanteId, datos);
 }

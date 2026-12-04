@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-037",
+  "fecha": "2026-12-04",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Para ver un gasto (lista y ficha) hace falta alcance sobre todas las sucursales de su reparto vigente, igual que para operarlo; «sin sucursal» exige alcance sobre todas.",
+  "que_cambia": "Quién ve cada gasto: un gerente de una sola sucursal ve solo los gastos que caen enteros en su sucursal. Si el dueño quiere que vea los que tocan alguna de las suyas, se afloja solo la lectura.",
+  "donde": "Supuesto conservador aceptado por el orquestador en el brief PR-GS-3 §2.3 (04/12/2026); src/modulos/compras/dominio/alcance-del-gasto.ts"
+}

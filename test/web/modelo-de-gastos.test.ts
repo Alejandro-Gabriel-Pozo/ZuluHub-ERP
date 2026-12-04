@@ -68,6 +68,27 @@ describe("el modelo de «Gastos»", () => {
       fechaDeVencimientoDePago: null,
       periodo: "2026-10-01",
       estado: "A_PAGAR",
+      motivoDeAnulacion: null,
+      ajusteVigente: 1,
+      historial: [
+        {
+          numero: 0,
+          motivo: null,
+          registradoPor: null,
+          registradoEn: null,
+          imputaciones: [{ sucursalId: CENTRO, porcentaje: "100.00" }],
+        },
+        {
+          numero: 1,
+          motivo: "El medidor es compartido",
+          registradoPor: "ana@hotel.test",
+          registradoEn: "2026-12-04T23:30:00.000Z",
+          imputaciones: [
+            { sucursalId: CENTRO, porcentaje: "50.00" },
+            { sucursalId: null, porcentaje: "50.00" },
+          ],
+        },
+      ],
       renglones: [
         { numero: 1, rubro: "Luz", alicuota: "EXENTO", netoDeLinea: "100.00", ivaDeLinea: "0.00" },
         { numero: 2, rubro: "Gas", alicuota: null, netoDeLinea: null, ivaDeLinea: null },
@@ -94,6 +115,22 @@ describe("el modelo de «Gastos»", () => {
       ["—", "25.00 %"],
       ["Sin sucursal (administración central)", "25.00 %"],
     ]);
+    // El historial: la original sin encabezado y cada ajuste con quién, cuándo y por qué.
+    expect(
+      f.historial.map((h) => [h.id, h.encabezado, h.imputaciones.map((i) => i.detalle)]),
+    ).toEqual([
+      [0, "", ["100.00 %"]],
+      [1, "ana@hotel.test · 04/12/2026 · El medidor es compartido", ["50.00 %", "50.00 %"]],
+    ]);
+    expect(f.motivoDeAnulacion).toBeNull();
+    expect(
+      armarLaFichaDelGasto(
+        { ...ficha, estado: "ANULADO", motivoDeAnulacion: "Se cargó mal" },
+        [],
+        textos,
+        textosDeNuevaCompra(),
+      ).motivoDeAnulacion,
+    ).toBe("Se cargó mal");
     expect(f.renglones[1]?.detalle).toBe("");
     expect(f.renglones[0]?.detalle).toContain("$ 100,00");
     expect(f.totalSegunFactura).toBe("$ 100,00");

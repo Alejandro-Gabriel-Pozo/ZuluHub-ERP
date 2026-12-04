@@ -19,6 +19,7 @@ describe("códigos públicos de compras", () => {
       COMPRAS_NOTA_CON_PAGO: "compras.error.nota_con_pago",
       COMPRAS_RUBRO_YA_EXISTE: "compras.rubro.ya_existe",
       COMPRAS_GASTO_IMPUTACION_INVALIDA: "compras.gasto.suma_de_porcentajes",
+      COMPRAS_GASTO_IMPUTACION_CAMBIO: "compras.gasto.imputacion_cambio",
       COMPRAS_ACCION_NO_PERMITIDA: "compras.error.sin_permiso",
     });
     const texto = (c: keyof typeof CLAVES_DE_ERRORES_DE_COMPRAS) =>
@@ -33,6 +34,9 @@ describe("códigos públicos de compras", () => {
     );
     expect(texto("COMPRAS_RUBRO_YA_EXISTE")).toBe("Ya existe un rubro con ese nombre");
     expect(texto("COMPRAS_GASTO_IMPUTACION_INVALIDA")).toBe("Los porcentajes tienen que sumar 100");
+    expect(texto("COMPRAS_GASTO_IMPUTACION_CAMBIO")).toBe(
+      "La imputación cambió mientras la mirabas; revisá la vigente",
+    );
     expect(texto("COMPRAS_PROVEEDOR_NO_ENCONTRADO")).toBe("El proveedor ya no está disponible");
     expect(texto("COMPRAS_ACCION_NO_PERMITIDA")).toBe("Esta acción no está permitida");
   });

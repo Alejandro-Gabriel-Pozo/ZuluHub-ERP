@@ -14,6 +14,9 @@ export const RUTA_DE_GASTOS = `${RUTA_DE_COMPRAS}/gastos`;
 export const RUTA_DE_NUEVO_GASTO = `${RUTA_DE_GASTOS}/nuevo`;
 export const rutaDelGasto = (comprobanteId: string): string =>
   `${RUTA_DE_GASTOS}/${encodeURIComponent(comprobanteId)}`;
+/** «Ajustar imputación» de un gasto (GS-3): el reparto por sucursal con motivo. */
+export const rutaDeAjustarLaImputacion = (comprobanteId: string): string =>
+  `${rutaDelGasto(comprobanteId)}/ajustar`;
 /** La lista de gastos; con cursor, la página que sigue (lo único que la dirección aporta). */
 export const direccionDeLaListaDeGastos = (despues: string | null): string =>
   direccionConCursor(RUTA_DE_GASTOS, despues);

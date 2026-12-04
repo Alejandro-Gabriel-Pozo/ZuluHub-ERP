@@ -2,7 +2,8 @@ import { EnlaceDeAccion } from "../../../componentes/EnlaceDeAccion";
 import { Aviso } from "../../../componentes/Aviso";
 import { Insignia } from "../../../componentes/Insignia";
 import type { TextosDeNuevaCompra } from "../nueva/textos-de-nueva-compra";
-import { RUTA_DE_GASTOS, rutaDelGasto } from "../rutas-de-compras";
+import { RUTA_DE_GASTOS, rutaDeAjustarLaImputacion, rutaDelGasto } from "../rutas-de-compras";
+import { AnularGasto, type PropsDeAnularGasto } from "./AnularGasto.cliente";
 import {
   armarLaFichaDelGasto,
   type FichaDeGastoParaLaPantalla,
@@ -20,11 +21,18 @@ export type PropsDePantallaDeFichaDeGasto = Readonly<{
   sucursales: readonly SucursalConNombre[];
   /** El gasto parecido que avisó el servidor al guardar este (mismo proveedor, mismo total, 7 días o menos): el aviso y un enlace al primero; no bloquea nada. */
   repetidoDe?: string | null;
+  /**
+   * Lo que la persona puede hacer con el gasto (GS-3): ajustar su imputación (`gastos.ajustar_imputacion`) y anularlo (`gastos.anular`). Solo ayuda para ofrecer o esconder la acción: el servidor vuelve a pedir el permiso
+   * y el alcance. Un gasto anulado no ofrece ninguna.
+   */
+  acciones?: Readonly<{ puedeAjustar: boolean; puedeAnular: boolean }>;
+  /** `anularGastoAccion` con el gasto ya ligado (`.bind`). */
+  accionDeAnular?: PropsDeAnularGasto["accion"];
 }>;
 
 /**
  * La ficha de un gasto (Compras GS-2): el proveedor, la factura, el estado, el período, los renglones por rubro y la imputación por sucursal (porcentaje y, con `costos.ver`, el importe que carga cada una); sin
- * `costos.ver` ningún importe. SOLO LECTURA: pagar y anular son de GS-3. Lo que muestra lo entrega el servidor (el reparto es el mismo del cargo del libro): la pantalla no suma ni redondea. El `h1` lo pone el armazón.
+ * `costos.ver` ningún importe. GS-3 suma «Ajustar imputación» y «Anular» (con el permiso de cada una; un gasto anulado no ofrece ninguna) y el historial de imputación (la original y cada ajuste con quién, cuándo y por qué). Lo que muestra lo entrega el servidor (el reparto es el mismo del cargo del libro): la pantalla no suma ni redondea. El `h1` lo pone el armazón.
  */
 export function PantallaDeFichaDeGasto({
   ficha,
@@ -32,6 +40,8 @@ export function PantallaDeFichaDeGasto({
   deLaFactura,
   sucursales,
   repetidoDe = null,
+  acciones = { puedeAjustar: false, puedeAnular: false },
+  accionDeAnular,
 }: PropsDePantallaDeFichaDeGasto) {
   const f = armarLaFichaDelGasto(ficha, sucursales, textos, deLaFactura);
   return (
@@ -70,6 +80,43 @@ export function PantallaDeFichaDeGasto({
           </li>
         ))}
       </ul>
+      {f.motivoDeAnulacion === null ? null : (
+        <p className={estilos["renglon"]}>
+          <span className={estilos["suave"]}>{textos.motivo}</span>
+          <span>{f.motivoDeAnulacion}</span>
+        </p>
+      )}
+      {ficha.estado === "ANULADO" ? null : (
+        <>
+          {acciones.puedeAjustar ? (
+            <EnlaceDeAccion href={rutaDeAjustarLaImputacion(ficha.comprobanteId)}>
+              {textos.ajustarImputacion}
+            </EnlaceDeAccion>
+          ) : null}
+          {acciones.puedeAnular && accionDeAnular !== undefined ? (
+            <AnularGasto accion={accionDeAnular} textos={textos} />
+          ) : null}
+        </>
+      )}
+      {f.historial.length > 1 ? (
+        <section aria-label={textos.historialDeImputacion}>
+          <p className={estilos["titulo"]}>{textos.historialDeImputacion}</p>
+          <ul className={estilos["lista"]}>
+            {f.historial.map((h) => (
+              <li key={h.id} className={estilos["tarjeta"]}>
+                {h.encabezado === "" ? null : (
+                  <span className={estilos["suave"]}>{h.encabezado}</span>
+                )}
+                {h.imputaciones.map((i) => (
+                  <span key={i.id} className={estilos["linea"]}>
+                    {i.sucursal} · {i.detalle}
+                  </span>
+                ))}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </div>
   );
 }

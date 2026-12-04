@@ -2,18 +2,20 @@ import type { ClaveAccion } from "../modulos/catalogo";
 import type { ClaveDeTexto } from "../vocabulario/catalogo";
 
 /**
- * LA FICHA DE LAS PANTALLAS DE «GASTOS» (DDD:174: toda pantalla nueva nace con ficha; Compras GS-2). Tres rutas: la lista (`/compras/gastos`, con el enlace «Nuevo gasto»), «Nuevo gasto» (`/compras/gastos/nuevo`: el
- * proveedor, el comprobante, un renglón por rubro, el reparto por sucursal y «Guardar») y la ficha de un gasto (`/compras/gastos/[id]`, solo lectura). Solo quien mira o registra gastos (`gastos.ver` y `gastos.registrar`:
- * gerente y administrador). La comprueba `test/web/ficha-de-gastos.test.ts` contra el catálogo de textos, el de permisos y la tabla del menú. No crea acciones ni permisos.
+ * LA FICHA DE LAS PANTALLAS DE «GASTOS» (DDD:174: toda pantalla nueva nace con ficha; Compras GS-2 y GS-3). Cuatro rutas: la lista (`/compras/gastos`, con el enlace «Nuevo gasto»), «Nuevo gasto» (`/compras/gastos/nuevo`: el
+ * proveedor, el comprobante, un renglón por rubro, el reparto por sucursal y «Guardar»), la ficha de un gasto (`/compras/gastos/[id]`: «Ajustar imputación», «Anular» y el historial de imputación) y «Ajustar imputación»
+ * (`/compras/gastos/[id]/ajustar`: el reparto nuevo, el motivo y el aviso de que no cambia el cargo, el IVA ni la deuda por sucursal). Solo quien mira, registra, ajusta o anula gastos (`gastos.ver`, `gastos.registrar`,
+ * `gastos.ajustar_imputacion` y `gastos.anular`: gerente y administrador). La comprueba `test/web/ficha-de-gastos.test.ts` contra el catálogo de textos, el de permisos y la tabla del menú. No crea acciones ni permisos.
  * Previene: un botón o un texto que nadie aprobó, y una ruta o una fila de menú que se mueve sin que la ficha lo note.
  *
  * SIN MAQUETA (el diseño de Gastos y compra de servicios no trae una): la pantalla reutiliza lo ya aprobado y suma solo el inventario de textos §6 del diseño (DEC-COM-028):
  *  1. El comprobante es el bloque de la factura de «Nueva compra»: sus campos y textos son los mismos (cada dato registrado con el gasto como consumidor nuevo).
  *  2. El reparto es una fila por sucursal (rotulada con su nombre) más «Sin sucursal (administración central)», cada una con «Porcentaje»: no hay botón de agregar sucursal; que los porcentajes sumen 100 lo decide
  *     el servidor, y si no, el motivo es «Los porcentajes tienen que sumar 100» (aceptado por el orquestador, DEC-COM-029, igual que «Agregar rubro»). Todo otro error sale con el genérico.
- *  3. El estado es «A pagar» o «Anulado» (el de Caja, ya aprobado). Pagar, «Pagar ahora» y anular son de GS-3: esta pantalla no los trae.
+ *  3. El estado es «A pagar» o «Anulado» (el de Caja, ya aprobado). «Anular» (con el motivo de siempre) y «Ajustar imputación» son de GS-3 y se ofrecen solo con su permiso y con el gasto sin anular; pagar y «Pagar ahora» no están acá.
  *  4. El aviso de un gasto parecido (mismo proveedor, mismo total, 7 días o menos) no bloquea: aparece en la ficha del gasto recién guardado, con un enlace al primero.
- *  5. Sin `costos.ver` ningún importe llega a la pantalla; sin permiso o con alcance acotado a una sola sucursal (hasta GS-3) todo sale con el genérico.
+ *  5. Sin `costos.ver` ningún importe llega a la pantalla; sin permiso o con un gasto fuera del alcance de la persona (todas las sucursales de su reparto vigente; «sin sucursal» exige TODAS; DEC-COM-037) todo sale con el genérico.
+ *  6. El historial de imputación muestra la original y cada ajuste (quién, cuándo y por qué) y solo aparece si hubo algún ajuste.
  */
 
 type FuenteDeTexto = Readonly<{ decidio: string; donde: string }>;
@@ -57,26 +59,41 @@ const YA_EXISTENTE: FuenteDeTexto = {
   donde:
     "Pedernal-docs, catálogo de textos aprobados (`caja.campo.sucursal`, `caja.estado.anulado` y `caja.accion.guardar`/`catalogo.accion.guardar` en los catálogos de Caja y Catálogo; `compras.factura.*` y `compras.compra.proveedor` de la maqueta `compra.html`; `compras.error.sin_permiso`, DEC-0937)",
 };
+const DEL_AJUSTE: FuenteDeTexto = {
+  decidio:
+    "el dueño (04/12/2026, «Sí al OK de GS-3»: el aviso, el permiso y las etiquetas) y el orquestador por la delegación del 15/11/2026 (fila 173) para los otros cuatro textos",
+  donde:
+    "Pedernal-docs brief PR-GS-3-ajuste-de-imputacion-anulacion-y-alcance.md §2.4 y TEXTOS; decisiones-del-dueno-2026-11.md fila 173; arquitectura/decisiones/registro/DEC-COM-035.json y DEC-COM-036.json",
+};
 const USO = "apps/web/ui/plantillas/compras/gastos/";
 
 export const FICHA_DE_GASTOS = {
   archivos: [
+    "apps/web/app/s/app/(operacion)/compras/gastos/[id]/ajustar/page.tsx",
     "apps/web/app/s/app/(operacion)/compras/gastos/[id]/page.tsx",
     "apps/web/app/s/app/(operacion)/compras/gastos/nuevo/page.tsx",
     "apps/web/app/s/app/(operacion)/compras/gastos/page.tsx",
     "apps/web/app/s/app/acciones-de-gastos.ts",
     "apps/web/servidor/gastos.ts",
+    "apps/web/ui/plantillas/compras/gastos/AnularGasto.cliente.tsx",
     "apps/web/ui/plantillas/compras/gastos/BloqueDeGasto.cliente.tsx",
+    "apps/web/ui/plantillas/compras/gastos/PantallaDeAjustarImputacion.cliente.tsx",
     "apps/web/ui/plantillas/compras/gastos/PantallaDeFichaDeGasto.tsx",
     "apps/web/ui/plantillas/compras/gastos/PantallaDeListaDeGastos.tsx",
     "apps/web/ui/plantillas/compras/gastos/PantallaDeNuevoGasto.cliente.tsx",
+    "apps/web/ui/plantillas/compras/gastos/modelo-de-ajuste.ts",
     "apps/web/ui/plantillas/compras/gastos/modelo-de-gastos.ts",
     "apps/web/ui/plantillas/compras/gastos/modelo-de-nuevo-gasto.ts",
     "apps/web/ui/plantillas/compras/gastos/textos-de-gastos.ts",
     "src/composicion/entradas-de-gastos.ts",
     "src/composicion/gastos-web.ts",
   ],
-  rutas: ["/compras/gastos", "/compras/gastos/nuevo", "/compras/gastos/[id]"],
+  rutas: [
+    "/compras/gastos",
+    "/compras/gastos/nuevo",
+    "/compras/gastos/[id]",
+    "/compras/gastos/[id]/ajustar",
+  ],
   titulo: "compras.gasto.titulo_lista",
   acceso: "gastos.ver",
   botones: [
@@ -96,6 +113,24 @@ export const FICHA_DE_GASTOS = {
       id: "agregar-rubro",
       texto: "compras.gasto.agregar_rubro",
       hace: { local: "suma otro renglón por rubro al gasto que se está cargando" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "ajustar-imputacion",
+      texto: "compras.gasto.ajustar_imputacion",
+      hace: { navega: "/compras/gastos/[id]/ajustar" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "guardar-ajuste",
+      texto: "catalogo.accion.guardar",
+      hace: { envia: "gastos.ajustar_imputacion" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "anular-gasto",
+      texto: "ventas.ticket.anular",
+      hace: { envia: "gastos.anular" },
       sinPermiso: "AUSENTE",
     },
   ],
@@ -149,6 +184,48 @@ export const FICHA_DE_GASTOS = {
     "compras.gasto.suma_de_porcentajes": {
       usos: ["el alta de un gasto cuya imputación no suma 100 (`IMPUTACION_INVALIDA`)"],
       fuente: PENDIENTE_DEL_ORQUESTADOR,
+    },
+    "compras.gasto.ajustar_imputacion": {
+      usos: [`${USO}textos-de-gastos.ts`, "enlace de la ficha y título de la pantalla del ajuste"],
+      fuente: DEL_AJUSTE,
+    },
+    "compras.gasto.motivo_del_ajuste": {
+      usos: [`${USO}textos-de-gastos.ts`, "campo obligatorio del ajuste"],
+      fuente: DEL_AJUSTE,
+    },
+    "compras.gasto.ajuste_no_cambia_deuda": {
+      usos: [`${USO}textos-de-gastos.ts`, "aviso de la pantalla del ajuste"],
+      fuente: DEL_AJUSTE,
+    },
+    "compras.gasto.historial_de_imputacion": {
+      usos: [
+        `${USO}textos-de-gastos.ts`,
+        "sección de la ficha con la imputación original y cada ajuste",
+      ],
+      fuente: DEL_AJUSTE,
+    },
+    "compras.gasto.imputacion_cambio": {
+      usos: ["el ajuste cuya imputación cambió mientras se la miraba (`IMPUTACION_CAMBIO`)"],
+      fuente: DEL_AJUSTE,
+    },
+    "ventas.ticket.anular": {
+      usos: [`${USO}textos-de-gastos.ts`, "botón y confirmación de anular un gasto"],
+      fuente: YA_EXISTENTE,
+    },
+    "ventas.ticket.motivo": {
+      usos: [
+        `${USO}textos-de-gastos.ts`,
+        "campo del motivo de anular y rótulo del motivo de un gasto anulado",
+      ],
+      fuente: YA_EXISTENTE,
+    },
+    "catalogo.accion.cancelar": {
+      usos: [`${USO}textos-de-gastos.ts`, "«Cancelar» de la hoja de anular"],
+      fuente: YA_EXISTENTE,
+    },
+    "vidriera.producto.cerrar": {
+      usos: [`${USO}textos-de-gastos.ts`, "«Cerrar» de la hoja de anular"],
+      fuente: YA_EXISTENTE,
     },
     "caja.campo.sucursal": {
       usos: [`${USO}textos-de-gastos.ts`, "rótulo de sucursal"],
