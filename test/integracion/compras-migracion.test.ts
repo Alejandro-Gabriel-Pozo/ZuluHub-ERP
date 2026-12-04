@@ -556,6 +556,11 @@ describe.skipIf(base === null)("0037 compras: la migración contra una base real
       join(
         CARPETA_DE_MIGRACIONES,
         "reversiones",
+        "0133_revertir_pago_a_cuenta_y_retenciones.sql",
+      ),
+      join(
+        CARPETA_DE_MIGRACIONES,
+        "reversiones",
         "0132_revertir_ajuste_de_imputacion_de_gastos.sql",
       ),
       join(CARPETA_DE_MIGRACIONES, "reversiones", "0130_revertir_gastos_permisos_de_escritura.sql"),

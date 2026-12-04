@@ -38,7 +38,9 @@ export type CodigoDelLibroDeProveedores =
   | "ASIENTO_DEL_PAGO_NO_ENCONTRADO"
   | "ASIENTO_DE_LA_NOTA_NO_ENCONTRADO"
   | "CLAVE_REUTILIZADA"
-  | "SIN_PERMISO";
+  | "SIN_PERMISO"
+  | "IMPUTACIONES_EXCEDEN_LO_CANCELADO"
+  | "ANTICIPO_APLICADO";
 
 /**
  * El puerto del libro de saldos que declara compras y IMPLEMENTA la composición con `saldos_de_partes` (L1: compras no importa el libro). Corre en la transacción de la factura y NO autoriza
@@ -121,6 +123,78 @@ export type LibroDeProveedores = Readonly<{
   ): Promise<
     Resultado<Readonly<{ asientoId: string; yaExistia: boolean }>, CodigoDelLibroDeProveedores>
   >;
+  /**
+   * Los cargos de comprobantes (facturas, gastos y notas de débito) del proveedor con algo pendiente, en el orden de «lo más antiguo» (vencimiento, antigüedad, id). Es una LECTURA sin bloqueo: sirve para saber QUÉ comprobantes
+   * bloquear antes de escribir (el pago a cuenta los bloquea por id ascendente); lo pendiente que cuenta se vuelve a leer bajo bloqueo dentro de `registrarPagoACuenta`.
+   */
+  cargosAbiertosDelProveedor(
+    tx: TxDeCompras,
+    contexto: ContextoOperativo,
+    entrada: Readonly<{ proveedorId: string }>,
+  ): Promise<
+    Resultado<
+      readonly Readonly<{ comprobanteId: string; pendiente: string }>[],
+      CodigoDelLibroDeProveedores
+    >
+  >;
+  /**
+   * El pago a cuenta o el anticipo (CP-2a): deja los asientos del pago (ver `pago-a-cuenta.ts`) a nombre del proveedor y los imputa contra los cargos de las facturas, hasta lo pendiente de cada una LEÍDO BAJO BLOQUEO (el tope lo
+   * impone la base): `imputaciones` son las facturas pedidas con su importe; `null` es «lo más antiguo» y lo calcula el servidor entre `comprobantesBloqueados` (los que el caso de uso ya bloqueó). Lo que no se imputa queda como
+   * saldo a favor. Un anticipo no imputa a nada. Las claves salen del pago: repetir devuelve lo hecho. Falla cerrado sin cargo (`ASIENTO_DE_LA_FACTURA_NO_ENCONTRADO`) o si se pide imputar más de lo cancelado.
+   */
+  registrarPagoACuenta(
+    tx: TxDeCompras,
+    contexto: ContextoOperativo,
+    entrada: Readonly<{
+      pagoId: string;
+      proveedorId: string;
+      tipo: "PAGO" | "ANTICIPO";
+      /** Texto decimal en pesos: lo transferido (la suma de los medios). */
+      transferido: string;
+      /** Los importes de las retenciones, en el orden de su número (1, 2, 3…). */
+      retenciones: readonly string[];
+      imputaciones: readonly Readonly<{ comprobanteId: string; importe: string }>[] | null;
+      comprobantesBloqueados: readonly string[];
+      /** Las sucursales de un anticipo (D3): sin ninguna, «sin sucursal». */
+      sucursalIds: readonly string[];
+      hechoEn: Date;
+    }>,
+  ): Promise<
+    Resultado<
+      Readonly<{
+        imputado: readonly Readonly<{ comprobanteId: string; importe: string }>[];
+        excedente: string;
+      }>,
+      CodigoDelLibroDeProveedores
+    >
+  >;
+  /**
+   * El espejo de todos los asientos de un pago a cuenta (el pago, su excedente y cada retención), con lo que habían imputado al pagar deshecho. Un asiento con una aplicación posterior (un saldo a favor ya aplicado a otra
+   * factura) frena con `ANTICIPO_APLICADO`: primero se deshace esa aplicación. Sin los asientos falla cerrado (`ASIENTO_DEL_PAGO_NO_ENCONTRADO`).
+   */
+  anularPagoACuenta(
+    tx: TxDeCompras,
+    contexto: ContextoOperativo,
+    entrada: Readonly<{ pagoId: string; retenciones: readonly number[] }>,
+  ): Promise<Resultado<null, CodigoDelLibroDeProveedores>>;
+  /** Los centros de costo (sucursales; `null` = «sin sucursal») de los asientos de un pago a cuenta: de ellos sale el alcance que hace falta para operarlo. */
+  centrosDeCostoDelPagoACuenta(
+    tx: TxDeCompras,
+    contexto: ContextoOperativo,
+    entrada: Readonly<{ pagoId: string; retenciones: readonly number[] }>,
+  ): Promise<Resultado<readonly (string | null)[], CodigoDelLibroDeProveedores>>;
+  /** Los pagos a cuenta VIGENTES (con algo imputado) contra el cargo del comprobante: lo que impide pagarlo por el atajo de la factura completa o anularlo. Vacío si ninguno. */
+  pagosACuentaImputadosAlComprobante(
+    tx: TxDeCompras,
+    contexto: ContextoOperativo,
+    entrada: Readonly<{ comprobanteId: string }>,
+  ): Promise<Resultado<readonly string[], CodigoDelLibroDeProveedores>>;
+  /** Los comprobantes contra los que el pago a cuenta imputó lo que pagó (por id ascendente): para bloquearlos antes de anularlo. */
+  comprobantesImputadosPorElPagoACuenta(
+    tx: TxDeCompras,
+    contexto: ContextoOperativo,
+    entrada: Readonly<{ pagoId: string; retenciones: readonly number[] }>,
+  ): Promise<Resultado<readonly string[], CodigoDelLibroDeProveedores>>;
   /** El espejo del asiento del pago (deshace su imputación): sin asiento (un pago anterior al libro) falla cerrado (`ASIENTO_DEL_PAGO_NO_ENCONTRADO`). */
   anularPago(
     tx: TxDeCompras,

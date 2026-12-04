@@ -4,6 +4,11 @@ import { armarCorregirLoRecibido } from "./corregir-lo-recibido";
 import { armarTomarElCosto } from "./tomar-el-costo";
 import { armarExportarCompras } from "./exportar-compras";
 import { armarAnularPago, armarDeclararPago } from "./pagos";
+import {
+  armarAnularPagoACuenta,
+  armarDeclararPagoACuenta,
+  armarRegistrarAnticipoAProveedor,
+} from "./pago-a-cuenta";
 import { armarConfigurarCompras } from "./configuracion";
 import { armarRegistrarGasto } from "./registrar-gasto";
 import { armarCrearRubroDeGasto, armarDesactivarRubroDeGasto } from "./rubros-de-gasto";
@@ -76,6 +81,9 @@ export function crearCasosDeUsoDeCompras(dependencias: DependenciasDeCompras) {
     configurarCompras: armarConfigurarCompras(dependencias),
     declararPago: armarDeclararPago(dependencias),
     anularPago: armarAnularPago(dependencias),
+    declararPagoACuenta: armarDeclararPagoACuenta(dependencias),
+    registrarAnticipoAProveedor: armarRegistrarAnticipoAProveedor(dependencias),
+    anularPagoACuenta: armarAnularPagoACuenta(dependencias),
     corregirCompra: armarCorregirCompra(dependencias),
     corregirLoRecibido: armarCorregirLoRecibido(dependencias),
     tomarElCosto: armarTomarElCosto(dependencias),

@@ -79,6 +79,17 @@ export function armarAnularCompra(dependencias: DependenciasDeCompras) {
               const vigente = await tx.pagosDeProveedor.vigenteDe(empresaId, bloqueadoPorElPago.id);
               if (vigente !== null)
                 return err({ error: "COMPROBANTE_YA_PAGADO", pagoId: vigente.id });
+              // Un pago a cuenta con algo imputado a esta factura tampoco deja anularla (la base no deja anular un cargo con imputaciones): primero se anula ese pago.
+              const aCuenta =
+                await dependencias.libroDeProveedores.pagosACuentaImputadosAlComprobante(
+                  tx,
+                  contexto,
+                  { comprobanteId: bloqueadoPorElPago.id },
+                );
+              if (!aCuenta.ok) return err(aCuenta.error);
+              if (aCuenta.valor[0] !== undefined) {
+                return err({ error: "COMPROBANTE_CON_PAGOS", pagoId: aCuenta.valor[0] });
+              }
             }
           }
 
