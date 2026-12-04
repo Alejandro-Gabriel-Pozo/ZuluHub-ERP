@@ -4,10 +4,13 @@ import {
   anularUnPagoACuenta,
   anularUnaRetencion,
   cargarLaCuentaDelProveedor,
+  completarLosDatosDeUnaRetencion,
   pagarACuenta,
   registrarUnAnticipo,
+  retencionesConDatosIncompletos,
   type DependenciasDeCuentaDelProveedorWeb,
   type LoDeLaCuentaParaLaPantalla,
+  type RetencionesIncompletasParaLaPantalla,
 } from "../../../src/composicion/cuenta-del-proveedor-web";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import type { ResultadoDeCuenta } from "../ui/plantillas/compras/cuenta/resultado-de-cuenta";
@@ -30,9 +33,14 @@ const dependencias: DependenciasDeCuentaDelProveedorWeb = {
 };
 
 /** La clave de UN intento: la fija la página o la hoja al abrirse. Previene: que un doble toque o un reintento por red cortada paguen dos veces. */
+/** El día de hoy en Argentina (`AAAA-MM-DD`), con el reloj del servidor: el tope de la fecha del certificado. `null` si no se pudo leer. */
+export function hoyDeLaCuenta(): string | null {
+  return hoyParaElPago(new Date());
+}
+
 export const nuevaClaveDeCuenta = (): string => crypto.randomUUID();
 
-export type { LoDeLaCuentaParaLaPantalla };
+export type { LoDeLaCuentaParaLaPantalla, RetencionesIncompletasParaLaPantalla };
 
 export function cargarLaCuenta(
   contexto: ContextoOperativo,
@@ -240,6 +248,63 @@ export async function anularLaRetencionDelPago(
         clave,
         retencionId,
         motivo: textoDe(datos, "motivo"),
+      }),
+    ),
+    ruta,
+  );
+}
+
+const unSoloTexto = (valor: string | string[] | undefined): string | undefined =>
+  typeof valor === "string" && valor !== "" ? valor : undefined;
+
+/**
+ * El listado de retenciones con datos incompletos: de la dirección solo salen el período (`desde`, `hasta`) y el cursor (`despues`), que la frontera valida; la empresa y quién mira salen de la sesión. Con alcance menor que todas las
+ * sucursales o sin permiso, el genérico (nunca una lista que parezca completa). Leer NO escribe.
+ */
+export function cargarLasRetencionesIncompletas(
+  contexto: ContextoOperativo,
+  parametros: Readonly<Record<string, string | string[] | undefined>>,
+): Promise<Respuesta<RetencionesIncompletasParaLaPantalla>> {
+  const desde = unSoloTexto(parametros["desde"]);
+  const hasta = unSoloTexto(parametros["hasta"]);
+  const despuesDe = unSoloTexto(parametros["despues"]);
+  return retencionesConDatosIncompletos(dependencias, contexto, {
+    ...(desde === undefined ? {} : { desde }),
+    ...(hasta === undefined ? {} : { hasta }),
+    ...(despuesDe === undefined ? {} : { despuesDe }),
+  });
+}
+
+/** Lo que se informó al completar: lo vacío no viaja (no es «borrar»); el motivo solo si se pisa algo ya informado. */
+const CAMPOS_AL_COMPLETAR = [
+  ["numeroDeCertificado", "numero"],
+  ["fechaDelCertificado", "fecha"],
+  ["regimen", "regimen"],
+  ["base", "base"],
+  ["alicuota", "alicuota"],
+  ["referencia", "referencia"],
+  ["motivo", "motivo"],
+] as const;
+
+export async function completarLosDatosDeLaRetencion(
+  retencionId: string,
+  versionVista: number,
+  clave: string,
+  ruta: string,
+  datos: FormData,
+): Promise<ResultadoDeCuenta> {
+  const informados = Object.fromEntries(
+    CAMPOS_AL_COMPLETAR.map(
+      ([campo, nombre]) => [campo, textoDe(datos, nombre).trim()] as const,
+    ).filter(([, valor]) => valor !== ""),
+  );
+  return terminar(
+    await conLaEmpresa((contexto) =>
+      completarLosDatosDeUnaRetencion(dependencias, contexto, {
+        clave,
+        retencionId,
+        versionVista,
+        ...informados,
       }),
     ),
     ruta,

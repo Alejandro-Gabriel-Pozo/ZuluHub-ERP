@@ -166,3 +166,58 @@ export function entradaDeProveedorDeLaCuenta(
 ): Resultado<EntradaWebDeProveedor, ErrorDeEntrada> {
   return leer(FORMA_DE_PROVEEDOR, crudo);
 }
+
+/**
+ * «Completar datos» de una retención (CP-2c-2): la clave de la hoja abierta, la retención y la VERSIÓN de los datos que vio quien completa (si otra persona completó antes, el servidor lo rechaza). Solo viajan los datos que se
+ * informaron (lo vacío no es «borrar»: no se manda); el motivo solo si se pisa un dato ya informado. Lista de permitidos: ni el tipo ni el importe de la retención son campos.
+ */
+export type EntradaWebDeCompletarDatos = Readonly<{
+  clave: string;
+  retencionId: string;
+  versionVista: number;
+  numeroDeCertificado?: string;
+  fechaDelCertificado?: string;
+  regimen?: string;
+  base?: string;
+  alicuota?: string;
+  referencia?: string;
+  motivo?: string;
+}>;
+const FORMA_DE_COMPLETAR = z.strictObject({
+  clave: identificador,
+  retencionId: identificador,
+  versionVista: z.number().int().min(0).max(1_000_000),
+  numeroDeCertificado: texto.nullish(),
+  fechaDelCertificado: texto.nullish(),
+  regimen: texto.nullish(),
+  base: texto.nullish(),
+  alicuota: texto.nullish(),
+  referencia: texto.nullish(),
+  motivo: texto.nullish(),
+});
+export function entradaDeCompletarDatos(
+  crudo: unknown,
+): Resultado<EntradaWebDeCompletarDatos, ErrorDeEntrada> {
+  const leida = leer(FORMA_DE_COMPLETAR, crudo);
+  if (!leida.ok) return leida;
+  return { ok: true, valor: sinVacios(leida.valor) as EntradaWebDeCompletarDatos };
+}
+
+/** El listado de retenciones con datos incompletos: el período (fechas civiles, sin ninguna es el mes en curso) y el cursor de la página siguiente; nada más. */
+export type EntradaWebDeRetencionesIncompletas = Readonly<{
+  desde?: string;
+  hasta?: string;
+  despuesDe?: string;
+}>;
+const FORMA_DE_INCOMPLETAS = z.strictObject({
+  desde: texto.nullish(),
+  hasta: texto.nullish(),
+  despuesDe: texto.nullish(),
+});
+export function entradaDeRetencionesIncompletas(
+  crudo: unknown,
+): Resultado<EntradaWebDeRetencionesIncompletas, ErrorDeEntrada> {
+  const leida = leer(FORMA_DE_INCOMPLETAS, crudo);
+  if (!leida.ok) return leida;
+  return { ok: true, valor: sinVacios(leida.valor) as EntradaWebDeRetencionesIncompletas };
+}

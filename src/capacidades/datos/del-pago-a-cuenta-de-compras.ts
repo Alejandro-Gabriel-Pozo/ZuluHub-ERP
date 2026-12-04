@@ -9,6 +9,10 @@ import type { Proposito } from "./tipos-de-datos";
 export const PANEL_DE_CUENTA = "apps/web/ui/plantillas/compras/cuenta/PanelDeCuenta.cliente.tsx";
 export const FILA_DE_RETENCION =
   "apps/web/ui/plantillas/compras/cuenta/FilaDeRetencionDelPanel.cliente.tsx";
+export const HOJA_DE_COMPLETAR_DATOS =
+  "apps/web/ui/plantillas/compras/cuenta/HojaDeCompletarDatos.cliente.tsx";
+export const FILTROS_DE_RETENCIONES =
+  "apps/web/ui/plantillas/compras/cuenta/FormularioDeFiltrosDeRetenciones.cliente.tsx";
 export const HOJA_DE_ANULAR_EN_LA_CUENTA =
   "apps/web/ui/plantillas/compras/cuenta/HojaDeAnularEnLaCuenta.cliente.tsx";
 /** Pagar a cuenta, registrar un anticipo y declarar retenciones piden el mismo permiso que pagar una factura. */

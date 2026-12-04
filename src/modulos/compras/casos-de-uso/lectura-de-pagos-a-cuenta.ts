@@ -178,6 +178,8 @@ export type RetencionIncompletaDeLista = Readonly<{
   tipo: TipoDeRetencion;
   descripcion: string | null;
   importe: string;
+  /** La versión de los datos vigentes (0 = los de la fila original): es lo que manda quien completa. */
+  versionDeLosDatos: number;
   /** Los datos vigentes: `null` es «falta». La referencia no cuenta para estar completa. */
   datos: DatosDelCertificado;
 }>;
@@ -257,6 +259,7 @@ export function retencionesConDatosIncompletosDentro(
         tipo: f.tipo,
         descripcion: f.descripcion,
         importe: f.importe,
+        versionDeLosDatos: f.versionDeLosDatos,
         datos: f.datos,
       })),
       siguiente:

@@ -5,8 +5,10 @@ import {
   entradaDeAnticipo,
   entradaDeAnularPagoACuenta,
   entradaDeAnularRetencion,
+  entradaDeCompletarDatos,
   entradaDePagoACuenta,
   entradaDeProveedorDeLaCuenta,
+  entradaDeRetencionesIncompletas,
 } from "./entradas-de-cuenta-del-proveedor";
 import { accionDeCompras } from "./errores-de-compras";
 import type { Web } from "./web";
@@ -27,10 +29,11 @@ export type DependenciasDeCuentaDelProveedorWeb = Readonly<{
     | "registrarAnticipoAProveedor"
     | "anularPagoACuenta"
     | "anularRetencionDePago"
+    | "completarDatosDeRetencion"
   >;
   consultas: () => Pick<
     ReturnType<Web["consultasDeCompras"]>,
-    "pagosDeUnProveedor" | "facturasAbiertasDelProveedor"
+    "pagosDeUnProveedor" | "facturasAbiertasDelProveedor" | "retencionesConDatosIncompletos"
   >;
   respuesta: DependenciasDeRespuesta;
 }>;
@@ -138,5 +141,54 @@ export function cargarLaCuentaDelProveedor(
       return { ok: true as const, valor: { pagos: pagos.valor, facturas: facturas.valor } };
     },
     (s) => s as LoDeLaCuentaParaLaPantalla,
+  );
+}
+
+export type CompletarDatosParaLaPantalla = Readonly<{
+  /** `true`: era el mismo pedido de un envío anterior (doble toque, reintento). */
+  yaExistia: boolean;
+}>;
+
+/**
+ * «Completar datos» de una retención: agrega una versión de datos (nunca cambia tipo ni importe). Con la versión que vio quien completa: si otra persona completó antes, el servidor rechaza (el genérico) y la pantalla recarga
+ * lo vigente. El motivo solo se pide si se pisa un dato ya informado. Repetido es éxito (`yaExistia`).
+ */
+export function completarLosDatosDeUnaRetencion(
+  d: DependenciasDeCuentaDelProveedorWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<CompletarDatosParaLaPantalla>> {
+  return accionDeCompras(
+    d.respuesta,
+    crudo,
+    entradaDeCompletarDatos,
+    (entrada) => d.casosDeUso().completarDatosDeRetencion(contexto, entrada),
+    (s) => ({ yaExistia: s.yaExistia }),
+  );
+}
+
+type Retenciones = Awaited<
+  ReturnType<
+    ReturnType<DependenciasDeCuentaDelProveedorWeb["consultas"]>["retencionesConDatosIncompletos"]
+  >
+>;
+export type RetencionesIncompletasParaLaPantalla = Retenciones extends infer R
+  ? R extends Readonly<{ ok: true; valor: infer V }>
+    ? V
+    : never
+  : never;
+
+/** El listado de retenciones con datos incompletos de un período, para la pantalla. Una lectura: no escribe. Con alcance menor que TODAS o sin permiso, el genérico. */
+export function retencionesConDatosIncompletos(
+  d: DependenciasDeCuentaDelProveedorWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<RetencionesIncompletasParaLaPantalla>> {
+  return accionDeCompras(
+    d.respuesta,
+    crudo,
+    entradaDeRetencionesIncompletas,
+    (entrada) => d.consultas().retencionesConDatosIncompletos(contexto, entrada),
+    (s) => s as RetencionesIncompletasParaLaPantalla,
   );
 }
