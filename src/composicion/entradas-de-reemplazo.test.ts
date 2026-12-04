@@ -59,6 +59,7 @@ describe("entradaDeReemplazarFactura", () => {
           numero: 1234,
           fecha: "2026-11-20",
           vencimientoDePago: null,
+          periodo: null,
           lineas: [
             { productoId: PRODUCTO, cantidadFacturada: "2", precioNeto: "1000.00", alicuota: "21" },
           ],
@@ -69,6 +70,16 @@ describe("entradaDeReemplazarFactura", () => {
         },
       },
     });
+  });
+
+  it("el período (PERIODO-1) llega a la factura nueva del reemplazo y del cambio de comprobante, como texto «AAAA-MM»; en blanco es «no hay»", () => {
+    const r = entradaDeReemplazarFactura(reemplazar({}, { periodo: "2026-12" }));
+    expect(r.ok && r.valor.factura.periodo).toBe("2026-12");
+    const c = entradaDeCambiarElComprobante(cambiar({}, { periodo: "2026-12" }));
+    expect(c.ok && c.valor.factura.periodo).toBe("2026-12");
+    const blanco = entradaDeReemplazarFactura(reemplazar({}, { periodo: "  " }));
+    expect(blanco.ok && blanco.valor.factura.periodo).toBeNull();
+    expect(entradaDeCambiarElComprobante(cambiar({}, { periodo: 5 })).ok).toBe(false);
   });
 
   it("un vencimiento y percepciones en blanco son «no hay»; con valor pasan tal cual como texto", () => {
@@ -130,6 +141,7 @@ describe("entradaDeCambiarElComprobante", () => {
           numero: 1234,
           fecha: "2026-11-20",
           vencimientoDePago: null,
+          periodo: null,
           lineas: [{ renglon: 1, cantidadFacturada: "2", precioNeto: "1000.00", alicuota: "21" }],
           percepciones: null,
           totalSegunFactura: "2420.00",

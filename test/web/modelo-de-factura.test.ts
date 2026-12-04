@@ -77,11 +77,20 @@ describe("la factura que sale", () => {
       numero: "1187",
       fecha: "2026-11-20",
       vencimientoDePago: null,
+      periodo: null,
       lineas: [{ renglon: 1, cantidadFacturada: "2000", precioNeto: "1.5", alicuota: "21" }],
       percepciones: null,
       totalSegunFactura: "3630.00",
       cuitDelProveedor: null,
     });
+  });
+
+  it("el período sale como el mes (AAAA-MM); vacío es null (el mes de la fecha); no es obligatorio", () => {
+    const con = (periodo: string) =>
+      facturaParaElServidor(factura({ periodo }), [renglon()], SIN_COTIZAR, false);
+    expect(con("2026-12-01")).toMatchObject({ periodo: "2026-12" });
+    expect(con("2026-09-17")).toMatchObject({ periodo: "2026-09" });
+    expect(con("")).toMatchObject({ periodo: null });
   });
 
   it("lo que la persona escribe pisa lo precargado; una B o C no manda alícuota", () => {

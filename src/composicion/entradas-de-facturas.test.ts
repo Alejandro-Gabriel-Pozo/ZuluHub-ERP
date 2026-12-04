@@ -44,6 +44,7 @@ describe("entradaDeRegistrarFactura: lista de permitidos, sin sucursal", () => {
           numero: 1234,
           fecha: "2026-11-20",
           vencimientoDePago: null,
+          periodo: null,
           lineas: [
             { productoId: ID, cantidadFacturada: "2000", precioNeto: "1.5", alicuota: "21" },
           ],
@@ -54,6 +55,16 @@ describe("entradaDeRegistrarFactura: lista de permitidos, sin sucursal", () => {
         },
       },
     });
+  });
+
+  it("el período (PERIODO-1) pasa tal cual como texto «AAAA-MM»; en blanco, null o ausente es «no hay»; lo que no es un texto se rechaza", () => {
+    const r = entradaDeRegistrarFactura(registrar({}, { periodo: "2026-12" }));
+    expect(r.ok && r.valor.factura.periodo).toBe("2026-12");
+    for (const vacio of ["", "  ", null]) {
+      const v = entradaDeRegistrarFactura(registrar({}, { periodo: vacio }));
+      expect(v.ok && v.valor.factura.periodo).toBeNull();
+    }
+    expect(entradaDeRegistrarFactura(registrar({}, { periodo: 202612 })).ok).toBe(false);
   });
 
   it("la empresa, la persona, la sucursal, el depósito, el remito o una clave de más no entran", () => {

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-056",
+  "fecha": "2026-12-04",
+  "quien": "sesión",
+  "tipo": "DATOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "El servidor acepta un período desde el mes de la fecha del comprobante hasta el mes actual de Argentina; si no, PERIODO_INVALIDO. Sin período queda nulo (el mes de la fecha).",
+  "que_cambia": "Qué períodos se pueden elegir al cargar una factura o una nota. A confirmar con el contador (ARCA deja computar el crédito en meses posteriores). Revertir: cambiar la ventana en un solo lugar, el validador de dominio/periodo.ts.",
+  "donde": "Brief PR-PERIODO-1 §3.4 (SUPUESTO, no verificado con el contador); src/modulos/compras/dominio/periodo.ts"
+}

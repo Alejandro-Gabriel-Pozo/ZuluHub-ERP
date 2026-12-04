@@ -124,6 +124,8 @@ export const formaDeFactura = z.strictObject({
   numero: entero,
   fecha: texto,
   vencimientoDePago: texto.nullish(),
+  /** El mes de IVA (`AAAA-MM`, opcional; PERIODO-1): lo lee y lo valida el dominio (`leerPeriodo` y `validarElPeriodoDelComprobante`). */
+  periodo: texto.nullish(),
   lineas: z.array(formaDeLineaDeFactura).min(1),
   percepciones: decimal.nullish(),
   totalSegunFactura: decimal,
@@ -137,6 +139,7 @@ export type FacturaWebDeRegistrarCompra = Readonly<{
   numero: number;
   fecha: string;
   vencimientoDePago: string | null;
+  periodo: string | null;
   lineas: readonly Readonly<{
     renglon: number;
     cantidadFacturada: string;
@@ -156,6 +159,7 @@ export const aFacturaWeb = (f: z.infer<typeof formaDeFactura>): FacturaWebDeRegi
   numero: f.numero,
   fecha: f.fecha,
   vencimientoDePago: enBlancoEsNada(f.vencimientoDePago),
+  periodo: enBlancoEsNada(f.periodo),
   lineas: f.lineas.map((l) => ({
     renglon: l.renglon,
     cantidadFacturada: l.cantidadFacturada,

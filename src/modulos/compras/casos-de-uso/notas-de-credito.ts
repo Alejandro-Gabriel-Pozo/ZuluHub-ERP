@@ -7,6 +7,7 @@ import { decidirPorHuella } from "../dominio/huella";
 import { esUuid } from "../dominio/identificadores";
 import { huellaDeLaNota, leerNota, type ClaseDeNota } from "../dominio/nota-de-credito";
 import { elPagoCubreSinLaNota } from "../dominio/pago";
+import { validarElPeriodoDelComprobante } from "../dominio/periodo";
 import { motivoDeAnulacionDesdeTexto } from "../dominio/registrar-compra";
 import {
   anularLaNotaDeCredito,
@@ -129,6 +130,8 @@ export function armarRegistrarNota(dependencias: DependenciasDeCompras, variante
 
           const repetida = await repeticion(tx, empresaId, entrada.clave, huella);
           if (repetida !== null) return repetida;
+          const periodo = validarElPeriodoDelComprobante(nota.periodo, nota.fecha, contexto.ahora);
+          if (!periodo.ok) return periodo;
           const proveedor = await directorio.parteParaOperacion(
             tx,
             empresaId,
@@ -201,6 +204,8 @@ export function armarRegistrarNota(dependencias: DependenciasDeCompras, variante
             letraNoEsperada: false,
             // El nivel de su factura (Q-4); la nota de débito suelta, el de la empresa hoy.
             nivel: factura?.nivel ?? (await tx.configuracionDeCompras.leer(empresaId)).nivel,
+            // Sin período informado va nulo (= el mes de la fecha de la nota).
+            periodo: nota.periodo ?? null,
             esAtajo: false,
             clave: entrada.clave,
             huella,

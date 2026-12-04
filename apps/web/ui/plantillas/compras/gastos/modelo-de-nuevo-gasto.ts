@@ -1,3 +1,4 @@
+import { periodoParaElServidor } from "../modelo-de-periodo";
 import { discriminaIva } from "../nueva/modelo-de-factura";
 
 /**
@@ -21,6 +22,8 @@ export type GastoEscrito = Readonly<{
   fecha: string;
   vencimientoDePago: string;
   periodo: string;
+  /** La persona tocó el período a mano: un cambio de fecha ya no lo pisa (`PeriodoEscrito`). */
+  periodoTocado: boolean;
   percepciones: string;
   totalSegunFactura: string;
   cuit: string;
@@ -45,6 +48,7 @@ export const GASTO_VACIO: GastoEscrito = {
   fecha: "",
   vencimientoDePago: "",
   periodo: "",
+  periodoTocado: false,
   percepciones: "",
   totalSegunFactura: "",
   cuit: "",
@@ -63,10 +67,6 @@ export const conRenglon = (
 
 export const idSiguienteDeRenglon = (renglones: readonly RenglonDeGastoEscrito[]): number =>
   renglones.reduce((mayor, r) => Math.max(mayor, r.id), 0) + 1;
-
-/** El mes que se manda: el campo es una fecha y el servidor toma solo el mes (`AAAA-MM`); sin fecha, nada. */
-const periodoParaElServidor = (periodo: string): string | null =>
-  periodo === "" ? null : periodo.slice(0, 7);
 
 const aLaAlicuota = (gasto: GastoEscrito, r: RenglonDeGastoEscrito): string | null =>
   discriminaIva(gasto.tipo) ? r.alicuota : null;

@@ -24,6 +24,7 @@ import {
 import { alicuotaQueEntraAlCosto } from "../dominio/iva-en-el-costo";
 import { huellaDeComando } from "../dominio/huella";
 import { camposDeHuellaDePago, type PagoPedido } from "../dominio/pago";
+import { validarElPeriodoDelComprobante } from "../dominio/periodo";
 import { claveDelPagoDeLaCompra, type RenglonDeCompra } from "../dominio/registrar-compra";
 import type { DependenciasDeCompras, TxDeCompras, TxDeConsultasDeCompras } from "./contrato";
 export { guardarFactura } from "./guardar-factura";
@@ -101,6 +102,9 @@ export async function prepararFactura(
   condicionDeLaEmpresa: CondicionDeIvaDeLaEmpresa | null,
 ): Promise<R<FacturaPreparada>> {
   const { empresaId } = contexto;
+  // El período elegido (solo si lo informó la persona) tiene que caer entre el mes de la fecha y el mes actual; antes de escribir nada (ni el CUIT en la ficha).
+  const periodo = validarElPeriodoDelComprobante(factura.periodo, factura.fecha, contexto.ahora);
+  if (!periodo.ok) return periodo;
   const ficha = await tx.fichasDeCompra.obtener(empresaId, proveedor.id);
   if (
     ficha === null ||

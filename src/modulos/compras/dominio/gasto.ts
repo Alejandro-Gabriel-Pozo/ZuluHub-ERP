@@ -14,6 +14,7 @@ import { camposDeHuellaDeFactura, leerFactura } from "./factura";
 import type { ErrorDeFactura, FacturaPedida } from "./factura";
 import { huellaDeComando } from "./huella";
 import { esUuid } from "./identificadores";
+import { leerPeriodo, periodoDeLaFecha } from "./periodo";
 import { repartoDelGasto, type ConceptoDelGasto, type ImputacionPedida } from "./reparto-del-gasto";
 
 /**
@@ -45,25 +46,12 @@ export type GastoPedido = Readonly<{
   imputaciones: readonly ImputacionPedida[];
 }>;
 
-export type ErrorDeGasto =
-  ErrorDeFactura | "RUBRO_DE_GASTO_NO_ENCONTRADO" | "PERIODO_INVALIDO" | "IMPUTACION_INVALIDA";
+export type ErrorDeGasto = ErrorDeFactura | "RUBRO_DE_GASTO_NO_ENCONTRADO" | "IMPUTACION_INVALIDA";
 
 const comoRegistro = (valor: unknown): Record<string, unknown> =>
   typeof valor === "object" && valor !== null && !Array.isArray(valor)
     ? (valor as Record<string, unknown>)
     : {};
-
-const FORMA_DEL_PERIODO = /^(\d{4})-(0[1-9]|1[0-2])$/;
-
-/** `AAAA-MM` (lo que dice un campo de mes) pasa al primer día de ese mes; ausente o vacío es `null`; otra cosa es inválida (`undefined`). */
-function leerPeriodo(valor: unknown): string | null | undefined {
-  if (valor === undefined || valor === null || valor === "") return null;
-  if (typeof valor !== "string") return undefined;
-  return FORMA_DEL_PERIODO.test(valor) ? `${valor}-01` : undefined;
-}
-
-/** El primer día del mes de una fecha civil (`AAAA-MM-DD`): el período por defecto de un comprobante. */
-export const periodoDeLaFecha = (fecha: string): string => `${fecha.slice(0, 7)}-01`;
 
 export function leerGasto(valor: unknown): Resultado<GastoPedido, ErrorDeGasto> {
   const g = comoRegistro(valor);
@@ -84,7 +72,8 @@ export function leerGasto(valor: unknown): Resultado<GastoPedido, ErrorDeGasto> 
       alicuota: r["alicuota"] ?? null,
     });
   }
-  const factura = leerFactura({ ...g, lineas });
+  // El período del gasto lo lee este archivo (`periodo` del pedido, no de la factura): así la factura del gasto no lo trae y su huella no cambia.
+  const factura = leerFactura({ ...g, lineas, periodo: undefined });
   if (!factura.ok) return factura;
   const periodo = leerPeriodo(g["periodo"]);
   if (periodo === undefined) return err("PERIODO_INVALIDO");

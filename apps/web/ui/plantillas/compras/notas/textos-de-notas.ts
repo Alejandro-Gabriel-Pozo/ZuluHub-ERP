@@ -29,6 +29,8 @@ export type TextosDeNotas = Readonly<{
   puntoDeVenta: string;
   numero: string;
   fecha: string;
+  periodo: string;
+  avisoPeriodoTardio: string;
   iva: string;
   sinIvaDiscriminado: string;
   neto: string;
@@ -69,6 +71,8 @@ export function textosDeNotas(): TextosDeNotas {
     puntoDeVenta: texto({}, "fiscal.pantalla.rotulo_punto_de_venta"),
     numero: texto({}, "compras.recepcion.numero"),
     fecha: texto({}, "fiscal.pantalla.rotulo_fecha"),
+    periodo: texto({}, "compras.factura.periodo"),
+    avisoPeriodoTardio: texto({}, "compras.factura.aviso_periodo_tardio"),
     iva: texto({}, "compras.factura.iva"),
     sinIvaDiscriminado: texto({}, "compras.factura.sin_iva_discriminado"),
     neto: texto({}, "receta.ficha.neto"),

@@ -52,6 +52,8 @@ export type QueSeReemplaza =
 
 export type PropsDeFormularioDeReemplazar = Readonly<{
   textos: TextosDeReemplazo;
+  /** El día de hoy en Argentina (`AAAA-MM-DD`, lo calcula el servidor): con él se precarga el período cuando la fecha de la factura es de un mes anterior. */
+  hoy: string;
   que: QueSeReemplaza;
   /** El importe (total según la factura) de la que se reemplaza, como TEXTO decimal: solo para saber si la nueva difiere. */
   importeOriginal: string;
@@ -80,6 +82,7 @@ const SIN_COTIZADOS: ReadonlyMap<string, RenglonCotizado> = new Map();
  */
 export function FormularioDeReemplazar({
   textos,
+  hoy,
   que,
   importeOriginal,
   conPasosPendientes,
@@ -185,6 +188,7 @@ export function FormularioDeReemplazar({
         cuentas={cuentas.dato}
         pideCuit={false}
         textos={textos.factura}
+        hoy={hoy}
         deshabilitado={!editable}
       />
       {fijos

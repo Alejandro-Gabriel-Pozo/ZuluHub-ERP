@@ -1,4 +1,5 @@
 import { pantallaDeOperacion } from "../../../../../../../pantallas/operacion";
+import { hoyEnArgentina } from "../../../../../../../pantallas/entrada-del-listado";
 import { cargarLoDeCargarFactura } from "../../../../../../../servidor/facturas";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
 import { PantallaDeCargarFactura } from "../../../../../../../ui/plantillas/compras/facturas/PantallaDeCargarFactura.cliente";
@@ -20,6 +21,7 @@ export default async function PaginaDeCargarFactura() {
     if (!previo.ok) return <ErrorDelDetalle error={previo.error} />;
     return (
       <PantallaDeCargarFactura
+        hoy={hoyEnArgentina(new Date())}
         textos={textosDeNuevaCompra()}
         textoDelBoton={textosDeFacturas().cargarFactura}
         buscarProductos={buscarProductosAccion}
