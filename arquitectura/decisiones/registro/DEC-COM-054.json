@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-054",
+  "fecha": "2026-12-04",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Etiqueta de rol «Ver los rubros de gasto» para el permiso rubros_de_gasto.ver, que nombra un permiso ya aprobado por el dueño (DEC-COM-052).",
+  "que_cambia": "Qué dice la casilla del permiso en la pantalla Roles. Inventario: clave roles.accion.rubros_de_gasto.ver, texto «Ver los rubros de gasto», se ve en Roles, lo consume textoDeLaAccion, fuente fila 173, cambia permisos: sí, nombra un permiso ya aprobado.",
+  "donde": "Aceptada por el orquestador por delegación, fila 173 de 11-especificaciones/decisiones-del-dueno-2026-11.md (mensaje de Padre del 04/12/2026)"
+}

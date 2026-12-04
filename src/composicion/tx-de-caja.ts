@@ -32,7 +32,9 @@ import {
   type RepositorioDeMovimientos,
   type RepositorioDeMovimientosDeDinero,
   type RepositorioDeSesiones,
+  type RubrosParaCaja,
 } from "../modulos/caja/publico";
+import { crearRepositoriosDeCompras } from "../modulos/compras/publico";
 import { crearRepositorioDeMembresias, type IdentidadDb } from "../modulos/identidad/publico";
 import { crearLecturaDePlanes, type PlanesDb } from "../modulos/planes/publico";
 import type { EmpresaId, PersonaId } from "../primitivas/identificadores/marca";
@@ -56,6 +58,8 @@ export type PiezasDeCajaEnTx = Readonly<{
   empleados: Readonly<{
     esMiembroActivo(empresa: EmpresaId, persona: PersonaId): Promise<boolean>;
   }>;
+  /** Los rubros de gasto de Compras que Caja necesita para imputar una salida (GS-CAJA): existe, es de la empresa y está activo, tomado `FOR SHARE`. */
+  rubros: RubrosParaCaja;
   /** El cobro (puerto de cobrar para ventas) y las marcas de tarjeta. */
   cobros: RepositorioDeCobros;
   arqueos: RepositorioDeArqueos;
@@ -84,6 +88,21 @@ function empleadosDeLaEmpresa(
   };
 }
 
+/**
+ * El puerto `RubrosParaCaja` de Caja, con el repositorio de rubros de Compras (dueño de la tabla): Caja no importa Compras, la composición los une. `bloquearCompartido` es `FOR SHARE`: usar un rubro
+ * en una salida y desactivarlo a la vez se serializan.
+ */
+export function rubrosParaCaja(
+  repositorio: ReturnType<typeof crearRepositoriosDeCompras>["rubrosDeGasto"],
+): RubrosParaCaja {
+  return {
+    async tomarCompartido(empresa, id) {
+      const rubro = await repositorio.bloquearCompartido(empresa, id);
+      return rubro === null ? null : { id: rubro.id, activo: rubro.activo };
+    },
+  };
+}
+
 export function armarPiezasDeCajaEnTx(
   db: Parameters<ConfiguracionDeTransacciones<unknown>["armar"]>[0],
 ): PiezasDeCajaEnTx {
@@ -95,6 +114,7 @@ export function armarPiezasDeCajaEnTx(
     movimientos: crearRepositorioDeMovimientos(db.withTables<CajaDb>()),
     movimientosDeDinero: crearRepositorioDeMovimientosDeDinero(db.withTables<CajaDb>()),
     empleados: empleadosDeLaEmpresa(crearRepositorioDeMembresias(db.withTables<IdentidadDb>())),
+    rubros: rubrosParaCaja(crearRepositoriosDeCompras(db).rubrosDeGasto),
     cobros: crearRepositorioDeCobros(db.withTables<CajaDb>()),
     arqueos: crearRepositorioDeArqueos(db.withTables<CajaDb>()),
     correcciones: crearRepositorioDeCorrecciones(db.withTables<CajaDb>()),

@@ -6,6 +6,7 @@ import {
   type AccionesDeSalidaDeDinero,
 } from "./BloqueDeSalidaDeDinero.cliente";
 import { RUTA_DE_LA_CAJA } from "./lista-de-caja";
+import type { OpcionDeImputacion } from "./modelo-de-salida-de-dinero";
 import estilos from "./PantallaDeCaja.module.css";
 
 /** Una caja con sesión abierta: la única donde se puede sacar plata (el efectivo sale de las líneas de la sesión). */
@@ -18,6 +19,14 @@ export type CajaAbiertaParaSalir = Readonly<{
 export type PropsDePantallaDeSalidaDeDinero = Readonly<{
   cajas: readonly CajaAbiertaParaSalir[];
   categorias: readonly string[];
+  /** Las categorías que llevan rubro y sucursal imputada (las lee la página del dominio). */
+  categoriasConRubro: readonly string[];
+  /** Los rubros activos; `null` si quien mira no puede verlos (el campo no se ofrece). */
+  rubros: readonly OpcionDeImputacion[] | null;
+  /** Las sucursales de su alcance entre las que se imputa el gasto. */
+  sucursales: readonly OpcionDeImputacion[];
+  /** La sucursal de las cajas de esta pantalla (la elegida en el dispositivo). */
+  sucursalDeLaCajaId: string;
   acciones: AccionesDeSalidaDeDinero;
 }>;
 
@@ -28,6 +37,10 @@ export type PropsDePantallaDeSalidaDeDinero = Readonly<{
 export function PantallaDeSalidaDeDinero({
   cajas,
   categorias,
+  categoriasConRubro,
+  rubros,
+  sucursales,
+  sucursalDeLaCajaId,
   acciones,
 }: PropsDePantallaDeSalidaDeDinero) {
   if (cajas.length === 0) {
@@ -53,6 +66,10 @@ export function PantallaDeSalidaDeDinero({
           nombreDeLaCaja={caja.nombre}
           medioDePagoId={caja.medioDePagoId}
           categorias={categorias}
+          categoriasConRubro={categoriasConRubro}
+          rubros={rubros}
+          sucursales={sucursales}
+          sucursalDeLaCajaId={sucursalDeLaCajaId}
           acciones={acciones}
         />
       ))}

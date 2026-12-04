@@ -35,6 +35,10 @@ export type MovimientoDeDineroNuevo = Readonly<{
   devuelveOrigen?: Readonly<{ tipo: OrigenDevoluble; id: string; devolucionId: string }> | null;
   /** El egreso manual de la salida; `null` en la entrada (sus movimientos son los cobros con origen del acto). */
   movimientoId: string | null;
+  /** El rubro de gasto de la salida (0134): solo gasto menor y «otro»; ausente o `null` en lo demás. La base repite la regla. */
+  rubroId?: string | null | undefined;
+  /** La sucursal a la que se imputa el gasto (0134); ausente o `null` = la de la caja. Solo con rubro. */
+  sucursalImputadaId?: string | null | undefined;
   claveDeIdempotencia: string;
   huella: string;
   registradoEn: Date;
@@ -56,6 +60,10 @@ export type MovimientoDeDineroGuardado = Readonly<{
   devuelveA: string | null;
   devuelveOrigen: Readonly<{ tipo: OrigenDevoluble; id: string; devolucionId: string }> | null;
   movimientoId: string | null;
+  /** El rubro de gasto (0134); `null` en lo anterior a la migración y en las salidas que no lo llevan. */
+  rubroId: string | null;
+  /** La sucursal imputada (0134); `null` = la sucursal de la caja. */
+  sucursalImputadaId: string | null;
   claveDeIdempotencia: string;
   huella: string;
   registradoEn: Date;
@@ -119,6 +127,8 @@ type Fila = Readonly<{
   devuelve_origen_id: string | null;
   devolucion_id: string | null;
   movimiento_id: string | null;
+  rubro_id: string | null;
+  sucursal_imputada_id: string | null;
   clave: string;
   huella: string;
   registrado_en: Date;
@@ -147,6 +157,8 @@ const aGuardado = (f: Fila): MovimientoDeDineroGuardado => ({
           devolucionId: f.devolucion_id as string,
         },
   movimientoId: f.movimiento_id,
+  rubroId: f.rubro_id,
+  sucursalImputadaId: f.sucursal_imputada_id,
   claveDeIdempotencia: f.clave,
   huella: f.huella,
   registradoEn: f.registrado_en,
@@ -173,6 +185,8 @@ export function crearRepositorioDeMovimientosDeDinero(
     "d.devuelve_origen_id as devuelve_origen_id",
     "d.devolucion_id as devolucion_id",
     "d.movimiento_id as movimiento_id",
+    "d.rubro_id as rubro_id",
+    "d.sucursal_imputada_id as sucursal_imputada_id",
     "d.clave as clave",
     "d.huella as huella",
     "d.registrado_en as registrado_en",
@@ -200,6 +214,8 @@ export function crearRepositorioDeMovimientosDeDinero(
           devuelve_origen_id: nuevo.devuelveOrigen?.id ?? null,
           devolucion_id: nuevo.devuelveOrigen?.devolucionId ?? null,
           movimiento_id: nuevo.movimientoId,
+          rubro_id: nuevo.rubroId ?? null,
+          sucursal_imputada_id: nuevo.sucursalImputadaId ?? null,
           clave: nuevo.claveDeIdempotencia,
           huella: nuevo.huella,
           registrado_en: nuevo.registradoEn,
