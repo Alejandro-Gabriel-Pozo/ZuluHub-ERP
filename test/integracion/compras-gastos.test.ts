@@ -176,7 +176,11 @@ describe.skipIf(base === null)("compras: registrar un gasto «a pagar»", () => 
   it("el administrador también registra; el período por defecto es el mes de la fecha y uno pedido manda; una B no discrimina IVA", async () => {
     const m = await armar();
     const a = valorDe(
-      await registrar(m, pedido(m, nuevoId(), { periodo: "2026-09" }), m.e.administrador),
+      await registrar(
+        m,
+        pedido(m, nuevoId(), { fecha: "2026-08-20", periodo: "2026-09" }),
+        m.e.administrador,
+      ),
     );
     const b = valorDe(
       await registrar(

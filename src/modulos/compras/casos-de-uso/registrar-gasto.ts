@@ -11,6 +11,7 @@ import {
 import { alcanzaAlGasto } from "../dominio/alcance-del-gasto";
 import { decidirPorHuella } from "../dominio/huella";
 import { esUuid } from "../dominio/identificadores";
+import { validarElPeriodoDelComprobante } from "../dominio/periodo";
 import { repartoDelGasto } from "../dominio/reparto-del-gasto";
 import { asentarElCargoDeLaFactura } from "./cargo-de-la-factura";
 import { autorizar, traducir } from "./comun";
@@ -113,6 +114,14 @@ export async function registrarGastoEnTx(
   const persona = contexto.personaId;
   const { gasto } = datos;
   const { factura } = gasto;
+  // La ventana del período (DEC-COM-056) la hace cumplir el SERVIDOR, no la pantalla: va primero, antes de leer o escribir nada, y la cubre cualquier llamador de este acto («Pagar ahora» incluido). Corre después del permiso y del alcance
+  // (quien no puede registrar no se entera de la ventana) y no consume la clave: corregir el período y reenviar con la misma clave crea el gasto una sola vez.
+  const ventana = validarElPeriodoDelComprobante(
+    gasto.periodo ?? undefined,
+    factura.fecha,
+    contexto.ahora,
+  );
+  if (!ventana.ok) return ventana;
 
   const proveedor = await directorio.parteParaOperacion(
     tx,
