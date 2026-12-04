@@ -19,7 +19,7 @@ export const esTipoDeRetencion = (texto: unknown): texto is TipoDeRetencion =>
 export const MAXIMO_DE_RETENCIONES_POR_PAGO = 20;
 export const LARGO_MAXIMO_DE_LA_DESCRIPCION_DE_RETENCION = 60;
 export const LARGO_MAXIMO_DEL_CERTIFICADO = 40;
-export const LARGO_MAXIMO_DEL_REGIMEN = 60;
+export const LARGO_MAXIMO_DEL_REGIMEN = 80;
 export const LARGO_MAXIMO_DE_LA_REFERENCIA_DE_RETENCION = 120;
 
 /** Lo mismo que el tope de un importe del libro (999.999.999,99) y la base de `numeric(5,2)` para la alícuota (0 a 100). */

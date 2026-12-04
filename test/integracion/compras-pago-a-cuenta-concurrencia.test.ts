@@ -45,6 +45,15 @@ describe.skipIf(base === null)("compras: el pago a cuenta con dos actores a la v
       c.soltarBarrera();
     }
   };
+  /** Lo mismo con dos trabajos de resultados distintos. */
+  const enParaleloDe = async <A, B>(a: () => Promise<A>, b: () => Promise<B>): Promise<[A, B]> => {
+    c.armarBarrera(2);
+    try {
+      return await Promise.all([a(), b()]);
+    } finally {
+      c.soltarBarrera();
+    }
+  };
   const sinAgotar = (rs: readonly Parameters<typeof codigoDe>[0][]) => {
     for (const r of rs) expect(codigo(r)).not.toBe("ConcurrenciaAgotada");
   };
@@ -76,14 +85,14 @@ describe.skipIf(base === null)("compras: el pago a cuenta con dos actores a la v
     for (let ronda = 0; ronda < RONDAS; ronda++) {
       const m = await armarMundo(c);
       const f = await gastoDe(c, m, "1000.00", "1210.00");
-      const [p, a] = await enParalelo([
+      const [p, a] = await enParaleloDe(
         () =>
           pagar(m, {
             medios: [{ medio: "QR", importe: "500.00" }],
             imputaciones: [{ comprobanteId: f, importe: "500.00" }],
           }),
         () => c.casos.anularGasto(m.e.gerente, { comprobanteId: f, motivo: "Se cargó mal" }),
-      ]);
+      );
       sinAgotar([p, a]);
       expect(p.ok !== a.ok).toBe(true);
       const [fila] = await c.filas<{ estado: string }>(

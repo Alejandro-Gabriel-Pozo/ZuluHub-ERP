@@ -1,11 +1,5 @@
 import { ARS } from "../primitivas/dinero/moneda";
-import {
-  importeCero,
-  importeDesdeTexto,
-  restar,
-  sumar,
-  type Importe,
-} from "../primitivas/dinero/importe";
+import { importeCero, importeDesdeTexto, restar, type Importe } from "../primitivas/dinero/importe";
 import { fechaCivilDesdeTexto } from "../primitivas/tiempo/fecha-civil";
 import {
   CLASE_DE_LA_NOTA_DE_CREDITO,
@@ -26,9 +20,7 @@ import {
   claveDeLaNota,
   claveDelCargo,
   claveDelPago,
-  type CodigoDelLibroDeProveedores,
   type LibroDeProveedores,
-  type TxDeCompras,
 } from "../modulos/compras/publico";
 import {
   anularAsientoEnTx,
@@ -37,9 +29,6 @@ import {
   imputarEnTx,
   registrarAsientoEnTx,
   type AsientoGuardado,
-  type CentroDeCosto,
-  type ErrorDelLibro,
-  type Reparto,
   type TxDeSaldos,
 } from "../modulos/saldos_de_partes/publico";
 import {

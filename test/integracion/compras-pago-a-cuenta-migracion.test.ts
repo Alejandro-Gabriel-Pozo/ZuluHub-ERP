@@ -3,6 +3,12 @@ import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import {
+  LARGO_MAXIMO_DE_LA_DESCRIPCION_DE_RETENCION,
+  LARGO_MAXIMO_DE_LA_REFERENCIA_DE_RETENCION,
+  LARGO_MAXIMO_DEL_CERTIFICADO,
+  LARGO_MAXIMO_DEL_REGIMEN,
+} from "../../src/modulos/compras/dominio/retencion";
 import { claveDeCompra, huellaAlAzar, proveedorDeBase } from "./compras-apoyo";
 import { crearBaseAparte } from "./entorno";
 import { acepta, crearMundo, intentoDelDueno, sinConfirmar, type Mundo } from "./fiscal-apoyo";
@@ -504,6 +510,29 @@ describe.skipIf(base === null)("0133: pago a cuenta y retenciones", () => {
       "select 1 from pg_constraint where conrelid = 'retencion_de_pago'::regclass and contype = 'f' and conkey @> array[(select attnum from pg_attribute where attrelid = 'retencion_de_pago'::regclass and attname = 'archivo_id')]",
     );
     expect(fk.rowCount).toBe(0);
+  });
+
+  it("los largos máximos de los datos del certificado en la base son los del dominio (una regla, un lugar)", async () => {
+    const esperados: [string, string, number][] = [
+      ["retencion_de_pago", "descripcion", LARGO_MAXIMO_DE_LA_DESCRIPCION_DE_RETENCION],
+      ["retencion_de_pago", "numero_de_certificado", LARGO_MAXIMO_DEL_CERTIFICADO],
+      ["retencion_de_pago", "regimen_o_codigo", LARGO_MAXIMO_DEL_REGIMEN],
+      ["retencion_de_pago", "referencia", LARGO_MAXIMO_DE_LA_REFERENCIA_DE_RETENCION],
+      ["dato_de_retencion", "numero_de_certificado", LARGO_MAXIMO_DEL_CERTIFICADO],
+      ["dato_de_retencion", "regimen_o_codigo", LARGO_MAXIMO_DEL_REGIMEN],
+      ["dato_de_retencion", "referencia", LARGO_MAXIMO_DE_LA_REFERENCIA_DE_RETENCION],
+    ];
+    for (const [tabla, columna, largo] of esperados) {
+      const r = await dueno.query<{ def: string }>(
+        `select pg_get_constraintdef(c.oid) as def from pg_constraint c join pg_attribute a on a.attrelid = c.conrelid and a.attnum = any(c.conkey)
+          where c.conrelid = $1::regclass and c.contype = 'c' and a.attname = $2`,
+        [tabla, columna],
+      );
+      expect(
+        r.rows.some((x) => x.def.includes(`texto_de_catalogo_valido(${columna}, ${largo})`)),
+        `${tabla}.${columna} = ${largo}`,
+      ).toBe(true);
+    }
   });
 
   it("necesita 0092 y 0103 (sin ellas se NIEGA con un mensaje claro) y no pisa tablas que alguien creó a mano", async () => {

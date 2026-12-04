@@ -1,8 +1,21 @@
-import { importeCero, restar, sumar, type Importe } from "../primitivas/dinero/importe";
-import type {
-  CodigoDelLibroDeProveedores,
-  LibroDeProveedores,
-  TxDeCompras,
+import {
+  importeCero,
+  importeDesdeTexto,
+  restar,
+  sumar,
+  type Importe,
+} from "../primitivas/dinero/importe";
+import { ARS } from "../primitivas/dinero/moneda";
+import {
+  ORDEN_DEL_EXCEDENTE,
+  ORDEN_DEL_PAGO_A_CUENTA,
+  ORIGEN_DE_LA_NOTA,
+  ORIGEN_DEL_CARGO_DE_FACTURA,
+  ORIGEN_DEL_PAGO_A_CUENTA,
+  ordenDeLaRetencion,
+  type CodigoDelLibroDeProveedores,
+  type LibroDeProveedores,
+  type TxDeCompras,
 } from "../modulos/compras/publico";
 import {
   distribuirPorCentroDeCosto,
@@ -78,4 +91,43 @@ export async function repartoContraElCargo(
   });
   if (!prorrateo.ok) throw new Error(`el reparto contra el cargo no es válido: ${prorrateo.error}`);
   return { reparto: prorrateo.valor, imputable };
+}
+
+export const ORIGENES_DE_CARGO = [ORIGEN_DEL_CARGO_DE_FACTURA, ORIGEN_DE_LA_NOTA] as const;
+
+/** El cargo de un comprobante: el de su factura o, si es una nota de débito (que se paga como comprobante propio), su asiento de nota. `null` si no tiene (anterior al libro). */
+export async function cargoDelComprobante(
+  tx: TxDeSaldos,
+  empresaId: Parameters<TxDeSaldos["asientos"]["porOrigen"]>[0],
+  comprobanteId: string,
+): Promise<AsientoGuardado | null> {
+  for (const origen of ORIGENES_DE_CARGO) {
+    const cargo = await tx.asientos.porOrigen(empresaId, origen, comprobanteId, 1);
+    if (cargo !== null) return cargo;
+  }
+  return null;
+}
+
+export const centavos = (texto: string): bigint => unidadesDe(importeDesdeTexto(ARS, texto));
+export const comoImporte = (unidades: bigint): Importe =>
+  importeDesdeTexto(ARS, `${unidades / 100n}.${String(unidades % 100n).padStart(2, "0")}`);
+
+/** Los asientos de un pago a cuenta (los que existen: el del pago y el del excedente pueden faltar), con su orden. */
+export async function asientosDelPago(
+  tx: TxDeSaldos,
+  empresaId: Parameters<TxDeSaldos["asientos"]["porOrigen"]>[0],
+  pagoId: string,
+  retenciones: readonly number[],
+): Promise<readonly Readonly<{ orden: number; asiento: AsientoGuardado }>[]> {
+  const ordenes = [
+    ORDEN_DEL_PAGO_A_CUENTA,
+    ORDEN_DEL_EXCEDENTE,
+    ...retenciones.map(ordenDeLaRetencion),
+  ];
+  const encontrados: { orden: number; asiento: AsientoGuardado }[] = [];
+  for (const orden of ordenes) {
+    const asiento = await tx.asientos.porOrigen(empresaId, ORIGEN_DEL_PAGO_A_CUENTA, pagoId, orden);
+    if (asiento !== null) encontrados.push({ orden, asiento });
+  }
+  return encontrados;
 }

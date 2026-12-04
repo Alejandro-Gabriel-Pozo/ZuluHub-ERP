@@ -108,6 +108,6 @@ export function lecturas(c: MontajeDeCompras) {
       [pagoId],
     );
   const cuantos = (tabla: string, donde: string, args: readonly unknown[]) =>
-    c.contar(`select count(*) as n from ${tabla} where ${donde}`, args);
+    c.contar(`select count(*) as n from ${tabla} where ${donde}`, [...args]);
   return { saldo, pendiente, asientosDelPago, cuantos };
 }
