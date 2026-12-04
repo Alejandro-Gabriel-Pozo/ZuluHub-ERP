@@ -41,6 +41,7 @@ export {
   repartirElPagoACuenta,
   type CargoParaElReparto,
 } from "./dominio/pago-a-cuenta";
+export { TIPOS_DE_RETENCION, type TipoDeRetencion } from "./dominio/retencion";
 export {
   claveDeLaAplicacion,
   claveDeLaDesaplicacion,

@@ -5,6 +5,7 @@ import { fechaCivilDesdeTexto } from "../../../primitivas/tiempo/fecha-civil";
 import { periodoDeRetenciones, type PeriodoDeRetenciones } from "../dominio/periodo-de-retenciones";
 import { esUuid } from "../dominio/identificadores";
 import type { DatosDelCertificado, TipoDeRetencion } from "../dominio/retencion";
+import { exigirAlcanceDelComprobante } from "./comun";
 import type { DependenciasDeConsultasDeCompras, TxDeConsultasDeCompras } from "./contrato";
 
 /**
@@ -264,4 +265,59 @@ export function retencionesConDatosIncompletosDentro(
           : null,
     });
   });
+}
+
+export type FacturaAbiertaDelProveedor = Readonly<{
+  comprobanteId: string;
+  tipo: string | null;
+  puntoDeVenta: number | null;
+  numero: number | null;
+  /** `AAAA-MM-DD`; `null` si no tiene vencimiento de pago. */
+  vencimientoDePago: string | null;
+  /** Texto decimal en pesos. */
+  total: string;
+  pendiente: string;
+}>;
+
+/**
+ * Las facturas y gastos del proveedor con algo pendiente en el libro, DENTRO del alcance de quien mira, de la que vence primero a la que vence último (la «más antigua primero» de «Pagar a cuenta»). Guard `comprobantes_de_proveedor.pagar`
+ * (lo pone `leer`); sin libro de saldos, vacío. Lo fuera de alcance no se muestra (el servidor lo vuelve a verificar al pagar).
+ */
+export async function facturasAbiertasDelProveedorDentro(
+  tx: TxDeConsultasDeCompras,
+  contexto: ContextoOperativo,
+  entrada: Readonly<{ proveedorId: string }>,
+  libro: DependenciasDeConsultasDeCompras["libroDeProveedores"],
+): Promise<RLectura<readonly FacturaAbiertaDelProveedor[]>> {
+  if (!esUuid(entrada.proveedorId)) return err("IDENTIFICADOR_INVALIDO");
+  const abiertos = await libro.cargosAbiertosDelProveedor(tx, contexto, {
+    proveedorId: entrada.proveedorId,
+  });
+  if (!abiertos.ok) throw new Error("no se pudieron leer los cargos abiertos del proveedor");
+  const filas: FacturaAbiertaDelProveedor[] = [];
+  for (const cargo of abiertos.valor) {
+    const c = await tx.comprobantesDeProveedor.obtener(contexto.empresaId, cargo.comprobanteId);
+    if (c === null || c.proveedorId !== entrada.proveedorId || c.estado === "ANULADO") continue;
+    if (!(await exigirAlcanceDelComprobante(tx, contexto, c.id)).ok) continue;
+    filas.push({
+      comprobanteId: c.id,
+      tipo: c.tipo,
+      puntoDeVenta: c.puntoDeVenta,
+      numero: c.numero,
+      vencimientoDePago: c.fechaDeVencimientoDePago,
+      total: c.totalSegunFactura,
+      pendiente: cargo.pendiente,
+    });
+  }
+  return ok(
+    filas.sort((a, b) =>
+      (a.vencimientoDePago ?? "9999-12-31") === (b.vencimientoDePago ?? "9999-12-31")
+        ? a.comprobanteId < b.comprobanteId
+          ? -1
+          : 1
+        : (a.vencimientoDePago ?? "9999-12-31") < (b.vencimientoDePago ?? "9999-12-31")
+          ? -1
+          : 1,
+    ),
+  );
 }

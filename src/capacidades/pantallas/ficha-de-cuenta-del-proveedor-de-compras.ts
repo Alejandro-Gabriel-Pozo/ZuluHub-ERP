@@ -1,0 +1,290 @@
+import type { ClaveAccion } from "../modulos/catalogo";
+import type { ClaveDeTexto } from "../vocabulario/catalogo";
+
+/**
+ * LA FICHA DE LA CUENTA DEL PROVEEDOR EN LA FICHA DEL PROVEEDOR DE COMPRAS (DDD:174: toda pantalla nueva nace con ficha; Compras CP-2c-1). Suma a la ficha del proveedor (`ficha-de-proveedor-de-compras.ts`) la sección «Pagos»:
+ * «Pagar a cuenta» (a las facturas abiertas, «La más antigua primero» o «Elegir facturas»), «Registrar anticipo» (saldo a favor repartido por sucursal) y «Anular» un pago o una retención. Ambos paneles llevan fecha, medios con su
+ * importe, caja y motivo con efectivo y retenciones con los datos del certificado (la advertencia «Faltan datos del certificado» no bloquea); lo que se calcula en vivo («Se cancela de la deuda», «Saldo a favor») es una vista previa
+ * exacta y el servidor vuelve a hacer la cuenta. Una sola vez: botón apagado mientras envía, clave del intento fijada por la página, el repetido se ve como éxito. Gerente y administrador (`comprobantes_de_proveedor.pagar` y `.anular_pago`);
+ * quien opera no ve nada. La comprueba `test/web/ficha-de-cuenta-del-proveedor-de-compras.test.ts`. No crea acciones ni permisos. Previene: un botón o un texto que nadie aprobó, y un permiso que se mueve sin que la ficha lo note.
+ *
+ * DIFERENCIAS CON LA MAQUETA (`pago-a-cuenta-y-retenciones.html`; la maqueta manda: cada desvío lleva su fundamento y lo decide el dueño, DDD:294):
+ *  1. «Otra» pide su descripción con el texto ya aprobado «Descripción» (`fiscal.pantalla.emitir_descripcion`): SUPUESTO a confirmar, reversible con una línea (DEC-COM-058).
+ *  2. Cada pago de la lista se titula con el texto del botón que lo creó («Pagar a cuenta» o «Registrar anticipo»): no hay un texto aprobado de «tipo de pago» (SUPUESTO a confirmar, DEC-COM-058).
+ *  3. El reparto del anticipo ofrece una fila por sucursal del alcance (partes iguales, el sobrante a la primera); sin sucursales, «Sin sucursal» al 100. Sin botón de agregar o quitar filas.
+ *  4. La sección «Pagos» solo se dibuja si la lectura del servidor la permite: con alcance menor que todas las sucursales (DEC-COM-048) la sección queda oculta.
+ *  5. Aplicar y deshacer un anticipo, completar datos de una retención y el listado de retenciones con datos incompletos son de CP-2c-2.
+ */
+
+type FuenteDeTexto = Readonly<{ decidio: string; donde: string }>;
+type TextoDeFicha = Readonly<{ usos: readonly string[]; fuente: FuenteDeTexto }>;
+type BotonDeFicha = Readonly<{
+  id: string;
+  texto: ClaveDeTexto;
+  hace: Readonly<{ envia: ClaveAccion }> | Readonly<{ abre: string }>;
+  /** El botón apagado o ausente es solo una ayuda: decide el servidor. */
+  sinPermiso: "APAGADO" | "AUSENTE";
+}>;
+
+export type FichaDeCuentaDelProveedorDeCompras = Readonly<{
+  archivos: readonly string[];
+  rutas: readonly string[];
+  /** Las acciones de permiso que exigen los botones. */
+  acciones: readonly ClaveAccion[];
+  botones: readonly BotonDeFicha[];
+  /** El error y la falta de permiso salen con el mensaje genérico aprobado. */
+  estados: Readonly<Record<"ERROR" | "SIN_PERMISO", "GENERICO">>;
+  textos: Readonly<Partial<Record<ClaveDeTexto, TextoDeFicha>>>;
+  estadoDeLaFicha: "EN_CONSTRUCCION" | "TERMINADA";
+}>;
+
+const DE_LA_FICHA: FuenteDeTexto = {
+  decidio:
+    "el dueño: textos de la cuenta del proveedor aprobados el 04/12/2026 (DEC-COM-057); lo reutilizado, ya aprobado en su pantalla",
+  donde:
+    "Pedernal-docs, ficha de pantalla FICHA-CP-2c.md y maqueta pago-a-cuenta-y-retenciones.html; arquitectura/decisiones/registro/DEC-COM-057.json",
+};
+const USO = "apps/web/ui/plantillas/compras/cuenta/";
+
+export const FICHA_DE_CUENTA_DEL_PROVEEDOR_DE_COMPRAS = {
+  archivos: [
+    "apps/web/app/s/app/(operacion)/compras/proveedores/[id]/page.tsx",
+    "apps/web/app/s/app/acciones-de-cuenta-del-proveedor.ts",
+    "apps/web/servidor/cuenta-del-proveedor.ts",
+    "apps/web/servidor/acciones-de-la-cuenta-del-proveedor.ts",
+    "apps/web/ui/plantillas/compras/cuenta/FilaDeRetencionDelPanel.cliente.tsx",
+    "apps/web/ui/plantillas/compras/cuenta/HojaDeAnularEnLaCuenta.cliente.tsx",
+    "apps/web/ui/plantillas/compras/cuenta/PanelDeCuenta.cliente.tsx",
+    "apps/web/ui/plantillas/compras/cuenta/SeccionDeCuenta.tsx",
+    "apps/web/ui/plantillas/compras/cuenta/modelo-de-cuenta.ts",
+    "apps/web/ui/plantillas/compras/cuenta/modelo-de-pagos.ts",
+    "apps/web/ui/plantillas/compras/cuenta/resultado-de-cuenta.ts",
+    "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+    "src/composicion/cuenta-del-proveedor-web.ts",
+    "src/composicion/entradas-de-cuenta-del-proveedor.ts",
+  ],
+  rutas: ["/compras/proveedores/[id]"],
+  acciones: ["comprobantes_de_proveedor.pagar", "comprobantes_de_proveedor.anular_pago"],
+  botones: [
+    {
+      id: "abrir-pagar-a-cuenta",
+      texto: "compras.cuenta.pagar_a_cuenta",
+      hace: { abre: "panel-de-pagar-a-cuenta" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "abrir-registrar-anticipo",
+      texto: "compras.cuenta.registrar_anticipo",
+      hace: { abre: "panel-de-anticipo" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "guardar-pago-a-cuenta",
+      texto: "catalogo.accion.guardar",
+      hace: { envia: "comprobantes_de_proveedor.pagar" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "agregar-medio",
+      texto: "caja.medios.agregar",
+      hace: { abre: "fila-de-medio" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "agregar-retencion",
+      texto: "compras.cuenta.agregar_retencion",
+      hace: { abre: "fila-de-retencion" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "quitar",
+      texto: "catalogo.accion.quitar",
+      hace: { abre: "fila-de-medio-o-de-retencion" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "abrir-anular",
+      texto: "ventas.ticket.anular",
+      hace: { abre: "hoja-de-anular" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "enviar-anulacion",
+      texto: "ventas.ticket.anular",
+      hace: { envia: "comprobantes_de_proveedor.anular_pago" },
+      sinPermiso: "AUSENTE",
+    },
+  ],
+  estados: { ERROR: "GENERICO", SIN_PERMISO: "GENERICO" },
+  textos: {
+    "compras.cuenta.pagar_a_cuenta": { usos: [`${USO}textos-de-cuenta.ts`], fuente: DE_LA_FICHA },
+    "compras.cuenta.registrar_anticipo": {
+      usos: [`${USO}textos-de-cuenta.ts`],
+      fuente: DE_LA_FICHA,
+    },
+    "compras.cuenta.elegir_facturas": { usos: [`${USO}textos-de-cuenta.ts`], fuente: DE_LA_FICHA },
+    "compras.cuenta.la_mas_antigua_primero": {
+      usos: [`${USO}textos-de-cuenta.ts`],
+      fuente: DE_LA_FICHA,
+    },
+    "compras.cuenta.importe_transferido": {
+      usos: [`${USO}textos-de-cuenta.ts`],
+      fuente: DE_LA_FICHA,
+    },
+    "compras.cuenta.se_cancela_de_la_deuda": {
+      usos: [`${USO}textos-de-cuenta.ts`],
+      fuente: DE_LA_FICHA,
+    },
+    "compras.cuenta.retenciones": { usos: [`${USO}textos-de-cuenta.ts`], fuente: DE_LA_FICHA },
+    "compras.cuenta.agregar_retencion": {
+      usos: [`${USO}textos-de-cuenta.ts`],
+      fuente: DE_LA_FICHA,
+    },
+    "compras.cuenta.tipo_de_retencion": {
+      usos: [`${USO}textos-de-cuenta.ts`],
+      fuente: DE_LA_FICHA,
+    },
+    "compras.cuenta.referencia": { usos: [`${USO}textos-de-cuenta.ts`], fuente: DE_LA_FICHA },
+    "compras.cuenta.saldo_a_favor": { usos: [`${USO}textos-de-cuenta.ts`], fuente: DE_LA_FICHA },
+    "compras.cuenta.retencion.ganancias": {
+      usos: [`${USO}textos-de-cuenta.ts`],
+      fuente: DE_LA_FICHA,
+    },
+    "compras.cuenta.retencion.ingresos_brutos": {
+      usos: [`${USO}textos-de-cuenta.ts`],
+      fuente: DE_LA_FICHA,
+    },
+    "compras.cuenta.retencion.suss": { usos: [`${USO}textos-de-cuenta.ts`], fuente: DE_LA_FICHA },
+    "compras.cuenta.retencion.otra": { usos: [`${USO}textos-de-cuenta.ts`], fuente: DE_LA_FICHA },
+    "compras.cuenta.numero_de_certificado": {
+      usos: [`${USO}textos-de-cuenta.ts`],
+      fuente: DE_LA_FICHA,
+    },
+    "compras.cuenta.fecha_del_certificado": {
+      usos: [`${USO}textos-de-cuenta.ts`],
+      fuente: DE_LA_FICHA,
+    },
+    "compras.cuenta.regimen": { usos: [`${USO}textos-de-cuenta.ts`], fuente: DE_LA_FICHA },
+    "compras.cuenta.base": { usos: [`${USO}textos-de-cuenta.ts`], fuente: DE_LA_FICHA },
+    "compras.cuenta.alicuota": { usos: [`${USO}textos-de-cuenta.ts`], fuente: DE_LA_FICHA },
+    "compras.cuenta.faltan_datos_del_certificado": {
+      usos: [`${USO}textos-de-cuenta.ts`],
+      fuente: DE_LA_FICHA,
+    },
+    "compras.cuenta.aviso_retencion_declarada": {
+      usos: [`${USO}textos-de-cuenta.ts`],
+      fuente: DE_LA_FICHA,
+    },
+    "compras.cuenta.pendiente": { usos: [`${USO}textos-de-cuenta.ts`], fuente: DE_LA_FICHA },
+    "compras.cuenta.pagos": { usos: [`${USO}textos-de-cuenta.ts`], fuente: DE_LA_FICHA },
+    "compras.pago.declarar": {
+      usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
+      fuente: DE_LA_FICHA,
+    },
+    "fiscal.pantalla.rotulo_fecha": {
+      usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
+      fuente: DE_LA_FICHA,
+    },
+    "ventas.cobro.medio": {
+      usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
+      fuente: DE_LA_FICHA,
+    },
+    "caja.pantalla.titulo": {
+      usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
+      fuente: DE_LA_FICHA,
+    },
+    "ventas.ticket.motivo": {
+      usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
+      fuente: DE_LA_FICHA,
+    },
+    "ventas.cobro.importe": {
+      usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
+      fuente: DE_LA_FICHA,
+    },
+    "catalogo.dato.sin_elegir": {
+      usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
+      fuente: DE_LA_FICHA,
+    },
+    "ventas.ticket.anular": {
+      usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
+      fuente: DE_LA_FICHA,
+    },
+    "caja.estado.anulado": {
+      usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
+      fuente: DE_LA_FICHA,
+    },
+    "catalogo.accion.cancelar": {
+      usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
+      fuente: DE_LA_FICHA,
+    },
+    "vidriera.producto.cerrar": {
+      usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
+      fuente: DE_LA_FICHA,
+    },
+    "catalogo.accion.guardar": {
+      usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
+      fuente: DE_LA_FICHA,
+    },
+    "caja.medios.agregar": {
+      usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
+      fuente: DE_LA_FICHA,
+    },
+    "catalogo.accion.quitar": {
+      usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
+      fuente: DE_LA_FICHA,
+    },
+    "caja.campo.sucursal": {
+      usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
+      fuente: DE_LA_FICHA,
+    },
+    "compras.gasto.porcentaje": {
+      usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
+      fuente: DE_LA_FICHA,
+    },
+    "compras.gasto.sin_sucursal": {
+      usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
+      fuente: DE_LA_FICHA,
+    },
+    "compras.gasto.suma_de_porcentajes": {
+      usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
+      fuente: DE_LA_FICHA,
+    },
+    "compras.factura.iva": {
+      usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
+      fuente: DE_LA_FICHA,
+    },
+    "fiscal.pantalla.emitir_descripcion": {
+      usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
+      fuente: DE_LA_FICHA,
+    },
+    "compras.control.vence": {
+      usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
+      fuente: DE_LA_FICHA,
+    },
+    "caja.medios.tipo.efectivo": {
+      usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
+      fuente: DE_LA_FICHA,
+    },
+    "caja.medios.tipo.tarjeta_debito": {
+      usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
+      fuente: DE_LA_FICHA,
+    },
+    "caja.medios.tipo.tarjeta_credito": {
+      usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
+      fuente: DE_LA_FICHA,
+    },
+    "caja.medios.tipo.transferencia": {
+      usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
+      fuente: DE_LA_FICHA,
+    },
+    "caja.medios.tipo.qr": {
+      usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
+      fuente: DE_LA_FICHA,
+    },
+    "caja.medios.tipo.otro": {
+      usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
+      fuente: DE_LA_FICHA,
+    },
+  },
+  estadoDeLaFicha: "EN_CONSTRUCCION",
+} as const satisfies FichaDeCuentaDelProveedorDeCompras;

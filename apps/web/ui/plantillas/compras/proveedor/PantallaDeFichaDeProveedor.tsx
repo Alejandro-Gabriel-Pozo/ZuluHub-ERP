@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { EnlaceDeAccion } from "../../../componentes/EnlaceDeAccion";
 import estilos from "../Compras.module.css";
 import { BotonDeResolverPedido } from "./BotonDeResolverPedido.cliente";
@@ -34,6 +35,8 @@ export type PropsDePantallaDeFichaDeProveedor = Readonly<{
   permisos: AccionesDeLaFichaParaLaPantalla;
   acciones: AccionesLigadasDeLaFicha;
   textos: TextosDeProveedor;
+  /** La sección «Pagos» (Compras CP-2c-1): la arma la página solo si la persona puede ver o hacer algo de la cuenta; sin ella, la ficha queda como estaba. */
+  cuenta?: ReactNode;
 }>;
 
 /**
@@ -46,6 +49,7 @@ export function PantallaDeFichaDeProveedor({
   permisos,
   acciones,
   textos,
+  cuenta,
 }: PropsDePantallaDeFichaDeProveedor) {
   const f = armarLaFichaDelProveedor(ficha, textos);
   const rutaDeLaFicha = rutaDeLaFichaDelProveedor(ficha.parteId);
@@ -201,6 +205,7 @@ export function PantallaDeFichaDeProveedor({
           </EnlaceDeAccion>
         )}
       </section>
+      {cuenta}
     </div>
   );
 }

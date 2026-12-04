@@ -344,6 +344,7 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
     expect(
       claves.filter((c) => c.includes("iibb") || c.includes("ingresos_brutos")).sort(),
     ).toEqual([
+      "compras.cuenta.retencion.ingresos_brutos",
       "fiscal.pantalla.config_df_iibb_no_contribuyente",
       "fiscal.pantalla.config_df_iibb_numero",
       "fiscal.pantalla.imprimir_ingresos_brutos",
@@ -385,7 +386,7 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
           .map((c) => [c, CATALOGO_DE_TEXTOS[c].porDefecto]),
       );
     expect(Object.keys(de("clientes"))).toHaveLength(32);
-    expect(Object.keys(de("compras"))).toHaveLength(280);
+    expect(Object.keys(de("compras"))).toHaveLength(304);
     expect(de("clientes")).toMatchObject({
       "clientes.lista.clientes_y_proveedores": "Clientes y proveedores",
       "clientes.error.cuit_invalido": "El CUIT no es válido",

@@ -6,6 +6,7 @@
  * Su propio archivo para que `catalogo-compras.ts` no pase el tope de líneas.
  */
 
+import { TEXTOS_DE_CUENTA_DEL_PROVEEDOR } from "./textos-de-cuenta-del-proveedor";
 import { TEXTOS_DE_GASTOS } from "./textos-de-gastos";
 import { TEXTOS_DEL_PERIODO } from "./textos-del-periodo";
 
@@ -18,6 +19,7 @@ const textos = [
 // Los de «Gastos» (GS-2) viajan con los de los rubros: son de la misma familia y así `catalogo-compras.ts` no pasa el tope de líneas.
 export const TEXTOS_DE_RUBROS_DE_GASTO = {
   ...TEXTOS_DE_GASTOS,
+  ...TEXTOS_DE_CUENTA_DEL_PROVEEDOR,
   ...TEXTOS_DEL_PERIODO,
   "compras.rubro.titulo": {
     porDefecto: "Rubros de gasto",

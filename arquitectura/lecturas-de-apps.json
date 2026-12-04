@@ -227,6 +227,13 @@
     "apps/plataforma/pantallas/*",
     "apps/plataforma/logica/*"
   ],
+  "test/web/ficha-de-cuenta-del-proveedor-de-compras.test.ts": [
+    "apps/web/app/s/app/(operacion)/compras/proveedores/**",
+    "apps/web/app/s/app/acciones-de-cuenta-del-proveedor.ts",
+    "apps/web/servidor/cuenta-del-proveedor.ts",
+    "apps/web/servidor/acciones-de-la-cuenta-del-proveedor.ts",
+    "apps/web/ui/plantillas/compras/cuenta/*"
+  ],
   "test/web/ficha-de-proveedor-de-compras.test.ts": [
     "apps/web/app/s/app/(operacion)/compras/proveedores/**",
     "apps/web/app/s/app/acciones-de-ficha-de-proveedor.ts",

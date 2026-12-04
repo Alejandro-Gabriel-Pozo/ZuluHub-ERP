@@ -245,4 +245,55 @@ describe.skipIf(base === null)("compras: lecturas de retenciones y anticipos", (
       codigo(await c.consultas.pagosDeUnProveedor(m.e.operador, { proveedorId: m.proveedor })),
     ).toBe("SIN_PERMISO");
   });
+
+  it("facturas abiertas del proveedor: por vencimiento, con lo pendiente, solo dentro del alcance; con un pago parcial baja el pendiente; el operador no lee", async () => {
+    const m = await armarMundo(c);
+    const tarde = await gastoDe(c, m, "1000.00", "1210.00", { vencimientoDePago: "2026-12-20" });
+    const temprano = await gastoDe(c, m, "2000.00", "2420.00", { vencimientoDePago: "2026-11-20" });
+    const ajena = await gastoDe(c, m, "500.00", "605.00", {
+      vencimientoDePago: "2026-11-25",
+      imputaciones: [{ sucursalId: m.e.otraSucursal, porcentaje: "100" }],
+    });
+    const facturas = async (quien = m.e.gerente) =>
+      valorDe(await c.consultas.facturasAbiertasDelProveedor(quien, { proveedorId: m.proveedor }));
+    expect((await facturas()).map((f) => [f.comprobanteId, f.pendiente])).toEqual([
+      [temprano, "2420.00"],
+      [ajena, "605.00"],
+      [tarde, "1210.00"],
+    ]);
+    valorDe(
+      await c.casos.declararPagoACuenta(
+        m.e.gerente,
+        pagoACuenta(m, {
+          medios: [{ medio: "TRANSFERENCIA", importe: "400.00" }],
+          imputaciones: [{ comprobanteId: temprano, importe: "400.00" }],
+        }) as never,
+      ),
+    );
+    expect((await facturas())[0]).toMatchObject({
+      comprobanteId: temprano,
+      total: "2420.00",
+      pendiente: "2020.00",
+      vencimientoDePago: "2026-11-20",
+    });
+    // Quien alcanza solo una sucursal no ve la factura de la otra.
+    const persona = m.e.administrador.personaId as string;
+    c.alcances.set(persona, [m.e.sucursal]);
+    try {
+      expect((await facturas(m.e.administrador)).map((f) => f.comprobanteId)).toEqual([
+        temprano,
+        tarde,
+      ]);
+    } finally {
+      c.alcances.delete(persona);
+    }
+    expect(
+      codigo(
+        await c.consultas.facturasAbiertasDelProveedor(m.e.operador, { proveedorId: m.proveedor }),
+      ),
+    ).toBe("SIN_PERMISO");
+    expect(
+      codigo(await c.consultas.facturasAbiertasDelProveedor(m.e.gerente, { proveedorId: "x" })),
+    ).toBe("IDENTIFICADOR_INVALIDO");
+  });
 });

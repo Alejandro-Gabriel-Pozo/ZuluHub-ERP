@@ -1,9 +1,23 @@
 import { pantallaDeOperacion, conTitulo } from "../../../../../../../pantallas/operacion";
 import { cargarLaFichaDelProveedor } from "../../../../../../../servidor/ficha-de-proveedor";
 import { accionesDeLaFichaDelProveedor } from "../../../../../../../servidor/acciones-de-la-ficha-del-proveedor";
+import {
+  cargarLoDeLaCuenta,
+  nuevaClaveDeCuenta,
+} from "../../../../../../../servidor/cuenta-del-proveedor";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
 import { PantallaDeFichaDeProveedor } from "../../../../../../../ui/plantillas/compras/proveedor/PantallaDeFichaDeProveedor";
 import { textosDeProveedor } from "../../../../../../../ui/plantillas/compras/proveedor/textos-de-proveedor";
+import { SeccionDeCuenta } from "../../../../../../../ui/plantillas/compras/cuenta/SeccionDeCuenta";
+import { facturasParaElegir } from "../../../../../../../ui/plantillas/compras/cuenta/modelo-de-pagos";
+import { textosDeCuenta } from "../../../../../../../ui/plantillas/compras/cuenta/textos-de-cuenta";
+import { rutaDeLaFichaDelProveedor } from "../../../../../../../ui/plantillas/compras/proveedor/modelo-de-ficha-de-proveedor";
+import {
+  anularElPagoACuentaAccion,
+  anularLaRetencionAccion,
+  pagarACuentaAccion,
+  registrarElAnticipoAccion,
+} from "../../../../acciones-de-cuenta-del-proveedor";
 import {
   agregarComprobanteAccion,
   agregarPuntoDeVentaAccion,
@@ -27,12 +41,40 @@ export default async function PaginaDeLaFichaDelProveedor({
     const respuesta = await cargarLaFichaDelProveedor(contexto, id);
     if (!respuesta.ok) return <ErrorDelDetalle error={respuesta.error} />;
     const ficha = respuesta.dato;
+    const cuenta = await cargarLoDeLaCuenta(contexto, ficha.parteId);
+    const ruta = rutaDeLaFichaDelProveedor(ficha.parteId);
     return conTitulo(
       ficha.nombre ?? "—",
       <PantallaDeFichaDeProveedor
         ficha={ficha}
         permisos={await accionesDeLaFichaDelProveedor(contexto)}
         textos={textosDeProveedor()}
+        cuenta={
+          cuenta === null ? undefined : (
+            <SeccionDeCuenta
+              permisos={cuenta.permisos}
+              pagos={cuenta.pagos}
+              facturas={facturasParaElegir(cuenta.facturas)}
+              sucursales={cuenta.sucursales}
+              cajas={cuenta.cajas}
+              hoy={cuenta.hoy}
+              acciones={{
+                pagar: pagarACuentaAccion.bind(null, ficha.parteId, nuevaClaveDeCuenta(), ruta),
+                anticipar: registrarElAnticipoAccion.bind(
+                  null,
+                  ficha.parteId,
+                  nuevaClaveDeCuenta(),
+                  ruta,
+                ),
+                anularPago: (pagoId) =>
+                  anularElPagoACuentaAccion.bind(null, pagoId, nuevaClaveDeCuenta(), ruta),
+                anularRetencion: (retencionId) =>
+                  anularLaRetencionAccion.bind(null, retencionId, nuevaClaveDeCuenta(), ruta),
+              }}
+              textos={textosDeCuenta()}
+            />
+          )
+        }
         acciones={{
           agregarPuntoDeVenta: agregarPuntoDeVentaAccion.bind(null, ficha.parteId),
           pedirPuntoDeVenta: pedirPuntoDeVentaAccion.bind(null, ficha.parteId),

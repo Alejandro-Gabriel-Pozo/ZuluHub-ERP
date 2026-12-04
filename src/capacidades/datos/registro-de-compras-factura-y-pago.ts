@@ -1,4 +1,5 @@
 import { DEL_GASTO, NUEVO_GASTO, REGISTRAR_UN_GASTO } from "./del-gasto-de-compras";
+import { DE_LA_CUENTA, PAGAR_A_CUENTA, PANEL_DE_CUENTA } from "./del-pago-a-cuenta-de-compras";
 import type { DefinicionDeDato, Proposito } from "./tipos-de-datos";
 
 /**
@@ -50,17 +51,23 @@ export const DATOS_DE_COMPRAS_FACTURA_Y_PAGO = {
   "fecha-de-pago-de-compra": {
     // Que la fecha sea real y no futura (el «hoy» de Argentina) lo decide el servidor (`leerPago`); la pantalla solo ofrece la de hoy y tope en hoy como ayuda.
     ficha: "src/primitivas/tiempo/fecha-civil.ts",
-    propositos: [DE_PAGAR_UNA_FACTURA("Fecha en que se pagó la factura (por defecto, hoy).")],
-    consumidores: [FORMULARIO_DE_PAGO],
-    ponerPor: PAGAR_FACTURA,
+    propositos: [
+      DE_PAGAR_UNA_FACTURA("Fecha en que se pagó la factura (por defecto, hoy)."),
+      DE_LA_CUENTA("Fecha en que se pagó a cuenta o se registró el anticipo (por defecto, hoy)."),
+    ],
+    consumidores: [FORMULARIO_DE_PAGO, PANEL_DE_CUENTA],
+    ponerPor: [...PAGAR_FACTURA, ...PAGAR_A_CUENTA],
     requiere: REQUIERE_COMPRAS,
   },
   "medio-de-pago-de-compra": {
     // La lista cerrada vive UNA vez, en el dominio (`MEDIOS_DE_PAGO`, la misma de los tipos de medio de caja): la pantalla la importa.
     ficha: "src/modulos/compras/dominio/pago.ts",
-    propositos: [DE_PAGAR_UNA_FACTURA("Con qué medio se pagó la factura (lista cerrada).")],
-    consumidores: [FORMULARIO_DE_PAGO],
-    ponerPor: PAGAR_FACTURA,
+    propositos: [
+      DE_PAGAR_UNA_FACTURA("Con qué medio se pagó la factura (lista cerrada)."),
+      DE_LA_CUENTA("Con qué medio se pagó a cuenta o se registró el anticipo (lista cerrada)."),
+    ],
+    consumidores: [FORMULARIO_DE_PAGO, PANEL_DE_CUENTA],
+    ponerPor: [...PAGAR_FACTURA, ...PAGAR_A_CUENTA],
     requiere: REQUIERE_COMPRAS,
   },
   "importe-de-medio-de-pago-de-compra": {
@@ -70,9 +77,10 @@ export const DATOS_DE_COMPRAS_FACTURA_Y_PAGO = {
       DE_PAGAR_UNA_FACTURA(
         "Cuánto paga cada medio cuando la factura se paga con varios (la suma es el total de la factura; con un solo medio no se escribe).",
       ),
+      DE_LA_CUENTA("Cuánto se transfirió con cada medio en un pago a cuenta o un anticipo."),
     ],
-    consumidores: [FORMULARIO_DE_PAGO],
-    ponerPor: PAGAR_FACTURA,
+    consumidores: [FORMULARIO_DE_PAGO, PANEL_DE_CUENTA],
+    ponerPor: [...PAGAR_FACTURA, ...PAGAR_A_CUENTA],
     requiere: REQUIERE_COMPRAS,
   },
   "caja-de-pago-de-compra": {
@@ -81,9 +89,10 @@ export const DATOS_DE_COMPRAS_FACTURA_Y_PAGO = {
       DE_PAGAR_UNA_FACTURA(
         "Caja abierta de la sucursal de la que sale el efectivo (solo con el medio efectivo, y obligatoria).",
       ),
+      DE_LA_CUENTA("Caja abierta de la que sale el efectivo de un pago a cuenta o un anticipo."),
     ],
-    consumidores: [FORMULARIO_DE_PAGO],
-    ponerPor: PAGAR_FACTURA,
+    consumidores: [FORMULARIO_DE_PAGO, PANEL_DE_CUENTA],
+    ponerPor: [...PAGAR_FACTURA, ...PAGAR_A_CUENTA],
     requiere: REQUIERE_COMPRAS,
   },
   "motivo-de-egreso-de-compra": {
@@ -91,9 +100,10 @@ export const DATOS_DE_COMPRAS_FACTURA_Y_PAGO = {
     ficha: "src/modulos/compras/dominio/registrar-compra.ts",
     propositos: [
       DE_PAGAR_UNA_FACTURA("Motivo del egreso de caja de un pago en efectivo (obligatorio)."),
+      DE_LA_CUENTA("Motivo del egreso de caja de un pago a cuenta o un anticipo en efectivo."),
     ],
-    consumidores: [FORMULARIO_DE_PAGO],
-    ponerPor: PAGAR_FACTURA,
+    consumidores: [FORMULARIO_DE_PAGO, PANEL_DE_CUENTA],
+    ponerPor: [...PAGAR_FACTURA, ...PAGAR_A_CUENTA],
     requiere: REQUIERE_COMPRAS,
   },
   "tipo-de-comprobante-de-compra": {
