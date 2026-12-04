@@ -15,6 +15,10 @@ type R<S> = Resultado<S, ErrorDeCompras>;
  * ORDEN DE BLOQUEO (el único lugar donde está escrito): el COMPROBANTE de la FACTURA, después la NOTA (su comprobante), el PAGO y por último la PARTE del libro. Lo cumplen registrar y anular la factura, declarar y anular el pago (que
  * antes bloqueaba el pago primero: cruzado con anular la factura era un abrazo mortal posible) y registrar y anular una nota de crédito (la base bloquea la factura al insertar la nota; anular la nota bloquea primero la factura).
  * Chequeo: `compras-pago-en-el-libro.test.ts` y `compras-nota-en-el-libro.test.ts` (dos actores, todas las combinaciones).
+ *
+ * VARIAS FACTURAS A LA VEZ (pago a cuenta y su anulación, CP-2a): los comprobantes se bloquean en orden de id ASCENDENTE, después el pago y por último la parte del libro. Un pago que imputa [A, B] y otro que imputa [B, A] toman
+ * los dos el comprobante de menor id primero, así que se turnan y no se abrazan. El pago a cuenta es de solo inserción (sin `UPDATE`), por eso su «bloqueo» es la inserción con su clave y la única del espejo; lo que lo
+ * serializa con el resto es el libro (`saldo_de_asiento`) bajo SERIALIZABLE con reintento. Chequeo: `compras-pago-a-cuenta-concurrencia.test.ts` ([A, B] contra [B, A], todas las rondas).
  */
 export async function asentarElCargoDeLaFactura(
   tx: TxDeCompras,

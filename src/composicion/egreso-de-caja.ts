@@ -71,6 +71,16 @@ export function crearEgresoDeCaja(): EgresoDeCaja {
         : { ok: false, error: codigoDeEgreso(r.error) };
     },
     async anular(tx, contexto, entrada) {
+      if (entrada.cajaId !== undefined) {
+        // El efectivo vuelve a la caja de la que salió: tiene que estar dentro del alcance de quien anula (falla cerrado, sin escribir).
+        const caja = await comoTxDeCaja(tx).cajas.obtener(contexto.empresaId, entrada.cajaId);
+        if (caja === null) return { ok: false, error: "CAJA_NO_ENCONTRADA" };
+        if (
+          !exigirSucursal(await tx.autorizacion.sucursalesDelActor(contexto), caja.sucursalId).ok
+        ) {
+          return { ok: false, error: "CAJA_DE_OTRA_SUCURSAL" };
+        }
+      }
       const r = await cajaParaCompras.anularEgresoEnTx(comoTxDeCaja(tx), contexto, {
         origen: { tipo: "PAGO_A_PROVEEDOR", id: entrada.pagoId },
         motivo: entrada.motivo,

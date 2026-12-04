@@ -25,6 +25,21 @@ export {
   claveDelCargo,
   claveDelPago,
 } from "./dominio/cargo-de-factura";
+export {
+  CLASE_DE_LA_RETENCION,
+  CLASE_DEL_CREDITO_A_FAVOR,
+  CLASE_DEL_PAGO_A_CUENTA,
+  DETALLE_DE_LA_ANULACION_DEL_PAGO_A_CUENTA,
+  ORDEN_DEL_EXCEDENTE,
+  ORDEN_DEL_PAGO_A_CUENTA,
+  ORIGEN_DEL_PAGO_A_CUENTA,
+  claveDeLaImputacionDelPagoACuenta,
+  claveDelAsientoDelPagoACuenta,
+  claveDelEspejoDelPagoACuenta,
+  ordenDeLaRetencion,
+  repartirElPagoACuenta,
+  type CargoParaElReparto,
+} from "./dominio/pago-a-cuenta";
 export { crearConsultasDeCompras, type ConsultasDeCompras } from "./consultas/consultas";
 export type {
   CodigoDeEgresoDeCaja,

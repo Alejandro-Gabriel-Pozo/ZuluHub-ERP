@@ -96,6 +96,16 @@ export function armarDeclararPago(dependencias: DependenciasDeCompras) {
           if (!esClasePagable(comprobante.clase)) return err("COMPROBANTE_NO_PAGABLE");
           const vigente = await tx.pagosDeProveedor.vigenteDe(empresaId, comprobante.id);
           if (vigente !== null) return err({ error: "COMPROBANTE_YA_PAGADO", pagoId: vigente.id });
+          // Una factura con algo imputado por un pago a cuenta no se paga «completa» por acá: `declararPago` cancelaría su neto entero y el libro rechazaría el importe. Primero se anula ese pago (CP-2a).
+          const aCuenta = await dependencias.libroDeProveedores.pagosACuentaImputadosAlComprobante(
+            tx,
+            contexto,
+            { comprobanteId: comprobante.id },
+          );
+          if (!aCuenta.ok) return err(aCuenta.error);
+          if (aCuenta.valor[0] !== undefined) {
+            return err({ error: "COMPROBANTE_CON_PAGO_A_CUENTA", pagoId: aCuenta.valor[0] });
+          }
           // Lo que se paga es el NETO de la factura (total − notas de crédito vigentes), leído acá, bajo el bloqueo de la factura (que las notas también toman al cargarse): la suma de los medios se compara con él y no con nada
           // que mande el navegador. Sin nada para pagar (las notas lo acreditan todo) no hay pago, ni salida de caja, ni asiento. Previene: pagar de más lo que el proveedor ya acreditó. Chequeo: `test/integracion/compras-pago-por-el-neto.test.ts`.
           const acreditado = await tx.notasDeCredito.acreditadoDe(empresaId, comprobante.id);

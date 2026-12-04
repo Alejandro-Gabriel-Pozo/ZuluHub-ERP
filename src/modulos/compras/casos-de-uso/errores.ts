@@ -136,6 +136,10 @@ export const CODIGOS_DE_ERROR_DE_COMPRAS = [
   "PERIODO_INVALIDO",
   "IMPUTACION_INVALIDA",
   "IMPUTACION_CAMBIO",
+  "RETENCION_INVALIDA",
+  "IMPUTACION_DE_PAGO_INVALIDA",
+  "IMPUTACIONES_EXCEDEN_LO_CANCELADO",
+  "ANTICIPO_APLICADO",
 ] as const;
 export type CodigoDeErrorDeCompras = (typeof CODIGOS_DE_ERROR_DE_COMPRAS)[number];
 
@@ -164,6 +168,10 @@ export type ErrorDeCompras =
   | Readonly<{ error: "REMITO_YA_REGISTRADO"; recepcionId: string | null }>
   | Readonly<{ error: "COMPROBANTE_YA_REGISTRADO"; comprobanteId: string | null }>
   | Readonly<{ error: "COMPROBANTE_YA_PAGADO"; pagoId: string | null }>
+  /** La factura tiene imputado un pago a cuenta (`pagoId` es el primero, por id): no se paga completa con `declararPago` hasta deshacerlo. */
+  | Readonly<{ error: "COMPROBANTE_CON_PAGO_A_CUENTA"; pagoId: string }>
+  /** El comprobante tiene imputado un pago a cuenta (`pagoId` es el primero, por id): no se anula hasta anular el pago. */
+  | Readonly<{ error: "COMPROBANTE_CON_PAGOS"; pagoId: string }>
   /** La factura ya fue reemplazada: `reemplazoId` es la nueva vigente (`null` solo si lo dijo la base, que no sabe con quién choca). */
   | Readonly<{ error: "FACTURA_YA_REEMPLAZADA"; reemplazoId: string | null }>
   | Readonly<{ error: "FUNCION_NO_INCLUIDA"; perilla: string }>;

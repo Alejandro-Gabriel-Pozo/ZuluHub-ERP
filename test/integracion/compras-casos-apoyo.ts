@@ -173,6 +173,13 @@ export async function montarCompras(
         caePago();
         return real.anularPago(...a);
       },
+      // El pago a cuenta (CP-2a): pasa sin falla inyectada; sus pruebas arman su propio libro con la falla que necesitan.
+      cargosAbiertosDelProveedor: real.cargosAbiertosDelProveedor,
+      registrarPagoACuenta: real.registrarPagoACuenta,
+      anularPagoACuenta: real.anularPagoACuenta,
+      pagosACuentaImputadosAlComprobante: real.pagosACuentaImputadosAlComprobante,
+      comprobantesImputadosPorElPagoACuenta: real.comprobantesImputadosPorElPagoACuenta,
+      centrosDeCostoDelPagoACuenta: real.centrosDeCostoDelPagoACuenta,
     };
   };
   const entorno = crearEntornoDePrueba(propia.base, opciones.conexiones ?? 12, (tx) => {

@@ -709,6 +709,12 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/[id]"
     },
+    "compras.anularPagoACuenta": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla todavía: el servidor del pago a cuenta (CP-2a) llega antes que sus pantallas; los textos «compras.cuenta.*» están aprobados por el dueño (04/12/2026) y no se escriben en la interfaz en este tramo.",
+      "tramo": "Compras CP-2c: pantallas del pago a cuenta, el anticipo y las retenciones, con maqueta y textos aprobados.",
+      "vence": "2027-02-28"
+    },
     "compras.anularRecepcionPendiente": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/recepciones"
@@ -789,6 +795,12 @@
     "compras.declararPago": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/[id]/pago"
+    },
+    "compras.declararPagoACuenta": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla todavía: el servidor del pago a cuenta (CP-2a) llega antes que sus pantallas; los textos «compras.cuenta.*» están aprobados por el dueño (04/12/2026) y no se escriben en la interfaz en este tramo.",
+      "tramo": "Compras CP-2c: pantallas del pago a cuenta, el anticipo y las retenciones, con maqueta y textos aprobados.",
+      "vence": "2027-02-28"
     },
     "compras.dejarDeUsarComprobante": {
       "estado": "CON_PANTALLA",
@@ -973,6 +985,12 @@
     "compras.reemplazarFactura": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/[id]/cambiar-comprobante"
+    },
+    "compras.registrarAnticipoAProveedor": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla todavía: el servidor del pago a cuenta (CP-2a) llega antes que sus pantallas; los textos «compras.cuenta.*» están aprobados por el dueño (04/12/2026) y no se escriben en la interfaz en este tramo.",
+      "tramo": "Compras CP-2c: pantallas del pago a cuenta, el anticipo y las retenciones, con maqueta y textos aprobados.",
+      "vence": "2027-02-28"
     },
     "compras.registrarCompra": {
       "estado": "CON_PANTALLA",
