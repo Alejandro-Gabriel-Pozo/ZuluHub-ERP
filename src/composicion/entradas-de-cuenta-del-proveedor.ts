@@ -219,7 +219,7 @@ export function entradaDeRetencionesIncompletas(
 ): Resultado<EntradaWebDeRetencionesIncompletas, ErrorDeEntrada> {
   const leida = leer(FORMA_DE_INCOMPLETAS, crudo);
   if (!leida.ok) return leida;
-  return { ok: true, valor: sinVacios(leida.valor) as EntradaWebDeRetencionesIncompletas };
+  return { ok: true, valor: sinVacios(leida.valor) };
 }
 
 /** Aplicar un saldo a favor (un anticipo) contra una factura o un gasto (CP-2c-2): la clave de la hoja abierta, el pago, el comprobante y el importe (texto decimal). Nada más: la empresa y quién aplica salen de la sesión. */

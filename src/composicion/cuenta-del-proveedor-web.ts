@@ -212,7 +212,7 @@ export function retencionesConDatosIncompletos(
     crudo,
     entradaDeRetencionesIncompletas,
     (entrada) => d.consultas().retencionesConDatosIncompletos(contexto, entrada),
-    (s) => s as RetencionesIncompletasParaLaPantalla,
+    (s) => s,
   );
 }
 
