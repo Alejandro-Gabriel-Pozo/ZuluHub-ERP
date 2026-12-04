@@ -147,6 +147,80 @@ describe("leerAnticipo", () => {
   });
 });
 
+describe("leerAnticipo con porcentajes", () => {
+  const leer = (porcentajes: unknown, extra: Record<string, unknown> = {}) =>
+    leerAnticipo({ ...base, porcentajes, ...extra }, AHORA);
+
+  it("normaliza a dos decimales, ordena por sucursal y saca las sucursales de ahí", () => {
+    const r = leer([
+      { sucursalId: SUCURSAL, porcentaje: "40" },
+      { sucursalId: A, porcentaje: "60.5" },
+    ]);
+    expect(r).toMatchObject({ ok: false });
+    expect(
+      leer([
+        { sucursalId: SUCURSAL, porcentaje: "40" },
+        { sucursalId: A, porcentaje: "60" },
+      ]),
+    ).toMatchObject({
+      ok: true,
+      valor: {
+        sucursalIds: [A, SUCURSAL],
+        porcentajes: [
+          { sucursalId: A, porcentaje: "60.00" },
+          { sucursalId: SUCURSAL, porcentaje: "40.00" },
+        ],
+      },
+    });
+  });
+
+  it("sin porcentajes el pedido es el de siempre (porcentajes en null)", () => {
+    expect(leerAnticipo({ ...base, sucursalIds: [A] }, AHORA)).toMatchObject({
+      ok: true,
+      valor: { sucursalIds: [A], porcentajes: null },
+    });
+    expect(leer(null)).toMatchObject({ ok: true, valor: { porcentajes: null } });
+  });
+
+  it("«sin sucursal» va sola y al 100: sin sucursales y con los porcentajes en null-sucursal", () => {
+    expect(leer([{ sucursalId: null, porcentaje: "100" }])).toMatchObject({
+      ok: true,
+      valor: { sucursalIds: [], porcentajes: [{ sucursalId: null, porcentaje: "100.00" }] },
+    });
+  });
+
+  it("rechaza lo que no suma 100, repetidos, vacíos, mal formados, «sin sucursal» combinada y porcentajes con sucursalIds", () => {
+    const mal = "IMPUTACION_DE_PAGO_INVALIDA";
+    for (const p of [
+      [
+        { sucursalId: A, porcentaje: "50" },
+        { sucursalId: B, porcentaje: "49.99" },
+      ],
+      [
+        { sucursalId: A, porcentaje: "50" },
+        { sucursalId: A, porcentaje: "50" },
+      ],
+      [],
+      "no es lista",
+      [{ sucursalId: A, porcentaje: 100 }],
+      [{ sucursalId: "x", porcentaje: "100" }],
+      [{ sucursalId: A, porcentaje: "0" }],
+      [{ sucursalId: A, porcentaje: "100.001" }],
+      [
+        { sucursalId: null, porcentaje: "50" },
+        { sucursalId: A, porcentaje: "50" },
+      ],
+      Array.from({ length: 21 }, (_, i) => ({ sucursalId: A, porcentaje: String(i) })),
+    ]) {
+      expect(leer(p)).toEqual({ ok: false, error: mal });
+    }
+    expect(leer([{ sucursalId: A, porcentaje: "100" }], { sucursalIds: [A] })).toEqual({
+      ok: false,
+      error: mal,
+    });
+  });
+});
+
 describe("repartirElPagoACuenta", () => {
   const reparto = (
     transferido: bigint,
@@ -331,13 +405,17 @@ describe("claves y huella", () => {
       huella(leer(), { modo: "LO_MAS_ANTIGUO" }),
       huella(leer(), { imputaciones: [i1] }),
       huella(leer(), { sucursalIds: [SUCURSAL] }),
+      huella(leer(), { porcentajes: [{ sucursalId: SUCURSAL, porcentaje: "100.00" }] }),
       huella(leer(), { salida: { cajaId: A, motivo: "Pago" } }),
       huella(leer({ fechaDePago: "2026-10-10" })),
       huella(leer({ medios: [{ medio: "QR", importe: "900.00" }] })),
       huella(leer({ retenciones: [{ tipo: "IVA", importe: "10.00" }] })),
       huella(leer({ retenciones: [{ tipo: "IVA", importe: "10.00", referencia: "x" }] })),
     ]);
-    expect(distintas.size).toBe(10);
+    expect(distintas.size).toBe(11);
+    // Sin porcentajes informados (ausentes o `null`) la huella es la de siempre.
+    expect(huella(leer(), { porcentajes: null })).toBe(huella());
+    expect(huella(leer(), { porcentajes: [] })).toBe(huella());
     expect(
       huellaDelPagoACuenta("registrar_anticipo", leer(), {
         proveedorId: A,
