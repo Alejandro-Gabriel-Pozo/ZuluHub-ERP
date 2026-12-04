@@ -7,7 +7,7 @@ import type { TextosDeCuenta } from "./textos-de-cuenta";
 
 type Accion = (previo: ResultadoDeCuenta, datos: FormData) => Promise<ResultadoDeCuenta>;
 
-export type PermisosDeLaCuenta = Readonly<{
+type PermisosDeLaCuenta = Readonly<{
   /** `comprobantes_de_proveedor.pagar`: pagar a cuenta y registrar un anticipo. */
   pagar: boolean;
   /** `comprobantes_de_proveedor.anular_pago`: anular un pago y una retención. */

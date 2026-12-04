@@ -56,7 +56,6 @@ export const retencionEnBlanco = (id: number): FilaDeRetencion => ({
 
 /** Cómo se aplica el pago a las facturas: «La más antigua primero» (el servidor reparte) o «Elegir facturas» (cada una con su importe). */
 export type ModoDeAplicacion = "ANTIGUA" | "ELEGIR";
-export const MODOS_DE_APLICACION: readonly ModoDeAplicacion[] = ["ANTIGUA", "ELEGIR"];
 
 /** Una factura abierta del proveedor con lo que se le aplica en este pago (`elegida` y `importe` solo cuentan en el modo «Elegir facturas»). */
 export type FilaDeFacturaAbierta = Readonly<{
