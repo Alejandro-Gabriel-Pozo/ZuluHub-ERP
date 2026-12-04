@@ -612,4 +612,90 @@ describe.skipIf(base === null)("compras: el pago a cuenta", () => {
     await verificar();
     expect(await l.saldo(m)).toBe("-1233.34");
   });
+
+  it("IDENTIDAD: cancelado = lo transferido + Σ retenciones = Σ imputado + excedente, sin perder un centavo, con [A, B], retenciones imputadas a las dos facturas, excedente y anticipo", async () => {
+    const m = await armarMundo(c);
+    const identidad = async (pagoId: string) => {
+      const [fila] = await c.filas<{
+        cancelado: string;
+        asentado: string;
+        imputado: string;
+        abierto: string;
+      }>(
+        `select (p.importe + coalesce((select sum(r.importe) from retencion_de_pago r where r.pago_id = p.id and r.anula_a is null), 0))::text as cancelado,
+                (select coalesce(sum(-a.importe), 0) from asiento_de_saldo a where a.origen_id = p.id and a.origen_tipo = 'compras.pago_a_proveedor' and a.naturaleza = 'ORIGINAL')::text as asentado,
+                (select coalesce(sum(s.importe_imputado), 0) from asiento_de_saldo a join saldo_de_asiento s on s.asiento_id = a.id and s.empresa_id = a.empresa_id
+                  where a.origen_id = p.id and a.origen_tipo = 'compras.pago_a_proveedor' and a.naturaleza = 'ORIGINAL')::text as imputado,
+                (select coalesce(sum(s.tope - s.importe_imputado), 0) from asiento_de_saldo a join saldo_de_asiento s on s.asiento_id = a.id and s.empresa_id = a.empresa_id
+                  where a.origen_id = p.id and a.origen_tipo = 'compras.pago_a_proveedor' and a.naturaleza = 'ORIGINAL')::text as abierto
+           from pago_a_proveedor p where p.id = $1`,
+        [pagoId],
+      );
+      expect(fila?.asentado).toBe(fila?.cancelado);
+      expect((Number(fila?.imputado) + Number(fila?.abierto)).toFixed(2)).toBe(fila?.cancelado);
+      return fila as { cancelado: string; imputado: string; abierto: string };
+    };
+    const a = await gastoDe(c, m, "1000.00", "1210.00");
+    const b = await gastoDe(c, m, "2000.00", "2420.00", {
+      imputaciones: [{ sucursalId: m.e.otraSucursal, porcentaje: "100" }],
+    });
+    // [A, B] con retenciones que se imputan a las dos facturas (la primera retención cubre el final de A y el principio de B).
+    const dos = valorDe(
+      await pagar(m, {
+        medios: [{ medio: "TRANSFERENCIA", importe: "1000.01" }],
+        imputaciones: [
+          { comprobanteId: a, importe: "1210.00" },
+          { comprobanteId: b, importe: "2000.00" },
+        ],
+        retenciones: [
+          retencion({ importe: "333.33" }),
+          retencion({ tipo: "IVA", importe: "1876.66" }),
+        ],
+      }),
+    );
+    expect(await identidad(dos.pagoId)).toMatchObject({
+      cancelado: "3210.00",
+      imputado: "3210.00",
+      abierto: "0.00",
+    });
+    // Con excedente a favor.
+    const g = await gastoDe(c, m, "1000.00", "1210.00");
+    const conExcedente = valorDe(
+      await pagar(m, {
+        medios: [{ medio: "QR", importe: "1000.00" }],
+        imputaciones: [{ comprobanteId: g, importe: "1210.00" }],
+        retenciones: [retencion({ importe: "500.00" })],
+      }),
+    );
+    expect(await identidad(conExcedente.pagoId)).toMatchObject({
+      cancelado: "1500.00",
+      imputado: "1210.00",
+      abierto: "290.00",
+    });
+    // Anticipo con retenciones abiertas.
+    const { imputaciones: _i, ...pedido } = pagoACuenta(m, {
+      retenciones: [retencion({ importe: "7.77" })],
+    });
+    void _i;
+    const ant = valorDe(await c.casos.registrarAnticipoAProveedor(m.e.gerente, pedido as never));
+    expect(await identidad(ant.pagoId)).toMatchObject({
+      cancelado: "1007.77",
+      imputado: "0.00",
+      abierto: "1007.77",
+    });
+    // Las retenciones superan lo imputable: lo que sobra queda abierto en la retención.
+    const h = await gastoDe(c, m, "100.00", "121.00");
+    const sobra = valorDe(
+      await pagar(m, {
+        medios: [{ medio: "QR", importe: "10.00" }],
+        imputaciones: [{ comprobanteId: h, importe: "121.00" }],
+        retenciones: [retencion({ importe: "500.00" })],
+      }),
+    );
+    expect(await identidad(sobra.pagoId)).toMatchObject({
+      cancelado: "510.00",
+      imputado: "121.00",
+      abierto: "389.00",
+    });
+  });
 });
