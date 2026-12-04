@@ -1,6 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { REGLAS_DE_EMPRESA } from "../../src/capacidades/permisos/empresa";
+import { crearConsultasDeIdentidad } from "../../src/modulos/identidad/publico";
 import {
+  ajustarLaImputacion,
+  anularElGasto,
   cotizarElGasto,
   fichaDelGasto,
   listarLosGastos,
@@ -37,9 +41,14 @@ describe.skipIf(base === null)("composición web: gastos", () => {
   beforeAll(async () => {
     if (base === null) return;
     c = await montarCompras(base);
+    const identidad = crearConsultasDeIdentidad({
+      transacciones: c.entorno,
+      reglas: REGLAS_DE_EMPRESA,
+    });
     d = {
       casosDeUso: () => c.casos,
       consultas: () => c.consultas,
+      consultasDeIdentidad: () => identidad,
       respuesta: { registrar: (x) => registrados.push(x) },
     };
   });
@@ -219,5 +228,87 @@ describe.skipIf(base === null)("composición web: gastos", () => {
       },
     });
     expect(await cuantos(m)).toBe(0);
+  });
+
+  it("ajustar y anular para la pantalla: el pedido sale por lista de permitidos, el ajuste muestra el historial con el correo de quien ajustó (nunca su id) y anular deja el gasto «Anulado» con su motivo", async () => {
+    const m = await armar();
+    const hecho = await registrarElGasto(d, m.e.gerente, pedido(m));
+    if (!hecho.ok) throw new Error("tenía que registrarse");
+    const id = hecho.dato.comprobanteId;
+    const ajuste = (extra: Record<string, unknown> = {}, clave: string = randomUUID()) => ({
+      clave,
+      comprobanteId: id,
+      sobreAjuste: 0,
+      motivo: "El medidor es compartido",
+      imputaciones: [{ sucursalId: m.e.sucursal, porcentaje: "100" }],
+      ...extra,
+    });
+    // Claves de más (la empresa, el cargo, quién ajusta) no se leen: el pedido se rechaza entero (el genérico).
+    expect(
+      await ajustarLaImputacion(d, m.e.gerente, { ...ajuste(), empresaId: randomUUID() }),
+    ).toMatchObject(GENERICO);
+    expect(
+      await ajustarLaImputacion(d, m.e.gerente, { ...ajuste(), importe: "1.00" }),
+    ).toMatchObject(GENERICO);
+    const clave = randomUUID();
+    const hecha = await ajustarLaImputacion(d, m.e.gerente, ajuste({}, clave));
+    expect(hecha).toEqual({
+      ok: true,
+      dato: { comprobanteId: id, numero: 1, yaExistia: false, yaEstaba: false },
+    });
+    // Repetir (doble toque) no duplica.
+    expect(await ajustarLaImputacion(d, m.e.gerente, ajuste({}, clave))).toMatchObject({
+      ok: true,
+      dato: { yaExistia: true },
+    });
+    const ficha = await fichaDelGasto(d, m.e.gerente, id, true);
+    if (!ficha.ok) throw new Error("la ficha tenía que salir");
+    expect(ficha.dato.ajusteVigente).toBe(1);
+    expect(ficha.dato.imputaciones).toEqual([
+      { sucursalId: m.e.sucursal, porcentaje: "100.00", importe: "12100.00" },
+    ]);
+    expect(ficha.dato.historial.map((h) => [h.numero, h.motivo])).toEqual([
+      [0, null],
+      [1, "El medidor es compartido"],
+    ]);
+    const correo = ficha.dato.historial[1]?.registradoPor;
+    expect(typeof correo).toBe("string");
+    expect(JSON.stringify(ficha)).not.toContain(m.e.personaDelGerente);
+    // Sin permiso para ver personas, el «quién» sale en null y la ficha sale igual.
+    const sinPersonas: DependenciasDeGastosWeb = {
+      ...d,
+      consultasDeIdentidad: () => ({
+        personasParaMostrar: () => Promise.resolve({ ok: false, error: "SIN_PERMISO" }),
+      }),
+    };
+    const sinCorreo = await fichaDelGasto(sinPersonas, m.e.gerente, id, true);
+    expect(sinCorreo.ok && sinCorreo.dato.historial[1]?.registradoPor).toBeNull();
+    // El operador no ajusta ni anula (el guard lo rechaza con su propio código).
+    expect(await ajustarLaImputacion(d, m.e.operador, ajuste())).toMatchObject(SIN_PERMISO);
+    expect(
+      await anularElGasto(d, m.e.operador, { comprobanteId: id, motivo: "Se cargó mal" }),
+    ).toMatchObject(SIN_PERMISO);
+    // Anular: sin motivo no; con motivo queda «Anulado» con su motivo; dos veces, el genérico.
+    expect(await anularElGasto(d, m.e.gerente, { comprobanteId: id, motivo: "" })).toMatchObject({
+      ok: false,
+    });
+    expect(
+      await anularElGasto(d, m.e.gerente, { comprobanteId: id, motivo: "Se cargó mal", otro: 1 }),
+    ).toMatchObject(GENERICO);
+    expect(
+      await anularElGasto(d, m.e.gerente, { comprobanteId: id, motivo: "Se cargó mal" }),
+    ).toEqual({ ok: true, dato: { anulada: true } });
+    const anulado = await fichaDelGasto(d, m.e.gerente, id, true);
+    expect(anulado).toMatchObject({
+      ok: true,
+      dato: { estado: "ANULADO", motivoDeAnulacion: "Se cargó mal" },
+    });
+    expect(
+      await anularElGasto(d, m.e.gerente, { comprobanteId: id, motivo: "Se cargó mal" }),
+    ).toMatchObject(GENERICO);
+    // Un gasto anulado no se ajusta.
+    expect(await ajustarLaImputacion(d, m.e.gerente, ajuste({ sobreAjuste: 1 }))).toMatchObject(
+      GENERICO,
+    );
   });
 });

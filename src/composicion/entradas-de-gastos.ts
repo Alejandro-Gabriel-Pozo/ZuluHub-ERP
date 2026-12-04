@@ -104,3 +104,52 @@ export function entradaDeRegistrarGasto(
     },
   });
 }
+
+const formaDeAjustar = z.strictObject({
+  clave: identificador,
+  comprobanteId: identificador,
+  /** El número del ajuste cuya imputación vio quien ajusta (0 = la original). */
+  sobreAjuste: entero,
+  motivo: texto,
+  imputaciones: z.array(formaDeLaImputacion).min(1),
+});
+
+export type EntradaWebDeAjustarImputacion = Readonly<{
+  clave: string;
+  comprobanteId: string;
+  sobreAjuste: number;
+  motivo: string;
+  imputaciones: readonly Readonly<{ sucursalId: string | null; porcentaje: string }>[];
+}>;
+
+/** La frontera de «Ajustar imputación» (Compras GS-3): solo el reparto nuevo, el motivo, el ajuste que se vio y la clave del envío; el cargo, el IVA y la empresa no se leen del pedido. */
+export function entradaDeAjustarImputacion(
+  crudo: unknown,
+): Resultado<EntradaWebDeAjustarImputacion, ErrorDeEntrada> {
+  const forma = leer(formaDeAjustar, crudo);
+  if (!forma.ok) return forma;
+  const a = forma.valor;
+  return ok({
+    clave: a.clave,
+    comprobanteId: a.comprobanteId,
+    sobreAjuste: a.sobreAjuste,
+    motivo: a.motivo,
+    imputaciones: a.imputaciones.map((i) => ({
+      sucursalId: i.sucursalId ?? null,
+      porcentaje: i.porcentaje,
+    })),
+  });
+}
+
+const formaDeAnular = z.strictObject({ comprobanteId: identificador, motivo: texto });
+
+export type EntradaWebDeAnularGasto = Readonly<{ comprobanteId: string; motivo: string }>;
+
+/** La frontera de «Anular» un gasto (Compras GS-3): el gasto y el motivo; quién anula lo decide el servidor. */
+export function entradaDeAnularGasto(
+  crudo: unknown,
+): Resultado<EntradaWebDeAnularGasto, ErrorDeEntrada> {
+  const forma = leer(formaDeAnular, crudo);
+  if (!forma.ok) return forma;
+  return ok({ comprobanteId: forma.valor.comprobanteId, motivo: forma.valor.motivo });
+}

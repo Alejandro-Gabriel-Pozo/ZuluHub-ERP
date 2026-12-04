@@ -1,6 +1,8 @@
 import "server-only";
 import { errorDeCodigo, type Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import {
+  ajustarLaImputacion,
+  anularElGasto,
   cotizarElGasto,
   fichaDelGasto,
   listarLosGastos,
@@ -8,6 +10,7 @@ import {
   rubrosParaElegir,
   type DependenciasDeGastosWeb,
   type FichaDeGastoParaLaPantalla,
+  type GastoAjustadoParaLaPantalla,
   type GastoRegistradoParaLaPantalla,
   type ListaDeGastosParaLaPantalla,
   type RubroParaElegirEnLaPantalla,
@@ -29,6 +32,7 @@ import { sucursalesParaElegir } from "./sucursal-elegida";
 
 export type {
   FichaDeGastoParaLaPantalla,
+  GastoAjustadoParaLaPantalla,
   GastoRegistradoParaLaPantalla,
   ListaDeGastosParaLaPantalla,
   RubroParaElegirEnLaPantalla,
@@ -37,6 +41,7 @@ export type {
 const dependencias: DependenciasDeGastosWeb = {
   consultas: web.consultasDeCompras,
   casosDeUso: web.casosDeUsoDeCompras,
+  consultasDeIdentidad: web.consultasDeIdentidad,
   respuesta: dependenciasDeSesion.respuesta,
 };
 
@@ -116,4 +121,28 @@ export function registrarElGastoDelFormulario(
   pedido: unknown,
 ): Promise<Respuesta<GastoRegistradoParaLaPantalla>> {
   return conLaEmpresa((contexto) => registrarElGasto(dependencias, contexto, pedido));
+}
+
+/** Si la persona puede ajustar la imputación de un gasto (`gastos.ajustar_imputacion`): solo ayuda para ofrecer o esconder la acción; la pantalla y la acción vuelven a pedir el permiso y el alcance. */
+export function puedeAjustarLaImputacion(contexto: ContextoOperativo): Promise<boolean> {
+  return puedeLaAccion(contexto, "gastos.ajustar_imputacion");
+}
+
+/** Si la persona puede anular un gasto (`gastos.anular`): solo ayuda para ofrecer o esconder la acción; la acción vuelve a pedir el permiso y el alcance. */
+export function puedeAnularUnGasto(contexto: ContextoOperativo): Promise<boolean> {
+  return puedeLaAccion(contexto, "gastos.anular");
+}
+
+/** «Ajustar imputación»: corrige el reparto de un gasto. La clave de idempotencia y el ajuste que se vio viajan en el pedido y los valida la composición. */
+export function ajustarLaImputacionDelFormulario(
+  pedido: unknown,
+): Promise<Respuesta<GastoAjustadoParaLaPantalla>> {
+  return conLaEmpresa((contexto) => ajustarLaImputacion(dependencias, contexto, pedido));
+}
+
+/** «Anular» un gasto con su motivo. */
+export function anularElGastoDelFormulario(
+  pedido: unknown,
+): Promise<Respuesta<Readonly<{ anulada: true }>>> {
+  return conLaEmpresa((contexto) => anularElGasto(dependencias, contexto, pedido));
 }
