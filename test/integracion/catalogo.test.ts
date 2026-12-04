@@ -145,6 +145,8 @@ const TABLAS_DE_NEGOCIO = [
   "saldo_de_imputacion",
   "saldo_de_parte",
   "saldo_de_parte_por_centro_de_costo",
+  "salida_de_dinero_con_gasto", // 0135
+  "salida_marcada", // 0135
   "cuenta_del_cliente", // 0106
   "cobro",
   "arqueo_caja",
@@ -503,6 +505,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "saldo_de_parte",
             "saldo_de_parte_por_centro_de_costo",
           ].map((t) => `${t}:SELECT`), // 0092
+          ...["salida_de_dinero_con_gasto", "salida_marcada"].map((t) => `${t}:SELECT`), // 0135
           "cuenta_del_cliente:SELECT", // 0106
           "cuenta_consumo:SELECT", // 0028
           "linea_cuenta:SELECT", // 0028
@@ -907,6 +910,9 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "pedernal_app:saldo_de_imputacion.importe",
           "pedernal_app:saldo_de_parte.saldo",
           "pedernal_app:saldo_de_parte_por_centro_de_costo.saldo",
+          // 0135: la marca de la salida la escribe solo un disparador (guardia de profundidad); la marca no se actualiza
+          "pedernal_app:salida_marcada.marca_id",
+          "pedernal_app:salida_marcada.vigente",
           // 0106: la ficha de cuenta corriente cambia plazo, límite, estado y motivo (nada de lo que la identifica)
           ...["plazo_dias", "limite", "estado", "motivo_de_suspension"].map(
             (c) => `pedernal_app:cuenta_del_cliente.${c}`,
@@ -1929,6 +1935,19 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["empresa_id", "parte_id", "sentido", "moneda", "sucursal_id", "saldo"].map(
             (c) => `saldo_de_parte_por_centro_de_costo.${c}`,
           ),
+          // 0135: la marca de una salida con su gasto (solo inserción) y su derivada
+          ...[
+            "empresa_id",
+            "salida_id",
+            "comprobante_id",
+            "acto",
+            "anula_a",
+            "motivo",
+            "clave_idempotencia",
+            "huella",
+            "registrado_por",
+          ].map((c) => `salida_de_dinero_con_gasto.${c}`),
+          ...["empresa_id", "salida_id", "marca_id", "vigente"].map((c) => `salida_marcada.${c}`),
           // 0106: la ficha de cuenta corriente (la base fija `id`, `moneda`, `estado`, las fechas y la versión)
           ...[
             "empresa_id",

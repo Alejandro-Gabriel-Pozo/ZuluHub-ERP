@@ -31,6 +31,7 @@ const CON_ID = new Set([
   "COMPROBANTE_YA_REGISTRADO",
   "COMPROBANTE_YA_PAGADO",
   "FACTURA_YA_REEMPLAZADA",
+  "SALIDA_YA_MARCADA",
 ]);
 const TABLAS = [
   "configuracion_de_compras",
@@ -63,6 +64,8 @@ const TABLAS = [
   "correccion_de_lo_recibido",
   "rubro_de_gasto",
   "imputacion_de_comprobante",
+  "salida_de_dinero_con_gasto",
+  "salida_marcada",
 ];
 
 describe.skipIf(base === null)("compras: la persistencia contra el esquema real", () => {
@@ -120,7 +123,12 @@ describe.skipIf(base === null)("compras: la persistencia contra el esquema real"
       join(import.meta.dirname, "../../migraciones", "0129_rubros_de_gasto_e_imputacion.sql"),
       "utf8",
     );
+    const marcas = await readFile(
+      join(import.meta.dirname, "../../migraciones", "0135_salida_de_dinero_con_gasto.sql"),
+      "utf8",
+    );
     const fijas = [
+      ...marcas.matchAll(/CONSTRAINT = '(\w+)'/g),
       ...gastos.matchAll(/CONSTRAINT = '(\w+)'/g),
       ...correccionDeLoRecibido.matchAll(/CONSTRAINT = '(\w+)'/g),
       ...migracion.matchAll(/CONSTRAINT = '(\w+)'/g),
@@ -153,6 +161,7 @@ describe.skipIf(base === null)("compras: la persistencia contra el esquema real"
       ...deLaTabla("solo_por_disparadores", [
         "saldo_de_linea_de_recepcion",
         "saldo_de_linea_de_comprobante",
+        "salida_marcada",
       ]),
     ];
     expect(fijas.length).toBeGreaterThanOrEqual(3);

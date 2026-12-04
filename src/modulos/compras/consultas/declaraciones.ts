@@ -46,5 +46,6 @@ export const DECLARACIONES_DE_CONSULTAS = {
   pagosDeUnProveedor: { accion: "comprobantes_de_proveedor.pagar" },
   retencionesConDatosIncompletos: { accion: "comprobantes_de_proveedor.pagar" },
   listarRubrosParaGasto: { accion: "gastos.registrar" },
+  salidasCandidatasParaUnGasto: { accion: "gastos.ver" },
   cotizarGasto: { accion: "gastos.registrar" },
 } as const satisfies Record<string, DeclaracionDeCaso>;

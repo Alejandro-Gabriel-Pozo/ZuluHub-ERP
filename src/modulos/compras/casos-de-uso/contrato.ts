@@ -1,5 +1,6 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { CondicionDeIvaDeLaEmpresa } from "../dominio/comprobante";
+import type { SalidaParaMarcar } from "../dominio/marca-de-salida";
 import type { Resultado } from "../../../primitivas/resultado/resultado";
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import type { Transacciones } from "../../../puertos/transacciones";
@@ -305,6 +306,33 @@ export type EgresoDeCaja = Readonly<{
 }>;
 
 /**
+ * Las salidas de Caja con rubro que lee compras para marcarlas contra un gasto (GS-MARCA; «Esa salida ya tiene factura»): compras declara el puerto y la composición lo IMPLEMENTA con una lectura que expone el `publico.ts`
+ * de caja (compras no importa caja). Son LECTURAS (la empresa sale del contexto) y no autorizan: el permiso es el de la acción de compras. Las salidas salen sin el nombre de ningún tercero.
+ */
+export type SalidasParaCompras = Readonly<{
+  /** Las salidas con rubro NO anuladas de ese importe exacto, imputadas a una de esas sucursales y con la fecha de negocio a lo sumo `dias` antes o después de `fecha`, de la más reciente a la más antigua (hasta `limite`). */
+  candidatas(
+    tx: TxDeCompras | TxDeConsultasDeCompras,
+    contexto: ContextoOperativo,
+    entrada: Readonly<{
+      /** Texto decimal en pesos. */
+      importe: string;
+      sucursalIds: readonly string[];
+      /** `AAAA-MM-DD`. */
+      fecha: string;
+      dias: number;
+      limite: number;
+    }>,
+  ): Promise<readonly SalidaParaMarcar[]>;
+  /** Una salida con rubro por su id, anulada o no; `null` si no existe en la empresa. */
+  obtener(
+    tx: TxDeCompras | TxDeConsultasDeCompras,
+    contexto: ContextoOperativo,
+    entrada: Readonly<{ salidaId: string }>,
+  ): Promise<SalidaParaMarcar | null>;
+}>;
+
+/**
  * La condición de la EMPRESA frente al IVA, que declara compras y IMPLEMENTA la composición con fiscal (compras no importa fiscal): de ella depende si el IVA
  * discriminado de una Factura A es crédito fiscal o costo (DEC-0322). `null` si no se puede leer (la empresa no tiene datos fiscales confirmados): con IVA
  * discriminado la compra no se registra (cierra, no supone).
@@ -332,6 +360,8 @@ export type DependenciasDeCompras = Readonly<{
   >;
   /** El egreso de efectivo de caja para el pago en efectivo (la composición lo implementa con caja). */
   egresoDeCaja: EgresoDeCaja;
+  /** Las salidas de caja que se marcan contra un gasto (GS-MARCA; la composición lo implementa con caja). Sin él (una armado que no lo trae) no se marca nada: falla cerrado, `SALIDA_NO_ENCONTRADA`. */
+  salidasDeCaja?: SalidasParaCompras | undefined;
   libroDeProveedores: LibroDeProveedores;
   /** La condición de la empresa frente al IVA (la composición la lee de los datos fiscales). */
   ivaDeLaEmpresa: IvaDeLaEmpresa;
@@ -355,4 +385,6 @@ export type DependenciasDeConsultasDeCompras = Readonly<{
     LibroDeProveedores,
     "creditosAbiertosDelProveedor" | "cargosAbiertosDelProveedor"
   >;
+  /** Las salidas de caja candidatas a marcarse contra un gasto (GS-MARCA): la composición lo arma con caja. Sin él no se ofrece ninguna. */
+  salidasDeCaja?: Pick<SalidasParaCompras, "candidatas" | "obtener"> | undefined;
 }>;

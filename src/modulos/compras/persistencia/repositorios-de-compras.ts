@@ -69,6 +69,10 @@ import {
   type RepositorioDeRubrosDeGasto,
 } from "./repositorio-de-rubros-de-gasto";
 import { crearRepositorioDeGastos, type RepositorioDeGastos } from "./repositorio-de-gastos";
+import {
+  crearRepositorioDeMarcasDeSalida,
+  type RepositorioDeMarcasDeSalida,
+} from "./repositorio-de-marcas-de-salida";
 import { crearRepositorioDeOrdenes, type RepositorioDeOrdenes } from "./repositorio-de-ordenes";
 import {
   crearRepositorioDeDiferencias,
@@ -89,6 +93,8 @@ export type RepositoriosDeCompras = Readonly<{
   configuracionDeCompras: RepositorioDeConfiguracionDeCompras;
   rubrosDeGasto: RepositorioDeRubrosDeGasto;
   gastos: RepositorioDeGastos;
+  /** La marca «Esa salida ya tiene factura» (GS-MARCA, 0135). */
+  marcasDeSalida: RepositorioDeMarcasDeSalida;
   recepciones: RepositorioDeRecepciones;
   recepcionesSeparadas: RepositorioDeRecepcionesSeparadas;
   lecturasDeCompras: RepositorioDeLecturasDeCompras;
@@ -120,6 +126,7 @@ export function crearRepositoriosDeCompras(db: {
     configuracionDeCompras: crearRepositorioDeConfiguracionDeCompras(conexion),
     rubrosDeGasto: crearRepositorioDeRubrosDeGasto(conexion),
     gastos: crearRepositorioDeGastos(conexion),
+    marcasDeSalida: crearRepositorioDeMarcasDeSalida(conexion),
     recepciones: crearRepositorioDeRecepciones(conexion),
     recepcionesSeparadas: crearRepositorioDeRecepcionesSeparadas(conexion),
     lecturasDeCompras: crearRepositorioDeLecturasDeCompras(conexion),
