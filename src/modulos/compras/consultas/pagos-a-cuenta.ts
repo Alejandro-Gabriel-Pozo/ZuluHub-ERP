@@ -1,9 +1,11 @@
 import type { DependenciasDeConsultasDeCompras } from "../casos-de-uso/contrato";
 import {
   anticiposSinFacturaAplicadaDentro,
+  facturasAbiertasDelProveedorDentro,
   pagosDeUnProveedorDentro,
   retencionesConDatosIncompletosDentro,
   type AnticipoSinAplicar,
+  type FacturaAbiertaDelProveedor,
   type EntradaDeRetencionesIncompletas,
   type PagoACuentaDeUnProveedor,
   type PaginaDeRetencionesIncompletas,
@@ -12,6 +14,7 @@ import { type Lector, type RDeConsulta } from "./comun";
 
 export type {
   AnticipoSinAplicar,
+  FacturaAbiertaDelProveedor,
   EntradaDeRetencionesIncompletas,
   PagoACuentaDeUnProveedor,
   PaginaDeRetencionesIncompletas,
@@ -24,6 +27,15 @@ export function armarConsultasDePagosACuenta(
   libro: DependenciasDeConsultasDeCompras["libroDeProveedores"],
 ) {
   return {
+    /** Las facturas y gastos de un proveedor con algo pendiente, dentro del alcance, de la que vence primero a la última. Guard `comprobantes_de_proveedor.pagar`. */
+    facturasAbiertasDelProveedor(
+      contexto: Parameters<Lector>[0],
+      entrada: Readonly<{ proveedorId: string }>,
+    ): Promise<RDeConsulta<readonly FacturaAbiertaDelProveedor[]>> {
+      return leer(contexto, ACCION, (tx) =>
+        facturasAbiertasDelProveedorDentro(tx, contexto, entrada, libro),
+      ).then((r) => (r.ok ? r.valor : r));
+    },
     /** Los saldos a favor abiertos de los anticipos (de un proveedor o de todos), del más antiguo al más nuevo. Guard `comprobantes_de_proveedor.pagar` y alcance TODAS. */
     anticiposSinFacturaAplicada(
       contexto: Parameters<Lector>[0],

@@ -48,7 +48,7 @@ export async function exigirAlcanceDeSucursal(
  * el de su imputación (`alcanzaAlGasto`: todas las sucursales con porcentaje, y «sin sucursal» exige TODAS); un gasto no tiene sucursal única, así que también devuelve `null`.
  */
 export async function exigirAlcanceDelComprobante(
-  tx: TxDeCompras,
+  tx: Pick<TxDeCompras, "autorizacion" | "comprobantesDeProveedor" | "recepciones" | "gastos">,
   contexto: ContextoOperativo,
   comprobanteId: string,
 ): Promise<Resultado<string | null, "SUCURSAL_FUERA_DE_ALCANCE">> {

@@ -41,6 +41,7 @@ export const DECLARACIONES_DE_CONSULTAS = {
   listarRubrosActivos: { accion: "rubros_de_gasto.ver" },
   listarGastos: { accion: "gastos.ver" },
   fichaDeGasto: { accion: "gastos.ver" },
+  facturasAbiertasDelProveedor: { accion: "comprobantes_de_proveedor.pagar" },
   anticiposSinFacturaAplicada: { accion: "comprobantes_de_proveedor.pagar" },
   pagosDeUnProveedor: { accion: "comprobantes_de_proveedor.pagar" },
   retencionesConDatosIncompletos: { accion: "comprobantes_de_proveedor.pagar" },

@@ -130,7 +130,7 @@ export type LibroDeProveedores = Readonly<{
    * bloquear antes de escribir (el pago a cuenta los bloquea por id ascendente); lo pendiente que cuenta se vuelve a leer bajo bloqueo dentro de `registrarPagoACuenta`.
    */
   cargosAbiertosDelProveedor(
-    tx: TxDeCompras,
+    tx: TxDeCompras | TxDeConsultasDeCompras,
     contexto: ContextoOperativo,
     entrada: Readonly<{ proveedorId: string }>,
   ): Promise<
@@ -351,5 +351,8 @@ export type DependenciasDeConsultasDeCompras = Readonly<{
   transacciones: Transacciones<TxDeConsultasDeCompras>;
   reglas: ReglasDeEmpresa;
   /** La lectura de los saldos a favor del libro (CP-2a-2): la composición la arma con `saldos_de_partes`. */
-  libroDeProveedores: Pick<LibroDeProveedores, "creditosAbiertosDelProveedor">;
+  libroDeProveedores: Pick<
+    LibroDeProveedores,
+    "creditosAbiertosDelProveedor" | "cargosAbiertosDelProveedor"
+  >;
 }>;
