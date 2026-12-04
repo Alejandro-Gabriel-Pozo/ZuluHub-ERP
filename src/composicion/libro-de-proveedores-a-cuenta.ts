@@ -17,6 +17,7 @@ import {
 } from "./libro-de-proveedores-apoyo";
 import {
   anularRetencionEnElLibro,
+  aplicacionesAlComprobanteEnElLibro,
   aplicarAnticipoEnElLibro,
   creditosAbiertosEnElLibro,
   deshacerAplicacionEnElLibro,
@@ -41,6 +42,7 @@ type Parte = Pick<
   | "deshacerAplicacion"
   | "anularRetencionDelPago"
   | "creditosAbiertosDelProveedor"
+  | "aplicacionesAlComprobante"
   | "excedenteDelPagoACuenta"
 >;
 
@@ -76,6 +78,7 @@ export function crearLibroDelPagoACuenta(): Parte {
     deshacerAplicacion: deshacerAplicacionEnElLibro,
     anularRetencionDelPago: anularRetencionEnElLibro,
     creditosAbiertosDelProveedor: creditosAbiertosEnElLibro,
+    aplicacionesAlComprobante: aplicacionesAlComprobanteEnElLibro,
     excedenteDelPagoACuenta: excedenteDelPagoEnElLibro,
 
     async anularPagoACuenta(tx, contexto, entrada) {

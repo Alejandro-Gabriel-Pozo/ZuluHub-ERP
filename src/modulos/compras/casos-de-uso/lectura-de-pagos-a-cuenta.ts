@@ -324,3 +324,66 @@ export async function facturasAbiertasDelProveedorDentro(
     ),
   );
 }
+
+export type AplicacionAlComprobante = Readonly<{
+  pagoId: string;
+  tipo: "PAGO" | "ANTICIPO";
+  fechaDePago: string;
+  /** Texto decimal en pesos: lo aplicado de ese pago contra el comprobante (lo que el pago imputó al pagarse no cuenta). */
+  aplicado: string;
+}>;
+
+/**
+ * Lo que se aplicó de saldos a favor (anticipos, excedentes y retenciones abiertas) contra UN comprobante, pago por pago, para mostrar «Aplicada» y ofrecer «Deshacer aplicación». Solo los pagos VIGENTES del proveedor del comprobante;
+ * un comprobante de otra empresa, que no existe o fuera de alcance es `IDENTIFICADOR_INVALIDO` / `SUCURSAL_FUERA_DE_ALCANCE` sin leer nada más (no se distingue «no existe» de «no es tuyo»). Guard `comprobantes_de_proveedor.pagar`
+ * (lo pone `leer`) y alcance sobre TODAS las sucursales (DEC-COM-048: lo aplicado sale de pagos y anticipos). Sin cargo en el libro, vacío.
+ */
+export function aplicacionesAlComprobanteDentro(
+  tx: TxDeConsultasDeCompras,
+  contexto: ContextoOperativo,
+  entrada: Readonly<{ comprobanteId: string }>,
+  libro: DependenciasDeConsultasDeCompras["libroDeProveedores"],
+): Promise<RLectura<readonly AplicacionAlComprobante[]>> {
+  const { empresaId } = contexto;
+  if (!esUuid(entrada.comprobanteId)) return Promise.resolve(err("IDENTIFICADOR_INVALIDO"));
+  return conAlcanceTotal(tx, contexto, async () => {
+    const comprobante = await tx.comprobantesDeProveedor.obtener(empresaId, entrada.comprobanteId);
+    if (comprobante === null) return err("IDENTIFICADOR_INVALIDO");
+    const alcance = await exigirAlcanceDelComprobante(tx, contexto, comprobante.id);
+    if (!alcance.ok) return err("SUCURSAL_FUERA_DE_ALCANCE");
+    const pagos = await tx.retencionesDePago.pagosDeUnProveedor(
+      empresaId,
+      comprobante.proveedorId,
+      LIMITE_DE_PAGOS,
+    );
+    const vigentes = pagos.filter((p) => !p.anulado);
+    const pedidos = [];
+    for (const { pago } of vigentes) {
+      const retenciones = (await tx.pagosACuentaDeProveedor.retencionesDe(empresaId, pago.id)).map(
+        (r) => r.numero,
+      );
+      pedidos.push({ pagoId: pago.id, retenciones });
+    }
+    const aplicado = await libro.aplicacionesAlComprobante(tx, contexto, {
+      comprobanteId: comprobante.id,
+      pagos: pedidos,
+    });
+    if (!aplicado.ok) throw new Error(`el libro no pudo leer lo aplicado: ${aplicado.error}`);
+    const porPago = new Map(vigentes.map(({ pago }) => [pago.id, pago] as const));
+    return ok(
+      aplicado.valor.flatMap((a) => {
+        const pago = porPago.get(a.pagoId);
+        return pago === undefined
+          ? []
+          : [
+              {
+                pagoId: a.pagoId,
+                tipo: pago.tipo,
+                fechaDePago: pago.fechaDePago,
+                aplicado: a.aplicado,
+              },
+            ];
+      }),
+    );
+  });
+}
