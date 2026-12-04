@@ -10,6 +10,7 @@ import {
 } from "./comprobante";
 import { leerCantidad, leerCantidadPositiva, textoDeCantidad } from "./decimal";
 import type { CampoDeHuella } from "./huella";
+import { leerPeriodo } from "./periodo";
 
 /**
  * Lo puro de la factura que viaja con la compra (N2, E9 §3.5): leer lo que manda la pantalla como lista de PERMITIDOS, aplanarlo para la huella, la percepción
@@ -39,6 +40,8 @@ export type FacturaPedida = Readonly<{
   totalSegunFactura: string;
   cuitDelProveedor: string | null;
   condicionIva: string | null;
+  /** El mes de IVA elegido (`AAAA-MM-01`); ausente = el mes de la fecha del comprobante. Solo lo trae lo que informó la persona. */
+  periodo?: string;
 }>;
 
 export type ErrorDeFactura =
@@ -50,7 +53,8 @@ export type ErrorDeFactura =
   | "LINEAS_REQUERIDAS"
   | "RENGLONES_INVALIDOS"
   | "TOTAL_INVALIDO"
-  | "CUIT_INVALIDO";
+  | "CUIT_INVALIDO"
+  | "PERIODO_INVALIDO";
 
 /** El tope de líneas de una factura: el de renglones de una compra (cada línea apunta a un renglón). */
 const MAXIMO_DE_LINEAS_DE_UNA_FACTURA = 9_999;
@@ -119,6 +123,8 @@ export function leerFactura(valor: unknown): Resultado<FacturaPedida, ErrorDeFac
     return err("TOTAL_INVALIDO");
   }
   if (cuit === undefined || condicion === undefined) return err("CUIT_INVALIDO");
+  const periodo = leerPeriodo(f["periodo"]);
+  if (periodo === undefined) return err("PERIODO_INVALIDO");
   return ok({
     tipo: tipo as TipoDeComprobanteDeProveedor,
     puntoDeVenta: f["puntoDeVenta"] as number,
@@ -130,10 +136,11 @@ export function leerFactura(valor: unknown): Resultado<FacturaPedida, ErrorDeFac
     totalSegunFactura: f["totalSegunFactura"],
     cuitDelProveedor: cuit,
     condicionIva: condicion,
+    ...(periodo === null ? {} : { periodo }),
   });
 }
 
-/** La factura aplanada en campos para la huella del pedido (el orden de los campos es parte de la huella). */
+/** La factura aplanada en campos para la huella del pedido (el orden de los campos es parte de la huella). El período entra SOLO si la persona lo informó: lo ya guardado sin período sigue dando la misma huella. */
 export function camposDeHuellaDeFactura(f: FacturaPedida): readonly CampoDeHuella[] {
   return [
     f.tipo,
@@ -146,6 +153,7 @@ export function camposDeHuellaDeFactura(f: FacturaPedida): readonly CampoDeHuell
     f.cuitDelProveedor,
     f.condicionIva,
     JSON.stringify(f.lineas.map((l) => [l.renglon, l.cantidadFacturada, l.precioNeto, l.alicuota])),
+    ...(f.periodo === undefined ? [] : [f.periodo]),
   ];
 }
 

@@ -1,4 +1,5 @@
 import type { ClaveDeTexto } from "../../../../../../src/capacidades/vocabulario/catalogo";
+import { periodoParaElServidor } from "../modelo-de-periodo";
 import {
   presentacionElegida,
   type RenglonEscrito,
@@ -49,6 +50,9 @@ export type FacturaEscrita = Readonly<{
   numero: string;
   fecha: string;
   vencimientoDePago: string;
+  /** El mes de IVA (una fecha `AAAA-MM-01`, o vacío = el mes de la fecha) y si la persona lo tocó a mano (`PeriodoEscrito`). */
+  periodo: string;
+  periodoTocado: boolean;
   percepciones: string;
   totalSegunFactura: string;
   /** Solo para la primera factura de un proveedor sin CUIT. */
@@ -63,6 +67,8 @@ export const FACTURA_VACIA: FacturaEscrita = {
   numero: "",
   fecha: "",
   vencimientoDePago: "",
+  periodo: "",
+  periodoTocado: false,
   percepciones: "",
   totalSegunFactura: "",
   cuit: "",
@@ -188,6 +194,7 @@ export function facturaParaElServidor(
     numero: factura.numero,
     fecha: factura.fecha,
     vencimientoDePago: factura.vencimientoDePago === "" ? null : factura.vencimientoDePago,
+    periodo: periodoParaElServidor(factura.periodo),
     lineas,
     percepciones: factura.percepciones === "" ? null : factura.percepciones,
     totalSegunFactura: factura.totalSegunFactura,

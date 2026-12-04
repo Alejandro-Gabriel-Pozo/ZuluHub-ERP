@@ -18,12 +18,11 @@ import {
   type ContraLaOrden,
   conRenglon,
   idSiguiente,
-  nombreDeUnidad,
+  opcionesDeLosProductos,
   renglonNuevo,
   renglonesParaCotizar,
   resumenDeRenglon,
   REMITO_VACIO,
-  sinLosYaAgregados,
   totalDelPie,
   type ProductosParaElegir,
   type ProveedorParaElegir,
@@ -46,6 +45,8 @@ import estilos from "./NuevaCompra.module.css";
 
 export type PropsDePantallaDeNuevaCompra = Readonly<{
   textos: TextosDeNuevaCompra;
+  /** El día de hoy en Argentina (`AAAA-MM-DD`, lo calcula el servidor): con él se precarga el período cuando la fecha de la factura es de un mes anterior. */
+  hoy: string;
   /** Las acciones del servidor (la página pasa las de `acciones-de-comprar.ts`). */
   buscarProductos: (texto: string) => Promise<Respuesta<ProductosParaElegir>>;
   buscarProveedores: (texto: string) => Promise<Respuesta<readonly ProveedorParaElegir[]>>;
@@ -81,6 +82,7 @@ export type PropsDePantallaDeNuevaCompra = Readonly<{
  */
 export function PantallaDeNuevaCompra({
   textos,
+  hoy,
   buscarProductos,
   buscarProveedores,
   cotizar,
@@ -169,12 +171,7 @@ export function PantallaDeNuevaCompra({
     etiqueta: p.nombre,
   }));
   const opcionesDeProducto = useMemo(
-    () =>
-      sinLosYaAgregados(productos.dato?.productos ?? [], renglones).map((p) => ({
-        valor: p.productoId,
-        etiqueta: p.nombre,
-        detalle: nombreDeUnidad(p.unidadBase),
-      })),
+    () => opcionesDeLosProductos(productos.dato?.productos ?? [], renglones),
     [productos.dato, renglones],
   );
 
@@ -331,6 +328,7 @@ export function PantallaDeNuevaCompra({
           cuentas={cuentasDeLaFactura.dato}
           pideCuit={pideCuit}
           textos={textos}
+          hoy={hoy}
           deshabilitado={!editable}
         />
       ) : null}

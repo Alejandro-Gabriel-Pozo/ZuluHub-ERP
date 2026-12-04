@@ -1970,6 +1970,43 @@
       "decision": "DEC-COM-057"
     }
   },
+  "compras.factura.periodo": {
+    "porDefecto": "Período",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/nueva/textos-de-nueva-compra.ts",
+        "nombre": "textosDeNuevaCompra"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/notas/textos-de-notas.ts",
+        "nombre": "textosDeNotas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-055"
+    }
+  },
+  "compras.factura.aviso_periodo_tardio": {
+    "porDefecto": "El comprobante es de un mes anterior. Entra en el período indicado arriba; podés cambiarlo.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/nueva/textos-de-nueva-compra.ts",
+        "nombre": "textosDeNuevaCompra"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/notas/textos-de-notas.ts",
+        "nombre": "textosDeNotas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-055"
+    },
+    "largoMaximo": 120
+  },
   "compras.rubro.titulo": {
     "porDefecto": "Rubros de gasto",
     "usos": [

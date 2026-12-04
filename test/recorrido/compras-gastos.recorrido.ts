@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { proveedorDeBase } from "../integracion/compras-apoyo";
 import { rubroDeBase } from "../integracion/compras-gastos-apoyo";
 import { crearAsignacionDeBase } from "../integracion/fixtures-identidad";
+import { hoyEnArgentina } from "../../src/primitivas/tiempo/fecha-civil-hasta-hoy";
 import { numeroUnico } from "../integracion/unicos";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
@@ -180,8 +181,14 @@ describe.skipIf(base === null)("recorrido de «Gastos»", () => {
     expect(repartido.rows.map((r) => r.importe)).toEqual(["3000.00", "2000.00"]);
     await sinViolacionesDeAxe();
     await ir("/compras/gastos");
+    // La factura es de octubre: el «Período» viene precargado con el mes actual (PERIODO-1), el de hoy en Argentina.
+    const hoy = hoyEnArgentina(new Date());
+    if (!hoy.ok) throw new Error("no se pudo calcular el hoy de Argentina");
+    const mesActual = `${hoy.valor.slice(5, 7)}/${hoy.valor.slice(0, 4)}`;
     const fila = pagina.getByRole("link", {
-      name: /Factura C 00005-\d{8} · Luz del Norte, A pagar · Electricidad · 10\/2026/,
+      name: new RegExp(
+        `Factura C 00005-\\d{8} · Luz del Norte, A pagar · Electricidad · ${mesActual}`,
+      ),
     });
     await fila.waitFor();
     expect(await fila.getAttribute("href")).toMatch(/^\/compras\/gastos\/[0-9a-f-]{36}$/);

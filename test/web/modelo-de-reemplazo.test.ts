@@ -149,6 +149,7 @@ describe("armarElPedidoDeReemplazo", () => {
         numero: "1234",
         fecha: "2026-11-20",
         vencimientoDePago: null,
+        periodo: null,
         lineas: [{ productoId: "pr1", cantidadFacturada: "2", precioNeto: "1000", alicuota: "21" }],
         percepciones: null,
         totalSegunFactura: "2420.00",

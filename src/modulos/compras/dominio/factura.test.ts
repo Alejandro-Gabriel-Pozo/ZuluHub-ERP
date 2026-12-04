@@ -202,6 +202,30 @@ describe("leerFactura", () => {
   });
 });
 
+describe("leerFactura: período", () => {
+  it("sin período no trae la clave; con AAAA-MM trae el primer día del mes; null y vacío son «no hay»", () => {
+    const sin = leerFactura(factura());
+    expect(sin.ok && "periodo" in sin.valor).toBe(false);
+    for (const vacio of [null, ""]) {
+      const r = leerFactura(factura({ periodo: vacio }));
+      expect(r.ok && "periodo" in r.valor).toBe(false);
+    }
+    expect(leerFactura(factura({ periodo: "2026-12" }))).toMatchObject({
+      ok: true,
+      valor: { periodo: "2026-12-01" },
+    });
+  });
+
+  it("un período mal formado es PERIODO_INVALIDO", () => {
+    for (const malo of ["2026-13", "2026-12-01", "dic", 202612]) {
+      expect(leerFactura(factura({ periodo: malo }))).toEqual({
+        ok: false,
+        error: "PERIODO_INVALIDO",
+      });
+    }
+  });
+});
+
 describe("camposDeHuellaDeFactura", () => {
   const leida = leerFactura(
     factura({
@@ -224,6 +248,23 @@ describe("camposDeHuellaDeFactura", () => {
       "30",
       "MONOTRIBUTO",
       '[[1,"2000","1","21"]]',
+    ]);
+  });
+
+  it("el período entra al final SOLO si se informó: sin él la huella es la de siempre", () => {
+    const con = leerFactura(factura({ periodo: "2026-12" }));
+    if (!con.ok) throw new Error("factura de prueba inválida");
+    expect(camposDeHuellaDeFactura(con.valor)).toEqual([
+      ...camposDeHuellaDeFactura(leida.valor).slice(0, 2),
+      123,
+      "2026-10-10",
+      null,
+      null,
+      "2420.00",
+      null,
+      null,
+      '[[1,"2000","1","21"]]',
+      "2026-12-01",
     ]);
   });
 });

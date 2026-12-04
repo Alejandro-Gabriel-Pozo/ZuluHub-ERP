@@ -1,0 +1,7 @@
+{
+  "grupo": "web (período de la compra: precarga y pedido)",
+  "archivos": "apps/web/ui/plantillas/compras/modelo-de-periodo.ts",
+  "minutos": 1,
+  "pruebas": "test/web/modelo-de-periodo.test.ts",
+  "nivel": "CRITICO"
+}

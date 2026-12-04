@@ -1,4 +1,5 @@
 import { pantallaDeOperacion } from "../../../../../../pantallas/operacion";
+import { hoyEnArgentina } from "../../../../../../pantallas/entrada-del-listado";
 import { cargarLoDeNuevaCompra } from "../../../../../../servidor/comprar";
 import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
 import { PantallaDeNuevaCompra } from "../../../../../../ui/plantillas/compras/nueva/PantallaDeNuevaCompra.cliente";
@@ -20,6 +21,7 @@ export default async function PaginaDeNuevaCompra() {
     if (!previo.ok) return <ErrorDelDetalle error={previo.error} />;
     return (
       <PantallaDeNuevaCompra
+        hoy={hoyEnArgentina(new Date())}
         textos={textosDeNuevaCompra()}
         buscarProductos={buscarProductosAccion}
         buscarProveedores={buscarProveedoresAccion}

@@ -52,6 +52,7 @@ export type EntradaWebDeRegistrarFactura = Readonly<{
     numero: number;
     fecha: string;
     vencimientoDePago: string | null;
+    periodo: string | null;
     lineas: readonly Readonly<{
       productoId: string;
       cantidadFacturada: string;
@@ -76,6 +77,7 @@ export const aFacturaSeparadaWeb = (
   numero: f.numero,
   fecha: f.fecha,
   vencimientoDePago: enBlancoEsNada(f.vencimientoDePago),
+  periodo: enBlancoEsNada(f.periodo),
   lineas: f.lineas.map((l) => ({
     productoId: l.productoId,
     cantidadFacturada: l.cantidadFacturada,

@@ -51,6 +51,12 @@ export type FichaDeNuevaCompra = Readonly<{
   estadoDeLaFicha: "EN_CONSTRUCCION" | "TERMINADA";
 }>;
 
+const DEL_PERIODO: FuenteDeTexto = {
+  decidio:
+    "el dueño aprobó el 04/12/2026 «Período» y el aviso de la fecha de un mes anterior (el aviso con la redacción corregida por él); lo asentó el orquestador en DEC-COM-055",
+  donde:
+    "Pedernal-docs brief PR-PERIODO-1-periodo-de-la-compra-y-factura.md §6 (inventario de textos); arquitectura/decisiones/registro/DEC-COM-055.json",
+};
 const DE_LA_MAQUETA: FuenteDeTexto = {
   decidio:
     "el dueño: textos del prototipo aprobado de compras (09/11/2026, compra.html, «Textos aprobados») y sus respuestas del 23/11/2026 a las preguntas 6 y 7 del plan de compras; los reusados de otro módulo tienen el mismo texto y ya traen su fuente en su catálogo",
@@ -137,6 +143,16 @@ export const FICHA_DE_NUEVA_COMPRA = {
     "compras.factura.vencimiento_de_pago": {
       usos: ["rótulo del vencimiento de pago"],
       fuente: DE_LA_MAQUETA,
+    },
+    "compras.factura.periodo": {
+      usos: ["rótulo del período (mes de IVA) de la factura; opcional y precargado"],
+      fuente: DEL_PERIODO,
+    },
+    "compras.factura.aviso_periodo_tardio": {
+      usos: [
+        "aviso debajo del período cuando la fecha de la factura es de un mes anterior; no bloquea",
+      ],
+      fuente: DEL_PERIODO,
     },
     "compras.factura.cantidad_facturada": {
       usos: ["rótulo de la cantidad de cada línea de la factura"],

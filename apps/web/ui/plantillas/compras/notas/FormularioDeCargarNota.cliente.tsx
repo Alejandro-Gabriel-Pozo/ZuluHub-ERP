@@ -11,6 +11,11 @@ import { ErrorDelDetalle } from "../../../patrones/ErrorDelDetalle";
 import { formatearImporte } from "../../../patrones/formato-fiscal";
 import { Texto } from "../../../primitivas/Texto";
 import { comoRegistro } from "../facturas/apoyo-de-facturas";
+import {
+  conElPeriodoElegido,
+  conLaFechaDelComprobante,
+  hayAvisoDePeriodoTardio,
+} from "../modelo-de-periodo";
 import { irAPorDefecto } from "../nueva/apoyo-de-nueva-compra";
 import { useEnvioDeLaCompra } from "../nueva/useEnvioDeLaCompra.cliente";
 import { rutaDeLasNotas, type ClaseDeNotaParaLaRuta } from "../rutas-de-compras";
@@ -31,6 +36,8 @@ export type PropsDeFormularioDeCargarNota = Readonly<{
   /** La factura que la nota corrige: viene de la ruta y el servidor la valida (empresa, proveedor y alcance). */
   facturaId: string;
   textos: TextosDeNotas;
+  /** El día de hoy en Argentina (`AAAA-MM-DD`, lo calcula el servidor): con él se precarga el período cuando la fecha de la nota es de un mes anterior. */
+  hoy: string;
   /** Solo en una nota de crédito: lo que la factura todavía puede acreditar, tal cual lo leyó el servidor al abrir (texto decimal). El servidor lo revalida al guardar, bajo el bloqueo de la factura. */
   todaviaSePuedeAcreditar: string | null;
   /** `registrarNotaDeCreditoAccion` o `registrarNotaDeDebitoAccion`: el pedido sale con la clave del intento y vuelve la nota hecha (o el rechazo ya traducido). */
@@ -51,6 +58,7 @@ export function FormularioDeCargarNota({
   clase,
   facturaId,
   textos,
+  hoy,
   todaviaSePuedeAcreditar,
   registrar,
   irA = irAPorDefecto,
@@ -128,9 +136,23 @@ export function FormularioDeCargarNota({
           tipo="date"
           valor={nota.fecha}
           alCambiar={(fecha) => {
-            cambiar({ fecha });
+            setNota(conLaFechaDelComprobante(nota, fecha, hoy));
+            envio.reiniciar();
           }}
         />
+        <Campo
+          dato="periodo-del-comprobante"
+          etiqueta={textos.periodo}
+          tipo="date"
+          valor={nota.periodo}
+          alCambiar={(periodo) => {
+            setNota(conElPeriodoElegido(nota, periodo));
+            envio.reiniciar();
+          }}
+        />
+        {hayAvisoDePeriodoTardio(nota.fecha, hoy) ? (
+          <Texto>{textos.avisoPeriodoTardio}</Texto>
+        ) : null}
         <CampoImporte
           dato="importe-neto-de-nota-por-alicuota"
           etiqueta={textos.neto}

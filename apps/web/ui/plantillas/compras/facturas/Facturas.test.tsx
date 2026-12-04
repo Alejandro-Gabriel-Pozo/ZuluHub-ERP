@@ -472,6 +472,9 @@ describe("Conciliar", () => {
   });
 });
 
+const AVISO_DEL_PERIODO =
+  "El comprobante es de un mes anterior. Entra en el período indicado arriba; podés cambiarlo.";
+
 describe("Cargar factura", () => {
   function servidorFalso(
     respuesta: () => Promise<Respuesta<{ comprobanteId: string; yaExistia: boolean }>> = () =>
@@ -521,6 +524,7 @@ describe("Cargar factura", () => {
     extra: Partial<Parameters<typeof PantallaDeCargarFactura>[0]> = {},
   ) => (
     <PantallaDeCargarFactura
+      hoy="2026-10-11"
       textos={textosDeNuevaCompra()}
       textoDelBoton={textos.cargarFactura}
       buscarProductos={servidor.buscarProductos}
@@ -572,6 +576,7 @@ describe("Cargar factura", () => {
       puntoDeVenta: "4",
       numero: "5678",
       fecha: "2026-11-20",
+      periodo: null,
       totalSegunFactura: "2420.00",
       lineas: [
         { productoId: ID_PRODUCTO, cantidadFacturada: "2000", precioNeto: "1", alicuota: "21" },
@@ -579,6 +584,31 @@ describe("Cargar factura", () => {
     });
     expect(Object.keys(pedido.factura)).not.toContain("sucursalId");
     expect(Object.keys(pedido.factura)).not.toContain("remito");
+  });
+
+  it("período (PERIODO-1): una fecha de un mes anterior precarga el mes actual con el aviso; la del mes actual lo deja vacío y sin aviso; lo tocado a mano no se pisa; sale solo el mes", async () => {
+    const servidor = servidorFalso();
+    await render(pantalla(servidor));
+    await cargarLaFactura();
+    const periodo = () => (page.getByLabelText("Período").element() as HTMLInputElement).value;
+    const aviso = page.getByText(AVISO_DEL_PERIODO, { exact: true });
+    expect(periodo()).toBe("");
+    await expect.element(aviso).not.toBeInTheDocument();
+    await userEvent.fill(page.getByLabelText("Fecha de la factura"), "2026-08-20");
+    await vi.waitFor(() => expect(periodo()).toBe("2026-10-01"));
+    await expect.element(aviso).toBeVisible();
+    await userEvent.fill(page.getByLabelText("Fecha de la factura"), "2026-10-02");
+    await vi.waitFor(() => expect(periodo()).toBe(""));
+    await expect.element(aviso).not.toBeInTheDocument();
+    await userEvent.fill(page.getByLabelText("Fecha de la factura"), "2026-08-20");
+    await vi.waitFor(() => expect(periodo()).toBe("2026-10-01"));
+    await userEvent.fill(page.getByLabelText("Período"), "2026-09-01");
+    await userEvent.fill(page.getByLabelText("Fecha de la factura"), "2026-07-02");
+    expect(periodo()).toBe("2026-09-01");
+    tocar(boton("Cargar factura"));
+    await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
+    const pedido = servidor.pedidos[0] as { factura: Record<string, unknown> };
+    expect(pedido.factura).toMatchObject({ fecha: "2026-07-02", periodo: "2026-09" });
   });
 
   it("un doble toque es UNA factura, y al terminar abre el detalle de la factura", async () => {

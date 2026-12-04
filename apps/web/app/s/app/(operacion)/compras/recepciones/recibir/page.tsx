@@ -1,4 +1,5 @@
 import { pantallaDeOperacion } from "../../../../../../../pantallas/operacion";
+import { hoyEnArgentina } from "../../../../../../../pantallas/entrada-del-listado";
 import { cargarLoDeRecibir } from "../../../../../../../servidor/comprar";
 import { cargarLaOrdenParaRecibir } from "../../../../../../../servidor/ordenes";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
@@ -32,6 +33,7 @@ export default async function PaginaDeRecibir({
     if (deLaOrden !== null && !deLaOrden.ok) return <ErrorDelDetalle error={deLaOrden.error} />;
     return (
       <PantallaDeNuevaCompra
+        hoy={hoyEnArgentina(new Date())}
         modo="RECEPCION"
         textos={textosDeNuevaCompra()}
         buscarProductos={buscarProductosAccion}

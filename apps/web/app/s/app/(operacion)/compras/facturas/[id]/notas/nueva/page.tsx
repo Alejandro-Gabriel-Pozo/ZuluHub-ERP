@@ -1,5 +1,6 @@
 import { errorDeCodigo } from "../../../../../../../../../../../src/capacidades/experiencia/respuesta";
 import { pantallaDeOperacion } from "../../../../../../../../../pantallas/operacion";
+import { hoyEnArgentina } from "../../../../../../../../../pantallas/entrada-del-listado";
 import { cargarLoDeCargarUnaNota } from "../../../../../../../../../servidor/notas";
 import { ErrorDelDetalle } from "../../../../../../../../../ui/patrones/ErrorDelDetalle";
 import { FormularioDeCargarNota } from "../../../../../../../../../ui/plantillas/compras/notas/FormularioDeCargarNota.cliente";
@@ -32,6 +33,7 @@ export default async function PaginaDeCargarUnaNota({ params, searchParams }: Pr
     if (!previo.ok) return <ErrorDelDetalle error={previo.error} />;
     return (
       <FormularioDeCargarNota
+        hoy={hoyEnArgentina(new Date())}
         clase={clase}
         facturaId={id}
         textos={textosDeNotas()}

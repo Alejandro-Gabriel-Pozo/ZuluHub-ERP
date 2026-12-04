@@ -41,6 +41,12 @@ const DE_LA_NOTA = (para: string): Proposito => ({
     "Pedernal-docs, brief `PR-NOTAS-1-notas-de-credito-y-debito-con-pagos.md` (pantalla 10) y maqueta `briefs/maquetas/servicios-y-bienes-de-uso.html` («Cargar una nota del proveedor»); ficha aprobada por el orquestador el 26/11/2026 (NOTAS-2c-1); quién: gerente y administrador (notas_de_credito_de_proveedor.registrar y notas_de_debito_de_proveedor.registrar)",
 });
 
+const DEL_PERIODO = (para: string): Proposito => ({
+  para,
+  fuente:
+    "Decisión del dueño del 04/12/2026 (DEC-COM-055): una factura que llega tarde entra en el mes en que se carga y no modifica un mes ya presentado; brief `PR-PERIODO-1-periodo-de-la-compra-y-factura.md` de Compras; quién: los mismos permisos de cada carga (comprobantes_de_proveedor.registrar y las notas)",
+});
+
 export const DATOS_DE_COMPRAS_FACTURA_Y_PAGO = {
   "fecha-de-pago-de-compra": {
     // Que la fecha sea real y no futura (el «hoy» de Argentina) lo decide el servidor (`leerPago`); la pantalla solo ofrece la de hoy y tope en hoy como ayuda.
@@ -165,6 +171,21 @@ export const DATOS_DE_COMPRAS_FACTURA_Y_PAGO = {
     ],
     consumidores: [BLOQUE_DE_FACTURA, NUEVO_GASTO],
     ponerPor: [...REGISTRAR_COMPRA_CON_FACTURA, ...REGISTRAR_UN_GASTO],
+    requiere: REQUIERE_COMPRAS,
+  },
+  "periodo-del-comprobante": {
+    // Que el mes sea `AAAA-MM`, no anterior al mes de la fecha ni posterior al mes actual de Argentina lo decide el servidor (`validarElPeriodoDelComprobante`); la pantalla solo lo precarga con el mes actual si la fecha es de un mes anterior.
+    ficha: "src/modulos/compras/dominio/periodo.ts",
+    propositos: [
+      DEL_PERIODO(
+        "Mes de IVA en el que entra la factura (opcional: sin él es el mes de la fecha de la factura); se precarga con el mes actual si la fecha es de un mes anterior; el día que se elige no se usa, solo el mes.",
+      ),
+      DEL_PERIODO(
+        "Mes de IVA en el que entra la nota del proveedor (opcional: sin él es el mes de la fecha de la nota); se precarga con el mes actual si la fecha es de un mes anterior; el día que se elige no se usa, solo el mes.",
+      ),
+    ],
+    consumidores: [BLOQUE_DE_FACTURA, FORMULARIO_DE_NOTA],
+    ponerPor: [...REGISTRAR_COMPRA_CON_FACTURA, ...REGISTRAR_UNA_NOTA],
     requiere: REQUIERE_COMPRAS,
   },
   "cantidad-facturada-de-linea": {
