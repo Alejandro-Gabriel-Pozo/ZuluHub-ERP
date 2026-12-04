@@ -234,7 +234,7 @@ describe("HojaDeCompletarDatos", () => {
 describe("PantallaDeRetencionesIncompletas", () => {
   const pagina = {
     periodo: { desde: "2026-12-01", hasta: "2026-12-31" },
-    resumen: { incompletas: 1, total: 3, sumaIncompleta: "250.00" },
+    resumen: { incompletas: 1, sumaIncompleta: "250.00" },
     siguiente: "c",
     filas: [
       {
@@ -288,7 +288,7 @@ describe("PantallaDeRetencionesIncompletas", () => {
           ...pagina,
           filas: [],
           siguiente: null,
-          resumen: { incompletas: 0, total: 0, sumaIncompleta: "0.00" },
+          resumen: { incompletas: 0, sumaIncompleta: "0.00" },
         }}
         hoy="2026-12-04"
         completar={() => ok()}

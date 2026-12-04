@@ -65,7 +65,7 @@ describe("el modelo de completar datos y del listado de incompletas", () => {
   const t = textosDeCuenta();
   const pagina: PaginaDeIncompletasParaLaPantalla = {
     periodo: { desde: "2026-12-01", hasta: "2026-12-31" },
-    resumen: { incompletas: 2, total: 5, sumaIncompleta: "330.00" },
+    resumen: { incompletas: 2, sumaIncompleta: "330.00" },
     siguiente: "2026-12-03_x_y",
     filas: [
       {

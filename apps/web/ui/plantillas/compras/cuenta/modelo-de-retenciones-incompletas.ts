@@ -30,7 +30,7 @@ export type RetencionIncompletaParaLaPantalla = Readonly<{
 
 export type PaginaDeIncompletasParaLaPantalla = Readonly<{
   periodo: Readonly<{ desde: string; hasta: string }>;
-  resumen: Readonly<{ incompletas: number; total: number; sumaIncompleta: string }>;
+  resumen: Readonly<{ incompletas: number; sumaIncompleta: string }>;
   filas: readonly RetencionIncompletaParaLaPantalla[];
   siguiente: string | null;
 }>;
