@@ -96,6 +96,10 @@ const TABLAS_DE_NEGOCIO = [
   "imputacion_de_comprobante", // 0129
   "ajuste_de_imputacion", // 0132
   "imputacion_de_ajuste", // 0132
+  "pago_a_proveedor", // 0133
+  "medio_de_pago_a_proveedor", // 0133
+  "retencion_de_pago", // 0133
+  "dato_de_retencion", // 0133
   "producto",
   "grupo_de_elecciones",
   "opcion",
@@ -620,6 +624,10 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "imputacion_de_comprobante:SELECT", // 0129 (la accion_introducida no la lee la aplicación)
           "ajuste_de_imputacion:SELECT", // 0132
           "imputacion_de_ajuste:SELECT", // 0132
+          "pago_a_proveedor:SELECT", // 0133
+          "medio_de_pago_a_proveedor:SELECT", // 0133
+          "retencion_de_pago:SELECT", // 0133
+          "dato_de_retencion:SELECT", // 0133
           "carta_publica:SELECT", // 0043
           "disponibilidad_de_producto:SELECT", // 0043
           "identidad_de_carta_empresa:SELECT", // 0077
@@ -1701,6 +1709,58 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "porcentaje",
           "sucursal_id",
         ].map((c) => `imputacion_de_ajuste.${c}`),
+        // 0133: el pago a cuenta, sus medios, sus retenciones y los datos de sus certificados (solo inserción; `archivo_id` de la retención NO se escribe: nace cerrado)
+        ...[
+          "anula_a",
+          "caja_id",
+          "clave_idempotencia",
+          "empresa_id",
+          "fecha_de_pago",
+          "huella",
+          "id",
+          "importe",
+          "motivo_de_anulacion",
+          "motivo_de_caja",
+          "proveedor_id",
+          "registrado_por",
+          "tipo",
+        ].map((c) => `pago_a_proveedor.${c}`),
+        ...["empresa_id", "importe", "medio", "numero", "pago_id"].map(
+          (c) => `medio_de_pago_a_proveedor.${c}`,
+        ),
+        ...[
+          "alicuota",
+          "anula_a",
+          "base",
+          "descripcion",
+          "empresa_id",
+          "fecha_del_certificado",
+          "id",
+          "importe",
+          "motivo_de_anulacion",
+          "numero",
+          "numero_de_certificado",
+          "pago_id",
+          "referencia",
+          "regimen_o_codigo",
+          "registrado_por",
+          "tipo",
+        ].map((c) => `retencion_de_pago.${c}`),
+        ...[
+          "alicuota",
+          "base",
+          "clave_idempotencia",
+          "empresa_id",
+          "fecha_del_certificado",
+          "huella",
+          "motivo",
+          "numero",
+          "numero_de_certificado",
+          "referencia",
+          "regimen_o_codigo",
+          "registrado_por",
+          "retencion_id",
+        ].map((c) => `dato_de_retencion.${c}`),
         // 0129: los rubros de gasto (la versión, la fecha y el activo no se escriben a mano)
         ...["codigo_contable", "creado_por", "empresa_id", "id", "nombre", "nombre_clave"].map(
           (c) => `rubro_de_gasto.${c}`,
