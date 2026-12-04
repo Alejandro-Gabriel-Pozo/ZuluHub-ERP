@@ -94,9 +94,16 @@ describe.skipIf(base === null)("compras: lecturas de retenciones y anticipos", (
         regimen: "R-1",
       }),
     );
-    const despues = valorDe(await lista(m)).filas.find((f) => f.pagoId === sinRegimen);
-    expect(despues?.versionDeLosDatos).toBe(1);
-    expect(despues?.datos.regimenOCodigo).toBe("R-1");
+    // Con el régimen quedó completa: sale de la lista, y su versión vigente es la 1.
+    expect(valorDe(await lista(m)).filas.find((f) => f.pagoId === sinRegimen)).toBeUndefined();
+    const pagosDelProveedor = valorDe(
+      await c.consultas.pagosDeUnProveedor(m.e.gerente, { proveedorId: m.proveedor }),
+    );
+    const retencionCompletada = pagosDelProveedor
+      .flatMap((p) => p.retenciones)
+      .find((r) => r.retencionId === fila?.retencionId);
+    expect(retencionCompletada).toMatchObject({ versionDeLosDatos: 1 });
+    expect(retencionCompletada?.datos.regimenOCodigo).toBe("R-1");
   });
 
   it("la versión que completa los datos saca la retención de la lista; una anulada o de un pago anulado no aparece", async () => {
