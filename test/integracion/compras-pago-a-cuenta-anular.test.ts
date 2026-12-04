@@ -33,7 +33,7 @@ describe.skipIf(base === null)("compras: anular un pago a cuenta", () => {
   const pagar = (m: MundoDePagos, extra: Record<string, unknown> = {}) =>
     c.casos.declararPagoACuenta(m.e.gerente, pagoACuenta(m, extra) as never);
   const anular = (m: MundoDePagos, pagoId: string, quien = m.e.gerente, motivo = "Se pagó mal") =>
-    c.casos.anularPagoACuenta(quien, { pagoId, motivo });
+    c.casos.anularPagoACuenta(quien, { clave: nuevoId(), pagoId, motivo });
   const auditorias = async (m: MundoDePagos) =>
     (await c.auditoria(m.e.empresa, "PAGO_A_CUENTA_ANULADO")).length;
   const espejos = (m: MundoDePagos) =>
@@ -58,7 +58,7 @@ describe.skipIf(base === null)("compras: anular un pago a cuenta", () => {
       }),
     );
     expect(await l.pendiente(f)).toBe("0.00");
-    expect(valorDe(await anular(m, r.pagoId))).toEqual({ anulado: true });
+    expect(valorDe(await anular(m, r.pagoId))).toEqual({ anulado: true, yaExistia: false });
     // La deuda vuelve y el saldo también, por factura y por centro de costo.
     expect(await l.pendiente(f)).toBe("12100.00");
     expect(await l.saldo(m)).toBe("12100.00");

@@ -18,8 +18,8 @@ const efectivo = (lineas: readonly LineaDePago[]): string =>
 export type SalidaDeUnPagoACuenta = Readonly<{
   pagoId: string;
   yaExistia: boolean;
-  /** Lo que quedó como saldo a favor del proveedor (texto decimal en pesos); `null` si el pago ya existía (no se vuelve a calcular). */
-  excedente: string | null;
+  /** Lo que quedó como saldo a favor del proveedor (texto decimal en pesos): al repetir el pedido, el mismo de la primera vez. */
+  excedente: string;
 }>;
 
 /**
@@ -75,6 +75,7 @@ export async function escribirElPago(
     imputaciones: readonly ImputacionPedida[] | null;
     comprobantesBloqueados: readonly string[];
     sucursalIds: readonly string[];
+    porcentajes: readonly Readonly<{ sucursalId: string | null; porcentaje: string }>[] | null;
     accion: "PAGO_A_CUENTA_DECLARADO" | "ANTICIPO_REGISTRADO";
   }>,
 ): Promise<R<SalidaDeUnPagoACuenta>> {
@@ -101,7 +102,11 @@ export async function escribirElPago(
     if (ganador === null)
       throw new Error("el pago chocó con una restricción única que no es la clave");
     return decidirPorHuella(ganador.huella, datos.huella) === "REPETIDA"
-      ? ok({ pagoId: ganador.id, yaExistia: true, excedente: null })
+      ? ok({
+          pagoId: ganador.id,
+          yaExistia: true,
+          excedente: await excedenteOriginal(tx, contexto, dependencias, ganador.id),
+        })
       : err("CLAVE_REUTILIZADA");
   }
   if (leido.salida !== null) {
@@ -124,6 +129,7 @@ export async function escribirElPago(
     imputaciones: datos.imputaciones,
     comprobantesBloqueados: datos.comprobantesBloqueados,
     sucursalIds: datos.sucursalIds,
+    porcentajes: datos.porcentajes,
     hechoEn: contexto.ahora,
   });
   if (!enElLibro.ok) return err(enElLibro.error);
@@ -156,16 +162,41 @@ export async function escribirElPago(
   return ok({ pagoId, yaExistia: false, excedente: enElLibro.valor.excedente });
 }
 
-/** La repetición por clave antes de escribir: misma clave y mismo pedido devuelve lo hecho sin escribir ni auditar; misma clave y otro pedido, `CLAVE_REUTILIZADA`. */
+/**
+ * La repetición por clave antes de escribir: misma clave y mismo pedido devuelve lo hecho (con el mismo `excedente` de la primera vez) sin escribir ni auditar, aunque el estado haya cambiado desde entonces (pago anulado,
+ * proveedor dado de baja, saldo ya aplicado); misma clave y otro pedido, `CLAVE_REUTILIZADA`.
+ */
 export async function repeticion(
   tx: TxDeCompras,
   contexto: ContextoOperativo,
+  dependencias: DependenciasDeCompras,
   clave: string,
   huella: string,
 ): Promise<R<SalidaDeUnPagoACuenta> | null> {
   const previa = await tx.pagosACuentaDeProveedor.porClave(contexto.empresaId, clave);
   if (previa === null) return null;
-  return decidirPorHuella(previa.huella, huella) === "REPETIDA"
-    ? ok({ pagoId: previa.id, yaExistia: true, excedente: null })
-    : err("CLAVE_REUTILIZADA");
+  if (decidirPorHuella(previa.huella, huella) !== "REPETIDA") return err("CLAVE_REUTILIZADA");
+  return ok({
+    pagoId: previa.id,
+    yaExistia: true,
+    excedente: await excedenteOriginal(tx, contexto, dependencias, previa.id),
+  });
+}
+
+/** El excedente de un pago ya hecho, igual al que devolvió la primera vez. */
+async function excedenteOriginal(
+  tx: TxDeCompras,
+  contexto: ContextoOperativo,
+  dependencias: DependenciasDeCompras,
+  pagoId: string,
+): Promise<string> {
+  const retenciones = (
+    await tx.pagosACuentaDeProveedor.retencionesDe(contexto.empresaId, pagoId)
+  ).map((r) => r.numero);
+  const excedente = await dependencias.libroDeProveedores.excedenteDelPagoACuenta(tx, contexto, {
+    pagoId,
+    retenciones,
+  });
+  if (!excedente.ok) throw new Error(`no se pudo leer el excedente del pago ${pagoId}`);
+  return excedente.valor;
 }

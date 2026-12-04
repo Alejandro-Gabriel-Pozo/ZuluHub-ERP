@@ -20,6 +20,7 @@ import {
   aplicarAnticipoEnElLibro,
   creditosAbiertosEnElLibro,
   deshacerAplicacionEnElLibro,
+  excedenteDelPagoEnElLibro,
 } from "./aplicar-anticipo-en-el-libro";
 import { registrarPagoACuentaEnElLibro } from "./registrar-pago-a-cuenta-en-el-libro";
 
@@ -40,6 +41,7 @@ type Parte = Pick<
   | "deshacerAplicacion"
   | "anularRetencionDelPago"
   | "creditosAbiertosDelProveedor"
+  | "excedenteDelPagoACuenta"
 >;
 
 export function crearLibroDelPagoACuenta(): Parte {
@@ -74,6 +76,7 @@ export function crearLibroDelPagoACuenta(): Parte {
     deshacerAplicacion: deshacerAplicacionEnElLibro,
     anularRetencionDelPago: anularRetencionEnElLibro,
     creditosAbiertosDelProveedor: creditosAbiertosEnElLibro,
+    excedenteDelPagoACuenta: excedenteDelPagoEnElLibro,
 
     async anularPagoACuenta(tx, contexto, entrada) {
       const tx2 = comoTxDeSaldos(tx);
@@ -87,6 +90,8 @@ export function crearLibroDelPagoACuenta(): Parte {
         }
       }
       for (const { orden, asiento } of asientos) {
+        // Una retención que ya se anuló sola (con la clave de su propio pedido) tiene su espejo: no se anula otra vez.
+        if ((await tx2.saldos.estadoDeAsiento(empresaId, asiento.id))?.anulado === true) continue;
         const espejo = await anularAsientoEnTx(tx2, contexto, {
           asientoId: asiento.id,
           detalle: DETALLE_DE_LA_ANULACION_DEL_PAGO_A_CUENTA,

@@ -2,6 +2,7 @@ import { uuidV5DeLista } from "../../../primitivas/identificadores/uuid-determin
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { leerImporte, textoDeImporte } from "./decimal";
 import { huellaDeComando } from "./huella";
+import { repartoDelGasto } from "./reparto-del-gasto";
 import { esUuid } from "./identificadores";
 import {
   leerPagoConMedios,
@@ -44,6 +45,7 @@ export const DETALLE_DE_LA_ANULACION_DEL_PAGO_A_CUENTA = "ANULACION-DE-PAGO-A-CU
 const ESPACIO_DEL_ASIENTO = "3b6f0d84-71c2-4a95-8e1d-c5a09f2b7e43";
 const ESPACIO_DE_LA_IMPUTACION = "d81e5c27-94ab-4f30-b6d2-0a7c3e9f1b58";
 const ESPACIO_DEL_ESPEJO = "6a2c9e51-0f7d-4b83-a4e6-b19d5c8f3a07";
+const ESPACIO_DE_LA_ANULACION_DE_RETENCION = "3b9c6e24-8d51-4a07-b1f3-5c2e9a7d0f68";
 const ESPACIO_DE_LA_DESIMPUTACION = "f04b7a96-3e18-4c52-9d0a-7e6c2b8d1f39";
 
 /** La clave del libro del asiento `orden` de un pago a cuenta: una por asiento, derivada del pago, así que reintentar repite la misma y el libro devuelve lo hecho. */
@@ -52,6 +54,9 @@ export const claveDelAsientoDelPagoACuenta = (pagoId: string, orden: number): st
 /** La clave de la imputación que hace el asiento `orden` al pagar (una operación por asiento). */
 export const claveDeLaImputacionDelPagoACuenta = (pagoId: string, orden: number): string =>
   uuidV5DeLista(ESPACIO_DE_LA_IMPUTACION, [pagoId, String(orden)]);
+/** La clave del espejo del asiento de UNA retención, derivada de la clave del pedido de anular: repetir el mismo pedido da la misma clave. */
+export const claveDeLaAnulacionDeRetencion = (clave: string, numero: number): string =>
+  uuidV5DeLista(ESPACIO_DE_LA_ANULACION_DE_RETENCION, [clave, String(numero)]);
 export const claveDelEspejoDelPagoACuenta = (pagoId: string, orden: number): string =>
   uuidV5DeLista(ESPACIO_DEL_ESPEJO, [pagoId, String(orden)]);
 export const claveDeLaDesimputacionDelPagoACuenta = (
@@ -92,7 +97,14 @@ export type PagoACuentaPedido = Comun &
     /** `null` = «lo más antiguo» (lo calcula el servidor con el libro, nunca el navegador). Con una lista, esas facturas con esos importes. */
     imputaciones: readonly ImputacionPedida[] | null;
   }>;
-export type AnticipoPedido = Comun & Readonly<{ sucursalIds: readonly string[] }>;
+/** El porcentaje de una sucursal en el reparto del anticipo (texto decimal de dos decimales). `null` = «sin sucursal», que solo puede ir solo y al 100 %. */
+export type PorcentajeDelAnticipo = Readonly<{ sucursalId: string | null; porcentaje: string }>;
+export type AnticipoPedido = Comun &
+  Readonly<{
+    sucursalIds: readonly string[];
+    /** El reparto a mano (igual que el de un gasto); `null` si el pedido no lo trae: partes iguales entre `sucursalIds`. */
+    porcentajes: readonly PorcentajeDelAnticipo[] | null;
+  }>;
 
 const comoObjeto = (valor: unknown): Record<string, unknown> =>
   typeof valor === "object" && valor !== null && !Array.isArray(valor)
@@ -165,14 +177,18 @@ export function leerPagoACuenta(
   return ok({ ...comun.valor, imputaciones });
 }
 
-/** El anticipo pedido: lo común más las sucursales (opcionales, una o varias, sin repetir; ninguna = «sin sucursal», D3). */
+/**
+ * El anticipo pedido: lo común más las sucursales (opcionales, una o varias, sin repetir; ninguna = «sin sucursal», D3) o, si viene `porcentajes`, el reparto a mano por sucursal: la MISMA regla que el de un gasto
+ * (`repartoDelGasto`: dos decimales, sin repetir, suma exacta 100; el sobrante de centavos va a la primera sucursal al repartir). `porcentajes` y `sucursalIds` no van juntos, y «sin sucursal» no se combina con sucursales.
+ */
 export function leerAnticipo(
   valor: unknown,
   ahora: Date,
 ): Resultado<AnticipoPedido, ErrorDePagoACuenta> {
   const comun = leerLoComun(valor, ahora);
   if (!comun.ok) return comun;
-  const crudas = comoObjeto(valor)["sucursalIds"] ?? [];
+  const pedido = comoObjeto(valor);
+  const crudas = pedido["sucursalIds"] ?? [];
   if (!Array.isArray(crudas) || crudas.length > MAXIMO_DE_SUCURSALES_DEL_ANTICIPO) {
     return err("IDENTIFICADOR_INVALIDO");
   }
@@ -183,7 +199,44 @@ export function leerAnticipo(
     }
     sucursales.push(s);
   }
-  return ok({ ...comun.valor, sucursalIds: [...sucursales].sort() });
+  const reparto = pedido["porcentajes"];
+  if (reparto === undefined || reparto === null) {
+    return ok({ ...comun.valor, sucursalIds: [...sucursales].sort(), porcentajes: null });
+  }
+  if (
+    sucursales.length > 0 ||
+    !Array.isArray(reparto) ||
+    reparto.length === 0 ||
+    reparto.length > MAXIMO_DE_SUCURSALES_DEL_ANTICIPO
+  ) {
+    return err("IMPUTACION_DE_PAGO_INVALIDA");
+  }
+  const pedidas: { sucursalId: string | null; porcentaje: string }[] = [];
+  for (const fila of reparto as readonly unknown[]) {
+    const f = comoObjeto(fila);
+    const id = f["sucursalId"];
+    const porcentaje = f["porcentaje"];
+    if (typeof porcentaje !== "string") return err("IMPUTACION_DE_PAGO_INVALIDA");
+    if (id !== null && (typeof id !== "string" || !esUuid(id))) {
+      return err("IMPUTACION_DE_PAGO_INVALIDA");
+    }
+    pedidas.push({ sucursalId: id, porcentaje });
+  }
+  if (pedidas.some((p) => p.sucursalId === null) && pedidas.length > 1) {
+    return err("IMPUTACION_DE_PAGO_INVALIDA");
+  }
+  // La regla única: se valida con el reparto del gasto (sin conceptos) y se toma el orden y los porcentajes normalizados que devuelve.
+  const validado = repartoDelGasto([], pedidas);
+  if (!validado.ok) return err("IMPUTACION_DE_PAGO_INVALIDA");
+  const porcentajes = validado.valor.map((p) => ({
+    sucursalId: p.sucursalId,
+    porcentaje: p.porcentaje,
+  }));
+  return ok({
+    ...comun.valor,
+    sucursalIds: porcentajes.flatMap((p) => (p.sucursalId === null ? [] : [p.sucursalId])),
+    porcentajes,
+  });
 }
 
 /**
@@ -199,6 +252,8 @@ export function huellaDelPagoACuenta(
     salida: SalidaDeCaja | null;
     imputaciones: readonly ImputacionPedida[];
     sucursalIds: readonly string[];
+    /** Solo entra si el pedido lo trae: un pedido sin porcentajes tiene la misma huella que antes. */
+    porcentajes?: readonly PorcentajeDelAnticipo[] | null;
   }>,
 ): string {
   return huellaDeComando(
@@ -215,6 +270,7 @@ export function huellaDelPagoACuenta(
       ...pedido.retenciones.map((r, i) => ["retencion", i + 1, ...camposDeHuellaDeRetencion(r)]),
       ...extra.imputaciones.map((i) => ["imputacion", i.comprobanteId, i.importe]),
       ...extra.sucursalIds.map((s) => ["sucursal", s]),
+      ...(extra.porcentajes ?? []).map((p) => ["porcentaje", p.sucursalId, p.porcentaje]),
     ],
   );
 }

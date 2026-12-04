@@ -70,7 +70,7 @@ describe.skipIf(base === null)("compras: las retenciones de un pago", () => {
     retencionId: string,
     quien = m.e.gerente,
     motivo = "Certificado mal emitido",
-  ) => c.casos.anularRetencionDePago(quien, { retencionId, motivo });
+  ) => c.casos.anularRetencionDePago(quien, { clave: nuevoId(), retencionId, motivo });
   const completar = (
     m: MundoDePagos,
     retencionId: string,
@@ -93,7 +93,7 @@ describe.skipIf(base === null)("compras: las retenciones de un pago", () => {
     const m = await armarMundo(c);
     const { f, pagoId, retencionId } = await pagoConRetencion(m);
     expect(await l.pendiente(f)).toBe("0.00");
-    expect(valorDe(await anularRet(m, retencionId))).toEqual({ anulada: true });
+    expect(valorDe(await anularRet(m, retencionId))).toEqual({ anulada: true, yaExistia: false });
     expect(await l.pendiente(f)).toBe("2100.00");
     expect(await l.saldo(m)).toBe("2100.00");
     expect(await l.cuantos("pago_a_proveedor", "id = $1 and anula_a is null", [pagoId])).toBe(1);
@@ -173,7 +173,13 @@ describe.skipIf(base === null)("compras: las retenciones de un pago", () => {
       }),
     );
     valorDe(await anularRet(m, retencionId));
-    valorDe(await c.casos.anularPagoACuenta(m.e.gerente, { pagoId: a.pagoId, motivo: "Error" }));
+    valorDe(
+      await c.casos.anularPagoACuenta(m.e.gerente, {
+        clave: nuevoId(),
+        pagoId: a.pagoId,
+        motivo: "Error",
+      }),
+    );
     expect(await l.cuantos("retencion_de_pago", "anula_a = $1", [retencionId])).toBe(1);
     expect(await l.saldo(m)).toBe("12100.00");
   });
@@ -183,7 +189,9 @@ describe.skipIf(base === null)("compras: las retenciones de un pago", () => {
     const { pagoId, retencionId } = await pagoConRetencion(m);
     expect(codigo(await anularRet(m, nuevoId()))).toBe("RETENCION_NO_ENCONTRADA");
     expect(codigo(await anularRet(m, "no-es-un-id"))).toBe("RETENCION_NO_ENCONTRADA");
-    valorDe(await c.casos.anularPagoACuenta(m.e.gerente, { pagoId, motivo: "Error" }));
+    valorDe(
+      await c.casos.anularPagoACuenta(m.e.gerente, { clave: nuevoId(), pagoId, motivo: "Error" }),
+    );
     expect(codigo(await anularRet(m, retencionId))).toBe("PAGO_YA_ANULADO");
     expect(codigo(await anularRet(m, retencionId, m.e.gerente, " "))).toBe("MOTIVO_REQUERIDO");
   });

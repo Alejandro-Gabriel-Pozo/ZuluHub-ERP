@@ -1,4 +1,5 @@
 import {
+  importeDesdeTexto,
   importeATexto,
   importeCero,
   restar,
@@ -153,7 +154,14 @@ export async function registrarPagoACuentaEnElLibro(
     for (const r of porCentro) sumarPeso(r.centroDeCosto, r.importe);
   }
   if (pesos.size === 0) {
-    for (const sucursalId of entrada.sucursalIds) sumarPeso(sucursalId, comoImporte(100n));
+    // Con reparto a mano, el peso de cada sucursal es su porcentaje (la misma regla que el de un gasto); sin él, partes iguales.
+    if (entrada.porcentajes === null) {
+      for (const sucursalId of entrada.sucursalIds) sumarPeso(sucursalId, comoImporte(100n));
+    } else {
+      for (const p of entrada.porcentajes) {
+        if (p.sucursalId !== null) sumarPeso(p.sucursalId, importeDesdeTexto(ARS, p.porcentaje));
+      }
+    }
   }
   const pendientePorCentro = [...pesos.entries()].map(([centroDeCosto, pendiente]) => ({
     centroDeCosto,

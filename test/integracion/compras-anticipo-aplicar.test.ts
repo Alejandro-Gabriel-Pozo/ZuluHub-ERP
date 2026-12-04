@@ -211,10 +211,22 @@ describe.skipIf(base === null)("compras: aplicar un anticipo a una factura", () 
     const a = await anticipo(m);
     valorDe(await aplicar(m, a, f, "400.00"));
     expect(
-      codigo(await c.casos.anularPagoACuenta(m.e.gerente, { pagoId: a, motivo: "Error" })),
+      codigo(
+        await c.casos.anularPagoACuenta(m.e.gerente, {
+          clave: nuevoId(),
+          pagoId: a,
+          motivo: "Error",
+        }),
+      ),
     ).toBe("ANTICIPO_APLICADO");
     valorDe(await deshacer(m, a, f));
-    valorDe(await c.casos.anularPagoACuenta(m.e.gerente, { pagoId: a, motivo: "Error" }));
+    valorDe(
+      await c.casos.anularPagoACuenta(m.e.gerente, {
+        clave: nuevoId(),
+        pagoId: a,
+        motivo: "Error",
+      }),
+    );
     expect(await l.saldo(m)).toBe("1210.00");
   });
 
@@ -280,7 +292,8 @@ describe.skipIf(base === null)("compras: aplicar un anticipo a una factura", () 
     const f = await gastoDe(c, m, "1000.00", "1210.00");
     const a = await anticipo(m);
     const resultados = await enParalelo<Parameters<typeof codigo>[0]>([
-      () => c.casos.anularPagoACuenta(m.e.gerente, { pagoId: a, motivo: "Error" }),
+      () =>
+        c.casos.anularPagoACuenta(m.e.gerente, { clave: nuevoId(), pagoId: a, motivo: "Error" }),
       () => aplicar(m, a, f, "400.00"),
     ]);
     for (const r of resultados) expect(codigo(r)).not.toBe("ConcurrenciaAgotada");

@@ -85,6 +85,9 @@ export function armarDeclararPagoACuenta(dependencias: DependenciasDeCompras) {
             "comprobantes_de_proveedor.pagar",
           ]);
           if (!permiso.ok) return permiso;
+          // La repetición va ANTES de mirar el estado de hoy (proveedor dado de baja, comprobantes ya pagados): el mismo pedido devuelve lo hecho.
+          const repetido = await repeticion(tx, contexto, dependencias, entrada.clave, huella);
+          if (repetido !== null) return repetido;
           const proveedor = await directorio.parteParaOperacion(
             tx,
             empresaId,
@@ -92,8 +95,6 @@ export function armarDeclararPagoACuenta(dependencias: DependenciasDeCompras) {
             "PROVEEDOR",
           );
           if (!proveedor.ok) return err("PROVEEDOR_NO_ENCONTRADO");
-          const repetido = await repeticion(tx, contexto, entrada.clave, huella);
-          if (repetido !== null) return repetido;
           // Qué comprobantes bloquear: los pedidos o, con «lo más antiguo», los que tienen algo abierto en el libro (lectura sin bloqueo; lo pendiente que cuenta se vuelve a leer bajo bloqueo).
           let candidatos: readonly string[];
           if (imputaciones !== null) {
@@ -130,6 +131,7 @@ export function armarDeclararPagoACuenta(dependencias: DependenciasDeCompras) {
             imputaciones,
             comprobantesBloqueados: ids,
             sucursalIds: [],
+            porcentajes: null,
             accion: "PAGO_A_CUENTA_DECLARADO",
           });
         },
@@ -146,6 +148,8 @@ export type EntradaDeRegistrarAnticipo = Comun &
     salidaDeCaja?: Readonly<{ cajaId: string; motivo: string }>;
     /** Las sucursales del anticipo (una o varias); sin ninguna es «sin sucursal» y solo opera quien tiene alcance sobre TODAS (D3). */
     sucursalIds?: readonly string[];
+    /** El reparto a mano por sucursal, igual que el de un gasto (suma 100); sin él, partes iguales entre `sucursalIds`. */
+    porcentajes?: readonly Readonly<{ sucursalId: string | null; porcentaje: string }>[];
   }>;
 
 /**
@@ -176,6 +180,7 @@ export function armarRegistrarAnticipoAProveedor(dependencias: DependenciasDeCom
       salida: salida.valor,
       imputaciones: [],
       sucursalIds: pedido.valor.sucursalIds,
+      porcentajes: pedido.valor.porcentajes,
     });
     const leido: Leido = {
       fechaDePago: pedido.valor.fechaDePago,
@@ -192,6 +197,9 @@ export function armarRegistrarAnticipoAProveedor(dependencias: DependenciasDeCom
             "comprobantes_de_proveedor.pagar",
           ]);
           if (!permiso.ok) return permiso;
+          // La repetición va ANTES de mirar el estado de hoy (proveedor dado de baja, comprobantes ya pagados): el mismo pedido devuelve lo hecho.
+          const repetido = await repeticion(tx, contexto, dependencias, entrada.clave, huella);
+          if (repetido !== null) return repetido;
           const proveedor = await directorio.parteParaOperacion(
             tx,
             empresaId,
@@ -199,8 +207,6 @@ export function armarRegistrarAnticipoAProveedor(dependencias: DependenciasDeCom
             "PROVEEDOR",
           );
           if (!proveedor.ok) return err("PROVEEDOR_NO_ENCONTRADO");
-          const repetido = await repeticion(tx, contexto, entrada.clave, huella);
-          if (repetido !== null) return repetido;
           // Las sucursales son de la empresa, están activas y dentro del alcance; sin ninguna, el anticipo es «sin sucursal» y exige TODAS.
           const alcance = await exigirAlcanceDeLosCentros(
             tx,
@@ -222,6 +228,7 @@ export function armarRegistrarAnticipoAProveedor(dependencias: DependenciasDeCom
             imputaciones: null,
             comprobantesBloqueados: [],
             sucursalIds: pedido.valor.sucursalIds,
+            porcentajes: pedido.valor.porcentajes,
             accion: "ANTICIPO_REGISTRADO",
           });
         },
