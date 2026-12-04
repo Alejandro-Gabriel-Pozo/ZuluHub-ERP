@@ -118,8 +118,14 @@ export function armarDeclararPago(dependencias: DependenciasDeCompras) {
             );
           }
           if (salida.valor !== null) {
-            // Con salida de caja el alcance siempre trae sucursal: el comprobante sin recepción exige alcance sobre todas y no tiene a qué caja apuntar.
-            if (alcance.valor === null) return err("CAJA_DE_OTRA_SUCURSAL");
+            // Con salida de caja el alcance trae la sucursal de la recepción: un comprobante sin recepción exige alcance sobre todas y no tiene a qué caja apuntar (falla cerrado). La excepción es un GASTO (GS-3): la
+            // plata sale de una caja de una sucursal dentro del alcance de quien paga, y el puerto de caja lo comprueba con la sucursal de la propia caja (`sucursalId: null`).
+            if (
+              alcance.valor === null &&
+              (await tx.gastos.periodoDe(empresaId, comprobante.id)) === null
+            ) {
+              return err("CAJA_DE_OTRA_SUCURSAL");
+            }
             const egreso = await dependencias.egresoDeCaja.registrar(tx, contexto, {
               cajaId: salida.valor.cajaId,
               sucursalId: alcance.valor,

@@ -35,7 +35,7 @@ export function leerAjuste(valor: unknown): Resultado<AjustePedido, ErrorDeAjust
   if (!Number.isSafeInteger(sobre) || (sobre as number) < 0) {
     return err("IMPUTACION_INVALIDA");
   }
-  return ok({ imputaciones, motivo: motivo.valor, sobreAjuste: sobre });
+  return ok({ imputaciones, motivo: motivo.valor, sobreAjuste: sobre as number });
 }
 
 /** El reparto normalizado a dos decimales y en el orden fijo (sucursales por id, «sin sucursal» al final): lo que se guarda, se compara y se pone en la huella. */
