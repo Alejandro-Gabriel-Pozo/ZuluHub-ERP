@@ -8,6 +8,7 @@ import { armarConfigurarCompras } from "./configuracion";
 import { armarRegistrarGasto } from "./registrar-gasto";
 import { armarCrearRubroDeGasto, armarDesactivarRubroDeGasto } from "./rubros-de-gasto";
 import { armarAnularConciliacion, armarConciliarFactura } from "./conciliar-factura";
+import { armarAnularGasto } from "./anular-gasto";
 import { armarAnularFactura } from "./anular-factura";
 import { armarRegistrarFactura } from "./registrar-factura";
 import { armarAnularRecepcionPendiente, armarConfirmarRecepcion } from "./confirmar-recepcion";
@@ -81,6 +82,7 @@ export function crearCasosDeUsoDeCompras(dependencias: DependenciasDeCompras) {
     crearRubroDeGasto: armarCrearRubroDeGasto(dependencias),
     desactivarRubroDeGasto: armarDesactivarRubroDeGasto(dependencias),
     registrarGasto: armarRegistrarGasto(dependencias),
+    anularGasto: armarAnularGasto(dependencias),
   } satisfies Record<keyof typeof DECLARACIONES, unknown>;
 }
 

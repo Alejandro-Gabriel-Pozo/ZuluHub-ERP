@@ -57,5 +57,6 @@ export const MODULO_DE_COMPRAS = {
     "gastos.ver": { capacidad: null, efecto: "LECTURA" },
     "gastos.registrar": { capacidad: null, efecto: "CREA_AMPLIA" },
     "gastos.anular": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+    "gastos.ajustar_imputacion": { capacidad: null, efecto: "CREA_AMPLIA" },
   },
 } as const;

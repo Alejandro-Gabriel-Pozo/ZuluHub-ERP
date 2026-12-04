@@ -217,7 +217,7 @@ describe.skipIf(base === null)("compras: los casos de uso con un comprobante GAS
           [m.gasto],
         )
       )[0]?.estado;
-    // Anular un gasto es de GS-3: hoy `anularFactura` solo atiende las facturas de la recepción separada y para un gasto cierra.
+    // Anular un gasto es de `anularGasto` (GS-3): `anularFactura` sigue atendiendo solo las facturas de la recepción separada y para un gasto cierra.
     expect(
       await c.casos.anularFactura(m.e.gerente, { comprobanteId: m.gasto, motivo: "Se cargó mal" }),
     ).toEqual({

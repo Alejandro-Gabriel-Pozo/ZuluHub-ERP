@@ -50,6 +50,7 @@ export const PERMISOS_DE_COMPRAS = {
   "gastos.ver": ["GERENTE", "ADMINISTRADOR"],
   "gastos.registrar": ["GERENTE", "ADMINISTRADOR"],
   "gastos.anular": ["GERENTE", "ADMINISTRADOR"],
+  "gastos.ajustar_imputacion": ["GERENTE", "ADMINISTRADOR"],
 } as const satisfies Record<
   keyof (typeof CATALOGO_DE_MODULOS)["compras"]["acciones"],
   readonly RolDeEmpresa[]

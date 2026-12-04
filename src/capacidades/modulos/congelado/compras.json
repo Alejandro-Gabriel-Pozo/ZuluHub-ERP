@@ -157,6 +157,10 @@
     "gastos.anular": {
       "capacidad": null,
       "efecto": "COMPLETA_CIERRA"
+    },
+    "gastos.ajustar_imputacion": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
     }
   }
 }

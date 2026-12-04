@@ -3,7 +3,7 @@ import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado
 import { esUuid } from "../dominio/identificadores";
 import { esNivelDeRecepcionSeparada } from "../dominio/recepcion-separada";
 import { motivoDeAnulacionDesdeTexto } from "../dominio/registrar-compra";
-import { anularElCargoDeLaFactura } from "./cargo-de-la-factura";
+import { anularElComprobanteDeProveedor } from "./anular-comprobante";
 import { autorizar, traducir } from "./comun";
 import type { DependenciasDeCompras } from "./contrato";
 import type { ErrorDeCompras } from "./errores";
@@ -51,29 +51,11 @@ export function armarAnularFactura(dependencias: DependenciasDeCompras) {
           ) {
             return err("COMPROBANTE_NO_ENCONTRADO");
           }
-          if (comprobante.estado === "ANULADO") return err("COMPROBANTE_ANULADO");
-          const saldos = await tx.conciliacionesDeCompra.saldosDeFactura(empresaId, comprobante.id);
-          if (saldos.some((s) => s.asignada !== "0.0000")) return err("COMPROBANTE_CONCILIADO");
-          const pago = await tx.pagosDeProveedor.vigenteDe(empresaId, comprobante.id);
-          if (pago !== null) return err({ error: "COMPROBANTE_YA_PAGADO", pagoId: pago.id });
-          const hecho = await tx.comprobantesDeProveedor.anular(empresaId, comprobante.id, {
-            por: persona,
-            en: contexto.ahora,
+          return anularElComprobanteDeProveedor(tx, contexto, dependencias, comprobante, {
+            persona,
             motivo: motivo.valor,
-          });
-          if (!hecho) throw new Error("el comprobante ya no estaba registrado bajo bloqueo");
-          await tx.auditoria.registrar({
-            empresaId,
-            actorPersonaId: persona,
             accion: "FACTURA_ANULADA",
-            entidad: "comprobante_de_proveedor",
-            entidadId: comprobante.id,
-            antes: { estado: "REGISTRADO" },
-            despues: { estado: "ANULADO", motivo: motivo.valor },
           });
-          const cargo = await anularElCargoDeLaFactura(tx, contexto, dependencias, comprobante.id);
-          if (!cargo.ok) return cargo;
-          return ok({ anulada: true });
         },
       ),
     );
