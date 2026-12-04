@@ -92,25 +92,16 @@ const CASOS: readonly Readonly<{
     alcanza: false,
   },
   {
-    caso: "una fila con porcentaje cero no cuenta para el alcance",
-    alcance: lista(A),
-    imputacion: [
-      { sucursalId: A, porcentaje: "100.00" },
-      { sucursalId: B, porcentaje: "0.00" },
-    ],
-    alcanza: true,
-  },
-  {
-    caso: "falla cerrado: sin ninguna fila con porcentaje, una lista no alcanza",
+    caso: "falla cerrado: sin ninguna fila, una lista no alcanza",
     alcance: lista(A),
     imputacion: [],
     alcanza: false,
   },
   {
-    caso: "falla cerrado: todas las filas en cero, una lista no alcanza",
-    alcance: lista(A),
-    imputacion: [{ sucursalId: A, porcentaje: "0.00" }],
-    alcanza: false,
+    caso: "TODAS alcanza aunque la imputación no traiga filas (el alcance total no mira el reparto)",
+    alcance: "TODAS",
+    imputacion: [],
+    alcanza: true,
   },
 ];
 

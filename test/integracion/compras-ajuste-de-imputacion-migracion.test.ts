@@ -218,15 +218,7 @@ describe.skipIf(base === null)("0132: ajuste de imputación de gastos", () => {
       `insert into comprobante_de_proveedor (id, empresa_id, proveedor_id, clase, tipo, punto_de_venta, numero, fecha_del_comprobante, neto_gravado, no_gravado, exento,
          iva, tributos_total, credito_fiscal_computable, total_calculado, total_segun_factura, proveedor_razon_social, nivel, clave_idempotencia, huella, registrado_por)
        values ($1, $2, $3, 'FACTURA', 'FACTURA_A', 1, $4, '2026-11-10', 1000, 0, 0, 210, 0, 210, 1210, 1210, 'Proveedor Sur', 'CON_COMPROBANTE', $5, $6, $7)`,
-      [
-        id,
-        m.empresa,
-        proveedor,
-        numeroUnico(),
-        claveDeCompra(),
-        huellaAlAzar(),
-        m.persona,
-      ],
+      [id, m.empresa, proveedor, numeroUnico(), claveDeCompra(), huellaAlAzar(), m.persona],
     );
     await expect(ajustar(id, sesenta())).rejects.toMatchObject({
       constraint: "ajuste_de_imputacion_solo_de_gasto",

@@ -32,7 +32,7 @@ export function leerAjuste(valor: unknown): Resultado<AjustePedido, ErrorDeAjust
     return err("IMPUTACION_INVALIDA");
   }
   const sobre = a["sobreAjuste"];
-  if (typeof sobre !== "number" || !Number.isSafeInteger(sobre) || sobre < 0) {
+  if (!Number.isSafeInteger(sobre) || (sobre as number) < 0) {
     return err("IMPUTACION_INVALIDA");
   }
   return ok({ imputaciones, motivo: motivo.valor, sobreAjuste: sobre });
@@ -53,7 +53,7 @@ export function mismoReparto(
   b: readonly Readonly<{ sucursalId: string | null; porcentaje: string }>[],
 ): boolean {
   const clave = (r: Readonly<{ sucursalId: string | null; porcentaje: string }>) =>
-    `${r.sucursalId ?? "~"}|${r.porcentaje}`;
+    JSON.stringify([r.sucursalId, r.porcentaje]);
   const x = a.map(clave).sort();
   const y = b.map(clave).sort();
   return x.length === y.length && x.every((v, i) => v === y[i]);
