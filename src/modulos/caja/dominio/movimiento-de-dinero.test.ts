@@ -11,6 +11,7 @@ import {
   ORIGEN_DEL_MOVIMIENTO_DE_DINERO,
   categoriaAdmiteElMedio,
   conceptoDesdeTexto,
+  decidirImputacionDeLaSalida,
   decidirSalidaDeDinero,
   huellaDeLaSalidaDeDinero,
   huellaDelMovimientoDeDinero,
@@ -47,6 +48,7 @@ describe("categorías de salida", () => {
         eximeDeTercero: c === "RETIRO_DEL_DUENO",
         motivoPropio: c === "OTRO",
         exigeIngresoOriginal: c === "DEVOLUCION_DE_UN_COBRO",
+        llevaRubro: c === "GASTO_MENOR" || c === "OTRO",
       });
     }
   });
@@ -326,5 +328,113 @@ describe("huellaDeLaSalidaDeDinero", () => {
       ),
     );
     expect(huellas.size).toBe(variantes.length + 1);
+  });
+});
+
+describe("huellaDeLaSalidaDeDinero con rubro y sucursal imputada (GS-CAJA)", () => {
+  const BASE_SALIDA = {
+    cajaId: "caja-1",
+    medioDePagoId: "medio-1",
+    cuentaDeCobroId: null,
+    importe: "10.00",
+    categoria: "GASTO_MENOR" as const,
+    motivo: "Flete",
+    terceroNombre: "Pérez",
+    terceroPersonaId: null,
+    referencia: null,
+  };
+  const RUBRO = "11111111-1111-4111-8111-111111111111";
+  const OTRO_RUBRO = "22222222-2222-4222-8222-222222222222";
+  const SUCURSAL = "33333333-3333-4333-8333-333333333333";
+  const OTRA_SUCURSAL = "44444444-4444-4444-8444-444444444444";
+
+  it("sin rubro ni sucursal (ausentes, undefined o null) la huella es la de siempre: un pedido anterior al despliegue repetido después da la misma", () => {
+    const legada = huellaDeLaSalidaDeDinero(BASE_SALIDA);
+    expect(huellaDeLaSalidaDeDinero({ ...BASE_SALIDA, rubroId: undefined })).toBe(legada);
+    expect(
+      huellaDeLaSalidaDeDinero({ ...BASE_SALIDA, rubroId: null, sucursalImputadaId: null }),
+    ).toBe(legada);
+  });
+  it("el rubro y la sucursal, si vienen, entran: otro rubro u otra sucursal con la misma clave es otra huella, y no se confunden entre sí", () => {
+    const huellas = new Set([
+      huellaDeLaSalidaDeDinero(BASE_SALIDA),
+      huellaDeLaSalidaDeDinero({ ...BASE_SALIDA, rubroId: RUBRO }),
+      huellaDeLaSalidaDeDinero({ ...BASE_SALIDA, rubroId: OTRO_RUBRO }),
+      huellaDeLaSalidaDeDinero({ ...BASE_SALIDA, rubroId: RUBRO, sucursalImputadaId: SUCURSAL }),
+      huellaDeLaSalidaDeDinero({
+        ...BASE_SALIDA,
+        rubroId: RUBRO,
+        sucursalImputadaId: OTRA_SUCURSAL,
+      }),
+      // El mismo id en el lugar del otro campo no da la misma huella.
+      huellaDeLaSalidaDeDinero({ ...BASE_SALIDA, rubroId: SUCURSAL }),
+      huellaDeLaSalidaDeDinero({ ...BASE_SALIDA, sucursalImputadaId: RUBRO }),
+    ]);
+    expect(huellas.size).toBe(7);
+  });
+  it("es estable: el mismo pedido da siempre la misma huella", () => {
+    const pedido = { ...BASE_SALIDA, rubroId: RUBRO, sucursalImputadaId: SUCURSAL };
+    expect(huellaDeLaSalidaDeDinero(pedido)).toBe(huellaDeLaSalidaDeDinero({ ...pedido }));
+  });
+});
+
+describe("decidirImputacionDeLaSalida", () => {
+  const RUBRO = "11111111-1111-4111-8111-111111111111";
+  const SUCURSAL = "33333333-3333-4333-8333-333333333333";
+
+  it("el gasto menor y «otro» exigen rubro; sin él, RUBRO_OBLIGATORIO (también con solo la sucursal)", () => {
+    for (const categoria of ["GASTO_MENOR", "OTRO"] as const) {
+      expect(decidirImputacionDeLaSalida(categoria, {})).toEqual({
+        ok: false,
+        error: "RUBRO_OBLIGATORIO",
+      });
+      expect(decidirImputacionDeLaSalida(categoria, { rubroId: null })).toEqual({
+        ok: false,
+        error: "RUBRO_OBLIGATORIO",
+      });
+      expect(decidirImputacionDeLaSalida(categoria, { sucursalImputadaId: SUCURSAL })).toEqual({
+        ok: false,
+        error: "RUBRO_OBLIGATORIO",
+      });
+    }
+  });
+  it("con rubro, queda imputada: la sucursal ausente es null (la de la caja)", () => {
+    expect(decidirImputacionDeLaSalida("GASTO_MENOR", { rubroId: RUBRO })).toEqual({
+      ok: true,
+      valor: { rubroId: RUBRO, sucursalImputadaId: null },
+    });
+    expect(
+      decidirImputacionDeLaSalida("OTRO", { rubroId: RUBRO, sucursalImputadaId: SUCURSAL }),
+    ).toEqual({ ok: true, valor: { rubroId: RUBRO, sucursalImputadaId: SUCURSAL } });
+  });
+  it("en las otras categorías ni el rubro ni la sucursal se admiten (RUBRO_NO_ADMITIDO); sin ellos, pasa", () => {
+    for (const categoria of [
+      "RETIRO_DEL_DUENO",
+      "ADELANTO_DE_SUELDO",
+      "PROPINA_ENTREGADA",
+      "DEVOLUCION_DE_UN_COBRO",
+    ] as const) {
+      expect(decidirImputacionDeLaSalida(categoria, {})).toEqual({
+        ok: true,
+        valor: { rubroId: null, sucursalImputadaId: null },
+      });
+      expect(decidirImputacionDeLaSalida(categoria, { rubroId: RUBRO })).toEqual({
+        ok: false,
+        error: "RUBRO_NO_ADMITIDO",
+      });
+      expect(decidirImputacionDeLaSalida(categoria, { sucursalImputadaId: SUCURSAL })).toEqual({
+        ok: false,
+        error: "RUBRO_NO_ADMITIDO",
+      });
+    }
+  });
+  it("un id que no es un UUID canónico no puede existir", () => {
+    expect(decidirImputacionDeLaSalida("GASTO_MENOR", { rubroId: "no-es-uuid" })).toEqual({
+      ok: false,
+      error: "RUBRO_NO_ENCONTRADO",
+    });
+    expect(
+      decidirImputacionDeLaSalida("GASTO_MENOR", { rubroId: RUBRO, sucursalImputadaId: "x" }),
+    ).toEqual({ ok: false, error: "SUCURSAL_NO_ENCONTRADA" });
   });
 });

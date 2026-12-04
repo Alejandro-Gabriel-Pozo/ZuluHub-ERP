@@ -36,6 +36,7 @@ import type {
   ErrorAlListarCuentasDeCobro,
   ErrorAlReactivarCaja,
   ErrorAlReactivarMedioDePago,
+  ErrorDeImputacionDeLaSalida,
 } from "../modulos/caja/publico";
 import { err, type Resultado } from "../primitivas/resultado/resultado";
 import { aRespuesta, aRespuestaDeExcepcion, type DependenciasDeRespuesta } from "./a-respuesta";
@@ -82,7 +83,8 @@ type ErrorDeCaja =
   | ErrorAlConsultarOpcionesDeApertura
   | ErrorAlResumirSesion
   | ErrorAlListarMovimientos
-  | ErrorAlPrepararCierre;
+  | ErrorAlPrepararCierre
+  | ErrorDeImputacionDeLaSalida;
 
 /** Los errores del dominio que son un texto propio de caja (los motivos del guard y los códigos de otros módulos tienen el suyo). */
 type ErrorPropio = Exclude<Extract<ErrorDeCaja, string>, MotivoDeRechazo>;
@@ -157,6 +159,11 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCaja | Codigo
   DEVOLUCION_NO_ENCONTRADA: "CAJA_ACCION_NO_PERMITIDA",
   DEVOLUCION_YA_ANULADA: "CAJA_ACCION_NO_PERMITIDA",
   MEDIO_NO_ADMITIDO: "CAJA_ACCION_NO_PERMITIDA",
+  // La imputación de una salida de gasto (GS-CAJA): sin texto propio aprobado, el genérico.
+  RUBRO_OBLIGATORIO: "CAJA_ACCION_NO_PERMITIDA",
+  RUBRO_NO_ADMITIDO: "CAJA_ACCION_NO_PERMITIDA",
+  RUBRO_NO_ENCONTRADO: "CAJA_ACCION_NO_PERMITIDA",
+  RUBRO_INACTIVO: "CAJA_ACCION_NO_PERMITIDA",
 };
 
 /** Los errores con forma de objeto que son del negocio y no tienen texto propio: el dato que el medio no admite, los límites del plan (la caja de más) y los de la operación de la caja. Todos, el genérico. */

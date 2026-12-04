@@ -24,7 +24,19 @@ export const TEXTOS_DE_GASTOS = {
     fuente: FUENTE,
   },
   "compras.gasto.nuevo": { porDefecto: "Nuevo gasto", usos: textos, fuente: FUENTE },
-  "compras.gasto.rubro": { porDefecto: "Rubro", usos: textos, fuente: FUENTE },
+  "compras.gasto.rubro": {
+    porDefecto: "Rubro",
+    // GS-CAJA (DEC-COM-053): el dueño aprobó reutilizarlo en el campo «Rubro» de la pantalla «Salida de dinero» de Caja.
+    usos: [
+      ...textos,
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx",
+        nombre: "FormularioDeSalidaDeDinero",
+      },
+    ],
+    fuente: FUENTE,
+  },
   "compras.gasto.porcentaje": { porDefecto: "Porcentaje", usos: textos, fuente: FUENTE },
   "compras.gasto.sin_sucursal": {
     porDefecto: "Sin sucursal (administración central)",

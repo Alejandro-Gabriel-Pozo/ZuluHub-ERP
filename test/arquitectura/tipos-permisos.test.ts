@@ -252,6 +252,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "compras.corregir"
       | "compras.exportar"
       | "rubros_de_gasto.administrar"
+      | "rubros_de_gasto.ver"
       | "gastos.ver"
       | "gastos.registrar"
       | "gastos.anular"

@@ -7,6 +7,7 @@ import {
   registrarLaSalidaDeDinero,
   type DependenciasDeSesionDeCajaWeb,
 } from "../../src/composicion/sesion-de-caja-web";
+import { rubroDeBase } from "./compras-gastos-apoyo";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
 import { armarCaja, crearEntornoDeCaja, sumarPersona } from "./caja-configuracion-apoyo";
 import {
@@ -56,7 +57,10 @@ describe.skipIf(base === null)("pantalla «Salida de dinero» de la caja", () =>
     await propia.destruir();
   });
 
-  const mundo = () => crearMundoDeOperacion(entornoBase, dueno, armarCaja(entorno));
+  const mundo = () =>
+    crearMundoDeOperacion(entornoBase, dueno, armarCaja(entorno), {
+      plan: ["caja", "cierre", "compras"],
+    });
   const ctx = (m: MundoDeOperacion, minutos = 0) =>
     conAhora(m.ctx(), new Date(instanteLocal(1, "10:00").getTime() + minutos * 60_000));
   const filas = async <T extends Record<string, unknown>>(texto: string, parametros: unknown[]) =>
@@ -81,7 +85,20 @@ describe.skipIf(base === null)("pantalla «Salida de dinero» de la caja", () =>
     if (!r.ok) throw new Error(`no se pudo abrir: ${r.error.codigo}`);
     return r.dato.sesionId;
   };
+  /** Un rubro activo por empresa (desde GS-CAJA, el gasto menor y «otro» lo exigen). La promesa, no el valor: dos pedidos a la vez comparten el mismo rubro. */
+  const rubros = new Map<string, Promise<string>>();
+  const rubroDe = (m: MundoDeOperacion): Promise<string> => {
+    const existente = rubros.get(m.empresa);
+    if (existente !== undefined) return existente;
+    const nuevo = rubroDeBase(dueno, m);
+    rubros.set(m.empresa, nuevo);
+    return nuevo;
+  };
   const pedidoDe = async (m: MundoDeOperacion, extra: Record<string, unknown> = {}) => ({
+    ...(!("rubroId" in extra) &&
+    ["GASTO_MENOR", "OTRO", undefined].includes(extra["categoria"] as string | undefined)
+      ? { rubroId: await rubroDe(m) }
+      : {}),
     claveDeIdempotencia: clave(),
     cajaId: m.cajaId,
     medioDePagoId: await efectivoDe(m),

@@ -38,6 +38,7 @@ export const DECLARACIONES_DE_CONSULTAS = {
   obtenerTolerancias: { accion: "diferencias_de_compra.ver" },
   nivelDeCompras: { accion: "compras.configurar" },
   listarRubrosDeGasto: { accion: "rubros_de_gasto.administrar" },
+  listarRubrosActivos: { accion: "rubros_de_gasto.ver" },
   listarGastos: { accion: "gastos.ver" },
   fichaDeGasto: { accion: "gastos.ver" },
   anticiposSinFacturaAplicada: { accion: "comprobantes_de_proveedor.pagar" },

@@ -5,10 +5,11 @@ import {
   type TerceroIdentificado,
 } from "../../../primitivas/identificacion/tercero-identificado";
 import { tipoAdmitido } from "../../../primitivas/identificacion/exigencia-de-tercero";
+import { esUuidCanonico } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { explicacionDesdeTexto } from "../../cierre/publico";
 import { TIPOS_DE_MEDIO, type TipoDeMedio } from "../estados";
-import { huellaDeCampos } from "./huella";
+import { huellaDeCampos, type CampoDeHuella } from "./huella";
 import { importeDeEntrada, type ErrorDeImporte } from "./importes";
 import { motivoObligatorio } from "./texto";
 
@@ -41,18 +42,49 @@ export type ReglaDeCategoria = Readonly<{
   motivoPropio: boolean;
   /** La devolución se ata al ingreso que devuelve. */
   exigeIngresoOriginal: boolean;
+  /**
+   * La salida se imputa a un rubro de gasto y a una sucursal (dueño, 04/12/2026): solo el gasto menor y «otro» LLEVAN rubro (obligatorio); en las otras cuatro categorías NO se admite.
+   * La base lo repite (`movimiento_de_dinero_rubro_obligatorio_ck` y `_rubro_admitido_ck`): una prueba compara las dos listas.
+   */
+  llevaRubro: boolean;
 }>;
 
 const REGLAS: Readonly<Record<CategoriaDeSalida, ReglaDeCategoria>> = {
-  RETIRO_DEL_DUENO: { eximeDeTercero: true, motivoPropio: false, exigeIngresoOriginal: false },
-  GASTO_MENOR: { eximeDeTercero: false, motivoPropio: false, exigeIngresoOriginal: false },
-  ADELANTO_DE_SUELDO: { eximeDeTercero: false, motivoPropio: false, exigeIngresoOriginal: false },
-  PROPINA_ENTREGADA: { eximeDeTercero: false, motivoPropio: false, exigeIngresoOriginal: false },
-  OTRO: { eximeDeTercero: false, motivoPropio: true, exigeIngresoOriginal: false },
+  RETIRO_DEL_DUENO: {
+    eximeDeTercero: true,
+    motivoPropio: false,
+    exigeIngresoOriginal: false,
+    llevaRubro: false,
+  },
+  GASTO_MENOR: {
+    eximeDeTercero: false,
+    motivoPropio: false,
+    exigeIngresoOriginal: false,
+    llevaRubro: true,
+  },
+  ADELANTO_DE_SUELDO: {
+    eximeDeTercero: false,
+    motivoPropio: false,
+    exigeIngresoOriginal: false,
+    llevaRubro: false,
+  },
+  PROPINA_ENTREGADA: {
+    eximeDeTercero: false,
+    motivoPropio: false,
+    exigeIngresoOriginal: false,
+    llevaRubro: false,
+  },
+  OTRO: {
+    eximeDeTercero: false,
+    motivoPropio: true,
+    exigeIngresoOriginal: false,
+    llevaRubro: true,
+  },
   DEVOLUCION_DE_UN_COBRO: {
     eximeDeTercero: false,
     motivoPropio: false,
     exigeIngresoOriginal: true,
+    llevaRubro: false,
   },
 };
 
@@ -199,6 +231,8 @@ export function decidirSalidaDeDinero(
 /**
  * La huella de una salida de dinero: la del acto (categoría, importe, motivo, tercero, referencia) más la CAJA (la sesión todavía no se conoce al buscar por clave, y una
  * repetición tras el cierre y la reapertura sigue siendo la misma) y el MEDIO con su cuenta: la misma clave con otro medio es `CLAVE_REUTILIZADA`, no una repetición.
+ * El RUBRO y la SUCURSAL IMPUTADA (0134) entran SOLO si vienen informados, con su marca: sin ellos la lista es la de siempre, así que un reintento de un pedido anterior al despliegue
+ * (sin esos campos) da la MISMA huella y devuelve lo hecho en vez de chocar con `CLAVE_REUTILIZADA`; con ellos, otro rubro u otra sucursal con la misma clave es una clave reutilizada.
  */
 export function huellaDeLaSalidaDeDinero(
   c: Readonly<{
@@ -211,8 +245,15 @@ export function huellaDeLaSalidaDeDinero(
     terceroNombre: string | null;
     terceroPersonaId: string | null;
     referencia: string | null;
+    rubroId?: string | null | undefined;
+    sucursalImputadaId?: string | null | undefined;
   }>,
 ): string {
+  const imputacion: CampoDeHuella[] = [];
+  if (c.rubroId !== undefined && c.rubroId !== null) imputacion.push(`rubro:${c.rubroId}`);
+  if (c.sucursalImputadaId !== undefined && c.sucursalImputadaId !== null) {
+    imputacion.push(`sucursal_imputada:${c.sucursalImputadaId}`);
+  }
   return huellaDeCampos([
     huellaDelMovimientoDeDinero({
       sentido: "SALIDA",
@@ -228,5 +269,48 @@ export function huellaDeLaSalidaDeDinero(
     }),
     c.medioDePagoId,
     c.cuentaDeCobroId,
+    ...imputacion,
   ]);
+}
+
+/** `RUBRO_INACTIVO` lo decide el caso de uso (necesita leer el rubro); los demás, el dominio puro. */
+export type ErrorDeImputacionDeLaSalida =
+  | "RUBRO_OBLIGATORIO"
+  | "RUBRO_NO_ADMITIDO"
+  | "RUBRO_NO_ENCONTRADO"
+  | "RUBRO_INACTIVO"
+  | "SUCURSAL_NO_ENCONTRADA";
+
+export type ImputacionDeLaSalida = Readonly<{
+  /** El rubro del gasto; `null` en las categorías que no lo llevan. */
+  rubroId: string | null;
+  /** La sucursal imputada; `null` = la sucursal de la caja. */
+  sucursalImputadaId: string | null;
+}>;
+
+/**
+ * A qué rubro y sucursal se imputa una salida, según su categoría (dueño, 04/12/2026): el gasto menor y «otro» exigen rubro (`RUBRO_OBLIGATORIO`); en las otras categorías ni el rubro ni
+ * la sucursal imputada se admiten (`RUBRO_NO_ADMITIDO`: la imputación solo existe con rubro). Un id que no es un UUID canónico no puede existir. Puro: que el rubro exista, sea de la empresa y esté
+ * activo, y que la sucursal sea de la empresa y esté en el alcance de quien carga, lo comprueba el caso de uso (necesita la base).
+ */
+export function decidirImputacionDeLaSalida(
+  categoria: CategoriaDeSalida,
+  entrada: Readonly<{
+    rubroId?: string | null | undefined;
+    sucursalImputadaId?: string | null | undefined;
+  }>,
+): Resultado<ImputacionDeLaSalida, Exclude<ErrorDeImputacionDeLaSalida, "RUBRO_INACTIVO">> {
+  const rubroId = entrada.rubroId ?? null;
+  const sucursalImputadaId = entrada.sucursalImputadaId ?? null;
+  if (!reglaDeLaCategoria(categoria).llevaRubro) {
+    return rubroId === null && sucursalImputadaId === null
+      ? ok({ rubroId: null, sucursalImputadaId: null })
+      : err("RUBRO_NO_ADMITIDO");
+  }
+  if (rubroId === null) return err("RUBRO_OBLIGATORIO");
+  if (!esUuidCanonico(rubroId)) return err("RUBRO_NO_ENCONTRADO");
+  if (sucursalImputadaId !== null && !esUuidCanonico(sucursalImputadaId)) {
+    return err("SUCURSAL_NO_ENCONTRADA");
+  }
+  return ok({ rubroId, sucursalImputadaId });
 }

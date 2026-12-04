@@ -394,4 +394,51 @@ describe.skipIf(base === null)("compras: rubros de gasto (GS-1)", () => {
     await expect(c.dueno.query("truncate rubro_de_gasto")).rejects.toThrow();
     expect((await filas(e.empresa))[0]?.nombre).toBe("Viáticos");
   });
+
+  it("GS-CAJA: `listarRubrosActivos` (acción `rubros_de_gasto.ver`) la tienen el gerente, el administrador Y el operador: solo ven los ACTIVOS, por nombre, con id y nombre y nada más; los desactivados no salen", async () => {
+    const e = await c.escenario();
+    const electricidad = await crear(e.gerente, "Electricidad");
+    const alquiler = await crear(e.gerente, "Alquiler");
+    const viejo = await crear(e.gerente, "Viejo");
+    if (!electricidad.ok || !alquiler.ok || !viejo.ok) throw new Error("tenían que crearse");
+    expect(
+      (
+        await c.casos.desactivarRubroDeGasto(e.gerente, {
+          rubroId: viejo.valor.rubro.id,
+          versionEsperada: 1,
+        })
+      ).ok,
+    ).toBe(true);
+    for (const quien of [e.gerente, e.administrador, e.operador]) {
+      const r = await c.consultas.listarRubrosActivos(quien);
+      expect(r).toEqual({
+        ok: true,
+        valor: [
+          { id: alquiler.valor.rubro.id, nombre: "Alquiler" },
+          { id: electricidad.valor.rubro.id, nombre: "Electricidad" },
+        ],
+      });
+    }
+    // Ver no es administrar: el operador sigue sin la lista completa ni crea ni desactiva.
+    expect(await c.consultas.listarRubrosDeGasto(e.operador)).toEqual({
+      ok: false,
+      error: "SIN_PERMISO",
+    });
+    expect(await crear(e.operador, "Nuevo")).toEqual({ ok: false, error: "SIN_PERMISO" });
+  });
+
+  it("GS-CAJA: `listarRubrosActivos` es de la empresa (no ve los de otra), sin persona que actúe no lee y con el módulo apagado cierra", async () => {
+    const e = await c.escenario();
+    const otra = await c.escenario();
+    expect((await crear(otra.gerente, "De la otra")).ok).toBe(true);
+    expect(await c.consultas.listarRubrosActivos(e.operador)).toEqual({ ok: true, valor: [] });
+    const sistema = { ...e.operador, personaId: null } as ContextoOperativo;
+    expect(await c.consultas.listarRubrosActivos(sistema)).toMatchObject({ ok: false });
+    c.apagarModulo("compras");
+    try {
+      expect(await c.consultas.listarRubrosActivos(e.operador)).toMatchObject({ ok: false });
+    } finally {
+      c.encenderModulo("compras");
+    }
+  });
 });

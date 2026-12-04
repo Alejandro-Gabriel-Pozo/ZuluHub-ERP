@@ -11,7 +11,7 @@ import {
   type SalidaRegistrada,
 } from "./FormularioDeSalidaDeDinero.cliente";
 import { HojaDeAnularLaSalida } from "./HojaDeAnularLaSalida.cliente";
-import { opcionesDeCategoria } from "./modelo-de-salida-de-dinero";
+import { opcionesDeCategoria, type OpcionDeImputacion } from "./modelo-de-salida-de-dinero";
 import estilos from "./PantallaDeCaja.module.css";
 
 /** Las acciones de servidor de la pantalla (`acciones-de-sesion-de-caja.ts`): reciben el pedido tal cual se armó y devuelven la respuesta ya traducida. */
@@ -25,6 +25,10 @@ export type PropsDeBloqueDeSalidaDeDinero = Readonly<{
   nombreDeLaCaja: string;
   medioDePagoId: string;
   categorias: readonly string[];
+  categoriasConRubro: readonly string[];
+  rubros: readonly OpcionDeImputacion[] | null;
+  sucursales: readonly OpcionDeImputacion[];
+  sucursalDeLaCajaId: string;
   acciones: AccionesDeSalidaDeDinero;
 }>;
 
@@ -43,6 +47,10 @@ export function BloqueDeSalidaDeDinero({
   nombreDeLaCaja,
   medioDePagoId,
   categorias,
+  categoriasConRubro,
+  rubros,
+  sucursales,
+  sucursalDeLaCajaId,
   acciones,
 }: PropsDeBloqueDeSalidaDeDinero) {
   const [vista, setVista] = useState<Vista>({ tipo: "formulario" });
@@ -56,6 +64,10 @@ export function BloqueDeSalidaDeDinero({
           cajaId={cajaId}
           medioDePagoId={medioDePagoId}
           categorias={categorias}
+          categoriasConRubro={categoriasConRubro}
+          rubros={rubros}
+          sucursales={sucursales}
+          sucursalDeLaCajaId={sucursalDeLaCajaId}
           registrar={acciones.registrar}
           alRegistrar={(salida) => {
             setVista({ tipo: "registrada", salida, anulando: false });
