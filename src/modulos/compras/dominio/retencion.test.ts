@@ -174,7 +174,7 @@ describe("leerDatosDelCertificado", () => {
         });
       }
     }
-    expect(LARGO_MAXIMO_DE_LA_DESCRIPCION_DE_RETENCION).toBe(60);
+    expect(LARGO_MAXIMO_DE_LA_DESCRIPCION_DE_RETENCION).toBe(45);
     expect(leerDatosDelCertificado({ numeroDeCertificado: null }, AHORA)).toMatchObject({
       ok: true,
       valor: { numeroDeCertificado: null },
