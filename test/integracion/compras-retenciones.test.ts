@@ -70,7 +70,8 @@ describe.skipIf(base === null)("compras: las retenciones de un pago", () => {
     retencionId: string,
     quien = m.e.gerente,
     motivo = "Certificado mal emitido",
-  ) => c.casos.anularRetencionDePago(quien, { clave: nuevoId(), retencionId, motivo });
+    clave = nuevoId(),
+  ) => c.casos.anularRetencionDePago(quien, { clave, retencionId, motivo });
   const completar = (
     m: MundoDePagos,
     retencionId: string,
@@ -121,12 +122,24 @@ describe.skipIf(base === null)("compras: las retenciones de un pago", () => {
     expect(await l.pendiente(f)).toBe("0.00");
   });
 
-  it("I6: anular dos veces la misma retención deja un solo espejo y la segunda da RETENCION_YA_ANULADA", async () => {
+  it("I6: anular dos veces la misma retención (misma clave) deja un solo espejo y devuelve yaExistia; con otra clave, RETENCION_YA_ANULADA; la misma clave sobre otra retención, CLAVE_REUTILIZADA", async () => {
     const m = await armarMundo(c);
     const { f, retencionId } = await pagoConRetencion(m);
-    valorDe(await anularRet(m, retencionId));
+    const clave = nuevoId();
+    expect(
+      valorDe(await anularRet(m, retencionId, m.e.gerente, "Certificado mal emitido", clave)),
+    ).toEqual({ anulada: true, yaExistia: false });
+    // El mismo pedido otra vez, con el estado ya cambiado: devuelve lo hecho.
+    expect(
+      valorDe(await anularRet(m, retencionId, m.e.gerente, "Certificado mal emitido", clave)),
+    ).toEqual({ anulada: true, yaExistia: true });
     expect(codigo(await anularRet(m, retencionId))).toBe("RETENCION_YA_ANULADA");
+    const otra = await pagoConRetencion(m);
+    expect(
+      codigo(await anularRet(m, otra.retencionId, m.e.gerente, "Certificado mal emitido", clave)),
+    ).toBe("CLAVE_REUTILIZADA");
     expect(await l.cuantos("retencion_de_pago", "anula_a = $1", [retencionId])).toBe(1);
+    expect(await l.cuantos("retencion_de_pago", "anula_a = $1", [otra.retencionId])).toBe(0);
     expect(await auditorias(m, "RETENCION_ANULADA")).toBe(1);
     expect(await l.pendiente(f)).toBe("2100.00");
   });

@@ -32,8 +32,13 @@ describe.skipIf(base === null)("compras: anular un pago a cuenta", () => {
 
   const pagar = (m: MundoDePagos, extra: Record<string, unknown> = {}) =>
     c.casos.declararPagoACuenta(m.e.gerente, pagoACuenta(m, extra) as never);
-  const anular = (m: MundoDePagos, pagoId: string, quien = m.e.gerente, motivo = "Se pagó mal") =>
-    c.casos.anularPagoACuenta(quien, { clave: nuevoId(), pagoId, motivo });
+  const anular = (
+    m: MundoDePagos,
+    pagoId: string,
+    quien = m.e.gerente,
+    motivo = "Se pagó mal",
+    clave = nuevoId(),
+  ) => c.casos.anularPagoACuenta(quien, { clave, pagoId, motivo });
   const auditorias = async (m: MundoDePagos) =>
     (await c.auditoria(m.e.empresa, "PAGO_A_CUENTA_ANULADO")).length;
   const espejos = (m: MundoDePagos) =>
@@ -121,7 +126,7 @@ describe.skipIf(base === null)("compras: anular un pago a cuenta", () => {
     expect(await l.saldo(m)).toBe("0.00");
   });
 
-  it("I3: anular dos veces el mismo pago a cuenta deja un solo espejo y la segunda da PAGO_YA_ANULADO", async () => {
+  it("I3: anular dos veces el mismo pago a cuenta (misma clave) deja un solo espejo y devuelve yaExistia; con otra clave, PAGO_YA_ANULADO; con la misma clave y otro motivo, CLAVE_REUTILIZADA", async () => {
     const m = await armarMundo(c);
     const f = await gastoDe(c, m, "1000.00", "1210.00");
     const r = valorDe(
@@ -131,8 +136,27 @@ describe.skipIf(base === null)("compras: anular un pago a cuenta", () => {
         retenciones: [retencion({ importe: "10.00" })],
       }),
     );
-    valorDe(await anular(m, r.pagoId));
+    const clave = nuevoId();
+    expect(valorDe(await anular(m, r.pagoId, m.e.gerente, "Se pagó mal", clave))).toEqual({
+      anulado: true,
+      yaExistia: false,
+    });
+    // El mismo pedido, otra vez, aunque el estado ya cambió: devuelve lo hecho y no escribe.
+    expect(valorDe(await anular(m, r.pagoId, m.e.gerente, "Se pagó mal", clave))).toEqual({
+      anulado: true,
+      yaExistia: true,
+    });
     expect(await anular(m, r.pagoId)).toEqual({ ok: false, error: "PAGO_YA_ANULADO" });
+    expect(await anular(m, r.pagoId, m.e.gerente, "Otro motivo", clave)).toEqual({
+      ok: false,
+      error: "CLAVE_REUTILIZADA",
+    });
+    // La clave de otro pago no sirve para este.
+    const otroPago = valorDe(await pagar(m, { medios: [{ medio: "QR", importe: "10.00" }] }));
+    expect(await anular(m, otroPago.pagoId, m.e.gerente, "Se pagó mal", clave)).toEqual({
+      ok: false,
+      error: "CLAVE_REUTILIZADA",
+    });
     expect([
       await espejos(m),
       await auditorias(m),
