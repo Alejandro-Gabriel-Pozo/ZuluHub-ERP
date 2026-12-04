@@ -40,7 +40,9 @@ export type CodigoDelLibroDeProveedores =
   | "CLAVE_REUTILIZADA"
   | "SIN_PERMISO"
   | "IMPUTACIONES_EXCEDEN_LO_CANCELADO"
-  | "ANTICIPO_APLICADO";
+  | "ANTICIPO_APLICADO"
+  | "APLICACION_EXCEDE_LO_DISPONIBLE"
+  | "IMPORTE_DE_APLICACION_INVALIDO";
 
 /**
  * El puerto del libro de saldos que declara compras y IMPLEMENTA la composición con `saldos_de_partes` (L1: compras no importa el libro). Corre en la transacción de la factura y NO autoriza
@@ -181,7 +183,8 @@ export type LibroDeProveedores = Readonly<{
   centrosDeCostoDelPagoACuenta(
     tx: TxDeCompras,
     contexto: ContextoOperativo,
-    entrada: Readonly<{ pagoId: string; retenciones: readonly number[] }>,
+    /** Con `soloRetencion`, solo el asiento de esa retención (anular una retención sola no mira el resto del pago). */
+    entrada: Readonly<{ pagoId: string; retenciones: readonly number[]; soloRetencion?: boolean }>,
   ): Promise<Resultado<readonly (string | null)[], CodigoDelLibroDeProveedores>>;
   /** Los pagos a cuenta VIGENTES (con algo imputado) contra el cargo del comprobante: lo que impide pagarlo por el atajo de la factura completa o anularlo. Vacío si ninguno. */
   pagosACuentaImputadosAlComprobante(
@@ -193,8 +196,60 @@ export type LibroDeProveedores = Readonly<{
   comprobantesImputadosPorElPagoACuenta(
     tx: TxDeCompras,
     contexto: ContextoOperativo,
-    entrada: Readonly<{ pagoId: string; retenciones: readonly number[] }>,
+    entrada: Readonly<{ pagoId: string; retenciones: readonly number[]; soloRetencion?: boolean }>,
   ): Promise<Resultado<readonly string[], CodigoDelLibroDeProveedores>>;
+  /**
+   * Aplicar un saldo a favor del pago (su crédito, el excedente o una retención abierta) contra el cargo de una factura o un gasto (CP-2a-2; D6: lo elige una persona). Toma `importe` de los asientos abiertos del pago en orden;
+   * no pasa de lo que queda abierto ni de lo pendiente del cargo (la base lo impone igual). Las claves salen de `clave`: repetir devuelve lo hecho (`yaExistia`), y la misma clave con otra cosa es `CLAVE_REUTILIZADA`.
+   */
+  aplicarAnticipo(
+    tx: TxDeCompras,
+    contexto: ContextoOperativo,
+    entrada: Readonly<{
+      clave: string;
+      pagoId: string;
+      retenciones: readonly number[];
+      comprobanteId: string;
+      importe: string;
+    }>,
+  ): Promise<Resultado<Readonly<{ yaExistia: boolean }>, CodigoDelLibroDeProveedores>>;
+  /** Deshace lo aplicado de ese pago contra ese cargo (`importe: null` es todo lo aplicado); lo que el pago imputó AL PAGAR no se toca (se deshace anulando el pago). Repetir devuelve lo hecho. */
+  deshacerAplicacion(
+    tx: TxDeCompras,
+    contexto: ContextoOperativo,
+    entrada: Readonly<{
+      clave: string;
+      pagoId: string;
+      retenciones: readonly number[];
+      comprobanteId: string;
+      importe: string | null;
+    }>,
+  ): Promise<Resultado<Readonly<{ yaExistia: boolean }>, CodigoDelLibroDeProveedores>>;
+  /** El espejo del asiento de UNA retención (deshace antes lo que había imputado: la deuda sube); con una aplicación posterior frena con `ANTICIPO_APLICADO`. Repetir devuelve lo hecho. */
+  anularRetencionDelPago(
+    tx: TxDeCompras,
+    contexto: ContextoOperativo,
+    entrada: Readonly<{ pagoId: string; numero: number }>,
+  ): Promise<Resultado<null, CodigoDelLibroDeProveedores>>;
+  /** Los saldos a favor ABIERTOS del proveedor que salen de un pago a cuenta (lectura; sirve también a las consultas). */
+  creditosAbiertosDelProveedor(
+    tx: TxDeCompras | TxDeConsultasDeCompras,
+    contexto: ContextoOperativo,
+    entrada: Readonly<{ proveedorId: string }>,
+  ): Promise<
+    Resultado<
+      readonly Readonly<{
+        pagoId: string;
+        orden: number;
+        clase: string;
+        /** Texto decimal en pesos (positivo). */
+        importe: string;
+        aplicado: string;
+        pendiente: string;
+      }>[],
+      CodigoDelLibroDeProveedores
+    >
+  >;
   /** El espejo del asiento del pago (deshace su imputación): sin asiento (un pago anterior al libro) falla cerrado (`ASIENTO_DEL_PAGO_NO_ENCONTRADO`). */
   anularPago(
     tx: TxDeCompras,
@@ -283,4 +338,6 @@ export type TxDeConsultasDeCompras = Pick<TxDeStock, "autorizacion"> &
 export type DependenciasDeConsultasDeCompras = Readonly<{
   transacciones: Transacciones<TxDeConsultasDeCompras>;
   reglas: ReglasDeEmpresa;
+  /** La lectura de los saldos a favor del libro (CP-2a-2): la composición la arma con `saldos_de_partes`. */
+  libroDeProveedores: Pick<LibroDeProveedores, "creditosAbiertosDelProveedor">;
 }>;

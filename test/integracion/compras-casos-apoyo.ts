@@ -180,6 +180,10 @@ export async function montarCompras(
       pagosACuentaImputadosAlComprobante: real.pagosACuentaImputadosAlComprobante,
       comprobantesImputadosPorElPagoACuenta: real.comprobantesImputadosPorElPagoACuenta,
       centrosDeCostoDelPagoACuenta: real.centrosDeCostoDelPagoACuenta,
+      aplicarAnticipo: real.aplicarAnticipo,
+      deshacerAplicacion: real.deshacerAplicacion,
+      anularRetencionDelPago: real.anularRetencionDelPago,
+      creditosAbiertosDelProveedor: real.creditosAbiertosDelProveedor,
     };
   };
   const entorno = crearEntornoDePrueba(propia.base, opciones.conexiones ?? 12, (tx) => {
@@ -273,7 +277,11 @@ export async function montarCompras(
     ivaDeLaEmpresa: { condicion: () => Promise.resolve(condicionDeIva) },
   };
   const casos = crearCasosDeUsoDeCompras(dependencias);
-  const consultas = crearConsultasDeCompras({ transacciones: entorno, reglas });
+  const consultas = crearConsultasDeCompras({
+    transacciones: entorno,
+    reglas,
+    libroDeProveedores: dependencias.libroDeProveedores,
+  });
   const clientes = crearCasosDeUsoDeClientes({ transacciones: entorno, reglas });
   const catalogoCasos = crearCasosDeUsoDeCatalogo({
     transacciones: entorno,

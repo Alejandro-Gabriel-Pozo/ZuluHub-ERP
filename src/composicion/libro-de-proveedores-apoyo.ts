@@ -12,10 +12,12 @@ import {
   ORIGEN_DE_LA_NOTA,
   ORIGEN_DEL_CARGO_DE_FACTURA,
   ORIGEN_DEL_PAGO_A_CUENTA,
+  claveDeLaImputacionDelPagoACuenta,
   ordenDeLaRetencion,
   type CodigoDelLibroDeProveedores,
   type LibroDeProveedores,
   type TxDeCompras,
+  type TxDeConsultasDeCompras,
 } from "../modulos/compras/publico";
 import {
   distribuirPorCentroDeCosto,
@@ -33,7 +35,7 @@ import {
  */
 const PIEZAS_DEL_LIBRO = ["asientos", "imputaciones", "saldos", "auditoria"] as const;
 
-export function comoTxDeSaldos(tx: TxDeCompras): TxDeSaldos {
+export function comoTxDeSaldos(tx: TxDeCompras | TxDeConsultasDeCompras): TxDeSaldos {
   for (const pieza of PIEZAS_DEL_LIBRO) {
     if (!Object.hasOwn(tx, pieza)) {
       throw new Error(`la transacción de compras no trae la pieza del libro «${pieza}»`);
@@ -118,10 +120,10 @@ export async function asientosDelPago(
   empresaId: Parameters<TxDeSaldos["asientos"]["porOrigen"]>[0],
   pagoId: string,
   retenciones: readonly number[],
+  conPrincipales = true,
 ): Promise<readonly Readonly<{ orden: number; asiento: AsientoGuardado }>[]> {
   const ordenes = [
-    ORDEN_DEL_PAGO_A_CUENTA,
-    ORDEN_DEL_EXCEDENTE,
+    ...(conPrincipales ? [ORDEN_DEL_PAGO_A_CUENTA, ORDEN_DEL_EXCEDENTE] : []),
     ...retenciones.map(ordenDeLaRetencion),
   ];
   const encontrados: { orden: number; asiento: AsientoGuardado }[] = [];
@@ -130,4 +132,29 @@ export async function asientosDelPago(
     if (asiento !== null) encontrados.push({ orden, asiento });
   }
   return encontrados;
+}
+
+/**
+ * ¿Algo imputado contra el asiento `orden` del pago NO es de cuando se pagó? Lo que el pago imputó al pagarse está bajo su clave de imputación; cualquier otra cosa (un saldo a favor aplicado después a otra factura) es una
+ * aplicación posterior y hay que deshacerla antes de anular. Una regla, un lugar: la usan anular el pago y anular una retención.
+ */
+export async function hayAplicacionesPosteriores(
+  tx: TxDeSaldos,
+  empresaId: Parameters<TxDeSaldos["asientos"]["porOrigen"]>[0],
+  pagoId: string,
+  orden: number,
+  asiento: AsientoGuardado,
+): Promise<boolean> {
+  const propias = await tx.imputaciones.porClave(
+    empresaId,
+    claveDeLaImputacionDelPagoACuenta(pagoId, orden),
+  );
+  for (const par of await tx.imputaciones.paresVigentesDe(empresaId, asiento.id)) {
+    if (par.saldanteId !== asiento.id) continue;
+    const propio = propias
+      .filter((p) => p.saldadoId === par.saldadoId)
+      .reduce((suma, p) => sumar(suma, p.importe), importeCero(ARS));
+    if (unidadesDe(par.importe) > unidadesDe(propio)) return true;
+  }
+  return false;
 }

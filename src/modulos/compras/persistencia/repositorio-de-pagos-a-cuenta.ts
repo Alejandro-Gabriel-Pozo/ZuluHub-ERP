@@ -41,6 +41,8 @@ export type RetencionGuardada = Readonly<{
   datos: DatosDelCertificado;
   anulaA: string | null;
   motivoDeAnulacion: string | null;
+  /** ¿Ya tiene su espejo (se anuló sola o con su pago)? */
+  anulada: boolean;
 }>;
 
 export type AltaDePagoACuenta = Readonly<{
@@ -98,7 +100,7 @@ type FilaDePago = {
   registrado_en: Date;
 };
 
-const COLUMNAS_DEL_PAGO = [
+export const COLUMNAS_DEL_PAGO = [
   "id",
   "proveedor_id",
   "tipo",
@@ -114,7 +116,7 @@ const COLUMNAS_DEL_PAGO = [
   sql<string>`importe::text`.as("importe"),
 ] as const;
 
-function aPago(f: FilaDePago): PagoACuentaGuardado {
+export function aPago(f: FilaDePago): PagoACuentaGuardado {
   if (f.tipo !== "PAGO" && f.tipo !== "ANTICIPO") {
     throw new RangeError(`tipo de pago a cuenta desconocido: ${f.tipo}`);
   }
@@ -132,6 +134,63 @@ function aPago(f: FilaDePago): PagoACuentaGuardado {
     motivoDeAnulacion: f.motivo_de_anulacion,
     registradoPor: f.registrado_por,
     registradoEn: f.registrado_en,
+  };
+}
+
+export const COLUMNAS_DE_RETENCION = [
+  "r.id as id",
+  "r.pago_id as pago_id",
+  "r.numero as numero",
+  "r.tipo as tipo",
+  "r.descripcion as descripcion",
+  "r.numero_de_certificado as numero_de_certificado",
+  "r.regimen_o_codigo as regimen_o_codigo",
+  "r.referencia as referencia",
+  "r.anula_a as anula_a",
+  "r.motivo_de_anulacion as motivo_de_anulacion",
+  sql<string>`r.importe::text`.as("importe"),
+  sql<string | null>`r.fecha_del_certificado::text`.as("fecha_del_certificado"),
+  sql<string | null>`r.base::text`.as("base"),
+  sql<string | null>`r.alicuota::text`.as("alicuota"),
+] as const;
+
+type FilaDeRetencion = {
+  id: string;
+  pago_id: string;
+  numero: number;
+  tipo: string;
+  descripcion: string | null;
+  numero_de_certificado: string | null;
+  regimen_o_codigo: string | null;
+  referencia: string | null;
+  anula_a: string | null;
+  motivo_de_anulacion: string | null;
+  importe: string;
+  fecha_del_certificado: string | null;
+  base: string | null;
+  alicuota: string | null;
+};
+
+export function aRetencion(f: FilaDeRetencion, anulada: boolean): RetencionGuardada {
+  if (!esTipoDeRetencion(f.tipo)) throw new RangeError(`tipo de retención desconocido: ${f.tipo}`);
+  return {
+    id: f.id,
+    pagoId: f.pago_id,
+    numero: f.numero,
+    tipo: f.tipo,
+    descripcion: f.descripcion,
+    importe: f.importe,
+    datos: {
+      numeroDeCertificado: f.numero_de_certificado,
+      fechaDelCertificado: f.fecha_del_certificado,
+      regimenOCodigo: f.regimen_o_codigo,
+      base: f.base,
+      alicuota: f.alicuota,
+      referencia: f.referencia,
+    },
+    anulaA: f.anula_a,
+    motivoDeAnulacion: f.motivo_de_anulacion,
+    anulada,
   };
 }
 
@@ -233,49 +292,13 @@ export function crearRepositorioDePagosACuenta(db: Kysely<ComprasDb>): Repositor
       if (!esUuid(pagoId)) return [];
       const filas = await db
         .selectFrom("retencion_de_pago as r")
-        .select([
-          "r.id as id",
-          "r.pago_id as pago_id",
-          "r.numero as numero",
-          "r.tipo as tipo",
-          "r.descripcion as descripcion",
-          "r.numero_de_certificado as numero_de_certificado",
-          "r.regimen_o_codigo as regimen_o_codigo",
-          "r.referencia as referencia",
-          "r.anula_a as anula_a",
-          "r.motivo_de_anulacion as motivo_de_anulacion",
-          sql<string>`r.importe::text`.as("importe"),
-          sql<string | null>`r.fecha_del_certificado::text`.as("fecha_del_certificado"),
-          sql<string | null>`r.base::text`.as("base"),
-          sql<string | null>`r.alicuota::text`.as("alicuota"),
-        ])
+        .select(COLUMNAS_DE_RETENCION)
         .where("r.empresa_id", "=", empresa)
         .where("r.pago_id", "=", pagoId)
-        .where("r.anula_a", "is", null)
         .orderBy("r.numero")
         .execute();
-      return filas.map((f) => {
-        if (!esTipoDeRetencion(f.tipo))
-          throw new RangeError(`tipo de retención desconocido: ${f.tipo}`);
-        return {
-          id: f.id,
-          pagoId: f.pago_id,
-          numero: f.numero,
-          tipo: f.tipo,
-          descripcion: f.descripcion,
-          importe: f.importe,
-          datos: {
-            numeroDeCertificado: f.numero_de_certificado,
-            fechaDelCertificado: f.fecha_del_certificado,
-            regimenOCodigo: f.regimen_o_codigo,
-            base: f.base,
-            alicuota: f.alicuota,
-            referencia: f.referencia,
-          },
-          anulaA: f.anula_a,
-          motivoDeAnulacion: f.motivo_de_anulacion,
-        };
-      });
+      const anuladas = new Set(filas.flatMap((f) => (f.anula_a === null ? [] : [f.anula_a])));
+      return filas.filter((f) => f.anula_a === null).map((f) => aRetencion(f, anuladas.has(f.id)));
     },
     async espejoDe(empresa, pagoId) {
       if (!esUuid(pagoId)) return null;
