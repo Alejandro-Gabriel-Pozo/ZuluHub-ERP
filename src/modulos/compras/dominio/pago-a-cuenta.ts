@@ -60,6 +60,9 @@ export const claveDeLaDesimputacionDelPagoACuenta = (
   saldadoId: string,
 ): string => uuidV5DeLista(ESPACIO_DE_LA_DESIMPUTACION, [pagoId, String(orden), saldadoId]);
 
+/** El tope de un asiento del libro en centavos (999.999.999,99): lo transferido de un pago no lo pasa. */
+const TOPE_DEL_IMPORTE_DEL_LIBRO = 99_999_999_999n;
+
 export type TipoDePagoACuenta = "PAGO" | "ANTICIPO";
 
 /** Cuántas facturas admite un solo pago a cuenta (el libro admite hasta 1000 renglones por imputación; acá, mucho menos). */
@@ -106,7 +109,8 @@ function leerLoComun(valor: unknown, ahora: Date): Resultado<Comun, ErrorDePagoA
   let suma = 0n;
   for (const m of pago.valor.medios)
     suma += m.importe === null ? 0n : (leerImporte(m.importe) ?? 0n);
-  if (suma <= 0n) return err("MEDIO_INVALIDO");
+  // Lo transferido es positivo y cabe en un asiento del libro (999.999.999,99).
+  if (suma <= 0n || suma > TOPE_DEL_IMPORTE_DEL_LIBRO) return err("MEDIO_INVALIDO");
   const lineas = resolverLosMedios(pago.valor.medios, textoDeImporte(suma));
   if (!lineas.ok) return lineas;
   const retenciones = leerRetenciones(p["retenciones"], ahora);

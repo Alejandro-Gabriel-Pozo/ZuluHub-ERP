@@ -95,7 +95,13 @@ export function lecturas(c: MontajeDeCompras) {
     )[0]?.p ?? "0.00";
   /** Los asientos de un pago a cuenta: orden, clase, importe e imputado, en orden. */
   const asientosDelPago = (pagoId: string) =>
-    c.filas<{ orden: number; clase: string; importe: string; naturaleza: string; imputado: string }>(
+    c.filas<{
+      orden: number;
+      clase: string;
+      importe: string;
+      naturaleza: string;
+      imputado: string;
+    }>(
       `select a.origen_orden as orden, a.clase, a.importe::text as importe, a.naturaleza, coalesce(s.importe_imputado, 0)::text as imputado
          from asiento_de_saldo a left join saldo_de_asiento s on s.asiento_id = a.id and s.empresa_id = a.empresa_id
         where a.origen_tipo = 'compras.pago_a_proveedor' and a.origen_id = $1 order by a.naturaleza desc, a.origen_orden`,

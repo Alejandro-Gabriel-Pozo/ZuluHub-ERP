@@ -58,7 +58,8 @@ CREATE TABLE pago_a_proveedor (
   -- El espejo es UNA sola vez (no parcial: con NULL en `anula_a` varios originales conviven).
   CONSTRAINT pago_a_proveedor_anula_uk UNIQUE (empresa_id, anula_a),
   CONSTRAINT pago_a_proveedor_proveedor_fkey FOREIGN KEY (proveedor_id, empresa_id) REFERENCES parte (id, empresa_id),
-  CONSTRAINT pago_a_proveedor_caja_fkey FOREIGN KEY (caja_id, empresa_id) REFERENCES caja (id, empresa_id),
+  -- Diferida: el caso de uso inserta el pago y recién después saca el efectivo de la caja, que dice si no la encuentra («caja no encontrada» y no un error de la base); la clave sigue valiendo al confirmar.
+  CONSTRAINT pago_a_proveedor_caja_fkey FOREIGN KEY (caja_id, empresa_id) REFERENCES caja (id, empresa_id) DEFERRABLE INITIALLY DEFERRED,
   CONSTRAINT pago_a_proveedor_anula_fkey FOREIGN KEY (anula_a, empresa_id, proveedor_id) REFERENCES pago_a_proveedor (id, empresa_id, proveedor_id),
   -- El espejo lleva su motivo; el original no. Un pago no se anula a sí mismo. La caja y su motivo van juntos y solo en el original.
   CONSTRAINT pago_a_proveedor_espejo_ck CHECK ((anula_a IS NULL) = (motivo_de_anulacion IS NULL) AND anula_a IS DISTINCT FROM id),
