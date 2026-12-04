@@ -29,8 +29,11 @@ describe.skipIf(base === null)("compras: anular un gasto", () => {
     if (base !== null) await c.cerrar();
   });
 
+  type Base = Readonly<{ e: EscenarioDeCompras; proveedor: string; rubro: string; cuit: string }>;
+  type M = Base & Readonly<{ gasto: string }>;
+
   /** Una empresa con proveedor, punto de venta, rubro «Electricidad» y un gasto de 12.100 repartido 60/40 ya registrado. */
-  const armar = async () => {
+  const armar = async (): Promise<M> => {
     const e: EscenarioDeCompras = await c.escenario();
     const proveedor = await c.proveedor(e.operador, { condicionIva: "RESPONSABLE_INSCRIPTO" });
     valorDe(await c.casos.agregarPuntoDeVenta(e.gerente, { parteId: proveedor, numero: 5 }));
@@ -42,8 +45,6 @@ describe.skipIf(base === null)("compras: anular un gasto", () => {
     const gasto = valorDe(await registrar(m, pedido(m))).comprobanteId;
     return { ...m, gasto };
   };
-  type M = Awaited<ReturnType<typeof armar>>;
-  type Base = Pick<M, "e" | "proveedor" | "rubro" | "cuit">;
 
   const pedido = (m: Base, extra: Record<string, unknown> = {}) => ({
     clave: nuevoId(),

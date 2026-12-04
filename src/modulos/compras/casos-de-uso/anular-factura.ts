@@ -1,5 +1,5 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
-import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
+import { err, type Resultado } from "../../../primitivas/resultado/resultado";
 import { esUuid } from "../dominio/identificadores";
 import { esNivelDeRecepcionSeparada } from "../dominio/recepcion-separada";
 import { motivoDeAnulacionDesdeTexto } from "../dominio/registrar-compra";
