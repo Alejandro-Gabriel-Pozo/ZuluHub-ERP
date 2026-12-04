@@ -10,8 +10,22 @@ export const NUEVO_GASTO = "apps/web/ui/plantillas/compras/gastos/BloqueDeGasto.
 export const PANTALLA_DE_NUEVO_GASTO =
   "apps/web/ui/plantillas/compras/gastos/PantallaDeNuevoGasto.cliente.tsx";
 export const REGISTRAR_UN_GASTO = ["gastos.registrar"] as const;
+/** Anular un gasto (GS-3): la hoja con el motivo, dentro de la ficha. */
+export const ANULAR_UN_GASTO = "apps/web/ui/plantillas/compras/gastos/AnularGasto.cliente.tsx";
+export const ANULAR_EL_GASTO = ["gastos.anular"] as const;
+/** Ajustar la imputación de un gasto (GS-3): la pantalla del ajuste y su permiso. */
+export const PANTALLA_DE_AJUSTAR_IMPUTACION =
+  "apps/web/ui/plantillas/compras/gastos/PantallaDeAjustarImputacion.cliente.tsx";
+export const AJUSTAR_UNA_IMPUTACION = ["gastos.ajustar_imputacion"] as const;
 export const DEL_GASTO = (para: string): Proposito => ({
   para,
   fuente:
     "Pedernal-docs, `11-especificaciones/compras-gastos-y-servicios-diseno-2026-12-03.md` §2.2 y §6 y brief `PR-GS-2-registrar-un-gasto.md` (decisiones del dueño del 03/12/2026, relayadas por el orquestador); quién: gerente y administrador (gastos.registrar, DEC-COM-032)",
+});
+
+/** El propósito de los datos de anular un gasto y de ajustar su imputación (GS-3). */
+export const DEL_AJUSTE_O_LA_ANULACION_DEL_GASTO = (para: string): Proposito => ({
+  para,
+  fuente:
+    "Pedernal-docs, brief `PR-GS-3-ajuste-de-imputacion-anulacion-y-alcance.md` §2.1, §2.2 y §2.4 y diseño de Gastos §5.4 (decisión del dueño del 04/12/2026, DEC-COM-035); quién: gerente y administrador (gastos.anular y gastos.ajustar_imputacion)",
 });

@@ -63,6 +63,8 @@
     "diferencias_de_compra.resolver": ["ADMINISTRADOR", "GERENTE"],
     "diferencias_de_compra.ver": ["ADMINISTRADOR", "GERENTE"],
     "emisores.confirmar_regla": ["GERENTE"],
+    "gastos.ajustar_imputacion": ["ADMINISTRADOR", "GERENTE"],
+    "gastos.anular": ["ADMINISTRADOR", "GERENTE"],
     "gastos.registrar": ["ADMINISTRADOR", "GERENTE"],
     "gastos.ver": ["ADMINISTRADOR", "GERENTE"],
     "gerencia.aceptar_traspaso": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],

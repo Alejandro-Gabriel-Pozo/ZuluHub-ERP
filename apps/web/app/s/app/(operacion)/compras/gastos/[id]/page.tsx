@@ -2,15 +2,18 @@ import { pantallaDeOperacion } from "../../../../../../../pantallas/operacion";
 import {
   cargarLaFichaDelGasto,
   cargarLasSucursalesDelGasto,
+  puedeAjustarLaImputacion,
+  puedeAnularUnGasto,
 } from "../../../../../../../servidor/gastos";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
 import { PantallaDeFichaDeGasto } from "../../../../../../../ui/plantillas/compras/gastos/PantallaDeFichaDeGasto";
 import { textosDeGastos } from "../../../../../../../ui/plantillas/compras/gastos/textos-de-gastos";
 import { textosDeNuevaCompra } from "../../../../../../../ui/plantillas/compras/nueva/textos-de-nueva-compra";
+import { anularGastoAccion } from "../../../../acciones-de-gastos";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-// `/compras/gastos/[id]`: la ficha de un gasto (Compras GS-2). Solo lectura: pagar y anular son de GS-3. Un gasto que no existe, es de otra empresa o no es un gasto sale igual (el genérico); sin `gastos.ver` o con alcance
+// `/compras/gastos/[id]`: la ficha de un gasto (Compras GS-2) con «Ajustar imputación» y «Anular» (GS-3), que se ofrecen solo con su permiso y con el gasto sin anular; el servidor vuelve a decidir al actuar. Un gasto que no existe, es de otra empresa o no es un gasto sale igual (el genérico); sin `gastos.ver` o con alcance
 // acotado también. El id lo trae la dirección y el servidor lo valida (un UUID que no es de la empresa no existe). `repetido` (opcional) es el gasto parecido que avisó el servidor al guardar: solo muestra el aviso y un
 // enlace; no abre nada por sí mismo (la ficha de destino vuelve a pedir el permiso).
 export default async function PaginaDeUnGasto({
@@ -32,6 +35,11 @@ export default async function PaginaDeUnGasto({
         deLaFactura={textosDeNuevaCompra()}
         sucursales={await cargarLasSucursalesDelGasto(contexto)}
         repetidoDe={typeof repetido === "string" && UUID.test(repetido) ? repetido : null}
+        acciones={{
+          puedeAjustar: await puedeAjustarLaImputacion(contexto),
+          puedeAnular: await puedeAnularUnGasto(contexto),
+        }}
+        accionDeAnular={anularGastoAccion.bind(null, ficha.dato.comprobanteId)}
       />
     );
   });

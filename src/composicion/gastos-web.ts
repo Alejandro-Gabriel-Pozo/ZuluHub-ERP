@@ -1,11 +1,16 @@
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import type { EstadoDeGasto } from "../modulos/compras/publico";
+import { personaId } from "../primitivas/identificadores/marca";
 import { err, ok } from "../primitivas/resultado/resultado";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
 import { entradaDeCotizarFactura } from "./entradas-de-comprar";
 import { entradaDeFichaDeFactura, entradaDeListarFacturas } from "./entradas-de-facturas";
-import { entradaDeRegistrarGasto } from "./entradas-de-gastos";
+import {
+  entradaDeAjustarImputacion,
+  entradaDeAnularGasto,
+  entradaDeRegistrarGasto,
+} from "./entradas-de-gastos";
 import { accionDeCompras } from "./errores-de-compras";
 import type { FacturaCotizadaParaLaPantalla } from "./comprar-web";
 import type { Web } from "./web";
@@ -20,12 +25,25 @@ import type { Web } from "./web";
  * Previene: un gasto repetido por doble toque o reintento, y un gasto con la empresa o la persona que diga el navegador. Chequeo: `test/integracion/compras-gastos-web.test.ts`.
  */
 
+/** Los rechazos del guard que no impiden mostrar la ficha: sin permiso para ver personas, el «quién» sale en `null`. */
+const MOTIVOS_DE_RECHAZO: ReadonlySet<string> = new Set([
+  "MODULO_EN_DESARROLLO",
+  "MODULO_NO_ACTIVO",
+  "MODULO_EN_SOLO_LECTURA",
+  "SIN_CAPACIDAD",
+  "SIN_PERMISO",
+]);
+
 export type DependenciasDeGastosWeb = Readonly<{
   consultas: () => Pick<
     ReturnType<Web["consultasDeCompras"]>,
     "listarGastos" | "fichaDeGasto" | "listarRubrosParaGasto" | "cotizarGasto"
   >;
-  casosDeUso: () => Pick<ReturnType<Web["casosDeUsoDeCompras"]>, "registrarGasto">;
+  casosDeUso: () => Pick<
+    ReturnType<Web["casosDeUsoDeCompras"]>,
+    "registrarGasto" | "anularGasto" | "ajustarImputacionDeGasto"
+  >;
+  consultasDeIdentidad: () => Pick<ReturnType<Web["consultasDeIdentidad"]>, "personasParaMostrar">;
   respuesta: DependenciasDeRespuesta;
 }>;
 
@@ -99,10 +117,23 @@ export type FichaDeGastoParaLaPantalla = Readonly<{
     netoDeLinea: string | null;
     ivaDeLinea: string | null;
   }>[];
+  /** El motivo de la anulación; `null` si no está anulado. */
+  motivoDeAnulacion: string | null;
+  /** La imputación VIGENTE (la del último ajuste, o la original). */
   imputaciones: readonly Readonly<{
     sucursalId: string | null;
     porcentaje: string;
     importe: string | null;
+  }>[];
+  /** El número del ajuste cuya imputación rige (0 = la original): lo manda quien ajusta para detectar que alguien ajustó antes. */
+  ajusteVigente: number;
+  /** La imputación original (número 0) y cada ajuste con quién (el correo; `null` si no se puede mostrar), cuándo y por qué. */
+  historial: readonly Readonly<{
+    numero: number;
+    motivo: string | null;
+    registradoPor: string | null;
+    registradoEn: string | null;
+    imputaciones: readonly Readonly<{ sucursalId: string | null; porcentaje: string }>[];
   }>[];
   totales: Readonly<{
     netoGravado: string;
@@ -130,9 +161,31 @@ export function fichaDelGasto(
       const ficha = await d.consultas().fichaDeGasto(contexto, { ...entrada, conImportes });
       if (!ficha.ok) return ficha;
       if (ficha.valor === null) return err("COMPROBANTE_NO_ENCONTRADO");
-      return ok(ficha.valor);
+      // Quién ajustó: el correo (los ids de persona NO salen). Sin permiso para ver personas, `null`; cualquier otro fallo no se esconde.
+      const ids = [
+        ...new Set(
+          ficha.valor.historial.flatMap((h) => (h.registradoPor === null ? [] : [h.registradoPor])),
+        ),
+      ];
+      const personas =
+        ids.length === 0
+          ? null
+          : await d.consultasDeIdentidad().personasParaMostrar(contexto, { ids });
+      if (
+        personas !== null &&
+        !personas.ok &&
+        !(typeof personas.error === "string" && MOTIVOS_DE_RECHAZO.has(personas.error))
+      ) {
+        return err(personas.error);
+      }
+      const correos = personas?.ok === true ? personas.valor : new Map<string, string>();
+      return ok({
+        ficha: ficha.valor,
+        correoDe: (id: string | null) =>
+          id === null ? null : (correos.get(personaId(id)) ?? null),
+      });
     },
-    (f) => ({
+    ({ ficha: f, correoDe }) => ({
       comprobanteId: f.comprobanteId,
       proveedor: f.proveedorNombre,
       tipo: f.tipo,
@@ -142,6 +195,7 @@ export function fichaDelGasto(
       fechaDeVencimientoDePago: f.fechaDeVencimientoDePago,
       periodo: f.periodo,
       estado: f.estado,
+      motivoDeAnulacion: f.motivoDeAnulacion,
       renglones: f.renglones.map((r) => ({
         numero: r.numero,
         rubro: r.rubro,
@@ -150,6 +204,14 @@ export function fichaDelGasto(
         ivaDeLinea: r.ivaDeLinea,
       })),
       imputaciones: f.imputaciones.map((i) => ({ ...i })),
+      ajusteVigente: f.ajusteVigente,
+      historial: f.historial.map((h) => ({
+        numero: h.numero,
+        motivo: h.motivo,
+        registradoPor: correoDe(h.registradoPor),
+        registradoEn: h.registradoEn,
+        imputaciones: h.imputaciones.map((i) => ({ ...i })),
+      })),
       totales: f.totales === null ? null : { ...f.totales },
     }),
   );
@@ -238,5 +300,66 @@ export function registrarElGasto(
             a.tipo === "GASTO_REPETIDO",
         )?.comprobanteId ?? null,
     }),
+  );
+}
+
+export type GastoAjustadoParaLaPantalla = Readonly<{
+  comprobanteId: string;
+  /** El número del ajuste (el que rige ahora si `yaEstaba`). */
+  numero: number;
+  /** El mismo ajuste de un envío anterior (doble toque, reintento): no se escribió ni se auditó de nuevo. */
+  yaExistia: boolean;
+  /** El reparto pedido ya era el vigente: no se escribió nada. */
+  yaEstaba: boolean;
+}>;
+
+/**
+ * «Ajustar imputación» (GS-3): corrige el reparto por sucursal de un gasto ya guardado con `ajustarImputacionDeGasto`, que trae su permiso (`gastos.ajustar_imputacion`), su alcance, su motivo obligatorio, su
+ * idempotencia y su transacción. NO toca el cargo, el IVA ni la deuda por sucursal. Un ajuste hecho mientras la persona miraba es `IMPUTACION_CAMBIO` (el genérico): la pantalla recarga la vigente.
+ */
+export function ajustarLaImputacion(
+  d: DependenciasDeGastosWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<GastoAjustadoParaLaPantalla>> {
+  return accionDeCompras(
+    d.respuesta,
+    crudo,
+    entradaDeAjustarImputacion,
+    (entrada) =>
+      d.casosDeUso().ajustarImputacionDeGasto(contexto, {
+        clave: entrada.clave,
+        comprobanteId: entrada.comprobanteId,
+        ajuste: {
+          imputaciones: entrada.imputaciones,
+          motivo: entrada.motivo,
+          sobreAjuste: entrada.sobreAjuste,
+        },
+      }),
+    (salida) => ({
+      comprobanteId: salida.comprobanteId,
+      numero: salida.numero,
+      yaExistia: salida.yaExistia,
+      yaEstaba: salida.yaEstaba,
+    }),
+  );
+}
+
+/** «Anular» un gasto (GS-3): `anularGasto` trae su permiso (`gastos.anular`), su alcance, el motivo obligatorio y el orden (primero se anulan los pagos). Quién anula lo decide el servidor. */
+export function anularElGasto(
+  d: DependenciasDeGastosWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<Readonly<{ anulada: true }>>> {
+  return accionDeCompras(
+    d.respuesta,
+    crudo,
+    entradaDeAnularGasto,
+    (entrada) =>
+      d.casosDeUso().anularGasto(contexto, {
+        comprobanteId: entrada.comprobanteId,
+        motivo: entrada.motivo,
+      }),
+    () => ({ anulada: true }) as const,
   );
 }

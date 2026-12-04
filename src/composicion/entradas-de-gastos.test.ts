@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { entradaDeRegistrarGasto } from "./entradas-de-gastos";
+import {
+  entradaDeAjustarImputacion,
+  entradaDeAnularGasto,
+  entradaDeRegistrarGasto,
+} from "./entradas-de-gastos";
 
 const ID = "0b0b0b0b-1111-4222-8333-444444444444";
 const RUBRO = "0c0c0c0c-1111-4222-8333-444444444444";
@@ -121,6 +125,89 @@ describe("la frontera de «Nuevo gasto»", () => {
     ];
     for (const malo of malos) {
       expect(entradaDeRegistrarGasto(malo), JSON.stringify(malo)).toMatchObject({ ok: false });
+    }
+  });
+});
+
+describe("la frontera de «Ajustar imputación» (GS-3)", () => {
+  const ajuste = (cambios: Record<string, unknown> = {}) => ({
+    clave: ID,
+    comprobanteId: RUBRO,
+    sobreAjuste: 0,
+    motivo: "El medidor es compartido",
+    imputaciones: [
+      { sucursalId: ID, porcentaje: "60" },
+      { sucursalId: null, porcentaje: "40" },
+    ],
+    ...cambios,
+  });
+
+  it("toma solo lo declarado; el ajuste que se vio puede viajar como texto de dígitos; «sin sucursal» llega como null", () => {
+    expect(entradaDeAjustarImputacion(ajuste({ sobreAjuste: "2" }))).toEqual({
+      ok: true,
+      valor: {
+        clave: ID,
+        comprobanteId: RUBRO,
+        sobreAjuste: 2,
+        motivo: "El medidor es compartido",
+        imputaciones: [
+          { sucursalId: ID, porcentaje: "60" },
+          { sucursalId: null, porcentaje: "40" },
+        ],
+      },
+    });
+    expect(
+      entradaDeAjustarImputacion(ajuste({ imputaciones: [{ porcentaje: "100" }] })),
+    ).toMatchObject({
+      ok: true,
+      valor: { imputaciones: [{ sucursalId: null, porcentaje: "100" }] },
+    });
+  });
+
+  it("rechaza lo que no es de la lista: claves de más (la empresa, el cargo, quién ajusta), ids rotos, un ajuste negativo o fraccionario, un motivo que no es texto y un reparto vacío", () => {
+    const malos: unknown[] = [
+      null,
+      "x",
+      [],
+      { ...ajuste(), empresaId: ID },
+      { ...ajuste(), personaId: ID },
+      { ...ajuste(), importe: "1.00" },
+      ajuste({ clave: "no-es-uuid" }),
+      ajuste({ comprobanteId: "x" }),
+      ajuste({ sobreAjuste: -1 }),
+      ajuste({ sobreAjuste: "1.5" }),
+      ajuste({ sobreAjuste: undefined }),
+      ajuste({ motivo: 5 }),
+      ajuste({ motivo: undefined }),
+      ajuste({ motivo: "x".repeat(1001) }),
+      ajuste({ imputaciones: [] }),
+      ajuste({ imputaciones: [{ sucursalId: "x", porcentaje: "100" }] }),
+      ajuste({ imputaciones: [{ sucursalId: ID, porcentaje: 100 }] }),
+      ajuste({ imputaciones: [{ sucursalId: ID, porcentaje: "100", importe: "1" }] }),
+    ];
+    for (const malo of malos) {
+      expect(entradaDeAjustarImputacion(malo), JSON.stringify(malo)).toMatchObject({ ok: false });
+    }
+  });
+});
+
+describe("la frontera de «Anular» un gasto (GS-3)", () => {
+  it("toma el gasto y el motivo y nada más", () => {
+    expect(entradaDeAnularGasto({ comprobanteId: ID, motivo: "Se cargó mal" })).toEqual({
+      ok: true,
+      valor: { comprobanteId: ID, motivo: "Se cargó mal" },
+    });
+    for (const malo of [
+      null,
+      { comprobanteId: ID },
+      { motivo: "x" },
+      { comprobanteId: "x", motivo: "x" },
+      { comprobanteId: ID, motivo: 5 },
+      { comprobanteId: ID, motivo: "x".repeat(1001) },
+      { comprobanteId: ID, motivo: "x", empresaId: ID },
+      { comprobanteId: ID, motivo: "x", anuladoPor: ID },
+    ]) {
+      expect(entradaDeAnularGasto(malo), JSON.stringify(malo)).toMatchObject({ ok: false });
     }
   });
 });

@@ -21,6 +21,8 @@ export const CLAVES_DE_ERRORES_DE_COMPRAS = {
   COMPRAS_RUBRO_YA_EXISTE: "compras.rubro.ya_existe",
   // Gastos (GS-2, DEC-COM-029): la imputación por sucursal no suma 100.
   COMPRAS_GASTO_IMPUTACION_INVALIDA: "compras.gasto.suma_de_porcentajes",
+  // Gastos (GS-3, DEC-COM-036): alguien ajustó la imputación mientras se la miraba.
+  COMPRAS_GASTO_IMPUTACION_CAMBIO: "compras.gasto.imputacion_cambio",
   COMPRAS_ACCION_NO_PERMITIDA: "compras.error.sin_permiso",
 } as const satisfies Record<string, ClaveDeTexto>;
 

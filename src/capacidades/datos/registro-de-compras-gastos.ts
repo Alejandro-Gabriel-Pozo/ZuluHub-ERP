@@ -1,4 +1,13 @@
-import { DEL_GASTO, NUEVO_GASTO, REGISTRAR_UN_GASTO } from "./del-gasto-de-compras";
+import {
+  AJUSTAR_UNA_IMPUTACION,
+  ANULAR_EL_GASTO,
+  ANULAR_UN_GASTO,
+  DEL_AJUSTE_O_LA_ANULACION_DEL_GASTO,
+  DEL_GASTO,
+  NUEVO_GASTO,
+  PANTALLA_DE_AJUSTAR_IMPUTACION,
+  REGISTRAR_UN_GASTO,
+} from "./del-gasto-de-compras";
 import type { DefinicionDeDato } from "./tipos-de-datos";
 
 /**
@@ -52,8 +61,31 @@ export const DATOS_DE_COMPRAS_GASTOS = {
         "Porcentaje del gasto que carga cada sucursal (o «sin sucursal», administración central): hasta dos decimales y la suma tiene que ser 100; lo valida el servidor y la base.",
       ),
     ],
-    consumidores: [NUEVO_GASTO],
-    ponerPor: REGISTRAR_UN_GASTO,
+    consumidores: [NUEVO_GASTO, PANTALLA_DE_AJUSTAR_IMPUTACION],
+    ponerPor: [...REGISTRAR_UN_GASTO, ...AJUSTAR_UNA_IMPUTACION],
+    requiere: REQUIERE_COMPRAS,
+  },
+  "motivo-del-ajuste-de-imputacion": {
+    // La regla del motivo (1 a 500 caracteres, de una línea, con una letra) vive UNA vez en el dominio: toda anulación y todo ajuste de compras usan la misma `motivoDeAnulacionDesdeTexto`.
+    ficha: "src/modulos/compras/dominio/registrar-compra.ts",
+    propositos: [
+      DEL_AJUSTE_O_LA_ANULACION_DEL_GASTO(
+        "Motivo obligatorio de corregir el reparto por sucursal de un gasto ya guardado; queda en el historial de imputación con quién y cuándo.",
+      ),
+    ],
+    consumidores: [PANTALLA_DE_AJUSTAR_IMPUTACION],
+    ponerPor: AJUSTAR_UNA_IMPUTACION,
+    requiere: REQUIERE_COMPRAS,
+  },
+  "motivo-de-anulacion-del-gasto": {
+    ficha: "src/modulos/compras/dominio/registrar-compra.ts",
+    propositos: [
+      DEL_AJUSTE_O_LA_ANULACION_DEL_GASTO(
+        "Motivo obligatorio de anular un gasto; el gasto queda anulado con quién, cuándo y por qué, y el cargo se espeja en el libro del proveedor.",
+      ),
+    ],
+    consumidores: [ANULAR_UN_GASTO],
+    ponerPor: ANULAR_EL_GASTO,
     requiere: REQUIERE_COMPRAS,
   },
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;

@@ -1,6 +1,12 @@
 import "server-only";
-import { errorDeCodigo, type Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import {
+  errorDeCodigo,
+  type ErrorPublico,
+  type Respuesta,
+} from "../../../src/capacidades/experiencia/respuesta";
+import {
+  ajustarLaImputacion,
+  anularElGasto,
   cotizarElGasto,
   fichaDelGasto,
   listarLosGastos,
@@ -8,12 +14,14 @@ import {
   rubrosParaElegir,
   type DependenciasDeGastosWeb,
   type FichaDeGastoParaLaPantalla,
+  type GastoAjustadoParaLaPantalla,
   type GastoRegistradoParaLaPantalla,
   type ListaDeGastosParaLaPantalla,
   type RubroParaElegirEnLaPantalla,
 } from "../../../src/composicion/gastos-web";
 import type { FacturaCotizadaParaLaPantalla } from "../../../src/composicion/comprar-web";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
+import { rutaDelGasto } from "../ui/plantillas/compras/rutas-de-compras";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
 import { puedeLaAccion } from "./permisos-de-la-persona";
@@ -29,6 +37,7 @@ import { sucursalesParaElegir } from "./sucursal-elegida";
 
 export type {
   FichaDeGastoParaLaPantalla,
+  GastoAjustadoParaLaPantalla,
   GastoRegistradoParaLaPantalla,
   ListaDeGastosParaLaPantalla,
   RubroParaElegirEnLaPantalla,
@@ -37,6 +46,7 @@ export type {
 const dependencias: DependenciasDeGastosWeb = {
   consultas: web.consultasDeCompras,
   casosDeUso: web.casosDeUsoDeCompras,
+  consultasDeIdentidad: web.consultasDeIdentidad,
   respuesta: dependenciasDeSesion.respuesta,
 };
 
@@ -116,4 +126,67 @@ export function registrarElGastoDelFormulario(
   pedido: unknown,
 ): Promise<Respuesta<GastoRegistradoParaLaPantalla>> {
   return conLaEmpresa((contexto) => registrarElGasto(dependencias, contexto, pedido));
+}
+
+/** Si la persona puede ajustar la imputación de un gasto (`gastos.ajustar_imputacion`): solo ayuda para ofrecer o esconder la acción; la pantalla y la acción vuelven a pedir el permiso y el alcance. */
+export function puedeAjustarLaImputacion(contexto: ContextoOperativo): Promise<boolean> {
+  return puedeLaAccion(contexto, "gastos.ajustar_imputacion");
+}
+
+/** Si la persona puede anular un gasto (`gastos.anular`): solo ayuda para ofrecer o esconder la acción; la acción vuelve a pedir el permiso y el alcance. */
+export function puedeAnularUnGasto(contexto: ContextoOperativo): Promise<boolean> {
+  return puedeLaAccion(contexto, "gastos.anular");
+}
+
+/** «Ajustar imputación»: corrige el reparto de un gasto. La clave de idempotencia y el ajuste que se vio viajan en el pedido y los valida la composición. */
+export function ajustarLaImputacionDelFormulario(
+  pedido: unknown,
+): Promise<Respuesta<GastoAjustadoParaLaPantalla>> {
+  return conLaEmpresa((contexto) => ajustarLaImputacion(dependencias, contexto, pedido));
+}
+
+const textoDe = (datos: FormData, nombre: string): string => {
+  const valor = datos.get(nombre);
+  return typeof valor === "string" ? valor : "";
+};
+
+/** Lo que devuelve una hoja con motivo a su pantalla (la forma que lee `useActionState`). Nunca trae un id interno de más. */
+export type ResultadoDeAnularElGasto =
+  Readonly<{ estado: "HECHO"; ruta: string }> | Readonly<{ estado: "ERROR"; error: ErrorPublico }>;
+
+/** «Anular» un gasto con el motivo del formulario; el gasto lo liga la página con `.bind` (no viaja en un campo). Repetir es seguro en el servidor (uno ya anulado no escribe). */
+export async function anularElGastoDeLaPantalla(
+  comprobanteId: string,
+  datos: FormData,
+): Promise<ResultadoDeAnularElGasto> {
+  const r = await conLaEmpresa((contexto) =>
+    anularElGasto(dependencias, contexto, { comprobanteId, motivo: textoDe(datos, "motivo") }),
+  );
+  return r.ok
+    ? { estado: "HECHO", ruta: rutaDelGasto(comprobanteId) }
+    : { estado: "ERROR", error: r.error };
+}
+
+/**
+ * Lo que necesita «Ajustar imputación»: la ficha (para ver la imputación vigente y el número del ajuste que se ve) y las sucursales para repartir. Sin permiso para ajustar la pantalla no se abre (el genérico): nace
+ * cerrada; el alcance lo vuelve a decidir la ficha (un gasto fuera del alcance de la persona sale igual que uno que no existe) y la acción.
+ */
+export async function cargarLoDeAjustarLaImputacion(
+  contexto: ContextoOperativo,
+  comprobanteId: string,
+): Promise<
+  Respuesta<
+    Readonly<{
+      ficha: FichaDeGastoParaLaPantalla;
+      sucursales: readonly Readonly<{ id: string; nombre: string }>[];
+    }>
+  >
+> {
+  if (!(await puedeLaAccion(contexto, "gastos.ajustar_imputacion"))) return NO_PERMITIDO;
+  const ficha = await fichaDelGasto(dependencias, contexto, comprobanteId, false);
+  if (!ficha.ok) return ficha;
+  return {
+    ok: true,
+    dato: { ficha: ficha.dato, sucursales: await cargarLasSucursalesDelGasto(contexto) },
+  };
 }

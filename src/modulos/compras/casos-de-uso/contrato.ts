@@ -142,7 +142,11 @@ export type EgresoDeCaja = Readonly<{
     contexto: ContextoOperativo,
     entrada: Readonly<{
       cajaId: string;
-      sucursalId: string;
+      /**
+       * La sucursal en la que se espera la caja (una caja de otra se rechaza). `null` SOLO para un GASTO (GS-3): no tiene una sucursal única, la plata sale de una caja de una sucursal dentro del alcance de quien
+       * paga (no necesariamente una de las imputadas) y la composición toma la sucursal de la propia caja y la exige dentro de ese alcance.
+       */
+      sucursalId: string | null;
       pagoId: string;
       /** Texto decimal en pesos (`"2420.00"`). */
       importe: string;

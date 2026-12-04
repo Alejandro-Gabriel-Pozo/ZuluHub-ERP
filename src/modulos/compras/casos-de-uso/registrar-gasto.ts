@@ -8,6 +8,7 @@ import {
   repartoDelCargoDelGasto,
   type GastoPedido,
 } from "../dominio/gasto";
+import { alcanzaAlGasto } from "../dominio/alcance-del-gasto";
 import { decidirPorHuella } from "../dominio/huella";
 import { esUuid } from "../dominio/identificadores";
 import { repartoDelGasto } from "../dominio/reparto-del-gasto";
@@ -70,8 +71,13 @@ export function armarRegistrarGasto(dependencias: DependenciasDeCompras) {
         async (tx): Promise<R<SalidaDeRegistrarGasto>> => {
           const permiso = await autorizar(tx, contexto, dependencias.reglas, ["gastos.registrar"]);
           if (!permiso.ok) return permiso;
-          // Hasta GS-3 un comprobante sin recepción lo opera solo quien tiene alcance sobre TODAS las sucursales: falla cerrado.
-          if ((await tx.autorizacion.sucursalesDelActor(contexto)) !== "TODAS") {
+          // El alcance de un gasto es el de su imputación (GS-3): todas las sucursales con porcentaje, y «sin sucursal» exige TODAS. Falla cerrado.
+          if (
+            !alcanzaAlGasto(
+              await tx.autorizacion.sucursalesDelActor(contexto),
+              leido.valor.imputaciones,
+            )
+          ) {
             return err("SUCURSAL_FUERA_DE_ALCANCE");
           }
           const previa = await tx.comprobantesDeProveedor.porClave(empresaId, entrada.clave);

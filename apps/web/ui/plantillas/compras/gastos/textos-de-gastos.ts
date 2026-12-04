@@ -15,6 +15,14 @@ export type TextosDeGastos = Readonly<{
   aPagar: string;
   avisoRepetido: string;
   agregarRubro: string;
+  ajustarImputacion: string;
+  motivoDelAjuste: string;
+  ajusteNoCambiaDeuda: string;
+  historialDeImputacion: string;
+  anular: string;
+  motivo: string;
+  cancelar: string;
+  cerrar: string;
   sucursal: string;
   anulado: string;
   guardar: string;
@@ -35,6 +43,14 @@ export function textosDeGastos(): TextosDeGastos {
     aPagar: texto({}, "compras.gasto.a_pagar"),
     avisoRepetido: texto({}, "compras.gasto.aviso_repetido"),
     agregarRubro: texto({}, "compras.gasto.agregar_rubro"),
+    ajustarImputacion: texto({}, "compras.gasto.ajustar_imputacion"),
+    motivoDelAjuste: texto({}, "compras.gasto.motivo_del_ajuste"),
+    ajusteNoCambiaDeuda: texto({}, "compras.gasto.ajuste_no_cambia_deuda"),
+    historialDeImputacion: texto({}, "compras.gasto.historial_de_imputacion"),
+    anular: texto({}, "ventas.ticket.anular"),
+    motivo: texto({}, "ventas.ticket.motivo"),
+    cancelar: texto({}, "catalogo.accion.cancelar"),
+    cerrar: texto({}, "vidriera.producto.cerrar"),
     sucursal: texto({}, "caja.campo.sucursal"),
     anulado: texto({}, "caja.estado.anulado"),
     guardar: texto({}, "catalogo.accion.guardar"),

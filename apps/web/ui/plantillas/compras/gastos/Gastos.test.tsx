@@ -2,8 +2,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import type { Respuesta } from "../../../../../../src/capacidades/experiencia/respuesta";
+import type { ResultadoDeHoja } from "../../../patrones/HojaDeAccionConMotivo.cliente";
 import { restaurarConexion, tocar, violacionesDeAccesibilidad } from "../../../pruebas/ayudas";
 import { textosDeNuevaCompra } from "../nueva/textos-de-nueva-compra";
+import { PantallaDeAjustarImputacion } from "./PantallaDeAjustarImputacion.cliente";
 import { PantallaDeFichaDeGasto } from "./PantallaDeFichaDeGasto";
 import { PantallaDeListaDeGastos } from "./PantallaDeListaDeGastos";
 import { PantallaDeNuevoGasto } from "./PantallaDeNuevoGasto.cliente";
@@ -15,6 +17,8 @@ import { textosDeGastos } from "./textos-de-gastos";
  * apagado hasta que el gasto está completo, una fila de porcentaje por sucursal, lo que viaja al servidor (solo lo declarado, con la misma clave en todo el intento), el doble toque (UN pedido) y el rechazo del
  * servidor tal cual. Sin violaciones de accesibilidad (axe).
  */
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+
 afterEach(() => {
   restaurarConexion();
 });
@@ -96,6 +100,9 @@ const FICHA: FichaDeGastoParaLaPantalla = {
   fechaDeVencimientoDePago: "2026-11-15",
   periodo: "2026-10-01",
   estado: "A_PAGAR",
+  motivoDeAnulacion: null,
+  ajusteVigente: 0,
+  historial: [],
   renglones: [
     {
       numero: 1,
@@ -168,6 +175,219 @@ describe("Ficha de un gasto", () => {
         }),
       )
       .toHaveAttribute("href", `/compras/gastos/${ID_OTRO}`);
+  });
+});
+
+describe("Ficha de un gasto: ajustar, anular e historial (GS-3)", () => {
+  const conAcciones = (
+    cambios: Partial<FichaDeGastoParaLaPantalla> = {},
+    acciones = { puedeAjustar: true, puedeAnular: true },
+    accionDeAnular: (previo: ResultadoDeHoja, datos: FormData) => Promise<ResultadoDeHoja> = () =>
+      Promise.resolve({ estado: "HECHO", ruta: "/x" }),
+  ) => (
+    <PantallaDeFichaDeGasto
+      ficha={{ ...FICHA, ...cambios }}
+      textos={textos}
+      deLaFactura={textosDeNuevaCompra()}
+      sucursales={SUCURSALES}
+      acciones={acciones}
+      accionDeAnular={accionDeAnular}
+    />
+  );
+
+  it("con permiso ofrece «Ajustar imputación» (un enlace a su pantalla) y «Anular»; sin permiso no ofrece ninguna", async () => {
+    await render(conAcciones());
+    await expect
+      .element(page.getByRole("link", { name: "Ajustar imputación" }))
+      .toHaveAttribute("href", `/compras/gastos/${ID}/ajustar`);
+    await expect.element(page.getByRole("button", { name: "Anular" })).toBeVisible();
+    expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+  });
+
+  it("sin permiso no hay ninguna acción, y un gasto anulado tampoco las ofrece y muestra su motivo", async () => {
+    await render(conAcciones({}, { puedeAjustar: false, puedeAnular: false }));
+    await expect
+      .element(page.getByRole("link", { name: "Ajustar imputación" }))
+      .not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "Anular" })).not.toBeInTheDocument();
+  });
+
+  it("un gasto anulado no ofrece ninguna acción y dice por qué se anuló", async () => {
+    await render(conAcciones({ estado: "ANULADO", motivoDeAnulacion: "Se cargó mal" }));
+    await expect.element(page.getByText("Se cargó mal")).toBeVisible();
+    await expect
+      .element(page.getByRole("link", { name: "Ajustar imputación" }))
+      .not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "Anular" })).not.toBeInTheDocument();
+  });
+
+  it("«Anular» abre una hoja que pide el motivo; la confirmación queda apagada en blanco y manda el motivo escrito", async () => {
+    const motivos: string[] = [];
+    await render(
+      conAcciones({}, { puedeAjustar: false, puedeAnular: true }, (_previo, datos) => {
+        motivos.push(datos.get("motivo") as string);
+        return Promise.resolve({ estado: "HECHO", ruta: "/compras/gastos" });
+      }),
+    );
+    tocar(page.getByRole("button", { name: "Anular", exact: true }));
+    const confirmar = page.getByRole("dialog").getByRole("button", { name: "Anular", exact: true });
+    await expect.element(confirmar).toBeDisabled();
+    await userEvent.type(page.getByRole("dialog").getByLabelText("Motivo"), "Se cargó mal");
+    tocar(confirmar);
+    await vi.waitFor(() => expect(motivos).toEqual(["Se cargó mal"]));
+  });
+
+  it("el historial muestra la imputación original y cada ajuste con quién, cuándo y por qué; sin ajustes no hay historial", async () => {
+    await render(
+      conAcciones({
+        ajusteVigente: 1,
+        historial: [
+          {
+            numero: 0,
+            motivo: null,
+            registradoPor: null,
+            registradoEn: null,
+            imputaciones: [{ sucursalId: CENTRO, porcentaje: "100.00" }],
+          },
+          {
+            numero: 1,
+            motivo: "El medidor es compartido",
+            registradoPor: "ana@hotel.test",
+            registradoEn: "2026-12-04T15:00:00.000Z",
+            imputaciones: [
+              { sucursalId: CENTRO, porcentaje: "60.00" },
+              { sucursalId: NORTE, porcentaje: "40.00" },
+            ],
+          },
+        ],
+      }),
+    );
+    await expect.element(page.getByText("Historial de imputación").first()).toBeVisible();
+    await expect
+      .element(page.getByText("ana@hotel.test · 04/12/2026 · El medidor es compartido"))
+      .toBeVisible();
+    await expect.element(page.getByText("Casa central · 100.00 %")).toBeVisible();
+    expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+  });
+
+  it("sin ajustes (solo la original) no hay sección de historial", async () => {
+    await render(
+      conAcciones({
+        historial: [
+          {
+            numero: 0,
+            motivo: null,
+            registradoPor: null,
+            registradoEn: null,
+            imputaciones: [{ sucursalId: CENTRO, porcentaje: "100.00" }],
+          },
+        ],
+      }),
+    );
+    await expect.element(page.getByText("Historial de imputación")).not.toBeInTheDocument();
+  });
+});
+
+describe("Ajustar imputación (GS-3)", () => {
+  function servidorFalso(
+    respuesta: () => Promise<
+      Respuesta<{ comprobanteId: string; numero: number; yaExistia: boolean; yaEstaba: boolean }>
+    > = () =>
+      Promise.resolve({
+        ok: true,
+        dato: { comprobanteId: ID, numero: 1, yaExistia: false, yaEstaba: false },
+      }),
+  ) {
+    const pedidos: Record<string, unknown>[] = [];
+    return {
+      pedidos,
+      ajustar: (pedido: unknown) => {
+        pedidos.push(pedido as Record<string, unknown>);
+        return respuesta();
+      },
+    };
+  }
+  const pantalla = (servidor: ReturnType<typeof servidorFalso>, irA = vi.fn()) => (
+    <PantallaDeAjustarImputacion
+      textos={textos}
+      comprobanteId={ID}
+      ajusteVigente={0}
+      vigente={[{ sucursalId: CENTRO, porcentaje: "100.00" }]}
+      sucursales={SUCURSALES}
+      ajustar={servidor.ajustar}
+      irA={irA}
+      esperaEntreVerificacionesMs={5}
+    />
+  );
+
+  it("muestra el aviso de que el ajuste no cambia el cargo, el IVA ni la deuda; parte del reparto vigente; el botón está apagado hasta que hay motivo", async () => {
+    const servidor = servidorFalso();
+    await render(pantalla(servidor));
+    await expect
+      .element(
+        page.getByText(
+          "El ajuste no cambia el cargo, el IVA ni lo que se le debe al proveedor por sucursal",
+        ),
+      )
+      .toBeVisible();
+    await expect.element(page.getByLabelText("Casa central")).toHaveValue("100,00");
+    await expect.element(page.getByLabelText("Norte")).toHaveValue("");
+    await expect.element(page.getByRole("button", { name: "Guardar" })).toBeDisabled();
+    expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+  });
+
+  it("manda solo lo declarado (el reparto, el motivo, el ajuste que vio y la clave del intento); un doble toque es UN pedido; al terminar abre la ficha", async () => {
+    const servidor = servidorFalso();
+    const irA = vi.fn();
+    await render(pantalla(servidor, irA));
+    await userEvent.fill(page.getByLabelText("Casa central"), "60");
+    await userEvent.fill(page.getByLabelText("Norte"), "40");
+    await userEvent.fill(page.getByLabelText("Motivo del ajuste"), "El medidor es compartido");
+    const guardar = page.getByRole("button", { name: "Guardar" });
+    await expect.element(guardar).toBeEnabled();
+    tocar(guardar);
+    tocar(guardar);
+    await vi.waitFor(() => {
+      expect(irA).toHaveBeenCalledWith(`/compras/gastos/${ID}`);
+    });
+    expect(servidor.pedidos).toHaveLength(1);
+    const pedido = servidor.pedidos[0] ?? {};
+    expect(Object.keys(pedido).sort()).toEqual(
+      ["clave", "comprobanteId", "imputaciones", "motivo", "sobreAjuste"].sort(),
+    );
+    expect(pedido["clave"]).toMatch(UUID);
+    expect(pedido).toMatchObject({
+      comprobanteId: ID,
+      sobreAjuste: 0,
+      motivo: "El medidor es compartido",
+      imputaciones: [
+        { sucursalId: CENTRO, porcentaje: "60" },
+        { sucursalId: NORTE, porcentaje: "40" },
+      ],
+    });
+  });
+
+  it("el rechazo del servidor (la imputación cambió, o no suman 100) se muestra tal cual y lo escrito se conserva", async () => {
+    const servidor = servidorFalso(() =>
+      Promise.resolve({
+        ok: false,
+        error: {
+          codigo: "COMPRAS_GASTO_IMPUTACION_CAMBIO",
+          clave: "compras.gasto.imputacion_cambio",
+          presentacion: "AVISO",
+        },
+      } as never),
+    );
+    await render(pantalla(servidor));
+    await userEvent.fill(page.getByLabelText("Norte"), "40");
+    await userEvent.fill(page.getByLabelText("Motivo del ajuste"), "Medidor compartido");
+    tocar(page.getByRole("button", { name: "Guardar" }));
+    await expect
+      .element(page.getByText("La imputación cambió mientras la mirabas; revisá la vigente"))
+      .toBeVisible();
+    await expect
+      .element(page.getByLabelText("Motivo del ajuste"))
+      .toHaveValue("Medidor compartido");
   });
 });
 

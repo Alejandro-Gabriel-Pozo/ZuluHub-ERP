@@ -3,10 +3,16 @@
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import type { FacturaCotizadaParaLaPantalla } from "../../../servidor/comprar";
 import {
+  ajustarLaImputacionDelFormulario,
+  anularElGastoDeLaPantalla,
   cotizarElGastoDelFormulario,
   registrarElGastoDelFormulario,
 } from "../../../servidor/gastos";
-import type { GastoRegistradoParaLaPantalla } from "../../../servidor/gastos";
+import type {
+  GastoAjustadoParaLaPantalla,
+  GastoRegistradoParaLaPantalla,
+  ResultadoDeAnularElGasto,
+} from "../../../servidor/gastos";
 
 // Las acciones de servidor de «Gastos» (Compras GS-2), expuestas a Next. Finas a propósito (ADR-015, punto 2): la directiva `"use server"` tiene que ser lo primero de este archivo, así que lo que hacen vive en
 // `servidor/gastos.ts`. «Nuevo gasto» lleva su clave de idempotencia en el pedido (la genera la pantalla por intento). La empresa y la persona no viajan: las decide el servidor. NO redirigen (un `redirect` dentro de
@@ -22,4 +28,19 @@ export async function cotizarGastoAccion(
   gasto: unknown,
 ): Promise<Respuesta<FacturaCotizadaParaLaPantalla>> {
   return cotizarElGastoDelFormulario(gasto);
+}
+
+export async function ajustarImputacionAccion(
+  pedido: unknown,
+): Promise<Respuesta<GastoAjustadoParaLaPantalla>> {
+  return ajustarLaImputacionDelFormulario(pedido);
+}
+
+export async function anularGastoAccion(
+  comprobanteId: string,
+  previo: unknown,
+  datos: FormData,
+): Promise<ResultadoDeAnularElGasto> {
+  void previo;
+  return anularElGastoDeLaPantalla(comprobanteId, datos);
 }

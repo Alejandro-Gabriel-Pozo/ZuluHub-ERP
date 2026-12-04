@@ -42,6 +42,8 @@ export type FichaDeGastoParaLaPantalla = Readonly<{
   fechaDeVencimientoDePago: string | null;
   periodo: string | null;
   estado: EstadoDelGasto;
+  /** El motivo de la anulación; `null` si no está anulado. */
+  motivoDeAnulacion: string | null;
   renglones: readonly Readonly<{
     numero: number;
     rubro: string;
@@ -49,10 +51,21 @@ export type FichaDeGastoParaLaPantalla = Readonly<{
     netoDeLinea: string | null;
     ivaDeLinea: string | null;
   }>[];
+  /** La imputación VIGENTE (la del último ajuste, o la original). */
   imputaciones: readonly Readonly<{
     sucursalId: string | null;
     porcentaje: string;
     importe: string | null;
+  }>[];
+  /** El número del ajuste cuya imputación rige (0 = la original). */
+  ajusteVigente: number;
+  /** La imputación original (número 0) y cada ajuste con quién (el correo), cuándo y por qué. */
+  historial: readonly Readonly<{
+    numero: number;
+    motivo: string | null;
+    registradoPor: string | null;
+    registradoEn: string | null;
+    imputaciones: readonly Readonly<{ sucursalId: string | null; porcentaje: string }>[];
   }>[];
   totales: Readonly<{ totalCalculado: string; totalSegunFactura: string }> | null;
 }>;
@@ -125,6 +138,15 @@ export type FichaDeGastoArmada = Readonly<{
   renglones: readonly Readonly<{ id: number; rubro: string; detalle: string }>[];
   imputaciones: readonly Readonly<{ id: string; sucursal: string; detalle: string }>[];
   totalSegunFactura: string | null;
+  /** El motivo de la anulación (un gasto anulado); `null` si no lo está. */
+  motivoDeAnulacion: string | null;
+  /** El historial de imputación: la original y cada ajuste, del primero al último. Con un solo renglón (nunca se ajustó) no se muestra. */
+  historial: readonly Readonly<{
+    id: number;
+    /** «correo · 04/12/2026 · motivo» de un ajuste; vacío en la original. */
+    encabezado: string;
+    imputaciones: readonly Readonly<{ id: string; sucursal: string; detalle: string }>[];
+  }>[];
 }>;
 
 /** La ficha lista para dibujar; una sucursal que quien mira no tiene entre las suyas se muestra «—» y «sin sucursal» con su etiqueta. */
@@ -169,5 +191,21 @@ export function armarLaFichaDelGasto(
     })),
     totalSegunFactura:
       ficha.totales === null ? null : formatearImporte(ficha.totales.totalSegunFactura),
+    motivoDeAnulacion: ficha.estado === "ANULADO" ? ficha.motivoDeAnulacion : null,
+    historial: ficha.historial.map((h) => ({
+      id: h.numero,
+      encabezado: [
+        h.registradoPor,
+        h.registradoEn === null ? null : formatearFecha(h.registradoEn.slice(0, 10)),
+        h.motivo,
+      ]
+        .flatMap((v) => (v === null ? [] : [v]))
+        .join(" · "),
+      imputaciones: h.imputaciones.map((i) => ({
+        id: i.sucursalId ?? "sin-sucursal",
+        sucursal: nombreDeLaSucursal(i.sucursalId),
+        detalle: `${i.porcentaje} %`,
+      })),
+    })),
   };
 }

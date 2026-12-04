@@ -11,6 +11,7 @@ import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
 import { ERRORES_DE_COMPRAS_POR_RESTRICCION } from "../persistencia/errores-por-restriccion";
+import { alcanzaAlGasto } from "../dominio/alcance-del-gasto";
 import type { TxDeCompras } from "./contrato";
 import type { ErrorDeCompras } from "./errores";
 
@@ -43,7 +44,8 @@ export async function exigirAlcanceDeSucursal(
 
 /**
  * La sucursal de un comprobante, por la recepción a la que apuntan sus líneas: el alcance de sucursales de quien paga o anula tiene que incluirla. Un
- * comprobante que no apunta a ninguna recepción (no lo hay en N1 y N2) exige alcance sobre TODAS y no tiene sucursal (`null`).
+ * comprobante que no apunta a ninguna recepción (no lo hay en N1 y N2) exige alcance sobre TODAS y no tiene sucursal (`null`). EXCEPCIÓN, solo para un GASTO (Compras GS-3, dueño 04/12/2026): su alcance es
+ * el de su imputación (`alcanzaAlGasto`: todas las sucursales con porcentaje, y «sin sucursal» exige TODAS); un gasto no tiene sucursal única, así que también devuelve `null`.
  */
 export async function exigirAlcanceDelComprobante(
   tx: TxDeCompras,
@@ -56,6 +58,15 @@ export async function exigirAlcanceDelComprobante(
   );
   const recepcion =
     recepcionId === null ? null : await tx.recepciones.obtener(contexto.empresaId, recepcionId);
+  if (
+    recepcion === null &&
+    (await tx.gastos.periodoDe(contexto.empresaId, comprobanteId)) !== null
+  ) {
+    const vigente = await tx.gastos.imputacionVigenteDe(contexto.empresaId, comprobanteId);
+    return alcanzaAlGasto(await tx.autorizacion.sucursalesDelActor(contexto), vigente.filas)
+      ? ok(null)
+      : err("SUCURSAL_FUERA_DE_ALCANCE");
+  }
   if (recepcion === null) {
     return (await tx.autorizacion.sucursalesDelActor(contexto)) === "TODAS"
       ? ok(null)

@@ -9,6 +9,9 @@
 const ARCHIVO_DE_TEXTOS = "apps/web/ui/plantillas/compras/gastos/textos-de-gastos.ts";
 const FUENTE = { decision: "DEC-COM-028" } as const;
 const FUENTE_PENDIENTE = { decision: "DEC-COM-029" } as const;
+/** GS-3: el aviso lo aprobó el dueño el 04/12/2026 (DEC-COM-035); los otros cuatro los aceptó el orquestador por delegación (DEC-COM-036). */
+const FUENTE_DEL_AVISO = { decision: "DEC-COM-035" } as const;
+const FUENTE_DEL_AJUSTE = { decision: "DEC-COM-036" } as const;
 const textos = [{ como: "FUNCION", archivo: ARCHIVO_DE_TEXTOS, nombre: "textosDeGastos" }] as const;
 
 export const TEXTOS_DE_GASTOS = {
@@ -44,5 +47,32 @@ export const TEXTOS_DE_GASTOS = {
     porDefecto: "Los porcentajes tienen que sumar 100",
     usos: ["DE_FICHA"],
     fuente: FUENTE_PENDIENTE,
+  },
+  "compras.gasto.ajustar_imputacion": {
+    porDefecto: "Ajustar imputación",
+    usos: textos,
+    fuente: FUENTE_DEL_AJUSTE,
+  },
+  "compras.gasto.motivo_del_ajuste": {
+    porDefecto: "Motivo del ajuste",
+    usos: textos,
+    fuente: FUENTE_DEL_AJUSTE,
+  },
+  "compras.gasto.ajuste_no_cambia_deuda": {
+    porDefecto:
+      "El ajuste no cambia el cargo, el IVA ni lo que se le debe al proveedor por sucursal",
+    largoMaximo: 120,
+    usos: textos,
+    fuente: FUENTE_DEL_AVISO,
+  },
+  "compras.gasto.historial_de_imputacion": {
+    porDefecto: "Historial de imputación",
+    usos: textos,
+    fuente: FUENTE_DEL_AJUSTE,
+  },
+  "compras.gasto.imputacion_cambio": {
+    porDefecto: "La imputación cambió mientras la mirabas; revisá la vigente",
+    usos: ["DE_FICHA"],
+    fuente: FUENTE_DEL_AJUSTE,
   },
 } as const;

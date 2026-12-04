@@ -94,6 +94,8 @@ const TABLAS_DE_NEGOCIO = [
   "version_de_rol",
   "rubro_de_gasto", // 0129
   "imputacion_de_comprobante", // 0129
+  "ajuste_de_imputacion", // 0132
+  "imputacion_de_ajuste", // 0132
   "producto",
   "grupo_de_elecciones",
   "opcion",
@@ -616,6 +618,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ].map((t) => `${t}:SELECT`), // 0094
           "rubro_de_gasto:SELECT", // 0129
           "imputacion_de_comprobante:SELECT", // 0129 (la accion_introducida no la lee la aplicación)
+          "ajuste_de_imputacion:SELECT", // 0132
+          "imputacion_de_ajuste:SELECT", // 0132
           "carta_publica:SELECT", // 0043
           "disponibilidad_de_producto:SELECT", // 0043
           "identidad_de_carta_empresa:SELECT", // 0077
@@ -1679,6 +1683,24 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
         ...["comprobante_id", "empresa_id", "numero", "porcentaje", "sucursal_id"].map(
           (c) => `imputacion_de_comprobante.${c}`,
         ),
+        // 0132: el ajuste de imputación de un gasto y su reparto (solo inserción; la fecha de registro la pone la base)
+        ...[
+          "clave_idempotencia",
+          "comprobante_id",
+          "empresa_id",
+          "huella",
+          "motivo",
+          "numero",
+          "registrado_por",
+        ].map((c) => `ajuste_de_imputacion.${c}`),
+        ...[
+          "ajuste_numero",
+          "comprobante_id",
+          "empresa_id",
+          "numero",
+          "porcentaje",
+          "sucursal_id",
+        ].map((c) => `imputacion_de_ajuste.${c}`),
         // 0129: los rubros de gasto (la versión, la fecha y el activo no se escriben a mano)
         ...["codigo_contable", "creado_por", "empresa_id", "id", "nombre", "nombre_clave"].map(
           (c) => `rubro_de_gasto.${c}`,
