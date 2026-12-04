@@ -305,6 +305,33 @@ describe.skipIf(base === null)("compras: las retenciones de un pago", () => {
     expect(await versiones(retencionId)).toBe(2);
   });
 
+  it("la BASE ya cargada también pide motivo para cambiarla (define el importe retenido); escrita de otra forma pero igual (1000 y 1000.00) no cambia nada", async () => {
+    const m = await armarMundo(c);
+    const { retencionId } = await pagoConRetencion(m, { base: "1000.00" });
+    expect(codigo(await completar(m, retencionId, 0, { base: "2000.00" }))).toBe(
+      "MOTIVO_REQUERIDO",
+    );
+    expect(await versiones(retencionId)).toBe(0);
+    expect(valorDe(await completar(m, retencionId, 0, { base: "1000" }))).toEqual({
+      version: 0,
+      yaExistia: false,
+      yaEstaba: true,
+    });
+    expect(await versiones(retencionId)).toBe(0);
+    valorDe(await completar(m, retencionId, 0, { base: "2000.00", motivo: "La base estaba mal" }));
+    expect(
+      (
+        await c.filas<{ base: string; motivo: string }>(
+          "select base::text as base, motivo from dato_de_retencion where retencion_id = $1",
+          [retencionId],
+        )
+      )[0],
+    ).toEqual({ base: "2000.00", motivo: "La base estaba mal" });
+    // Completar una base que faltaba no pide motivo.
+    const sinBase = await pagoConRetencion(m);
+    valorDe(await completar(m, sinBase.retencionId, 0, { base: "500.00" }));
+  });
+
   it("I7: completar los datos dos veces (misma clave) deja una sola versión y una sola auditoría y devuelve yaExistia; con otro contenido, CLAVE_REUTILIZADA", async () => {
     const m = await armarMundo(c);
     const { retencionId } = await pagoConRetencion(m);
