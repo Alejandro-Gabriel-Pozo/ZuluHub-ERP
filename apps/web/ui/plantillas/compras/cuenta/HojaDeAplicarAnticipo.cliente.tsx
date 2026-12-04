@@ -14,7 +14,7 @@ import { importeDeAplicacionListo, importeSugerido } from "./modelo-de-anticipos
 import { CUENTA_INICIAL, type ResultadoDeCuenta } from "./resultado-de-cuenta";
 import type { TextosDeCuenta } from "./textos-de-cuenta";
 
-export type OpcionParaAplicar = Readonly<{
+type OpcionParaAplicar = Readonly<{
   /** El id que viaja (el del anticipo o el del comprobante, según desde dónde se abre). */
   valor: string;
   /** Lo que se ve en la lista, ya armado («04/12/2026 · $ 1.000,00»). */

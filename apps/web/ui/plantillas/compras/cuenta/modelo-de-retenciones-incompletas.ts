@@ -37,7 +37,7 @@ export type PaginaDeIncompletasParaLaPantalla = Readonly<{
 
 export type CeldaDelCertificado = Readonly<{ texto: string; falta: boolean }>;
 
-export type FilaDeIncompletaArmada = Readonly<{
+type FilaDeIncompletaArmada = Readonly<{
   retencionId: string;
   fecha: string;
   proveedor: string;
