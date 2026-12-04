@@ -135,6 +135,7 @@ export const CODIGOS_DE_ERROR_DE_COMPRAS = [
   "RUBRO_DE_GASTO_INACTIVO",
   "PERIODO_INVALIDO",
   "IMPUTACION_INVALIDA",
+  "IMPUTACION_CAMBIO",
 ] as const;
 export type CodigoDeErrorDeCompras = (typeof CODIGOS_DE_ERROR_DE_COMPRAS)[number];
 

@@ -32,4 +32,24 @@ export type EsquemaDeGastos = {
     porcentaje: string;
     registrado_en: DeLaBase<Date>;
   };
+  /** GS-3 (0132): un ajuste de imputación de un gasto (solo inserción; numerado 1, 2, 3…; la clave y la huella lo hacen idempotente). */
+  ajuste_de_imputacion: {
+    empresa_id: string;
+    comprobante_id: string;
+    numero: number;
+    motivo: SoloAlInsertar<string>;
+    clave_idempotencia: SoloAlInsertar<string>;
+    huella: SoloAlInsertar<string>;
+    registrado_en: DeLaBase<Date>;
+    registrado_por: SoloAlInsertar<string>;
+  };
+  /** GS-3 (0132): las filas de imputación de un ajuste (`sucursal_id` nulo = «sin sucursal»); suman 100,00 (la base lo exige al confirmar). */
+  imputacion_de_ajuste: {
+    empresa_id: string;
+    comprobante_id: string;
+    ajuste_numero: number;
+    numero: number;
+    sucursal_id: string | null;
+    porcentaje: string;
+  };
 };

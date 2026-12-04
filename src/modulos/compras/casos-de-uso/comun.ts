@@ -62,8 +62,8 @@ export async function exigirAlcanceDelComprobante(
     recepcion === null &&
     (await tx.gastos.periodoDe(contexto.empresaId, comprobanteId)) !== null
   ) {
-    const imputacion = await tx.gastos.imputacionesDe(contexto.empresaId, comprobanteId);
-    return alcanzaAlGasto(await tx.autorizacion.sucursalesDelActor(contexto), imputacion)
+    const vigente = await tx.gastos.imputacionVigenteDe(contexto.empresaId, comprobanteId);
+    return alcanzaAlGasto(await tx.autorizacion.sucursalesDelActor(contexto), vigente.filas)
       ? ok(null)
       : err("SUCURSAL_FUERA_DE_ALCANCE");
   }

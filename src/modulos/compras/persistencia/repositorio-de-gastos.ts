@@ -17,6 +17,20 @@ export type FilaDeImputacion = Readonly<{
   porcentaje: string;
 }>;
 
+/** La imputación VIGENTE de un gasto: la de su último ajuste (`ajusteNumero` ≥ 1) o, si no tuvo ninguno, la original (`ajusteNumero` 0). */
+export type ImputacionVigente = Readonly<{
+  ajusteNumero: number;
+  filas: readonly FilaDeImputacion[];
+}>;
+
+export type FilaDeAjuste = Readonly<{
+  numero: number;
+  motivo: string;
+  registradoPor: string;
+  registradoEn: Date;
+  filas: readonly FilaDeImputacion[];
+}>;
+
 export type FilaDeGastoDeLista = Readonly<{
   id: string;
   proveedorId: string;
@@ -59,6 +73,30 @@ export interface RepositorioDeGastos {
     fechaDelComprobante: string,
   ): Promise<Readonly<{ id: string }> | null>;
   lista(empresa: EmpresaId, filtro: FiltroDeListaDeGastos): Promise<readonly FilaDeGastoDeLista[]>;
+  /** La imputación vigente (la del último ajuste, o la original si no hubo): lo que usan el alcance, la lista y la ficha. Vacía solo si el comprobante no existe o no es un gasto. */
+  imputacionVigenteDe(empresa: EmpresaId, comprobanteId: string): Promise<ImputacionVigente>;
+  /** Los ajustes del gasto, del primero al último, cada uno con su reparto (para el historial). */
+  ajustesDe(empresa: EmpresaId, comprobanteId: string): Promise<readonly FilaDeAjuste[]>;
+  /** El ajuste que guardó esa clave en esta empresa, si hay (la repetición se decide por su huella). */
+  ajustePorClave(
+    empresa: EmpresaId,
+    clave: string,
+  ): Promise<Readonly<{ comprobanteId: string; numero: number; huella: string }> | null>;
+  /** El número del último ajuste del gasto (0 si no tuvo ninguno). Se lee con el comprobante bloqueado. */
+  ultimoAjusteDe(empresa: EmpresaId, comprobanteId: string): Promise<number>;
+  /** Guarda un ajuste con su reparto (la base exige que suma 100,00 al confirmar y que lleve el número siguiente). */
+  insertarAjuste(
+    empresa: EmpresaId,
+    comprobanteId: string,
+    ajuste: Readonly<{
+      numero: number;
+      motivo: string;
+      clave: string;
+      huella: string;
+      por: string;
+      filas: readonly FilaDeImputacion[];
+    }>,
+  ): Promise<void>;
 }
 
 export function crearRepositorioDeGastos(db: Kysely<ComprasDb>): RepositorioDeGastos {
@@ -152,10 +190,20 @@ export function crearRepositorioDeGastos(db: Kysely<ComprasDb>): RepositorioDeGa
       }
       if (filtro.alcance !== null) {
         const ids = filtro.alcance;
+        // Solo los gastos cuya imputación VIGENTE (la del último ajuste o, si no hubo, la original) cae TODA en el alcance.
         consulta = consulta.where(
-          sql<boolean>`exists (select 1 from imputacion_de_comprobante i where i.empresa_id = c.empresa_id and i.comprobante_id = c.id)
-            and not exists (select 1 from imputacion_de_comprobante i where i.empresa_id = c.empresa_id and i.comprobante_id = c.id
-              and (i.sucursal_id is null or i.sucursal_id <> all(${ids.length === 0 ? sql`'{}'::uuid[]` : sql`${ids}::uuid[]`})))`,
+          sql<boolean>`not exists (
+            select 1 from (
+              select ia.sucursal_id from imputacion_de_ajuste ia
+               where ia.empresa_id = c.empresa_id and ia.comprobante_id = c.id
+                 and ia.ajuste_numero = (select max(a.numero) from ajuste_de_imputacion a where a.empresa_id = c.empresa_id and a.comprobante_id = c.id)
+              union all
+              select i.sucursal_id from imputacion_de_comprobante i
+               where i.empresa_id = c.empresa_id and i.comprobante_id = c.id
+                 and not exists (select 1 from ajuste_de_imputacion a where a.empresa_id = c.empresa_id and a.comprobante_id = c.id)
+            ) v
+            where v.sucursal_id is null or v.sucursal_id <> all(${ids.length === 0 ? sql`'{}'::uuid[]` : sql`${ids}::uuid[]`})
+          )`,
         );
       }
       const filas = await consulta
@@ -180,6 +228,105 @@ export function crearRepositorioDeGastos(db: Kysely<ComprasDb>): RepositorioDeGa
           rubros: f.rubros,
         };
       });
+    },
+    async imputacionVigenteDe(empresa, comprobanteId) {
+      if (!esUuid(comprobanteId)) return { ajusteNumero: 0, filas: [] };
+      const ajusteNumero = await this.ultimoAjusteDe(empresa, comprobanteId);
+      if (ajusteNumero === 0) {
+        return { ajusteNumero: 0, filas: await this.imputacionesDe(empresa, comprobanteId) };
+      }
+      const filas = await db
+        .selectFrom("imputacion_de_ajuste")
+        .select(["numero", "sucursal_id", "porcentaje"])
+        .where("empresa_id", "=", empresa)
+        .where("comprobante_id", "=", comprobanteId)
+        .where("ajuste_numero", "=", ajusteNumero)
+        .orderBy("numero")
+        .execute();
+      return {
+        ajusteNumero,
+        filas: filas.map((f) => ({
+          numero: f.numero,
+          sucursalId: f.sucursal_id,
+          porcentaje: f.porcentaje,
+        })),
+      };
+    },
+    async ajustesDe(empresa, comprobanteId) {
+      if (!esUuid(comprobanteId)) return [];
+      const ajustes = await db
+        .selectFrom("ajuste_de_imputacion")
+        .select(["numero", "motivo", "registrado_por", "registrado_en"])
+        .where("empresa_id", "=", empresa)
+        .where("comprobante_id", "=", comprobanteId)
+        .orderBy("numero")
+        .execute();
+      if (ajustes.length === 0) return [];
+      const filas = await db
+        .selectFrom("imputacion_de_ajuste")
+        .select(["ajuste_numero", "numero", "sucursal_id", "porcentaje"])
+        .where("empresa_id", "=", empresa)
+        .where("comprobante_id", "=", comprobanteId)
+        .orderBy("ajuste_numero")
+        .orderBy("numero")
+        .execute();
+      return ajustes.map((a) => ({
+        numero: a.numero,
+        motivo: a.motivo,
+        registradoPor: a.registrado_por,
+        registradoEn: a.registrado_en,
+        filas: filas
+          .filter((f) => f.ajuste_numero === a.numero)
+          .map((f) => ({ numero: f.numero, sucursalId: f.sucursal_id, porcentaje: f.porcentaje })),
+      }));
+    },
+    async ajustePorClave(empresa, clave) {
+      const fila = await db
+        .selectFrom("ajuste_de_imputacion")
+        .select(["comprobante_id", "numero", "huella"])
+        .where("empresa_id", "=", empresa)
+        .where("clave_idempotencia", "=", clave)
+        .executeTakeFirst();
+      return fila === undefined
+        ? null
+        : { comprobanteId: fila.comprobante_id, numero: fila.numero, huella: fila.huella };
+    },
+    async ultimoAjusteDe(empresa, comprobanteId) {
+      if (!esUuid(comprobanteId)) return 0;
+      const fila = await db
+        .selectFrom("ajuste_de_imputacion")
+        .select(sql<number>`coalesce(max(numero), 0)::int`.as("ultimo"))
+        .where("empresa_id", "=", empresa)
+        .where("comprobante_id", "=", comprobanteId)
+        .executeTakeFirst();
+      return fila?.ultimo ?? 0;
+    },
+    async insertarAjuste(empresa, comprobanteId, ajuste) {
+      await db
+        .insertInto("ajuste_de_imputacion")
+        .values({
+          empresa_id: empresa,
+          comprobante_id: comprobanteId,
+          numero: ajuste.numero,
+          motivo: ajuste.motivo,
+          clave_idempotencia: ajuste.clave,
+          huella: ajuste.huella,
+          registrado_por: ajuste.por,
+        })
+        .execute();
+      await db
+        .insertInto("imputacion_de_ajuste")
+        .values(
+          ajuste.filas.map((f) => ({
+            empresa_id: empresa,
+            comprobante_id: comprobanteId,
+            ajuste_numero: ajuste.numero,
+            numero: f.numero,
+            sucursal_id: f.sucursalId,
+            porcentaje: f.porcentaje,
+          })),
+        )
+        .execute();
     },
   };
 }

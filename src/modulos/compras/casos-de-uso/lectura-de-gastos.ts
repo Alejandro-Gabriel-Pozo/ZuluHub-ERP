@@ -71,6 +71,16 @@ export type FichaDeGasto = Readonly<{
     porcentaje: string;
     importe: string | null;
   }>[];
+  /** El número del ajuste cuya imputación rige (0 = la original): lo que manda quien ajusta para detectar que alguien ajustó antes. */
+  ajusteVigente: number;
+  /** La imputación original (número 0) y cada ajuste con quién, cuándo y por qué, del primero al último. */
+  historial: readonly Readonly<{
+    numero: number;
+    motivo: string | null;
+    registradoPor: string | null;
+    registradoEn: string | null;
+    imputaciones: readonly Readonly<{ sucursalId: string | null; porcentaje: string }>[];
+  }>[];
   /** `null` sin `costos.ver`. */
   totales: Readonly<{
     netoGravado: string;
@@ -152,18 +162,21 @@ export async function fichaDeGastoDentro(
   const gasto = await tx.gastos.periodoDe(empresaId, entrada.comprobanteId);
   if (gasto === null) return ok(null);
   // El alcance de un gasto es el de su imputación (GS-3): se mira ANTES de leer nada más.
-  const imputaciones = await tx.gastos.imputacionesDe(empresaId, entrada.comprobanteId);
+  const vigente = await tx.gastos.imputacionVigenteDe(empresaId, entrada.comprobanteId);
+  const imputaciones = vigente.filas;
   if (!alcanzaAlGasto(await tx.autorizacion.sucursalesDelActor(contexto), imputaciones)) {
     return err("SUCURSAL_FUERA_DE_ALCANCE");
   }
   const c = await tx.comprobantesDeProveedor.obtener(empresaId, entrada.comprobanteId);
   if (c === null) return ok(null);
   const conImportes = entrada.conImportes === true;
-  const [lineas, importes, tributos, nombres] = await Promise.all([
+  const [lineas, importes, tributos, nombres, ajustes, originales] = await Promise.all([
     tx.detalleDeComprobantes.lineasDe(empresaId, c.id),
     tx.detalleDeComprobantes.importesDe(empresaId, c.id),
     tx.detalleDeComprobantes.tributosDe(empresaId, c.id),
     directorio.nombresParaMostrar(tx, empresaId, [c.proveedorId]),
+    tx.gastos.ajustesDe(empresaId, c.id),
+    tx.gastos.imputacionesDe(empresaId, c.id),
   ]);
   // El importe de cada sucursal: el mismo reparto que el del cargo (una regla, un lugar), con lo guardado.
   const reparto = conImportes
@@ -210,6 +223,27 @@ export async function fichaDeGastoDentro(
       porcentaje: i.porcentaje,
       importe: importeDe(i.sucursalId),
     })),
+    ajusteVigente: vigente.ajusteNumero,
+    // La historia completa: la imputación original (número 0) y cada ajuste, del primero al último; nada se borra.
+    historial: [
+      {
+        numero: 0,
+        motivo: null,
+        registradoPor: null,
+        registradoEn: null,
+        imputaciones: originales.map((i) => ({
+          sucursalId: i.sucursalId,
+          porcentaje: i.porcentaje,
+        })),
+      },
+      ...ajustes.map((a) => ({
+        numero: a.numero,
+        motivo: a.motivo,
+        registradoPor: a.registradoPor,
+        registradoEn: a.registradoEn.toISOString(),
+        imputaciones: a.filas.map((i) => ({ sucursalId: i.sucursalId, porcentaje: i.porcentaje })),
+      })),
+    ],
     totales: conImportes
       ? {
           netoGravado: c.netoGravado,

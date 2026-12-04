@@ -95,7 +95,8 @@ export function leerGasto(valor: unknown): Resultado<GastoPedido, ErrorDeGasto> 
   return ok({ factura: factura.valor, rubros, periodo, imputaciones });
 }
 
-function leerImputaciones(valor: unknown): readonly ImputacionPedida[] | null {
+/** Las filas de imputación que manda la pantalla, como lista de permitidos (sucursal con forma de identificador o `null`, porcentaje como texto); `null` si algo no cumple. La suma y la repetición las revisa `repartoDelGasto`. */
+export function leerImputaciones(valor: unknown): readonly ImputacionPedida[] | null {
   if (!Array.isArray(valor) || valor.length === 0) return null;
   if (valor.length > MAXIMO_DE_SUCURSALES_DE_LA_IMPUTACION) return null;
   const leidas: ImputacionPedida[] = [];
