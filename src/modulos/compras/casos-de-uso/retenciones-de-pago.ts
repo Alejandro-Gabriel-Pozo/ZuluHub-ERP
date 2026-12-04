@@ -12,8 +12,13 @@ import { exigirAlcanceDeLosCentros } from "./pago-a-cuenta-comun";
 
 type R<S> = Resultado<S, ErrorDeCompras>;
 
-export type EntradaDeAnularRetencion = Readonly<{ retencionId: string; motivo: string }>;
-export type SalidaDeAnularRetencion = Readonly<{ anulada: true }>;
+export type EntradaDeAnularRetencion = Readonly<{
+  /** Un UUID que genera la pantalla al abrir: es la idempotencia de la anulación. */
+  clave: string;
+  retencionId: string;
+  motivo: string;
+}>;
+export type SalidaDeAnularRetencion = Readonly<{ anulada: true; yaExistia: boolean }>;
 
 /**
  * Anular UNA retención de un pago sin anular el pago (Compras CP-2a-2; D7 del dueño): queda su espejo con quién, cuándo y por qué (nada se borra); lo que esa retención había imputado a las facturas se deshace en la misma
@@ -31,6 +36,7 @@ export function armarAnularRetencionDePago(dependencias: DependenciasDeCompras) 
     const persona = contexto.personaId;
     const motivo = motivoDeAnulacionDesdeTexto(entrada.motivo);
     if (!motivo.ok) return motivo;
+    if (!esUuid(entrada.clave)) return err("IDENTIFICADOR_INVALIDO");
     if (!esUuid(entrada.retencionId)) return err("RETENCION_NO_ENCONTRADA");
     return traducir(
       await dependencias.transacciones.ejecutar(
@@ -42,8 +48,30 @@ export function armarAnularRetencionDePago(dependencias: DependenciasDeCompras) 
           if (!permiso.ok) return permiso;
           const hallada = await tx.retencionesDePago.retencionPorId(empresaId, entrada.retencionId);
           if (hallada === null) return err("RETENCION_NO_ENCONTRADA");
-          if (hallada.pagoAnulado) return err("PAGO_YA_ANULADO");
           const { retencion } = hallada;
+          // Repetir el mismo pedido (misma clave) devuelve lo hecho aunque el estado haya cambiado; la misma clave con otra cosa es `CLAVE_REUTILIZADA`. Otra clave sobre algo ya anulado sigue siendo `RETENCION_YA_ANULADA`.
+          const previa = await dependencias.libroDeProveedores.anularRetencionDelPago(
+            tx,
+            contexto,
+            {
+              clave: entrada.clave,
+              pagoId: retencion.pagoId,
+              numero: retencion.numero,
+              soloRepeticion: true,
+            },
+          );
+          if (!previa.ok && previa.error === "CLAVE_REUTILIZADA") return err("CLAVE_REUTILIZADA");
+          if (previa.ok && previa.valor.yaExistia) {
+            const centros = await dependencias.libroDeProveedores.centrosDeCostoDelPagoACuenta(
+              tx,
+              contexto,
+              { pagoId: retencion.pagoId, retenciones: [retencion.numero], soloRetencion: true },
+            );
+            if (!centros.ok) return err(centros.error);
+            const dentro = await exigirAlcanceDeLosCentros(tx, contexto, centros.valor);
+            return dentro.ok ? ok({ anulada: true, yaExistia: true }) : dentro;
+          }
+          if (hallada.pagoAnulado) return err("PAGO_YA_ANULADO");
           if (retencion.anulada) return err("RETENCION_YA_ANULADA");
           const solo = {
             pagoId: retencion.pagoId,
@@ -75,6 +103,7 @@ export function armarAnularRetencionDePago(dependencias: DependenciasDeCompras) 
             tx,
             contexto,
             {
+              clave: entrada.clave,
               pagoId: retencion.pagoId,
               numero: retencion.numero,
             },
@@ -93,7 +122,7 @@ export function armarAnularRetencionDePago(dependencias: DependenciasDeCompras) 
             antes: { estado: "VIGENTE", tipo: retencion.tipo, importe: retencion.importe },
             despues: { estado: "ANULADA", motivo: motivo.valor },
           });
-          return ok({ anulada: true });
+          return ok({ anulada: true, yaExistia: false });
         },
       ),
     );

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-053",
+  "fecha": "2026-12-04",
+  "quien": "dueño",
+  "tipo": "DATOS",
+  "estado": "CONFIRMADA",
+  "decision": "La salida de dinero de Caja se imputa a un rubro y una sucursal: rubro obligatorio solo en Gasto menor y Otro (no en las otras); una sucursal por salida; lo viejo queda sin rubro; solo pesos.",
+  "que_cambia": "Qué guarda una salida y qué ve quien la carga: con Gasto menor u Otro aparecen Rubro (obligatorio) y Sucursal (la de la caja, entre las de su alcance), con textos ya aprobados. Sin gasto de Compras. Revertir: la reversión 0134 frena con salidas imputadas.",
+  "donde": "Aprobado por el dueño el 04/12/2026 (imputación de la salida de dinero por rubro y sucursal y cambios visibles de la pantalla), relayado por el orquestador en el brief GS-CAJA"
+}

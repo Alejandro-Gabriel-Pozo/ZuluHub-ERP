@@ -7,7 +7,7 @@ import {
   claveDeLaAplicacion,
   claveDeLaDesaplicacion,
   claveDeLaImputacionDelPagoACuenta,
-  claveDelEspejoDelPagoACuenta,
+  claveDeLaAnulacionDeRetencion,
   ordenDeLaRetencion,
   repartirLaAplicacion,
   repartirLoDeshecho,
@@ -91,6 +91,7 @@ export async function aplicarAnticipoEnElLibro(
       ? { ok: false, error: "CLAVE_REUTILIZADA" }
       : { ok: true, valor: { yaExistia: true } };
   }
+  if (entrada.soloRepeticion === true) return { ok: true, valor: { yaExistia: false } };
   const estadoDelCargo = await tx2.saldos.estadoDeAsiento(empresaId, cargo.id);
   const pendienteDelCargo =
     estadoDelCargo === null || estadoDelCargo.anulado
@@ -147,6 +148,7 @@ export async function deshacerAplicacionEnElLibro(
       ? { ok: false, error: "CLAVE_REUTILIZADA" }
       : { ok: true, valor: { yaExistia: true } };
   }
+  if (entrada.soloRepeticion === true) return { ok: true, valor: { yaExistia: false } };
   // Lo APLICADO (no lo que el pago imputó al pagarse) de cada asiento contra este cargo.
   const aplicados: { abierto: AsientoAbierto; asiento: AsientoGuardado }[] = [];
   for (const { orden, asiento } of asientos) {
@@ -199,6 +201,15 @@ export async function anularRetencionEnElLibro(
     orden,
   );
   if (asiento === null) return { ok: false, error: "ASIENTO_DEL_PAGO_NO_ENCONTRADO" };
+  const clave = claveDeLaAnulacionDeRetencion(entrada.clave, entrada.numero);
+  // Repetición: si la clave ya anuló ESTE asiento es el mismo pedido (aunque el estado haya cambiado desde entonces); si anuló otro, la clave está reutilizada.
+  const previo = await tx2.asientos.porClave(empresaId, clave);
+  if (previo !== null) {
+    return previo.anulaA === asiento.id
+      ? { ok: true, valor: { yaExistia: true } }
+      : { ok: false, error: "CLAVE_REUTILIZADA" };
+  }
+  if (entrada.soloRepeticion === true) return { ok: true, valor: { yaExistia: false } };
   if (await hayAplicacionesPosteriores(tx2, empresaId, entrada.pagoId, orden, asiento)) {
     return { ok: false, error: "ANTICIPO_APLICADO" };
   }
@@ -206,9 +217,39 @@ export async function anularRetencionEnElLibro(
   const espejo = await anularAsientoEnTx(tx2, contexto, {
     asientoId: asiento.id,
     detalle: DETALLE_DE_LA_ANULACION_DEL_PAGO_A_CUENTA,
-    clave: claveDelEspejoDelPagoACuenta(entrada.pagoId, orden),
+    clave,
   });
-  return espejo.ok ? { ok: true, valor: null } : { ok: false, error: codigoDelLibro(espejo.error) };
+  return espejo.ok
+    ? { ok: true, valor: { yaExistia: false } }
+    : { ok: false, error: codigoDelLibro(espejo.error) };
+}
+
+/** El excedente original de un pago: lo no imputado AL PAGAR de sus asientos de crédito y de retención (lo del asiento que pagó facturas no cuenta). */
+export async function excedenteDelPagoEnElLibro(
+  tx: Parameters<LibroDeProveedores["excedenteDelPagoACuenta"]>[0],
+  contexto: Parameters<LibroDeProveedores["excedenteDelPagoACuenta"]>[1],
+  entrada: Entrada<"excedenteDelPagoACuenta">,
+): Salida<"excedenteDelPagoACuenta"> {
+  const tx2 = comoTxDeSaldos(tx);
+  const { empresaId } = contexto;
+  let total = 0n;
+  for (const { orden, asiento } of await asientosDelPago(
+    tx2,
+    empresaId,
+    entrada.pagoId,
+    entrada.retenciones,
+  )) {
+    if (asiento.clase === CLASE_DEL_PAGO_A_CUENTA) continue;
+    const alPagar = (
+      await tx2.imputaciones.porClave(
+        empresaId,
+        claveDeLaImputacionDelPagoACuenta(entrada.pagoId, orden),
+      )
+    ).reduce((suma, i) => suma + unidadesDe(i.importe), 0n);
+    // El asiento original lleva el signo de su clase (negativo): su magnitud menos lo imputado al pagar.
+    total += -unidadesDe(asiento.importe) - alPagar;
+  }
+  return { ok: true, valor: importeATexto(comoImporte(total)) };
 }
 
 export async function creditosAbiertosEnElLibro(

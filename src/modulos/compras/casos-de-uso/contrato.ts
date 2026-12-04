@@ -159,6 +159,8 @@ export type LibroDeProveedores = Readonly<{
       comprobantesBloqueados: readonly string[];
       /** Las sucursales de un anticipo (D3): sin ninguna, «sin sucursal». */
       sucursalIds: readonly string[];
+      /** El reparto a mano del anticipo (porcentaje por sucursal); `null` = partes iguales entre `sucursalIds`. */
+      porcentajes: readonly Readonly<{ sucursalId: string | null; porcentaje: string }>[] | null;
       hechoEn: Date;
     }>,
   ): Promise<
@@ -211,6 +213,8 @@ export type LibroDeProveedores = Readonly<{
       retenciones: readonly number[];
       comprobanteId: string;
       importe: string;
+      /** Solo mira si la clave ya hizo algo (`yaExistia`) o es reutilizada, sin escribir: el caso de uso lo pregunta ANTES de mirar el estado actual, para que repetir devuelva siempre lo hecho. */
+      soloRepeticion?: boolean;
     }>,
   ): Promise<Resultado<Readonly<{ yaExistia: boolean }>, CodigoDelLibroDeProveedores>>;
   /** Deshace lo aplicado de ese pago contra ese cargo (`importe: null` es todo lo aplicado); lo que el pago imputó AL PAGAR no se toca (se deshace anulando el pago). Repetir devuelve lo hecho. */
@@ -223,14 +227,22 @@ export type LibroDeProveedores = Readonly<{
       retenciones: readonly number[];
       comprobanteId: string;
       importe: string | null;
+      /** Lo mismo que en `aplicarAnticipo`. */
+      soloRepeticion?: boolean;
     }>,
   ): Promise<Resultado<Readonly<{ yaExistia: boolean }>, CodigoDelLibroDeProveedores>>;
   /** El espejo del asiento de UNA retención (deshace antes lo que había imputado: la deuda sube); con una aplicación posterior frena con `ANTICIPO_APLICADO`. Repetir devuelve lo hecho. */
   anularRetencionDelPago(
     tx: TxDeCompras,
     contexto: ContextoOperativo,
-    entrada: Readonly<{ pagoId: string; numero: number }>,
-  ): Promise<Resultado<null, CodigoDelLibroDeProveedores>>;
+    entrada: Readonly<{ clave: string; pagoId: string; numero: number; soloRepeticion?: boolean }>,
+  ): Promise<Resultado<Readonly<{ yaExistia: boolean }>, CodigoDelLibroDeProveedores>>;
+  /** Lo que quedó como saldo a favor cuando se hizo el pago (lo no imputado al pagar de sus asientos de crédito y de retención, en pesos): el «excedente» original, para devolverlo igual al repetir el pedido. */
+  excedenteDelPagoACuenta(
+    tx: TxDeCompras,
+    contexto: ContextoOperativo,
+    entrada: Readonly<{ pagoId: string; retenciones: readonly number[] }>,
+  ): Promise<Resultado<string, CodigoDelLibroDeProveedores>>;
   /** Los saldos a favor ABIERTOS del proveedor que salen de un pago a cuenta (lectura; sirve también a las consultas). */
   creditosAbiertosDelProveedor(
     tx: TxDeCompras | TxDeConsultasDeCompras,

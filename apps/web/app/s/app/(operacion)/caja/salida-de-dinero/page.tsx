@@ -1,6 +1,12 @@
-import { CATEGORIAS_ELEGIBLES_DE_SALIDA } from "../../../../../../../../src/modulos/caja/publico";
+import {
+  CATEGORIAS_ELEGIBLES_DE_SALIDA,
+  reglaDeLaCategoria,
+} from "../../../../../../../../src/modulos/caja/publico";
 import { pantallaDeOperacion } from "../../../../../../pantallas/operacion";
-import { cargarLaCajaDeLaSucursal } from "../../../../../../servidor/sesion-de-caja";
+import {
+  cargarLaCajaDeLaSucursal,
+  cargarLaImputacionDeLaSalida,
+} from "../../../../../../servidor/sesion-de-caja";
 import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
 import { ESTADOS_DE_CAJA } from "../../../../../../ui/plantillas/caja/modelo-de-la-caja";
 import {
@@ -19,6 +25,8 @@ export default async function PaginaDeSalidaDeDinero() {
   return pantallaDeOperacion({ titulo: "caja.salida.titulo" }, async ({ contexto }) => {
     const lectura = await cargarLaCajaDeLaSucursal(contexto);
     if (!lectura.ok) return <ErrorDelDetalle error={lectura.error} />;
+    const imputacion = await cargarLaImputacionDeLaSalida(contexto);
+    if (!imputacion.ok) return <ErrorDelDetalle error={imputacion.error} />;
     const cajas = lectura.dato.cajas.flatMap((caja): readonly CajaAbiertaParaSalir[] => {
       if (caja.estado !== ESTADOS_DE_CAJA.abierta || caja.sesion === null) return [];
       const efectivo = caja.sesion.lineas.find(
@@ -32,6 +40,12 @@ export default async function PaginaDeSalidaDeDinero() {
       <PantallaDeSalidaDeDinero
         cajas={cajas}
         categorias={CATEGORIAS_ELEGIBLES_DE_SALIDA}
+        categoriasConRubro={CATEGORIAS_ELEGIBLES_DE_SALIDA.filter(
+          (categoria) => reglaDeLaCategoria(categoria).llevaRubro,
+        )}
+        rubros={imputacion.dato.rubros}
+        sucursales={imputacion.dato.sucursales}
+        sucursalDeLaCajaId={imputacion.dato.sucursalDeLaCajaId}
         acciones={{
           registrar: registrarSalidaDeDineroAccion,
           anular: anularMovimientoDeCajaAccion,

@@ -104,12 +104,17 @@ describe.skipIf(base === null)("compras: lecturas de retenciones y anticipos", (
     const [rAnular] = await retencionesDe(aAnular);
     valorDe(
       await c.casos.anularRetencionDePago(m.e.gerente, {
+        clave: nuevoId(),
         retencionId: rAnular as string,
         motivo: "Mal emitida",
       }),
     );
     valorDe(
-      await c.casos.anularPagoACuenta(m.e.gerente, { pagoId: delPagoAnulado, motivo: "Error" }),
+      await c.casos.anularPagoACuenta(m.e.gerente, {
+        clave: nuevoId(),
+        pagoId: delPagoAnulado,
+        motivo: "Error",
+      }),
     );
     const p = valorDe(await lista(m));
     expect(p.filas).toEqual([]);

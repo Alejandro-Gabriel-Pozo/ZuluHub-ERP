@@ -31,10 +31,10 @@ export const DECLARACIONES_DE_PAGOS_A_CUENTA = {
   anularPagoACuenta: {
     accion: "comprobantes_de_proveedor.anular_pago",
     repeticion: {
-      regla: "RECHAZA_LA_REPETICION",
+      regla: "CLAVE_DE_IDEMPOTENCIA",
       prueba: {
         archivo: ARCHIVO_DE_ANULAR_PAGOS_A_CUENTA,
-        it: "I3: anular dos veces el mismo pago a cuenta deja un solo espejo y la segunda da PAGO_YA_ANULADO",
+        it: "I3: anular dos veces el mismo pago a cuenta (misma clave) deja un solo espejo y devuelve yaExistia; con otra clave, PAGO_YA_ANULADO; con la misma clave y otro motivo, CLAVE_REUTILIZADA",
       },
     },
   },
@@ -61,10 +61,10 @@ export const DECLARACIONES_DE_PAGOS_A_CUENTA = {
   anularRetencionDePago: {
     accion: "comprobantes_de_proveedor.anular_pago",
     repeticion: {
-      regla: "RECHAZA_LA_REPETICION",
+      regla: "CLAVE_DE_IDEMPOTENCIA",
       prueba: {
         archivo: ARCHIVO_DE_RETENCIONES,
-        it: "I6: anular dos veces la misma retención deja un solo espejo y la segunda da RETENCION_YA_ANULADA",
+        it: "I6: anular dos veces la misma retención (misma clave) deja un solo espejo y devuelve yaExistia; con otra clave, RETENCION_YA_ANULADA; la misma clave sobre otra retención, CLAVE_REUTILIZADA",
       },
     },
   },

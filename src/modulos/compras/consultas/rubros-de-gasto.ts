@@ -16,5 +16,19 @@ export function armarConsultasDeRubrosDeGasto(leer: Lector) {
         tx.rubrosDeGasto.listar(contexto.empresaId, true),
       );
     },
+    /**
+     * Los rubros de gasto ACTIVOS de la empresa, por nombre, para elegir (guard `rubros_de_gasto.ver`: solo lectura; gerente, administrador y operador, dueño 04/12/2026). Quien lo mira para imputar una
+     * salida de dinero no necesita administrarlos. Devuelve solo el id y el nombre; los desactivados no salen.
+     */
+    listarRubrosActivos(
+      contexto: Parameters<Lector>[0],
+    ): Promise<RDeConsulta<readonly Readonly<{ id: string; nombre: string }>[]>> {
+      return leer(contexto, ["rubros_de_gasto.ver"], async (tx) =>
+        (await tx.rubrosDeGasto.listar(contexto.empresaId, false)).map((r) => ({
+          id: r.id,
+          nombre: r.nombre,
+        })),
+      );
+    },
   };
 }

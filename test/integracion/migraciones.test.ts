@@ -136,6 +136,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0131_tope_de_textos_4000.sql",
         "0132_ajuste_de_imputacion_de_gastos.sql",
         "0133_pago_a_cuenta_y_retenciones.sql",
+        "0134_salida_de_dinero_con_rubro_y_sucursal.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
       expect(segunda).toEqual({
@@ -253,6 +254,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0131_tope_de_textos_4000.sql",
           "0132_ajuste_de_imputacion_de_gastos.sql",
           "0133_pago_a_cuenta_y_retenciones.sql",
+          "0134_salida_de_dinero_con_rubro_y_sucursal.sql",
         ],
       });
     } finally {
@@ -476,6 +478,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0131_tope_de_textos_4000.sql",
         "0132_ajuste_de_imputacion_de_gastos.sql",
         "0133_pago_a_cuenta_y_retenciones.sql",
+        "0134_salida_de_dinero_con_rubro_y_sucursal.sql",
       ]);
     } finally {
       await aparte.destruir();

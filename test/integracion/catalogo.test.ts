@@ -1874,6 +1874,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "devuelve_origen_id", // 0114
             "devolucion_id", // 0114
             "movimiento_id",
+            "rubro_id", // 0134
+            "sucursal_imputada_id", // 0134
             "clave",
             "huella",
             "registrado_por",

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
-import { valorDe } from "./clientes-apoyo";
+import { valorDe, nuevoId } from "./clientes-apoyo";
 import { RONDAS } from "./clientes-apoyo";
 import { montarCompras, type MontajeDeCompras } from "./compras-casos-apoyo";
 import {
@@ -180,9 +180,18 @@ describe.skipIf(base === null)("compras: el pago a cuenta con dos actores a la v
         }),
       );
       const rs = await enParalelo([
-        () => c.casos.anularPagoACuenta(m.e.gerente, { pagoId: r.pagoId, motivo: "Se pagó mal" }),
         () =>
-          c.casos.anularPagoACuenta(m.e.administrador, { pagoId: r.pagoId, motivo: "Se pagó mal" }),
+          c.casos.anularPagoACuenta(m.e.gerente, {
+            clave: nuevoId(),
+            pagoId: r.pagoId,
+            motivo: "Se pagó mal",
+          }),
+        () =>
+          c.casos.anularPagoACuenta(m.e.administrador, {
+            clave: nuevoId(),
+            pagoId: r.pagoId,
+            motivo: "Se pagó mal",
+          }),
       ]);
       sinAgotar(rs);
       expect(rs.filter((x) => x.ok)).toHaveLength(1);

@@ -298,7 +298,11 @@ describe.skipIf(base === null)("compras: el pago a cuenta", () => {
     });
     const primero = valorDe(await c.casos.declararPagoACuenta(m.e.gerente, pedido as never));
     const otra = valorDe(await c.casos.declararPagoACuenta(m.e.gerente, pedido as never));
-    expect(otra).toEqual({ pagoId: primero.pagoId, yaExistia: true, excedente: null });
+    expect(otra).toEqual({
+      pagoId: primero.pagoId,
+      yaExistia: true,
+      excedente: primero.excedente,
+    });
     expect(await pagos(m)).toBe(1);
     expect((await l.asientosDelPago(primero.pagoId)).map((a) => [a.orden, a.clase])).toEqual([
       [1, "PAGO_A_PROVEEDOR"],
@@ -567,7 +571,11 @@ describe.skipIf(base === null)("compras: el pago a cuenta", () => {
     expect(await anular(libre)).toEqual({ ok: true, valor: { anulada: true } });
     expect(await anular(libre)).toEqual({ ok: false, error: "COMPROBANTE_ANULADO" });
     valorDe(
-      await c.casos.anularPagoACuenta(m.e.gerente, { pagoId: r.pagoId, motivo: "Se pagó mal" }),
+      await c.casos.anularPagoACuenta(m.e.gerente, {
+        clave: nuevoId(),
+        pagoId: r.pagoId,
+        motivo: "Se pagó mal",
+      }),
     );
     expect(await anular(f)).toEqual({ ok: true, valor: { anulada: true } });
   });

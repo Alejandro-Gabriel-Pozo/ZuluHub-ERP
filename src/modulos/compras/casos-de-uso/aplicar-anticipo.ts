@@ -7,7 +7,7 @@ import { motivoDeAnulacionDesdeTexto } from "../dominio/registrar-compra";
 import { autorizar, exigirAlcanceDelComprobante, traducir } from "./comun";
 import type { DependenciasDeCompras, TxDeCompras } from "./contrato";
 import type { ErrorDeCompras } from "./errores";
-import { exigirAlcanceDeLosCentros } from "./pago-a-cuenta-comun";
+import { alcanceDelPagoExistente, exigirAlcanceDeLosCentros } from "./pago-a-cuenta-comun";
 
 type R<S> = Resultado<S, ErrorDeCompras>;
 
@@ -23,18 +23,16 @@ export type EntradaDeAplicarAnticipo = Readonly<{
 }>;
 export type SalidaDeAplicar = Readonly<{ yaExistia: boolean }>;
 
-/** El pago a cuenta con lo que hace falta para operar sobre él (sus retenciones) o el error de por qué no. */
-async function pagoParaOperar(tx: TxDeCompras, contexto: ContextoOperativo, pagoId: string) {
+/** El pago a cuenta con lo que hace falta para operar sobre él (sus retenciones) y si ya está anulado, o `PAGO_NO_ENCONTRADO`. El estado no se rechaza acá: primero se mira si el pedido es una repetición (ver `repetido`). */
+async function cargarElPago(tx: TxDeCompras, contexto: ContextoOperativo, pagoId: string) {
   const { empresaId } = contexto;
   const pago = await tx.pagosACuentaDeProveedor.obtener(empresaId, pagoId);
   if (pago === null || pago.anulaA !== null) return err("PAGO_NO_ENCONTRADO" as const);
-  if ((await tx.pagosACuentaDeProveedor.espejoDe(empresaId, pago.id)) !== null) {
-    return err("PAGO_YA_ANULADO" as const);
-  }
+  const anulado = (await tx.pagosACuentaDeProveedor.espejoDe(empresaId, pago.id)) !== null;
   const retenciones = (await tx.pagosACuentaDeProveedor.retencionesDe(empresaId, pago.id)).map(
     (r) => r.numero,
   );
-  return ok({ pago, retenciones });
+  return ok({ pago, retenciones, anulado });
 }
 
 /** El comprobante bloqueado sobre el que se aplica o se deshace: del mismo proveedor que el pago, vigente, pagable y dentro del alcance de quien opera. */
@@ -83,9 +81,24 @@ export function armarAplicarAnticipoAFactura(dependencias: DependenciasDeCompras
             "comprobantes_de_proveedor.pagar",
           ]);
           if (!permiso.ok) return permiso;
-          const dePago = await pagoParaOperar(tx, contexto, entrada.pagoId);
+          const dePago = await cargarElPago(tx, contexto, entrada.pagoId);
           if (!dePago.ok) return dePago;
-          const { pago, retenciones } = dePago.valor;
+          const { pago, retenciones, anulado } = dePago.valor;
+          // Repetir el mismo pedido devuelve lo hecho aunque el estado haya cambiado desde entonces (pago anulado, factura anulada, aplicación deshecha); la misma clave con otra cosa es `CLAVE_REUTILIZADA`.
+          const previa = await dependencias.libroDeProveedores.aplicarAnticipo(tx, contexto, {
+            clave: entrada.clave,
+            pagoId: pago.id,
+            retenciones,
+            comprobanteId: entrada.comprobanteId,
+            importe: textoDeImporte(centavos),
+            soloRepeticion: true,
+          });
+          if (!previa.ok && previa.error === "CLAVE_REUTILIZADA") return err("CLAVE_REUTILIZADA");
+          if (previa.ok && previa.valor.yaExistia) {
+            const dentro = await alcanceDelPagoExistente(tx, contexto, dependencias, pago.id);
+            return dentro.ok ? ok({ yaExistia: true }) : dentro;
+          }
+          if (anulado) return err("PAGO_YA_ANULADO");
           const deComprobante = await comprobanteParaOperar(
             tx,
             contexto,
@@ -170,9 +183,23 @@ export function armarDeshacerAplicacionDeAnticipo(dependencias: DependenciasDeCo
             "comprobantes_de_proveedor.anular_pago",
           ]);
           if (!permiso.ok) return permiso;
-          const dePago = await pagoParaOperar(tx, contexto, entrada.pagoId);
+          const dePago = await cargarElPago(tx, contexto, entrada.pagoId);
           if (!dePago.ok) return dePago;
-          const { pago, retenciones } = dePago.valor;
+          const { pago, retenciones, anulado } = dePago.valor;
+          const previa = await dependencias.libroDeProveedores.deshacerAplicacion(tx, contexto, {
+            clave: entrada.clave,
+            pagoId: pago.id,
+            retenciones,
+            comprobanteId: entrada.comprobanteId,
+            importe,
+            soloRepeticion: true,
+          });
+          if (!previa.ok && previa.error === "CLAVE_REUTILIZADA") return err("CLAVE_REUTILIZADA");
+          if (previa.ok && previa.valor.yaExistia) {
+            const dentro = await alcanceDelPagoExistente(tx, contexto, dependencias, pago.id);
+            return dentro.ok ? ok({ yaExistia: true }) : dentro;
+          }
+          if (anulado) return err("PAGO_YA_ANULADO");
           const deComprobante = await comprobanteParaOperar(
             tx,
             contexto,
