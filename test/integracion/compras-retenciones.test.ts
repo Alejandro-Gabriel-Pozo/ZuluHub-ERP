@@ -83,7 +83,7 @@ describe.skipIf(base === null)("compras: las retenciones de un pago", () => {
       retencionId,
       versionVista,
       ...campos,
-    } as never);
+    });
   const auditorias = async (m: MundoDePagos, accion: string) =>
     (await c.auditoria(m.e.empresa, accion)).length;
   const versiones = (retencionId: string) =>

@@ -99,7 +99,7 @@ describe.skipIf(base === null)("compras: lecturas de retenciones y anticipos", (
         retencionId: rCompletar as string,
         versionVista: 0,
         ...COMPLETOS,
-      } as never),
+      }),
     );
     const [rAnular] = await retencionesDe(aAnular);
     valorDe(

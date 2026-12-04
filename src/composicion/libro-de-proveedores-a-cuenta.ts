@@ -1,10 +1,8 @@
-import { importeATexto, importeCero, sumar } from "../primitivas/dinero/importe";
-import { ARS } from "../primitivas/dinero/moneda";
+import { importeATexto } from "../primitivas/dinero/importe";
 import { hoyEnArgentina } from "../primitivas/tiempo/fecha-civil-hasta-hoy";
 import {
   DETALLE_DE_LA_ANULACION_DEL_PAGO_A_CUENTA,
   ORIGEN_DEL_PAGO_A_CUENTA,
-  claveDeLaImputacionDelPagoACuenta,
   claveDelEspejoDelPagoACuenta,
   type LibroDeProveedores,
 } from "../modulos/compras/publico";
@@ -16,7 +14,6 @@ import {
   codigoDelLibro,
   comoTxDeSaldos,
   hayAplicacionesPosteriores,
-  unidadesDe,
 } from "./libro-de-proveedores-apoyo";
 import {
   anularRetencionEnElLibro,

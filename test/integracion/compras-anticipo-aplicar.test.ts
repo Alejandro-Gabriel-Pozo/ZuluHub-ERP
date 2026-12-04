@@ -279,11 +279,11 @@ describe.skipIf(base === null)("compras: aplicar un anticipo a una factura", () 
     const m = await armarMundo(c);
     const f = await gastoDe(c, m, "1000.00", "1210.00");
     const a = await anticipo(m);
-    const [anulado, aplicado] = await enParalelo([
-      () => c.casos.anularPagoACuenta(m.e.gerente, { pagoId: a, motivo: "Error" }) as never,
-      () => aplicar(m, a, f, "400.00") as never,
+    const resultados = await enParalelo<Parameters<typeof codigo>[0]>([
+      () => c.casos.anularPagoACuenta(m.e.gerente, { pagoId: a, motivo: "Error" }),
+      () => aplicar(m, a, f, "400.00"),
     ]);
-    for (const r of [anulado, aplicado]) expect(codigo(r)).not.toBe("ConcurrenciaAgotada");
+    for (const r of resultados) expect(codigo(r)).not.toBe("ConcurrenciaAgotada");
     const espejos = await l.cuantos("pago_a_proveedor", "anula_a = $1", [a]);
     const aplicaciones = await imputadoContra(f);
     expect(
