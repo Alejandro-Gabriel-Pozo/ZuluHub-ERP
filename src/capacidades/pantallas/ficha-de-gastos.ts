@@ -48,6 +48,12 @@ const DEL_DUENO_Y_DEL_ORQUESTADOR: FuenteDeTexto = {
   donde:
     "Pedernal-docs 11-especificaciones/compras-gastos-y-servicios-diseno-2026-12-03.md §6 (inventario de textos); decisiones-del-dueno-2026-11.md fila 173; arquitectura/decisiones/registro/DEC-COM-028.json",
 };
+const DEL_PERIODO: FuenteDeTexto = {
+  decidio:
+    "el dueño aprobó el 04/12/2026 «Período» y el aviso de la fecha de un mes anterior (el aviso con la redacción corregida por él); lo asentó el orquestador en DEC-COM-051",
+  donde:
+    "Pedernal-docs brief PR-PERIODO-1-periodo-de-la-compra-y-factura.md §6 (inventario de textos); arquitectura/decisiones/registro/DEC-COM-051.json",
+};
 const PENDIENTE_DEL_ORQUESTADOR: FuenteDeTexto = {
   decidio:
     "el dueño pidió el comportamiento (03/12/2026, prueba «porcentajes que suman 99: no se guarda y dice por qué»); el texto exacto lo aceptó el orquestador por la delegación del 15/11/2026 (fila 173) el 03/12/2026",
@@ -165,6 +171,12 @@ export const FICHA_DE_GASTOS = {
     "compras.gasto.periodo": {
       usos: [`${USO}textos-de-gastos.ts`, "campo opcional del alta y dato de la ficha"],
       fuente: DEL_DUENO_Y_DEL_ORQUESTADOR,
+    },
+    "compras.factura.aviso_periodo_tardio": {
+      usos: [
+        "aviso debajo del período del alta cuando la fecha de la factura es de un mes anterior; no bloquea (texto de la factura de «Nueva compra»)",
+      ],
+      fuente: DEL_PERIODO,
     },
     "compras.gasto.a_pagar": {
       usos: [`${USO}textos-de-gastos.ts`, "estado de un gasto registrado"],

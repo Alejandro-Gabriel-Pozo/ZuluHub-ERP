@@ -277,12 +277,28 @@ describe("entradaDeRegistrarCompra: la factura («Con factura», Compras PR 7)",
       numero: 1187,
       fecha: "2026-10-31",
       vencimientoDePago: null,
+      periodo: null,
       lineas: [{ renglon: 1, cantidadFacturada: "2000", precioNeto: "1.5", alicuota: "21" }],
       percepciones: null,
       totalSegunFactura: "3630.00",
       cuitDelProveedor: null,
       condicionIva: null,
     });
+  });
+
+  it("el período (PERIODO-1) pasa tal cual como texto «AAAA-MM»; en blanco, null o ausente es «no hay»; lo que no es un texto se rechaza", () => {
+    const con = (periodo: unknown) =>
+      entradaDeRegistrarCompra(pedido({ factura: { ...factura, periodo } }));
+    const r = con("2026-12");
+    expect(r.ok && r.valor.factura?.periodo).toBe("2026-12");
+    for (const vacio of ["", "  ", null]) {
+      const v = con(vacio);
+      expect(v.ok && v.valor.factura?.periodo).toBeNull();
+    }
+    const sin = entradaDeRegistrarCompra(pedido({ factura }));
+    expect(sin.ok && sin.valor.factura?.periodo).toBeNull();
+    expect(con(202612).ok).toBe(false);
+    expect(con({}).ok).toBe(false);
   });
 
   it("una línea sin alícuota (comprobante B o C) llega con alícuota nula; el CUIT y la condición de la primera factura llegan tal cual", () => {

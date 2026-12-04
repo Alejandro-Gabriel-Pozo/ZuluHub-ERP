@@ -29,6 +29,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const FACTURA = "5d5d5d5d-1111-4222-8333-444444444444";
 const NOTA = "6e6e6e6e-1111-4222-8333-444444444444";
 const textos = textosDeNotas();
+const AVISO_DEL_PERIODO =
+  "El comprobante es de un mes anterior. Entra en el período indicado arriba; podés cambiarlo.";
 const GENERICO = {
   codigo: "COMPRAS_ACCION_NO_PERMITIDA",
   clave: "compras.error.sin_permiso",
@@ -210,6 +212,7 @@ const formulario = (
   extra: Partial<Parameters<typeof FormularioDeCargarNota>[0]> = {},
 ) => (
   <FormularioDeCargarNota
+    hoy="2026-10-11"
     clase="credito"
     facturaId={FACTURA}
     textos={textos}
@@ -297,9 +300,38 @@ describe("«Cargar una nota del proveedor»", () => {
       puntoDeVenta: "3",
       numero: "77",
       fecha: "2026-11-27",
+      periodo: null,
       importes: [{ alicuota: "21", neto: "100000.00" }],
       totalSegunNota: "121000.00",
     });
+  });
+
+  it("período (PERIODO-1): una fecha de un mes anterior precarga el mes actual con el aviso; del mes actual lo deja vacío y sin aviso; lo tocado a mano no se pisa; sale solo el mes", async () => {
+    const servidor = servidorFalso();
+    await render(formulario(servidor));
+    const periodo = () => (page.getByLabelText("Período").element() as HTMLInputElement).value;
+    const aviso = page.getByText(AVISO_DEL_PERIODO, { exact: true });
+    await expect.element(aviso).not.toBeInTheDocument();
+    await userEvent.fill(page.getByLabelText("Fecha"), "2026-08-20");
+    await vi.waitFor(() => expect(periodo()).toBe("2026-10-01"));
+    await expect.element(aviso).toBeVisible();
+    await userEvent.fill(page.getByLabelText("Fecha"), "2026-10-03");
+    await vi.waitFor(() => expect(periodo()).toBe(""));
+    await expect.element(aviso).not.toBeInTheDocument();
+    await userEvent.fill(page.getByLabelText("Fecha"), "2026-08-20");
+    await vi.waitFor(() => expect(periodo()).toBe("2026-10-01"));
+    await userEvent.fill(page.getByLabelText("Período"), "2026-09-01");
+    await userEvent.fill(page.getByLabelText("Fecha"), "2026-07-02");
+    await expect.element(aviso).toBeVisible();
+    expect(periodo()).toBe("2026-09-01");
+    await userEvent.selectOptions(page.getByLabelText("Tipo"), "NOTA_CREDITO_A");
+    await userEvent.fill(page.getByLabelText("Punto de venta"), "3");
+    await userEvent.fill(page.getByLabelText("Número"), "77");
+    await userEvent.fill(page.getByLabelText("Neto"), "100000,00");
+    await userEvent.fill(page.getByLabelText("Total de la nota"), "121000,00");
+    tocar(boton("Guardar"));
+    await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
+    expect((servidor.pedidos[0] as { nota: { periodo: unknown } }).nota.periodo).toBe("2026-09");
   });
 
   it("un doble toque (tres, en el mismo instante) es UNA nota, y al terminar abre «Notas de la factura»", async () => {

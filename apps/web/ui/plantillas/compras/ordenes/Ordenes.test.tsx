@@ -451,6 +451,7 @@ describe("Recibir contra una orden", () => {
   ) {
     return (
       <PantallaDeNuevaCompra
+        hoy="2026-10-11"
         modo="RECEPCION"
         textos={textosDeNuevaCompra()}
         buscarProductos={() => Promise.resolve({ ok: true, dato: { productos: [] } })}

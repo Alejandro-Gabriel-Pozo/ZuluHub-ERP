@@ -43,6 +43,17 @@ describe("entradaDeRegistrarNota", () => {
     });
   });
 
+  it("el período (PERIODO-1) pasa tal cual como texto «AAAA-MM»; ausente o null no es obligatorio; lo que no es un texto se rechaza", () => {
+    const con = entradaDeRegistrarNota(registrar({}, { periodo: "2026-12" }));
+    expect(con.ok && con.valor.nota.periodo).toBe("2026-12");
+    const nulo = entradaDeRegistrarNota(registrar({}, { periodo: null }));
+    expect(nulo.ok && nulo.valor.nota.periodo).toBeNull();
+    const sin = entradaDeRegistrarNota(registrar());
+    expect(sin.ok && sin.valor.nota.periodo).toBeUndefined();
+    expect(entradaDeRegistrarNota(registrar({}, { periodo: 202612 })).ok).toBe(false);
+    expect(entradaDeRegistrarNota(registrar({}, { periodo: {} })).ok).toBe(false);
+  });
+
   it("acepta los seis tipos de nota y rechaza una factura, un tipo inventado y un tipo que no es texto", () => {
     for (const tipo of [
       "NOTA_CREDITO_A",

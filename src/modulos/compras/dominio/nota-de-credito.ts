@@ -8,6 +8,7 @@ import {
 } from "./comprobante";
 import { esFechaCivil } from "./factura";
 import { huellaDeComando } from "./huella";
+import { leerPeriodo } from "./periodo";
 
 /**
  * La nota del proveedor (N4, E9 §3.8; decisión del dueño 16/11/2026). La de crédito corrige UNA factura, SIN líneas: no se concilia y no toca stock; la de débito (NOTAS-1) suma a lo que se debe, con una factura vinculada o
@@ -30,6 +31,8 @@ export type NotaPedida = Readonly<{
   fecha: string;
   importes: readonly ImporteDeNota[];
   totalSegunNota: string;
+  /** El mes de IVA elegido (`AAAA-MM-01`); ausente = el mes de la fecha de la nota. Solo lo trae lo que informó la persona. */
+  periodo?: string;
 }>;
 
 export type ErrorDeNota =
@@ -40,7 +43,8 @@ export type ErrorDeNota =
   | "MONEDA_NO_SOPORTADA"
   | "LINEAS_REQUERIDAS"
   | "RENGLONES_INVALIDOS"
-  | "TOTAL_INVALIDO";
+  | "TOTAL_INVALIDO"
+  | "PERIODO_INVALIDO";
 
 const comoRegistro = (valor: unknown): Record<string, unknown> =>
   // Stryker disable next-line ConditionalExpression: un texto o un número como «registro» no tiene ninguno de los campos y cae en la misma validación de abajo
@@ -85,6 +89,8 @@ export function leerNota(valor: unknown, clase: ClaseDeNota): Resultado<NotaPedi
     importes.push({ alicuota, neto: i["neto"] });
   }
   if (typeof n["totalSegunNota"] !== "string") return err("TOTAL_INVALIDO");
+  const periodo = leerPeriodo(n["periodo"]);
+  if (periodo === undefined) return err("PERIODO_INVALIDO");
   return ok({
     tipo: tipo as TipoDeComprobanteDeProveedor,
     puntoDeVenta: n["puntoDeVenta"] as number,
@@ -92,6 +98,7 @@ export function leerNota(valor: unknown, clase: ClaseDeNota): Resultado<NotaPedi
     fecha: n["fecha"],
     importes,
     totalSegunNota: n["totalSegunNota"],
+    ...(periodo === null ? {} : { periodo }),
   });
 }
 
@@ -117,6 +124,8 @@ export function huellaDeLaNota(
       nota.numero,
       nota.fecha,
       nota.totalSegunNota,
+      // El período entra SOLO si la persona lo informó: las claves ya usadas siguen dando la misma huella.
+      ...(nota.periodo === undefined ? [] : [nota.periodo]),
     ],
     nota.importes.map((i) => [i.alicuota, i.neto]),
   );

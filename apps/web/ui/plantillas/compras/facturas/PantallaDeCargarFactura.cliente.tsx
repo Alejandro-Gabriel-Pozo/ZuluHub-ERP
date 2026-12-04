@@ -36,6 +36,8 @@ import estilos from "../nueva/NuevaCompra.module.css";
 export type PropsDePantallaDeCargarFactura = Readonly<{
   /** Los textos del formulario de la factura (los mismos de «Nueva compra»: la factura es el mismo bloque). */
   textos: TextosDeNuevaCompra;
+  /** El día de hoy en Argentina (`AAAA-MM-DD`, lo calcula el servidor): con él se precarga el período cuando la fecha de la factura es de un mes anterior. */
+  hoy: string;
   /** El texto del botón («Cargar factura»). */
   textoDelBoton: string;
   buscarProductos: (texto: string) => Promise<Respuesta<ProductosParaElegir>>;
@@ -62,6 +64,7 @@ const SIN_COTIZADOS: ReadonlyMap<string, RenglonCotizado> = new Map();
  */
 export function PantallaDeCargarFactura({
   textos,
+  hoy,
   textoDelBoton,
   buscarProductos,
   buscarProveedores,
@@ -187,6 +190,7 @@ export function PantallaDeCargarFactura({
         cuentas={cuentas.dato}
         pideCuit={pideCuit}
         textos={textos}
+        hoy={hoy}
         deshabilitado={!editable}
       />
       {renglones.map((r) => (

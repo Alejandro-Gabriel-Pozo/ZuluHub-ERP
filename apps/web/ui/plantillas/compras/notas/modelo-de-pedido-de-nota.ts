@@ -1,3 +1,4 @@
+import { periodoParaElServidor } from "../modelo-de-periodo";
 import { ALICUOTAS_PARA_ELEGIR } from "../nueva/modelo-de-factura";
 
 /**
@@ -17,6 +18,9 @@ export type NotaEscrita = Readonly<{
   puntoDeVenta: string;
   numero: string;
   fecha: string;
+  /** El mes de IVA (una fecha `AAAA-MM-01`, o vacío = el mes de la fecha) y si la persona lo tocó a mano (`PeriodoEscrito`). */
+  periodo: string;
+  periodoTocado: boolean;
   importes: readonly ImporteEscrito[];
   totalSegunNota: string;
 }>;
@@ -28,6 +32,8 @@ export const NOTA_VACIA: NotaEscrita = {
   puntoDeVenta: "",
   numero: "",
   fecha: "",
+  periodo: "",
+  periodoTocado: false,
   importes: [IMPORTE_INICIAL],
   totalSegunNota: "",
 };
@@ -40,6 +46,8 @@ export type PedidoDeNota = Readonly<{
     puntoDeVenta: string;
     numero: string;
     fecha: string;
+    /** `AAAA-MM`, o `null` (= el mes de la fecha de la nota). */
+    periodo: string | null;
     importes: readonly Readonly<{ alicuota: string | null; neto: string }>[];
     totalSegunNota: string;
   }>;
@@ -66,6 +74,7 @@ export function armarElPedidoDeNota(facturaId: string, nota: NotaEscrita): Pedid
       puntoDeVenta: nota.puntoDeVenta,
       numero: nota.numero,
       fecha: nota.fecha,
+      periodo: periodoParaElServidor(nota.periodo),
       importes: nota.importes.map((i) => ({
         alicuota: discriminaIvaLaNota(nota.tipo) ? i.alicuota : null,
         neto: i.neto,

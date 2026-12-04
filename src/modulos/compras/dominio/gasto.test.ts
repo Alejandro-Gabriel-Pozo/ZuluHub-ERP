@@ -6,10 +6,10 @@ import {
   conceptosDelComprobante,
   huellaDelGasto,
   leerGasto,
-  periodoDeLaFecha,
   periodoDelGasto,
   repartoDelCargoDelGasto,
 } from "./gasto";
+import { periodoDeLaFecha } from "./periodo";
 
 const A = "00000000-0000-4000-8000-00000000000a";
 const B = "00000000-0000-4000-8000-00000000000b";

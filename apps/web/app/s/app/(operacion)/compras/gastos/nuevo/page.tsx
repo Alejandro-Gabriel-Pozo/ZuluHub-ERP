@@ -1,4 +1,5 @@
 import { pantallaDeOperacion } from "../../../../../../../pantallas/operacion";
+import { hoyEnArgentina } from "../../../../../../../pantallas/entrada-del-listado";
 import { cargarLoDeNuevoGasto } from "../../../../../../../servidor/gastos";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
 import { PantallaDeNuevoGasto } from "../../../../../../../ui/plantillas/compras/gastos/PantallaDeNuevoGasto.cliente";
@@ -16,6 +17,7 @@ export default async function PaginaDeNuevoGasto() {
     if (!previo.ok) return <ErrorDelDetalle error={previo.error} />;
     return (
       <PantallaDeNuevoGasto
+        hoy={hoyEnArgentina(new Date())}
         textos={textosDeNuevaCompra()}
         deGastos={textosDeGastos()}
         rubros={previo.dato.rubros}

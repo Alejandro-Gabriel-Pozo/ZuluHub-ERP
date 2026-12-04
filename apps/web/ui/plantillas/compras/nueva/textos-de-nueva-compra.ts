@@ -50,6 +50,8 @@ export type TextosDeNuevaCompra = Readonly<{
   tipo: string;
   fechaDeLaFactura: string;
   vencimientoDePago: string;
+  periodo: string;
+  avisoPeriodoTardio: string;
   cantidadFacturada: string;
   precioNeto: string;
   iva: string;
@@ -105,6 +107,8 @@ export function textosDeNuevaCompra(): TextosDeNuevaCompra {
     tipo: texto({}, "compras.factura.tipo"),
     fechaDeLaFactura: texto({}, "compras.factura.fecha_de_la_factura"),
     vencimientoDePago: texto({}, "compras.factura.vencimiento_de_pago"),
+    periodo: texto({}, "compras.factura.periodo"),
+    avisoPeriodoTardio: texto({}, "compras.factura.aviso_periodo_tardio"),
     cantidadFacturada: texto({}, "compras.factura.cantidad_facturada"),
     precioNeto: texto({}, "compras.factura.precio_neto"),
     iva: texto({}, "compras.factura.iva"),

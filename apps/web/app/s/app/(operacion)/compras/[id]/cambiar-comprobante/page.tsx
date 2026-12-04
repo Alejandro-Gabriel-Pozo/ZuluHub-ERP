@@ -1,5 +1,6 @@
 import { errorDeCodigo } from "../../../../../../../../../src/capacidades/experiencia/respuesta";
 import { pantallaDeOperacion } from "../../../../../../../pantallas/operacion";
+import { hoyEnArgentina } from "../../../../../../../pantallas/entrada-del-listado";
 import { cargarLaFichaDeCompra } from "../../../../../../../servidor/compras";
 import {
   accionesDelReemplazo,
@@ -43,6 +44,7 @@ export default async function PaginaDeCambiarElComprobante({
     return (
       <PantallaDeReemplazo pasos={pasos} textos={textos}>
         <FormularioDeReemplazar
+          hoy={hoyEnArgentina(new Date())}
           textos={textos}
           que={{
             tipo: "COMPRA",

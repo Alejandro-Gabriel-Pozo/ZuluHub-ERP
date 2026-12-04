@@ -49,6 +49,12 @@ const DE_LA_MAQUETA: FuenteDeTexto = {
   donde:
     "Pedernal-docs 11-especificaciones/briefs/maquetas/servicios-y-bienes-de-uso.html (pantallas 9 y 10) y briefs/notas-servicios-activos/PR-NOTAS-1-notas-de-credito-y-debito-con-pagos.md; decisiones-del-dueno-2026-11.md filas 173 y 174",
 };
+const DEL_PERIODO: FuenteDeTexto = {
+  decidio:
+    "el dueño aprobó el 04/12/2026 «Período» y el aviso de la fecha de un mes anterior (el aviso con la redacción corregida por él); lo asentó el orquestador en DEC-COM-051",
+  donde:
+    "Pedernal-docs brief PR-PERIODO-1-periodo-de-la-compra-y-factura.md §6 (inventario de textos); arquitectura/decisiones/registro/DEC-COM-051.json",
+};
 const DE_LA_LISTA: FuenteDeTexto = {
   decidio:
     "el dueño aprobó «Notas de crédito» y «Factura que corrige» en la maqueta de compras del 09/11/2026 y la lista de notas (proveedor, tipo y número, fecha, factura que corrige, importe, «Anulada» con motivo) con su ajuste COM-4 (DDD:285); «Sin notas» y «Página siguiente» ya existían y se reusan, sin texto nuevo",
@@ -159,6 +165,17 @@ export const FICHA_DE_NOTAS_DE_COMPRAS = {
     "compras.notas.cargar_titulo": {
       usos: [`${USO}textos-de-notas.ts`, "título de «Cargar una nota del proveedor»"],
       fuente: DE_LA_MAQUETA,
+    },
+    "compras.factura.periodo": {
+      usos: [`${USO}textos-de-notas.ts`, "rótulo del período (mes de IVA) de la nota; opcional"],
+      fuente: DEL_PERIODO,
+    },
+    "compras.factura.aviso_periodo_tardio": {
+      usos: [
+        `${USO}textos-de-notas.ts`,
+        "aviso debajo del período cuando la fecha de la nota es de un mes anterior; no bloquea",
+      ],
+      fuente: DEL_PERIODO,
     },
     "compras.notas.total_de_la_factura": {
       usos: ["rótulo del total de la factura en «Notas de la factura»"],

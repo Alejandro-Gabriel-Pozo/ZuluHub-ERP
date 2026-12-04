@@ -10,6 +10,11 @@ import { Selector } from "../../../componentes/Selector";
 import { formatearImporte } from "../../../patrones/formato-fiscal";
 import { Texto } from "../../../primitivas/Texto";
 import {
+  conElPeriodoElegido,
+  conLaFechaDelComprobante,
+  hayAvisoDePeriodoTardio,
+} from "../modelo-de-periodo";
+import {
   ALICUOTAS_PARA_ELEGIR,
   TIPOS_DE_FACTURA,
   discriminaIva,
@@ -40,6 +45,8 @@ export type PropsDeBloqueDeGasto = Readonly<{
   pideCuit: boolean;
   textos: TextosDeNuevaCompra;
   deGastos: TextosDeGastos;
+  /** El día de hoy en Argentina (`AAAA-MM-DD`, lo calcula el servidor): con él se precarga el período cuando la fecha de la factura es de un mes anterior. */
+  hoy: string;
   deshabilitado: boolean;
 }>;
 
@@ -57,6 +64,7 @@ export function BloqueDeGasto({
   pideCuit,
   textos,
   deGastos,
+  hoy,
   deshabilitado,
 }: PropsDeBloqueDeGasto) {
   const cambiar = (cambios: Partial<GastoEscrito>) => {
@@ -111,7 +119,7 @@ export function BloqueDeGasto({
           tipo="date"
           valor={gasto.fecha}
           alCambiar={(fecha) => {
-            cambiar({ fecha });
+            alCambiar(conLaFechaDelComprobante(gasto, fecha, hoy));
           }}
         />
         <Campo
@@ -129,9 +137,12 @@ export function BloqueDeGasto({
           tipo="date"
           valor={gasto.periodo}
           alCambiar={(periodo) => {
-            cambiar({ periodo });
+            alCambiar(conElPeriodoElegido(gasto, periodo));
           }}
         />
+        {hayAvisoDePeriodoTardio(gasto.fecha, hoy) ? (
+          <Texto>{textos.avisoPeriodoTardio}</Texto>
+        ) : null}
         {pideCuit ? (
           <CampoDeDocumento
             dato="cuit-de-proveedor-nuevo"

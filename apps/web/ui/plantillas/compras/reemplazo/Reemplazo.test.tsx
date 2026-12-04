@@ -84,6 +84,9 @@ describe("PantallaDeReemplazo: qué hay que deshacer antes", () => {
   });
 });
 
+const AVISO_DEL_PERIODO =
+  "El comprobante es de un mes anterior. Entra en el período indicado arriba; podés cambiarlo.";
+
 describe("FormularioDeReemplazar", () => {
   function servidorFalso(
     respuesta: () => Promise<Respuesta<{ comprobanteId: string; yaExistia: boolean }>> = () =>
@@ -133,6 +136,7 @@ describe("FormularioDeReemplazar", () => {
     extra: Partial<Parameters<typeof FormularioDeReemplazar>[0]> = {},
   ) => (
     <FormularioDeReemplazar
+      hoy="2026-10-11"
       textos={textos}
       que={DE_FACTURA}
       importeOriginal="2420.00"
@@ -181,6 +185,26 @@ describe("FormularioDeReemplazar", () => {
     await expect.element(boton("Reemplazar")).toBeDisabled();
     await userEvent.fill(motivo, "La anuló el proveedor");
     await expect.element(boton("Reemplazar")).toBeEnabled();
+  });
+
+  it("período (PERIODO-1): una fecha de un mes anterior precarga el mes actual con el aviso; lo tocado a mano no se pisa; sale solo el mes (y sin tocar, null)", async () => {
+    const servidor = servidorFalso();
+    await render(formulario(servidor));
+    await escribirLaFactura();
+    const periodo = () => (page.getByLabelText("Período").element() as HTMLInputElement).value;
+    const aviso = page.getByText(AVISO_DEL_PERIODO, { exact: true });
+    expect(periodo()).toBe("");
+    await expect.element(aviso).not.toBeInTheDocument();
+    await userEvent.fill(page.getByLabelText("Fecha de la factura"), "2026-08-20");
+    await vi.waitFor(() => expect(periodo()).toBe("2026-10-01"));
+    await expect.element(aviso).toBeVisible();
+    await userEvent.fill(page.getByLabelText("Período"), "2026-09-01");
+    await userEvent.fill(page.getByLabelText("Fecha de la factura"), "2026-07-02");
+    expect(periodo()).toBe("2026-09-01");
+    tocar(boton("Reemplazar"));
+    await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
+    const pedido = servidor.pedidos[0] as { factura: Record<string, unknown> };
+    expect(pedido.factura).toMatchObject({ fecha: "2026-07-02", periodo: "2026-09" });
   });
 
   it("el pedido lleva solo lo declarado (la factura que se reemplaza, el motivo, la factura nueva con el producto de cada línea) con la clave del intento; sin proveedor ni sucursal", async () => {

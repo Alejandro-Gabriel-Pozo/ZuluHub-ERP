@@ -1,5 +1,6 @@
 import { errorDeCodigo } from "../../../../../../../../../../src/capacidades/experiencia/respuesta";
 import { pantallaDeOperacion } from "../../../../../../../../pantallas/operacion";
+import { hoyEnArgentina } from "../../../../../../../../pantallas/entrada-del-listado";
 import { cargarLaFichaDeFactura } from "../../../../../../../../servidor/facturas";
 import {
   accionesDelReemplazo,
@@ -39,6 +40,7 @@ export default async function PaginaDeReemplazarUnaFactura({
     return (
       <PantallaDeReemplazo pasos={pasos} textos={textos}>
         <FormularioDeReemplazar
+          hoy={hoyEnArgentina(new Date())}
           textos={textos}
           que={{ tipo: "FACTURA", comprobanteId: id }}
           importeOriginal={ficha.dato.totalSegunFactura}

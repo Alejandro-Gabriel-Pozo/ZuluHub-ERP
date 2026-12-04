@@ -370,3 +370,14 @@ export const sinLosYaAgregados = <T extends Readonly<{ productoId: string }>>(
   productos: readonly T[],
   renglones: readonly RenglonEscrito[],
 ): readonly T[] => productos.filter((p) => !renglones.some((r) => r.productoId === p.productoId));
+
+/** Las opciones del buscador de productos: los que quedan para elegir, cada uno con su unidad base como detalle. */
+export const opcionesDeLosProductos = (
+  productos: readonly Readonly<{ productoId: string; nombre: string; unidadBase: string }>[],
+  renglones: readonly RenglonEscrito[],
+) =>
+  sinLosYaAgregados(productos, renglones).map((p) => ({
+    valor: p.productoId,
+    etiqueta: p.nombre,
+    detalle: nombreDeUnidad(p.unidadBase),
+  }));

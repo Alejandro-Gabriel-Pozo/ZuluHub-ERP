@@ -113,6 +113,7 @@ const pantalla = (
   extra: Partial<PropsDePantallaDeNuevaCompra> = {},
 ) => (
   <PantallaDeNuevaCompra
+    hoy="2026-10-11"
     textos={textosDeNuevaCompra()}
     {...servidor.props}
     puedeAgregarProveedor={false}
@@ -393,6 +394,9 @@ describe("Nueva compra: el envío", () => {
   });
 });
 
+const AVISO_DEL_PERIODO =
+  "El comprobante es de un mes anterior. Entra en el período indicado arriba; podés cambiarlo.";
+
 describe("Nueva compra «Con factura» (Compras PR 7)", () => {
   /** La cuenta de la factura que haría el servidor: se anota lo que recibe y se contesta algo fijo (la pantalla nunca suma). */
   function conFactura(servidor: ReturnType<typeof servidorFalso>, tieneCuit = true) {
@@ -505,12 +509,41 @@ describe("Nueva compra «Con factura» (Compras PR 7)", () => {
       numero: "1187",
       fecha: "2026-11-20",
       vencimientoDePago: null,
+      periodo: null,
       percepciones: null,
       totalSegunFactura: "26000.00",
       cuitDelProveedor: null,
       lineas: [{ renglon: 1, cantidadFacturada: "2", precioNeto: "11000.00", alicuota: "21" }],
     });
     expect(Object.keys(pedido.factura).sort()).not.toContain("pago");
+  });
+
+  it("período (PERIODO-1): una fecha de un mes anterior precarga el mes actual con el aviso; del mes actual lo deja vacío y sin aviso; lo tocado a mano no se pisa; sale solo el mes", async () => {
+    const servidor = servidorFalso();
+    const { pantalla: p } = conFactura(servidor);
+    await render(p);
+    await cargarLaCompra("2", "11000");
+    await llenarElComprobante();
+    const periodo = () => (page.getByLabelText("Período").element() as HTMLInputElement).value;
+    const aviso = page.getByText(AVISO_DEL_PERIODO, { exact: true });
+    // 2026-11-20 es de un mes POSTERIOR al «hoy» de la prueba (2026-10-11): vacío y sin aviso
+    expect(periodo()).toBe("");
+    await expect.element(aviso).not.toBeInTheDocument();
+    await userEvent.fill(page.getByLabelText("Fecha de la factura"), "2026-08-20");
+    await vi.waitFor(() => expect(periodo()).toBe("2026-10-01"));
+    await expect.element(aviso).toBeVisible();
+    await userEvent.fill(page.getByLabelText("Fecha de la factura"), "2026-10-02");
+    await vi.waitFor(() => expect(periodo()).toBe(""));
+    await expect.element(aviso).not.toBeInTheDocument();
+    await userEvent.fill(page.getByLabelText("Fecha de la factura"), "2026-08-20");
+    await userEvent.fill(page.getByLabelText("Período"), "2026-09-01");
+    await userEvent.fill(page.getByLabelText("Fecha de la factura"), "2026-07-02");
+    expect(periodo()).toBe("2026-09-01");
+    await userEvent.type(page.getByLabelText("Total según la factura"), "26000");
+    tocar(boton("Comprar y recibir"));
+    await vi.waitFor(() => expect(servidor.pedidos.length).toBe(1));
+    const pedido = servidor.pedidos[0] as { factura: Record<string, unknown> };
+    expect(pedido.factura).toMatchObject({ fecha: "2026-07-02", periodo: "2026-09" });
   });
 
   it("la primera factura de un proveedor sin CUIT lo pide y no deja guardar sin él; con CUIT no lo pide", async () => {

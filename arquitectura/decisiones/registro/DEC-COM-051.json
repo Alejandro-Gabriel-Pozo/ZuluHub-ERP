@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-051",
+  "fecha": "2026-12-04",
+  "quien": "dueño",
+  "tipo": "DATOS",
+  "estado": "CONFIRMADA",
+  "decision": "Si la fecha del comprobante es de un mes anterior al actual (Argentina), «Período» viene precargado con el mes actual, con un aviso que no bloquea y se puede cambiar.",
+  "que_cambia": "En qué mes de IVA entra una factura tardía: el de la carga. Vale para compra, factura, notas y «Nuevo gasto»; los gastos ya cargados no se tocan. Textos: «Período» y el aviso. Revertir: quitar precarga, campo y textos.",
+  "donde": "Decisión del dueño del 04/12/2026 (opción A con un ajuste; textos aprobados por él, el aviso con la redacción corregida); brief PR-PERIODO-1 del repositorio de documentos"
+}

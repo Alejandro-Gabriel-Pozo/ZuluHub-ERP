@@ -64,6 +64,9 @@ const LISTA: ListaDeGastosParaLaPantalla = {
   siguiente: `2026-11-01|${ID_OTRO}`,
 };
 
+const AVISO_DEL_PERIODO =
+  "El comprobante es de un mes anterior. Entra en el período indicado arriba; podés cambiarlo.";
+
 describe("Lista de gastos", () => {
   it("cada fila es un enlace a su ficha con el estado, el rubro, el período, la fecha y el total; sin datos legibles dice «—»; hay «Nuevo gasto» y página siguiente", async () => {
     await render(<PantallaDeListaDeGastos lista={LISTA} textos={textos} puedeRegistrar />);
@@ -438,6 +441,7 @@ describe("Nuevo gasto", () => {
     extra: Partial<Parameters<typeof PantallaDeNuevoGasto>[0]> = {},
   ) => (
     <PantallaDeNuevoGasto
+      hoy="2026-10-11"
       textos={textosDeNuevaCompra()}
       deGastos={textos}
       rubros={[
@@ -513,6 +517,31 @@ describe("Nuevo gasto", () => {
       tipo: "FACTURA_A",
       lineas: [{ cantidadFacturada: "1", precioNeto: "10000.00", alicuota: "21" }],
     });
+  });
+
+  it("período (PERIODO-1): una fecha de un mes anterior precarga el mes actual con el aviso; la del mes actual lo deja vacío y sin aviso; lo tocado a mano no se pisa; sale solo el mes", async () => {
+    const servidor = servidorFalso();
+    await render(pantalla(servidor));
+    await cargarElGasto();
+    const periodo = () => (page.getByLabelText("Período").element() as HTMLInputElement).value;
+    const aviso = page.getByText(AVISO_DEL_PERIODO, { exact: true });
+    expect(periodo()).toBe("");
+    await expect.element(aviso).not.toBeInTheDocument();
+    await userEvent.fill(page.getByLabelText("Fecha de la factura"), "2026-08-20");
+    await vi.waitFor(() => expect(periodo()).toBe("2026-10-01"));
+    await expect.element(aviso).toBeVisible();
+    await userEvent.fill(page.getByLabelText("Fecha de la factura"), "2026-10-02");
+    await vi.waitFor(() => expect(periodo()).toBe(""));
+    await expect.element(aviso).not.toBeInTheDocument();
+    await userEvent.fill(page.getByLabelText("Fecha de la factura"), "2026-08-20");
+    await vi.waitFor(() => expect(periodo()).toBe("2026-10-01"));
+    await userEvent.fill(page.getByLabelText("Período"), "2026-09-01");
+    await userEvent.fill(page.getByLabelText("Fecha de la factura"), "2026-07-02");
+    expect(periodo()).toBe("2026-09-01");
+    tocar(boton("Guardar"));
+    await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
+    const pedido = servidor.pedidos[0] as { gasto: Record<string, unknown> };
+    expect(pedido.gasto).toMatchObject({ fecha: "2026-07-02", periodo: "2026-09" });
   });
 
   it("«Agregar rubro» suma otro renglón y «Quitar» lo saca; con un solo renglón no hay «Quitar»", async () => {

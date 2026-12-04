@@ -15,6 +15,8 @@ const completa = (cambios: Partial<NotaEscrita> = {}): NotaEscrita => ({
   puntoDeVenta: "3",
   numero: "77",
   fecha: "2026-11-27",
+  periodo: "",
+  periodoTocado: false,
   importes: [{ id: 1, alicuota: "21", neto: "100000.00" }],
   totalSegunNota: "121000.00",
   ...cambios,
@@ -27,6 +29,8 @@ describe("el pedido de «Cargar una nota del proveedor»", () => {
       puntoDeVenta: "",
       numero: "",
       fecha: "",
+      periodo: "",
+      periodoTocado: false,
       importes: [{ id: 1, alicuota: "21", neto: "" }],
       totalSegunNota: "",
     });
@@ -46,10 +50,22 @@ describe("el pedido de «Cargar una nota del proveedor»", () => {
         puntoDeVenta: "3",
         numero: "77",
         fecha: "2026-11-27",
+        periodo: null,
         importes: [{ alicuota: "21", neto: "100000.00" }],
         totalSegunNota: "121000.00",
       },
     });
+  });
+
+  it("el período sale como el mes (AAAA-MM) que eligió la persona o la pantalla precargó; vacío es null (el mes de la fecha); no es obligatorio", () => {
+    expect(armarElPedidoDeNota(FACTURA, completa({ periodo: "2026-12-01" }))?.nota.periodo).toBe(
+      "2026-12",
+    );
+    expect(armarElPedidoDeNota(FACTURA, completa({ periodo: "2026-09-17" }))?.nota.periodo).toBe(
+      "2026-09",
+    );
+    expect(armarElPedidoDeNota(FACTURA, completa({ periodo: "" }))?.nota.periodo).toBeNull();
+    expect(armarElPedidoDeNota(FACTURA, completa({ periodoTocado: true }))).not.toBeNull();
   });
 
   it("solo una nota A discrimina IVA: una B o C sale SIN alícuota (null) aunque la fila tenga una, y no la exige", () => {

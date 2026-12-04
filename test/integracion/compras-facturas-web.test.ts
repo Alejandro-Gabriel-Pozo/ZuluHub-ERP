@@ -230,6 +230,34 @@ describe.skipIf(base === null)("composición web: Facturas y conciliación", () 
     expect(await facturas(m)).toBe(0);
   });
 
+  it("PERIODO-1: el período que manda el navegador llega a la base como el primer día del mes (frontera, caso de uso y base); uno fuera de la ventana es el genérico y no deja nada; repetir el envío devuelve lo hecho", async () => {
+    const { x, m } = await mundo();
+    const base = pedidoDeFactura(m, 1000);
+    const conPeriodo = (periodo: unknown) => ({
+      ...base,
+      factura: { ...base.factura, fecha: "2026-08-20", periodo },
+    });
+    // el «hoy» de las pruebas es el 11/10/2026: el 2026-10 es el mes actual y el 2026-11 todavía no empezó; el 2026-07 es anterior al mes de la fecha
+    esGenerico(await registrarLaFactura(f, x.operador, conPeriodo("2026-11")));
+    esGenerico(await registrarLaFactura(f, x.operador, conPeriodo("2026-07")));
+    esGenerico(await registrarLaFactura(f, x.operador, conPeriodo("octubre")));
+    expect(await facturas(m)).toBe(0);
+    const hecha = dato(await registrarLaFactura(f, x.operador, conPeriodo("2026-10")));
+    expect(
+      (
+        await c.filas<{ periodo: string | null }>(
+          "select periodo::text as periodo from comprobante_de_proveedor where id = $1",
+          [hecha.comprobanteId],
+        )
+      )[0]?.periodo,
+    ).toBe("2026-10-01");
+    expect(dato(await registrarLaFactura(f, x.operador, conPeriodo("2026-10")))).toMatchObject({
+      comprobanteId: hecha.comprobanteId,
+      yaExistia: true,
+    });
+    expect(await facturas(m)).toBe(1);
+  });
+
   it("el recorrido: falta recibir → falta conciliar → conciliada en parte → todo coincide, con lo recibido por sucursal en cada paso", async () => {
     const { x, m } = await mundo();
     const factura = await cargar(x, m, 2000);

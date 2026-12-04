@@ -44,6 +44,8 @@ const formaDeNota = z.strictObject({
   puntoDeVenta: entero,
   numero: entero,
   fecha: texto,
+  /** El mes de IVA (`AAAA-MM`, opcional; PERIODO-1): lo lee y lo valida el dominio (`leerPeriodo` y `validarElPeriodoDelComprobante`). */
+  periodo: texto.nullish(),
   importes: z.array(formaDeImporte).min(1).max(20),
   totalSegunNota: decimal,
 });
@@ -62,6 +64,7 @@ export type EntradaWebDeRegistrarNota = Readonly<{
     puntoDeVenta: number;
     numero: number;
     fecha: string;
+    periodo?: string | null | undefined;
     importes: readonly Readonly<{ alicuota: string | null; neto: string }>[];
     totalSegunNota: string;
   }>;

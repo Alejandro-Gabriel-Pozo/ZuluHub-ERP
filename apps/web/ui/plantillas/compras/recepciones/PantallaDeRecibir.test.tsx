@@ -72,6 +72,7 @@ const pantalla = (
   extra: Partial<PropsDePantallaDeNuevaCompra> = {},
 ) => (
   <PantallaDeNuevaCompra
+    hoy="2026-10-11"
     modo="RECEPCION"
     textos={textosDeNuevaCompra()}
     {...servidor.props}

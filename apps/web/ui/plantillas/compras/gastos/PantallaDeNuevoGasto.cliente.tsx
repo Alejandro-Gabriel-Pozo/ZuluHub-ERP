@@ -33,6 +33,8 @@ export type PropsDePantallaDeNuevoGasto = Readonly<{
   /** Los textos de la factura (los mismos de «Nueva compra»: el comprobante es el mismo bloque). */
   textos: TextosDeNuevaCompra;
   deGastos: TextosDeGastos;
+  /** El día de hoy en Argentina (`AAAA-MM-DD`, lo calcula el servidor): con él se precarga el período cuando la fecha de la factura es de un mes anterior. */
+  hoy: string;
   /** Los rubros ACTIVOS de la empresa (`gastos.registrar`) y las sucursales que se pueden elegir para repartir. */
   rubros: readonly RubroParaElegir[];
   sucursales: readonly SucursalParaElegir[];
@@ -63,6 +65,7 @@ export type PropsDePantallaDeNuevoGasto = Readonly<{
 export function PantallaDeNuevoGasto({
   textos,
   deGastos,
+  hoy,
   rubros,
   sucursales,
   buscarProveedores,
@@ -176,6 +179,7 @@ export function PantallaDeNuevoGasto({
         pideCuit={pideCuit}
         textos={textos}
         deGastos={deGastos}
+        hoy={hoy}
         deshabilitado={!editable}
       />
 

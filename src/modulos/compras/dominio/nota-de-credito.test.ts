@@ -125,6 +125,40 @@ describe("leerNotaDeCredito", () => {
   });
 });
 
+describe("período de la nota", () => {
+  it("sin período no trae la clave; con AAAA-MM trae el primer día del mes; uno mal formado es PERIODO_INVALIDO", () => {
+    const sin = leerNotaDeCredito(nota());
+    expect(sin.ok && "periodo" in sin.valor).toBe(false);
+    expect(leerNotaDeCredito(nota({ periodo: "2026-12" }))).toMatchObject({
+      ok: true,
+      valor: { periodo: "2026-12-01" },
+    });
+    expect(leerNotaDeDebito(nota({ tipo: "NOTA_DEBITO_A", periodo: "2026-12" }))).toMatchObject({
+      ok: true,
+      valor: { periodo: "2026-12-01" },
+    });
+    for (const malo of ["2026-13", "2026-12-01", 5]) {
+      expect(leerNotaDeCredito(nota({ periodo: malo }))).toEqual({
+        ok: false,
+        error: "PERIODO_INVALIDO",
+      });
+    }
+  });
+
+  it("el período entra a la huella solo si se informó, y otro período es otro pedido", () => {
+    const leer = (extra: Record<string, unknown> = {}) => {
+      const r = leerNotaDeCredito(nota(extra));
+      if (!r.ok) throw new Error("nota de prueba inválida");
+      return r.valor;
+    };
+    const sin = huellaDeLaNotaDeCredito(PROVEEDOR, FACTURA, leer());
+    const dic = huellaDeLaNotaDeCredito(PROVEEDOR, FACTURA, leer({ periodo: "2026-12" }));
+    const nov = huellaDeLaNotaDeCredito(PROVEEDOR, FACTURA, leer({ periodo: "2026-11" }));
+    expect(new Set([sin, dic, nov]).size).toBe(3);
+    expect(huellaDeLaNotaDeCredito(PROVEEDOR, FACTURA, leer({ periodo: "2026-12" }))).toBe(dic);
+  });
+});
+
 describe("huellaDeLaNotaDeCredito", () => {
   const leida = (extra: Record<string, unknown> = {}) => {
     const r = leerNotaDeCredito(nota(extra));
