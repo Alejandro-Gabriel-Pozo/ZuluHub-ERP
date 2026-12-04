@@ -97,32 +97,68 @@ describe.skipIf(base === null)("compras: los casos de uso con un comprobante GAS
     expect(await nivelDe(m.gasto)).toEqual({ nivel: "GASTO", naturaleza: "GASTO" });
   });
 
-  it("el operador no lo paga (el permiso de siempre) y el gerente de una sola sucursal tampoco: un comprobante sin recepción exige alcance sobre todas", async () => {
+  it("el operador no lo paga (el permiso de siempre); con alcance acotado se paga el gasto que cae TODO dentro del alcance y no el que toca otra sucursal o «sin sucursal» (GS-3)", async () => {
     const m: M = await armar();
-    const pedido = {
+    const pedido = (comprobanteId: string) => ({
       clave: nuevoId(),
-      comprobanteId: m.gasto,
+      comprobanteId,
       fechaDePago: "2026-10-11",
       medio: "TRANSFERENCIA",
-    };
-    expect(await c.casos.declararPago(m.e.operador, pedido)).toEqual({
+    });
+    expect(await c.casos.declararPago(m.e.operador, pedido(m.gasto))).toEqual({
       ok: false,
       error: "SIN_PERMISO",
     });
+    const persona = {
+      empresa: m.e.empresa,
+      persona: m.e.personaDelGerente,
+      sucursal: m.e.sucursal,
+    };
+    const repartido = await gastoDeBase(c.dueno, persona, m.proveedor, {
+      imputaciones: [
+        { sucursal: m.e.sucursal, porcentaje: "60" },
+        { sucursal: m.e.otraSucursal, porcentaje: "40" },
+      ],
+    });
+    const central = await gastoDeBase(c.dueno, persona, m.proveedor, {
+      imputaciones: [{ sucursal: null, porcentaje: "100" }],
+    });
+    for (const id of [repartido, central]) {
+      const cargo = await c.dependencias.transacciones.ejecutar({ contexto: m.e.gerente }, (tx) =>
+        c.dependencias.libroDeProveedores.registrarCargo(tx, m.e.gerente, {
+          comprobanteId: id,
+          proveedorId: m.proveedor,
+          total: "1210.00",
+          venceEl: null,
+          reparto: [{ sucursalId: m.e.sucursal, importe: "1210.00" }],
+          hechoEn: new Date("2026-10-10T15:00:00Z"),
+        }),
+      );
+      expect(cargo.ok, JSON.stringify(cargo)).toBe(true);
+    }
     const administrador = m.e.administrador.personaId as string;
     c.alcances.set(administrador, [m.e.sucursal]);
     try {
-      expect(await c.casos.declararPago(m.e.administrador, pedido)).toEqual({
+      expect(await c.casos.declararPago(m.e.administrador, pedido(repartido))).toEqual({
         ok: false,
         error: "SUCURSAL_FUERA_DE_ALCANCE",
+      });
+      expect(await c.casos.declararPago(m.e.administrador, pedido(central))).toEqual({
+        ok: false,
+        error: "SUCURSAL_FUERA_DE_ALCANCE",
+      });
+      expect(await c.casos.declararPago(m.e.administrador, pedido(m.gasto))).toMatchObject({
+        ok: true,
+        valor: { yaExistia: false },
       });
     } finally {
       c.alcances.delete(administrador);
     }
     expect(
-      await c.contar("select count(*) as n from pago_de_comprobante where comprobante_id = $1", [
-        m.gasto,
-      ]),
+      await c.contar(
+        "select count(*) as n from pago_de_comprobante where comprobante_id = any($1::uuid[])",
+        [[repartido, central]],
+      ),
     ).toBe(0);
   });
 

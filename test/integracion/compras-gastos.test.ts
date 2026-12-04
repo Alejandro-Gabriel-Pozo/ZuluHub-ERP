@@ -431,27 +431,61 @@ describe.skipIf(base === null)("compras: registrar un gasto «a pagar»", () => 
     await nada(m);
   });
 
-  it("ALCANCE (falla cerrado): un administrador con alcance de UNA sola sucursal no registra, no lista y no abre un gasto", async () => {
+  it("ALCANCE (GS-3): con alcance de UNA sola sucursal se registra, se lista y se abre solo el gasto que cae TODO en ella; el repartido con otra y el «sin sucursal» quedan cerrados", async () => {
     const m = await armar();
-    const gasto = valorDe(await registrar(m));
+    const repartido = valorDe(await registrar(m));
+    const central = valorDe(
+      await registrar(
+        m,
+        pedido(m, nuevoId(), { imputaciones: [{ sucursalId: null, porcentaje: "100" }] }),
+      ),
+    );
     const persona = m.e.administrador.personaId as string;
+    const propio = (p: ReturnType<typeof pedido>) =>
+      pedido(m, p.clave, { imputaciones: [{ sucursalId: m.e.sucursal, porcentaje: "100" }] });
     c.alcances.set(persona, [m.e.sucursal]);
     try {
+      // Registrar: lo repartido con otra sucursal y lo «sin sucursal» no; lo que cae todo en la suya, sí.
       expect(await registrar(m, pedido(m), m.e.administrador)).toEqual({
         ok: false,
         error: "SUCURSAL_FUERA_DE_ALCANCE",
       });
-      expect(await c.consultas.listarGastos(m.e.administrador, {})).toEqual({
-        ok: false,
-        error: "SUCURSAL_FUERA_DE_ALCANCE",
-      });
       expect(
-        await c.consultas.fichaDeGasto(m.e.administrador, { comprobanteId: gasto.comprobanteId }),
+        await registrar(
+          m,
+          pedido(m, nuevoId(), { imputaciones: [{ sucursalId: null, porcentaje: "100" }] }),
+          m.e.administrador,
+        ),
       ).toEqual({ ok: false, error: "SUCURSAL_FUERA_DE_ALCANCE" });
+      const propioPedido = propio(pedido(m));
+      const suyo = valorDe(await registrar(m, propioPedido, m.e.administrador));
+      // La lista trae solo el suyo; la ficha abre el suyo y cierra los otros.
+      const lista = valorDe(await c.consultas.listarGastos(m.e.administrador, {}));
+      expect(lista.filas.map((f) => f.comprobanteId)).toEqual([suyo.comprobanteId]);
+      expect(
+        (await c.consultas.fichaDeGasto(m.e.administrador, { comprobanteId: suyo.comprobanteId }))
+          .ok,
+      ).toBe(true);
+      for (const cerrado of [repartido, central]) {
+        expect(
+          await c.consultas.fichaDeGasto(m.e.administrador, {
+            comprobanteId: cerrado.comprobanteId,
+          }),
+        ).toEqual({ ok: false, error: "SUCURSAL_FUERA_DE_ALCANCE" });
+      }
+      // Otra sucursal no ve el gasto de la primera.
+      c.alcances.set(persona, [m.e.otraSucursal]);
+      expect(valorDe(await c.consultas.listarGastos(m.e.administrador, {})).filas).toEqual([]);
+      // Un alcance vacío no ve nada.
+      c.alcances.set(persona, []);
+      expect(valorDe(await c.consultas.listarGastos(m.e.administrador, {})).filas).toEqual([]);
     } finally {
       c.alcances.delete(persona);
     }
-    expect(await gastos(m)).toBe(1);
+    // Con TODAS se ven los tres.
+    const todos = valorDe(await c.consultas.listarGastos(m.e.administrador, {}));
+    expect(todos.filas).toHaveLength(3);
+    expect(await gastos(m)).toBe(3);
   });
 
   it("VALIDACIÓN: lo que no es una factura de gasto completa se rechaza sin escribir nada (porcentajes que suman 99, rubro inexistente, sucursal repetida, nota de crédito, período roto, neto inválido, punto de venta sin declarar)", async () => {

@@ -35,6 +35,8 @@ export type FilaDeGastoDeLista = Readonly<{
 export type FiltroDeListaDeGastos = Readonly<{
   despuesDe: Readonly<{ fechaNegocio: string; id: string }> | null;
   limite: number;
+  /** `null` = alcance sobre TODAS las sucursales; una lista = solo los gastos cuya imputación cae TODA en ella («sin sucursal» no cae en ninguna lista; una lista vacía no trae ninguno). */
+  alcance: readonly string[] | null;
 }>;
 
 export interface RepositorioDeGastos {
@@ -146,6 +148,14 @@ export function crearRepositorioDeGastos(db: Kysely<ComprasDb>): RepositorioDeGa
         const d = filtro.despuesDe;
         consulta = consulta.where(
           sql<boolean>`(c.fecha_negocio, c.id) < (${d.fechaNegocio}::date, ${d.id}::uuid)`,
+        );
+      }
+      if (filtro.alcance !== null) {
+        const ids = filtro.alcance;
+        consulta = consulta.where(
+          sql<boolean>`exists (select 1 from imputacion_de_comprobante i where i.empresa_id = c.empresa_id and i.comprobante_id = c.id)
+            and not exists (select 1 from imputacion_de_comprobante i where i.empresa_id = c.empresa_id and i.comprobante_id = c.id
+              and (i.sucursal_id is null or i.sucursal_id <> all(${ids.length === 0 ? sql`'{}'::uuid[]` : sql`${ids}::uuid[]`})))`,
         );
       }
       const filas = await consulta

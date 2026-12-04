@@ -2,6 +2,7 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { fechaCivilDesdeTexto } from "../../../primitivas/tiempo/fecha-civil";
 import { crearDirectorioDePartes } from "../../clientes/publico";
+import { alcanzaAlGasto } from "../dominio/alcance-del-gasto";
 import { repartoDelCargoDelGasto } from "../dominio/gasto";
 import { esUuid } from "../dominio/identificadores";
 import type { TxDeConsultasDeCompras } from "./contrato";
@@ -9,8 +10,8 @@ import { FORMA_DEL_CURSOR_SEPARADO, type PaginaDe } from "./lectura-separada";
 import { TAMANO_DE_PAGINA } from "./lectura";
 
 /**
- * Lo que leen las pantallas de «Gastos» (Compras, GS-2): la lista y la ficha de un gasto. SOLO LECTURA. Todo filtra por la empresa del contexto; el alcance es el de un comprobante sin recepción (hasta GS-3 solo
- * quien tiene alcance sobre TODAS las sucursales: falla cerrado). Los importes salen SOLO si la consulta que envuelve esta lectura exigió `costos.ver` (`conImportes`); sin ellos nada de dinero viaja.
+ * Lo que leen las pantallas de «Gastos» (Compras, GS-2): la lista y la ficha de un gasto. SOLO LECTURA. Todo filtra por la empresa del contexto; el alcance es el de su imputación (GS-3: todas las
+ * sucursales con porcentaje dentro del alcance de quien mira; «sin sucursal» exige TODAS; la lista trae solo los alcanzados). Los importes salen SOLO si la consulta que envuelve esta lectura exigió `costos.ver` (`conImportes`); sin ellos nada de dinero viaja.
  */
 
 const directorio = crearDirectorioDePartes();
@@ -90,23 +91,13 @@ type RLectura<S> = Resultado<
 const estadoDeGasto = (estado: "REGISTRADO" | "ANULADO"): EstadoDeGasto =>
   estado === "ANULADO" ? "ANULADO" : "A_PAGAR";
 
-/** Hasta GS-3 un comprobante sin recepción lo mira solo quien tiene alcance sobre TODAS las sucursales; con alcance acotado, cerrado. */
-async function exigirAlcanceTotal(
-  tx: Pick<TxDeConsultasDeCompras, "autorizacion">,
-  contexto: ContextoOperativo,
-): Promise<Resultado<null, "SUCURSAL_FUERA_DE_ALCANCE">> {
-  return (await tx.autorizacion.sucursalesDelActor(contexto)) === "TODAS"
-    ? ok(null)
-    : err("SUCURSAL_FUERA_DE_ALCANCE");
-}
-
 export async function listarGastosDentro(
   tx: TxDeConsultasDeCompras,
   contexto: ContextoOperativo,
   entrada: EntradaDeListarGastos,
 ): Promise<RLectura<PaginaDe<GastoDeLista>>> {
-  const alcance = await exigirAlcanceTotal(tx, contexto);
-  if (!alcance.ok) return alcance;
+  // Con alcance acotado la lista trae solo los gastos cuya imputación cae TODA dentro del alcance (GS-3); «sin sucursal» exige TODAS y una lista vacía no ve ninguno.
+  const alcance = await tx.autorizacion.sucursalesDelActor(contexto);
   let despuesDe: { fechaNegocio: string; id: string } | null = null;
   if (entrada.despuesDe !== undefined) {
     const partes = FORMA_DEL_CURSOR_SEPARADO.exec(entrada.despuesDe);
@@ -122,6 +113,7 @@ export async function listarGastosDentro(
   const filas = await tx.gastos.lista(contexto.empresaId, {
     despuesDe,
     limite: TAMANO_DE_PAGINA + 1,
+    alcance: alcance === "TODAS" ? null : alcance,
   });
   const pagina = filas.slice(0, TAMANO_DE_PAGINA);
   const nombres = await directorio.nombresParaMostrar(tx, contexto.empresaId, [
@@ -156,19 +148,21 @@ export async function fichaDeGastoDentro(
   entrada: Readonly<{ comprobanteId: string; conImportes?: boolean | undefined }>,
 ): Promise<Resultado<FichaDeGasto | null, "IDENTIFICADOR_INVALIDO" | "SUCURSAL_FUERA_DE_ALCANCE">> {
   if (!esUuid(entrada.comprobanteId)) return err("IDENTIFICADOR_INVALIDO");
-  const alcance = await exigirAlcanceTotal(tx, contexto);
-  if (!alcance.ok) return alcance;
   const { empresaId } = contexto;
   const gasto = await tx.gastos.periodoDe(empresaId, entrada.comprobanteId);
   if (gasto === null) return ok(null);
+  // El alcance de un gasto es el de su imputación (GS-3): se mira ANTES de leer nada más.
+  const imputaciones = await tx.gastos.imputacionesDe(empresaId, entrada.comprobanteId);
+  if (!alcanzaAlGasto(await tx.autorizacion.sucursalesDelActor(contexto), imputaciones)) {
+    return err("SUCURSAL_FUERA_DE_ALCANCE");
+  }
   const c = await tx.comprobantesDeProveedor.obtener(empresaId, entrada.comprobanteId);
   if (c === null) return ok(null);
   const conImportes = entrada.conImportes === true;
-  const [lineas, importes, tributos, imputaciones, nombres] = await Promise.all([
+  const [lineas, importes, tributos, nombres] = await Promise.all([
     tx.detalleDeComprobantes.lineasDe(empresaId, c.id),
     tx.detalleDeComprobantes.importesDe(empresaId, c.id),
     tx.detalleDeComprobantes.tributosDe(empresaId, c.id),
-    tx.gastos.imputacionesDe(empresaId, c.id),
     directorio.nombresParaMostrar(tx, empresaId, [c.proveedorId]),
   ]);
   // El importe de cada sucursal: el mismo reparto que el del cargo (una regla, un lugar), con lo guardado.
