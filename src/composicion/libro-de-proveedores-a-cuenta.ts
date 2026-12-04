@@ -1,10 +1,8 @@
-import { importeATexto, importeCero, sumar } from "../primitivas/dinero/importe";
-import { ARS } from "../primitivas/dinero/moneda";
+import { importeATexto } from "../primitivas/dinero/importe";
 import { hoyEnArgentina } from "../primitivas/tiempo/fecha-civil-hasta-hoy";
 import {
   DETALLE_DE_LA_ANULACION_DEL_PAGO_A_CUENTA,
   ORIGEN_DEL_PAGO_A_CUENTA,
-  claveDeLaImputacionDelPagoACuenta,
   claveDelEspejoDelPagoACuenta,
   type LibroDeProveedores,
 } from "../modulos/compras/publico";
@@ -15,8 +13,14 @@ import {
   cargoDelComprobante,
   codigoDelLibro,
   comoTxDeSaldos,
-  unidadesDe,
+  hayAplicacionesPosteriores,
 } from "./libro-de-proveedores-apoyo";
+import {
+  anularRetencionEnElLibro,
+  aplicarAnticipoEnElLibro,
+  creditosAbiertosEnElLibro,
+  deshacerAplicacionEnElLibro,
+} from "./aplicar-anticipo-en-el-libro";
 import { registrarPagoACuentaEnElLibro } from "./registrar-pago-a-cuenta-en-el-libro";
 
 /**
@@ -32,6 +36,10 @@ type Parte = Pick<
   | "pagosACuentaImputadosAlComprobante"
   | "comprobantesImputadosPorElPagoACuenta"
   | "centrosDeCostoDelPagoACuenta"
+  | "aplicarAnticipo"
+  | "deshacerAplicacion"
+  | "anularRetencionDelPago"
+  | "creditosAbiertosDelProveedor"
 >;
 
 export function crearLibroDelPagoACuenta(): Parte {
@@ -62,26 +70,20 @@ export function crearLibroDelPagoACuenta(): Parte {
     },
 
     registrarPagoACuenta: registrarPagoACuentaEnElLibro,
+    aplicarAnticipo: aplicarAnticipoEnElLibro,
+    deshacerAplicacion: deshacerAplicacionEnElLibro,
+    anularRetencionDelPago: anularRetencionEnElLibro,
+    creditosAbiertosDelProveedor: creditosAbiertosEnElLibro,
 
     async anularPagoACuenta(tx, contexto, entrada) {
       const tx2 = comoTxDeSaldos(tx);
       const { empresaId } = contexto;
       const asientos = await asientosDelPago(tx2, empresaId, entrada.pagoId, entrada.retenciones);
       if (asientos.length === 0) return { ok: false, error: "ASIENTO_DEL_PAGO_NO_ENCONTRADO" };
-      // Lo que cada asiento imputó AL PAGAR está bajo su clave de imputación; cualquier otra cosa imputada contra él es una aplicación posterior (un saldo a favor aplicado a otra factura): primero se deshace.
+      // Lo que cada asiento imputó AL PAGAR está bajo su clave; cualquier otra cosa imputada contra él es una aplicación posterior: primero se deshace.
       for (const { orden, asiento } of asientos) {
-        const propias = await tx2.imputaciones.porClave(
-          empresaId,
-          claveDeLaImputacionDelPagoACuenta(entrada.pagoId, orden),
-        );
-        for (const par of await tx2.imputaciones.paresVigentesDe(empresaId, asiento.id)) {
-          if (par.saldanteId !== asiento.id) continue;
-          const propio = propias
-            .filter((p) => p.saldadoId === par.saldadoId)
-            .reduce((suma, p) => sumar(suma, p.importe), importeCero(ARS));
-          if (unidadesDe(par.importe) > unidadesDe(propio)) {
-            return { ok: false, error: "ANTICIPO_APLICADO" };
-          }
+        if (await hayAplicacionesPosteriores(tx2, empresaId, entrada.pagoId, orden, asiento)) {
+          return { ok: false, error: "ANTICIPO_APLICADO" };
         }
       }
       for (const { orden, asiento } of asientos) {
@@ -116,6 +118,7 @@ export function crearLibroDelPagoACuenta(): Parte {
         contexto.empresaId,
         entrada.pagoId,
         entrada.retenciones,
+        entrada.soloRetencion !== true,
       )) {
         for (const r of await tx2.asientos.distribucionDe(contexto.empresaId, asiento.id)) {
           centros.add(r.centroDeCosto);
@@ -132,6 +135,7 @@ export function crearLibroDelPagoACuenta(): Parte {
         contexto.empresaId,
         entrada.pagoId,
         entrada.retenciones,
+        entrada.soloRetencion !== true,
       )) {
         for (const par of await tx2.imputaciones.paresVigentesDe(contexto.empresaId, asiento.id)) {
           if (par.saldanteId !== asiento.id) continue;

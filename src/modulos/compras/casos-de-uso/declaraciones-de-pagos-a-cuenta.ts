@@ -3,6 +3,8 @@ import type { DeclaracionDeCasoDeUso } from "../../../capacidades/permisos/decla
 const ARCHIVO_DE_PAGOS_A_CUENTA = "test/integracion/compras-pago-a-cuenta.test.ts";
 const ARCHIVO_DE_ANTICIPOS = "test/integracion/compras-anticipo.test.ts";
 const ARCHIVO_DE_ANULAR_PAGOS_A_CUENTA = "test/integracion/compras-pago-a-cuenta-anular.test.ts";
+const ARCHIVO_DE_APLICAR = "test/integracion/compras-anticipo-aplicar.test.ts";
+const ARCHIVO_DE_RETENCIONES = "test/integracion/compras-retenciones.test.ts";
 
 /** Los casos de uso del pago a cuenta y el anticipo (CP-2a) con su acción y cómo se repiten (parte de `DECLARACIONES`, separada para no pasar del tope de líneas por archivo). */
 export const DECLARACIONES_DE_PAGOS_A_CUENTA = {
@@ -33,6 +35,46 @@ export const DECLARACIONES_DE_PAGOS_A_CUENTA = {
       prueba: {
         archivo: ARCHIVO_DE_ANULAR_PAGOS_A_CUENTA,
         it: "I3: anular dos veces el mismo pago a cuenta deja un solo espejo y la segunda da PAGO_YA_ANULADO",
+      },
+    },
+  },
+  aplicarAnticipoAFactura: {
+    accion: "comprobantes_de_proveedor.pagar",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: ARCHIVO_DE_APLICAR,
+        it: "I4: aplicar el mismo anticipo dos veces (misma clave) deja una sola aplicación y una sola auditoría y devuelve yaExistia; con otro contenido, CLAVE_REUTILIZADA",
+      },
+    },
+  },
+  deshacerAplicacionDeAnticipo: {
+    accion: "comprobantes_de_proveedor.anular_pago",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: ARCHIVO_DE_APLICAR,
+        it: "I5: deshacer la misma aplicación dos veces (misma clave) deshace una sola vez y devuelve yaExistia; con otro contenido, CLAVE_REUTILIZADA",
+      },
+    },
+  },
+  anularRetencionDePago: {
+    accion: "comprobantes_de_proveedor.anular_pago",
+    repeticion: {
+      regla: "RECHAZA_LA_REPETICION",
+      prueba: {
+        archivo: ARCHIVO_DE_RETENCIONES,
+        it: "I6: anular dos veces la misma retención deja un solo espejo y la segunda da RETENCION_YA_ANULADA",
+      },
+    },
+  },
+  completarDatosDeRetencion: {
+    accion: "comprobantes_de_proveedor.pagar",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: ARCHIVO_DE_RETENCIONES,
+        it: "I7: completar los datos dos veces (misma clave) deja una sola versión y una sola auditoría y devuelve yaExistia; con otro contenido, CLAVE_REUTILIZADA",
       },
     },
   },

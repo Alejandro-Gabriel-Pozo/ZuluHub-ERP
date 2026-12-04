@@ -25,7 +25,11 @@ export function armarWebDeCompras({ conexiones, reglas }: BaseDeWeb) {
       }),
     ),
     consultasDeCompras: perezoso(() =>
-      crearConsultasDeCompras({ transacciones: conexiones.transaccionesDeApp(), reglas }),
+      crearConsultasDeCompras({
+        transacciones: conexiones.transaccionesDeApp(),
+        reglas,
+        libroDeProveedores: crearLibroDeProveedores(),
+      }),
     ),
     /** La cuenta del proveedor desde el libro (lo que se debe y lo que queda a favor): una lectura que cruza compras y el libro, por eso vive en la composición. */
     cuentaDelProveedor: perezoso(() =>

@@ -6,6 +6,11 @@ import { armarExportarCompras } from "./exportar-compras";
 import { armarAnularPago, armarDeclararPago } from "./pagos";
 import { armarDeclararPagoACuenta, armarRegistrarAnticipoAProveedor } from "./pago-a-cuenta";
 import { armarAnularPagoACuenta } from "./anular-pago-a-cuenta";
+import {
+  armarAplicarAnticipoAFactura,
+  armarDeshacerAplicacionDeAnticipo,
+} from "./aplicar-anticipo";
+import { armarAnularRetencionDePago, armarCompletarDatosDeRetencion } from "./retenciones-de-pago";
 import { armarConfigurarCompras } from "./configuracion";
 import { armarRegistrarGasto } from "./registrar-gasto";
 import { armarCrearRubroDeGasto, armarDesactivarRubroDeGasto } from "./rubros-de-gasto";
@@ -81,6 +86,10 @@ export function crearCasosDeUsoDeCompras(dependencias: DependenciasDeCompras) {
     declararPagoACuenta: armarDeclararPagoACuenta(dependencias),
     registrarAnticipoAProveedor: armarRegistrarAnticipoAProveedor(dependencias),
     anularPagoACuenta: armarAnularPagoACuenta(dependencias),
+    aplicarAnticipoAFactura: armarAplicarAnticipoAFactura(dependencias),
+    deshacerAplicacionDeAnticipo: armarDeshacerAplicacionDeAnticipo(dependencias),
+    anularRetencionDePago: armarAnularRetencionDePago(dependencias),
+    completarDatosDeRetencion: armarCompletarDatosDeRetencion(dependencias),
     corregirCompra: armarCorregirCompra(dependencias),
     corregirLoRecibido: armarCorregirLoRecibido(dependencias),
     tomarElCosto: armarTomarElCosto(dependencias),

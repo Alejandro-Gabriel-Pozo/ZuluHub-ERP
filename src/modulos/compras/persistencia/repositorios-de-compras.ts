@@ -28,6 +28,10 @@ import {
   type RepositorioDePagosACuenta,
 } from "./repositorio-de-pagos-a-cuenta";
 import {
+  crearRepositorioDeRetenciones,
+  type RepositorioDeRetenciones,
+} from "./repositorio-de-retenciones";
+import {
   crearRepositorioDeRecepciones,
   type RepositorioDeRecepciones,
 } from "./repositorio-de-recepciones";
@@ -94,6 +98,7 @@ export type RepositoriosDeCompras = Readonly<{
   conciliacionesDeCompra: RepositorioDeConciliaciones;
   pagosDeProveedor: RepositorioDePagos;
   pagosACuentaDeProveedor: RepositorioDePagosACuenta;
+  retencionesDePago: RepositorioDeRetenciones;
   correccionesDeCompra: RepositorioDeCorrecciones;
   correccionesDeLoRecibido: RepositorioDeCorreccionesDeLoRecibido;
   ordenesDeCompra: RepositorioDeOrdenes;
@@ -124,6 +129,7 @@ export function crearRepositoriosDeCompras(db: {
     conciliacionesDeCompra: crearRepositorioDeConciliaciones(conexion),
     pagosDeProveedor: crearRepositorioDePagos(conexion),
     pagosACuentaDeProveedor: crearRepositorioDePagosACuenta(conexion),
+    retencionesDePago: crearRepositorioDeRetenciones(conexion),
     correccionesDeCompra: crearRepositorioDeCorrecciones(conexion),
     correccionesDeLoRecibido: crearRepositorioDeCorreccionesDeLoRecibido(conexion),
     ordenesDeCompra: crearRepositorioDeOrdenes(conexion),

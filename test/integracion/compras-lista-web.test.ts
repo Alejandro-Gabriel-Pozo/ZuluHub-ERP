@@ -410,6 +410,7 @@ describe.skipIf(base === null)("composición web: lista y ficha de compras", () 
     const contadas = crearConsultasDeCompras({
       transacciones,
       reglas: c.reglas,
+      libroDeProveedores: c.dependencias.libroDeProveedores,
     });
     const cuantas = async () => {
       llamadas.n = 0;

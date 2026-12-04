@@ -40,6 +40,13 @@ export {
   repartirElPagoACuenta,
   type CargoParaElReparto,
 } from "./dominio/pago-a-cuenta";
+export {
+  claveDeLaAplicacion,
+  claveDeLaDesaplicacion,
+  repartirLaAplicacion,
+  repartirLoDeshecho,
+  type AsientoAbierto,
+} from "./dominio/aplicacion-de-anticipo";
 export { crearConsultasDeCompras, type ConsultasDeCompras } from "./consultas/consultas";
 export type {
   CodigoDeEgresoDeCaja,
