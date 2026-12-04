@@ -120,7 +120,7 @@ export async function montarCompras(
   /** La barrera de la ronda en curso: cada transacción espera tras leer su autorización hasta que llegaron todas. */
   let barrera: () => Promise<void> = () => Promise.resolve();
   /** Una falla inyectada en un punto de «Comprar y recibir» (para probar que no queda nada a medias). */
-  let falla: "oferta" | "lineas" | "libro" | "libro-pago" | "libro-nota" | null = null;
+  let falla: "oferta" | "lineas" | "libro" | "libro-pago" | "libro-nota" | "ajuste" | null = null;
   let condicionDeIva: CondicionDeIvaDeLaEmpresa | null = "RESPONSABLE_INSCRIPTO";
   /** El libro real; con `inyectarFalla("libro")` falla en lugar de asentar (para probar que no queda nada a medias). */
   const libroConFalla = () => {
@@ -188,6 +188,14 @@ export async function montarCompras(
       // Fiscal (solo lectura para compras): el adaptador real de la condición de IVA de la empresa los usa sobre la misma conexión.
       emisores: crearRepositorioDeEmisores(tx.db.withTables<FiscalDb>()),
       datosFiscales: crearRepositorioDeDatosFiscales(tx.db.withTables<FiscalDb>()),
+      // `ajuste` falla DESPUÉS de guardar el ajuste y su reparto (para probar que no queda ni la cabecera ni las filas).
+      gastos: {
+        ...repos.gastos,
+        insertarAjuste: async (...argumentos: Parameters<typeof repos.gastos.insertarAjuste>) => {
+          await repos.gastos.insertarAjuste(...argumentos);
+          if (falla === "ajuste") throw new Error("falla inyectada en el ajuste");
+        },
+      },
       ofertasDeProveedor: {
         ...repos.ofertasDeProveedor,
         registrar: (...argumentos: Parameters<typeof repos.ofertasDeProveedor.registrar>) => {
@@ -404,7 +412,9 @@ export async function montarCompras(
     alcances,
     /** Las dependencias reales de los casos de uso (para armar uno con otro parámetro, por ejemplo el tope de la exportación). */
     dependencias,
-    inyectarFalla: (punto: "oferta" | "lineas" | "libro" | "libro-pago" | "libro-nota" | null) => {
+    inyectarFalla: (
+      punto: "oferta" | "lineas" | "libro" | "libro-pago" | "libro-nota" | "ajuste" | null,
+    ) => {
       falla = punto;
     },
     armarBarrera: (participantes: number) => {

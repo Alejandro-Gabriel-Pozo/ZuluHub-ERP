@@ -316,6 +316,24 @@ describe.skipIf(base === null)("compras: ajustar la imputación de un gasto", ()
     expect(await ajustes(otra)).toBe(0);
   });
 
+  it("ATOMICIDAD: si falla el ajuste después de guardarlo no queda ni la cabecera, ni las filas de imputación, ni la auditoría; la imputación vigente sigue siendo la original y reintentar sin la falla lo guarda", async () => {
+    const m = await armar();
+    c.inyectarFalla("ajuste");
+    try {
+      await expect(ajustar(m)).rejects.toThrow(/falla inyectada/);
+    } finally {
+      c.inyectarFalla(null);
+    }
+    expect([await ajustes(m), await auditorias(m)]).toEqual([0, 0]);
+    expect(
+      await c.contar("select count(*) as n from imputacion_de_ajuste where comprobante_id = $1", [
+        m.gasto,
+      ]),
+    ).toBe(0);
+    expect((await ficha(m)).ajusteVigente).toBe(0);
+    expect(valorDe(await ajustar(m))).toMatchObject({ numero: 1, yaExistia: false });
+  });
+
   it("AUTORIZACIÓN: el operador no ajusta (SIN_PERMISO); AISLAMIENTO: un gasto de otra empresa es COMPROBANTE_NO_ENCONTRADO; un comprobante que no es un gasto tampoco", async () => {
     const m = await armar();
     const ajeno = await armar();
