@@ -51,9 +51,9 @@ const DE_LA_MAQUETA: FuenteDeTexto = {
 };
 const DEL_PERIODO: FuenteDeTexto = {
   decidio:
-    "el dueño aprobó el 04/12/2026 «Período» y el aviso de la fecha de un mes anterior (el aviso con la redacción corregida por él); lo asentó el orquestador en DEC-COM-051",
+    "el dueño aprobó el 04/12/2026 «Período» y el aviso de la fecha de un mes anterior (el aviso con la redacción corregida por él); lo asentó el orquestador en DEC-COM-055",
   donde:
-    "Pedernal-docs brief PR-PERIODO-1-periodo-de-la-compra-y-factura.md §6 (inventario de textos); arquitectura/decisiones/registro/DEC-COM-051.json",
+    "Pedernal-docs brief PR-PERIODO-1-periodo-de-la-compra-y-factura.md §6 (inventario de textos); arquitectura/decisiones/registro/DEC-COM-055.json",
 };
 const DE_LA_LISTA: FuenteDeTexto = {
   decidio:

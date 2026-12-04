@@ -1,5 +1,5 @@
 /**
- * El «Período» (mes de IVA) que se carga con la factura de mercadería, las notas y «Nuevo gasto» (PERIODO-1; DEC-COM-051). Puro: sin React, sin servidor y SIN leer el reloj: el «hoy» de Argentina (`AAAA-MM-DD`) entra como dato.
+ * El «Período» (mes de IVA) que se carga con la factura de mercadería, las notas y «Nuevo gasto» (PERIODO-1; DEC-COM-055). Puro: sin React, sin servidor y SIN leer el reloj: el «hoy» de Argentina (`AAAA-MM-DD`) entra como dato.
  * Una factura que llega tarde entra en el mes en que se carga y no modifica un mes ya presentado: si la fecha del comprobante es de un mes anterior al actual, el período viene precargado con el mes actual; si es del mes
  * actual (o posterior), queda vacío (= el mes de la fecha). La pantalla solo sugiere: que el período sea válido lo decide el servidor (`validarElPeriodoDelComprobante`).
  */

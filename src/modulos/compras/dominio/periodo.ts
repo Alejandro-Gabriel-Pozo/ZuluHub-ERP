@@ -19,7 +19,7 @@ export function leerPeriodo(valor: unknown): string | null | undefined {
 export const periodoDeLaFecha = (fecha: string): string => `${fecha.slice(0, 7)}-01`;
 
 /**
- * El período tiene que ser igual o posterior al mes de la fecha del comprobante (no se computa antes de que exista) y no posterior al mes actual de Argentina (no se adelanta un mes que no empezó). SUPUESTO (DEC-COM-052; a confirmar con el contador):
+ * El período tiene que ser igual o posterior al mes de la fecha del comprobante (no se computa antes de que exista) y no posterior al mes actual de Argentina (no se adelanta un mes que no empezó). SUPUESTO (DEC-COM-056; a confirmar con el contador):
  * si fija otra ventana (ARCA deja computar el crédito en meses posteriores), se cambia acá y en ningún otro lugar. Los textos son `AAAA-MM-DD` de ancho fijo: el orden del texto es el del calendario.
  */
 export function validarElPeriodoDelComprobante(

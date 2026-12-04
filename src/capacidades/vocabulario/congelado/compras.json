@@ -1668,7 +1668,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-COM-051"
+      "decision": "DEC-COM-055"
     }
   },
   "compras.factura.aviso_periodo_tardio": {
@@ -1686,7 +1686,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-COM-051"
+      "decision": "DEC-COM-055"
     },
     "largoMaximo": 120
   },

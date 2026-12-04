@@ -43,7 +43,7 @@ const DE_LA_NOTA = (para: string): Proposito => ({
 const DEL_PERIODO = (para: string): Proposito => ({
   para,
   fuente:
-    "Decisión del dueño del 04/12/2026 (DEC-COM-051): una factura que llega tarde entra en el mes en que se carga y no modifica un mes ya presentado; brief `PR-PERIODO-1-periodo-de-la-compra-y-factura.md` de Compras; quién: los mismos permisos de cada carga (comprobantes_de_proveedor.registrar y las notas)",
+    "Decisión del dueño del 04/12/2026 (DEC-COM-055): una factura que llega tarde entra en el mes en que se carga y no modifica un mes ya presentado; brief `PR-PERIODO-1-periodo-de-la-compra-y-factura.md` de Compras; quién: los mismos permisos de cada carga (comprobantes_de_proveedor.registrar y las notas)",
 });
 
 export const DATOS_DE_COMPRAS_FACTURA_Y_PAGO = {
