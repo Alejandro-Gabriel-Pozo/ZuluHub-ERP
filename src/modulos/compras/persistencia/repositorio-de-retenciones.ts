@@ -281,7 +281,7 @@ export function crearRepositorioDeRetenciones(db: Kysely<ComprasDb>): Repositori
       const cursor =
         filtro.despuesDe === null
           ? sql``
-          : sql`and (fecha_de_pago, proveedor_id, id) > (${filtro.despuesDe.fechaDePago}::date, ${filtro.despuesDe.proveedorId}::uuid, ${filtro.despuesDe.id}::uuid)`;
+          : sql`and (fecha_de_pago, proveedor_id, id) > (${filtro.despuesDe.fechaDePago}::text, ${filtro.despuesDe.proveedorId}::uuid, ${filtro.despuesDe.id}::uuid)`;
       const r = await sql<{
         id: string;
         pago_id: string;
