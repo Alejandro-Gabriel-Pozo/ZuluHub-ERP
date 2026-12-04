@@ -64,6 +64,7 @@ export type TextosDeCuenta = Readonly<{
   descripcion: string;
   vence: string;
   aplicada: string;
+  factura: string;
   proveedor: string;
   desde: string;
   hasta: string;
@@ -128,6 +129,7 @@ export function textosDeCuenta(): TextosDeCuenta {
     descripcion: texto({}, "fiscal.pantalla.emitir_descripcion"),
     vence: texto({}, "compras.control.vence"),
     aplicada: texto({}, "compras.factura.aplicada"),
+    factura: texto({}, "fiscal.pantalla.tipo_factura"),
     proveedor: texto({}, "compras.compra.proveedor"),
     desde: texto({}, "fiscal.pantalla.listado_rotulo_desde"),
     hasta: texto({}, "fiscal.pantalla.listado_rotulo_hasta"),

@@ -5,6 +5,7 @@ import {
   FILTROS_DE_RETENCIONES,
   HOJA_DE_COMPLETAR_DATOS,
   HOJA_DE_ANULAR_EN_LA_CUENTA,
+  HOJA_DE_APLICAR_ANTICIPO,
   PAGAR_A_CUENTA,
   PANEL_DE_CUENTA,
 } from "./del-pago-a-cuenta-de-compras";
@@ -26,7 +27,9 @@ export const DATOS_DE_COMPRAS_CUENTA = {
     // La regla del motivo (1 a 500 caracteres, de una línea, con una letra) vive UNA vez en el dominio: toda anulación de compras usa la misma `motivoDeAnulacionDesdeTexto`.
     ficha: "src/modulos/compras/dominio/registrar-compra.ts",
     propositos: [
-      DE_LA_CUENTA("Motivo obligatorio de anular un pago a cuenta, un anticipo o una retención."),
+      DE_LA_CUENTA(
+        "Motivo obligatorio de anular un pago a cuenta, un anticipo o una retención, o de deshacer la aplicación de un anticipo.",
+      ),
     ],
     consumidores: [HOJA_DE_ANULAR_EN_LA_CUENTA],
     ponerPor: ANULAR_EN_LA_CUENTA,
@@ -211,6 +214,39 @@ export const DATOS_DE_COMPRAS_CUENTA = {
       ),
     ],
     consumidores: [FILTROS_DE_RETENCIONES],
+    ponerPor: PAGAR_A_CUENTA,
+    requiere: REQUIERE_COMPRAS,
+  },
+  "anticipo-a-aplicar": {
+    // La elección de UN anticipo con algo pendiente entre los del proveedor del comprobante; el servidor vuelve a validar que sea de la empresa, del proveedor y que alcance.
+    ficha: PAGO_A_CUENTA,
+    propositos: [
+      DE_LA_CUENTA(
+        "Qué anticipo (saldo a favor del proveedor) se aplica contra una factura o un gasto; lo elige una persona.",
+      ),
+    ],
+    consumidores: [HOJA_DE_APLICAR_ANTICIPO],
+    ponerPor: PAGAR_A_CUENTA,
+    requiere: REQUIERE_COMPRAS,
+  },
+  "factura-donde-aplicar-el-anticipo": {
+    // La elección de UNA factura o gasto abierto del proveedor del anticipo; el servidor vuelve a validar proveedor, estado y alcance.
+    ficha: PAGO_A_CUENTA,
+    propositos: [
+      DE_LA_CUENTA("En qué factura o gasto abierto se aplica un anticipo; lo elige una persona."),
+    ],
+    consumidores: [HOJA_DE_APLICAR_ANTICIPO],
+    ponerPor: PAGAR_A_CUENTA,
+    requiere: REQUIERE_COMPRAS,
+  },
+  "importe-de-aplicacion-de-anticipo": {
+    ficha: "src/modulos/compras/dominio/aplicacion-de-anticipo.ts",
+    propositos: [
+      DE_LA_CUENTA(
+        "Cuánto de un anticipo se aplica contra una factura o un gasto, en pesos y mayor que cero; no pasa de lo abierto del anticipo ni de lo pendiente (lo comprueba el servidor y la base).",
+      ),
+    ],
+    consumidores: [HOJA_DE_APLICAR_ANTICIPO],
     ponerPor: PAGAR_A_CUENTA,
     requiere: REQUIERE_COMPRAS,
   },

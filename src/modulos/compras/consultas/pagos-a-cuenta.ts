@@ -7,6 +7,7 @@ import {
   retencionesConDatosIncompletosDentro,
   type AnticipoSinAplicar,
   type AplicacionAlComprobante,
+  type AplicacionesDelComprobante,
   type FacturaAbiertaDelProveedor,
   type EntradaDeRetencionesIncompletas,
   type PagoACuentaDeUnProveedor,
@@ -17,6 +18,7 @@ import { type Lector, type RDeConsulta } from "./comun";
 export type {
   AnticipoSinAplicar,
   AplicacionAlComprobante,
+  AplicacionesDelComprobante,
   FacturaAbiertaDelProveedor,
   EntradaDeRetencionesIncompletas,
   PagoACuentaDeUnProveedor,
@@ -48,11 +50,11 @@ export function armarConsultasDePagosACuenta(
         anticiposSinFacturaAplicadaDentro(tx, contexto, entrada, libro),
       ).then((r) => (r.ok ? r.valor : r));
     },
-    /** Lo que se aplicó de saldos a favor contra UN comprobante, pago por pago. Guard `comprobantes_de_proveedor.pagar` y alcance TODAS. */
+    /** Lo que se aplicó de saldos a favor contra UN comprobante, pago por pago, con su proveedor y lo que le falta pagar. Guard `comprobantes_de_proveedor.pagar` y alcance TODAS. */
     aplicacionesAlComprobante(
       contexto: Parameters<Lector>[0],
       entrada: Readonly<{ comprobanteId: string }>,
-    ): Promise<RDeConsulta<readonly AplicacionAlComprobante[]>> {
+    ): Promise<RDeConsulta<AplicacionesDelComprobante>> {
       return leer(contexto, ACCION, (tx) =>
         aplicacionesAlComprobanteDentro(tx, contexto, entrada, libro),
       ).then((r) => (r.ok ? r.valor : r));

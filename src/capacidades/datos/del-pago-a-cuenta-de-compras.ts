@@ -9,6 +9,8 @@ import type { Proposito } from "./tipos-de-datos";
 export const PANEL_DE_CUENTA = "apps/web/ui/plantillas/compras/cuenta/PanelDeCuenta.cliente.tsx";
 export const FILA_DE_RETENCION =
   "apps/web/ui/plantillas/compras/cuenta/FilaDeRetencionDelPanel.cliente.tsx";
+export const HOJA_DE_APLICAR_ANTICIPO =
+  "apps/web/ui/plantillas/compras/cuenta/HojaDeAplicarAnticipo.cliente.tsx";
 export const HOJA_DE_COMPLETAR_DATOS =
   "apps/web/ui/plantillas/compras/cuenta/HojaDeCompletarDatos.cliente.tsx";
 export const FILTROS_DE_RETENCIONES =

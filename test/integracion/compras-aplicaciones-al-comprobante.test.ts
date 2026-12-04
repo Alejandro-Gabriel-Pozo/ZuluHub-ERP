@@ -57,7 +57,7 @@ describe.skipIf(base === null)("compras: lo aplicado a un comprobante", () => {
   const leer = async (m: MundoDePagos, comprobanteId: string, quien = m.e.gerente) =>
     c.consultas.aplicacionesAlComprobante(quien, { comprobanteId });
   const aplicado = async (m: MundoDePagos, comprobanteId: string) =>
-    valorDe(await leer(m, comprobanteId)).map((a) => [a.pagoId, a.tipo, a.aplicado]);
+    valorDe(await leer(m, comprobanteId)).aplicaciones.map((a) => [a.pagoId, a.tipo, a.aplicado]);
 
   it("aplicar suma, deshacer parcial resta, deshacer todo vacía; todo al centavo y por pago", async () => {
     const m = await armarMundo(c);
@@ -65,7 +65,12 @@ describe.skipIf(base === null)("compras: lo aplicado a un comprobante", () => {
     const a = await anticipo(m, "1000.00");
     const b = await anticipo(m, "300.10");
     expect(await aplicado(m, f)).toEqual([]);
+    expect(valorDe(await leer(m, f))).toMatchObject({
+      proveedorId: m.proveedor,
+      pendiente: "1210.00",
+    });
     valorDe(await aplicar(m, a, f, "400.00"));
+    expect(valorDe(await leer(m, f)).pendiente).toBe("810.00");
     valorDe(await aplicar(m, b, f, "100.05"));
     const dos = await aplicado(m, f);
     expect(dos).toHaveLength(2);

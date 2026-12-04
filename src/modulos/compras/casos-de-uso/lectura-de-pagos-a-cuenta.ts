@@ -333,6 +333,13 @@ export type AplicacionAlComprobante = Readonly<{
   aplicado: string;
 }>;
 
+export type AplicacionesDelComprobante = Readonly<{
+  proveedorId: string;
+  /** Texto decimal en pesos: lo que falta pagar del comprobante en el libro (`"0.00"` si nada o si no tiene cargo en el libro). */
+  pendiente: string;
+  aplicaciones: readonly AplicacionAlComprobante[];
+}>;
+
 /**
  * Lo que se aplicó de saldos a favor (anticipos, excedentes y retenciones abiertas) contra UN comprobante, pago por pago, para mostrar «Aplicada» y ofrecer «Deshacer aplicación». Solo los pagos VIGENTES del proveedor del comprobante;
  * un comprobante de otra empresa, que no existe o fuera de alcance es `IDENTIFICADOR_INVALIDO` / `SUCURSAL_FUERA_DE_ALCANCE` sin leer nada más (no se distingue «no existe» de «no es tuyo»). Guard `comprobantes_de_proveedor.pagar`
@@ -343,7 +350,7 @@ export function aplicacionesAlComprobanteDentro(
   contexto: ContextoOperativo,
   entrada: Readonly<{ comprobanteId: string }>,
   libro: DependenciasDeConsultasDeCompras["libroDeProveedores"],
-): Promise<RLectura<readonly AplicacionAlComprobante[]>> {
+): Promise<RLectura<AplicacionesDelComprobante>> {
   const { empresaId } = contexto;
   if (!esUuid(entrada.comprobanteId)) return Promise.resolve(err("IDENTIFICADOR_INVALIDO"));
   return conAlcanceTotal(tx, contexto, async () => {
@@ -370,8 +377,15 @@ export function aplicacionesAlComprobanteDentro(
     });
     if (!aplicado.ok) throw new Error(`el libro no pudo leer lo aplicado: ${aplicado.error}`);
     const porPago = new Map(vigentes.map(({ pago }) => [pago.id, pago] as const));
-    return ok(
-      aplicado.valor.flatMap((a) => {
+    const abiertos = await libro.cargosAbiertosDelProveedor(tx, contexto, {
+      proveedorId: comprobante.proveedorId,
+    });
+    if (!abiertos.ok) throw new Error("no se pudieron leer los cargos abiertos del proveedor");
+    return ok({
+      proveedorId: comprobante.proveedorId,
+      pendiente:
+        abiertos.valor.find((c) => c.comprobanteId === comprobante.id)?.pendiente ?? "0.00",
+      aplicaciones: aplicado.valor.flatMap((a) => {
         const pago = porPago.get(a.pagoId);
         return pago === undefined
           ? []
@@ -384,6 +398,6 @@ export function aplicacionesAlComprobanteDentro(
               },
             ];
       }),
-    );
+    });
   });
 }

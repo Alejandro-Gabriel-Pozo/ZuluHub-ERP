@@ -5,6 +5,9 @@ import {
   entradaDeAnticipo,
   entradaDeAnularPagoACuenta,
   entradaDeAnularRetencion,
+  entradaDeAplicarAnticipo,
+  entradaDeComprobanteDeLaCuenta,
+  entradaDeDeshacerAplicacion,
   entradaDeCompletarDatos,
   entradaDePagoACuenta,
   entradaDeProveedorDeLaCuenta,
@@ -30,10 +33,16 @@ export type DependenciasDeCuentaDelProveedorWeb = Readonly<{
     | "anularPagoACuenta"
     | "anularRetencionDePago"
     | "completarDatosDeRetencion"
+    | "aplicarAnticipoAFactura"
+    | "deshacerAplicacionDeAnticipo"
   >;
   consultas: () => Pick<
     ReturnType<Web["consultasDeCompras"]>,
-    "pagosDeUnProveedor" | "facturasAbiertasDelProveedor" | "retencionesConDatosIncompletos"
+    | "pagosDeUnProveedor"
+    | "facturasAbiertasDelProveedor"
+    | "retencionesConDatosIncompletos"
+    | "anticiposSinFacturaAplicada"
+    | "aplicacionesAlComprobante"
   >;
   respuesta: DependenciasDeRespuesta;
 }>;
@@ -112,6 +121,15 @@ export type LoDeLaCuentaParaLaPantalla = Readonly<{
       ? V
       : never
     : never;
+  anticipos: Awaited<
+    ReturnType<
+      ReturnType<DependenciasDeCuentaDelProveedorWeb["consultas"]>["anticiposSinFacturaAplicada"]
+    >
+  > extends infer R
+    ? R extends Readonly<{ ok: true; valor: infer V }>
+      ? V
+      : never
+    : never;
   facturas: Awaited<
     ReturnType<
       ReturnType<DependenciasDeCuentaDelProveedorWeb["consultas"]>["facturasAbiertasDelProveedor"]
@@ -138,7 +156,12 @@ export function cargarLaCuentaDelProveedor(
       if (!pagos.ok) return pagos;
       const facturas = await d.consultas().facturasAbiertasDelProveedor(contexto, entrada);
       if (!facturas.ok) return facturas;
-      return { ok: true as const, valor: { pagos: pagos.valor, facturas: facturas.valor } };
+      const anticipos = await d.consultas().anticiposSinFacturaAplicada(contexto, entrada);
+      if (!anticipos.ok) return anticipos;
+      return {
+        ok: true as const,
+        valor: { pagos: pagos.valor, facturas: facturas.valor, anticipos: anticipos.valor },
+      };
     },
     (s) => s as LoDeLaCuentaParaLaPantalla,
   );
@@ -190,5 +213,90 @@ export function retencionesConDatosIncompletos(
     entradaDeRetencionesIncompletas,
     (entrada) => d.consultas().retencionesConDatosIncompletos(contexto, entrada),
     (s) => s as RetencionesIncompletasParaLaPantalla,
+  );
+}
+
+/** Aplicar un anticipo contra una factura o un gasto. Una escritura: permiso, alcance, transacción, auditoría y repetición los resuelve el caso de uso. Repetido es éxito (`yaExistia`). */
+export function aplicarUnAnticipo(
+  d: DependenciasDeCuentaDelProveedorWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<AnulacionParaLaPantalla>> {
+  return accionDeCompras(
+    d.respuesta,
+    crudo,
+    entradaDeAplicarAnticipo,
+    (entrada) => d.casosDeUso().aplicarAnticipoAFactura(contexto, entrada),
+    (s) => ({ yaExistia: s.yaExistia }),
+  );
+}
+
+/** Deshacer lo aplicado de un anticipo contra un comprobante, con motivo. Repetido es éxito (`yaExistia`). */
+export function deshacerUnaAplicacion(
+  d: DependenciasDeCuentaDelProveedorWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<AnulacionParaLaPantalla>> {
+  return accionDeCompras(
+    d.respuesta,
+    crudo,
+    entradaDeDeshacerAplicacion,
+    (entrada) => {
+      const { importe, ...resto } = entrada;
+      return d
+        .casosDeUso()
+        .deshacerAplicacionDeAnticipo(
+          contexto,
+          importe === undefined ? resto : { ...resto, importe },
+        );
+    },
+    (s) => ({ yaExistia: s.yaExistia }),
+  );
+}
+
+type RDeConsulta<K extends "anticiposSinFacturaAplicada" | "aplicacionesAlComprobante"> =
+  Awaited<
+    ReturnType<ReturnType<DependenciasDeCuentaDelProveedorWeb["consultas"]>[K]>
+  > extends infer R
+    ? R extends Readonly<{ ok: true; valor: infer V }>
+      ? V
+      : never
+    : never;
+export type AnticiposParaLaPantalla = RDeConsulta<"anticiposSinFacturaAplicada">;
+export type AplicacionesDelComprobanteParaLaPantalla = RDeConsulta<"aplicacionesAlComprobante">;
+
+/**
+ * Lo que necesita el detalle de una factura o un gasto para «Aplicar anticipo» y «Deshacer aplicación»: lo aplicado, lo que falta pagar y los anticipos del proveedor con algo sin aplicar. Una lectura: no escribe. Sin permiso, con
+ * alcance menor que todas las sucursales o con un comprobante que no es de la empresa, el genérico (no se distingue).
+ */
+export function cargarLosAnticiposDelComprobante(
+  d: DependenciasDeCuentaDelProveedorWeb,
+  contexto: ContextoOperativo,
+  comprobanteId: string,
+): Promise<
+  Respuesta<
+    Readonly<{
+      aplicaciones: AplicacionesDelComprobanteParaLaPantalla;
+      anticipos: AnticiposParaLaPantalla;
+    }>
+  >
+> {
+  return accionDeCompras(
+    d.respuesta,
+    { comprobanteId },
+    entradaDeComprobanteDeLaCuenta,
+    async (entrada) => {
+      const aplicaciones = await d.consultas().aplicacionesAlComprobante(contexto, entrada);
+      if (!aplicaciones.ok) return aplicaciones;
+      const anticipos = await d
+        .consultas()
+        .anticiposSinFacturaAplicada(contexto, { proveedorId: aplicaciones.valor.proveedorId });
+      if (!anticipos.ok) return anticipos;
+      return {
+        ok: true as const,
+        valor: { aplicaciones: aplicaciones.valor, anticipos: anticipos.valor },
+      };
+    },
+    (s) => s as never,
   );
 }

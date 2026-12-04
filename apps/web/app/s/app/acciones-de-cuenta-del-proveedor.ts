@@ -3,7 +3,9 @@
 import {
   anularElPagoACuentaDelProveedor,
   anularLaRetencionDelPago,
+  aplicarElAnticipoDelProveedor,
   completarLosDatosDeLaRetencion,
+  deshacerLaAplicacionDelAnticipo,
   pagarACuentaDelProveedor,
   registrarElAnticipoDelProveedor,
 } from "../../../servidor/cuenta-del-proveedor";
@@ -68,4 +70,41 @@ export async function completarLosDatosAccion(
 ): Promise<ResultadoDeCuenta> {
   void previo;
   return completarLosDatosDeLaRetencion(retencionId, versionVista, clave, ruta, datos);
+}
+
+/** «Aplicar anticipo» desde el detalle de una factura o un gasto: el comprobante y la clave se ligan con `.bind`; el anticipo y el importe los escribe la persona. */
+export async function aplicarDesdeElComprobanteAccion(
+  comprobanteId: string,
+  clave: string,
+  ruta: string,
+  previo: ResultadoDeCuenta,
+  datos: FormData,
+): Promise<ResultadoDeCuenta> {
+  void previo;
+  return aplicarElAnticipoDelProveedor({ comprobanteId }, clave, ruta, datos);
+}
+
+/** «Aplicar anticipo» desde un anticipo de la ficha del proveedor: el pago y la clave se ligan con `.bind`; la factura y el importe los escribe la persona. */
+export async function aplicarDesdeElAnticipoAccion(
+  pagoId: string,
+  clave: string,
+  ruta: string,
+  previo: ResultadoDeCuenta,
+  datos: FormData,
+): Promise<ResultadoDeCuenta> {
+  void previo;
+  return aplicarElAnticipoDelProveedor({ pagoId }, clave, ruta, datos);
+}
+
+/** «Deshacer aplicación»: el pago, el comprobante y la clave se ligan con `.bind`; el formulario solo manda el motivo. */
+export async function deshacerLaAplicacionAccion(
+  pagoId: string,
+  comprobanteId: string,
+  clave: string,
+  ruta: string,
+  previo: ResultadoDeCuenta,
+  datos: FormData,
+): Promise<ResultadoDeCuenta> {
+  void previo;
+  return deshacerLaAplicacionDelAnticipo(pagoId, comprobanteId, clave, ruta, datos);
 }

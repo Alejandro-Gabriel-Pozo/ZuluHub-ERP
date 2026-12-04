@@ -15,6 +15,7 @@ import { rutaDeLaFichaDelProveedor } from "../../../../../../../ui/plantillas/co
 import {
   anularElPagoACuentaAccion,
   anularLaRetencionAccion,
+  aplicarDesdeElAnticipoAccion,
   pagarACuentaAccion,
   registrarElAnticipoAccion,
 } from "../../../../acciones-de-cuenta-del-proveedor";
@@ -54,6 +55,7 @@ export default async function PaginaDeLaFichaDelProveedor({
             <SeccionDeCuenta
               permisos={cuenta.permisos}
               pagos={cuenta.pagos}
+              anticipos={cuenta.anticipos}
               facturas={facturasParaElegir(cuenta.facturas)}
               sucursales={cuenta.sucursales}
               cajas={cuenta.cajas}
@@ -68,6 +70,8 @@ export default async function PaginaDeLaFichaDelProveedor({
                 ),
                 anularPago: (pagoId) =>
                   anularElPagoACuentaAccion.bind(null, pagoId, nuevaClaveDeCuenta(), ruta),
+                aplicarDesdeElAnticipo: (pagoId) =>
+                  aplicarDesdeElAnticipoAccion.bind(null, pagoId, nuevaClaveDeCuenta(), ruta),
                 anularRetencion: (retencionId) =>
                   anularLaRetencionAccion.bind(null, retencionId, nuevaClaveDeCuenta(), ruta),
               }}

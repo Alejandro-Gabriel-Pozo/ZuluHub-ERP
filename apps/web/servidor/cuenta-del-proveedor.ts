@@ -3,7 +3,10 @@ import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import {
   anularUnPagoACuenta,
   anularUnaRetencion,
+  aplicarUnAnticipo,
   cargarLaCuentaDelProveedor,
+  cargarLosAnticiposDelComprobante,
+  deshacerUnaAplicacion,
   completarLosDatosDeUnaRetencion,
   pagarACuenta,
   registrarUnAnticipo,
@@ -11,6 +14,8 @@ import {
   type DependenciasDeCuentaDelProveedorWeb,
   type LoDeLaCuentaParaLaPantalla,
   type RetencionesIncompletasParaLaPantalla,
+  type AnticiposParaLaPantalla,
+  type AplicacionesDelComprobanteParaLaPantalla,
 } from "../../../src/composicion/cuenta-del-proveedor-web";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import type { ResultadoDeCuenta } from "../ui/plantillas/compras/cuenta/resultado-de-cuenta";
@@ -40,7 +45,12 @@ export function hoyDeLaCuenta(): string | null {
 
 export const nuevaClaveDeCuenta = (): string => crypto.randomUUID();
 
-export type { LoDeLaCuentaParaLaPantalla, RetencionesIncompletasParaLaPantalla };
+export type {
+  AnticiposParaLaPantalla,
+  AplicacionesDelComprobanteParaLaPantalla,
+  LoDeLaCuentaParaLaPantalla,
+  RetencionesIncompletasParaLaPantalla,
+};
 
 export function cargarLaCuenta(
   contexto: ContextoOperativo,
@@ -65,6 +75,7 @@ export async function cargarLoDeLaCuenta(contexto: ContextoOperativo, proveedorI
     permisos,
     hoy,
     pagos: cuenta.dato.pagos,
+    anticipos: cuenta.dato.anticipos,
     facturas: cuenta.dato.facturas,
     sucursales: await cargarLasSucursalesDelGasto(contexto),
     cajas: cajas !== null && cajas.ok ? cajas.dato.cajas : [],
@@ -305,6 +316,64 @@ export async function completarLosDatosDeLaRetencion(
         retencionId,
         versionVista,
         ...informados,
+      }),
+    ),
+    ruta,
+  );
+}
+
+/**
+ * Lo del detalle de una factura o un gasto para aplicar y deshacer anticipos: lo aplicado, lo que falta pagar y los anticipos del proveedor. `null` si la persona no puede pagar ni anular, o si no se pudo leer (sin alcance sobre todas las
+ * sucursales, comprobante que no es de la empresa): el detalle sigue igual, sin la sección (todo nace cerrado). Leer NO escribe.
+ */
+export async function cargarLoDeLosAnticiposDelComprobante(
+  contexto: ContextoOperativo,
+  comprobanteId: string,
+) {
+  const permisos = await accionesDeLaCuentaDelProveedor(contexto);
+  if (!permisos.pagar && !permisos.anularPago) return null;
+  const leido = await cargarLosAnticiposDelComprobante(dependencias, contexto, comprobanteId);
+  return leido.ok ? { permisos, ...leido.dato } : null;
+}
+
+/**
+ * Aplicar un anticipo: el pago o el comprobante (uno de los dos, según desde dónde se abre la hoja) y la clave del intento se ligan con `.bind`; el otro lo elige la persona en la hoja y viaja como `pagoId` o `comprobanteId`; el
+ * importe como texto. Lo que se ligó manda sobre lo que venga en el formulario.
+ */
+export async function aplicarElAnticipoDelProveedor(
+  fijo: Readonly<{ pagoId?: string; comprobanteId?: string }>,
+  clave: string,
+  ruta: string,
+  datos: FormData,
+): Promise<ResultadoDeCuenta> {
+  return terminar(
+    await conLaEmpresa((contexto) =>
+      aplicarUnAnticipo(dependencias, contexto, {
+        clave,
+        pagoId: fijo.pagoId ?? textoDe(datos, "pagoId"),
+        comprobanteId: fijo.comprobanteId ?? textoDe(datos, "comprobanteId"),
+        importe: textoDe(datos, "importe"),
+      }),
+    ),
+    ruta,
+  );
+}
+
+/** Deshacer lo aplicado de un anticipo contra un comprobante (todo lo aplicado de ese pago), con motivo. El pago, el comprobante y la clave se ligan con `.bind`. */
+export async function deshacerLaAplicacionDelAnticipo(
+  pagoId: string,
+  comprobanteId: string,
+  clave: string,
+  ruta: string,
+  datos: FormData,
+): Promise<ResultadoDeCuenta> {
+  return terminar(
+    await conLaEmpresa((contexto) =>
+      deshacerUnaAplicacion(dependencias, contexto, {
+        clave,
+        pagoId,
+        comprobanteId,
+        motivo: textoDe(datos, "motivo"),
       }),
     ),
     ruta,
