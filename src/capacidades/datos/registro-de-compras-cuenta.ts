@@ -1,0 +1,164 @@
+import { DE_LA_CUENTA, PAGAR_A_CUENTA, PANEL_DE_CUENTA } from "./del-pago-a-cuenta-de-compras";
+import type { DefinicionDeDato } from "./tipos-de-datos";
+
+/**
+ * Los datos de la cuenta del proveedor (Compras CP-2c-1: «Pagar a cuenta» y «Registrar anticipo») del registro de datos (ver `registro.ts`), en su propio archivo (una línea en el registro por módulo): cómo se aplica el pago, las facturas
+ * elegidas, las retenciones con los datos del certificado y el reparto del anticipo por sucursal. Los datos que ya existen (fecha, medio, importe del medio, caja, motivo del egreso y motivo de anulación) suman su consumidor
+ * y su propósito en su archivo. Los largos y la forma de cada dato viven UNA vez en el dominio (`retencion.ts`, `reparto-del-gasto.ts`): la pantalla manda lo escrito y el servidor decide.
+ */
+
+const REQUIERE_COMPRAS = { modulo: "compras", estadoDeEmpresa: ["ACTIVE"] } as const;
+const RETENCION = "src/modulos/compras/dominio/retencion.ts";
+const PAGO_A_CUENTA = "src/modulos/compras/dominio/pago-a-cuenta.ts";
+const REPARTO = "src/modulos/compras/dominio/reparto-del-gasto.ts";
+
+export const DATOS_DE_COMPRAS_CUENTA = {
+  "modo-de-aplicacion-del-pago-a-cuenta": {
+    // Dos opciones cerradas: «La más antigua primero» (el servidor reparte por vencimiento) o «Elegir facturas»; la pantalla ofrece las dos y el servidor valida lo que llega.
+    ficha: PAGO_A_CUENTA,
+    propositos: [
+      DE_LA_CUENTA(
+        "Cómo se aplica un pago a cuenta a las facturas abiertas del proveedor: la más antigua primero, o las que se eligen.",
+      ),
+    ],
+    consumidores: [PANEL_DE_CUENTA],
+    ponerPor: PAGAR_A_CUENTA,
+    requiere: REQUIERE_COMPRAS,
+  },
+  "factura-elegida-del-pago-a-cuenta": {
+    ficha: PAGO_A_CUENTA,
+    propositos: [
+      DE_LA_CUENTA(
+        "Qué facturas abiertas del proveedor cancela un pago a cuenta (modo «Elegir facturas»).",
+      ),
+    ],
+    consumidores: [PANEL_DE_CUENTA],
+    ponerPor: PAGAR_A_CUENTA,
+    requiere: REQUIERE_COMPRAS,
+  },
+  "importe-de-factura-del-pago-a-cuenta": {
+    ficha: PAGO_A_CUENTA,
+    propositos: [
+      DE_LA_CUENTA(
+        "Cuánto de un pago a cuenta se aplica a cada factura elegida; que no pase de lo pendiente ni de lo pagado lo comprueba el servidor.",
+      ),
+    ],
+    consumidores: [PANEL_DE_CUENTA],
+    ponerPor: PAGAR_A_CUENTA,
+    requiere: REQUIERE_COMPRAS,
+  },
+  "tipo-de-retencion-del-pago-a-cuenta": {
+    ficha: RETENCION,
+    propositos: [
+      DE_LA_CUENTA(
+        "Tipo de una retención practicada al pagar (lista cerrada: Ganancias, IVA, Ingresos Brutos, SUSS u Otra).",
+      ),
+    ],
+    consumidores: [PANEL_DE_CUENTA],
+    ponerPor: PAGAR_A_CUENTA,
+    requiere: REQUIERE_COMPRAS,
+  },
+  "descripcion-de-retencion-del-pago-a-cuenta": {
+    ficha: RETENCION,
+    propositos: [
+      DE_LA_CUENTA("Descripción de una retención de tipo «Otra» (obligatoria solo con ese tipo)."),
+    ],
+    consumidores: [PANEL_DE_CUENTA],
+    ponerPor: PAGAR_A_CUENTA,
+    requiere: REQUIERE_COMPRAS,
+  },
+  "importe-de-retencion-del-pago-a-cuenta": {
+    ficha: RETENCION,
+    propositos: [
+      DE_LA_CUENTA(
+        "Importe retenido, en pesos y mayor que cero: cancela deuda igual que lo transferido y no mueve caja ni banco.",
+      ),
+    ],
+    consumidores: [PANEL_DE_CUENTA],
+    ponerPor: PAGAR_A_CUENTA,
+    requiere: REQUIERE_COMPRAS,
+  },
+  "numero-de-certificado-de-retencion": {
+    ficha: RETENCION,
+    propositos: [
+      DE_LA_CUENTA(
+        "Número del certificado de una retención (opcional: solo se guarda, no se valida contra ARCA).",
+      ),
+    ],
+    consumidores: [PANEL_DE_CUENTA],
+    ponerPor: PAGAR_A_CUENTA,
+    requiere: REQUIERE_COMPRAS,
+  },
+  "fecha-de-certificado-de-retencion": {
+    ficha: RETENCION,
+    propositos: [
+      DE_LA_CUENTA("Fecha del certificado de una retención (opcional; no puede ser futura)."),
+    ],
+    consumidores: [PANEL_DE_CUENTA],
+    ponerPor: PAGAR_A_CUENTA,
+    requiere: REQUIERE_COMPRAS,
+  },
+  "regimen-de-retencion-del-pago-a-cuenta": {
+    ficha: RETENCION,
+    propositos: [DE_LA_CUENTA("Régimen o código de una retención (opcional; solo se guarda).")],
+    consumidores: [PANEL_DE_CUENTA],
+    ponerPor: PAGAR_A_CUENTA,
+    requiere: REQUIERE_COMPRAS,
+  },
+  "base-de-retencion-del-pago-a-cuenta": {
+    ficha: RETENCION,
+    propositos: [
+      DE_LA_CUENTA(
+        "Base sobre la que se retuvo, en pesos (opcional; solo se guarda, no se calcula).",
+      ),
+    ],
+    consumidores: [PANEL_DE_CUENTA],
+    ponerPor: PAGAR_A_CUENTA,
+    requiere: REQUIERE_COMPRAS,
+  },
+  "alicuota-de-retencion-del-pago-a-cuenta": {
+    ficha: RETENCION,
+    propositos: [
+      DE_LA_CUENTA(
+        "Alícuota de una retención, de 0 a 100 con hasta dos decimales (opcional; solo se guarda).",
+      ),
+    ],
+    consumidores: [PANEL_DE_CUENTA],
+    ponerPor: PAGAR_A_CUENTA,
+    requiere: REQUIERE_COMPRAS,
+  },
+  "referencia-de-retencion-del-pago-a-cuenta": {
+    ficha: RETENCION,
+    propositos: [
+      DE_LA_CUENTA(
+        "Referencia libre de una retención (opcional; no cuenta para el aviso de datos faltantes).",
+      ),
+    ],
+    consumidores: [PANEL_DE_CUENTA],
+    ponerPor: PAGAR_A_CUENTA,
+    requiere: REQUIERE_COMPRAS,
+  },
+  "sucursal-del-reparto-del-anticipo": {
+    // Sin primitiva propia: es la elección de UNA sucursal del alcance (o «sin sucursal», administración central); el servidor valida que exista, sea de la empresa y esté en el alcance.
+    ficha: REPARTO,
+    propositos: [
+      DE_LA_CUENTA(
+        "Sucursal a la que se imputa una parte de un anticipo (o «sin sucursal»: administración central).",
+      ),
+    ],
+    consumidores: [PANEL_DE_CUENTA],
+    ponerPor: PAGAR_A_CUENTA,
+    requiere: REQUIERE_COMPRAS,
+  },
+  "porcentaje-del-reparto-del-anticipo": {
+    ficha: REPARTO,
+    propositos: [
+      DE_LA_CUENTA(
+        "Porcentaje del anticipo que carga cada sucursal: hasta dos decimales y la suma tiene que ser 100; lo valida el servidor y la base.",
+      ),
+    ],
+    consumidores: [PANEL_DE_CUENTA],
+    ponerPor: PAGAR_A_CUENTA,
+    requiere: REQUIERE_COMPRAS,
+  },
+} as const satisfies Readonly<Record<string, DefinicionDeDato>>;

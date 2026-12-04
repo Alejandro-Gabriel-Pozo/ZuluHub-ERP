@@ -1,4 +1,9 @@
 import { texto } from "../../../../../../src/capacidades/vocabulario/vocabulario";
+import {
+  CLAVE_DE_TEXTO_DEL_MEDIO,
+  MEDIOS_PARA_ELEGIR,
+  type MedioDePago,
+} from "../pago/modelo-de-pago";
 
 /**
  * Los textos propios de la cuenta del proveedor ya resueltos (Compras CP-2c-1; aprobados por el dueño el 04/12/2026, DEC-COM-057). Lo ya aprobado en otras pantallas (declarar, fecha, medio, caja, motivo, importe, quitar, anular,
@@ -29,6 +34,29 @@ export type TextosDeCuenta = Readonly<{
   avisoRetencionDeclarada: string;
   pendiente: string;
   pagos: string;
+  /** Lo ya aprobado en otras pantallas (declarar pago, gastos, emitir): una regla, un lugar. */
+  declararPago: string;
+  fecha: string;
+  medio: string;
+  caja: string;
+  motivo: string;
+  importe: string;
+  sinElegir: string;
+  anular: string;
+  anulado: string;
+  cancelar: string;
+  cerrar: string;
+  guardar: string;
+  agregarMedio: string;
+  quitar: string;
+  sucursal: string;
+  porcentaje: string;
+  sinSucursal: string;
+  sumaDePorcentajes: string;
+  iva: string;
+  descripcion: string;
+  vence: string;
+  medios: Readonly<Record<MedioDePago, string>>;
 }>;
 
 export function textosDeCuenta(): TextosDeCuenta {
@@ -57,5 +85,29 @@ export function textosDeCuenta(): TextosDeCuenta {
     avisoRetencionDeclarada: texto({}, "compras.cuenta.aviso_retencion_declarada"),
     pendiente: texto({}, "compras.cuenta.pendiente"),
     pagos: texto({}, "compras.cuenta.pagos"),
+    declararPago: texto({}, "compras.pago.declarar"),
+    fecha: texto({}, "fiscal.pantalla.rotulo_fecha"),
+    medio: texto({}, "ventas.cobro.medio"),
+    caja: texto({}, "caja.pantalla.titulo"),
+    motivo: texto({}, "ventas.ticket.motivo"),
+    importe: texto({}, "ventas.cobro.importe"),
+    sinElegir: texto({}, "catalogo.dato.sin_elegir"),
+    anular: texto({}, "ventas.ticket.anular"),
+    anulado: texto({}, "caja.estado.anulado"),
+    cancelar: texto({}, "catalogo.accion.cancelar"),
+    cerrar: texto({}, "vidriera.producto.cerrar"),
+    guardar: texto({}, "catalogo.accion.guardar"),
+    agregarMedio: texto({}, "caja.medios.agregar"),
+    quitar: texto({}, "catalogo.accion.quitar"),
+    sucursal: texto({}, "caja.campo.sucursal"),
+    porcentaje: texto({}, "compras.gasto.porcentaje"),
+    sinSucursal: texto({}, "compras.gasto.sin_sucursal"),
+    sumaDePorcentajes: texto({}, "compras.gasto.suma_de_porcentajes"),
+    iva: texto({}, "compras.factura.iva"),
+    descripcion: texto({}, "fiscal.pantalla.emitir_descripcion"),
+    vence: texto({}, "compras.control.vence"),
+    medios: Object.fromEntries(
+      MEDIOS_PARA_ELEGIR.map((m) => [m, texto({}, CLAVE_DE_TEXTO_DEL_MEDIO[m])]),
+    ) as Record<MedioDePago, string>,
   };
 }

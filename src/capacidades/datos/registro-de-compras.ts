@@ -1,5 +1,10 @@
 import { DEL_REEMPLAZO as R } from "./del-reemplazo-de-compras";
 import { DEL_GASTO, PANTALLA_DE_NUEVO_GASTO, REGISTRAR_UN_GASTO } from "./del-gasto-de-compras";
+import {
+  ANULAR_EN_LA_CUENTA,
+  DE_LA_CUENTA,
+  HOJA_DE_ANULAR_EN_LA_CUENTA,
+} from "./del-pago-a-cuenta-de-compras";
 import type { DefinicionDeDato, Proposito } from "./tipos-de-datos";
 
 /**
@@ -130,9 +135,16 @@ export const DATOS_DE_COMPRAS = {
         "Motivo obligatorio de anular una recepción que todavía está «Por confirmar».",
       ),
       R.proposito("Motivo obligatorio de anular la factura que se reemplaza."),
+      DE_LA_CUENTA("Motivo obligatorio de anular un pago a cuenta, un anticipo o una retención."),
     ],
-    consumidores: [HOJA_DE_ANULAR, HOJA_DE_ANULAR_PAGO, ACCIONES_DE_LA_RECEPCION, R.formulario],
-    ponerPor: [...ANULAR_COMPRA, ...ANULAR_PAGO, ...R.accion],
+    consumidores: [
+      HOJA_DE_ANULAR,
+      HOJA_DE_ANULAR_PAGO,
+      ACCIONES_DE_LA_RECEPCION,
+      R.formulario,
+      HOJA_DE_ANULAR_EN_LA_CUENTA,
+    ],
+    ponerPor: [...ANULAR_COMPRA, ...ANULAR_PAGO, ...R.accion, ...ANULAR_EN_LA_CUENTA],
     requiere: REQUIERE_COMPRAS,
   },
   "numero-de-punto-de-venta": {

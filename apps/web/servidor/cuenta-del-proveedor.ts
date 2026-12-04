@@ -12,7 +12,10 @@ import {
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import type { ResultadoDeCuenta } from "../ui/plantillas/compras/cuenta/resultado-de-cuenta";
 import { web } from "./composicion";
+import { accionesDeLaCuentaDelProveedor } from "./acciones-de-la-cuenta-del-proveedor";
 import { conLaEmpresa } from "./con-la-empresa";
+import { cargarLasSucursalesDelGasto } from "./gastos";
+import { cargarLasCajasParaPagar, hoyParaElPago } from "./pago-de-factura";
 import { dependenciasDeSesion } from "./sesion";
 
 /**
@@ -38,6 +41,28 @@ export function cargarLaCuenta(
   return cargarLaCuentaDelProveedor(dependencias, contexto, proveedorId);
 }
 
+/**
+ * Todo lo que necesita la sección «Pagos» de la ficha: los permisos, los pagos, las facturas abiertas, las sucursales del alcance, las cajas abiertas y el día de hoy. `null` si la persona no tiene ningún permiso de la cuenta o si no se pudo
+ * leer (sin alcance sobre todas las sucursales, sin permiso, sin «hoy»): la sección no se dibuja (todo nace cerrado) y la ficha sigue igual. Leer NO escribe.
+ */
+export async function cargarLoDeLaCuenta(contexto: ContextoOperativo, proveedorId: string) {
+  const permisos = await accionesDeLaCuentaDelProveedor(contexto);
+  if (!permisos.pagar && !permisos.anularPago) return null;
+  const hoy = hoyParaElPago(new Date());
+  if (hoy === null) return null;
+  const cuenta = await cargarLaCuenta(contexto, proveedorId);
+  if (!cuenta.ok) return null;
+  const cajas = permisos.pagar ? await cargarLasCajasParaPagar(contexto) : null;
+  return {
+    permisos,
+    hoy,
+    pagos: cuenta.dato.pagos,
+    facturas: cuenta.dato.facturas,
+    sucursales: await cargarLasSucursalesDelGasto(contexto),
+    cajas: cajas !== null && cajas.ok ? cajas.dato.cajas : [],
+  };
+}
+
 const terminar = (r: Respuesta<unknown>, ruta: string): ResultadoDeCuenta =>
   r.ok ? { estado: "HECHO", ruta } : { estado: "ERROR", error: r.error };
 
@@ -61,30 +86,46 @@ function mediosDe(datos: FormData): { medio: string; importe: string }[] {
     .filter((m) => m.medio !== "" || m.importe !== "");
 }
 
-/** Las retenciones: una fila por `retTipo` con sus campos paralelos; lo que no se informó viaja vacío y la frontera lo descarta. */
+const CAMPOS_DE_RETENCION = [
+  "tipo",
+  "importe",
+  "descripcion",
+  "numero",
+  "fecha",
+  "regimen",
+  "base",
+  "alicuota",
+  "referencia",
+] as const;
+const FORMA_DEL_CAMPO_DE_RETENCION = new RegExp(
+  `^ret_(\\d{1,6})_(${CAMPOS_DE_RETENCION.join("|")})$`,
+);
+
+/**
+ * Las retenciones: cada campo viaja como `ret_<fila>_<campo>` y solo los de las filas que existen (una fila agregada y quitada no deja huecos que desalineen los demás); lo que no se informó es vacío y la frontera lo
+ * descarta. Se leen por el número de fila, en orden.
+ */
 function retencionesDe(datos: FormData): Record<string, string>[] {
-  const campos = {
-    tipo: textosDe(datos, "retTipo"),
-    importe: textosDe(datos, "retImporte"),
-    descripcion: textosDe(datos, "retDescripcion"),
-    numeroDeCertificado: textosDe(datos, "retNumero"),
-    fechaDelCertificado: textosDe(datos, "retFecha"),
-    regimen: textosDe(datos, "retRegimen"),
-    base: textosDe(datos, "retBase"),
-    alicuota: textosDe(datos, "retAlicuota"),
-    referencia: textosDe(datos, "retReferencia"),
-  };
-  return campos.tipo.map((tipo, i) => ({
-    tipo,
-    importe: campos.importe[i] ?? "",
-    descripcion: campos.descripcion[i] ?? "",
-    numeroDeCertificado: campos.numeroDeCertificado[i] ?? "",
-    fechaDelCertificado: campos.fechaDelCertificado[i] ?? "",
-    regimen: campos.regimen[i] ?? "",
-    base: campos.base[i] ?? "",
-    alicuota: campos.alicuota[i] ?? "",
-    referencia: campos.referencia[i] ?? "",
-  }));
+  const filas = new Map<number, Partial<Record<(typeof CAMPOS_DE_RETENCION)[number], string>>>();
+  for (const [clave, valor] of datos.entries()) {
+    const m = FORMA_DEL_CAMPO_DE_RETENCION.exec(clave);
+    if (m === null || typeof valor !== "string") continue;
+    const fila = Number(m[1]);
+    filas.set(fila, { ...filas.get(fila), [m[2] as (typeof CAMPOS_DE_RETENCION)[number]]: valor });
+  }
+  return [...filas.entries()]
+    .sort(([a], [b]) => a - b)
+    .map(([, f]) => ({
+      tipo: f.tipo ?? "",
+      importe: f.importe ?? "",
+      descripcion: f.descripcion ?? "",
+      numeroDeCertificado: f.numero ?? "",
+      fechaDelCertificado: f.fecha ?? "",
+      regimen: f.regimen ?? "",
+      base: f.base ?? "",
+      alicuota: f.alicuota ?? "",
+      referencia: f.referencia ?? "",
+    }));
 }
 
 /** La caja y el motivo solo viajan con efectivo: ausentes son `undefined` (no «vacío»). */
@@ -97,13 +138,14 @@ function cajaDe(datos: FormData): Record<string, string> {
   };
 }
 
-/** Las facturas elegidas: una fila por `facturaId` con su `facturaImporte`; sin ninguna y con `loMasAntiguo` el servidor reparte. */
+/** Las facturas elegidas: un campo `factura:<id>` con su importe por cada una (solo viajan las elegidas); sin ninguna y con `loMasAntiguo` el servidor reparte. */
 function facturasDe(datos: FormData): { comprobanteId: string; importe: string }[] {
-  const ids = textosDe(datos, "facturaId");
-  const importes = textosDe(datos, "facturaImporte");
-  return ids
-    .map((comprobanteId, i) => ({ comprobanteId, importe: importes[i] ?? "" }))
-    .filter((f) => f.importe !== "");
+  const salida: { comprobanteId: string; importe: string }[] = [];
+  for (const [clave, valor] of datos.entries()) {
+    if (!clave.startsWith("factura:") || typeof valor !== "string" || valor === "") continue;
+    salida.push({ comprobanteId: clave.slice("factura:".length), importe: valor });
+  }
+  return salida;
 }
 
 export async function pagarACuentaDelProveedor(
