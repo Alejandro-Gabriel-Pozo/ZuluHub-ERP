@@ -239,9 +239,9 @@ function armarPuerta(
               sucursalId(sucursalImputadaId),
             );
             if (!alcanceImputado.ok) return alcanceImputado;
-            if ((await tx.sucursales.jornadaDe(sucursalId(sucursalImputadaId))) === null) {
-              return err("SUCURSAL_NO_ENCONTRADA");
-            }
+            // Con la empresa en el filtro (no solo por RLS) y ABIERTA: el alcance «TODAS» deja pasar cualquier id, así que una cerrada se rechaza acá.
+            const destino = await tx.sucursales.obtener(empresaId, sucursalId(sucursalImputadaId));
+            if (destino === null || !destino.activa) return err("SUCURSAL_NO_ENCONTRADA");
           }
           if (terceroPersona !== null) {
             const esMiembro = await tx.empleados.esMiembroActivo(

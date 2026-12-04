@@ -34,7 +34,7 @@ import type { RubrosParaCaja } from "./rubros-para-caja";
 export type TxDeCaja = LecturaDeEstados &
   TxDeJornadas &
   Readonly<{
-    sucursales: Pick<RepositorioDeSucursales, "jornadaDe">;
+    sucursales: Pick<RepositorioDeSucursales, "jornadaDe" | "obtener">;
     sesiones: RepositorioDeSesiones;
     movimientos: RepositorioDeMovimientos;
     /** El acto «movimiento de dinero» (solo inserción): la salida de dinero lo escribe junto con su egreso. */

@@ -283,8 +283,10 @@ describe.skipIf(base === null)("caja: salida de dinero con rubro y sucursal (GS-
     const sucursalDos = await otraSucursalDeCaja(dueno, m.empresa, "Dos");
     const operador = await sumarPersona(dueno, m, "OPERADOR", true);
     const comoOperador = conAhora(operador(), en(5));
+    const cerrada = await otraSucursalDeCaja(dueno, m.empresa, "Cerrada");
+    await dueno.query("update sucursal set activa = false where id = $1", [cerrada]);
     const antes = await foto(m);
-    for (const sucursalImputadaId of [UUID_QUE_NO_EXISTE, otra.sucursal, "no-es-un-id"]) {
+    for (const sucursalImputadaId of [UUID_QUE_NO_EXISTE, otra.sucursal, "no-es-un-id", cerrada]) {
       expect(await salida(m, { rubroId: rubro, sucursalImputadaId }), sucursalImputadaId).toEqual({
         ok: false,
         error: "SUCURSAL_NO_ENCONTRADA",

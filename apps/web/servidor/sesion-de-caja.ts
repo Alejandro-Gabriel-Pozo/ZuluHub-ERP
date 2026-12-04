@@ -57,8 +57,8 @@ export type ImputacionParaLaSalida = Readonly<{
 
 /**
  * Lo que ofrece la pantalla «Salida de dinero» para imputar el gasto (GS-CAJA). La sucursal de la caja es la elegida en el dispositivo, validada por el servidor (`laSucursal`); las que se pueden elegir
- * son las ABIERTAS de su alcance (el caso de uso lo vuelve a validar). Los rubros solo con `rubros_de_gasto.ver`: sin él (o si la lectura falla) no se ofrece el campo y una salida de gasto no se carga (todo
- * nace cerrado). Solo lectura.
+ * son las ABIERTAS de su alcance (el caso de uso lo vuelve a validar). Los rubros solo con `rubros_de_gasto.ver`: sin él (o si la lectura falla) la PANTALLA no ofrece el campo y el botón queda apagado. El caso
+ * de uso NO exige `rubros_de_gasto.ver` al imputar (pregunta pendiente al dueño). Solo lectura.
  */
 export async function cargarLaImputacionDeLaSalida(
   contexto: ContextoOperativo,
