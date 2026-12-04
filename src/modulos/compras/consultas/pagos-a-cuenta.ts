@@ -1,18 +1,20 @@
 import type { DependenciasDeConsultasDeCompras } from "../casos-de-uso/contrato";
 import {
   anticiposSinFacturaAplicadaDentro,
-  aplicacionesAlComprobanteDentro,
   facturasAbiertasDelProveedorDentro,
   pagosDeUnProveedorDentro,
   retencionesConDatosIncompletosDentro,
   type AnticipoSinAplicar,
-  type AplicacionAlComprobante,
-  type AplicacionesDelComprobante,
   type FacturaAbiertaDelProveedor,
   type EntradaDeRetencionesIncompletas,
   type PagoACuentaDeUnProveedor,
   type PaginaDeRetencionesIncompletas,
 } from "../casos-de-uso/lectura-de-pagos-a-cuenta";
+import {
+  aplicacionesAlComprobanteDentro,
+  type AplicacionAlComprobante,
+  type AplicacionesDelComprobante,
+} from "../casos-de-uso/lectura-de-aplicaciones";
 import { type Lector, type RDeConsulta } from "./comun";
 
 export type {
