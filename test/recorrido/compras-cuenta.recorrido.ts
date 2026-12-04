@@ -237,6 +237,8 @@ describe.skipIf(base === null)("recorrido de compras: la cuenta del proveedor", 
     await hoja.getByRole("button", { name: "Guardar" }).dblclick();
     await expect.poll(() => auditorias("RETENCION_DATOS_COMPLETADOS")).toBe(antes + 1);
     await pagina.getByRole("dialog").waitFor({ state: "detached" });
+    // Vuelve al listado con el período que se miraba (la ruta de vuelta lleva su `?desde=…&hasta=…`).
+    expect(pagina.url()).toContain("/compras/retenciones-incompletas?desde=");
     expect(
       await contar("select count(*)::text as n from dato_de_retencion where empresa_id = $1", [
         mundo.empresa,

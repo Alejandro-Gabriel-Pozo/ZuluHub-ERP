@@ -83,7 +83,8 @@ export async function cargarLoDeLaCuenta(contexto: ContextoOperativo, proveedorI
 }
 
 /** La ruta a la que vuelve la pantalla es siempre una dirección propia de la app (`/…`, nunca `//host` ni `javascript:`): defensa en profundidad, aunque hoy la fija la página y viaja cifrada. */
-const esRutaPropia = (ruta: string): boolean => /^\/(?!\/)[\w\-./[\]]*$/.test(ruta);
+const esRutaPropia = (ruta: string): boolean =>
+  /^\/(?!\/)[\w\-./[\]%]*(\?[\w\-./%=&]*)?$/.test(ruta);
 
 const terminar = (r: Respuesta<unknown>, ruta: string): ResultadoDeCuenta =>
   r.ok && esRutaPropia(ruta)
