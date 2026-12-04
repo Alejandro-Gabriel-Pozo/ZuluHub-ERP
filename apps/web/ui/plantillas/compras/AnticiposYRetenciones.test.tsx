@@ -22,7 +22,7 @@ const GENERICO = {
 } as never;
 type Accion = (previo: ResultadoDeCuenta, datos: FormData) => Promise<ResultadoDeCuenta>;
 const textos = textosDeCuenta();
-const ok = (): Accion => vi.fn<Accion>(() => Promise.resolve(CUENTA_INICIAL));
+const ok = () => vi.fn<Accion>(() => Promise.resolve(CUENTA_INICIAL));
 const colgada = () => {
   let liberar: () => void = () => undefined;
   const accion = vi.fn<Accion>(async () => {
