@@ -273,4 +273,29 @@ describe.skipIf(base === null)("compras: anular un pago a cuenta", () => {
     }
     expect(await espejos(m)).toBe(1);
   });
+
+  it("ALCANCE DE LA CAJA: quien anula tiene que alcanzar la caja de la que salió el efectivo; si no, no se anula nada", async () => {
+    const m = await armarMundo(c);
+    const f = await gastoDe(c, m, "1000.00", "1210.00");
+    const cajaAjena = await c.cajaAbierta({ ...m.e, sucursal: m.e.otraSucursal }, "5000.00");
+    const r = valorDe(
+      await pagar(m, {
+        medios: [{ medio: "EFECTIVO", importe: "1210.00" }],
+        salidaDeCaja: { cajaId: cajaAjena.cajaId, motivo: "Pago a cuenta" },
+        imputaciones: [{ comprobanteId: f, importe: "1210.00" }],
+      }),
+    );
+    const persona = m.e.administrador.personaId as string;
+    c.alcances.set(persona, [m.e.sucursal]);
+    try {
+      expect(await anular(m, r.pagoId, m.e.administrador)).toEqual({
+        ok: false,
+        error: "CAJA_DE_OTRA_SUCURSAL",
+      });
+      expect(await espejos(m)).toBe(0);
+    } finally {
+      c.alcances.delete(persona);
+    }
+    valorDe(await anular(m, r.pagoId));
+  });
 });

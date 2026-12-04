@@ -84,6 +84,7 @@ export function armarAnularPagoACuenta(dependencias: DependenciasDeCompras) {
             const devuelto = await dependencias.egresoDeCaja.anular(tx, contexto, {
               pagoId: pago.id,
               motivo: motivo.valor,
+              cajaId: pago.cajaId,
             });
             if (!devuelto.ok) return err(devuelto.error);
           }

@@ -232,7 +232,8 @@ export type EgresoDeCaja = Readonly<{
   anular(
     tx: TxDeCompras,
     contexto: ContextoOperativo,
-    entrada: Readonly<{ pagoId: string; motivo: string }>,
+    /** Con `cajaId` (la del pago a cuenta) se exige que esa caja esté dentro del alcance de quien anula, como al sacar el efectivo; sin él (el atajo de la factura completa), como siempre. */
+    entrada: Readonly<{ pagoId: string; motivo: string; cajaId?: string }>,
   ): Promise<Resultado<Readonly<{ anulacionId: string | null }>, CodigoDeEgresoDeCaja>>;
 }>;
 
