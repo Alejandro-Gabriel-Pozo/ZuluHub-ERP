@@ -49,7 +49,7 @@ export type PagoArmado = Readonly<{
   conRetencionesVigentes: boolean;
 }>;
 
-const nombreDelTipoDeRetencion = (
+export const nombreDelTipoDeRetencion = (
   tipo: string,
   descripcion: string | null,
   t: TextosDeCuenta,

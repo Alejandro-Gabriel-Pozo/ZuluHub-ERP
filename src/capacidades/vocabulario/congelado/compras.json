@@ -1997,6 +1997,97 @@
       "decision": "DEC-COM-057"
     }
   },
+  "compras.cuenta.aplicar_anticipo": {
+    "porDefecto": "Aplicar anticipo",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        "nombre": "textosDeCuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-057"
+    }
+  },
+  "compras.cuenta.deshacer_aplicacion": {
+    "porDefecto": "Deshacer aplicación",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        "nombre": "textosDeCuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-057"
+    }
+  },
+  "compras.cuenta.anticipos_sin_factura": {
+    "porDefecto": "Anticipos sin factura aplicada",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        "nombre": "textosDeCuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-057"
+    }
+  },
+  "compras.cuenta.retenciones_incompletas": {
+    "porDefecto": "Retenciones con datos incompletos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        "nombre": "textosDeCuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-057"
+    }
+  },
+  "compras.cuenta.incompletas": {
+    "porDefecto": "Incompletas",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        "nombre": "textosDeCuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-057"
+    }
+  },
+  "compras.cuenta.falta": {
+    "porDefecto": "Falta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        "nombre": "textosDeCuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-057"
+    }
+  },
+  "compras.cuenta.completar_datos": {
+    "porDefecto": "Completar datos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        "nombre": "textosDeCuenta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-057"
+    }
+  },
   "compras.factura.periodo": {
     "porDefecto": "Período",
     "usos": [

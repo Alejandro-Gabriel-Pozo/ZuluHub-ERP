@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { EnlaceDeAccion } from "../../../componentes/EnlaceDeAccion";
 import { Aviso } from "../../../componentes/Aviso";
 import { Insignia } from "../../../componentes/Insignia";
@@ -50,6 +51,8 @@ export type PropsDePantallaDeFichaDeGasto = Readonly<{
       accion: PropsDeSalidasDelGasto["marcadas"][number]["accion"];
     }>[];
   }>;
+  /** Lo de los anticipos (Compras CP-2c-2: «Aplicar anticipo» y lo aplicado): lo arma la página solo si la persona puede ver o hacer algo; sin ello, la ficha queda como estaba. */
+  anticipos?: ReactNode;
 }>;
 
 /**
@@ -65,6 +68,7 @@ export function PantallaDeFichaDeGasto({
   acciones = { puedeAjustar: false, puedeAnular: false },
   accionDeAnular,
   salidas,
+  anticipos,
 }: PropsDePantallaDeFichaDeGasto) {
   const f = armarLaFichaDelGasto(ficha, sucursales, textos, deLaFactura);
   return (
@@ -162,6 +166,7 @@ export function PantallaDeFichaDeGasto({
           </ul>
         </section>
       ) : null}
+      {anticipos}
     </div>
   );
 }

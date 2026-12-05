@@ -43,6 +43,7 @@ export const DECLARACIONES_DE_CONSULTAS = {
   fichaDeGasto: { accion: "gastos.ver" },
   facturasAbiertasDelProveedor: { accion: "comprobantes_de_proveedor.pagar" },
   anticiposSinFacturaAplicada: { accion: "comprobantes_de_proveedor.pagar" },
+  aplicacionesAlComprobante: { accion: "comprobantes_de_proveedor.pagar" },
   pagosDeUnProveedor: { accion: "comprobantes_de_proveedor.pagar" },
   retencionesConDatosIncompletos: { accion: "comprobantes_de_proveedor.pagar" },
   listarRubrosParaGasto: { accion: "gastos.registrar" },
