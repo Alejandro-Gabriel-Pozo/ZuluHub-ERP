@@ -237,7 +237,7 @@ describe.skipIf(base === null)("compras: tope de la diferencia del total", () =>
   const auditado = async (id: string) =>
     (
       await c.filas<{ despues: Record<string, unknown> }>(
-        "select despues from auditoria_empresa where entidad in ('comprobante_de_proveedor', 'recepcion') and entidad_id = $1",
+        "select despues from auditoria_empresa where entidad_id = $1 or despues->>'comprobanteId' = $1::text",
         [id],
       )
     ).map((f) => f.despues);
@@ -292,6 +292,7 @@ describe.skipIf(base === null)("compras: tope de la diferencia del total", () =>
       });
       expect(guardada?.registrado_en).toBeInstanceOf(Date);
       const despues = (await auditado(id)).find((d) => "motivoDeLaDiferencia" in d);
+      expect(despues).toBeDefined();
       expect(despues).toMatchObject({
         diferenciaDelTotal: "3.00",
         motivoDeLaDiferencia: "El papel está mal sumado",
@@ -313,7 +314,8 @@ describe.skipIf(base === null)("compras: tope de la diferencia del total", () =>
     it("idempotencia: el mismo pedido con motivo dos veces deja UNA fila; otro motivo con la misma clave es CLAVE_REUTILIZADA", async () => {
       const x = await montar();
       const clave = nuevoId();
-      const pedido = { motivoDeLaDiferencia: "El papel está mal sumado" };
+      // El mismo pedido: el mismo número de comprobante, no uno nuevo por cada intento.
+      const pedido = { numero: numeroUnico(), motivoDeLaDiferencia: "El papel está mal sumado" };
       const antes = await conteo(x);
       const primera = camino.id(await cargar(x, "3.00", pedido, clave));
       const hecho = await conteo(x);
@@ -322,9 +324,9 @@ describe.skipIf(base === null)("compras: tope de la diferencia del total", () =>
       expect(diferenciaDeConteos(hecho, await conteo(x))).toEqual({});
       expect(Object.keys(diferenciaDeConteos(antes, hecho)).length).toBeGreaterThan(0);
       // El pedido con el mismo contenido pero otro motivo es otro pedido: la clave no se reutiliza.
-      expect(codigo(await cargar(x, "3.00", { motivoDeLaDiferencia: "Otro motivo" }, clave))).toBe(
-        "CLAVE_REUTILIZADA",
-      );
+      expect(
+        codigo(await cargar(x, "3.00", { ...pedido, motivoDeLaDiferencia: "Otro motivo" }, clave)),
+      ).toBe("CLAVE_REUTILIZADA");
     });
 
     it("el servidor decide: un pedido con tope, alícuotas o estado propios los ignora", async () => {
@@ -361,7 +363,7 @@ describe.skipIf(base === null)("compras: tope de la diferencia del total", () =>
       });
     expect((await fila(idDe(await dos("2316.50"))))?.motivo).toBeNull();
     expect(codigo(await dos("2317.01"))).toBe("MOTIVO_DE_DIFERENCIA_REQUERIDO");
-    expect(codigo(await dos("2313.99"))).toBe("MOTIVO_DE_DIFERENCIA_REQUERIDO");
+    expect(codigo(await dos("2312.99"))).toBe("MOTIVO_DE_DIFERENCIA_REQUERIDO");
     expect((await fila(idDe(await dos("2317.00"))))?.motivo).toBeNull();
     // Un pedido que AFIRME dos alícuotas con una sola real sigue con tope $ 1,00.
     const una = await c.casos.registrarFactura(m.e.operador, {

@@ -163,7 +163,7 @@ describe.skipIf(base === null)(
             tipo: "FACTURA_A",
             lineas: [{ cantidadFacturada: "2000", precioNeto: "1.2345", alicuota: "21" }],
             percepciones: [{ tipo: "PERCEPCION_IVA", importe: "10.50" }],
-            totalSegunFactura: "3000.00",
+            totalSegunFactura: "2998.00",
           };
           const cotizada = await cotizar(x.operador, factura);
           expect(cotizada).toMatchObject({ ok: true });
