@@ -26,10 +26,18 @@ export type SalidaDeReenviarInvitacion = Readonly<{
 }>;
 
 export type ErrorAlReenviarInvitacion =
-  ErrorDeInvitacion | MotivoDeRechazo | EmpresaNoOpera | ErrorDePersistencia;
+  | ErrorDeInvitacion
+  | "EMAIL_DE_ADMIN_PLATAFORMA"
+  | MotivoDeRechazo
+  | EmpresaNoOpera
+  | ErrorDePersistencia;
 
 /** Errores de restricciones que forman parte del contrato de este caso de uso. */
-const RESTRICCIONES_ADMITIDAS = ["INVITACION_NO_PENDIENTE"] as const;
+const RESTRICCIONES_ADMITIDAS = [
+  "INVITACION_NO_PENDIENTE",
+  // H1: el email pasó a ser de un administrador de plataforma después de emitida la invitación (lo rechaza el disparador de `invitacion`, 0137; la de origen sigue pendiente).
+  "EMAIL_DE_ADMIN_PLATAFORMA",
+] as const;
 
 /**
  * Reenviar una invitación de usuario (diseño §6.3, R4). Contexto OPERATIVO con persona. En una
