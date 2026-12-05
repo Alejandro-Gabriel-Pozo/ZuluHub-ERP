@@ -17,8 +17,8 @@ import type { ErrorDePersistencia, Transacciones } from "../puertos/transaccione
 import {
   DECLARACIONES_DE_LECTURAS_DE_CUENTAS_DE_PROVEEDORES,
   crearLecturasDeCuentasDeProveedores,
-  type TxDeLecturasDeCuentas,
 } from "./lecturas-de-cuentas-de-proveedores";
+import type { TxDeLecturasDeCuentas } from "./tipos-de-lecturas-de-cuentas";
 
 /**
  * La cuenta de un proveedor desde el libro de saldos (NOTAS-1, pedido del dueño del 26/11/2026 sobre DEC-COM-006): lo que se le DEBE, lo que queda A FAVOR de la empresa (notas de crédito o pagos que superan lo

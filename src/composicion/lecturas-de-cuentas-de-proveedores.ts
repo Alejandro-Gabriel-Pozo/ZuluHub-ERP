@@ -1,22 +1,14 @@
 import type { DeclaracionDeCaso } from "../capacidades/permisos/declaracion";
 import { exigirAcciones } from "../capacidades/permisos/exigir";
-import type { ReglasDeEmpresa } from "../capacidades/permisos/empresa";
-import type { MotivoDeRechazo } from "../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../contexto/contexto";
 import { crearDirectorioDePartes } from "../modulos/clientes/publico";
-import {
-  ORIGEN_DEL_CARGO_DE_FACTURA,
-  ORIGEN_DE_LA_NOTA,
-  type TxDeConsultasDeCompras,
-} from "../modulos/compras/publico";
+import { ORIGEN_DEL_CARGO_DE_FACTURA, ORIGEN_DE_LA_NOTA } from "../modulos/compras/publico";
 import {
   cargosAbiertosDeLasPartes,
   estadoDeCuenta,
   saldoDeParte,
   saldoPorCentroDeCosto,
   saldosDeLasPartes,
-  type LecturaDeSaldos,
-  type TxDeSaldos,
 } from "../modulos/saldos_de_partes/publico";
 import {
   importeATexto,
@@ -29,7 +21,21 @@ import { ARS } from "../primitivas/dinero/moneda";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import { fechaCivilDesdeTexto, type FechaCivil } from "../primitivas/tiempo/fecha-civil";
 import { hoyEnArgentina } from "../primitivas/tiempo/fecha-civil-hasta-hoy";
-import type { ErrorDePersistencia, Transacciones } from "../puertos/transacciones";
+import {
+  ORDENES_DE_PROVEEDORES_CON_SALDO,
+  type DependenciasDeLecturasDeCuentas,
+  type EntradaDeEstadoDeCuenta,
+  type EntradaDeProveedoresConSaldo,
+  type ErrorDeLecturaDeCuentas,
+  type EstadoDeCuentaDelProveedor,
+  type FacturaAPagar,
+  type FacturasAPagarDelProveedor,
+  type ListaDeProveedoresConSaldo,
+  type MovimientoDeLaCuenta,
+  type ProveedorConSaldo,
+  type SaldoPorSucursalDelProveedor,
+  type TxDeLecturasDeCuentas,
+} from "./tipos-de-lecturas-de-cuentas";
 
 /**
  * Las lecturas de la cuenta de los proveedores (Compras CP-5; decisiones del dueño del 20/11 y 04/12/2026): la lista de proveedores con saldo, el estado de cuenta, las facturas a pagar con su «vencida» y el desglose del saldo
@@ -38,23 +44,6 @@ import type { ErrorDePersistencia, Transacciones } from "../puertos/transaccione
  * existe, que es de otra empresa, que no es proveedor o que está dado de baja sale `null`. Los importes salen como texto decimal en pesos (nunca `number`); «vencida» se MARCA y no bloquea nada (el día es el de Argentina).
  * Chequeo: `test/integracion/compras-cuenta-lecturas.test.ts`.
  */
-export type ErrorDeLecturaDeCuentas =
-  | MotivoDeRechazo
-  | ErrorDePersistencia
-  | "IDENTIFICADOR_INVALIDO"
-  | "ORDEN_INVALIDO"
-  | "FECHA_INVALIDA"
-  | "SUCURSAL_FUERA_DE_ALCANCE";
-
-export type TxDeLecturasDeCuentas = TxDeConsultasDeCompras &
-  LecturaDeSaldos &
-  Pick<TxDeSaldos, "asientos">;
-
-export type DependenciasDeLecturasDeCuentas = Readonly<{
-  transacciones: Transacciones<TxDeLecturasDeCuentas>;
-  reglas: ReglasDeEmpresa;
-}>;
-
 /** La acción que exigen las cuatro lecturas al guard (cruce X1): la misma que pagar, que es de gerente y administrador. */
 export const DECLARACIONES_DE_LECTURAS_DE_CUENTAS_DE_PROVEEDORES = {
   proveedoresConSaldo: { accion: "comprobantes_de_proveedor.pagar" },
@@ -62,114 +51,6 @@ export const DECLARACIONES_DE_LECTURAS_DE_CUENTAS_DE_PROVEEDORES = {
   facturasAPagarDelProveedor: { accion: "comprobantes_de_proveedor.pagar" },
   saldoPorSucursalDelProveedor: { accion: "comprobantes_de_proveedor.pagar" },
 } as const satisfies Record<string, DeclaracionDeCaso>;
-
-/** Por qué se ordena la lista: lo que se debe (de más a menos), la cantidad de facturas vencidas o el nombre. */
-export const ORDENES_DE_PROVEEDORES_CON_SALDO = ["SALDO", "VENCIDAS", "NOMBRE"] as const;
-export type OrdenDeProveedoresConSaldo = (typeof ORDENES_DE_PROVEEDORES_CON_SALDO)[number];
-
-export type EntradaDeProveedoresConSaldo = Readonly<{
-  /** Por defecto, `SALDO`. Los empates se rompen por nombre y, al final, por id: el orden es el mismo en cada lectura. */
-  orden?: OrdenDeProveedoresConSaldo | undefined;
-  /** Solo los que tienen alguna factura vencida. */
-  soloConVencidas?: boolean | undefined;
-}>;
-
-export type ProveedorConSaldo = Readonly<{
-  proveedorId: string;
-  nombre: string | null;
-  /** Lo que se le debe: la suma de lo pendiente de sus cargos abiertos (nunca negativo). */
-  aPagar: string;
-  /** Lo que queda a favor de la empresa (nunca negativo). Siempre `aPagar − saldo`. */
-  aFavor: string;
-  /** El saldo del libro: positivo se debe, negativo es a favor. */
-  saldo: string;
-  /** La suma de lo pendiente de sus cargos ya vencidos. */
-  vencido: string;
-  /** Cuántos de sus cargos abiertos están vencidos. */
-  vencidas: number;
-}>;
-
-export type ListaDeProveedoresConSaldo = Readonly<{
-  /** El día (Argentina, `AAAA-MM-DD`) al que se calcularon «vencida» y «vencido». */
-  alDia: string;
-  proveedores: readonly ProveedorConSaldo[];
-  /** `true`: la empresa tiene más proveedores de los que la lista admite y esta no es toda; quien la muestra no la da por completa. */
-  incompleta: boolean;
-}>;
-
-export type EntradaDeEstadoDeCuenta = Readonly<{
-  proveedorId: string;
-  /** Fecha de negocio `AAAA-MM-DD`, inclusive. Recorta las líneas, no el saldo corrido. */
-  desde?: string | undefined;
-  hasta?: string | undefined;
-}>;
-
-export type MovimientoDeLaCuenta = Readonly<{
-  asientoId: string;
-  clase: string;
-  naturaleza: "ORIGINAL" | "ANULACION";
-  /** Con su signo: positivo suma lo que se debe, negativo lo resta. */
-  importe: string;
-  /** El saldo real a ese momento (el recorte por fechas no lo cambia). */
-  saldoAcumulado: string;
-  fechaNegocio: string;
-  /** Cuándo se registró (instante, ISO 8601 en UTC). */
-  registradoEn: string;
-  /** Quién lo registró (el id de la persona). */
-  registradoPor: string;
-  /** El motivo, en un ajuste y en su anulación; `null` en el resto. */
-  detalle: string | null;
-  /** Si es el espejo de una anulación, el asiento que anula. */
-  anulaA: string | null;
-  venceEl: string | null;
-  origenTipo: string;
-  origenId: string;
-}>;
-
-export type EstadoDeCuentaDelProveedor = Readonly<{
-  proveedorId: string;
-  movimientos: readonly MovimientoDeLaCuenta[];
-  /** Cuántos movimientos había en el rango: si pasa del máximo, `movimientos` trae los MÁS RECIENTES y el saldo de cada uno sigue siendo el real. */
-  total: number;
-  recortado: boolean;
-}>;
-
-export type FacturaAPagar = Readonly<{
-  comprobanteId: string;
-  tipo: string | null;
-  puntoDeVenta: number | null;
-  numero: number | null;
-  /** `AAAA-MM-DD`; `null` si no vence. */
-  venceEl: string | null;
-  total: string;
-  pendiente: string;
-  /** Vencida a hoy (día de Argentina): se marca y no bloquea nada. */
-  vencida: boolean;
-}>;
-
-export type FacturasAPagarDelProveedor = Readonly<{
-  alDia: string;
-  /** Las facturas, gastos y notas de débito con algo pendiente, de la que vence primero a la última (las sin vencimiento al final). */
-  facturas: readonly FacturaAPagar[];
-  /** Lo pendiente de los cargos que no son un comprobante (un ajuste «Debemos más»): con las facturas suma lo que se le debe. */
-  otrosCargos: string;
-  /** Lo que se le debe en total: `Σ facturas + otrosCargos`. */
-  aPagar: string;
-}>;
-
-export type SaldoPorSucursal = Readonly<{
-  /** `null` = «sin sucursal». */
-  sucursalId: string | null;
-  /** Con signo: positivo se debe; negativo es a favor en esa sucursal. */
-  saldo: string;
-}>;
-
-export type SaldoPorSucursalDelProveedor = Readonly<{
-  proveedorId: string;
-  saldo: string;
-  /** Sucursal ascendente y «sin sucursal» al final; su suma es EXACTAMENTE `saldo`. */
-  sucursales: readonly SaldoPorSucursal[];
-}>;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 /** Cuántos movimientos devuelve el estado de cuenta como máximo (los más recientes): cada uno trae además quién lo registró. */
