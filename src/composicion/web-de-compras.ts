@@ -4,6 +4,7 @@ import { crearCuentaDelProveedor } from "./cuenta-del-proveedor";
 import { crearEgresoDeCaja } from "./egreso-de-caja";
 import { crearIvaDeLaEmpresa } from "./iva-de-la-empresa";
 import { crearLibroDeProveedores } from "./libro-de-proveedores";
+import { crearLibroDeReintegros } from "./reintegro-en-el-libro";
 import { perezoso } from "./perezoso";
 import { crearSalidasDelInformeDeGasto } from "./salidas-del-informe-de-gasto";
 import { crearSalidasParaCompras } from "./salidas-para-compras";
@@ -24,6 +25,7 @@ export function armarWebDeCompras({ conexiones, reglas }: BaseDeWeb) {
         egresoDeCaja: crearEgresoDeCaja(),
         salidasDeCaja: crearSalidasParaCompras(),
         libroDeProveedores: crearLibroDeProveedores(),
+        libroDeReintegros: crearLibroDeReintegros(),
         ivaDeLaEmpresa: crearIvaDeLaEmpresa(),
       }),
     ),

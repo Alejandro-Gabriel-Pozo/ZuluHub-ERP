@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-110",
+  "fecha": "2026-12-05",
+  "quien": "padre",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Reintegro del proveedor, primera etapa (CP-4a): solo medios que no pasan por caja. El efectivo espera a que Caja tenga el ingreso de dinero (CP-4b) y hoy se rechaza.",
+  "que_cambia": "Qué medios admite un reintegro: transferencia, tarjetas, QR u otro; nunca efectivo. Revertir: sumar EFECTIVO a los medios (dominio y CHECK de la base) cuando Caja tenga su ingreso de dinero, con su caja y su anulación.",
+  "donde": "Dueño 04/12/2026 (opción A, brief PR-CP-4 de Diseño §7); relayado por el orquestador 05/12/2026"
+}
