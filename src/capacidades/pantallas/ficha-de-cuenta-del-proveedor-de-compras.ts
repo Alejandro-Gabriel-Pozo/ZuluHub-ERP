@@ -13,7 +13,8 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
  *  2. Cada pago de la lista se titula con el texto del botón que lo creó («Pagar a cuenta» o «Registrar anticipo»): no hay un texto aprobado de «tipo de pago» (SUPUESTO a confirmar, DEC-COM-058).
  *  3. El reparto del anticipo ofrece una fila por sucursal del alcance (partes iguales, el sobrante a la primera); sin sucursales, «Sin sucursal» al 100. Sin botón de agregar o quitar filas.
  *  4. La sección «Pagos» solo se dibuja si la lectura del servidor la permite: con alcance menor que todas las sucursales (DEC-COM-048) la sección queda oculta.
- *  5. Aplicar y deshacer un anticipo, completar datos de una retención y el listado de retenciones con datos incompletos son de CP-2c-2.
+ *  6. (CP-2c-2) «Aplicar anticipo» y «Deshacer aplicación» viven en el detalle de una factura (`/compras/facturas/[id]`) y de un gasto (`/compras/gastos/[id]`) y, «Aplicar anticipo», también en «Anticipos sin factura aplicada» de la ficha del proveedor; las dos se ofrecen según el permiso (pagar y anular pagos) y la lectura exige alcance sobre todas las sucursales (DEC-COM-048).
+ *  5. (CP-2c-2) «Completar datos» y el listado «Retenciones con datos incompletos» (`/compras/retenciones-incompletas`, entrada de menú del área Compras con el permiso de pagar): el período usa «Desde», «Hasta», «Aplicar filtros» y «Página siguiente» del listado de comprobantes, y «Sin resultados» sin filas.
  */
 
 type FuenteDeTexto = Readonly<{ decidio: string; donde: string }>;
@@ -49,6 +50,17 @@ const USO = "apps/web/ui/plantillas/compras/cuenta/";
 export const FICHA_DE_CUENTA_DEL_PROVEEDOR_DE_COMPRAS = {
   archivos: [
     "apps/web/app/s/app/(operacion)/compras/proveedores/[id]/page.tsx",
+    "apps/web/app/s/app/(operacion)/compras/retenciones-incompletas/page.tsx",
+    "apps/web/app/s/app/(operacion)/compras/facturas/[id]/page.tsx",
+    "apps/web/app/s/app/(operacion)/compras/gastos/[id]/page.tsx",
+    "apps/web/pantallas/anticipos-del-comprobante.tsx",
+    "apps/web/ui/plantillas/compras/cuenta/HojaDeAplicarAnticipo.cliente.tsx",
+    "apps/web/ui/plantillas/compras/cuenta/SeccionDeAnticiposDelComprobante.tsx",
+    "apps/web/ui/plantillas/compras/cuenta/modelo-de-anticipos.ts",
+    "apps/web/ui/plantillas/compras/cuenta/FormularioDeFiltrosDeRetenciones.cliente.tsx",
+    "apps/web/ui/plantillas/compras/cuenta/HojaDeCompletarDatos.cliente.tsx",
+    "apps/web/ui/plantillas/compras/cuenta/PantallaDeRetencionesIncompletas.tsx",
+    "apps/web/ui/plantillas/compras/cuenta/modelo-de-retenciones-incompletas.ts",
     "apps/web/app/s/app/acciones-de-cuenta-del-proveedor.ts",
     "apps/web/servidor/cuenta-del-proveedor.ts",
     "apps/web/servidor/acciones-de-la-cuenta-del-proveedor.ts",
@@ -63,7 +75,12 @@ export const FICHA_DE_CUENTA_DEL_PROVEEDOR_DE_COMPRAS = {
     "src/composicion/cuenta-del-proveedor-web.ts",
     "src/composicion/entradas-de-cuenta-del-proveedor.ts",
   ],
-  rutas: ["/compras/proveedores/[id]"],
+  rutas: [
+    "/compras/proveedores/[id]",
+    "/compras/retenciones-incompletas",
+    "/compras/facturas/[id]",
+    "/compras/gastos/[id]",
+  ],
   acciones: ["comprobantes_de_proveedor.pagar", "comprobantes_de_proveedor.anular_pago"],
   botones: [
     {
@@ -100,6 +117,42 @@ export const FICHA_DE_CUENTA_DEL_PROVEEDOR_DE_COMPRAS = {
       id: "quitar",
       texto: "catalogo.accion.quitar",
       hace: { abre: "fila-de-medio-o-de-retencion" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "abrir-aplicar-anticipo",
+      texto: "compras.cuenta.aplicar_anticipo",
+      hace: { abre: "hoja-de-aplicar-anticipo" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "enviar-aplicar-anticipo",
+      texto: "compras.cuenta.aplicar_anticipo",
+      hace: { envia: "comprobantes_de_proveedor.pagar" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "abrir-deshacer-aplicacion",
+      texto: "compras.cuenta.deshacer_aplicacion",
+      hace: { abre: "hoja-de-deshacer-aplicacion" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "enviar-deshacer-aplicacion",
+      texto: "compras.cuenta.deshacer_aplicacion",
+      hace: { envia: "comprobantes_de_proveedor.anular_pago" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "abrir-completar-datos",
+      texto: "compras.cuenta.completar_datos",
+      hace: { abre: "hoja-de-completar-datos" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "enviar-completar-datos",
+      texto: "catalogo.accion.guardar",
+      hace: { envia: "comprobantes_de_proveedor.pagar" },
       sinPermiso: "AUSENTE",
     },
     {
@@ -282,6 +335,54 @@ export const FICHA_DE_CUENTA_DEL_PROVEEDOR_DE_COMPRAS = {
       fuente: DE_LA_FICHA,
     },
     "caja.medios.tipo.otro": {
+      usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
+      fuente: DE_LA_FICHA,
+    },
+    "compras.cuenta.aplicar_anticipo": { usos: [`${USO}textos-de-cuenta.ts`], fuente: DE_LA_FICHA },
+    "compras.cuenta.deshacer_aplicacion": {
+      usos: [`${USO}textos-de-cuenta.ts`],
+      fuente: DE_LA_FICHA,
+    },
+    "compras.cuenta.anticipos_sin_factura": {
+      usos: [`${USO}textos-de-cuenta.ts`],
+      fuente: DE_LA_FICHA,
+    },
+    "compras.cuenta.retenciones_incompletas": {
+      usos: [`${USO}textos-de-cuenta.ts`],
+      fuente: DE_LA_FICHA,
+    },
+    "compras.cuenta.incompletas": { usos: [`${USO}textos-de-cuenta.ts`], fuente: DE_LA_FICHA },
+    "compras.cuenta.falta": { usos: [`${USO}textos-de-cuenta.ts`], fuente: DE_LA_FICHA },
+    "compras.cuenta.completar_datos": { usos: [`${USO}textos-de-cuenta.ts`], fuente: DE_LA_FICHA },
+    "compras.factura.aplicada": {
+      usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
+      fuente: DE_LA_FICHA,
+    },
+    "compras.compra.proveedor": {
+      usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
+      fuente: DE_LA_FICHA,
+    },
+    "fiscal.pantalla.listado_rotulo_desde": {
+      usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
+      fuente: DE_LA_FICHA,
+    },
+    "fiscal.pantalla.listado_rotulo_hasta": {
+      usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
+      fuente: DE_LA_FICHA,
+    },
+    "fiscal.pantalla.listado_aplicar": {
+      usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
+      fuente: DE_LA_FICHA,
+    },
+    "fiscal.pantalla.listado_pagina_siguiente": {
+      usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
+      fuente: DE_LA_FICHA,
+    },
+    "catalogo.lista.sin_resultados": {
+      usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
+      fuente: DE_LA_FICHA,
+    },
+    "fiscal.pantalla.tipo_factura": {
       usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
       fuente: DE_LA_FICHA,
     },

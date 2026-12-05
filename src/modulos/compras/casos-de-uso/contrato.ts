@@ -246,6 +246,20 @@ export type LibroDeProveedores = Readonly<{
     contexto: ContextoOperativo,
     entrada: Readonly<{ pagoId: string; retenciones: readonly number[] }>,
   ): Promise<Resultado<string, CodigoDelLibroDeProveedores>>;
+  /** Lo aplicado de cada pago a cuenta pedido contra el cargo de UN comprobante, en pesos (lectura; solo sale lo que tiene algo aplicado). Lo que el pago imputó AL PAGAR no cuenta. */
+  aplicacionesAlComprobante(
+    tx: TxDeCompras | TxDeConsultasDeCompras,
+    contexto: ContextoOperativo,
+    entrada: Readonly<{
+      comprobanteId: string;
+      pagos: readonly Readonly<{ pagoId: string; retenciones: readonly number[] }>[];
+    }>,
+  ): Promise<
+    Resultado<
+      readonly Readonly<{ pagoId: string; aplicado: string }>[],
+      CodigoDelLibroDeProveedores
+    >
+  >;
   /** Los saldos a favor ABIERTOS del proveedor que salen de un pago a cuenta (lectura; sirve también a las consultas). */
   creditosAbiertosDelProveedor(
     tx: TxDeCompras | TxDeConsultasDeCompras,
@@ -394,6 +408,6 @@ export type DependenciasDeConsultasDeCompras = Readonly<{
   /** La lectura de los saldos a favor del libro (CP-2a-2): la composición la arma con `saldos_de_partes`. */
   libroDeProveedores: Pick<
     LibroDeProveedores,
-    "creditosAbiertosDelProveedor" | "cargosAbiertosDelProveedor"
+    "creditosAbiertosDelProveedor" | "cargosAbiertosDelProveedor" | "aplicacionesAlComprobante"
   >;
 }>;

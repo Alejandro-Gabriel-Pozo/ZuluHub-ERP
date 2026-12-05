@@ -184,6 +184,7 @@ export async function montarCompras(
       deshacerAplicacion: real.deshacerAplicacion,
       anularRetencionDelPago: real.anularRetencionDelPago,
       creditosAbiertosDelProveedor: real.creditosAbiertosDelProveedor,
+      aplicacionesAlComprobante: real.aplicacionesAlComprobante,
       excedenteDelPagoACuenta: real.excedenteDelPagoACuenta,
       // El ajuste manual del saldo (CP-5): pasa sin falla inyectada; sus pruebas arman su propio libro con la falla que necesitan.
       registrarAjusteDeSaldo: real.registrarAjusteDeSaldo,
