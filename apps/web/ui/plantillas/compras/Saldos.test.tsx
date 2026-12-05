@@ -316,6 +316,31 @@ describe("SeccionDeEstadoDeCuenta", () => {
     expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
   });
 
+  it("en el celular (390 px) los renglones de cada movimiento no se montan ni se salen de su recuadro, y el correo no se parte letra por letra", async () => {
+    await render(estado(null));
+    const lineas = [...document.querySelectorAll("section > div")];
+    expect(lineas.length).toBeGreaterThan(0);
+    for (const linea of lineas) {
+      const marco = linea.getBoundingClientRect();
+      const hijos = [...linea.children].map((h) => h.getBoundingClientRect());
+      for (const [i, h] of hijos.entries()) {
+        expect(h.left).toBeGreaterThanOrEqual(marco.left - 1);
+        expect(h.right).toBeLessThanOrEqual(marco.right + 1);
+        for (const o of hijos.slice(i + 1)) {
+          const seMonta =
+            h.left < o.right - 1 &&
+            o.left < h.right - 1 &&
+            h.top < o.bottom - 1 &&
+            o.top < h.bottom - 1;
+          expect(seMonta).toBe(false);
+        }
+      }
+    }
+    // El correo cabe en un renglón o dos (no una letra por renglón).
+    const correo = page.getByText("marta@hotel.test · Registrado 03/12/2026 09:15").element();
+    expect(correo.getBoundingClientRect().height).toBeLessThan(60);
+  });
+
   it("«Anulado» va SOLO en el original; el registro que lo anula dice «Anulación» con su motivo, sin la marca; el correo que no se pudo leer no se inventa", async () => {
     await render(estado(null));
     expect(page.getByText(/· Anulado/).elements()).toHaveLength(1);

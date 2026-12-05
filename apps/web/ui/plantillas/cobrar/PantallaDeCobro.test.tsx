@@ -138,6 +138,20 @@ afterEach(() => {
 });
 
 describe("PantallaDeCobro: la vista", () => {
+  it("en el celular (390 px) el selector «Medio» muestra el medio elegido y el importe entra en su recuadro", async () => {
+    await hoja();
+    const selector = medio().element() as HTMLSelectElement;
+    expect(selector.selectedOptions[0]?.text).toBe("Efectivo");
+    expect(selector.getBoundingClientRect().width).toBeGreaterThan(100);
+    expect(selector.scrollWidth).toBeLessThanOrEqual(selector.clientWidth);
+    const importe = campo("Importe").element();
+    const recuadro = importe.closest("[class*=fila]");
+    expect(importe.getBoundingClientRect().right).toBeLessThanOrEqual(
+      (recuadro as HTMLElement).getBoundingClientRect().right,
+    );
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+  });
+
   it("abre con el total, el efectivo con el total como importe y «Cobro completo»; sin violaciones de accesibilidad", async () => {
     await hoja();
     expect(document.querySelector("[data-total-del-cobro]")?.textContent).toBe("$ 1.000,00");
