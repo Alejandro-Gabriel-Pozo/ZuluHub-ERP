@@ -4,15 +4,18 @@ import { join } from "node:path";
 import pg from "pg";
 import { afterAll, afterEach, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { aplicarMigraciones } from "../../src/adaptadores/postgres/migraciones";
-import { nuevoId, valorDe } from "./clientes-apoyo";
+import { CONDICIONES_DE_IVA_DE_LA_EMPRESA } from "../../src/modulos/compras/dominio/comprobante";
+import { MAXIMO_DEL_MOTIVO_DE_ANULACION } from "../../src/modulos/compras/dominio/registrar-compra";
+import { RONDAS, nuevoId, valorDe } from "./clientes-apoyo";
 import {
   montarCompras,
   type EscenarioDeCompras,
   type MontajeDeCompras,
 } from "./compras-casos-apoyo";
-import { codigoDe } from "./concurrencia-apoyo";
+import { agotadaEnElResultado, codigoDe } from "./concurrencia-apoyo";
 import { contarFilasDeLaEmpresa, diferenciaDeConteos } from "./conteo-de-empresa-apoyo";
 import { crearBaseAparte, cuitUnico } from "./entorno";
+import { crearDomicilio } from "./fiscal-apoyo";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
 import { numeroUnico } from "./unicos";
 
@@ -439,6 +442,52 @@ describe.skipIf(base === null)("compras: crédito fiscal por fecha del comproban
     await insertar(null, null);
   });
 
+  it("espejo de la base: el conjunto de condiciones y el largo del motivo de la restricción son los de la primitiva, y la tabla sigue de solo inserción (salvo la anulación)", async () => {
+    const definicion = async (nombre: string) =>
+      (
+        await c.filas<{ def: string }>(
+          "select pg_get_constraintdef(oid) as def from pg_constraint where conname = $1 and conrelid = 'public.comprobante_de_proveedor'::regclass",
+          [nombre],
+        )
+      )[0]?.def ?? "";
+    const delConjunto = [
+      ...(await definicion("cp_condicion_a_la_fecha_ck")).matchAll(/'([A-Z_]+)'/g),
+    ]
+      .map((m) => m[1])
+      .sort();
+    expect(delConjunto).toEqual([...CONDICIONES_DE_IVA_DE_LA_EMPRESA].sort());
+    expect(await definicion("cp_motivo_condicion_ck")).toContain(
+      `texto_de_catalogo_valido(motivo_de_condicion_distinta, ${MAXIMO_DEL_MOTIVO_DE_ANULACION})`,
+    );
+
+    // El disparador de solo inserción (compras_solo_cambia_estado) sigue cerrando todo menos el estado y la anulación, también las dos columnas nuevas.
+    c.fijarLineaDeCondiciones(ENERO_RI_MARZO_MONO);
+    const m = await armar();
+    const id = valorDe(
+      await cargarFactura(m, "2026-01-10", {
+        periodo: "2026-04",
+        motivoDeCondicionDistinta: "Cambio de condición en marzo",
+      }),
+    ).comprobanteId;
+    for (const cambio of [
+      "total_calculado = 1",
+      "credito_fiscal_computable = 0",
+      "condicion_de_iva_a_la_fecha = 'EXENTO'",
+      "motivo_de_condicion_distinta = 'Otro motivo'",
+      "motivo_de_condicion_distinta = null",
+    ]) {
+      await expect(
+        c.dueno.query(`update comprobante_de_proveedor set ${cambio} where id = $1`, [id]),
+        cambio,
+      ).rejects.toThrow(/solo cambian el estado/);
+    }
+    await c.dueno.query(
+      "update comprobante_de_proveedor set estado = 'ANULADO', anulado_por = $2, anulado_en = now(), motivo_de_anulacion = 'Se cargó mal' where id = $1",
+      [id, m.e.personaDelGerente],
+    );
+    expect(await fila(id)).toMatchObject({ condicion: RI, motivo: "Cambio de condición en marzo" });
+  });
+
   it("migración: lo cargado antes queda en nulo y se lee igual; la reversión frena con datos guardados y, en una base sin ellos, revierte limpio y vuelve a aplicar", async () => {
     const m = await armar();
     // Un comprobante «de antes» (sin las columnas nuevas): el código viejo no las escribía.
@@ -516,5 +565,105 @@ describe.skipIf(base === null)("compras: crédito fiscal por fecha del comproban
     } finally {
       await aparte.destruir();
     }
+  });
+
+  describe("con los datos fiscales REALES de la base", () => {
+    afterEach(() => c.usarLaCondicionReal(false));
+
+    /** Una versión CONFIRMADA de los datos fiscales del emisor principal: confirmada en `confirmadaEn` y vigente desde `desde` (la base impide una vigencia anterior a la confirmación). */
+    const sembrarVersion = async (
+      m: M,
+      numero: number,
+      condicion: string,
+      desde: string,
+      confirmadaEn: string,
+    ) => {
+      const emisor = (
+        await c.filas<{ id: string }>(
+          "select id from emisor where empresa_id = $1 and es_principal",
+          [m.e.empresa],
+        )
+      )[0]?.id as string;
+      const domicilio = await crearDomicilio(c.dueno, m.e.empresa);
+      const id = nuevoId();
+      await c.dueno.query(
+        `insert into datos_fiscales (id, empresa_id, emisor_id, razon_social, condicion_iva, domicilio_fiscal_id, inicio_actividades, iibb_numero, iibb_condicion, creado_por)
+         values ($1, $2, $3, 'Panadería Zulú SA', $4, $5, '2020-01-01', '901-123456-7', 'LOCAL', $6)`,
+        [id, m.e.empresa, emisor, condicion, domicilio, m.e.personaDelGerente],
+      );
+      await c.dueno.query(
+        `update datos_fiscales set estado = 'CONFIRMADA', numero = $3, vigente_desde = $4::timestamptz, confirmada_en = $5::timestamptz, confirmada_por = $2, motivo = 'alta' where id = $1`,
+        [id, m.e.personaDelGerente, numero, desde, confirmadaEn],
+      );
+    };
+
+    it("el crédito sale de las versiones confirmadas de CADA empresa: una inscripta y otra monotributista no se mezclan", async () => {
+      c.usarLaCondicionReal(true);
+      const a = await armar();
+      const b = await armar();
+      await sembrarVersion(a, 1, RI, "2026-01-01T03:00:00Z", "2025-12-20T12:00:00Z");
+      await sembrarVersion(b, 1, MONO, "2026-01-01T03:00:00Z", "2025-12-20T12:00:00Z");
+      const deA = valorDe(await cargarFactura(a, "2026-02-10")).comprobanteId;
+      const deB = valorDe(await cargarFactura(b, "2026-02-10")).comprobanteId;
+      expect(await fila(deA)).toMatchObject({ credito: "210.00", condicion: RI });
+      expect(await fila(deB)).toMatchObject({ credito: "0.00", condicion: MONO });
+    });
+
+    it("sin versión confirmada a la fecha del comprobante (solo una posterior): CONDICION_DE_IVA_NO_DISPONIBLE y cero escrituras", async () => {
+      c.usarLaCondicionReal(true);
+      const m = await armar();
+      await sembrarVersion(m, 1, RI, "2026-06-01T03:00:00Z", "2026-05-20T12:00:00Z");
+      const antes = await conteo(m);
+      expect(codigo(await cargarFactura(m, "2026-02-10"))).toBe("CONDICION_DE_IVA_NO_DISPONIBLE");
+      expect(diferenciaDeConteos(antes, await conteo(m))).toEqual({});
+    });
+
+    it("concurrencia: cargar una nota mientras se confirma una versión de datos fiscales deja un resultado coherente (con una versión o con la otra), nunca un estado a medias", async () => {
+      c.usarLaCondicionReal(true);
+      for (let ronda = 0; ronda < Math.min(RONDAS, 10); ronda++) {
+        const m = await armar();
+        await sembrarVersion(m, 1, RI, "2026-01-01T03:00:00Z", "2025-12-20T12:00:00Z");
+        const factura = valorDe(await cargarFactura(m, "2026-01-10")).comprobanteId;
+        const clave = nuevoId();
+        // Nota de enero imputada a abril: con solo la versión inscripta no hay diferencia; con la versión monotributista desde marzo, sí.
+        const nota = notaA("NOTA_CREDITO_A", "2026-01-20", { periodo: "2026-04" });
+        const antes = await conteo(m);
+        const [carga] = await Promise.all([
+          cargarNC(m, factura, nota, clave),
+          sembrarVersion(m, 2, MONO, "2026-03-01T03:00:00Z", "2026-02-15T12:00:00Z"),
+        ]);
+        if (carga.ok) {
+          // Vio solo la versión vieja: sin diferencia, sin motivo, crédito como inscripta, y una sola fila.
+          expect(await fila(carga.valor.comprobanteId)).toMatchObject({
+            credito: "21.00",
+            condicion: RI,
+            motivo: null,
+          });
+        } else {
+          // Vio la nueva: la diferencia pide motivo y no escribe nada (o perdió la carrera y se reintenta con la misma clave).
+          expect(
+            codigo(carga) === "MOTIVO_DE_CONDICION_REQUERIDO" || agotadaEnElResultado(carga),
+            JSON.stringify(carga),
+          ).toBe(true);
+          expect(diferenciaDeConteos(antes, await conteo(m))).toEqual({});
+        }
+        if (!carga.ok) {
+          // Con la versión nueva ya confirmada, la misma nota con su motivo y la MISMA clave entra: el rechazo no la consumió.
+          valorDe(
+            await cargarNC(
+              m,
+              factura,
+              { ...nota, motivoDeCondicionDistinta: "Cambio de condición en marzo" },
+              clave,
+            ),
+          );
+        }
+        const notas = await c.filas<{ n: string }>(
+          "select count(*)::text as n from comprobante_de_proveedor where empresa_id = $1 and clase = 'NOTA_DE_CREDITO'",
+          [m.e.empresa],
+        );
+        expect(notas[0]?.n).toBe("1");
+      }
+    });
   });
 });
