@@ -37,6 +37,12 @@ const montar = (cambios: Partial<Montaje> = {}) => {
         return Promise.resolve(m.crear());
       },
     }),
+    casosDeUsoDeStock: () => ({
+      controlarArticulo: (_c: unknown, entrada: unknown) => {
+        m.llamadas.push({ que: "controlar", entrada });
+        return Promise.resolve(ok({ articuloId: "a", yaEstaba: false }));
+      },
+    }),
     consultas: () => ({
       listarSeccionesDeCarta: () => {
         m.llamadas.push({ que: "secciones", entrada: null });
@@ -108,7 +114,10 @@ describe("crearElProducto", () => {
   it("pide a crearProducto el pedido armado, con la clave de creación como id, y devuelve el id y si ya existía", async () => {
     const { m, d } = montar();
     const r = await crearElProducto(d, contexto, PEDIDO);
-    expect(r).toEqual({ ok: true, dato: { productoId: CLAVE, yaExistia: false } });
+    expect(r).toEqual({
+      ok: true,
+      dato: { productoId: CLAVE, yaExistia: false, controlado: false, sinControlar: false },
+    });
     expect(m.llamadas).toEqual([
       {
         que: "crear",
@@ -131,7 +140,7 @@ describe("crearElProducto", () => {
     const { d } = montar({ crear: () => ok({ productoId: CLAVE, yaExistia: true }) });
     expect(await crearElProducto(d, contexto, PEDIDO)).toEqual({
       ok: true,
-      dato: { productoId: CLAVE, yaExistia: true },
+      dato: { productoId: CLAVE, yaExistia: true, controlado: false, sinControlar: false },
     });
   });
 
@@ -240,5 +249,23 @@ describe("crearElProducto", () => {
       null,
       null,
     ]);
+  });
+
+  it("E1-01: una materia prima se crea y se pide controlarla (una sola vez); un vendible no pide control", async () => {
+    const { m, d } = montar();
+    const r = await crearElProducto(d, contexto, {
+      ...PEDIDO,
+      claseDeUso: "MATERIA_PRIMA",
+      unidadBaseId: "KILOGRAMO",
+      alicuota: "",
+    });
+    expect(r).toEqual({
+      ok: true,
+      dato: { productoId: CLAVE, yaExistia: false, controlado: true, sinControlar: false },
+    });
+    expect(m.llamadas.map((l) => l.que)).toEqual(["crear", "controlar"]);
+    const v = montar();
+    await crearElProducto(v.d, contexto, PEDIDO);
+    expect(v.m.llamadas.map((l) => l.que)).toEqual(["crear"]);
   });
 });
