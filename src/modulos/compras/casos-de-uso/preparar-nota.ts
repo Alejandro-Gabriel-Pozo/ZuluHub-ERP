@@ -1,5 +1,5 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
-import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
+import { ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { calcularComprobante, type ComprobanteCalculado } from "../dominio/comprobante";
 import type { NotaPedida } from "../dominio/nota-de-credito";
 import { resolverLaCondicionDelCredito, type CondicionDelCredito } from "./condicion-del-credito";
