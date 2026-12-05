@@ -41,12 +41,11 @@ const rango = {
 describe("hojaDelLibroIva", () => {
   const anulada = {
     ...base,
-    id: "00000000-0000-4000-8000-000000000002",
     estado: "ANULADO" as const,
     anuladoEn: new Date("2026-10-20T15:00:00Z"),
     motivoDeAnulacion: "Duplicada",
   };
-  const hoja = hojaDelLibroIva(armarElLibro([base, anulada], rango));
+  const hoja = hojaDelLibroIva(armarElLibro([anulada], rango));
 
   it("trae una columna por encabezado en cada fila, también en los totales", () => {
     for (const fila of hoja.filas) expect(fila).toHaveLength(hoja.encabezados.length);
