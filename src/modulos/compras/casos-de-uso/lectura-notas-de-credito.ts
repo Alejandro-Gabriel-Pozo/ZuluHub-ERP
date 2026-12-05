@@ -167,7 +167,7 @@ export const listarNotasDeDebitoDentro = (
   entrada: EntradaDeListarNotasDeCredito,
 ) => listarNotasDentro(tx, contexto, entrada, "NOTA_DE_DEBITO");
 
-/** El detalle de una nota de la clase pedida; `null` si no existe, es de otra empresa, no es una nota de esa clase o quien pide no tiene alcance sobre ninguna sucursal (indistinguibles). */
+/** El detalle de una nota de la clase pedida; `null` si no existe, es de otra empresa, no es una nota de esa clase o no cae en las sucursales del alcance de quien pide (por su factura; indistinguibles). */
 async function obtenerNotaDentro(
   tx: TxDeConsultasDeCompras,
   contexto: ContextoOperativo,
@@ -180,6 +180,7 @@ async function obtenerNotaDentro(
   const nota = await tx.comprobantesDeProveedor.obtener(empresaId, entrada.comprobanteId);
   if (
     nota === null ||
+    !(await tx.comprobantesDeProveedor.enElAlcance(empresaId, nota.id, alcance)) ||
     nota.clase !== clase ||
     (clase === "NOTA_DE_CREDITO" && nota.comprobanteAsociadoId === null) ||
     nota.tipo === null ||
@@ -266,7 +267,13 @@ export async function notasDeUnaFacturaDentro(
   const alcance = await tx.autorizacion.sucursalesDelActor(contexto);
   if (alcance !== "TODAS" && alcance.length === 0) return null;
   const factura = await tx.comprobantesDeProveedor.obtener(empresaId, entrada.facturaId);
-  if (factura === null || factura.clase !== "FACTURA") return null;
+  if (
+    factura === null ||
+    factura.clase !== "FACTURA" ||
+    !(await tx.comprobantesDeProveedor.enElAlcance(empresaId, factura.id, alcance))
+  ) {
+    return null;
+  }
   const filtro = {
     sucursales: alcance,
     facturaId: factura.id,
