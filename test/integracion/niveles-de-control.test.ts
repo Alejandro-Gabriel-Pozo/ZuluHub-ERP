@@ -31,7 +31,9 @@ vi.setConfig({ testTimeout: 60_000 });
 // Las claves de control son del catálogo de cada módulo; para probar el adaptador alcanza cualquier
 // texto con la forma de la base (el adaptador es genérico en la clave).
 const CONTROL = "caja.cierre_con_diferencia";
-const OTRO_CONTROL = "stock.existencia_negativa";
+const OTRO_CONTROL = "caja.salida_sin_identificar";
+/** Nace en AVISAR (DEC-STK-011): sin fila de la empresa rige el nivel de nacimiento del catálogo. */
+const CONTROL_QUE_NACE_AVISANDO = "stock.existencia_negativa";
 
 describe.skipIf(base === null)("niveles de control: el adaptador contra una base real", () => {
   let propia: Awaited<ReturnType<typeof crearBaseAparte>>;
@@ -136,6 +138,17 @@ describe.skipIf(base === null)("niveles de control: el adaptador contra una base
     await fijar(e.empresa, CONTROL, "AVISAR", e.central);
     expect(await nivelDe(e.empresa, e.central, false)).toBe("PERMITIR");
     expect(await nivelDe(e.empresa, e.central, true)).toBe("AVISAR");
+  });
+
+  it("sin fila, un control que nace en AVISAR rige AVISAR (existencia negativa, DEC-STK-011); una fila PERMITIR de la empresa lo afloja y la de una sucursal no", async () => {
+    const e = await escenario();
+    expect(await nivelDe(e.empresa, null, true, CONTROL_QUE_NACE_AVISANDO)).toBe("AVISAR");
+    expect(await nivelDe(e.empresa, e.central, true, CONTROL_QUE_NACE_AVISANDO)).toBe("AVISAR");
+    await fijar(e.empresa, CONTROL_QUE_NACE_AVISANDO, "PERMITIR", e.central);
+    expect(await nivelDe(e.empresa, e.central, true, CONTROL_QUE_NACE_AVISANDO)).toBe("AVISAR");
+    await fijar(e.empresa, CONTROL_QUE_NACE_AVISANDO, "PERMITIR");
+    expect(await nivelDe(e.empresa, e.central, true, CONTROL_QUE_NACE_AVISANDO)).toBe("PERMITIR");
+    expect(await nivelDe(e.empresa, null, false, CONTROL_QUE_NACE_AVISANDO)).toBe("PERMITIR");
   });
 
   it("cada control tiene su propio nivel", async () => {
