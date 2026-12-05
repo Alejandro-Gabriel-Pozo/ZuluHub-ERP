@@ -5,7 +5,8 @@ import { calcularComprobante, type ComprobanteCalculado } from "../dominio/compr
 import { leerPercepciones, tributosDeLaPantalla } from "../dominio/factura";
 import { totalDeCompra } from "../dominio/importe-vigente";
 import { leerRenglonesDeCompra } from "../dominio/registrar-compra";
-import type { ControlDeStockParaComprar, TxDeConsultasDeCompras } from "./contrato";
+import type { TxDeConsultasDeCompras } from "./contrato";
+import type { ControlDeStockParaComprar } from "./control-de-stock-para-comprar";
 import type { ErrorDeCompras } from "./errores";
 import { nivelDeComprasDentro } from "./lectura-nivel";
 import { calcularRenglon } from "./registrar-compra-apoyo";

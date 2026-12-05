@@ -1,4 +1,4 @@
-import type { ControlDeStockParaComprar } from "../casos-de-uso/contrato";
+import type { ControlDeStockParaComprar } from "../casos-de-uso/control-de-stock-para-comprar";
 import type { ErrorDeCompras } from "../casos-de-uso/errores";
 import {
   cotizarCompraDentro,

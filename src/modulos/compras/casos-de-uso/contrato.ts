@@ -427,23 +427,9 @@ export type TxDeConsultasDeCompras = Pick<TxDeStock, "autorizacion"> &
     productos: Pick<RepositorioDeProductos, "listar">;
   }>;
 
-/**
- * Qué productos de una compra ENTRAN al stock (E1-01): la misma pregunta que hace «Comprar y recibir» al guardar (`articulosDeVenta.controla`: artículo controlado y activo, con el módulo de stock
- * operando), hecha antes de guardar para que «Nueva compra» diga «Entra a tu stock» solo cuando de verdad entra. La composición lo arma con el puerto de stock; sin él nada entra (cierra, no supone).
- */
-export interface ControlDeStockParaComprar {
-  controla(
-    tx: TxDeConsultasDeCompras,
-    contexto: ContextoOperativo,
-    productoIds: readonly string[],
-  ): Promise<ReadonlySet<string>>;
-}
-
 export type DependenciasDeConsultasDeCompras = Readonly<{
   transacciones: Transacciones<TxDeConsultasDeCompras>;
   reglas: ReglasDeEmpresa;
-  /** Qué productos controlan stock, para la cotización de «Nueva compra» (E1-01). Sin él ningún renglón se cotiza como «entra al stock». */
-  controlDeStock?: ControlDeStockParaComprar | undefined;
   /** La lectura de los saldos a favor del libro (CP-2a-2): la composición la arma con `saldos_de_partes`. */
   libroDeProveedores: Pick<
     LibroDeProveedores,
