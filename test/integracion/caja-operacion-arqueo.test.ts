@@ -154,6 +154,11 @@ describe.skipIf(base === null)("arqueo exacto y corte de día", () => {
                   importe: pesos(textoDe(op.centavos)),
                   motivo: "Movimiento de prueba",
                 });
+                // El piso de cero (DEC-CAJ-100): un egreso que dejaría el efectivo por debajo de cero se bloquea y no cuenta; el oráculo lo sabe con la misma aritmética de enteros.
+                if (op.tipo === "egreso" && esperado.efectivo + centavos < 0n) {
+                  expect(r).toEqual({ ok: false, error: "CAJA_SIN_EFECTIVO_SUFICIENTE" });
+                  continue;
+                }
                 if (!r.ok) throw new Error(`no registró: ${JSON.stringify(r.error)}`);
                 id = r.valor.movimientoId;
               }
