@@ -1,3 +1,4 @@
+import type { Ambiente } from "./comprobante-nuevo";
 import { describe, expect, it } from "vitest";
 import { importeATexto, importeDesdeTexto } from "../../../primitivas/dinero/importe";
 import { ARS } from "../../../primitivas/dinero/moneda";
@@ -177,7 +178,47 @@ describe("si un comprobante sigue valiendo (D-F-1)", () => {
     estado: EstadoDeComprobanteArca,
     notas: readonly NotaParaAcreditar[] = [],
     tipo: NotaParaAcreditar["tipo"] = "FACTURA_B",
-  ) => motivoDeNoVigencia({ tipo, estado, total: importe("100.00") }, notas);
+    ambientes: Readonly<{ ambiente: Ambiente; ambienteDelPuntoDeVenta: Ambiente }> = {
+      ambiente: "PRODUCCION",
+      ambienteDelPuntoDeVenta: "PRODUCCION",
+    },
+  ) => motivoDeNoVigencia({ tipo, estado, total: importe("100.00"), ...ambientes }, notas);
+
+  it("VFCP-1: un comprobante del ambiente que su punto de venta ya dejó no vale, en cualquier estado que no sea ya no vigente por sí mismo", () => {
+    const pruebasConElPuntoEnProduccion = {
+      ambiente: "HOMOLOGACION",
+      ambienteDelPuntoDeVenta: "PRODUCCION",
+    } as const;
+    for (const estado of [
+      "PENDIENTE",
+      "EN_VALIDACION",
+      "INCIERTO",
+      "CONFLICTO",
+      "AUTORIZADO",
+    ] as const) {
+      expect(vigencia(estado, [], "FACTURA_B", pruebasConElPuntoEnProduccion), estado).toBe(
+        "DE_OTRO_AMBIENTE",
+      );
+    }
+    // El estado propio manda: un rechazado sigue siendo «rechazado», no «de otro ambiente».
+    expect(vigencia("RECHAZADO", [], "FACTURA_B", pruebasConElPuntoEnProduccion)).toBe("RECHAZADO");
+  });
+
+  it("VFCP-1: lo que no cambia: producción con producción y homologación con homologación siguen vigentes; producción con el punto de venta en homologación (que no ocurre) no vale", () => {
+    expect(vigencia("AUTORIZADO")).toBeNull();
+    expect(
+      vigencia("AUTORIZADO", [], "FACTURA_B", {
+        ambiente: "HOMOLOGACION",
+        ambienteDelPuntoDeVenta: "HOMOLOGACION",
+      }),
+    ).toBeNull();
+    expect(
+      vigencia("AUTORIZADO", [], "FACTURA_B", {
+        ambiente: "PRODUCCION",
+        ambienteDelPuntoDeVenta: "HOMOLOGACION",
+      }),
+    ).toBe("DE_OTRO_AMBIENTE");
+  });
 
   it("DESCARTADO y RECHAZADO salen del estado, con notas o sin ellas", () => {
     expect(vigencia("DESCARTADO")).toBe("DESCARTADO");
@@ -225,7 +266,12 @@ describe("si un comprobante sigue valiendo (D-F-1)", () => {
     expect(vigencia("AUTORIZADO", [nota("100.00")], "NOTA_CREDITO_B")).toBeNull();
   });
 
-  it("los motivos son los tres del contrato", () => {
-    expect(MOTIVOS_DE_NO_VIGENCIA).toEqual(["DESCARTADO", "RECHAZADO", "ACREDITADO_TOTAL"]);
+  it("los motivos son los cuatro del contrato", () => {
+    expect(MOTIVOS_DE_NO_VIGENCIA).toEqual([
+      "DESCARTADO",
+      "RECHAZADO",
+      "ACREDITADO_TOTAL",
+      "DE_OTRO_AMBIENTE",
+    ]);
   });
 });
