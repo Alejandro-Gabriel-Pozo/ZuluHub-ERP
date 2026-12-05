@@ -4,7 +4,7 @@
   "quien": "padre",
   "tipo": "CLIENTE",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "Textos del Libro IVA Compras: «Libro IVA Compras» (título, fila del menú, hoja y archivo) y «Crédito fiscal computable»; todo lo demás reutiliza claves ya aprobadas y los errores usan el genérico de compras.",
+  "decision": "Textos del Libro IVA Compras: «Libro IVA Compras» y «Crédito fiscal computable»; el resto reutiliza claves aprobadas y los errores usan el genérico de compras.",
   "que_cambia": "Qué dicen la pantalla y el archivo del libro. Revertir: quitar las claves compras.libro_iva.* de textos-del-libro-iva.ts.",
-  "donde": "Aprobados con el «sí» del dueño del 04/12/2026 según el orquestador (encargo PR-LIVA-1 §6); pendiente de que el orquestador los asiente (decisiones-del-dueno-2026-11.md, fila 173)"
+  "donde": "«Sí» del dueño del 04/12/2026 según el orquestador (PR-LIVA-1 §6); pendiente de que el orquestador los asiente (decisiones-del-dueno-2026-11.md, fila 173)"
 }
