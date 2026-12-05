@@ -38,6 +38,7 @@ export function evaluarDiferenciaDelTotal(
   if (propio === null || papel === null) {
     throw new Error("el comprobante calculado trae un total que no es un importe");
   }
+  // Stryker disable next-line EqualityOperator: con diferencia cero el orden de la resta no cambia el resultado
   const diferencia = papel > propio ? papel - propio : propio - papel;
   const alicuotas = BigInt(
     Math.max(1, new Set(calculado.importesPorAlicuota.map((i) => i.alicuota)).size),

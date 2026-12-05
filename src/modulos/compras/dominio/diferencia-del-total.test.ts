@@ -72,8 +72,10 @@ describe("evaluarDiferenciaDelTotal: el tope sube con las alícuotas distintas",
 
 describe("evaluarDiferenciaDelTotal: dato roto", () => {
   it("un total que no es un importe falla en voz alta", () => {
-    expect(() => caso("x", "100.00", "21")).toThrow();
-    expect(() => caso("100.00", "1e3", "21")).toThrow();
+    const mensaje = "el comprobante calculado trae un total que no es un importe";
+    expect(() => caso("x", "100.00", "21")).toThrow(mensaje);
+    expect(() => caso("100.00", "1e3", "21")).toThrow(mensaje);
+    expect(() => caso("x", "y", "21")).toThrow(mensaje);
   });
 });
 
