@@ -1,10 +1,10 @@
 {
   "id": "DEC-STK-010",
   "fecha": "2026-12-05",
-  "quien": "padre",
+  "quien": "dueño",
   "tipo": "DATOS",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "Las materias primas NUEVAS nacen controlando stock; las ya creadas no cambian solas. «Entra a tu stock» solo se dice cuando de verdad entra.",
-  "que_cambia": "El alta completa de una materia prima crea su artículo de stock (antes nacía sin tildar, dueño 13/11/2026). La compra y su ficha no dicen «Entra a tu stock» de un producto sin control de stock. Sin migración ni datos tocados.",
-  "donde": "Hallazgo E1-01 de la sesión Usuario 0 (05/12/2026), relayado por el orquestador; src/composicion/alta-de-producto-web.ts y control-de-stock-para-comprar.ts; contradice «nace sin tildar» de modelo-de-alta-de-producto.ts."
+  "que_cambia": "El alta completa de una materia prima crea su artículo de stock. Reemplaza el «nace sin tildar» del 13/11/2026 SOLO para materias primas nuevas; las ya creadas no cambian solas (se listan y el dueño decide). La compra no dice «Entra a tu stock» si no entra.",
+  "donde": "Respuesta 2 del dueño del 05/12/2026 («Sí, para las materias primas nuevas; las ya creadas no cambian solas»), mismo contenido que DEC-COM-152 (docs); src/composicion/alta-de-producto-web.ts y control-de-stock-para-comprar.ts."
 }
