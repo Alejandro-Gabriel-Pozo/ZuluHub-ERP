@@ -28,6 +28,8 @@ import {
 import {
   ajustarElSaldoAccion,
   anularElAjusteAccion,
+  anularElReintegroAccion,
+  recuperarSaldoAccion,
 } from "../../../../acciones-de-saldos-de-proveedores";
 import {
   agregarComprobanteAccion,
@@ -70,6 +72,11 @@ export default async function PaginaDeLaFichaDelProveedor({
                 <SeccionDeSaldoDelProveedor
                   cuenta={saldos.cuenta}
                   textos={textosDelSaldo}
+                  recuperar={
+                    saldos.acciones.recuperar
+                      ? recuperarSaldoAccion.bind(null, ficha.parteId, nuevaClaveDeCuenta(), ruta)
+                      : null
+                  }
                   ajustar={
                     saldos.acciones.ajustar
                       ? {
@@ -121,6 +128,17 @@ export default async function PaginaDeLaFichaDelProveedor({
                     saldos.acciones.ajustar
                       ? (ajusteId) =>
                           anularElAjusteAccion.bind(null, ajusteId, nuevaClaveDeCuenta(), ruta)
+                      : null
+                  }
+                  anularReintegro={
+                    saldos.acciones.anularReintegro
+                      ? (reintegroId) =>
+                          anularElReintegroAccion.bind(
+                            null,
+                            reintegroId,
+                            nuevaClaveDeCuenta(),
+                            ruta,
+                          )
                       : null
                   }
                 />
