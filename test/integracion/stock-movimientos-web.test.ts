@@ -105,6 +105,8 @@ describe.skipIf(base === null)("movimientos de stock de la web", () => {
   });
 
   it("dos personas sacan lo último a la vez: la existencia refleja las dos salidas, sin pérdidas", async () => {
+    // Con PERMITIR explícito pasan las dos (sin fila el control nace en AVISAR, DEC-STK-011; con AVISAR pasa una, ver la prueba de abajo).
+    await c.fijarNivel(e.empresa, "PERMITIR");
     const { dep, articulo } = await nuevo();
     expect((await entrar(dep, articulo, "1")).ok).toBe(true);
     const rs = await aLaVez(

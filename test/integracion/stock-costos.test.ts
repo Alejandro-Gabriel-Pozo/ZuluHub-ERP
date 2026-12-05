@@ -169,6 +169,8 @@ describe.skipIf(base === null)("stock: costos", () => {
     });
 
     it("una salida congela el promedio vigente en su renglón y no lo mueve; sin promedio queda `SIN_COSTO`", async () => {
+      // La última salida cruza el cero a propósito: PERMITIR explícito (sin fila el control nace en AVISAR, DEC-STK-011).
+      await c.fijarNivel(e.empresa, "PERMITIR");
       const n = await nuevo();
       valorDe(await entrada(n.dep, n.producto, "10"));
       const sinPromedio = valorDe(await salida(n.dep, n.producto, "2"));

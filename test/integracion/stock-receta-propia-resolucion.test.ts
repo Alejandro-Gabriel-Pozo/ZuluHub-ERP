@@ -14,7 +14,7 @@ import type { Transacciones } from "../../src/puertos/transacciones";
 import { productoDeBase } from "./catalogo-apoyo";
 import type { TxDePrueba } from "./entorno";
 import { firme } from "./stock-casos-apoyo";
-import { articuloDeBase, depositoDeBase, existenciaDe } from "./stock-apoyo";
+import { articuloDeBase, depositoDeBase, existenciaDe, nivelDeBase } from "./stock-apoyo";
 import {
   montarVentas,
   nuevaClave,
@@ -389,6 +389,8 @@ describe.skipIf(base === null)("la receta que rige en cada sucursal (T3)", () =>
 
   it("la orden abierta en la sucursal con propia usa y sella la propia; en otra sucursal, la central; «la receta cambió» se calcula por ámbito", async () => {
     const e = await m.escenario();
+    // Esta prueba mira qué receta rige, no el control: PERMITIR explícito (sin fila el control nace en AVISAR, DEC-STK-011).
+    await nivelDeBase(m.dueno, e.empresa, "PERMITIR");
     const dep = await depositoDeBase(m.dueno, e, { deVenta: true });
     const destino = await depositoDeBase(m.dueno, e, {});
     const depOtra = await depositoDeBase(m.dueno, e, { sucursal: e.otraSucursal });
