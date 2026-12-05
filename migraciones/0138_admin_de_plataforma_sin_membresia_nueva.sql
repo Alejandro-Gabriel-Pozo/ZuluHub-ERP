@@ -1,4 +1,4 @@
--- 0137_admin_de_plataforma_sin_membresia_nueva: un administrador de plataforma no puede recibir una invitación ni una membresía NUEVA en una empresa (decisión F5; P6 de 0004; hallazgo H1 de la auditoría de invariantes).
+-- 0138_admin_de_plataforma_sin_membresia_nueva: un administrador de plataforma no puede recibir una invitación ni una membresía NUEVA en una empresa (decisión F5; P6 de 0004; hallazgo H1 de la auditoría de invariantes).
 -- Hoy la base solo vigila un sentido: no se da de alta ni se reactiva un administrador cuyo email ya tiene membresía (`admin_plataforma_validar`, 0004). El inverso (invitar o dar membresía al email de un administrador)
 -- lo chequeaban solo el alta del gerente y su reenvío, en el código: `invitarUsuario` (tipo USUARIO) no, y el rol de la aplicación no puede leer `admin_plataforma`. Así un gerente podía invitar, por error o a propósito, el email de
 -- un empleado de Pedernal, que al aceptar quedaba con rol en esa empresa y con acceso a datos de una empresa en marcha (P5).
@@ -14,8 +14,10 @@
 --    convierte en membresía. Restricción `membresia_persona_no_es_admin_de_plataforma`. El email sale de la persona, o de la invitación de la membresía si la persona no se ve desde el contexto de quien acepta. LÍMITE: una membresía
 --    sin persona visible y sin invitación no se puede comprobar y la deciden las políticas y las claves foráneas (el rol de la aplicación no inserta fuera de su contexto firmado). `membresia_tenant` (solo la escribe la plataforma en el alta) no se toca.
 --  * Los errores son 23514 con el nombre de la restricción, como los demás disparadores de identidad; el código los traduce y la pantalla muestra el genérico (no revela que el email es de un administrador).
+--  * LÍMITES CONOCIDOS (aceptados: los dos exigen conocer el email): (1) la huella es SHA-256 SIN sal; con el rol de la aplicación se puede comprobar si un email que ya se conoce es de un administrador, pero no se puede listar los
+--    emails de la plataforma. (2) Quien invita puede distinguir «invitación emitida» de «rechazo genérico»: un oráculo mínimo de «¿este email es de un administrador?».
 --  * Un administrador DADO DE BAJA (`activo = false`) no cuenta: puede recibir invitaciones y membresías. Si se lo reactiva con membresías, ya lo frena `admin_plataforma_validar`.
--- Reversión aparte y revisada: `migraciones/reversiones/0137_revertir_admin_de_plataforma_sin_membresia_nueva.sql` (quita disparadores, funciones y la tabla derivada; no toca datos de negocio).
+-- Reversión aparte y revisada: `migraciones/reversiones/0138_revertir_admin_de_plataforma_sin_membresia_nueva.sql` (quita disparadores, funciones y la tabla derivada; no toca datos de negocio).
 -- COMPATIBLE HACIA ATRÁS: el código de antes sigue andando (solo gana el rechazo de lo que no debía pasar). DEPENDE de 0002 (identidad), de 0001 (membresia_tenant) y de 0004 (admin_plataforma); se comprueba al empezar.
 -- Probada por `test/integracion/admin-de-plataforma-sin-membresia-nueva-migracion.test.ts`.
 
@@ -23,10 +25,10 @@ DO $$
 BEGIN
   IF to_regclass('public.admin_plataforma') IS NULL OR to_regclass('public.persona') IS NULL OR to_regclass('public.invitacion') IS NULL
      OR to_regclass('public.membresia') IS NULL OR to_regclass('public.membresia_tenant') IS NULL THEN
-    RAISE EXCEPTION '0137 necesita las tablas de identidad (0001, 0002) y admin_plataforma (0004) aplicadas antes' USING ERRCODE = '55000';
+    RAISE EXCEPTION '0138 necesita las tablas de identidad (0001, 0002) y admin_plataforma (0004) aplicadas antes' USING ERRCODE = '55000';
   END IF;
   IF to_regclass('public.huella_de_email_de_admin') IS NOT NULL THEN
-    RAISE EXCEPTION 'huella_de_email_de_admin nace en 0137: ya existe (alguien la creó a mano); hay que revisarla antes de migrar' USING ERRCODE = '55000';
+    RAISE EXCEPTION 'huella_de_email_de_admin nace en 0138: ya existe (alguien la creó a mano); hay que revisarla antes de migrar' USING ERRCODE = '55000';
   END IF;
 END
 $$;

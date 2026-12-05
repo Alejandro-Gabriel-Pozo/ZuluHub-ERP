@@ -15,7 +15,7 @@ import {
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
 
 /**
- * La migración 0137 (H1): la base no deja que un administrador de plataforma ACTIVO reciba una invitación o una
+ * La migración 0138 (H1): la base no deja que un administrador de plataforma ACTIVO reciba una invitación o una
  * membresía nueva. Se prueba en SQL, con el dueño de la base: el rechazo de cada tabla con el nombre de su restricción,
  * que un email sin normalizar no lo esquiva, que un administrador dado de baja no cuenta, que la función no se
  * concede a nadie (no se puede preguntar «¿es administrador?»), que falla cerrado si su dueño no evade la RLS, que
@@ -25,9 +25,9 @@ import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
 const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 120_000 });
 
-const NOMBRE = "0137_admin_de_plataforma_sin_membresia_nueva.sql";
+const NOMBRE = "0138_admin_de_plataforma_sin_membresia_nueva.sql";
 
-describe.skipIf(base === null)("0137: un administrador de plataforma sin membresía nueva", () => {
+describe.skipIf(base === null)("0138: un administrador de plataforma sin membresía nueva", () => {
   let propia: Awaited<ReturnType<typeof crearBaseAparte>>;
   let entorno: ReturnType<typeof crearEntornoDePrueba>;
   let dueno: pg.Client;
@@ -143,6 +143,23 @@ describe.skipIf(base === null)("0137: un administrador de plataforma sin membres
     );
   });
 
+  it("un administrador DADO DE BAJA vuelve a poder recibir invitación y membresía; reactivarlo con membresía lo frena admin_plataforma_validar", async () => {
+    const persona = await crearPersonaDeBase(dueno, emailAlAzar("ex-admin"));
+    await nuevoAdminConEmail(persona.email, false);
+    expect(await restriccionDe(invitar(persona.email))).toBeNull();
+    expect(await restriccionDe(crearMembresiaDeBase(dueno, empresa, persona.id))).toBeNull();
+    expect(
+      await restriccionDe(
+        dueno.query("update admin_plataforma set activo = true where email = $1", [persona.email]),
+      ),
+    ).toBe("admin_plataforma_sin_membresia");
+    const { rows } = await dueno.query<{ activo: boolean }>(
+      "select activo from admin_plataforma where email = $1",
+      [persona.email],
+    );
+    expect(rows[0]?.activo).toBe(false);
+  });
+
   it("C-12 de la auditoría: ningún administrador activo con membresía ni invitación pendiente", async () => {
     const membresias = await dueno.query(
       `SELECT a.id, a.email FROM admin_plataforma a
@@ -242,7 +259,7 @@ describe.skipIf(base === null)("0137: un administrador de plataforma sin membres
       join(
         CARPETA_DE_MIGRACIONES,
         "reversiones",
-        "0137_revertir_admin_de_plataforma_sin_membresia_nueva.sql",
+        "0138_revertir_admin_de_plataforma_sin_membresia_nueva.sql",
       ),
       "utf8",
     );

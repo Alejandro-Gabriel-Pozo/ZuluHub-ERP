@@ -98,7 +98,7 @@ const TABLAS_DE_NEGOCIO = [
   "imputacion_de_ajuste", // 0132
   "pago_a_proveedor", // 0133
   "medio_de_pago_a_proveedor", // 0133
-  "huella_de_email_de_admin", // 0137
+  "huella_de_email_de_admin", // 0138
   "retencion_de_pago", // 0133
   "dato_de_retencion", // 0133
   "producto",
@@ -460,7 +460,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "domicilio:SELECT", // 0006
           "emisor:SELECT", // 0006
           "empresa:SELECT",
-          "huella_de_email_de_admin:SELECT", // 0137
+          "huella_de_email_de_admin:SELECT", // 0138
           "intento_arca:SELECT", // 0009
           "invitacion:SELECT",
           "invitacion_empresa:SELECT",
@@ -664,7 +664,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "dominio:SELECT", // 0007
           "emisor:SELECT", // 0006
           "empresa:SELECT",
-          "huella_de_email_de_admin:SELECT", // 0137
+          "huella_de_email_de_admin:SELECT", // 0138
           "idempotencia_plataforma:SELECT",
           "instalacion:SELECT",
           "invitacion:SELECT",
