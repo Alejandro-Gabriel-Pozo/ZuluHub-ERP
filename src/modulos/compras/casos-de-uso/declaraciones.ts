@@ -4,6 +4,7 @@ import { DECLARACIONES_DE_NOTAS } from "./declaraciones-de-notas";
 import { DECLARACIONES_DE_GASTOS } from "./declaraciones-de-gastos";
 import { DECLARACIONES_DE_MARCAS_DE_SALIDA } from "./declaraciones-de-marcas-de-salida";
 import { DECLARACIONES_DE_PAGOS_A_CUENTA } from "./declaraciones-de-pagos-a-cuenta";
+import { DECLARACIONES_DE_REINTEGROS } from "./declaraciones-de-reintegros";
 import { DECLARACIONES_DE_RUBROS_DE_GASTO } from "./declaraciones-de-rubros-de-gasto";
 
 const ARCHIVO_DE_FICHA = "test/integracion/compras-ficha.test.ts";
@@ -28,6 +29,7 @@ export const DECLARACIONES = {
   ...DECLARACIONES_DE_MARCAS_DE_SALIDA,
   ...DECLARACIONES_DE_PAGOS_A_CUENTA,
   ...DECLARACIONES_DE_AJUSTE_DE_SALDO,
+  ...DECLARACIONES_DE_REINTEGROS,
   agregarPuntoDeVenta: {
     accion: "proveedores.editar_ficha",
     repeticion: {
