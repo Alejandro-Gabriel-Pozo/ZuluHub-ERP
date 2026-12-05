@@ -7,7 +7,6 @@ import { esUuid } from "./identificadores";
 import { CLASE_DEL_CREDITO_A_FAVOR, ORIGEN_DEL_PAGO_A_CUENTA } from "./pago-a-cuenta";
 import {
   leerPagoConMedios,
-  resolverLosMedios,
   type ErrorDeLosMedios,
   type ErrorDePago,
   type LineaDePago,
@@ -115,32 +114,23 @@ const comoObjeto = (valor: unknown): Record<string, unknown> =>
     ? (valor as Record<string, unknown>)
     : {};
 
-const compararCreditos = (a: CreditoPedido, b: CreditoPedido): number =>
-  a.tipo < b.tipo
-    ? -1
-    : a.tipo > b.tipo
-      ? 1
-      : a.id < b.id
-        ? -1
-        : a.id > b.id
-          ? 1
-          : a.orden - b.orden;
+/** La identidad de un crédito del pedido y, a la vez, su lugar en el orden: tipo, id y orden (con ceros, hasta 1000), así el orden de los textos es el de tipo, id y número. */
+const claveDelCredito = (c: CreditoPedido): string =>
+  `${c.tipo}/${c.id}/${String(c.orden).padStart(4, "0")}`;
 
 function leerCredito(valor: unknown): CreditoPedido | null {
   const c = comoObjeto(valor);
   const tipo = TIPOS_DE_CREDITO.find((t) => t === c["tipo"]);
-  const id = c["id"];
-  const orden = c["orden"];
-  const importe = typeof c["importe"] === "string" ? leerImporte(c["importe"]) : null;
+  // Lo que no es del tipo esperado se reduce a un valor que la lista de permitidos rechaza abajo (texto vacío, 0, importe cero).
+  const id = typeof c["id"] === "string" ? c["id"] : "";
+  const orden = typeof c["orden"] === "number" ? c["orden"] : 0;
+  const importe = typeof c["importe"] === "string" ? (leerImporte(c["importe"]) ?? 0n) : 0n;
   if (
     tipo === undefined ||
-    typeof id !== "string" ||
     !esUuid(id) ||
-    typeof orden !== "number" ||
     !Number.isInteger(orden) ||
     orden < 1 ||
     orden > 1000 ||
-    importe === null ||
     importe <= 0n
   ) {
     return null;
@@ -163,35 +153,31 @@ export function leerReintegro(
   if (!pago.ok) return pago;
   // El efectivo espera a Caja (CP-4b): un reintegro en efectivo no se registra.
   if (pago.valor.medios.some((m) => m.medio === "EFECTIVO")) return err("MEDIO_INVALIDO");
-  let suma = 0n;
-  for (const m of pago.valor.medios)
-    suma += m.importe === null ? 0n : (leerImporte(m.importe) ?? 0n);
-  if (suma <= 0n || suma > TOPE_DEL_IMPORTE_DEL_LIBRO) return err("MEDIO_INVALIDO");
-  const lineas = resolverLosMedios(pago.valor.medios, textoDeImporte(suma));
-  if (!lineas.ok) return lineas;
+  // Los medios que llegan ya traen su importe (`leerPagoConMedios` lo exige): su suma es lo reintegrado.
+  const lineas = pago.valor.medios.map((m) => ({ medio: m.medio, importe: m.importe ?? "" }));
+  const suma = lineas.reduce((acumulado, l) => acumulado + (leerImporte(l.importe) ?? 0n), 0n);
+  if (suma > TOPE_DEL_IMPORTE_DEL_LIBRO) return err("MEDIO_INVALIDO");
   const crudos = p["creditos"];
-  if (
-    !Array.isArray(crudos) ||
-    crudos.length === 0 ||
-    crudos.length > MAXIMO_DE_CREDITOS_POR_REINTEGRO
-  ) {
+  // Sin créditos, o con más que el máximo, no hay pedido (cero créditos tampoco suma lo reintegrado: lo rechaza la suma de abajo).
+  if (!Array.isArray(crudos) || crudos.length > MAXIMO_DE_CREDITOS_POR_REINTEGRO) {
     return err("REINTEGRO_INVALIDO");
   }
-  const creditos: CreditoPedido[] = [];
+  // Un mapa por identidad del crédito: repetir uno achica el mapa, y las claves ordenadas dan el orden del pedido.
+  const porClave = new Map<string, CreditoPedido>();
   for (const crudo of crudos as readonly unknown[]) {
     const credito = leerCredito(crudo);
     if (credito === null) return err("REINTEGRO_INVALIDO");
-    creditos.push(credito);
+    porClave.set(claveDelCredito(credito), credito);
   }
-  creditos.sort(compararCreditos);
-  const claves = new Set(creditos.map((c) => `${c.tipo}/${c.id}/${String(c.orden)}`));
-  if (claves.size !== creditos.length) return err("REINTEGRO_INVALIDO");
+  if (porClave.size !== crudos.length) return err("REINTEGRO_INVALIDO");
+  // El orden por defecto compara el texto de cada par: la clave va primero y es lo único que decide (no se repite).
+  const creditos = [...porClave].sort().map(([, credito]) => credito);
   if (creditos.reduce((a, c) => a + c.importe, 0n) !== suma) return err("REINTEGRO_INVALIDO");
   const motivo = motivoDeAnulacionDesdeTexto(p["motivo"]);
   if (!motivo.ok) return motivo;
   return ok({
     fechaDeCobro: pago.valor.fechaDePago,
-    medios: lineas.valor,
+    medios: lineas,
     total: suma,
     creditos,
     motivo: motivo.valor,

@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  CLASE_DEL_REINTEGRO,
+  DETALLE_DE_LA_ANULACION_DEL_REINTEGRO,
+  ORDEN_DEL_REINTEGRO,
+  ORIGEN_DEL_REINTEGRO,
   claveDeLaImputacionDelReintegro,
   claveDelAsientoDelReintegro,
   claveDelEspejoDelReintegro,
@@ -49,6 +53,8 @@ describe("qué crédito se puede reintegrar (una sola regla, lista cerrada)", ()
     // El cruce raro y lo desconocido nacen cerrados.
     ["compras.nota", "CREDITO_A_FAVOR", false],
     ["compras.pago_a_proveedor", "NOTA_DE_CREDITO_DE_COMPRA", false],
+    ["compras.ajuste_de_saldo", "NOTA_DE_CREDITO_DE_COMPRA", false],
+    ["compras.nota", "AJUSTE_DE_SALDO", false],
     ["compras.reintegro", "REINTEGRO_DE_PROVEEDOR", false],
     ["", "", false],
     ["compras.factura", "CARGO_DE_FACTURA_DE_COMPRA", false],
@@ -302,5 +308,143 @@ describe("la huella y las claves del reintegro", () => {
       claveDeLaImputacionDelReintegro(NOTA, 1),
     );
     expect(claveDeLaImputacionDelReintegro(PAGO, 1)).not.toBe(claveDelAsientoDelReintegro(PAGO));
+  });
+});
+
+describe("lo ya asentado no cambia: valores fijos", () => {
+  it("el origen, la clase, el orden y el detalle del espejo son los de siempre", () => {
+    expect(ORIGEN_DEL_REINTEGRO).toBe("compras.reintegro");
+    expect(CLASE_DEL_REINTEGRO).toBe("REINTEGRO_DE_PROVEEDOR");
+    expect(ORDEN_DEL_REINTEGRO).toBe(1);
+    expect(DETALLE_DE_LA_ANULACION_DEL_REINTEGRO).toBe("ANULACION-DE-REINTEGRO");
+  });
+
+  it("las claves del libro de un reintegro dado son siempre las mismas (reintentar repite la identidad)", () => {
+    expect(claveDelAsientoDelReintegro(PAGO)).toBe("1b71d0b0-6902-5cfe-a072-1b58f419b1b3");
+    expect(claveDeLaImputacionDelReintegro(PAGO, 1)).toBe("07e4af18-cb99-57be-8820-b4e38b011e50");
+    expect(claveDeLaImputacionDelReintegro(PAGO, 2)).toBe("239161d1-b73a-54f3-89d1-ea2d949a227d");
+    expect(claveDelEspejoDelReintegro(PAGO)).toBe("a1dd2d5a-9c77-58f0-9151-23a6b0646c51");
+  });
+
+  it("las huellas de un pedido dado son siempre las mismas (una clave ya usada sigue reconociéndose)", () => {
+    expect(huellaDelReintegro(PROVEEDOR, leido(bueno))).toBe(
+      "d52e3491ec970328f76891256501a58eb80978ac59519d6d3eab22d6e68918c7",
+    );
+    expect(huellaDeAnularReintegro(PAGO, "Se cargó mal")).toBe(
+      "eea002e72f722768d51f1fb369e0fbe2cff421029e2176901e5c6f53e68f5d7d",
+    );
+  });
+});
+
+describe("el orden y los límites de los créditos", () => {
+  const credito = (tipo: string, id: string, orden: number, importe: string) => ({
+    tipo,
+    id,
+    orden,
+    importe,
+  });
+  const conCreditos = (creditos: unknown[], total: string) => ({
+    ...bueno,
+    medios: [{ medio: "TRANSFERENCIA", importe: total }],
+    creditos,
+  });
+  const OTRO = "00000000-0000-4000-8000-000000000000";
+
+  it("los créditos salen ordenados por tipo, id y orden numérico, llegue como llegue", () => {
+    const todos = [
+      credito("PAGO_A_CUENTA", PAGO, 10, "0.01"),
+      credito("PAGO_A_CUENTA", PAGO, 2, "0.01"),
+      credito("PAGO_A_CUENTA", OTRO, 5, "0.01"),
+      credito("NOTA_DE_CREDITO", NOTA, 1, "0.01"),
+      credito("NOTA_DE_CREDITO", OTRO, 1, "0.01"),
+      credito("PAGO_A_CUENTA", PAGO, 1000, "0.01"),
+    ];
+    const esperado = [
+      ["NOTA_DE_CREDITO", OTRO, 1],
+      ["NOTA_DE_CREDITO", NOTA, 1],
+      ["PAGO_A_CUENTA", OTRO, 5],
+      ["PAGO_A_CUENTA", PAGO, 2],
+      ["PAGO_A_CUENTA", PAGO, 10],
+      ["PAGO_A_CUENTA", PAGO, 1000],
+    ];
+    for (const lista of [
+      todos,
+      [...todos].reverse(),
+      [todos[2], todos[5], todos[0], todos[4], todos[1], todos[3]],
+    ]) {
+      const orden = leido(conCreditos(lista, "0.06")).creditos.map((c) => [c.tipo, c.id, c.orden]);
+      expect(orden).toEqual(esperado);
+    }
+  });
+
+  it("el id se guarda en minúsculas y el mismo id en mayúsculas es el mismo crédito", () => {
+    const a = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+    const mayuscula = leido(
+      conCreditos([credito("PAGO_A_CUENTA", a.toUpperCase(), 1, "30000.00")], "30000.00"),
+    );
+    expect(mayuscula.creditos[0]?.id).toBe(a);
+    expect(
+      error(
+        conCreditos(
+          [
+            credito("PAGO_A_CUENTA", a, 1, "1.00"),
+            credito("PAGO_A_CUENTA", a.toUpperCase(), 1, "1.00"),
+          ],
+          "2.00",
+        ),
+      ),
+    ).toBe("REINTEGRO_INVALIDO");
+  });
+
+  it("el orden 1 y el 1000 son los extremos válidos y el importe de un crédito no puede ser cero ni negativo aunque la suma dé", () => {
+    expect(
+      leido(conCreditos([credito("PAGO_A_CUENTA", PAGO, 1, "1.00")], "1.00")).creditos,
+    ).toHaveLength(1);
+    expect(
+      leido(conCreditos([credito("PAGO_A_CUENTA", PAGO, 1000, "1.00")], "1.00")).creditos,
+    ).toHaveLength(1);
+    expect(error(conCreditos([credito("PAGO_A_CUENTA", PAGO, 1001, "1.00")], "1.00"))).toBe(
+      "REINTEGRO_INVALIDO",
+    );
+    // Un crédito en cero junto a otro que ya suma el total: la suma da, el pedido no.
+    expect(
+      error(
+        conCreditos(
+          [credito("PAGO_A_CUENTA", PAGO, 1, "1.00"), credito("NOTA_DE_CREDITO", NOTA, 1, "0.00")],
+          "1.00",
+        ),
+      ),
+    ).toBe("REINTEGRO_INVALIDO");
+    // Un crédito negativo que compensa a otro de más: la suma da, el pedido no.
+    expect(
+      error(
+        conCreditos(
+          [credito("PAGO_A_CUENTA", PAGO, 1, "2.00"), credito("NOTA_DE_CREDITO", NOTA, 1, "-1.00")],
+          "1.00",
+        ),
+      ),
+    ).toBe("REINTEGRO_INVALIDO");
+  });
+
+  it("el mismo crédito dos veces es inválido aunque el último importe, solo, ya sume lo reintegrado", () => {
+    expect(
+      error(
+        conCreditos(
+          [credito("PAGO_A_CUENTA", PAGO, 1, "10.00"), credito("PAGO_A_CUENTA", PAGO, 1, "30.00")],
+          "30.00",
+        ),
+      ),
+    ).toBe("REINTEGRO_INVALIDO");
+  });
+
+  it("20 créditos es el máximo y 21 no, aunque sumen lo reintegrado", () => {
+    const n = (cuantos: number) =>
+      Array.from({ length: cuantos }, (_, i) => credito("PAGO_A_CUENTA", PAGO, i + 1, "0.01"));
+    expect(leido(conCreditos(n(20), "0.20")).creditos).toHaveLength(20);
+    expect(error(conCreditos(n(21), "0.21"))).toBe("REINTEGRO_INVALIDO");
+  });
+
+  it("sin medios y sin fecha no es un pedido de reintegro: MEDIO_INVALIDO", () => {
+    expect(error({ creditos: bueno.creditos, motivo: bueno.motivo })).toBe("MEDIO_INVALIDO");
   });
 });
