@@ -1,0 +1,10 @@
+{
+  "id": "DEC-STK-014",
+  "fecha": "2026-12-05",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "El AVISAR de la existencia negativa también rige para las empresas existentes sin configuración: la migración 0143 les agrega una fila AVISAR. Las que ya eligieron no cambian.",
+  "que_cambia": "Una fila de nivel_de_control por empresa sin configuración (solo agrega); empiezan a ver el aviso. Se avisa al dueño con la lista antes de aplicarla. Revertir: la reversión de 0143 borra solo lo que insertó.",
+  "donde": "Respuesta del dueño, 05/12/2026 (014 = SÍ), vía el orquestador Padre; brief PR-STK-1 de Diseño, §7"
+}
