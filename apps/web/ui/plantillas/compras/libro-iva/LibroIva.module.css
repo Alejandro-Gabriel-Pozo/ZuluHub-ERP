@@ -1,5 +1,6 @@
+/* Sin región con desplazamiento propio: no tendría cómo recibir el foco del teclado (axe, scrollable-region-focusable); si la tabla es más ancha, se desplaza la página. */
 .contenedor {
-  overflow-x: auto;
+  max-width: 100%;
 }
 
 .tabla {
