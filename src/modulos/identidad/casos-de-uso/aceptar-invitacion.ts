@@ -61,6 +61,8 @@ const RESTRICCIONES_ADMITIDAS = [
   // Un usuario es de UNA sola persona (`persona_usuario_auth_id_uk`) y el vínculo no se cambia (disparador).
   "USUARIO_DE_OTRA_PERSONA",
   "PERSONA_DE_OTRO_USUARIO",
+  // H1: la persona del email es de un administrador de plataforma (lo rechaza el disparador de `membresia`, 0138). Sale como `INVITACION_NO_ENCONTRADA` (ver abajo).
+  "EMAIL_DE_ADMIN_PLATAFORMA",
 ] as const;
 
 const resumen = (i: Invitacion): SalidaDeAceptacion["empresas"] =>
@@ -258,7 +260,13 @@ export function crearAceptarInvitacion({ transacciones, tokens }: DependenciasDe
         });
       },
     );
-    return traducirErrores(resultado, RESTRICCIONES_ADMITIDAS);
+    const traducido = traducirErrores(resultado, RESTRICCIONES_ADMITIDAS);
+    if (traducido.ok) return traducido;
+    // Un administrador de plataforma no acepta una invitación a una empresa (F5/P6): la transacción entera se deshizo (ni persona ni membresía ni vínculo) y la invitación sigue como estaba. Se responde como una
+    // invitación que no existe, con un texto ya aprobado: no se revela que el email es de un administrador.
+    return traducido.error === "EMAIL_DE_ADMIN_PLATAFORMA"
+      ? err("INVITACION_NO_ENCONTRADA")
+      : err(traducido.error);
   };
 }
 

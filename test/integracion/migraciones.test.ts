@@ -139,6 +139,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0134_salida_de_dinero_con_rubro_y_sucursal.sql",
         "0135_salida_de_dinero_con_gasto.sql",
         "0136_reintegro_de_proveedor.sql",
+        "0138_admin_de_plataforma_sin_membresia_nueva.sql",
         "0139_ambiente_no_vuelve_con_comprobantes.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
@@ -260,6 +261,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0134_salida_de_dinero_con_rubro_y_sucursal.sql",
           "0135_salida_de_dinero_con_gasto.sql",
           "0136_reintegro_de_proveedor.sql",
+          "0138_admin_de_plataforma_sin_membresia_nueva.sql",
           "0139_ambiente_no_vuelve_con_comprobantes.sql",
         ],
       });
@@ -487,6 +489,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0134_salida_de_dinero_con_rubro_y_sucursal.sql",
         "0135_salida_de_dinero_con_gasto.sql",
         "0136_reintegro_de_proveedor.sql",
+        "0138_admin_de_plataforma_sin_membresia_nueva.sql",
         "0139_ambiente_no_vuelve_con_comprobantes.sql",
       ]);
     } finally {
