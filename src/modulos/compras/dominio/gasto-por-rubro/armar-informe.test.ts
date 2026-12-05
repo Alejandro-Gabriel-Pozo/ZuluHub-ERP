@@ -259,3 +259,263 @@ describe("datos rotos: se cierra, no se supone", () => {
     ).toThrow(RangeError);
   });
 });
+
+describe("cada concepto se reparte POR SEPARADO (el sobrante va al primero de cada uno)", () => {
+  const dosSucursales = [
+    { sucursalId: S1, porcentaje: "50" },
+    { sucursalId: S2, porcentaje: "50" },
+  ];
+  /** Dos renglones de $ 0,01: juntos darían 0,01 / 0,01; por separado, el sobrante de cada uno va a la primera (0,02 / 0,00). */
+  const unCentavoCada = (a: string | null, b: string | null) =>
+    armar({
+      gastos: [
+        gasto({
+          renglones: [
+            { rubroId: R1, alicuota: a, neto: "0.01", iva: "0.00" },
+            { rubroId: R1, alicuota: b, neto: "0.01", iva: "0.00" },
+          ],
+          imputaciones: dosSucursales,
+        }),
+      ],
+    });
+
+  it.each([
+    ["una alícuota y el no gravado", "21", "NO_GRAVADO"],
+    ["una alícuota y el exento", "21", "EXENTO"],
+    ["el no gravado y el exento", "NO_GRAVADO", "EXENTO"],
+    ["dos alícuotas distintas", "21", "10.5"],
+    ["lo que no discrimina y una alícuota", null, "21"],
+    ["lo que no discrimina y el no gravado", null, "NO_GRAVADO"],
+    ["lo que no discrimina y el exento", null, "EXENTO"],
+  ])("%s son conceptos distintos", (_nombre, a, b) => {
+    const i = unCentavoCada(a, b);
+    expect(i.filas.map((f) => [f.sucursalId, f.compras])).toEqual([[S1, "0.02"]]);
+  });
+
+  it("dos renglones de la MISMA alícuota son un solo concepto (el redondeo se hace una vez)", () => {
+    const i = unCentavoCada("21", "21");
+    expect(i.filas.map((f) => [f.sucursalId, f.compras])).toEqual([
+      [S1, "0.01"],
+      [S2, "0.01"],
+    ]);
+  });
+
+  it("dos renglones sin discriminar (B o C) también se redondean juntos", () => {
+    const i = unCentavoCada(null, null);
+    expect(i.filas.map((f) => f.compras)).toEqual(["0.01", "0.01"]);
+  });
+
+  it("el IVA no computable es un concepto aparte del neto", () => {
+    const i = armar({
+      gastos: [
+        gasto({
+          renglones: [{ rubroId: R1, alicuota: "21", neto: "0.01", iva: "0.01" }],
+          ivaNoComputable: "0.01",
+          imputaciones: dosSucursales,
+        }),
+      ],
+    });
+    // Neto 0,01 → 0,01 a la primera; IVA 0,01 → 0,01 a la primera: 0,02 / 0,00.
+    expect(i.filas.map((f) => [f.sucursalId, f.compras])).toEqual([[S1, "0.02"]]);
+  });
+});
+
+describe("IVA no computable entre renglones", () => {
+  it("se reparte entre los renglones en proporción a su IVA y un renglón sin IVA no recibe nada", () => {
+    const i = armar({
+      gastos: [
+        gasto({
+          renglones: [
+            { rubroId: R1, alicuota: "21", neto: "100.00", iva: "21.00" },
+            { rubroId: R2, alicuota: "EXENTO", neto: "50.00", iva: "0.00" },
+          ],
+          ivaNoComputable: "21.00",
+        }),
+      ],
+    });
+    expect(i.filas.map((f) => [f.rubro, f.compras])).toEqual([
+      ["Alquileres", "50.00"],
+      ["Limpieza", "121.00"],
+    ]);
+  });
+
+  it("una parte del IVA no computable (menor que el IVA) se reparte entre los renglones con IVA", () => {
+    const i = armar({
+      gastos: [
+        gasto({
+          renglones: [
+            { rubroId: R1, alicuota: "21", neto: "100.00", iva: "21.00" },
+            { rubroId: R2, alicuota: "21", neto: "100.00", iva: "21.00" },
+          ],
+          ivaNoComputable: "21.00",
+        }),
+      ],
+    });
+    expect(i.filas.map((f) => [f.rubro, f.compras])).toEqual([
+      ["Alquileres", "110.50"],
+      ["Limpieza", "110.50"],
+    ]);
+  });
+});
+
+describe("datos rotos: el mensaje dice cuál es el gasto y por qué", () => {
+  it("una imputación que no suma 100", () => {
+    expect(() =>
+      armar({
+        gastos: [gasto({ id: "g-roto", imputaciones: [{ sucursalId: S1, porcentaje: "50" }] })],
+      }),
+    ).toThrow("El gasto g-roto no se puede repartir: IMPUTACION_INVALIDA");
+  });
+  it("IVA no computable sin renglón con IVA", () => {
+    expect(() =>
+      armar({
+        gastos: [
+          gasto({
+            id: "g-sin-iva",
+            ivaNoComputable: "5.00",
+            renglones: [{ rubroId: R1, alicuota: null, neto: "10.00", iva: "0.00" }],
+          }),
+        ],
+      }),
+    ).toThrow("El gasto g-sin-iva tiene IVA no computable y ningún renglón con IVA");
+  });
+});
+
+describe("el orden del informe es estable y total", () => {
+  const celdasEnDesorden = () => {
+    const g = (id: string, mes: string, rubroId: string | null, suc: string | null) =>
+      gasto({
+        id,
+        mes,
+        renglones: [{ rubroId, alicuota: "EXENTO", neto: "1.00", iva: "0.00" }],
+        imputaciones: [{ sucursalId: suc, porcentaje: "100" }],
+      });
+    return [
+      g("g1", "2026-11", null, null),
+      g("g2", "2026-11", R1, S2),
+      g("g3", "2026-10", R2, S1),
+      g("g4", "2026-11", R2, null),
+      g("g5", "2026-11", R1, S1),
+      g("g6", "2026-11", R2, S1),
+      g("g7", "2026-10", null, S2),
+      g("g8", "2026-11", null, S1),
+    ];
+  };
+  const orden = (gastos: readonly GastoParaElInforme[]) =>
+    armar({ mesDesde: "2026-10", mesHasta: "2026-11", gastos }).filas.map((f) => [
+      f.mes,
+      f.rubro,
+      f.sucursalId,
+    ]);
+  const esperado = [
+    ["2026-10", "Alquileres", S1],
+    ["2026-10", null, S2],
+    ["2026-11", "Alquileres", S1],
+    ["2026-11", "Alquileres", null],
+    ["2026-11", "Limpieza", S1],
+    ["2026-11", "Limpieza", S2],
+    ["2026-11", null, S1],
+    ["2026-11", null, null],
+  ];
+
+  it("por mes, después por el nombre del rubro (sin rubro al final), después por sucursal (sin sucursal al final)", () => {
+    expect(orden(celdasEnDesorden())).toEqual(esperado);
+  });
+  it("da lo mismo sin importar cómo vengan los gastos", () => {
+    expect(orden([...celdasEnDesorden()].reverse())).toEqual(esperado);
+    const tercios = celdasEnDesorden();
+    expect(orden([...tercios.slice(3), ...tercios.slice(0, 3)])).toEqual(esperado);
+  });
+  it("dos rubros con el mismo nombre se desempatan por su id", () => {
+    const nombres = new Map([
+      [R1, "Igual"],
+      [R2, "Igual"],
+    ]);
+    const g = (id: string, rubroId: string) =>
+      gasto({ id, renglones: [{ rubroId, alicuota: "EXENTO", neto: "1.00", iva: "0.00" }] });
+    const i = armar({ gastos: [g("a", R2), g("b", R1)], rubros: nombres });
+    expect(i.filas.map((f) => f.rubroId)).toEqual([R1, R2]);
+  });
+  it("las salidas con factura van por mes y, dentro del mes, por id", () => {
+    const s = (id: string, mes: string) => salida({ id, mes, gastoDeLaMarca: "g9" });
+    const i = armar({
+      mesDesde: "2026-10",
+      mesHasta: "2026-11",
+      salidas: [s("b", "2026-11"), s("c", "2026-10"), s("a", "2026-11")],
+    });
+    expect(i.salidasConFactura.map((x) => [x.mes, x.salidaId])).toEqual([
+      ["2026-10", "c"],
+      ["2026-11", "a"],
+      ["2026-11", "b"],
+    ]);
+  });
+});
+
+describe("alcance, nombres y rango", () => {
+  it("con alcance acotado, «sin sucursal» no se ve aunque la lista tenga sucursales", () => {
+    const g = gasto({ imputaciones: [{ sucursalId: null, porcentaje: "100" }] });
+    expect(armar({ gastos: [g], alcance: [S1] }).filas).toEqual([]);
+    expect(armar({ gastos: [g], alcance: "TODAS" }).filas).toHaveLength(1);
+  });
+  it("un rubro que no está en los nombres se ve como «Sin rubro» pero conserva su id", () => {
+    const i = armar({ gastos: [gasto()], rubros: new Map() });
+    expect(i.filas.map((f) => [f.rubroId, f.rubro])).toEqual([[R1, null]]);
+  });
+  it("una salida sin rubro con factura figura sin nombre; una con rubro, con el suyo", () => {
+    const i = armar({
+      salidas: [
+        salida({ id: "a", rubroId: null, gastoDeLaMarca: "g9" }),
+        salida({ id: "b", gastoDeLaMarca: "g9" }),
+      ],
+    });
+    expect(i.salidasConFactura.map((x) => [x.salidaId, x.rubro])).toEqual([
+      ["a", null],
+      ["b", "Limpieza"],
+    ]);
+  });
+  it("el primer y el último mes del rango entran; el anterior y el posterior no", () => {
+    const i = armar({
+      mesDesde: "2026-10",
+      mesHasta: "2026-11",
+      salidas: [
+        salida({ id: "a", mes: "2026-09" }),
+        salida({ id: "b", mes: "2026-10" }),
+        salida({ id: "c", mes: "2026-11" }),
+        salida({ id: "d", mes: "2026-12" }),
+      ],
+    });
+    expect(i.filas.map((f) => f.mes)).toEqual(["2026-10", "2026-11"]);
+    const g = armar({
+      mesDesde: "2026-10",
+      mesHasta: "2026-11",
+      gastos: ["2026-09", "2026-10", "2026-11", "2026-12"].map((mes) => gasto({ id: mes, mes })),
+    });
+    expect(g.filas.map((f) => f.mes)).toEqual(["2026-10", "2026-11"]);
+  });
+  it("el informe devuelve el período pedido tal cual", () => {
+    const i = armar({
+      desde: "2026-10-05",
+      hasta: "2026-11-20",
+      mesDesde: "2026-10",
+      mesHasta: "2026-11",
+    });
+    expect([i.desde, i.hasta, i.mesDesde, i.mesHasta]).toEqual([
+      "2026-10-05",
+      "2026-11-20",
+      "2026-10",
+      "2026-11",
+    ]);
+  });
+  it("dos gastos del mismo rubro, sucursal y mes suman en una sola fila", () => {
+    const i = armar({ gastos: [gasto({ id: "a" }), gasto({ id: "b" })] });
+    expect(i.filas.map((f) => f.compras)).toEqual(["200.02"]);
+  });
+  it("la misma sucursal en meses distintos son filas distintas", () => {
+    const i = armar({
+      mesDesde: "2026-10",
+      mesHasta: "2026-11",
+      gastos: [gasto({ id: "a", mes: "2026-10" }), gasto({ id: "b", mes: "2026-11" })],
+    });
+    expect(i.filas).toHaveLength(2);
+  });
+});

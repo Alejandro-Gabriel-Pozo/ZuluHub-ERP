@@ -33,8 +33,6 @@ import type {
  * Alcance: quien no ve todas las sucursales ve solo las filas de las suyas (un gasto 60/40 aparece con su parte) y «sin sucursal» exige `TODAS`.
  */
 
-const CLAVE_SIN_RUBRO = "-";
-
 type Celda = {
   rubroId: string | null;
   sucursalId: string | null;
@@ -44,8 +42,9 @@ type Celda = {
 };
 
 const ver = (alcance: AlcanceDelInforme, sucursalId: string | null): boolean =>
-  alcance === "TODAS" ? true : sucursalId !== null && alcance.includes(sucursalId);
+  alcance === "TODAS" || alcance.some((s) => s === sucursalId);
 
+/** El orden fijo: lo que no es nulo ordenado por su texto y «nulo» (sin rubro, sin sucursal) al final. */
 const comparar = (a: string | null, b: string | null): number => {
   if (a === b) return 0;
   if (a === null) return 1;
@@ -53,68 +52,66 @@ const comparar = (a: string | null, b: string | null): number => {
   return a < b ? -1 : 1;
 };
 
-/** El nombre del concepto de un renglón: igual que `conceptosDelComprobante` del cargo para el neto (por alícuota, no gravado, exento y «neto» sin discriminar). */
-function conceptoDelNeto(alicuota: string | null): string {
-  if (alicuota === "NO_GRAVADO") return "no_gravado";
-  if (alicuota === "EXENTO") return "exento";
-  return alicuota === null ? "neto" : `neto:${alicuota}`;
-}
+/** Lo que un renglón aporta a un concepto del gasto: su rubro y su importe. */
+type Aporte = Readonly<{ rubroId: string | null; importe: Importe }>;
 
-type Aporte = { renglon: number; importe: Importe };
-
-/** Los aportes de cada renglón a cada concepto del gasto (los que valen cero no se reparten). */
-function aportesPorConcepto(gasto: GastoParaElInforme): Map<string, Aporte[]> {
-  const aportes = new Map<string, Aporte[]>();
-  const poner = (concepto: string, renglon: number, importe: Importe) => {
-    if (importe.unidades <= 0n) return;
-    const lista = aportes.get(concepto) ?? [];
-    lista.push({ renglon, importe });
-    aportes.set(concepto, lista);
-  };
-  gasto.renglones.forEach((r, i) =>
-    poner(conceptoDelNeto(r.alicuota), i, importeDesdeTexto(ARS, r.neto)),
-  );
+/**
+ * Los conceptos del gasto que se reparten POR SEPARADO, cada uno con los aportes de sus renglones: el neto de cada alícuota (`NO_GRAVADO` y `EXENTO` son «alícuotas» aparte; una factura B o C, sin discriminar, es la de `null`) y,
+ * como un concepto más, el IVA no computable. El nombre de un concepto no importa: lo único que cuenta es qué renglones comparten el redondeo.
+ */
+function conceptosDelGasto(gasto: GastoParaElInforme): readonly (readonly Aporte[])[] {
+  const netos = new Map<string | null, Aporte[]>();
+  for (const r of gasto.renglones) {
+    const aportes = netos.get(r.alicuota) ?? [];
+    aportes.push({ rubroId: r.rubroId, importe: importeDesdeTexto(ARS, r.neto) });
+    netos.set(r.alicuota, aportes);
+  }
+  const conceptos: (readonly Aporte[])[] = [...netos.values()];
   const noComputable = importeDesdeTexto(ARS, gasto.ivaNoComputable);
   if (noComputable.unidades > 0n) {
     const pesos = gasto.renglones.map((r) => importeDesdeTexto(ARS, r.iva));
     if (pesos.every((p) => p.unidades === 0n)) {
       throw new RangeError(`El gasto ${gasto.id} tiene IVA no computable y ningún renglón con IVA`);
     }
-    prorratearConSobranteAlPrimero(noComputable, pesos.map(exactoDeImporte)).forEach((parte, i) =>
-      poner("iva_no_computable", i, parte),
+    const partes = prorratearConSobranteAlPrimero(noComputable, pesos.map(exactoDeImporte));
+    conceptos.push(
+      gasto.renglones.map((r, i) => ({
+        rubroId: r.rubroId,
+        importe: partes[i] ?? importeCero(ARS),
+      })),
     );
   }
-  return aportes;
+  return conceptos;
 }
 
-/** Lo que cada sucursal carga de un gasto, abierto por renglón: `[sucursal, renglón, importe]`. */
+/** Lo que cada sucursal carga de un gasto, abierto por rubro: `[sucursal, rubro, importe]` (solo lo que vale más que cero). */
 function partesDelGasto(
   gasto: GastoParaElInforme,
-): readonly (readonly [string | null, number, Importe])[] {
-  const aportes = aportesPorConcepto(gasto);
-  const conceptos: ConceptoDelGasto[] = [...aportes.entries()].map(([concepto, lista]) => ({
-    concepto,
-    importe: lista.reduce((suma, a) => sumar(suma, a.importe), importeCero(ARS)),
-  }));
-  const reparto = repartoDelGasto(conceptos, gasto.imputaciones);
+): readonly (readonly [string | null, string | null, Importe])[] {
+  const conceptos = conceptosDelGasto(gasto);
+  const reparto = repartoDelGasto(
+    conceptos.map((aportes, i): ConceptoDelGasto => ({
+      concepto: String(i),
+      importe: aportes.reduce((suma, a) => sumar(suma, a.importe), importeCero(ARS)),
+    })),
+    gasto.imputaciones,
+  );
   if (!reparto.ok) {
     throw new RangeError(`El gasto ${gasto.id} no se puede repartir: ${reparto.error}`);
   }
-  const partes: (readonly [string | null, number, Importe])[] = [];
+  const partes: (readonly [string | null, string | null, Importe])[] = [];
   for (const parte of reparto.valor) {
-    for (const [concepto, lista] of aportes) {
-      const suyo = parte.conceptos[concepto];
-      if (suyo === undefined || suyo.unidades === 0n) continue;
+    conceptos.forEach((aportes, i) => {
+      const suyo = parte.conceptos[String(i)] ?? importeCero(ARS);
       const abierto = prorratearConSobranteAlPrimero(
         suyo,
-        lista.map((a) => exactoDeImporte(a.importe)),
+        aportes.map((a) => exactoDeImporte(a.importe)),
       );
-      lista.forEach((a, i) => {
-        const importe = abierto[i];
-        if (importe !== undefined && importe.unidades > 0n)
-          partes.push([parte.sucursalId, a.renglon, importe]);
+      aportes.forEach((a, j) => {
+        const importe = abierto[j] ?? importeCero(ARS);
+        if (importe.unidades > 0n) partes.push([parte.sucursalId, a.rubroId, importe]);
       });
-    }
+    });
   }
   return partes;
 }
@@ -135,7 +132,7 @@ export function armarElInforme(entrada: EntradaDelInforme): InformeDeGasto {
   const { mesDesde, mesHasta, alcance, rubros } = entrada;
   const celdas = new Map<string, Celda>();
   const celda = (rubroId: string | null, sucursalId: string | null, mes: string): Celda => {
-    const clave = `${rubroId ?? CLAVE_SIN_RUBRO}|${sucursalId ?? CLAVE_SIN_RUBRO}|${mes}`;
+    const clave = JSON.stringify([rubroId, sucursalId, mes]);
     let c = celdas.get(clave);
     if (c === undefined) {
       c = { rubroId, sucursalId, mes, compras: importeCero(ARS), caja: importeCero(ARS) };
@@ -145,13 +142,12 @@ export function armarElInforme(entrada: EntradaDelInforme): InformeDeGasto {
   };
   const enElRango = (mes: string): boolean => mes >= mesDesde && mes <= mesHasta;
   const nombreDe = (rubroId: string | null): string | null =>
-    rubroId === null ? null : (rubros.get(rubroId) ?? null);
+    (rubros as ReadonlyMap<string | null, string>).get(rubroId) ?? null;
 
   for (const gasto of entrada.gastos) {
     if (!enElRango(gasto.mes)) continue;
-    for (const [sucursalId, renglon, importe] of partesDelGasto(gasto)) {
+    for (const [sucursalId, rubroId, importe] of partesDelGasto(gasto)) {
       if (!ver(alcance, sucursalId)) continue;
-      const rubroId = gasto.renglones[renglon]?.rubroId ?? null;
       const c = celda(rubroId, sucursalId, gasto.mes);
       c.compras = sumar(c.compras, importe);
     }
@@ -187,7 +183,6 @@ export function armarElInforme(entrada: EntradaDelInforme): InformeDeGasto {
   let caja = importeCero(ARS);
   const filas: FilaDelInforme[] = [];
   for (const c of ordenadas) {
-    if (c.compras.unidades === 0n && c.caja.unidades === 0n) continue;
     compras = sumar(compras, c.compras);
     caja = sumar(caja, c.caja);
     filas.push({
