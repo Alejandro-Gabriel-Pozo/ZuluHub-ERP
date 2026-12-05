@@ -6,6 +6,7 @@ import { armarExportarCompras } from "./exportar-compras";
 import { armarAnularPago, armarDeclararPago } from "./pagos";
 import { armarDeclararPagoACuenta, armarRegistrarAnticipoAProveedor } from "./pago-a-cuenta";
 import { armarAnularPagoACuenta } from "./anular-pago-a-cuenta";
+import { armarAnularReintegro, armarRegistrarReintegroDeProveedor } from "./reintegro-de-proveedor";
 import {
   armarAjustarSaldoDeProveedor,
   armarAnularAjusteDeSaldo,
@@ -36,7 +37,7 @@ import { armarAnularDevolucion, armarDevolverAlProveedor } from "./devoluciones"
 import { armarConfigurarTolerancias, armarResolverDiferencia } from "./diferencias";
 import { armarAnularOrden, armarCerrarOrden, armarPedirOrden } from "./ordenes-de-estado";
 import { armarRegistrarCompra, armarRegistrarCompraConFactura } from "./registrar-compra";
-import type { DependenciasDeCompras } from "./contrato";
+import type { DependenciasDeReintegros } from "./libro-de-reintegros";
 import type { DECLARACIONES } from "./declaraciones";
 import {
   armarAgregarComprobante,
@@ -52,7 +53,7 @@ import {
  * Los casos de uso de compras, listos para que la composición los ofrezca. El `satisfies` exige que sean EXACTAMENTE los que declara `DECLARACIONES` (qué acción
  * exige cada uno y cómo se repite): uno nuevo sin declarar, o una declaración sin caso de uso, no compila.
  */
-export function crearCasosDeUsoDeCompras(dependencias: DependenciasDeCompras) {
+export function crearCasosDeUsoDeCompras(dependencias: DependenciasDeReintegros) {
   return {
     agregarPuntoDeVenta: armarAgregarPuntoDeVenta(dependencias),
     dejarDeUsarPuntoDeVenta: armarDejarDeUsarPuntoDeVenta(dependencias),
@@ -94,6 +95,8 @@ export function crearCasosDeUsoDeCompras(dependencias: DependenciasDeCompras) {
     anularPagoACuenta: armarAnularPagoACuenta(dependencias),
     ajustarSaldoDeProveedor: armarAjustarSaldoDeProveedor(dependencias),
     anularAjusteDeSaldo: armarAnularAjusteDeSaldo(dependencias),
+    registrarReintegroDeProveedor: armarRegistrarReintegroDeProveedor(dependencias),
+    anularReintegro: armarAnularReintegro(dependencias),
     aplicarAnticipoAFactura: armarAplicarAnticipoAFactura(dependencias),
     deshacerAplicacionDeAnticipo: armarDeshacerAplicacionDeAnticipo(dependencias),
     anularRetencionDePago: armarAnularRetencionDePago(dependencias),
