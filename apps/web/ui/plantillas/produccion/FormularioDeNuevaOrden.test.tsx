@@ -14,6 +14,7 @@ import { FormularioDeNuevaOrden } from "./FormularioDeNuevaOrden.cliente";
 const TEXTOS = {
   producto: "Producto",
   cantidad: "Cantidad a producir",
+  vence: "Vence",
   abrir: "Abrir orden",
   producirIgual: "Producir igual",
   cancelar: "Cancelar",
@@ -87,7 +88,26 @@ describe("FormularioDeNuevaOrden", () => {
     await expect.element(abrir).not.toHaveAttribute("aria-busy", "true");
     expect(accion).toHaveBeenCalledTimes(1);
     const datos = accion.mock.calls[0]?.[1] as FormData;
-    expect(Object.fromEntries(datos.entries())).toEqual({ productoId: "p2", cantidad: "16.5" });
+    expect(Object.fromEntries(datos.entries())).toEqual({
+      productoId: "p2",
+      cantidad: "16.5",
+      vence: "",
+    });
+  });
+
+  it("lleva el vencimiento que se cargó (DEC-PRO-107: la tanda entra al abrir) con el nombre que espera el servidor", async () => {
+    const accion = vi.fn(ok);
+    await render(formulario(accion));
+    await userEvent.fill(page.getByLabelText("Cantidad a producir"), "2000");
+    await userEvent.fill(page.getByLabelText("Vence"), "2027-03-01");
+    tocar(page.getByRole("button", { name: "Abrir orden" }));
+    await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(1));
+    const datos = accion.mock.calls[0]?.[1] as FormData;
+    expect(Object.fromEntries(datos.entries())).toEqual({
+      productoId: "p1",
+      cantidad: "2000",
+      vence: "2027-03-01",
+    });
   });
 
   it("tras el aviso de faltante el botón pasa a «Producir igual» y reenvía confirmando", async () => {
