@@ -10,6 +10,8 @@ import type { DefinicionDeDato, Proposito } from "./tipos-de-datos";
 
 const FORMULARIO_DE_FILTROS =
   "apps/web/ui/plantillas/compras/lista/FormularioDeFiltrosDeCompras.cliente.tsx";
+const FORMULARIO_DEL_LIBRO_IVA =
+  "apps/web/ui/plantillas/compras/libro-iva/FormularioDelLibroIva.cliente.tsx";
 const REQUIERE_COMPRAS = { modulo: "compras", estadoDeEmpresa: ["ACTIVE"] } as const;
 const VER_COMPRAS = ["recepciones.ver"] as const;
 
@@ -25,6 +27,14 @@ const DE_LA_EXPORTACION = (para: string): Proposito => ({
   fuente:
     "Pedernal-docs/11-especificaciones/plan-exportacion-de-compras-2026-11-25.md §2 y §6 (el enlace «Exportar» usa el período aplicado de la lista); dueño, 25/11/2026: «Sí a todas tus recomendaciones» (pregunta 5 del diseño: el período de la Cabecera es la fecha del comprobante si hay, si no la de negocio; el del Detalle, la de negocio)",
 });
+
+/** El período del Libro IVA Compras: las mismas dos fechas, que el servidor lleva a los meses completos (dueño, 04/12/2026; no hay campos propios del libro). */
+const DEL_LIBRO_IVA = (para: string): Proposito => ({
+  para,
+  fuente:
+    "Pedernal-docs/11-especificaciones/briefs/compras/PR-LIVA-1-libro-iva-compras.md §3 (el libro de un período, hasta 12 meses; «Desde» y «Hasta» son las claves genéricas de listados) y §1; dueño, 04/12/2026 («sí, con dos agregados»), relayado por el orquestador; quién: compras.exportar y costos.ver (gerente y administrador)",
+});
+const VER_EL_LIBRO_IVA = ["compras.exportar", "costos.ver"] as const;
 
 const PRUEBA_DEL_BUSCADOR = "apps/web/ui/componentes/BuscadorEnLista.test.tsx";
 const PRUEBA_DE_LA_LECTURA = "apps/web/ui/plantillas/compras/nueva/useLecturaDemorada.test.tsx";
@@ -375,9 +385,12 @@ export const DATOS_DE_COMPRAS = {
       DE_LA_EXPORTACION(
         "Primer día del período del archivo de Excel (inclusive): fecha del comprobante en la Cabecera, fecha de negocio en el Detalle.",
       ),
+      DEL_LIBRO_IVA(
+        "Primer mes del Libro IVA Compras: el libro cubre los meses completos desde el de esta fecha (inclusive).",
+      ),
     ],
-    consumidores: [FORMULARIO_DE_FILTROS],
-    ponerPor: VER_COMPRAS,
+    consumidores: [FORMULARIO_DE_FILTROS, FORMULARIO_DEL_LIBRO_IVA],
+    ponerPor: [...VER_COMPRAS, ...VER_EL_LIBRO_IVA],
     requiere: REQUIERE_COMPRAS,
   },
   "fecha-hasta-de-compra": {
@@ -389,9 +402,12 @@ export const DATOS_DE_COMPRAS = {
       DE_LA_EXPORTACION(
         "Último día del período del archivo de Excel (inclusive): fecha del comprobante en la Cabecera, fecha de negocio en el Detalle.",
       ),
+      DEL_LIBRO_IVA(
+        "Último mes del Libro IVA Compras: el libro cubre los meses completos hasta el de esta fecha (inclusive), hasta 12 meses en total.",
+      ),
     ],
-    consumidores: [FORMULARIO_DE_FILTROS],
-    ponerPor: VER_COMPRAS,
+    consumidores: [FORMULARIO_DE_FILTROS, FORMULARIO_DEL_LIBRO_IVA],
+    ponerPor: [...VER_COMPRAS, ...VER_EL_LIBRO_IVA],
     requiere: REQUIERE_COMPRAS,
   },
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;

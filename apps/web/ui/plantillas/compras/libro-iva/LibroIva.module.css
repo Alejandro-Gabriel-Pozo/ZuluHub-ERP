@@ -1,0 +1,26 @@
+.contenedor {
+  overflow-x: auto;
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--tipo-tamano-medio);
+}
+
+.tabla th,
+.tabla td {
+  padding: var(--espacio-2) var(--espacio-3);
+  border-bottom: var(--borde-grosor) solid var(--color-borde);
+  text-align: left;
+  vertical-align: top;
+}
+
+.tabla tfoot td {
+  font-weight: 600;
+}
+
+.numerica {
+  text-align: right;
+  white-space: nowrap;
+}
