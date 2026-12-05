@@ -259,6 +259,8 @@ describe.skipIf(base === null)("stock: aislamiento entre empresas", () => {
     const avisada = await c.escenario();
     const libre = await c.escenario();
     await c.fijarNivel(avisada.empresa, "AVISAR");
+    // La otra empresa eligió PERMITIR (sin fila nace en AVISAR, DEC-STK-011): lo que una elige no rige en la otra.
+    await c.fijarNivel(libre.empresa, "PERMITIR");
     const salida = async (m: EscenarioDeStock) => {
       const dep = await c.deposito(m);
       const art = await c.articulo(m);

@@ -90,7 +90,9 @@ describe.skipIf(base === null)("stock: aporte al cierre del día", () => {
     valorDe(await c.casos.abrirConteo(e.gerente, { id: nuevoId(), depositoId: enNorte }));
     valorDe(await c.casos.abrirConteo(otra.gerente, { id: nuevoId(), depositoId: ajeno }));
 
-    // Una existencia en negativo en la sucursal (el nivel por defecto lo permite), otra en Norte y otra en la otra empresa.
+    // Una existencia en negativo en la sucursal (PERMITIR explícito: sin fila el control nace en AVISAR, DEC-STK-011), otra en Norte y otra en la otra empresa.
+    await c.fijarNivel(e.empresa, "PERMITIR");
+    await c.fijarNivel(otra.empresa, "PERMITIR");
     const salida = (escenario: EscenarioDeStock, depositoId: string, producto: string) =>
       c.casos.registrarSalida(escenario.gerente, {
         clave: nuevoId(),

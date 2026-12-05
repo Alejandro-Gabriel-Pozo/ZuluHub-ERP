@@ -158,6 +158,8 @@ describe.skipIf(base === null)("stock: idempotencia de los movimientos", () => {
 
   it("I5: repetir registrarSalida con la misma clave devuelve yaExistia sin escribir ni volver a auditar la excepción", async () => {
     const emp = await c.escenario();
+    // La excepción es lo que se prueba: PERMITIR explícito (sin fila el control nace en AVISAR, DEC-STK-011).
+    await c.fijarNivel(emp.empresa, "PERMITIR");
     const dep = await c.deposito(emp);
     const a = await c.articulo(emp);
     const pedido = {
@@ -353,6 +355,8 @@ describe.skipIf(base === null)("stock: idempotencia de los movimientos", () => {
     });
 
     it("P9: la salida del MISMO ejemplar dos veces, también con otra clave y otro contenido, es una sola: el primer hecho manda", async () => {
+      // Sin existencias: PERMITIR explícito (sin fila el control nace en AVISAR, DEC-STK-011).
+      await c.fijarNivel(e.empresa, "PERMITIR");
       const n = await nuevo();
       const ejemplar = nuevoId();
       const registrar = (clave: string, cantidad: string) =>

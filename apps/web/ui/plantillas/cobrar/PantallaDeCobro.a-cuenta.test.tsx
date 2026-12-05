@@ -219,6 +219,32 @@ describe("PantallaDeCobro: vender a cuenta corriente", () => {
     expect(pedido).toMatchObject({ clienteId: "c-agencia", totalEsperado: TOTAL });
   });
 
+  it("vender sin existencias (DEC-STK-011): tras el aviso «Va a quedar en negativo. ¿Confirmás?» (no escribió nada), «Confirmar venta a cuenta» reenvía los mismos ids confirmando", async () => {
+    let intento = 0;
+    const { confirmar } = await cobro({
+      confirmar: () => {
+        intento += 1;
+        return Promise.resolve(
+          intento === 1
+            ? { ok: false, error: errorDeCodigo("STOCK_CONTROL_AVISA") }
+            : { ok: true, dato: VENDIDA },
+        );
+      },
+    });
+    await abrirYElegir("c-agencia");
+    await userEvent.click(boton("Confirmar venta a cuenta"));
+    await expect.element(page.getByText("Va a quedar en negativo. ¿Confirmás?")).toBeVisible();
+    expect(pedidoDe(confirmar, 0)).not.toHaveProperty("confirmaciones");
+    await userEvent.click(boton("Confirmar venta a cuenta"));
+    await expect.element(page.getByText("Ticket N.º 9")).toBeVisible();
+    const primero = pedidoDe(confirmar, 0);
+    const segundo = pedidoDe(confirmar, 1);
+    expect(segundo["confirmaciones"]).toEqual(["EXISTENCIA_NEGATIVA"]);
+    for (const campo of ["cuentaId", "ejemplarId", "clienteId", "lineas", "totalEsperado"]) {
+      expect(segundo[campo]).toEqual(primero[campo]);
+    }
+  });
+
   it("la mesa confirma sin líneas y con el id de su cuenta", async () => {
     const { confirmar } = await cobro({ mesa: true });
     await abrirYElegir("c-agencia");
