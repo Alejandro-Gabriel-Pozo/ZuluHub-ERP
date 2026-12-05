@@ -216,8 +216,7 @@ describe.skipIf(base === null)(
       const enDetalle = async (quien: EscenarioDeCompras["operador"]) =>
         valorDe(await c.consultas.obtenerNotaDeCredito(quien, { comprobanteId: nota })) !== null;
       const porFactura = async (quien: EscenarioDeCompras["operador"]) =>
-        valorDe(await c.consultas.notasDeLaFactura(quien, { facturaId: factura })) !==
-        null;
+        valorDe(await c.consultas.notasDeLaFactura(quien, { facturaId: factura })) !== null;
       // La registró el gerente (TODAS) sobre una factura cargada por el operador de Centro: la ve el operador (cargó la factura).
       for (const ver of [enLista, enDetalle, porFactura]) {
         expect(await ver(m.e.operador)).toBe(true);
