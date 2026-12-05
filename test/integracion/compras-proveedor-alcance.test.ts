@@ -106,7 +106,7 @@ describe.skipIf(base === null)(
               totalSegunNota: "200.00",
             },
           }),
-        ).comprobanteId as string;
+        ).comprobanteId;
       const gasto = async (imputaciones: readonly { sucursalId: string; porcentaje: string }[]) =>
         valorDe(
           await c.casos.registrarGasto(e.gerente, {
@@ -125,7 +125,7 @@ describe.skipIf(base === null)(
               imputaciones,
             },
           }),
-        ).comprobanteId as string;
+        ).comprobanteId;
 
       const facturaPropia = await comprar(e.sucursal, deposito, propio.producto, 101);
       const facturaAjena = await comprar(e.otraSucursal, depositoDeNorte, ajeno.producto, 202);
@@ -244,7 +244,7 @@ describe.skipIf(base === null)(
       const operador = m.e.operador;
       const listadas = async (quien: typeof operador) =>
         valorDe(
-          await c.consultas.listarNotasDeCredito(quien, { proveedorId: m.proveedor } as never),
+          await c.consultas.listarNotasDeCredito(quien, { proveedorId: m.proveedor }),
         )
           .filas.map((f) => f.comprobanteId)
           .sort();
@@ -262,17 +262,17 @@ describe.skipIf(base === null)(
       ).toBeNull();
       expect(
         valorDe(
-          await c.consultas.notasDeLaFactura(operador, { facturaId: m.facturaAjena } as never),
+          await c.consultas.notasDeLaFactura(operador, { facturaId: m.facturaAjena }),
         ),
       ).toBeNull();
       expect(
         valorDe(
-          await c.consultas.notasDeLaFactura(operador, { facturaId: m.facturaPropia } as never),
+          await c.consultas.notasDeLaFactura(operador, { facturaId: m.facturaPropia }),
         ),
       ).not.toBeNull();
       expect(
         valorDe(
-          await c.consultas.notasDeLaFactura(m.e.gerente, { facturaId: m.facturaAjena } as never),
+          await c.consultas.notasDeLaFactura(m.e.gerente, { facturaId: m.facturaAjena }),
         ),
       ).not.toBeNull();
     });

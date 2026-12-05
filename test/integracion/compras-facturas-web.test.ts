@@ -746,7 +746,8 @@ describe.skipIf(base === null)("composición web: Facturas y conciliación", () 
       c.alcances.set(x.personaDelGerente, [x.otraSucursal]);
       try {
         esGenerico(await tomar(x, recepcion));
-        expect(await costosDe(x, factura)).toEqual([]);
+        // La factura es de otra sucursal (conciliada contra su recepción): ni se abre, igual que una que no existe.
+        esGenerico(await fichaDeLaFactura(f, x.gerente, factura));
       } finally {
         c.alcances.set(x.personaDelGerente, [x.sucursal]);
       }
