@@ -104,3 +104,8 @@
   margin: 0;
   font-size: var(--tipo-tamano-medio);
 }
+
+.tachado {
+  text-decoration: line-through;
+  color: var(--color-texto-suave);
+}
