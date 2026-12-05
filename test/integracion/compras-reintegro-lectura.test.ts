@@ -85,7 +85,7 @@ describe.skipIf(base === null)("compras: la lectura de saldos a favor reintegrab
         medios: [{ medio: "TRANSFERENCIA", importe: "300.00" }],
         creditos: [{ tipo: "PAGO_A_CUENTA", id: a, orden: 1, importe: "300.00" }],
         motivo: "El proveedor devolvió el anticipo",
-      } as never),
+      }),
     );
     expect((await leer(m)).creditos.map((x) => x.abierto).sort()).toEqual(["379.00", "700.00"]);
   });
@@ -101,7 +101,7 @@ describe.skipIf(base === null)("compras: la lectura de saldos a favor reintegrab
         medios: [{ medio: "TRANSFERENCIA", importe: "300.00" }],
         creditos: [{ tipo: "PAGO_A_CUENTA", id: a, orden: 1, importe: "300.00" }],
         motivo: "El proveedor devolvió el anticipo",
-      } as never),
+      }),
     );
     const estado = valorDe(
       await lectura.estadoDeCuentaDelProveedor(m.e.gerente, { proveedorId: m.proveedor }),
@@ -147,7 +147,7 @@ describe.skipIf(base === null)("compras: la lectura de saldos a favor reintegrab
         medios: [{ medio: "TRANSFERENCIA", importe: "50.00" }],
         creditos: [{ tipo: "PAGO_A_CUENTA", id: agotado, orden: 1, importe: "50.00" }],
         motivo: "El proveedor devolvió el anticipo",
-      } as never),
+      }),
     );
     // El saldo a favor total es mucho mayor, pero nada de eso es reintegrable.
     expect((await leer(m)).creditos.map((x) => x.id)).toEqual([
