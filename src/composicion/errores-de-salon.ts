@@ -4,7 +4,7 @@ import {
   type Respuesta,
 } from "../capacidades/experiencia/respuesta";
 import type { CodigoDeSalon } from "../capacidades/experiencia/respuesta-de-salon";
-import { err, type Resultado } from "../primitivas/resultado/resultado";
+import type { Resultado } from "../primitivas/resultado/resultado";
 import {
   aRespuesta,
   aRespuestaDeExcepcion,

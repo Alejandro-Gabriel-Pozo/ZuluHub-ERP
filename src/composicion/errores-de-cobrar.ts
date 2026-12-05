@@ -6,7 +6,7 @@ import {
 import type { CodigoDeCaja } from "../capacidades/experiencia/respuesta-de-caja";
 import { codigoDeJornada } from "../capacidades/experiencia/respuesta-de-cierre";
 import type { CodigoDeVentas } from "../capacidades/experiencia/respuesta-de-ventas";
-import { err, type Resultado } from "../primitivas/resultado/resultado";
+import type { Resultado } from "../primitivas/resultado/resultado";
 import {
   aRespuesta,
   aRespuestaDeExcepcion,

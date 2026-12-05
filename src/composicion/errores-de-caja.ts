@@ -38,7 +38,7 @@ import type {
   ErrorAlReactivarMedioDePago,
   ErrorDeImputacionDeLaSalida,
 } from "../modulos/caja/publico";
-import { err, type Resultado } from "../primitivas/resultado/resultado";
+import type { Resultado } from "../primitivas/resultado/resultado";
 import {
   aRespuesta,
   aRespuestaDeExcepcion,

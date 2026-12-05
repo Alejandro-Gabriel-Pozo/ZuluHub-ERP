@@ -5,7 +5,7 @@ import type { MotivoDeRechazo } from "../capacidades/permisos/guard";
 import type { ErrorDeClientes } from "../modulos/clientes/publico";
 import type { ErrorDeCompras } from "../modulos/compras/publico";
 import type { ErrorDeStock } from "../modulos/stock/publico";
-import { err, type Resultado } from "../primitivas/resultado/resultado";
+import type { Resultado } from "../primitivas/resultado/resultado";
 import {
   aRespuesta,
   aRespuestaDeExcepcion,

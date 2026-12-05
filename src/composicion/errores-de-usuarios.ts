@@ -5,7 +5,6 @@ import {
 } from "../capacidades/experiencia/respuesta";
 import type { CodigoDeUsuarios } from "../capacidades/experiencia/respuesta-de-usuarios";
 import type { Resultado } from "../primitivas/resultado/resultado";
-import { err } from "../primitivas/resultado/resultado";
 import {
   aRespuesta,
   aRespuestaDeExcepcion,
