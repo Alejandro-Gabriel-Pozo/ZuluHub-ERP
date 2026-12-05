@@ -68,6 +68,8 @@ export const FICHA_DE_COBRAR = {
     "apps/web/servidor/cobrar.ts",
     "apps/web/ui/plantillas/venta/PantallaDeVentaRapida.cliente.tsx",
     "apps/web/ui/plantillas/cobrar/PantallaDeCobro.cliente.tsx",
+    "apps/web/ui/plantillas/cobrar/RechazoDelCobro.cliente.tsx",
+    "apps/web/ui/plantillas/cobrar/confirmaciones-de-la-venta.ts",
     "apps/web/ui/plantillas/cobrar/FilaDeCobro.cliente.tsx",
     "apps/web/ui/plantillas/cobrar/DatosDelMedio.cliente.tsx",
     "apps/web/ui/plantillas/cobrar/ResultadoDelCobro.cliente.tsx",

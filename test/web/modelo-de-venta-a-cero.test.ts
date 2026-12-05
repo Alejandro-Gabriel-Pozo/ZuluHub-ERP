@@ -2,6 +2,11 @@ import { describe, expect, it } from "vitest";
 import { CODIGOS_PUBLICOS } from "../../src/capacidades/experiencia/respuesta";
 import { CONFIRMACIONES_DE_VENTA } from "../../src/modulos/ventas/dominio/decisiones";
 import type { VentaCobrada } from "../../apps/web/ui/plantillas/cobrar/modelo-de-cobro";
+import {
+  confirmacionesDeLaVenta,
+  pideConfirmarElNegativo,
+} from "../../apps/web/ui/plantillas/cobrar/confirmaciones-de-la-venta";
+import { errorDeCodigo } from "../../src/capacidades/experiencia/respuesta";
 import { esVentaACero } from "../../apps/web/ui/plantillas/cobrar/modelo-de-cobro";
 import {
   CODIGO_DE_EXISTENCIA_NEGATIVA,
@@ -177,5 +182,21 @@ describe("las confirmaciones y el aviso que la pantalla comparte con el servidor
       clave: "stock.error.control_avisa",
       presentacion: "AVISO",
     });
+  });
+});
+
+describe("lo que la venta confirma y cuándo pide confirmar el negativo", () => {
+  it("sin nada confirmado el pedido no lleva la clave; con cada una, solo esa; con las dos, las dos", () => {
+    expect(confirmacionesDeLaVenta(false, false)).toBeUndefined();
+    expect(confirmacionesDeLaVenta(true, false)).toEqual(["VENTA_A_CERO"]);
+    expect(confirmacionesDeLaVenta(false, true)).toEqual(["EXISTENCIA_NEGATIVA"]);
+    expect(confirmacionesDeLaVenta(true, true)).toEqual(["VENTA_A_CERO", "EXISTENCIA_NEGATIVA"]);
+  });
+
+  it("solo el aviso de existencia negativa pide confirmar: ni otro rechazo ni la falta de rechazo", () => {
+    expect(pideConfirmarElNegativo(errorDeCodigo("STOCK_CONTROL_AVISA"))).toBe(true);
+    expect(pideConfirmarElNegativo(errorDeCodigo("CAJA_ACCION_NO_PERMITIDA"))).toBe(false);
+    expect(pideConfirmarElNegativo(errorDeCodigo("EMPRESA_NO_OPERA"))).toBe(false);
+    expect(pideConfirmarElNegativo(null)).toBe(false);
   });
 });

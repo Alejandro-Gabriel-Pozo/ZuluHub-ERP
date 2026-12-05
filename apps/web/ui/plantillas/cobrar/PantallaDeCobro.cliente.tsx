@@ -14,24 +14,20 @@ import { BotonIcono } from "../../componentes/BotonIcono";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { FranjaSinConexion } from "../../patrones/FranjaSinConexion.cliente";
 import { formatearImporte } from "../../patrones/formato-fiscal";
-import {
-  CODIGO_DE_EXISTENCIA_NEGATIVA,
-  CONFIRMACION_EXISTENCIA_NEGATIVA,
-  CONFIRMACION_VENTA_A_CERO,
-  type LineaDeLaVenta,
-} from "../venta/modelo-de-la-cuenta";
+import type { LineaDeLaVenta } from "../venta/modelo-de-la-cuenta";
 import estilos from "./Cobrar.module.css";
 import { FilaDeCobro } from "./FilaDeCobro.cliente";
 import { HojaDeDividirEnElCobro } from "./HojaDeDividirEnElCobro.cliente";
 import { LineaDelEstado } from "./LineaDelEstado";
 import { filasDelReparto } from "./modelo-de-reparto-en-el-cobro";
 import type { PapelDeTicket } from "./PapelDelTicket.cliente";
+import { RechazoDelCobro, ResumenDelCobro } from "./RechazoDelCobro.cliente";
+import { confirmacionesDeLaVenta } from "./confirmaciones-de-la-venta";
 import { ResultadoDelCobro } from "./ResultadoDelCobro.cliente";
 import {
   estadoDelCobro,
   lineaDeEstado,
   medioInicial,
-  nombreDelMedio,
   pagoAdicional,
   pagoNuevo,
   pedidoDeCobro,
@@ -174,20 +170,11 @@ export function PantallaDeCobro({
   // Con un envío en curso, incierto o hecho nada se edita ni se vuelve: otro pedido con la misma clave sería un error, y con otra clave podría cobrar dos veces.
   const congelado = envio.enCurso || envio.estado.tipo === "incierto" || hecho;
 
-  // DEC-STK-011: con el control en AVISAR, vender sin existencias vuelve con el aviso «Va a quedar en negativo. ¿Confirmás?» y no escribe nada. «Confirmar» reenvía el MISMO pedido (mismos ids
-  // de la venta) confirmando; «Cancelar» vuelve al cobro sin cobrar. «Cobrar» nunca confirma por su cuenta: el servidor vuelve a avisar.
-  const pideConfirmarElNegativo =
-    envio.estado.tipo === "rechazado" &&
-    envio.estado.rechazo.codigo === (CODIGO_DE_EXISTENCIA_NEGATIVA satisfies CodigoPublico);
-
-  const alCobrar = (confirmaElNegativo = false) => {
+  // DEC-STK-011: «Confirmar» (en `RechazoDelCobro`) reenvía el MISMO pedido confirmando que va a quedar en negativo; «Cobrar» solo no confirma.
+  const cobrarConfirmando = (confirmaElNegativo: boolean) => {
     // Los primeros instantes tras abrir la vista un toque se ignora: el segundo toque de un doble toque en «Cobrar» de la venta no cobra (decisión 171).
     if (esperaAlAbrir?.current === true) return;
     if (preparado.estado !== "LISTO" || !estado.listo || estado.vuelto === null) return;
-    const confirmaciones = [
-      ...(confirmoCero ? [CONFIRMACION_VENTA_A_CERO] : []),
-      ...(confirmaElNegativo ? [CONFIRMACION_EXISTENCIA_NEGATIVA] : []),
-    ];
     const pedido = pedidoDeCobro({
       ids: idsDeLaVenta(),
       cajaId: preparado.cajaId,
@@ -196,10 +183,13 @@ export function PantallaDeCobro({
       pagos,
       medios: preparado.opciones.medios,
       vuelto: estado.vuelto,
-      confirmaciones: confirmaciones.length === 0 ? undefined : confirmaciones,
+      confirmaciones: confirmacionesDeLaVenta(confirmoCero, confirmaElNegativo),
       sinLineas: cuentaExistente !== undefined,
     });
     if (pedido !== null) enviar(pedido);
+  };
+  const alCobrar = () => {
+    cobrarConfirmando(false);
   };
 
   // «Usar en el cobro»: una fila por parte con su importe y un medio distinto si hay (se cambia en cada fila); no cobra nada.
@@ -250,21 +240,7 @@ export function PantallaDeCobro({
     ) : rechazoDelCobro !== null ? (
       <div className={estilos["cuerpo"]}>
         <Aviso tono="peligro">{textos.noSePudo}</Aviso>
-        <ul className={estilos["resumen"]}>
-          <li>
-            <strong>{textos.total}</strong>
-            <strong>{formatearImporte(total.monto)}</strong>
-          </li>
-          {pagos.map((pago) => {
-            const medio = medios.find((m) => m.id === pago.medioId);
-            return (
-              <li key={pago.clave}>
-                <span>{medio === undefined ? "" : nombreDelMedio(medio)}</span>
-                <span>{formatearImporte(pago.importe)}</span>
-              </li>
-            );
-          })}
-        </ul>
+        <ResumenDelCobro textos={textos} total={total} pagos={pagos} medios={medios} />
         <Boton
           ancho="completo"
           alTocar={() => {
@@ -343,25 +319,14 @@ export function PantallaDeCobro({
           {aCuentaVendida.boton(congelado)}
           <LineaDelEstado linea={lineaDeEstado(estado.vuelto)} textos={textos} />
           {envio.estado.tipo === "rechazado" && !esElRechazoGenerico(envio.estado.rechazo) ? (
-            <ErrorDeRespuesta
-              error={envio.estado.rechazo}
-              accion={
-                pideConfirmarElNegativo ? (
-                  <>
-                    <Boton
-                      alTocar={() => {
-                        alCobrar(true);
-                      }}
-                      deshabilitado={!envio.puedeEnviar}
-                    >
-                      {textos.confirmar}
-                    </Boton>
-                    <Boton variante="secundaria" alTocar={envio.reiniciar}>
-                      {textos.cancelar}
-                    </Boton>
-                  </>
-                ) : undefined
-              }
+            <RechazoDelCobro
+              rechazo={envio.estado.rechazo}
+              textos={textos}
+              puedeEnviar={envio.puedeEnviar}
+              alConfirmar={() => {
+                cobrarConfirmando(true);
+              }}
+              alCancelar={envio.reiniciar}
             />
           ) : null}
           {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
@@ -373,9 +338,7 @@ export function PantallaDeCobro({
             motivo={envio.motivoQueNoPuede}
             enviando={envio.enCurso}
             textoEnviando={textos.enviando}
-            alTocar={() => {
-              alCobrar();
-            }}
+            alTocar={alCobrar}
           >
             {textos.cobrar}
           </Boton>

@@ -3,10 +3,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import {
   errorDeCodigo,
-  type CodigoPublico,
   type ErrorPublico,
 } from "../../../../../src/capacidades/experiencia/respuesta";
-import { CODIGO_DE_EXISTENCIA_NEGATIVA } from "../venta/modelo-de-la-cuenta";
 import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
 import { BotonIcono } from "../../componentes/BotonIcono";
@@ -14,6 +12,7 @@ import { Selector } from "../../componentes/Selector";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import estilos from "./Cobrar.module.css";
+import { pideConfirmarElNegativo } from "./confirmaciones-de-la-venta";
 import {
   superaElLimite,
   type ClienteElegidoAlVender,
@@ -143,8 +142,7 @@ export function HojaDeVenderACuenta({
     // DEC-STK-011: tras el aviso «Va a quedar en negativo. ¿Confirmás?» (la venta no escribió nada), «Confirmar» reenvía la venta confirmando ese aviso.
     const pedido = pedidoDeLaVenta(
       clienteId,
-      envio.estado.tipo === "rechazado" &&
-        envio.estado.rechazo.codigo === (CODIGO_DE_EXISTENCIA_NEGATIVA satisfies CodigoPublico),
+      pideConfirmarElNegativo(envio.estado.tipo === "rechazado" ? envio.estado.rechazo : null),
     );
     if (pedido !== null) enviar(pedido);
   };
