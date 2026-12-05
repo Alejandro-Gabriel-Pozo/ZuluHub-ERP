@@ -115,7 +115,11 @@ describe.skipIf(base === null)("composición web: salidas de un gasto (GS-MARCA)
       ok: true,
       dato: {
         candidatas: [
-          { salidaId: m.salida, fechaNegocio: expect.any(String), motivo: "Limpieza general" },
+          {
+            salidaId: m.salida,
+            fechaNegocio: expect.any(String) as string,
+            motivo: "Limpieza general",
+          },
         ],
         marcadas: [],
       },
@@ -134,7 +138,10 @@ describe.skipIf(base === null)("composición web: salidas de un gasto (GS-MARCA)
       motivo: "Ya llegó la factura",
     };
     const r = await marcarLaSalida(d, m.e.gerente, pedido);
-    expect(r).toEqual({ ok: true, dato: { marcaId: expect.any(String), yaExistia: false } });
+    expect(r).toEqual({
+      ok: true,
+      dato: { marcaId: expect.any(String) as string, yaExistia: false },
+    });
     const otra = await marcarLaSalida(d, m.e.gerente, pedido);
     expect(otra).toMatchObject({ ok: true, dato: { yaExistia: true } });
     expect(await marcas(m.e.empresa)).toBe(1);
@@ -143,11 +150,11 @@ describe.skipIf(base === null)("composición web: salidas de un gasto (GS-MARCA)
     expect(despues.ok && despues.dato.candidatas).toEqual([]);
     expect(despues.ok && despues.dato.marcadas).toEqual([
       {
-        marcaId: expect.any(String),
-        salida: { fechaNegocio: expect.any(String), motivo: "Limpieza general" },
+        marcaId: expect.any(String) as string,
+        salida: { fechaNegocio: expect.any(String) as string, motivo: "Limpieza general" },
         motivoDeLaMarca: "Ya llegó la factura",
         registradoPor: expect.stringContaining("@") as string,
-        registradoEn: expect.any(String),
+        registradoEn: expect.any(String) as string,
       },
     ]);
     expect(JSON.stringify(despues)).not.toContain(m.e.personaDelGerente);
