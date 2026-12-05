@@ -61,6 +61,18 @@ export const TEXTOS_DE_CAJA = {
   // MEDIOS, tabla «(reutilizados)»: los dos avisos de error de esta pantalla («Ya existe un medio con ese nombre» y el genérico).
   "caja.error.medio_repetido": { porDefecto: "Ya existe un medio con ese nombre" },
   "caja.error.accion_no_permitida": { porDefecto: "Esta acción no está permitida" },
+  // Motivo que la persona puede corregir (DEC-PAN-122; tabla de textos aprobada por el dueño el 05/12/2026).
+  "caja.error.servicio_abierto": {
+    porDefecto: "Hay servicios abiertos. Cobralos o cerralos antes de cerrar la caja.",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "src/composicion/errores-de-caja.ts",
+        nombre: "traducirErrorDeCaja",
+      },
+    ],
+    fuente: { decision: "DEC-PAN-122" },
+  },
   // MOSTRADOR, lista «(reutilizados)» de `caja.html` (línea 282; ya aprobados en la versión anterior de la pantalla): título de la pantalla y de la barra, el estado de la caja y «Abrir caja».
   // «Abierta» y «Cerrada» son las del estado de la sesión de caja (`caja.html`, `pillS`). «Jornada» y «Corte» arman la cabecera «Jornada {fecha} · Corte {hora}» (M14 de `textos-mostrador-pendientes.md`,
   // aprobado el 15/11/2026, DDD:171). «Cancelar» es la de todos los modales (`catalogo.accion.cancelar`).

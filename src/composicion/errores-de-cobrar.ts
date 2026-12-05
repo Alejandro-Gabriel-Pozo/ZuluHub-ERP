@@ -7,7 +7,12 @@ import type { CodigoDeCaja } from "../capacidades/experiencia/respuesta-de-caja"
 import { codigoDeJornada } from "../capacidades/experiencia/respuesta-de-cierre";
 import type { CodigoDeVentas } from "../capacidades/experiencia/respuesta-de-ventas";
 import { err, type Resultado } from "../primitivas/resultado/resultado";
-import { aRespuesta, aRespuestaDeExcepcion, type DependenciasDeRespuesta } from "./a-respuesta";
+import {
+  aRespuesta,
+  aRespuestaDeExcepcion,
+  errDelRechazo,
+  type DependenciasDeRespuesta,
+} from "./a-respuesta";
 import type { ErrorDeEntrada } from "./entradas-de-facturacion";
 
 /**
@@ -46,12 +51,34 @@ const CON_FACTURA_VIGENTE = {
   codigo: "VENTAS_TICKET_CON_FACTURA_VIGENTE" satisfies CodigoDeVentas,
 } as const;
 
+/** Los motivos de cobrar o anular que la persona puede corregir y su código público (DEC-PAN-122). Lista de permitidos: solo estos tres nombres. */
+const CODIGO_DE_COBRO_CORREGIBLE = {
+  SIN_SESION_ABIERTA: "VENTAS_CAJA_CERRADA",
+  CAJA_EN_CIERRE: "VENTAS_CAJA_EN_CIERRE",
+  TICKET_ANULADO: "VENTAS_TICKET_YA_ANULADO",
+} as const satisfies Readonly<Record<string, CodigoDeVentas>>;
+
+function motivoDeCobroCorregible(error: unknown): CodigoDeVentas | null {
+  const nombre =
+    typeof error === "string"
+      ? error
+      : typeof error === "object" && error !== null
+        ? (error as { codigo?: unknown }).codigo
+        : undefined;
+  return typeof nombre === "string" && Object.hasOwn(CODIGO_DE_COBRO_CORREGIBLE, nombre)
+    ? CODIGO_DE_COBRO_CORREGIBLE[nombre as keyof typeof CODIGO_DE_COBRO_CORREGIBLE]
+    : null;
+}
+
 /** El error tal como lo entiende `aRespuesta`: lo ya público o inesperado pasa igual; el resto del negocio, el genérico. */
 export function traducirErrorDeCobrar(error: unknown): unknown {
   if (clasificarError(error).tipo === "PUBLICO") return error;
   // Con el día en cierre o cerrado: los dos avisos aprobados (CD-4), no el genérico.
   const delDia = codigoDeJornada(error);
   if (delDia !== null) return { codigo: delDia };
+  // La caja sin abrir o en cierre al cobrar, y el ticket ya anulado (DEC-PAN-122): cada uno dice qué hacer. El `cajaId` y la sesión del error no salen.
+  const delCobro = motivoDeCobroCorregible(error);
+  if (delCobro !== null) return { codigo: delCobro };
   // Lista blanca de UN error de negocio con texto propio: el comprobante no sale a la pantalla.
   if (
     typeof error === "object" &&
@@ -87,7 +114,9 @@ export async function accionDeCobrar<E, S, D>(
   try {
     const resultado = await correr(entrada.valor);
     return aRespuesta(
-      resultado.ok ? resultado : err(traducirErrorDeCobrar(resultado.error)),
+      resultado.ok
+        ? resultado
+        : errDelRechazo(respuesta, "cobrar", resultado.error, traducirErrorDeCobrar),
       respuesta,
       presentar,
     );

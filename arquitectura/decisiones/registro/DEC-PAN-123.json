@@ -1,0 +1,10 @@
+{
+  "id": "DEC-PAN-123",
+  "fecha": "2026-12-05",
+  "quien": "dueño",
+  "estado": "CONFIRMADA",
+  "tipo": "PERMISOS",
+  "decision": "Los permisos reales siguen mostrando «Esta acción no está permitida» o «No tenés permiso para hacer esto»: un mensaje con motivo ahí revelaría qué existe.",
+  "que_cambia": "Que un rechazo por permiso no se vuelve un mensaje con motivo. Revertir: mapear el código de permiso a un texto propio.",
+  "donde": "Dueño 05/12/2026, respuesta 7 («Sí, con tabla de textos», relayada por el orquestador y la sesión Diseño); encargo PR-PAN-2"
+}

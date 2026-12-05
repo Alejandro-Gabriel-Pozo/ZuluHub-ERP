@@ -3,7 +3,12 @@ import type { CodigoDeStock } from "../capacidades/experiencia/respuesta-de-stoc
 import type { MotivoDeRechazo } from "../capacidades/permisos/guard";
 import type { ErrorDeStock } from "../modulos/stock/publico";
 import { err, type Resultado } from "../primitivas/resultado/resultado";
-import { aRespuesta, aRespuestaDeExcepcion, type DependenciasDeRespuesta } from "./a-respuesta";
+import {
+  aRespuesta,
+  aRespuestaDeExcepcion,
+  errDelRechazo,
+  type DependenciasDeRespuesta,
+} from "./a-respuesta";
 import type { ErrorDeEntrada } from "./entradas-de-facturacion";
 
 /**
@@ -136,7 +141,9 @@ export async function accionDeStock<E, S, D>(
   try {
     const resultado = await correr(entrada.valor);
     return aRespuesta(
-      resultado.ok ? resultado : err(traducirErrorDeStock(resultado.error)),
+      resultado.ok
+        ? resultado
+        : errDelRechazo(respuesta, "stock", resultado.error, traducirErrorDeStock),
       respuesta,
       presentar,
     );

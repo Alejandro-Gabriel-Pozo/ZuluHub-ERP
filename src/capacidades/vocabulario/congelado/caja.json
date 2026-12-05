@@ -113,6 +113,19 @@
   "caja.error.accion_no_permitida": {
     "porDefecto": "Esta acción no está permitida"
   },
+  "caja.error.servicio_abierto": {
+    "porDefecto": "Hay servicios abiertos. Cobralos o cerralos antes de cerrar la caja.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/errores-de-caja.ts",
+        "nombre": "traducirErrorDeCaja"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PAN-122"
+    }
+  },
   "caja.pantalla.titulo": {
     "porDefecto": "Caja"
   },

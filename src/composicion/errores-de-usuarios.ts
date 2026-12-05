@@ -6,7 +6,12 @@ import {
 import type { CodigoDeUsuarios } from "../capacidades/experiencia/respuesta-de-usuarios";
 import type { Resultado } from "../primitivas/resultado/resultado";
 import { err } from "../primitivas/resultado/resultado";
-import { aRespuesta, aRespuestaDeExcepcion, type DependenciasDeRespuesta } from "./a-respuesta";
+import {
+  aRespuesta,
+  aRespuestaDeExcepcion,
+  errDelRechazo,
+  type DependenciasDeRespuesta,
+} from "./a-respuesta";
 import type { ErrorDeEntrada } from "./entradas-de-facturacion";
 
 /**
@@ -73,7 +78,9 @@ export async function lecturaDeUsuarios<S, D>(
   try {
     const resultado = await correr();
     return aRespuesta(
-      resultado.ok ? resultado : err(traducirErrorDeUsuarios(resultado.error)),
+      resultado.ok
+        ? resultado
+        : errDelRechazo(respuesta, "usuarios", resultado.error, traducirErrorDeUsuarios),
       respuesta,
       presentar,
     );

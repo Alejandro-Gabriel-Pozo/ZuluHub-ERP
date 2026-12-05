@@ -10,7 +10,12 @@ import type {
 } from "../modulos/cierre/publico";
 import type { ErrorAlPedirPersonasParaMostrar } from "../modulos/identidad/publico";
 import { err, type Resultado } from "../primitivas/resultado/resultado";
-import { aRespuesta, aRespuestaDeExcepcion, type DependenciasDeRespuesta } from "./a-respuesta";
+import {
+  aRespuesta,
+  aRespuestaDeExcepcion,
+  errDelRechazo,
+  type DependenciasDeRespuesta,
+} from "./a-respuesta";
 import type { ErrorDeEntradaDeCierre } from "./entradas-de-cierre";
 import type { Web } from "./web";
 
@@ -186,7 +191,9 @@ export async function correrYTraducir<S, D>(
   try {
     const resultado = await correr();
     return aRespuesta(
-      resultado.ok ? resultado : err(traducirErrorDelCierre(resultado.error)),
+      resultado.ok
+        ? resultado
+        : errDelRechazo(respuesta, "cierre", resultado.error, traducirErrorDelCierre),
       respuesta,
       presentar,
     );

@@ -5,7 +5,6 @@ import {
   type ConsultasDeIdentidad,
 } from "../modulos/identidad/publico";
 import { formatearDecimalFijo, parsearDecimalFijo } from "../primitivas/cantidad/decimal-fijo";
-import { err } from "../primitivas/resultado/resultado";
 import type {
   CasosDeUsoDeStock,
   ConsultasDeStock,
@@ -18,6 +17,7 @@ import type {
 import {
   aRespuesta,
   aRespuestaDeExcepcion,
+  errDelRechazo,
   errorAPublico,
   type DependenciasDeRespuesta,
 } from "./a-respuesta";
@@ -257,7 +257,9 @@ export async function guardarLaReceta(
   try {
     const guardada = await d.casosDeUso().guardarComposicion(contexto, entrada);
     return aRespuesta(
-      guardada.ok ? guardada : err(traducirErrorDeReceta(guardada.error)),
+      guardada.ok
+        ? guardada
+        : errDelRechazo(d.respuesta, "recetas", guardada.error, traducirErrorDeReceta),
       d.respuesta,
       (valor) => ({
         productoId: entrada.productoId,

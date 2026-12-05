@@ -4,7 +4,12 @@ import type { CodigoDeClientes } from "../capacidades/experiencia/respuesta-de-c
 import type { MotivoDeRechazo } from "../capacidades/permisos/guard";
 import type { ErrorDeClientes } from "../modulos/clientes/publico";
 import { err, type Resultado } from "../primitivas/resultado/resultado";
-import { aRespuesta, aRespuestaDeExcepcion, type DependenciasDeRespuesta } from "./a-respuesta";
+import {
+  aRespuesta,
+  aRespuestaDeExcepcion,
+  errDelRechazo,
+  type DependenciasDeRespuesta,
+} from "./a-respuesta";
 import type { ErrorDeEntrada } from "./entradas-de-facturacion";
 
 /**
@@ -113,7 +118,9 @@ export async function accionDeClientes<E, S, D>(
   try {
     const resultado = await correr(entrada.valor);
     return aRespuesta(
-      resultado.ok ? resultado : err(traducirErrorDeClientes(resultado.error)),
+      resultado.ok
+        ? resultado
+        : errDelRechazo(respuesta, "clientes", resultado.error, traducirErrorDeClientes),
       respuesta,
       presentar,
     );

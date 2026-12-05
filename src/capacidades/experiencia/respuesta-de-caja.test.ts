@@ -15,7 +15,12 @@ describe("códigos públicos de la configuración de caja", () => {
       CAJA_CAJA_REPETIDA: "caja.error.caja_repetida",
       CAJA_IDENTIFICADOR_INVALIDO: "caja.error.identificador_invalido",
       CAJA_ACCION_NO_PERMITIDA: "caja.error.accion_no_permitida",
+      CAJA_SERVICIO_ABIERTO: "caja.error.servicio_abierto",
     });
+    // Motivo corregible (DEC-PAN-122): el texto aprobado por el dueño el 05/12/2026.
+    expect(CATALOGO_DE_TEXTOS["caja.error.servicio_abierto"].porDefecto).toBe(
+      "Hay servicios abiertos. Cobralos o cerralos antes de cerrar la caja.",
+    );
     expect(CATALOGO_DE_TEXTOS["caja.error.cuenta_repetida"].porDefecto).toBe(
       "Ya existe una cuenta con ese nombre",
     );
