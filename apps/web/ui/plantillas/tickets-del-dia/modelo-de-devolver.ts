@@ -28,7 +28,7 @@ type DevolucionDeLaFicha = Readonly<{
   anulada: boolean;
 }>;
 
-export type LineaConResto = Readonly<{
+type LineaConResto = Readonly<{
   medioDePagoId: string;
   cuentaDeCobroId: string | null;
   medioTipo: string;
