@@ -1,10 +1,10 @@
 {
   "id": "DEC-VEN-108",
   "fecha": "2026-12-05",
-  "quien": "dueño",
+  "quien": "sesión",
   "tipo": "DINERO",
-  "estado": "CONFIRMADA",
+  "estado": "PENDIENTE_DE_OK",
   "decision": "No se puede anular la devolución de un ticket que ya está anulado.",
   "que_cambia": "Quien anula un ticket cobrado no puede después anular su devolución y quedarse con la plata. Devolver y anular esa devolución de un ticket no anulado sigue como siempre. Sin migración.",
-  "donde": "Dueño 05/12/2026, decisiones-del-dueno-2026-12.md (punto C) vía el orquestador; brief PR-VFCP-9 §4; src/modulos/caja/casos-de-uso/anular-devolucion.ts"
+  "donde": "Pedido de Padre y brief PR-VFCP-9 de la sesión de Diseño (05/12/2026); falta citar la fila del dueño en decisiones-del-dueno-2026-12.md; brief PR-VFCP-9 §4; src/modulos/caja/casos-de-uso/anular-devolucion.ts"
 }
