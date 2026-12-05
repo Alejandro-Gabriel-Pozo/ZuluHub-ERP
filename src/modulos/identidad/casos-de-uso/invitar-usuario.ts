@@ -1,3 +1,4 @@
+import type { ErrorDeAlcance } from "../../../capacidades/permisos/alcance";
 import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../../../contexto/contexto";
@@ -17,6 +18,7 @@ import {
   nuevaInvitacion,
   type RolDeEmpresa,
 } from "../dominio/invitacion";
+import { exigirQueElInvitadorNoEscale } from "./alcance-del-invitador";
 import { cargarEmpresas } from "./comun";
 import {
   TRABAJO_ENVIAR_INVITACION,
@@ -45,6 +47,8 @@ export type ErrorAlInvitarUsuario =
   | ErrorDeSucursalesDeInvitacion
   | RolDistintoAlAnterior
   | "SUCURSAL_NO_ES_DE_LA_EMPRESA"
+  | "EMAIL_DE_ADMIN_PLATAFORMA"
+  | ErrorDeAlcance
   | ErrorDePersistencia;
 
 /** Errores de restricciones que forman parte del contrato de este caso de uso. */
@@ -53,6 +57,8 @@ const RESTRICCIONES_ADMITIDAS = [
   "ROL_NO_INVITABLE",
   "EMPRESA_REPETIDA",
   "EMAIL_INVALIDO",
+  // H1: el email es de un administrador de plataforma (lo rechaza el disparador de `invitacion`, 0138). La pantalla lo muestra como el genérico: no revela de quién es el email.
+  "EMAIL_DE_ADMIN_PLATAFORMA",
 ] as const;
 
 /**
@@ -60,7 +66,9 @@ const RESTRICCIONES_ADMITIDAS = [
  * una transacción serializable: el guard (la acción `usuarios.invitar` la puede el rol del actor,
  * leído en la misma transacción), la empresa opera, y entonces
  *
+ *  - quien invita no es gerente ni administrador y el rol o las sucursales piden más de lo que tiene (H2) → `ROL_NO_INVITABLE` o `SUCURSAL_FUERA_DE_ALCANCE`;
  *  - alguna sucursal está desactivada → `SUCURSAL_INACTIVA`;
+ *  - el email es de un administrador de plataforma activo → `EMAIL_DE_ADMIN_PLATAFORMA` (H1: lo impone la base al insertar la invitación, 0138; nada queda escrito);
  *  - ya es miembro activo → `YA_ES_MIEMBRO`;
  *  - tuvo una membresía apagada con OTRO rol → `ROL_DISTINTO_AL_ANTERIOR` (H1: antes fallaba recién al aceptar);
  *  - ya hay una pendiente vigente para ese email con el mismo rol → se devuelve esa (`yaExistia: true`), sin escribir; con otro rol →
@@ -94,6 +102,7 @@ export function crearInvitarUsuario({ transacciones, tokens, reglas }: Dependenc
           | ErrorDeInvitacion
           | ErrorDeSucursalesDeInvitacion
           | RolDistintoAlAnterior
+          | ErrorDeAlcance
           | MotivoDeRechazo
           | EmpresaNoOpera
         >
@@ -107,6 +116,9 @@ export function crearInvitarUsuario({ transacciones, tokens, reglas }: Dependenc
         if (!opera.ok) return opera;
         const empresa = empresas.get(empresaId);
         if (empresa === undefined) throw new Error(`falta la empresa ${empresaId}`);
+        // H2: no se invita más rol ni más sucursales de los que tiene quien invita.
+        const noEscala = await exigirQueElInvitadorNoEscale(tx, contexto, entrada.rol, sucursales);
+        if (!noEscala.ok) return noEscala;
 
         const nueva = nuevaInvitacion(
           {

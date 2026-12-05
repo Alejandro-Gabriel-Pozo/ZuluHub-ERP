@@ -58,7 +58,7 @@ export type ComprobanteDeLista = Readonly<{
 
 export function armarConsultasDeFicha(leer: Lector) {
   return {
-    /** «Facturas y notas» de un proveedor con su estado y si están pagadas (E9 §3.10), las más nuevas primero (hasta 200). */
+    /** «Facturas y notas» de un proveedor con su estado y si están pagadas (E9 §3.10), las más nuevas primero (hasta 200), solo las de las sucursales del alcance de quien mira. */
     comprobantesDelProveedor(
       contexto: Parameters<Lector>[0],
       entrada: Readonly<{ parteId: string }>,
@@ -69,6 +69,7 @@ export function armarConsultasDeFicha(leer: Lector) {
           contexto.empresaId,
           entrada.parteId,
           200,
+          await tx.autorizacion.sucursalesDelActor(contexto),
         );
         const pagos = await tx.pagosDeProveedor.vigentesDe(
           contexto.empresaId,
@@ -106,7 +107,12 @@ export function armarConsultasDeFicha(leer: Lector) {
         const { empresaId } = contexto;
         const ficha = await tx.fichasDeCompra.obtener(empresaId, entrada.parteId);
         const pedidos = await tx.fichasDeCompra.pedidosPendientes(empresaId, entrada.parteId);
-        const ofertas = await tx.ofertasDeProveedor.delProveedor(empresaId, entrada.parteId);
+        // Solo lo que compraron las sucursales del alcance de quien mira (una lista vacía no ve nada): el costo de otra sucursal no se muestra.
+        const ofertas = await tx.ofertasDeProveedor.delProveedor(
+          empresaId,
+          entrada.parteId,
+          await tx.autorizacion.sucursalesDelActor(contexto),
+        );
         const productos = new Map(
           (
             await tx.productosParaCompras.deVarios(

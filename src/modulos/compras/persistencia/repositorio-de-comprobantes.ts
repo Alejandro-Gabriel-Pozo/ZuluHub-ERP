@@ -4,6 +4,7 @@ import type { TipoDeComprobanteDeProveedor } from "../dominio/comprobante";
 import type { SelloDeNivelDelComprobante } from "../dominio/niveles";
 import type { ComprasDb } from "./esquema";
 import { COLUMNAS, aComprobante, type ComprobanteGuardado } from "./comprobante-fila";
+import { comprobanteEnElAlcance } from "./alcance-de-comprobantes";
 import { esUuid } from "./filas";
 
 export type { ComprobanteGuardado, EstadoDeComprobante } from "./comprobante-fila";
@@ -72,12 +73,25 @@ export interface RepositorioDeComprobantes {
     empresa: EmpresaId,
     recepcionIds: readonly string[],
   ): Promise<readonly (ComprobanteGuardado & Readonly<{ recepcionId: string }>)[]>;
-  /** Los comprobantes de un proveedor, los más nuevos primero (hasta `limite`). */
+  /**
+   * Los comprobantes de un proveedor, los más nuevos primero (hasta `limite`), SOLO los que caen en las sucursales del alcance de quien pide (`TODAS` no filtra; una lista vacía no ve ninguno):
+   * un comprobante no tiene sucursal propia, se deriva de sus recepciones o de la imputación del gasto (`alcance-de-comprobantes.ts`).
+   */
   delProveedor(
     empresa: EmpresaId,
     proveedorId: string,
     limite: number,
+    sucursales: "TODAS" | readonly string[],
   ): Promise<readonly ComprobanteGuardado[]>;
+  /**
+   * ¿El comprobante cae dentro de las sucursales del alcance de quien pide? (`TODAS`: sí, si existe; lista vacía: no.) Un comprobante no tiene sucursal propia: se deriva de sus recepciones o de la
+   * imputación del gasto (`alcance-de-comprobantes.ts`); si no se puede derivar, la respuesta es que no. Es la misma regla de `delProveedor`, para las lecturas por identificador.
+   */
+  enElAlcance(
+    empresa: EmpresaId,
+    comprobanteId: string,
+    sucursales: "TODAS" | readonly string[],
+  ): Promise<boolean>;
   /** La recepción a la que apuntan las líneas del comprobante (en N1 y N2, una sola), o `null` si no apunta a ninguna. */
   recepcionIdDe(empresa: EmpresaId, comprobanteId: string): Promise<string | null>;
   insertar(empresa: EmpresaId, alta: AltaDeComprobante): Promise<string | undefined>;
@@ -176,19 +190,33 @@ export function crearRepositorioDeComprobantes(db: Kysely<ComprasDb>): Repositor
       }
       return vigentes;
     },
-    async delProveedor(empresa, proveedorId, limite) {
+    async delProveedor(empresa, proveedorId, limite, sucursales) {
       if (!esUuid(proveedorId)) return [];
-      const filas = await db
-        .selectFrom("comprobante_de_proveedor")
+      if (sucursales !== "TODAS" && sucursales.length === 0) return [];
+      let consulta = db
+        .selectFrom("comprobante_de_proveedor as c")
         .select(COLUMNAS)
-        .where("empresa_id", "=", empresa)
-        .where("proveedor_id", "=", proveedorId)
-        .orderBy(sql`fecha_negocio`, "desc")
-        .orderBy("registrado_en", "desc")
-        .orderBy("id", "desc")
+        .where("c.empresa_id", "=", empresa)
+        .where("c.proveedor_id", "=", proveedorId);
+      if (sucursales !== "TODAS") consulta = consulta.where(comprobanteEnElAlcance(sucursales));
+      const filas = await consulta
+        .orderBy(sql`c.fecha_negocio`, "desc")
+        .orderBy("c.registrado_en", "desc")
+        .orderBy("c.id", "desc")
         .limit(limite)
         .execute();
       return filas.map(aComprobante);
+    },
+    async enElAlcance(empresa, comprobanteId, sucursales) {
+      if (!esUuid(comprobanteId)) return false;
+      if (sucursales !== "TODAS" && sucursales.length === 0) return false;
+      let consulta = db
+        .selectFrom("comprobante_de_proveedor as c")
+        .select("c.id")
+        .where("c.empresa_id", "=", empresa)
+        .where("c.id", "=", comprobanteId);
+      if (sucursales !== "TODAS") consulta = consulta.where(comprobanteEnElAlcance(sucursales));
+      return (await consulta.executeTakeFirst()) !== undefined;
     },
     async recepcionIdDe(empresa, comprobanteId) {
       if (!esUuid(comprobanteId)) return null;
