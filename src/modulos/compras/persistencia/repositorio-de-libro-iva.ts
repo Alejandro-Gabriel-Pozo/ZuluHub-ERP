@@ -5,7 +5,10 @@ import {
   TIPOS_DE_TRIBUTO,
   type TipoDeTributo,
 } from "../dominio/comprobante";
-import type { ClaseDeComprobanteDelLibro, ComprobanteParaElLibro } from "../dominio/libro-iva/datos";
+import type {
+  ClaseDeComprobanteDelLibro,
+  ComprobanteParaElLibro,
+} from "../dominio/libro-iva/datos";
 import type { ComprasDb } from "./esquema";
 import { esUuid } from "./filas";
 
@@ -129,7 +132,9 @@ export function crearRepositorioDeLibroIva(db: Kysely<ComprasDb>): RepositorioDe
         .execute();
       return rows.map((f): ComprobanteParaElLibro => {
         if (!esClaseDelLibro(f.clase) || !esTipoDeComprobanteDeProveedor(f.tipo)) {
-          throw new RangeError(`Un comprobante del libro trae una clase o un tipo desconocido: ${f.id}`);
+          throw new RangeError(
+            `Un comprobante del libro trae una clase o un tipo desconocido: ${f.id}`,
+          );
         }
         if (f.naturaleza !== "MERCADERIA" && f.naturaleza !== "GASTO") {
           throw new RangeError(`Un comprobante del libro trae una naturaleza desconocida: ${f.id}`);

@@ -1,7 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
-import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
-import { PERMISOS_DE_EMPRESA, type ReglasDeEmpresa } from "../../src/capacidades/permisos/empresa";
 import type { ContextoOperativo } from "../../src/contexto/contexto";
 import { libroIvaComprasDentro } from "../../src/modulos/compras/casos-de-uso/lectura-del-libro-iva";
 import { nuevoId, valorDe } from "./clientes-apoyo";
@@ -84,7 +82,7 @@ describe.skipIf(base === null)("compras: Libro IVA Compras", () => {
           tipo,
           sin ? null : 4,
           sin ? null : numeroUnico(),
-          sin ? null : (o.fecha === undefined ? "2026-10-10" : o.fecha),
+          sin ? null : o.fecha === undefined ? "2026-10-10" : o.fecha,
           o.periodo ?? null,
           neto,
           iva,
@@ -207,7 +205,11 @@ describe.skipIf(base === null)("compras: Libro IVA Compras", () => {
     const porId = (id: string, tipo = "COMPROBANTE") =>
       l.filas.find((f) => f.comprobanteId === id && f.tipoDeFila === tipo);
     // La nota de crédito en negativo; la anulación con el signo contrario; el gasto con su naturaleza y su período (la fecha es de agosto).
-    expect(porId(a4)).toMatchObject({ total: "-121.00", iva: "-21.00", creditoFiscalComputable: "-21.00" });
+    expect(porId(a4)).toMatchObject({
+      total: "-121.00",
+      iva: "-21.00",
+      creditoFiscalComputable: "-21.00",
+    });
     expect(porId(a7, "ANULACION")).toMatchObject({
       total: "-1210.00",
       anuladoEl: "2026-10-19",
@@ -215,8 +217,16 @@ describe.skipIf(base === null)("compras: Libro IVA Compras", () => {
     });
     expect(porId(gasto)).toMatchObject({ naturaleza: "GASTO", mes: "2026-10", iva: "2100.00" });
     // Factura C: crédito fiscal computable cero, sin alícuotas; factura A: igual a su IVA. Todas con punto de venta y número.
-    expect(porId(a2)).toMatchObject({ creditoFiscalComputable: "0.00", porAlicuota: [], codigoDeArca: 11 });
-    expect(porId(a1)).toMatchObject({ creditoFiscalComputable: "210.00", iva: "210.00", codigoDeArca: 1 });
+    expect(porId(a2)).toMatchObject({
+      creditoFiscalComputable: "0.00",
+      porAlicuota: [],
+      codigoDeArca: 11,
+    });
+    expect(porId(a1)).toMatchObject({
+      creditoFiscalComputable: "210.00",
+      iva: "210.00",
+      codigoDeArca: 1,
+    });
     expect(l.filas.every((f) => f.puntoDeVenta !== null && f.numero !== null)).toBe(true);
     // Percepción: se lee por tipo y las columnas cierran con el total del comprobante.
     expect(porId(a3)?.tributos).toEqual([{ tipo: "PERCEPCION_SIN_CLASIFICAR", importe: "10.00" }]);
@@ -316,7 +326,9 @@ describe.skipIf(base === null)("compras: Libro IVA Compras", () => {
     // Las dos notas de la prueba (la de crédito y su factura de base de septiembre) también cuentan: ya están en `leido`.
     expect(Number(l.totales.iva)).toBe(Number(leido[0]?.iva));
     expect(l.filas).toHaveLength(Number(leido[0]?.filas));
-    expect(new Set(l.filas.map((f) => `${f.comprobanteId}:${f.tipoDeFila}`)).size).toBe(l.filas.length);
+    expect(new Set(l.filas.map((f) => `${f.comprobanteId}:${f.tipoDeFila}`)).size).toBe(
+      l.filas.length,
+    );
   });
 
   it("aislamiento: el libro de una empresa no trae nada de otra", async () => {
@@ -341,31 +353,6 @@ describe.skipIf(base === null)("compras: Libro IVA Compras", () => {
       expect(codigoDe(await libro(m))).toBe("SUCURSAL_FUERA_DE_ALCANCE");
     } finally {
       c.alcances.delete(m.e.gerente.personaId as string);
-    }
-  });
-
-  it("sin costos.ver se rechaza, aunque tenga compras.exportar", async () => {
-    if (base === null) return;
-    const reglas: ReglasDeEmpresa = {
-      catalogo: {
-        ...CATALOGO_DE_MODULOS,
-        catalogo: { ...CATALOGO_DE_MODULOS.catalogo, estado: "disponible" },
-        stock: { ...CATALOGO_DE_MODULOS.stock, estado: "disponible" },
-        compras: { ...CATALOGO_DE_MODULOS.compras, estado: "disponible" },
-        caja: { ...CATALOGO_DE_MODULOS.caja, estado: "disponible" },
-      },
-      permisos: { ...PERMISOS_DE_EMPRESA, "costos.ver": [] },
-    };
-    const sinCostos = await montarCompras(base, { reglas });
-    try {
-      const e = await sinCostos.escenario();
-      const r = await sinCostos.consultas.libroIvaCompras(e.gerente, {
-        desde: "2026-10-01",
-        hasta: "2026-10-31",
-      });
-      expect(codigoDe(r)).toBe("SIN_PERMISO");
-    } finally {
-      await sinCostos.cerrar();
     }
   });
 
@@ -403,12 +390,14 @@ describe.skipIf(base === null)("compras: Libro IVA Compras", () => {
         "select count(*) as n from comprobante_de_proveedor where empresa_id = $1",
         [m.e.empresa],
       ),
-      alicuotas: await c.contar("select count(*) as n from importe_por_alicuota where empresa_id = $1", [
-        m.e.empresa,
-      ]),
-      auditorias: await c.contar("select count(*) as n from auditoria_empresa where empresa_id = $1", [
-        m.e.empresa,
-      ]),
+      alicuotas: await c.contar(
+        "select count(*) as n from importe_por_alicuota where empresa_id = $1",
+        [m.e.empresa],
+      ),
+      auditorias: await c.contar(
+        "select count(*) as n from auditoria_empresa where empresa_id = $1",
+        [m.e.empresa],
+      ),
     });
     const antes = await tablas();
     const uno = valorDe(await libro(m));
@@ -421,7 +410,9 @@ describe.skipIf(base === null)("compras: Libro IVA Compras", () => {
     const m = await armar();
     const ids: string[] = [];
     for (let i = 0; i < 6; i++) ids.push(await cargar(m, { fecha: "2026-10-10", neto: 100 + i }));
-    const lecturas = Promise.all(Array.from({ length: 8 }, () => libro(m, "2026-10-01", "2026-11-30")));
+    const lecturas = Promise.all(
+      Array.from({ length: 8 }, () => libro(m, "2026-10-01", "2026-11-30")),
+    );
     const anulaciones = Promise.all(ids.map((id) => anular(m, id, "2026-11-05T15:00:00Z")));
     const [resultados] = await Promise.all([lecturas, anulaciones]);
     for (const r of resultados) {

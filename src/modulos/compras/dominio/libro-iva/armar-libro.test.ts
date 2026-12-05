@@ -160,13 +160,13 @@ describe("filas de un comprobante", () => {
   it("anulado a las 23:30 del último día entra al mes; a las 00:30 del siguiente, al otro", () => {
     const enNoviembre = con({ estado: "ANULADO", anuladoEn: new Date("2026-12-01T02:30:00Z") });
     const enDiciembre = con({ estado: "ANULADO", anuladoEn: new Date("2026-12-01T03:30:00Z") });
-    expect(filasDeUnComprobante(enNoviembre, "2026-11", "2026-11").map((f) => f.tipoDeFila)).toEqual(
-      ["ANULACION"],
-    );
+    expect(
+      filasDeUnComprobante(enNoviembre, "2026-11", "2026-11").map((f) => f.tipoDeFila),
+    ).toEqual(["ANULACION"]);
     expect(filasDeUnComprobante(enNoviembre, "2026-12", "2026-12")).toEqual([]);
-    expect(filasDeUnComprobante(enDiciembre, "2026-12", "2026-12").map((f) => f.tipoDeFila)).toEqual(
-      ["ANULACION"],
-    );
+    expect(
+      filasDeUnComprobante(enDiciembre, "2026-12", "2026-12").map((f) => f.tipoDeFila),
+    ).toEqual(["ANULACION"]);
   });
   it("un reemplazo: la anulación del viejo en su mes y el nuevo en el suyo, sin trato especial", () => {
     const viejo = con({
@@ -174,7 +174,10 @@ describe("filas de un comprobante", () => {
       estado: "ANULADO",
       anuladoEn: new Date("2026-11-05T15:00:00Z"),
     });
-    const nuevo = con({ id: "00000000-0000-4000-8000-0000000000a2", fechaDelComprobante: "2026-11-05" });
+    const nuevo = con({
+      id: "00000000-0000-4000-8000-0000000000a2",
+      fechaDelComprobante: "2026-11-05",
+    });
     const libro = armarElLibro([viejo, nuevo], {
       desde: "2026-11-01",
       hasta: "2026-11-30",
@@ -219,7 +222,9 @@ describe("filas de un comprobante", () => {
     ]);
   });
   it("un importe de la base que no es un decimal de pesos falla en voz alta", () => {
-    expect(() => filasDeUnComprobante(con({ totalCalculado: "x" }), "2026-10", "2026-10")).toThrow();
+    expect(() =>
+      filasDeUnComprobante(con({ totalCalculado: "x" }), "2026-10", "2026-10"),
+    ).toThrow();
   });
 });
 
