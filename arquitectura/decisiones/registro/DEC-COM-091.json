@@ -4,7 +4,7 @@
   "quien": "sesión",
   "tipo": "DATOS",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "El servidor rechaza con el mensaje genérico una lista de percepciones con el mismo tipo dos veces, con un tipo que no se carga (incluido «sin clasificar»), con descripción fuera de «otro tributo» o sin ella dentro de él; un importe en cero se descarta. El formato viejo (un texto suelto) también se rechaza. Sin percepciones la huella de idempotencia es la de siempre.",
+  "decision": "El servidor rechaza un tipo repetido, uno que no se carga y el formato viejo, con el mensaje genérico; un importe en cero se descarta.",
   "que_cambia": "Quien carga suma por tipo antes de escribir; un pedido de una pantalla vieja falla cerrado y la pantalla se recarga. Revertir: que el servidor sume los repetidos o acepte el formato viejo (un solo lugar, leerPercepciones).",
   "donde": "Supuesto confirmado por el orquestador el 05/12/2026 (mensajes entre sesiones); src/modulos/compras/dominio/factura.ts (leerPercepciones, camposDeHuellaDeFactura)"
 }
