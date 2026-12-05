@@ -1,0 +1,11 @@
+{
+  "id": "DEC-PAN-003",
+  "fecha": "2026-12-05",
+  "quien": "dueño",
+  "tipo": "SIN_DECISION",
+  "estado": "CONFIRMADA",
+  "decision": "Para las reglas de pantalla chica, celular es una ventana de 430 px de ancho o menos.",
+  "que_cambia": "Desde qué ancho de ventana se miden las reglas de pantalla chica. Revertir: cambiar una constante.",
+  "donde": "Dueño 05/12/2026, respuesta a las tres decisiones técnicas del paso 1 de pantalla chica (relayada por el orquestador); test/recorrido/apoyo/pantalla-chica.ts",
+  "motivo": "Solo cambia qué mide una prueba de recorrido en modo solo midiendo; no cambia nada que vea el cliente ni dinero ni permisos."
+}

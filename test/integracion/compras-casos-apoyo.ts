@@ -8,6 +8,7 @@ import type { TransaccionesDePostgres } from "../../src/adaptadores/postgres/tra
 import { armarAnonimizacionDePartesEnTx } from "../../src/composicion/anonimizacion-de-partes";
 import { crearEgresoDeCaja } from "../../src/composicion/egreso-de-caja";
 import { crearSalidasParaCompras } from "../../src/composicion/salidas-para-compras";
+import { crearSalidasDelInformeDeGasto } from "../../src/composicion/salidas-del-informe-de-gasto";
 import { armarTxDeSaldos } from "../../src/composicion/libro-de-saldos";
 import { crearLibroDeProveedores } from "../../src/composicion/libro-de-proveedores";
 import { crearCasosDeUsoDeCaja } from "../../src/modulos/caja/publico";
@@ -294,12 +295,15 @@ export async function montarCompras(
     ivaDeLaEmpresa: { condicion: () => Promise.resolve(condicionDeIva) },
   };
   const casos = crearCasosDeUsoDeCompras(dependencias);
-  const consultas = crearConsultasDeCompras({
-    transacciones: entorno,
-    reglas,
-    libroDeProveedores: dependencias.libroDeProveedores,
-    salidasDeCaja: dependencias.salidasDeCaja,
-  });
+  const consultas = crearConsultasDeCompras(
+    {
+      transacciones: entorno,
+      reglas,
+      libroDeProveedores: dependencias.libroDeProveedores,
+      salidasDeCaja: dependencias.salidasDeCaja,
+    },
+    crearSalidasDelInformeDeGasto(),
+  );
   const clientes = crearCasosDeUsoDeClientes({ transacciones: entorno, reglas });
   const catalogoCasos = crearCasosDeUsoDeCatalogo({
     transacciones: entorno,

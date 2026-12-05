@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-102",
+  "fecha": "2026-12-05",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "El informe de gasto pide gastos.ver y costos.ver (el Excel suma compras.exportar); cada uno ve solo las filas de sus sucursales y «sin sucursal» solo con alcance TODAS.",
+  "que_cambia": "Quién ve el informe y qué parte. Sin permiso nuevo. Revertir: cambiar las acciones de la consulta o el filtro de alcance de armar-informe.ts.",
+  "donde": "Dueño 04/12/2026 (PR-GS-4 §3.4 y §7.2, opción A), relayado por el orquestador"
+}

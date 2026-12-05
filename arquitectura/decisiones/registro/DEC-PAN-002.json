@@ -1,0 +1,11 @@
+{
+  "id": "DEC-PAN-002",
+  "fecha": "2026-12-05",
+  "quien": "dueño",
+  "tipo": "SIN_DECISION",
+  "estado": "CONFIRMADA",
+  "decision": "Un selector muestra su valor si su ancho útil alcanza al texto elegido o, recortado con puntos suspensivos, deja ver al menos 6 caracteres.",
+  "que_cambia": "Qué mide la regla R-SELECTOR. Revertir: cambiar el mínimo de caracteres en una constante.",
+  "donde": "Dueño 05/12/2026, respuesta a las tres decisiones técnicas del paso 1 de pantalla chica (relayada por el orquestador); test/recorrido/apoyo/pantalla-chica.ts",
+  "motivo": "Solo cambia qué mide una prueba de recorrido en modo solo midiendo; no cambia nada que vea el cliente ni dinero ni permisos."
+}

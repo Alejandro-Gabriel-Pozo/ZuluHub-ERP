@@ -83,6 +83,17 @@
       "que": "Los grupos de mutación de pantallas (solo archivos de apps/web/ui y sus modelos de vista) exigen 60 % en vez de 100 %",
       "donde": "arquitectura/niveles-de-mutacion.json (nivel PANTALLA) y el campo `nivel` de arquitectura/mutacion/*.json",
       "motivo": "El servidor ya decide permisos, validación y dinero; la pantalla solo muestra. Lo que arma pedidos con dinero o cantidades hacia el servidor sigue CRITICO"
+    },
+    {
+      "id": "pantalla-chica-solo-mide",
+      "estado": "VIGENTE",
+      "que": "Las reglas de pantalla chica (sin scroll horizontal, objetivos táctiles, sin superposición, el selector muestra su valor, texto de botón sin recortar) se miden en los recorridos de celular pero no hacen fallar el CI",
+      "donde": "test/recorrido/apoyo/vigilante.ts y test/recorrido/apoyo/pantalla-chica.ts",
+      "motivo": "Sin la deuda por pantalla medida, hacerlas fallar frenaría pull requests por defectos que ya estaban; primero se mide una semana y se fija el presupuesto que solo baja",
+      "decidio": "dueño, 2026-12-05",
+      "fecha": "2026-12-05",
+      "restaurar_si": "Pasada una semana de medición, se fija la deuda por pantalla y las reglas pasan a fallar para toda pantalla nueva",
+      "revisar_antes_de": "2027-02-28"
     }
   ]
 }
