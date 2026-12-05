@@ -127,6 +127,7 @@ describe.skipIf(base === null)("recorrido de compras: Libro IVA Compras", () => 
     expect(await entrada.getAttribute("href")).toBe("/compras/libro-iva");
     await entrada.click();
     await pagina.waitForURL("**/compras/libro-iva");
+    await pagina.getByLabel("Desde").waitFor();
     expect(await pagina.getByRole("heading", { level: 1 }).allTextContents()).toEqual([
       "Libro IVA Compras",
     ]);
