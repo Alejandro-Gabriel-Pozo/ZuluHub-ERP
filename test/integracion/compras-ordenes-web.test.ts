@@ -332,7 +332,7 @@ describe.skipIf(base === null)("composición web: Órdenes de compra", () => {
     expect(listaOp.ok && listaOp.dato.ordenes.map((o) => o.ordenId)).toEqual([ordenA]);
   });
 
-  it("sin el nivel de tres vías la empresa no puede crear órdenes: el genérico y no queda nada", async () => {
+  it("sin el nivel de tres vías la empresa no puede crear órdenes: dice que hay que activar ese nivel (DEC-PAN-122) y no queda nada", async () => {
     const x = await c.escenario();
     const harina = (await c.articulo(x, { unidadBase: "GRAMO", dimension: "MASA" })).producto;
     const proveedor = await c.proveedor(x.operador);
@@ -342,7 +342,10 @@ describe.skipIf(base === null)("composición web: Órdenes de compra", () => {
       sucursalId: x.sucursal,
       lineas: [{ productoId: harina, cantidad: "1", precio: null }],
     });
-    esGenerico(r);
+    expect(r).toMatchObject({
+      ok: false,
+      error: { codigo: "COMPRAS_NIVEL_SIN_ORDEN_Y_RECEPCION" },
+    });
     expect(await ordenes({ proveedor } as Montaje)).toBe(0);
   });
 
