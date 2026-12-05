@@ -60,6 +60,7 @@ export {
 export { crearConsultasDeCompras, type ConsultasDeCompras } from "./consultas/consultas";
 export type {
   CodigoDeEgresoDeCaja,
+  ControlDeStockParaComprar,
   CodigoDelLibroDeProveedores,
   LibroDeProveedores,
   DependenciasDeCompras,

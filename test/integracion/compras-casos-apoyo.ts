@@ -6,6 +6,7 @@ import { PERMISOS_DE_EMPRESA, type ReglasDeEmpresa } from "../../src/capacidades
 import type { ContextoOperativo } from "../../src/contexto/contexto";
 import type { TransaccionesDePostgres } from "../../src/adaptadores/postgres/transacciones";
 import { armarAnonimizacionDePartesEnTx } from "../../src/composicion/anonimizacion-de-partes";
+import { crearControlDeStockParaComprar } from "../../src/composicion/control-de-stock-para-comprar";
 import { crearEgresoDeCaja } from "../../src/composicion/egreso-de-caja";
 import { crearSalidasParaCompras } from "../../src/composicion/salidas-para-compras";
 import { crearSalidasDelInformeDeGasto } from "../../src/composicion/salidas-del-informe-de-gasto";
@@ -301,6 +302,7 @@ export async function montarCompras(
       reglas,
       libroDeProveedores: dependencias.libroDeProveedores,
       salidasDeCaja: dependencias.salidasDeCaja,
+      controlDeStock: crearControlDeStockParaComprar(reglas),
     },
     crearSalidasDelInformeDeGasto(),
   );

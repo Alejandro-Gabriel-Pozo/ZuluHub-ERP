@@ -31,7 +31,7 @@ export function crearConsultasDeCompras(
   return {
     ...armarConsultasDeFicha(leer),
     ...armarConsultasDeCompras(leer),
-    ...armarConsultasParaComprar(leer),
+    ...armarConsultasParaComprar(leer, d.controlDeStock),
     ...armarConsultasDeConciliacion(leer),
     ...armarConsultasDeNivel(leer),
     ...armarConsultasDeOrdenes(leer),

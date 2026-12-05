@@ -100,6 +100,7 @@ describe("modelo de «Nueva compra»", () => {
           cantidadEnStock: "2.5000",
           importe: "5000.00",
           costoPorUnidadDeStock: "2000.000000",
+          entraAlStock: true,
         },
         TEXTOS,
       ),
@@ -108,10 +109,30 @@ describe("modelo de «Nueva compra»", () => {
       costo: "Costo: $ 2.000,00",
       importe: "$ 5.000,00",
     });
+    // E1-01: un producto que no controla stock no entra nada: la pantalla no dice «Entra a tu stock» (el costo y el importe siguen).
     expect(
       resumenDeRenglon(
         r,
-        { productoId: "p1", cantidadEnStock: "2.5000", importe: null, costoPorUnidadDeStock: null },
+        {
+          productoId: "p1",
+          cantidadEnStock: "20.0000",
+          importe: "30000.00",
+          costoPorUnidadDeStock: "1500.000000",
+          entraAlStock: false,
+        },
+        TEXTOS,
+      ),
+    ).toEqual({ entra: null, costo: "Costo: $ 1.500,00", importe: "$ 30.000,00" });
+    expect(
+      resumenDeRenglon(
+        r,
+        {
+          productoId: "p1",
+          cantidadEnStock: "2.5000",
+          importe: null,
+          costoPorUnidadDeStock: null,
+          entraAlStock: true,
+        },
         TEXTOS,
       ),
     ).toEqual({

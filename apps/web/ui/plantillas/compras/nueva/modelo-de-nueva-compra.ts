@@ -293,6 +293,8 @@ export type RenglonCotizado = Readonly<{
   cantidadEnStock: string;
   importe: string | null;
   costoPorUnidadDeStock: string | null;
+  /** Si el renglón entra de verdad al stock al guardar (lo dice el servidor): solo entonces se muestra «Entra a tu stock». */
+  entraAlStock: boolean;
 }>;
 
 /** Lo que devuelve `cotizarCompra` (la misma forma que `CompraCotizadaParaLaPantalla` de la composición: la UI no importa la composición). */
@@ -321,8 +323,8 @@ export type TextosDelResumen = Readonly<{
 }>;
 
 export type ResumenDeRenglon = Readonly<{
-  /** «Entra a tu stock: 12,5 kg». */
-  entra: string;
+  /** «Entra a tu stock: 12,5 kg»; `null` si el producto no controla stock y por lo tanto no entra nada (E1-01: nunca se dice que entra lo que no entra). */
+  entra: string | null;
   /** «Costo por unidad de stock: $ 1.800,00» o «… Sin precio». */
   costo: string;
   /** El importe de la línea o «Sin precio»: nunca cero. */
@@ -339,8 +341,9 @@ export function resumenDeRenglon(
   if (cotizado === undefined) return null;
   const unidad = nombreDeUnidad(r.unidadBase, d);
   return {
-    entra:
-      `${textos.entraATuStock}: ${formatearCantidad(cotizado.cantidadEnStock)} ${unidad}`.trimEnd(),
+    entra: cotizado.entraAlStock
+      ? `${textos.entraATuStock}: ${formatearCantidad(cotizado.cantidadEnStock)} ${unidad}`.trimEnd()
+      : null,
     costo: `${textos.costoPorUnidadDeStock}: ${
       cotizado.costoPorUnidadDeStock === null
         ? textos.sinPrecio

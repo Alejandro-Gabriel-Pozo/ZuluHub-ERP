@@ -5,7 +5,7 @@ import { calcularComprobante, type ComprobanteCalculado } from "../dominio/compr
 import { leerPercepciones, tributosDeLaPantalla } from "../dominio/factura";
 import { totalDeCompra } from "../dominio/importe-vigente";
 import { leerRenglonesDeCompra } from "../dominio/registrar-compra";
-import type { TxDeConsultasDeCompras } from "./contrato";
+import type { ControlDeStockParaComprar, TxDeConsultasDeCompras } from "./contrato";
 import type { ErrorDeCompras } from "./errores";
 import { nivelDeComprasDentro } from "./lectura-nivel";
 import { calcularRenglon } from "./registrar-compra-apoyo";
@@ -99,6 +99,8 @@ export type RenglonCotizado = Readonly<{
   /** Texto decimal de 6 decimales; `null` sin precio. */
   costoPorUnidadDeStock: string | null;
   dePesoVariable: boolean;
+  /** Si este renglón entra de verdad al stock al guardar (E1-01): el producto controla stock y el módulo opera. Si no, la compra se registra igual pero no mueve existencias. */
+  entraAlStock: boolean;
 }>;
 
 export type CompraCotizada = Readonly<{
@@ -114,21 +116,33 @@ export async function cotizarCompraDentro(
   tx: TxDeConsultasDeCompras,
   contexto: ContextoOperativo,
   entrada: Readonly<{ renglones: unknown }>,
+  controlDeStock?: ControlDeStockParaComprar,
 ): Promise<Resultado<CompraCotizada, ErrorDeCompras>> {
   const leidos = leerRenglonesDeCompra(entrada.renglones);
   if (!leidos.ok) return err(leidos.error);
-  const renglones: RenglonCotizado[] = [];
+  const calculados = [];
   for (const renglon of leidos.valor) {
     const calculado = await calcularRenglon(tx, contexto.empresaId, renglon, null, false);
     if (!calculado.ok) return calculado;
-    renglones.push({
-      productoId: calculado.valor.producto.id,
-      cantidadEnStock: calculado.valor.cantidadEnStock,
-      importe: calculado.valor.importe,
-      costoPorUnidadDeStock: calculado.valor.costoPorUnidadDeStock,
-      dePesoVariable: calculado.valor.dePesoVariable,
-    });
+    calculados.push(calculado.valor);
   }
+  // Qué entra al stock lo decide la misma pregunta que hace el alta; sin ese puerto, nada (cierra).
+  const entran =
+    controlDeStock === undefined
+      ? new Set<string>()
+      : await controlDeStock.controla(
+          tx,
+          contexto,
+          calculados.map((c) => c.producto.id),
+        );
+  const renglones: RenglonCotizado[] = calculados.map((c) => ({
+    productoId: c.producto.id,
+    cantidadEnStock: c.cantidadEnStock,
+    importe: c.importe,
+    costoPorUnidadDeStock: c.costoPorUnidadDeStock,
+    dePesoVariable: c.dePesoVariable,
+    entraAlStock: entran.has(c.producto.id),
+  }));
   return ok({ renglones, total: totalDeCompra(renglones.map((r) => r.importe)) });
 }
 

@@ -6,6 +6,7 @@ import {
   verLasOpcionesDelAlta,
   type DependenciasDeAltaDeProductoWeb,
 } from "../../src/composicion/alta-de-producto-web";
+import { err } from "../../src/primitivas/resultado/resultado";
 import { UNIDADES } from "../../src/primitivas/unidades/unidades";
 import {
   montarCatalogo,
@@ -52,6 +53,8 @@ describe.skipIf(base === null)("alta de un producto de la web", () => {
     registrados = [];
     d = {
       casosDeUso: () => c.casos,
+      // Este archivo prueba el catálogo: el control de stock de la materia prima tiene el suyo (`alta-de-producto-controla-stock-web.test.ts`). Acá el stock no está montado y nunca controla.
+      casosDeUsoDeStock: () => ({ controlarArticulo: () => Promise.resolve(err("SIN_CAPACIDAD")) }),
       consultas: () => c.consultas,
       respuesta: { registrar: (detalle) => registrados.push(detalle) },
     };
@@ -133,7 +136,12 @@ describe.skipIf(base === null)("alta de un producto de la web", () => {
     });
     expect(await crearElProducto(d, x.gerente, p)).toEqual({
       ok: true,
-      dato: { productoId: p.claveDeCreacion, yaExistia: false },
+      dato: {
+        productoId: p.claveDeCreacion,
+        yaExistia: false,
+        controlado: false,
+        sinControlar: false,
+      },
     });
     expect(await fila(p.claveDeCreacion)).toMatchObject({
       empresa_id: x.empresa,
@@ -222,12 +230,22 @@ describe.skipIf(base === null)("alta de un producto de la web", () => {
     const p = pedido({ nombre: "Una sola vez" });
     expect(await crearElProducto(d, e.gerente, p)).toEqual({
       ok: true,
-      dato: { productoId: p.claveDeCreacion, yaExistia: false },
+      dato: {
+        productoId: p.claveDeCreacion,
+        yaExistia: false,
+        controlado: false,
+        sinControlar: false,
+      },
     });
     const antes = await fila(p.claveDeCreacion);
     expect(await crearElProducto(d, e.gerente, p)).toEqual({
       ok: true,
-      dato: { productoId: p.claveDeCreacion, yaExistia: true },
+      dato: {
+        productoId: p.claveDeCreacion,
+        yaExistia: true,
+        controlado: false,
+        sinControlar: false,
+      },
     });
     expect(await filasDeNombre(e.empresa, "Una sola vez")).toBe(1);
     expect(await auditorias(p.claveDeCreacion)).toBe(1);
