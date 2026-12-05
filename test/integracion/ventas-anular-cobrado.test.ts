@@ -515,10 +515,10 @@ describe.skipIf(base === null)("ventas: anular un ticket cobrado devuelve el din
       const caja = await m.cajaAbierta(e);
       const t = await vender(e, caja, [["EFECTIVO", "3000.00"]]);
       valorDe(await devolver(e, caja, t, [["EFECTIVO", "3000.00"]]));
-      const antes = await escrituras(e, t);
       const esperado = await esperadoDeLaSesion(caja);
       // Sin nada por devolver no hace falta caja; si viene una, se valida igual (una de otra sucursal se rechaza sin escribir nada).
       const cajaAjena = await m.cajaAbierta(e, { sucursal: e.otraSucursal });
+      const antes = await escrituras(e, t);
       expect(falla(await anular(e, t, cajaAjena))).toBe("CAJA_DE_OTRA_SUCURSAL");
       expect(await escrituras(e, t)).toEqual(antes);
       const r = valorDe(await anular(e, t, null));
@@ -529,6 +529,22 @@ describe.skipIf(base === null)("ventas: anular un ticket cobrado devuelve el din
       expect(despues.movimientos).toBe(antes.movimientos);
       expect(despues.actos).toBe(antes.actos);
       expect(await esperadoDeLaSesion(caja)).toBe(esperado);
+    });
+  });
+
+  describe("ya devuelto todo por otro medio", () => {
+    it("efectivo $ 6.000 ya devuelto $ 6.000 por transferencia: no queda nada por devolver y se anula sin mover caja", async () => {
+      const e = await m.escenario();
+      const caja = await m.cajaAbierta(e);
+      const t = await vender(e, caja, [["EFECTIVO", "6000.00"]]);
+      valorDe(await devolver(e, caja, t, [["TRANSFERENCIA", "6000.00"]]));
+      const antes = await escrituras(e, t);
+      const r = valorDe(await anular(e, t, null));
+      expect(r.estado).toBe("ANULADO");
+      expect(r.devolucion?.devolucionId).toBeNull();
+      const despues = await escrituras(e, t);
+      expect(despues.movimientos).toBe(antes.movimientos);
+      expect(despues.actos).toBe(antes.actos);
     });
   });
 

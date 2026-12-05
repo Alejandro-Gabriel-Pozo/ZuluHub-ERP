@@ -115,6 +115,15 @@ describe("decidirRestoPorPar", () => {
     expect(textos(r)).toEqual({ total: "0.00", lineas: [] });
   });
 
+  it("nada por devolver aunque lo devuelto salió por un medio con que NO se cobró: se anula sin mover caja (no es el caso ambiguo)", () => {
+    const r = decidirRestoPorPar({
+      cobrado: [par("efec", "6000.00")],
+      devuelto: [par("transf", "6000.00", "c9")],
+      devolvible: imp("0.00"),
+    });
+    expect(textos(r)).toEqual({ total: "0.00", lineas: [] });
+  });
+
   it("un par devuelto por completo no genera línea y los demás siguen por su resto", () => {
     const r = decidirRestoPorPar({
       cobrado,

@@ -82,6 +82,9 @@ export function decidirRestoPorPar(
     devolvible: Importe;
   }>,
 ): Resultado<Readonly<{ lineas: readonly LineaDeDevolucion[]; total: Importe }>, ErrorDeResto> {
+  // Nada por devolver (lo devuelto, por el medio que sea, ya cubre lo cobrado): no hay resto que repartir ni medio que discutir, así que no se mira de qué medio salió lo devuelto (VFCP-9: «ya devuelto
+  // todo» se anula sin mover caja; el caso ambiguo solo existe si todavía queda algo por devolver).
+  if (entrada.devolvible.unidades <= 0n) return ok({ lineas: [], total: importeCero(ARS) });
   const cobrado = agruparPorPar(entrada.cobrado);
   const devuelto = agruparPorPar(entrada.devuelto);
   const cobradoPorLlave = new Map(
