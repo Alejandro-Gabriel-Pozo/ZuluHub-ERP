@@ -10,6 +10,7 @@ import {
   type MotivoNoAnulable,
 } from "../dominio/anulacion";
 import type { ClaseDeMovimiento, EstadoDeSesion, TipoDeMedio } from "../estados";
+import { nombreDelMovimiento, type NombreDeMovimiento } from "../nombre-del-movimiento";
 import {
   MAXIMO_DE_UNA_PAGINA,
   exigirPermisoDeConsulta,
@@ -36,6 +37,8 @@ export const MAXIMO_DE_MOVIMIENTOS_POR_PAGINA = MAXIMO_DE_UNA_PAGINA;
 export type MovimientoDeLaSesion = Readonly<{
   id: string;
   clase: ClaseDeMovimiento;
+  /** Cómo se llama el movimiento en la lista (por su clase y, en un egreso, por su origen): lo único que la pantalla muestra; nunca la clase interna. */
+  nombre: NombreDeMovimiento;
   medioDePagoId: string;
   medioTipo: TipoDeMedio;
   medioNombre: string | null;
@@ -148,6 +151,7 @@ export function armarMovimientosDeSesion({ transacciones, reglas }: Dependencias
             return {
               id: m.id,
               clase: m.clase,
+              nombre: nombreDelMovimiento(m.clase, m.origenDelEgreso),
               medioDePagoId: m.medioDePagoId,
               medioTipo: m.medioTipo,
               medioNombre: m.medioNombre,

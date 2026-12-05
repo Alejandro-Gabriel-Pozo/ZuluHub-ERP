@@ -18,7 +18,7 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
  *  5. «Cierre del día» (la otra fila del grupo «Caja» de `menu-por-areas.html`): no existe todavía y no se declara.
  *
  *  6. Sin ingreso, egreso, ajuste ni anulación de movimientos: la maqueta los trae y se reemplazan por el acto único de ingreso y salida de dinero (decisión del 18/11): no se construyen con la versión
- *     vieja. La lista de la jornada es solo de lectura; un ingreso o egreso manual viejo, si existiera, se rotula con su clase cruda.
+ *     vieja. La lista de la jornada es solo de lectura y cada movimiento se muestra por su NOMBRE (PR-CAJ-2, F-06): un egreso por su origen (pago a proveedor, salida de dinero, devolución o egreso manual); nunca la clase interna.
  *  7. Cierre con diferencia: el arqueo muestra la diferencia con su signo (en rojo si falta, en aviso si sobra) y deja cerrar (criterio permisivo del 18/11, SUPUESTO P2, DEC-0768): no pide nota ni bloquea, y no suma texto.
  *  8. «Volver» en «Contar» solo vuelve a la vista anterior y no cancela el cierre (SUPUESTO, DEC-0455).
  *
@@ -71,6 +71,18 @@ const DE_LA_TABLA_DE_TEXTOS_NUEVOS: FuenteDeTexto = {
     "el dueño, 15/11/2026 (aceptó todos los textos propuestos; decisiones-del-dueno-2026-11.md, fila 171) y delegación de las filas 173 a 175 para «conforme» y el aviso del día en cierre (decisión 175)",
   donde:
     "Pedernal-docs 10-ux-ui, maqueta caja.html, tabla «Textos nuevos» (línea 282): caja.conforme, caja.conforme_general, caja.sin_declarar, caja.sin_cuenta",
+};
+const DE_PR_CAJ_2: FuenteDeTexto = {
+  decidio:
+    "el dueño, 05/12/2026 (aprobó los textos «Todavía no hay una caja en esta sucursal.», «Pedile a quien administra que la cree.», «Pago a proveedor» y «Egreso manual»; DEC-CAJ-105)",
+  donde:
+    "Pedernal-docs, brief PR-CAJ-2 §6 (Diseño, 05/12/2026); arquitectura/decisiones/registro/DEC-CAJ-105.json",
+};
+const DE_PR_CAJ_2_POR_DELEGACION: FuenteDeTexto = {
+  decidio:
+    "el dueño, por delegación (decisiones-del-dueno-2026-11.md, fila 173) y DEC-CAJ-105: «Ingreso manual», «Ajuste» y «Devolución» son palabras ya usadas en el sistema, paralelas a «Egreso manual», sin dinero, permisos ni fiscal",
+  donde:
+    "Pedernal-docs, brief PR-CAJ-2 §6 (Diseño, 05/12/2026); arquitectura/decisiones/registro/DEC-CAJ-105.json",
 };
 const USO_DEL_BLOQUE = "BloqueDeCaja.cliente.tsx";
 const USO_DEL_MODELO = "modelo-de-la-caja.ts";
@@ -260,6 +272,26 @@ export const FICHA_DE_CAJA = {
           "Pedernal-docs 10-ux-ui, maqueta caja.html (líneas 382, 383 y 502); DEC-0476 (arquitectura/decisiones/registro/DEC-0476.json)",
       },
     },
+    "caja.configuracion.falta_caja": {
+      usos: ["PantallaDeCaja.tsx (sin ninguna caja en la sucursal)"],
+      fuente: DE_PR_CAJ_2,
+    },
+    "caja.configuracion.pedirselo_a_quien_administra": {
+      usos: ["PantallaDeCaja.tsx (sin ninguna caja y sin permiso para crearla)"],
+      fuente: DE_PR_CAJ_2,
+    },
+    "caja.cajas.titulo": {
+      usos: ["PantallaDeCaja.tsx (enlace a «Cajas», solo para quien puede crear cajas)"],
+      fuente: DE_PR_CAJ_2,
+    },
+    "caja.movimiento.pago_a_proveedor": { usos: [USO_DEL_MODELO], fuente: DE_PR_CAJ_2 },
+    "caja.movimiento.egreso_manual": { usos: [USO_DEL_MODELO], fuente: DE_PR_CAJ_2 },
+    "caja.movimiento.ingreso_manual": {
+      usos: [USO_DEL_MODELO],
+      fuente: DE_PR_CAJ_2_POR_DELEGACION,
+    },
+    "caja.movimiento.ajuste": { usos: [USO_DEL_MODELO], fuente: DE_PR_CAJ_2_POR_DELEGACION },
+    "caja.movimiento.devolucion": { usos: [USO_DEL_MODELO], fuente: DE_PR_CAJ_2_POR_DELEGACION },
     "caja.movimiento.anulacion": {
       usos: [USO_DEL_MODELO],
       fuente: {

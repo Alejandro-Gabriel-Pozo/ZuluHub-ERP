@@ -19,7 +19,7 @@ import {
 } from "../../../acciones-de-sesion-de-caja";
 
 // `/caja/salida-de-dinero`: sacar efectivo de la caja sin compra (maqueta M2 `salida-de-dinero.html`). Un bloque por cada caja con sesión abierta de la sucursal elegida; sin ninguna, el aviso «Abrí la caja
-// para cobrar». El medio (el efectivo de la sesión) sale de las líneas de la sesión: el servidor lo vuelve a validar. Sin sucursal elegida no se asume «todas»: sale el genérico. El permiso lo decide el
+// para cobrar». El medio (el efectivo de la sesión) sale de las líneas de la sesión: el servidor lo vuelve a validar. Sin sucursal elegida no se asume «todas»: dice «Elegí una sucursal». El permiso lo decide el
 // servidor al enviar; la fila del menú solo se ofrece a quien tiene la acción.
 export default async function PaginaDeSalidaDeDinero() {
   return pantallaDeOperacion({ titulo: "caja.salida.titulo" }, async ({ contexto }) => {
