@@ -33,6 +33,7 @@ import {
 } from "./comun";
 import type { DependenciasDeCaja } from "./contrato";
 import { DECLARACIONES } from "./declaraciones";
+import { ORIGEN_DE_LA_COBRANZA } from "./devolucion-en-tx";
 import { traducirErrores } from "./traducir";
 
 export type EntradaDeAnularDevolucion = Readonly<{
@@ -57,6 +58,10 @@ type ErrorPropio =
   | Exclude<ErrorDeAnulacion, "MOVIMIENTO_YA_ANULADO">
   | "DEVOLUCION_NO_ENCONTRADA"
   | "DEVOLUCION_YA_ANULADA"
+  /** VFCP-9: la cobranza es de un ticket ANULADO: anular su devolución dejaría la plata con quien anuló el ticket (DEC-VEN-108). */
+  | "DEVOLUCION_DE_TICKET_ANULADO"
+  /** Sin la lectura del ticket de la cobranza (la trae la composición) no se puede saber si está anulado: falla cerrado. */
+  | "DEVOLUCION_NO_DISPONIBLE"
   | "CLAVE_REUTILIZADA";
 
 export type ErrorAlAnularDevolucion =
@@ -74,7 +79,7 @@ const RESTRICCIONES_ADMITIDAS = [
  * el egreso de cada línea, en una transacción serializable. Exige `devoluciones.registrar` (no `movimientos_caja.anular_de_otros`), motivo obligatorio y que la sesión del
  * pedido siga ABIERTA con su jornada abierta (la cerradura es el disparador de `movimiento_caja`). El pedido se lee entero por `devolucion_id` y se verifica su integridad
  * (todas las líneas de la misma sesión, sucursal y cobranza); si no cierra, falla cerrado. Idempotencia por clave y huella ANTES de mirar el estado (repetir devuelve lo hecho);
- * ya anulada con otra clave → `DEVOLUCION_YA_ANULADA`. Los actos no se tocan (solo inserción): se leen como anulados porque su egreso lo está, y el tope se libera solo (DM-1).
+ * ya anulada con otra clave → `DEVOLUCION_YA_ANULADA`; la de un ticket ANULADO no se anula (`DEVOLUCION_DE_TICKET_ANULADO`, VFCP-9). Los actos no se tocan (solo inserción): se leen como anulados porque su egreso lo está, y el tope se libera solo (DM-1).
  * Previene: anular a medias una devolución en varios medios (el medio quedaría descontado y la plata no devuelta) y anular dos veces por un doble clic.
  */
 export function armarAnularDevolucion({ transacciones, reglas }: DependenciasDeCaja) {
@@ -181,6 +186,14 @@ export function armarAnularDevolucion({ transacciones, reglas }: DependenciasDeC
               quedaPorDevolver: await quedaPorDevolver(),
               yaExistia: true,
             });
+          }
+          // Una devolución de un ticket ANULADO no se anula (DEC-VEN-108): si no, el ticket anulado y su devolución se deshacen y la plata queda con quien anuló. Se mira ANTES de
+          // escribir nada y sin importar ventas (la lectura la trae la transacción, armada por la composición).
+          if (cobranza.tipo === ORIGEN_DE_LA_COBRANZA) {
+            if (tx.ticketAnuladoDeLaCobranza === undefined) return err("DEVOLUCION_NO_DISPONIBLE");
+            const anulado = await tx.ticketAnuladoDeLaCobranza(empresaId, cobranza.id);
+            // `null`: la cobranza no es de ningún ticket de la empresa (no hay ticket que pueda estar anulado): sigue como siempre.
+            if (anulado === true) return err("DEVOLUCION_DE_TICKET_ANULADO");
           }
           for (const original of originales) {
             if ((await tx.movimientos.anulacionDe(empresaId, original.id)) !== null) {

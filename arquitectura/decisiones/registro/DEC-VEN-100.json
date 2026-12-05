@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-100",
+  "fecha": "2026-12-05",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Anular un ticket cobrado exige motivo y devuelve el dinero en la misma operación, por los medios del cobro, desde la caja abierta de la sucursal; todo o nada. Cuatro textos nuevos aprobados.",
+  "que_cambia": "Antes quien anulaba un cobrado se quedaba con la plata y el cierre solo mostraba la diferencia. Ahora el servidor calcula el resto por medio y lo devuelve; exige tickets.corregir y devoluciones.registrar. Sin migración.",
+  "donde": "Dueño 05/12/2026, decisiones-del-dueno-2026-12.md (decisión 4 y punto C) vía el orquestador; brief PR-VFCP-9 y maqueta anular-ticket-cobrado.html; src/modulos/ventas/casos-de-uso/anular-ticket.ts y src/modulos/caja/cobrar/devolver-el-resto.ts"
+}

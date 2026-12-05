@@ -10,6 +10,7 @@ import { AnularElTicket } from "./AnularElTicket.cliente";
 import estilos from "./Cobrar.module.css";
 import type { PapelDeTicket } from "./PapelDelTicket.cliente";
 import { TicketDelCliente } from "./TicketDelCliente.cliente";
+import { devolucionAlAnularDeLaVenta } from "./modelo-de-anular";
 import {
   esVentaACero,
   resumenDelCobro,
@@ -23,6 +24,8 @@ import { rotuloDelTicket, type TextosDeCobrar } from "./textos-de-cobrar";
 export type PropsDeResultadoDelCobro = Readonly<{
   venta: VentaCobrada;
   medios: readonly MedioParaCobrar[];
+  /** La caja con que se cobró (VFCP-9): anular el ticket cobrado devuelve el dinero desde ahí. `null`/ausente: se muestra que hay que abrir la caja. */
+  cajaId?: string | null | undefined;
   /** El vuelto que se calculó al cobrar (`"0.00"` si no hubo): es presentación, no está en el servidor. */
   vuelto: string;
   textos: TextosDeCobrar;
@@ -51,6 +54,7 @@ export type PropsDeResultadoDelCobro = Readonly<{
 export function ResultadoDelCobro({
   venta,
   medios,
+  cajaId,
   vuelto,
   textos,
   anular,
@@ -128,6 +132,11 @@ export function ResultadoDelCobro({
         <AnularElTicket
           venta={venta}
           textos={textos}
+          devolucion={
+            venta.estado === "COBRADO" && !aCuenta
+              ? devolucionAlAnularDeLaVenta(venta, medios, cajaId ?? null)
+              : null
+          }
           anular={anular}
           alCancelar={() => {
             setAnulando(false);

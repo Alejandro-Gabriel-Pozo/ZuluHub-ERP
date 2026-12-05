@@ -358,6 +358,18 @@ export async function montarVentas(
     return { cajaId, sesionId: sesion.sesionId, fechaDeNegocio: sesion.fechaDeNegocio, medios };
   };
 
+  /**
+   * VFCP-9: la caja con que se cobró un ticket (la de su cobranza), o `undefined` si no está cobrado. Anular un ticket COBRADO devuelve el dinero y pide esa caja abierta: las pruebas que
+   * anulan un cobrado la pasan por acá (la sesión del cobro sigue abierta).
+   */
+  const cajaDelCobro = async (ticketId: string): Promise<string | undefined> =>
+    (
+      await dueno.query<{ caja_id: string }>(
+        "select caja_id from cobranza_de_ticket where ticket_id::text = $1",
+        [ticketId],
+      )
+    ).rows[0]?.caja_id;
+
   const filas = async <T extends Record<string, unknown> = Record<string, unknown>>(
     texto: string,
     p: unknown[] = [],
@@ -382,6 +394,7 @@ export async function montarVentas(
     reglas,
     caja,
     cajaAbierta,
+    cajaDelCobro,
     cierre,
     consultasDeCierre,
     escenario,

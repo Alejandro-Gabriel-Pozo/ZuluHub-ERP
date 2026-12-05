@@ -52,6 +52,12 @@ const DE_LA_MAQUETA: FuenteDeTexto = {
   donde:
     "Pedernal-docs 10-ux-ui, maqueta venta-rapida-v4.html (vCobro, vResultado, vDlg, franjaCaja); DEC-0500 y DEC-0769",
 };
+const DE_ANULAR_COBRADO: FuenteDeTexto = {
+  decidio:
+    "el dueño, 05/12/2026: aprobó la maqueta anular-ticket-cobrado.html y los cuatro textos nuevos (decisiones-del-dueno-2026-12.md, punto C); asentado en DEC-VEN-100",
+  donde:
+    "arquitectura/decisiones/registro/DEC-VEN-100.json; Pedernal-docs 10-ux-ui/prototipos-gastronomia, maqueta anular-ticket-cobrado.html",
+};
 const USO = "apps/web/ui/plantillas/cobrar/";
 
 export const FICHA_DE_COBRAR = {
@@ -70,6 +76,7 @@ export const FICHA_DE_COBRAR = {
     "apps/web/ui/plantillas/facturacion/impresion/PapelDelCliente.module.css",
     "apps/web/ui/plantillas/facturacion/impresion/useAltoDelTicket.cliente.tsx",
     "apps/web/ui/plantillas/cobrar/modelo-de-cobro.ts",
+    "apps/web/ui/plantillas/cobrar/modelo-de-anular.ts",
     "apps/web/ui/plantillas/cobrar/textos-de-cobrar.ts",
   ],
   rutas: ["/ventas/venta-rapida"],
@@ -135,6 +142,13 @@ export const FICHA_DE_COBRAR = {
       hace: { envia: "tickets.corregir" },
       sinPermiso: "APAGADO",
     },
+    // VFCP-9: el ticket recién cobrado se anula devolviendo el dinero en la misma operación, desde la caja con que se cobró (el servidor exige además `devoluciones.registrar`).
+    {
+      id: "anular-y-devolver-ok",
+      texto: "ventas.ticket.anular_y_devolver",
+      hace: { envia: "tickets.corregir" },
+      sinPermiso: "APAGADO",
+    },
     { id: "nueva-venta", texto: "ventas.venta.nueva", hace: "vuelve", sinPermiso: "APAGADO" },
   ],
   estados: {
@@ -179,6 +193,24 @@ export const FICHA_DE_COBRAR = {
     "ventas.ticket.anular": {
       usos: ["botón del resultado", "título y botón del cuadro"],
       fuente: DE_LA_MAQUETA,
+    },
+    "ventas.ticket.anular_y_devolver": {
+      usos: ["título y botón del cuadro de anular un ticket cobrado"],
+      fuente: DE_ANULAR_COBRADO,
+    },
+    "ventas.ticket.se_devuelve_en_caja": {
+      usos: ["rótulo de lo que se devuelve por medio en el cuadro de anular un ticket cobrado"],
+      fuente: DE_ANULAR_COBRADO,
+    },
+    "ventas.ticket.abrir_la_caja_para_devolver": {
+      usos: ["aviso del cuadro de anular un ticket cobrado sin caja; no se ofrece anular"],
+      fuente: DE_ANULAR_COBRADO,
+    },
+    "ventas.ticket.devuelto_en_parte_antes": {
+      usos: [
+        "lo ya devuelto por «Devolver» en el cuadro de anular (solo desde la ficha del ticket)",
+      ],
+      fuente: DE_ANULAR_COBRADO,
     },
     "ventas.venta.nueva": { usos: ["botón del resultado"], fuente: DE_LA_MAQUETA },
     "ventas.error.accion_no_permitida": {
