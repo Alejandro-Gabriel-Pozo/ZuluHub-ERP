@@ -11,6 +11,7 @@ import { armarConsultasDeNivel } from "./nivel";
 import { armarConsultasDeOrdenes } from "./ordenes";
 import { armarConsultasDeReemplazo } from "./reemplazo";
 import { armarConsultasDeGastos } from "./gastos";
+import { armarConsultasDeSalidasDeUnGasto } from "./salidas-de-un-gasto";
 import { armarConsultasDeRubrosDeGasto } from "./rubros-de-gasto";
 import { armarConsultasDePagosACuenta } from "./pagos-a-cuenta";
 import { armarConsultasDelLibroIva } from "./libro-iva";
@@ -34,6 +35,7 @@ export function crearConsultasDeCompras(d: DependenciasDeConsultasDeCompras) {
     ...armarConsultasDeDiferencias(leer),
     ...armarConsultasDeRubrosDeGasto(leer),
     ...armarConsultasDeGastos(leer),
+    ...armarConsultasDeSalidasDeUnGasto(leer, d.salidasDeCaja),
     ...armarConsultasDePagosACuenta(leer, d.libroDeProveedores),
     ...armarConsultasDelLibroIva(leer),
   };

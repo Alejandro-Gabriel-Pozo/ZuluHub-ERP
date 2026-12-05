@@ -66,6 +66,7 @@ export type {
   DependenciasDeConsultasDeCompras,
   EgresoDeCaja,
   IvaDeLaEmpresa,
+  SalidasParaCompras,
   TxDeCompras,
   TxDeConsultasDeCompras,
 } from "./casos-de-uso/contrato";
@@ -94,6 +95,12 @@ export {
 export type { NivelDeComprasVigente } from "./consultas/nivel";
 export type { RubroDeGasto } from "./persistencia/repositorio-de-rubros-de-gasto";
 export type { EstadoDeGasto } from "./casos-de-uso/lectura-de-gastos";
+export type { SalidaParaMarcar } from "./dominio/marca-de-salida";
+export type {
+  MarcaVigenteDeUnGasto,
+  SalidaParaElegir,
+  SalidasDeUnGasto,
+} from "./consultas/salidas-de-un-gasto";
 export {
   FORMA_DEL_CURSOR as FORMA_DEL_CURSOR_DE_COMPRAS,
   type CompraDeLista,

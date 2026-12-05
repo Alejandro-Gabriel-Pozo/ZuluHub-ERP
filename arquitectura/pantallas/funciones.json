@@ -721,6 +721,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/gastos/[id]"
     },
+    "compras.anularMarcaDeSalida": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/gastos/[id]"
+    },
     "compras.anularNotaDeCredito": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/facturas/[id]/notas"
@@ -958,6 +962,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/gastos/nuevo"
     },
+    "compras.marcarSalidaConGasto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/gastos/[id]"
+    },
     "compras.motivosDeDevolucion": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/devoluciones/nueva"
@@ -1092,6 +1100,10 @@
     "compras.retencionesConDatosIncompletos": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/retenciones-incompletas"
+    },
+    "compras.salidasCandidatasParaUnGasto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/gastos/[id]"
     },
     "compras.tomarElCosto": {
       "estado": "CON_PANTALLA",

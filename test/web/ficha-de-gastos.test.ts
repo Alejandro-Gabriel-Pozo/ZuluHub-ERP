@@ -55,6 +55,10 @@ describe("ficha de las pantallas de «Gastos»", () => {
       "El ajuste no cambia el cargo, el IVA ni lo que se le debe al proveedor por sucursal",
     );
     expect(texto("compras.gasto.historial_de_imputacion")).toBe("Historial de imputación");
+    expect(texto("compras.gasto.aviso_salida_de_caja")).toBe(
+      "Hay una salida de caja por el mismo importe en esta sucursal en los últimos 15 días",
+    );
+    expect(texto("compras.salida.marcar_con_factura")).toBe("Esa salida ya tiene factura");
     expect(texto("compras.gasto.imputacion_cambio")).toBe(
       "La imputación cambió mientras la mirabas; revisá la vigente",
     );
@@ -65,6 +69,7 @@ describe("ficha de las pantallas de «Gastos»", () => {
       "compras.gasto.ajustar_imputacion",
       "compras.gasto.ajuste_no_cambia_deuda",
       "compras.gasto.aviso_repetido",
+      "compras.gasto.aviso_salida_de_caja",
       "compras.gasto.historial_de_imputacion",
       "compras.gasto.imputacion_cambio",
       "compras.gasto.motivo_del_ajuste",
@@ -80,16 +85,18 @@ describe("ficha de las pantallas de «Gastos»", () => {
       const decision =
         clave === "compras.gasto.agregar_rubro" || clave === "compras.gasto.suma_de_porcentajes"
           ? "DEC-COM-029"
-          : clave === "compras.gasto.ajuste_no_cambia_deuda"
-            ? "DEC-COM-035"
-            : [
-                  "compras.gasto.ajustar_imputacion",
-                  "compras.gasto.motivo_del_ajuste",
-                  "compras.gasto.historial_de_imputacion",
-                  "compras.gasto.imputacion_cambio",
-                ].includes(clave)
-              ? "DEC-COM-036"
-              : "DEC-COM-028";
+          : clave === "compras.gasto.aviso_salida_de_caja"
+            ? "DEC-COM-067"
+            : clave === "compras.gasto.ajuste_no_cambia_deuda"
+              ? "DEC-COM-035"
+              : [
+                    "compras.gasto.ajustar_imputacion",
+                    "compras.gasto.motivo_del_ajuste",
+                    "compras.gasto.historial_de_imputacion",
+                    "compras.gasto.imputacion_cambio",
+                  ].includes(clave)
+                ? "DEC-COM-036"
+                : "DEC-COM-028";
       expect(CATALOGO_DE_TEXTOS[clave as keyof typeof CATALOGO_DE_TEXTOS]).toMatchObject({
         fuente: { decision },
       });
@@ -104,6 +111,8 @@ describe("ficha de las pantallas de «Gastos»", () => {
       ["ajustar-imputacion", { navega: "/compras/gastos/[id]/ajustar" }, "AUSENTE"],
       ["guardar-ajuste", { envia: "gastos.ajustar_imputacion" }, "AUSENTE"],
       ["anular-gasto", { envia: "gastos.anular" }, "AUSENTE"],
+      ["marcar-salida-con-factura", { envia: "gastos.registrar" }, "AUSENTE"],
+      ["anular-marca-de-salida", { envia: "gastos.anular" }, "AUSENTE"],
     ]);
     const todas = Object.values(CATALOGO_DE_MODULOS).flatMap((m) => Object.keys(m.acciones));
     expect(todas).toContain("gastos.ver");

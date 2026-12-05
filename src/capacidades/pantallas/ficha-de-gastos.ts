@@ -71,6 +71,12 @@ const DEL_AJUSTE: FuenteDeTexto = {
   donde:
     "Pedernal-docs brief PR-GS-3-ajuste-de-imputacion-anulacion-y-alcance.md §2.4 y TEXTOS; decisiones-del-dueno-2026-11.md fila 173; arquitectura/decisiones/registro/DEC-COM-035.json y DEC-COM-036.json",
 };
+const DE_LA_MARCA: FuenteDeTexto = {
+  decidio:
+    "el dueño (04/12/2026, respuesta «Sí» al brief GS-MARCA: los dos textos, que tocan dinero y permisos); el orquestador por la delegación del 15/11/2026 (fila 174) la ficha, que reutiliza textos ya aprobados",
+  donde:
+    "Pedernal-docs brief GS-MARCA («Esa salida ya tiene factura») §6; decisiones-del-dueno-2026-11.md filas 173 y 174; arquitectura/decisiones/registro/DEC-COM-065.json a DEC-COM-068.json",
+};
 const USO = "apps/web/ui/plantillas/compras/gastos/";
 
 export const FICHA_DE_GASTOS = {
@@ -87,12 +93,15 @@ export const FICHA_DE_GASTOS = {
     "apps/web/ui/plantillas/compras/gastos/PantallaDeFichaDeGasto.tsx",
     "apps/web/ui/plantillas/compras/gastos/PantallaDeListaDeGastos.tsx",
     "apps/web/ui/plantillas/compras/gastos/PantallaDeNuevoGasto.cliente.tsx",
+    "apps/web/ui/plantillas/compras/gastos/SalidasDelGasto.cliente.tsx",
     "apps/web/ui/plantillas/compras/gastos/modelo-de-ajuste.ts",
     "apps/web/ui/plantillas/compras/gastos/modelo-de-gastos.ts",
     "apps/web/ui/plantillas/compras/gastos/modelo-de-nuevo-gasto.ts",
     "apps/web/ui/plantillas/compras/gastos/textos-de-gastos.ts",
     "src/composicion/entradas-de-gastos.ts",
+    "src/composicion/entradas-de-salidas-de-un-gasto.ts",
     "src/composicion/gastos-web.ts",
+    "src/composicion/salidas-de-un-gasto-web.ts",
   ],
   rutas: [
     "/compras/gastos",
@@ -135,6 +144,18 @@ export const FICHA_DE_GASTOS = {
     },
     {
       id: "anular-gasto",
+      texto: "ventas.ticket.anular",
+      hace: { envia: "gastos.anular" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "marcar-salida-con-factura",
+      texto: "compras.salida.marcar_con_factura",
+      hace: { envia: "gastos.registrar" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "anular-marca-de-salida",
       texto: "ventas.ticket.anular",
       hace: { envia: "gastos.anular" },
       sinPermiso: "AUSENTE",
@@ -215,6 +236,20 @@ export const FICHA_DE_GASTOS = {
         "sección de la ficha con la imputación original y cada ajuste",
       ],
       fuente: DEL_AJUSTE,
+    },
+    "compras.gasto.aviso_salida_de_caja": {
+      usos: [
+        `${USO}textos-de-gastos.ts`,
+        "aviso de la ficha del gasto con las salidas de Caja del mismo importe en la misma sucursal (no bloquea; solo con gastos.registrar)",
+      ],
+      fuente: DE_LA_MARCA,
+    },
+    "compras.salida.marcar_con_factura": {
+      usos: [
+        `${USO}textos-de-gastos.ts`,
+        "botón y título de la hoja que marca una salida con su gasto, y rótulo de la lista de salidas marcadas",
+      ],
+      fuente: DE_LA_MARCA,
     },
     "compras.gasto.imputacion_cambio": {
       usos: ["el ajuste cuya imputación cambió mientras se la miraba (`IMPUTACION_CAMBIO`)"],

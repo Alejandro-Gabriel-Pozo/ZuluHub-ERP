@@ -29,3 +29,14 @@ export const DEL_AJUSTE_O_LA_ANULACION_DEL_GASTO = (para: string): Proposito => 
   fuente:
     "Pedernal-docs, brief `PR-GS-3-ajuste-de-imputacion-anulacion-y-alcance.md` §2.1, §2.2 y §2.4 y diseño de Gastos §5.4 (decisión del dueño del 04/12/2026, DEC-COM-035); quién: gerente y administrador (gastos.anular y gastos.ajustar_imputacion)",
 });
+
+/** «Esa salida ya tiene factura» (GS-MARCA): la hoja con el motivo de marcar y la de anular la marca, dentro de la ficha del gasto; y los permisos que las ponen. */
+export const SALIDAS_DEL_GASTO =
+  "apps/web/ui/plantillas/compras/gastos/SalidasDelGasto.cliente.tsx";
+export const MARCAR_UNA_SALIDA = ["gastos.registrar"] as const;
+export const ANULAR_UNA_MARCA = ["gastos.anular"] as const;
+export const DE_LA_MARCA_DE_UNA_SALIDA = (para: string): Proposito => ({
+  para,
+  fuente:
+    "Pedernal-docs, `11-especificaciones/decisiones-del-dueno-2026-11.md` y el brief GS-MARCA («Esa salida ya tiene factura») §3 y §5 (decisión del dueño del 04/12/2026, DEC-COM-065 y DEC-COM-066); quién: gerente y administrador (gastos.registrar para marcar, gastos.anular para anular la marca)",
+});

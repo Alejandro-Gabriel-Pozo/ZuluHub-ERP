@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
-import type { Respuesta } from "../../../../../../src/capacidades/experiencia/respuesta";
+import {
+  errorDeCodigo,
+  type Respuesta,
+} from "../../../../../../src/capacidades/experiencia/respuesta";
 import type { ResultadoDeHoja } from "../../../patrones/HojaDeAccionConMotivo.cliente";
 import { restaurarConexion, tocar, violacionesDeAccesibilidad } from "../../../pruebas/ayudas";
 import { textosDeNuevaCompra } from "../nueva/textos-de-nueva-compra";
@@ -288,6 +291,129 @@ describe("Ficha de un gasto: ajustar, anular e historial (GS-3)", () => {
       }),
     );
     await expect.element(page.getByText("Historial de imputación")).not.toBeInTheDocument();
+  });
+});
+
+describe("Ficha de un gasto: «Esa salida ya tiene factura» (GS-MARCA)", () => {
+  const SALIDA = "aaaaaaaa-1111-4222-8333-444444444444";
+  const MARCA = "bbbbbbbb-1111-4222-8333-444444444444";
+  type Accion = (previo: ResultadoDeHoja, datos: FormData) => Promise<ResultadoDeHoja>;
+  const hecha: Accion = () => Promise.resolve({ estado: "HECHO", ruta: "/x" });
+  const conSalidas = (
+    accionDeMarcar: Accion | null,
+    accionDeAnularLaMarca: Accion | null,
+    cambios: Partial<FichaDeGastoParaLaPantalla> = {},
+  ) => (
+    <PantallaDeFichaDeGasto
+      ficha={{ ...FICHA, ...cambios }}
+      textos={textos}
+      deLaFactura={textosDeNuevaCompra()}
+      sucursales={SUCURSALES}
+      acciones={{ puedeAjustar: false, puedeAnular: false }}
+      salidas={{
+        candidatas: [
+          {
+            salidaId: SALIDA,
+            fechaNegocio: "2026-11-24",
+            motivo: "Limpieza general",
+            accion: accionDeMarcar,
+          },
+        ],
+        marcadas: [
+          {
+            marcaId: MARCA,
+            salida: { fechaNegocio: "2026-11-20", motivo: "Limpieza de verano" },
+            motivoDeLaMarca: "Ya llegó la factura",
+            registradoPor: "gerente@hotel.test",
+            registradoEn: "2026-11-25T15:00:00Z",
+            accion: accionDeAnularLaMarca,
+          },
+        ],
+      }}
+    />
+  );
+
+  it("con permiso muestra el aviso con la salida y su botón, y la marca vigente con quién, cuándo y por qué y su «Anular»; sin importes ni nombres de terceros", async () => {
+    await render(conSalidas(hecha, hecha));
+    await expect
+      .element(
+        page.getByText(
+          "Hay una salida de caja por el mismo importe en esta sucursal en los últimos 15 días",
+        ),
+      )
+      .toBeVisible();
+    await expect.element(page.getByText("Limpieza general", { exact: false })).toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "Esa salida ya tiene factura", exact: true }))
+      .toBeVisible();
+    await expect.element(page.getByText("Ya llegó la factura", { exact: false })).toBeVisible();
+    await expect.element(page.getByText("gerente@hotel.test", { exact: false })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Anular", exact: true })).toBeVisible();
+    expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+  });
+
+  it("sin permiso (acciones en nulo) no hay aviso ni botón; sin salidas no hay nada", async () => {
+    await render(conSalidas(null, null));
+    await expect
+      .element(page.getByText("Hay una salida de caja por el mismo importe", { exact: false }))
+      .not.toBeInTheDocument();
+    await expect
+      .element(page.getByRole("button", { name: "Esa salida ya tiene factura", exact: true }))
+      .not.toBeInTheDocument();
+    await expect
+      .element(page.getByRole("button", { name: "Anular", exact: true }))
+      .not.toBeInTheDocument();
+  });
+
+  it("marcar pide el motivo (apagado en blanco), manda solo el motivo escrito y un doble toque es UN envío", async () => {
+    const motivos: string[] = [];
+    await render(
+      conSalidas((_previo, datos) => {
+        motivos.push(datos.get("motivo") as string);
+        return new Promise((resolver) => {
+          setTimeout(
+            () =>
+              resolver({ estado: "ERROR", error: errorDeCodigo("COMPRAS_ACCION_NO_PERMITIDA") }),
+            50,
+          );
+        });
+      }, null),
+    );
+    tocar(page.getByRole("button", { name: "Esa salida ya tiene factura", exact: true }));
+    const confirmar = page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Esa salida ya tiene factura", exact: true });
+    await expect.element(confirmar).toBeDisabled();
+    await userEvent.type(page.getByRole("dialog").getByLabelText("Motivo"), "Ya llegó la factura");
+    tocar(confirmar);
+    await expect.element(confirmar).toBeDisabled();
+    tocar(confirmar);
+    await vi.waitFor(() => expect(motivos).toEqual(["Ya llegó la factura"]));
+    await new Promise((r) => setTimeout(r, 150));
+    expect(motivos).toEqual(["Ya llegó la factura"]);
+  });
+
+  it("anular la marca pide el motivo y lo manda; el rechazo del servidor se muestra y conserva lo escrito", async () => {
+    const motivos: string[] = [];
+    await render(
+      conSalidas(null, (_previo, datos) => {
+        motivos.push(datos.get("motivo") as string);
+        return Promise.resolve({
+          estado: "ERROR",
+          error: errorDeCodigo("COMPRAS_ACCION_NO_PERMITIDA"),
+        } as ResultadoDeHoja);
+      }),
+    );
+    tocar(page.getByRole("button", { name: "Anular", exact: true }));
+    const confirmar = page.getByRole("dialog").getByRole("button", { name: "Anular", exact: true });
+    await expect.element(confirmar).toBeDisabled();
+    await userEvent.type(page.getByRole("dialog").getByLabelText("Motivo"), "Me equivoqué");
+    tocar(confirmar);
+    await vi.waitFor(() => expect(motivos).toEqual(["Me equivoqué"]));
+    await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
+    await expect
+      .element(page.getByRole("dialog").getByLabelText("Motivo"))
+      .toHaveValue("Me equivoqué");
   });
 });
 

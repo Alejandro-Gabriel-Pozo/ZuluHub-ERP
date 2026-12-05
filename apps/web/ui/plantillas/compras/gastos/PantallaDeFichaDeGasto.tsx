@@ -5,12 +5,14 @@ import { Insignia } from "../../../componentes/Insignia";
 import type { TextosDeNuevaCompra } from "../nueva/textos-de-nueva-compra";
 import { RUTA_DE_GASTOS, rutaDeAjustarLaImputacion, rutaDelGasto } from "../rutas-de-compras";
 import { AnularGasto, type PropsDeAnularGasto } from "./AnularGasto.cliente";
+import { SalidasDelGasto, type PropsDeSalidasDelGasto } from "./SalidasDelGasto.cliente";
 import {
   armarLaFichaDelGasto,
   type FichaDeGastoParaLaPantalla,
   type SucursalConNombre,
 } from "./modelo-de-gastos";
 import type { TextosDeGastos } from "./textos-de-gastos";
+import { formatearFecha } from "../../../patrones/formato-fiscal";
 import estilos from "../Compras.module.css";
 
 export type PropsDePantallaDeFichaDeGasto = Readonly<{
@@ -29,6 +31,26 @@ export type PropsDePantallaDeFichaDeGasto = Readonly<{
   acciones?: Readonly<{ puedeAjustar: boolean; puedeAnular: boolean }>;
   /** `anularGastoAccion` con el gasto ya ligado (`.bind`). */
   accionDeAnular?: PropsDeAnularGasto["accion"];
+  /**
+   * Las salidas de Caja de «Esa salida ya tiene factura» (GS-MARCA): las candidatas a marcarse contra este gasto y las marcas vigentes, con cada acción ya ligada por la página (el gasto, la salida o la marca y la clave
+   * del envío); una acción en `null` no se ofrece (sin el permiso). Sin esto, la ficha no muestra nada de eso.
+   */
+  salidas?: Readonly<{
+    candidatas: readonly Readonly<{
+      salidaId: string;
+      fechaNegocio: string;
+      motivo: string;
+      accion: PropsDeSalidasDelGasto["candidatas"][number]["accion"];
+    }>[];
+    marcadas: readonly Readonly<{
+      marcaId: string;
+      salida: Readonly<{ fechaNegocio: string; motivo: string }> | null;
+      motivoDeLaMarca: string;
+      registradoPor: string | null;
+      registradoEn: string;
+      accion: PropsDeSalidasDelGasto["marcadas"][number]["accion"];
+    }>[];
+  }>;
   /** Lo de los anticipos (Compras CP-2c-2: «Aplicar anticipo» y lo aplicado): lo arma la página solo si la persona puede ver o hacer algo; sin ello, la ficha queda como estaba. */
   anticipos?: ReactNode;
 }>;
@@ -45,6 +67,7 @@ export function PantallaDeFichaDeGasto({
   repetidoDe = null,
   acciones = { puedeAjustar: false, puedeAnular: false },
   accionDeAnular,
+  salidas,
   anticipos,
 }: PropsDePantallaDeFichaDeGasto) {
   const f = armarLaFichaDelGasto(ficha, sucursales, textos, deLaFactura);
@@ -89,6 +112,28 @@ export function PantallaDeFichaDeGasto({
           <span className={estilos["suave"]}>{textos.motivo}</span>
           <span>{f.motivoDeAnulacion}</span>
         </p>
+      )}
+      {salidas === undefined ? null : (
+        <SalidasDelGasto
+          candidatas={salidas.candidatas.map((c) => ({
+            salidaId: c.salidaId,
+            descripcion: `${formatearFecha(c.fechaNegocio)} · ${c.motivo}`,
+            accion: c.accion,
+          }))}
+          marcadas={salidas.marcadas.map((m) => ({
+            marcaId: m.marcaId,
+            descripcion: [
+              ...(m.salida === null
+                ? []
+                : [formatearFecha(m.salida.fechaNegocio), m.salida.motivo]),
+              m.motivoDeLaMarca,
+              ...(m.registradoPor === null ? [] : [m.registradoPor]),
+              formatearFecha(m.registradoEn.slice(0, 10)),
+            ].join(" · "),
+            accion: m.accion,
+          }))}
+          textos={textos}
+        />
       )}
       {ficha.estado === "ANULADO" ? null : (
         <>

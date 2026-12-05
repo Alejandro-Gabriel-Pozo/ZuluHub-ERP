@@ -1,5 +1,6 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { CondicionDeIvaDeLaEmpresa } from "../dominio/comprobante";
+import type { SalidaParaMarcar } from "../dominio/marca-de-salida";
 import type { Resultado } from "../../../primitivas/resultado/resultado";
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import type { Transacciones } from "../../../puertos/transacciones";
@@ -359,6 +360,28 @@ export type EgresoDeCaja = Readonly<{
   ): Promise<Resultado<Readonly<{ anulacionId: string | null }>, CodigoDeEgresoDeCaja>>;
 }>;
 
+/** Las salidas de Caja con rubro que compras lee para marcarlas contra un gasto (GS-MARCA): la composición lo implementa con caja. Solo lecturas, sin nombres de terceros y sin autorizar. */
+export type SalidasParaCompras = Readonly<{
+  /** Las NO anuladas de ese importe exacto, de esas sucursales y a lo sumo `dias` de `fecha`, las más recientes primero (hasta `limite`). */
+  candidatas(
+    tx: TxDeCompras | TxDeConsultasDeCompras,
+    contexto: ContextoOperativo,
+    entrada: Readonly<{
+      importe: string;
+      sucursalIds: readonly string[];
+      fecha: string;
+      dias: number;
+      limite: number;
+    }>,
+  ): Promise<readonly SalidaParaMarcar[]>;
+  /** Una salida con rubro por su id, anulada o no; `null` si no existe en la empresa. */
+  obtener(
+    tx: TxDeCompras | TxDeConsultasDeCompras,
+    contexto: ContextoOperativo,
+    entrada: Readonly<{ salidaId: string }>,
+  ): Promise<SalidaParaMarcar | null>;
+}>;
+
 /**
  * La condición de la EMPRESA frente al IVA, que declara compras y IMPLEMENTA la composición con fiscal (compras no importa fiscal): de ella depende si el IVA
  * discriminado de una Factura A es crédito fiscal o costo (DEC-0322). `null` si no se puede leer (la empresa no tiene datos fiscales confirmados): con IVA
@@ -387,6 +410,8 @@ export type DependenciasDeCompras = Readonly<{
   >;
   /** El egreso de efectivo de caja para el pago en efectivo (la composición lo implementa con caja). */
   egresoDeCaja: EgresoDeCaja;
+  /** Salidas de caja que se marcan contra un gasto (GS-MARCA). Sin él no se marca nada (cierra: `SALIDA_NO_ENCONTRADA`). */
+  salidasDeCaja?: SalidasParaCompras | undefined;
   libroDeProveedores: LibroDeProveedores;
   /** La condición de la empresa frente al IVA (la composición la lee de los datos fiscales). */
   ivaDeLaEmpresa: IvaDeLaEmpresa;
@@ -410,4 +435,6 @@ export type DependenciasDeConsultasDeCompras = Readonly<{
     LibroDeProveedores,
     "creditosAbiertosDelProveedor" | "cargosAbiertosDelProveedor" | "aplicacionesAlComprobante"
   >;
+  /** Las salidas de caja candidatas a marcarse contra un gasto (GS-MARCA): la composición lo arma con caja. Sin él no se ofrece ninguna. */
+  salidasDeCaja?: Pick<SalidasParaCompras, "candidatas" | "obtener"> | undefined;
 }>;
