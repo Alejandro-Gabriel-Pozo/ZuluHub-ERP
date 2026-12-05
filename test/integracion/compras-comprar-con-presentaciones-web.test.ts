@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import {
   cotizarLaCompra,
@@ -250,5 +251,53 @@ describe.skipIf(base === null)("composición web: Comprar y recibir con presenta
     // Mirar no escribe.
     expect(await recepciones(m)).toBe(0);
     expect(await movimientos(m)).toBe(0);
+  });
+  it("E1-02: un precio por presentación que además trae unidad de precio es contradictorio: se rechaza (cotizar y guardar) y no escribe nada", async () => {
+    const { x, m } = await mundo();
+    const contradictorio = renglonDeCaja(m, { unidadDePrecioId: "UNIDAD" });
+    esGenerico(await comprar(x, pedido(m, contradictorio)));
+    esGenerico(await cotizarLaCompra(dc, x.operador, { renglones: [contradictorio] }));
+    expect(await recepciones(m)).toBe(0);
+    expect(await movimientos(m)).toBe(0);
+    expect(await c.existencia(m.deposito, m.gaseosa.articulo)).toBe("0");
+  });
+
+  it("E1-02: la consulta de control lista la línea cargada «por unidad» con el precio de la caja y NO la cargada por caja; es de solo lectura", async () => {
+    const { x, m } = await mundo();
+    // La misma caja de 6 a $ 12.000, una vez por caja (bien) y una vez como si fuera el precio de una unidad (el error que dejaba el costo inflado).
+    const bien = await comprar(x, pedido(m, renglonDeCaja(m)));
+    const mal = await comprar(
+      x,
+      pedido(
+        m,
+        renglonDeCaja(m, { precioPor: "UNIDAD", unidadDePrecioId: "UNIDAD", cantidad: "1" }),
+      ),
+    );
+    expect(bien).toMatchObject({ ok: true });
+    expect(mal).toMatchObject({ ok: true });
+    const sql = readFileSync(
+      new URL(
+        "../../arquitectura/consultas-de-control/e1-02-costo-inflado-por-presentacion.sql",
+        import.meta.url,
+      ),
+      "utf8",
+    );
+    // Con la conexión del dueño de la base de ESTE montaje, dentro de una transacción de solo lectura: si la consulta escribiera algo, la base lo rechazaría.
+    await c.dueno.query("BEGIN TRANSACTION READ ONLY");
+    try {
+      const { rows } = await c.dueno.query<Record<string, string>>(sql);
+      const deEstaEmpresa = rows.filter((f) => f["empresa_id"] === x.empresa);
+      expect(deEstaEmpresa).toHaveLength(1);
+      expect(deEstaEmpresa[0]).toMatchObject({
+        presentacion: "Caja de 6",
+        precio_por: "UNIDAD",
+        precio_cargado: "12000.000000",
+        costo_por_unidad_guardado: "12000.000000",
+        costo_por_unidad_si_el_precio_era_de_la_caja: "2000.000000",
+        motivo: "PRECIO_IGUAL_AL_DE_OTRA_LINEA_POR_CAJA",
+      });
+    } finally {
+      await c.dueno.query("ROLLBACK");
+    }
   });
 });
