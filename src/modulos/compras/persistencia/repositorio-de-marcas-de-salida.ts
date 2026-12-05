@@ -46,9 +46,19 @@ export interface RepositorioDeMarcasDeSalida {
   anulacionDe(empresa: EmpresaId, marcaId: string): Promise<string | null>;
   /** De esas salidas, las que tienen una marca vigente (sin repetir). Vacío si no se pasa ninguna. */
   salidasMarcadas(empresa: EmpresaId, salidaIds: readonly string[]): Promise<readonly string[]>;
+  /**
+   * De esas salidas, las que tienen una marca VIGENTE de un gasto NO anulado, con ese gasto (GS-4, informe de gasto): una salida cuyo gasto se anuló no figura (vuelve al informe). Una sola sentencia por tanda, así la marca
+   * y el estado del gasto salen del mismo instante.
+   */
+  cubiertasPorUnGastoVivo(
+    empresa: EmpresaId,
+    salidaIds: readonly string[],
+  ): Promise<ReadonlyMap<string, string>>;
   /** Las marcas VIGENTES contra ese gasto, de la más antigua a la más nueva. */
   vigentesDelGasto(empresa: EmpresaId, comprobanteId: string): Promise<readonly MarcaGuardada[]>;
 }
+
+const TAMANO_DE_TANDA_DE_SALIDAS = 5000;
 
 const COLUMNAS = [
   "m.id as id",
@@ -157,6 +167,28 @@ export function crearRepositorioDeMarcasDeSalida(
         .where("v.salida_id", "in", ids)
         .execute();
       return filas.map((f) => f.salida_id);
+    },
+    async cubiertasPorUnGastoVivo(empresa, salidaIds) {
+      const cubiertas = new Map<string, string>();
+      const ids = salidaIds.filter(esUuid);
+      for (let i = 0; i < ids.length; i += TAMANO_DE_TANDA_DE_SALIDAS) {
+        const filas = await db
+          .selectFrom("salida_marcada as v")
+          .innerJoin("salida_de_dinero_con_gasto as m", (unir) =>
+            unir.onRef("m.id", "=", "v.marca_id").onRef("m.empresa_id", "=", "v.empresa_id"),
+          )
+          .innerJoin("comprobante_de_proveedor as c", (unir) =>
+            unir.onRef("c.id", "=", "m.comprobante_id").onRef("c.empresa_id", "=", "m.empresa_id"),
+          )
+          .select(["v.salida_id as salida_id", "m.comprobante_id as comprobante_id"])
+          .where("v.empresa_id", "=", empresa)
+          .where("v.vigente", "=", true)
+          .where("c.estado", "<>", "ANULADO")
+          .where("v.salida_id", "in", ids.slice(i, i + TAMANO_DE_TANDA_DE_SALIDAS))
+          .execute();
+        for (const f of filas) cubiertas.set(f.salida_id, f.comprobante_id);
+      }
+      return cubiertas;
     },
     async vigentesDelGasto(empresa, comprobanteId) {
       if (!esUuid(comprobanteId)) return [];

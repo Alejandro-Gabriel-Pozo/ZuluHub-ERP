@@ -99,4 +99,10 @@ export type CajaParaCompras = Readonly<{
     contexto: ContextoOperativo,
     entrada: Readonly<{ salidaId: string }>,
   ): ReturnType<TxParaLeerSalidas["movimientosDeDinero"]["salidaConRubro"]>;
+  /** Las salidas de gasto menor y «otro» no anuladas de las jornadas entre dos fechas (GS-4, informe de gasto). Solo lectura. */
+  salidasDeGastoDelPeriodo(
+    tx: TxParaLeerSalidas,
+    contexto: ContextoOperativo,
+    filtro: Parameters<TxParaLeerSalidas["movimientosDeDinero"]["salidasDeGastoDelPeriodo"]>[1],
+  ): ReturnType<TxParaLeerSalidas["movimientosDeDinero"]["salidasDeGastoDelPeriodo"]>;
 }>;
