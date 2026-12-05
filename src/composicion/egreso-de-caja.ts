@@ -30,6 +30,7 @@ function codigoDeEgreso(error: ErrorAlEgresar): CodigoDeEgresoDeCaja {
     case "CAJA_DE_OTRA_SUCURSAL":
     case "CLAVE_REUTILIZADA":
     case "SIN_PERMISO":
+    case "CAJA_SIN_EFECTIVO_SUFICIENTE":
       return error;
     case "JORNADA_EN_AUDITORIA":
     case "JORNADA_CERRADA":

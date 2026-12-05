@@ -5,6 +5,7 @@ import type { ErrorDeJornadaNoAbierta } from "../../cierre/publico";
 import type { TxDeCaja } from "../casos-de-uso/contrato";
 import type { ErrorDeAnulacion } from "../dominio/anulacion";
 import type { ErrorDeImporte } from "../dominio/importes";
+import type { ErrorDeEgresoDeEfectivo } from "../dominio/movimiento";
 import type { ErrorDeSesionParaCobrar } from "../dominio/cobrar";
 import type { ErrorDeParDeCobro } from "../dominio/medios";
 import type { TipoDeMedio } from "../estados";
@@ -47,8 +48,6 @@ export type SalidaDeEgresoPorOrigen = Readonly<{
   yaExistia: boolean;
   /** El tipo del medio por el que salió. En una repetición (`yaExistia`) es `null`: no se vuelve a leer. */
   medioTipo: TipoDeMedio | null;
-  /** `true`: el egreso salió del efectivo y superó lo esperado en la sesión (queda la constancia `EGRESO_SUPERA_EFECTIVO`; no bloquea). En una repetición es `false`: no se vuelve a medir. */
-  superaElEfectivo: boolean;
 }>;
 
 export type ErrorAlEgresar =
@@ -59,6 +58,7 @@ export type ErrorAlEgresar =
   | ErrorDeJornadaNoAbierta
   | "MOTIVO_INVALIDO"
   | "CLAVE_REUTILIZADA"
+  | ErrorDeEgresoDeEfectivo
   | "CAJA_NO_ENCONTRADA"
   | "CAJA_INACTIVA"
   | "CAJA_DE_OTRA_SUCURSAL"
