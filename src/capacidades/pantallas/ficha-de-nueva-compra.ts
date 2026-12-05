@@ -57,6 +57,12 @@ const DEL_PERIODO: FuenteDeTexto = {
   donde:
     "Pedernal-docs brief PR-PERIODO-1-periodo-de-la-compra-y-factura.md §6 (inventario de textos); arquitectura/decisiones/registro/DEC-COM-055.json",
 };
+const DE_LAS_PERCEPCIONES: FuenteDeTexto = {
+  decidio:
+    "el dueño aprobó el 05/12/2026 los siete rótulos de las percepciones por tipo (sin «Sin clasificar»); lo asentó el orquestador en DEC-COM-090",
+  donde:
+    "Pedernal-docs brief PR-PERCEP-1-percepciones-por-tipo.md §6 (inventario de textos); arquitectura/decisiones/registro/DEC-COM-090.json",
+};
 const DE_LA_MAQUETA: FuenteDeTexto = {
   decidio:
     "el dueño: textos del prototipo aprobado de compras (09/11/2026, compra.html, «Textos aprobados») y sus respuestas del 23/11/2026 a las preguntas 6 y 7 del plan de compras; los reusados de otro módulo tienen el mismo texto y ya traen su fuente en su catálogo",
@@ -83,6 +89,8 @@ export const FICHA_DE_NUEVA_COMPRA = {
     `${USO}modelo-de-nueva-compra.ts`,
     `${USO}modelo-de-factura.ts`,
     `${USO}BloqueDeFactura.cliente.tsx`,
+    "apps/web/ui/plantillas/compras/CamposDePercepciones.cliente.tsx",
+    "apps/web/ui/plantillas/compras/modelo-de-percepciones.ts",
     `${USO}textos-de-nueva-compra.ts`,
     `${USO}useEnvioDeLaCompra.cliente.tsx`,
     `${USO}useLecturaDemorada.ts`,
@@ -175,6 +183,34 @@ export const FICHA_DE_NUEVA_COMPRA = {
       fuente: DE_LA_MAQUETA,
     },
     "compras.factura.percepciones": { usos: ["rótulo de las percepciones"], fuente: DE_LA_MAQUETA },
+    "compras.factura.percepcion_iva": {
+      usos: ["rótulo del importe de la percepción de IVA"],
+      fuente: DE_LAS_PERCEPCIONES,
+    },
+    "compras.factura.percepcion_otros_nacionales": {
+      usos: ["rótulo del importe de la percepción de otros impuestos nacionales"],
+      fuente: DE_LAS_PERCEPCIONES,
+    },
+    "compras.factura.percepcion_ingresos_brutos": {
+      usos: ["rótulo del importe de la percepción de Ingresos Brutos"],
+      fuente: DE_LAS_PERCEPCIONES,
+    },
+    "compras.factura.percepcion_municipal": {
+      usos: ["rótulo del importe de la percepción municipal"],
+      fuente: DE_LAS_PERCEPCIONES,
+    },
+    "compras.factura.impuesto_interno": {
+      usos: ["rótulo del importe del impuesto interno"],
+      fuente: DE_LAS_PERCEPCIONES,
+    },
+    "compras.factura.otro_tributo": {
+      usos: ["rótulo del importe de otro tributo"],
+      fuente: DE_LAS_PERCEPCIONES,
+    },
+    "compras.factura.otro_tributo_descripcion": {
+      usos: ["rótulo de la descripción de otro tributo"],
+      fuente: DE_LAS_PERCEPCIONES,
+    },
     "compras.factura.total_calculado": {
       usos: ["total que calculó el servidor"],
       fuente: DE_LA_MAQUETA,

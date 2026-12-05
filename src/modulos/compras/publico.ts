@@ -66,7 +66,9 @@ export {
   PUNTO_DE_VENTA_MAXIMO,
   PUNTO_DE_VENTA_MINIMO,
   TIPOS_DE_COMPROBANTE_DE_PROVEEDOR,
+  TIPOS_DE_TRIBUTO_QUE_SE_CARGAN,
   type TipoDeComprobanteDeProveedor,
+  type TipoDeTributoQueSeCarga,
 } from "./dominio/comprobante";
 export {
   CONDICIONES_DE_IVA_DE_LA_EMPRESA,

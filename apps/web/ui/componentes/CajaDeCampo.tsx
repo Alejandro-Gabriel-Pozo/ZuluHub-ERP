@@ -15,6 +15,8 @@ export type PropsDeCajaDeCampo = Readonly<{
   ayuda?: string | undefined;
   /** El error ya resuelto. Se asocia al control por `aria-describedby` y se marca `aria-invalid`. */
   error?: string | undefined;
+  /** El campo queda marcado como inválido (`aria-invalid` y borde) SIN texto: para lo que ya dice el resto de la pantalla. Con `error`, el error manda. */
+  invalido?: boolean | undefined;
   /** Dibuja el control con los datos que tiene que llevar para quedar asociado a la etiqueta y al error. */
   control: (datos: DatosDelControl) => ReactNode;
 }>;
@@ -33,6 +35,7 @@ export function CajaDeCampo({
   obligatorio,
   ayuda,
   error,
+  invalido = false,
   control,
 }: PropsDeCajaDeCampo) {
   const id = useId();
@@ -59,7 +62,7 @@ export function CajaDeCampo({
       {control({
         id,
         "aria-describedby": descripcion === "" ? undefined : descripcion,
-        "aria-invalid": hayError ? true : undefined,
+        "aria-invalid": hayError || invalido ? true : undefined,
         "aria-required": obligatorio !== undefined ? true : undefined,
       })}
       {hayAyuda ? (
