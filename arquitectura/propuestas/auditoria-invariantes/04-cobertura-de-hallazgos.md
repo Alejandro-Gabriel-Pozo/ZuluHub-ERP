@@ -4,200 +4,141 @@ Documento de seguimiento. Cruza cada hallazgo de `01-hallazgos.md` (tabla consol
 
 ## Resumen
 
-| Estado              | Hallazgos |
-| ------------------- | --------- |
-| En main             | 5         |
-| Parcial             | 6         |
-| En un PR abierto    | 3         |
-| Solo brief (sin PR) | 7         |
-| Sin PR ni brief     | 63        |
-| **Total**           | **84**    |
+| Estado                    | Hallazgos |
+| ------------------------- | --------- |
+| En main                   | 5         |
+| Parcial                   | 6         |
+| En un PR abierto          | 3         |
+| Solo brief (sin PR)       | 7         |
+| Asignado, brief pendiente | 63        |
+| **Total**                 | **84**    |
 
-- **En main**: mergeado; ojo, las migraciones de VFCP-1 (0139) y H1 (0138) están en `main` pero **no aplicadas** a ninguna base.
+- **En main**: mergeado. Las migraciones de VFCP-1 (0139) y H1 (0138) están en `main` pero **no aplicadas** a ninguna base.
 - **Parcial**: una parte mergeada y otra sin cubrir (la nota dice cuál).
 - **Solo brief**: Diseño escribió el brief; nadie lo construyó todavía.
-- **Sin PR ni brief**: no hay trabajo asignado. Es la lista que el dueño pidió ver.
+- **Asignado, brief pendiente**: el hallazgo tiene un grupo (`AUD-…`) donde se va a cubrir; el brief de ese grupo todavía no está escrito. Ninguno queda sin dueño.
 
-## Tabla completa (ordenada por severidad)
+## Plan de briefs para los 63 hallazgos sin cobertura
 
-| ID                  | Severidad         | Módulo             | Estado              | PR o brief                                        | Nota                                                                                                                                      |
-| ------------------- | ----------------- | ------------------ | ------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| CAJ-4               | alta              | caja/informes      | En main             | #760 (GS-4)                                       | El gasto por rubro y sucursal ya lee ambos datos.                                                                                         |
-| COM-02 (=PAN-05)    | alta              | compras            | En un PR abierto    | #772 (borrador, apilado sobre #767)               | Tope de la diferencia con motivo.                                                                                                         |
-| COM-03              | alta              | compras/fiscal     | En un PR abierto    | #767 (borrador)                                   | Crédito fiscal de las notas. Las notas viejas quedan en cero y se listan.                                                                 |
-| COM-04 (=PAN-04)    | alta              | compras            | Parcial             | #756 (en main) + COM-04b (brief)                  | Libro IVA Compras mergeado. Falta la marca «notas sin crédito», el CUIT y los ceros (COM-04b).                                            |
-| COM-05 (=PAN-02)    | alta              | compras            | Parcial             | #755 (en main)                                    | Percepciones por tipo en factura y gasto. No verifiqué que cubra los tributos de las notas ni las columnas descripción/base/alícuota.     |
-| H1                  | alta              | identidad          | En main             | #764                                              | Mergeado. La migración 0138 está en main y NO aplicada.                                                                                   |
-| H2                  | alta              | identidad/empresas | En main             | #769                                              | Mergeado. Sin migración. Quedan hallazgos aparte (reenviar/revocar invitaciones ajenas, listar miembros sin filtro).                      |
-| H3                  | alta              | plataforma         | Solo brief (sin PR) | brief PR-H3 (workflow del dueño)                  | Esperan 2 respuestas del dueño y su «mergeá» (workflow nuevo).                                                                            |
-| VFCP-2              | alta              | ventas/fiscal      | Solo brief (sin PR) | brief PR-VFCP-2-y-3                               | Cruces en la base ticket↔comprobante. Falta lanzar (migración 0140).                                                                      |
-| VFCP-3              | alta              | ventas/caja        | Solo brief (sin PR) | brief PR-VFCP-2-y-3                               | Vínculo cobro↔cobranza en la base (migración 0141).                                                                                       |
-| VFCP-5 (=PAN-03)    | alta              | fiscal             | Sin PR ni brief     | —                                                 | Emisión manual fija en PRODUCTOS / IVA incluido.                                                                                          |
-| VFCP-9              | alta (media-alta) | ventas/caja        | En un PR abierto    | #775 (borrador)                                   | Anular un ticket cobrado devuelve el dinero en la misma operación. #777 es otra cosa (ver nota).                                          |
-| CAJ-1               | media             | caja               | Solo brief (sin PR) | brief PR-CAJ-5 (parcial) y PR-E1 (pausado)        | Ingreso de dinero sin ticket. CAJ-5 cubre solo el ingreso por origen (reintegro). Ojo: «PR-CAJ-1» (#778, caja sin negativo) es OTRA cosa. |
-| CAJ-2               | media             | caja               | Sin PR ni brief     | —                                                 | Salida a empleado. Hay un brief viejo PR-S2; no verifiqué si lo cubre.                                                                    |
-| CAJ-3               | media             | caja               | Sin PR ni brief     | —                                                 | Salida por otro medio / cuenta de cobro nula.                                                                                             |
-| CC-1                | media             | cuenta corriente   | Sin PR ni brief     | —                                                 | Límite de crédito y ficha suspendida solo en el servidor.                                                                                 |
-| CC-2                | media             | cuenta corriente   | Sin PR ni brief     | —                                                 | Cobros parciales, ajustes y saldo a favor del cliente (puede ser decisión del dueño).                                                     |
-| CIE-2               | media             | cierre             | Sin PR ni brief     | —                                                 | La venta a crédito del día no aparece en el cierre.                                                                                       |
-| COM-01 (=PAN-01)    | media             | compras            | Solo brief (sin PR) | brief PR-CI-P1 + DEC-CI-002 (pendiente del dueño) | Alícuotas 0 / 2,5 / 5 sin pantalla. Decisión del dueño sin responder.                                                                     |
-| COM-06              | media             | compras            | Parcial             | #753 (en main)                                    | El servidor del gasto ya exige la ventana del período. Falta la restricción en la base (período ≥ mes de la fecha).                       |
-| COM-07              | media             | compras            | Sin PR ni brief     | —                                                 | #773 y #780 cierran las lecturas, no los actos anularFactura y registrarFactura.                                                          |
-| COM-08              | media             | compras            | Sin PR ni brief     | —                                                 | Gasto exige CUIT: error de base sin traducir (sospecha).                                                                                  |
-| COM-09              | media             | compras            | Parcial             | #760 (en main)                                    | El informe por rubro × sucursal × mes ya existe. El punto «el ajuste no toca el libro» no está verificado.                                |
-| COM-13              | media             | compras            | Sin PR ni brief     | —                                                 | Rubro reactivable / código contable.                                                                                                      |
-| COM-14              | media             | compras            | Parcial             | #754 (en main)                                    | Cubierto: anticipos y retenciones. Falta: tolerancias y diferencias de conciliación.                                                      |
-| COM-TKT-1           | media-baja        | comandas/ventas    | Sin PR ni brief     | —                                                 | Impresora TICKET 58/80.                                                                                                                   |
-| H-BASE-02 (=COM-19) | media             | compras/base       | Sin PR ni brief     | —                                                 | Cabecera = suma de líneas solo en el servidor.                                                                                            |
-| H-BASE-03           | media             | stock/base         | Sin PR ni brief     | —                                                 | costo_de_articulo sin guardia en la base.                                                                                                 |
-| H-BASE-04           | media             | compras            | Sin PR ni brief     | —                                                 | Dos modelos de anulación en Compras (conocido).                                                                                           |
-| H-BASE-07           | media             | base/dominio       | Solo brief (sin PR) | brief PR-CI-P1 (parcial)                          | P1 cubre la flecha dominio→pantalla; la fuente única de los 52 CHECK sin array no tiene brief.                                            |
-| H4                  | media             | identidad          | Sin PR ni brief     | —                                                 | Persona apagada con rol propio archivado.                                                                                                 |
-| H5 (=PAN-12)        | media             | plataforma         | Parcial             | brief PR-H3 (suspender / reactivar)               | El brief H3 cubre suspender y reactivar empresa. Falta dar de baja y tenant/persona.                                                      |
-| H6                  | media             | registro           | Sin PR ni brief     | —                                                 | Funciones CON_PANTALLA sin uso real.                                                                                                      |
-| H7                  | media             | planes             | Sin PR ni brief     | —                                                 | Módulo desconocido en un plan tumba los permisos (sospecha).                                                                              |
-| PAN-07              | media             | compras            | Sin PR ni brief     | —                                                 | cerrarOrden de compra sin pantalla.                                                                                                       |
-| PAN-08              | media             | compras            | Sin PR ni brief     | —                                                 | Diferencias de conciliación sin pantalla.                                                                                                 |
-| PAN-09              | media             | compras            | En main             | #754                                              | Aplicar y deshacer anticipos, completar retenciones.                                                                                      |
-| PAN-10              | media             | compras            | Sin PR ni brief     | —                                                 | anularFactura (N3/N4) sin pantalla.                                                                                                       |
-| PAN-15              | media             | pantallas          | Sin PR ni brief     | —                                                 | Campos con dato pendiente: está como deuda con vencimiento, sin PR.                                                                       |
-| SAL-ANCLA-1         | media             | salón/ventas       | Sin PR ni brief     | —                                                 | Cuenta de mesa atada solo por el servidor.                                                                                                |
-| STK-CAL-1 (=PAN-11) | media             | stock              | Sin PR ni brief     | —                                                 | Calidad de lote sin entrada en pantalla.                                                                                                  |
-| STK-COSTO-1         | media             | stock              | Sin PR ni brief     | —                                                 | Costo promedio solo lo garantiza el servidor.                                                                                             |
-| VFCP-10             | media             | ventas/salón       | Sin PR ni brief     | —                                                 | Aislamiento por sucursal solo en el servidor. Ojo: el PR #777 se llama «VFCP-10» pero es «Devolver por otro medio»: otro tema.            |
-| VFCP-13             | media             | clientes           | Sin PR ni brief     | —                                                 | Anonimizar una parte sin pantalla.                                                                                                        |
-| VFCP-17             | media             | fiscal             | Sin PR ni brief     | —                                                 | Tributos en la factura emitida y Libro IVA Ventas.                                                                                        |
-| VFCP-19             | media             | ventas             | Sin PR ni brief     | —                                                 | Acoples ventas↔cuenta corriente y ventas↔stock solo en el servidor.                                                                       |
-| VFCP-4              | media             | fiscal             | Sin PR ni brief     | —                                                 | Nota de débito sin pantalla.                                                                                                              |
-| VFCP-6              | media             | fiscal             | Sin PR ni brief     | —                                                 | Letra ↔ condición de IVA.                                                                                                                 |
-| VFCP-7              | media-baja        | fiscal             | Sin PR ni brief     | —                                                 | IVA por alícuota (sospecha).                                                                                                              |
-| VFCP-8              | media             | fiscal             | Sin PR ni brief     | —                                                 | NC/ND sin tope. Es decisión del dueño (D-11/D-72).                                                                                        |
-| CAJ-5               | baja              | caja               | Sin PR ni brief     | —                                                 |                                                                                                                                           |
-| CAJ-6               | baja              | caja               | Sin PR ni brief     | —                                                 |                                                                                                                                           |
-| CAT-PUB-1           | baja              | catálogo           | Sin PR ni brief     | —                                                 |                                                                                                                                           |
-| CC-3                | baja              | cuenta corriente   | Sin PR ni brief     | —                                                 |                                                                                                                                           |
-| CC-4                | baja              | cuenta corriente   | Sin PR ni brief     | —                                                 |                                                                                                                                           |
-| CIE-1               | baja              | cierre             | Sin PR ni brief     | —                                                 | Cerrar jornada con sesiones abiertas. No confundir con el cierre de caja con venta armada (decisión nueva del dueño).                     |
-| COM-10              | baja              | compras            | Sin PR ni brief     | —                                                 |                                                                                                                                           |
-| COM-11              | baja              | compras            | Sin PR ni brief     | —                                                 |                                                                                                                                           |
-| COM-12              | baja              | compras/libro      | Sin PR ni brief     | —                                                 |                                                                                                                                           |
-| COM-15              | baja              | compras            | Sin PR ni brief     | —                                                 |                                                                                                                                           |
-| COM-16              | baja              | compras            | Sin PR ni brief     | —                                                 |                                                                                                                                           |
-| COM-17              | baja              | compras            | Sin PR ni brief     | —                                                 |                                                                                                                                           |
-| COM-18 (=H-BASE-01) | baja              | base               | Solo brief (sin PR) | brief PR-CI-P3                                    | NOT VALID sin VALIDATE ni vencimiento.                                                                                                    |
-| H-BASE-05           | baja              | compras/base       | Sin PR ni brief     | —                                                 |                                                                                                                                           |
-| H-BASE-06           | baja              | captación/carta    | Sin PR ni brief     | —                                                 |                                                                                                                                           |
-| H-BASE-08           | baja              | base               | Sin PR ni brief     | —                                                 |                                                                                                                                           |
-| H-BASE-09           | baja              | base               | Sin PR ni brief     | —                                                 |                                                                                                                                           |
-| H8                  | baja              | identidad          | Sin PR ni brief     | —                                                 |                                                                                                                                           |
-| PAN-06              | baja              | compras            | Sin PR ni brief     | —                                                 |                                                                                                                                           |
-| PAN-13              | baja              | compras            | Sin PR ni brief     | —                                                 |                                                                                                                                           |
-| PAN-16              | baja              | compras/fiscal     | Sin PR ni brief     | —                                                 |                                                                                                                                           |
-| PRO-COSTO-1         | baja              | producción         | Sin PR ni brief     | —                                                 |                                                                                                                                           |
-| SAL-1               | baja              | saldos             | Sin PR ni brief     | —                                                 |                                                                                                                                           |
-| SAL-2               | baja              | saldos/cc          | Sin PR ni brief     | —                                                 |                                                                                                                                           |
-| SAL-3               | baja              | saldos             | Sin PR ni brief     | —                                                 |                                                                                                                                           |
-| STK-ARB-1           | baja              | stock              | Sin PR ni brief     | —                                                 |                                                                                                                                           |
-| STK-NEG-1           | baja              | stock              | Sin PR ni brief     | —                                                 | #779 (STK-1) cubre la venta; ajustes y anulaciones siguen sin el control.                                                                 |
-| VFCP-11             | baja              | ventas             | Sin PR ni brief     | —                                                 |                                                                                                                                           |
-| VFCP-12             | baja              | ventas/clientes    | Sin PR ni brief     | —                                                 |                                                                                                                                           |
-| VFCP-14             | baja              | fiscal             | Sin PR ni brief     | —                                                 |                                                                                                                                           |
-| VFCP-15             | baja              | fiscal             | Sin PR ni brief     | —                                                 |                                                                                                                                           |
-| VFCP-16             | baja              | portal             | Sin PR ni brief     | —                                                 |                                                                                                                                           |
-| VFCP-18             | baja              | fiscal             | Sin PR ni brief     | —                                                 |                                                                                                                                           |
-| VFCP-1              | crítica           | fiscal             | En main             | #761                                              | Mergeado. La migración 0139 está en main y NO aplicada.                                                                                   |
+Orden pedido por el dueño: primero aislamiento, permisos y dinero. Cada grupo es un brief y un PR (o más si el brief lo parte).
 
-## Lo que no tiene PR ni brief, por severidad
+| Orden | Grupo                                                                                                                             | Tema        | Hallazgos                                                          | Qué hay que decidir con el dueño                                               |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| 1     | **AUD-AISL-1** Alcance de sucursal en los actos de Compras, Ventas y Salón                                                        | Aislamiento | COM-07, VFCP-10, SAL-ANCLA-1                                       | Qué ve y qué puede tocar quien tiene alcance parcial (permisos).               |
+| 2     | **AUD-AISL-2** Cerraduras de la base: lectura pública, tablas internas, GRANT y quién registró                                    | Aislamiento | CAT-PUB-1, H-BASE-09, COM-16, COM-17, H-BASE-08                    | Ninguna de negocio; migraciones que solo agregan.                              |
+| 3     | **AUD-PERM-1** Identidad y permisos: rol archivado, módulo desconocido, invitación, autorización en las funciones internas        | Permisos    | H4, H7, H8, SAL-2, H6                                              | H4: qué pasa con una persona con rol propio archivado (permisos).              |
+| 4     | **AUD-CAJA-1** Caja: salida a empleado, salida por otro medio, sucursal imputada y fondo inicial                                  | Dinero      | CAJ-2, CAJ-3, CAJ-5, CAJ-6                                         | Quién puede y con qué medios (dinero y permisos).                              |
+| 5     | **AUD-CAJA-2** Cierre del día: venta a crédito visible, sesiones abiertas y jornada cerrada                                       | Dinero      | CIE-1, CIE-2, VFCP-11                                              | Texto nuevo con maqueta.                                                       |
+| 6     | **AUD-CC-1** Cuenta corriente y libro de saldos: límite de crédito, parciales, ajustes, fechas y acoples                          | Dinero      | CC-1, CC-2, CC-3, CC-4, SAL-1, SAL-3, VFCP-19                      | CC-2: si el cliente puede pagar parcial y tener saldo a favor (dinero).        |
+| 7     | **AUD-FISC-1** Fiscal de ventas: nota de débito, tope de NC/ND, letra del comprobante e IVA por alícuota                          | Dinero      | VFCP-4, VFCP-6, VFCP-7, VFCP-8                                     | VFCP-8: tope de NC/ND contra lo facturado (decisiones D-11 y D-72 pendientes). |
+| 8     | **AUD-FISC-2** Fiscal de ventas: servicios, IVA discriminado, descuento, tributos y datos del receptor                            | Dinero      | VFCP-5, VFCP-17, VFCP-14, VFCP-15, VFCP-18, PAN-16                 | VFCP-5 y VFCP-17: qué se emite (fiscal; contador).                             |
+| 9     | **AUD-STK-1** Stock y costos: costo promedio, existencia negativa en ajustes, costo cero, profundidad de recetas                  | Dinero      | STK-COSTO-1, H-BASE-03, STK-NEG-1, PRO-COSTO-1, STK-ARB-1          | STK-NEG-1: decisión documentada; confirmar si se mantiene.                     |
+| 10    | **AUD-COM-1** Compras: integridad en la base (cabecera = suma de líneas, anulación, tolerancias, fechas, límites, CUIT del gasto) | Dinero      | H-BASE-02, H-BASE-04, H-BASE-05, COM-08, COM-11, COM-12            | Ninguna de negocio; migraciones que solo agregan.                              |
+| 11    | **AUD-PAN-1** Pantallas que faltan en Compras: orden de compra, diferencias, anular factura, rubros, tipos de comprobante         | Pantallas   | PAN-07, PAN-08, PAN-10, COM-10, COM-13, COM-15, PAN-06, PAN-13     | Textos nuevos con maqueta.                                                     |
+| 12    | **AUD-PAN-2** Otras pantallas y datos: calidad de lote, impresora de ticket, anonimizar, campos pendientes                        | Pantallas   | STK-CAL-1, COM-TKT-1, VFCP-12, VFCP-16, H-BASE-06, VFCP-13, PAN-15 | Textos nuevos con maqueta.                                                     |
 
-### Crítica (0)
+## Tabla completa (aislamiento, permisos y dinero primero; después por severidad)
 
-Ninguna.
-
-### Alta (1)
-
-- **VFCP-5 (=PAN-03)** (fiscal): Emisión manual: SERVICIOS, IVA discriminado, descuento
-
-### Media (30)
-
-- **CAJ-2** (caja): Salida a empleado
-- **CAJ-3** (caja): Salida por otro medio; cuenta de cobro nula
-- **CC-1** (cuenta corriente): Límite de crédito, ficha suspendida, rol cliente
-- **CC-2** (cuenta corriente): Cobros parciales, ajustes, saldo a favor
-- **CIE-2** (cierre): Venta a crédito del día en la pantalla del cierre
-- **COM-07** (compras): Alcance de sucursal en `anularFactura` y `registrarFactura`
-- **COM-08** (compras): Gasto exige CUIT
-- **COM-13** (compras): Rubro reactivable; código contable
-- **COM-TKT-1** (comandas/ventas): Impresora TICKET 58/80 y documento TICKET
-- **H-BASE-02 (=COM-19)** (compras/base): Cabecera = suma de líneas, importes por alícuota y tributos
-- **H-BASE-03** (stock/base): `costo_de_articulo` solo por disparador
-- **H-BASE-04** (compras): Anulación con registro espejo en todas las tablas
-- **H4** (identidad): Persona apagada con rol propio archivado reactivable
-- **H6** (registro): Funciones `CON_PANTALLA` con ruta sin uso en `apps/` (9 de plataforma)
-- **H7** (planes): Módulo desconocido en plan tumba permisos del tenant
-- **PAN-07** (compras): `cerrarOrden` es la única vía a CERRADA
-- **PAN-08** (compras): Diferencias de conciliación
-- **PAN-10** (compras): `anularFactura` sin pantalla
-- **PAN-15** (pantallas): Campos con `dato="pendiente"` fuera del registro
-- **SAL-ANCLA-1** (salón/ventas): Cuenta de mesa atada a mesa existente, activa, misma sucursal
-- **STK-CAL-1 (=PAN-11)** (stock): Modo LOTE y 4 estados de calidad
-- **STK-COSTO-1** (stock): Costo promedio y congelado por renglón
-- **VFCP-10** (ventas/salón): Aislamiento por sucursal
-- **VFCP-13** (clientes): Anonimizar parte: sin pantalla; impedimentos solo servidor
-- **VFCP-17** (fiscal): Tributos en factura emitida; Libro IVA Ventas
-- **VFCP-19** (ventas): Acople ventas↔cuenta corriente y ventas↔stock
-- **VFCP-4** (fiscal): Nota de débito emitible
-- **VFCP-6** (fiscal): Letra ↔ condición de IVA de emisor y receptor
-- **VFCP-7** (fiscal): IVA por alícuota = neto por tasa
-- **VFCP-8** (fiscal): NC/ND ≤ lo facturado
-
-### Baja (32)
-
-- **CAJ-5** (caja): Alcance y «activa» de sucursal imputada
-- **CAJ-6** (caja): Fondo inicial por sesión
-- **CAT-PUB-1** (catálogo): RLS pública más laxa que el lector
-- **CC-3** (cuenta corriente): Fecha de negocio: libro por empresa vs sucursal
-- **CC-4** (cuenta corriente): «Hoy» fijo en Argentina vs `empresa.zona_horaria`
-- **CIE-1** (cierre): Cerrar jornada con sesiones abiertas o sin foto de caja
-- **COM-10** (compras): Ficha del proveedor y letra de NC exigidas
-- **COM-11** (compras): Fecha de pago ≥ fecha del comprobante; vínculo pago-caja
-- **COM-12** (compras/libro): Límites 999.999.999,99 vs 10^16
-- **COM-15** (compras): Gasto pagado muestra «A pagar»
-- **COM-16** (compras): `retencion_de_pago.archivo_id` sin GRANT
-- **COM-17** (compras): RLS de INSERT no ata `registrado_por`
-- **H-BASE-05** (compras/base): 8 columnas `numeric` de tolerancias sin CHECK
-- **H-BASE-06** (captación/carta): `solicitud_de_alta` sin adaptador; `CUADRICULA` sin entrada
-- **H-BASE-08** (base): El ejecutor no rechaza número de migración menor al último
-- **H-BASE-09** (base): `contexto_clave` sin FORCE
-- **H8** (identidad): Aceptar invitación revalida sucursal activa
-- **PAN-06** (compras): `condicionIva` del proveedor
-- **PAN-13** (compras): Tipos de comprobante del proveedor: 9 (A/B/C)
-- **PAN-16** (compras/fiscal): 9999 de cantidad en tres capas; `inicio_actividades`
-- **PRO-COSTO-1** (producción): `orden_costo_ck >= 0`
-- **SAL-1** (saldos): `registrarAsientoEnTx` éxito silencioso con huella distinta
-- **SAL-2** (saldos/cc): `*EnTx` no autorizan por sí mismas
-- **SAL-3** (saldos): `vence_el`, Σ por centro, anonimización
-- **STK-ARB-1** (stock): Profundidad de recetas hacia arriba
-- **STK-NEG-1** (stock): Existencia negativa en ajustes/anulaciones
-- **VFCP-11** (ventas): Jornada cerrada solo servidor
-- **VFCP-12** (ventas/clientes): Valores permitidos que nada escribe
-- **VFCP-14** (fiscal): Límite del documento del receptor
-- **VFCP-15** (fiscal): Comprobante a datos fiscales no vigentes
-- **VFCP-16** (portal): Orden de tarjetas único / zonas sin solape
-- **VFCP-18** (fiscal): Umbral de identificación del consumidor final
+| ID                  | Severidad         | Módulo             | Estado                    | PR, brief o grupo                                 | Nota                                                                                                                                      |
+| ------------------- | ----------------- | ------------------ | ------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| COM-07              | media             | compras            | Asignado, brief pendiente | AUD-AISL-1                                        | #773 y #780 cierran las lecturas, no los actos anularFactura y registrarFactura.                                                          |
+| SAL-ANCLA-1         | media             | salón/ventas       | Asignado, brief pendiente | AUD-AISL-1                                        | Cuenta de mesa atada solo por el servidor.                                                                                                |
+| VFCP-10             | media             | ventas/salón       | Asignado, brief pendiente | AUD-AISL-1                                        | Aislamiento por sucursal solo en el servidor. Ojo: el PR #777 se llama «VFCP-10» pero es «Devolver por otro medio»: otro tema.            |
+| CAT-PUB-1           | baja              | catálogo           | Asignado, brief pendiente | AUD-AISL-2                                        | RLS pública más laxa que el lector                                                                                                        |
+| COM-16              | baja              | compras            | Asignado, brief pendiente | AUD-AISL-2                                        | `retencion_de_pago.archivo_id` sin GRANT                                                                                                  |
+| COM-17              | baja              | compras            | Asignado, brief pendiente | AUD-AISL-2                                        | RLS de INSERT no ata `registrado_por`                                                                                                     |
+| H-BASE-08           | baja              | base               | Asignado, brief pendiente | AUD-AISL-2                                        | El ejecutor no rechaza número de migración menor al último                                                                                |
+| H-BASE-09           | baja              | base               | Asignado, brief pendiente | AUD-AISL-2                                        | `contexto_clave` sin FORCE                                                                                                                |
+| H4                  | media             | identidad          | Asignado, brief pendiente | AUD-PERM-1                                        | Persona apagada con rol propio archivado.                                                                                                 |
+| H6                  | media             | registro           | Asignado, brief pendiente | AUD-PERM-1                                        | Funciones CON_PANTALLA sin uso real.                                                                                                      |
+| H7                  | media             | planes             | Asignado, brief pendiente | AUD-PERM-1                                        | Módulo desconocido en un plan tumba los permisos (sospecha).                                                                              |
+| H8                  | baja              | identidad          | Asignado, brief pendiente | AUD-PERM-1                                        | Aceptar invitación revalida sucursal activa                                                                                               |
+| SAL-2               | baja              | saldos/cc          | Asignado, brief pendiente | AUD-PERM-1                                        | `*EnTx` no autorizan por sí mismas                                                                                                        |
+| CAJ-2               | media             | caja               | Asignado, brief pendiente | AUD-CAJA-1                                        | Salida a empleado. Hay un brief viejo PR-S2; no verifiqué si lo cubre.                                                                    |
+| CAJ-3               | media             | caja               | Asignado, brief pendiente | AUD-CAJA-1                                        | Salida por otro medio / cuenta de cobro nula.                                                                                             |
+| CAJ-5               | baja              | caja               | Asignado, brief pendiente | AUD-CAJA-1                                        | Alcance y «activa» de sucursal imputada                                                                                                   |
+| CAJ-6               | baja              | caja               | Asignado, brief pendiente | AUD-CAJA-1                                        | Fondo inicial por sesión                                                                                                                  |
+| CIE-2               | media             | cierre             | Asignado, brief pendiente | AUD-CAJA-2                                        | La venta a crédito del día no aparece en el cierre.                                                                                       |
+| CIE-1               | baja              | cierre             | Asignado, brief pendiente | AUD-CAJA-2                                        | Cerrar jornada con sesiones abiertas. No confundir con el cierre de caja con venta armada (decisión nueva del dueño).                     |
+| VFCP-11             | baja              | ventas             | Asignado, brief pendiente | AUD-CAJA-2                                        | Jornada cerrada solo servidor                                                                                                             |
+| CC-1                | media             | cuenta corriente   | Asignado, brief pendiente | AUD-CC-1                                          | Límite de crédito y ficha suspendida solo en el servidor.                                                                                 |
+| CC-2                | media             | cuenta corriente   | Asignado, brief pendiente | AUD-CC-1                                          | Cobros parciales, ajustes y saldo a favor del cliente (puede ser decisión del dueño).                                                     |
+| VFCP-19             | media             | ventas             | Asignado, brief pendiente | AUD-CC-1                                          | Acoples ventas↔cuenta corriente y ventas↔stock solo en el servidor.                                                                       |
+| CC-3                | baja              | cuenta corriente   | Asignado, brief pendiente | AUD-CC-1                                          | Fecha de negocio: libro por empresa vs sucursal                                                                                           |
+| CC-4                | baja              | cuenta corriente   | Asignado, brief pendiente | AUD-CC-1                                          | «Hoy» fijo en Argentina vs `empresa.zona_horaria`                                                                                         |
+| SAL-1               | baja              | saldos             | Asignado, brief pendiente | AUD-CC-1                                          | `registrarAsientoEnTx` éxito silencioso con huella distinta                                                                               |
+| SAL-3               | baja              | saldos             | Asignado, brief pendiente | AUD-CC-1                                          | `vence_el`, Σ por centro, anonimización                                                                                                   |
+| VFCP-4              | media             | fiscal             | Asignado, brief pendiente | AUD-FISC-1                                        | Nota de débito sin pantalla.                                                                                                              |
+| VFCP-6              | media             | fiscal             | Asignado, brief pendiente | AUD-FISC-1                                        | Letra ↔ condición de IVA.                                                                                                                 |
+| VFCP-7              | media-baja        | fiscal             | Asignado, brief pendiente | AUD-FISC-1                                        | IVA por alícuota (sospecha).                                                                                                              |
+| VFCP-8              | media             | fiscal             | Asignado, brief pendiente | AUD-FISC-1                                        | NC/ND sin tope. Es decisión del dueño (D-11/D-72).                                                                                        |
+| VFCP-5 (=PAN-03)    | alta              | fiscal             | Asignado, brief pendiente | AUD-FISC-2                                        | Emisión manual fija en PRODUCTOS / IVA incluido.                                                                                          |
+| VFCP-17             | media             | fiscal             | Asignado, brief pendiente | AUD-FISC-2                                        | Tributos en la factura emitida y Libro IVA Ventas.                                                                                        |
+| PAN-16              | baja              | compras/fiscal     | Asignado, brief pendiente | AUD-FISC-2                                        | 9999 de cantidad en tres capas; `inicio_actividades`                                                                                      |
+| VFCP-14             | baja              | fiscal             | Asignado, brief pendiente | AUD-FISC-2                                        | Límite del documento del receptor                                                                                                         |
+| VFCP-15             | baja              | fiscal             | Asignado, brief pendiente | AUD-FISC-2                                        | Comprobante a datos fiscales no vigentes                                                                                                  |
+| VFCP-18             | baja              | fiscal             | Asignado, brief pendiente | AUD-FISC-2                                        | Umbral de identificación del consumidor final                                                                                             |
+| H-BASE-03           | media             | stock/base         | Asignado, brief pendiente | AUD-STK-1                                         | costo_de_articulo sin guardia en la base.                                                                                                 |
+| STK-COSTO-1         | media             | stock              | Asignado, brief pendiente | AUD-STK-1                                         | Costo promedio solo lo garantiza el servidor.                                                                                             |
+| PRO-COSTO-1         | baja              | producción         | Asignado, brief pendiente | AUD-STK-1                                         | `orden_costo_ck >= 0`                                                                                                                     |
+| STK-ARB-1           | baja              | stock              | Asignado, brief pendiente | AUD-STK-1                                         | Profundidad de recetas hacia arriba                                                                                                       |
+| STK-NEG-1           | baja              | stock              | Asignado, brief pendiente | AUD-STK-1                                         | #779 (STK-1) cubre la venta; ajustes y anulaciones siguen sin el control.                                                                 |
+| COM-08              | media             | compras            | Asignado, brief pendiente | AUD-COM-1                                         | Gasto exige CUIT: error de base sin traducir (sospecha).                                                                                  |
+| H-BASE-02 (=COM-19) | media             | compras/base       | Asignado, brief pendiente | AUD-COM-1                                         | Cabecera = suma de líneas solo en el servidor.                                                                                            |
+| H-BASE-04           | media             | compras            | Asignado, brief pendiente | AUD-COM-1                                         | Dos modelos de anulación en Compras (conocido).                                                                                           |
+| COM-11              | baja              | compras            | Asignado, brief pendiente | AUD-COM-1                                         | Fecha de pago ≥ fecha del comprobante; vínculo pago-caja                                                                                  |
+| COM-12              | baja              | compras/libro      | Asignado, brief pendiente | AUD-COM-1                                         | Límites 999.999.999,99 vs 10^16                                                                                                           |
+| H-BASE-05           | baja              | compras/base       | Asignado, brief pendiente | AUD-COM-1                                         | 8 columnas `numeric` de tolerancias sin CHECK                                                                                             |
+| VFCP-1              | crítica           | fiscal             | En main                   | #761                                              | Mergeado. La migración 0139 está en main y NO aplicada.                                                                                   |
+| CAJ-4               | alta              | caja/informes      | En main                   | #760 (GS-4)                                       | El gasto por rubro y sucursal ya lee ambos datos.                                                                                         |
+| COM-02 (=PAN-05)    | alta              | compras            | En un PR abierto          | #772 (borrador, apilado sobre #767)               | Tope de la diferencia con motivo.                                                                                                         |
+| COM-03              | alta              | compras/fiscal     | En un PR abierto          | #767 (borrador)                                   | Crédito fiscal de las notas. Las notas viejas quedan en cero y se listan.                                                                 |
+| COM-04 (=PAN-04)    | alta              | compras            | Parcial                   | #756 (en main) + COM-04b (brief)                  | Libro IVA Compras mergeado. Falta la marca «notas sin crédito», el CUIT y los ceros (COM-04b).                                            |
+| COM-05 (=PAN-02)    | alta              | compras            | Parcial                   | #755 (en main)                                    | Percepciones por tipo en factura y gasto. No verifiqué que cubra los tributos de las notas ni las columnas descripción/base/alícuota.     |
+| H1                  | alta              | identidad          | En main                   | #764                                              | Mergeado. La migración 0138 está en main y NO aplicada.                                                                                   |
+| H2                  | alta              | identidad/empresas | En main                   | #769                                              | Mergeado. Sin migración. Quedan hallazgos aparte (reenviar/revocar invitaciones ajenas, listar miembros sin filtro).                      |
+| H3                  | alta              | plataforma         | Solo brief (sin PR)       | brief PR-H3 (workflow del dueño)                  | Esperan 2 respuestas del dueño y su «mergeá» (workflow nuevo).                                                                            |
+| VFCP-2              | alta              | ventas/fiscal      | Solo brief (sin PR)       | brief PR-VFCP-2-y-3                               | Cruces en la base ticket↔comprobante. Falta lanzar (migración 0140).                                                                      |
+| VFCP-3              | alta              | ventas/caja        | Solo brief (sin PR)       | brief PR-VFCP-2-y-3                               | Vínculo cobro↔cobranza en la base (migración 0141).                                                                                       |
+| VFCP-9              | alta (media-alta) | ventas/caja        | En un PR abierto          | #775 (borrador)                                   | Anular un ticket cobrado devuelve el dinero en la misma operación. #777 es otra cosa (ver nota).                                          |
+| CAJ-1               | media             | caja               | Solo brief (sin PR)       | brief PR-CAJ-5 (parcial) y PR-E1 (pausado)        | Ingreso de dinero sin ticket. CAJ-5 cubre solo el ingreso por origen (reintegro). Ojo: «PR-CAJ-1» (#778, caja sin negativo) es OTRA cosa. |
+| COM-01 (=PAN-01)    | media             | compras            | Solo brief (sin PR)       | brief PR-CI-P1 + DEC-CI-002 (pendiente del dueño) | Alícuotas 0 / 2,5 / 5 sin pantalla. Decisión del dueño sin responder.                                                                     |
+| COM-06              | media             | compras            | Parcial                   | #753 (en main)                                    | El servidor del gasto ya exige la ventana del período. Falta la restricción en la base (período ≥ mes de la fecha).                       |
+| COM-09              | media             | compras            | Parcial                   | #760 (en main)                                    | El informe por rubro × sucursal × mes ya existe. El punto «el ajuste no toca el libro» no está verificado.                                |
+| COM-14              | media             | compras            | Parcial                   | #754 (en main)                                    | Cubierto: anticipos y retenciones. Falta: tolerancias y diferencias de conciliación.                                                      |
+| H-BASE-07           | media             | base/dominio       | Solo brief (sin PR)       | brief PR-CI-P1 (parcial)                          | P1 cubre la flecha dominio→pantalla; la fuente única de los 52 CHECK sin array no tiene brief.                                            |
+| H5 (=PAN-12)        | media             | plataforma         | Parcial                   | brief PR-H3 (suspender / reactivar)               | El brief H3 cubre suspender y reactivar empresa. Falta dar de baja y tenant/persona.                                                      |
+| PAN-09              | media             | compras            | En main                   | #754                                              | Aplicar y deshacer anticipos, completar retenciones.                                                                                      |
+| COM-18 (=H-BASE-01) | baja              | base               | Solo brief (sin PR)       | brief PR-CI-P3                                    | NOT VALID sin VALIDATE ni vencimiento.                                                                                                    |
+| COM-13              | media             | compras            | Asignado, brief pendiente | AUD-PAN-1                                         | Rubro reactivable / código contable.                                                                                                      |
+| PAN-07              | media             | compras            | Asignado, brief pendiente | AUD-PAN-1                                         | cerrarOrden de compra sin pantalla.                                                                                                       |
+| PAN-08              | media             | compras            | Asignado, brief pendiente | AUD-PAN-1                                         | Diferencias de conciliación sin pantalla.                                                                                                 |
+| PAN-10              | media             | compras            | Asignado, brief pendiente | AUD-PAN-1                                         | anularFactura (N3/N4) sin pantalla.                                                                                                       |
+| COM-TKT-1           | media-baja        | comandas/ventas    | Asignado, brief pendiente | AUD-PAN-2                                         | Impresora TICKET 58/80.                                                                                                                   |
+| PAN-15              | media             | pantallas          | Asignado, brief pendiente | AUD-PAN-2                                         | Campos con dato pendiente: está como deuda con vencimiento, sin PR.                                                                       |
+| STK-CAL-1 (=PAN-11) | media             | stock              | Asignado, brief pendiente | AUD-PAN-2                                         | Calidad de lote sin entrada en pantalla.                                                                                                  |
+| VFCP-13             | media             | clientes           | Asignado, brief pendiente | AUD-PAN-2                                         | Anonimizar una parte sin pantalla.                                                                                                        |
+| COM-10              | baja              | compras            | Asignado, brief pendiente | AUD-PAN-1                                         | Ficha del proveedor y letra de NC exigidas                                                                                                |
+| COM-15              | baja              | compras            | Asignado, brief pendiente | AUD-PAN-1                                         | Gasto pagado muestra «A pagar»                                                                                                            |
+| PAN-06              | baja              | compras            | Asignado, brief pendiente | AUD-PAN-1                                         | `condicionIva` del proveedor                                                                                                              |
+| PAN-13              | baja              | compras            | Asignado, brief pendiente | AUD-PAN-1                                         | Tipos de comprobante del proveedor: 9 (A/B/C)                                                                                             |
+| H-BASE-06           | baja              | captación/carta    | Asignado, brief pendiente | AUD-PAN-2                                         | `solicitud_de_alta` sin adaptador; `CUADRICULA` sin entrada                                                                               |
+| VFCP-12             | baja              | ventas/clientes    | Asignado, brief pendiente | AUD-PAN-2                                         | Valores permitidos que nada escribe                                                                                                       |
+| VFCP-16             | baja              | portal             | Asignado, brief pendiente | AUD-PAN-2                                         | Orden de tarjetas único / zonas sin solape                                                                                                |
 
 ## Primitivas y automatización en CI (anexos 02 y 03)
 
 Estos no están en la tabla de 84: son recomendaciones de `02-primitivas.md` y `03-automatizar-en-ci.md`.
 
-| Recomendación                                                                                                                                                                                     | Estado          | Dónde                                                       |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- | ----------------------------------------------------------- |
-| P3 · restricciones `NOT VALID` con plan y vencimiento                                                                                                                                             | Solo brief      | `briefs/ci/PR-CI-P3-…`                                      |
-| P1 · capacidad del dominio contra lo que ofrece la pantalla (alícuotas y tributos primero)                                                                                                        | Solo brief      | `briefs/ci/PR-CI-P1-…`                                      |
-| P5 · regla de PR al agregar enumerado, columna o constraint                                                                                                                                       | Sin PR ni brief | se apoya en P1 y P3                                         |
-| P2 · registro de invariantes de datos (consultas) en integración y nocturna                                                                                                                       | Sin PR ni brief | el informe lo recomienda con al menos 10 invariantes listas |
-| P4 · «solo pantalla»: validación del frontend con su par en servidor o base                                                                                                                       | Sin PR ni brief | el informe lo deja para después de P1                       |
-| Registro único de valores transversales (UUID en 35 archivos, 100 % en 10 lugares, alícuotas, medios de pago, tipos de tributo) y alarma de «candidata a primitiva» con presupuesto que solo baja | Sin PR ni brief | `02-primitivas.md`, sección (e)                             |
-| El criterio de extracción de una primitiva vive solo en prosa y `contratos.json` está vacío                                                                                                       | Sin PR ni brief | `02-primitivas.md`, resumen 1 y 2                           |
+| Recomendación                                                                                                                                                                                     | Estado     | Dónde                                                       |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ----------------------------------------------------------- |
+| P3 · restricciones `NOT VALID` con plan y vencimiento                                                                                                                                             | Solo brief | `briefs/ci/PR-CI-P3-…`                                      |
+| P1 · capacidad del dominio contra lo que ofrece la pantalla (alícuotas y tributos primero)                                                                                                        | Solo brief | `briefs/ci/PR-CI-P1-…`                                      |
+| P5 · regla de PR al agregar enumerado, columna o constraint                                                                                                                                       | Sin brief  | se apoya en P1 y P3                                         |
+| P2 · registro de invariantes de datos (consultas) en integración y nocturna                                                                                                                       | Sin brief  | el informe lo recomienda con al menos 10 invariantes listas |
+| P4 · «solo pantalla»: validación del frontend con su par en servidor o base                                                                                                                       | Sin brief  | el informe lo deja para después de P1                       |
+| Registro único de valores transversales (UUID en 35 archivos, 100 % en 10 lugares, alícuotas, medios de pago, tipos de tributo) y alarma de «candidata a primitiva» con presupuesto que solo baja | Sin brief  | `02-primitivas.md`, sección (e)                             |
+| El criterio de extracción de una primitiva vive solo en prosa y `contratos.json` está vacío                                                                                                       | Sin brief  | `02-primitivas.md`, resumen 1 y 2                           |
 
 ## Preguntas de la auditoría
 
@@ -207,5 +148,6 @@ Las 5 preguntas al dueño se respondieron el 05/12/2026 y sus decisiones están 
 
 - Cruce por el cuerpo de los PR #753 a #780 (la auditoría se hizo sobre `main` en #752) y por los briefs de la rama `diseno/compras-gastos-y-servicios` del repositorio de documentos.
 - Un hallazgo puede haber quedado cubierto de rebote por un PR que no lo nombra: no lo detecto leyendo títulos. Si lo encontrás, se corrige la fila.
+- Los grupos `AUD-…` son una propuesta de agrupación mía; cada brief puede partirlos o moverlos. Ningún hallazgo se cierra por estar en un grupo: se cierra cuando su PR está en `main`.
 - Los nombres de los PR y los de los hallazgos chocan en dos casos: «PR-CAJ-1» (#778, la caja no queda en negativo) no es el hallazgo CAJ-1 (ingreso de dinero sin ticket), y «VFCP-10» (#777, devolver por otro medio) no es el hallazgo VFCP-10 (aislamiento por sucursal).
 - Los hallazgos de Usuario 0 (por ejemplo la fuga de la ficha del proveedor, #773 y #780) no son de esta auditoría y no figuran en la tabla.
