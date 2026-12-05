@@ -43,7 +43,14 @@ const factura = (
   id: ComprobanteParaVigencia["id"],
   estado: ComprobanteParaVigencia["estado"],
   total = "100.00",
-): ComprobanteParaVigencia => ({ id, tipo: "FACTURA_B", estado, total: importe(total) });
+): ComprobanteParaVigencia => ({
+  id,
+  tipo: "FACTURA_B",
+  estado,
+  total: importe(total),
+  ambiente: "PRODUCCION",
+  ambienteDelPuntoDeVenta: "PRODUCCION",
+});
 const nota = (estado: NotaParaAcreditar["estado"]): NotaParaAcreditar => ({
   tipo: "NOTA_CREDITO_B",
   estado,
