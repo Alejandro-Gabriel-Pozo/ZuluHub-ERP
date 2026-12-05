@@ -140,6 +140,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0135_salida_de_dinero_con_gasto.sql",
         "0137_condicion_de_iva_del_comprobante.sql",
         "0139_ambiente_no_vuelve_con_comprobantes.sql",
+        "0142_motivo_de_diferencia_de_total.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
       expect(segunda).toEqual({
@@ -261,6 +262,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0135_salida_de_dinero_con_gasto.sql",
           "0137_condicion_de_iva_del_comprobante.sql",
           "0139_ambiente_no_vuelve_con_comprobantes.sql",
+          "0142_motivo_de_diferencia_de_total.sql",
         ],
       });
     } finally {
@@ -488,6 +490,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0135_salida_de_dinero_con_gasto.sql",
         "0137_condicion_de_iva_del_comprobante.sql",
         "0139_ambiente_no_vuelve_con_comprobantes.sql",
+        "0142_motivo_de_diferencia_de_total.sql",
       ]);
     } finally {
       await aparte.destruir();

@@ -2,7 +2,7 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { sucursalId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { crearDirectorioDePartes } from "../../clientes/publico";
-import { auditoriaDelControl } from "./condicion-del-credito";
+import { auditoriaDeLosControles } from "./tope-de-la-diferencia";
 import { camposDeHuellaDeFactura, leerFactura } from "../dominio/factura";
 import { decidirPorHuella, huellaDeComando } from "../dominio/huella";
 import { esUuid } from "../dominio/identificadores";
@@ -198,7 +198,7 @@ export function armarCambiarElComprobanteDeLaCompra(dependencias: DependenciasDe
               estado: "ANULADO",
               motivo: motivo.valor,
               reemplazadaPor: comprobanteId,
-              ...auditoriaDelControl(preparada.valor.credito),
+              ...auditoriaDeLosControles(preparada.valor),
               compra: recepcion.id,
               fechaDeLaOriginal: original.fechaDelComprobante,
               fechaDeLaNueva: factura.fecha,

@@ -9,6 +9,7 @@ import {
 import { esFechaCivil } from "./factura";
 import { huellaDeComando } from "./huella";
 import { leerMotivoDeCondicion } from "./condicion-del-periodo";
+import { leerMotivoDeLaDiferencia } from "./diferencia-del-total";
 import { leerPeriodo } from "./periodo";
 
 /**
@@ -36,6 +37,8 @@ export type NotaPedida = Readonly<{
   periodo?: string;
   /** El motivo del cambio de condición de IVA (COM-03b); solo si la persona lo informó. */
   motivoDeCondicionDistinta?: string;
+  /** El motivo de la diferencia con el total del papel (COM-02); solo si la persona lo informó. */
+  motivoDeLaDiferencia?: string;
 }>;
 
 export type ErrorDeNota =
@@ -97,6 +100,8 @@ export function leerNota(valor: unknown, clase: ClaseDeNota): Resultado<NotaPedi
   if (periodo === undefined) return err("PERIODO_INVALIDO");
   const motivo = leerMotivoDeCondicion(n["motivoDeCondicionDistinta"]);
   if (motivo === undefined) return err("MOTIVO_REQUERIDO");
+  const motivoDif = leerMotivoDeLaDiferencia(n["motivoDeLaDiferencia"]);
+  if (motivoDif === undefined) return err("MOTIVO_REQUERIDO");
   return ok({
     tipo: tipo as TipoDeComprobanteDeProveedor,
     puntoDeVenta: n["puntoDeVenta"] as number,
@@ -106,6 +111,7 @@ export function leerNota(valor: unknown, clase: ClaseDeNota): Resultado<NotaPedi
     totalSegunNota: n["totalSegunNota"],
     ...(periodo === null ? {} : { periodo }),
     ...(motivo === null ? {} : { motivoDeCondicionDistinta: motivo }),
+    ...(motivoDif === null ? {} : { motivoDeLaDiferencia: motivoDif }),
   });
 }
 
@@ -136,6 +142,9 @@ export function huellaDeLaNota(
       ...(nota.motivoDeCondicionDistinta === undefined
         ? []
         : [`motivo-de-condicion:${nota.motivoDeCondicionDistinta}`]),
+      ...(nota.motivoDeLaDiferencia === undefined
+        ? []
+        : [`motivo-de-diferencia:${nota.motivoDeLaDiferencia}`]),
     ],
     nota.importes.map((i) => [i.alicuota, i.neto]),
   );

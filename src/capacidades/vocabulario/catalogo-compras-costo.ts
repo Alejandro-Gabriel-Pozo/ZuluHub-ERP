@@ -132,6 +132,20 @@ export const TEXTOS_DE_COMPRAS_COSTO = {
     ],
     fuente: { decision: "DEC-COM-136" },
   },
+  // Tope de la diferencia con el total del papel (COM-02): el texto lo aprobó el dueño el 05/12/2026 (DEC-COM-121).
+  "compras.error.motivo_de_diferencia_requerido": {
+    porDefecto:
+      "La diferencia con el total de la factura es mayor que la permitida. Escribí el motivo.",
+    largoMaximo: 120,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "src/capacidades/experiencia/respuesta-de-compras.ts",
+        nombre: "CLAVES_DE_ERRORES_DE_COMPRAS",
+      },
+    ],
+    fuente: { decision: "DEC-COM-121" },
+  },
   // «Reemplazar el comprobante» (NOTAS-2c-2, pantalla 11): títulos y rótulos aceptados por el orquestador (DEC-COM-015, fila 173); el motivo precargado y el aviso del costo del stock son del dueño (DEC-COM-016, P-1 del 26/11/2026).
   "compras.reemplazo.titulo": {
     porDefecto: "Reemplazar el comprobante",
