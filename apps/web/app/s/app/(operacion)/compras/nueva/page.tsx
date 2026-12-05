@@ -31,6 +31,7 @@ export default async function PaginaDeNuevaCompra() {
         registrar={registrarCompraAccion}
         agregarProveedor={agregarProveedorAccion}
         puedeAgregarProveedor={previo.dato.puedeAgregarProveedor}
+        puedeIrADatosFiscales={previo.dato.puedeIrADatosFiscales}
         depositos={previo.dato.depositos}
       />
     );

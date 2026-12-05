@@ -29,6 +29,10 @@ export type TextosDeNuevaCompra = Readonly<{
   precioPor: string;
   precio: string;
   entraATuStock: string;
+  /** «Declaralos en la ficha del proveedor»: dónde se corrige el punto de venta sin declarar (E1-03, dueño 05/12/2026). */
+  declaralosEnLaFicha: string;
+  /** «Datos fiscales»: el rótulo ya existente de la pantalla de los datos fiscales, para el enlace cuando faltan (E1-03). */
+  datosFiscales: string;
   costoPorUnidadDeStock: string;
   sinPrecio: string;
   total: string;
@@ -79,6 +83,8 @@ export type TextosDeNuevaCompra = Readonly<{
 export function textosDeNuevaCompra(): TextosDeNuevaCompra {
   return {
     proveedor: texto({}, "compras.compra.proveedor"),
+    declaralosEnLaFicha: texto({}, "compras.error.puntos_de_venta_donde"),
+    datosFiscales: texto({}, "fiscal.pantalla.config_fila_datos_fiscales"),
     agregarProveedor: texto({}, "compras.ficha.agregar_proveedor"),
     yaExisteUnProveedor: texto({}, "compras.ficha.ya_existe_un_proveedor_con_ese_nombre"),
     agregar: texto({}, "compras.ficha.agregar"),

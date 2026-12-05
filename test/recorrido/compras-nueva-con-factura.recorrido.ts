@@ -204,6 +204,22 @@ describe.skipIf(base === null)("recorrido de «Nueva compra» con factura", () =
     await pagina.getByRole("button", { name: "Comprar y recibir" }).click();
     await pagina.getByText("Faltan los datos fiscales confirmados de la empresa.").waitFor();
     expect(await pagina.getByText("Esta acción no está permitida").count()).toBe(0);
+    // La persona del recorrido es OPERADORA (sin permiso fiscal): el aviso no lleva enlace a «Datos fiscales» (todo nace cerrado).
+    expect(await pagina.getByRole("link", { name: "Datos fiscales" }).count()).toBe(0);
+    expect(await recepciones()).toBe(compras);
+    expect(await comprobantes()).toBe(facturas);
+  });
+
+  it("un punto de venta que el proveedor no declaró se rechaza diciendo qué falta Y dónde se corrige («Declaralos en la ficha del proveedor») y no se guarda nada", async () => {
+    const compras = await recepciones();
+    const facturas = await comprobantes();
+    await cargar();
+    await pagina.getByLabel("Tipo").waitFor();
+    await cargarLaFactura("1191", "2000", "FACTURA_C");
+    await pagina.getByLabel("Punto de venta").nth(1).fill("7");
+    await pagina.getByRole("button", { name: "Comprar y recibir" }).click();
+    await pagina.getByText("Falta declarar los puntos de venta").waitFor();
+    await pagina.getByText("Declaralos en la ficha del proveedor").waitFor();
     expect(await recepciones()).toBe(compras);
     expect(await comprobantes()).toBe(facturas);
   });

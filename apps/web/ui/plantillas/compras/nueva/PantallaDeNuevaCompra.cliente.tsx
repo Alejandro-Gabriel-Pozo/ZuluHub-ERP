@@ -6,10 +6,10 @@ import { Boton } from "../../../componentes/Boton.cliente";
 import { BuscadorEnLista } from "../../../componentes/BuscadorEnLista";
 import { Campo } from "../../../componentes/Campo";
 import { Selector } from "../../../componentes/Selector";
-import { ErrorDelDetalle } from "../../../patrones/ErrorDelDetalle";
 import { rutaDeLaCompra, rutaDeLaRecepcion } from "../rutas-de-compras";
 import { AvisoDeEnvioIncierto } from "./AvisoDeEnvioIncierto.cliente";
 import { BloqueDeFactura } from "./BloqueDeFactura.cliente";
+import { DondeSeCorrige } from "./DondeSeCorrige";
 import { HojaDeNuevoProveedor, type AgregarProveedor } from "./HojaDeNuevoProveedor.cliente";
 import {
   armarElPedido,
@@ -59,6 +59,7 @@ export type PropsDePantallaDeNuevaCompra = Readonly<{
   conFactura?: boolean;
   /** La persona puede dar de alta un proveedor (`partes.crear`): sin permiso no hay botón. Lo lee el servidor; el alta vuelve a pedir el permiso. */
   puedeAgregarProveedor: boolean;
+  puedeIrADatosFiscales?: boolean;
   /** Los depósitos de uso normal y activos de la sucursal, SOLO si hay más de uno (con uno, el servidor lo toma). */
   depositos: readonly Readonly<{ id: string; nombre: string }>[];
   /**
@@ -91,6 +92,7 @@ export function PantallaDeNuevaCompra({
   agregarProveedor,
   conFactura: conFacturaPedida = false,
   puedeAgregarProveedor,
+  puedeIrADatosFiscales = false,
   depositos,
   modo = "COMPRA",
   contraOrden,
@@ -152,6 +154,7 @@ export function PantallaDeNuevaCompra({
   const { estado } = envio;
   const hecho = estado.tipo === "hecho";
   const incierto = estado.tipo === "incierto";
+  const elError = estado.tipo === "rechazado" ? estado.rechazo : cotizacion.error;
   // Mientras se envía, hay un resultado incierto o ya se hizo, nada se edita: lo que se ve es lo que salió.
   const editable = !envio.enCurso && !incierto && !hecho;
 
@@ -354,10 +357,7 @@ export function PantallaDeNuevaCompra({
         </p>
       )}
 
-      {estado.tipo === "rechazado" ? <ErrorDelDetalle error={estado.rechazo} /> : null}
-      {estado.tipo !== "rechazado" && cotizacion.error !== null ? (
-        <ErrorDelDetalle error={cotizacion.error} />
-      ) : null}
+      <DondeSeCorrige error={elError} textos={textos} conEnlace={puedeIrADatosFiscales} />
       {incierto ? (
         <AvisoDeEnvioIncierto
           motivo={envio.motivoQueNoPuede}
