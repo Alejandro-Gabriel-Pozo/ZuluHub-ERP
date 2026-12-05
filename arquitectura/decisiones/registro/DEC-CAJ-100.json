@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-100",
+  "fecha": "2026-12-05",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Una salida de efectivo no puede dejar el efectivo esperado de la sesión de caja por debajo de cero: se bloquea, con la sesión bloqueada mientras se paga y el cálculo en el servidor.",
+  "que_cambia": "Antes un egreso mayor al efectivo se permitía y dejaba constancia (que ya no se escribe). Revertir: sacar decidirEgresoDeEfectivo de registrarEgresoEnTx y del egreso manual. Texto aprobado: caja.error.sin_efectivo_suficiente. Sin migración.",
+  "donde": "src/modulos/caja/dominio/movimiento.ts (decidirEgresoDeEfectivo), src/modulos/caja/egreso/egreso-por-origen.ts; brief PR-CAJ-1 (Diseño, 05/12/2026); confirmada por el dueño el 05/12/2026 en el chat, vía el orquestador"
+}

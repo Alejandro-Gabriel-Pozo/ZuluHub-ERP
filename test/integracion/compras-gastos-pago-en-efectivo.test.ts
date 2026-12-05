@@ -74,7 +74,7 @@ describe.skipIf(base === null)("compras: pagar un gasto en efectivo", () => {
   it("el gerente con alcance sobre todas paga un gasto repartido con efectivo de la caja de CUALQUIER sucursal (también la que no figura en el reparto): sale un egreso y queda el pago", async () => {
     const m = await armar();
     const id = await gasto(m, [{ sucursalId: m.e.sucursal, porcentaje: "100" }]);
-    const caja = await c.cajaAbierta({ ...m.e, sucursal: m.e.otraSucursal });
+    const caja = await c.cajaAbierta({ ...m.e, sucursal: m.e.otraSucursal }, "10000.00");
     expect(valorDe(await c.casos.declararPago(m.e.gerente, pedido(id, caja.cajaId)))).toMatchObject(
       { yaExistia: false },
     );
@@ -95,8 +95,8 @@ describe.skipIf(base === null)("compras: pagar un gasto en efectivo", () => {
       { sucursalId: m.e.sucursal, porcentaje: "60" },
       { sucursalId: m.e.otraSucursal, porcentaje: "40" },
     ]);
-    const cajaPropia = await c.cajaAbierta(m.e);
-    const cajaAjena = await c.cajaAbierta({ ...m.e, sucursal: m.e.otraSucursal });
+    const cajaPropia = await c.cajaAbierta(m.e, "10000.00");
+    const cajaAjena = await c.cajaAbierta({ ...m.e, sucursal: m.e.otraSucursal }, "10000.00");
     const persona = m.e.administrador.personaId as string;
     c.alcances.set(persona, [m.e.sucursal]);
     try {
@@ -126,7 +126,7 @@ describe.skipIf(base === null)("compras: pagar un gasto en efectivo", () => {
   it("anular el pago de un gasto devuelve la plata a la caja con un registro nuevo", async () => {
     const m = await armar();
     const id = await gasto(m, [{ sucursalId: m.e.sucursal, porcentaje: "100" }]);
-    const caja = await c.cajaAbierta(m.e);
+    const caja = await c.cajaAbierta(m.e, "10000.00");
     const pago = valorDe(await c.casos.declararPago(m.e.gerente, pedido(id, caja.cajaId)));
     valorDe(await c.casos.anularPago(m.e.gerente, { pagoId: pago.pagoId, motivo: "Se pagó mal" }));
     expect(await egresos(caja.sesionId)).toBe(1);
@@ -134,6 +134,6 @@ describe.skipIf(base === null)("compras: pagar un gasto en efectivo", () => {
       "select coalesce(sum(importe), 0)::text as t from movimiento_caja where sesion_id = $1",
       [caja.sesionId],
     );
-    expect(neto[0]?.t).toBe("1000.00");
+    expect(neto[0]?.t).toBe("10000.00");
   });
 });

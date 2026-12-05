@@ -226,7 +226,6 @@ describe.skipIf(base === null)("caja: devolver dinero de un cobro de ticket", ()
         devolver(m, c, [linea(m, "TRANSFERENCIA", "10000.00")], { motivo: "Se cobró de más" }),
       );
       expect(r.yaExistia).toBe(false);
-      expect(r.avisos).toEqual([]);
       expect(r.quedaPorDevolver).toEqual(pesos("0.00"));
       expect(r.actos).toHaveLength(1);
       const egresos = (await egresosDe(m)).filter((e) => e.clase === "EGRESO_MANUAL");
@@ -304,14 +303,86 @@ describe.skipIf(base === null)("caja: devolver dinero de un cobro de ticket", ()
       expect(await actosDe(m)).toHaveLength(2);
     });
 
-    it("el efectivo que no alcanza AVISA y deja constancia, pero no bloquea; por transferencia no hay aviso", async () => {
+    it("el efectivo que no alcanza BLOQUEA (DEC-CAJ-103): no se escribe ninguna línea ni auditoría; por transferencia (que no se mide) pasa", async () => {
       const m = await mundo();
       await abrir(m, "1000.00");
       const c = await cobranza(m, [["TRANSFERENCIA", "5000.00"]]);
-      const r = await exito(devolver(m, c, [linea(m, "EFECTIVO", "5000.00")]));
-      expect(r.avisos).toEqual(["EFECTIVO_NO_ALCANZA"]);
-      expect(await auditorias(m, "EGRESO_SUPERA_EFECTIVO")).toBe(1);
+      const antes = await foto(m);
+      expect(await devolver(m, c, [linea(m, "EFECTIVO", "5000.00")])).toEqual({
+        ok: false,
+        error: "CAJA_SIN_EFECTIVO_SUFICIENTE",
+      });
+      expect(await actosDe(m)).toHaveLength(0);
+      expect(await auditorias(m, "DEVOLUCION_REGISTRADA")).toBe(0);
+      expect(await foto(m)).toBe(antes);
+      await exito(devolver(m, c, [linea(m, "TRANSFERENCIA", "5000.00")]));
       expect(await actosDe(m)).toHaveLength(1);
+    });
+
+    it("PISO DE CERO con varias líneas (DEC-CAJ-103): una línea en efectivo que alcanza y otra por transferencia pasa; si la de efectivo no alcanza no se escribe NINGUNA, tampoco la de transferencia", async () => {
+      const m = await mundo();
+      await abrir(m, "1000.00");
+      const c = await cobranza(m, [
+        ["EFECTIVO", "4000.00"],
+        ["TRANSFERENCIA", "6000.00"],
+      ]);
+      // Efectivo esperado: 1.000 + 4.000 = 5.000.
+      const antes = await foto(m);
+      expect(
+        await devolver(m, c, [linea(m, "EFECTIVO", "5000.01"), linea(m, "TRANSFERENCIA", "10.00")]),
+      ).toEqual({ ok: false, error: "CAJA_SIN_EFECTIVO_SUFICIENTE" });
+      expect(await foto(m)).toBe(antes);
+      await exito(
+        devolver(m, c, [linea(m, "EFECTIVO", "5000.00"), linea(m, "TRANSFERENCIA", "10.00")]),
+      );
+      expect(await actosDe(m)).toHaveLength(2);
+      expect(await registradoDe(m, "EFECTIVO")).toBe("0.00");
+    });
+
+    it("PISO DE CERO, líneas en efectivo juntas: dos líneas de efectivo del mismo pedido que juntas superan el esperado bloquean todo (la segunda ve a la primera)", async () => {
+      const m = await mundo();
+      await abrir(m, "1000.00");
+      const c = await cobranza(m, [["TRANSFERENCIA", "5000.00"]]);
+      const antes = await foto(m);
+      expect(
+        await devolver(m, c, [
+          { ...linea(m, "EFECTIVO", "600.00") },
+          {
+            ...linea(m, "EFECTIVO", "600.00"),
+            cuentaDeCobroId: null,
+            medioDePagoId: m.medios.EFECTIVO,
+          },
+        ]),
+      ).toMatchObject({ ok: false });
+      expect(await foto(m)).toBe(antes);
+    });
+
+    it("CONCURRENCIA: una devolución en efectivo y una salida de dinero a la vez que juntas superan el efectivo: pasa una sola y el efectivo no queda en negativo", async () => {
+      for (let i = 0; i < 10; i += 1) {
+        const m = await mundo();
+        await abrir(m, "1000.00");
+        const c = await cobranza(m, [["TRANSFERENCIA", "5000.00"]]);
+        const [d, sal] = await Promise.all([
+          devolver(m, c, [linea(m, "EFECTIVO", "800.00")]),
+          casos().registrarSalidaDeDinero(ctxEn(m), {
+            claveDeIdempotencia: claveNueva(),
+            cajaId: m.cajaId,
+            medioDePagoId: m.medios.EFECTIVO,
+            cuentaDeCobroId: null,
+            categoria: "PROPINA_ENTREGADA",
+            importe: pesos("800.00"),
+            motivo: "Propina",
+            tercero: { nombre: "Pérez" },
+          }),
+        ]);
+        expect(
+          [d.ok, sal.ok].filter(Boolean),
+          `ronda ${i}: ${JSON.stringify([d, sal])}`,
+        ).toHaveLength(1);
+        const rechazada = d.ok ? sal : d;
+        expect(rechazada).toEqual({ ok: false, error: "CAJA_SIN_EFECTIVO_SUFICIENTE" });
+        expect(await registradoDe(m, "EFECTIVO")).toBe("200.00");
+      }
     });
   });
 
