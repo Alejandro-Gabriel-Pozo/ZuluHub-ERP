@@ -402,7 +402,7 @@ export type DependenciasDeCompras = Readonly<{
   salidasDeCaja?: SalidasParaCompras | undefined;
   libroDeProveedores: LibroDeProveedores;
   /** La condición de la empresa frente al IVA (la composición la lee de los datos fiscales). */
-  ivaDeLaEmpresa: IvaDeLaEmpresa;
+  ivaDeLaEmpresa: IvaDeLaEmpresa<TxDeCompras>;
 }>;
 
 /** Lo que reciben las consultas: transacciones de solo lectura con la autorización y los repositorios (que solo leen). */

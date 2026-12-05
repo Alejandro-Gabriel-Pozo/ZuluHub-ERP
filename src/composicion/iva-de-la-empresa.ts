@@ -35,7 +35,7 @@ function comoTxConFiscal(tx: TxDeCompras): TxConFiscal {
 const esCondicionDeLaEmpresa = (texto: string): texto is CondicionDeIvaDeLaEmpresa =>
   (CONDICIONES_DE_IVA_DE_LA_EMPRESA as readonly string[]).includes(texto);
 
-export function crearIvaDeLaEmpresa(): IvaDeLaEmpresa {
+export function crearIvaDeLaEmpresa(): IvaDeLaEmpresa<TxDeCompras> {
   return {
     async condicionEn(tx, contexto, instante) {
       const { emisores, datosFiscales } = comoTxConFiscal(tx);
