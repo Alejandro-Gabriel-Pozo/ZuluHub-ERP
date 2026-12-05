@@ -55,6 +55,7 @@ import {
   crearRepositorioDeExportacionDeCompras,
   type RepositorioDeExportacionDeCompras,
 } from "./repositorio-de-exportacion-de-compras";
+import { crearRepositorioDeLibroIva, type RepositorioDeLibroIva } from "./repositorio-de-libro-iva";
 import { crearRepositorioDeOfertas, type RepositorioDeOfertas } from "./repositorio-de-ofertas";
 import {
   crearRepositorioDeNotasDeCredito,
@@ -108,6 +109,7 @@ export type RepositoriosDeCompras = Readonly<{
   notasDeCredito: RepositorioDeNotasDeCredito;
   productosParaCompras: ProductosParaCompras;
   exportacionDeCompras: RepositorioDeExportacionDeCompras;
+  libroIvaDeCompras: RepositorioDeLibroIva;
 }>;
 
 export function crearRepositoriosDeCompras(db: {
@@ -139,5 +141,6 @@ export function crearRepositoriosDeCompras(db: {
     notasDeCredito: crearRepositorioDeNotasDeCredito(conexion),
     productosParaCompras: crearProductosParaCompras(conexion),
     exportacionDeCompras: crearRepositorioDeExportacionDeCompras(conexion),
+    libroIvaDeCompras: crearRepositorioDeLibroIva(conexion),
   };
 }

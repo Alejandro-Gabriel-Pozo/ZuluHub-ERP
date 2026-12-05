@@ -161,6 +161,14 @@ export {
   FILAS_MAXIMAS_DE_LA_EXPORTACION,
   periodoDeLaExportacionValido,
 } from "./dominio/exportacion/limites";
+export {
+  ALICUOTAS_DEL_LIBRO,
+  type AlicuotaDelLibro,
+  type FilaDelLibro,
+  type LibroIvaCompras,
+  type TotalesDelLibro,
+} from "./dominio/libro-iva/datos";
+export type { EntradaDelLibroIva } from "./consultas/libro-iva";
 export type {
   EntradaDeExportarCompras,
   SalidaDeExportarCompras,
