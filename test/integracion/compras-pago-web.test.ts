@@ -221,6 +221,15 @@ describe.skipIf(base === null)("composición web: declarar y anular el pago de u
     expect(await saldo(m.caja.sesionId)).toBe("7580.00");
   });
 
+  it("PISO DE CERO (DEC-CAJ-100): pagar en efectivo más de lo que hay en la caja llega a la pantalla con su motivo (CAJA_SIN_EFECTIVO_SUFICIENTE) y no deja pago ni egreso", async () => {
+    const m = await armar();
+    const justa = await c.cajaAbierta(m.e, "1000.00");
+    const r = await declararElPago(d, m.e.gerente, enEfectivo(m.comprobanteId, justa.cajaId));
+    expect(r).toMatchObject({ ok: false, error: { codigo: "CAJA_SIN_EFECTIVO_SUFICIENTE" } });
+    expect(await pagos(m.comprobanteId)).toBe(0);
+    expect(await saldo(justa.sesionId)).toBe("1000.00");
+  });
+
   it("IDEMPOTENCIA: el mismo envío dos veces seguidas y también a la vez (doble toque) deja UN pago, UN egreso y UNA auditoría", async () => {
     for (let ronda = 0; ronda < RONDAS; ronda++) {
       const m = await armar();

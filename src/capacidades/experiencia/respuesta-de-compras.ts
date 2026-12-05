@@ -23,8 +23,6 @@ export const CLAVES_DE_ERRORES_DE_COMPRAS = {
   COMPRAS_GASTO_IMPUTACION_INVALIDA: "compras.gasto.suma_de_porcentajes",
   // Gastos (GS-3, DEC-COM-036): alguien ajustó la imputación mientras se la miraba.
   COMPRAS_GASTO_IMPUTACION_CAMBIO: "compras.gasto.imputacion_cambio",
-  // El pago en efectivo que dejaría la caja por debajo de cero (DEC-CAJ-100): el mismo texto y la misma clave que las salidas de caja (una clave, un texto).
-  COMPRAS_CAJA_SIN_EFECTIVO: "caja.error.sin_efectivo_suficiente",
   COMPRAS_ACCION_NO_PERMITIDA: "compras.error.sin_permiso",
 } as const satisfies Record<string, ClaveDeTexto>;
 

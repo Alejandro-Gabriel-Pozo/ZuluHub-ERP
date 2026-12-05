@@ -166,6 +166,16 @@ describe.skipIf(base === null)("pantalla «Salida de dinero» de la caja", () =>
     expect(sesionId).toBeTruthy();
   });
 
+  it("PISO DE CERO (DEC-CAJ-100): una salida en efectivo mayor a lo que hay llega a la pantalla con su motivo (CAJA_SIN_EFECTIVO_SUFICIENTE), no con el genérico, y no escribe nada", async () => {
+    const m = await mundo();
+    await abrir(m, "100.00");
+    const r = await salida(m, { importe: "100.01", motivo: "De más" });
+    expect(codigoDe(r)).toBe("CAJA_SIN_EFECTIVO_SUFICIENTE");
+    expect(await egresos(m)).toBe(0);
+    expect(await actos(m)).toBe(0);
+    expect(await auditorias(m)).toBe(0);
+  });
+
   it("DINERO: 0,10 + 0,20 salen exactos (0,30), sin flotantes", async () => {
     const m = await mundo();
     await abrir(m, "0.30");
