@@ -63,6 +63,7 @@ type ErrorPropio =
   | "COBRANZA_NO_ENCONTRADA"
   | "COBRANZA_DE_OTRA_SUCURSAL"
   | "SIN_COBRO_PARA_DEVOLVER"
+  | "DEVOLUCION_NO_DISPONIBLE"
   | "CLAVE_REUTILIZADA";
 
 export type ErrorAlDevolverDinero =
@@ -169,6 +170,11 @@ export function armarDevolverDinero({ transacciones, reglas }: DependenciasDeCaj
               yaExistia: true,
             });
           }
+
+          // El ticket de la cobranza se toma `FOR UPDATE` ANTES de calcular lo devolvible (VFCP-10): dos devoluciones del mismo ticket se turnan y la segunda ve lo que dejó la primera. La base
+          // (`devolucion_supera_lo_cobrado`) sigue de respaldo. Sin ticket con esa cobranza (`false`) no hay nada que tomar; sin la lectura de la transacción, falla cerrado.
+          if (tx.bloquearTicketDeLaCobranza === undefined) return err("DEVOLUCION_NO_DISPONIBLE");
+          await tx.bloquearTicketDeLaCobranza(empresaId, entrada.cobranzaId);
 
           // La cobranza: sin cobros de la empresa no existe (otra empresa es inexistente para esta); con cobros de otra sucursal, no es de esta caja.
           const cobros = await tx.cobros.deOrigen(empresaId, {
