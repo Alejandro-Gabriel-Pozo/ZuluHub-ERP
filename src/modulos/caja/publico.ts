@@ -99,7 +99,6 @@ export {
   signoValido,
   validarJornadaACorregir,
   type AjusteArmado,
-  type ErrorDeEgresoDeEfectivo,
   type ErrorDeJornadaACorregir,
   type MovimientoManualArmado,
 } from "./dominio/movimiento";
