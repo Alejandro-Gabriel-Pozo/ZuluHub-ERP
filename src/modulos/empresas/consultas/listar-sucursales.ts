@@ -1,3 +1,4 @@
+import { sucursalesEnAlcance } from "../../../capacidades/permisos/alcance";
 import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../../../contexto/contexto";
@@ -17,7 +18,7 @@ export type ErrorAlListarSucursales = MotivoDeRechazo | ErrorDePersistencia;
 /**
  * Las sucursales de la empresa del contexto (pantalla «Sucursales», H6 §B.5). Pide `sucursales.ver`
  * al guard dentro de su transacción (`read committed`, solo lectura) y devuelve una sola empresa,
- * ordenada por nombre e id. Con `incluirInactivas: false` solo las activas.
+ * ordenada por nombre e id, solo con las sucursales del alcance del actor (H2: gerente y administrador, todas). Con `incluirInactivas: false` solo las activas.
  */
 export function armarListarSucursales({
   transacciones,
@@ -43,8 +44,12 @@ export function armarListarSucursales({
         const sucursales = entrada.incluirInactivas
           ? await tx.sucursales.listar(empresaId)
           : await tx.sucursales.listarActivas(empresaId);
+        // H2: quien no es gerente ni administrador ve solo las sucursales de su alcance (las cerradas cuentan, para mirar su historial).
+        const alcance = await tx.autorizacion.sucursalesDelActor(contexto, {
+          incluirDesactivadas: true,
+        });
         return ok(
-          sucursales.map((s) => ({
+          sucursalesEnAlcance(alcance, sucursales).map((s) => ({
             id: s.id,
             nombre: s.nombre,
             activa: s.activa,
