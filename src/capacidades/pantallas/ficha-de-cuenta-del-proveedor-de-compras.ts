@@ -5,7 +5,7 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
  * LA FICHA DE LA CUENTA DEL PROVEEDOR EN LA FICHA DEL PROVEEDOR DE COMPRAS (DDD:174: toda pantalla nueva nace con ficha; Compras CP-2c-1). Suma a la ficha del proveedor (`ficha-de-proveedor-de-compras.ts`) la sección «Pagos»:
  * «Pagar a cuenta» (a las facturas abiertas, «La más antigua primero» o «Elegir facturas»), «Registrar anticipo» (saldo a favor repartido por sucursal) y «Anular» un pago o una retención. Ambos paneles llevan fecha, medios con su
  * importe, caja y motivo con efectivo y retenciones con los datos del certificado (la advertencia «Faltan datos del certificado» no bloquea); lo que se calcula en vivo («Se cancela de la deuda», «Saldo a favor») es una vista previa
- * exacta y el servidor vuelve a hacer la cuenta. Una sola vez: botón apagado mientras envía, clave del intento fijada por la página, el repetido se ve como éxito. Gerente y administrador (`comprobantes_de_proveedor.pagar` y `.anular_pago`);
+ * exacta y el servidor vuelve a hacer la cuenta. Una sola vez: botón apagado mientras envía, clave del intento fijada por la página, el repetido se ve como éxito; con la red cortada o la respuesta perdida el panel no se cae: dice «Verificando si se registró…» y «Reintentar» manda el MISMO pedido con la misma clave (textos ya aprobados, reutilizados). Gerente y administrador (`comprobantes_de_proveedor.pagar` y `.anular_pago`);
  * quien opera no ve nada. La comprueba `test/web/ficha-de-cuenta-del-proveedor-de-compras.test.ts`. No crea acciones ni permisos. Previene: un botón o un texto que nadie aprobó, y un permiso que se mueve sin que la ficha lo note.
  *
  * DIFERENCIAS CON LA MAQUETA (`pago-a-cuenta-y-retenciones.html`; la maqueta manda: cada desvío lleva su fundamento y lo decide el dueño, DDD:294):
@@ -379,6 +379,18 @@ export const FICHA_DE_CUENTA_DEL_PROVEEDOR_DE_COMPRAS = {
       fuente: DE_LA_FICHA,
     },
     "catalogo.lista.sin_resultados": {
+      usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
+      fuente: DE_LA_FICHA,
+    },
+    "conexion.verificando": {
+      usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
+      fuente: DE_LA_FICHA,
+    },
+    "conexion.no_se_puede_enviar": {
+      usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
+      fuente: DE_LA_FICHA,
+    },
+    "estado.reintentar": {
       usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
       fuente: DE_LA_FICHA,
     },

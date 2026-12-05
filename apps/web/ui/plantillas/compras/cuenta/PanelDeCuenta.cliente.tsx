@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { REGLA_DE_PORCENTAJE_DE_LA_PARTE } from "../../../../../../src/capacidades/experiencia/reglas-de-cantidad";
 import { AreaDeTexto } from "../../../componentes/AreaDeTexto";
 import { Aviso } from "../../../componentes/Aviso";
@@ -16,6 +16,7 @@ import { ProveedorDeEnvioDeFormulario } from "../../../patrones/EnvioDeFormulari
 import { ErrorDeRespuesta } from "../../../patrones/ErrorDeRespuesta";
 import { formatearImporte } from "../../../patrones/formato-fiscal";
 import { sinReiniciar } from "../../../patrones/sin-reinicio";
+import { useFormularioConReintento } from "../../../patrones/useFormularioConReintento";
 import { Superposicion } from "../../../patrones/Superposicion";
 import { Pila } from "../../../primitivas/Pila";
 import { Texto } from "../../../primitivas/Texto";
@@ -104,7 +105,10 @@ export function PanelDeCuenta({
       porcentaje: repartoEnPartesIguales(filasDelReparto.length)[i] ?? "",
     })),
   );
-  const [resultado, enviar, enviando] = useActionState(accion, CUENTA_INICIAL);
+  const { resultado, enviar, enviando, incierto, reintentar, enLinea } = useFormularioConReintento(
+    accion,
+    CUENTA_INICIAL,
+  );
   const ruta = resultado.estado === "HECHO" ? resultado.ruta : null;
   const huboError = resultado.estado === "ERROR";
   useEffect(() => {
@@ -387,7 +391,23 @@ export function PanelDeCuenta({
               >
                 {textos.cancelar}
               </Boton>
-              <Boton tipo="submit" enviando={enviando || ruta !== null} deshabilitado={!listo}>
+              {incierto ? (
+                <Boton
+                  variante="secundaria"
+                  alTocar={reintentar}
+                  deshabilitado={enviando || !enLinea}
+                >
+                  {textos.reintentar}
+                </Boton>
+              ) : null}
+              <Boton
+                tipo="submit"
+                enviando={enviando || ruta !== null}
+                deshabilitado={!listo || incierto || !enLinea}
+                motivo={
+                  !enLinea ? textos.noSePuedeEnviar : incierto ? textos.verificando : undefined
+                }
+              >
                 {textos.guardar}
               </Boton>
             </Pila>

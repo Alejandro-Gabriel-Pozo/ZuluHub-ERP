@@ -367,6 +367,7 @@ export function PantallaDeCobro({
     <section
       className={estilos["vista"]}
       aria-labelledby={viendoElTicket ? undefined : idDelTitulo}
+      data-resultado-de-operacion={enResultado ? "" : undefined}
     >
       <FranjaSinConexion texto={textos.sinConexion} />
       {viendoElTicket ? null : (

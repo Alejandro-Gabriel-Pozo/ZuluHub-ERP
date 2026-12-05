@@ -71,11 +71,18 @@ export type TextosDeCuenta = Readonly<{
   aplicarFiltros: string;
   paginaSiguiente: string;
   sinResultados: string;
+  /** Lo ya aprobado de conexión y de error (`conexion.*`, `estado.reintentar`): el pago con la red cortada o la respuesta perdida. */
+  verificando: string;
+  noSePuedeEnviar: string;
+  reintentar: string;
   medios: Readonly<Record<MedioDePago, string>>;
 }>;
 
 export function textosDeCuenta(): TextosDeCuenta {
   return {
+    verificando: texto({}, "conexion.verificando"),
+    noSePuedeEnviar: texto({}, "conexion.no_se_puede_enviar"),
+    reintentar: texto({}, "estado.reintentar"),
     pagarACuenta: texto({}, "compras.cuenta.pagar_a_cuenta"),
     registrarAnticipo: texto({}, "compras.cuenta.registrar_anticipo"),
     elegirFacturas: texto({}, "compras.cuenta.elegir_facturas"),
