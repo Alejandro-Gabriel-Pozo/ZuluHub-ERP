@@ -2,7 +2,10 @@
  * El conteo de filas por tabla de UNA empresa, para comprobar que un rechazo no escribe NADA (ni comprobante, ni importes, ni libro de saldos, ni pagos, ni Caja, ni auditoría, ni registro de idempotencia) y qué escribe una carga que sí entra.
  * Recorre todas las tablas con `empresa_id`; una tabla nueva que escriba una carga queda cubierta sin tocar la prueba.
  */
-type Consulta = <T>(texto: string, parametros?: unknown[]) => Promise<T[]>;
+type Consulta = <T extends Record<string, unknown>>(
+  texto: string,
+  parametros?: unknown[],
+) => Promise<T[]>;
 
 export async function contarFilasDeLaEmpresa(
   filas: Consulta,
