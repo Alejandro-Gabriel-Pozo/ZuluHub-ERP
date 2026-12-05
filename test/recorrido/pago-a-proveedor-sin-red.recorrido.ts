@@ -5,7 +5,7 @@ import { PREFIJO_DE_NAVEGADOR } from "../../src/capacidades/autenticacion/host-d
 import { proveedorDeBase, claveDeCompra, huellaAlAzar } from "../integracion/compras-apoyo";
 import { numeroUnico } from "../integracion/unicos";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
-import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
+import { vigilar, type Vigilante } from "./apoyo/vigilante";
 
 /**
  * «Pagar a cuenta» desde la ficha del proveedor en un CELULAR (390 x 844, táctil) con la app REAL y la red mala (hallazgo F-04 de la prueba en celular):
