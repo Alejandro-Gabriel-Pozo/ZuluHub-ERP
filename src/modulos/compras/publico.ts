@@ -209,6 +209,17 @@ export {
   type TotalesDelLibro,
 } from "./dominio/libro-iva/datos";
 export type { EntradaDelLibroIva } from "./consultas/libro-iva";
+export { armarElInforme as armarElInformeDeGasto } from "./dominio/gasto-por-rubro/armar-informe";
+export type {
+  FilaDelInforme as FilaDelInformeDeGasto,
+  InformeDeGasto,
+  SalidaConFactura as SalidaConFacturaDelInformeDeGasto,
+} from "./dominio/gasto-por-rubro/datos";
+export type { EntradaDelInformeDeGasto } from "./consultas/gasto-por-rubro";
+export type {
+  SalidaDeCajaDelInforme,
+  SalidasDelInformeDeGasto,
+} from "./casos-de-uso/salidas-del-informe-de-gasto";
 export type {
   EntradaDeExportarCompras,
   SalidaDeExportarCompras,

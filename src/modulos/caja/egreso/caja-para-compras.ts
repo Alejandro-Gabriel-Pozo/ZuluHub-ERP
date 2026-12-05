@@ -12,4 +12,6 @@ export const cajaParaCompras: CajaParaCompras = {
     tx.movimientosDeDinero.salidasConRubroParaMarcar(contexto.empresaId, filtro),
   salidaConRubro: (tx, contexto, entrada) =>
     tx.movimientosDeDinero.salidaConRubro(contexto.empresaId, entrada.salidaId),
+  salidasDeGastoDelPeriodo: (tx, contexto, filtro) =>
+    tx.movimientosDeDinero.salidasDeGastoDelPeriodo(contexto.empresaId, filtro),
 };
