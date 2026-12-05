@@ -6,7 +6,7 @@ import { sql, type RawBuilder } from "kysely";
  *  - GASTO: la imputación VIGENTE (la del último ajuste o, si no hubo, la original) cae TODA en el alcance; «sin sucursal» no cae en ninguna lista (misma regla que `alcanzaAlGasto`).
  *  - MERCADERÍA: el comprobante (o la factura a la que corrige, si es una nota) toca alguna sucursal del alcance, por las recepciones que sus renglones apuntan o por lo que se concilió contra ellas.
  *    Sin ninguna recepción ni conciliación todavía no es de ninguna sucursal (una factura cargada antes de recibir la mercadería): la ve quien la cargó (`registrado_por`; una nota, quien registró la nota o su
- *    factura; supuesto DEC-COM-116) y quien tiene alcance sobre «TODAS» (que no pasa por acá). DEC-COM-106 CONFIRMADA por el dueño (05/12/2026). Sin persona (`null`) falla cerrado. Al recibirse o conciliarse, pasa a regirse por la sucursal de la recepción.
+ *    factura; supuesto DEC-COM-117) y quien tiene alcance sobre «TODAS» (que no pasa por acá). DEC-COM-106 CONFIRMADA por el dueño (05/12/2026). Sin persona (`null`) falla cerrado. Al recibirse o conciliarse, pasa a regirse por la sucursal de la recepción.
  * Una lista vacía no alcanza a nada. `TODAS` no filtra y no llama a esta función.
  */
 const lista = (ids: readonly string[]): RawBuilder<unknown> =>
