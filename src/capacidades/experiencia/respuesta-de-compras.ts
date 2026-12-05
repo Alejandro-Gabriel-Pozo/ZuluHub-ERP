@@ -25,6 +25,8 @@ export const CLAVES_DE_ERRORES_DE_COMPRAS = {
   COMPRAS_GASTO_IMPUTACION_CAMBIO: "compras.gasto.imputacion_cambio",
   // Crédito fiscal por fecha (COM-03b, DEC-COM-136): la condición de IVA a la fecha del comprobante es distinta de la del período elegido y falta el motivo.
   COMPRAS_MOTIVO_DE_CONDICION_REQUERIDO: "compras.error.motivo_de_condicion_requerido",
+  // Tope de la diferencia con el total del papel (COM-02, DEC-COM-121): la diferencia pasa del tope y falta el motivo.
+  COMPRAS_MOTIVO_DE_DIFERENCIA_REQUERIDO: "compras.error.motivo_de_diferencia_requerido",
   COMPRAS_ACCION_NO_PERMITIDA: "compras.error.sin_permiso",
 } as const satisfies Record<string, ClaveDeTexto>;
 

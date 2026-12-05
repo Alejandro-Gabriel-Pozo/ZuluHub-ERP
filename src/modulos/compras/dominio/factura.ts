@@ -13,6 +13,7 @@ import {
 import { leerCantidadPositiva, leerImporte, textoDeCantidad } from "./decimal";
 import type { CampoDeHuella } from "./huella";
 import { leerMotivoDeCondicion } from "./condicion-del-periodo";
+import { leerMotivoDeLaDiferencia } from "./diferencia-del-total";
 import { leerPeriodo } from "./periodo";
 
 /**
@@ -54,6 +55,8 @@ export type FacturaPedida = Readonly<{
   periodo?: string;
   /** El motivo del cambio de condición de IVA (COM-03b): solo lo trae lo que informó la persona; el servidor decide si corresponde (el control de la condición del período). */
   motivoDeCondicionDistinta?: string;
+  /** El motivo de la diferencia con el total del papel (COM-02): solo lo trae lo que informó la persona; el servidor decide si corresponde (el tope de la diferencia). */
+  motivoDeLaDiferencia?: string;
 }>;
 
 export type ErrorDeFactura =
@@ -140,6 +143,8 @@ export function leerFactura(valor: unknown): Resultado<FacturaPedida, ErrorDeFac
   if (periodo === undefined) return err("PERIODO_INVALIDO");
   const motivo = leerMotivoDeCondicion(f["motivoDeCondicionDistinta"]);
   if (motivo === undefined) return err("MOTIVO_REQUERIDO");
+  const motivoDif = leerMotivoDeLaDiferencia(f["motivoDeLaDiferencia"]);
+  if (motivoDif === undefined) return err("MOTIVO_REQUERIDO");
   return ok({
     tipo: tipo as TipoDeComprobanteDeProveedor,
     puntoDeVenta: f["puntoDeVenta"] as number,
@@ -153,6 +158,7 @@ export function leerFactura(valor: unknown): Resultado<FacturaPedida, ErrorDeFac
     condicionIva: condicion,
     ...(periodo === null ? {} : { periodo }),
     ...(motivo === null ? {} : { motivoDeCondicionDistinta: motivo }),
+    ...(motivoDif === null ? {} : { motivoDeLaDiferencia: motivoDif }),
   });
 }
 
@@ -219,6 +225,9 @@ export function camposDeHuellaDeFactura(f: FacturaPedida): readonly CampoDeHuell
     ...(f.motivoDeCondicionDistinta === undefined
       ? []
       : [`motivo-de-condicion:${f.motivoDeCondicionDistinta}`]),
+    ...(f.motivoDeLaDiferencia === undefined
+      ? []
+      : [`motivo-de-diferencia:${f.motivoDeLaDiferencia}`]),
   ];
 }
 

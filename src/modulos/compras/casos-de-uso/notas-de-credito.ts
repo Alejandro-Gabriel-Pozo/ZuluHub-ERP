@@ -1,14 +1,14 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { crearDirectorioDePartes } from "../../clientes/publico";
-import { calcularComprobante } from "../dominio/comprobante";
 import { razonSocialDeLaParte } from "../dominio/factura";
 import { decidirPorHuella } from "../dominio/huella";
 import { esUuid } from "../dominio/identificadores";
 import { huellaDeLaNota, leerNota, type ClaseDeNota } from "../dominio/nota-de-credito";
 import { elPagoCubreSinLaNota } from "../dominio/pago";
 import { validarElPeriodoDelComprobante } from "../dominio/periodo";
-import * as control from "./condicion-del-credito";
+import { prepararLaNota } from "./preparar-nota";
+import { auditoriaDeLosControles, columnasDeLosControles } from "./tope-de-la-diferencia";
 import { motivoDeAnulacionDesdeTexto } from "../dominio/registrar-compra";
 import {
   anularLaNotaDeCredito,
@@ -161,26 +161,9 @@ export function armarRegistrarNota(dependencias: DependenciasDeCompras, variante
           ) {
             return err("PUNTO_DE_VENTA_NO_DECLARADO");
           }
-          const credito = await control.resolverLaCondicionDelCredito(tx, contexto, dependencias, {
-            tipo: nota.tipo,
-            fecha: nota.fecha,
-            periodo: nota.periodo ?? null,
-            motivo: nota.motivoDeCondicionDistinta ?? null,
-          });
-          if (!credito.ok) return credito;
-          const calculado = calcularComprobante({
-            tipo: nota.tipo,
-            // Un importe por alícuota es una línea de cantidad uno: el IVA lo calcula la misma cuenta exacta de la factura.
-            lineas: nota.importes.map((i) => ({
-              cantidadFacturada: "1",
-              precioNeto: i.neto,
-              alicuota: i.alicuota,
-            })),
-            totalSegunFactura: nota.totalSegunNota,
-            condicionDeLaEmpresa: credito.valor.condicion,
-          });
-          if (!calculado.ok) return calculado;
-          const c = calculado.valor;
+          const preparada = await prepararLaNota(tx, contexto, dependencias, nota);
+          if (!preparada.ok) return preparada;
+          const { calculado: c, credito, tope } = preparada.valor;
 
           const comprobanteId = await tx.comprobantesDeProveedor.insertar(empresaId, {
             proveedorId: proveedor.valor.id,
@@ -211,7 +194,7 @@ export function armarRegistrarNota(dependencias: DependenciasDeCompras, variante
             nivel: factura?.nivel ?? (await tx.configuracionDeCompras.leer(empresaId)).nivel,
             // Sin período informado va nulo (= el mes de la fecha de la nota).
             periodo: nota.periodo ?? null,
-            ...control.columnasDelControl(credito.valor),
+            ...columnasDeLosControles({ credito, tope }),
             esAtajo: false,
             clave: entrada.clave,
             huella,
@@ -254,7 +237,7 @@ export function armarRegistrarNota(dependencias: DependenciasDeCompras, variante
               numero: nota.numero,
               totalSegunNota: c.totalSegunFactura,
               creditoFiscalComputable: c.creditoFiscalComputable,
-              ...control.auditoriaDelControl(credito.valor),
+              ...auditoriaDeLosControles({ credito, tope }),
               importes: c.importesPorAlicuota.length,
             },
           });

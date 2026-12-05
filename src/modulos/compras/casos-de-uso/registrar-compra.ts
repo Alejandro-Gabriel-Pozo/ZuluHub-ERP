@@ -15,7 +15,7 @@ import {
   salidaDeLoYaHecho,
 } from "./registrar-compra-apoyo";
 import type { EntradaDeRegistrarCompra, SalidaDeRegistrarCompra } from "./registrar-compra-tipos";
-import { auditoriaDelControl } from "./condicion-del-credito";
+import { auditoriaDeLosControles } from "./tope-de-la-diferencia";
 import { camposDeHuellaDeFactura, leerFactura, type FacturaPedida } from "../dominio/factura";
 import { decidirPorHuella } from "../dominio/huella";
 import { leerPago, type PagoPedido } from "../dominio/pago";
@@ -341,7 +341,7 @@ function armarRegistro(dependencias: DependenciasDeCompras, conFactura: boolean)
               comprobanteId,
               pagoId,
               movimientos,
-              ...(preparada?.ok === true ? auditoriaDelControl(preparada.valor.credito) : {}),
+              ...(preparada?.ok === true ? auditoriaDeLosControles(preparada.valor) : {}),
             },
           });
           if (comprobanteId !== null && factura !== null && preparada?.ok === true) {

@@ -177,13 +177,13 @@ export type ComprasDb = {
     proveedor_razon_social: string;
     letra_no_esperada: Generated<boolean>;
     nivel: string;
-    /** GS-1 (0129): `MERCADERIA` (lo de siempre) o `GASTO`; el permiso de escribirlo es de 0130. */
+    /** GS-1 (0129): `naturaleza` (`MERCADERIA` o `GASTO`) y `periodo` (primer día del mes de IVA; `null` = el mes de la fecha); el permiso de escribirlos es de 0130. */
     naturaleza: Generated<string>;
-    /** GS-1 (0129): el mes de IVA (primer día del mes); `null` = el mes de la fecha del comprobante. */
     periodo: string | null;
-    /** COM-03b (0137): la condición de IVA con que se calculó el crédito (solo un comprobante A) y el motivo si difería de la del período; nulas en el resto y en lo cargado antes. */
+    /** COM-03b (0137) y COM-02 (0142): la condición de IVA con que se calculó el crédito (solo un comprobante A), el motivo si difería de la del período y el motivo de una diferencia de total fuera del tope; nulas en el resto y en lo cargado antes. */
     condicion_de_iva_a_la_fecha: string | null;
     motivo_de_condicion_distinta: string | null;
+    motivo_de_diferencia_de_total: string | null;
     es_atajo: boolean;
     estado: Generated<string>;
     fecha_negocio: DeLaBase<string>;
