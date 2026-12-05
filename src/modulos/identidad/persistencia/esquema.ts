@@ -117,7 +117,6 @@ export const ERRORES_DE_IDENTIDAD_POR_RESTRICCION: Readonly<Record<string, strin
   membresia_rol_propio_fkey: "NO_TRADUCIDA",
   // 0137 (H1): un administrador de plataforma no recibe membresía nueva (disparador; la defensa de la aceptación). Es el mismo error que el de invitarlo.
   membresia_persona_no_es_admin_de_plataforma: "EMAIL_DE_ADMIN_PLATAFORMA",
-  membresia_tenant_persona_no_es_admin_de_plataforma: "EMAIL_DE_ADMIN_PLATAFORMA",
 
   // asignacion_sucursal
   asignacion_sucursal_pkey: "SUCURSAL_YA_ASIGNADA",

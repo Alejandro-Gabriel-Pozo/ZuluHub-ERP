@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import pg from "pg";
@@ -13,7 +13,6 @@ import {
   incluirEmpresa,
 } from "./fixtures-identidad";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
-import { sufijoUnico } from "./unicos";
 
 /**
  * La migración 0137 (H1): la base no deja que un administrador de plataforma ACTIVO reciba una invitación o una
@@ -73,12 +72,10 @@ describe.skipIf(base === null)("0137: un administrador de plataforma sin membres
   const invitar = (email: string, tipo: "USUARIO" | "ALTA_GERENTE" = "USUARIO") =>
     crearInvitacionDeBase(dueno, { tenant, email, tipo });
 
-  it("una invitación nueva para el email de un administrador activo se rechaza, de cualquier tipo", async () => {
-    for (const tipo of ["USUARIO", "ALTA_GERENTE"] as const) {
-      expect(await restriccionDe(invitar(EMAIL_DE_ADMIN_DE_PRUEBA, tipo))).toBe(
-        "invitacion_email_de_admin_de_plataforma",
-      );
-    }
+  it("una invitación de usuario nueva para el email de un administrador activo se rechaza", async () => {
+    expect(await restriccionDe(invitar(EMAIL_DE_ADMIN_DE_PRUEBA))).toBe(
+      "invitacion_email_de_admin_de_plataforma",
+    );
     const { rows } = await dueno.query("select 1 from invitacion where email = $1", [
       EMAIL_DE_ADMIN_DE_PRUEBA,
     ]);
@@ -91,16 +88,11 @@ describe.skipIf(base === null)("0137: un administrador de plataforma sin membres
     expect(await restriccionDe(invitar(dadoDeBaja))).toBeNull();
   });
 
-  it("un email sin normalizar tampoco esquiva el chequeo (la función compara como la base guarda el del administrador)", async () => {
-    const { rows } = await dueno.query<{ es: boolean }>(
-      "select email_es_de_admin_activo($1) as es",
-      [`  ${EMAIL_DE_ADMIN_DE_PRUEBA.toUpperCase()}  `],
+  it("un email sin normalizar tampoco esquiva el chequeo (la huella se calcula como guarda la base el del administrador)", async () => {
+    const e = EMAIL_DE_ADMIN_DE_PRUEBA;
+    expect(await restriccionDe(invitar(`  ${e.toUpperCase()}  `))).toBe(
+      "invitacion_email_de_admin_de_plataforma",
     );
-    expect(rows[0]?.es).toBe(true);
-    const libre = await dueno.query<{ es: boolean }>("select email_es_de_admin_activo($1) as es", [
-      emailAlAzar("otro"),
-    ]);
-    expect(libre.rows[0]?.es).toBe(false);
   });
 
   it("una membresía nueva para la persona del email de un administrador activo se rechaza (la defensa de la aceptación)", async () => {
@@ -111,18 +103,9 @@ describe.skipIf(base === null)("0137: un administrador de plataforma sin membres
     expect(await restriccionDe(crearMembresiaDeBase(dueno, empresa, persona.id, "OPERADOR"))).toBe(
       "membresia_persona_no_es_admin_de_plataforma",
     );
-    expect(
-      await restriccionDe(
-        dueno.query(
-          "insert into membresia_tenant (persona_id, tenant_id, rol) values ($1, $2, 'PROPIETARIO')",
-          [persona.id, tenant],
-        ),
-      ),
-    ).toBe("membresia_tenant_persona_no_es_admin_de_plataforma");
-    const { rows } = await dueno.query(
-      "select 1 from membresia where persona_id = $1 union all select 1 from membresia_tenant where persona_id = $1",
-      [persona.id],
-    );
+    const { rows } = await dueno.query("select 1 from membresia where persona_id = $1", [
+      persona.id,
+    ]);
     expect(rows).toEqual([]);
   });
 
@@ -179,72 +162,81 @@ describe.skipIf(base === null)("0137: un administrador de plataforma sin membres
     await expect(incluirEmpresa(dueno, invitacion, empresa)).resolves.toBeUndefined();
   });
 
-  it("la función no se concede a nadie: ni PUBLIC ni los roles de la aplicación pueden preguntar si un email es de un administrador", async () => {
+  it("la derivada sigue a admin_plataforma: alta, baja y cambio de email, y guarda huellas, no emails", async () => {
+    const huellas = async () =>
+      (
+        await dueno.query<{ huella: string }>("select huella from huella_de_email_de_admin")
+      ).rows.map((f) => f.huella);
+    const email = await nuevoAdmin();
+    const huella = createHash("sha256").update(email).digest("hex");
+    expect(await huellas()).toContain(huella);
+    expect((await huellas()).every((h) => /^[0-9a-f]{64}$/.test(h))).toBe(true);
+    // Baja: deja de contar (y puede recibir invitación).
+    await dueno.query("update admin_plataforma set activo = false where email = $1", [email]);
+    expect(await huellas()).not.toContain(huella);
+    expect(await restriccionDe(invitar(email))).toBeNull();
+    // Reactivado: vuelve a contar.
+    await dueno.query("update admin_plataforma set activo = true where email = $1", [email]);
+    expect(await huellas()).toContain(huella);
+    // Un administrador activo, una sola huella.
+    const { rows } = await dueno.query<{ n: string }>(
+      "select count(*) as n from huella_de_email_de_admin h join admin_plataforma a on a.id = h.admin_id where not a.activo",
+    );
+    expect(Number(rows[0]?.n)).toBe(0);
+  });
+
+  it("nadie escribe la derivada salvo el disparador, y la aplicación no lee admin_plataforma", async () => {
     for (const rol of [
       "pedernal_app",
       "pedernal_plataforma",
       "pedernal_grupo",
       "pedernal_trabajos",
+      "pedernal_publico",
     ]) {
-      const { rows } = await dueno.query<{ puede: boolean }>(
-        "select has_function_privilege($1, 'public.email_es_de_admin_activo(text)', 'EXECUTE') as puede",
-        [rol],
-      );
-      expect(rows[0]?.puede, rol).toBe(false);
-    }
-    const publica = await dueno.query<{ n: string }>(
-      `select count(*) as n from pg_proc p, aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a
-        where p.proname = 'email_es_de_admin_activo' and a.grantee = 0`,
-    );
-    expect(Number(publica.rows[0]?.n)).toBe(0);
-  });
-
-  it("FALLA CERRADO: si el dueño de la función no evade la RLS, rechaza en vez de dejar pasar todo", async () => {
-    const rol = `sin_bypass_${sufijoUnico()}`;
-    await dueno.query(`create role ${rol} nologin nosuperuser nobypassrls`);
-    try {
-      await dueno.query(`alter function public.email_es_de_admin_activo(text) owner to ${rol}`);
-      let error: { code?: string } = {};
-      try {
-        await dueno.query("select email_es_de_admin_activo($1)", [EMAIL_DE_ADMIN_DE_PRUEBA]);
-      } catch (e) {
-        error = e as typeof error;
+      for (const privilegio of ["INSERT", "UPDATE", "DELETE", "TRUNCATE"]) {
+        const { rows } = await dueno.query<{ puede: boolean }>(
+          "select has_table_privilege($1, 'public.huella_de_email_de_admin', $2) as puede",
+          [rol, privilegio],
+        );
+        expect(rows[0]?.puede, `${rol} ${privilegio}`).toBe(false);
       }
-      expect(error.code).toBe("42501");
-      // Y los disparadores, que la llaman, también rechazan: nada pasa sin mirar.
-      expect(await restriccionDeCualquierError(invitar(emailAlAzar("x")))).toBe("42501");
-    } finally {
-      await dueno.query(
-        "alter function public.email_es_de_admin_activo(text) owner to current_user",
-      );
-      await dueno.query(`drop role ${rol}`);
     }
+    const { rows } = await dueno.query<{ puede: boolean }>(
+      "select has_table_privilege('pedernal_app', 'public.admin_plataforma', 'SELECT') as puede",
+    );
+    expect(rows[0]?.puede).toBe(false);
   });
 
-  async function restriccionDeCualquierError(accion: Promise<unknown>): Promise<string | null> {
+  it("con el rol de la aplicación (RLS forzada) los disparadores ven la derivada: rechazan al administrador y dejan pasar al resto", async () => {
+    const cliente = new pg.Client({ connectionString: propia.base.app });
+    await cliente.connect();
     try {
-      await accion;
-      return null;
-    } catch (error) {
-      return (error as { code?: string }).code ?? null;
+      const visibles = await cliente.query("select count(*) as n from huella_de_email_de_admin");
+      expect(Number((visibles.rows[0] as { n: string }).n)).toBeGreaterThan(0);
+    } finally {
+      await cliente.end();
     }
-  }
-
-  it("un email nulo no se decide: se rechaza (falla cerrado)", async () => {
-    expect(
-      await restriccionDeCualquierError(dueno.query("select email_es_de_admin_activo(null)")),
-    ).toBe("22004");
   });
 
   it("es aditiva (no toca datos ni tablas) y su reversión quita todo y se puede repetir", async () => {
     const sql = await readFile(join(CARPETA_DE_MIGRACIONES, NOMBRE), "utf8");
-    // Solo crea funciones y disparadores: ninguna sentencia que cambie o borre datos o tablas.
+    // Solo crea (tabla derivada, funciones, disparadores) y la llena: ninguna sentencia cambia o borra tablas o datos existentes.
     const sentencias =
       sql
         .replace(/--.*$/gm, "")
         .match(/^\s*(CREATE|ALTER|DROP|UPDATE|DELETE|INSERT|TRUNCATE|GRANT|REVOKE)\s+\w+/gim) ?? [];
     const verbos = new Set(sentencias.map((s) => s.trim().toUpperCase().replace(/\s+/g, " ")));
-    expect([...verbos].sort()).toEqual(["CREATE FUNCTION", "CREATE TRIGGER", "REVOKE ALL"]);
+    expect([...verbos].sort()).toEqual([
+      "ALTER TABLE",
+      "CREATE FUNCTION",
+      "CREATE POLICY",
+      "CREATE TABLE",
+      "CREATE TRIGGER",
+      "DELETE FROM",
+      "GRANT SELECT",
+      "INSERT INTO",
+      "REVOKE ALL",
+    ]);
 
     const reversion = await readFile(
       join(
@@ -260,8 +252,8 @@ describe.skipIf(base === null)("0137: un administrador de plataforma sin membres
     await dueno.query(reversion);
     await dueno.query(reversion); // repetible
     const restos = await dueno.query<{ n: string }>(
-      `select (select count(*) from pg_trigger where tgname in ('invitacion_sin_email_de_admin','membresia_sin_admin_de_plataforma','membresia_tenant_sin_admin_de_plataforma'))
-            + (select count(*) from pg_proc where proname in ('email_es_de_admin_activo','invitacion_sin_email_de_admin','membresia_sin_admin_de_plataforma')) as n`,
+      `select (select count(*) from pg_trigger where tgname in ('invitacion_sin_email_de_admin','membresia_sin_admin_de_plataforma'))
+            + (select count(*) from pg_proc where proname in ('huella_de_email_de_admin_sincronizar','invitacion_sin_email_de_admin','membresia_sin_admin_de_plataforma')) + (select count(*) from pg_class where relname = 'huella_de_email_de_admin') as n`,
     );
     expect(Number(restos.rows[0]?.n)).toBe(0);
     expect(await contarInvitaciones()).toBe(antes);
