@@ -258,7 +258,7 @@ describe.skipIf(base === null)("composición web: declarar y anular el pago de u
     }
   });
 
-  it("ATOMICIDAD: efectivo con la caja sin sesión abierta, o sin caja, deja el genérico y NADA escrito (ni pago, ni egreso, ni auditoría); se puede pagar por otro medio", async () => {
+  it("ATOMICIDAD: efectivo con la caja sin sesión abierta (dice que hay que abrirla) o sin caja (el genérico) deja NADA escrito (ni pago, ni egreso, ni auditoría); se puede pagar por otro medio", async () => {
     const m = await armar();
     const { rows } = await c.dueno.query<{ id: string }>(
       "insert into caja (empresa_id, sucursal_id, nombre) values ($1, $2, 'Sin abrir') returning id",
@@ -266,7 +266,13 @@ describe.skipIf(base === null)("composición web: declarar y anular el pago de u
     );
     const cerrada = rows[0]?.id as string;
     const antes = await movimientos(m.caja.sesionId);
-    esGenerico(await declararElPago(d, m.e.gerente, enEfectivo(m.comprobanteId, cerrada)));
+    // La caja sin sesión abierta dice qué hay que hacer (DEC-PAN-122); sin caja, el genérico.
+    expect(
+      await declararElPago(d, m.e.gerente, enEfectivo(m.comprobanteId, cerrada)),
+    ).toMatchObject({
+      ok: false,
+      error: { codigo: "COMPRAS_CAJA_CERRADA" },
+    });
     const sinCaja = await declararElPago(d, m.e.gerente, {
       clave: nuevoId(),
       comprobanteId: m.comprobanteId,
