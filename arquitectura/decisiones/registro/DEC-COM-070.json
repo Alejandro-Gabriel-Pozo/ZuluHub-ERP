@@ -3,7 +3,7 @@
   "fecha": "2026-12-04",
   "quien": "dueño",
   "tipo": "DINERO",
-  "estado": "CONFIRMADA",
+  "estado": "PENDIENTE_DE_OK",
   "decision": "Libro IVA Compras (lectura y Excel): una fila por comprobante de proveedor (mercadería y gastos juntos) en el mes de su período (o el de la fecha del comprobante); anular NO cambia un mes ya presentado: la anulación es una fila nueva en el mes en que se anula, con los importes del original y el signo contrario; las notas de crédito van en negativo; el crédito fiscal computable se lee lo guardado, no se recalcula. Se ve y se descarga con compras.exportar y costos.ver, con alcance sobre todas las sucursales.",
   "que_cambia": "Qué muestra el libro de cada mes y qué pasa con un mes ya presentado cuando se anula algo. Revertir: sacar la consulta libroIvaCompras y su pantalla; no hay migración ni dato nuevo.",
   "donde": "Aprobado por el dueño el 04/12/2026 («sí, con dos agregados»: percepciones por tipo y punto de venta más número en cada fila; opción A con regla nueva para la anulación), encargo PR-LIVA-1 §3 y §7, relayado por el orquestador. SUPUESTOS del encargo: alcance «TODAS» (costo de revertir medio); el libro cubre los meses completos entre «desde» y «hasta» (hasta 12 meses)."

@@ -29,7 +29,7 @@ export function FormularioDelLibroIva({
     <FormularioDeFiltros accion={accion} aplicar={textos.aplicar}>
       <div className={estilos["fechas"]}>
         <Campo
-          dato="fecha-desde-de-compra"
+          dato="fecha-desde-del-libro-iva"
           etiqueta={textos.desde}
           nombre="desde"
           tipo="date"
@@ -37,7 +37,7 @@ export function FormularioDelLibroIva({
           alCambiar={setDesde}
         />
         <Campo
-          dato="fecha-hasta-de-compra"
+          dato="fecha-hasta-del-libro-iva"
           etiqueta={textos.hasta}
           nombre="hasta"
           tipo="date"
