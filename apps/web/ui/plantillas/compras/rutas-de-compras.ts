@@ -14,6 +14,9 @@ export const RUTA_DE_GASTOS = `${RUTA_DE_COMPRAS}/gastos`;
 /** «Libro IVA Compras» (PR-LIVA-1): la pantalla y su descarga de Excel. */
 export const RUTA_DEL_LIBRO_IVA = `${RUTA_DE_COMPRAS}/libro-iva`;
 export const RUTA_DE_EXPORTAR_EL_LIBRO_IVA = `${RUTA_DEL_LIBRO_IVA}/exportar`;
+/** «Gasto por rubro y sucursal» (GS-4): la pantalla y su descarga de Excel. */
+export const RUTA_DEL_GASTO_POR_RUBRO = `${RUTA_DE_COMPRAS}/gasto-por-rubro`;
+export const RUTA_DE_EXPORTAR_EL_GASTO_POR_RUBRO = `${RUTA_DEL_GASTO_POR_RUBRO}/exportar`;
 export const RUTA_DE_NUEVO_GASTO = `${RUTA_DE_GASTOS}/nuevo`;
 export const rutaDelGasto = (comprobanteId: string): string =>
   `${RUTA_DE_GASTOS}/${encodeURIComponent(comprobanteId)}`;
