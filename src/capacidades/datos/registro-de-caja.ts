@@ -231,9 +231,12 @@ export const DATOS_DE_CAJA = {
       CORRECCION_PROPOSITO(
         "Medio al que pasa un cobro (elección cerrada entre los medios activos de la empresa que ofrece el servidor) en el diálogo «Corregir medio» del cierre del día.",
       ),
+      DEVOLUCION_PROPOSITO(
+        "Medio por el que se devuelve una parte de lo cobrado de un ticket, además de los del cobro: cualquier medio activo de la empresa, de la lista cerrada que ofrece el servidor, en la hoja «Devolver» (VFCP-10).",
+      ),
     ],
-    consumidores: [COBRO_FILA, COBRAR_A_CUENTA, MODAL_DE_CORREGIR_MEDIO],
-    ponerPor: ["tickets.cobrar", "cobros.corregir_medio"],
+    consumidores: [COBRO_FILA, COBRAR_A_CUENTA, MODAL_DE_CORREGIR_MEDIO, HOJA_DE_DEVOLVER],
+    ponerPor: ["tickets.cobrar", "cobros.corregir_medio", "devoluciones.registrar"],
     requiere: REQUIERE_CAJA,
   },
   "cuenta-de-cobro": {
@@ -245,9 +248,12 @@ export const DATOS_DE_CAJA = {
       CORRECCION_PROPOSITO(
         "Cuenta de cobro de la corrección (elección cerrada entre las cuentas activas de la sucursal que admite el medio, o «Sin cuenta») en el diálogo «Corregir medio» del cierre del día.",
       ),
+      DEVOLUCION_PROPOSITO(
+        "Cuenta de cobro, opcional, del medio extra por el que se devuelve en la hoja «Devolver» (VFCP-10): las cuentas activas de la sucursal de trabajo que admite ese medio, que ofrece el servidor.",
+      ),
     ],
-    consumidores: [COBRO_FILA, COBRAR_A_CUENTA, MODAL_DE_CORREGIR_MEDIO],
-    ponerPor: ["tickets.cobrar", "cobros.corregir_medio"],
+    consumidores: [COBRO_FILA, COBRAR_A_CUENTA, MODAL_DE_CORREGIR_MEDIO, HOJA_DE_DEVOLVER],
+    ponerPor: ["tickets.cobrar", "cobros.corregir_medio", "devoluciones.registrar"],
     requiere: REQUIERE_CAJA,
   },
   // Pantalla «Salida de dinero»: el importe se tipea sin signo y viaja como texto decimal (el servidor pone el signo negativo); categoría, tercero, referencia y motivo los valida el dominio una vez.
@@ -351,7 +357,7 @@ export const DATOS_DE_CAJA = {
     ficha: "src/modulos/caja/dominio/importes.ts",
     propositos: [
       DEVOLUCION_PROPOSITO(
-        "Importe en pesos que se devuelve por cada medio con que se cobró un ticket, en la hoja «Devolver» de su ficha; vacío es «no se devuelve nada por ese medio».",
+        "Importe en pesos que se devuelve por cada medio con que se cobró un ticket (y por cada otro medio que se agregue, VFCP-10), en la hoja «Devolver» de su ficha; vacío es «no se devuelve nada por ese medio».",
       ),
     ],
     consumidores: [HOJA_DE_DEVOLVER],

@@ -151,6 +151,11 @@ export function crearEntornoDeCaja(
           )?.activo === true,
       },
       // Lo único que caja mira del ticket (VFCP-9): como la composición, con el repositorio de ventas.
+      bloquearTicketDeLaCobranza: (empresa, cobranza) =>
+        crearRepositorioDeTickets(db.withTables<VentasDb>()).bloquearTicketDeLaCobranza(
+          empresa,
+          cobranza,
+        ),
       ticketAnuladoDeLaCobranza: (empresa, cobranza) =>
         crearRepositorioDeTickets(db.withTables<VentasDb>()).ticketAnuladoDeLaCobranza(
           empresa,

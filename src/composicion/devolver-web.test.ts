@@ -128,6 +128,9 @@ describe("la hoja de devolver", () => {
       dato: {
         cobranzaId: COBRANZA,
         caja: null,
+        medios: [
+          { medioDePagoId: MEDIO, medioTipo: "TRANSFERENCIA", medioNombre: null, cuentas: [] },
+        ],
         resto: [
           {
             medioDePagoId: MEDIO,
@@ -163,6 +166,67 @@ describe("la hoja de devolver", () => {
       },
     });
     expect(JSON.stringify(r)).not.toContain(P1);
+  });
+
+  it("VFCP-10: ofrece los medios ACTIVOS con las cuentas activas de la sucursal de trabajo que cada medio admite; sin sucursal, sin cuentas", async () => {
+    const medios = ok({
+      medios: [
+        { id: MEDIO, tipo: "TRANSFERENCIA", nombre: null, activo: true },
+        { id: "m-inactivo", tipo: "QR", nombre: null, activo: false },
+        { id: "m-efectivo", tipo: "EFECTIVO", nombre: "Caja chica", activo: true },
+      ],
+    });
+    const cuentas = ok({
+      cuentas: [
+        {
+          id: CUENTA,
+          tipo: "CUENTA_BANCARIA",
+          nombre: "Banco Río",
+          sucursalId: SUCURSAL,
+          activa: true,
+        },
+        {
+          id: "c-otra-sucursal",
+          tipo: "CUENTA_BANCARIA",
+          nombre: "Otra",
+          sucursalId: "otra",
+          activa: true,
+        },
+        {
+          id: "c-inactiva",
+          tipo: "CUENTA_BANCARIA",
+          nombre: "Vieja",
+          sucursalId: SUCURSAL,
+          activa: false,
+        },
+        {
+          id: "c-terminal",
+          tipo: "TERMINAL",
+          nombre: "Posnet",
+          sucursalId: SUCURSAL,
+          activa: true,
+        },
+      ],
+    });
+    const x = armar({ medios, cuentas });
+    const r = await datosDeLaHojaDeDevolver(x.d, CONTEXTO, { cobranzaId: COBRANZA }, SUCURSAL);
+    expect(r.ok && r.dato.medios).toEqual([
+      {
+        medioDePagoId: MEDIO,
+        medioTipo: "TRANSFERENCIA",
+        medioNombre: null,
+        cuentas: [{ cuentaDeCobroId: CUENTA, nombre: "Banco Río" }],
+      },
+      {
+        medioDePagoId: "m-efectivo",
+        medioTipo: "EFECTIVO",
+        medioNombre: "Caja chica",
+        cuentas: [],
+      },
+    ]);
+    const sin = armar({ medios, cuentas });
+    const s = await datosDeLaHojaDeDevolver(sin.d, CONTEXTO, { cobranzaId: COBRANZA }, null);
+    expect(s.ok && s.dato.medios.every((m) => m.cuentas.length === 0)).toBe(true);
   });
 
   it("VFCP-9: con la sucursal de trabajo trae la ÚNICA caja abierta con su nombre; sin sucursal, sin caja, con más de una o sin poder leer, la caja es null; un resto ambiguo sale null", async () => {
