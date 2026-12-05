@@ -1,0 +1,11 @@
+{
+  "id": "DEC-PAN-001",
+  "fecha": "2026-12-05",
+  "quien": "dueño",
+  "tipo": "SIN_DECISION",
+  "estado": "CONFIRMADA",
+  "decision": "Dos elementos hermanos de una fila o lista cuentan como superpuestos en pantalla chica si se pisan más de 2 px en ancho y en alto.",
+  "que_cambia": "Qué mide la regla R-SUPERPOSICION. Revertir: cambiar el umbral en una constante.",
+  "donde": "Dueño 05/12/2026, respuesta a las tres decisiones técnicas del paso 1 de pantalla chica (relayada por el orquestador); test/recorrido/apoyo/pantalla-chica.ts",
+  "motivo": "Solo cambia qué mide una prueba de recorrido en modo solo midiendo; no cambia nada que vea el cliente ni dinero ni permisos."
+}
