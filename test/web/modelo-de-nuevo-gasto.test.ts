@@ -41,7 +41,13 @@ describe("el modelo de «Nuevo gasto»", () => {
       percepciones: [],
       totalSegunFactura: "12100.00",
     });
-    expect(gastoParaCotizar({ ...COMPLETO, tipo: "FACTURA_C", percepciones: { importes: { PERCEPCION_IVA: "50.00" }, descripcion: "" } })).toEqual({
+    expect(
+      gastoParaCotizar({
+        ...COMPLETO,
+        tipo: "FACTURA_C",
+        percepciones: { importes: { PERCEPCION_IVA: "50.00" }, descripcion: "" },
+      }),
+    ).toEqual({
       tipo: "FACTURA_C",
       lineas: [{ cantidadFacturada: "1", precioNeto: "10000.00", alicuota: null }],
       percepciones: [{ tipo: "PERCEPCION_IVA", importe: "50.00" }],
