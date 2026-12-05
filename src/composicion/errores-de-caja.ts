@@ -164,6 +164,8 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCaja | Codigo
   DEVOLUCION_NO_ENCONTRADA: "CAJA_ACCION_NO_PERMITIDA",
   DEVOLUCION_YA_ANULADA: "CAJA_ACCION_NO_PERMITIDA",
   MEDIO_NO_ADMITIDO: "CAJA_ACCION_NO_PERMITIDA",
+  // El piso de cero del efectivo (DEC-CAJ-100/103): texto aprobado propio, con el motivo corregible (pagar por otro medio o abrir con más fondo).
+  CAJA_SIN_EFECTIVO_SUFICIENTE: "CAJA_SIN_EFECTIVO_SUFICIENTE",
   // La imputación de una salida de gasto (GS-CAJA): sin texto propio aprobado, el genérico.
   RUBRO_OBLIGATORIO: "CAJA_ACCION_NO_PERMITIDA",
   RUBRO_NO_ADMITIDO: "CAJA_ACCION_NO_PERMITIDA",

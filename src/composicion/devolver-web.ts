@@ -142,8 +142,6 @@ export function datosDeLaHojaDeDevolver(
 export type DevolucionHechaParaLaPantalla = Readonly<{
   devolucionId: string;
   quedaPorDevolver: ImporteJson;
-  /** El efectivo esperado no alcanzaba: la devolución entró igual y quedó la constancia. */
-  efectivoNoAlcanzaba: boolean;
   yaExistia: boolean;
 }>;
 
@@ -168,7 +166,6 @@ export function devolverLoCobrado(
     (salida) => ({
       devolucionId: salida.devolucionId,
       quedaPorDevolver: salida.quedaPorDevolver,
-      efectivoNoAlcanzaba: salida.avisos.includes("EFECTIVO_NO_ALCANZA"),
       yaExistia: salida.yaExistia,
     }),
   );

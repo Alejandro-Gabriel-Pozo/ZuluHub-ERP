@@ -71,6 +71,13 @@ export interface RepositorioDeSesiones {
    * (UPDATE) esperan al cobro en vuelo, y el cobro que llega después los ve. Solo la sesión: la caja no se bloquea.
    */
   vigenteDeLaCajaCompartida(empresa: EmpresaId, cajaId: string): Promise<SesionGuardada | null>;
+  /**
+   * Lo mismo, tomando la fila de la sesión con `FOR UPDATE` hasta el fin de la transacción: la cerradura de quien SACA efectivo (DEC-CAJ-100). Dos egresos de la misma sesión
+   * se esperan entre sí (con `FOR SHARE` no lo hacen) y recién después de tomarla se lee el efectivo esperado. Un cobro (`FOR SHARE`) o un cierre (`UPDATE`) esperan al egreso en vuelo.
+   */
+  vigenteParaEgresar(empresa: EmpresaId, cajaId: string): Promise<SesionGuardada | null>;
+  /** Una sesión por su id, con la misma cerradura `FOR UPDATE` (el egreso manual llega con el id de la sesión). `null` si no existe o es de otra empresa. */
+  obtenerParaEgresar(empresa: EmpresaId, id: string): Promise<SesionGuardada | null>;
   /** Alta de una sesión `ABIERTA` con su sello. Devuelve el id que genera la base. */
   abrir(nueva: SesionNueva): Promise<string>;
   /** `ABIERTA → EN_CIERRE`; `false` si no cambió ninguna fila (no estaba abierta). */
@@ -207,6 +214,26 @@ export function crearRepositorioDeSesiones(db: Kysely<CajaDb>): RepositorioDeSes
         .where("s.caja_id", "=", cajaId)
         .where("s.estado", "<>", "CERRADA")
         .forShare("s")
+        .executeTakeFirst();
+      return fila === undefined ? null : aSesion(fila);
+    },
+
+    async vigenteParaEgresar(empresa, cajaId) {
+      const fila = await seleccionar()
+        .where("s.empresa_id", "=", empresa)
+        .where("s.caja_id", "=", cajaId)
+        .where("s.estado", "<>", "CERRADA")
+        .forUpdate("s")
+        .executeTakeFirst();
+      return fila === undefined ? null : aSesion(fila);
+    },
+
+    async obtenerParaEgresar(empresa, id) {
+      if (!esUuid(id)) return null;
+      const fila = await seleccionar()
+        .where("s.empresa_id", "=", empresa)
+        .where("s.id", "=", id)
+        .forUpdate("s")
         .executeTakeFirst();
       return fila === undefined ? null : aSesion(fila);
     },

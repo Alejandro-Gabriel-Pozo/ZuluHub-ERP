@@ -126,6 +126,24 @@
       "decision": "DEC-PAN-122"
     }
   },
+  "caja.error.sin_efectivo_suficiente": {
+    "porDefecto": "No hay efectivo suficiente en la caja para esta salida.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/errores-de-caja.ts",
+        "nombre": "traducirErrorDeCaja"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/errores-de-compras.ts",
+        "nombre": "traducirErrorDeCompras"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-100"
+    }
+  },
   "caja.pantalla.titulo": {
     "porDefecto": "Caja"
   },

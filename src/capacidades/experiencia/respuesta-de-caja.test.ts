@@ -16,6 +16,7 @@ describe("códigos públicos de la configuración de caja", () => {
       CAJA_IDENTIFICADOR_INVALIDO: "caja.error.identificador_invalido",
       CAJA_ACCION_NO_PERMITIDA: "caja.error.accion_no_permitida",
       CAJA_SERVICIO_ABIERTO: "caja.error.servicio_abierto",
+      CAJA_SIN_EFECTIVO_SUFICIENTE: "caja.error.sin_efectivo_suficiente",
     });
     // Motivo corregible (DEC-PAN-122): el texto aprobado por el dueño el 05/12/2026.
     expect(CATALOGO_DE_TEXTOS["caja.error.servicio_abierto"].porDefecto).toBe(
@@ -35,6 +36,9 @@ describe("códigos públicos de la configuración de caja", () => {
     );
     expect(CATALOGO_DE_TEXTOS["caja.error.accion_no_permitida"].porDefecto).toBe(
       "Esta acción no está permitida",
+    );
+    expect(CATALOGO_DE_TEXTOS["caja.error.sin_efectivo_suficiente"].porDefecto).toBe(
+      "No hay efectivo suficiente en la caja para esta salida.",
     );
   });
 
