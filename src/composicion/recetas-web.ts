@@ -255,11 +255,9 @@ export async function guardarLaReceta(
   const entrada = aEntradaDeGuardarReceta(leido.valor);
   if (entrada === null) return { ok: false, error: GENERICO };
   try {
-    const guardada = await d.casosDeUso().guardarComposicion(contexto, entrada);
+    const hecha = await d.casosDeUso().guardarComposicion(contexto, entrada);
     return aRespuesta(
-      guardada.ok
-        ? guardada
-        : errDelRechazo(d.respuesta, "recetas", guardada.error, traducirErrorDeReceta),
+      hecha.ok ? hecha : errDelRechazo(d.respuesta, "recetas", hecha.error, traducirErrorDeReceta),
       d.respuesta,
       (valor) => ({
         productoId: entrada.productoId,
