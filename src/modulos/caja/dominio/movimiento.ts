@@ -108,7 +108,9 @@ export function decidirEgresoDeEfectivo(
   esperadoAntes: Importe,
   egreso: Importe,
 ): Resultado<true, ErrorDeEgresoDeEfectivo> {
-  return egresoSuperaElEfectivo(esperadoAntes, egreso) ? err("CAJA_SIN_EFECTIVO_SUFICIENTE") : ok(true);
+  return egresoSuperaElEfectivo(esperadoAntes, egreso)
+    ? err("CAJA_SIN_EFECTIVO_SUFICIENTE")
+    : ok(true);
 }
 
 export type ErrorDeJornadaACorregir =

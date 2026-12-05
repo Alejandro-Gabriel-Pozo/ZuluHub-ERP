@@ -1746,9 +1746,9 @@ describe.skipIf(base === null)("operación de caja: casos de uso y consultas", (
       expect(await foto(m)).toBe(antes);
       expect(await auditorias(m, "MOVIMIENTO_MANUAL_REGISTRADO")).toBe(0);
       // Un egreso igual al esperado pasa: queda en cero, no por debajo.
-      expect(await manual(m, sesion, { sentido: "EGRESO", importe: pesos("100.00") })).toMatchObject(
-        { ok: true },
-      );
+      expect(
+        await manual(m, sesion, { sentido: "EGRESO", importe: pesos("100.00") }),
+      ).toMatchObject({ ok: true });
       expect(await esperadoDe(sesion)).toBe("0.00");
       expect(await auditorias(m, "EGRESO_SUPERA_EFECTIVO")).toBe(0);
     });
