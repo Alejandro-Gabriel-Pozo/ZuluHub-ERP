@@ -243,9 +243,7 @@ describe.skipIf(base === null)(
       const m = await armar();
       const operador = m.e.operador;
       const listadas = async (quien: typeof operador) =>
-        valorDe(
-          await c.consultas.listarNotasDeCredito(quien, { proveedorId: m.proveedor }),
-        )
+        valorDe(await c.consultas.listarNotasDeCredito(quien, { proveedorId: m.proveedor }))
           .filas.map((f) => f.comprobanteId)
           .sort();
       expect(await listadas(operador)).toEqual([m.notaPropia]);
@@ -261,19 +259,13 @@ describe.skipIf(base === null)(
         valorDe(await c.consultas.obtenerNotaDeCredito(operador, { comprobanteId: nuevoId() })),
       ).toBeNull();
       expect(
-        valorDe(
-          await c.consultas.notasDeLaFactura(operador, { facturaId: m.facturaAjena }),
-        ),
+        valorDe(await c.consultas.notasDeLaFactura(operador, { facturaId: m.facturaAjena })),
       ).toBeNull();
       expect(
-        valorDe(
-          await c.consultas.notasDeLaFactura(operador, { facturaId: m.facturaPropia }),
-        ),
+        valorDe(await c.consultas.notasDeLaFactura(operador, { facturaId: m.facturaPropia })),
       ).not.toBeNull();
       expect(
-        valorDe(
-          await c.consultas.notasDeLaFactura(m.e.gerente, { facturaId: m.facturaAjena }),
-        ),
+        valorDe(await c.consultas.notasDeLaFactura(m.e.gerente, { facturaId: m.facturaAjena })),
       ).not.toBeNull();
     });
 
