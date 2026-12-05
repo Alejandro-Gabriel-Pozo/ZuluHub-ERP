@@ -2,7 +2,6 @@ import { formatearImporte } from "../../../patrones/formato-fiscal";
 import estilos from "../Compras.module.css";
 import { HojaDeAjustarSaldo } from "./HojaDeAjustarSaldo.cliente";
 import { HojaDeAnularEnLaCuenta } from "./HojaDeAnularEnLaCuenta.cliente";
-import { HojaDeRecuperarSaldo } from "./HojaDeRecuperarSaldo.cliente";
 import {
   armarElDesglose,
   armarLasFacturasAPagar,
@@ -35,19 +34,15 @@ export type PropsDeLasSeccionesDeSaldo = Readonly<{
 }>;
 
 /**
- * La parte de arriba de la cuenta del proveedor (Compras CP-5b; maqueta `cuenta-corriente-proveedores.html`): las tres cifras («Debemos», «Saldo a favor», «Saldo»), «Ajustar saldo» (solo si la persona puede ajustar), «Recuperar saldo a favor»
- * (CP-4a: solo con permiso de pagar y con algún saldo a favor que se pueda reintegrar; sin saldo, no hay botón) y «Facturas a
+ * La parte de arriba de la cuenta del proveedor (Compras CP-5b; maqueta `cuenta-corriente-proveedores.html`): las tres cifras («Debemos», «Saldo a favor», «Saldo»), «Ajustar saldo» (solo si la persona puede ajustar) y «Facturas a
  * pagar» con la marca «vencida» (que se MARCA y no bloquea nada). Mostrar no es autorizar: el servidor decide permiso y alcance en cada acción; con alcance menor que todas las sucursales la página ni dibuja esta parte.
  */
 export function SeccionDeSaldoDelProveedor({
   cuenta,
   textos,
   ajustar,
-  recuperar,
 }: PropsDeLasSeccionesDeSaldo &
   Readonly<{
-    /** Con permiso de pagar: la acción de recuperar un saldo a favor ya ligada al proveedor, a la clave del intento y a la ruta. `null`: sin permiso, no hay botón. */
-    recuperar: Accion | null;
     /** Con permiso de ajustar: la acción ya ligada al proveedor, a la clave del intento y a la ruta, y las sucursales para repartir. `null`: sin permiso, no hay botón. */
     ajustar: Readonly<{
       accion: Accion;
@@ -76,14 +71,6 @@ export function SeccionDeSaldoDelProveedor({
           <HojaDeAjustarSaldo
             accion={ajustar.accion}
             sucursales={ajustar.sucursales}
-            textos={textos}
-          />
-        )}
-        {recuperar === null || cuenta.creditosReintegrables.length === 0 ? null : (
-          <HojaDeRecuperarSaldo
-            accion={recuperar}
-            creditos={cuenta.creditosReintegrables}
-            hoy={cuenta.alDia}
             textos={textos}
           />
         )}

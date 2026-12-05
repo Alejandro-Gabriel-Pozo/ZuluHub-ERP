@@ -13,6 +13,8 @@ import {
 import { personaId } from "../../src/primitivas/identificadores/marca";
 import { ok } from "../../src/primitivas/resultado/resultado";
 import { nuevoId, valorDe } from "./clientes-apoyo";
+import { cuitUnico } from "./entorno";
+import { numeroUnico } from "./unicos";
 import { montarCompras, type MontajeDeCompras } from "./compras-casos-apoyo";
 import {
   armarMundo,
@@ -87,6 +89,8 @@ describe.skipIf(base === null)("composición web: recuperar un saldo a favor", (
     motivo: "El proveedor devolvió el anticipo",
     ...extra,
   });
+  const cuentaDe = async (m: MundoDePagos) =>
+    dato(await cargarLaCuentaDeUnProveedor(d, m.e.gerente, m.proveedor));
   const cabeceras = (m: MundoDePagos) =>
     l.cuantos("reintegro_de_proveedor", "empresa_id = $1 and anula_a is null", [m.e.empresa]);
   const espejos = (m: MundoDePagos) =>
@@ -296,5 +300,89 @@ describe.skipIf(base === null)("composición web: recuperar un saldo a favor", (
     expect(await cabeceras(m)).toBe(1);
     expect(await cabeceras(otra)).toBe(0);
     expect(await espejos(m)).toBe(0);
+  });
+
+  it("ANULAR UNA NOTA CON REINTEGRO (decisión del dueño, 05/12): no se bloquea, pide motivo y la cuenta muestra lo que queda a cargo de la empresa", async () => {
+    const m = await armarMundo(c);
+    c.encenderPerilla("recepcion_separada");
+    c.encenderPerilla("conciliacion_de_tres_vias");
+    valorDe(
+      await c.casos.configurarCompras(m.e.gerente, { nivel: "TRES_VIAS", versionEsperada: 1 }),
+    );
+    const harina = (await c.articulo(m.e, { unidadBase: "GRAMO", dimension: "MASA" })).producto;
+    valorDe(await c.casos.agregarPuntoDeVenta(m.e.gerente, { parteId: m.proveedor, numero: 5 }));
+    const factura = valorDe(
+      await c.casos.registrarFactura(m.e.operador, {
+        clave: nuevoId(),
+        proveedorId: m.proveedor,
+        factura: {
+          tipo: "FACTURA_A",
+          puntoDeVenta: 5,
+          numero: numeroUnico(),
+          fecha: "2026-10-10",
+          lineas: [
+            { productoId: harina, cantidadFacturada: "1000", precioNeto: "1", alicuota: "21" },
+          ],
+          totalSegunFactura: "1210.00",
+          cuitDelProveedor: cuitUnico(),
+        },
+      }),
+    ).comprobanteId;
+    valorDe(
+      await c.casos.declararPago(m.e.gerente, {
+        clave: nuevoId(),
+        comprobanteId: factura,
+        fechaDePago: "2026-10-11",
+        medio: "TRANSFERENCIA",
+      }),
+    );
+    const nota = valorDe(
+      await c.casos.registrarNotaDeCredito(m.e.gerente, {
+        clave: nuevoId(),
+        proveedorId: m.proveedor,
+        facturaId: factura,
+        nota: {
+          tipo: "NOTA_CREDITO_A",
+          puntoDeVenta: 5,
+          numero: numeroUnico(),
+          fecha: "2026-11-10",
+          importes: [{ alicuota: "0", neto: "605.00" }],
+          totalSegunNota: "605.00",
+        },
+      }),
+    ).comprobanteId;
+    dato(
+      await registrarUnReintegro(
+        d,
+        m.e.gerente,
+        pedido(m, nota, {
+          importe: "605.00",
+          credito: { tipo: "NOTA_DE_CREDITO", id: nota, orden: 1 },
+        }),
+      ),
+    );
+    expect((await cuentaDe(m)).saldo).toBe("0.00");
+    // Sin motivo no se anula: la nota sigue vigente y la cuenta no cambia.
+    const sinMotivo = await c.casos.anularNotaDeCredito(m.e.gerente, {
+      comprobanteId: nota,
+      motivo: "",
+    });
+    expect(sinMotivo.ok).toBe(false);
+    expect((await cuentaDe(m)).saldo).toBe("0.00");
+    // Con motivo se anula aunque tenga un reintegro (no se bloquea).
+    valorDe(
+      await c.casos.anularNotaDeCredito(m.e.gerente, {
+        comprobanteId: nota,
+        motivo: "La nota se cargó contra otra factura",
+      }),
+    );
+    const despues = await cuentaDe(m);
+    // Lo que el proveedor devolvió ya no tiene crédito que lo respalde: queda a cargo de la empresa («Debemos») y a la vista.
+    expect(despues.saldo).toBe("605.00");
+    expect(despues.movimientos.find((x) => x.clase === "REINTEGRO_DE_PROVEEDOR")).toMatchObject({
+      importe: "605.00",
+      reintegroAnulable: true,
+    });
+    c.apagarPerillas();
   });
 });

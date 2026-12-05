@@ -1,7 +1,7 @@
 {
   "id": "DEC-COM-116",
   "fecha": "2026-12-05",
-  "quien": "dueño",
+  "quien": "padre",
   "tipo": "CLIENTE",
   "estado": "CONFIRMADA",
   "decision": "Textos del reintegro del proveedor: «Recuperar saldo a favor», «Registrar reintegro» y, para la fila del estado de cuenta, «Reintegro del proveedor». Se descarta «Reintegro» suelto.",

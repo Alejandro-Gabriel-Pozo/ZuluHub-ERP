@@ -281,7 +281,6 @@ describe("SeccionDeSaldoDelProveedor", () => {
       <SeccionDeSaldoDelProveedor
         cuenta={CUENTA}
         textos={textos}
-        recuperar={null}
         ajustar={{ accion: () => Promise.resolve(CUENTA_INICIAL), sucursales: SUCURSALES }}
       />,
     );
@@ -294,14 +293,7 @@ describe("SeccionDeSaldoDelProveedor", () => {
   });
 
   it("sin permiso de ajustar no hay botón", async () => {
-    await render(
-      <SeccionDeSaldoDelProveedor
-        cuenta={CUENTA}
-        textos={textos}
-        recuperar={null}
-        ajustar={null}
-      />,
-    );
+    await render(<SeccionDeSaldoDelProveedor cuenta={CUENTA} textos={textos} ajustar={null} />);
     await expect.element(page.getByRole("heading", { name: "Facturas a pagar" })).toBeVisible();
     expect(page.getByRole("button", { name: "Ajustar saldo" }).elements()).toHaveLength(0);
   });
@@ -487,31 +479,15 @@ describe("HojaDeRecuperarSaldo", () => {
 });
 
 describe("SeccionDeSaldoDelProveedor: «Recuperar saldo a favor»", () => {
-  const seccion = (
-    recuperarAccion: Accion | null,
-    creditosReintegrables: readonly CreditoParaElegir[],
-  ) => (
-    <SeccionDeSaldoDelProveedor
-      cuenta={{ ...CUENTA, creditosReintegrables }}
-      textos={textos}
-      recuperar={recuperarAccion}
-      ajustar={null}
-    />
-  );
-
-  it("el botón está solo con permiso Y con algún saldo que se pueda reintegrar", async () => {
-    const accion: Accion = () => Promise.resolve(CUENTA_INICIAL);
-    const { unmount } = await render(seccion(accion, [ANTICIPO]));
-    await expect
-      .element(page.getByRole("button", { name: "Recuperar saldo a favor" }))
-      .toBeVisible();
-    await unmount();
-    const sinSaldo = await render(seccion(accion, []));
-    expect(page.getByRole("button", { name: "Recuperar saldo a favor" }).elements()).toHaveLength(
-      0,
+  it("el encabezado de la cuenta no lo ofrece, aunque haya saldo para reintegrar: va con los botones de pago", async () => {
+    await render(
+      <SeccionDeSaldoDelProveedor
+        cuenta={{ ...CUENTA, creditosReintegrables: [ANTICIPO] }}
+        textos={textos}
+        ajustar={null}
+      />,
     );
-    await sinSaldo.unmount();
-    await render(seccion(null, [ANTICIPO]));
+    await expect.element(page.getByRole("heading", { name: "Facturas a pagar" })).toBeVisible();
     expect(page.getByRole("button", { name: "Recuperar saldo a favor" }).elements()).toHaveLength(
       0,
     );
@@ -540,12 +516,12 @@ describe("SeccionDeEstadoDeCuenta: anular un reintegro", () => {
     />
   );
 
-  it("un reintegro vigente ofrece «Anular» con su id, sin texto inventado para su nombre; sin permiso no hay botón", async () => {
+  it("un reintegro vigente se llama «Reintegro del proveedor» (texto aprobado por el dueño) y ofrece «Anular» con su id; sin permiso no hay botón", async () => {
     const anular = vi.fn<(id: string) => Accion>(() => () => Promise.resolve(CUENTA_INICIAL));
     const { unmount } = await render(estado(anular));
     expect(page.getByRole("button", { name: "Anular" }).elements()).toHaveLength(1);
     expect(anular).toHaveBeenCalledWith("r1");
-    await expect.element(page.getByText(/10\/11\/2026 · —/)).toBeVisible();
+    await expect.element(page.getByText(/10\/11\/2026 · Reintegro del proveedor/)).toBeVisible();
     await unmount();
     await render(estado(null));
     expect(page.getByRole("button", { name: "Anular" }).elements()).toHaveLength(0);
