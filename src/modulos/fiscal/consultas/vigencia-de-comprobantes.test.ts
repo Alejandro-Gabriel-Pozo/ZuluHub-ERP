@@ -48,7 +48,14 @@ const importe = (t: string) => importeDesdeTexto(ARS, t);
 const factura = (
   id: ComprobanteParaVigencia["id"],
   estado: ComprobanteParaVigencia["estado"],
-): ComprobanteParaVigencia => ({ id, tipo: "FACTURA_B", estado, total: importe("100.00") });
+): ComprobanteParaVigencia => ({
+  id,
+  tipo: "FACTURA_B",
+  estado,
+  total: importe("100.00"),
+  ambiente: "PRODUCCION",
+  ambienteDelPuntoDeVenta: "PRODUCCION",
+});
 const notaDe = (estado: NotaParaAcreditar["estado"], total = "100.00"): NotaParaAcreditar => ({
   tipo: "NOTA_CREDITO_B",
   estado,
