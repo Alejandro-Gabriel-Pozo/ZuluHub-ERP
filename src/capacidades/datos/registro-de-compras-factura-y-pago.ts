@@ -305,7 +305,7 @@ export const DATOS_DE_COMPRAS_FACTURA_Y_PAGO = {
     requiere: REQUIERE_COMPRAS,
   },
   "descripcion-del-otro-tributo": {
-    // El largo y la forma de la descripción (una línea de hasta 80 caracteres) los lleva `comprobante.ts` (`LARGO_MAXIMO_DE_LA_DESCRIPCION_DE_TRIBUTO`); el servidor la exige solo con «otro tributo».
+    // El largo y la forma de la descripción (una línea de hasta 80 caracteres) los lleva `primitivas/texto/descripcion-de-tributo.ts`; el servidor la exige solo con «otro tributo».
     ficha: "src/modulos/compras/dominio/comprobante.ts",
     propositos: [
       DE_LAS_PERCEPCIONES(

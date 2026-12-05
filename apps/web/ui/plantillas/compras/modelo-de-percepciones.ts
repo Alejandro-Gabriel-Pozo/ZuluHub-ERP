@@ -1,4 +1,4 @@
-import { LARGO_MAXIMO_DE_LA_DESCRIPCION_DE_TRIBUTO } from "../../../../../src/modulos/compras/publico";
+import { LARGO_MAXIMO_DE_LA_DESCRIPCION_DE_TRIBUTO } from "../../../../../src/primitivas/texto/descripcion-de-tributo";
 
 /**
  * Las percepciones de una factura o de un gasto como las escribe la persona (PERCEP-1, dueño 05/12/2026, DEC-COM-090): UN campo de importe por tipo, en blanco; cuando una factura trae varias del mismo tipo (por ejemplo, dos
