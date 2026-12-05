@@ -89,6 +89,8 @@ function filaDe(
     mes,
     fechaDelComprobante: c.fechaDelComprobante,
     tipo: c.tipo,
+    clase: c.clase,
+    letra: ficha.letra,
     codigoDeArca: ficha.codigo,
     puntoDeVenta: c.puntoDeVenta,
     numero: c.numero,

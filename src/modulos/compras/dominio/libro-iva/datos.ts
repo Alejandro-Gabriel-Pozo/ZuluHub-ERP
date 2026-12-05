@@ -1,4 +1,8 @@
-import type { TipoDeComprobanteDeProveedor, TipoDeTributo } from "../comprobante";
+import type {
+  LetraDeComprobante,
+  TipoDeComprobanteDeProveedor,
+  TipoDeTributo,
+} from "../comprobante";
 
 /**
  * Lo que el Libro IVA Compras recibe de la base y lo que devuelve (PR-LIVA-1). Los importes viajan como texto decimal exacto de pesos (ADR-006): nunca `number`. El libro es una
@@ -54,6 +58,8 @@ export type FilaDelLibro = Readonly<{
   mes: string;
   fechaDelComprobante: string | null;
   tipo: TipoDeComprobanteDeProveedor;
+  clase: ClaseDeComprobanteDelLibro;
+  letra: LetraDeComprobante;
   /** El código de comprobante de ARCA del tipo (un solo lugar: `FICHA_DE_TIPO_DE_COMPROBANTE`). */
   codigoDeArca: number;
   puntoDeVenta: number | null;

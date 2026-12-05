@@ -164,6 +164,7 @@ export {
 export {
   ALICUOTAS_DEL_LIBRO,
   type AlicuotaDelLibro,
+  type ClaseDeComprobanteDelLibro,
   type FilaDelLibro,
   type LibroIvaCompras,
   type TotalesDelLibro,
