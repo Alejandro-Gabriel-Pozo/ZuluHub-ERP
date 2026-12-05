@@ -1,3 +1,5 @@
+import { importeDesdeTexto } from "../../../../../../src/primitivas/dinero/importe";
+import { ARS } from "../../../../../../src/primitivas/dinero/moneda";
 import { formatearFecha, formatearImporte } from "../../../patrones/formato-fiscal";
 import { direccionDeLasRetencionesIncompletas } from "../rutas-de-compras";
 import { nombreDelTipoDeRetencion } from "./modelo-de-pagos";
@@ -85,12 +87,13 @@ export function armarLasIncompletas(pagina: PaginaDeIncompletasParaLaPantalla, t
   };
 }
 
-/** Un importe o una alícuota (texto decimal, hasta 2 decimales) como centésimas para comparar sin mirar el formato (`"3.00"` y `"3"` son lo mismo); vacío o inválido es `null`. */
+/** Un importe o una alícuota (texto decimal, hasta 2 decimales) como centésimas para comparar sin mirar el formato (`"3.00"` y `"3"` son lo mismo), con las primitivas de dinero; vacío o inválido es `null`. */
 function centesimasDe(texto: string): bigint | null {
-  const t = texto.trim();
-  if (!/^\d{1,9}(\.\d{1,2})?$/.test(t)) return null;
-  const [enteros = "0", decimales = ""] = t.split(".");
-  return BigInt(enteros) * 100n + BigInt(decimales.padEnd(2, "0"));
+  try {
+    return texto.trim() === "" ? null : importeDesdeTexto(ARS, texto.trim()).unidades;
+  } catch {
+    return null;
+  }
 }
 
 const mismoNumero = (a: string, b: string): boolean => {
