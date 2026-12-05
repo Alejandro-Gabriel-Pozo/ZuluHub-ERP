@@ -43,7 +43,7 @@ export function PantallaDelLibroIva({ libro, textos, desde, hasta }: PropsDePant
         textos={{ desde: textos.desde, hasta: textos.hasta, aplicar: textos.aplicarFiltros }}
       />
       {armado === null ? null : (
-        <div className={tabla["contenedor"]}>
+        <div className={tabla["contenedor"]} role="region" aria-label={libro?.nombre} tabIndex={0}>
           <table className={tabla["tabla"]}>
             <thead>
               <tr>
