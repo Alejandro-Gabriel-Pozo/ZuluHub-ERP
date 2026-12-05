@@ -8,6 +8,8 @@ import {
 
 const HOJA: HojaDeDevolver = {
   cobranzaId: "b1",
+  resto: null,
+  caja: null,
   lineas: [],
   yaDevuelto: { moneda: "ARS", monto: "0.00" },
   quedaPorDevolver: { moneda: "ARS", monto: "0.00" },

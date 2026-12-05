@@ -93,14 +93,19 @@ describe.skipIf(base === null)("composición web: anular el cobro de una mesa", 
       cuentaId,
       ticketId: cobrada.dato.ticketId,
       ejemplarId: cobrada.dato.ejemplarId,
+      cajaId: caja.cajaId,
     };
   };
-  const anulacion = (c: { ticketId: string; ejemplarId: string }, cambios = {}) => ({
+  const anulacion = (
+    c: { ticketId: string; ejemplarId: string; cajaId: string },
+    cambios = {},
+  ) => ({
     claveIdempotencia: nuevaClave(),
     ticketId: c.ticketId,
     ejemplarBaseId: c.ejemplarId,
     ejemplarNuevoId: nuevoId(),
     motivo: "Se cobró de más",
+    cajaId: c.cajaId,
     ...cambios,
   });
   const contar = (tabla: string, e: EscenarioDeVentas) =>
@@ -114,7 +119,7 @@ describe.skipIf(base === null)("composición web: anular el cobro de una mesa", 
       [mesaId],
     );
 
-  it("anula con motivo: el ticket queda ANULADO con su registro y auditoría, la caja NO se toca y la mesa sigue libre", async () => {
+  it("anula con motivo: el ticket queda ANULADO con su registro y auditoría, la caja devuelve lo cobrado en la misma operación (VFCP-9) y la mesa sigue libre", async () => {
     const e = await m.escenario();
     const c = await mesaCobrada(e);
     const cajaAntes = await contar("movimiento_caja", e);
@@ -123,7 +128,8 @@ describe.skipIf(base === null)("composición web: anular el cobro de una mesa", 
     expect(r).toMatchObject({ ok: true, dato: { estado: "ANULADO", yaExistia: false } });
     expect(await estadoDelTicket(c.ticketId)).toBe("ANULADO");
     expect(await contar("ticket_correccion", e)).toBe(1);
-    expect(await contar("movimiento_caja", e)).toBe(cajaAntes);
+    // La devolución de lo cobrado: un egreso por el único medio (efectivo), y ninguna cobranza nueva.
+    expect(await contar("movimiento_caja", e)).toBe(cajaAntes + 1);
     expect(await contar("cobranza_de_ticket", e)).toBe(cobranzasAntes);
     expect(await cuentasAbiertas(c.mesaId)).toBe(0);
     expect(

@@ -1,5 +1,5 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
-import type { Importe } from "../../../primitivas/dinero/importe";
+import type { Importe, ImporteJson } from "../../../primitivas/dinero/importe";
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import type { ErrorDeJornada } from "../../../primitivas/tiempo/fecha-de-negocio";
 import type { Resultado } from "../../../primitivas/resultado/resultado";
@@ -8,7 +8,10 @@ import type { TxDeJornadas, ErrorDeJornadaNoAbierta } from "../../cierre/publico
 import type { RepositorioDeSucursales } from "../../empresas/publico";
 import type { TxDeCaja } from "../casos-de-uso/contrato";
 import type { DatosDelCobro, ErrorDeDatoDelCobro } from "../dominio/datos-del-cobro";
+import type { ErrorDeClave } from "../dominio/idempotencia-de-operacion";
 import type { ErrorDeParDeCobro } from "../dominio/medios";
+import type { ErrorDeResto } from "../dominio/resto-por-par";
+import type { ErrorAlEgresar } from "../egreso/contrato";
 import type { ReferenciaOpaca } from "../dominio/identidad-del-cobro";
 import type { EstadoDeCaja } from "../dominio/sesion";
 import type { DatoDelCobro, TipoDeCuenta, TipoDeMedio } from "../estados";
@@ -171,6 +174,43 @@ export type CobrosDeUnOrigen = Readonly<{
   cobros: readonly CobroConMedioVigente[];
 }>;
 
+export type EntradaDeDevolverElResto = Readonly<{
+  /** La clave de la anulación del ticket: de ella salen las claves de cada línea de la devolución. */
+  claveDeIdempotencia: string;
+  /**
+   * La caja abierta de donde sale el dinero; tiene que ser de la sucursal del ticket. `null` solo sirve si no queda nada por devolver (ya se devolvió todo por «Devolver»): con algo por devolver
+   * es `CAJA_OBLIGATORIA` y no se escribe nada. Con una caja, se valida siempre (existe, activa y de la sucursal del ticket).
+   */
+  cajaId: string | null;
+  /** La cobranza del ticket que se anula. */
+  cobranzaId: string;
+  /** La sucursal del TICKET (la fija ventas con el ticket de la base, nunca la pantalla). */
+  sucursalDelTicket: string;
+  motivo: string;
+}>;
+
+export type SalidaDeDevolverElResto = Readonly<{
+  /** `null`: no había nada por devolver (ya se devolvió todo por «Devolver»): no se movió la caja. */
+  devolucionId: string | null;
+  total: ImporteJson;
+  /** Una línea por par (medio, cuenta) con resto, con su importe. */
+  lineas: readonly Readonly<{
+    medioDePagoId: string;
+    cuentaDeCobroId: string | null;
+    importe: ImporteJson;
+  }>[];
+  /** El efectivo esperado no alcanzaba para alguna línea en efectivo: la devolución entra igual y queda la constancia (no bloquea). */
+  avisos: readonly "EFECTIVO_NO_ALCANZA"[];
+}>;
+
+export type ErrorAlDevolverElResto =
+  | ErrorAlEgresar
+  | ErrorDeClave
+  | ErrorDeResto
+  | "CAJA_OBLIGATORIA"
+  | "COBRANZA_NO_ENCONTRADA"
+  | "COBRANZA_DE_OTRA_SUCURSAL";
+
 export interface CajaParaVentas {
   /** 1. Lectura previa: qué mostrar antes de cobrar (decisión 145). No escribe. */
   estadoDeCajasParaCobrar(
@@ -196,4 +236,13 @@ export interface CajaParaVentas {
     contexto: ContextoOperativo,
     origen: ReferenciaOpaca,
   ): Promise<CobrosDeUnOrigen>;
+  /**
+   * 5. Devuelve lo que queda de una cobranza, por medio, en la transacción de ventas (anular un ticket cobrado: todo o nada). NO autoriza: ventas exige sus dos permisos.
+   * Solo corre en una transacción serializable.
+   */
+  devolverElRestoEnTx(
+    tx: TxDeCaja,
+    contexto: ContextoOperativo,
+    entrada: EntradaDeDevolverElResto,
+  ): Promise<Resultado<SalidaDeDevolverElResto, ErrorAlDevolverElResto>>;
 }

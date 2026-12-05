@@ -1,4 +1,5 @@
 import { nombreDelTipo } from "../caja/modelo-de-medios-de-pago";
+import type { DevolucionAlAnular } from "../cobrar/modelo-de-anular";
 import { esImporteValido } from "../cobrar/modelo-de-cobro";
 
 /**
@@ -27,9 +28,23 @@ type DevolucionDeLaFicha = Readonly<{
   anulada: boolean;
 }>;
 
+type LineaConResto = Readonly<{
+  medioDePagoId: string;
+  cuentaDeCobroId: string | null;
+  medioTipo: string;
+  medioNombre: string | null;
+  cuentaNombre: string | null;
+  /** Lo que devuelve anular el ticket por ese par (calculado por el servidor). */
+  importe: Importe;
+}>;
+
 export type HojaDeDevolver = Readonly<{
   cobranzaId: string;
   lineas: readonly LineaCobrada[];
+  /** VFCP-9: lo que devuelve anular el ticket, por medio; `null` si no se puede calcular sin ambigüedad. */
+  resto: readonly LineaConResto[] | null;
+  /** VFCP-9: la única caja abierta de la sucursal de trabajo, o `null`. */
+  caja: Readonly<{ cajaId: string; nombre: string }> | null;
   yaDevuelto: Importe;
   quedaPorDevolver: Importe;
   devoluciones: readonly DevolucionDeLaFicha[];
@@ -61,3 +76,24 @@ export const sePuedeDevolver = (
   cobranzaId: string | null,
   hoja: HojaDeDevolver | null,
 ): boolean => estado === "COBRADO" && cobranzaId !== null && hoja !== null;
+
+/**
+ * La hoja de anular de un ticket COBRADO en la ficha (VFCP-9): `null` si no queda nada por devolver (ya se devolvió todo por «Devolver»: se anula con la hoja de siempre, sin mover caja); si no, la caja, lo ya
+ * devuelto y el resto por medio que calculó el servidor.
+ */
+export function devolucionAlAnularDeLaHoja(hoja: HojaDeDevolver): DevolucionAlAnular | null {
+  if (!importeEscrito(hoja.quedaPorDevolver.monto)) return null;
+  return {
+    caja: hoja.caja,
+    yaDevuelto: importeEscrito(hoja.yaDevuelto.monto) ? hoja.yaDevuelto : null,
+    total: hoja.quedaPorDevolver,
+    lineas:
+      hoja.resto === null
+        ? null
+        : hoja.resto.map((l) => ({
+            clave: `${l.medioDePagoId}:${l.cuentaDeCobroId ?? ""}`,
+            rotulo: nombreDeLaLinea(l),
+            importe: l.importe,
+          })),
+  };
+}

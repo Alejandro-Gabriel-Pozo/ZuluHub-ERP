@@ -512,10 +512,38 @@ describe("PantallaDeCobro: el resultado y anular", () => {
     expect(alNuevaVenta).toHaveBeenCalledTimes(1);
   });
 
+  it("anular un ticket cobrado (VFCP-9): la hoja dice lo que se devuelve por medio, el total y manda SOLO la caja con que se cobró (nunca importes ni medios)", async () => {
+    const { anular } = await cobrada();
+    await userEvent.click(boton("Anular"));
+    await expect.element(page.getByRole("dialog").getByText("Se devuelve en caja:")).toBeVisible();
+    await expect
+      .element(
+        page.getByRole("dialog").getByRole("heading", { name: "Anular y devolver el dinero" }),
+      )
+      .toBeVisible();
+    await expect.element(page.getByRole("dialog").getByText("Efectivo")).toBeVisible();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    await userEvent.fill(campo("Motivo"), "Se cobró de más");
+    await userEvent.click(delCuadro("Anular y devolver el dinero"));
+    await expect.element(page.getByText("Anulado", { exact: true }).first()).toBeVisible();
+    const pedido = pedidoDe(anular, 0);
+    expect(pedido).toMatchObject({ cajaId: "caja-1" });
+    expect(Object.keys(pedido).sort()).toEqual(
+      [
+        "cajaId",
+        "claveIdempotencia",
+        "ejemplarBaseId",
+        "ejemplarNuevoId",
+        "motivo",
+        "ticketId",
+      ].sort(),
+    );
+  });
+
   it("anular sin motivo dice «Escribí el motivo» y no envía nada", async () => {
     const { anular } = await cobrada();
     await userEvent.click(boton("Anular"));
-    await userEvent.click(delCuadro("Anular"));
+    await userEvent.click(delCuadro("Anular y devolver el dinero"));
     await expect.element(page.getByText("Escribí el motivo")).toBeVisible();
     expect(anular).not.toHaveBeenCalled();
     expect(await violacionesDeAccesibilidad()).toEqual([]);
@@ -525,7 +553,7 @@ describe("PantallaDeCobro: el resultado y anular", () => {
     const { anular } = await cobrada();
     await userEvent.click(boton("Anular"));
     await userEvent.fill(campo("Motivo"), "  Se cobró de más  ");
-    await userEvent.click(delCuadro("Anular"));
+    await userEvent.click(delCuadro("Anular y devolver el dinero"));
     await expect.element(page.getByText("Anulado", { exact: true }).first()).toBeVisible();
     await expect.element(page.getByText("Se cobró de más")).toBeVisible();
     expect(anular).toHaveBeenCalledTimes(1);
@@ -554,7 +582,7 @@ describe("PantallaDeCobro: el resultado y anular", () => {
     });
     await userEvent.click(boton("Anular"));
     await userEvent.fill(campo("Motivo"), "Error de carga");
-    const confirmar = delCuadro("Anular");
+    const confirmar = delCuadro("Anular y devolver el dinero");
     tocar(confirmar);
     tocar(confirmar);
     await expect.element(page.getByText("Error de carga")).toBeVisible();
@@ -566,7 +594,7 @@ describe("PantallaDeCobro: el resultado y anular", () => {
     await cobrada({ anular: () => Promise.resolve(GENERICO) });
     await userEvent.click(boton("Anular"));
     await userEvent.fill(campo("Motivo"), "Error");
-    await userEvent.click(delCuadro("Anular"));
+    await userEvent.click(delCuadro("Anular y devolver el dinero"));
     await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
     await userEvent.click(delCuadro("Cancelar"));
     await expect.element(boton("Nueva venta")).toBeVisible();

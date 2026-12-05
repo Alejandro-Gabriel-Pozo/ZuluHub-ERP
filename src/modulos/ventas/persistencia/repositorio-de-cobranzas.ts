@@ -38,6 +38,8 @@ export interface RepositorioDeCobranzas {
   marcarCobrado(empresa: EmpresaId, id: TicketId, ejemplarVigenteVisto: number): Promise<boolean>;
   cobranzaPorClave(empresa: EmpresaId, clave: string): Promise<CobranzaGuardada | null>;
   cobranzaDeTicket(empresa: EmpresaId, ticket: TicketId): Promise<CobranzaGuardada | null>;
+  /** VFCP-9: ¿el ticket de esa cobranza está ANULADO? `null`: no hay cobranza con ese id en la empresa. Solo lectura. */
+  ticketAnuladoDeLaCobranza(empresa: EmpresaId, cobranza: string): Promise<boolean | null>;
   /**
    * Inserta la cobranza (clave y ticket únicos por empresa; el disparador exige ticket EMITIDO con su ejemplar vigente). `ON CONFLICT DO NOTHING`
    * sin objetivo: `false` si ya había una con esa clave o para ese ticket (el caso de uso relee y dice cuál); bajo SERIALIZABLE, chocar con una
@@ -95,6 +97,20 @@ export function crearRepositorioDeCobranzas(db: Kysely<VentasDb>): RepositorioDe
       return f === undefined
         ? null
         : { id: f.id, ticketId: ticketId(f.ticket_id), huella: f.huella, resultado: f.resultado };
+    },
+
+    async ticketAnuladoDeLaCobranza(empresa, cobranza) {
+      if (!esUuid(cobranza)) return null;
+      const f = await db
+        .selectFrom("cobranza_de_ticket as c")
+        .innerJoin("ticket as t", (j) =>
+          j.onRef("t.empresa_id", "=", "c.empresa_id").onRef("t.id", "=", "c.ticket_id"),
+        )
+        .select("t.estado")
+        .where("c.empresa_id", "=", empresa)
+        .where("c.id", "=", cobranza)
+        .executeTakeFirst();
+      return f === undefined ? null : f.estado === "ANULADO";
     },
 
     async insertarCobranza(empresa, alta) {

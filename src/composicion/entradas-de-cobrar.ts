@@ -111,6 +111,8 @@ const formaDeAnular = z.strictObject({
   /** El id del ejemplar de anulación: lo genera la pantalla y lo repite en cada reintento. */
   ejemplarNuevoId: identificador,
   motivo: texto,
+  /** La caja abierta de donde sale la devolución, solo con un ticket COBRADO (VFCP-9). Del navegador viaja SOLO la caja: el servidor calcula qué se devuelve y por qué medio. */
+  cajaId: identificador.optional(),
 });
 
 export type EntradaWebDeAnularElTicket = Readonly<z.output<typeof formaDeAnular>>;

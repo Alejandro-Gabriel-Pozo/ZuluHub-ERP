@@ -179,6 +179,7 @@ describe.skipIf(base === null)("composición web: servicios de la sucursal", () 
         ejemplarBaseId: t3.ejemplarId,
         ejemplarNuevoId: nuevoId(),
         motivo: "Error del cajero",
+        cajaId: await m.cajaDelCobro(t3.ticketId),
         sucursalDeTrabajo: e.sucursal,
       }),
     );

@@ -26,7 +26,12 @@ const P1 = "00000000-0000-4000-8000-000000000001";
 const pesos = (monto: string) => ({ moneda: "ARS", monto });
 const GENERICO = "CAJA_ACCION_NO_PERMITIDA";
 
-const abierta = { cajaId: CAJA, estado: "ABIERTA", jornadaVencida: false } as const;
+const abierta = {
+  cajaId: CAJA,
+  nombre: "Caja principal",
+  estado: "ABIERTA",
+  jornadaVencida: false,
+} as const;
 const estadoDe = (cajas: readonly unknown[], jornada = "ABIERTA") =>
   ok({ cajas, jornadaActual: { estado: jornada } });
 
@@ -70,6 +75,9 @@ function armar(cambios: Partial<Record<string, unknown>> = {}) {
             ],
             yaDevuelto: pesos("7000.00"),
             quedaPorDevolver: pesos("3000.00"),
+            restoPorMedio: [
+              { medioDePagoId: MEDIO, cuentaDeCobroId: CUENTA, importe: pesos("3000.00") },
+            ],
             mediosCobrados: [MEDIO],
           }),
       ),
@@ -119,6 +127,17 @@ describe("la hoja de devolver", () => {
       ok: true,
       dato: {
         cobranzaId: COBRANZA,
+        caja: null,
+        resto: [
+          {
+            medioDePagoId: MEDIO,
+            cuentaDeCobroId: CUENTA,
+            medioTipo: "TRANSFERENCIA",
+            medioNombre: null,
+            cuentaNombre: "Banco Río",
+            importe: pesos("3000.00"),
+          },
+        ],
         lineas: [
           {
             medioDePagoId: MEDIO,
@@ -144,6 +163,43 @@ describe("la hoja de devolver", () => {
       },
     });
     expect(JSON.stringify(r)).not.toContain(P1);
+  });
+
+  it("VFCP-9: con la sucursal de trabajo trae la ÚNICA caja abierta con su nombre; sin sucursal, sin caja, con más de una o sin poder leer, la caja es null; un resto ambiguo sale null", async () => {
+    const con = armar();
+    const a = await datosDeLaHojaDeDevolver(con.d, CONTEXTO, { cobranzaId: COBRANZA }, SUCURSAL);
+    expect(a.ok && a.dato.caja).toEqual({ cajaId: CAJA, nombre: "Caja principal" });
+    expect(con.f.estadoDeLaCaja).toHaveBeenCalledWith(CONTEXTO, { sucursalId: SUCURSAL });
+    const sin = armar();
+    await datosDeLaHojaDeDevolver(sin.d, CONTEXTO, { cobranzaId: COBRANZA }, null);
+    expect(sin.f.estadoDeLaCaja).not.toHaveBeenCalled();
+    for (const estado of [
+      estadoDe([]),
+      estadoDe([abierta, { ...abierta, cajaId: "otra" }]),
+      estadoDe([abierta], "CERRADA"),
+      err("SIN_PERMISO"),
+    ]) {
+      const x = armar({ estado });
+      const r = await datosDeLaHojaDeDevolver(x.d, CONTEXTO, { cobranzaId: COBRANZA }, SUCURSAL);
+      expect(r.ok && r.dato.caja).toBeNull();
+    }
+    const ambiguo = armar({
+      cobros: ok({
+        devoluciones: [],
+        cobradoPorMedio: [],
+        yaDevuelto: pesos("0.00"),
+        quedaPorDevolver: pesos("0.00"),
+        restoPorMedio: null,
+        mediosCobrados: [],
+      }),
+    });
+    const b = await datosDeLaHojaDeDevolver(
+      ambiguo.d,
+      CONTEXTO,
+      { cobranzaId: COBRANZA },
+      SUCURSAL,
+    );
+    expect(b.ok && b.dato.resto).toBeNull();
   });
 
   it("sin permiso para ver personas la hoja sale igual con el correo en null; otro fallo no se esconde", async () => {
