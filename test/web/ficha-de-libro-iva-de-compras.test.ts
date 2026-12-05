@@ -8,16 +8,16 @@ import {
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import { PERMISOS_DE_COMPRAS } from "../../src/capacidades/permisos/permisos-de-compras";
 import {
-  FICHA_DEL_LIBRO_IVA_DE_COMPRAS,
-  type FichaDelLibroIvaDeCompras,
-} from "../../src/capacidades/pantallas/ficha-del-libro-iva-de-compras";
+  FICHA_DE_LIBRO_IVA_DE_COMPRAS,
+  type FichaDeLibroIvaDeCompras,
+} from "../../src/capacidades/pantallas/ficha-de-libro-iva-de-compras";
 import { CATALOGO_DE_TEXTOS } from "../../src/capacidades/vocabulario/catalogo";
 
 /**
  * La ficha de «Libro IVA Compras» no se desfasa de la realidad: sus archivos existen, sus textos están en el catálogo con usos y fuente, los dos nuevos son los aprobados tal cual, sus rutas son las de la aplicación, la acción
  * existe en el módulo y es de gerente y administrador, y la fila del menú coincide (acceso, rótulo, ruta y módulo). Previene: un texto o un botón que nadie aprobó y una ruta o una fila de menú que se mueve sin que la ficha lo note.
  */
-const FICHA: FichaDelLibroIvaDeCompras = FICHA_DEL_LIBRO_IVA_DE_COMPRAS;
+const FICHA: FichaDeLibroIvaDeCompras = FICHA_DE_LIBRO_IVA_DE_COMPRAS;
 
 describe("ficha de la pantalla «Libro IVA Compras»", () => {
   it("sus archivos existen", () => {

@@ -4,7 +4,7 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
 /**
  * LA FICHA DE LA PANTALLA «LIBRO IVA COMPRAS» (DDD:174: toda pantalla nueva nace con ficha; Compras PR-LIVA-1). Una ruta (`/compras/libro-iva`) y su descarga (`/compras/libro-iva/exportar`): el período (dos fechas y «Aplicar
  * filtros»), el enlace «Exportar» y la tabla del libro con una fila por comprobante de proveedor y una por cada anulación, con los totales por columna. SOLO LECTURA: ningún botón envía nada. Solo quien exporta compras y ve costos
- * (`compras.exportar` y `costos.ver`: gerente y administrador) y mira todas las sucursales. La comprueba `test/web/ficha-del-libro-iva-de-compras.test.ts` contra el catálogo de textos, el de permisos y la tabla del menú.
+ * (`compras.exportar` y `costos.ver`: gerente y administrador) y mira todas las sucursales. La comprueba `test/web/ficha-de-libro-iva-de-compras.test.ts` contra el catálogo de textos, el de permisos y la tabla del menú.
  * No crea acciones ni permisos. Previene: un texto o un botón que nadie aprobó, y una ruta o una fila de menú que se mueve sin que la ficha lo note.
  *
  * Qué NO tiene todavía (esperan su aprobación o su decisión; hoy el libro muestra el total del comprobante sin abrirlas):
@@ -23,7 +23,7 @@ type BotonDeFicha = Readonly<{
   sinPermiso: "APAGADO" | "AUSENTE";
 }>;
 
-export type FichaDelLibroIvaDeCompras = Readonly<{
+export type FichaDeLibroIvaDeCompras = Readonly<{
   archivos: readonly string[];
   rutas: readonly string[];
   titulo: ClaveDeTexto;
@@ -49,7 +49,7 @@ const YA_EXISTENTE: FuenteDeTexto = {
 const USO = "apps/web/ui/plantillas/compras/libro-iva/";
 const TEXTOS_DEL_ARCHIVO = "src/composicion/libro-iva-textos.ts";
 
-export const FICHA_DEL_LIBRO_IVA_DE_COMPRAS = {
+export const FICHA_DE_LIBRO_IVA_DE_COMPRAS = {
   archivos: [
     "apps/web/app/s/app/(operacion)/compras/libro-iva/page.tsx",
     "apps/web/app/s/app/(operacion)/compras/libro-iva/exportar/route.ts",
@@ -115,4 +115,4 @@ export const FICHA_DEL_LIBRO_IVA_DE_COMPRAS = {
     },
   },
   estadoDeLaFicha: "EN_CONSTRUCCION",
-} as const satisfies FichaDelLibroIvaDeCompras;
+} as const satisfies FichaDeLibroIvaDeCompras;
