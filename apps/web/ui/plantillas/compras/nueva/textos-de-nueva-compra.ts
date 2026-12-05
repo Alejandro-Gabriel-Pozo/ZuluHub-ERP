@@ -59,6 +59,13 @@ export type TextosDeNuevaCompra = Readonly<{
   sinIvaDiscriminado: string;
   importes: string;
   percepciones: string;
+  percepcionIva: string;
+  percepcionOtrosNacionales: string;
+  percepcionIngresosBrutos: string;
+  percepcionMunicipal: string;
+  impuestoInterno: string;
+  otroTributo: string;
+  otroTributoDescripcion: string;
   totalCalculado: string;
   totalSegunLaFactura: string;
   totalCoincide: string;
@@ -116,6 +123,13 @@ export function textosDeNuevaCompra(): TextosDeNuevaCompra {
     sinIvaDiscriminado: texto({}, "compras.factura.sin_iva_discriminado"),
     importes: texto({}, "compras.factura.importes"),
     percepciones: texto({}, "compras.factura.percepciones"),
+    percepcionIva: texto({}, "compras.factura.percepcion_iva"),
+    percepcionOtrosNacionales: texto({}, "compras.factura.percepcion_otros_nacionales"),
+    percepcionIngresosBrutos: texto({}, "compras.factura.percepcion_ingresos_brutos"),
+    percepcionMunicipal: texto({}, "compras.factura.percepcion_municipal"),
+    impuestoInterno: texto({}, "compras.factura.impuesto_interno"),
+    otroTributo: texto({}, "compras.factura.otro_tributo"),
+    otroTributoDescripcion: texto({}, "compras.factura.otro_tributo_descripcion"),
     totalCalculado: texto({}, "compras.factura.total_calculado"),
     totalSegunLaFactura: texto({}, "compras.factura.total_segun_la_factura"),
     totalCoincide: texto({}, "compras.error.total_coincide"),

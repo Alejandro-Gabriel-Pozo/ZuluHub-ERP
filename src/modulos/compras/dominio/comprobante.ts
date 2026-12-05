@@ -4,6 +4,7 @@ import type { CondicionIva } from "../../../primitivas/identificacion-fiscal/con
 import { POLITICA_VIGENTE } from "../../../primitivas/dinero/redondeo";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { textoDeUnaLineaDesdeTexto } from "../../../primitivas/texto/texto-de-una-linea";
+import { LARGO_MAXIMO_DE_LA_DESCRIPCION_DE_TRIBUTO } from "../../../primitivas/texto/descripcion-de-tributo";
 import {
   MAXIMO_DE_UNIDADES_EXACTAS,
   UNO_DE_CANTIDAD,
@@ -135,20 +136,28 @@ export const claseDeTipoDeComprobante = (tipo: TipoDeComprobanteDeProveedor): Cl
 
 // ---- tributos ---------------------------------------------------------------------------------
 
-export const TIPOS_DE_TRIBUTO = [
+/**
+ * Los tributos que se CARGAN con una factura (PERCEP-1), en el orden fijo de la pantalla, de la huella y del reparto del gasto. «Sin clasificar» no se ofrece en una carga nueva: queda solo para lo ya cargado con el campo único.
+ * Una lista, un lugar: `TIPOS_DE_TRIBUTO` la extiende.
+ */
+export const TIPOS_DE_TRIBUTO_QUE_SE_CARGAN = [
   "PERCEPCION_IVA",
   "PERCEPCION_OTROS_NACIONALES",
   "PERCEPCION_INGRESOS_BRUTOS",
   "PERCEPCION_MUNICIPAL",
   "IMPUESTO_INTERNO",
   "OTRO_TRIBUTO",
+] as const;
+export type TipoDeTributoQueSeCarga = (typeof TIPOS_DE_TRIBUTO_QUE_SE_CARGAN)[number];
+
+export const TIPOS_DE_TRIBUTO = [
+  ...TIPOS_DE_TRIBUTO_QUE_SE_CARGAN,
   "PERCEPCION_SIN_CLASIFICAR",
 ] as const;
 export type TipoDeTributo = (typeof TIPOS_DE_TRIBUTO)[number];
 
-/** La descripción de un «otro tributo» (`Desc` del WSFE, id 99): una línea de hasta 80 caracteres. */
-// fuente-unica: ajeno — el 80 de la descripción de «otro tributo» del WSFE es otro dato que el nombre de cocina
-export const LARGO_MAXIMO_DE_LA_DESCRIPCION_DE_TRIBUTO = 80;
+// La descripción de un «otro tributo» (una línea de hasta 80 caracteres) vive en su primitiva; se reexporta para quien ya la pedía acá.
+export { LARGO_MAXIMO_DE_LA_DESCRIPCION_DE_TRIBUTO };
 
 export type EntradaDeTributo = Readonly<{
   tipo: string;

@@ -9,6 +9,11 @@ import {
   texto,
   type ErrorDeEntrada,
 } from "./entradas-de-facturacion";
+import {
+  aPercepcionesWeb,
+  formaDeLasPercepciones,
+  type PercepcionWeb,
+} from "./entradas-de-comprar";
 
 /**
  * La frontera de «Nuevo gasto» (Compras GS-2): de lo que manda el navegador a lo que recibe `registrarGasto`. Lista de permitidos (`strictObject`): solo se toman las claves declaradas; la empresa, la persona, el
@@ -40,7 +45,7 @@ const formaDelGasto = z.strictObject({
   vencimientoDePago: texto.nullish(),
   periodo: texto.nullish(),
   renglones: z.array(formaDelRenglon).min(1),
-  percepciones: decimal.nullish(),
+  percepciones: formaDeLasPercepciones,
   totalSegunFactura: decimal,
   cuitDelProveedor: texto.nullish(),
   condicionIva: texto.nullish(),
@@ -64,7 +69,7 @@ export type EntradaWebDeRegistrarGasto = Readonly<{
     vencimientoDePago: string | null;
     periodo: string | null;
     renglones: readonly Readonly<{ rubroId: string; neto: string; alicuota: string | null }>[];
-    percepciones: string | null;
+    percepciones: readonly PercepcionWeb[];
     totalSegunFactura: string;
     cuitDelProveedor: string | null;
     condicionIva: string | null;
@@ -93,7 +98,7 @@ export function entradaDeRegistrarGasto(
         neto: r.neto,
         alicuota: r.alicuota ?? null,
       })),
-      percepciones: enBlancoEsNada(g.percepciones),
+      percepciones: aPercepcionesWeb(g.percepciones),
       totalSegunFactura: g.totalSegunFactura,
       cuitDelProveedor: enBlancoEsNada(g.cuitDelProveedor),
       condicionIva: enBlancoEsNada(g.condicionIva),

@@ -60,7 +60,7 @@ describe.skipIf(base === null)("composición web: Comprar y recibir con factura"
     fecha: "2026-10-10",
     vencimientoDePago: "",
     lineas: [{ renglon: 1, cantidadFacturada: "2000", precioNeto: "1", alicuota: "21" }],
-    percepciones: "",
+    percepciones: [],
     totalSegunFactura: "2420.00",
     cuitDelProveedor: cuitUnico(),
     condicionIva: "",

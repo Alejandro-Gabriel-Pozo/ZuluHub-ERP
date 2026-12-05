@@ -1,4 +1,10 @@
 import { periodoParaElServidor } from "../modelo-de-periodo";
+import {
+  PERCEPCIONES_VACIAS,
+  faltaLaDescripcion,
+  percepcionesParaElServidor,
+  type PercepcionesEscritas,
+} from "../modelo-de-percepciones";
 import { discriminaIva } from "../nueva/modelo-de-factura";
 
 /**
@@ -24,7 +30,7 @@ export type GastoEscrito = Readonly<{
   periodo: string;
   /** La persona tocó el período a mano: un cambio de fecha ya no lo pisa (`PeriodoEscrito`). */
   periodoTocado: boolean;
-  percepciones: string;
+  percepciones: PercepcionesEscritas;
   totalSegunFactura: string;
   cuit: string;
   renglones: readonly RenglonDeGastoEscrito[];
@@ -49,7 +55,7 @@ export const GASTO_VACIO: GastoEscrito = {
   vencimientoDePago: "",
   periodo: "",
   periodoTocado: false,
-  percepciones: "",
+  percepciones: PERCEPCIONES_VACIAS,
   totalSegunFactura: "",
   cuit: "",
   renglones: [renglonDeGastoNuevo(1)],
@@ -71,7 +77,7 @@ export const idSiguienteDeRenglon = (renglones: readonly RenglonDeGastoEscrito[]
 const aLaAlicuota = (gasto: GastoEscrito, r: RenglonDeGastoEscrito): string | null =>
   discriminaIva(gasto.tipo) ? r.alicuota : null;
 
-/** Lo que se manda a `cotizarGasto`; `null` mientras falta algo (nada que mostrar todavía). Las percepciones vacías son «no hay». */
+/** Lo que se manda a `cotizarGasto`; `null` mientras falta algo (nada que mostrar todavía). Las percepciones sin importe no salen. */
 export function gastoParaCotizar(gasto: GastoEscrito) {
   if (
     gasto.tipo === "" ||
@@ -88,7 +94,7 @@ export function gastoParaCotizar(gasto: GastoEscrito) {
       precioNeto: r.neto,
       alicuota: aLaAlicuota(gasto, r),
     })),
-    percepciones: gasto.percepciones === "" ? null : gasto.percepciones,
+    percepciones: percepcionesParaElServidor(gasto.percepciones),
     totalSegunFactura: gasto.totalSegunFactura,
   };
 }
@@ -118,6 +124,7 @@ export function armarElPedidoDelGasto(
     gasto.fecha === "" ||
     gasto.renglones.some((r) => r.rubroId === "") ||
     (pideCuit && gasto.cuit === "") ||
+    faltaLaDescripcion(gasto.percepciones) ||
     imputaciones.length === 0
   ) {
     return null;
@@ -136,7 +143,7 @@ export function armarElPedidoDelGasto(
         neto: r.neto,
         alicuota: aLaAlicuota(gasto, r),
       })),
-      percepciones: gasto.percepciones === "" ? null : gasto.percepciones,
+      percepciones: percepcionesParaElServidor(gasto.percepciones),
       totalSegunFactura: gasto.totalSegunFactura,
       cuitDelProveedor: pideCuit ? gasto.cuit : null,
       imputaciones,

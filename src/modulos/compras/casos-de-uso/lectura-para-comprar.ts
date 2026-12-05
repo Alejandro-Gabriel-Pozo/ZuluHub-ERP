@@ -2,7 +2,7 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { CLASES_COMPRABLES } from "../../catalogo/publico";
 import { calcularComprobante, type ComprobanteCalculado } from "../dominio/comprobante";
-import { tributosDeLaPantalla } from "../dominio/factura";
+import { leerPercepciones, tributosDeLaPantalla } from "../dominio/factura";
 import { totalDeCompra } from "../dominio/importe-vigente";
 import { leerRenglonesDeCompra } from "../dominio/registrar-compra";
 import type { TxDeConsultasDeCompras } from "./contrato";
@@ -160,7 +160,9 @@ export type EntradaDeCotizarFactura = Readonly<{
     precioNeto: string;
     alicuota: string | null;
   }>[];
-  percepciones: string | null;
+  /** Las percepciones por tipo (PERCEP-1), tal como las manda la pantalla: las lee la misma `leerPercepciones` del alta. */
+  percepciones:
+    readonly Readonly<{ tipo: string; importe: string; descripcion?: string | null }>[] | null;
   totalSegunFactura: string;
 }>;
 
@@ -181,10 +183,12 @@ export type FacturaCotizada = Pick<
 export function cotizarFacturaDentro(
   entrada: EntradaDeCotizarFactura,
 ): Resultado<FacturaCotizada, ErrorDeCompras> {
+  const percepciones = leerPercepciones(entrada.percepciones);
+  if (percepciones === null) return err("TRIBUTO_INVALIDO");
   const calculado = calcularComprobante({
     tipo: entrada.tipo,
     lineas: entrada.lineas,
-    tributos: tributosDeLaPantalla(entrada.percepciones),
+    tributos: tributosDeLaPantalla(percepciones),
     totalSegunFactura: entrada.totalSegunFactura,
     condicionDeLaEmpresa: "RESPONSABLE_INSCRIPTO",
   });

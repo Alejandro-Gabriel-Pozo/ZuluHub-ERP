@@ -293,7 +293,7 @@ describe("registrarLaCompra", () => {
       tipo: "FACTURA_A",
       puntoDeVenta: 5,
       numero: 1187,
-      percepciones: null,
+      percepciones: [],
       cuitDelProveedor: null,
     });
     expect(Object.keys(llamadasConFactura[0]?.entrada ?? {})).not.toContain("pago");
@@ -460,7 +460,7 @@ describe("cotizarLaFactura", () => {
       {
         tipo: "FACTURA_A",
         lineas: [{ cantidadFacturada: "2000", precioNeto: "1.5", alicuota: "21" }],
-        percepciones: null,
+        percepciones: [],
         totalSegunFactura: "3630.00",
       },
     ]);

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { ALICUOTAS_DE_COMPRA } from "../modulos/compras/publico";
 import { ok, type Resultado } from "../primitivas/resultado/resultado";
-import { formaDeFactura } from "./entradas-de-comprar";
+import { aPercepcionesWeb, formaDeFactura, type PercepcionWeb } from "./entradas-de-comprar";
 import { entradaDeListarRecepciones } from "./entradas-de-recepciones";
 import {
   decimal,
@@ -59,7 +59,7 @@ export type EntradaWebDeRegistrarFactura = Readonly<{
       precioNeto: string;
       alicuota: string | null;
     }>[];
-    percepciones: string | null;
+    percepciones: readonly PercepcionWeb[];
     totalSegunFactura: string;
     cuitDelProveedor: string | null;
     condicionIva: string | null;
@@ -84,7 +84,7 @@ export const aFacturaSeparadaWeb = (
     precioNeto: l.precioNeto,
     alicuota: l.alicuota ?? null,
   })),
-  percepciones: enBlancoEsNada(f.percepciones),
+  percepciones: aPercepcionesWeb(f.percepciones),
   totalSegunFactura: f.totalSegunFactura,
   cuitDelProveedor: enBlancoEsNada(f.cuitDelProveedor),
   condicionIva: enBlancoEsNada(f.condicionIva),
