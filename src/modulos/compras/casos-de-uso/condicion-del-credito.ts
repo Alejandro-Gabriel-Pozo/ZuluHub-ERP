@@ -91,3 +91,9 @@ export function auditoriaDelControl(
         motivoDeCondicionDistinta: c.motivoDeCondicionDistinta,
       };
 }
+
+/** Las dos columnas del comprobante que guardan el control (una regla, un lugar: las usan la factura, el gasto y la nota al insertar). */
+export const columnasDelControl = (c: CondicionDelCredito) => ({
+  condicionDeIvaALaFecha: c.condicionALaFecha,
+  motivoDeCondicionDistinta: c.motivoDeCondicionDistinta,
+});
