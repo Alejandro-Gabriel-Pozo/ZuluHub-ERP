@@ -74,7 +74,9 @@ export {
   PUNTO_DE_VENTA_MAXIMO,
   PUNTO_DE_VENTA_MINIMO,
   TIPOS_DE_COMPROBANTE_DE_PROVEEDOR,
+  TIPOS_DE_TRIBUTO_QUE_SE_CARGAN,
   type TipoDeComprobanteDeProveedor,
+  type TipoDeTributoQueSeCarga,
 } from "./dominio/comprobante";
 export {
   CONDICIONES_DE_IVA_DE_LA_EMPRESA,
@@ -169,6 +171,17 @@ export {
   FILAS_MAXIMAS_DE_LA_EXPORTACION,
   periodoDeLaExportacionValido,
 } from "./dominio/exportacion/limites";
+export { armarElLibro } from "./dominio/libro-iva/armar-libro";
+export {
+  ALICUOTAS_DEL_LIBRO,
+  type ComprobanteParaElLibro,
+  type AlicuotaDelLibro,
+  type ClaseDeComprobanteDelLibro,
+  type FilaDelLibro,
+  type LibroIvaCompras,
+  type TotalesDelLibro,
+} from "./dominio/libro-iva/datos";
+export type { EntradaDelLibroIva } from "./consultas/libro-iva";
 export type {
   EntradaDeExportarCompras,
   SalidaDeExportarCompras,

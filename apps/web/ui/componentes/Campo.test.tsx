@@ -7,6 +7,7 @@ import { Campo } from "./Campo";
 
 function Controlado(props: {
   error?: string;
+  invalido?: boolean;
   ayuda?: string;
   obligatorio?: string;
   deshabilitado?: boolean;
@@ -55,6 +56,15 @@ describe("Campo", () => {
     expect(etiqueta?.getBoundingClientRect().height).toBeGreaterThan(0);
     const visibleSolo = (etiqueta?.querySelector("span") as HTMLElement).getBoundingClientRect();
     expect(visibleSolo.width).toBeLessThanOrEqual(1);
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("«invalido» marca el campo (ARIA y borde) sin mostrar ningún texto", async () => {
+    await render(<Controlado invalido />);
+    const campo = page.getByRole("textbox", { name: "Nombre" });
+    await expect.element(campo).toHaveAttribute("aria-invalid", "true");
+    expect(campo.element().getAttribute("aria-describedby")).toBeNull();
+    expect(document.querySelector("[id$='-error']")).toBeNull();
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 

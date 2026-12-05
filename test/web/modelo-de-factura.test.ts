@@ -79,7 +79,7 @@ describe("la factura que sale", () => {
       vencimientoDePago: null,
       periodo: null,
       lineas: [{ renglon: 1, cantidadFacturada: "2000", precioNeto: "1.5", alicuota: "21" }],
-      percepciones: null,
+      percepciones: [],
       totalSegunFactura: "3630.00",
       cuitDelProveedor: null,
     });
@@ -94,11 +94,15 @@ describe("la factura que sale", () => {
   });
 
   it("lo que la persona escribe pisa lo precargado; una B o C no manda alícuota", () => {
-    let f = factura({ tipo: "FACTURA_B", percepciones: "10.50", vencimientoDePago: "2026-12-01" });
+    let f = factura({
+      tipo: "FACTURA_B",
+      percepciones: { importes: { PERCEPCION_IVA: "10.50" }, descripcion: "" },
+      vencimientoDePago: "2026-12-01",
+    });
     f = conLinea(f, 1, { cantidad: "1999", precio: "2", alicuota: "10.5" });
     expect(facturaParaElServidor(f, [renglon()], SIN_COTIZAR, false)).toMatchObject({
       lineas: [{ cantidadFacturada: "1999", precioNeto: "2", alicuota: null }],
-      percepciones: "10.50",
+      percepciones: [{ tipo: "PERCEPCION_IVA", importe: "10.50" }],
       vencimientoDePago: "2026-12-01",
     });
     expect(
@@ -165,7 +169,7 @@ describe("la factura que sale", () => {
     ).toEqual({
       tipo: "FACTURA_A",
       lineas: [{ cantidadFacturada: "2000", precioNeto: "1.5", alicuota: "21" }],
-      percepciones: null,
+      percepciones: [],
       totalSegunFactura: "3630.00",
     });
     expect(facturaParaCotizar(factura(), [], SIN_COTIZAR)).toBeNull();

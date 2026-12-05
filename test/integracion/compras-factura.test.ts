@@ -174,12 +174,15 @@ describe.skipIf(base === null)("compras: factura con la compra (N2)", () => {
     expect(await c.existencia(m.deposito, m.articulo)).toBe("2000.0000");
   });
 
-  it("una compra con percepciones: se guarda como un tributo sin clasificar y entra al total; el IVA de una B no se discrimina", async () => {
+  it("una compra con percepciones: se guarda como un tributo de su tipo y entra al total; el IVA de una B no se discrimina", async () => {
     const m = await armar();
     const r = valorDe(
       await c.casos.registrarCompraConFactura(
         m.e.operador,
-        compra(m, { percepciones: "50.00", totalSegunFactura: "2470.00" }),
+        compra(m, {
+          percepciones: [{ tipo: "PERCEPCION_IVA", importe: "50.00" }],
+          totalSegunFactura: "2470.00",
+        }),
       ),
     );
     expect(r.avisos).toEqual([]);
@@ -188,7 +191,7 @@ describe.skipIf(base === null)("compras: factura con la compra (N2)", () => {
         "select tipo, importe::text as importe from tributo_de_comprobante where comprobante_id = $1",
         [r.comprobanteId],
       ),
-    ).toEqual([{ tipo: "PERCEPCION_SIN_CLASIFICAR", importe: "50.00" }]);
+    ).toEqual([{ tipo: "PERCEPCION_IVA", importe: "50.00" }]);
     expect(
       await filaUnica(
         "select tributos_total::text as t, total_calculado::text as c from comprobante_de_proveedor where id = $1",

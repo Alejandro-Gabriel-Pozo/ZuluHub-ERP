@@ -63,7 +63,7 @@ describe("entradaDeReemplazarFactura", () => {
           lineas: [
             { productoId: PRODUCTO, cantidadFacturada: "2", precioNeto: "1000.00", alicuota: "21" },
           ],
-          percepciones: null,
+          percepciones: [],
           totalSegunFactura: "2420.00",
           cuitDelProveedor: null,
           condicionIva: null,
@@ -82,12 +82,17 @@ describe("entradaDeReemplazarFactura", () => {
     expect(entradaDeCambiarElComprobante(cambiar({}, { periodo: 5 })).ok).toBe(false);
   });
 
-  it("un vencimiento y percepciones en blanco son «no hay»; con valor pasan tal cual como texto", () => {
+  it("un vencimiento en blanco es «no hay»; las percepciones llegan por tipo y como texto", () => {
     const r = entradaDeReemplazarFactura(
-      reemplazar({}, { vencimientoDePago: "  ", percepciones: "10.00" }),
+      reemplazar(
+        {},
+        { vencimientoDePago: "  ", percepciones: [{ tipo: "PERCEPCION_IVA", importe: "10.00" }] },
+      ),
     );
     expect(r.ok && r.valor.factura.vencimientoDePago).toBeNull();
-    expect(r.ok && r.valor.factura.percepciones).toBe("10.00");
+    expect(r.ok && r.valor.factura.percepciones).toEqual([
+      { tipo: "PERCEPCION_IVA", importe: "10.00", descripcion: null },
+    ]);
   });
 
   it("rechaza campos que el navegador inventó: el proveedor, la empresa, la persona y la sucursal no se leen", () => {
@@ -143,7 +148,7 @@ describe("entradaDeCambiarElComprobante", () => {
           vencimientoDePago: null,
           periodo: null,
           lineas: [{ renglon: 1, cantidadFacturada: "2", precioNeto: "1000.00", alicuota: "21" }],
-          percepciones: null,
+          percepciones: [],
           totalSegunFactura: "2420.00",
           cuitDelProveedor: null,
           condicionIva: null,

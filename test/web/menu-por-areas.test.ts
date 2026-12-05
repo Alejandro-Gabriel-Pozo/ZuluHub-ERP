@@ -375,6 +375,15 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "compras.rubro.titulo",
       ],
       [
+        "libro-iva-compras",
+        "compras",
+        "compras",
+        "compras",
+        "compras.exportar",
+        "/compras/libro-iva",
+        "compras.libro_iva.titulo",
+      ],
+      [
         "gastos",
         "compras",
         "compras",
@@ -734,6 +743,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
     "compras",
     "nivel-de-compras",
     "rubros-de-gasto",
+    "libro-iva-compras",
     "gastos",
     "retenciones-incompletas",
     "proveedores-con-saldo",
@@ -844,6 +854,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
             ["pantalla", "compras", "/compras", "compras.compra.compras"],
             ["pantalla", "nivel-de-compras", "/compras/nivel", "compras.nivel.titulo"],
             ["pantalla", "rubros-de-gasto", "/compras/rubros-de-gasto", "compras.rubro.titulo"],
+            ["pantalla", "libro-iva-compras", "/compras/libro-iva", "compras.libro_iva.titulo"],
             ["pantalla", "gastos", "/compras/gastos", "compras.gasto.titulo_lista"],
             [
               "pantalla",

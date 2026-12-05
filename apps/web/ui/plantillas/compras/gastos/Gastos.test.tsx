@@ -519,6 +519,28 @@ describe("Nuevo gasto", () => {
     });
   });
 
+  it("percepciones (PERCEP-1): los seis campos por tipo; sale la lista por tipo con el cargo; «otro tributo» sin descripción deja «Guardar» apagado", async () => {
+    const servidor = servidorFalso();
+    await render(pantalla(servidor));
+    await cargarElGasto();
+    await userEvent.type(page.getByLabelText("Percepción municipal"), "25");
+    await userEvent.type(page.getByLabelText("Impuesto interno"), "5");
+    await userEvent.type(page.getByLabelText("Otro tributo", { exact: true }), "3");
+    await expect
+      .element(page.getByLabelText("Descripción del tributo"))
+      .toHaveAttribute("aria-invalid", "true");
+    await expect.element(boton("Guardar")).toBeDisabled();
+    await userEvent.type(page.getByLabelText("Descripción del tributo"), "Tasa");
+    tocar(boton("Guardar"));
+    await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
+    const pedido = servidor.pedidos[0] as { gasto: Record<string, unknown> };
+    expect(pedido.gasto["percepciones"]).toEqual([
+      { tipo: "PERCEPCION_MUNICIPAL", importe: "25.00" },
+      { tipo: "IMPUESTO_INTERNO", importe: "5.00" },
+      { tipo: "OTRO_TRIBUTO", importe: "3.00", descripcion: "Tasa" },
+    ]);
+  });
+
   it("período (PERIODO-1): una fecha de un mes anterior precarga el mes actual con el aviso; la del mes actual lo deja vacío y sin aviso; lo tocado a mano no se pisa; sale solo el mes", async () => {
     const servidor = servidorFalso();
     await render(pantalla(servidor));

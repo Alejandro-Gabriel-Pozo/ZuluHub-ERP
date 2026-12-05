@@ -8,6 +8,7 @@ import { CampoNumero } from "../../../componentes/CampoNumero";
 import { Selector } from "../../../componentes/Selector";
 import { formatearImporte } from "../../../patrones/formato-fiscal";
 import { Texto } from "../../../primitivas/Texto";
+import { CamposDePercepciones } from "../CamposDePercepciones.cliente";
 import {
   conElPeriodoElegido,
   conLaFechaDelComprobante,
@@ -191,13 +192,12 @@ export function BloqueDeFactura({
           )}
         </section>
       ))}
-      <CampoImporte
-        dato="percepciones"
-        etiqueta={textos.percepciones}
+      <CamposDePercepciones
         valor={factura.percepciones}
         alCambiar={(percepciones) => {
           cambiar({ percepciones });
         }}
+        textos={textos}
       />
       {cuentas === null ? null : (
         <p className={estilos["total"]}>

@@ -23,6 +23,8 @@ export type PropsDeCampo = Readonly<{
   obligatorio?: string | undefined;
   ayuda?: string | undefined;
   error?: string | undefined;
+  /** Marca el campo como inválido sin mostrar ningún texto (`CajaDeCampo`). */
+  invalido?: boolean | undefined;
   deshabilitado?: boolean;
 }>;
 
@@ -42,6 +44,7 @@ export function Campo({
   obligatorio,
   ayuda,
   error,
+  invalido,
   deshabilitado = false,
 }: PropsDeCampo) {
   return (
@@ -51,6 +54,7 @@ export function Campo({
       obligatorio={obligatorio}
       ayuda={ayuda}
       error={error}
+      invalido={invalido}
       control={(datos) => (
         <input
           {...datos}

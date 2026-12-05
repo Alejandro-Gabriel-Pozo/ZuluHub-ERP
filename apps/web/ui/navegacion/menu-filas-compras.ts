@@ -8,6 +8,7 @@ import {
   RUTA_DE_RECEPCIONES,
   RUTA_DE_GASTOS,
   RUTA_DE_PROVEEDORES_CON_SALDO,
+  RUTA_DEL_LIBRO_IVA,
   RUTA_DE_RETENCIONES_INCOMPLETAS,
   RUTA_DE_RUBROS_DE_GASTO,
   RUTA_DEL_NIVEL_DE_COMPRAS,
@@ -57,6 +58,19 @@ export const FILAS_DE_COMPRAS = [
     perilla: null,
     href: RUTA_DE_RUBROS_DE_GASTO,
     etiqueta: "compras.rubro.titulo",
+    departamento: null,
+  },
+  // «Libro IVA Compras» (Compras PR-LIVA-1): el libro de los meses elegidos y su Excel. Módulo `compras` y la acción `compras.exportar` (gerente y administrador; el operador no la ve), y la pantalla pide además `costos.ver`; nace cerrada: sin la acción no se ofrece.
+  {
+    tipo: "pantalla",
+    clave: "libro-iva-compras",
+    area: "compras",
+    grupo: "compras",
+    modulo: "compras",
+    accion: "compras.exportar",
+    perilla: null,
+    href: RUTA_DEL_LIBRO_IVA,
+    etiqueta: "compras.libro_iva.titulo",
     departamento: null,
   },
   // «Gastos» (Compras GS-2): la lista de gastos y «Nuevo gasto». Módulo `compras` y la acción de su lectura (`gastos.ver`, gerente y administrador; el operador no la ve); nace cerrada: sin la acción no se ofrece.

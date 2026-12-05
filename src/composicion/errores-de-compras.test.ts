@@ -108,6 +108,9 @@ describe("traducirErrorDeCompras", () => {
 
 describe("traducirErrorDeCompras: todos los errores propios de compras", () => {
   it.each([
+    "AJUSTE_INVALIDO",
+    "AJUSTE_NO_ENCONTRADO",
+    "AJUSTE_YA_ANULADO",
     "ALICUOTA_INVALIDA",
     "ALICUOTA_NO_DISCRIMINADA",
     "ALICUOTA_REQUERIDA",
@@ -168,6 +171,7 @@ describe("traducirErrorDeCompras: todos los errores propios de compras", () => {
     "LINEA_SIN_PRECIO",
     "MEDIO_INVALIDO",
     "MONEDA_NO_SOPORTADA",
+    "MOTIVO_REQUERIDO",
     "MOTIVO_DE_DEVOLUCION_INVALIDO",
     "NIVEL_INVALIDO",
     "NOTA_DE_CREDITO_DE_FACTURA_ANULADA",

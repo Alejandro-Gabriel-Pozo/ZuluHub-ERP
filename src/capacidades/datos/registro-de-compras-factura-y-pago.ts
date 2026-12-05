@@ -29,6 +29,13 @@ const DE_LA_FACTURA = (para: string): Proposito => ({
     "Pedernal-docs, brief `PR-7-factura-en-la-compra.md` de Compras (rama de planificación de la Ola 1) y maqueta `compra.html` (estados `factura` y `factura-total`); el bloque va dentro de «Nueva compra» (respuesta del orquestador, 24/11/2026); quién: los tres roles (recepciones.registrar y comprobantes_de_proveedor.registrar)",
 });
 
+const CAMPOS_DE_PERCEPCIONES = "apps/web/ui/plantillas/compras/CamposDePercepciones.cliente.tsx";
+const DE_LAS_PERCEPCIONES = (para: string): Proposito => ({
+  para,
+  fuente:
+    "Decisión del dueño del 05/12/2026 (DEC-COM-090): un campo de importe por tipo de percepción en la factura de mercadería, «Cargar factura» y «Nuevo gasto»; brief `PR-PERCEP-1-percepciones-por-tipo.md` de Compras; quién: los mismos permisos de cada carga",
+});
+
 const FORMULARIO_DE_NOTA =
   "apps/web/ui/plantillas/compras/notas/FormularioDeCargarNota.cliente.tsx";
 const REGISTRAR_UNA_NOTA = [
@@ -225,17 +232,87 @@ export const DATOS_DE_COMPRAS_FACTURA_Y_PAGO = {
     ponerPor: [...REGISTRAR_COMPRA_CON_FACTURA, ...REGISTRAR_UNA_NOTA, ...REGISTRAR_UN_GASTO],
     requiere: REQUIERE_COMPRAS,
   },
-  percepciones: {
+  "percepcion-de-iva": {
+    // Un campo por tipo (`PERCEPCION_IVA`): si la factura trae varias del mismo tipo se escribe la suma. Que el importe sea un decimal en pesos y que no se repita el tipo lo decide el servidor (`leerPercepciones`).
     ficha: "src/modulos/compras/dominio/factura.ts",
     propositos: [
-      DE_LA_FACTURA(
-        "Importe de percepciones de la factura (opcional; se guarda como un tributo sin clasificar).",
-      ),
-      DEL_GASTO(
-        "Importe de percepciones de la factura del gasto (opcional; se reparte entre sucursales como un concepto más).",
+      DE_LAS_PERCEPCIONES(
+        "Importe de la percepción de IVA de la factura (opcional; se guarda como un tributo de ese tipo y suma al total).",
       ),
     ],
-    consumidores: [BLOQUE_DE_FACTURA, NUEVO_GASTO],
+    consumidores: [CAMPOS_DE_PERCEPCIONES],
+    ponerPor: [...REGISTRAR_COMPRA_CON_FACTURA, ...REGISTRAR_UN_GASTO],
+    requiere: REQUIERE_COMPRAS,
+  },
+  "percepcion-de-otros-impuestos-nacionales": {
+    // Un campo por tipo (`PERCEPCION_OTROS_NACIONALES`): si la factura trae varias del mismo tipo se escribe la suma. Que el importe sea un decimal en pesos y que no se repita el tipo lo decide el servidor (`leerPercepciones`).
+    ficha: "src/modulos/compras/dominio/factura.ts",
+    propositos: [
+      DE_LAS_PERCEPCIONES(
+        "Importe de la percepción de otros impuestos nacionales de la factura (opcional; se guarda como un tributo de ese tipo y suma al total).",
+      ),
+    ],
+    consumidores: [CAMPOS_DE_PERCEPCIONES],
+    ponerPor: [...REGISTRAR_COMPRA_CON_FACTURA, ...REGISTRAR_UN_GASTO],
+    requiere: REQUIERE_COMPRAS,
+  },
+  "percepcion-de-ingresos-brutos": {
+    // Un campo por tipo (`PERCEPCION_INGRESOS_BRUTOS`): si la factura trae varias del mismo tipo se escribe la suma. Que el importe sea un decimal en pesos y que no se repita el tipo lo decide el servidor (`leerPercepciones`).
+    ficha: "src/modulos/compras/dominio/factura.ts",
+    propositos: [
+      DE_LAS_PERCEPCIONES(
+        "Importe de la percepción de Ingresos Brutos de la factura (opcional; se guarda como un tributo de ese tipo y suma al total).",
+      ),
+    ],
+    consumidores: [CAMPOS_DE_PERCEPCIONES],
+    ponerPor: [...REGISTRAR_COMPRA_CON_FACTURA, ...REGISTRAR_UN_GASTO],
+    requiere: REQUIERE_COMPRAS,
+  },
+  "percepcion-municipal": {
+    // Un campo por tipo (`PERCEPCION_MUNICIPAL`): si la factura trae varias del mismo tipo se escribe la suma. Que el importe sea un decimal en pesos y que no se repita el tipo lo decide el servidor (`leerPercepciones`).
+    ficha: "src/modulos/compras/dominio/factura.ts",
+    propositos: [
+      DE_LAS_PERCEPCIONES(
+        "Importe de la percepción municipal de la factura (opcional; se guarda como un tributo de ese tipo y suma al total).",
+      ),
+    ],
+    consumidores: [CAMPOS_DE_PERCEPCIONES],
+    ponerPor: [...REGISTRAR_COMPRA_CON_FACTURA, ...REGISTRAR_UN_GASTO],
+    requiere: REQUIERE_COMPRAS,
+  },
+  "impuesto-interno": {
+    // Un campo por tipo (`IMPUESTO_INTERNO`): si la factura trae varias del mismo tipo se escribe la suma. Que el importe sea un decimal en pesos y que no se repita el tipo lo decide el servidor (`leerPercepciones`).
+    ficha: "src/modulos/compras/dominio/factura.ts",
+    propositos: [
+      DE_LAS_PERCEPCIONES(
+        "Importe de el impuesto interno de la factura (opcional; se guarda como un tributo de ese tipo y suma al total).",
+      ),
+    ],
+    consumidores: [CAMPOS_DE_PERCEPCIONES],
+    ponerPor: [...REGISTRAR_COMPRA_CON_FACTURA, ...REGISTRAR_UN_GASTO],
+    requiere: REQUIERE_COMPRAS,
+  },
+  "otro-tributo": {
+    // Un campo por tipo (`OTRO_TRIBUTO`): si la factura trae varias del mismo tipo se escribe la suma. Que el importe sea un decimal en pesos y que no se repita el tipo lo decide el servidor (`leerPercepciones`).
+    ficha: "src/modulos/compras/dominio/factura.ts",
+    propositos: [
+      DE_LAS_PERCEPCIONES(
+        "Importe de otro tributo de la factura (opcional; se guarda como un tributo de ese tipo y suma al total).",
+      ),
+    ],
+    consumidores: [CAMPOS_DE_PERCEPCIONES],
+    ponerPor: [...REGISTRAR_COMPRA_CON_FACTURA, ...REGISTRAR_UN_GASTO],
+    requiere: REQUIERE_COMPRAS,
+  },
+  "descripcion-del-otro-tributo": {
+    // El largo y la forma de la descripción (una línea de hasta 80 caracteres) los lleva `primitivas/texto/descripcion-de-tributo.ts`; el servidor la exige solo con «otro tributo».
+    ficha: "src/modulos/compras/dominio/comprobante.ts",
+    propositos: [
+      DE_LAS_PERCEPCIONES(
+        "Descripción del «otro tributo» de la factura (obligatoria si hay importe en «otro tributo»; hasta 80 caracteres).",
+      ),
+    ],
+    consumidores: [CAMPOS_DE_PERCEPCIONES],
     ponerPor: [...REGISTRAR_COMPRA_CON_FACTURA, ...REGISTRAR_UN_GASTO],
     requiere: REQUIERE_COMPRAS,
   },

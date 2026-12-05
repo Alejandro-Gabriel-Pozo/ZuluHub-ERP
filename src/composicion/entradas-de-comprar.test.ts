@@ -246,7 +246,7 @@ describe("entradaDeRegistrarCompra: la factura («Con factura», Compras PR 7)",
     fecha: "2026-10-31",
     vencimientoDePago: "",
     lineas: [{ renglon: 1, cantidadFacturada: "2000", precioNeto: "1.5", alicuota: "21" }],
-    percepciones: "",
+    percepciones: [],
     totalSegunFactura: "3630.00",
     cuitDelProveedor: "",
     condicionIva: "",
@@ -279,7 +279,7 @@ describe("entradaDeRegistrarCompra: la factura («Con factura», Compras PR 7)",
       vencimientoDePago: null,
       periodo: null,
       lineas: [{ renglon: 1, cantidadFacturada: "2000", precioNeto: "1.5", alicuota: "21" }],
-      percepciones: null,
+      percepciones: [],
       totalSegunFactura: "3630.00",
       cuitDelProveedor: null,
       condicionIva: null,
@@ -310,7 +310,7 @@ describe("entradaDeRegistrarCompra: la factura («Con factura», Compras PR 7)",
           lineas: [{ renglon: 1, cantidadFacturada: "2000", precioNeto: "1.5" }],
           cuitDelProveedor: "20123456786",
           condicionIva: "MONOTRIBUTO",
-          percepciones: "10.50",
+          percepciones: [{ tipo: "PERCEPCION_IVA", importe: "10.50" }],
           vencimientoDePago: "2026-11-30",
         },
       }),
@@ -321,7 +321,7 @@ describe("entradaDeRegistrarCompra: la factura («Con factura», Compras PR 7)",
       lineas: [{ alicuota: null }],
       cuitDelProveedor: "20123456786",
       condicionIva: "MONOTRIBUTO",
-      percepciones: "10.50",
+      percepciones: [{ tipo: "PERCEPCION_IVA", importe: "10.50", descripcion: null }],
       vencimientoDePago: "2026-11-30",
     });
   });
@@ -401,7 +401,7 @@ describe("entradaDeCotizarFactura", () => {
   const cotizar = {
     tipo: "FACTURA_A",
     lineas: [linea],
-    percepciones: "12.50",
+    percepciones: [{ tipo: "PERCEPCION_IVA", importe: "12.50" }],
     totalSegunFactura: "3630.00",
   };
 
@@ -411,14 +411,14 @@ describe("entradaDeCotizarFactura", () => {
       valor: {
         tipo: "FACTURA_A",
         lineas: [{ cantidadFacturada: "2000", precioNeto: "1.5", alicuota: "21" }],
-        percepciones: "12.50",
+        percepciones: [{ tipo: "PERCEPCION_IVA", importe: "12.50", descripcion: null }],
         totalSegunFactura: "3630.00",
       },
     });
   });
 
-  it("una línea sin alícuota (B o C) o con alícuota nula es null; percepciones ausentes, nulas o en blanco son «no hay»", () => {
-    for (const percepciones of [undefined, null, "", "   "]) {
+  it("una línea sin alícuota (B o C) o con alícuota nula es null; percepciones ausentes, nulas o vacías son «no hay»", () => {
+    for (const percepciones of [undefined, null, []]) {
       const r = entradaDeCotizarFactura({
         ...cotizar,
         lineas: [
@@ -435,7 +435,7 @@ describe("entradaDeCotizarFactura", () => {
             { cantidadFacturada: "1", precioNeto: "2", alicuota: null },
             { cantidadFacturada: "2000", precioNeto: "1.5", alicuota: null },
           ],
-          percepciones: null,
+          percepciones: [],
           totalSegunFactura: "3630.00",
         },
       });
@@ -446,6 +446,35 @@ describe("entradaDeCotizarFactura", () => {
     const r = entradaDeCotizarFactura({ ...cotizar, lineas: [linea, linea, linea] });
     expect(r.ok && r.valor.lineas).toHaveLength(3);
     expect(entradaDeCotizarFactura({ ...cotizar, lineas: [] })).toMatchObject({ ok: false });
+  });
+
+  it("las percepciones son una lista cerrada: un texto suelto, un tipo ajeno o «sin clasificar», un campo de más o más de seis se rechazan", () => {
+    const con = (percepciones: unknown) => entradaDeCotizarFactura({ ...cotizar, percepciones });
+    for (const mala of [
+      "12.50",
+      12.5,
+      [{ tipo: "PERCEPCION_SIN_CLASIFICAR", importe: "1" }],
+      [{ tipo: "OTRA", importe: "1" }],
+      [{ tipo: "PERCEPCION_IVA", importe: 1 }],
+      [{ tipo: "PERCEPCION_IVA", importe: "1", base: "5" }],
+      Array.from({ length: 7 }, () => ({ tipo: "PERCEPCION_IVA", importe: "1" })),
+    ]) {
+      expect(con(mala), JSON.stringify(mala)).toMatchObject({ ok: false });
+    }
+  });
+
+  it("la descripción en blanco de «otro tributo» es «no hay»; con texto pasa tal cual", () => {
+    const r = entradaDeCotizarFactura({
+      ...cotizar,
+      percepciones: [
+        { tipo: "OTRO_TRIBUTO", importe: "1", descripcion: "  " },
+        { tipo: "IMPUESTO_INTERNO", importe: "2", descripcion: "Tasa" },
+      ],
+    });
+    expect(r.ok && r.valor.percepciones).toEqual([
+      { tipo: "OTRO_TRIBUTO", importe: "1", descripcion: null },
+      { tipo: "IMPUESTO_INTERNO", importe: "2", descripcion: "Tasa" },
+    ]);
   });
 
   it("no acepta campos de más: ni el renglón de la factura, ni un pago, ni lo que el navegador invente", () => {

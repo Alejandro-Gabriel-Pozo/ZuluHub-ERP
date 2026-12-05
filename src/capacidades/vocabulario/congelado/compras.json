@@ -2233,6 +2233,128 @@
     },
     "largoMaximo": 120
   },
+  "compras.factura.percepcion_iva": {
+    "porDefecto": "Percepción de IVA",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/nueva/textos-de-nueva-compra.ts",
+        "nombre": "textosDeNuevaCompra"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-090"
+    }
+  },
+  "compras.factura.percepcion_otros_nacionales": {
+    "porDefecto": "Percepción de otros impuestos nacionales",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/nueva/textos-de-nueva-compra.ts",
+        "nombre": "textosDeNuevaCompra"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-090"
+    }
+  },
+  "compras.factura.percepcion_ingresos_brutos": {
+    "porDefecto": "Percepción de Ingresos Brutos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/nueva/textos-de-nueva-compra.ts",
+        "nombre": "textosDeNuevaCompra"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-090"
+    }
+  },
+  "compras.factura.percepcion_municipal": {
+    "porDefecto": "Percepción municipal",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/nueva/textos-de-nueva-compra.ts",
+        "nombre": "textosDeNuevaCompra"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-090"
+    }
+  },
+  "compras.factura.impuesto_interno": {
+    "porDefecto": "Impuesto interno",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/nueva/textos-de-nueva-compra.ts",
+        "nombre": "textosDeNuevaCompra"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-090"
+    }
+  },
+  "compras.factura.otro_tributo": {
+    "porDefecto": "Otro tributo",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/nueva/textos-de-nueva-compra.ts",
+        "nombre": "textosDeNuevaCompra"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-090"
+    }
+  },
+  "compras.factura.otro_tributo_descripcion": {
+    "porDefecto": "Descripción del tributo",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/nueva/textos-de-nueva-compra.ts",
+        "nombre": "textosDeNuevaCompra"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-090"
+    }
+  },
+  "compras.libro_iva.titulo": {
+    "porDefecto": "Libro IVA Compras",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/libro-iva-textos.ts",
+        "nombre": "tituloDelLibroIva"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/navegacion/menu.ts",
+        "nombre": "FILAS_DEL_MENU"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-071"
+    }
+  },
+  "compras.libro_iva.credito_fiscal_computable": {
+    "porDefecto": "Crédito fiscal computable",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/libro-iva-textos.ts",
+        "nombre": "encabezadosDelLibroIva"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-071"
+    }
+  },
   "compras.rubro.titulo": {
     "porDefecto": "Rubros de gasto",
     "usos": [
