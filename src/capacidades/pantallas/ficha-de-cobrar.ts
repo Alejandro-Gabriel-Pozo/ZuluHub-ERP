@@ -56,7 +56,7 @@ const DE_ANULAR_COBRADO: FuenteDeTexto = {
   decidio:
     "el dueño, 05/12/2026: aprobó la maqueta anular-ticket-cobrado.html y los cuatro textos nuevos (decisiones-del-dueno-2026-12.md, punto C); asentado en DEC-VEN-100",
   donde:
-    "arquitectura/decisiones/registro/DEC-VEN-100.json; Pedernal-docs 10-ux-ui/prototipos-gastronomia, maqueta anular-ticket-cobrado.html",
+    "arquitectura/decisiones/registro/DEC-VEN-100.json; Pedernal-docs 10-ux-ui, maqueta anular-ticket-cobrado.html",
 };
 const USO = "apps/web/ui/plantillas/cobrar/";
 
