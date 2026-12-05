@@ -14,6 +14,7 @@ import { armarConsultasDeGastos } from "./gastos";
 import { armarConsultasDeSalidasDeUnGasto } from "./salidas-de-un-gasto";
 import { armarConsultasDeRubrosDeGasto } from "./rubros-de-gasto";
 import { armarConsultasDePagosACuenta } from "./pagos-a-cuenta";
+import { armarConsultasDelLibroIva } from "./libro-iva";
 
 /**
  * Las consultas por pantalla de compras (ADR-005): solo lectura (`read committed`), cada una pide su acción al guard dentro de su transacción. Una fila de
@@ -36,6 +37,7 @@ export function crearConsultasDeCompras(d: DependenciasDeConsultasDeCompras) {
     ...armarConsultasDeGastos(leer),
     ...armarConsultasDeSalidasDeUnGasto(leer, d.salidasDeCaja),
     ...armarConsultasDePagosACuenta(leer, d.libroDeProveedores),
+    ...armarConsultasDelLibroIva(leer),
   };
 }
 
