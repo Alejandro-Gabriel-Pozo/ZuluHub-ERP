@@ -2098,6 +2098,37 @@
     },
     "largoMaximo": 120
   },
+  "compras.libro_iva.titulo": {
+    "porDefecto": "Libro IVA Compras",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/libro-iva-textos.ts",
+        "nombre": "tituloDelLibroIva"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/navegacion/menu.ts",
+        "nombre": "FILAS_DEL_MENU"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-071"
+    }
+  },
+  "compras.libro_iva.credito_fiscal_computable": {
+    "porDefecto": "Crédito fiscal computable",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/libro-iva-textos.ts",
+        "nombre": "encabezadosDelLibroIva"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-071"
+    }
+  },
   "compras.rubro.titulo": {
     "porDefecto": "Rubros de gasto",
     "usos": [

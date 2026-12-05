@@ -1,0 +1,157 @@
+import type { Respuesta } from "../capacidades/experiencia/respuesta";
+import type { ContextoOperativo } from "../contexto/contexto";
+import type { Celda, HojaDePlanilla } from "../primitivas/planilla/celda";
+import {
+  celdaDeFecha,
+  celdaDeTexto,
+  celdaDecimal,
+  celdaEntera,
+} from "../primitivas/planilla/celda";
+import type { EscritorDePlanilla } from "../puertos/escritor-de-planilla";
+import { ok } from "../primitivas/resultado/resultado";
+import type { LibroIvaCompras } from "../modulos/compras/publico";
+import type { DependenciasDeRespuesta } from "./a-respuesta";
+import { entradaDeExportarCompras } from "./entradas-de-compras";
+import { accionDeCompras } from "./errores-de-compras";
+import {
+  COLUMNAS_FIJAS_DEL_LIBRO,
+  encabezadoDelIvaPorAlicuota,
+  encabezadoDelNetoPorAlicuota,
+  encabezadosDelLibroIva,
+  marcaDeAnulacion,
+  nombreDelArchivoDelLibroIva,
+  rotuloDeLosTotales,
+  textoDeLaClase,
+  tituloDelLibroIva,
+} from "./libro-iva-textos";
+import type { Web } from "./web";
+
+/**
+ * El Libro IVA Compras para la web (PR-LIVA-1): la pantalla y el archivo de Excel salen de LA MISMA hoja (`hojaDelLibroIva`), así que tienen siempre el mismo contenido. La consulta exige `compras.exportar` y `costos.ver`
+ * adentro, con alcance sobre todas las sucursales, y lee en una transacción de solo lectura: repetirla da lo mismo y no escribe nada. Los errores salen como el genérico (`errores-de-compras.ts`). Nunca devuelve un archivo
+ * a medias: o sale entero o sale el error. Las columnas de percepciones por tipo esperan su aprobación: mientras tanto el libro muestra el total del comprobante.
+ * Chequeo: `test/integracion/compras-libro-iva-web.test.ts` y `libro-iva-web.test.ts`.
+ */
+
+export type DependenciasDelLibroIvaWeb = Readonly<{
+  consultas: () => Pick<ReturnType<Web["consultasDeCompras"]>, "libroIvaCompras">;
+  escritor: EscritorDePlanilla;
+  respuesta: DependenciasDeRespuesta;
+}>;
+
+export type ArchivoDelLibroIva = Readonly<{ nombre: string; contenido: Uint8Array }>;
+
+const dinero = (v: string): Celda => celdaDecimal(v, 2);
+
+/** La hoja del libro: una fila por comprobante y por anulación, y al final los totales por columna. Puro: el reloj y la base no entran. */
+export function hojaDelLibroIva(libro: LibroIvaCompras): HojaDePlanilla {
+  const rotulos = encabezadosDelLibroIva();
+  const columnas = [
+    rotulos.fecha,
+    rotulos.anulacion,
+    rotulos.tipo,
+    rotulos.letra,
+    rotulos.punto_de_venta,
+    rotulos.numero,
+    rotulos.cuit,
+    rotulos.proveedor,
+    rotulos.neto_gravado,
+    ...libro.alicuotas.flatMap((a) => [
+      encabezadoDelNetoPorAlicuota(a),
+      encabezadoDelIvaPorAlicuota(a),
+    ]),
+    rotulos.no_gravado,
+    rotulos.exento,
+    rotulos.iva,
+    rotulos.total,
+    rotulos.credito_fiscal_computable,
+    rotulos.motivo,
+  ];
+  const filas = libro.filas.map((f): readonly Celda[] => [
+    celdaDeFecha(f.fechaDelComprobante),
+    f.tipoDeFila === "ANULACION" ? celdaDeTexto(marcaDeAnulacion()) : null,
+    celdaDeTexto(textoDeLaClase(f.clase)),
+    celdaDeTexto(f.letra),
+    celdaEntera(f.puntoDeVenta),
+    celdaEntera(f.numero),
+    celdaDeTexto(f.proveedorCuit),
+    celdaDeTexto(f.proveedorRazonSocial),
+    dinero(f.netoGravado),
+    ...libro.alicuotas.flatMap((a): Celda[] => {
+      const p = f.porAlicuota.find((x) => x.alicuota === a);
+      return [p === undefined ? null : dinero(p.neto), p === undefined ? null : dinero(p.iva)];
+    }),
+    dinero(f.noGravado),
+    dinero(f.exento),
+    dinero(f.iva),
+    dinero(f.total),
+    dinero(f.creditoFiscalComputable),
+    celdaDeTexto(f.motivoDeAnulacion),
+  ]);
+  const t = libro.totales;
+  const totales: readonly Celda[] = [
+    celdaDeTexto(rotuloDeLosTotales()),
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    dinero(t.netoGravado),
+    ...t.porAlicuota.flatMap((p): Celda[] => [dinero(p.neto), dinero(p.iva)]),
+    dinero(t.noGravado),
+    dinero(t.exento),
+    dinero(t.iva),
+    dinero(t.total),
+    dinero(t.creditoFiscalComputable),
+    null,
+  ];
+  return { nombre: tituloDelLibroIva(), encabezados: columnas, filas: [...filas, totales] };
+}
+
+/** El libro de los meses entre `desde` y `hasta` (las dos obligatorias) para la pantalla; lo no permitido es el genérico. */
+export function cargarElLibroIva(
+  d: DependenciasDelLibroIvaWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<HojaDePlanilla & Readonly<{ desde: string; hasta: string }>>> {
+  return accionDeCompras(
+    d.respuesta,
+    crudo,
+    entradaDeExportarCompras,
+    (entrada) => d.consultas().libroIvaCompras(contexto, entrada),
+    (libro) => ({ ...hojaDelLibroIva(libro), desde: libro.desde, hasta: libro.hasta }),
+  );
+}
+
+/** El archivo del libro para la ruta de descarga. Mismo pedido que la pantalla, misma hoja. */
+export function exportarElLibroIva(
+  d: DependenciasDelLibroIvaWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<ArchivoDelLibroIva>> {
+  return accionDeCompras(
+    d.respuesta,
+    crudo,
+    entradaDeExportarCompras,
+    async (entrada) => {
+      const r = await d.consultas().libroIvaCompras(contexto, entrada);
+      if (!r.ok) return r;
+      return ok({
+        libro: r.valor,
+        contenido: await d.escritor.escribir([hojaDelLibroIva(r.valor)]),
+      });
+    },
+    ({ libro, contenido }) => ({
+      nombre: nombreDelArchivoDelLibroIva(
+        libro.desde,
+        libro.hasta,
+        new Date(contexto.ahora.getTime() - 3 * 60 * 60 * 1000).toISOString().slice(0, 10),
+      ),
+      contenido,
+    }),
+  );
+}
+
+export { COLUMNAS_FIJAS_DEL_LIBRO };
