@@ -2,6 +2,7 @@ import { sql, type Kysely } from "kysely";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import type { ComprasDb } from "./esquema";
 import type { EstadoDeComprobante } from "./repositorio-de-comprobantes";
+import { comprobanteEnElAlcance } from "./alcance-de-comprobantes";
 import { esUuid } from "./filas";
 
 export type ClaseDeNotaListable = "NOTA_DE_CREDITO" | "NOTA_DE_DEBITO";
@@ -9,7 +10,7 @@ export type ClaseDeNotaListable = "NOTA_DE_CREDITO" | "NOTA_DE_DEBITO";
 export type FiltroDeListaDeNotas = Readonly<{
   /** Qué notas: las de crédito o las de débito (nunca mezcladas: cada una tiene su permiso). */
   clase: ClaseDeNotaListable;
-  /** `TODAS` o las sucursales del alcance del actor: la nota no tiene sucursal, pero quien no tiene alcance sobre ninguna no ve nada. */
+  /** `TODAS` o las sucursales del alcance del actor: la nota no tiene sucursal propia; solo se ve la que cae en el alcance por su factura (`alcance-de-comprobantes.ts`), y quien no tiene alcance sobre ninguna no ve nada. */
   sucursales: "TODAS" | readonly string[];
   facturaId: string | null;
   proveedorId: string | null;
@@ -108,6 +109,9 @@ export function crearRepositorioDeNotasDeCredito(
         consulta = consulta.where("c.proveedor_id", "=", filtro.proveedorId);
       }
       if (filtro.estado !== null) consulta = consulta.where("c.estado", "=", filtro.estado);
+      if (filtro.sucursales !== "TODAS") {
+        consulta = consulta.where(comprobanteEnElAlcance(filtro.sucursales));
+      }
       if (filtro.despuesDe !== null) {
         const c = filtro.despuesDe;
         consulta = consulta.where(

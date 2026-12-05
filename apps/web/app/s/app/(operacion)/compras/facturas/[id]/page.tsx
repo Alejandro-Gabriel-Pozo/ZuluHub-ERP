@@ -1,3 +1,4 @@
+import { anticiposDelComprobante } from "../../../../../../../pantallas/anticipos-del-comprobante";
 import { pantallaDeOperacion, conTitulo } from "../../../../../../../pantallas/operacion";
 import {
   accionesDeLaFactura,
@@ -8,6 +9,7 @@ import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetall
 import { PantallaDeDetalleDeFactura } from "../../../../../../../ui/plantillas/compras/facturas/PantallaDeDetalleDeFactura";
 import { nombreDeLaFacturaDeLaEmpresa } from "../../../../../../../ui/plantillas/compras/facturas/modelo-de-facturas";
 import { textosDeFacturas } from "../../../../../../../ui/plantillas/compras/facturas/textos-de-facturas";
+import { RUTA_DE_FACTURAS } from "../../../../../../../ui/plantillas/compras/rutas-de-compras";
 import { anularConciliacionAccion, tomarElCostoAccion } from "../../../../acciones-de-facturas";
 
 // `/compras/facturas/[id]`: el detalle de una factura de la empresa (maqueta `compra-conciliar.html`, estados «Falta conciliar» y «Conciliada en parte»). El id es lo único que viene de la URL: la empresa, la persona
@@ -31,6 +33,11 @@ export default async function PaginaDelDetalleDeFactura({
         sucursales={await cargarLasSucursalesConNombre(contexto)}
         acciones={acciones}
         tomarElCosto={tomarElCostoAccion}
+        anticipos={await anticiposDelComprobante(
+          contexto,
+          ficha.dato.comprobanteId,
+          `${RUTA_DE_FACTURAS}/${ficha.dato.comprobanteId}`,
+        )}
         accionesDeAnular={Object.fromEntries(
           ficha.dato.conciliaciones.map((c) => [
             c.conciliacionId,

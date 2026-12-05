@@ -1,5 +1,6 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { CondicionDeIvaDeLaEmpresa } from "../dominio/comprobante";
+import type { SalidaParaMarcar } from "../dominio/marca-de-salida";
 import type { Resultado } from "../../../primitivas/resultado/resultado";
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import type { Transacciones } from "../../../puertos/transacciones";
@@ -9,9 +10,8 @@ import type { PuertosDeStock, TxDeStock } from "../../stock/publico";
 import type { RepositoriosDeCompras } from "../persistencia/repositorios-de-compras";
 
 /**
- * Lo que recibe el trabajo de una transacción de compras (ADR-004): los repositorios de compras, el directorio de partes (los proveedores son partes) y todo lo de
- * stock (sucursal, auditoría, autorización, estado de la empresa y los repositorios con que stock registra la entrada: la compra y su entrada de stock son UNA
- * transacción). La composición lo arma sobre la conexión de la transacción.
+ * Lo que recibe el trabajo de una transacción de compras (ADR-004): los repositorios de compras, el directorio de partes (los proveedores son partes) y todo lo de stock (sucursal, auditoría, autorización,
+ * estado de la empresa y los repositorios con que stock registra la entrada: la compra y su entrada de stock son UNA transacción). La composición lo arma sobre la conexión de la transacción.
  */
 export type TxDeCompras = TxDeStock &
   RepositoriosDeCompras &
@@ -27,6 +27,7 @@ export type CodigoDeEgresoDeCaja =
   | "SIN_SESION_ABIERTA"
   | "CAJA_EN_CIERRE"
   | "JORNADA_DE_CAJA_NO_ABIERTA"
+  | "CAJA_SIN_EFECTIVO_SUFICIENTE"
   | "EGRESO_DE_CAJA_RECHAZADO"
   | "EGRESO_DE_CAJA_NO_ANULABLE"
   | "CLAVE_REUTILIZADA"
@@ -42,7 +43,10 @@ export type CodigoDelLibroDeProveedores =
   | "IMPUTACIONES_EXCEDEN_LO_CANCELADO"
   | "ANTICIPO_APLICADO"
   | "APLICACION_EXCEDE_LO_DISPONIBLE"
-  | "IMPORTE_DE_APLICACION_INVALIDO";
+  | "IMPORTE_DE_APLICACION_INVALIDO"
+  | "MOTIVO_REQUERIDO"
+  | "AJUSTE_NO_ENCONTRADO"
+  | "AJUSTE_YA_ANULADO";
 
 /**
  * El puerto del libro de saldos que declara compras y IMPLEMENTA la composición con `saldos_de_partes` (L1: compras no importa el libro). Corre en la transacción de la factura y NO autoriza
@@ -243,6 +247,20 @@ export type LibroDeProveedores = Readonly<{
     contexto: ContextoOperativo,
     entrada: Readonly<{ pagoId: string; retenciones: readonly number[] }>,
   ): Promise<Resultado<string, CodigoDelLibroDeProveedores>>;
+  /** Lo aplicado de cada pago a cuenta pedido contra el cargo de UN comprobante, en pesos (lectura; solo sale lo que tiene algo aplicado). Lo que el pago imputó AL PAGAR no cuenta. */
+  aplicacionesAlComprobante(
+    tx: TxDeCompras | TxDeConsultasDeCompras,
+    contexto: ContextoOperativo,
+    entrada: Readonly<{
+      comprobanteId: string;
+      pagos: readonly Readonly<{ pagoId: string; retenciones: readonly number[] }>[];
+    }>,
+  ): Promise<
+    Resultado<
+      readonly Readonly<{ pagoId: string; aplicado: string }>[],
+      CodigoDelLibroDeProveedores
+    >
+  >;
   /** Los saldos a favor ABIERTOS del proveedor que salen de un pago a cuenta (lectura; sirve también a las consultas). */
   creditosAbiertosDelProveedor(
     tx: TxDeCompras | TxDeConsultasDeCompras,
@@ -259,6 +277,44 @@ export type LibroDeProveedores = Readonly<{
         aplicado: string;
         pendiente: string;
       }>[],
+      CodigoDelLibroDeProveedores
+    >
+  >;
+  /**
+   * El ajuste manual del saldo (CP-5): un asiento `AJUSTE_DE_SALDO` a nombre del proveedor, «Debemos más» (+) o «Debemos menos» (−) por `importe` (texto decimal en pesos, positivo), con el motivo en el detalle, sin imputar a ninguna
+   * factura y repartido por sucursal con `porcentajes` (la regla del gasto; `null` = «sin sucursal»). El asiento y la clave salen de `clave`: repetir el mismo pedido devuelve lo hecho (`yaExistia`) y la misma clave con otro contenido es
+   * `CLAVE_REUTILIZADA`. Con `soloRepeticion` solo mira si la clave ya hizo algo (`asientoId` y `yaExistia`) o es reutilizada, sin escribir: el caso de uso lo pregunta ANTES de mirar el estado de hoy, para que repetir devuelva siempre lo hecho.
+   */
+  registrarAjusteDeSaldo(
+    tx: TxDeCompras,
+    contexto: ContextoOperativo,
+    entrada: Readonly<{
+      clave: string;
+      proveedorId: string;
+      direccion: "DEBEMOS_MAS" | "DEBEMOS_MENOS";
+      importe: string;
+      motivo: string;
+      porcentajes: readonly Readonly<{ sucursalId: string | null; porcentaje: string }>[] | null;
+      hechoEn: Date;
+      soloRepeticion?: boolean;
+    }>,
+  ): Promise<
+    Resultado<
+      Readonly<{ asientoId: string | null; yaExistia: boolean }>,
+      CodigoDelLibroDeProveedores
+    >
+  >;
+  /**
+   * El espejo de un ajuste (nada se borra): el asiento nuevo que lo anula, con el motivo en su detalle. Un asiento que no es un ajuste de saldo de proveedor de la empresa es `AJUSTE_NO_ENCONTRADO`; uno ya anulado, `AJUSTE_YA_ANULADO`
+   * (y, a la vez, uno solo: lo impone la base). La clave del espejo sale de `clave`: repetir el mismo pedido devuelve lo hecho (`yaExistia`) y la misma clave con otro contenido es `CLAVE_REUTILIZADA`.
+   */
+  anularAjusteDeSaldo(
+    tx: TxDeCompras,
+    contexto: ContextoOperativo,
+    entrada: Readonly<{ clave: string; ajusteId: string; motivo: string }>,
+  ): Promise<
+    Resultado<
+      Readonly<{ asientoId: string; proveedorId: string; yaExistia: boolean }>,
       CodigoDelLibroDeProveedores
     >
   >;
@@ -304,6 +360,28 @@ export type EgresoDeCaja = Readonly<{
   ): Promise<Resultado<Readonly<{ anulacionId: string | null }>, CodigoDeEgresoDeCaja>>;
 }>;
 
+/** Las salidas de Caja con rubro que compras lee para marcarlas contra un gasto (GS-MARCA): la composición lo implementa con caja. Solo lecturas, sin nombres de terceros y sin autorizar. */
+export type SalidasParaCompras = Readonly<{
+  /** Las NO anuladas de ese importe exacto, de esas sucursales y a lo sumo `dias` de `fecha`, las más recientes primero (hasta `limite`). */
+  candidatas(
+    tx: TxDeCompras | TxDeConsultasDeCompras,
+    contexto: ContextoOperativo,
+    entrada: Readonly<{
+      importe: string;
+      sucursalIds: readonly string[];
+      fecha: string;
+      dias: number;
+      limite: number;
+    }>,
+  ): Promise<readonly SalidaParaMarcar[]>;
+  /** Una salida con rubro por su id, anulada o no; `null` si no existe en la empresa. */
+  obtener(
+    tx: TxDeCompras | TxDeConsultasDeCompras,
+    contexto: ContextoOperativo,
+    entrada: Readonly<{ salidaId: string }>,
+  ): Promise<SalidaParaMarcar | null>;
+}>;
+
 /**
  * La condición de la EMPRESA frente al IVA, que declara compras y IMPLEMENTA la composición con fiscal (compras no importa fiscal): de ella depende si el IVA
  * discriminado de una Factura A es crédito fiscal o costo (DEC-0322). `null` si no se puede leer (la empresa no tiene datos fiscales confirmados): con IVA
@@ -332,6 +410,8 @@ export type DependenciasDeCompras = Readonly<{
   >;
   /** El egreso de efectivo de caja para el pago en efectivo (la composición lo implementa con caja). */
   egresoDeCaja: EgresoDeCaja;
+  /** Salidas de caja que se marcan contra un gasto (GS-MARCA). Sin él no se marca nada (cierra: `SALIDA_NO_ENCONTRADA`). */
+  salidasDeCaja?: SalidasParaCompras | undefined;
   libroDeProveedores: LibroDeProveedores;
   /** La condición de la empresa frente al IVA (la composición la lee de los datos fiscales). */
   ivaDeLaEmpresa: IvaDeLaEmpresa;
@@ -353,6 +433,8 @@ export type DependenciasDeConsultasDeCompras = Readonly<{
   /** La lectura de los saldos a favor del libro (CP-2a-2): la composición la arma con `saldos_de_partes`. */
   libroDeProveedores: Pick<
     LibroDeProveedores,
-    "creditosAbiertosDelProveedor" | "cargosAbiertosDelProveedor"
+    "creditosAbiertosDelProveedor" | "cargosAbiertosDelProveedor" | "aplicacionesAlComprobante"
   >;
+  /** Las salidas de caja candidatas a marcarse contra un gasto (GS-MARCA): la composición lo arma con caja. Sin él no se ofrece ninguna. */
+  salidasDeCaja?: Pick<SalidasParaCompras, "candidatas" | "obtener"> | undefined;
 }>;

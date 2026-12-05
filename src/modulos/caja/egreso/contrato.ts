@@ -5,6 +5,7 @@ import type { ErrorDeJornadaNoAbierta } from "../../cierre/publico";
 import type { TxDeCaja } from "../casos-de-uso/contrato";
 import type { ErrorDeAnulacion } from "../dominio/anulacion";
 import type { ErrorDeImporte } from "../dominio/importes";
+import type { ErrorDeEgresoDeEfectivo } from "../dominio/movimiento";
 import type { ErrorDeSesionParaCobrar } from "../dominio/cobrar";
 import type { ErrorDeParDeCobro } from "../dominio/medios";
 import type { TipoDeMedio } from "../estados";
@@ -47,8 +48,6 @@ export type SalidaDeEgresoPorOrigen = Readonly<{
   yaExistia: boolean;
   /** El tipo del medio por el que salió. En una repetición (`yaExistia`) es `null`: no se vuelve a leer. */
   medioTipo: TipoDeMedio | null;
-  /** `true`: el egreso salió del efectivo y superó lo esperado en la sesión (queda la constancia `EGRESO_SUPERA_EFECTIVO`; no bloquea). En una repetición es `false`: no se vuelve a medir. */
-  superaElEfectivo: boolean;
 }>;
 
 export type ErrorAlEgresar =
@@ -59,6 +58,7 @@ export type ErrorAlEgresar =
   | ErrorDeJornadaNoAbierta
   | "MOTIVO_INVALIDO"
   | "CLAVE_REUTILIZADA"
+  | ErrorDeEgresoDeEfectivo
   | "CAJA_NO_ENCONTRADA"
   | "CAJA_INACTIVA"
   | "CAJA_DE_OTRA_SUCURSAL"
@@ -73,6 +73,9 @@ export type SalidaDeAnularEgresoPorOrigen = Readonly<{
 
 export type ErrorAlAnularEgreso = ErrorDeAnulacion | "SIN_PERMISO";
 
+/** Lo único que lee Compras de las salidas con rubro (GS-MARCA): el repositorio de los actos de dinero de la transacción de quien llama. */
+export type TxParaLeerSalidas = Pick<TxDeCaja, "movimientosDeDinero">;
+
 export type CajaParaCompras = Readonly<{
   registrarEgresoEnTx(
     tx: TxDeCaja,
@@ -84,4 +87,22 @@ export type CajaParaCompras = Readonly<{
     contexto: ContextoOperativo,
     entrada: EntradaDeAnularEgresoPorOrigen,
   ): Promise<Resultado<SalidaDeAnularEgresoPorOrigen, ErrorAlAnularEgreso>>;
+  /** Las salidas con rubro no anuladas candidatas a marcarse contra un gasto (ver `salidasConRubroParaMarcar` del repositorio). Solo lectura, sin guard: autoriza Compras con su acción. */
+  salidasConRubroParaMarcar(
+    tx: TxParaLeerSalidas,
+    contexto: ContextoOperativo,
+    filtro: Parameters<TxParaLeerSalidas["movimientosDeDinero"]["salidasConRubroParaMarcar"]>[1],
+  ): ReturnType<TxParaLeerSalidas["movimientosDeDinero"]["salidasConRubroParaMarcar"]>;
+  /** Una salida con rubro por su id, anulada o no (`null` si no existe en la empresa). Solo lectura. */
+  salidaConRubro(
+    tx: TxParaLeerSalidas,
+    contexto: ContextoOperativo,
+    entrada: Readonly<{ salidaId: string }>,
+  ): ReturnType<TxParaLeerSalidas["movimientosDeDinero"]["salidaConRubro"]>;
+  /** Las salidas de gasto menor y «otro» no anuladas de las jornadas entre dos fechas (GS-4, informe de gasto). Solo lectura. */
+  salidasDeGastoDelPeriodo(
+    tx: TxParaLeerSalidas,
+    contexto: ContextoOperativo,
+    filtro: Parameters<TxParaLeerSalidas["movimientosDeDinero"]["salidasDeGastoDelPeriodo"]>[1],
+  ): ReturnType<TxParaLeerSalidas["movimientosDeDinero"]["salidasDeGastoDelPeriodo"]>;
 }>;

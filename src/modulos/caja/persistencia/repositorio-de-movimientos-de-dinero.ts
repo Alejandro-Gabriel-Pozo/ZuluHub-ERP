@@ -16,6 +16,12 @@ import type {
 } from "../dominio/movimiento-de-dinero";
 import type { OrigenDevoluble } from "../dominio/devolucion";
 import type { CajaDb } from "./esquema";
+import {
+  crearLecturasDeSalidasConRubro,
+  type LecturasDeSalidasConRubro,
+} from "./lecturas-de-salidas-con-rubro";
+
+export type { SalidaConRubro } from "./lecturas-de-salidas-con-rubro";
 
 /** Un movimiento de dinero por alta. Lo que el sentido no admite va `null` (la base lo repite en `movimiento_de_dinero_forma_ck`). */
 export type MovimientoDeDineroNuevo = Readonly<{
@@ -74,7 +80,7 @@ export type MovimientoDeDineroGuardado = Readonly<{
  * Persistencia del acto «movimiento de dinero» (0091): solo inserción (disparadores de la base, también para el dueño). Sin caso de uso todavía
  * (PR-S2, PR-E1, PR-D1). La base repite todas las reglas (sesión abierta, egreso, tope de devoluciones, cuadre de la entrada).
  */
-export interface RepositorioDeMovimientosDeDinero {
+export interface RepositorioDeMovimientosDeDinero extends LecturasDeSalidasConRubro {
   /** Alta del acto; devuelve el id que genera la base. Una clave repetida choca con `movimiento_de_dinero_clave_uk`. */
   insertar(nuevo: MovimientoDeDineroNuevo): Promise<string>;
   /** El acto hecho con esa clave de idempotencia, si hay. */
@@ -194,6 +200,7 @@ export function crearRepositorioDeMovimientosDeDinero(
   ] as const;
 
   return {
+    ...crearLecturasDeSalidasConRubro(db),
     async insertar(nuevo) {
       const fila = await db
         .insertInto("movimiento_de_dinero")

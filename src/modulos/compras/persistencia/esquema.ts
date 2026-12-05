@@ -1,7 +1,9 @@
 import type { ColumnType, Generated } from "kysely";
 import type { EsquemaDeGastos } from "./esquema-de-gastos";
+import type { EsquemaDeMarcasDeSalida } from "./esquema-de-marcas-de-salida";
 import type { EsquemaDePagosYDevoluciones } from "./esquema-de-pagos";
 import type { EsquemaDePagosACuenta } from "./esquema-de-pagos-a-cuenta";
+import type { EsquemaDeReintegros } from "./esquema-de-reintegros";
 
 /** Una columna que fija la base: se lee, no se escribe. */
 type DeLaBase<T> = ColumnType<T, never, never>;
@@ -392,4 +394,6 @@ export type ComprasDb = {
   };
 } & EsquemaDePagosYDevoluciones &
   EsquemaDeGastos &
-  EsquemaDePagosACuenta;
+  EsquemaDeMarcasDeSalida &
+  EsquemaDePagosACuenta &
+  EsquemaDeReintegros;

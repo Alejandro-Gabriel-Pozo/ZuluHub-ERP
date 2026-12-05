@@ -73,6 +73,7 @@ export const CODIGOS_DE_ERROR_DE_COMPRAS = [
   "SIN_SESION_ABIERTA",
   "CAJA_EN_CIERRE",
   "JORNADA_DE_CAJA_NO_ABIERTA",
+  "CAJA_SIN_EFECTIVO_SUFICIENTE",
   "EGRESO_DE_CAJA_RECHAZADO",
   "EGRESO_DE_CAJA_NO_ANULABLE",
   "LINEA_SIN_PRECIO",
@@ -145,6 +146,18 @@ export const CODIGOS_DE_ERROR_DE_COMPRAS = [
   "RETENCION_NO_ENCONTRADA",
   "RETENCION_YA_ANULADA",
   "DATOS_DE_RETENCION_CAMBIARON",
+  "SALIDA_NO_ENCONTRADA",
+  "SALIDA_NO_CANDIDATA",
+  "MARCA_NO_ENCONTRADA",
+  "MARCA_YA_ANULADA",
+  "AJUSTE_INVALIDO",
+  "AJUSTE_NO_ENCONTRADO",
+  "AJUSTE_YA_ANULADO",
+  "REINTEGRO_INVALIDO",
+  "REINTEGRO_NO_ENCONTRADO",
+  "REINTEGRO_YA_ANULADO",
+  "CREDITO_NO_ENCONTRADO",
+  "CREDITO_NO_REINTEGRABLE",
 ] as const;
 export type CodigoDeErrorDeCompras = (typeof CODIGOS_DE_ERROR_DE_COMPRAS)[number];
 
@@ -173,6 +186,8 @@ export type ErrorDeCompras =
   | Readonly<{ error: "REMITO_YA_REGISTRADO"; recepcionId: string | null }>
   | Readonly<{ error: "COMPROBANTE_YA_REGISTRADO"; comprobanteId: string | null }>
   | Readonly<{ error: "COMPROBANTE_YA_PAGADO"; pagoId: string | null }>
+  /** La salida ya tiene una marca vigente: `marcaId` es la ganadora (`null` solo si lo dijo la base, que no sabe con quién choca). */
+  | Readonly<{ error: "SALIDA_YA_MARCADA"; marcaId: string | null }>
   /** La factura tiene imputado un pago a cuenta (`pagoId` es el primero, por id): no se paga completa con `declararPago` hasta deshacerlo. */
   | Readonly<{ error: "COMPROBANTE_CON_PAGO_A_CUENTA"; pagoId: string }>
   /** El comprobante tiene imputado un pago a cuenta (`pagoId` es el primero, por id): no se anula hasta anular el pago. */

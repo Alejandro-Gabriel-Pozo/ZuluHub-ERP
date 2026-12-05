@@ -98,8 +98,11 @@ const TABLAS_DE_NEGOCIO = [
   "imputacion_de_ajuste", // 0132
   "pago_a_proveedor", // 0133
   "medio_de_pago_a_proveedor", // 0133
+  "huella_de_email_de_admin", // 0138
   "retencion_de_pago", // 0133
   "dato_de_retencion", // 0133
+  "reintegro_de_proveedor", // 0136
+  "medio_de_reintegro", // 0136
   "producto",
   "grupo_de_elecciones",
   "opcion",
@@ -145,6 +148,8 @@ const TABLAS_DE_NEGOCIO = [
   "saldo_de_imputacion",
   "saldo_de_parte",
   "saldo_de_parte_por_centro_de_costo",
+  "salida_de_dinero_con_gasto", // 0135
+  "salida_marcada", // 0135
   "cuenta_del_cliente", // 0106
   "cobro",
   "arqueo_caja",
@@ -457,6 +462,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "domicilio:SELECT", // 0006
           "emisor:SELECT", // 0006
           "empresa:SELECT",
+          "huella_de_email_de_admin:SELECT", // 0138
           "intento_arca:SELECT", // 0009
           "invitacion:SELECT",
           "invitacion_empresa:SELECT",
@@ -503,6 +509,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "saldo_de_parte",
             "saldo_de_parte_por_centro_de_costo",
           ].map((t) => `${t}:SELECT`), // 0092
+          ...["salida_de_dinero_con_gasto", "salida_marcada"].map((t) => `${t}:SELECT`), // 0135
           "cuenta_del_cliente:SELECT", // 0106
           "cuenta_consumo:SELECT", // 0028
           "linea_cuenta:SELECT", // 0028
@@ -628,6 +635,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "medio_de_pago_a_proveedor:SELECT", // 0133
           "retencion_de_pago:SELECT", // 0133
           "dato_de_retencion:SELECT", // 0133
+          "reintegro_de_proveedor:SELECT", // 0136
+          "medio_de_reintegro:SELECT", // 0136
           "carta_publica:SELECT", // 0043
           "disponibilidad_de_producto:SELECT", // 0043
           "identidad_de_carta_empresa:SELECT", // 0077
@@ -659,6 +668,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "dominio:SELECT", // 0007
           "emisor:SELECT", // 0006
           "empresa:SELECT",
+          "huella_de_email_de_admin:SELECT", // 0138
           "idempotencia_plataforma:SELECT",
           "instalacion:SELECT",
           "invitacion:SELECT",
@@ -907,6 +917,9 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "pedernal_app:saldo_de_imputacion.importe",
           "pedernal_app:saldo_de_parte.saldo",
           "pedernal_app:saldo_de_parte_por_centro_de_costo.saldo",
+          // 0135: la marca de la salida la escribe solo un disparador (guardia de profundidad); la marca no se actualiza
+          "pedernal_app:salida_marcada.marca_id",
+          "pedernal_app:salida_marcada.vigente",
           // 0106: la ficha de cuenta corriente cambia plazo, límite, estado y motivo (nada de lo que la identifica)
           ...["plazo_dias", "limite", "estado", "motivo_de_suspension"].map(
             (c) => `pedernal_app:cuenta_del_cliente.${c}`,
@@ -1761,6 +1774,23 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "registrado_por",
           "retencion_id",
         ].map((c) => `dato_de_retencion.${c}`),
+        // 0136: el reintegro de un proveedor y sus medios (solo inserción)
+        ...[
+          "anula_a",
+          "clave_idempotencia",
+          "empresa_id",
+          "fecha_de_cobro",
+          "huella",
+          "id",
+          "importe",
+          "motivo",
+          "motivo_de_anulacion",
+          "proveedor_id",
+          "registrado_por",
+        ].map((c) => `reintegro_de_proveedor.${c}`),
+        ...["empresa_id", "importe", "medio", "numero", "reintegro_id"].map(
+          (c) => `medio_de_reintegro.${c}`,
+        ),
         // 0129: los rubros de gasto (la versión, la fecha y el activo no se escriben a mano)
         ...["codigo_contable", "creado_por", "empresa_id", "id", "nombre", "nombre_clave"].map(
           (c) => `rubro_de_gasto.${c}`,
@@ -1929,6 +1959,19 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["empresa_id", "parte_id", "sentido", "moneda", "sucursal_id", "saldo"].map(
             (c) => `saldo_de_parte_por_centro_de_costo.${c}`,
           ),
+          // 0135: la marca de una salida con su gasto (solo inserción) y su derivada
+          ...[
+            "empresa_id",
+            "salida_id",
+            "comprobante_id",
+            "acto",
+            "anula_a",
+            "motivo",
+            "clave_idempotencia",
+            "huella",
+            "registrado_por",
+          ].map((c) => `salida_de_dinero_con_gasto.${c}`),
+          ...["empresa_id", "salida_id", "marca_id", "vigente"].map((c) => `salida_marcada.${c}`),
           // 0106: la ficha de cuenta corriente (la base fija `id`, `moneda`, `estado`, las fechas y la versión)
           ...[
             "empresa_id",

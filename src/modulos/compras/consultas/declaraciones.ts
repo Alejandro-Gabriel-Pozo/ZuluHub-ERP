@@ -43,8 +43,15 @@ export const DECLARACIONES_DE_CONSULTAS = {
   fichaDeGasto: { accion: "gastos.ver" },
   facturasAbiertasDelProveedor: { accion: "comprobantes_de_proveedor.pagar" },
   anticiposSinFacturaAplicada: { accion: "comprobantes_de_proveedor.pagar" },
+  aplicacionesAlComprobante: { accion: "comprobantes_de_proveedor.pagar" },
   pagosDeUnProveedor: { accion: "comprobantes_de_proveedor.pagar" },
   retencionesConDatosIncompletos: { accion: "comprobantes_de_proveedor.pagar" },
   listarRubrosParaGasto: { accion: "gastos.registrar" },
+  salidasCandidatasParaUnGasto: { accion: "gastos.ver" },
   cotizarGasto: { accion: "gastos.registrar" },
+  // El libro lleva importes y se baja a Excel: además de la propia exige `costos.ver` (la consulta la pide con `leer`), como la exportación de compras.
+  libroIvaCompras: { accion: "compras.exportar" },
+  // El informe de gasto lleva importes: además de la propia exige `costos.ver` (la consulta la pide con el lector). El Excel suma `compras.exportar`.
+  gastoPorRubroSucursalYMes: { accion: "gastos.ver" },
+  exportarGastoPorRubroSucursalYMes: { accion: "compras.exportar" },
 } as const satisfies Record<string, DeclaracionDeCaso>;

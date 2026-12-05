@@ -38,6 +38,7 @@ import {
   unidadesDe,
   type ResultadoDelLibro,
 } from "./libro-de-proveedores-apoyo";
+import { crearLibroDelAjusteDeSaldo } from "./ajuste-de-saldo-en-el-libro";
 import { crearLibroDelPagoACuenta } from "./libro-de-proveedores-a-cuenta";
 
 /** El asiento de una nota o de un pago que RESTA contra un cargo, con su reparto y su imputación (hasta lo pendiente). Un error del libro corta y deshace todo. */
@@ -112,6 +113,7 @@ async function espejoDelOrigen(
 export function crearLibroDeProveedores(): LibroDeProveedores {
   return {
     ...crearLibroDelPagoACuenta(),
+    ...crearLibroDelAjusteDeSaldo(),
     async registrarCargo(tx, contexto, entrada) {
       const vence = entrada.venceEl === null ? null : fechaCivilDesdeTexto(entrada.venceEl);
       if (vence !== null && !vence.ok) return { ok: false, error: "LIBRO_DE_SALDOS_RECHAZADO" };

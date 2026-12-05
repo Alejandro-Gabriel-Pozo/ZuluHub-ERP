@@ -100,6 +100,20 @@ export function traducir<T>(resultado: Resultado<T, ErrorDeCompras>): Resultado<
   if (codigo === "REMITO_YA_REGISTRADO") return err({ error: codigo, recepcionId: null });
   if (codigo === "COMPROBANTE_YA_REGISTRADO") return err({ error: codigo, comprobanteId: null });
   if (codigo === "COMPROBANTE_YA_PAGADO") return err({ error: codigo, pagoId: null });
+  if (codigo === "SALIDA_YA_MARCADA") return err({ error: codigo, marcaId: null });
   if (codigo === "FACTURA_YA_REEMPLAZADA") return err({ error: codigo, reemplazoId: null });
   return err(codigo as ErrorDeCompras);
+}
+
+/**
+ * La cuenta de un proveedor es de la EMPRESA («la deuda es de la empresa», decisión del dueño del 20/11): quien la mira o la ajusta tiene que tener alcance sobre TODAS las sucursales; con el alcance de una o algunas, `SUCURSAL_FUERA_DE_ALCANCE`.
+ * Falla cerrado. Una regla, un lugar: la comparten el ajuste del saldo y su anulación.
+ */
+export async function exigirAlcanceDeTodas(
+  tx: Pick<TxDeCompras, "autorizacion">,
+  contexto: ContextoOperativo,
+): Promise<Resultado<null, "SUCURSAL_FUERA_DE_ALCANCE">> {
+  return (await tx.autorizacion.sucursalesDelActor(contexto)) === "TODAS"
+    ? ok(null)
+    : err("SUCURSAL_FUERA_DE_ALCANCE");
 }

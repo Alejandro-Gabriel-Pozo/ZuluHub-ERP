@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { ALICUOTAS_DE_COMPRA, TIPOS_DE_COMPROBANTE_DE_PROVEEDOR } from "../modulos/compras/publico";
+import {
+  ALICUOTAS_DE_COMPRA,
+  TIPOS_DE_COMPROBANTE_DE_PROVEEDOR,
+  TIPOS_DE_TRIBUTO_QUE_SE_CARGAN,
+  type TipoDeTributoQueSeCarga,
+} from "../modulos/compras/publico";
 import { ok, type Resultado } from "../primitivas/resultado/resultado";
 import { textoDeBusquedaDeProductoDesdeTexto } from "../primitivas/texto/termino-de-busqueda-de-producto";
 import { UNIDADES } from "../primitivas/unidades/unidades";
@@ -111,6 +116,37 @@ export const formaDelRemitoEscrito = z.object({ puntoDeVenta: texto, numero: tex
 const enBlancoEsNada = (valor: string | null | undefined): string | null =>
   valor === undefined || valor === null || valor.trim() === "" ? null : valor;
 
+/**
+ * Las percepciones de la factura (PERCEP-1): una lista cerrada con a lo sumo una por tipo (los que se cargan; no «sin clasificar»), cada una con su importe como TEXTO decimal y, solo en «otro tributo», su descripción. Qué importe, qué
+ * descripción y qué tipos se repiten lo decide el dominio (`leerPercepciones`); acá solo la forma. Ausente, `null` o vacía es «no hay». Una regla, un lugar: la usan «Comprar y recibir», «Cotizar», «Cargar factura», el reemplazo y el gasto.
+ */
+export const formaDeLasPercepciones = z
+  .array(
+    z.strictObject({
+      tipo: z.enum(TIPOS_DE_TRIBUTO_QUE_SE_CARGAN),
+      importe: decimal,
+      descripcion: texto.nullish(),
+    }),
+  )
+  .max(TIPOS_DE_TRIBUTO_QUE_SE_CARGAN.length)
+  .nullish();
+
+export type PercepcionWeb = Readonly<{
+  tipo: TipoDeTributoQueSeCarga;
+  importe: string;
+  descripcion: string | null;
+}>;
+
+/** Las percepciones leídas con su forma: la descripción en blanco es «no hay» y sin percepciones es la lista vacía. */
+export const aPercepcionesWeb = (
+  percepciones: z.infer<typeof formaDeLasPercepciones>,
+): readonly PercepcionWeb[] =>
+  (percepciones ?? []).map((p) => ({
+    tipo: p.tipo,
+    importe: p.importe,
+    descripcion: enBlancoEsNada(p.descripcion),
+  }));
+
 const formaDeLineaDeFactura = z.strictObject({
   renglon: entero,
   cantidadFacturada: decimal,
@@ -127,7 +163,7 @@ export const formaDeFactura = z.strictObject({
   /** El mes de IVA (`AAAA-MM`, opcional; PERIODO-1): lo lee y lo valida el dominio (`leerPeriodo` y `validarElPeriodoDelComprobante`). */
   periodo: texto.nullish(),
   lineas: z.array(formaDeLineaDeFactura).min(1),
-  percepciones: decimal.nullish(),
+  percepciones: formaDeLasPercepciones,
   totalSegunFactura: decimal,
   cuitDelProveedor: texto.nullish(),
   condicionIva: texto.nullish(),
@@ -146,7 +182,7 @@ export type FacturaWebDeRegistrarCompra = Readonly<{
     precioNeto: string;
     alicuota: string | null;
   }>[];
-  percepciones: string | null;
+  percepciones: readonly PercepcionWeb[];
   totalSegunFactura: string;
   cuitDelProveedor: string | null;
   condicionIva: string | null;
@@ -166,7 +202,7 @@ export const aFacturaWeb = (f: z.infer<typeof formaDeFactura>): FacturaWebDeRegi
     precioNeto: l.precioNeto,
     alicuota: l.alicuota ?? null,
   })),
-  percepciones: enBlancoEsNada(f.percepciones),
+  percepciones: aPercepcionesWeb(f.percepciones),
   totalSegunFactura: f.totalSegunFactura,
   cuitDelProveedor: enBlancoEsNada(f.cuitDelProveedor),
   condicionIva: enBlancoEsNada(f.condicionIva),
@@ -179,7 +215,7 @@ export const aFacturaWeb = (f: z.infer<typeof formaDeFactura>): FacturaWebDeRegi
 const formaDeCotizarFactura = z.strictObject({
   tipo: z.enum(TIPOS_DE_COMPROBANTE_DE_PROVEEDOR),
   lineas: z.array(formaDeLineaDeFactura.omit({ renglon: true })).min(1),
-  percepciones: decimal.nullish(),
+  percepciones: formaDeLasPercepciones,
   totalSegunFactura: decimal,
 });
 
@@ -190,7 +226,7 @@ export type EntradaWebDeCotizarFactura = Readonly<{
     precioNeto: string;
     alicuota: string | null;
   }>[];
-  percepciones: string | null;
+  percepciones: readonly PercepcionWeb[];
   totalSegunFactura: string;
 }>;
 
@@ -206,7 +242,7 @@ export function entradaDeCotizarFactura(
       precioNeto: l.precioNeto,
       alicuota: l.alicuota ?? null,
     })),
-    percepciones: enBlancoEsNada(forma.valor.percepciones),
+    percepciones: aPercepcionesWeb(forma.valor.percepciones),
     totalSegunFactura: forma.valor.totalSegunFactura,
   });
 }

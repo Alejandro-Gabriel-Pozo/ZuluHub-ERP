@@ -1,3 +1,4 @@
+import { exigirSucursal, type ErrorDeAlcance } from "../../../capacidades/permisos/alcance";
 import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../../../contexto/contexto";
@@ -30,6 +31,7 @@ type ErrorPropioAlAsignarSucursales = "MEMBRESIA_NO_ENCONTRADA" | "MEMBRESIA_INA
 export type ErrorAlAsignarSucursales =
   | ErrorDeAsignaciones
   | ErrorPropioAlAsignarSucursales
+  | ErrorDeAlcance
   | MotivoDeRechazo
   | EmpresaNoOpera
   | ErrorDePersistencia;
@@ -53,7 +55,8 @@ const RESTRICCIONES_ADMITIDAS = [
  * antes y el después, en la misma transacción; si falla una escritura no queda ninguna.
  *
  * Gerente y administrador trabajan en todas las sucursales (F1): la asignación solo limita al
- * operador, pero se puede registrar para cualquier miembro activo. Dos ediciones a la vez sobre la
+ * operador, pero se puede registrar para cualquier miembro activo. H2: quien tiene la acción por un rol propio (alcance acotado)
+ * solo agrega, reactiva o quita sucursales de SU alcance (`SUCURSAL_FUERA_DE_ALCANCE`); lo que no cambia no se mira. Dos ediciones a la vez sobre la
  * misma persona: la serializable deja pasar una y la otra repite sobre el resultado de la primera,
  * así que queda uno de los dos conjuntos, nunca una mezcla.
  */
@@ -70,7 +73,11 @@ export function crearAsignarSucursales({ transacciones, reglas }: DependenciasDe
       ): Promise<
         Resultado<
           SalidaDeAsignarSucursales,
-          ErrorDeAsignaciones | ErrorPropioAlAsignarSucursales | MotivoDeRechazo | EmpresaNoOpera
+          | ErrorDeAsignaciones
+          | ErrorPropioAlAsignarSucursales
+          | ErrorDeAlcance
+          | MotivoDeRechazo
+          | EmpresaNoOpera
         >
       > => {
         const permiso = await exigirAccion(reglas, DECLARACIONES.asignarSucursales.accion, () =>
@@ -94,6 +101,14 @@ export function crearAsignarSucursales({ transacciones, reglas }: DependenciasDe
         );
         if (!cambio.ok) return cambio;
         const { agregadas, reactivadas, quitadas } = cambio.valor;
+        // H2: quien no es gerente ni administrador no cambia asignaciones de sucursales fuera de su alcance (ni se da más a sí mismo): cada sucursal que se agrega, reactiva o quita tiene que ser suya.
+        const alcance = await tx.autorizacion.sucursalesDelActor(contexto, {
+          incluirDesactivadas: true,
+        });
+        for (const sucursal of [...agregadas, ...reactivadas, ...quitadas]) {
+          const dentro = exigirSucursal(alcance, sucursal);
+          if (!dentro.ok) return dentro;
+        }
         if (agregadas.length + reactivadas.length + quitadas.length === 0) {
           return ok(cambio.valor);
         }

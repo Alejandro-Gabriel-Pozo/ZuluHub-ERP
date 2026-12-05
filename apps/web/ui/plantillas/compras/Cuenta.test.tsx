@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
@@ -346,6 +347,7 @@ describe("SeccionDeCuenta", () => {
     anticipar: vi.fn<Accion>(() => Promise.resolve(CUENTA_INICIAL)),
     anularPago: () => vi.fn<Accion>(() => Promise.resolve(CUENTA_INICIAL)),
     anularRetencion: () => vi.fn<Accion>(() => Promise.resolve(CUENTA_INICIAL)),
+    aplicarDesdeElAnticipo: () => vi.fn<Accion>(() => Promise.resolve(CUENTA_INICIAL)),
   };
   const pagos = [
     {
@@ -377,18 +379,37 @@ describe("SeccionDeCuenta", () => {
       retenciones: [],
     },
   ];
-  const seccion = (permisos: { pagar: boolean; anularPago: boolean }) => (
+  const seccion = (
+    permisos: { pagar: boolean; anularPago: boolean },
+    recuperar: ReactNode = null,
+  ) => (
     <SeccionDeCuenta
       permisos={permisos}
       pagos={pagos}
+      anticipos={[]}
       facturas={FACTURAS}
       sucursales={SUCURSALES}
       cajas={CAJAS}
       hoy="2026-12-04"
       acciones={acciones}
       textos={textos}
+      recuperar={recuperar}
     />
   );
+
+  it("«Recuperar saldo a favor» va en «Pagos», junto a los otros botones de pago, y solo con permiso de pagar", async () => {
+    const boton = <button type="button">Recuperar saldo a favor</button>;
+    const { unmount } = await render(seccion({ pagar: true, anularPago: true }, boton));
+    await expect.element(page.getByRole("button", { name: "Pagar a cuenta" })).toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "Recuperar saldo a favor" }))
+      .toBeVisible();
+    await unmount();
+    await render(seccion({ pagar: false, anularPago: true }, boton));
+    expect(page.getByRole("button", { name: "Recuperar saldo a favor" }).elements()).toHaveLength(
+      0,
+    );
+  });
 
   it("el gerente ve los dos botones, los pagos y «Anular» solo en lo vigente (el pago y su retención)", async () => {
     await render(seccion({ pagar: true, anularPago: true }));

@@ -10,10 +10,17 @@ import {
   type PagoACuentaDeUnProveedor,
   type PaginaDeRetencionesIncompletas,
 } from "../casos-de-uso/lectura-de-pagos-a-cuenta";
+import {
+  aplicacionesAlComprobanteDentro,
+  type AplicacionAlComprobante,
+  type AplicacionesDelComprobante,
+} from "../casos-de-uso/lectura-de-aplicaciones";
 import { type Lector, type RDeConsulta } from "./comun";
 
 export type {
   AnticipoSinAplicar,
+  AplicacionAlComprobante,
+  AplicacionesDelComprobante,
   FacturaAbiertaDelProveedor,
   EntradaDeRetencionesIncompletas,
   PagoACuentaDeUnProveedor,
@@ -43,6 +50,15 @@ export function armarConsultasDePagosACuenta(
     ): Promise<RDeConsulta<readonly AnticipoSinAplicar[]>> {
       return leer(contexto, ACCION, (tx) =>
         anticiposSinFacturaAplicadaDentro(tx, contexto, entrada, libro),
+      ).then((r) => (r.ok ? r.valor : r));
+    },
+    /** Lo que se aplicó de saldos a favor contra UN comprobante, pago por pago, con su proveedor y lo que le falta pagar. Guard `comprobantes_de_proveedor.pagar` y alcance TODAS. */
+    aplicacionesAlComprobante(
+      contexto: Parameters<Lector>[0],
+      entrada: Readonly<{ comprobanteId: string }>,
+    ): Promise<RDeConsulta<AplicacionesDelComprobante>> {
+      return leer(contexto, ACCION, (tx) =>
+        aplicacionesAlComprobanteDentro(tx, contexto, entrada, libro),
       ).then((r) => (r.ok ? r.valor : r));
     },
     /** Los pagos a cuenta y anticipos de un proveedor, con sus retenciones y los datos vigentes de cada certificado. */

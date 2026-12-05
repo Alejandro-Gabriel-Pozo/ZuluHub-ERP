@@ -33,7 +33,7 @@ describe("la frontera de «Nuevo gasto»", () => {
       pedido({
         vencimientoDePago: "  ",
         periodo: "",
-        percepciones: " ",
+        percepciones: [],
         cuitDelProveedor: "",
         condicionIva: undefined,
       }),
@@ -51,7 +51,7 @@ describe("la frontera de «Nuevo gasto»", () => {
           vencimientoDePago: null,
           periodo: null,
           renglones: [{ rubroId: RUBRO, neto: "10000.00", alicuota: "21" }],
-          percepciones: null,
+          percepciones: [],
           totalSegunFactura: "12100.00",
           cuitDelProveedor: null,
           condicionIva: null,
@@ -72,7 +72,7 @@ describe("la frontera de «Nuevo gasto»", () => {
         imputaciones: [{ porcentaje: "100" }],
         periodo: "2026-10",
         vencimientoDePago: "2026-11-01",
-        percepciones: "3.50",
+        percepciones: [{ tipo: "PERCEPCION_IVA", importe: "3.50" }],
         cuitDelProveedor: "20123456786",
         condicionIva: "RESPONSABLE_INSCRIPTO",
       }),
@@ -85,7 +85,7 @@ describe("la frontera de «Nuevo gasto»", () => {
           imputaciones: [{ sucursalId: null, porcentaje: "100" }],
           periodo: "2026-10",
           vencimientoDePago: "2026-11-01",
-          percepciones: "3.50",
+          percepciones: [{ tipo: "PERCEPCION_IVA", importe: "3.50", descripcion: null }],
           cuitDelProveedor: "20123456786",
           condicionIva: "RESPONSABLE_INSCRIPTO",
         },
@@ -122,6 +122,8 @@ describe("la frontera de «Nuevo gasto»", () => {
       pedido({ imputaciones: [{ sucursalId: ID, porcentaje: 100 }] }),
       pedido({ imputaciones: [{ sucursalId: ID, porcentaje: "100", importe: "1" }] }),
       pedido({ percepciones: 3 }),
+      pedido({ percepciones: "3.50" }),
+      pedido({ percepciones: [{ tipo: "PERCEPCION_SIN_CLASIFICAR", importe: "1" }] }),
     ];
     for (const malo of malos) {
       expect(entradaDeRegistrarGasto(malo), JSON.stringify(malo)).toMatchObject({ ok: false });

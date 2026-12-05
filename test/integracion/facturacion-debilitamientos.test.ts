@@ -480,6 +480,21 @@ describe.skipIf(base === null)("facturación: debilitamientos propios de la migr
       );
       return conSerieEnCurso && noVuelve;
     },
+    /** VFCP-1 (0139): un punto de venta con un comprobante de producción, aunque todavía sin número, no vuelve a homologación. */
+    ambienteNoVuelveConComprobanteDeProduccion: async (c) => {
+      const x = await crearEscenario(c);
+      await c.query("update punto_de_venta set ambiente = 'PRODUCCION' where id = $1", [x.pv]);
+      const alta = await insertarComprobante(
+        viaDueno(c),
+        datosDeComprobante(x, { ambiente: "PRODUCCION" }),
+      );
+      if (!alta.ok) throw new Error("la sonda no pudo dar de alta el comprobante de producción");
+      return rechaza(
+        viaDueno(c),
+        "update punto_de_venta set ambiente = 'HOMOLOGACION' where id = $1",
+        [x.pv],
+      );
+    },
     /** D7: el último número de una serie bloqueada no baja al salir; tampoco salta sin salir. */
     ultimoNumeroNuncaBaja: async (c) => {
       const x = await crearEscenario(c);
@@ -1128,8 +1143,21 @@ describe.skipIf(base === null)("facturación: debilitamientos propios de la migr
         reescribirFuncion(
           c,
           "punto_de_venta_validar_ambiente",
-          "IF OLD.ambiente = 'PRODUCCION' AND EXISTS (",
-          "IF false AND EXISTS (",
+          "IF OLD.ambiente = 'PRODUCCION' AND (",
+          "IF false AND (",
+        ),
+    },
+    {
+      regla: "ambiente",
+      nombre:
+        "dejar que el punto de venta vuelva a homologación con un comprobante de producción todavía sin número",
+      sonda: "ambienteNoVuelveConComprobanteDeProduccion",
+      debilitar: (c) =>
+        reescribirFuncion(
+          c,
+          "punto_de_venta_validar_ambiente",
+          "OR EXISTS (\n      SELECT 1 FROM public.comprobante c",
+          "OR false AND EXISTS (\n      SELECT 1 FROM public.comprobante c",
         ),
     },
     {

@@ -7,6 +7,10 @@ import {
   RUTA_DE_ORDENES,
   RUTA_DE_RECEPCIONES,
   RUTA_DE_GASTOS,
+  RUTA_DE_PROVEEDORES_CON_SALDO,
+  RUTA_DEL_GASTO_POR_RUBRO,
+  RUTA_DEL_LIBRO_IVA,
+  RUTA_DE_RETENCIONES_INCOMPLETAS,
   RUTA_DE_RUBROS_DE_GASTO,
   RUTA_DEL_NIVEL_DE_COMPRAS,
 } from "../plantillas/compras/rutas-de-compras";
@@ -57,6 +61,32 @@ export const FILAS_DE_COMPRAS = [
     etiqueta: "compras.rubro.titulo",
     departamento: null,
   },
+  // «Libro IVA Compras» (Compras PR-LIVA-1): el libro de los meses elegidos y su Excel. Módulo `compras` y la acción `compras.exportar` (gerente y administrador; el operador no la ve), y la pantalla pide además `costos.ver`; nace cerrada: sin la acción no se ofrece.
+  {
+    tipo: "pantalla",
+    clave: "libro-iva-compras",
+    area: "compras",
+    grupo: "compras",
+    modulo: "compras",
+    accion: "compras.exportar",
+    perilla: null,
+    href: RUTA_DEL_LIBRO_IVA,
+    etiqueta: "compras.libro_iva.titulo",
+    departamento: null,
+  },
+  // «Gasto por rubro y sucursal» (Compras GS-4): el gasto de Compras y las salidas de Caja por rubro, sucursal y mes, y su Excel. Módulo `compras` y la acción `gastos.ver` (gerente y administrador; el operador no la ve), y la pantalla pide además `costos.ver`; nace cerrada: sin la acción no se ofrece.
+  {
+    tipo: "pantalla",
+    clave: "gasto-por-rubro",
+    area: "compras",
+    grupo: "compras",
+    modulo: "compras",
+    accion: "gastos.ver",
+    perilla: null,
+    href: RUTA_DEL_GASTO_POR_RUBRO,
+    etiqueta: "compras.gasto_por_rubro.titulo",
+    departamento: null,
+  },
   // «Gastos» (Compras GS-2): la lista de gastos y «Nuevo gasto». Módulo `compras` y la acción de su lectura (`gastos.ver`, gerente y administrador; el operador no la ve); nace cerrada: sin la acción no se ofrece.
   {
     tipo: "pantalla",
@@ -68,6 +98,34 @@ export const FILAS_DE_COMPRAS = [
     perilla: null,
     href: RUTA_DE_GASTOS,
     etiqueta: "compras.gasto.titulo_lista",
+    departamento: null,
+  },
+  // «Retenciones con datos incompletos» (Compras CP-2c-2): las retenciones del período a las que les falta algún dato del certificado, con «Completar datos». Módulo `compras` y la acción de su lectura
+  // (`comprobantes_de_proveedor.pagar`, gerente y administrador; el operador no la ve); la lectura exige además alcance sobre todas las sucursales. Nace cerrada: sin la acción no se ofrece.
+  {
+    tipo: "pantalla",
+    clave: "retenciones-incompletas",
+    area: "compras",
+    grupo: "compras",
+    modulo: "compras",
+    accion: "comprobantes_de_proveedor.pagar",
+    perilla: null,
+    href: RUTA_DE_RETENCIONES_INCOMPLETAS,
+    etiqueta: "compras.cuenta.retenciones_incompletas",
+    departamento: null,
+  },
+  // «Proveedores con saldo» (Compras CP-5b): lo que se le debe a cada proveedor, con sus facturas vencidas; de ahí se entra a la cuenta del proveedor. Módulo `compras` y la acción de su lectura
+  // (`comprobantes_de_proveedor.pagar`, gerente y administrador; el operador no la ve); la lectura exige además alcance sobre todas las sucursales. Nace cerrada: sin la acción no se ofrece.
+  {
+    tipo: "pantalla",
+    clave: "proveedores-con-saldo",
+    area: "compras",
+    grupo: "compras",
+    modulo: "compras",
+    accion: "comprobantes_de_proveedor.pagar",
+    perilla: null,
+    href: RUTA_DE_PROVEEDORES_CON_SALDO,
+    etiqueta: "compras.cuenta.proveedores_con_saldo",
     departamento: null,
   },
   // «Recepciones» (Compras 4, recepción separada): la lista de recepciones de la sucursal. Módulo `compras` y la acción de su lectura (`recepciones.ver`, los tres roles); la perilla `recepcion_separada` es del plan de la

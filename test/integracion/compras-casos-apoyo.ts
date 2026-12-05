@@ -7,8 +7,11 @@ import type { ContextoOperativo } from "../../src/contexto/contexto";
 import type { TransaccionesDePostgres } from "../../src/adaptadores/postgres/transacciones";
 import { armarAnonimizacionDePartesEnTx } from "../../src/composicion/anonimizacion-de-partes";
 import { crearEgresoDeCaja } from "../../src/composicion/egreso-de-caja";
+import { crearSalidasParaCompras } from "../../src/composicion/salidas-para-compras";
+import { crearSalidasDelInformeDeGasto } from "../../src/composicion/salidas-del-informe-de-gasto";
 import { armarTxDeSaldos } from "../../src/composicion/libro-de-saldos";
 import { crearLibroDeProveedores } from "../../src/composicion/libro-de-proveedores";
+import { crearLibroDeReintegros } from "../../src/composicion/reintegro-en-el-libro";
 import { crearCasosDeUsoDeCaja } from "../../src/modulos/caja/publico";
 import {
   crearRepositorioDeDatosFiscales,
@@ -120,7 +123,8 @@ export async function montarCompras(
   /** La barrera de la ronda en curso: cada transacción espera tras leer su autorización hasta que llegaron todas. */
   let barrera: () => Promise<void> = () => Promise.resolve();
   /** Una falla inyectada en un punto de «Comprar y recibir» (para probar que no queda nada a medias). */
-  let falla: "oferta" | "lineas" | "libro" | "libro-pago" | "libro-nota" | "ajuste" | null = null;
+  let falla:
+    "oferta" | "lineas" | "libro" | "libro-pago" | "libro-nota" | "ajuste" | "marca" | null = null;
   let condicionDeIva: CondicionDeIvaDeLaEmpresa | null = "RESPONSABLE_INSCRIPTO";
   /** El libro real; con `inyectarFalla("libro")` falla en lugar de asentar (para probar que no queda nada a medias). */
   const libroConFalla = () => {
@@ -184,7 +188,11 @@ export async function montarCompras(
       deshacerAplicacion: real.deshacerAplicacion,
       anularRetencionDelPago: real.anularRetencionDelPago,
       creditosAbiertosDelProveedor: real.creditosAbiertosDelProveedor,
+      aplicacionesAlComprobante: real.aplicacionesAlComprobante,
       excedenteDelPagoACuenta: real.excedenteDelPagoACuenta,
+      // El ajuste manual del saldo (CP-5): pasa sin falla inyectada; sus pruebas arman su propio libro con la falla que necesitan.
+      registrarAjusteDeSaldo: real.registrarAjusteDeSaldo,
+      anularAjusteDeSaldo: real.anularAjusteDeSaldo,
     };
   };
   const entorno = crearEntornoDePrueba(propia.base, opciones.conexiones ?? 12, (tx) => {
@@ -206,6 +214,15 @@ export async function montarCompras(
         insertarAjuste: async (...argumentos: Parameters<typeof repos.gastos.insertarAjuste>) => {
           await repos.gastos.insertarAjuste(...argumentos);
           if (falla === "ajuste") throw new Error("falla inyectada en el ajuste");
+        },
+      },
+      // `marca` falla DESPUÉS de guardar la marca (GS-MARCA): para probar que no queda ni la marca ni su derivada ni la auditoría.
+      marcasDeSalida: {
+        ...repos.marcasDeSalida,
+        insertar: async (...argumentos: Parameters<typeof repos.marcasDeSalida.insertar>) => {
+          const id = await repos.marcasDeSalida.insertar(...argumentos);
+          if (falla === "marca") throw new Error("falla inyectada en la marca");
+          return id;
         },
       },
       ofertasDeProveedor: {
@@ -273,16 +290,22 @@ export async function montarCompras(
     reglas,
     stock: crearPuertosDeStock({ reglas }),
     egresoDeCaja: crearEgresoDeCaja(),
+    salidasDeCaja: crearSalidasParaCompras(),
     libroDeProveedores: libroConFalla(),
+    libroDeReintegros: crearLibroDeReintegros(),
     // La condición de la empresa frente al IVA: de entrada, responsable inscripto (el IVA de una Factura A es crédito fiscal); cada prueba la cambia con `fijarCondicionDeIva`.
     ivaDeLaEmpresa: { condicion: () => Promise.resolve(condicionDeIva) },
   };
   const casos = crearCasosDeUsoDeCompras(dependencias);
-  const consultas = crearConsultasDeCompras({
-    transacciones: entorno,
-    reglas,
-    libroDeProveedores: dependencias.libroDeProveedores,
-  });
+  const consultas = crearConsultasDeCompras(
+    {
+      transacciones: entorno,
+      reglas,
+      libroDeProveedores: dependencias.libroDeProveedores,
+      salidasDeCaja: dependencias.salidasDeCaja,
+    },
+    crearSalidasDelInformeDeGasto(),
+  );
   const clientes = crearCasosDeUsoDeClientes({ transacciones: entorno, reglas });
   const catalogoCasos = crearCasosDeUsoDeCatalogo({
     transacciones: entorno,
@@ -429,7 +452,8 @@ export async function montarCompras(
     /** Las dependencias reales de los casos de uso (para armar uno con otro parámetro, por ejemplo el tope de la exportación). */
     dependencias,
     inyectarFalla: (
-      punto: "oferta" | "lineas" | "libro" | "libro-pago" | "libro-nota" | "ajuste" | null,
+      punto:
+        "oferta" | "lineas" | "libro" | "libro-pago" | "libro-nota" | "ajuste" | "marca" | null,
     ) => {
       falla = punto;
     },

@@ -257,6 +257,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "gastos.registrar"
       | "gastos.anular"
       | "gastos.ajustar_imputacion"
+      | "cuenta_de_proveedor.ajustar"
     >();
     // Hoy ninguna acción exige una capacidad de sucursal.
     expectTypeOf<ClaveCapacidad>().toEqualTypeOf<never>();

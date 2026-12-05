@@ -5,7 +5,9 @@ import type { FacturaCotizadaParaLaPantalla } from "../../../servidor/comprar";
 import {
   ajustarLaImputacionDelFormulario,
   anularElGastoDeLaPantalla,
+  anularLaMarcaDeLaPantalla,
   cotizarElGastoDelFormulario,
+  marcarLaSalidaDeLaPantalla,
   registrarElGastoDelFormulario,
 } from "../../../servidor/gastos";
 import type {
@@ -43,4 +45,27 @@ export async function anularGastoAccion(
 ): Promise<ResultadoDeAnularElGasto> {
   void previo;
   return anularElGastoDeLaPantalla(comprobanteId, datos);
+}
+
+// «Esa salida ya tiene factura» (GS-MARCA): el gasto, la salida o la marca y la clave del envío los liga la página con `.bind` (la clave cambia con cada lectura de la ficha); la pantalla manda solo el motivo.
+export async function marcarSalidaAccion(
+  comprobanteId: string,
+  salidaId: string,
+  clave: string,
+  previo: unknown,
+  datos: FormData,
+): Promise<ResultadoDeAnularElGasto> {
+  void previo;
+  return marcarLaSalidaDeLaPantalla(comprobanteId, salidaId, clave, datos);
+}
+
+export async function anularMarcaAccion(
+  comprobanteId: string,
+  marcaId: string,
+  clave: string,
+  previo: unknown,
+  datos: FormData,
+): Promise<ResultadoDeAnularElGasto> {
+  void previo;
+  return anularLaMarcaDeLaPantalla(comprobanteId, marcaId, clave, datos);
 }

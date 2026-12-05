@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-068",
+  "fecha": "2026-12-04",
+  "quien": "padre",
+  "tipo": "DATOS",
+  "estado": "CONFIRMADA",
+  "decision": "La ficha del gasto ofrece marcar y anular la marca con «Motivo», «Anular», «Cancelar» y el genérico para los rechazos; lista las marcas vigentes sin importes ni nombres de terceros.",
+  "que_cambia": "Qué trae la ficha del gasto para las salidas (aviso, botón, lista de marcas vigentes con quién y cuándo). Revertir: sacar el bloque de la ficha; la base y los casos de uso siguen.",
+  "donde": "Aceptada por el orquestador por delegación (decisiones-del-dueno-2026-11.md, fila 174 para fichas de pantalla): reutiliza textos ya aprobados; brief GS-MARCA §6, aviso mostrado tras guardar el gasto sin bloquear"
+}

@@ -34,17 +34,23 @@ describe("el modelo de «Nuevo gasto»", () => {
     expect(armarElPedidoDelGasto(PROVEEDOR, GASTO_VACIO, false)).toBeNull();
   });
 
-  it("cada renglón se cotiza como una línea de cantidad 1 con el neto como precio; una A manda la alícuota y una B o C, ninguna; las percepciones vacías son «no hay»", () => {
+  it("cada renglón se cotiza como una línea de cantidad 1 con el neto como precio; una A manda la alícuota y una B o C, ninguna; las percepciones sin importe no salen", () => {
     expect(gastoParaCotizar(COMPLETO)).toEqual({
       tipo: "FACTURA_A",
       lineas: [{ cantidadFacturada: "1", precioNeto: "10000.00", alicuota: "21" }],
-      percepciones: null,
+      percepciones: [],
       totalSegunFactura: "12100.00",
     });
-    expect(gastoParaCotizar({ ...COMPLETO, tipo: "FACTURA_C", percepciones: "50.00" })).toEqual({
+    expect(
+      gastoParaCotizar({
+        ...COMPLETO,
+        tipo: "FACTURA_C",
+        percepciones: { importes: { PERCEPCION_IVA: "50.00" }, descripcion: "" },
+      }),
+    ).toEqual({
       tipo: "FACTURA_C",
       lineas: [{ cantidadFacturada: "1", precioNeto: "10000.00", alicuota: null }],
-      percepciones: "50.00",
+      percepciones: [{ tipo: "PERCEPCION_IVA", importe: "50.00" }],
       totalSegunFactura: "12100.00",
     });
   });
@@ -72,7 +78,7 @@ describe("el modelo de «Nuevo gasto»", () => {
         vencimientoDePago: null,
         periodo: null,
         renglones: [{ rubroId: RUBRO, neto: "10000.00", alicuota: "21" }],
-        percepciones: null,
+        percepciones: [],
         totalSegunFactura: "12100.00",
         cuitDelProveedor: null,
         imputaciones: [
@@ -90,14 +96,14 @@ describe("el modelo de «Nuevo gasto»", () => {
         ...COMPLETO,
         periodo: "2026-09-17",
         vencimientoDePago: "2026-11-15",
-        percepciones: "50.00",
+        percepciones: { importes: { PERCEPCION_IVA: "50.00" }, descripcion: "" },
       },
       false,
     );
     expect(pedido?.gasto).toMatchObject({
       periodo: "2026-09",
       vencimientoDePago: "2026-11-15",
-      percepciones: "50.00",
+      percepciones: [{ tipo: "PERCEPCION_IVA", importe: "50.00" }],
     });
   });
 

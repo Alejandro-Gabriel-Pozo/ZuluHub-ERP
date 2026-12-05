@@ -41,6 +41,34 @@ export {
   repartirElPagoACuenta,
   type CargoParaElReparto,
 } from "./dominio/pago-a-cuenta";
+export {
+  CLASE_DEL_AJUSTE_DE_SALDO,
+  DIRECCIONES_DEL_AJUSTE,
+  ORIGEN_DEL_AJUSTE_DE_SALDO,
+  claveDelEspejoDelAjuste,
+  idDelAjusteDeSaldo,
+  type DireccionDelAjuste,
+} from "./dominio/ajuste-de-saldo";
+export {
+  CLASE_DEL_REINTEGRO,
+  DETALLE_DE_LA_ANULACION_DEL_REINTEGRO,
+  ORDEN_DEL_REINTEGRO,
+  ORIGEN_DEL_REINTEGRO,
+  TIPOS_DE_CREDITO,
+  claveDeLaImputacionDelReintegro,
+  claveDelAsientoDelReintegro,
+  claveDelEspejoDelReintegro,
+  esCreditoReintegrable,
+  origenDelLibroDelCredito,
+  tipoDeCreditoDelOrigen,
+  type TipoDeCredito,
+} from "./dominio/reintegro-de-proveedor";
+export type {
+  CodigoDelLibroDeReintegros,
+  CreditoAReintegrar,
+  DependenciasDeReintegros,
+  LibroDeReintegros,
+} from "./casos-de-uso/libro-de-reintegros";
 export { TIPOS_DE_RETENCION, type TipoDeRetencion } from "./dominio/retencion";
 export {
   claveDeLaAplicacion,
@@ -58,6 +86,7 @@ export type {
   DependenciasDeConsultasDeCompras,
   EgresoDeCaja,
   IvaDeLaEmpresa,
+  SalidasParaCompras,
   TxDeCompras,
   TxDeConsultasDeCompras,
 } from "./casos-de-uso/contrato";
@@ -66,7 +95,9 @@ export {
   PUNTO_DE_VENTA_MAXIMO,
   PUNTO_DE_VENTA_MINIMO,
   TIPOS_DE_COMPROBANTE_DE_PROVEEDOR,
+  TIPOS_DE_TRIBUTO_QUE_SE_CARGAN,
   type TipoDeComprobanteDeProveedor,
+  type TipoDeTributoQueSeCarga,
 } from "./dominio/comprobante";
 export {
   CONDICIONES_DE_IVA_DE_LA_EMPRESA,
@@ -84,6 +115,12 @@ export {
 export type { NivelDeComprasVigente } from "./consultas/nivel";
 export type { RubroDeGasto } from "./persistencia/repositorio-de-rubros-de-gasto";
 export type { EstadoDeGasto } from "./casos-de-uso/lectura-de-gastos";
+export type { SalidaParaMarcar } from "./dominio/marca-de-salida";
+export type {
+  MarcaVigenteDeUnGasto,
+  SalidaParaElegir,
+  SalidasDeUnGasto,
+} from "./consultas/salidas-de-un-gasto";
 export {
   FORMA_DEL_CURSOR as FORMA_DEL_CURSOR_DE_COMPRAS,
   type CompraDeLista,
@@ -161,6 +198,28 @@ export {
   FILAS_MAXIMAS_DE_LA_EXPORTACION,
   periodoDeLaExportacionValido,
 } from "./dominio/exportacion/limites";
+export { armarElLibro } from "./dominio/libro-iva/armar-libro";
+export {
+  ALICUOTAS_DEL_LIBRO,
+  type ComprobanteParaElLibro,
+  type AlicuotaDelLibro,
+  type ClaseDeComprobanteDelLibro,
+  type FilaDelLibro,
+  type LibroIvaCompras,
+  type TotalesDelLibro,
+} from "./dominio/libro-iva/datos";
+export type { EntradaDelLibroIva } from "./consultas/libro-iva";
+export { armarElInforme as armarElInformeDeGasto } from "./dominio/gasto-por-rubro/armar-informe";
+export type {
+  FilaDelInforme as FilaDelInformeDeGasto,
+  InformeDeGasto,
+  SalidaConFactura as SalidaConFacturaDelInformeDeGasto,
+} from "./dominio/gasto-por-rubro/datos";
+export type { EntradaDelInformeDeGasto } from "./consultas/gasto-por-rubro";
+export type {
+  SalidaDeCajaDelInforme,
+  SalidasDelInformeDeGasto,
+} from "./casos-de-uso/salidas-del-informe-de-gasto";
 export type {
   EntradaDeExportarCompras,
   SalidaDeExportarCompras,

@@ -20,6 +20,13 @@ import {
   type RubroParaElegirEnLaPantalla,
 } from "../../../src/composicion/gastos-web";
 import type { FacturaCotizadaParaLaPantalla } from "../../../src/composicion/comprar-web";
+import {
+  anularLaMarca,
+  marcarLaSalida,
+  salidasDeUnGasto,
+  type DependenciasDeSalidasDeUnGastoWeb,
+  type SalidasDeUnGastoParaLaPantalla,
+} from "../../../src/composicion/salidas-de-un-gasto-web";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import { rutaDelGasto } from "../ui/plantillas/compras/rutas-de-compras";
 import { web } from "./composicion";
@@ -41,6 +48,7 @@ export type {
   GastoRegistradoParaLaPantalla,
   ListaDeGastosParaLaPantalla,
   RubroParaElegirEnLaPantalla,
+  SalidasDeUnGastoParaLaPantalla,
 };
 
 const dependencias: DependenciasDeGastosWeb = {
@@ -189,4 +197,63 @@ export async function cargarLoDeAjustarLaImputacion(
     ok: true,
     dato: { ficha: ficha.dato, sucursales: await cargarLasSucursalesDelGasto(contexto) },
   };
+}
+
+const dependenciasDeSalidas: DependenciasDeSalidasDeUnGastoWeb = {
+  consultas: web.consultasDeCompras,
+  casosDeUso: web.casosDeUsoDeCompras,
+  consultasDeIdentidad: web.consultasDeIdentidad,
+  respuesta: dependenciasDeSesion.respuesta,
+};
+
+/** Si la persona puede marcar una salida con su gasto (`gastos.registrar`): solo ayuda para ofrecer o esconder el aviso y el botón; el caso de uso vuelve a pedir el permiso y el alcance. */
+export function puedeMarcarUnaSalida(contexto: ContextoOperativo): Promise<boolean> {
+  return puedeLaAccion(contexto, "gastos.registrar");
+}
+
+/** Las salidas de Caja candidatas a marcarse contra un gasto y las marcas vigentes que ya tiene. Sin `gastos.ver` o con un gasto fuera de alcance, el genérico (la ficha no se rompe por eso). */
+export function cargarLasSalidasDelGasto(
+  contexto: ContextoOperativo,
+  comprobanteId: string,
+): Promise<Respuesta<SalidasDeUnGastoParaLaPantalla>> {
+  return salidasDeUnGasto(dependenciasDeSalidas, contexto, comprobanteId);
+}
+
+/** «Esa salida ya tiene factura»: marca la salida contra el gasto con el motivo del formulario. El gasto, la salida y la clave del envío los liga la página con `.bind` (no viajan en un campo). */
+export async function marcarLaSalidaDeLaPantalla(
+  comprobanteId: string,
+  salidaId: string,
+  clave: string,
+  datos: FormData,
+): Promise<ResultadoDeAnularElGasto> {
+  const r = await conLaEmpresa((contexto) =>
+    marcarLaSalida(dependenciasDeSalidas, contexto, {
+      clave,
+      salidaId,
+      comprobanteId,
+      motivo: textoDe(datos, "motivo"),
+    }),
+  );
+  return r.ok
+    ? { estado: "HECHO", ruta: rutaDelGasto(comprobanteId) }
+    : { estado: "ERROR", error: r.error };
+}
+
+/** Anula la marca de una salida con el motivo del formulario; el gasto, la marca y la clave los liga la página con `.bind`. */
+export async function anularLaMarcaDeLaPantalla(
+  comprobanteId: string,
+  marcaId: string,
+  clave: string,
+  datos: FormData,
+): Promise<ResultadoDeAnularElGasto> {
+  const r = await conLaEmpresa((contexto) =>
+    anularLaMarca(dependenciasDeSalidas, contexto, {
+      clave,
+      marcaId,
+      motivo: textoDe(datos, "motivo"),
+    }),
+  );
+  return r.ok
+    ? { estado: "HECHO", ruta: rutaDelGasto(comprobanteId) }
+    : { estado: "ERROR", error: r.error };
 }

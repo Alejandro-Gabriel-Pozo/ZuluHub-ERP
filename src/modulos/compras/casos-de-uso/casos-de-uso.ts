@@ -6,6 +6,11 @@ import { armarExportarCompras } from "./exportar-compras";
 import { armarAnularPago, armarDeclararPago } from "./pagos";
 import { armarDeclararPagoACuenta, armarRegistrarAnticipoAProveedor } from "./pago-a-cuenta";
 import { armarAnularPagoACuenta } from "./anular-pago-a-cuenta";
+import { armarAnularReintegro, armarRegistrarReintegroDeProveedor } from "./reintegro-de-proveedor";
+import {
+  armarAjustarSaldoDeProveedor,
+  armarAnularAjusteDeSaldo,
+} from "./ajustar-saldo-de-proveedor";
 import {
   armarAplicarAnticipoAFactura,
   armarDeshacerAplicacionDeAnticipo,
@@ -17,6 +22,8 @@ import { armarCrearRubroDeGasto, armarDesactivarRubroDeGasto } from "./rubros-de
 import { armarAnularConciliacion, armarConciliarFactura } from "./conciliar-factura";
 import { armarAjustarImputacionDeGasto } from "./ajustar-imputacion-de-gasto";
 import { armarAnularGasto } from "./anular-gasto";
+import { armarAnularMarcaDeSalida } from "./anular-marca-de-salida";
+import { armarMarcarSalidaConGasto } from "./marcar-salida-con-gasto";
 import { armarAnularFactura } from "./anular-factura";
 import { armarRegistrarFactura } from "./registrar-factura";
 import { armarAnularRecepcionPendiente, armarConfirmarRecepcion } from "./confirmar-recepcion";
@@ -30,7 +37,7 @@ import { armarAnularDevolucion, armarDevolverAlProveedor } from "./devoluciones"
 import { armarConfigurarTolerancias, armarResolverDiferencia } from "./diferencias";
 import { armarAnularOrden, armarCerrarOrden, armarPedirOrden } from "./ordenes-de-estado";
 import { armarRegistrarCompra, armarRegistrarCompraConFactura } from "./registrar-compra";
-import type { DependenciasDeCompras } from "./contrato";
+import type { DependenciasDeReintegros } from "./libro-de-reintegros";
 import type { DECLARACIONES } from "./declaraciones";
 import {
   armarAgregarComprobante,
@@ -46,7 +53,7 @@ import {
  * Los casos de uso de compras, listos para que la composición los ofrezca. El `satisfies` exige que sean EXACTAMENTE los que declara `DECLARACIONES` (qué acción
  * exige cada uno y cómo se repite): uno nuevo sin declarar, o una declaración sin caso de uso, no compila.
  */
-export function crearCasosDeUsoDeCompras(dependencias: DependenciasDeCompras) {
+export function crearCasosDeUsoDeCompras(dependencias: DependenciasDeReintegros) {
   return {
     agregarPuntoDeVenta: armarAgregarPuntoDeVenta(dependencias),
     dejarDeUsarPuntoDeVenta: armarDejarDeUsarPuntoDeVenta(dependencias),
@@ -86,6 +93,10 @@ export function crearCasosDeUsoDeCompras(dependencias: DependenciasDeCompras) {
     declararPagoACuenta: armarDeclararPagoACuenta(dependencias),
     registrarAnticipoAProveedor: armarRegistrarAnticipoAProveedor(dependencias),
     anularPagoACuenta: armarAnularPagoACuenta(dependencias),
+    ajustarSaldoDeProveedor: armarAjustarSaldoDeProveedor(dependencias),
+    anularAjusteDeSaldo: armarAnularAjusteDeSaldo(dependencias),
+    registrarReintegroDeProveedor: armarRegistrarReintegroDeProveedor(dependencias),
+    anularReintegro: armarAnularReintegro(dependencias),
     aplicarAnticipoAFactura: armarAplicarAnticipoAFactura(dependencias),
     deshacerAplicacionDeAnticipo: armarDeshacerAplicacionDeAnticipo(dependencias),
     anularRetencionDePago: armarAnularRetencionDePago(dependencias),
@@ -98,6 +109,8 @@ export function crearCasosDeUsoDeCompras(dependencias: DependenciasDeCompras) {
     desactivarRubroDeGasto: armarDesactivarRubroDeGasto(dependencias),
     registrarGasto: armarRegistrarGasto(dependencias),
     anularGasto: armarAnularGasto(dependencias),
+    marcarSalidaConGasto: armarMarcarSalidaConGasto(dependencias),
+    anularMarcaDeSalida: armarAnularMarcaDeSalida(dependencias),
     ajustarImputacionDeGasto: armarAjustarImputacionDeGasto(dependencias),
   } satisfies Record<keyof typeof DECLARACIONES, unknown>;
 }

@@ -178,6 +178,39 @@ export function leerPagoACuenta(
 }
 
 /**
+ * El reparto a mano por sucursal de un anticipo o de un ajuste de saldo: una o varias filas `{ sucursalId, porcentaje }` (hasta `MAXIMO_DE_SUCURSALES_DEL_ANTICIPO`), «sin sucursal» (`null`) solo y al 100 %, y la MISMA regla que el
+ * reparto de un gasto (`repartoDelGasto`: dos decimales, sin repetir, suma exacta 100). Devuelve las filas normalizadas y en el orden fijo del libro. Una regla, un lugar: la usan `leerAnticipo` y `leerAjusteDeSaldo`.
+ */
+export function leerElRepartoPorSucursal(
+  reparto: unknown,
+): Resultado<readonly PorcentajeDelAnticipo[], "IMPUTACION_DE_PAGO_INVALIDA"> {
+  if (
+    !Array.isArray(reparto) ||
+    reparto.length === 0 ||
+    reparto.length > MAXIMO_DE_SUCURSALES_DEL_ANTICIPO
+  ) {
+    return err("IMPUTACION_DE_PAGO_INVALIDA");
+  }
+  const pedidas: { sucursalId: string | null; porcentaje: string }[] = [];
+  for (const fila of reparto as readonly unknown[]) {
+    const f = comoObjeto(fila);
+    const id = f["sucursalId"];
+    const porcentaje = f["porcentaje"];
+    if (typeof porcentaje !== "string") return err("IMPUTACION_DE_PAGO_INVALIDA");
+    if (id !== null && (typeof id !== "string" || !esUuid(id))) {
+      return err("IMPUTACION_DE_PAGO_INVALIDA");
+    }
+    pedidas.push({ sucursalId: id, porcentaje });
+  }
+  if (pedidas.some((p) => p.sucursalId === null) && pedidas.length > 1) {
+    return err("IMPUTACION_DE_PAGO_INVALIDA");
+  }
+  const validado = repartoDelGasto([], pedidas);
+  if (!validado.ok) return err("IMPUTACION_DE_PAGO_INVALIDA");
+  return ok(validado.valor.map((p) => ({ sucursalId: p.sucursalId, porcentaje: p.porcentaje })));
+}
+
+/**
  * El anticipo pedido: lo común más las sucursales (opcionales, una o varias, sin repetir; ninguna = «sin sucursal», D3) o, si viene `reparto`, el reparto a mano por sucursal: la MISMA regla que el de un gasto
  * (`repartoDelGasto`: dos decimales, sin repetir, suma exacta 100; el sobrante de centavos va a la primera sucursal al repartir). `reparto` y `sucursalIds` no van juntos, y «sin sucursal» no se combina con sucursales.
  */
@@ -203,35 +236,10 @@ export function leerAnticipo(
   if (reparto === undefined || reparto === null) {
     return ok({ ...comun.valor, sucursalIds: [...sucursales].sort(), porcentajes: null });
   }
-  if (
-    sucursales.length > 0 ||
-    !Array.isArray(reparto) ||
-    reparto.length === 0 ||
-    reparto.length > MAXIMO_DE_SUCURSALES_DEL_ANTICIPO
-  ) {
-    return err("IMPUTACION_DE_PAGO_INVALIDA");
-  }
-  const pedidas: { sucursalId: string | null; porcentaje: string }[] = [];
-  for (const fila of reparto as readonly unknown[]) {
-    const f = comoObjeto(fila);
-    const id = f["sucursalId"];
-    const porcentaje = f["porcentaje"];
-    if (typeof porcentaje !== "string") return err("IMPUTACION_DE_PAGO_INVALIDA");
-    if (id !== null && (typeof id !== "string" || !esUuid(id))) {
-      return err("IMPUTACION_DE_PAGO_INVALIDA");
-    }
-    pedidas.push({ sucursalId: id, porcentaje });
-  }
-  if (pedidas.some((p) => p.sucursalId === null) && pedidas.length > 1) {
-    return err("IMPUTACION_DE_PAGO_INVALIDA");
-  }
-  // La regla única: se valida con el reparto del gasto (sin conceptos) y se toma el orden y los porcentajes normalizados que devuelve.
-  const validado = repartoDelGasto([], pedidas);
-  if (!validado.ok) return err("IMPUTACION_DE_PAGO_INVALIDA");
-  const porcentajes = validado.valor.map((p) => ({
-    sucursalId: p.sucursalId,
-    porcentaje: p.porcentaje,
-  }));
+  if (sucursales.length > 0) return err("IMPUTACION_DE_PAGO_INVALIDA");
+  const leido = leerElRepartoPorSucursal(reparto);
+  if (!leido.ok) return leido;
+  const porcentajes = leido.valor;
   return ok({
     ...comun.valor,
     sucursalIds: porcentajes.flatMap((p) => (p.sucursalId === null ? [] : [p.sucursalId])),

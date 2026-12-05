@@ -28,6 +28,10 @@ import {
   type RepositorioDePagosACuenta,
 } from "./repositorio-de-pagos-a-cuenta";
 import {
+  crearRepositorioDeReintegros,
+  type RepositorioDeReintegros,
+} from "./repositorio-de-reintegros";
+import {
   crearRepositorioDeRetenciones,
   type RepositorioDeRetenciones,
 } from "./repositorio-de-retenciones";
@@ -55,6 +59,11 @@ import {
   crearRepositorioDeExportacionDeCompras,
   type RepositorioDeExportacionDeCompras,
 } from "./repositorio-de-exportacion-de-compras";
+import {
+  crearRepositorioDeGastoPorRubro,
+  type RepositorioDeGastoPorRubro,
+} from "./repositorio-de-gasto-por-rubro";
+import { crearRepositorioDeLibroIva, type RepositorioDeLibroIva } from "./repositorio-de-libro-iva";
 import { crearRepositorioDeOfertas, type RepositorioDeOfertas } from "./repositorio-de-ofertas";
 import {
   crearRepositorioDeNotasDeCredito,
@@ -69,6 +78,10 @@ import {
   type RepositorioDeRubrosDeGasto,
 } from "./repositorio-de-rubros-de-gasto";
 import { crearRepositorioDeGastos, type RepositorioDeGastos } from "./repositorio-de-gastos";
+import {
+  crearRepositorioDeMarcasDeSalida,
+  type RepositorioDeMarcasDeSalida,
+} from "./repositorio-de-marcas-de-salida";
 import { crearRepositorioDeOrdenes, type RepositorioDeOrdenes } from "./repositorio-de-ordenes";
 import {
   crearRepositorioDeDiferencias,
@@ -89,6 +102,8 @@ export type RepositoriosDeCompras = Readonly<{
   configuracionDeCompras: RepositorioDeConfiguracionDeCompras;
   rubrosDeGasto: RepositorioDeRubrosDeGasto;
   gastos: RepositorioDeGastos;
+  /** La marca «Esa salida ya tiene factura» (GS-MARCA, 0135). */
+  marcasDeSalida: RepositorioDeMarcasDeSalida;
   recepciones: RepositorioDeRecepciones;
   recepcionesSeparadas: RepositorioDeRecepcionesSeparadas;
   lecturasDeCompras: RepositorioDeLecturasDeCompras;
@@ -98,6 +113,7 @@ export type RepositoriosDeCompras = Readonly<{
   conciliacionesDeCompra: RepositorioDeConciliaciones;
   pagosDeProveedor: RepositorioDePagos;
   pagosACuentaDeProveedor: RepositorioDePagosACuenta;
+  reintegrosDeProveedor: RepositorioDeReintegros;
   retencionesDePago: RepositorioDeRetenciones;
   correccionesDeCompra: RepositorioDeCorrecciones;
   correccionesDeLoRecibido: RepositorioDeCorreccionesDeLoRecibido;
@@ -108,6 +124,8 @@ export type RepositoriosDeCompras = Readonly<{
   notasDeCredito: RepositorioDeNotasDeCredito;
   productosParaCompras: ProductosParaCompras;
   exportacionDeCompras: RepositorioDeExportacionDeCompras;
+  libroIvaDeCompras: RepositorioDeLibroIva;
+  gastoPorRubroDeCompras: RepositorioDeGastoPorRubro;
 }>;
 
 export function crearRepositoriosDeCompras(db: {
@@ -120,6 +138,7 @@ export function crearRepositoriosDeCompras(db: {
     configuracionDeCompras: crearRepositorioDeConfiguracionDeCompras(conexion),
     rubrosDeGasto: crearRepositorioDeRubrosDeGasto(conexion),
     gastos: crearRepositorioDeGastos(conexion),
+    marcasDeSalida: crearRepositorioDeMarcasDeSalida(conexion),
     recepciones: crearRepositorioDeRecepciones(conexion),
     recepcionesSeparadas: crearRepositorioDeRecepcionesSeparadas(conexion),
     lecturasDeCompras: crearRepositorioDeLecturasDeCompras(conexion),
@@ -129,6 +148,7 @@ export function crearRepositoriosDeCompras(db: {
     conciliacionesDeCompra: crearRepositorioDeConciliaciones(conexion),
     pagosDeProveedor: crearRepositorioDePagos(conexion),
     pagosACuentaDeProveedor: crearRepositorioDePagosACuenta(conexion),
+    reintegrosDeProveedor: crearRepositorioDeReintegros(conexion),
     retencionesDePago: crearRepositorioDeRetenciones(conexion),
     correccionesDeCompra: crearRepositorioDeCorrecciones(conexion),
     correccionesDeLoRecibido: crearRepositorioDeCorreccionesDeLoRecibido(conexion),
@@ -139,5 +159,7 @@ export function crearRepositoriosDeCompras(db: {
     notasDeCredito: crearRepositorioDeNotasDeCredito(conexion),
     productosParaCompras: crearProductosParaCompras(conexion),
     exportacionDeCompras: crearRepositorioDeExportacionDeCompras(conexion),
+    libroIvaDeCompras: crearRepositorioDeLibroIva(conexion),
+    gastoPorRubroDeCompras: crearRepositorioDeGastoPorRubro(conexion),
   };
 }

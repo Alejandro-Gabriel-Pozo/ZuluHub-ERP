@@ -4,7 +4,10 @@ import { crearCuentaDelProveedor } from "./cuenta-del-proveedor";
 import { crearEgresoDeCaja } from "./egreso-de-caja";
 import { crearIvaDeLaEmpresa } from "./iva-de-la-empresa";
 import { crearLibroDeProveedores } from "./libro-de-proveedores";
+import { crearLibroDeReintegros } from "./reintegro-en-el-libro";
 import { perezoso } from "./perezoso";
+import { crearSalidasDelInformeDeGasto } from "./salidas-del-informe-de-gasto";
+import { crearSalidasParaCompras } from "./salidas-para-compras";
 import type { BaseDeWeb } from "./web-base";
 
 export function armarWebDeCompras({ conexiones, reglas }: BaseDeWeb) {
@@ -20,16 +23,22 @@ export function armarWebDeCompras({ conexiones, reglas }: BaseDeWeb) {
         reglas,
         stock: crearPuertosDeStock({ reglas }),
         egresoDeCaja: crearEgresoDeCaja(),
+        salidasDeCaja: crearSalidasParaCompras(),
         libroDeProveedores: crearLibroDeProveedores(),
+        libroDeReintegros: crearLibroDeReintegros(),
         ivaDeLaEmpresa: crearIvaDeLaEmpresa(),
       }),
     ),
     consultasDeCompras: perezoso(() =>
-      crearConsultasDeCompras({
-        transacciones: conexiones.transaccionesDeApp(),
-        reglas,
-        libroDeProveedores: crearLibroDeProveedores(),
-      }),
+      crearConsultasDeCompras(
+        {
+          transacciones: conexiones.transaccionesDeApp(),
+          reglas,
+          libroDeProveedores: crearLibroDeProveedores(),
+          salidasDeCaja: crearSalidasParaCompras(),
+        },
+        crearSalidasDelInformeDeGasto(),
+      ),
     ),
     /** La cuenta del proveedor desde el libro (lo que se debe y lo que queda a favor): una lectura que cruza compras y el libro, por eso vive en la composición. */
     cuentaDelProveedor: perezoso(() =>
