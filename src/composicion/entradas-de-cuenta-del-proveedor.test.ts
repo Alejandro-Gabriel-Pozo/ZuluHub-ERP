@@ -167,3 +167,77 @@ describe("la frontera de anular", () => {
     expect(entradaDeProveedorDeLaCuenta({ proveedorId: "x" }).ok).toBe(false);
   });
 });
+
+import {
+  entradaDeAplicarAnticipo,
+  entradaDeComprobanteDeLaCuenta,
+  entradaDeCompletarDatos,
+  entradaDeDeshacerAplicacion,
+  entradaDeRetencionesIncompletas,
+} from "./entradas-de-cuenta-del-proveedor";
+
+describe("la frontera de aplicar, deshacer y completar (CP-2c-2)", () => {
+  it("aplicar lleva la clave, el anticipo, el comprobante y el importe como texto; un campo de más no pasa", () => {
+    const e = { clave: CLAVE, pagoId: PROVEEDOR, comprobanteId: FACTURA, importe: "250.55" };
+    expect(entradaDeAplicarAnticipo(e)).toEqual({ ok: true, valor: e });
+    for (const m of [{ empresaId: CLAVE }, { saldo: "1" }, { importe: 250.55 }, { pagoId: "x" }]) {
+      expect(entradaDeAplicarAnticipo({ ...e, ...m }).ok).toBe(false);
+    }
+  });
+
+  it("deshacer lleva el motivo; el importe es opcional (sin él, todo lo aplicado)", () => {
+    const e = {
+      clave: CLAVE,
+      pagoId: PROVEEDOR,
+      comprobanteId: FACTURA,
+      motivo: "Factura equivocada",
+    };
+    expect(entradaDeDeshacerAplicacion(e)).toEqual({ ok: true, valor: e });
+    expect(entradaDeDeshacerAplicacion({ ...e, importe: "10.00" })).toEqual({
+      ok: true,
+      valor: { ...e, importe: "10.00" },
+    });
+    expect(
+      entradaDeDeshacerAplicacion({ clave: CLAVE, pagoId: PROVEEDOR, comprobanteId: FACTURA }).ok,
+    ).toBe(false);
+    expect(entradaDeDeshacerAplicacion({ ...e, tipo: "X" }).ok).toBe(false);
+  });
+
+  it("completar lleva la versión vista (entero desde cero) y solo lo informado; ni tipo ni importe son campos", () => {
+    const e = { clave: CLAVE, retencionId: FACTURA, versionVista: 0 };
+    expect(
+      entradaDeCompletarDatos({ ...e, regimen: "830", numeroDeCertificado: "", base: null }),
+    ).toEqual({
+      ok: true,
+      valor: { ...e, regimen: "830" },
+    });
+    for (const m of [
+      { versionVista: -1 },
+      { versionVista: 1.5 },
+      { versionVista: "1" },
+      { tipo: "SUSS" },
+      { importe: "1.00" },
+    ]) {
+      expect(entradaDeCompletarDatos({ ...e, ...m }).ok).toBe(false);
+    }
+  });
+
+  it("el listado de incompletas pide solo el período y el cursor; leer lo aplicado a un comprobante, solo su id", () => {
+    expect(entradaDeRetencionesIncompletas({})).toEqual({ ok: true, valor: {} });
+    expect(
+      entradaDeRetencionesIncompletas({ desde: "2026-12-01", hasta: "", despuesDe: "x" }),
+    ).toEqual({
+      ok: true,
+      valor: { desde: "2026-12-01", despuesDe: "x" },
+    });
+    expect(entradaDeRetencionesIncompletas({ empresaId: CLAVE }).ok).toBe(false);
+    expect(entradaDeComprobanteDeLaCuenta({ comprobanteId: FACTURA })).toEqual({
+      ok: true,
+      valor: { comprobanteId: FACTURA },
+    });
+    expect(entradaDeComprobanteDeLaCuenta({ comprobanteId: "x" }).ok).toBe(false);
+    expect(entradaDeComprobanteDeLaCuenta({ comprobanteId: FACTURA, empresaId: CLAVE }).ok).toBe(
+      false,
+    );
+  });
+});

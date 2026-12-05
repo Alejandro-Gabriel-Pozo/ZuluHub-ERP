@@ -34,6 +34,13 @@ export type TextosDeCuenta = Readonly<{
   avisoRetencionDeclarada: string;
   pendiente: string;
   pagos: string;
+  aplicarAnticipo: string;
+  deshacerAplicacion: string;
+  anticiposSinFactura: string;
+  retencionesIncompletas: string;
+  incompletas: string;
+  falta: string;
+  completarDatos: string;
   /** Lo ya aprobado en otras pantallas (declarar pago, gastos, emitir): una regla, un lugar. */
   declararPago: string;
   fecha: string;
@@ -56,6 +63,14 @@ export type TextosDeCuenta = Readonly<{
   iva: string;
   descripcion: string;
   vence: string;
+  aplicada: string;
+  factura: string;
+  proveedor: string;
+  desde: string;
+  hasta: string;
+  aplicarFiltros: string;
+  paginaSiguiente: string;
+  sinResultados: string;
   medios: Readonly<Record<MedioDePago, string>>;
 }>;
 
@@ -85,6 +100,13 @@ export function textosDeCuenta(): TextosDeCuenta {
     avisoRetencionDeclarada: texto({}, "compras.cuenta.aviso_retencion_declarada"),
     pendiente: texto({}, "compras.cuenta.pendiente"),
     pagos: texto({}, "compras.cuenta.pagos"),
+    aplicarAnticipo: texto({}, "compras.cuenta.aplicar_anticipo"),
+    deshacerAplicacion: texto({}, "compras.cuenta.deshacer_aplicacion"),
+    anticiposSinFactura: texto({}, "compras.cuenta.anticipos_sin_factura"),
+    retencionesIncompletas: texto({}, "compras.cuenta.retenciones_incompletas"),
+    incompletas: texto({}, "compras.cuenta.incompletas"),
+    falta: texto({}, "compras.cuenta.falta"),
+    completarDatos: texto({}, "compras.cuenta.completar_datos"),
     declararPago: texto({}, "compras.pago.declarar"),
     fecha: texto({}, "fiscal.pantalla.rotulo_fecha"),
     medio: texto({}, "ventas.cobro.medio"),
@@ -106,6 +128,14 @@ export function textosDeCuenta(): TextosDeCuenta {
     iva: texto({}, "compras.factura.iva"),
     descripcion: texto({}, "fiscal.pantalla.emitir_descripcion"),
     vence: texto({}, "compras.control.vence"),
+    aplicada: texto({}, "compras.factura.aplicada"),
+    factura: texto({}, "fiscal.pantalla.tipo_factura"),
+    proveedor: texto({}, "compras.compra.proveedor"),
+    desde: texto({}, "fiscal.pantalla.listado_rotulo_desde"),
+    hasta: texto({}, "fiscal.pantalla.listado_rotulo_hasta"),
+    aplicarFiltros: texto({}, "fiscal.pantalla.listado_aplicar"),
+    paginaSiguiente: texto({}, "fiscal.pantalla.listado_pagina_siguiente"),
+    sinResultados: texto({}, "catalogo.lista.sin_resultados"),
     medios: Object.fromEntries(
       MEDIOS_PARA_ELEGIR.map((m) => [m, texto({}, CLAVE_DE_TEXTO_DEL_MEDIO[m])]),
     ) as Record<MedioDePago, string>,

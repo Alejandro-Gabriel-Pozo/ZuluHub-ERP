@@ -15,14 +15,14 @@ import type { DependenciasDeConsultasDeCompras, TxDeConsultasDeCompras } from ".
  */
 const directorio = crearDirectorioDePartes();
 const LIMITE_DE_PAGINA = 200;
-const LIMITE_DE_PAGOS = 100;
+export const LIMITE_DE_PAGOS = 100;
 
-type RLectura<S> = Resultado<
+export type RLectura<S> = Resultado<
   S,
   "CURSOR_INVALIDO" | "IDENTIFICADOR_INVALIDO" | "SUCURSAL_FUERA_DE_ALCANCE" | "PERIODO_INVALIDO"
 >;
 
-async function conAlcanceTotal<S>(
+export async function conAlcanceTotal<S>(
   tx: TxDeConsultasDeCompras,
   contexto: ContextoOperativo,
   trabajo: () => Promise<RLectura<S>>,
@@ -178,6 +178,8 @@ export type RetencionIncompletaDeLista = Readonly<{
   tipo: TipoDeRetencion;
   descripcion: string | null;
   importe: string;
+  /** La versión de los datos vigentes (0 = los de la fila original): es lo que manda quien completa. */
+  versionDeLosDatos: number;
   /** Los datos vigentes: `null` es «falta». La referencia no cuenta para estar completa. */
   datos: DatosDelCertificado;
 }>;
@@ -257,6 +259,7 @@ export function retencionesConDatosIncompletosDentro(
         tipo: f.tipo,
         descripcion: f.descripcion,
         importe: f.importe,
+        versionDeLosDatos: f.versionDeLosDatos,
         datos: f.datos,
       })),
       siguiente:

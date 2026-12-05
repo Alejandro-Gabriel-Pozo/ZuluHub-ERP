@@ -84,6 +84,26 @@ describe.skipIf(base === null)("compras: lecturas de retenciones y anticipos", (
     });
     expect(fila?.datos.regimenOCodigo).toBeNull();
     expect(fila?.datos.numeroDeCertificado).toBe("0001-00000001");
+    // CP-2c-2: la versión de los datos vigentes viaja con la fila (0 = los originales), para completar sin pisar lo que otra persona completó antes.
+    expect(fila?.versionDeLosDatos).toBe(0);
+    valorDe(
+      await c.casos.completarDatosDeRetencion(m.e.gerente, {
+        clave: nuevoId(),
+        retencionId: fila?.retencionId as string,
+        versionVista: 0,
+        regimen: "R-1",
+      }),
+    );
+    // Con el régimen quedó completa: sale de la lista, y su versión vigente es la 1.
+    expect(valorDe(await lista(m)).filas.find((f) => f.pagoId === sinRegimen)).toBeUndefined();
+    const pagosDelProveedor = valorDe(
+      await c.consultas.pagosDeUnProveedor(m.e.gerente, { proveedorId: m.proveedor }),
+    );
+    const retencionCompletada = pagosDelProveedor
+      .flatMap((p) => p.retenciones)
+      .find((r) => r.retencionId === fila?.retencionId);
+    expect(retencionCompletada).toMatchObject({ versionDeLosDatos: 1 });
+    expect(retencionCompletada?.datos.regimenOCodigo).toBe("R-1");
   });
 
   it("la versión que completa los datos saca la retención de la lista; una anulada o de un pago anulado no aparece", async () => {

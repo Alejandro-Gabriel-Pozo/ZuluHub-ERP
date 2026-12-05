@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { EnlaceDeAccion } from "../../../componentes/EnlaceDeAccion";
 import { Insignia } from "../../../componentes/Insignia";
 import { RUTA_DE_FACTURAS, rutaDeConciliar } from "../rutas-de-compras";
@@ -29,6 +30,8 @@ export type PropsDePantallaDeDetalleDeFactura = Readonly<{
   accionesDeAnular?: Readonly<Record<string, AccionDeAnular>>;
   /** `tomarElCostoAccion`: sin ella no se dibuja ningún botón de «Tomar el costo de la factura». */
   tomarElCosto?: PropsDeTomarElCosto["tomar"];
+  /** Lo de los anticipos (Compras CP-2c-2: «Aplicar anticipo» y lo aplicado): lo arma la página solo si la persona puede ver o hacer algo; sin ello, el detalle queda como estaba. */
+  anticipos?: ReactNode;
 }>;
 
 /**
@@ -43,6 +46,7 @@ export function PantallaDeDetalleDeFactura({
   acciones,
   accionesDeAnular = {},
   tomarElCosto,
+  anticipos,
 }: PropsDePantallaDeDetalleDeFactura) {
   const f = armarLaFichaDeFactura(ficha, textos, sucursales, acciones);
   return (
@@ -147,6 +151,7 @@ export function PantallaDeDetalleDeFactura({
           </ul>
         </section>
       )}
+      {anticipos}
     </div>
   );
 }

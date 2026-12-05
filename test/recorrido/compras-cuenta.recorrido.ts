@@ -188,6 +188,65 @@ describe.skipIf(base === null)("recorrido de compras: la cuenta del proveedor", 
     expect(vigilante.tomar()).toEqual([]);
   });
 
+  it("«Aplicar anticipo» desde la ficha: elige la factura, el importe se sugiere y dos toques seguidos = UNA aplicación y UNA auditoría; el anticipo sale de la lista cuando se agota", async () => {
+    await facturaAbierta();
+    const antes = await auditorias("ANTICIPO_APLICADO_A_FACTURA");
+    await ir(`/compras/proveedores/${proveedor}`);
+    await pagina.getByRole("heading", { name: "Anticipos sin factura aplicada" }).waitFor();
+    await pagina.getByRole("button", { name: "Aplicar anticipo" }).first().click();
+    const hoja = pagina.getByRole("dialog");
+    await hoja.getByLabel("Factura").waitFor();
+    expect(await hoja.getByLabel("Importe").inputValue()).toBe("500,00");
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await hoja.getByRole("button", { name: "Aplicar anticipo" }).dblclick();
+    await expect.poll(() => auditorias("ANTICIPO_APLICADO_A_FACTURA")).toBe(antes + 1);
+    await pagina.getByRole("dialog").waitFor({ state: "detached" });
+    expect(
+      await pagina.getByRole("heading", { name: "Anticipos sin factura aplicada" }).count(),
+    ).toBe(0);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("«Completar datos» de una retención: el listado dice «Falta», completar un dato con dos toques seguidos = UNA versión y UNA auditoría; el operador no ve la pantalla de pagos", async () => {
+    await facturaAbierta();
+    await ir(`/compras/proveedores/${proveedor}`);
+    await pagina.getByRole("button", { name: "Pagar a cuenta" }).click();
+    const panel = pagina.getByRole("dialog");
+    await panel.getByLabel("Medio 1").selectOption("TRANSFERENCIA");
+    await panel.getByLabel("Importe transferido 1").fill("1000");
+    await panel.getByRole("button", { name: "Agregar retención" }).click();
+    await panel.getByLabel("Tipo de retención 1").selectOption("SUSS");
+    await panel.getByLabel("Importe 1").fill("210");
+    await panel.getByText("Faltan datos del certificado").waitFor();
+    await panel.getByRole("button", { name: "Guardar" }).click();
+    await expect
+      .poll(() =>
+        contar("select count(*)::text as n from retencion_de_pago where empresa_id = $1", [
+          mundo.empresa,
+        ]),
+      )
+      .toBe(1);
+    await pagina.getByRole("dialog").waitFor({ state: "detached" });
+    const antes = await auditorias("RETENCION_DATOS_COMPLETADOS");
+    await ir("/compras/retenciones-incompletas");
+    await pagina.getByText("Falta", { exact: true }).first().waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await pagina.getByRole("button", { name: "Completar datos" }).first().click();
+    const hoja = pagina.getByRole("dialog");
+    await hoja.getByLabel("Régimen").fill("830");
+    await hoja.getByRole("button", { name: "Guardar" }).dblclick();
+    await expect.poll(() => auditorias("RETENCION_DATOS_COMPLETADOS")).toBe(antes + 1);
+    await pagina.getByRole("dialog").waitFor({ state: "detached" });
+    // Vuelve al listado con el período que se miraba (la ruta de vuelta lleva su `?desde=…&hasta=…`).
+    expect(pagina.url()).toContain("/compras/retenciones-incompletas?desde=");
+    expect(
+      await contar("select count(*)::text as n from dato_de_retencion where empresa_id = $1", [
+        mundo.empresa,
+      ]),
+    ).toBe(1);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
   it("una ficha de un proveedor que no existe responde sin la sección de pagos", async () => {
     await ir("/compras/proveedores/0b0b0b0b-1111-4222-8333-444444444444");
     expect(await pagina.getByRole("button", { name: "Pagar a cuenta" }).count()).toBe(0);

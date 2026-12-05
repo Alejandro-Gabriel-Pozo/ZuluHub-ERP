@@ -1,3 +1,4 @@
+import { anticiposDelComprobante } from "../../../../../../../pantallas/anticipos-del-comprobante";
 import { pantallaDeOperacion } from "../../../../../../../pantallas/operacion";
 import {
   cargarLaFichaDelGasto,
@@ -8,6 +9,7 @@ import {
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
 import { PantallaDeFichaDeGasto } from "../../../../../../../ui/plantillas/compras/gastos/PantallaDeFichaDeGasto";
 import { textosDeGastos } from "../../../../../../../ui/plantillas/compras/gastos/textos-de-gastos";
+import { rutaDelGasto } from "../../../../../../../ui/plantillas/compras/rutas-de-compras";
 import { textosDeNuevaCompra } from "../../../../../../../ui/plantillas/compras/nueva/textos-de-nueva-compra";
 import { anularGastoAccion } from "../../../../acciones-de-gastos";
 
@@ -40,6 +42,11 @@ export default async function PaginaDeUnGasto({
           puedeAnular: await puedeAnularUnGasto(contexto),
         }}
         accionDeAnular={anularGastoAccion.bind(null, ficha.dato.comprobanteId)}
+        anticipos={await anticiposDelComprobante(
+          contexto,
+          ficha.dato.comprobanteId,
+          rutaDelGasto(ficha.dato.comprobanteId),
+        )}
       />
     );
   });

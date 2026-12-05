@@ -35,6 +35,8 @@ export type RetencionIncompleta = Readonly<{
   tipo: TipoDeRetencion;
   descripcion: string | null;
   importe: string;
+  /** La versión de los datos vigentes (0 = los de la fila original): es lo que manda quien completa, para no pisar lo que otra persona completó antes. */
+  versionDeLosDatos: number;
   datos: DatosDelCertificado;
 }>;
 export type ResumenDeRetenciones = Readonly<{ total: number; incompletas: number; suma: string }>;
@@ -103,6 +105,7 @@ export interface RepositorioDeRetenciones {
 /** Las columnas de la retención con sus datos VIGENTES: los de la última versión si la hay, y si no los de la fila original. */
 const RETENCIONES_VIGENTES_CON_DATOS = (empresa: EmpresaId, desde: string, hasta: string) => sql`
   select r.id, r.pago_id, p.proveedor_id, p.fecha_de_pago::text as fecha_de_pago, r.tipo, r.descripcion, r.importe::text as importe,
+         coalesce(v.numero, 0) as version_de_los_datos,
          case when v.numero is null then r.numero_de_certificado else v.numero_de_certificado end as numero_de_certificado,
          case when v.numero is null then r.fecha_del_certificado::text else v.fecha_del_certificado::text end as fecha_del_certificado,
          case when v.numero is null then r.regimen_o_codigo else v.regimen_o_codigo end as regimen_o_codigo,
@@ -290,6 +293,7 @@ export function crearRepositorioDeRetenciones(db: Kysely<ComprasDb>): Repositori
         tipo: string;
         descripcion: string | null;
         importe: string;
+        version_de_los_datos: number;
         numero_de_certificado: string | null;
         fecha_del_certificado: string | null;
         regimen_o_codigo: string | null;
@@ -311,6 +315,7 @@ export function crearRepositorioDeRetenciones(db: Kysely<ComprasDb>): Repositori
           tipo: f.tipo,
           descripcion: f.descripcion,
           importe: f.importe,
+          versionDeLosDatos: Number(f.version_de_los_datos),
           datos: {
             numeroDeCertificado: f.numero_de_certificado,
             fechaDelCertificado: f.fecha_del_certificado,
