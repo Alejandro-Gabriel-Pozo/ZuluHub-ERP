@@ -927,6 +927,14 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/gastos"
     },
+    "compras.exportarGastoPorRubroSucursalYMes": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/gasto-por-rubro"
+    },
+    "compras.gastoPorRubroSucursalYMes": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/gasto-por-rubro"
+    },
     "compras.libroIvaCompras": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/libro-iva"
