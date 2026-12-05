@@ -23,7 +23,7 @@ import {
  *
  * Los nueve tipos y las ocho alícuotas viven en `fiscal/dominio` y la regla de módulos impide importarlos (D-E9-9): acá hay una COPIA y la prueba
  * `test/arquitectura/compras-fuente-unica.test.ts` falla si difieren. El IVA se calcula POR LÍNEA, redondeado una vez con la política vigente (PC-5,
- * supuesto). El crédito fiscal computable (DEC-0322; PC-4 a confirmar con el contador): igual al IVA en una Factura A de una empresa responsable inscripto y cero en
+ * supuesto). El crédito fiscal computable (DEC-0322; PC-4 a confirmar con el contador): igual al IVA en un comprobante A (factura, nota de crédito o de débito; NV contador) de una empresa responsable inscripto y cero en
  * las demás. En una B o C (sin IVA discriminado) el importe de la línea es el neto y no hay alícuota.
  */
 export const TIPOS_DE_COMPROBANTE_DE_PROVEEDOR = [
@@ -389,9 +389,9 @@ export function calcularComprobante(entrada: EntradaDeComprobante): R<Comprobant
     iva: textoDeImporte(iva),
     tributos,
     tributosTotal: textoDeImporte(tributosTotal),
-    // Crédito fiscal computable (DEC-0322): el IVA discriminado, solo en una Factura A y solo si la empresa es responsable inscripto; cero en el resto.
+    // Crédito fiscal computable (DEC-0322; notas A, dueño 05/12/2026, NV contador): el IVA discriminado (cero en B y C, que no lo discriminan) si la empresa es inscripta; cero si no. Se guarda positivo: el signo lo pone el Libro IVA.
     creditoFiscalComputable: textoDeImporte(
-      tipo === "FACTURA_A" && entrada.condicionDeLaEmpresa === "RESPONSABLE_INSCRIPTO" ? iva : 0n,
+      entrada.condicionDeLaEmpresa === "RESPONSABLE_INSCRIPTO" ? iva : 0n,
     ),
     totalCalculado: textoDeImporte(total),
     totalSegunFactura: textoDeImporte(segun),

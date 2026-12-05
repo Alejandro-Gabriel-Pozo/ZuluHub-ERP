@@ -2,6 +2,7 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { sucursalId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { crearDirectorioDePartes } from "../../clientes/publico";
+import { auditoriaDelControl } from "./condicion-del-credito";
 import { camposDeHuellaDeFactura, leerFactura } from "../dominio/factura";
 import { decidirPorHuella, huellaDeComando } from "../dominio/huella";
 import { esUuid } from "../dominio/identificadores";
@@ -15,12 +16,7 @@ import type { DependenciasDeCompras } from "./contrato";
 import { espejarLasConciliacionesDelAtajo } from "./espejo-del-atajo";
 import type { ErrorDeCompras } from "./errores";
 import { frenosDeLaFactura } from "./frenos-del-reemplazo";
-import {
-  exigirFacturaNueva,
-  guardarFactura,
-  leerCondicionDeIva,
-  prepararFactura,
-} from "./registrar-compra-apoyo";
+import { exigirFacturaNueva, guardarFactura, prepararFactura } from "./registrar-compra-apoyo";
 import type { AvisoDeCompra } from "./registrar-compra-tipos";
 
 type R<S> = Resultado<S, ErrorDeCompras>;
@@ -164,8 +160,6 @@ export function armarCambiarElComprobanteDeLaCompra(dependencias: DependenciasDe
               },
             });
           }
-          const condicion = await leerCondicionDeIva(tx, contexto, dependencias, factura);
-          if (!condicion.ok) return condicion;
           const preparada = await prepararFactura(
             tx,
             contexto,
@@ -173,7 +167,7 @@ export function armarCambiarElComprobanteDeLaCompra(dependencias: DependenciasDe
             proveedor.valor,
             factura,
             lineas,
-            condicion.valor,
+            factura.periodo ?? null,
           );
           if (!preparada.ok) return preparada;
           const comprobanteId = await guardarFactura(tx, {
@@ -204,6 +198,7 @@ export function armarCambiarElComprobanteDeLaCompra(dependencias: DependenciasDe
               estado: "ANULADO",
               motivo: motivo.valor,
               reemplazadaPor: comprobanteId,
+              ...auditoriaDelControl(preparada.valor.credito),
               compra: recepcion.id,
               fechaDeLaOriginal: original.fechaDelComprobante,
               fechaDeLaNueva: factura.fecha,

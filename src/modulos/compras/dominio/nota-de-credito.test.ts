@@ -159,6 +159,41 @@ describe("período de la nota", () => {
   });
 });
 
+describe("motivo del cambio de condición de IVA de la nota (COM-03b)", () => {
+  const leer = (extra: Record<string, unknown> = {}) => {
+    const r = leerNotaDeCredito(nota(extra));
+    if (!r.ok) throw new Error("nota de prueba inválida");
+    return r.valor;
+  };
+  it("sin motivo no trae la clave; con motivo válido lo trae recortado; uno inválido es MOTIVO_REQUERIDO", () => {
+    expect("motivoDeCondicionDistinta" in leer()).toBe(false);
+    expect(leer({ motivoDeCondicionDistinta: "  Cambio de condición  " })).toMatchObject({
+      motivoDeCondicionDistinta: "Cambio de condición",
+    });
+    expect(leerNotaDeCredito(nota({ motivoDeCondicionDistinta: "   " }))).toEqual({
+      ok: false,
+      error: "MOTIVO_REQUERIDO",
+    });
+    expect(
+      leerNotaDeDebito(nota({ tipo: "NOTA_DEBITO_A", motivoDeCondicionDistinta: "123" })),
+    ).toEqual({ ok: false, error: "MOTIVO_REQUERIDO" });
+  });
+  it("el motivo entra a la huella solo si vino y otro motivo es otro pedido", () => {
+    const sin = huellaDeLaNotaDeCredito(PROVEEDOR, FACTURA, leer());
+    const uno = huellaDeLaNotaDeCredito(
+      PROVEEDOR,
+      FACTURA,
+      leer({ motivoDeCondicionDistinta: "Un motivo" }),
+    );
+    const otro = huellaDeLaNotaDeCredito(
+      PROVEEDOR,
+      FACTURA,
+      leer({ motivoDeCondicionDistinta: "Otro motivo" }),
+    );
+    expect(new Set([sin, uno, otro]).size).toBe(3);
+  });
+});
+
 describe("huellaDeLaNotaDeCredito", () => {
   const leida = (extra: Record<string, unknown> = {}) => {
     const r = leerNotaDeCredito(nota(extra));

@@ -10,8 +10,10 @@ import { crearEgresoDeCaja } from "../../src/composicion/egreso-de-caja";
 import { crearSalidasParaCompras } from "../../src/composicion/salidas-para-compras";
 import { crearSalidasDelInformeDeGasto } from "../../src/composicion/salidas-del-informe-de-gasto";
 import { armarTxDeSaldos } from "../../src/composicion/libro-de-saldos";
+import { crearIvaDeLaEmpresa } from "../../src/composicion/iva-de-la-empresa";
 import { crearLibroDeProveedores } from "../../src/composicion/libro-de-proveedores";
 import { crearCasosDeUsoDeCaja } from "../../src/modulos/caja/publico";
+import { versionVigente } from "../../src/modulos/fiscal/publico";
 import {
   crearRepositorioDeDatosFiscales,
   crearRepositorioDeEmisores,
@@ -29,6 +31,7 @@ import {
   crearConsultasDeCompras,
   crearRepositoriosDeCompras,
   type RepositoriosDeCompras,
+  type TxDeCompras,
 } from "../../src/modulos/compras/publico";
 import {
   crearCasosDeUsoDeStock,
@@ -125,6 +128,17 @@ export async function montarCompras(
   let falla:
     "oferta" | "lineas" | "libro" | "libro-pago" | "libro-nota" | "ajuste" | "marca" | null = null;
   let condicionDeIva: CondicionDeIvaDeLaEmpresa | null = "RESPONSABLE_INSCRIPTO";
+  const ivaReal = crearIvaDeLaEmpresa();
+  /** Las versiones confirmadas de la condición de la empresa (COM-03b), con su vigencia; `null`: la condición de siempre rige para cualquier fecha. */
+  /** `true`: la condición sale de los datos fiscales REALES de la base (el adaptador de la composición), no de la línea de tiempo falsa. */
+  let condicionReal = false;
+  let lineaDeCondiciones:
+    | readonly Readonly<{
+        numero: number;
+        vigenteDesde: Date;
+        condicion: CondicionDeIvaDeLaEmpresa;
+      }>[]
+    | null = null;
   /** El libro real; con `inyectarFalla("libro")` falla en lugar de asentar (para probar que no queda nada a medias). */
   const libroConFalla = () => {
     const real = crearLibroDeProveedores();
@@ -292,7 +306,19 @@ export async function montarCompras(
     salidasDeCaja: crearSalidasParaCompras(),
     libroDeProveedores: libroConFalla(),
     // La condición de la empresa frente al IVA: de entrada, responsable inscripto (el IVA de una Factura A es crédito fiscal); cada prueba la cambia con `fijarCondicionDeIva`.
-    ivaDeLaEmpresa: { condicion: () => Promise.resolve(condicionDeIva) },
+    ivaDeLaEmpresa: {
+      condicion: (tx: TxDeCompras, contexto: ContextoOperativo) =>
+        condicionReal ? ivaReal.condicion(tx, contexto) : Promise.resolve(condicionDeIva),
+      // Sin línea de tiempo fijada, la condición de siempre rige para cualquier fecha (lo que hacían las pruebas antes de COM-03b); con ella, rige la versión vigente a ese instante (la misma regla de fiscal).
+      condicionEn: (tx: TxDeCompras, contexto: ContextoOperativo, instante: Date) =>
+        condicionReal
+          ? ivaReal.condicionEn(tx, contexto, instante)
+          : Promise.resolve(
+              lineaDeCondiciones === null
+                ? condicionDeIva
+                : (versionVigente(lineaDeCondiciones, instante)?.condicion ?? null),
+            ),
+    },
   };
   const casos = crearCasosDeUsoDeCompras(dependencias);
   const consultas = crearConsultasDeCompras(
@@ -461,6 +487,18 @@ export async function montarCompras(
     /** La condición de la empresa frente al IVA que lee compras (`null`: no se puede leer). */
     fijarCondicionDeIva: (condicion: CondicionDeIvaDeLaEmpresa | null) => {
       condicionDeIva = condicion;
+    },
+    /** `true`: la condición sale de los datos fiscales confirmados de la base (hay que sembrarlos); `false`: vuelven la condición fija y la línea de tiempo falsa. */
+    usarLaCondicionReal: (real: boolean) => {
+      condicionReal = real;
+    },
+    /** La línea de tiempo de la condición de la empresa (versiones confirmadas); `null` la quita y vuelve la condición fija de `fijarCondicionDeIva`. */
+    fijarLineaDeCondiciones: (
+      versiones: ReadonlyArray<
+        Readonly<{ numero: number; vigenteDesde: Date; condicion: CondicionDeIvaDeLaEmpresa }>
+      > | null,
+    ) => {
+      lineaDeCondiciones = versiones;
     },
     soltarBarrera: () => {
       barrera = () => Promise.resolve();

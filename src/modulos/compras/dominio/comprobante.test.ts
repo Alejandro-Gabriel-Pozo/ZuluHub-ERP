@@ -300,7 +300,7 @@ describe("calcularComprobante: B y C no discriminan IVA", () => {
 });
 
 describe("calcularComprobante: crédito fiscal y notas", () => {
-  it("solo la Factura A computa; las notas A no (regla inicial, PC-4)", () => {
+  it("las notas A computan como la Factura A (decisión del dueño del 05/12/2026, NV contador)", () => {
     for (const tipo of ["NOTA_CREDITO_A", "NOTA_DEBITO_A"]) {
       const r = valor({
         tipo,
@@ -308,7 +308,7 @@ describe("calcularComprobante: crédito fiscal y notas", () => {
         totalSegunFactura: "121.00",
         condicionDeLaEmpresa: "RESPONSABLE_INSCRIPTO",
       });
-      expect(r.creditoFiscalComputable).toBe("0.00");
+      expect(r.creditoFiscalComputable).toBe("21.00");
       expect(r.iva).toBe("21.00");
     }
   });
@@ -477,7 +477,7 @@ describe("IVA como costo o crédito fiscal según la condición de la empresa (D
     expect(porcentajeDeAlicuota("EXENTO")).toBe(0n);
     expect(porcentajeDeAlicuota("NO_GRAVADO")).toBe(0n);
   });
-  it("crédito fiscal computable: el IVA solo en una Factura A de una empresa inscripta; cero en el resto", () => {
+  it("crédito fiscal computable: el IVA en una factura A y en una nota de crédito o de débito A de una empresa inscripta; cero en el resto", () => {
     const entrada = (
       tipo: string,
       condicion: (typeof CONDICIONES_DE_IVA_DE_LA_EMPRESA)[number] | null,
@@ -487,19 +487,35 @@ describe("IVA como costo o crédito fiscal según la condición de la empresa (D
       totalSegunFactura: "121.00",
       condicionDeLaEmpresa: condicion,
     });
-    expect(valor(entrada("FACTURA_A", "RESPONSABLE_INSCRIPTO")).creditoFiscalComputable).toBe(
-      "21.00",
-    );
-    for (const c of ["MONOTRIBUTO", "EXENTO"] as const) {
-      const r = valor(entrada("FACTURA_A", c));
-      expect(r.creditoFiscalComputable).toBe("0.00");
-      expect(r.iva).toBe("21.00");
+    for (const t of ["FACTURA_A", "NOTA_CREDITO_A", "NOTA_DEBITO_A"]) {
+      expect(valor(entrada(t, "RESPONSABLE_INSCRIPTO")).creditoFiscalComputable).toBe("21.00");
+      for (const c of ["MONOTRIBUTO", "EXENTO"] as const) {
+        const r = valor(entrada(t, c));
+        expect(r.creditoFiscalComputable).toBe("0.00");
+        expect(r.iva).toBe("21.00");
+      }
     }
-    for (const t of [...TIPOS_B_Y_C, "NOTA_CREDITO_A", "NOTA_DEBITO_A"]) {
+    for (const t of TIPOS_B_Y_C) {
       for (const c of [...CONDICIONES_DE_IVA_DE_LA_EMPRESA, null] as const) {
-        if (discriminaIva(t as "FACTURA_A") && c === null) continue;
         expect(valor(entrada(t, c)).creditoFiscalComputable).toBe("0.00");
       }
+    }
+  });
+  it("crédito fiscal de una nota A con varias alícuotas: la suma de los IVA; exento y no gravado no aportan", () => {
+    for (const tipo of ["NOTA_CREDITO_A", "NOTA_DEBITO_A"]) {
+      const r = valor({
+        tipo,
+        lineas: [
+          linea("1", "100", "21"),
+          linea("1", "200", "10.5"),
+          linea("1", "50", "EXENTO"),
+          linea("1", "70", "NO_GRAVADO"),
+        ],
+        totalSegunFactura: "462.00",
+        condicionDeLaEmpresa: "RESPONSABLE_INSCRIPTO",
+      });
+      expect(r.iva).toBe("42.00");
+      expect(r.creditoFiscalComputable).toBe("42.00");
     }
   });
   it("una A sin condición legible es CONDICION_DE_IVA_NO_DISPONIBLE; una B o C sin condición se calcula", () => {

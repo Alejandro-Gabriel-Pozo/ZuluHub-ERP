@@ -2519,6 +2519,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "comprobante_de_proveedor.clase",
           "comprobante_de_proveedor.clave_idempotencia",
           "comprobante_de_proveedor.comprobante_asociado_id",
+          "comprobante_de_proveedor.condicion_de_iva_a_la_fecha", // 0137
           "comprobante_de_proveedor.credito_fiscal_computable",
           "comprobante_de_proveedor.empresa_id",
           "comprobante_de_proveedor.es_atajo",
@@ -2529,6 +2530,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "comprobante_de_proveedor.id",
           "comprobante_de_proveedor.iva",
           "comprobante_de_proveedor.letra_no_esperada",
+          "comprobante_de_proveedor.motivo_de_condicion_distinta", // 0137
           "comprobante_de_proveedor.neto_gravado",
           "comprobante_de_proveedor.nivel",
           "comprobante_de_proveedor.naturaleza", // 0130
