@@ -54,7 +54,7 @@ const RESTRICCIONES_ADMITIDAS = [
   "ROL_NO_INVITABLE",
   "EMPRESA_REPETIDA",
   "EMAIL_INVALIDO",
-  // H1: el email es de un administrador de plataforma (lo rechaza el disparador de `invitacion`, 0138). La pantalla lo muestra como el genérico: no revela de quién es el email.
+  // H1: el email es de un administrador de plataforma (lo rechaza el disparador de `invitacion`, 0140). La pantalla lo muestra como el genérico: no revela de quién es el email.
   "EMAIL_DE_ADMIN_PLATAFORMA",
 ] as const;
 
@@ -64,7 +64,7 @@ const RESTRICCIONES_ADMITIDAS = [
  * leído en la misma transacción), la empresa opera, y entonces
  *
  *  - alguna sucursal está desactivada → `SUCURSAL_INACTIVA`;
- *  - el email es de un administrador de plataforma activo → `EMAIL_DE_ADMIN_PLATAFORMA` (H1: lo impone la base al insertar la invitación, 0138; nada queda escrito);
+ *  - el email es de un administrador de plataforma activo → `EMAIL_DE_ADMIN_PLATAFORMA` (H1: lo impone la base al insertar la invitación, 0140; nada queda escrito);
  *  - ya es miembro activo → `YA_ES_MIEMBRO`;
  *  - tuvo una membresía apagada con OTRO rol → `ROL_DISTINTO_AL_ANTERIOR` (H1: antes fallaba recién al aceptar);
  *  - ya hay una pendiente vigente para ese email con el mismo rol → se devuelve esa (`yaExistia: true`), sin escribir; con otro rol →

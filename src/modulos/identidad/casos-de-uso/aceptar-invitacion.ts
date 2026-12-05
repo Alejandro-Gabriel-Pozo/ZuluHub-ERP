@@ -61,7 +61,7 @@ const RESTRICCIONES_ADMITIDAS = [
   // Un usuario es de UNA sola persona (`persona_usuario_auth_id_uk`) y el vínculo no se cambia (disparador).
   "USUARIO_DE_OTRA_PERSONA",
   "PERSONA_DE_OTRO_USUARIO",
-  // H1: la persona del email es de un administrador de plataforma (lo rechaza el disparador de `membresia`, 0138). Sale como `INVITACION_NO_ENCONTRADA` (ver abajo).
+  // H1: la persona del email es de un administrador de plataforma (lo rechaza el disparador de `membresia`, 0140). Sale como `INVITACION_NO_ENCONTRADA` (ver abajo).
   "EMAIL_DE_ADMIN_PLATAFORMA",
 ] as const;
 

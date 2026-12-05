@@ -11,16 +11,22 @@ import {
   ESTADOS_DE_COMPROBANTE_ARCA,
   type EstadoDeComprobanteArca,
 } from "../dominio/estados-de-comprobante";
+import { AMBIENTES, type Ambiente } from "../dominio/comprobante-nuevo";
 import { comprobanteId, esUuid, type ComprobanteId } from "../dominio/identificadores";
 import { deLaLista } from "./ayudas-de-repositorio";
 import type { FiscalDb } from "./tablas";
 
-/** Lo mínimo de un comprobante para saber si sigue valiendo (`vigenciaDeComprobantes`): su tipo, su estado y su total. */
+/**
+ * Lo mínimo de un comprobante para saber si sigue valiendo (`vigenciaDeComprobantes`): su tipo, su estado, su total y su ambiente junto al que
+ * tiene HOY su punto de venta (un comprobante de pruebas de un punto de venta que ya pasó a producción no vale: VFCP-1).
+ */
 export type ComprobanteParaVigencia = Readonly<{
   id: ComprobanteId;
   tipo: TipoDeComprobante;
   estado: EstadoDeComprobanteArca;
   total: Importe;
+  ambiente: Ambiente;
+  ambienteDelPuntoDeVenta: Ambiente;
 }>;
 
 /**
@@ -37,15 +43,34 @@ export function crearLecturaParaVigencia(db: Kysely<FiscalDb>): LecturaParaVigen
     if (ids.length === 0) return [];
     const filas = await db
       .selectFrom("comprobante")
-      .select(["id", "tipo_comprobante", "estado", "moneda", "total"])
-      .where("empresa_id", "=", empresa)
-      .where("id", "in", ids)
+      .innerJoin("punto_de_venta", (union) =>
+        union
+          .onRef("punto_de_venta.id", "=", "comprobante.punto_de_venta_id")
+          .onRef("punto_de_venta.empresa_id", "=", "comprobante.empresa_id"),
+      )
+      .select([
+        "comprobante.id",
+        "comprobante.tipo_comprobante",
+        "comprobante.estado",
+        "comprobante.moneda",
+        "comprobante.total",
+        "comprobante.ambiente",
+        "punto_de_venta.ambiente as ambiente_del_punto_de_venta",
+      ])
+      .where("comprobante.empresa_id", "=", empresa)
+      .where("comprobante.id", "in", ids)
       .execute();
     return filas.map((f) => ({
       id: comprobanteId(f.id),
       tipo: deLaLista(TIPOS_DE_COMPROBANTE, f.tipo_comprobante, "tipo de comprobante"),
       estado: deLaLista(ESTADOS_DE_COMPROBANTE_ARCA, f.estado, "estado de comprobante"),
       total: importeDesdeTexto(moneda(f.moneda), f.total),
+      ambiente: deLaLista(AMBIENTES, f.ambiente, "ambiente del comprobante"),
+      ambienteDelPuntoDeVenta: deLaLista(
+        AMBIENTES,
+        f.ambiente_del_punto_de_venta,
+        "ambiente del punto de venta",
+      ),
     }));
   };
 }
@@ -72,18 +97,37 @@ export function crearLecturaDelOrigen(db: Kysely<FiscalDb>): LecturaDelOrigen {
   return async (empresa, tipo, id) => {
     const filas = await db
       .selectFrom("comprobante")
-      .select(["id", "tipo_comprobante", "estado", "moneda", "total"])
-      .where("empresa_id", "=", empresa)
-      .where("origen_tipo", "=", tipo)
-      .where("origen_id", "=", id)
-      .orderBy("creado_en")
-      .orderBy("id")
+      .innerJoin("punto_de_venta", (union) =>
+        union
+          .onRef("punto_de_venta.id", "=", "comprobante.punto_de_venta_id")
+          .onRef("punto_de_venta.empresa_id", "=", "comprobante.empresa_id"),
+      )
+      .select([
+        "comprobante.id",
+        "comprobante.tipo_comprobante",
+        "comprobante.estado",
+        "comprobante.moneda",
+        "comprobante.total",
+        "comprobante.ambiente",
+        "punto_de_venta.ambiente as ambiente_del_punto_de_venta",
+      ])
+      .where("comprobante.empresa_id", "=", empresa)
+      .where("comprobante.origen_tipo", "=", tipo)
+      .where("comprobante.origen_id", "=", id)
+      .orderBy("comprobante.creado_en")
+      .orderBy("comprobante.id")
       .execute();
     return filas.map((f) => ({
       id: comprobanteId(f.id),
       tipo: deLaLista(TIPOS_DE_COMPROBANTE, f.tipo_comprobante, "tipo de comprobante"),
       estado: deLaLista(ESTADOS_DE_COMPROBANTE_ARCA, f.estado, "estado de comprobante"),
       total: importeDesdeTexto(moneda(f.moneda), f.total),
+      ambiente: deLaLista(AMBIENTES, f.ambiente, "ambiente del comprobante"),
+      ambienteDelPuntoDeVenta: deLaLista(
+        AMBIENTES,
+        f.ambiente_del_punto_de_venta,
+        "ambiente del punto de venta",
+      ),
     }));
   };
 }

@@ -35,7 +35,7 @@ export type ErrorAlReenviarInvitacion =
 /** Errores de restricciones que forman parte del contrato de este caso de uso. */
 const RESTRICCIONES_ADMITIDAS = [
   "INVITACION_NO_PENDIENTE",
-  // H1: el email pasó a ser de un administrador de plataforma después de emitida la invitación (lo rechaza el disparador de `invitacion`, 0138; la de origen sigue pendiente).
+  // H1: el email pasó a ser de un administrador de plataforma después de emitida la invitación (lo rechaza el disparador de `invitacion`, 0140; la de origen sigue pendiente).
   "EMAIL_DE_ADMIN_PLATAFORMA",
 ] as const;
 
