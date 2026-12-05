@@ -2418,6 +2418,45 @@
       "decision": "DEC-COM-081"
     }
   },
+  "compras.cuenta.recuperar_saldo_a_favor": {
+    "porDefecto": "Recuperar saldo a favor",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-saldos.ts",
+        "nombre": "textosDeSaldos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-116"
+    }
+  },
+  "compras.cuenta.reintegro_del_proveedor": {
+    "porDefecto": "Reintegro del proveedor",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-saldos.ts",
+        "nombre": "textosDeSaldos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-116"
+    }
+  },
+  "compras.cuenta.registrar_reintegro": {
+    "porDefecto": "Registrar reintegro",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-saldos.ts",
+        "nombre": "textosDeSaldos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-116"
+    }
+  },
   "compras.factura.periodo": {
     "porDefecto": "Período",
     "usos": [
