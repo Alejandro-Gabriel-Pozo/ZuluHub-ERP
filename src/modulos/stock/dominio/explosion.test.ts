@@ -335,7 +335,7 @@ describe("explotarConsumo: opciones (la versión sellada)", () => {
       { p },
       { queso: art("A-queso") },
     );
-    // 0,0185 × 0,5 × 1,5 = 0,0140750 → 0,0139; 500 ÷ 10 × 0,5 = 25
+    // 0,0185 × 0,5 × 1,5 = 0,0138750 → 0,0139; 500 ÷ 10 × 0,5 = 25
     expect(renglones(r)).toEqual([
       ["A-queso", null, "-0.0139"],
       ["harina", "comp1", "-25.0000"],

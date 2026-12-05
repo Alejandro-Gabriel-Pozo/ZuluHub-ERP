@@ -115,7 +115,7 @@ export const ERRORES_DE_IDENTIDAD_POR_RESTRICCION: Readonly<Record<string, strin
   // 0097 (T4 de H4b): el caso de uso comprueba antes que el rol exista, sea de la empresa y esté activo; si saltan, es un defecto.
   membresia_rol_propio_ck: "NO_TRADUCIDA",
   membresia_rol_propio_fkey: "NO_TRADUCIDA",
-  // 0140 (H1): un administrador de plataforma no recibe membresía nueva (disparador; la defensa de la aceptación). Es el mismo error que el de invitarlo.
+  // 0138 (H1): un administrador de plataforma no recibe membresía nueva (disparador; la defensa de la aceptación). Es el mismo error que el de invitarlo.
   membresia_persona_no_es_admin_de_plataforma: "EMAIL_DE_ADMIN_PLATAFORMA",
 
   // asignacion_sucursal
@@ -146,7 +146,7 @@ export const ERRORES_DE_IDENTIDAD_POR_RESTRICCION: Readonly<Record<string, strin
   invitacion_transicion_invalida: "INVITACION_NO_PENDIENTE",
   invitacion_inmutable: "NO_TRADUCIDA",
   invitacion_resuelta_inmutable: "INVITACION_NO_PENDIENTE",
-  // 0140 (H1): ninguna invitación nueva nace para el email de un administrador de plataforma activo (disparador).
+  // 0138 (H1): ninguna invitación nueva nace para el email de un administrador de plataforma activo (disparador).
   invitacion_email_de_admin_de_plataforma: "EMAIL_DE_ADMIN_PLATAFORMA",
 
   // invitacion_empresa

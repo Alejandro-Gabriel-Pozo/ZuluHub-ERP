@@ -94,8 +94,8 @@ const DISPARADORES_DE_IDENTIDAD: Readonly<Record<string, readonly string[]>> = {
   ],
   membresia_validar_cambio: ["membresia_gerente_no_se_apaga", "membresia_rol_sin_traspaso"],
   persona_validar_vinculo: ["persona_usuario_auth_inmutable"], // 0010
-  invitacion_sin_email_de_admin: ["invitacion_email_de_admin_de_plataforma"], // 0140
-  membresia_sin_admin_de_plataforma: ["membresia_persona_no_es_admin_de_plataforma"], // 0140
+  invitacion_sin_email_de_admin: ["invitacion_email_de_admin_de_plataforma"], // 0138
+  membresia_sin_admin_de_plataforma: ["membresia_persona_no_es_admin_de_plataforma"], // 0138
   traspaso_gerencia_validar_alta: [
     "traspaso_entrante_inactivo",
     "traspaso_entrante_es_el_gerente",

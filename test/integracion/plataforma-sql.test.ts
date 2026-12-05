@@ -69,7 +69,7 @@ const TABLAS_LEGIBLES = [
   "admin_plataforma",
   "auditoria_plataforma",
   "empresa",
-  "huella_de_email_de_admin", // 0140
+  "huella_de_email_de_admin", // 0138
   "idempotencia_plataforma",
   "instalacion",
   "invitacion",
@@ -436,7 +436,7 @@ describe.skipIf(base === null)("plataforma: la migración 0004 contra una base r
           "referencia_de_error.referencia_de_error_plataforma_alta:INSERT:PERMISSIVE",
           "referencia_de_error.referencia_de_error_plataforma_leer:SELECT:PERMISSIVE",
           "membresia.membresia_plataforma_leer:SELECT:PERMISSIVE",
-          // 0140: la huella de los emails de administradores activos (la leen los disparadores de invitación y membresía)
+          // 0138: la huella de los emails de administradores activos (la leen los disparadores de invitación y membresía)
           "huella_de_email_de_admin.huella_de_email_de_admin_plataforma_leer:SELECT:PERMISSIVE",
           // 0113: la plataforma lee los roles propios (solo lectura, solo con actor vigente)
           "rol_de_empresa.rol_de_empresa_plataforma_leer:SELECT:PERMISSIVE",
