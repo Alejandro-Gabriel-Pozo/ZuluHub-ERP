@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { texto } from "../../src/capacidades/vocabulario/vocabulario";
 import {
   CODIGOS_PUBLICOS,
   errorDeCodigo,
@@ -96,14 +97,17 @@ describe("la descarga del informe «Gasto por rubro y sucursal»", () => {
     expect(estado.llamadas).toEqual([]);
   });
 
-  it("un error sale solo como código (y referencia), con su estado, sin texto del cliente ni detalle", async () => {
+  it("un error sale como el texto de su motivo, con su estado, sin código técnico, sin texto del cliente ni detalle", async () => {
     estado.respuesta = { ok: false, error: errorDeCodigo("COMPRAS_ACCION_NO_PERMITIDA") };
     const r = await pedir("desde=<script>&hasta=2026-09-30");
     expect(r.status).toBe(CODIGOS_PUBLICOS["COMPRAS_ACCION_NO_PERMITIDA"].estadoHttp);
     expect(r.headers.get("Cache-Control")).toBe("private, no-store");
     expect(r.headers.get("Content-Disposition")).toBeNull();
     const cuerpo = await r.text();
-    expect(JSON.parse(cuerpo)).toEqual({ codigo: "COMPRAS_ACCION_NO_PERMITIDA" });
+    expect(r.headers.get("Content-Type")).toBe("text/plain; charset=utf-8");
+    expect(cuerpo).toBe(texto({}, errorDeCodigo("COMPRAS_ACCION_NO_PERMITIDA").clave));
+    expect(cuerpo).not.toContain("COMPRAS_ACCION_NO_PERMITIDA");
+    expect(cuerpo).not.toContain("{");
     expect(cuerpo).not.toContain("script");
   });
 

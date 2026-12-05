@@ -179,6 +179,40 @@ export const TEXTOS_DE_VENTAS = {
     usos: [USO_DE_TEXTOS_DE_TICKETS_DEL_DIA],
     fuente: FUENTE_DE_DEVOLVER_EN_LA_FICHA,
   },
+  // Motivos que la persona puede corregir (DEC-PAN-122; tabla de textos aprobada por el dueño el 05/12/2026).
+  "ventas.error.caja_cerrada": {
+    porDefecto: "Hay que abrir la caja para cobrar.",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "src/composicion/errores-de-cobrar.ts",
+        nombre: "traducirErrorDeCobrar",
+      },
+    ],
+    fuente: { decision: "DEC-PAN-122" },
+  },
+  "ventas.error.caja_en_cierre": {
+    porDefecto: "La caja está en cierre. Cancelá el cierre para seguir vendiendo.",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "src/composicion/errores-de-cobrar.ts",
+        nombre: "traducirErrorDeCobrar",
+      },
+    ],
+    fuente: { decision: "DEC-PAN-122" },
+  },
+  "ventas.error.ticket_ya_anulado": {
+    porDefecto: "Ese ticket ya está anulado.",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "src/composicion/errores-de-cobrar.ts",
+        nombre: "traducirErrorDeCobrar",
+      },
+    ],
+    fuente: { decision: "DEC-PAN-122" },
+  },
   "ventas.error.ticket_con_factura_vigente": {
     porDefecto: "Primero acreditá la factura con una nota de crédito",
   },

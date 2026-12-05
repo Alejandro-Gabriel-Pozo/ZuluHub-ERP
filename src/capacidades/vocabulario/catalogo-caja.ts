@@ -61,6 +61,18 @@ export const TEXTOS_DE_CAJA = {
   // MEDIOS, tabla «(reutilizados)»: los dos avisos de error de esta pantalla («Ya existe un medio con ese nombre» y el genérico).
   "caja.error.medio_repetido": { porDefecto: "Ya existe un medio con ese nombre" },
   "caja.error.accion_no_permitida": { porDefecto: "Esta acción no está permitida" },
+  // Motivo que la persona puede corregir (DEC-PAN-122; tabla de textos aprobada por el dueño el 05/12/2026).
+  "caja.error.servicio_abierto": {
+    porDefecto: "Hay servicios abiertos. Cobralos o cerralos antes de cerrar la caja.",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "src/composicion/errores-de-caja.ts",
+        nombre: "traducirErrorDeCaja",
+      },
+    ],
+    fuente: { decision: "DEC-PAN-122" },
+  },
   // DEC-CAJ-100 / DEC-CAJ-103 (aprobado por el dueño el 05/12/2026, «mensaje por motivo corregible»): una salida en efectivo, o una devolución en efectivo, que dejaría la caja por debajo de cero.
   "caja.error.sin_efectivo_suficiente": {
     porDefecto: "No hay efectivo suficiente en la caja para esta salida.",

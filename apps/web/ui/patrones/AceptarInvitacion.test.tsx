@@ -110,7 +110,7 @@ describe("AceptarInvitacion", () => {
     await render(<AceptarInvitacion aceptar={aceptar} rutaDeContinuar="/" />);
     tocar(aceptarBoton());
     await expect.element(page.getByText("Esa invitación venció. Pedí una nueva.")).toBeVisible();
-    await expect.element(page.getByText("INVITACION_VENCIDA")).toBeVisible();
+    expect(document.body.textContent).not.toContain("INVITACION_VENCIDA");
     expect(page.getByRole("button", { name: "Reintentar" }).query()).toBeNull();
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });

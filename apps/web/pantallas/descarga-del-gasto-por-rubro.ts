@@ -1,7 +1,4 @@
-import {
-  CODIGOS_PUBLICOS,
-  type ErrorPublico,
-} from "../../../src/capacidades/experiencia/respuesta";
+import { respuestaDeErrorDeDescarga } from "./respuesta-de-error-de-descarga";
 import { exportarElArchivoDelGastoPorRubro } from "../servidor/gasto-por-rubro";
 
 /**
@@ -10,28 +7,13 @@ import { exportarElArchivoDelGastoPorRubro } from "../servidor/gasto-por-rubro";
  *
  * - Nunca se cachea (`private, no-store`): lleva importes de la empresa.
  * - El nombre del archivo sale del catálogo y de las dos fechas validadas; nada que escriba el cliente va en la cabecera.
- * - Un error sale SOLO como `{ codigo, referencia? }` con el estado HTTP de su código: sin texto, sin detalle y sin lo que el cliente escribió.
+ * - Un error sale como el TEXTO de su motivo (texto plano, el del catálogo) con el estado HTTP de su código: sin JSON, sin código técnico, sin detalle y sin lo que el cliente escribió (`respuestaDeErrorDeDescarga`).
  * - Falla cerrado: ante cualquier fallo no sale un archivo a medias.
  * Chequeo: `test/web/gasto-por-rubro-descarga.test.ts`.
  */
 
 const SIN_CACHE = "private, no-store";
 const TIPO_XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-
-function respuestaDeError(error: ErrorPublico): Response {
-  const cuerpo = JSON.stringify({
-    codigo: error.codigo,
-    ...(error.referencia === undefined ? {} : { referencia: error.referencia }),
-  });
-  return new Response(cuerpo, {
-    status: CODIGOS_PUBLICOS[error.codigo].estadoHttp,
-    headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": SIN_CACHE,
-      "X-Content-Type-Options": "nosniff",
-    },
-  });
-}
 
 export async function descargarElArchivoDelGastoPorRubro(
   parametros: URLSearchParams,
@@ -40,7 +22,7 @@ export async function descargarElArchivoDelGastoPorRubro(
     desde: parametros.get("desde") ?? undefined,
     hasta: parametros.get("hasta") ?? undefined,
   });
-  if (!lectura.ok) return respuestaDeError(lectura.error);
+  if (!lectura.ok) return respuestaDeErrorDeDescarga(lectura.error);
   const { nombre, contenido } = lectura.dato;
   return new Response(contenido as Uint8Array<ArrayBuffer>, {
     status: 200,

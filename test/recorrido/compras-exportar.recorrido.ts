@@ -129,13 +129,18 @@ describe.skipIf(base === null)("recorrido de compras: exportar a Excel", () => {
     expect(vigilante.tomar()).toEqual([]);
   });
 
-  it("un período de más de 12 meses no baja ningún archivo: responde el error con su código", async () => {
+  it("un período de más de 12 meses no baja ningún archivo: responde el motivo en texto", async () => {
     const respuesta = await ir("/compras/exportar?desde=2025-01-01&hasta=2026-12-31");
     expect(respuesta).not.toBeNull();
     expect(respuesta?.status()).toBeGreaterThanOrEqual(400);
     expect(respuesta?.headers()["content-disposition"]).toBeUndefined();
     expect(respuesta?.headers()["cache-control"]).toBe("private, no-store");
-    expect(Object.keys((await respuesta?.json()) as object)).toEqual(["codigo"]);
+    expect(respuesta?.headers()["content-type"]).toContain("text/plain");
+    const cuerpo = (await respuesta?.text()) ?? "";
+    // Una descarga que falla dice el motivo en texto (DEC-PAN-122): ni JSON ni un código técnico a la vista.
+    expect(cuerpo.trim()).not.toBe("");
+    expect(cuerpo.startsWith("{")).toBe(false);
+    expect(cuerpo).not.toMatch(/[A-Z]{2,}(?:_[A-Z]+)+/);
   });
 
   it("el operador no ve el enlace y, si pide la dirección a mano, no recibe ningún archivo", async () => {

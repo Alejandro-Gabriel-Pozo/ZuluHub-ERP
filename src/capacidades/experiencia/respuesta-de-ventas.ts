@@ -11,6 +11,10 @@ export const CLAVES_DE_ERRORES_DE_VENTAS = {
   VENTAS_ACCION_NO_PERMITIDA: "ventas.error.accion_no_permitida",
   VENTAS_TICKET_CON_FACTURA_VIGENTE: "ventas.error.ticket_con_factura_vigente",
   VENTAS_VENTA_A_CERO_A_CUENTA: "ventas.error.venta_a_cero_a_cuenta",
+  // Motivos que la persona puede corregir (DEC-PAN-122).
+  VENTAS_CAJA_CERRADA: "ventas.error.caja_cerrada",
+  VENTAS_CAJA_EN_CIERRE: "ventas.error.caja_en_cierre",
+  VENTAS_TICKET_YA_ANULADO: "ventas.error.ticket_ya_anulado",
 } as const satisfies Record<string, ClaveDeTexto>;
 
 export type CodigoDeVentas = keyof typeof CLAVES_DE_ERRORES_DE_VENTAS;
