@@ -266,7 +266,7 @@ describe("estados", () => {
     );
   });
 
-  it("sin permiso: el motivo traducido con su código, y cambiar de empresa; aria snapshot", async () => {
+  it("sin permiso: el motivo traducido, sin el código técnico, y cambiar de empresa; aria snapshot", async () => {
     const { container } = await render(
       <PantallaDeEstado titulo={texto({}, "estado.sin_permiso_titulo")}>
         <ErrorDeRespuesta
@@ -282,8 +282,6 @@ describe("estados", () => {
         - heading "Sin permiso" [level=1]
         - status:
           - paragraph: No tenés permiso para hacer esto.
-          - paragraph:
-            - code: SIN_PERMISO
           - link "Cambiar de empresa":
             - /url: /empresa
     `);
