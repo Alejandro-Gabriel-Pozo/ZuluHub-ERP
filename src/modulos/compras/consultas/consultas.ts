@@ -1,4 +1,5 @@
 import type { DependenciasDeConsultasDeCompras } from "../casos-de-uso/contrato";
+import type { ControlDeStockParaComprar } from "../casos-de-uso/control-de-stock-para-comprar";
 import { crearLector, crearLectorConSnapshot } from "./comun";
 import { armarConsultasDeCompras } from "./compras";
 import { armarConsultasDeConciliacion } from "./conciliacion";
@@ -23,7 +24,8 @@ import type { SalidasDelInformeDeGasto } from "../casos-de-uso/salidas-del-infor
  * otra empresa es indistinguible de una que no existe (la RLS).
  */
 export function crearConsultasDeCompras(
-  d: DependenciasDeConsultasDeCompras,
+  d: DependenciasDeConsultasDeCompras &
+    Readonly<{ controlDeStock?: ControlDeStockParaComprar | undefined }>,
   /** La lectura de las salidas de Caja del informe de gasto (GS-4): la composición lo implementa con caja. */
   salidasDelInforme?: SalidasDelInformeDeGasto,
 ) {
@@ -31,7 +33,7 @@ export function crearConsultasDeCompras(
   return {
     ...armarConsultasDeFicha(leer),
     ...armarConsultasDeCompras(leer),
-    ...armarConsultasParaComprar(leer),
+    ...armarConsultasParaComprar(leer, d.controlDeStock),
     ...armarConsultasDeConciliacion(leer),
     ...armarConsultasDeNivel(leer),
     ...armarConsultasDeOrdenes(leer),

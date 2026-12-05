@@ -48,6 +48,8 @@ export type FichaDeCompraParaLaPantalla = Readonly<{
     unidadDeCompraId: string;
     cantidadEnStock: string;
     unidadDeStockId: string | null;
+    /** Si la línea entró de verdad al stock: solo entonces la ficha dice «Entra a tu stock». */
+    entroAlStock: boolean;
     importe: Importe | null;
     costoPorUnidadDeStock: Importe | null;
     precioPor: Readonly<{ tipo: "PRESENTACION" | "UNIDAD"; unidadId: string | null }> | null;
@@ -262,7 +264,9 @@ export function armarLaFicha(
       clave: l.numero,
       nombre: l.producto ?? SIN_DATO,
       importe: totalParaMostrar(l.importe, textos),
-      cantidad: `${cantidadDeCompra(l)} · ${textos.entraATuStock}: ${conUnidadDeStock(l)}`,
+      cantidad: l.entroAlStock
+        ? `${cantidadDeCompra(l)} · ${textos.entraATuStock}: ${conUnidadDeStock(l)}`
+        : cantidadDeCompra(l),
       costo:
         l.costoPorUnidadDeStock === null
           ? null

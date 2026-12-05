@@ -1,6 +1,7 @@
 import { crearCasosDeUsoDeCompras, crearConsultasDeCompras } from "../modulos/compras/publico";
 import { crearPuertosDeStock } from "../modulos/stock/publico";
 import { crearCuentaDelProveedor } from "./cuenta-del-proveedor";
+import { crearControlDeStockParaComprar } from "./control-de-stock-para-comprar";
 import { crearEgresoDeCaja } from "./egreso-de-caja";
 import { crearIvaDeLaEmpresa } from "./iva-de-la-empresa";
 import { crearLibroDeProveedores } from "./libro-de-proveedores";
@@ -34,6 +35,7 @@ export function armarWebDeCompras({ conexiones, reglas }: BaseDeWeb) {
           reglas,
           libroDeProveedores: crearLibroDeProveedores(),
           salidasDeCaja: crearSalidasParaCompras(),
+          controlDeStock: crearControlDeStockParaComprar(reglas),
         },
         crearSalidasDelInformeDeGasto(),
       ),

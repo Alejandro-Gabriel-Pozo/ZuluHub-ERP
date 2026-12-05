@@ -107,7 +107,7 @@ export function TarjetaDeRenglon({
       )}
       {resumen === null ? null : (
         <div className={estilos["resumen"]}>
-          <p className={estilos["destacado"]}>{resumen.entra}</p>
+          {resumen.entra === null ? null : <p className={estilos["destacado"]}>{resumen.entra}</p>}
           <p className={estilos["suave"]}>{resumen.costo}</p>
           <p className={estilos["importe"]}>{resumen.importe}</p>
         </div>
