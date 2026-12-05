@@ -6,6 +6,16 @@ import type { RolDeEmpresa } from "../dominio/invitacion";
 import type { TxDeIdentidad } from "./contrato";
 
 /**
+ * El alcance de sucursales que da cada rol base (el mismo que resuelve `sucursalesDelActor` en el adaptador: gerente y administrador, todas; el operador, las asignadas). Es un `Record` completo a propósito: un
+ * rol base nuevo no compila hasta decir su alcance, y la comparación no es un `rol === "..."` (regla «el rol no autoriza»).
+ */
+const ALCANCE_DEL_ROL: Readonly<Record<RolDeEmpresa, "TODAS" | "ASIGNADAS">> = {
+  GERENTE: "TODAS",
+  ADMINISTRADOR: "TODAS",
+  OPERADOR: "ASIGNADAS",
+};
+
+/**
  * H2: quien invita no puede dar más de lo que tiene. Gerente y administrador (alcance `"TODAS"`) invitan como siempre. Cualquier otro
  * actor (un rol propio con `usuarios.invitar`) no invita un rol de alcance TODAS (`ADMINISTRADOR`) ni un rol con acciones que él no tiene
  * (la plantilla vigente del rol, contra las acciones del actor), ni asigna sucursales fuera de las suyas. Falla cerrado: sin plantilla
@@ -21,7 +31,7 @@ export async function exigirQueElInvitadorNoEscale(
   const alcance = await tx.autorizacion.sucursalesDelActor(contexto, { incluirDesactivadas: true });
   if (alcance === "TODAS") return ok(null);
   // Un rol de alcance TODAS solo lo da quien ya lo tiene.
-  if (rol === "ADMINISTRADOR" || rol === "GERENTE") return err("ROL_NO_INVITABLE");
+  if (ALCANCE_DEL_ROL[rol] === "TODAS") return err("ROL_NO_INVITABLE");
   const plantilla = await tx.roles.accionesDeLaPlantilla("OPERADOR");
   const actor = await tx.autorizacion.delActor(contexto);
   if (plantilla === null || actor.acciones === undefined) return err("ROL_NO_INVITABLE");
