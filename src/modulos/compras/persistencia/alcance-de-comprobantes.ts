@@ -1,0 +1,46 @@
+import { sql, type RawBuilder } from "kysely";
+
+/**
+ * El ALCANCE DE SUCURSALES de un comprobante de proveedor, en SQL (una sola vez; lo usan la lista de gastos y las lecturas del proveedor). El comprobante se llama `c` en la consulta que lo usa.
+ * Un comprobante no lleva sucursal propia: se deriva.
+ *  - GASTO: la imputación VIGENTE (la del último ajuste o, si no hubo, la original) cae TODA en el alcance; «sin sucursal» no cae en ninguna lista (misma regla que `alcanzaAlGasto`).
+ *  - MERCADERÍA: el comprobante (o la factura a la que corrige, si es una nota) toca alguna sucursal del alcance, por las recepciones que sus renglones apuntan o por lo que se concilió contra ellas.
+ *    Sin ninguna recepción no se sabe de qué sucursal es: falla cerrado (solo «TODAS» lo ve).
+ * Una lista vacía no alcanza a nada. `TODAS` no filtra y no llama a esta función.
+ */
+const lista = (ids: readonly string[]): RawBuilder<unknown> =>
+  ids.length === 0 ? sql`'{}'::uuid[]` : sql`${[...ids]}::uuid[]`;
+
+/** Verdadero cuando la imputación vigente de un gasto `c` NO cae toda en `ids` (hay una fila sin sucursal o de una sucursal ajena). */
+export function imputacionVigenteFueraDelAlcance(ids: readonly string[]): RawBuilder<boolean> {
+  return sql<boolean>`exists (
+    select 1 from (
+      select ia.sucursal_id from imputacion_de_ajuste ia
+       where ia.empresa_id = c.empresa_id and ia.comprobante_id = c.id
+         and ia.ajuste_numero = (select max(a.numero) from ajuste_de_imputacion a where a.empresa_id = c.empresa_id and a.comprobante_id = c.id)
+      union all
+      select i.sucursal_id from imputacion_de_comprobante i
+       where i.empresa_id = c.empresa_id and i.comprobante_id = c.id
+         and not exists (select 1 from ajuste_de_imputacion a where a.empresa_id = c.empresa_id and a.comprobante_id = c.id)
+    ) v
+    where v.sucursal_id is null or v.sucursal_id <> all(${lista(ids)})
+  )`;
+}
+
+/** Verdadero cuando el comprobante `c` (de mercadería o gasto) cae dentro de las sucursales `ids`. */
+export function comprobanteEnElAlcance(ids: readonly string[]): RawBuilder<boolean> {
+  if (ids.length === 0) return sql<boolean>`false`;
+  return sql<boolean>`(case when c.naturaleza = 'GASTO' then
+      not ${imputacionVigenteFueraDelAlcance(ids)}
+      and exists (select 1 from imputacion_de_comprobante i0 where i0.empresa_id = c.empresa_id and i0.comprobante_id = c.id)
+    else (
+      exists (select 1 from linea_de_comprobante lc
+        join recepcion r on r.empresa_id = lc.empresa_id and r.id = lc.recepcion_id
+        where lc.empresa_id = c.empresa_id and lc.comprobante_id in (c.id, c.comprobante_asociado_id)
+          and r.sucursal_id = any(${lista(ids)}))
+      or exists (select 1 from asignacion_de_conciliacion ac
+        join recepcion r on r.empresa_id = ac.empresa_id and r.id = ac.recepcion_id
+        where ac.empresa_id = c.empresa_id and ac.comprobante_id in (c.id, c.comprobante_asociado_id)
+          and r.sucursal_id = any(${lista(ids)}))
+    ) end)`;
+}
