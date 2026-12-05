@@ -133,6 +133,7 @@ async function listarNotasDentro(
   const filas = await tx.notasDeCredito.listar(contexto.empresaId, {
     clase,
     sucursales: await tx.autorizacion.sucursalesDelActor(contexto),
+    personaId: contexto.personaId,
     facturaId: entrada.facturaId ?? null,
     proveedorId: entrada.proveedorId ?? null,
     estado: entrada.estado ?? null,
@@ -180,7 +181,12 @@ async function obtenerNotaDentro(
   const nota = await tx.comprobantesDeProveedor.obtener(empresaId, entrada.comprobanteId);
   if (
     nota === null ||
-    !(await tx.comprobantesDeProveedor.enElAlcance(empresaId, nota.id, alcance)) ||
+    !(await tx.comprobantesDeProveedor.enElAlcance(
+      empresaId,
+      nota.id,
+      alcance,
+      contexto.personaId,
+    )) ||
     nota.clase !== clase ||
     (clase === "NOTA_DE_CREDITO" && nota.comprobanteAsociadoId === null) ||
     nota.tipo === null ||
@@ -270,12 +276,18 @@ export async function notasDeUnaFacturaDentro(
   if (
     factura === null ||
     factura.clase !== "FACTURA" ||
-    !(await tx.comprobantesDeProveedor.enElAlcance(empresaId, factura.id, alcance))
+    !(await tx.comprobantesDeProveedor.enElAlcance(
+      empresaId,
+      factura.id,
+      alcance,
+      contexto.personaId,
+    ))
   ) {
     return null;
   }
   const filtro = {
     sucursales: alcance,
+    personaId: contexto.personaId,
     facturaId: factura.id,
     proveedorId: null,
     estado: null,
