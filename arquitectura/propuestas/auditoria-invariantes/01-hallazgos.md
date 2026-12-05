@@ -19,92 +19,92 @@ Auditoría AUDITORÍA-INV, solo lectura. Rama `claude/auditoria-invariantes`, so
 
 Severidad: crítica = puede mover dinero, mezclar empresas o falsear un comprobante fiscal. «V» = verificado leyendo; «S» = sospecha. El anexo con el detalle está entre paréntesis.
 
-| ID | Módulo | Regla o capacidad | Dónde se hace cumplir hoy | Sev. | Estado |
-|---|---|---|---|---|---|
-| VFCP-1 | fiscal | Ambiente (homologación/producción) fuera de la identidad y de la vigencia del comprobante | NADIE (índice sin `ambiente`, lectura sin filtro) | **crítica (provisional)** | V piezas; secuencia no reproducida (B4) |
-| COM-02 (=PAN-05) | compras | `total_segun_factura` ≈ `total_calculado` | NADIE frena: solo aviso D-64; pago y saldo usan el total del papel | alta | V (B1) |
-| COM-03 | compras/fiscal | Crédito fiscal de NC/ND con IVA | servidor lo fija en 0 (supuesto D-32) | alta | V (B1) |
-| COM-04 (=PAN-04) | compras | Libro IVA Compras / exportación por `periodo` | NADIE: no existe; la exportación no sirve | alta | V (B1) |
-| COM-05 (=PAN-02) | compras | Tipos de tributo (7) y columnas `descripcion`/`base_imponible`/`alicuota`; notas sin tributos | dominio+base sí; pantalla 1 campo | alta | V (B1) |
-| CAJ-4 | caja/informes | Rubro y sucursal imputada de la salida de dinero los lee algún informe | NADIE los consume | alta | V; que esté planificado: S (B2) |
-| VFCP-2 | ventas/fiscal | Puntero ticket→comprobante: total, sucursal, receptor | solo servidor | alta | V (B4) |
-| VFCP-3 | ventas/caja | Cobro de caja de una cobranza ligado al movimiento | solo servidor (`cobro_id` opaco) | alta | V (B4) |
-| VFCP-5 (=PAN-03) | fiscal | Emisión manual: SERVICIOS, IVA discriminado, descuento | base+servidor sí; pantalla fija PRODUCTOS/IVA incluido | alta | V hechos; efecto fiscal real S (B4) |
-| VFCP-9 | ventas/caja | Anular ticket COBRADO exige devolver/explicar el dinero | NADIE (control informativo del cierre) | alta (media-alta) | V (B4) |
-| H1 | identidad | Admin de plataforma sin membresía en un cliente | solo alta del gerente; invitación USUARIO NADIE | alta | V (B5) |
-| H2 | identidad/empresas | Rol propio respeta alcance de sucursal y no escala | NADIE (casos de uso no consultan alcance; sin piso SOLO_GERENTE) | alta | V; que la pantalla de roles lo ofrece: S (B5) |
-| H3 | plataforma | Reemplazo de la gerencia (traspaso) | NADIE (sin pantalla ni script ni caso de plataforma) | alta | V (B5) |
-| COM-01 (=PAN-01) | compras | Alícuotas 8 | dominio+base 8; pantalla 5 | media | V (B1) |
-| COM-06 | compras | Política de período y fecha del comprobante | SOLO PANTALLA (precarga mes de carga); servidor usa mes de la fecha; sin CHECK `periodo >= mes(fecha)` | media | V (B1) |
-| COM-07 | compras | Alcance de sucursal en `anularFactura` y `registrarFactura` | NADIE | media | V; efecto por rol: S (B1) |
-| COM-08 | compras | Gasto exige CUIT | solo base, error sin traducir | media | S (B1) |
-| COM-09 | compras | Gasto por rubro × sucursal × mes reconstruible | NADIE (ajuste no toca el libro) | media | V; punto 4: S (B1) |
-| COM-13 | compras | Rubro reactivable; código contable | NADIE | media | V (B1) |
-| COM-14 | compras | Dominio sin pantalla: anticipos, retención, tolerancias/diferencias | solo servidor | media | V (B1) |
-| PAN-07 | compras | `cerrarOrden` es la única vía a CERRADA | sin pantalla | media | V (B7) |
-| PAN-08 | compras | Diferencias de conciliación | sin pantalla (ver COM-14) | media | V (B7) |
-| PAN-10 | compras | `anularFactura` sin pantalla | solo servidor | media | V (B7) |
-| H-BASE-02 (=COM-19) | compras/base | Cabecera = suma de líneas, importes por alícuota y tributos | solo servidor | media | V (B6) |
-| H-BASE-03 | stock/base | `costo_de_articulo` solo por disparador | el rol app puede UPDATE; servidor hace UPDATE directo | media | V; otro camino: S (B6) |
-| H-BASE-04 | compras | Anulación con registro espejo en todas las tablas | dos modelos conviven (mutan estado) | media | V (conocido, B6) |
-| H-BASE-07 | base/dominio | Fuente única de enumerados | NADIE (52 CHECK sin array en `src/`) | media | V (B6) |
-| CAJ-1 | caja | Ingreso de dinero (ENTRADA) sin ticket | base+dominio sí, sin caso de uso ni pantalla | media | V (B2) |
-| CAJ-2 | caja | Salida a empleado | base+servidor sí; frontera solo `{nombre}` | media | V (B2) |
-| CAJ-3 | caja | Salida por otro medio; cuenta de cobro nula | sin pantalla; cae en balde «sin cuenta» | media | V (B2) |
-| CC-1 | cuenta corriente | Límite de crédito, ficha suspendida, rol cliente | solo servidor; `registrarAsientoEnTx` exportado | media | V (B2) |
-| CC-2 | cuenta corriente | Cobros parciales, ajustes, saldo a favor | base/libro sí; sin camino (puede ser decisión del dueño) | media | V; decisión: S (B2) |
-| CIE-2 | cierre | Venta a crédito del día en la pantalla del cierre | servidor calcula; pantalla la oculta | media | V (B2) |
-| STK-CAL-1 (=PAN-11) | stock | Modo LOTE y 4 estados de calidad | base+dominio sí; pantalla fija modo y apaga calidad | media | V (B3) |
-| STK-COSTO-1 | stock | Costo promedio y congelado por renglón | solo servidor | media | V (B3) |
-| SAL-ANCLA-1 | salón/ventas | Cuenta de mesa atada a mesa existente, activa, misma sucursal | solo servidor (ancla opaca) | media | V; carrera: S (B3) |
-| COM-TKT-1 | comandas/ventas | Impresora TICKET 58/80 y documento TICKET | ticket fijo a 80 mm; nada lo dispara | media-baja | V (B3) |
-| VFCP-4 | fiscal | Nota de débito emitible | sin pantalla; registro dice CON_PANTALLA | media | V (B4) |
-| VFCP-6 | fiscal | Letra ↔ condición de IVA de emisor y receptor | solo `letraParaFactura` | media | V (B4) |
-| VFCP-7 | fiscal | IVA por alícuota = neto por tasa | base solo suma | media-baja | S (B4) |
-| VFCP-8 | fiscal | NC/ND ≤ lo facturado | NADIE (decisión D-11/D-72) | media | V; decisión del dueño (B4) |
-| VFCP-10 | ventas/salón | Aislamiento por sucursal | solo servidor | media | V muestreo (B4) |
-| VFCP-13 | clientes | Anonimizar parte: sin pantalla; impedimentos solo servidor | solo servidor | media | V; impedimentos cableados: S (B4) |
-| VFCP-17 | fiscal | Tributos en factura emitida; Libro IVA Ventas | `ImpTrib` siempre 0; no existe | media | V (B4) |
-| VFCP-19 | ventas | Acople ventas↔cuenta corriente y ventas↔stock | solo la transacción del servidor | media | V (B4) |
-| H4 | identidad | Persona apagada con rol propio archivado reactivable | NADIE | media | S fuerte (B5) |
-| H5 (=PAN-12) | plataforma | Suspender/reactivar/dar de baja empresa, tenant, persona | SOLO_SERVIDOR; DELETING sin productor | media | V (B5) |
-| H6 | registro | Funciones `CON_PANTALLA` con ruta sin uso en `apps/` (9 de plataforma) | falsa cobertura | media | V (B5) |
-| H7 | planes | Módulo desconocido en plan tumba permisos del tenant | base valida forma; dominio lanza | media | S (B5) |
-| PAN-09 | compras | Aplicar/deshacer anticipo; completar datos de retención | sin pantalla (planificado CP-2c, vence 2027-02-28) | media | V (B7) |
-| PAN-15 | pantallas | Campos con `dato="pendiente"` fuera del registro | 52 pendientes, 42 crudos en 37 archivos | media | V (B7) |
-| COM-10 | compras | Ficha del proveedor y letra de NC exigidas | NADIE | baja | V (B1) |
-| COM-11 | compras | Fecha de pago ≥ fecha del comprobante; vínculo pago-caja | NADIE / solo por clave | baja | V (B1) |
-| COM-12 | compras/libro | Límites 999.999.999,99 vs 10^16 | dos capas desalineadas | baja | V (B1) |
-| COM-15 | compras | Gasto pagado muestra «A pagar» | pantalla | baja | V (B1) |
-| COM-16 | compras | `retencion_de_pago.archivo_id` sin GRANT | base | baja | V (B1) |
-| COM-17 | compras | RLS de INSERT no ata `registrado_por` | base | baja | V (B1) |
-| COM-18 (=H-BASE-01) | base | NOT VALID sin VALIDATE ni vencimiento | NADIE | baja | V (B1/B6) |
-| VFCP-11 | ventas | Jornada cerrada solo servidor | servidor (diseño J6) | baja | V (B4) |
-| VFCP-12 | ventas/clientes | Valores permitidos que nada escribe | — | baja | V (B4) |
-| VFCP-14 | fiscal | Límite del documento del receptor | base más laxa | baja | V (B4) |
-| VFCP-15 | fiscal | Comprobante a datos fiscales no vigentes | NADIE | baja | V (B4) |
-| VFCP-16 | portal | Orden de tarjetas único / zonas sin solape | NADIE (cosmético) | baja | V (B4) |
-| VFCP-18 | fiscal | Umbral de identificación del consumidor final | NADIE | baja | S (B4) |
-| CIE-1 | cierre | Cerrar jornada con sesiones abiertas o sin foto de caja | solo servidor (módulo caja apagado se omite) | baja | V; escenario: S (B2) |
-| CC-3 | cuenta corriente | Fecha de negocio: libro por empresa vs sucursal | dos fechas | baja | V (B2) |
-| CC-4 | cuenta corriente | «Hoy» fijo en Argentina vs `empresa.zona_horaria` | servidor | baja | V (B2) |
-| CAJ-5 | caja | Alcance y «activa» de sucursal imputada | solo servidor | baja | V (B2) |
-| CAJ-6 | caja | Fondo inicial por sesión | NADIE | baja | V (B2) |
-| SAL-1 | saldos | `registrarAsientoEnTx` éxito silencioso con huella distinta | servidor | baja | V (B2) |
-| SAL-2 | saldos/cc | `*EnTx` no autorizan por sí mismas | el llamador | baja | V (B2) |
-| SAL-3 | saldos | `vence_el`, Σ por centro, anonimización | varios | baja | V (B2) |
-| STK-NEG-1 | stock | Existencia negativa en ajustes/anulaciones | NADIE (decisión documentada) | baja | V (B3) |
-| STK-ARB-1 | stock | Profundidad de recetas hacia arriba | solo servidor | baja | V (B3) |
-| PRO-COSTO-1 | producción | `orden_costo_ck >= 0` | base laxa, servidor cierra | baja | V (B3) |
-| CAT-PUB-1 | catálogo | RLS pública más laxa que el lector | solo lector | baja | V (B3) |
-| H8 | identidad | Aceptar invitación revalida sucursal activa | NADIE | baja | S (B5) |
-| H-BASE-05 | compras/base | 8 columnas `numeric` de tolerancias sin CHECK | NADIE | baja | S (B6) |
-| H-BASE-06 | captación/carta | `solicitud_de_alta` sin adaptador; `CUADRICULA` sin entrada | — | baja | V (B6) |
-| H-BASE-08 | base | El ejecutor no rechaza número de migración menor al último | NADIE | baja | S (B6) |
-| H-BASE-09 | base | `contexto_clave` sin FORCE | tabla interna | baja | V (B6) |
-| PAN-06 | compras | `condicionIva` del proveedor | pantalla manda solo CUIT | baja | V (B7) |
-| PAN-13 | compras | Tipos de comprobante del proveedor: 9 (A/B/C) | limitación común | baja | V (B7) |
-| PAN-16 | compras/fiscal | 9999 de cantidad en tres capas; `inicio_actividades` | base más laxa | baja | V (B7) |
+| ID                  | Módulo             | Regla o capacidad                                                                             | Dónde se hace cumplir hoy                                                                              | Sev.                      | Estado                                        |
+| ------------------- | ------------------ | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------- | --------------------------------------------- |
+| VFCP-1              | fiscal             | Ambiente (homologación/producción) fuera de la identidad y de la vigencia del comprobante     | NADIE (índice sin `ambiente`, lectura sin filtro)                                                      | **crítica (provisional)** | V piezas; secuencia no reproducida (B4)       |
+| COM-02 (=PAN-05)    | compras            | `total_segun_factura` ≈ `total_calculado`                                                     | NADIE frena: solo aviso D-64; pago y saldo usan el total del papel                                     | alta                      | V (B1)                                        |
+| COM-03              | compras/fiscal     | Crédito fiscal de NC/ND con IVA                                                               | servidor lo fija en 0 (supuesto D-32)                                                                  | alta                      | V (B1)                                        |
+| COM-04 (=PAN-04)    | compras            | Libro IVA Compras / exportación por `periodo`                                                 | NADIE: no existe; la exportación no sirve                                                              | alta                      | V (B1)                                        |
+| COM-05 (=PAN-02)    | compras            | Tipos de tributo (7) y columnas `descripcion`/`base_imponible`/`alicuota`; notas sin tributos | dominio+base sí; pantalla 1 campo                                                                      | alta                      | V (B1)                                        |
+| CAJ-4               | caja/informes      | Rubro y sucursal imputada de la salida de dinero los lee algún informe                        | NADIE los consume                                                                                      | alta                      | V; que esté planificado: S (B2)               |
+| VFCP-2              | ventas/fiscal      | Puntero ticket→comprobante: total, sucursal, receptor                                         | solo servidor                                                                                          | alta                      | V (B4)                                        |
+| VFCP-3              | ventas/caja        | Cobro de caja de una cobranza ligado al movimiento                                            | solo servidor (`cobro_id` opaco)                                                                       | alta                      | V (B4)                                        |
+| VFCP-5 (=PAN-03)    | fiscal             | Emisión manual: SERVICIOS, IVA discriminado, descuento                                        | base+servidor sí; pantalla fija PRODUCTOS/IVA incluido                                                 | alta                      | V hechos; efecto fiscal real S (B4)           |
+| VFCP-9              | ventas/caja        | Anular ticket COBRADO exige devolver/explicar el dinero                                       | NADIE (control informativo del cierre)                                                                 | alta (media-alta)         | V (B4)                                        |
+| H1                  | identidad          | Admin de plataforma sin membresía en un cliente                                               | solo alta del gerente; invitación USUARIO NADIE                                                        | alta                      | V (B5)                                        |
+| H2                  | identidad/empresas | Rol propio respeta alcance de sucursal y no escala                                            | NADIE (casos de uso no consultan alcance; sin piso SOLO_GERENTE)                                       | alta                      | V; que la pantalla de roles lo ofrece: S (B5) |
+| H3                  | plataforma         | Reemplazo de la gerencia (traspaso)                                                           | NADIE (sin pantalla ni script ni caso de plataforma)                                                   | alta                      | V (B5)                                        |
+| COM-01 (=PAN-01)    | compras            | Alícuotas 8                                                                                   | dominio+base 8; pantalla 5                                                                             | media                     | V (B1)                                        |
+| COM-06              | compras            | Política de período y fecha del comprobante                                                   | SOLO PANTALLA (precarga mes de carga); servidor usa mes de la fecha; sin CHECK `periodo >= mes(fecha)` | media                     | V (B1)                                        |
+| COM-07              | compras            | Alcance de sucursal en `anularFactura` y `registrarFactura`                                   | NADIE                                                                                                  | media                     | V; efecto por rol: S (B1)                     |
+| COM-08              | compras            | Gasto exige CUIT                                                                              | solo base, error sin traducir                                                                          | media                     | S (B1)                                        |
+| COM-09              | compras            | Gasto por rubro × sucursal × mes reconstruible                                                | NADIE (ajuste no toca el libro)                                                                        | media                     | V; punto 4: S (B1)                            |
+| COM-13              | compras            | Rubro reactivable; código contable                                                            | NADIE                                                                                                  | media                     | V (B1)                                        |
+| COM-14              | compras            | Dominio sin pantalla: anticipos, retención, tolerancias/diferencias                           | solo servidor                                                                                          | media                     | V (B1)                                        |
+| PAN-07              | compras            | `cerrarOrden` es la única vía a CERRADA                                                       | sin pantalla                                                                                           | media                     | V (B7)                                        |
+| PAN-08              | compras            | Diferencias de conciliación                                                                   | sin pantalla (ver COM-14)                                                                              | media                     | V (B7)                                        |
+| PAN-10              | compras            | `anularFactura` sin pantalla                                                                  | solo servidor                                                                                          | media                     | V (B7)                                        |
+| H-BASE-02 (=COM-19) | compras/base       | Cabecera = suma de líneas, importes por alícuota y tributos                                   | solo servidor                                                                                          | media                     | V (B6)                                        |
+| H-BASE-03           | stock/base         | `costo_de_articulo` solo por disparador                                                       | el rol app puede UPDATE; servidor hace UPDATE directo                                                  | media                     | V; otro camino: S (B6)                        |
+| H-BASE-04           | compras            | Anulación con registro espejo en todas las tablas                                             | dos modelos conviven (mutan estado)                                                                    | media                     | V (conocido, B6)                              |
+| H-BASE-07           | base/dominio       | Fuente única de enumerados                                                                    | NADIE (52 CHECK sin array en `src/`)                                                                   | media                     | V (B6)                                        |
+| CAJ-1               | caja               | Ingreso de dinero (ENTRADA) sin ticket                                                        | base+dominio sí, sin caso de uso ni pantalla                                                           | media                     | V (B2)                                        |
+| CAJ-2               | caja               | Salida a empleado                                                                             | base+servidor sí; frontera solo `{nombre}`                                                             | media                     | V (B2)                                        |
+| CAJ-3               | caja               | Salida por otro medio; cuenta de cobro nula                                                   | sin pantalla; cae en balde «sin cuenta»                                                                | media                     | V (B2)                                        |
+| CC-1                | cuenta corriente   | Límite de crédito, ficha suspendida, rol cliente                                              | solo servidor; `registrarAsientoEnTx` exportado                                                        | media                     | V (B2)                                        |
+| CC-2                | cuenta corriente   | Cobros parciales, ajustes, saldo a favor                                                      | base/libro sí; sin camino (puede ser decisión del dueño)                                               | media                     | V; decisión: S (B2)                           |
+| CIE-2               | cierre             | Venta a crédito del día en la pantalla del cierre                                             | servidor calcula; pantalla la oculta                                                                   | media                     | V (B2)                                        |
+| STK-CAL-1 (=PAN-11) | stock              | Modo LOTE y 4 estados de calidad                                                              | base+dominio sí; pantalla fija modo y apaga calidad                                                    | media                     | V (B3)                                        |
+| STK-COSTO-1         | stock              | Costo promedio y congelado por renglón                                                        | solo servidor                                                                                          | media                     | V (B3)                                        |
+| SAL-ANCLA-1         | salón/ventas       | Cuenta de mesa atada a mesa existente, activa, misma sucursal                                 | solo servidor (ancla opaca)                                                                            | media                     | V; carrera: S (B3)                            |
+| COM-TKT-1           | comandas/ventas    | Impresora TICKET 58/80 y documento TICKET                                                     | ticket fijo a 80 mm; nada lo dispara                                                                   | media-baja                | V (B3)                                        |
+| VFCP-4              | fiscal             | Nota de débito emitible                                                                       | sin pantalla; registro dice CON_PANTALLA                                                               | media                     | V (B4)                                        |
+| VFCP-6              | fiscal             | Letra ↔ condición de IVA de emisor y receptor                                                 | solo `letraParaFactura`                                                                                | media                     | V (B4)                                        |
+| VFCP-7              | fiscal             | IVA por alícuota = neto por tasa                                                              | base solo suma                                                                                         | media-baja                | S (B4)                                        |
+| VFCP-8              | fiscal             | NC/ND ≤ lo facturado                                                                          | NADIE (decisión D-11/D-72)                                                                             | media                     | V; decisión del dueño (B4)                    |
+| VFCP-10             | ventas/salón       | Aislamiento por sucursal                                                                      | solo servidor                                                                                          | media                     | V muestreo (B4)                               |
+| VFCP-13             | clientes           | Anonimizar parte: sin pantalla; impedimentos solo servidor                                    | solo servidor                                                                                          | media                     | V; impedimentos cableados: S (B4)             |
+| VFCP-17             | fiscal             | Tributos en factura emitida; Libro IVA Ventas                                                 | `ImpTrib` siempre 0; no existe                                                                         | media                     | V (B4)                                        |
+| VFCP-19             | ventas             | Acople ventas↔cuenta corriente y ventas↔stock                                                 | solo la transacción del servidor                                                                       | media                     | V (B4)                                        |
+| H4                  | identidad          | Persona apagada con rol propio archivado reactivable                                          | NADIE                                                                                                  | media                     | S fuerte (B5)                                 |
+| H5 (=PAN-12)        | plataforma         | Suspender/reactivar/dar de baja empresa, tenant, persona                                      | SOLO_SERVIDOR; DELETING sin productor                                                                  | media                     | V (B5)                                        |
+| H6                  | registro           | Funciones `CON_PANTALLA` con ruta sin uso en `apps/` (9 de plataforma)                        | falsa cobertura                                                                                        | media                     | V (B5)                                        |
+| H7                  | planes             | Módulo desconocido en plan tumba permisos del tenant                                          | base valida forma; dominio lanza                                                                       | media                     | S (B5)                                        |
+| PAN-09              | compras            | Aplicar/deshacer anticipo; completar datos de retención                                       | sin pantalla (planificado CP-2c, vence 2027-02-28)                                                     | media                     | V (B7)                                        |
+| PAN-15              | pantallas          | Campos con `dato="pendiente"` fuera del registro                                              | 52 pendientes, 42 crudos en 37 archivos                                                                | media                     | V (B7)                                        |
+| COM-10              | compras            | Ficha del proveedor y letra de NC exigidas                                                    | NADIE                                                                                                  | baja                      | V (B1)                                        |
+| COM-11              | compras            | Fecha de pago ≥ fecha del comprobante; vínculo pago-caja                                      | NADIE / solo por clave                                                                                 | baja                      | V (B1)                                        |
+| COM-12              | compras/libro      | Límites 999.999.999,99 vs 10^16                                                               | dos capas desalineadas                                                                                 | baja                      | V (B1)                                        |
+| COM-15              | compras            | Gasto pagado muestra «A pagar»                                                                | pantalla                                                                                               | baja                      | V (B1)                                        |
+| COM-16              | compras            | `retencion_de_pago.archivo_id` sin GRANT                                                      | base                                                                                                   | baja                      | V (B1)                                        |
+| COM-17              | compras            | RLS de INSERT no ata `registrado_por`                                                         | base                                                                                                   | baja                      | V (B1)                                        |
+| COM-18 (=H-BASE-01) | base               | NOT VALID sin VALIDATE ni vencimiento                                                         | NADIE                                                                                                  | baja                      | V (B1/B6)                                     |
+| VFCP-11             | ventas             | Jornada cerrada solo servidor                                                                 | servidor (diseño J6)                                                                                   | baja                      | V (B4)                                        |
+| VFCP-12             | ventas/clientes    | Valores permitidos que nada escribe                                                           | —                                                                                                      | baja                      | V (B4)                                        |
+| VFCP-14             | fiscal             | Límite del documento del receptor                                                             | base más laxa                                                                                          | baja                      | V (B4)                                        |
+| VFCP-15             | fiscal             | Comprobante a datos fiscales no vigentes                                                      | NADIE                                                                                                  | baja                      | V (B4)                                        |
+| VFCP-16             | portal             | Orden de tarjetas único / zonas sin solape                                                    | NADIE (cosmético)                                                                                      | baja                      | V (B4)                                        |
+| VFCP-18             | fiscal             | Umbral de identificación del consumidor final                                                 | NADIE                                                                                                  | baja                      | S (B4)                                        |
+| CIE-1               | cierre             | Cerrar jornada con sesiones abiertas o sin foto de caja                                       | solo servidor (módulo caja apagado se omite)                                                           | baja                      | V; escenario: S (B2)                          |
+| CC-3                | cuenta corriente   | Fecha de negocio: libro por empresa vs sucursal                                               | dos fechas                                                                                             | baja                      | V (B2)                                        |
+| CC-4                | cuenta corriente   | «Hoy» fijo en Argentina vs `empresa.zona_horaria`                                             | servidor                                                                                               | baja                      | V (B2)                                        |
+| CAJ-5               | caja               | Alcance y «activa» de sucursal imputada                                                       | solo servidor                                                                                          | baja                      | V (B2)                                        |
+| CAJ-6               | caja               | Fondo inicial por sesión                                                                      | NADIE                                                                                                  | baja                      | V (B2)                                        |
+| SAL-1               | saldos             | `registrarAsientoEnTx` éxito silencioso con huella distinta                                   | servidor                                                                                               | baja                      | V (B2)                                        |
+| SAL-2               | saldos/cc          | `*EnTx` no autorizan por sí mismas                                                            | el llamador                                                                                            | baja                      | V (B2)                                        |
+| SAL-3               | saldos             | `vence_el`, Σ por centro, anonimización                                                       | varios                                                                                                 | baja                      | V (B2)                                        |
+| STK-NEG-1           | stock              | Existencia negativa en ajustes/anulaciones                                                    | NADIE (decisión documentada)                                                                           | baja                      | V (B3)                                        |
+| STK-ARB-1           | stock              | Profundidad de recetas hacia arriba                                                           | solo servidor                                                                                          | baja                      | V (B3)                                        |
+| PRO-COSTO-1         | producción         | `orden_costo_ck >= 0`                                                                         | base laxa, servidor cierra                                                                             | baja                      | V (B3)                                        |
+| CAT-PUB-1           | catálogo           | RLS pública más laxa que el lector                                                            | solo lector                                                                                            | baja                      | V (B3)                                        |
+| H8                  | identidad          | Aceptar invitación revalida sucursal activa                                                   | NADIE                                                                                                  | baja                      | S (B5)                                        |
+| H-BASE-05           | compras/base       | 8 columnas `numeric` de tolerancias sin CHECK                                                 | NADIE                                                                                                  | baja                      | S (B6)                                        |
+| H-BASE-06           | captación/carta    | `solicitud_de_alta` sin adaptador; `CUADRICULA` sin entrada                                   | —                                                                                                      | baja                      | V (B6)                                        |
+| H-BASE-08           | base               | El ejecutor no rechaza número de migración menor al último                                    | NADIE                                                                                                  | baja                      | S (B6)                                        |
+| H-BASE-09           | base               | `contexto_clave` sin FORCE                                                                    | tabla interna                                                                                          | baja                      | V (B6)                                        |
+| PAN-06              | compras            | `condicionIva` del proveedor                                                                  | pantalla manda solo CUIT                                                                               | baja                      | V (B7)                                        |
+| PAN-13              | compras            | Tipos de comprobante del proveedor: 9 (A/B/C)                                                 | limitación común                                                                                       | baja                      | V (B7)                                        |
+| PAN-16              | compras/fiscal     | 9999 de cantidad en tres capas; `inicio_actividades`                                          | base más laxa                                                                                          | baja                      | V (B7)                                        |
 
 (84 filas; recuento por severidad: 1 crítica, 12 alta, 38 media —incluye media-baja y media-alta—, 33 baja.)
 
@@ -136,120 +136,143 @@ Severidad: crítica = puede mover dinero, mezclar empresas o falsear un comproba
 - El recuento por severidad es de mi consolidación; la severidad de cada uno es criterio de la lectura y puede discutirse.
 
 ---
+
 # ANEXOS: detalle por módulo (formato completo)
 
 ## B1. Compras
+
 ## B. HALLAZGOS
 
 Formato: ID | Módulo | Regla/capacidad | Dónde se cumple hoy | Evidencia | Riesgo/consecuencia | Severidad | Arreglo propuesto | Detección mecánica | Estado.
 
 **COM-01 | Compras (carga factura A, gasto, nota A) | Capacidad vs entrada: alícuotas**
+
 - Hoy: dominio, DB y zod admiten 8 (`0, 2.5, 5, 10.5, 21, 27, EXENTO, NO_GRAVADO`); la pantalla ofrece 5 (`21, 10.5, 27, EXENTO, NO_GRAVADO`). Notas y gastos reusan la misma lista.
 - Evidencia: comprobante.ts:82-91; 0037:324,339; entradas-de-comprar.ts:118; entradas-de-gastos.ts:27; modelo-de-factura.ts:21; modelo-de-pedido-de-nota.ts:9.
 - Riesgo: una línea al 2,5 %, 5 % o 0 % gravado no se puede cargar; la persona elige otra alícuota, el IVA y el crédito fiscal salen mal, y como el total que no coincide solo avisa (COM-02) se guarda igual.
 - Severidad: media. Arreglo: ofrecer las 8 (hoy el comentario dice "de la lista del dominio"; la prueba solo falla si una de la pantalla NO existe allá). Detección: prueba que exija igualdad de conjuntos (no inclusión) entre `ALICUOTAS_PARA_ELEGIR` y `ALICUOTAS_DE_COMPRA`. Estado: VERIFICADO leyendo.
 
 **COM-02 | Compras | Total según factura vs total calculado | NADIE lo frena**
+
 - Hoy: `calcularComprobante` devuelve `totalCoincide` y solo informa (D-64); DB solo exige `total_calculado = suma de componentes`; `total_segun_factura` es cualquier importe ≥ 0. El cargo del libro, el pago y el tope de NC usan `total_segun_factura`; el Libro IVA usaría neto/IVA/tributos. En un gasto la diferencia entera se suma a la PRIMERA sucursal.
 - Evidencia: comprobante.ts:308,367-389; registrar-compra-apoyo.ts:167; gasto.ts:174-190; 0037:287,309; cargo-de-la-factura.ts (total = `totalSegunFactura`, registrar-gasto.ts:208-216).
 - Riesgo: un cero de más al tipear el total ($ 1.000.000 en vez de $ 100.000) crea una deuda 10x en cuenta del proveedor, se paga ese neto, y el IVA declarado no coincide con lo que se debe. Quien pague va a pagar el total del papel mal tipeado.
 - Severidad: alta (mueve dinero). Es decisión del dueño (D-64), pero no hay tope ni confirmación explícita. Arreglo: umbral (p. ej. diferencia > 1 % o > $ X exige motivo/confirmación firmada y queda auditada) o CHECK `abs(total_segun_factura - total_calculado) <= tolerancia` + tabla de excepción. Detección: C2-f. Estado: VERIFICADO leyendo (es diseño documentado, el hueco es la falta de cota).
 
 **COM-03 | Compras/Fiscal | Crédito fiscal computable de notas queda en cero**
+
 - Hoy: `credito_fiscal_computable` se calcula solo para `FACTURA_A` + empresa RI; las notas se guardan con `"0.00"` por "supuesto D-32" aunque tengan `iva > 0`. La DB solo pide `>= 0` (no `<= iva`, no coherencia con el tipo).
 - Evidencia: comprobante.ts:385; notas-de-credito.ts:192-195; 0037:281.
 - Riesgo: una NC A del proveedor no reduce el crédito fiscal ni una ND A lo aumenta: el Libro IVA Compras / DDJJ de IVA queda con crédito sobreestimado (NC) o subestimado (ND) por el IVA de las notas. Impacto fiscal real en una empresa RI.
 - Severidad: alta (cifra fiscal). Arreglo: definir con el contador y calcular `credito = ±iva` por clase (NC resta, ND suma), guardar con signo o columna `signo`; CHECK `credito_fiscal_computable <= iva`. Detección: C2-e (cuenta de notas con `iva>0 and credito=0`). Estado: VERIFICADO leyendo (el propio código lo marca como no verificado con el contador).
 
 **COM-04 | Compras | Informes: Libro IVA Compras no existe; la "exportación de compras" no sirve para eso**
+
 - Hoy: no hay ningún "Libro IVA Compras" (grep en src, apps, migraciones, arquitectura: solo un comentario en 0129:25). La única exportación es el Excel de compras N1/N2 (Cabecera/Detalle/Resumen/Pagos): filtra por `coalesce(fecha_del_comprobante, fecha_negocio)`, no por `periodo`; solo recepciones `COMPRA_SIMPLE/CON_COMPROBANTE` confirmadas; no incluye gastos, facturas N3/N4 solas, NC/ND (la columna `-1/1` es código muerto: las notas no tienen recepción), crédito fiscal, importes por alícuota ni tributos por tipo (solo `tributos_total`).
 - Evidencia: repositorio-de-exportacion-de-compras.ts:101,114; repositorio-de-recepciones.ts:17; armar-hojas.ts:199,212; datos.ts (ComprobanteParaExportar: sin `periodo`, `credito`, `naturaleza`, `clase` de nota); 0129:25.
 - Riesgo: los datos que pide el Libro IVA (período, neto por alícuota, IVA por alícuota, no gravado, exento, percepciones por tipo, crédito computable, CUIT, signo de notas, gastos) existen a medias en base pero no salen; lo que sale se agrupa por otro criterio de fecha. Hoy el contador no puede conciliar contra ARCA con esto.
 - Severidad: alta (informe fiscal). Arreglo: consulta nueva sobre `comprobante_de_proveedor` por `coalesce(periodo, date_trunc('month', fecha_del_comprobante))` con `importe_por_alicuota`, tributos y notas con signo; resolver antes PERCEP-1 y COM-03. Detección: prueba de integración "el Libro del período = Σ comprobantes no anulados del período" (C2/C3). Estado: VERIFICADO leyendo que no existe; SOSPECHA de que el dueño/diseño lo tenga en otra rama o repositorio de docs.
 
 **COM-05 | Compras | Capacidad vs entrada: tributos (extiende PERCEP-1)**
+
 - Hoy: dominio y DB admiten 7 tipos; entrada: un campo `percepciones` en compra, factura N3, gasto (los 3 zod) → `PERCEPCION_SIN_CLASIFICAR`. Además: `descripcion`, `base_imponible`, `alicuota` del tributo (que `leerTributo` valida y la DB guarda) no tienen camino de entrada, y las NC/ND no aceptan tributos (se llama `calcularComprobante` sin `tributos`); tampoco `IMPUESTO_INTERNO`/`OTRO_TRIBUTO`.
 - Evidencia: factura.ts:164-168; entradas-de-gastos.ts:43; entradas-de-comprar.ts:130; notas-de-credito.ts:149-160; comprobante.ts:271-296.
 - Riesgo: percepciones de IVA e IIBB (que se computan distinto) quedan mezcladas; una NC con percepción no cuadra con el papel.
 - Severidad: alta junto con COM-04 (informe), media sola. Arreglo: lista de tributos `{tipo, base?, alícuota?, importe}` en los 3 formularios y en notas. Detección: prueba "cada valor de `TIPOS_DE_TRIBUTO` es alcanzable desde un esquema de entrada". Estado: VERIFICADO (PERCEP-1 ya conocido; lo nuevo son las columnas y las notas).
 
 **COM-06 | Compras | Fechas y período: reglas en una sola capa, o en ninguna**
+
 - (a) La política "la factura tardía entra en el mes de carga" es solo precarga de pantalla; el servidor, sin período, usa el mes de la fecha (un mes ya presentado) y acepta cualquier período entre ese mes y el actual: borrar la precarga la saltea. (b) No hay concepto de mes cerrado/presentado: anular o reemplazar una factura de un mes viejo cambia ese mes retroactivamente. (c) `fecha_del_comprobante` y vencimiento solo exigen ser fecha real (años 0001-9999): un 2062 por 2026 pone el comprobante en un mes futuro/ilegible. (d) Falta el CHECK barato `periodo >= date_trunc('month', fecha_del_comprobante)`.
 - Evidencia: periodo.ts:25-35 y 30 (`periodo undefined ⇒ ok`); modelo-de-periodo.ts:13-17; factura.ts:73-76,90-92; notas: nota-de-credito.ts:76; 0129:82-83; registrar-gasto.ts:119.
 - Riesgo: Libro IVA de un mes ya presentado se modifica; fechas absurdas no se detectan hasta el informe.
 - Severidad: media. Arreglo: default del servidor = `max(mes de la fecha, mes de carga)` si la política es esa; CHECK de periodo vs fecha; rango de fecha de comprobante (p. ej. ≤ hoy + 1 día, ≥ hoy − N años); modelar cierre de IVA si el dueño lo quiere. Detección: C3-a/C3-b. Estado: VERIFICADO (a, c, d); SOSPECHA (b: no vi cierre de período en ningún lado).
 
 **COM-07 | Compras | Alcance de sucursales ausente en dos casos de uso de facturas de la empresa (N3/N4)**
+
 - Hoy: todo acto sobre una factura sin recepción (pagar, notas, reemplazar, pago a cuenta, anticipo) exige alcance TODAS vía `exigirAlcanceDelComprobante`; `anularFactura` y `registrarFactura` (N3/N4) no lo llaman. Una persona con permiso `comprobantes_de_proveedor.anular` limitada a una sucursal anula una factura de la empresa que no puede ni ver.
 - Evidencia: anular-factura.ts:23-62 (sin `exigirAlcance…`; compara con anular-gasto.ts:49); registrar-factura.ts:52-90 y cargo `sucursalId: null` (registrar-factura.ts:188); comun.ts:70-74.
 - Riesgo: anulación (y su espejo en el libro) fuera del alcance de quien opera; factura cargada que quien la cargó ya no puede tocar. Mezcla de sucursales, no de empresas.
 - Severidad: media (anular) / baja (registrar). Arreglo: llamar `exigirAlcanceDelComprobante` en `anularFactura` y exigir TODAS en `registrarFactura`. Detección: prueba de arquitectura "todo caso de uso que toma un comprobante bloqueado llama a un `exigirAlcance*`" o prueba de integración con actor de sucursal limitada. Estado: VERIFICADO leyendo.
 
 **COM-08 | Compras | Gasto exige CUIT solo en la base; error sin traducir**
+
 - Hoy: `cp_gasto_completo_ck` exige `proveedor_cuit IS NOT NULL`; el servidor solo pre-valida "documento nulo y sin CUIT en el pedido". Si la parte tiene DNI/CUIL/CDI, `cuit` queda null, y completar el CUIT choca con `PARTE_CON_OTRO_DOCUMENTO`.
 - Evidencia: 0129:91; registrar-compra-apoyo.ts:137-160; errores-por-restriccion-de-gastos.ts:13 (`NO_TRADUCIDA`); documento.ts:18-26 (hay DNI).
 - Riesgo: ese proveedor no puede recibir gastos (dead end, mensaje técnico). Para mercadería la factura queda con `proveedor_cuit` NULL (Libro IVA sin CUIT emisor).
 - Severidad: media. Arreglo: error de negocio `CUIT_REQUERIDO_EN_GASTO` antes de escribir; para persona con DNI exigir CUIT/CUIL en la ficha. Detección: C2-h. Estado: SOSPECHA fuerte (camino leído, no ejecutado).
 
 **COM-09 | Compras/Informes | Gasto por rubro × sucursal × mes: la base no lo permite sin reconstruir**
+
 - Hoy: (1) el reparto en centavos se hace por CONCEPTO (neto por alícuota, IVA, percepción), no por rubro, con sobrante al primero; en la base quedan solo los % por comprobante y, en el libro, el total por sucursal del cargo. (2) El ajuste de imputación no toca el libro: tras un ajuste, `distribucion_de_asiento` y la imputación vigente divergen por diseño. (3) Las NC/ND de un gasto nacen con naturaleza MERCADERIA, sin rubro ni imputación, y la lista de gastos filtra `naturaleza='GASTO' and clase='FACTURA'`: el gasto por rubro queda sobrestimado y la NC es invisible. (4) Salidas de caja con rubro (`movimiento_de_dinero.rubro_id`) y facturas GASTO pagadas en efectivo (egreso `PAGO_A_PROVEEDOR`) son dos fuentes de "gasto" que un informe puede sumar dos veces.
 - Evidencia: reparto-del-gasto.ts:11-14; 0132 (encabezado: "sin tocar … el libro"); notas-de-credito.ts:168-196 (sin `naturaleza`); repositorio-de-gastos.ts:183-184; 0134:25-45.
 - Severidad: media (informe de gestión; no mueve dinero). Arreglo: definir una vista/consulta única "gasto imputado" que use imputación vigente × neto por rubro con la MISMA regla de redondeo (o persistir el reparto por rubro), netee NC con el rubro/% de su factura y excluya anulados; documentar si el libro por centro debe seguir al ajuste. Detección: C3. Estado: VERIFICADO leyendo (1, 2, 3); SOSPECHA (4).
 
 **COM-10 | Compras | Reglas capturadas pero no exigidas (ficha del proveedor, notas)**
+
 - (a) `comprobante_de_la_ficha` (qué tipos emite el proveedor) se administra con pedidos pero nunca se consulta al cargar una factura/nota; solo se exige el punto de venta y la letra avisa. (b) Una NC/ND puede ser de letra distinta de la factura asociada y fechada antes que ella; nada lo mira (ni DB ni servidor ni pantalla).
 - Evidencia: 0037:98-109; ficha.ts:265; registrar-compra-apoyo.ts:107-113,163-166; notas-de-credito.ts:107-159.
 - Riesgo: comprobante A recibido de un proveedor monotributista, NC A contra Factura C: pasa. Menor: dato maestro sin efecto.
 - Severidad: baja-media. Arreglo: decidir con el dueño si es aviso o freno; (b) CHECK/servidor `letra(nota) = letra(factura)`. Detección: prueba "cada tabla de ficha tiene un consumidor en un caso de uso de carga". Estado: VERIFICADO (a: grep; b: lectura).
 
 **COM-11 | Compras | Pagos: reglas que viven en una capa o en ninguna**
+
 - (a) El vínculo pago ↔ egreso de caja de `declararPago` es solo la clave `egreso_pago_a_proveedor_<pagoId>` (no hay columna ni FK en `pago_de_comprobante`); `pago_a_proveedor` sí tiene `caja_id` + trigger. Si un día alguien paga con efectivo por otro camino, la base no lo detecta. (b) Fecha de pago sin cota inferior (puede ser anterior al comprobante) y en `pago_de_comprobante` sin cota superior en la base (solo servidor). (c) "No se anula una factura con pago vigente": servidor + efecto indirecto del libro; sin trigger. (d) `pago_de_comprobante.importe >= 0` acepta cero.
 - Evidencia: 0037:426; pagos.ts:63-67,139-146,225-232; egreso-por-origen.ts:30-32; anular-comprobante.ts:30-33; 0133:60,66.
 - Riesgo: descuadre caja-pago difícil de ver; pagos fechados antes de existir la factura.
 - Severidad: media (a), baja (b-d). Arreglo: columna `caja_movimiento_id` o consulta de conciliación periódica (C5); CHECK `fecha_de_pago >= fecha_del_comprobante` (por trigger), `importe > 0`. Detección: C5-a/C5-b. Estado: VERIFICADO leyendo.
 
 **COM-12 | Compras ↔ libro | Límites duplicados que ya no coinciden**
+
 - Hoy: comprobantes y pagos de compras admiten importes hasta ~10^16 (`numeric(18,2)`, `MAXIMO_DE_UNIDADES = 10^18-1` unidades); el libro rechaza importes 0 o > 999.999.999,99 (`asiento_de_saldo_importe_tope_ck`, `TOPE_DEL_IMPORTE_EN_CENTAVOS`). Una factura con total 0 o ≥ mil millones pasa el dominio y la DB de compras y falla al asentar el cargo (rollback con error del libro). Pagos a cuenta y retenciones ya usan 999999999.99 (0133).
 - Evidencia: 0037:276-283; decimal-fijo.ts:9; asiento.ts:17,70-73; 0092 (tope_ck); 0133:43.
 - Riesgo: falla cerrada y entera (no hay dinero mal asentado), pero el error es del libro, no de compras. Aumenta con la inflación.
 - Severidad: baja. Arreglo: un solo tope (importar desde el libro vía `publico`) y error de negocio en `calcularComprobante`. Detección: fuente-unica test sobre `999999999.99`. Estado: VERIFICADO leyendo.
 
 **COM-13 | Compras | Rubros: sin reactivar y código contable inalcanzable**
+
 - Hoy: la base permite `activo true` (GRANT UPDATE (activo)); no hay caso de uso `reactivar`; `nombre_clave` es único por empresa, así que un rubro desactivado por error ni se reactiva ni se vuelve a crear con el mismo nombre. `codigo_contable` lo acepta el caso de uso pero el zod strict lo rechaza (la pantalla "todavía no tiene texto aprobado").
 - Evidencia: 0129:115,251; rubros-de-gasto.ts (crear y desactivar solo); entradas-de-rubros-de-gasto.ts:7,18.
 - Severidad: media-baja. Arreglo: `reactivarRubroDeGasto` (con auditoría) o permitir recrear. Estado: VERIFICADO leyendo.
 
 **COM-14 | Compras | Dominio completo sin pantalla (registro `funciones.json`; ya conocido como deuda, con consecuencias)**
+
 - `aplicarAnticipoAFactura`, `deshacerAplicacionDeAnticipo`, `completarDatosDeRetencion`, `retencionesConDatosIncompletos`, `anticiposSinFacturaAplicada` (CP-2c pendiente): la pantalla ya permite REGISTRAR un anticipo y pagar a cuenta con retenciones, pero un anticipo no se aplica a una factura ni se completan los datos del certificado (la pantalla avisa "Faltan datos del certificado" sin camino para completarlos). `resolverDiferencia`/`listarDiferencias`/`configurarTolerancias`: sin tolerancias definidas toda diferencia de conciliación queda ABIERTA y ninguna pantalla las muestra ni resuelve. Otros SOLO_SERVIDOR: `anularFactura` (N3/N4), `cerrarOrden`, `editarOrden`, `exportarCompras` (hay ruta de descarga), notas obtener/listar ND.
 - Evidencia: funciones.json:691,730,747,776,852,1057; diferencias.ts:18-31; modelo-de-cuenta.ts:134-138.
 - Riesgo: plata a favor del proveedor "atrapada" como saldo; diferencias de precio/cantidad acumuladas sin ver. Vencen entre 26 y 28/02/2027.
 - Severidad: media. Arreglo: priorizar aplicar anticipo y diferencias. Detección: ya existe (`funciones-con-pantalla.test.ts`). Estado: VERIFICADO.
 
 **COM-15 | Compras | Pantalla muestra menos de lo que distingue el dominio: estado del gasto**
+
 - La lista y la ficha de gasto solo dicen "A pagar" o "Anulado"; un gasto con pago vigente (o saldado por pago a cuenta) sigue como "A pagar". Evidencia: lectura-de-gastos.ts:101-102; modelo-de-gastos.ts:17,78; PantallaDeFichaDeGasto.tsx:57. Severidad: baja. Arreglo: derivar estado desde pago vigente/libro. Estado: VERIFICADO.
 
 **COM-16 | Compras | Columnas sin camino de escritura**
+
 - `retencion_de_pago.archivo_id` (sin GRANT INSERT ni caso de uso); `tributo_de_comprobante.{descripcion,base_imponible,alicuota}` (COM-05); `comprobante_de_proveedor.fecha_de_vencimiento_de_pago` sí entra. Evidencia: 0133:105,345; 0037:353-355. Severidad: baja. Estado: VERIFICADO.
 
 **COM-17 | Compras | RLS de INSERT no ata la persona (0037 a 0112)**
+
 - Las políticas de alta de 0037 (y recepción, orden, devolución…) solo exigen empresa operable; desde 0129/0132/0133 también `registrado_por = app_persona_id()`. Un bug de código podría registrar a nombre de otro sin que la base lo frene. Evidencia: 0037:729-731 vs 0133:362-364. Severidad: baja. Arreglo: política uniforme (migración aditiva). Detección: test de arquitectura que exija `registrado_por` en políticas de INSERT. Estado: VERIFICADO leyendo.
 
 **COM-18 | Compras/caja | NOT VALID sin VALIDATE (confirmación del conocido)**
+
 - En todo `migraciones/` hay una sola `NOT VALID` (`movimiento_de_dinero_rubro_obligatorio_ck`, 0134:48-50) y cero `VALIDATE CONSTRAINT`. No hallé otras. Las filas viejas "Gasto menor/Otro" sin rubro rompen cualquier informe por rubro (query C8). Estado: VERIFICADO (grep).
 
 **COM-19 | Compras | Cabecera vs hijas sin cinturón en la base**
+
 - `cp_total_ck` cuida solo la suma interna de la cabecera; nada compara `neto_gravado/no_gravado/exento/iva` con líneas o `importe_por_alicuota`, ni `tributos_total` con los tributos, ni `credito` con `iva`. Hoy todo sale de un solo camino (`calcularComprobante` + `guardar*`), por eso no hay evidencia de rotura; es el tipo de invariante que una migración de datos o un 2º camino de carga rompe. Estado: VERIFICADO leyendo (ausencia). Severidad: baja. Detección: C2.
 
 Cosas revisadas y bien (para no repetir trabajo): aislamiento por empresa en todas las tablas (columna, FK compuesta, RLS forzada); idempotencia por (empresa, clave)+huella en todos los actos; espejo único por `anula_a`; `Σ medios = importe`; tope de NC por factura bajo `FOR UPDATE`; suma 100,00 de imputaciones y ajustes; asignado ≤ recibido/facturado; orden de bloqueo documentado; enumerados de medios, retenciones, tipos de comprobante y niveles iguales entre dominio, DB y pantalla.
 
----------------------------------------------------------------------------------------------------
+---
 
 ## B2. Caja, cierre, cuenta corriente, saldos
+
 ## (B) HALLAZGOS
 
 Ninguno de severidad crítica en estos módulos. Orden por severidad y luego por módulo.
 
 ### CAJ-4 | caja (+ compras, informes) | El rubro y la sucursal imputada de una salida de dinero se capturan y NO los lee ningún informe
+
 - **Dónde se hace cumplir hoy:** captura completa (base 0134, servidor, pantalla). Consumo: ninguno.
 - **Evidencia:** columnas `movimiento_de_dinero.rubro_id`, `sucursal_imputada_id` (0134:28-34). `grep movimiento_de_dinero` fuera de `src/modulos/caja` solo aparece en `src/composicion/tx-de-caja.ts` y `entradas-de-sesion-de-caja.ts` (armado de la transacción y de la entrada), y `compras/consultas/gastos.ts` / `repositorio-de-gastos.ts` no nombran caja ni salidas. La migración declara que existe "para que el informe de gasto por rubro y sucursal no quede incompleto" (0134:1-2).
 - **Riesgo y consecuencia:** el dueño carga "gasto menor" con rubro y sucursal y espera verlo en gasto por rubro/sucursal/mes; hoy ese gasto es invisible para Compras (la salida "NO crea ningún gasto de Compras", 0134:2). Además, la anulación de la salida es un espejo en `movimiento_caja` y la fila de `movimiento_de_dinero` conserva su rubro: cualquier informe futuro que sume `movimiento_de_dinero` sin descontar los egresos anulados sobrestima el gasto. Y la sucursal imputada es NULL = la de la caja (hay que `coalesce(sucursal_imputada_id, sucursal_id)`).
@@ -259,6 +282,7 @@ Ninguno de severidad crítica en estos módulos. Orden por severidad y luego por
 - **Estado:** VERIFICADO leyendo (ausencia de consumidor por grep); que sea planificado es SOSPECHA.
 
 ### CAJ-1 | caja | El sentido ENTRADA de `movimiento_de_dinero` (ingresar plata sin ticket) no tiene camino de entrada
+
 - **Dónde:** base (CHECK `sentido_ck`, `forma_ck`, trigger de cuadre `movimiento_de_dinero_cuadre`, `concepto`) y dominio (`SENTIDOS_DE_MOVIMIENTO_DE_DINERO`, `ORIGEN_DEL_MOVIMIENTO_DE_DINERO`). Servidor: ningún caso de uso inserta `sentido: "ENTRADA"`; pantalla: ninguna.
 - **Evidencia:** 0091:27, 55, 251-253; movimiento-de-dinero.ts:21 y :~144; `grep '"ENTRADA"' src/modulos/caja` sin escrituras; 0091 cabecera: "Nadie la escribe todavía (PR-S2, PR-E1, PR-D1)". También lo consume sin escribirlo la devolución (`devuelve_a` apunta a una ENTRADA) y la anulación de cobro de acto (0091:~320-345).
 - **Riesgo:** código muerto con superficie de base grande (cuadre, bloqueo, anulación de cobros del acto): lo no ejercitado en producción es lo que más probablemente esconda bugs cuando se active. Sin ENTRADA no hay "devolución de un ingreso" real (`DEVOLUCION_DE_UN_COBRO` solo funciona hoy contra cobranzas de ticket, 0114).
@@ -268,6 +292,7 @@ Ninguno de severidad crítica en estos módulos. Orden por severidad y luego por
 - **Estado:** VERIFICADO leyendo.
 
 ### CC-1 | cuenta_corriente | Límite de crédito, ficha suspendida y rol cliente: solo en el servidor; la base no liga asiento y ficha
+
 - **Dónde:** servidor (`cargarVentaEnTx`: guard, ficha `FOR UPDATE`, `CUENTA_SUSPENDIDA`, `excesoDelLimite`, aprobación con permiso y motivo). Base: solo guarda `limite` y `estado`; ninguna FK/trigger exige que un asiento `CARGO_DE_VENTA_A_CUENTA` tenga ficha HABILITADA.
 - **Evidencia:** 0106:5 ("El límite acá solo se GUARDA"); cargar-venta.ts:99-120; `registrarAsientoEnTx` exportado por `saldos_de_partes/publico.ts` y usado también por `composicion/libro-de-proveedores.ts`, `registrar-pago-a-cuenta-en-el-libro.ts`; 0092:268-330 (el trigger del asiento mira solo `parte.estado`).
 - **Riesgo:** cualquier camino futuro que llame al libro con clase A_COBRAR (otro módulo, un script) puede endeudar a un cliente sin ficha, suspendido o por encima del límite, y a una parte sin rol CUSTOMER (el rol solo se mira al habilitar la ficha; si luego se desactiva el rol, el cargo sigue pasando). Dinero a crédito sin tope.
@@ -277,6 +302,7 @@ Ninguno de severidad crítica en estos módulos. Orden por severidad y luego por
 - **Estado:** VERIFICADO leyendo; ausencia de otro llamador por grep.
 
 ### CC-2 | cuenta_corriente / saldos | Cobros parciales, ajustes y saldo a favor del cliente no tienen camino de entrada
+
 - **Dónde:** base y dominio sí los soportan: `imputacion_de_saldo` y `saldo_de_asiento.importe_imputado <= tope` admiten imputación parcial; la clase `AJUSTE_DE_SALDO` (A_COBRAR y A_PAGAR, signo ±, exige detalle) está sembrada (0106:~148, 0092:~38). Servidor: `cobrarVentaEnTx` cobra "el cargo ENTERO: otro importe se rechaza" (`IMPORTE_INVALIDO`). Pantalla: el importe "se MUESTRA, pero NO viaja".
 - **Evidencia:** cargar-venta.ts:185 y :201; modelo-de-cobrar-a-cuenta.ts:21; clases.ts:75 y :97 (`AJUSTE_DE_SALDO`, sin ningún llamador: `grep AJUSTE_DE_SALDO src apps` solo devuelve clases.ts); `REINTEGRO_DE_PROVEEDOR` tampoco tiene llamador (clases.ts:46). Comentario de siembra: "CC-6 siembra crédito a favor y nota de crédito" (clases.ts:~106).
 - **Riesgo:** un cliente que paga a cuenta una parte o más de lo que debe no se puede registrar; el mostrador lo resuelve fuera del sistema y el saldo del libro queda desfasado de la realidad. Un error del libro (cargo mal hecho) no tiene cómo corregirse salvo anular el ticket.
@@ -286,6 +312,7 @@ Ninguno de severidad crítica en estos módulos. Orden por severidad y luego por
 - **Estado:** VERIFICADO leyendo (ausencia de llamador); intención SOSPECHA.
 
 ### CIE-2 | cierre / cuenta_corriente | La venta a crédito del día no aparece en la pantalla del cierre
+
 - **Dónde:** el servidor calcula el control `ventas.tickets_a_cuenta_corriente` (INFORMA); la pantalla lo oculta porque "no tienen texto aprobado".
 - **Evidencia:** ventas/aporte-al-cierre.ts:~96-101; modelo-del-cierre.ts:56-61 y :190 (`CONTROLES_QUE_NO_SE_MUESTRAN`).
 - **Riesgo:** al cerrar el día, quien cierra ve cobrado por medio y diferencias, pero no cuánto se vendió a cuenta corriente: una venta de $ 200.000 a crédito no figura ni como "por cobrar" (se excluye de `tickets_por_cobrar`, aporte-al-cierre.ts:~91) ni como crédito. El día "cierra" sin enterarse del crédito otorgado.
@@ -295,6 +322,7 @@ Ninguno de severidad crítica en estos módulos. Orden por severidad y luego por
 - **Estado:** VERIFICADO leyendo.
 
 ### CAJ-3 | caja | Salida de dinero por medio que no es efectivo: existe en servidor y base, no en pantalla; y la pantalla nunca manda cuenta de cobro
+
 - **Dónde:** servidor `registrarSalidaDeDineroPorOtroMedio` (acción `salidas_de_dinero.registrar`, 2ª puerta) y base (trigger diferido `egreso_con_acto`); pantalla: la página ofrece solo el efectivo de la sesión, y el pedido manda `cuentaDeCobroId: null` fijo.
 - **Evidencia:** declaraciones.ts:204; casos-de-uso.ts:63; funciones.json:185-191 (SOLO_SERVIDOR, `legada`, vence 2027-02-26); salida-de-dinero/page.tsx:32-34 (`medioTipo === "EFECTIVO" && cuentaDeCobroId === null`); modelo-de-salida-de-dinero.ts:107 (`cuentaDeCobroId: null`); 0091:255.
 - **Riesgo:** el dueño decidió "Q-D8 A: todas las categorías por cualquier medio" (registrar-salida-de-dinero.ts doc) pero hoy solo se puede por efectivo. Una transferencia a un proveedor sin factura (o un retiro del dueño por transferencia) no se puede registrar; se hace como efectivo falso y la conciliación por medio queda mal. Si la pantalla se amplía y sigue mandando `cuentaDeCobroId: null`, la salida cae en el balde (medio, sin cuenta) y las transferencias entrantes están en (medio, cuenta X): la conciliación muestra dos líneas que no se compensan.
@@ -304,6 +332,7 @@ Ninguno de severidad crítica en estos módulos. Orden por severidad y luego por
 - **Estado:** VERIFICADO leyendo.
 
 ### CIE-1 | cierre / caja | Cerrar la jornada con sesiones de caja sin cerrar o sin la foto de caja: la base no lo impide
+
 - **Dónde:** solo servidor: `impedimentosDeCaja` + control BLOQUEA al iniciar la auditoría y al cerrar; la foto de caja la congela el aporte de caja. La base valida la foto SI se inserta (`cierre_de_caja_verificar`) pero nada exige que exista, ni que las sesiones estén CERRADAS cuando la jornada pasa a CERRADA (J6: "la base no sabe nada de los módulos").
 - **Evidencia:** 0026:31-33 (J6) y 91-138 (el trigger de jornada no mira caja); 0027:1562 (solo AFTER INSERT de la cabecera); cierre/comun.ts:66-77 (`aportesDeLaEmpresa` filtra por módulos activos o en solo lectura: un módulo apagado o en desarrollo "no aporta ni impide"); controles-del-dia.ts (`impedimentosDeCaja`).
 - **Riesgo:** (1) si el módulo caja se apaga/queda en desarrollo con una sesión abierta, la jornada puede cerrarse sin foto y sin arqueo; la sesión abierta bloquea además al próximo día por `sesion_caja_vigente_uk` (0027:342). (2) SQL directo (soporte) puede cerrar una jornada sin aporte. Hoy nadie lo hace; es un hueco de la defensa final.
@@ -313,6 +342,7 @@ Ninguno de severidad crítica en estos módulos. Orden por severidad y luego por
 - **Estado:** VERIFICADO leyendo; el escenario "módulo apagado con sesión abierta" es SOSPECHA (no probé cómo se apaga un módulo con actividad).
 
 ### CC-3 | cuenta_corriente / saldos | Dos fechas de negocio distintas para la misma venta (jornada de la sucursal vs libro por empresa)
+
 - **Dónde:** el vencimiento se calcula con la fecha de negocio del TICKET (sucursal, hora de corte); `asiento_de_saldo.fecha_negocio` la fija la base con la zona de la empresa y corte 00:00; la antigüedad y el estado de cuenta usan la del asiento.
 - **Evidencia:** 0092:277 (`fecha_de_negocio(NEW.hecho_en, e.zona_horaria, TIME '00:00')`, y el comentario lo declara "aceptado por el orquestador el 20/11"); cargar-venta.ts:122 (plazo desde la fecha del ticket); ver-estado-de-cuenta.ts:262 (`antiguedadEnDias(c.fechaNegocio, hoy)`).
 - **Riesgo:** con hora de corte 04:00, una venta a las 01:30 es de la jornada D-1 (ticket, caja, cierre) y del día D en el estado de cuenta: el cliente ve su deuda un día "más nueva", la antigüedad se desfasa 1 día y un filtro por fechas en el estado de cuenta no coincide con el cierre del día. Cuantía baja, pero es un reclamo cantado.
@@ -322,6 +352,7 @@ Ninguno de severidad crítica en estos módulos. Orden por severidad y luego por
 - **Estado:** VERIFICADO leyendo; la magnitud depende de que existan sucursales con corte ≠ 00:00 (SOSPECHA).
 
 ### CAJ-2 | caja | Salida a un empleado ("adelanto de sueldo"): la persona no tiene camino de entrada
+
 - **Dónde:** base (`tercero_persona_id` FK a persona, CHECK `tercero_ck`), dominio y servidor (`terceroPersona`, `esMiembroActivo`) lo soportan. La frontera solo arma `{ nombre }`.
 - **Evidencia:** 0091:36 y ~75; registrar-salida-de-dinero.ts:197-199 y :262-268; entradas-de-sesion-de-caja.ts:260 (`tercero: v.quienRecibio === null ? null : { nombre: v.quienRecibio }`); forma de la pantalla `quienRecibio` texto (modelo-de-salida-de-dinero.ts:55-60).
 - **Riesgo:** un adelanto de sueldo queda a nombre escrito a mano ("juan", "Juan P."): ninguna liquidación ni informe por empleado puede agruparlo; el control `caja.salida_sin_identificar` lo da por identificado por tener un nombre.
@@ -331,6 +362,7 @@ Ninguno de severidad crítica en estos módulos. Orden por severidad y luego por
 - **Estado:** VERIFICADO leyendo.
 
 ### CAJ-5 | caja | Sucursal imputada de una salida: alcance y "activa" solo en servidor
+
 - **Dónde:** la base exige FK compuesta (existe en la empresa); el servidor exige alcance de quien carga y sucursal activa.
 - **Evidencia:** 0134:32-34; registrar-salida-de-dinero.ts:252-262.
 - **Riesgo:** SQL directo o un llamador futuro imputa gasto a una sucursal inactiva o fuera del alcance: reparto de gasto adulterado. Hoy no hay otro llamador.
@@ -338,47 +370,55 @@ Ninguno de severidad crítica en estos módulos. Orden por severidad y luego por
 - **Estado:** VERIFICADO leyendo.
 
 ### CAJ-6 | caja | La base no exige que cada sesión tenga FONDO_INICIAL
+
 - **Evidencia:** 0027:536 (solo UNIQUE parcial de "a lo sumo uno"); `abrirSesion` los escribe juntos (abrir-sesion.ts:~183-217, SOSPECHA de lectura parcial).
 - **Riesgo:** sesión sin fondo = esperado de efectivo sin el fondo: el arqueo cierra "bien" con diferencia equivocada (el esperado se recalcula, no hay nadie que mire el fondo). Solo por SQL directo o bug.
 - **Severidad:** baja. **Arreglo:** disparador diferido "sesión ⇒ un FONDO_INICIAL" o CHECK vía cierre. **Detección:** C.7.
 - **Estado:** VERIFICADO (la base no lo exige); que `abrirSesion` los escribe juntos viene de la lectura del encabezado de 0027 C1 y de la documentación (SOSPECHA).
 
 ### SAL-1 | saldos_de_partes | `registrarAsientoEnTx` devuelve éxito silencioso por origen aunque la huella no coincida
+
 - **Evidencia:** registrar-asiento.ts:34-46 (por clave se compara huella; por origen NO: `return ok({ ..., yaExistia: true })` aunque la parte, el importe o la clase del pedido sean otros).
 - **Riesgo:** un llamador que reintenta el mismo origen con otro importe (p. ej. un cargo recalculado) cree haber registrado el nuevo valor; el libro conserva el viejo y el saldo queda desfasado sin error. Hoy los dos llamadores usan claves y orígenes deterministas (el ticket no se corrige, no hay `corregir-ticket` en ventas).
 - **Severidad:** baja. **Arreglo:** comparar la huella (o parte/importe) contra la del existente y devolver `ORIGEN_YA_REGISTRADO` si difiere. **Detección:** prueba unitaria del puerto con mismo origen y otro importe.
 - **Estado:** VERIFICADO leyendo.
 
 ### SAL-2 | saldos_de_partes / cuenta_corriente | Las funciones `*EnTx` del libro y de la cuenta no autorizan: confían en que el llamador lo hizo
+
 - **Evidencia:** comun.ts:9 (solo `exigirActor`); `cobrarVentaEnTx`, `anularCargoDeVentaEnTx`, `anularCobranzaDeVentaEnTx` sin `exigirAccion` (cargar-venta.ts:161, 188, 226; solo `cargarVentaEnTx` y `aprobarExcesoEnTx` lo hacen, :99 y :73). La documentación lo declara ("ya autorizó con `tickets.cobrar`", :185).
 - **Riesgo:** una composición nueva que las llame sin guard escribe asientos sin permiso. Contrato implícito, sin chequeo.
 - **Severidad:** baja (por diseño). **Arreglo:** regla de arquitectura "todo `*EnTx` exportado por `publico.ts` de un módulo de dinero declara en su cabecera quién autoriza".
 - **Estado:** VERIFICADO leyendo; que haya un llamador sin guard es SOSPECHA (no recorrí `composicion/` y `ventas` entero).
 
 ### CC-4 | cuenta_corriente | "Hoy" fijo en Argentina frente a `empresa.zona_horaria` configurable
+
 - **Evidencia:** fecha-civil-hasta-hoy.ts:29 (`hoyEnArgentina`, regla permanente "UTC-3"); listar-clientes-con-cuenta.ts:70 y ver-estado-de-cuenta.ts:150 lo usan para "vencida"; el libro y la caja usan `empresa.zona_horaria` (0092:277; 0027:379-385), editable por plataforma (0001:634).
 - **Riesgo:** nulo mientras todas las empresas estén en Argentina (hoy cierto por regla del proyecto); si una empresa cambia de zona, "vencida" y la fecha del libro discrepan.
 - **Severidad:** baja. **Detección:** prueba que falle si `zona_horaria` ≠ Buenos Aires en el GRANT/trigger, o un solo origen de "hoy".
 - **Estado:** VERIFICADO leyendo.
 
 ### SAL-3 | saldos_de_partes | Menores
+
 - `vence_el` solo exige `isfinite` (0092:103): puede ser anterior a la fecha del asiento (nace "vencido"). Baja.
 - El comentario "Invariante (al confirmar): Σ por centro = `saldo_de_parte`" (0092:233) no corresponde a ningún trigger diferido propio (solo hay dos constraint triggers, 509 y 514, sobre la distribución de cada asiento): vale por construcción (Σ de cada asiento = importe), pero nada lo verifica ante un derivado corrompido. Baja; ver C.2.
 - La anonimización de una parte (estado ANONIMIZADA) bloquea TAMBIÉN los espejos y cobranzas nuevas (el chequeo precede a la rama ORIGINAL/ANULACION, 0092:283-296); `anonimizarParte` exige saldo 0 (0105:2), así que un cargo abierto neto 0 no la frena y un espejo posterior sería rechazado. Muy improbable. Baja, SOSPECHA de interacción no probada.
 - `asiento_de_saldo` no mira el rol de la parte (CUSTOMER/PROVEEDOR) (0092:268-330): ver CC-1.
 
 ### Reglas ya conocidas que verifiqué en mis módulos (no son hallazgos nuevos)
+
 - NOT VALID sin VALIDATE: `movimiento_de_dinero_rubro_obligatorio_ck` (0134:46-50). Es el único NOT VALID de las migraciones (`grep NOT VALID migraciones/*.sql` → solo 0134). Las filas viejas de GASTO_MENOR/OTRO quedan sin rubro (C.12 las cuenta).
 - Brecha de `anularPago` (compras): `anularEgresoEnTx` solo anula con sesión ABIERTA; con la caja cerrada "hay que corregirla en caja" (egreso-por-origen.ts:241-247).
 
----------------------------------------------------------------------------------------------------
+---
 
 ## B3. Stock, catálogo, producción, listas, comandas, salón
+
 ## (B) HALLAZGOS
 
 Severidad máxima encontrada: media. Ninguno mueve dinero, mezcla empresas ni falsea comprobantes.
 
 ### STK-CAL-1 | stock | Control de lote por pantalla fija el modo y apaga la calidad | media | VERIFICADO
+
 - Regla o capacidad: el dominio y la base soportan dos modos de control (`LOTE`, `LOTE_Y_VENCIMIENTO`), `con_calidad` y cuatro estados de calidad (`EN_CUARENTENA`, `EN_REVISION`, `LIBERADO`, `RECHAZADO`).
 - Dónde se hace cumplir hoy: base (CHECK `control_de_lote_modo_ck`, triggers `calidad_de_lote_*`) y servidor (`controlarLote` acepta los dos modos, exige la perilla `calidad_de_lote`; `decidirCambioDeCalidad`). La pantalla «Controlar por lote» no deja elegir.
 - Evidencia: src/composicion/lotes-escritura-web.ts:66-70 (`modo: "LOTE_Y_VENCIMIENTO", conCalidad: false` fijos); src/modulos/stock/casos-de-uso/lotes.ts:61-96; src/modulos/stock/dominio/calidad.ts:8; arquitectura/pantallas/funciones.json:1880-1885 (`stock.cambiarCalidadDeLote` SOLO_SERVIDOR, `legada`, vence 2027-02-26).
@@ -387,6 +427,7 @@ Severidad máxima encontrada: media. Ninguno mueve dinero, mezcla empresas ni fa
 - Detección mecánica: prueba que cruce los valores de `CALIDADES_DE_LOTE` y del modo con las constantes literales de `src/composicion/*-web.ts` (grep de `modo:`/`conCalidad:` con literal) y falle si un enumerado del dominio no tiene origen en un formulario; o extender `funciones-con-pantalla.test.ts` para que una función `SOLO_SERVIDOR` sin fecha de pantalla impida el modo asociado.
 
 ### COM-TKT-1 | comandas / ventas | Impresora de ticket y documento TICKET sin consumidor | media-baja | VERIFICADO
+
 - Regla o capacidad: se puede registrar una impresora con uso `TICKET` y papel 58 u 80; el dominio/base de comandas admite el documento `TICKET` (`trabajo_imp_tipo_ck`) y `anchoDe(..., "TICKET")`.
 - Dónde se hace cumplir hoy: el ticket del cliente que imprime «Imprimir ticket» (ventas) usa ancho 80 fijo: "ventas no conoce impresoras". La pantalla de comandas solo imprime COMANDA y ANULACION.
 - Evidencia: src/modulos/ventas/consultas/documento-del-ticket.ts:17-18,33 (`ANCHO_POR_DEFECTO: PapelEnMm = 80`); src/composicion/cobrar-web.ts:360 ("el ancho queda en el de la consulta, 80 mm"); apps/web/ui/plantillas/salon/ImpresionDelDocumento.cliente.tsx:23 (`tipo: "COMANDA" | "ANULACION"`); src/modulos/comandas/dominio/impresion.ts:16-19; apps/web/ui/plantillas/salon/modelo-de-impresoras.ts:24-25.
@@ -396,6 +437,7 @@ Severidad máxima encontrada: media. Ninguno mueve dinero, mezcla empresas ni fa
 - Nota de pantalla: `comandas.enviosDeCuenta` y `comandas.fichaDeEnvio` ya figuran como SOLO_SERVIDOR legados (funciones.json), no son nuevos.
 
 ### STK-COSTO-1 | stock | El costo promedio y su cantidad valorizada solo los garantiza el servidor | media | VERIFICADO
+
 - Regla: `costo_de_articulo` es el estado del promedio móvil por (depósito, artículo) y `costo_de_renglon` el costo congelado de cada renglón; el stock valorizado y el costo de receta/orden salen de ahí.
 - Dónde: servidor (`costearMovimiento`). La base solo exige FK al saldo, costo > 0 y cantidad_valorizada ≥ 0; el rol de la app puede hacer UPDATE (costo_unitario, cantidad_valorizada) sin ninguna relación con los renglones. No hay chequeo de que cada renglón tenga su fila de costo ni de que `cantidad_valorizada ≤ existencia`.
 - Evidencia: migraciones/0031_stock_costos.sql:55-66,87-100,134-136 (GRANT UPDATE por columna); src/modulos/stock/casos-de-uso/costos.ts:120-222; migraciones/0053:27-33.
@@ -404,6 +446,7 @@ Severidad máxima encontrada: media. Ninguno mueve dinero, mezcla empresas ni fa
 - Detección mecánica: las consultas C-3 a C-5 de abajo; ninguna está implementada como test según lo que leí (no verifiqué el contenido completo de `verificarSaldos`).
 
 ### SAL-ANCLA-1 | salon / ventas | La cuenta de una mesa está atada a la mesa solo por convención del servidor | media | VERIFICADO (lo estructural); race SOSPECHA
+
 - Regla: una cuenta con `ancla_tipo = 'salon.mesa'` apunta a una mesa existente, activa y de la misma sucursal; una mesa no se desactiva con cuenta abierta; `ocupacion_de_mesa.mesa_id` coincide con el ancla de la cuenta abierta.
 - Dónde: servidor (`mesaDelAlcance`, `cuentaAbiertaPorAncla`). La base tiene el ancla opaca (CHECK de forma y UNIQUE por ancla abierta, sin FK a mesa ni trigger) y solo valida sucursal en `ocupacion_de_mesa`.
 - Evidencia: migraciones/0028_ventas.sql:104-105,124,134; 0038_salon.sql:146-184 (el ancla se puede mover); src/modulos/salon/casos-de-uso/mesas.ts:234-250; src/modulos/salon/casos-de-uso/cuenta-de-mesa.ts:8; migraciones/0128:48-63 (el único trigger que cruza cuenta y mesa).
@@ -412,6 +455,7 @@ Severidad máxima encontrada: media. Ninguno mueve dinero, mezcla empresas ni fa
 - Detección mecánica: C-9 y C-10.
 
 ### STK-NEG-1 | stock | El control de existencia negativa no alcanza ajustes ni anulaciones | baja (decisión documentada) | VERIFICADO
+
 - Regla: nivel `stock.existencia_negativa` (PERMITIR, AVISAR, BLOQUEAR) por empresa/sucursal.
 - Dónde: base y servidor, ambos solo para SALIDA y TRANSFERENCIA. Un AJUSTE con RESTA, la ANULACION de una ENTRADA (que resta) y el movimiento de conteo pueden dejar el saldo en negativo sin bloqueo, sin confirmación y sin auditar la excepción.
 - Evidencia: migraciones/0030_stock.sql:701; src/modulos/stock/dominio/control.ts:48-50; src/modulos/stock/casos-de-uso/movimientos.ts:312-316 ("Un ajuste NUNCA se bloquea por existencia negativa"); anulaciones.ts:30.
@@ -420,6 +464,7 @@ Severidad máxima encontrada: media. Ninguno mueve dinero, mezcla empresas ni fa
 - Detección mecánica: C-1 (saldo negativo) + C-2 (renglón negativo de clase no controlada) y la alarma del cierre (`stock.existencias_negativas` en aporte-al-cierre.ts:38).
 
 ### STK-ARB-1 | stock | Profundidad de recetas: la base solo mide hacia abajo | baja | VERIFICADO
+
 - Regla: ≤5 niveles de receta dentro de receta, sin ciclos.
 - Dónde: el trigger diferido baja desde el producto guardado; el servidor mide hacia arriba (quién usa esta receta) y la base no. Un guardado que respeta "5 hacia abajo" puede dejar a un producto padre en 7 niveles.
 - Evidencia: migraciones/0032_lotes_y_recetas.sql:191-232 (`camino.nivel < 7`, `v_niveles > 5` solo sobre `v_producto`); migraciones/0116:141-170 (reescritura por ámbito); src/modulos/stock/casos-de-uso/arbol-de-recetas.ts:3-10.
@@ -428,6 +473,7 @@ Severidad máxima encontrada: media. Ninguno mueve dinero, mezcla empresas ni fa
 - Detección mecánica: C-6.
 
 ### PRO-COSTO-1 | produccion | La base de la orden acepta costo 0; el resto del costeo ya no | baja | VERIFICADO
+
 - Regla: costo nunca cero (dueño, 0053): "sin costo" es nulo.
 - Dónde: servidor (cierra `SIN_COSTO` si el unitario redondea a 0); base de producción conserva `orden_costo_ck CHECK (costo_unitario >= 0)` porque 0053 solo tocó `costo_de_articulo` y `costo_de_renglon`.
 - Evidencia: migraciones/0033_produccion.sql:83,117; migraciones/0053:27-33 (no nombra `orden_de_produccion`); cerrar-orden.ts:264-268.
@@ -436,6 +482,7 @@ Severidad máxima encontrada: media. Ninguno mueve dinero, mezcla empresas ni fa
 - Detección mecánica: C-7; o ampliar la prueba que compara los CHECK de costo.
 
 ### CAT-PUB-1 | catalogo | La RLS pública es más laxa que el lector de la carta | baja | VERIFICADO
+
 - Regla: un producto oculto (en la empresa o en esa sucursal) no sale en la carta pública.
 - Dónde: solo el lector (`ocultoPor` sobre `disponibilidad_de_producto`); la política `producto_publico_de_carta` exige activo, sección y clase VENDIBLE/REVENTA pero no mira la disponibilidad ni `falta_completar`.
 - Evidencia: migraciones/0044_lectura_publica_de_carta.sql:81-85; src/modulos/catalogo/persistencia/lector-publico-de-carta.ts:198-224,299.
@@ -444,6 +491,7 @@ Severidad máxima encontrada: media. Ninguno mueve dinero, mezcla empresas ni fa
 - Detección mecánica: prueba de integración que lea con el rol público un producto oculto y espere cero filas.
 
 ### Observaciones sin nivel de hallazgo
+
 - Aislamiento por sucursal: la RLS de todas las tablas de estos módulos es solo por empresa; la restricción por sucursal está en el servidor (alcance de la persona). Es el diseño general; lo muestreé en stock (12 consultas con `alcance`, escrituras con `exigirAlcanceDeSucursal`) y en catálogo (`exigirAlcanceTotal` para precio de empresa). No lo auditamos módulo por módulo en comandas/salón: ver (D).
 - Stock valorizado: la pantalla muestra un depósito por vez (`existenciasValorizadas`) y deja fuera de la suma lo que no tiene costo (nunca cero). No hay consolidado por sucursal o empresa; no es un hallazgo (se ve en src/composicion/valorizado-web.ts:19-23,91-96), solo lo anoto para barrido 3.
 - Deuda de pantalla ya declarada (no nueva): 28 funciones SOLO_SERVIDOR de estos módulos en funciones.json (stock.verificarSaldos, stock.existenciasNegativas, stock.libroDeArticulo, stock.retirarComposicion, stock.costoDeRenglon, catalogo.guardarGrupoDeOpciones, catalogo.preciosDelProducto, etc.), todas con `vence` entre 2027-01-29 y 2027-02-28.
@@ -452,8 +500,8 @@ Severidad máxima encontrada: media. Ninguno mueve dinero, mezcla empresas ni fa
 
 ---
 
-
 ## B4. Ventas, fiscal, clientes, portal
+
 # (B) HALLAZGOS
 
 Orden: por severidad. Los que están marcados «decisión del dueño» NO se recomiendan cambiar sin consultarle; se listan porque la cuenta no cierra por construcción.
@@ -461,6 +509,7 @@ Orden: por severidad. Los que están marcados «decisión del dueño» NO se rec
 ---
 
 ### VFCP-1 — Ambiente fuera de la identidad y de la vigencia del comprobante (HOMOLOGACION contamina PRODUCCION)
+
 - **Módulo:** fiscal + ventas.
 - **Regla o capacidad:** «a lo sumo un comprobante vigente por origen/emisor/clase» y «un ticket está facturado si su comprobante vigente vale».
 - **Dónde se hace cumplir hoy:** BASE con un índice que NO incluye `ambiente`; SERVIDOR con una lectura de vigencia que tampoco lo mira.
@@ -480,6 +529,7 @@ Orden: por severidad. Los que están marcados «decisión del dueño» NO se rec
 ---
 
 ### VFCP-2 — El puntero ticket→comprobante no se cruza en la base (total, sucursal, receptor) y un ticket facturado puede pasar a ANULADO por SQL
+
 - **Módulo:** ventas (+ fiscal).
 - **Regla:** el comprobante que figura en `documento_de_ticket` es el del ticket (mismo total, misma sucursal, mismo origen); un ticket con comprobante vigente no se anula (se acredita con NC primero).
 - **Dónde hoy:** SERVIDOR (`TOTAL_NO_COINCIDE`, `PUNTO_DE_VENTA_DE_OTRA_SUCURSAL`, `TICKET_CON_COMPROBANTE_VIGENTE`). BASE: solo FK compuesta al `comprobante` y que el ticket esté EMITIDO/COBRADO al insertar el puntero.
@@ -493,6 +543,7 @@ Orden: por severidad. Los que están marcados «decisión del dueño» NO se rec
 ---
 
 ### VFCP-3 — El cobro de caja que sostiene una cobranza no tiene ningún vínculo en la base
+
 - **Módulo:** ventas (+ caja).
 - **Regla:** Σ de los cobros de caja de una cobranza = total del ticket; cada cobro es de esa cobranza, de la sucursal del ticket y de una sesión abierta.
 - **Dónde hoy:** la base de ventas cuadra Σ `aplicacion_de_cobro.importe` = total del ejemplar (`0028:970-973`), pero `cobro_id`, `cuenta_de_cobro_id`, `caja_id` y `sesion_de_caja_id` son opacos, sin FK: «los valida el puerto en la transacción». El importe REAL del cobro vive en `movimiento_caja.importe` y no se compara con `aplicacion_de_cobro.importe` en ningún lado de la base.
@@ -506,6 +557,7 @@ Orden: por severidad. Los que están marcados «decisión del dueño» NO se rec
 ---
 
 ### VFCP-4 — Nota de débito: existe en dominio, base y servidor, pero ninguna pantalla la emite (y el registro dice que sí)
+
 - **Módulo:** fiscal.
 - **Regla/capacidad:** `NOTA_DEBITO_A/B/C` (clase permitida en base y dominio).
 - **Dónde hoy:** B + S la soportan. `funciones.json` marca `fiscal.emitirNotaDeDebito` como `CON_PANTALLA` en `/s/app/facturacion/comprobantes`.
@@ -519,6 +571,7 @@ Orden: por severidad. Los que están marcados «decisión del dueño» NO se rec
 ---
 
 ### VFCP-5 — Emisión manual: la base y el servidor admiten servicios, IVA discriminado y descuento; la pantalla fija PRODUCTOS / IVA incluido / sin descuento
+
 - **Módulo:** fiscal (y emisión desde ticket).
 - **Evidencia:** B: `0009:158-168` (`concepto` y fechas de servicio), `:170` (`modo_de_precio`), `0009:305` (`descuento`). S: `src/composicion/entradas-de-facturacion.ts:72,94,96` (acepta `concepto`, `servicio`, `modoDePrecio`). P: `apps/web/ui/plantillas/facturacion/pedido-de-emision.ts:31-33` (tipos literales), `:72-80`. Emisión desde ticket: `emitir-factura-de-origen.ts:40,107` (`concepto: "PRODUCTOS"`).
 - **Riesgo:** un negocio de servicios (el hotel, alquileres) no puede facturar servicios con período por la pantalla; si alguien llama a la API directo funciona (no hay hueco de seguridad, sí de capacidad). Tampoco se puede facturar una factura A con IVA discriminado en precio neto (algo habitual para clientes empresa).
@@ -530,6 +583,7 @@ Orden: por severidad. Los que están marcados «decisión del dueño» NO se rec
 ---
 
 ### VFCP-6 — La letra del comprobante no está atada en la base a la condición de IVA del emisor ni del receptor
+
 - **Módulo:** fiscal.
 - **Regla:** RI emite A/B según el receptor; monotributo y exento emiten C; A solo a receptores que la admiten.
 - **Dónde hoy:** SERVIDOR (`letraParaFactura`, `condicionAdmiteLetra`). BASE: solo `letra C ⇒ IVA incluido, iva=0` y que la foto de la condición del emisor coincida con los datos fiscales.
@@ -543,6 +597,7 @@ Orden: por severidad. Los que están marcados «decisión del dueño» NO se rec
 ---
 
 ### VFCP-7 — Base verifica sumas pero no la aritmética del IVA por alícuota
+
 - **Módulo:** fiscal.
 - **Evidencia:** `0009:318-330` (`comprobante_alicuota`: `total = neto + iva`, `iva <= total`, exento/no gravado sin IVA) y `:741-806` (suma de filas = columnas del comprobante). No hay `iva = redondeo(neto × tasa)`.
 - **Riesgo:** un neto/IVA repartido mal entre filas (que sigan sumando bien) llega a ARCA como AlicIva incorrecto, rechazo 10051/10048, o peor, se autoriza algo con IVA distinto del real. La regla sí está bien resuelta en el dominio (`calculo-de-renglones.ts`, con golden `calculo-de-renglones.golden.txt`).
@@ -554,6 +609,7 @@ Orden: por severidad. Los que están marcados «decisión del dueño» NO se rec
 ---
 
 ### VFCP-8 — Nota de crédito/débito sin tope contra el comprobante asociado (decisión del dueño D-11 / D-72)
+
 - **Módulo:** fiscal.
 - **Regla:** acumulado de NC ≤ total de la factura.
 - **Dónde hoy:** NADIE bloquea (decisión): servidor sin tope, la pantalla avisa sin bloquear; la etiqueta pasa a TOTAL.
@@ -567,6 +623,7 @@ Orden: por severidad. Los que están marcados «decisión del dueño» NO se rec
 ---
 
 ### VFCP-9 — Anular un ticket COBRADO deja el dinero en caja sin devolución exigida
+
 - **Módulo:** ventas.
 - **Regla:** anular una venta cobrada implica devolver o explicar el dinero.
 - **Dónde hoy:** la base permite COBRADO→ANULADO (`0028:650-653`); el servidor «NO escribe en caja: el cobro no se anula y lo cobrado queda como diferencia a explicar en el cierre del día» (`anular-ticket.ts:54-55`); la devolución con medio es otro caso de uso (DM-2, hoja de devolver en `tickets-del-dia`). El cierre informa `anulaciones`.
@@ -579,6 +636,7 @@ Orden: por severidad. Los que están marcados «decisión del dueño» NO se rec
 ---
 
 ### VFCP-10 — Aislamiento por sucursal solo en el servidor (RLS mira solo la empresa)
+
 - **Módulo:** ventas, fiscal (todos los de `empresa_id` + `sucursal_id`).
 - **Evidencia:** políticas de ventas: `0028:1099` y siguientes usan solo `empresa_id = app_empresa_id()`; alcance: `exigirAlcance` (`comun.ts:73`), `ErrorDeAlcance` en `entradas-de-emision.ts:70`.
 - **Riesgo:** un bug en un caso de uso que olvide `exigirAlcance` deja leer/escribir otra sucursal de la misma empresa (gerente de sucursal A viendo B). No cruza empresas. CLAUDE.md pide «sin sucursal elegida nunca se asume todas».
@@ -590,6 +648,7 @@ Orden: por severidad. Los que están marcados «decisión del dueño» NO se rec
 ---
 
 ### VFCP-11 — Jornada cerrada: solo servidor (diseño J6), con dos excepciones deliberadas
+
 - **Evidencia:** `0026:31` («la base NO sabe nada de los módulos que aportan controles»); servidor: `comun.ts:103-110`. Casos que NO miran la jornada: `anular-linea.ts:30-31`, `anular-cuenta.ts:19` (documentado: «es la salida de `cuentas_abiertas`»); `anular-ticket` mira la jornada «de hoy por reloj», no la del ticket (`anular-ticket.ts:49-52`).
 - **Riesgo:** un caso de uso nuevo que olvide `exigirJornadaAbierta` escribe en un día ya cerrado y congelado. Para anular un ticket de un día cerrado: se registra la jornada en que se hace, bien; pero la facturación posterior (`emitir-comprobante-de-ticket`) tampoco la mira (por diseño: «pendientes de facturar»).
 - **Severidad:** media-baja.
@@ -599,12 +658,13 @@ Orden: por severidad. Los que están marcados «decisión del dueño» NO se rec
 ---
 
 ### VFCP-12 — Enumerados que dominio/base permiten y nada escribe o ninguna pantalla ofrece
+
 - **Módulos:** ventas, fiscal, clientes.
 - **Lista:**
   1. `ticket_ejemplar.tipo = 'CORRECCION'` y `ticket_correccion.tipo = 'CORRECCION'` (`0028:258,341`): no existe caso de uso `corregir*` (los únicos ejemplares nuevos son ANULACION: `anular-ticket.ts`; `grep "\"CORRECCION\"" src/modulos/ventas` solo da tipos de lectura).
   2. Orígenes de comprobante `PROPINA_DE_TICKET`, `CORRECCION_DE_TICKET`, `SUSCRIPCION` (`0029:51-53`, `comprobante-emitido.ts:63-69`): ninguno se emite; solo `MANUAL`, `EJEMPLAR_DE_TICKET`, `REEMISION_DE_TICKET`.
   3. `tipo_de_vinculo = 'AGENTE_DE'` (`0034:70`): la composición solo crea `CONTACTO` (`directorio-web.ts:326`); `grep AGENTE_DE` solo da dominio/tests. Su razón de ser («persona que consume por cuenta de una empresa y cuya cuenta paga la empresa») no tiene consumidor.
-  3b. `parte.documento_tipo = 'ID_EXTRANJERO'` y empresa con ID_EXTRANJERO (`0034:84,134-135`): la pantalla no lo ofrece (`modelo-de-formulario-de-parte.ts:34-35`, «no tiene texto aprobado»); además `receptor-sugerido.ts` lo descarta como receptor. Un cliente extranjero sin CUIT no puede cargarse con su identificación.
+     3b. `parte.documento_tipo = 'ID_EXTRANJERO'` y empresa con ID_EXTRANJERO (`0034:84,134-135`): la pantalla no lo ofrece (`modelo-de-formulario-de-parte.ts:34-35`, «no tiene texto aprobado»); además `receptor-sugerido.ts` lo descarta como receptor. Un cliente extranjero sin CUIT no puede cargarse con su identificación.
   4. `cobranza_de_ticket.destino` y `cuenta_consumo.momento_de_stock` tienen un solo valor permitido (`0028:111,307`): reservados.
 - **Riesgo:** bajo: son capacidades reservadas. El riesgo real es el registro que las da por hechas (ver VFCP-4) y código muerto que cuesta mantener.
 - **Severidad:** baja.
@@ -614,6 +674,7 @@ Orden: por severidad. Los que están marcados «decisión del dueño» NO se rec
 ---
 
 ### VFCP-13 — Anonimizar una parte: sin pantalla, y la protección contra deuda es solo del servidor
+
 - **Módulo:** clientes.
 - **Regla:** derecho de supresión; no se anonimiza con saldo ≠ 0.
 - **Dónde hoy:** B garantiza el estado final (sin datos personales, sin roles/vínculos/cargo activos: `0034:148-152,248-253`, `0105:18-31`). El impedimento «saldo» lo da una interfaz `ImpedimentosDeAnonimizacion` que la composición arma (`puertos-de-anonimizacion.ts:16`; hoy solo el libro de saldos). `CopiasDePartes` «hoy ninguno» (`:25`). `funciones.json:503` la declara `SOLO_SERVIDOR`.
@@ -626,6 +687,7 @@ Orden: por severidad. Los que están marcados «decisión del dueño» NO se rec
 ---
 
 ### VFCP-14 — Límite del documento del receptor: la base es más laxa que el dominio
+
 - **Evidencia:** base: `receptor_documento_numero ~ '^[0-9]{1,11}$'` (`0009:221`, `0024:44`) y pasaporte `^[A-Z0-9]{6,9}$` con una cifra 1-9 (`0024:46-47`); dominio: DNI `^[1-9][0-9]{5,8}$` (`documento.ts:49-52`), pasaporte solo-dígitos «1 a 11 por compatibilidad» (comentario de `0024`, decidido).
 - **Riesgo:** nulo hoy (el dominio filtra primero y es una decisión escrita). Es el caso «límite duplicado en dos capas que no coinciden» pedido en el brief.
 - **Severidad:** baja.
@@ -635,6 +697,7 @@ Orden: por severidad. Los que están marcados «decisión del dueño» NO se rec
 ---
 
 ### VFCP-15 — El comprobante puede apuntar a datos fiscales confirmados pero no vigentes
+
 - **Evidencia:** `0009:582` (`v_df.estado <> 'CONFIRMADA'` más coincidencia de la foto); `datos_fiscales` guarda versiones con `vigente_desde` (`0006:182-232`); el trigger no pide que sea la última confirmada ni que `vigente_desde <= now()`.
 - **Riesgo:** emitir con la razón social o la condición de IVA de una versión anterior si el servidor elige mal; ARCA valida contra su padrón, así que el impacto es de coherencia, no de rechazo.
 - **Severidad:** baja.
@@ -643,6 +706,7 @@ Orden: por severidad. Los que están marcados «decisión del dueño» NO se rec
 ---
 
 ### VFCP-16 — Portal: orden de tarjetas no único y zonas que pueden solaparse
+
 - **Evidencia:** `0078:65` (solo `orden >= 0`), `0078:102` (una zona por sucursal), dominio `portal.ts:176`. Nada impide dos tarjetas con el mismo `orden` ni zonas superpuestas.
 - **Riesgo:** cosmético (orden indefinido en la vidriera, áreas de clic tapadas). No mueve dinero ni cruza empresas.
 - **Severidad:** baja.
@@ -651,6 +715,7 @@ Orden: por severidad. Los que están marcados «decisión del dueño» NO se rec
 ---
 
 ### VFCP-17 — Tributos (percepciones/impuestos) no existen en la factura emitida
+
 - **Evidencia:** `importes-para-arca.ts:16,30,45,60` («Sin tributos en la primera entrega, `ImpTrib` es cero»); `comprobante` no tiene columnas de tributos (`0009:175-186`).
 - **Riesgo:** un emisor que es agente de percepción de IIBB (o debe discriminar otros impuestos) no puede facturar correctamente: es el espejo de PERCEP-1 (allá la carga de compras no clasificaba; acá la emisión no los soporta). El Libro IVA Ventas tampoco tendría la columna de percepciones.
 - **Severidad:** media (alcance fiscal; hoy aceptado como primera entrega).
@@ -659,6 +724,7 @@ Orden: por severidad. Los que están marcados «decisión del dueño» NO se rec
 ---
 
 ### VFCP-18 — Consumidor final: sin umbral de identificación
+
 - **Evidencia:** `receptor.ts:43-48` (SIN_IDENTIFICAR permitido siempre); ninguna constante de monto en `src/modulos/fiscal`.
 - **Riesgo:** ARCA exige identificar al consumidor final sobre un monto; el servidor no lo previene, lo rechaza ARCA después (RECHAZADO tras reservar número).
 - **Severidad:** baja. **Estado:** SOSPECHA (no verifiqué el valor vigente de la norma ni si WSFE lo rechaza o lo observa; ver D.1).
@@ -666,6 +732,7 @@ Orden: por severidad. Los que están marcados «decisión del dueño» NO se rec
 ---
 
 ### VFCP-19 — Acoples entre módulos que viven solo en la transacción del servidor
+
 - **Ventas↔cuenta corriente:** `ticket.cargado_a_parte_id` solo tiene FK a `parte` (`0107`); que haya cargo en el libro y que la parte sea cliente con cuenta habilitada lo hace `cerrarCuentaEnTx`/`venderACuenta` (`vender-a-cuenta.ts:121-135`, `anular-ticket.ts:171-187`).
 - **Ventas↔stock:** una salida por ejemplar original (UNIQUE en stock, `0030:246-247`), pero que exista cuando el ticket tiene líneas con `controla_stock` lo hace el servidor (`anular-ticket.ts:186-196`). Con el puerto de stock sin cablear, «ninguna línea controla stock» (`comun.ts:123`): si se despliega sin cablear, se vende sin descontar y nada lo marca.
 - **Severidad:** media. **Detección:** C-10, C-12 (consultas de control periódicas); regla de composición que falle el arranque si falta un puerto obligatorio (ya es fail-closed para `cuentaCorriente`; no para `stock`).
@@ -674,6 +741,7 @@ Orden: por severidad. Los que están marcados «decisión del dueño» NO se rec
 ---
 
 ### Lo que revisé y está BIEN (para no repetir trabajo)
+
 - No hay `NOT VALID` ni `VALIDATE` pendientes en mis tablas (`grep -n "NOT VALID" migraciones/*.sql` solo da 0134).
 - Dinero: sin `number` para importes en ventas/fiscal/clientes/portal (los `Number(...)` son contadores y números de ticket/serie).
 - Nada se borra: `sin_borrado`/`solo_insercion` en toda tabla transaccional de ventas, fiscal y portal (`0028:978-1000`, `0078:166-177`).
@@ -683,10 +751,10 @@ Orden: por severidad. Los que están marcados «decisión del dueño» NO se rec
 - Parte: unicidad por documento, anonimización sin residuos, rol/vínculo por catálogo (`0034`).
 - Portal: lectura pública acotada por columna y por política; sin recorrer códigos (`0078:250-288`).
 
----------------------------------------------------------------------------------------------------
-
+---
 
 ## B5. Identidad, empresas, planes, plataforma
+
 ## (B) HALLAZGOS
 
 ### H1. Un administrador de plataforma puede terminar con membresía en una empresa de un cliente
@@ -710,7 +778,7 @@ Orden: por severidad. Los que están marcados «decisión del dueño» NO se rec
   - `listarSucursales`/`fichaDeSucursal` (`sucursales.ver`): todas las sucursales.
   - `asignarSucursales` (`usuarios.asignar_sucursales`): asigna cualquier sucursal a cualquiera, incluso a sí mismo.
   - `invitarUsuario` (`usuarios.invitar`): invita con rol ADMINISTRADOR (alcance TODAS, plantilla con costos, anulaciones de otros, etc.) y con cualquier sucursal. Solo GERENTE es "no invitable".
-  Ninguna de estas acciones tiene piso `SOLO_GERENTE` (lista de pisos: 0094:`piso_de_plataforma`). Un gerente puede armar un rol propio "Encargado de personal" con `usuarios.invitar` y esa persona se invita un ADMINISTRADOR.
+    Ninguna de estas acciones tiene piso `SOLO_GERENTE` (lista de pisos: 0094:`piso_de_plataforma`). Un gerente puede armar un rol propio "Encargado de personal" con `usuarios.invitar` y esa persona se invita un ADMINISTRADOR.
 - Evidencia: src/adaptadores/postgres/autorizacion.ts:296 (alcance), src/modulos/empresas/casos-de-uso/editar-sucursal.ts:110-117 (solo guard y `opera`, ni una referencia a alcance), src/modulos/identidad/casos-de-uso/asignar-sucursales.ts (sin alcance), src/modulos/identidad/dominio/invitacion.ts:48-49 (solo excluye GERENTE), src/capacidades/permisos/permisos-de-administracion.ts:5-19 (acciones y roles por defecto), grep `sucursalesDelActor|exigirSucursal|alcance` en src/modulos/identidad y src/modulos/empresas: ninguno salvo `sucursales-elegibles.ts` y `personas-para-mostrar.ts` (comentario).
 - Riesgo: una persona limitada a la sucursal A cambia el nombre o la hora de corte de la B (la hora de corte rige la fecha de negocio de caja/ventas/stock de las sesiones futuras: sesgo de cierres), o se da a sí misma más sucursales, o se crea un ADMINISTRADOR con acceso total. Hoy el gerente puede evitarlo no delegando esas acciones, pero la UI de roles las ofrece sin aviso (la lista sale de `accionesParaElegir`).
 - Severidad: alta (permisos y aislamiento por sucursal). Matiz: requiere que el gerente delegue esas acciones en un rol propio; con los 3 roles base no hay brecha.
@@ -746,7 +814,7 @@ Orden: por severidad. Los que están marcados «decisión del dueño» NO se rec
 
 - Módulo: empresas / tenants / plataforma.
 - Capacidad: `empresa.estado` admite SUSPENDED y DELETING; `tenant.estado` admite SUSPENDED con motivo; `persona.activo_global` apaga a una persona en todos los tenants; `empresa_operable` y los guards ya las respetan.
-- Dónde se hace cumplir hoy: los casos de uso existen, pero `suspenderEmpresa`, `reactivarEmpresa`, `suspenderTenant`, `reactivarTenant` y `reactivarPersona` son SOLO_SERVIDOR legada sin pantalla ni script; `suspenderPersona` figura CON_PANTALLA pero ver H6. Ningún caso de uso produce el estado DELETING ni CANCELLED desde ACTIVE (CANCELLED solo desde PROVISIONING, por `cancelarAlta`). 
+- Dónde se hace cumplir hoy: los casos de uso existen, pero `suspenderEmpresa`, `reactivarEmpresa`, `suspenderTenant`, `reactivarTenant` y `reactivarPersona` son SOLO_SERVIDOR legada sin pantalla ni script; `suspenderPersona` figura CON_PANTALLA pero ver H6. Ningún caso de uso produce el estado DELETING ni CANCELLED desde ACTIVE (CANCELLED solo desde PROVISIONING, por `cancelarAlta`).
 - Evidencia: arquitectura/pantallas/funciones.json:1672 (reactivarPersona), :1706 (suspenderEmpresa), :1717 (suspenderTenant), :1713 (suspenderPersona); src/modulos/empresas/dominio/empresa.ts:38-39; src/contexto/estados.ts; `grep -rn "DELETING" src` solo lecturas y mapeos.
 - Riesgo de negocio: no hay palanca para cortar a un cliente que no paga o se da de baja (se enteran por SQL del dueño). Si se suspendiera una persona por error, no hay forma de reactivarla desde la consola (asimetría suspender/reactivar).
 - Severidad: media (operación comercial); sube a alta si algún proceso manual ya depende de esto.
@@ -799,14 +867,14 @@ Orden: por severidad. Los que están marcados «decisión del dueño» NO se rec
 
 ---
 
-
 ## B6. Base (transversal)
+
 ## (1) Inventario de restricciones NOT VALID y VALIDATE
 
 Resultado: hay UNA sola restricción NOT VALID en las 113 migraciones, y ninguna migración hace VALIDATE.
 
-| Restricción | Tabla | Archivo:línea | Se valida después |
-|---|---|---|---|
+| Restricción                                                                                                                                 | Tabla                  | Archivo:línea                                                                                       | Se valida después                                                     |
+| ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
 | `movimiento_de_dinero_rubro_obligatorio_ck` (CHECK: `categoria IS NULL OR categoria NOT IN ('GASTO_MENOR','OTRO') OR rubro_id IS NOT NULL`) | `movimiento_de_dinero` | migraciones/0134_salida_de_dinero_con_rubro_y_sucursal.sql:48-50 (comentario de diseño en :8 y :46) | No. `grep -i 'validate constraint' migraciones/*.sql` da 0 resultados |
 
 Grep completo (`grep -niE 'not valid|validate constraint' migraciones/*.sql`): 3 líneas, las tres de 0134 (:8, :46, :50). El brief decía "NOT VALID sin VALIDATE (rubro_obligatorio_ck de 0134 y otras)": en las migraciones NO hay "otras". Lo confirmé también en la base aplicada (consulta abajo): una sola fila.
@@ -833,25 +901,25 @@ Efecto real de una NOT VALID: rige para INSERT y UPDATE de filas nuevas; no mira
 
 Esquema aplicado: 202 tablas en `public`.
 
-| Chequeo | Resultado |
-|---|---|
-| Tablas sin RLS | solo `migracion` (la tabla de control del ejecutor; el rol app solo tiene `SELECT(nombre)`, migraciones/0013:52-53) |
-| Tablas con RLS pero sin FORCE | solo `contexto_clave` (migraciones/0001_base.sql:144-150: `ENABLE` sin `FORCE`; tabla de claves internas, la lee solo la función `contexto_firmado` que es SECURITY DEFINER del dueño). Es deliberado y sin riesgo de aislamiento, pero rompe la regla "todas FORCE" |
-| Tablas con `empresa_id` sin FK a `empresa` | 0 |
-| Tablas con `empresa_id` sin ninguna policy | 0 |
-| Policies del rol `pedernal_app` sobre tablas con `empresa_id` cuya expresión no usa `app_empresa_id()` | solo las de flujo de invitación (`asignacion_sucursal_invitado_*`, `auditoria_empresa_invitado_alta`, `invitacion_empresa_invitado_leer`, `invitacion_sucursal_invitado_leer`, `membresia_*`), todas atadas al token de invitación vía `invitacion_aceptada_en(...)`. Sin `USING (true)` para el rol app salvo tablas de catálogo (`clase_de_asiento`, `motivo_de_diferencia`, `motivo_de_movimiento`: globales por diseño) |
-| `empresa_id` nullable | 4 tablas: `trabajo`, `referencia_de_error`, `auditoria_acceso_grupo`, `ajuste_de_perilla` (los 4 con FK a `empresa`; son registros de plataforma/grupo, no datos de negocio). `trabajo` evita duplicados con `UNIQUE NULLS NOT DISTINCT (empresa_id, clave_idempotencia)` |
-| FK que cruzan empresa (hijo y padre con `empresa_id`, FK sin `empresa_id` en la clave) | 0. Todas las FK entre tablas de empresa son compuestas con `empresa_id`: un id de otra empresa no entra |
-| Tablas SIN columna `empresa_id` | 34 de 202 (168 la tienen) (tenant/plataforma/catálogos globales: `tenant`, `persona`, `plan`, `marca`, `dominio`, `invitacion`, etc.), todas con RLS |
-| Columnas `numeric` sin escala / `float` / `real` / `double` | 0. Distribución de escala en `numeric`: 1→1, 2→74, 4→63, 6→19 |
-| Columnas de dinero con tipo no `numeric` | ninguna (los `integer` son contadores) |
-| Todas las tablas con `moneda` | `CHECK (moneda = 'ARS')` en las 25 que la llevan; las tablas hijas (líneas, tributos, alícuotas, medios de pago) no tienen moneda y la heredan de la cabecera: no se puede mezclar moneda por línea |
-| Columnas `numeric` sin ningún CHECK que las mencione | 16 (lista abajo): ninguna es un importe de hecho; son diferencias firmadas legítimas (`arqueo_caja.diferencia/esperado`, `conciliacion_*.diferencia/registrado/correcciones`, `saldo_de_parte.saldo`, `saldo_de_parte_por_centro_de_costo.saldo`) y tolerancias de conciliación (`diferencia_de_compra.tolerancia_de_*`, `cantidad_de_diferencia`, `importe_de_diferencia`, `tolerancia_aplicada_de_conciliacion.*`) sin tope ni signo (H-BASE-05) |
-| UPDATE/DELETE/TRUNCATE al rol `pedernal_app` | 0 `DELETE`, 0 `TRUNCATE`, 0 `UPDATE` a nivel tabla. Solo `UPDATE` por columna (`column_privileges`: 89 tablas). El único `DELETE` de toda la base es `limite_de_captacion` para `pedernal_captacion` (contador de rate-limit, migraciones/0008_captacion.sql:470) |
-| INSERT solo por columna | también por columna: el rol app no tiene `INSERT` a nivel tabla en ninguna |
-| SECURITY DEFINER | una sola función: `contexto_firmado`, sin `EXECUTE` para PUBLIC |
-| Funciones sin `search_path` fijado | 0 fuera de las de la extensión pgcrypto (303 funciones propias, todas lo fijan) |
-| Tablas de hecho y su patrón de corrección | 77 tablas con `*_solo_insercion` o `*_sin_borrado`; ver (2.2) |
+| Chequeo                                                                                                | Resultado                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tablas sin RLS                                                                                         | solo `migracion` (la tabla de control del ejecutor; el rol app solo tiene `SELECT(nombre)`, migraciones/0013:52-53)                                                                                                                                                                                                                                                                                                                                |
+| Tablas con RLS pero sin FORCE                                                                          | solo `contexto_clave` (migraciones/0001_base.sql:144-150: `ENABLE` sin `FORCE`; tabla de claves internas, la lee solo la función `contexto_firmado` que es SECURITY DEFINER del dueño). Es deliberado y sin riesgo de aislamiento, pero rompe la regla "todas FORCE"                                                                                                                                                                               |
+| Tablas con `empresa_id` sin FK a `empresa`                                                             | 0                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| Tablas con `empresa_id` sin ninguna policy                                                             | 0                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| Policies del rol `pedernal_app` sobre tablas con `empresa_id` cuya expresión no usa `app_empresa_id()` | solo las de flujo de invitación (`asignacion_sucursal_invitado_*`, `auditoria_empresa_invitado_alta`, `invitacion_empresa_invitado_leer`, `invitacion_sucursal_invitado_leer`, `membresia_*`), todas atadas al token de invitación vía `invitacion_aceptada_en(...)`. Sin `USING (true)` para el rol app salvo tablas de catálogo (`clase_de_asiento`, `motivo_de_diferencia`, `motivo_de_movimiento`: globales por diseño)                        |
+| `empresa_id` nullable                                                                                  | 4 tablas: `trabajo`, `referencia_de_error`, `auditoria_acceso_grupo`, `ajuste_de_perilla` (los 4 con FK a `empresa`; son registros de plataforma/grupo, no datos de negocio). `trabajo` evita duplicados con `UNIQUE NULLS NOT DISTINCT (empresa_id, clave_idempotencia)`                                                                                                                                                                          |
+| FK que cruzan empresa (hijo y padre con `empresa_id`, FK sin `empresa_id` en la clave)                 | 0. Todas las FK entre tablas de empresa son compuestas con `empresa_id`: un id de otra empresa no entra                                                                                                                                                                                                                                                                                                                                            |
+| Tablas SIN columna `empresa_id`                                                                        | 34 de 202 (168 la tienen) (tenant/plataforma/catálogos globales: `tenant`, `persona`, `plan`, `marca`, `dominio`, `invitacion`, etc.), todas con RLS                                                                                                                                                                                                                                                                                               |
+| Columnas `numeric` sin escala / `float` / `real` / `double`                                            | 0. Distribución de escala en `numeric`: 1→1, 2→74, 4→63, 6→19                                                                                                                                                                                                                                                                                                                                                                                      |
+| Columnas de dinero con tipo no `numeric`                                                               | ninguna (los `integer` son contadores)                                                                                                                                                                                                                                                                                                                                                                                                             |
+| Todas las tablas con `moneda`                                                                          | `CHECK (moneda = 'ARS')` en las 25 que la llevan; las tablas hijas (líneas, tributos, alícuotas, medios de pago) no tienen moneda y la heredan de la cabecera: no se puede mezclar moneda por línea                                                                                                                                                                                                                                                |
+| Columnas `numeric` sin ningún CHECK que las mencione                                                   | 16 (lista abajo): ninguna es un importe de hecho; son diferencias firmadas legítimas (`arqueo_caja.diferencia/esperado`, `conciliacion_*.diferencia/registrado/correcciones`, `saldo_de_parte.saldo`, `saldo_de_parte_por_centro_de_costo.saldo`) y tolerancias de conciliación (`diferencia_de_compra.tolerancia_de_*`, `cantidad_de_diferencia`, `importe_de_diferencia`, `tolerancia_aplicada_de_conciliacion.*`) sin tope ni signo (H-BASE-05) |
+| UPDATE/DELETE/TRUNCATE al rol `pedernal_app`                                                           | 0 `DELETE`, 0 `TRUNCATE`, 0 `UPDATE` a nivel tabla. Solo `UPDATE` por columna (`column_privileges`: 89 tablas). El único `DELETE` de toda la base es `limite_de_captacion` para `pedernal_captacion` (contador de rate-limit, migraciones/0008_captacion.sql:470)                                                                                                                                                                                  |
+| INSERT solo por columna                                                                                | también por columna: el rol app no tiene `INSERT` a nivel tabla en ninguna                                                                                                                                                                                                                                                                                                                                                                         |
+| SECURITY DEFINER                                                                                       | una sola función: `contexto_firmado`, sin `EXECUTE` para PUBLIC                                                                                                                                                                                                                                                                                                                                                                                    |
+| Funciones sin `search_path` fijado                                                                     | 0 fuera de las de la extensión pgcrypto (303 funciones propias, todas lo fijan)                                                                                                                                                                                                                                                                                                                                                                    |
+| Tablas de hecho y su patrón de corrección                                                              | 77 tablas con `*_solo_insercion` o `*_sin_borrado`; ver (2.2)                                                                                                                                                                                                                                                                                                                                                                                      |
 
 ### 2.1 Idempotencia (UNIQUE)
 
@@ -873,19 +941,19 @@ Pares exactos que me interesaban, VERIFICADOS iguales: `tributo_tipo_ck` (7 valo
 
 Divergencias detectadas (11). Las 11 son subconjunto/superconjunto deliberado o falso par (mi comparador toma el array más parecido), no un desacuerdo real salvo donde digo lo contrario:
 
-| Base | Dominio más parecido | Diferencia | Veredicto |
-|---|---|---|---|
-| `plan.estado` | `ESTADOS_DE_DOMINIO` (marcas) | dominio tiene `PENDIENTE_VERIFICACION`, `VERIFICADO` | falso par (otro enum) |
-| `comprobante.receptor_documento_tipo` | `TIPOS_DE_DOCUMENTO_DE_IDENTIDAD` | base agrega `SIN_IDENTIFICAR` | deliberado (consumidor final) |
-| `datos_fiscales.iibb_condicion` | `CONDICIONES_DE_IIBB` | base agrega `NO_CONTRIBUYENTE` (0021) | deliberado |
-| `linea_cuenta.origen_del_precio` | `ALCANCES_DE_PRECIO` | base agrega `ABIERTO` | deliberado (precio abierto) |
-| `ficha_de_compra_del_proveedor.letra_esperada` | `VARIANTES_DE_PORTAL` | falso par; base: A/B/C | sin hallazgo |
-| `diferencia_de_compra.estado` | `ESTADOS_DE_CUENTA` | falso par | sin hallazgo |
-| `diferencia_de_compra.resolucion` | `RESOLUCIONES_MANUALES` (compras/dominio/diferencias.ts:236) | base agrega `DENTRO_DE_TOLERANCIA` (resolución automática, no manual) | deliberado |
-| `carta_publica.modelo` | `MODELOS_ELEGIBLES_EN_LA_PANTALLA` | base agrega `CUADRICULA` | el dominio ofrece un subconjunto en la pantalla; la base admite uno que la pantalla no elige (capacidad sin camino de entrada: ver H-BASE-06) |
-| `membresia.rol` | `ROLES_DE_EMPRESA` | base agrega `PROPIO` (roles propios, 0097) | deliberado |
-| `pago_de_comprobante.medio` | `TIPOS_DE_MEDIO` (caja/estados.ts:22) | base agrega `COMPUESTO` (0103: pago compuesto) | deliberado; ver nota |
-| `comprobante_de_proveedor.nivel` | `NIVELES_DE_COMPRA` | base agrega `GASTO` (0129) | deliberado |
+| Base                                           | Dominio más parecido                                         | Diferencia                                                            | Veredicto                                                                                                                                     |
+| ---------------------------------------------- | ------------------------------------------------------------ | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `plan.estado`                                  | `ESTADOS_DE_DOMINIO` (marcas)                                | dominio tiene `PENDIENTE_VERIFICACION`, `VERIFICADO`                  | falso par (otro enum)                                                                                                                         |
+| `comprobante.receptor_documento_tipo`          | `TIPOS_DE_DOCUMENTO_DE_IDENTIDAD`                            | base agrega `SIN_IDENTIFICAR`                                         | deliberado (consumidor final)                                                                                                                 |
+| `datos_fiscales.iibb_condicion`                | `CONDICIONES_DE_IIBB`                                        | base agrega `NO_CONTRIBUYENTE` (0021)                                 | deliberado                                                                                                                                    |
+| `linea_cuenta.origen_del_precio`               | `ALCANCES_DE_PRECIO`                                         | base agrega `ABIERTO`                                                 | deliberado (precio abierto)                                                                                                                   |
+| `ficha_de_compra_del_proveedor.letra_esperada` | `VARIANTES_DE_PORTAL`                                        | falso par; base: A/B/C                                                | sin hallazgo                                                                                                                                  |
+| `diferencia_de_compra.estado`                  | `ESTADOS_DE_CUENTA`                                          | falso par                                                             | sin hallazgo                                                                                                                                  |
+| `diferencia_de_compra.resolucion`              | `RESOLUCIONES_MANUALES` (compras/dominio/diferencias.ts:236) | base agrega `DENTRO_DE_TOLERANCIA` (resolución automática, no manual) | deliberado                                                                                                                                    |
+| `carta_publica.modelo`                         | `MODELOS_ELEGIBLES_EN_LA_PANTALLA`                           | base agrega `CUADRICULA`                                              | el dominio ofrece un subconjunto en la pantalla; la base admite uno que la pantalla no elige (capacidad sin camino de entrada: ver H-BASE-06) |
+| `membresia.rol`                                | `ROLES_DE_EMPRESA`                                           | base agrega `PROPIO` (roles propios, 0097)                            | deliberado                                                                                                                                    |
+| `pago_de_comprobante.medio`                    | `TIPOS_DE_MEDIO` (caja/estados.ts:22)                        | base agrega `COMPUESTO` (0103: pago compuesto)                        | deliberado; ver nota                                                                                                                          |
+| `comprobante_de_proveedor.nivel`               | `NIVELES_DE_COMPRA`                                          | base agrega `GASTO` (0129)                                            | deliberado                                                                                                                                    |
 
 Nota `pago_medio_ck`: 0103:46 hace `DROP CONSTRAINT pago_medio_ck` y se vuelve a crear con `COMPUESTO`; el desglose real vive en `medio_de_un_pago` (CHECK sin `COMPUESTO`, 0103:35) y `medio_de_pago_a_proveedor`. Que `COMPUESTO` exista en un solo nivel (cabecera) y no en las líneas es consistente.
 
@@ -898,6 +966,7 @@ Columnas de la base que ningún código no-test menciona: solo 16, todas de `sol
 ## (B) Hallazgos
 
 ### H-BASE-01 | Base | NOT VALID sin vencimiento ni registro de deuda
+
 - Regla: "rubro obligatorio para las dos categorías de gasto" solo para filas nuevas.
 - Dónde se hace cumplir hoy: base (CHECK NOT VALID, filas nuevas), servidor y pantalla. Las filas viejas, no.
 - Evidencia: migraciones/0134_salida_de_dinero_con_rubro_y_sucursal.sql:46-50; prueba que la congela: test/integracion/caja-salida-con-rubro-migracion.test.ts:155-179; ausencia en `arquitectura/deuda/registro.json` y `relajaciones-de-pruebas.json`.
@@ -908,6 +977,7 @@ Columnas de la base que ningún código no-test menciona: solo 16, todas de `sol
 - Estado: VERIFICADO leyendo.
 
 ### H-BASE-02 | Compras | La base no ata la cabecera del comprobante a su detalle
+
 - Regla: `tributos_total = sum(tributo_de_comprobante.importe)`, `neto_gravado` e `iva` = suma de `importe_por_alicuota` (Libro IVA Compras).
 - Dónde se hace cumplir hoy: SERVIDOR únicamente (`compras/dominio/comprobante.ts:322-382` calcula todo una vez y lo persiste). La base solo verifica `cp_total_ck` (cabecera = suma de sus propias columnas, migraciones/0037:309), y que el hijo entre en la transacción de su cabecera (`compras_hija_en_la_transaccion_de_su_cabecera`, 0037:526-539) sin mirar importes. Ningún trigger ni función de la base nombra `tributo_de_comprobante` ni `importe_por_alicuota`.
 - Evidencia: migraciones/0037_compras.sql:309, :526-539, :615-618, :636-638; consulta `select proname from pg_proc where pronamespace='public'::regnamespace and prosrc ~* 'tributo_de_comprobante|importe_por_alicuota'` = 0 filas.
@@ -918,6 +988,7 @@ Columnas de la base que ningún código no-test menciona: solo 16, todas de `sol
 - Estado: VERIFICADO leyendo (la ausencia en la base la verifiqué en la base aplicada).
 
 ### H-BASE-03 | Stock/costos | `costo_de_articulo` es la única tabla derivada sin guardia en la base
+
 - Regla: el costo promedio por (depósito, artículo) se calcula de los movimientos de entrada (`costo_de_renglon` guarda el historial).
 - Dónde se hace cumplir hoy: SERVIDOR (UPDATE directo en `stock/persistencia/costos.ts:187`). El rol app tiene `UPDATE (costo_unitario, cantidad_valorizada)` por columna (0031:128) y la policy `costo_de_articulo_app_cambiar` solo exige empresa (0031:143-145). Las demás tablas derivadas (`saldo_de_stock`, `saldo_de_lote`, `saldo_de_parte`, `saldo_de_asiento`, `saldo_de_imputacion`, `saldo_de_linea_*`) sí tienen un trigger "solo por disparadores/movimientos". Esta tiene `sin_borrado` y `sin_truncate`, nada más; solo CHECK de rango (`costo_unitario > 0`, `cantidad_valorizada >= 0`).
 - Evidencia: migraciones/0031_stock_costos.sql:55-68, :111-113, :127-128, :143-145; src/modulos/stock/persistencia/costos.ts:187; triggers `costo_de_articulo` en base aplicada = solo `costo_de_articulo_sin_borrado`/`_sin_truncate`.
@@ -928,6 +999,7 @@ Columnas de la base que ningún código no-test menciona: solo 16, todas de `sol
 - Estado: VERIFICADO leyendo y en base; que no haya otro camino de servidor que lo actualice, SOSPECHA (solo miré costos.ts).
 
 ### H-BASE-04 | Compras | Dos modelos de anulación conviviendo; el hecho original se muta
+
 - Regla: "anulación sin borrar, por registro nuevo" (reglas transversales del repo).
 - Dónde se hace cumplir hoy: base para `pago_a_proveedor` y `retencion_de_pago` (espejo, `UNIQUE (empresa_id, anula_a)`, `*_solo_insercion`); para `comprobante_de_proveedor`, `pago_de_comprobante`, `recepcion`, `devolucion_a_proveedor` y `orden_de_compra`, la anulación es un UPDATE de estado y datos de anulación (acotado por `compras_solo_cambia_estado`).
 - Evidencia: migraciones/0037_compras.sql:594-607 (triggers `*_estado`), :694, :705, :714 (grants), `cp_anulacion_ck` y `pago_anulacion_ck` en la base aplicada.
@@ -938,6 +1010,7 @@ Columnas de la base que ningún código no-test menciona: solo 16, todas de `sol
 - Estado: VERIFICADO leyendo.
 
 ### H-BASE-05 | Compras/Conciliación | Tolerancias e importes de diferencia sin signo ni tope
+
 - Regla: `diferencia_de_compra.tolerancia_de_importe/_cantidad/_precio`, `importe_de_diferencia`, `cantidad_de_diferencia` y `tolerancia_aplicada_de_conciliacion.*` son `numeric` sin CHECK que las mencione (de las 16 columnas sin CHECK, estas 8 son de configuración o conciliación).
 - Dónde se hace cumplir hoy: SERVIDOR (dominio de diferencias). Las de `tolerancia_de_compras` sí tienen CHECK.
 - Evidencia: consulta "numeric sin CHECK" (sección 2); migraciones/0067_compras_diferencias.sql.
@@ -948,12 +1021,14 @@ Columnas de la base que ningún código no-test menciona: solo 16, todas de `sol
 - Estado: VERIFICADO (existencia de las columnas y ausencia de CHECK en la base aplicada); que `tolerancia_de_compras` (origen del valor copiado) tenga CHECK lo vi en la base, no lo conecté con el dominio: SOSPECHA sobre el riesgo real.
 
 ### H-BASE-06 | Captación / Catálogo | Capacidad en la base sin camino de entrada
+
 - `solicitud_de_alta`: 16 columnas que ningún código no-test menciona (`nombre_contacto`, `nombre_negocio`, `id_de_medicion`, `nota_interna`, `finalidad`, `version_de_terminos`, `version_de_privacidad`, `medicion_consentida`, `version_de_aviso_de_medicion`, `numero_de_envios`, `ultimo_envio_en`, `verificada_en`, `decidida_por`, `decidida_en`, `motivo_de_rechazo`, `empresa_creada_id`). La tabla, las funciones (`app_captacion`, `solicitud_validar_cambio`, `limite_validar_cambio`) y las pruebas existen (migraciones/0008_captacion.sql, test/integracion/captacion-*.test.ts) pero no hay adaptador ni caso de uso (el único uso no-test es la constante `ENTIDAD_DE_AUDITORIA` en src/plataforma/captacion/dominio/auditoria.ts:12). Es la única tabla con cero acceso desde código de aplicación (más `instalacion`, que es global y la lee el motor, no el código TS: `grep` sin resultados).
 - `carta_publica.modelo` admite `CUADRICULA` que `MODELOS_ELEGIBLES_EN_LA_PANTALLA` no ofrece (capacidades/experiencia/vidriera/modelos.ts:27).
 - Severidad: baja (no mueve dinero; riesgo de "hecho" sin pantalla, la regla b del repo).
 - Estado: VERIFICADO leyendo/grep.
 
 ### H-BASE-07 | Transversal | No hay fuente única de los enumerados entre base y dominio
+
 - 52 de 145 CHECKs de enumerado no tienen array `as const` de `src/` contra el que comparar (sección 3), y la comparación base↔dominio solo existe donde alguien escribió una prueba puntual (p. ej. el catálogo de columnas de `compras-persistencia.test.ts` que cita `compras/persistencia/esquema.ts`). Esto es lo que dejó pasar PERCEP-1 (dominio y base de acuerdo, pantalla no) como patrón: los 7 tipos coinciden en base y dominio, nada obliga a que la entrada los ofrezca.
 - Severidad: media (sistémico; baja por caso).
 - Arreglo propuesto: una prueba de integración genérica que lea todos los CHECKs `= ANY(ARRAY[...])` de la base y exija que cada uno figure en un `as const` exportado (o en una lista de exentos con motivo), con presupuesto que solo baja, como las otras reglas del repo.
@@ -961,6 +1036,7 @@ Columnas de la base que ningún código no-test menciona: solo 16, todas de `sol
 - Estado: VERIFICADO.
 
 ### H-BASE-08 | Ejecutor de migraciones | Huecos de numeración y migración "retrasada"
+
 - Hay huecos de numeración: 0020, 0035, 0039-0040, 0059-0062, 0068-0074, 0076, 0082, 0087, 0099-0101 (113 migraciones, rango 0001-0134). El ejecutor aplica en orden de lectura de archivos y solo rechaza "dos migraciones con el mismo número" y "migración registrada cuyo archivo ya no existe" (src/adaptadores/postgres/migraciones.ts:207, :246-250); NO rechaza un archivo nuevo con número menor que el último aplicado (si lo agregan, se aplica al final en producción pero antes en una base nueva: esquema distinto entre ambientes).
 - Severidad: baja.
 - Arreglo propuesto: que `aplicarMigraciones` falle si hay un archivo sin registrar con número menor que el máximo registrado.
@@ -968,19 +1044,21 @@ Columnas de la base que ningún código no-test menciona: solo 16, todas de `sol
 - Estado: SOSPECHA (leí el bucle de `migraciones.ts:253-277`; no lo ejecuté).
 
 ### H-BASE-09 | Base | `contexto_clave` con RLS pero sin FORCE
+
 - migraciones/0001_base.sql:144-150: `ENABLE ROW LEVEL SECURITY` sin `FORCE`. Único caso en 202 tablas. El dueño de la tabla (postgres) la lee sin política; es lo deseado para `contexto_firmado` (SECURITY DEFINER del dueño). Ningún rol de aplicación tiene grant sobre ella.
 - Severidad: baja (informativo; lo dejo porque rompe la uniformidad que una prueba podría exigir).
 - Estado: VERIFICADO en base.
 
 ---
 
-
 ## B7. Pantallas contra servidor
+
 ## (B) HALLAZGOS
 
 Nota: no repito PERCEP-1 ni PERIODO-1b; PERCEP-1 aparece solo como contexto en PAN-02.
 
 ### PAN-01 | Compras | Alícuotas 0 %, 2,5 % y 5 % sin camino de entrada (factura, nota y gasto)
+
 - **Dónde se hace cumplir hoy:** dominio, zod y base aceptan 8; la pantalla ofrece 5 (`21, 10.5, 27, EXENTO, NO_GRAVADO`) y la precarga en `21`. La lista de notas y de gastos reutiliza la de la factura.
 - **Evidencia:** modelo-de-factura.ts:21-22; comprobante.ts:82-91; 0037:339; compras/notas/modelo-de-pedido-de-nota.ts:9; la ficha dice "lista cerrada del dominio" en registro-de-compras-factura-y-pago.ts:213-218. Los textos `catalogo.alicuota.5`, `.2_5` y `.0` ya existen (catalogo-catalogo.ts:94-96), así que no falta vocabulario.
 - **Riesgo:** una factura A con renglón al 5 % o 2,5 % (o gravado al 0 %) se carga con otra alícuota o no se carga. Quien carga elige 10,5 o 21 para que cierre el total: IVA y crédito fiscal computable erróneos en el Libro IVA Compras.
@@ -990,6 +1068,7 @@ Nota: no repito PERCEP-1 ni PERIODO-1b; PERCEP-1 aparece solo como contexto en P
 - **Estado:** VERIFICADO leyendo.
 
 ### PAN-02 | Compras | Columnas de tributo y tipos sin camino de entrada, y notas sin tributos
+
 - **Dónde:** `tributosDeLaPantalla` solo arma `{tipo: PERCEPCION_SIN_CLASIFICAR, importe}`. `descripcion`, `base_imponible` y `alicuota` de `tributo_de_comprobante` quedan siempre NULL; `OTRO_TRIBUTO` (que exige descripción por `tributo_descripcion_otro_ck`) es inalcanzable. La nota del proveedor ni siquiera tiene campo de percepciones (`formaDeNota` sin tributos; `notas-de-credito.ts:193` guarda `c.tributosTotal` del cálculo sin tributos).
 - **Evidencia:** factura.ts:164-169; 0037:351-360; entradas-de-notas.ts:36-53; registro-de-compras-factura-y-pago.ts:228-241 (percepciones: consumidores solo factura y gasto).
 - **Riesgo:** el Libro IVA Digital pide percepciones por tipo (IVA, IIBB, municipal, impuesto interno); todo queda "sin clasificar" y una NC que revierte percepciones no puede reflejarlas. Extiende PERCEP-1.
@@ -999,6 +1078,7 @@ Nota: no repito PERCEP-1 ni PERIODO-1b; PERCEP-1 aparece solo como contexto en P
 - **Estado:** VERIFICADO leyendo (la parte de notas con tributos: nota sin campo es VERIFICADO; que el proveedor emita NC con percepciones es supuesto de negocio).
 
 ### PAN-03 | Fiscal | La emisión nunca produce SERVICIOS ni IVA discriminado ni descuento
+
 - **Dónde:** el borde y el dominio soportan `concepto` (3), `servicio {desde,hasta,vencimientoDePago}`, `modoDePrecio` (2) y `descuento`; las dos pantallas (manual y desde ticket) mandan siempre `PRODUCTOS`, `servicio: null`, `IVA_INCLUIDO`, `descuento: null`.
 - **Evidencia:** pedido-de-emision.ts:72-80; emitir-factura-de-origen.ts:40,107; entradas-de-facturacion.ts:75-96; comprobante-nuevo.ts:39. No hay ninguna aparición de `SERVICIOS` ni `IVA_DISCRIMINADO` en `apps/` salvo la hoja de impresión (modelo-de-la-hoja.ts:97-100,290).
 - **Riesgo:** el cliente real de esta base es un hotel (CLAUDE.md, Hoteles del Neuquen): el alojamiento y los servicios facturados como PRODUCTOS quedan con concepto inexacto ante ARCA (sin período de servicio). Una factura A a un responsable inscripto que necesita IVA discriminado sale con IVA incluido. Decisión documentada (D-85), pero la consecuencia fiscal para un hotel no figura.
@@ -1008,6 +1088,7 @@ Nota: no repito PERCEP-1 ni PERIODO-1b; PERCEP-1 aparece solo como contexto en P
 - **Estado:** VERIFICADO leyendo (los hechos); efecto fiscal: SOSPECHA.
 
 ### PAN-04 | Compras / Informes | La exportación de compras no incluye gastos, facturas separadas ni notas, y filtra por fecha del comprobante (no por período de IVA)
+
 - **Dónde:** la consulta parte de `recepcion` con `nivel in (COMPRA_SIMPLE, CON_COMPROBANTE)` y confirmada; un gasto no tiene recepción (`naturaleza='GASTO'`), la factura de N3/N4 (`RECEPCION_SEPARADA`/`TRES_VIAS`) tampoco entra; las notas tampoco. El filtro de fechas usa `coalesce(cv.fecha_del_comprobante, r.fecha_negocio)`. El período de IVA (`periodo`, 0129) no aparece en ninguna de las 31 columnas de Cabecera.
 - **Evidencia:** repositorio-de-exportacion-de-compras.ts:90-115; recepciones.ts:17; armar-hojas.ts:29-60 (no hay `periodo`, `rubro`, imputación ni IVA por alícuota ni tributo por tipo, solo `iva` y `tributos` totales); `grep periodo` en esa carpeta solo da `limites.ts`.
 - **Riesgo:** quien arma el Libro IVA Compras o el gasto por rubro/sucursal/mes desde esta hoja pierde: todos los gastos con IVA/percepciones, facturas separadas, notas de crédito/débito, y sitúa en el mes equivocado lo que se cargó con PERIODO-1 (el período era el dato que se agregó justamente para eso). Crédito fiscal omitido o en mes errado.
@@ -1017,6 +1098,7 @@ Nota: no repito PERCEP-1 ni PERIODO-1b; PERCEP-1 aparece solo como contexto en P
 - **Estado:** VERIFICADO leyendo (la consulta y las columnas); que "Libro IVA" sea el uso real de la hoja: SOSPECHA (el dueño la llama exportación de compras).
 
 ### PAN-05 | Compras | El importe a pagar sale de `total_segun_factura`, y ninguna capa lo liga a `total_calculado`
+
 - **Dónde:** la base obliga `total_calculado = neto+no gravado+exento+IVA+tributos` (`cp_total_ck`) pero `total_segun_factura` es independiente. El servidor solo AVISA (tolerancia de 1 centavo) y carga igual; el pago, el saldo y la exportación usan `totalSegunFactura`.
 - **Evidencia:** 0037:309; comprobante.ts:233-239,308; registrar-compra-apoyo.ts:167; pagos.ts:112,166; armar-hojas.ts:123-131 (saldo desde `total_segun_factura`).
 - **Riesgo:** un error de tipeo en "Total según la factura" (decisión D-64: no frena) hace que se pague, se reporte el saldo del proveedor y se concilie contra un número distinto del IVA y el crédito fiscal asentados. Mueve dinero. Es una decisión documentada del dueño (aviso, no bloqueo), pero sin tope.
@@ -1026,6 +1108,7 @@ Nota: no repito PERCEP-1 ni PERIODO-1b; PERCEP-1 aparece solo como contexto en P
 - **Estado:** VERIFICADO leyendo.
 
 ### PAN-06 | Compras | `condicionIva` del proveedor aceptado por el borde pero sin campo en las pantallas de factura y gasto
+
 - **Evidencia:** entradas-de-comprar.ts:135 y entradas-de-gastos.ts:40 (opcional); registrar-compra-apoyo.ts:149 (si llega, completa la parte); `facturaParaElServidor` y `modelo-de-nuevo-gasto.ts:141` mandan solo el CUIT (`pideCuit`).
 - **Riesgo:** la primera factura crea el CUIT del proveedor sin su condición. `letraEsperadaDesdeCondicion(null)` es `null` y el aviso "LETRA_NO_ESPERADA" nunca salta en un proveedor nuevo. Ver `ficha.ts:33-36`. Hay entrada alternativa en el Directorio (todas las 11 condiciones), por eso baja.
 - **Severidad:** baja.
@@ -1034,6 +1117,7 @@ Nota: no repito PERCEP-1 ni PERIODO-1b; PERCEP-1 aparece solo como contexto en P
 - **Estado:** VERIFICADO leyendo.
 
 ### PAN-07 | Compras | Órdenes de compra: solo `cerrarOrden` lleva a CERRADA y no tiene pantalla
+
 - **Dónde:** la base permite `PEDIDA → CERRADA`; nada cierra automáticamente al recibir todo; el caso de uso no está en ninguna pantalla (DEC-COM-018 "Cerrar con saldo" no construido).
 - **Evidencia:** 0066:18,156,179; funciones.json:740-745; ordenes-de-estado.ts:120-140.
 - **Riesgo:** una orden parcialmente recibida (el proveedor no manda el resto) queda PEDIDA para siempre y sigue contando como pendiente de recibir en listas y en el saldo por línea (`saldo_de_linea_de_orden`).
@@ -1043,6 +1127,7 @@ Nota: no repito PERCEP-1 ni PERIODO-1b; PERCEP-1 aparece solo como contexto en P
 - **Estado:** VERIFICADO leyendo; el efecto sobre las listas, SOSPECHA.
 
 ### PAN-08 | Compras | Diferencias de conciliación se registran y no hay dónde verlas ni resolverlas; tolerancias sin pantalla
+
 - **Dónde:** `conciliarFactura` en N4 registra `diferencia_de_compra` (con tolerancia por empresa); `listarDiferencias`, `resolverDiferencia`, `configurarTolerancias`, `obtenerTolerancias` figuran SOLO_SERVIDOR legadas.
 - **Evidencia:** conciliar-factura.ts:158-184; diferencias.ts:236-245 (resoluciones manuales); funciones.json:776,891,1057.
 - **Riesgo:** diferencias de precio o cantidad que quedan "abiertas" y nadie las ve (diferencias entre lo pedido, recibido y facturado = dinero pagado de más).
@@ -1051,6 +1136,7 @@ Nota: no repito PERCEP-1 ni PERIODO-1b; PERCEP-1 aparece solo como contexto en P
 - **Estado:** VERIFICADO leyendo (que se registran y que no hay pantalla); el volumen en producción: SOSPECHA.
 
 ### PAN-09 | Compras | Anticipos y retenciones: se registran por pantalla pero no se pueden aplicar/deshacer/completar
+
 - **Dónde:** `registrarAnticipoAProveedor` y `declararPagoACuenta` tienen pantalla; `aplicarAnticipoAFactura`, `deshacerAplicacionDeAnticipo`, `completarDatosDeRetencion`, `anticiposSinFacturaAplicada`, `retencionesConDatosIncompletos` no (tramo CP-2c, vence 2027-02-28).
 - **Evidencia:** funciones.json:730,747,835 y entradas `anticipos...`, `retenciones...`; aplicar-anticipo.ts:64.
 - **Riesgo:** dinero entregado a un proveedor queda como saldo a favor sin aplicar a una factura; es el dinero registrado, pero sin camino para imputarlo.
@@ -1058,16 +1144,19 @@ Nota: no repito PERCEP-1 ni PERIODO-1b; PERCEP-1 aparece solo como contexto en P
 - **Estado:** VERIFICADO leyendo; SOSPECHA de que la imputación automática no cubra el caso (no abrí `declararPagoACuenta`).
 
 ### PAN-10 | Compras | `compras.anularFactura` (factura separada N3/N4) sin pantalla
+
 - Anular una factura ya registrada solo se puede por reemplazo (`reemplazarFactura`, con pantalla) o por anular la compra; la factura separada que fue pagada o conciliada no tiene "Anular" propio. Evidencia: funciones.json:691; anular-factura.ts:24; declaraciones.ts:237.
 - **Severidad:** baja/media. **Estado:** VERIFICADO (no hay pantalla); impacto SOSPECHA.
 
 ### PAN-11 | Stock | Calidad de lote (cuarentena/revisión/rechazo) sin entrada
+
 - Los 4 estados y `cambiarCalidadDeLote` existen en dominio y base; la pantalla "Controlar" lo hace "sin calidad" y ningún lugar de `apps/` cambia la calidad. Los depósitos de CUARENTENA/RECHAZO sí se pueden crear (uso de depósito), pero un lote nunca queda "EN_CUARENTENA".
 - **Evidencia:** calidad.ts:8-22; lotes-escritura-web.ts:18,49; funciones.json:1880; stock/depositos/modelo-de-depositos.ts:16-17.
 - **Riesgo:** control de calidad inexistente aunque la base lo modele; `calidadHabilita` se evalúa siempre sobre `null`.
 - **Severidad:** baja. **Estado:** VERIFICADO.
 
 ### PAN-12 | Plataforma / Identidad / Clientes | Capacidades sensibles sin pantalla (asimetrías)
+
 - Plataforma: `suspenderPersona` TIENE pantalla pero `reactivarPersona` NO (no hay forma de revertir desde la consola); `suspenderEmpresa`, `reactivarEmpresa`, `suspenderTenant`, `reactivarTenant` sin pantalla. Evidencia: funciones.json:1672,1706,1717; grep `reactivarPersona` en `apps/` sin resultados.
 - Clientes: `anonimizarParte` (pedido del titular) sin pantalla. Evidencia: funciones.json:503.
 - Identidad: el ciclo completo de traspaso de titularidad (`proponer/aceptar/cancelar/rechazar/traspasoEnCurso`) sin pantalla.
@@ -1076,37 +1165,43 @@ Nota: no repito PERCEP-1 ni PERIODO-1b; PERCEP-1 aparece solo como contexto en P
 - **Severidad:** media (suspendida sin reactivar: alta operativa). **Estado:** VERIFICADO.
 
 ### PAN-13 | Compras | Tipos de comprobante del proveedor acotados a A/B/C, sin M, E, tique ni "otros"
+
 - **Dónde:** dominio, base y pantalla coinciden en 9 tipos (A/B/C × factura, ND, NC). Es una limitación de las TRES capas, no un desfase.
 - **Riesgo:** una factura M, un tique o un documento equivalente (frecuentes en gastos chicos y en proveedores monotributo/exterior) no se puede cargar con su tipo real; se la carga como C. El Libro IVA exige el código de comprobante de ARCA.
 - **Severidad:** baja/media. **Estado:** VERIFICADO (lista de 3 capas); impacto fiscal SOSPECHA.
 
 ### PAN-14 | Ventas / Fiscal | Sin pantalla ni consumidor para operaciones de cuenta abierta
+
 - `ventas.abrirCuenta`, `agregarLinea`, `anularLinea`, `anularCuenta`, `cerrarCuenta` figuran SOLO_SERVIDOR "sin pantalla ni consumidor en apps ni en la composición". El salón vende por `salon.*`. Si de verdad nadie las llama, son código de dinero (anular cuenta/línea) sin ejecución por usuarios; si las llama otro módulo, el registro está mal.
 - **Evidencia:** funciones.json:2143,2150 y siguientes; declaraciones.ts:43.
 - **Severidad:** baja. **Estado:** SOSPECHA (no seguí la composición de `src/modulos/salon`).
 
 ### PAN-15 | Datos | Campos fiscales de emisión fuera del registro de datos
+
 - `PasosDeEmision.tsx` (descripción de renglón, alícuota y punto de venta) y `FormularioDePuntoDeVenta.cliente.tsx` (3 campos) usan `dato="pendiente"`: sin ficha ni propósito ni consumidores; son deuda con presupuesto. Total declarado: 52 pendientes y 42 crudos en 37 archivos.
 - **Evidencia:** PasosDeEmision.tsx:130,158,235; FormularioDePuntoDeVenta.cliente.tsx:139,190,208; arquitectura/deuda/campos-sin-dato.json (conteo: 37 archivos, 52 pendientes, 42 crudos, 5 dinámicos).
 - **Riesgo:** los límites de esos campos (largo de descripción de factura, alícuota) no están en una primitiva única. **Severidad:** baja. **Estado:** VERIFICADO.
 
 ### PAN-16 | Límites duplicados (sin desfase hoy)
+
 - 9999 de cantidad por línea en 3 sitios (base 0028:154, dominio cantidad-de-linea.ts:8, pantalla modelo-de-venta-rapida.ts:21) y `inicio_actividades >= 0001-01-01` en la base frente a "entre 1900 y hoy" en el dominio (0006:195 vs datos-fiscales.ts:254-255): la base es más laxa que el servidor. Sin desfase, por eso baja. **Estado:** VERIFICADO.
 
 ### Sin hallazgo (verificado coherente)
+
 - Medios de pago, tipos de retención, categorías de salida de caja y monedas están alineados en las 3 capas. La ventana de fecha del pago, la retención y el inicio de actividades está en servidor y pantalla (`maximo={hoy}` es solo ayuda). Reparto por sucursal suma 100 en la base (trigger diferido). Todo cambio entra por server actions (`apps/web/servidor`), no hay `route.ts` de escritura salvo auth, sesión, salud y cron (`find apps/web/app/api`).
 
 ---
 
-
 # ANEXO C. Invariantes-consulta (barrido 4, solo lectura, NO corridas contra datos)
 
 ## C1. Compras
+
 ## C. INVARIANTES-CONSULTA (solo lectura; correr por empresa con RLS o filtrando `empresa_id`)
 
 Leyenda: [BASE] = la base ya impide la violación (consulta redundante, útil como control de migraciones); [NO] = la base no la impide (consulta con valor real). Todas devuelven filas violadoras; vacío = OK.
 
 **C1. Aislamiento (todo [BASE]: NOT NULL + FK compuestas + RLS)**
+
 ```sql
 -- hijas con empresa distinta a la cabecera (imposible por FK compuesta)
 SELECT l.empresa_id, l.comprobante_id FROM linea_de_comprobante l
@@ -1116,6 +1211,7 @@ SELECT i.* FROM imputacion_de_comprobante i
 ```
 
 **C2. Comprobante: cabecera vs hijas**
+
 ```sql
 -- a) total calculado = componentes  [BASE: cp_total_ck]
 SELECT id FROM comprobante_de_proveedor
@@ -1163,7 +1259,8 @@ SELECT c.id FROM comprobante_de_proveedor c
 SELECT id, naturaleza FROM comprobante_de_proveedor WHERE tipo IS NOT NULL AND proveedor_cuit IS NULL;
 ```
 
-**C3. Fechas y período (COM-06)  [NO, salvo la forma de `periodo`]**
+**C3. Fechas y período (COM-06) [NO, salvo la forma de `periodo`]**
+
 ```sql
 SELECT id FROM comprobante_de_proveedor WHERE periodo <> date_trunc('month',periodo)::date;      -- [BASE cp_periodo_ck]
 SELECT id, fecha_del_comprobante, periodo FROM comprobante_de_proveedor
@@ -1176,6 +1273,7 @@ SELECT id FROM comprobante_de_proveedor WHERE naturaleza='GASTO' AND periodo IS 
 ```
 
 **C4. Gastos: imputación, rubros, libro**
+
 ```sql
 -- a) Σ porcentajes = 100,00 (original y por ajuste)  [BASE: triggers diferidos]
 SELECT comprobante_id FROM imputacion_de_comprobante GROUP BY empresa_id, comprobante_id HAVING sum(porcentaje) <> 100.00;
@@ -1195,6 +1293,7 @@ SELECT c.id FROM comprobante_de_proveedor c
 ```
 
 **C5. Dinero: libro, pagos, caja**
+
 ```sql
 -- a) cada factura/gasto REGISTRADO tiene su cargo por el total del papel; ANULADO tiene espejo  [BASE parcial: origen único; presencia: NO]
 SELECT c.id, c.estado FROM comprobante_de_proveedor c
@@ -1238,6 +1337,7 @@ SELECT anula_a FROM pago_a_proveedor WHERE anula_a IS NOT NULL GROUP BY empresa_
 ```
 
 **C6. Notas, reemplazo, duplicados**
+
 ```sql
 -- Σ NC no anuladas ≤ total de la factura  [BASE: trigger]
 SELECT f.id FROM comprobante_de_proveedor f JOIN comprobante_de_proveedor n ON n.empresa_id=f.empresa_id AND n.comprobante_asociado_id=f.id
@@ -1252,6 +1352,7 @@ SELECT proveedor_cuit, tipo, punto_de_venta, numero, count(*) FROM comprobante_d
 ```
 
 **C7. Stock y recepciones (cruzan con stock; N1/N2 inmediatas)**
+
 ```sql
 -- cantidad de la línea = renglón del movimiento  [NO]
 SELECT l.recepcion_id, l.numero, l.cantidad_en_stock, r.cantidad
@@ -1267,6 +1368,7 @@ SELECT s.recepcion_id, s.numero FROM saldo_de_linea_de_recepcion s
 ```
 
 **C8. Rubros y gasto de caja (COM-18)**
+
 ```sql
 SELECT id, categoria FROM movimiento_de_dinero WHERE categoria IN ('GASTO_MENOR','OTRO') AND rubro_id IS NULL;   -- filas viejas: la restricción NOT VALID no las revisa
 SELECT empresa_id FROM empresa e WHERE NOT EXISTS (SELECT 1 FROM rubro_de_gasto r WHERE r.empresa_id=e.id AND r.activo);  -- empresa sin rubros (conocido)
@@ -1274,9 +1376,10 @@ SELECT empresa_id FROM empresa e WHERE NOT EXISTS (SELECT 1 FROM rubro_de_gasto 
 
 **C9. Estado de cuenta (Σ cargos − pagos − notas = saldo)**: ver C5-g (el libro lo garantiza); el estado de cuenta debe leerse siempre de `saldo_de_parte`/`asiento_de_saldo`, no de `comprobante_de_proveedor`.
 
----------------------------------------------------------------------------------------------------
+---
 
 ## C2. Caja, cierre, cuenta corriente, saldos
+
 ## (C) INVARIANTES-CONSULTA (solo lectura, SQL, no ejecutadas)
 
 Nombres verificados en migraciones (0026, 0027, 0028, 0091, 0092, 0106, 0107, 0114, 0134). Todas devuelven FILAS QUE VIOLAN (vacío = sano). Se corren con rol que vea todas las empresas (la RLS filtra por `app_empresa_id()`: correr por empresa o con rol de mantenimiento). "Base impide" = el SQL es redundante salvo corrupción por fuera de los disparadores (dueño de la base sin BYPASSRLS, `ALTER TABLE ... DISABLE TRIGGER`, restauración).
@@ -1447,13 +1550,16 @@ SELECT conrelid::regclass AS tabla, conname FROM pg_constraint WHERE NOT convali
 SELECT empresa_id, parte_id, count(*) FROM cuenta_del_cliente GROUP BY 1, 2 HAVING count(*) > 1;
 ```
 
----------------------------------------------------------------------------------------------------
+---
 
 ## C3. Stock y afines
+
 ## (C) INVARIANTES-CONSULTA (barrido 4; solo lectura; no corridas)
+
 Convención: cada consulta devuelve filas solo si hay violación. «Base lo impide» = la consulta es redundante.
 
 C-1 (stock = suma de renglones; el trigger lo garantiza, la consulta lo comprueba por si hubo UPDATE directo del dueño de la base):
+
 ```sql
 SELECT s.empresa_id, s.deposito_id, s.articulo_id, s.existencia, coalesce(r.suma,0) AS por_renglones
 FROM saldo_de_stock s
@@ -1461,9 +1567,11 @@ LEFT JOIN (SELECT empresa_id, deposito_id, articulo_id, sum(cantidad) suma
            FROM renglon_de_movimiento GROUP BY 1,2,3) r USING (empresa_id, deposito_id, articulo_id)
 WHERE s.existencia <> coalesce(r.suma,0);
 ```
+
 Base: la impide con triggers (solo por libro); redundante salvo manipulación del dueño.
 
 C-2 (negativos por fuera del control, ver STK-NEG-1):
+
 ```sql
 SELECT m.empresa_id, m.clase, m.motivo, r.deposito_id, r.articulo_id, r.cantidad, s.existencia
 FROM renglon_de_movimiento r
@@ -1471,26 +1579,32 @@ JOIN movimiento_de_stock m ON m.id=r.movimiento_id AND m.empresa_id=r.empresa_id
 JOIN saldo_de_stock s USING (empresa_id, deposito_id, articulo_id)
 WHERE s.existencia < 0 AND m.clase IN ('AJUSTE','ANULACION','AJUSTE_POR_CONTEO') AND r.cantidad < 0;
 ```
+
 Base: no la impide (por diseño).
 
 C-3 (costo: cada renglón con costo):
+
 ```sql
 SELECT r.empresa_id, r.movimiento_id, r.numero
 FROM renglon_de_movimiento r
 LEFT JOIN costo_de_renglon c ON c.empresa_id=r.empresa_id AND c.movimiento_id=r.movimiento_id AND c.numero=r.numero
 WHERE c.numero IS NULL;
 ```
+
 Base: no la impide. Atención: los movimientos anteriores a 0031 nacen sin fila ("sin dato"); acotar por fecha o por `registrado_en`.
 
 C-4 (promedio: unidades valorizadas no exceden la existencia):
+
 ```sql
 SELECT c.empresa_id, c.deposito_id, c.articulo_id, c.cantidad_valorizada, s.existencia
 FROM costo_de_articulo c JOIN saldo_de_stock s USING (empresa_id, deposito_id, articulo_id)
 WHERE c.cantidad_valorizada > greatest(s.existencia, 0);
 ```
+
 Base: no la impide.
 
 C-5 (costo congelado de una anulación = costo del renglón original):
+
 ```sql
 SELECT a.empresa_id, a.id AS anulacion_id, cr.numero
 FROM movimiento_de_stock a
@@ -1501,25 +1615,31 @@ JOIN costo_de_renglon cr  ON cr.empresa_id=ra.empresa_id AND cr.movimiento_id=ra
 JOIN costo_de_renglon cro ON cro.empresa_id=ro.empresa_id AND cro.movimiento_id=ro.movimiento_id AND cro.numero=ro.numero
 WHERE a.clase='ANULACION' AND (cr.estado, cr.costo_unitario) IS DISTINCT FROM (cro.estado, cro.costo_unitario);
 ```
+
 Base: no la impide.
 
 C-6 (anulación única y espejo; solo comprobación):
+
 ```sql
 SELECT empresa_id, anula_a, count(*) FROM movimiento_de_stock WHERE anula_a IS NOT NULL GROUP BY 1,2 HAVING count(*) > 1;
 ```
+
 Base: UNIQUE (empresa_id, anula_a) lo impide (redundante).
 
 C-6b (profundidad de receta hacia arriba): requiere CTE recursivo sobre `componente_de_composicion.compuesto_id` desde cada composición vigente (mayor `numero` por producto y `sucursal_id`); filtrar los que pasan de 5 niveles contando el propio producto. Base: no lo impide hacia arriba.
 
 C-7 (producción: costo cero o orden cerrada sin movimientos):
+
 ```sql
 SELECT empresa_id, id FROM orden_de_produccion WHERE costo_estado='DEFINITIVO' AND costo_unitario = 0;
 SELECT o.empresa_id, o.id FROM orden_de_produccion o
 WHERE o.estado='CERRADA' AND (o.movimiento_de_consumo_id IS NULL OR o.movimiento_de_producto_id IS NULL);
 ```
+
 Base: lo segundo sí (trigger `orden_cierre_sin_consumo/producto`); lo primero no.
 
 C-8 (lote: suma de lotes = saldo; el trigger diferido lo garantiza):
+
 ```sql
 SELECT s.empresa_id, s.deposito_id, s.articulo_id, s.existencia, l.suma
 FROM saldo_de_stock s
@@ -1527,9 +1647,11 @@ JOIN (SELECT empresa_id, deposito_id, articulo_id, sum(existencia) suma FROM sal
  USING (empresa_id, deposito_id, articulo_id)
 WHERE s.existencia <> l.suma;
 ```
+
 Base: la impide para artículos con control; redundante.
 
 C-9 (salón: cuenta de mesa abierta sin mesa válida):
+
 ```sql
 SELECT c.empresa_id, c.id, c.ancla_id
 FROM cuenta_consumo c
@@ -1537,34 +1659,42 @@ LEFT JOIN mesa m ON m.id=c.ancla_id AND m.empresa_id=c.empresa_id
 WHERE c.estado='ABIERTA' AND c.ancla_tipo='salon.mesa'
   AND (m.id IS NULL OR NOT m.activa OR m.sucursal_id <> c.sucursal_id);
 ```
+
 Base: no la impide.
 
 C-10 (ocupación coincide con el ancla de la cuenta abierta):
+
 ```sql
 SELECT o.empresa_id, o.cuenta_id, o.mesa_id, c.ancla_id
 FROM ocupacion_de_mesa o JOIN cuenta_consumo c ON c.id=o.cuenta_id AND c.empresa_id=o.empresa_id
 WHERE c.estado='ABIERTA' AND c.ancla_tipo='salon.mesa' AND c.ancla_id <> o.mesa_id;
 ```
+
 Base: no la impide.
 
 C-11 (división: partes y cuentas hijas; el trigger diferido lo garantiza):
+
 ```sql
 SELECT d.empresa_id, d.id, d.partes, count(p.*) AS hijas
 FROM division_de_cuenta d LEFT JOIN parte_de_division p ON p.division_id=d.id AND p.empresa_id=d.empresa_id
 GROUP BY 1,2,3 HAVING count(p.*) <> d.partes;
 ```
+
 Base: la impide (redundante).
 
 C-12 (venta a stock: toda salida por venta tiene su ejemplar; el origen es opaco):
+
 ```sql
 SELECT m.empresa_id, m.id, m.origen_id
 FROM movimiento_de_stock m
 LEFT JOIN ticket_ejemplar e ON e.id=m.origen_id AND e.empresa_id=m.empresa_id
 WHERE m.origen_tipo='EJEMPLAR_DE_TICKET' AND m.clase='SALIDA' AND e.id IS NULL;
 ```
+
 Base: no la impide (sin FK en `origen_id`).
 
 C-13 (línea de ticket con control de stock sin salida; solo informativa, depende de qué marca `controla_stock` y de si el ticket está COBRADO):
+
 ```sql
 SELECT l.empresa_id, el.ejemplar_id, el.linea_cuenta_id
 FROM ejemplar_linea el
@@ -1574,41 +1704,50 @@ WHERE l.controla_stock
   AND NOT EXISTS (SELECT 1 FROM movimiento_de_stock m WHERE m.empresa_id=e.empresa_id AND m.origen_tipo='EJEMPLAR_DE_TICKET'
                   AND m.origen_id=e.id AND m.clase='SALIDA');
 ```
+
 Base: no la impide (SOSPECHA de relevancia; ver D).
 
 C-14 (comandas: números de envío sin huecos y una anulación por línea):
+
 ```sql
 SELECT empresa_id, cuenta_id, count(*) n, max(numero) mx FROM envio_de_comanda GROUP BY 1,2 HAVING count(*) <> max(numero);
 ```
+
 Base: la impide (trigger `contador_sin_huecos`).
 
 C-15 (catálogo: nada sin empresa, precio sin IVA incluido):
+
 ```sql
 SELECT 'producto' t, id FROM producto WHERE empresa_id IS NULL
 UNION ALL SELECT 'precio_de_venta', id FROM precio_de_venta WHERE empresa_id IS NULL OR NOT iva_incluido;
 ```
+
 Base: la impide (NOT NULL y CHECK); redundante.
 
 C-16 (producto que se vende sin precio vigente; informe de carga):
+
 ```sql
 SELECT p.empresa_id, p.id, p.nombre
 FROM producto p
 WHERE p.se_vende AND p.activo
   AND NOT EXISTS (SELECT 1 FROM precio_de_venta v WHERE v.empresa_id=p.empresa_id AND v.producto_id=p.id AND v.opcion_id IS NULL AND v.precio IS NOT NULL);
 ```
+
 Base: no la impide; el precio de un producto con variante vive en la opción (ajustar).
 
 C-17 (listas: valores fijos y activos):
+
 ```sql
 SELECT lista, count(*) FROM valor_de_lista WHERE fija GROUP BY lista HAVING count(*) <> 1;
 SELECT id FROM valor_de_lista WHERE fija AND NOT activo;
 ```
+
 Base: la impide (índice único parcial y `valor_de_lista_fija_ck`).
 
 ---
 
-
 ## C4. Ventas y fiscal
+
 # (C) INVARIANTES-CONSULTA (solo lectura; no las corrí)
 
 Todas devuelven FILAS QUE VIOLAN: lo esperado es 0 filas. Se corren como `pedernal_dueno`/con BYPASSRLS, o por empresa fijando el contexto. Nombres de tablas/columnas verificados contra las migraciones citadas. Marca «redundante» si la base ya impide la violación.
@@ -1830,10 +1969,10 @@ SELECT empresa_id, documento_normalizado, count(*) FROM parte WHERE documento_no
 
 Nota C-6: la lista de condiciones que admiten letra A (`RESPONSABLE_INSCRIPTO`, `MONOTRIBUTO`, `MONOTRIBUTISTA_SOCIAL`, `MONOTRIBUTO_TRABAJADOR_INDEPENDIENTE_PROMOVIDO`) la saqué del comentario de `letra-de-comprobante.ts:13-15`; confirmar contra `CONDICIONES_QUE_ADMITEN_A` en `condicion-iva-receptor.ts` antes de usarla como regla.
 
----------------------------------------------------------------------------------------------------
-
+---
 
 ## C5. Identidad, empresas, planes
+
 ## (C) Invariantes-consulta (solo lectura, no corridas)
 
 Todas contra tablas y columnas verificadas en migraciones/. Se corren con un rol que evade RLS (dueño); un resultado distinto de 0 filas es violación, salvo que se indique. "Redundante" = la base ya lo impide para filas nuevas, la consulta sirve para datos viejos o para cambios hechos por el dueño.
@@ -1950,8 +2089,8 @@ SELECT e.id FROM empresa e JOIN tenant t ON t.id = e.tenant_id WHERE e.estado = 
 
 ---
 
-
 ## C6. Base (aplicadas sin error de columna en Postgres 16 vacío)
+
 ## (C) Invariantes-consulta (solo lectura)
 
 Las 18 consultas corrieron sin error de sintaxis ni de columna contra el esquema aplicado (vacío). Archivo completo: /tmp/pgt/inv.sql (no versionado). Para cada una: ¿ya lo impide la base?
@@ -1975,33 +2114,33 @@ ck as (select conrelid::regclass::text t, pg_get_constraintdef(oid) d from pg_co
 select n.t, n.c from num n where not exists (select 1 from ck where ck.t=n.t and ck.d ~ ('\m'||n.c||'\M'));
 ```
 
-| # | Invariante | Consulta | ¿La base ya lo impide? |
-|---|---|---|---|
-| I1 | `saldo_de_parte.saldo` = suma de `asiento_de_saldo.importe` por (empresa, parte, sentido, moneda) | `select a.empresa_id,a.parte_id,a.sentido,a.moneda,sum(a.importe) esperado, s.saldo from asiento_de_saldo a left join saldo_de_parte s using (empresa_id,parte_id,sentido,moneda) group by a.empresa_id,a.parte_id,a.sentido,a.moneda,s.saldo having s.saldo is distinct from sum(a.importe);` | Sí por construcción (el trigger `asiento_de_saldo_aplicar` actualiza el saldo en la misma transacción, 0092:350-360, y `saldo_de_parte_guardia` impide UPDATE directo). Consulta redundante salvo contra datos viejos. |
-| I2 | `saldo_de_stock.existencia` = suma de `renglon_de_movimiento.cantidad` | `select r.empresa_id,r.deposito_id,r.articulo_id,sum(r.cantidad) esperado,s.existencia from renglon_de_movimiento r left join saldo_de_stock s using (empresa_id,deposito_id,articulo_id) group by 1,2,3,s.existencia having s.existencia is distinct from sum(r.cantidad);` | Sí (0030:695 y `saldo_de_stock_solo_por_movimientos`). Redundante. |
-| I3 | existencia por (depósito, artículo) = suma de sus lotes | `select s.empresa_id,s.deposito_id,s.articulo_id,s.existencia,sum(l.existencia) lotes from saldo_de_stock s join saldo_de_lote l using (empresa_id,deposito_id,articulo_id) group by 1,2,3,s.existencia having s.existencia <> sum(l.existencia);` | Sí (`saldo_de_lote_cierra_con_el_nucleo`). Redundante. |
-| I4a | `tributos_total` = suma de tributos | `select c.id from comprobante_de_proveedor c left join (select empresa_id,comprobante_id,sum(importe) t from tributo_de_comprobante group by 1,2) t on t.empresa_id=c.empresa_id and t.comprobante_id=c.id where c.tributos_total <> coalesce(t.t,0);` | **NO** (H-BASE-02). Esta consulta SÍ sirve. |
-| I4b | `neto_gravado` e `iva` = desglose por alícuota | `select c.id from comprobante_de_proveedor c left join (select empresa_id,comprobante_id,sum(neto) n,sum(iva) i from importe_por_alicuota where alicuota not in ('NO_GRAVADO','EXENTO') group by 1,2) a on a.empresa_id=c.empresa_id and a.comprobante_id=c.id where c.clase<>'SIN_COMPROBANTE' and (c.neto_gravado <> coalesce(a.n,0) or c.iva <> coalesce(a.i,0));` | **NO**. Sirve. (Ajustar el filtro de alícuota si `neto_gravado` incluye alícuota 0.) |
-| I5 | imputación de gasto suma 100 | `select empresa_id,comprobante_id,sum(porcentaje) from imputacion_de_comprobante group by 1,2 having sum(porcentaje)<>100;` | Sí (CONSTRAINT TRIGGER diferido, 0129:233). Redundante. |
-| I6 | distribución de un asiento = su importe | `select a.id from asiento_de_saldo a join distribucion_de_asiento d on d.asiento_id=a.id and d.empresa_id=a.empresa_id group by a.id,a.importe having sum(d.importe)<>a.importe;` | Sí (`distribucion_de_asiento_cuadre`). Redundante. |
-| I7a | espejo invierte el importe del original | `select e.id from asiento_de_saldo e join asiento_de_saldo o on o.id=e.anula_a and o.empresa_id=e.empresa_id where e.importe <> -o.importe;` | Sí (`asiento_de_saldo_espejo_invalido`, 0092:340). Redundante. |
-| I7b | anulación única por movimiento de stock | `select empresa_id,anula_a,count(*) from movimiento_de_stock where anula_a is not null group by 1,2 having count(*)>1;` | Sí (`movimiento_de_stock_anula_a_uk`). Redundante. |
-| I8 | anulación de stock invierte cada renglón del original | `select e.id from movimiento_de_stock e join movimiento_de_stock o on o.id=e.anula_a and o.empresa_id=e.empresa_id join renglon_de_movimiento re on re.movimiento_id=e.id and re.empresa_id=e.empresa_id left join renglon_de_movimiento ro on ro.movimiento_id=o.id and ro.empresa_id=o.empresa_id and ro.deposito_id=re.deposito_id and ro.articulo_id=re.articulo_id group by e.id having coalesce(sum(re.cantidad),0)+coalesce(sum(ro.cantidad),0)<>0;` | Parcial: `movimiento_de_stock_coherente_del_movimiento` (trigger) cubre la forma; no verifiqué que compare cantidad por renglón. SOSPECHA de brecha; la consulta sirve. |
-| I9 | salidas GASTO_MENOR/OTRO sin rubro | `select id,categoria,registrado_en from movimiento_de_dinero where categoria in ('GASTO_MENOR','OTRO') and rubro_id is null;` | No para lo viejo (la NOT VALID no revisa lo guardado antes de 0134); sí para lo nuevo. Sirve para contar el pasivo de H-BASE-01. |
-| I10 | todo `movimiento_de_dinero` tiene su `movimiento_caja` (salidas) | `select m.id from movimiento_de_dinero m left join movimiento_caja c on c.empresa_id=m.empresa_id and c.id=m.movimiento_id where m.sentido='SALIDA' and c.id is null;` | Sí (`movimiento_caja_egreso_con_acto` + `movimiento_de_dinero_cuadre`). Redundante. (En el archivo /tmp/pgt/inv.sql quedó sin el filtro `sentido='SALIDA'`; las ENTRADAS tienen `movimiento_id` nulo por `movimiento_de_dinero_forma_ck`.) |
-| I11 | caja por sesión y medio = suma de movimientos | `select sesion_id,medio_de_pago_id,cuenta_de_cobro_id,sum(case when clase='ANULACION' then -importe else importe end) from movimiento_caja group by 1,2,3;` | No hay columna de saldo para comparar: es un cálculo, no un invariante. El arqueo compara contra `arqueo_caja.esperado` (que tampoco tiene CHECK): ver H-BASE-05. |
-| I12 | un solo pago VIGENTE por comprobante | `select empresa_id,comprobante_id,count(*) from pago_de_comprobante where estado='VIGENTE' group by 1,2 having count(*)>1;` | Sí (`pago_vigente_uk`). Redundante. |
-| I13 | `saldo_de_asiento.importe_imputado` = suma de imputaciones | `select s.asiento_id from saldo_de_asiento s left join (select empresa_id,saldado_id,sum(importe) t from imputacion_de_saldo group by 1,2) i on i.empresa_id=s.empresa_id and i.saldado_id=s.asiento_id where s.importe_imputado <> coalesce(i.t,0);` | Sí por disparadores (`saldo_de_asiento_guardia`). Redundante salvo datos viejos. (No consideré imputaciones deshechas: ajustar si se modelan.) |
-| I14 | ninguna fila sin empresa en tablas de negocio | `select 'trabajo',count(*) from trabajo where empresa_id is null;` | Sí en 164 de las 168 tablas con `empresa_id` (NOT NULL); las 4 nullable son de plataforma/grupo. |
-| I15 | `cantidad_valorizada` ≤ existencia | `select c.* from costo_de_articulo c join saldo_de_stock s using (empresa_id,deposito_id,articulo_id) where c.cantidad_valorizada > greatest(s.existencia,0);` | **NO** (H-BASE-03). Sirve. (La existencia puede ser negativa por diseño.) |
-| I16 | tributos por tipo (cuánto cae en `PERCEPCION_SIN_CLASIFICAR`) | `select tipo,count(*),sum(importe) from tributo_de_comprobante group by 1;` | Informativa (PERCEP-1): mide cuánto se cargó sin clasificar. |
-| I17 | duplicado fiscal de compra | `select empresa_id,proveedor_id,tipo,punto_de_venta,numero,count(*) from comprobante_de_proveedor where estado<>'ANULADO' and tipo is not null group by 1,2,3,4,5 having count(*)>1;` | Sí (`cp_duplicado_uk`). Ojo: la unicidad es por `proveedor_id` (parte), no por CUIT; `parte_documento_uk (empresa_id, documento_normalizado)` evita partes duplicadas por documento, así que alcanza. |
-| I18 | `periodo` dentro de una ventana razonable de `fecha_del_comprobante` | `select id,fecha_del_comprobante,periodo from comprobante_de_proveedor where periodo is not null and fecha_del_comprobante is not null and (periodo > date_trunc('month',now())::date or periodo < (fecha_del_comprobante - interval '24 months'));` | **NO** en la base: `cp_periodo_ck` solo exige que sea día 1 del mes (ventana de período solo en servidor, PERIODO-1b ya conocida). La consulta del archivo local es laxa; la de esta tabla es la propuesta. |
+| #   | Invariante                                                                                        | Consulta                                                                                                                                                                                                                                                                                                                                                                                                                                                    | ¿La base ya lo impide?                                                                                                                                                                                                                     |
+| --- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| I1  | `saldo_de_parte.saldo` = suma de `asiento_de_saldo.importe` por (empresa, parte, sentido, moneda) | `select a.empresa_id,a.parte_id,a.sentido,a.moneda,sum(a.importe) esperado, s.saldo from asiento_de_saldo a left join saldo_de_parte s using (empresa_id,parte_id,sentido,moneda) group by a.empresa_id,a.parte_id,a.sentido,a.moneda,s.saldo having s.saldo is distinct from sum(a.importe);`                                                                                                                                                              | Sí por construcción (el trigger `asiento_de_saldo_aplicar` actualiza el saldo en la misma transacción, 0092:350-360, y `saldo_de_parte_guardia` impide UPDATE directo). Consulta redundante salvo contra datos viejos.                     |
+| I2  | `saldo_de_stock.existencia` = suma de `renglon_de_movimiento.cantidad`                            | `select r.empresa_id,r.deposito_id,r.articulo_id,sum(r.cantidad) esperado,s.existencia from renglon_de_movimiento r left join saldo_de_stock s using (empresa_id,deposito_id,articulo_id) group by 1,2,3,s.existencia having s.existencia is distinct from sum(r.cantidad);`                                                                                                                                                                                | Sí (0030:695 y `saldo_de_stock_solo_por_movimientos`). Redundante.                                                                                                                                                                         |
+| I3  | existencia por (depósito, artículo) = suma de sus lotes                                           | `select s.empresa_id,s.deposito_id,s.articulo_id,s.existencia,sum(l.existencia) lotes from saldo_de_stock s join saldo_de_lote l using (empresa_id,deposito_id,articulo_id) group by 1,2,3,s.existencia having s.existencia <> sum(l.existencia);`                                                                                                                                                                                                          | Sí (`saldo_de_lote_cierra_con_el_nucleo`). Redundante.                                                                                                                                                                                     |
+| I4a | `tributos_total` = suma de tributos                                                               | `select c.id from comprobante_de_proveedor c left join (select empresa_id,comprobante_id,sum(importe) t from tributo_de_comprobante group by 1,2) t on t.empresa_id=c.empresa_id and t.comprobante_id=c.id where c.tributos_total <> coalesce(t.t,0);`                                                                                                                                                                                                      | **NO** (H-BASE-02). Esta consulta SÍ sirve.                                                                                                                                                                                                |
+| I4b | `neto_gravado` e `iva` = desglose por alícuota                                                    | `select c.id from comprobante_de_proveedor c left join (select empresa_id,comprobante_id,sum(neto) n,sum(iva) i from importe_por_alicuota where alicuota not in ('NO_GRAVADO','EXENTO') group by 1,2) a on a.empresa_id=c.empresa_id and a.comprobante_id=c.id where c.clase<>'SIN_COMPROBANTE' and (c.neto_gravado <> coalesce(a.n,0) or c.iva <> coalesce(a.i,0));`                                                                                       | **NO**. Sirve. (Ajustar el filtro de alícuota si `neto_gravado` incluye alícuota 0.)                                                                                                                                                       |
+| I5  | imputación de gasto suma 100                                                                      | `select empresa_id,comprobante_id,sum(porcentaje) from imputacion_de_comprobante group by 1,2 having sum(porcentaje)<>100;`                                                                                                                                                                                                                                                                                                                                 | Sí (CONSTRAINT TRIGGER diferido, 0129:233). Redundante.                                                                                                                                                                                    |
+| I6  | distribución de un asiento = su importe                                                           | `select a.id from asiento_de_saldo a join distribucion_de_asiento d on d.asiento_id=a.id and d.empresa_id=a.empresa_id group by a.id,a.importe having sum(d.importe)<>a.importe;`                                                                                                                                                                                                                                                                           | Sí (`distribucion_de_asiento_cuadre`). Redundante.                                                                                                                                                                                         |
+| I7a | espejo invierte el importe del original                                                           | `select e.id from asiento_de_saldo e join asiento_de_saldo o on o.id=e.anula_a and o.empresa_id=e.empresa_id where e.importe <> -o.importe;`                                                                                                                                                                                                                                                                                                                | Sí (`asiento_de_saldo_espejo_invalido`, 0092:340). Redundante.                                                                                                                                                                             |
+| I7b | anulación única por movimiento de stock                                                           | `select empresa_id,anula_a,count(*) from movimiento_de_stock where anula_a is not null group by 1,2 having count(*)>1;`                                                                                                                                                                                                                                                                                                                                     | Sí (`movimiento_de_stock_anula_a_uk`). Redundante.                                                                                                                                                                                         |
+| I8  | anulación de stock invierte cada renglón del original                                             | `select e.id from movimiento_de_stock e join movimiento_de_stock o on o.id=e.anula_a and o.empresa_id=e.empresa_id join renglon_de_movimiento re on re.movimiento_id=e.id and re.empresa_id=e.empresa_id left join renglon_de_movimiento ro on ro.movimiento_id=o.id and ro.empresa_id=o.empresa_id and ro.deposito_id=re.deposito_id and ro.articulo_id=re.articulo_id group by e.id having coalesce(sum(re.cantidad),0)+coalesce(sum(ro.cantidad),0)<>0;` | Parcial: `movimiento_de_stock_coherente_del_movimiento` (trigger) cubre la forma; no verifiqué que compare cantidad por renglón. SOSPECHA de brecha; la consulta sirve.                                                                    |
+| I9  | salidas GASTO_MENOR/OTRO sin rubro                                                                | `select id,categoria,registrado_en from movimiento_de_dinero where categoria in ('GASTO_MENOR','OTRO') and rubro_id is null;`                                                                                                                                                                                                                                                                                                                               | No para lo viejo (la NOT VALID no revisa lo guardado antes de 0134); sí para lo nuevo. Sirve para contar el pasivo de H-BASE-01.                                                                                                           |
+| I10 | todo `movimiento_de_dinero` tiene su `movimiento_caja` (salidas)                                  | `select m.id from movimiento_de_dinero m left join movimiento_caja c on c.empresa_id=m.empresa_id and c.id=m.movimiento_id where m.sentido='SALIDA' and c.id is null;`                                                                                                                                                                                                                                                                                      | Sí (`movimiento_caja_egreso_con_acto` + `movimiento_de_dinero_cuadre`). Redundante. (En el archivo /tmp/pgt/inv.sql quedó sin el filtro `sentido='SALIDA'`; las ENTRADAS tienen `movimiento_id` nulo por `movimiento_de_dinero_forma_ck`.) |
+| I11 | caja por sesión y medio = suma de movimientos                                                     | `select sesion_id,medio_de_pago_id,cuenta_de_cobro_id,sum(case when clase='ANULACION' then -importe else importe end) from movimiento_caja group by 1,2,3;`                                                                                                                                                                                                                                                                                                 | No hay columna de saldo para comparar: es un cálculo, no un invariante. El arqueo compara contra `arqueo_caja.esperado` (que tampoco tiene CHECK): ver H-BASE-05.                                                                          |
+| I12 | un solo pago VIGENTE por comprobante                                                              | `select empresa_id,comprobante_id,count(*) from pago_de_comprobante where estado='VIGENTE' group by 1,2 having count(*)>1;`                                                                                                                                                                                                                                                                                                                                 | Sí (`pago_vigente_uk`). Redundante.                                                                                                                                                                                                        |
+| I13 | `saldo_de_asiento.importe_imputado` = suma de imputaciones                                        | `select s.asiento_id from saldo_de_asiento s left join (select empresa_id,saldado_id,sum(importe) t from imputacion_de_saldo group by 1,2) i on i.empresa_id=s.empresa_id and i.saldado_id=s.asiento_id where s.importe_imputado <> coalesce(i.t,0);`                                                                                                                                                                                                       | Sí por disparadores (`saldo_de_asiento_guardia`). Redundante salvo datos viejos. (No consideré imputaciones deshechas: ajustar si se modelan.)                                                                                             |
+| I14 | ninguna fila sin empresa en tablas de negocio                                                     | `select 'trabajo',count(*) from trabajo where empresa_id is null;`                                                                                                                                                                                                                                                                                                                                                                                          | Sí en 164 de las 168 tablas con `empresa_id` (NOT NULL); las 4 nullable son de plataforma/grupo.                                                                                                                                           |
+| I15 | `cantidad_valorizada` ≤ existencia                                                                | `select c.* from costo_de_articulo c join saldo_de_stock s using (empresa_id,deposito_id,articulo_id) where c.cantidad_valorizada > greatest(s.existencia,0);`                                                                                                                                                                                                                                                                                              | **NO** (H-BASE-03). Sirve. (La existencia puede ser negativa por diseño.)                                                                                                                                                                  |
+| I16 | tributos por tipo (cuánto cae en `PERCEPCION_SIN_CLASIFICAR`)                                     | `select tipo,count(*),sum(importe) from tributo_de_comprobante group by 1;`                                                                                                                                                                                                                                                                                                                                                                                 | Informativa (PERCEP-1): mide cuánto se cargó sin clasificar.                                                                                                                                                                               |
+| I17 | duplicado fiscal de compra                                                                        | `select empresa_id,proveedor_id,tipo,punto_de_venta,numero,count(*) from comprobante_de_proveedor where estado<>'ANULADO' and tipo is not null group by 1,2,3,4,5 having count(*)>1;`                                                                                                                                                                                                                                                                       | Sí (`cp_duplicado_uk`). Ojo: la unicidad es por `proveedor_id` (parte), no por CUIT; `parte_documento_uk (empresa_id, documento_normalizado)` evita partes duplicadas por documento, así que alcanza.                                      |
+| I18 | `periodo` dentro de una ventana razonable de `fecha_del_comprobante`                              | `select id,fecha_del_comprobante,periodo from comprobante_de_proveedor where periodo is not null and fecha_del_comprobante is not null and (periodo > date_trunc('month',now())::date or periodo < (fecha_del_comprobante - interval '24 months'));`                                                                                                                                                                                                        | **NO** en la base: `cp_periodo_ck` solo exige que sea día 1 del mes (ventana de período solo en servidor, PERIODO-1b ya conocida). La consulta del archivo local es laxa; la de esta tabla es la propuesta.                                |
 
 ---
 
-
 ## C7. Pantallas
+
 ## (C) Invariantes-consulta (solo lectura, no corridas)
 
 Tablas y columnas verificadas en migraciones/0037, 0066, 0129. Marco: ¿la base ya lo impide?
@@ -2028,20 +2167,19 @@ Tablas y columnas verificadas en migraciones/0037, 0066, 0129. Marco: ¿la base 
 
 ---
 
-
 # ANEXO D. Barrido 3 (informes vs captura) de ventas
+
 # Barrido 3: lo que los informes necesitan vs lo que se captura (mis módulos)
 
-| Informe | ¿La carga captura lo necesario? | Hueco |
-|---|---|---|
-| Libro IVA Ventas | Por comprobante: neto gravado, IVA, exento, no gravado y desglose por alícuota (`comprobante_alicuota`), fecha de emisión, receptor, letra, número, sucursal | **No existe consulta ni pantalla de Libro IVA Ventas** (`grep -ri "libro.iva"` no da nada en `src/` ni `apps/`). Faltan **tributos/percepciones** (VFCP-17). Las NC se guardan con importes positivos: el informe debe restarlas por `clase`. Filtrar siempre por `ambiente = 'PRODUCCION'` (VFCP-1) |
-| Facturación por sucursal / mes | `comprobante.sucursal_id` fijado por la base e inmutable, `fecha_emision` | OK; ojo con fechas: `fecha_emision` (día de ARCA) vs `ticket.fecha_negocio` (jornada con corte) pueden diferir |
-| Ventas por departamento/rubro | `linea_cuenta.departamento_id` y `camino_de_clasificacion` sellados al vender (0047) | OK; el departamento de la CUENTA (0048) no es el del producto: no mezclar |
-| Ventas por medio de pago | `aplicacion_de_cobro.cobro_id` → `cobro`/`movimiento_caja` | Vínculo opaco (VFCP-3): el informe depende de un join sin FK |
-| Cierre de caja / cierre del día | Controles de ventas (`cuentas_abiertas`, `tickets_por_cobrar`, `cortesias`, `anulaciones`, `correcciones`, `pendientes_de_facturar`, `tickets_a_cuenta_corriente`) | `anulaciones` informa y no pide reconocimiento aunque el ticket esté cobrado (VFCP-9) |
-| Estado de cuenta del cliente | `ticket.cargado_a_parte_id` + libro | Acople solo servidor (VFCP-19) |
-| Stock valorizado / costo de lo vendido | Salida de stock por ejemplar original | Acople solo servidor (VFCP-19) |
-| Pendientes de facturar | `documento_de_ticket` + vigencia de fiscal | Cuenta un comprobante de homologación como facturado (VFCP-1) |
+| Informe                                | ¿La carga captura lo necesario?                                                                                                                                    | Hueco                                                                                                                                                                                                                                                                                                |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Libro IVA Ventas                       | Por comprobante: neto gravado, IVA, exento, no gravado y desglose por alícuota (`comprobante_alicuota`), fecha de emisión, receptor, letra, número, sucursal       | **No existe consulta ni pantalla de Libro IVA Ventas** (`grep -ri "libro.iva"` no da nada en `src/` ni `apps/`). Faltan **tributos/percepciones** (VFCP-17). Las NC se guardan con importes positivos: el informe debe restarlas por `clase`. Filtrar siempre por `ambiente = 'PRODUCCION'` (VFCP-1) |
+| Facturación por sucursal / mes         | `comprobante.sucursal_id` fijado por la base e inmutable, `fecha_emision`                                                                                          | OK; ojo con fechas: `fecha_emision` (día de ARCA) vs `ticket.fecha_negocio` (jornada con corte) pueden diferir                                                                                                                                                                                       |
+| Ventas por departamento/rubro          | `linea_cuenta.departamento_id` y `camino_de_clasificacion` sellados al vender (0047)                                                                               | OK; el departamento de la CUENTA (0048) no es el del producto: no mezclar                                                                                                                                                                                                                            |
+| Ventas por medio de pago               | `aplicacion_de_cobro.cobro_id` → `cobro`/`movimiento_caja`                                                                                                         | Vínculo opaco (VFCP-3): el informe depende de un join sin FK                                                                                                                                                                                                                                         |
+| Cierre de caja / cierre del día        | Controles de ventas (`cuentas_abiertas`, `tickets_por_cobrar`, `cortesias`, `anulaciones`, `correcciones`, `pendientes_de_facturar`, `tickets_a_cuenta_corriente`) | `anulaciones` informa y no pide reconocimiento aunque el ticket esté cobrado (VFCP-9)                                                                                                                                                                                                                |
+| Estado de cuenta del cliente           | `ticket.cargado_a_parte_id` + libro                                                                                                                                | Acople solo servidor (VFCP-19)                                                                                                                                                                                                                                                                       |
+| Stock valorizado / costo de lo vendido | Salida de stock por ejemplar original                                                                                                                              | Acople solo servidor (VFCP-19)                                                                                                                                                                                                                                                                       |
+| Pendientes de facturar                 | `documento_de_ticket` + vigencia de fiscal                                                                                                                         | Cuenta un comprobante de homologación como facturado (VFCP-1)                                                                                                                                                                                                                                        |
 
----------------------------------------------------------------------------------------------------
-
+---

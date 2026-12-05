@@ -31,6 +31,7 @@ Auditoría AUDITORÍA-INV, solo lectura. Nada de esto está implementado; no dej
 **Qué previene (caso real).** PERCEP-1: el dominio y la tabla `tributo_de_comprobante` soportan 7 tipos (`TIPOS_DE_TRIBUTO`, `comprobante.ts:138`) y la pantalla ofrece un campo «Percepciones». Mismo patrón, ya medido en esta auditoría: alícuotas 5 de 8 (`modelo-de-factura.ts:21` frente a `comprobante.ts:82`), 4 estados de calidad de lote con pantalla fija en «sin calidad» (`lotes-escritura-web.ts:66-70`), `carta_publica.modelo = CUADRICULA` sin entrada, nota de débito con acción pero sin pantalla (VFCP-4).
 
 **Cómo se implementaría.**
+
 - Un registro `arquitectura/paridad/enumerados-cargables.json` (hermano de `copias.json`; la propuesta (e) de la Parte 2 lo extiende). Una entrada por lista de dominio: `id`, `constante`, `archivo`, `cargable: true|false`, y por cada valor, uno de: `entrada: { pantalla: <ruta del modelo>, ofrecido: <constante o clave> }`, `sistema: "motivo"` (lo escribe el servidor, no se carga) o `deuda: { id: <id en registro.json>, vence }`.
 - Una prueba `test/arquitectura/capacidad-vs-entrada.test.ts` que: (1) lista por regex/AST las constantes `export const X = [...] as const` de `src/modulos/*/dominio` cuyo nombre empiece con los prefijos de enumerado y exige que cada una esté en el registro (fail closed: lo nuevo sin declarar falla); (2) para las `cargable: true`, importa la constante del dominio y la lista ofrecida por la pantalla y exige `ofrecidos ⊇ dominio − {sistema, deuda}` y `ofrecidos ⊆ dominio`; (3) una cuenta máxima fija de deudas que solo baja, y vencimiento ≤ 90 días, igual que `alcanzabilidad`.
 - Para que (2) sea posible la pantalla tiene que **derivar** su lista de la constante del dominio o exportar la suya; hoy se copia a mano (por eso hay subconjuntos). Este es el cambio de código real, no de la prueba: se hace por enumerado, empezando por alícuotas y tributos, no en bloque.
@@ -49,6 +50,7 @@ Auditoría AUDITORÍA-INV, solo lectura. Nada de esto está implementado; no dej
 **Qué previene (caso real).** Cuentas que no cierran sin que nada falle: cabecera de compra contra sus hijas (IVA por alícuota, tributos; sin cinturón en la base, H-BASE-02/COM-19), `total_segun_factura` contra `total_calculado` (COM-02), `costo_de_articulo` contra movimientos (H-BASE-03), filas anteriores a una restricción `NOT VALID` (0134), período contra fecha del comprobante (I18 de `base-migraciones.md`). La base ya impide muchas por construcción (esas consultas son redundantes salvo datos viejos); las de valor son las que la base no impide: I4a, I4b, I9, I15 e I18 en `base-migraciones.md`, y las C-3 a C-5 de stock y C-6/C-8 de compras en los anexos.
 
 **Formato y lugar.**
+
 - `arquitectura/invariantes/<modulo>.sql` o un JSON `arquitectura/invariantes/registro.json` con: `id`, `modulo`, `descripcion`, `consulta` (SELECT que devuelve filas SOLO si hay violación), `severidad`, `base_la_impide: bool`, `violacion` (script que inserta una fila mala dentro de una transacción para la violación inyectada) y `estado: VIGENTE|DEUDA`.
 - Una prueba de integración `test/integracion/invariantes-de-datos.test.ts` que (1) levanta el esquema con el arnés existente, (2) por cada invariante con `base_la_impide: false` inserta la violación inyectada en una transacción, comprueba que la consulta devuelve esa fila y hace rollback (demuestra que la consulta no está rota), (3) corre la consulta sobre el estado actual y exige 0 filas.
 - Una prueba estática `test/arquitectura/invariantes-registradas.test.ts`: toda tabla con importe o cantidad y toda constraint `CHECK` entre columnas de dos tablas tiene invariante registrada o está en deuda (fail closed). Esto engancha con «una regla, un lugar»: la consulta y su descripción viven una vez; el módulo no duplica la regla, solo la verifica.
@@ -56,6 +58,7 @@ Auditoría AUDITORÍA-INV, solo lectura. Nada de esto está implementado; no dej
 **Costo en CI.** Cada consulta es de solo lectura sobre un esquema chico: decenas de ms. Con ~40 invariantes, unos segundos más el arranque del arnés, que ya paga el job de integración. En la nocturna se puede correr además contra la base `preview` de Neon en **solo lectura** (nunca `production`; las reglas del repo lo prohíben).
 
 **Falsos positivos y límites.**
+
 - **Contra una base vacía no prueba nada.** El valor solo aparece si hay datos: por eso la violación inyectada es obligatoria, y la corrida con datos reales (preview, o el estado final de la suite de integración si las suites comparten base y no la vacían; **no verifiqué si lo hacen**) es el complemento.
 - Datos de prueba que violan una invariante a propósito (pruebas de rechazo): hay que ejecutar en una base propia o filtrar por empresa de prueba.
 - Invariantes que dependen de decisiones del dueño aún abiertas (nota de crédito ≤ lo facturado, D-11): se registran como `estado: DEUDA` con la pregunta, no como VIGENTE.
@@ -70,6 +73,7 @@ Auditoría AUDITORÍA-INV, solo lectura. Nada de esto está implementado; no dej
 **Qué previene (caso real).** `movimiento_de_dinero_rubro_obligatorio_ck` (0134:48-50): nació `NOT VALID` a propósito para no romper filas viejas, está fijada por `test/integracion/caja-salida-con-rubro-migracion.test.ts:155-179`, pero ninguna migración la valida (0 `VALIDATE CONSTRAINT`) y no figura en `registro.json` ni en `relajaciones-de-pruebas.json`. Mientras no se valide, una fila vieja sin rubro puede seguir existiendo sin que nada lo muestre (consulta I9).
 
 **Cómo se implementaría.**
+
 - `test/arquitectura/no-valid-con-plan.test.ts`: recorre `migraciones/*.sql`, encuentra cada `NOT VALID` (insensible a mayúsculas, incluso en `ALTER TABLE ... ADD CONSTRAINT`) y exige: o una migración posterior con `VALIDATE CONSTRAINT <mismo nombre>`, o una entrada en `registro.json` de un tipo nuevo `restriccion-no-validada` con `restriccion`, `archivo`, `vence` (≤ 90 días) y `plan` (qué dato viejo hay que sanear). Las migraciones selladas (`selladas.json`) no se tocan: la deuda vive en el registro, no en el SQL.
 - Una segunda mitad de integración (barata): `select conrelid::regclass, conname from pg_constraint where not convalidated;` sobre el esquema aplicado debe coincidir exactamente con el registro; así se detecta un `NOT VALID` que la regex no vio (por ejemplo, armado dinámicamente en un `DO`).
 - Violación inyectada: una migración sintética con `NOT VALID` sin plan; una entrada vencida; una entrada de una restricción que ya se validó.
@@ -87,6 +91,7 @@ Auditoría AUDITORÍA-INV, solo lectura. Nada de esto está implementado; no dej
 **Qué previene (caso real).** PERIODO-1b: la ventana del período la validaba solo la pantalla. Esta auditoría encontró una sola regla de dinero viva solo en pantalla (COM-06, la política «entra en el mes de carga»); el resto de las reglas de pantalla tienen par en servidor o base. Es decir, el patrón existe pero es raro hoy.
 
 **Cómo se implementaría.** En este repo **no hay zod en las apps**: los esquemas de entrada viven en `src/composicion/entradas-de-*.ts` (solo forma) y los modelos de pantalla en `apps/web/ui/plantillas/**/modelo-de-*.ts` (listas, topes, ventanas de fecha). Por eso no conviene un analizador de esquemas. Propuesta, en dos tramos:
+
 1. Registro de **límites y ventanas** de pantalla (`arquitectura/paridad/limites-de-pantalla.json`): cada constante exportada de un `modelo-de-*.ts` que sea un tope, una ventana de fecha o una lista cerrada se registra con su par (`servidor: <constante o función>`, `base: <constraint o "ninguna" con motivo>`). Una prueba exige que toda constante de ese tipo en `modelo-de-*.ts` esté registrada. Se apoya en el mismo mecanismo que P1 y en `fuente-unica` («un límite, un lugar»: idealmente la pantalla IMPORTA el límite del dominio y deja de tener copia).
 2. Inverso (esquemas del servidor sin cobertura de pantalla): ya lo da P1 para enumerados y `funciones-con-pantalla` para casos de uso; no hace falta una prueba nueva.
 
