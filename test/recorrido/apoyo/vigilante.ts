@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "playwright";
+import { medirPantallaChica } from "./pantalla-chica";
 
 /**
  * Lo que se vigila durante TODO el recorrido, en cada pantalla, sin que cada paso tenga que acordarse: errores de consola, errores de la
@@ -93,12 +94,14 @@ async function esperarElEstadoFinal(pagina: Page): Promise<void> {
   }
 }
 
-/** axe sobre la pantalla actual: devuelve las violaciones graves o críticas (las leves no frenan el recorrido). */
+/** axe sobre la pantalla actual: devuelve las violaciones graves o críticas (las leves no frenan el recorrido). Si la ventana es de celular, además mide las reglas de pantalla chica sin fallar (`pantalla-chica.ts`). */
 export async function violacionesGravesDeAxe(pagina: Page): Promise<string[]> {
   // El botón que se acaba de tocar sigue con el mouse encima y su color está en transición: se saca el mouse (el hover también transiciona) y se espera el estado final.
   await pagina.mouse.move(0, 0);
   await esperarElEstadoFinal(pagina);
   const resultado = await new AxeBuilder({ page: pagina }).analyze();
+  // Pantalla chica, en modo «solo midiendo» (DEC-PAN-001 a 003): informa y NUNCA falla ni cambia lo que devuelve esta función.
+  await medirPantallaChica(pagina);
   return resultado.violations
     .filter((v) => v.impact === "serious" || v.impact === "critical")
     .map(
