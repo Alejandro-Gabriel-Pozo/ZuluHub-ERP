@@ -319,20 +319,15 @@ export type EgresoDeCaja = Readonly<{
   ): Promise<Resultado<Readonly<{ anulacionId: string | null }>, CodigoDeEgresoDeCaja>>;
 }>;
 
-/**
- * Las salidas de Caja con rubro que lee compras para marcarlas contra un gasto (GS-MARCA; «Esa salida ya tiene factura»): compras declara el puerto y la composición lo IMPLEMENTA con una lectura que expone el `publico.ts`
- * de caja (compras no importa caja). Son LECTURAS (la empresa sale del contexto) y no autorizan: el permiso es el de la acción de compras. Las salidas salen sin el nombre de ningún tercero.
- */
+/** Las salidas de Caja con rubro que compras lee para marcarlas contra un gasto (GS-MARCA): la composición lo implementa con caja. Solo lecturas, sin nombres de terceros y sin autorizar. */
 export type SalidasParaCompras = Readonly<{
-  /** Las salidas con rubro NO anuladas de ese importe exacto, imputadas a una de esas sucursales y con la fecha de negocio a lo sumo `dias` antes o después de `fecha`, de la más reciente a la más antigua (hasta `limite`). */
+  /** Las NO anuladas de ese importe exacto, de esas sucursales y a lo sumo `dias` de `fecha`, las más recientes primero (hasta `limite`). */
   candidatas(
     tx: TxDeCompras | TxDeConsultasDeCompras,
     contexto: ContextoOperativo,
     entrada: Readonly<{
-      /** Texto decimal en pesos. */
       importe: string;
       sucursalIds: readonly string[];
-      /** `AAAA-MM-DD`. */
       fecha: string;
       dias: number;
       limite: number;
@@ -374,7 +369,7 @@ export type DependenciasDeCompras = Readonly<{
   >;
   /** El egreso de efectivo de caja para el pago en efectivo (la composición lo implementa con caja). */
   egresoDeCaja: EgresoDeCaja;
-  /** Las salidas de caja que se marcan contra un gasto (GS-MARCA; la composición lo implementa con caja). Sin él (una armado que no lo trae) no se marca nada: falla cerrado, `SALIDA_NO_ENCONTRADA`. */
+  /** Salidas de caja que se marcan contra un gasto (GS-MARCA). Sin él no se marca nada (cierra: `SALIDA_NO_ENCONTRADA`). */
   salidasDeCaja?: SalidasParaCompras | undefined;
   libroDeProveedores: LibroDeProveedores;
   /** La condición de la empresa frente al IVA (la composición la lee de los datos fiscales). */
