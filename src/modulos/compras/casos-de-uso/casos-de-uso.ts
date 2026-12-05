@@ -7,6 +7,10 @@ import { armarAnularPago, armarDeclararPago } from "./pagos";
 import { armarDeclararPagoACuenta, armarRegistrarAnticipoAProveedor } from "./pago-a-cuenta";
 import { armarAnularPagoACuenta } from "./anular-pago-a-cuenta";
 import {
+  armarAjustarSaldoDeProveedor,
+  armarAnularAjusteDeSaldo,
+} from "./ajustar-saldo-de-proveedor";
+import {
   armarAplicarAnticipoAFactura,
   armarDeshacerAplicacionDeAnticipo,
 } from "./aplicar-anticipo";
@@ -86,6 +90,8 @@ export function crearCasosDeUsoDeCompras(dependencias: DependenciasDeCompras) {
     declararPagoACuenta: armarDeclararPagoACuenta(dependencias),
     registrarAnticipoAProveedor: armarRegistrarAnticipoAProveedor(dependencias),
     anularPagoACuenta: armarAnularPagoACuenta(dependencias),
+    ajustarSaldoDeProveedor: armarAjustarSaldoDeProveedor(dependencias),
+    anularAjusteDeSaldo: armarAnularAjusteDeSaldo(dependencias),
     aplicarAnticipoAFactura: armarAplicarAnticipoAFactura(dependencias),
     deshacerAplicacionDeAnticipo: armarDeshacerAplicacionDeAnticipo(dependencias),
     anularRetencionDePago: armarAnularRetencionDePago(dependencias),

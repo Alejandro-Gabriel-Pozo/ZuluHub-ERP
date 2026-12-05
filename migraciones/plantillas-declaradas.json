@@ -40,6 +40,7 @@
     "cuenta_corriente.cargar_a_cuenta": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "cuenta_corriente.consultar_al_vender": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "cuenta_corriente.ver": ["ADMINISTRADOR", "GERENTE"],
+    "cuenta_de_proveedor.ajustar": ["ADMINISTRADOR", "GERENTE"],
     "cuentas.abrir": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "cuentas.agregar_linea": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "cuentas.anular": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],

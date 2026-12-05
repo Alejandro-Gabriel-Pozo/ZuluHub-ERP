@@ -2457,6 +2457,19 @@
       "decision": "DEC-COM-035"
     }
   },
+  "roles.accion.cuenta_de_proveedor.ajustar": {
+    "porDefecto": "Ajustar saldo",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-075"
+    }
+  },
   "roles.accion.cuenta_corriente.ver": {
     "porDefecto": "Ver las cuentas corrientes",
     "usos": [

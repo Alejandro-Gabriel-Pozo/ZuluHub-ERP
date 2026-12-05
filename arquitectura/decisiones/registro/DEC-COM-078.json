@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-078",
+  "fecha": "2026-12-04",
+  "quien": "sesión",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Anular un ajuste de saldo exige el mismo permiso que ajustar (cuenta_de_proveedor.ajustar): no hay un permiso aparte para anular.",
+  "que_cambia": "Quién anula un ajuste: gerente y administrador, igual que quien lo carga. Revertir, costo bajo: agregar un permiso de anular al catálogo, la matriz y las plantillas.",
+  "donde": "SUPUESTO del brief PR-CP-5 de Diseño, relayado por el orquestador, punto 3.2 (sin permiso nuevo)"
+}

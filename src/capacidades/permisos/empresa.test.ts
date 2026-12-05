@@ -181,6 +181,7 @@ const DEL_ADMINISTRADOR_DE_CLIENTES_Y_COMPRAS = [
   "gastos.registrar",
   "gastos.anular",
   "gastos.ajustar_imputacion",
+  "cuenta_de_proveedor.ajustar",
   "partes.desactivar",
   "partes.reactivar",
   "proveedores.editar_ficha",
@@ -355,9 +356,9 @@ describe("la matriz rol → acciones (roles fijos, decisión 18)", () => {
     });
   });
 
-  it("hay 199 acciones: 39 de empresa (5 de roles propios y su asignación), configuración fiscal y facturación, 45 de catálogo, carta y stock (34 de T0, 1 de CE0 y 6 de lotes de E6), 39 de caja, cierre y ventas (una de PR-S2 y tres del servicio), 47 de clientes y compras (una de rubros de gasto de GS-1, una de ver los rubros de GS-CAJA, tres de gastos de GS-2 y una de GS-3) y 16 de salón y comandas y 5 de cuenta corriente (2 de CC-1, 2 de CC-2 y 1 de CC-5)", () => {
+  it("hay 200 acciones: 39 de empresa (5 de roles propios y su asignación), configuración fiscal y facturación, 45 de catálogo, carta y stock (34 de T0, 1 de CE0 y 6 de lotes de E6), 39 de caja, cierre y ventas (una de PR-S2 y tres del servicio), 48 de clientes y compras (una de rubros de gasto de GS-1, una de ver los rubros de GS-CAJA, tres de gastos de GS-2 una de GS-3 y una de la cuenta del proveedor de CP-5) y 16 de salón y comandas y 5 de cuenta corriente (2 de CC-1, 2 de CC-2 y 1 de CC-5)", () => {
     const todas = Object.keys(PERMISOS_DE_EMPRESA);
-    expect(todas).toHaveLength(199);
+    expect(todas).toHaveLength(200);
     const porPrefijo = (prefijo: string) => todas.filter((a) => a.startsWith(`${prefijo}.`)).length;
     expect([
       porPrefijo("usuarios"),
