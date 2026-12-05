@@ -191,8 +191,8 @@ export function armarRegistrarNota(dependencias: DependenciasDeCompras, variante
             exento: c.exento,
             iva: c.iva,
             tributosTotal: c.tributosTotal,
-            // El tratamiento fiscal de la nota (crédito fiscal del IVA) no está verificado con el contador: se guarda cero, no se supone (D-32).
-            creditoFiscalComputable: "0.00",
+            // Decisión del dueño del 05/12/2026 (cambia D-32), NV contador: la nota computa crédito como la factura A; se guarda positivo y el Libro IVA le pone el signo.
+            creditoFiscalComputable: c.creditoFiscalComputable,
             totalCalculado: c.totalCalculado,
             totalSegunFactura: c.totalSegunFactura,
             proveedorCuit:
@@ -247,6 +247,7 @@ export function armarRegistrarNota(dependencias: DependenciasDeCompras, variante
               puntoDeVenta: nota.puntoDeVenta,
               numero: nota.numero,
               totalSegunNota: c.totalSegunFactura,
+              creditoFiscalComputable: c.creditoFiscalComputable,
               importes: c.importesPorAlicuota.length,
             },
           });
