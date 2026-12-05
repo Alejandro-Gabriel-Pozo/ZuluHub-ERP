@@ -1,6 +1,12 @@
 import type { ClaveDeTexto } from "../../../../../../src/capacidades/vocabulario/catalogo";
 import { periodoParaElServidor } from "../modelo-de-periodo";
 import {
+  PERCEPCIONES_VACIAS,
+  faltaLaDescripcion,
+  percepcionesParaElServidor,
+  type PercepcionesEscritas,
+} from "../modelo-de-percepciones";
+import {
   presentacionElegida,
   type RenglonEscrito,
   type RenglonCotizado,
@@ -53,7 +59,7 @@ export type FacturaEscrita = Readonly<{
   /** El mes de IVA (una fecha `AAAA-MM-01`, o vacío = el mes de la fecha) y si la persona lo tocó a mano (`PeriodoEscrito`). */
   periodo: string;
   periodoTocado: boolean;
-  percepciones: string;
+  percepciones: PercepcionesEscritas;
   totalSegunFactura: string;
   /** Solo para la primera factura de un proveedor sin CUIT. */
   cuit: string;
@@ -69,7 +75,7 @@ export const FACTURA_VACIA: FacturaEscrita = {
   vencimientoDePago: "",
   periodo: "",
   periodoTocado: false,
-  percepciones: "",
+  percepciones: PERCEPCIONES_VACIAS,
   totalSegunFactura: "",
   cuit: "",
   lineas: {},
@@ -151,7 +157,7 @@ function lista(factura: FacturaEscrita, lineas: readonly LineaParaElServidor[]):
   );
 }
 
-/** Lo que se manda a `cotizarFactura`; `null` mientras falta algo (nada que mostrar todavía). Las percepciones vacías son «no hay». */
+/** Lo que se manda a `cotizarFactura`; `null` mientras falta algo (nada que mostrar todavía). Las percepciones sin importe no salen. */
 export function facturaParaCotizar(
   factura: FacturaEscrita,
   renglones: readonly RenglonEscrito[],
@@ -166,7 +172,7 @@ export function facturaParaCotizar(
       precioNeto,
       alicuota,
     })),
-    percepciones: factura.percepciones === "" ? null : factura.percepciones,
+    percepciones: percepcionesParaElServidor(factura.percepciones),
     totalSegunFactura: factura.totalSegunFactura,
   };
 }
@@ -184,7 +190,8 @@ export function facturaParaElServidor(
     factura.puntoDeVenta === "" ||
     factura.numero === "" ||
     factura.fecha === "" ||
-    (pideCuit && factura.cuit === "")
+    (pideCuit && factura.cuit === "") ||
+    faltaLaDescripcion(factura.percepciones)
   ) {
     return null;
   }
@@ -196,7 +203,7 @@ export function facturaParaElServidor(
     vencimientoDePago: factura.vencimientoDePago === "" ? null : factura.vencimientoDePago,
     periodo: periodoParaElServidor(factura.periodo),
     lineas,
-    percepciones: factura.percepciones === "" ? null : factura.percepciones,
+    percepciones: percepcionesParaElServidor(factura.percepciones),
     totalSegunFactura: factura.totalSegunFactura,
     cuitDelProveedor: pideCuit ? factura.cuit : null,
   };

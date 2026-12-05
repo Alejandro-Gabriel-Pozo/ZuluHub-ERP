@@ -282,7 +282,7 @@ describe.skipIf(base === null)("compras: registrar un gasto «a pagar»", () => 
     ]).toEqual([1, 1, 2, 1, 1]);
   });
 
-  it("PERCEP-1: dos percepciones del mismo tipo, una sin descripción en «otro tributo» o una en cero se rechazan sin dejar nada", async () => {
+  it("PERCEP-1: dos percepciones del mismo tipo, una sin descripción en «otro tributo» o una negativa se rechazan sin dejar nada", async () => {
     const m = await armar();
     for (const percepciones of [
       [
@@ -290,7 +290,7 @@ describe.skipIf(base === null)("compras: registrar un gasto «a pagar»", () => 
         { tipo: "PERCEPCION_IVA", importe: "2.00" },
       ],
       [{ tipo: "OTRO_TRIBUTO", importe: "1.00" }],
-      [{ tipo: "PERCEPCION_MUNICIPAL", importe: "0.00" }],
+      [{ tipo: "PERCEPCION_MUNICIPAL", importe: "-1.00" }],
     ]) {
       const base = pedido(m);
       const r = await registrar(m, { ...base, gasto: { ...base.gasto, percepciones } });

@@ -152,28 +152,33 @@ export function leerFactura(valor: unknown): Resultado<FacturaPedida, ErrorDeFac
 const CAMPOS_DE_UNA_PERCEPCION: readonly string[] = ["tipo", "importe", "descripcion"];
 
 /**
- * Lee las percepciones que manda la pantalla como LISTA DE PERMITIDOS, cerrada (PERCEP-1): ausente o `null` es «no hay»; una lista con a lo sumo una por tipo, el tipo de los que se cargan (no «sin clasificar»), el importe un decimal en pesos MAYOR que
- * cero (texto, nunca número) y la descripción solo en «otro tributo» (y obligatoria ahí; su largo y su forma los comprueba `calcularComprobante`). Un campo de más, un tipo repetido o cualquier otra cosa es inválida (`null`). Sale ordenada por el orden fijo de los tipos:
+ * Lee las percepciones que manda la pantalla como LISTA DE PERMITIDOS, cerrada (PERCEP-1): ausente o `null` es «no hay»; una lista con a lo sumo una por tipo, el tipo de los que se cargan (no «sin clasificar»), el importe un decimal en pesos (texto, nunca número) mayor que
+ * cero; uno en cero es «no hay» y se descarta, y la descripción solo en «otro tributo» (y obligatoria ahí; su largo y su forma los comprueba `calcularComprobante`). Un campo de más, un tipo repetido o cualquier otra cosa es inválida (`null`). Sale ordenada por el orden fijo de los tipos:
  * el mismo pedido en otro orden es el mismo pedido (huella) y el reparto del gasto nombra cada una por su posición.
  */
 export function leerPercepciones(valor: unknown): readonly PercepcionPedida[] | null {
   if (valor === undefined || valor === null) return [];
   if (!Array.isArray(valor) || valor.length > TIPOS_DE_TRIBUTO_QUE_SE_CARGAN.length) return null;
   const leidas: PercepcionPedida[] = [];
+  const vistos = new Set<unknown>();
   for (const crudo of valor as unknown[]) {
     const p = comoRegistro(crudo);
     if (!Object.keys(p).every((campo) => CAMPOS_DE_UNA_PERCEPCION.includes(campo))) return null;
     const tipo = p["tipo"];
     if (!(TIPOS_DE_TRIBUTO_QUE_SE_CARGAN as readonly unknown[]).includes(tipo)) return null;
-    if (leidas.some((l) => l.tipo === tipo)) return null;
+    if (vistos.has(tipo)) return null;
+    vistos.add(tipo);
     const importe = p["importe"];
     if (typeof importe !== "string") return null;
     const unidades = leerImporte(importe);
-    if (unidades === null || unidades <= 0n) return null;
+    if (unidades === null || unidades < 0n) return null;
+    // Un importe en cero es «no hay» (como hoy): se descarta, pero lo demás de esa fila igual tiene que ser válido.
     const descripcion = textoOpcional(p["descripcion"]);
     if (descripcion === undefined) return null;
     const hayDescripcion = descripcion !== null && descripcion.trim() !== "";
-    if (tipo === "OTRO_TRIBUTO" ? !hayDescripcion : descripcion !== null) return null;
+    if (tipo === "OTRO_TRIBUTO" ? !hayDescripcion && unidades > 0n : descripcion !== null)
+      return null;
+    if (unidades === 0n) continue;
     leidas.push({
       tipo: tipo as TipoDeTributoQueSeCarga,
       importe,

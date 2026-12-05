@@ -334,8 +334,6 @@ describe("leerPercepciones", () => {
       [{ importe: "1" }],
       [{ tipo: "PERCEPCION_IVA" }],
       [{ tipo: "PERCEPCION_IVA", importe: 1 }],
-      [{ tipo: "PERCEPCION_IVA", importe: "0" }],
-      [{ tipo: "PERCEPCION_IVA", importe: "0.00" }],
       [{ tipo: "PERCEPCION_IVA", importe: "-1" }],
       [{ tipo: "PERCEPCION_IVA", importe: "abc" }],
       [{ tipo: "PERCEPCION_IVA", importe: "1", base: "100" }],
@@ -349,6 +347,26 @@ describe("leerPercepciones", () => {
       ],
     ];
     for (const m of malas) expect(leerPercepciones(m), JSON.stringify(m)).toBeNull();
+  });
+
+  it("un importe en cero es «no hay» y se descarta; lo demás de esa fila igual tiene que ser válido y su tipo cuenta como usado", () => {
+    expect(
+      leerPercepciones([
+        { tipo: "PERCEPCION_IVA", importe: "0" },
+        { tipo: "PERCEPCION_MUNICIPAL", importe: "0.00" },
+        { tipo: "OTRO_TRIBUTO", importe: "0.00" },
+        { tipo: "IMPUESTO_INTERNO", importe: "4" },
+      ]),
+    ).toEqual([{ tipo: "IMPUESTO_INTERNO", importe: "4", descripcion: null }]);
+    expect(
+      leerPercepciones([{ tipo: "PERCEPCION_IVA", importe: "0", descripcion: "x" }]),
+    ).toBeNull();
+    expect(
+      leerPercepciones([
+        { tipo: "PERCEPCION_IVA", importe: "0" },
+        { tipo: "PERCEPCION_IVA", importe: "5" },
+      ]),
+    ).toBeNull();
   });
 
   it("no pasa de seis", () => {

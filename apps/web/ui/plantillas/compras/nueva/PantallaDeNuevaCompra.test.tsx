@@ -510,12 +510,40 @@ describe("Nueva compra «Con factura» (Compras PR 7)", () => {
       fecha: "2026-11-20",
       vencimientoDePago: null,
       periodo: null,
-      percepciones: null,
+      percepciones: [],
       totalSegunFactura: "26000.00",
       cuitDelProveedor: null,
       lineas: [{ renglon: 1, cantidadFacturada: "2", precioNeto: "11000.00", alicuota: "21" }],
     });
     expect(Object.keys(pedido.factura).sort()).not.toContain("pago");
+  });
+
+  it("percepciones (PERCEP-1): un campo por tipo; sale la lista por tipo en el orden fijo; «otro tributo» sin descripción deja «Comprar y recibir» apagado y la descripción marcada", async () => {
+    const servidor = servidorFalso();
+    const { pantalla: p } = conFactura(servidor);
+    await render(p);
+    await cargarLaCompra("2", "11000");
+    await llenarElComprobante();
+    await userEvent.type(page.getByLabelText("Total según la factura"), "26000");
+    const comprar = boton("Comprar y recibir");
+    await expect.element(comprar).toBeEnabled();
+    await userEvent.type(page.getByLabelText("Percepción de Ingresos Brutos"), "1500");
+    await userEvent.type(page.getByLabelText("Percepción de IVA"), "300");
+    await userEvent.type(page.getByLabelText("Otro tributo", { exact: true }), "40");
+    const descripcion = page.getByLabelText("Descripción del tributo");
+    await expect.element(descripcion).toHaveAttribute("aria-invalid", "true");
+    await expect.element(comprar).toBeDisabled();
+    await userEvent.type(descripcion, "Tasa vial");
+    await expect.element(comprar).toBeEnabled();
+    tocar(comprar);
+    tocar(comprar);
+    await vi.waitFor(() => expect(servidor.pedidos.length).toBe(1));
+    const pedido = servidor.pedidos[0] as { factura: Record<string, unknown> };
+    expect(pedido.factura["percepciones"]).toEqual([
+      { tipo: "PERCEPCION_IVA", importe: "300.00" },
+      { tipo: "PERCEPCION_INGRESOS_BRUTOS", importe: "1500.00" },
+      { tipo: "OTRO_TRIBUTO", importe: "40.00", descripcion: "Tasa vial" },
+    ]);
   });
 
   it("período (PERIODO-1): una fecha de un mes anterior precarga el mes actual con el aviso; del mes actual lo deja vacío y sin aviso; lo tocado a mano no se pisa; sale solo el mes", async () => {

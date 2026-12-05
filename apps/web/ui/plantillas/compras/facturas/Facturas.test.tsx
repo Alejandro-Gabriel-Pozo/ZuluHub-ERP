@@ -586,6 +586,23 @@ describe("Cargar factura", () => {
     expect(Object.keys(pedido.factura)).not.toContain("remito");
   });
 
+  it("percepciones (PERCEP-1): los seis campos por tipo; sale la lista por tipo; «otro tributo» sin descripción deja «Cargar factura» apagado", async () => {
+    const servidor = servidorFalso();
+    await render(pantalla(servidor));
+    await cargarLaFactura();
+    await userEvent.type(page.getByLabelText("Percepción de otros impuestos nacionales"), "12");
+    await userEvent.type(page.getByLabelText("Otro tributo", { exact: true }), "3");
+    await expect.element(boton("Cargar factura")).toBeDisabled();
+    await userEvent.type(page.getByLabelText("Descripción del tributo"), "Tasa");
+    tocar(boton("Cargar factura"));
+    await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
+    const pedido = servidor.pedidos[0] as { factura: Record<string, unknown> };
+    expect(pedido.factura["percepciones"]).toEqual([
+      { tipo: "PERCEPCION_OTROS_NACIONALES", importe: "12.00" },
+      { tipo: "OTRO_TRIBUTO", importe: "3.00", descripcion: "Tasa" },
+    ]);
+  });
+
   it("período (PERIODO-1): una fecha de un mes anterior precarga el mes actual con el aviso; la del mes actual lo deja vacío y sin aviso; lo tocado a mano no se pisa; sale solo el mes", async () => {
     const servidor = servidorFalso();
     await render(pantalla(servidor));
