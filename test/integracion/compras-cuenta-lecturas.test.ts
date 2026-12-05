@@ -286,9 +286,16 @@ describe.skipIf(base === null)("compras: las lecturas de la cuenta de los provee
       saldoAcumulado: "1285.00",
       detalle: "Cuenta vieja",
       registradoPor: m.e.personaDelGerente,
-      anulaA: null,
+      anulado: true,
+      anula: null,
     });
+    expect(cargo).toMatchObject({ anulado: false, anula: null });
     expect(Number.isNaN(Date.parse(original?.registradoEn ?? ""))).toBe(false);
+    // La hora de Argentina es el mismo instante tres horas antes, con su desfase.
+    expect(Math.floor(Date.parse(original?.registradoEnArgentina ?? "") / 1000)).toBe(
+      Math.floor(Date.parse(original?.registradoEn ?? "") / 1000),
+    );
+    expect(original?.registradoEnArgentina).toMatch(/-03:00$/);
     expect(espejo).toMatchObject({
       clase: "AJUSTE_DE_SALDO",
       naturaleza: "ANULACION",
@@ -296,7 +303,15 @@ describe.skipIf(base === null)("compras: las lecturas de la cuenta de los provee
       saldoAcumulado: "1210.00",
       detalle: "Se cargó mal",
       registradoPor: m.e.administrador.personaId,
-      anulaA: ajuste.ajusteId,
+      // La marca «anulado» va solo en el original; el registro que anula identifica a quién anula.
+      anulado: false,
+      anula: {
+        asientoId: ajuste.ajusteId,
+        clase: "AJUSTE_DE_SALDO",
+        importe: "75.00",
+        registradoEn: original?.registradoEn,
+        registradoEnArgentina: original?.registradoEnArgentina,
+      },
     });
     // El rango recorta las líneas, no el saldo corrido.
     const hoy = new Date().toISOString().slice(0, 10);
@@ -339,13 +354,13 @@ describe.skipIf(base === null)("compras: las lecturas de la cuenta de los provee
         roles: ["CUSTOMER"],
       }),
     );
-    const pedidos = (quien: typeof m.e.gerente, proveedorId = m.proveedor) =>
-      [
-        () => cuentas.proveedoresConSaldo(quien),
-        () => cuentas.estadoDeCuentaDelProveedor(quien, { proveedorId }),
-        () => cuentas.facturasAPagarDelProveedor(quien, { proveedorId }),
-        () => cuentas.saldoPorSucursalDelProveedor(quien, { proveedorId }),
-      ] as const;
+    type Lectura = () => Promise<Parameters<typeof codigoDe>[0]>;
+    const pedidos = (quien: typeof m.e.gerente, proveedorId = m.proveedor): readonly Lectura[] => [
+      () => cuentas.proveedoresConSaldo(quien),
+      () => cuentas.estadoDeCuentaDelProveedor(quien, { proveedorId }),
+      () => cuentas.facturasAPagarDelProveedor(quien, { proveedorId }),
+      () => cuentas.saldoPorSucursalDelProveedor(quien, { proveedorId }),
+    ];
     // El operador (aun con un proveedor que no existe) recibe lo mismo: sin permiso, antes de leer.
     for (const leer of pedidos(m.e.operador, nuevoId()))
       expect(codigoDe(await leer())).toBe("SIN_PERMISO");

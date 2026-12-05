@@ -74,14 +74,24 @@ export type MovimientoDeLaCuenta = Readonly<{
   /** El saldo real a ese momento (el recorte por fechas no lo cambia). */
   saldoAcumulado: string;
   fechaNegocio: string;
-  /** Cuándo se registró (instante, ISO 8601 en UTC). */
+  /** Cuándo se registró (instante real de inserción, ISO 8601 en UTC). */
   registradoEn: string;
-  /** Quién lo registró (el id de la persona). */
+  /** El mismo instante en hora de Argentina (UTC-3), `AAAA-MM-DDTHH:MM:SS-03:00`: el día de Argentina de un registro de las 23:30 es el suyo, no el siguiente en UTC. */
+  registradoEnArgentina: string;
+  /** Quién lo registró (el id de la persona; la pantalla lo muestra con la lectura de personas, nunca el id). */
   registradoPor: string;
   /** El motivo, en un ajuste y en su anulación; `null` en el resto. */
   detalle: string | null;
-  /** Si es el espejo de una anulación, el asiento que anula. */
-  anulaA: string | null;
+  /** `true` SOLO en el movimiento original que ya tiene su anulación; el registro que anula (el espejo) nunca lleva la marca. */
+  anulado: boolean;
+  /** Si es el registro que anula a otro movimiento, el movimiento que anula (su tipo, importe y cuándo se registró); `null` en el resto. */
+  anula: Readonly<{
+    asientoId: string;
+    clase: string;
+    importe: string;
+    registradoEn: string;
+    registradoEnArgentina: string;
+  }> | null;
   venceEl: string | null;
   origenTipo: string;
   origenId: string;

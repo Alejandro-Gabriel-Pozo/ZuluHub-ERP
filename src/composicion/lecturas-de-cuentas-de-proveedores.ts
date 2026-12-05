@@ -21,6 +21,7 @@ import { ARS } from "../primitivas/dinero/moneda";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import { fechaCivilDesdeTexto, type FechaCivil } from "../primitivas/tiempo/fecha-civil";
 import { hoyEnArgentina } from "../primitivas/tiempo/fecha-civil-hasta-hoy";
+import { instanteIsoEnArgentina } from "../primitivas/tiempo/instante-en-argentina";
 import {
   ORDENES_DE_PROVEEDORES_CON_SALDO,
   type DependenciasDeLecturasDeCuentas,
@@ -190,20 +191,21 @@ export function crearLecturasDeCuentasDeProveedores(d: DependenciasDeLecturasDeC
       return leer(contexto, async (tx) => {
         const proveedorId = await proveedorDeLaCuenta(tx, contexto, entrada.proveedorId);
         if (proveedorId === null) return ok(null);
-        const lineas = await estadoDeCuenta(
-          tx,
-          contexto,
-          proveedorId,
-          "A_PAGAR",
-          rango.desde,
-          rango.hasta,
-        );
+        // Todas las líneas (sin rango): de ellas sale qué movimiento ya tiene su anulación y a quién anula cada espejo, aunque el rango recorte lo que se muestra.
+        const todas = await estadoDeCuenta(tx, contexto, proveedorId, "A_PAGAR");
+        const lineas =
+          rango.desde === undefined && rango.hasta === undefined
+            ? todas
+            : await estadoDeCuenta(tx, contexto, proveedorId, "A_PAGAR", rango.desde, rango.hasta);
+        const anulados = new Set(todas.flatMap((l) => (l.anulaA === null ? [] : [l.anulaA])));
+        const porId = new Map(todas.map((l) => [l.asientoId, l]));
         const visibles = lineas.slice(-MAXIMO_DE_MOVIMIENTOS_DEL_ESTADO_DE_CUENTA);
         const movimientos: MovimientoDeLaCuenta[] = [];
         for (const l of visibles) {
           const asiento = await tx.asientos.obtener(contexto.empresaId, l.asientoId);
           if (asiento === null)
             throw new Error("el estado de cuenta nombra un asiento que no existe");
+          const original = l.anulaA === null ? undefined : porId.get(l.anulaA);
           movimientos.push({
             asientoId: l.asientoId,
             clase: l.clase,
@@ -212,9 +214,26 @@ export function crearLecturasDeCuentasDeProveedores(d: DependenciasDeLecturasDeC
             saldoAcumulado: importeATexto(l.saldoAcumulado),
             fechaNegocio: l.fechaNegocio,
             registradoEn: l.registradoEn.toISOString(),
+            registradoEnArgentina: instanteIsoEnArgentina(l.registradoEn),
             registradoPor: asiento.registradoPor,
             detalle: l.detalle,
-            anulaA: l.anulaA,
+            anulado: l.naturaleza === "ORIGINAL" && anulados.has(l.asientoId),
+            anula:
+              l.anulaA === null
+                ? null
+                : original === undefined
+                  ? (() => {
+                      throw new Error(
+                        "el espejo de un movimiento apunta a uno que no está en la cuenta",
+                      );
+                    })()
+                  : {
+                      asientoId: original.asientoId,
+                      clase: original.clase,
+                      importe: importeATexto(original.importe),
+                      registradoEn: original.registradoEn.toISOString(),
+                      registradoEnArgentina: instanteIsoEnArgentina(original.registradoEn),
+                    },
             venceEl: l.venceEl,
             origenTipo: l.origenTipo,
             origenId: l.origenId,
