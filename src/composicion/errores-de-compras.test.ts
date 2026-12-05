@@ -62,6 +62,32 @@ describe("traducirErrorDeCompras", () => {
     "CONDICION_DE_IVA_NO_DISPONIBLE",
     "SIN_SESION_ABIERTA",
     "LINEA_SIN_PRECIO",
+    // Los que el genérico cubre y nadie ejercitaba (GS-MARCA suma los últimos cuatro): cada uno sale como el genérico, nunca vacío.
+    "PERIODO_INVALIDO",
+    "RUBRO_DE_GASTO_INACTIVO",
+    "ASIENTO_DEL_PAGO_NO_ENCONTRADO",
+    "ASIENTO_DE_LA_NOTA_NO_ENCONTRADO",
+    "LA_SUMA_DE_LOS_MEDIOS_NO_ES_EL_TOTAL",
+    "NADA_PARA_PAGAR",
+    "REEMPLAZO_DE_FACTURA_NO_ANULADA",
+    "REEMPLAZO_DE_OTRO_PROVEEDOR",
+    "NOTA_DE_DEBITO_DE_FACTURA_ANULADA",
+    "NOTA_DE_DEBITO_DE_OTRO_PROVEEDOR",
+    "NOTA_DE_DEBITO_SIN_FACTURA",
+    "NOTA_DE_DEBITO_NO_ENCONTRADA",
+    "RETENCION_INVALIDA",
+    "IMPUTACION_DE_PAGO_INVALIDA",
+    "IMPUTACIONES_EXCEDEN_LO_CANCELADO",
+    "ANTICIPO_APLICADO",
+    "APLICACION_EXCEDE_LO_DISPONIBLE",
+    "RETENCION_NO_ENCONTRADA",
+    "IMPORTE_DE_APLICACION_INVALIDO",
+    "RETENCION_YA_ANULADA",
+    "DATOS_DE_RETENCION_CAMBIARON",
+    "SALIDA_NO_ENCONTRADA",
+    "SALIDA_NO_CANDIDATA",
+    "MARCA_NO_ENCONTRADA",
+    "MARCA_YA_ANULADA",
     // De stock y del directorio: otro módulo puede sumar uno sin romper compras.
     "PRODUCTO_OCULTO",
     "DEPOSITO_INACTIVO",
@@ -69,6 +95,10 @@ describe("traducirErrorDeCompras", () => {
     "UN_ERROR_QUE_NADIE_CONOCE",
   ])("%s sale como el genérico", (error) => {
     expect(traducirErrorDeCompras(error)).toEqual(GENERICO);
+  });
+
+  it("una marca de salida ya hecha sale como el genérico y no lleva el id de la ganadora", () => {
+    expect(traducirErrorDeCompras({ error: "SALIDA_YA_MARCADA", marcaId: ID })).toEqual(GENERICO);
   });
 
   it.each([
