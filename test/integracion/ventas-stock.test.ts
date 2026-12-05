@@ -612,7 +612,16 @@ describe.skipIf(base === null)("ventas con stock: cerrar descuenta, anular devue
     );
     expect(excepciones).toHaveLength(1);
     expect(excepciones[0]?.actor_persona_id).toBe(e.gerente.personaId);
+    // «Cuándo»: la excepción lleva su momento, el mismo del movimiento que dejó la existencia en negativo.
     expect(excepciones[0]?.creado_en).toBeInstanceOf(Date);
+    const desfase = await m.filas<{ segundos: number }>(
+      `select abs(extract(epoch from (a.creado_en - mv.registrado_en)))::float8 as segundos
+         from auditoria_empresa a join movimiento_de_stock mv on mv.id::text = a.entidad_id
+        where a.empresa_id = $1 and a.accion = 'CONTROL_EXCEPCION'`,
+      [e.empresa],
+    );
+    expect(desfase).toHaveLength(1);
+    expect(desfase[0]?.segundos).toBeLessThan(60);
   });
 
   it("una falla en el MEDIO del cierre, después de que stock escribió, deja todo como estaba: ni número, ni ticket, ni salida; el reintento cierra", async () => {
@@ -1050,10 +1059,16 @@ describe.skipIf(base === null)("ventas con stock: cerrar descuenta, anular devue
         existenciaResultante: "-1.0000",
       },
     });
+    // «Cuándo»: la excepción lleva su momento, el mismo del movimiento que dejó la existencia en negativo.
     expect(excepciones[0]?.creado_en).toBeInstanceOf(Date);
-    expect(Math.abs(Date.now() - (excepciones[0]?.creado_en.getTime() ?? 0))).toBeLessThan(
-      10 * 60_000,
+    const desfase = await m.filas<{ segundos: number }>(
+      `select abs(extract(epoch from (a.creado_en - mv.registrado_en)))::float8 as segundos
+         from auditoria_empresa a join movimiento_de_stock mv on mv.id::text = a.entidad_id
+        where a.empresa_id = $1 and a.accion = 'CONTROL_EXCEPCION'`,
+      [e.empresa],
     );
+    expect(desfase).toHaveLength(1);
+    expect(desfase[0]?.segundos).toBeLessThan(60);
   });
 
   it("idempotencia: repetir la venta confirmada (misma clave) y el doble clic en «Confirmar» dejan UNA venta, UN descuento y UNA excepción", async () => {
