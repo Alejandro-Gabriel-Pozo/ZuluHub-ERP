@@ -20,8 +20,16 @@ let ultimo: PercepcionesEscritas = PERCEPCIONES_VACIAS;
 
 function Controlado() {
   const [valor, setValor] = useState<PercepcionesEscritas>(PERCEPCIONES_VACIAS);
-  ultimo = valor;
-  return <CamposDePercepciones valor={valor} alCambiar={setValor} textos={textosDeNuevaCompra()} />;
+  return (
+    <CamposDePercepciones
+      valor={valor}
+      alCambiar={(nuevo) => {
+        ultimo = nuevo;
+        setValor(nuevo);
+      }}
+      textos={textosDeNuevaCompra()}
+    />
+  );
 }
 
 describe("CamposDePercepciones", () => {
