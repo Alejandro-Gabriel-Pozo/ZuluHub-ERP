@@ -123,6 +123,8 @@ export type LoDeNuevaCompra = Readonly<{
   /** Los depósitos de uso normal y activos de la sucursal, SOLO si hay más de uno (con uno, la compra lo toma sola; con ninguno o sin poder leerlos, no se ofrece elegir). */
   depositos: readonly Readonly<{ id: string; nombre: string }>[];
   puedeAgregarProveedor: boolean;
+  /** La persona puede abrir «Datos fiscales» (`datos_fiscales.editar`): solo ayuda para ofrecer el enlace cuando faltan; la pantalla de destino vuelve a pedir el permiso. */
+  puedeIrADatosFiscales: boolean;
   /** La empresa compra «Con factura»: la pantalla dibuja el bloque de la factura. Lo dice el servidor (`nivelParaComprar`); la pantalla no lo decide. */
   conFactura: boolean;
 }>;
@@ -138,6 +140,7 @@ export async function cargarLoDeNuevaCompra(
   const nivel = await leerElNivelParaComprar(dependencias, contexto);
   if (!nivel.ok) return nivel;
   const puedeAgregarProveedor = await puedeLaAccion(contexto, "partes.crear");
+  const puedeIrADatosFiscales = await puedeLaAccion(contexto, "datos_fiscales.editar");
   const lista = await cargarLosDepositos(contexto);
   const normales = lista.ok
     ? lista.dato.depositos
@@ -149,6 +152,7 @@ export async function cargarLoDeNuevaCompra(
     dato: {
       depositos: normales.length > 1 ? normales : [],
       puedeAgregarProveedor,
+      puedeIrADatosFiscales,
       conFactura: nivel.dato.conFactura,
     },
   };

@@ -363,6 +363,41 @@ describe("Nueva compra: el envío", () => {
     expect(servidor.pedidos[1]?.["clave"]).toBe(servidor.pedidos[0]?.["clave"]);
   });
 
+  it("E1-03: los puntos de venta sin declarar dicen DÓNDE se corrige; los datos fiscales faltantes llevan el enlace «Datos fiscales» solo si la persona puede abrirlos", async () => {
+    const puntos = servidorFalso(() =>
+      Promise.resolve({ ok: false, error: errorDeCodigo("COMPRAS_PUNTO_DE_VENTA_NO_DECLARADO") }),
+    );
+    await render(pantalla(puntos));
+    await cargarLaCompra();
+    tocar(boton("Comprar y recibir"));
+    await expect.element(page.getByText("Falta declarar los puntos de venta")).toBeVisible();
+    await expect.element(page.getByText("Declaralos en la ficha del proveedor")).toBeVisible();
+  });
+
+  const sinDatosFiscales = () =>
+    servidorFalso(() =>
+      Promise.resolve({ ok: false, error: errorDeCodigo("FISCAL_SIN_DATOS_FISCALES") }),
+    );
+
+  it("E1-03: sin el permiso de datos fiscales el aviso dice qué falta y NO lleva enlace (todo nace cerrado)", async () => {
+    await render(pantalla(sinDatosFiscales()));
+    await cargarLaCompra();
+    tocar(boton("Comprar y recibir"));
+    await expect
+      .element(page.getByText("Faltan los datos fiscales confirmados de la empresa."))
+      .toBeVisible();
+    expect(page.getByRole("link", { name: "Datos fiscales" }).elements()).toHaveLength(0);
+  });
+
+  it("E1-03: con el permiso de datos fiscales el aviso lleva el enlace «Datos fiscales» a su pantalla", async () => {
+    await render(pantalla(sinDatosFiscales(), { puedeIrADatosFiscales: true }));
+    await cargarLaCompra();
+    tocar(boton("Comprar y recibir"));
+    await expect
+      .element(page.getByRole("link", { name: "Datos fiscales" }))
+      .toHaveAttribute("href", "/configuracion-fiscal/datos-fiscales");
+  });
+
   it("un rechazo de negocio (remito repetido) se ve con su texto, no navega y el próximo toque es otro intento con otra clave", async () => {
     const servidor = servidorFalso(() =>
       Promise.resolve({ ok: false, error: errorDeCodigo("COMPRAS_REMITO_REPETIDO") }),

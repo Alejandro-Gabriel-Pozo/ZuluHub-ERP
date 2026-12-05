@@ -335,5 +335,18 @@
     "fuente": {
       "decision": "DEC-COM-020"
     }
+  },
+  "compras.error.puntos_de_venta_donde": {
+    "porDefecto": "Declaralos en la ficha del proveedor",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/nueva/textos-de-nueva-compra.ts",
+        "nombre": "textosDeNuevaCompra"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-156"
+    }
   }
 }

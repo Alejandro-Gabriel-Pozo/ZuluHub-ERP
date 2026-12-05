@@ -13,6 +13,8 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
  *     aprobado de la maqueta, `compra.html` 09/11/2026; el peso va en la unidad base) y «Precio por» ofrece también la presentación elegida (rotulada con su nombre: sin texto nuevo). Sin «Falta pesar» ni «se
  *     confirma al pesar»: la cotización espera al peso, no se muestra nada hasta tenerlo. «Recibir» (recepción separada) sigue por unidad.
  *  3. «Entra a tu stock» y «Costo por unidad de stock» se muestran ANTES de guardar, con la cuenta del servidor (`cotizarCompra`), no con una cuenta de la pantalla (dueño, 23/11/2026, pregunta 7).
+ *  3b. Cuando la factura se rechaza, la pantalla dice DÓNDE se corrige (E1-03, dueño 05/12/2026): con los puntos de venta sin declarar, «Declaralos en la ficha del proveedor»; con los datos fiscales de la empresa sin confirmar
+ *     («Faltan los datos fiscales confirmados de la empresa.»), un enlace «Datos fiscales» (rótulo ya existente) visible SOLO para quien tiene `datos_fiscales.editar`; sin el permiso queda el aviso sin enlace.
  *  4. El remito se carga en esta misma pantalla, antes de «Comprar y recibir» (la maqueta lo pide en una segunda pantalla, «Recibir»): el brief PR-6 lo pone como un paso de la misma pantalla y evita
  *     una pantalla intermedia sin función propia en la primera versión.
  *  5. «Agregar proveedor» es un botón debajo del buscador y no la última opción del desplegable (el proveedor se elige buscando, no con un desplegable: la lista del directorio no cabe en uno).
