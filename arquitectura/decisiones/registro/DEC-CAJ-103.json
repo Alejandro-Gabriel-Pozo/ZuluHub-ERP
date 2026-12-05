@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-103",
+  "fecha": "2026-12-05",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Una devolución de dinero en efectivo mayor al efectivo esperado de la sesión también se BLOQUEA (NO a «solo avisar»), igual que cualquier salida; cada línea en efectivo se mide en orden dentro de la misma transacción y, si una no alcanza, no se escribe ninguna. El cliente recupera su plata devolviendo por otro medio (tarjeta, transferencia), que no se mide.",
+  "que_cambia": "Antes la devolución en efectivo entraba igual y avisaba EFECTIVO_NO_ALCANZA. Revertir: sacar la devolución de la regla (pasar un parámetro de política a registrarEgresoEnTx). Sin migración.",
+  "donde": "src/modulos/caja/dominio/movimiento.ts (decidirEgresoDeEfectivo), src/modulos/caja/egreso/egreso-por-origen.ts; brief PR-CAJ-1 (Diseño, 05/12/2026); confirmada por el dueño el 05/12/2026 en el chat, vía el orquestador"
+}

@@ -1732,38 +1732,34 @@ describe.skipIf(base === null)("operación de caja: casos de uso y consultas", (
       expect(await foto(m)).toBe(antes);
     });
 
-    it("un egreso mayor al efectivo esperado se PERMITE y deja la auditoría EGRESO_SUPERA_EFECTIVO (el esperado puede quedar negativo)", async () => {
+    it("un egreso mayor al efectivo esperado se BLOQUEA (DEC-CAJ-100): no escribe movimiento ni auditoría y el esperado no se mueve; uno igual al esperado pasa y deja la caja en cero", async () => {
       const m = await mundo();
       const sesion = await abrir(m, { fondo: "100.00" });
+      const antes = await foto(m);
       const r = await manual(m, sesion, {
         sentido: "EGRESO",
         importe: pesos("999999999.00"),
         motivo: "Retiro del dueño",
       });
-      expect(r.ok).toBe(true);
-      expect(await esperadoDe(sesion)).toBe("-999999899.00");
-      expect(await constancias(m, "EGRESO_SUPERA_EFECTIVO")).toEqual([
-        expect.objectContaining({
-          entidad_id: r.ok ? r.valor.movimientoId : "",
-          despues: { sesionId: sesion, efectivoEsperadoAntes: "100.00", egreso: "-999999999.00" },
-        }),
-      ]);
-      // Un egreso igual al esperado no lo supera.
-      const otra = await mundo();
-      const sesionOtra = await abrir(otra, { fondo: "100.00" });
-      expect(
-        (await manual(otra, sesionOtra, { sentido: "EGRESO", importe: pesos("100.00") })).ok,
-      ).toBe(true);
-      expect(await auditorias(otra, "EGRESO_SUPERA_EFECTIVO")).toBe(0);
+      expect(r).toEqual({ ok: false, error: "CAJA_SIN_EFECTIVO_SUFICIENTE" });
+      expect(await esperadoDe(sesion)).toBe("100.00");
+      expect(await foto(m)).toBe(antes);
+      expect(await auditorias(m, "MOVIMIENTO_MANUAL_REGISTRADO")).toBe(0);
+      // Un egreso igual al esperado pasa: queda en cero, no por debajo.
+      expect(await manual(m, sesion, { sentido: "EGRESO", importe: pesos("100.00") })).toMatchObject(
+        { ok: true },
+      );
+      expect(await esperadoDe(sesion)).toBe("0.00");
+      expect(await auditorias(m, "EGRESO_SUPERA_EFECTIVO")).toBe(0);
     });
 
-    it("un ingreso no deja el aviso de egreso aunque el esperado esté en negativo", async () => {
+    it("un ingreso no tiene piso: pasa con el esperado en cero", async () => {
       const m = await mundo();
-      const sesion = await abrir(m, { fondo: "10.00" });
-      await manual(m, sesion, { sentido: "EGRESO", importe: pesos("50.00") });
-      expect(await auditorias(m, "EGRESO_SUPERA_EFECTIVO")).toBe(1);
-      await manual(m, sesion, { sentido: "INGRESO", importe: pesos("1.00") });
-      expect(await auditorias(m, "EGRESO_SUPERA_EFECTIVO")).toBe(1);
+      const sesion = await abrir(m, { fondo: "0.00" });
+      expect(await manual(m, sesion, { sentido: "INGRESO", importe: pesos("1.00") })).toMatchObject(
+        { ok: true },
+      );
+      expect(await esperadoDe(sesion)).toBe("1.00");
     });
 
     it("atomicidad: si falla la auditoría no queda el movimiento", async () => {

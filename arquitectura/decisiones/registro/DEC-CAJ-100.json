@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-100",
+  "fecha": "2026-12-05",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Una salida de efectivo no puede dejar el efectivo esperado de la sesión de caja por debajo de cero: se BLOQUEA, calculado en el servidor dentro de la misma operación y con la sesión de caja bloqueada (FOR UPDATE) mientras se paga, para que dos pagos simultáneos no la dejen en negativo. Rige para el pago a proveedor en efectivo, la salida de dinero y el egreso manual. El texto «No hay efectivo suficiente en la caja para esta salida.» (caja.error.sin_efectivo_suficiente) queda aprobado.",
+  "que_cambia": "Antes un egreso mayor al efectivo esperado se permitía y dejaba la constancia EGRESO_SUPERA_EFECTIVO (que deja de escribirse). Revertir: quitar la llamada a decidirEgresoDeEfectivo en registrarEgresoEnTx y en el egreso manual (la cerradura FOR UPDATE puede quedar). Sin migración.",
+  "donde": "src/modulos/caja/dominio/movimiento.ts (decidirEgresoDeEfectivo), src/modulos/caja/egreso/egreso-por-origen.ts; brief PR-CAJ-1 (Diseño, 05/12/2026); confirmada por el dueño el 05/12/2026 en el chat, vía el orquestador"
+}
