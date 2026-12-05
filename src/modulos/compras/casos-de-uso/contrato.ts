@@ -42,7 +42,10 @@ export type CodigoDelLibroDeProveedores =
   | "IMPUTACIONES_EXCEDEN_LO_CANCELADO"
   | "ANTICIPO_APLICADO"
   | "APLICACION_EXCEDE_LO_DISPONIBLE"
-  | "IMPORTE_DE_APLICACION_INVALIDO";
+  | "IMPORTE_DE_APLICACION_INVALIDO"
+  | "MOTIVO_REQUERIDO"
+  | "AJUSTE_NO_ENCONTRADO"
+  | "AJUSTE_YA_ANULADO";
 
 /**
  * El puerto del libro de saldos que declara compras y IMPLEMENTA la composición con `saldos_de_partes` (L1: compras no importa el libro). Corre en la transacción de la factura y NO autoriza
@@ -273,6 +276,44 @@ export type LibroDeProveedores = Readonly<{
         aplicado: string;
         pendiente: string;
       }>[],
+      CodigoDelLibroDeProveedores
+    >
+  >;
+  /**
+   * El ajuste manual del saldo (CP-5): un asiento `AJUSTE_DE_SALDO` a nombre del proveedor, «Debemos más» (+) o «Debemos menos» (−) por `importe` (texto decimal en pesos, positivo), con el motivo en el detalle, sin imputar a ninguna
+   * factura y repartido por sucursal con `porcentajes` (la regla del gasto; `null` = «sin sucursal»). El asiento y la clave salen de `clave`: repetir el mismo pedido devuelve lo hecho (`yaExistia`) y la misma clave con otro contenido es
+   * `CLAVE_REUTILIZADA`. Con `soloRepeticion` solo mira si la clave ya hizo algo (`asientoId` y `yaExistia`) o es reutilizada, sin escribir: el caso de uso lo pregunta ANTES de mirar el estado de hoy, para que repetir devuelva siempre lo hecho.
+   */
+  registrarAjusteDeSaldo(
+    tx: TxDeCompras,
+    contexto: ContextoOperativo,
+    entrada: Readonly<{
+      clave: string;
+      proveedorId: string;
+      direccion: "DEBEMOS_MAS" | "DEBEMOS_MENOS";
+      importe: string;
+      motivo: string;
+      porcentajes: readonly Readonly<{ sucursalId: string | null; porcentaje: string }>[] | null;
+      hechoEn: Date;
+      soloRepeticion?: boolean;
+    }>,
+  ): Promise<
+    Resultado<
+      Readonly<{ asientoId: string | null; yaExistia: boolean }>,
+      CodigoDelLibroDeProveedores
+    >
+  >;
+  /**
+   * El espejo de un ajuste (nada se borra): el asiento nuevo que lo anula, con el motivo en su detalle. Un asiento que no es un ajuste de saldo de proveedor de la empresa es `AJUSTE_NO_ENCONTRADO`; uno ya anulado, `AJUSTE_YA_ANULADO`
+   * (y, a la vez, uno solo: lo impone la base). La clave del espejo sale de `clave`: repetir el mismo pedido devuelve lo hecho (`yaExistia`) y la misma clave con otro contenido es `CLAVE_REUTILIZADA`.
+   */
+  anularAjusteDeSaldo(
+    tx: TxDeCompras,
+    contexto: ContextoOperativo,
+    entrada: Readonly<{ clave: string; ajusteId: string; motivo: string }>,
+  ): Promise<
+    Resultado<
+      Readonly<{ asientoId: string; proveedorId: string; yaExistia: boolean }>,
       CodigoDelLibroDeProveedores
     >
   >;

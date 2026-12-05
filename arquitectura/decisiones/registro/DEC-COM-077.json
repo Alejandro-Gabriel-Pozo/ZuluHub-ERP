@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-077",
+  "fecha": "2026-12-04",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "El ajuste del saldo se reparte por sucursal como un gasto: porcentaje a mano (precargado en partes iguales), suma 100, sobrante de centavos a la primera; sin elegir queda «Sin sucursal».",
+  "que_cambia": "Cómo el desglose por sucursal refleja un ajuste: por defecto no inventa un destino. Misma regla que el gasto y el anticipo (DEC-COM-041). Revertir: siempre «Sin sucursal».",
+  "donde": "Dueño 04/12/2026, opción A del punto 7; brief PR-CP-5 de Diseño, relayado por el orquestador"
+}

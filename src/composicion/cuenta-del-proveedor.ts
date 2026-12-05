@@ -4,18 +4,21 @@ import type { ReglasDeEmpresa } from "../capacidades/permisos/empresa";
 import type { MotivoDeRechazo } from "../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../contexto/contexto";
 import { crearDirectorioDePartes } from "../modulos/clientes/publico";
-import type { TxDeConsultasDeCompras } from "../modulos/compras/publico";
 import {
   cargosAbiertos,
   creditosAbiertos,
   saldoDeParte,
-  type LecturaDeSaldos,
 } from "../modulos/saldos_de_partes/publico";
 import { importeCero, sumar, type Importe } from "../primitivas/dinero/importe";
 import { ARS } from "../primitivas/dinero/moneda";
 import { hoyEnArgentina } from "../primitivas/tiempo/fecha-civil-hasta-hoy";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import type { ErrorDePersistencia, Transacciones } from "../puertos/transacciones";
+import {
+  DECLARACIONES_DE_LECTURAS_DE_CUENTAS_DE_PROVEEDORES,
+  crearLecturasDeCuentasDeProveedores,
+} from "./lecturas-de-cuentas-de-proveedores";
+import type { TxDeLecturasDeCuentas } from "./tipos-de-lecturas-de-cuentas";
 
 /**
  * La cuenta de un proveedor desde el libro de saldos (NOTAS-1, pedido del dueño del 26/11/2026 sobre DEC-COM-006): lo que se le DEBE, lo que queda A FAVOR de la empresa (notas de crédito o pagos que superan lo
@@ -37,13 +40,14 @@ export type ErrorDeCuentaDelProveedor =
   MotivoDeRechazo | ErrorDePersistencia | "IDENTIFICADOR_INVALIDO";
 
 export type DependenciasDeCuentaDelProveedor = Readonly<{
-  transacciones: Transacciones<TxDeConsultasDeCompras & LecturaDeSaldos>;
+  transacciones: Transacciones<TxDeLecturasDeCuentas>;
   reglas: ReglasDeEmpresa;
 }>;
 
 /** La acción que la lectura exige al guard (cruce X1): la misma que ver las facturas del proveedor. */
 export const DECLARACIONES_DE_CUENTA_DEL_PROVEEDOR = {
   cuentaDelProveedor: { accion: "comprobantes_de_proveedor.ver" },
+  ...DECLARACIONES_DE_LECTURAS_DE_CUENTAS_DE_PROVEEDORES,
 } as const satisfies Record<string, DeclaracionDeCaso>;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -51,6 +55,7 @@ const directorio = crearDirectorioDePartes();
 
 export function crearCuentaDelProveedor(d: DependenciasDeCuentaDelProveedor) {
   return {
+    ...crearLecturasDeCuentasDeProveedores(d),
     cuentaDelProveedor(
       contexto: ContextoOperativo,
       entrada: Readonly<{ proveedorId: string }>,

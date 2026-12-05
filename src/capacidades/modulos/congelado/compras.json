@@ -165,6 +165,10 @@
     "gastos.ajustar_imputacion": {
       "capacidad": null,
       "efecto": "CREA_AMPLIA"
+    },
+    "cuenta_de_proveedor.ajustar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
     }
   }
 }

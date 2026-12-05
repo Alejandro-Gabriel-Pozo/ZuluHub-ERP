@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-076",
+  "fecha": "2026-12-04",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Ajuste manual del saldo de un proveedor: motivo obligatorio, queda quién y cuándo, no se borra (se anula con un espejo) y lleva clave de idempotencia. «Debemos más» suma; «Debemos menos» resta.",
+  "que_cambia": "Cómo se corrige lo que se le debe a un proveedor sin tocar facturas: un asiento de ajuste con motivo; corregir es anular y cargar otro. Repetir el pedido no duplica. Revertir: quitar los dos casos de uso.",
+  "donde": "Condiciones del dueño del 04/12/2026; brief PR-CP-5 de Diseño, relayado por el orquestador, punto 3.2"
+}
