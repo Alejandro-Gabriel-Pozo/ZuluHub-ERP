@@ -346,6 +346,7 @@ describe("SeccionDeCuenta", () => {
     anticipar: vi.fn<Accion>(() => Promise.resolve(CUENTA_INICIAL)),
     anularPago: () => vi.fn<Accion>(() => Promise.resolve(CUENTA_INICIAL)),
     anularRetencion: () => vi.fn<Accion>(() => Promise.resolve(CUENTA_INICIAL)),
+    aplicarDesdeElAnticipo: () => vi.fn<Accion>(() => Promise.resolve(CUENTA_INICIAL)),
   };
   const pagos = [
     {
@@ -381,6 +382,7 @@ describe("SeccionDeCuenta", () => {
     <SeccionDeCuenta
       permisos={permisos}
       pagos={pagos}
+      anticipos={[]}
       facturas={FACTURAS}
       sucursales={SUCURSALES}
       cajas={CAJAS}

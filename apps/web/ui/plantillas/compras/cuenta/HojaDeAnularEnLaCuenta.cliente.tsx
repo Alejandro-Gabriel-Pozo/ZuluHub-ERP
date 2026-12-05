@@ -10,6 +10,8 @@ export type PropsDeHojaDeAnularEnLaCuenta = Readonly<{
   accion: (previo: ResultadoDeCuenta, datos: FormData) => Promise<ResultadoDeCuenta>;
   /** Con retenciones declaradas (anular un pago que las lleva, o una retención): el aviso de ARCA sale arriba del motivo. */
   conAviso: boolean;
+  /** El verbo del botón y del título: por defecto «Anular»; «Deshacer aplicación» al deshacer lo aplicado de un anticipo. */
+  verbo?: string;
   textos: Readonly<{
     anular: string;
     motivo: string;
@@ -27,15 +29,16 @@ export type PropsDeHojaDeAnularEnLaCuenta = Readonly<{
 export function HojaDeAnularEnLaCuenta({
   accion,
   conAviso,
+  verbo,
   textos,
 }: PropsDeHojaDeAnularEnLaCuenta) {
   return (
     <HojaDeAccionConMotivo
       accion={accion}
       inicial={CUENTA_INICIAL}
-      botonDeAbrir={textos.anular}
-      botonDeConfirmar={textos.anular}
-      titulo={textos.anular}
+      botonDeAbrir={verbo ?? textos.anular}
+      botonDeConfirmar={verbo ?? textos.anular}
+      titulo={verbo ?? textos.anular}
       textos={{ cancelar: textos.cancelar, cerrar: textos.cerrar }}
       campo={({ valor, alCambiar }) => (
         <>

@@ -9,6 +9,7 @@
 import { TEXTOS_DE_CUENTA_DEL_PROVEEDOR } from "./textos-de-cuenta-del-proveedor";
 import { TEXTOS_DE_GASTOS } from "./textos-de-gastos";
 import { TEXTOS_DE_PERCEPCIONES } from "./textos-de-percepciones";
+import { TEXTOS_DEL_LIBRO_IVA } from "./textos-del-libro-iva";
 import { TEXTOS_DEL_PERIODO } from "./textos-del-periodo";
 
 const ARCHIVO_DE_TEXTOS = "apps/web/ui/plantillas/compras/rubros/textos-de-rubros-de-gasto.ts";
@@ -23,6 +24,7 @@ export const TEXTOS_DE_RUBROS_DE_GASTO = {
   ...TEXTOS_DE_CUENTA_DEL_PROVEEDOR,
   ...TEXTOS_DEL_PERIODO,
   ...TEXTOS_DE_PERCEPCIONES,
+  ...TEXTOS_DEL_LIBRO_IVA,
   "compras.rubro.titulo": {
     porDefecto: "Rubros de gasto",
     usos: [

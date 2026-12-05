@@ -11,6 +11,9 @@ export const RUTA_DEL_NIVEL_DE_COMPRAS = `${RUTA_DE_COMPRAS}/nivel`;
 /** «Rubros de gasto» (Compras GS-1): la lista, el alta y desactivar, en una sola pantalla. */
 export const RUTA_DE_RUBROS_DE_GASTO = `${RUTA_DE_COMPRAS}/rubros-de-gasto`;
 export const RUTA_DE_GASTOS = `${RUTA_DE_COMPRAS}/gastos`;
+/** «Libro IVA Compras» (PR-LIVA-1): la pantalla y su descarga de Excel. */
+export const RUTA_DEL_LIBRO_IVA = `${RUTA_DE_COMPRAS}/libro-iva`;
+export const RUTA_DE_EXPORTAR_EL_LIBRO_IVA = `${RUTA_DEL_LIBRO_IVA}/exportar`;
 export const RUTA_DE_NUEVO_GASTO = `${RUTA_DE_GASTOS}/nuevo`;
 export const rutaDelGasto = (comprobanteId: string): string =>
   `${RUTA_DE_GASTOS}/${encodeURIComponent(comprobanteId)}`;
@@ -20,6 +23,17 @@ export const rutaDeAjustarLaImputacion = (comprobanteId: string): string =>
 /** La lista de gastos; con cursor, la página que sigue (lo único que la dirección aporta). */
 export const direccionDeLaListaDeGastos = (despues: string | null): string =>
   direccionConCursor(RUTA_DE_GASTOS, despues);
+/** «Retenciones con datos incompletos» (Compras CP-2c-2): el listado del período (desde, hasta) y su página siguiente. */
+export const RUTA_DE_RETENCIONES_INCOMPLETAS = `${RUTA_DE_COMPRAS}/retenciones-incompletas`;
+export const direccionDeLasRetencionesIncompletas = (
+  periodo: Readonly<{ desde: string; hasta: string }>,
+  despues: string | null,
+): string =>
+  `${RUTA_DE_RETENCIONES_INCOMPLETAS}?${new URLSearchParams([
+    ["desde", periodo.desde],
+    ["hasta", periodo.hasta],
+    ...(despues === null ? [] : [["despues", despues] as [string, string]]),
+  ]).toString()}`;
 /** «Nueva compra» (Compras PR 6b). */
 export const RUTA_DE_NUEVA_COMPRA = `${RUTA_DE_COMPRAS}/nueva`;
 

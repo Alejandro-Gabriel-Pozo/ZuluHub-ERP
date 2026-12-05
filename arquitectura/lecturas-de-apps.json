@@ -82,6 +82,12 @@
     "apps/web/servidor/gastos.ts",
     "apps/web/ui/plantillas/compras/gastos/*"
   ],
+  "test/web/ficha-de-libro-iva-de-compras.test.ts": [
+    "apps/web/app/s/app/(operacion)/compras/libro-iva/**",
+    "apps/web/pantallas/descarga-del-libro-iva.ts",
+    "apps/web/servidor/libro-iva.ts",
+    "apps/web/ui/plantillas/compras/libro-iva/*"
+  ],
   "test/web/ficha-de-rubros-de-gasto.test.ts": [
     "apps/web/app/s/app/(operacion)/compras/rubros-de-gasto/**",
     "apps/web/app/s/app/acciones-de-rubros-de-gasto.ts",
@@ -232,6 +238,7 @@
     "apps/web/app/s/app/acciones-de-cuenta-del-proveedor.ts",
     "apps/web/servidor/cuenta-del-proveedor.ts",
     "apps/web/servidor/acciones-de-la-cuenta-del-proveedor.ts",
+    "apps/web/pantallas/anticipos-del-comprobante.tsx",
     "apps/web/ui/plantillas/compras/cuenta/*"
   ],
   "test/web/ficha-de-proveedor-de-compras.test.ts": [
