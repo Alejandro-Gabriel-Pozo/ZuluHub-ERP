@@ -88,6 +88,7 @@ export async function fichaDeFacturaSeparadaDentro(
   const alcance = await tx.autorizacion.sucursalesDelActor(contexto);
   const [fila] = await tx.lecturasSeparadas.facturas(contexto.empresaId, {
     sucursales: alcance,
+    personaId: contexto.personaId,
     proveedorId: null,
     comprobanteId: entrada.comprobanteId,
     desde: null,
