@@ -14,6 +14,7 @@ export const CLAVES_DE_ERRORES_DE_CAJA = {
   CAJA_CAJA_REPETIDA: "caja.error.caja_repetida",
   CAJA_IDENTIFICADOR_INVALIDO: "caja.error.identificador_invalido",
   CAJA_ACCION_NO_PERMITIDA: "caja.error.accion_no_permitida",
+  CAJA_SIN_EFECTIVO_SUFICIENTE: "caja.error.sin_efectivo_suficiente",
 } as const satisfies Record<string, ClaveDeTexto>;
 
 export type CodigoDeCaja = keyof typeof CLAVES_DE_ERRORES_DE_CAJA;
