@@ -22,6 +22,7 @@ import {
 import type { NaturalezaDeParte } from "./dominio/estados";
 import type { RolDeParte } from "./dominio/roles";
 import { esUuid } from "./persistencia/filas";
+import { TOPE_DE_CANDIDATOS_DE_BUSQUEDA } from "./persistencia/repositorios-de-partes";
 
 /**
  * Los puertos que el directorio ofrece a otros módulos (E9 §3.11), para que compras, ventas y facturación lo usen sin tocar sus tablas. Corren en la
@@ -45,7 +46,18 @@ export type ParteParaOperacion = Readonly<{
 export type ErrorDeParteParaOperacion =
   "PARTE_NO_ENCONTRADA" | "PARTE_INACTIVA" | "PARTE_SIN_ROL" | "PARTE_ANONIMIZADA";
 
+/** Un proveedor de la empresa para armar una lista: su id y el nombre para mostrar (`null` si no tiene). */
+export type ProveedorDeLaLista = Readonly<{ id: string; nombre: string | null }>;
+
 export interface DirectorioDePartes {
+  /**
+   * Los proveedores de la empresa (con el rol de proveedor activo), desactivados incluidos y anonimizados NO (una parte anonimizada no tiene nombre ni cargos), por nombre e id. Hasta `TOPE_DE_CANDIDATOS_DE_BUSQUEDA`: con más,
+   * `incompleta` es `true` y la lista no es toda (quien la usa lo dice, no la da por completa). Solo lee: no exige permiso, que es de quien llama.
+   */
+  proveedoresDeLaEmpresa(
+    tx: Pick<TxDeClientes, "partes">,
+    empresa: EmpresaId,
+  ): Promise<Readonly<{ proveedores: readonly ProveedorDeLaLista[]; incompleta: boolean }>>;
   /**
    * El nombre para mostrar de varias partes de la empresa, en UNA lectura (sin N+1). Una parte desactivada se muestra igual con su nombre; una anonimizada,
    * una de otra empresa o un id que no existe salen como `null` (nunca un nombre inventado). Solo lee: no exige rol ni estado.
@@ -66,6 +78,18 @@ export interface DirectorioDePartes {
 
 export function crearDirectorioDePartes(): DirectorioDePartes {
   return {
+    async proveedoresDeLaEmpresa(tx, empresa) {
+      const partes = await tx.partes.candidatos(empresa, {
+        textoNormalizado: "",
+        documentoBuscado: null,
+        rol: "PROVEEDOR",
+        incluirDesactivadas: true,
+      });
+      return {
+        proveedores: partes.map((p) => ({ id: p.id, nombre: nombreParaMostrar(p) || null })),
+        incompleta: partes.length >= TOPE_DE_CANDIDATOS_DE_BUSQUEDA,
+      };
+    },
     async nombresParaMostrar(tx, empresa, parteIds) {
       const partes = await tx.partes.obtenerVarias(empresa, parteIds);
       const nombres = new Map<string, string | null>(parteIds.map((id) => [id, null]));

@@ -188,6 +188,9 @@ export async function montarCompras(
       creditosAbiertosDelProveedor: real.creditosAbiertosDelProveedor,
       aplicacionesAlComprobante: real.aplicacionesAlComprobante,
       excedenteDelPagoACuenta: real.excedenteDelPagoACuenta,
+      // El ajuste manual del saldo (CP-5): pasa sin falla inyectada; sus pruebas arman su propio libro con la falla que necesitan.
+      registrarAjusteDeSaldo: real.registrarAjusteDeSaldo,
+      anularAjusteDeSaldo: real.anularAjusteDeSaldo,
     };
   };
   const entorno = crearEntornoDePrueba(propia.base, opciones.conexiones ?? 12, (tx) => {

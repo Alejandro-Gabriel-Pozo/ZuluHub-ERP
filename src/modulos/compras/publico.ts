@@ -41,6 +41,14 @@ export {
   repartirElPagoACuenta,
   type CargoParaElReparto,
 } from "./dominio/pago-a-cuenta";
+export {
+  CLASE_DEL_AJUSTE_DE_SALDO,
+  DIRECCIONES_DEL_AJUSTE,
+  ORIGEN_DEL_AJUSTE_DE_SALDO,
+  claveDelEspejoDelAjuste,
+  idDelAjusteDeSaldo,
+  type DireccionDelAjuste,
+} from "./dominio/ajuste-de-saldo";
 export { TIPOS_DE_RETENCION, type TipoDeRetencion } from "./dominio/retencion";
 export {
   claveDeLaAplicacion,

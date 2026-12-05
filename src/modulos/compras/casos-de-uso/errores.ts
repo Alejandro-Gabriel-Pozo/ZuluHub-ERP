@@ -149,6 +149,9 @@ export const CODIGOS_DE_ERROR_DE_COMPRAS = [
   "SALIDA_NO_CANDIDATA",
   "MARCA_NO_ENCONTRADA",
   "MARCA_YA_ANULADA",
+  "AJUSTE_INVALIDO",
+  "AJUSTE_NO_ENCONTRADO",
+  "AJUSTE_YA_ANULADO",
 ] as const;
 export type CodigoDeErrorDeCompras = (typeof CODIGOS_DE_ERROR_DE_COMPRAS)[number];
 

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-079",
+  "fecha": "2026-12-04",
+  "quien": "sesión",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Las lecturas de la cuenta de proveedores (lista, estado de cuenta, facturas a pagar, desglose) y el ajuste exigen alcance sobre TODAS las sucursales; con menos se rechazan antes de leer.",
+  "que_cambia": "Quién ve y ajusta saldos: gerente o administrador con alcance sobre todas las sucursales, porque la deuda es de la empresa (decisión del 20/11/2026). Revertir, costo medio: filtrar cada lectura por las sucursales del actor.",
+  "donde": "SUPUESTO conservador del brief PR-CP-5 de Diseño, relayado por el orquestador, punto 3.1"
+}

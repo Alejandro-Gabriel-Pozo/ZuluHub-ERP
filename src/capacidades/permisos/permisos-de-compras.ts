@@ -53,6 +53,8 @@ export const PERMISOS_DE_COMPRAS = {
   "gastos.registrar": ["GERENTE", "ADMINISTRADOR"],
   "gastos.anular": ["GERENTE", "ADMINISTRADOR"],
   "gastos.ajustar_imputacion": ["GERENTE", "ADMINISTRADOR"],
+  // La cuenta del proveedor (CP-5, DEC-COM-075): ajustar a mano su saldo y anular el ajuste; solo gerente y administrador (decisión del dueño del 20/11/2026).
+  "cuenta_de_proveedor.ajustar": ["GERENTE", "ADMINISTRADOR"],
 } as const satisfies Record<
   keyof (typeof CATALOGO_DE_MODULOS)["compras"]["acciones"],
   readonly RolDeEmpresa[]

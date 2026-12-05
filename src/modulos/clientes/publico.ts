@@ -69,6 +69,7 @@ export {
   type ErrorDeCompletarDocumento,
   type ErrorDeParteParaOperacion,
   type ParteParaOperacion,
+  type ProveedorDeLaLista,
   type RegistroDePartes,
   type SalidaDeCompletarDocumento,
 } from "./puertos";

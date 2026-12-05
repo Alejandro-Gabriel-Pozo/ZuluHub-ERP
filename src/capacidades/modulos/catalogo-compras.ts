@@ -60,5 +60,7 @@ export const MODULO_DE_COMPRAS = {
     "gastos.registrar": { capacidad: null, efecto: "CREA_AMPLIA" },
     "gastos.anular": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     "gastos.ajustar_imputacion": { capacidad: null, efecto: "CREA_AMPLIA" },
+    // La cuenta del proveedor (CP-5, DEC-COM-075): ajustar a mano el saldo (asiento `AJUSTE_DE_SALDO` ±) y anular el ajuste con el espejo; el pedido de ver saldos usa `comprobantes_de_proveedor.pagar`.
+    "cuenta_de_proveedor.ajustar": { capacidad: null, efecto: "CREA_AMPLIA" },
   },
 } as const;
