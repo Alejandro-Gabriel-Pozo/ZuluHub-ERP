@@ -31,7 +31,7 @@ describe("entradaDeRegistrarFactura: lista de permitidos, sin sucursal", () => {
   it("toma lo declarado: cada línea con su producto, los opcionales en blanco son «no hay» y todo viaja como texto", () => {
     expect(
       entradaDeRegistrarFactura(
-        registrar({}, { vencimientoDePago: "  ", percepciones: "", cuitDelProveedor: "" }),
+        registrar({}, { vencimientoDePago: "  ", percepciones: [], cuitDelProveedor: "" }),
       ),
     ).toEqual({
       ok: true,
@@ -48,7 +48,7 @@ describe("entradaDeRegistrarFactura: lista de permitidos, sin sucursal", () => {
           lineas: [
             { productoId: ID, cantidadFacturada: "2000", precioNeto: "1.5", alicuota: "21" },
           ],
-          percepciones: null,
+          percepciones: [],
           totalSegunFactura: "3630.00",
           cuitDelProveedor: null,
           condicionIva: null,
@@ -200,7 +200,7 @@ describe("entradaDeRegistrarFactura: opcionales en null", () => {
     });
     expect(r.ok && r.valor.factura).toMatchObject({
       vencimientoDePago: null,
-      percepciones: null,
+      percepciones: [],
       cuitDelProveedor: null,
       condicionIva: null,
     });

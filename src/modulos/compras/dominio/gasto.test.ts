@@ -9,6 +9,7 @@ import {
   periodoDelGasto,
   repartoDelCargoDelGasto,
 } from "./gasto";
+import { leerPercepciones, tributosDeLaPantalla } from "./factura";
 import { periodoDeLaFecha } from "./periodo";
 
 const A = "00000000-0000-4000-8000-00000000000a";
@@ -250,6 +251,56 @@ describe("el reparto del cargo del gasto", () => {
     const calculado = calcular("1000", "21", "1260", "50");
     const nombres = conceptosDelComprobante(calculado).map((c) => c.concepto);
     expect(nombres).toEqual(["neto:21", "iva:21", "tributo:1"]);
+  });
+
+  it("con dos o más percepciones, el orden en que llegan no cambia los conceptos ni el reparto: se nombran por tipo, siempre en el mismo orden", () => {
+    const pedidas = [
+      { tipo: "OTRO_TRIBUTO", importe: "7.00", descripcion: "Tasa" },
+      { tipo: "PERCEPCION_INGRESOS_BRUTOS", importe: "30.00" },
+      { tipo: "PERCEPCION_IVA", importe: "21.00" },
+    ];
+    const calcularCon = (lista: readonly unknown[]) => {
+      const leidas = leerPercepciones(lista);
+      if (leidas === null) throw new Error("percepciones inválidas");
+      const r = calcularComprobante({
+        tipo: "FACTURA_A",
+        lineas: [{ cantidadFacturada: "1", precioNeto: "1000", alicuota: "21" }],
+        tributos: tributosDeLaPantalla(leidas),
+        totalSegunFactura: "1268.00",
+        condicionDeLaEmpresa: "RESPONSABLE_INSCRIPTO",
+      });
+      if (!r.ok) throw new Error(r.error);
+      return r.valor;
+    };
+    const directo = calcularCon(pedidas);
+    const invertido = calcularCon([...pedidas].reverse());
+    expect(conceptosDelComprobante(directo)).toEqual(conceptosDelComprobante(invertido));
+    expect(conceptosDelComprobante(directo).map((c) => c.concepto)).toEqual([
+      "neto:21",
+      "iva:21",
+      "tributo:1",
+      "tributo:2",
+      "tributo:3",
+    ]);
+    // tributo:1 es la percepción de IVA (21), tributo:2 la de Ingresos Brutos (30), tributo:3 «otro» (7)
+    expect(conceptosDelComprobante(directo).map((c) => c.importe.unidades)).toEqual([
+      100000n,
+      21000n,
+      2100n,
+      3000n,
+      700n,
+    ]);
+    const imputaciones = [
+      { sucursalId: B, porcentaje: "40" },
+      { sucursalId: A, porcentaje: "60" },
+    ];
+    expect(total(repartoDelCargoDelGasto(directo, imputaciones))).toEqual(
+      total(repartoDelCargoDelGasto(invertido, imputaciones)),
+    );
+    expect(total(repartoDelCargoDelGasto(directo, imputaciones))).toEqual([
+      `${A}:760.80`,
+      `${B}:507.20`,
+    ]);
   });
 
   it("propiedad: lo repartido entre las sucursales suma SIEMPRE el total según la factura, nunca es negativo y no depende del orden en que vengan las filas", () => {

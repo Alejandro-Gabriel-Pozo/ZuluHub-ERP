@@ -135,13 +135,22 @@ export const claseDeTipoDeComprobante = (tipo: TipoDeComprobanteDeProveedor): Cl
 
 // ---- tributos ---------------------------------------------------------------------------------
 
-export const TIPOS_DE_TRIBUTO = [
+/**
+ * Los tributos que se CARGAN con una factura (PERCEP-1), en el orden fijo de la pantalla, de la huella y del reparto del gasto. «Sin clasificar» no se ofrece en una carga nueva: queda solo para lo ya cargado con el campo único.
+ * Una lista, un lugar: `TIPOS_DE_TRIBUTO` la extiende.
+ */
+export const TIPOS_DE_TRIBUTO_QUE_SE_CARGAN = [
   "PERCEPCION_IVA",
   "PERCEPCION_OTROS_NACIONALES",
   "PERCEPCION_INGRESOS_BRUTOS",
   "PERCEPCION_MUNICIPAL",
   "IMPUESTO_INTERNO",
   "OTRO_TRIBUTO",
+] as const;
+export type TipoDeTributoQueSeCarga = (typeof TIPOS_DE_TRIBUTO_QUE_SE_CARGAN)[number];
+
+export const TIPOS_DE_TRIBUTO = [
+  ...TIPOS_DE_TRIBUTO_QUE_SE_CARGAN,
   "PERCEPCION_SIN_CLASIFICAR",
 ] as const;
 export type TipoDeTributo = (typeof TIPOS_DE_TRIBUTO)[number];

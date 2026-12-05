@@ -1,14 +1,16 @@
 import { fechaCivilDesdeTexto } from "../../../primitivas/tiempo/fecha-civil";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import {
+  TIPOS_DE_TRIBUTO_QUE_SE_CARGAN,
   claseDeTipoDeComprobante,
   esNumeroDeComprobanteValido,
   esPuntoDeVentaValido,
   esTipoDeComprobanteDeProveedor,
   type EntradaDeTributo,
   type TipoDeComprobanteDeProveedor,
+  type TipoDeTributoQueSeCarga,
 } from "./comprobante";
-import { leerCantidad, leerCantidadPositiva, textoDeCantidad } from "./decimal";
+import { leerCantidadPositiva, leerImporte, textoDeCantidad } from "./decimal";
 import type { CampoDeHuella } from "./huella";
 import { leerPeriodo } from "./periodo";
 
@@ -28,6 +30,13 @@ export type LineaDeFacturaPedida = Readonly<{
   alicuota: string | null;
 }>;
 
+/** Una percepción o tributo de la factura (PERCEP-1): el tipo, el importe como texto decimal y, solo en «otro tributo», su descripción. */
+export type PercepcionPedida = Readonly<{
+  tipo: TipoDeTributoQueSeCarga;
+  importe: string;
+  descripcion: string | null;
+}>;
+
 export type FacturaPedida = Readonly<{
   tipo: TipoDeComprobanteDeProveedor;
   puntoDeVenta: number;
@@ -35,8 +44,8 @@ export type FacturaPedida = Readonly<{
   fecha: string;
   vencimientoDePago: string | null;
   lineas: readonly LineaDeFacturaPedida[];
-  /** El importe de la casilla «Percepciones» de la pantalla (se guarda como un tributo sin clasificar); `null` si no hay. */
-  percepciones: string | null;
+  /** Las percepciones de la factura, una por tipo y en el orden fijo de `TIPOS_DE_TRIBUTO_QUE_SE_CARGAN`; vacía si no hay. */
+  percepciones: readonly PercepcionPedida[];
   totalSegunFactura: string;
   cuitDelProveedor: string | null;
   condicionIva: string | null;
@@ -54,6 +63,7 @@ export type ErrorDeFactura =
   | "RENGLONES_INVALIDOS"
   | "TOTAL_INVALIDO"
   | "CUIT_INVALIDO"
+  | "TRIBUTO_INVALIDO"
   | "PERIODO_INVALIDO";
 
 /** El tope de líneas de una factura: el de renglones de una compra (cada línea apunta a un renglón). */
@@ -116,12 +126,11 @@ export function leerFactura(valor: unknown): Resultado<FacturaPedida, ErrorDeFac
       alicuota,
     });
   }
-  const percepciones = textoOpcional(f["percepciones"]);
   const cuit = textoOpcional(f["cuitDelProveedor"]);
   const condicion = textoOpcional(f["condicionIva"]);
-  if (typeof f["totalSegunFactura"] !== "string" || percepciones === undefined) {
-    return err("TOTAL_INVALIDO");
-  }
+  if (typeof f["totalSegunFactura"] !== "string") return err("TOTAL_INVALIDO");
+  const percepciones = leerPercepciones(f["percepciones"]);
+  if (percepciones === null) return err("TRIBUTO_INVALIDO");
   if (cuit === undefined || condicion === undefined) return err("CUIT_INVALIDO");
   const periodo = leerPeriodo(f["periodo"]);
   if (periodo === undefined) return err("PERIODO_INVALIDO");
@@ -140,7 +149,45 @@ export function leerFactura(valor: unknown): Resultado<FacturaPedida, ErrorDeFac
   });
 }
 
-/** La factura aplanada en campos para la huella del pedido (el orden de los campos es parte de la huella). El período entra SOLO si la persona lo informó: lo ya guardado sin período sigue dando la misma huella. */
+const CAMPOS_DE_UNA_PERCEPCION: readonly string[] = ["tipo", "importe", "descripcion"];
+
+/**
+ * Lee las percepciones que manda la pantalla como LISTA DE PERMITIDOS, cerrada (PERCEP-1): ausente o `null` es «no hay»; una lista con a lo sumo una por tipo, el tipo de los que se cargan (no «sin clasificar»), el importe un decimal en pesos MAYOR que
+ * cero (texto, nunca número) y la descripción solo en «otro tributo» (y obligatoria ahí; su largo y su forma los comprueba `calcularComprobante`). Un campo de más, un tipo repetido o cualquier otra cosa es inválida (`null`). Sale ordenada por el orden fijo de los tipos:
+ * el mismo pedido en otro orden es el mismo pedido (huella) y el reparto del gasto nombra cada una por su posición.
+ */
+export function leerPercepciones(valor: unknown): readonly PercepcionPedida[] | null {
+  if (valor === undefined || valor === null) return [];
+  if (!Array.isArray(valor) || valor.length > TIPOS_DE_TRIBUTO_QUE_SE_CARGAN.length) return null;
+  const leidas: PercepcionPedida[] = [];
+  for (const crudo of valor as unknown[]) {
+    const p = comoRegistro(crudo);
+    if (!Object.keys(p).every((campo) => CAMPOS_DE_UNA_PERCEPCION.includes(campo))) return null;
+    const tipo = p["tipo"];
+    if (!(TIPOS_DE_TRIBUTO_QUE_SE_CARGAN as readonly unknown[]).includes(tipo)) return null;
+    if (leidas.some((l) => l.tipo === tipo)) return null;
+    const importe = p["importe"];
+    if (typeof importe !== "string") return null;
+    const unidades = leerImporte(importe);
+    if (unidades === null || unidades <= 0n) return null;
+    const descripcion = textoOpcional(p["descripcion"]);
+    if (descripcion === undefined) return null;
+    const hayDescripcion = descripcion !== null && descripcion.trim() !== "";
+    if (tipo === "OTRO_TRIBUTO" ? !hayDescripcion : descripcion !== null) return null;
+    leidas.push({
+      tipo: tipo as TipoDeTributoQueSeCarga,
+      importe,
+      descripcion: hayDescripcion ? descripcion : null,
+    });
+  }
+  return leidas.sort(
+    (a, b) =>
+      TIPOS_DE_TRIBUTO_QUE_SE_CARGAN.indexOf(a.tipo) -
+      TIPOS_DE_TRIBUTO_QUE_SE_CARGAN.indexOf(b.tipo),
+  );
+}
+
+/** La factura aplanada en campos para la huella del pedido (el orden de los campos es parte de la huella). El período entra SOLO si la persona lo informó, y las percepciones solo si hay (sin ellas el campo sigue siendo `null`): lo ya guardado sin período ni percepciones sigue dando la misma huella. */
 export function camposDeHuellaDeFactura(f: FacturaPedida): readonly CampoDeHuella[] {
   return [
     f.tipo,
@@ -148,7 +195,9 @@ export function camposDeHuellaDeFactura(f: FacturaPedida): readonly CampoDeHuell
     f.numero,
     f.fecha,
     f.vencimientoDePago,
-    f.percepciones,
+    f.percepciones.length === 0
+      ? null
+      : JSON.stringify(f.percepciones.map((p) => [p.tipo, p.importe, p.descripcion])),
     f.totalSegunFactura,
     f.cuitDelProveedor,
     f.condicionIva,
@@ -157,15 +206,15 @@ export function camposDeHuellaDeFactura(f: FacturaPedida): readonly CampoDeHuell
   ];
 }
 
-/**
- * La pantalla aprobada (`compra.html`) tiene UN campo «Percepciones»: se guarda como un solo tributo `PERCEPCION_SIN_CLASIFICAR` (D175: sin texto nuevo).
- * Vacío o cero no es un tributo.
- */
-export function tributosDeLaPantalla(percepciones: string | null): readonly EntradaDeTributo[] {
-  if (percepciones === null) return [];
-  const importe = leerCantidad(percepciones);
-  // un texto que no es decimal lo rechaza `calcularComprobante` (`TRIBUTO_INVALIDO`): acá solo se descarta el cero
-  return importe === 0n ? [] : [{ tipo: "PERCEPCION_SIN_CLASIFICAR", importe: percepciones }];
+/** Las percepciones ya leídas como tributos del comprobante (la descripción solo en «otro tributo»): lo que recibe `calcularComprobante`. Una regla, un lugar: la usan el alta, la cotización y el gasto. */
+export function tributosDeLaPantalla(
+  percepciones: readonly PercepcionPedida[],
+): readonly EntradaDeTributo[] {
+  return percepciones.map((p) =>
+    p.descripcion === null
+      ? { tipo: p.tipo, importe: p.importe }
+      : { tipo: p.tipo, importe: p.importe, descripcion: p.descripcion },
+  );
 }
 
 export type AsignacionDeAtajo = Readonly<{

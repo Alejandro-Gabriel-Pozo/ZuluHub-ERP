@@ -52,7 +52,7 @@ describe.skipIf(base === null)("compras: registrar un gasto «a pagar»", () => 
       fecha: "2026-10-15",
       vencimientoDePago: "2026-11-15",
       renglones: [{ rubroId: m.rubro, neto: "10000", alicuota: "21" }],
-      percepciones: null,
+      percepciones: null as unknown,
       totalSegunFactura: "12100.00",
       cuitDelProveedor: m.cuit,
       imputaciones: [
@@ -222,7 +222,7 @@ describe.skipIf(base === null)("compras: registrar un gasto «a pagar»", () => 
         m,
         pedido(m, nuevoId(), {
           renglones: [{ rubroId: m.rubro, neto: "100.01", alicuota: "21" }],
-          percepciones: "3.00",
+          percepciones: [{ tipo: "PERCEPCION_IVA", importe: "3.00" }],
           totalSegunFactura: "124.01",
           imputaciones: filas,
         }),
@@ -233,6 +233,70 @@ describe.skipIf(base === null)("compras: registrar un gasto «a pagar»", () => 
     expect(suma).toBe(12401);
     expect(d.every((f) => Number(f.importe) > 0)).toBe(true);
     expect(d).toHaveLength(3);
+  });
+
+  it("PERCEP-1: tres percepciones de tipos distintos mandadas en orden invertido se guardan siempre en el orden fijo por tipo, el reparto es el mismo y reenviarlas en otro orden con la misma clave no duplica nada", async () => {
+    const m = await armar();
+    const ordenFijo = [
+      { tipo: "PERCEPCION_IVA", importe: "21.00" },
+      { tipo: "PERCEPCION_INGRESOS_BRUTOS", importe: "30.00" },
+      { tipo: "OTRO_TRIBUTO", importe: "7.00", descripcion: "Tasa vial" },
+    ];
+    const invertido = [...ordenFijo].reverse();
+    const clave = nuevoId();
+    const base = pedido(m, clave, {
+      renglones: [{ rubroId: m.rubro, neto: "1000", alicuota: "21" }],
+      totalSegunFactura: "1268.00",
+    });
+    const con = (percepciones: unknown) => ({
+      ...base,
+      gasto: { ...base.gasto, percepciones },
+    });
+    const r = valorDe(await registrar(m, con(invertido)));
+    expect(r.yaExistia).toBe(false);
+    expect(
+      await c.filas<{ numero: number; tipo: string; importe: string; descripcion: string | null }>(
+        "select numero, tipo, importe::text as importe, descripcion from tributo_de_comprobante where comprobante_id = $1 order by numero",
+        [r.comprobanteId],
+      ),
+    ).toEqual([
+      { numero: 1, tipo: "PERCEPCION_IVA", importe: "21.00", descripcion: null },
+      { numero: 2, tipo: "PERCEPCION_INGRESOS_BRUTOS", importe: "30.00", descripcion: null },
+      { numero: 3, tipo: "OTRO_TRIBUTO", importe: "7.00", descripcion: "Tasa vial" },
+    ]);
+    expect(await distribucion(r.comprobanteId)).toEqual([
+      { sucursal_id: m.e.sucursal, importe: "760.80" },
+      { sucursal_id: m.e.otraSucursal, importe: "507.20" },
+    ]);
+    // El mismo pedido con las percepciones en el otro orden es el mismo pedido: no duplica nada.
+    expect(await registrar(m, con(ordenFijo))).toEqual({
+      ok: true,
+      valor: { comprobanteId: r.comprobanteId, yaExistia: true, avisos: [] },
+    });
+    expect([
+      await gastos(m),
+      await renglones(m),
+      await imputaciones(m),
+      await auditorias(m),
+      await cargos(m),
+    ]).toEqual([1, 1, 2, 1, 1]);
+  });
+
+  it("PERCEP-1: dos percepciones del mismo tipo, una sin descripción en «otro tributo» o una en cero se rechazan sin dejar nada", async () => {
+    const m = await armar();
+    for (const percepciones of [
+      [
+        { tipo: "PERCEPCION_IVA", importe: "1.00" },
+        { tipo: "PERCEPCION_IVA", importe: "2.00" },
+      ],
+      [{ tipo: "OTRO_TRIBUTO", importe: "1.00" }],
+      [{ tipo: "PERCEPCION_MUNICIPAL", importe: "0.00" }],
+    ]) {
+      const base = pedido(m);
+      const r = await registrar(m, { ...base, gasto: { ...base.gasto, percepciones } });
+      expect(r.ok, JSON.stringify(percepciones)).toBe(false);
+    }
+    await nada(m);
   });
 
   it("I1: el mismo gasto dos veces (misma clave) deja un solo comprobante, un solo cargo y una sola auditoría y devuelve yaExistia; con otro contenido, CLAVE_REUTILIZADA; el mismo comprobante con otra clave, COMPROBANTE_YA_REGISTRADO", async () => {
