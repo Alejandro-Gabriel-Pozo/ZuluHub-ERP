@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { armarElLibro } from "../modulos/compras/dominio/libro-iva/armar-libro";
-import type { ComprobanteParaElLibro } from "../modulos/compras/dominio/libro-iva/datos";
+import { armarElLibro, type ComprobanteParaElLibro } from "../modulos/compras/publico";
 import { hojaDelLibroIva } from "./libro-iva-web";
 import { nombreDelArchivoDelLibroIva } from "./libro-iva-textos";
 

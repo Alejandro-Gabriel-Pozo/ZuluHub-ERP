@@ -1,8 +1,8 @@
 import {
   libroIvaComprasDentro,
   type EntradaDelLibroIva,
+  type LibroIvaCompras,
 } from "../casos-de-uso/lectura-del-libro-iva";
-import type { LibroIvaCompras } from "../dominio/libro-iva/datos";
 import { type Lector, type RDeConsulta } from "./comun";
 
 export type { EntradaDelLibroIva };

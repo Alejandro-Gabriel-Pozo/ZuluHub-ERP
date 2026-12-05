@@ -20,6 +20,8 @@ import type { TxDeConsultasDeCompras } from "./contrato";
  * dejar una fila sola ni contarse dos veces.
  */
 
+export type { LibroIvaCompras };
+
 export type EntradaDelLibroIva = Readonly<{
   /** Fechas civiles `AAAA-MM-DD`: el libro cubre los meses completos entre la de `desde` y la de `hasta`. */
   desde: string;
