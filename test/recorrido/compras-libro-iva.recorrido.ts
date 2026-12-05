@@ -93,7 +93,7 @@ describe.skipIf(base === null)("recorrido de compras: Libro IVA Compras", () => 
     ).rows[0]?.persona_id as string;
     const proveedor = await proveedorDeBase(
       c,
-      { empresa: mundo.empresa, persona, sucursal },
+      { empresa: mundo.empresa, persona },
       "Carnes del Sur",
     );
     facturaA = await factura(proveedor, "FACTURA_A", "2026-10-10");
