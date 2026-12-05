@@ -7,6 +7,7 @@ import {
   RUTA_DE_ORDENES,
   RUTA_DE_RECEPCIONES,
   RUTA_DE_GASTOS,
+  RUTA_DE_PROVEEDORES_CON_SALDO,
   RUTA_DEL_LIBRO_IVA,
   RUTA_DE_RETENCIONES_INCOMPLETAS,
   RUTA_DE_RUBROS_DE_GASTO,
@@ -97,6 +98,20 @@ export const FILAS_DE_COMPRAS = [
     perilla: null,
     href: RUTA_DE_RETENCIONES_INCOMPLETAS,
     etiqueta: "compras.cuenta.retenciones_incompletas",
+    departamento: null,
+  },
+  // «Proveedores con saldo» (Compras CP-5b): lo que se le debe a cada proveedor, con sus facturas vencidas; de ahí se entra a la cuenta del proveedor. Módulo `compras` y la acción de su lectura
+  // (`comprobantes_de_proveedor.pagar`, gerente y administrador; el operador no la ve); la lectura exige además alcance sobre todas las sucursales. Nace cerrada: sin la acción no se ofrece.
+  {
+    tipo: "pantalla",
+    clave: "proveedores-con-saldo",
+    area: "compras",
+    grupo: "compras",
+    modulo: "compras",
+    accion: "comprobantes_de_proveedor.pagar",
+    perilla: null,
+    href: RUTA_DE_PROVEEDORES_CON_SALDO,
+    etiqueta: "compras.cuenta.proveedores_con_saldo",
     departamento: null,
   },
   // «Recepciones» (Compras 4, recepción separada): la lista de recepciones de la sucursal. Módulo `compras` y la acción de su lectura (`recepciones.ver`, los tres roles); la perilla `recepcion_separada` es del plan de la

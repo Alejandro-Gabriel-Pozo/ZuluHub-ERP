@@ -2088,6 +2088,141 @@
       "decision": "DEC-COM-057"
     }
   },
+  "compras.cuenta.proveedores_con_saldo": {
+    "porDefecto": "Proveedores con saldo",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-saldos.ts",
+        "nombre": "textosDeSaldos"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/navegacion/menu.ts",
+        "nombre": "FILAS_DEL_MENU"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-081"
+    }
+  },
+  "compras.cuenta.saldo": {
+    "porDefecto": "Saldo",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-saldos.ts",
+        "nombre": "textosDeSaldos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-081"
+    }
+  },
+  "compras.cuenta.debemos": {
+    "porDefecto": "Debemos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-saldos.ts",
+        "nombre": "textosDeSaldos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-081"
+    }
+  },
+  "compras.cuenta.estado_de_cuenta": {
+    "porDefecto": "Estado de cuenta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-saldos.ts",
+        "nombre": "textosDeSaldos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-081"
+    }
+  },
+  "compras.cuenta.facturas_a_pagar": {
+    "porDefecto": "Facturas a pagar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-saldos.ts",
+        "nombre": "textosDeSaldos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-081"
+    }
+  },
+  "compras.cuenta.vencida": {
+    "porDefecto": "vencida",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-saldos.ts",
+        "nombre": "textosDeSaldos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-081"
+    }
+  },
+  "compras.cuenta.ajustar_saldo": {
+    "porDefecto": "Ajustar saldo",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-saldos.ts",
+        "nombre": "textosDeSaldos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-081"
+    }
+  },
+  "compras.cuenta.registrar_ajuste": {
+    "porDefecto": "Registrar ajuste",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-saldos.ts",
+        "nombre": "textosDeSaldos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-081"
+    }
+  },
+  "compras.cuenta.debemos_mas": {
+    "porDefecto": "Debemos más",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-saldos.ts",
+        "nombre": "textosDeSaldos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-081"
+    }
+  },
+  "compras.cuenta.debemos_menos": {
+    "porDefecto": "Debemos menos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-saldos.ts",
+        "nombre": "textosDeSaldos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-081"
+    }
+  },
   "compras.factura.periodo": {
     "porDefecto": "Período",
     "usos": [

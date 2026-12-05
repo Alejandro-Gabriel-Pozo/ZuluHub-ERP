@@ -139,3 +139,10 @@ export const rutaDeLaDevolucion = (devolucionId: string): string =>
 /** La lista de devoluciones; con cursor, la página que sigue (lo único que la dirección aporta: la sucursal la pone el servidor). */
 export const direccionDeLaListaDeDevoluciones = (despues: string | null): string =>
   direccionConCursor(RUTA_DE_DEVOLUCIONES, despues);
+
+/** «Proveedores con saldo» (Compras CP-5b): lo que se le debe a cada proveedor, con el orden elegido en la dirección (`?orden=vencidas`; sin orden, por lo que se debe). */
+export const RUTA_DE_PROVEEDORES_CON_SALDO = `${RUTA_DE_COMPRAS}/proveedores-con-saldo`;
+export const direccionDeProveedoresConSaldo = (orden: "debemos" | "vencidas"): string =>
+  orden === "debemos"
+    ? RUTA_DE_PROVEEDORES_CON_SALDO
+    : `${RUTA_DE_PROVEEDORES_CON_SALDO}?orden=${orden}`;
