@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  LARGO_DE_LA_DESCRIPCION_DEL_TRIBUTO,
   PERCEPCIONES_VACIAS,
   TIPOS_DE_PERCEPCION,
   conElImporte,
@@ -15,9 +14,8 @@ import {
 import { leerPercepciones } from "../../src/modulos/compras/dominio/factura";
 
 describe("las percepciones que escribe la persona", () => {
-  it("los tipos y su orden son los del servidor, y el largo de la descripción también (una regla, un lugar)", () => {
+  it("los tipos y su orden son los del servidor", () => {
     expect([...TIPOS_DE_PERCEPCION]).toEqual([...TIPOS_DE_TRIBUTO_QUE_SE_CARGAN]);
-    expect(LARGO_DE_LA_DESCRIPCION_DEL_TRIBUTO).toBe(LARGO_MAXIMO_DE_LA_DESCRIPCION_DE_TRIBUTO);
   });
 
   it("nace sin nada: no sale ninguna percepción y no falta ninguna descripción", () => {
@@ -64,7 +62,9 @@ describe("las percepciones que escribe la persona", () => {
   });
 
   it("la descripción se corta en 80 caracteres", () => {
-    expect(conLaDescripcion(PERCEPCIONES_VACIAS, "a".repeat(120)).descripcion).toHaveLength(80);
+    expect(conLaDescripcion(PERCEPCIONES_VACIAS, "a".repeat(120)).descripcion).toHaveLength(
+      LARGO_MAXIMO_DE_LA_DESCRIPCION_DE_TRIBUTO,
+    );
   });
 
   it("lo que sale lo acepta el servidor tal cual (la pantalla y el dominio hablan el mismo idioma)", () => {
