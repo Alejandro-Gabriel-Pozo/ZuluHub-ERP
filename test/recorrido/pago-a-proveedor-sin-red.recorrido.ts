@@ -43,12 +43,6 @@ describe.skipIf(base === null)(
         "select count(*)::text as n from pago_a_proveedor where empresa_id = $1 and proveedor_id = $2 and anula_a is null",
         [mundo.empresa, proveedor],
       );
-    const anulaciones = () =>
-      contar(
-        "select count(*)::text as n from pago_a_proveedor where empresa_id = $1 and proveedor_id = $2 and anula_a is not null",
-        [mundo.empresa, proveedor],
-      );
-
     /** Una factura A (total 1210,00) con su cargo en el libro, cargada por SQL del dueño, como la deja «Registrar» (L1). */
     const facturaAbierta = async (): Promise<string> => {
       const c = mundo.mundo.dueno;
