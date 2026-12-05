@@ -189,6 +189,39 @@ describe.skipIf(base === null)("composición web: Comprar y recibir con factura"
     expect(await movimientos(m)).toBe(0);
   });
 
+  it("E1-03: una Factura A con los datos fiscales de la empresa sin confirmar dice QUÉ falta («Faltan los datos fiscales confirmados de la empresa»), no el genérico, y no escribe nada; con ellos se carga; una B no los necesita", async () => {
+    const { x, m } = await mundo();
+    c.fijarCondicionDeIva(null);
+    try {
+      const rechazada = await comprar(x.operador, x.sucursal, pedido(m));
+      expect(rechazada).toMatchObject({
+        ok: false,
+        error: { codigo: "FISCAL_SIN_DATOS_FISCALES", presentacion: "AVISO" },
+      });
+      expect(await recepciones(m)).toBe(0);
+      expect(await comprobantes(m)).toBe(0);
+      expect(await movimientos(m)).toBe(0);
+      // Una factura B no discrimina IVA: no necesita la condición de la empresa y se carga igual.
+      const b = await comprar(
+        x.operador,
+        x.sucursal,
+        pedido(m, {
+          factura: factura({
+            tipo: "FACTURA_B",
+            lineas: [{ renglon: 1, cantidadFacturada: "2000", precioNeto: "1.21", alicuota: null }],
+            totalSegunFactura: "2420.00",
+          }),
+        }),
+      );
+      expect(b).toMatchObject({ ok: true });
+    } finally {
+      c.fijarCondicionDeIva("RESPONSABLE_INSCRIPTO");
+    }
+    // Con los datos fiscales confirmados la misma factura A se carga.
+    const { x: x2, m: m2 } = await mundo();
+    expect(await comprar(x2.operador, x2.sucursal, pedido(m2))).toMatchObject({ ok: true });
+  });
+
   it("el NIVEL lo decide el servidor: una factura en «Sin factura» es el genérico y no escribe", async () => {
     const sin = await mundo("COMPRA_SIMPLE");
     esGenerico(await comprar(sin.x.operador, sin.x.sucursal, pedido(sin.m)));

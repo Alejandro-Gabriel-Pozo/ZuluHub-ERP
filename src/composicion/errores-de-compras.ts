@@ -1,6 +1,7 @@
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import { CODIGOS_PUBLICOS, errorDeCodigo } from "../capacidades/experiencia/respuesta";
 import type { CodigoDeCompras } from "../capacidades/experiencia/respuesta-de-compras";
+import type { CodigoFiscal } from "../capacidades/experiencia/respuesta-fiscal";
 import type { MotivoDeRechazo } from "../capacidades/permisos/guard";
 import type { ErrorDeClientes } from "../modulos/clientes/publico";
 import type { ErrorDeCompras } from "../modulos/compras/publico";
@@ -26,7 +27,7 @@ type ErrorPropio = Exclude<
   MotivoDeRechazo | Extract<ErrorDeStock, string> | Extract<ErrorDeClientes, string>
 >;
 
-const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCompras>> = {
+const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCompras | CodigoFiscal>> = {
   ALICUOTA_INVALIDA: "COMPRAS_ACCION_NO_PERMITIDA",
   IMPUTACION_INVALIDA: "COMPRAS_GASTO_IMPUTACION_INVALIDA",
   PERIODO_INVALIDO: "COMPRAS_ACCION_NO_PERMITIDA",
@@ -53,7 +54,8 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCompras>> = {
   COMPROBANTE_NO_PAGABLE: "COMPRAS_ACCION_NO_PERMITIDA",
   CONCILIACION_NO_ENCONTRADA: "COMPRAS_ACCION_NO_PERMITIDA",
   CONCILIACION_YA_ANULADA: "COMPRAS_ACCION_NO_PERMITIDA",
-  CONDICION_DE_IVA_NO_DISPONIBLE: "COMPRAS_ACCION_NO_PERMITIDA",
+  // E1-03: sin condición frente al IVA (datos fiscales sin confirmar) la persona ve QUÉ falta con el texto ya aprobado del facturador («Faltan los datos fiscales confirmados de la empresa.»), no el genérico.
+  CONDICION_DE_IVA_NO_DISPONIBLE: "FISCAL_SIN_DATOS_FISCALES",
   CONDICION_INVALIDA: "COMPRAS_ACCION_NO_PERMITIDA",
   CAUSA_DE_CORRECCION_INVALIDA: "COMPRAS_ACCION_NO_PERMITIDA",
   CONTROL_INVALIDO: "COMPRAS_ACCION_NO_PERMITIDA",
