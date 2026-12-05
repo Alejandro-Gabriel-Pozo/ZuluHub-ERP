@@ -23,6 +23,17 @@ export const rutaDeAjustarLaImputacion = (comprobanteId: string): string =>
 /** La lista de gastos; con cursor, la página que sigue (lo único que la dirección aporta). */
 export const direccionDeLaListaDeGastos = (despues: string | null): string =>
   direccionConCursor(RUTA_DE_GASTOS, despues);
+/** «Retenciones con datos incompletos» (Compras CP-2c-2): el listado del período (desde, hasta) y su página siguiente. */
+export const RUTA_DE_RETENCIONES_INCOMPLETAS = `${RUTA_DE_COMPRAS}/retenciones-incompletas`;
+export const direccionDeLasRetencionesIncompletas = (
+  periodo: Readonly<{ desde: string; hasta: string }>,
+  despues: string | null,
+): string =>
+  `${RUTA_DE_RETENCIONES_INCOMPLETAS}?${new URLSearchParams([
+    ["desde", periodo.desde],
+    ["hasta", periodo.hasta],
+    ...(despues === null ? [] : [["despues", despues] as [string, string]]),
+  ]).toString()}`;
 /** «Nueva compra» (Compras PR 6b). */
 export const RUTA_DE_NUEVA_COMPRA = `${RUTA_DE_COMPRAS}/nueva`;
 

@@ -671,10 +671,8 @@
       "ruta": "web:/s/app/compras/gastos/[id]/ajustar"
     },
     "compras.anticiposSinFacturaAplicada": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Sin pantalla todavía: el servidor de la cuenta del proveedor (CP-2a) llega antes que sus pantallas; los textos «compras.cuenta.*» están aprobados por el dueño (04/12/2026) y no se escriben en la interfaz en este tramo.",
-      "tramo": "Compras CP-2c: pantallas del pago a cuenta, el anticipo, las retenciones y sus listados, con maqueta y textos aprobados.",
-      "vence": "2027-02-28"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/proveedores/[id]"
     },
     "compras.anularCompra": {
       "estado": "CON_PANTALLA",
@@ -727,11 +725,13 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/proveedores/[id]"
     },
+    "compras.aplicacionesAlComprobante": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/facturas/[id]"
+    },
     "compras.aplicarAnticipoAFactura": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Sin pantalla todavía: el servidor de la cuenta del proveedor (CP-2a) llega antes que sus pantallas; los textos «compras.cuenta.*» están aprobados por el dueño (04/12/2026) y no se escriben en la interfaz en este tramo.",
-      "tramo": "Compras CP-2c: pantallas del pago a cuenta, el anticipo, las retenciones y sus listados, con maqueta y textos aprobados.",
-      "vence": "2027-02-28"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/proveedores/[id]"
     },
     "compras.cambiarElComprobanteDeLaCompra": {
       "estado": "CON_PANTALLA",
@@ -745,10 +745,8 @@
       "legada": true
     },
     "compras.completarDatosDeRetencion": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Sin pantalla todavía: el servidor de la cuenta del proveedor (CP-2a) llega antes que sus pantallas; los textos «compras.cuenta.*» están aprobados por el dueño (04/12/2026) y no se escriben en la interfaz en este tramo.",
-      "tramo": "Compras CP-2c: pantallas del pago a cuenta, el anticipo, las retenciones y sus listados, con maqueta y textos aprobados.",
-      "vence": "2027-02-28"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/retenciones-incompletas"
     },
     "compras.comprasSinPrecio": {
       "estado": "SOLO_SERVIDOR",
@@ -833,10 +831,8 @@
       "ruta": "web:/s/app/compras/rubros-de-gasto"
     },
     "compras.deshacerAplicacionDeAnticipo": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Sin pantalla todavía: el servidor de la cuenta del proveedor (CP-2a) llega antes que sus pantallas; los textos «compras.cuenta.*» están aprobados por el dueño (04/12/2026) y no se escriben en la interfaz en este tramo.",
-      "tramo": "Compras CP-2c: pantallas del pago a cuenta, el anticipo, las retenciones y sus listados, con maqueta y textos aprobados.",
-      "vence": "2027-02-28"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/facturas/[id]"
     },
     "compras.devolverAlProveedor": {
       "estado": "CON_PANTALLA",
@@ -1070,10 +1066,8 @@
       "ruta": "web:/s/app/compras/proveedores/[id]"
     },
     "compras.retencionesConDatosIncompletos": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Sin pantalla todavía: el servidor de la cuenta del proveedor (CP-2a) llega antes que sus pantallas; los textos «compras.cuenta.*» están aprobados por el dueño (04/12/2026) y no se escriben en la interfaz en este tramo.",
-      "tramo": "Compras CP-2c: pantallas del pago a cuenta, el anticipo, las retenciones y sus listados, con maqueta y textos aprobados.",
-      "vence": "2027-02-28"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/retenciones-incompletas"
     },
     "compras.tomarElCosto": {
       "estado": "CON_PANTALLA",

@@ -184,6 +184,7 @@ export async function montarCompras(
       deshacerAplicacion: real.deshacerAplicacion,
       anularRetencionDelPago: real.anularRetencionDelPago,
       creditosAbiertosDelProveedor: real.creditosAbiertosDelProveedor,
+      aplicacionesAlComprobante: real.aplicacionesAlComprobante,
       excedenteDelPagoACuenta: real.excedenteDelPagoACuenta,
     };
   };

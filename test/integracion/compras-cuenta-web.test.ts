@@ -1,6 +1,11 @@
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import {
   anularUnPagoACuenta,
+  aplicarUnAnticipo,
+  cargarLosAnticiposDelComprobante,
+  completarLosDatosDeUnaRetencion,
+  deshacerUnaAplicacion,
+  retencionesConDatosIncompletos,
   anularUnaRetencion,
   cargarLaCuentaDelProveedor,
   pagarACuenta,
@@ -297,5 +302,144 @@ describe.skipIf(base === null)("composición web: la cuenta del proveedor", () =
     const m = await armarMundo(c);
     await gastoDe(c, m, "826.45", "1000.00");
     sinPermiso(await cargarLaCuentaDelProveedor(d, m.e.operador, m.proveedor));
+  });
+
+  describe("aplicar y deshacer un anticipo, completar datos (CP-2c-2)", () => {
+    const anticipo = async (m: MundoDePagos, importe: string) =>
+      dato(
+        await registrarUnAnticipo(d, m.e.gerente, {
+          clave: nuevoId(),
+          proveedorId: m.proveedor,
+          fechaDePago: "2026-10-11",
+          medios: [{ medio: "TRANSFERENCIA", importe }],
+          reparto: [{ sucursalId: m.e.sucursal, porcentaje: "100" }],
+        }),
+      ).pagoId;
+    const aplicaciones = async (m: MundoDePagos, comprobanteId: string) =>
+      dato(await cargarLosAnticiposDelComprobante(d, m.e.gerente, comprobanteId));
+
+    it("IDEMPOTENCIA y CONCURRENCIA: aplicar con la misma clave, también a la vez, es UNA aplicación; lo repetido vuelve como «ya estaba»", async () => {
+      const m = await armarMundo(c);
+      const f = await gastoDe(c, m, "826.45", "1000.00");
+      const a = await anticipo(m, "600.00");
+      const p = { clave: nuevoId(), pagoId: a, comprobanteId: f, importe: "250.55" };
+      const rs = await Promise.all([
+        aplicarUnAnticipo(d, m.e.gerente, p),
+        aplicarUnAnticipo(d, m.e.gerente, p),
+        aplicarUnAnticipo(d, m.e.gerente, p),
+      ]);
+      expect(rs.every((r) => r.ok)).toBe(true);
+      expect(rs.filter((r) => r.ok && !r.dato.yaExistia)).toHaveLength(1);
+      expect(dato(await aplicarUnAnticipo(d, m.e.gerente, p))).toEqual({ yaExistia: true });
+      expect(await auditorias(m, "ANTICIPO_APLICADO_A_FACTURA")).toBe(1);
+      const lo = await aplicaciones(m, f);
+      expect(lo.aplicaciones.pendiente).toBe("749.45");
+      expect(lo.aplicaciones.aplicaciones.map((x) => [x.pagoId, x.aplicado])).toEqual([
+        [a, "250.55"],
+      ]);
+      expect(await l.pendiente(f)).toBe("749.45");
+    });
+
+    it("AUTORIZACIÓN: el operador no aplica ni deshace ni lee; el que aplica no puede pasar de lo abierto del anticipo", async () => {
+      const m = await armarMundo(c);
+      const f = await gastoDe(c, m, "826.45", "1000.00");
+      const a = await anticipo(m, "100.00");
+      const e = { clave: nuevoId(), pagoId: a, comprobanteId: f, importe: "10.00" };
+      sinPermiso(await aplicarUnAnticipo(d, m.e.operador, e));
+      sinPermiso(await cargarLosAnticiposDelComprobante(d, m.e.operador, f));
+      esGenerico(
+        await aplicarUnAnticipo(d, m.e.gerente, { ...e, clave: nuevoId(), importe: "100.01" }),
+      );
+      esGenerico(
+        await aplicarUnAnticipo(d, m.e.gerente, { ...e, clave: nuevoId(), empresaId: m.e.empresa }),
+      );
+      expect(await auditorias(m, "ANTICIPO_APLICADO_A_FACTURA")).toBe(0);
+      expect((await aplicaciones(m, f)).aplicaciones.aplicaciones).toEqual([]);
+    });
+
+    it("deshacer: UNA vez aunque se toque dos o a la vez, con motivo; la deuda vuelve; el operador no puede", async () => {
+      const m = await armarMundo(c);
+      const f = await gastoDe(c, m, "826.45", "1000.00");
+      const a = await anticipo(m, "600.00");
+      dato(
+        await aplicarUnAnticipo(d, m.e.gerente, {
+          clave: nuevoId(),
+          pagoId: a,
+          comprobanteId: f,
+          importe: "300.00",
+        }),
+      );
+      const p = { clave: nuevoId(), pagoId: a, comprobanteId: f, motivo: "Factura equivocada" };
+      sinPermiso(await deshacerUnaAplicacion(d, m.e.operador, p));
+      esGenerico(
+        await deshacerUnaAplicacion(d, m.e.gerente, { ...p, clave: nuevoId(), motivo: "" }),
+      );
+      const rs = await Promise.all([
+        deshacerUnaAplicacion(d, m.e.gerente, p),
+        deshacerUnaAplicacion(d, m.e.gerente, p),
+      ]);
+      expect(rs.every((r) => r.ok)).toBe(true);
+      expect(rs.filter((r) => r.ok && !r.dato.yaExistia)).toHaveLength(1);
+      expect(await auditorias(m, "APLICACION_DE_ANTICIPO_DESHECHA")).toBe(1);
+      expect(await l.pendiente(f)).toBe("1000.00");
+      expect((await aplicaciones(m, f)).aplicaciones.aplicaciones).toEqual([]);
+    });
+
+    it("COMPLETAR: lo que faltaba se completa sin motivo; repetir es «ya estaba»; con la versión vieja es el genérico; pisar lo informado pide motivo; el listado lo refleja", async () => {
+      const m = await armarMundo(c);
+      await gastoDe(c, m, "826.45", "1000.00");
+      dato(
+        await pagarACuenta(
+          d,
+          m.e.gerente,
+          pedido(m, {
+            retenciones: [{ tipo: "SUSS", importe: "10.00", numeroDeCertificado: "A-1" }],
+          }),
+        ),
+      );
+      const periodo = { desde: "2026-10-01", hasta: "2026-10-31" };
+      const antes = dato(await retencionesConDatosIncompletos(d, m.e.gerente, periodo));
+      const fila = antes.filas.find((x) => x.proveedorId === m.proveedor);
+      expect(fila).toMatchObject({ versionDeLosDatos: 0 });
+      const retencionId = fila?.retencionId as string;
+      const e = { clave: nuevoId(), retencionId, versionVista: 0, regimen: "830" };
+      sinPermiso(await completarLosDatosDeUnaRetencion(d, m.e.operador, e));
+      expect(dato(await completarLosDatosDeUnaRetencion(d, m.e.gerente, e))).toEqual({
+        yaExistia: false,
+      });
+      expect(dato(await completarLosDatosDeUnaRetencion(d, m.e.gerente, e))).toEqual({
+        yaExistia: true,
+      });
+      // Otra persona ya completó: quien ve la versión 0 recibe el genérico y no escribe.
+      esGenerico(
+        await completarLosDatosDeUnaRetencion(d, m.e.gerente, {
+          ...e,
+          clave: nuevoId(),
+          base: "100.00",
+        }),
+      );
+      // Pisar un dato ya informado sin motivo se rechaza; con motivo se acepta.
+      const pisa = { clave: nuevoId(), retencionId, versionVista: 1, numeroDeCertificado: "A-2" };
+      esGenerico(await completarLosDatosDeUnaRetencion(d, m.e.gerente, pisa));
+      dato(
+        await completarLosDatosDeUnaRetencion(d, m.e.gerente, {
+          ...pisa,
+          clave: nuevoId(),
+          motivo: "Estaba mal",
+        }),
+      );
+      expect(await auditorias(m, "RETENCION_DATOS_COMPLETADOS")).toBe(2);
+      const despues = dato(await retencionesConDatosIncompletos(d, m.e.gerente, periodo));
+      expect(despues.filas.find((x) => x.retencionId === retencionId)).toMatchObject({
+        versionDeLosDatos: 2,
+        datos: { numeroDeCertificado: "A-2", regimenOCodigo: "830" },
+      });
+    });
+
+    it("el listado de incompletas: el operador no lo lee, un campo de más se rechaza y no escribe nada", async () => {
+      const m = await armarMundo(c);
+      sinPermiso(await retencionesConDatosIncompletos(d, m.e.operador, {}));
+      esGenerico(await retencionesConDatosIncompletos(d, m.e.gerente, { empresaId: m.e.empresa }));
+    });
   });
 });

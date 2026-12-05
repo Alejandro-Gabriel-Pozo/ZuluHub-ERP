@@ -117,6 +117,30 @@ export async function aplicarAnticipoEnElLibro(
   return { ok: true, valor: { yaExistia: false } };
 }
 
+/**
+ * Lo APLICADO (no lo que el pago imputó al pagarse) de un asiento del pago contra un cargo: lo imputado vigente menos lo propio del pago. Una sola cuenta para deshacer (que toma de esto) y para la lectura de lo aplicado a un
+ * comprobante (que lo muestra): no pueden diferir. En centavos enteros; cero si el asiento no tiene nada imputado contra el cargo.
+ */
+async function aplicadoDelAsiento(
+  tx: TxDeSaldos,
+  empresaId: Parameters<TxDeSaldos["asientos"]["porOrigen"]>[0],
+  pagoId: string,
+  orden: number,
+  asiento: AsientoGuardado,
+  cargoId: AsientoGuardado["id"],
+): Promise<bigint> {
+  const par = (await tx.imputaciones.paresVigentesDe(empresaId, asiento.id)).find(
+    (p) => p.saldanteId === asiento.id && p.saldadoId === cargoId,
+  );
+  if (par === undefined) return 0n;
+  const propio = (
+    await tx.imputaciones.porClave(empresaId, claveDeLaImputacionDelPagoACuenta(pagoId, orden))
+  )
+    .filter((p) => p.saldadoId === cargoId)
+    .reduce((suma, p) => sumar(suma, p.importe), importeCero(ARS));
+  return unidadesDe(par.importe) - unidadesDe(propio);
+}
+
 export async function deshacerAplicacionEnElLibro(
   tx: Parameters<LibroDeProveedores["deshacerAplicacion"]>[0],
   contexto: Parameters<LibroDeProveedores["deshacerAplicacion"]>[1],
@@ -152,19 +176,14 @@ export async function deshacerAplicacionEnElLibro(
   // Lo APLICADO (no lo que el pago imputó al pagarse) de cada asiento contra este cargo.
   const aplicados: { abierto: AsientoAbierto; asiento: AsientoGuardado }[] = [];
   for (const { orden, asiento } of asientos) {
-    const par = (await tx2.imputaciones.paresVigentesDe(empresaId, asiento.id)).find(
-      (p) => p.saldanteId === asiento.id && p.saldadoId === cargo.id,
+    const aplicado = await aplicadoDelAsiento(
+      tx2,
+      empresaId,
+      entrada.pagoId,
+      orden,
+      asiento,
+      cargo.id,
     );
-    if (par === undefined) continue;
-    const propio = (
-      await tx2.imputaciones.porClave(
-        empresaId,
-        claveDeLaImputacionDelPagoACuenta(entrada.pagoId, orden),
-      )
-    )
-      .filter((p) => p.saldadoId === cargo.id)
-      .reduce((suma, p) => sumar(suma, p.importe), importeCero(ARS));
-    const aplicado = unidadesDe(par.importe) - unidadesDe(propio);
     if (aplicado > 0n) aplicados.push({ abierto: { orden, disponible: aplicado }, asiento });
   }
   const tramos = repartirLoDeshecho({
@@ -277,6 +296,36 @@ export async function creditosAbiertosEnElLibro(
       aplicado: importeATexto(c.imputado),
       pendiente: importeATexto(c.pendiente),
     });
+  }
+  return { ok: true, valor: filas };
+}
+
+/**
+ * Lo aplicado de cada pago a cuenta contra UN comprobante (lectura): para mostrar «Aplicada» en su detalle y ofrecer «Deshacer aplicación». Sin cargo en el libro (una factura anterior al libro), nada. Solo los pagos que se piden
+ * (el caso de uso de la consulta los saca del proveedor del comprobante y de la empresa del contexto). En centavos exactos; lo que no tiene nada aplicado no sale.
+ */
+export async function aplicacionesAlComprobanteEnElLibro(
+  tx: Parameters<LibroDeProveedores["aplicacionesAlComprobante"]>[0],
+  contexto: Parameters<LibroDeProveedores["aplicacionesAlComprobante"]>[1],
+  entrada: Entrada<"aplicacionesAlComprobante">,
+): Salida<"aplicacionesAlComprobante"> {
+  const tx2 = comoTxDeSaldos(tx);
+  const { empresaId } = contexto;
+  const cargo = await cargoDelComprobante(tx2, empresaId, entrada.comprobanteId);
+  if (cargo === null) return { ok: true, valor: [] };
+  const filas: { pagoId: string; aplicado: string }[] = [];
+  for (const p of entrada.pagos) {
+    let aplicado = 0n;
+    for (const { orden, asiento } of await asientosDelPago(
+      tx2,
+      empresaId,
+      p.pagoId,
+      p.retenciones,
+    )) {
+      aplicado += await aplicadoDelAsiento(tx2, empresaId, p.pagoId, orden, asiento, cargo.id);
+    }
+    if (aplicado > 0n)
+      filas.push({ pagoId: p.pagoId, aplicado: importeATexto(comoImporte(aplicado)) });
   }
   return { ok: true, valor: filas };
 }

@@ -238,6 +238,7 @@
     "apps/web/app/s/app/acciones-de-cuenta-del-proveedor.ts",
     "apps/web/servidor/cuenta-del-proveedor.ts",
     "apps/web/servidor/acciones-de-la-cuenta-del-proveedor.ts",
+    "apps/web/pantallas/anticipos-del-comprobante.tsx",
     "apps/web/ui/plantillas/compras/cuenta/*"
   ],
   "test/web/ficha-de-proveedor-de-compras.test.ts": [

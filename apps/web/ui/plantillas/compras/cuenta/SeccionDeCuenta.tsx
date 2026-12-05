@@ -1,5 +1,8 @@
+import { formatearImporte } from "../../../patrones/formato-fiscal";
 import estilos from "../Compras.module.css";
 import { HojaDeAnularEnLaCuenta } from "./HojaDeAnularEnLaCuenta.cliente";
+import { HojaDeAplicarAnticipo } from "./HojaDeAplicarAnticipo.cliente";
+import { anticiposParaAplicar, type AsientoDeAnticipo } from "./modelo-de-anticipos";
 import { armarLosPagos, type PagoParaLaPantalla } from "./modelo-de-pagos";
 import { PanelDeCuenta, type FacturaAbiertaParaElegir } from "./PanelDeCuenta.cliente";
 import type { ResultadoDeCuenta } from "./resultado-de-cuenta";
@@ -7,7 +10,7 @@ import type { TextosDeCuenta } from "./textos-de-cuenta";
 
 type Accion = (previo: ResultadoDeCuenta, datos: FormData) => Promise<ResultadoDeCuenta>;
 
-type PermisosDeLaCuenta = Readonly<{
+export type PermisosDeLaCuenta = Readonly<{
   /** `comprobantes_de_proveedor.pagar`: pagar a cuenta y registrar un anticipo. */
   pagar: boolean;
   /** `comprobantes_de_proveedor.anular_pago`: anular un pago y una retención. */
@@ -17,6 +20,8 @@ type PermisosDeLaCuenta = Readonly<{
 export type PropsDeSeccionDeCuenta = Readonly<{
   permisos: PermisosDeLaCuenta;
   pagos: readonly PagoParaLaPantalla[];
+  /** Los asientos abiertos de los anticipos del proveedor (uno por el anticipo y uno por cada retención abierta). */
+  anticipos: readonly AsientoDeAnticipo[];
   facturas: readonly FacturaAbiertaParaElegir[];
   sucursales: readonly Readonly<{ id: string; nombre: string }>[];
   cajas: readonly Readonly<{ cajaId: string; nombre: string }>[];
@@ -27,6 +32,8 @@ export type PropsDeSeccionDeCuenta = Readonly<{
     anticipar: Accion;
     anularPago: (pagoId: string) => Accion;
     anularRetencion: (retencionId: string) => Accion;
+    /** «Aplicar anticipo» de un anticipo con el pago y la clave ya ligados; la factura y el importe los elige la persona. */
+    aplicarDesdeElAnticipo: (pagoId: string) => Accion;
   }>;
   textos: TextosDeCuenta;
 }>;
@@ -39,6 +46,7 @@ export type PropsDeSeccionDeCuenta = Readonly<{
 export function SeccionDeCuenta({
   permisos,
   pagos,
+  anticipos,
   facturas,
   sucursales,
   cajas,
@@ -48,6 +56,7 @@ export function SeccionDeCuenta({
 }: PropsDeSeccionDeCuenta) {
   if (!permisos.pagar && !permisos.anularPago) return null;
   const armados = armarLosPagos(pagos, textos);
+  const sinAplicar = permisos.pagar ? anticiposParaAplicar(anticipos) : [];
   const panel = { hoy, cajas, facturas, sucursales, textos };
   return (
     <section className={estilos["tarjeta"]}>
@@ -58,6 +67,30 @@ export function SeccionDeCuenta({
           <PanelDeCuenta tipo="ANTICIPO" accion={acciones.anticipar} {...panel} />
         </div>
       ) : null}
+      {sinAplicar.length === 0 ? null : (
+        <>
+          <h3 className={estilos["seccion"]}>{textos.anticiposSinFactura}</h3>
+          {sinAplicar.map((a) => (
+            <div key={a.pagoId} className={estilos["linea"]}>
+              <span className={estilos["detalle"]}>{a.fecha}</span>
+              <span className={estilos["importe"]}>{a.pendienteConFormato}</span>
+              {facturas.length === 0 ? null : (
+                <HojaDeAplicarAnticipo
+                  accion={acciones.aplicarDesdeElAnticipo(a.pagoId)}
+                  elegir="FACTURA"
+                  opciones={facturas.map((f) => ({
+                    valor: f.comprobanteId,
+                    etiqueta: `${f.nombre} · ${formatearImporte(f.pendiente)}`,
+                    disponible: f.pendiente,
+                  }))}
+                  tope={a.pendiente}
+                  textos={textos}
+                />
+              )}
+            </div>
+          ))}
+        </>
+      )}
       {armados.map((p) => (
         <div key={p.pagoId} className={estilos["linea"]}>
           <span className={estilos["titulo"]}>{p.titulo}</span>

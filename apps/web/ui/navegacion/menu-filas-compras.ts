@@ -8,6 +8,7 @@ import {
   RUTA_DE_RECEPCIONES,
   RUTA_DE_GASTOS,
   RUTA_DEL_LIBRO_IVA,
+  RUTA_DE_RETENCIONES_INCOMPLETAS,
   RUTA_DE_RUBROS_DE_GASTO,
   RUTA_DEL_NIVEL_DE_COMPRAS,
 } from "../plantillas/compras/rutas-de-compras";
@@ -82,6 +83,20 @@ export const FILAS_DE_COMPRAS = [
     perilla: null,
     href: RUTA_DE_GASTOS,
     etiqueta: "compras.gasto.titulo_lista",
+    departamento: null,
+  },
+  // «Retenciones con datos incompletos» (Compras CP-2c-2): las retenciones del período a las que les falta algún dato del certificado, con «Completar datos». Módulo `compras` y la acción de su lectura
+  // (`comprobantes_de_proveedor.pagar`, gerente y administrador; el operador no la ve); la lectura exige además alcance sobre todas las sucursales. Nace cerrada: sin la acción no se ofrece.
+  {
+    tipo: "pantalla",
+    clave: "retenciones-incompletas",
+    area: "compras",
+    grupo: "compras",
+    modulo: "compras",
+    accion: "comprobantes_de_proveedor.pagar",
+    perilla: null,
+    href: RUTA_DE_RETENCIONES_INCOMPLETAS,
+    etiqueta: "compras.cuenta.retenciones_incompletas",
     departamento: null,
   },
   // «Recepciones» (Compras 4, recepción separada): la lista de recepciones de la sucursal. Módulo `compras` y la acción de su lectura (`recepciones.ver`, los tres roles); la perilla `recepcion_separada` es del plan de la
