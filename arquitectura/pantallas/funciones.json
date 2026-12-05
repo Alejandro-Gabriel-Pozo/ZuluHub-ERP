@@ -639,6 +639,12 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja/cuenta-corriente/[parteId]/cobrar"
     },
+    "composicion.creditosReintegrablesDelProveedor": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla todavía: el servidor del reintegro del proveedor (CP-4a) llega antes que su pantalla («Recuperar saldo a favor» y «Registrar reintegro», textos aprobados el 04/12/2026), que va en un PR aparte.",
+      "tramo": "Compras CP-4a, pantalla: la hoja «Recuperar saldo a favor» en la ficha del proveedor y «Anular» en su estado de cuenta.",
+      "vence": "2027-03-01"
+    },
     "composicion.cuentaDelProveedor": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "La usa solo código de servidor (ruta de API, trabajo programado o composición): ninguna página la alcanza al activarse el registro (censo del 30/11/2026).",
@@ -744,6 +750,12 @@
     "compras.anularRecepcionPendiente": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/recepciones"
+    },
+    "compras.anularReintegro": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla todavía: el servidor del reintegro del proveedor (CP-4a) llega antes que su pantalla («Recuperar saldo a favor» y «Registrar reintegro», textos aprobados el 04/12/2026), que va en un PR aparte.",
+      "tramo": "Compras CP-4a, pantalla: la hoja «Recuperar saldo a favor» en la ficha del proveedor y «Anular» en su estado de cuenta.",
+      "vence": "2027-03-01"
     },
     "compras.anularRetencionDePago": {
       "estado": "CON_PANTALLA",
@@ -1073,6 +1085,12 @@
     "compras.registrarNotaDeDebito": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/facturas/[id]/notas"
+    },
+    "compras.registrarReintegroDeProveedor": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Sin pantalla todavía: el servidor del reintegro del proveedor (CP-4a) llega antes que su pantalla («Recuperar saldo a favor» y «Registrar reintegro», textos aprobados el 04/12/2026), que va en un PR aparte.",
+      "tramo": "Compras CP-4a, pantalla: la hoja «Recuperar saldo a favor» en la ficha del proveedor y «Anular» en su estado de cuenta.",
+      "vence": "2027-03-01"
     },
     "compras.registrarRecepcion": {
       "estado": "CON_PANTALLA",

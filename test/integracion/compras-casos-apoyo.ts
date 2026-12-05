@@ -9,6 +9,7 @@ import { armarAnonimizacionDePartesEnTx } from "../../src/composicion/anonimizac
 import { crearEgresoDeCaja } from "../../src/composicion/egreso-de-caja";
 import { armarTxDeSaldos } from "../../src/composicion/libro-de-saldos";
 import { crearLibroDeProveedores } from "../../src/composicion/libro-de-proveedores";
+import { crearLibroDeReintegros } from "../../src/composicion/reintegro-en-el-libro";
 import { crearCasosDeUsoDeCaja } from "../../src/modulos/caja/publico";
 import {
   crearRepositorioDeDatosFiscales,
@@ -278,6 +279,7 @@ export async function montarCompras(
     stock: crearPuertosDeStock({ reglas }),
     egresoDeCaja: crearEgresoDeCaja(),
     libroDeProveedores: libroConFalla(),
+    libroDeReintegros: crearLibroDeReintegros(),
     // La condición de la empresa frente al IVA: de entrada, responsable inscripto (el IVA de una Factura A es crédito fiscal); cada prueba la cambia con `fijarCondicionDeIva`.
     ivaDeLaEmpresa: { condicion: () => Promise.resolve(condicionDeIva) },
   };

@@ -49,6 +49,26 @@ export {
   idDelAjusteDeSaldo,
   type DireccionDelAjuste,
 } from "./dominio/ajuste-de-saldo";
+export {
+  CLASE_DEL_REINTEGRO,
+  DETALLE_DE_LA_ANULACION_DEL_REINTEGRO,
+  ORDEN_DEL_REINTEGRO,
+  ORIGEN_DEL_REINTEGRO,
+  TIPOS_DE_CREDITO,
+  claveDeLaImputacionDelReintegro,
+  claveDelAsientoDelReintegro,
+  claveDelEspejoDelReintegro,
+  esCreditoReintegrable,
+  origenDelLibroDelCredito,
+  tipoDeCreditoDelOrigen,
+  type TipoDeCredito,
+} from "./dominio/reintegro-de-proveedor";
+export type {
+  CodigoDelLibroDeReintegros,
+  CreditoAReintegrar,
+  DependenciasDeReintegros,
+  LibroDeReintegros,
+} from "./casos-de-uso/libro-de-reintegros";
 export { TIPOS_DE_RETENCION, type TipoDeRetencion } from "./dominio/retencion";
 export {
   claveDeLaAplicacion,
