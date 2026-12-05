@@ -1491,6 +1491,16 @@ describe.skipIf(base === null)("migración 0091: movimiento de dinero (SQL direc
       const c = new pg.Client({ connectionString: aparte.base.dueno });
       await c.connect();
       try {
+        // La marca de una salida con su gasto (0135) apunta a los movimientos de dinero: se baja primero (repetirla no cambia nada).
+        const deLaMarca = await readFile(
+          join(
+            CARPETA_DE_MIGRACIONES,
+            "reversiones",
+            "0135_revertir_salida_de_dinero_con_gasto.sql",
+          ),
+          "utf8",
+        );
+        await c.query(deLaMarca);
         const reversion = await readFile(join(CARPETA_DE_MIGRACIONES, REVERSION), "utf8");
         const migracion = await readFile(join(CARPETA_DE_MIGRACIONES, MIGRACION), "utf8");
         const estado = async () =>
