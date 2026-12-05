@@ -51,7 +51,7 @@ describe.skipIf(base === null)("compras: el ajuste manual del saldo de un provee
       ajusteId,
       motivo: "Se cargó por error",
       ...extra,
-    } as never);
+    });
   const ajustes = (m: MundoDePagos) =>
     l.cuantos(
       "asiento_de_saldo",
@@ -298,7 +298,7 @@ describe.skipIf(base === null)("compras: el ajuste manual del saldo de un provee
         registrado_por: m.e.personaDelGerente,
       },
       {
-        id: expect.any(String),
+        id: expect.any(String) as string,
         naturaleza: "ANULACION",
         importe: "-1000.00",
         detalle: "Se cargó dos veces",
@@ -447,9 +447,7 @@ describe.skipIf(base === null)("compras: el ajuste manual del saldo de un provee
     const ajuste = valorDe(await ajustar(m));
     expect(codigoDe(await ajustar(m, {}, m.e.operador))).toBe("SIN_PERMISO");
     expect(codigoDe(await anular(m, ajuste.ajusteId, {}, m.e.operador))).toBe("SIN_PERMISO");
-    expect(
-      codigoDe(await ajustar(m, {}, { ...m.e.gerente, personaId: null } as typeof m.e.gerente)),
-    ).toBe("SIN_PERMISO");
+    expect(codigoDe(await ajustar(m, {}, { ...m.e.gerente, personaId: null }))).toBe("SIN_PERMISO");
     // Aun con un proveedor y un ajuste que no existen, el operador recibe lo mismo: no hay oráculo.
     expect(codigoDe(await ajustar(m, { proveedorId: nuevoId() }, m.e.operador))).toBe(
       "SIN_PERMISO",

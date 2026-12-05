@@ -95,7 +95,7 @@ describe.skipIf(base === null)("compras: las lecturas de la cuenta de los provee
         fechaDePago: "2026-10-11",
         medios: [{ medio: "TRANSFERENCIA", importe: "100.00" }],
         sucursalIds: [m.e.sucursal],
-      } as never),
+      }),
     );
     valorDe(await ajustar(m, { importe: "50.00" }));
     valorDe(await ajustar(m, { direccion: "DEBEMOS_MENOS", importe: "20.00" }));
@@ -180,7 +180,7 @@ describe.skipIf(base === null)("compras: las lecturas de la cuenta de los provee
           importes: [{ alicuota: "0", neto: "30.00" }],
           totalSegunNota: "30.00",
         },
-      } as never),
+      }),
     );
     valorDe(await ajustar(m));
     // La vencida primero; después la que vence en 2027; la nota de débito (que no vence) al final.
@@ -209,7 +209,7 @@ describe.skipIf(base === null)("compras: las lecturas de la cuenta de los provee
         proveedorId: d.proveedor,
         fechaDePago: "2026-10-11",
         medios: [{ medio: "TRANSFERENCIA", importe: "300.00" }],
-      } as never),
+      }),
     );
     valorDe(await c.clientes.desactivarParte(m.e.gerente, { parteId: d.proveedor }));
     await gastoDe(c, ajena, "100.00", "121.00");
