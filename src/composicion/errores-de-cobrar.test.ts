@@ -41,6 +41,22 @@ describe("traducirErrorDeCobrar", () => {
     },
   );
 
+  it("vender sin existencias con el control en AVISAR (EXISTENCIA_NEGATIVA_SIN_CONFIRMAR) sale como el aviso aprobado «Va a quedar en negativo. ¿Confirmás?», sin el detalle de los artículos", () => {
+    const traducido = traducirErrorDeCobrar({
+      error: "EXISTENCIA_NEGATIVA_SIN_CONFIRMAR",
+      detalle: [{ productoId: ID, depositoId: ID, existenciaResultante: "-1.0000" }],
+    });
+    expect(traducido).toEqual({ codigo: "STOCK_CONTROL_AVISA" });
+    // Cualquier otro fallo de stock, incluido el crudo de la base, sigue cerrado: genérico.
+    expect(
+      traducirErrorDeCobrar({
+        error: "STOCK_FALLIDO",
+        causa: { error: "CONTROL_REQUIERE_CONFIRMACION" },
+      }),
+    ).toEqual(GENERICO);
+    expect(traducirErrorDeCobrar("EXISTENCIA_NEGATIVA_SIN_CONFIRMAR")).toEqual(GENERICO);
+  });
+
   it("solo un texto con ese nombre es el día en cierre: un objeto o el nombre heredado no lo son", () => {
     expect(traducirErrorDeCobrar({ error: "JORNADA_CERRADA" })).toEqual(GENERICO);
     expect(traducirErrorDeCobrar("constructor")).toEqual(GENERICO);

@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { CODIGOS_PUBLICOS } from "../../src/capacidades/experiencia/respuesta";
+import { CONFIRMACIONES_DE_VENTA } from "../../src/modulos/ventas/dominio/decisiones";
 import type { VentaCobrada } from "../../apps/web/ui/plantillas/cobrar/modelo-de-cobro";
 import { esVentaACero } from "../../apps/web/ui/plantillas/cobrar/modelo-de-cobro";
 import {
+  CODIGO_DE_EXISTENCIA_NEGATIVA,
+  CONFIRMACION_EXISTENCIA_NEGATIVA,
+  CONFIRMACION_VENTA_A_CERO,
   confirmacionDeCero,
   esImporteEnCero,
   pedidoDeVentaACero,
@@ -154,5 +159,23 @@ describe("pedidoDeVentaACero", () => {
         total: importe("0.00"),
       }),
     ).toBeNull();
+  });
+});
+
+describe("las confirmaciones y el aviso que la pantalla comparte con el servidor (DEC-STK-011)", () => {
+  it("la pantalla manda solo confirmaciones que el servidor declara (lista de permitidos)", () => {
+    expect(CONFIRMACION_VENTA_A_CERO).toBe("VENTA_A_CERO");
+    expect(CONFIRMACION_EXISTENCIA_NEGATIVA).toBe("EXISTENCIA_NEGATIVA");
+    for (const c of [CONFIRMACION_VENTA_A_CERO, CONFIRMACION_EXISTENCIA_NEGATIVA]) {
+      expect(CONFIRMACIONES_DE_VENTA as readonly string[]).toContain(c);
+    }
+  });
+
+  it("el aviso de «va a quedar en negativo» es el código público ya aprobado de stock, con su texto «Va a quedar en negativo. ¿Confirmás?»", () => {
+    expect(CODIGO_DE_EXISTENCIA_NEGATIVA).toBe("STOCK_CONTROL_AVISA");
+    expect(CODIGOS_PUBLICOS[CODIGO_DE_EXISTENCIA_NEGATIVA]).toMatchObject({
+      clave: "stock.error.control_avisa",
+      presentacion: "AVISO",
+    });
   });
 });

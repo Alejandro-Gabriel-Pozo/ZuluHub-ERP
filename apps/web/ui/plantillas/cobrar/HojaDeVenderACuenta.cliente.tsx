@@ -3,8 +3,10 @@
 import { useEffect, useId, useRef, useState } from "react";
 import {
   errorDeCodigo,
+  type CodigoPublico,
   type ErrorPublico,
 } from "../../../../../src/capacidades/experiencia/respuesta";
+import { CODIGO_DE_EXISTENCIA_NEGATIVA } from "../venta/modelo-de-la-cuenta";
 import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
 import { BotonIcono } from "../../componentes/BotonIcono";
@@ -32,7 +34,10 @@ export type PropsDeHojaDeVenderACuenta = Readonly<{
   textos: TextosDeVenderACuenta;
   textosDelCobro: TextosDeCobrar;
   /** El pedido de confirmar con los ids de la venta (los mismos del intento de cobro) y el cliente elegido. */
-  pedidoDeLaVenta: (clienteId: string) => Readonly<Record<string, unknown>> | null;
+  pedidoDeLaVenta: (
+    clienteId: string,
+    confirmaElNegativo: boolean,
+  ) => Readonly<Record<string, unknown>> | null;
   /** Solo la mesa: la cuenta de consumo ABIERTA donde se vende (la venta rápida no tiene cuenta hasta confirmar). */
   cuentaDeConsumoId?: string | undefined;
   /** La venta quedó cargada a la cuenta del cliente: el cobro muestra su resultado. */
@@ -135,7 +140,12 @@ export function HojaDeVenderACuenta({
 
   const alConfirmar = () => {
     if (!puedeConfirmar) return;
-    const pedido = pedidoDeLaVenta(clienteId);
+    // DEC-STK-011: tras el aviso «Va a quedar en negativo. ¿Confirmás?» (la venta no escribió nada), «Confirmar» reenvía la venta confirmando ese aviso.
+    const pedido = pedidoDeLaVenta(
+      clienteId,
+      envio.estado.tipo === "rechazado" &&
+        envio.estado.rechazo.codigo === (CODIGO_DE_EXISTENCIA_NEGATIVA satisfies CodigoPublico),
+    );
     if (pedido !== null) enviar(pedido);
   };
 

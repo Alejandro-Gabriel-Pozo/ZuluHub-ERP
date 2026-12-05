@@ -2,7 +2,11 @@
 
 import { useState, type ReactNode } from "react";
 import { Boton } from "../../componentes/Boton.cliente";
-import { CONFIRMACION_VENTA_A_CERO, type LineaDeLaVenta } from "../venta/modelo-de-la-cuenta";
+import {
+  CONFIRMACION_EXISTENCIA_NEGATIVA,
+  CONFIRMACION_VENTA_A_CERO,
+  type LineaDeLaVenta,
+} from "../venta/modelo-de-la-cuenta";
 import { HojaDeVenderACuenta } from "./HojaDeVenderACuenta.cliente";
 import type { IdsDeLaVenta } from "./modelo-de-cobro";
 import {
@@ -61,16 +65,20 @@ export function useVenderACuenta({
         textosDelCobro={textosDelCobro}
         cuentaDeConsumoId={cuentaExistente?.cuentaId}
         esperaEntreVerificacionesMs={esperaEntreVerificacionesMs}
-        pedidoDeLaVenta={(clienteId) =>
-          pedidoDeVenderACuenta({
+        pedidoDeLaVenta={(clienteId, confirmaElNegativo) => {
+          const confirmaciones = [
+            ...(confirmoCero ? [CONFIRMACION_VENTA_A_CERO] : []),
+            ...(confirmaElNegativo ? [CONFIRMACION_EXISTENCIA_NEGATIVA] : []),
+          ];
+          return pedidoDeVenderACuenta({
             ids: idsDeLaVenta(),
             clienteId,
             cuenta,
             total,
-            confirmaciones: confirmoCero ? [CONFIRMACION_VENTA_A_CERO] : undefined,
+            confirmaciones: confirmaciones.length === 0 ? undefined : confirmaciones,
             sinLineas: cuentaExistente !== undefined,
-          })
-        }
+          });
+        }}
         alVendida={setVendida}
         alVolver={() => {
           setAbierta(false);
