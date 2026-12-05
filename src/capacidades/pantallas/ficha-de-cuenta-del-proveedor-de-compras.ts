@@ -46,6 +46,10 @@ const DE_LA_FICHA: FuenteDeTexto = {
     "Pedernal-docs, ficha de pantalla FICHA-CP-2c.md y maqueta pago-a-cuenta-y-retenciones.html; arquitectura/decisiones/registro/DEC-COM-057.json",
 };
 const USO = "apps/web/ui/plantillas/compras/cuenta/";
+const REUTILIZADO: TextoDeFicha = {
+  usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
+  fuente: DE_LA_FICHA,
+};
 
 export const FICHA_DE_CUENTA_DEL_PROVEEDOR_DE_COMPRAS = {
   archivos: [
@@ -382,18 +386,9 @@ export const FICHA_DE_CUENTA_DEL_PROVEEDOR_DE_COMPRAS = {
       usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
       fuente: DE_LA_FICHA,
     },
-    "conexion.verificando": {
-      usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
-      fuente: DE_LA_FICHA,
-    },
-    "conexion.no_se_puede_enviar": {
-      usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
-      fuente: DE_LA_FICHA,
-    },
-    "estado.reintentar": {
-      usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
-      fuente: DE_LA_FICHA,
-    },
+    "conexion.verificando": REUTILIZADO,
+    "conexion.no_se_puede_enviar": REUTILIZADO,
+    "estado.reintentar": REUTILIZADO,
     "fiscal.pantalla.tipo_factura": {
       usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
       fuente: DE_LA_FICHA,

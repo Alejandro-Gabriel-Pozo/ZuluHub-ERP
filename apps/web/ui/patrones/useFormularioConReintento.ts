@@ -53,14 +53,14 @@ export function useFormularioConReintento<E>(
   const [resultado, despachar, enviando] = useActionState<E, FormData>(async (previo, datos) => {
     pendiente.current = datos;
     try {
-      const respuesta = await ultima.current(previo as E, datos);
+      const respuesta = await ultima.current(previo, datos);
       pendiente.current = null;
       automaticos.current = 0;
       setIncierto(false);
       return respuesta;
     } catch {
       setIncierto(true);
-      return previo as E;
+      return previo;
     } finally {
       enVuelo.current = false;
     }

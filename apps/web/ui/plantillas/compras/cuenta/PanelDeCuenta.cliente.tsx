@@ -38,6 +38,7 @@ import {
   type FilaDeRetencion,
   type ModoDeAplicacion,
 } from "./modelo-de-cuenta";
+import { BotonesDeGuardarConReintento } from "./BotonesDeGuardarConReintento.cliente";
 import { FilaDeRetencionDelPanel } from "./FilaDeRetencionDelPanel.cliente";
 import { CUENTA_INICIAL, type ResultadoDeCuenta } from "./resultado-de-cuenta";
 import type { TextosDeCuenta } from "./textos-de-cuenta";
@@ -105,10 +106,8 @@ export function PanelDeCuenta({
       porcentaje: repartoEnPartesIguales(filasDelReparto.length)[i] ?? "",
     })),
   );
-  const { resultado, enviar, enviando, incierto, reintentar, enLinea } = useFormularioConReintento(
-    accion,
-    CUENTA_INICIAL,
-  );
+  const envio = useFormularioConReintento(accion, CUENTA_INICIAL);
+  const resultado = envio.resultado;
   const ruta = resultado.estado === "HECHO" ? resultado.ruta : null;
   const huboError = resultado.estado === "ERROR";
   useEffect(() => {
@@ -171,11 +170,11 @@ export function PanelDeCuenta({
         alCerrar={() => {
           setAbierto(false);
         }}
-        cerrable={!enviando}
+        cerrable={!envio.enviando}
         etiquetaDeCerrar={textos.cerrar}
       >
-        <form action={enviar} onReset={sinReiniciar}>
-          <ProveedorDeEnvioDeFormulario value={enviando}>
+        <form action={envio.enviar} onReset={sinReiniciar}>
+          <ProveedorDeEnvioDeFormulario value={envio.enviando}>
             <Pila separacion={3}>
               <Campo
                 dato="fecha-de-pago-de-compra"
@@ -383,33 +382,15 @@ export function PanelDeCuenta({
                 </Pila>
               )}
               {resultado.estado === "ERROR" ? <ErrorDeRespuesta error={resultado.error} /> : null}
-              <Boton
-                variante="secundaria"
-                alTocar={() => {
+              <BotonesDeGuardarConReintento
+                listo={listo}
+                envio={envio}
+                navegando={ruta !== null}
+                alCancelar={() => {
                   setAbierto(false);
                 }}
-              >
-                {textos.cancelar}
-              </Boton>
-              {incierto ? (
-                <Boton
-                  variante="secundaria"
-                  alTocar={reintentar}
-                  deshabilitado={enviando || !enLinea}
-                >
-                  {textos.reintentar}
-                </Boton>
-              ) : null}
-              <Boton
-                tipo="submit"
-                enviando={enviando || ruta !== null}
-                deshabilitado={!listo || incierto || !enLinea}
-                motivo={
-                  !enLinea ? textos.noSePuedeEnviar : incierto ? textos.verificando : undefined
-                }
-              >
-                {textos.guardar}
-              </Boton>
+                textos={textos}
+              />
             </Pila>
           </ProveedorDeEnvioDeFormulario>
         </form>
