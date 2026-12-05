@@ -1,5 +1,6 @@
 import type { ColumnType, Generated } from "kysely";
 import type { EsquemaDeGastos } from "./esquema-de-gastos";
+import type { EsquemaDeMarcasDeSalida } from "./esquema-de-marcas-de-salida";
 import type { EsquemaDePagosYDevoluciones } from "./esquema-de-pagos";
 import type { EsquemaDePagosACuenta } from "./esquema-de-pagos-a-cuenta";
 import type { EsquemaDeReintegros } from "./esquema-de-reintegros";
@@ -393,5 +394,6 @@ export type ComprasDb = {
   };
 } & EsquemaDePagosYDevoluciones &
   EsquemaDeGastos &
+  EsquemaDeMarcasDeSalida &
   EsquemaDePagosACuenta &
   EsquemaDeReintegros;

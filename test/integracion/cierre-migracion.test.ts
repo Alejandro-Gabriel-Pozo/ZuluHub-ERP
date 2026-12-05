@@ -687,7 +687,17 @@ describe.skipIf(base === null)("migración 0026: el cierre del día", () => {
           ),
           "utf8",
         );
+        // La marca de una salida con su gasto (0135) apunta a los movimientos de dinero: se baja antes.
+        const deLaMarca = await readFile(
+          join(
+            CARPETA_DE_MIGRACIONES,
+            "reversiones",
+            "0135_revertir_salida_de_dinero_con_gasto.sql",
+          ),
+          "utf8",
+        );
         await c.query("begin");
+        await c.query(deLaMarca);
         await c.query(dePagosACuenta);
         await c.query(deMovimientosDeDinero);
         await c.query(deDevoluciones);

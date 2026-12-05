@@ -12,6 +12,8 @@ const FUENTE_PENDIENTE = { decision: "DEC-COM-029" } as const;
 /** GS-3: el aviso lo aprobó el dueño el 04/12/2026 (DEC-COM-035); los otros cuatro los aceptó el orquestador por delegación (DEC-COM-036). */
 const FUENTE_DEL_AVISO = { decision: "DEC-COM-035" } as const;
 const FUENTE_DEL_AJUSTE = { decision: "DEC-COM-036" } as const;
+/** GS-MARCA: los dos textos de «Esa salida ya tiene factura» los aprobó el dueño el 04/12/2026 (DEC-COM-067). */
+const FUENTE_DE_LA_MARCA = { decision: "DEC-COM-067" } as const;
 const textos = [{ como: "FUNCION", archivo: ARCHIVO_DE_TEXTOS, nombre: "textosDeGastos" }] as const;
 
 export const TEXTOS_DE_GASTOS = {
@@ -81,6 +83,18 @@ export const TEXTOS_DE_GASTOS = {
     porDefecto: "Historial de imputación",
     usos: textos,
     fuente: FUENTE_DEL_AJUSTE,
+  },
+  "compras.gasto.aviso_salida_de_caja": {
+    porDefecto:
+      "Hay una salida de caja por el mismo importe en esta sucursal en los últimos 15 días",
+    largoMaximo: 120,
+    usos: textos,
+    fuente: FUENTE_DE_LA_MARCA,
+  },
+  "compras.salida.marcar_con_factura": {
+    porDefecto: "Esa salida ya tiene factura",
+    usos: textos,
+    fuente: FUENTE_DE_LA_MARCA,
   },
   "compras.gasto.imputacion_cambio": {
     porDefecto: "La imputación cambió mientras la mirabas; revisá la vigente",

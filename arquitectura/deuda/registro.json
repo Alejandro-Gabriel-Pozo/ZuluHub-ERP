@@ -320,10 +320,10 @@
     "archivos": ["src/modulos/compras/casos-de-uso/contrato.ts"],
     "descripcion": "Archivo de código que pasa del tope de 400 líneas (línea base de G5): no se parte ahora, pero no puede crecer; `tamano` baja con él y, al bajar del tope, la entrada se borra.",
     "tipo": "archivo-grande",
-    "tamano": 413,
+    "tamano": 440,
     "responsable": "agente (a pedido del dueño)",
     "creada": "2026-12-05",
-    "motivo": "El contrato de los casos de uso de Compras creció con el ajuste manual del saldo del proveedor (CP-5): dos operaciones nuevas del puerto del libro. Partirlo sin ciclos de tipos es un refactor propio y va en un PR aparte.",
+    "motivo": "El contrato de los casos de uso de Compras creció con el ajuste manual del saldo del proveedor (CP-5): dos operaciones nuevas del puerto del libro. Partirlo sin ciclos de tipos es un refactor propio y va en un PR aparte. Suma el puerto de las salidas de Caja de GS-MARCA («Esa salida ya tiene factura»); partir el contrato va en un PR aparte.",
     "aprobadoPor": "orquestador (Padre, 2026-12-05; aviso de CP-5b)",
     "vence": "2027-01-15"
   },

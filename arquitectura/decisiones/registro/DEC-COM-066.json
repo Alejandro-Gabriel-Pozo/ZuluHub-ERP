@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-066",
+  "fecha": "2026-12-04",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "Marcar una salida con su gasto pide gastos.registrar y anular la marca pide gastos.anular, con alcance sobre el gasto y la salida; el operador no ve ni el aviso ni el botón.",
+  "que_cambia": "Quién puede decir que una salida ya tiene factura y quién puede deshacerlo. Sin permiso nuevo: se usan los dos del gasto. Revertir: cambiar la acción que pide cada caso de uso.",
+  "donde": "Aprobado por el dueño el 04/12/2026 (brief GS-MARCA, §5 autorización y alcance), relayado por el orquestador"
+}

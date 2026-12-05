@@ -1,4 +1,5 @@
 import { ERRORES_DE_GASTOS_POR_RESTRICCION } from "./errores-por-restriccion-de-gastos";
+import { ERRORES_DE_MARCAS_DE_SALIDA_POR_RESTRICCION } from "./errores-por-restriccion-de-marcas-de-salida";
 
 /**
  * Restricción de la base → error de negocio (ADR-004). Un test (`compras-persistencia.test.ts`) exige que no falte ninguna (ni las que lanzan los
@@ -7,6 +8,7 @@ import { ERRORES_DE_GASTOS_POR_RESTRICCION } from "./errores-por-restriccion-de-
  */
 export const ERRORES_DE_COMPRAS_POR_RESTRICCION: Readonly<Record<string, string>> = {
   ...ERRORES_DE_GASTOS_POR_RESTRICCION,
+  ...ERRORES_DE_MARCAS_DE_SALIDA_POR_RESTRICCION,
   asignacion_cantidad_ck: "NO_TRADUCIDA",
   asignacion_conciliacion_fkey: "NO_TRADUCIDA",
   asignacion_de_conciliacion_empresa_id_fkey: "NO_TRADUCIDA",

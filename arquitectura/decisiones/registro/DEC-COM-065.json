@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-065",
+  "fecha": "2026-12-04",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Una salida de Caja se marca «ya tiene factura» contra un gasto solo con el mismo importe exacto, sucursal y hasta 15 días de diferencia; la marca la saca del informe y anular el gasto la devuelve.",
+  "que_cambia": "Qué salidas se ofrecen y cuándo dejan de contarse dos veces (gasto de Compras más salida de Caja). Se anula con motivo, nada se borra. Revertir: la reversión 0135 frena si hay marcas; o anular cada marca.",
+  "donde": "Aprobado por el dueño el 04/12/2026 (respuesta «Sí»: opción A, solo importe exacto, más o menos 15 días, misma sucursal; decisión 15-B del 03/12/2026), relayado por el orquestador en el brief GS-MARCA"
+}
