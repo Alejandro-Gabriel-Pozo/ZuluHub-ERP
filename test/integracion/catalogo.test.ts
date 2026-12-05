@@ -98,8 +98,11 @@ const TABLAS_DE_NEGOCIO = [
   "imputacion_de_ajuste", // 0132
   "pago_a_proveedor", // 0133
   "medio_de_pago_a_proveedor", // 0133
+  "huella_de_email_de_admin", // 0138
   "retencion_de_pago", // 0133
   "dato_de_retencion", // 0133
+  "reintegro_de_proveedor", // 0136
+  "medio_de_reintegro", // 0136
   "producto",
   "grupo_de_elecciones",
   "opcion",
@@ -459,6 +462,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "domicilio:SELECT", // 0006
           "emisor:SELECT", // 0006
           "empresa:SELECT",
+          "huella_de_email_de_admin:SELECT", // 0138
           "intento_arca:SELECT", // 0009
           "invitacion:SELECT",
           "invitacion_empresa:SELECT",
@@ -631,6 +635,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "medio_de_pago_a_proveedor:SELECT", // 0133
           "retencion_de_pago:SELECT", // 0133
           "dato_de_retencion:SELECT", // 0133
+          "reintegro_de_proveedor:SELECT", // 0136
+          "medio_de_reintegro:SELECT", // 0136
           "carta_publica:SELECT", // 0043
           "disponibilidad_de_producto:SELECT", // 0043
           "identidad_de_carta_empresa:SELECT", // 0077
@@ -662,6 +668,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "dominio:SELECT", // 0007
           "emisor:SELECT", // 0006
           "empresa:SELECT",
+          "huella_de_email_de_admin:SELECT", // 0138
           "idempotencia_plataforma:SELECT",
           "instalacion:SELECT",
           "invitacion:SELECT",
@@ -1767,6 +1774,23 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "registrado_por",
           "retencion_id",
         ].map((c) => `dato_de_retencion.${c}`),
+        // 0136: el reintegro de un proveedor y sus medios (solo inserción)
+        ...[
+          "anula_a",
+          "clave_idempotencia",
+          "empresa_id",
+          "fecha_de_cobro",
+          "huella",
+          "id",
+          "importe",
+          "motivo",
+          "motivo_de_anulacion",
+          "proveedor_id",
+          "registrado_por",
+        ].map((c) => `reintegro_de_proveedor.${c}`),
+        ...["empresa_id", "importe", "medio", "numero", "reintegro_id"].map(
+          (c) => `medio_de_reintegro.${c}`,
+        ),
         // 0129: los rubros de gasto (la versión, la fecha y el activo no se escriben a mano)
         ...["codigo_contable", "creado_por", "empresa_id", "id", "nombre", "nombre_clave"].map(
           (c) => `rubro_de_gasto.${c}`,
