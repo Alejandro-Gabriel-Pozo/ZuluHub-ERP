@@ -1,3 +1,4 @@
+import { exigirSucursal } from "../../../capacidades/permisos/alcance";
 import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../../../contexto/contexto";
@@ -15,7 +16,7 @@ export type ErrorAlPedirLaFichaDeSucursal = MotivoDeRechazo | ErrorDePersistenci
 /**
  * La ficha de una sucursal (H6 §B.5). Pide `sucursales.ver` al guard dentro de su transacción
  * (`read committed`, solo lectura). Devuelve `null` si no existe en esta empresa: la de otra empresa
- * es indistinguible de una que no existe.
+ * es indistinguible de una que no existe, y la de otra sucursal fuera del alcance del actor (H2) también.
  */
 export function armarFichaDeSucursal({ transacciones, reglas }: DependenciasDeConsultasDeEmpresas) {
   return async function fichaDeSucursal(
@@ -35,6 +36,11 @@ export function armarFichaDeSucursal({ transacciones, reglas }: DependenciasDeCo
         const empresa = await tx.empresas.obtener(empresaId);
         if (empresa === null)
           throw new Error(`la empresa ${empresaId} no es visible para el contexto`);
+        // H2: una sucursal fuera del alcance del actor es indistinguible de una que no existe.
+        const alcance = await tx.autorizacion.sucursalesDelActor(contexto, {
+          incluirDesactivadas: true,
+        });
+        if (!exigirSucursal(alcance, entrada.sucursalId).ok) return ok(null);
         const sucursal = await tx.sucursales.obtener(empresaId, entrada.sucursalId);
         if (sucursal === null) return ok(null);
         return ok({
