@@ -9,6 +9,7 @@ import { cargarLaCuentaParaLaFicha } from "../../../../../../../servidor/saldos-
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
 import { PantallaDeFichaDeProveedor } from "../../../../../../../ui/plantillas/compras/proveedor/PantallaDeFichaDeProveedor";
 import { textosDeProveedor } from "../../../../../../../ui/plantillas/compras/proveedor/textos-de-proveedor";
+import { HojaDeRecuperarSaldo } from "../../../../../../../ui/plantillas/compras/cuenta/HojaDeRecuperarSaldo.cliente";
 import { SeccionDeCuenta } from "../../../../../../../ui/plantillas/compras/cuenta/SeccionDeCuenta";
 import {
   SeccionDeEstadoDeCuenta,
@@ -28,6 +29,8 @@ import {
 import {
   ajustarElSaldoAccion,
   anularElAjusteAccion,
+  anularElReintegroAccion,
+  recuperarSaldoAccion,
 } from "../../../../acciones-de-saldos-de-proveedores";
 import {
   agregarComprobanteAccion,
@@ -110,6 +113,23 @@ export default async function PaginaDeLaFichaDelProveedor({
                       anularLaRetencionAccion.bind(null, retencionId, nuevaClaveDeCuenta(), ruta),
                   }}
                   textos={textosDeCuenta()}
+                  recuperar={
+                    saldos !== null &&
+                    saldos.acciones.recuperar &&
+                    saldos.cuenta.creditosReintegrables.length > 0 ? (
+                      <HojaDeRecuperarSaldo
+                        accion={recuperarSaldoAccion.bind(
+                          null,
+                          ficha.parteId,
+                          nuevaClaveDeCuenta(),
+                          ruta,
+                        )}
+                        creditos={saldos.cuenta.creditosReintegrables}
+                        hoy={saldos.cuenta.alDia}
+                        textos={textosDelSaldo}
+                      />
+                    ) : null
+                  }
                 />
               )}
               {saldos === null ? null : (
@@ -121,6 +141,17 @@ export default async function PaginaDeLaFichaDelProveedor({
                     saldos.acciones.ajustar
                       ? (ajusteId) =>
                           anularElAjusteAccion.bind(null, ajusteId, nuevaClaveDeCuenta(), ruta)
+                      : null
+                  }
+                  anularReintegro={
+                    saldos.acciones.anularReintegro
+                      ? (reintegroId) =>
+                          anularElReintegroAccion.bind(
+                            null,
+                            reintegroId,
+                            nuevaClaveDeCuenta(),
+                            ruta,
+                          )
                       : null
                   }
                 />

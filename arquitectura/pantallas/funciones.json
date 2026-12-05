@@ -640,10 +640,8 @@
       "ruta": "web:/s/app/caja/cuenta-corriente/[parteId]/cobrar"
     },
     "composicion.creditosReintegrablesDelProveedor": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Sin pantalla todavía: el servidor del reintegro del proveedor (CP-4a) llega antes que su pantalla («Recuperar saldo a favor» y «Registrar reintegro», textos aprobados el 04/12/2026), que va en un PR aparte.",
-      "tramo": "Compras CP-4a, pantalla: la hoja «Recuperar saldo a favor» en la ficha del proveedor y «Anular» en su estado de cuenta.",
-      "vence": "2027-03-01"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/proveedores/[id]"
     },
     "composicion.cuentaDelProveedor": {
       "estado": "SOLO_SERVIDOR",
@@ -756,10 +754,8 @@
       "ruta": "web:/s/app/compras/recepciones"
     },
     "compras.anularReintegro": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Sin pantalla todavía: el servidor del reintegro del proveedor (CP-4a) llega antes que su pantalla («Recuperar saldo a favor» y «Registrar reintegro», textos aprobados el 04/12/2026), que va en un PR aparte.",
-      "tramo": "Compras CP-4a, pantalla: la hoja «Recuperar saldo a favor» en la ficha del proveedor y «Anular» en su estado de cuenta.",
-      "vence": "2027-03-01"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/proveedores/[id]"
     },
     "compras.anularRetencionDePago": {
       "estado": "CON_PANTALLA",
@@ -1103,10 +1099,8 @@
       "ruta": "web:/s/app/compras/facturas/[id]/notas"
     },
     "compras.registrarReintegroDeProveedor": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Sin pantalla todavía: el servidor del reintegro del proveedor (CP-4a) llega antes que su pantalla («Recuperar saldo a favor» y «Registrar reintegro», textos aprobados el 04/12/2026), que va en un PR aparte.",
-      "tramo": "Compras CP-4a, pantalla: la hoja «Recuperar saldo a favor» en la ficha del proveedor y «Anular» en su estado de cuenta.",
-      "vence": "2027-03-01"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/proveedores/[id]"
     },
     "compras.registrarRecepcion": {
       "estado": "CON_PANTALLA",
