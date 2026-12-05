@@ -899,6 +899,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/gastos"
     },
+    "compras.libroIvaCompras": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/libro-iva"
+    },
     "compras.listarNotasDeCredito": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/notas"

@@ -17,6 +17,7 @@ export type RDeConsulta<S> = Resultado<
   | "IDENTIFICADOR_INVALIDO"
   | "SUCURSAL_FUERA_DE_ALCANCE"
   | "PERIODO_INVALIDO"
+  | "LIBRO_DEMASIADO_GRANDE"
 >;
 
 /**
