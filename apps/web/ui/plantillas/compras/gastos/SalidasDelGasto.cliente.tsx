@@ -10,7 +10,7 @@ import estilos from "../Compras.module.css";
 
 type AccionDeHoja = (previo: ResultadoDeHoja, datos: FormData) => Promise<ResultadoDeHoja>;
 
-export type SalidaParaOfrecer = Readonly<{
+type SalidaParaOfrecer = Readonly<{
   salidaId: string;
   /** Ya formateada: la fecha de negocio de la salida y su motivo. */
   descripcion: string;
@@ -18,7 +18,7 @@ export type SalidaParaOfrecer = Readonly<{
   accion: AccionDeHoja | null;
 }>;
 
-export type MarcaParaMostrar = Readonly<{
+type MarcaParaMostrar = Readonly<{
   marcaId: string;
   /** Ya formateada: la fecha y el motivo de la salida marcada (o nada si no se puede mostrar), el motivo de la marca y quién y cuándo. */
   descripcion: string;
