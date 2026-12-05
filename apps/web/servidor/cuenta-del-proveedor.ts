@@ -86,14 +86,14 @@ export async function cargarLoDeLaCuenta(contexto: ContextoOperativo, proveedorI
 const esRutaPropia = (ruta: string): boolean =>
   /^\/(?!\/)[\w\-./[\]%]*(\?[\w\-./%=&]*)?$/.test(ruta);
 
-const terminar = (r: Respuesta<unknown>, ruta: string): ResultadoDeCuenta =>
+export const terminar = (r: Respuesta<unknown>, ruta: string): ResultadoDeCuenta =>
   r.ok && esRutaPropia(ruta)
     ? { estado: "HECHO", ruta }
     : r.ok
       ? { estado: "HECHO", ruta: "/" }
       : { estado: "ERROR", error: r.error };
 
-const textoDe = (datos: FormData, nombre: string): string => {
+export const textoDe = (datos: FormData, nombre: string): string => {
   const valor = datos.get(nombre);
   return typeof valor === "string" ? valor : "";
 };
@@ -199,7 +199,7 @@ export async function pagarACuentaDelProveedor(
 }
 
 /** El reparto del anticipo: una fila por `sucursalId` (vacío = «sin sucursal») con su `porcentaje`. */
-function repartoDe(datos: FormData): { sucursalId: string | null; porcentaje: string }[] {
+export function repartoDe(datos: FormData): { sucursalId: string | null; porcentaje: string }[] {
   const sucursales = textosDe(datos, "sucursalId");
   const porcentajes = textosDe(datos, "porcentaje");
   return sucursales.map((s, i) => ({

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-082",
+  "fecha": "2026-12-05",
+  "quien": "sesión",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Saldos de proveedores (CP-5b), desvíos mínimos de la maqueta: Pagar a cuenta y Registrar anticipo siguen en «Pagos»; el orden de la lista son dos enlaces; «Debemos» ordena por lo que se debe.",
+  "que_cambia": "Dónde está cada botón y cómo se ordena la lista. Revertir, costo bajo: mover los botones al encabezado de la ficha, o cambiar los enlaces de orden por encabezados de tabla, en SeccionDeSaldoDelProveedor y PantallaDeProveedoresConSaldo.",
+  "donde": "Ficha de pantalla src/capacidades/pantallas/ficha-de-saldos-de-proveedores-de-compras.ts (diferencias 1 y 2 con la maqueta cuenta-corriente-proveedores.html); decide el dueño"
+}

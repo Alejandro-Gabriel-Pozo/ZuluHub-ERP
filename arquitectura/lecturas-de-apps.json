@@ -235,6 +235,13 @@
     "apps/web/pantallas/anticipos-del-comprobante.tsx",
     "apps/web/ui/plantillas/compras/cuenta/*"
   ],
+  "test/web/ficha-de-saldos-de-proveedores-de-compras.test.ts": [
+    "apps/web/app/s/app/(operacion)/compras/proveedores-con-saldo/**",
+    "apps/web/app/s/app/(operacion)/compras/proveedores/**",
+    "apps/web/app/s/app/acciones-de-saldos-de-proveedores.ts",
+    "apps/web/servidor/saldos-de-proveedores.ts",
+    "apps/web/ui/plantillas/compras/cuenta/*"
+  ],
   "test/web/ficha-de-proveedor-de-compras.test.ts": [
     "apps/web/app/s/app/(operacion)/compras/proveedores/**",
     "apps/web/app/s/app/acciones-de-ficha-de-proveedor.ts",

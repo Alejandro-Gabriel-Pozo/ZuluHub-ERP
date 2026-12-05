@@ -30,9 +30,10 @@ export const DATOS_DE_COMPRAS_CUENTA = {
       DE_LA_CUENTA(
         "Motivo obligatorio de anular un pago a cuenta, un anticipo o una retención, o de deshacer la aplicación de un anticipo.",
       ),
+      DE_LA_CUENTA("Motivo obligatorio de anular un ajuste manual del saldo de un proveedor."),
     ],
     consumidores: [HOJA_DE_ANULAR_EN_LA_CUENTA],
-    ponerPor: ANULAR_EN_LA_CUENTA,
+    ponerPor: [...ANULAR_EN_LA_CUENTA, "cuenta_de_proveedor.ajustar"],
     requiere: REQUIERE_COMPRAS,
   },
   "modo-de-aplicacion-del-pago-a-cuenta": {

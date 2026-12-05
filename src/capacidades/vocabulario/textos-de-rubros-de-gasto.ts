@@ -8,6 +8,7 @@
 
 import { TEXTOS_DE_CUENTA_DEL_PROVEEDOR } from "./textos-de-cuenta-del-proveedor";
 import { TEXTOS_DE_GASTOS } from "./textos-de-gastos";
+import { TEXTOS_DE_SALDOS_DE_PROVEEDORES } from "./textos-de-saldos-de-proveedores";
 import { TEXTOS_DEL_PERIODO } from "./textos-del-periodo";
 
 const ARCHIVO_DE_TEXTOS = "apps/web/ui/plantillas/compras/rubros/textos-de-rubros-de-gasto.ts";
@@ -20,6 +21,7 @@ const textos = [
 export const TEXTOS_DE_RUBROS_DE_GASTO = {
   ...TEXTOS_DE_GASTOS,
   ...TEXTOS_DE_CUENTA_DEL_PROVEEDOR,
+  ...TEXTOS_DE_SALDOS_DE_PROVEEDORES,
   ...TEXTOS_DEL_PERIODO,
   "compras.rubro.titulo": {
     porDefecto: "Rubros de gasto",

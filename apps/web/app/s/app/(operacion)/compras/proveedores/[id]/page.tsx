@@ -5,10 +5,16 @@ import {
   cargarLoDeLaCuenta,
   nuevaClaveDeCuenta,
 } from "../../../../../../../servidor/cuenta-del-proveedor";
+import { cargarLaCuentaParaLaFicha } from "../../../../../../../servidor/saldos-de-proveedores";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
 import { PantallaDeFichaDeProveedor } from "../../../../../../../ui/plantillas/compras/proveedor/PantallaDeFichaDeProveedor";
 import { textosDeProveedor } from "../../../../../../../ui/plantillas/compras/proveedor/textos-de-proveedor";
 import { SeccionDeCuenta } from "../../../../../../../ui/plantillas/compras/cuenta/SeccionDeCuenta";
+import {
+  SeccionDeEstadoDeCuenta,
+  SeccionDeSaldoDelProveedor,
+} from "../../../../../../../ui/plantillas/compras/cuenta/SeccionDeSaldoDelProveedor";
+import { textosDeSaldos } from "../../../../../../../ui/plantillas/compras/cuenta/textos-de-saldos";
 import { facturasParaElegir } from "../../../../../../../ui/plantillas/compras/cuenta/modelo-de-pagos";
 import { textosDeCuenta } from "../../../../../../../ui/plantillas/compras/cuenta/textos-de-cuenta";
 import { rutaDeLaFichaDelProveedor } from "../../../../../../../ui/plantillas/compras/proveedor/modelo-de-ficha-de-proveedor";
@@ -19,6 +25,10 @@ import {
   pagarACuentaAccion,
   registrarElAnticipoAccion,
 } from "../../../../acciones-de-cuenta-del-proveedor";
+import {
+  ajustarElSaldoAccion,
+  anularElAjusteAccion,
+} from "../../../../acciones-de-saldos-de-proveedores";
 import {
   agregarComprobanteAccion,
   agregarPuntoDeVentaAccion,
@@ -43,6 +53,9 @@ export default async function PaginaDeLaFichaDelProveedor({
     if (!respuesta.ok) return <ErrorDelDetalle error={respuesta.error} />;
     const ficha = respuesta.dato;
     const cuenta = await cargarLoDeLaCuenta(contexto, ficha.parteId);
+    // Los saldos (Compras CP-5b): solo gerente y administrador, con alcance sobre todas las sucursales; sin eso `null` y la ficha sigue como estaba.
+    const saldos = await cargarLaCuentaParaLaFicha(contexto, ficha.parteId);
+    const textosDelSaldo = textosDeSaldos();
     const ruta = rutaDeLaFichaDelProveedor(ficha.parteId);
     return conTitulo(
       ficha.nombre ?? "—",
@@ -51,32 +64,68 @@ export default async function PaginaDeLaFichaDelProveedor({
         permisos={await accionesDeLaFichaDelProveedor(contexto)}
         textos={textosDeProveedor()}
         cuenta={
-          cuenta === null ? undefined : (
-            <SeccionDeCuenta
-              permisos={cuenta.permisos}
-              pagos={cuenta.pagos}
-              anticipos={cuenta.anticipos}
-              facturas={facturasParaElegir(cuenta.facturas)}
-              sucursales={cuenta.sucursales}
-              cajas={cuenta.cajas}
-              hoy={cuenta.hoy}
-              acciones={{
-                pagar: pagarACuentaAccion.bind(null, ficha.parteId, nuevaClaveDeCuenta(), ruta),
-                anticipar: registrarElAnticipoAccion.bind(
-                  null,
-                  ficha.parteId,
-                  nuevaClaveDeCuenta(),
-                  ruta,
-                ),
-                anularPago: (pagoId) =>
-                  anularElPagoACuentaAccion.bind(null, pagoId, nuevaClaveDeCuenta(), ruta),
-                aplicarDesdeElAnticipo: (pagoId) =>
-                  aplicarDesdeElAnticipoAccion.bind(null, pagoId, nuevaClaveDeCuenta(), ruta),
-                anularRetencion: (retencionId) =>
-                  anularLaRetencionAccion.bind(null, retencionId, nuevaClaveDeCuenta(), ruta),
-              }}
-              textos={textosDeCuenta()}
-            />
+          cuenta === null && saldos === null ? undefined : (
+            <>
+              {saldos === null ? null : (
+                <SeccionDeSaldoDelProveedor
+                  cuenta={saldos.cuenta}
+                  textos={textosDelSaldo}
+                  ajustar={
+                    saldos.acciones.ajustar
+                      ? {
+                          accion: ajustarElSaldoAccion.bind(
+                            null,
+                            ficha.parteId,
+                            nuevaClaveDeCuenta(),
+                            ruta,
+                          ),
+                          sucursales: saldos.sucursales,
+                        }
+                      : null
+                  }
+                />
+              )}
+              {cuenta === null ? null : (
+                <SeccionDeCuenta
+                  permisos={cuenta.permisos}
+                  pagos={cuenta.pagos}
+                  anticipos={cuenta.anticipos}
+                  facturas={facturasParaElegir(cuenta.facturas)}
+                  sucursales={cuenta.sucursales}
+                  cajas={cuenta.cajas}
+                  hoy={cuenta.hoy}
+                  acciones={{
+                    pagar: pagarACuentaAccion.bind(null, ficha.parteId, nuevaClaveDeCuenta(), ruta),
+                    anticipar: registrarElAnticipoAccion.bind(
+                      null,
+                      ficha.parteId,
+                      nuevaClaveDeCuenta(),
+                      ruta,
+                    ),
+                    anularPago: (pagoId) =>
+                      anularElPagoACuentaAccion.bind(null, pagoId, nuevaClaveDeCuenta(), ruta),
+                    aplicarDesdeElAnticipo: (pagoId) =>
+                      aplicarDesdeElAnticipoAccion.bind(null, pagoId, nuevaClaveDeCuenta(), ruta),
+                    anularRetencion: (retencionId) =>
+                      anularLaRetencionAccion.bind(null, retencionId, nuevaClaveDeCuenta(), ruta),
+                  }}
+                  textos={textosDeCuenta()}
+                />
+              )}
+              {saldos === null ? null : (
+                <SeccionDeEstadoDeCuenta
+                  cuenta={saldos.cuenta}
+                  textos={textosDelSaldo}
+                  nombresDeSucursales={saldos.nombresDeSucursales}
+                  anularAjuste={
+                    saldos.acciones.ajustar
+                      ? (ajusteId) =>
+                          anularElAjusteAccion.bind(null, ajusteId, nuevaClaveDeCuenta(), ruta)
+                      : null
+                  }
+                />
+              )}
+            </>
           )
         }
         acciones={{

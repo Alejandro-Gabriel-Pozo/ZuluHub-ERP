@@ -126,7 +126,7 @@ export function resumenDelPago(
   };
 }
 
-const esPositivo = (texto: string): boolean => {
+export const esPositivo = (texto: string): boolean => {
   const i = importeDe(texto);
   return i !== null && i.unidades > 0n;
 };
