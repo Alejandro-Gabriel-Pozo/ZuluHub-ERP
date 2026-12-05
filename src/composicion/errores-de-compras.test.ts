@@ -43,6 +43,13 @@ describe("traducirErrorDeCompras", () => {
     expect(traducirErrorDeCompras("NOTA_DE_CREDITO_NO_ENCONTRADA")).toEqual(GENERICO);
   });
 
+  it("falta el motivo del cambio de condición de IVA sale con su texto propio (el del dueño, 05/12/2026); un motivo que no corresponde sale como el genérico", () => {
+    expect(traducirErrorDeCompras("MOTIVO_DE_CONDICION_REQUERIDO")).toEqual({
+      codigo: "COMPRAS_MOTIVO_DE_CONDICION_REQUERIDO",
+    });
+    expect(traducirErrorDeCompras("MOTIVO_DE_CONDICION_NO_CORRESPONDE")).toEqual(GENERICO);
+  });
+
   it("una factura ya cargada sale como COMPRAS_FACTURA_REPETIDA y no lleva el id", () => {
     expect(
       traducirErrorDeCompras({ error: "COMPROBANTE_YA_REGISTRADO", comprobanteId: ID }),
@@ -64,6 +71,7 @@ describe("traducirErrorDeCompras", () => {
     "LINEA_SIN_PRECIO",
     // Los que el genérico cubre y nadie ejercitaba (GS-MARCA suma los últimos cuatro): cada uno sale como el genérico, nunca vacío.
     "PERIODO_INVALIDO",
+    "MOTIVO_DE_CONDICION_NO_CORRESPONDE",
     "RUBRO_DE_GASTO_INACTIVO",
     "ASIENTO_DEL_PAGO_NO_ENCONTRADO",
     "ASIENTO_DE_LA_NOTA_NO_ENCONTRADO",

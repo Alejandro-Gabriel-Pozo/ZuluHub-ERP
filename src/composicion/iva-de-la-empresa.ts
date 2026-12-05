@@ -4,12 +4,18 @@ import type {
   IvaDeLaEmpresa,
   TxDeCompras,
 } from "../modulos/compras/publico";
-import type { RepositorioDeDatosFiscales, RepositorioDeEmisores } from "../modulos/fiscal/publico";
+import {
+  versionVigente,
+  type RepositorioDeDatosFiscales,
+  type RepositorioDeEmisores,
+} from "../modulos/fiscal/publico";
 
 /**
  * La condición de la empresa frente al IVA para compras (E9 T15, DEC-0322): compras declara el puerto y esta composición lo implementa con fiscal, que compras no
  * puede importar. Es la de la ÚLTIMA versión CONFIRMADA de los datos fiscales del emisor PRINCIPAL de la empresa (el que factura con el CUIT de la empresa; DEC-0323).
  * Sin emisor, sin versión confirmada o con una condición que no es una de las tres de la lista: `null` (no se puede leer: con IVA discriminado la compra no se registra).
+ * `condicionEn` (COM-03b) es la de la versión confirmada VIGENTE en un instante (`versionVigente` de fiscal: gana la mayor vigencia, y a igual vigencia el número mayor; una versión que todavía no empezó no cuenta): el crédito fiscal de un
+ * comprobante usa la de la fecha del comprobante y la del período, no la de hoy. Sin emisor, sin versión confirmada a ese instante o con una condición que no es una de las tres: `null`.
  * La transacción de compras es, en la aplicación, la compuesta, que trae los repositorios de fiscal sobre la MISMA conexión; si no los trae, se aborta (un defecto de armado).
  */
 type TxConFiscal = Readonly<{
@@ -31,6 +37,18 @@ const esCondicionDeLaEmpresa = (texto: string): texto is CondicionDeIvaDeLaEmpre
 
 export function crearIvaDeLaEmpresa(): IvaDeLaEmpresa {
   return {
+    async condicionEn(tx, contexto, instante) {
+      const { emisores, datosFiscales } = comoTxConFiscal(tx);
+      const principal = await emisores.delPrincipal(contexto.empresaId);
+      if (principal === null) return null;
+      const vigente = versionVigente(
+        await datosFiscales.confirmadas(contexto.empresaId, principal.id),
+        instante,
+      );
+      return vigente !== null && esCondicionDeLaEmpresa(vigente.condicionIva)
+        ? vigente.condicionIva
+        : null;
+    },
     async condicion(tx, contexto) {
       const { emisores, datosFiscales } = comoTxConFiscal(tx);
       const principal = await emisores.delPrincipal(contexto.empresaId);

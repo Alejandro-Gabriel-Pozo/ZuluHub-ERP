@@ -55,6 +55,8 @@ export async function guardarGasto(
     nivel: SELLO_DE_NIVEL_DEL_GASTO,
     naturaleza: "GASTO",
     periodo: periodoDelGasto(gasto),
+    condicionDeIvaALaFecha: preparada.credito.condicionALaFecha,
+    motivoDeCondicionDistinta: preparada.credito.motivoDeCondicionDistinta,
     esAtajo: false,
     clave: datos.clave,
     huella: datos.huella,

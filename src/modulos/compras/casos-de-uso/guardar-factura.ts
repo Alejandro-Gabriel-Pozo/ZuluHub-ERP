@@ -54,6 +54,8 @@ export async function guardarFactura(
     nivel: datos.nivel,
     // Sin período informado va nulo (= el mes de la fecha del comprobante).
     periodo: factura.periodo ?? null,
+    condicionDeIvaALaFecha: preparada.credito.condicionALaFecha,
+    motivoDeCondicionDistinta: preparada.credito.motivoDeCondicionDistinta,
     esAtajo: datos.recepcionId !== null,
     clave: datos.clave,
     huella: datos.huella,

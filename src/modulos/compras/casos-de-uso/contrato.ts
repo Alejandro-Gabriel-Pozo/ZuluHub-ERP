@@ -1,5 +1,5 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
-import type { CondicionDeIvaDeLaEmpresa } from "../dominio/comprobante";
+import type { IvaDeLaEmpresa } from "./iva-de-la-empresa";
 import type { SalidaParaMarcar } from "../dominio/marca-de-salida";
 import type { Resultado } from "../../../primitivas/resultado/resultado";
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
@@ -380,18 +380,6 @@ export type SalidasParaCompras = Readonly<{
     contexto: ContextoOperativo,
     entrada: Readonly<{ salidaId: string }>,
   ): Promise<SalidaParaMarcar | null>;
-}>;
-
-/**
- * La condición de la EMPRESA frente al IVA, que declara compras y IMPLEMENTA la composición con fiscal (compras no importa fiscal): de ella depende si el IVA
- * discriminado de una Factura A es crédito fiscal o costo (DEC-0322). `null` si no se puede leer (la empresa no tiene datos fiscales confirmados): con IVA
- * discriminado la compra no se registra (cierra, no supone).
- */
-export type IvaDeLaEmpresa = Readonly<{
-  condicion(
-    tx: TxDeCompras,
-    contexto: ContextoOperativo,
-  ): Promise<CondicionDeIvaDeLaEmpresa | null>;
 }>;
 
 export type DependenciasDeCompras = Readonly<{

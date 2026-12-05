@@ -6,6 +6,7 @@ import {
   type MontajeDeCompras,
 } from "./compras-casos-apoyo";
 import { codigoDe } from "./concurrencia-apoyo";
+import { contarFilasDeLaEmpresa, diferenciaDeConteos } from "./conteo-de-empresa-apoyo";
 import { cuitUnico } from "./entorno";
 import { numeroUnico } from "./unicos";
 
@@ -306,27 +307,8 @@ describe.skipIf(base === null)("compras: crédito fiscal de las notas del provee
   });
 
   it("las demás escrituras no cambian: una nota A con crédito escribe en las mismas tablas y la misma cantidad de filas que una B sin crédito, y los saldos son los del total", async () => {
-    /** Filas por tabla (de las que tienen empresa) de una empresa, para comparar lo que escribe una carga. */
-    const huella = async (empresa: string) => {
-      const tablas = await c.filas<{ t: string }>(
-        "select table_name as t from information_schema.columns where table_schema = 'public' and column_name = 'empresa_id' order by 1",
-      );
-      const salida: Record<string, number> = {};
-      for (const { t } of tablas) {
-        const [fila] = await c.filas<{ n: string }>(
-          `select count(*)::text as n from "${t}" where empresa_id = $1`,
-          [empresa],
-        );
-        salida[t] = Number(fila?.n);
-      }
-      return salida;
-    };
-    const diferencia = (antes: Record<string, number>, despues: Record<string, number>) =>
-      Object.fromEntries(
-        Object.keys(despues)
-          .map((t) => [t, (despues[t] ?? 0) - (antes[t] ?? 0)] as const)
-          .filter(([, n]) => n !== 0),
-      );
+    const huella = (empresa: string) => contarFilasDeLaEmpresa(c.filas, empresa);
+    const diferencia = diferenciaDeConteos;
     const saldoDe = async (m: M) =>
       (
         await c.filas<{ s: string }>(

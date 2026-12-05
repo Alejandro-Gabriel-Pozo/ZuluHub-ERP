@@ -118,6 +118,20 @@ export const TEXTOS_DE_COMPRAS_COSTO = {
     ],
     fuente: { decision: "DEC-COM-014" },
   },
+  // Crédito fiscal con la condición a la fecha del comprobante (COM-03b): el texto lo aprobó el dueño el 05/12/2026 (DEC-COM-136).
+  "compras.error.motivo_de_condicion_requerido": {
+    porDefecto:
+      "La condición de IVA de la empresa a la fecha del comprobante es distinta de la del período elegido. Escribí el motivo.",
+    largoMaximo: 120,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "src/capacidades/experiencia/respuesta-de-compras.ts",
+        nombre: "CLAVES_DE_ERRORES_DE_COMPRAS",
+      },
+    ],
+    fuente: { decision: "DEC-COM-136" },
+  },
   // «Reemplazar el comprobante» (NOTAS-2c-2, pantalla 11): títulos y rótulos aceptados por el orquestador (DEC-COM-015, fila 173); el motivo precargado y el aviso del costo del stock son del dueño (DEC-COM-016, P-1 del 26/11/2026).
   "compras.reemplazo.titulo": {
     porDefecto: "Reemplazar el comprobante",

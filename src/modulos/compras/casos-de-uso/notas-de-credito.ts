@@ -1,13 +1,14 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { crearDirectorioDePartes } from "../../clientes/publico";
-import { calcularComprobante, discriminaIva } from "../dominio/comprobante";
+import { calcularComprobante } from "../dominio/comprobante";
 import { razonSocialDeLaParte } from "../dominio/factura";
 import { decidirPorHuella } from "../dominio/huella";
 import { esUuid } from "../dominio/identificadores";
 import { huellaDeLaNota, leerNota, type ClaseDeNota } from "../dominio/nota-de-credito";
 import { elPagoCubreSinLaNota } from "../dominio/pago";
 import { validarElPeriodoDelComprobante } from "../dominio/periodo";
+import { auditoriaDelControl, resolverLaCondicionDelCredito } from "./condicion-del-credito";
 import { motivoDeAnulacionDesdeTexto } from "../dominio/registrar-compra";
 import {
   anularLaNotaDeCredito,
@@ -160,9 +161,14 @@ export function armarRegistrarNota(dependencias: DependenciasDeCompras, variante
           ) {
             return err("PUNTO_DE_VENTA_NO_DECLARADO");
           }
-          const condicion = discriminaIva(nota.tipo)
-            ? await dependencias.ivaDeLaEmpresa.condicion(tx, contexto)
-            : null;
+          // El crédito fiscal con la condición a la fecha de la nota y, si difiere de la del período, el motivo (COM-03b): antes de escribir nada.
+          const credito = await resolverLaCondicionDelCredito(tx, contexto, dependencias, {
+            tipo: nota.tipo,
+            fecha: nota.fecha,
+            periodo: nota.periodo ?? null,
+            motivo: nota.motivoDeCondicionDistinta ?? null,
+          });
+          if (!credito.ok) return credito;
           const calculado = calcularComprobante({
             tipo: nota.tipo,
             // Un importe por alícuota es una línea de cantidad uno: el IVA lo calcula la misma cuenta exacta de la factura.
@@ -172,7 +178,7 @@ export function armarRegistrarNota(dependencias: DependenciasDeCompras, variante
               alicuota: i.alicuota,
             })),
             totalSegunFactura: nota.totalSegunNota,
-            condicionDeLaEmpresa: condicion,
+            condicionDeLaEmpresa: credito.valor.condicion,
           });
           if (!calculado.ok) return calculado;
           const c = calculado.valor;
@@ -206,6 +212,8 @@ export function armarRegistrarNota(dependencias: DependenciasDeCompras, variante
             nivel: factura?.nivel ?? (await tx.configuracionDeCompras.leer(empresaId)).nivel,
             // Sin período informado va nulo (= el mes de la fecha de la nota).
             periodo: nota.periodo ?? null,
+            condicionDeIvaALaFecha: credito.valor.condicionALaFecha,
+            motivoDeCondicionDistinta: credito.valor.motivoDeCondicionDistinta,
             esAtajo: false,
             clave: entrada.clave,
             huella,
@@ -248,6 +256,7 @@ export function armarRegistrarNota(dependencias: DependenciasDeCompras, variante
               numero: nota.numero,
               totalSegunNota: c.totalSegunFactura,
               creditoFiscalComputable: c.creditoFiscalComputable,
+              ...auditoriaDelControl(credito.valor),
               importes: c.importesPorAlicuota.length,
             },
           });
