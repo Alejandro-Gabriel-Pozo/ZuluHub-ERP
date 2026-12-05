@@ -352,6 +352,20 @@ describe("Ficha de un gasto: «Esa salida ya tiene factura» (GS-MARCA)", () => 
     expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
   });
 
+  it("con letra grande (o una fuente más ancha) el texto de la salida no se achica a cero al lado de su botón", async () => {
+    document.documentElement.style.fontSize = "28px";
+    try {
+      await render(conSalidas(hecha, hecha));
+      const texto = page.getByText("Limpieza general", { exact: false }).first().element();
+      expect(texto.getBoundingClientRect().width).toBeGreaterThan(20);
+      await expect
+        .element(page.getByText("Limpieza general", { exact: false }).first())
+        .toBeVisible();
+    } finally {
+      document.documentElement.style.fontSize = "";
+    }
+  });
+
   it("sin permiso (acciones en nulo) no hay aviso ni botón; sin salidas no hay nada", async () => {
     await render(conSalidas(null, null));
     await expect
