@@ -4,7 +4,7 @@
   "quien": "padre",
   "tipo": "PERMISOS",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "Las lecturas del proveedor (ficha, facturas y notas, «Qué le compramos») muestran solo lo que se puede atribuir a las sucursales del alcance de quien mira: factura o nota por sus recepciones o lo conciliado (la nota, por su factura), gasto por su reparto (DEC-COM-037), oferta por la sucursal de su última compra. Lo que todavía no es de ninguna sucursal (una factura cargada antes de recibir la mercadería) se ve como antes, con alcance sobre alguna.",
-  "que_cambia": "Un operador o gerente de una sucursal deja de ver facturas, notas y costos de otra. Quien tiene alcance sobre todas ve todo. Si el dueño quiere cerrar también lo no atribuido (solo alcance total), se saca un bloque de alcance-de-comprobantes.ts, pero el operador dejaría de ver la factura que acaba de cargar.",
+  "decision": "Las lecturas del proveedor muestran solo lo atribuible a las sucursales del alcance de quien mira (por recepción, conciliación, reparto o última compra); lo aún sin sucursal se ve como antes.",
+  "que_cambia": "Un operador o gerente de una sucursal deja de ver facturas, notas y costos de otra. Cerrar también lo sin sucursal (solo alcance total) es sacar un bloque de alcance-de-comprobantes.ts; el operador no vería su factura recién cargada.",
   "donde": "Decisión del dueño del 05/12/2026 (fuga entre sucursales en Compras) y supuesto de lo no atribuido aceptado por Padre el 05/12/2026; src/modulos/compras/persistencia/alcance-de-comprobantes.ts"
 }
