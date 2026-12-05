@@ -1,4 +1,3 @@
-import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err } from "../../../primitivas/resultado/resultado";
 import { esUuid } from "../persistencia/filas";
 import {

@@ -3,7 +3,6 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { sucursalId } from "../../../primitivas/identificadores/marca";
 import { alcanzaAlGasto } from "../dominio/alcance-del-gasto";
-import { esUuid } from "../dominio/identificadores";
 import {
   DIAS_DE_LA_VENTANA_DE_SALIDAS,
   MAXIMO_DE_SALIDAS_OFRECIDAS,
