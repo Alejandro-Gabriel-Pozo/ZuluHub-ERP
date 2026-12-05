@@ -241,7 +241,7 @@ describe("«Nueva orden»: lo que se ofrece", () => {
 });
 
 describe("abrir una orden desde el formulario", () => {
-  it("usa la empresa y la sucursal del servidor, la clave que ligó la página y solo el producto, la cantidad y la confirmación; si sale bien va a la ficha", async () => {
+  it("usa la empresa y la sucursal del servidor, la clave que ligó la página y solo el producto, la cantidad, el vencimiento y la confirmación; si sale bien va a la ficha", async () => {
     await expect(
       abrirLaOrdenDelFormulario(
         CLAVE,
@@ -268,6 +268,7 @@ describe("abrir una orden desde el formulario", () => {
           unidadId: "KILOGRAMO",
           depositoId: VENTA,
           depositoDestinoId: VENTA,
+          vence: null,
           confirmaciones: ["stock.existencia_negativa"],
         },
       ],
