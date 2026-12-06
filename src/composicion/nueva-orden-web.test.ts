@@ -181,7 +181,7 @@ describe("lo que se ofrece al abrir una orden", () => {
     dos.existencias
       .mockResolvedValueOnce(ok({ existencias: [], siguiente: cursor }) as never)
       .mockResolvedValueOnce(
-        ok({ existencias: [{ productoId: MASA, existencia: "7.0000" }], siguiente: null }) as never,
+        ok({ existencias: [{ productoId: MASA, existencia: "7.0000" }], siguiente: null }),
       );
     const r = await cargarLaNuevaOrden(dos.d, contexto, SUCURSAL);
     expect(r.ok && r.dato.productos[0]?.saldoTeorico).toBe("7.0000");
