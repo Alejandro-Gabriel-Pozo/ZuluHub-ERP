@@ -81,3 +81,32 @@ describe("accionesDeLaPantallaDeCaja", () => {
     expect(await acciones()).toEqual(NADA);
   });
 });
+
+/**
+ * ¿Puede crear cajas? La pantalla «Caja» sin ninguna caja ofrece el enlace a «Cajas» solo a quien tiene `cajas.crear` (el gerente); a quien no, le dice a quién pedírselo (DEC-CAJ-106). Ocultar no es autorizar:
+ * el alta vuelve a pasar por el guard. Todo nace cerrado: sin la acción, con el módulo sin activar o sin poder leer los permisos, `false`.
+ */
+describe("puedeCrearCajas", () => {
+  const puede = async (): Promise<boolean> => {
+    const modulo = (await import(/* @vite-ignore */ RUTA)) as {
+      puedeCrearCajas: (c: never) => Promise<boolean>;
+    };
+    return modulo.puedeCrearCajas({ empresaId: "e-1" } as never);
+  };
+
+  it("solo con `cajas.crear`; las demás acciones de caja (editar, ver, abrir) no alcanzan", async () => {
+    conPermisos(["cajas.crear"]);
+    expect(await puede()).toBe(true);
+    conPermisos(["cajas.ver", "cajas.editar", "sesiones_caja.abrir", "medios_de_pago.crear"]);
+    expect(await puede()).toBe(false);
+  });
+
+  it("con el módulo sin activar o sin poder leer los permisos: no", async () => {
+    conPermisos([], []);
+    expect(await puede()).toBe(false);
+    mundo.permisos = err({ codigo: "SIN_PERMISO" });
+    expect(await puede()).toBe(false);
+    mundo.fallan = true;
+    expect(await puede()).toBe(false);
+  });
+});

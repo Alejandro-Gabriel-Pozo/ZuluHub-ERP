@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-106",
+  "fecha": "2026-12-05",
+  "quien": "sesión",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: el enlace de «qué falta» solo lo ve quien tiene el permiso de esa pantalla; a los demás se les dice a quién pedírselo, sin enlace. El servidor decide en cada pedido.",
+  "que_cambia": "Hoy solo el gerente (cajas.crear) ve el enlace a Cajas cuando no hay caja. Revertir: ofrecerlo a todos (el servidor rechazaría a quien no puede). Sin migración.",
+  "donde": "Brief PR-CAJ-2 §7 (supuesto de diseño sin respuesta expresa del dueño); apps/web/servidor/ofertas-de-caja.ts (puedeCrearCajas); PantallaDeCaja.tsx"
+}

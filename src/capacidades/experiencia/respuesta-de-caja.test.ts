@@ -16,6 +16,7 @@ describe("códigos públicos de la configuración de caja", () => {
       CAJA_IDENTIFICADOR_INVALIDO: "caja.error.identificador_invalido",
       CAJA_ACCION_NO_PERMITIDA: "caja.error.accion_no_permitida",
       CAJA_SIN_EFECTIVO_SUFICIENTE: "caja.error.sin_efectivo_suficiente",
+      CAJA_SUCURSAL_SIN_ELEGIR: "sucursal.elegir",
     });
     expect(CATALOGO_DE_TEXTOS["caja.error.cuenta_repetida"].porDefecto).toBe(
       "Ya existe una cuenta con ese nombre",
@@ -35,6 +36,7 @@ describe("códigos públicos de la configuración de caja", () => {
     expect(CATALOGO_DE_TEXTOS["caja.error.sin_efectivo_suficiente"].porDefecto).toBe(
       "No hay efectivo suficiente en la caja para esta salida.",
     );
+    expect(CATALOGO_DE_TEXTOS["sucursal.elegir"].porDefecto).toBe("Elegí una sucursal");
   });
 
   it.each(Object.entries(CLAVES_DE_ERRORES_DE_CAJA))(

@@ -34,6 +34,8 @@ type LineaEsperada = Readonly<{
 export type MovimientoDeLaCaja = Readonly<{
   id: string;
   clase: string;
+  /** El nombre del movimiento que decide el servidor (por su clase y, en un egreso, por su origen): ver `TEXTO_DEL_NOMBRE_DE_MOVIMIENTO`. */
+  nombre: string;
   medioTipo: string;
   medioNombre: string | null;
   cuentaNombre: string | null;
@@ -72,17 +74,34 @@ export const ESTADOS_DE_CAJA = {
   enCierre: "EN_CIERRE",
 } as const;
 
-/** Los textos de la clase de cada movimiento: tabla cerrada; una clase que la pantalla no conoce se dice con su propio valor (nunca se esconde un movimiento). */
-const CLASES: Readonly<Record<string, ClaveDeTexto>> = {
+/**
+ * El texto de cada nombre de movimiento (PR-CAJ-2, F-06): la clave de la tabla es el código que decide el servidor (`nombreDelMovimiento`, `src/modulos/caja/nombre-del-movimiento.ts`) y una prueba
+ * (`test/web/nombres-de-movimiento.test.ts`) compara esta tabla con la lista cerrada del dominio: un nombre nuevo sin su texto no pasa. «Salida de dinero» reusa la clave de su pantalla.
+ */
+export const TEXTO_DEL_NOMBRE_DE_MOVIMIENTO = {
   FONDO_INICIAL: "caja.movimiento.fondo_inicial",
   COBRO: "caja.movimiento.cobro",
   ANULACION: "caja.movimiento.anulacion",
-};
+  INGRESO_MANUAL: "caja.movimiento.ingreso_manual",
+  AJUSTE: "caja.movimiento.ajuste",
+  EGRESO_MANUAL: "caja.movimiento.egreso_manual",
+  PAGO_A_PROVEEDOR: "caja.movimiento.pago_a_proveedor",
+  SALIDA_DE_DINERO: "caja.salida.titulo",
+  DEVOLUCION: "caja.movimiento.devolucion",
+} as const satisfies Readonly<Record<string, ClaveDeTexto>>;
+
+/**
+ * El texto de un movimiento en la lista. NUNCA se muestra el código crudo (ni la clase interna): un nombre que la tabla no tiene (el servidor y la pantalla desparejos) sale vacío, no como `EGRESO_MANUAL`.
+ */
+export const rotuloDelMovimiento = (nombre: string): string =>
+  Object.hasOwn(TEXTO_DEL_NOMBRE_DE_MOVIMIENTO, nombre)
+    ? texto(
+        {},
+        TEXTO_DEL_NOMBRE_DE_MOVIMIENTO[nombre as keyof typeof TEXTO_DEL_NOMBRE_DE_MOVIMIENTO],
+      )
+    : "";
 
 const EFECTIVO = "EFECTIVO";
-
-export const rotuloDeLaClase = (clase: string): string =>
-  Object.hasOwn(CLASES, clase) ? texto({}, CLASES[clase] as ClaveDeTexto) : clase;
 
 /** El medio como se lee: su nombre propio si lo tiene, si no el de su tipo. */
 export const rotuloDelMedio = (medioTipo: string, medioNombre: string | null): string =>
@@ -157,7 +176,7 @@ export function lineaDeMovimiento(m: MovimientoDeLaCaja): LineaDeMovimiento {
   const medio = rotuloDelMedio(m.medioTipo, m.medioNombre);
   return {
     id: m.id,
-    clase: rotuloDeLaClase(m.clase),
+    clase: rotuloDelMovimiento(m.nombre),
     anulado: m.anuladoPor !== null,
     motivo: m.motivo,
     detalle: cuenta === null ? medio : `${medio} · ${cuenta}`,
