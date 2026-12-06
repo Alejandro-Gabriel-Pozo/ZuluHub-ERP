@@ -113,8 +113,13 @@ describe.skipIf(base === null)("composición web: Facturas y conciliación", () 
     if (!respuesta.ok) throw new Error(`${que} falló: ${JSON.stringify(respuesta.error)}`);
     return respuesta.dato;
   };
-  const cargar = async (x: EscenarioDeCompras, m: Montaje, gramos: number) =>
-    dato(await registrarLaFactura(f, x.operador, pedidoDeFactura(m, gramos)), "cargar la factura")
+  const cargar = async (
+    x: EscenarioDeCompras,
+    m: Montaje,
+    gramos: number,
+    quien: EscenarioDeCompras["operador"] = x.operador,
+  ) =>
+    dato(await registrarLaFactura(f, quien, pedidoDeFactura(m, gramos)), "cargar la factura")
       .comprobanteId;
   /** Recibe `kilos` de harina en una sucursal y los confirma: devuelve el id de la recepción. */
   const recibir = async (
@@ -524,7 +529,8 @@ describe.skipIf(base === null)("composición web: Facturas y conciliación", () 
     const { x, m } = await mundo();
     const deLaCentral = await recibir(x, m, "1");
     const deLaNorte = await recibir(x, m, "1", x.otraSucursal);
-    const factura = await cargar(x, m, 2000);
+    // La carga el propio gerente: una factura sin recepción ni conciliación solo la ve quien la cargó o «TODAS» (DEC-COM-106).
+    const factura = await cargar(x, m, 2000, x.gerente);
     // El gerente de la Casa central solo ve la suya.
     c.alcances.set(x.personaDelGerente, [x.sucursal]);
     const datos = dato(await datosParaConciliar(f, x.gerente, factura));
@@ -562,7 +568,7 @@ describe.skipIf(base === null)("composición web: Facturas y conciliación", () 
 
   it("alcance: el estado «Falta conciliar» solo cuenta la mercadería de las sucursales del alcance de quien mira", async () => {
     const { x, m } = await mundo();
-    const factura = await cargar(x, m, 1000);
+    const factura = await cargar(x, m, 1000, x.gerente);
     await recibir(x, m, "1", x.otraSucursal);
     expect(await estadoDe(x, factura)).toBe("FALTA_CONCILIAR");
     c.alcances.set(x.personaDelGerente, [x.sucursal]);
