@@ -26,6 +26,7 @@ export function opcionesDeProducto(
 export type TextosDeNuevaOrden = Readonly<{
   producto: string;
   cantidad: string;
+  vence: string;
   abrir: string;
   producirIgual: string;
   cancelar: string;
@@ -34,6 +35,7 @@ export type TextosDeNuevaOrden = Readonly<{
 export const textosDeNuevaOrden = (d: DiccionarioResuelto = {}): TextosDeNuevaOrden => ({
   producto: texto(d, "catalogo.opciones.producto"),
   cantidad: texto(d, "produccion.orden.cantidad_a_producir"),
+  vence: texto(d, "produccion.cierre.vence"),
   abrir: texto(d, "produccion.accion.abrir_orden"),
   producirIgual: texto(d, "produccion.faltante.producir_igual"),
   cancelar: texto(d, "catalogo.accion.cancelar"),

@@ -47,6 +47,9 @@ describe.skipIf(base === null)("stock: puertos de venta", () => {
     c = await montarStock(base);
     e = await c.escenario();
     otra = await c.escenario();
+    // Las empresas comunes de estas pruebas venden sin existencias a propósito: PERMITIR explícito (sin fila el control nace en AVISAR, DEC-STK-011; las pruebas del control usan su propia empresa).
+    await c.fijarNivel(e.empresa, "PERMITIR");
+    await c.fijarNivel(otra.empresa, "PERMITIR");
     dep = await c.deposito(e, { deVenta: true });
     depDeOtra = await c.deposito(otra, { deVenta: true });
   });

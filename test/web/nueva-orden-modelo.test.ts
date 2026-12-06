@@ -35,6 +35,8 @@ describe("textosDeNuevaOrden", () => {
     expect(textosDeNuevaOrden()).toEqual({
       producto: "Producto",
       cantidad: "Cantidad a producir",
+      // El mismo «Vence» ya aprobado del cierre (no hay texto nuevo).
+      vence: "Vence",
       abrir: "Abrir orden",
       producirIgual: "Producir igual",
       cancelar: "Cancelar",

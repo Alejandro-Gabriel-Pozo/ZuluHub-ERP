@@ -5,6 +5,6 @@
   "tipo": "CLIENTE",
   "estado": "PENDIENTE_DE_OK",
   "decision": "Cambiar la casilla «Se controla el stock» de la ficha del producto pide confirmación, con una frase por sentido (activar y apagar); el guardado sigue siendo el «Guardar» de siempre.",
-  "que_cambia": "Solo la pantalla, ninguna regla del servidor. Dos textos nuevos; el resto reusa lo aprobado. SUPUESTO: se confirma al tocar la casilla. Revertir: quitar el diálogo y las claves catalogo.control_de_stock.*.",
-  "donde": "Pedido del dueño del 20/11/2026 en el chat con el orquestador; inventario aceptado por delegación (decisiones-del-dueno-2026-11.md fila 173); apps/web/ui/plantillas/catalogo/FormularioDeFichaDeProducto.cliente.tsx; src/capacidades/vocabulario/catalogo-catalogo.ts"
+  "que_cambia": "Solo la pantalla, ninguna regla del servidor. Dos textos nuevos. SUPUESTO: se confirma al tocar la casilla. Revertir: quitar el diálogo y las claves catalogo.control_de_stock.*. Texto de «activar» corregido por DEC-STK-011 (05/12/2026).",
+  "donde": "Pedido del dueño del 20/11/2026 vía el orquestador; inventario aceptado por delegación (fila 173); FormularioDeFichaDeProducto.cliente.tsx; catalogo-catalogo.ts; texto de «activar» vigente: DEC-STK-011"
 }

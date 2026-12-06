@@ -141,6 +141,8 @@ describe.skipIf(base === null)("migraciones", () => {
         "0136_reintegro_de_proveedor.sql",
         "0138_admin_de_plataforma_sin_membresia_nueva.sql",
         "0139_ambiente_no_vuelve_con_comprobantes.sql",
+        "0143_nivel_de_existencia_negativa_en_avisar.sql",
+        "0144_reintegro_de_proveedor_en_efectivo.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
       expect(segunda).toEqual({
@@ -263,6 +265,8 @@ describe.skipIf(base === null)("migraciones", () => {
           "0136_reintegro_de_proveedor.sql",
           "0138_admin_de_plataforma_sin_membresia_nueva.sql",
           "0139_ambiente_no_vuelve_con_comprobantes.sql",
+          "0143_nivel_de_existencia_negativa_en_avisar.sql",
+          "0144_reintegro_de_proveedor_en_efectivo.sql",
         ],
       });
     } finally {
@@ -491,6 +495,8 @@ describe.skipIf(base === null)("migraciones", () => {
         "0136_reintegro_de_proveedor.sql",
         "0138_admin_de_plataforma_sin_membresia_nueva.sql",
         "0139_ambiente_no_vuelve_con_comprobantes.sql",
+        "0143_nivel_de_existencia_negativa_en_avisar.sql",
+        "0144_reintegro_de_proveedor_en_efectivo.sql",
       ]);
     } finally {
       await aparte.destruir();

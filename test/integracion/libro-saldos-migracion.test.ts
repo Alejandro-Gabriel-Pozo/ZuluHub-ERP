@@ -1403,7 +1403,7 @@ describe.skipIf(base === null)("migración 0092: libro de saldos (SQL directo)",
       const carpeta = await mkdtemp(join(tmpdir(), "pedernal-sin-0092-"));
       try {
         for (const f of await readdir(CARPETA_DE_MIGRACIONES)) {
-          // 0106 (cuenta corriente), 0110 (clase de la nota de débito) y 0133 (pago a cuenta) y 0136 (reintegro) dependen de 0092: sin el libro no corren,
+          // 0106 (cuenta corriente), 0110 (clase de la nota de débito) y 0133 (pago a cuenta) y 0136 (reintegro) y 0144 (reintegro en efectivo) dependen de 0092: sin el libro no corren,
           // y no son parte de «lo que ya existía».
           if (
             f.endsWith(".sql") &&
@@ -1411,7 +1411,8 @@ describe.skipIf(base === null)("migración 0092: libro de saldos (SQL directo)",
             f !== "0106_cuenta_del_cliente.sql" &&
             !f.startsWith("0110_") &&
             f !== "0133_pago_a_cuenta_y_retenciones.sql" &&
-            f !== "0136_reintegro_de_proveedor.sql"
+            f !== "0136_reintegro_de_proveedor.sql" &&
+            f !== "0144_reintegro_de_proveedor_en_efectivo.sql"
           )
             await cp(join(CARPETA_DE_MIGRACIONES, f), join(carpeta, f));
         }
