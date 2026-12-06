@@ -74,6 +74,7 @@ const FICHA: FichaDeParte = {
   },
   nota: "Paga al contado",
   activa: true,
+  anonimizada: false,
   roles: ["CUSTOMER"],
 };
 

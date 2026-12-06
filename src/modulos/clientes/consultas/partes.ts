@@ -38,6 +38,8 @@ export type FichaDeParte = Readonly<{
   domicilio: Parte["domicilio"];
   nota: string | null;
   activa: boolean;
+  /** Si la parte ya fue anonimizada (terminal): sus datos personales están vaciados. */
+  anonimizada: boolean;
   esAtajo: boolean;
   roles: readonly string[];
   /** Los vínculos activos: los contactos y agentes de esta parte, y las empresas de las que ella es contacto. */
@@ -92,6 +94,7 @@ export function armarConsultasDePartes(leer: Lector) {
           domicilio: parte.domicilio,
           nota: parte.nota,
           activa: parte.estado === "ACTIVA",
+          anonimizada: parte.estado === "ANONIMIZADA",
           esAtajo: parte.esAtajo,
           roles: roles.get(parte.id) ?? [],
           vinculos: vinculos.map((v) => ({
