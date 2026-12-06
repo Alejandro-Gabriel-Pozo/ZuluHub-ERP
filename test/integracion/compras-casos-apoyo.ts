@@ -7,6 +7,7 @@ import type { ContextoOperativo } from "../../src/contexto/contexto";
 import type { TransaccionesDePostgres } from "../../src/adaptadores/postgres/transacciones";
 import { armarAnonimizacionDePartesEnTx } from "../../src/composicion/anonimizacion-de-partes";
 import { crearEgresoDeCaja } from "../../src/composicion/egreso-de-caja";
+import { crearIngresoDeCaja } from "../../src/composicion/ingreso-de-caja";
 import { crearSalidasParaCompras } from "../../src/composicion/salidas-para-compras";
 import { crearSalidasDelInformeDeGasto } from "../../src/composicion/salidas-del-informe-de-gasto";
 import { armarTxDeSaldos } from "../../src/composicion/libro-de-saldos";
@@ -290,6 +291,7 @@ export async function montarCompras(
     reglas,
     stock: crearPuertosDeStock({ reglas }),
     egresoDeCaja: crearEgresoDeCaja(),
+    ingresoDeCaja: crearIngresoDeCaja(),
     salidasDeCaja: crearSalidasParaCompras(),
     libroDeProveedores: libroConFalla(),
     libroDeReintegros: crearLibroDeReintegros(),
@@ -348,6 +350,16 @@ export async function montarCompras(
       personaDelGerente: gerente,
       personaDelOperador: operador,
     };
+  };
+
+  /** Otro operador de la empresa, asignado SOLO a la sucursal dada. */
+  const operadorEn = async (
+    e: Pick<EscenarioDeCompras, "empresa" | "empresaId">,
+    sucursal: SucursalId,
+  ): Promise<ContextoOperativo> => {
+    const persona = personaId(await miembro(e.empresa, "OPERADOR"));
+    await crearAsignacionDeBase(dueno, e.empresa, persona, sucursal);
+    return comoEmpresa(e.empresaId, persona);
   };
 
   const filas = async <T extends Record<string, unknown> = Record<string, unknown>>(
@@ -440,6 +452,7 @@ export async function montarCompras(
     cajaCasos,
     cajaAbierta,
     escenario,
+    operadorEn,
     proveedor,
     producto,
     deposito,

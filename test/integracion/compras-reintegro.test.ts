@@ -388,7 +388,7 @@ describe.skipIf(base === null)("compras: reintegro del proveedor", () => {
     expect(codigo(await reintegrar(m, uno, { extra: { moneda: "USD" } }))).toBe(
       "MONEDA_NO_SOPORTADA",
     );
-    // El efectivo espera a Caja (CP-4b): ni solo ni mezclado.
+    // El efectivo entra a una caja (CP-4b): sin caja en el pedido no se registra, ni solo ni mezclado.
     for (const medios of [
       [{ medio: "EFECTIVO", importe: "100.00" }],
       [
@@ -396,7 +396,9 @@ describe.skipIf(base === null)("compras: reintegro del proveedor", () => {
         { medio: "TRANSFERENCIA", importe: "60.00" },
       ],
     ]) {
-      expect(codigo(await reintegrar(m, uno, { extra: { medios } }))).toBe("MEDIO_INVALIDO");
+      expect(codigo(await reintegrar(m, uno, { extra: { medios } }))).toBe(
+        "SALIDA_DE_CAJA_INVALIDA",
+      );
     }
     expect(codigo(await reintegrar(m, uno, { extra: { fecha: "2099-01-01" } }))).toBe(
       "FECHA_INVALIDA",
