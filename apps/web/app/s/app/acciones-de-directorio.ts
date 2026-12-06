@@ -2,6 +2,7 @@
 
 import type { ResultadoDeAccion } from "../../../servidor/acciones";
 import {
+  anonimizarLaParteDelDirectorio,
   desactivarLaParteDelDirectorio,
   guardarLaParteDelFormulario,
   reactivarLaParteDelDirectorio,
@@ -61,4 +62,14 @@ export async function reactivarParteAccion(
 ): Promise<ResultadoDeAccion> {
   void previo;
   return reactivarLaParteDelDirectorio(parteId);
+}
+
+/** Anonimizar: la parte la liga la página con `.bind`; el motivo y la casilla vienen del formulario. Doble clic o dos pestañas: se anonimiza una sola vez (el caso de uso repite sin escribir). */
+export async function anonimizarParteAccion(
+  parteId: string,
+  previo: unknown,
+  datos: FormData,
+): ReturnType<typeof anonimizarLaParteDelDirectorio> {
+  void previo;
+  return anonimizarLaParteDelDirectorio(parteId, datos);
 }

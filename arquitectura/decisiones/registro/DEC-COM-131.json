@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-131",
+  "fecha": "2026-12-05",
+  "quien": "dueño",
+  "tipo": "DATOS",
+  "estado": "CONFIRMADA",
+  "decision": "El crédito de la nota se guarda al registrarla (no se deriva al leer el libro) y las notas ya cargadas con crédito en cero no se corrigen: la tabla es insert-only.",
+  "que_cambia": "Un mes ya presentado no se mueve si la empresa cambia de condición de IVA; las notas anteriores quedan en cero y el libro de un mes con ambas mezcla criterios. Revertir: una migración de datos que las ajuste, solo con aprobación expresa del dueño.",
+  "donde": "Respuesta del dueño del 05/12/2026 a la decisión 3 de la auditoría («se dejan y se LISTAN», recomendación A; decisiones-del-dueno-2026-12.md), confirmada por el orquestador; src/modulos/compras/casos-de-uso/notas-de-credito.ts"
+}

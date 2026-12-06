@@ -188,6 +188,23 @@ export function crearAceptarInvitacion({ transacciones, tokens }: DependenciasDe
         });
         if (!segunda.ok) return segunda;
 
+        // H8: solo se asignan las sucursales que siguen activas. Si una empresa listaba sucursales y ninguna sigue activa, se rechaza TODO (la transacción se revierte entera: ni persona,
+        // ni membresía, ni aceptación, ni asignaciones); una invitación que nunca listó sucursales (administrador, alta del gerente) no se toca.
+        const activas = await tx.invitaciones.sucursalesActivasDeLaInvitacion(tokenHash);
+        const sucursalesPorEmpresa = new Map<
+          EmpresaId,
+          Invitacion["empresas"][number]["sucursales"]
+        >();
+        for (const invitada of invitacion.empresas) {
+          const vigentes = invitada.sucursales.filter((s) =>
+            (activas.get(invitada.empresaId) ?? new Set()).has(s),
+          );
+          if (invitada.sucursales.length > 0 && vigentes.length === 0) {
+            return err("INVITACION_SIN_SUCURSALES_ACTIVAS");
+          }
+          sucursalesPorEmpresa.set(invitada.empresaId, vigentes);
+        }
+
         for (const invitada of invitacion.empresas) {
           const previa = existentes.find((m) => m.empresaId === invitada.empresaId);
           if (previa === undefined) {
@@ -202,7 +219,12 @@ export function crearAceptarInvitacion({ transacciones, tokens }: DependenciasDe
           ) {
             return err("INVITACION_NO_PENDIENTE");
           }
-          await asignarSucursales(tx, invitada.empresaId, persona.id, invitada.sucursales);
+          await asignarSucursales(
+            tx,
+            invitada.empresaId,
+            persona.id,
+            sucursalesPorEmpresa.get(invitada.empresaId) ?? [],
+          );
         }
 
         const activadas: EmpresaId[] = [];
@@ -236,7 +258,7 @@ export function crearAceptarInvitacion({ transacciones, tokens }: DependenciasDe
               estado: "ACEPTADA",
               rol: invitada.rol,
               reactivada,
-              sucursales: invitada.sucursales,
+              sucursales: sucursalesPorEmpresa.get(invitada.empresaId) ?? [],
             },
           });
           if (activadas.includes(invitada.empresaId)) {

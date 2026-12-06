@@ -184,6 +184,9 @@ export type ComprasDb = {
     naturaleza: Generated<string>;
     /** GS-1 (0129): el mes de IVA (primer día del mes); `null` = el mes de la fecha del comprobante. */
     periodo: string | null;
+    /** COM-03b (0137): la condición de IVA con que se calculó el crédito (solo un comprobante A) y el motivo si difería de la del período; nulas en el resto y en lo cargado antes. */
+    condicion_de_iva_a_la_fecha: string | null;
+    motivo_de_condicion_distinta: string | null;
     es_atajo: boolean;
     estado: Generated<string>;
     fecha_negocio: DeLaBase<string>;

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-136",
+  "fecha": "2026-12-05",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Si la condición de IVA a la fecha del comprobante difiere de la del período donde se imputa, el servidor pide motivo y registra quién y cuándo, en todo comprobante A. Textos aprobados.",
+  "que_cambia": "Sin motivo el comprobante no se carga ni deja nada escrito; con motivo entra y figura en la lista de control. Textos: «Motivo del cambio de condición de IVA» y el error que pide escribirlo. Revertir: acotar el alcance es un solo if en resolverLaCondicionDelCredito.",
+  "donde": "Respuesta del dueño del 05/12/2026 (decisiones-del-dueno-2026-12.md), vía el orquestador; catalogo-compras-costo.ts (compras.error.motivo_de_condicion_requerido); arquitectura/consultas-de-control/compras.md"
+}

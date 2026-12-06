@@ -501,11 +501,8 @@
       "ruta": "web:/s/app/caja/cierre-del-dia"
     },
     "clientes.anonimizarParte": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
-      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
-      "vence": "2027-02-26",
-      "legada": true
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/clientes/[id]"
     },
     "clientes.buscarPartes": {
       "estado": "CON_PANTALLA",
@@ -1117,6 +1114,12 @@
       "estado": "SOLO_SERVIDOR",
       "motivo": "DIF-1b (servidor): vincular una nota, una factura complementaria o una devolución a una diferencia que espera un documento; la pantalla es el tramo DIF-2 de PR-COM-DIF.",
       "tramo": "PR-COM-DIF DIF-2: pantallas de las diferencias de la conciliación y de las tolerancias.",
+      "vence": "2027-03-01"
+    },
+    "compras.listarDocumentosVinculables": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "DIF-2a (servidor): el selector de «Vincular» de una diferencia que espera un documento; la pantalla que lo usa es el tramo siguiente de PR-COM-DIF.",
+      "tramo": "PR-COM-DIF DIF-2b: pantallas de las diferencias de la conciliación y de las tolerancias.",
       "vence": "2027-03-01"
     },
     "compras.cambiarLoPedidoDeUnaDiferencia": {

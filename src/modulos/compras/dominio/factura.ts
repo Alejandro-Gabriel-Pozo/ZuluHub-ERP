@@ -12,6 +12,7 @@ import {
 } from "./comprobante";
 import { leerCantidadPositiva, leerImporte, textoDeCantidad } from "./decimal";
 import type { CampoDeHuella } from "./huella";
+import { leerMotivoDeCondicion } from "./condicion-del-periodo";
 import { leerPeriodo } from "./periodo";
 
 /**
@@ -51,6 +52,8 @@ export type FacturaPedida = Readonly<{
   condicionIva: string | null;
   /** El mes de IVA elegido (`AAAA-MM-01`); ausente = el mes de la fecha del comprobante. Solo lo trae lo que informó la persona. */
   periodo?: string;
+  /** El motivo del cambio de condición de IVA (COM-03b): solo lo trae lo que informó la persona; el servidor decide si corresponde (el control de la condición del período). */
+  motivoDeCondicionDistinta?: string;
 }>;
 
 export type ErrorDeFactura =
@@ -64,7 +67,8 @@ export type ErrorDeFactura =
   | "TOTAL_INVALIDO"
   | "CUIT_INVALIDO"
   | "TRIBUTO_INVALIDO"
-  | "PERIODO_INVALIDO";
+  | "PERIODO_INVALIDO"
+  | "MOTIVO_REQUERIDO";
 
 /** El tope de líneas de una factura: el de renglones de una compra (cada línea apunta a un renglón). */
 const MAXIMO_DE_LINEAS_DE_UNA_FACTURA = 9_999;
@@ -134,6 +138,8 @@ export function leerFactura(valor: unknown): Resultado<FacturaPedida, ErrorDeFac
   if (cuit === undefined || condicion === undefined) return err("CUIT_INVALIDO");
   const periodo = leerPeriodo(f["periodo"]);
   if (periodo === undefined) return err("PERIODO_INVALIDO");
+  const motivo = leerMotivoDeCondicion(f["motivoDeCondicionDistinta"]);
+  if (motivo === undefined) return err("MOTIVO_REQUERIDO");
   return ok({
     tipo: tipo as TipoDeComprobanteDeProveedor,
     puntoDeVenta: f["puntoDeVenta"] as number,
@@ -146,6 +152,7 @@ export function leerFactura(valor: unknown): Resultado<FacturaPedida, ErrorDeFac
     cuitDelProveedor: cuit,
     condicionIva: condicion,
     ...(periodo === null ? {} : { periodo }),
+    ...(motivo === null ? {} : { motivoDeCondicionDistinta: motivo }),
   });
 }
 
@@ -192,7 +199,7 @@ export function leerPercepciones(valor: unknown): readonly PercepcionPedida[] | 
   );
 }
 
-/** La factura aplanada en campos para la huella del pedido (el orden de los campos es parte de la huella). El período entra SOLO si la persona lo informó, y las percepciones solo si hay (sin ellas el campo sigue siendo `null`): lo ya guardado sin período ni percepciones sigue dando la misma huella. */
+/** La factura aplanada en campos para la huella del pedido (el orden de los campos es parte de la huella). El período y el motivo del cambio de condición entran SOLO si la persona los informó, y las percepciones solo si hay (sin ellas el campo sigue siendo `null`): lo ya guardado sin período ni percepciones sigue dando la misma huella. */
 export function camposDeHuellaDeFactura(f: FacturaPedida): readonly CampoDeHuella[] {
   return [
     f.tipo,
@@ -208,6 +215,10 @@ export function camposDeHuellaDeFactura(f: FacturaPedida): readonly CampoDeHuell
     f.condicionIva,
     JSON.stringify(f.lineas.map((l) => [l.renglon, l.cantidadFacturada, l.precioNeto, l.alicuota])),
     ...(f.periodo === undefined ? [] : [f.periodo]),
+    // El motivo entra SOLO si la persona lo informó, con un rótulo que lo distingue del período: lo ya guardado sin motivo sigue dando la misma huella.
+    ...(f.motivoDeCondicionDistinta === undefined
+      ? []
+      : [`motivo-de-condicion:${f.motivoDeCondicionDistinta}`]),
   ];
 }
 

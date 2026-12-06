@@ -214,6 +214,7 @@ describe("FormularioDeParte", () => {
       domicilio: null,
       nota: null,
       activa: true,
+      anonimizada: false,
       roles: ["CUSTOMER"],
     };
     const conPermiso = await render(
