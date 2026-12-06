@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import pg from "pg";
+import type pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { montarSalon, type MundoDeSalon } from "./salon-apoyo";
 import { esperarBloqueo, SesionDePrueba } from "./sesiones";

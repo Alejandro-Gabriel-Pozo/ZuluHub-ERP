@@ -92,7 +92,7 @@ describe.skipIf(base === null)("0148: ancla de la cuenta de una mesa", () => {
       .rows;
 
     const avisos: string[] = [];
-    c.on("notice", (n) => avisos.push(n.message));
+    c.on("notice", (n) => avisos.push(n.message ?? ""));
     await correr(await leer(ARCHIVO));
     expect(avisos.join("\n")).toMatch(/hay 2 cuenta\(s\) ABIERTA\(S\)/);
     expect(await disparadores()).toEqual([
@@ -118,7 +118,9 @@ describe.skipIf(base === null)("0148: ancla de la cuenta de una mesa", () => {
 
   it("la reversión quita los dos disparadores y sus funciones sin perder datos, se puede repetir, libera su fila del registro y la migración vuelve a aplicarse", async () => {
     const reversion = await leer("reversiones", "0148_revertir_ancla_de_la_cuenta_de_mesa.sql");
-    const filas = Number((await c.query("select count(*) as n from cuenta_consumo")).rows[0]?.n);
+    const filas = Number(
+      (await c.query<{ n: string }>("select count(*) as n from cuenta_consumo")).rows[0]?.n,
+    );
     await correr(reversion);
     expect(await disparadores()).toEqual([]);
     expect(
@@ -129,9 +131,9 @@ describe.skipIf(base === null)("0148: ancla de la cuenta de una mesa", () => {
       ).rowCount,
     ).toBe(0);
     expect(await registro()).toBe(0);
-    expect(Number((await c.query("select count(*) as n from cuenta_consumo")).rows[0]?.n)).toBe(
-      filas,
-    );
+    expect(
+      Number((await c.query<{ n: string }>("select count(*) as n from cuenta_consumo")).rows[0]?.n),
+    ).toBe(filas);
     // Sin los disparadores la base vuelve a aceptar la cuenta rota (es lo que había antes), y repetir la reversión no cambia nada.
     await expect(cuenta(randomUUID())).resolves.toBeTruthy();
     await correr(reversion);
