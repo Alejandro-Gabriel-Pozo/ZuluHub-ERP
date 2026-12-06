@@ -24,6 +24,8 @@ const productos = fila("productos");
 const secciones = fila("secciones");
 const fiscal = fila("configuracion-fiscal");
 const medios = fila("medios-de-pago");
+const cajasDeConfiguracion = fila("cajas");
+const cuentasDeCobro = fila("cuentas-de-cobro");
 const contacto = fila("contacto");
 const salir = FILAS_DEL_MENU.find((x) => x.tipo === "accion") as FilaDeAccion;
 
@@ -35,6 +37,58 @@ const permisos = (
 
 const claves = (areas: ReturnType<typeof armarElMenu>) =>
   areas.map((a) => [a.clave, a.grupos.map((g) => g.items.map((i) => i.clave))]);
+
+/**
+ * La configuración de caja en Cuenta (PR-CAJ-2, F-05): una fila por pantalla (Cajas, Medios de pago, Cuentas de cobro), cada una con SU acción y con el título que la pantalla ya usa. Previene: que las tres
+ * cuelguen de la acción de «Medios de pago» (quien administra una cosa vería la otra) y que un operador, que no tiene ninguna de las tres acciones, vea alguna.
+ */
+describe("la configuración de caja en el menú de Cuenta", () => {
+  const TRES = [cajasDeConfiguracion, medios, cuentasDeCobro];
+  const visibles = (acciones: readonly string[]) =>
+    claves(armarElMenu(TRES, permisos(acciones, ["caja"]), null)).flatMap(([, grupos]) =>
+      (grupos as string[][]).flat(),
+    );
+
+  it("cada fila pide su propia acción y lleva el título de su pantalla", () => {
+    expect(TRES.map((f) => [f.clave, f.accion, f.href, f.etiqueta])).toEqual([
+      ["cajas", "cajas.editar", "/caja/cajas", "caja.cajas.titulo"],
+      ["medios-de-pago", "medios_de_pago.editar", "/caja/medios-de-pago", "caja.medios.titulo"],
+      [
+        "cuentas-de-cobro",
+        "cuentas_de_cobro.crear",
+        "/caja/cuentas-de-cobro",
+        "caja.cuentas.titulo",
+      ],
+    ]);
+  });
+
+  it("con una sola acción aparece solo su fila", () => {
+    expect(visibles(["cajas.editar"])).toEqual(["cajas"]);
+    expect(visibles(["medios_de_pago.editar"])).toEqual(["medios-de-pago"]);
+    expect(visibles(["cuentas_de_cobro.crear"])).toEqual(["cuentas-de-cobro"]);
+  });
+
+  it("con las tres acciones aparecen las tres, en el orden de las pestañas", () => {
+    expect(visibles(["cuentas_de_cobro.crear", "cajas.editar", "medios_de_pago.editar"])).toEqual([
+      "cajas",
+      "medios-de-pago",
+      "cuentas-de-cobro",
+    ]);
+  });
+
+  it("un operador (ver la caja y operarla, sin las acciones de configuración) no ve ninguna; sin el módulo, tampoco nadie", () => {
+    expect(
+      visibles(["cajas.ver", "sesiones_caja.abrir", "movimientos_caja.registrar_manual"]),
+    ).toEqual([]);
+    expect(
+      armarElMenu(
+        TRES,
+        permisos(["cajas.editar", "medios_de_pago.editar", "cuentas_de_cobro.crear"]),
+        null,
+      ),
+    ).toEqual([]);
+  });
+});
 
 describe("armarElMenu: todo nace cerrado", () => {
   it("sin permisos leídos no se muestra nada, ni siquiera las acciones", () => {
@@ -482,6 +536,7 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "/configuracion-fiscal",
         "fiscal.pantalla.config_titulo",
       ],
+      ["cajas", "cuenta", "empresa", "caja", "cajas.editar", "/caja/cajas", "caja.cajas.titulo"],
       [
         "medios-de-pago",
         "cuenta",
@@ -490,6 +545,15 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "medios_de_pago.editar",
         "/caja/medios-de-pago",
         "caja.medios.titulo",
+      ],
+      [
+        "cuentas-de-cobro",
+        "cuenta",
+        "empresa",
+        "caja",
+        "cuentas_de_cobro.crear",
+        "/caja/cuentas-de-cobro",
+        "caja.cuentas.titulo",
       ],
       [
         "usuarios",
@@ -764,7 +828,9 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
     "notas-de-credito",
     "proveedores",
     "configuracion-fiscal",
+    "cajas",
     "medios-de-pago",
+    "cuentas-de-cobro",
     "usuarios",
     "roles",
     "sucursales",
@@ -905,7 +971,9 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
               "/configuracion-fiscal",
               "fiscal.pantalla.config_titulo",
             ],
+            ["pantalla", "cajas", "/caja/cajas", "caja.cajas.titulo"],
             ["pantalla", "medios-de-pago", "/caja/medios-de-pago", "caja.medios.titulo"],
+            ["pantalla", "cuentas-de-cobro", "/caja/cuentas-de-cobro", "caja.cuentas.titulo"],
             ["pantalla", "usuarios", "/cuenta/usuarios", "usuarios.lista.titulo"],
             ["pantalla", "roles", "/cuenta/roles", "roles.lista.titulo"],
             ["pantalla", "sucursales", "/cuenta/sucursales", "usuarios.campo.sucursales"],

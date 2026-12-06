@@ -1,10 +1,10 @@
 {
   "id": "DEC-COM-059",
-  "fecha": "2026-12-04",
+  "fecha": "2026-12-06",
   "quien": "dueño",
-  "tipo": "CLIENTE",
+  "tipo": "PERMISOS",
   "estado": "CONFIRMADA",
-  "decision": "Los 7 textos de la cuenta que faltaban de los 32 aprobados entran con CP-2c-2; el listado reutiliza Desde, Hasta, Aplicar filtros, Página siguiente y Sin resultados.",
-  "que_cambia": "Qué dicen aplicar y deshacer un anticipo y el listado de retenciones con datos incompletos. Revertir: quitar esas claves compras.cuenta.* de textos-de-cuenta-del-proveedor.ts.",
-  "donde": "Aprobados por el dueño el 04/12/2026 (DEC-COM-057; decisiones-del-dueno-2026-12.md, sección «Maqueta de CP-2c»); relayado por el orquestador"
+  "decision": "Fijar las tolerancias de las diferencias de compra es de gerente y administrador, con un permiso propio (compras.configurar_tolerancias); compras.configurar sigue siendo solo del gerente.",
+  "que_cambia": "El administrador puede cambiar las tolerancias, y no puede cambiar el nivel de compras. Revertir: volver la acción de configurarTolerancias a compras.configurar y sacar el permiso nuevo.",
+  "donde": "Respuesta del dueño del 06/12/2026 (PR-COM-DIF §0.4); src/capacidades/permisos/permisos-de-compras.ts"
 }

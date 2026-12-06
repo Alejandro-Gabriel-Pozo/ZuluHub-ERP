@@ -46,6 +46,15 @@ describe("los textos de producción, receta y lotes", () => {
       "No tiene stock propio: descuenta sus ingredientes.",
       "Al encenderlo, este producto deja de descontar sus ingredientes al venderse: se descuentan al producir.",
       "Hay cuentas abiertas con este plato. Al cerrarlas se descontará el plato y no sus ingredientes. ¿Confirmás?",
+      // Conciliar al reponer (PR-PRO-1): los 8 textos del brief aceptados por el orquestador (delegación fila 173, 05/12/2026) y por el dueño («Diferencia de la tanda», «Más de lo esperado»); la pregunta, con la redacción del dueño del 06/12/2026 (DEC-PRO-113).
+      "¿Cuánto queda de {producto}?",
+      "Según los registros, deberían quedar {cantidad}.",
+      "No sé",
+      "Pendiente de conciliación",
+      "Diferencia de la tanda",
+      "Más de lo esperado",
+      "Escribí cuánto quedó, con el 0 si no queda nada, o elegí «No sé».",
+      "Cargá lo que quedó en la unidad del producto.",
       // produccion.html, textos sin fila en «Textos aprobados» aceptados por delegación (DEC-0555).
       "Todas",
       "Abiertas",

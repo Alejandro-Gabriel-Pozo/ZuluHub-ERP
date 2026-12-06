@@ -10,7 +10,7 @@ import type {
 import type { ComprasDb } from "./esquema";
 import { esUuid } from "./filas";
 
-export type EstadoDeDiferencia = "ABIERTA" | "RESUELTA" | "ANULADA";
+export type EstadoDeDiferencia = "ABIERTA" | "ESPERANDO_DOCUMENTO" | "RESUELTA" | "ANULADA";
 export type ResolucionGuardada = ResolucionManual | "DENTRO_DE_TOLERANCIA";
 
 export type DiferenciaGuardada = Readonly<{
@@ -75,11 +75,17 @@ export interface RepositorioDeDiferencias {
   obtener(empresa: EmpresaId, id: string): Promise<DiferenciaGuardada | null>;
   /** Con `FOR UPDATE`: resolver dos veces a la vez la misma diferencia se serializa por acá. */
   bloquear(empresa: EmpresaId, id: string): Promise<DiferenciaGuardada | null>;
-  /** De ABIERTA a RESUELTA con su resolución, motivo y quién; la base fija cuándo. */
+  /** De ABIERTA a RESUELTA con su resolución, motivo y quién; la base fija cuándo. Solo `ACEPTADA` y `CORREGIDA_POR_EL_PROVEEDOR`: la base rechaza una resolución con documento. */
   resolver(
     empresa: EmpresaId,
     id: string,
     resolucion: Readonly<{ por: PersonaId; resolucion: ResolucionGuardada; motivo: string | null }>,
+  ): Promise<void>;
+  /** De ABIERTA a ESPERANDO_DOCUMENTO con lo que se pidió (una de las cuatro resoluciones con documento), su motivo y quién la pidió; la base fija cuándo. */
+  pedirDocumento(
+    empresa: EmpresaId,
+    id: string,
+    pedido: Readonly<{ por: PersonaId; resolucion: ResolucionGuardada; motivo: string }>,
   ): Promise<void>;
   /** Anula (estado ANULADA) las diferencias vivas de una conciliación; devuelve cuántas. Las ya resueltas conservan su resolución. */
   anularDeLaConciliacion(empresa: EmpresaId, conciliacionId: string): Promise<number>;
@@ -235,6 +241,19 @@ export function crearRepositorioDeDiferencias(db: Kysely<ComprasDb>): Repositori
           resolucion: r.resolucion,
           motivo: r.motivo,
           resuelta_por: r.por,
+        })
+        .where("empresa_id", "=", empresa)
+        .where("id", "=", id)
+        .execute();
+    },
+    async pedirDocumento(empresa, id, p) {
+      await db
+        .updateTable("diferencia_de_compra")
+        .set({
+          estado: "ESPERANDO_DOCUMENTO",
+          resolucion: p.resolucion,
+          motivo: p.motivo,
+          pedida_por: p.por,
         })
         .where("empresa_id", "=", empresa)
         .where("id", "=", id)

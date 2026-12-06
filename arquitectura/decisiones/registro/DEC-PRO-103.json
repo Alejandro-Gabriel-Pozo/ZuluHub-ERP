@@ -1,0 +1,10 @@
+{
+  "id": "DEC-PRO-103",
+  "fecha": "2026-12-05",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "El excedente (se cuenta más de lo esperado) se suma al lote de vencimiento más cercano que exista; nunca crea un lote ni una fecha, y sin lote donde entrar queda como inconsistencia.",
+  "que_cambia": "Entra a un lote real liberado y no vencido; si no hay, la conciliación queda pendiente y el stock no se toca. Revertir: entrar al «sin asignar».",
+  "donde": "Respuestas del dueño del 05/12/2026 vía el orquestador Padre y la sesión Diseño (conciliar al reponer); brief PR-PRO-1; decisiones-del-dueno-2026-12.md"
+}

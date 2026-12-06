@@ -4,10 +4,13 @@ import type { CasosDeUsoDeProduccion } from "../modulos/produccion/publico";
 import {
   CONTROL_DE_NEGATIVO,
   type ConsultasDeStock,
+  type CursorDeExistencias,
   type PaginaDeRecetas,
 } from "../modulos/stock/publico";
+import { cantidadConSignoDesdeTexto } from "../primitivas/cantidad/con-signo";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import { aRespuesta, aRespuestaDeExcepcion, type DependenciasDeRespuesta } from "./a-respuesta";
+import type { Web } from "./web";
 import { entradaDeNuevaOrden } from "./entradas-de-nueva-orden";
 import { traducirErrorDeProduccion } from "./errores-de-produccion";
 import { accionDeProduccion } from "./produccion-web";
@@ -32,14 +35,24 @@ export type DependenciasDeNuevaOrdenWeb = Readonly<{
   casosDeUso: () => Pick<CasosDeUsoDeProduccion, "abrirOrden">;
   consultas: () => Pick<
     ConsultasDeStock,
-    "listarRecetas" | "articulosControlados" | "listarDepositos"
+    "listarRecetas" | "articulosControlados" | "listarDepositos" | "existencias"
   >;
+  /** Los símbolos de las unidades («g», «u»), para decirlos al lado del campo de la conciliación. */
+  consultasDeCatalogo: () => Pick<ReturnType<Web["consultasDeCatalogo"]>, "listarUnidades">;
   respuesta: DependenciasDeRespuesta;
 }>;
 
 type ClaveDePaginaDeRecetas = NonNullable<PaginaDeRecetas["siguiente"]>;
 
-export type ProductoParaProducir = Readonly<{ id: string; nombre: string; unidadId: string }>;
+export type ProductoParaProducir = Readonly<{
+  id: string;
+  nombre: string;
+  unidadId: string;
+  /** El símbolo de la unidad («g», «u») que se dice al lado del campo de lo que quedó; `null` si no se pudo leer (la pantalla no lo dice). */
+  unidadSimbolo: string | null;
+  /** Lo que el sistema cree que quedó de la tanda anterior en el depósito (texto decimal, mayor que cero), o `null` si no hay saldo para conciliar. Solo informa: el que vale es el que el servidor lee al abrir, bajo la cerradura. */
+  saldoTeorico: string | null;
+}>;
 export type OfertaDeProduccion = Readonly<{
   productos: readonly ProductoParaProducir[];
   /** El depósito de venta de la sucursal: origen y destino de la orden. */
@@ -51,6 +64,30 @@ const SIN_DEPOSITO_DE_VENTA = errorDeCodigo("PRODUCCION_ACCION_NO_PERMITIDA");
 
 /** Páginas que se leen de la lista de recetas (50 por página): más allá, no se ofrece (lo que no se ve no se puede abrir; nunca se ofrece de más). */
 const MAXIMO_DE_PAGINAS = 20;
+
+/**
+ * El saldo de cada producto en el depósito, solo los que son mayores que cero (los demás no se concilian: no se pregunta). Es una ayuda para la pantalla: si la persona no puede ver existencias o la lectura falla, no hay saldo que mostrar
+ * (el servidor concilia igual al abrir, con lo que lee bajo la cerradura).
+ */
+async function saldosPositivosDelDeposito(
+  d: DependenciasDeNuevaOrdenWeb,
+  contexto: ContextoOperativo,
+  depositoId: string,
+): Promise<ReadonlyMap<string, string>> {
+  const saldos = new Map<string, string>();
+  let despuesDe: CursorDeExistencias | undefined;
+  for (let pagina = 0; pagina < MAXIMO_DE_PAGINAS; pagina++) {
+    const lista = await d.consultas().existencias(contexto, { depositoId, despuesDe });
+    if (!lista.ok) return saldos;
+    for (const f of lista.valor.existencias) {
+      const cantidad = cantidadConSignoDesdeTexto(f.existencia);
+      if (cantidad.ok && cantidad.valor.unidades > 0n) saldos.set(f.productoId, f.existencia);
+    }
+    if (lista.valor.siguiente === null) break;
+    despuesDe = lista.valor.siguiente;
+  }
+  return saldos;
+}
 
 /** Lo que se puede producir en la sucursal: activos con receta vigente y artículo propio activo, más el depósito de venta. */
 async function loQueSePuedeProducir(
@@ -66,6 +103,12 @@ async function loQueSePuedeProducir(
   if (!articulos.ok) return articulos;
   const unidadDe = new Map(articulos.valor.map((a) => [a.productoId, a.unidadId]));
 
+  const saldos = await saldosPositivosDelDeposito(d, contexto, deposito.id);
+  // Una ayuda para la pantalla: sin permiso para leer las unidades, no se dice el símbolo (el producto ya dice su unidad).
+  const unidadesLeidas = await d.consultasDeCatalogo().listarUnidades(contexto);
+  const simbolo = new Map(
+    unidadesLeidas.ok ? unidadesLeidas.valor.map((u) => [u.id, u.simbolo]) : [],
+  );
   const productos: ProductoParaProducir[] = [];
   let despuesDe: ClaveDePaginaDeRecetas | undefined;
   for (let pagina = 0; pagina < MAXIMO_DE_PAGINAS; pagina++) {
@@ -75,7 +118,15 @@ async function loQueSePuedeProducir(
     if (!lista.ok) return lista;
     for (const r of lista.valor.recetas) {
       const unidadId = unidadDe.get(r.productoId);
-      if (unidadId !== undefined) productos.push({ id: r.productoId, nombre: r.nombre, unidadId });
+      if (unidadId !== undefined) {
+        productos.push({
+          id: r.productoId,
+          nombre: r.nombre,
+          unidadId,
+          unidadSimbolo: simbolo.get(unidadId) ?? null,
+          saldoTeorico: saldos.get(r.productoId) ?? null,
+        });
+      }
     }
     if (lista.valor.siguiente === null) break;
     despuesDe = lista.valor.siguiente;
@@ -127,6 +178,18 @@ export function abrirLaOrden(
         depositoId: oferta.valor.depositoId,
         depositoDestinoId: oferta.valor.depositoId,
         vence: e.vence,
+        ...(e.respuestaDeConciliacion === null
+          ? {}
+          : {
+              conciliacion:
+                e.respuestaDeConciliacion.tipo === "NO_SE"
+                  ? ({ tipo: "NO_SE" } as const)
+                  : ({
+                      tipo: "CONTADO",
+                      cantidad: e.respuestaDeConciliacion.cantidad,
+                      unidadId: producto.unidadId,
+                    } as const),
+            }),
         ...(e.confirmar ? { confirmaciones: [CONTROL_DE_NEGATIVO] } : {}),
       });
     },

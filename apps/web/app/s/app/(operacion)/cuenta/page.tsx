@@ -3,7 +3,7 @@ import { pantallasDeCuenta } from "../../../../../servidor/modulos";
 import { PantallaDeCuenta } from "../../../../../ui/plantillas/sesion/PantallaDeCuenta";
 import { cerrarSesionAccion } from "../../acciones";
 
-// Cuenta: la empresa y el rol, el acceso a Configuración fiscal, al Contacto de la sucursal, a Usuarios, a Roles y a Sucursales (cada uno solo con su permiso) y
+// Cuenta: la empresa y el rol, el acceso a Configuración fiscal, al Contacto de la sucursal, a Usuarios, a Roles, a Sucursales y a la configuración de caja (Cajas, Medios de pago y Cuentas de cobro; cada uno solo con su permiso) y
 // cerrar sesión.
 export default function PaginaDeCuenta() {
   return pantallaDeOperacion(
@@ -17,6 +17,10 @@ export default function PaginaDeCuenta() {
       const usuarios = pantallas.get("usuarios");
       const roles = pantallas.get("roles");
       const sucursalesDeLaEmpresa = pantallas.get("sucursales");
+      // La configuración de caja, en el orden de las pestañas: cada entrada sale de la misma tabla y solo si la persona tiene su permiso.
+      const configuracionDeCaja = (
+        ["cajas", "medios-de-pago", "cuentas-de-cobro"] as const
+      ).flatMap((clave) => pantallas.get(clave) ?? []);
       return (
         <PantallaDeCuenta
           empresa={empresa}
@@ -25,6 +29,7 @@ export default function PaginaDeCuenta() {
           {...(usuarios === undefined ? {} : { usuarios })}
           {...(roles === undefined ? {} : { roles })}
           {...(sucursalesDeLaEmpresa === undefined ? {} : { sucursalesDeLaEmpresa })}
+          configuracionDeCaja={configuracionDeCaja}
           accionDeCerrarSesion={cerrarSesionAccion}
         />
       );
