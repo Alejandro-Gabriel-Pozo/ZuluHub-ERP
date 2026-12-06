@@ -1,7 +1,6 @@
 "use server";
 
 import type { ResultadoDeAccion } from "../../../servidor/acciones";
-import type { ResultadoDeAnonimizarLaParte } from "../../../../../src/composicion/anonimizar-parte-web";
 import {
   anonimizarLaParteDelDirectorio,
   desactivarLaParteDelDirectorio,
@@ -70,7 +69,7 @@ export async function anonimizarParteAccion(
   parteId: string,
   previo: unknown,
   datos: FormData,
-): Promise<ResultadoDeAnonimizarLaParte> {
+): ReturnType<typeof anonimizarLaParteDelDirectorio> {
   void previo;
   return anonimizarLaParteDelDirectorio(parteId, datos);
 }
