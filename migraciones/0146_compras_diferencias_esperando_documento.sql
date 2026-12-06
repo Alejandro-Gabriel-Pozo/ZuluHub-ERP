@@ -14,6 +14,18 @@ BEGIN
   IF to_regclass('public.diferencia_de_compra') IS NULL OR to_regclass('public.devolucion_a_proveedor') IS NULL OR to_regclass('public.asignacion_de_conciliacion') IS NULL THEN
     RAISE EXCEPTION 'las diferencias esperando documento requieren 0037, 0067 y 0084 aplicadas antes' USING ERRCODE = '55000';
   END IF;
+  -- Con filas cargadas, el relleno y la reaplicación necesitan ver TODAS las filas: con la RLS forzada un rol que no la evade (ni superusuario ni BYPASSRLS) no vería ninguna y no
+  -- tocaría nada en silencio. Se detecta si hay filas con una validación de CHECK, que recorre la tabla entera sin pasar por la RLS; el rol que migra también tiene que ser dueño de
+  -- `diferencia_de_compra` (ALTER TABLE … DISABLE TRIGGER).
+  BEGIN
+    ALTER TABLE public.diferencia_de_compra ADD CONSTRAINT zz_0146_sin_filas CHECK (false) NOT VALID;
+    ALTER TABLE public.diferencia_de_compra VALIDATE CONSTRAINT zz_0146_sin_filas;
+    ALTER TABLE public.diferencia_de_compra DROP CONSTRAINT zz_0146_sin_filas;
+  EXCEPTION WHEN check_violation THEN
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = current_user AND (rolsuper OR rolbypassrls)) THEN
+      RAISE EXCEPTION 'hay diferencias cargadas y el rol que migra no evade RLS (superusuario o BYPASSRLS): no vería las filas y no las completaría' USING ERRCODE = '55000';
+    END IF;
+  END;
   IF EXISTS (SELECT 1 FROM public.diferencia_de_compra d JOIN public.comprobante_de_proveedor c ON c.id = d.comprobante_id AND c.empresa_id = d.empresa_id
               WHERE c.credito_fiscal_computable <> 0 AND c.credito_fiscal_computable <> c.iva) THEN
     RAISE EXCEPTION 'hay diferencias de una factura con crédito fiscal parcial: la base de comparación no se puede fijar sin decidirlo' USING ERRCODE = '55000';
@@ -414,6 +426,11 @@ BEGIN
          AND a.linea_de_comprobante = d.linea_de_comprobante AND ar.id = v_articulo) THEN
       RAISE EXCEPTION 'la línea de la devolución no es del artículo de la diferencia' USING ERRCODE = '23514', CONSTRAINT = 'vinculo_articulo_distinto';
     END IF;
+    -- Por cantidad valorizada al precio unitario de la diferencia (|importe| / cantidad de la diferencia, un redondeo medio-arriba al centavo): con 1 unidad no se cubre toda la plata.
+    IF coalesce(d.cantidad_de_diferencia, 0) <= 0
+       OR NEW.importe_cubierto > round(abs(coalesce(d.importe_de_diferencia, 0)) * 100 * NEW.cantidad_cubierta / d.cantidad_de_diferencia) THEN
+      RAISE EXCEPTION 'lo cubierto por la devolución supera el valor de la cantidad devuelta' USING ERRCODE = '23514', CONSTRAINT = 'vinculo_supera_el_valor_de_la_cantidad';
+    END IF;
   END IF;
 
   -- 4) El tope de la diferencia: lo cubierto vivo más lo nuevo no pasa su importe (la base lo impide aunque dos vínculos lleguen a la vez: la diferencia está tomada).
@@ -516,6 +533,10 @@ DECLARE
 BEGIN
   -- La columna se llama distinto en cada tabla (anulado_por / anulada_por): se lee por nombre para que la misma función sirva a las dos.
   v_persona := (to_jsonb(NEW) ->> CASE WHEN v_es_comprobante THEN 'anulado_por' ELSE 'anulada_por' END)::uuid;
+  -- Los CHECK de la anulación ya exigen quién anuló; esta guarda deja el error explícito si alguna vez no viniera.
+  IF v_persona IS NULL THEN
+    RAISE EXCEPTION 'anular un documento con vínculos lleva quién lo anuló' USING ERRCODE = '23514', CONSTRAINT = 'vinculo_deshecho_ck';
+  END IF;
   -- Las diferencias afectadas, tomadas en orden de id.
   PERFORM 1 FROM public.diferencia_de_compra d
    WHERE d.empresa_id = NEW.empresa_id
@@ -628,6 +649,9 @@ $$;
 DO $$
 BEGIN
   IF to_regclass('public.diferencia_esperando_respaldada') IS NOT NULL THEN
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = current_user AND (rolsuper OR rolbypassrls)) THEN
+      RAISE EXCEPTION 'reaplicar sobre un respaldo necesita que el rol que migra evada RLS (superusuario o BYPASSRLS): sin eso no vería lo respaldado' USING ERRCODE = '55000';
+    END IF;
     ALTER TABLE public.diferencia_de_compra DISABLE TRIGGER diferencia_1_cambia;
     UPDATE public.diferencia_de_compra d
        SET estado = 'ESPERANDO_DOCUMENTO', resolucion = r.resolucion, motivo = r.motivo, pedida_por = r.pedida_por, pedida_en = r.pedida_en

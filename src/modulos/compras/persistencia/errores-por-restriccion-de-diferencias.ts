@@ -44,6 +44,7 @@ export const ERRORES_DE_DIFERENCIAS_POR_RESTRICCION: Readonly<Record<string, str
   vinculo_motivo_de_deshecho_ck: "NO_TRADUCIDA",
   vinculo_proveedor_distinto: "DOCUMENTO_DE_OTRO_PROVEEDOR",
   vinculo_sentido: "DOCUMENTO_EN_SENTIDO_CONTRARIO",
+  vinculo_supera_el_valor_de_la_cantidad: "VINCULO_SUPERA_LO_DEVUELTO",
   vinculo_supera_la_diferencia: "VINCULO_SUPERA_LA_DIFERENCIA",
   vinculo_vivo_uk: "DOCUMENTO_YA_VINCULADO",
 };

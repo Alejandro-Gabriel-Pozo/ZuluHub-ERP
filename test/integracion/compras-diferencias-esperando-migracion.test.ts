@@ -673,6 +673,25 @@ describe.skipIf(base === null)(
       });
     });
 
+    it("anular un documento con vínculos siempre trae quién lo anuló: sin persona lo rechaza la base y el vínculo sigue vivo", async () => {
+      const x = await conDiferencias(await armar());
+      await esperar(x, x.cantidad);
+      const nota = await notaDeCredito(x, 200);
+      const [texto, parametros] = vincularSql(x, x.cantidad, nota, 20000);
+      await x.m.dueno.query(texto, parametros);
+      await sinConfirmar(c.dueno, async () => {
+        check(
+          await intentoDelDueno(
+            c.dueno,
+            "update comprobante_de_proveedor set estado = 'ANULADO', anulado_en = now(), motivo_de_anulacion = 'sin persona' where id = $1",
+            [nota],
+          ),
+          "cp_anulacion_ck",
+        );
+      });
+      expect(await cubiertoDe(x, nota)).toMatchObject({ c: "20000" });
+    });
+
     describe("reversión: no se borra nada", () => {
       it("con filas cargadas (los cuatro estados, vínculos vivos y deshechos, cobertura parcial): revertir deja el modelo de 0067 sin perder una fila y volver a aplicar restaura lo mismo", async () => {
         if (base === null) return;
