@@ -1,6 +1,6 @@
 # 04 · Cobertura de los hallazgos de la auditoría de invariantes
 
-Documento de seguimiento. Cruza cada hallazgo de `01-hallazgos.md` (tabla consolidada, 84 filas) con el PR o el brief que lo cubre. Estado al 05/12/2026, `main` en `086deb96`. Es solo documentación: no cambia código ni datos.
+Documento de seguimiento. Cruza cada hallazgo de `01-hallazgos.md` (tabla consolidada, 84 filas, más 2 asientos del 06/12/2026: COM-20 y ANON-1) con el PR o el brief que lo cubre. Estado al 05/12/2026, `main` en `086deb96`. Es solo documentación: no cambia código ni datos.
 
 ## Resumen
 
@@ -10,21 +10,22 @@ Documento de seguimiento. Cruza cada hallazgo de `01-hallazgos.md` (tabla consol
 | Parcial                   | 6         |
 | En un PR abierto          | 3         |
 | Solo brief (sin PR)       | 7         |
-| Asignado, brief pendiente | 63        |
-| **Total**                 | **84**    |
+| Asignado, brief pendiente | 64        |
+| Abierto, sin brief        | 1         |
+| **Total**                 | **86**    |
 
 - **En main**: mergeado. Las migraciones de VFCP-1 (0139) y H1 (0138) están en `main` pero **no aplicadas** a ninguna base.
 - **Parcial**: una parte mergeada y otra sin cubrir (la nota dice cuál).
 - **Solo brief**: Diseño escribió el brief; nadie lo construyó todavía.
 - **Asignado, brief pendiente**: el hallazgo tiene un grupo (`AUD-…`) donde se va a cubrir; el brief de ese grupo todavía no está escrito. Ninguno queda sin dueño.
 
-## Plan de briefs para los 63 hallazgos sin cobertura (más el grupo 13 de CI)
+## Plan de briefs para los 64 hallazgos sin cobertura (más el grupo 13 de CI)
 
 Orden pedido por el dueño: primero aislamiento, permisos y dinero. VFCP-5 es alta y va como grupo propio (3b) justo después del 3; sus preguntas fiscales van al contador en paralelo. El grupo 13 (CI y primitivas) va después de P1 y P3. Cada grupo es un brief y un PR (o más si el brief lo parte).
 
 | Orden | Grupo                                                                                                                                                                                               | Tema        | Hallazgos                                                          | Qué hay que decidir con el dueño                                                      |
 | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
-| 1     | **AUD-AISL-1** Alcance de sucursal en los actos de Compras, Ventas y Salón                                                                                                                          | Aislamiento | COM-07, VFCP-10, SAL-ANCLA-1                                       | Qué ve y qué puede tocar quien tiene alcance parcial (permisos).                      |
+| 1     | **AUD-AISL-1** Alcance de sucursal en los actos de Compras, Ventas y Salón                                                                                                                          | Aislamiento | COM-20, COM-07, VFCP-10, SAL-ANCLA-1                               | Qué ve y qué puede tocar quien tiene alcance parcial (permisos).                      |
 | 2     | **AUD-AISL-2** Cerraduras de la base: lectura pública, tablas internas, GRANT y quién registró                                                                                                      | Aislamiento | CAT-PUB-1, H-BASE-09, COM-16, COM-17, H-BASE-08                    | Ninguna de negocio; migraciones que solo agregan.                                     |
 | 3     | **AUD-PERM-1** Identidad y permisos: rol archivado, módulo desconocido, invitación, autorización en las funciones internas                                                                          | Permisos    | H4, H7, H8, SAL-2, H6                                              | H4: qué pasa con una persona con rol propio archivado (permisos).                     |
 | 3b    | **AUD-EMI-1** Emisión manual de facturas: servicios, IVA discriminado, descuento y tributos de la factura emitida                                                                                   | Dinero      | VFCP-5, VFCP-17                                                    | Qué se emite (fiscal): preguntas al contador en paralelo. VFCP-5 es alta y no espera. |
@@ -43,6 +44,7 @@ Orden pedido por el dueño: primero aislamiento, permisos y dinero. VFCP-5 es al
 
 | ID                  | Severidad         | Módulo             | Estado                    | PR, brief o grupo                                 | Nota                                                                                                                                      |
 | ------------------- | ----------------- | ------------------ | ------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| COM-20              | alta              | compras            | Asignado, brief pendiente | AUD-AISL-1                                        | Cerrar y anular una orden con destino nulo no mira el alcance de sucursal. Supuesto temporal del dueño (06/12): hay que cerrarlo.         |
 | COM-07              | media             | compras            | Asignado, brief pendiente | AUD-AISL-1                                        | #773 y #780 cierran las lecturas, no los actos anularFactura y registrarFactura.                                                          |
 | SAL-ANCLA-1         | media             | salón/ventas       | Asignado, brief pendiente | AUD-AISL-1                                        | Cuenta de mesa atada solo por el servidor.                                                                                                |
 | VFCP-10             | media             | ventas/salón       | Asignado, brief pendiente | AUD-AISL-1                                        | Aislamiento por sucursal solo en el servidor. Ojo: el PR #777 se llama «VFCP-10» pero es «Devolver por otro medio»: otro tema.            |
@@ -127,10 +129,11 @@ Orden pedido por el dueño: primero aislamiento, permisos y dinero. VFCP-5 es al
 | H-BASE-06           | baja              | captación/carta    | Asignado, brief pendiente | AUD-PAN-2                                         | `solicitud_de_alta` sin adaptador; `CUADRICULA` sin entrada                                                                               |
 | VFCP-12             | baja              | ventas/clientes    | Asignado, brief pendiente | AUD-PAN-2                                         | Valores permitidos que nada escribe                                                                                                       |
 | VFCP-16             | baja              | portal             | Asignado, brief pendiente | AUD-PAN-2                                         | Orden de tarjetas único / zonas sin solape                                                                                                |
+| ANON-1              | media             | clientes           | Abierto, sin brief        | —                                                 | Concurrencia de Anonimizar: un alta en READ COMMITTED no ve una anonimización serializable. Sin regla de CI por ahora (0151).             |
 
 ## Primitivas y automatización en CI (anexos 02 y 03)
 
-Estos no están en la tabla de 84: son recomendaciones de `02-primitivas.md` y `03-automatizar-en-ci.md`.
+Estos no están en la tabla de 86: son recomendaciones de `02-primitivas.md` y `03-automatizar-en-ci.md`.
 
 | Recomendación                                                                                                                                                                                     | Estado                     | Dónde                                                       |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- | ----------------------------------------------------------- |
