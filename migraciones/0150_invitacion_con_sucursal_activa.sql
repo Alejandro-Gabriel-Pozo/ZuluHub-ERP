@@ -23,7 +23,9 @@ $$;
 -- 1. Lectura acotada de las sucursales de la propia invitación.
 CREATE POLICY sucursal_invitado_leer ON sucursal FOR SELECT TO pedernal_app
   USING (
-    invitacion_opera_en((SELECT app_token_invitacion()), empresa_id)
+    -- Guarda barata primero: las políticas del mismo rol se suman por OR, así que esta se evalúa también en los contextos que no son de invitación; sin token no hay nada que mirar.
+    (SELECT app_token_invitacion()) IS NOT NULL
+    AND invitacion_opera_en((SELECT app_token_invitacion()), empresa_id)
     AND EXISTS (
       SELECT 1
       FROM invitacion_sucursal s
