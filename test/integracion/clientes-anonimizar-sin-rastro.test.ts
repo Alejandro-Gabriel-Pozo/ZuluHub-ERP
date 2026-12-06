@@ -211,4 +211,49 @@ describe.skipIf(base === null)("clientes: anonimizar no deja rastro de la person
     for (const valor of Object.values(s))
       expect(texto.toLowerCase()).not.toContain(valor.toLowerCase());
   });
+
+  it("el MOTIVO es obligatorio: sin él (o con uno fuera de la lista) no se anonimiza ni se registra nada; con él queda quién, cuándo y el código, sin ningún dato de la persona", async () => {
+    const s = sentinelas();
+    const parteId = valorDe(
+      await c.casos.crearParte(e.operador, {
+        idempotencia: nuevoId(),
+        naturaleza: "HUMANA",
+        nombre: s.nombre,
+        apellido: s.apellido,
+        documento: { tipo: "DNI", numero: s.documento },
+        email: s.email,
+        telefono: s.telefono,
+        roles: ["CUSTOMER"],
+      }),
+    ).parteId;
+    const registros = () =>
+      c.filas<Record<string, unknown>>(
+        "select actor_persona_id, creado_en, antes, despues from auditoria_empresa where entidad_id = $1 and accion = 'PARTE_ANONIMIZADA'",
+        [parteId],
+      );
+    // Sin motivo, con uno vacío o fuera de la lista cerrada: se rechaza y no cambia nada.
+    for (const motivo of [undefined, "", "   ", "OTRO", "pedido_del_titular"]) {
+      const r = await c.casos.anonimizarParte(e.gerente, {
+        parteId,
+        motivo: motivo as unknown as string,
+      });
+      expect(r).toEqual({ ok: false, error: "MOTIVO_DE_ANONIMIZACION_INVALIDO" });
+    }
+    expect(
+      (await c.filas<{ estado: string }>("select estado from parte where id = $1", [parteId]))[0]
+        ?.estado,
+    ).toBe("ACTIVA");
+    expect(await registros()).toEqual([]);
+
+    expect(
+      (await c.casos.anonimizarParte(e.gerente, { parteId, motivo: "BAJA_DE_EMPRESA" })).ok,
+    ).toBe(true);
+    const [registro] = await registros();
+    expect(registro?.actor_persona_id).toBe(e.gerente.personaId);
+    expect(registro?.creado_en).toBeInstanceOf(Date);
+    expect(registro?.despues).toMatchObject({ estado: "ANONIMIZADA", motivo: "BAJA_DE_EMPRESA" });
+    // Solo códigos, ids, booleanos y conteos: ni el nombre, ni el documento, ni el contacto.
+    const texto = JSON.stringify(registro).toLowerCase();
+    for (const valor of Object.values(s)) expect(texto).not.toContain(valor.toLowerCase());
+  });
 });
