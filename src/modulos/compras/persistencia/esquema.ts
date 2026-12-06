@@ -161,6 +161,7 @@ export type ComprasDb = {
     comprobante_asociado_id: string | null;
     /** NOTAS-2 (0112): la factura anulada que esta factura reemplaza (solo una factura la lleva). */
     reemplaza_a_id: string | null;
+    sucursal_de_carga_id: string | null; // 0147: la fija el servidor al cargar; inmutable
     tipo: string | null;
     punto_de_venta: number | null;
     numero: number | null;
