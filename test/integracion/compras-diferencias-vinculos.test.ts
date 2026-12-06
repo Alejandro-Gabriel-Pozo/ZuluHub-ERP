@@ -460,13 +460,15 @@ describe.skipIf(base === null)("compras: vínculos de las diferencias con sus do
       expect(
         valorDe(await c.consultas.listarDiferencias(x.e.administrador, {})).filas,
       ).toHaveLength(2);
-      valorDe(
+      // la nota no tiene sucursal (no se recibió ni se concilió nada contra ella): con alcance parcial el documento tampoco existe (DEC-COM-064; el caso positivo, con una nota de la sucursal, está en
+      // `compras-diferencias-documentos-vinculables.test.ts`)
+      expect(
         await c.casos.vincularDocumentoDeDiferencia(x.e.administrador, {
           clave: nuevoId(),
           diferenciaId: x.cantidad,
           comprobanteId: nota,
         }),
-      );
+      ).toEqual({ ok: false, error: "DOCUMENTO_NO_ENCONTRADO" });
       // sin ninguna sucursal no se asume «todas»
       c.alcances.set(persona, []);
       expect(valorDe(await c.consultas.listarDiferencias(x.e.administrador, {})).filas).toEqual([]);

@@ -1,8 +1,9 @@
 import { sql, type Kysely } from "kysely";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import type { BaseDeComparacion } from "../dominio/cobertura-de-diferencias";
-import { comprobanteEnElAlcance } from "./alcance-de-comprobantes";
+import { comprobanteConSucursalEnElAlcance } from "./alcance-de-comprobantes";
 import type { ComprasDb } from "./esquema";
+import type { ReferenciaDeDocumento } from "./repositorio-de-vinculos";
 import { esUuid } from "./filas";
 
 /** Las diezmilésimas exactas de una cantidad `numeric(18,4)` leída como texto («12.3400» → 123400). */
@@ -49,6 +50,15 @@ export type LineaDeDevolucionCandidata = Readonly<{
 
 /** Lo que el selector de «Vincular» busca (lecturas puras, sin cerraduras): lo que la base aceptaría vincular hoy. */
 export interface BuscadorDeCandidatos {
+  /**
+   * ¿El documento está dentro del alcance de sucursal de quien pide? Un comprobante cuenta si tiene sucursal derivable (por sus recepciones o conciliaciones) en el alcance; uno SIN sucursal solo lo ve quien tiene
+   * alcance sobre TODAS. Una devolución, si es de una sucursal del alcance. Una lista vacía no alcanza a nada. Solo lee.
+   */
+  documentoEnElAlcance(
+    empresa: EmpresaId,
+    referencia: ReferenciaDeDocumento,
+    sucursales: readonly string[] | "TODAS",
+  ): Promise<boolean>;
   /** Los comprobantes vigentes de mercadería del proveedor, de esa clase, distintos de la factura de origen y dentro del alcance de quien pide (lo que la base aceptaría vincular, sin tomar cerraduras). Solo lee. */
   comprobantesCandidatos(
     empresa: EmpresaId,
@@ -63,6 +73,37 @@ export interface BuscadorDeCandidatos {
 
 export function crearBuscadorDeCandidatos(db: Kysely<ComprasDb>): BuscadorDeCandidatos {
   return {
+    async documentoEnElAlcance(empresa, referencia, sucursales) {
+      if (sucursales !== "TODAS" && sucursales.length === 0) return false;
+      if (referencia.tipo === "COMPROBANTE") {
+        if (!esUuid(referencia.comprobanteId)) return false;
+        const fila = await db
+          .selectFrom("comprobante_de_proveedor as c")
+          .select("c.id")
+          .where("c.empresa_id", "=", empresa)
+          .where("c.id", "=", referencia.comprobanteId)
+          .where(
+            sucursales === "TODAS"
+              ? sql<boolean>`true`
+              : comprobanteConSucursalEnElAlcance(sucursales),
+          )
+          .executeTakeFirst();
+        return fila !== undefined;
+      }
+      if (!esUuid(referencia.devolucionId)) return false;
+      const fila = await db
+        .selectFrom("devolucion_a_proveedor as d")
+        .select("d.id")
+        .where("d.empresa_id", "=", empresa)
+        .where("d.id", "=", referencia.devolucionId)
+        .where(
+          sucursales === "TODAS"
+            ? sql<boolean>`true`
+            : sql<boolean>`d.sucursal_id = any(${[...sucursales]}::uuid[])`,
+        )
+        .executeTakeFirst();
+      return fila !== undefined;
+    },
     async comprobantesCandidatos(empresa, pedido) {
       if (
         pedido.clase === null ||
@@ -99,7 +140,7 @@ export function crearBuscadorDeCandidatos(db: Kysely<ComprasDb>): BuscadorDeCand
         .where(
           pedido.sucursales === "TODAS"
             ? sql<boolean>`true`
-            : comprobanteEnElAlcance(pedido.sucursales, pedido.personaId),
+            : comprobanteConSucursalEnElAlcance(pedido.sucursales),
         )
         .orderBy("c.registrado_en", "desc")
         .orderBy("c.id", "desc")

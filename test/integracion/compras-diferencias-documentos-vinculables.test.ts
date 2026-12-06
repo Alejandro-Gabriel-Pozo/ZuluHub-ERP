@@ -250,4 +250,204 @@ describe.skipIf(base === null)("compras: documentos vinculables y alcance al res
       expect(f.unidadDeLaLinea).toEqual(expect.any(String));
     }
   });
+
+  it("alcance del DOCUMENTO: uno sin sucursal solo lo ve (y lo vincula) quien tiene alcance sobre TODAS; con alcance parcial, solo el que tiene sucursal en su alcance", async () => {
+    const x = await escenario();
+    await esperar(x, x.cantidad);
+    // una nota sin recepción ni conciliación (la cargó el gerente): NO tiene sucursal; otra, asociada a la factura conciliada: tiene la de la factura
+    const sinSucursal = await notaDeCredito(x, 200);
+    const conSucursal = await notaDeCredito(x, 300);
+    await c.dueno.query("begin");
+    try {
+      await c.dueno.query("set local session_replication_role = replica");
+      await c.dueno.query(
+        "update comprobante_de_proveedor set comprobante_asociado_id = $2 where id = $1",
+        [conSucursal, x.factura],
+      );
+      await c.dueno.query("commit");
+    } catch (error) {
+      await c.dueno.query("rollback");
+      throw error;
+    }
+    const ids = (docs: Awaited<ReturnType<typeof candidatos>>["documentos"]) =>
+      docs.map((d) => (d.tipo === "COMPROBANTE" ? d.comprobanteId : ""));
+    const persona = x.e.administrador.personaId as PersonaId;
+    const comoAdministrador = async () =>
+      valorDe(
+        await c.consultas.listarDocumentosVinculables(x.e.administrador, {
+          diferenciaId: x.cantidad,
+        }),
+      );
+    // TODAS (sin restricción): ve las dos
+    expect(ids((await comoAdministrador()).documentos)).toEqual(
+      expect.arrayContaining([sinSucursal, conSucursal]),
+    );
+    c.alcances.set(persona, [x.e.sucursal]);
+    try {
+      // alcance parcial con la sucursal de la factura: solo la que tiene sucursal; la que no tiene no se ve aunque la haya cargado el gerente
+      const parcial = ids((await comoAdministrador()).documentos);
+      expect(parcial).toContain(conSucursal);
+      expect(parcial).not.toContain(sinSucursal);
+      // y tampoco se puede vincular por identificador
+      expect(
+        await c.casos.vincularDocumentoDeDiferencia(x.e.administrador, {
+          clave: nuevoId(),
+          diferenciaId: x.cantidad,
+          comprobanteId: sinSucursal,
+        }),
+      ).toEqual({ ok: false, error: "DOCUMENTO_NO_ENCONTRADO" });
+      expect(
+        await c.filas("select 1 from vinculo_de_diferencia where comprobante_id = $1", [
+          sinSucursal,
+        ]),
+      ).toEqual([]);
+      valorDe(
+        await c.casos.vincularDocumentoDeDiferencia(x.e.administrador, {
+          clave: nuevoId(),
+          diferenciaId: x.cantidad,
+          comprobanteId: conSucursal,
+        }),
+      );
+      // con otra sucursal que no es la de la factura: ni la diferencia ni sus documentos
+      c.alcances.set(persona, [x.e.otraSucursal]);
+      expect(
+        await c.consultas.listarDocumentosVinculables(x.e.administrador, {
+          diferenciaId: x.cantidad,
+        }),
+      ).toEqual({ ok: false, error: "IDENTIFICADOR_INVALIDO" });
+    } finally {
+      c.alcances.delete(persona);
+    }
+    // con TODAS de nuevo, el gerente vincula la que no tiene sucursal
+    valorDe(
+      await c.casos.vincularDocumentoDeDiferencia(x.e.gerente, {
+        clave: nuevoId(),
+        diferenciaId: x.cantidad,
+        comprobanteId: sinSucursal,
+      }),
+    );
+  });
+
+  it("devolución: con alcance parcial solo se ofrecen y vinculan las de una sucursal del alcance", async () => {
+    const x = await escenario();
+    await esperar(x, x.cantidad, "DEVOLUCION");
+    const d1 = valorDe(
+      await c.casos.devolverAlProveedor(x.e.gerente, {
+        clave: nuevoId(),
+        sucursalId: x.e.sucursal,
+        proveedorId: x.proveedor,
+        depositoId: x.deposito,
+        motivoId: motivo,
+        lineas: [{ productoId: x.harina, cantidad: "100" }],
+      }),
+    );
+    const persona = x.e.administrador.personaId as PersonaId;
+    c.alcances.set(persona, [x.e.sucursal]);
+    try {
+      const ofrecidas = valorDe(
+        await c.consultas.listarDocumentosVinculables(x.e.administrador, {
+          diferenciaId: x.cantidad,
+        }),
+      ).documentos;
+      expect(ofrecidas.map((d) => (d.tipo === "DEVOLUCION" ? d.devolucionId : ""))).toEqual([
+        d1.devolucionId,
+      ]);
+      // si la devolución fuera de otra sucursal, no la ofrece ni la vincula
+      await c.dueno.query("begin");
+      try {
+        await c.dueno.query("set local session_replication_role = replica");
+        await c.dueno.query("update devolucion_a_proveedor set sucursal_id = $2 where id = $1", [
+          d1.devolucionId,
+          x.e.otraSucursal,
+        ]);
+        await c.dueno.query("commit");
+      } catch (error) {
+        await c.dueno.query("rollback");
+        throw error;
+      }
+      expect(
+        valorDe(
+          await c.consultas.listarDocumentosVinculables(x.e.administrador, {
+            diferenciaId: x.cantidad,
+          }),
+        ).documentos,
+      ).toEqual([]);
+      expect(
+        await c.casos.vincularDocumentoDeDiferencia(x.e.administrador, {
+          clave: nuevoId(),
+          diferenciaId: x.cantidad,
+          devolucionId: d1.devolucionId,
+          lineaDeDevolucion: 1,
+        }),
+      ).toEqual({ ok: false, error: "DOCUMENTO_NO_ENCONTRADO" });
+    } finally {
+      c.alcances.delete(persona);
+    }
+  });
+
+  it("la base de cobertura de un documento se fija con el PRIMER vínculo y la base impide cambiarla, aunque se intente por SQL directo", async () => {
+    const x = await escenario();
+    await esperar(x, x.cantidad);
+    const nota = await notaDeCredito(x, 5000);
+    valorDe(
+      await c.casos.vincularDocumentoDeDiferencia(x.e.gerente, {
+        clave: nuevoId(),
+        diferenciaId: x.cantidad,
+        comprobanteId: nota,
+      }),
+    );
+    const antes = await c.filas<Record<string, string | null>>(
+      "select base_de_comparacion, capacidad_en_centavos::text as capacidad from cobertura_de_documento where comprobante_id = $1",
+      [nota],
+    );
+    expect(antes).toEqual([{ base_de_comparacion: "NETO", capacidad: "500000" }]);
+    for (const cambio of [
+      "set base_de_comparacion = 'TOTAL'",
+      "set capacidad_en_centavos = 999999999",
+      "set base_de_comparacion = 'TOTAL', capacidad_en_centavos = 605000",
+    ]) {
+      await expect(
+        c.dueno.query(`update cobertura_de_documento ${cambio} where comprobante_id = $1`, [nota]),
+      ).rejects.toMatchObject({ constraint: "cobertura_inmutable" });
+    }
+    expect(
+      await c.filas<Record<string, string | null>>(
+        "select base_de_comparacion, capacidad_en_centavos::text as capacidad from cobertura_de_documento where comprobante_id = $1",
+        [nota],
+      ),
+    ).toEqual(antes);
+  });
+
+  it("pedir el documento y cambiar lo pedido guardan QUIÉN y CUÁNDO (la pantalla muestra solo la fecha)", async () => {
+    const x = await escenario();
+    const pedida = () =>
+      c.filas<Record<string, string | null>>(
+        "select pedida_por, pedida_en::text as pedida_en, resolucion from diferencia_de_compra where id = $1",
+        [x.cantidad],
+      );
+    expect(await pedida()).toEqual([{ pedida_por: null, pedida_en: null, resolucion: null }]);
+    await esperar(x, x.cantidad);
+    const [primera] = await pedida();
+    expect(primera).toMatchObject({
+      pedida_por: x.e.personaDelGerente,
+      resolucion: "NOTA_DE_CREDITO",
+    });
+    expect(primera?.pedida_en).toEqual(expect.any(String));
+    valorDe(
+      await c.casos.cambiarLoPedidoDeUnaDiferencia(x.e.administrador, {
+        diferenciaId: x.cantidad,
+        resolucion: "DEVOLUCION",
+        motivo: "Mejor se devuelve",
+      }),
+    );
+    const [segunda] = await pedida();
+    expect(segunda).toMatchObject({
+      pedida_por: x.e.administrador.personaId,
+      resolucion: "DEVOLUCION",
+    });
+    expect(segunda?.pedida_en).not.toBe(primera?.pedida_en);
+    // y quedó en la auditoría con quién lo hizo
+    const auditoria = await c.auditoria(x.e.empresa, "DIFERENCIA_DE_COMPRA_DECISION_CAMBIADA");
+    expect(auditoria).toHaveLength(1);
+  });
 });

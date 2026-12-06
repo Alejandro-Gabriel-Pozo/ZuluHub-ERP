@@ -117,6 +117,13 @@ export function armarVincularDocumentoDeDiferencia(dependencias: DependenciasDeC
           if (diferencia === null || !(await enElAlcance(tx, contexto, diferencia.comprobanteId))) {
             return err("DIFERENCIA_NO_ENCONTRADA");
           }
+          // El documento también tiene que estar en el alcance de quien pide (uno sin sucursal solo con alcance sobre TODAS): fuera de él no existe.
+          const sucursales = await tx.autorizacion.sucursalesDelActor(contexto);
+          if (
+            !(await tx.vinculosDeDiferencia.documentoEnElAlcance(empresaId, referencia, sucursales))
+          ) {
+            return err("DOCUMENTO_NO_ENCONTRADO");
+          }
           const guardada = await tx.vinculosDeDiferencia.vinculoPorClave(empresaId, entrada.clave);
           const decision = decidirPorHuella(guardada?.huella ?? null, huella);
           if (decision === "CLAVE_REUTILIZADA") return err("CLAVE_REUTILIZADA");
