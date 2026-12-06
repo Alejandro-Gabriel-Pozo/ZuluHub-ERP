@@ -150,6 +150,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0148_ancla_de_la_cuenta_de_mesa.sql",
         "0149_cerraduras_de_la_base.sql",
         "0150_invitacion_con_sucursal_activa.sql",
+        "0151_parte_anonimizada_rechaza_altas.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
       expect(segunda).toEqual({
@@ -281,6 +282,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0148_ancla_de_la_cuenta_de_mesa.sql",
           "0149_cerraduras_de_la_base.sql",
           "0150_invitacion_con_sucursal_activa.sql",
+          "0151_parte_anonimizada_rechaza_altas.sql",
         ],
       });
     } finally {
@@ -518,6 +520,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0148_ancla_de_la_cuenta_de_mesa.sql",
         "0149_cerraduras_de_la_base.sql",
         "0150_invitacion_con_sucursal_activa.sql",
+        "0151_parte_anonimizada_rechaza_altas.sql",
       ]);
     } finally {
       await aparte.destruir();
