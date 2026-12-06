@@ -36,9 +36,7 @@ describe.skipIf(base === null)(
     const escenario = async () => conDiferencias(await armarEmpresa(c));
     const codigo = (r: unknown): string => {
       const e = (r as { ok: boolean; error?: unknown }).error;
-      return typeof e === "object" && e !== null && "error" in e
-        ? String((e as { error: unknown }).error)
-        : String(e);
+      return typeof e === "object" && e !== null && "error" in e ? String(e.error) : String(e);
     };
     /** Cambia por SQL (sin disparadores: el de la base no deja cambiar el importe) el importe de la diferencia, para probar el otro sentido y la falta de importe. */
     const poner = async (id: string, importe: string | null) => {
