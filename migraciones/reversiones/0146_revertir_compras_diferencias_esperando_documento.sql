@@ -20,9 +20,6 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = current_user AND (rolsuper OR rolbypassrls)) THEN
     RAISE EXCEPTION 'la reversión necesita que el rol que la corre evada RLS (superusuario o BYPASSRLS): si no, no ve ni respalda las filas' USING ERRCODE = '55000';
   END IF;
-  IF to_regclass('public.diferencia_de_compra') IS NULL THEN
-    RAISE EXCEPTION 'la reversión requiere 0067 aplicada' USING ERRCODE = '55000';
-  END IF;
 END
 $$;
 
@@ -55,8 +52,11 @@ $$;
 -- El respaldo de lo pedido (no lo ve la aplicación: RLS forzada, sin privilegios para el rol de la aplicación). Se crea solo si hay algo que respaldar.
 DO $$
 BEGIN
-  IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'diferencia_de_compra' AND column_name = 'pedida_por')
-     AND (EXISTS (SELECT 1 FROM public.diferencia_de_compra d WHERE d.estado = 'ESPERANDO_DOCUMENTO') OR to_regclass('public.diferencia_esperando_respaldada') IS NOT NULL) THEN
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'diferencia_de_compra' AND column_name = 'pedida_por') THEN
+    RETURN;
+  END IF;
+  -- (una condición aparte: PL/pgSQL planea toda la expresión y la tabla puede no existir)
+  IF to_regclass('public.diferencia_esperando_respaldada') IS NOT NULL OR EXISTS (SELECT 1 FROM public.diferencia_de_compra d WHERE d.estado = 'ESPERANDO_DOCUMENTO') THEN
     CREATE TABLE IF NOT EXISTS public.diferencia_esperando_respaldada (
       empresa_id    uuid NOT NULL REFERENCES public.empresa (id),
       diferencia_id uuid NOT NULL,
@@ -79,6 +79,11 @@ BEGIN
 END
 $$;
 
+-- Repetible: sin la tabla (0067 ya revertida) no queda nada por devolver; con ella, todo lo siguiente va junto.
+DO $envoltura$
+BEGIN
+  IF to_regclass('public.diferencia_de_compra') IS NOT NULL THEN
+    EXECUTE $bloque$
 ALTER TABLE diferencia_de_compra DISABLE TRIGGER diferencia_1_cambia;
 ALTER TABLE diferencia_de_compra DROP CONSTRAINT IF EXISTS diferencia_resolucion_estado_ck;
 ALTER TABLE diferencia_de_compra DROP CONSTRAINT IF EXISTS diferencia_estado_ck;
@@ -132,6 +137,10 @@ BEGIN
 END
 $$;
 ALTER TABLE diferencia_de_compra ENABLE TRIGGER diferencia_1_cambia;
+    $bloque$;
+  END IF;
+END
+$envoltura$;
 
 -- Renombrar, no borrar: columnas y tablas con su contenido.
 DO $$

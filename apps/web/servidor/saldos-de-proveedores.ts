@@ -13,6 +13,7 @@ import {
 } from "../../../src/composicion/saldos-de-proveedores-web";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import { creditoDelValor } from "../ui/plantillas/compras/cuenta/modelo-de-reintegro";
+import { textosDeSaldos } from "../ui/plantillas/compras/cuenta/textos-de-saldos";
 import type { ResultadoDeCuenta } from "../ui/plantillas/compras/cuenta/resultado-de-cuenta";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
@@ -133,7 +134,8 @@ export async function anularElAjusteDelProveedor(
 
 /**
  * «Recuperar saldo a favor»: el proveedor, la clave del intento y la ruta se ligan con `.bind`; el formulario manda el saldo elegido (`tipo:id:orden`, que acá se lee con lista de permitidos: lo que no tiene la forma viaja vacío y
- * el servidor lo rechaza), el medio, el importe (texto decimal), la fecha y el motivo. Nunca efectivo: el servidor lo rechaza.
+ * el servidor lo rechaza), el medio, el importe (texto decimal), la fecha y el motivo. Con efectivo (CP-4b) manda además la caja elegida; el motivo del movimiento de caja es el rótulo aprobado «Reintegro del proveedor», del catálogo de
+ * textos, no un campo del formulario. Sin efectivo, el servidor rechaza una caja de más.
  */
 export async function recuperarElSaldoDelProveedor(
   proveedorId: string,
@@ -141,6 +143,7 @@ export async function recuperarElSaldoDelProveedor(
   ruta: string,
   datos: FormData,
 ): Promise<ResultadoDeCuenta> {
+  const cajaId = textoDe(datos, "cajaId");
   return terminar(
     await conLaEmpresa((contexto) =>
       registrarUnReintegro(dependencias, contexto, {
@@ -151,6 +154,7 @@ export async function recuperarElSaldoDelProveedor(
         importe: textoDe(datos, "importe"),
         credito: creditoDelValor(textoDe(datos, "credito")),
         motivo: textoDe(datos, "motivo"),
+        ...(cajaId === "" ? {} : { cajaId, motivoDeCaja: textosDeSaldos().reintegroDelProveedor }),
       }),
     ),
     ruta,

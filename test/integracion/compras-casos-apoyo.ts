@@ -7,6 +7,7 @@ import type { ContextoOperativo } from "../../src/contexto/contexto";
 import type { TransaccionesDePostgres } from "../../src/adaptadores/postgres/transacciones";
 import { armarAnonimizacionDePartesEnTx } from "../../src/composicion/anonimizacion-de-partes";
 import { crearEgresoDeCaja } from "../../src/composicion/egreso-de-caja";
+import { crearIngresoDeCaja } from "../../src/composicion/ingreso-de-caja";
 import { crearSalidasParaCompras } from "../../src/composicion/salidas-para-compras";
 import { crearSalidasDelInformeDeGasto } from "../../src/composicion/salidas-del-informe-de-gasto";
 import { armarTxDeSaldos } from "../../src/composicion/libro-de-saldos";
@@ -290,6 +291,7 @@ export async function montarCompras(
     reglas,
     stock: crearPuertosDeStock({ reglas }),
     egresoDeCaja: crearEgresoDeCaja(),
+    ingresoDeCaja: crearIngresoDeCaja(),
     salidasDeCaja: crearSalidasParaCompras(),
     libroDeProveedores: libroConFalla(),
     libroDeReintegros: crearLibroDeReintegros(),
