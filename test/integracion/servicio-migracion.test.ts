@@ -201,7 +201,7 @@ describe.skipIf(base === null)("migración 0119: el servicio de la sucursal (SQL
       acepta(
         await s.intentar(
           `insert into cuenta_consumo (id, empresa_id, sucursal_id, ancla_tipo, ancla_id, etiqueta, abierta_por, abierta_en)
-           values ($1, $2, $3, 'salon.mesa', $4, 'Mesa 1', $5, $6)`,
+           values ($1, $2, $3, 'salon.prueba', $4, 'Mesa 1', $5, $6)`,
           [randomUUID(), m.empresa, m.sucursal, randomUUID(), m.persona, AHORA],
         ),
       );

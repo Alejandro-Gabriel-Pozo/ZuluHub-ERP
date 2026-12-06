@@ -140,7 +140,7 @@ describe.skipIf(base === null)("composición web: servicios de la sucursal", () 
       await m.casos.abrirCuenta(e.gerente, {
         cuentaId,
         sucursalId: e.sucursal,
-        ancla: { tipo: "salon.mesa", id: nuevoId() },
+        ancla: { tipo: "salon.prueba", id: nuevoId() },
         etiqueta: "Mesa 12",
       }),
     );
