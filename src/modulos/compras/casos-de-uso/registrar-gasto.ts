@@ -18,7 +18,7 @@ import { autorizar, traducir } from "./comun";
 import type { DependenciasDeCompras, TxDeCompras } from "./contrato";
 import type { ErrorDeCompras } from "./errores";
 import { guardarGasto } from "./guardar-gasto";
-import { auditoriaDelControl } from "./condicion-del-credito";
+import { auditoriaDeLosControles } from "./tope-de-la-diferencia";
 import { exigirFacturaNueva, prepararFactura } from "./registrar-compra-apoyo";
 import type { AvisoDeCompra } from "./registrar-compra-tipos";
 
@@ -201,7 +201,7 @@ export async function registrarGastoEnTx(
         porcentaje: p.porcentaje,
       })),
       totalSegunFactura: preparada.valor.calculado.totalSegunFactura,
-      ...auditoriaDelControl(preparada.valor.credito),
+      ...auditoriaDeLosControles(preparada.valor),
     },
   });
   // Al final: el libro toma el saldo del proveedor después del comprobante (ver `asentarElCargoDeLaFactura`).

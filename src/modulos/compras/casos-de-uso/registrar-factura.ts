@@ -1,5 +1,5 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
-import { auditoriaDelControl } from "./condicion-del-credito";
+import { auditoriaDeLosControles } from "./tope-de-la-diferencia";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { esClaseComprable } from "../../catalogo/publico";
 import { crearDirectorioDePartes } from "../../clientes/publico";
@@ -176,7 +176,7 @@ export async function registrarFacturaEnTx(
       fechaDelComprobante: factura.fecha,
       lineas: factura.lineas.length,
       totalSegunFactura: preparada.valor.calculado.totalSegunFactura,
-      ...auditoriaDelControl(preparada.valor.credito),
+      ...auditoriaDeLosControles(preparada.valor),
     },
   });
   // Al final: el libro toma el saldo del proveedor después del comprobante (ver `asentarElCargoDeLaFactura`).

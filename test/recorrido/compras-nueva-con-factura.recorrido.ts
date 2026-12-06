@@ -157,7 +157,7 @@ describe.skipIf(base === null)("recorrido de «Nueva compra» con factura", () =
     await cargar();
     await pagina.getByLabel("Tipo").waitFor();
     expect(await pagina.getByRole("button", { name: "Comprar y recibir" }).isDisabled()).toBe(true);
-    await cargarLaFactura("1187", "2500");
+    await cargarLaFactura("1187", "2000,50");
     await pagina.getByText("Total calculado").waitFor();
     await pagina.getByText("$ 2.000,00").first().waitFor();
     await pagina.getByText("El total no coincide").waitFor();

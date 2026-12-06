@@ -134,7 +134,7 @@ describe.skipIf(base === null)("compras: crédito fiscal de las notas del provee
           { alicuota: "21", neto: "1000.00" },
           { alicuota: "10.5", neto: "200.00" },
         ],
-        totalSegunNota: "1231.00",
+        totalSegunNota: "1431.00",
       }),
     );
     expect(await guardado(r.comprobanteId)).toEqual({
