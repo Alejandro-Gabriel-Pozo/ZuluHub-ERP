@@ -168,7 +168,7 @@ export function fuenteDeTicketsAbiertos(
 }
 
 /**
- * (5) SUPUESTO (decisión de Padre, 06/12/2026; cuesta poco revertirlo): «caja abierta con el cliente» se DERIVA por el ticket, porque ni el cobro ni el movimiento ni la sesión de caja guardan a la
+ * (5) SUPUESTO (DEC-CLI-002; decisión de Padre, 06/12/2026; cuesta poco revertirlo): «caja abierta con el cliente» se DERIVA por el ticket, porque ni el cobro ni el movimiento ni la sesión de caja guardan a la
  * persona. Es una venta o un cobro de un ticket cargado a ese cliente cuya sesión de caja todavía no se cerró (ABIERTA o EN_CIERRE). No existe la seña (no hay reservas): no se arma. Ventas dice dónde
  * cayó lo del cliente y Caja dice si alguna de esas sesiones sigue sin cerrar: ninguno conoce al otro.
  */

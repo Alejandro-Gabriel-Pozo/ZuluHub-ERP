@@ -28,6 +28,7 @@ import {
 } from "./clientes-apoyo";
 import { productoDeBase } from "./catalogo-apoyo";
 import { cuitUnico } from "./entorno";
+import { ahoraDeLaCorrida } from "./reloj-de-la-corrida";
 import { SesionDePrueba } from "./sesiones";
 
 /**
@@ -136,7 +137,7 @@ describe.skipIf(base === null)("clientes: anonimizar con operaciones pendientes"
     parteId: string,
     datos: { sentido: "A_PAGAR" | "A_COBRAR"; clase: string; origen: string },
   ) => {
-    const contexto: ContextoOperativo = { ...e.gerente, ahora: new Date() };
+    const contexto: ContextoOperativo = { ...e.gerente, ahora: ahoraDeLaCorrida() };
     // Las clases de signo «−» (créditos, pagos) entran con importe negativo.
     const i = importeDesdeTexto(ARS, datos.clase === "CREDITO_A_FAVOR" ? "-100.00" : "100.00");
     const resultado = await libro.ejecutar({ contexto }, (tx) =>
@@ -318,7 +319,7 @@ describe.skipIf(base === null)("clientes: anonimizar con operaciones pendientes"
     expect((await anonimizar(otro)).ok).toBe(true);
   });
 
-  it("(5) un ticket del cliente en una sesión de caja que no se cerró impide (SUPUESTO: se deriva por el ticket)", async () => {
+  it("(5) un ticket del cliente en una sesión de caja que no se cerró impide (SUPUESTO, DEC-CLI-002: se deriva por el ticket)", async () => {
     const cliente = await persona(["CUSTOMER"]);
     await ticket(cliente, "COBRADO", await sesionAbierta());
     expect(impedida(await anonimizar(cliente))).toEqual([{ modulo: "caja", motivo: PENDIENTES }]);

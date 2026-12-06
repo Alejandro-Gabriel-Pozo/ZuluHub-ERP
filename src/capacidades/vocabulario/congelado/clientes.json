@@ -94,5 +94,201 @@
   },
   "clientes.error.sin_permiso": {
     "porDefecto": "Esta acción no está permitida"
+  },
+  "clientes.anonimizar.accion": {
+    "porDefecto": "Anonimizar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/clientes/textos-de-anonimizar.ts",
+        "nombre": "textosDeAnonimizar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CLI-001"
+    }
+  },
+  "clientes.anonimizar.aviso": {
+    "largoMaximo": 120,
+    "porDefecto": "Se vacían el nombre, el documento (incluido el CUIT o CUIL), el contacto y el domicilio. No se puede deshacer.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/clientes/textos-de-anonimizar.ts",
+        "nombre": "textosDeAnonimizar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CLI-001"
+    }
+  },
+  "clientes.anonimizar.motivo_pedido_del_titular": {
+    "porDefecto": "Pedido del titular",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/clientes/textos-de-anonimizar.ts",
+        "nombre": "textosDeAnonimizar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CLI-001"
+    }
+  },
+  "clientes.anonimizar.motivo_baja_de_la_empresa": {
+    "porDefecto": "Baja de la empresa",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/clientes/textos-de-anonimizar.ts",
+        "nombre": "textosDeAnonimizar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CLI-001"
+    }
+  },
+  "clientes.anonimizar.pedido_documentado": {
+    "porDefecto": "El pedido quedó documentado fuera del sistema",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/clientes/textos-de-anonimizar.ts",
+        "nombre": "textosDeAnonimizar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CLI-001"
+    }
+  },
+  "clientes.anonimizar.impedida_titulo": {
+    "porDefecto": "No se puede anonimizar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/clientes/textos-de-anonimizar.ts",
+        "nombre": "textosDeAnonimizar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CLI-001"
+    }
+  },
+  "clientes.anonimizar.impedida_saldo": {
+    "porDefecto": "Tiene saldo distinto de cero.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/clientes/textos-de-anonimizar.ts",
+        "nombre": "textosDeAnonimizar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CLI-001"
+    }
+  },
+  "clientes.anonimizar.impedida_cuenta_corriente": {
+    "porDefecto": "Tiene una cuenta corriente.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/clientes/textos-de-anonimizar.ts",
+        "nombre": "textosDeAnonimizar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CLI-001"
+    }
+  },
+  "clientes.anonimizar.impedida_operaciones_pendientes": {
+    "porDefecto": "Tiene operaciones pendientes.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/clientes/textos-de-anonimizar.ts",
+        "nombre": "textosDeAnonimizar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CLI-001"
+    }
+  },
+  "clientes.anonimizar.impedida_resolver": {
+    "porDefecto": "Resolvé eso primero y volvé a intentar.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/clientes/textos-de-anonimizar.ts",
+        "nombre": "textosDeAnonimizar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CLI-001"
+    }
+  },
+  "clientes.anonimizar.hecha_titulo": {
+    "porDefecto": "Persona anonimizada",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/clientes/textos-de-anonimizar.ts",
+        "nombre": "textosDeAnonimizar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CLI-001"
+    }
+  },
+  "clientes.anonimizar.hecha_estado": {
+    "porDefecto": "Anonimizada",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/clientes/textos-de-anonimizar.ts",
+        "nombre": "textosDeAnonimizar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CLI-001"
+    }
+  },
+  "clientes.anonimizar.hecha_datos_personales": {
+    "porDefecto": "Datos personales",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/clientes/textos-de-anonimizar.ts",
+        "nombre": "textosDeAnonimizar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CLI-001"
+    }
+  },
+  "clientes.anonimizar.hecha_eliminados": {
+    "porDefecto": "Eliminados",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/clientes/textos-de-anonimizar.ts",
+        "nombre": "textosDeAnonimizar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CLI-001"
+    }
+  },
+  "clientes.anonimizar.hecha_comprobantes": {
+    "porDefecto": "Los comprobantes ya emitidos se conservan.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/clientes/textos-de-anonimizar.ts",
+        "nombre": "textosDeAnonimizar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CLI-001"
+    }
   }
 }

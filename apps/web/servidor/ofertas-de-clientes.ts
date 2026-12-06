@@ -13,6 +13,8 @@ export type AccionesDelDirectorio = Readonly<{
   desactivar: boolean;
   reactivar: boolean;
   contactos: boolean;
+  /** «Anonimizar» (solo el gerente): ayuda para ofrecer el botón; el servidor vuelve a decidir. */
+  anonimizar: boolean;
 }>;
 
 export async function accionesDelDirectorio(
@@ -28,5 +30,6 @@ export async function accionesDelDirectorio(
     desactivar: puede("partes.desactivar"),
     reactivar: puede("partes.reactivar"),
     contactos: puede("partes.vincular_contacto") && puede("partes.desvincular_contacto"),
+    anonimizar: puede("partes.anonimizar"),
   };
 }

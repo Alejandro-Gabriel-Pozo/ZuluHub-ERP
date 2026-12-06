@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CLI-002",
+  "fecha": "2026-12-06",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Caja abierta con el cliente se deriva por el ticket cargado a su nombre y su sesión de caja no cerrada; anticipos, facturas, reintegros y ventas a cuenta se miran en el libro de saldos por su origen.",
+  "que_cambia": "Qué impide anonimizar: no existe seña ni otra tabla de cuentas a cobrar y la caja no guarda a la persona. Revertir: cambiar la fuente correspondiente en la lista de la composición.",
+  "donde": "Padre, 06/12/2026 (caja abierta vía ticket); src/composicion/anonimizacion-de-partes.ts. Pendiente de OK del dueño para el resto de las fuentes del libro"
+}
