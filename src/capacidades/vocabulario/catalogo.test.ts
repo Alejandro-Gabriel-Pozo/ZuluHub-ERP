@@ -130,6 +130,7 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
         "error.no_disponible",
         "error.invitacion_no_encontrada",
         "error.invitacion_revocada",
+        "error.invitacion_sin_sucursales_activas",
         "error.invitacion_no_pendiente",
         "error.invitacion_vencida",
         "error.invitacion_de_otro_email",
