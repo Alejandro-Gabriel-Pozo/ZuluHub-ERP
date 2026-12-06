@@ -1,0 +1,55 @@
+{
+  "motivo": "Casos de uso y consultas que leen una sucursal de su entrada y no declaran el alcance en su propio archivo (AUD-AISL-1 / VFCP-10). Solo se achica: sale el que pase a declararlo; no entra uno sin veredicto y motivo.",
+  "excepciones": [
+    {
+      "archivo": "src/modulos/ventas/casos-de-uso/cotizar-venta-rapida.ts",
+      "veredicto": "delegado",
+      "motivo": "El alcance lo resuelve quien llama: la consulta de cotizar (consultas.ts, exigirSucursal con el alcance de quien pide) y vender-y-cobrar / vender-a-cuenta, antes de cotizar."
+    },
+    {
+      "archivo": "src/modulos/fiscal/casos-de-uso/emitir-factura-de-origen.ts",
+      "veredicto": "delegado",
+      "motivo": "La sucursal esperada la pone quien llama desde lo que guardó (nunca el navegador) y la emisión manual que ejecuta exige el alcance y la sucursal abierta."
+    },
+    {
+      "archivo": "src/modulos/empresas/casos-de-uso/desactivar-sucursal.ts",
+      "veredicto": "no aplica",
+      "motivo": "La acción sucursales.desactivar tiene piso SOLO_GERENTE (0094) y el gerente opera siempre en TODAS las sucursales: ningún actor de alcance parcial la alcanza."
+    },
+    {
+      "archivo": "src/modulos/empresas/casos-de-uso/reactivar-sucursal.ts",
+      "veredicto": "no aplica",
+      "motivo": "La acción sucursales.reactivar tiene piso SOLO_GERENTE (0094) y el gerente opera siempre en TODAS las sucursales: ningún actor de alcance parcial la alcanza."
+    },
+    {
+      "archivo": "src/modulos/cuenta_corriente/casos-de-uso/cargar-venta.ts",
+      "veredicto": "delegado",
+      "motivo": "El único camino productivo es el cierre de la cuenta de ventas (cerrar-cuenta.ts exigirAlcance antes del cargo), y cobrar y anular el ticket exigen el alcance sobre la sucursal del ticket."
+    },
+    {
+      "archivo": "src/modulos/compras/casos-de-uso/cargo-de-la-factura.ts",
+      "veredicto": "delegado",
+      "motivo": "Lo llaman registrar-compra, registrar-gasto, anular-*, pagos y notas, que exigen el alcance de la sucursal o del comprobante antes de asentar o anular el cargo."
+    },
+    {
+      "archivo": "src/modulos/compras/casos-de-uso/guardar-factura.ts",
+      "veredicto": "delegado",
+      "motivo": "Escribe lo que ya decidió quien lo llama: registrar-factura fija la sucursal de carga con el alcance de quien carga (sucursalDeCargaDe) y la compra con recepción exige el alcance de su sucursal."
+    },
+    {
+      "archivo": "src/modulos/cierre/consultas/listar-jornadas.ts",
+      "veredicto": "delegado",
+      "motivo": "prepararConsulta (comun.ts) valida el alcance de la sucursal pedida con exigirAlcanceDeConsulta antes de leer la lista de jornadas."
+    },
+    {
+      "archivo": "src/modulos/catalogo/casos-de-uso/cotizar-para-vender.ts",
+      "veredicto": "delegado",
+      "motivo": "Lo llaman ventas (agregar-linea, cotizar-venta-rapida, vender-y-cobrar, vender-a-cuenta) y la consulta de la carta, que validan el alcance de la sucursal antes de cotizar."
+    },
+    {
+      "archivo": "src/modulos/catalogo/casos-de-uso/visibilidad-de-la-carta.ts",
+      "veredicto": "delegado",
+      "motivo": "Lo llaman consultas-de-carta (exigirSucursal con el alcance de quien pide) y guardar-carta-publica (exigirSucursalAbierta y exigirAlcanceTotal), antes de calcular la visibilidad."
+    }
+  ]
+}

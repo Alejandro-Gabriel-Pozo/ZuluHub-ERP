@@ -1,3 +1,4 @@
+import type { ErrorDeAlcance } from "../../../capacidades/permisos/alcance";
 import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../../../contexto/contexto";
@@ -7,6 +8,7 @@ import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import type { ErrorDeInvitacion } from "../dominio/errores";
 import { decidirReenvio } from "../dominio/invitacion";
+import { exigirQueElInvitadorNoEscale } from "./alcance-del-invitador";
 import { cargarEmpresas } from "./comun";
 import {
   TRABAJO_ENVIAR_INVITACION,
@@ -28,6 +30,8 @@ export type SalidaDeReenviarInvitacion = Readonly<{
 export type ErrorAlReenviarInvitacion =
   | ErrorDeInvitacion
   | "EMAIL_DE_ADMIN_PLATAFORMA"
+  | "ROL_NO_INVITABLE"
+  | ErrorDeAlcance
   | MotivoDeRechazo
   | EmpresaNoOpera
   | ErrorDePersistencia;
@@ -71,7 +75,10 @@ export function crearReenviarInvitacion({
       async (
         tx,
       ): Promise<
-        Resultado<SalidaDeReenviarInvitacion, ErrorDeInvitacion | MotivoDeRechazo | EmpresaNoOpera>
+        Resultado<
+          SalidaDeReenviarInvitacion,
+          ErrorDeInvitacion | "ROL_NO_INVITABLE" | ErrorDeAlcance | MotivoDeRechazo | EmpresaNoOpera
+        >
       > => {
         const permiso = await exigirAccion(reglas, DECLARACIONES.reenviarInvitacion.accion, () =>
           tx.autorizacion.delActor(contexto),
@@ -84,6 +91,16 @@ export function crearReenviarInvitacion({
         // Si la invitación no incluye a la empresa del contexto, la política de lectura no la deja ver.
         const origen = await tx.invitaciones.obtenerPorId(entrada.invitacionId);
         if (origen === null) return err("INVITACION_NO_ENCONTRADA");
+        // H2 (AUD-AISL-1 / VFCP-10): reenviar emite una invitación nueva con el mismo rol y las mismas sucursales: quien reenvía no da más de lo que tiene, igual que al invitar.
+        const delaEmpresa = origen.empresas.find((e) => e.empresaId === empresaId);
+        if (delaEmpresa === undefined) return err("INVITACION_NO_ENCONTRADA");
+        const noEscala = await exigirQueElInvitadorNoEscale(
+          tx,
+          contexto,
+          delaEmpresa.rol,
+          delaEmpresa.sucursales,
+        );
+        if (!noEscala.ok) return noEscala;
 
         const decision = decidirReenvio(origen, ahora, {
           id: emitido.invitacionId,
