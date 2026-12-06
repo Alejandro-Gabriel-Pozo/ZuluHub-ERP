@@ -65,6 +65,7 @@ describe("la pregunta de conciliar al reponer", () => {
       { id: "p3", nombre: "Salsa", unidadId: "GRAMO", unidadSimbolo: null, saldoTeorico: "3.0000" },
     ]);
     expect(sinSimbolo?.conciliacion?.saldoTeorico).toBe("Según los registros, deberían quedar 3.");
+    expect(sinSimbolo?.conciliacion?.unidad).toBe("");
   });
 
   it("sin saldo teórico no se pregunta", () => {

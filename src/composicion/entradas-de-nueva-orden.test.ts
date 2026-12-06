@@ -51,6 +51,13 @@ describe("la entrada de abrir una orden", () => {
     expect(respuesta({ noSe: "1" })).toEqual({ tipo: "NO_SE" });
     expect(respuesta({ noSe: "1", cuantoQueda: "" })).toEqual({ tipo: "NO_SE" });
     expect(respuesta({ noSe: "1", cuantoQueda: "8" })).toBe("INVALIDA");
+    // Un campo de cantidad con solo espacios no es una cantidad: con «No sé» no estorba.
+    expect(respuesta({ noSe: "1", cuantoQueda: "   " })).toEqual({ tipo: "NO_SE" });
+    // El error dice qué campo corregir.
+    expect(entradaDeNuevaOrden({ ...BASE, noSe: "1", cuantoQueda: "8" })).toMatchObject({
+      ok: false,
+      error: { campo: "cuantoQueda" },
+    });
     for (const noSe of ["true", "si", "0", 1, true]) {
       expect(respuesta({ noSe }), String(noSe)).toBe("INVALIDA");
     }

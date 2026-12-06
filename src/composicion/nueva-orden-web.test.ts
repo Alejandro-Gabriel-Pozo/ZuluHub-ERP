@@ -175,6 +175,37 @@ describe("lo que se ofrece al abrir una orden", () => {
     expect(rc.ok && rc.dato.productos[0]?.saldoTeorico).toBeNull();
   });
 
+  it("lee las existencias de todas las páginas hasta que no hay más (con la clave de la siguiente) y se detiene en el tope de páginas", async () => {
+    const dos = armar();
+    const cursor = { nombreClave: "masa", articuloId: "a-1", depositoId: VENTA };
+    dos.existencias
+      .mockResolvedValueOnce(ok({ existencias: [], siguiente: cursor }) as never)
+      .mockResolvedValueOnce(
+        ok({ existencias: [{ productoId: MASA, existencia: "7.0000" }], siguiente: null }) as never,
+      );
+    const r = await cargarLaNuevaOrden(dos.d, contexto, SUCURSAL);
+    expect(r.ok && r.dato.productos[0]?.saldoTeorico).toBe("7.0000");
+    expect(dos.existencias).toHaveBeenCalledTimes(2);
+    expect(dos.existencias).toHaveBeenLastCalledWith(contexto, {
+      depositoId: VENTA,
+      despuesDe: cursor,
+    });
+    const sinFin = armar();
+    sinFin.existencias.mockResolvedValue(ok({ existencias: [], siguiente: cursor }) as never);
+    await cargarLaNuevaOrden(sinFin.d, contexto, SUCURSAL);
+    expect(sinFin.existencias).toHaveBeenCalledTimes(20);
+  });
+
+  it("la unidad al lado del campo sale del catálogo de unidades; si no se puede leer, no se dice", async () => {
+    const con = armar();
+    const r = await cargarLaNuevaOrden(con.d, contexto, SUCURSAL);
+    expect(r.ok && r.dato.productos[0]?.unidadSimbolo).toBe("kg");
+    const sin = armar();
+    sin.listarUnidades.mockResolvedValueOnce(err("SIN_PERMISO") as never);
+    const s = await cargarLaNuevaOrden(sin.d, contexto, SUCURSAL);
+    expect(s.ok && s.dato.productos[0]?.unidadSimbolo).toBeNull();
+  });
+
   it("si no se pueden leer las existencias, se ofrece igual y sin saldo (el servidor concilia al abrir con lo que lee bajo la cerradura)", async () => {
     const { d, existencias } = armar();
     existencias.mockResolvedValueOnce(err("SIN_PERMISO") as never);
