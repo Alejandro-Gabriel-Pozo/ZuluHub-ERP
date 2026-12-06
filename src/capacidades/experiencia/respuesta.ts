@@ -52,6 +52,7 @@ export type CodigoDeNegocio =
   | "INVITACION_NO_PENDIENTE"
   | "INVITACION_VENCIDA"
   | "INVITACION_DE_OTRO_EMAIL"
+  | "INVITACION_SIN_SUCURSALES_ACTIVAS"
   | "ALTA_NO_PENDIENTE"
   | "PERSONA_SUSPENDIDA"
   | "PERSONA_DE_OTRO_USUARIO"
@@ -159,6 +160,8 @@ export const CODIGOS_PUBLICOS: Readonly<Record<CodigoPublico, DefinicionDeCodigo
   INVITACION_NO_PENDIENTE: aviso("error.invitacion_no_pendiente"),
   INVITACION_VENCIDA: aviso("error.invitacion_vencida"),
   INVITACION_DE_OTRO_EMAIL: aviso("error.invitacion_de_otro_email"),
+  // Texto PROVISORIO (el más cercano ya aprobado) hasta que el dueño apruebe la maqueta de DEC-AUD-006: entonces pasa a `error.invitacion_sin_sucursales_activas`.
+  INVITACION_SIN_SUCURSALES_ACTIVAS: aviso("error.invitacion_no_encontrada"),
   ALTA_NO_PENDIENTE: aviso("error.alta_no_pendiente"),
   PERSONA_SUSPENDIDA: aviso("error.persona_suspendida"),
   PERSONA_DE_OTRO_USUARIO: aviso("error.persona_de_otro_usuario"),

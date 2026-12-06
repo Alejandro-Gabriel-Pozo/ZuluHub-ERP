@@ -373,6 +373,7 @@ describe.skipIf(base === null)("identidad: la migración 0002 contra una base re
           "persona.persona_invitado_vincular:UPDATE:pedernal_app", // 0010
           "persona.persona_miembros_app:SELECT:pedernal_app",
           "referencia_de_error.referencia_de_error_invitado_alta:INSERT:pedernal_app",
+          "sucursal.sucursal_invitado_leer:SELECT:pedernal_app", // 0150
           "tenant.tenant_invitado_leer:SELECT:pedernal_app",
         ].sort(),
       );
@@ -1675,8 +1676,9 @@ describe.skipIf(base === null)("identidad: la migración 0002 contra una base re
         ).toEqual([sucursalA]);
         expect(await leerUna(contexto, "id", sql`select id from empresa`)).toEqual([a.empresa]);
         expect(await leerUna(contexto, "id", sql`select id from tenant`)).toEqual([a.tenant]);
+        // 0150: ve la fila de la sucursal a la que lo invitaron y de ninguna otra.
+        expect(await leerUna(contexto, "id", sql`select id from sucursal`)).toEqual([sucursalA]);
         for (const tabla of [
-          "sucursal",
           "persona",
           "membresia",
           "asignacion_sucursal",
@@ -2043,6 +2045,67 @@ describe.skipIf(base === null)("identidad: la migración 0002 contra una base re
                   values (${e1.empresa}, ${persona.id}, ${sucursal})`,
             ),
           ).toEqual(DENEGADO);
+        });
+
+        it("0150: no se asigna ni se reactiva una sucursal desactivada (aunque la invitación la liste), y la activa sigue pasando", async () => {
+          const e1 = await crearEmpresaActiva(entorno);
+          const inv = await crearInvitacionDeBase(dueno, { tenant: e1.tenant });
+          const viva = await sucursalDe(dueno, e1.empresa);
+          const { rows } = await dueno.query<{ id: string }>(
+            "insert into sucursal (empresa_id, nombre) values ($1, 'Cerrada') returning id",
+            [e1.empresa],
+          );
+          const cerrada = rows[0]?.id as string;
+          await incluirEmpresa(dueno, inv, e1.empresa, "OPERADOR", [viva, cerrada]);
+          const persona = await aceptarComoInvitado(inv);
+          expect(await altaDeMembresia(inv, e1.empresa, persona, "OPERADOR")).toEqual({
+            ok: true,
+            valor: 1,
+          });
+          await dueno.query("update sucursal set activa = false where id = $1", [cerrada]);
+          const asignar = (sucursal: string) =>
+            escribir(
+              comoInvitacion(inv.tokenHash),
+              sql`insert into asignacion_sucursal (empresa_id, persona_id, sucursal_id)
+                  values (${e1.empresa}, ${persona}, ${sucursal})`,
+            );
+          expect(await asignar(cerrada)).toEqual(DENEGADO);
+          expect(await asignar(viva)).toEqual({ ok: true, valor: 1 });
+
+          // La reactivación de una asignación apagada a la sucursal cerrada tampoco pasa.
+          await dueno.query(
+            `insert into asignacion_sucursal (empresa_id, persona_id, sucursal_id, activa)
+             values ($1, $2, $3, false)`,
+            [e1.empresa, persona, cerrada],
+          );
+          expect(
+            await escribir(
+              comoInvitacion(inv.tokenHash),
+              sql`update asignacion_sucursal set activa = true
+                  where empresa_id = ${e1.empresa} and persona_id = ${persona} and sucursal_id = ${cerrada}`,
+            ),
+          ).toEqual(DENEGADO);
+          expect(
+            await dueno.query(
+              "select activa from asignacion_sucursal where persona_id = $1 and sucursal_id = $2",
+              [persona, cerrada],
+            ),
+          ).toMatchObject({ rows: [{ activa: false }] });
+        });
+
+        it("0150: la lectura de `sucursal` del invitado cierra cuando la invitación ya no opera (empresa suspendida)", async () => {
+          const e1 = await crearEmpresaActiva(entorno);
+          const inv = await crearInvitacionDeBase(dueno, { tenant: e1.tenant });
+          const sucursal = await sucursalDe(dueno, e1.empresa);
+          await incluirEmpresa(dueno, inv, e1.empresa, "OPERADOR", [sucursal]);
+          expect(
+            await leerUna(comoInvitacion(inv.tokenHash), "id", sql`select id from sucursal`),
+          ).toEqual([sucursal]);
+          await dueno.query(
+            "update empresa set estado = 'SUSPENDED', motivo_estado = 'prueba' where id = $1",
+            [e1.empresa],
+          );
+          expect(await contar(comoInvitacion(inv.tokenHash), "sucursal")).toBe(0);
         });
 
         it("reactiva una membresía y una asignación apagadas, solo con el mismo rol y una invitación aceptada", async () => {
