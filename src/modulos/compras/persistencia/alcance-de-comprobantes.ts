@@ -28,6 +28,14 @@ export function imputacionVigenteFueraDelAlcance(ids: readonly string[]): RawBui
   )`;
 }
 
+/** Verdadero cuando el comprobante `c` (o la factura a la que corrige) no apunta a ninguna recepción ni se concilió contra una: todavía no es de ninguna sucursal. Una sola vez: la usan la visibilidad y la anulación (DEC-COM-165). */
+export function sinRecepcionNiConciliacion(): RawBuilder<boolean> {
+  return sql<boolean>`(not exists (select 1 from linea_de_comprobante lc
+      where lc.empresa_id = c.empresa_id and lc.comprobante_id in (c.id, c.comprobante_asociado_id) and lc.recepcion_id is not null)
+    and not exists (select 1 from asignacion_de_conciliacion ac
+      where ac.empresa_id = c.empresa_id and ac.comprobante_id in (c.id, c.comprobante_asociado_id)))`;
+}
+
 /** Verdadero cuando el comprobante `c` (de mercadería o gasto) cae dentro de las sucursales `ids`. */
 export function comprobanteEnElAlcance(
   ids: readonly string[],
@@ -47,10 +55,7 @@ export function comprobanteEnElAlcance(
         where ac.empresa_id = c.empresa_id and ac.comprobante_id in (c.id, c.comprobante_asociado_id)
           and r.sucursal_id = any(${lista(ids)}))
       or (
-        not exists (select 1 from linea_de_comprobante lc
-          where lc.empresa_id = c.empresa_id and lc.comprobante_id in (c.id, c.comprobante_asociado_id) and lc.recepcion_id is not null)
-        and not exists (select 1 from asignacion_de_conciliacion ac
-          where ac.empresa_id = c.empresa_id and ac.comprobante_id in (c.id, c.comprobante_asociado_id))
+        ${sinRecepcionNiConciliacion()}
         and ${personaId}::uuid is not null
         and (c.registrado_por = ${personaId}::uuid
           or exists (select 1 from comprobante_de_proveedor f
