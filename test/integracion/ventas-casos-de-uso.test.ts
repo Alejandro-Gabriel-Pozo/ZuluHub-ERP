@@ -176,7 +176,7 @@ describe.skipIf(base === null)("ventas: casos de uso", () => {
   it("I1: repetir abrirCuenta con el mismo id deja una cuenta y devuelve yaExistia; con otro contenido, CUENTA_ID_EN_USO", async () => {
     const e = await m.escenario();
     const id = nuevoId();
-    const ancla = { tipo: "salon.mesa", id: nuevoId() };
+    const ancla = { tipo: "ventas.prueba", id: nuevoId() };
     const pedido = { cuentaId: id, sucursalId: e.sucursal, ancla, etiqueta: "Mesa 4" };
     expect(valorDe(await m.casos.abrirCuenta(e.gerente, pedido))).toEqual({
       cuentaId: id,
@@ -192,7 +192,7 @@ describe.skipIf(base === null)("ventas: casos de uso", () => {
     for (const otro of [
       { sucursalId: e.otraSucursal },
       { etiqueta: "Mesa 5" },
-      { ancla: { tipo: "salon.mesa", id: nuevoId() } },
+      { ancla: { tipo: "ventas.prueba", id: nuevoId() } },
       { ancla: undefined },
       { etiqueta: undefined },
     ]) {
@@ -769,7 +769,7 @@ describe.skipIf(base === null)("ventas: casos de uso", () => {
 
   it("R5 y P11: una cuenta con todas las líneas anuladas se anula sin gastar número", async () => {
     const e = await m.escenario();
-    const ancla = { tipo: "salon.mesa", id: nuevoId() };
+    const ancla = { tipo: "ventas.prueba", id: nuevoId() };
     const cuenta = nuevoId();
     valorDe(
       await m.casos.abrirCuenta(e.gerente, { cuentaId: cuenta, sucursalId: e.sucursal, ancla }),
@@ -959,7 +959,7 @@ describe.skipIf(base === null)("ventas: casos de uso", () => {
 
   it("ancla: dos cuentas con la misma ancla devuelven la existente; al resolver la primera la ancla queda libre; ANCLA_INVALIDA", async () => {
     const e = await m.escenario();
-    const ancla = { tipo: "salon.mesa", id: nuevoId() };
+    const ancla = { tipo: "ventas.prueba", id: nuevoId() };
     const primera = nuevoId();
     expect(
       valorDe(

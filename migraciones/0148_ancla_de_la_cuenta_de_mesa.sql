@@ -49,6 +49,10 @@ BEGIN
   IF NEW.ancla_tipo IS DISTINCT FROM 'salon.mesa' OR NEW.estado <> 'ABIERTA' THEN
     RETURN NEW;
   END IF;
+  -- Un ancla sin id la rechaza la CHECK `cuenta_ancla_completa_ck` (este disparador corre antes que las CHECK): no se le adelanta con otro error.
+  IF NEW.ancla_id IS NULL THEN
+    RETURN NEW;
+  END IF;
   -- Un UPDATE que no cambia el ancla (por ejemplo, el que mueve el total) no vuelve a validarla.
   IF TG_OP = 'UPDATE' AND NEW.ancla_tipo IS NOT DISTINCT FROM OLD.ancla_tipo AND NEW.ancla_id IS NOT DISTINCT FROM OLD.ancla_id THEN
     RETURN NEW;

@@ -99,6 +99,10 @@ describe.skipIf(base === null)("salón: la base cuida el ancla de la cuenta de u
     expect(await abrirCuenta(e, e.sucursal, "salon.mesa", inactiva)).toBe(
       "23514:cuenta_ancla_mesa_inactiva",
     );
+    // Un ancla de mesa sin id la rechaza la CHECK de siempre (el disparador corre antes y no le adelanta otro error).
+    expect(await abrirCuenta(e, e.sucursal, "salon.mesa", null)).toBe(
+      "23514:cuenta_ancla_completa_ck",
+    );
     expect(await abrirCuenta(e, e.sucursal, "salon.mesa", valida)).toBeNull();
     // Ya hay una abierta en esa mesa: la única de siempre sigue decidiendo.
     expect(await abrirCuenta(e, e.sucursal, "salon.mesa", valida)).toMatch(
