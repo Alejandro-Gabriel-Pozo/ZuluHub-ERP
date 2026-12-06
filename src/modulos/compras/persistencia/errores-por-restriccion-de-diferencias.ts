@@ -33,6 +33,8 @@ export const ERRORES_DE_DIFERENCIAS_POR_RESTRICCION: Readonly<Record<string, str
   vinculo_devolucion_fkey: "NO_TRADUCIDA",
   vinculo_diferencia_fkey: "NO_TRADUCIDA",
   vinculo_diferencia_no_espera: "DIFERENCIA_NO_ESPERA_DOCUMENTO",
+  vinculo_diferencia_sin_importe: "DIFERENCIA_SIN_IMPORTE",
+  diferencia_sin_importe: "DIFERENCIA_SIN_IMPORTE",
   vinculo_documento_clase: "DOCUMENTO_DE_OTRA_CLASE",
   vinculo_documento_no_vigente: "DOCUMENTO_NO_VIGENTE",
   vinculo_documento_sin_saldo: "DOCUMENTO_SIN_SALDO",
