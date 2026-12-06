@@ -4,11 +4,19 @@ import { importeDesdeTexto } from "../primitivas/dinero/importe";
 import { ARS } from "../primitivas/dinero/moneda";
 import { err, ok } from "../primitivas/resultado/resultado";
 import {
+  ANONIMIZACION_DISPONIBLE,
+  FUENTES_EXIGIDAS_PARA_ANONIMIZAR,
+  FUENTES_REGISTRADAS,
   armarAnonimizacionDePartesEnTx,
   crearCopiasDePartes,
   crearImpedimentosDeAnonimizacion,
+  fuenteDeAsientosAbiertos,
+  fuenteDeCajaAbiertaConElCliente,
   fuenteDeCuentaDelCliente,
+  fuenteDeOrdenesDeCompra,
   fuenteDeSaldoDelLibro,
+  fuenteDeTicketsAbiertos,
+  fuentesExigidasQueFaltan,
   type PasoDeCopiaDeParte,
 } from "./anonimizacion-de-partes";
 
@@ -185,5 +193,133 @@ describe("la lista de fuentes de impedimentos y los pasos de copia", () => {
     expect(await anonimizacionDePartes.copias.anonimizarCopiasEnTx(EMPRESA, PARTE, AHORA)).toEqual(
       ok(null),
     );
+  });
+});
+
+describe("las fuentes de operaciones pendientes (DEC-CLI-001, 06/12/2026)", () => {
+  const PENDIENTES = "OPERACIONES_PENDIENTES";
+  const respuesta = (hay: boolean, vistas: string[] = []) => ({
+    hayOrdenEnEstado: (empresa: string, parte: string, estado: string) => {
+      vistas.push(`${empresa}|${parte}|${estado}`);
+      return Promise.resolve(hay);
+    },
+  });
+
+  it("órdenes de compra: pregunta por esta empresa, esta parte y el estado pedido; con una orden impide con UN motivo y sin ella no", async () => {
+    const vistas: string[] = [];
+    expect(
+      await fuenteDeOrdenesDeCompra(respuesta(true, vistas), "PEDIDA")(EMPRESA, PARTE),
+    ).toEqual([{ modulo: "compras", motivo: PENDIENTES }]);
+    expect(
+      await fuenteDeOrdenesDeCompra(respuesta(false, vistas), "BORRADOR")(EMPRESA, PARTE),
+    ).toEqual([]);
+    expect(vistas).toEqual([`${EMPRESA}|${PARTE}|PEDIDA`, `${EMPRESA}|${PARTE}|BORRADOR`]);
+  });
+
+  it("asientos abiertos del libro: pasa los orígenes tal cual y devuelve el módulo que se le dijo", async () => {
+    const vistas: string[] = [];
+    const libro = (hay: boolean) => ({
+      hayAsientoAbierto: (empresa: string, parte: string, origenes: readonly string[]) => {
+        vistas.push(`${empresa}|${parte}|${origenes.join(",")}`);
+        return Promise.resolve(hay);
+      },
+    });
+    expect(
+      await fuenteDeAsientosAbiertos("cuenta_corriente", libro(true), ["ventas.ticket"])(
+        EMPRESA,
+        PARTE,
+      ),
+    ).toEqual([{ modulo: "cuenta_corriente", motivo: PENDIENTES }]);
+    expect(
+      await fuenteDeAsientosAbiertos("compras", libro(false), ["compras.factura"])(EMPRESA, PARTE),
+    ).toEqual([]);
+    expect(vistas).toEqual([
+      `${EMPRESA}|${PARTE}|ventas.ticket`,
+      `${EMPRESA}|${PARTE}|compras.factura`,
+    ]);
+  });
+
+  it("tickets abiertos y caja abierta con el cliente: la caja se pregunta con lo que Ventas dice y solo impide si alguna sesión no se cerró", async () => {
+    const pendientes = (emitido: boolean) => ({
+      hayTicketEmitido: () => Promise.resolve(emitido),
+      cajaDeSusTickets: () => Promise.resolve({ sesiones: ["s1"], cobros: ["c1", "c2"] }),
+    });
+    expect(await fuenteDeTicketsAbiertos(pendientes(true))(EMPRESA, PARTE)).toEqual([
+      { modulo: "ventas", motivo: PENDIENTES },
+    ]);
+    expect(await fuenteDeTicketsAbiertos(pendientes(false))(EMPRESA, PARTE)).toEqual([]);
+    const vistas: string[] = [];
+    const caja = (hay: boolean) => ({
+      hayNoCerradaEntre: (
+        empresa: string,
+        sesiones: readonly string[],
+        movimientos: readonly string[],
+      ) => {
+        vistas.push(`${empresa}|${sesiones.join(",")}|${movimientos.join(",")}`);
+        return Promise.resolve(hay);
+      },
+    });
+    expect(
+      await fuenteDeCajaAbiertaConElCliente(pendientes(false), caja(true))(EMPRESA, PARTE),
+    ).toEqual([{ modulo: "caja", motivo: PENDIENTES }]);
+    expect(
+      await fuenteDeCajaAbiertaConElCliente(pendientes(false), caja(false))(EMPRESA, PARTE),
+    ).toEqual([]);
+    expect(vistas).toEqual(Array(2).fill(`${EMPRESA}|s1|c1,c2`));
+  });
+
+  it("falla CERRADO: si una fuente no puede leer, la excepción sale y la lista no sigue", async () => {
+    const rota = { hayOrdenEnEstado: () => Promise.reject(roto) };
+    await expect(fuenteDeOrdenesDeCompra(rota, "PEDIDA")(EMPRESA, PARTE)).rejects.toBe(roto);
+    await expect(
+      fuenteDeAsientosAbiertos("compras", { hayAsientoAbierto: () => Promise.reject(roto) }, ["x"])(
+        EMPRESA,
+        PARTE,
+      ),
+    ).rejects.toBe(roto);
+    await expect(
+      fuenteDeTicketsAbiertos({ hayTicketEmitido: () => Promise.reject(roto) })(EMPRESA, PARTE),
+    ).rejects.toBe(roto);
+    await expect(
+      fuenteDeCajaAbiertaConElCliente(
+        { cajaDeSusTickets: () => Promise.reject(roto) },
+        { hayNoCerradaEntre: () => Promise.resolve(false) },
+      )(EMPRESA, PARTE),
+    ).rejects.toBe(roto);
+  });
+});
+
+describe("el botón nunca va primero (condición del dueño, 06/12/2026)", () => {
+  it("la lista exigida son las once fuentes de la lista del dueño, sin repetir", () => {
+    expect([...FUENTES_EXIGIDAS_PARA_ANONIMIZAR].sort()).toEqual(
+      [
+        "ANTICIPOS_SIN_APLICAR",
+        "CAJA_ABIERTA_CON_EL_CLIENTE",
+        "CUENTAS_A_COBRAR_DE_CLIENTES",
+        "CUENTA_CORRIENTE_DEL_CLIENTE",
+        "DIFERENCIAS_DE_CONCILIACION",
+        "FACTURAS_Y_GASTOS_SIN_PAGAR",
+        "ORDENES_DE_COMPRA_EN_BORRADOR",
+        "ORDENES_DE_COMPRA_PEDIDAS",
+        "REINTEGROS_EN_CURSO",
+        "SALDO_DEL_LIBRO",
+        "TICKETS_ABIERTOS",
+      ].sort(),
+    );
+    expect(new Set(FUENTES_EXIGIDAS_PARA_ANONIMIZAR).size).toBe(
+      FUENTES_EXIGIDAS_PARA_ANONIMIZAR.length,
+    );
+  });
+
+  it("sin todas las fuentes registradas no hay botón; con todas, sí", () => {
+    expect(fuentesExigidasQueFaltan([])).toEqual([...FUENTES_EXIGIDAS_PARA_ANONIMIZAR]);
+    const sinUna = FUENTES_EXIGIDAS_PARA_ANONIMIZAR.filter((id) => id !== "TICKETS_ABIERTOS");
+    expect(fuentesExigidasQueFaltan(sinUna)).toEqual(["TICKETS_ABIERTOS"]);
+    expect(fuentesExigidasQueFaltan(FUENTES_EXIGIDAS_PARA_ANONIMIZAR)).toEqual([]);
+  });
+
+  it("lo registrado hoy: todas menos las diferencias de conciliación (esperan el estado ESPERANDO_DOCUMENTO de DIF-1a, #789) y por eso la pantalla todavía NO ofrece «Anonimizar»", () => {
+    expect(fuentesExigidasQueFaltan(FUENTES_REGISTRADAS)).toEqual(["DIFERENCIAS_DE_CONCILIACION"]);
+    expect(ANONIMIZACION_DISPONIBLE).toBe(false);
   });
 });

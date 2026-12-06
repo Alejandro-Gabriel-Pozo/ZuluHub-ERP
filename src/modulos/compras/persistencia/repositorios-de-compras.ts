@@ -82,6 +82,10 @@ import {
   crearRepositorioDeMarcasDeSalida,
   type RepositorioDeMarcasDeSalida,
 } from "./repositorio-de-marcas-de-salida";
+import {
+  crearLecturaDeOrdenesPorEstado,
+  type LecturaDeOrdenesPorEstado,
+} from "./lectura-de-ordenes-por-estado";
 import { crearRepositorioDeOrdenes, type RepositorioDeOrdenes } from "./repositorio-de-ordenes";
 import {
   crearRepositorioDeDiferencias,
@@ -118,6 +122,8 @@ export type RepositoriosDeCompras = Readonly<{
   correccionesDeCompra: RepositorioDeCorrecciones;
   correccionesDeLoRecibido: RepositorioDeCorreccionesDeLoRecibido;
   ordenesDeCompra: RepositorioDeOrdenes;
+  /** DEC-CLI-001: si el proveedor tiene órdenes pedidas o en borrador (impiden anonimizarlo). */
+  ordenesPorEstado: LecturaDeOrdenesPorEstado;
   diferenciasDeCompra: RepositorioDeDiferencias;
   toleranciasDeCompra: RepositorioDeTolerancias;
   devolucionesAProveedor: RepositorioDeDevoluciones;
@@ -153,6 +159,7 @@ export function crearRepositoriosDeCompras(db: {
     correccionesDeCompra: crearRepositorioDeCorrecciones(conexion),
     correccionesDeLoRecibido: crearRepositorioDeCorreccionesDeLoRecibido(conexion),
     ordenesDeCompra: crearRepositorioDeOrdenes(conexion),
+    ordenesPorEstado: crearLecturaDeOrdenesPorEstado(conexion),
     diferenciasDeCompra: crearRepositorioDeDiferencias(conexion),
     toleranciasDeCompra: crearRepositorioDeTolerancias(conexion),
     devolucionesAProveedor: crearRepositorioDeDevoluciones(conexion),

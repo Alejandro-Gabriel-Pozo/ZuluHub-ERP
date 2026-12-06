@@ -135,7 +135,7 @@ function fuenteDePendientes(
 
 /** (1) y (9): el proveedor tiene una orden de compra en ese estado. */
 export function fuenteDeOrdenesDeCompra(
-  ordenes: Pick<RepositoriosDeCompras["ordenesDeCompra"], "hayOrdenEnEstado">,
+  ordenes: Pick<RepositoriosDeCompras["ordenesPorEstado"], "hayOrdenEnEstado">,
   estado: "PEDIDA" | "BORRADOR",
 ): FuenteDeImpedimentos {
   return fuenteDePendientes("compras", (empresa, parteId) =>
@@ -160,10 +160,10 @@ export function fuenteDeAsientosAbiertos(
 
 /** (4): el cliente tiene un ticket EMITIDO (cerrado, todavía sin cobrar ni anular) a su nombre. */
 export function fuenteDeTicketsAbiertos(
-  tickets: Pick<RepositoriosDeVentas["tickets"], "hayTicketEmitidoDelCliente">,
+  tickets: Pick<RepositoriosDeVentas["pendientesDelCliente"], "hayTicketEmitido">,
 ): FuenteDeImpedimentos {
   return fuenteDePendientes("ventas", (empresa, parteId) =>
-    tickets.hayTicketEmitidoDelCliente(empresa, parteId),
+    tickets.hayTicketEmitido(empresa, parteId),
   );
 }
 
@@ -173,14 +173,11 @@ export function fuenteDeTicketsAbiertos(
  * cayó lo del cliente y Caja dice si alguna de esas sesiones sigue sin cerrar: ninguno conoce al otro.
  */
 export function fuenteDeCajaAbiertaConElCliente(
-  tickets: Pick<RepositoriosDeVentas["tickets"], "cajaDeLosTicketsDelCliente">,
+  tickets: Pick<RepositoriosDeVentas["pendientesDelCliente"], "cajaDeSusTickets">,
   sesiones: Pick<RepositorioDeSesiones, "hayNoCerradaEntre">,
 ): FuenteDeImpedimentos {
   return fuenteDePendientes("caja", async (empresa, parteId) => {
-    const { sesiones: deLosTickets, cobros } = await tickets.cajaDeLosTicketsDelCliente(
-      empresa,
-      parteId,
-    );
+    const { sesiones: deLosTickets, cobros } = await tickets.cajaDeSusTickets(empresa, parteId);
     return sesiones.hayNoCerradaEntre(empresa, deLosTickets, cobros);
   });
 }
@@ -213,7 +210,7 @@ const REGISTRO_DE_FUENTES: readonly Readonly<{
   },
   {
     id: "ORDENES_DE_COMPRA_PEDIDAS",
-    armar: (m) => fuenteDeOrdenesDeCompra(m.compras.ordenesDeCompra, "PEDIDA"),
+    armar: (m) => fuenteDeOrdenesDeCompra(m.compras.ordenesPorEstado, "PEDIDA"),
   },
   {
     id: "ANTICIPOS_SIN_APLICAR",
@@ -224,10 +221,10 @@ const REGISTRO_DE_FUENTES: readonly Readonly<{
     armar: (m) =>
       fuenteDeAsientosAbiertos("cuenta_corriente", m.saldos, [ORIGEN_DEL_CARGO_DE_VENTA]),
   },
-  { id: "TICKETS_ABIERTOS", armar: (m) => fuenteDeTicketsAbiertos(m.ventas.tickets) },
+  { id: "TICKETS_ABIERTOS", armar: (m) => fuenteDeTicketsAbiertos(m.ventas.pendientesDelCliente) },
   {
     id: "CAJA_ABIERTA_CON_EL_CLIENTE",
-    armar: (m) => fuenteDeCajaAbiertaConElCliente(m.ventas.tickets, m.sesiones),
+    armar: (m) => fuenteDeCajaAbiertaConElCliente(m.ventas.pendientesDelCliente, m.sesiones),
   },
   {
     id: "FACTURAS_Y_GASTOS_SIN_PAGAR",
@@ -239,7 +236,7 @@ const REGISTRO_DE_FUENTES: readonly Readonly<{
   },
   {
     id: "ORDENES_DE_COMPRA_EN_BORRADOR",
-    armar: (m) => fuenteDeOrdenesDeCompra(m.compras.ordenesDeCompra, "BORRADOR"),
+    armar: (m) => fuenteDeOrdenesDeCompra(m.compras.ordenesPorEstado, "BORRADOR"),
   },
 ];
 
