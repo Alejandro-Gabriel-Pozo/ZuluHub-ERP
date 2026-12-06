@@ -33,7 +33,7 @@ const CON_SALDO = [
     conciliacion: {
       pregunta: PREGUNTA,
       unidad: "g",
-      saldoTeorico: "Según los registros, deberían quedar 25 Gramo.",
+      saldoTeorico: "Según los registros, deberían quedar 25 g.",
     },
   },
 ];
@@ -191,7 +191,7 @@ describe("FormularioDeNuevaOrden", () => {
       await userEvent.selectOptions(page.getByLabelText("Producto"), "p3");
       await expect.element(page.getByLabelText(PREGUNTA)).toBeVisible();
       await expect
-        .element(page.getByText("Según los registros, deberían quedar 25 Gramo."))
+        .element(page.getByText("Según los registros, deberían quedar 25 g."))
         .toBeVisible();
       await userEvent.fill(page.getByLabelText("Cantidad a producir"), "2000");
       await expect.element(page.getByRole("button", { name: "Abrir orden" })).toBeDisabled();

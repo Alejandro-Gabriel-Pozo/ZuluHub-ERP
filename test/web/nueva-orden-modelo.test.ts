@@ -53,9 +53,18 @@ describe("la pregunta de conciliar al reponer", () => {
     expect(escabeche?.conciliacion).toEqual({
       pregunta: "¿Cuánto queda de Escabeche?",
       unidad: "g",
-      saldoTeorico: "Según los registros, deberían quedar 25 Gramo.",
+      saldoTeorico: "Según los registros, deberían quedar 25 g.",
     });
-    expect(pan?.conciliacion).toMatchObject({ pregunta: "¿Cuánto queda de Pan?", unidad: "u" });
+    expect(pan?.conciliacion).toMatchObject({
+      pregunta: "¿Cuánto queda de Pan?",
+      saldoTeorico: "Según los registros, deberían quedar 12,5 u.",
+      unidad: "u",
+    });
+    // Sin poder leer el símbolo, solo el número.
+    const [sinSimbolo] = opcionesDeProducto([
+      { id: "p3", nombre: "Salsa", unidadId: "GRAMO", unidadSimbolo: null, saldoTeorico: "3.0000" },
+    ]);
+    expect(sinSimbolo?.conciliacion?.saldoTeorico).toBe("Según los registros, deberían quedar 3.");
   });
 
   it("sin saldo teórico no se pregunta", () => {

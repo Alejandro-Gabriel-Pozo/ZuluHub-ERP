@@ -1,6 +1,7 @@
 import type { DiccionarioResuelto } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
-import { cantidadConUnidad, textoDeLaUnidad } from "./modelo-de-ordenes";
+import { textoDeLaUnidad } from "./modelo-de-ordenes";
+import { formatearCantidad } from "../../patrones/formato-fiscal";
 
 /**
  * El modelo de vista de «Nueva orden» (maqueta `produccion.html`, 09/11/2026): de lo que ofrece la composición a lo que dibuja el formulario. Puro: sin React ni servidor. Los textos salen del catálogo
@@ -48,7 +49,11 @@ export function opcionesDeProducto(
             pregunta: texto(d, "produccion.conciliar.pregunta", { producto: p.nombre }),
             unidad: p.unidadSimbolo ?? "",
             saldoTeorico: texto(d, "produccion.conciliar.saldo_teorico", {
-              cantidad: cantidadConUnidad(p.saldoTeorico, p.unidadId, d),
+              // Con el símbolo de la unidad («25 g»); si no se pudo leer, solo el número, como en el campo.
+              cantidad:
+                p.unidadSimbolo === null
+                  ? formatearCantidad(p.saldoTeorico)
+                  : `${formatearCantidad(p.saldoTeorico)} ${p.unidadSimbolo}`,
             }),
           },
   }));
