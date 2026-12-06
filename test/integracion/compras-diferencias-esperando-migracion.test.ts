@@ -5,11 +5,13 @@ import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { RONDAS, nuevoId, valorDe } from "./clientes-apoyo";
 import { claveDeCompra, comprobanteDeBase, huellaAlAzar } from "./compras-apoyo";
 import {
-  montarCompras,
-  type EscenarioDeCompras,
-  type MontajeDeCompras,
-} from "./compras-casos-apoyo";
-import { cuitUnico } from "./entorno";
+  armar as armarEmpresa,
+  conDiferencias,
+  esperar,
+  notaDeCredito,
+  type Escenario as EscenarioDeDiferencias,
+} from "./compras-diferencias-apoyo";
+import { montarCompras, type MontajeDeCompras } from "./compras-casos-apoyo";
 import { acepta, check, conAppDe, denegado, intentoDelDueno, sinConfirmar } from "./fiscal-apoyo";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
 import { numeroUnico } from "./unicos";
@@ -29,110 +31,10 @@ const REVERSION = join(
   "0146_revertir_compras_diferencias_esperando_documento.sql",
 );
 
-type Escenario = Awaited<ReturnType<typeof armar>>;
+type Escenario = EscenarioDeDiferencias;
 let c: MontajeDeCompras;
 
-/** Una empresa en N4 con un proveedor, harina en gramos y una orden PEDIDA de 10000 g a $ 1,20 el gramo. */
-async function armar(m: MontajeDeCompras = c) {
-  const e: EscenarioDeCompras = await m.escenario();
-  valorDe(await m.casos.configurarCompras(e.gerente, { nivel: "TRES_VIAS", versionEsperada: 1 }));
-  const harina = (await m.articulo(e, { unidadBase: "GRAMO", dimension: "MASA" })).producto;
-  const proveedor = await m.proveedor(e.operador, { condicionIva: "RESPONSABLE_INSCRIPTO" });
-  const deposito = await m.deposito(e);
-  valorDe(await m.casos.agregarPuntoDeVenta(e.gerente, { parteId: proveedor, numero: 5 }));
-  const ordenId = valorDe(
-    await m.casos.crearOrden(e.gerente, {
-      clave: nuevoId(),
-      proveedorId: proveedor,
-      sucursalId: e.sucursal,
-      lineas: [{ productoId: harina, cantidad: "10000", precio: "1.2" }],
-    }),
-  ).ordenId;
-  valorDe(await m.casos.pedirOrden(e.gerente, { ordenId }));
-  return { m, e, harina, proveedor, deposito, ordenId, cuit: cuitUnico() };
-}
-
-/** Recibe 9,6 kg contra la orden, factura 10 kg a $ 1,25 y concilia: dos diferencias ABIERTAS, de más: $ 500,00 (cantidad) y $ 480,00 (precio). */
-async function conDiferencias(x: Escenario) {
-  const { m, e } = x;
-  const r = valorDe(
-    await m.casos.registrarRecepcion(e.operador, {
-      clave: nuevoId(),
-      sucursalId: e.sucursal,
-      proveedorId: x.proveedor,
-      renglones: [
-        {
-          productoId: x.harina,
-          unidadDeCompraId: "KILOGRAMO",
-          cantidad: "9.6",
-          precioPor: "UNIDAD",
-          unidadDePrecioId: "KILOGRAMO",
-          precio: "1000",
-        },
-      ],
-      contraOrden: [{ linea: 1, ordenId: x.ordenId, lineaDeOrden: 1 }],
-    }),
-  );
-  valorDe(
-    await m.casos.confirmarRecepcion(e.gerente, {
-      recepcionId: r.recepcionId,
-      depositoId: x.deposito,
-    }),
-  );
-  const factura = valorDe(
-    await m.casos.registrarFactura(e.operador, {
-      clave: nuevoId(),
-      proveedorId: x.proveedor,
-      factura: {
-        tipo: "FACTURA_A",
-        puntoDeVenta: 5,
-        numero: numeroUnico(),
-        fecha: "2026-10-10",
-        lineas: [
-          { productoId: x.harina, cantidadFacturada: "10000", precioNeto: "1.25", alicuota: "21" },
-        ],
-        totalSegunFactura: "15125.00",
-        cuitDelProveedor: x.cuit,
-      },
-    }),
-  ).comprobanteId;
-  const conciliacionId = valorDe(
-    await m.casos.conciliarFactura(e.gerente, {
-      clave: nuevoId(),
-      comprobanteId: factura,
-      asignaciones: [
-        { lineaDeFactura: 1, recepcionId: r.recepcionId, lineaDeRecepcion: 1, cantidad: "9600" },
-      ],
-    }),
-  ).conciliacionId;
-  const filas = await m.filas<{ id: string; tipo: string }>(
-    "select id, tipo from diferencia_de_compra where empresa_id = $1 order by tipo",
-    [e.empresa],
-  );
-  return {
-    ...x,
-    factura,
-    conciliacionId,
-    cantidad: filas[0]?.id as string,
-    precio: filas[1]?.id as string,
-  };
-}
-
-const esperar = async (x: Escenario, diferenciaId: string, resolucion = "NOTA_DE_CREDITO") =>
-  valorDe(
-    await x.m.casos.resolverDiferencia(x.e.gerente, {
-      diferenciaId,
-      resolucion,
-      motivo: "Se pide el documento",
-    }),
-  );
-const notaDeCredito = (x: Escenario, neto = 1000) =>
-  comprobanteDeBase(
-    x.m.dueno,
-    { empresa: x.e.empresa, persona: x.e.personaDelGerente },
-    x.proveedor,
-    { tipo: "NOTA_CREDITO_A", neto },
-  );
+const armar = (m: MontajeDeCompras = c) => armarEmpresa(m);
 
 /** Un vínculo por SQL con el rol del dueño (la regla vive en la base: el caso de uso llega en el tramo siguiente). */
 const vincularSql = (
