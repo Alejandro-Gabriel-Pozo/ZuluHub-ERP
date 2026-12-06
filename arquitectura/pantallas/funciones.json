@@ -1119,6 +1119,12 @@
       "tramo": "PR-COM-DIF DIF-2: pantallas de las diferencias de la conciliación y de las tolerancias.",
       "vence": "2027-03-01"
     },
+    "compras.listarDocumentosVinculables": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "DIF-2a (servidor): el selector de «Vincular» de una diferencia que espera un documento; la pantalla que lo usa es el tramo siguiente de PR-COM-DIF.",
+      "tramo": "PR-COM-DIF DIF-2b: pantallas de las diferencias de la conciliación y de las tolerancias.",
+      "vence": "2027-03-01"
+    },
     "compras.cambiarLoPedidoDeUnaDiferencia": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "DIF-1b (servidor): cambiar lo que se pidió de una diferencia que espera un documento; la pantalla es el tramo DIF-2 de PR-COM-DIF.",

@@ -63,7 +63,7 @@ const huellaDelVinculo = (diferenciaId: string, referencia: ReferenciaDeDocument
   );
 
 /** La diferencia tiene que estar en el alcance de quien pide (el de la FACTURA de origen, como el resto de Compras): fuera de él no existe. Falla cerrado. */
-async function enElAlcance(
+export async function enElAlcance(
   tx: TxDeCompras,
   contexto: ContextoOperativo,
   comprobanteDeOrigen: string,

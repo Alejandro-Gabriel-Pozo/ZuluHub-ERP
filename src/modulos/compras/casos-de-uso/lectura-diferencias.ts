@@ -4,10 +4,11 @@ import { topeDeLaDiferencia } from "../dominio/cobertura-de-diferencias";
 import { textoDeImporte } from "../dominio/decimal";
 import { SIN_TOLERANCIAS, type Tolerancias } from "../dominio/diferencias";
 import { esUuid } from "../dominio/identificadores";
-import type {
-  DiferenciaGuardada,
-  EstadoDeDiferencia,
-  FiltroDeListaDeDiferencias,
+import {
+  claveDeDatosParaMostrar,
+  type DiferenciaGuardada,
+  type EstadoDeDiferencia,
+  type FiltroDeListaDeDiferencias,
 } from "../persistencia/repositorio-de-diferencias";
 import type { TxDeConsultasDeCompras } from "./contrato";
 import { TAMANO_DE_PAGINA } from "./lectura";
@@ -42,6 +43,13 @@ export type VinculoDeLista = Readonly<{
 export type DiferenciaDeLista = Omit<DiferenciaGuardada, "id" | "version"> &
   Readonly<{
     diferenciaId: string;
+    /** Para identificarla en pantalla (nunca un código): la razón social y el número de la factura de origen y la línea de la que salió. */
+    proveedorNombre: string | null;
+    tipoDeFactura: string | null;
+    puntoDeVentaDeFactura: number | null;
+    numeroDeFactura: number | null;
+    descripcionDeLaLinea: string | null;
+    unidadDeLaLinea: string | null;
     /** Lo que cubren los documentos vinculados vivos, en pesos. */
     cubierto: string;
     /** Lo que falta cubrir (solo mientras espera un documento; `null` en las demás), en pesos. */
@@ -107,10 +115,15 @@ export async function listarDiferenciasDentro(
   const ids = pagina.map((f) => f.id);
   const cubiertos = await tx.vinculosDeDiferencia.cubiertoPorDiferencia(contexto.empresaId, ids);
   const vinculos = await tx.vinculosDeDiferencia.deLasDiferencias(contexto.empresaId, ids);
+  const datos = await tx.diferenciasDeCompra.datosParaMostrar(
+    contexto.empresaId,
+    pagina.map((f) => ({ comprobanteId: f.comprobanteId, linea: f.lineaDeComprobante })),
+  );
   return ok({
     filas: pagina.map((f) => {
       const cubierto = cubiertos.get(f.id) ?? 0n;
       const falta = (topeDeLaDiferencia(f.importeDeDiferencia) ?? 0n) - cubierto;
+      const d = datos.get(claveDeDatosParaMostrar(f.comprobanteId, f.lineaDeComprobante));
       return {
         diferenciaId: f.id,
         conciliacionId: f.conciliacionId,
@@ -130,6 +143,12 @@ export async function listarDiferenciasDentro(
         motivo: f.motivo,
         pedidaPor: f.pedidaPor,
         baseDeComparacion: f.baseDeComparacion,
+        proveedorNombre: d?.proveedorNombre ?? null,
+        tipoDeFactura: d?.tipo ?? null,
+        puntoDeVentaDeFactura: d?.puntoDeVenta ?? null,
+        numeroDeFactura: d?.numero ?? null,
+        descripcionDeLaLinea: d?.descripcionDeLaLinea ?? null,
+        unidadDeLaLinea: d?.unidadDeLaLinea ?? null,
         cubierto: textoDeImporte(cubierto),
         falta: f.estado === "ESPERANDO_DOCUMENTO" ? textoDeImporte(falta > 0n ? falta : 0n) : null,
         vinculos: vinculos
