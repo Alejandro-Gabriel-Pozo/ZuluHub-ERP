@@ -6,6 +6,10 @@
 export const ERRORES_DE_SALON_POR_RESTRICCION: Readonly<Record<string, string>> = {
   mesa_numero_uk: "NUMERO_DE_MESA_EN_USO",
   mesa_celda_ocupada_uk: "MESA_SUPERPUESTA_AL_GUARDAR",
+  // 0148: la base cuida el ancla de la cuenta de una mesa (los casos de uso lo validan antes; esto es la red de seguridad de la carrera con desactivar la mesa).
+  cuenta_ancla_mesa_inexistente: "MESA_NO_ENCONTRADA",
+  cuenta_ancla_mesa_inactiva: "MESA_INACTIVA",
+  mesa_con_cuenta_abierta: "MESA_CON_CUENTA",
   // Unir y dividir (T8, T9): la única de la base decide la carrera entre dos que usan la misma cuenta; lo demás los casos de uso lo validan antes.
   division_de_cuenta_dividida_por_fkey: "NO_TRADUCIDA",
   division_de_cuenta_empresa_id_fkey: "NO_TRADUCIDA",
