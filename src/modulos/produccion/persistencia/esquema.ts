@@ -56,4 +56,22 @@ export type ProduccionDb = {
     cantidad_esperada: string;
     cantidad_real: string | null;
   };
+  conciliacion_de_tanda: {
+    id: string;
+    empresa_id: string;
+    orden_id: string;
+    producto_id: string;
+    articulo_id: string;
+    composicion_id: string;
+    deposito_id: string;
+    unidad_id: string;
+    saldo_teorico: string;
+    respuesta: string;
+    cantidad_contada: string | null;
+    diferencia: string | null;
+    estado: string;
+    movimiento_id: string | null;
+    registrada_por: string;
+    registrada_en: Date;
+  };
 };

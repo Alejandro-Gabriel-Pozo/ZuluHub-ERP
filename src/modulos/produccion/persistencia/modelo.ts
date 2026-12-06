@@ -45,3 +45,24 @@ export type RenglonDeOrdenGuardado = Readonly<{
   cantidadEsperada: string;
   cantidadReal: string | null;
 }>;
+
+/** La conciliación de una tanda tal como la guarda la base (PRO-1): una por orden, solo inserción. Decimales como texto exacto. */
+export type ConciliacionGuardada = Readonly<{
+  id: string;
+  ordenId: string;
+  productoId: string;
+  articuloId: string;
+  composicionId: string;
+  depositoId: string;
+  unidadId: string;
+  /** La FOTO del saldo teórico leído bajo la cerradura del saldo. */
+  saldoTeorico: string;
+  respuesta: "CONTADO" | "NO_SE";
+  cantidadContada: string | null;
+  /** Teórico − contado (positivo: falta mercadería); `null` con «No sé», nunca 0. */
+  diferencia: string | null;
+  estado: "CONCILIADA" | "PENDIENTE";
+  movimientoId: string | null;
+  registradaPor: string;
+  registradaEn: Date;
+}>;

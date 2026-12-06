@@ -69,13 +69,13 @@ export const TEXTOS_DE_CATALOGO = {
     usos: [{ como: "DATO", dato: "control-de-stock-de-producto" }],
     fuente: { decision: "DEC-0797" },
   },
-  // Diálogo que confirma el cambio de la casilla (pedido del dueño del 20/11/2026; inventario aceptado por el orquestador, fila 173). Título, «Confirmar» y «Cancelar» reusan textos ya aprobados.
+  // Diálogo que confirma el cambio de la casilla (pedido del dueño del 20/11/2026, DEC-0813; inventario aceptado por el orquestador, fila 173). Título, «Confirmar» y «Cancelar» reusan textos ya aprobados. El texto de «activar» lo corrigió el dueño el 05/12/2026 (DEC-STK-011): avisa, no promete que no quede en negativo.
   "catalogo.control_de_stock.activar": {
     largoMaximo: 160,
     porDefecto:
-      "Cada venta descuenta stock y se controla que no quede en negativo. Si se vende sin receta vigente, aparece «falta receta».",
+      "Cada venta descuenta stock y avisa si va a quedar en negativo. Si se vende sin receta vigente, aparece “falta receta”.",
     usos: [{ como: "DATO", dato: "control-de-stock-de-producto" }],
-    fuente: { decision: "DEC-0813" },
+    fuente: { decision: "DEC-STK-011" },
   },
   "catalogo.control_de_stock.apagar": {
     porDefecto: "Las ventas no descuentan nada y no hay conteo ni alertas de faltante.",

@@ -30,8 +30,6 @@ export type DevolucionParaEscribir = Readonly<{
 
 export type DevolucionEscrita = Readonly<{
   actos: readonly Readonly<{ movimientoDeDineroId: string; movimientoId: string }>[];
-  /** El efectivo esperado no alcanzaba para alguna línea en efectivo: entra igual y queda la constancia (no bloquea). */
-  efectivoNoAlcanza: boolean;
 }>;
 
 /**
@@ -48,7 +46,6 @@ export async function escribirDevolucionEnTx(
 ): Promise<Resultado<DevolucionEscrita, ErrorAlEgresar>> {
   const { empresaId } = contexto;
   const actos: { movimientoDeDineroId: string; movimientoId: string }[] = [];
-  let efectivoNoAlcanza = false;
   let orden = 1;
   for (const linea of d.lineas) {
     const claveDeLaLinea = claveDeLinea(d.claveDelPedido, orden);
@@ -69,7 +66,6 @@ export async function escribirDevolucionEnTx(
     if (egreso.valor.yaExistia) {
       throw new Error("invariante rota: un egreso de devolución sin su acto");
     }
-    if (egreso.valor.superaElEfectivo) efectivoNoAlcanza = true;
     const movimientoDeDineroId = await tx.movimientosDeDinero.insertar({
       empresa: empresaId,
       sucursalId: sucursalId(d.sucursalDeLaCaja),
@@ -114,5 +110,5 @@ export async function escribirDevolucionEnTx(
       })),
     },
   });
-  return ok({ actos, efectivoNoAlcanza });
+  return ok({ actos });
 }

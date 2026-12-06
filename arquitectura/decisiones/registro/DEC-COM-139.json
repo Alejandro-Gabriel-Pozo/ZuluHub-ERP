@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-139",
+  "fecha": "2026-12-05",
+  "quien": "padre",
+  "tipo": "DATOS",
+  "estado": "CONFIRMADA",
+  "decision": "Migración 0137, solo agrega: condicion_de_iva_a_la_fecha y motivo_de_condicion_distinta en comprobante_de_proveedor. La lista de migraciones se lleva al dueño antes de aplicar.",
+  "que_cambia": "Dos columnas nulas sin default; lo cargado antes queda en nulo. Revertir con la reversión de la 0137, que frena si hay datos guardados.",
+  "donde": "Diseño y numeración confirmados por el orquestador el 05/12/2026 (PR-COM-03b §4); migraciones/0137_condicion_de_iva_del_comprobante.sql"
+}

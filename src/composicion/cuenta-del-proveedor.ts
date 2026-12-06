@@ -18,6 +18,10 @@ import {
   DECLARACIONES_DE_LECTURAS_DE_CUENTAS_DE_PROVEEDORES,
   crearLecturasDeCuentasDeProveedores,
 } from "./lecturas-de-cuentas-de-proveedores";
+import {
+  DECLARACIONES_DE_LECTURA_DE_CREDITOS_REINTEGRABLES,
+  crearLecturaDeCreditosReintegrables,
+} from "./lectura-de-creditos-reintegrables";
 import type { TxDeLecturasDeCuentas } from "./tipos-de-lecturas-de-cuentas";
 
 /**
@@ -48,6 +52,7 @@ export type DependenciasDeCuentaDelProveedor = Readonly<{
 export const DECLARACIONES_DE_CUENTA_DEL_PROVEEDOR = {
   cuentaDelProveedor: { accion: "comprobantes_de_proveedor.ver" },
   ...DECLARACIONES_DE_LECTURAS_DE_CUENTAS_DE_PROVEEDORES,
+  ...DECLARACIONES_DE_LECTURA_DE_CREDITOS_REINTEGRABLES,
 } as const satisfies Record<string, DeclaracionDeCaso>;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -56,6 +61,7 @@ const directorio = crearDirectorioDePartes();
 export function crearCuentaDelProveedor(d: DependenciasDeCuentaDelProveedor) {
   return {
     ...crearLecturasDeCuentasDeProveedores(d),
+    ...crearLecturaDeCreditosReintegrables(d),
     cuentaDelProveedor(
       contexto: ContextoOperativo,
       entrada: Readonly<{ proveedorId: string }>,

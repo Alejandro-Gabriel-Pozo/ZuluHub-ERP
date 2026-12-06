@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-167",
+  "fecha": "2026-12-05",
+  "quien": "dueño",
+  "tipo": "DATOS",
+  "estado": "CONFIRMADA",
+  "decision": "Se guarda en la factura la sucursal desde la que se cargó (columna nullable, llenada en el servidor). Las ya cargadas quedan sin dato y solo las anula quien tiene todas; sin relleno hacia atrás.",
+  "que_cambia": "Migración 0147: comprobante_de_proveedor.sucursal_de_carga_id (nullable, misma empresa, inmutable tras el alta, con reversión).",
+  "donde": "migraciones/0147_comprobante_con_sucursal_de_carga.sql; brief AUD-AISL-1 (Diseño, 05/12/2026); decisiones-del-dueno-2026-12.md; confirmada por el dueño el 05/12/2026, vía el orquestador"
+}

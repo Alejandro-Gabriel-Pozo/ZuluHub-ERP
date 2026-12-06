@@ -2,6 +2,7 @@ import type { EmpresaId, PersonaId } from "../../../primitivas/identificadores/m
 import { claseDeComprobante, type NivelDeCompra } from "../dominio/niveles";
 import { claveDeLaConciliacionDeAtajo } from "../dominio/registrar-compra";
 import type { FacturaPedida } from "../dominio/factura";
+import { columnasDeLosControles } from "./tope-de-la-diferencia";
 import type { TxDeCompras } from "./contrato";
 import type { FacturaPreparada, LineaCalculada } from "./registrar-compra-tipos";
 
@@ -27,6 +28,8 @@ export async function guardarFactura(
     claveDeLaConciliacion?: string;
     /** NOTAS-2: la factura anulada que la nueva reemplaza (solo una factura que llega sola, N3 y N4). */
     reemplazaAId?: string | null;
+    /** La sucursal desde la que se carga (solo la factura que llega sola; 0147): la decide el servidor, nunca el pedido. */
+    sucursalDeCargaId?: string | null;
   }>,
 ): Promise<string> {
   const { empresaId, factura, preparada } = datos;
@@ -35,6 +38,7 @@ export async function guardarFactura(
     proveedorId: datos.proveedorId,
     clase: claseDeComprobante(factura.tipo),
     reemplazaAId: datos.reemplazaAId ?? null,
+    sucursalDeCargaId: datos.sucursalDeCargaId ?? null,
     tipo: factura.tipo,
     puntoDeVenta: factura.puntoDeVenta,
     numero: factura.numero,
@@ -54,6 +58,7 @@ export async function guardarFactura(
     nivel: datos.nivel,
     // Sin período informado va nulo (= el mes de la fecha del comprobante).
     periodo: factura.periodo ?? null,
+    ...columnasDeLosControles(preparada),
     esAtajo: datos.recepcionId !== null,
     clave: datos.clave,
     huella: datos.huella,

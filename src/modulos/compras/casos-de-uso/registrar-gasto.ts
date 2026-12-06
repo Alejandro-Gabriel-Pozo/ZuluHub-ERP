@@ -18,7 +18,8 @@ import { autorizar, traducir } from "./comun";
 import type { DependenciasDeCompras, TxDeCompras } from "./contrato";
 import type { ErrorDeCompras } from "./errores";
 import { guardarGasto } from "./guardar-gasto";
-import { exigirFacturaNueva, leerCondicionDeIva, prepararFactura } from "./registrar-compra-apoyo";
+import { auditoriaDeLosControles } from "./tope-de-la-diferencia";
+import { exigirFacturaNueva, prepararFactura } from "./registrar-compra-apoyo";
 import type { AvisoDeCompra } from "./registrar-compra-tipos";
 
 type R<S> = Resultado<S, ErrorDeCompras>;
@@ -152,8 +153,6 @@ export async function registrarGastoEnTx(
     if (!sucursal.activa) return err("SUCURSAL_INACTIVA");
   }
 
-  const condicion = await leerCondicionDeIva(tx, contexto, dependencias, factura);
-  if (!condicion.ok) return condicion;
   const preparada = await prepararFactura(
     tx,
     contexto,
@@ -161,7 +160,7 @@ export async function registrarGastoEnTx(
     proveedor.valor,
     factura,
     null,
-    condicion.valor,
+    gasto.periodo,
   );
   if (!preparada.ok) return preparada;
   const reparto = repartoDelCargoDelGasto(preparada.valor.calculado, gasto.imputaciones);
@@ -202,6 +201,7 @@ export async function registrarGastoEnTx(
         porcentaje: p.porcentaje,
       })),
       totalSegunFactura: preparada.valor.calculado.totalSegunFactura,
+      ...auditoriaDeLosControles(preparada.valor),
     },
   });
   // Al final: el libro toma el saldo del proveedor después del comprobante (ver `asentarElCargoDeLaFactura`).

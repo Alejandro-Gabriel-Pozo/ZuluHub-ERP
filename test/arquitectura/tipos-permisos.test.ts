@@ -249,6 +249,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "comprobantes_de_proveedor.anular_pago"
       | "comprobantes_de_proveedor.reemplazar"
       | "compras.configurar"
+      | "compras.configurar_tolerancias"
       | "compras.corregir"
       | "compras.exportar"
       | "rubros_de_gasto.administrar"

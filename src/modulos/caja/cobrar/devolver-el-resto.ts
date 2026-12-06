@@ -62,7 +62,7 @@ export async function devolverElRestoEnTx(
   if (!resto.ok) return resto;
   const { lineas, total } = resto.valor;
   if (lineas.length === 0) {
-    return ok({ devolucionId: null, total: importeAJson(total), lineas: [], avisos: [] });
+    return ok({ devolucionId: null, total: importeAJson(total), lineas: [] });
   }
   if (cajaId === null) return err("CAJA_OBLIGATORIA");
 
@@ -92,6 +92,5 @@ export async function devolverElRestoEnTx(
       cuentaDeCobroId: l.cuentaDeCobroId,
       importe: importeAJson(l.importe),
     })),
-    avisos: escrita.valor.efectivoNoAlcanza ? ["EFECTIVO_NO_ALCANZA"] : [],
   });
 }

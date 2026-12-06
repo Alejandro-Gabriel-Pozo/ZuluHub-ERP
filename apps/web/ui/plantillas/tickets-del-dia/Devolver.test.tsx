@@ -104,7 +104,6 @@ const HECHA: Respuesta<DevolucionHecha> = {
   dato: {
     devolucionId: DEVOLUCION,
     quedaPorDevolver: monto("7000.00"),
-    efectivoNoAlcanzaba: false,
     yaExistia: false,
   },
 };

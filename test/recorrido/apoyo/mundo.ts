@@ -54,6 +54,8 @@ export type MundoDelRecorrido = Readonly<{
     secure: true;
   }>;
   empresa: string;
+  /** El secreto con el que la app deriva los tokens de invitación (hexadecimal): para armar el enlace de una invitación sembrada. */
+  secretoDeInvitaciones: string;
   cerrar(): Promise<void>;
 }>;
 
@@ -210,6 +212,7 @@ export async function armarMundoDelRecorrido(
     mundo,
     cookies,
     empresa: e.empresa,
+    secretoDeInvitaciones: entorno["PEDERNAL_SECRETO_INVITACIONES"] as string,
     async cerrar() {
       await fachada.cerrar();
       await app.detener();

@@ -43,7 +43,7 @@ describe.skipIf(base === null)("producción: concurrencia y atomicidad (E6-T8)",
     return p;
   };
   const abrir = (p: P, quien = e.gerente) =>
-    c.produccion.abrirOrden(quien, {
+    c.ordenAbiertaDeLaVersionAnterior(quien, {
       id: nuevoId(),
       productoId: p.masa.producto,
       cantidad: "16",

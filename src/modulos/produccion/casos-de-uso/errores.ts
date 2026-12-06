@@ -16,4 +16,8 @@ export type ErrorDeProduccion =
   | "PRODUCTO_SIN_RECETA"
   | "PRODUCTO_NO_SE_PRODUCE"
   | "DEPOSITO_DE_DESTINO_NO_NORMAL"
-  | "PRODUCTO_YA_USADO";
+  | "PRODUCTO_YA_USADO"
+  /** La respuesta de la conciliación no es una cantidad (el 0 incluido) ni «No sé». */
+  | "CONCILIACION_INVALIDA"
+  /** Lo contado viene en una unidad de otra dimensión que la del producto. */
+  | "UNIDAD_DE_LA_CONCILIACION";

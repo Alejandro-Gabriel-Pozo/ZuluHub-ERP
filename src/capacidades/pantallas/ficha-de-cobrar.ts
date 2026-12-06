@@ -58,6 +58,13 @@ const DE_ANULAR_COBRADO: FuenteDeTexto = {
   donde:
     "arquitectura/decisiones/registro/DEC-VEN-100.json; Pedernal-docs 10-ux-ui, maqueta anular-ticket-cobrado.html",
 };
+/** El aviso de vender sin existencias (DEC-STK-011): el texto del aviso es el ya aprobado de stock; «Confirmar» y «Cancelar» reusan los de la venta a $ 0. */
+const DE_LA_EXISTENCIA_NEGATIVA: FuenteDeTexto = {
+  decidio:
+    "el dueño, 05/12/2026 (respuesta 4 al hallazgo C-03 de Usuario 0: «Avisar por defecto y corregir el texto»)",
+  donde:
+    "Pedernal-docs, informe-2 de Usuario 0 (hallazgo C-03); DEC-STK-011; el texto «Va a quedar en negativo. ¿Confirmás?» ya estaba aprobado en E5 (D125, stock.error.control_avisa)",
+};
 const USO = "apps/web/ui/plantillas/cobrar/";
 
 export const FICHA_DE_COBRAR = {
@@ -67,6 +74,8 @@ export const FICHA_DE_COBRAR = {
     "apps/web/servidor/cobrar.ts",
     "apps/web/ui/plantillas/venta/PantallaDeVentaRapida.cliente.tsx",
     "apps/web/ui/plantillas/cobrar/PantallaDeCobro.cliente.tsx",
+    "apps/web/ui/plantillas/cobrar/RechazoDelCobro.cliente.tsx",
+    "apps/web/ui/plantillas/cobrar/confirmaciones-de-la-venta.ts",
     "apps/web/ui/plantillas/cobrar/FilaDeCobro.cliente.tsx",
     "apps/web/ui/plantillas/cobrar/DatosDelMedio.cliente.tsx",
     "apps/web/ui/plantillas/cobrar/ResultadoDelCobro.cliente.tsx",
@@ -114,6 +123,18 @@ export const FICHA_DE_COBRAR = {
     {
       id: "volver-al-cobro",
       texto: "ventas.cobro.volver_al_cobro",
+      hace: "vuelve",
+      sinPermiso: "APAGADO",
+    },
+    {
+      id: "confirmar-el-negativo",
+      texto: "ventas.venta.validar",
+      hace: { envia: "tickets.cobrar" },
+      sinPermiso: "APAGADO",
+    },
+    {
+      id: "cancelar-el-negativo",
+      texto: "ventas.venta.cancelar",
       hace: "vuelve",
       sinPermiso: "APAGADO",
     },
@@ -174,6 +195,20 @@ export const FICHA_DE_COBRAR = {
     "ventas.cobro.volver_al_cobro": {
       usos: ["botón del resultado de un rechazo"],
       fuente: DE_LA_MAQUETA,
+    },
+    "stock.error.control_avisa": {
+      usos: [
+        "aviso de la vista de cobro cuando la venta deja existencias en negativo, con «Confirmar» y «Cancelar»",
+      ],
+      fuente: DE_LA_EXISTENCIA_NEGATIVA,
+    },
+    "ventas.venta.validar": {
+      usos: ["botón «Confirmar» del aviso de existencia negativa: reenvía el cobro confirmando"],
+      fuente: DE_LA_EXISTENCIA_NEGATIVA,
+    },
+    "ventas.venta.cancelar": {
+      usos: ["botón «Cancelar» del aviso de existencia negativa: vuelve al cobro sin cobrar"],
+      fuente: DE_LA_EXISTENCIA_NEGATIVA,
     },
     "ventas.cobro.abri_la_caja": { usos: ["aviso de la barra de la venta"], fuente: DE_LA_MAQUETA },
     "ventas.cobro.agregar_otro_medio": { usos: ["botón de la vista"], fuente: DE_LA_MAQUETA },

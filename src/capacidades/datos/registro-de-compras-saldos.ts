@@ -2,9 +2,9 @@ import { DE_LA_CUENTA } from "./del-pago-a-cuenta-de-compras";
 import type { DefinicionDeDato } from "./tipos-de-datos";
 
 /**
- * Los datos de «Ajustar saldo» de la cuenta del proveedor (Compras CP-5b) del registro de datos (ver `registro.ts`), en su propio archivo (una línea en el registro por módulo): la dirección («Debemos más» o «Debemos menos»), el
- * importe, el motivo, y la sucursal y el porcentaje de cada parte del reparto. Los largos y la forma de cada dato viven UNA vez en el dominio (`ajuste-de-saldo.ts`, `reparto-del-gasto.ts`, `registrar-compra.ts`): la pantalla manda lo
- * escrito y el servidor decide. Los consumidores son la hoja de ajustar y la de anular un ajuste (que reutiliza el motivo de anulación de la cuenta).
+ * Los datos de «Ajustar saldo» de la cuenta del proveedor (Compras CP-5b) y de «Recuperar saldo a favor» (CP-4a) del registro de datos (ver `registro.ts`), en su propio archivo (una línea en el registro por módulo): la dirección («Debemos más»
+ * o «Debemos menos»), el importe, el motivo, y la sucursal y el porcentaje de cada parte del reparto; y, del reintegro, el saldo elegido, el medio, el importe, la fecha y el motivo. Los largos y la forma de cada dato viven UNA vez en el dominio (`ajuste-de-saldo.ts`, `reparto-del-gasto.ts`, `registrar-compra.ts`): la pantalla manda lo
+ * escrito y el servidor decide. Los consumidores son la hoja de ajustar, la de recuperar un saldo y la de anular (que reutiliza el motivo de anulación de la cuenta).
  */
 
 const REQUIERE_COMPRAS = { modulo: "compras", estadoDeEmpresa: ["ACTIVE"] } as const;
@@ -13,6 +13,10 @@ const AJUSTAR = ["cuenta_de_proveedor.ajustar"] as const;
 const AJUSTE = "src/modulos/compras/dominio/ajuste-de-saldo.ts";
 const REPARTO = "src/modulos/compras/dominio/reparto-del-gasto.ts";
 const HOJA_DE_AJUSTAR = "apps/web/ui/plantillas/compras/cuenta/HojaDeAjustarSaldo.cliente.tsx";
+/** Recuperar un saldo a favor pide el permiso de pagar (gerente y administrador). */
+const RECUPERAR = ["comprobantes_de_proveedor.pagar"] as const;
+const REINTEGRO = "src/modulos/compras/dominio/reintegro-de-proveedor.ts";
+const HOJA_DE_RECUPERAR = "apps/web/ui/plantillas/compras/cuenta/HojaDeRecuperarSaldo.cliente.tsx";
 
 export const DATOS_DE_COMPRAS_SALDOS = {
   "direccion-del-ajuste-de-saldo": {
@@ -71,6 +75,77 @@ export const DATOS_DE_COMPRAS_SALDOS = {
     ],
     consumidores: [HOJA_DE_AJUSTAR],
     ponerPor: AJUSTAR,
+    requiere: REQUIERE_COMPRAS,
+  },
+  "credito-del-reintegro-de-proveedor": {
+    // Un saldo a favor de los que ofrece la lectura del servidor (anticipo, excedente de un pago o nota de crédito sin aplicar): viaja como `tipo:id:orden`; el servidor vuelve a comprobar que sea del proveedor y reintegrable.
+    ficha: REINTEGRO,
+    propositos: [
+      DE_LA_CUENTA(
+        "De qué saldo a favor del proveedor es lo que devolvió (anticipo, excedente de un pago o nota de crédito sin aplicar); el más antiguo viene elegido.",
+      ),
+    ],
+    consumidores: [HOJA_DE_RECUPERAR],
+    ponerPor: RECUPERAR,
+    requiere: REQUIERE_COMPRAS,
+  },
+  "medio-del-reintegro-de-proveedor": {
+    // La lista cerrada vive UNA vez, en el dominio de pagos (`MEDIOS_DE_PAGO`); el efectivo entra a una caja abierta (CP-4b) y el servidor lo exige con su caja.
+    ficha: "src/modulos/compras/dominio/pago.ts",
+    propositos: [
+      DE_LA_CUENTA(
+        "Con qué medio devolvió la plata el proveedor (lista cerrada; el efectivo, solo si hay una caja abierta adonde entre y con la caja elegida).",
+      ),
+    ],
+    consumidores: [HOJA_DE_RECUPERAR],
+    ponerPor: RECUPERAR,
+    requiere: REQUIERE_COMPRAS,
+  },
+  "caja-del-reintegro-de-proveedor": {
+    // Que la caja exista, esté abierta, sea de una sucursal dentro del alcance de quien registra y tenga la sesión abierta lo decide el servidor (el ingreso de Caja); la pantalla ofrece las abiertas que ya lee el pago a cuenta.
+    ficha: REINTEGRO,
+    propositos: [
+      DE_LA_CUENTA(
+        "Caja abierta a la que entra el efectivo que devolvió el proveedor (solo con el medio efectivo, y obligatoria).",
+      ),
+    ],
+    consumidores: [HOJA_DE_RECUPERAR],
+    ponerPor: RECUPERAR,
+    requiere: REQUIERE_COMPRAS,
+  },
+  "importe-del-reintegro-de-proveedor": {
+    ficha: REINTEGRO,
+    propositos: [
+      DE_LA_CUENTA(
+        "Cuánto devolvió el proveedor del saldo a favor: mayor que cero y hasta lo que ese saldo tiene abierto. Lo valida el servidor.",
+      ),
+    ],
+    consumidores: [HOJA_DE_RECUPERAR],
+    ponerPor: RECUPERAR,
+    requiere: REQUIERE_COMPRAS,
+  },
+  "fecha-del-reintegro-de-proveedor": {
+    // Que la fecha sea real y no futura (el «hoy» de Argentina) lo decide el servidor; la pantalla solo ofrece la de hoy y tope en hoy como ayuda.
+    ficha: "src/primitivas/tiempo/fecha-civil.ts",
+    propositos: [
+      DE_LA_CUENTA(
+        "Fecha en que el proveedor devolvió la plata (por defecto, hoy; no puede ser futura).",
+      ),
+    ],
+    consumidores: [HOJA_DE_RECUPERAR],
+    ponerPor: RECUPERAR,
+    requiere: REQUIERE_COMPRAS,
+  },
+  "motivo-del-reintegro-de-proveedor": {
+    // La regla del motivo (1 a 500 caracteres, de una línea, con una letra) vive UNA vez en el dominio: la misma `motivoDeAnulacionDesdeTexto` que toda anulación de compras.
+    ficha: "src/modulos/compras/dominio/registrar-compra.ts",
+    propositos: [
+      DE_LA_CUENTA(
+        "Por qué devolvió la plata el proveedor: obligatorio siempre; queda en el reintegro con quién y cuándo.",
+      ),
+    ],
+    consumidores: [HOJA_DE_RECUPERAR],
+    ponerPor: RECUPERAR,
     requiere: REQUIERE_COMPRAS,
   },
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;

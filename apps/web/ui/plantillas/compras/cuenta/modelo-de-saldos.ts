@@ -159,6 +159,8 @@ export type MovimientoDeLaCuenta = Readonly<{
   anulado: boolean;
   anula: Readonly<{ clase: string; importe: string; registradoEnArgentina: string }> | null;
   anulable: boolean;
+  /** `true` solo en un reintegro vigente: `origenId` es el reintegro que se anula. */
+  reintegroAnulable: boolean;
   origenTipo: string;
   origenId: string;
 }>;
@@ -180,6 +182,8 @@ function nombreDeLaClase(clase: string, importe: string, t: TextosDeSaldos): str
       return t.saldoAFavor;
     case "RETENCION_PRACTICADA":
       return t.retenciones;
+    case "REINTEGRO_DE_PROVEEDOR":
+      return t.reintegroDelProveedor;
     case "AJUSTE_DE_SALDO":
       return importe.startsWith("-") ? t.debemosMenos : t.debemosMas;
     default:
@@ -203,8 +207,10 @@ export type MovimientoArmado = Readonly<{
   registrado: string | null;
   importe: string;
   saldo: string;
-  /** Se puede ofrecer «Anular»: solo un ajuste vigente. */
+  /** Se puede ofrecer «Anular» un ajuste: solo un ajuste vigente. */
   anulable: boolean;
+  /** El reintegro vigente que se puede ofrecer «Anular» (su id); `null` si el movimiento no es uno. */
+  reintegroId: string | null;
 }>;
 
 /**
@@ -240,6 +246,8 @@ export function armarLosMovimientos(
       importe: formatearImporte(m.importe),
       saldo: formatearImporte(m.saldoAcumulado),
       anulable: m.anulable && m.naturaleza === "ORIGINAL" && !m.anulado,
+      reintegroId:
+        m.reintegroAnulable && m.naturaleza === "ORIGINAL" && !m.anulado ? m.origenId : null,
     };
   });
 }

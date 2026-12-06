@@ -130,6 +130,7 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
         "error.no_disponible",
         "error.invitacion_no_encontrada",
         "error.invitacion_revocada",
+        "error.invitacion_sin_sucursales_activas",
         "error.invitacion_no_pendiente",
         "error.invitacion_vencida",
         "error.invitacion_de_otro_email",
@@ -386,8 +387,9 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
           .filter((c) => c.startsWith(`${modulo}.`))
           .map((c) => [c, CATALOGO_DE_TEXTOS[c].porDefecto]),
       );
-    expect(Object.keys(de("clientes"))).toHaveLength(32);
-    expect(Object.keys(de("compras"))).toHaveLength(338);
+    // 32 de directorio.html (09/11/2026) y 15 de «Anonimizar» (DEC-CLI-001, 06/12/2026).
+    expect(Object.keys(de("clientes"))).toHaveLength(47);
+    expect(Object.keys(de("compras"))).toHaveLength(343);
     expect(de("clientes")).toMatchObject({
       "clientes.lista.clientes_y_proveedores": "Clientes y proveedores",
       "clientes.error.cuit_invalido": "El CUIT no es válido",

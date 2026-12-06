@@ -1,5 +1,5 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
-import type { CondicionDeIvaDeLaEmpresa } from "../dominio/comprobante";
+import type { IvaDeLaEmpresa } from "./iva-de-la-empresa";
 import type { SalidaParaMarcar } from "../dominio/marca-de-salida";
 import type { Resultado } from "../../../primitivas/resultado/resultado";
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
@@ -10,9 +10,8 @@ import type { PuertosDeStock, TxDeStock } from "../../stock/publico";
 import type { RepositoriosDeCompras } from "../persistencia/repositorios-de-compras";
 
 /**
- * Lo que recibe el trabajo de una transacción de compras (ADR-004): los repositorios de compras, el directorio de partes (los proveedores son partes) y todo lo de
- * stock (sucursal, auditoría, autorización, estado de la empresa y los repositorios con que stock registra la entrada: la compra y su entrada de stock son UNA
- * transacción). La composición lo arma sobre la conexión de la transacción.
+ * Lo que recibe el trabajo de una transacción de compras (ADR-004): los repositorios de compras, el directorio de partes (los proveedores son partes) y todo lo de stock (sucursal, auditoría, autorización,
+ * estado de la empresa y los repositorios con que stock registra la entrada: la compra y su entrada de stock son UNA transacción). La composición lo arma sobre la conexión de la transacción.
  */
 export type TxDeCompras = TxDeStock &
   RepositoriosDeCompras &
@@ -28,6 +27,7 @@ export type CodigoDeEgresoDeCaja =
   | "SIN_SESION_ABIERTA"
   | "CAJA_EN_CIERRE"
   | "JORNADA_DE_CAJA_NO_ABIERTA"
+  | "CAJA_SIN_EFECTIVO_SUFICIENTE"
   | "EGRESO_DE_CAJA_RECHAZADO"
   | "EGRESO_DE_CAJA_NO_ANULABLE"
   | "CLAVE_REUTILIZADA"
@@ -382,18 +382,6 @@ export type SalidasParaCompras = Readonly<{
   ): Promise<SalidaParaMarcar | null>;
 }>;
 
-/**
- * La condición de la EMPRESA frente al IVA, que declara compras y IMPLEMENTA la composición con fiscal (compras no importa fiscal): de ella depende si el IVA
- * discriminado de una Factura A es crédito fiscal o costo (DEC-0322). `null` si no se puede leer (la empresa no tiene datos fiscales confirmados): con IVA
- * discriminado la compra no se registra (cierra, no supone).
- */
-export type IvaDeLaEmpresa = Readonly<{
-  condicion(
-    tx: TxDeCompras,
-    contexto: ContextoOperativo,
-  ): Promise<CondicionDeIvaDeLaEmpresa | null>;
-}>;
-
 export type DependenciasDeCompras = Readonly<{
   transacciones: Transacciones<TxDeCompras>;
   /** El catálogo de módulos y la matriz rol → acciones con los que el guard autoriza (los pasa la composición). */
@@ -414,7 +402,7 @@ export type DependenciasDeCompras = Readonly<{
   salidasDeCaja?: SalidasParaCompras | undefined;
   libroDeProveedores: LibroDeProveedores;
   /** La condición de la empresa frente al IVA (la composición la lee de los datos fiscales). */
-  ivaDeLaEmpresa: IvaDeLaEmpresa;
+  ivaDeLaEmpresa: IvaDeLaEmpresa<TxDeCompras>;
 }>;
 
 /** Lo que reciben las consultas: transacciones de solo lectura con la autorización y los repositorios (que solo leen). */
