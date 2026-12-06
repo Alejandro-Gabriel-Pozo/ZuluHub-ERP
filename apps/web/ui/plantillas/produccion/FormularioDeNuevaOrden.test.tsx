@@ -24,7 +24,7 @@ const PRODUCTOS = [
   { valor: "p1", etiqueta: "Masa (Kilogramo)", conciliacion: null },
   { valor: "p2", etiqueta: "Pan (Unidad)", conciliacion: null },
 ];
-const PREGUNTA = "Antes de elaborar una nueva tanda, ¿cuántos Gramo de Escabeche quedan?";
+const PREGUNTA = "¿Cuánto queda de Escabeche?";
 const CON_SALDO = [
   { valor: "p1", etiqueta: "Masa (Kilogramo)", conciliacion: null },
   {
@@ -32,6 +32,7 @@ const CON_SALDO = [
     etiqueta: "Escabeche (Gramo)",
     conciliacion: {
       pregunta: PREGUNTA,
+      unidad: "g",
       saldoTeorico: "Según los registros, deberían quedar 25 Gramo.",
     },
   },

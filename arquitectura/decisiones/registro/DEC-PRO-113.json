@@ -1,0 +1,10 @@
+{
+  "id": "DEC-PRO-113",
+  "fecha": "2026-12-06",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "La pregunta de la conciliación dice «¿Cuánto queda de Escabeche?» (con el producto) y la unidad va al lado del campo, en su símbolo (g, u); sin campo de plural en el catálogo de unidades.",
+  "que_cambia": "Se reemplaza la redacción «Antes de elaborar una nueva tanda, ¿cuántos (unidad) de (producto) quedan?». Revertir: volver al texto anterior, que exige el plural de cada unidad.",
+  "donde": "Respuesta del dueño del 06/12/2026 vía el orquestador Padre; brief PR-PRO-1 (texto 1 de §6); pantalla Nueva orden"
+}

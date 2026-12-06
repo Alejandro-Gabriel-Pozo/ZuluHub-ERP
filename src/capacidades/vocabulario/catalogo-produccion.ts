@@ -75,8 +75,9 @@ export const TEXTOS_DE_PRODUCCION = {
   // PR-PRO-1 «Conciliar al reponer»: al abrir una tanda nueva se pregunta cuánto quedó de la anterior. Los 8 textos están ACEPTADOS: 1, 2, 3, 4, 7 y 8 por el orquestador (delegación fila 173, 05/12/2026; no tocan dinero, permisos ni fiscal) y
   // 5 y 6 por el dueño (05/12/2026; tocan stock). La diferencia NO se llama «merma» (DEC-PRO-106).
   "produccion.conciliar.pregunta": {
-    porDefecto: "Antes de elaborar una nueva tanda, ¿cuántos {unidad} de {producto} quedan?",
-    marcadores: ["unidad", "producto"],
+    // Redacción cambiada por el dueño el 06/12/2026 (DEC-PRO-113): sin la unidad en la frase (el catálogo de unidades no tiene plural); la unidad va al lado del campo, en su símbolo.
+    porDefecto: "¿Cuánto queda de {producto}?",
+    marcadores: ["producto"],
     usos: [
       {
         como: "FUNCION",
@@ -84,7 +85,7 @@ export const TEXTOS_DE_PRODUCCION = {
         nombre: "opcionesDeProducto",
       },
     ],
-    fuente: { decision: "DEC-PRO-100" },
+    fuente: { decision: "DEC-PRO-113" },
   },
   "produccion.conciliar.saldo_teorico": {
     porDefecto: "Según los registros, deberían quedar {cantidad}.",

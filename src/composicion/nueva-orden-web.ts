@@ -10,6 +10,7 @@ import {
 import { cantidadConSignoDesdeTexto } from "../primitivas/cantidad/con-signo";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import { aRespuesta, aRespuestaDeExcepcion, type DependenciasDeRespuesta } from "./a-respuesta";
+import type { Web } from "./web";
 import { entradaDeNuevaOrden } from "./entradas-de-nueva-orden";
 import { traducirErrorDeProduccion } from "./errores-de-produccion";
 import { accionDeProduccion } from "./produccion-web";
@@ -36,6 +37,8 @@ export type DependenciasDeNuevaOrdenWeb = Readonly<{
     ConsultasDeStock,
     "listarRecetas" | "articulosControlados" | "listarDepositos" | "existencias"
   >;
+  /** Los símbolos de las unidades («g», «u»), para decirlos al lado del campo de la conciliación. */
+  consultasDeCatalogo: () => Pick<ReturnType<Web["consultasDeCatalogo"]>, "listarUnidades">;
   respuesta: DependenciasDeRespuesta;
 }>;
 
@@ -45,6 +48,8 @@ export type ProductoParaProducir = Readonly<{
   id: string;
   nombre: string;
   unidadId: string;
+  /** El símbolo de la unidad («g», «u») que se dice al lado del campo de lo que quedó; `null` si no se pudo leer (la pantalla no lo dice). */
+  unidadSimbolo: string | null;
   /** Lo que el sistema cree que quedó de la tanda anterior en el depósito (texto decimal, mayor que cero), o `null` si no hay saldo para conciliar. Solo informa: el que vale es el que el servidor lee al abrir, bajo la cerradura. */
   saldoTeorico: string | null;
 }>;
@@ -99,6 +104,11 @@ async function loQueSePuedeProducir(
   const unidadDe = new Map(articulos.valor.map((a) => [a.productoId, a.unidadId]));
 
   const saldos = await saldosPositivosDelDeposito(d, contexto, deposito.id);
+  // Una ayuda para la pantalla: sin permiso para leer las unidades, no se dice el símbolo (el producto ya dice su unidad).
+  const unidadesLeidas = await d.consultasDeCatalogo().listarUnidades(contexto);
+  const simbolo = new Map(
+    unidadesLeidas.ok ? unidadesLeidas.valor.map((u) => [u.id, u.simbolo]) : [],
+  );
   const productos: ProductoParaProducir[] = [];
   let despuesDe: ClaveDePaginaDeRecetas | undefined;
   for (let pagina = 0; pagina < MAXIMO_DE_PAGINAS; pagina++) {
@@ -113,6 +123,7 @@ async function loQueSePuedeProducir(
           id: r.productoId,
           nombre: r.nombre,
           unidadId,
+          unidadSimbolo: simbolo.get(unidadId) ?? null,
           saldoTeorico: saldos.get(r.productoId) ?? null,
         });
       }

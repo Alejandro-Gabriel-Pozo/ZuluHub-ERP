@@ -74,6 +74,14 @@ function armar(
       ),
     ),
   );
+  const listarUnidades = vi.fn(() =>
+    Promise.resolve(
+      ok([
+        { id: "KILOGRAMO", dimension: "MASA", simbolo: "kg", factorABase: "1000", esBase: false },
+        { id: "UNIDAD", dimension: "CONTEO", simbolo: "u", factorABase: "1", esBase: true },
+      ]),
+    ),
+  );
   const existencias = vi.fn(() =>
     Promise.resolve(ok({ existencias: extra.existencias ?? [], siguiente: null })),
   );
@@ -94,9 +102,18 @@ function armar(
   const d = {
     casosDeUso: () => ({ abrirOrden }),
     consultas: () => ({ listarRecetas, listarDepositos, articulosControlados, existencias }),
+    consultasDeCatalogo: () => ({ listarUnidades }),
     respuesta: { registrar: (detalle: string) => registrados.push(detalle) },
   } as unknown as DependenciasDeNuevaOrdenWeb;
-  return { d, registrados, listarRecetas, listarDepositos, abrirOrden, existencias };
+  return {
+    d,
+    registrados,
+    listarRecetas,
+    listarDepositos,
+    abrirOrden,
+    existencias,
+    listarUnidades,
+  };
 }
 
 const pedido = (extra: Record<string, unknown> = {}) => ({
@@ -114,7 +131,15 @@ describe("lo que se ofrece al abrir una orden", () => {
     expect(await cargarLaNuevaOrden(d, contexto, SUCURSAL)).toEqual({
       ok: true,
       dato: {
-        productos: [{ id: MASA, nombre: "Masa", unidadId: "KILOGRAMO", saldoTeorico: null }],
+        productos: [
+          {
+            id: MASA,
+            nombre: "Masa",
+            unidadId: "KILOGRAMO",
+            unidadSimbolo: "kg",
+            saldoTeorico: null,
+          },
+        ],
         depositoId: VENTA,
       },
     });

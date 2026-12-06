@@ -304,10 +304,10 @@ describe.skipIf(base === null)("0145 conciliación de tanda contra una base real
       await otro.query("BEGIN");
       await otro.query(sql.reversion);
       expect(
-        (await otro.query("select to_regclass($1) as t", [`public.${TABLA}`])).rows[0]?.t,
+        (await otro.query<{ t: string | null }>("select to_regclass($1)::text as t", [`public.${TABLA}`])).rows[0]?.t,
       ).toBeNull();
       expect(
-        (await otro.query("select to_regprocedure('conciliacion_de_tanda_validar()') as f")).rows[0]
+        (await otro.query<{ f: string | null }>("select to_regprocedure('conciliacion_de_tanda_validar()')::text as f")).rows[0]
           ?.f,
       ).toBeNull();
       expect(
@@ -318,7 +318,7 @@ describe.skipIf(base === null)("0145 conciliación de tanda contra una base real
       // Y se vuelve a aplicar: la tabla vuelve, con su RLS y sus disparadores.
       await otro.query(sql.migracion);
       expect(
-        (await otro.query("select to_regclass($1) as t", [`public.${TABLA}`])).rows[0]?.t,
+        (await otro.query<{ t: string | null }>("select to_regclass($1)::text as t", [`public.${TABLA}`])).rows[0]?.t,
       ).toBe(TABLA);
       const disparadores = await otro.query<{ tgname: string }>(
         "select tgname from pg_trigger where tgrelid = $1::regclass and not tgisinternal order by tgname",

@@ -93,6 +93,7 @@ export function FormularioDeNuevaOrden({
             }}
             regla={REGLA_DE_CANTIDAD}
             ayuda={conciliacion.saldoTeorico}
+            simbolo={conciliacion.unidad === "" ? undefined : conciliacion.unidad}
             deshabilitado={noSe}
           />
           <Boton

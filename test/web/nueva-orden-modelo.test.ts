@@ -13,8 +13,14 @@ describe("opcionesDeProducto", () => {
   it("una opción por producto, con su unidad entre paréntesis, en el orden del servidor", () => {
     expect(
       opcionesDeProducto([
-        { id: "p1", nombre: "Masa de medialuna", unidadId: "KILOGRAMO", saldoTeorico: null },
-        { id: "p2", nombre: "Pan", unidadId: "UNIDAD", saldoTeorico: null },
+        {
+          id: "p1",
+          nombre: "Masa de medialuna",
+          unidadId: "KILOGRAMO",
+          unidadSimbolo: "kg",
+          saldoTeorico: null,
+        },
+        { id: "p2", nombre: "Pan", unidadId: "UNIDAD", unidadSimbolo: "u", saldoTeorico: null },
       ]),
     ).toEqual([
       { valor: "p1", etiqueta: "Masa de medialuna (Kilogramo)", conciliacion: null },
@@ -24,30 +30,37 @@ describe("opcionesDeProducto", () => {
 
   it("una unidad que la pantalla no conoce se dice con el propio valor; sin productos, sin opciones", () => {
     expect(
-      opcionesDeProducto([{ id: "p1", nombre: "Salsa", unidadId: "BARRIL", saldoTeorico: null }]),
+      opcionesDeProducto([
+        { id: "p1", nombre: "Salsa", unidadId: "BARRIL", unidadSimbolo: null, saldoTeorico: null },
+      ]),
     ).toEqual([{ valor: "p1", etiqueta: "Salsa (BARRIL)", conciliacion: null }]);
     expect(opcionesDeProducto([])).toEqual([]);
   });
 });
 
 describe("la pregunta de conciliar al reponer", () => {
-  it("con saldo teórico pregunta con el producto y la unidad del producto dichos, y muestra lo que dicen los registros", () => {
+  it("con saldo teórico pregunta con el producto dicho y la unidad (su símbolo) aparte, para ponerla al lado del campo, y muestra lo que dicen los registros", () => {
     const [escabeche, pan] = opcionesDeProducto([
-      { id: "p1", nombre: "Escabeche", unidadId: "GRAMO", saldoTeorico: "25.0000" },
-      { id: "p2", nombre: "Pan", unidadId: "UNIDAD", saldoTeorico: "12.5000" },
+      {
+        id: "p1",
+        nombre: "Escabeche",
+        unidadId: "GRAMO",
+        unidadSimbolo: "g",
+        saldoTeorico: "25.0000",
+      },
+      { id: "p2", nombre: "Pan", unidadId: "UNIDAD", unidadSimbolo: "u", saldoTeorico: "12.5000" },
     ]);
     expect(escabeche?.conciliacion).toEqual({
-      pregunta: "Antes de elaborar una nueva tanda, ¿cuántos Gramo de Escabeche quedan?",
+      pregunta: "¿Cuánto queda de Escabeche?",
+      unidad: "g",
       saldoTeorico: "Según los registros, deberían quedar 25 Gramo.",
     });
-    expect(pan?.conciliacion?.pregunta).toBe(
-      "Antes de elaborar una nueva tanda, ¿cuántos Unidad de Pan quedan?",
-    );
+    expect(pan?.conciliacion).toMatchObject({ pregunta: "¿Cuánto queda de Pan?", unidad: "u" });
   });
 
   it("sin saldo teórico no se pregunta", () => {
     const [sin] = opcionesDeProducto([
-      { id: "p1", nombre: "Escabeche", unidadId: "GRAMO", saldoTeorico: null },
+      { id: "p1", nombre: "Escabeche", unidadId: "GRAMO", unidadSimbolo: "g", saldoTeorico: null },
     ]);
     expect(sin?.conciliacion).toBeNull();
   });

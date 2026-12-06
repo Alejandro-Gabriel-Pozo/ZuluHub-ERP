@@ -12,12 +12,19 @@ export type ProductoParaElegir = Readonly<{
   id: string;
   nombre: string;
   unidadId: string;
+  /** El símbolo de la unidad («g», «u») que se dice al lado del campo; `null` si no se pudo leer. */
+  unidadSimbolo: string | null;
   /** Lo que el sistema cree que quedó de la tanda anterior (texto decimal, mayor que cero), o `null` si no hay saldo para conciliar. */
   saldoTeorico: string | null;
 }>;
 
 /** La pregunta de «conciliar al reponer» de un producto con saldo teórico: lo que se pregunta y lo que dicen los registros. Sin saldo, no se pregunta. */
-type ConciliacionDeLaOpcion = Readonly<{ pregunta: string; saldoTeorico: string }>;
+type ConciliacionDeLaOpcion = Readonly<{
+  pregunta: string;
+  saldoTeorico: string;
+  /** La unidad al lado del campo, en su símbolo; vacío si no se pudo leer. */
+  unidad: string;
+}>;
 
 export type OpcionDeProducto = Readonly<{
   valor: string;
@@ -37,11 +44,9 @@ export function opcionesDeProducto(
       p.saldoTeorico === null
         ? null
         : {
-            pregunta: texto(d, "produccion.conciliar.pregunta", {
-              // El catálogo de unidades no tiene plural: se dice el nombre tal cual, sin concordancia (no se agrega una regla ni un dato).
-              unidad: textoDeLaUnidad(p.unidadId, d),
-              producto: p.nombre,
-            }),
+            // La pregunta dice el producto; la unidad va al lado del campo, en su símbolo (el catálogo de unidades no tiene plural).
+            pregunta: texto(d, "produccion.conciliar.pregunta", { producto: p.nombre }),
+            unidad: p.unidadSimbolo ?? "",
             saldoTeorico: texto(d, "produccion.conciliar.saldo_teorico", {
               cantidad: cantidadConUnidad(p.saldoTeorico, p.unidadId, d),
             }),
