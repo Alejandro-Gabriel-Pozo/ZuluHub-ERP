@@ -33,7 +33,7 @@ CREATE POLICY sucursal_invitado_leer ON sucursal FOR SELECT TO pedernal_app
         AND s.sucursal_id = sucursal.id
     )
     -- Solo mientras la invitación está PENDIENTE y no venció, o en la MISMA transacción en que se la acepta (el alta de la asignación, que exige sucursal activa, corre después de marcarla aceptada;
-    -- `xmin` = la transacción en curso, como el traspaso de gerencia de 0005). Aceptada en otra transacción, vencida o revocada: no lee nada. «Vencida» se calcula con `vence_en` y el reloj de la base.
+    -- `xmin` = la transacción en curso, como el traspaso de gerencia de 0005; la aceptación de la app no usa savepoints: una aceptada dentro de un savepoint tendría el `xmin` de la subtransacción y no se reconocería, cierra). Aceptada en otra transacción, vencida o revocada: no lee nada. «Vencida» se calcula con `vence_en` y el reloj de la base.
     AND EXISTS (
       SELECT 1
       FROM invitacion i
