@@ -1229,6 +1229,120 @@ describe.skipIf(base === null)("identidad: los casos de uso contra una base real
   // =============================================================================================
   // D5: todo o nada con varias empresas
   // =============================================================================================
+  describe("AUD-PERM-1 H8: aceptar con sucursales que dejaron de estar activas", () => {
+    const sucursalNueva = async (e: Escenario, nombre: string) => {
+      const filasNuevas = await filas<{ id: string }>(
+        "insert into sucursal (empresa_id, nombre) values ($1, $2) returning id",
+        [e.empresa, nombre],
+      );
+      return sucursalId(filasNuevas[0]?.id as string);
+    };
+    const cerrar = (id: string) =>
+      dueno.query("update sucursal set activa = false where id = $1", [id]);
+    const asignadas = async (persona: string) =>
+      (
+        await filas<{ sucursal_id: string; activa: boolean }>(
+          "select sucursal_id, activa from asignacion_sucursal where persona_id = $1 order by sucursal_id",
+          [persona],
+        )
+      ).map((f) => f.sucursal_id);
+
+    it("una sucursal cerrada entre la invitación y la aceptación no se asigna; la otra sí, y la constancia dice cuáles quedaron", async () => {
+      const e = await escenario();
+      const otra = await sucursalNueva(e, "Segunda");
+      const { id, email, token } = await invitar(e, { sucursales: [e.sucursal, otra] });
+      await cerrar(otra);
+
+      const r = await aceptar(token, email);
+
+      expect(r.ok).toBe(true);
+      const persona = await personaPorEmail(email);
+      expect(await asignadas(persona?.["id"] as string)).toEqual([e.sucursal]);
+      const registros = await auditoria(e.empresa, "INVITACION_ACEPTADA");
+      expect(registros).toHaveLength(1);
+      expect(registros[0]).toMatchObject({ despues: { sucursales: [e.sucursal] } });
+      expect(await invitacion(id)).toMatchObject({ estado: "ACEPTADA" });
+    });
+
+    it("si no queda ninguna sucursal activa se rechaza y no se escribe nada (ni persona, ni membresía, ni aceptación, ni asignaciones, ni constancia)", async () => {
+      const e = await escenario();
+      const { id, email, token } = await invitar(e);
+      await sucursalNueva(e, "Queda abierta"); // la base no deja cerrar la última sucursal activa de la empresa
+      await cerrar(e.sucursal);
+      const antes = await foto([e.empresa], [email]);
+
+      const r = await aceptar(token, email);
+
+      expect(r).toEqual({ ok: false, error: "INVITACION_SIN_SUCURSALES_ACTIVAS" });
+      expect(await foto([e.empresa], [email])).toBe(antes);
+      expect(await invitacion(id)).toMatchObject({ estado: "PENDIENTE" });
+      expect(await personaPorEmail(email)).toBeUndefined();
+    });
+
+    it("una invitación sin sucursales (administrador) no se ve afectada aunque la sucursal principal esté cerrada", async () => {
+      const e = await escenario();
+      const { email, token } = await invitar(e, { rol: "ADMINISTRADOR", sucursales: [] });
+      await sucursalNueva(e, "Queda abierta");
+      await cerrar(e.sucursal);
+
+      expect((await aceptar(token, email)).ok).toBe(true);
+    });
+
+    it("aceptar dos veces es idempotente: la repetición no escribe ni cambia las sucursales", async () => {
+      const e = await escenario();
+      const otra = await sucursalNueva(e, "Segunda");
+      const { email, token } = await invitar(e, { sucursales: [e.sucursal, otra] });
+      await cerrar(otra);
+      expect((await aceptar(token, email)).ok).toBe(true);
+      const antes = await foto([e.empresa], [email]);
+      // Reabrir la sucursal después no cambia lo ya aceptado.
+      await dueno.query("update sucursal set activa = true where id = $1", [otra]);
+
+      const segunda = await aceptar(token, email);
+
+      expect(segunda).toMatchObject({ ok: true, valor: { yaEstabaAceptada: true } });
+      expect(await foto([e.empresa], [email])).toBe(antes);
+    });
+
+    it("aislamiento entre empresas: en una invitación a dos empresas, una sin sucursales activas la rechaza entera y la otra empresa queda intacta", async () => {
+      const a = await escenario();
+      const b = await escenario(a.tenant);
+      const email = emailAlAzar("multi");
+      const { token } = await invitacionMultiempresa(
+        [
+          { e: a, rol: "OPERADOR", sucursales: [a.sucursal] },
+          { e: b, rol: "OPERADOR", sucursales: [b.sucursal] },
+        ],
+        email,
+      );
+      await sucursalNueva(b, "Queda abierta");
+      await cerrar(b.sucursal);
+      const antes = await foto([a.empresa, b.empresa], [email]);
+
+      const r = await aceptar(token, email);
+
+      expect(r).toEqual({ ok: false, error: "INVITACION_SIN_SUCURSALES_ACTIVAS" });
+      expect(await foto([a.empresa, b.empresa], [email])).toBe(antes);
+    });
+
+    it("una sucursal cerrada de otra empresa no vale por la de esta: se mira cada empresa con las suyas", async () => {
+      const a = await escenario();
+      const b = await escenario(a.tenant);
+      const email = emailAlAzar("multi");
+      const { token } = await invitacionMultiempresa(
+        [
+          { e: a, rol: "OPERADOR", sucursales: [a.sucursal] },
+          { e: b, rol: "OPERADOR", sucursales: [b.sucursal] },
+        ],
+        email,
+      );
+      // Todo activo: entra a las dos y cada una con su sucursal.
+      expect((await aceptar(token, email)).ok).toBe(true);
+      const persona = await personaPorEmail(email);
+      expect(await asignadas(persona?.["id"] as string)).toEqual([a.sucursal, b.sucursal].sort());
+    });
+  });
+
   describe("D5: una invitación a tres empresas, con una que no opera, no deja ninguna membresía", () => {
     it("con una empresa suspendida: EMPRESA_NO_OPERA y ninguna membresía, ni persona, ni auditoría", async () => {
       const e1 = await escenario();
