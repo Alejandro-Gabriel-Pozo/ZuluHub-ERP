@@ -2,7 +2,7 @@
 --
 -- QUÉ HACE:
 --   1. Política de lectura `sucursal_invitado_leer`: quien acepta una invitación (contexto INVITACION) puede LEER la fila de las sucursales que SU invitación lista, y solo mientras la
---      invitación opera (`invitacion_opera_en`). Hoy no puede leer `sucursal` (su única política de lectura filtra por `app_empresa_id()`, vacío en una invitación), así que ni el servidor ni la base
+--      invitación opera (`invitacion_opera_en`), está pendiente y no venció, o se la está aceptando en esa misma transacción (aceptada antes, vencida o revocada: no lee nada). Hoy no puede leer `sucursal` (su única política de lectura filtra por `app_empresa_id()`, vacío en una invitación), así que ni el servidor ni la base
 --      podían saber si la sucursal sigue activa. ENSANCHA UNA LECTURA, acotada: ninguna otra sucursal, ninguna otra empresa, y solo con el token de la invitación. Decisión de permisos del dueño pendiente.
 --   2. Reemplaza `asignacion_sucursal_invitado_alta` y `asignacion_sucursal_invitado_reactivar` (0002): además de lo que ya exigían, la sucursal tiene que estar ACTIVA (lo que las políticas de la
 --      empresa de 0005 ya exigían). ESTRECHA: lo que antes pasaba con una sucursal inactiva ahora se rechaza.
@@ -31,6 +31,17 @@ CREATE POLICY sucursal_invitado_leer ON sucursal FOR SELECT TO pedernal_app
       WHERE ie.token_hash = (SELECT app_token_invitacion())
         AND s.empresa_id = sucursal.empresa_id
         AND s.sucursal_id = sucursal.id
+    )
+    -- Solo mientras la invitación está PENDIENTE y no venció, o en la MISMA transacción en que se la acepta (el alta de la asignación, que exige sucursal activa, corre después de marcarla aceptada;
+    -- `xmin` = la transacción en curso, como el traspaso de gerencia de 0005). Aceptada en otra transacción, vencida o revocada: no lee nada. «Vencida» se calcula con `vence_en` y el reloj de la base.
+    AND EXISTS (
+      SELECT 1
+      FROM invitacion i
+      WHERE i.token_hash = (SELECT app_token_invitacion())
+        AND (
+          (i.estado = 'PENDIENTE' AND i.vence_en > now())
+          OR (i.estado = 'ACEPTADA' AND i.xmin = pg_current_xact_id()::xid)
+        )
     )
   );
 
