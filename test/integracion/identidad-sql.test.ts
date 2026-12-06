@@ -2093,6 +2093,32 @@ describe.skipIf(base === null)("identidad: la migración 0002 contra una base re
           ).toMatchObject({ rows: [{ activa: false }] });
         });
 
+        it("0150: con el token de una invitación no se lee una sucursal que no está en ella, ni de la misma empresa ni de otra", async () => {
+          const e1 = await crearEmpresaActiva(entorno);
+          const otraEmpresa = await crearEmpresaActiva(entorno);
+          const listada = await sucursalDe(dueno, e1.empresa);
+          const { rows } = await dueno.query<{ id: string }>(
+            "insert into sucursal (empresa_id, nombre) values ($1, 'No listada') returning id",
+            [e1.empresa],
+          );
+          const noListada = rows[0]?.id as string;
+          const inv = await crearInvitacionDeBase(dueno, { tenant: e1.tenant });
+          await incluirEmpresa(dueno, inv, e1.empresa, "OPERADOR", [listada]);
+          const contexto = comoInvitacion(inv.tokenHash);
+
+          expect(await leerUna(contexto, "id", sql`select id from sucursal`)).toEqual([listada]);
+          expect(
+            await leerUna(contexto, "id", sql`select id from sucursal where id = ${noListada}`),
+          ).toEqual([]);
+          expect(
+            await leerUna(
+              contexto,
+              "id",
+              sql`select id from sucursal where empresa_id = ${otraEmpresa.empresa}`,
+            ),
+          ).toEqual([]);
+        });
+
         it("0150: la lectura de `sucursal` del invitado cierra cuando la invitación ya no opera (empresa suspendida)", async () => {
           const e1 = await crearEmpresaActiva(entorno);
           const inv = await crearInvitacionDeBase(dueno, { tenant: e1.tenant });
