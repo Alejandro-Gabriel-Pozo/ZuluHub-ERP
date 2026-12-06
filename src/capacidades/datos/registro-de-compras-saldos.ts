@@ -90,11 +90,23 @@ export const DATOS_DE_COMPRAS_SALDOS = {
     requiere: REQUIERE_COMPRAS,
   },
   "medio-del-reintegro-de-proveedor": {
-    // La lista cerrada vive UNA vez, en el dominio de pagos (`MEDIOS_DE_PAGO`); un reintegro no admite efectivo (espera a Caja, CP-4b) y el servidor lo rechaza.
+    // La lista cerrada vive UNA vez, en el dominio de pagos (`MEDIOS_DE_PAGO`); el efectivo entra a una caja abierta (CP-4b) y el servidor lo exige con su caja.
     ficha: "src/modulos/compras/dominio/pago.ts",
     propositos: [
       DE_LA_CUENTA(
-        "Con qué medio devolvió la plata el proveedor (lista cerrada, nunca efectivo: eso espera a Caja).",
+        "Con qué medio devolvió la plata el proveedor (lista cerrada; el efectivo, solo si hay una caja abierta adonde entre y con la caja elegida).",
+      ),
+    ],
+    consumidores: [HOJA_DE_RECUPERAR],
+    ponerPor: RECUPERAR,
+    requiere: REQUIERE_COMPRAS,
+  },
+  "caja-del-reintegro-de-proveedor": {
+    // Que la caja exista, esté abierta, sea de una sucursal dentro del alcance de quien registra y tenga la sesión abierta lo decide el servidor (el ingreso de Caja); la pantalla ofrece las abiertas que ya lee el pago a cuenta.
+    ficha: REINTEGRO,
+    propositos: [
+      DE_LA_CUENTA(
+        "Caja abierta a la que entra el efectivo que devolvió el proveedor (solo con el medio efectivo, y obligatoria).",
       ),
     ],
     consumidores: [HOJA_DE_RECUPERAR],

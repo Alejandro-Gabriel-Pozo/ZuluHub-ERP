@@ -7,6 +7,7 @@ import { esUuid } from "../dominio/identificadores";
 import {
   huellaDeAnularReintegro,
   huellaDelReintegro,
+  importeEnEfectivo,
   leerReintegro,
 } from "../dominio/reintegro-de-proveedor";
 import { motivoDeAnulacionDesdeTexto } from "../dominio/registrar-compra";
@@ -39,8 +40,13 @@ export type EntradaDeRegistrarReintegro = Readonly<{
   moneda?: string;
   /** Fecha civil `YYYY-MM-DD` en que se cobró, no futura (el «hoy» de Argentina). */
   fecha: string;
-  /** Los medios con que llegó la plata, cada uno con su importe (texto decimal): la suma es lo reintegrado. Un medio de cada tipo, nunca efectivo. */
+  /** Los medios con que llegó la plata, cada uno con su importe (texto decimal): la suma es lo reintegrado. Un medio de cada tipo. */
   medios: readonly Readonly<{ medio: string; importe: string }>[];
+  /**
+   * Solo con un medio `EFECTIVO`, y con él es OBLIGATORIA (CP-4b): la plata de la línea en efectivo (no la del total) entra a esta caja abierta en la misma transacción. Sin ella, un reintegro con efectivo no se registra
+   * (`SALIDA_DE_CAJA_INVALIDA`); sin efectivo no se admite. Sin sesión abierta en esa caja, el reintegro NO se registra (falla con su código) y se puede volver a pedir por otro medio.
+   */
+  ingresoDeCaja?: Readonly<{ cajaId: string; motivo: string }>;
   /** De qué saldos a favor sale y cuánto de cada uno (la suma es lo reintegrado). */
   creditos: readonly Readonly<{ tipo: string; id: string; orden: number; importe: string }>[];
   /** Obligatorio: queda en el reintegro, con quién y cuándo. */
@@ -64,7 +70,8 @@ async function alcanceDelReintegroExistente(
 
 /**
  * Registrar el reintegro de un proveedor (Compras CP-4a; decisiones del dueño del 04/12/2026): el proveedor DEVUELVE plata y uno o varios de sus saldos a favor (anticipo no usado, excedente de un pago, nota de crédito sin
- * aplicar) bajan. Un asiento `REINTEGRO_DE_PROVEEDOR` en el libro, imputado contra cada crédito, más la cabecera con sus medios (nunca efectivo: eso espera a Caja, CP-4b). Guard `comprobantes_de_proveedor.pagar` y alcance sobre
+ * aplicar) bajan. Un asiento `REINTEGRO_DE_PROVEEDOR` en el libro, imputado contra cada crédito, más la cabecera con sus medios; la línea en efectivo (CP-4b) entra a una caja abierta en la misma transacción, ANTES del libro (la cerradura
+ * de la sesión de caja se toma antes que las del libro, como en el pago: ver el hallazgo del orden de cerraduras). Guard `comprobantes_de_proveedor.pagar` y alcance sobre
  * los centros de costo de lo asentado (un saldo «sin sucursal» exige TODAS). Qué crédito se puede reintegrar lo decide UNA regla (`esCreditoReintegrable`): una retención, un ajuste manual o un crédito sin saldo se rechazan.
  * Todo o nada: un fallo del libro o del alcance deshace el reintegro entero. Repetición (`CLAVE_DE_IDEMPOTENCIA`): misma clave y mismo pedido devuelve el reintegro con `yaExistia` sin escribir ni auditar, aunque el estado
  * haya cambiado; misma clave y otro pedido, `CLAVE_REUTILIZADA`. Dos reintegros a la vez sobre el mismo crédito que juntos lo pasan: gana uno (el tope lo impone la base). Moneda distinta de pesos, `MONEDA_NO_SOPORTADA`.
@@ -88,6 +95,7 @@ export function armarRegistrarReintegroDeProveedor(dependencias: DependenciasDeR
     const proveedorId = entrada.proveedorId.toLowerCase();
     const huella = huellaDelReintegro(proveedorId, pedido.valor);
     const total = textoDeImporte(pedido.valor.total);
+    const enEfectivo = textoDeImporte(importeEnEfectivo(pedido.valor));
     return traducir(
       await dependencias.transacciones.ejecutar(
         { contexto },
@@ -125,6 +133,21 @@ export function armarRegistrarReintegroDeProveedor(dependencias: DependenciasDeR
             }
             return await deRepeticion(tx, contexto, dependencias, ganador, huella);
           }
+          // La caja primero: sin sesión abierta el reintegro no se registra (y se puede pedir por otro medio); la cerradura de la sesión se toma antes que las del libro, como en el pago.
+          let ingreso: Readonly<{ cajaId: string; movimientoId: string }> | null = null;
+          if (pedido.valor.ingresoDeCaja !== null) {
+            const { cajaId, motivo } = pedido.valor.ingresoDeCaja;
+            // Sin el puerto de caja el efectivo no entra a ninguna parte: se rechaza antes de escribir en el libro.
+            if (dependencias.ingresoDeCaja === undefined) return err("INGRESO_DE_CAJA_RECHAZADO");
+            const entra = await dependencias.ingresoDeCaja.registrar(tx, contexto, {
+              cajaId,
+              reintegroId,
+              importe: enEfectivo,
+              motivo,
+            });
+            if (!entra.ok) return err(entra.error);
+            ingreso = { cajaId, movimientoId: entra.valor.movimientoId };
+          }
           const enElLibro = await dependencias.libroDeReintegros.registrarReintegro(tx, contexto, {
             reintegroId,
             proveedorId: proveedor.valor.id,
@@ -159,6 +182,13 @@ export function armarRegistrarReintegroDeProveedor(dependencias: DependenciasDeR
                 importe: textoDeImporte(c.importe),
               })),
               motivo: pedido.valor.motivo,
+              ...(ingreso === null
+                ? {}
+                : {
+                    cajaId: ingreso.cajaId,
+                    movimientoDeCajaId: ingreso.movimientoId,
+                    importeEnEfectivo: enEfectivo,
+                  }),
             },
           });
           return ok({ reintegroId, yaExistia: false });
@@ -252,16 +282,26 @@ export function armarAnularReintegro(dependencias: DependenciasDeReintegros) {
           reintegro.id,
         );
         if (!alcance.ok) return alcance;
-        const enElLibro = await dependencias.libroDeReintegros.anularReintegro(tx, contexto, {
-          reintegroId: reintegro.id,
-        });
-        if (!enElLibro.ok) return err(enElLibro.error);
+        // El espejo primero: dos anulaciones a la vez chocan acá (único `(empresa, anula_a)`) y la que pierde no llega a tocar la caja ni el libro.
         await tx.reintegrosDeProveedor.anular(empresaId, reintegro, {
           por: persona,
           motivo: motivo.valor,
           clave,
           huella,
         });
+        // Después la caja y recién después el libro (el mismo orden de cerraduras que al registrar). Sin ingreso de caja para este reintegro (no hubo efectivo) no hace nada; si la sesión ya no está abierta, o la
+        // plata ya no está en ella, el reintegro NO se anula (todo o nada: este error deshace el espejo de arriba).
+        if (dependencias.ingresoDeCaja !== undefined) {
+          const devuelto = await dependencias.ingresoDeCaja.anular(tx, contexto, {
+            reintegroId: reintegro.id,
+            motivo: motivo.valor,
+          });
+          if (!devuelto.ok) return err(devuelto.error);
+        }
+        const enElLibro = await dependencias.libroDeReintegros.anularReintegro(tx, contexto, {
+          reintegroId: reintegro.id,
+        });
+        if (!enElLibro.ok) return err(enElLibro.error);
         await tx.auditoria.registrar({
           empresaId,
           actorPersonaId: persona,
