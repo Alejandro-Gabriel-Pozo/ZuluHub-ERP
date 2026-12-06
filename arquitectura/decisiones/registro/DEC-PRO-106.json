@@ -1,0 +1,10 @@
+{
+  "id": "DEC-PRO-106",
+  "fecha": "2026-12-05",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "La diferencia se llama «Diferencia de la tanda» (nunca merma); cada pregunta queda guardada con su respuesta (cantidad, 0 o «No sé»), con quién y cuándo; el rinde nunca cambia solo.",
+  "que_cambia": "Se puede medir después cuántas veces no se contó. Revertir: no guardar la respuesta «No sé». El umbral y la alerta de desvío quedan fuera de este cambio.",
+  "donde": "Respuestas del dueño del 05/12/2026 vía el orquestador Padre y la sesión Diseño (conciliar al reponer); brief PR-PRO-1; decisiones-del-dueno-2026-12.md"
+}

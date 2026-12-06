@@ -18,17 +18,35 @@ const TEXTOS = {
   abrir: "Abrir orden",
   producirIgual: "Producir igual",
   cancelar: "Cancelar",
+  noSe: "No sé",
 };
 const PRODUCTOS = [
-  { valor: "p1", etiqueta: "Masa (Kilogramo)" },
-  { valor: "p2", etiqueta: "Pan (Unidad)" },
+  { valor: "p1", etiqueta: "Masa (Kilogramo)", conciliacion: null },
+  { valor: "p2", etiqueta: "Pan (Unidad)", conciliacion: null },
+];
+const PREGUNTA = "¿Cuánto queda de Escabeche?";
+const CON_SALDO = [
+  { valor: "p1", etiqueta: "Masa (Kilogramo)", conciliacion: null },
+  {
+    valor: "p3",
+    etiqueta: "Escabeche (Gramo)",
+    conciliacion: {
+      pregunta: PREGUNTA,
+      unidad: "g",
+      saldoTeorico: "Según los registros, deberían quedar 25 g.",
+    },
+  },
 ];
 const ok: AccionDeFormulario = () => Promise.resolve({ error: null });
-const formulario = (accion: AccionDeFormulario = ok, puedeEnviar = true) => (
+const formulario = (
+  accion: AccionDeFormulario = ok,
+  puedeEnviar = true,
+  productos: typeof PRODUCTOS | typeof CON_SALDO = PRODUCTOS,
+) => (
   <FormularioDeNuevaOrden
     accion={accion}
     textos={TEXTOS}
-    productos={PRODUCTOS}
+    productos={productos}
     hrefDeCancelar="/catalogo/produccion"
     puedeEnviar={puedeEnviar}
   />
@@ -159,5 +177,75 @@ describe("FormularioDeNuevaOrden", () => {
     await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
     await expect.element(page.getByRole("button", { name: "Abrir orden" })).toBeVisible();
     expect(page.getByRole("button", { name: "Producir igual" }).elements()).toHaveLength(0);
+  });
+
+  describe("conciliar al reponer", () => {
+    it("un producto sin saldo teórico no pregunta nada", async () => {
+      await render(formulario());
+      expect(page.getByLabelText(PREGUNTA).elements()).toHaveLength(0);
+      expect(page.getByRole("button", { name: "No sé" }).elements()).toHaveLength(0);
+    });
+
+    it("con saldo teórico pregunta con el producto y lo que dicen los registros, es accesible y «Abrir orden» espera la respuesta", async () => {
+      await render(formulario(ok, true, CON_SALDO));
+      await userEvent.selectOptions(page.getByLabelText("Producto"), "p3");
+      await expect.element(page.getByLabelText(PREGUNTA)).toBeVisible();
+      await expect
+        .element(page.getByText("Según los registros, deberían quedar 25 g."))
+        .toBeVisible();
+      await userEvent.fill(page.getByLabelText("Cantidad a producir"), "2000");
+      await expect.element(page.getByRole("button", { name: "Abrir orden" })).toBeDisabled();
+      expect(await violacionesDeAccesibilidad()).toEqual([]);
+    });
+
+    it("manda lo contado con el nombre del servidor, el 0 incluido, y nunca «No sé» a la vez", async () => {
+      const accion = vi.fn(ok);
+      await render(formulario(accion, true, CON_SALDO));
+      await userEvent.selectOptions(page.getByLabelText("Producto"), "p3");
+      await userEvent.fill(page.getByLabelText("Cantidad a producir"), "2000");
+      await userEvent.fill(page.getByLabelText(PREGUNTA), "0");
+      tocar(page.getByRole("button", { name: "Abrir orden" }));
+      await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(1));
+      const datos = accion.mock.calls[0]?.[1] as FormData;
+      expect(Object.fromEntries(datos.entries())).toEqual({
+        productoId: "p3",
+        cantidad: "2000",
+        vence: "",
+        cuantoQueda: "0",
+      });
+    });
+
+    it("«No sé» destraba «Abrir orden», manda noSe y ninguna cantidad", async () => {
+      const accion = vi.fn(ok);
+      await render(formulario(accion, true, CON_SALDO));
+      await userEvent.selectOptions(page.getByLabelText("Producto"), "p3");
+      await userEvent.fill(page.getByLabelText("Cantidad a producir"), "2000");
+      await userEvent.fill(page.getByLabelText(PREGUNTA), "8");
+      tocar(page.getByRole("button", { name: "No sé" }));
+      await expect
+        .element(page.getByRole("button", { name: "No sé" }))
+        .toHaveAttribute("aria-pressed", "true");
+      tocar(page.getByRole("button", { name: "Abrir orden" }));
+      await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(1));
+      const datos = accion.mock.calls[0]?.[1] as FormData;
+      expect(Object.fromEntries(datos.entries())).toEqual({
+        productoId: "p3",
+        cantidad: "2000",
+        vence: "",
+        noSe: "1",
+      });
+    });
+
+    it("cambiar de producto descarta la respuesta", async () => {
+      const accion = vi.fn(ok);
+      await render(formulario(accion, true, CON_SALDO));
+      await userEvent.selectOptions(page.getByLabelText("Producto"), "p3");
+      tocar(page.getByRole("button", { name: "No sé" }));
+      await userEvent.selectOptions(page.getByLabelText("Producto"), "p1");
+      await userEvent.selectOptions(page.getByLabelText("Producto"), "p3");
+      await expect
+        .element(page.getByRole("button", { name: "No sé" }))
+        .toHaveAttribute("aria-pressed", "false");
+    });
   });
 });

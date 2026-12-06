@@ -25,6 +25,8 @@ export type PropsDePantallaDeCuenta = Readonly<{
   roles?: Readonly<{ texto: string; href: string }>;
   /** El renglón «Sucursales» y adónde lleva; solo para quien puede ver las sucursales (lo decide el servidor). Sin él, no se muestra. */
   sucursalesDeLaEmpresa?: Readonly<{ texto: string; href: string }>;
+  /** Los renglones de la configuración de caja («Cajas», «Medios de pago» y «Cuentas de cobro») y adónde llevan, en ese orden; cada uno solo para quien tiene su permiso (lo decide el servidor). Los que no se ofrecen no vienen. */
+  configuracionDeCaja?: readonly Readonly<{ texto: string; href: string }>[];
   accionDeCerrarSesion: AccionDeFormulario;
   diccionario?: DiccionarioResuelto;
 }>;
@@ -37,6 +39,7 @@ export function PantallaDeCuenta({
   usuarios,
   roles,
   sucursalesDeLaEmpresa,
+  configuracionDeCaja = [],
   accionDeCerrarSesion,
   diccionario = {},
 }: PropsDePantallaDeCuenta) {
@@ -59,6 +62,13 @@ export function PantallaDeCuenta({
           </a>
         </Texto>
       )}
+      {configuracionDeCaja.map((entrada) => (
+        <Texto key={entrada.href}>
+          <a className={estilos["enlace"]} href={entrada.href}>
+            {entrada.texto}
+          </a>
+        </Texto>
+      ))}
       {contactoDeLaSucursal === undefined ? null : (
         <Texto>
           <a className={estilos["enlace"]} href={contactoDeLaSucursal.href}>

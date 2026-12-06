@@ -49,3 +49,12 @@ export async function accionesDeLaPantallaDeCaja(
     cerrar: puede("sesiones_caja.cerrar"),
   };
 }
+
+/**
+ * ¿La persona puede crear cajas? Mismo permiso que el alta (`cajas.crear`, solo el gerente), según `permisosDelActor`. La pantalla «Caja» lo usa para decidir si, cuando la sucursal no tiene caja, ofrece el
+ * enlace a «Cajas» o le dice a quién pedírselo. Si no se pudieron leer los permisos, `false` (cierra, no abre). Ocultar el enlace no es autorizar: el alta vuelve a pasar por el guard.
+ */
+export async function puedeCrearCajas(contexto: ContextoOperativo): Promise<boolean> {
+  const permisos = await permisosDeLaPersona(contexto);
+  return permisos !== null && permisos.acciones.includes("cajas.crear");
+}
