@@ -584,7 +584,7 @@ describe.skipIf(base === null)("ventas: consultas y aporte al cierre del día", 
   describe("fichaDeCuenta", () => {
     it("trae la cabecera, las líneas vigentes y anuladas (con quién, cuándo y por qué) y la foto de las opciones", async () => {
       const s = await sucursalNueva(e, true);
-      const ancla = { tipo: "salon.mesa", id: nuevoId() };
+      const ancla = { tipo: "ventas.prueba", id: nuevoId() };
       const { cuenta, lineas } = await cuentaCon(
         s,
         s.gerente,
