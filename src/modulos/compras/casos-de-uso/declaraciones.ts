@@ -15,6 +15,7 @@ const ARCHIVO_DE_RECEPCION_SEPARADA = "test/integracion/compras-n3-recepcion.tes
 const ARCHIVO_DE_CONCILIACION_SEPARADA = "test/integracion/compras-n3-conciliacion.test.ts";
 const ARCHIVO_DE_ORDENES = "test/integracion/compras-n4-ordenes.test.ts";
 const ARCHIVO_DE_DIFERENCIAS = "test/integracion/compras-n4-diferencias.test.ts";
+const ARCHIVO_DE_VINCULOS = "test/integracion/compras-diferencias-vinculos.test.ts";
 const ARCHIVO_DE_DEVOLUCIONES = "test/integracion/compras-n4-devoluciones.test.ts";
 
 /**
@@ -187,6 +188,26 @@ export const DECLARACIONES = {
       prueba: {
         archivo: ARCHIVO_DE_DIFERENCIAS,
         it: "I8: resolver dos veces la misma diferencia con lo mismo devuelve yaEstaba y la segunda no escribe ni audita",
+      },
+    },
+  },
+  vincularDocumentoDeDiferencia: {
+    accion: "diferencias_de_compra.resolver",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: ARCHIVO_DE_VINCULOS,
+        it: "I9: vincular dos veces el mismo documento con la misma clave deja un solo vínculo y la cobertura no se suma dos veces; con otro contenido, CLAVE_REUTILIZADA",
+      },
+    },
+  },
+  cambiarLoPedidoDeUnaDiferencia: {
+    accion: "diferencias_de_compra.resolver",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: ARCHIVO_DE_VINCULOS,
+        it: "I10: repetir el mismo cambio de lo pedido devuelve yaEstaba y la segunda no escribe ni audita",
       },
     },
   },

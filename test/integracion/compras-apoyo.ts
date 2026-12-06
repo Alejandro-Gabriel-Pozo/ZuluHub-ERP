@@ -84,9 +84,8 @@ export async function comprobanteDeBase(
   const neto = extra.neto ?? 1000;
   const iva = (neto * 21) / 100;
   // Una nota de crédito corrige una factura del mismo proveedor (0085): se crea la suya primero.
-  const asociado = tipo.startsWith("NOTA_CREDITO")
-    ? await comprobanteDeBase(c, m, proveedor)
-    : null;
+  const esNota = tipo.startsWith("NOTA_CREDITO") || tipo.startsWith("NOTA_DEBITO");
+  const asociado = esNota ? await comprobanteDeBase(c, m, proveedor, { neto }) : null;
   await c.query("begin");
   try {
     await c.query(
@@ -103,7 +102,11 @@ export async function comprobanteDeBase(
         claveDeCompra(),
         huellaAlAzar(),
         m.persona,
-        tipo.startsWith("NOTA_CREDITO") ? "NOTA_DE_CREDITO" : "FACTURA",
+        tipo.startsWith("NOTA_CREDITO")
+          ? "NOTA_DE_CREDITO"
+          : tipo.startsWith("NOTA_DEBITO")
+            ? "NOTA_DE_DEBITO"
+            : "FACTURA",
         asociado,
         neto,
         iva,
