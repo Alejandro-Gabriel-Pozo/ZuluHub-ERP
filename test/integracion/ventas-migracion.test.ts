@@ -108,7 +108,7 @@ describe.skipIf(base === null)("migración 0028: ventas", () => {
     anulado: { ticket: "", ejemplar: "", ejemplarDeAnulacion: "" },
     cobrado: { ticket: "", ejemplar: "", cobranza: "" },
     cuentaAnulada: "",
-    ancla: { tipo: "salon.mesa", id: nuevoId() },
+    ancla: { tipo: "ventas.prueba", id: nuevoId() },
   };
 
   beforeAll(async () => {
@@ -2330,7 +2330,7 @@ describe.skipIf(base === null)("migración 0028: ventas", () => {
   it("una única cuenta abierta por ancla (cuenta_ancla_abierta_uk); resuelta la primera, la ancla queda libre; el ancla es completa y de forma válida", async () => {
     const e = await m.escenario();
     const w = mundoDe(e);
-    const ancla = { tipo: "salon.mesa", id: randomUUID() };
+    const ancla = { tipo: "ventas.prueba", id: randomUUID() };
     await conAppDe(b0(), w, async (s) => {
       await cuentaSql(s, w, ancla);
       const otra = await s.intentar(

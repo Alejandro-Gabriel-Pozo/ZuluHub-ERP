@@ -6,6 +6,7 @@ import {
   pideUnDocumento,
   type Tolerancias,
 } from "../dominio/diferencias";
+import { topeDeLaDiferencia } from "../dominio/cobertura-de-diferencias";
 import { esUuid } from "../dominio/identificadores";
 import { autorizar, traducir } from "./comun";
 import type { DependenciasDeCompras } from "./contrato";
@@ -138,6 +139,10 @@ export function armarResolverDiferencia(dependencias: DependenciasDeCompras) {
               : err("DIFERENCIA_YA_RESUELTA");
           }
           const conDocumento = pideUnDocumento(pedida.valor.resolucion);
+          // Sin importe (sin precio de referencia) no hay con qué cubrir la diferencia: solo se acepta o la corrige el proveedor (dueño, 06/12/2026; la base también lo impide).
+          if (conDocumento && topeDeLaDiferencia(diferencia.importeDeDiferencia) === 0n) {
+            return err("DIFERENCIA_SIN_IMPORTE");
+          }
           if (conDocumento) {
             await tx.diferenciasDeCompra.pedirDocumento(empresaId, diferencia.id, {
               por: persona,
