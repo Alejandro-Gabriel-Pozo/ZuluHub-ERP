@@ -107,6 +107,11 @@
     "arquitectura/deuda/registro.json",
     "arquitectura/deuda/validacion-de-datos.json"
   ],
+  "test/arquitectura/mutacion-de-compras-sin-huecos.test.ts": [
+    "arquitectura/ajenos-a-la-integracion.json",
+    "arquitectura/lecturas-de-apps.json",
+    "arquitectura/lecturas-de-datos.json"
+  ],
   "test/arquitectura/mutate-hermanos.test.ts": [
     "arquitectura/ajenos-a-la-integracion.json",
     "arquitectura/lecturas-de-apps.json",
