@@ -421,6 +421,7 @@ describe.skipIf(base === null)("operación de caja: consultas y aislamiento entr
       expect(delAjuste).toEqual({
         id: ajuste.valor.movimientoId,
         clase: "AJUSTE",
+        nombre: "AJUSTE",
         medioDePagoId: debito,
         medioTipo: "TARJETA_DEBITO",
         medioNombre: "Débito",

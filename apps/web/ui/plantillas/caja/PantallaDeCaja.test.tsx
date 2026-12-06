@@ -297,3 +297,48 @@ describe("varias cajas", () => {
     expect(mocks.abrir.mock.calls[0]?.[0]).toMatchObject({ cajaId: "caja-2" });
   });
 });
+
+/**
+ * La sucursal sin ninguna caja (PR-CAJ-2, F-05): no queda en blanco. Dice qué falta (`caja.configuracion.falta_caja`); quien puede crear cajas ve el enlace a «Cajas» y quien no, a quién pedírselo y ningún enlace
+ * (DEC-CAJ-106). Previene: la pantalla vacía de una sucursal cargada sin «Caja 1» y ofrecerle a un operador un enlace que el servidor va a rechazar.
+ */
+describe("sin ninguna caja en la sucursal", () => {
+  const sinCajas = (puedeCrearCajas?: boolean) => (
+    <PantallaDeCaja
+      cajas={[]}
+      permisos={PERMISOS_TODOS}
+      acciones={accionesDelServidor().acciones}
+      largoMaximoDelTexto={20}
+      {...(puedeCrearCajas === undefined ? {} : { puedeCrearCajas })}
+    />
+  );
+
+  it("con permiso para crear cajas: dice qué falta y lleva a «Cajas»", async () => {
+    await render(sinCajas(true));
+    await expect.element(page.getByText("Todavía no hay una caja en esta sucursal.")).toBeVisible();
+    const enlace = page.getByRole("link", { name: "Cajas", exact: true });
+    await expect.element(enlace).toHaveAttribute("href", "/caja/cajas");
+    expect(page.getByText("Pedile a quien administra que la cree.").elements()).toHaveLength(0);
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("sin permiso: dice qué falta y a quién pedírselo, sin enlace", async () => {
+    await render(sinCajas(false));
+    await expect
+      .element(page.getByText("Todavía no hay una caja en esta sucursal.", { exact: false }))
+      .toBeVisible();
+    await expect
+      .element(page.getByText("Pedile a quien administra que la cree.", { exact: false }))
+      .toBeVisible();
+    expect(page.getByRole("link").elements()).toHaveLength(0);
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("si no se sabe el permiso (no viene): se comporta como sin permiso (ante la duda, cierra)", async () => {
+    await render(sinCajas());
+    expect(page.getByRole("link").elements()).toHaveLength(0);
+    await expect
+      .element(page.getByText("Pedile a quien administra que la cree.", { exact: false }))
+      .toBeVisible();
+  });
+});
