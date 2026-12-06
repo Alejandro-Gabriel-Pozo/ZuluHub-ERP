@@ -16,7 +16,11 @@ import {
 } from "./respuesta-de-produccion";
 import { CLAVES_DE_ERRORES_DE_CIERRE, type CodigoDeCierre } from "./respuesta-de-cierre";
 import { CLAVES_DE_ERRORES_DE_CLIENTES, type CodigoDeClientes } from "./respuesta-de-clientes";
-import { CLAVES_DE_ERRORES_DE_COMPRAS, type CodigoDeCompras } from "./respuesta-de-compras";
+import {
+  CLAVES_DE_ERRORES_DE_COMPRAS,
+  PARAMETROS_DE_COMPRAS,
+  type CodigoDeCompras,
+} from "./respuesta-de-compras";
 import {
   CLAVES_DE_ERRORES_DE_SALON,
   PARAMETROS_DE_SALON,
@@ -242,14 +246,38 @@ const declaradosDe = (codigo: CodigoPublico): readonly string[] | undefined =>
     ? PARAMETROS_DE_CATALOGO[codigo as CodigoDeCatalogo]
     : Object.hasOwn(PARAMETROS_DE_SALON, codigo)
       ? PARAMETROS_DE_SALON[codigo as CodigoDeSalon]
-      : undefined;
+      : Object.hasOwn(PARAMETROS_DE_COMPRAS, codigo)
+        ? PARAMETROS_DE_COMPRAS[codigo as CodigoDeCompras]
+        : undefined;
 
 /**
  * Un parámetro público es un importe decimal en texto («13000.000000»): lo decide la primitiva de precios (`precioDeVentaDesdeTexto`, una regla en un solo lugar: forma canónica, hasta 6
  * decimales y el rango de `numeric(18,6)`), no una copia de su gramática. Nada de texto libre.
  */
-const esParametroValido = (valor: unknown): valor is string =>
+const esImporteValido = (valor: unknown): valor is string =>
   typeof valor === "string" && precioDeVentaDesdeTexto(valor).ok;
+
+/** Los parámetros que son una fecha civil ya armada por el servidor (`dd/mm/aaaa`, hora de Argentina), no un importe: su forma la decide esta lista y la comprobación de calendario de abajo. */
+const PARAMETROS_QUE_SON_FECHA: readonly string[] = ["fecha"];
+const FORMA_DE_FECHA_PUBLICA = /^(\d{2})\/(\d{2})\/(\d{4})$/;
+
+/** Una fecha `dd/mm/aaaa` que existe en el calendario (el 31/02 no): nada de texto libre en un marcador. */
+function esFechaPublica(valor: unknown): valor is string {
+  if (typeof valor !== "string") return false;
+  const partes = FORMA_DE_FECHA_PUBLICA.exec(valor);
+  if (partes === null) return false;
+  const [dia, mes, anio] = [Number(partes[1]), Number(partes[2]), Number(partes[3])];
+  const real = new Date(Date.UTC(anio, mes - 1, dia));
+  return (
+    anio >= 1 &&
+    real.getUTCFullYear() === anio &&
+    real.getUTCMonth() === mes - 1 &&
+    real.getUTCDate() === dia
+  );
+}
+
+const esParametroValido = (nombre: string, valor: unknown): valor is string =>
+  PARAMETROS_QUE_SON_FECHA.includes(nombre) ? esFechaPublica(valor) : esImporteValido(valor);
 
 /** De lo que trae el error, solo los parámetros que el código declara y que tienen forma de decimal. */
 function parametrosDe(codigo: CodigoPublico, crudo: unknown): Record<string, string> | undefined {
@@ -258,7 +286,7 @@ function parametrosDe(codigo: CodigoPublico, crudo: unknown): Record<string, str
   const salida: Record<string, string> = {};
   for (const nombre of declarados) {
     const valor = Object.hasOwn(crudo, nombre) ? crudo[nombre] : undefined;
-    if (esParametroValido(valor)) salida[nombre] = valor;
+    if (esParametroValido(nombre, valor)) salida[nombre] = valor;
   }
   return Object.keys(salida).length === declarados.length ? salida : undefined;
 }

@@ -10,6 +10,12 @@ import type { CondicionDeIvaDeLaEmpresa } from "../dominio/comprobante";
  *  - `condicionEn`: la vigente en un instante (COM-03b): la versión confirmada con mayor vigencia entre las que ya empezaron a ese instante, o `null` si no se puede determinar (sin emisor, sin versión confirmada a esa fecha o una
  *    condición fuera de las tres). La usa el crédito fiscal (la de la fecha del comprobante y la del período) y la usará la marca del libro (COM-04b).
  */
+/** Desde cuándo rigen los datos fiscales confirmados de la empresa (COM-03b): sin emisor principal, con emisor pero sin ninguna versión confirmada, o la vigencia de la versión confirmada MÁS ANTIGUA. */
+export type VigenciaDeLosDatosFiscales =
+  | Readonly<{ tipo: "SIN_EMISOR" }>
+  | Readonly<{ tipo: "SIN_VERSIONES" }>
+  | Readonly<{ tipo: "DESDE"; desde: Date }>;
+
 export type IvaDeLaEmpresa<Tx> = Readonly<{
   condicion(tx: Tx, contexto: ContextoOperativo): Promise<CondicionDeIvaDeLaEmpresa | null>;
   condicionEn(
@@ -17,4 +23,6 @@ export type IvaDeLaEmpresa<Tx> = Readonly<{
     contexto: ContextoOperativo,
     instante: Date,
   ): Promise<CondicionDeIvaDeLaEmpresa | null>;
+  /** Para explicar por qué no hay condición: si la empresa nunca cargó datos fiscales o si la fecha del comprobante es anterior a la vigencia más antigua. */
+  vigenciaDeLosDatos(tx: Tx, contexto: ContextoOperativo): Promise<VigenciaDeLosDatosFiscales>;
 }>;
