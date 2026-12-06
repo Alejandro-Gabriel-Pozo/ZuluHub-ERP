@@ -25,10 +25,21 @@ describe("leerTolerancias", () => {
 
   it("lee porcentajes de 0 a 100 y el importe en pesos, en forma canónica; el cero es una tolerancia definida", () => {
     expect(
-      leerTolerancias({ cantidad: "2.5", precio: "0", importe: "10", recepcion: "100" }),
+      leerTolerancias({ cantidad: "2.5", precio: "0", importe: "1000", recepcion: "100" }),
     ).toEqual({
       ok: true,
       valor: { cantidad: "2.5000", precio: "0.0000", importe: "10.00", recepcion: "100.0000" },
+    });
+  });
+
+  it("el importe se recibe en CENTAVOS enteros: «150000» son $ 1.500,00", () => {
+    expect(leerTolerancias({ importe: "150000" })).toEqual({
+      ok: true,
+      valor: { ...SIN_TOLERANCIAS, importe: "1500.00" },
+    });
+    expect(leerTolerancias({ importe: "999999999999999" })).toEqual({
+      ok: true,
+      valor: { ...SIN_TOLERANCIAS, importe: "9999999999999.99" },
     });
   });
 
@@ -48,7 +59,19 @@ describe("leerTolerancias", () => {
         });
       }
     }
-    for (const malo of ["-0.01", "1.001", "x", 5, ""]) {
+    for (const malo of [
+      "-1",
+      "1.5",
+      "10.00",
+      "1,5",
+      "x",
+      5,
+      "",
+      " ",
+      " 100",
+      "007",
+      "1000000000000000",
+    ]) {
       expect(leerTolerancias({ importe: malo })).toEqual({
         ok: false,
         error: "TOLERANCIA_INVALIDA",

@@ -244,6 +244,10 @@ export const TEXTOS_DE_ACCIONES_DE_ROLES = {
   "roles.accion.diferencias_de_compra.ver": nombre("Ver las diferencias de compra"),
   "roles.accion.diferencias_de_compra.resolver": nombre("Resolver una diferencia de compra"),
   "roles.accion.compras.configurar": nombre("Configurar las compras"),
+  // DIF-1 (permiso nuevo del dueño, 06/12/2026; texto aceptado por el orquestador, delegación del 15/11, fila 173): mismo patrón que las vecinas.
+  "roles.accion.compras.configurar_tolerancias": nombre(
+    "Configurar las tolerancias de las diferencias de compra",
+  ),
   "roles.accion.compras.corregir": nombre("Corregir una compra ya registrada"),
   "roles.accion.compras.exportar": nombre("Exportar las compras a Excel"),
   // Rubros de gasto (GS-1): etiqueta ACEPTADA por el orquestador (delegación del 15/11/2026, fila 173; es el nombre del permiso que el dueño aprobó el 03/12/2026).

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-PRO-104",
+  "fecha": "2026-12-05",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "Responde la conciliación y genera el ajuste quien tiene transformaciones.abrir (gerente, administrador y operador); el ajuste queda acotado a su conciliación y no abre stock.ajustar.",
+  "que_cambia": "Un operador origina un ajuste de stock, pero solo el de la tanda que abre. Revertir: exigir stock.ajustar (solo gerente y administrador) o dejar la conciliación en «No sé».",
+  "donde": "Respuestas del dueño del 05/12/2026 vía el orquestador Padre y la sesión Diseño (conciliar al reponer); brief PR-PRO-1; decisiones-del-dueno-2026-12.md"
+}

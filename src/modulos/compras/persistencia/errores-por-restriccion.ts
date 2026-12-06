@@ -1,3 +1,4 @@
+import { ERRORES_DE_DIFERENCIAS_POR_RESTRICCION } from "./errores-por-restriccion-de-diferencias";
 import { ERRORES_DE_GASTOS_POR_RESTRICCION } from "./errores-por-restriccion-de-gastos";
 import { ERRORES_DE_MARCAS_DE_SALIDA_POR_RESTRICCION } from "./errores-por-restriccion-de-marcas-de-salida";
 
@@ -7,6 +8,7 @@ import { ERRORES_DE_MARCAS_DE_SALIDA_POR_RESTRICCION } from "./errores-por-restr
  * apoyo de una clave foránea, algo que el caso de uso ya valida antes de escribir): sale como el error de persistencia tipado, nunca disfrazada.
  */
 export const ERRORES_DE_COMPRAS_POR_RESTRICCION: Readonly<Record<string, string>> = {
+  ...ERRORES_DE_DIFERENCIAS_POR_RESTRICCION,
   ...ERRORES_DE_GASTOS_POR_RESTRICCION,
   ...ERRORES_DE_MARCAS_DE_SALIDA_POR_RESTRICCION,
   asignacion_cantidad_ck: "NO_TRADUCIDA",
@@ -144,18 +146,24 @@ export const ERRORES_DE_COMPRAS_POR_RESTRICCION: Readonly<Record<string, string>
   devolucion_remito_completo_ck: "NO_TRADUCIDA",
   devolucion_sucursal_fkey: "SUCURSAL_NO_ENCONTRADA",
   devolucion_transicion_invalida: "NO_TRADUCIDA",
+  diferencia_base_ck: "NO_TRADUCIDA",
+  diferencia_cobertura_incompleta: "NO_TRADUCIDA",
   diferencia_comprobante_fkey: "NO_TRADUCIDA",
   diferencia_conciliacion_fkey: "NO_TRADUCIDA",
+  diferencia_con_vinculo: "DIFERENCIA_CON_DOCUMENTO_VINCULADO",
   diferencia_de_compra_empresa_id_fkey: "NO_TRADUCIDA",
+  diferencia_de_compra_pedida_por_fkey: "NO_TRADUCIDA",
   diferencia_de_compra_pkey: "NO_TRADUCIDA",
   diferencia_de_compra_resuelta_por_fkey: "NO_TRADUCIDA",
   diferencia_estado_ck: "NO_TRADUCIDA",
   diferencia_id_empresa_uk: "NO_TRADUCIDA",
   diferencia_inmutable: "NO_TRADUCIDA",
+  diferencia_iva_parcial: "FACTURA_CON_CREDITO_FISCAL_PARCIAL",
   diferencia_linea_de_comprobante_fkey: "NO_TRADUCIDA",
   diferencia_linea_de_recepcion_fkey: "NO_TRADUCIDA",
   diferencia_motivo_ck: "NO_TRADUCIDA",
   diferencia_origen_referencia_ck: "NO_TRADUCIDA",
+  diferencia_pedida_ck: "NO_TRADUCIDA",
   diferencia_precio_ck: "NO_TRADUCIDA",
   diferencia_precio_facturado_ck: "NO_TRADUCIDA",
   diferencia_precio_referencia_ck: "NO_TRADUCIDA",

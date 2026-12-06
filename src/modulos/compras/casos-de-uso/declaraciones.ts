@@ -171,7 +171,7 @@ export const DECLARACIONES = {
     },
   },
   configurarTolerancias: {
-    accion: "compras.configurar",
+    accion: "compras.configurar_tolerancias",
     repeticion: {
       regla: "SIN_CAMBIOS",
       prueba: {
