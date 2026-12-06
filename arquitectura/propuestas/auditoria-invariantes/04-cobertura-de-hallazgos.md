@@ -129,7 +129,7 @@ Orden pedido por el dueño: primero aislamiento, permisos y dinero. VFCP-5 es al
 | H-BASE-06           | baja              | captación/carta    | Asignado, brief pendiente | AUD-PAN-2                                         | `solicitud_de_alta` sin adaptador; `CUADRICULA` sin entrada                                                                               |
 | VFCP-12             | baja              | ventas/clientes    | Asignado, brief pendiente | AUD-PAN-2                                         | Valores permitidos que nada escribe                                                                                                       |
 | VFCP-16             | baja              | portal             | Asignado, brief pendiente | AUD-PAN-2                                         | Orden de tarjetas único / zonas sin solape                                                                                                |
-| ANON-1              | sin clasificar    | clientes           | Abierto, sin brief        | —                                                 | Concurrencia de Anonimizar: un alta en READ COMMITTED no ve una anonimización serializable. Sin regla de CI por ahora (0151).             |
+| ANON-1              | media             | clientes           | Abierto, sin brief        | —                                                 | Concurrencia de Anonimizar: un alta en READ COMMITTED no ve una anonimización serializable. Sin regla de CI por ahora (0151).             |
 
 ## Primitivas y automatización en CI (anexos 02 y 03)
 

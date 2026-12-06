@@ -119,7 +119,7 @@ Pedidos por el dueño después del informe. No están contados en el resumen de 
 - Estado: el comportamiento se acepta como SUPUESTO TEMPORAL confirmado por el dueño el 06/12/2026; hay que cerrarlo. Se agrupa con COM-07, VFCP-10 y SAL-ANCLA-1 (grupo AUD-AISL-1).
 - Arreglo propuesto (sin hacerlo): definir con el dueño qué alcance rige para una orden sin destino (todas las sucursales o solo alcance total) y exigirlo en cerrar y anular, igual que al editar. Detección mecánica: una prueba que recorra los casos de uso de Compras que reciben un id de entidad con sucursal y exija `exigirAlcanceDeSucursal`, con la lista de excepciones declarada.
 
-**ANON-1 · clientes · severidad sin clasificar · ABIERTO.** Límite de concurrencia de Anonimizar.
+**ANON-1 · clientes · media (clasificada por el dueño el 06/12/2026) · ABIERTO.** Límite de concurrencia de Anonimizar.
 
 - Un alta en READ COMMITTED contra una anonimización en SERIALIZABLE no se ve. La aplicación escribe siempre en SERIALIZABLE, así que no se produce hoy por ese camino.
 - Cerrarlo exige una regla de CI que lo impida (por ejemplo, que ninguna escritura sobre partes use un nivel más bajo). El dueño decidió «sin la regla por ahora»: queda abierto y documentado en la migración 0151 (PR-2 de Anonimizar).
