@@ -63,7 +63,7 @@ const huellaDelVinculo = (diferenciaId: string, referencia: ReferenciaDeDocument
   );
 
 /** La diferencia tiene que estar en el alcance de quien pide (el de la FACTURA de origen, como el resto de Compras): fuera de él no existe. Falla cerrado. */
-async function enElAlcance(
+export async function enElAlcance(
   tx: TxDeCompras,
   contexto: ContextoOperativo,
   comprobanteDeOrigen: string,
@@ -116,6 +116,13 @@ export function armarVincularDocumentoDeDiferencia(dependencias: DependenciasDeC
           const diferencia = await tx.diferenciasDeCompra.bloquear(empresaId, entrada.diferenciaId);
           if (diferencia === null || !(await enElAlcance(tx, contexto, diferencia.comprobanteId))) {
             return err("DIFERENCIA_NO_ENCONTRADA");
+          }
+          // El documento también tiene que estar en el alcance de quien pide (uno sin sucursal solo con alcance sobre TODAS): fuera de él no existe.
+          const sucursales = await tx.autorizacion.sucursalesDelActor(contexto);
+          if (
+            !(await tx.vinculosDeDiferencia.documentoEnElAlcance(empresaId, referencia, sucursales))
+          ) {
+            return err("DOCUMENTO_NO_ENCONTRADO");
           }
           const guardada = await tx.vinculosDeDiferencia.vinculoPorClave(empresaId, entrada.clave);
           const decision = decidirPorHuella(guardada?.huella ?? null, huella);

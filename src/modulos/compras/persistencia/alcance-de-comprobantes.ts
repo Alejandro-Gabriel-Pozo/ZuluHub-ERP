@@ -63,3 +63,23 @@ export function comprobanteEnElAlcance(
       )
     ) end)`;
 }
+
+/**
+ * Verdadero cuando la mercadería del comprobante `c` (o de la factura a la que corrige, si es una nota) toca alguna de las sucursales `ids` POR SUS RECEPCIONES O POR LO QUE SE CONCILIÓ contra ellas: lo
+ * que tiene SUCURSAL. Un comprobante todavía sin recepción ni conciliación no es de ninguna sucursal y NO cae acá, aunque lo haya cargado quien mira (a diferencia de `comprobanteEnElAlcance`): solo
+ * quien tiene alcance sobre «TODAS» (que no pasa por acá) lo ve. Es la regla de los documentos que cubren una diferencia (DEC-COM-064, dueño 06/12/2026; la misma de la anulación, AISL-1).
+ * Una lista vacía no alcanza a nada.
+ */
+export function comprobanteConSucursalEnElAlcance(ids: readonly string[]): RawBuilder<boolean> {
+  if (ids.length === 0) return sql<boolean>`false`;
+  return sql<boolean>`(
+      exists (select 1 from linea_de_comprobante lc
+        join recepcion r on r.empresa_id = lc.empresa_id and r.id = lc.recepcion_id
+        where lc.empresa_id = c.empresa_id and lc.comprobante_id in (c.id, c.comprobante_asociado_id)
+          and r.sucursal_id = any(${lista(ids)}))
+      or exists (select 1 from asignacion_de_conciliacion ac
+        join recepcion r on r.empresa_id = ac.empresa_id and r.id = ac.recepcion_id
+        where ac.empresa_id = c.empresa_id and ac.comprobante_id in (c.id, c.comprobante_asociado_id)
+          and r.sucursal_id = any(${lista(ids)}))
+    )`;
+}

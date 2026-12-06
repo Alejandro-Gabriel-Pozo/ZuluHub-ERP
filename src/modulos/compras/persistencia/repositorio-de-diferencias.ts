@@ -9,6 +9,10 @@ import type {
 } from "../dominio/diferencias";
 import { comprobanteEnElAlcance } from "./alcance-de-comprobantes";
 import type { ComprasDb } from "./esquema";
+import {
+  crearLectorDeDatosParaMostrar,
+  type LectorDeDatosParaMostrar,
+} from "./datos-para-mostrar-de-diferencias";
 import { esUuid } from "./filas";
 
 export type EstadoDeDiferencia = "ABIERTA" | "ESPERANDO_DOCUMENTO" | "RESUELTA" | "ANULADA";
@@ -62,7 +66,7 @@ export type ReferenciaDePrecio = Readonly<{
  * Las diferencias de la conciliación de tres vías (N4, 0067). Se registran con su conciliación (misma transacción) y solo cambian de ABIERTA a RESUELTA o ANULADA; la base
  * impone las transiciones y fija el momento de resolver. Nada se borra.
  */
-export interface RepositorioDeDiferencias {
+export interface RepositorioDeDiferencias extends LectorDeDatosParaMostrar {
   /** Copia de los umbrales vigentes a la conciliación (solo inserción). */
   insertarToleranciaAplicada(
     empresa: EmpresaId,
@@ -184,6 +188,7 @@ export function crearRepositorioDeDiferencias(db: Kysely<ComprasDb>): Repositori
         "version",
       ]);
   return {
+    ...crearLectorDeDatosParaMostrar(db),
     async insertarToleranciaAplicada(empresa, conciliacionId, t) {
       await db
         .insertInto("tolerancia_aplicada_de_conciliacion")
