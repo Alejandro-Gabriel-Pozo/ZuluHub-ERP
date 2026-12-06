@@ -4,8 +4,8 @@ import { topeDeLaDiferencia } from "../dominio/cobertura-de-diferencias";
 import { textoDeImporte } from "../dominio/decimal";
 import { SIN_TOLERANCIAS, type Tolerancias } from "../dominio/diferencias";
 import { esUuid } from "../dominio/identificadores";
+import { claveDeDatosParaMostrar } from "../persistencia/datos-para-mostrar-de-diferencias";
 import {
-  claveDeDatosParaMostrar,
   type DiferenciaGuardada,
   type EstadoDeDiferencia,
   type FiltroDeListaDeDiferencias,

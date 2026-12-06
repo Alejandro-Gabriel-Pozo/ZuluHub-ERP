@@ -9,6 +9,10 @@ import type {
 } from "../dominio/diferencias";
 import { comprobanteEnElAlcance } from "./alcance-de-comprobantes";
 import type { ComprasDb } from "./esquema";
+import {
+  crearLectorDeDatosParaMostrar,
+  type LectorDeDatosParaMostrar,
+} from "./datos-para-mostrar-de-diferencias";
 import { esUuid } from "./filas";
 
 export type EstadoDeDiferencia = "ABIERTA" | "ESPERANDO_DOCUMENTO" | "RESUELTA" | "ANULADA";
@@ -51,16 +55,6 @@ export type FiltroDeListaDeDiferencias = Readonly<{
 
 export type FilaDeListaDeDiferencias = DiferenciaGuardada & Readonly<{ registradoTexto: string }>;
 
-/** Lo que identifica a la factura de una diferencia para mostrarla: la razón social que quedó en el comprobante, su número y la línea (descripción y unidad) de la que salió la diferencia. */
-export type DatosParaMostrarDeUnaDiferencia = Readonly<{
-  proveedorNombre: string;
-  tipo: string | null;
-  puntoDeVenta: number | null;
-  numero: number | null;
-  descripcionDeLaLinea: string | null;
-  unidadDeLaLinea: string | null;
-}>;
-
 /** De dónde sale el precio de referencia de una línea recibida: el de la línea de la ORDEN si la recepción es contra una (aunque la orden no lleve precio) y, si no, el costo de la RECEPCIÓN. */
 export type ReferenciaDePrecio = Readonly<{
   recepcionId: string;
@@ -72,7 +66,7 @@ export type ReferenciaDePrecio = Readonly<{
  * Las diferencias de la conciliación de tres vías (N4, 0067). Se registran con su conciliación (misma transacción) y solo cambian de ABIERTA a RESUELTA o ANULADA; la base
  * impone las transiciones y fija el momento de resolver. Nada se borra.
  */
-export interface RepositorioDeDiferencias {
+export interface RepositorioDeDiferencias extends LectorDeDatosParaMostrar {
   /** Copia de los umbrales vigentes a la conciliación (solo inserción). */
   insertarToleranciaAplicada(
     empresa: EmpresaId,
@@ -121,16 +115,7 @@ export interface RepositorioDeDiferencias {
     empresa: EmpresaId,
     filtro: FiltroDeListaDeDiferencias,
   ): Promise<readonly FilaDeListaDeDiferencias[]>;
-  /** Para cada (factura, línea) pedida, lo que hace falta para mostrarla; la clave es `comprobanteId|linea` (`linea` vacía si la diferencia no es de una línea). Solo lee. */
-  datosParaMostrar(
-    empresa: EmpresaId,
-    pares: readonly Readonly<{ comprobanteId: string; linea: number | null }>[],
-  ): Promise<ReadonlyMap<string, DatosParaMostrarDeUnaDiferencia>>;
 }
-
-/** La clave con la que `datosParaMostrar` devuelve cada par. */
-export const claveDeDatosParaMostrar = (comprobanteId: string, linea: number | null): string =>
-  `${comprobanteId}|${linea ?? ""}`;
 
 type Fila = {
   id: string;
@@ -203,6 +188,7 @@ export function crearRepositorioDeDiferencias(db: Kysely<ComprasDb>): Repositori
         "version",
       ]);
   return {
+    ...crearLectorDeDatosParaMostrar(db),
     async insertarToleranciaAplicada(empresa, conciliacionId, t) {
       await db
         .insertInto("tolerancia_aplicada_de_conciliacion")
@@ -387,46 +373,6 @@ export function crearRepositorioDeDiferencias(db: Kysely<ComprasDb>): Repositori
         .limit(filtro.limite)
         .execute();
       return filas.map((f) => ({ ...aGuardada(f), registradoTexto: f.registrado_texto }));
-    },
-    async datosParaMostrar(empresa, pares) {
-      const resultado = new Map<string, DatosParaMostrarDeUnaDiferencia>();
-      const ids = [...new Set(pares.map((p) => p.comprobanteId).filter(esUuid))];
-      if (ids.length === 0) return resultado;
-      const facturas = await db
-        .selectFrom("comprobante_de_proveedor as c")
-        .select(["c.id", "c.proveedor_razon_social", "c.tipo", "c.punto_de_venta", "c.numero"])
-        .where("c.empresa_id", "=", empresa)
-        .where("c.id", "in", ids)
-        .execute();
-      const porId = new Map(facturas.map((f) => [f.id, f]));
-      const conLinea = pares.filter((p) => p.linea !== null && esUuid(p.comprobanteId));
-      const lineas =
-        conLinea.length === 0
-          ? []
-          : await db
-              .selectFrom("linea_de_comprobante as l")
-              .select(["l.comprobante_id", "l.numero", "l.descripcion", "l.unidad"])
-              .where("l.empresa_id", "=", empresa)
-              .where("l.comprobante_id", "in", [...new Set(conLinea.map((p) => p.comprobanteId))])
-              .where("l.numero", "in", [...new Set(conLinea.map((p) => p.linea as number))])
-              .execute();
-      const lineaPorClave = new Map(
-        lineas.map((l) => [claveDeDatosParaMostrar(l.comprobante_id, l.numero), l]),
-      );
-      for (const p of pares) {
-        const f = porId.get(p.comprobanteId);
-        if (f === undefined) continue;
-        const l = lineaPorClave.get(claveDeDatosParaMostrar(p.comprobanteId, p.linea));
-        resultado.set(claveDeDatosParaMostrar(p.comprobanteId, p.linea), {
-          proveedorNombre: f.proveedor_razon_social,
-          tipo: f.tipo,
-          puntoDeVenta: f.punto_de_venta,
-          numero: f.numero,
-          descripcionDeLaLinea: l?.descripcion ?? null,
-          unidadDeLaLinea: l?.unidad ?? null,
-        });
-      }
-      return resultado;
     },
   };
 }
