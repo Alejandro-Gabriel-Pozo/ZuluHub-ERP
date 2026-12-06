@@ -212,13 +212,14 @@ describe.skipIf(base === null)("recorrido de «Nueva compra» con factura", () =
     ).rows[0]?.id as string;
     const domicilio = await crearDomicilio(c, mundo.empresa);
     const id = randomUUID();
+    // La condición de IVA rige a la fecha del comprobante (COM-03b): la factura del recorrido es del 20/11/2026, así que la versión confirmada tiene que regir desde antes (no desde hoy).
     await c.query(
       `insert into datos_fiscales (id, empresa_id, emisor_id, razon_social, condicion_iva, domicilio_fiscal_id, inicio_actividades, iibb_numero, iibb_condicion, creado_por)
        values ($1, $2, $3, 'Panadería Zulú SA', 'RESPONSABLE_INSCRIPTO', $4, '2020-01-01', '901-123456-7', 'LOCAL', $5)`,
       [id, mundo.empresa, emisor, domicilio, persona],
     );
     await c.query(
-      `update datos_fiscales set estado = 'CONFIRMADA', numero = 1, vigente_desde = now(), confirmada_en = now(), confirmada_por = $2, motivo = 'alta' where id = $1`,
+      `update datos_fiscales set estado = 'CONFIRMADA', numero = 1, vigente_desde = '2026-01-01T03:00:00Z'::timestamptz, confirmada_en = '2026-01-01T03:00:00Z'::timestamptz, confirmada_por = $2, motivo = 'alta' where id = $1`,
       [id, persona],
     );
     const compras = await recepciones();

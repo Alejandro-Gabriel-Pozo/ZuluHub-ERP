@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-135",
+  "fecha": "2026-12-05",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "El crédito fiscal de las facturas A, los gastos y las notas se calcula con la condición de IVA de la empresa a la fecha del comprobante, no con la de hoy. NV contador.",
+  "que_cambia": "Una nota de enero cargada en abril calcula el crédito con la condición de enero. Lo ya cargado no se recalcula. El IVA al costo de la mercadería sigue con la condición de hoy (DEC-0324). Revertir: volver a pedir la condición de hoy en los tres caminos (un solo lugar, resolverLaCondicionDelCredito).",
+  "donde": "Respuesta del dueño del 05/12/2026, punto A de «Respuestas del dueño sobre el crédito por fecha» (decisiones-del-dueno-2026-12.md), vía el orquestador; src/modulos/compras/casos-de-uso/condicion-del-credito.ts y src/composicion/iva-de-la-empresa.ts"
+}

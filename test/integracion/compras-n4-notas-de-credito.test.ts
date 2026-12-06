@@ -119,7 +119,7 @@ describe.skipIf(base === null)("compras N4: notas de crédito del proveedor", ()
       neto: "500.00",
       iva: "105.00",
       total: "605.00",
-      credito: "0.00",
+      credito: "105.00",
       nivel: "TRES_VIAS",
       es_atajo: false,
       estado: "REGISTRADO",
