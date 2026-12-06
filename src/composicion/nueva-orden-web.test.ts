@@ -228,7 +228,20 @@ describe("abrir la orden", () => {
       unidadId: "KILOGRAMO",
       depositoId: VENTA,
       depositoDestinoId: VENTA,
+      vence: null,
     });
+  });
+
+  it("el vencimiento cargado viaja al caso de uso tal cual (la tanda entra al abrir: DEC-PRO-107); en blanco es «no se cargó»", async () => {
+    const con = armar();
+    await abrirLaOrden(con.d, contexto, SUCURSAL, pedido({ vence: "2027-03-01" }));
+    expect(con.abrirOrden).toHaveBeenCalledWith(
+      contexto,
+      expect.objectContaining({ vence: "2027-03-01" }),
+    );
+    const sin = armar();
+    await abrirLaOrden(sin.d, contexto, SUCURSAL, pedido({ vence: "" }));
+    expect(sin.abrirOrden).toHaveBeenCalledWith(contexto, expect.objectContaining({ vence: null }));
   });
 
   it("la confirmación («Producir igual») viaja solo si se pidió, y es la del control de existencia negativa", async () => {

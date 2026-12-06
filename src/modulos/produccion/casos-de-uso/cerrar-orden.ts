@@ -1,37 +1,23 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { cantidadATexto, cantidadDesdeTexto } from "../../../primitivas/cantidad/cantidad";
 import { cantidadConSignoDesdeTexto } from "../../../primitivas/cantidad/con-signo";
-import {
-  formatearDecimalFijo,
-  parsearDecimalFijo,
-} from "../../../primitivas/cantidad/decimal-fijo";
-import { precioUnitarioDesdeTexto } from "../../../primitivas/dinero/precio-unitario";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { convertirCantidad } from "../../../primitivas/unidades/convertir-cantidad";
 import { UNIDADES, type CodigoDeUnidad } from "../../../primitivas/unidades/unidades";
 import {
   fechaCivilValida,
   leerCantidad,
-  llaveDeSaldo,
-  MOTIVO_CONSUMO_DE_TRANSFORMACION,
-  MOTIVO_PRODUCTO_DE_TRANSFORMACION,
-  ORIGEN_TRANSFORMACION,
-  registrarMovimientoEnTx,
   type ControlDeStock,
-  type LoteDeEntrada,
   CONTROL_DE_NEGATIVO,
 } from "../../stock/publico";
 import { completarConsumos } from "../dominio/esperados";
-import { costearOrden } from "../dominio/costo-de-orden";
 import { huellaDeCerrarOrden, huellaDelProductoDeLaOrden } from "../dominio/huella";
 import { esUuid } from "../dominio/identificadores";
 import { autorizar, exigirAlcanceDeLasDosSucursales, traducir } from "./comun";
 import type { DependenciasDeProduccion, TxDeProduccion } from "./contrato";
 import {
-  codigoDeLoteDeOrden,
   mermaYSalida,
-  negada,
-  positiva,
+  pasosDelCierre,
   type ConsumoRealDeEntrada,
   type EntradaDeCerrarOrden,
   type SalidaDeCerrarOrden,
@@ -43,7 +29,6 @@ type R<S> = Resultado<S, ErrorDeProduccion>;
 const esUnidad = (texto: unknown): texto is CodigoDeUnidad =>
   typeof texto === "string" && Object.hasOwn(UNIDADES, texto);
 const MAXIMO_DE_CONSUMOS = 500;
-const ESCALA_DEL_COSTO = 6;
 
 /**
  * Cerrar una orden de producción (E6 §3.2 y §3.3): consumo de ingredientes + producto con lote y costo + estado, UNA transacción. Guard
@@ -213,150 +198,32 @@ export function armarCerrarOrden(dependencias: DependenciasDeProduccion) {
         }
         if (obtenidoEnStock.valor.unidades <= 0n) return err("CANTIDAD_INVALIDA");
 
-        // ---- 1) el consumo ----
-        const consumo = await registrarMovimientoEnTx(tx, contexto, {
-          clase: "SALIDA",
-          motivo: MOTIVO_CONSUMO_DE_TRANSFORMACION,
-          detalle: null,
-          origen: { tipo: ORIGEN_TRANSFORMACION, id: orden.id },
-          depositoId: orden.depositoId,
+        // ---- 1) a 5): el consumo, el costo, el producto con su lote, lo real y la orden CERRADA (pasos comunes con abrir) ----
+        const pasos = await pasosDelCierre(tx, contexto, {
+          orden,
           accion: "transformaciones.cerrar",
-          anulaA: null,
-          conteoId: null,
+          persona,
           clave: entrada.clave,
-          huella,
-          hechoEn: contexto.ahora,
-          fechaDeNegocio: null,
-          renglones: aConsumir.map((r) => ({
-            depositoId: orden.depositoId,
-            articuloId: r.articuloId,
-            composicionId: null,
-            cantidad: negada(r.unidades),
-          })),
-          confirmaciones,
-        });
-        if (!consumo.ok) return consumo;
-        if (consumo.valor.yaExistia)
-          throw new Error("producción: el consumo de una orden abierta ya existe");
-
-        // ---- 2) el costo congelado ----
-        const renglonesDelLibro = await tx.movimientosDeStock.renglonesDe(
-          empresaId,
-          consumo.valor.movimiento.id,
-        );
-        const costosDelLibro = await tx.costosDeStock.costosDeRenglones(
-          empresaId,
-          consumo.valor.movimiento.id,
-        );
-        const costeados = renglonesDelLibro.map((r) => {
-          const u = cantidadConSignoDesdeTexto(r.cantidad);
-          if (!u.ok) throw new RangeError("producción: cantidad del libro inválida");
-          const costo = costosDelLibro.get(r.numero);
-          return {
-            unidades: -u.valor.unidades,
-            costoUnitario:
-              costo?.estado === "DEFINITIVO" && costo.costoUnitario !== null
-                ? parsearDecimalFijo(costo.costoUnitario, ESCALA_DEL_COSTO, "costo")
-                : null,
-          };
-        });
-        const costo = costearOrden(costeados, obtenidoEnStock.valor.unidades);
-        // Un costo en cero no se declara (la entrada exige costo mayor que cero): el producto nace sin costo, nunca con cero.
-        const costoTexto =
-          costo.estado === "DEFINITIVO" && costo.costoUnitario > 0n
-            ? formatearDecimalFijo(costo.costoUnitario, ESCALA_DEL_COSTO)
-            : null;
-
-        // ---- 3) el producto, con su lote ----
-        const control = (await tx.lotesDeStock.controlesDe(empresaId, [orden.articuloId])).get(
-          orden.articuloId,
-        );
-        const lotes: readonly LoteDeEntrada[] | undefined =
-          control?.activo === true
-            ? [
-                {
-                  codigo: codigoDeLoteDeOrden(orden.numero),
-                  ...(vence === null ? {} : { fechaDeVencimiento: vence }),
-                  cantidad: cantidadATexto(obtenidoEnStock.valor),
-                },
-              ]
-            : undefined;
-        const producto = await registrarMovimientoEnTx(tx, contexto, {
-          clase: "ENTRADA",
-          motivo: MOTIVO_PRODUCTO_DE_TRANSFORMACION,
-          detalle: null,
-          origen: { tipo: ORIGEN_TRANSFORMACION, id: orden.id },
-          depositoId: orden.depositoDestinoId,
-          accion: "transformaciones.cerrar",
-          anulaA: null,
-          conteoId: null,
-          clave: `${entrada.clave}-producto`,
-          huella: huellaDelProductoDeLaOrden(
+          huellaDelConsumo: huella,
+          huellaDelProducto: huellaDelProductoDeLaOrden(
             orden.id,
             cantidadATexto(obtenido.valor),
             entrada.unidadId,
             vence,
           ),
-          hechoEn: contexto.ahora,
-          fechaDeNegocio: null,
-          renglones: [
-            {
-              depositoId: orden.depositoDestinoId,
-              articuloId: orden.articuloId,
-              composicionId: null,
-              cantidad: positiva(obtenidoEnStock.valor.unidades),
-            },
-          ],
-          confirmaciones: [],
-          costos:
-            costoTexto === null
-              ? new Map()
-              : new Map([
-                  [
-                    llaveDeSaldo(orden.depositoDestinoId, orden.articuloId),
-                    precioUnitarioDesdeTexto(costoTexto),
-                  ],
-                ]),
-          ...(lotes === undefined
-            ? {}
-            : {
-                lotes: {
-                  entradas: new Map([
-                    [llaveDeSaldo(orden.depositoDestinoId, orden.articuloId), lotes],
-                  ]),
-                },
-              }),
-        });
-        if (!producto.ok) return producto;
-        const loteDelProducto =
-          lotes === undefined
-            ? null
-            : ((await tx.lotesDeStock.renglonesDeLoteDe(empresaId, producto.valor.movimiento.id))[0]
-                ?.loteId ?? null);
-
-        // ---- 4) y 5) lo real de cada renglón y, recién ahora, la orden ----
-        for (const [i, r] of completados.valor.entries()) {
-          const numero = guardados[i]?.numero;
-          if (numero === undefined)
-            throw new Error("producción: un renglón de la orden desapareció");
-          await tx.ordenesDeProduccion.cargarReal(
-            empresaId,
-            orden.id,
-            numero,
-            formatearDecimalFijo(r.unidades, 4),
-          );
-        }
-        const cerrada = await tx.ordenesDeProduccion.cerrar(empresaId, orden.id, {
-          cantidadObtenida: cantidadATexto(obtenidoEnStock.valor),
-          loteId: loteDelProducto,
+          aConsumir,
+          confirmaciones,
+          obtenidoEnStock: obtenidoEnStock.valor,
           vence,
-          costoUnitario: costoTexto,
-          costoEstado: costoTexto === null ? "SIN_COSTO" : "DEFINITIVO",
-          movimientoDeConsumoId: consumo.valor.movimiento.id,
-          movimientoDeProductoId: producto.valor.movimiento.id,
-          cerradaPor: persona,
-          cerradaEn: contexto.ahora,
+          reales: completados.valor.map((r, i) => {
+            const numero = guardados[i]?.numero;
+            if (numero === undefined)
+              throw new Error("producción: un renglón de la orden desapareció");
+            return { numero, unidades: r.unidades };
+          }),
         });
+        if (!pasos.ok) return pasos;
+        const { cerrada } = pasos.valor;
         await tx.auditoria.registrar({
           empresaId,
           actorPersonaId: contexto.personaId,
@@ -373,17 +240,7 @@ export function armarCerrarOrden(dependencias: DependenciasDeProduccion) {
             vence: cerrada.vence,
           },
         });
-        return ok(
-          mermaYSalida(
-            cerrada,
-            lotes === undefined ? null : codigoDeLoteDeOrden(orden.numero),
-            consumo.valor.excepciones.map((e) => ({
-              productoId: e.productoId,
-              existenciaResultante: e.existenciaResultante,
-            })),
-            false,
-          ),
-        );
+        return ok(mermaYSalida(cerrada, pasos.valor.lote, pasos.valor.excepciones, false));
       },
     );
     return traducir(resultado);

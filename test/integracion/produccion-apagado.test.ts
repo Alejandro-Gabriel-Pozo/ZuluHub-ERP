@@ -28,7 +28,7 @@ describe.skipIf(base === null)("producción: la empresa sin las perillas (D10, E
     await c.comprar(e, p.origen, p.manteca.producto, "20", "9000");
     // Una orden abierta ANTES de apagar: lo ya guardado se sigue aplicando.
     const orden = valorDe(
-      await c.produccion.abrirOrden(e.gerente, {
+      await c.ordenAbiertaDeLaVersionAnterior(e.gerente, {
         id: nuevoId(),
         productoId: p.masa.producto,
         cantidad: "16",
@@ -42,7 +42,7 @@ describe.skipIf(base === null)("producción: la empresa sin las perillas (D10, E
     try {
       // 1) Lo nuevo, rechazado con la perilla que falta.
       expect(
-        await c.produccion.abrirOrden(e.gerente, {
+        await c.ordenAbiertaDeLaVersionAnterior(e.gerente, {
           id: nuevoId(),
           productoId: p.masa.producto,
           cantidad: "8",
