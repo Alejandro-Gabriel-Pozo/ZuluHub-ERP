@@ -6,7 +6,11 @@ import {
 } from "../../src/adaptadores/postgres/auditoria";
 import { crearTransacciones } from "../../src/adaptadores/postgres/transacciones";
 import type { ContextoOperativo } from "../../src/contexto/contexto";
-import { ORIGEN_DEL_CARGO_DE_FACTURA } from "../../src/modulos/compras/publico";
+import {
+  ORIGEN_DEL_CARGO_DE_FACTURA,
+  ORIGEN_DEL_PAGO_A_CUENTA,
+  ORIGEN_DEL_REINTEGRO,
+} from "../../src/modulos/compras/publico";
 import { ORIGEN_DEL_CARGO_DE_VENTA } from "../../src/modulos/cuenta_corriente/publico";
 import {
   crearRepositorioDeAsientos,
@@ -269,42 +273,47 @@ describe.skipIf(base === null)("clientes: anonimizar con operaciones pendientes"
     expect((await anonimizar(proveedor)).ok).toBe(true);
   });
 
+  // (2), (3), (6) y (8) NO tienen fuente propia: viven en el libro de saldos y las cubre «saldo distinto de cero» (decisión de Padre, 06/12/2026). Una prueba por caso lo demuestra.
   it.each([
     [
       "(2) un anticipo o pago a cuenta sin aplicar",
-      "compras",
       "A_PAGAR",
       "CREDITO_A_FAVOR",
-      "compras.pago_a_proveedor",
+      ORIGEN_DEL_PAGO_A_CUENTA,
     ],
     [
       "(6) una factura sin pagar",
-      "compras",
+      "A_PAGAR",
+      "CARGO_DE_FACTURA_DE_COMPRA",
+      ORIGEN_DEL_CARGO_DE_FACTURA,
+    ],
+    [
+      "(6) un gasto sin pagar",
       "A_PAGAR",
       "CARGO_DE_FACTURA_DE_COMPRA",
       ORIGEN_DEL_CARGO_DE_FACTURA,
     ],
     [
       "(8) un reintegro con crédito abierto",
-      "compras",
       "A_PAGAR",
       "REINTEGRO_DE_PROVEEDOR",
-      "compras.reintegro",
+      ORIGEN_DEL_REINTEGRO,
     ],
     [
       "(3) una venta a cuenta sin cobrar",
-      "cuenta_corriente",
       "A_COBRAR",
       "CARGO_DE_VENTA_A_CUENTA",
       ORIGEN_DEL_CARGO_DE_VENTA,
     ],
   ] as const)(
-    "%s impide con OPERACIONES_PENDIENTES",
-    async (_nombre, modulo, sentido, clase, origen) => {
+    "%s impide, cubierto por el saldo del libro, y no cambia nada",
+    async (_nombre, sentido, clase, origen) => {
       const parte = await persona();
       await asentar(parte, { sentido, clase, origen });
-      const impedimentos = impedida(await anonimizar(parte));
-      expect(impedimentos).toContainEqual({ modulo, motivo: PENDIENTES });
+      expect(impedida(await anonimizar(parte))).toContainEqual({
+        modulo: "saldos_de_partes",
+        motivo: "SALDO_DISTINTO_DE_CERO",
+      });
       await intacta(parte);
     },
   );

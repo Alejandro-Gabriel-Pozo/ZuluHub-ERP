@@ -94,38 +94,11 @@ export interface RepositorioDeSaldos extends LecturasDeVariasPartes {
     parteId: string,
     sentido: Sentido,
   ): Promise<PartidaAbierta[]>;
-  /**
-   * Si la parte tiene algún asiento ORIGINAL todavía abierto (no anulado y con algo sin imputar) cuyo origen sea uno de `origenes` (`modulo.hecho`: «compras.factura», «compras.reintegro»…).
-   * Es una pregunta de sí o no sobre lo pendiente de un hecho; no devuelve importes ni datos. Sin orígenes no hay nada que mirar: `false`. Una parte de otra empresa no tiene asientos.
-   */
-  hayAsientoAbierto(
-    empresa: EmpresaId,
-    parteId: string,
-    origenes: readonly string[],
-  ): Promise<boolean>;
 }
 
 export function crearRepositorioDeSaldos(db: Kysely<SaldosDb>): RepositorioDeSaldos {
   return {
     ...crearLecturasDeVariasPartes(db),
-    async hayAsientoAbierto(empresa, parteId, origenes) {
-      if (!esUuidCanonico(parteId) || origenes.length === 0) return false;
-      const fila = await db
-        .selectFrom("asiento_de_saldo as a")
-        .innerJoin("saldo_de_asiento as s", (j) =>
-          j.onRef("s.asiento_id", "=", "a.id").onRef("s.empresa_id", "=", "a.empresa_id"),
-        )
-        .select("a.id")
-        .where("a.empresa_id", "=", empresa)
-        .where("a.parte_id", "=", parteId)
-        .where("a.naturaleza", "=", "ORIGINAL")
-        .where("a.origen_tipo", "in", origenes)
-        .where("s.anulado", "=", false)
-        .where(sql<boolean>`s.importe_imputado < s.tope`)
-        .limit(1)
-        .executeTakeFirst();
-      return fila !== undefined;
-    },
     async saldoDeParte(empresa, parteId, sentido) {
       if (!esUuidCanonico(parteId)) return importeDesdeTexto(ARS, "0.00");
       const fila = await db

@@ -10,15 +10,8 @@ import {
   type CajaDb,
   type RepositorioDeSesiones,
 } from "../modulos/caja/publico";
+import { crearRepositoriosDeCompras, type RepositoriosDeCompras } from "../modulos/compras/publico";
 import {
-  ORIGEN_DEL_CARGO_DE_FACTURA,
-  ORIGEN_DEL_PAGO_A_CUENTA,
-  ORIGEN_DEL_REINTEGRO,
-  crearRepositoriosDeCompras,
-  type RepositoriosDeCompras,
-} from "../modulos/compras/publico";
-import {
-  ORIGEN_DEL_CARGO_DE_VENTA,
   crearRepositorioDeCuentasDeClientes,
   type CuentaDelClienteDb,
   type RepositorioDeCuentasDeClientes,
@@ -103,21 +96,18 @@ export function fuenteDeCuentaDelCliente(
  * LAS FUENTES DE IMPEDIMENTO QUE EL DUEÑO EXIGIÓ (DEC-CLI-001, 06/12/2026): la lista de lo que tiene que estar registrado para que la pantalla ofrezca «Anonimizar». UNA sola lista: la pantalla, el
  * servidor y las pruebas la leen de acá. El botón NO sale mientras falte una (condición del dueño: nunca el botón primero). Previene: ofrecer anonimizar sin mirar lo que todavía no se resolvió.
  * Chequeo: `src/composicion/anonimizacion-de-partes.test.ts` (la lista registrada contiene todas las exigidas) y `test/integracion/clientes-anonimizar-pendientes.test.ts`.
- *  (A) las que ya existían: saldo del libro y cuenta corriente.
- *  (B) 1 órdenes de compra PEDIDAS · 2 anticipos o pagos a cuenta sin aplicar · 3 cuentas a cobrar de clientes · 4 tickets abiertos · 5 caja abierta con el cliente.
- *  (C) 6 facturas o gastos sin pagar · 7 diferencias de conciliación ABIERTA o ESPERANDO_DOCUMENTO · 8 reintegros en curso · 9 órdenes de compra en BORRADOR.
+ *  Fuentes propias: saldo del libro y cuenta corriente (las de siempre), 1 órdenes de compra PEDIDAS, 4 tickets abiertos, 5 caja abierta con el cliente, 7 diferencias de conciliación ABIERTA o
+ *  ESPERANDO_DOCUMENTO y 9 órdenes de compra en BORRADOR. Las otras cuatro de la lista del dueño NO tienen fuente propia (una regla, un lugar; decisión de Padre, 06/12/2026): 2 anticipos o pagos a cuenta
+ *  sin aplicar, 3 cuentas a cobrar de clientes, 6 facturas o gastos sin pagar y 8 reintegros en curso viven TODAS en el libro de saldos (compras no tiene otra tabla de plata) y las cubre «saldo distinto
+ *  de cero»; una prueba por caso lo demuestra (`test/integracion/clientes-anonimizar-pendientes.test.ts`). Un caso del libro con saldo cero y algo vivo exigiría su propia fuente.
  */
 export const FUENTES_EXIGIDAS_PARA_ANONIMIZAR = [
   "SALDO_DEL_LIBRO",
   "CUENTA_CORRIENTE_DEL_CLIENTE",
   "ORDENES_DE_COMPRA_PEDIDAS",
-  "ANTICIPOS_SIN_APLICAR",
-  "CUENTAS_A_COBRAR_DE_CLIENTES",
   "TICKETS_ABIERTOS",
   "CAJA_ABIERTA_CON_EL_CLIENTE",
-  "FACTURAS_Y_GASTOS_SIN_PAGAR",
   "DIFERENCIAS_DE_CONCILIACION",
-  "REINTEGROS_EN_CURSO",
   "ORDENES_DE_COMPRA_EN_BORRADOR",
 ] as const;
 export type IdDeFuenteDeImpedimentos = (typeof FUENTES_EXIGIDAS_PARA_ANONIMIZAR)[number];
@@ -140,21 +130,6 @@ export function fuenteDeOrdenesDeCompra(
 ): FuenteDeImpedimentos {
   return fuenteDePendientes("compras", (empresa, parteId) =>
     ordenes.hayOrdenEnEstado(empresa, parteId, estado),
-  );
-}
-
-/**
- * (2), (6) y (8) y (3): lo pendiente que el libro de saldos guarda por su origen (un asiento original no anulado y con algo sin imputar): el anticipo o pago a cuenta sin aplicar, la factura o
- * gasto sin pagar, el reintegro con crédito abierto y la venta a cuenta del cliente sin cobrar. Es más estricta que «saldo distinto de cero»: un crédito y un cargo que se compensan siguen siendo
- * dos operaciones sin resolver.
- */
-export function fuenteDeAsientosAbiertos(
-  modulo: ImpedimentoDeAnonimizacion["modulo"],
-  saldos: Pick<RepositorioDeSaldos, "hayAsientoAbierto">,
-  origenes: readonly string[],
-): FuenteDeImpedimentos {
-  return fuenteDePendientes(modulo, (empresa, parteId) =>
-    saldos.hayAsientoAbierto(empresa, parteId, origenes),
   );
 }
 
@@ -212,27 +187,10 @@ const REGISTRO_DE_FUENTES: readonly Readonly<{
     id: "ORDENES_DE_COMPRA_PEDIDAS",
     armar: (m) => fuenteDeOrdenesDeCompra(m.compras.ordenesPorEstado, "PEDIDA"),
   },
-  {
-    id: "ANTICIPOS_SIN_APLICAR",
-    armar: (m) => fuenteDeAsientosAbiertos("compras", m.saldos, [ORIGEN_DEL_PAGO_A_CUENTA]),
-  },
-  {
-    id: "CUENTAS_A_COBRAR_DE_CLIENTES",
-    armar: (m) =>
-      fuenteDeAsientosAbiertos("cuenta_corriente", m.saldos, [ORIGEN_DEL_CARGO_DE_VENTA]),
-  },
   { id: "TICKETS_ABIERTOS", armar: (m) => fuenteDeTicketsAbiertos(m.ventas.pendientesDelCliente) },
   {
     id: "CAJA_ABIERTA_CON_EL_CLIENTE",
     armar: (m) => fuenteDeCajaAbiertaConElCliente(m.ventas.pendientesDelCliente, m.sesiones),
-  },
-  {
-    id: "FACTURAS_Y_GASTOS_SIN_PAGAR",
-    armar: (m) => fuenteDeAsientosAbiertos("compras", m.saldos, [ORIGEN_DEL_CARGO_DE_FACTURA]),
-  },
-  {
-    id: "REINTEGROS_EN_CURSO",
-    armar: (m) => fuenteDeAsientosAbiertos("compras", m.saldos, [ORIGEN_DEL_REINTEGRO]),
   },
   {
     id: "ORDENES_DE_COMPRA_EN_BORRADOR",

@@ -10,7 +10,6 @@ import {
   armarAnonimizacionDePartesEnTx,
   crearCopiasDePartes,
   crearImpedimentosDeAnonimizacion,
-  fuenteDeAsientosAbiertos,
   fuenteDeCajaAbiertaConElCliente,
   fuenteDeCuentaDelCliente,
   fuenteDeOrdenesDeCompra,
@@ -216,29 +215,6 @@ describe("las fuentes de operaciones pendientes (DEC-CLI-001, 06/12/2026)", () =
     expect(vistas).toEqual([`${EMPRESA}|${PARTE}|PEDIDA`, `${EMPRESA}|${PARTE}|BORRADOR`]);
   });
 
-  it("asientos abiertos del libro: pasa los orígenes tal cual y devuelve el módulo que se le dijo", async () => {
-    const vistas: string[] = [];
-    const libro = (hay: boolean) => ({
-      hayAsientoAbierto: (empresa: string, parte: string, origenes: readonly string[]) => {
-        vistas.push(`${empresa}|${parte}|${origenes.join(",")}`);
-        return Promise.resolve(hay);
-      },
-    });
-    expect(
-      await fuenteDeAsientosAbiertos("cuenta_corriente", libro(true), ["ventas.ticket"])(
-        EMPRESA,
-        PARTE,
-      ),
-    ).toEqual([{ modulo: "cuenta_corriente", motivo: PENDIENTES }]);
-    expect(
-      await fuenteDeAsientosAbiertos("compras", libro(false), ["compras.factura"])(EMPRESA, PARTE),
-    ).toEqual([]);
-    expect(vistas).toEqual([
-      `${EMPRESA}|${PARTE}|ventas.ticket`,
-      `${EMPRESA}|${PARTE}|compras.factura`,
-    ]);
-  });
-
   it("tickets abiertos y caja abierta con el cliente: la caja se pregunta con lo que Ventas dice y solo impide si alguna sesión no se cerró", async () => {
     const pendientes = (emitido: boolean) => ({
       hayTicketEmitido: () => Promise.resolve(emitido),
@@ -272,12 +248,6 @@ describe("las fuentes de operaciones pendientes (DEC-CLI-001, 06/12/2026)", () =
     const rota = { hayOrdenEnEstado: () => Promise.reject(roto) };
     await expect(fuenteDeOrdenesDeCompra(rota, "PEDIDA")(EMPRESA, PARTE)).rejects.toBe(roto);
     await expect(
-      fuenteDeAsientosAbiertos("compras", { hayAsientoAbierto: () => Promise.reject(roto) }, ["x"])(
-        EMPRESA,
-        PARTE,
-      ),
-    ).rejects.toBe(roto);
-    await expect(
       fuenteDeTicketsAbiertos({ hayTicketEmitido: () => Promise.reject(roto) })(EMPRESA, PARTE),
     ).rejects.toBe(roto);
     await expect(
@@ -290,18 +260,14 @@ describe("las fuentes de operaciones pendientes (DEC-CLI-001, 06/12/2026)", () =
 });
 
 describe("el botón nunca va primero (condición del dueño, 06/12/2026)", () => {
-  it("la lista exigida son las once fuentes de la lista del dueño, sin repetir", () => {
+  it("la lista exigida son las siete fuentes propias (las otras cuatro del dueño las cubre el saldo del libro), sin repetir", () => {
     expect([...FUENTES_EXIGIDAS_PARA_ANONIMIZAR].sort()).toEqual(
       [
-        "ANTICIPOS_SIN_APLICAR",
         "CAJA_ABIERTA_CON_EL_CLIENTE",
-        "CUENTAS_A_COBRAR_DE_CLIENTES",
         "CUENTA_CORRIENTE_DEL_CLIENTE",
         "DIFERENCIAS_DE_CONCILIACION",
-        "FACTURAS_Y_GASTOS_SIN_PAGAR",
         "ORDENES_DE_COMPRA_EN_BORRADOR",
         "ORDENES_DE_COMPRA_PEDIDAS",
-        "REINTEGROS_EN_CURSO",
         "SALDO_DEL_LIBRO",
         "TICKETS_ABIERTOS",
       ].sort(),
