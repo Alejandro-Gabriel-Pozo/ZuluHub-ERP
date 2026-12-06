@@ -82,6 +82,16 @@ const SIN_CAMINO_DE_ESCRITURA: Readonly<Record<string, Entrada>> = {
     tipo: "LLENADA_POR_LA_BASE",
     motivo: "el instante de la anulación lo pone el disparador al pasar la orden a ANULADA (0066)",
   },
+  "diferencia_de_compra.base_de_comparacion": {
+    tipo: "LLENADA_POR_LA_BASE",
+    motivo:
+      "NETO o TOTAL lo deriva el disparador de alta de la factura de origen (0146); el servidor no la manda, y si alguien la manda distinta el disparador la rechaza",
+  },
+  "diferencia_de_compra.pedida_en": {
+    tipo: "LLENADA_POR_LA_BASE",
+    motivo:
+      "el instante en que se pidió el documento lo pone el disparador al pasar la diferencia a pedida (0146)",
+  },
   "diferencia_de_compra.resuelta_en": {
     tipo: "LLENADA_POR_LA_BASE",
     motivo:
