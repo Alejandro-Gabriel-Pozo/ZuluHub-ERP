@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { registrarEgresoEnTx } from "../../src/modulos/caja/egreso/egreso-por-origen";
+import { registrarIngresoEnTx } from "../../src/modulos/caja/egreso/ingreso-por-origen";
 import { armarCaja, crearEntornoDeCaja } from "./caja-configuracion-apoyo";
 import { cobrarComoVentas, crearMundoDeCobro, entradaDeCobro, importe } from "./caja-cobrar-apoyo";
 import { claveNueva, conAhora, instanteLocal, pesos } from "./caja-operacion-apoyo";
@@ -11,7 +12,7 @@ import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
  * Cómo se llaman los egresos en la lista de movimientos de la caja (PR-CAJ-2, F-06) con una base real: la consulta `movimientosDeSesion` devuelve, junto a la clase, el NOMBRE del movimiento, y el de un egreso
  * sale de su origen: un pago a proveedor (la auditoría de su alta), una salida de dinero y una devolución (su fila en `movimiento_de_dinero`, que las distingue por la categoría) o, sin origen conocido, «egreso manual».
  * Cubre: los cuatro egresos en la misma sesión, que una devolución NUNCA salga como salida de dinero, el aislamiento por empresa (una auditoría de otra empresa que cita el mismo movimiento no cambia el nombre),
- * que sin fila de auditoría legible el egreso sea «egreso manual» y que la lista no cambie lo que ya hace (los demás movimientos conservan su nombre).
+ * que un ingreso por el reintegro de un proveedor salga como tal (y que repetirlo no duplique el movimiento), que sin fila de auditoría legible el egreso sea «egreso manual» y que la lista no cambie lo que ya hace (los demás movimientos conservan su nombre).
  */
 const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 90_000 });
@@ -116,6 +117,25 @@ describe.skipIf(base === null)("caja: el nombre de cada movimiento de la lista",
     });
     if (!devolucion.ok) throw new Error(`devolución: ${JSON.stringify(devolucion.error)}`);
 
+    // 5) Ingreso por reintegro del proveedor: el ingreso por origen que usa compras (CP-4b), con el origen en la auditoría de su alta.
+    const reintegroId = randomUUID();
+    const ingresar = () =>
+      entorno.ejecutar({ contexto: ctx(6) }, (tx) =>
+        registrarIngresoEnTx(tx, ctx(6), {
+          cajaId: m.cajaId,
+          sucursalId: m.sucursal,
+          origen: { tipo: "REINTEGRO_DE_PROVEEDOR", id: reintegroId },
+          importe: pesos("50.00"),
+          motivo: "Reintegro del proveedor por mercadería devuelta",
+        }),
+      );
+    const ingreso = await ingresar();
+    if (!ingreso.ok) throw new Error(`ingreso: ${JSON.stringify(ingreso)}`);
+    // Idempotencia: repetir el mismo reintegro devuelve el mismo movimiento y no mete la plata dos veces.
+    const repetido = await ingresar();
+    if (!repetido.ok) throw new Error(`ingreso repetido: ${JSON.stringify(repetido)}`);
+    expect(repetido.valor.movimientoId).toBe(ingreso.valor.movimientoId);
+
     const ids = async (motivo: string): Promise<string> =>
       (
         await dueno.query<{ id: string }>(
@@ -129,6 +149,7 @@ describe.skipIf(base === null)("caja: el nombre de cada movimiento de la lista",
       sesionId,
       manualId: manual.valor.movimientoId,
       pagoId: await ids("Pago de factura"),
+      reintegroId: ingreso.valor.movimientoId,
       salidaId: salida.valor.movimientoId,
       devolucionId: (
         await dueno.query<{ id: string }>(
@@ -166,8 +187,43 @@ describe.skipIf(base === null)("caja: el nombre de cada movimiento de la lista",
       clase: "EGRESO_MANUAL",
       nombre: "DEVOLUCION",
     });
-    const otros = [...movimientos.values()].filter((x) => x.clase !== "EGRESO_MANUAL");
+    expect(movimientos.get(s.reintegroId)).toEqual({
+      clase: "INGRESO_MANUAL",
+      nombre: "REINTEGRO_DE_PROVEEDOR",
+    });
+    const otros = [...movimientos.values()].filter(
+      (x) => x.clase !== "EGRESO_MANUAL" && x.clase !== "INGRESO_MANUAL",
+    );
     expect(otros.map((x) => x.nombre).sort()).toEqual(["COBRO", "FONDO_INICIAL"]);
+  });
+
+  it("un reintegro repetido deja un solo movimiento de ingreso en la lista", async () => {
+    const s = await sesionConEgresos();
+    const ingresos = [...(await lista(s)).values()].filter((x) => x.clase === "INGRESO_MANUAL");
+    expect(ingresos).toHaveLength(1);
+  });
+
+  it("aislamiento: la auditoría de OTRA empresa que cita un ingreso manual como reintegro no le cambia el nombre", async () => {
+    const s = await sesionConEgresos();
+    const otra = await mundo();
+    const manualIngreso = await caja.casos.registrarMovimientoManual(s.ctx(7), {
+      claveDeIdempotencia: claveNueva(),
+      sesionId: s.sesionId,
+      sentido: "INGRESO",
+      importe: pesos("5.00"),
+      motivo: "Ingreso suelto",
+    });
+    if (!manualIngreso.ok)
+      throw new Error(`ingreso manual: ${JSON.stringify(manualIngreso.error)}`);
+    await dueno.query(
+      "insert into auditoria_empresa (empresa_id, accion, entidad, entidad_id, despues) values ($1, 'MOVIMIENTO_MANUAL_REGISTRADO', 'movimiento_caja', $2, $3)",
+      [
+        otra.empresa,
+        manualIngreso.valor.movimientoId,
+        JSON.stringify({ origenTipo: "REINTEGRO_DE_PROVEEDOR" }),
+      ],
+    );
+    expect((await lista(s)).get(manualIngreso.valor.movimientoId)?.nombre).toBe("INGRESO_MANUAL");
   });
 
   it("una devolución nunca sale como «Salida de dinero» (comparten el origen en la auditoría)", async () => {

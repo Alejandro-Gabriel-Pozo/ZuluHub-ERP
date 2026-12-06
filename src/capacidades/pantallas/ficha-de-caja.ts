@@ -18,7 +18,7 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
  *  5. «Cierre del día» (la otra fila del grupo «Caja» de `menu-por-areas.html`): no existe todavía y no se declara.
  *
  *  6. Sin ingreso, egreso, ajuste ni anulación de movimientos: la maqueta los trae y se reemplazan por el acto único de ingreso y salida de dinero (decisión del 18/11): no se construyen con la versión
- *     vieja. La lista de la jornada es solo de lectura y cada movimiento se muestra por su NOMBRE (PR-CAJ-2, F-06): un egreso por su origen (pago a proveedor, salida de dinero, devolución o egreso manual); nunca la clase interna.
+ *     vieja. La lista de la jornada es solo de lectura y cada movimiento se muestra por su NOMBRE (PR-CAJ-2, F-06): un egreso por su origen (pago a proveedor, salida de dinero, devolución o egreso manual) y el ingreso de un reintegro del proveedor como «Reintegro del proveedor» (texto de Compras, reusado); nunca la clase interna.
  *  7. Cierre con diferencia: el arqueo muestra la diferencia con su signo (en rojo si falta, en aviso si sobra) y deja cerrar (criterio permisivo del 18/11, SUPUESTO P2, DEC-0768): no pide nota ni bloquea, y no suma texto.
  *  8. «Volver» en «Contar» solo vuelve a la vista anterior y no cancela el cierre (SUPUESTO, DEC-0455).
  *
@@ -83,6 +83,12 @@ const DE_PR_CAJ_2_POR_DELEGACION: FuenteDeTexto = {
     "el dueño, por delegación (decisiones-del-dueno-2026-11.md, fila 173) y DEC-CAJ-105: «Ingreso manual», «Ajuste» y «Devolución» son palabras ya usadas en el sistema, paralelas a «Egreso manual», sin dinero, permisos ni fiscal",
   donde:
     "Pedernal-docs, brief PR-CAJ-2 §6 (Diseño, 05/12/2026); arquitectura/decisiones/registro/DEC-CAJ-105.json",
+};
+const DEL_REINTEGRO_DEL_PROVEEDOR: FuenteDeTexto = {
+  decidio:
+    "el dueño, 05/12/2026: «Reintegro del proveedor» aprobado para el estado de cuenta de Compras (DEC-COM-116); la caja reusa la misma clave para nombrar el ingreso de ese reintegro en efectivo, sin texto nuevo",
+  donde:
+    "Pedernal-docs, briefs/libro/PR-CP-4-reintegro-del-proveedor.md §6; arquitectura/decisiones/registro/DEC-COM-116.json; brief PR-CAJ-2 (aviso de Padre, 06/12/2026)",
 };
 const USO_DEL_BLOQUE = "BloqueDeCaja.cliente.tsx";
 const USO_DEL_MODELO = "modelo-de-la-caja.ts";
@@ -292,6 +298,10 @@ export const FICHA_DE_CAJA = {
     },
     "caja.movimiento.ajuste": { usos: [USO_DEL_MODELO], fuente: DE_PR_CAJ_2_POR_DELEGACION },
     "caja.movimiento.devolucion": { usos: [USO_DEL_MODELO], fuente: DE_PR_CAJ_2_POR_DELEGACION },
+    "compras.cuenta.reintegro_del_proveedor": {
+      usos: [USO_DEL_MODELO],
+      fuente: DEL_REINTEGRO_DEL_PROVEEDOR,
+    },
     "caja.movimiento.anulacion": {
       usos: [USO_DEL_MODELO],
       fuente: {

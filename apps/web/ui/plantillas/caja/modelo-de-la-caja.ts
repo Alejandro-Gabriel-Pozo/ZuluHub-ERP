@@ -88,6 +88,7 @@ export const TEXTO_DEL_NOMBRE_DE_MOVIMIENTO = {
   PAGO_A_PROVEEDOR: "caja.movimiento.pago_a_proveedor",
   SALIDA_DE_DINERO: "caja.salida.titulo",
   DEVOLUCION: "caja.movimiento.devolucion",
+  REINTEGRO_DE_PROVEEDOR: "compras.cuenta.reintegro_del_proveedor",
 } as const satisfies Readonly<Record<string, ClaveDeTexto>>;
 
 /**

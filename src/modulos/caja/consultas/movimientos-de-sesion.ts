@@ -151,7 +151,7 @@ export function armarMovimientosDeSesion({ transacciones, reglas }: Dependencias
             return {
               id: m.id,
               clase: m.clase,
-              nombre: nombreDelMovimiento(m.clase, m.origenDelEgreso),
+              nombre: nombreDelMovimiento(m.clase, m.origenParaNombrar),
               medioDePagoId: m.medioDePagoId,
               medioTipo: m.medioTipo,
               medioNombre: m.medioNombre,

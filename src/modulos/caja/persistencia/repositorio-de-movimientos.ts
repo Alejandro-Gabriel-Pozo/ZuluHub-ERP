@@ -8,8 +8,8 @@ import {
   type PersonaId,
   type SucursalId,
 } from "../../../primitivas/identificadores/marca";
-import type { OrigenDeEgresoParaNombrar } from "../nombre-del-movimiento";
-import { origenesDeLosEgresos } from "./origenes-de-egresos";
+import type { OrigenParaNombrar } from "../nombre-del-movimiento";
+import { origenesDeLosMovimientos } from "./origenes-de-movimientos";
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import { esUuid } from "../dominio/identificadores";
 import type { ClaseDeMovimiento, EstadoDeSesion, TipoDeMedio } from "../estados";
@@ -83,10 +83,10 @@ export type MovimientoDeLista = MovimientoGuardado &
     /** El id de la anulación de este movimiento, si ya se anuló. */
     anuladoPor: string | null;
     /**
-     * De dónde salió un egreso (`EGRESO_MANUAL`), para nombrarlo: `DEVOLUCION` o `SALIDA_DE_DINERO` si figura en `movimiento_de_dinero` (por su categoría), `PAGO_A_PROVEEDOR` si la auditoría de su alta lo dice;
+     * De dónde salió un movimiento manual (`EGRESO_MANUAL` o `INGRESO_MANUAL`), para nombrarlo (un ingreso solo puede venir de un reintegro del proveedor, `REINTEGRO_DE_PROVEEDOR`, por la auditoría de su alta). Para un egreso: `DEVOLUCION` o `SALIDA_DE_DINERO` si figura en `movimiento_de_dinero` (por su categoría), `PAGO_A_PROVEEDOR` si la auditoría de su alta lo dice;
      * `null` si no se puede identificar (un egreso manual) y en toda clase que no es un egreso. Nunca se deduce de la clave de idempotencia.
      */
-    origenDelEgreso: OrigenDeEgresoParaNombrar | null;
+    origenParaNombrar: OrigenParaNombrar | null;
   }>;
 
 /**
@@ -370,10 +370,12 @@ export function crearRepositorioDeMovimientos(db: Kysely<CajaDb>): RepositorioDe
         .orderBy("m.id")
         .limit(limite)
         .execute();
-      const origenes = await origenesDeLosEgresos(
+      const origenes = await origenesDeLosMovimientos(
         db,
         empresa,
-        filas.filter((f) => f.clase === "EGRESO_MANUAL").map((f) => f.id),
+        filas
+          .filter((f) => f.clase === "EGRESO_MANUAL" || f.clase === "INGRESO_MANUAL")
+          .map((f) => f.id),
       );
       return filas.map((fila) => ({
         ...aMovimiento(fila),
@@ -381,7 +383,7 @@ export function crearRepositorioDeMovimientos(db: Kysely<CajaDb>): RepositorioDe
         medioNombre: fila.medio_nombre,
         cuentaNombre: fila.cuenta_nombre,
         anuladoPor: fila.anulado_por,
-        origenDelEgreso: origenes.get(fila.id) ?? null,
+        origenParaNombrar: origenes.get(fila.id) ?? null,
       }));
     },
   };
