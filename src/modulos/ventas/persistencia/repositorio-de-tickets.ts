@@ -1,5 +1,6 @@
 import { sql, type Kysely } from "kysely";
 import {
+  esUuidCanonico,
   personaId,
   sucursalId,
   type EmpresaId,
@@ -128,6 +129,19 @@ interface RepositorioDeTicketsSolos {
     alta: AltaDeTicket,
   ): Promise<Readonly<{ id: TicketId; fechaNegocio: FechaCivil }>>;
   obtener(empresa: EmpresaId, id: TicketId): Promise<Ticket | null>;
+  /**
+   * Si el cliente tiene algún ticket EMITIDO (cerrado y todavía sin cobrar ni anular) cargado a su nombre: sí o no, sin datos del ticket. La usa la composición para decidir si se
+   * puede anonimizar a la persona (DEC-CLI-001). Un id que no es un UUID no es el de ningún cliente.
+   */
+  hayTicketEmitidoDelCliente(empresa: EmpresaId, parteId: string): Promise<boolean>;
+  /**
+   * Dónde cayó en caja lo que se le vendió al cliente: las sesiones de caja (`ticket.sesion_de_caja_id`) y los cobros (`aplicacion_de_cobro.cobro_id`, el id del movimiento de caja) de sus
+   * tickets no anulados. Solo ids opacos, sin importes ni datos de la persona. Ventas no conoce las sesiones: la composición le pregunta a Caja cuáles siguen sin cerrar (DEC-CLI-001).
+   */
+  cajaDeLosTicketsDelCliente(
+    empresa: EmpresaId,
+    parteId: string,
+  ): Promise<Readonly<{ sesiones: readonly string[]; cobros: readonly string[] }>>;
   obtenerPorCuenta(empresa: EmpresaId, cuenta: CuentaId): Promise<Ticket | null>;
   /** Inserta el ejemplar con su grupo y sus renglones. */
   insertarEjemplar(empresa: EmpresaId, alta: AltaDeEjemplar): Promise<void>;
@@ -244,6 +258,50 @@ export function crearRepositorioDeTickets(db: Kysely<VentasDb>): RepositorioDeTi
       return { id: ticketId(fila.id), fechaNegocio: fila.fecha_negocio as FechaCivil };
     },
 
+    async hayTicketEmitidoDelCliente(empresa, parteId) {
+      if (!esUuidCanonico(parteId)) return false;
+      const fila = await db
+        .selectFrom("ticket")
+        .select("id")
+        .where("empresa_id", "=", empresa)
+        .where("cargado_a_parte_id", "=", parteId)
+        .where("estado", "=", "EMITIDO")
+        .limit(1)
+        .executeTakeFirst();
+      return fila !== undefined;
+    },
+    async cajaDeLosTicketsDelCliente(empresa, parteId) {
+      if (!esUuidCanonico(parteId)) return { sesiones: [], cobros: [] };
+      const sesiones = await db
+        .selectFrom("ticket")
+        .select("sesion_de_caja_id")
+        .distinct()
+        .where("empresa_id", "=", empresa)
+        .where("cargado_a_parte_id", "=", parteId)
+        .where("estado", "<>", "ANULADO")
+        .where("sesion_de_caja_id", "is not", null)
+        .execute();
+      const cobros = await db
+        .selectFrom("ticket as t")
+        .innerJoin("cobranza_de_ticket as c", (j) =>
+          j.onRef("c.ticket_id", "=", "t.id").onRef("c.empresa_id", "=", "t.empresa_id"),
+        )
+        .innerJoin("aplicacion_de_cobro as a", (j) =>
+          j.onRef("a.cobranza_id", "=", "c.id").onRef("a.empresa_id", "=", "c.empresa_id"),
+        )
+        .select("a.cobro_id")
+        .distinct()
+        .where("t.empresa_id", "=", empresa)
+        .where("t.cargado_a_parte_id", "=", parteId)
+        .where("t.estado", "<>", "ANULADO")
+        .execute();
+      return {
+        sesiones: sesiones.flatMap((f) =>
+          f.sesion_de_caja_id === null ? [] : [f.sesion_de_caja_id],
+        ),
+        cobros: cobros.map((f) => f.cobro_id),
+      };
+    },
     async obtener(empresa, id) {
       if (!esUuid(id)) return null;
       const fila = await seleccionarTicket()

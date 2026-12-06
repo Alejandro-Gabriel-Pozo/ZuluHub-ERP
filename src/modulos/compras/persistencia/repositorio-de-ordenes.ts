@@ -95,6 +95,15 @@ export interface RepositorioDeOrdenes {
     lineas: readonly NuevaLineaDeOrden[],
   ): Promise<void>;
   lineasDe(empresa: EmpresaId, ordenId: string): Promise<readonly LineaDeOrdenGuardada[]>;
+  /**
+   * Si el proveedor tiene alguna orden de compra en ese estado (sí o no, sin datos de la orden). La usa la composición para decidir si se puede anonimizar al proveedor
+   * (DEC-CLI-001): una orden PEDIDA o en BORRADOR es una operación sin resolver. Un id que no es un UUID no es el de ningún proveedor.
+   */
+  hayOrdenEnEstado(
+    empresa: EmpresaId,
+    proveedorId: string,
+    estado: EstadoDeOrden,
+  ): Promise<boolean>;
   /** Cambia la cabecera de un BORRADOR si la versión es la esperada; `false` si ya cambió. */
   actualizarCabecera(
     empresa: EmpresaId,
@@ -247,6 +256,18 @@ export function crearRepositorioDeOrdenes(db: Kysely<ComprasDb>): RepositorioDeO
           })),
         )
         .execute();
+    },
+    async hayOrdenEnEstado(empresa, proveedorId, estado) {
+      if (!esUuid(proveedorId)) return false;
+      const fila = await db
+        .selectFrom("orden_de_compra")
+        .select("id")
+        .where("empresa_id", "=", empresa)
+        .where("proveedor_id", "=", proveedorId)
+        .where("estado", "=", estado)
+        .limit(1)
+        .executeTakeFirst();
+      return fila !== undefined;
     },
     async lineasDe(empresa, ordenId) {
       if (!esUuid(ordenId)) return [];
