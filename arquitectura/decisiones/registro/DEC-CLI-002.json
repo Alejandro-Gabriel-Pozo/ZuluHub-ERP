@@ -4,7 +4,7 @@
   "quien": "padre",
   "tipo": "COMERCIAL",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "Caja abierta con el cliente se deriva por el ticket cargado a su nombre y su sesión de caja no cerrada. Anticipos, ventas a cuenta, facturas, gastos y reintegros los cubre el saldo del libro, sin fuente propia.",
+  "decision": "Caja abierta con el cliente se deriva del ticket a su nombre con sesión no cerrada; anticipos, ventas a cuenta, facturas, gastos y reintegros los cubre el saldo del libro, sin fuente propia.",
   "que_cambia": "Qué impide anonimizar: no existe seña ni otra tabla de cuentas a cobrar y la caja no guarda a la persona. Revertir: cambiar la fuente de caja o sumar una fuente propia en la lista de la composición.",
   "donde": "Padre, 06/12/2026 (caja abierta vía ticket; cuatro fuentes cubiertas por el saldo); src/composicion/anonimizacion-de-partes.ts. Pendiente de OK del dueño"
 }
