@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-164",
+  "fecha": "2026-12-05",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "El rótulo del ingreso en la lista de movimientos es «Reintegro del proveedor» (ya aprobado), sin texto nuevo.",
+  "que_cambia": "Los errores (sin caja abierta, caja en cierre, sin efectivo suficiente) son los que ya existen para el pago en efectivo; el motivo lo escribe quien registra el reintegro.",
+  "donde": "src/modulos/caja/egreso/ingreso-por-origen.ts (registrarIngresoEnTx, anularIngresoEnTx); brief PR-CAJ-5 (Diseño, 05/12/2026); decisiones-del-dueno-2026-12.md; confirmada por el dueño el 05/12/2026, vía el orquestador"
+}
