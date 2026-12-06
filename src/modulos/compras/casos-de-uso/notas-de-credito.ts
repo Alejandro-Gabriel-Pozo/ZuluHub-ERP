@@ -162,12 +162,7 @@ export function armarRegistrarNota(dependencias: DependenciasDeCompras, variante
           ) {
             return err("PUNTO_DE_VENTA_NO_DECLARADO");
           }
-          const credito = await control.resolverLaCondicionDelCredito(tx, contexto, dependencias, {
-            tipo: nota.tipo,
-            fecha: nota.fecha,
-            periodo: nota.periodo ?? null,
-            motivo: nota.motivoDeCondicionDistinta ?? null,
-          });
+          const credito = await control.condicionDeLaNota(tx, contexto, dependencias, nota);
           if (!credito.ok) return credito;
           const calculado = calcularComprobante({
             tipo: nota.tipo,

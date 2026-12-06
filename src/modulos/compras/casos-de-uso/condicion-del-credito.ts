@@ -12,6 +12,7 @@ import {
   periodoDeImputacion,
   resolverElControl,
 } from "../dominio/condicion-del-periodo";
+import type { NotaPedida } from "../dominio/nota-de-credito";
 import type { DependenciasDeCompras, TxDeCompras } from "./contrato";
 import type { ErrorDeCompras } from "./errores";
 
@@ -97,3 +98,17 @@ export const columnasDelControl = (c: CondicionDelCredito) => ({
   condicionDeIvaALaFecha: c.condicionALaFecha,
   motivoDeCondicionDistinta: c.motivoDeCondicionDistinta,
 });
+
+/** La misma regla para una nota (de crédito o de débito): su tipo, su fecha, su período y el motivo que trajo. */
+export const condicionDeLaNota = (
+  tx: TxDeCompras,
+  contexto: ContextoOperativo,
+  dependencias: Pick<DependenciasDeCompras, "ivaDeLaEmpresa">,
+  nota: NotaPedida,
+) =>
+  resolverLaCondicionDelCredito(tx, contexto, dependencias, {
+    tipo: nota.tipo,
+    fecha: nota.fecha,
+    periodo: nota.periodo ?? null,
+    motivo: nota.motivoDeCondicionDistinta ?? null,
+  });
