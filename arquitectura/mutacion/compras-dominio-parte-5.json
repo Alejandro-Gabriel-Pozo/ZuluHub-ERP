@@ -1,0 +1,7 @@
+{
+  "grupo": "compras (dominio, parte 5)",
+  "archivos": "src/modulos/compras/dominio/ajuste-de-imputacion.ts,src/modulos/compras/dominio/control-de-recepcion.ts,src/modulos/compras/dominio/devolucion.ts,src/modulos/compras/dominio/gasto-por-rubro/datos.ts,src/modulos/compras/dominio/huella.ts,src/modulos/compras/dominio/marca-de-salida.ts,src/modulos/compras/dominio/pago-a-cuenta.ts",
+  "minutos": 11.8,
+  "pruebas": "src/modulos/compras",
+  "nivel": "CRITICO"
+}

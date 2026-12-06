@@ -4,6 +4,7 @@ import {
   huellaDeAnularOrden,
   huellaDeCancelarOrden,
   huellaDeCerrarOrden,
+  huellaDeConciliarAlAbrir,
   huellaDelProductoDeLaOrden,
 } from "./huella";
 
@@ -71,5 +72,21 @@ describe("la huella del producto de un cierre", () => {
     ]) {
       expect(otra).not.toBe(base);
     }
+  });
+  it("la del ajuste de la conciliación cambia con la orden, el teórico y lo contado («No sé» no es 0)", () => {
+    const base = huellaDeConciliarAlAbrir("o1", "25.0000", "8.0000");
+    expect(base).toMatch(/^[0-9a-f]{64}$/);
+    expect(huellaDeConciliarAlAbrir("o1", "25.0000", "8.0000")).toBe(base);
+    for (const otra of [
+      huellaDeConciliarAlAbrir("o2", "25.0000", "8.0000"),
+      huellaDeConciliarAlAbrir("o1", "26.0000", "8.0000"),
+      huellaDeConciliarAlAbrir("o1", "25.0000", "9.0000"),
+      huellaDeConciliarAlAbrir("o1", "25.0000", null),
+      huellaDeConciliarAlAbrir("o1", "25.0000", "0.0000"),
+    ])
+      expect(otra).not.toBe(base);
+    expect(huellaDeConciliarAlAbrir("o1", "25.0000", null)).not.toBe(
+      huellaDeConciliarAlAbrir("o1", "25.0000", "0.0000"),
+    );
   });
 });

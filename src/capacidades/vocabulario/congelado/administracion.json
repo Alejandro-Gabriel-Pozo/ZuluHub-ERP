@@ -2353,6 +2353,19 @@
       "decision": "DEC-IDE-002"
     }
   },
+  "roles.accion.compras.configurar_tolerancias": {
+    "porDefecto": "Configurar las tolerancias de las diferencias de compra",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-002"
+    }
+  },
   "roles.accion.compras.corregir": {
     "porDefecto": "Corregir una compra ya registrada",
     "usos": [

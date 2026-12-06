@@ -13,6 +13,7 @@ import { decidirExistenciaNegativa, type DecisionDeNegativo } from "../dominio/c
 import { decidirPorHuella } from "../dominio/huella";
 import {
   comprobarCoherencia,
+  ORIGEN_CONCILIACION_DE_TANDA,
   ORIGEN_CORRECCION_DE_RECEPCION,
   ORIGEN_DEVOLUCION_A_PROVEEDOR,
   ORIGEN_EJEMPLAR_DE_TICKET,
@@ -42,6 +43,7 @@ const ORIGENES_DE_OTRO_MODULO: readonly string[] = [
   ORIGEN_DEVOLUCION_A_PROVEEDOR,
   ORIGEN_CORRECCION_DE_RECEPCION,
   ORIGEN_TRANSFORMACION,
+  ORIGEN_CONCILIACION_DE_TANDA,
 ];
 
 /**
@@ -131,7 +133,8 @@ export async function buscarRepeticion(
 const llaveDe = (depositoId: string, articuloId: string): string =>
   llaveDeSaldo(depositoId, articuloId);
 
-function saldoComoCantidad(texto: string): CantidadConSigno {
+/** El saldo guardado como cantidad con signo: la única lectura del texto del saldo (el libro, los faltantes y la conciliación la comparten). */
+export function saldoComoCantidad(texto: string): CantidadConSigno {
   const leido = cantidadConSignoDesdeTexto(texto);
   if (!leido.ok) throw new RangeError("stock: el saldo guardado no es una cantidad");
   return leido.valor;

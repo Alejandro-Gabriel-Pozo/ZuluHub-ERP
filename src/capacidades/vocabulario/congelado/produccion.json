@@ -108,6 +108,105 @@
       "decision": "DEC-PRO-004"
     }
   },
+  "produccion.conciliar.pregunta": {
+    "porDefecto": "¿Cuánto queda de {producto}?",
+    "marcadores": ["producto"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/produccion/modelo-de-nueva-orden.ts",
+        "nombre": "opcionesDeProducto"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PRO-113"
+    }
+  },
+  "produccion.conciliar.saldo_teorico": {
+    "porDefecto": "Según los registros, deberían quedar {cantidad}.",
+    "marcadores": ["cantidad"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/produccion/modelo-de-nueva-orden.ts",
+        "nombre": "opcionesDeProducto"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PRO-100"
+    }
+  },
+  "produccion.conciliar.no_se": {
+    "porDefecto": "No sé",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/produccion/modelo-de-nueva-orden.ts",
+        "nombre": "textosDeNuevaOrden"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PRO-106"
+    }
+  },
+  "produccion.conciliar.pendiente": {
+    "porDefecto": "Pendiente de conciliación",
+    "fuente": {
+      "decision": "DEC-PRO-106"
+    }
+  },
+  "produccion.conciliar.diferencia_de_la_tanda": {
+    "porDefecto": "Diferencia de la tanda",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/modulos/produccion/dominio/conciliacion.ts",
+        "nombre": "detalleDelAjusteDeConciliacion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PRO-106"
+    }
+  },
+  "produccion.conciliar.inconsistencia": {
+    "porDefecto": "Más de lo esperado",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/modulos/produccion/dominio/conciliacion.ts",
+        "nombre": "detalleDelAjusteDeConciliacion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PRO-103"
+    }
+  },
+  "produccion.error.conciliacion_invalida": {
+    "porDefecto": "Escribí cuánto quedó, con el 0 si no queda nada, o elegí «No sé».",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/capacidades/experiencia/respuesta-de-produccion.ts",
+        "nombre": "CLAVES_DE_ERRORES_DE_PRODUCCION"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PRO-106"
+    }
+  },
+  "produccion.error.unidad_de_la_conciliacion": {
+    "porDefecto": "Cargá lo que quedó en la unidad del producto.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/capacidades/experiencia/respuesta-de-produccion.ts",
+        "nombre": "CLAVES_DE_ERRORES_DE_PRODUCCION"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PRO-106"
+    }
+  },
   "produccion.lista.todas": {
     "porDefecto": "Todas"
   },
