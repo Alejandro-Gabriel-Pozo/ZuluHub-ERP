@@ -2,6 +2,7 @@
   "corte": "2026-11-26",
   "familias": {
     "ANO": "Anonimización",
+    "AUD": "Auditoría de invariantes",
     "CAJ": "Caja: piso de efectivo y sesiones",
     "CAT": "Catálogo, cartas y logo",
     "CCL": "Cuenta corriente de clientes",
