@@ -70,6 +70,7 @@ export function armarConsultasDeFicha(leer: Lector) {
           entrada.parteId,
           200,
           await tx.autorizacion.sucursalesDelActor(contexto),
+          contexto.personaId,
         );
         const pagos = await tx.pagosDeProveedor.vigentesDe(
           contexto.empresaId,

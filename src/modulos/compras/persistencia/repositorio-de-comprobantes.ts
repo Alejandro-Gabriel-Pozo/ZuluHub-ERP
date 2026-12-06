@@ -82,6 +82,7 @@ export interface RepositorioDeComprobantes {
     proveedorId: string,
     limite: number,
     sucursales: "TODAS" | readonly string[],
+    personaId: string | null,
   ): Promise<readonly ComprobanteGuardado[]>;
   /**
    * ¿El comprobante cae dentro de las sucursales del alcance de quien pide? (`TODAS`: sí, si existe; lista vacía: no.) Un comprobante no tiene sucursal propia: se deriva de sus recepciones o de la
@@ -91,6 +92,7 @@ export interface RepositorioDeComprobantes {
     empresa: EmpresaId,
     comprobanteId: string,
     sucursales: "TODAS" | readonly string[],
+    personaId: string | null,
   ): Promise<boolean>;
   /** La recepción a la que apuntan las líneas del comprobante (en N1 y N2, una sola), o `null` si no apunta a ninguna. */
   recepcionIdDe(empresa: EmpresaId, comprobanteId: string): Promise<string | null>;
@@ -190,7 +192,7 @@ export function crearRepositorioDeComprobantes(db: Kysely<ComprasDb>): Repositor
       }
       return vigentes;
     },
-    async delProveedor(empresa, proveedorId, limite, sucursales) {
+    async delProveedor(empresa, proveedorId, limite, sucursales, personaId) {
       if (!esUuid(proveedorId)) return [];
       if (sucursales !== "TODAS" && sucursales.length === 0) return [];
       let consulta = db
@@ -198,7 +200,8 @@ export function crearRepositorioDeComprobantes(db: Kysely<ComprasDb>): Repositor
         .select(COLUMNAS)
         .where("c.empresa_id", "=", empresa)
         .where("c.proveedor_id", "=", proveedorId);
-      if (sucursales !== "TODAS") consulta = consulta.where(comprobanteEnElAlcance(sucursales));
+      if (sucursales !== "TODAS")
+        consulta = consulta.where(comprobanteEnElAlcance(sucursales, personaId));
       const filas = await consulta
         .orderBy(sql`c.fecha_negocio`, "desc")
         .orderBy("c.registrado_en", "desc")
@@ -207,7 +210,7 @@ export function crearRepositorioDeComprobantes(db: Kysely<ComprasDb>): Repositor
         .execute();
       return filas.map(aComprobante);
     },
-    async enElAlcance(empresa, comprobanteId, sucursales) {
+    async enElAlcance(empresa, comprobanteId, sucursales, personaId) {
       if (!esUuid(comprobanteId)) return false;
       if (sucursales !== "TODAS" && sucursales.length === 0) return false;
       let consulta = db
@@ -215,7 +218,8 @@ export function crearRepositorioDeComprobantes(db: Kysely<ComprasDb>): Repositor
         .select("c.id")
         .where("c.empresa_id", "=", empresa)
         .where("c.id", "=", comprobanteId);
-      if (sucursales !== "TODAS") consulta = consulta.where(comprobanteEnElAlcance(sucursales));
+      if (sucursales !== "TODAS")
+        consulta = consulta.where(comprobanteEnElAlcance(sucursales, personaId));
       return (await consulta.executeTakeFirst()) !== undefined;
     },
     async recepcionIdDe(empresa, comprobanteId) {
