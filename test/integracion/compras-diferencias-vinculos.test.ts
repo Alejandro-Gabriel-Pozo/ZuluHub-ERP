@@ -279,6 +279,38 @@ describe.skipIf(base === null)("compras: vínculos de las diferencias con sus do
       entidad_id: x.cantidad,
       despues: { estado: "ESPERANDO_DOCUMENTO", motivo: "DOCUMENTO_ANULADO" },
     });
+    // la base valúa la devolución: con 1 unidad (0,0001 g) no se cubre toda la plata, aunque el llamador lo pida por SQL directo
+    await c.casos.cambiarLoPedidoDeUnaDiferencia(x.e.gerente, {
+      diferenciaId: x.cantidad,
+      resolucion: "DEVOLUCION",
+      motivo: "Sigue esperando",
+    });
+    const d3 = valorDe(
+      await c.casos.devolverAlProveedor(x.e.gerente, {
+        clave: nuevoId(),
+        sucursalId: x.e.sucursal,
+        proveedorId: x.proveedor,
+        depositoId: x.deposito,
+        motivoId: motivo,
+        lineas: [{ productoId: x.harina, cantidad: "1000" }],
+      }),
+    );
+    const intento = await c.dueno
+      .query(
+        `insert into vinculo_de_diferencia (empresa_id, diferencia_id, devolucion_id, linea_de_devolucion, importe_cubierto, cantidad_cubierta, vinculado_por, clave_idempotencia, huella)
+         values ($1, $2, $3, 1, 50000, 0.0001, $4, $5, $6)`,
+        [
+          x.e.empresa,
+          x.cantidad,
+          d3.devolucionId,
+          x.e.personaDelGerente,
+          nuevoId(),
+          "a".repeat(64),
+        ],
+      )
+      .then(() => "ok")
+      .catch((e: { constraint?: string }) => e.constraint);
+    expect(intento).toBe("vinculo_supera_el_valor_de_la_cantidad");
     // una devolución de otro artículo no cubre esta diferencia
     const otroProducto = (await c.articulo(x.e, { unidadBase: "GRAMO", dimension: "MASA" }))
       .producto;
