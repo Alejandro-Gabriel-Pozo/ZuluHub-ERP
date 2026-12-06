@@ -25,17 +25,6 @@ export type OpcionDeProducto = Readonly<{
   conciliacion: ConciliacionDeLaOpcion | null;
 }>;
 
-/**
- * El plural regular de lo que dice el catálogo de unidades, en minúscula y palabra por palabra: termina en vocal, «s» («gramo» → «gramos»); en consonante, «es» («unidad» → «unidades»). Las unidades de
- * stock son todas regulares; no hace falta un texto aparte por cada una (interfaz sobria).
- */
-export const enPlural = (nombre: string): string =>
-  nombre
-    .toLowerCase()
-    .split(" ")
-    .map((palabra) => (/[aeiouáéíóú]$/.test(palabra) ? `${palabra}s` : `${palabra}es`))
-    .join(" ");
-
 /** Una opción por producto, con su unidad entre paréntesis («Masa (Kilogramo)»), en el orden que da el servidor; con saldo teórico, la pregunta de la conciliación con el producto y la unidad dichos. */
 export function opcionesDeProducto(
   productos: readonly ProductoParaElegir[],
@@ -49,7 +38,8 @@ export function opcionesDeProducto(
         ? null
         : {
             pregunta: texto(d, "produccion.conciliar.pregunta", {
-              unidad: enPlural(textoDeLaUnidad(p.unidadId, d)),
+              // El catálogo de unidades no tiene plural: se dice el nombre tal cual, sin concordancia (no se agrega una regla ni un dato).
+              unidad: textoDeLaUnidad(p.unidadId, d),
               producto: p.nombre,
             }),
             saldoTeorico: texto(d, "produccion.conciliar.saldo_teorico", {

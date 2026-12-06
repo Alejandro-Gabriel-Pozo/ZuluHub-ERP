@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  enPlural,
   opcionesDeProducto,
   textosDeNuevaOrden,
 } from "../../apps/web/ui/plantillas/produccion/modelo-de-nueva-orden";
@@ -38,11 +37,11 @@ describe("la pregunta de conciliar al reponer", () => {
       { id: "p2", nombre: "Pan", unidadId: "UNIDAD", saldoTeorico: "12.5000" },
     ]);
     expect(escabeche?.conciliacion).toEqual({
-      pregunta: "Antes de elaborar una nueva tanda, ¿cuántos gramos de Escabeche quedan?",
+      pregunta: "Antes de elaborar una nueva tanda, ¿cuántos Gramo de Escabeche quedan?",
       saldoTeorico: "Según los registros, deberían quedar 25 Gramo.",
     });
     expect(pan?.conciliacion?.pregunta).toBe(
-      "Antes de elaborar una nueva tanda, ¿cuántos unidades de Pan quedan?",
+      "Antes de elaborar una nueva tanda, ¿cuántos Unidad de Pan quedan?",
     );
   });
 
@@ -51,14 +50,6 @@ describe("la pregunta de conciliar al reponer", () => {
       { id: "p1", nombre: "Escabeche", unidadId: "GRAMO", saldoTeorico: null },
     ]);
     expect(sin?.conciliacion).toBeNull();
-  });
-
-  it("el plural de las unidades de stock es regular: vocal, «s»; consonante, «es»", () => {
-    expect(enPlural("Gramo")).toBe("gramos");
-    expect(enPlural("Kilogramo")).toBe("kilogramos");
-    expect(enPlural("Unidad")).toBe("unidades");
-    expect(enPlural("Litro")).toBe("litros");
-    expect(enPlural("Metro cúbico")).toBe("metros cúbicos");
   });
 });
 
