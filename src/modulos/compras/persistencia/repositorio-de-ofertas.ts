@@ -1,4 +1,4 @@
-import type { Kysely } from "kysely";
+import { sql, type Kysely } from "kysely";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import type { ComprasDb } from "./esquema";
 import { esUuid } from "./filas";
@@ -50,7 +50,15 @@ export interface RepositorioDeOfertas {
     clave: Readonly<{ proveedorId: string; productoId: string; presentacionId: string | null }>,
   ): Promise<void>;
   delProducto(empresa: EmpresaId, productoId: string): Promise<readonly OfertaDeProveedor[]>;
-  delProveedor(empresa: EmpresaId, proveedorId: string): Promise<readonly OfertaDeProveedor[]>;
+  /**
+   * Las ofertas vigentes de un proveedor, SOLO las que formó una compra (recepción) de las sucursales del alcance de quien pide (`TODAS` no filtra; una lista vacía no ve ninguna): el precio que se ve es el de una
+   * compra propia. Si la última compra del proveedor fue de otra sucursal, esa oferta no se muestra (no se recalcula con la anterior: sería inventar un «último precio»).
+   */
+  delProveedor(
+    empresa: EmpresaId,
+    proveedorId: string,
+    sucursales: "TODAS" | readonly string[],
+  ): Promise<readonly OfertaDeProveedor[]>;
 }
 
 const COLUMNAS = [
@@ -217,16 +225,34 @@ export function crearRepositorioDeOfertas(db: Kysely<ComprasDb>): RepositorioDeO
         .execute();
       return filas.map(aOferta);
     },
-    async delProveedor(empresa, proveedorId) {
+    async delProveedor(empresa, proveedorId, sucursales) {
       if (!esUuid(proveedorId)) return [];
-      const filas = await db
-        .selectFrom("oferta_de_proveedor")
-        .select(COLUMNAS)
-        .where("empresa_id", "=", empresa)
-        .where("proveedor_id", "=", proveedorId)
-        .where("vigente", "=", true)
-        .orderBy("ultima_compra_en", "desc")
-        .orderBy("producto_id")
+      if (sucursales !== "TODAS" && sucursales.length === 0) return [];
+      let consulta = db
+        .selectFrom("oferta_de_proveedor as o")
+        .select([
+          "o.proveedor_id",
+          "o.producto_id",
+          "o.presentacion_id",
+          "o.precio_por_tipo",
+          "o.unidad_de_precio_id",
+          "o.ultimo_precio",
+          "o.ultimo_costo_por_unidad_de_stock",
+          "o.ultima_compra_id",
+          "o.ultima_compra_en",
+        ])
+        .where("o.empresa_id", "=", empresa)
+        .where("o.proveedor_id", "=", proveedorId)
+        .where("o.vigente", "=", true);
+      if (sucursales !== "TODAS") {
+        consulta = consulta.where(
+          sql<boolean>`exists (select 1 from recepcion r where r.empresa_id = o.empresa_id and r.id = o.ultima_compra_id
+            and r.sucursal_id = any(${[...sucursales]}::uuid[]))`,
+        );
+      }
+      const filas = await consulta
+        .orderBy("o.ultima_compra_en", "desc")
+        .orderBy("o.producto_id")
         .execute();
       return filas.map(aOferta);
     },

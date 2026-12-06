@@ -42,15 +42,11 @@ export type EntradaDeDevolverDinero = Readonly<{
   motivo: string;
 }>;
 
-export type AvisoDeDevolverDinero = "EFECTIVO_NO_ALCANZA";
-
 export type SalidaDeDevolverDinero = Readonly<{
   devolucionId: string;
   actos: readonly Readonly<{ movimientoDeDineroId: string; movimientoId: string }>[];
   /** Lo que todavía se puede devolver de la cobranza, ya descontado este pedido. */
   quedaPorDevolver: ImporteJson;
-  /** El efectivo esperado no alcanzaba para alguna línea en efectivo: la devolución entra igual y queda la constancia (no bloquea). */
-  avisos: readonly AvisoDeDevolverDinero[];
   /** `true`: ya se había hecho con esta clave; no se escribió nada. */
   yaExistia: boolean;
 }>;
@@ -95,8 +91,8 @@ const UNICAS_DE_LA_DEVOLUCION = [
  * idempotencia por clave y huella ANTES de mirar el estado de la sesión o lo devolvible (repetir un pedido ya hecho devuelve lo hecho aunque el tope se haya consumido con él
  * mismo; otra huella con la misma clave → `CLAVE_REUTILIZADA`), la cobranza (existe en la empresa, es de la sucursal de la caja, algo para devolver y la suma no lo supera:
  * ayuda temprana, la cerradura es la base de DM-1) y, por cada línea EN ORDEN, el egreso (`registrarEgresoEnTx`: sesión y jornada abiertas, medio y cuenta válidos) y su acto.
- * Todas las líneas, su auditoría `DEVOLUCION_REGISTRADA` (sin nombres ni datos de tarjeta) o nada. Un efectivo que no alcanza avisa y deja constancia, no bloquea (el esperado es un
- * cálculo). NO consulta ni exige nada de Facturación: devolver antes o después de la nota de crédito es indistinto.
+ * Todas las líneas, su auditoría `DEVOLUCION_REGISTRADA` (sin nombres ni datos de tarjeta) o nada. Una línea en efectivo que dejaría el efectivo esperado de la sesión por debajo de cero BLOQUEA toda la devolución (`CAJA_SIN_EFECTIVO_SUFICIENTE`, DEC-CAJ-103; el cliente
+ * recupera su plata por otro medio, que no se mide) y no se escribe ninguna línea. NO consulta ni exige nada de Facturación: devolver antes o después de la nota de crédito es indistinto.
  */
 export function armarDevolverDinero({ transacciones, reglas }: DependenciasDeCaja) {
   return async function devolverDinero(
@@ -165,7 +161,6 @@ export function armarDevolverDinero({ transacciones, reglas }: DependenciasDeCaj
                   entrada.cobranzaId,
                 ),
               ),
-              avisos: [],
               yaExistia: true,
             });
           }
@@ -202,7 +197,7 @@ export function armarDevolverDinero({ transacciones, reglas }: DependenciasDeCaj
             total: decidida.valor.total,
           });
           if (!escrita.ok) return escrita;
-          const { actos, efectivoNoAlcanza } = escrita.valor;
+          const { actos } = escrita.valor;
           return ok({
             devolucionId,
             actos,
@@ -213,7 +208,6 @@ export function armarDevolverDinero({ transacciones, reglas }: DependenciasDeCaj
                 entrada.cobranzaId,
               ),
             ),
-            avisos: efectivoNoAlcanza ? (["EFECTIVO_NO_ALCANZA"] as const) : [],
             yaExistia: false,
           });
         },

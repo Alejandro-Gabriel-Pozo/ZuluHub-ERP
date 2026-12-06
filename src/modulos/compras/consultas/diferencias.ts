@@ -5,6 +5,7 @@ import {
   type EntradaDeListarDiferencias,
   type PaginaDeDiferencias,
   type ToleranciasVigentes,
+  type VinculoDeLista,
 } from "../casos-de-uso/lectura-diferencias";
 import { type Lector, type RDeConsulta } from "./comun";
 
@@ -13,6 +14,7 @@ export type {
   EntradaDeListarDiferencias,
   PaginaDeDiferencias,
   ToleranciasVigentes,
+  VinculoDeLista,
 };
 
 export function armarConsultasDeDiferencias(leer: Lector) {

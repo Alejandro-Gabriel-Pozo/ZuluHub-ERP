@@ -44,7 +44,6 @@ function armar(cambios: Partial<Record<string, unknown>> = {}) {
             devolucionId: DEVOLUCION,
             actos: [],
             quedaPorDevolver: pesos("3000.00"),
-            avisos: [],
             yaExistia: false,
           }),
       ),
@@ -234,7 +233,6 @@ describe("devolver lo cobrado", () => {
       dato: {
         devolucionId: DEVOLUCION,
         quedaPorDevolver: pesos("3000.00"),
-        efectivoNoAlcanzaba: false,
         yaExistia: false,
       },
     });
@@ -308,7 +306,6 @@ describe("devolver lo cobrado", () => {
           devolucionId: DEVOLUCION,
           actos: [],
           quedaPorDevolver: pesos("3000.00"),
-          avisos: [],
           yaExistia: false,
         }),
       )
@@ -317,7 +314,6 @@ describe("devolver lo cobrado", () => {
           devolucionId: DEVOLUCION,
           actos: [],
           quedaPorDevolver: pesos("3000.00"),
-          avisos: [],
           yaExistia: true,
         }),
       );
@@ -330,20 +326,6 @@ describe("devolver lo cobrado", () => {
         (c) => (c as unknown as [unknown, { claveDeIdempotencia: string }])[1].claveDeIdempotencia,
       ),
     ).toEqual([CLAVE, CLAVE]);
-  });
-
-  it("el efectivo que no alcanza avisa pero la devolución entra", async () => {
-    const { d } = armar({
-      devolver: ok({
-        devolucionId: DEVOLUCION,
-        actos: [],
-        quedaPorDevolver: pesos("0.00"),
-        avisos: ["EFECTIVO_NO_ALCANZA"],
-        yaExistia: false,
-      }),
-    });
-    const r = await devolverLoCobrado(d, CONTEXTO, SUCURSAL, pedido());
-    expect(r.ok && r.dato.efectivoNoAlcanzaba).toBe(true);
   });
 });
 

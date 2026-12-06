@@ -33,6 +33,9 @@ const NOMBRES_DEL_PUERTO: ReadonlySet<string> = new Set([
   "opcionesDeCobro",
   "registrarCobroEnTx",
   "cobrosPorOrigen",
+  // El ingreso por origen de caja para compras (PR-CAJ-5: el reintegro del proveedor en efectivo): corre en la transacción de Compras y NO autoriza (fuente: `src/modulos/caja/egreso/contrato.ts`).
+  "registrarIngresoEnTx",
+  "anularIngresoEnTx",
   // Los puertos de venta de stock (fuente: `src/modulos/stock/puertos.ts`). `registrarEntrada` solo, sin `PorOrigen`, es el caso de uso de las pantallas: no va.
   "PuertosDeStock",
   "crearPuertosDeStock",
@@ -165,6 +168,23 @@ describe("el puerto «cobrar» de caja no es una acción de servidor ni una ruta
       "apps/web/servidor/acciones-de-cobro.ts:2 nombra «cajaParaVentas»",
       "apps/web/servidor/acciones-de-cobro.ts:4 nombra «cajaParaVentas»",
       "apps/web/servidor/acciones-de-cobro.ts:4 nombra «registrarCobroEnTx»",
+    ]);
+  });
+
+  it("detecta el ingreso por origen de caja (PR-CAJ-5): una acción de servidor que mete plata en la caja o la anula, sin pasar por Compras", () => {
+    expect(
+      problemasDeExposicion({
+        "apps/web/servidor/reintegro.ts": [
+          '"use server";',
+          "export async function ingresar(tx: never, c: never, e: never) {",
+          "  return cajaParaCompras.registrarIngresoEnTx(tx, c, e);",
+          "}",
+          "export const deshacer = cajaParaCompras.anularIngresoEnTx;",
+        ].join("\n"),
+      }),
+    ).toEqual([
+      "apps/web/servidor/reintegro.ts:3 nombra «registrarIngresoEnTx»",
+      "apps/web/servidor/reintegro.ts:5 nombra «anularIngresoEnTx»",
     ]);
   });
 

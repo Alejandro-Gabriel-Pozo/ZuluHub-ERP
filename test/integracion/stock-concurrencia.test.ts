@@ -36,6 +36,8 @@ describe.skipIf(base === null)("stock: concurrencia de movimientos", () => {
     if (base === null) return;
     c = await montarStock(base);
     permitir = await c.escenario();
+    // PERMITIR explícito: sin fila el control nace en AVISAR (DEC-STK-011).
+    await c.fijarNivel(permitir.empresa, "PERMITIR");
     avisar = await c.escenario();
     await c.fijarNivel(avisar.empresa, "AVISAR");
   });

@@ -20,6 +20,7 @@ import {
   type ErrorDeClave,
 } from "../dominio/idempotencia-de-operacion";
 import { sumarImportes } from "../dominio/importes";
+import type { ErrorDeEgresoDeEfectivo } from "../dominio/movimiento";
 import { motivoObligatorio } from "../dominio/texto";
 import type { MovimientoConSesion } from "../persistencia/repositorio-de-movimientos";
 import { anularMovimientoEnTx } from "./anular-movimiento-en-tx";
@@ -56,6 +57,7 @@ export type SalidaDeAnularDevolucion = Readonly<{
 type ErrorPropio =
   | ErrorDeClave
   | Exclude<ErrorDeAnulacion, "MOVIMIENTO_YA_ANULADO">
+  | ErrorDeEgresoDeEfectivo
   | "DEVOLUCION_NO_ENCONTRADA"
   | "DEVOLUCION_YA_ANULADA"
   /** VFCP-9: la cobranza es de un ticket ANULADO: anular su devolución dejaría la plata con quien anuló el ticket (DEC-VEN-108). */

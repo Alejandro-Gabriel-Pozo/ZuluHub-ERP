@@ -28,6 +28,10 @@ import {
   type RepositorioDePagosACuenta,
 } from "./repositorio-de-pagos-a-cuenta";
 import {
+  crearRepositorioDeReintegros,
+  type RepositorioDeReintegros,
+} from "./repositorio-de-reintegros";
+import {
   crearRepositorioDeRetenciones,
   type RepositorioDeRetenciones,
 } from "./repositorio-de-retenciones";
@@ -74,6 +78,7 @@ import {
   type RepositorioDeRubrosDeGasto,
 } from "./repositorio-de-rubros-de-gasto";
 import { crearRepositorioDeGastos, type RepositorioDeGastos } from "./repositorio-de-gastos";
+import { crearRepositorioDeVinculos, type RepositorioDeVinculos } from "./repositorio-de-vinculos";
 import {
   crearRepositorioDeMarcasDeSalida,
   type RepositorioDeMarcasDeSalida,
@@ -109,11 +114,13 @@ export type RepositoriosDeCompras = Readonly<{
   conciliacionesDeCompra: RepositorioDeConciliaciones;
   pagosDeProveedor: RepositorioDePagos;
   pagosACuentaDeProveedor: RepositorioDePagosACuenta;
+  reintegrosDeProveedor: RepositorioDeReintegros;
   retencionesDePago: RepositorioDeRetenciones;
   correccionesDeCompra: RepositorioDeCorrecciones;
   correccionesDeLoRecibido: RepositorioDeCorreccionesDeLoRecibido;
   ordenesDeCompra: RepositorioDeOrdenes;
   diferenciasDeCompra: RepositorioDeDiferencias;
+  vinculosDeDiferencia: RepositorioDeVinculos;
   toleranciasDeCompra: RepositorioDeTolerancias;
   devolucionesAProveedor: RepositorioDeDevoluciones;
   notasDeCredito: RepositorioDeNotasDeCredito;
@@ -143,11 +150,13 @@ export function crearRepositoriosDeCompras(db: {
     conciliacionesDeCompra: crearRepositorioDeConciliaciones(conexion),
     pagosDeProveedor: crearRepositorioDePagos(conexion),
     pagosACuentaDeProveedor: crearRepositorioDePagosACuenta(conexion),
+    reintegrosDeProveedor: crearRepositorioDeReintegros(conexion),
     retencionesDePago: crearRepositorioDeRetenciones(conexion),
     correccionesDeCompra: crearRepositorioDeCorrecciones(conexion),
     correccionesDeLoRecibido: crearRepositorioDeCorreccionesDeLoRecibido(conexion),
     ordenesDeCompra: crearRepositorioDeOrdenes(conexion),
     diferenciasDeCompra: crearRepositorioDeDiferencias(conexion),
+    vinculosDeDiferencia: crearRepositorioDeVinculos(conexion),
     toleranciasDeCompra: crearRepositorioDeTolerancias(conexion),
     devolucionesAProveedor: crearRepositorioDeDevoluciones(conexion),
     notasDeCredito: crearRepositorioDeNotasDeCredito(conexion),

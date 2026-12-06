@@ -9,8 +9,11 @@ import type { EstadoDeCuenta, EstadoDeLinea, EstadoDeTicket } from "./estados";
  * estas funciones y escriben; ninguna regla vive en dos lugares (E4 §3.4, §3.5 y §3.8). Sin reloj ni azar.
  */
 
-/** Lo único que hay que confirmar hoy: vender a $0 (decisión 155). */
-export const CONFIRMACIONES_DE_VENTA = ["VENTA_A_CERO"] as const;
+/**
+ * Lo que hay que confirmar: vender a $0 (decisión 155) y vender sin existencias, que deja el stock en negativo con el control en `AVISAR`
+ * (DEC-STK-011): la confirma la persona que vende, sin un permiso aparte (DEC-STK-015); el servidor solo la hace valer si el nivel es `AVISAR`.
+ */
+export const CONFIRMACIONES_DE_VENTA = ["VENTA_A_CERO", "EXISTENCIA_NEGATIVA"] as const;
 export type ConfirmacionDeVenta = (typeof CONFIRMACIONES_DE_VENTA)[number];
 
 export type ErrorDeConfirmacion = "CONFIRMACION_INVALIDA";

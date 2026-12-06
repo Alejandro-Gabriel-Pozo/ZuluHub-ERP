@@ -199,8 +199,6 @@ export type SalidaDeDevolverElResto = Readonly<{
     cuentaDeCobroId: string | null;
     importe: ImporteJson;
   }>[];
-  /** El efectivo esperado no alcanzaba para alguna línea en efectivo: la devolución entra igual y queda la constancia (no bloquea). */
-  avisos: readonly "EFECTIVO_NO_ALCANZA"[];
 }>;
 
 export type ErrorAlDevolverElResto =

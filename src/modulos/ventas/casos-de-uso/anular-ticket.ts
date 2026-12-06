@@ -64,7 +64,7 @@ const FORMA_DE_IMPORTE = (v: unknown): v is ImporteJson =>
   typeof (v as ImporteJson).moneda === "string" &&
   typeof (v as ImporteJson).monto === "string";
 
-/** La devolución que quedó guardada en la corrección (la escribió esta misma función); una forma que no es la esperada se lee como «sin devolución». Una repetición no vuelve a avisar nada. */
+/** La devolución que quedó guardada en la corrección (la escribió esta misma función); una forma que no es la esperada se lee como «sin devolución». */
 function devolucionGuardada(
   resultado: Readonly<Record<string, unknown>>,
 ): DevolucionDeLaAnulacion | null {
@@ -79,7 +79,6 @@ function devolucionGuardada(
     devolucionId,
     total,
     lineas: lineas as DevolucionDeLaAnulacion["lineas"],
-    avisos: [],
   };
 }
 

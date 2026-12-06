@@ -1,5 +1,6 @@
 import type { CajaParaCompras } from "./contrato";
 import { anularEgresoEnTx, registrarEgresoEnTx } from "./egreso-por-origen";
+import { anularIngresoEnTx, registrarIngresoEnTx } from "./ingreso-por-origen";
 
 /**
  * El puerto de caja que implementa la composición para compras (E9 T10b): un objeto de funciones sin estado, cada una en la transacción de quien llama.
@@ -8,6 +9,8 @@ import { anularEgresoEnTx, registrarEgresoEnTx } from "./egreso-por-origen";
 export const cajaParaCompras: CajaParaCompras = {
   registrarEgresoEnTx,
   anularEgresoEnTx,
+  registrarIngresoEnTx,
+  anularIngresoEnTx,
   salidasConRubroParaMarcar: (tx, contexto, filtro) =>
     tx.movimientosDeDinero.salidasConRubroParaMarcar(contexto.empresaId, filtro),
   salidaConRubro: (tx, contexto, entrada) =>

@@ -20,7 +20,10 @@ import { motivoDeAnulacionDesdeTexto } from "./registrar-compra";
  * es contra una orden y, si no, el de la RECEPCIÓN; nunca se descarta una diferencia en silencio (dentro de la tolerancia queda registrada y resuelta con rastro).
  */
 
-/** Porcentajes (cantidad, precio, recepción) de 0 a 100 con hasta 4 decimales y el importe en pesos (≥ 0, 2 decimales); `null` = no definida. */
+/**
+ * Porcentajes (cantidad, precio, recepción) de 0 a 100 con hasta 4 decimales y el importe en pesos (≥ 0, 2 decimales); `null` = no definida. Los valores guardados y leídos son estos textos;
+ * lo que se RECIBE para fijarlas trae el importe en CENTAVOS enteros (`leerTolerancias`).
+ */
 export type Tolerancias = Readonly<{
   cantidad: string | null;
   precio: string | null;
@@ -46,14 +49,25 @@ function leerPorcentaje(valor: unknown): Resultado<string | null, ErrorDeToleran
   return ok(textoDeCantidad(unidades));
 }
 
+/** El tope de la base (`tolerancia_importe_ck`: hasta 9.999.999.999.999,99 pesos) en centavos: 15 dígitos. */
+const MAXIMO_DE_CENTAVOS_DE_TOLERANCIA = 999_999_999_999_999n;
+const FORMA_DE_LOS_CENTAVOS = /^(?:0|[1-9][0-9]{0,14})$/;
+
+/** El importe llega en CENTAVOS enteros (texto de dígitos, sin signo, sin ceros a la izquierda, con tope) y se guarda en pesos canónicos. */
 function leerImporteMaximo(valor: unknown): Resultado<string | null, ErrorDeTolerancia> {
   if (valor === undefined || valor === null) return ok(null);
-  const unidades = typeof valor === "string" ? leerImporte(valor) : null;
-  if (unidades === null || unidades < 0n) return err("TOLERANCIA_INVALIDA");
-  return ok(textoDeImporte(unidades));
+  if (typeof valor !== "string" || !FORMA_DE_LOS_CENTAVOS.test(valor)) {
+    return err("TOLERANCIA_INVALIDA");
+  }
+  const centavos = BigInt(valor);
+  if (centavos > MAXIMO_DE_CENTAVOS_DE_TOLERANCIA) return err("TOLERANCIA_INVALIDA");
+  return ok(textoDeImporte(centavos));
 }
 
-/** Lee las tolerancias que fija el gerente: cada una ausente o `null` es «no definida»; lo que no es un decimal en su rango es `TOLERANCIA_INVALIDA`. Los textos salen canónicos. */
+/**
+ * Lee las tolerancias que fijan el gerente o el administrador: cada una ausente o `null` es «no definida»; lo que no es un decimal en su rango es `TOLERANCIA_INVALIDA`; el importe se recibe
+ * en CENTAVOS enteros. Los textos que salen son canónicos (el importe, en pesos).
+ */
 export function leerTolerancias(valor: unknown): Resultado<Tolerancias, ErrorDeTolerancia> {
   // Un texto o un número como «registro» no tiene ninguno de los campos: queda todo en «no definida».
   const t = (typeof valor === "object" && valor !== null ? valor : {}) as Record<string, unknown>;
@@ -242,6 +256,20 @@ export const RESOLUCIONES_MANUALES = [
   "CORREGIDA_POR_EL_PROVEEDOR",
 ] as const;
 export type ResolucionManual = (typeof RESOLUCIONES_MANUALES)[number];
+
+/**
+ * Las cuatro resoluciones que piden un documento (dueño, 06/12/2026): dejan la diferencia «esperando documento» y pasa a resuelta solo cuando lo vinculado cubre su importe. `ACEPTADA` y
+ * `CORREGIDA_POR_EL_PROVEEDOR` resuelven en el acto. La base repite esta lista en su CHECK y su disparador (`0146`).
+ */
+export const RESOLUCIONES_CON_DOCUMENTO = [
+  "NOTA_DE_CREDITO",
+  "NOTA_DE_DEBITO",
+  "DEVOLUCION",
+  "FACTURA_COMPLEMENTARIA",
+] as const satisfies readonly ResolucionManual[];
+
+export const pideUnDocumento = (resolucion: ResolucionManual): boolean =>
+  (RESOLUCIONES_CON_DOCUMENTO as readonly string[]).includes(resolucion);
 export type ErrorDeResolucion = "RESOLUCION_INVALIDA" | "MOTIVO_REQUERIDO";
 
 export type ResolucionPedida = Readonly<{ resolucion: ResolucionManual; motivo: string }>;

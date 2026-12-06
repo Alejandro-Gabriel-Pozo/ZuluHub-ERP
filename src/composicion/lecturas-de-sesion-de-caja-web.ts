@@ -30,6 +30,8 @@ export type LineaEsperadaParaLaPantalla = Readonly<{
 export type MovimientoParaLaPantalla = Readonly<{
   id: string;
   clase: string;
+  /** Cómo se llama en la lista (por su clase y, en un egreso, por su origen): la pantalla muestra solo esto, nunca la clase interna. */
+  nombre: string;
   medioDePagoId: string;
   medioTipo: TipoDeMedio;
   medioNombre: string | null;
@@ -204,6 +206,7 @@ export function cargarLaCaja(
           movimientos: movimientos.valor.movimientos.map((m) => ({
             id: m.id,
             clase: m.clase,
+            nombre: m.nombre,
             medioDePagoId: m.medioDePagoId,
             medioTipo: m.medioTipo,
             medioNombre: m.medioNombre,
