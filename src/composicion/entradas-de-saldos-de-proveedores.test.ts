@@ -162,9 +162,29 @@ describe("la frontera de «Recuperar saldo a favor»", () => {
     expect(entradaDeRegistrarReintegro(sinCredito).ok).toBe(false);
   });
 
-  it("un campo de más (la empresa, la persona, la caja, varios medios) o un id mal escrito lo invalida", () => {
+  it("con efectivo (CP-4b) toma la caja y el motivo del movimiento de caja; sin ellos no viaja ninguno de los dos", () => {
+    const conCaja = {
+      ...reintegro,
+      medio: "EFECTIVO",
+      cajaId: PROVEEDOR,
+      motivoDeCaja: "Reintegro del proveedor",
+    };
+    expect(entradaDeRegistrarReintegro(conCaja)).toEqual({ ok: true, valor: conCaja });
+    const soloCaja = entradaDeRegistrarReintegro({ ...reintegro, cajaId: PROVEEDOR });
+    expect(soloCaja).toEqual({ ok: true, valor: { ...reintegro, cajaId: PROVEEDOR } });
+    expect(entradaDeRegistrarReintegro({ ...reintegro, cajaId: "x" }).ok).toBe(false);
+    expect(entradaDeRegistrarReintegro({ ...reintegro, cajaId: 5 }).ok).toBe(false);
+    expect(entradaDeRegistrarReintegro({ ...reintegro, motivoDeCaja: 5 }).ok).toBe(false);
+    expect(entradaDeRegistrarReintegro({ ...reintegro, motivoDeCaja: "x".repeat(1001) }).ok).toBe(
+      false,
+    );
+    const sin = entradaDeRegistrarReintegro(reintegro);
+    expect(sin.ok && Object.keys(sin.valor).sort()).toEqual(Object.keys(reintegro).sort());
+  });
+
+  it("un campo de más (la empresa, la persona, la sucursal, varios medios) o un id mal escrito lo invalida", () => {
     expect(entradaDeRegistrarReintegro({ ...reintegro, empresaId: PROVEEDOR }).ok).toBe(false);
-    expect(entradaDeRegistrarReintegro({ ...reintegro, cajaId: PROVEEDOR }).ok).toBe(false);
+    expect(entradaDeRegistrarReintegro({ ...reintegro, sucursalId: PROVEEDOR }).ok).toBe(false);
     expect(entradaDeRegistrarReintegro({ ...reintegro, medios: [] }).ok).toBe(false);
     expect(entradaDeRegistrarReintegro({ ...reintegro, proveedorId: "x" }).ok).toBe(false);
     expect(entradaDeRegistrarReintegro({ ...reintegro, clave: "x" }).ok).toBe(false);

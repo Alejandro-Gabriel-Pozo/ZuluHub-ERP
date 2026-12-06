@@ -10,6 +10,7 @@ import {
   esCreditoReintegrable,
   huellaDeAnularReintegro,
   huellaDelReintegro,
+  importeEnEfectivo,
   leerReintegro,
   origenDelLibroDelCredito,
   tipoDeCreditoDelOrigen,
@@ -77,6 +78,7 @@ describe("leer el pedido de un reintegro", () => {
     expect(leido(bueno)).toEqual({
       fechaDeCobro: "2026-12-05",
       medios: [{ medio: "TRANSFERENCIA", importe: "30000.00" }],
+      ingresoDeCaja: null,
       total: 3_000_000n,
       creditos: [{ tipo: "PAGO_A_CUENTA", id: PAGO, orden: 1, importe: 3_000_000n }],
       motivo: "El proveedor devolvió el anticipo",
@@ -101,18 +103,62 @@ describe("leer el pedido de un reintegro", () => {
     expect(p.medios.map((m) => m.medio)).toEqual(["TRANSFERENCIA", "QR"]);
   });
 
-  it("el EFECTIVO no entra (espera a Caja, CP-4b), solo o junto a otros medios", () => {
-    expect(error({ ...bueno, medios: [{ medio: "EFECTIVO", importe: "30000.00" }] })).toBe(
-      "MEDIO_INVALIDO",
-    );
+  const CAJA = "44444444-4444-4444-8444-444444444444";
+  const conEfectivo = (extra: Record<string, unknown> = {}) => ({
+    ...bueno,
+    medios: [
+      { medio: "EFECTIVO", importe: "10000.00" },
+      { medio: "TRANSFERENCIA", importe: "20000.00" },
+    ],
+    ingresoDeCaja: { cajaId: CAJA, motivo: "Reintegro del proveedor" },
+    ...extra,
+  });
+
+  it("el EFECTIVO entra a una caja (CP-4b): la caja y el motivo son obligatorios con efectivo y están prohibidos sin él", () => {
+    const p = leido(conEfectivo());
+    expect(p.ingresoDeCaja).toEqual({ cajaId: CAJA, motivo: "Reintegro del proveedor" });
+    expect(p.medios.map((m) => m.medio)).toEqual(["EFECTIVO", "TRANSFERENCIA"]);
+    // Solo la línea en efectivo entra a la caja, no el total.
+    expect(importeEnEfectivo(p)).toBe(1_000_000n);
+    expect(importeEnEfectivo(leido(bueno))).toBe(0n);
+    // Todo en efectivo: entra el total.
     expect(
-      error({
-        ...bueno,
-        medios: [
-          { medio: "EFECTIVO", importe: "10000.00" },
-          { medio: "TRANSFERENCIA", importe: "20000.00" },
-        ],
-      }),
+      importeEnEfectivo(
+        leido(conEfectivo({ medios: [{ medio: "EFECTIVO", importe: "30000.00" }] })),
+      ),
+    ).toBe(3_000_000n);
+    // Con efectivo y sin caja: no hay adónde entre la plata.
+    expect(error(conEfectivo({ ingresoDeCaja: undefined }))).toBe("SALIDA_DE_CAJA_INVALIDA");
+    expect(error(conEfectivo({ ingresoDeCaja: null }))).toBe("SALIDA_DE_CAJA_INVALIDA");
+    // La caja y el motivo se leen con lista de permitidos.
+    for (const ingresoDeCaja of [
+      {},
+      { cajaId: CAJA },
+      { motivo: "Reintegro del proveedor" },
+      { cajaId: "no-es-un-uuid", motivo: "Reintegro del proveedor" },
+      { cajaId: CAJA, motivo: "" },
+      { cajaId: CAJA, motivo: "uno\ndos" },
+      "texto",
+      [],
+    ]) {
+      expect(error(conEfectivo({ ingresoDeCaja }))).toBe("SALIDA_DE_CAJA_INVALIDA");
+    }
+    // Sin efectivo, una caja es una entrada de más.
+    expect(
+      error({ ...bueno, ingresoDeCaja: { cajaId: CAJA, motivo: "Reintegro del proveedor" } }),
+    ).toBe("SALIDA_DE_CAJA_SOLO_EN_EFECTIVO");
+  });
+
+  it("dos líneas de efectivo no se admiten: un medio de cada tipo", () => {
+    expect(
+      error(
+        conEfectivo({
+          medios: [
+            { medio: "EFECTIVO", importe: "10000.00" },
+            { medio: "EFECTIVO", importe: "20000.00" },
+          ],
+        }),
+      ),
     ).toBe("MEDIO_INVALIDO");
   });
 
@@ -288,6 +334,25 @@ describe("la huella y las claves del reintegro", () => {
     ];
     for (const otra of otros) expect(otra).not.toBe(base);
     expect(new Set(otros).size).toBe(otros.length);
+  });
+
+  it("la caja y su motivo entran a la huella (con efectivo): otra caja es otro pedido; sin efectivo la huella no cambia", () => {
+    const CAJA_1 = "44444444-4444-4444-8444-444444444444";
+    const CAJA_2 = "55555555-5555-4555-8555-555555555555";
+    const pedido = (cajaId: string, motivo = "Reintegro del proveedor") =>
+      leido({
+        ...bueno,
+        medios: [{ medio: "EFECTIVO", importe: "30000.00" }],
+        ingresoDeCaja: { cajaId, motivo },
+      });
+    const base = huellaDelReintegro(PROVEEDOR, pedido(CAJA_1));
+    expect(huellaDelReintegro(PROVEEDOR, pedido(CAJA_1))).toBe(base);
+    expect(huellaDelReintegro(PROVEEDOR, pedido(CAJA_2))).not.toBe(base);
+    expect(huellaDelReintegro(PROVEEDOR, pedido(CAJA_1, "Otro rótulo"))).not.toBe(base);
+    // Un reintegro sin efectivo conserva la huella que ya tiene guardada (la de antes de CP-4b).
+    expect(huellaDelReintegro(PROVEEDOR, leido(bueno))).toBe(
+      "d52e3491ec970328f76891256501a58eb80978ac59519d6d3eab22d6e68918c7",
+    );
   });
 
   it("la huella de anular depende del reintegro y del motivo", () => {

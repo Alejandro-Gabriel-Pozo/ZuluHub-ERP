@@ -3,10 +3,11 @@ import { MEDIOS_PARA_ELEGIR } from "../../apps/web/ui/plantillas/compras/pago/mo
 import {
   MEDIOS_DEL_REINTEGRO,
   creditoDelValor,
-  esUnMedioDelReintegro,
+  mediosOfrecidos,
   opcionesDeCredito,
   reintegroListo,
   valorDelCredito,
+  type CajaParaElegir,
   type CreditoParaElegir,
 } from "../../apps/web/ui/plantillas/compras/cuenta/modelo-de-reintegro";
 import { TIPOS_DE_CREDITO } from "../../src/modulos/compras/publico";
@@ -29,22 +30,23 @@ const nota: CreditoParaElegir = {
   importe: "605.00",
   abierto: "605.00",
 };
+const CAJA: CajaParaElegir = { cajaId: "33333333-3333-4333-8333-333333333333", nombre: "Caja 1" };
 const completo = {
   credito: valorDelCredito(anticipo),
   medio: "TRANSFERENCIA",
+  caja: "",
   importe: "30000.00",
   fecha: "2026-12-05",
   motivo: "El proveedor devolvió el anticipo",
 };
 
 describe("los medios del reintegro", () => {
-  it("son los de un pago menos el efectivo (el efectivo espera a Caja)", () => {
-    expect(MEDIOS_DEL_REINTEGRO).toEqual(MEDIOS_PARA_ELEGIR.filter((m) => m !== "EFECTIVO"));
-    expect(esUnMedioDelReintegro("EFECTIVO")).toBe(false);
-    for (const m of MEDIOS_DEL_REINTEGRO) expect(esUnMedioDelReintegro(m)).toBe(true);
-    for (const malo of ["", "efectivo", "CHEQUE", "TRANSFERENCIA "]) {
-      expect(esUnMedioDelReintegro(malo)).toBe(false);
-    }
+  it("son los de un pago; el efectivo solo se ofrece si hay una caja abierta adonde entre la plata", () => {
+    expect(MEDIOS_DEL_REINTEGRO).toEqual(MEDIOS_PARA_ELEGIR);
+    expect(MEDIOS_DEL_REINTEGRO).toContain("EFECTIVO");
+    expect(mediosOfrecidos([CAJA])).toEqual(MEDIOS_PARA_ELEGIR);
+    expect(mediosOfrecidos([])).toEqual(MEDIOS_PARA_ELEGIR.filter((m) => m !== "EFECTIVO"));
+    expect(mediosOfrecidos([])).not.toContain("EFECTIVO");
   });
 });
 
@@ -96,8 +98,10 @@ describe("las opciones del selector", () => {
 describe("el formulario está completo", () => {
   const creditos = [anticipo, nota];
   it("con saldo, medio, importe, fecha y motivo se puede enviar", () => {
-    expect(reintegroListo(completo, creditos)).toBe(true);
-    expect(reintegroListo({ ...completo, credito: valorDelCredito(nota) }, creditos)).toBe(true);
+    expect(reintegroListo(completo, creditos, [])).toBe(true);
+    expect(reintegroListo({ ...completo, credito: valorDelCredito(nota) }, creditos, [])).toBe(
+      true,
+    );
   });
 
   it("falta algo, o es efectivo, o el saldo no es de los que se ofrecen: no se puede enviar", () => {
@@ -105,7 +109,6 @@ describe("el formulario está completo", () => {
       { credito: "" },
       { credito: `PAGO_A_CUENTA:${otro}:1` },
       { medio: "" },
-      { medio: "EFECTIVO" },
       { medio: "CHEQUE" },
       { importe: "" },
       { importe: "0" },
@@ -117,14 +120,25 @@ describe("el formulario está completo", () => {
       { motivo: "" },
       { motivo: "   " },
     ]) {
-      expect(reintegroListo({ ...completo, ...cambio }, creditos), JSON.stringify(cambio)).toBe(
+      expect(reintegroListo({ ...completo, ...cambio }, creditos, []), JSON.stringify(cambio)).toBe(
         false,
       );
     }
-    expect(reintegroListo(completo, [])).toBe(false);
+    expect(reintegroListo(completo, [], [])).toBe(false);
+  });
+
+  it("con efectivo hace falta una caja de las abiertas elegida; sin cajas abiertas el efectivo no se puede enviar", () => {
+    const conEfectivo = { ...completo, medio: "EFECTIVO" };
+    expect(reintegroListo(conEfectivo, creditos, [])).toBe(false);
+    expect(reintegroListo({ ...conEfectivo, caja: CAJA.cajaId }, creditos, [])).toBe(false);
+    expect(reintegroListo(conEfectivo, creditos, [CAJA])).toBe(false);
+    expect(reintegroListo({ ...conEfectivo, caja: "otra" }, creditos, [CAJA])).toBe(false);
+    expect(reintegroListo({ ...conEfectivo, caja: CAJA.cajaId }, creditos, [CAJA])).toBe(true);
+    // Con otro medio la caja no se pide.
+    expect(reintegroListo(completo, creditos, [CAJA])).toBe(true);
   });
 
   it("no compara contra lo abierto: eso lo decide el servidor (pedir de más devuelve el genérico)", () => {
-    expect(reintegroListo({ ...completo, importe: "80000.00" }, creditos)).toBe(true);
+    expect(reintegroListo({ ...completo, importe: "80000.00" }, creditos, [])).toBe(true);
   });
 });

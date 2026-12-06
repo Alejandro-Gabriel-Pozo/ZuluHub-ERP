@@ -270,7 +270,7 @@ export type ReintegroParaLaPantalla = Readonly<{
   yaExistia: boolean;
 }>;
 
-/** «Recuperar saldo a favor»: el proveedor devolvió plata de un saldo a favor, por un medio que no pasa por caja (nunca efectivo). Repetido es éxito (`yaExistia`). */
+/** «Recuperar saldo a favor»: el proveedor devolvió plata de un saldo a favor, por un medio; el efectivo entra a la caja abierta elegida (CP-4b). Repetido es éxito (`yaExistia`). */
 export function registrarUnReintegro(
   d: DependenciasDeSaldosDeProveedoresWeb,
   contexto: ContextoOperativo,
@@ -288,6 +288,10 @@ export function registrarUnReintegro(
         medios: [{ medio: entrada.medio, importe: entrada.importe }],
         creditos: [{ ...entrada.credito, importe: entrada.importe }],
         motivo: entrada.motivo,
+        // La caja viaja tal cual y sin completar nada: sin motivo o con otro medio que no es efectivo, el servidor lo rechaza.
+        ...(entrada.cajaId === undefined
+          ? {}
+          : { ingresoDeCaja: { cajaId: entrada.cajaId, motivo: entrada.motivoDeCaja ?? "" } }),
       }),
     (s) => ({ reintegroId: s.reintegroId, yaExistia: s.yaExistia }),
   );

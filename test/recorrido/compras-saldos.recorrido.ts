@@ -2,7 +2,12 @@ import { randomUUID } from "node:crypto";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { PREFIJO_DE_NAVEGADOR } from "../../src/capacidades/autenticacion/host-de-autenticacion";
+import { crearCasosDeUsoDeCaja } from "../../src/modulos/caja/publico";
+import { empresaId, personaId, sucursalId } from "../../src/primitivas/identificadores/marca";
 import { proveedorDeBase, claveDeCompra, huellaAlAzar } from "../integracion/compras-apoyo";
+import { comoEmpresa, crearEntornoDePrueba } from "../integracion/entorno";
+import { ahoraDeLaCorrida } from "../integracion/reloj-de-la-corrida";
+import { REGLAS_DE_PRUEBA, valorDe } from "../integracion/ventas-apoyo";
 import { numeroUnico } from "../integracion/unicos";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
@@ -14,6 +19,8 @@ import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilan
  *  - «Anular» ese ajuste: la hoja pide el motivo y dos toques seguidos = UN registro que anula; el original queda tachado y con «Anulado» (solo él) y el registro nuevo dice «Anulación».
  *  - «Recuperar saldo a favor» (CP-4a): con un anticipo sin aplicar, la hoja no se registra sin medio, importe y motivo; no ofrece efectivo; con todo, dos toques seguidos = UN reintegro y UNA auditoría y el saldo a favor baja;
  *    «Anular» el reintegro: dos toques = UN espejo y el saldo a favor vuelve.
+ *  - «Recuperar saldo a favor» en efectivo (CP-4b): sin caja abierta no se ofrece el efectivo; con una caja abierta aparece «Caja», el reintegro en efectivo entra a esa caja (una sola vez aunque se toque dos veces) y al anularlo la
+ *    plata sale de la misma sesión.
  * Lo que no ven las pruebas de componentes: las acciones de servidor reales, la página con sus acciones ligadas (clave del intento, proveedor, ruta), la lectura de personas y las lecturas reales del libro.
  */
 const base = inject("baseDePruebas");
@@ -307,6 +314,87 @@ describe.skipIf(base === null)("recorrido de compras: los saldos de proveedores"
     expect(await auditorias("REINTEGRO_DE_PROVEEDOR_ANULADO")).toBe(antes + 1);
     expect(await abiertoDelAnticipo()).toBe("1000.00");
     expect(await pagina.getByRole("button", { name: "Anular" }).count()).toBe(0);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("EN EFECTIVO (CP-4b): con una caja abierta aparece «Caja» y el efectivo entra a esa caja una sola vez aunque se toque dos veces; al anular el reintegro la plata sale de la misma sesión", async () => {
+    // Una caja con la sesión abierta, por el camino real (el caso de uso de caja), como la deja «Abrir caja».
+    const c = mundo.mundo.dueno;
+    await c.query(
+      "insert into medio_de_pago (empresa_id, tipo) values ($1, 'EFECTIVO') on conflict do nothing",
+      [mundo.empresa],
+    );
+    const cajaId = (
+      await c.query<{ id: string }>(
+        "insert into caja (empresa_id, sucursal_id, nombre) values ($1, $2, 'Caja del recorrido') returning id",
+        [mundo.empresa, sucursal],
+      )
+    ).rows[0]?.id as string;
+    const entorno = crearEntornoDePrueba(mundo.mundo.propia.base, 4);
+    let sesionId = "";
+    try {
+      const caja = crearCasosDeUsoDeCaja({ transacciones: entorno, reglas: REGLAS_DE_PRUEBA });
+      sesionId = valorDe(
+        await caja.abrirSesion(
+          {
+            ...comoEmpresa(empresaId(mundo.empresa), personaId(persona), mundo.mundo.marcaA),
+            ahora: ahoraDeLaCorrida(),
+          },
+          {
+            claveDeIdempotencia: `clave-${randomUUID()}`,
+            sucursalId: sucursalId(sucursal),
+            cajaId,
+            fondoInicial: { moneda: "ARS", monto: "5000.00" },
+          },
+        ),
+      ).sesionId;
+    } finally {
+      await entorno.cerrar();
+    }
+    const efectivoDeLaCaja = async () =>
+      (
+        await c.query<{ t: string }>(
+          "select coalesce(sum(importe), 0)::text as t from movimiento_caja where sesion_id = $1",
+          [sesionId],
+        )
+      ).rows[0]?.t;
+    const antes = await reintegros();
+    await ir(`/compras/proveedores/${proveedor}`);
+    await pagina.getByRole("button", { name: "Recuperar saldo a favor" }).click();
+    const hoja = pagina.getByRole("dialog");
+    await hoja.getByLabel("Importe").waitFor();
+    expect(await hoja.getByLabel("Caja").count()).toBe(0);
+    await hoja.getByLabel("Medio").selectOption("EFECTIVO");
+    await hoja.getByLabel("Caja").waitFor();
+    const registrar = hoja.getByRole("button", { name: "Registrar reintegro" });
+    await hoja.getByLabel("Importe").fill("300");
+    await hoja.getByLabel("Motivo").fill("El proveedor devolvió parte del anticipo en efectivo");
+    // Sin caja elegida no se registra.
+    expect(await registrar.isDisabled()).toBe(true);
+    await hoja.getByLabel("Caja").selectOption(cajaId);
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await registrar.dblclick();
+    await expect.poll(reintegros).toBe(antes + 1);
+    await pagina.getByRole("dialog").waitFor({ state: "detached" });
+    expect(await efectivoDeLaCaja()).toBe("5300.00");
+    expect(
+      await contar(
+        "select count(*)::text as n from movimiento_caja where sesion_id = $1 and clase = 'INGRESO_MANUAL'",
+        [sesionId],
+      ),
+    ).toBe(1);
+    expect(await abiertoDelAnticipo()).toBe("700.00");
+    // Anular el reintegro: la plata sale de la misma sesión.
+    const anulaciones = await espejosDeReintegro();
+    await expect.poll(() => pagina.getByRole("button", { name: "Anular" }).count()).toBe(1);
+    await pagina.getByRole("button", { name: "Anular" }).click();
+    const anular = pagina.getByRole("dialog");
+    await anular.getByLabel("Motivo").fill("Se cargó por error");
+    await anular.getByRole("button", { name: "Anular" }).dblclick();
+    await expect.poll(espejosDeReintegro).toBe(anulaciones + 1);
+    await pagina.getByRole("dialog").waitFor({ state: "detached" });
+    expect(await efectivoDeLaCaja()).toBe("5000.00");
+    expect(await abiertoDelAnticipo()).toBe("1000.00");
     expect(vigilante.tomar()).toEqual([]);
   });
 

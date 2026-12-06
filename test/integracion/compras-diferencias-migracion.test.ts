@@ -12,6 +12,7 @@ import {
   sinConfirmar,
   type Mundo,
 } from "./fiscal-apoyo";
+import { crearBaseAparte } from "./entorno";
 import type { BaseDePruebas } from "./global";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
 
@@ -39,9 +40,11 @@ const REVERSION_0146 = join(
   "reversiones",
   "0146_revertir_compras_diferencias_esperando_documento.sql",
 );
+// Una base PROPIA: revertir 0146 y 0067 toma cerraduras exclusivas sobre tablas que usan las demás pruebas a la vez (interbloqueos en la base compartida).
+let propia: { base: BaseDePruebas; destruir: () => Promise<void> } | null = null;
 const b = (): BaseDePruebas => {
-  if (base === null) throw new Error("sin base de pruebas");
-  return base;
+  if (propia === null) throw new Error("sin base de pruebas");
+  return propia.base;
 };
 
 describe.skipIf(base === null)(
@@ -49,11 +52,14 @@ describe.skipIf(base === null)(
   () => {
     let dueno: pg.Client;
     beforeAll(async () => {
+      if (base === null) return;
+      propia = await crearBaseAparte(base);
       dueno = new pg.Client({ connectionString: b().dueno });
       await dueno.connect();
     });
     afterAll(async () => {
       await dueno.end();
+      await propia?.destruir();
     });
 
     const conConfiguracion = async (): Promise<Mundo> => {
