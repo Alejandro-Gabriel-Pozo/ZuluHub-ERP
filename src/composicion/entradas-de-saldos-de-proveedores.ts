@@ -76,7 +76,10 @@ export type CreditoElegidoDelReintegro = Readonly<{
   id: string;
   orden: number;
 }>;
-/** «Recuperar saldo a favor» desde la pantalla: UN saldo y UN medio, del mismo importe (el servidor admite más: la pantalla ofrece lo simple). */
+/**
+ * «Recuperar saldo a favor» desde la pantalla: UN saldo y UN medio, del mismo importe (el servidor admite más: la pantalla ofrece lo simple). Con efectivo (CP-4b), la caja abierta a la que entra la plata y el motivo del
+ * movimiento de caja (el rótulo aprobado «Reintegro del proveedor», que pone el servidor de la pantalla, no la persona); sin efectivo, ninguno de los dos.
+ */
 export type EntradaWebDeRegistrarReintegro = Readonly<{
   clave: string;
   proveedorId: string;
@@ -85,6 +88,8 @@ export type EntradaWebDeRegistrarReintegro = Readonly<{
   importe: string;
   credito: CreditoElegidoDelReintegro;
   motivo: string;
+  cajaId?: string;
+  motivoDeCaja?: string;
 }>;
 const FORMA_DE_REINTEGRAR = z.strictObject({
   clave: identificador,
@@ -98,11 +103,24 @@ const FORMA_DE_REINTEGRAR = z.strictObject({
     orden: z.number().int().min(1).max(1000),
   }),
   motivo: texto,
+  cajaId: identificador.optional(),
+  motivoDeCaja: texto.optional(),
 });
 export function entradaDeRegistrarReintegro(
   crudo: unknown,
 ): Resultado<EntradaWebDeRegistrarReintegro, ErrorDeEntrada> {
-  return leer(FORMA_DE_REINTEGRAR, crudo);
+  const leida = leer(FORMA_DE_REINTEGRAR, crudo);
+  if (!leida.ok) return leida;
+  // Lo que no viaja no se escribe como `undefined`: el servidor lo lee como «sin caja».
+  const { cajaId, motivoDeCaja, ...resto } = leida.valor;
+  return {
+    ok: true,
+    valor: {
+      ...resto,
+      ...(cajaId === undefined ? {} : { cajaId }),
+      ...(motivoDeCaja === undefined ? {} : { motivoDeCaja }),
+    },
+  };
 }
 
 export type EntradaWebDeAnularReintegro = Readonly<{

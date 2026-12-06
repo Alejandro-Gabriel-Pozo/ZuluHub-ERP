@@ -125,6 +125,7 @@ export default async function PaginaDeLaFichaDelProveedor({
                           ruta,
                         )}
                         creditos={saldos.cuenta.creditosReintegrables}
+                        cajas={cuenta.cajas}
                         hoy={saldos.cuenta.alDia}
                         textos={textosDelSaldo}
                       />
