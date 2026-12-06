@@ -4,7 +4,7 @@ import type { TipoDeComprobanteDeProveedor } from "../dominio/comprobante";
 import type { SelloDeNivelDelComprobante } from "../dominio/niveles";
 import type { ComprasDb } from "./esquema";
 import { COLUMNAS, aComprobante, type ComprobanteGuardado } from "./comprobante-fila";
-import { comprobanteEnElAlcance } from "./alcance-de-comprobantes";
+import { comprobanteEnElAlcance, sinRecepcionNiConciliacion } from "./alcance-de-comprobantes";
 import { esUuid } from "./filas";
 
 export type { ComprobanteGuardado, EstadoDeComprobante } from "./comprobante-fila";
@@ -16,6 +16,8 @@ export type AltaDeComprobante = Readonly<{
   comprobanteAsociadoId?: string | null;
   /** La factura anulada que la nueva reemplaza (solo una factura; la base exige que esté anulada y sea del mismo proveedor al confirmar). */
   reemplazaAId?: string | null;
+  /** La sucursal desde la que se cargó (0147): la fija el servidor con el alcance de quien carga, nunca el pedido. Ausente o `null`: sin dato. */
+  sucursalDeCargaId?: string | null;
   tipo: TipoDeComprobanteDeProveedor;
   puntoDeVenta: number;
   numero: number;
@@ -94,6 +96,11 @@ export interface RepositorioDeComprobantes {
     sucursales: "TODAS" | readonly string[],
     personaId: string | null,
   ): Promise<boolean>;
+  /**
+   * ¿El comprobante (o la factura a la que corrige) todavía no apunta a ninguna recepción ni se concilió contra una? Entonces no es de ninguna sucursal y se rige por quien lo cargó (DEC-COM-106 y DEC-COM-165).
+   * Es el mismo criterio de `enElAlcance` (`sinRecepcionNiConciliacion`, una sola vez). Un comprobante que no existe: `false`.
+   */
+  sinRecepcionNiConciliacion(empresa: EmpresaId, comprobanteId: string): Promise<boolean>;
   /** La recepción a la que apuntan las líneas del comprobante (en N1 y N2, una sola), o `null` si no apunta a ninguna. */
   recepcionIdDe(empresa: EmpresaId, comprobanteId: string): Promise<string | null>;
   insertar(empresa: EmpresaId, alta: AltaDeComprobante): Promise<string | undefined>;
@@ -222,6 +229,16 @@ export function crearRepositorioDeComprobantes(db: Kysely<ComprasDb>): Repositor
         consulta = consulta.where(comprobanteEnElAlcance(sucursales, personaId));
       return (await consulta.executeTakeFirst()) !== undefined;
     },
+    async sinRecepcionNiConciliacion(empresa, comprobanteId) {
+      if (!esUuid(comprobanteId)) return false;
+      const fila = await db
+        .selectFrom("comprobante_de_proveedor as c")
+        .select(sinRecepcionNiConciliacion().as("sin"))
+        .where("c.empresa_id", "=", empresa)
+        .where("c.id", "=", comprobanteId)
+        .executeTakeFirst();
+      return fila?.sin === true;
+    },
     async recepcionIdDe(empresa, comprobanteId) {
       if (!esUuid(comprobanteId)) return null;
       const fila = await db
@@ -244,6 +261,7 @@ export function crearRepositorioDeComprobantes(db: Kysely<ComprasDb>): Repositor
           clase: alta.clase,
           comprobante_asociado_id: alta.comprobanteAsociadoId ?? null,
           reemplaza_a_id: alta.reemplazaAId ?? null,
+          sucursal_de_carga_id: alta.sucursalDeCargaId ?? null,
           tipo: alta.tipo,
           punto_de_venta: alta.puntoDeVenta,
           numero: alta.numero,
