@@ -43,17 +43,18 @@ export function topeDeLaDiferencia(importeDeLaDiferencia: string | null): bigint
   return importe !== null && importe < 0n ? -importe : importe;
 }
 
-export type ErrorDeCobertura = "DOCUMENTO_SIN_SALDO" | "DOCUMENTO_DE_OTRA_CLASE";
+export type ErrorDeCobertura =
+  "DOCUMENTO_SIN_SALDO" | "DOCUMENTO_DE_OTRA_CLASE" | "DIFERENCIA_SIN_IMPORTE";
 
 /**
  * Lo que cubre una nota o una factura complementaria: lo que falta de la diferencia o lo que le queda al documento, el MENOR (la persona no escribe el importe). El último vínculo que completa
- * la diferencia toma el resto exacto: nunca sobra ni falta un centavo. Una diferencia sin importe (tope 0) se resuelve con un vínculo de importe cero. Sin saldo en el documento,
+ * la diferencia toma el resto exacto: nunca sobra ni falta un centavo. Una diferencia sin importe (tope 0) NO se cubre con documentos (`DIFERENCIA_SIN_IMPORTE`: se acepta o la corrige el proveedor; dueño, 06/12/2026). Sin saldo en el documento,
  * `DOCUMENTO_SIN_SALDO`. `falta` es lo que falta de la diferencia (siempre mayor que cero cuando el tope lo es: de lo contrario ya estaría resuelta).
  */
 export function importeQueCubreUnComprobante(
   entrada: Readonly<{ tope: bigint; falta: bigint; capacidad: bigint; cubierto: bigint }>,
 ): Resultado<bigint, ErrorDeCobertura> {
-  if (entrada.tope === 0n) return ok(0n);
+  if (entrada.tope === 0n) return err("DIFERENCIA_SIN_IMPORTE");
   const queda = entrada.capacidad - entrada.cubierto;
   if (queda <= 0n) return err("DOCUMENTO_SIN_SALDO");
   // Stryker disable next-line EqualityOperator: con los dos iguales da lo mismo
@@ -63,7 +64,7 @@ export function importeQueCubreUnComprobante(
 /**
  * Lo que cubre una línea de devolución, por CANTIDAD valorizada al precio unitario de la diferencia (`|importe| / cantidad de la diferencia`, un solo redondeo medio-arriba al centavo; sirve también
  * para una diferencia de precio): se toma la cantidad que hace falta para cubrir lo que falta, o la que le queda a la línea si es menor, y el importe nunca pasa de lo que falta (el último
- * toma el resto exacto). Sin cantidad en la diferencia no hay con qué valorizar. Una diferencia sin importe se resuelve con un vínculo de importe cero y la cantidad que cabe.
+ * toma el resto exacto). Sin cantidad en la diferencia no hay con qué valorizar. Una diferencia sin importe NO se cubre con documentos (`DIFERENCIA_SIN_IMPORTE`).
  */
 export function cubrirConUnaDevolucion(
   entrada: Readonly<{
@@ -81,15 +82,8 @@ export function cubrirConUnaDevolucion(
       ? null
       : leerCantidadPositiva(entrada.cantidadDeLaDiferencia);
   if (tope === null || cantidadDeLaDiferencia === null) return err("DOCUMENTO_DE_OTRA_CLASE");
+  if (tope === 0n) return err("DIFERENCIA_SIN_IMPORTE");
   if (entrada.cantidadQueQueda <= 0n) return err("DOCUMENTO_SIN_SALDO");
-  if (tope === 0n) {
-    // Stryker disable next-line EqualityOperator: con las dos iguales da lo mismo
-    const cabe =
-      entrada.cantidadQueQueda < cantidadDeLaDiferencia
-        ? entrada.cantidadQueQueda
-        : cantidadDeLaDiferencia;
-    return ok({ cantidad: cabe, importe: 0n });
-  }
   const necesaria = (entrada.falta * cantidadDeLaDiferencia + tope - 1n) / tope;
   // Stryker disable next-line EqualityOperator: con las dos iguales da lo mismo
   const cantidad = necesaria < entrada.cantidadQueQueda ? necesaria : entrada.cantidadQueQueda;
