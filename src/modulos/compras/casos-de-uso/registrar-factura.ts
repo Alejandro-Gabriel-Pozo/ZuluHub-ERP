@@ -7,6 +7,7 @@ import { huellaDeLaFacturaSeparada, leerFacturaSeparada } from "../dominio/conci
 import type { NivelDeCompra } from "../dominio/niveles";
 import { decidirPorHuella } from "../dominio/huella";
 import { esUuid } from "../dominio/identificadores";
+import { sucursalDeCargaDe } from "./alcance-de-la-factura";
 import { asentarElCargoDeLaFactura } from "./cargo-de-la-factura";
 import { autorizar, traducir } from "./comun";
 import type { DependenciasDeCompras, TxDeCompras } from "./contrato";
@@ -109,6 +110,9 @@ export async function registrarFacturaEnTx(
   const { empresaId } = contexto;
   if (contexto.personaId === null) return err("SIN_PERMISO");
   const persona = contexto.personaId;
+  // DEC-COM-166/167: el alcance parcial sigue cargando; la sucursal de carga la fija el servidor con el alcance de quien carga (nunca el pedido) y quien no opera en ninguna no carga.
+  const sucursalDeCarga = sucursalDeCargaDe(await tx.autorizacion.sucursalesDelActor(contexto));
+  if (!sucursalDeCarga.ok) return sucursalDeCarga;
   const { factura, productos } = datos.leida;
   const proveedor = await directorio.parteParaOperacion(
     tx,
@@ -157,6 +161,7 @@ export async function registrarFacturaEnTx(
     deLaFactura,
     preparada: preparada.valor,
     reemplazaAId: datos.reemplazaAId,
+    sucursalDeCargaId: sucursalDeCarga.valor,
   });
   await tx.auditoria.registrar({
     empresaId,

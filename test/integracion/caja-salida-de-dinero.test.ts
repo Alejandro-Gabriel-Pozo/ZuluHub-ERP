@@ -42,6 +42,8 @@ describe.skipIf(base === null)("caja: salida de dinero por cualquier medio", () 
   let caja: ReturnType<typeof armarCaja>;
   /** Falla inyectada DESPUÉS del egreso (para probar la atomicidad): del acto o de la auditoría de la salida. */
   let falla: "NINGUNA" | "EN_EL_ACTO" | "EN_LA_AUDITORIA" = "NINGUNA";
+  /** Retiene la cerradura de la sesión DESPUÉS de tomarla (solo la primera transacción que la toma): para probar que el segundo egreso espera al primero. */
+  let retener: { tomada: () => void; soltar: Promise<void> } | null = null;
 
   beforeAll(async () => {
     if (base === null) return;
@@ -49,6 +51,19 @@ describe.skipIf(base === null)("caja: salida de dinero por cualquier medio", () 
     entornoBase = crearEntornoDePrueba(propia.base, 4);
     const conFalla = (tx: TxDeCajaDePrueba): TxDeCajaDePrueba => ({
       ...tx,
+      sesiones: {
+        ...tx.sesiones,
+        vigenteParaEgresar: async (empresa, cajaId) => {
+          const sesion = await tx.sesiones.vigenteParaEgresar(empresa, cajaId);
+          const mia = retener;
+          if (mia !== null) {
+            retener = null;
+            mia.tomada();
+            await mia.soltar;
+          }
+          return sesion;
+        },
+      },
       movimientosDeDinero: {
         ...tx.movimientosDeDinero,
         insertar: async (nuevo) => {
@@ -336,18 +351,168 @@ describe.skipIf(base === null)("caja: salida de dinero por cualquier medio", () 
     expect(await auditorias(m, "SALIDA_DE_DINERO_REGISTRADA")).toBe(1);
   });
 
-  it("CONCURRENCIA: dos salidas distintas a la vez que juntas superan el efectivo entran las dos, suman exacto y se audita el aviso", async () => {
+  it("CONCURRENCIA: dos salidas distintas a la vez que juntas superan el efectivo: pasa exactamente una, la otra recibe CAJA_SIN_EFECTIVO_SUFICIENTE y el efectivo no queda en negativo", async () => {
     const m = await mundo();
     await abrir(m, "1000.00");
-    const [a, b] = await Promise.all([
+    const rs = await Promise.all([
       salida(m, { importe: pesos("900.00") }),
       salida(m, { importe: pesos("900.00"), categoria: "PROPINA_ENTREGADA" }),
     ]);
-    expect(a.ok && b.ok).toBe(true);
-    expect(await egresos(m)).toHaveLength(2);
-    expect(await actos(m)).toHaveLength(2);
-    expect(await esperadoEn(m, await efectivoDe(m))).toBe("-800.00");
-    expect(await auditorias(m, "EGRESO_SUPERA_EFECTIVO")).toBe(1);
+    expect(rs.filter((r) => r.ok)).toHaveLength(1);
+    expect(rs.filter((r) => !r.ok && r.error === "CAJA_SIN_EFECTIVO_SUFICIENTE")).toHaveLength(1);
+    expect(await egresos(m)).toHaveLength(1);
+    expect(await actos(m)).toHaveLength(1);
+    expect(await esperadoEn(m, await efectivoDe(m))).toBe("100.00");
+    expect(await auditorias(m, "EGRESO_SUPERA_EFECTIVO")).toBe(0);
+  });
+
+  /** El egreso manual de efectivo de una sesión (la otra puerta que saca plata de la caja). */
+  const manual = (m: MundoDeOperacion, sesionId: string, importe: string, clave = claveNueva()) =>
+    casos().registrarMovimientoManual(ctxEn(m), {
+      claveDeIdempotencia: clave,
+      sesionId,
+      sentido: "EGRESO",
+      importe: pesos(importe),
+      motivo: "Retiro",
+    });
+  const SIN_EFECTIVO = { ok: false, error: "CAJA_SIN_EFECTIVO_SUFICIENTE" };
+
+  it("PISO DE CERO (DEC-CAJ-100): fondo 10.000 y una salida de 30.000 en efectivo se BLOQUEA y no cambia nada; por el egreso manual, igual; justo 10.000 pasa y deja la caja en cero", async () => {
+    const m = await mundo();
+    const sesion = await abrir(m, "10000.00");
+    const efectivo = await efectivoDe(m);
+    const antes = await foto(m);
+    expect(await salida(m, { importe: pesos("30000.00") })).toEqual(SIN_EFECTIVO);
+    expect(await manual(m, sesion, "30000.00")).toEqual(SIN_EFECTIVO);
+    expect(await foto(m)).toBe(antes);
+    expect(await esperadoEn(m, efectivo)).toBe("10000.00");
+    expect((await salida(m, { importe: pesos("10000.00") })).ok).toBe(true);
+    expect(await esperadoEn(m, efectivo)).toBe("0.00");
+    // En cero no sale ni un centavo más, por ninguna puerta.
+    expect(await salida(m, { importe: pesos("0.01") })).toEqual(SIN_EFECTIVO);
+    expect(await manual(m, sesion, "0.01")).toEqual(SIN_EFECTIVO);
+    expect(await auditorias(m, "EGRESO_SUPERA_EFECTIVO")).toBe(0);
+  });
+
+  it("PISO POR SESIÓN (DEC-CAJ-104): el efectivo de otra empresa no cuenta ni se bloquea; sin efectivo propio no se saca aunque otra caja tenga", async () => {
+    const a = await mundo();
+    const b = await mundo();
+    await abrir(a, "100.00");
+    await abrir(b, "50000.00");
+    expect(await salida(a, { importe: pesos("100.01") })).toEqual(SIN_EFECTIVO);
+    expect((await salida(b, { importe: pesos("49999.00") })).ok).toBe(true);
+    expect((await salida(a, { importe: pesos("100.00") })).ok).toBe(true);
+  });
+
+  it("MEDIO QUE NO ES EFECTIVO: una salida por transferencia con el efectivo en cero NO se bloquea (la regla es del efectivo)", async () => {
+    const m = await mundo();
+    await abrir(m, "0.00");
+    const transferencia = await medioDe(m, "TRANSFERENCIA");
+    const r = await salida(m, {
+      medioDePagoId: transferencia,
+      cuentaDeCobroId: await cuentaBancaria(m),
+      categoria: "OTRO",
+      importe: pesos("500.00"),
+    });
+    expect(r.ok).toBe(true);
+    expect(await esperadoEn(m, await efectivoDe(m))).toBe("0.00");
+  });
+
+  it("CONCURRENCIA (50 rondas): fondo 10.000 y dos salidas de 6.000 a la vez: exactamente una se registra, la otra recibe CAJA_SIN_EFECTIVO_SUFICIENTE y el esperado final es 4.000, nunca negativo", async () => {
+    for (let i = 0; i < 50; i += 1) {
+      const m = await mundo();
+      await abrir(m, "10000.00");
+      const rs = await Promise.all([
+        salida(m, { importe: pesos("6000.00") }),
+        salida(m, { importe: pesos("6000.00"), categoria: "PROPINA_ENTREGADA" }),
+      ]);
+      expect(
+        rs.filter((r) => r.ok),
+        `ronda ${i}`,
+      ).toHaveLength(1);
+      expect(rs.filter((r) => !r.ok && r.error === "CAJA_SIN_EFECTIVO_SUFICIENTE")).toHaveLength(1);
+      expect(await esperadoEn(m, await efectivoDe(m)), `ronda ${i}`).toBe("4000.00");
+      expect(await egresos(m)).toHaveLength(1);
+      expect(await actos(m)).toHaveLength(1);
+    }
+  });
+
+  it("CONCURRENCIA: una salida y un egreso manual a la vez que juntos superan el efectivo: pasa uno solo y el esperado es 4.000 (una sola regla para las dos puertas)", async () => {
+    for (let i = 0; i < 20; i += 1) {
+      const m = await mundo();
+      const sesion = await abrir(m, "10000.00");
+      const rs = await Promise.all([
+        salida(m, { importe: pesos("6000.00") }),
+        manual(m, sesion, "6000.00"),
+      ]);
+      expect(
+        rs.filter((r) => r.ok),
+        `ronda ${i}`,
+      ).toHaveLength(1);
+      expect(rs.filter((r) => !r.ok && r.error === "CAJA_SIN_EFECTIVO_SUFICIENTE")).toHaveLength(1);
+      expect(await esperadoEn(m, await efectivoDe(m)), `ronda ${i}`).toBe("4000.00");
+    }
+  });
+
+  it("IDEMPOTENCIA: la misma salida (misma clave) dos veces con caja suficiente deja UN egreso; repetida cuando ahora dejaría la caja en negativo devuelve lo ya hecho (yaExistia), no el error de caja", async () => {
+    const m = await mundo();
+    await abrir(m, "10000.00");
+    const clave = claveNueva();
+    const primera = await salida(m, { claveDeIdempotencia: clave, importe: pesos("6000.00") });
+    expect(primera.ok && primera.valor.yaExistia).toBe(false);
+    // Ahora quedan 4.000: el mismo pedido ya no entraría, pero ya está hecho.
+    const segunda = await salida(m, { claveDeIdempotencia: clave, importe: pesos("6000.00") });
+    expect(segunda.ok && segunda.valor.yaExistia).toBe(true);
+    expect(await egresos(m)).toHaveLength(1);
+    expect(await esperadoEn(m, await efectivoDe(m))).toBe("4000.00");
+    // Y el egreso manual: misma clave dos veces, la segunda sin plata para ella.
+    const m2 = await mundo();
+    const sesion = await abrir(m2, "10000.00");
+    const claveManual = claveNueva();
+    expect((await manual(m2, sesion, "6000.00", claveManual)).ok).toBe(true);
+    const repetido = await manual(m2, sesion, "6000.00", claveManual);
+    expect(repetido.ok && repetido.valor.yaExistia).toBe(true);
+    expect(await esperadoEn(m2, await efectivoDe(m2))).toBe("4000.00");
+  });
+
+  it("CERRADURA: el segundo egreso ESPERA al que tiene tomada la sesión y, cuando entra, ve su egreso: con fondo 10.000 y dos de 6.000 pasa el primero y el segundo recibe CAJA_SIN_EFECTIVO_SUFICIENTE", async () => {
+    const m = await mundo();
+    await abrir(m, "10000.00");
+    let tomada: () => void = () => undefined;
+    const aviso = new Promise<void>((resolver) => {
+      tomada = resolver;
+    });
+    let soltar: () => void = () => undefined;
+    const liberar = new Promise<void>((resolver) => {
+      soltar = resolver;
+    });
+    retener = { tomada, soltar: liberar };
+    const primero = salida(m, { importe: pesos("6000.00") });
+    await aviso;
+    // El primero tiene la cerradura y todavía no escribió: el segundo no puede pasar de la lectura de la sesión.
+    let segundoTermino = false;
+    const segundo = salida(m, { importe: pesos("6000.00"), categoria: "PROPINA_ENTREGADA" }).then(
+      (r) => {
+        segundoTermino = true;
+        return r;
+      },
+    );
+    await new Promise((resolver) => setTimeout(resolver, 1500));
+    expect(segundoTermino).toBe(false);
+    soltar();
+    const [a, b] = await Promise.all([primero, segundo]);
+    expect(a.ok).toBe(true);
+    expect(b).toEqual(SIN_EFECTIVO);
+    expect(await esperadoEn(m, await efectivoDe(m))).toBe("4000.00");
+  });
+
+  it("ATOMICIDAD: una salida bloqueada no deja acto ni auditoría de salida (la transacción entera vuelve atrás)", async () => {
+    const m = await mundo();
+    await abrir(m, "100.00");
+    expect(await salida(m, { importe: pesos("100.01") })).toEqual(SIN_EFECTIVO);
+    expect(await actos(m)).toHaveLength(0);
+    expect(await auditorias(m, "SALIDA_DE_DINERO_REGISTRADA")).toBe(0);
+    expect(await auditorias(m, "MOVIMIENTO_MANUAL_REGISTRADO")).toBe(0);
   });
 
   it("PERMISOS: el operador con alcance saca efectivo (como hoy) pero NO por un medio que no es efectivo, ni por una puerta ni por la otra; el administrador sí; sin persona o sin alcance no escribe nada", async () => {

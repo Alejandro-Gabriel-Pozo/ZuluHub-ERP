@@ -549,7 +549,7 @@ describe.skipIf(base === null)("producción y ventas sobre la misma base (PRO-V,
     const destino = await depositoDeBase(m.dueno, e, {});
     const caja = await m.cajaAbierta(e);
     const orden = valorDe(
-      await (m.produccion as NonNullable<typeof m.produccion>).abrirOrden(e.gerente, {
+      await m.ordenAbiertaDeLaVersionAnterior(e.gerente, {
         id: nuevoId(),
         productoId: masa.producto,
         cantidad: "16",

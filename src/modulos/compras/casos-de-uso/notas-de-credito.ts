@@ -18,6 +18,7 @@ import {
 import { autorizar, exigirAlcanceDelComprobante, traducir } from "./comun";
 import type { DependenciasDeCompras, TxDeCompras } from "./contrato";
 import type { ErrorDeCompras } from "./errores";
+import { dejarRastroDeLosVinculosDeshechos } from "./rastro-de-vinculos-deshechos";
 
 type R<S> = Resultado<S, ErrorDeCompras>;
 
@@ -381,6 +382,10 @@ export function armarAnularNotaDeCredito(dependencias: DependenciasDeCompras) {
             motivo: motivo.valor,
           });
           if (!hecho) throw new Error("la nota ya no estaba registrada bajo bloqueo");
+          await dejarRastroDeLosVinculosDeshechos(tx, empresaId, persona, {
+            tipo: "COMPROBANTE",
+            comprobanteId: nota.id,
+          });
           const enElLibro = await anularLaNotaDeCredito(tx, contexto, dependencias, nota.id);
           if (!enElLibro.ok) return enElLibro;
           await tx.auditoria.registrar({

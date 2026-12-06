@@ -43,6 +43,8 @@ describe.skipIf(base === null)("producción en la web: lista, ficha, cancelar y 
     if (base === null) return;
     c = await montarProduccion(base);
     e = await c.escenario();
+    // Estas pruebas miran la lista y la ficha, no el control de existencia negativa: PERMITIR explícito (sin fila nace en AVISAR, DEC-STK-011).
+    await c.fijarNivel(e.empresa, "PERMITIR");
     otra = await c.escenario();
     registrados = [];
     d = {
@@ -76,7 +78,7 @@ describe.skipIf(base === null)("producción en la web: lista, ficha, cancelar y 
   };
   const abrir = async (p: P, escenario = e, cantidad = "16") =>
     valorDe(
-      await c.produccion.abrirOrden(escenario.gerente, {
+      await c.ordenAbiertaDeLaVersionAnterior(escenario.gerente, {
         id: nuevoId(),
         productoId: p.masa.producto,
         cantidad,
@@ -200,7 +202,7 @@ describe.skipIf(base === null)("producción en la web: lista, ficha, cancelar y 
       const enNorte = await c.deposito(e, { sucursal: e.otraSucursal });
       const origenNorte = await c.deposito(e, { sucursal: e.otraSucursal });
       const delNorte = valorDe(
-        await c.produccion.abrirOrden(e.gerente, {
+        await c.ordenAbiertaDeLaVersionAnterior(e.gerente, {
           id: nuevoId(),
           productoId: p.masa.producto,
           cantidad: "8",
@@ -221,7 +223,7 @@ describe.skipIf(base === null)("producción en la web: lista, ficha, cancelar y 
       const suya = await abrir(p);
       const origenNorte = await c.deposito(e, { sucursal: e.otraSucursal });
       const ajena = valorDe(
-        await c.produccion.abrirOrden(e.gerente, {
+        await c.ordenAbiertaDeLaVersionAnterior(e.gerente, {
           id: nuevoId(),
           productoId: p.masa.producto,
           cantidad: "8",

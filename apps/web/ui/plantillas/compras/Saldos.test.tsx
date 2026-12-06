@@ -3,11 +3,13 @@ import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import { tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import { HojaDeAjustarSaldo } from "./cuenta/HojaDeAjustarSaldo.cliente";
+import { HojaDeRecuperarSaldo } from "./cuenta/HojaDeRecuperarSaldo.cliente";
 import { PantallaDeProveedoresConSaldo } from "./cuenta/PantallaDeProveedoresConSaldo";
 import {
   SeccionDeEstadoDeCuenta,
   SeccionDeSaldoDelProveedor,
 } from "./cuenta/SeccionDeSaldoDelProveedor";
+import { valorDelCredito, type CreditoParaElegir } from "./cuenta/modelo-de-reintegro";
 import { CUENTA_INICIAL, type ResultadoDeCuenta } from "./cuenta/resultado-de-cuenta";
 import { textosDeSaldos } from "./cuenta/textos-de-saldos";
 
@@ -187,6 +189,7 @@ const MOVIMIENTOS = [
     anulado: false,
     anula: null,
     anulable: false,
+    reintegroAnulable: false,
     origenTipo: "compras.factura",
     origenId: "f1",
   },
@@ -203,6 +206,7 @@ const MOVIMIENTOS = [
     anulado: true,
     anula: null,
     anulable: false,
+    reintegroAnulable: false,
     origenTipo: "compras.ajuste_de_saldo",
     origenId: "m2",
   },
@@ -223,6 +227,7 @@ const MOVIMIENTOS = [
       registradoEnArgentina: "2026-12-03T10:00:00-03:00",
     },
     anulable: false,
+    reintegroAnulable: false,
     origenTipo: "compras.ajuste_de_saldo",
     origenId: "m2",
   },
@@ -239,6 +244,7 @@ const MOVIMIENTOS = [
     anulado: false,
     anula: null,
     anulable: true,
+    reintegroAnulable: false,
     origenTipo: "compras.ajuste_de_saldo",
     origenId: "m4",
   },
@@ -264,6 +270,8 @@ const CUENTA = {
     { sucursalId: "a1a1a1a1-1111-4222-8333-444444444444", saldo: "1000.00" },
     { sucursalId: null, saldo: "200.00" },
   ],
+  creditosReintegrables: [] as readonly CreditoParaElegir[],
+  alDia: "2026-12-05",
 };
 const NOMBRES = new Map([["a1a1a1a1-1111-4222-8333-444444444444", "Centro"]]);
 
@@ -298,6 +306,7 @@ describe("SeccionDeEstadoDeCuenta", () => {
       textos={textos}
       nombresDeSucursales={NOMBRES}
       anularAjuste={anular}
+      anularReintegro={null}
     />
   );
 
@@ -355,5 +364,219 @@ describe("SeccionDeEstadoDeCuenta", () => {
     await new Promise((r) => setTimeout(r, 300));
     expect(accion).toHaveBeenCalledTimes(1);
     expect((accion.mock.calls[0]?.[1] as FormData).get("motivo")).toBe("Se cargó por error");
+  });
+});
+
+const ANTICIPO: CreditoParaElegir = {
+  tipo: "PAGO_A_CUENTA",
+  id: "11111111-1111-4111-8111-111111111111",
+  orden: 1,
+  fecha: "2026-11-10",
+  importe: "100000.00",
+  abierto: "70000.00",
+};
+const NOTA: CreditoParaElegir = {
+  tipo: "NOTA_DE_CREDITO",
+  id: "22222222-2222-4222-8222-222222222222",
+  orden: 1,
+  fecha: "2026-11-20",
+  importe: "605.00",
+  abierto: "605.00",
+};
+const recuperar = (dialogo: ReturnType<typeof page.getByRole>) =>
+  dialogo.getByRole("button", { name: "Registrar reintegro" });
+
+describe("HojaDeRecuperarSaldo", () => {
+  const CAJAS = [
+    { cajaId: "33333333-3333-4333-8333-333333333333", nombre: "Caja 1" },
+    { cajaId: "44444444-4444-4444-8444-444444444444", nombre: "Caja 2" },
+  ];
+  const hojaDeRecuperar = (accion: Accion, creditos = [ANTICIPO, NOTA], cajas = CAJAS) => (
+    <HojaDeRecuperarSaldo
+      accion={accion}
+      creditos={creditos}
+      cajas={cajas}
+      hoy="2026-12-05"
+      textos={textos}
+    />
+  );
+
+  it("«Registrar reintegro» queda apagado sin medio, importe y motivo; con todo viajan el saldo (el más antiguo viene elegido), el medio, el importe, la fecha de hoy y el motivo; sin violaciones de accesibilidad", async () => {
+    const accion = vi.fn<Accion>(() => Promise.resolve(CUENTA_INICIAL));
+    await render(hojaDeRecuperar(accion));
+    const dialogo = await abrir("Recuperar saldo a favor");
+    expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+    await expect.element(recuperar(dialogo)).toBeDisabled();
+    await userEvent.selectOptions(dialogo.getByLabelText("Medio"), "TRANSFERENCIA");
+    await expect.element(recuperar(dialogo)).toBeDisabled();
+    await userEvent.fill(dialogo.getByLabelText("Importe"), "30000");
+    await expect.element(recuperar(dialogo)).toBeDisabled();
+    await userEvent.fill(dialogo.getByLabelText("Motivo"), "El proveedor devolvió el anticipo");
+    await expect.element(recuperar(dialogo)).toBeEnabled();
+    tocar(recuperar(dialogo));
+    await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(1));
+    const datos = accion.mock.calls[0]?.[1] as FormData;
+    expect(datos.get("credito")).toBe(valorDelCredito(ANTICIPO));
+    expect(datos.get("medio")).toBe("TRANSFERENCIA");
+    expect(datos.get("importe")).toBe("30000.00");
+    expect(datos.get("fecha")).toBe("2026-12-05");
+    expect(datos.get("motivo")).toBe("El proveedor devolvió el anticipo");
+  });
+
+  it("el selector ofrece cada saldo con su fecha y lo que le queda, y el medio ofrece efectivo SOLO si hay una caja abierta", async () => {
+    const accion = vi.fn<Accion>(() => Promise.resolve(CUENTA_INICIAL));
+    const { unmount } = await render(hojaDeRecuperar(accion, [ANTICIPO, NOTA], []));
+    const sinCajas = await abrir("Recuperar saldo a favor");
+    expect(sinCajas.getByRole("option", { name: "Efectivo" }).elements()).toHaveLength(0);
+    await expect
+      .element(sinCajas.getByRole("option", { name: "Transferencia" }))
+      .toBeInTheDocument();
+    await unmount();
+    await render(hojaDeRecuperar(accion));
+    const dialogo = await abrir("Recuperar saldo a favor");
+    await expect
+      .element(dialogo.getByRole("option", { name: "10/11/2026 · $ 70.000,00" }))
+      .toBeInTheDocument();
+    await expect
+      .element(dialogo.getByRole("option", { name: "20/11/2026 · $ 605,00" }))
+      .toBeInTheDocument();
+    await expect.element(dialogo.getByRole("option", { name: "Efectivo" })).toBeInTheDocument();
+    await expect
+      .element(dialogo.getByRole("option", { name: "Transferencia" }))
+      .toBeInTheDocument();
+  });
+
+  it("con efectivo aparece «Caja», «Registrar reintegro» sigue apagado hasta elegir una y la caja viaja; con otro medio no hay caja ni viaja", async () => {
+    const accion = vi.fn<Accion>(() => Promise.resolve(CUENTA_INICIAL));
+    await render(hojaDeRecuperar(accion));
+    const dialogo = await abrir("Recuperar saldo a favor");
+    expect(dialogo.getByLabelText("Caja").elements()).toHaveLength(0);
+    await userEvent.fill(dialogo.getByLabelText("Importe"), "300");
+    await userEvent.fill(dialogo.getByLabelText("Motivo"), "El proveedor devolvió el anticipo");
+    await userEvent.selectOptions(dialogo.getByLabelText("Medio"), "EFECTIVO");
+    await expect.element(dialogo.getByLabelText("Caja")).toBeVisible();
+    expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+    await expect.element(recuperar(dialogo)).toBeDisabled();
+    await userEvent.selectOptions(dialogo.getByLabelText("Caja"), CAJAS[1]?.cajaId ?? "");
+    await expect.element(recuperar(dialogo)).toBeEnabled();
+    // Volver a otro medio saca la caja del formulario: no viaja.
+    await userEvent.selectOptions(dialogo.getByLabelText("Medio"), "QR");
+    expect(dialogo.getByLabelText("Caja").elements()).toHaveLength(0);
+    tocar(recuperar(dialogo));
+    await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(1));
+    expect((accion.mock.calls[0]?.[1] as FormData).has("cajaId")).toBe(false);
+  });
+
+  it("el efectivo viaja con la caja elegida", async () => {
+    const accion = vi.fn<Accion>(() => Promise.resolve(CUENTA_INICIAL));
+    await render(hojaDeRecuperar(accion));
+    const dialogo = await abrir("Recuperar saldo a favor");
+    await userEvent.selectOptions(dialogo.getByLabelText("Medio"), "EFECTIVO");
+    await userEvent.selectOptions(dialogo.getByLabelText("Caja"), CAJAS[0]?.cajaId ?? "");
+    await userEvent.fill(dialogo.getByLabelText("Importe"), "300");
+    await userEvent.fill(dialogo.getByLabelText("Motivo"), "El proveedor devolvió el anticipo");
+    tocar(recuperar(dialogo));
+    await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(1));
+    const datos = accion.mock.calls[0]?.[1] as FormData;
+    expect(datos.get("medio")).toBe("EFECTIVO");
+    expect(datos.get("cajaId")).toBe(CAJAS[0]?.cajaId);
+  });
+
+  it("elegir otro saldo viaja con su tipo, su id y su orden", async () => {
+    const accion = vi.fn<Accion>(() => Promise.resolve(CUENTA_INICIAL));
+    await render(hojaDeRecuperar(accion));
+    const dialogo = await abrir("Recuperar saldo a favor");
+    await userEvent.selectOptions(dialogo.getByLabelText("Saldo a favor"), valorDelCredito(NOTA));
+    await userEvent.selectOptions(dialogo.getByLabelText("Medio"), "QR");
+    await userEvent.fill(dialogo.getByLabelText("Importe"), "605");
+    await userEvent.fill(dialogo.getByLabelText("Motivo"), "Devolvió la nota");
+    tocar(recuperar(dialogo));
+    await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(1));
+    expect((accion.mock.calls[0]?.[1] as FormData).get("credito")).toBe(valorDelCredito(NOTA));
+  });
+
+  it("un doble toque es UN solo envío", async () => {
+    const accion = vi.fn<Accion>(
+      () => new Promise((resolver) => setTimeout(() => resolver(CUENTA_INICIAL), 200)),
+    );
+    await render(hojaDeRecuperar(accion));
+    const dialogo = await abrir("Recuperar saldo a favor");
+    await userEvent.selectOptions(dialogo.getByLabelText("Medio"), "TRANSFERENCIA");
+    await userEvent.fill(dialogo.getByLabelText("Importe"), "100");
+    await userEvent.fill(dialogo.getByLabelText("Motivo"), "Devolución");
+    tocar(recuperar(dialogo));
+    await expect.element(recuperar(dialogo)).toHaveAttribute("aria-busy", "true");
+    tocar(recuperar(dialogo));
+    tocar(recuperar(dialogo));
+    await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(1));
+    await new Promise((r) => setTimeout(r, 300));
+    expect(accion).toHaveBeenCalledTimes(1);
+  });
+
+  it("un rechazo del servidor muestra el genérico y deja lo escrito", async () => {
+    const error = {
+      codigo: "COMPRAS_ACCION_NO_PERMITIDA",
+      clave: "compras.error.sin_permiso",
+      presentacion: "AVISO",
+    } as never;
+    const accion = vi.fn<Accion>(() => Promise.resolve({ estado: "ERROR", error }));
+    await render(hojaDeRecuperar(accion));
+    const dialogo = await abrir("Recuperar saldo a favor");
+    await userEvent.selectOptions(dialogo.getByLabelText("Medio"), "TRANSFERENCIA");
+    await userEvent.fill(dialogo.getByLabelText("Importe"), "80000");
+    await userEvent.fill(dialogo.getByLabelText("Motivo"), "Pide de más");
+    tocar(recuperar(dialogo));
+    await expect.element(dialogo.getByText("Esta acción no está permitida")).toBeVisible();
+    await expect.element(dialogo.getByLabelText("Motivo")).toHaveValue("Pide de más");
+  });
+});
+
+describe("SeccionDeSaldoDelProveedor: «Recuperar saldo a favor»", () => {
+  it("el encabezado de la cuenta no lo ofrece, aunque haya saldo para reintegrar: va con los botones de pago", async () => {
+    await render(
+      <SeccionDeSaldoDelProveedor
+        cuenta={{ ...CUENTA, creditosReintegrables: [ANTICIPO] }}
+        textos={textos}
+        ajustar={null}
+      />,
+    );
+    await expect.element(page.getByRole("heading", { name: "Facturas a pagar" })).toBeVisible();
+    expect(page.getByRole("button", { name: "Recuperar saldo a favor" }).elements()).toHaveLength(
+      0,
+    );
+  });
+});
+
+describe("SeccionDeEstadoDeCuenta: anular un reintegro", () => {
+  const REINTEGRO = {
+    ...MOVIMIENTOS[0],
+    asientoId: "m9",
+    clase: "REINTEGRO_DE_PROVEEDOR",
+    importe: "300.00",
+    saldoAcumulado: "300.00",
+    detalle: null,
+    reintegroAnulable: true,
+    origenTipo: "compras.reintegro",
+    origenId: "r1",
+  } as (typeof MOVIMIENTOS)[number];
+  const estado = (anularReintegro: ((reintegroId: string) => Accion) | null) => (
+    <SeccionDeEstadoDeCuenta
+      cuenta={{ ...CUENTA, movimientos: [REINTEGRO] }}
+      textos={textos}
+      nombresDeSucursales={NOMBRES}
+      anularAjuste={null}
+      anularReintegro={anularReintegro}
+    />
+  );
+
+  it("un reintegro vigente se llama «Reintegro del proveedor» (texto aprobado por el dueño) y ofrece «Anular» con su id; sin permiso no hay botón", async () => {
+    const anular = vi.fn<(id: string) => Accion>(() => () => Promise.resolve(CUENTA_INICIAL));
+    const { unmount } = await render(estado(anular));
+    expect(page.getByRole("button", { name: "Anular" }).elements()).toHaveLength(1);
+    expect(anular).toHaveBeenCalledWith("r1");
+    await expect.element(page.getByText(/10\/11\/2026 · Reintegro del proveedor/)).toBeVisible();
+    await unmount();
+    await render(estado(null));
+    expect(page.getByRole("button", { name: "Anular" }).elements()).toHaveLength(0);
   });
 });

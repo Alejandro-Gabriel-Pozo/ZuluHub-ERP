@@ -1,0 +1,7 @@
+{
+  "grupo": "compras (dominio, parte 3)",
+  "archivos": "src/modulos/compras/dominio/aplicacion-de-anticipo.ts,src/modulos/compras/dominio/correccion.ts,src/modulos/compras/dominio/costo-de-la-factura.ts,src/modulos/compras/dominio/decimal.ts,src/modulos/compras/dominio/diferencias.ts,src/modulos/compras/dominio/niveles.ts,src/modulos/compras/dominio/pago.ts,src/modulos/compras/dominio/periodo-de-retenciones.ts",
+  "minutos": 12.5,
+  "pruebas": "src/modulos/compras",
+  "nivel": "CRITICO"
+}

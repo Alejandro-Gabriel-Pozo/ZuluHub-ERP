@@ -2,6 +2,7 @@
   "corte": "2026-11-26",
   "familias": {
     "ANO": "Anonimización",
+    "CAJ": "Caja: piso de efectivo y sesiones",
     "CAT": "Catálogo, cartas y logo",
     "CCL": "Cuenta corriente de clientes",
     "CI": "Arquitectura y CI",
@@ -9,6 +10,7 @@
     "DOM": "Dominios y marcas",
     "FIS": "Fiscal",
     "IDE": "Identidad, roles y permisos",
+    "PAN": "Pantallas y reglas de pantalla",
     "PRO": "Producción y recetas",
     "SAL": "Salón",
     "STK": "Stock",

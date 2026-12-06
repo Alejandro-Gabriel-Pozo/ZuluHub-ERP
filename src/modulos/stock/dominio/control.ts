@@ -1,4 +1,5 @@
 import { sumarConSigno, type CantidadConSigno } from "../../../primitivas/cantidad/con-signo";
+import { nivelDeNacimientoDe } from "../../../capacidades/controles/catalogo";
 import { leerNivelGuardado, type NivelDeControl } from "../../../capacidades/controles/nivel";
 import type { ClaseDeMovimiento } from "./movimiento";
 
@@ -11,11 +12,13 @@ import type { ClaseDeMovimiento } from "./movimiento";
 export type NivelDeExistenciaNegativa = NivelDeControl;
 
 /**
- * El nivel que vale: sin fila en `nivel_de_control` es `PERMITIR` (D125); un valor que no es ninguno de los dos se lee como `AVISAR`
- * (`leerNivelGuardado`, la lectura común: una regla, un lugar).
+ * El nivel que vale: sin fila en `nivel_de_control` rige el de nacimiento del catálogo, `AVISAR` (DEC-STK-011; antes `PERMITIR`, D125); un valor
+ * que no es ninguno de los dos se lee como `AVISAR` (`leerNivelGuardado`, la lectura común: una regla, un lugar).
  */
 export const nivelDeExistenciaNegativa = (guardado: string | null): NivelDeExistenciaNegativa =>
-  leerNivelGuardado(guardado);
+  guardado === null
+    ? nivelDeNacimientoDe("stock.existencia_negativa")
+    : leerNivelGuardado(guardado);
 
 export type RenglonAControlar = Readonly<{
   depositoId: string;

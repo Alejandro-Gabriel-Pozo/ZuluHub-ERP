@@ -28,6 +28,8 @@ export async function guardarFactura(
     claveDeLaConciliacion?: string;
     /** NOTAS-2: la factura anulada que la nueva reemplaza (solo una factura que llega sola, N3 y N4). */
     reemplazaAId?: string | null;
+    /** La sucursal desde la que se carga (solo la factura que llega sola; 0147): la decide el servidor, nunca el pedido. */
+    sucursalDeCargaId?: string | null;
   }>,
 ): Promise<string> {
   const { empresaId, factura, preparada } = datos;
@@ -36,6 +38,7 @@ export async function guardarFactura(
     proveedorId: datos.proveedorId,
     clase: claseDeComprobante(factura.tipo),
     reemplazaAId: datos.reemplazaAId ?? null,
+    sucursalDeCargaId: datos.sucursalDeCargaId ?? null,
     tipo: factura.tipo,
     puntoDeVenta: factura.puntoDeVenta,
     numero: factura.numero,

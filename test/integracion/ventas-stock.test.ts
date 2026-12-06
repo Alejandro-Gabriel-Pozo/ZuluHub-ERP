@@ -1,5 +1,8 @@
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { crearStockDeVentas } from "../../src/composicion/stock-de-ventas";
 import type { ContextoOperativo } from "../../src/contexto/contexto";
+import { personaId } from "../../src/primitivas/identificadores/marca";
+import { cerrarYCobrarEnTx } from "../../src/modulos/ventas/publico";
 import {
   crearCasosDeUsoDeStock,
   type TxDeStock,
@@ -268,6 +271,8 @@ describe.skipIf(base === null)("ventas con stock: cerrar descuenta, anular devue
   it("PRO-A: darle stock propio a un plato cambia lo que descuenta TODA venta que se cierre desde entonces, también una cuenta abierta con la línea agregada antes (`controla_stock` solo dice si la línea va a stock; el camino se decide al cerrar)", async () => {
     const mundo = await mundoNuevo();
     const { e, dep } = mundo;
+    // Este caso mira QUÉ descuenta la venta, no el control: el stock propio nace en 0 y vender deja negativo (con DEC-STK-011 pediría confirmar).
+    await fijarNivel(e.empresa, "PERMITIR");
     const harina = await articuloDeBase(m.dueno, e, { clase: "MATERIA_PRIMA" });
     valorDe(
       await stock.registrarEntrada(e.gerente, {
@@ -562,7 +567,7 @@ describe.skipIf(base === null)("ventas con stock: cerrar descuenta, anular devue
     expect(await existencia(dep, a.articulo)).toBe("4.0000");
   });
 
-  it("con el control en AVISAR una salida que deja la existencia en negativo frena TODO el cierre (CONTROL_REQUIERE_CONFIRMACION) y no queda ni ticket ni salida; en PERMITIR pasa", async () => {
+  it("con el control en AVISAR una salida que deja la existencia en negativo frena TODO el cierre (EXISTENCIA_NEGATIVA_SIN_CONFIRMAR, DEC-STK-011) y no queda ni ticket ni salida; en PERMITIR pasa", async () => {
     const mundo = await mundoNuevo();
     const { e, dep } = mundo;
     const a = await reventa(mundo, "1");
@@ -573,7 +578,7 @@ describe.skipIf(base === null)("ventas con stock: cerrar descuenta, anular devue
     const r = await cerrar(e.gerente, cuenta);
     expect(r).toMatchObject({
       ok: false,
-      error: { error: "STOCK_FALLIDO", causa: { error: "CONTROL_REQUIERE_CONFIRMACION" } },
+      error: { error: "EXISTENCIA_NEGATIVA_SIN_CONFIRMAR" },
     });
     expect(await sinCambios(e)).toEqual(antes);
     expect(await existencia(dep, a.articulo)).toBe("1.0000");
@@ -584,18 +589,39 @@ describe.skipIf(base === null)("ventas con stock: cerrar descuenta, anular devue
     expect(await existencia(dep, a.articulo)).toBe("-1.0000");
   });
 
-  it("con el control en AVISAR y sin confirmación el cierre también frena (CONTROL_REQUIERE_CONFIRMACION): ventas no manda la confirmación de stock", async () => {
+  it("con el control en AVISAR y la confirmación EXISTENCIA_NEGATIVA el cierre pasa: una salida, existencia en negativo y la excepción auditada con la persona (DEC-STK-011 y DEC-STK-015)", async () => {
     const mundo = await mundoNuevo();
-    const { e } = mundo;
+    const { e, dep } = mundo;
     const a = await reventa(mundo, "1");
     await fijarNivel(e.empresa, "AVISAR");
     const { cuenta } = await cuentaCon(e, [{ producto: a.producto, cantidad: "2" }]);
-    const antes = await sinCambios(e);
-    expect(await cerrar(e.gerente, cuenta)).toMatchObject({
-      ok: false,
-      error: { error: "STOCK_FALLIDO", causa: { error: "CONTROL_REQUIERE_CONFIRMACION" } },
-    });
-    expect(await sinCambios(e)).toEqual(antes);
+    const ejemplarId = nuevoId();
+    const cerrado = valorDe(
+      await m.casos.cerrarCuenta(e.gerente, {
+        cuentaId: cuenta,
+        ejemplarId,
+        confirmaciones: ["EXISTENCIA_NEGATIVA"],
+      }),
+    );
+    expect(cerrado).toMatchObject({ numero: 1, yaEstabaCerrada: false });
+    expect(await existencia(dep, a.articulo)).toBe("-1.0000");
+    const excepciones = await m.filas<{ actor_persona_id: string; creado_en: Date }>(
+      `select actor_persona_id, creado_en from auditoria_empresa
+        where empresa_id = $1 and accion = 'CONTROL_EXCEPCION' and despues->>'control' = 'stock.existencia_negativa'`,
+      [e.empresa],
+    );
+    expect(excepciones).toHaveLength(1);
+    expect(excepciones[0]?.actor_persona_id).toBe(e.gerente.personaId);
+    // «Cuándo»: la excepción lleva su momento, el mismo del movimiento que dejó la existencia en negativo.
+    expect(excepciones[0]?.creado_en).toBeInstanceOf(Date);
+    const desfase = await m.filas<{ segundos: number }>(
+      `select abs(extract(epoch from (a.creado_en - mv.registrado_en)))::float8 as segundos
+         from auditoria_empresa a join movimiento_de_stock mv on mv.id::text = a.entidad_id
+        where a.empresa_id = $1 and a.accion = 'CONTROL_EXCEPCION'`,
+      [e.empresa],
+    );
+    expect(desfase).toHaveLength(1);
+    expect(desfase[0]?.segundos).toBeLessThan(60);
   });
 
   it("una falla en el MEDIO del cierre, después de que stock escribió, deja todo como estaba: ni número, ni ticket, ni salida; el reintento cierra", async () => {
@@ -764,7 +790,7 @@ describe.skipIf(base === null)("ventas con stock: cerrar descuenta, anular devue
     );
     expect(r).toMatchObject({
       ok: false,
-      error: { error: "STOCK_FALLIDO", causa: { error: "CONTROL_REQUIERE_CONFIRMACION" } },
+      error: { error: "EXISTENCIA_NEGATIVA_SIN_CONFIRMAR" },
     });
     expect(await sinCambios(e)).toEqual(antes);
     expect(await existencia(dep, a.articulo)).toBe("1.0000");
@@ -963,5 +989,281 @@ describe.skipIf(base === null)("ventas con stock: cerrar descuenta, anular devue
         )
       )[0]?.v,
     ).toBeNull();
+  });
+
+  // ---- DEC-STK-011: vender sin existencias avisa y pide confirmar --------------------------------------------------------------------
+
+  /** Los avisos «va a quedar en negativo» que la venta confirmó: quién, cuándo y sobre qué movimiento (con su depósito, producto y existencia resultante). */
+  const excepcionesDeNegativo = (empresa: string) =>
+    m.filas<{
+      actor_persona_id: string | null;
+      creado_en: Date;
+      entidad: string;
+      entidad_id: string;
+      despues: {
+        control: string;
+        nivel: string;
+        avisoAceptado: boolean;
+        depositoId: string;
+        productoId: string;
+        existenciaResultante: string;
+      };
+    }>(
+      `select actor_persona_id, creado_en, entidad, entidad_id, despues from auditoria_empresa
+        where empresa_id = $1 and accion = 'CONTROL_EXCEPCION' and despues->>'control' = 'stock.existencia_negativa'`,
+      [empresa],
+    );
+  const filasDeNivel = (empresa: string) =>
+    m.contar(
+      "select count(*) as n from nivel_de_control where empresa_id = $1 and control = 'stock.existencia_negativa'",
+      [empresa],
+    );
+
+  it("empresa SIN fila de nivel (como nace una nueva): vender sin existencias no cobra nada y pide confirmar; confirmando con el mismo pedido se cobra, queda en negativo y la excepción lleva quién y cuándo", async () => {
+    const mundo = await mundoNuevo();
+    const { e, dep } = mundo;
+    const a = await reventa(mundo, "0");
+    expect(await filasDeNivel(e.empresa)).toBe(0);
+    const caja = await m.cajaAbierta(e);
+    const antes = await sinCambios(e);
+    const pedido = pedidoDeMostrador(e, caja, a.producto, "1", "1000.00");
+
+    expect(await m.casos.venderYCobrar(e.gerente, pedido)).toMatchObject({
+      ok: false,
+      error: {
+        error: "EXISTENCIA_NEGATIVA_SIN_CONFIRMAR",
+        detalle: [{ productoId: a.producto, depositoId: dep, existenciaResultante: "-1.0000" }],
+      },
+    });
+    // Ni cuenta, ni ticket, ni cobro, ni movimiento de caja ni de stock, ni auditoría, ni número consumido.
+    expect(await sinCambios(e)).toEqual(antes);
+    expect(Number(await existencia(dep, a.articulo))).toBe(0);
+
+    // El reenvío con la MISMA clave y los mismos ids, ahora confirmando: el rechazo no consumió la clave.
+    const confirmado = { ...pedido, confirmaciones: ["EXISTENCIA_NEGATIVA"] };
+    const venta = valorDe(await m.casos.venderYCobrar(e.gerente, confirmado));
+    expect(venta).toMatchObject({ estado: "COBRADO", yaExistia: false });
+    expect(await existencia(dep, a.articulo)).toBe("-1.0000");
+    const [salida] = await delEjemplar(pedido.ejemplarId, "SALIDA");
+    const excepciones = await excepcionesDeNegativo(e.empresa);
+    expect(excepciones).toHaveLength(1);
+    expect(excepciones[0]).toMatchObject({
+      actor_persona_id: e.gerente.personaId,
+      entidad: "movimiento_de_stock",
+      entidad_id: salida?.id,
+      despues: {
+        nivel: "AVISAR",
+        avisoAceptado: true,
+        depositoId: dep,
+        productoId: a.producto,
+        existenciaResultante: "-1.0000",
+      },
+    });
+    // «Cuándo»: la excepción lleva su momento, el mismo del movimiento que dejó la existencia en negativo.
+    expect(excepciones[0]?.creado_en).toBeInstanceOf(Date);
+    const desfase = await m.filas<{ segundos: number }>(
+      `select abs(extract(epoch from (a.creado_en - mv.registrado_en)))::float8 as segundos
+         from auditoria_empresa a join movimiento_de_stock mv on mv.id::text = a.entidad_id
+        where a.empresa_id = $1 and a.accion = 'CONTROL_EXCEPCION'`,
+      [e.empresa],
+    );
+    expect(desfase).toHaveLength(1);
+    expect(desfase[0]?.segundos).toBeLessThan(60);
+  });
+
+  it("idempotencia: repetir la venta confirmada (misma clave) y el doble clic en «Confirmar» dejan UNA venta, UN descuento y UNA excepción", async () => {
+    const mundo = await mundoNuevo();
+    const { e, dep } = mundo;
+    const a = await reventa(mundo, "0");
+    const caja = await m.cajaAbierta(e);
+    const pedido = {
+      ...pedidoDeMostrador(e, caja, a.producto, "1", "1000.00"),
+      confirmaciones: ["EXISTENCIA_NEGATIVA"],
+    };
+    const primera = valorDe(await m.casos.venderYCobrar(e.gerente, pedido));
+    const repetida = valorDe(await m.casos.venderYCobrar(e.gerente, pedido));
+    expect(repetida).toMatchObject({ ticketId: primera.ticketId, yaExistia: true });
+
+    for (let ronda = 0; ronda < RONDAS; ronda++) {
+      const otro = {
+        ...pedidoDeMostrador(e, caja, a.producto, "1", "1000.00"),
+        confirmaciones: ["EXISTENCIA_NEGATIVA"],
+      };
+      m.armarBarrera(2);
+      try {
+        const r = await Promise.all([
+          firme(() => m.casos.venderYCobrar(e.gerente, otro)),
+          firme(() => m.casos.venderYCobrar(e.gerente, otro)),
+        ]);
+        expect(r.every((x) => x.ok)).toBe(true);
+      } finally {
+        m.soltarBarrera();
+      }
+      expect(await delEjemplar(otro.ejemplarId, "SALIDA")).toHaveLength(1);
+    }
+    expect(await existencia(dep, a.articulo)).toBe(`${-1 - RONDAS}.0000`);
+    expect(await excepcionesDeNegativo(e.empresa)).toHaveLength(1 + RONDAS);
+    expect(await contar("ticket", e.empresa)).toBe(1 + RONDAS);
+  });
+
+  it("concurrencia: con existencia 1, dos ventas simultáneas del mismo artículo: una pasa sin aviso y la otra pide confirmar; nunca quedan las dos con −1 (50 rondas)", async () => {
+    const mundo = await mundoNuevo();
+    const { e, dep } = mundo;
+    const caja = await m.cajaAbierta(e);
+    for (let ronda = 0; ronda < 50; ronda++) {
+      const a = await reventa(mundo, "1");
+      const pedidos = [
+        pedidoDeMostrador(e, caja, a.producto, "1", "1000.00"),
+        pedidoDeMostrador(e, caja, a.producto, "1", "1000.00"),
+      ] as const;
+      m.armarBarrera(2);
+      let r;
+      try {
+        r = await Promise.all(pedidos.map((p) => firme(() => m.casos.venderYCobrar(e.gerente, p))));
+      } finally {
+        m.soltarBarrera();
+      }
+      const pasaron = r.filter((x) => x.ok);
+      const avisadas = r.filter(
+        (x) =>
+          !x.ok && (x.error as { error?: string }).error === "EXISTENCIA_NEGATIVA_SIN_CONFIRMAR",
+      );
+      expect({ pasaron: pasaron.length, avisadas: avisadas.length }).toEqual({
+        pasaron: 1,
+        avisadas: 1,
+      });
+      expect(await existencia(dep, a.articulo)).toBe("0.0000");
+    }
+    expect(await excepcionesDeNegativo(e.empresa)).toHaveLength(0);
+  });
+
+  it("mesa (cerrarYCobrarEnTx): con la cuenta ya cargada también pide confirmar, no escribe nada y con la confirmación cobra una sola vez", async () => {
+    const mundo = await mundoNuevo();
+    const { e, dep } = mundo;
+    const a = await reventa(mundo, "0");
+    const { cuenta } = await cuentaCon(e, [{ producto: a.producto, cantidad: "1" }]);
+    const caja = await m.cajaAbierta(e);
+    const stockDeVentas = crearStockDeVentas(REGLAS_DE_PRUEBA_CON_STOCK);
+    const cobrarMesa = (extra: Record<string, unknown> = {}) =>
+      m.entorno.ejecutar({ contexto: e.gerente, reintentos: 20 }, (tx) =>
+        cerrarYCobrarEnTx(
+          tx,
+          e.gerente,
+          personaId(e.gerente.personaId as string),
+          {
+            claveIdempotencia: clave,
+            cuentaId: cuenta,
+            ejemplarId: ejemplar,
+            totalEsperado: monto("1000.00"),
+            cobro: {
+              cajaId: caja.cajaId,
+              cobros: [
+                {
+                  medioDePagoId: caja.medios["EFECTIVO"] as string,
+                  cuentaDeCobroId: null,
+                  importe: monto("1000.00"),
+                },
+              ],
+            },
+            ...extra,
+          },
+          { stock: stockDeVentas },
+        ),
+      );
+    const clave = nuevaClave();
+    const ejemplar = nuevoId();
+    const antes = await sinCambios(e);
+    expect(await cobrarMesa()).toMatchObject({
+      ok: false,
+      error: { error: "EXISTENCIA_NEGATIVA_SIN_CONFIRMAR" },
+    });
+    expect(await sinCambios(e)).toEqual(antes);
+    expect((await cuentaEn(cuenta))?.estado).toBe("ABIERTA");
+
+    const confirmada = valorDe(await cobrarMesa({ confirmaciones: ["EXISTENCIA_NEGATIVA"] }));
+    expect(confirmada).toMatchObject({ estado: "COBRADO", yaExistia: false });
+    const repetida = valorDe(await cobrarMesa({ confirmaciones: ["EXISTENCIA_NEGATIVA"] }));
+    expect(repetida).toMatchObject({ ticketId: confirmada.ticketId, yaExistia: true });
+    expect(await existencia(dep, a.articulo)).toBe("-1.0000");
+    expect(await excepcionesDeNegativo(e.empresa)).toHaveLength(1);
+  });
+
+  it("cerrar la cuenta sin cobro (cerrarCuenta) también pide confirmar y no deja nada a medias", async () => {
+    const mundo = await mundoNuevo();
+    const { e, dep } = mundo;
+    const a = await reventa(mundo, "0");
+    const { cuenta } = await cuentaCon(e, [{ producto: a.producto, cantidad: "1" }]);
+    const antes = await sinCambios(e);
+    expect(await cerrar(e.gerente, cuenta)).toMatchObject({
+      ok: false,
+      error: { error: "EXISTENCIA_NEGATIVA_SIN_CONFIRMAR" },
+    });
+    expect(await sinCambios(e)).toEqual(antes);
+    expect(Number(await existencia(dep, a.articulo))).toBe(0);
+  });
+
+  it("el servidor no confirma solo: la confirmación se ignora si el nivel es PERMITIR (pasa igual, sin excepción de «aviso aceptado») y una confirmación inventada es un pedido inválido", async () => {
+    const mundo = await mundoNuevo();
+    const { e, dep } = mundo;
+    const a = await reventa(mundo, "0");
+    await fijarNivel(e.empresa, "PERMITIR");
+    const { cuenta } = await cuentaCon(e, [{ producto: a.producto, cantidad: "1" }]);
+    valorDe(await cerrar(e.gerente, cuenta));
+    expect(await existencia(dep, a.articulo)).toBe("-1.0000");
+    const excepciones = await excepcionesDeNegativo(e.empresa);
+    expect(excepciones).toHaveLength(1);
+    expect(excepciones[0]?.despues).toMatchObject({ nivel: "PERMITIR", avisoAceptado: false });
+
+    const otra = await cuentaCon(e, [{ producto: a.producto, cantidad: "1" }]);
+    expect(
+      await m.casos.cerrarCuenta(e.gerente, {
+        cuentaId: otra.cuenta,
+        ejemplarId: nuevoId(),
+        confirmaciones: ["NO_EXISTE"],
+      }),
+    ).toMatchObject({ ok: false, error: "CONFIRMACION_INVALIDA" });
+  });
+
+  it("aislamiento: lo que una empresa eligió o confirmó no cambia a otra; y quien no tiene alcance sobre la sucursal no confirma nada (se rechaza antes de mirar stock)", async () => {
+    const a = await mundoNuevo();
+    const b = await mundoNuevo();
+    const deA = await reventa(a, "0");
+    const deB = await reventa(b, "0");
+    await fijarNivel(b.e.empresa, "PERMITIR");
+    const cuentaA = await cuentaCon(a.e, [{ producto: deA.producto, cantidad: "1" }]);
+    const cuentaB = await cuentaCon(b.e, [{ producto: deB.producto, cantidad: "1" }]);
+    expect(await cerrar(a.e.gerente, cuentaA.cuenta)).toMatchObject({
+      ok: false,
+      error: { error: "EXISTENCIA_NEGATIVA_SIN_CONFIRMAR" },
+    });
+    valorDe(await cerrar(b.e.gerente, cuentaB.cuenta));
+    expect(Number(await existencia(a.dep, deA.articulo))).toBe(0);
+    expect(await existencia(b.dep, deB.articulo)).toBe("-1.0000");
+
+    // El operador de A solo tiene la sucursal principal: una cuenta de la otra sucursal no la cierra ni confirmando.
+    const ajena = await cuentaCon(
+      a.e,
+      [{ producto: deA.producto, cantidad: "1" }],
+      a.e.gerente,
+      a.e.otraSucursal,
+    );
+    const antes = await sinCambios(a.e);
+    const r = await m.casos.cerrarCuenta(a.e.operador, {
+      cuentaId: ajena.cuenta,
+      ejemplarId: nuevoId(),
+      confirmaciones: ["EXISTENCIA_NEGATIVA"],
+    });
+    expect(r.ok).toBe(false);
+    expect(r).not.toMatchObject({ error: { error: "EXISTENCIA_NEGATIVA_SIN_CONFIRMAR" } });
+    expect(await sinCambios(a.e)).toEqual(antes);
+  });
+
+  it("una línea sin artículo que controle stock no pide nada: sin control de stock no hay aviso", async () => {
+    const mundo = await mundoNuevo();
+    const { e } = mundo;
+    const plato = await m.productoVendible(e.empresa, "500");
+    const { cuenta } = await cuentaCon(e, [{ producto: plato, cantidad: "1" }]);
+    expect(valorDe(await cerrar(e.gerente, cuenta))).toMatchObject({ yaEstabaCerrada: false });
+    expect(await excepcionesDeNegativo(e.empresa)).toHaveLength(0);
   });
 });

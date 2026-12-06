@@ -18,6 +18,7 @@ import type { ErrorDeCompras } from "./errores";
 import { frenosDeLaFactura } from "./frenos-del-reemplazo";
 import { exigirFacturaNueva, guardarFactura, prepararFactura } from "./registrar-compra-apoyo";
 import type { AvisoDeCompra } from "./registrar-compra-tipos";
+import { dejarRastroDeLosVinculosDeshechos } from "./rastro-de-vinculos-deshechos";
 
 type R<S> = Resultado<S, ErrorDeCompras>;
 
@@ -132,6 +133,10 @@ export function armarCambiarElComprobanteDeLaCompra(dependencias: DependenciasDe
             motivo: motivo.valor,
           });
           if (!anulada) throw new Error("la factura ya no estaba registrada bajo bloqueo");
+          await dejarRastroDeLosVinculosDeshechos(tx, empresaId, persona, {
+            tipo: "COMPROBANTE",
+            comprobanteId: original.id,
+          });
           await espejarLasConciliacionesDelAtajo(tx, empresaId, persona, original);
           const espejo = await anularElCargoDeLaFactura(tx, contexto, dependencias, original.id);
           if (!espejo.ok) return espejo;

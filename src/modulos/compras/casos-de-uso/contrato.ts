@@ -10,9 +10,8 @@ import type { PuertosDeStock, TxDeStock } from "../../stock/publico";
 import type { RepositoriosDeCompras } from "../persistencia/repositorios-de-compras";
 
 /**
- * Lo que recibe el trabajo de una transacción de compras (ADR-004): los repositorios de compras, el directorio de partes (los proveedores son partes) y todo lo de
- * stock (sucursal, auditoría, autorización, estado de la empresa y los repositorios con que stock registra la entrada: la compra y su entrada de stock son UNA
- * transacción). La composición lo arma sobre la conexión de la transacción.
+ * Lo que recibe el trabajo de una transacción de compras (ADR-004): los repositorios de compras, el directorio de partes (los proveedores son partes) y todo lo de stock (sucursal, auditoría, autorización,
+ * estado de la empresa y los repositorios con que stock registra la entrada: la compra y su entrada de stock son UNA transacción). La composición lo arma sobre la conexión de la transacción.
  */
 export type TxDeCompras = TxDeStock &
   RepositoriosDeCompras &
@@ -28,6 +27,7 @@ export type CodigoDeEgresoDeCaja =
   | "SIN_SESION_ABIERTA"
   | "CAJA_EN_CIERRE"
   | "JORNADA_DE_CAJA_NO_ABIERTA"
+  | "CAJA_SIN_EFECTIVO_SUFICIENTE"
   | "EGRESO_DE_CAJA_RECHAZADO"
   | "EGRESO_DE_CAJA_NO_ANULABLE"
   | "CLAVE_REUTILIZADA"

@@ -76,7 +76,7 @@ const confirmar = () => page.getByRole("button", { name: "Confirmar" });
 const cancelar = () => page.getByRole("button", { name: "Cancelar" });
 const dialogo = () => page.getByRole("dialog", { name: "Se controla el stock" });
 const ACTIVAR =
-  "Cada venta descuenta stock y se controla que no quede en negativo. Si se vende sin receta vigente, aparece «falta receta».";
+  "Cada venta descuenta stock y avisa si va a quedar en negativo. Si se vende sin receta vigente, aparece “falta receta”.";
 const APAGAR = "Las ventas no descuentan nada y no hay conteo ni alertas de faltante.";
 
 describe("FormularioDeFichaDeProducto", () => {

@@ -77,6 +77,7 @@ export type {
   EntradaDeReversionDeStock,
   EntradaDeSalidaDeStock,
   ErrorDelStock,
+  ExistenciaNegativaSinConfirmar,
   SalidaDeReversionDeStock,
   SalidaDeStockDeVenta,
   StockDeVentas,

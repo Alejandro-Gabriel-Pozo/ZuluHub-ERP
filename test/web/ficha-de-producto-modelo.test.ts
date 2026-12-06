@@ -290,7 +290,7 @@ describe("el tilde «Se controla el stock»", () => {
     ).toEqual({
       titulo: "Se controla el stock",
       activar:
-        "Cada venta descuenta stock y se controla que no quede en negativo. Si se vende sin receta vigente, aparece «falta receta».",
+        "Cada venta descuenta stock y avisa si va a quedar en negativo. Si se vende sin receta vigente, aparece “falta receta”.",
       apagar: "Las ventas no descuentan nada y no hay conteo ni alertas de faltante.",
       confirmar: "Confirmar",
       cancelar: "Cancelar",

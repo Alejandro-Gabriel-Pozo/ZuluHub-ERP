@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-063",
+  "fecha": "2026-12-06",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Cada documento se compara por la base de la factura de origen (neto, o total si el IVA fue costo); los tributos no entran. La devolución cubre por cantidad al precio unitario de la diferencia.",
+  "que_cambia": "Con qué importe cubre una nota o una devolución. Revertir: cambiar la función importeComparable y la base de comparación de la migración 0146.",
+  "donde": "Respuesta del dueño del 06/12/2026 (PR-COM-DIF §0.7 c); src/modulos/compras/dominio/cobertura-de-diferencias.ts"
+}

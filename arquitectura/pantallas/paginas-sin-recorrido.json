@@ -42,10 +42,6 @@
       "vence": "2027-02-26"
     },
     {
-      "ruta": "web:/s/app/caja/cajas",
-      "vence": "2027-02-26"
-    },
-    {
       "ruta": "web:/s/app/caja/cuenta-corriente/[parteId]/cobrar",
       "vence": "2027-02-26"
     },

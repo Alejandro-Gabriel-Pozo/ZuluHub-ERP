@@ -1,0 +1,10 @@
+{
+  "id": "DEC-STK-015",
+  "fecha": "2026-12-05",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "Cualquier rol que puede vender puede confirmar una venta que deja existencias en negativo (sin permiso aparte); queda registrado quién la confirmó y cuándo.",
+  "que_cambia": "Ningún permiso nuevo: la confirmación viaja con el pedido de cobro y el servidor la hace valer solo con el nivel AVISAR. La excepción auditada guarda persona, momento, movimiento, depósito, producto y existencia resultante.",
+  "donde": "Respuesta del dueño, 05/12/2026 (015 = SÍ), vía el orquestador Padre; brief PR-STK-1 de Diseño, §7"
+}

@@ -166,9 +166,19 @@ describe.skipIf(base === null)("pantalla «Salida de dinero» de la caja", () =>
     expect(sesionId).toBeTruthy();
   });
 
+  it("PISO DE CERO (DEC-CAJ-100): una salida en efectivo mayor a lo que hay llega a la pantalla con su motivo (CAJA_SIN_EFECTIVO_SUFICIENTE), no con el genérico, y no escribe nada", async () => {
+    const m = await mundo();
+    await abrir(m, "100.00");
+    const r = await salida(m, { importe: "100.01", motivo: "De más" });
+    expect(codigoDe(r)).toBe("CAJA_SIN_EFECTIVO_SUFICIENTE");
+    expect(await egresos(m)).toBe(0);
+    expect(await actos(m)).toBe(0);
+    expect(await auditorias(m)).toBe(0);
+  });
+
   it("DINERO: 0,10 + 0,20 salen exactos (0,30), sin flotantes", async () => {
     const m = await mundo();
-    await abrir(m, "0.00");
+    await abrir(m, "0.30");
     expect((await salida(m, { importe: "0.10", motivo: "Uno" })).ok).toBe(true);
     expect((await salida(m, { importe: "0.20", motivo: "Dos" }, 6)).ok).toBe(true);
     expect(
@@ -214,9 +224,9 @@ describe.skipIf(base === null)("pantalla «Salida de dinero» de la caja", () =>
     expect(await auditorias(m)).toBe(1);
   });
 
-  it("CONCURRENCIA: diez salidas distintas a la vez se registran las diez, aunque superen el efectivo (se registra y advierte, no bloquea)", async () => {
+  it("CONCURRENCIA: diez salidas distintas a la vez se registran las diez cuando el efectivo alcanza justo para todas (la caja queda en cero, nunca por debajo)", async () => {
     const m = await mundo();
-    await abrir(m, "10.00");
+    await abrir(m, "50.00");
     const rs = await Promise.all(
       Array.from({ length: 10 }, (_, i) => salida(m, { importe: "5.00", motivo: `Gasto ${i}` })),
     );
