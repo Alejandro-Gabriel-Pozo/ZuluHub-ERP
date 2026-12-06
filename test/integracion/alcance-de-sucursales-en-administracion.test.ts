@@ -14,6 +14,7 @@ import {
   type CasosDeUsoDeIdentidad,
 } from "../../src/modulos/identidad/publico";
 import { personaId, type SucursalId } from "../../src/primitivas/identificadores/marca";
+import { valorDe } from "./clientes-apoyo";
 import { comoEmpresa, crearBaseAparte, crearEntornoDePrueba } from "./entorno";
 import { crearMembresiaDeBase, crearPersonaDeBase, emailAlAzar } from "./fixtures-identidad";
 import { crearApoyoDeTraspaso, type Escenario } from "./traspaso-apoyo";
@@ -366,6 +367,116 @@ describe.skipIf(base === null)(
           ok: false,
           error: "SIN_PERMISO",
         });
+      });
+    });
+
+    describe("apagarMembresia y reenviarInvitacion (AUD-AISL-1 / VFCP-10)", () => {
+      const APAGAR = [...PISO, "usuarios.apagar"];
+
+      it("apagar: con alcance {A} apaga a quien opera solo en A, pero NO a quien opera en B (ni a quien opera en A y B, ni a un ADMINISTRADOR): falla y no escribe; repetir, igual", async () => {
+        const { e, A, B, actor } = await escena(APAGAR);
+        const deA = await apoyo.miembro(e, "OPERADOR");
+        await apoyo.asignarDeBase(e, deA.id, A);
+        const deB = await apoyo.miembro(e, "OPERADOR");
+        await apoyo.asignarDeBase(e, deB.id, B);
+        const deAyB = await apoyo.miembro(e, "OPERADOR");
+        await apoyo.asignarDeBase(e, deAyB.id, A);
+        await apoyo.asignarDeBase(e, deAyB.id, B);
+        const admin = await apoyo.miembro(e, "ADMINISTRADOR");
+        const antes = await apoyo.foto([e.empresa]);
+        for (const objetivo of [deB, deAyB, admin]) {
+          expect(await identidad.apagarMembresia(actor.ctx, { personaId: objetivo.id })).toEqual(
+            FUERA,
+          );
+          expect(await identidad.apagarMembresia(actor.ctx, { personaId: objetivo.id })).toEqual(
+            FUERA,
+          );
+        }
+        expect(await apoyo.foto([e.empresa])).toBe(antes);
+        const r = await identidad.apagarMembresia(actor.ctx, { personaId: deA.id });
+        expect(r).toMatchObject({ ok: true, valor: { yaEstabaApagada: false } });
+        // Repetir no escribe nada más.
+        const despues = await apoyo.foto([e.empresa]);
+        expect(await identidad.apagarMembresia(actor.ctx, { personaId: deA.id })).toMatchObject({
+          ok: true,
+          valor: { yaEstabaApagada: true },
+        });
+        expect(await apoyo.foto([e.empresa])).toBe(despues);
+      });
+
+      it("apagar: el gerente y el administrador apagan a quien opera en cualquier sucursal; el gerente de otra empresa no encuentra a la persona", async () => {
+        const { e, B } = await escena();
+        const admin = await apoyo.miembro(e, "ADMINISTRADOR");
+        const deB = await apoyo.miembro(e, "OPERADOR");
+        await apoyo.asignarDeBase(e, deB.id, B);
+        expect((await identidad.apagarMembresia(admin.ctx, { personaId: deB.id })).ok).toBe(true);
+        const otraB = await apoyo.miembro(e, "OPERADOR");
+        await apoyo.asignarDeBase(e, otraB.id, B);
+        expect((await identidad.apagarMembresia(e.ctx, { personaId: otraB.id })).ok).toBe(true);
+        const ajena = await escena();
+        const aun = await apoyo.miembro(e, "OPERADOR");
+        expect(await identidad.apagarMembresia(ajena.e.ctx, { personaId: aun.id })).toEqual({
+          ok: false,
+          error: "MEMBRESIA_NO_ENCONTRADA",
+        });
+      });
+
+      it("apagar: dos pedidos a la vez del rol propio sobre quien opera en B fallan los dos y no queda nada", async () => {
+        const { e, B, actor } = await escena(APAGAR);
+        const deB = await apoyo.miembro(e, "OPERADOR");
+        await apoyo.asignarDeBase(e, deB.id, B);
+        const antes = await apoyo.foto([e.empresa]);
+        const [x, y] = await Promise.all([
+          identidad.apagarMembresia(actor.ctx, { personaId: deB.id }),
+          identidad.apagarMembresia(actor.ctx, { personaId: deB.id }),
+        ]);
+        expect([x, y]).toEqual([FUERA, FUERA]);
+        expect(await apoyo.foto([e.empresa])).toBe(antes);
+      });
+
+      it("reenviar: con alcance {A} reenvía una invitación a A, pero NO la de B ni la de un ADMINISTRADOR: falla y no escribe; el gerente reenvía cualquiera", async () => {
+        const REENVIAR = [...PISO, "usuarios.reenviar_invitacion", ...(await accionesDeOperador())];
+        const { e, A, B, actor } = await escena(REENVIAR);
+        const admin = await apoyo.miembro(e, "ADMINISTRADOR");
+        const deA = valorDe(
+          await identidad.invitarUsuario(e.ctx, {
+            email: emailAlAzar("a"),
+            rol: "OPERADOR",
+            sucursales: [A],
+          }),
+        );
+        const deB = valorDe(
+          await identidad.invitarUsuario(e.ctx, {
+            email: emailAlAzar("b"),
+            rol: "OPERADOR",
+            sucursales: [B],
+          }),
+        );
+        const deAdmin = valorDe(
+          await identidad.invitarUsuario(e.ctx, {
+            email: emailAlAzar("c"),
+            rol: "ADMINISTRADOR",
+            sucursales: [A],
+          }),
+        );
+        const antes = await apoyo.foto([e.empresa]);
+        expect(
+          await identidad.reenviarInvitacion(actor.ctx, { invitacionId: deB.invitacionId }),
+        ).toEqual(FUERA);
+        expect(
+          await identidad.reenviarInvitacion(actor.ctx, { invitacionId: deAdmin.invitacionId }),
+        ).toEqual(NO_INVITABLE);
+        expect(await apoyo.foto([e.empresa])).toBe(antes);
+        const propia = await identidad.reenviarInvitacion(actor.ctx, {
+          invitacionId: deA.invitacionId,
+        });
+        expect(propia).toMatchObject({ ok: true, valor: { yaEstabaReenviada: false } });
+        expect(
+          (await identidad.reenviarInvitacion(admin.ctx, { invitacionId: deB.invitacionId })).ok,
+        ).toBe(true);
+        expect(
+          (await identidad.reenviarInvitacion(e.ctx, { invitacionId: deAdmin.invitacionId })).ok,
+        ).toBe(true);
       });
     });
 
