@@ -14,6 +14,7 @@
     "comandas.ver": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "composiciones.editar": ["ADMINISTRADOR", "GERENTE"],
     "compras.configurar": ["GERENTE"],
+    "compras.configurar_tolerancias": ["ADMINISTRADOR", "GERENTE"],
     "compras.corregir": ["ADMINISTRADOR", "GERENTE"],
     "compras.exportar": ["ADMINISTRADOR", "GERENTE"],
     "comprobantes.descartar": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],

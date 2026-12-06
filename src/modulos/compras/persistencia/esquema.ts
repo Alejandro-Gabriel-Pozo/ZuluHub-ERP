@@ -389,6 +389,11 @@ export type ComprasDb = {
     motivo: string | null;
     resuelta_por: string | null;
     resuelta_en: DeLaBase<Date | null>;
+    /** Quién pidió el documento y cuándo (la base fija el momento); solo mientras espera un documento o después de resuelta por uno. */
+    pedida_por: string | null;
+    pedida_en: DeLaBase<Date | null>;
+    /** `NETO` o `TOTAL`: con qué se compara cada documento; la fija la base al crear la diferencia, desde la factura de origen. */
+    base_de_comparacion: DeLaBase<string>;
     registrado_en: DeLaBase<Date>;
     version: Generated<number>;
   };
