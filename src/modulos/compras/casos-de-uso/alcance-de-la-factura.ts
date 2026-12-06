@@ -36,7 +36,9 @@ export async function puedeAnularLaFactura(
   if (alcance === "TODAS") return true;
   if (persona === null) return false;
   const { empresaId } = contexto;
-  if (!(await tx.comprobantesDeProveedor.enElAlcance(empresaId, comprobante.id, alcance, persona))) {
+  if (
+    !(await tx.comprobantesDeProveedor.enElAlcance(empresaId, comprobante.id, alcance, persona))
+  ) {
     return false;
   }
   if (!(await tx.comprobantesDeProveedor.sinRecepcionNiConciliacion(empresaId, comprobante.id))) {

@@ -15,6 +15,11 @@ const ALCANCE_DEL_ROL: Readonly<Record<RolDeEmpresa, "TODAS" | "ASIGNADAS">> = {
   OPERADOR: "ASIGNADAS",
 };
 
+/** ¿El rol base opera en TODAS las sucursales? (la misma tabla que usa la invitación: una regla, un lugar). */
+export function elRolTieneAlcanceTotal(rol: RolDeEmpresa | "PROPIO"): boolean {
+  return rol !== "PROPIO" && ALCANCE_DEL_ROL[rol] === "TODAS";
+}
+
 /**
  * H2: quien invita no puede dar más de lo que tiene. Gerente y administrador (alcance `"TODAS"`) invitan como siempre. Cualquier otro
  * actor (un rol propio con `usuarios.invitar`) no invita un rol de alcance TODAS (`ADMINISTRADOR`) ni un rol con acciones que él no tiene
