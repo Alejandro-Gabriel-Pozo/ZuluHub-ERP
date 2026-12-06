@@ -25,6 +25,11 @@ export type PropsDeAceptarInvitacion = Readonly<{
   aceptar: (clave: string) => Promise<Respuesta<InvitacionAceptadaParaLaPantalla>>;
   /** Adónde sigue la persona al terminar: el inicio. */
   rutaDeContinuar: string;
+  /**
+   * La explicación de la pantalla, que va arriba del botón. Vive acá y no en la plantilla porque cuando a la invitación ya no le queda ninguna sucursal activa
+   * (`INVITACION_SIN_SUCURSALES_ACTIVAS`, DEC-AUD-006) la pantalla muestra solo el aviso, sin explicación ni botón.
+   */
+  detalle?: string;
   diccionario?: DiccionarioResuelto;
 }>;
 
@@ -36,6 +41,7 @@ export type PropsDeAceptarInvitacion = Readonly<{
 export function AceptarInvitacion({
   aceptar,
   rutaDeContinuar,
+  detalle,
   diccionario = {},
 }: PropsDeAceptarInvitacion) {
   const envio = useEnvioConClave<InvitacionAceptadaParaLaPantalla, ErrorPublico>({
@@ -52,9 +58,12 @@ export function AceptarInvitacion({
   });
   const { estado } = envio;
 
+  const detalleDeLaPantalla = detalle === undefined ? null : <Texto>{detalle}</Texto>;
+
   if (estado.tipo === "hecho") {
     return (
       <Pila separacion={4}>
+        {detalleDeLaPantalla}
         <Aviso tono="exito">
           <Texto>
             {texto(
@@ -70,8 +79,17 @@ export function AceptarInvitacion({
     );
   }
 
+  // Sin sucursales activas la invitación no se puede aceptar: solo el aviso (el servidor rechaza cualquier reintento, sin crear usuario).
+  if (
+    estado.tipo === "rechazado" &&
+    estado.rechazo.codigo === "INVITACION_SIN_SUCURSALES_ACTIVAS"
+  ) {
+    return <ErrorDeRespuesta error={estado.rechazo} diccionario={diccionario} />;
+  }
+
   return (
     <Pila separacion={4}>
+      {detalleDeLaPantalla}
       <RegionDeEstado urgencia="cortes" ocupada={envio.enCurso}>
         {estado.tipo === "incierto" ? texto(diccionario, "conexion.verificando") : null}
       </RegionDeEstado>
