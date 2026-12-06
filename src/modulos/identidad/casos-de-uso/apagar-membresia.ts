@@ -1,3 +1,4 @@
+import { exigirSucursal, type ErrorDeAlcance } from "../../../capacidades/permisos/alcance";
 import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../../../contexto/contexto";
@@ -7,6 +8,7 @@ import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import type { ErrorDeMembresia } from "../dominio/errores";
 import { decidirApagado } from "../dominio/membresia";
+import { elRolTieneAlcanceTotal } from "./alcance-del-invitador";
 import { cargarEmpresas } from "./comun";
 import type { DependenciasDeIdentidad } from "./contrato";
 import { DECLARACIONES } from "./declaraciones";
@@ -21,7 +23,7 @@ export type SalidaDeApagarMembresia = Readonly<{
 }>;
 
 export type ErrorAlApagarMembresia =
-  ErrorDeMembresia | MotivoDeRechazo | EmpresaNoOpera | ErrorDePersistencia;
+  ErrorDeMembresia | ErrorDeAlcance | MotivoDeRechazo | EmpresaNoOpera | ErrorDePersistencia;
 
 /** Motivo con el que se cancela el traspaso cuyo entrante fue dado de baja. */
 const MOTIVO_ENTRANTE_DADO_DE_BAJA = "ENTRANTE_DADO_DE_BAJA";
@@ -56,7 +58,10 @@ export function crearApagarMembresia({ transacciones, reglas }: DependenciasDeId
       async (
         tx,
       ): Promise<
-        Resultado<SalidaDeApagarMembresia, ErrorDeMembresia | MotivoDeRechazo | EmpresaNoOpera>
+        Resultado<
+          SalidaDeApagarMembresia,
+          ErrorDeMembresia | ErrorDeAlcance | MotivoDeRechazo | EmpresaNoOpera
+        >
       > => {
         const permiso = await exigirAccion(reglas, DECLARACIONES.apagarMembresia.accion, () =>
           tx.autorizacion.delActor(contexto),
@@ -72,6 +77,19 @@ export function crearApagarMembresia({ transacciones, reglas }: DependenciasDeId
         if (!decision.ok) return decision;
         if (decision.valor === "YA_APAGADA" || objetivo === null) {
           return ok({ yaEstabaApagada: true, invitacionesRevocadas: 0 });
+        }
+
+        // H2 (AUD-AISL-1 / VFCP-10): apagar quita TODAS las asignaciones de la persona; quien tiene alcance parcial no apaga a quien opera (o administra) fuera de sus sucursales, igual que al quitar asignaciones una por una.
+        const alcance = await tx.autorizacion.sucursalesDelActor(contexto, {
+          incluirDesactivadas: true,
+        });
+        if (alcance !== "TODAS") {
+          if (elRolTieneAlcanceTotal(objetivo.rol)) return err("SUCURSAL_FUERA_DE_ALCANCE");
+          const asignaciones = await tx.asignaciones.deLaPersona(empresaId, objetivo.personaId);
+          for (const asignacion of asignaciones.filter((a) => a.activa)) {
+            const dentro = exigirSucursal(alcance, asignacion.sucursalId);
+            if (!dentro.ok) return dentro;
+          }
         }
 
         const traspaso = await tx.traspasos.enCurso(empresaId);

@@ -59,6 +59,8 @@ const TABLAS = [
   "tolerancia_de_compras",
   "tolerancia_aplicada_de_conciliacion",
   "diferencia_de_compra",
+  "vinculo_de_diferencia",
+  "cobertura_de_documento",
   "devolucion_a_proveedor",
   "linea_de_devolucion",
   "correccion_de_lo_recibido",
@@ -127,7 +129,17 @@ describe.skipIf(base === null)("compras: la persistencia contra el esquema real"
       join(import.meta.dirname, "../../migraciones", "0135_salida_de_dinero_con_gasto.sql"),
       "utf8",
     );
+    // 0146: los vínculos de una diferencia con su documento y la cobertura de cada documento.
+    const vinculos = await readFile(
+      join(
+        import.meta.dirname,
+        "../../migraciones",
+        "0146_compras_diferencias_esperando_documento.sql",
+      ),
+      "utf8",
+    );
     const fijas = [
+      ...vinculos.matchAll(/CONSTRAINT = '(\w+)'/g),
       ...marcas.matchAll(/CONSTRAINT = '(\w+)'/g),
       ...gastos.matchAll(/CONSTRAINT = '(\w+)'/g),
       ...correccionDeLoRecibido.matchAll(/CONSTRAINT = '(\w+)'/g),

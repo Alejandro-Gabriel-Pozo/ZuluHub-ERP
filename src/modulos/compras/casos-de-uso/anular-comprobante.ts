@@ -4,6 +4,7 @@ import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado
 import { anularElCargoDeLaFactura } from "./cargo-de-la-factura";
 import type { DependenciasDeCompras, TxDeCompras } from "./contrato";
 import type { ErrorDeCompras } from "./errores";
+import { dejarRastroDeLosVinculosDeshechos } from "./rastro-de-vinculos-deshechos";
 
 type R<S> = Resultado<S, ErrorDeCompras>;
 
@@ -50,6 +51,10 @@ export async function anularElComprobanteDeProveedor(
     motivo: anulacion.motivo,
   });
   if (!hecho) throw new Error("el comprobante ya no estaba registrado bajo bloqueo");
+  await dejarRastroDeLosVinculosDeshechos(tx, empresaId, anulacion.persona, {
+    tipo: "COMPROBANTE",
+    comprobanteId: comprobante.id,
+  });
   await tx.auditoria.registrar({
     empresaId,
     actorPersonaId: anulacion.persona,
