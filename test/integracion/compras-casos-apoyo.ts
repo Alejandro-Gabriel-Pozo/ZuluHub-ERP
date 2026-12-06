@@ -350,6 +350,16 @@ export async function montarCompras(
     };
   };
 
+  /** Otro operador de la empresa, asignado SOLO a la sucursal dada. */
+  const operadorEn = async (
+    e: Pick<EscenarioDeCompras, "empresa" | "empresaId">,
+    sucursal: SucursalId,
+  ): Promise<ContextoOperativo> => {
+    const persona = personaId(await miembro(e.empresa, "OPERADOR"));
+    await crearAsignacionDeBase(dueno, e.empresa, persona, sucursal);
+    return comoEmpresa(e.empresaId, persona);
+  };
+
   const filas = async <T extends Record<string, unknown> = Record<string, unknown>>(
     texto: string,
     p: unknown[] = [],
@@ -440,6 +450,7 @@ export async function montarCompras(
     cajaCasos,
     cajaAbierta,
     escenario,
+    operadorEn,
     proveedor,
     producto,
     deposito,
