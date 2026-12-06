@@ -57,7 +57,7 @@ describe.skipIf(base === null)("cerrar una orden de producción en la web", () =
   };
   const abrir = async (p: P, escenario = e) =>
     valorDe(
-      await c.produccion.abrirOrden(escenario.gerente, {
+      await c.ordenAbiertaDeLaVersionAnterior(escenario.gerente, {
         id: nuevoId(),
         productoId: p.masa.producto,
         cantidad: "16",

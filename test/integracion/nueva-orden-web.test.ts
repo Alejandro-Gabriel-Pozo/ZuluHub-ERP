@@ -95,14 +95,23 @@ describe.skipIf(base === null)("nueva orden de producción en la web", () => {
     expect(ids).not.toContain(sinReceta.producto); // elaborado sin receta
   });
 
-  it("abrir NO mueve stock: crea la orden con sus esperados, con número y una auditoría", async () => {
+  it("abrir da entrada a la tanda (DEC-PRO-107): descuenta los ingredientes, da de alta el producto y deja la orden CERRADA, con número y una auditoría", async () => {
     const p = await lista();
     const antes = await movimientos(e);
     const r = await abrirLaOrden(d, e.gerente, e.sucursal, pedido(p));
     expect(r).toMatchObject({ ok: true, dato: { yaExistia: false } });
     if (!r.ok) return;
     expect(r.dato.numero).toBeGreaterThan(0);
-    expect(await movimientos(e)).toBe(antes);
+    // Dos movimientos: el consumo de la receta y la entrada del producto.
+    expect(await movimientos(e)).toBe(antes + 2);
+    expect(await c.existencia(p.venta, p.harina.articulo)).toBe("88.0000");
+    expect(await c.existencia(p.venta, p.masa.articulo)).toBe("16.0000");
+    expect(
+      await c.contar(
+        "select count(*) as n from orden_de_produccion where id = $1 and estado = 'CERRADA'",
+        [r.dato.ordenId],
+      ),
+    ).toBe(1);
     expect(
       await c.contar("select count(*) as n from renglon_de_orden where orden_id = $1", [
         r.dato.ordenId,
@@ -232,7 +241,7 @@ describe.skipIf(base === null)("nueva orden de producción en la web", () => {
     expect(await abrirLaOrden(d, e.operador, e.sucursal, pedido(p))).toMatchObject({ ok: true });
   });
 
-  it("faltante con AVISAR: sin confirmar sale el aviso y no escribe; «Producir igual» (misma clave) abre una sola orden y la excepción queda auditada", async () => {
+  it("faltante con AVISAR: sin confirmar sale el aviso y no queda NADA; «Producir igual» (misma clave) entra una sola vez y la excepción queda auditada UNA vez por insumo, con quién", async () => {
     const falta = await c.escenario();
     const p = await lista(falta, false);
     await c.comprar(falta, p.venta, p.harina.producto, "5", "1000");
@@ -240,7 +249,11 @@ describe.skipIf(base === null)("nueva orden de producción en la web", () => {
     const clave = nuevoId();
     const sin = await abrirLaOrden(d, falta.gerente, falta.sucursal, pedido(p, { clave }));
     expect(sin).toMatchObject({ ok: false, error: { codigo: "STOCK_CONTROL_AVISA" } });
+    // Ni orden, ni movimientos, ni auditoría de la apertura ni excepción: la transacción entera se revirtió.
     expect(await ordenes(falta, p.masa.producto)).toBe(0);
+    expect(await movimientos(falta)).toBe(1);
+    expect(await c.auditoria(falta.empresa, "ORDEN_DE_PRODUCCION_ABIERTA")).toHaveLength(0);
+    expect(await c.auditoria(falta.empresa, "CONTROL_EXCEPCION")).toHaveLength(0);
     const con = await abrirLaOrden(
       d,
       falta.gerente,
@@ -248,13 +261,14 @@ describe.skipIf(base === null)("nueva orden de producción en la web", () => {
       pedido(p, { clave, confirmar: "1" }),
     );
     expect(con).toMatchObject({ ok: true, dato: { yaExistia: false } });
-    const ordenId = con.ok ? con.dato.ordenId : "";
-    // Dos insumos faltantes (harina y manteca): dos excepciones auditadas, y la repetición no suma otras.
-    const excepciones = async () =>
-      (await c.auditoria(falta.empresa, "CONTROL_EXCEPCION")).filter(
-        (a) => a["entidad_id"] === ordenId,
-      );
+    // Dos insumos faltantes (harina y manteca): dos excepciones auditadas (las del movimiento de consumo, con la persona), y la repetición no suma otras.
+    const excepciones = () => c.auditoria(falta.empresa, "CONTROL_EXCEPCION");
     expect(await excepciones()).toHaveLength(2);
+    expect(
+      (await excepciones()).every((x) => x["actor_persona_id"] === falta.personaDelGerente),
+    ).toBe(true);
+    expect(await c.existencia(p.venta, p.manteca.articulo)).toBe("-4.0000");
+    expect(await c.existencia(p.venta, p.harina.articulo)).toBe("-7.0000");
     const otraVez = await abrirLaOrden(
       d,
       falta.gerente,
@@ -264,6 +278,7 @@ describe.skipIf(base === null)("nueva orden de producción en la web", () => {
     expect(otraVez).toMatchObject({ ok: true, dato: { yaExistia: true } });
     expect(await excepciones()).toHaveLength(2);
     expect(await ordenes(falta, p.masa.producto)).toBe(1);
+    expect(await movimientos(falta)).toBe(3);
     await c.fijarNivel(falta.empresa, "PERMITIR");
   });
 

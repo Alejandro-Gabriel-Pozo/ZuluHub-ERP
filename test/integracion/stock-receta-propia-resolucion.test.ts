@@ -421,7 +421,7 @@ describe.skipIf(base === null)("la receta que rige en cada sucursal (T3)", () =>
     );
     const abrir = async (origen: string, destinoId: string) =>
       valorDe(
-        await (m.produccion as NonNullable<typeof m.produccion>).abrirOrden(e.gerente, {
+        await m.ordenAbiertaDeLaVersionAnterior(e.gerente, {
           id: nuevoId(),
           productoId: masa.producto,
           cantidad: "16",

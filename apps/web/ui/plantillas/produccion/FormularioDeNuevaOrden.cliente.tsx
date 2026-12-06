@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { CodigoDeStock } from "../../../../../src/capacidades/experiencia/respuesta-de-stock";
 import { REGLA_DE_CANTIDAD } from "../../../../../src/capacidades/experiencia/reglas-de-cantidad";
 import { Boton } from "../../componentes/Boton.cliente";
+import { Campo } from "../../componentes/Campo";
 import { CampoNumero } from "../../componentes/CampoNumero";
 import { Selector } from "../../componentes/Selector";
 import { BotonDeEnvio } from "../../patrones/BotonDeEnvio.cliente";
@@ -28,7 +29,7 @@ export type PropsDeFormularioDeNuevaOrden = Readonly<{
 }>;
 
 /**
- * El formulario de «Nueva orden» (maqueta `produccion.html`, 09/11/2026): el producto, la cantidad a producir y «Abrir orden». Abrir no mueve stock; con faltante y el control en AVISAR, el servidor avisa
+ * El formulario de «Nueva orden» (maqueta `produccion.html`, 09/11/2026): el producto, la cantidad a producir, el vencimiento (si el artículo lo pide) y «Abrir orden». Abrir da entrada a la tanda al stock (DEC-PRO-107); con faltante y el control en AVISAR, el servidor avisa
  * (el aviso sale debajo) y el botón pasa a «Producir igual»: reenvía confirmando con la MISMA clave, así que no se duplica. Cambiar el producto o la cantidad descarta la confirmación: lo que se confirma es lo
  * que se vio. La cantidad viaja como texto decimal canónico (`CampoNumero`, ADR-006); su validez (mayor que cero, cuatro decimales) la decide el servidor.
  */
@@ -41,6 +42,7 @@ export function FormularioDeNuevaOrden({
 }: PropsDeFormularioDeNuevaOrden) {
   const [producto, setProducto] = useState(productos[0]?.valor ?? "");
   const [cantidad, setCantidad] = useState("");
+  const [vence, setVence] = useState("");
   const [avisado, setAvisado] = useState(false);
   const conAviso: AccionDeFormulario = async (previo, datos) => {
     if (avisado) datos.set("confirmar", "1");
@@ -76,6 +78,18 @@ export function FormularioDeNuevaOrden({
           setCantidad(valor);
         }}
         regla={REGLA_DE_CANTIDAD}
+      />
+      <Campo
+        dato="vencimiento-del-lote-de-orden"
+        etiqueta={textos.vence}
+        nombre="vence"
+        valor={vence}
+        alCambiar={(valor) => {
+          setAvisado(false);
+          setVence(valor);
+        }}
+        tipo="date"
+        autoComplete="off"
       />
       <div className={estilos["acciones"]}>
         <a className={estilos["secundario"]} href={hrefDeCancelar}>
