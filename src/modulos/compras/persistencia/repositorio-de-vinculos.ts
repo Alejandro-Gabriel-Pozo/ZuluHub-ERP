@@ -1,13 +1,15 @@
 import { sql, type Kysely } from "kysely";
 import type { EmpresaId, PersonaId } from "../../../primitivas/identificadores/marca";
 import type { BaseDeComparacion } from "../dominio/cobertura-de-diferencias";
+import {
+  crearBuscadorDeCandidatos,
+  diezmilesimas,
+  type ReferenciaDeDocumento,
+} from "./candidatos-de-vinculo";
+
+export type { ReferenciaDeDocumento };
 import type { ComprasDb } from "./esquema";
 import { esUuid } from "./filas";
-
-/** El documento que cubre una diferencia: un comprobante de proveedor (nota de crédito, nota de débito o factura complementaria) o UNA LÍNEA de una devolución confirmada. */
-export type ReferenciaDeDocumento =
-  | Readonly<{ tipo: "COMPROBANTE"; comprobanteId: string }>
-  | Readonly<{ tipo: "DEVOLUCION"; devolucionId: string; linea: number }>;
 
 /** El documento que se anuló: el comprobante, o la devolución entera (cada una de sus líneas puede haber cubierto una diferencia). */
 export type DocumentoAnulado =
@@ -83,7 +85,7 @@ export type AltaDeVinculo = Readonly<{
  * los vínculos vivos. ORDEN ÚNICO DE CERRADURAS: documento (`tomarDocumento`, FOR SHARE) → diferencia (`bloquear` del repositorio de diferencias, FOR UPDATE) → cobertura (`tomarCobertura`,
  * FOR UPDATE); lo respetan los disparadores de la base y todos los casos de uso.
  */
-export interface RepositorioDeVinculos {
+export interface RepositorioDeVinculos extends ReturnType<typeof crearBuscadorDeCandidatos> {
   /** Toma el documento con FOR SHARE (una anulación a la vez espera) y lo devuelve; `null` si no existe en la empresa. */
   tomarDocumento(
     empresa: EmpresaId,
@@ -159,9 +161,6 @@ const aVinculo = (f: FilaDeVinculo): VinculoGuardado => ({
   motivoDeDeshecho: f.motivo_de_deshecho as VinculoGuardado["motivoDeDeshecho"],
 });
 
-/** Las diezmilésimas exactas de una cantidad `numeric(18,4)` leída como texto («12.3400» → 123400). */
-const diezmilesimas = (texto: string): bigint => BigInt(texto.replace(".", ""));
-
 export function crearRepositorioDeVinculos(db: Kysely<ComprasDb>): RepositorioDeVinculos {
   const columnas = [
     "v.id",
@@ -184,6 +183,7 @@ export function crearRepositorioDeVinculos(db: Kysely<ComprasDb>): RepositorioDe
       ? sql<boolean>`v.comprobante_id = ${referencia.comprobanteId}`
       : sql<boolean>`v.devolucion_id = ${referencia.devolucionId} and v.linea_de_devolucion = ${referencia.linea}`;
   return {
+    ...crearBuscadorDeCandidatos(db),
     async tomarDocumento(empresa, referencia) {
       if (referencia.tipo === "COMPROBANTE") {
         if (!esUuid(referencia.comprobanteId)) return null;
