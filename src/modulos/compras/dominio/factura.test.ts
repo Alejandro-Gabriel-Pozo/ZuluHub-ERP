@@ -231,6 +231,45 @@ describe("leerFactura: período", () => {
   });
 });
 
+describe("leerFactura: motivo del cambio de condición de IVA (COM-03b)", () => {
+  it("sin motivo no trae la clave; null y vacío son «no vino»; un motivo válido se recorta", () => {
+    const sin = leerFactura(factura());
+    expect(sin.ok && "motivoDeCondicionDistinta" in sin.valor).toBe(false);
+    for (const vacio of [null, ""]) {
+      const r = leerFactura(factura({ motivoDeCondicionDistinta: vacio }));
+      expect(r.ok && "motivoDeCondicionDistinta" in r.valor).toBe(false);
+    }
+    expect(
+      leerFactura(factura({ motivoDeCondicionDistinta: "  Pasó a monotributo  " })),
+    ).toMatchObject({
+      ok: true,
+      valor: { motivoDeCondicionDistinta: "Pasó a monotributo" },
+    });
+  });
+  it("un motivo que no es válido es MOTIVO_REQUERIDO", () => {
+    for (const malo of ["   ", "123", "dos\nlíneas", "a".repeat(501), 7]) {
+      expect(leerFactura(factura({ motivoDeCondicionDistinta: malo }))).toEqual({
+        ok: false,
+        error: "MOTIVO_REQUERIDO",
+      });
+    }
+  });
+  it("el motivo entra a la huella SOLO si vino, distinguible del período: sin él la huella es la de siempre", () => {
+    const campos = (extra: Record<string, unknown> = {}) => {
+      const r = leerFactura(factura(extra));
+      if (!r.ok) throw new Error("factura de prueba inválida");
+      return camposDeHuellaDeFactura(r.valor);
+    };
+    const sin = campos();
+    const con = campos({ motivoDeCondicionDistinta: "Cambio de condición" });
+    expect(con.slice(0, sin.length)).toEqual(sin);
+    expect(con).toHaveLength(sin.length + 1);
+    expect(con.at(-1)).toBe("motivo-de-condicion:Cambio de condición");
+    const conPeriodo = campos({ periodo: "2026-12" });
+    expect(conPeriodo).not.toEqual(con);
+  });
+});
+
 describe("camposDeHuellaDeFactura", () => {
   const leida = leerFactura(
     factura({

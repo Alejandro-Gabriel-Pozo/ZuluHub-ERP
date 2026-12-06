@@ -2,6 +2,7 @@ import type { EmpresaId, PersonaId } from "../../../primitivas/identificadores/m
 import { claseDeComprobante, type NivelDeCompra } from "../dominio/niveles";
 import { claveDeLaConciliacionDeAtajo } from "../dominio/registrar-compra";
 import type { FacturaPedida } from "../dominio/factura";
+import { columnasDelControl } from "./condicion-del-credito";
 import type { TxDeCompras } from "./contrato";
 import type { FacturaPreparada, LineaCalculada } from "./registrar-compra-tipos";
 
@@ -57,6 +58,7 @@ export async function guardarFactura(
     nivel: datos.nivel,
     // Sin período informado va nulo (= el mes de la fecha del comprobante).
     periodo: factura.periodo ?? null,
+    ...columnasDelControl(preparada.credito),
     esAtajo: datos.recepcionId !== null,
     clave: datos.clave,
     huella: datos.huella,

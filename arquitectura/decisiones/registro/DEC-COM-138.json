@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-138",
+  "fecha": "2026-12-05",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "Textos del control de la condición de IVA: la etiqueta «Motivo del cambio de condición de IVA» y el error que pide escribir el motivo cuando la condición a la fecha difiere de la del período.",
+  "que_cambia": "Qué ve la persona cuando falta el motivo. La etiqueta se declara con la pantalla; el error ya está en el catálogo. Revertir: cambiar el texto en catalogo-compras-costo.ts.",
+  "donde": "Respuesta del dueño del 05/12/2026 (COM-03b), vía el orquestador; catalogo-compras-costo.ts (compras.error.motivo_de_condicion_requerido)"
+}

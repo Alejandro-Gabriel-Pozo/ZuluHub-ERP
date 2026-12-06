@@ -2,6 +2,7 @@ import type { EmpresaId, PersonaId } from "../../../primitivas/identificadores/m
 import { claseDeComprobante, SELLO_DE_NIVEL_DEL_GASTO } from "../dominio/niveles";
 import type { GastoPedido } from "../dominio/gasto";
 import { periodoDelGasto } from "../dominio/gasto";
+import { columnasDelControl } from "./condicion-del-credito";
 import type { TxDeCompras } from "./contrato";
 import type { FacturaPreparada } from "./registrar-compra-tipos";
 
@@ -55,6 +56,7 @@ export async function guardarGasto(
     nivel: SELLO_DE_NIVEL_DEL_GASTO,
     naturaleza: "GASTO",
     periodo: periodoDelGasto(gasto),
+    ...columnasDelControl(preparada.credito),
     esAtajo: false,
     clave: datos.clave,
     huella: datos.huella,
