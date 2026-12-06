@@ -341,6 +341,9 @@ function verificarCI(texto: string, clasificacion: Clasificacion = CLASIFICACION
     );
   }
 
+  // (g2) Cada copia de Estabilidad en dos fragmentos (ver `ESTABILIDAD_EN_FRAGMENTOS`).
+  problemas.push(...problemasDeLaEstabilidadEnFragmentos(texto));
+
   // (c) y (e) Por cada job clasificado que existe: sin fallos tragados, sin saltos, con tope.
   for (const id of clasificados) {
     const job = jobs.get(id);
@@ -518,6 +521,45 @@ function problemasDeLosLocks(texto: string, archivo: string, jobs: readonly stri
         problemas.push(`${archivo}: ${job}: falta ${que} (max_locks_per_transaction)`);
     }
   }
+  return problemas;
+}
+
+/**
+ * `estabilidad` parte CADA copia de la integración en DOS fragmentos (`vitest --shard` por `PEDERNAL_FRAGMENTO`, cada uno con su propio Postgres; dueño, 06/12/2026, acortar el CI sin cambiar qué se prueba). Previene: una copia en un solo job
+ * tardaba 20 a 37 min según la máquina (medido en 4 nocturnas y 8 pull requests, 03 al 06/12/2026) y era lo más lento de un pull request; y que partirla pierda pruebas sin que nadie lo note: la matriz es EXACTAMENTE `["1/2", "2/2"]`
+ * (el total viaja junto al índice: `strategy.job-total` contaría también las copias), el comando sigue siendo `npx vitest run test/integracion` y el índice llega por `PEDERNAL_FRAGMENTO` desde la matriz. Con los dos fragmentos corren exactamente
+ * los mismos archivos que la copia entera, cada uno una vez (`test/arquitectura/estabilidad-en-fragmentos.test.ts` lo comprueba con el repartidor real de Vitest).
+ */
+const ESTABILIDAD_EN_FRAGMENTOS = {
+  matriz: '["1/2", "2/2"]',
+  comando: "- run: npx vitest run test/integracion",
+  entorno: "PEDERNAL_FRAGMENTO: ${{ matrix.fragmento }}",
+} as const;
+
+/** Lo que el job `estabilidad` tiene que traer para correr su copia en fragmentos (ver `ESTABILIDAD_EN_FRAGMENTOS`). */
+function problemasDeLaEstabilidadEnFragmentos(texto: string): string[] {
+  const cuerpo = leerJobs(texto).get("estabilidad")?.texto ?? "";
+  const lineas = cuerpo.split("\n").map((l) => l.replace(/\s+#.*$/, "").trimEnd());
+  const problemas: string[] = [];
+  const esperado = (condicion: boolean, motivo: string) => {
+    if (!condicion) problemas.push(`estabilidad: ${motivo}`);
+  };
+  esperado(
+    lineas.includes(`        fragmento: ${ESTABILIDAD_EN_FRAGMENTOS.matriz}`),
+    `la matriz de fragmentos tiene que ser \`fragmento: ${ESTABILIDAD_EN_FRAGMENTOS.matriz}\` (cada copia en dos fragmentos, ninguno de menos)`,
+  );
+  esperado(
+    lineas.some((l) => l.trim() === ESTABILIDAD_EN_FRAGMENTOS.comando),
+    `el comando de pruebas tiene que ser \`${ESTABILIDAD_EN_FRAGMENTOS.comando.slice(2)}\` (cada fragmento corre solo los archivos que le tocan)`,
+  );
+  esperado(
+    lineas.some((l) => l.trim() === ESTABILIDAD_EN_FRAGMENTOS.entorno),
+    `falta \`${ESTABILIDAD_EN_FRAGMENTOS.entorno}\` en el paso de las pruebas (sin él cada fragmento correría la copia entera)`,
+  );
+  esperado(
+    lineas.includes("      fail-fast: false"),
+    "falta `fail-fast: false` (un fragmento caído no puede cancelar a los otros)",
+  );
   return problemas;
 }
 
@@ -962,6 +1004,39 @@ const CASOS: Caso[] = [
     nombre: "«estabilidad» queda con una sola copia en un pull request",
     alterar: (t) => reemplazarUnico(t, "'[1, 2, 3]' ||", "'[1]' ||"),
     esperado: ["estabilidad", "la matriz de copias"],
+  },
+  {
+    nombre: "«estabilidad» vuelve a correr cada copia entera (sin matriz de fragmentos)",
+    alterar: (t) => reemplazarUnico(t, /^ {8}fragmento: .*\n/m, ""),
+    esperado: ["estabilidad", "la matriz de fragmentos"],
+  },
+  {
+    nombre: "«estabilidad» corre un solo fragmento por copia (la mitad de las pruebas se perdería)",
+    alterar: (t) =>
+      reemplazarUnico(t, '        fragmento: ["1/2", "2/2"]', '        fragmento: ["1/2"]'),
+    esperado: ["estabilidad", "la matriz de fragmentos"],
+  },
+  {
+    nombre: "«estabilidad» pasa un total que no es 2 (el reparto dejaría archivos sin correr)",
+    alterar: (t) =>
+      reemplazarUnico(t, '        fragmento: ["1/2", "2/2"]', '        fragmento: ["1/3", "2/3"]'),
+    esperado: ["estabilidad", "la matriz de fragmentos"],
+  },
+  {
+    nombre: "«estabilidad» no pasa el fragmento a Vitest (cada fragmento correría la copia entera)",
+    alterar: (t) =>
+      enJob(t, "estabilidad", (bloque) =>
+        reemplazarUnico(bloque, /^ +PEDERNAL_FRAGMENTO: \$\{\{ matrix\.fragmento \}\}\n/m, ""),
+      ),
+    esperado: ["estabilidad", "PEDERNAL_FRAGMENTO"],
+  },
+  {
+    nombre: "«estabilidad» cambia el comando de las pruebas (otra carpeta o `npm test`)",
+    alterar: (t) =>
+      enJob(t, "estabilidad", (bloque) =>
+        reemplazarUnico(bloque, "- run: npx vitest run test/integracion", "- run: npm test"),
+      ),
+    esperado: ["estabilidad", "el comando de pruebas"],
   },
   {
     nombre: "«estabilidad» pierde su matriz de copias",
