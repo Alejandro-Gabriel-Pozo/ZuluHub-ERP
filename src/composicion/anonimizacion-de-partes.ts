@@ -223,7 +223,7 @@ export function fuentesExigidasQueFaltan(
 }
 
 /**
- * Si la base rechaza las altas sobre una persona anonimizada en TODAS las tablas atadas a una parte (migración 0151, DEC-CLI-003, PR-2 de PR-CLI-ANONIMIZAR). Sin ella, una orden, un ticket o un
+ * Si la base rechaza las altas sobre una persona anonimizada en TODAS las tablas atadas a una parte (migración 0151, PR-2 de PR-CLI-ANONIMIZAR; DEC-CLI-001). Sin ella, una orden, un ticket o un
  * comprobante que entra a la vez que la anonimización puede dejar a la persona anonimizada con un pendiente. Se enciende (`true`) en el PR que prende el botón, con 0151 ya en `main`.
  */
 const LA_BASE_RECHAZA_ALTAS_SOBRE_ANONIMIZADAS = false;
