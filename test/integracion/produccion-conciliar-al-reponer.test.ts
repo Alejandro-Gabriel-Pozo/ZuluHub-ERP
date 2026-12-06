@@ -582,6 +582,31 @@ describe.skipIf(base === null)("producción: conciliar al reponer (PRO-1)", () =
     }).toEqual(antes);
   });
 
+  it("13b · anular una orden que concilió devuelve los ingredientes y saca la tanda, pero NO deshace la cuenta: lo contado queda, y la conciliación y su ajuste siguen (el operador no anula)", async () => {
+    const esc = await c.escenario();
+    const p = await lista(esc);
+    valorDe(await abrir(esc, p, "25"));
+    const r = valorDe(await abrir(esc, p, "40", contado("8")));
+    expect(await masa(p)).toBe("48.0000");
+    expect(
+      await c.produccion.anularOrden(esc.operador, {
+        ordenId: r.ordenId,
+        motivo: "Error de carga",
+      }),
+    ).toEqual({ ok: false, error: "SIN_PERMISO" });
+    valorDe(
+      await c.produccion.anularOrden(esc.gerente, { ordenId: r.ordenId, motivo: "Error de carga" }),
+    );
+    // Sale la tanda de 40; queda lo contado (8): el ajuste de la conciliación es un hecho del conteo, no de la orden.
+    expect(await masa(p)).toBe("8.0000");
+    expect(await conciliacionDe(r.ordenId)).toMatchObject({
+      respuesta: "CONTADO",
+      estado: "CONCILIADA",
+    });
+    expect(await ajustesDe(r.ordenId)).toHaveLength(1);
+    expect(await conciliaciones(esc)).toBe(1);
+  });
+
   it("14 · la conciliación no se puede cambiar ni borrar (solo inserción), ni siquiera con el rol dueño", async () => {
     const esc = await c.escenario();
     const p = await lista(esc);
