@@ -1,5 +1,12 @@
 /** Lo que entra y sale de abrir una orden de producción (aparte para que `abrir-orden.ts` y `abrir-sin-mover.ts` no se importen entre sí). */
 
+/**
+ * Lo que la persona respondió a «¿cuántos quedan?» (PRO-1, conciliar al reponer): una cantidad EXACTA, el 0 incluido, en una unidad de la dimensión del producto, o «No sé». Nunca texto libre: el servidor la valida
+ * aunque la pantalla solo ofrezca esas dos. Sin respuesta, con saldo teórico, vale «No sé» (la cocina no se frena).
+ */
+export type RespuestaDeConciliacion =
+  Readonly<{ tipo: "CONTADO"; cantidad: string; unidadId: string }> | Readonly<{ tipo: "NO_SE" }>;
+
 export type EntradaDeAbrirOrden = Readonly<{
   /** Lo manda la pantalla (UUID): es la idempotencia del alta. */
   id: string;
@@ -13,6 +20,8 @@ export type EntradaDeAbrirOrden = Readonly<{
   confirmaciones?: readonly string[] | undefined;
   /** El vencimiento del lote de la tanda (`AAAA-MM-DD`); lo exige un artículo con control `LOTE_Y_VENCIMIENTO` (DEC-PRO-107: la tanda entra al abrir). */
   vence?: string | null | undefined;
+  /** La respuesta de la conciliación: solo cuenta si el producto tiene saldo teórico mayor que cero en el depósito de destino. Se valida siempre (forma, cantidad, unidad). */
+  conciliacion?: RespuestaDeConciliacion | undefined;
 }>;
 
 export type EsperadoDeOrden = Readonly<{

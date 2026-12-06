@@ -6,6 +6,7 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { huellaDeAbrirOrden, huellaDelProductoDeLaOrden } from "../dominio/huella";
 import { abrirSinMover } from "./abrir-sin-mover";
 import type { EntradaDeAbrirOrden, SalidaDeAbrirOrden } from "./abrir-tipos";
+import { conciliarAlAbrir, repiteLaConciliacion } from "./conciliar-al-abrir";
 import { pasosDelCierre } from "./cierre-comun";
 import { traducir } from "./comun";
 import type { DependenciasDeProduccion, TxDeProduccion } from "./contrato";
@@ -46,7 +47,25 @@ export function armarAbrirOrden(dependencias: DependenciasDeProduccion) {
         );
         if (!preparada.ok) return preparada;
         const { orden, salida, obtenido, vence, persona } = preparada.valor;
-        if (!preparada.valor.nueva) return ok(salida);
+        if (!preparada.valor.nueva) {
+          // Repetir con el mismo `id` y OTRA respuesta no pisa la conciliación guardada: `ID_REUTILIZADO`.
+          const repite = await repiteLaConciliacion(
+            tx,
+            contexto,
+            orden.id,
+            entrada.conciliacion,
+            preparada.valor.unidadDeStockDelProducto,
+          );
+          if (!repite.ok) return repite;
+          return ok(salida);
+        }
+        // PRO-1: ANTES de que la tanda nueva entre (y de consumir), se concilia lo que quedó de la anterior: la tanda se suma sobre lo contado.
+        const conciliada = await conciliarAlAbrir(tx, contexto, {
+          orden,
+          unidadDeStock: preparada.valor.unidadDeStockDelProducto,
+          respuesta: entrada.conciliacion,
+        });
+        if (!conciliada.ok) return conciliada;
 
         const guardados = await tx.ordenesDeProduccion.renglonesDe(empresaId, orden.id);
         const reales = guardados.map((r) => {
@@ -116,6 +135,18 @@ export function armarAbrirOrden(dependencias: DependenciasDeProduccion) {
             costoEstado: cerrada.costoEstado,
             loteId: cerrada.loteId,
             vence: cerrada.vence,
+            ...(conciliada.valor === null
+              ? {}
+              : {
+                  conciliacion: {
+                    respuesta: conciliada.valor.conciliacion.respuesta,
+                    estado: conciliada.valor.conciliacion.estado,
+                    saldoTeorico: conciliada.valor.conciliacion.saldoTeorico,
+                    cantidadContada: conciliada.valor.conciliacion.cantidadContada,
+                    diferencia: conciliada.valor.conciliacion.diferencia,
+                    movimientoId: conciliada.valor.conciliacion.movimientoId,
+                  },
+                }),
           },
         });
         return ok({ ...salida, entroAlStock: true });
