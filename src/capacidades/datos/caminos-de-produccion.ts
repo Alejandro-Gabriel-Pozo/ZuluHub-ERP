@@ -49,12 +49,14 @@ export const CAMINOS_DE_PRODUCCION = {
         id: "que-producir",
         campos: { productoId: "producto-a-producir", cantidad: "cantidad-a-producir" },
       },
+      // Conciliar al reponer (PRO-1): con saldo teórico se pregunta cuánto quedó (una cantidad, el 0 incluido, o «No sé», que va como `noSe` sin dato propio: no escribe nada).
+      { id: "cuanto-quedo", campos: { cuantoQueda: "cantidad-que-queda-de-la-tanda" } },
     ],
     deriva: [],
     accion: {
       clave: "transformaciones.abrir",
       requiere: ["producto-a-producir", "cantidad-a-producir"],
-      admite: [],
+      admite: ["cantidad-que-queda-de-la-tanda"],
     },
     camposDeError: [],
   },
