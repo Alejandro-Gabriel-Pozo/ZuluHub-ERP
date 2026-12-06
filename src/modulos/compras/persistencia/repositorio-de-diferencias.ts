@@ -7,6 +7,7 @@ import type {
   TipoDeDiferencia,
   Tolerancias,
 } from "../dominio/diferencias";
+import { comprobanteEnElAlcance } from "./alcance-de-comprobantes";
 import type { ComprasDb } from "./esquema";
 import { esUuid } from "./filas";
 
@@ -30,6 +31,9 @@ export type DiferenciaGuardada = Readonly<{
   estado: EstadoDeDiferencia;
   resolucion: ResolucionGuardada | null;
   motivo: string | null;
+  /** Quién pidió el documento (`null` si no se pidió ninguno) y con qué se compara (`NETO` o `TOTAL`). */
+  pedidaPor: string | null;
+  baseDeComparacion: "NETO" | "TOTAL";
   version: number;
 }>;
 
@@ -37,6 +41,9 @@ export type FiltroDeListaDeDiferencias = Readonly<{
   estado: EstadoDeDiferencia | null;
   tipo: TipoDeDiferencia | null;
   comprobanteId: string | null;
+  /** Las sucursales de quien mira (el alcance de la factura de origen, como el resto de Compras) y quién es: sin lista no se asume «todas». */
+  sucursales: readonly string[] | "TODAS";
+  personaId: string | null;
   /** El `id` de la última fila de la página anterior (se ordena por `registrado_en` y `id`, de la más nueva a la más vieja; el cursor lleva ambos). */
   despuesDe: Readonly<{ registradoTexto: string; id: string }> | null;
   limite: number;
@@ -87,6 +94,12 @@ export interface RepositorioDeDiferencias {
     id: string,
     pedido: Readonly<{ por: PersonaId; resolucion: ResolucionGuardada; motivo: string }>,
   ): Promise<void>;
+  /** Cambia lo que se pidió mientras la diferencia espera un documento y no tiene ningún vínculo vivo (la base lo exige); la base fija cuándo. */
+  cambiarLoPedido(
+    empresa: EmpresaId,
+    id: string,
+    pedido: Readonly<{ por: PersonaId; resolucion: ResolucionGuardada; motivo: string }>,
+  ): Promise<void>;
   /** Anula (estado ANULADA) las diferencias vivas de una conciliación; devuelve cuántas. Las ya resueltas conservan su resolución. */
   anularDeLaConciliacion(empresa: EmpresaId, conciliacionId: string): Promise<number>;
   /** Para cada (recepción, línea) pedida, el precio contra el que se compara lo facturado. */
@@ -117,6 +130,8 @@ type Fila = {
   estado: string;
   resolucion: string | null;
   motivo: string | null;
+  pedida_por: string | null;
+  base_de_comparacion: string;
   version: number;
 };
 
@@ -138,6 +153,8 @@ const aGuardada = (f: Fila): DiferenciaGuardada => ({
   estado: f.estado as EstadoDeDiferencia,
   resolucion: f.resolucion as ResolucionGuardada | null,
   motivo: f.motivo,
+  pedidaPor: f.pedida_por,
+  baseDeComparacion: f.base_de_comparacion as "NETO" | "TOTAL",
   version: f.version,
 });
 
@@ -162,6 +179,8 @@ export function crearRepositorioDeDiferencias(db: Kysely<ComprasDb>): Repositori
         "estado",
         "resolucion",
         "motivo",
+        "pedida_por",
+        "base_de_comparacion",
         "version",
       ]);
   return {
@@ -259,6 +278,14 @@ export function crearRepositorioDeDiferencias(db: Kysely<ComprasDb>): Repositori
         .where("id", "=", id)
         .execute();
     },
+    async cambiarLoPedido(empresa, id, p) {
+      await db
+        .updateTable("diferencia_de_compra")
+        .set({ resolucion: p.resolucion, motivo: p.motivo, pedida_por: p.por })
+        .where("empresa_id", "=", empresa)
+        .where("id", "=", id)
+        .execute();
+    },
     async anularDeLaConciliacion(empresa, conciliacionId) {
       const filas = await db
         .updateTable("diferencia_de_compra")
@@ -315,9 +342,17 @@ export function crearRepositorioDeDiferencias(db: Kysely<ComprasDb>): Repositori
       return resultado;
     },
     async listar(empresa, filtro) {
+      if (filtro.sucursales !== "TODAS" && filtro.sucursales.length === 0) return [];
       let consulta = seleccion()
         .select(sql<string>`registrado_en::text`.as("registrado_texto"))
         .where("empresa_id", "=", empresa);
+      // El alcance es el de la FACTURA de origen, como el resto de Compras (`comprobanteEnElAlcance`): sin sucursales no se asume «todas».
+      if (filtro.sucursales !== "TODAS") {
+        const alcance = comprobanteEnElAlcance(filtro.sucursales, filtro.personaId);
+        consulta = consulta.where(
+          sql<boolean>`exists (select 1 from comprobante_de_proveedor c where c.empresa_id = diferencia_de_compra.empresa_id and c.id = diferencia_de_compra.comprobante_id and ${alcance})`,
+        );
+      }
       if (filtro.estado !== null) consulta = consulta.where("estado", "=", filtro.estado);
       if (filtro.tipo !== null) consulta = consulta.where("tipo", "=", filtro.tipo);
       if (filtro.comprobanteId !== null)

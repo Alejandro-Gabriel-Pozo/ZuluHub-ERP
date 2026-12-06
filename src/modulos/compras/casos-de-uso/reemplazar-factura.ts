@@ -12,6 +12,7 @@ import type { ErrorDeCompras } from "./errores";
 import { esFacturaReemplazable, frenosDeLaFactura } from "./frenos-del-reemplazo";
 import { exigirNivelSeparado } from "./nivel-separado";
 import { registrarFacturaEnTx, type SalidaDeRegistrarFactura } from "./registrar-factura";
+import { dejarRastroDeLosVinculosDeshechos } from "./rastro-de-vinculos-deshechos";
 
 type R<S> = Resultado<S, ErrorDeCompras>;
 
@@ -122,6 +123,10 @@ export function armarReemplazarFactura(
             motivo: motivo.valor,
           });
           if (!anulada) throw new Error("la factura ya no estaba registrada bajo bloqueo");
+          await dejarRastroDeLosVinculosDeshechos(tx, empresaId, persona, {
+            tipo: "COMPROBANTE",
+            comprobanteId: original.id,
+          });
           const espejo = await anularElCargoDeLaFactura(tx, contexto, dependencias, original.id);
           if (!espejo.ok) return espejo;
           const nueva = await registrarFacturaEnTx(tx, contexto, dependencias, {
