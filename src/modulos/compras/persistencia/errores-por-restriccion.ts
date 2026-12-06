@@ -112,6 +112,8 @@ export const ERRORES_DE_COMPRAS_POR_RESTRICCION: Readonly<Record<string, string>
   cp_proveedor_fkey: "PROVEEDOR_NO_ENCONTRADO",
   cp_pv_ck: "NO_TRADUCIDA",
   cp_razon_social_ck: "NO_TRADUCIDA",
+  // La sucursal de carga la fija el servidor con el alcance ya validado de quien carga: ningún caso de uso la provoca por una razón de negocio.
+  cp_sucursal_de_carga_fkey: "NO_TRADUCIDA",
   cp_tipo_ck: "NO_TRADUCIDA",
   cp_total_calculado_ck: "NO_TRADUCIDA",
   cp_total_ck: "NO_TRADUCIDA",
