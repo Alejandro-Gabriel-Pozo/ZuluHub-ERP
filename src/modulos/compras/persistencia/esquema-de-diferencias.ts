@@ -41,4 +41,41 @@ export type EsquemaDeDiferencias = {
     registrado_en: DeLaBase<Date>;
     version: Generated<number>;
   };
+  /** Un vínculo de una diferencia con UN documento (0146): se deshace marcándolo, nunca se borra. La base valida todo lo que no es la forma y lleva la cuenta de lo cubierto. */
+  vinculo_de_diferencia: {
+    id: Generated<string>;
+    empresa_id: string;
+    diferencia_id: SoloAlInsertar<string>;
+    comprobante_id: SoloAlInsertar<string | null>;
+    devolucion_id: SoloAlInsertar<string | null>;
+    linea_de_devolucion: SoloAlInsertar<number | null>;
+    /** Centavos enteros de pesos (`bigint`: llega como texto). */
+    importe_cubierto: SoloAlInsertar<string>;
+    cantidad_cubierta: SoloAlInsertar<string | null>;
+    vinculado_por: SoloAlInsertar<string>;
+    vinculado_en: DeLaBase<Date>;
+    clave_idempotencia: SoloAlInsertar<string>;
+    huella: SoloAlInsertar<string>;
+    deshecho_en: DeLaBase<Date | null>;
+    deshecho_por: DeLaBase<string | null>;
+    motivo_de_deshecho: DeLaBase<string | null>;
+    actualizado_en: DeLaBase<Date>;
+    version: Generated<number>;
+  };
+  /** Lo que cada documento (o línea de devolución) puede cubrir y lo que ya cubrió (0146). Entra con su capacidad (la base la recalcula) y solo cambia lo cubierto, que suman los vínculos. */
+  cobertura_de_documento: {
+    id: Generated<string>;
+    empresa_id: string;
+    comprobante_id: SoloAlInsertar<string | null>;
+    devolucion_id: SoloAlInsertar<string | null>;
+    linea_de_devolucion: SoloAlInsertar<number | null>;
+    base_de_comparacion: SoloAlInsertar<string | null>;
+    capacidad_en_centavos: SoloAlInsertar<string | null>;
+    cubierto_en_centavos: ColumnType<string | null, string | null, string | null>;
+    capacidad_de_cantidad: SoloAlInsertar<string | null>;
+    cubierta_de_cantidad: ColumnType<string | null, string | null, string | null>;
+    creado_en: DeLaBase<Date>;
+    actualizado_en: DeLaBase<Date>;
+    version: Generated<number>;
+  };
 };
