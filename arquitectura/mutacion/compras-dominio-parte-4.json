@@ -1,0 +1,7 @@
+{
+  "grupo": "compras (dominio, parte 4)",
+  "archivos": "src/modulos/compras/dominio/conciliacion-separada.ts,src/modulos/compras/dominio/datos-de-retencion.ts,src/modulos/compras/dominio/exportacion/armar-hojas.ts,src/modulos/compras/dominio/factura.ts,src/modulos/compras/dominio/gasto.ts,src/modulos/compras/dominio/libro-iva/datos.ts",
+  "minutos": 12.4,
+  "pruebas": "src/modulos/compras",
+  "nivel": "CRITICO"
+}

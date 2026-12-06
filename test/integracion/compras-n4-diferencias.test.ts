@@ -225,7 +225,7 @@ describe.skipIf(base === null)("compras N4: tolerancias y diferencias", () => {
     });
     // una tolerancia más ajustada deja abiertas las que no entran
     const otra = await armar();
-    valorDe(await tolerancias(otra, { cantidad: "4", precio: "5", importe: "400" }));
+    valorDe(await tolerancias(otra, { cantidad: "4", precio: "5", importe: "40000" }));
     const r = await recibir(otra, "9.6");
     valorDe(await conciliar(otra, await facturar(otra, 10000, "1.25"), r, "9600"));
     const mixtas = await diferencias(otra);
@@ -290,7 +290,8 @@ describe.skipIf(base === null)("compras N4: tolerancias y diferencias", () => {
         }),
       ).yaEstaba,
     ).toBe(false);
-    const auditadas = (await c.auditoria(m.e.empresa, "DIFERENCIA_DE_COMPRA_RESUELTA")).length;
+    const auditadas = (await c.auditoria(m.e.empresa, "DIFERENCIA_DE_COMPRA_DOCUMENTO_PEDIDO"))
+      .length;
     expect(
       valorDe(
         await c.casos.resolverDiferencia(m.e.administrador, {
@@ -300,7 +301,7 @@ describe.skipIf(base === null)("compras N4: tolerancias y diferencias", () => {
         }),
       ).yaEstaba,
     ).toBe(true);
-    expect((await c.auditoria(m.e.empresa, "DIFERENCIA_DE_COMPRA_RESUELTA")).length).toBe(
+    expect((await c.auditoria(m.e.empresa, "DIFERENCIA_DE_COMPRA_DOCUMENTO_PEDIDO")).length).toBe(
       auditadas,
     );
     for (const otra of [
@@ -313,21 +314,26 @@ describe.skipIf(base === null)("compras N4: tolerancias y diferencias", () => {
       });
     }
     const [fila] = await c.filas<Record<string, string | null>>(
-      "select estado, resolucion, motivo, resuelta_por, (resuelta_en is not null)::text as con_momento from diferencia_de_compra where id = $1",
+      "select estado, resolucion, motivo, resuelta_por, pedida_por, (pedida_en is not null)::text as con_momento, (resuelta_en is null)::text as sin_resolver from diferencia_de_compra where id = $1",
       [id],
     );
+    // Con documento: queda ESPERANDO_DOCUMENTO (quién y cuándo lo pidió), NO resuelta.
     expect(fila).toEqual({
-      estado: "RESUELTA",
+      estado: "ESPERANDO_DOCUMENTO",
       resolucion: "NOTA_DE_CREDITO",
       motivo: "Se pide la nota por 0,4 kg",
-      resuelta_por: m.e.personaDelGerente,
+      resuelta_por: null,
+      pedida_por: m.e.personaDelGerente,
       con_momento: "true",
+      sin_resolver: "true",
     });
-    expect((await c.auditoria(m.e.empresa, "DIFERENCIA_DE_COMPRA_RESUELTA")).at(-1)).toMatchObject({
+    expect(
+      (await c.auditoria(m.e.empresa, "DIFERENCIA_DE_COMPRA_DOCUMENTO_PEDIDO")).at(-1),
+    ).toMatchObject({
       actor_persona_id: m.e.personaDelGerente,
       entidad_id: id,
       despues: {
-        estado: "RESUELTA",
+        estado: "ESPERANDO_DOCUMENTO",
         tipo: "FACTURADO_DISTINTO_DE_LO_RECIBIDO",
         resolucion: "NOTA_DE_CREDITO",
       },
@@ -430,7 +436,10 @@ describe.skipIf(base === null)("compras N4: tolerancias y diferencias", () => {
       expect(rs.filter((r) => r.ok)).toHaveLength(1);
       const perdedora = rs.find((r) => !r.ok);
       expect(perdedora && codigo(perdedora)).toBe("DIFERENCIA_YA_RESUELTA");
-      expect((await c.auditoria(m.e.empresa, "DIFERENCIA_DE_COMPRA_RESUELTA")).length).toBe(1);
+      const rastro =
+        (await c.auditoria(m.e.empresa, "DIFERENCIA_DE_COMPRA_RESUELTA")).length +
+        (await c.auditoria(m.e.empresa, "DIFERENCIA_DE_COMPRA_DOCUMENTO_PEDIDO")).length;
+      expect(rastro).toBe(1);
     }
   });
 
@@ -559,14 +568,14 @@ describe.skipIf(base === null)("compras N4: tolerancias y diferencias", () => {
 
   it("I7: fijar dos veces las mismas tolerancias deja una sola escritura: la segunda devuelve sinCambios sin escribir ni auditar", async () => {
     const m = await armar();
-    const primera = valorDe(await tolerancias(m, { cantidad: "2.5", importe: "100" }));
+    const primera = valorDe(await tolerancias(m, { cantidad: "2.5", importe: "10000" }));
     expect(primera).toEqual({
       version: 1,
       tolerancias: { cantidad: "2.5000", precio: null, importe: "100.00", recepcion: null },
       sinCambios: false,
     });
     const auditadas = (await c.auditoria(m.e.empresa, "TOLERANCIAS_DE_COMPRAS_CAMBIADAS")).length;
-    expect(valorDe(await tolerancias(m, { cantidad: "2.5", importe: "100.00" }, 1))).toMatchObject({
+    expect(valorDe(await tolerancias(m, { cantidad: "2.5", importe: "10000" }, 1))).toMatchObject({
       version: 1,
       sinCambios: true,
     });
@@ -596,18 +605,35 @@ describe.skipIf(base === null)("compras N4: tolerancias y diferencias", () => {
     });
   });
 
-  it("tolerancias: valores inválidos, solo el gerente, empresa en N4 con la perilla, y dos cambios a la vez desde la misma versión dejan uno", async () => {
+  it("tolerancias: valores inválidos, gerente y administrador (el operador no), empresa en N4 con la perilla, y dos cambios a la vez desde la misma versión dejan uno", async () => {
     const m = await armar();
     for (const malo of [
       { cantidad: "101" },
       { precio: "-1" },
       { importe: "x" },
+      { importe: "1.5" },
+      { importe: "-1" },
+      { importe: " " },
+      { importe: "" },
       { recepcion: 5 as unknown as string },
     ]) {
       expect(await tolerancias(m, malo)).toEqual({ ok: false, error: "TOLERANCIA_INVALIDA" });
     }
+    // El administrador SÍ guarda las tolerancias (permiso propio) pero NO el nivel de compras (`compras.configurar` sigue siendo solo del gerente).
+    const delAdministrador = await armar();
     expect(
-      await c.casos.configurarTolerancias(m.e.administrador, { versionEsperada: 0, cantidad: "1" }),
+      valorDe(
+        await c.casos.configurarTolerancias(delAdministrador.e.administrador, {
+          versionEsperada: 0,
+          cantidad: "1",
+        }),
+      ),
+    ).toMatchObject({ version: 1, sinCambios: false });
+    expect(
+      await c.casos.configurarCompras(m.e.administrador, {
+        nivel: "TRES_VIAS",
+        versionEsperada: 1,
+      }),
     ).toMatchObject({ ok: false, error: "SIN_PERMISO" });
     expect(
       await c.casos.configurarTolerancias(m.e.operador, { versionEsperada: 0, cantidad: "1" }),

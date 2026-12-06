@@ -1,6 +1,6 @@
 /**
  * Restricción de la base → error de negocio de lo que nació en 0129 (rubros de gasto, naturaleza y período del comprobante, rubro del renglón e imputación por sucursal), parte de
- * `ERRORES_DE_COMPRAS_POR_RESTRICCION` en su propio archivo (para no pasar del tope de líneas). La prueba `compras-persistencia.test.ts` exige que no falte ninguna ni sobre una que no existe.
+ * `ERRORES_DE_COMPRAS_POR_RESTRICCION` en su propio archivo (para no pasar del tope de líneas); acá también `cp_sucursal_de_carga_fkey` (0147, la fija el servidor con el alcance ya validado de quien carga: ningún caso de uso la provoca). La prueba `compras-persistencia.test.ts` exige que no falte ninguna ni sobre una que no existe.
  * `RUBRO_DE_GASTO_YA_EXISTE` (la carrera de dos altas del mismo nombre) y `RUBRO_DE_GASTO_INACTIVO` (la carrera de registrar un gasto con un rubro mientras otra sesión lo desactiva) son las que un caso de uso puede
  * provocar por una razón de negocio; el resto son invariantes que el caso de uso ya valida antes de escribir: salen como el error de persistencia tipado, nunca disfrazadas.
  */
@@ -10,6 +10,7 @@ export const ERRORES_DE_GASTOS_POR_RESTRICCION: Readonly<Record<string, string>>
   cp_gasto_sin_imputacion: "NO_TRADUCIDA",
   cp_mercaderia_con_imputacion: "NO_TRADUCIDA",
   cp_mercaderia_con_rubro: "NO_TRADUCIDA",
+  cp_sucursal_de_carga_fkey: "NO_TRADUCIDA",
   cp_naturaleza_ck: "NO_TRADUCIDA",
   cp_naturaleza_nivel_ck: "NO_TRADUCIDA",
   cp_nivel_gasto_ck: "NO_TRADUCIDA",

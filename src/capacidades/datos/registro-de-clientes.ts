@@ -14,6 +14,9 @@ const HOJA_DE_NUEVO_PROVEEDOR =
 const DATOS_DE_LA_PARTE = "src/modulos/clientes/dominio/datos-de-parte.ts";
 const REQUIERE_CLIENTES = { modulo: "clientes", estadoDeEmpresa: ["ACTIVE"] } as const;
 const PONER_PARTES = ["partes.crear", "partes.editar"] as const;
+const HOJA_DE_ANONIMIZAR = "apps/web/ui/plantillas/clientes/HojaDeAnonimizarParte.cliente.tsx";
+const ANONIMIZACION_DE_LA_PARTE = "src/modulos/clientes/dominio/anonimizacion.ts";
+const ANONIMIZAR_PARTES = ["partes.anonimizar"] as const;
 
 const FUENTE =
   "Pedernal-docs 10-ux-ui, maqueta directorio.html, aprobada el 09/11/2026 (tabla «Textos nuevos», fila «Formulario»), y e9-compras-especificacion.md §3.1";
@@ -26,7 +29,35 @@ const DEL_ALTA_RAPIDA = (para: string): Proposito => ({
     "Pedernal-docs 10-ux-ui, maqueta compra.html, estados `prov-nuevo` y `prov-repetido` (aprobada el 09/11/2026: alta de proveedor en una ventana, sin salir de la compra) y 11-especificaciones/decisiones-del-dueno-2026-11.md (15/11/2026, puntos 8a y 8b)",
 });
 
+const DE_LA_ANONIMIZACION = (para: string): Proposito => ({
+  para,
+  fuente:
+    "Pedernal-docs 11-especificaciones/briefs/clientes/PR-CLI-ANONIMIZAR-una-persona-desde-la-app.md, maqueta directorio-anonimizar-una-persona.html (DEC-CLI-001, 06/12/2026)",
+});
+
 export const DATOS_DE_CLIENTES = {
+  "motivo-de-anonimizacion": {
+    ficha: ANONIMIZACION_DE_LA_PARTE,
+    propositos: [
+      DE_LA_ANONIMIZACION(
+        "Por qué se anonimiza a la persona: pedido del titular o baja de la empresa (lista cerrada).",
+      ),
+    ],
+    consumidores: [HOJA_DE_ANONIMIZAR],
+    ponerPor: ANONIMIZAR_PARTES,
+    requiere: REQUIERE_CLIENTES,
+  },
+  "pedido-de-anonimizacion-documentado": {
+    ficha: ANONIMIZACION_DE_LA_PARTE,
+    propositos: [
+      DE_LA_ANONIMIZACION(
+        "Si el pedido de anonimizar quedó documentado fuera del sistema (lo único que se guarda del pedido).",
+      ),
+    ],
+    consumidores: [HOJA_DE_ANONIMIZAR],
+    ponerPor: ANONIMIZAR_PARTES,
+    requiere: REQUIERE_CLIENTES,
+  },
   "naturaleza-de-parte": {
     ficha: "src/modulos/clientes/dominio/estados.ts",
     propositos: [

@@ -265,7 +265,7 @@ jobs:
     # nunca (corrió en su pull request). En un pull request, solo si el cambio toca pruebas de integración, persistencia,
     # migraciones, las reglas SQL o workflows, o algo que no se puede explicar (lo decide `mutacion-plan` en la salida `estabilidad`, ver
     # `planificarEstabilidad`). Saltearlo por esa salida es válido solo en un pull request y lo verifica `arquitectura/evaluar-gate.cjs`.
-    name: Estabilidad (integración, copia ${{ matrix.corrida }})
+    name: Estabilidad (integración, copia ${{ matrix.corrida }}, fragmento ${{ matrix.fragmento }})
     needs: mutacion-plan
     if: github.event.pull_request.draft != true && github.event_name != 'push' && (github.event_name != 'pull_request' || needs.mutacion-plan.outputs.estabilidad == 'true')
     runs-on: ubuntu-latest
@@ -278,6 +278,10 @@ jobs:
       matrix:
         # El número de copias por evento está fijado en `test/arquitectura/gate-coincide-con-ci.test.ts` (`COPIAS_DE_ESTABILIDAD`).
         corrida: ${{ fromJSON(github.event_name == 'pull_request' && '[1, 2, 3]' || '[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]') }}
+        # Cada copia se parte en DOS fragmentos que corren en paralelo (`vitest --shard` por `PEDERNAL_FRAGMENTO`, por archivo, con su propio Postgres cada uno): la suite de integración entera en un solo job tardó
+        # 20 a 37 min según la máquina que tocara (medido en 4 nocturnas y 8 pull requests, 03 al 06/12/2026) y fue lo más lento de un pull request que no toca compras. Entre los dos fragmentos de una copia corren
+        # exactamente las mismas pruebas que antes (cada archivo en un solo fragmento): la suma de las copias no cambia. El total va escrito junto al índice (`1/2`, `2/2`) y no sale de `strategy.job-total`, que acá contaría también las copias.
+        fragmento: ["1/2", "2/2"]
     services:
       postgres:
         image: postgres:18
@@ -319,6 +323,9 @@ jobs:
           test "$(psql "$PRUEBAS_DATABASE_URL" -Atc "SHOW max_locks_per_transaction")" = "256"
           test "$(psql "$PRUEBAS_DATABASE_URL" -Atc "SHOW max_pred_locks_per_transaction")" = "512"
       - run: npx vitest run test/integracion
+        env:
+          # El fragmento de esta copia (`indice/total`): lo lee `vitest.config.ts` (`arquitectura/fragmento-de-pruebas.cjs`) y corre solo sus archivos de `test/integracion`.
+          PEDERNAL_FRAGMENTO: ${{ matrix.fragmento }}
 
   mutacion-plan:
     # Decide qué grupos de mutación corren (y, con el mismo grafo, si Estabilidad se repite). En pull

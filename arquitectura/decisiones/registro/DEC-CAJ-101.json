@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-101",
+  "fecha": "2026-12-05",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Antes del primer cliente real, quien administra deja lista su caja sin ayuda: encuentra la configuración de caja, sabe qué falta y ve nombres legibles en la caja.",
+  "que_cambia": "Se verifica por pantallas (empresa nueva, dos sucursales, efectivo y tarjeta, tres roles) y se construye solo lo que falte. Sin migración.",
+  "donde": "Respuesta 8 del dueño, 05/12/2026 (hallazgos F-05 y F-06 de Usuario 0), vía el orquestador; brief PR-CAJ-2 (Diseño)"
+}

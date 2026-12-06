@@ -49,6 +49,7 @@ const dependencias: DependenciasDeProduccionWeb = {
 const dependenciasDeNuevaOrden: DependenciasDeNuevaOrdenWeb = {
   casosDeUso: web.casosDeUsoDeProduccion,
   consultas: web.consultasDeStock,
+  consultasDeCatalogo: web.consultasDeCatalogo,
   respuesta: dependenciasDeSesion.respuesta,
 };
 

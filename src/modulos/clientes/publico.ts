@@ -30,6 +30,7 @@ export {
   MOTIVOS_DE_ANONIMIZACION,
   MOTIVOS_DE_IMPEDIMENTO,
   type ImpedimentoDeAnonimizacion,
+  type MotivoDeImpedimento,
   type MotivoDeAnonimizacion,
 } from "./dominio/anonimizacion";
 export type {

@@ -7,7 +7,7 @@ import {
 import { decidirExistenciaNegativa, type DecisionDeNegativo } from "../dominio/control";
 import { llaveDeSaldo } from "../persistencia/repositorio-de-movimientos";
 import type { NivelDeControl } from "../../../capacidades/controles/nivel";
-import { CONTROL_DE_NEGATIVO } from "./movimiento-en-tx";
+import { CONTROL_DE_NEGATIVO, saldoComoCantidad } from "./movimiento-en-tx";
 import type { TxDeStock } from "./contrato";
 import type { ControlDeStock } from "./errores";
 
@@ -54,18 +54,17 @@ export async function evaluarFaltantes(
   const confirmo = datos.confirmaciones.includes(CONTROL_DE_NEGATIVO);
   const existencias = new Map<string, CantidadConSigno>();
   const aControlar = datos.requeridos.map((r) => {
-    const guardado = cantidadConSignoDesdeTexto(
+    const guardado = saldoComoCantidad(
       saldos.get(llaveDeSaldo(datos.depositoId, r.articuloId)) ?? "0",
     );
-    if (!guardado.ok) throw new RangeError("stock: el saldo guardado no es una cantidad");
-    existencias.set(r.articuloId, guardado.valor);
+    existencias.set(r.articuloId, guardado);
     const pedida = cantidadConSignoDesdeTexto(`-${unidadesATexto(r.unidades)}`);
     if (!pedida.ok) throw new RangeError("stock: la cantidad requerida no es una cantidad");
     return {
       depositoId: datos.depositoId,
       articuloId: r.articuloId,
       cantidad: pedida.valor,
-      existenciaActual: guardado.valor,
+      existenciaActual: guardado,
       confirmoNegativo: confirmo,
     };
   });
