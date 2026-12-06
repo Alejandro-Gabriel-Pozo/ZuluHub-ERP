@@ -68,7 +68,7 @@ export async function reactivarParteAccion(
 /** Anonimizar: la parte la liga la página con `.bind`; el motivo y la casilla vienen del formulario. Doble clic o dos pestañas: se anonimiza una sola vez (el caso de uso repite sin escribir). */
 export async function anonimizarParteAccion(
   parteId: string,
-  previo: ResultadoDeAnonimizarLaParte | null,
+  previo: unknown,
   datos: FormData,
 ): Promise<ResultadoDeAnonimizarLaParte> {
   void previo;

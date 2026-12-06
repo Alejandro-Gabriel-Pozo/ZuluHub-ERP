@@ -27,7 +27,8 @@ export function opcionesDeMotivo(
 ): readonly OpcionDeMotivo[] {
   const etiquetas = ETIQUETA_DE_MOTIVO(textos);
   return motivos.flatMap((valor) => {
-    const etiqueta = etiquetas[valor];
+    // `hasOwn`: un motivo como «toString» no puede salir de la herencia del objeto.
+    const etiqueta = Object.hasOwn(etiquetas, valor) ? etiquetas[valor] : undefined;
     return etiqueta === undefined ? [] : [{ valor, etiqueta }];
   });
 }
