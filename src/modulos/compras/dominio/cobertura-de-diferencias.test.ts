@@ -125,10 +125,24 @@ describe("importeQueCubreUnComprobante", () => {
     ).toEqual({ ok: false, error: "DOCUMENTO_SIN_SALDO" });
   });
 
-  it("una diferencia sin importe se resuelve con un vínculo de importe cero, aunque el documento esté agotado", () => {
+  it("una diferencia sin importe NO se cubre con documentos (se acepta o la corrige el proveedor), aunque el documento tenga saldo", () => {
+    expect(
+      importeQueCubreUnComprobante({ tope: 0n, falta: 0n, capacidad: 100000n, cubierto: 0n }),
+    ).toEqual({ ok: false, error: "DIFERENCIA_SIN_IMPORTE" });
     expect(
       importeQueCubreUnComprobante({ tope: 0n, falta: 0n, capacidad: 0n, cubierto: 0n }),
-    ).toEqual({ ok: true, valor: 0n });
+    ).toEqual({ ok: false, error: "DIFERENCIA_SIN_IMPORTE" });
+  });
+
+  it("lo que cubre un comprobante es siempre mayor que cero", () => {
+    for (const [falta, capacidad, cubierto] of [
+      [1n, 1n, 0n],
+      [50000n, 99999n, 0n],
+      [50000n, 100000n, 99999n],
+    ] as const) {
+      const r = importeQueCubreUnComprobante({ tope: 50000n, falta, capacidad, cubierto });
+      expect(r.ok && r.valor > 0n).toBe(true);
+    }
   });
 });
 
@@ -234,26 +248,24 @@ describe("cubrirConUnaDevolucion", () => {
     ).toEqual({ ok: true, valor: { cantidad: 1n, importe: 1n } });
   });
 
-  it("una diferencia sin importe y una línea sin cantidad que cubrir: DOCUMENTO_SIN_SALDO", () => {
+  it("una diferencia sin importe NO se cubre con una devolución, haya o no cantidad que cubrir", () => {
+    for (const cantidadQueQueda of [0n, 20000n, 90000n]) {
+      expect(
+        cubrirConUnaDevolucion({
+          importeDeLaDiferencia: null,
+          cantidadDeLaDiferencia: "5.0000",
+          falta: 0n,
+          cantidadQueQueda,
+        }),
+      ).toEqual({ ok: false, error: "DIFERENCIA_SIN_IMPORTE" });
+    }
     expect(
       cubrirConUnaDevolucion({
-        importeDeLaDiferencia: null,
+        importeDeLaDiferencia: "0.00",
         cantidadDeLaDiferencia: "5.0000",
         falta: 0n,
-        cantidadQueQueda: 0n,
+        cantidadQueQueda: 20000n,
       }),
-    ).toEqual({ ok: false, error: "DOCUMENTO_SIN_SALDO" });
-  });
-
-  it("una diferencia sin importe se resuelve con importe cero y la cantidad que cabe (la menor entre la línea y la diferencia)", () => {
-    const sinImporte = { importeDeLaDiferencia: null, cantidadDeLaDiferencia: "5.0000", falta: 0n };
-    expect(cubrirConUnaDevolucion({ ...sinImporte, cantidadQueQueda: 20000n })).toEqual({
-      ok: true,
-      valor: { cantidad: 20000n, importe: 0n },
-    });
-    expect(cubrirConUnaDevolucion({ ...sinImporte, cantidadQueQueda: 90000n })).toEqual({
-      ok: true,
-      valor: { cantidad: 50000n, importe: 0n },
-    });
+    ).toEqual({ ok: false, error: "DIFERENCIA_SIN_IMPORTE" });
   });
 });
