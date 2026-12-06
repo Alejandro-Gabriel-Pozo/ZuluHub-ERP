@@ -36,6 +36,7 @@ export const DECLARACIONES_DE_CONSULTAS = {
   notasDeLaFactura: { accion: "notas_de_credito_de_proveedor.ver" },
   listarDiferencias: { accion: "diferencias_de_compra.ver" },
   obtenerTolerancias: { accion: "diferencias_de_compra.ver" },
+  listarDocumentosVinculables: { accion: "diferencias_de_compra.resolver" },
   nivelDeCompras: { accion: "compras.configurar" },
   listarRubrosDeGasto: { accion: "rubros_de_gasto.administrar" },
   listarRubrosActivos: { accion: "rubros_de_gasto.ver" },

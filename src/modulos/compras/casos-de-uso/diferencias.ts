@@ -6,11 +6,13 @@ import {
   pideUnDocumento,
   type Tolerancias,
 } from "../dominio/diferencias";
+import { topeDeLaDiferencia } from "../dominio/cobertura-de-diferencias";
 import { esUuid } from "../dominio/identificadores";
 import { autorizar, traducir } from "./comun";
 import type { DependenciasDeCompras } from "./contrato";
 import type { ErrorDeCompras } from "./errores";
 import { exigirTresVias } from "./nivel-tres-vias";
+import { enElAlcance } from "./vinculos-de-diferencias";
 
 type R<S> = Resultado<S, ErrorDeCompras>;
 
@@ -129,7 +131,10 @@ export function armarResolverDiferencia(dependencias: DependenciasDeCompras) {
           ]);
           if (!permiso.ok) return permiso;
           const diferencia = await tx.diferenciasDeCompra.bloquear(empresaId, entrada.diferenciaId);
-          if (diferencia === null) return err("DIFERENCIA_NO_ENCONTRADA");
+          // Fuera del alcance de sucursal de quien pide (el de la factura de origen, como lista, vincular y cambiar lo pedido) la diferencia no existe.
+          if (diferencia === null || !(await enElAlcance(tx, contexto, diferencia.comprobanteId))) {
+            return err("DIFERENCIA_NO_ENCONTRADA");
+          }
           if (diferencia.estado === "ANULADA") return err("DIFERENCIA_ANULADA");
           if (diferencia.estado === "RESUELTA" || diferencia.estado === "ESPERANDO_DOCUMENTO") {
             return diferencia.resolucion === pedida.valor.resolucion &&
@@ -138,6 +143,10 @@ export function armarResolverDiferencia(dependencias: DependenciasDeCompras) {
               : err("DIFERENCIA_YA_RESUELTA");
           }
           const conDocumento = pideUnDocumento(pedida.valor.resolucion);
+          // Sin importe (sin precio de referencia) no hay con qué cubrir la diferencia: solo se acepta o la corrige el proveedor (dueño, 06/12/2026; la base también lo impide).
+          if (conDocumento && topeDeLaDiferencia(diferencia.importeDeDiferencia) === 0n) {
+            return err("DIFERENCIA_SIN_IMPORTE");
+          }
           if (conDocumento) {
             await tx.diferenciasDeCompra.pedirDocumento(empresaId, diferencia.id, {
               por: persona,
