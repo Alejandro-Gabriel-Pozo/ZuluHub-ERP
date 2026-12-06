@@ -12,11 +12,14 @@ import { decimal, identificador, leer, type ErrorDeEntrada } from "./entradas-de
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 const MAXIMO_DE_RENGLONES = 500;
 
+/** El vencimiento del lote de una orden (`AAAA-MM-DD`, o en blanco): lo comparten cerrar y abrir (la tanda entra al abrir, DEC-PRO-107). Solo la forma; el caso de uso decide si hace falta y si vale. */
+export const vencimientoDeLaOrden = z.union([z.literal(""), z.string().regex(FECHA)]).optional();
+
 const formaDeCierre = z.object({
   ordenId: identificador,
   clave: identificador,
   obtenido: decimal,
-  vence: z.union([z.literal(""), z.string().regex(FECHA)]).optional(),
+  vence: vencimientoDeLaOrden,
   consumos: z.array(z.union([z.literal(""), decimal])).max(MAXIMO_DE_RENGLONES),
   confirmar: z.enum(["", "1"]).optional(),
 });

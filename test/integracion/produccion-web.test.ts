@@ -78,7 +78,7 @@ describe.skipIf(base === null)("producción en la web: lista, ficha, cancelar y 
   };
   const abrir = async (p: P, escenario = e, cantidad = "16") =>
     valorDe(
-      await c.produccion.abrirOrden(escenario.gerente, {
+      await c.ordenAbiertaDeLaVersionAnterior(escenario.gerente, {
         id: nuevoId(),
         productoId: p.masa.producto,
         cantidad,
@@ -202,7 +202,7 @@ describe.skipIf(base === null)("producción en la web: lista, ficha, cancelar y 
       const enNorte = await c.deposito(e, { sucursal: e.otraSucursal });
       const origenNorte = await c.deposito(e, { sucursal: e.otraSucursal });
       const delNorte = valorDe(
-        await c.produccion.abrirOrden(e.gerente, {
+        await c.ordenAbiertaDeLaVersionAnterior(e.gerente, {
           id: nuevoId(),
           productoId: p.masa.producto,
           cantidad: "8",
@@ -223,7 +223,7 @@ describe.skipIf(base === null)("producción en la web: lista, ficha, cancelar y 
       const suya = await abrir(p);
       const origenNorte = await c.deposito(e, { sucursal: e.otraSucursal });
       const ajena = valorDe(
-        await c.produccion.abrirOrden(e.gerente, {
+        await c.ordenAbiertaDeLaVersionAnterior(e.gerente, {
           id: nuevoId(),
           productoId: p.masa.producto,
           cantidad: "8",
