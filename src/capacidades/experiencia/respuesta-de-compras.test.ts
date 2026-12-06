@@ -21,6 +21,7 @@ describe("códigos públicos de compras", () => {
       COMPRAS_GASTO_IMPUTACION_INVALIDA: "compras.gasto.suma_de_porcentajes",
       COMPRAS_GASTO_IMPUTACION_CAMBIO: "compras.gasto.imputacion_cambio",
       COMPRAS_MOTIVO_DE_CONDICION_REQUERIDO: "compras.error.motivo_de_condicion_requerido",
+      COMPRAS_MOTIVO_DE_DIFERENCIA_REQUERIDO: "compras.error.motivo_de_diferencia_requerido",
       COMPRAS_ACCION_NO_PERMITIDA: "compras.error.sin_permiso",
     });
     const texto = (c: keyof typeof CLAVES_DE_ERRORES_DE_COMPRAS) =>

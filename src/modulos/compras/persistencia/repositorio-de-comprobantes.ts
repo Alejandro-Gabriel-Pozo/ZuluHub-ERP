@@ -43,6 +43,8 @@ export type AltaDeComprobante = Readonly<{
   condicionDeIvaALaFecha?: string | null;
   /** El motivo del cambio de condición (COM-03b) cuando la de la fecha era distinta de la del período; ausente no se escribe. */
   motivoDeCondicionDistinta?: string | null;
+  /** El motivo de una diferencia con el total del papel fuera del tope (COM-02); ausente no se escribe. */
+  motivoDeDiferenciaDeTotal?: string | null;
   esAtajo: boolean;
   clave: string;
   huella: string;
@@ -293,6 +295,9 @@ export function crearRepositorioDeComprobantes(db: Kysely<ComprasDb>): Repositor
           ...(alta.motivoDeCondicionDistinta == null
             ? {}
             : { motivo_de_condicion_distinta: alta.motivoDeCondicionDistinta }),
+          ...(alta.motivoDeDiferenciaDeTotal == null
+            ? {}
+            : { motivo_de_diferencia_de_total: alta.motivoDeDiferenciaDeTotal }),
           es_atajo: alta.esAtajo,
           clave_idempotencia: alta.clave,
           huella: alta.huella,

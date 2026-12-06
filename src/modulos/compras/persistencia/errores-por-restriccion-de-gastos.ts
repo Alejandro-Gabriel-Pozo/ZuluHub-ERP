@@ -14,6 +14,8 @@ export const ERRORES_DE_GASTOS_POR_RESTRICCION: Readonly<Record<string, string>>
   cp_motivo_condicion_ck: "NO_TRADUCIDA",
   cp_motivo_condicion_hay_ck: "NO_TRADUCIDA",
   cp_sucursal_de_carga_fkey: "NO_TRADUCIDA",
+  cp_motivo_diferencia_ck: "NO_TRADUCIDA",
+  cp_motivo_diferencia_hay_ck: "NO_TRADUCIDA",
   cp_naturaleza_ck: "NO_TRADUCIDA",
   cp_naturaleza_nivel_ck: "NO_TRADUCIDA",
   cp_nivel_gasto_ck: "NO_TRADUCIDA",

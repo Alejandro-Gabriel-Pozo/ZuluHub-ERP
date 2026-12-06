@@ -53,11 +53,17 @@ describe.skipIf(base === null)("recorrido de «Nueva compra» con factura", () =
     await pagina.getByLabel("Cantidad", { exact: true }).pressSequentially("2");
     await pagina.getByLabel("Precio", { exact: true }).pressSequentially("1000");
   }
+  /** El 1.º del mes en curso en Argentina: la factura es del mes de hoy, así que no pide período ni motivo por «mes anterior» (con una fecha fija la prueba vence al cambiar el mes). */
+  function primeroDelMesActual(): string {
+    const hoy = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Argentina/Buenos_Aires" });
+    return `${hoy.format(new Date()).slice(0, 8)}01`;
+  }
+
   async function cargarLaFactura(numero: string, total: string, tipo = "FACTURA_C") {
     await pagina.getByLabel("Tipo").selectOption(tipo);
     await pagina.getByLabel("Punto de venta").nth(1).fill("5");
     await pagina.getByLabel("Número").nth(1).fill(numero);
-    await pagina.getByLabel("Fecha de la factura").fill("2026-11-20");
+    await pagina.getByLabel("Fecha de la factura").fill(primeroDelMesActual());
     await pagina.getByLabel("Total según la factura").pressSequentially(total);
   }
 
@@ -157,7 +163,7 @@ describe.skipIf(base === null)("recorrido de «Nueva compra» con factura", () =
     await cargar();
     await pagina.getByLabel("Tipo").waitFor();
     expect(await pagina.getByRole("button", { name: "Comprar y recibir" }).isDisabled()).toBe(true);
-    await cargarLaFactura("1187", "2500");
+    await cargarLaFactura("1187", "2000,50");
     await pagina.getByText("Total calculado").waitFor();
     await pagina.getByText("$ 2.000,00").first().waitFor();
     await pagina.getByText("El total no coincide").waitFor();

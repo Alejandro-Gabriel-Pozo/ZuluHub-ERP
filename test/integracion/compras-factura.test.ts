@@ -321,12 +321,12 @@ describe.skipIf(base === null)("compras: factura con la compra (N2)", () => {
     expect(otra.avisos).toEqual([{ tipo: "LETRA_NO_ESPERADA", esperada: "A" }]);
   });
 
-  it("R5: el total del papel distinto del calculado se carga igual con aviso y quedan los dos totales", async () => {
+  it("R5: el total del papel distinto del calculado, dentro del tope de $ 1, se carga igual con aviso y quedan los dos totales", async () => {
     const m = await armar();
     const r = valorDe(
       await c.casos.registrarCompraConFactura(
         m.e.operador,
-        compra(m, { totalSegunFactura: "2500.00" }),
+        compra(m, { totalSegunFactura: "2420.50" }),
       ),
     );
     expect(r.avisos).toEqual([{ tipo: "TOTAL_NO_COINCIDE" }]);
@@ -335,7 +335,7 @@ describe.skipIf(base === null)("compras: factura con la compra (N2)", () => {
         "select total_calculado::text as c, total_segun_factura::text as i from comprobante_de_proveedor where id = $1",
         [r.comprobanteId],
       ),
-    ).toEqual({ c: "2420.00", i: "2500.00" });
+    ).toEqual({ c: "2420.00", i: "2420.50" });
     // un centavo de diferencia está dentro de la tolerancia de ARCA
     const tolerada = valorDe(
       await c.casos.registrarCompraConFactura(
@@ -351,7 +351,7 @@ describe.skipIf(base === null)("compras: factura con la compra (N2)", () => {
     const pedido = compra(m, {
       tipo: "FACTURA_B",
       lineas: [lineaFactura({ alicuota: null })],
-      totalSegunFactura: "2100.00",
+      totalSegunFactura: "2000.50",
     });
     const primera = valorDe(await c.casos.registrarCompraConFactura(m.e.operador, pedido));
     const segunda = valorDe(await c.casos.registrarCompraConFactura(m.e.operador, pedido));

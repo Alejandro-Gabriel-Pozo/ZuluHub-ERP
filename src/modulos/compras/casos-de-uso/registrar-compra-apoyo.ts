@@ -26,6 +26,7 @@ import { huellaDeComando } from "../dominio/huella";
 import { camposDeHuellaDePago, type PagoPedido } from "../dominio/pago";
 import { validarElPeriodoDelComprobante } from "../dominio/periodo";
 import { resolverLaCondicionDelCredito } from "./condicion-del-credito";
+import { resolverElTopeDeLaDiferencia } from "./tope-de-la-diferencia";
 import { claveDelPagoDeLaCompra, type RenglonDeCompra } from "../dominio/registrar-compra";
 import type { DependenciasDeCompras, TxDeCompras, TxDeConsultasDeCompras } from "./contrato";
 export { guardarFactura } from "./guardar-factura";
@@ -142,6 +143,8 @@ export async function prepararFactura(
     condicionDeLaEmpresa: credito.valor.condicion,
   });
   if (!calculado.ok) return calculado;
+  const tope = resolverElTopeDeLaDiferencia(calculado.valor, factura.motivoDeLaDiferencia ?? null);
+  if (!tope.ok) return tope;
 
   // El CUIT: en la primera factura es obligatorio y se guarda en la parte; si ya tiene uno y la factura trae otro, no se pisa.
   let cuit = proveedor.documento?.tipo === "CUIT" ? proveedor.documento.numero : null;
@@ -183,6 +186,7 @@ export async function prepararFactura(
     razonSocial: razonSocialDeLaParte(proveedor.nombre, proveedor.apellido),
     asignaciones: reparto.valor,
     credito: credito.valor,
+    tope: tope.valor,
   });
 }
 
