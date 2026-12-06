@@ -7,7 +7,9 @@ import {
   ErrorDeMigracion,
   PATRON_DE_ARCHIVO,
   checksumDeMigracion,
+  estaFueraDelTope,
   hostConPooler,
+  validarElTope,
 } from "./migraciones.ts";
 
 /**
@@ -27,8 +29,10 @@ export type EstadoDeMigraciones = Readonly<{
   tablaDeControl: boolean;
   /** Registradas y con el archivo intacto, en orden. */
   aplicadas: string[];
-  /** Con archivo y sin registro, en el orden en que se aplicarían. */
+  /** Con archivo y sin registro, en el orden en que se aplicarían (con tope `hasta`, solo las de número menor o igual: lo que SE APLICARÍA). */
   pendientes: string[];
+  /** Solo con tope `hasta`: las pendientes de número mayor que el tope (esta corrida no las aplica). */
+  fueraDelTope?: string[];
   /** Registradas pero el archivo cambió después: aplicar va a fallar. */
   editadas: string[];
   /** Registradas pero el archivo ya no está: aplicar va a fallar. */
@@ -41,6 +45,7 @@ const TOPE_DE_CONSULTA = "30s";
 export async function leerEstadoDeMigraciones(
   urlDirecta: string,
   carpeta: string,
+  hasta?: string,
 ): Promise<EstadoDeMigraciones> {
   if (hostConPooler(urlDirecta)) {
     throw new ErrorDeMigracion(
@@ -56,6 +61,7 @@ export async function leerEstadoDeMigraciones(
   if (new Set(numeros).size !== numeros.length) {
     throw new ErrorDeMigracion("hay dos migraciones con el mismo número");
   }
+  validarElTope(hasta, numeros);
   const checksumsDeArchivos = new Map<string, string>();
   for (const nombre of archivos) {
     // CRLF → LF, igual que el ejecutor: un checkout en Windows no hace pasar por editada una migración.
@@ -95,13 +101,22 @@ export async function leerEstadoDeMigraciones(
 
   const aplicadas: string[] = [];
   const pendientes: string[] = [];
+  const fueraDelTope: string[] = [];
   const editadas: string[] = [];
   for (const [nombre, checksum] of checksumsDeArchivos) {
     const previo = registradas.get(nombre);
-    if (previo === undefined) pendientes.push(nombre);
+    if (previo === undefined)
+      (estaFueraDelTope(nombre, hasta) ? fueraDelTope : pendientes).push(nombre);
     else if (previo === checksum) aplicadas.push(nombre);
     else editadas.push(nombre);
   }
   const sinArchivo = [...registradas.keys()].filter((nombre) => !checksumsDeArchivos.has(nombre));
-  return { tablaDeControl, aplicadas, pendientes, editadas, sinArchivo: sinArchivo.sort() };
+  return {
+    tablaDeControl,
+    aplicadas,
+    pendientes,
+    ...(hasta === undefined ? {} : { fueraDelTope }),
+    editadas,
+    sinArchivo: sinArchivo.sort(),
+  };
 }

@@ -137,12 +137,13 @@ describe("workflow migrar.yml", () => {
       "AMBIENTE: ${{ inputs.ambiente }}",
       "ACCION: ${{ inputs.accion }}",
       "CONFIRMACION: ${{ inputs.confirmacion }}",
+      "HASTA: ${{ inputs.hasta }}",
     ]);
   });
 
   it("ningún comando recibe una expresión interpolada: van en env, nombres, condiciones y claves", () => {
     const permitida =
-      /^\s*(- )?([A-Z_]+|name|group|environment|ambiente|accion|con_respaldo|outputs?|confirmacion|node-version|if):/;
+      /^\s*(- )?([A-Z_]+|name|group|environment|ambiente|accion|con_respaldo|hasta|outputs?|confirmacion|node-version|if):/;
     const conExpresion = LINEAS.filter((l) => l.includes("${{") && !l.trim().startsWith("#"));
     expect(conExpresion.length).toBeGreaterThan(0);
     for (const linea of conExpresion) expect(linea, linea).toMatch(permitida);
@@ -319,8 +320,8 @@ function problemasDelRespaldo(texto: string): string[] {
   );
   const iSinPendientes = paso.indexOf("No hay migraciones pendientes");
   exigir("sin-pendientes-solo-si-al-dia", iAlDia >= 0 && iSinPendientes > iAlDia);
-  // Cada falla corta el paso: salida desconocida, claves, forma del proyecto, listar, rama de producción y crear.
-  exigir("cada-falla-corta", (paso.match(/exit 1/g)?.length ?? 0) >= 6);
+  // Cada falla corta el paso: salida desconocida, claves, forma del proyecto, nombre del respaldo (con tope), listar, rama de producción y crear.
+  exigir("cada-falla-corta", (paso.match(/exit 1/g)?.length ?? 0) >= 7);
   exigir(
     "solo-con-respaldo-y-aplicar",
     /needs\.validar\.outputs\.con_respaldo == 'true'/.test(paso),
@@ -474,5 +475,162 @@ describe("workflow migrar.yml: clientes con base propia (lista cerrada)", () => 
   it.each(casos)("violación inyectada «%s»: %s", (codigo, _descripcion, texto) => {
     expect(texto).not.toBe(TEXTO);
     expect(problemasDeAmbientes(texto)).toContain(codigo);
+  });
+});
+
+/**
+ * El tope opcional `hasta` (dueño, 06/12/2026): migrar por tandas, p. ej. primero hasta 0144 y en una segunda corrida el resto. Devuelve los códigos de lo que NO se cumple; `[]` si todo se cumple.
+ * Previene: (1) que un texto libre llegue al comando (inyección: el input solo entra por variable de entorno y se valida ANTES del Environment con un `case` de cuatro dígitos, que mira el texto entero);
+ * (2) que «ver» muestre una cosa y «aplicar» aplique otra (los dos reciben el mismo tope); (3) que el respaldo se llame por una migración que esta corrida no aplica.
+ */
+function problemasDelTope(texto: string): string[] {
+  const problemas: string[] = [];
+  const exigir = (codigo: string, cumple: boolean) => {
+    if (!cumple) problemas.push(codigo);
+  };
+  const sinComentarios = texto
+    .split("\n")
+    .filter((l) => !l.trim().startsWith("#"))
+    .join("\n");
+  const entrada =
+    /\n {6}hasta:\n([\s\S]*?)\n {6}[a-z]+:\n|\n {6}hasta:\n([\s\S]*?)\n\npermissions:/.exec(texto);
+  exigir(
+    "entrada-opcional",
+    entrada !== null &&
+      /type: string/.test(entrada[0]) &&
+      /required: false/.test(entrada[0]) &&
+      /default: ""/.test(entrada[0]),
+  );
+  // `validar`: el `case` del tope va antes de escribir la salida y solo deja pasar vacío o cuatro dígitos.
+  const iCase = sinComentarios.indexOf('case "$HASTA" in');
+  const iSalida = sinComentarios.indexOf('echo "hasta=$HASTA" >> "$GITHUB_OUTPUT"');
+  exigir("hasta-sin-validar", iCase >= 0 && iSalida > iCase);
+  const cuerpoDelCase =
+    iCase < 0 ? "" : sinComentarios.slice(iCase, sinComentarios.indexOf("esac", iCase));
+  exigir(
+    "hasta-sin-validar",
+    /""\|\[0-9\]\[0-9\]\[0-9\]\[0-9\]\) ;;/.test(cuerpoDelCase) &&
+      /\*\) echo "::error::[^\n]*exit 1 ;;/.test(cuerpoDelCase),
+  );
+  exigir("hasta-de-validar-por-env", /\n {10}HASTA: \$\{\{ inputs\.hasta \}\}\n/.test(texto));
+  // Los tres pasos que lo usan lo reciben de la salida YA validada, por variable de entorno.
+  const hastaDe = (nombre: string) => {
+    const desde = texto.indexOf(`      - name: ${nombre}`);
+    const resto = texto.slice(desde + 1);
+    const fin = resto.search(/\n {6}- /);
+    return desde < 0 ? "" : resto.slice(0, fin < 0 ? undefined : fin);
+  };
+  for (const [codigo, nombre] of [
+    ["ver-sin-tope", "Ver qué falta aplicar"],
+    ["respaldo-sin-tope", "Rama de respaldo en Neon"],
+    ["aplicar-sin-tope", "Aplicar las migraciones"],
+  ] as const) {
+    exigir(
+      `${codigo}-por-env`,
+      /\n {10}HASTA: \$\{\{ needs\.validar\.outputs\.hasta \}\}\n/.test(hastaDe(nombre)),
+    );
+  }
+  exigir(
+    "ver-sin-tope",
+    /npm run migrar -- --ver \$\{HASTA:\+--hasta "\$HASTA"\} \|/.test(
+      hastaDe("Ver qué falta aplicar"),
+    ),
+  );
+  exigir(
+    "aplicar-sin-tope",
+    /npm run migrar -- --aplicar \$\{HASTA:\+--hasta "\$HASTA"\}\n/.test(
+      hastaDe("Aplicar las migraciones"),
+    ),
+  );
+  // El respaldo se llama por la última migración de número menor o igual al tope, con el mismo formato de siempre, y sin nombre válido no se migra.
+  const respaldo = hastaDe("Rama de respaldo en Neon");
+  exigir(
+    "respaldo-sin-tope",
+    /awk '\$1 <= ENVIRON\["HASTA"\]'/.test(respaldo) && /\[ -n "\$\{HASTA:-\}" \]/.test(respaldo),
+  );
+  exigir("respaldo-mismo-formato", respaldo.includes('nombre="antes-de-$ultima"'));
+  exigir(
+    "respaldo-sin-nombre-corta",
+    /case "\$ultima" in\n\s+\[0-9\]\[0-9\]\[0-9\]\[0-9\]\) ;;\n\s+\*\) echo "::error::[^\n]*exit 1 ;;/.test(
+      respaldo,
+    ),
+  );
+  // Ninguna expresión de GitHub dentro de un `run:` (la inyección que la regla general de arriba también impide), nombrada acá para el tope.
+  exigir(
+    "hasta-interpolado-en-run",
+    !/run:[^\n]*\$\{\{[^}]*hasta/.test(sinComentarios) &&
+      !/\bHASTA\b[^\n]*\$\{\{ *inputs/.test(hastaDe("Aplicar las migraciones")),
+  );
+  for (const linea of sinComentarios.split("\n")) {
+    if (linea.includes("${{") && /hasta/.test(linea)) {
+      exigir(
+        "hasta-interpolado-en-run",
+        /^\s*([A-Z_]+|hasta): \$\{\{ (inputs|needs\.validar\.outputs|steps\.validar\.outputs)\.hasta \}\}$/.test(
+          linea,
+        ),
+      );
+    }
+  }
+  return [...new Set(problemas)];
+}
+
+describe("workflow migrar.yml: tope opcional «hasta»", () => {
+  it("cumple todas las propiedades", () => {
+    expect(problemasDelTope(TEXTO)).toEqual([]);
+  });
+
+  const reemplazar = (de: string, a: string) => (texto: string) => {
+    if (!texto.includes(de)) throw new Error(`la violación inyectada no encuentra «${de}»`);
+    return texto.replace(de, a);
+  };
+  const casos: [string, string, (texto: string) => string][] = [
+    [
+      "hasta-sin-validar",
+      "el tope pasa sin validar (cualquier texto llega a la salida)",
+      reemplazar('""|[0-9][0-9][0-9][0-9]) ;;', "*) ;;"),
+    ],
+    [
+      "hasta-sin-validar",
+      "se quita el case del tope: el texto va directo a la salida",
+      reemplazar('case "$HASTA" in', 'case "$OTRA" in'),
+    ],
+    [
+      "hasta-interpolado-en-run",
+      "«aplicar» interpola el input directo en el script del paso (inyección)",
+      reemplazar('--aplicar ${HASTA:+--hasta "$HASTA"}', "--aplicar --hasta ${{ inputs.hasta }}"),
+    ],
+    [
+      "hasta-interpolado-en-run",
+      "«ver» interpola la salida directo en el script del paso",
+      reemplazar(
+        '--ver ${HASTA:+--hasta "$HASTA"}',
+        "--ver --hasta ${{ needs.validar.outputs.hasta }}",
+      ),
+    ],
+    [
+      "aplicar-sin-tope",
+      "«aplicar» ignora el tope (aplicaría todo lo pendiente)",
+      reemplazar('--aplicar ${HASTA:+--hasta "$HASTA"}', "--aplicar"),
+    ],
+    [
+      "ver-sin-tope",
+      "«ver» ignora el tope (mostraría una lista y se aplicaría otra)",
+      reemplazar('--ver ${HASTA:+--hasta "$HASTA"}', "--ver"),
+    ],
+    [
+      "respaldo-sin-tope",
+      "el respaldo se nombra por la última migración de la carpeta aunque haya tope",
+      reemplazar(`awk '$1 <= ENVIRON["HASTA"]'`, "cat"),
+    ],
+    [
+      "hasta-de-validar-por-env",
+      "validar lee el input por otra vía",
+      reemplazar("HASTA: ${{ inputs.hasta }}", "HASTA: ${{ github.ref }}"),
+    ],
+  ];
+  it.each(casos)("violación inyectada «%s»: %s", (codigo, _descripcion, inyectar) => {
+    const texto = inyectar(TEXTO);
+    expect(texto).not.toBe(TEXTO);
+    expect(problemasDelTope(texto)).toContain(codigo);
   });
 });

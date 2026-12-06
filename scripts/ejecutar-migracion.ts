@@ -7,7 +7,7 @@ import {
   type EstadoDeMigraciones,
 } from "../src/adaptadores/postgres/estado-de-migraciones.ts";
 import { conBloqueoDeCarga } from "../src/adaptadores/postgres/bloqueo-de-carga.ts";
-import { aplicarMigraciones } from "../src/adaptadores/postgres/migraciones.ts";
+import { PATRON_DEL_TOPE, aplicarMigraciones } from "../src/adaptadores/postgres/migraciones.ts";
 import {
   ErrorDePreparacion,
   prepararRoles,
@@ -48,6 +48,8 @@ import {
  * - `--ver`: solo lectura (transacción READ ONLY que termina en ROLLBACK). Lista aplicadas y pendientes.
  * - `--aplicar`: aplica las pendientes con `aplicarMigraciones` (transacción por archivo, bloqueo de
  *   sesión, checksum). Repetirlo no hace nada.
+ * - `--hasta NNNN` (solo con `--ver` o `--aplicar`, opcional): tope. Solo cuenta como pendiente, y solo se aplica, lo de número menor o igual a NNNN; lo de número mayor
+ *   se informa aparte como «fuera del tope» (no se aplica y no es un error). `--ver --hasta` muestra exactamente lo que `--aplicar --hasta` aplicaría. Sin `--hasta`, todo igual que siempre.
  * - `--preparar-roles`: aplica las pendientes y, a los roles de la aplicación que todavía no tienen
  *   LOGIN, se lo da con una contraseña al azar; imprime UNA vez las variables para pegar en Vercel.
  *   Solo para correr en la terminal del dueño: se niega a correr en GitHub Actions (el registro es
@@ -107,7 +109,8 @@ export type EntradaDeMigracion = Readonly<{
 
 const USO =
   "uso: migrar-base --ver | --aplicar | --preparar-roles [--con-autenticacion] [--con-respaldo] [--rotar] [--directa] [--diagnostico] " +
-  "[--vercel <preview|production|cliente-<codigo>> [--confirmo <lo mismo>] [--secretos]]";
+  "[--vercel <preview|production|cliente-<codigo>> [--confirmo <lo mismo>] [--secretos]] " +
+  "(con --ver o --aplicar, opcional: --hasta NNNN)";
 
 type Pedido = Readonly<{
   modo: "--ver" | "--aplicar" | "--preparar-roles";
@@ -120,6 +123,8 @@ type Pedido = Readonly<{
   /** El destino de Vercel pedido, o `null` si no se pidió cargar en Vercel. */
   vercel: PedidoDeVercel | null;
   secretos: boolean;
+  /** El tope de la corrida (`--hasta NNNN`), o `undefined` si no se pidió. Solo con `--ver` y `--aplicar`. */
+  hasta: string | undefined;
 }>;
 
 const MODOS = ["--ver", "--aplicar", "--preparar-roles"] as const;
@@ -132,9 +137,10 @@ const EXTRAS = [
   "--secretos",
   "--vercel",
   "--confirmo",
+  "--hasta",
 ] as const;
 /** Banderas que llevan el valor en el argumento siguiente. */
-const CON_VALOR = ["--vercel", "--confirmo"] as const;
+const CON_VALOR = ["--vercel", "--confirmo", "--hasta"] as const;
 
 const SIN_CONFIRMACION =
   "cargar en PRODUCTION se confirma escribiendo también --confirmo production, y en un cliente, --confirmo con el mismo texto que --vercel (así un comando de " +
@@ -162,7 +168,14 @@ function leerPedido(argumentos: readonly string[]): Pedido | string {
   const extras = banderas.filter((a) => (EXTRAS as readonly string[]).includes(a));
   if (modos.length !== 1 || modos.length + extras.length !== banderas.length) return USO;
   const modo = modos[0] as Pedido["modo"];
-  if (modo !== "--preparar-roles" && extras.length > 0) return USO;
+  if (modo !== "--preparar-roles" && extras.some((extra) => extra !== "--hasta")) return USO;
+  const hasta = valores.get("--hasta");
+  if (hasta !== undefined && modo === "--preparar-roles") {
+    return "--hasta se usa solo con --ver o --aplicar (preparar los roles aplica todo lo pendiente).";
+  }
+  if (hasta !== undefined && !PATRON_DEL_TOPE.test(hasta)) {
+    return "--hasta lleva un número de cuatro dígitos (por ejemplo 0144).";
+  }
 
   const vercel = leerPedidoDeVercel(valores.get("--vercel"));
   const confirmo = valores.get("--confirmo");
@@ -193,6 +206,7 @@ function leerPedido(argumentos: readonly string[]): Pedido | string {
     diagnostico: extras.includes("--diagnostico"),
     vercel,
     secretos: extras.includes("--secretos"),
+    hasta,
   };
 }
 
@@ -218,15 +232,23 @@ function problemasDe(estado: EstadoDeMigraciones): string[] {
   ];
 }
 
-function describirEstado(estado: EstadoDeMigraciones): string[] {
+function describirEstado(estado: EstadoDeMigraciones, hasta?: string): string[] {
   return [
     estado.tablaDeControl
       ? "Tabla de control: existe."
       : "Tabla de control: todavía no existe (la base no tiene ninguna migración aplicada).",
     `Aplicadas (${estado.aplicadas.length}):`,
     ...lista(estado.aplicadas),
-    `Pendientes (${estado.pendientes.length}):`,
+    hasta === undefined
+      ? `Pendientes (${estado.pendientes.length}):`
+      : `Pendientes hasta la ${hasta}, lo que se aplicaría (${estado.pendientes.length}):`,
     ...lista(estado.pendientes),
+    ...(hasta === undefined
+      ? []
+      : [
+          `Fuera del tope ${hasta}, no se aplican en esta corrida (${estado.fueraDelTope?.length ?? 0}):`,
+          ...lista(estado.fueraDelTope ?? []),
+        ]),
   ];
 }
 
@@ -339,8 +361,8 @@ export async function ejecutarMigracion(entrada: EntradaDeMigracion): Promise<nu
   );
   let fase: "migraciones" | "roles" = "migraciones";
   try {
-    const antes = await leerEstadoDeMigraciones(cadena, carpeta);
-    for (const linea of describirEstado(antes)) info(linea);
+    const antes = await leerEstadoDeMigraciones(cadena, carpeta, pedido.hasta);
+    for (const linea of describirEstado(antes, pedido.hasta)) info(linea);
     const problemas = problemasDe(antes);
     if (problemas.length > 0) {
       error("Problemas que hacen fallar a «aplicar» (hay que resolverlos en el código):");
@@ -349,18 +371,30 @@ export async function ejecutarMigracion(entrada: EntradaDeMigracion): Promise<nu
       return 1;
     }
     if (verSolo) {
+      // Con tope, las frases siguen empezando igual (el workflow las busca): «la base está al día» y «faltan aplicar».
+      const conTope =
+        pedido.hasta === undefined
+          ? ""
+          : ` hasta la ${pedido.hasta} (${antes.fueraDelTope?.length ?? 0} quedan fuera del tope)`;
       info(
         antes.pendientes.length === 0
-          ? "RESULTADO: la base está al día, no hay nada para aplicar."
-          : `RESULTADO: faltan aplicar ${antes.pendientes.length} migraciones (no se aplicó nada).`,
+          ? `RESULTADO: la base está al día${conTope}, no hay nada para aplicar.`
+          : `RESULTADO: faltan aplicar ${antes.pendientes.length} migraciones${conTope} (no se aplicó nada).`,
       );
       return 0;
     }
 
-    const resultado = await aplicarMigraciones(cadena, carpeta, { sincronizarPlantillas: true });
+    const resultado = await aplicarMigraciones(cadena, carpeta, {
+      sincronizarPlantillas: true,
+      ...(pedido.hasta === undefined ? {} : { hasta: pedido.hasta }),
+    });
     info(`Aplicadas ahora (${resultado.aplicadas.length}):`);
     for (const linea of lista(resultado.aplicadas)) info(linea);
     info(`Ya estaban aplicadas: ${resultado.yaAplicadas.length}.`);
+    if (resultado.fueraDelTope !== undefined) {
+      info(`Fuera del tope ${pedido.hasta}, quedan pendientes (${resultado.fueraDelTope.length}):`);
+      for (const linea of lista(resultado.fueraDelTope)) info(linea);
+    }
     if (resultado.plantillas !== undefined) {
       const { accionesIntroducidas, versiones, sinSincronizar } = resultado.plantillas;
       info(
@@ -400,7 +434,9 @@ export async function ejecutarMigracion(entrada: EntradaDeMigracion): Promise<nu
     return 0;
   } catch (falla) {
     error(`ERROR: ${describirFallaDeBase(falla, cadena)}`);
-    if (fase === "migraciones" && !verSolo) await contarQueQuedoPendiente(cadena, carpeta, error);
+    if (fase === "migraciones" && !verSolo) {
+      await contarQueQuedoPendiente(cadena, carpeta, error, pedido.hasta);
+    }
     error("RESULTADO: FALLA.");
     return 1;
   }
@@ -734,9 +770,10 @@ async function contarQueQuedoPendiente(
   cadena: string,
   carpeta: string,
   error: (linea: string) => void,
+  hasta?: string,
 ): Promise<void> {
   try {
-    const estado = await leerEstadoDeMigraciones(cadena, carpeta);
+    const estado = await leerEstadoDeMigraciones(cadena, carpeta, hasta);
     const primera = estado.pendientes[0] ?? "ninguna";
     error(
       `Estado después de la falla: ${estado.aplicadas.length} aplicadas, ${estado.pendientes.length} pendientes. ` +

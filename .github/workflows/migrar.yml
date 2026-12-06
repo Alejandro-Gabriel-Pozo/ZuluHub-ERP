@@ -18,6 +18,9 @@ name: Migrar (preview y producción)
 #    (mismos secretos, mismo revisor obligatorio, solo `main`) y SU proyecto de Neon, y tiene EL MISMO respaldo obligatorio que
 #    producción (la rama predeterminada de su proyecto se llama `production`: PRIMER-DESPLIEGUE.md, H). La lista es CERRADA y hoy está
 #    de UN cliente hoy (`cliente-hdn`, Hoteles del Neuquén): sumar otro son dos líneas (una opción abajo y un caso en «validar»), nunca un texto libre.
+#  - TOPE OPCIONAL `hasta` (cuatro dígitos; dueño, 06/12/2026): para migrar por tandas (p. ej. primero hasta 0144 y en una segunda corrida el resto). «ver» muestra exactamente lo que
+#    «aplicar» aplicaría con ese tope, la rama de respaldo se llama `antes-de-<la última migración de número <= tope>` y lo de número mayor queda pendiente (no es un error). Se valida en `validar` y llega a los
+#    pasos por una variable de entorno (nunca interpolado dentro del script del paso). Vacío = como siempre: todo lo pendiente.
 #  - Después de aplicar, si el Environment tiene PEDERNAL_CLAVE_CONTEXTO, se instala esa clave en la base (idempotente).
 #
 # El script que migra (`npm run migrar`) lee la cadena de la variable PEDERNAL_DB_MIGRACIONES; acá se la alimenta con el
@@ -48,6 +51,11 @@ on:
         type: string
         required: false
         default: ""
+      hasta:
+        description: "Opcional: tope, cuatro dígitos (ej. 0144). Solo se ve y se aplica lo pendiente de ese número o menor; lo de número mayor queda pendiente para otra corrida. Vacío = todo lo pendiente."
+        type: string
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -69,6 +77,7 @@ jobs:
       ambiente: ${{ steps.validar.outputs.ambiente }}
       accion: ${{ steps.validar.outputs.accion }}
       con_respaldo: ${{ steps.validar.outputs.con_respaldo }}
+      hasta: ${{ steps.validar.outputs.hasta }}
     steps:
       - id: validar
         run: |
@@ -98,14 +107,21 @@ jobs:
               ;;
             *) echo "::error::Acción no permitida (ver o aplicar)."; exit 1 ;;
           esac
+          # El tope: vacío o EXACTAMENTE cuatro dígitos (un `case` mira el texto entero; nada de saltos de línea ni espacios).
+          case "$HASTA" in
+            ""|[0-9][0-9][0-9][0-9]) ;;
+            *) echo "::error::El tope «hasta» tiene que ser vacío o de cuatro dígitos (por ejemplo 0144)."; exit 1 ;;
+          esac
           echo "ambiente=$AMBIENTE" >> "$GITHUB_OUTPUT"
           echo "accion=$ACCION" >> "$GITHUB_OUTPUT"
           echo "con_respaldo=$con_respaldo" >> "$GITHUB_OUTPUT"
+          echo "hasta=$HASTA" >> "$GITHUB_OUTPUT"
         env:
           REF: ${{ github.ref }}
           AMBIENTE: ${{ inputs.ambiente }}
           ACCION: ${{ inputs.accion }}
           CONFIRMACION: ${{ inputs.confirmacion }}
+          HASTA: ${{ inputs.hasta }}
 
   migrar:
     name: Migrar (${{ needs.validar.outputs.ambiente }}, ${{ needs.validar.outputs.accion }})
@@ -131,9 +147,11 @@ jobs:
         # El secreto de la base está solo en los pasos que migran. Este es de solo lectura.
         # `shell: bash` activa `pipefail`: si `--ver` falla, el paso falla aunque `tee` termine bien.
         shell: bash
-        run: npm run migrar -- --ver | tee "$RUNNER_TEMP/estado.txt"
+        run: npm run migrar -- --ver ${HASTA:+--hasta "$HASTA"} | tee "$RUNNER_TEMP/estado.txt"
         env:
           PEDERNAL_DB_MIGRACIONES: ${{ secrets.PEDERNAL_DB_DUENO_DIRECTA }}
+          # El tope ya validado en `validar` (vacío o cuatro dígitos); va por variable de entorno, nunca dentro del texto del script.
+          HASTA: ${{ needs.validar.outputs.hasta }}
 
       - name: Rama de respaldo en Neon (producción y clientes con base propia, obligatoria si hay algo para aplicar)
         if: needs.validar.outputs.accion == 'aplicar' && needs.validar.outputs.con_respaldo == 'true'
@@ -158,7 +176,16 @@ jobs:
           case "$NEON_PROJECT_ID" in
             *[!a-z0-9-]*|"") echo "::error::NEON_PROJECT_ID no tiene la forma de un identificador de proyecto."; exit 1 ;;
           esac
-          ultima=$(ls migraciones | grep -E '^[0-9]{4}_[a-z0-9_]+\.sql$' | sort | tail -n 1 | cut -c1-4)
+          # Sin tope, la última migración de la carpeta; con tope, la última de número menor o igual al tope (el respaldo se llama por lo último que esta corrida aplica).
+          if [ -n "${HASTA:-}" ]; then
+            ultima=$(ls migraciones | grep -E '^[0-9]{4}_[a-z0-9_]+\.sql$' | sort | cut -c1-4 | awk '$1 <= ENVIRON["HASTA"]' | tail -n 1)
+          else
+            ultima=$(ls migraciones | grep -E '^[0-9]{4}_[a-z0-9_]+\.sql$' | sort | tail -n 1 | cut -c1-4)
+          fi
+          case "$ultima" in
+            [0-9][0-9][0-9][0-9]) ;;
+            *) echo "::error::No se pudo saber el nombre de la rama de respaldo (ninguna migración llega al tope). No se migra."; exit 1 ;;
+          esac
           nombre="antes-de-$ultima"
           api="https://console.neon.tech/api/v2/projects/$NEON_PROJECT_ID/branches"
           # La rama de producción por su NOMBRE (no se confía en cuál es la predeterminada).
@@ -181,12 +208,14 @@ jobs:
         env:
           NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
           NEON_PROJECT_ID: ${{ secrets.NEON_PROJECT_ID }}
+          HASTA: ${{ needs.validar.outputs.hasta }}
 
       - name: Aplicar las migraciones
         if: needs.validar.outputs.accion == 'aplicar'
-        run: npm run migrar -- --aplicar
+        run: npm run migrar -- --aplicar ${HASTA:+--hasta "$HASTA"}
         env:
           PEDERNAL_DB_MIGRACIONES: ${{ secrets.PEDERNAL_DB_DUENO_DIRECTA }}
+          HASTA: ${{ needs.validar.outputs.hasta }}
 
       - name: Instalar la clave de contexto (si el Environment la tiene)
         if: needs.validar.outputs.accion == 'aplicar'

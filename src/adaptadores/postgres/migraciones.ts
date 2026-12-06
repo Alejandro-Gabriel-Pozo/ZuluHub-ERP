@@ -44,6 +44,33 @@ const CLAVE_DE_BLOQUEO = 7_340_001;
 const ESPERA_DE_BLOQUEO_POR_DEFECTO_EN_MS = 10_000;
 const DURACION_MAXIMA_POR_DEFECTO_EN_MS = 5 * 60_000;
 
+/** El tope `hasta` de una corrida: cuatro dígitos (el número de una migración). UNA sola definición: la usan el ejecutor, el modo «ver» y el script. */
+export const PATRON_DEL_TOPE = /^\d{4}$/;
+
+/**
+ * Valida el tope `hasta` contra los archivos de la carpeta y lanza si no sirve: tiene que ser un número de cuatro dígitos y tiene que haber
+ * al menos un archivo con ese número o menor (un tope por debajo de todo no aplicaría nada y casi seguro es un error de tipeo).
+ * Previene: aplicar «hasta 9999» o «hasta 14» creyendo que se pidió otra cosa. Sin tope (`undefined`) no hace nada.
+ */
+export function validarElTope(hasta: string | undefined, numeros: readonly string[]): void {
+  if (hasta === undefined) return;
+  if (!PATRON_DEL_TOPE.test(hasta)) {
+    throw new ErrorDeMigracion(
+      `el tope «hasta» tiene que ser un número de cuatro dígitos (por ejemplo 0144)`,
+    );
+  }
+  if (!numeros.some((numero) => numero <= hasta)) {
+    throw new ErrorDeMigracion(
+      `el tope «hasta» ${hasta} es menor que todas las migraciones de la carpeta: no hay nada que aplicar`,
+    );
+  }
+}
+
+/** ¿La migración `nombre` (`NNNN_algo.sql`) queda por encima del tope? Sin tope, nunca. */
+export function estaFueraDelTope(nombre: string, hasta: string | undefined): boolean {
+  return hasta !== undefined && nombre.slice(0, 4) > hasta;
+}
+
 export class ErrorDeMigracion extends Error {
   constructor(mensaje: string) {
     super(mensaje);
@@ -54,6 +81,8 @@ export class ErrorDeMigracion extends Error {
 export type ResultadoDeMigraciones = Readonly<{
   aplicadas: string[];
   yaAplicadas: string[];
+  /** Solo con tope `hasta`: las pendientes de número mayor que el tope, que esta corrida NO aplicó. */
+  fueraDelTope?: string[];
   /** Solo si se pidió `sincronizarPlantillas`. */
   plantillas?: ResultadoDeLaSincronizacion;
 }>;
@@ -72,6 +101,11 @@ export type OpcionesDeMigraciones = Readonly<{
    * próxima corrida solo reintenta la sincronización. Apagado por defecto: lo piden `npm run migrar` y la base de pruebas.
    */
   sincronizarPlantillas?: boolean;
+  /**
+   * Tope opcional: cuatro dígitos. Solo se aplican las pendientes de número menor o igual; las de número mayor quedan pendientes (`fueraDelTope` en el resultado) y no
+   * son un error. Todo lo demás vale igual (checksums, archivos registrados que faltan, dos números iguales, transacción propia). Sin tope, todo sigue idéntico.
+   */
+  hasta?: string;
 }>;
 
 /** Compartido con `estado-de-migraciones.ts`: una sola definición de qué cadena es del pooler. */
@@ -179,6 +213,11 @@ function controlDeTransaccionPropio(sql: string): string | null {
   return null;
 }
 
+/** `fueraDelTope` solo aparece en el resultado cuando se pidió un tope: sin él el resultado es idéntico al de siempre. */
+function conTope(hasta: string | undefined, fueraDelTope: string[]): { fueraDelTope?: string[] } {
+  return hasta === undefined ? {} : { fueraDelTope };
+}
+
 export async function aplicarMigraciones(
   urlDirecta: string,
   carpeta: string,
@@ -206,6 +245,7 @@ export async function aplicarMigraciones(
   if (new Set(numeros).size !== numeros.length) {
     throw new ErrorDeMigracion("hay dos migraciones con el mismo número");
   }
+  validarElTope(opciones.hasta, numeros);
 
   // Se lee y valida todo antes de tocar la base: una migración inválida no deja a medias a las demás.
   const contenidos = new Map<string, { sql: string; checksum: string }>();
@@ -252,6 +292,7 @@ export async function aplicarMigraciones(
 
     const aplicadas: string[] = [];
     const yaAplicadas: string[] = [];
+    const fueraDelTope: string[] = [];
     for (const [nombre, { sql, checksum }] of contenidos) {
       const previo = checksums.get(nombre);
       if (previo !== undefined) {
@@ -259,6 +300,10 @@ export async function aplicarMigraciones(
           throw new ErrorDeMigracion(`la migración ${nombre} ya se aplicó y fue editada`);
         }
         yaAplicadas.push(nombre);
+        continue;
+      }
+      if (estaFueraDelTope(nombre, opciones.hasta)) {
+        fueraDelTope.push(nombre);
         continue;
       }
       await cliente.query("BEGIN");
@@ -290,9 +335,9 @@ export async function aplicarMigraciones(
         lectura.declaracion,
         (mensaje) => new ErrorDeMigracion(mensaje),
       );
-      return { aplicadas, yaAplicadas, plantillas };
+      return { aplicadas, yaAplicadas, ...conTope(opciones.hasta, fueraDelTope), plantillas };
     }
-    return { aplicadas, yaAplicadas };
+    return { aplicadas, yaAplicadas, ...conTope(opciones.hasta, fueraDelTope) };
   } finally {
     await cliente.end();
   }

@@ -56,12 +56,16 @@ function correrScript(argumento: string, cadena: string | undefined): Promise<Sa
 }
 
 /** Lo mismo, en este proceso y con la carpeta que se elija. */
-async function correrAca(argumento: string, cadena: string | undefined, carpeta: string) {
+async function correrAca(
+  argumento: string | readonly string[],
+  cadena: string | undefined,
+  carpeta: string,
+) {
   const info: string[] = [];
   const error: string[] = [];
   const entorno: Record<string, string | undefined> = { [VARIABLE_DE_LA_CADENA]: cadena };
   const codigo = await ejecutarMigracion({
-    argumentos: [argumento],
+    argumentos: typeof argumento === "string" ? [argumento] : argumento,
     entorno,
     carpeta,
     info: (l) => info.push(l),
@@ -388,6 +392,230 @@ END $$;\n`,
       } finally {
         await rm(buena, { force: true });
         await rm(mala, { force: true });
+      }
+    });
+  });
+
+  describe("con tope (--hasta NNNN): migrar por tandas", () => {
+    /** Una carpeta propia: las migraciones reales, la declaración de plantillas (que `--aplicar` sincroniza) y, si se piden, migraciones de prueba con número mayor que el de la última real. */
+    async function carpetaPropia(extra: Record<string, string> = {}): Promise<string> {
+      const carpeta = await mkdtemp(join(tmpdir(), "pedernal-tope-"));
+      for (const archivo of archivosReales) {
+        await cp(join(CARPETA_REAL, archivo), join(carpeta, archivo));
+      }
+      await cp(
+        join(CARPETA_REAL, "plantillas-declaradas.json"),
+        join(carpeta, "plantillas-declaradas.json"),
+      );
+      for (const [nombre, sql] of Object.entries(extra))
+        await writeFile(join(carpeta, nombre), sql);
+      return carpeta;
+    }
+    const numeroDe = (archivo: string) => archivo.slice(0, 4);
+    const cuantasFueraDelTope = (texto: string) =>
+      Number(/Fuera del tope \d{4}, quedan pendientes \((\d+)\)/.exec(texto)?.[1] ?? Number.NaN);
+
+    it("con tope aplica solo hasta el tope; lo demás queda pendiente; repetir no hace nada; sin tope aplica el resto", async () => {
+      if (base === null) return;
+      const aparte = await crearBaseAparte(base, { migrar: false });
+      const carpeta = await carpetaPropia();
+      try {
+        const url = aparte.base.dueno;
+        // Las dos últimas reales quedan fuera del tope.
+        const dentro = archivosReales.slice(0, -2);
+        const fuera = archivosReales.slice(-2);
+        const tope = numeroDe(dentro.at(-1) as string);
+
+        // «ver» con tope muestra EXACTAMENTE lo que se aplicaría, y no escribe nada (ni la tabla de control).
+        const ver = await correrAca(["--ver", "--hasta", tope], url, carpeta);
+        expect(ver.codigo).toBe(0);
+        expect(ver.info).toContain(
+          `Pendientes hasta la ${tope}, lo que se aplicaría (${dentro.length}):`,
+        );
+        for (const archivo of dentro) expect(ver.info).toContain(`  - ${archivo}`);
+        expect(ver.info).toContain(`Fuera del tope ${tope}, no se aplican en esta corrida (2):`);
+        for (const archivo of fuera) expect(ver.info).toContain(`  - ${archivo}`);
+        expect(ver.info).toContain(
+          `RESULTADO: faltan aplicar ${dentro.length} migraciones hasta la ${tope} (2 quedan fuera del tope)`,
+        );
+        expect(await tablasDeLaBase(url)).toEqual([]);
+
+        // «aplicar» con el mismo tope aplica solo eso y deja el registro con exactamente esas.
+        const aplicar = await correrAca(["--aplicar", "--hasta", tope], url, carpeta);
+        expect(aplicar.codigo).toBe(0);
+        expect(cuantasAplicadasAhora(aplicar.info)).toBe(dentro.length);
+        expect(cuantasFueraDelTope(aplicar.info)).toBe(2);
+        expect(await registradas(url)).toEqual(dentro);
+        const antes = await consultar<{ nombre: string; aplicada_en: Date }>(
+          url,
+          "SELECT nombre, aplicada_en FROM migracion ORDER BY nombre",
+        );
+
+        // Repetir con el mismo tope no hace nada.
+        const otra = await correrAca(["--aplicar", "--hasta", tope], url, carpeta);
+        expect(otra.codigo).toBe(0);
+        expect(cuantasAplicadasAhora(otra.info)).toBe(0);
+        expect(otra.info).toContain("la base ya estaba al día; no se cambió nada");
+        expect(
+          await consultar(url, "SELECT nombre, aplicada_en FROM migracion ORDER BY nombre"),
+        ).toEqual(antes);
+
+        // «ver» con tope ya aplicado dice «al día» (y todavía menciona lo que queda fuera); sin tope, faltan las dos.
+        const alDia = await correrAca(["--ver", "--hasta", tope], url, carpeta);
+        expect(alDia.info).toContain(
+          `RESULTADO: la base está al día hasta la ${tope} (2 quedan fuera del tope), no hay nada para aplicar.`,
+        );
+        const verTodo = await correrAca("--ver", url, carpeta);
+        expect(verTodo.info).toContain("faltan aplicar 2 migraciones (no se aplicó nada)");
+        expect(verTodo.info).not.toContain("Fuera del tope");
+
+        // Sin tope aplica el resto y nada más.
+        const resto = await correrAca("--aplicar", url, carpeta);
+        expect(resto.codigo).toBe(0);
+        expect(cuantasAplicadasAhora(resto.info)).toBe(2);
+        expect(resto.info).not.toContain("Fuera del tope");
+        expect(await registradas(url)).toEqual(archivosReales);
+      } finally {
+        await aparte.destruir();
+        await rm(carpeta, { recursive: true, force: true });
+      }
+    });
+
+    it("con un registro de números fuera de orden: una menor que otras ya aplicadas se aplica; lo de número mayor al tope queda; lo ya aplicado por encima del tope no es error", async () => {
+      if (base === null) return;
+      const ultima = Number(numeroDe(archivosReales.at(-1) as string));
+      const n = (i: number) => String(ultima + i).padStart(4, "0");
+      const tabla = (i: number) => `prueba_tope_${n(i)}`;
+      const archivo = (i: number) => `${n(i)}_prueba_de_tope_${i}.sql`;
+      const sql = (i: number) => `CREATE TABLE ${tabla(i)} (id int);\n`;
+      const aparte = await crearBaseAparte(base, { migrar: false });
+      const carpeta = await carpetaPropia({ [archivo(1)]: sql(1), [archivo(3)]: sql(3) });
+      try {
+        const url = aparte.base.dueno;
+        // Primero se aplican la +1 y la +3 (la +2 todavía no existe): el registro queda con un hueco.
+        expect((await correrAca("--aplicar", url, carpeta)).codigo).toBe(0);
+        expect(await registradas(url)).toEqual([...archivosReales, archivo(1), archivo(3)]);
+
+        // Después llegan la +2 (MENOR que la +3 ya aplicada) y la +4.
+        await writeFile(join(carpeta, archivo(2)), sql(2));
+        await writeFile(join(carpeta, archivo(4)), sql(4));
+        const tope = n(3);
+        const ver = await correrAca(["--ver", "--hasta", tope], url, carpeta);
+        expect(ver.codigo).toBe(0);
+        expect(ver.info).toContain(
+          `Pendientes hasta la ${tope}, lo que se aplicaría (1):\n  - ${archivo(2)}`,
+        );
+        expect(ver.info).toContain(
+          `Fuera del tope ${tope}, no se aplican en esta corrida (1):\n  - ${archivo(4)}`,
+        );
+
+        const aplicar = await correrAca(["--aplicar", "--hasta", tope], url, carpeta);
+        expect(aplicar.codigo).toBe(0);
+        expect(cuantasAplicadasAhora(aplicar.info)).toBe(1);
+        expect(aplicar.info).toContain(`  - ${archivo(2)}`);
+        expect(cuantasFueraDelTope(aplicar.info)).toBe(1);
+        expect(await registradas(url)).toEqual([
+          ...archivosReales,
+          archivo(1),
+          archivo(2),
+          archivo(3),
+        ]);
+        const tablas = await tablasDeLaBase(url);
+        expect(tablas).toContain(tabla(2));
+        expect(tablas).not.toContain(tabla(4));
+
+        // Sin tope, entra la que quedaba.
+        expect((await correrAca("--aplicar", url, carpeta)).codigo).toBe(0);
+        expect(await registradas(url)).toEqual([
+          ...archivosReales,
+          archivo(1),
+          archivo(2),
+          archivo(3),
+          archivo(4),
+        ]);
+      } finally {
+        await aparte.destruir();
+        await rm(carpeta, { recursive: true, force: true });
+      }
+    });
+
+    it("un tope por debajo de lo que la base ya tiene no es error: no hay nada para aplicar y nada se toca", async () => {
+      if (base === null) return;
+      const aparte = await crearBaseAparte(base, { migrar: false });
+      try {
+        const url = aparte.base.dueno;
+        expect((await correrAca("--aplicar", url, CARPETA_REAL)).codigo).toBe(0);
+        const antes = await registradas(url);
+        const salida = await correrAca(
+          ["--aplicar", "--hasta", numeroDe(archivosReales[0] as string)],
+          url,
+          CARPETA_REAL,
+        );
+        expect(salida.codigo).toBe(0);
+        expect(cuantasAplicadasAhora(salida.info)).toBe(0);
+        expect(salida.info).toContain("la base ya estaba al día; no se cambió nada");
+        expect(await registradas(url)).toEqual(antes);
+      } finally {
+        await aparte.destruir();
+      }
+    });
+
+    it("sin --hasta el resultado es el de siempre: sin «fuera del tope» ni líneas nuevas", async () => {
+      if (base === null) return;
+      const aparte = await crearBaseAparte(base, { migrar: false });
+      try {
+        const url = aparte.base.dueno;
+        const ver = await correrAca("--ver", url, CARPETA_REAL);
+        expect(ver.info).toContain(`Pendientes (${archivosReales.length}):`);
+        expect(ver.info).not.toContain("Fuera del tope");
+        expect(ver.info).not.toContain("--hasta");
+        const aplicar = await correrAca("--aplicar", url, CARPETA_REAL);
+        expect(aplicar.info).not.toContain("Fuera del tope");
+      } finally {
+        await aparte.destruir();
+      }
+    });
+
+    it.each([
+      ["--aplicar", "--hasta"],
+      ["--aplicar", "--hasta", "14"],
+      ["--aplicar", "--hasta", "01440"],
+      ["--aplicar", "--hasta", "01a4"],
+      ["--ver", "--hasta", "0144", "--hasta", "0145"],
+      ["--aplicar", "--hasta", "--ver"],
+    ])(
+      "un tope mal escrito (%s) se rechaza con uso incorrecto, sin tocar la base",
+      async (...argumentos) => {
+        if (base === null) return;
+        const aparte = await crearBaseAparte(base, { migrar: false });
+        try {
+          const salida = await correrAca(argumentos, aparte.base.dueno, CARPETA_REAL);
+          expect(salida.codigo).toBe(2);
+          expect(await tablasDeLaBase(aparte.base.dueno)).toEqual([]);
+        } finally {
+          await aparte.destruir();
+        }
+      },
+    );
+
+    it("--hasta no se combina con --preparar-roles, y un tope menor que todas las migraciones falla antes de tocar nada", async () => {
+      if (base === null) return;
+      const aparte = await crearBaseAparte(base, { migrar: false });
+      try {
+        const url = aparte.base.dueno;
+        const roles = await correrAca(["--preparar-roles", "--hasta", "0144"], url, CARPETA_REAL);
+        expect(roles.codigo).toBe(2);
+        expect(roles.texto).toContain("--hasta se usa solo con --ver o --aplicar");
+        const primera = Number(numeroDe(archivosReales[0] as string));
+        const muyBajo = String(Math.max(0, primera - 1)).padStart(4, "0");
+        for (const modo of ["--ver", "--aplicar"]) {
+          const salida = await correrAca([modo, "--hasta", muyBajo], url, CARPETA_REAL);
+          expect(salida.codigo).toBe(1);
+          expect(salida.texto).toContain("es menor que todas las migraciones");
+        }
+        expect(await tablasDeLaBase(url)).toEqual([]);
+      } finally {
+        await aparte.destruir();
       }
     });
   });
