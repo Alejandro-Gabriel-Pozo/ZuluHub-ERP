@@ -283,8 +283,8 @@ describe.skipIf(base === null)("migración 0038: salón, comandas e impresión",
       await app(async (s) => {
         const mesa1 = uuid();
         const mesa2 = uuid();
-        const a = await cuenta(s, { tipo: "salon.mesa", id: mesa1 });
-        await cuenta(s, { tipo: "salon.mesa", id: mesa2 });
+        const a = await cuenta(s, { tipo: "salon.prueba", id: mesa1 });
+        await cuenta(s, { tipo: "salon.prueba", id: mesa2 });
         acepta(
           await s.intentar(
             "update cuenta_consumo set ancla_id = $3 where id = $1 and empresa_id = $2",
