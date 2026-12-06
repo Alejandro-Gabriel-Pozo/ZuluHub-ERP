@@ -411,6 +411,8 @@ describe.skipIf(base === null)("stock: lotes en el libro", () => {
   });
 
   it("C5: dos ventas de la última unidad de un lote: una toma el lote y la otra el sin asignar; ningún lote real baja de cero", async () => {
+    // Las dos pasan (la segunda deja −1 sin asignar): PERMITIR explícito, sin fila el control nace en AVISAR (DEC-STK-011).
+    await c.fijarNivel(e.empresa, "PERMITIR");
     for (let ronda = 0; ronda < RONDAS; ronda++) {
       const n = await nuevo();
       await entradaCon(n, [{ codigo: "L-1", fechaDeVencimiento: FUTURO, cantidad: "1" }], "1");

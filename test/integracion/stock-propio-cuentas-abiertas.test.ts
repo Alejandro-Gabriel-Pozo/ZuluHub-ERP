@@ -196,8 +196,13 @@ describe.skipIf(base === null)(
       });
       await cuentaConElPlato(e, otro);
       const cerrada = await cuentaConElPlato(e, plato);
+      // El plato todavía no tiene existencias: el cierre pide confirmar que va a quedar en negativo (DEC-STK-011).
       valorDe(
-        await m.casos.cerrarCuenta(e.gerente, { cuentaId: cerrada.cuenta, ejemplarId: nuevoId() }),
+        await m.casos.cerrarCuenta(e.gerente, {
+          cuentaId: cerrada.cuenta,
+          ejemplarId: nuevoId(),
+          confirmaciones: ["EXISTENCIA_NEGATIVA"],
+        }),
       );
       const hecho = valorDe(await stock.controlarArticulo(e.gerente, { productoId: plato }));
       expect(hecho.yaExistia).toBe(false);

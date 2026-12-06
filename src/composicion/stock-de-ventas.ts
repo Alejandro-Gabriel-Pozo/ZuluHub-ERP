@@ -5,7 +5,11 @@ import {
   traducirMovimiento,
   type ErrorDeStock,
 } from "../modulos/stock/publico";
-import type { ErrorDelStock, StockDeVentas } from "../modulos/ventas/publico";
+import type {
+  ErrorDelStock,
+  ExistenciaNegativaSinConfirmar,
+  StockDeVentas,
+} from "../modulos/ventas/publico";
 import type { TxDeApp } from "./conexiones";
 
 /**
@@ -29,6 +33,25 @@ function comoTxDeApp(tx: object): TxDeApp {
   return tx as TxDeApp;
 }
 
+/** El control de existencia negativa de stock (la confirmación que stock ya entiende: `stock.existencia_negativa`). */
+const CONTROL_DE_NEGATIVO = "stock.existencia_negativa";
+
+/**
+ * El error de stock tal como lo entiende ventas: el rechazo por existencia negativa sin confirmar (`CONTROL_REQUIERE_CONFIRMACION`) pasa a su tipo propio con el
+ * detalle de los artículos; el resto se devuelve igual (ventas lo envuelve en `STOCK_FALLIDO`).
+ */
+function comoErrorDeVentas(error: unknown): ErrorDelStock | ExistenciaNegativaSinConfirmar {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    (error as { error?: unknown }).error === "CONTROL_REQUIERE_CONFIRMACION"
+  ) {
+    const { detalle } = error as { detalle?: ExistenciaNegativaSinConfirmar["detalle"] };
+    return { error: "EXISTENCIA_NEGATIVA_SIN_CONFIRMAR", detalle: detalle ?? [] };
+  }
+  return error as ErrorDelStock;
+}
+
 export function crearStockDeVentas(reglas: ReglasDeEmpresa): StockDeVentas<object> {
   const puertos = crearPuertosDeStock({ reglas });
   return {
@@ -37,12 +60,16 @@ export function crearStockDeVentas(reglas: ReglasDeEmpresa): StockDeVentas<objec
     depositoDeVenta: (tx, contexto, sucursalId) =>
       puertos.depositoDeVenta.deVenta(comoTxDeApp(tx), contexto, sucursalId),
     async registrarSalidaEnTx(tx, contexto, entrada) {
+      const { confirmoExistenciaNegativa, ...salida } = entrada;
       const r = await puertos.consumoDeStock.registrarSalidaPorVentaEnTx(
         comoTxDeApp(tx),
         contexto,
-        entrada,
+        {
+          ...salida,
+          ...(confirmoExistenciaNegativa === true ? { confirmaciones: [CONTROL_DE_NEGATIVO] } : {}),
+        },
       );
-      if (!r.ok) return err(r.error as ErrorDelStock);
+      if (!r.ok) return err(comoErrorDeVentas(r.error));
       return {
         ok: true,
         valor: { movimientoId: r.valor.movimientoId, yaExistia: r.valor.yaExistia },

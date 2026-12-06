@@ -1,11 +1,15 @@
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
-import { productoDeBase } from "../integracion/catalogo-apoyo";
+import { precioDeBase, productoDeBase } from "../integracion/catalogo-apoyo";
+import { depositoDeBase, existenciaDe } from "../integracion/stock-apoyo";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
 
 /**
+ * (DEC-STK-011) Además, vender sin existencias: con el control en AVISAR (nace así), la venta rápida avisa «Va a quedar en negativo. ¿Confirmás?» antes de cobrar y no escribe nada; «Cancelar»
+ * vuelve al cobro sin cobrar; «Confirmar» (con DOBLE toque) cobra una sola vez, deja el stock en negativo y la excepción auditada con la persona.
+ *
  * El tilde «Se controla el stock» de la ficha del producto, de punta a punta en la app REAL construida y con un navegador real (PR-3 de Catálogo): el gerente abre un insumo, marca la casilla, guarda
  * (con un DOBLE toque), recarga y sigue marcada; la desmarca, guarda, recarga y sigue desmarcada. Un producto vendible no la muestra. Lo que esta prueba ve y las de componentes no: la página en el
  * servidor (permisos, lectura de la base), la acción de servidor con sus dos transacciones, las cabeceras de la app (CSP) y que ningún componente rompa en el navegador (React #441). Lo que queda
@@ -66,6 +70,7 @@ describe.skipIf(base === null || !stockAbierto)(
       if (base === null) return;
       mundo = await armarMundoDelRecorrido(base, {
         modulos: ["facturacion", "catalogo", "stock"],
+        modulosAdicionales: ["caja", "ventas"],
         activarModulosEnDesarrollo: true,
       });
       insumo = await productoDeBase(mundo.mundo.dueno, mundo.empresa, {
@@ -121,6 +126,125 @@ describe.skipIf(base === null || !stockAbierto)(
       await pagina.getByRole("button", { name: "Guardar", exact: true }).waitFor();
       expect(await pagina.getByRole("checkbox", { name: "Se controla el stock" }).count()).toBe(0);
       expect(await articulosActivos(plato)).toBe(0);
+    });
+
+    it("vender sin existencias (DEC-STK-011): avisa «Va a quedar en negativo. ¿Confirmás?» y no cobra nada; «Cancelar» vuelve al cobro; «Confirmar» con DOBLE toque cobra UNA vez y deja la excepción auditada", async () => {
+      const c = mundo.mundo.dueno;
+      const empresa = mundo.empresa;
+      const sucursal = (
+        await c.query<{ id: string }>("select id from sucursal where empresa_id = $1 limit 1", [
+          empresa,
+        ])
+      ).rows[0]?.id as string;
+      const persona = (
+        await c.query<{ persona_id: string }>(
+          "select persona_id from membresia where empresa_id = $1 limit 1",
+          [empresa],
+        )
+      ).rows[0]?.persona_id as string;
+      // Una gaseosa de reventa con su artículo de stock, a $ 800, SIN existencias, y el depósito de venta de la sucursal (la empresa no tiene fila de nivel: el control nace en AVISAR).
+      const gaseosa = await productoDeBase(c, empresa, { nombre: "Gaseosa", clase: "REVENTA" });
+      await precioDeBase(c, {
+        empresa,
+        producto: gaseosa,
+        precio: "800.00",
+        desde: "2026-01-01T00:00:00.000Z",
+      });
+      const articulo = (
+        await c.query<{ id: string }>(
+          `insert into articulo_de_stock (empresa_id, producto_id, unidad_de_stock_id, dimension)
+           values ($1, $2, 'UNIDAD', 'CONTEO') returning id`,
+          [empresa, gaseosa],
+        )
+      ).rows[0]?.id as string;
+      const deposito = await depositoDeBase(c, { empresa, sucursal }, { deVenta: true });
+      // La caja con su sesión abierta de hoy y el efectivo (abrirla es otra pantalla; ver `cobrar.recorrido.ts`).
+      const caja = (
+        await c.query<{ id: string }>(
+          "insert into caja (empresa_id, sucursal_id, nombre) values ($1, $2, 'Caja 1') returning id",
+          [empresa, sucursal],
+        )
+      ).rows[0]?.id;
+      await c.query(
+        "insert into medio_de_pago (empresa_id, tipo) values ($1, 'EFECTIVO') on conflict do nothing",
+        [empresa],
+      );
+      try {
+        await c.query("begin");
+        await c.query("set local session_replication_role = replica");
+        await c.query(
+          `insert into sesion_caja (empresa_id, caja_id, fecha_negocio, hora_de_corte, zona_horaria, abierta_en, abierta_por, clave_idempotencia, huella)
+           values ($1, $2, (now() at time zone 'America/Argentina/Buenos_Aires')::date, '00:00', 'America/Argentina/Buenos_Aires', now(), $3, $4, $5)`,
+          [empresa, caja, persona, `recorrido-${"b".repeat(20)}`, "0".repeat(64)],
+        );
+        await c.query("commit");
+      } catch (error) {
+        await c.query("rollback");
+        throw error;
+      }
+      const contarDe = async (tabla: string) =>
+        Number(
+          (
+            await c.query<{ n: string }>(
+              `select count(*)::text as n from ${tabla} where empresa_id = $1`,
+              [empresa],
+            )
+          ).rows[0]?.n,
+        );
+      const excepciones = async () =>
+        Number(
+          (
+            await c.query<{ n: string }>(
+              `select count(*)::text as n from auditoria_empresa
+                where empresa_id = $1 and accion = 'CONTROL_EXCEPCION' and despues->>'control' = 'stock.existencia_negativa'`,
+              [empresa],
+            )
+          ).rows[0]?.n,
+        );
+
+      await pagina.goto(`${mundo.url}/ventas/venta-rapida`);
+      await pagina.waitForLoadState("networkidle");
+      await pagina.getByRole("button", { name: /^Gaseosa/ }).click();
+      await pagina.getByRole("button", { name: "Agregar" }).click();
+      await pagina.getByRole("button", { name: "Cobrar", exact: true }).click();
+      await pagina.getByRole("heading", { name: "Cobro", level: 2 }).waitFor();
+      // Pasada la espera de apertura del cobro (500 ms), «Cobrar» manda el pedido.
+      await pagina.waitForTimeout(700);
+      await pagina.getByRole("button", { name: "Cobrar", exact: true }).click();
+      await pagina.getByText("Va a quedar en negativo. ¿Confirmás?").waitFor();
+      expect(await pagina.getByRole("button", { name: "Confirmar", exact: true }).count()).toBe(1);
+      expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+      // No se cobró nada: ni ticket, ni cobro, ni movimiento de stock.
+      expect([
+        await contarDe("ticket"),
+        await contarDe("cobro"),
+        await contarDe("movimiento_de_stock"),
+      ]).toEqual([0, 0, 0]);
+
+      // «Cancelar»: el aviso se va y sigue sin cobrarse nada.
+      await pagina.getByRole("button", { name: "Cancelar", exact: true }).click();
+      await pagina.getByText("Va a quedar en negativo. ¿Confirmás?").waitFor({ state: "detached" });
+      expect(await contarDe("ticket")).toBe(0);
+
+      // Otra vez «Cobrar» y ahora «Confirmar» con DOBLE toque: una sola venta.
+      await pagina.getByRole("button", { name: "Cobrar", exact: true }).click();
+      await pagina.getByText("Va a quedar en negativo. ¿Confirmás?").waitFor();
+      await pagina.getByRole("button", { name: "Confirmar", exact: true }).dblclick();
+      await pagina.getByText("Ticket N.º 1").waitFor();
+      expect([
+        await contarDe("ticket"),
+        await contarDe("cobro"),
+        await contarDe("movimiento_de_stock"),
+      ]).toEqual([1, 1, 1]);
+      expect(await existenciaDe(c, deposito, articulo)).toBe("-1.0000");
+      expect(await excepciones()).toBe(1);
+      const quien = await c.query<{ actor_persona_id: string }>(
+        `select actor_persona_id from auditoria_empresa
+          where empresa_id = $1 and accion = 'CONTROL_EXCEPCION' and despues->>'control' = 'stock.existencia_negativa'`,
+        [empresa],
+      );
+      expect(quien.rows[0]?.actor_persona_id).toBe(persona);
+      expect(vigilante.tomar()).toEqual([]);
     });
   },
 );

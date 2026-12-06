@@ -360,7 +360,7 @@
   },
   "catalogo.control_de_stock.activar": {
     "largoMaximo": 160,
-    "porDefecto": "Cada venta descuenta stock y se controla que no quede en negativo. Si se vende sin receta vigente, aparece «falta receta».",
+    "porDefecto": "Cada venta descuenta stock y avisa si va a quedar en negativo. Si se vende sin receta vigente, aparece “falta receta”.",
     "usos": [
       {
         "como": "DATO",
@@ -368,7 +368,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-0813"
+      "decision": "DEC-STK-011"
     }
   },
   "catalogo.control_de_stock.apagar": {

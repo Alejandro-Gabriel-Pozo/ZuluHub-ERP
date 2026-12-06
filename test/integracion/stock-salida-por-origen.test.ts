@@ -145,7 +145,8 @@ describe.skipIf(base === null)(
       }
     });
 
-    it("existencia negativa: sin fila el control permite y audita; con AVISAR sin confirmar rechaza sin escribir", async () => {
+    it("existencia negativa: con PERMITIR guardado el control permite y audita; con AVISAR (o sin fila, DEC-STK-011) sin confirmar rechaza sin escribir", async () => {
+      await c.fijarNivel(e.empresa, "PERMITIR");
       const a = await c.articulo(e);
       await meter(a.articulo, "2");
       const permitida = valorDe(traducirMovimiento(await salir(nuevoId(), a.producto, "5")));
@@ -160,6 +161,22 @@ describe.skipIf(base === null)(
         depositoId: depB,
         articuloId: avisada.articulo,
         cantidad: "2",
+      });
+      const devolver = (empresa: typeof b, deposito: string, producto: string) =>
+        c.entorno.ejecutar({ contexto: empresa.gerente }, (tx) =>
+          c.puertos.salidaPorOrigen.registrarSalida(tx, empresa.gerente, {
+            clave: nuevoId(),
+            origen: { tipo: "DEVOLUCION_A_PROVEEDOR", id: nuevoId() },
+            accion: "stock.registrar_salida",
+            depositoId: deposito,
+            motivo: "DEVOLUCION_A_PROVEEDOR",
+            renglones: [{ productoId: producto, cantidad: "5", unidadId: "UNIDAD" }],
+          }),
+        );
+      // Sin fila el control nace en AVISAR (DEC-STK-011): rechaza igual que con la fila.
+      expect(await devolver(b, depB, avisada.producto)).toMatchObject({
+        ok: false,
+        error: { error: "CONTROL_REQUIERE_CONFIRMACION" },
       });
       await c.dueno.query(
         "insert into nivel_de_control (empresa_id, sucursal_id, control, nivel) values ($1, null, 'stock.existencia_negativa', 'AVISAR')",

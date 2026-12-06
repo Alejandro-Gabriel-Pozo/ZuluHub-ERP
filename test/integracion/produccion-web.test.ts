@@ -43,6 +43,8 @@ describe.skipIf(base === null)("producción en la web: lista, ficha, cancelar y 
     if (base === null) return;
     c = await montarProduccion(base);
     e = await c.escenario();
+    // Estas pruebas miran la lista y la ficha, no el control de existencia negativa: PERMITIR explícito (sin fila nace en AVISAR, DEC-STK-011).
+    await c.fijarNivel(e.empresa, "PERMITIR");
     otra = await c.escenario();
     registrados = [];
     d = {

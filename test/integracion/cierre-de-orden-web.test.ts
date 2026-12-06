@@ -255,7 +255,8 @@ describe.skipIf(base === null)("cerrar una orden de producción en la web", () =
   it("atomicidad: el segundo ingrediente frenado por el control (AVISAR sin confirmar) no deja nada del primero; «Producir igual» (misma clave) cierra y deja las excepciones auditadas", async () => {
     const esc = await c.escenario();
     const p = await con("100", "1", esc);
-    // Se abre con faltante de manteca (PERMITIR) y recién ahí el control pasa a AVISAR: al cerrar, el primer ingrediente (harina) alcanza y el segundo no.
+    // Se abre con faltante de manteca (PERMITIR explícito: sin fila el control nace en AVISAR, DEC-STK-011) y recién ahí el control pasa a AVISAR: al cerrar, el primer ingrediente (harina) alcanza y el segundo no.
+    await c.fijarNivel(esc.empresa, "PERMITIR");
     const a = await abrir(p, esc);
     await c.fijarNivel(esc.empresa, "AVISAR");
     const clave = nuevoId();

@@ -19,8 +19,9 @@ export type DefinicionDeControl = Readonly<{
    * Nivel con el que nace el control cuando la empresa no configuró nada. Ausente = `PERMITIR` (ADR-008: todo nace en permitir).
    * Es una excepción declarada, no un valor por defecto nuevo: solo `AVISAR` tiene sentido acá (ningún control nace bloqueando).
    * Fuente: P-7 del dueño (18/11/2026: el sistema registra, advierte y etiqueta, no bloquea por un dato que falta) y la decisión de la
-   * orquestadora del 18/11 para `caja.ingreso_sin_identificar`. Previene que el ingreso sin identificar nazca permitiendo en silencio
-   * (`catalogo.test.ts`: solo ese control nace en `AVISAR`).
+   * orquestadora del 18/11 para `caja.ingreso_sin_identificar`; y DEC-STK-011 (dueño, 05/12/2026, «Avisar por defecto y corregir el texto») para
+   * `stock.existencia_negativa`. Previene que el ingreso sin identificar o la venta sin existencias nazcan permitiendo en silencio
+   * (`catalogo.test.ts`: solo esos dos controles nacen en `AVISAR`).
    */
   nivelDeNacimiento?: NivelDeControl;
 }>;
@@ -32,8 +33,10 @@ export const FORMA_DE_CLAVE_DE_CONTROL = /^[a-z]+\.[a-z_]+$/;
 
 export const CATALOGO_DE_CONTROLES = {
   // stock (E5-T5, D-E5-4): lo que mira una salida o la pata de origen de una transferencia que deja la existencia en negativo (D125).
+  // Nace en AVISAR (DEC-STK-011): la venta sin existencias pide confirmar. La migración 0143 da la misma fila a las empresas que no configuraron nada (DEC-STK-014).
   "stock.existencia_negativa": {
     descripcion: "Una salida o una transferencia que deja la existencia de un artículo en negativo",
+    nivelDeNacimiento: "AVISAR",
   },
   // caja (PR-I1, tercero identificado; lo verifican PR-S2 y los PR del ingreso): un ingreso, un cobro o una salida de dinero sin nadie identificado.
   "caja.ingreso_sin_identificar": {
