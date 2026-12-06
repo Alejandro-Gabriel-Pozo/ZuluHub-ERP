@@ -1,7 +1,7 @@
 import { dividirRedondeando } from "../../../primitivas/cantidad/redondeo-entero";
 import { POLITICA_VIGENTE } from "../../../primitivas/dinero/redondeo";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
-import { leerCantidad, leerImporte } from "./decimal";
+import { leerCantidadPositiva, leerImporte } from "./decimal";
 
 /**
  * Cuánto cubre un documento de una diferencia de la conciliación (PR-COM-DIF, DIF-1b; DEC-COM-172). Pura: sin reloj ni azar; todo en enteros exactos (centavos y diezmilésimas, ADR-006).
@@ -39,8 +39,8 @@ export function importeComparable(
 export function topeDeLaDiferencia(importeDeLaDiferencia: string | null): bigint | null {
   if (importeDeLaDiferencia === null) return 0n;
   const importe = leerImporte(importeDeLaDiferencia);
-  if (importe === null) return null;
-  return importe < 0n ? -importe : importe;
+  // Stryker disable next-line ConditionalExpression,EqualityOperator: `null < 0n` es falso (devuelve null igual) y con cero el signo no cambia el resultado
+  return importe !== null && importe < 0n ? -importe : importe;
 }
 
 export type ErrorDeCobertura = "DOCUMENTO_SIN_SALDO" | "DOCUMENTO_DE_OTRA_CLASE";
@@ -56,6 +56,7 @@ export function importeQueCubreUnComprobante(
   if (entrada.tope === 0n) return ok(0n);
   const queda = entrada.capacidad - entrada.cubierto;
   if (queda <= 0n) return err("DOCUMENTO_SIN_SALDO");
+  // Stryker disable next-line EqualityOperator: con los dos iguales da lo mismo
   return ok(entrada.falta < queda ? entrada.falta : queda);
 }
 
@@ -76,23 +77,24 @@ export function cubrirConUnaDevolucion(
 ): Resultado<Readonly<{ cantidad: bigint; importe: bigint }>, ErrorDeCobertura> {
   const tope = topeDeLaDiferencia(entrada.importeDeLaDiferencia);
   const cantidadDeLaDiferencia =
-    entrada.cantidadDeLaDiferencia === null ? null : leerCantidad(entrada.cantidadDeLaDiferencia);
-  if (tope === null || cantidadDeLaDiferencia === null || cantidadDeLaDiferencia <= 0n) {
-    return err("DOCUMENTO_DE_OTRA_CLASE");
-  }
+    entrada.cantidadDeLaDiferencia === null
+      ? null
+      : leerCantidadPositiva(entrada.cantidadDeLaDiferencia);
+  if (tope === null || cantidadDeLaDiferencia === null) return err("DOCUMENTO_DE_OTRA_CLASE");
   if (entrada.cantidadQueQueda <= 0n) return err("DOCUMENTO_SIN_SALDO");
   if (tope === 0n) {
-    return ok({
-      cantidad:
-        entrada.cantidadQueQueda < cantidadDeLaDiferencia
-          ? entrada.cantidadQueQueda
-          : cantidadDeLaDiferencia,
-      importe: 0n,
-    });
+    // Stryker disable next-line EqualityOperator: con las dos iguales da lo mismo
+    const cabe =
+      entrada.cantidadQueQueda < cantidadDeLaDiferencia
+        ? entrada.cantidadQueQueda
+        : cantidadDeLaDiferencia;
+    return ok({ cantidad: cabe, importe: 0n });
   }
   const necesaria = (entrada.falta * cantidadDeLaDiferencia + tope - 1n) / tope;
+  // Stryker disable next-line EqualityOperator: con las dos iguales da lo mismo
   const cantidad = necesaria < entrada.cantidadQueQueda ? necesaria : entrada.cantidadQueQueda;
   const valor = dividirRedondeando(tope * cantidad, cantidadDeLaDiferencia, POLITICA_VIGENTE);
+  // Stryker disable next-line EqualityOperator: con los dos iguales da lo mismo
   const importe = valor < entrada.falta ? valor : entrada.falta;
   if (importe <= 0n) return err("DOCUMENTO_SIN_SALDO");
   return ok({ cantidad, importe });

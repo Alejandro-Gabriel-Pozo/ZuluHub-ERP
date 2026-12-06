@@ -223,6 +223,28 @@ describe("cubrirConUnaDevolucion", () => {
     ).toEqual({ ok: false, error: "DOCUMENTO_SIN_SALDO" });
   });
 
+  it("el redondeo nunca hace que el vínculo cubra más de lo que falta: 1 centavo que falta, valor redondeado a 2 centavos, cubre 1", () => {
+    expect(
+      cubrirConUnaDevolucion({
+        importeDeLaDiferencia: "0.03",
+        cantidadDeLaDiferencia: "0.0002",
+        falta: 1n,
+        cantidadQueQueda: 5n,
+      }),
+    ).toEqual({ ok: true, valor: { cantidad: 1n, importe: 1n } });
+  });
+
+  it("una diferencia sin importe y una línea sin cantidad que cubrir: DOCUMENTO_SIN_SALDO", () => {
+    expect(
+      cubrirConUnaDevolucion({
+        importeDeLaDiferencia: null,
+        cantidadDeLaDiferencia: "5.0000",
+        falta: 0n,
+        cantidadQueQueda: 0n,
+      }),
+    ).toEqual({ ok: false, error: "DOCUMENTO_SIN_SALDO" });
+  });
+
   it("una diferencia sin importe se resuelve con importe cero y la cantidad que cabe (la menor entre la línea y la diferencia)", () => {
     const sinImporte = { importeDeLaDiferencia: null, cantidadDeLaDiferencia: "5.0000", falta: 0n };
     expect(cubrirConUnaDevolucion({ ...sinImporte, cantidadQueQueda: 20000n })).toEqual({
