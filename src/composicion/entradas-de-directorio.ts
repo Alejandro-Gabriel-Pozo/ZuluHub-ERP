@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ROLES_DE_PARTE } from "../modulos/clientes/publico";
+import { MOTIVOS_DE_ANONIMIZACION, ROLES_DE_PARTE } from "../modulos/clientes/publico";
 import { ok, type Resultado } from "../primitivas/resultado/resultado";
 import { entero, identificador, leer, texto, type ErrorDeEntrada } from "./entradas-de-facturacion";
 
@@ -59,6 +59,12 @@ const formaDeParte = z.object({
 });
 
 const formaDeEstado = z.object({ parteId: identificador });
+/** Anonimizar: la parte, el motivo (de la lista cerrada del dominio: lo que no figura no se admite) y si el pedido quedó documentado afuera. El texto del pedido NO viaja ni se guarda. */
+const formaDeAnonimizar = z.object({
+  parteId: identificador,
+  motivo: z.enum(MOTIVOS_DE_ANONIMIZACION),
+  conReferenciaDelPedido: z.boolean(),
+});
 const formaDeContacto = z.object({
   deParteId: identificador,
   contactoId: identificador,
@@ -113,6 +119,25 @@ export function entradaDeEstadoDeParte(
 ): Resultado<EntradaWebDeEstadoDeParte, ErrorDeEntrada> {
   const forma = leer(formaDeEstado, crudo);
   return forma.ok ? ok({ parteId: forma.valor.parteId }) : forma;
+}
+
+export type EntradaWebDeAnonimizarParte = Readonly<{
+  parteId: string;
+  motivo: (typeof MOTIVOS_DE_ANONIMIZACION)[number];
+  conReferenciaDelPedido: boolean;
+}>;
+
+export function entradaDeAnonimizarParte(
+  crudo: unknown,
+): Resultado<EntradaWebDeAnonimizarParte, ErrorDeEntrada> {
+  const forma = leer(formaDeAnonimizar, crudo);
+  return forma.ok
+    ? ok({
+        parteId: forma.valor.parteId,
+        motivo: forma.valor.motivo,
+        conReferenciaDelPedido: forma.valor.conReferenciaDelPedido,
+      })
+    : forma;
 }
 
 export function entradaDeContacto(crudo: unknown): Resultado<EntradaWebDeContacto, ErrorDeEntrada> {

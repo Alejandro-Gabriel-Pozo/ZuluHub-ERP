@@ -59,6 +59,8 @@ export type FichaDeParte = Readonly<{
   }> | null;
   nota: string | null;
   activa: boolean;
+  /** Ya anonimizada (terminal): se muestra como anonimizada y no se edita. */
+  anonimizada: boolean;
   roles: readonly string[];
 }>;
 
