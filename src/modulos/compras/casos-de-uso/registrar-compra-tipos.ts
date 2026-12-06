@@ -1,5 +1,6 @@
 import type { ComprobanteCalculado } from "../dominio/comprobante";
 import type { CondicionDelCredito } from "./condicion-del-credito";
+import type { TopeDeLaDiferencia } from "./tope-de-la-diferencia";
 import type { RenglonDeCompra } from "../dominio/registrar-compra";
 
 /** Lo que entra y sale de «Comprar y recibir» (con y sin factura) y la línea ya calculada. Vive aparte para que el caso de uso quepa en un archivo. */
@@ -69,4 +70,6 @@ export type FacturaPreparada = Readonly<{
   asignaciones: readonly Readonly<{ lineaDeFactura: number; renglon: number; cantidad: string }>[];
   /** Con qué condición de IVA se calculó el crédito y qué quedó del control de la condición del período (COM-03b). */
   credito: CondicionDelCredito;
+  /** Lo que decidió el tope de la diferencia con el total del papel y el motivo a guardar (COM-02). */
+  tope: TopeDeLaDiferencia;
 }>;

@@ -2587,6 +2587,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "comprobante_de_proveedor.iva",
           "comprobante_de_proveedor.letra_no_esperada",
           "comprobante_de_proveedor.motivo_de_condicion_distinta", // 0137
+          "comprobante_de_proveedor.motivo_de_diferencia_de_total", // 0142
           "comprobante_de_proveedor.neto_gravado",
           "comprobante_de_proveedor.nivel",
           "comprobante_de_proveedor.naturaleza", // 0130
