@@ -218,6 +218,8 @@ const TABLAS_DE_NEGOCIO = [
   "renglon_de_lote",
   "renglon_de_orden",
   "saldo_de_lote",
+  // PRO-1 (0145): la conciliación de una tanda al reponer
+  "conciliacion_de_tanda",
   // Facturación de tickets (0029_facturacion)
   "documento_de_ticket",
   // Clientes y proveedores (0034_clientes) y compras (0037_compras); `presentacion_de_producto` es del catálogo y vive en 0037
@@ -566,6 +568,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "renglon_de_lote:SELECT",
           "renglon_de_orden:SELECT",
           "saldo_de_lote:SELECT",
+          "conciliacion_de_tanda:SELECT", // 0145
           // 0034 y 0037
           "asignacion_de_conciliacion:SELECT",
           "comprobante_de_la_ficha:SELECT",
@@ -2412,6 +2415,25 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["compuesto_id"].map((c) => `componente_de_composicion.${c}`),
           // 0117: una receta propia por sucursal escribe su sucursal y la versión de la central de la que nació
           ...["pasos", "sucursal_id", "origen_numero"].map((c) => `composicion.${c}`),
+          // 0145: la conciliación de una tanda se inserta entera (solo inserción: sin UPDATE por columna)
+          ...[
+            "articulo_id",
+            "cantidad_contada",
+            "composicion_id",
+            "deposito_id",
+            "diferencia",
+            "empresa_id",
+            "estado",
+            "id",
+            "movimiento_id",
+            "orden_id",
+            "producto_id",
+            "registrada_en",
+            "registrada_por",
+            "respuesta",
+            "saldo_teorico",
+            "unidad_id",
+          ].map((c) => `conciliacion_de_tanda.${c}`),
           ...["empresa_id", "ultimo"].map((c) => `contador_de_ordenes.${c}`),
           ...["articulo_id", "con_calidad", "empresa_id", "modo"].map(
             (c) => `control_de_lote.${c}`,

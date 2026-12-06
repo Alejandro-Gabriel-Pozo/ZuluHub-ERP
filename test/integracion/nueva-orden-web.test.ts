@@ -32,6 +32,22 @@ describe.skipIf(base === null)("nueva orden de producción en la web", () => {
     d = {
       consultas: () => c.consultas,
       casosDeUso: () => c.produccion,
+      // Los símbolos de las unidades son una ayuda de la pantalla (catálogo, sin relación con el stock): acá se dicen los de la lista sembrada.
+      consultasDeCatalogo: () => ({
+        listarUnidades: () =>
+          Promise.resolve({
+            ok: true as const,
+            valor: [
+              {
+                id: "KILOGRAMO",
+                dimension: "MASA",
+                simbolo: "kg",
+                factorABase: "1000",
+                esBase: false,
+              },
+            ],
+          }),
+      }),
       respuesta: { registrar: (detalle) => registrados.push(detalle) },
     };
   });

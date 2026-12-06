@@ -1,0 +1,10 @@
+{
+  "id": "DEC-PRO-101",
+  "fecha": "2026-12-05",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "Cada producto elaborado lleva UNA sola unidad y lo que queda se carga en ella: el pan en unidades y el escabeche en gramos (los kilos se convierten dentro de la misma dimensión).",
+  "que_cambia": "Contar en otra dimensión (unidades por gramos) se rechaza con un motivo corregible. Revertir: aceptar una equivalencia entre unidades, que hoy no existe.",
+  "donde": "Respuestas del dueño del 05/12/2026 vía el orquestador Padre y la sesión Diseño (conciliar al reponer); brief PR-PRO-1; decisiones-del-dueno-2026-12.md"
+}
