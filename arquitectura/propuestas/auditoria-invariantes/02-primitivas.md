@@ -1,6 +1,6 @@
 # ¿Qué define una primitiva y cómo se llega a reconocerla? (auditoría de solo lectura)
 
-Repo: `/home/user/ZuluHub-ERP`, commit `c6ec0ff`. Script de medición: `/tmp/claude-0/s/046417089433/scratchpad/medir.mjs` (salida cruda en `.../medicion.json`).
+Repo: este repositorio, commit `c6ec0ff`. La medición se hizo con un script de solo lectura que no quedó en el repositorio.
 
 ## Resumen (10 líneas)
 
