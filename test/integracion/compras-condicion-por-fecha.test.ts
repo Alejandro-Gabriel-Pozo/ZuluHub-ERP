@@ -645,7 +645,11 @@ describe.skipIf(base === null)("compras: crédito fiscal por fecha del comproban
             codigo(carga) === "MOTIVO_DE_CONDICION_REQUERIDO" || agotadaEnElResultado(carga),
             JSON.stringify(carga),
           ).toBe(true);
-          expect(diferenciaDeConteos(antes, await conteo(m))).toEqual({});
+          // Lo único que cambia es lo que escribió la confirmación concurrente (su versión y su domicilio): la carga rechazada no escribió nada. El conteo se toma con la confirmación ya terminada, así que esas dos filas siempre están.
+          expect(diferenciaDeConteos(antes, await conteo(m))).toEqual({
+            datos_fiscales: 1,
+            domicilio: 1,
+          });
         }
         if (!carga.ok) {
           // Con la versión nueva ya confirmada, la misma nota con su motivo y la MISMA clave entra: el rechazo no la consumió.
