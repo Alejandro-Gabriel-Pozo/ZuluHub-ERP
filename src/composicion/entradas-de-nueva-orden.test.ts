@@ -9,12 +9,26 @@ describe("la entrada de abrir una orden", () => {
   it("la forma completa pasa; sin «confirmar» no se confirma", () => {
     expect(entradaDeNuevaOrden(BASE)).toEqual({
       ok: true,
-      valor: { clave: CLAVE, productoId: PRODUCTO, cantidad: "2.5", confirmar: false },
+      valor: { clave: CLAVE, productoId: PRODUCTO, cantidad: "2.5", vence: null, confirmar: false },
     });
     expect(entradaDeNuevaOrden({ ...BASE, confirmar: "" })).toMatchObject({
       ok: true,
       valor: { confirmar: false },
     });
+  });
+
+  it("el vencimiento es una fecha AAAA-MM-DD o nada: en blanco es «no se cargó»; cualquier otra forma es dato inválido", () => {
+    expect(entradaDeNuevaOrden({ ...BASE, vence: "2027-03-01" })).toMatchObject({
+      ok: true,
+      valor: { vence: "2027-03-01" },
+    });
+    expect(entradaDeNuevaOrden({ ...BASE, vence: "" })).toMatchObject({
+      ok: true,
+      valor: { vence: null },
+    });
+    for (const vence of ["01/03/2027", "2027-3-1", "2027-03-01T00:00", "mañana", 20270301]) {
+      expect(entradaDeNuevaOrden({ ...BASE, vence }).ok, String(vence)).toBe(false);
+    }
   });
 
   it("«Producir igual» es solo confirmar = «1»", () => {
@@ -38,7 +52,7 @@ describe("la entrada de abrir una orden", () => {
     });
     expect(r).toEqual({
       ok: true,
-      valor: { clave: CLAVE, productoId: PRODUCTO, cantidad: "2.5", confirmar: false },
+      valor: { clave: CLAVE, productoId: PRODUCTO, cantidad: "2.5", vence: null, confirmar: false },
     });
   });
 

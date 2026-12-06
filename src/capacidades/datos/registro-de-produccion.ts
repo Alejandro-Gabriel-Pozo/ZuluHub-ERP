@@ -85,12 +85,12 @@ export const DATOS_DE_PRODUCCION = {
     ficha: "src/primitivas/tiempo/fecha-civil.ts",
     propositos: [
       {
-        para: "Fecha de vencimiento del lote que se obtiene al cerrar la orden (la exige un artículo con control de vencimiento; el servidor rechaza una fecha pasada).",
+        para: "Fecha de vencimiento del lote que se obtiene al abrir la orden, o al cerrar una abierta de antes (la exige un artículo con control de vencimiento; el servidor rechaza una fecha pasada).",
         fuente: FUENTE_DE_CIERRE,
       },
     ],
-    consumidores: [FORMULARIO_DE_CIERRE],
-    ponerPor: ["transformaciones.cerrar"],
+    consumidores: [FORMULARIO_DE_NUEVA_ORDEN, FORMULARIO_DE_CIERRE],
+    ponerPor: ["transformaciones.abrir", "transformaciones.cerrar"],
     requiere: REQUIERE_PRODUCCION,
   },
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;

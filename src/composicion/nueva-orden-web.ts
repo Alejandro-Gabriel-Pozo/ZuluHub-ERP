@@ -126,6 +126,7 @@ export function abrirLaOrden(
         unidadId: producto.unidadId,
         depositoId: oferta.valor.depositoId,
         depositoDestinoId: oferta.valor.depositoId,
+        vence: e.vence,
         ...(e.confirmar ? { confirmaciones: [CONTROL_DE_NEGATIVO] } : {}),
       });
     },
