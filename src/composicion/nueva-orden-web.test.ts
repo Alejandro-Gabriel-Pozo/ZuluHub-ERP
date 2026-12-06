@@ -56,6 +56,7 @@ function armar(
     articulos?: readonly unknown[];
     paginas?: readonly unknown[];
     abrir?: ReturnType<typeof vi.fn>;
+    existencias?: readonly unknown[];
   }> = {},
 ) {
   const registrados: string[] = [];
@@ -73,6 +74,9 @@ function armar(
       ),
     ),
   );
+  const existencias = vi.fn(() =>
+    Promise.resolve(ok({ existencias: extra.existencias ?? [], siguiente: null })),
+  );
   const abrirOrden =
     extra.abrir ??
     vi.fn(() =>
@@ -89,10 +93,10 @@ function armar(
     );
   const d = {
     casosDeUso: () => ({ abrirOrden }),
-    consultas: () => ({ listarRecetas, listarDepositos, articulosControlados }),
+    consultas: () => ({ listarRecetas, listarDepositos, articulosControlados, existencias }),
     respuesta: { registrar: (detalle: string) => registrados.push(detalle) },
   } as unknown as DependenciasDeNuevaOrdenWeb;
-  return { d, registrados, listarRecetas, listarDepositos, abrirOrden };
+  return { d, registrados, listarRecetas, listarDepositos, abrirOrden, existencias };
 }
 
 const pedido = (extra: Record<string, unknown> = {}) => ({
@@ -109,7 +113,10 @@ describe("lo que se ofrece al abrir una orden", () => {
     });
     expect(await cargarLaNuevaOrden(d, contexto, SUCURSAL)).toEqual({
       ok: true,
-      dato: { productos: [{ id: MASA, nombre: "Masa", unidadId: "KILOGRAMO" }], depositoId: VENTA },
+      dato: {
+        productos: [{ id: MASA, nombre: "Masa", unidadId: "KILOGRAMO", saldoTeorico: null }],
+        depositoId: VENTA,
+      },
     });
     expect(listarDepositos).toHaveBeenCalledWith(contexto, { sucursalId: SUCURSAL });
     expect(listarRecetas).toHaveBeenCalledWith(contexto, {
@@ -117,6 +124,37 @@ describe("lo que se ofrece al abrir una orden", () => {
       activo: true,
       despuesDe: undefined,
     });
+  });
+
+  it("con saldo mayor que cero en el depósito, el producto trae su saldo teórico; con cero, negativo o sin lectura, nada (no se pregunta)", async () => {
+    const existencia = (productoId: string, existencia: string) => ({ productoId, existencia });
+    const con = armar({
+      paginas: [{ recetas: [receta(MASA, "Masa"), receta(PAN, "Pan")], siguiente: null }],
+      articulos: [
+        { articuloId: "a-1", productoId: MASA, nombre: "Masa", unidadId: "KILOGRAMO" },
+        { articuloId: "a-2", productoId: PAN, nombre: "Pan", unidadId: "UNIDAD" },
+      ],
+      existencias: [existencia(MASA, "25.0000"), existencia(PAN, "-3.0000")],
+    });
+    const r = await cargarLaNuevaOrden(con.d, contexto, SUCURSAL);
+    expect(r.ok && r.dato.productos.map((p) => [p.id, p.saldoTeorico])).toEqual([
+      [MASA, "25.0000"],
+      [PAN, null],
+    ]);
+    expect(con.existencias).toHaveBeenCalledWith(contexto, {
+      depositoId: VENTA,
+      despuesDe: undefined,
+    });
+    const cero = armar({ existencias: [existencia(MASA, "0.0000")] });
+    const rc = await cargarLaNuevaOrden(cero.d, contexto, SUCURSAL);
+    expect(rc.ok && rc.dato.productos[0]?.saldoTeorico).toBeNull();
+  });
+
+  it("si no se pueden leer las existencias, se ofrece igual y sin saldo (el servidor concilia al abrir con lo que lee bajo la cerradura)", async () => {
+    const { d, existencias } = armar();
+    existencias.mockResolvedValueOnce(err("SIN_PERMISO") as never);
+    const r = await cargarLaNuevaOrden(d, contexto, SUCURSAL);
+    expect(r.ok && r.dato.productos[0]?.saldoTeorico).toBeNull();
   });
 
   it("no ofrece un artículo que no tiene receta (solo cuenta lo que la lista de recetas trae)", async () => {
@@ -242,6 +280,25 @@ describe("abrir la orden", () => {
     const sin = armar();
     await abrirLaOrden(sin.d, contexto, SUCURSAL, pedido({ vence: "" }));
     expect(sin.abrirOrden).toHaveBeenCalledWith(contexto, expect.objectContaining({ vence: null }));
+  });
+
+  it("la respuesta de la conciliación viaja con la unidad del producto (la que pone el servidor, no el navegador); sin respuesta no viaja nada", async () => {
+    const sin = armar();
+    await abrirLaOrden(sin.d, contexto, SUCURSAL, pedido());
+    expect(sin.abrirOrden.mock.calls[0]?.[1]).not.toHaveProperty("conciliacion");
+    const cantidad = armar();
+    await abrirLaOrden(
+      cantidad.d,
+      contexto,
+      SUCURSAL,
+      pedido({ cuantoQueda: "0", unidadId: "GRAMO" }),
+    );
+    expect(cantidad.abrirOrden.mock.calls[0]?.[1]).toMatchObject({
+      conciliacion: { tipo: "CONTADO", cantidad: "0", unidadId: "KILOGRAMO" },
+    });
+    const noSe = armar();
+    await abrirLaOrden(noSe.d, contexto, SUCURSAL, pedido({ noSe: "1" }));
+    expect(noSe.abrirOrden.mock.calls[0]?.[1]).toMatchObject({ conciliacion: { tipo: "NO_SE" } });
   });
 
   it("la confirmación («Producir igual») viaja solo si se pidió, y es la del control de existencia negativa", async () => {

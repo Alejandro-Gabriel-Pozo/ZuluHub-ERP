@@ -51,6 +51,62 @@ describe("orden FEFO", () => {
   });
 });
 
+describe("orden FEFO en el sentido inverso (el más lejano primero)", () => {
+  it("los con fecha al revés, los que no vencen siempre al final y el sin asignar último", () => {
+    const orden = ordenarFefo(
+      [
+        sinAsignar(),
+        lote("sin-fecha", { vence: null }),
+        lote("a", { vence: "2026-12-10" }),
+        lote("b", { vence: "2026-12-20" }),
+        lote("c", { vence: "2026-12-20", primerIngreso: "2026-11-09" }),
+      ],
+      "LEJANO_PRIMERO",
+    );
+    expect(orden.map((l) => l.loteId)).toEqual(["c", "b", "a", "sin-fecha", "sa"]);
+  });
+  it("sin sentido explícito es el FEFO de siempre", () => {
+    const lotes = [lote("b", { vence: "2026-12-20" }), lote("a", { vence: "2026-12-10" })];
+    expect(ordenarFefo(lotes).map((l) => l.loteId)).toEqual(["a", "b"]);
+    expect(ordenarFefo(lotes, "PROXIMO_PRIMERO").map((l) => l.loteId)).toEqual(["a", "b"]);
+  });
+  it("la diferencia sale del más lejano y el remanente conserva el vencimiento más cercano (A vence 10/12 con 10, B 20/12 con 15, salen 17)", () => {
+    const r = elegirLotesParaSalida(
+      [
+        lote("A", { vence: "2026-12-10", existencia: 10n }),
+        lote("B", { vence: "2026-12-20", existencia: 15n }),
+        sinAsignar(),
+      ],
+      17n,
+      "DESCARTE",
+      HOY,
+      null,
+      "LEJANO_PRIMERO",
+    );
+    expect(r).toEqual([
+      { loteId: "B", unidades: 15n },
+      { loteId: "A", unidades: 2n },
+    ]);
+  });
+  it("un lote sin vencimiento no es «el más lejano»: sale después de los que tienen fecha", () => {
+    const r = elegirLotesParaSalida(
+      [
+        lote("nunca", { vence: null, existencia: 5n }),
+        lote("A", { vence: "2026-12-10", existencia: 5n }),
+      ],
+      6n,
+      "DESCARTE",
+      HOY,
+      null,
+      "LEJANO_PRIMERO",
+    );
+    expect(r).toEqual([
+      { loteId: "A", unidades: 5n },
+      { loteId: "nunca", unidades: 1n },
+    ]);
+  });
+});
+
 describe("elegir lotes para una salida", () => {
   it("toma del que vence antes y sigue con el siguiente", () => {
     const r = elegirLotesParaSalida(

@@ -15,6 +15,9 @@ export const CLAVES_DE_ERRORES_DE_PRODUCCION = {
   PRODUCCION_VENCIMIENTO_PASADO: "lotes.error.vencimiento_pasado",
   // Encender el stock propio de un plato con cuentas abiertas que lo tienen: la ficha pide confirmar que esas cuentas descontarán el plato y no sus ingredientes (DEC-PRO-004).
   PRODUCCION_CUENTAS_ABIERTAS: "produccion.elaborado.aviso_cuentas_abiertas",
+  // Conciliar al reponer (PRO-1): la respuesta no es una cantidad (el 0 incluido) ni «No sé», o viene en la unidad de otra dimensión. Textos aceptados 7 y 8 del brief (orquestador, fila 173, 05/12/2026).
+  PRODUCCION_CONCILIACION_INVALIDA: "produccion.error.conciliacion_invalida",
+  PRODUCCION_UNIDAD_DE_LA_CONCILIACION: "produccion.error.unidad_de_la_conciliacion",
 } as const satisfies Record<string, ClaveDeTexto>;
 
 export type CodigoDeProduccion = keyof typeof CLAVES_DE_ERRORES_DE_PRODUCCION;

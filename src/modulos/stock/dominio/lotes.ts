@@ -22,15 +22,30 @@ export type AsignacionDeLote = Readonly<{ loteId: string; unidades: bigint }>;
 
 export type ModoDeSalida = "ENTREGA" | "DESCARTE";
 
-/** El orden FEFO: vencimiento (los que no vencen, al final), primer ingreso, id. El «sin asignar» siempre va último. */
-export function ordenarFefo<T extends LoteCandidato>(lotes: readonly T[]): T[] {
-  return [...lotes].sort(
-    (a, b) =>
+/**
+ * El sentido del listado: `PROXIMO_PRIMERO` es el FEFO de siempre; `LEJANO_PRIMERO` es el mismo listado al revés entre los lotes CON fecha (la diferencia de una conciliación sale del
+ * vencimiento más lejano y deja el remanente con el más cercano). En los DOS sentidos los que no vencen van al final y el «sin asignar» último: un lote sin vencimiento no es «el más lejano».
+ */
+export type SentidoDeLosLotes = "PROXIMO_PRIMERO" | "LEJANO_PRIMERO";
+
+/** El orden FEFO: vencimiento (los que no vencen, al final), primer ingreso, id. El «sin asignar» siempre va último. Con `LEJANO_PRIMERO` los lotes con fecha van al revés (fecha, ingreso e id). */
+export function ordenarFefo<T extends LoteCandidato>(
+  lotes: readonly T[],
+  sentido: SentidoDeLosLotes = "PROXIMO_PRIMERO",
+): T[] {
+  const signo = sentido === "LEJANO_PRIMERO" ? -1 : 1;
+  return [...lotes].sort((a, b) => {
+    const aparte =
       Number(a.esSinAsignar) - Number(b.esSinAsignar) ||
-      compararVencimiento(a.vence, b.vence) ||
-      compararTexto(a.primerIngreso, b.primerIngreso) ||
-      compararTexto(a.loteId, b.loteId),
-  );
+      Number(a.vence === null) - Number(b.vence === null);
+    if (aparte !== 0) return aparte;
+    return (
+      signo *
+      (compararVencimiento(a.vence, b.vence) ||
+        compararTexto(a.primerIngreso, b.primerIngreso) ||
+        compararTexto(a.loteId, b.loteId))
+    );
+  });
 }
 
 const compararVencimiento = (a: string | null, b: string | null): number =>
@@ -47,9 +62,10 @@ export function elegirLotesParaSalida(
   modo: ModoDeSalida,
   fechaDeNegocio: string,
   nombrado: string | null = null,
+  sentido: SentidoDeLosLotes = "PROXIMO_PRIMERO",
 ): readonly AsignacionDeLote[] {
   if (unidades <= 0n) throw new RangeError("lotes: la cantidad a repartir es mayor que cero");
-  const orden = ordenarFefo(candidatos);
+  const orden = ordenarFefo(candidatos, sentido);
   const sinAsignar = orden.find((l) => l.esSinAsignar);
   const reales = orden.filter(
     (l) => !l.esSinAsignar && (modo === "DESCARTE" || esDisponible(l, fechaDeNegocio)),
@@ -74,6 +90,21 @@ export function elegirLotesParaSalida(
     asignaciones.push({ loteId: sinAsignar.loteId, unidades: resto });
   }
   return asignaciones;
+}
+
+/**
+ * El lote que recibe un EXCEDENTE de conciliación (DEC-PRO-103): el lote real con vencimiento MÁS PRÓXIMO entre los que tienen existencia, están disponibles (liberados y no vencidos) y tienen fecha. `null` si no hay
+ * ninguno: nunca se crea un lote ni una fecha, el excedente queda como inconsistencia registrada.
+ */
+export function elegirLoteDelExcedente(
+  candidatos: readonly LoteCandidato[],
+  fechaDeNegocio: string,
+): string | null {
+  const elegido = ordenarFefo(candidatos).find(
+    (l) =>
+      !l.esSinAsignar && l.vence !== null && l.existencia > 0n && esDisponible(l, fechaDeNegocio),
+  );
+  return elegido === undefined ? null : elegido.loteId;
 }
 
 /** La suma de lo asignado: siempre es la cantidad pedida (invariante que la base repite con `Σ saldo_de_lote = saldo_de_stock`). */

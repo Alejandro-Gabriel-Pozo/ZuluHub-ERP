@@ -44,8 +44,17 @@ export function FormularioDeNuevaOrden({
   const [cantidad, setCantidad] = useState("");
   const [vence, setVence] = useState("");
   const [avisado, setAvisado] = useState(false);
+  const [cuantoQueda, setCuantoQueda] = useState("");
+  const [noSe, setNoSe] = useState(false);
+  const conciliacion = productos.find((p) => p.valor === producto)?.conciliacion ?? null;
   const conAviso: AccionDeFormulario = async (previo, datos) => {
     if (avisado) datos.set("confirmar", "1");
+    // Solo se manda la respuesta si el producto tiene saldo que conciliar: una cantidad (el 0 incluido) o «No sé», nunca las dos.
+    datos.delete("cuantoQueda");
+    if (conciliacion !== null) {
+      if (noSe) datos.set("noSe", "1");
+      else datos.set("cuantoQueda", cuantoQueda);
+    }
     // Cuando la acción sale bien, Next redirige y el pedido no devuelve valor: por eso `| undefined`.
     const resultado: Awaited<ReturnType<AccionDeFormulario>> | undefined = await accion(
       previo,
@@ -54,7 +63,9 @@ export function FormularioDeNuevaOrden({
     setAvisado(resultado?.error?.codigo === CODIGO_DE_AVISO);
     return resultado;
   };
-  const completo = producto !== "" && cantidad.trim() !== "";
+  // Con saldo que conciliar se pregunta siempre: una cantidad (el 0 incluido) o «No sé»; la orden se abre igual con «No sé».
+  const respondido = conciliacion === null || noSe || cuantoQueda.trim() !== "";
+  const completo = producto !== "" && cantidad.trim() !== "" && respondido;
   return (
     <FormularioDeAccion accion={conAviso}>
       <Selector
@@ -65,9 +76,38 @@ export function FormularioDeNuevaOrden({
         alCambiar={(valor) => {
           setAvisado(false);
           setProducto(valor);
+          setCuantoQueda("");
+          setNoSe(false);
         }}
         opciones={productos}
       />
+      {conciliacion === null ? null : (
+        <>
+          <CampoNumero
+            dato="cantidad-que-queda-de-la-tanda"
+            etiqueta={conciliacion.pregunta}
+            valor={cuantoQueda}
+            alCambiar={(valor) => {
+              setAvisado(false);
+              setCuantoQueda(valor);
+            }}
+            regla={REGLA_DE_CANTIDAD}
+            ayuda={conciliacion.saldoTeorico}
+            deshabilitado={noSe}
+          />
+          <Boton
+            variante="secundaria"
+            presionado={noSe}
+            alTocar={() => {
+              setAvisado(false);
+              setCuantoQueda("");
+              setNoSe(!noSe);
+            }}
+          >
+            {textos.noSe}
+          </Boton>
+        </>
+      )}
       <CampoNumero
         dato="cantidad-a-producir"
         etiqueta={textos.cantidad}
