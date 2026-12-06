@@ -328,8 +328,16 @@ describe.skipIf(base === null)("recorrido: la caja lista sin ayuda", () => {
     const repetir = async (pedido: (typeof guardados)[number]): Promise<string> => {
       await ir("/cuenta");
       const cuerpo = pedido.cuerpo.toString("base64");
-      return pagina.evaluate<string>(
-        `(async () => { const r = await fetch(${JSON.stringify(pedido.url)}, { method: "POST", credentials: "same-origin", headers: ${JSON.stringify(pedido.headers)}, body: Uint8Array.from(atob(${JSON.stringify(cuerpo)}), (c) => c.charCodeAt(0)) }); return await r.text(); })()`,
+      // Una función real con los datos como argumento: nada se arma pegando valores en un texto de código. Corre dentro del navegador (`fetch` y `atob` son suyos).
+      return pagina.evaluate(
+        (p) =>
+          fetch(p.url, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: p.headers,
+            body: Uint8Array.from(atob(p.cuerpo), (c) => c.charCodeAt(0)),
+          }).then((r) => r.text()),
+        { url: pedido.url, headers: pedido.headers, cuerpo },
       );
     };
     for (const rol of ["OPERADOR", "ADMINISTRADOR"] as const) {
