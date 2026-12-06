@@ -200,7 +200,7 @@ describe.skipIf(base === null)("compras: reintegro del proveedor en efectivo", (
         medios: [{ medio: "TRANSFERENCIA", importe: "100.00" }],
         creditos: [delPago(pagoId, "100.00")],
         motivo: "El proveedor devolvió el anticipo",
-      } as never),
+      }),
     );
     expect(await movimientos(caja.sesionId)).toBe(1);
     expect(
@@ -213,7 +213,7 @@ describe.skipIf(base === null)("compras: reintegro del proveedor en efectivo", (
           ingresoDeCaja: { cajaId: caja.cajaId, motivo: MOTIVO_DE_CAJA },
           creditos: [delPago(pagoId, "100.00")],
           motivo: "El proveedor devolvió el anticipo",
-        } as never),
+        }),
       ),
     ).toBe("SALIDA_DE_CAJA_SOLO_EN_EFECTIVO");
     expect(await movimientos(caja.sesionId)).toBe(1);
@@ -250,7 +250,7 @@ describe.skipIf(base === null)("compras: reintegro del proveedor en efectivo", (
         medios: [{ medio: "TRANSFERENCIA", importe: "100.00" }],
         creditos: credito,
         motivo: "El proveedor devolvió el anticipo",
-      } as never),
+      }),
     );
     expect(await abierto(pagoId)).toBe("900.00");
   });
@@ -467,7 +467,7 @@ describe.skipIf(base === null)("compras: reintegro del proveedor en efectivo", (
         importe: { moneda: "ARS", monto: "10300.00" },
         motivo: "Se gastó",
         tercero: { nombre: "Pérez" },
-      } as never),
+      }),
     );
     expect(await esperado(caja.sesionId)).toBe("0.00");
     expect(await anular(m, r.reintegroId)).toEqual({
@@ -488,7 +488,7 @@ describe.skipIf(base === null)("compras: reintegro del proveedor en efectivo", (
         medios: [{ medio: "TRANSFERENCIA", importe: "100.00" }],
         creditos: [delPago(pagoId, "100.00")],
         motivo: "El proveedor devolvió el anticipo",
-      } as never),
+      }),
     );
     valorDe(await anular(m, r.reintegroId));
     expect(await abierto(pagoId)).toBe("1000.00");
@@ -517,7 +517,7 @@ describe.skipIf(base === null)("compras: reintegro del proveedor en efectivo", (
           importe: { moneda: "ARS", monto: "10500.00" },
           motivo: "Se gastó",
           tercero: { nombre: "Pérez" },
-        } as never),
+        }),
       ]);
       expect([anulacion.ok, egreso.ok].filter(Boolean), `ronda ${ronda}`).toHaveLength(1);
       expect(Number(await esperado(caja.sesionId)), `ronda ${ronda}`).toBeGreaterThanOrEqual(0);
