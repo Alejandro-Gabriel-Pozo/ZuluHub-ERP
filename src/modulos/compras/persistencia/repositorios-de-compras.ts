@@ -83,6 +83,14 @@ import {
   crearRepositorioDeMarcasDeSalida,
   type RepositorioDeMarcasDeSalida,
 } from "./repositorio-de-marcas-de-salida";
+import {
+  crearLecturaDeDiferenciasDelProveedor,
+  type LecturaDeDiferenciasDelProveedor,
+} from "./lectura-de-diferencias-del-proveedor";
+import {
+  crearLecturaDeOrdenesPorEstado,
+  type LecturaDeOrdenesPorEstado,
+} from "./lectura-de-ordenes-por-estado";
 import { crearRepositorioDeOrdenes, type RepositorioDeOrdenes } from "./repositorio-de-ordenes";
 import {
   crearRepositorioDeDiferencias,
@@ -119,6 +127,10 @@ export type RepositoriosDeCompras = Readonly<{
   correccionesDeCompra: RepositorioDeCorrecciones;
   correccionesDeLoRecibido: RepositorioDeCorreccionesDeLoRecibido;
   ordenesDeCompra: RepositorioDeOrdenes;
+  /** DEC-CLI-001: si el proveedor tiene órdenes pedidas o en borrador (impiden anonimizarlo). */
+  ordenesPorEstado: LecturaDeOrdenesPorEstado;
+  /** DEC-CLI-001: si el proveedor tiene diferencias de la conciliación sin cerrar (impiden anonimizarlo). */
+  diferenciasDelProveedor: LecturaDeDiferenciasDelProveedor;
   diferenciasDeCompra: RepositorioDeDiferencias;
   vinculosDeDiferencia: RepositorioDeVinculos;
   toleranciasDeCompra: RepositorioDeTolerancias;
@@ -155,6 +167,8 @@ export function crearRepositoriosDeCompras(db: {
     correccionesDeCompra: crearRepositorioDeCorrecciones(conexion),
     correccionesDeLoRecibido: crearRepositorioDeCorreccionesDeLoRecibido(conexion),
     ordenesDeCompra: crearRepositorioDeOrdenes(conexion),
+    ordenesPorEstado: crearLecturaDeOrdenesPorEstado(conexion),
+    diferenciasDelProveedor: crearLecturaDeDiferenciasDelProveedor(conexion),
     diferenciasDeCompra: crearRepositorioDeDiferencias(conexion),
     vinculosDeDiferencia: crearRepositorioDeVinculos(conexion),
     toleranciasDeCompra: crearRepositorioDeTolerancias(conexion),

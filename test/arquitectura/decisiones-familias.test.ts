@@ -173,6 +173,7 @@ describe("familias.json", () => {
         "CAT",
         "CCL",
         "CI",
+        "CLI",
         "COM",
         "DOM",
         "FIS",

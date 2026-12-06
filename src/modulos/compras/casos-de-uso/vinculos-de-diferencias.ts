@@ -155,6 +155,8 @@ export function armarVincularDocumentoDeDiferencia(dependencias: DependenciasDeC
           const tope = topeDeLaDiferencia(diferencia.importeDeDiferencia);
           if (tope === null)
             throw new Error("el importe de la diferencia guardada no es un decimal");
+          // Una diferencia sin importe no tiene con qué cubrirse (no debería esperar un documento: la base lo impide): nunca se vincula nada.
+          if (tope === 0n) return err("DIFERENCIA_SIN_IMPORTE");
           const cubiertoAntes =
             (await tx.vinculosDeDiferencia.cubiertoPorDiferencia(empresaId, [diferencia.id])).get(
               diferencia.id,
