@@ -78,6 +78,15 @@ export interface RepositorioDeSesiones {
   vigenteParaEgresar(empresa: EmpresaId, cajaId: string): Promise<SesionGuardada | null>;
   /** Una sesión por su id, con la misma cerradura `FOR UPDATE` (el egreso manual llega con el id de la sesión). `null` si no existe o es de otra empresa. */
   obtenerParaEgresar(empresa: EmpresaId, id: string): Promise<SesionGuardada | null>;
+  /**
+   * Si alguna de esas sesiones, o la sesión de alguno de esos movimientos (cobros), todavía no se cerró (ABIERTA o EN_CIERRE): sí o no, sin importes. La usa la composición para decidir
+   * si se puede anonimizar a un cliente con plata en una caja abierta (DEC-CLI-001). Los ids que no son UUID se ignoran; sin ids válidos, `false`.
+   */
+  hayNoCerradaEntre(
+    empresa: EmpresaId,
+    sesiones: readonly string[],
+    movimientos: readonly string[],
+  ): Promise<boolean>;
   /** Alta de una sesión `ABIERTA` con su sello. Devuelve el id que genera la base. */
   abrir(nueva: SesionNueva): Promise<string>;
   /** `ABIERTA → EN_CIERRE`; `false` si no cambió ninguna fila (no estaba abierta). */
@@ -181,6 +190,34 @@ export function crearRepositorioDeSesiones(db: Kysely<CajaDb>): RepositorioDeSes
       ]);
 
   return {
+    async hayNoCerradaEntre(empresa, sesiones, movimientos) {
+      const idsDeSesiones = sesiones.filter(esUuid);
+      const idsDeMovimientos = movimientos.filter(esUuid);
+      if (idsDeSesiones.length > 0) {
+        const directa = await db
+          .selectFrom("sesion_caja")
+          .select("id")
+          .where("empresa_id", "=", empresa)
+          .where("id", "in", idsDeSesiones)
+          .where("estado", "<>", "CERRADA")
+          .limit(1)
+          .executeTakeFirst();
+        if (directa !== undefined) return true;
+      }
+      if (idsDeMovimientos.length === 0) return false;
+      const porCobro = await db
+        .selectFrom("movimiento_caja as m")
+        .innerJoin("sesion_caja as s", (j) =>
+          j.onRef("s.id", "=", "m.sesion_id").onRef("s.empresa_id", "=", "m.empresa_id"),
+        )
+        .select("s.id")
+        .where("m.empresa_id", "=", empresa)
+        .where("m.id", "in", idsDeMovimientos)
+        .where("s.estado", "<>", "CERRADA")
+        .limit(1)
+        .executeTakeFirst();
+      return porCobro !== undefined;
+    },
     async obtener(empresa, id) {
       // Un texto que no es un UUID no puede ser el id de ninguna sesión: la base lo rechazaría con un error de formato.
       if (!esUuid(id)) return null;
