@@ -3,8 +3,12 @@ import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import type { BaseDeComparacion } from "../dominio/cobertura-de-diferencias";
 import { comprobanteConSucursalEnElAlcance } from "./alcance-de-comprobantes";
 import type { ComprasDb } from "./esquema";
-import type { ReferenciaDeDocumento } from "./repositorio-de-vinculos";
 import { esUuid } from "./filas";
+
+/** El documento que cubre una diferencia: un comprobante de proveedor (nota de crédito, nota de débito o factura complementaria) o UNA LÍNEA de una devolución confirmada. */
+export type ReferenciaDeDocumento =
+  | Readonly<{ tipo: "COMPROBANTE"; comprobanteId: string }>
+  | Readonly<{ tipo: "DEVOLUCION"; devolucionId: string; linea: number }>;
 
 /** Las diezmilésimas exactas de una cantidad `numeric(18,4)` leída como texto («12.3400» → 123400). */
 export const diezmilesimas = (texto: string): bigint => BigInt(texto.replace(".", ""));

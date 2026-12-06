@@ -1,14 +1,15 @@
 import { sql, type Kysely } from "kysely";
 import type { EmpresaId, PersonaId } from "../../../primitivas/identificadores/marca";
 import type { BaseDeComparacion } from "../dominio/cobertura-de-diferencias";
-import { crearBuscadorDeCandidatos, diezmilesimas } from "./candidatos-de-vinculo";
+import {
+  crearBuscadorDeCandidatos,
+  diezmilesimas,
+  type ReferenciaDeDocumento,
+} from "./candidatos-de-vinculo";
+
+export type { ReferenciaDeDocumento };
 import type { ComprasDb } from "./esquema";
 import { esUuid } from "./filas";
-
-/** El documento que cubre una diferencia: un comprobante de proveedor (nota de crédito, nota de débito o factura complementaria) o UNA LÍNEA de una devolución confirmada. */
-export type ReferenciaDeDocumento =
-  | Readonly<{ tipo: "COMPROBANTE"; comprobanteId: string }>
-  | Readonly<{ tipo: "DEVOLUCION"; devolucionId: string; linea: number }>;
 
 /** El documento que se anuló: el comprobante, o la devolución entera (cada una de sus líneas puede haber cubierto una diferencia). */
 export type DocumentoAnulado =
