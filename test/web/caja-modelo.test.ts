@@ -16,7 +16,7 @@ import {
   lineaDeMovimiento,
   puedeAbrir,
   resumenDeLaUltimaSesion,
-  rotuloDeLaClase,
+  rotuloDelMovimiento,
   rotuloDeLaCuenta,
   rotuloDelMedio,
   sumaDeImportes,
@@ -80,6 +80,7 @@ const qr = (esperado: string) => ({
 const movimiento = (cambios: Partial<MovimientoDeLaCaja> = {}): MovimientoDeLaCaja => ({
   id: "mv1",
   clase: "EGRESO_MANUAL",
+  nombre: "EGRESO_MANUAL",
   medioTipo: "EFECTIVO",
   medioNombre: null,
   cuentaNombre: null,
@@ -90,13 +91,18 @@ const movimiento = (cambios: Partial<MovimientoDeLaCaja> = {}): MovimientoDeLaCa
 });
 
 describe("rótulos y formato", () => {
-  it("la clase de cada movimiento sale del catálogo; una desconocida se dice con su valor", () => {
-    expect(rotuloDeLaClase("FONDO_INICIAL")).toBe("Fondo inicial");
-    expect(rotuloDeLaClase("COBRO")).toBe("Cobro");
-    expect(rotuloDeLaClase("INGRESO_MANUAL")).toBe("INGRESO_MANUAL");
-    expect(rotuloDeLaClase("ANULACION")).toBe("Anulación");
-    expect(rotuloDeLaClase("OTRA")).toBe("OTRA");
-    expect(rotuloDeLaClase("toString")).toBe("toString");
+  it("el nombre de cada movimiento sale del catálogo; uno desconocido no se muestra crudo (sale vacío)", () => {
+    expect(rotuloDelMovimiento("FONDO_INICIAL")).toBe("Fondo inicial");
+    expect(rotuloDelMovimiento("COBRO")).toBe("Cobro");
+    expect(rotuloDelMovimiento("ANULACION")).toBe("Anulación");
+    expect(rotuloDelMovimiento("INGRESO_MANUAL")).toBe("Ingreso manual");
+    expect(rotuloDelMovimiento("AJUSTE")).toBe("Ajuste");
+    expect(rotuloDelMovimiento("EGRESO_MANUAL")).toBe("Egreso manual");
+    expect(rotuloDelMovimiento("PAGO_A_PROVEEDOR")).toBe("Pago a proveedor");
+    expect(rotuloDelMovimiento("SALIDA_DE_DINERO")).toBe("Salida de dinero");
+    expect(rotuloDelMovimiento("DEVOLUCION")).toBe("Devolución");
+    expect(rotuloDelMovimiento("OTRA")).toBe("");
+    expect(rotuloDelMovimiento("toString")).toBe("");
   });
 
   it("el medio se lee por su nombre propio o, sin él, por el de su tipo; la cuenta solo la llevan los que no son efectivo", () => {
@@ -177,7 +183,9 @@ describe("botones apagados por permisos y por estado", () => {
 
 describe("líneas de movimientos (solo lectura)", () => {
   it("una línea trae su clase, el medio, el motivo y el importe; sin botón de anular", () => {
-    expect(lineaDeMovimiento(movimiento({ clase: "COBRO", motivo: "Mesa 4" }))).toEqual({
+    expect(
+      lineaDeMovimiento(movimiento({ clase: "COBRO", nombre: "COBRO", motivo: "Mesa 4" })),
+    ).toEqual({
       id: "mv1",
       clase: "Cobro",
       anulado: false,
@@ -187,10 +195,24 @@ describe("líneas de movimientos (solo lectura)", () => {
     });
   });
 
+  it("un egreso se muestra por su nombre (pago a proveedor, salida de dinero, devolución, egreso manual), nunca por la clase interna", () => {
+    const nombres = (
+      ["PAGO_A_PROVEEDOR", "SALIDA_DE_DINERO", "DEVOLUCION", "EGRESO_MANUAL"] as const
+    ).map((nombre) => lineaDeMovimiento(movimiento({ clase: "EGRESO_MANUAL", nombre })).clase);
+    expect(nombres).toEqual([
+      "Pago a proveedor",
+      "Salida de dinero",
+      "Devolución",
+      "Egreso manual",
+    ]);
+    for (const n of nombres) expect(n).not.toMatch(/[A-Z]_[A-Z]/);
+  });
+
   it("marca el anulado, lleva la cuenta de un medio que no es efectivo y el motivo si hay", () => {
     const l = lineaDeMovimiento(
       movimiento({
         clase: "COBRO",
+        nombre: "COBRO",
         medioTipo: "TARJETA_DEBITO",
         cuentaNombre: "Posnet 1",
         importe: ARS("52300.00"),

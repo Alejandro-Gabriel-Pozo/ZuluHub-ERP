@@ -21,7 +21,7 @@ import {
 
 const RAIZ = join(import.meta.dirname, "../..");
 /** La cuenta más alta de pendientes que se aceptó jamás (estado inicial del 30/11/2026). Subirla exige cambiar esta línea a propósito, a la vista del PR. */
-const TOPE_MAXIMO = 23;
+const TOPE_MAXIMO = 22;
 const HOY = "2026-11-30";
 
 const hoyEnArgentina = (): string =>
