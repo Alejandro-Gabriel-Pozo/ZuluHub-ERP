@@ -7,9 +7,12 @@ import { esUuid } from "./identificadores";
 import { CLASE_DEL_CREDITO_A_FAVOR, ORIGEN_DEL_PAGO_A_CUENTA } from "./pago-a-cuenta";
 import {
   leerPagoConMedios,
+  leerSalidaDeCaja,
   type ErrorDeLosMedios,
   type ErrorDePago,
+  type ErrorDeSalidaDeCaja,
   type LineaDePago,
+  type SalidaDeCaja,
 } from "./pago";
 import { motivoDeAnulacionDesdeTexto } from "./registrar-compra";
 
@@ -22,7 +25,8 @@ import { motivoDeAnulacionDesdeTexto } from "./registrar-compra";
  * crédito (`NOTA_DE_CREDITO_DE_COMPRA`). NO lo son: lo que viene de una retención (`RETENCION_PRACTICADA`: no es plata que devuelva el proveedor; decidido por el dueño el 04/12/2026), un ajuste manual del saldo
  * (`AJUSTE_DE_SALDO`: no es plata puesta por la empresa; SUPUESTO de Diseño (DEC-COM-112), se cambia acá y en ningún otro lado) ni lo que no tiene saldo abierto (eso lo dice el libro).
  *
- * El efectivo NO entra (CP-4a): un reintegro en efectivo debería entrar a una caja abierta y Caja todavía no tiene el ingreso de dinero (E1). Se rechaza con `MEDIO_INVALIDO`.
+ * El efectivo entra a una caja abierta (CP-4b): con una línea en efectivo el pedido trae la caja y el motivo del movimiento (la misma lectura que la salida de caja de un pago: `leerSalidaDeCaja`, una sola regla); sin efectivo no
+ * puede traerlos. La plata que entra a la caja es SOLO la de la línea en efectivo (`importeEnEfectivo`), no el total.
  */
 export const ORIGEN_DEL_REINTEGRO = "compras.reintegro";
 export const CLASE_DEL_REINTEGRO = "REINTEGRO_DE_PROVEEDOR";
@@ -95,13 +99,15 @@ export type CreditoPedido = Readonly<{
 }>;
 
 export type ErrorDeReintegro =
-  ErrorDePago | ErrorDeLosMedios | "MOTIVO_REQUERIDO" | "REINTEGRO_INVALIDO";
+  ErrorDePago | ErrorDeLosMedios | ErrorDeSalidaDeCaja | "MOTIVO_REQUERIDO" | "REINTEGRO_INVALIDO";
 
 export type ReintegroPedido = Readonly<{
   /** `YYYY-MM-DD`, no futura. */
   fechaDeCobro: string;
-  /** Los medios (nunca efectivo), ordenados como la lista de medios: la huella no depende del orden en que llegaron. */
+  /** Los medios, ordenados como la lista de medios: la huella no depende del orden en que llegaron. */
   medios: readonly LineaDePago[];
+  /** La caja abierta a la que entra la línea en efectivo y el motivo del movimiento de caja; `null` si no hay efectivo (y solo entonces). */
+  ingresoDeCaja: SalidaDeCaja | null;
   /** Lo reintegrado en centavos: la suma de los medios y la de los créditos. */
   total: bigint;
   /** Los créditos que se reintegran, ordenados por tipo, id y orden. */
@@ -151,12 +157,15 @@ export function leerReintegro(
   if (p["medios"] === undefined || p["medio"] !== undefined) return err("MEDIO_INVALIDO");
   const pago = leerPagoConMedios({ fechaDePago: p["fecha"], medios: p["medios"] }, ahora);
   if (!pago.ok) return pago;
-  // El efectivo espera a Caja (CP-4b): un reintegro en efectivo no se registra.
-  if (pago.valor.medios.some((m) => m.medio === "EFECTIVO")) return err("MEDIO_INVALIDO");
   // Los medios que llegan ya traen su importe (`leerPagoConMedios` lo exige): su suma es lo reintegrado.
   const lineas = pago.valor.medios.map((m) => ({ medio: m.medio, importe: m.importe ?? "" }));
   const suma = lineas.reduce((acumulado, l) => acumulado + (leerImporte(l.importe) ?? 0n), 0n);
   if (suma > TOPE_DEL_IMPORTE_DEL_LIBRO) return err("MEDIO_INVALIDO");
+  const hayEfectivo = lineas.some((l) => l.medio === "EFECTIVO");
+  const ingresoDeCaja = leerSalidaDeCaja(p["ingresoDeCaja"], hayEfectivo ? "EFECTIVO" : "OTRO");
+  if (!ingresoDeCaja.ok) return ingresoDeCaja;
+  // Con efectivo la caja es obligatoria: sin ella la plata no tendría adónde entrar.
+  if (hayEfectivo && ingresoDeCaja.valor === null) return err("SALIDA_DE_CAJA_INVALIDA");
   const crudos = p["creditos"];
   // Sin créditos, o con más que el máximo, no hay pedido (cero créditos tampoco suma lo reintegrado: lo rechaza la suma de abajo).
   if (!Array.isArray(crudos) || crudos.length > MAXIMO_DE_CREDITOS_POR_REINTEGRO) {
@@ -178,6 +187,7 @@ export function leerReintegro(
   return ok({
     fechaDeCobro: pago.valor.fechaDePago,
     medios: lineas,
+    ingresoDeCaja: ingresoDeCaja.valor,
     total: suma,
     creditos,
     motivo: motivo.valor,
@@ -191,13 +201,29 @@ export function leerReintegro(
 export function huellaDelReintegro(proveedorId: string, pedido: ReintegroPedido): string {
   return huellaDeComando(
     "registrar_reintegro_de_proveedor",
-    [proveedorId, pedido.fechaDeCobro, textoDeImporte(pedido.total), pedido.motivo],
+    [
+      proveedorId,
+      pedido.fechaDeCobro,
+      textoDeImporte(pedido.total),
+      pedido.motivo,
+      // La caja entra a la huella solo con efectivo: un reintegro sin efectivo conserva la huella que ya tiene guardada.
+      ...(pedido.ingresoDeCaja === null
+        ? []
+        : [pedido.ingresoDeCaja.cajaId, pedido.ingresoDeCaja.motivo]),
+    ],
     [
       ...pedido.medios.map((m) => ["medio", m.medio, m.importe]),
       ...pedido.creditos.map((c) => ["credito", c.tipo, c.id, c.orden, textoDeImporte(c.importe)]),
     ],
   );
 }
+
+/** Lo que entra a la caja: SOLO la línea en efectivo, en centavos (`0n` sin efectivo). */
+export const importeEnEfectivo = (pedido: Pick<ReintegroPedido, "medios">): bigint =>
+  pedido.medios.reduce(
+    (a, m) => (m.medio === "EFECTIVO" ? a + (leerImporte(m.importe) ?? 0n) : a),
+    0n,
+  );
 
 /** La huella del pedido de anular un reintegro: cuál y con qué motivo. */
 export function huellaDeAnularReintegro(reintegroId: string, motivo: string): string {
