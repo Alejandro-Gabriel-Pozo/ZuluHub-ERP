@@ -1,4 +1,6 @@
 -- 0146_compras_diferencias_esperando_documento: la diferencia de la conciliación que espera un documento (PR-COM-DIF, DIF-1; M-18; DEC-COM-172; respuestas del dueño del 05 y 06/12/2026).
+-- Corregida el 06/12/2026 (dueño, DEC-COM-064; la 0146 todavía no está aplicada en ninguna base): lo cubierto por un vínculo es SIEMPRE mayor que cero, el sentido (a favor / en contra) lo da la CLASE del documento y una
+-- diferencia sin importe no pide documento (se acepta o la corrige el proveedor).
 -- Estado nuevo ESPERANDO_DOCUMENTO: «Pedir nota de crédito», «Pedir nota de débito», «Devolver mercadería» y «Factura complementaria» la dejan ahí; pasa a RESUELTA solo cuando lo que se VINCULA cubre su importe.
 -- Varios documentos por diferencia, cada uno con su importe cubierto (centavos enteros); un documento no cubre más que su importe sumando TODAS las diferencias que resuelve; si el documento (o la diferencia) se anula,
 -- los vínculos se deshacen CON RASTRO (no se borran) y la diferencia vuelve sola a ESPERANDO_DOCUMENTO (la anulada se queda anulada y devuelve la capacidad al documento).
@@ -153,7 +155,7 @@ CREATE TABLE IF NOT EXISTS vinculo_de_diferencia (
   comprobante_id      uuid,
   devolucion_id       uuid,
   linea_de_devolucion integer,
-  importe_cubierto    bigint NOT NULL CONSTRAINT vinculo_importe_ck CHECK (importe_cubierto >= 0),   -- centavos ARS; 0 solo si la diferencia no tiene importe
+  importe_cubierto    bigint NOT NULL CONSTRAINT vinculo_importe_ck CHECK (importe_cubierto > 0),   -- centavos ARS, siempre mayor que cero: el sentido (a favor o en contra) lo da la CLASE del documento, no el signo (dueño, 06/12/2026)
   cantidad_cubierta   numeric(18,4) CONSTRAINT vinculo_cantidad_ck CHECK (cantidad_cubierta > 0),   -- solo devolución
   vinculado_por       uuid NOT NULL REFERENCES persona (id),
   vinculado_en        timestamptz NOT NULL DEFAULT now(),
@@ -281,8 +283,8 @@ BEGIN
   v_tope := round(abs(coalesce(OLD.importe_de_diferencia, 0)) * 100)::bigint;
   SELECT coalesce(sum(v.importe_cubierto), 0), count(*) INTO v_cubierto, v_vivos
     FROM public.vinculo_de_diferencia v WHERE v.empresa_id = OLD.empresa_id AND v.diferencia_id = OLD.id AND v.deshecho_en IS NULL;
-  -- Sin importe (o de cero) no hay con qué comparar: un solo vínculo la resuelve.
-  v_alcanza := CASE WHEN v_tope = 0 THEN v_vivos >= 1 ELSE v_cubierto >= v_tope END;
+  -- Una diferencia sin importe (o de cero) no tiene con qué cubrirse: no pide documento (se acepta o la corrige el proveedor). Con importe, queda resuelta cuando lo cubierto lo alcanza.
+  v_alcanza := v_tope > 0 AND v_cubierto >= v_tope;
 
   IF NEW.estado = OLD.estado THEN
     IF NEW.estado = 'ESPERANDO_DOCUMENTO' AND (NEW.resolucion IS DISTINCT FROM OLD.resolucion OR NEW.motivo IS DISTINCT FROM OLD.motivo OR NEW.pedida_por IS DISTINCT FROM OLD.pedida_por) THEN
@@ -306,6 +308,9 @@ BEGIN
   IF OLD.estado = 'ABIERTA' AND NEW.estado = 'ESPERANDO_DOCUMENTO' THEN
     IF NEW.resolucion IS NULL OR NOT (NEW.resolucion = ANY (v_con_documento)) THEN
       RAISE EXCEPTION 'esperando documento exige una de las resoluciones con documento' USING ERRCODE = '23514', CONSTRAINT = 'diferencia_transicion_invalida';
+    END IF;
+    IF v_tope = 0 THEN
+      RAISE EXCEPTION 'una diferencia sin importe no puede esperar un documento' USING ERRCODE = '23514', CONSTRAINT = 'diferencia_sin_importe';
     END IF;
     NEW.pedida_en := now();
   ELSIF OLD.estado = 'ABIERTA' AND NEW.estado = 'RESUELTA' THEN
@@ -357,6 +362,7 @@ DECLARE
   v_doc_proveedor uuid;
   v_doc_clase text;
   v_doc_naturaleza text;
+  v_a_favor boolean;
   v_doc_neto numeric;
   v_doc_no_gravado numeric;
   v_doc_exento numeric;
@@ -408,13 +414,19 @@ BEGIN
     OR (d.resolucion = 'DEVOLUCION' AND NEW.devolucion_id IS NOT NULL)) THEN
     RAISE EXCEPTION 'el documento no es de la clase que se pidió' USING ERRCODE = '23514', CONSTRAINT = 'vinculo_documento_clase';
   END IF;
-  -- Sentido: facturado de más (importe > 0) ⇒ nota de crédito o devolución; facturado de menos (importe < 0) ⇒ nota de débito o factura complementaria. Con importe 0 o sin importe no hay sentido que validar.
-  IF coalesce(d.importe_de_diferencia, 0) > 0 AND d.resolucion IN ('NOTA_DE_DEBITO', 'FACTURA_COMPLEMENTARIA') THEN
+  -- Sentido: lo da la CLASE del documento, no el signo de ningún importe cubierto (siempre positivo): nota de crédito y devolución son A FAVOR nuestro (cubren lo facturado de más, importe de la diferencia > 0); nota de débito y
+  -- factura complementaria, EN CONTRA (lo facturado de menos, importe < 0). Una diferencia sin importe no tiene sentido ni con qué cubrirse: no se vincula nada.
+  v_a_favor := NEW.devolucion_id IS NOT NULL OR v_doc_clase = 'NOTA_DE_CREDITO';
+  IF coalesce(d.importe_de_diferencia, 0) = 0 THEN
+    RAISE EXCEPTION 'una diferencia sin importe no se cubre con documentos' USING ERRCODE = '23514', CONSTRAINT = 'vinculo_diferencia_sin_importe';
+  END IF;
+  IF d.importe_de_diferencia > 0 AND NOT v_a_favor THEN
     RAISE EXCEPTION 'la diferencia es de más: el documento va en sentido contrario' USING ERRCODE = '23514', CONSTRAINT = 'vinculo_sentido';
   END IF;
-  IF coalesce(d.importe_de_diferencia, 0) < 0 AND d.resolucion IN ('NOTA_DE_CREDITO', 'DEVOLUCION') THEN
+  IF d.importe_de_diferencia < 0 AND v_a_favor THEN
     RAISE EXCEPTION 'la diferencia es de menos: el documento va en sentido contrario' USING ERRCODE = '23514', CONSTRAINT = 'vinculo_sentido';
   END IF;
+
   IF NEW.devolucion_id IS NOT NULL THEN
     SELECT l.articulo_id, l.cantidad INTO v_articulo, v_cantidad_de_linea FROM public.linea_de_devolucion l
      WHERE l.empresa_id = NEW.empresa_id AND l.devolucion_id = NEW.devolucion_id AND l.numero = NEW.linea_de_devolucion;
@@ -436,11 +448,7 @@ BEGIN
   -- 4) El tope de la diferencia: lo cubierto vivo más lo nuevo no pasa su importe (la base lo impide aunque dos vínculos lleguen a la vez: la diferencia está tomada).
   v_tope := round(abs(coalesce(d.importe_de_diferencia, 0)) * 100)::bigint;
   SELECT coalesce(sum(v.importe_cubierto), 0) INTO v_otros FROM public.vinculo_de_diferencia v WHERE v.empresa_id = NEW.empresa_id AND v.diferencia_id = NEW.diferencia_id AND v.deshecho_en IS NULL;
-  IF v_tope = 0 THEN
-    IF NEW.importe_cubierto <> 0 OR v_otros <> 0 THEN
-      RAISE EXCEPTION 'una diferencia sin importe se resuelve con un vínculo de importe cero' USING ERRCODE = '23514', CONSTRAINT = 'vinculo_importe_ck';
-    END IF;
-  ELSIF NEW.importe_cubierto <= 0 OR v_otros + NEW.importe_cubierto > v_tope THEN
+  IF NEW.importe_cubierto <= 0 OR v_otros + NEW.importe_cubierto > v_tope THEN
     RAISE EXCEPTION 'el vínculo cubre más de lo que falta de la diferencia' USING ERRCODE = '23514', CONSTRAINT = 'vinculo_supera_la_diferencia';
   END IF;
 
@@ -478,7 +486,7 @@ BEGIN
   SELECT round(abs(coalesce(d.importe_de_diferencia, 0)) * 100)::bigint INTO v_tope FROM public.diferencia_de_compra d WHERE d.id = NEW.diferencia_id AND d.empresa_id = NEW.empresa_id;
   SELECT coalesce(sum(v.importe_cubierto), 0), count(*) INTO v_cubierto, v_vivos
     FROM public.vinculo_de_diferencia v WHERE v.empresa_id = NEW.empresa_id AND v.diferencia_id = NEW.diferencia_id AND v.deshecho_en IS NULL;
-  IF (v_tope = 0 AND v_vivos >= 1) OR (v_tope > 0 AND v_cubierto >= v_tope) THEN
+  IF v_tope > 0 AND v_cubierto >= v_tope THEN
     UPDATE public.diferencia_de_compra d SET estado = 'RESUELTA', resuelta_por = NEW.vinculado_por
      WHERE d.id = NEW.diferencia_id AND d.empresa_id = NEW.empresa_id AND d.estado = 'ESPERANDO_DOCUMENTO';
   END IF;
