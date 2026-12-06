@@ -17,7 +17,7 @@ export type ProductoParaElegir = Readonly<{
 }>;
 
 /** La pregunta de «conciliar al reponer» de un producto con saldo teórico: lo que se pregunta y lo que dicen los registros. Sin saldo, no se pregunta. */
-export type ConciliacionDeLaOpcion = Readonly<{ pregunta: string; saldoTeorico: string }>;
+type ConciliacionDeLaOpcion = Readonly<{ pregunta: string; saldoTeorico: string }>;
 
 export type OpcionDeProducto = Readonly<{
   valor: string;
