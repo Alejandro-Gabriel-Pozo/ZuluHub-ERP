@@ -25,6 +25,7 @@ import { alicuotaQueEntraAlCosto } from "../dominio/iva-en-el-costo";
 import { huellaDeComando } from "../dominio/huella";
 import { camposDeHuellaDePago, type PagoPedido } from "../dominio/pago";
 import { validarElPeriodoDelComprobante } from "../dominio/periodo";
+import { resolverLaCondicionDelCredito } from "./condicion-del-credito";
 import { claveDelPagoDeLaCompra, type RenglonDeCompra } from "../dominio/registrar-compra";
 import type { DependenciasDeCompras, TxDeCompras, TxDeConsultasDeCompras } from "./contrato";
 export { guardarFactura } from "./guardar-factura";
@@ -99,7 +100,8 @@ export async function prepararFactura(
   factura: FacturaPedida,
   /** Lo recibido con lo que se concilia en el mismo acto (N2); `null` si la factura llega sola (N3: se concilia después, sin atajo). */
   lineas: readonly Pick<LineaCalculada, "cantidadEnStock">[] | null,
-  condicionDeLaEmpresa: CondicionDeIvaDeLaEmpresa | null,
+  /** El período de IVA elegido (`AAAA-MM-01`) con que se imputa; `null` = el mes de la fecha. El de una factura está en ella; el de un gasto, en el gasto. */
+  periodoElegido: string | null,
 ): Promise<R<FacturaPreparada>> {
   const { empresaId } = contexto;
   // El período elegido (solo si lo informó la persona) tiene que caer entre el mes de la fecha y el mes actual; antes de escribir nada (ni el CUIT en la ficha).
@@ -120,6 +122,14 @@ export async function prepararFactura(
           new Map(lineas.map((l, i) => [i + 1, l.cantidadEnStock] as const)),
         );
   if (!reparto.ok) return reparto;
+  // El crédito fiscal se calcula con la condición a la fecha del comprobante y, si difiere de la del período, pide motivo (COM-03b): antes de escribir nada, ni siquiera el CUIT del proveedor.
+  const credito = await resolverLaCondicionDelCredito(tx, contexto, dependencias, {
+    tipo: factura.tipo,
+    fecha: factura.fecha,
+    periodo: periodoElegido,
+    motivo: factura.motivoDeCondicionDistinta ?? null,
+  });
+  if (!credito.ok) return credito;
   const calculado = calcularComprobante({
     tipo: factura.tipo,
     lineas: factura.lineas.map((l) => ({
@@ -129,7 +139,7 @@ export async function prepararFactura(
     })),
     tributos: tributosDeLaPantalla(factura.percepciones),
     totalSegunFactura: factura.totalSegunFactura,
-    condicionDeLaEmpresa,
+    condicionDeLaEmpresa: credito.valor.condicion,
   });
   if (!calculado.ok) return calculado;
 
@@ -172,6 +182,7 @@ export async function prepararFactura(
     cuit,
     razonSocial: razonSocialDeLaParte(proveedor.nombre, proveedor.apellido),
     asignaciones: reparto.valor,
+    credito: credito.valor,
   });
 }
 
