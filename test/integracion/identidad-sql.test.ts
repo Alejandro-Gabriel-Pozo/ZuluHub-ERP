@@ -12,13 +12,16 @@ import {
   COLUMNAS_DE_IDENTIDAD,
   ERRORES_DE_IDENTIDAD_POR_RESTRICCION,
 } from "../../src/modulos/identidad/persistencia/esquema";
+import { personaId } from "../../src/primitivas/identificadores/marca";
 import { ok } from "../../src/primitivas/resultado/resultado";
+import { usuarioDePrueba } from "../utilidades/usuarios";
 import {
   AHORA_DE_PRUEBA,
   comoEmpresa,
   comoGrupo,
   comoInvitacion,
   comoPlataforma,
+  comoSesion,
   comoTrabajos,
   crearEmpresaActiva,
   crearEmpresaEnAlta,
@@ -37,6 +40,7 @@ import {
   hashDeToken,
   incluirEmpresa,
   revocarDeBase,
+  ventanaDeInvitacion,
   sucursalDe,
   tokenAlAzar,
   type InvitacionDePrueba,
@@ -196,21 +200,51 @@ describe.skipIf(base === null)("identidad: la migración 0002 contra una base re
     return { empresa, inv };
   };
 
-  /** El primer paso de quien acepta: da de alta su persona y marca la invitación como aceptada. */
+  type DbDePrueba = Parameters<RawBuilder<unknown>["execute"]>[0];
+  /** Lo que da un paso dentro de la aceptación: las filas afectadas, o `"DENEGADO"` si la política lo rechazó (el resto de la transacción sigue). */
+  type Paso = number | "DENEGADO";
+
+  /**
+   * La aceptación como la hace la app: da de alta su persona (o toma la que ya existe) y marca la invitación como aceptada; si se pasa `despues`, lo que sigue (membresía, asignaciones) corre en ESA
+   * MISMA transacción, que es la única en la que el invitado lee las sucursales de una invitación ya aceptada (0150: `sucursal_invitado_leer`). `intentar` corre una sentencia aparte y devuelve
+   * `"DENEGADO"` si la política la rechaza, sin abortar la transacción.
+   */
   const aceptarComoInvitado = async (
     inv: InvitacionDePrueba,
     aceptadaEn: Date = AHORA_DE_PRUEBA,
+    despues?: (
+      db: DbDePrueba,
+      persona: string,
+      intentar: (consulta: RawBuilder<unknown>) => Promise<Paso>,
+    ) => Promise<void>,
+    personaExistente?: string,
   ): Promise<string> => {
     const r = await entorno.ejecutar(
       { contexto: comoInvitacion(inv.tokenHash) },
       async ({ db }) => {
-        const { rows } = await sql<{ id: string }>`
-        insert into persona (email) values (${inv.email}) returning id`.execute(db);
-        const persona = rows[0]?.id as string;
+        const persona =
+          personaExistente ??
+          (
+            await sql<{ id: string }>`
+        insert into persona (email) values (${inv.email}) returning id`.execute(db)
+          ).rows[0]?.id;
+        if (persona === undefined) throw new Error("no se pudo dar de alta la persona");
         const res = await sql`
         update invitacion set estado = 'ACEPTADA', aceptada_por = ${persona}, aceptada_en = ${aceptadaEn}
         where token_hash = ${inv.tokenHash} and estado = 'PENDIENTE'`.execute(db);
         if (Number(res.numAffectedRows) !== 1) throw new Error("no se pudo aceptar la invitación");
+        const intentar = async (consulta: RawBuilder<unknown>): Promise<Paso> => {
+          await sql`savepoint paso`.execute(db);
+          try {
+            const hecho = await consulta.execute(db);
+            await sql`release savepoint paso`.execute(db);
+            return Number(hecho.numAffectedRows ?? 0);
+          } catch {
+            await sql`rollback to savepoint paso`.execute(db);
+            return "DENEGADO";
+          }
+        };
+        if (despues !== undefined) await despues(db, persona, intentar);
         return ok(persona);
       },
     );
@@ -373,6 +407,7 @@ describe.skipIf(base === null)("identidad: la migración 0002 contra una base re
           "persona.persona_invitado_vincular:UPDATE:pedernal_app", // 0010
           "persona.persona_miembros_app:SELECT:pedernal_app",
           "referencia_de_error.referencia_de_error_invitado_alta:INSERT:pedernal_app",
+          "sucursal.sucursal_invitado_leer:SELECT:pedernal_app", // 0150
           "tenant.tenant_invitado_leer:SELECT:pedernal_app",
         ].sort(),
       );
@@ -1277,7 +1312,12 @@ describe.skipIf(base === null)("identidad: la migración 0002 contra una base re
         [c.empresa, gerenteC, await sucursalDe(dueno, c.empresa)],
       );
 
-      invA = (await invitarUsuario(a)).inv;
+      // Vigente según el reloj de la base: el invitado lee las sucursales de SU invitación solo mientras está pendiente y no venció (0150).
+      invA = await crearInvitacionDeBase(dueno, {
+        tenant: a.tenant,
+        ...ventanaDeInvitacion(Date.now()),
+      });
+      await incluirEmpresa(dueno, invA, a.empresa, "OPERADOR", [sucursalA]);
       invC = (await invitarUsuario(c)).inv;
       invB = (await invitarUsuario(b)).inv;
       invAC = await crearInvitacionDeBase(dueno, { tenant: a.tenant });
@@ -1675,8 +1715,9 @@ describe.skipIf(base === null)("identidad: la migración 0002 contra una base re
         ).toEqual([sucursalA]);
         expect(await leerUna(contexto, "id", sql`select id from empresa`)).toEqual([a.empresa]);
         expect(await leerUna(contexto, "id", sql`select id from tenant`)).toEqual([a.tenant]);
+        // 0150: ve la fila de la sucursal a la que lo invitaron y de ninguna otra.
+        expect(await leerUna(contexto, "id", sql`select id from sucursal`)).toEqual([sucursalA]);
         for (const tabla of [
-          "sucursal",
           "persona",
           "membresia",
           "asignacion_sucursal",
@@ -1850,28 +1891,38 @@ describe.skipIf(base === null)("identidad: la migración 0002 contra una base re
           const s1 = await sucursalDe(dueno, e1.empresa);
           await incluirEmpresa(dueno, inv, e1.empresa, "ADMINISTRADOR", [s1]);
           await incluirEmpresa(dueno, inv, e2.empresa, "OPERADOR");
-          const persona = await aceptarComoInvitado(inv);
+          // La membresía y la asignación nacen en la misma transacción que la aceptación (como en la app): 0150 deja leer la sucursal solo ahí.
+          const altas: Paso[] = [];
+          const persona = await aceptarComoInvitado(
+            inv,
+            AHORA_DE_PRUEBA,
+            async (db, p, intentar) => {
+              for (const [empresa, rol] of [
+                [e1.empresa, "ADMINISTRADOR"],
+                [e2.empresa, "OPERADOR"],
+              ] as const) {
+                altas.push(
+                  await intentar(
+                    sql`insert into membresia (empresa_id, persona_id, rol, invitacion_id)
+                        values (${empresa}, ${p}, ${rol}, ${inv.id})`,
+                  ),
+                );
+              }
+              altas.push(
+                await intentar(
+                  sql`insert into asignacion_sucursal (empresa_id, persona_id, sucursal_id)
+                      values (${e1.empresa}, ${p}, ${s1})`,
+                ),
+              );
+            },
+          );
           const contexto = comoInvitacion(inv.tokenHash);
 
           // Después de aceptar, el estado copiado la sigue y ve su propia aceptación.
           expect(
             await leerUna(contexto, "estado", sql`select estado from invitacion_empresa`),
           ).toEqual(["ACEPTADA", "ACEPTADA"]);
-          expect(await altaDeMembresia(inv, e1.empresa, persona, "ADMINISTRADOR")).toEqual({
-            ok: true,
-            valor: 1,
-          });
-          expect(await altaDeMembresia(inv, e2.empresa, persona, "OPERADOR")).toEqual({
-            ok: true,
-            valor: 1,
-          });
-          expect(
-            await escribir(
-              contexto,
-              sql`insert into asignacion_sucursal (empresa_id, persona_id, sucursal_id)
-                  values (${e1.empresa}, ${persona}, ${s1})`,
-            ),
-          ).toEqual({ ok: true, valor: 1 });
+          expect(altas).toEqual([1, 1, 1]);
           for (const empresa of [e1.empresa, e2.empresa]) {
             expect(
               await escribir(
@@ -2009,24 +2060,25 @@ describe.skipIf(base === null)("identidad: la migración 0002 contra una base re
           const noListada = extra.rows[0]?.id as string;
           const inv = await crearInvitacionDeBase(dueno, { tenant: e1.tenant });
           await incluirEmpresa(dueno, inv, e1.empresa, "OPERADOR", [listada]);
-          const persona = await aceptarComoInvitado(inv);
-          expect(await altaDeMembresia(inv, e1.empresa, persona, "OPERADOR")).toEqual({
-            ok: true,
-            valor: 1,
-          });
-          const asignar = (sucursal: string, p = persona) =>
-            escribir(
-              comoInvitacion(inv.tokenHash),
-              sql`insert into asignacion_sucursal (empresa_id, persona_id, sucursal_id)
-                  values (${e1.empresa}, ${p}, ${sucursal})`,
-            );
-          expect(await asignar(noListada)).toEqual(DENEGADO);
-          expect(await asignar(await sucursalDe(dueno, a.empresa))).toEqual(DENEGADO);
-          // La de otra persona (aunque la sucursal esté listada) tampoco.
           const ajena = await crearPersonaDeBase(dueno);
           await crearMembresiaDeBase(dueno, e1.empresa, ajena.id);
-          expect(await asignar(listada, ajena.id)).toEqual(DENEGADO);
-          expect(await asignar(listada)).toEqual({ ok: true, valor: 1 });
+          const deOtraEmpresa = await sucursalDe(dueno, a.empresa);
+          const intentos: Paso[] = [];
+          await aceptarComoInvitado(inv, AHORA_DE_PRUEBA, async (db, persona, intentar) => {
+            await sql`insert into membresia (empresa_id, persona_id, rol, invitacion_id)
+                      values (${e1.empresa}, ${persona}, 'OPERADOR', ${inv.id})`.execute(db);
+            const asignar = (sucursal: string, p = persona) =>
+              intentar(
+                sql`insert into asignacion_sucursal (empresa_id, persona_id, sucursal_id)
+                    values (${e1.empresa}, ${p}, ${sucursal})`,
+              );
+            intentos.push(await asignar(noListada));
+            intentos.push(await asignar(deOtraEmpresa));
+            // La de otra persona (aunque la sucursal esté listada) tampoco.
+            intentos.push(await asignar(listada, ajena.id));
+            intentos.push(await asignar(listada));
+          });
+          expect(intentos).toEqual(["DENEGADO", "DENEGADO", "DENEGADO", 1]);
         });
 
         it("las asignaciones tampoco nacen antes de aceptar", async () => {
@@ -2043,6 +2095,214 @@ describe.skipIf(base === null)("identidad: la migración 0002 contra una base re
                   values (${e1.empresa}, ${persona.id}, ${sucursal})`,
             ),
           ).toEqual(DENEGADO);
+        });
+
+        it("0150: no se asigna ni se reactiva una sucursal desactivada (aunque la invitación la liste), y la activa sigue pasando", async () => {
+          const e1 = await crearEmpresaActiva(entorno);
+          const viva = await sucursalDe(dueno, e1.empresa);
+          const { rows } = await dueno.query<{ id: string }>(
+            "insert into sucursal (empresa_id, nombre) values ($1, 'Cerrada') returning id",
+            [e1.empresa],
+          );
+          const cerrada = rows[0]?.id as string;
+
+          // Alta: una persona nueva, invitada a las dos sucursales; la segunda se cierra antes de aceptar.
+          const inv = await crearInvitacionDeBase(dueno, { tenant: e1.tenant });
+          await incluirEmpresa(dueno, inv, e1.empresa, "OPERADOR", [viva, cerrada]);
+          await dueno.query("update sucursal set activa = false where id = $1", [cerrada]);
+          const altas: Paso[] = [];
+          await aceptarComoInvitado(inv, AHORA_DE_PRUEBA, async (db, persona, intentar) => {
+            await sql`insert into membresia (empresa_id, persona_id, rol, invitacion_id)
+                      values (${e1.empresa}, ${persona}, 'OPERADOR', ${inv.id})`.execute(db);
+            for (const sucursal of [cerrada, viva]) {
+              altas.push(
+                await intentar(
+                  sql`insert into asignacion_sucursal (empresa_id, persona_id, sucursal_id)
+                      values (${e1.empresa}, ${persona}, ${sucursal})`,
+                ),
+              );
+            }
+          });
+          expect(altas).toEqual(["DENEGADO", 1]);
+
+          // Reactivación: una persona con la membresía y las dos asignaciones apagadas.
+          const vuelve = await crearPersonaDeBase(dueno);
+          await crearMembresiaDeBase(dueno, e1.empresa, vuelve.id, "OPERADOR", false);
+          for (const sucursal of [cerrada, viva]) {
+            await dueno.query(
+              `insert into asignacion_sucursal (empresa_id, persona_id, sucursal_id, activa)
+               values ($1, $2, $3, false)`,
+              [e1.empresa, vuelve.id, sucursal],
+            );
+          }
+          const reinvitada = await crearInvitacionDeBase(dueno, {
+            tenant: e1.tenant,
+            email: vuelve.email,
+          });
+          await incluirEmpresa(dueno, reinvitada, e1.empresa, "OPERADOR", [viva, cerrada]);
+          const reactivadas: Paso[] = [];
+          await aceptarComoInvitado(
+            reinvitada,
+            AHORA_DE_PRUEBA,
+            async (_db, _persona, intentar) => {
+              for (const sucursal of [cerrada, viva]) {
+                reactivadas.push(
+                  await intentar(
+                    sql`update asignacion_sucursal set activa = true
+                        where empresa_id = ${e1.empresa} and persona_id = ${vuelve.id} and sucursal_id = ${sucursal}`,
+                  ),
+                );
+              }
+            },
+            vuelve.id,
+          );
+          expect(reactivadas).toEqual(["DENEGADO", 1]);
+          expect(
+            (
+              await dueno.query<{ sucursal_id: string; activa: boolean }>(
+                "select sucursal_id, activa from asignacion_sucursal where persona_id = $1 order by activa",
+                [vuelve.id],
+              )
+            ).rows,
+          ).toEqual([
+            { sucursal_id: cerrada, activa: false },
+            { sucursal_id: viva, activa: true },
+          ]);
+        });
+
+        describe("0150: el invitado lee solo las sucursales de SU invitación, y solo mientras la invitación opera", () => {
+          const vigente = () => ventanaDeInvitacion(Date.now());
+          const nuevaSucursal = async (empresa: string, nombre: string) =>
+            (
+              await dueno.query<{ id: string }>(
+                "insert into sucursal (empresa_id, nombre) values ($1, $2) returning id",
+                [empresa, nombre],
+              )
+            ).rows[0]?.id as string;
+          const sucursalesQueVe = (inv: InvitacionDePrueba) =>
+            leerUna(comoInvitacion(inv.tokenHash), "id", sql`select id from sucursal`);
+          const invitar = async (
+            e: EmpresaDePrueba,
+            sucursales: string[],
+            datos: { email?: string; vigente?: boolean } = {},
+          ) => {
+            const inv = await crearInvitacionDeBase(dueno, {
+              tenant: e.tenant,
+              ...(datos.email === undefined ? {} : { email: datos.email }),
+              ...(datos.vigente === false ? {} : vigente()),
+            });
+            await incluirEmpresa(dueno, inv, e.empresa, "OPERADOR", sucursales);
+            return inv;
+          };
+
+          it("no lee las de OTRA invitación: ni de otra persona de la misma empresa ni de la misma persona en otra empresa", async () => {
+            const e1 = await crearEmpresaActiva(entorno);
+            const s1 = await sucursalDe(dueno, e1.empresa);
+            const s2 = await nuevaSucursal(e1.empresa, "Segunda");
+            const e2 = await crearEmpresaActiva(entorno, { tenant: e1.tenant });
+            const s3 = await sucursalDe(dueno, e2.empresa);
+            const deAna = await invitar(e1, [s1], { email: emailAlAzar("ana") });
+            const deBeto = await invitar(e1, [s2], { email: emailAlAzar("beto") });
+            // La misma persona, invitada a otra empresa (no puede haber dos pendientes del mismo email en una empresa).
+            const otraDeAna = await invitar(e2, [s3], { email: deAna.email });
+
+            expect(await sucursalesQueVe(deAna)).toEqual([s1]);
+            expect(await sucursalesQueVe(deBeto)).toEqual([s2]);
+            expect(await sucursalesQueVe(otraDeAna)).toEqual([s3]);
+          });
+
+          it("no lee las de OTRA empresa: una invitación a una sola empresa no ve las sucursales de otra, ni siquiera del mismo tenant", async () => {
+            const e1 = await crearEmpresaActiva(entorno);
+            const e2 = await crearEmpresaActiva(entorno, { tenant: e1.tenant });
+            const s1 = await sucursalDe(dueno, e1.empresa);
+            const s2 = await sucursalDe(dueno, e2.empresa);
+            const inv = await invitar(e1, [s1]);
+            const contexto = comoInvitacion(inv.tokenHash);
+
+            expect(await sucursalesQueVe(inv)).toEqual([s1]);
+            expect(
+              await leerUna(
+                contexto,
+                "id",
+                sql`select id from sucursal where empresa_id = ${e2.empresa}`,
+              ),
+            ).toEqual([]);
+            expect(
+              await leerUna(contexto, "id", sql`select id from sucursal where id = ${s2}`),
+            ).toEqual([]);
+          });
+
+          it("DEJA de leer cuando la invitación se ACEPTA: lee en la transacción de la aceptación (donde se asigna) y no en las siguientes", async () => {
+            const e1 = await crearEmpresaActiva(entorno);
+            const s1 = await sucursalDe(dueno, e1.empresa);
+            const inv = await invitar(e1, [s1]);
+            expect(await sucursalesQueVe(inv)).toEqual([s1]);
+
+            let durante: unknown[] = [];
+            await aceptarComoInvitado(inv, AHORA_DE_PRUEBA, async (db) => {
+              durante = (await sql<{ id: string }>`select id from sucursal`.execute(db)).rows.map(
+                (f) => f.id,
+              );
+            });
+
+            expect(durante).toEqual([s1]);
+            expect(await sucursalesQueVe(inv)).toEqual([]);
+            expect(await contar(comoInvitacion(inv.tokenHash), "sucursal")).toBe(0);
+          });
+
+          it("DEJA de leer cuando la invitación VENCE (se calcula con vence_en): la vigente lee, la vencida no", async () => {
+            const e1 = await crearEmpresaActiva(entorno);
+            const s1 = await sucursalDe(dueno, e1.empresa);
+            const vigentes = await invitar(e1, [s1]);
+            const vencida = await invitar(e1, [s1], { vigente: false }); // las fechas fijas de las pruebas ya pasaron
+
+            expect(await sucursalesQueVe(vigentes)).toEqual([s1]);
+            expect(await sucursalesQueVe(vencida)).toEqual([]);
+          });
+
+          it("DEJA de leer cuando la invitación se REVOCA", async () => {
+            const e1 = await crearEmpresaActiva(entorno);
+            const s1 = await sucursalDe(dueno, e1.empresa);
+            const inv = await invitar(e1, [s1]);
+            expect(await sucursalesQueVe(inv)).toEqual([s1]);
+
+            await revocarDeBase(dueno, inv);
+
+            expect(await sucursalesQueVe(inv)).toEqual([]);
+          });
+
+          it("DEJA de leer cuando la empresa deja de operar (suspendida)", async () => {
+            const e1 = await crearEmpresaActiva(entorno);
+            const s1 = await sucursalDe(dueno, e1.empresa);
+            const inv = await invitar(e1, [s1]);
+            await dueno.query(
+              "update empresa set estado = 'SUSPENDED', motivo_estado = 'prueba' where id = $1",
+              [e1.empresa],
+            );
+
+            expect(await sucursalesQueVe(inv)).toEqual([]);
+          });
+
+          it("sin token de invitación no lee nada: ni con un token inventado, ni con una sesión sin empresa, ni con otra empresa operando", async () => {
+            const e1 = await crearEmpresaActiva(entorno);
+            const otra = await crearEmpresaActiva(entorno);
+            const s1 = await sucursalDe(dueno, e1.empresa);
+            await invitar(e1, [s1]);
+            const gerenteOtra = await crearPersonaDeBase(dueno);
+            await crearMembresiaDeBase(dueno, otra.empresa, gerenteOtra.id, "GERENTE");
+
+            expect(await contar(comoInvitacion(tokenAlAzar().tokenHash), "sucursal")).toBe(0);
+            expect(
+              await contar(comoSesion(usuarioDePrueba(emailAlAzar("sesion"))), "sucursal"),
+            ).toBe(0);
+            expect(
+              await leerUna(
+                comoEmpresa(otra.empresa, personaId(gerenteOtra.id)),
+                "id",
+                sql`select id from sucursal where id = ${s1}`,
+              ),
+            ).toEqual([]);
+          });
         });
 
         it("reactiva una membresía y una asignación apagadas, solo con el mismo rol y una invitación aceptada", async () => {
@@ -2074,10 +2334,26 @@ describe.skipIf(base === null)("identidad: la migración 0002 contra una base re
           await incluirEmpresa(dueno, pendiente, e1.empresa, "OPERADOR", [sucursal]);
           expect(await reactivar(pendiente)).toEqual({ ok: true, valor: 0 });
           expect(await reactivarAsignacion(pendiente)).toEqual({ ok: true, valor: 0 });
-          await aceptarDeBase(dueno, pendiente, persona.id);
-          // Aceptada, con el mismo rol: reactiva.
-          expect(await reactivar(pendiente)).toEqual({ ok: true, valor: 1 });
-          expect(await reactivarAsignacion(pendiente)).toEqual({ ok: true, valor: 1 });
+          // Aceptada, con el mismo rol: reactiva (en la misma transacción de la aceptación, como la app: 0150 deja leer la sucursal solo ahí).
+          const reactivadas: Paso[] = [];
+          await aceptarComoInvitado(
+            pendiente,
+            AHORA_DE_PRUEBA,
+            async (_db, _persona, intentar) => {
+              reactivadas.push(
+                await intentar(
+                  sql`update membresia set activo = true where empresa_id = ${e1.empresa} and persona_id = ${persona.id}`,
+                ),
+              );
+              reactivadas.push(
+                await intentar(
+                  sql`update asignacion_sucursal set activa = true where empresa_id = ${e1.empresa} and persona_id = ${persona.id}`,
+                ),
+              );
+            },
+            persona.id,
+          );
+          expect(reactivadas).toEqual([1, 1]);
 
           // Con OTRO rol en la invitación: rechazo (el rol no cambia nunca).
           await dueno.query("update membresia set activo = false where persona_id = $1", [

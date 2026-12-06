@@ -194,6 +194,49 @@ describe.skipIf(base === null)(
         });
       });
 
+      it("AUD-PERM-1 H4 paso 0: una persona apagada CON ROL PROPIO (incluso archivado) se reasigna a un rol base o a otro propio vigente y sigue apagada", async () => {
+        const e = await apoyo.escenario();
+        const rolViejo = await crearRol(e, "Cajero viejo");
+        const rolNuevo = await crearRol(e, "Cajero nuevo");
+        const persona = await apoyo.miembro(e, "OPERADOR");
+        const asignada = await casos.asignarRol(e.ctx, {
+          personaId: persona.id,
+          destino: { tipo: "PROPIO", rolId: rolViejo },
+        });
+        expect(asignada).toEqual({ ok: true, valor: { cambio: true } });
+        await apoyo.filas(
+          "update membresia set activo = false where empresa_id = $1 and persona_id = $2",
+          [e.empresa, persona.id],
+        );
+        // Archivar el rol con la persona apagada: la base lo permite (solo cuenta a las activas).
+        const archivado = await casos.archivarRol(e.ctx, { rolId: rolViejo });
+        expect(archivado.ok).toBe(true);
+        expect(await estado(e, persona.id)).toEqual({
+          rol: "PROPIO",
+          rol_propio_id: rolViejo,
+          activo: false,
+        });
+
+        const aBase = await casos.asignarRol(e.ctx, {
+          personaId: persona.id,
+          destino: { tipo: "BASE", rol: "OPERADOR" },
+        });
+        const aPropio = await casos.asignarRol(e.ctx, {
+          personaId: persona.id,
+          destino: { tipo: "PROPIO", rolId: rolNuevo },
+        });
+
+        expect([aBase, aPropio]).toEqual([
+          { ok: true, valor: { cambio: true } },
+          { ok: true, valor: { cambio: true } },
+        ]);
+        expect(await estado(e, persona.id)).toEqual({
+          rol: "PROPIO",
+          rol_propio_id: rolNuevo,
+          activo: false,
+        });
+      });
+
       it("solo el gerente: el administrador y el operador son SIN_PERMISO (asignar y ver lo asignable) y no escriben nada", async () => {
         const e = await apoyo.escenario();
         const administrador = await apoyo.miembro(e, "ADMINISTRADOR");
@@ -268,6 +311,42 @@ describe.skipIf(base === null)(
           ok: false,
           error: asignada.ok ? "ROL_CON_PERSONAS" : "ROL_ARCHIVADO",
         });
+      });
+
+      it("AUD-PERM-1 H4 concurrencia e idempotencia: dos reasignaciones a la vez de una persona apagada terminan en un solo rol, con una sola constancia por cambio real", async () => {
+        const e = await apoyo.escenario();
+        const persona = await apoyo.miembro(e, "OPERADOR", false);
+        const rolA = await crearRol(e, "Opción A");
+        const rolB = await crearRol(e, "Opción B");
+
+        const resultados = await Promise.all([
+          casos.asignarRol(e.ctx, {
+            personaId: persona.id,
+            destino: { tipo: "PROPIO", rolId: rolA },
+          }),
+          casos.asignarRol(e.ctx, {
+            personaId: persona.id,
+            destino: { tipo: "PROPIO", rolId: rolB },
+          }),
+        ]);
+
+        // Una gana. La otra se rechaza sin escribir o, si entra después de la primera, la pisa: nunca queda un estado a medias.
+        expect(resultados.some((r) => r.ok)).toBe(true);
+        const final = await estado(e, persona.id);
+        expect(final?.activo).toBe(false);
+        expect(final?.rol).toBe("PROPIO");
+        expect([rolA, rolB]).toContain(final?.rol_propio_id);
+        const constancias = await auditoria(e);
+        expect(constancias).toHaveLength(resultados.filter((r) => r.ok).length);
+        expect(constancias.every((c) => c.actor_persona_id === e.gerente)).toBe(true);
+
+        // Repetir lo ya hecho no duplica la constancia.
+        const repetida = await casos.asignarRol(e.ctx, {
+          personaId: persona.id,
+          destino: { tipo: "PROPIO", rolId: final?.rol_propio_id as string },
+        });
+        expect(repetida).toEqual({ ok: true, valor: { cambio: false } });
+        expect(await auditoria(e)).toHaveLength(constancias.length);
       });
 
       it("concurrencia: asignar un rol y apagar a la persona a la vez termina con las dos cosas aplicadas", async () => {

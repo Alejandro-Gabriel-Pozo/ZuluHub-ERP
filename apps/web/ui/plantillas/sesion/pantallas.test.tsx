@@ -143,6 +143,8 @@ describe("invitación", () => {
       />,
     );
     await expect.element(page.getByRole("button", { name: "Aceptar invitación" })).toBeVisible();
+    // La explicación sigue arriba del botón (ahora la dibuja el patrón, para poder esconderla cuando no hay sucursales activas).
+    await expect.element(page.getByText(/Tocá «Aceptar invitación»/)).toBeVisible();
   });
 });
 
