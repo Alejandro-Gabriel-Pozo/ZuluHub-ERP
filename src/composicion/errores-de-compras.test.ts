@@ -144,6 +144,8 @@ describe("traducirErrorDeCompras: todos los errores propios de compras", () => {
     "CREDITO_NO_ENCONTRADO",
     "CREDITO_NO_REINTEGRABLE",
     "REINTEGRO_INVALIDO",
+    "INGRESO_DE_CAJA_RECHAZADO",
+    "INGRESO_DE_CAJA_NO_ANULABLE",
     "REINTEGRO_NO_ENCONTRADO",
     "REINTEGRO_YA_ANULADO",
     "ALICUOTA_INVALIDA",

@@ -11,7 +11,7 @@ import type { CodigoDeEgresoDeCaja, EgresoDeCaja, TxDeCompras } from "../modulos
  */
 const PIEZAS_DE_CAJA = ["movimientos", "sesiones", "cajas", "mediosDePago", "cobros"] as const;
 
-function comoTxDeCaja(tx: TxDeCompras): TxDeCaja {
+export function comoTxDeCaja(tx: TxDeCompras): TxDeCaja {
   for (const pieza of PIEZAS_DE_CAJA) {
     if (!Object.hasOwn(tx, pieza)) {
       throw new Error(`la transacción de compras no trae la pieza de caja «${pieza}»`);
