@@ -35,6 +35,10 @@ import { armarAnularNotaDeCredito, armarRegistrarNotaDeCredito } from "./notas-d
 import { armarAnularNotaDeDebito, armarRegistrarNotaDeDebito } from "./notas-de-debito";
 import { armarAnularDevolucion, armarDevolverAlProveedor } from "./devoluciones";
 import { armarConfigurarTolerancias, armarResolverDiferencia } from "./diferencias";
+import {
+  armarCambiarLoPedidoDeUnaDiferencia,
+  armarVincularDocumentoDeDiferencia,
+} from "./vinculos-de-diferencias";
 import { armarAnularOrden, armarCerrarOrden, armarPedirOrden } from "./ordenes-de-estado";
 import { armarRegistrarCompra, armarRegistrarCompraConFactura } from "./registrar-compra";
 import type { DependenciasDeReintegros } from "./libro-de-reintegros";
@@ -86,6 +90,8 @@ export function crearCasosDeUsoDeCompras(dependencias: DependenciasDeReintegros)
     anularDevolucion: armarAnularDevolucion(dependencias),
     configurarTolerancias: armarConfigurarTolerancias(dependencias),
     resolverDiferencia: armarResolverDiferencia(dependencias),
+    vincularDocumentoDeDiferencia: armarVincularDocumentoDeDiferencia(dependencias),
+    cambiarLoPedidoDeUnaDiferencia: armarCambiarLoPedidoDeUnaDiferencia(dependencias),
     anularCompra: armarAnularCompra(dependencias),
     configurarCompras: armarConfigurarCompras(dependencias),
     declararPago: armarDeclararPago(dependencias),
