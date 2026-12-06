@@ -170,7 +170,7 @@ export function fuenteDeCajaAbiertaConElCliente(
 type ConexionDeTransaccion = Parameters<ConfiguracionDeTransacciones<unknown>["armar"]>[0];
 
 /** Los repositorios de lectura que usan las fuentes, armados sobre la MISMA conexión de la transacción. */
-type ModulosDeLasFuentes = Readonly<{
+export type ModulosDeLasFuentes = Readonly<{
   saldos: RepositorioDeSaldos;
   cuentasDeClientes: RepositorioDeCuentasDeClientes;
   compras: RepositoriosDeCompras;
@@ -182,7 +182,7 @@ type ModulosDeLasFuentes = Readonly<{
  * El REGISTRO de fuentes: cada una con su id de la lista exigida. Es la única lista de fuentes registradas (el servidor arma de acá lo que impide; la pantalla, de acá, si ofrece el botón).
  * Las nueve fuentes de la lista del dueño están registradas (la 7, diferencias de conciliación, desde que DIF-1a, migración 0146, entró a `main`).
  */
-const REGISTRO_DE_FUENTES: readonly Readonly<{
+export const REGISTRO_DE_FUENTES: readonly Readonly<{
   id: IdDeFuenteDeImpedimentos;
   armar: (m: ModulosDeLasFuentes) => FuenteDeImpedimentos;
 }>[] = [
@@ -232,9 +232,17 @@ const LA_BASE_RECHAZA_ALTAS_SOBRE_ANONIMIZADAS = false;
  * Si la pantalla puede ofrecer «Anonimizar»: solo con TODAS las fuentes exigidas registradas (condición del dueño: nunca el botón primero) Y con la base protegida contra las altas concurrentes
  * (`LA_BASE_RECHAZA_ALTAS_SOBRE_ANONIMIZADAS`). Hoy es falso por lo segundo.
  */
-export const ANONIMIZACION_DISPONIBLE: boolean =
-  fuentesExigidasQueFaltan(FUENTES_REGISTRADAS).length === 0 &&
-  LA_BASE_RECHAZA_ALTAS_SOBRE_ANONIMIZADAS;
+export function anonimizacionDisponible(
+  registradas: readonly IdDeFuenteDeImpedimentos[],
+  laBaseRechazaAltas: boolean,
+): boolean {
+  return fuentesExigidasQueFaltan(registradas).length === 0 && laBaseRechazaAltas;
+}
+
+export const ANONIMIZACION_DISPONIBLE: boolean = anonimizacionDisponible(
+  FUENTES_REGISTRADAS,
+  LA_BASE_RECHAZA_ALTAS_SOBRE_ANONIMIZADAS,
+);
 
 /** Un módulo que guarda una copia de datos personales de la parte y sabe vaciarla en la transacción de quien anonimiza. */
 export type PasoDeCopiaDeParte = (

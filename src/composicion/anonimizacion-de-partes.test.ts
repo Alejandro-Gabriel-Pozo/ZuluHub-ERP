@@ -5,6 +5,9 @@ import { ARS } from "../primitivas/dinero/moneda";
 import { err, ok } from "../primitivas/resultado/resultado";
 import {
   ANONIMIZACION_DISPONIBLE,
+  REGISTRO_DE_FUENTES,
+  anonimizacionDisponible,
+  type ModulosDeLasFuentes,
   FUENTES_EXIGIDAS_PARA_ANONIMIZAR,
   FUENTES_REGISTRADAS,
   armarAnonimizacionDePartesEnTx,
@@ -309,5 +312,45 @@ describe("el botón nunca va primero (condición del dueño, 06/12/2026)", () =>
   it("lo registrado hoy: todas las fuentes exigidas; la pantalla todavía NO ofrece «Anonimizar» porque falta la guarda de la base contra las altas concurrentes (migración 0151, PR-2)", () => {
     expect(fuentesExigidasQueFaltan(FUENTES_REGISTRADAS)).toEqual([]);
     expect(ANONIMIZACION_DISPONIBLE).toBe(false);
+  });
+
+  it("el botón se ofrece solo con TODAS las fuentes exigidas Y la base protegida: cada condición sola no alcanza", () => {
+    const todas = [...FUENTES_EXIGIDAS_PARA_ANONIMIZAR];
+    const sinUna = todas.filter((id) => id !== "CAJA_ABIERTA_CON_EL_CLIENTE");
+    expect(anonimizacionDisponible(todas, true)).toBe(true);
+    expect(anonimizacionDisponible(todas, false)).toBe(false);
+    expect(anonimizacionDisponible(sinUna, true)).toBe(false);
+    expect(anonimizacionDisponible(sinUna, false)).toBe(false);
+    expect(anonimizacionDisponible([], true)).toBe(false);
+  });
+
+  it("el registro arma cada orden de compra con SU estado: la pedida pregunta por «PEDIDA» y la de borrador por «BORRADOR», y solo impide la que corresponde", async () => {
+    const vistas: string[] = [];
+    // Hay una orden solo en el estado que se diga: cualquier otro estado no impide.
+    const hayEn = (estadoConOrden: string) => ({
+      hayOrdenEnEstado: (_e: string, _p: string, estado: string) => {
+        vistas.push(estado);
+        return Promise.resolve(estado === estadoConOrden);
+      },
+    });
+    const armar = (id: string, m: ModulosDeLasFuentes) =>
+      REGISTRO_DE_FUENTES.find((r) => r.id === id)!.armar(m);
+    const modulos = (estadoConOrden: string) =>
+      ({ compras: { ordenesPorEstado: hayEn(estadoConOrden) } }) as unknown as ModulosDeLasFuentes;
+
+    const pedida = armar("ORDENES_DE_COMPRA_PEDIDAS", modulos("PEDIDA"));
+    const borrador = armar("ORDENES_DE_COMPRA_EN_BORRADOR", modulos("BORRADOR"));
+    const pedidaSinOrden = armar("ORDENES_DE_COMPRA_PEDIDAS", modulos("BORRADOR"));
+    const borradorSinOrden = armar("ORDENES_DE_COMPRA_EN_BORRADOR", modulos("PEDIDA"));
+
+    expect(await pedida(EMPRESA, PARTE)).toEqual([
+      { modulo: "compras", motivo: "OPERACIONES_PENDIENTES" },
+    ]);
+    expect(await borrador(EMPRESA, PARTE)).toEqual([
+      { modulo: "compras", motivo: "OPERACIONES_PENDIENTES" },
+    ]);
+    expect(await pedidaSinOrden(EMPRESA, PARTE)).toEqual([]);
+    expect(await borradorSinOrden(EMPRESA, PARTE)).toEqual([]);
+    expect(vistas).toEqual(["PEDIDA", "BORRADOR", "PEDIDA", "BORRADOR"]);
   });
 });
