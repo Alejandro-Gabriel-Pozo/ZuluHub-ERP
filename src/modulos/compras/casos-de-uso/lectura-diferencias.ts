@@ -39,7 +39,7 @@ export type ToleranciasVigentes = Readonly<{
 
 type RLectura<S> = Resultado<S, "CURSOR_INVALIDO" | "IDENTIFICADOR_INVALIDO">;
 
-const ESTADOS = ["ABIERTA", "RESUELTA", "ANULADA"] as const;
+const ESTADOS = ["ABIERTA", "ESPERANDO_DOCUMENTO", "RESUELTA", "ANULADA"] as const;
 const TIPOS = [
   "FACTURADO_DISTINTO_DE_LO_RECIBIDO",
   "PRECIO_DISTINTO",

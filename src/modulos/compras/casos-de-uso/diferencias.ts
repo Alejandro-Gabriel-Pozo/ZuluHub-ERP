@@ -1,6 +1,11 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
-import { leerResolucion, leerTolerancias, type Tolerancias } from "../dominio/diferencias";
+import {
+  leerResolucion,
+  leerTolerancias,
+  pideUnDocumento,
+  type Tolerancias,
+} from "../dominio/diferencias";
 import { esUuid } from "../dominio/identificadores";
 import { autorizar, traducir } from "./comun";
 import type { DependenciasDeCompras } from "./contrato";
@@ -14,6 +19,7 @@ export type EntradaDeConfigurarTolerancias = Readonly<{
   versionEsperada: number;
   cantidad?: string | null;
   precio?: string | null;
+  /** En CENTAVOS enteros (texto de dígitos); ausente o `null` = sin definir. */
   importe?: string | null;
   recepcion?: string | null;
 }>;
@@ -32,8 +38,8 @@ const mismas = (a: Tolerancias, b: Tolerancias): boolean =>
   a.recepcion === b.recepcion;
 
 /**
- * Fijar las tolerancias de la empresa (N4): las cuatro juntas, cada una un porcentaje (o el tope en pesos) o «no definida» (ausente o `null`: NO es cero). Guard `compras.configurar`
- * (solo el gerente) y la empresa en N4 con la perilla. Rigen hacia adelante: cada conciliación copia las que había al conciliar. Con los mismos valores no escribe (`sinCambios`); con
+ * Fijar las tolerancias de la empresa (N4): las cuatro juntas, cada una un porcentaje (o el tope en CENTAVOS) o «no definida» (ausente o `null`: NO es cero). Guard
+ * `compras.configurar_tolerancias` (gerente y administrador; `compras.configurar`, que también guarda el nivel, sigue siendo solo del gerente) y la empresa en N4 con la perilla. Rigen hacia adelante: cada conciliación copia las que había al conciliar. Con los mismos valores no escribe (`sinCambios`); con
  * otra versión y otros valores, `VERSION_DESACTUALIZADA`. Dos cambios a la vez dejan uno solo (la fila se bloquea por la versión).
  */
 export function armarConfigurarTolerancias(dependencias: DependenciasDeCompras) {
@@ -53,7 +59,7 @@ export function armarConfigurarTolerancias(dependencias: DependenciasDeCompras) 
         { contexto },
         async (tx): Promise<R<SalidaDeConfigurarTolerancias>> => {
           const permiso = await autorizar(tx, contexto, dependencias.reglas, [
-            "compras.configurar",
+            "compras.configurar_tolerancias",
           ]);
           if (!permiso.ok) return permiso;
           const nivel = await exigirTresVias(tx, contexto);
@@ -98,9 +104,10 @@ export type EntradaDeResolverDiferencia = Readonly<{
 
 /**
  * Resolver una diferencia abierta (N4): qué se hace con ella, con su motivo escrito; queda quién y cuándo. Guard `diferencias_de_compra.resolver` (gerente y administrador). Completa lo
- * iniciado: no pide la perilla. Repetir lo mismo (misma resolución y mismo motivo) devuelve `yaEstaba` sin escribir; resolverla distinto, `DIFERENCIA_YA_RESUELTA` (no se reabre: si hay
- * que corregir, se anula la conciliación y se concilia de nuevo); una anulada, `DIFERENCIA_ANULADA`. La fila se bloquea: dos resoluciones a la vez dejan una sola. «Dejarla abierta»
- * es no resolverla. `NOTA_DE_CREDITO` y `DEVOLUCION` son por ahora la etiqueta: el documento llega con su tramo.
+ * iniciado: no pide la perilla. `ACEPTADA` y `CORREGIDA_POR_EL_PROVEEDOR` la resuelven en el acto; las otras cuatro (nota de crédito, nota de débito, devolución y factura complementaria)
+ * la dejan ESPERANDO_DOCUMENTO: pasa a resuelta solo cuando se vincula un documento que cubre su importe. Repetir lo mismo (misma resolución y mismo motivo) devuelve `yaEstaba` sin
+ * escribir ni auditar; resolverla o pedirla distinto, `DIFERENCIA_YA_RESUELTA` (no se reabre: si hay que corregir, se anula la conciliación y se concilia de nuevo); una anulada,
+ * `DIFERENCIA_ANULADA`. La fila se bloquea: dos resoluciones a la vez dejan una sola. «Dejarla abierta» es no resolverla.
  */
 export function armarResolverDiferencia(dependencias: DependenciasDeCompras) {
   return async function resolverDiferencia(
@@ -124,26 +131,37 @@ export function armarResolverDiferencia(dependencias: DependenciasDeCompras) {
           const diferencia = await tx.diferenciasDeCompra.bloquear(empresaId, entrada.diferenciaId);
           if (diferencia === null) return err("DIFERENCIA_NO_ENCONTRADA");
           if (diferencia.estado === "ANULADA") return err("DIFERENCIA_ANULADA");
-          if (diferencia.estado === "RESUELTA") {
+          if (diferencia.estado === "RESUELTA" || diferencia.estado === "ESPERANDO_DOCUMENTO") {
             return diferencia.resolucion === pedida.valor.resolucion &&
               diferencia.motivo === pedida.valor.motivo
               ? ok({ yaEstaba: true })
               : err("DIFERENCIA_YA_RESUELTA");
           }
-          await tx.diferenciasDeCompra.resolver(empresaId, diferencia.id, {
-            por: persona,
-            resolucion: pedida.valor.resolucion,
-            motivo: pedida.valor.motivo,
-          });
+          const conDocumento = pideUnDocumento(pedida.valor.resolucion);
+          if (conDocumento) {
+            await tx.diferenciasDeCompra.pedirDocumento(empresaId, diferencia.id, {
+              por: persona,
+              resolucion: pedida.valor.resolucion,
+              motivo: pedida.valor.motivo,
+            });
+          } else {
+            await tx.diferenciasDeCompra.resolver(empresaId, diferencia.id, {
+              por: persona,
+              resolucion: pedida.valor.resolucion,
+              motivo: pedida.valor.motivo,
+            });
+          }
           await tx.auditoria.registrar({
             empresaId,
             actorPersonaId: persona,
-            accion: "DIFERENCIA_DE_COMPRA_RESUELTA",
+            accion: conDocumento
+              ? "DIFERENCIA_DE_COMPRA_DOCUMENTO_PEDIDO"
+              : "DIFERENCIA_DE_COMPRA_RESUELTA",
             entidad: "diferencia_de_compra",
             entidadId: diferencia.id,
             antes: { estado: "ABIERTA" },
             despues: {
-              estado: "RESUELTA",
+              estado: conDocumento ? "ESPERANDO_DOCUMENTO" : "RESUELTA",
               tipo: diferencia.tipo,
               resolucion: pedida.valor.resolucion,
               motivo: pedida.valor.motivo,
