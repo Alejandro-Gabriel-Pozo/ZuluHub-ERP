@@ -31,6 +31,7 @@ export type SentidoDeLosLotes = "PROXIMO_PRIMERO" | "LEJANO_PRIMERO";
 /** El orden FEFO: vencimiento (los que no vencen, al final), primer ingreso, id. El «sin asignar» siempre va último. Con `LEJANO_PRIMERO` los lotes con fecha van al revés (fecha, ingreso e id). */
 export function ordenarFefo<T extends LoteCandidato>(
   lotes: readonly T[],
+  // Stryker disable next-line StringLiteral: cualquier valor distinto de LEJANO_PRIMERO es el orden de siempre (el default es solo legibilidad)
   sentido: SentidoDeLosLotes = "PROXIMO_PRIMERO",
 ): T[] {
   const signo = sentido === "LEJANO_PRIMERO" ? -1 : 1;
@@ -41,15 +42,13 @@ export function ordenarFefo<T extends LoteCandidato>(
     if (aparte !== 0) return aparte;
     return (
       signo *
-      (compararVencimiento(a.vence, b.vence) ||
+      // Acá los dos tienen fecha o los dos no (los que no vencen ya quedaron al final): sin fecha vale «» y empata.
+      (compararTexto(a.vence ?? "", b.vence ?? "") ||
         compararTexto(a.primerIngreso, b.primerIngreso) ||
         compararTexto(a.loteId, b.loteId))
     );
   });
 }
-
-const compararVencimiento = (a: string | null, b: string | null): number =>
-  a === b ? 0 : a === null ? 1 : b === null ? -1 : compararTexto(a, b);
 
 /**
  * Reparte `unidades` (> 0) de una salida entre los lotes. Devuelve las asignaciones POSITIVAS (lo que sale de cada lote) en el orden en que
@@ -62,6 +61,7 @@ export function elegirLotesParaSalida(
   modo: ModoDeSalida,
   fechaDeNegocio: string,
   nombrado: string | null = null,
+  // Stryker disable next-line StringLiteral: el default solo documenta; cualquier otro valor ordena como siempre
   sentido: SentidoDeLosLotes = "PROXIMO_PRIMERO",
 ): readonly AsignacionDeLote[] {
   if (unidades <= 0n) throw new RangeError("lotes: la cantidad a repartir es mayor que cero");

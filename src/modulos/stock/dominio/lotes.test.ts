@@ -1,6 +1,7 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
+  elegirLoteDelExcedente,
   elegirLotesParaSalida,
   ordenarFefo,
   sumaDeAsignaciones,
@@ -104,6 +105,40 @@ describe("orden FEFO en el sentido inverso (el más lejano primero)", () => {
       { loteId: "A", unidades: 5n },
       { loteId: "nunca", unidades: 1n },
     ]);
+  });
+});
+
+describe("el lote que recibe un excedente de conciliación", () => {
+  it("el de vencimiento más próximo con existencia, disponible y con fecha", () => {
+    expect(
+      elegirLoteDelExcedente(
+        [
+          lote("tarde", { vence: "2026-12-20" }),
+          lote("pronto", { vence: "2026-11-12" }),
+          lote("sin-fecha", { vence: null }),
+          sinAsignar(5n),
+        ],
+        HOY,
+      ),
+    ).toBe("pronto");
+  });
+  it("salta lo que no sirve: el «sin asignar», lo sin existencia, lo vencido, lo no liberado y lo que no vence", () => {
+    const candidatos = [
+      sinAsignar(9n),
+      lote("vacio", { vence: "2026-11-11", existencia: 0n }),
+      lote("negativo", { vence: "2026-11-11", existencia: -1n }),
+      lote("vencido", { vence: "2026-11-09" }),
+      lote("cuarentena", { vence: "2026-11-11", calidad: "EN_CUARENTENA" }),
+      lote("rechazado", { vence: "2026-11-11", calidad: "RECHAZADO" }),
+      lote("sin-fecha", { vence: null }),
+      lote("bueno", { vence: "2026-12-30", calidad: "LIBERADO" }),
+    ];
+    expect(elegirLoteDelExcedente(candidatos, HOY)).toBe("bueno");
+    expect(elegirLoteDelExcedente(candidatos.slice(0, -1), HOY)).toBeNull();
+  });
+  it("«vence hoy» todavía sirve, con una unidad de existencia alcanza y sin lotes no hay dónde", () => {
+    expect(elegirLoteDelExcedente([lote("hoy", { vence: HOY, existencia: 1n })], HOY)).toBe("hoy");
+    expect(elegirLoteDelExcedente([], HOY)).toBeNull();
   });
 });
 
