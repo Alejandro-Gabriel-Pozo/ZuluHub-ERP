@@ -133,6 +133,15 @@ export function fuenteDeOrdenesDeCompra(
   );
 }
 
+/** (7): el proveedor tiene una diferencia de la conciliación `ABIERTA` o `ESPERANDO_DOCUMENTO` (la de la factura de origen). */
+export function fuenteDeDiferenciasDeConciliacion(
+  diferencias: Pick<RepositoriosDeCompras["diferenciasDelProveedor"], "hayDiferenciaSinCerrar">,
+): FuenteDeImpedimentos {
+  return fuenteDePendientes("compras", (empresa, parteId) =>
+    diferencias.hayDiferenciaSinCerrar(empresa, parteId),
+  );
+}
+
 /** (4): el cliente tiene un ticket EMITIDO (cerrado, todavía sin cobrar ni anular) a su nombre. */
 export function fuenteDeTicketsAbiertos(
   tickets: Pick<RepositoriosDeVentas["pendientesDelCliente"], "hayTicketEmitido">,
@@ -171,8 +180,7 @@ type ModulosDeLasFuentes = Readonly<{
 
 /**
  * El REGISTRO de fuentes: cada una con su id de la lista exigida. Es la única lista de fuentes registradas (el servidor arma de acá lo que impide; la pantalla, de acá, si ofrece el botón).
- * PENDIENTE (7) `DIFERENCIAS_DE_CONCILIACION`: necesita el estado `ESPERANDO_DOCUMENTO` de DIF-1a (PR #789, migración 0146), que todavía no está en `main`; mientras no se registre, la
- * pantalla no ofrece «Anonimizar».
+ * Las nueve fuentes de la lista del dueño están registradas (la 7, diferencias de conciliación, desde que DIF-1a, migración 0146, entró a `main`).
  */
 const REGISTRO_DE_FUENTES: readonly Readonly<{
   id: IdDeFuenteDeImpedimentos;
@@ -193,6 +201,10 @@ const REGISTRO_DE_FUENTES: readonly Readonly<{
     armar: (m) => fuenteDeCajaAbiertaConElCliente(m.ventas.pendientesDelCliente, m.sesiones),
   },
   {
+    id: "DIFERENCIAS_DE_CONCILIACION",
+    armar: (m) => fuenteDeDiferenciasDeConciliacion(m.compras.diferenciasDelProveedor),
+  },
+  {
     id: "ORDENES_DE_COMPRA_EN_BORRADOR",
     armar: (m) => fuenteDeOrdenesDeCompra(m.compras.ordenesPorEstado, "BORRADOR"),
   },
@@ -210,9 +222,19 @@ export function fuentesExigidasQueFaltan(
   return FUENTES_EXIGIDAS_PARA_ANONIMIZAR.filter((id) => !registradas.includes(id));
 }
 
-/** Si la pantalla puede ofrecer «Anonimizar»: solo con TODAS las fuentes exigidas registradas (condición del dueño: nunca el botón primero). */
+/**
+ * Si la base rechaza las altas sobre una persona anonimizada en TODAS las tablas atadas a una parte (migración 0151, DEC-CLI-003, PR-2 de PR-CLI-ANONIMIZAR). Sin ella, una orden, un ticket o un
+ * comprobante que entra a la vez que la anonimización puede dejar a la persona anonimizada con un pendiente. Se enciende (`true`) en el PR que prende el botón, con 0151 ya en `main`.
+ */
+const LA_BASE_RECHAZA_ALTAS_SOBRE_ANONIMIZADAS = false;
+
+/**
+ * Si la pantalla puede ofrecer «Anonimizar»: solo con TODAS las fuentes exigidas registradas (condición del dueño: nunca el botón primero) Y con la base protegida contra las altas concurrentes
+ * (`LA_BASE_RECHAZA_ALTAS_SOBRE_ANONIMIZADAS`). Hoy es falso por lo segundo.
+ */
 export const ANONIMIZACION_DISPONIBLE: boolean =
-  fuentesExigidasQueFaltan(FUENTES_REGISTRADAS).length === 0;
+  fuentesExigidasQueFaltan(FUENTES_REGISTRADAS).length === 0 &&
+  LA_BASE_RECHAZA_ALTAS_SOBRE_ANONIMIZADAS;
 
 /** Un módulo que guarda una copia de datos personales de la parte y sabe vaciarla en la transacción de quien anonimiza. */
 export type PasoDeCopiaDeParte = (

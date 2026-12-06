@@ -11,6 +11,7 @@ import {
   crearCopiasDePartes,
   crearImpedimentosDeAnonimizacion,
   fuenteDeCajaAbiertaConElCliente,
+  fuenteDeDiferenciasDeConciliacion,
   fuenteDeCuentaDelCliente,
   fuenteDeOrdenesDeCompra,
   fuenteDeSaldoDelLibro,
@@ -244,6 +245,27 @@ describe("las fuentes de operaciones pendientes (DEC-CLI-001, 06/12/2026)", () =
     expect(vistas).toEqual(Array(2).fill(`${EMPRESA}|s1|c1,c2`));
   });
 
+  it("diferencias de conciliación: pregunta por esta empresa y este proveedor; con una sin cerrar impide con UN motivo y sin ella no; falla cerrado", async () => {
+    const vistas: string[] = [];
+    const diferencias = (hay: boolean) => ({
+      hayDiferenciaSinCerrar: (empresa: string, parte: string) => {
+        vistas.push(`${empresa}|${parte}`);
+        return Promise.resolve(hay);
+      },
+    });
+    expect(await fuenteDeDiferenciasDeConciliacion(diferencias(true))(EMPRESA, PARTE)).toEqual([
+      { modulo: "compras", motivo: PENDIENTES },
+    ]);
+    expect(await fuenteDeDiferenciasDeConciliacion(diferencias(false))(EMPRESA, PARTE)).toEqual([]);
+    expect(vistas).toEqual(Array(2).fill(`${EMPRESA}|${PARTE}`));
+    await expect(
+      fuenteDeDiferenciasDeConciliacion({ hayDiferenciaSinCerrar: () => Promise.reject(roto) })(
+        EMPRESA,
+        PARTE,
+      ),
+    ).rejects.toBe(roto);
+  });
+
   it("falla CERRADO: si una fuente no puede leer, la excepción sale y la lista no sigue", async () => {
     const rota = { hayOrdenEnEstado: () => Promise.reject(roto) };
     await expect(fuenteDeOrdenesDeCompra(rota, "PEDIDA")(EMPRESA, PARTE)).rejects.toBe(roto);
@@ -284,8 +306,8 @@ describe("el botón nunca va primero (condición del dueño, 06/12/2026)", () =>
     expect(fuentesExigidasQueFaltan(FUENTES_EXIGIDAS_PARA_ANONIMIZAR)).toEqual([]);
   });
 
-  it("lo registrado hoy: todas menos las diferencias de conciliación (esperan el estado ESPERANDO_DOCUMENTO de DIF-1a, #789) y por eso la pantalla todavía NO ofrece «Anonimizar»", () => {
-    expect(fuentesExigidasQueFaltan(FUENTES_REGISTRADAS)).toEqual(["DIFERENCIAS_DE_CONCILIACION"]);
+  it("lo registrado hoy: todas las fuentes exigidas; la pantalla todavía NO ofrece «Anonimizar» porque falta la guarda de la base contra las altas concurrentes (migración 0151, PR-2)", () => {
+    expect(fuentesExigidasQueFaltan(FUENTES_REGISTRADAS)).toEqual([]);
     expect(ANONIMIZACION_DISPONIBLE).toBe(false);
   });
 });
