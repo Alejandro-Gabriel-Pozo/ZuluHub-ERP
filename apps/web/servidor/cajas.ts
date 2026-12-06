@@ -21,7 +21,7 @@ import { sucursalDelPedido } from "./sucursal-elegida";
 /**
  * «Cajas» de la configuración de caja: la lectura de la lista y las acciones de agregar, editar el nombre, desactivar y reactivar. Finas a propósito (ADR-015, punto 2): resuelven
  * QUIÉN y DÓNDE actúa y llaman a `src/composicion/cajas-web.ts`. La sucursal la fija el SERVIDOR: es la elegida en este dispositivo (cookie validada contra las que la persona puede
- * elegir, `sucursalDelPedido`), nunca la que diga el navegador; sin ninguna, «Elegí una sucursal» (nunca se asume «todas»). El caso de uso la vuelve a validar. El permiso, el límite del plan y la sesión
+ * elegir, `sucursalDelPedido`), nunca la que diga el navegador; sin ninguna, el genérico (nunca se asume «todas»). El caso de uso la vuelve a validar. El permiso, el límite del plan y la sesión
  * abierta los decide el servidor dentro de la transacción: la pantalla no replica ninguna regla.
  */
 
@@ -33,7 +33,7 @@ const dependencias: DependenciasDeCajasWeb = {
 
 const SIN_SUCURSAL = {
   ok: false,
-  error: errorDeCodigo("CAJA_SUCURSAL_SIN_ELEGIR"),
+  error: errorDeCodigo("CAJA_ACCION_NO_PERMITIDA"),
 } as const;
 
 /** La sucursal con la que trabaja la persona, o el genérico si no hay ninguna. La usa también la pantalla «Caja» (`sesion-de-caja.ts`): una regla, un lugar. */

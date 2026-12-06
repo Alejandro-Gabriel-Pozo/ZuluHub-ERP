@@ -1,10 +1,10 @@
 {
   "id": "DEC-CAJ-106",
   "fecha": "2026-12-05",
-  "quien": "sesión",
+  "quien": "dueño",
   "tipo": "PERMISOS",
-  "estado": "PENDIENTE_DE_OK",
-  "decision": "SUPUESTO: el enlace de «qué falta» solo lo ve quien tiene el permiso de esa pantalla; a los demás se les dice a quién pedírselo, sin enlace. El servidor decide en cada pedido.",
-  "que_cambia": "Hoy solo el gerente (cajas.crear) ve el enlace a Cajas cuando no hay caja. Revertir: ofrecerlo a todos (el servidor rechazaría a quien no puede). Sin migración.",
-  "donde": "Brief PR-CAJ-2 §7 (supuesto de diseño sin respuesta expresa del dueño); apps/web/servidor/ofertas-de-caja.ts (puedeCrearCajas); PantallaDeCaja.tsx"
+  "estado": "CONFIRMADA",
+  "decision": "El enlace de «qué falta» solo lo ve quien tiene el permiso de esa pantalla (los demás ven a quién pedírselo, sin enlace) y el servidor también rechaza a quien entra por el enlace directo sin permiso.",
+  "que_cambia": "Hoy solo el gerente (cajas.crear) ve el enlace a Cajas cuando no hay caja; el alta de una caja o una cuenta de cobro la rechaza el servidor a quien no tiene permiso. Revertir: ofrecer el enlace a todos. Sin migración.",
+  "donde": "Dueño, 05/12/2026 noche (2.ª tanda), vía el orquestador; brief PR-CAJ-2 §7; apps/web/servidor/ofertas-de-caja.ts (puedeCrearCajas); PantallaDeCaja.tsx"
 }

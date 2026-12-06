@@ -1,4 +1,10 @@
-import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
+import {
+  chromium,
+  type Browser,
+  type BrowserContext,
+  type Page,
+  type Request as PedidoDelNavegador,
+} from "playwright";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { precioDeBase, productoDeBase } from "../integracion/catalogo-apoyo";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
@@ -7,12 +13,11 @@ import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilan
 /**
  * «Dejar la caja lista sin ayuda» de punta a punta en la app REAL construida, con un navegador real y una base real (PR-CAJ-2, DEC-CAJ-101 y 105). La persona gerente de una empresa nueva:
  *  1. crea dos sucursales POR LA PANTALLA («Centro» y «Terminal»): cada una trae su «Caja 1» y el medio Efectivo, sin tocar la base;
- *     (con varias sucursales y ninguna elegida, la caja dice «Elegí una sucursal»);
  *  2. encuentra la configuración desde Cuenta (Cajas, Medios de pago y Cuentas de cobro: tres enlaces);
  *  3. abre la caja de Centro y vende en efectivo;
  *  4. crea el medio «Tarjeta de crédito» y la cuenta de cobro «Posnet Centro» POR PANTALLA, y vende con tarjeta eligiendo esa cuenta (la cuenta de Centro no se ofrece al cobrar en Terminal);
  *  5. una sucursal que nació SIN caja (la cargó alguien por la base) no deja la pantalla en blanco: dice qué falta y, al gerente, lo lleva a «Cajas»; al administrador y al operador les dice a quién pedírselo, sin enlace;
- *  6. un operador no ve la configuración en Cuenta y, por el enlace directo, el alta le sale apagada y no se crea nada (el rechazo del servidor lo prueban las pruebas de integración citadas abajo);
+ *  6. un operador no ve la configuración en Cuenta; si repite a mano el pedido de alta (la misma petición que mandó el gerente, con su sesión) el SERVIDOR lo rechaza y no se crea nada; y por la pantalla el botón sale apagado;
  *  7. el egreso de una salida de dinero se muestra con su nombre, no con la clase interna.
  * Lo ÚNICO que se siembra por la base es el producto «Medialuna» (el catálogo no es parte de la caja), la sucursal «Casa central» del mundo de pruebas y la sucursal sin caja del punto 5. Lo que esta prueba ve y las de
  * componentes y las de integración no: las acciones de servidor en el navegador, los enlaces armados por el servidor según el permiso y que la app compilada no rompa en ninguna de estas pantallas.
@@ -145,10 +150,6 @@ describe.skipIf(base === null)("recorrido: la caja lista sin ayuda", () => {
     ]);
     expect(await contar("medio_de_pago", "and tipo = 'EFECTIVO'")).toBe(1);
 
-    // Con varias sucursales y ninguna elegida, la caja dice qué falta («Elegí una sucursal») y no el genérico.
-    await ir("/caja");
-    await principal().getByText("Elegí una sucursal").waitFor();
-    expect(await principal().innerText()).not.toContain("Esta acción no está permitida");
     pantallaLimpia();
   });
 
@@ -253,7 +254,7 @@ describe.skipIf(base === null)("recorrido: la caja lista sin ayuda", () => {
     pantallaLimpia();
   });
 
-  it("6. el administrador ve las tres entradas; el operador no ve ninguna y, por el enlace directo, no puede enviar el alta (nada se crea)", async () => {
+  it("6. el administrador ve las tres entradas; el operador no ve ninguna y, aunque repita el pedido a mano, el servidor lo rechaza (nada se crea)", async () => {
     await conRol("ADMINISTRADOR");
     await ir("/cuenta");
     await pagina.getByRole("link", { name: "Cajas", exact: true }).waitFor();
@@ -280,19 +281,74 @@ describe.skipIf(base === null)("recorrido: la caja lista sin ayuda", () => {
     await pagina.getByRole("button", { name: "Cerrar sesión" }).waitFor();
     expect((await enlacesDe()).filter((e) => e.includes("→/caja/"))).toEqual([]);
 
+    // Lo que el servidor hace con un pedido que NO pasa por la pantalla (DEC-CAJ-106): el gerente crea una caja y una cuenta de cobro, se guardan esos dos pedidos tal cual salieron del navegador y se
+    // REPITEN con la sesión de quien no tiene permiso (la misma persona con otro rol), como si hubiera pegado la dirección y mandado el formulario a mano. El servidor tiene que rechazarlos.
+    // La caja se crea en la sucursal que nació sin ninguna (el plan base admite una por sucursal): el camino de «falta caja» → crearla.
+    await conRol("GERENTE");
+    await elegirSucursal("Sin caja");
+    const guardados: { url: string; headers: Record<string, string>; cuerpo: Buffer }[] = [];
+    const alPedir = (pedido: PedidoDelNavegador) => {
+      const cabeceras = pedido.headers();
+      if (pedido.method() !== "POST" || cabeceras["next-action"] === undefined) return;
+      const { cookie: _cookie, host: _host, "content-length": _largo, ...resto } = cabeceras;
+      guardados.push({
+        url: pedido.url(),
+        headers: resto,
+        cuerpo: pedido.postDataBuffer() ?? Buffer.alloc(0),
+      });
+    };
+    pagina.on("request", alPedir);
+    await ir("/caja/cajas/nuevo");
+    await pagina.getByLabel("Nombre").fill("Caja 1");
+    await pagina.getByRole("button", { name: "Guardar" }).click();
+    await pagina.waitForURL(/\/caja\/cajas$/, { timeout: 30_000 });
+    await ir("/caja/cuentas-de-cobro/nuevo");
+    await pagina.getByLabel("Nombre").fill("Posnet del gerente");
+    await pagina.getByLabel("Sucursal").selectOption({ label: "Centro" });
+    await pagina.getByRole("button", { name: "Guardar" }).click();
+    await pagina.waitForURL(/\/caja\/cuentas-de-cobro$/, { timeout: 30_000 });
+    pagina.off("request", alPedir);
+    expect(guardados).toHaveLength(2);
     const cajasAntes = await contar("caja");
     const cuentasAntes = await contar("cuenta_de_cobro");
+    expect(
+      await contar(
+        "caja",
+        "and sucursal_id = (select id from sucursal where empresa_id = $1 and nombre = 'Sin caja')",
+      ),
+    ).toBe(1);
+    expect(await contar("cuenta_de_cobro", "and nombre = 'Posnet del gerente'")).toBe(1);
+
+    // Se repite desde el propio navegador (misma dirección, mismas cookies de la persona): el nombre `.localhost` solo lo resuelve Chromium.
+    const repetir = async (pedido: (typeof guardados)[number]): Promise<string> => {
+      await ir("/cuenta");
+      const cuerpo = pedido.cuerpo.toString("base64");
+      return (await pagina.evaluate(
+        `(async () => { const r = await fetch(${JSON.stringify(pedido.url)}, { method: "POST", credentials: "same-origin", headers: ${JSON.stringify(pedido.headers)}, body: Uint8Array.from(atob(${JSON.stringify(cuerpo)}), (c) => c.charCodeAt(0)) }); return await r.text(); })()`,
+      )) as string;
+    };
+    for (const rol of ["OPERADOR", "ADMINISTRADOR"] as const) {
+      await conRol(rol);
+      for (const [indice, pedido] of guardados.entries()) {
+        // La caja solo la crea el gerente; la cuenta de cobro, también el administrador (el administrador queda afuera de la caja).
+        if (rol === "ADMINISTRADOR" && indice === 1) continue;
+        const texto = await repetir(pedido);
+        expect(texto, `${rol} repite el pedido ${indice}`).toContain('"codigo":"SIN_PERMISO"');
+        expect(texto).not.toContain("REPETID");
+      }
+    }
+    expect(await contar("caja")).toBe(cajasAntes);
+    expect(await contar("cuenta_de_cobro")).toBe(cuentasAntes);
+
+    // Y por la pantalla: el formulario se abre por el enlace directo pero el botón sale apagado.
+    await conRol("OPERADOR");
     for (const [ruta, nombre] of [
-      ["/caja/cajas/nuevo", "Caja 2"],
+      ["/caja/cajas/nuevo", "Caja 3"],
       ["/caja/cuentas-de-cobro/nuevo", "Posnet del operador"],
     ] as const) {
       await ir(ruta);
       await pagina.getByLabel("Nombre").fill(nombre);
-      const guardar = pagina.getByRole("button", { name: "Guardar" });
-      // El formulario se abre por el enlace directo, pero el botón sale apagado: no hay forma de enviarlo desde la pantalla. Que el SERVIDOR rechace al operador aunque llegue el pedido lo prueban
-      // `test/integracion/cuentas-y-cajas-web.test.ts` («quien solo opera no agrega ni desactiva», SIN_PERMISO) y `caja-configuracion-casos-de-uso.test.ts` (el rol decide cada caso).
-      expect(await guardar.isDisabled()).toBe(true);
-      expect(await pagina.getByLabel("Nombre").inputValue()).toBe(nombre);
+      expect(await pagina.getByRole("button", { name: "Guardar" }).isDisabled()).toBe(true);
     }
     expect(await contar("caja")).toBe(cajasAntes);
     expect(await contar("cuenta_de_cobro")).toBe(cuentasAntes);

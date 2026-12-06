@@ -21,8 +21,8 @@ import {
   iniciarCierreDeCajaAccion,
 } from "../../acciones-de-sesion-de-caja";
 
-// `/caja`: la pantalla «Caja» del mostrador de la sucursal elegida en el dispositivo (maqueta `caja.html`): abrir, jornada, contar y cerrar. Sin sucursal elegida no se asume «todas»: dice «Elegí una sucursal». Sin ninguna caja en la sucursal,
-// dice qué falta y adónde ir. Con el módulo `caja` en desarrollo el servidor rechaza la lectura y sale su motivo. Con una sesión en cierre se lee además lo que hay que contar.
+// `/caja`: la pantalla «Caja» del mostrador de la sucursal elegida en el dispositivo (maqueta `caja.html`): abrir, jornada, contar y cerrar. Sin sucursal elegida no se asume «todas»: sale el
+// genérico. Sin ninguna caja en la sucursal, dice qué falta y adónde ir. Con el módulo `caja` en desarrollo el servidor rechaza la lectura y sale su motivo. Con una sesión en cierre se lee además lo que hay que contar.
 export default async function PaginaDeLaCaja() {
   return pantallaDeOperacion({ titulo: "caja.pantalla.titulo" }, async ({ contexto }) => {
     const lectura = await cargarLaCajaDeLaSucursal(contexto);
