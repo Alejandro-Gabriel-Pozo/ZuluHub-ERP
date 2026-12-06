@@ -290,7 +290,12 @@ describe.skipIf(base === null)("recorrido: la caja lista sin ayuda", () => {
     const alPedir = (pedido: PedidoDelNavegador) => {
       const cabeceras = pedido.headers();
       if (pedido.method() !== "POST" || cabeceras["next-action"] === undefined) return;
-      const { cookie: _cookie, host: _host, "content-length": _largo, ...resto } = cabeceras;
+      // Las cabeceras propias de la conexión las pone el navegador al repetir el pedido.
+      const resto = Object.fromEntries(
+        Object.entries(cabeceras).filter(
+          ([nombre]) => !["cookie", "host", "content-length"].includes(nombre),
+        ),
+      );
       guardados.push({
         url: pedido.url(),
         headers: resto,
@@ -323,9 +328,9 @@ describe.skipIf(base === null)("recorrido: la caja lista sin ayuda", () => {
     const repetir = async (pedido: (typeof guardados)[number]): Promise<string> => {
       await ir("/cuenta");
       const cuerpo = pedido.cuerpo.toString("base64");
-      return (await pagina.evaluate(
+      return pagina.evaluate<string>(
         `(async () => { const r = await fetch(${JSON.stringify(pedido.url)}, { method: "POST", credentials: "same-origin", headers: ${JSON.stringify(pedido.headers)}, body: Uint8Array.from(atob(${JSON.stringify(cuerpo)}), (c) => c.charCodeAt(0)) }); return await r.text(); })()`,
-      )) as string;
+      );
     };
     for (const rol of ["OPERADOR", "ADMINISTRADOR"] as const) {
       await conRol(rol);
