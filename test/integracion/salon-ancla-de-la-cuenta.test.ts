@@ -263,6 +263,118 @@ describe.skipIf(base === null)("salón: la base cuida el ancla de la cuenta de u
     expect(desactivadas + abiertas).toBe(100);
   });
 
+  it("(a2) carrera a nivel SQL con el rol de la aplicación, 100 rondas en READ COMMITTED y 100 en SERIALIZABLE: nunca queda una mesa inactiva con una cuenta abierta, ni se cuela un error crudo", async () => {
+    const aBase = m.propia.base;
+    for (const aislamiento of ["read committed", "serializable"] as const) {
+      let ganoLaCuenta = 0;
+      let ganoLaDesactivacion = 0;
+      for (let tanda = 0; tanda < 5; tanda++) {
+        const escenario = await m.escenario();
+        for (let i = 0; i < 20; i++) {
+          proxima = i;
+          const id = await mesa(escenario);
+          const [a, b] = await Promise.all([
+            SesionDePrueba.abrir(aBase, "pedernal_app", escenario.gerente, aislamiento),
+            SesionDePrueba.abrir(aBase, "pedernal_app", escenario.gerente, aislamiento),
+          ]);
+          try {
+            const [abrio, desactivo] = await Promise.all([
+              (async () => {
+                const r = await a.directo(SQL_CUENTA, [
+                  randomUUID(),
+                  escenario.empresa,
+                  escenario.sucursal,
+                  "salon.mesa",
+                  id,
+                  escenario.gerente.personaId,
+                ]);
+                if (!r.ok) {
+                  await a.deshacer();
+                  return r;
+                }
+                return a.confirmar();
+              })(),
+              (async () => {
+                for (const sql of [
+                  "update mesa_celda set activa = false where mesa_id = $1",
+                  "update mesa set activa = false where id = $1",
+                ]) {
+                  const r = await b.directo(sql, [id]);
+                  if (!r.ok) {
+                    await b.deshacer();
+                    return r;
+                  }
+                }
+                return b.confirmar();
+              })(),
+            ]);
+            // Los rechazos son errores de la base conocidos (disparador o serialización), nunca otra cosa.
+            for (const r of [abrio, desactivo]) {
+              if (!r.ok) {
+                expect([
+                  "23514:cuenta_ancla_mesa_inactiva",
+                  "23514:mesa_con_cuenta_abierta",
+                  "40001:",
+                  "40P01:",
+                ]).toContain(`${r.codigo}:${r.restriccion ?? ""}`);
+              }
+            }
+            expect(abrio.ok && desactivo.ok).toBe(false);
+            if (abrio.ok) ganoLaCuenta++;
+            if (desactivo.ok) ganoLaDesactivacion++;
+          } finally {
+            await a.cerrar();
+            await b.cerrar();
+          }
+        }
+        const rotas = await dueno.query(
+          `select m.id from mesa m join cuenta_consumo c on c.ancla_tipo = 'salon.mesa' and c.ancla_id = m.id and c.empresa_id = m.empresa_id and c.estado = 'ABIERTA'
+            where m.empresa_id = $1 and not m.activa`,
+          [escenario.empresa],
+        );
+        expect(rotas.rows, aislamiento).toEqual([]);
+      }
+      // Alguien ganó siempre (a lo sumo uno por ronda): las 100 rondas no terminaron todas en rechazo de los dos.
+      expect(ganoLaCuenta + ganoLaDesactivacion, aislamiento).toBeGreaterThan(0);
+    }
+  });
+
+  it("no hay camino que reabra una cuenta cerrada o anulada: la base lo rechaza aun con SQL del dueño, así que el disparador del ancla no necesita mirar el estado", async () => {
+    const id = await mesa(e);
+    const cuenta = randomUUID();
+    expect(await abrirCuenta(e, e.sucursal, "salon.mesa", id, cuenta)).toBeNull();
+    const cierre = await comoApp(e);
+    try {
+      expect(
+        (
+          await cierre.intentar(
+            "update cuenta_consumo set estado = 'ANULADA', resuelta_en = now(), resuelta_por = $2, motivo = 'MESA_LIBERADA' where id = $1",
+            [cuenta, e.gerente.personaId],
+          )
+        ).ok,
+      ).toBe(true);
+      expect((await cierre.confirmar()).ok).toBe(true);
+    } finally {
+      await cierre.cerrar();
+    }
+    const reabre = await comoApp(e);
+    try {
+      const r = await reabre.intentar(
+        "update cuenta_consumo set estado = 'ABIERTA', resuelta_en = null, resuelta_por = null, motivo = null where id = $1",
+        [cuenta],
+      );
+      expect(r.ok ? "ok" : `${r.codigo}:${r.restriccion}`).toBe("23514:cuenta_resuelta_congelada");
+    } finally {
+      await reabre.cerrar();
+    }
+    await expect(
+      dueno.query(
+        "update cuenta_consumo set estado = 'ABIERTA', resuelta_en = null, resuelta_por = null, motivo = null where id = $1",
+        [cuenta],
+      ),
+    ).rejects.toThrow(/cerrada o anulada no se puede modificar/);
+  });
+
   it("(f) los casos de uso devuelven errores traducidos: tomar pedido en una mesa desactivada es MESA_INACTIVA y desactivar una con cuenta abierta es MESA_CON_CUENTA", async () => {
     const a = await mesa(e);
     const b = await mesa(e);

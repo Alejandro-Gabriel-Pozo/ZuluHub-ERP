@@ -8,6 +8,9 @@
 --  2. `mesa_sin_cuenta_abierta` (BEFORE UPDATE de `activa`, solo al pasar de activa a inactiva): rechaza (`mesa_con_cuenta_abierta`) si existe una cuenta ABIERTA anclada a esa mesa.
 -- La carrera «desactivar la mesa» contra «abrir su cuenta»: o la cuenta ve la mesa ya inactiva (y se rechaza) o la desactivación ve la cuenta ya abierta (y se rechaza); con SERIALIZABLE la base aborta a uno (40001) y el reintento ve el estado nuevo.
 --
+-- REAPERTURA: no existe un camino que pase una cuenta de CERRADA o ANULADA a ABIERTA sin cambiar el ancla (el disparador `cuenta_validar_cambio`, 0028 y 0038, rechaza todo cambio de una cuenta resuelta: `cuenta_resuelta_congelada`), por eso el disparador del ancla
+-- mira solo `ancla_tipo, ancla_id` y no `estado`; lo prueba `salon-ancla-de-la-cuenta.test.ts`. Si algún día se admite reabrir una cuenta, hay que sumar `estado` a la lista del disparador.
+--
 -- DATOS EXISTENTES: los disparadores rigen solo para escrituras NUEVAS. Esta migración NO toca lo que ya hay: al empezar cuenta (RAISE NOTICE, sin cambiar nada) las cuentas ABIERTAS ancladas a una mesa inexistente, de otra sucursal o inactiva, para que el
 -- dueño las vea en el registro de la migración. La consulta de solo lectura equivalente está en el encabezado de la reversión.
 -- Reversión: `migraciones/reversiones/0148_revertir_ancla_de_la_cuenta_de_mesa.sql` (quita los dos disparadores y las dos funciones; no pierde ningún dato).
