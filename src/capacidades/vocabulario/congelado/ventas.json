@@ -236,6 +236,58 @@
   "ventas.ticket.anular": {
     "porDefecto": "Anular"
   },
+  "ventas.ticket.anular_y_devolver": {
+    "porDefecto": "Anular y devolver el dinero",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-cobrar.ts",
+        "nombre": "textosDeCobrar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-100"
+    }
+  },
+  "ventas.ticket.devuelto_en_parte_antes": {
+    "porDefecto": "Devuelto en parte antes",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-cobrar.ts",
+        "nombre": "textosDeCobrar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-100"
+    }
+  },
+  "ventas.ticket.se_devuelve_en_caja": {
+    "porDefecto": "Se devuelve en caja:",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-cobrar.ts",
+        "nombre": "textosDeCobrar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-100"
+    }
+  },
+  "ventas.ticket.abrir_la_caja_para_devolver": {
+    "porDefecto": "Hay que abrir la caja para devolver el dinero.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-cobrar.ts",
+        "nombre": "textosDeCobrar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-100"
+    }
+  },
   "ventas.ticket.motivo": {
     "porDefecto": "Motivo"
   },

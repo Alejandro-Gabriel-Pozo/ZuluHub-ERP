@@ -29,6 +29,7 @@ import {
 } from "../../src/modulos/cierre/publico";
 import { rubrosParaCaja } from "../../src/composicion/tx-de-caja";
 import { crearRepositoriosDeCompras } from "../../src/modulos/compras/publico";
+import { crearRepositorioDeTickets, type VentasDb } from "../../src/modulos/ventas/publico";
 import type { ContextoOperativo } from "../../src/contexto/contexto";
 import {
   crearRepositorioDeArqueos,
@@ -149,6 +150,12 @@ export function crearEntornoDeCaja(
             )
           )?.activo === true,
       },
+      // Lo único que caja mira del ticket (VFCP-9): como la composición, con el repositorio de ventas.
+      ticketAnuladoDeLaCobranza: (empresa, cobranza) =>
+        crearRepositorioDeTickets(db.withTables<VentasDb>()).ticketAnuladoDeLaCobranza(
+          empresa,
+          cobranza,
+        ),
       cobros: crearRepositorioDeCobros(db.withTables<CajaDb>()),
       arqueos: crearRepositorioDeArqueos(db.withTables<CajaDb>()),
       correcciones: crearRepositorioDeCorrecciones(db.withTables<CajaDb>()),

@@ -110,6 +110,7 @@ describe.skipIf(base === null)("composición web: el papel del ticket", () => {
       ejemplarBaseId: otra.ejemplarId,
       ejemplarNuevoId: nuevoId(),
       motivo: "Se cobró de más",
+      cajaId: await m.cajaDelCobro(otra.ticketId),
     });
     expect(anulado.ok).toBe(true);
     const antes = await rastros(a);
