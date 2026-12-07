@@ -30,6 +30,7 @@ const linea = (numero: number, cambios: Record<string, unknown> = {}) => ({
   unidadDeCompraId: "KILOGRAMO",
   cantidadEnStock: "2000.0000",
   unidadDeStockId: "GRAMO",
+  entroAlStock: true,
   importe: pesos("2000.00"),
   costoPorUnidadDeStock: pesos("1.000000"),
   precioPor: { tipo: "UNIDAD" as const, unidadId: "KILOGRAMO" },

@@ -4,11 +4,22 @@ import { importeDesdeTexto } from "../primitivas/dinero/importe";
 import { ARS } from "../primitivas/dinero/moneda";
 import { err, ok } from "../primitivas/resultado/resultado";
 import {
+  ANONIMIZACION_DISPONIBLE,
+  REGISTRO_DE_FUENTES,
+  anonimizacionDisponible,
+  type ModulosDeLasFuentes,
+  FUENTES_EXIGIDAS_PARA_ANONIMIZAR,
+  FUENTES_REGISTRADAS,
   armarAnonimizacionDePartesEnTx,
   crearCopiasDePartes,
   crearImpedimentosDeAnonimizacion,
+  fuenteDeCajaAbiertaConElCliente,
+  fuenteDeDiferenciasDeConciliacion,
   fuenteDeCuentaDelCliente,
+  fuenteDeOrdenesDeCompra,
   fuenteDeSaldoDelLibro,
+  fuenteDeTicketsAbiertos,
+  fuentesExigidasQueFaltan,
   type PasoDeCopiaDeParte,
 } from "./anonimizacion-de-partes";
 
@@ -185,5 +196,161 @@ describe("la lista de fuentes de impedimentos y los pasos de copia", () => {
     expect(await anonimizacionDePartes.copias.anonimizarCopiasEnTx(EMPRESA, PARTE, AHORA)).toEqual(
       ok(null),
     );
+  });
+});
+
+describe("las fuentes de operaciones pendientes (DEC-CLI-001, 06/12/2026)", () => {
+  const PENDIENTES = "OPERACIONES_PENDIENTES";
+  const respuesta = (hay: boolean, vistas: string[] = []) => ({
+    hayOrdenEnEstado: (empresa: string, parte: string, estado: string) => {
+      vistas.push(`${empresa}|${parte}|${estado}`);
+      return Promise.resolve(hay);
+    },
+  });
+
+  it("órdenes de compra: pregunta por esta empresa, esta parte y el estado pedido; con una orden impide con UN motivo y sin ella no", async () => {
+    const vistas: string[] = [];
+    expect(
+      await fuenteDeOrdenesDeCompra(respuesta(true, vistas), "PEDIDA")(EMPRESA, PARTE),
+    ).toEqual([{ modulo: "compras", motivo: PENDIENTES }]);
+    expect(
+      await fuenteDeOrdenesDeCompra(respuesta(false, vistas), "BORRADOR")(EMPRESA, PARTE),
+    ).toEqual([]);
+    expect(vistas).toEqual([`${EMPRESA}|${PARTE}|PEDIDA`, `${EMPRESA}|${PARTE}|BORRADOR`]);
+  });
+
+  it("tickets abiertos y caja abierta con el cliente: la caja se pregunta con lo que Ventas dice y solo impide si alguna sesión no se cerró", async () => {
+    const pendientes = (emitido: boolean) => ({
+      hayTicketEmitido: () => Promise.resolve(emitido),
+      cajaDeSusTickets: () => Promise.resolve({ sesiones: ["s1"], cobros: ["c1", "c2"] }),
+    });
+    expect(await fuenteDeTicketsAbiertos(pendientes(true))(EMPRESA, PARTE)).toEqual([
+      { modulo: "ventas", motivo: PENDIENTES },
+    ]);
+    expect(await fuenteDeTicketsAbiertos(pendientes(false))(EMPRESA, PARTE)).toEqual([]);
+    const vistas: string[] = [];
+    const caja = (hay: boolean) => ({
+      hayNoCerradaEntre: (
+        empresa: string,
+        sesiones: readonly string[],
+        movimientos: readonly string[],
+      ) => {
+        vistas.push(`${empresa}|${sesiones.join(",")}|${movimientos.join(",")}`);
+        return Promise.resolve(hay);
+      },
+    });
+    expect(
+      await fuenteDeCajaAbiertaConElCliente(pendientes(false), caja(true))(EMPRESA, PARTE),
+    ).toEqual([{ modulo: "caja", motivo: PENDIENTES }]);
+    expect(
+      await fuenteDeCajaAbiertaConElCliente(pendientes(false), caja(false))(EMPRESA, PARTE),
+    ).toEqual([]);
+    expect(vistas).toEqual(Array(2).fill(`${EMPRESA}|s1|c1,c2`));
+  });
+
+  it("diferencias de conciliación: pregunta por esta empresa y este proveedor; con una sin cerrar impide con UN motivo y sin ella no; falla cerrado", async () => {
+    const vistas: string[] = [];
+    const diferencias = (hay: boolean) => ({
+      hayDiferenciaSinCerrar: (empresa: string, parte: string) => {
+        vistas.push(`${empresa}|${parte}`);
+        return Promise.resolve(hay);
+      },
+    });
+    expect(await fuenteDeDiferenciasDeConciliacion(diferencias(true))(EMPRESA, PARTE)).toEqual([
+      { modulo: "compras", motivo: PENDIENTES },
+    ]);
+    expect(await fuenteDeDiferenciasDeConciliacion(diferencias(false))(EMPRESA, PARTE)).toEqual([]);
+    expect(vistas).toEqual(Array(2).fill(`${EMPRESA}|${PARTE}`));
+    await expect(
+      fuenteDeDiferenciasDeConciliacion({ hayDiferenciaSinCerrar: () => Promise.reject(roto) })(
+        EMPRESA,
+        PARTE,
+      ),
+    ).rejects.toBe(roto);
+  });
+
+  it("falla CERRADO: si una fuente no puede leer, la excepción sale y la lista no sigue", async () => {
+    const rota = { hayOrdenEnEstado: () => Promise.reject(roto) };
+    await expect(fuenteDeOrdenesDeCompra(rota, "PEDIDA")(EMPRESA, PARTE)).rejects.toBe(roto);
+    await expect(
+      fuenteDeTicketsAbiertos({ hayTicketEmitido: () => Promise.reject(roto) })(EMPRESA, PARTE),
+    ).rejects.toBe(roto);
+    await expect(
+      fuenteDeCajaAbiertaConElCliente(
+        { cajaDeSusTickets: () => Promise.reject(roto) },
+        { hayNoCerradaEntre: () => Promise.resolve(false) },
+      )(EMPRESA, PARTE),
+    ).rejects.toBe(roto);
+  });
+});
+
+describe("el botón nunca va primero (condición del dueño, 06/12/2026)", () => {
+  it("la lista exigida son las siete fuentes propias (las otras cuatro del dueño las cubre el saldo del libro), sin repetir", () => {
+    expect([...FUENTES_EXIGIDAS_PARA_ANONIMIZAR].sort()).toEqual(
+      [
+        "CAJA_ABIERTA_CON_EL_CLIENTE",
+        "CUENTA_CORRIENTE_DEL_CLIENTE",
+        "DIFERENCIAS_DE_CONCILIACION",
+        "ORDENES_DE_COMPRA_EN_BORRADOR",
+        "ORDENES_DE_COMPRA_PEDIDAS",
+        "SALDO_DEL_LIBRO",
+        "TICKETS_ABIERTOS",
+      ].sort(),
+    );
+    expect(new Set(FUENTES_EXIGIDAS_PARA_ANONIMIZAR).size).toBe(
+      FUENTES_EXIGIDAS_PARA_ANONIMIZAR.length,
+    );
+  });
+
+  it("sin todas las fuentes registradas no hay botón; con todas, sí", () => {
+    expect(fuentesExigidasQueFaltan([])).toEqual([...FUENTES_EXIGIDAS_PARA_ANONIMIZAR]);
+    const sinUna = FUENTES_EXIGIDAS_PARA_ANONIMIZAR.filter((id) => id !== "TICKETS_ABIERTOS");
+    expect(fuentesExigidasQueFaltan(sinUna)).toEqual(["TICKETS_ABIERTOS"]);
+    expect(fuentesExigidasQueFaltan(FUENTES_EXIGIDAS_PARA_ANONIMIZAR)).toEqual([]);
+  });
+
+  it("lo registrado hoy: todas las fuentes exigidas y la base ya rechaza las altas sobre una persona anonimizada (migración 0151): la pantalla ofrece «Anonimizar»", () => {
+    expect(fuentesExigidasQueFaltan(FUENTES_REGISTRADAS)).toEqual([]);
+    expect(ANONIMIZACION_DISPONIBLE).toBe(true);
+  });
+
+  it("el botón se ofrece solo con TODAS las fuentes exigidas Y la base protegida: cada condición sola no alcanza", () => {
+    const todas = [...FUENTES_EXIGIDAS_PARA_ANONIMIZAR];
+    const sinUna = todas.filter((id) => id !== "CAJA_ABIERTA_CON_EL_CLIENTE");
+    expect(anonimizacionDisponible(todas, true)).toBe(true);
+    expect(anonimizacionDisponible(todas, false)).toBe(false);
+    expect(anonimizacionDisponible(sinUna, true)).toBe(false);
+    expect(anonimizacionDisponible(sinUna, false)).toBe(false);
+    expect(anonimizacionDisponible([], true)).toBe(false);
+  });
+
+  it("el registro arma cada orden de compra con SU estado: la pedida pregunta por «PEDIDA» y la de borrador por «BORRADOR», y solo impide la que corresponde", async () => {
+    const vistas: string[] = [];
+    // Hay una orden solo en el estado que se diga: cualquier otro estado no impide.
+    const hayEn = (estadoConOrden: string) => ({
+      hayOrdenEnEstado: (_e: string, _p: string, estado: string) => {
+        vistas.push(estado);
+        return Promise.resolve(estado === estadoConOrden);
+      },
+    });
+    const armar = (id: string, m: ModulosDeLasFuentes) =>
+      REGISTRO_DE_FUENTES.find((r) => r.id === id)!.armar(m);
+    const modulos = (estadoConOrden: string) =>
+      ({ compras: { ordenesPorEstado: hayEn(estadoConOrden) } }) as unknown as ModulosDeLasFuentes;
+
+    const pedida = armar("ORDENES_DE_COMPRA_PEDIDAS", modulos("PEDIDA"));
+    const borrador = armar("ORDENES_DE_COMPRA_EN_BORRADOR", modulos("BORRADOR"));
+    const pedidaSinOrden = armar("ORDENES_DE_COMPRA_PEDIDAS", modulos("BORRADOR"));
+    const borradorSinOrden = armar("ORDENES_DE_COMPRA_EN_BORRADOR", modulos("PEDIDA"));
+
+    expect(await pedida(EMPRESA, PARTE)).toEqual([
+      { modulo: "compras", motivo: "OPERACIONES_PENDIENTES" },
+    ]);
+    expect(await borrador(EMPRESA, PARTE)).toEqual([
+      { modulo: "compras", motivo: "OPERACIONES_PENDIENTES" },
+    ]);
+    expect(await pedidaSinOrden(EMPRESA, PARTE)).toEqual([]);
+    expect(await borradorSinOrden(EMPRESA, PARTE)).toEqual([]);
+    expect(vistas).toEqual(["PEDIDA", "BORRADOR", "PEDIDA", "BORRADOR"]);
   });
 });

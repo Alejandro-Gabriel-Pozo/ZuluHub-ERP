@@ -302,6 +302,71 @@ describe.skipIf(base === null)("composición web: recuperar un saldo a favor", (
     expect(await espejos(m)).toBe(0);
   });
 
+  it("EN EFECTIVO (CP-4b): la pantalla manda la caja y el rótulo del movimiento; el efectivo entra a esa caja, una sola vez aunque se envíe dos veces, y una caja de más o de menos se rechaza con el genérico", async () => {
+    const m = await armarMundo(c);
+    const a = await anticipo(m);
+    const caja = await c.cajaAbierta(m.e, "5000.00");
+    const efectivoDeLaCaja = async () =>
+      (
+        await c.filas<{ t: string }>(
+          "select coalesce(sum(importe), 0)::text as t from movimiento_caja where sesion_id = $1",
+          [caja.sesionId],
+        )
+      )[0]?.t;
+    const clave = nuevoId();
+    const enEfectivo = (extra: Record<string, unknown> = {}) =>
+      pedido(m, a, {
+        clave,
+        medio: "EFECTIVO",
+        cajaId: caja.cajaId,
+        motivoDeCaja: "Reintegro del proveedor",
+        ...extra,
+      });
+    const r = dato(await registrarUnReintegro(d, m.e.gerente, enEfectivo()));
+    expect(dato(await registrarUnReintegro(d, m.e.gerente, enEfectivo()))).toEqual({
+      reintegroId: r.reintegroId,
+      yaExistia: true,
+    });
+    expect(await efectivoDeLaCaja()).toBe("5300.00");
+    // Sin caja con efectivo, o una caja con otro medio, o sin el rótulo: el genérico y nada queda.
+    const antes = await cabeceras(m);
+    esGenerico(
+      await registrarUnReintegro(
+        d,
+        m.e.gerente,
+        enEfectivo({ clave: nuevoId(), cajaId: undefined }),
+      ),
+    );
+    esGenerico(
+      await registrarUnReintegro(d, m.e.gerente, enEfectivo({ clave: nuevoId(), medio: "QR" })),
+    );
+    esGenerico(
+      await registrarUnReintegro(
+        d,
+        m.e.gerente,
+        enEfectivo({ clave: nuevoId(), motivoDeCaja: undefined }),
+      ),
+    );
+    esGenerico(
+      await registrarUnReintegro(
+        d,
+        m.e.gerente,
+        enEfectivo({ clave: nuevoId(), sucursalId: m.e.sucursal }),
+      ),
+    );
+    expect(await cabeceras(m)).toBe(antes);
+    expect(await efectivoDeLaCaja()).toBe("5300.00");
+    // Anular saca la plata de la misma sesión.
+    dato(
+      await anularUnReintegro(d, m.e.gerente, {
+        clave: nuevoId(),
+        reintegroId: r.reintegroId,
+        motivo: "Se cargó mal",
+      }),
+    );
+    expect(await efectivoDeLaCaja()).toBe("5000.00");
+  });
+
   it("ANULAR UNA NOTA CON REINTEGRO (decisión del dueño, 05/12): no se bloquea, pide motivo y la cuenta muestra lo que queda a cargo de la empresa", async () => {
     const m = await armarMundo(c);
     c.encenderPerilla("recepcion_separada");

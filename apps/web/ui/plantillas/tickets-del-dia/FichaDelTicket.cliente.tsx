@@ -26,6 +26,7 @@ import {
 import { HojaDeAnularDevolucion } from "./HojaDeAnularDevolucion.cliente";
 import { HojaDeDevolver } from "./HojaDeDevolver.cliente";
 import {
+  devolucionAlAnularDeLaHoja,
   sePuedeDevolver,
   type DevolucionAnulada,
   type DevolucionHecha,
@@ -203,7 +204,7 @@ export function FichaDelTicket({
                 <span>{formatearImporte(d.importe.monto)}</span>
                 {d.anulada ? (
                   <span>{textos.anulado}</span>
-                ) : (
+                ) : estaAnulado ? null : (
                   <Boton
                     variante="secundaria"
                     alTocar={() => {
@@ -270,6 +271,11 @@ export function FichaDelTicket({
             numero: ficha.numero,
           }}
           textos={textosDeCobrar}
+          devolucion={
+            ficha.estado === "COBRADO" && hojaDeDevolver !== null
+              ? devolucionAlAnularDeLaHoja(hojaDeDevolver)
+              : null
+          }
           anular={anular}
           alCancelar={() => {
             setAnulando(false);

@@ -91,6 +91,8 @@ export type RenglonCotizadoParaLaPantalla = Readonly<{
   /** Texto decimal de 6 decimales; `null` sin precio («Costo por unidad de stock»). */
   costoPorUnidadDeStock: string | null;
   dePesoVariable: boolean;
+  /** Si este renglón entra de verdad al stock al guardar: «Entra a tu stock» solo se dice cuando es verdad (E1-01). */
+  entraAlStock: boolean;
 }>;
 
 export type CompraCotizadaParaLaPantalla = Readonly<{
@@ -121,6 +123,7 @@ export function cotizarLaCompra(
         importe: r.importe,
         costoPorUnidadDeStock: r.costoPorUnidadDeStock,
         dePesoVariable: r.dePesoVariable,
+        entraAlStock: r.entraAlStock,
       })),
     }),
   );

@@ -14,6 +14,7 @@ const USO_DE_TEXTOS_DE_TICKETS_DEL_DIA = {
   nombre: "textosDeTicketsDelDia",
 } as const;
 const FUENTE_DE_DEVOLVER_EN_LA_FICHA = { decision: "DEC-VEN-005" } as const;
+const FUENTE_DE_ANULAR_COBRADO = { decision: "DEC-VEN-100" } as const;
 
 export const TEXTOS_DE_VENTAS = {
   // El genérico aprobado por el dueño el 30/10/2026 («Interfaz sobria»: mensaje genérico antes que uno por acción; `CLAUDE.md`); el mismo texto ya aprobado de `caja.error.accion_no_permitida`
@@ -147,6 +148,27 @@ export const TEXTOS_DE_VENTAS = {
   // TMP §1 nota), «Escribí el motivo» y «Anulado» (T5 y T4 de `textos-nuevos-pendientes.md`, aprobados: DDD fila 165, «T1 a T18 y T21 a T27»), «Nueva venta» (P10, aprobado el 15/11/2026: DDD:171, alcance f).
   "ventas.ticket.numero": { porDefecto: "Ticket N.º {numero}", marcadores: ["numero"] },
   "ventas.ticket.anular": { porDefecto: "Anular" },
+  // Anular un ticket COBRADO devuelve el dinero en la misma operación (VFCP-9): los cuatro textos nuevos los aprobó el dueño el 05/12/2026 (DEC-VEN-100; maqueta `anular-ticket-cobrado.html`).
+  "ventas.ticket.anular_y_devolver": {
+    porDefecto: "Anular y devolver el dinero",
+    usos: [USO_DE_TEXTOS_DE_COBRAR],
+    fuente: FUENTE_DE_ANULAR_COBRADO,
+  },
+  "ventas.ticket.devuelto_en_parte_antes": {
+    porDefecto: "Devuelto en parte antes",
+    usos: [USO_DE_TEXTOS_DE_COBRAR],
+    fuente: FUENTE_DE_ANULAR_COBRADO,
+  },
+  "ventas.ticket.se_devuelve_en_caja": {
+    porDefecto: "Se devuelve en caja:",
+    usos: [USO_DE_TEXTOS_DE_COBRAR],
+    fuente: FUENTE_DE_ANULAR_COBRADO,
+  },
+  "ventas.ticket.abrir_la_caja_para_devolver": {
+    porDefecto: "Hay que abrir la caja para devolver el dinero.",
+    usos: [USO_DE_TEXTOS_DE_COBRAR],
+    fuente: FUENTE_DE_ANULAR_COBRADO,
+  },
   "ventas.ticket.motivo": { porDefecto: "Motivo" },
   "ventas.ticket.motivo_obligatorio": { porDefecto: "Escribí el motivo" },
   "ventas.ticket.anulado": { porDefecto: "Anulado" },

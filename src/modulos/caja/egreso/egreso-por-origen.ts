@@ -3,11 +3,9 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import { importeATexto } from "../../../primitivas/dinero/importe";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
-import { jornadaDeSucursal } from "../../cierre/publico";
 import { dejarConstancia } from "../casos-de-uso/comun";
 import type { TxDeCaja } from "../casos-de-uso/contrato";
 import { decidirAnulacion, movimientoAnulableDe } from "../dominio/anulacion";
-import { decidirCajaParaCobrar, decidirSesionParaCobrar } from "../dominio/cobrar";
 import { decidirPorHuella } from "../dominio/huella";
 import { huellaDeCampos } from "../dominio/huella";
 import { huellaDeAnulacion, huellaDeMovimientoManual } from "../dominio/idempotencia-de-operacion";
@@ -15,6 +13,7 @@ import { validarParDeCobro, type ErrorDeParDeCobro } from "../dominio/medios";
 import type { TipoDeMedio } from "../estados";
 import { sumarImportes } from "../dominio/importes";
 import { decidirEgresoDeEfectivo, decidirMovimientoManual } from "../dominio/movimiento";
+import { tomarLaSesionParaMover } from "./sesion-para-mover";
 import type {
   EntradaDeAnularEgresoPorOrigen,
   EntradaDeEgresoPorOrigen,
@@ -146,21 +145,9 @@ export async function registrarEgresoEnTx(
     });
   }
 
-  const caja = await tx.cajas.obtener(empresaId, entrada.cajaId);
-  const cajaAdmitida = decidirCajaParaCobrar({ caja, sucursalPedida: entrada.sucursalId });
-  if (!cajaAdmitida.ok) return cajaAdmitida;
-  const sesionVigente = await tx.sesiones.vigenteParaEgresar(empresaId, entrada.cajaId);
-  const sesionAdmitida = decidirSesionParaCobrar({ cajaId: entrada.cajaId, sesionVigente });
-  if (!sesionAdmitida.ok) return sesionAdmitida;
-  // `sesionVigente` no es nula si la decisión salió bien.
-  const sesion = sesionVigente as NonNullable<typeof sesionVigente>;
-  const jornada = await jornadaDeSucursal.asegurarAbiertaEnTx(
-    tx,
-    empresaId,
-    sesion.sucursalId,
-    sesion.fechaDeNegocio,
-  );
-  if (!jornada.ok) return jornada;
+  const tomada = await tomarLaSesionParaMover(tx, empresaId, entrada);
+  if (!tomada.ok) return tomada;
+  const sesion = tomada.valor;
 
   const elegido = await resolverElMedio(tx, empresaId, entrada.medio, entrada.sucursalId);
   if (!elegido.ok) return elegido;

@@ -130,6 +130,7 @@ describe("la factura que sale", () => {
           cantidadEnStock: "2000.0000",
           importe: "3000.00",
           costoPorUnidadDeStock: "1.500000",
+          entraAlStock: true,
         },
       ],
     ]);

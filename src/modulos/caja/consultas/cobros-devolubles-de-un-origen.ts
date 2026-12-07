@@ -12,6 +12,7 @@ import type { OrigenDevoluble } from "../persistencia/esquema";
 import { esUuidCanonico } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
+import { cobradoPorMedioDeLosCobros, restoDeLaCobranza } from "../cobrar/resto-de-la-cobranza";
 import { alcanceParaMirar, exigirPermisoDeConsulta } from "./comun";
 import type { DependenciasDeConsultasDeCaja } from "./contrato";
 import { DECLARACIONES_DE_CONSULTAS } from "./declaraciones";
@@ -41,12 +42,24 @@ export type DevolucionDeUnOrigen = Readonly<{
   anulada: boolean;
 }>;
 
+/** Lo que se devolvería al anular el ticket por cada par (medio, cuenta): lo cobrado menos lo devuelto vigente de ese par (VFCP-9). */
+export type RestoPorMedio = Readonly<{
+  medioDePagoId: string;
+  cuentaDeCobroId: string | null;
+  importe: ImporteJson;
+}>;
+
 export type CobrosDevolublesDeUnOrigen = Readonly<{
   /** Las devoluciones ya hechas, de la más reciente a la más antigua (las anuladas también: se ven como anuladas, no se borran). */
   devoluciones: readonly DevolucionDeUnOrigen[];
   cobradoPorMedio: readonly CobradoPorMedio[];
   yaDevuelto: ImporteJson;
   quedaPorDevolver: ImporteJson;
+  /**
+   * El resto por par que devolvería anular el ticket (VFCP-9), calculado con la MISMA regla que la devolución (`restoDeLaCobranza`); `null` si no se puede calcular sin ambigüedad (una
+   * devolución previa por un medio con que no se cobró, un resto negativo o una suma que no cierra: anular falla cerrado y la pantalla no muestra una lista).
+   */
+  restoPorMedio: readonly RestoPorMedio[] | null;
   /** TODOS los medios con que se cobró el cobranza (no solo el principal): la pantalla y la marca de «medio distinto» comparan contra esta lista. */
   mediosCobrados: readonly string[];
 }>;
@@ -100,27 +113,10 @@ export function armarCobrosDevolublesDeUnOrigen({
           if (!dentro.ok) return dentro;
         }
 
-        const porPar = new Map<
-          string,
-          {
-            medioDePagoId: string;
-            cuentaDeCobroId: string | null;
-            importes: (typeof cobros)[number]["importe"][];
-          }
-        >();
-        for (const c of cobros) {
-          const ultima = c.correcciones[c.correcciones.length - 1];
-          const medioDePagoId = ultima?.medioDespuesId ?? c.medioDePagoId;
-          const cuentaDeCobroId = ultima === undefined ? c.cuentaDeCobroId : ultima.cuentaDespuesId;
-          const llave = JSON.stringify([medioDePagoId, cuentaDeCobroId]);
-          const acumulado = porPar.get(llave) ?? { medioDePagoId, cuentaDeCobroId, importes: [] };
-          acumulado.importes.push(c.importe);
-          porPar.set(llave, acumulado);
-        }
-        const cobradoPorMedio = [...porPar.values()].map((p) => ({
+        const cobradoPorMedio = cobradoPorMedioDeLosCobros(cobros).map((p) => ({
           medioDePagoId: p.medioDePagoId,
           cuentaDeCobroId: p.cuentaDeCobroId,
-          importe: importeAJson(p.importes.reduce(sumar, importeCero(ARS))),
+          importe: importeAJson(p.importe),
         }));
         const lineas = await tx.movimientosDeDinero.deDevolucionesDeOrigen(
           empresaId,
@@ -152,9 +148,17 @@ export function armarCobrosDevolublesDeUnOrigen({
               b.registradoEn.localeCompare(a.registradoEn) ||
               a.devolucionId.localeCompare(b.devolucionId),
           );
+        const resto = await restoDeLaCobranza(tx, empresaId, entrada.cobranzaId, cobros);
         return ok({
           devoluciones,
           cobradoPorMedio,
+          restoPorMedio: resto.ok
+            ? resto.valor.lineas.map((l) => ({
+                medioDePagoId: l.medioDePagoId,
+                cuentaDeCobroId: l.cuentaDeCobroId,
+                importe: importeAJson(l.importe),
+              }))
+            : null,
           yaDevuelto: importeAJson(
             await tx.movimientosDeDinero.devueltoDeOrigen(
               empresaId,

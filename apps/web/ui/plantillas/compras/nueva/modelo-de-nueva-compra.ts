@@ -158,8 +158,10 @@ export function opcionesDePrecioPor(
 }
 
 /**
- * Lo que cambia en el renglón al elegir otra forma de comprar. Una presentación se cuenta en la unidad base (su cantidad ya está en ella), y el peso real de la anterior no vale para la nueva. Al pasar
- * a una unidad, un «Precio por» que era la presentación vuelve a la unidad base (la presentación ya no existe en el renglón).
+ * Lo que cambia en el renglón al elegir otra forma de comprar. Una presentación se cuenta en la unidad base (su cantidad ya está en ella), y el peso real de la anterior no vale para la nueva. «Precio por» sigue
+ * a «Cómo se compra» (E1-02, dinero): con una presentación de cantidad fija el precio que se carga es el de la presentación («$ 24.000 la caja»), no el de una unidad; sin esto el costo por unidad salía
+ * multiplicado por lo que trae la caja. Con una de peso variable el precio sigue siendo por unidad (se cobra por el peso real) y un «Precio por» que era la presentación vuelve a la unidad base. Al pasar
+ * a una unidad, un «Precio por» que era la presentación también vuelve a la unidad base (la presentación ya no existe en el renglón). La persona puede cambiar «Precio por» después, a propósito.
  */
 export function cambiosAlElegirComoSeCompra(
   r: RenglonEscrito,
@@ -167,8 +169,14 @@ export function cambiosAlElegirComoSeCompra(
 ): Partial<Omit<RenglonEscrito, "id" | "productoId">> {
   if (valor.startsWith(PREFIJO_DE_PRESENTACION)) {
     const id = valor.slice(PREFIJO_DE_PRESENTACION.length);
-    if (!(r.presentaciones ?? []).some((p) => p.id === id)) return {};
-    return { presentacionId: id, unidadDeCompra: r.unidadBase, pesoReal: "" };
+    const elegida = (r.presentaciones ?? []).find((p) => p.id === id);
+    if (elegida === undefined) return {};
+    const unidadDePrecio = elegida.dePesoVariable
+      ? r.unidadDePrecio === PRECIO_POR_LA_PRESENTACION
+        ? r.unidadBase
+        : r.unidadDePrecio
+      : PRECIO_POR_LA_PRESENTACION;
+    return { presentacionId: id, unidadDeCompra: r.unidadBase, pesoReal: "", unidadDePrecio };
   }
   return {
     presentacionId: "",
@@ -293,6 +301,8 @@ export type RenglonCotizado = Readonly<{
   cantidadEnStock: string;
   importe: string | null;
   costoPorUnidadDeStock: string | null;
+  /** Si el renglón entra de verdad al stock al guardar (lo dice el servidor): solo entonces se muestra «Entra a tu stock». */
+  entraAlStock: boolean;
 }>;
 
 /** Lo que devuelve `cotizarCompra` (la misma forma que `CompraCotizadaParaLaPantalla` de la composición: la UI no importa la composición). */
@@ -321,8 +331,8 @@ export type TextosDelResumen = Readonly<{
 }>;
 
 export type ResumenDeRenglon = Readonly<{
-  /** «Entra a tu stock: 12,5 kg». */
-  entra: string;
+  /** «Entra a tu stock: 12,5 kg»; `null` si el producto no controla stock y por lo tanto no entra nada (E1-01: nunca se dice que entra lo que no entra). */
+  entra: string | null;
   /** «Costo por unidad de stock: $ 1.800,00» o «… Sin precio». */
   costo: string;
   /** El importe de la línea o «Sin precio»: nunca cero. */
@@ -339,8 +349,9 @@ export function resumenDeRenglon(
   if (cotizado === undefined) return null;
   const unidad = nombreDeUnidad(r.unidadBase, d);
   return {
-    entra:
-      `${textos.entraATuStock}: ${formatearCantidad(cotizado.cantidadEnStock)} ${unidad}`.trimEnd(),
+    entra: cotizado.entraAlStock
+      ? `${textos.entraATuStock}: ${formatearCantidad(cotizado.cantidadEnStock)} ${unidad}`.trimEnd()
+      : null,
     costo: `${textos.costoPorUnidadDeStock}: ${
       cotizado.costoPorUnidadDeStock === null
         ? textos.sinPrecio

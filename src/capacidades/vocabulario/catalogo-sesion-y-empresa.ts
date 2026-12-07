@@ -148,6 +148,20 @@ export const TEXTOS_DE_SESION_Y_EMPRESA = {
     porDefecto: "No encontramos esa invitación. Revisá el enlace del mail.",
     largoMaximo: 160,
   },
+  // AUD-PERM-1 H8 (DEC-AUD-006, maqueta aprobada por el dueño): a la invitación ya no le queda ninguna sucursal activa; no se crea ningún usuario.
+  "error.invitacion_sin_sucursales_activas": {
+    porDefecto:
+      "Esta invitación ya no tiene sucursales activas. Pedile una nueva a quien te invitó.",
+    largoMaximo: 160,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "src/modulos/identidad/casos-de-uso/aceptar-invitacion.ts",
+        nombre: "crearAceptarInvitacion",
+      },
+    ],
+    fuente: { decision: "DEC-AUD-006" },
+  },
   "error.invitacion_revocada": {
     porDefecto: "Esa invitación fue cancelada. Pedí una nueva.",
     largoMaximo: 160,

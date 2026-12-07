@@ -61,9 +61,15 @@ describe.skipIf(base === null)("salón: la persistencia contra el esquema real",
       join(import.meta.dirname, "../../migraciones/0128_capacidad_del_salon.sql"),
       "utf8",
     );
+    // Y los del ancla de la cuenta de una mesa (0148, AUD-AISL-1), que lanzan sus propios disparadores.
+    const ancla = await readFile(
+      join(import.meta.dirname, "../../migraciones/0148_ancla_de_la_cuenta_de_mesa.sql"),
+      "utf8",
+    );
     const deDisparadores = [
       ...deSalon.matchAll(/CONSTRAINT = '(\w+)'/g),
       ...capacidad.matchAll(/CONSTRAINT = '(\w+)'/g),
+      ...ancla.matchAll(/CONSTRAINT = '(\w+)'/g),
     ].map((m) => m[1] as string);
     expect(deDisparadores.length).toBeGreaterThan(3);
     const existentes = new Set([...rows.map((r) => r.nombre), ...deDisparadores]);

@@ -8,6 +8,8 @@ import {
 } from "./comprobante";
 import { esFechaCivil } from "./factura";
 import { huellaDeComando } from "./huella";
+import { leerMotivoDeCondicion } from "./condicion-del-periodo";
+import { leerMotivoDeLaDiferencia } from "./diferencia-del-total";
 import { leerPeriodo } from "./periodo";
 
 /**
@@ -33,6 +35,10 @@ export type NotaPedida = Readonly<{
   totalSegunNota: string;
   /** El mes de IVA elegido (`AAAA-MM-01`); ausente = el mes de la fecha de la nota. Solo lo trae lo que informó la persona. */
   periodo?: string;
+  /** El motivo del cambio de condición de IVA (COM-03b); solo si la persona lo informó. */
+  motivoDeCondicionDistinta?: string;
+  /** El motivo de la diferencia con el total del papel (COM-02); solo si la persona lo informó. */
+  motivoDeLaDiferencia?: string;
 }>;
 
 export type ErrorDeNota =
@@ -44,7 +50,8 @@ export type ErrorDeNota =
   | "LINEAS_REQUERIDAS"
   | "RENGLONES_INVALIDOS"
   | "TOTAL_INVALIDO"
-  | "PERIODO_INVALIDO";
+  | "PERIODO_INVALIDO"
+  | "MOTIVO_REQUERIDO";
 
 const comoRegistro = (valor: unknown): Record<string, unknown> =>
   // Stryker disable next-line ConditionalExpression: un texto o un número como «registro» no tiene ninguno de los campos y cae en la misma validación de abajo
@@ -91,6 +98,10 @@ export function leerNota(valor: unknown, clase: ClaseDeNota): Resultado<NotaPedi
   if (typeof n["totalSegunNota"] !== "string") return err("TOTAL_INVALIDO");
   const periodo = leerPeriodo(n["periodo"]);
   if (periodo === undefined) return err("PERIODO_INVALIDO");
+  const motivo = leerMotivoDeCondicion(n["motivoDeCondicionDistinta"]);
+  if (motivo === undefined) return err("MOTIVO_REQUERIDO");
+  const motivoDif = leerMotivoDeLaDiferencia(n["motivoDeLaDiferencia"]);
+  if (motivoDif === undefined) return err("MOTIVO_REQUERIDO");
   return ok({
     tipo: tipo as TipoDeComprobanteDeProveedor,
     puntoDeVenta: n["puntoDeVenta"] as number,
@@ -99,6 +110,8 @@ export function leerNota(valor: unknown, clase: ClaseDeNota): Resultado<NotaPedi
     importes,
     totalSegunNota: n["totalSegunNota"],
     ...(periodo === null ? {} : { periodo }),
+    ...(motivo === null ? {} : { motivoDeCondicionDistinta: motivo }),
+    ...(motivoDif === null ? {} : { motivoDeLaDiferencia: motivoDif }),
   });
 }
 
@@ -126,6 +139,12 @@ export function huellaDeLaNota(
       nota.totalSegunNota,
       // El período entra SOLO si la persona lo informó: las claves ya usadas siguen dando la misma huella.
       ...(nota.periodo === undefined ? [] : [nota.periodo]),
+      ...(nota.motivoDeCondicionDistinta === undefined
+        ? []
+        : [`motivo-de-condicion:${nota.motivoDeCondicionDistinta}`]),
+      ...(nota.motivoDeLaDiferencia === undefined
+        ? []
+        : [`motivo-de-diferencia:${nota.motivoDeLaDiferencia}`]),
     ],
     nota.importes.map((i) => [i.alicuota, i.neto]),
   );

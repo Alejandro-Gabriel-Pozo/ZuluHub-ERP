@@ -76,20 +76,22 @@ export async function comprobanteDeBase(
   c: pg.Client,
   m: Pick<Mundo, "empresa" | "persona">,
   proveedor: string,
-  extra: Readonly<{ numero?: number; puntoDeVenta?: number; tipo?: string }> = {},
+  extra: Readonly<{ numero?: number; puntoDeVenta?: number; tipo?: string; neto?: number }> = {},
 ): Promise<string> {
   const id = randomUUID();
   const tipo = extra.tipo ?? "FACTURA_A";
+  // Pesos enteros (múltiplos de 100 para que el IVA del 21 % sea exacto); por defecto $ 1.000 de neto y $ 210 de IVA.
+  const neto = extra.neto ?? 1000;
+  const iva = (neto * 21) / 100;
   // Una nota de crédito corrige una factura del mismo proveedor (0085): se crea la suya primero.
-  const asociado = tipo.startsWith("NOTA_CREDITO")
-    ? await comprobanteDeBase(c, m, proveedor)
-    : null;
+  const esNota = tipo.startsWith("NOTA_CREDITO") || tipo.startsWith("NOTA_DEBITO");
+  const asociado = esNota ? await comprobanteDeBase(c, m, proveedor, { neto }) : null;
   await c.query("begin");
   try {
     await c.query(
       `insert into comprobante_de_proveedor (id, empresa_id, proveedor_id, clase, comprobante_asociado_id, tipo, punto_de_venta, numero, fecha_del_comprobante, neto_gravado, no_gravado, exento,
          iva, tributos_total, credito_fiscal_computable, total_calculado, total_segun_factura, proveedor_razon_social, nivel, clave_idempotencia, huella, registrado_por)
-       values ($1, $2, $3, $10, $11, $4, $5, $6, '2026-11-10', 1000, 0, 0, 210, 0, 210, 1210, 1210, 'Proveedor Sur', 'CON_COMPROBANTE', $7, $8, $9)`,
+       values ($1, $2, $3, $10, $11, $4, $5, $6, '2026-11-10', $12, 0, 0, $13, 0, $13, $14, $14, 'Proveedor Sur', 'CON_COMPROBANTE', $7, $8, $9)`,
       [
         id,
         m.empresa,
@@ -100,14 +102,21 @@ export async function comprobanteDeBase(
         claveDeCompra(),
         huellaAlAzar(),
         m.persona,
-        tipo.startsWith("NOTA_CREDITO") ? "NOTA_DE_CREDITO" : "FACTURA",
+        tipo.startsWith("NOTA_CREDITO")
+          ? "NOTA_DE_CREDITO"
+          : tipo.startsWith("NOTA_DEBITO")
+            ? "NOTA_DE_DEBITO"
+            : "FACTURA",
         asociado,
+        neto,
+        iva,
+        neto + iva,
       ],
     );
     await c.query(
       `insert into linea_de_comprobante (empresa_id, comprobante_id, numero, descripcion, unidad, cantidad_facturada, precio_neto, alicuota, neto_de_linea, iva_de_linea)
-       values ($1, $2, 1, 'Harina', 'kg', 10, 100, '21', 1000, 210)`,
-      [m.empresa, id],
+       values ($1, $2, 1, 'Harina', 'kg', 10, $3, '21', $4, $5)`,
+      [m.empresa, id, neto / 10, neto, iva],
     );
     await c.query("commit");
   } catch (error) {

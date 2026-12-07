@@ -14,6 +14,7 @@ import { autorizar, exigirAlcanceDeSucursal, traducir } from "./comun";
 import type { DependenciasDeCompras, TxDeCompras } from "./contrato";
 import type { ErrorDeCompras } from "./errores";
 import { exigirTresVias } from "./nivel-tres-vias";
+import { dejarRastroDeLosVinculosDeshechos } from "./rastro-de-vinculos-deshechos";
 import { leerHechoEn } from "./registrar-compra-apoyo";
 
 type R<S> = Resultado<S, ErrorDeCompras>;
@@ -273,6 +274,10 @@ export function armarAnularDevolucion(dependencias: DependenciasDeCompras) {
           await tx.devolucionesAProveedor.anular(empresaId, guardada.id, {
             por: persona,
             motivo: motivo.valor,
+          });
+          await dejarRastroDeLosVinculosDeshechos(tx, empresaId, persona, {
+            tipo: "DEVOLUCION",
+            devolucionId: guardada.id,
           });
           await tx.auditoria.registrar({
             empresaId,

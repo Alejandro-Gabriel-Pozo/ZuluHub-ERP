@@ -101,6 +101,20 @@ export const CODIGOS_DE_ERROR_DE_COMPRAS = [
   "DIFERENCIA_NO_ENCONTRADA",
   "DIFERENCIA_YA_RESUELTA",
   "DIFERENCIA_ANULADA",
+  "FACTURA_CON_CREDITO_FISCAL_PARCIAL",
+  "DIFERENCIA_NO_ESPERA_DOCUMENTO",
+  "DIFERENCIA_SIN_IMPORTE",
+  "DIFERENCIA_CON_DOCUMENTO_VINCULADO",
+  "DOCUMENTO_NO_ENCONTRADO",
+  "DOCUMENTO_NO_VIGENTE",
+  "DOCUMENTO_DE_OTRO_PROVEEDOR",
+  "DOCUMENTO_DE_OTRA_CLASE",
+  "DOCUMENTO_EN_SENTIDO_CONTRARIO",
+  "DOCUMENTO_DE_OTRO_ARTICULO",
+  "DOCUMENTO_SIN_SALDO",
+  "DOCUMENTO_YA_VINCULADO",
+  "VINCULO_SUPERA_LA_DIFERENCIA",
+  "VINCULO_SUPERA_LO_DEVUELTO",
   "MOTIVO_DE_DEVOLUCION_INVALIDO",
   "DEVOLUCION_EXCEDE_LO_RECIBIDO",
   "DEVOLUCION_DE_OTRO_PROVEEDOR",
@@ -135,6 +149,11 @@ export const CODIGOS_DE_ERROR_DE_COMPRAS = [
   "RUBRO_DE_GASTO_CODIGO_INVALIDO",
   "RUBRO_DE_GASTO_INACTIVO",
   "PERIODO_INVALIDO",
+  "MOTIVO_DE_CONDICION_REQUERIDO",
+  "DATOS_FISCALES_SIN_CARGAR",
+  "MOTIVO_DE_CONDICION_NO_CORRESPONDE",
+  "MOTIVO_DE_DIFERENCIA_REQUERIDO",
+  "MOTIVO_DE_DIFERENCIA_NO_CORRESPONDE",
   "IMPUTACION_INVALIDA",
   "IMPUTACION_CAMBIO",
   "RETENCION_INVALIDA",
@@ -158,6 +177,8 @@ export const CODIGOS_DE_ERROR_DE_COMPRAS = [
   "REINTEGRO_YA_ANULADO",
   "CREDITO_NO_ENCONTRADO",
   "CREDITO_NO_REINTEGRABLE",
+  "INGRESO_DE_CAJA_RECHAZADO",
+  "INGRESO_DE_CAJA_NO_ANULABLE",
 ] as const;
 export type CodigoDeErrorDeCompras = (typeof CODIGOS_DE_ERROR_DE_COMPRAS)[number];
 
@@ -194,4 +215,6 @@ export type ErrorDeCompras =
   | Readonly<{ error: "COMPROBANTE_CON_PAGOS"; pagoId: string }>
   /** La factura ya fue reemplazada: `reemplazoId` es la nueva vigente (`null` solo si lo dijo la base, que no sabe con quién choca). */
   | Readonly<{ error: "FACTURA_YA_REEMPLAZADA"; reemplazoId: string | null }>
-  | Readonly<{ error: "FUNCION_NO_INCLUIDA"; perilla: string }>;
+  | Readonly<{ error: "FUNCION_NO_INCLUIDA"; perilla: string }>
+  /** La fecha del comprobante es anterior a la vigencia más antigua de los datos fiscales (COM-03b): `fecha` es esa vigencia, `dd/mm/aaaa` en hora de Argentina, armada por el servidor. */
+  | Readonly<{ error: "FECHA_ANTERIOR_A_LOS_DATOS_FISCALES"; fecha: string }>;

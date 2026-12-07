@@ -325,6 +325,31 @@ describe("SeccionDeEstadoDeCuenta", () => {
     expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
   });
 
+  it("en el celular (390 px) los renglones de cada movimiento no se montan ni se salen de su recuadro, y el correo no se parte letra por letra", async () => {
+    await render(estado(null));
+    const lineas = [...document.querySelectorAll("section > div")];
+    expect(lineas.length).toBeGreaterThan(0);
+    for (const linea of lineas) {
+      const marco = linea.getBoundingClientRect();
+      const hijos = [...linea.children].map((h) => h.getBoundingClientRect());
+      for (const [i, h] of hijos.entries()) {
+        expect(h.left).toBeGreaterThanOrEqual(marco.left - 1);
+        expect(h.right).toBeLessThanOrEqual(marco.right + 1);
+        for (const o of hijos.slice(i + 1)) {
+          const seMonta =
+            h.left < o.right - 1 &&
+            o.left < h.right - 1 &&
+            h.top < o.bottom - 1 &&
+            o.top < h.bottom - 1;
+          expect(seMonta).toBe(false);
+        }
+      }
+    }
+    // El correo cabe en un renglón o dos (no una letra por renglón).
+    const correo = page.getByText("marta@hotel.test · Registrado 03/12/2026 09:15").element();
+    expect(correo.getBoundingClientRect().height).toBeLessThan(60);
+  });
+
   it("«Anulado» va SOLO en el original; el registro que lo anula dice «Anulación» con su motivo, sin la marca; el correo que no se pudo leer no se inventa", async () => {
     await render(estado(null));
     expect(page.getByText(/· Anulado/).elements()).toHaveLength(1);
@@ -387,8 +412,18 @@ const recuperar = (dialogo: ReturnType<typeof page.getByRole>) =>
   dialogo.getByRole("button", { name: "Registrar reintegro" });
 
 describe("HojaDeRecuperarSaldo", () => {
-  const hojaDeRecuperar = (accion: Accion, creditos = [ANTICIPO, NOTA]) => (
-    <HojaDeRecuperarSaldo accion={accion} creditos={creditos} hoy="2026-12-05" textos={textos} />
+  const CAJAS = [
+    { cajaId: "33333333-3333-4333-8333-333333333333", nombre: "Caja 1" },
+    { cajaId: "44444444-4444-4444-8444-444444444444", nombre: "Caja 2" },
+  ];
+  const hojaDeRecuperar = (accion: Accion, creditos = [ANTICIPO, NOTA], cajas = CAJAS) => (
+    <HojaDeRecuperarSaldo
+      accion={accion}
+      creditos={creditos}
+      cajas={cajas}
+      hoy="2026-12-05"
+      textos={textos}
+    />
   );
 
   it("«Registrar reintegro» queda apagado sin medio, importe y motivo; con todo viajan el saldo (el más antiguo viene elegido), el medio, el importe, la fecha de hoy y el motivo; sin violaciones de accesibilidad", async () => {
@@ -413,8 +448,15 @@ describe("HojaDeRecuperarSaldo", () => {
     expect(datos.get("motivo")).toBe("El proveedor devolvió el anticipo");
   });
 
-  it("el selector ofrece cada saldo con su fecha y lo que le queda, y el medio NO ofrece efectivo", async () => {
+  it("el selector ofrece cada saldo con su fecha y lo que le queda, y el medio ofrece efectivo SOLO si hay una caja abierta", async () => {
     const accion = vi.fn<Accion>(() => Promise.resolve(CUENTA_INICIAL));
+    const { unmount } = await render(hojaDeRecuperar(accion, [ANTICIPO, NOTA], []));
+    const sinCajas = await abrir("Recuperar saldo a favor");
+    expect(sinCajas.getByRole("option", { name: "Efectivo" }).elements()).toHaveLength(0);
+    await expect
+      .element(sinCajas.getByRole("option", { name: "Transferencia" }))
+      .toBeInTheDocument();
+    await unmount();
     await render(hojaDeRecuperar(accion));
     const dialogo = await abrir("Recuperar saldo a favor");
     await expect
@@ -423,10 +465,46 @@ describe("HojaDeRecuperarSaldo", () => {
     await expect
       .element(dialogo.getByRole("option", { name: "20/11/2026 · $ 605,00" }))
       .toBeInTheDocument();
-    expect(dialogo.getByRole("option", { name: "Efectivo" }).elements()).toHaveLength(0);
+    await expect.element(dialogo.getByRole("option", { name: "Efectivo" })).toBeInTheDocument();
     await expect
       .element(dialogo.getByRole("option", { name: "Transferencia" }))
       .toBeInTheDocument();
+  });
+
+  it("con efectivo aparece «Caja», «Registrar reintegro» sigue apagado hasta elegir una y la caja viaja; con otro medio no hay caja ni viaja", async () => {
+    const accion = vi.fn<Accion>(() => Promise.resolve(CUENTA_INICIAL));
+    await render(hojaDeRecuperar(accion));
+    const dialogo = await abrir("Recuperar saldo a favor");
+    expect(dialogo.getByLabelText("Caja").elements()).toHaveLength(0);
+    await userEvent.fill(dialogo.getByLabelText("Importe"), "300");
+    await userEvent.fill(dialogo.getByLabelText("Motivo"), "El proveedor devolvió el anticipo");
+    await userEvent.selectOptions(dialogo.getByLabelText("Medio"), "EFECTIVO");
+    await expect.element(dialogo.getByLabelText("Caja")).toBeVisible();
+    expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+    await expect.element(recuperar(dialogo)).toBeDisabled();
+    await userEvent.selectOptions(dialogo.getByLabelText("Caja"), CAJAS[1]?.cajaId ?? "");
+    await expect.element(recuperar(dialogo)).toBeEnabled();
+    // Volver a otro medio saca la caja del formulario: no viaja.
+    await userEvent.selectOptions(dialogo.getByLabelText("Medio"), "QR");
+    expect(dialogo.getByLabelText("Caja").elements()).toHaveLength(0);
+    tocar(recuperar(dialogo));
+    await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(1));
+    expect((accion.mock.calls[0]?.[1] as FormData).has("cajaId")).toBe(false);
+  });
+
+  it("el efectivo viaja con la caja elegida", async () => {
+    const accion = vi.fn<Accion>(() => Promise.resolve(CUENTA_INICIAL));
+    await render(hojaDeRecuperar(accion));
+    const dialogo = await abrir("Recuperar saldo a favor");
+    await userEvent.selectOptions(dialogo.getByLabelText("Medio"), "EFECTIVO");
+    await userEvent.selectOptions(dialogo.getByLabelText("Caja"), CAJAS[0]?.cajaId ?? "");
+    await userEvent.fill(dialogo.getByLabelText("Importe"), "300");
+    await userEvent.fill(dialogo.getByLabelText("Motivo"), "El proveedor devolvió el anticipo");
+    tocar(recuperar(dialogo));
+    await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(1));
+    const datos = accion.mock.calls[0]?.[1] as FormData;
+    expect(datos.get("medio")).toBe("EFECTIVO");
+    expect(datos.get("cajaId")).toBe(CAJAS[0]?.cajaId);
   });
 
   it("elegir otro saldo viaja con su tipo, su id y su orden", async () => {

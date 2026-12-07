@@ -4,6 +4,7 @@ import {
   type Respuesta,
 } from "../capacidades/experiencia/respuesta";
 import type { CodigoDeCaja } from "../capacidades/experiencia/respuesta-de-caja";
+import type { CodigoDeStock } from "../capacidades/experiencia/respuesta-de-stock";
 import { codigoDeJornada } from "../capacidades/experiencia/respuesta-de-cierre";
 import type { CodigoDeVentas } from "../capacidades/experiencia/respuesta-de-ventas";
 import type { Resultado } from "../primitivas/resultado/resultado";
@@ -69,6 +70,13 @@ function motivoDeCobroCorregible(error: unknown): CodigoDeVentas | null {
     ? CODIGO_DE_COBRO_CORREGIBLE[nombre as keyof typeof CODIGO_DE_COBRO_CORREGIBLE]
     : null;
 }
+/**
+ * DEC-STK-011: vender sin existencias con el control en `AVISAR` no es un fallo, es un pedido de confirmación: sale como el aviso ya aprobado
+ * `STOCK_CONTROL_AVISA` («Va a quedar en negativo. ¿Confirmás?», el mismo de los movimientos de stock y las órdenes de producción). El detalle de los artículos no sale.
+ */
+const PIDE_CONFIRMAR_EL_NEGATIVO = {
+  codigo: "STOCK_CONTROL_AVISA" satisfies CodigoDeStock,
+} as const;
 
 /** El error tal como lo entiende `aRespuesta`: lo ya público o inesperado pasa igual; el resto del negocio, el genérico. */
 export function traducirErrorDeCobrar(error: unknown): unknown {
@@ -79,6 +87,13 @@ export function traducirErrorDeCobrar(error: unknown): unknown {
   // La caja sin abrir o en cierre al cobrar, y el ticket ya anulado (DEC-PAN-122): cada uno dice qué hacer. El `cajaId` y la sesión del error no salen.
   const delCobro = motivoDeCobroCorregible(error);
   if (delCobro !== null) return { codigo: delCobro };
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    (error as { error?: unknown }).error === "EXISTENCIA_NEGATIVA_SIN_CONFIRMAR"
+  ) {
+    return PIDE_CONFIRMAR_EL_NEGATIVO;
+  }
   // Lista blanca de UN error de negocio con texto propio: el comprobante no sale a la pantalla.
   if (
     typeof error === "object" &&

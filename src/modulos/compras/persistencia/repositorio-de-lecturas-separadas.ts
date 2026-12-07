@@ -7,6 +7,8 @@ import { comprobanteEnElAlcance } from "./alcance-de-comprobantes";
 export type FiltroDeListaSeparada = Readonly<{
   /** `TODAS` o las sucursales del alcance del actor; una lista vacía no ve nada. */
   sucursales: "TODAS" | readonly string[];
+  /** Quien mira (`null` = nadie): una factura sin recepción ni conciliación solo la ve quien la cargó o «TODAS». */
+  personaId: string | null;
   proveedorId: string | null;
   /** Solo la recepción con este id (la ficha la lee con el mismo cálculo de saldos que la lista); ausente o `null`, sin este filtro. Solo lo usa `recepciones`. */
   recepcionId?: string | null;
@@ -189,7 +191,7 @@ export function crearRepositorioDeLecturasSeparadas(
         .where("c.nivel", "in", ["RECEPCION_SEPARADA", "TRES_VIAS"])
         .where("c.es_atajo", "=", false);
       if (filtro.sucursales !== "TODAS") {
-        consulta = consulta.where(comprobanteEnElAlcance(filtro.sucursales));
+        consulta = consulta.where(comprobanteEnElAlcance(filtro.sucursales, filtro.personaId));
       }
       if (filtro.proveedorId !== null)
         consulta = consulta.where("c.proveedor_id", "=", filtro.proveedorId);

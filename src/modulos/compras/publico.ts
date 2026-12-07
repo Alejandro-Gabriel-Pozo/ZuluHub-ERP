@@ -78,6 +78,7 @@ export {
   type AsientoAbierto,
 } from "./dominio/aplicacion-de-anticipo";
 export { crearConsultasDeCompras, type ConsultasDeCompras } from "./consultas/consultas";
+export type { ControlDeStockParaComprar } from "./casos-de-uso/control-de-stock-para-comprar";
 export type {
   CodigoDeEgresoDeCaja,
   CodigoDelLibroDeProveedores,
@@ -85,11 +86,11 @@ export type {
   DependenciasDeCompras,
   DependenciasDeConsultasDeCompras,
   EgresoDeCaja,
-  IvaDeLaEmpresa,
   SalidasParaCompras,
   TxDeCompras,
   TxDeConsultasDeCompras,
 } from "./casos-de-uso/contrato";
+export type { IvaDeLaEmpresa, VigenciaDeLosDatosFiscales } from "./casos-de-uso/iva-de-la-empresa";
 export {
   ALICUOTAS_DE_COMPRA,
   PUNTO_DE_VENTA_MAXIMO,
@@ -226,3 +227,4 @@ export type {
 } from "./casos-de-uso/exportar-compras";
 export { FORMA_DEL_CURSOR_DE_ORDENES } from "./casos-de-uso/lectura-ordenes";
 export type { CoberturaDeOrden, EstadoDeOrden } from "./dominio/orden-de-compra";
+export type { CodigoDeIngresoDeCaja, IngresoDeCaja } from "./casos-de-uso/ingreso-de-caja";

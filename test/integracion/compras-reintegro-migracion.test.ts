@@ -12,7 +12,7 @@ import { CARPETA_DE_MIGRACIONES, baseConMigraciones } from "./marcas-apoyo";
 
 /**
  * Migración 0136 (Compras CP-4a): el reintegro de un proveedor y sus medios. Contra una base real, con SQL directo del dueño (los disparadores y las restricciones valen aun para él): la suma de los medios es EXACTAMENTE lo
- * reintegrado, el EFECTIVO no entra (espera a Caja, CP-4b), el importe es mayor que cero y cabe en un asiento, la fecha no es futura, el proveedor tiene el rol PROVEEDOR, el espejo es una sola vez, del mismo reintegro y con sus mismos
+ * reintegrado, el EFECTIVO entra desde 0144 (CP-4b), el importe es mayor que cero y cabe en un asiento, la fecha no es futura, el proveedor tiene el rol PROVEEDOR, el espejo es una sola vez, del mismo reintegro y con sus mismos
  * datos; las dos son de SOLO INSERCIÓN; la reversión frena con filas.
  */
 const base = inject("baseDePruebas");
@@ -140,34 +140,30 @@ describe.skipIf(base === null)("0136: reintegro del proveedor", () => {
     expect(await cuantos("medio_de_reintegro", "reintegro_id = $1", [varios])).toBe(2);
   });
 
-  it("el EFECTIVO no entra (nace cerrado en la base también), solo ni junto a otros medios", async () => {
-    await rechaza(
-      () => reintegroDeBase({ medios: [{ medio: "EFECTIVO", importe: "100.00" }] }),
-      /medio_de_reintegro_medio_ck/,
-    );
-    await rechaza(
-      () =>
-        reintegroDeBase({
-          medios: [
-            { medio: "EFECTIVO", importe: "40.00" },
-            { medio: "TRANSFERENCIA", importe: "60.00" },
-          ],
-        }),
-      /medio_de_reintegro_medio_ck/,
-    );
+  it("con 0144 el efectivo entra a la base, solo o junto a otros medios; un medio que no está en la lista sigue rechazado", async () => {
+    const solo = await reintegroDeBase({ medios: [{ medio: "EFECTIVO", importe: "100.00" }] });
+    expect(
+      await cuantos("medio_de_reintegro", "reintegro_id = $1 and medio = 'EFECTIVO'", [solo]),
+    ).toBe(1);
+    const mixto = await reintegroDeBase({
+      medios: [
+        { medio: "EFECTIVO", importe: "40.00" },
+        { medio: "TRANSFERENCIA", importe: "60.00" },
+      ],
+    });
+    expect(await cuantos("medio_de_reintegro", "reintegro_id = $1", [mixto])).toBe(2);
     await rechaza(
       () => reintegroDeBase({ medios: [{ medio: "CHEQUE", importe: "100.00" }] }),
       /medio_de_reintegro_medio_ck/,
     );
   });
 
-  it("la lista de medios de la base es la del dominio sin efectivo (una regla, un lugar): si difieren, falla", async () => {
+  it("la lista de medios de la base es la del dominio (una regla, un lugar): si difieren, falla", async () => {
     const r = await dueno.query<{ def: string }>(
       `select pg_get_constraintdef(oid) as def from pg_constraint where conrelid = 'medio_de_reintegro'::regclass and conname = 'medio_de_reintegro_medio_ck'`,
     );
     const enLaBase = [...(r.rows[0]?.def ?? "").matchAll(/'([A-Z_]+)'/g)].map((m) => m[1]).sort();
-    expect(enLaBase).toEqual(MEDIOS_DE_PAGO.filter((m) => m !== "EFECTIVO").sort());
-    expect(enLaBase).not.toContain("EFECTIVO");
+    expect(enLaBase).toEqual([...MEDIOS_DE_PAGO].sort());
   });
 
   it("el espejo no lleva medios y pasa; un original sin medios, o con otra suma, falla al confirmar", async () => {

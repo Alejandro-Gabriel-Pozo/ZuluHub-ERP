@@ -118,6 +118,62 @@ export const TEXTOS_DE_COMPRAS_COSTO = {
     ],
     fuente: { decision: "DEC-COM-014" },
   },
+  // Crédito fiscal con la condición a la fecha del comprobante (COM-03b): el texto lo aprobó el dueño el 05/12/2026 (DEC-COM-136).
+  "compras.error.motivo_de_condicion_requerido": {
+    porDefecto:
+      "La condición de IVA de la empresa a la fecha del comprobante es distinta de la del período elegido. Escribí el motivo.",
+    largoMaximo: 120,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "src/capacidades/experiencia/respuesta-de-compras.ts",
+        nombre: "CLAVES_DE_ERRORES_DE_COMPRAS",
+      },
+    ],
+    fuente: { decision: "DEC-COM-136" },
+  },
+  // Tope de la diferencia con el total del papel (COM-02): el texto lo aprobó el dueño el 05/12/2026 (DEC-COM-121).
+  "compras.error.motivo_de_diferencia_requerido": {
+    porDefecto:
+      "La diferencia con el total de la factura es mayor que la permitida. Escribí el motivo.",
+    largoMaximo: 120,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "src/capacidades/experiencia/respuesta-de-compras.ts",
+        nombre: "CLAVES_DE_ERRORES_DE_COMPRAS",
+      },
+    ],
+    fuente: { decision: "DEC-COM-121" },
+  },
+  // Datos fiscales y fecha del comprobante (COM-03b): los dos textos los aprobó el dueño el 06/12/2026 (DEC-COM-140 y DEC-COM-141). La fecha la arma el servidor.
+  "compras.error.fecha_anterior_a_los_datos_fiscales": {
+    porDefecto:
+      "La fecha es anterior al {fecha}, desde cuando rigen los datos fiscales cargados. Cambiá la fecha o pedile a un administrador que cargue los datos de ese período.",
+    marcadores: ["fecha"],
+    largoMaximo: 200,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "src/capacidades/experiencia/respuesta-de-compras.ts",
+        nombre: "CLAVES_DE_ERRORES_DE_COMPRAS",
+      },
+    ],
+    fuente: { decision: "DEC-COM-140" },
+  },
+  "compras.error.datos_fiscales_sin_cargar": {
+    porDefecto:
+      "La empresa todavía no tiene datos fiscales cargados. Pedile a un administrador que los cargue.",
+    largoMaximo: 120,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "src/capacidades/experiencia/respuesta-de-compras.ts",
+        nombre: "CLAVES_DE_ERRORES_DE_COMPRAS",
+      },
+    ],
+    fuente: { decision: "DEC-COM-141" },
+  },
   // «Reemplazar el comprobante» (NOTAS-2c-2, pantalla 11): títulos y rótulos aceptados por el orquestador (DEC-COM-015, fila 173); el motivo precargado y el aviso del costo del stock son del dueño (DEC-COM-016, P-1 del 26/11/2026).
   "compras.reemplazo.titulo": {
     porDefecto: "Reemplazar el comprobante",

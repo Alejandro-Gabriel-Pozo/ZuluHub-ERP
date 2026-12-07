@@ -87,13 +87,17 @@ describe.skipIf(base === null)("ventas: cobranza a cuenta corriente (CC-3)", () 
         },
       ],
     });
-  const anular = (t: Readonly<{ ticketId: string; ejemplarId: string }>, clave = nuevaClave()) =>
+  const anular = async (
+    t: Readonly<{ ticketId: string; ejemplarId: string }>,
+    clave = nuevaClave(),
+  ) =>
     m.casos.anularTicket(e.gerente, {
       claveIdempotencia: clave,
       ticketId: t.ticketId,
       ejemplarBaseId: t.ejemplarId,
       ejemplarNuevoId: nuevoId(),
       motivo: "Error del cajero",
+      cajaId: await m.cajaDelCobro(t.ticketId),
       sucursalDeTrabajo: e.sucursal,
     });
   const asientos = (clienteId: string) =>
@@ -186,6 +190,7 @@ describe.skipIf(base === null)("ventas: cobranza a cuenta corriente (CC-3)", () 
       ejemplarBaseId: t.ejemplarId,
       ejemplarNuevoId: nuevoId(),
       motivo: "Error del cajero",
+      cajaId: caja.cajaId,
       sucursalDeTrabajo: e.sucursal,
     };
     valorDe(await m.casos.anularTicket(e.gerente, pedido));

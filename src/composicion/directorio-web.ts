@@ -83,6 +83,8 @@ export type FichaParaLaPantalla = Readonly<{
   }> | null;
   nota: string | null;
   activa: boolean;
+  /** Ya anonimizada: sus datos personales están vaciados y no se vuelve atrás. */
+  anonimizada: boolean;
   roles: readonly string[];
   /** Las personas que son contacto o agente de esta parte (los vínculos en los que ella es la «parte de»). */
   contactos: readonly ContactoParaLaPantalla[];
@@ -177,6 +179,7 @@ export function fichaDeLaParte(
             : null,
         nota: f.nota,
         activa: f.activa,
+        anonimizada: f.anonimizada,
         roles: f.roles,
         contactos: f.vinculos
           .filter((v) => v.deParte.id === f.id)

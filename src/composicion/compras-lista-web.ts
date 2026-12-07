@@ -116,6 +116,8 @@ export type FichaDeCompraParaLaPantalla = Readonly<{
     /** Lo que entra al stock, en la unidad base del producto. */
     cantidadEnStock: string;
     unidadDeStockId: string | null;
+    /** Si esta línea entró de verdad al stock (la compra movió existencias): sin control de stock la compra se registra igual y no mueve nada (E1-01). */
+    entroAlStock: boolean;
     /** El importe vigente (con la última corrección de precio); `null` = «Sin precio». */
     importe: Importe | null;
     costoPorUnidadDeStock: Importe | null;
@@ -238,6 +240,7 @@ export function fichaDeLaCompra(
         unidadDeCompraId: l.unidadDeCompraId,
         cantidadEnStock: l.cantidadEnStock,
         unidadDeStockId: l.unidadDeStockId,
+        entroAlStock: l.movimientoId !== null,
         importe: enPesos(l.importeVigente),
         costoPorUnidadDeStock: enPesos(l.costoVigente),
         precioPor:

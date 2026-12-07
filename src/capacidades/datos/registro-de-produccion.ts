@@ -18,6 +18,9 @@ const FUENTE_DE_CIERRE =
 const FUENTE_DE_NUEVA_ORDEN =
   "Pedernal-docs/11-especificaciones/pantallas-de-produccion-inventario.md §3 (Pantalla 2: Nueva orden) y §9 (datos a registrar: «Producto» de la orden y «Cantidad a producir»); maqueta `produccion.html` (pantalla «Nueva orden», 09/11/2026)";
 
+const FUENTE_DE_CONCILIACION =
+  "Pedernal-docs/11-especificaciones/briefs/produccion/PR-PRO-1-conciliar-al-reponer.md §3 (conciliar al reponer: «dos respuestas, no cuatro»: una cantidad, el 0 incluido, o «No sé») y DEC-PRO-100 y DEC-PRO-106 (dueño, 05/12/2026)";
+
 export const DATOS_DE_PRODUCCION = {
   "motivo-de-orden-de-produccion": {
     ficha: "src/primitivas/texto/motivo-de-orden-de-produccion.ts",
@@ -57,6 +60,18 @@ export const DATOS_DE_PRODUCCION = {
     ponerPor: ["transformaciones.abrir"],
     requiere: REQUIERE_PRODUCCION,
   },
+  "cantidad-que-queda-de-la-tanda": {
+    ficha: "src/primitivas/cantidad/cantidad.ts",
+    propositos: [
+      {
+        para: "Cuánto quedó de la tanda anterior al abrir una nueva, contado por quien cocina: cero o más y hasta cuatro decimales, en la unidad del producto (o «No sé», que no corrige el stock). Con eso se concilia el saldo antes de sumar la tanda nueva.",
+        fuente: FUENTE_DE_CONCILIACION,
+      },
+    ],
+    consumidores: [FORMULARIO_DE_NUEVA_ORDEN],
+    ponerPor: ["transformaciones.abrir"],
+    requiere: REQUIERE_PRODUCCION,
+  },
   "cantidad-obtenida-de-orden": {
     ficha: "src/primitivas/cantidad/cantidad.ts",
     propositos: [
@@ -85,12 +100,12 @@ export const DATOS_DE_PRODUCCION = {
     ficha: "src/primitivas/tiempo/fecha-civil.ts",
     propositos: [
       {
-        para: "Fecha de vencimiento del lote que se obtiene al cerrar la orden (la exige un artículo con control de vencimiento; el servidor rechaza una fecha pasada).",
+        para: "Fecha de vencimiento del lote que se obtiene al abrir la orden, o al cerrar una abierta de antes (la exige un artículo con control de vencimiento; el servidor rechaza una fecha pasada).",
         fuente: FUENTE_DE_CIERRE,
       },
     ],
-    consumidores: [FORMULARIO_DE_CIERRE],
-    ponerPor: ["transformaciones.cerrar"],
+    consumidores: [FORMULARIO_DE_NUEVA_ORDEN, FORMULARIO_DE_CIERRE],
+    ponerPor: ["transformaciones.abrir", "transformaciones.cerrar"],
     requiere: REQUIERE_PRODUCCION,
   },
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;

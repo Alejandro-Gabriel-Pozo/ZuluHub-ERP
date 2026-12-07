@@ -169,10 +169,12 @@ describe("familias.json", () => {
     expect(Object.keys(real.familias).sort()).toEqual(
       [
         "ANO",
+        "AUD",
         "CAJ",
         "CAT",
         "CCL",
         "CI",
+        "CLI",
         "COM",
         "DOM",
         "FIS",

@@ -7,6 +7,7 @@
     "arquitectura/pantallas/acciones-reservadas.json",
     "arquitectura/pantallas/tope-reservadas.json"
   ],
+  "test/arquitectura/alcance-de-sucursal.test.ts": ["arquitectura/alcance-excepciones.json"],
   "test/arquitectura/alcanzabilidad.test.ts": ["arquitectura/pantallas/alcanzabilidad.json"],
   "test/arquitectura/apt-con-reintentos.test.ts": [".github/workflows/gate-rapido.yml"],
   "test/arquitectura/archivos-centrales.test.ts": ["arquitectura/centrales.json"],
@@ -74,6 +75,7 @@
   ],
   "test/arquitectura/guardian-evasion.test.ts": [
     "arquitectura/ajenos-a-la-integracion.json",
+    "arquitectura/alcance-excepciones.json",
     "arquitectura/auditoria-excepciones.json",
     "arquitectura/centrales.json",
     "arquitectura/decisiones/*.json",
@@ -107,6 +109,11 @@
     "arquitectura/deuda/registro.json",
     "arquitectura/deuda/validacion-de-datos.json"
   ],
+  "test/arquitectura/mutacion-de-compras-sin-huecos.test.ts": [
+    "arquitectura/ajenos-a-la-integracion.json",
+    "arquitectura/lecturas-de-apps.json",
+    "arquitectura/lecturas-de-datos.json"
+  ],
   "test/arquitectura/mutate-hermanos.test.ts": [
     "arquitectura/ajenos-a-la-integracion.json",
     "arquitectura/lecturas-de-apps.json",
@@ -127,6 +134,7 @@
     ".github/workflows/reemitir-invitacion-de-cliente.yml",
     ".github/workflows/reintento-por-runner-caido.yml",
     "arquitectura/ajenos-a-la-integracion.json",
+    "arquitectura/alcance-excepciones.json",
     "arquitectura/auditoria-excepciones.json",
     "arquitectura/centrales.json",
     "arquitectura/decisiones/*.json",

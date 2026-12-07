@@ -648,4 +648,53 @@ describe.skipIf(base === null)("compras N4: lectura de órdenes", () => {
     });
     expect(valorDe(deOtraSucursal).filas).toHaveLength(1);
   });
+
+  it("AUD-AISL-1: cerrar y anular una orden con sucursal de destino exigen esa sucursal en el alcance: fuera de él «no existe» y no escribe; sin destino queda como estaba; otra empresa no la ve", async () => {
+    const m = await armar();
+    const deCentro = await crear(m);
+    valorDe(await c.casos.pedirOrden(m.e.gerente, { ordenId: deCentro }));
+    const sinDestino = await crear(m, { sucursalId: null });
+    valorDe(await c.casos.pedirOrden(m.e.gerente, { ordenId: sinDestino }));
+    const NO_EXISTE = { ok: false, error: "ORDEN_NO_ENCONTRADA" };
+    const persona = m.e.gerente.personaId as string;
+    const auditadas = async () =>
+      (await c.auditoria(m.e.empresa, "ORDEN_DE_COMPRA_CERRADA")).length +
+      (await c.auditoria(m.e.empresa, "ORDEN_DE_COMPRA_ANULADA")).length;
+    const antes = await auditadas();
+    c.alcances.set(persona, [m.e.otraSucursal]);
+    try {
+      expect(await c.casos.cerrarOrden(m.e.gerente, { ordenId: deCentro })).toEqual(NO_EXISTE);
+      expect(await c.casos.cerrarOrden(m.e.gerente, { ordenId: deCentro })).toEqual(NO_EXISTE);
+      expect(
+        await c.casos.anularOrden(m.e.gerente, { ordenId: deCentro, motivo: "Fuera de alcance" }),
+      ).toEqual(NO_EXISTE);
+      // Como un id que no existe.
+      expect(await c.casos.cerrarOrden(m.e.gerente, { ordenId: nuevoId() })).toEqual(NO_EXISTE);
+      expect(
+        (await c.dueno.query("select estado from orden_de_compra where id = $1", [deCentro])).rows,
+      ).toEqual([{ estado: "PEDIDA" }]);
+      expect(await auditadas()).toBe(antes);
+      // Sin sucursal de destino no se mira el alcance (igual que al pedirla).
+      expect(
+        valorDe(await c.casos.cerrarOrden(m.e.gerente, { ordenId: sinDestino })).yaEstaba,
+      ).toBe(false);
+    } finally {
+      c.alcances.delete(persona);
+    }
+    // Con la sucursal en el alcance sí; y el gerente de otra empresa no la encuentra.
+    c.alcances.set(persona, [m.e.sucursal]);
+    try {
+      expect(
+        valorDe(
+          await c.casos.anularOrden(m.e.gerente, { ordenId: deCentro, motivo: "Se cargó mal" }),
+        ),
+      ).toEqual({ yaEstaba: false });
+    } finally {
+      c.alcances.delete(persona);
+    }
+    const otra = await armar();
+    const ajena = await crear(m);
+    valorDe(await c.casos.pedirOrden(m.e.gerente, { ordenId: ajena }));
+    expect(await c.casos.cerrarOrden(otra.e.gerente, { ordenId: ajena })).toEqual(NO_EXISTE);
+  });
 });

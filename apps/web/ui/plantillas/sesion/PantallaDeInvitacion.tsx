@@ -58,14 +58,12 @@ export function PantallaDeInvitacion(props: PropsDePantallaDeInvitacion) {
         </>
       ) : null}
       {props.estado === "CON_SESION" ? (
-        <>
-          <Texto>{texto(diccionario, "invitacion.detalle_con_sesion")}</Texto>
-          <AceptarInvitacion
-            aceptar={props.aceptar}
-            rutaDeContinuar="/"
-            diccionario={diccionario}
-          />
-        </>
+        <AceptarInvitacion
+          aceptar={props.aceptar}
+          rutaDeContinuar="/"
+          detalle={texto(diccionario, "invitacion.detalle_con_sesion")}
+          diccionario={diccionario}
+        />
       ) : null}
     </PlantillaNeutra>
   );

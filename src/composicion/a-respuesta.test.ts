@@ -103,6 +103,20 @@ describe("aRespuesta", () => {
     expect(registros).toEqual([]);
   });
 
+  it("AUD-PERM-1 H8: una invitación sin sucursales activas sale como aviso con su texto aprobado (DEC-AUD-006)", () => {
+    const { dependencias, registros } = armar();
+    const r = aRespuesta(err("INVITACION_SIN_SUCURSALES_ACTIVAS"), dependencias, () => 1);
+    expect(r).toEqual({
+      ok: false,
+      error: {
+        codigo: "INVITACION_SIN_SUCURSALES_ACTIVAS",
+        clave: "error.invitacion_sin_sucursales_activas",
+        presentacion: "AVISO",
+      },
+    });
+    expect(registros).toEqual([]);
+  });
+
   it("un motivo del guard sale como «por qué no puedo»", () => {
     const { dependencias } = armar();
     const r = aRespuesta(err("MODULO_NO_ACTIVO"), dependencias, () => 1);

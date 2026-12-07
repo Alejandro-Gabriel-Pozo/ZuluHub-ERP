@@ -12,6 +12,7 @@ import {
   sinConfirmar,
   type Mundo,
 } from "./fiscal-apoyo";
+import { crearBaseAparte } from "./entorno";
 import type { BaseDePruebas } from "./global";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
 
@@ -34,9 +35,16 @@ const REVERSION = join(
   "reversiones",
   "0067_revertir_compras_diferencias.sql",
 );
+const REVERSION_0146 = join(
+  CARPETA_DE_MIGRACIONES,
+  "reversiones",
+  "0146_revertir_compras_diferencias_esperando_documento.sql",
+);
+// Una base PROPIA: revertir 0146 y 0067 toma cerraduras exclusivas sobre tablas que usan las demás pruebas a la vez (interbloqueos en la base compartida).
+let propia: { base: BaseDePruebas; destruir: () => Promise<void> } | null = null;
 const b = (): BaseDePruebas => {
-  if (base === null) throw new Error("sin base de pruebas");
-  return base;
+  if (propia === null) throw new Error("sin base de pruebas");
+  return propia.base;
 };
 
 describe.skipIf(base === null)(
@@ -44,11 +52,14 @@ describe.skipIf(base === null)(
   () => {
     let dueno: pg.Client;
     beforeAll(async () => {
+      if (base === null) return;
+      propia = await crearBaseAparte(base);
       dueno = new pg.Client({ connectionString: b().dueno });
       await dueno.connect();
     });
     afterAll(async () => {
       await dueno.end();
+      await propia?.destruir();
     });
 
     const conConfiguracion = async (): Promise<Mundo> => {
@@ -199,7 +210,10 @@ describe.skipIf(base === null)(
           [m.empresa],
         );
         const sql = await reversion();
+        // Las reversiones van en el orden inverso al de las migraciones: primero 0146 (vínculos y estado nuevo, que dependen de la diferencia) y después 0067.
+        const sqlDe0146 = await readFile(REVERSION_0146, "utf8");
         await sinConfirmar(dueno, async () => {
+          acepta(await intentoDelDueno(dueno, sqlDe0146));
           const frena = await intentoDelDueno(dueno, sql);
           expect(frena.ok ? "" : frena.codigo).toBe("55000");
           await dueno.query("set local pedernal.confirmar_reversion = 'SI'");

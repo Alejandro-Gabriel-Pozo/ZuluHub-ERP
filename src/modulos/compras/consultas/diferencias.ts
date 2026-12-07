@@ -5,14 +5,25 @@ import {
   type EntradaDeListarDiferencias,
   type PaginaDeDiferencias,
   type ToleranciasVigentes,
+  type VinculoDeLista,
 } from "../casos-de-uso/lectura-diferencias";
+import {
+  listarDocumentosVinculablesDentro,
+  type DocumentosVinculables,
+  type DocumentoVinculable,
+  type EntradaDeListarDocumentosVinculables,
+} from "../casos-de-uso/lectura-de-documentos-vinculables";
 import { type Lector, type RDeConsulta } from "./comun";
 
 export type {
+  DocumentosVinculables,
+  DocumentoVinculable,
+  EntradaDeListarDocumentosVinculables,
   DiferenciaDeLista,
   EntradaDeListarDiferencias,
   PaginaDeDiferencias,
   ToleranciasVigentes,
+  VinculoDeLista,
 };
 
 export function armarConsultasDeDiferencias(leer: Lector) {
@@ -24,6 +35,15 @@ export function armarConsultasDeDiferencias(leer: Lector) {
     ): Promise<RDeConsulta<PaginaDeDiferencias>> {
       return leer(contexto, ["diferencias_de_compra.ver"], (tx) =>
         listarDiferenciasDentro(tx, contexto, entrada),
+      ).then((r) => (r.ok ? r.valor : r));
+    },
+    /** Los documentos que se pueden vincular a una diferencia que espera uno (el selector de «Vincular»): lectura pura, dentro del alcance de sucursal; guard `diferencias_de_compra.resolver`. */
+    listarDocumentosVinculables(
+      contexto: Parameters<Lector>[0],
+      entrada: EntradaDeListarDocumentosVinculables,
+    ): Promise<RDeConsulta<DocumentosVinculables>> {
+      return leer(contexto, ["diferencias_de_compra.resolver"], (tx) =>
+        listarDocumentosVinculablesDentro(tx, contexto, entrada),
       ).then((r) => (r.ok ? r.valor : r));
     },
     /** Las tolerancias vigentes de la empresa y su versión (guard `diferencias_de_compra.ver`). */

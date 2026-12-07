@@ -1,4 +1,5 @@
 import type { ColumnType, Generated } from "kysely";
+import type { EsquemaDeDiferencias } from "./esquema-de-diferencias";
 import type { EsquemaDeGastos } from "./esquema-de-gastos";
 import type { EsquemaDeMarcasDeSalida } from "./esquema-de-marcas-de-salida";
 import type { EsquemaDePagosYDevoluciones } from "./esquema-de-pagos";
@@ -160,6 +161,7 @@ export type ComprasDb = {
     comprobante_asociado_id: string | null;
     /** NOTAS-2 (0112): la factura anulada que esta factura reemplaza (solo una factura la lleva). */
     reemplaza_a_id: string | null;
+    sucursal_de_carga_id: string | null; // 0147: la fija el servidor al cargar; inmutable
     tipo: string | null;
     punto_de_venta: number | null;
     numero: number | null;
@@ -178,10 +180,13 @@ export type ComprasDb = {
     proveedor_razon_social: string;
     letra_no_esperada: Generated<boolean>;
     nivel: string;
-    /** GS-1 (0129): `MERCADERIA` (lo de siempre) o `GASTO`; el permiso de escribirlo es de 0130. */
+    /** GS-1 (0129): `naturaleza` (`MERCADERIA` o `GASTO`) y `periodo` (primer día del mes de IVA; `null` = el mes de la fecha); el permiso de escribirlos es de 0130. */
     naturaleza: Generated<string>;
-    /** GS-1 (0129): el mes de IVA (primer día del mes); `null` = el mes de la fecha del comprobante. */
     periodo: string | null;
+    /** COM-03b (0137) y COM-02 (0142): la condición de IVA con que se calculó el crédito (solo un comprobante A), el motivo si difería de la del período y el motivo de una diferencia de total fuera del tope; nulas en el resto y en lo cargado antes. */
+    condicion_de_iva_a_la_fecha: string | null;
+    motivo_de_condicion_distinta: string | null;
+    motivo_de_diferencia_de_total: string | null;
     es_atajo: boolean;
     estado: Generated<string>;
     fecha_negocio: DeLaBase<string>;
@@ -366,33 +371,8 @@ export type ComprasDb = {
     tolerancia_de_precio: string | null;
     tolerancia_de_importe: string | null;
   };
-  diferencia_de_compra: {
-    id: Generated<string>;
-    empresa_id: string;
-    conciliacion_id: SoloAlInsertar<string>;
-    tipo: SoloAlInsertar<string>;
-    comprobante_id: SoloAlInsertar<string>;
-    linea_de_comprobante: SoloAlInsertar<number | null>;
-    recepcion_id: SoloAlInsertar<string | null>;
-    linea_de_recepcion: SoloAlInsertar<number | null>;
-    cantidad_de_diferencia: SoloAlInsertar<string | null>;
-    importe_de_diferencia: SoloAlInsertar<string | null>;
-    precio_facturado: SoloAlInsertar<string | null>;
-    precio_de_referencia: SoloAlInsertar<string | null>;
-    origen_del_precio_de_referencia: SoloAlInsertar<string | null>;
-    dentro_de_tolerancia: SoloAlInsertar<boolean>;
-    tolerancia_de_cantidad: SoloAlInsertar<string | null>;
-    tolerancia_de_precio: SoloAlInsertar<string | null>;
-    tolerancia_de_importe: SoloAlInsertar<string | null>;
-    estado: Generated<string>;
-    resolucion: string | null;
-    motivo: string | null;
-    resuelta_por: string | null;
-    resuelta_en: DeLaBase<Date | null>;
-    registrado_en: DeLaBase<Date>;
-    version: Generated<number>;
-  };
 } & EsquemaDePagosYDevoluciones &
+  EsquemaDeDiferencias &
   EsquemaDeGastos &
   EsquemaDeMarcasDeSalida &
   EsquemaDePagosACuenta &

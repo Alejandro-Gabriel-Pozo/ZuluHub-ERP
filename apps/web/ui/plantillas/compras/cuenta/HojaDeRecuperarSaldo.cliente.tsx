@@ -13,10 +13,11 @@ import { sinReiniciar } from "../../../patrones/sin-reinicio";
 import { Superposicion } from "../../../patrones/Superposicion";
 import { Pila } from "../../../primitivas/Pila";
 import {
-  MEDIOS_DEL_REINTEGRO,
+  mediosOfrecidos,
   opcionesDeCredito,
   reintegroListo,
   valorDelCredito,
+  type CajaParaElegir,
   type CreditoParaElegir,
 } from "./modelo-de-reintegro";
 import { CUENTA_INICIAL, type ResultadoDeCuenta } from "./resultado-de-cuenta";
@@ -27,6 +28,8 @@ export type PropsDeHojaDeRecuperarSaldo = Readonly<{
   accion: (previo: ResultadoDeCuenta, datos: FormData) => Promise<ResultadoDeCuenta>;
   /** Los saldos a favor que el servidor ofrece para reintegrar, del más antiguo al más nuevo; nunca vacío (sin saldos, la página no dibuja el botón). */
   creditos: readonly CreditoParaElegir[];
+  /** Las cajas abiertas a las que puede entrar el efectivo (las mismas que ofrece el pago a cuenta); sin ninguna, el efectivo no se ofrece. */
+  cajas: readonly CajaParaElegir[];
   /** El día de hoy en Argentina (`AAAA-MM-DD`): la fecha por defecto y la última que ofrece el selector. */
   hoy: string;
   textos: TextosDeSaldos;
@@ -34,12 +37,13 @@ export type PropsDeHojaDeRecuperarSaldo = Readonly<{
 
 /**
  * «Recuperar saldo a favor» de la cuenta del proveedor (Compras CP-4a; textos aprobados por el dueño el 04/12/2026, DEC-COM-116): un botón abre la ventana con el saldo a favor que el proveedor devolvió (el más antiguo viene
- * elegido), el medio (nunca efectivo), el importe, la fecha (hoy por defecto) y el motivo. «Registrar reintegro» queda apagado hasta tener todo y no se vuelve a tocar mientras envía: la clave de este intento (ligada por la página)
+ * elegido), el medio (el efectivo, solo si hay una caja abierta, y entonces la caja a la que entra: CP-4b), el importe, la fecha (hoy por defecto) y el motivo. «Registrar reintegro» queda apagado hasta tener todo y no se vuelve a tocar mientras envía: la clave de este intento (ligada por la página)
  * hace que un doble toque o un reintento sea UN solo reintegro; si el servidor dice que ya estaba, también es éxito. Mostrar no es autorizar: el servidor decide permiso, alcance, tope, medio y fecha, y devuelve el genérico.
  */
 export function HojaDeRecuperarSaldo({
   accion,
   creditos,
+  cajas,
   hoy,
   textos,
 }: PropsDeHojaDeRecuperarSaldo) {
@@ -49,6 +53,7 @@ export function HojaDeRecuperarSaldo({
     creditos[0] === undefined ? "" : valorDelCredito(creditos[0]),
   );
   const [medio, setMedio] = useState("");
+  const [caja, setCaja] = useState("");
   const [importe, setImporte] = useState("");
   const [fecha, setFecha] = useState(hoy);
   const [motivo, setMotivo] = useState("");
@@ -63,7 +68,7 @@ export function HojaDeRecuperarSaldo({
     if (huboError) router.refresh();
   }, [huboError, resultado, router]);
 
-  const listo = reintegroListo({ credito, medio, importe, fecha, motivo }, creditos);
+  const listo = reintegroListo({ credito, medio, caja, importe, fecha, motivo }, creditos, cajas);
 
   return (
     <>
@@ -103,11 +108,22 @@ export function HojaDeRecuperarSaldo({
                 valor={medio}
                 alCambiar={setMedio}
                 textoDeElegir={textos.sinElegir}
-                opciones={MEDIOS_DEL_REINTEGRO.map((m) => ({
+                opciones={mediosOfrecidos(cajas).map((m) => ({
                   valor: m,
                   etiqueta: textos.medios[m],
                 }))}
               />
+              {medio === "EFECTIVO" ? (
+                <Selector
+                  dato="caja-del-reintegro-de-proveedor"
+                  etiqueta={textos.caja}
+                  nombre="cajaId"
+                  valor={caja}
+                  alCambiar={setCaja}
+                  textoDeElegir={textos.sinElegir}
+                  opciones={cajas.map((c) => ({ valor: c.cajaId, etiqueta: c.nombre }))}
+                />
+              ) : null}
               <CampoImporte
                 dato="importe-del-reintegro-de-proveedor"
                 etiqueta={textos.importe}

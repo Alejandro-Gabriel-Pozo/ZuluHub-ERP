@@ -2,11 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
+import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
 import { Campo } from "../../componentes/Campo";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
+import { formatearImporte } from "../../patrones/formato-fiscal";
 import { Superposicion } from "../../patrones/Superposicion";
 import estilos from "./Cobrar.module.css";
+import { type DevolucionAlAnular } from "./modelo-de-anular";
 import { type TicketAnulado, type VentaCobrada } from "./modelo-de-cobro";
 import { type TextosDeCobrar } from "./textos-de-cobrar";
 import { useEnvioDelPedido } from "./useEnvioDelPedido.cliente";
@@ -14,6 +17,11 @@ import { useEnvioDelPedido } from "./useEnvioDelPedido.cliente";
 export type PropsDeAnularElTicket = Readonly<{
   venta: Pick<VentaCobrada, "ticketId" | "ejemplarId" | "numero">;
   textos: TextosDeCobrar;
+  /**
+   * VFCP-9: el ticket está COBRADO y anular devuelve el dinero en la misma operación. Todo lo que muestra viene del servidor (lo que se devuelve por medio, lo ya devuelto, la única caja abierta);
+   * del pedido solo viaja la caja. Ausente o `null`: se anula como siempre (ticket sin cobrar, o sin nada por devolver).
+   */
+  devolucion?: DevolucionAlAnular | null | undefined;
   anular: (pedido: unknown) => Promise<Respuesta<TicketAnulado>>;
   alCancelar: () => void;
   /** El ticket quedó anulado: la vista «Resultado» muestra «Anulado», el número, el motivo y «Nueva venta». */
@@ -33,6 +41,7 @@ export type PropsDeAnularElTicket = Readonly<{
 export function AnularElTicket({
   venta,
   textos,
+  devolucion,
   anular,
   alCancelar,
   alAnulado,
@@ -40,6 +49,9 @@ export function AnularElTicket({
   nuevoId,
   esperaEntreVerificacionesMs,
 }: PropsDeAnularElTicket) {
+  const cobrado = devolucion !== undefined && devolucion !== null;
+  // Sin una caja abierta no se anula un ticket cobrado: la hoja lo dice y solo ofrece «Cancelar» (el servidor lo rechazaría igual: la pantalla no replica la regla, solo no ofrece lo que no puede).
+  const sinCaja = cobrado && devolucion.caja === null;
   const [motivo, setMotivo] = useState("");
   const [sinMotivo, setSinMotivo] = useState(false);
   const ejemplarNuevoId = useRef<string | null>(null);
@@ -80,19 +92,55 @@ export function AnularElTicket({
       ejemplarBaseId: venta.ejemplarId,
       ejemplarNuevoId: ejemplarNuevoId.current,
       motivo: escrito,
+      ...(cobrado && devolucion.caja !== null ? { cajaId: devolucion.caja.cajaId } : {}),
     });
   };
 
   return (
     <Superposicion
       abierta
-      titulo={textos.anular}
+      titulo={cobrado ? textos.anularYDevolver : textos.anular}
       proposito="confirmar"
       alCerrar={alCancelar}
       cerrable={!congelado}
       etiquetaDeCerrar={textos.cerrar}
     >
       <div className={estilos["cuerpo"]}>
+        {cobrado ? (
+          sinCaja ? (
+            <Aviso tono="aviso">{textos.abrirLaCajaParaDevolver}</Aviso>
+          ) : (
+            <div className={estilos["cuerpo"]}>
+              {devolucion.yaDevuelto === null ? null : (
+                <p className={estilos["total"]} data-devuelto-antes>
+                  <span>{textos.devueltoEnParteAntes}</span>
+                  <span>{formatearImporte(devolucion.yaDevuelto.monto)}</span>
+                </p>
+              )}
+              <p>{textos.seDevuelveEnCaja}</p>
+              <ul className={estilos["resumen"]}>
+                {devolucion.caja?.nombre == null ? null : (
+                  <li>
+                    <span>{textos.caja}</span>
+                    <span>{devolucion.caja.nombre}</span>
+                  </li>
+                )}
+                {(devolucion.lineas ?? []).map((l) => (
+                  <li key={l.clave} data-linea-devuelta>
+                    <span>{l.rotulo}</span>
+                    <span>{formatearImporte(l.importe.monto)}</span>
+                  </li>
+                ))}
+              </ul>
+              {devolucion.lineas === null ? null : (
+                <p className={estilos["total"]}>
+                  <strong>{textos.total}</strong>
+                  <strong>{formatearImporte(devolucion.total.monto)}</strong>
+                </p>
+              )}
+            </div>
+          )
+        ) : null}
         <Campo
           dato="motivo-de-anulacion"
           etiqueta={textos.motivo}
@@ -118,17 +166,19 @@ export function AnularElTicket({
           >
             {textos.cancelar}
           </Boton>
-          <Boton
-            variante="peligro"
-            ancho="completo"
-            deshabilitado={envio.bloqueado}
-            motivo={envio.motivoQueNoPuede}
-            enviando={envio.enCurso}
-            textoEnviando={textos.enviando}
-            alTocar={alAnular}
-          >
-            {textos.anular}
-          </Boton>
+          {sinCaja ? null : (
+            <Boton
+              variante="peligro"
+              ancho="completo"
+              deshabilitado={envio.bloqueado}
+              motivo={envio.motivoQueNoPuede}
+              enviando={envio.enCurso}
+              textoEnviando={textos.enviando}
+              alTocar={alAnular}
+            >
+              {cobrado ? textos.anularYDevolver : textos.anular}
+            </Boton>
+          )}
         </div>
       </div>
     </Superposicion>

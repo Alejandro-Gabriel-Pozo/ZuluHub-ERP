@@ -12,6 +12,8 @@ export type FiltroDeListaDeNotas = Readonly<{
   clase: ClaseDeNotaListable;
   /** `TODAS` o las sucursales del alcance del actor: la nota no tiene sucursal propia; solo se ve la que cae en el alcance por su factura (`alcance-de-comprobantes.ts`), y quien no tiene alcance sobre ninguna no ve nada. */
   sucursales: "TODAS" | readonly string[];
+  /** Quien mira (`null` = nadie: no ve lo que solo ve quien lo cargó). */
+  personaId: string | null;
   facturaId: string | null;
   proveedorId: string | null;
   estado: EstadoDeComprobante | null;
@@ -110,7 +112,7 @@ export function crearRepositorioDeNotasDeCredito(
       }
       if (filtro.estado !== null) consulta = consulta.where("c.estado", "=", filtro.estado);
       if (filtro.sucursales !== "TODAS") {
-        consulta = consulta.where(comprobanteEnElAlcance(filtro.sucursales));
+        consulta = consulta.where(comprobanteEnElAlcance(filtro.sucursales, filtro.personaId));
       }
       if (filtro.despuesDe !== null) {
         const c = filtro.despuesDe;

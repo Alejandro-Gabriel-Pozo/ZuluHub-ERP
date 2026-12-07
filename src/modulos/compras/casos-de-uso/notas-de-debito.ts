@@ -12,6 +12,7 @@ import {
   type EntradaDeRegistrarNotaDeDebito,
   type SalidaDeRegistrarNotaDeCredito,
 } from "./notas-de-credito";
+import { dejarRastroDeLosVinculosDeshechos } from "./rastro-de-vinculos-deshechos";
 
 type R<S> = Resultado<S, ErrorDeCompras>;
 
@@ -89,6 +90,10 @@ export function armarAnularNotaDeDebito(dependencias: DependenciasDeCompras) {
             motivo: motivo.valor,
           });
           if (!hecho) throw new Error("la nota ya no estaba registrada bajo bloqueo");
+          await dejarRastroDeLosVinculosDeshechos(tx, empresaId, persona, {
+            tipo: "COMPROBANTE",
+            comprobanteId: nota.id,
+          });
           const enElLibro = await anularLaNotaDeDebito(tx, contexto, dependencias, nota.id);
           if (!enElLibro.ok) return enElLibro;
           await tx.auditoria.registrar({
