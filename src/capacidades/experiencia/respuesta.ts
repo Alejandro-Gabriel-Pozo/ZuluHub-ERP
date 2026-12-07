@@ -261,19 +261,17 @@ const esImporteValido = (valor: unknown): valor is string =>
 const PARAMETROS_QUE_SON_FECHA: readonly string[] = ["fecha"];
 const FORMA_DE_FECHA_PUBLICA = /^(\d{2})\/(\d{2})\/(\d{4})$/;
 
-/** Una fecha `dd/mm/aaaa` que existe en el calendario (el 31/02 no): nada de texto libre en un marcador. */
+/**
+ * Una fecha `dd/mm/aaaa` que existe en el calendario (el 31/02 no): nada de texto libre en un marcador. Se arma la fecha y se comprueba que el año y el día salgan iguales: un mes fuera de 1 a 12 cambia el año y un día de más cambia el día, así que el mes
+ * no necesita su propia comprobación; y un año de menos de 100 (que `Date.UTC` lleva a 19xx) tampoco pasa por la misma igualdad del año.
+ */
 function esFechaPublica(valor: unknown): valor is string {
   if (typeof valor !== "string") return false;
   const partes = FORMA_DE_FECHA_PUBLICA.exec(valor);
   if (partes === null) return false;
   const [dia, mes, anio] = [Number(partes[1]), Number(partes[2]), Number(partes[3])];
   const real = new Date(Date.UTC(anio, mes - 1, dia));
-  return (
-    anio >= 1 &&
-    real.getUTCFullYear() === anio &&
-    real.getUTCMonth() === mes - 1 &&
-    real.getUTCDate() === dia
-  );
+  return real.getUTCFullYear() === anio && real.getUTCDate() === dia;
 }
 
 const esParametroValido = (nombre: string, valor: unknown): valor is string =>
