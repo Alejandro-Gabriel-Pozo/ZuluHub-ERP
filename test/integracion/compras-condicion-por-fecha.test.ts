@@ -287,12 +287,14 @@ describe.skipIf(base === null)("compras: crédito fiscal por fecha del comproban
     expect(await listaDeControl(m.e.empresa)).toEqual([gasto, factura]);
   });
 
-  it("falla cerrado: sin condición determinable a la fecha del comprobante, CONDICION_DE_IVA_NO_DISPONIBLE y cero escrituras", async () => {
+  it("falla cerrado: sin condición determinable a la fecha del comprobante, FECHA_ANTERIOR_A_LOS_DATOS_FISCALES y cero escrituras", async () => {
     c.fijarLineaDeCondiciones(ENERO_RI_MARZO_MONO);
     const m = await armar();
     const antes = await conteo(m);
-    expect(codigo(await cargarFactura(m, "2025-12-15"))).toBe("CONDICION_DE_IVA_NO_DISPONIBLE");
-    expect(codigo(await cargarGasto(m, "2025-12-15"))).toBe("CONDICION_DE_IVA_NO_DISPONIBLE");
+    expect(codigo(await cargarFactura(m, "2025-12-15"))).toBe(
+      "FECHA_ANTERIOR_A_LOS_DATOS_FISCALES",
+    );
+    expect(codigo(await cargarGasto(m, "2025-12-15"))).toBe("FECHA_ANTERIOR_A_LOS_DATOS_FISCALES");
     expect(diferenciaDeConteos(antes, await conteo(m))).toEqual({});
   });
 
@@ -609,12 +611,14 @@ describe.skipIf(base === null)("compras: crédito fiscal por fecha del comproban
       expect(await fila(deB)).toMatchObject({ credito: "0.00", condicion: MONO });
     });
 
-    it("sin versión confirmada a la fecha del comprobante (solo una posterior): CONDICION_DE_IVA_NO_DISPONIBLE y cero escrituras", async () => {
+    it("sin versión confirmada a la fecha del comprobante (solo una posterior): FECHA_ANTERIOR_A_LOS_DATOS_FISCALES y cero escrituras", async () => {
       c.usarLaCondicionReal(true);
       const m = await armar();
       await sembrarVersion(m, 1, RI, "2026-06-01T03:00:00Z", "2026-05-20T12:00:00Z");
       const antes = await conteo(m);
-      expect(codigo(await cargarFactura(m, "2026-02-10"))).toBe("CONDICION_DE_IVA_NO_DISPONIBLE");
+      expect(codigo(await cargarFactura(m, "2026-02-10"))).toBe(
+        "FECHA_ANTERIOR_A_LOS_DATOS_FISCALES",
+      );
       expect(diferenciaDeConteos(antes, await conteo(m))).toEqual({});
     });
 

@@ -15,6 +15,11 @@ import { asignarPlan, crearPlanPublicado } from "./marcas-apoyo";
 /**
  * La corrida completa de «Cargar carta de cliente», de punta a punta y con los puertos REALES: identidad leída con la cadena del dueño, login efímero creado y borrado, y los casos de uso del
  * catálogo firmados con la persona. Es lo más parecido al workflow que se puede correr acá.
+ *
+ * Los logins se miden POR LO QUE ESTA CORRIDA ABRE, no contando roles del clúster. `pg_roles` es del clúster entero y no de la base de cada prueba: otros archivos de integración corren en paralelo contra el mismo Postgres
+ * y crean y borran sus propios `carga_tmp_*` (`rol-efimero-de-carga.test.ts`, otras corridas de esta misma prueba), así que contar `carga_tmp_%` daba 1 a 5 en el CI sin que esta corrida hubiera abierto ninguno
+ * («expected '5' to be '0'»: Gate de main d556718d y Estabilidad de #801). Acá se envuelve `abrirRol` y se anotan los nombres que ESTA corrida abrió: «no abre ningún login» es «`abrirRol` no se llamó nunca»
+ * y «cierra su login» es «ninguno de los roles que abrió sigue existiendo».
  */
 const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 240_000 });
@@ -59,6 +64,18 @@ describe.skipIf(base === null)("corrida de la carga de la carta, de punta a punt
     }
     const lineas: string[] = [];
     const errores: string[] = [];
+    // Lo que ESTA corrida abrió: cuántas veces pidió un login y los nombres de los que se crearon (ver el encabezado del archivo).
+    const abiertos: string[] = [];
+    let aperturas = 0;
+    const conRegistro = (puertos: PuertosDeLaCarga): PuertosDeLaCarga => ({
+      ...puertos,
+      abrirRol: async (cadena) => {
+        aperturas += 1;
+        const rol = await puertos.abrirRol(cadena);
+        abiertos.push(rol.rol);
+        return rol;
+      },
+    });
     const correr = (
       modo: "ver" | "aplicar",
       extra: {
@@ -83,7 +100,7 @@ describe.skipIf(base === null)("corrida de la carga de la carta, de punta a punt
           ...extra.entorno,
         },
         leerArchivo: () => extra.contenido ?? CARTA_REAL,
-        puertos: extra.puertos ?? puertosReales(() => undefined),
+        puertos: conRegistro(extra.puertos ?? puertosReales(() => undefined)),
         info: (l) => lineas.push(l),
         error: (l) => errores.push(l),
         comando: () => undefined,
@@ -97,10 +114,12 @@ describe.skipIf(base === null)("corrida de la carga de la carta, de punta a punt
           )
         ).rows[0]?.n,
       );
+    /** Cuántos de los logins que ESTA corrida abrió siguen existiendo (los de otros archivos no cuentan). */
     const rolesTemporales = async () =>
       (
         await dueno.query<{ n: string }>(
-          "select count(*) as n from pg_roles where rolname like 'carga_tmp_%'",
+          "select count(*) as n from pg_roles where rolname = any($1::text[])",
+          [abiertos],
         )
       ).rows[0]?.n;
     return {
@@ -109,6 +128,8 @@ describe.skipIf(base === null)("corrida de la carga de la carta, de punta a punt
       errores,
       contar,
       rolesTemporales,
+      /** Cuántas veces esta corrida pidió abrir un login (0 = no abrió ninguno). */
+      aperturas: () => aperturas,
       dueno,
       empresa: e.empresa,
       cadena: propia.base.dueno,
@@ -120,6 +141,8 @@ describe.skipIf(base === null)("corrida de la carga de la carta, de punta a punt
     const antes = await m.contar("producto");
     expect(await m.correr("ver")).toBe(0);
     expect(await m.contar("producto")).toBe(antes);
+    // «ver» abre UN login y lo cierra: la medición no es vacía (si no abriera ninguno, «ninguno queda» no probaría nada).
+    expect(m.aperturas()).toBe(1);
     expect(await m.rolesTemporales()).toBe("0");
     const texto = m.lineas.join("\n");
     expect(texto).toContain("corrida de GitHub 123456");
@@ -136,6 +159,7 @@ describe.skipIf(base === null)("corrida de la carga de la carta, de punta a punt
     expect(codigo).toBe(0);
     expect(await m.contar("producto")).toBe(102);
     expect(await m.contar("seccion_de_carta")).toBe(14);
+    expect(m.aperturas()).toBe(1);
     expect(await m.rolesTemporales()).toBe("0");
     const despues = [
       await m.contar("producto"),
@@ -174,6 +198,7 @@ describe.skipIf(base === null)("corrida de la carga de la carta, de punta a punt
     const m = await montar({ conModulo: false });
     expect(await m.correr("aplicar")).toBe(1);
     expect(await m.contar("producto")).toBe(0);
+    expect(m.aperturas()).toBe(1);
     expect(await m.rolesTemporales()).toBe("0");
     expect(m.lineas.join("\n")).toContain("FALLA");
   });
@@ -182,6 +207,7 @@ describe.skipIf(base === null)("corrida de la carga de la carta, de punta a punt
     const m = await montar({ conGerente: false });
     expect(await m.correr("aplicar")).toBe(1);
     expect(await m.contar("producto")).toBe(0);
+    expect(m.aperturas()).toBe(0);
     expect(await m.rolesTemporales()).toBe("0");
     expect(m.errores.join("\n")).toContain("GERENTE o ADMINISTRADOR");
   });
@@ -208,6 +234,7 @@ describe.skipIf(base === null)("corrida de la carga de la carta, de punta a punt
       },
     };
     expect(await m.correr("aplicar", { puertos: cortados })).toBe(1);
+    expect(m.aperturas()).toBe(1);
     expect(await m.rolesTemporales()).toBe("0");
     expect(await m.contar("producto")).toBe(102);
     // Ningún producto quedó visible a medias: ninguno tiene sección todavía.
@@ -242,6 +269,7 @@ describe.skipIf(base === null)("corrida de la carga de la carta, de punta a punt
     const m = await montar();
     expect(await m.correr("aplicar", extra)).toBe(2);
     expect(await m.contar("producto")).toBe(0);
+    expect(m.aperturas()).toBe(0);
     expect(await m.rolesTemporales()).toBe("0");
   });
 
@@ -286,6 +314,7 @@ describe.skipIf(base === null)("corrida de la carga de la carta, de punta a punt
     expect(await m.correr("aplicar", { banderas: ["--empresa=00000000"] })).toBe(1);
     expect(m.errores.join("\n")).toContain("la frase de confirmación no es la de esta base");
     expect(await m.contar("producto")).toBe(0);
+    expect(m.aperturas()).toBe(0);
     expect(await m.rolesTemporales()).toBe("0");
     expect(m.lineas.join("\n")).not.toContain("Login efímero abierto");
   });

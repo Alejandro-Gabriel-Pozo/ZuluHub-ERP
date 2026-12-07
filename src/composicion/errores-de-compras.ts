@@ -43,6 +43,7 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCompras | Cod
   IMPUTACION_INVALIDA: "COMPRAS_GASTO_IMPUTACION_INVALIDA",
   PERIODO_INVALIDO: "COMPRAS_ACCION_NO_PERMITIDA",
   MOTIVO_DE_CONDICION_REQUERIDO: "COMPRAS_MOTIVO_DE_CONDICION_REQUERIDO",
+  DATOS_FISCALES_SIN_CARGAR: "COMPRAS_DATOS_FISCALES_SIN_CARGAR",
   MOTIVO_DE_CONDICION_NO_CORRESPONDE: "COMPRAS_ACCION_NO_PERMITIDA",
   MOTIVO_DE_DIFERENCIA_REQUERIDO: "COMPRAS_MOTIVO_DE_DIFERENCIA_REQUERIDO",
   MOTIVO_DE_DIFERENCIA_NO_CORRESPONDE: "COMPRAS_ACCION_NO_PERMITIDA",
@@ -236,6 +237,13 @@ export function traducirErrorDeCompras(error: unknown): unknown {
   }
   if (typeof error === "object" && error !== null) {
     const nombre = (error as { error?: unknown }).error;
+    if (nombre === "FECHA_ANTERIOR_A_LOS_DATOS_FISCALES") {
+      // La fecha la armó el servidor (`dd/mm/aaaa`): sale como parámetro del texto; el núcleo de respuestas la valida y, si no tiene la forma, cae al genérico.
+      return {
+        codigo: "COMPRAS_FECHA_ANTERIOR_A_LOS_DATOS_FISCALES" satisfies CodigoDeCompras,
+        parametros: { fecha: (error as { fecha?: unknown }).fecha },
+      };
+    }
     if (typeof nombre === "string") {
       return Object.hasOwn(OBJETO_CON_TEXTO_PROPIO, nombre)
         ? { codigo: OBJETO_CON_TEXTO_PROPIO[nombre] }
