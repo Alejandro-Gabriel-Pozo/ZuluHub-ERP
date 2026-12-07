@@ -2,6 +2,7 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import "../../../test/propiedades/configuracion";
 import { PARAMETROS_DE_CATALOGO } from "./respuesta-de-catalogo";
+import { PARAMETROS_DE_COMPRAS } from "./respuesta-de-compras";
 import { PARAMETROS_DE_SALON } from "./respuesta-de-salon";
 import {
   CODIGOS_PUBLICOS,
@@ -76,6 +77,7 @@ describe("propiedades del traductor de respuestas", () => {
           // Un código que exige parámetros (`PARAMETROS_DE_CATALOGO`) sin ellos válidos cierra con el genérico; con `{ ...extra, codigo }` aquí no los hay.
           expect(publico.codigo).toBe(
             Object.hasOwn(PARAMETROS_DE_CATALOGO, codigo) ||
+              Object.hasOwn(PARAMETROS_DE_COMPRAS, codigo) ||
               Object.hasOwn(PARAMETROS_DE_SALON, codigo)
               ? "CATALOGO_ACCION_NO_PERMITIDA"
               : codigo,

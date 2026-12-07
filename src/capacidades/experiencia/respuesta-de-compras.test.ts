@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CATALOGO_DE_TEXTOS } from "../vocabulario/catalogo";
-import { CODIGOS_PUBLICOS, errorDeCodigo } from "./respuesta";
-import { CLAVES_DE_ERRORES_DE_COMPRAS } from "./respuesta-de-compras";
+import { CODIGOS_PUBLICOS, clasificarError, errorDeCodigo } from "./respuesta";
+import { CLAVES_DE_ERRORES_DE_COMPRAS, PARAMETROS_DE_COMPRAS } from "./respuesta-de-compras";
 
 /**
  * Los códigos públicos de compras N1 y N2: cada uno con SU texto del catálogo (aprobado en `compra.html` y `orden.html`, 09/11/2026) y mostrado como un aviso. Previene:
@@ -57,7 +57,25 @@ describe("códigos públicos de compras", () => {
     (codigo, clave) => {
       const c = codigo as keyof typeof CLAVES_DE_ERRORES_DE_COMPRAS;
       expect(CODIGOS_PUBLICOS[c]).toEqual({ clave, presentacion: "AVISO", estadoHttp: 422 });
-      expect(errorDeCodigo(c)).toEqual({ codigo, clave, presentacion: "AVISO" });
+      // Un código que exige parámetros sin ellos cierra con el genérico (por diseño); el resto sale tal cual.
+      if (Object.hasOwn(PARAMETROS_DE_COMPRAS, codigo)) {
+        expect(errorDeCodigo(c)).toMatchObject({ codigo: "CATALOGO_ACCION_NO_PERMITIDA" });
+      } else {
+        expect(errorDeCodigo(c)).toEqual({ codigo, clave, presentacion: "AVISO" });
+      }
     },
   );
+
+  it("la fecha anterior a los datos fiscales sale con su código y SOLO la fecha declarada, y sin fecha válida cierra con el genérico", () => {
+    const codigo = "COMPRAS_FECHA_ANTERIOR_A_LOS_DATOS_FISCALES";
+    expect(clasificarError({ codigo, parametros: { fecha: "01/03/2026", otro: "x" } })).toEqual({
+      tipo: "PUBLICO",
+      codigo,
+      parametros: { fecha: "01/03/2026" },
+    });
+    expect(errorDeCodigo(codigo)).toMatchObject({ codigo: "CATALOGO_ACCION_NO_PERMITIDA" });
+    expect(clasificarError({ codigo, parametros: { fecha: "mañana" } })).not.toHaveProperty(
+      "parametros",
+    );
+  });
 });
