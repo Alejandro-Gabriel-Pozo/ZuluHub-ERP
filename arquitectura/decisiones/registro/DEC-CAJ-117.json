@@ -4,7 +4,7 @@
   "quien": "dueño",
   "tipo": "CLIENTE",
   "estado": "CONFIRMADA",
-  "decision": "«Corrección posterior» se ve solo en la jornada cerrada que el cierre ya muestra, sin alta por pantalla; dice «Registrado por», el correo, la fecha y la hora, sin «(en el día …)».",
+  "decision": "«Corrección posterior» se ve solo en la jornada cerrada que el cierre ya muestra, sin alta por pantalla; dice «Registrado por», el correo, la fecha y la hora, y no dice en qué día entró.",
   "que_cambia": "La pantalla del cierre dibuja las diferencias de jornada cerrada de la jornada cerrada que muestra, solo lectura, con un texto nuevo («Registrado por»). Sin selector de jornadas ni pantalla de alta. Revertir: sacar la sección y la clave del texto. Sin migración.",
   "donde": "src/capacidades/vocabulario/catalogo-cierre.ts (cierre.registrado_por); apps/web/ui/plantillas/cierre/CorreccionesPosteriores.tsx; brief PR-CAJ-8b (Diseño, 07/12/2026); confirmada por el dueño el 07/12/2026, vía el orquestador; asentada por Diseño como DEC-CAJ-117"
 }
