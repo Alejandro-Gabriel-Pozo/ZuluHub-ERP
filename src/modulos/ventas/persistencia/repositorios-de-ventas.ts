@@ -29,6 +29,8 @@ export type RepositoriosDeVentas = Readonly<{
   /** SAL-SRV (D6): lo único que caja mira del servicio, con la forma que caja espera (`TxDeCaja.hayServicioAbierto`). */
   hayServicioAbierto: (empresa: EmpresaId, sucursal: SucursalId) => Promise<boolean>;
   tickets: RepositorioDeTickets;
+  /** VFCP-10: toma el ticket de una cobranza `FOR UPDATE` (`TxDeCaja.bloquearTicketDeLaCobranza`), para que dos devoluciones del mismo ticket se turnen. */
+  bloquearTicketDeLaCobranza: (empresa: EmpresaId, cobranza: string) => Promise<boolean>;
   /** VFCP-9: lo único que caja mira del ticket (`TxDeCaja.ticketAnuladoDeLaCobranza`): si el de una cobranza está anulado. */
   ticketAnuladoDeLaCobranza: (empresa: EmpresaId, cobranza: string) => Promise<boolean | null>;
   documentos: RepositorioDeDocumentos;
@@ -51,6 +53,8 @@ export function crearRepositoriosDeVentas(db: {
     hayServicioAbierto: async (empresa, sucursal) =>
       (await servicios.abiertoDeLaSucursal(empresa, sucursal, "VER")) !== null,
     tickets,
+    bloquearTicketDeLaCobranza: (empresa, cobranza) =>
+      tickets.bloquearTicketDeLaCobranza(empresa, cobranza),
     ticketAnuladoDeLaCobranza: (empresa, cobranza) =>
       tickets.ticketAnuladoDeLaCobranza(empresa, cobranza),
     documentos: crearRepositorioDeDocumentos(conexion),

@@ -181,6 +181,7 @@ export type TxDePrueba = Readonly<{
   hayServicioAbierto: (empresa: EmpresaId, sucursal: SucursalId) => Promise<boolean>;
   tickets: RepositorioDeTickets;
   ticketAnuladoDeLaCobranza: (empresa: EmpresaId, cobranza: string) => Promise<boolean | null>;
+  bloquearTicketDeLaCobranza: (empresa: EmpresaId, cobranza: string) => Promise<boolean>;
   /** El puntero ticket → comprobante (E1, 0029). */
   documentos: RepositorioDeDocumentos;
   lecturasDeVentas: LecturasDeVentas;
@@ -257,6 +258,11 @@ export function crearEntornoDePrueba(
           "VER",
         )) !== null,
       tickets: crearRepositorioDeTickets(db.withTables<VentasDb>()),
+      bloquearTicketDeLaCobranza: (empresa, cobranza) =>
+        crearRepositorioDeTickets(db.withTables<VentasDb>()).bloquearTicketDeLaCobranza(
+          empresa,
+          cobranza,
+        ),
       ticketAnuladoDeLaCobranza: (empresa, cobranza) =>
         crearRepositorioDeTickets(db.withTables<VentasDb>()).ticketAnuladoDeLaCobranza(
           empresa,

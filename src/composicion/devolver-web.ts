@@ -1,6 +1,13 @@
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import type { ImporteJson } from "../primitivas/dinero/importe";
+import {
+  cuentaAdmitidaPorMedio,
+  TIPOS_DE_CUENTA,
+  TIPOS_DE_MEDIO,
+  type TipoDeCuenta,
+  type TipoDeMedio,
+} from "../modulos/caja/publico";
 import { personaId } from "../primitivas/identificadores/marca";
 import { err, ok } from "../primitivas/resultado/resultado";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
@@ -68,6 +75,19 @@ export type DevolucionParaLaPantalla = Readonly<{
   anulada: boolean;
 }>;
 
+const esTipoDeMedio = (tipo: string): tipo is TipoDeMedio =>
+  (TIPOS_DE_MEDIO as readonly string[]).includes(tipo);
+const esTipoDeCuenta = (tipo: string): tipo is TipoDeCuenta =>
+  (TIPOS_DE_CUENTA as readonly string[]).includes(tipo);
+
+/** Un medio activo que «Devolver» ofrece además de los del cobro (VFCP-10), con las cuentas de cobro activas de la sucursal de trabajo que ese medio admite. */
+export type MedioParaDevolverParaLaPantalla = Readonly<{
+  medioDePagoId: string;
+  medioTipo: string;
+  medioNombre: string | null;
+  cuentas: readonly Readonly<{ cuentaDeCobroId: string; nombre: string }>[];
+}>;
+
 /** Lo que se devolvería al anular el ticket por un par (medio, cuenta), con los nombres para escribir la línea (VFCP-9). */
 export type RestoParaLaPantalla = Readonly<{
   medioDePagoId: string;
@@ -86,6 +106,11 @@ export type HojaDeDevolverParaLaPantalla = Readonly<{
    * calcular sin ambigüedad (la pantalla no muestra la lista y el servidor rechaza al intentar). Es lo que se MUESTRA: la pantalla no manda importes.
    */
   resto: readonly RestoParaLaPantalla[] | null;
+  /**
+   * VFCP-10: los medios activos de la empresa que se pueden elegir para devolver (cualquiera, no solo los del cobro), cada uno con las cuentas activas de la sucursal de trabajo que admite. Es la
+   * misma lectura que usa el cobro. El tope no se replica acá: lo calcula el servidor al devolver (cobrado menos lo ya devuelto).
+   */
+  medios: readonly MedioParaDevolverParaLaPantalla[];
   /** VFCP-9: la ÚNICA caja abierta de la sucursal de trabajo (la que decide `decidirLaCaja`) con su nombre; `null` si no hay una sola abierta (sin caja abierta no se puede anular un cobrado). */
   caja: Readonly<{ cajaId: string; nombre: string }> | null;
   yaDevuelto: ImporteJson;
@@ -140,6 +165,7 @@ export function datosDeLaHojaDeDevolver(
       }
       return ok({
         caja,
+        sucursalDeTrabajo,
         cobranzaId: entrada.cobranzaId,
         cobros: cobros.valor,
         medios: new Map(medios.valor.medios.map((m) => [m.id, m])),
@@ -147,9 +173,29 @@ export function datosDeLaHojaDeDevolver(
         correoDe: (id: string) => correos.get(personaId(id)) ?? null,
       });
     },
-    ({ cobranzaId, cobros, medios, cuentas, correoDe, caja }) => ({
+    ({ cobranzaId, cobros, medios, cuentas, correoDe, caja, sucursalDeTrabajo: sucursal }) => ({
       cobranzaId,
       caja,
+      medios: [...medios.values()]
+        .filter((m) => m.activo)
+        .map((m) => ({
+          medioDePagoId: m.id,
+          medioTipo: m.tipo,
+          medioNombre: m.nombre,
+          cuentas:
+            sucursal === null
+              ? []
+              : [...cuentas.values()]
+                  .filter(
+                    (c) =>
+                      c.activa &&
+                      c.sucursalId === sucursal &&
+                      esTipoDeMedio(m.tipo) &&
+                      esTipoDeCuenta(c.tipo) &&
+                      cuentaAdmitidaPorMedio(m.tipo, c.tipo),
+                  )
+                  .map((c) => ({ cuentaDeCobroId: c.id, nombre: c.nombre })),
+        })),
       resto:
         cobros.restoPorMedio === null
           ? null
