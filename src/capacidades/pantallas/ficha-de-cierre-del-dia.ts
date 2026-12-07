@@ -69,9 +69,9 @@ const REUSADO: FuenteDeTexto = {
 };
 const CORRECCION_POSTERIOR: FuenteDeTexto = {
   decidio:
-    "el dueño, 05/12/2026 («jornada cerrada y DNI/CUIT»): la jornada cerrada no se modifica y la corrección se ve aparte, como «Corrección posterior»; DEC-CAJ-115",
+    "el dueño, 05/12/2026 («jornada cerrada y DNI/CUIT»): la jornada cerrada no se modifica y la corrección se ve aparte, como «Corrección posterior»; DEC-CAJ-115; y el dueño, 07/12/2026: dónde se ve y cómo dice quién y cuándo; DEC-CAJ-117",
   donde:
-    "arquitectura/decisiones/registro/DEC-CAJ-115.json; Pedernal-docs 10-ux-ui, maqueta cierre-del-dia-diferencia-de-jornada-cerrada.html (estado «Informe de la jornada original»)",
+    "arquitectura/decisiones/registro/DEC-CAJ-115.json y DEC-CAJ-117.json; Pedernal-docs 10-ux-ui, maqueta cierre-del-dia-diferencia-de-jornada-cerrada.html (estado «Informe de la jornada original»)",
 };
 const USO = "apps/web/ui/plantillas/cierre/";
 
@@ -245,6 +245,10 @@ export const FICHA_DE_CIERRE_DEL_DIA = {
     },
     "cierre.diferencia_de_jornada.titulo": {
       usos: [`${USO}CorreccionesPosteriores.tsx`, "título de cada tarjeta de la sección"],
+      fuente: CORRECCION_POSTERIOR,
+    },
+    "cierre.registrado_por": {
+      usos: [`${USO}CorreccionesPosteriores.tsx`, "quién y cuándo de cada tarjeta de la sección"],
       fuente: CORRECCION_POSTERIOR,
     },
     "cierre.error.accion_no_permitida": {

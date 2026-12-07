@@ -116,7 +116,7 @@ export type CorreccionPosteriorVista = Readonly<{
   /** «Caja · medio» (más la cuenta, si la hay). */
   donde: string;
   motivo: string;
-  /** «correo · fecha y hora» con el estilo de quién y cuándo del cierre; `null` si no se conoce quién (no se inventa un nombre). */
+  /** «Registrado por {correo} · {fecha y hora}» (DEC-CAJ-117); `null` si no se conoce quién (no se inventa un nombre). */
   constancia: string | null;
 }>;
 
@@ -319,7 +319,7 @@ export function armarElModeloDelCierre(
               ...(c.cuentaNombre === null ? [] : [c.cuentaNombre]),
             ].join(" · "),
             motivo: c.motivo,
-            constancia: lineaDeQuien("cierre.cerrada_por", c.registradoPor, c.registradoEn),
+            constancia: lineaDeQuien("cierre.registrado_por", c.registradoPor, c.registradoEn),
           }))
         : [],
     acciones,

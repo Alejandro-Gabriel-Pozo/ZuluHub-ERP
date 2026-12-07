@@ -680,7 +680,9 @@ describe("«Corrección posterior» (DEC-CAJ-115): solo lectura, debajo de lo ce
       .toBeVisible();
     await expect.element(page.getByText("Caja 1 · Efectivo")).toBeVisible();
     await expect.element(page.getByText("Faltante de la jornada cerrada")).toBeVisible();
-    await expect.element(page.getByText("lucia@ejemplo.com · 04/12/2026 09:15")).toBeVisible();
+    await expect
+      .element(page.getByText("Registrado por lucia@ejemplo.com · 04/12/2026 09:15"))
+      .toBeVisible();
     expect(page.getByRole("button").elements()).toHaveLength(0);
   });
 

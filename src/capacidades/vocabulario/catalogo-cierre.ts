@@ -67,6 +67,20 @@ export const TEXTOS_DE_CIERRE = {
     ],
     fuente: { decision: "DEC-CAJ-115" },
   },
+  // «Registrado por {persona} · {cuando}» (PR-CAJ-8b, DEC-CAJ-117; dueño, 07/12/2026): quién y cuándo de cada «Corrección posterior». Revertirlo es sacar esta clave y su uso en `modelo-del-cierre.ts`.
+  "cierre.registrado_por": {
+    porDefecto: "Registrado por {persona} · {cuando}",
+    largoMaximo: 120,
+    marcadores: ["persona", "cuando"],
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/cierre/modelo-del-cierre.ts",
+        nombre: "armarElModeloDelCierre",
+      },
+    ],
+    fuente: { decision: "DEC-CAJ-117" },
+  },
   "cierre.diferencia_de_jornada.posterior": {
     porDefecto: "Corrección posterior",
     usos: [

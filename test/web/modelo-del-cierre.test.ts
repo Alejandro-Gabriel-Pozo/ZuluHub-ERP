@@ -610,7 +610,7 @@ describe("«Corrección posterior» (DEC-CAJ-115)", () => {
         importe: formatearImporte("-2000.00"),
         donde: "Caja 1 · Efectivo",
         motivo: "Faltante de la jornada cerrada",
-        constancia: "lucia@ejemplo.com · 04/12/2026 09:15",
+        constancia: "Registrado por lucia@ejemplo.com · 04/12/2026 09:15",
       },
     ]);
   });

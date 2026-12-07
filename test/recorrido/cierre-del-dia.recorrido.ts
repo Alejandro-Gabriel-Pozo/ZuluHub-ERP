@@ -246,7 +246,7 @@ describe.skipIf(base === null)(
       expect(texto).toContain("-$ 2.000,00");
       expect(texto).toContain("Caja 1 · Efectivo");
       expect(texto).toContain("Faltante de la jornada cerrada");
-      expect(texto).toContain(dia.correo);
+      expect(texto).toContain(`Registrado por ${dia.correo}`);
       // La jornada original, intacta: sigue cerrada, con sus cobros y su conciliación, y solo se mira.
       await pagina.getByText("Cerrada", { exact: true }).waitFor();
       expect(await pagina.getByRole("button").count()).toBe(0);
