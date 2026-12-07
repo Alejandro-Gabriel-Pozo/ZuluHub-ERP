@@ -40,6 +40,7 @@ export const TEXTO_DE_CONTROL = {
   "caja.cobrado_contra_ticket": "cierre.control.cobrado_contra_ticket",
   "caja.cobros_corregidos": "cierre.control.cobros_corregidos",
   "caja.ajustes_a_jornadas_cerradas": "cierre.control.ajustes_a_jornadas_cerradas",
+  "caja.diferencias_de_jornadas_cerradas": "cierre.control.diferencias_de_jornadas_cerradas",
   "ventas.cuentas_abiertas": "cierre.control.cuentas_abiertas",
   "ventas.servicio_sin_cerrar": "cierre.control.servicio_sin_cerrar",
   "ventas.tickets_por_cobrar": "cierre.control.tickets_por_cobrar",

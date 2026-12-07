@@ -251,6 +251,7 @@ const TABLAS_DE_NEGOCIO = [
   "orden_de_compra",
   "saldo_de_linea_de_orden",
   "diferencia_de_compra",
+  "diferencia_de_jornada_cerrada", // 0152
   "vinculo_de_diferencia",
   "cobertura_de_documento",
   "devolucion_a_proveedor",
@@ -598,6 +599,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "orden_de_compra:SELECT",
           "saldo_de_linea_de_orden:SELECT",
           "diferencia_de_compra:SELECT",
+          "diferencia_de_jornada_cerrada:SELECT", // 0152
           "vinculo_de_diferencia:SELECT",
           "cobertura_de_documento:SELECT",
           "devolucion_a_proveedor:SELECT",
@@ -1924,6 +1926,23 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "registrado_por",
             "registrado_en",
           ].map((c) => `movimiento_de_dinero.${c}`),
+          // 0152: la diferencia de jornada cerrada (la aplicación inserta por columna; `id` y `creado_en` los pone la base)
+          ...[
+            "empresa_id",
+            "sucursal_id",
+            "jornada_corregida",
+            "sesion_corregida_id",
+            "medio_de_pago_id",
+            "cuenta_de_cobro_id",
+            "importe",
+            "moneda",
+            "motivo",
+            "fecha_de_registro",
+            "registrado_por",
+            "registrado_en",
+            "clave",
+            "huella",
+          ].map((c) => `diferencia_de_jornada_cerrada.${c}`),
           // 0092: el libro de saldos (la aplicación inserta por columna; `id`, `registrado_en` y `fecha_negocio` los pone la base)
           ...[
             "empresa_id",

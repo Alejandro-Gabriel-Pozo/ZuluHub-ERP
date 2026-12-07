@@ -214,6 +214,18 @@
       "decision": "DEC-COM-121"
     }
   },
+  "compras.factura.motivo_de_la_diferencia": {
+    "porDefecto": "Motivo de la diferencia",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "motivo-de-la-diferencia"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-175"
+    }
+  },
   "compras.error.fecha_anterior_a_los_datos_fiscales": {
     "porDefecto": "La fecha es anterior al {fecha}, desde cuando rigen los datos fiscales cargados. Cambiá la fecha o pedile a un administrador que cargue los datos de ese período.",
     "marcadores": ["fecha"],
@@ -391,6 +403,19 @@
     ],
     "fuente": {
       "decision": "DEC-COM-020"
+    }
+  },
+  "compras.error.puntos_de_venta_donde": {
+    "porDefecto": "Declaralos en la ficha del proveedor",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/nueva/textos-de-nueva-compra.ts",
+        "nombre": "textosDeNuevaCompra"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-156"
     }
   }
 }

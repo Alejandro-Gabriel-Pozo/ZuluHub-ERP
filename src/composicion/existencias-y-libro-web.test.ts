@@ -282,7 +282,8 @@ describe("movimientosDelDeposito", () => {
       personas: () => err("OTRO_MOTIVO"),
     });
     expect(codigoDe(await movimientosDelDeposito(d, contexto, SUC, {}))).not.toBe(GENERICO);
-    expect(m.registrados).toHaveLength(1);
+    // El rechazo deja además su motivo interno (DEC-PAN-122): lo inesperado es lo que lleva referencia `PD-…`.
+    expect(m.registrados.filter((x) => !x.startsWith("[rechazo]"))).toHaveLength(1);
   });
 
   it("sin depósitos activos, el libro sale vacío sin consultar movimientos ni personas; pedir un depósito ajeno o fallar la lectura no se esconde", async () => {

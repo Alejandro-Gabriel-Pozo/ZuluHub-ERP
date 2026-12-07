@@ -41,6 +41,7 @@ import {
   crearRepositorioDeDeclaraciones,
   crearRepositorioDeFotos,
   crearRepositorioDeDevolucionesDeLaJornada,
+  crearRepositorioDeDiferenciasDeJornada,
   crearRepositorioDeLaJornada,
   crearRepositorioDeMediosDePago,
   crearRepositorioDeMovimientos,
@@ -139,6 +140,7 @@ export function crearEntornoDeCaja(
       sesiones: crearRepositorioDeSesiones(db.withTables<CajaDb>()),
       movimientos: crearRepositorioDeMovimientos(db.withTables<CajaDb>()),
       movimientosDeDinero: crearRepositorioDeMovimientosDeDinero(db.withTables<CajaDb>()),
+      diferenciasDeJornada: crearRepositorioDeDiferenciasDeJornada(db.withTables<CajaDb>()),
       rubros: rubrosParaCaja(crearRepositoriosDeCompras(db).rubrosDeGasto),
       niveles: crearNivelesDeControlDePostgres(db.withTables<NivelesDeControlDb>()),
       empleados: {

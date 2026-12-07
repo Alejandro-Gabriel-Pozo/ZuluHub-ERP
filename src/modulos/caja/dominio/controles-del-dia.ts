@@ -40,6 +40,11 @@ export type AjusteParaControles = Readonly<
   ParDeCobro & { id: string; corrigeJornada: string; importe: Importe }
 >;
 
+/** Una diferencia de jornada cerrada que entra en esta jornada (DEC-CAJ-116): lo que hace falta para la huella del detalle, nada más. */
+export type DiferenciaParaControles = Readonly<
+  ParDeCobro & { id: string; jornadaCorregida: string; importe: Importe }
+>;
+
 export type DatosParaLosControles = Readonly<{
   sesiones: readonly SesionParaControles[];
   conciliacion: readonly LineaDeConciliacion[];
@@ -47,6 +52,8 @@ export type DatosParaLosControles = Readonly<{
   correcciones: readonly CorreccionParaControles[];
   /** Los ajustes de ESTA jornada que corrigen una jornada ya cerrada. */
   ajustes: readonly AjusteParaControles[];
+  /** Las diferencias de jornada cerrada que ENTRAN en ESTA jornada (la primera que existe desde su fecha de registro). */
+  diferencias: readonly DiferenciaParaControles[];
 }>;
 
 type Fila = readonly CampoDeHuella[];
@@ -200,7 +207,23 @@ function ajustesACerradas(ajustes: readonly AjusteParaControles[]): ControlDelDi
   );
 }
 
-/** Los seis controles de caja, en el orden de `CONTROLES_DE_CAJA` (e3b §4.2). */
+function diferenciasDeJornadasCerradas(
+  diferencias: readonly DiferenciaParaControles[],
+): ControlDelDia {
+  return controlDe(
+    CONTROLES_DE_CAJA.DIFERENCIAS_DE_JORNADAS_CERRADAS,
+    diferencias.map((d) => [
+      d.id,
+      d.jornadaCorregida,
+      importeATexto(d.importe),
+      d.medioDePagoId,
+      d.cuentaDeCobroId,
+    ]),
+    diferencias.map((d) => d.id),
+  );
+}
+
+/** Los siete controles de caja, en el orden de `CONTROLES_DE_CAJA` (e3b §4.2).*/
 export function controlesDeCaja(datos: DatosParaLosControles): readonly ControlDelDia[] {
   return [
     sesionesSinCerrar(datos.sesiones),
@@ -209,6 +232,7 @@ export function controlesDeCaja(datos: DatosParaLosControles): readonly ControlD
     cobradoContraTicket(datos.diferenciasDeTicket),
     cobrosCorregidos(datos.correcciones),
     ajustesACerradas(datos.ajustes),
+    diferenciasDeJornadasCerradas(datos.diferencias),
   ];
 }
 

@@ -38,8 +38,13 @@ import type {
   ErrorAlReactivarMedioDePago,
   ErrorDeImputacionDeLaSalida,
 } from "../modulos/caja/publico";
-import { err, type Resultado } from "../primitivas/resultado/resultado";
-import { aRespuesta, aRespuestaDeExcepcion, type DependenciasDeRespuesta } from "./a-respuesta";
+import type { Resultado } from "../primitivas/resultado/resultado";
+import {
+  aRespuesta,
+  aRespuestaDeExcepcion,
+  errDelRechazo,
+  type DependenciasDeRespuesta,
+} from "./a-respuesta";
 import type { ErrorDeEntrada } from "./entradas-de-facturacion";
 
 /**
@@ -126,7 +131,7 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCaja | Codigo
   SESION_NO_ENCONTRADA: "CAJA_ACCION_NO_PERMITIDA",
   SESION_CERRADA: "CAJA_ACCION_NO_PERMITIDA",
   SESION_EN_CIERRE: "CAJA_ACCION_NO_PERMITIDA",
-  SERVICIO_ABIERTO: "CAJA_ACCION_NO_PERMITIDA",
+  SERVICIO_ABIERTO: "CAJA_SERVICIO_ABIERTO",
   MOTIVO_INVALIDO: "CAJA_ACCION_NO_PERMITIDA",
   CONFORME_NO_ADMITIDO_EN_EFECTIVO: "CAJA_ACCION_NO_PERMITIDA",
   CONTEO_DE_EFECTIVO_FALTANTE: "CAJA_ACCION_NO_PERMITIDA",
@@ -138,6 +143,7 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCaja | Codigo
   MOVIMIENTO_YA_ANULADO: "CAJA_ACCION_NO_PERMITIDA",
   MOVIMIENTO_CON_DEVOLUCION: "CAJA_ACCION_NO_PERMITIDA",
   MOVIMIENTO_DE_OTRA_PERSONA: "CAJA_ACCION_NO_PERMITIDA",
+  CORRIGE_JORNADA_NO_ADMITIDO: "CAJA_ACCION_NO_PERMITIDA",
   JORNADA_A_CORREGIR_NO_ENCONTRADA: "CAJA_ACCION_NO_PERMITIDA",
   JORNADA_A_CORREGIR_NO_CERRADA: "CAJA_ACCION_NO_PERMITIDA",
   JORNADA_A_CORREGIR_NO_ANTERIOR: "CAJA_ACCION_NO_PERMITIDA",
@@ -214,7 +220,9 @@ export async function accionDeCaja<E, S, D>(
   try {
     const resultado = await correr(entrada.valor);
     return aRespuesta(
-      resultado.ok ? resultado : err(traducirErrorDeCaja(resultado.error)),
+      resultado.ok
+        ? resultado
+        : errDelRechazo(respuesta, "caja", resultado.error, traducirErrorDeCaja),
       respuesta,
       presentar,
     );

@@ -119,7 +119,12 @@ describe.skipIf(base === null)("recorrido de «Nueva compra» con factura", () =
       ...(ejecutable === undefined || ejecutable === "" ? {} : { executablePath: ejecutable }),
       args: ["--no-proxy-server"],
     });
-    contexto = await navegador.newContext({ ignoreHTTPSErrors: true });
+    // En un teléfono (390 × 844): así se carga una compra en el local.
+    contexto = await navegador.newContext({
+      ignoreHTTPSErrors: true,
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+    });
     await contexto.addCookies([
       ...mundo.cookies,
       {
@@ -202,6 +207,20 @@ describe.skipIf(base === null)("recorrido de «Nueva compra» con factura", () =
         "La empresa todavía no tiene datos fiscales cargados. Pedile a un administrador que los cargue.",
       )
       .waitFor();
+    expect(await recepciones()).toBe(compras);
+    expect(await comprobantes()).toBe(facturas);
+  });
+
+  it("E1-03: un punto de venta que el proveedor no declaró se rechaza diciendo qué falta Y dónde se corrige («Declaralos en la ficha del proveedor») y no se guarda nada", async () => {
+    const compras = await recepciones();
+    const facturas = await comprobantes();
+    await cargar();
+    await pagina.getByLabel("Tipo").waitFor();
+    await cargarLaFactura("1191", "2000", "FACTURA_C");
+    await pagina.getByLabel("Punto de venta").nth(1).fill("7");
+    await pagina.getByRole("button", { name: "Comprar y recibir" }).click();
+    await pagina.getByText("Falta declarar los puntos de venta").waitFor();
+    await pagina.getByText("Declaralos en la ficha del proveedor").waitFor();
     expect(await recepciones()).toBe(compras);
     expect(await comprobantes()).toBe(facturas);
   });

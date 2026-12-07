@@ -126,6 +126,26 @@ export type CajaDb = TablasDelCierreDeCaja & {
     registrado_en: Date;
     creado_en: Generated<Date>;
   };
+  /** Una corrección de una jornada ya cerrada (0152, DEC-CAJ-115): solo inserción; no es un movimiento de caja y no toca el efectivo de ninguna sesión. */
+  diferencia_de_jornada_cerrada: {
+    id: Generated<string>;
+    empresa_id: string;
+    sucursal_id: string;
+    jornada_corregida: string;
+    sesion_corregida_id: string;
+    medio_de_pago_id: string;
+    cuenta_de_cobro_id: string | null;
+    importe: string;
+    moneda: Generated<string>;
+    motivo: string;
+    /** La fecha de la jornada EN LA QUE ENTRA: hoy, o la siguiente si hoy ya estaba cerrada (DEC-CAJ-116). */
+    fecha_de_registro: string;
+    registrado_por: string;
+    registrado_en: Date;
+    clave: string;
+    huella: string;
+    creado_en: Generated<Date>;
+  };
   cobro: {
     movimiento_id: string;
     empresa_id: string;

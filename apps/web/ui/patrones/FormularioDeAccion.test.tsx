@@ -47,7 +47,7 @@ describe("FormularioDeAccion y BotonDeEnvio", () => {
     await render(formulario(accion));
     tocar(page.getByRole("button", { name: "Entrar a la empresa" }));
     await expect.element(page.getByText("No tenés permiso para hacer esto.")).toBeVisible();
-    await expect.element(page.getByText("SIN_PERMISO")).toBeVisible();
+    expect(document.body.textContent).not.toContain("SIN_PERMISO");
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 

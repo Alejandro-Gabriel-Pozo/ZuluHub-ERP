@@ -6,10 +6,10 @@ import { Boton } from "../../../componentes/Boton.cliente";
 import { BuscadorEnLista } from "../../../componentes/BuscadorEnLista";
 import { Campo } from "../../../componentes/Campo";
 import { Selector } from "../../../componentes/Selector";
-import { ErrorDelDetalle } from "../../../patrones/ErrorDelDetalle";
 import { rutaDeLaCompra, rutaDeLaRecepcion } from "../rutas-de-compras";
 import { AvisoDeEnvioIncierto } from "./AvisoDeEnvioIncierto.cliente";
 import { BloqueDeFactura } from "./BloqueDeFactura.cliente";
+import { DondeSeCorrige } from "./DondeSeCorrige";
 import { HojaDeNuevoProveedor, type AgregarProveedor } from "./HojaDeNuevoProveedor.cliente";
 import {
   armarElPedido,
@@ -39,6 +39,7 @@ import {
 import { irAPorDefecto, sinCotizarFactura } from "./apoyo-de-nueva-compra";
 import { TarjetaDeRenglon } from "./TarjetaDeRenglon.cliente";
 import { anuncioDeResultados, type TextosDeNuevaCompra } from "./textos-de-nueva-compra";
+import { esPedidoDelMotivo } from "../modelo-del-motivo-de-la-diferencia";
 import { useEnvioDeLaCompra, type RegistrarLaCompra } from "./useEnvioDeLaCompra.cliente";
 import { useLecturaDemorada } from "./useLecturaDemorada";
 import estilos from "./NuevaCompra.module.css";
@@ -59,6 +60,7 @@ export type PropsDePantallaDeNuevaCompra = Readonly<{
   conFactura?: boolean;
   /** La persona puede dar de alta un proveedor (`partes.crear`): sin permiso no hay botón. Lo lee el servidor; el alta vuelve a pedir el permiso. */
   puedeAgregarProveedor: boolean;
+  puedeIrADatosFiscales?: boolean;
   /** Los depósitos de uso normal y activos de la sucursal, SOLO si hay más de uno (con uno, el servidor lo toma). */
   depositos: readonly Readonly<{ id: string; nombre: string }>[];
   /**
@@ -146,12 +148,14 @@ export function PantallaDeNuevaCompra({
   );
   const pideCuit = conFactura && proveedor !== null && !proveedor.tieneCuit;
   const facturaParaGuardar = conFactura
-    ? facturaParaElServidor(factura, renglones, cotizados, pideCuit)
+    ? facturaParaElServidor(factura, renglones, cotizados, pideCuit, cuentasDeLaFactura.dato)
     : null;
 
   const { estado } = envio;
   const hecho = estado.tipo === "hecho";
   const incierto = estado.tipo === "incierto";
+  const pideElMotivo = estado.tipo === "rechazado" && esPedidoDelMotivo(estado.rechazo);
+  const elError = estado.tipo === "rechazado" ? estado.rechazo : cotizacion.error;
   // Mientras se envía, hay un resultado incierto o ya se hizo, nada se edita: lo que se ve es lo que salió.
   const editable = !envio.enCurso && !incierto && !hecho;
 
@@ -321,11 +325,12 @@ export function PantallaDeNuevaCompra({
           factura={factura}
           alCambiar={(nueva) => {
             setFactura(nueva);
-            editado();
+            if (nueva.motivo === factura.motivo) editado();
           }}
           renglones={renglones}
           cotizados={cotizados}
           cuentas={cuentasDeLaFactura.dato}
+          pideElMotivo={pideElMotivo}
           pideCuit={pideCuit}
           textos={textos}
           hoy={hoy}
@@ -354,10 +359,7 @@ export function PantallaDeNuevaCompra({
         </p>
       )}
 
-      {estado.tipo === "rechazado" ? <ErrorDelDetalle error={estado.rechazo} /> : null}
-      {estado.tipo !== "rechazado" && cotizacion.error !== null ? (
-        <ErrorDelDetalle error={cotizacion.error} />
-      ) : null}
+      <DondeSeCorrige error={pideElMotivo ? null : elError} textos={textos} />
       {incierto ? (
         <AvisoDeEnvioIncierto
           motivo={envio.motivoQueNoPuede}

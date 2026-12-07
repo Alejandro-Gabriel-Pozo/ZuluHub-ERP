@@ -116,6 +116,7 @@ describe("FormularioDeReemplazar", () => {
             totalCalculado: "2420.00",
             totalSegunFactura: "2420.00",
             totalCoincide: true,
+            diferenciaDelTotal: { estado: "IGUAL" as const, diferencia: "0.00", tope: "1.00" },
           },
         }),
     };
@@ -185,6 +186,85 @@ describe("FormularioDeReemplazar", () => {
     await expect.element(boton("Reemplazar")).toBeDisabled();
     await userEvent.fill(motivo, "La anuló el proveedor");
     await expect.element(boton("Reemplazar")).toBeEnabled();
+  });
+
+  describe("el motivo de la diferencia (COM-02b), distinto del motivo del reemplazo", () => {
+    const REQUERIDO = {
+      codigo: "COMPRAS_MOTIVO_DE_DIFERENCIA_REQUERIDO",
+      clave: "compras.error.motivo_de_diferencia_requerido",
+      presentacion: "AVISO",
+    } as const;
+    const TEXTO_DEL_REQUERIDO =
+      "La diferencia con el total de la factura es mayor que la permitida. Escribí el motivo.";
+    const MOTIVO_DE_LA_DIFERENCIA = "El proveedor redondeó el total a mano";
+    const campo = () => page.getByLabelText("Motivo de la diferencia");
+    const motivoDelReemplazo = () => page.getByLabelText("Motivo", { exact: true });
+    /** El servidor cuenta: con el total del papel igual al calculado (2420) no hay diferencia; con otro, se pasa del tope. */
+    const cotizarFactura = (factura: unknown) =>
+      Promise.resolve({
+        ok: true as const,
+        dato: {
+          lineas: [{ netoDeLinea: "2000.00", ivaDeLinea: "420.00" }],
+          totalCalculado: "2420.00",
+          totalSegunFactura: (factura as { totalSegunFactura: string }).totalSegunFactura,
+          totalCoincide: (factura as { totalSegunFactura: string }).totalSegunFactura === "2420.00",
+          diferenciaDelTotal:
+            (factura as { totalSegunFactura: string }).totalSegunFactura === "2420.00"
+              ? { estado: "IGUAL" as const, diferencia: "0.00", tope: "1.00" }
+              : { estado: "FUERA_DEL_TOPE" as const, diferencia: "80.00", tope: "1.00" },
+        },
+      });
+
+    it("dentro del tope no aparece el campo y el reemplazo sale sin motivo de la diferencia", async () => {
+      const servidor = servidorFalso();
+      await render(formulario(servidor, { cotizarFactura }));
+      await escribirLaFactura();
+      await expect.element(campo()).not.toBeInTheDocument();
+      tocar(boton("Reemplazar"));
+      await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
+      expect(Object.keys((servidor.pedidos[0] as { factura: object }).factura)).not.toContain(
+        "motivoDeLaDiferencia",
+      );
+    });
+
+    it("fuera del tope aparece el campo (aparte del motivo del reemplazo); sin motivo el servidor rechaza y el texto aprobado queda debajo del campo; con el motivo se carga", async () => {
+      const servidor = servidorFalso();
+      const enviar = (pedido: unknown) => {
+        servidor.pedidos.push(pedido as Record<string, unknown>);
+        return Promise.resolve(
+          "motivoDeLaDiferencia" in (pedido as { factura: object }).factura
+            ? { ok: true as const, dato: { comprobanteId: NUEVA, yaExistia: false } }
+            : { ok: false as const, error: REQUERIDO },
+        );
+      };
+      await render(formulario(servidor, { cotizarFactura, enviar }));
+      await escribirLaFactura("2500");
+      await expect.element(campo()).toBeVisible();
+      await expect.element(motivoDelReemplazo()).toHaveValue(MOTIVO);
+      tocar(boton("Reemplazar"));
+      await expect.element(page.getByText(TEXTO_DEL_REQUERIDO)).toBeVisible();
+      expect(document.body.textContent?.split(TEXTO_DEL_REQUERIDO).length).toBe(2);
+      await userEvent.fill(campo(), MOTIVO_DE_LA_DIFERENCIA);
+      tocar(boton("Reemplazar"));
+      await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(2));
+      const segundo = servidor.pedidos[1] as { motivo: string; factura: object };
+      expect(segundo.factura).toMatchObject({ motivoDeLaDiferencia: MOTIVO_DE_LA_DIFERENCIA });
+      expect(segundo.motivo).toBe(MOTIVO);
+    });
+
+    it("si el total vuelve a quedar dentro del tope el campo desaparece y el motivo no viaja", async () => {
+      const servidor = servidorFalso();
+      await render(formulario(servidor, { cotizarFactura }));
+      await escribirLaFactura("2500");
+      await userEvent.fill(campo(), MOTIVO_DE_LA_DIFERENCIA);
+      await userEvent.fill(page.getByLabelText("Total según la factura"), "2420");
+      await expect.element(campo()).not.toBeInTheDocument();
+      tocar(boton("Reemplazar"));
+      await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
+      expect(Object.keys((servidor.pedidos[0] as { factura: object }).factura)).not.toContain(
+        "motivoDeLaDiferencia",
+      );
+    });
   });
 
   it("período (PERIODO-1): una fecha de un mes anterior precarga el mes actual con el aviso; lo tocado a mano no se pisa; sale solo el mes (y sin tocar, null)", async () => {
