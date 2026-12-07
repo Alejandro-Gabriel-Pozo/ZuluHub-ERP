@@ -29,6 +29,7 @@ const UUID = "0b0b0b0b-1111-4222-8333-444444444444";
 const COBRANZA = "0b0b0b0b-1111-4222-8333-4444444444b1";
 const MEDIO_EFECTIVO = "0b0b0b0b-1111-4222-8333-4444444444e1";
 const MEDIO_TRANSFERENCIA = "0b0b0b0b-1111-4222-8333-4444444444e2";
+const MEDIO_TARJETA = "0b0b0b0b-1111-4222-8333-4444444444e3";
 const CUENTA = "0b0b0b0b-1111-4222-8333-4444444444f1";
 const DEVOLUCION = "0b0b0b0b-1111-4222-8333-4444444444d1";
 const GENERICO = { ok: false, error: errorDeCodigo("CAJA_ACCION_NO_PERMITIDA") } as const;
@@ -63,6 +64,16 @@ const FICHA: FichaDelTicketParaLaPantalla = {
 
 const HOJA: HojaDeDevolver = {
   cobranzaId: COBRANZA,
+  medios: [
+    { medioDePagoId: MEDIO_EFECTIVO, medioTipo: "EFECTIVO", medioNombre: null, cuentas: [] },
+    {
+      medioDePagoId: MEDIO_TRANSFERENCIA,
+      medioTipo: "TRANSFERENCIA",
+      medioNombre: null,
+      cuentas: [{ cuentaDeCobroId: CUENTA, nombre: "Banco Río" }],
+    },
+    { medioDePagoId: MEDIO_TARJETA, medioTipo: "TARJETA_DEBITO", medioNombre: null, cuentas: [] },
+  ],
   resto: null,
   caja: null,
   lineas: [
@@ -196,6 +207,51 @@ describe("«Devolver» en la ficha del ticket", () => {
       }),
     );
     expect(page.getByRole("dialog").elements()).toHaveLength(0);
+  });
+
+  it("VFCP-10: «Agregar otro medio» ofrece cualquier medio activo; manda ese par con su importe junto a los del cobro y lo puede quitar", async () => {
+    const { devolver, elemento } = armar(HOJA);
+    await render(elemento(FICHA));
+    await userEvent.click(boton("Devolver"));
+    const hoja = page.getByRole("dialog");
+    await userEvent.click(hoja.getByRole("button", { name: "Agregar otro medio", exact: true }));
+    // Una línea sumada y quitada no se manda.
+    await userEvent.click(hoja.getByRole("button", { name: "Quitar", exact: true }));
+    expect(hoja.getByRole("combobox", { name: "Medio" }).elements()).toHaveLength(0);
+    await userEvent.click(hoja.getByRole("button", { name: "Agregar otro medio", exact: true }));
+    await userEvent.selectOptions(
+      hoja.getByRole("combobox", { name: "Medio" }),
+      "Tarjeta de débito",
+    );
+    await userEvent.fill(hoja.getByRole("textbox", { name: "Importe" }), "2500");
+    await userEvent.fill(hoja.getByRole("textbox", { name: "Motivo" }), "No alcanzaba el efectivo");
+    await userEvent.click(hoja.getByRole("button", { name: "Devolver", exact: true }));
+    await vi.waitFor(() => {
+      expect(devolver).toHaveBeenCalledTimes(1);
+    });
+    expect(devolver).toHaveBeenCalledWith(
+      expect.objectContaining({
+        lineas: [{ medioDePagoId: MEDIO_TARJETA, cuentaDeCobroId: null, importe: "2500.00" }],
+        motivo: "No alcanzaba el efectivo",
+      }),
+    );
+  });
+
+  it("VFCP-10: un medio con cuentas ofrece las cuentas que mandó el servidor; una línea sin importe no se manda", async () => {
+    const { devolver, elemento } = armar(HOJA);
+    await render(elemento(FICHA));
+    await userEvent.click(boton("Devolver"));
+    const hoja = page.getByRole("dialog");
+    await userEvent.click(hoja.getByRole("button", { name: "Agregar otro medio", exact: true }));
+    expect(hoja.getByRole("combobox", { name: "Cuenta de cobro" }).elements()).toHaveLength(0);
+    await userEvent.selectOptions(hoja.getByRole("combobox", { name: "Medio" }), "Transferencia");
+    await expect.element(hoja.getByRole("combobox", { name: "Cuenta de cobro" })).toBeVisible();
+    expect(hoja.getByRole("combobox", { name: "Cuenta de cobro" }).element().textContent).toContain(
+      "Banco Río",
+    );
+    await userEvent.fill(hoja.getByRole("textbox", { name: "Motivo" }), "Otro");
+    await userEvent.click(hoja.getByRole("button", { name: "Devolver", exact: true }));
+    expect(devolver).not.toHaveBeenCalled();
   });
 
   it("REPETICIÓN: el doble toque manda UNA sola devolución; con el servidor lento y dos toques seguidos sigue siendo una", async () => {
