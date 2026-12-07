@@ -12,6 +12,7 @@ import {
 import {
   aPercepcionesWeb,
   formaDeLasPercepciones,
+  motivoDeLaDiferencia,
   type PercepcionWeb,
 } from "./entradas-de-comprar";
 
@@ -49,6 +50,7 @@ const formaDelGasto = z.strictObject({
   totalSegunFactura: decimal,
   cuitDelProveedor: texto.nullish(),
   condicionIva: texto.nullish(),
+  motivoDeLaDiferencia: motivoDeLaDiferencia.nullish(),
   imputaciones: z.array(formaDeLaImputacion).min(1),
 });
 
@@ -73,6 +75,7 @@ export type EntradaWebDeRegistrarGasto = Readonly<{
     totalSegunFactura: string;
     cuitDelProveedor: string | null;
     condicionIva: string | null;
+    motivoDeLaDiferencia: string | null;
     imputaciones: readonly Readonly<{ sucursalId: string | null; porcentaje: string }>[];
   }>;
 }>;
@@ -102,6 +105,7 @@ export function entradaDeRegistrarGasto(
       totalSegunFactura: g.totalSegunFactura,
       cuitDelProveedor: enBlancoEsNada(g.cuitDelProveedor),
       condicionIva: enBlancoEsNada(g.condicionIva),
+      motivoDeLaDiferencia: g.motivoDeLaDiferencia ?? null,
       imputaciones: g.imputaciones.map((i) => ({
         sucursalId: i.sucursalId ?? null,
         porcentaje: i.porcentaje,

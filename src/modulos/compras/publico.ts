@@ -70,6 +70,7 @@ export type {
   LibroDeReintegros,
 } from "./casos-de-uso/libro-de-reintegros";
 export { TIPOS_DE_RETENCION, type TipoDeRetencion } from "./dominio/retencion";
+export { leerMotivoDeLaDiferencia } from "./dominio/diferencia-del-total";
 export {
   claveDeLaAplicacion,
   claveDeLaDesaplicacion,

@@ -14,6 +14,7 @@ import type { ProveedorParaElegir } from "../nueva/modelo-de-nueva-compra";
 import { anuncioDeResultados, type TextosDeNuevaCompra } from "../nueva/textos-de-nueva-compra";
 import { useEnvioDeLaCompra } from "../nueva/useEnvioDeLaCompra.cliente";
 import { useLecturaDemorada } from "../nueva/useLecturaDemorada";
+import { esPedidoDelMotivo } from "../modelo-del-motivo-de-la-diferencia";
 import { rutaDelGasto } from "../rutas-de-compras";
 import {
   BloqueDeGasto,
@@ -100,9 +101,11 @@ export function PantallaDeNuevoGasto({
   );
   const cuentas = useLecturaDemorada(gastoParaCotizar(gasto), cotizarGasto, esperaDeLaLecturaMs);
   const pideCuit = proveedor !== null && !proveedor.tieneCuit;
-  const pedido = proveedor === null ? null : armarElPedidoDelGasto(proveedor.id, gasto, pideCuit);
+  const pedido =
+    proveedor === null ? null : armarElPedidoDelGasto(proveedor.id, gasto, pideCuit, cuentas.dato);
 
   const { estado } = envio;
+  const pideElMotivo = estado.tipo === "rechazado" && esPedidoDelMotivo(estado.rechazo);
   const hecho = estado.tipo === "hecho";
   const incierto = estado.tipo === "incierto";
   const editable = !envio.enCurso && !incierto && !hecho;
@@ -171,11 +174,12 @@ export function PantallaDeNuevoGasto({
         gasto={gasto}
         alCambiar={(nuevo) => {
           setGasto(nuevo);
-          editado();
+          if (nuevo.motivo === gasto.motivo) editado();
         }}
         rubros={rubros}
         sucursales={sucursales}
         cuentas={cuentas.dato}
+        pideElMotivo={pideElMotivo}
         pideCuit={pideCuit}
         textos={textos}
         deGastos={deGastos}
@@ -183,7 +187,9 @@ export function PantallaDeNuevoGasto({
         deshabilitado={!editable}
       />
 
-      {estado.tipo === "rechazado" ? <ErrorDelDetalle error={estado.rechazo} /> : null}
+      {estado.tipo === "rechazado" && !pideElMotivo ? (
+        <ErrorDelDetalle error={estado.rechazo} />
+      ) : null}
       {estado.tipo !== "rechazado" && cuentas.error !== null ? (
         <ErrorDelDetalle error={cuentas.error} />
       ) : null}
