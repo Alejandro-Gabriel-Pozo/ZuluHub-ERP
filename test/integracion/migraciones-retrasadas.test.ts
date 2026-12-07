@@ -11,6 +11,7 @@ import {
   migracionesRetrasadas,
 } from "../../src/adaptadores/postgres/migraciones";
 import { crearBaseAparte } from "./entorno";
+import { reaplicarMigraciones } from "./reaplicar-migraciones";
 
 /**
  * H-BASE-08 (AUD-AISL-2, PR-B): el ejecutor rechaza una migración nueva con número MENOR que el último aplicado. Vale hacia adelante (compara contra lo registrado), no mira los huecos
@@ -234,7 +235,7 @@ describe.skipIf(base === null)("el ejecutor rechaza una migración retrasada", (
       },
     );
   });
-  it("(i) volver a aplicar a propósito una migración revertida solo se permite con la opción explícita; sin ella, error", async () => {
+  it("(i) tras revertir una migración con otras posteriores registradas, el ejecutor NO la reaplica (no hay opción para saltear la cerradura): se reaplica a mano con el SQL revisado", async () => {
     const archivos = {
       "0001_a.sql": tabla("t1"),
       "0002_b.sql": tabla("t2"),
@@ -252,10 +253,13 @@ describe.skipIf(base === null)("el ejecutor rechaza una migración retrasada", (
         await c.end();
       }
       await expect(aplicarMigraciones(aparte.base.dueno, carpeta)).rejects.toThrow(/0002_b\.sql/);
-      expect(
-        (await aplicarMigraciones(aparte.base.dueno, carpeta, { permitirRetrasadas: true }))
-          .aplicadas,
-      ).toEqual(["0002_b.sql"]);
+      // El camino real: SQL manual revisado (acá, el ayudante de pruebas que hace lo mismo que el operador).
+      expect(await reaplicarMigraciones(aparte.base.dueno, carpeta)).toEqual(["0002_b.sql"]);
+      expect((await tablasDe(aparte.base.dueno)).registro).toEqual([
+        "0001_a.sql",
+        "0002_b.sql",
+        "0003_c.sql",
+      ]);
     });
   });
 });

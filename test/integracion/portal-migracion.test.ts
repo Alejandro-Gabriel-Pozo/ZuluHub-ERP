@@ -3,7 +3,7 @@ import { join } from "node:path";
 import pg from "pg";
 import { describe, expect, inject, it, vi } from "vitest";
 import { crearBaseAparte } from "./entorno";
-import { aplicarMigraciones } from "../../src/adaptadores/postgres/migraciones";
+import { reaplicarMigraciones } from "./reaplicar-migraciones";
 import { telefonoDeTarjetaDesdeTexto } from "../../src/primitivas/texto/datos-de-portal";
 import { valorDe } from "./catalogo-apoyo";
 import { empresaConPortal, montarPortal, nuevoId } from "./portal-apoyo";
@@ -272,10 +272,8 @@ describe.skipIf(base === null)("migraciones 0078 y 0083: portal de la vidriera",
         "select nombre from migracion where nombre in ('0078_portal_de_la_empresa.sql', '0083_portal_por_plan.sql')",
       );
       expect(registro.rows).toEqual([]);
-      const otra = await aplicarMigraciones(c.propia.base.dueno, join(CARPETA, ".."), {
-        permitirRetrasadas: true,
-      });
-      expect(otra.aplicadas).toEqual([
+      const otra = await reaplicarMigraciones(c.propia.base.dueno, join(CARPETA, ".."));
+      expect(otra).toEqual([
         "0078_portal_de_la_empresa.sql",
         "0083_portal_por_plan.sql",
         "0118_cuentas_de_imagen_del_portal.sql",

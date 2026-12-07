@@ -102,12 +102,6 @@ export type OpcionesDeMigraciones = Readonly<{
    * próxima corrida solo reintenta la sincronización. Apagado por defecto: lo piden `npm run migrar` y la base de pruebas.
    */
   sincronizarPlantillas?: boolean;
-  /**
-   * Deja pasar las migraciones «retrasadas» (H-BASE-08: número menor que el último aplicado). SOLO para volver a aplicar A PROPÓSITO una migración que se acaba de revertir
-   * (su reversión borra su fila del registro) y para las pruebas de esa reversión. Apagado por defecto y ningún comando de operación (`migrar.yml`, `scripts/migrar-base.ts`)
-   * lo pasa: una migración nueva fuera de orden sigue siendo un error.
-   */
-  permitirRetrasadas?: boolean;
 }>;
 
 /** Compartido con `estado-de-migraciones.ts`: una sola definición de qué cadena es del pooler. */
@@ -291,7 +285,7 @@ export async function aplicarMigraciones(
       checksums.keys(),
       [...contenidos.keys()].filter((nombre) => !checksums.has(nombre)),
     );
-    if (retrasadas.length > 0 && opciones.permitirRetrasadas !== true) {
+    if (retrasadas.length > 0) {
       const mayor = mayorNumeroRegistrado(checksums.keys());
       throw new ErrorDeMigracion(
         `hay migraciones nuevas con número menor que el último aplicado (${mayor}): ${retrasadas.join(", ")}. ` +

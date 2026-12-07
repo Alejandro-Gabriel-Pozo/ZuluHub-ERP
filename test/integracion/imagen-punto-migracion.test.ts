@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type pg from "pg";
 import { describe, expect, inject, it, vi } from "vitest";
-import { aplicarMigraciones } from "../../src/adaptadores/postgres/migraciones";
+import { reaplicarMigraciones } from "./reaplicar-migraciones";
 import { valorDe } from "./catalogo-apoyo";
 import type { BaseDePruebas } from "./global";
 import { direccionDeImagen, empresaConPortal, montarPortal, nuevoId } from "./portal-apoyo";
@@ -80,10 +80,8 @@ describe.skipIf(base === null)("migración 0121: punto en el id de la imagen", (
       );
       expect(registro.rows).toEqual([]);
       // Volver a aplicarla la recrea (solo ella estaba sin aplicar).
-      const otra = await aplicarMigraciones(c.propia.base.dueno, join(CARPETA, ".."), {
-        permitirRetrasadas: true,
-      });
-      expect(otra.aplicadas).toEqual(["0121_punto_en_el_id_de_imagen.sql"]);
+      const otra = await reaplicarMigraciones(c.propia.base.dueno, join(CARPETA, ".."));
+      expect(otra).toEqual(["0121_punto_en_el_id_de_imagen.sql"]);
       expect(await valida("a.b")).toBe(true);
     } finally {
       await c.cerrar();
