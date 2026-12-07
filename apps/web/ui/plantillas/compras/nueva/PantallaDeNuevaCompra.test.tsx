@@ -375,6 +375,17 @@ describe("Nueva compra: el envío", () => {
     expect(servidor.pedidos[1]?.["clave"]).toBe(servidor.pedidos[0]?.["clave"]);
   });
 
+  it("E1-03: los puntos de venta sin declarar dicen DÓNDE se corrige", async () => {
+    const puntos = servidorFalso(() =>
+      Promise.resolve({ ok: false, error: errorDeCodigo("COMPRAS_PUNTO_DE_VENTA_NO_DECLARADO") }),
+    );
+    await render(pantalla(puntos));
+    await cargarLaCompra();
+    tocar(boton("Comprar y recibir"));
+    await expect.element(page.getByText("Falta declarar los puntos de venta")).toBeVisible();
+    await expect.element(page.getByText("Declaralos en la ficha del proveedor")).toBeVisible();
+  });
+
   it("un rechazo de negocio (remito repetido) se ve con su texto, no navega y el próximo toque es otro intento con otra clave", async () => {
     const servidor = servidorFalso(() =>
       Promise.resolve({ ok: false, error: errorDeCodigo("COMPRAS_REMITO_REPETIDO") }),

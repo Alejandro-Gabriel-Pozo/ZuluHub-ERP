@@ -7,8 +7,13 @@ import type { CodigoDeCaja } from "../capacidades/experiencia/respuesta-de-caja"
 import type { CodigoDeStock } from "../capacidades/experiencia/respuesta-de-stock";
 import { codigoDeJornada } from "../capacidades/experiencia/respuesta-de-cierre";
 import type { CodigoDeVentas } from "../capacidades/experiencia/respuesta-de-ventas";
-import { err, type Resultado } from "../primitivas/resultado/resultado";
-import { aRespuesta, aRespuestaDeExcepcion, type DependenciasDeRespuesta } from "./a-respuesta";
+import type { Resultado } from "../primitivas/resultado/resultado";
+import {
+  aRespuesta,
+  aRespuestaDeExcepcion,
+  errDelRechazo,
+  type DependenciasDeRespuesta,
+} from "./a-respuesta";
 import type { ErrorDeEntrada } from "./entradas-de-facturacion";
 
 /**
@@ -47,6 +52,24 @@ const CON_FACTURA_VIGENTE = {
   codigo: "VENTAS_TICKET_CON_FACTURA_VIGENTE" satisfies CodigoDeVentas,
 } as const;
 
+/** Los motivos de cobrar o anular que la persona puede corregir y su código público (DEC-PAN-122). Lista de permitidos: solo estos tres nombres. */
+const CODIGO_DE_COBRO_CORREGIBLE = {
+  SIN_SESION_ABIERTA: "VENTAS_CAJA_CERRADA",
+  CAJA_EN_CIERRE: "VENTAS_CAJA_EN_CIERRE",
+  TICKET_ANULADO: "VENTAS_TICKET_YA_ANULADO",
+} as const satisfies Readonly<Record<string, CodigoDeVentas>>;
+
+function motivoDeCobroCorregible(error: unknown): CodigoDeVentas | null {
+  const nombre =
+    typeof error === "string"
+      ? error
+      : typeof error === "object" && error !== null
+        ? (error as { codigo?: unknown }).codigo
+        : undefined;
+  return typeof nombre === "string" && Object.hasOwn(CODIGO_DE_COBRO_CORREGIBLE, nombre)
+    ? CODIGO_DE_COBRO_CORREGIBLE[nombre as keyof typeof CODIGO_DE_COBRO_CORREGIBLE]
+    : null;
+}
 /**
  * DEC-STK-011: vender sin existencias con el control en `AVISAR` no es un fallo, es un pedido de confirmación: sale como el aviso ya aprobado
  * `STOCK_CONTROL_AVISA` («Va a quedar en negativo. ¿Confirmás?», el mismo de los movimientos de stock y las órdenes de producción). El detalle de los artículos no sale.
@@ -61,6 +84,9 @@ export function traducirErrorDeCobrar(error: unknown): unknown {
   // Con el día en cierre o cerrado: los dos avisos aprobados (CD-4), no el genérico.
   const delDia = codigoDeJornada(error);
   if (delDia !== null) return { codigo: delDia };
+  // La caja sin abrir o en cierre al cobrar, y el ticket ya anulado (DEC-PAN-122): cada uno dice qué hacer. El `cajaId` y la sesión del error no salen.
+  const delCobro = motivoDeCobroCorregible(error);
+  if (delCobro !== null) return { codigo: delCobro };
   if (
     typeof error === "object" &&
     error !== null &&
@@ -103,7 +129,9 @@ export async function accionDeCobrar<E, S, D>(
   try {
     const resultado = await correr(entrada.valor);
     return aRespuesta(
-      resultado.ok ? resultado : err(traducirErrorDeCobrar(resultado.error)),
+      resultado.ok
+        ? resultado
+        : errDelRechazo(respuesta, "cobrar", resultado.error, traducirErrorDeCobrar),
       respuesta,
       presentar,
     );

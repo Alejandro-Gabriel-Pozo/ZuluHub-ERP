@@ -7,7 +7,12 @@ import type {
   OrdenDeLista,
 } from "../modulos/produccion/publico";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
-import { aRespuesta, aRespuestaDeExcepcion, type DependenciasDeRespuesta } from "./a-respuesta";
+import {
+  aRespuesta,
+  aRespuestaDeExcepcion,
+  errDelRechazo,
+  type DependenciasDeRespuesta,
+} from "./a-respuesta";
 import {
   entradaDeMotivoDeOrden,
   entradaDeOrden,
@@ -95,7 +100,9 @@ export async function accionDeProduccion<E, S, D>(
   try {
     const resultado = await correr(entrada.valor);
     return aRespuesta(
-      resultado.ok ? resultado : err(traducirErrorDeProduccion(resultado.error)),
+      resultado.ok
+        ? resultado
+        : errDelRechazo(respuesta, "produccion", resultado.error, traducirErrorDeProduccion),
       respuesta,
       presentar,
     );

@@ -1,3 +1,11 @@
+const USO_DE_NUEVA_COMPRA = [
+  {
+    como: "FUNCION",
+    archivo: "apps/web/ui/plantillas/compras/nueva/textos-de-nueva-compra.ts",
+    nombre: "textosDeNuevaCompra",
+  },
+] as const;
+
 const USO_DEL_REEMPLAZO = [
   {
     como: "FUNCION",
@@ -241,5 +249,11 @@ export const TEXTOS_DE_COMPRAS_COSTO = {
     porDefecto: "Anular devolución",
     usos: USO_DE_LAS_DEVOLUCIONES,
     fuente: { decision: "DEC-COM-020" },
+  },
+  // E1-03 (dueño, 05/12/2026): dónde se corrige «Falta declarar los puntos de venta». Va acá porque `catalogo-compras.ts` está en el tope de 400 líneas.
+  "compras.error.puntos_de_venta_donde": {
+    porDefecto: "Declaralos en la ficha del proveedor",
+    usos: USO_DE_NUEVA_COMPRA,
+    fuente: { decision: "DEC-COM-156" },
   },
 } as const;

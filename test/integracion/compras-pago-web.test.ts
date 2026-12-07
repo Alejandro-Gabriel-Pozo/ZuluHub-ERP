@@ -267,7 +267,7 @@ describe.skipIf(base === null)("composición web: declarar y anular el pago de u
     }
   });
 
-  it("ATOMICIDAD: efectivo con la caja sin sesión abierta, o sin caja, deja el genérico y NADA escrito (ni pago, ni egreso, ni auditoría); se puede pagar por otro medio", async () => {
+  it("ATOMICIDAD: efectivo con la caja sin sesión abierta (dice que hay que abrirla) o sin caja (el genérico) deja NADA escrito (ni pago, ni egreso, ni auditoría); se puede pagar por otro medio", async () => {
     const m = await armar();
     const { rows } = await c.dueno.query<{ id: string }>(
       "insert into caja (empresa_id, sucursal_id, nombre) values ($1, $2, 'Sin abrir') returning id",
@@ -275,7 +275,13 @@ describe.skipIf(base === null)("composición web: declarar y anular el pago de u
     );
     const cerrada = rows[0]?.id as string;
     const antes = await movimientos(m.caja.sesionId);
-    esGenerico(await declararElPago(d, m.e.gerente, enEfectivo(m.comprobanteId, cerrada)));
+    // La caja sin sesión abierta dice qué hay que hacer (DEC-PAN-122); sin caja, el genérico.
+    expect(
+      await declararElPago(d, m.e.gerente, enEfectivo(m.comprobanteId, cerrada)),
+    ).toMatchObject({
+      ok: false,
+      error: { codigo: "COMPRAS_CAJA_CERRADA" },
+    });
     const sinCaja = await declararElPago(d, m.e.gerente, {
       clave: nuevoId(),
       comprobanteId: m.comprobanteId,
@@ -295,7 +301,6 @@ describe.skipIf(base === null)("composición web: declarar y anular el pago de u
     const m = await armar();
     const mañana = new Date(Date.now() + 3 * 24 * 3600 * 1000).toISOString().slice(0, 10);
     for (const malo of [
-      porTransferencia(m.comprobanteId, { fechaDePago: mañana }),
       porTransferencia(m.comprobanteId, { medio: "CHEQUE" }),
       porTransferencia(m.comprobanteId, { importe: "1.00" }),
       porTransferencia(m.comprobanteId, { empresaId: m.e.empresa }),
@@ -304,6 +309,14 @@ describe.skipIf(base === null)("composición web: declarar y anular el pago de u
     ]) {
       esGenerico(await declararElPago(d, m.e.gerente, malo));
     }
+    // La fecha futura es corregible: dice que la fecha no es válida (DEC-PAN-122).
+    expect(
+      await declararElPago(
+        d,
+        m.e.gerente,
+        porTransferencia(m.comprobanteId, { fechaDePago: mañana }),
+      ),
+    ).toMatchObject({ ok: false, error: { codigo: "COMPRAS_FECHA_INVALIDA" } });
     expect(await pagos(m.comprobanteId)).toBe(0);
     expect(await auditorias(m.e, "PAGO_DECLARADO")).toBe(0);
     expect(hoy()).toMatch(/^\d{4}-\d{2}-\d{2}$/);

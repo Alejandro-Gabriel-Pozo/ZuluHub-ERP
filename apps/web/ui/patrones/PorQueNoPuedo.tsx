@@ -6,7 +6,7 @@ export type PropsDePorQueNoPuedo = Readonly<{
   /** El texto del motivo, ya resuelto (`motivo.<MOTIVO>`). La UI no inventa mensajes. */
   texto: string;
   /** El código estable del motivo (`MODULO_NO_ACTIVO`): la marca cambia la redacción, nunca el código. */
-  codigo: string;
+  codigo?: string | undefined;
   /** La referencia `PD-…` ya resuelta («Referencia: PD-…»), si el motivo la lleva. */
   textoDeReferencia?: string | undefined;
   /** Qué se puede hacer (por ejemplo, pedirlo al gerente). */
@@ -30,10 +30,14 @@ export function PorQueNoPuedo({
     <div id={id}>
       <Aviso tono="info" accion={accion}>
         <Texto>{texto}</Texto>
-        <Texto variante="chico">
-          <code>{codigo}</code>
-          {textoDeReferencia !== undefined ? ` · ${textoDeReferencia}` : ""}
-        </Texto>
+        {codigo === undefined && textoDeReferencia === undefined ? null : (
+          <Texto variante="chico">
+            {codigo === undefined ? null : <code>{codigo}</code>}
+            {textoDeReferencia !== undefined
+              ? `${codigo === undefined ? "" : " · "}${textoDeReferencia}`
+              : ""}
+          </Texto>
+        )}
       </Aviso>
     </div>
   );
