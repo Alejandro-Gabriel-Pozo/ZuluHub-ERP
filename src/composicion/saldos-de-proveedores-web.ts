@@ -1,6 +1,6 @@
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
-import { CLASE_DEL_AJUSTE_DE_SALDO } from "../modulos/compras/publico";
+import { CLASE_DEL_AJUSTE_DE_SALDO, CLASE_DEL_REINTEGRO } from "../modulos/compras/publico";
 import { importeATexto, importeDesdeTexto, restar } from "../primitivas/dinero/importe";
 import { ARS } from "../primitivas/dinero/moneda";
 import { personaId } from "../primitivas/identificadores/marca";
@@ -10,9 +10,12 @@ import { entradaDeProveedorDeLaCuenta } from "./entradas-de-cuenta-del-proveedor
 import {
   entradaDeAjustarSaldo,
   entradaDeAnularAjuste,
+  entradaDeAnularReintegro,
   entradaDeProveedoresConSaldo,
+  entradaDeRegistrarReintegro,
 } from "./entradas-de-saldos-de-proveedores";
 import { accionDeCompras } from "./errores-de-compras";
+import type { CreditoReintegrable } from "./lectura-de-creditos-reintegrables";
 import type { ListaDeProveedoresConSaldo } from "./tipos-de-lecturas-de-cuentas";
 import type { Web } from "./web";
 
@@ -34,10 +37,14 @@ export type DependenciasDeSaldosDeProveedoresWeb = Readonly<{
     | "estadoDeCuentaDelProveedor"
     | "facturasAPagarDelProveedor"
     | "saldoPorSucursalDelProveedor"
+    | "creditosReintegrablesDelProveedor"
   >;
   casosDeUso: () => Pick<
     ReturnType<Web["casosDeUsoDeCompras"]>,
-    "ajustarSaldoDeProveedor" | "anularAjusteDeSaldo"
+    | "ajustarSaldoDeProveedor"
+    | "anularAjusteDeSaldo"
+    | "registrarReintegroDeProveedor"
+    | "anularReintegro"
   >;
   consultasDeIdentidad: () => Pick<ReturnType<Web["consultasDeIdentidad"]>, "personasParaMostrar">;
   respuesta: DependenciasDeRespuesta;
@@ -91,8 +98,10 @@ export type MovimientoParaLaPantalla = Readonly<{
   anulado: boolean;
   /** Si es el registro que anula a otro movimiento: cuál (clase, importe y cuándo se registró, en hora de Argentina). */
   anula: Readonly<{ clase: string; importe: string; registradoEnArgentina: string }> | null;
-  /** `true` solo en un ajuste manual vigente (ni anulado ni el registro que anula): el único que se puede anular desde la pantalla. */
+  /** `true` solo en un ajuste manual vigente (ni anulado ni el registro que anula): se anula desde la pantalla con `anularAjusteDeSaldo`. */
   anulable: boolean;
+  /** `true` solo en un reintegro vigente (ni anulado ni el registro que anula): se anula desde la pantalla con `anularReintegro`, con `origenId` como reintegro. */
+  reintegroAnulable: boolean;
   /** De qué viene el movimiento (`compras.factura`, `compras.pago`…) y su id: la pantalla lo usa para nombrar la factura; no es un dato de una persona. */
   origenTipo: string;
   origenId: string;
@@ -121,6 +130,8 @@ export type CuentaDelProveedorParaLaPantalla = Readonly<{
   recortado: boolean;
   /** `null` = «sin sucursal». La suma de `saldo` es exactamente el saldo. */
   sucursales: readonly Readonly<{ sucursalId: string | null; saldo: string }>[];
+  /** Los saldos a favor que se pueden reintegrar (anticipo, excedente de un pago, nota de crédito sin aplicar), del más antiguo al más nuevo: de ahí elige la persona en «Recuperar saldo a favor». */
+  creditosReintegrables: readonly CreditoReintegrable[];
 }>;
 
 /**
@@ -143,8 +154,15 @@ export function cargarLaCuentaDeUnProveedor(
       if (!estado.ok) return estado;
       const sucursales = await d.lecturas().saldoPorSucursalDelProveedor(contexto, entrada);
       if (!sucursales.ok) return sucursales;
-      // Un proveedor que no existe, de otra empresa o sin el rol sale `null` en las tres lecturas: el genérico.
-      if (facturas.valor === null || estado.valor === null || sucursales.valor === null) {
+      const creditos = await d.lecturas().creditosReintegrablesDelProveedor(contexto, entrada);
+      if (!creditos.ok) return creditos;
+      // Un proveedor que no existe, de otra empresa o sin el rol sale `null` en las cuatro lecturas: el genérico.
+      if (
+        facturas.valor === null ||
+        estado.valor === null ||
+        sucursales.valor === null ||
+        creditos.valor === null
+      ) {
         return err("CUENTA_NO_ENCONTRADA");
       }
       const ids = [...new Set(estado.valor.movimientos.map((m) => m.registradoPor))];
@@ -194,11 +212,14 @@ export function cargarLaCuentaDeUnProveedor(
                 },
           anulable:
             m.clase === CLASE_DEL_AJUSTE_DE_SALDO && m.naturaleza === "ORIGINAL" && !m.anulado,
+          reintegroAnulable:
+            m.clase === CLASE_DEL_REINTEGRO && m.naturaleza === "ORIGINAL" && !m.anulado,
           origenTipo: m.origenTipo,
           origenId: m.origenId,
         })),
         recortado: estado.valor.recortado,
         sucursales: sucursales.valor.sucursales,
+        creditosReintegrables: creditos.valor.creditos,
       });
     },
     (s) => s,
@@ -239,6 +260,56 @@ export function anularUnAjusteDeSaldo(
     crudo,
     entradaDeAnularAjuste,
     (entrada) => d.casosDeUso().anularAjusteDeSaldo(contexto, entrada),
+    (s) => ({ yaExistia: s.yaExistia }),
+  );
+}
+
+export type ReintegroParaLaPantalla = Readonly<{
+  reintegroId: string;
+  /** `true`: era el mismo pedido de un envío anterior (doble toque, reintento): no se escribió ni se auditó nada de nuevo. */
+  yaExistia: boolean;
+}>;
+
+/** «Recuperar saldo a favor»: el proveedor devolvió plata de un saldo a favor, por un medio; el efectivo entra a la caja abierta elegida (CP-4b). Repetido es éxito (`yaExistia`). */
+export function registrarUnReintegro(
+  d: DependenciasDeSaldosDeProveedoresWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<ReintegroParaLaPantalla>> {
+  return accionDeCompras(
+    d.respuesta,
+    crudo,
+    entradaDeRegistrarReintegro,
+    (entrada) =>
+      d.casosDeUso().registrarReintegroDeProveedor(contexto, {
+        clave: entrada.clave,
+        proveedorId: entrada.proveedorId,
+        fecha: entrada.fecha,
+        medios: [{ medio: entrada.medio, importe: entrada.importe }],
+        creditos: [{ ...entrada.credito, importe: entrada.importe }],
+        motivo: entrada.motivo,
+        // La caja viaja tal cual y sin completar nada: sin motivo o con otro medio que no es efectivo, el servidor lo rechaza.
+        ...(entrada.cajaId === undefined
+          ? {}
+          : { ingresoDeCaja: { cajaId: entrada.cajaId, motivo: entrada.motivoDeCaja ?? "" } }),
+      }),
+    (s) => ({ reintegroId: s.reintegroId, yaExistia: s.yaExistia }),
+  );
+}
+
+export type AnulacionDeReintegroParaLaPantalla = Readonly<{ yaExistia: boolean }>;
+
+/** Anular un reintegro, con motivo: el original queda y se agrega el registro que lo anula; el saldo a favor vuelve a estar disponible. Repetido es éxito (`yaExistia`). */
+export function anularUnReintegro(
+  d: DependenciasDeSaldosDeProveedoresWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<AnulacionDeReintegroParaLaPantalla>> {
+  return accionDeCompras(
+    d.respuesta,
+    crudo,
+    entradaDeAnularReintegro,
+    (entrada) => d.casosDeUso().anularReintegro(contexto, entrada),
     (s) => ({ yaExistia: s.yaExistia }),
   );
 }

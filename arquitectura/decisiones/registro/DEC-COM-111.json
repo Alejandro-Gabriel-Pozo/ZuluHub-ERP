@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-111",
+  "fecha": "2026-12-05",
+  "quien": "padre",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Se reintegra un saldo a favor que es plata del proveedor: anticipo sin aplicar, excedente de un pago y nota de crédito sin aplicar. Lo que viene de una retención no se reintegra.",
+  "que_cambia": "Qué créditos se ofrecen y se aceptan. Una sola regla de dominio (esCreditoReintegrable). Revertir: cambiar esa regla, sin tocar nada más.",
+  "donde": "Dueño 04/12/2026 (retenciones excluidas), brief PR-CP-4 de Diseño §3.1 y §9.3; relayado por el orquestador 05/12/2026"
+}

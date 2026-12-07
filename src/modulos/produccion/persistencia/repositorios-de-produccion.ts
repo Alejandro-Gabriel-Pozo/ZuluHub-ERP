@@ -1,5 +1,9 @@
 import type { Kysely } from "kysely";
 import type { ProduccionDb } from "./esquema";
+import {
+  crearRepositorioDeConciliaciones,
+  type RepositorioDeConciliaciones,
+} from "./repositorio-de-conciliaciones";
 import { crearRepositorioDeOrdenes, type RepositorioDeOrdenes } from "./repositorio-de-ordenes";
 
 /**
@@ -8,10 +12,14 @@ import { crearRepositorioDeOrdenes, type RepositorioDeOrdenes } from "./reposito
  */
 export type RepositoriosDeProduccion = Readonly<{
   ordenesDeProduccion: RepositorioDeOrdenes;
+  conciliacionesDeTanda: RepositorioDeConciliaciones;
 }>;
 
 export function crearRepositoriosDeProduccion(db: {
   withTables<T extends object>(): Kysely<T & ProduccionDb>;
 }): RepositoriosDeProduccion {
-  return { ordenesDeProduccion: crearRepositorioDeOrdenes(db.withTables<ProduccionDb>()) };
+  return {
+    ordenesDeProduccion: crearRepositorioDeOrdenes(db.withTables<ProduccionDb>()),
+    conciliacionesDeTanda: crearRepositorioDeConciliaciones(db.withTables<ProduccionDb>()),
+  };
 }

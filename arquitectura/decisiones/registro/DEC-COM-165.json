@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-165",
+  "fecha": "2026-12-05",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "Anula una factura sin recepción quien la cargó si hoy conserva alcance sobre su sucursal de carga; si se lo quitaron o no hay sucursal, solo quien tiene todas. Con motivo, quién y cuándo.",
+  "que_cambia": "anularFactura mira el alcance; fuera de él responde «no existe». SUPUESTO abierto: se guarda una sola sucursal de carga si el alcance de quien carga es de una; con varias parciales o TODAS queda sin dato (solo TODAS anula).",
+  "donde": "src/modulos/compras/casos-de-uso/anular-factura.ts y alcance-de-la-factura.ts; brief AUD-AISL-1 (Diseño, 05/12/2026); decisiones-del-dueno-2026-12.md; confirmada por el dueño el 05/12/2026, vía el orquestador"
+}

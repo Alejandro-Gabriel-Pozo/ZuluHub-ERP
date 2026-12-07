@@ -38,7 +38,6 @@ export type HojaDeDevolver = Readonly<{
 export type DevolucionHecha = Readonly<{
   devolucionId: string;
   quedaPorDevolver: Importe;
-  efectivoNoAlcanzaba: boolean;
   yaExistia: boolean;
 }>;
 

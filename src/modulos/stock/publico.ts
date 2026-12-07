@@ -90,18 +90,24 @@ export {
 } from "./casos-de-uso/comun";
 export { anularPorEspejoEnTx } from "./casos-de-uso/espejo-de-movimiento";
 export { evaluarFaltantes } from "./casos-de-uso/faltantes";
+export { loteParaElExcedente, saldoBajoCerradura } from "./casos-de-uso/saldo-para-conciliar";
 export { productosParaExplotar } from "./casos-de-uso/lectura-de-venta";
 export { CONTROL_DE_NEGATIVO } from "./casos-de-uso/movimiento-en-tx";
 export { leerCantidad, leerDetalle, MAXIMO_DE_RENGLONES } from "./casos-de-uso/movimientos-comun";
 export { fechaValida as fechaCivilValida } from "./dominio/disponibilidad";
 export { explotarConsumo, type ProductoParaExplotar } from "./dominio/explosion";
-export { CLASES_DE_MOVIMIENTO, ORIGEN_TRANSFORMACION } from "./dominio/movimiento";
+export {
+  CLASES_DE_MOVIMIENTO,
+  ORIGEN_CONCILIACION_DE_TANDA,
+  ORIGEN_TRANSFORMACION,
+} from "./dominio/movimiento";
+export type { SentidoDeLosLotes } from "./dominio/lotes";
 export {
   MOTIVO_CONSUMO_DE_TRANSFORMACION,
   MOTIVO_PRODUCTO_DE_TRANSFORMACION,
   motivosManualesDe,
 } from "./dominio/motivos";
-export type { LoteDeEntrada } from "./casos-de-uso/lotes-del-libro";
+export type { LoteDeEntrada, LotesDelPedido } from "./casos-de-uso/lotes-del-libro";
 export type { ControlDeStock } from "./casos-de-uso/errores";
 export { huellaDeComando, type CampoDeHuella, type RenglonDeHuella } from "./dominio/huella";
 export { traducirMovimiento } from "./casos-de-uso/movimientos-comun";

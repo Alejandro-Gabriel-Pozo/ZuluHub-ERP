@@ -423,7 +423,7 @@ describe.skipIf(base === null)("ventas: las extensiones de E7", () => {
         await m.casos.abrirCuenta(e.gerente, {
           cuentaId: id,
           sucursalId: e.sucursal,
-          ancla: { tipo: "salon.mesa", id: mesa },
+          ancla: { tipo: "ventas.prueba", id: mesa },
         }),
       );
       return id;
@@ -432,7 +432,7 @@ describe.skipIf(base === null)("ventas: las extensiones de E7", () => {
       enTx(e.gerente, (tx, p) =>
         reanclarCuentaEnTx(tx, e.gerente, p, {
           cuentaId: cuenta,
-          ancla: { tipo: "salon.mesa", id: mesa },
+          ancla: { tipo: "ventas.prueba", id: mesa },
         }),
       );
 

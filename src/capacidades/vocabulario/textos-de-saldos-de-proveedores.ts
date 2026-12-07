@@ -1,6 +1,6 @@
 /**
  * Los textos de las pantallas de saldos de proveedores (prefijo `compras.cuenta.`; Compras CP-5b, dueño 04/12/2026): la lista «Proveedores con saldo», la cuenta del proveedor (cifras, facturas a pagar, estado de cuenta) y la ventana
- * «Ajustar saldo». Los nueve los aprobó el dueño (DEC-COM-081); «Debemos más/menos» son dos claves por un cambio de nombre de la clave (el brief daba una con variante): el texto que ve el cliente es el aprobado.
+ * «Ajustar saldo» (más, desde CP-4a, los dos del reintegro: DEC-COM-116). Los nueve los aprobó el dueño (DEC-COM-081); «Debemos más/menos» son dos claves por un cambio de nombre de la clave (el brief daba una con variante): el texto que ve el cliente es el aprobado.
  * Todo lo demás de las pantallas reutiliza textos ya aprobados («Saldo a favor», «Pendiente», «Pagos», «Fecha», «Motivo», «Importe», «Anular», «Anulado», «Anulación», «Registrado», «Sucursal», «Agregar», «Quitar», «Cancelar»…) y el
  * error sale con el genérico de compras (`compras.error.sin_permiso`), sin textos por motivo. Su propio archivo para que `catalogo-compras.ts` no pase el tope de líneas.
  */
@@ -39,4 +39,21 @@ export const TEXTOS_DE_SALDOS_DE_PROVEEDORES = {
   },
   "compras.cuenta.debemos_mas": { porDefecto: "Debemos más", usos: textos, fuente: FUENTE },
   "compras.cuenta.debemos_menos": { porDefecto: "Debemos menos", usos: textos, fuente: FUENTE },
+  // Los dos textos del reintegro del proveedor (CP-4a; dueño 04/12/2026, DEC-COM-116): la acción y su confirmación. «Reintegro» suelto se descartó.
+  "compras.cuenta.recuperar_saldo_a_favor": {
+    porDefecto: "Recuperar saldo a favor",
+    usos: textos,
+    fuente: { decision: "DEC-COM-116" },
+  },
+  // La fila del reintegro en el estado de cuenta (dueño, 05/12/2026): «Reintegro» suelto sigue descartado.
+  "compras.cuenta.reintegro_del_proveedor": {
+    porDefecto: "Reintegro del proveedor",
+    usos: textos,
+    fuente: { decision: "DEC-COM-116" },
+  },
+  "compras.cuenta.registrar_reintegro": {
+    porDefecto: "Registrar reintegro",
+    usos: textos,
+    fuente: { decision: "DEC-COM-116" },
+  },
 } as const;

@@ -696,7 +696,17 @@ describe.skipIf(base === null)("migración 0026: el cierre del día", () => {
           ),
           "utf8",
         );
+        // Las diferencias de compra (0146) cuelgan de las devoluciones (0084): se bajan antes que todo.
+        const deDiferencias = await readFile(
+          join(
+            CARPETA_DE_MIGRACIONES,
+            "reversiones",
+            "0146_revertir_compras_diferencias_esperando_documento.sql",
+          ),
+          "utf8",
+        );
         await c.query("begin");
+        await c.query(deDiferencias);
         await c.query(deLaMarca);
         await c.query(dePagosACuenta);
         await c.query(deMovimientosDeDinero);

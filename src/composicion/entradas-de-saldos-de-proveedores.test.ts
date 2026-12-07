@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   entradaDeAjustarSaldo,
   entradaDeAnularAjuste,
+  entradaDeAnularReintegro,
   entradaDeProveedoresConSaldo,
+  entradaDeRegistrarReintegro,
 } from "./entradas-de-saldos-de-proveedores";
 
 const CLAVE = "0b0b0b0b-1111-4222-8333-444444444444";
@@ -116,5 +118,101 @@ describe("la frontera de anular un ajuste", () => {
     const { motivo: _motivo, ...sinMotivo } = pedido;
     void _motivo;
     expect(entradaDeAnularAjuste(sinMotivo).ok).toBe(false);
+  });
+});
+
+describe("la frontera de «Recuperar saldo a favor»", () => {
+  const credito = { tipo: "PAGO_A_CUENTA", id: AJUSTE, orden: 1 };
+  const reintegro = {
+    clave: CLAVE,
+    proveedorId: PROVEEDOR,
+    fecha: "2026-12-05",
+    medio: "TRANSFERENCIA",
+    importe: "30000.00",
+    credito,
+    motivo: "El proveedor devolvió el anticipo",
+  };
+
+  it("toma solo los campos declarados", () => {
+    expect(entradaDeRegistrarReintegro(reintegro)).toEqual({ ok: true, valor: reintegro });
+  });
+
+  it("el saldo es de un tipo de la lista cerrada, con su id y su orden de 1 a 1000", () => {
+    for (const tipo of ["PAGO_A_CUENTA", "NOTA_DE_CREDITO"]) {
+      expect(entradaDeRegistrarReintegro({ ...reintegro, credito: { ...credito, tipo } }).ok).toBe(
+        true,
+      );
+    }
+    for (const malo of [
+      { ...credito, tipo: "AJUSTE_DE_SALDO" },
+      { ...credito, tipo: "" },
+      { ...credito, id: "x" },
+      { ...credito, orden: 0 },
+      { ...credito, orden: 1001 },
+      { ...credito, orden: 1.5 },
+      { ...credito, orden: "1" },
+      { ...credito, importe: "10.00" },
+      null,
+      "texto",
+    ]) {
+      expect(entradaDeRegistrarReintegro({ ...reintegro, credito: malo }).ok).toBe(false);
+    }
+    const { credito: _credito, ...sinCredito } = reintegro;
+    void _credito;
+    expect(entradaDeRegistrarReintegro(sinCredito).ok).toBe(false);
+  });
+
+  it("con efectivo (CP-4b) toma la caja y el motivo del movimiento de caja; sin ellos no viaja ninguno de los dos", () => {
+    const conCaja = {
+      ...reintegro,
+      medio: "EFECTIVO",
+      cajaId: PROVEEDOR,
+      motivoDeCaja: "Reintegro del proveedor",
+    };
+    expect(entradaDeRegistrarReintegro(conCaja)).toEqual({ ok: true, valor: conCaja });
+    const soloCaja = entradaDeRegistrarReintegro({ ...reintegro, cajaId: PROVEEDOR });
+    expect(soloCaja).toEqual({ ok: true, valor: { ...reintegro, cajaId: PROVEEDOR } });
+    expect(entradaDeRegistrarReintegro({ ...reintegro, cajaId: "x" }).ok).toBe(false);
+    expect(entradaDeRegistrarReintegro({ ...reintegro, cajaId: 5 }).ok).toBe(false);
+    expect(entradaDeRegistrarReintegro({ ...reintegro, motivoDeCaja: 5 }).ok).toBe(false);
+    expect(entradaDeRegistrarReintegro({ ...reintegro, motivoDeCaja: "x".repeat(1001) }).ok).toBe(
+      false,
+    );
+    const sin = entradaDeRegistrarReintegro(reintegro);
+    expect(sin.ok && Object.keys(sin.valor).sort()).toEqual(Object.keys(reintegro).sort());
+  });
+
+  it("un campo de más (la empresa, la persona, la sucursal, varios medios) o un id mal escrito lo invalida", () => {
+    expect(entradaDeRegistrarReintegro({ ...reintegro, empresaId: PROVEEDOR }).ok).toBe(false);
+    expect(entradaDeRegistrarReintegro({ ...reintegro, sucursalId: PROVEEDOR }).ok).toBe(false);
+    expect(entradaDeRegistrarReintegro({ ...reintegro, medios: [] }).ok).toBe(false);
+    expect(entradaDeRegistrarReintegro({ ...reintegro, proveedorId: "x" }).ok).toBe(false);
+    expect(entradaDeRegistrarReintegro({ ...reintegro, clave: "x" }).ok).toBe(false);
+    for (const campo of ["fecha", "medio", "importe", "motivo"]) {
+      expect(entradaDeRegistrarReintegro({ ...reintegro, [campo]: 5 }).ok, campo).toBe(false);
+      expect(
+        entradaDeRegistrarReintegro({ ...reintegro, [campo]: "x".repeat(1001) }).ok,
+        campo,
+      ).toBe(false);
+    }
+  });
+});
+
+describe("la frontera de anular un reintegro", () => {
+  it("toma la clave, el reintegro y el motivo", () => {
+    const pedido = { clave: CLAVE, reintegroId: AJUSTE, motivo: "Se cargó por error" };
+    expect(entradaDeAnularReintegro(pedido)).toEqual({ ok: true, valor: pedido });
+  });
+
+  it("un campo de más (el proveedor, la empresa) o un id mal escrito lo invalida", () => {
+    const pedido = { clave: CLAVE, reintegroId: AJUSTE, motivo: "Error" };
+    expect(entradaDeAnularReintegro({ ...pedido, proveedorId: PROVEEDOR }).ok).toBe(false);
+    expect(entradaDeAnularReintegro({ ...pedido, empresaId: PROVEEDOR }).ok).toBe(false);
+    expect(entradaDeAnularReintegro({ ...pedido, ajusteId: AJUSTE }).ok).toBe(false);
+    expect(entradaDeAnularReintegro({ ...pedido, reintegroId: "x" }).ok).toBe(false);
+    expect(entradaDeAnularReintegro({ ...pedido, clave: "x" }).ok).toBe(false);
+    const { motivo: _motivo, ...sinMotivo } = pedido;
+    void _motivo;
+    expect(entradaDeAnularReintegro(sinMotivo).ok).toBe(false);
   });
 });

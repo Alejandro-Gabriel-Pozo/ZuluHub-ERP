@@ -52,6 +52,13 @@ export interface RepositorioDeInvitaciones {
    */
   marcaDelTenantDeLaInvitacion(tokenHash: string): Promise<MarcaComercialId | null>;
   /**
+   * Las sucursales de la invitación con ese hash que siguen ACTIVAS, por empresa (AUD-PERM-1 H8). Se lee dentro de la transacción de aceptar, con lo que el contexto de INVITACION ve:
+   * solo las sucursales de ESA invitación (política `sucursal_invitado_leer`, 0150). Una sucursal que no se ve cuenta como no activa (cierra).
+   */
+  sucursalesActivasDeLaInvitacion(
+    tokenHash: string,
+  ): Promise<ReadonlyMap<EmpresaId, ReadonlySet<SucursalId>>>;
+  /**
    * La ÚLTIMA invitación del alta del gerente de esa empresa (tipo `ALTA_GERENTE`, la de `emitida_en`
    * más reciente, desempate por id), sea cual sea su estado: pendiente (vigente o vencida), aceptada o
    * revocada con o sin reemplazo. `null`: la empresa nunca tuvo alta. Es lo que necesitan el reenvío y
@@ -174,6 +181,32 @@ export function crearRepositorioDeInvitaciones(db: Kysely<IdentidadDb>): Reposit
         .where("i.token_hash", "=", tokenHash)
         .executeTakeFirst();
       return fila === undefined ? null : marcaComercialId(fila.marca_id);
+    },
+
+    async sucursalesActivasDeLaInvitacion(tokenHash) {
+      const filas = await db
+        .withTables<{ sucursal: { id: string; empresa_id: string; activa: boolean } }>()
+        .selectFrom("invitacion_empresa as ie")
+        .innerJoin("invitacion_sucursal as s", (j) =>
+          j
+            .onRef("s.invitacion_id", "=", "ie.invitacion_id")
+            .onRef("s.empresa_id", "=", "ie.empresa_id"),
+        )
+        .innerJoin("sucursal as su", (j) =>
+          j.onRef("su.id", "=", "s.sucursal_id").onRef("su.empresa_id", "=", "s.empresa_id"),
+        )
+        .select(["s.empresa_id", "s.sucursal_id"])
+        .where("ie.token_hash", "=", tokenHash)
+        .where("su.activa", "=", true)
+        .execute();
+      const porEmpresa = new Map<EmpresaId, Set<SucursalId>>();
+      for (const f of filas) {
+        const e = empresaId(f.empresa_id);
+        const conjunto = porEmpresa.get(e) ?? new Set<SucursalId>();
+        conjunto.add(sucursalId(f.sucursal_id));
+        porEmpresa.set(e, conjunto);
+      }
+      return porEmpresa;
     },
 
     async obtenerPorId(id) {

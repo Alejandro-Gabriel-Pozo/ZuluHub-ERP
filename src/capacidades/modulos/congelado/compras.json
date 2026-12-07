@@ -134,6 +134,10 @@
       "capacidad": null,
       "efecto": "CREA_AMPLIA"
     },
+    "compras.configurar_tolerancias": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
     "compras.corregir": {
       "capacidad": null,
       "efecto": "CREA_AMPLIA"

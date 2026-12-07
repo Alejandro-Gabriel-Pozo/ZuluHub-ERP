@@ -1,0 +1,10 @@
+{
+  "id": "DEC-PRO-111",
+  "fecha": "2026-12-05",
+  "quien": "sesión",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Con saldo teórico y sin respuesta, el servidor la registra como «No sé» (pendiente) en vez de rechazar el pedido; sin saldo teórico no se pregunta ni se guarda fila.",
+  "que_cambia": "La cocina nunca se frena por esta pregunta. PRO-2 mide solo las tandas con pregunta. Revertir: guardar también una fila sin respuesta (sin migración) o exigir la respuesta.",
+  "donde": "Supuesto de PR-PRO-1 asentado con el orquestador Padre; src/modulos/produccion/casos-de-uso/conciliar-al-abrir.ts (leerLaRespuesta)"
+}

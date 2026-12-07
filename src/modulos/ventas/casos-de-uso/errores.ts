@@ -14,7 +14,7 @@ import type {
 } from "../dominio/decisiones";
 import type { ErrorDelFacturador } from "./puertos-de-facturacion";
 import type { ErrorDelCargoACuenta } from "./puertos-de-cuenta-corriente";
-import type { ErrorDelStock } from "./puertos-de-stock";
+import type { ErrorDelStock, ExistenciaNegativaSinConfirmar } from "./puertos-de-stock";
 import type { ErrorDeDepartamento } from "../dominio/departamento";
 import type { ErrorDeMotivo } from "../dominio/motivo";
 import type { CuentaConAnclaAbierta } from "../persistencia/repositorio-de-servicios";
@@ -66,6 +66,8 @@ export type ErrorDeVentas =
   | "STOCK_SIN_DEPOSITO_DE_VENTA"
   /** E5: stock rechazó la salida o la devolución (existencia, depósito, producto…): `causa` es el error de stock ya traducido por la composición. Revierte todo el cierre. */
   | Readonly<{ error: "STOCK_FALLIDO"; causa: ErrorDelStock }>
+  /** DEC-STK-011: con el control de existencia negativa en `AVISAR`, la venta dejaría existencias en negativo y la persona no confirmó. No se escribió nada (ni número, ni ticket, ni cobro, ni stock): se reenvía el mismo pedido confirmando. */
+  | ExistenciaNegativaSinConfirmar
   | "TICKET_NO_FACTURABLE"
   | "IDENTIFICADOR_INVALIDO"
   | "CLAVE_INVALIDA"

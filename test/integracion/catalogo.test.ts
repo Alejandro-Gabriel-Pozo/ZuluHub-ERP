@@ -98,8 +98,11 @@ const TABLAS_DE_NEGOCIO = [
   "imputacion_de_ajuste", // 0132
   "pago_a_proveedor", // 0133
   "medio_de_pago_a_proveedor", // 0133
+  "huella_de_email_de_admin", // 0138
   "retencion_de_pago", // 0133
   "dato_de_retencion", // 0133
+  "reintegro_de_proveedor", // 0136
+  "medio_de_reintegro", // 0136
   "producto",
   "grupo_de_elecciones",
   "opcion",
@@ -215,6 +218,8 @@ const TABLAS_DE_NEGOCIO = [
   "renglon_de_lote",
   "renglon_de_orden",
   "saldo_de_lote",
+  // PRO-1 (0145): la conciliación de una tanda al reponer
+  "conciliacion_de_tanda",
   // Facturación de tickets (0029_facturacion)
   "documento_de_ticket",
   // Clientes y proveedores (0034_clientes) y compras (0037_compras); `presentacion_de_producto` es del catálogo y vive en 0037
@@ -246,6 +251,8 @@ const TABLAS_DE_NEGOCIO = [
   "orden_de_compra",
   "saldo_de_linea_de_orden",
   "diferencia_de_compra",
+  "vinculo_de_diferencia",
+  "cobertura_de_documento",
   "devolucion_a_proveedor",
   "linea_de_devolucion",
   "tolerancia_aplicada_de_conciliacion",
@@ -459,6 +466,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "domicilio:SELECT", // 0006
           "emisor:SELECT", // 0006
           "empresa:SELECT",
+          "huella_de_email_de_admin:SELECT", // 0138
           "intento_arca:SELECT", // 0009
           "invitacion:SELECT",
           "invitacion_empresa:SELECT",
@@ -560,6 +568,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "renglon_de_lote:SELECT",
           "renglon_de_orden:SELECT",
           "saldo_de_lote:SELECT",
+          "conciliacion_de_tanda:SELECT", // 0145
           // 0034 y 0037
           "asignacion_de_conciliacion:SELECT",
           "comprobante_de_la_ficha:SELECT",
@@ -589,6 +598,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "orden_de_compra:SELECT",
           "saldo_de_linea_de_orden:SELECT",
           "diferencia_de_compra:SELECT",
+          "vinculo_de_diferencia:SELECT",
+          "cobertura_de_documento:SELECT",
           "devolucion_a_proveedor:SELECT",
           "linea_de_devolucion:SELECT",
           "tolerancia_aplicada_de_conciliacion:SELECT",
@@ -631,6 +642,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "medio_de_pago_a_proveedor:SELECT", // 0133
           "retencion_de_pago:SELECT", // 0133
           "dato_de_retencion:SELECT", // 0133
+          "reintegro_de_proveedor:SELECT", // 0136
+          "medio_de_reintegro:SELECT", // 0136
           "carta_publica:SELECT", // 0043
           "disponibilidad_de_producto:SELECT", // 0043
           "identidad_de_carta_empresa:SELECT", // 0077
@@ -662,6 +675,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "dominio:SELECT", // 0007
           "emisor:SELECT", // 0006
           "empresa:SELECT",
+          "huella_de_email_de_admin:SELECT", // 0138
           "idempotencia_plataforma:SELECT",
           "instalacion:SELECT",
           "invitacion:SELECT",
@@ -1099,6 +1113,12 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "pedernal_app:diferencia_de_compra.resolucion",
           "pedernal_app:diferencia_de_compra.motivo",
           "pedernal_app:diferencia_de_compra.resuelta_por",
+          "pedernal_app:diferencia_de_compra.pedida_por",
+          "pedernal_app:vinculo_de_diferencia.deshecho_en",
+          "pedernal_app:vinculo_de_diferencia.deshecho_por",
+          "pedernal_app:vinculo_de_diferencia.motivo_de_deshecho",
+          "pedernal_app:cobertura_de_documento.cubierto_en_centavos",
+          "pedernal_app:cobertura_de_documento.cubierta_de_cantidad",
           "pedernal_app:devolucion_a_proveedor.estado",
           "pedernal_app:devolucion_a_proveedor.anulada_por",
           "pedernal_app:devolucion_a_proveedor.motivo_de_anulacion",
@@ -1767,6 +1787,23 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "registrado_por",
           "retencion_id",
         ].map((c) => `dato_de_retencion.${c}`),
+        // 0136: el reintegro de un proveedor y sus medios (solo inserción)
+        ...[
+          "anula_a",
+          "clave_idempotencia",
+          "empresa_id",
+          "fecha_de_cobro",
+          "huella",
+          "id",
+          "importe",
+          "motivo",
+          "motivo_de_anulacion",
+          "proveedor_id",
+          "registrado_por",
+        ].map((c) => `reintegro_de_proveedor.${c}`),
+        ...["empresa_id", "importe", "medio", "numero", "reintegro_id"].map(
+          (c) => `medio_de_reintegro.${c}`,
+        ),
         // 0129: los rubros de gasto (la versión, la fecha y el activo no se escriben a mano)
         ...["codigo_contable", "creado_por", "empresa_id", "id", "nombre", "nombre_clave"].map(
           (c) => `rubro_de_gasto.${c}`,
@@ -2378,6 +2415,25 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["compuesto_id"].map((c) => `componente_de_composicion.${c}`),
           // 0117: una receta propia por sucursal escribe su sucursal y la versión de la central de la que nació
           ...["pasos", "sucursal_id", "origen_numero"].map((c) => `composicion.${c}`),
+          // 0145: la conciliación de una tanda se inserta entera (solo inserción: sin UPDATE por columna)
+          ...[
+            "articulo_id",
+            "cantidad_contada",
+            "composicion_id",
+            "deposito_id",
+            "diferencia",
+            "empresa_id",
+            "estado",
+            "id",
+            "movimiento_id",
+            "orden_id",
+            "producto_id",
+            "registrada_en",
+            "registrada_por",
+            "respuesta",
+            "saldo_teorico",
+            "unidad_id",
+          ].map((c) => `conciliacion_de_tanda.${c}`),
           ...["empresa_id", "ultimo"].map((c) => `contador_de_ordenes.${c}`),
           ...["articulo_id", "con_calidad", "empresa_id", "modo"].map(
             (c) => `control_de_lote.${c}`,
@@ -2519,6 +2575,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "comprobante_de_proveedor.clase",
           "comprobante_de_proveedor.clave_idempotencia",
           "comprobante_de_proveedor.comprobante_asociado_id",
+          "comprobante_de_proveedor.condicion_de_iva_a_la_fecha", // 0137
           "comprobante_de_proveedor.credito_fiscal_computable",
           "comprobante_de_proveedor.empresa_id",
           "comprobante_de_proveedor.es_atajo",
@@ -2529,6 +2586,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "comprobante_de_proveedor.id",
           "comprobante_de_proveedor.iva",
           "comprobante_de_proveedor.letra_no_esperada",
+          "comprobante_de_proveedor.motivo_de_condicion_distinta", // 0137
+          "comprobante_de_proveedor.motivo_de_diferencia_de_total", // 0142
           "comprobante_de_proveedor.neto_gravado",
           "comprobante_de_proveedor.nivel",
           "comprobante_de_proveedor.naturaleza", // 0130
@@ -2541,6 +2600,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "comprobante_de_proveedor.punto_de_venta",
           "comprobante_de_proveedor.reemplaza_a_id",
           "comprobante_de_proveedor.registrado_por",
+          "comprobante_de_proveedor.sucursal_de_carga_id",
           "comprobante_de_proveedor.tipo",
           "comprobante_de_proveedor.total_calculado",
           "comprobante_de_proveedor.total_segun_factura",
@@ -2626,6 +2686,26 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "linea_de_recepcion_de_orden.orden_id",
           "linea_de_recepcion_de_orden.linea_de_orden",
           "linea_de_recepcion_de_orden.confirmo_exceso",
+          "cobertura_de_documento.base_de_comparacion",
+          "cobertura_de_documento.capacidad_de_cantidad",
+          "cobertura_de_documento.capacidad_en_centavos",
+          "cobertura_de_documento.comprobante_id",
+          "cobertura_de_documento.cubierta_de_cantidad",
+          "cobertura_de_documento.cubierto_en_centavos",
+          "cobertura_de_documento.devolucion_id",
+          "cobertura_de_documento.empresa_id",
+          "cobertura_de_documento.linea_de_devolucion",
+          "vinculo_de_diferencia.cantidad_cubierta",
+          "vinculo_de_diferencia.clave_idempotencia",
+          "vinculo_de_diferencia.comprobante_id",
+          "vinculo_de_diferencia.devolucion_id",
+          "vinculo_de_diferencia.diferencia_id",
+          "vinculo_de_diferencia.empresa_id",
+          "vinculo_de_diferencia.huella",
+          "vinculo_de_diferencia.id",
+          "vinculo_de_diferencia.importe_cubierto",
+          "vinculo_de_diferencia.linea_de_devolucion",
+          "vinculo_de_diferencia.vinculado_por",
           "diferencia_de_compra.id",
           "diferencia_de_compra.empresa_id",
           "diferencia_de_compra.conciliacion_id",

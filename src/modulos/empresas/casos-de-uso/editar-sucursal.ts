@@ -1,3 +1,4 @@
+import { exigirSucursal, type ErrorDeAlcance } from "../../../capacidades/permisos/alcance";
 import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../../../contexto/contexto";
@@ -60,6 +61,7 @@ type ErrorPropioAlEditarSucursal = Extract<
 export type ErrorAlEditarSucursal =
   | ErrorPropioAlEditarSucursal
   | "SUCURSAL_DUPLICADA"
+  | ErrorDeAlcance
   | MotivoDeRechazo
   | EmpresaNoOpera
   | ErrorDePersistencia;
@@ -80,6 +82,7 @@ const RESTRICCIONES_ADMITIDAS = [
  * una transacción serializable: el guard (`sucursales.editar`), la empresa opera, el nombre, la hora de
  * corte y cada dato de contacto pedido son válidos y el dominio decide (`decidirEdicion`):
  *
+ *  - la sucursal no es del alcance del actor (H2: gerente y administrador, todas; el resto, las asignadas) → `SUCURSAL_FUERA_DE_ALCANCE`;
  *  - no existe en esta empresa → `SUCURSAL_NO_ENCONTRADA` (la de otra empresa tampoco se ve);
  *  - ya tiene ese nombre, esa hora de corte y ese contacto (o no se pidieron) → ok sin escribir ni auditar
  *    (repetir una edición ya aplicada es idempotente, aunque la versión esperada haya quedado vieja);
@@ -104,7 +107,7 @@ export function armarEditarSucursal({ transacciones, reglas }: DependenciasDeEmp
       ): Promise<
         Resultado<
           SalidaDeEditarSucursal,
-          ErrorPropioAlEditarSucursal | MotivoDeRechazo | EmpresaNoOpera
+          ErrorPropioAlEditarSucursal | ErrorDeAlcance | MotivoDeRechazo | EmpresaNoOpera
         >
       > => {
         const permiso = await exigirAccion(reglas, DECLARACIONES.editarSucursal.accion, () =>
@@ -113,6 +116,12 @@ export function armarEditarSucursal({ transacciones, reglas }: DependenciasDeEmp
         if (!permiso.ok) return permiso;
         const opera = comprobarQueOpera(empresaId, await cargarEstadosDeLaEmpresa(tx, empresaId));
         if (!opera.ok) return opera;
+        // H2: quien no es gerente ni administrador solo edita las sucursales de su alcance (las cerradas cuentan, como al mirar su historial).
+        const alcance = await tx.autorizacion.sucursalesDelActor(contexto, {
+          incluirDesactivadas: true,
+        });
+        const dentro = exigirSucursal(alcance, entrada.sucursalId);
+        if (!dentro.ok) return dentro;
         const nombre = nombreDeSucursalValido(entrada.nombre);
         if (!nombre.ok) return nombre;
         const horaDeCorte =

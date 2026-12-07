@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-061",
+  "fecha": "2026-12-06",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Una diferencia se cubre con varios documentos, cada uno con su importe; la suma nunca pasa la diferencia ni el importe del documento (lo impide la base). Lo pedido solo cambia sin vínculos.",
+  "que_cambia": "Cuánto cubre cada nota, factura complementaria o devolución, y cuándo pasa a resuelta. Revertir: la reversión 0146 conserva todo (renombra las tablas de vínculos y cobertura).",
+  "donde": "Respuesta del dueño del 06/12/2026 (PR-COM-DIF §0.6 y §0.7); migraciones/0146_compras_diferencias_esperando_documento.sql"
+}
