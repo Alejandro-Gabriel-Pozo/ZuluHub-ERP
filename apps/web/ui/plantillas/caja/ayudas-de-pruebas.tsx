@@ -57,10 +57,13 @@ const movimiento = (
     cuentaNombre: string | null;
     motivo: string | null;
     anuladoPor: string | null;
+    /** El nombre que decide el servidor; por omisión, el de la clase (un egreso sin origen conocido es «egreso manual»). */
+    nombre: string;
   }> = {},
 ) => ({
   id,
   clase,
+  nombre: clase,
   medioTipo: "EFECTIVO",
   medioNombre: null,
   cuentaNombre: null,

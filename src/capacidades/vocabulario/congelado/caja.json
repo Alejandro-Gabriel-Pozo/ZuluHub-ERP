@@ -113,6 +113,24 @@
   "caja.error.accion_no_permitida": {
     "porDefecto": "Esta acción no está permitida"
   },
+  "caja.error.sin_efectivo_suficiente": {
+    "porDefecto": "No hay efectivo suficiente en la caja para esta salida.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/errores-de-caja.ts",
+        "nombre": "traducirErrorDeCaja"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/errores-de-compras.ts",
+        "nombre": "traducirErrorDeCompras"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-100"
+    }
+  },
   "caja.pantalla.titulo": {
     "porDefecto": "Caja"
   },
@@ -196,6 +214,97 @@
   },
   "caja.movimiento.anulacion": {
     "porDefecto": "Anulación"
+  },
+  "caja.configuracion.falta_caja": {
+    "porDefecto": "Todavía no hay una caja en esta sucursal.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/caja/PantallaDeCaja.tsx",
+        "nombre": "PantallaDeCaja"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-105"
+    }
+  },
+  "caja.configuracion.pedirselo_a_quien_administra": {
+    "porDefecto": "Pedile a quien administra que la cree.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/caja/PantallaDeCaja.tsx",
+        "nombre": "PantallaDeCaja"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-105"
+    }
+  },
+  "caja.movimiento.pago_a_proveedor": {
+    "porDefecto": "Pago a proveedor",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/caja/modelo-de-la-caja.ts",
+        "nombre": "rotuloDelMovimiento"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-105"
+    }
+  },
+  "caja.movimiento.egreso_manual": {
+    "porDefecto": "Egreso manual",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/caja/modelo-de-la-caja.ts",
+        "nombre": "rotuloDelMovimiento"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-105"
+    }
+  },
+  "caja.movimiento.ingreso_manual": {
+    "porDefecto": "Ingreso manual",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/caja/modelo-de-la-caja.ts",
+        "nombre": "rotuloDelMovimiento"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-105"
+    }
+  },
+  "caja.movimiento.ajuste": {
+    "porDefecto": "Ajuste",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/caja/modelo-de-la-caja.ts",
+        "nombre": "rotuloDelMovimiento"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-105"
+    }
+  },
+  "caja.movimiento.devolucion": {
+    "porDefecto": "Devolución",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/caja/modelo-de-la-caja.ts",
+        "nombre": "rotuloDelMovimiento"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-105"
+    }
   },
   "caja.salida.titulo": {
     "porDefecto": "Salida de dinero",

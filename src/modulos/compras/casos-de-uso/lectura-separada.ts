@@ -104,6 +104,7 @@ async function leerFiltro(
   }
   return ok({
     sucursales,
+    personaId: contexto.personaId,
     proveedorId: entrada.proveedorId ?? null,
     desde,
     hasta,
@@ -230,6 +231,7 @@ export async function fichaDeRecepcionSeparadaDentro(
   if (alcance !== "TODAS" && !alcance.some((s) => s === recepcion.sucursalId)) return ok(null);
   const [fila] = await tx.lecturasSeparadas.recepciones(contexto.empresaId, {
     sucursales: "TODAS",
+    personaId: contexto.personaId,
     proveedorId: null,
     recepcionId: recepcion.id,
     desde: null,

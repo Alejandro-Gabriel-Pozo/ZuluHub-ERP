@@ -48,3 +48,10 @@ export const huellaDeAbrirOrden = (
     ] satisfies CampoDeHuella[],
     [],
   );
+
+/** La del ajuste de la conciliación al abrir (PRO-1): la orden, el teórico leído bajo la cerradura y lo contado (`null` con «No sé»); otra clave, otro contenido que el consumo y el producto. */
+export const huellaDeConciliarAlAbrir = (
+  ordenId: string,
+  saldoTeorico: string,
+  contado: string | null,
+): string => huellaDeComando("produccion.conciliar_al_abrir", [ordenId, saldoTeorico, contado], []);

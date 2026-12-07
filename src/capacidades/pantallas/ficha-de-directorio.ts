@@ -57,6 +57,16 @@ const FILTROS_DEL_DUENO: FuenteDeTexto = {
     "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md, fila 294; textos ya aprobados de fiscal (`fiscal.pantalla.listado_*`)",
 };
 
+/** La maqueta y los textos de «Anonimizar» (DEC-CLI-001): el dueño los aprobó el 06/12/2026 (respuesta vía Padre, brief PR-CLI-ANONIMIZAR §6). */
+const ANONIMIZAR_APROBADO: FuenteDeTexto = {
+  decidio:
+    "el dueño, 06/12/2026 (aprobó los textos de «Anonimizar», incluido «Tiene operaciones pendientes.»; DEC-CLI-001)",
+  donde:
+    "Pedernal-docs 11-especificaciones/briefs/clientes/PR-CLI-ANONIMIZAR-una-persona-desde-la-app.md §6 y maqueta 10-ux-ui directorio-anonimizar-una-persona.html",
+};
+const USO_DE_ANONIMIZAR =
+  "textos-de-anonimizar.ts (hoja de anonimizar y vista de la persona anonimizada)";
+
 const USO_DE_LA_LISTA = "modelo-de-directorio.ts (lista)";
 const USO_DE_LOS_FILTROS = "modelo-de-directorio.ts (filtros)";
 const USO_DEL_FORMULARIO = "modelo-de-formulario-de-parte.ts";
@@ -79,6 +89,10 @@ export const FICHA_DE_DIRECTORIO = {
     "apps/web/ui/plantillas/clientes/FormularioDeFiltrosDelDirectorio.cliente.tsx",
     "apps/web/ui/plantillas/clientes/FormularioDeParte.cliente.tsx",
     "apps/web/ui/plantillas/clientes/FormularioDeEstadoDeParte.cliente.tsx",
+    "apps/web/ui/plantillas/clientes/HojaDeAnonimizarParte.cliente.tsx",
+    "apps/web/ui/plantillas/clientes/VistaDePersonaAnonimizada.tsx",
+    "apps/web/ui/plantillas/clientes/modelo-de-anonimizar.ts",
+    "apps/web/ui/plantillas/clientes/textos-de-anonimizar.ts",
     "apps/web/ui/plantillas/clientes/PantallasDelDirectorio.module.css",
   ],
   rutas: ["/clientes", "/clientes/nuevo", "/clientes/[id]"],
@@ -120,6 +134,13 @@ export const FICHA_DE_DIRECTORIO = {
       texto: "clientes.lista.reactivar",
       hace: { envia: "partes.reactivar" },
       sinPermiso: "APAGADO",
+    },
+    {
+      // Solo el gerente lo ve y solo con todas las fuentes de impedimento exigidas registradas (DEC-CLI-001): sin el permiso, AUSENTE.
+      id: "anonimizar",
+      texto: "clientes.anonimizar.accion",
+      hace: { envia: "partes.anonimizar" },
+      sinPermiso: "AUSENTE",
     },
   ],
   estados: { ERROR: "GENERICO", SIN_PERMISO: "GENERICO" },
@@ -229,6 +250,57 @@ export const FICHA_DE_DIRECTORIO = {
     "clientes.error.email_invalido": { usos: [USO_DEL_ERROR], fuente: MAQUETA_APROBADA },
     "clientes.error.telefono_invalido": { usos: [USO_DEL_ERROR], fuente: MAQUETA_APROBADA },
     "clientes.error.sin_permiso": { usos: [USO_DEL_ERROR], fuente: MAQUETA_APROBADA },
+    "clientes.anonimizar.accion": { usos: [USO_DE_ANONIMIZAR], fuente: ANONIMIZAR_APROBADO },
+    "clientes.anonimizar.aviso": { usos: [USO_DE_ANONIMIZAR], fuente: ANONIMIZAR_APROBADO },
+    "clientes.anonimizar.motivo_pedido_del_titular": {
+      usos: [USO_DE_ANONIMIZAR],
+      fuente: ANONIMIZAR_APROBADO,
+    },
+    "clientes.anonimizar.motivo_baja_de_la_empresa": {
+      usos: [USO_DE_ANONIMIZAR],
+      fuente: ANONIMIZAR_APROBADO,
+    },
+    "clientes.anonimizar.pedido_documentado": {
+      usos: [USO_DE_ANONIMIZAR],
+      fuente: ANONIMIZAR_APROBADO,
+    },
+    "clientes.anonimizar.impedida_titulo": {
+      usos: [USO_DE_ANONIMIZAR],
+      fuente: ANONIMIZAR_APROBADO,
+    },
+    "clientes.anonimizar.impedida_saldo": {
+      usos: [USO_DE_ANONIMIZAR],
+      fuente: ANONIMIZAR_APROBADO,
+    },
+    "clientes.anonimizar.impedida_cuenta_corriente": {
+      usos: [USO_DE_ANONIMIZAR],
+      fuente: ANONIMIZAR_APROBADO,
+    },
+    "clientes.anonimizar.impedida_operaciones_pendientes": {
+      usos: [USO_DE_ANONIMIZAR],
+      fuente: ANONIMIZAR_APROBADO,
+    },
+    "clientes.anonimizar.impedida_resolver": {
+      usos: [USO_DE_ANONIMIZAR],
+      fuente: ANONIMIZAR_APROBADO,
+    },
+    "clientes.anonimizar.hecha_titulo": { usos: [USO_DE_ANONIMIZAR], fuente: ANONIMIZAR_APROBADO },
+    "clientes.anonimizar.hecha_estado": { usos: [USO_DE_ANONIMIZAR], fuente: ANONIMIZAR_APROBADO },
+    "clientes.anonimizar.hecha_datos_personales": {
+      usos: [USO_DE_ANONIMIZAR],
+      fuente: ANONIMIZAR_APROBADO,
+    },
+    "clientes.anonimizar.hecha_eliminados": {
+      usos: [USO_DE_ANONIMIZAR],
+      fuente: ANONIMIZAR_APROBADO,
+    },
+    "clientes.anonimizar.hecha_comprobantes": {
+      usos: [USO_DE_ANONIMIZAR],
+      fuente: ANONIMIZAR_APROBADO,
+    },
+    "stock.accion.motivo": { usos: [USO_DE_ANONIMIZAR], fuente: ANONIMIZAR_APROBADO },
+    "ventas.ticket.volver": { usos: [USO_DE_ANONIMIZAR], fuente: ANONIMIZAR_APROBADO },
+    "vidriera.producto.cerrar": { usos: [USO_DE_ANONIMIZAR], fuente: ANONIMIZAR_APROBADO },
   },
   estadoDeLaFicha: "EN_CONSTRUCCION",
 } as const satisfies FichaDePantalla;

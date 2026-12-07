@@ -115,6 +115,65 @@ describe("AceptarInvitacion", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
+  it("AUD-PERM-1 H8: sin sucursales activas se muestra solo el aviso aprobado: ni el botón «Aceptar invitación» ni la explicación (DEC-AUD-006)", async () => {
+    const aceptar = vi.fn((): Promise<Respuesta<Dato>> =>
+      Promise.resolve({
+        ok: false,
+        error: {
+          codigo: "INVITACION_SIN_SUCURSALES_ACTIVAS",
+          clave: "error.invitacion_sin_sucursales_activas",
+          presentacion: "AVISO",
+        },
+      }),
+    );
+    await render(
+      <AceptarInvitacion
+        aceptar={aceptar}
+        rutaDeContinuar="/"
+        detalle="Tocá «Aceptar invitación» para sumarte a la empresa."
+      />,
+    );
+    // Antes de aceptar: la explicación y el botón.
+    await expect.element(page.getByText(/Tocá «Aceptar invitación»/)).toBeVisible();
+    tocar(aceptarBoton());
+    await expect
+      .element(
+        page.getByText(
+          "Esta invitación ya no tiene sucursales activas. Pedile una nueva a quien te invitó.",
+        ),
+      )
+      .toBeVisible();
+    expect(page.getByRole("button", { name: /Aceptar invitación|Aceptando…/ }).query()).toBeNull();
+    expect(page.getByRole("button", { name: "Reintentar" }).query()).toBeNull();
+    expect(page.getByText(/Tocá «Aceptar invitación»/).query()).toBeNull();
+    expect(aceptar).toHaveBeenCalledTimes(1);
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("un rechazo de otro tipo conserva la explicación y el botón", async () => {
+    const aceptar = vi.fn((): Promise<Respuesta<Dato>> =>
+      Promise.resolve({
+        ok: false,
+        error: {
+          codigo: "INVITACION_VENCIDA",
+          clave: "error.invitacion_vencida",
+          presentacion: "AVISO",
+        },
+      }),
+    );
+    await render(
+      <AceptarInvitacion
+        aceptar={aceptar}
+        rutaDeContinuar="/"
+        detalle="La explicación de siempre."
+      />,
+    );
+    tocar(aceptarBoton());
+    await expect.element(page.getByText("Esa invitación venció. Pedí una nueva.")).toBeVisible();
+    await expect.element(page.getByText("La explicación de siempre.")).toBeVisible();
+    await expect.element(aceptarBoton()).toBeVisible();
+  });
+
   it("un fallo inesperado del servidor muestra la referencia PD-… y «Reintentar»; no hay ningún detalle", async () => {
     const aceptar = vi
       .fn<(clave: string) => Promise<Respuesta<Dato>>>()

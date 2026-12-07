@@ -35,7 +35,7 @@ describe("ficha de los saldos de proveedores de compras", () => {
       "utf8",
     );
     const claves = [...fuente.matchAll(/texto\(\{\}, "([^"]+)"\)/g)].map((m) => m[1] ?? "");
-    expect(claves.length).toBe(15);
+    expect(claves.length).toBe(18);
     for (const clave of claves) expect(Object.keys(FICHA.textos)).toContain(clave);
   });
 
@@ -74,6 +74,34 @@ describe("ficha de los saldos de proveedores de compras", () => {
       "ADMINISTRADOR",
     ]);
     expect(PERMISOS_DE_COMPRAS["cuenta_de_proveedor.ajustar"]).toEqual([
+      "GERENTE",
+      "ADMINISTRADOR",
+    ]);
+  });
+
+  it("los dos textos del reintegro son los aprobados por el dueño el 04/12/2026 (y «Reintegro» suelto no existe)", () => {
+    const catalogo = CATALOGO_DE_TEXTOS as Readonly<Record<string, { porDefecto: string }>>;
+    expect(catalogo["compras.cuenta.recuperar_saldo_a_favor"]?.porDefecto).toBe(
+      "Recuperar saldo a favor",
+    );
+    expect(catalogo["compras.cuenta.registrar_reintegro"]?.porDefecto).toBe("Registrar reintegro");
+    expect(Object.values(catalogo).some((t) => t.porDefecto === "Reintegro")).toBe(false);
+    for (const clave of [
+      "compras.cuenta.recuperar_saldo_a_favor",
+      "compras.cuenta.registrar_reintegro",
+    ] as const) {
+      expect(FICHA.textos[clave]?.fuente.decidio).toMatch(/DEC-COM-116/);
+    }
+  });
+
+  it("recuperar un saldo pide la acción de pagar y anular un reintegro, la de anular pagos (las dos, de gerente y administrador)", () => {
+    const envia = (id: string) => {
+      const b = FICHA.botones.find((x) => x.id === id);
+      return b !== undefined && "envia" in b.hace ? b.hace.envia : null;
+    };
+    expect(envia("registrar-reintegro")).toBe("comprobantes_de_proveedor.pagar");
+    expect(envia("enviar-anulacion-de-reintegro")).toBe("comprobantes_de_proveedor.anular_pago");
+    expect(PERMISOS_DE_COMPRAS["comprobantes_de_proveedor.anular_pago"]).toEqual([
       "GERENTE",
       "ADMINISTRADOR",
     ]);

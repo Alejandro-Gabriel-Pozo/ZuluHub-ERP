@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-062",
+  "fecha": "2026-12-06",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Si el documento vinculado se anula, la diferencia vuelve sola a «esperando documento», en la misma operación y con rastro (quién, cuándo y por qué).",
+  "que_cambia": "Una nota o devolución anulada deja de cubrir y la diferencia vuelve a pedir documento. Revertir: sacar los disparadores de anulación de la migración 0146.",
+  "donde": "Respuesta del dueño del 06/12/2026 (PR-COM-DIF §0.5); migraciones/0146_compras_diferencias_esperando_documento.sql"
+}

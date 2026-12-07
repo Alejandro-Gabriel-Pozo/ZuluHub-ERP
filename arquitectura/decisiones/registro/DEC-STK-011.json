@@ -1,0 +1,10 @@
+{
+  "id": "DEC-STK-011",
+  "fecha": "2026-12-05",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Vender sin existencias avisa: stock.existencia_negativa nace en AVISAR y la venta pide «Va a quedar en negativo. ¿Confirmás?»; con «Confirmar» vende igual, auditado. El texto de la casilla lo dice.",
+  "que_cambia": "Nivel de nacimiento del control, confirmación EXISTENCIA_NEGATIVA en la venta, aviso en el cobro y un texto. No bloquea (ADR-008 b). Revertir: quitar el nivelDeNacimiento y la confirmación; 0143 tiene su reversión.",
+  "donde": "Respuesta 4 del dueño, 05/12/2026, al hallazgo C-03 de Usuario 0 («Avisar por defecto y corregir el texto»), vía el orquestador Padre; texto de la ficha aprobado el 05/12; brief PR-STK-1 de Diseño"
+}

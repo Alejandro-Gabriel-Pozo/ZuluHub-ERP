@@ -1,14 +1,28 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
+import { sucursalId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { esUuid } from "../dominio/identificadores";
 import { motivoDeAnulacionDesdeTexto } from "../dominio/registrar-compra";
-import { autorizar, traducir } from "./comun";
-import type { DependenciasDeCompras } from "./contrato";
+import { autorizar, exigirAlcanceDeSucursal, traducir } from "./comun";
+import type { DependenciasDeCompras, TxDeCompras } from "./contrato";
 import type { ErrorDeCompras } from "./errores";
 import { exigirTresVias } from "./nivel-tres-vias";
 import { comprobarContenido } from "./ordenes";
 
 type R<S> = Resultado<S, ErrorDeCompras>;
+
+/**
+ * Una orden con sucursal de destino solo la cierra o la anula quien tiene esa sucursal en su alcance (la misma regla de crear, editar y pedir: `comprobarContenido`); fuera de él responde como «no existe» (`ORDEN_NO_ENCONTRADA`). Una orden
+ * sin destino no se mira (igual que al pedirla: nunca se asume «todas»; decisión de permisos pendiente del dueño, ver el informe de AUD-AISL-1). La orden ya está bloqueada.
+ */
+async function ordenEnElAlcance(
+  tx: TxDeCompras,
+  contexto: ContextoOperativo,
+  orden: Readonly<{ sucursalDestinoId: string | null }>,
+): Promise<boolean> {
+  if (orden.sucursalDestinoId === null) return true;
+  return (await exigirAlcanceDeSucursal(tx, contexto, sucursalId(orden.sucursalDestinoId))).ok;
+}
 
 export type EntradaDePedirOrden = Readonly<{ ordenId: string }>;
 export type SalidaDePedirOrden = Readonly<{
@@ -116,7 +130,9 @@ export function armarCerrarOrden(dependencias: DependenciasDeCompras) {
           ]);
           if (!permiso.ok) return permiso;
           const guardada = await tx.ordenesDeCompra.bloquear(empresaId, entrada.ordenId);
-          if (guardada === null) return err("ORDEN_NO_ENCONTRADA");
+          if (guardada === null || !(await ordenEnElAlcance(tx, contexto, guardada))) {
+            return err("ORDEN_NO_ENCONTRADA");
+          }
           if (guardada.estado === "CERRADA" && guardada.cierreMotivo !== null) {
             return ok({ motivo: guardada.cierreMotivo, yaEstaba: true });
           }
@@ -172,7 +188,9 @@ export function armarAnularOrden(dependencias: DependenciasDeCompras) {
           ]);
           if (!permiso.ok) return permiso;
           const guardada = await tx.ordenesDeCompra.bloquear(empresaId, entrada.ordenId);
-          if (guardada === null) return err("ORDEN_NO_ENCONTRADA");
+          if (guardada === null || !(await ordenEnElAlcance(tx, contexto, guardada))) {
+            return err("ORDEN_NO_ENCONTRADA");
+          }
           if (guardada.estado === "ANULADA") return ok({ yaEstaba: true });
           if (guardada.estado === "CERRADA") return err("ORDEN_YA_CERRADA");
           await tx.ordenesDeCompra.cambiarEstado(empresaId, guardada.id, {

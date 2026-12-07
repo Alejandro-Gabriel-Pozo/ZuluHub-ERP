@@ -116,7 +116,7 @@ describe("ingreso y egreso manual", () => {
 });
 
 describe("egreso mayor al efectivo esperado", () => {
-  it("solo avisa si el esperado queda por debajo de cero", () => {
+  it("la base de la regla: el esperado queda por debajo de cero", () => {
     expect(egresoSuperaElEfectivo(valor("100"), valor("-100.01"))).toBe(true);
     expect(egresoSuperaElEfectivo(valor("100"), valor("-100"))).toBe(false);
     expect(egresoSuperaElEfectivo(valor("100"), valor("-99.99"))).toBe(false);

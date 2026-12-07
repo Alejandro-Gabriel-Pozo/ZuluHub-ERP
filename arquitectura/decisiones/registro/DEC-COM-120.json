@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-120",
+  "fecha": "2026-12-05",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Tope de la diferencia entre el total del papel y el calculado: hasta $ 1 por cada alícuota distinta (mínimo $ 1) pasa solo, con el aviso; más que eso exige motivo y queda registrado quién y cuándo.",
+  "que_cambia": "Hoy cualquier diferencia se guarda igual. Con el cambio, fuera del tope no se carga sin motivo. Revertir: cambiar el tope en diferencia-del-total.ts, un solo lugar.",
+  "donde": "Respuesta del dueño del 05/12/2026, decisión 3 (decisiones-del-dueno-2026-12.md), vía el orquestador; src/modulos/compras/dominio/diferencia-del-total.ts"
+}

@@ -71,7 +71,7 @@ describe.skipIf(base === null)("compras: el pago por el neto", () => {
         },
       }),
     );
-    const caja = await c.cajaAbierta(e);
+    const caja = await c.cajaAbierta(e, "10000.00");
     // Las notas de crédito se cargan en N4: se sube el nivel DESPUÉS de la compra (lo ya cargado no se toca).
     valorDe(await c.casos.configurarCompras(e.gerente, { nivel: "TRES_VIAS", versionEsperada: 2 }));
     return {

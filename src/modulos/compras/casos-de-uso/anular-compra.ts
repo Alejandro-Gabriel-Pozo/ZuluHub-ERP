@@ -22,6 +22,7 @@ import { autorizar, exigirAlcanceDeSucursal, traducir } from "./comun";
 import { rehacerOfertasDeLaCompraAnulada } from "./oferta-del-proveedor";
 import type { DependenciasDeCompras } from "./contrato";
 import type { ErrorDeCompras } from "./errores";
+import { dejarRastroDeLosVinculosDeshechos } from "./rastro-de-vinculos-deshechos";
 
 type R<S> = Resultado<S, ErrorDeCompras>;
 
@@ -186,6 +187,10 @@ export function armarAnularCompra(dependencias: DependenciasDeCompras) {
               );
               if (!comprobanteAnulado)
                 throw new Error("el comprobante ya no estaba registrado bajo bloqueo");
+              await dejarRastroDeLosVinculosDeshechos(tx, empresaId, persona, {
+                tipo: "COMPROBANTE",
+                comprobanteId: bloqueado.id,
+              });
               comprobanteAnuladoId = bloqueado.id;
             }
           }

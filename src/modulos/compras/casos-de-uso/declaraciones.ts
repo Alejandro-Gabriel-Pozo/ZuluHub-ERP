@@ -4,6 +4,7 @@ import { DECLARACIONES_DE_NOTAS } from "./declaraciones-de-notas";
 import { DECLARACIONES_DE_GASTOS } from "./declaraciones-de-gastos";
 import { DECLARACIONES_DE_MARCAS_DE_SALIDA } from "./declaraciones-de-marcas-de-salida";
 import { DECLARACIONES_DE_PAGOS_A_CUENTA } from "./declaraciones-de-pagos-a-cuenta";
+import { DECLARACIONES_DE_REINTEGROS } from "./declaraciones-de-reintegros";
 import { DECLARACIONES_DE_RUBROS_DE_GASTO } from "./declaraciones-de-rubros-de-gasto";
 
 const ARCHIVO_DE_FICHA = "test/integracion/compras-ficha.test.ts";
@@ -14,6 +15,7 @@ const ARCHIVO_DE_RECEPCION_SEPARADA = "test/integracion/compras-n3-recepcion.tes
 const ARCHIVO_DE_CONCILIACION_SEPARADA = "test/integracion/compras-n3-conciliacion.test.ts";
 const ARCHIVO_DE_ORDENES = "test/integracion/compras-n4-ordenes.test.ts";
 const ARCHIVO_DE_DIFERENCIAS = "test/integracion/compras-n4-diferencias.test.ts";
+const ARCHIVO_DE_VINCULOS = "test/integracion/compras-diferencias-vinculos.test.ts";
 const ARCHIVO_DE_DEVOLUCIONES = "test/integracion/compras-n4-devoluciones.test.ts";
 
 /**
@@ -28,6 +30,7 @@ export const DECLARACIONES = {
   ...DECLARACIONES_DE_MARCAS_DE_SALIDA,
   ...DECLARACIONES_DE_PAGOS_A_CUENTA,
   ...DECLARACIONES_DE_AJUSTE_DE_SALDO,
+  ...DECLARACIONES_DE_REINTEGROS,
   agregarPuntoDeVenta: {
     accion: "proveedores.editar_ficha",
     repeticion: {
@@ -169,7 +172,7 @@ export const DECLARACIONES = {
     },
   },
   configurarTolerancias: {
-    accion: "compras.configurar",
+    accion: "compras.configurar_tolerancias",
     repeticion: {
       regla: "SIN_CAMBIOS",
       prueba: {
@@ -185,6 +188,26 @@ export const DECLARACIONES = {
       prueba: {
         archivo: ARCHIVO_DE_DIFERENCIAS,
         it: "I8: resolver dos veces la misma diferencia con lo mismo devuelve yaEstaba y la segunda no escribe ni audita",
+      },
+    },
+  },
+  vincularDocumentoDeDiferencia: {
+    accion: "diferencias_de_compra.resolver",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: ARCHIVO_DE_VINCULOS,
+        it: "I9: vincular dos veces el mismo documento con la misma clave deja un solo vínculo y la cobertura no se suma dos veces; con otro contenido, CLAVE_REUTILIZADA",
+      },
+    },
+  },
+  cambiarLoPedidoDeUnaDiferencia: {
+    accion: "diferencias_de_compra.resolver",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: ARCHIVO_DE_VINCULOS,
+        it: "I10: repetir el mismo cambio de lo pedido devuelve yaEstaba y la segunda no escribe ni audita",
       },
     },
   },

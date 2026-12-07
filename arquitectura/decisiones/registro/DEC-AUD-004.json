@@ -1,0 +1,10 @@
+{
+  "id": "DEC-AUD-004",
+  "fecha": "2026-12-05",
+  "quien": "dueño",
+  "tipo": "DATOS",
+  "estado": "CONFIRMADA",
+  "decision": "Tres cerraduras de la base quedan como excepciones documentadas, cada una con una prueba que falla si alguien las cambia: contexto_clave sin FORCE, columnas sin camino de escritura y la regla H7.",
+  "que_cambia": "No cambia la base: contexto_clave sigue sin FORCE ni políticas; retencion_de_pago.archivo_id sigue sin GRANT de escritura. Agregar un GRANT, una política o FORCE rompe su prueba y obliga a decidirlo de nuevo.",
+  "donde": "Pedernal-docs 11-especificaciones/briefs/auditoria/AUD-AISL-2-cerraduras-de-la-base.md §2, §3 y §8 (05/12/2026, vía el orquestador Padre); test/integracion/contexto-clave-excepcion.test.ts y test/integracion/columnas-sin-camino-de-escritura.test.ts"
+}

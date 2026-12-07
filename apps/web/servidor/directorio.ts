@@ -15,6 +15,12 @@ import {
   type PosibleDuplicadoParaLaPantalla,
   type ResultadoDeGuardar,
 } from "../../../src/composicion/directorio-web";
+import { ANONIMIZACION_DISPONIBLE } from "../../../src/composicion/anonimizacion-de-partes";
+import {
+  anonimizarLaParte,
+  type DependenciasDeAnonimizarWeb,
+  type ResultadoDeAnonimizarLaParte,
+} from "../../../src/composicion/anonimizar-parte-web";
 import type { ResultadoDeAccion } from "./acciones";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
@@ -33,6 +39,15 @@ const dependencias: DependenciasDeDirectorioWeb = {
   casosDeUso: web.casosDeUsoDeClientes,
   consultas: web.consultasDeClientes,
   respuesta: dependenciasDeSesion.respuesta,
+};
+
+/** Si la ficha puede ofrecer «Anonimizar»: solo con todas las fuentes de impedimento exigidas registradas (una sola lista, la de la composición). */
+export const anonimizacionDisponibleEnLaWeb: boolean = ANONIMIZACION_DISPONIBLE;
+
+const dependenciasDeAnonimizar: DependenciasDeAnonimizarWeb = {
+  casosDeUso: web.casosDeUsoDeClientes,
+  respuesta: dependenciasDeSesion.respuesta,
+  anonimizacionDisponible: ANONIMIZACION_DISPONIBLE,
 };
 
 /** Lo que vuelve de guardar: el error ya traducido (o nada) y, si hay coincidencias, las partes parecidas. */
@@ -145,6 +160,32 @@ export async function desactivarLaParteDelDirectorio(parteId: string): Promise<R
     await conLaEmpresa((contexto) => desactivarLaParte(dependencias, contexto, { parteId })),
   );
   if (resultado.error === null) revalidatePath(RUTA_DE_CLIENTES);
+  return resultado;
+}
+
+/**
+ * Anonimizar a una persona (DEC-CLI-001): el motivo y la casilla vienen del formulario; la parte la liga la página. Devuelve la parte hecha, impedida (con los motivos, sin cambiar nada) o el
+ * error ya traducido. Repetir el pedido (doble clic, otra pestaña) es «hecha»: el caso de uso no escribe de nuevo. Al terminar bien se vuelve a pedir la ficha y la lista.
+ */
+export async function anonimizarLaParteDelDirectorio(
+  parteId: string,
+  datos: FormData,
+): Promise<ResultadoDeAnonimizarLaParte> {
+  const r = await conLaEmpresa(async (contexto) => ({
+    ok: true as const,
+    dato: await anonimizarLaParte(dependenciasDeAnonimizar, contexto, {
+      parteId,
+      motivo: textoDe(datos, "motivo"),
+      conReferenciaDelPedido: textoDe(datos, "conReferenciaDelPedido") === "on",
+    }),
+  }));
+  const resultado: ResultadoDeAnonimizarLaParte = r.ok
+    ? r.dato
+    : { estado: "ERROR", error: r.error };
+  if (resultado.estado === "HECHA") {
+    revalidatePath(RUTA_DE_CLIENTES);
+    revalidatePath(`${RUTA_DE_CLIENTES}/${parteId}`);
+  }
   return resultado;
 }
 

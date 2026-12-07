@@ -15,6 +15,7 @@ describe("códigos públicos de la configuración de caja", () => {
       CAJA_CAJA_REPETIDA: "caja.error.caja_repetida",
       CAJA_IDENTIFICADOR_INVALIDO: "caja.error.identificador_invalido",
       CAJA_ACCION_NO_PERMITIDA: "caja.error.accion_no_permitida",
+      CAJA_SIN_EFECTIVO_SUFICIENTE: "caja.error.sin_efectivo_suficiente",
     });
     expect(CATALOGO_DE_TEXTOS["caja.error.cuenta_repetida"].porDefecto).toBe(
       "Ya existe una cuenta con ese nombre",
@@ -30,6 +31,9 @@ describe("códigos públicos de la configuración de caja", () => {
     );
     expect(CATALOGO_DE_TEXTOS["caja.error.accion_no_permitida"].porDefecto).toBe(
       "Esta acción no está permitida",
+    );
+    expect(CATALOGO_DE_TEXTOS["caja.error.sin_efectivo_suficiente"].porDefecto).toBe(
+      "No hay efectivo suficiente en la caja para esta salida.",
     );
   });
 

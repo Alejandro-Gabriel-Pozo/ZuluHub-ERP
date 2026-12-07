@@ -1,0 +1,10 @@
+{
+  "id": "DEC-AUD-001",
+  "fecha": "2026-12-05",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "El gerente cambia el rol de una persona apagada antes de reactivarla; queda registrado quién lo hizo y cuándo; con el rol propio archivado, se reactiva con otro vigente.",
+  "que_cambia": "Ningún permiso nuevo: `asignarRol` ya reasigna a una persona apagada (probado contra la base real) y audita ROL_ASIGNADO con actor, antes, después y momento; reactivar sigue siendo solo por invitación.",
+  "donde": "decisiones-del-dueno-2026-12.md del repositorio de documentos (05/12/2026), vía el orquestador Padre; brief AUD-PERM-1"
+}
