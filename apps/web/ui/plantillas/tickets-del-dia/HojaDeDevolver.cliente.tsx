@@ -5,6 +5,7 @@ import type { Respuesta } from "../../../../../src/capacidades/experiencia/respu
 import { Boton } from "../../componentes/Boton.cliente";
 import { Campo } from "../../componentes/Campo";
 import { CampoImporte } from "../../componentes/CampoImporte";
+import { Selector } from "../../componentes/Selector";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import { Superposicion } from "../../patrones/Superposicion";
@@ -14,6 +15,7 @@ import { useEnvioDelPedido } from "../cobrar/useEnvioDelPedido.cliente";
 import {
   importeEscrito,
   nombreDeLaLinea,
+  nombreDelMedioParaDevolver,
   type DevolucionHecha,
   type HojaDeDevolver,
 } from "./modelo-de-devolver";
@@ -50,8 +52,10 @@ export function HojaDeDevolver({
   esperaEntreVerificacionesMs,
 }: PropsDeHojaDeDevolver) {
   const [importes, setImportes] = useState<Readonly<Record<string, string>>>({});
+  const [otras, setOtras] = useState<readonly OtraLinea[]>([]);
   const [motivo, setMotivo] = useState("");
   const [sinMotivo, setSinMotivo] = useState(false);
+  const proximaClave = useRef(0);
   const { envio, enviar, inesperado } = useEnvioDelPedido<DevolucionHecha>({
     mandar: devolver,
     textos: {
@@ -92,6 +96,15 @@ export function HojaDeDevolver({
           ]
         : [];
     });
+    // Los medios que se sumaron además de los del cobro (VFCP-10): solo van los que tienen medio e importe escritos; el servidor valida el par, el tope y que no se repita.
+    for (const o of otras) {
+      if (o.medioId === "" || !importeEscrito(o.importe)) continue;
+      lineas.push({
+        medioDePagoId: o.medioId,
+        cuentaDeCobroId: o.cuentaId === "" ? null : o.cuentaId,
+        importe: o.importe,
+      });
+    }
     if (lineas.length === 0) return;
     if (escrito === "") {
       setSinMotivo(true);
@@ -123,6 +136,87 @@ export function HojaDeDevolver({
             deshabilitado={congelado}
           />
         ))}
+        {otras.map((o) => {
+          const medio = hoja.medios.find((m) => m.medioDePagoId === o.medioId);
+          return (
+            <div key={o.clave} className={estilosDeCobrar["fila"]}>
+              <Selector
+                dato="medio-de-cobro"
+                etiqueta={textosDeCobrar.medio}
+                textoDeElegir={textosDeCobrar.sinElegir}
+                valor={o.medioId}
+                alCambiar={(medioId) => {
+                  setOtras((previas) =>
+                    previas.map((p) => (p.clave === o.clave ? { ...p, medioId, cuentaId: "" } : p)),
+                  );
+                }}
+                opciones={hoja.medios.map((m) => ({
+                  valor: m.medioDePagoId,
+                  etiqueta: nombreDelMedioParaDevolver(m),
+                }))}
+                deshabilitado={congelado}
+              />
+              {medio === undefined || medio.cuentas.length === 0 ? null : (
+                <Selector
+                  dato="cuenta-de-cobro"
+                  etiqueta={textosDeCobrar.cuentaDeCobro}
+                  textoDeElegir={textosDeCobrar.sinElegir}
+                  valor={o.cuentaId}
+                  alCambiar={(cuentaId) => {
+                    setOtras((previas) =>
+                      previas.map((p) => (p.clave === o.clave ? { ...p, cuentaId } : p)),
+                    );
+                  }}
+                  opciones={medio.cuentas.map((c) => ({
+                    valor: c.cuentaDeCobroId,
+                    etiqueta: c.nombre,
+                  }))}
+                  deshabilitado={congelado}
+                />
+              )}
+              <CampoImporte
+                dato="importe-de-devolucion"
+                etiqueta={textosDeCobrar.importe}
+                valor={o.importe}
+                alCambiar={(importe) => {
+                  setOtras((previas) =>
+                    previas.map((p) => (p.clave === o.clave ? { ...p, importe } : p)),
+                  );
+                }}
+                deshabilitado={congelado}
+              />
+              <Boton
+                variante="secundaria"
+                deshabilitado={congelado}
+                alTocar={() => {
+                  setOtras((previas) => previas.filter((p) => p.clave !== o.clave));
+                }}
+              >
+                {textosDeCobrar.quitar}
+              </Boton>
+            </div>
+          );
+        })}
+        {hoja.medios.length === 0 ? null : (
+          <Boton
+            variante="secundaria"
+            deshabilitado={congelado}
+            alTocar={() => {
+              proximaClave.current += 1;
+              setOtras((previas) => [
+                ...previas,
+                {
+                  clave: `otra-${String(proximaClave.current)}`,
+                  medioId: "",
+                  cuentaId: "",
+                  importe: "",
+                },
+              ]);
+            }}
+          >
+            {textosDeCobrar.agregarOtroMedio}
+          </Boton>
+        )}
         <Campo
           dato="motivo-de-devolucion"
           etiqueta={textosDeCobrar.motivo}
@@ -163,6 +257,9 @@ export function HojaDeDevolver({
     </Superposicion>
   );
 }
+
+/** Un medio que se suma además de los del cobro: lo elegido y el importe escrito (el servidor valida todo). */
+type OtraLinea = Readonly<{ clave: string; medioId: string; cuentaId: string; importe: string }>;
 
 /** Una línea es el par (medio, cuenta): la clave del estado y del `key` de React. */
 function claveDeLaLinea(l: Readonly<{ medioDePagoId: string; cuentaDeCobroId: string | null }>) {

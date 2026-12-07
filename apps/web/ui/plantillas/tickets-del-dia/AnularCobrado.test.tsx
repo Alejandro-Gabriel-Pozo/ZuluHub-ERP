@@ -57,6 +57,7 @@ const FICHA: FichaDelTicketParaLaPantalla = {
 
 const HOJA: HojaDeDevolver = {
   cobranzaId: COBRANZA,
+  medios: [],
   caja: { cajaId: CAJA, nombre: "Caja principal" },
   resto: [
     {
