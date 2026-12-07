@@ -204,7 +204,7 @@ export function FichaDelTicket({
                 <span>{formatearImporte(d.importe.monto)}</span>
                 {d.anulada ? (
                   <span>{textos.anulado}</span>
-                ) : (
+                ) : estaAnulado ? null : (
                   <Boton
                     variante="secundaria"
                     alTocar={() => {
