@@ -363,6 +363,45 @@
       "decision": "DEC-VEN-005"
     }
   },
+  "ventas.error.caja_cerrada": {
+    "porDefecto": "Hay que abrir la caja para cobrar.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/errores-de-cobrar.ts",
+        "nombre": "traducirErrorDeCobrar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PAN-122"
+    }
+  },
+  "ventas.error.caja_en_cierre": {
+    "porDefecto": "La caja está en cierre. Cancelá el cierre para seguir vendiendo.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/errores-de-cobrar.ts",
+        "nombre": "traducirErrorDeCobrar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PAN-122"
+    }
+  },
+  "ventas.error.ticket_ya_anulado": {
+    "porDefecto": "Ese ticket ya está anulado.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/errores-de-cobrar.ts",
+        "nombre": "traducirErrorDeCobrar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PAN-122"
+    }
+  },
   "ventas.error.ticket_con_factura_vigente": {
     "porDefecto": "Primero acreditá la factura con una nota de crédito"
   },

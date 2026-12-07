@@ -182,7 +182,6 @@ describe.skipIf(base === null)("composición web: recuperar un saldo a favor", (
       { motivo: "   " },
       { importe: "-5.00" },
       { importe: "0.00" },
-      { fecha: "2099-01-01" },
       { clave: "no-es-uuid" },
       { credito: { tipo: "AJUSTE_DE_SALDO", id: a, orden: 1 } },
       { credito: { tipo: "PAGO_A_CUENTA", id: a, orden: 0 } },
@@ -191,6 +190,10 @@ describe.skipIf(base === null)("composición web: recuperar un saldo a favor", (
       esGenerico(await registrarUnReintegro(d, m.e.gerente, pedido(m, a, extra)));
     }
     esGenerico(await registrarUnReintegro(d, m.e.gerente, "texto"));
+    // Una fecha futura es la única que la persona puede corregir: dice que la fecha no es válida (DEC-PAN-122).
+    expect(
+      await registrarUnReintegro(d, m.e.gerente, pedido(m, a, { fecha: "2099-01-01" })),
+    ).toMatchObject({ ok: false, error: { codigo: "COMPRAS_FECHA_INVALIDA" } });
     await nada(m);
   });
 

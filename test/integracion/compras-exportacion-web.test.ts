@@ -148,12 +148,16 @@ describe.skipIf(base === null)("composición web: archivo de compras", () => {
     );
     expect(await exportarLasCompras(d, m.e.gerente, {})).toMatchObject(GENERICO);
     expect(await exportarLasCompras(d, m.e.gerente, null)).toMatchObject(GENERICO);
-    expect(
-      await exportarLasCompras(d, m.e.gerente, { desde: "2026-12-31", hasta: "2026-01-01" }),
-    ).toMatchObject(GENERICO);
-    expect(
-      await exportarLasCompras(d, m.e.gerente, { desde: "2025-01-01", hasta: "2026-01-01" }),
-    ).toMatchObject(GENERICO);
+    // Un período al revés o de más de 12 meses llega al caso de uso, que lo rechaza como fecha inválida: lo corrige la persona (DEC-PAN-122).
+    for (const periodo of [
+      { desde: "2026-12-31", hasta: "2026-01-01" },
+      { desde: "2025-01-01", hasta: "2026-01-01" },
+    ]) {
+      expect(await exportarLasCompras(d, m.e.gerente, periodo)).toMatchObject({
+        ok: false,
+        error: { codigo: "COMPRAS_FECHA_INVALIDA" },
+      });
+    }
     expect(await exportarLasCompras(d, m.e.gerente, { desde: "ayer", hasta: "hoy" })).toMatchObject(
       GENERICO,
     );
@@ -162,6 +166,7 @@ describe.skipIf(base === null)("composición web: archivo de compras", () => {
     valorDe(await c.casos.registrarCompraConFactura(otra.e.operador, { ...compra(otra) }));
     const r = await exportarLasCompras(d, m.e.gerente, { ...pedido, empresaId: otra.e.empresa });
     expect(r.ok).toBe(true);
-    expect(registrados).toEqual([]);
+    // Lo único que queda en el registro son los motivos internos de los rechazos (DEC-PAN-122), nada inesperado.
+    expect(registrados.filter((x) => !x.startsWith("[rechazo]"))).toEqual([]);
   });
 });

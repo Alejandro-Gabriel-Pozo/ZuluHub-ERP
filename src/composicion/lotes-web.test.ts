@@ -117,7 +117,8 @@ describe("lotesDelArticulo", () => {
     });
     expect(codigoDe(r)).toBe(GENERICO);
     expect(llamadas.map((x) => x.que)).toEqual(["controlados"]);
-    expect(registrados).toHaveLength(0);
+    // Nada inesperado: solo, a lo sumo, el motivo interno del rechazo (DEC-PAN-122).
+    expect(registrados.filter((x) => !x.startsWith("[rechazo]"))).toHaveLength(0);
     expect((await lotesDelArticulo(d, contexto, { articuloId: A2 })).ok).toBe(true);
   });
 

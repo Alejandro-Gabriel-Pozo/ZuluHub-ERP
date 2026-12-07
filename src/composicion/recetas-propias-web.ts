@@ -1,8 +1,12 @@
 import { errorDeCodigo, type Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import type { CasosDeUsoDeStock } from "../modulos/stock/publico";
-import { err } from "../primitivas/resultado/resultado";
-import { aRespuesta, aRespuestaDeExcepcion, type DependenciasDeRespuesta } from "./a-respuesta";
+import {
+  aRespuesta,
+  aRespuestaDeExcepcion,
+  errDelRechazo,
+  type DependenciasDeRespuesta,
+} from "./a-respuesta";
 import { identificador } from "./entradas-de-facturacion";
 import { aEntradaDeGuardarReceta, leerElPedidoDeReceta } from "./entradas-de-recetas";
 import { traducirErrorDeReceta } from "./errores-de-recetas";
@@ -38,7 +42,9 @@ export async function guardarLaRecetaPropia(
       origenNumero: donde.origenNumero,
     });
     return aRespuesta(
-      guardada.ok ? guardada : err(traducirErrorDeReceta(guardada.error)),
+      guardada.ok
+        ? guardada
+        : errDelRechazo(d.respuesta, "recetas", guardada.error, traducirErrorDeReceta),
       d.respuesta,
       (valor) => ({
         productoId: entrada.productoId,
@@ -67,7 +73,9 @@ export async function volverALaCentralDeLaReceta(
   try {
     const vuelta = await d.casosDeUso().volverALaCentral(contexto, entrada);
     return aRespuesta(
-      vuelta.ok ? vuelta : err(traducirErrorDeReceta(vuelta.error)),
+      vuelta.ok
+        ? vuelta
+        : errDelRechazo(d.respuesta, "recetas", vuelta.error, traducirErrorDeReceta),
       d.respuesta,
       () => ({ productoId: entrada.productoId }),
     );

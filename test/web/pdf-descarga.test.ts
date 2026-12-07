@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { texto } from "../../src/capacidades/vocabulario/vocabulario";
 import {
   errorDeCodigo,
   type ErrorPublico,
@@ -130,7 +131,9 @@ describe("la descarga del PDF", () => {
     async (id) => {
       const respuesta = await pedir(id);
       expect(respuesta.status).toBe(422);
-      expect(await respuesta.json()).toEqual({ codigo: "FISCAL_COMPROBANTE_NO_ENCONTRADO" });
+      expect(await respuesta.text()).toBe(
+        texto({}, errorDeCodigo("FISCAL_COMPROBANTE_NO_ENCONTRADO").clave),
+      );
       expect(respuesta.headers.get("Cache-Control")).toBe("private, no-store");
       expect(lectura.llamadas).toEqual([]);
     },
@@ -141,16 +144,18 @@ describe("la descarga del PDF", () => {
     ["sin permiso (o fuera de su sucursal)", "SIN_PERMISO", 403],
     ["un comprobante que no existe o no es de la empresa", "FISCAL_COMPROBANTE_NO_ENCONTRADO", 422],
   ] as const)(
-    "%s: si no hay modelo no hay PDF, y el error sale solo con su código",
+    "%s: si no hay modelo no hay PDF, y el error sale como el texto de su motivo, sin código",
     async (_n, codigo, estado) => {
       lectura.respuesta = conError(errorDeCodigo(codigo));
       const respuesta = await pedir(ID);
       expect(respuesta.status).toBe(estado);
-      expect(respuesta.headers.get("Content-Type")).toBe("application/json; charset=utf-8");
+      expect(respuesta.headers.get("Content-Type")).toBe("text/plain; charset=utf-8");
       expect(respuesta.headers.get("Content-Disposition")).toBeNull();
       expect(respuesta.headers.get("Cache-Control")).toBe("private, no-store");
       expect(respuesta.headers.get("X-Content-Type-Options")).toBe("nosniff");
-      expect(await respuesta.json()).toEqual({ codigo });
+      const cuerpo = await respuesta.text();
+      expect(cuerpo).toBe(texto({}, errorDeCodigo(codigo).clave));
+      expect(cuerpo).not.toContain(codigo);
     },
   );
 
@@ -158,21 +163,25 @@ describe("la descarga del PDF", () => {
     lectura.respuesta = conError({ ...errorDeCodigo("ERROR_INTERNO"), referencia: "PD-ABCD-1234" });
     const respuesta = await pedir(ID);
     expect(respuesta.status).toBe(500);
-    expect(await respuesta.json()).toEqual({ codigo: "ERROR_INTERNO", referencia: "PD-ABCD-1234" });
+    expect(await respuesta.text()).toBe(
+      `${texto({}, errorDeCodigo("ERROR_INTERNO").clave)}\nReferencia: PD-ABCD-1234`,
+    );
   });
 
   it("un carácter que la tipografía no tiene falla cerrado: error genérico con referencia, y el texto del cliente no sale ni al registro", async () => {
     lectura.respuesta = conModelo(modeloDe("Cliente Secreto 😀"));
     const respuesta = await pedir(ID);
     expect(respuesta.status).toBe(500);
-    expect(respuesta.headers.get("Content-Type")).toBe("application/json; charset=utf-8");
+    expect(respuesta.headers.get("Content-Type")).toBe("text/plain; charset=utf-8");
     expect(respuesta.headers.get("Cache-Control")).toBe("private, no-store");
-    const cuerpo = (await respuesta.json()) as { codigo: string; referencia: string };
-    expect(cuerpo.codigo).toBe("ERROR_INTERNO");
-    expect(cuerpo.referencia).toMatch(/^PD-/);
-    expect(Object.keys(cuerpo).sort()).toEqual(["codigo", "referencia"]);
+    const cuerpo = await respuesta.text();
+    const referencia = /PD-[A-Z0-9-]+/.exec(cuerpo)?.[0] ?? "";
+    expect(cuerpo).toBe(
+      `${texto({}, errorDeCodigo("ERROR_INTERNO").clave)}\nReferencia: ${referencia}`,
+    );
+    expect(referencia).toMatch(/^PD-/);
     expect(registro.detalles).toHaveLength(1);
-    expect(registro.detalles[0]).toContain(cuerpo.referencia);
+    expect(registro.detalles[0]).toContain(referencia);
     expect(registro.detalles[0]).toContain("U+1F600");
     expect(registro.detalles[0]).not.toContain("Secreto");
   });

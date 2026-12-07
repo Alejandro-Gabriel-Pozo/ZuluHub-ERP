@@ -433,7 +433,10 @@ describe.skipIf(base === null)("cierre del día de la web", () => {
       ),
     ).toBe("OK");
     expect((await cargar(m, j)).estado).toBe("EN_AUDITORIA");
-    expect(registrados).toEqual([]);
+    // El registro solo tiene el módulo y el motivo interno de cada rechazo (DEC-PAN-122): ningún id de la empresa, la sucursal ni la jornada de nadie.
+    expect(registrados.length).toBeGreaterThan(0);
+    for (const linea of registrados)
+      expect(linea).toMatch(/^\[rechazo\] modulo=cierre interno=[A-Z][A-Z0-9_]+$/);
   });
 
   it("ANULAR un ticket contra CERRAR el día, en las dos órdenes (SAL-F): anular antes de cerrar cambia lo que se vio y el cierre es «cambiaron» (con lo nuevo cierra); anular después de cerrar no toca el día ya cerrado", async () => {

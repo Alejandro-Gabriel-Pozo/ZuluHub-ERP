@@ -189,9 +189,12 @@ describe.skipIf(base === null)("composición web: Comprar y recibir con factura"
     expect(await movimientos(m)).toBe(0);
   });
 
-  it("el NIVEL lo decide el servidor: una factura en «Sin factura» es el genérico y no escribe", async () => {
+  it("el NIVEL lo decide el servidor: una factura en «Sin factura» dice que hay que activar «Con factura» (DEC-PAN-122) y no escribe", async () => {
     const sin = await mundo("COMPRA_SIMPLE");
-    esGenerico(await comprar(sin.x.operador, sin.x.sucursal, pedido(sin.m)));
+    expect(await comprar(sin.x.operador, sin.x.sucursal, pedido(sin.m))).toMatchObject({
+      ok: false,
+      error: { codigo: "COMPRAS_FACTURA_NO_CORRESPONDE_AL_NIVEL" },
+    });
     expect(await recepciones(sin.m)).toBe(0);
     expect(await comprobantes(sin.m)).toBe(0);
   });
