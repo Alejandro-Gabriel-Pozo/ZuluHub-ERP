@@ -44,6 +44,36 @@ const CLAVE_DE_BLOQUEO = 7_340_001;
 const ESPERA_DE_BLOQUEO_POR_DEFECTO_EN_MS = 10_000;
 const DURACION_MAXIMA_POR_DEFECTO_EN_MS = 5 * 60_000;
 
+/**
+ * Las migraciones «retrasadas» (H-BASE-08, AUD-AISL-2): archivos SIN registrar cuyo número es MENOR que el mayor ya registrado. Aplicarlas igual las deja al final del
+ * historial de ESA base, así que una base vieja y una base nueva terminan con el esquema aplicado en distinto orden. Vale hacia adelante (compara contra lo ya aplicado) y no
+ * mira los huecos de numeración (un número sin archivo no es problema). Con nada registrado (base nueva) no hay retrasadas. UNA sola definición: la usan este ejecutor y el
+ * modo «ver» (`estado-de-migraciones.ts`).
+ *
+ * CONDICIÓN DEL DUEÑO (05 y 06/12/2026) para que esta regla estuviera activa: 0137 y 0142 aplicadas en `cliente-hdn` y el «Migrar camino B» corrido en todas las bases (preview,
+ * hdn y producción de Pedernal, ya en 0151). Antes de eso había migraciones en vuelo con números salteados que debían poder entrar fuera de orden. Qué hacer cuando falla: renumerar
+ * la migración nueva con un número MAYOR que el último aplicado (y su reversión, y las listas que la nombran).
+ * Previene: el mismo historial de migraciones aplicado en distinto orden según la base (caso real: 0137, 0138, 0140 a 0143 en vuelo a la vez).
+ */
+export function migracionesRetrasadas(
+  registradas: Iterable<string>,
+  sinRegistrar: readonly string[],
+): string[] {
+  const mayor = mayorNumeroRegistrado(registradas);
+  if (mayor === "") return [];
+  return sinRegistrar.filter((nombre) => nombre.slice(0, 4) < mayor).sort();
+}
+
+/** El mayor número registrado (para el mensaje de error de una migración retrasada); vacío si no hay ninguna. */
+export function mayorNumeroRegistrado(registradas: Iterable<string>): string {
+  let mayor = "";
+  for (const nombre of registradas) {
+    const numero = nombre.slice(0, 4);
+    if (numero > mayor) mayor = numero;
+  }
+  return mayor;
+}
+
 export class ErrorDeMigracion extends Error {
   constructor(mensaje: string) {
     super(mensaje);
@@ -247,6 +277,19 @@ export async function aplicarMigraciones(
     if (faltantes.length > 0) {
       throw new ErrorDeMigracion(
         `hay migraciones registradas cuyo archivo ya no existe: ${faltantes.join(", ")}`,
+      );
+    }
+
+    // Antes de aplicar CUALQUIER migración (no se deja nada a medias): una sin registrar con número menor que el último aplicado no entra (H-BASE-08).
+    const retrasadas = migracionesRetrasadas(
+      checksums.keys(),
+      [...contenidos.keys()].filter((nombre) => !checksums.has(nombre)),
+    );
+    if (retrasadas.length > 0) {
+      const mayor = mayorNumeroRegistrado(checksums.keys());
+      throw new ErrorDeMigracion(
+        `hay migraciones nuevas con número menor que el último aplicado (${mayor}): ${retrasadas.join(", ")}. ` +
+          `Aplicarlas ahora las dejaría fuera de orden respecto de otras bases; renumerá cada una con un número mayor que ${mayor} (y su reversión) y volvé a correr`,
       );
     }
 
