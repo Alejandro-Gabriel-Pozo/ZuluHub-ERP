@@ -8,6 +8,7 @@
 
 import { TEXTOS_DE_CUENTA_DEL_PROVEEDOR } from "./textos-de-cuenta-del-proveedor";
 import { TEXTOS_DE_GASTOS } from "./textos-de-gastos";
+import { TEXTOS_DE_MOTIVOS_CORREGIBLES_DE_COMPRAS } from "./textos-de-motivos-corregibles-de-compras";
 import { TEXTOS_DE_SALDOS_DE_PROVEEDORES } from "./textos-de-saldos-de-proveedores";
 import { TEXTOS_DE_PERCEPCIONES } from "./textos-de-percepciones";
 import { TEXTOS_DEL_GASTO_POR_RUBRO } from "./textos-del-gasto-por-rubro";
@@ -23,6 +24,7 @@ const textos = [
 // Los de «Gastos» (GS-2) viajan con los de los rubros: son de la misma familia y así `catalogo-compras.ts` no pasa el tope de líneas.
 export const TEXTOS_DE_RUBROS_DE_GASTO = {
   ...TEXTOS_DE_GASTOS,
+  ...TEXTOS_DE_MOTIVOS_CORREGIBLES_DE_COMPRAS,
   ...TEXTOS_DE_CUENTA_DEL_PROVEEDOR,
   ...TEXTOS_DE_SALDOS_DE_PROVEEDORES,
   ...TEXTOS_DEL_PERIODO,

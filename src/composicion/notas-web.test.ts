@@ -152,7 +152,8 @@ describe("notasDeLaFactura", () => {
       ok: false,
       error: { codigo: "SIN_PERMISO" },
     });
-    expect(rechazo.registrados).toEqual([]);
+    // Nada inesperado: solo, a lo sumo, el motivo interno del rechazo (DEC-PAN-122).
+    expect(rechazo.registrados.filter((x) => !x.startsWith("[rechazo]"))).toEqual([]);
     const falla = montar({
       lectura: () => {
         throw new Error("se cayó la base: secreto");

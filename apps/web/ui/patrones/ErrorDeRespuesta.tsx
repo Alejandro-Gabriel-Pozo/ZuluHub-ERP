@@ -20,10 +20,10 @@ export type PropsDeErrorDeRespuesta = Readonly<{
 /**
  * Muestra un error ya traducido con el patrón que le toca ([01] §6.3): lo inesperado, con su referencia
  * `PD-…`; el motivo del guard, como «por qué no puedo»; la sesión vencida, como aviso; el resto, un aviso
- * con el texto y el código al lado. La interfaz no inventa mensajes: busca la clave que trae el error.
+ * con el texto. Nunca se muestra el código técnico (DEC-PAN-122); los parámetros del error (`{numero}`) completan su texto. La interfaz no inventa mensajes: busca la clave que trae el error.
  */
 export function ErrorDeRespuesta({ error, diccionario = {}, accion }: PropsDeErrorDeRespuesta) {
-  const mensaje = texto(diccionario, error.clave);
+  const mensaje = texto(diccionario, error.clave, error.parametros);
   if (error.presentacion === "INESPERADO") {
     return (
       <ErrorConReferencia
@@ -38,14 +38,11 @@ export function ErrorDeRespuesta({ error, diccionario = {}, accion }: PropsDeErr
     );
   }
   if (error.presentacion === "POR_QUE_NO_PUEDO") {
-    return <PorQueNoPuedo texto={mensaje} codigo={error.codigo} accion={accion} />;
+    return <PorQueNoPuedo texto={mensaje} accion={accion} />;
   }
   return (
     <Aviso tono={error.presentacion === "SESION" ? "aviso" : "peligro"} accion={accion}>
       <Texto>{mensaje}</Texto>
-      <Texto variante="chico">
-        <code>{error.codigo}</code>
-      </Texto>
     </Aviso>
   );
 }

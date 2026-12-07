@@ -15,8 +15,6 @@ describe("traducirErrorDeCobrar", () => {
     "CLAVE_REUTILIZADA",
     "CLAVE_INVALIDA",
     "TICKET_YA_COBRADO",
-    "SIN_SESION_ABIERTA",
-    "CAJA_EN_CIERRE",
     "SESION_DE_CAJA_CAMBIO",
     "CAJA_NO_ENCONTRADA_PARA_COBRAR",
     "IMPORTE_INVALIDO",
@@ -76,6 +74,16 @@ describe("traducirErrorDeCobrar", () => {
     }
   });
 
+  it.each([
+    [{ codigo: "SIN_SESION_ABIERTA", cajaId: ID }, "VENTAS_CAJA_CERRADA"],
+    [{ codigo: "CAJA_EN_CIERRE", cajaId: ID, sesionId: ID }, "VENTAS_CAJA_EN_CIERRE"],
+    ["TICKET_ANULADO", "VENTAS_TICKET_YA_ANULADO"],
+  ])("el motivo corregible %j sale como %s y sin los ids (DEC-PAN-122)", (error, codigo) => {
+    const salida = traducirErrorDeCobrar(error);
+    expect(salida).toEqual({ codigo });
+    expect(Object.keys(salida as object)).toEqual(["codigo"]);
+  });
+
   it("anular un ticket con factura vigente sale con su código propio y sin el comprobante; el resto de anular, genérico", () => {
     const salida = traducirErrorDeCobrar({
       error: "TICKET_CON_COMPROBANTE_VIGENTE",
@@ -83,11 +91,7 @@ describe("traducirErrorDeCobrar", () => {
     });
     expect(salida).toEqual({ codigo: "VENTAS_TICKET_CON_FACTURA_VIGENTE" });
     expect(JSON.stringify(salida)).not.toContain(ID);
-    for (const error of [
-      "TICKET_ANULADO",
-      "OTRO_INVENTADO",
-      { error: "OTRO_INVENTADO", comprobanteId: ID },
-    ]) {
+    for (const error of ["OTRO_INVENTADO", { error: "OTRO_INVENTADO", comprobanteId: ID }]) {
       expect(traducirErrorDeCobrar(error)).toEqual(GENERICO);
     }
   });

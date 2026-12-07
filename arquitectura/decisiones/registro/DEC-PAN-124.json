@@ -1,0 +1,11 @@
+{
+  "id": "DEC-PAN-124",
+  "fecha": "2026-12-05",
+  "quien": "dueño",
+  "estado": "CONFIRMADA",
+  "tipo": "SIN_DECISION",
+  "decision": "Los motivos corregibles se construyen por tandas: la tanda 1 (los que ya vio Usuario 0) ahora, y la tanda 2 (el resto) se aprueba por módulo cuando el dueño pueda.",
+  "que_cambia": "El orden en que se construyen los textos con motivo. Revertir: no aplica, es de proceso.",
+  "donde": "Dueño 05/12/2026, respuesta 7 («Sí, con tabla de textos», relayada por el orquestador y la sesión Diseño); encargo PR-PAN-2",
+  "motivo": "Evita escribir textos sin aprobar para el resto de los códigos."
+}
