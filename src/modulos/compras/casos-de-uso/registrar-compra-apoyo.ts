@@ -25,7 +25,10 @@ import { alicuotaQueEntraAlCosto } from "../dominio/iva-en-el-costo";
 import { huellaDeComando } from "../dominio/huella";
 import { camposDeHuellaDePago, type PagoPedido } from "../dominio/pago";
 import { validarElPeriodoDelComprobante } from "../dominio/periodo";
-import { resolverLaCondicionDelCredito } from "./condicion-del-credito";
+import {
+  errorDeCondicionNoDisponible,
+  resolverLaCondicionDelCredito,
+} from "./condicion-del-credito";
 import { resolverElTopeDeLaDiferencia } from "./tope-de-la-diferencia";
 import { claveDelPagoDeLaCompra, type RenglonDeCompra } from "../dominio/registrar-compra";
 import type { DependenciasDeCompras, TxDeCompras, TxDeConsultasDeCompras } from "./contrato";
@@ -242,7 +245,7 @@ export async function calcularRenglon(
 
 /**
  * La condición de la empresa frente al IVA, solo cuando hace falta (una factura con IVA discriminado: una A): sin factura o con una B o C no se lee y es `null`.
- * Si hace falta y no se puede leer, `CONDICION_DE_IVA_NO_DISPONIBLE`: la compra no se registra (cierra, no supone; DEC-0322).
+ * Si hace falta y no se puede leer, no se registra (cierra, no supone; DEC-0322): `DATOS_FISCALES_SIN_CARGAR` si la empresa no tiene ningún dato fiscal confirmado, y `CONDICION_DE_IVA_NO_DISPONIBLE` en el resto.
  */
 export async function leerCondicionDeIva(
   tx: TxDeCompras,
@@ -252,7 +255,9 @@ export async function leerCondicionDeIva(
 ): Promise<R<CondicionDeIvaDeLaEmpresa | null>> {
   if (factura === null || !discriminaIva(factura.tipo)) return ok(null);
   const condicion = await dependencias.ivaDeLaEmpresa.condicion(tx, contexto);
-  return condicion === null ? err("CONDICION_DE_IVA_NO_DISPONIBLE") : ok(condicion);
+  return condicion === null
+    ? err(await errorDeCondicionNoDisponible(tx, contexto, dependencias, null))
+    : ok(condicion);
 }
 
 /**

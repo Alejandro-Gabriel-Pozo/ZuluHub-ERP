@@ -19,6 +19,25 @@ describe("traducirErrorDeCompras", () => {
     expect(traducirErrorDeCompras(error)).toEqual({ codigo });
   });
 
+  it("la fecha anterior a los datos fiscales sale con su código y solo la fecha como parámetro", () => {
+    expect(
+      traducirErrorDeCompras({
+        error: "FECHA_ANTERIOR_A_LOS_DATOS_FISCALES",
+        fecha: "01/03/2026",
+        otro: "no sale",
+      }),
+    ).toEqual({
+      codigo: "COMPRAS_FECHA_ANTERIOR_A_LOS_DATOS_FISCALES",
+      parametros: { fecha: "01/03/2026" },
+    });
+  });
+
+  it("sin datos fiscales cargados sale con su código y sin parámetros", () => {
+    expect(traducirErrorDeCompras("DATOS_FISCALES_SIN_CARGAR")).toEqual({
+      codigo: "COMPRAS_DATOS_FISCALES_SIN_CARGAR",
+    });
+  });
+
   it.each([
     { error: "REMITO_YA_REGISTRADO", recepcionId: ID },
     { error: "REMITO_YA_REGISTRADO", recepcionId: null },

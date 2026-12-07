@@ -7,6 +7,7 @@ import {
 } from "../dominio/comprobante";
 import {
   evaluarCondicionDelPeriodo,
+  fechaParaMostrarEnArgentina,
   finDelDiaEnArgentina,
   finDelMesEnArgentina,
   periodoDeImputacion,
@@ -64,7 +65,9 @@ export async function resolverLaCondicionDelCredito(
     contexto,
     finDelDiaEnArgentina(datos.fecha),
   );
-  if (aLaFecha === null) return err("CONDICION_DE_IVA_NO_DISPONIBLE");
+  if (aLaFecha === null) {
+    return err(await errorDeCondicionNoDisponible(tx, contexto, dependencias, datos.fecha));
+  }
   const delPeriodo = await dependencias.ivaDeLaEmpresa.condicionEn(
     tx,
     contexto,
@@ -112,3 +115,29 @@ export const condicionDeLaNota = (
     periodo: nota.periodo ?? null,
     motivo: nota.motivoDeCondicionDistinta ?? null,
   });
+
+/**
+ * Por qué no hay condición de IVA, dicho con lo que la persona puede hacer (COM-03b, decisión del dueño del 06/12/2026): la empresa NO tiene ningún dato fiscal confirmado (`DATOS_FISCALES_SIN_CARGAR`), o la fecha del comprobante es anterior a la
+ * vigencia más antigua de los que tiene (`FECHA_ANTERIOR_A_LOS_DATOS_FISCALES`, con esa vigencia armada acá, por el servidor, como `dd/mm/aaaa` en hora de Argentina). Cualquier otra causa (sin emisor principal, una condición fuera de las tres) sigue
+ * siendo `CONDICION_DE_IVA_NO_DISPONIBLE`. `fecha` es la del comprobante, o `null` si se pregunta por la condición de hoy.
+ */
+export async function errorDeCondicionNoDisponible(
+  tx: TxDeCompras,
+  contexto: ContextoOperativo,
+  dependencias: Pick<DependenciasDeCompras, "ivaDeLaEmpresa">,
+  fecha: string | null,
+): Promise<ErrorDeCompras> {
+  const vigencia = await dependencias.ivaDeLaEmpresa.vigenciaDeLosDatos(tx, contexto);
+  if (vigencia.tipo === "SIN_VERSIONES") return "DATOS_FISCALES_SIN_CARGAR";
+  if (
+    vigencia.tipo === "DESDE" &&
+    fecha !== null &&
+    finDelDiaEnArgentina(fecha).getTime() < vigencia.desde.getTime()
+  ) {
+    return {
+      error: "FECHA_ANTERIOR_A_LOS_DATOS_FISCALES",
+      fecha: fechaParaMostrarEnArgentina(vigencia.desde),
+    };
+  }
+  return "CONDICION_DE_IVA_NO_DISPONIBLE";
+}

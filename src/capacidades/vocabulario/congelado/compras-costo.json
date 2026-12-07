@@ -214,6 +214,35 @@
       "decision": "DEC-COM-121"
     }
   },
+  "compras.error.fecha_anterior_a_los_datos_fiscales": {
+    "porDefecto": "La fecha es anterior al {fecha}, desde cuando rigen los datos fiscales cargados. Cambiá la fecha o pedile a un administrador que cargue los datos de ese período.",
+    "marcadores": ["fecha"],
+    "largoMaximo": 200,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/capacidades/experiencia/respuesta-de-compras.ts",
+        "nombre": "CLAVES_DE_ERRORES_DE_COMPRAS"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-140"
+    }
+  },
+  "compras.error.datos_fiscales_sin_cargar": {
+    "porDefecto": "La empresa todavía no tiene datos fiscales cargados. Pedile a un administrador que los cargue.",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/capacidades/experiencia/respuesta-de-compras.ts",
+        "nombre": "CLAVES_DE_ERRORES_DE_COMPRAS"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-141"
+    }
+  },
   "compras.reemplazo.titulo": {
     "porDefecto": "Reemplazar el comprobante",
     "usos": [
