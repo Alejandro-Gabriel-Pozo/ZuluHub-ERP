@@ -1,0 +1,10 @@
+{
+  "id": "DEC-PAN-122",
+  "fecha": "2026-12-05",
+  "quien": "dueño",
+  "estado": "CONFIRMADA",
+  "tipo": "COMERCIAL",
+  "decision": "Una acción rechazada por un motivo que la persona puede corregir dice cuál es, con un texto de la tabla aprobada; «no permitida» queda solo para permisos y lo irresoluble.",
+  "que_cambia": "Qué texto ve la persona cuando una acción se rechaza por un motivo corregible. Revertir: volver a mapear los códigos al genérico en la tabla de cada módulo.",
+  "donde": "Dueño 05/12/2026, respuesta 7 («Sí, con tabla de textos», relayada por el orquestador y la sesión Diseño); encargo PR-PAN-2"
+}

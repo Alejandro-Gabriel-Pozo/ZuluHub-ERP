@@ -1,8 +1,13 @@
 import type { ReactNode } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
-import { tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
+import {
+  restaurarConexion,
+  simularConexion,
+  tocar,
+  violacionesDeAccesibilidad,
+} from "../../pruebas/ayudas";
 import { HojaDeAnularEnLaCuenta } from "./cuenta/HojaDeAnularEnLaCuenta.cliente";
 import { PanelDeCuenta, type PropsDePanelDeCuenta } from "./cuenta/PanelDeCuenta.cliente";
 import { SeccionDeCuenta } from "./cuenta/SeccionDeCuenta";
@@ -219,6 +224,135 @@ describe("PanelDeCuenta · Pagar a cuenta", () => {
     await vi.waitFor(() => expect(window.location.hash).toBe("#ya-estaba"));
     expect(page.getByText("Esta acción no está permitida").elements()).toHaveLength(0);
     expect(accion).toHaveBeenCalledTimes(1);
+  });
+});
+
+afterEach(() => {
+  restaurarConexion();
+  window.location.hash = "";
+});
+
+/** Un servidor idempotente por clave, como el de verdad: la misma clave aplica el pago UNA vez. Puede «procesar y que la respuesta no llegue» (la red se corta o se pierde). */
+function servidorDePagos(fallas: number, procesaAntesDeFallar: boolean) {
+  const clave = "clave-del-intento";
+  const pedidos: FormData[] = [];
+  const pagosAplicados = new Set<string>();
+  let pendientesDeFalla = fallas;
+  const accion = vi.fn<Accion>(async (_previo, datos) => {
+    pedidos.push(datos);
+    await new Promise((r) => setTimeout(r, 30));
+    if (pendientesDeFalla > 0) {
+      pendientesDeFalla--;
+      if (procesaAntesDeFallar) pagosAplicados.add(clave);
+      throw new TypeError("Failed to fetch");
+    }
+    pagosAplicados.add(clave);
+    return { estado: "HECHO", ruta: "#pago-hecho" };
+  });
+  return { accion, pedidos, pagosAplicados };
+}
+
+const cargarUnPago = async (dialogo: ReturnType<typeof page.getByRole>) => {
+  await userEvent.selectOptions(dialogo.getByLabelText("Medio 1"), "TRANSFERENCIA");
+  await userEvent.fill(dialogo.getByLabelText("Importe transferido 1"), "1210");
+};
+const reintentar = (dialogo: ReturnType<typeof page.getByRole>) =>
+  dialogo.getByRole("button", { name: "Reintentar" });
+const datosDe = (f: FormData) => JSON.stringify([...f.entries()]);
+
+describe("PanelDeCuenta · red cortada o respuesta perdida", () => {
+  it("el pago no salió: no se tira la pantalla, lo cargado queda, dice «Verificando…» y «Reintentar» manda el MISMO formulario y lo registra", async () => {
+    const { accion, pedidos, pagosAplicados } = servidorDePagos(1, false);
+    await render(panel(accion, "PAGO"));
+    const dialogo = await abrir("Pagar a cuenta");
+    await cargarUnPago(dialogo);
+    tocar(guardar(dialogo));
+    await expect.element(reintentar(dialogo)).toBeVisible();
+    await expect.element(dialogo.getByText("Verificando si se registró…")).toBeVisible();
+    // Lo cargado sigue ahí y no se puede guardar otra vez con otro pedido.
+    expect(
+      (dialogo.getByLabelText("Importe transferido 1").element() as HTMLInputElement).value,
+    ).toContain("1.210");
+    await expect.element(guardar(dialogo)).toBeDisabled();
+    expect(pagosAplicados.size).toBe(0);
+    tocar(reintentar(dialogo));
+    await vi.waitFor(() => expect(window.location.hash).toBe("#pago-hecho"));
+    expect(accion).toHaveBeenCalledTimes(2);
+    expect(datosDe(pedidos[1] as FormData)).toBe(datosDe(pedidos[0] as FormData));
+    expect(pagosAplicados.size).toBe(1);
+  });
+
+  it("la respuesta se perdió pero el pago SÍ se registró: el reintento con el mismo pedido y la misma clave devuelve el mismo pago (uno solo)", async () => {
+    const { accion, pagosAplicados } = servidorDePagos(1, true);
+    await render(panel(accion, "ANTICIPO"));
+    const dialogo = await abrir("Registrar anticipo");
+    await cargarUnPago(dialogo);
+    tocar(guardar(dialogo));
+    await expect.element(reintentar(dialogo)).toBeVisible();
+    expect(pagosAplicados.size).toBe(1);
+    tocar(reintentar(dialogo));
+    await vi.waitFor(() => expect(window.location.hash).toBe("#pago-hecho"));
+    expect(pagosAplicados.size).toBe(1);
+    expect(accion).toHaveBeenCalledTimes(2);
+  });
+
+  it("dos «Reintentar» a la vez son UN solo envío", async () => {
+    const { accion } = servidorDePagos(1, false);
+    await render(panel(accion, "PAGO"));
+    const dialogo = await abrir("Pagar a cuenta");
+    await cargarUnPago(dialogo);
+    tocar(guardar(dialogo));
+    await expect.element(reintentar(dialogo)).toBeVisible();
+    const boton = reintentar(dialogo);
+    tocar(boton);
+    tocar(boton);
+    tocar(boton);
+    await vi.waitFor(() => expect(window.location.hash).toBe("#pago-hecho"));
+    expect(accion).toHaveBeenCalledTimes(2);
+  });
+
+  it("sin tocar nada reintenta solo con conexión, con el mismo pedido, y lo registra una vez", async () => {
+    const { accion, pedidos, pagosAplicados } = servidorDePagos(1, true);
+    await render(panel(accion, "PAGO"));
+    const dialogo = await abrir("Pagar a cuenta");
+    await cargarUnPago(dialogo);
+    tocar(guardar(dialogo));
+    await vi.waitFor(() => expect(window.location.hash).toBe("#pago-hecho"), { timeout: 5000 });
+    expect(accion).toHaveBeenCalledTimes(2);
+    expect(datosDe(pedidos[1] as FormData)).toBe(datosDe(pedidos[0] as FormData));
+    expect(pagosAplicados.size).toBe(1);
+  });
+
+  it("sin conexión «Guardar» queda apagado con su motivo y no se manda nada", async () => {
+    const { accion } = servidorDePagos(0, false);
+    await render(panel(accion, "PAGO"));
+    const dialogo = await abrir("Pagar a cuenta");
+    await cargarUnPago(dialogo);
+    simularConexion(false);
+    await expect.element(guardar(dialogo)).toBeDisabled();
+    await expect.element(dialogo.getByText("No se puede enviar sin conexión.")).toBeVisible();
+    expect(accion).not.toHaveBeenCalled();
+    simularConexion(true);
+    await expect.element(guardar(dialogo)).toBeEnabled();
+  });
+
+  it("un rechazo de negocio tras el reintento se ve con el genérico aprobado (no hecho) y deja de estar incierto", async () => {
+    let n = 0;
+    const accion = vi.fn<Accion>(() => {
+      n++;
+      return n === 1
+        ? Promise.reject(new TypeError("Failed to fetch"))
+        : Promise.resolve({ estado: "ERROR", error: GENERICO });
+    });
+    await render(panel(accion, "PAGO"));
+    const dialogo = await abrir("Pagar a cuenta");
+    await cargarUnPago(dialogo);
+    tocar(guardar(dialogo));
+    await expect.element(reintentar(dialogo)).toBeVisible();
+    tocar(reintentar(dialogo));
+    await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
+    expect(reintentar(dialogo).elements()).toHaveLength(0);
+    await expect.element(guardar(dialogo)).toBeEnabled();
   });
 });
 

@@ -4,8 +4,13 @@ import {
   type Respuesta,
 } from "../capacidades/experiencia/respuesta";
 import type { CodigoDeSalon } from "../capacidades/experiencia/respuesta-de-salon";
-import { err, type Resultado } from "../primitivas/resultado/resultado";
-import { aRespuesta, aRespuestaDeExcepcion, type DependenciasDeRespuesta } from "./a-respuesta";
+import type { Resultado } from "../primitivas/resultado/resultado";
+import {
+  aRespuesta,
+  aRespuestaDeExcepcion,
+  errDelRechazo,
+  type DependenciasDeRespuesta,
+} from "./a-respuesta";
 
 /**
  * De un error del salón al código público que sale a la pantalla «Mesas» (ADR-016). Lista de permitidos: solo cuatro errores del dominio tienen un texto propio, los que la maqueta
@@ -96,7 +101,7 @@ export async function accionDelSalon<E, S, D>(
     const hecho = await hacer(pedido.valor);
     if (hecho === null) return respuestaGenericaDeSalon();
     return aRespuesta(
-      hecho.ok ? hecho : err(traducirErrorDeSalon(hecho.error)),
+      hecho.ok ? hecho : errDelRechazo(respuesta, "salon", hecho.error, traducirErrorDeSalon),
       respuesta,
       presentar,
     );

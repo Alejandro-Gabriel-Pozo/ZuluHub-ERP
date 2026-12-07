@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { texto } from "../../src/capacidades/vocabulario/vocabulario";
 import {
   CODIGOS_PUBLICOS,
   errorDeCodigo,
@@ -86,22 +87,27 @@ describe("la descarga del archivo de la cuenta corriente", () => {
     expect(estado.llamadas).toBe(0);
   });
 
-  it("un error sale solo como código (y referencia), con su estado, sin texto ni detalle", async () => {
+  it("un error sale como el texto de su motivo, con su estado, sin código técnico ni detalle", async () => {
     estado.respuesta = { ok: false, error: errorDeCodigo("CLIENTES_ACCION_NO_PERMITIDA") };
     const r = await pedir();
     expect(r.status).toBe(CODIGOS_PUBLICOS["CLIENTES_ACCION_NO_PERMITIDA"].estadoHttp);
     expect(r.headers.get("Cache-Control")).toBe("private, no-store");
     expect(r.headers.get("Content-Disposition")).toBeNull();
-    expect(JSON.parse(await r.text())).toEqual({ codigo: "CLIENTES_ACCION_NO_PERMITIDA" });
+    expect(r.headers.get("Content-Type")).toBe("text/plain; charset=utf-8");
+    const cuerpo = await r.text();
+    expect(cuerpo).toBe(texto({}, errorDeCodigo("CLIENTES_ACCION_NO_PERMITIDA").clave));
+    expect(cuerpo).not.toContain("CLIENTES_ACCION_NO_PERMITIDA");
   });
 
-  it("un error con referencia la lleva y nada más", async () => {
+  it("un error con referencia la lleva después del texto y nada más", async () => {
     estado.respuesta = {
       ok: false,
       error: { ...errorDeCodigo("CLIENTES_ACCION_NO_PERMITIDA"), referencia: "PD-ABCD1234" },
     };
-    const cuerpo = JSON.parse(await (await pedir()).text()) as Record<string, unknown>;
-    expect(cuerpo).toEqual({ codigo: "CLIENTES_ACCION_NO_PERMITIDA", referencia: "PD-ABCD1234" });
+    const cuerpo = await (await pedir()).text();
+    expect(cuerpo).toBe(
+      `${texto({}, errorDeCodigo("CLIENTES_ACCION_NO_PERMITIDA").clave)}\nReferencia: PD-ABCD1234`,
+    );
   });
 
   it.each(["cross-site", "same-site", "", "otra-cosa"])(

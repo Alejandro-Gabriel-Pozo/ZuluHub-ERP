@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { REGLA_DE_PORCENTAJE_DE_LA_PARTE } from "../../../../../../src/capacidades/experiencia/reglas-de-cantidad";
 import { AreaDeTexto } from "../../../componentes/AreaDeTexto";
 import { Aviso } from "../../../componentes/Aviso";
@@ -16,6 +16,7 @@ import { ProveedorDeEnvioDeFormulario } from "../../../patrones/EnvioDeFormulari
 import { ErrorDeRespuesta } from "../../../patrones/ErrorDeRespuesta";
 import { formatearImporte } from "../../../patrones/formato-fiscal";
 import { sinReiniciar } from "../../../patrones/sin-reinicio";
+import { useFormularioConReintento } from "../../../patrones/useFormularioConReintento";
 import { Superposicion } from "../../../patrones/Superposicion";
 import { Pila } from "../../../primitivas/Pila";
 import { Texto } from "../../../primitivas/Texto";
@@ -37,6 +38,7 @@ import {
   type FilaDeRetencion,
   type ModoDeAplicacion,
 } from "./modelo-de-cuenta";
+import { BotonesDeGuardarConReintento } from "./BotonesDeGuardarConReintento.cliente";
 import { FilaDeRetencionDelPanel } from "./FilaDeRetencionDelPanel.cliente";
 import { CUENTA_INICIAL, type ResultadoDeCuenta } from "./resultado-de-cuenta";
 import type { TextosDeCuenta } from "./textos-de-cuenta";
@@ -104,7 +106,8 @@ export function PanelDeCuenta({
       porcentaje: repartoEnPartesIguales(filasDelReparto.length)[i] ?? "",
     })),
   );
-  const [resultado, enviar, enviando] = useActionState(accion, CUENTA_INICIAL);
+  const envio = useFormularioConReintento(accion, CUENTA_INICIAL);
+  const resultado = envio.resultado;
   const ruta = resultado.estado === "HECHO" ? resultado.ruta : null;
   const huboError = resultado.estado === "ERROR";
   useEffect(() => {
@@ -167,11 +170,11 @@ export function PanelDeCuenta({
         alCerrar={() => {
           setAbierto(false);
         }}
-        cerrable={!enviando}
+        cerrable={!envio.enviando}
         etiquetaDeCerrar={textos.cerrar}
       >
-        <form action={enviar} onReset={sinReiniciar}>
-          <ProveedorDeEnvioDeFormulario value={enviando}>
+        <form action={envio.enviar} onReset={sinReiniciar}>
+          <ProveedorDeEnvioDeFormulario value={envio.enviando}>
             <Pila separacion={3}>
               <Campo
                 dato="fecha-de-pago-de-compra"
@@ -379,17 +382,15 @@ export function PanelDeCuenta({
                 </Pila>
               )}
               {resultado.estado === "ERROR" ? <ErrorDeRespuesta error={resultado.error} /> : null}
-              <Boton
-                variante="secundaria"
-                alTocar={() => {
+              <BotonesDeGuardarConReintento
+                listo={listo}
+                envio={envio}
+                navegando={ruta !== null}
+                alCancelar={() => {
                   setAbierto(false);
                 }}
-              >
-                {textos.cancelar}
-              </Boton>
-              <Boton tipo="submit" enviando={enviando || ruta !== null} deshabilitado={!listo}>
-                {textos.guardar}
-              </Boton>
+                textos={textos}
+              />
             </Pila>
           </ProveedorDeEnvioDeFormulario>
         </form>

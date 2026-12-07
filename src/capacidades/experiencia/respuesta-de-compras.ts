@@ -23,6 +23,22 @@ export const CLAVES_DE_ERRORES_DE_COMPRAS = {
   COMPRAS_GASTO_IMPUTACION_INVALIDA: "compras.gasto.suma_de_porcentajes",
   // Gastos (GS-3, DEC-COM-036): alguien ajustó la imputación mientras se la miraba.
   COMPRAS_GASTO_IMPUTACION_CAMBIO: "compras.gasto.imputacion_cambio",
+  // Motivos que la persona puede corregir (DEC-PAN-122): cada uno con su texto.
+  COMPRAS_FACTURA_NO_CORRESPONDE_AL_NIVEL: "compras.error.factura_no_corresponde_al_nivel",
+  COMPRAS_CUIT_REQUERIDO: "compras.error.cuit_requerido",
+  COMPRAS_CUIT_INVALIDO: "compras.error.cuit_invalido",
+  COMPRAS_ALICUOTA_REQUERIDA: "compras.error.alicuota_requerida",
+  COMPRAS_FACTURA_REQUERIDA: "compras.error.factura_requerida",
+  COMPRAS_LINEAS_REQUERIDAS: "compras.error.lineas_requeridas",
+  COMPRAS_LINEA_SIN_PRECIO: "compras.error.linea_sin_precio",
+  COMPRAS_FECHA_INVALIDA: "compras.error.fecha_invalida",
+  COMPRAS_MEDIOS_NO_SUMAN: "compras.error.medios_no_suman",
+  COMPRAS_NADA_PARA_PAGAR: "compras.error.nada_para_pagar",
+  COMPRAS_DEPOSITO_A_ELEGIR: "compras.error.deposito_a_elegir",
+  COMPRAS_NIVEL_SIN_ORDEN_Y_RECEPCION: "compras.error.nivel_sin_orden_y_recepcion",
+  COMPRAS_CAJA_CERRADA: "compras.error.caja_cerrada",
+  COMPRAS_CAJA_EN_CIERRE: "compras.error.caja_en_cierre",
+  COMPRAS_CAJA_NO_DISPONIBLE: "compras.error.caja_no_disponible",
   // Crédito fiscal por fecha (COM-03b, DEC-COM-136): la condición de IVA a la fecha del comprobante es distinta de la del período elegido y falta el motivo.
   COMPRAS_MOTIVO_DE_CONDICION_REQUERIDO: "compras.error.motivo_de_condicion_requerido",
   // Tope de la diferencia con el total del papel (COM-02, DEC-COM-121): la diferencia pasa del tope y falta el motivo.

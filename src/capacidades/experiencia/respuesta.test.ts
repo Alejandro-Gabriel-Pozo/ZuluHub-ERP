@@ -2,6 +2,7 @@ import { describe, expect, expectTypeOf, it } from "vitest";
 import type { EmpresaNoOpera } from "../../contexto/estados";
 import type { MotivoDeRechazo } from "../permisos/guard";
 import { CATALOGO_DE_TEXTOS, type ClaveDeTexto } from "../vocabulario/catalogo";
+import { texto as textoDe } from "../vocabulario/vocabulario";
 import { CLAVES_DE_ERRORES_DE_CAJA } from "./respuesta-de-caja";
 import { CLAVES_DE_ERRORES_DE_RECETAS } from "./respuesta-de-recetas";
 import { CLAVES_DE_ERRORES_DE_STOCK } from "./respuesta-de-stock";
@@ -487,5 +488,25 @@ describe("los parámetros públicos de un error (A1, T3: el importe vigente del 
     const sin = clasificarError("SIN_PERMISO");
     if (sin.tipo !== "PUBLICO") throw new Error("se esperaba un código público");
     expect(errorPublicoDe(sin)).not.toHaveProperty("parametros");
+  });
+});
+
+describe("ningún texto visible de un código público parece un código ni deja un marcador sin su parámetro (DEC-PAN-122)", () => {
+  const PARECE_CODIGO = /\b[A-ZÁÉÍÓÚÑ0-9]{2,}(?:_[A-ZÁÉÍÓÚÑ0-9]+)+\b/;
+  it.each(codigos.filter((c) => c !== "EMPRESA_NO_OPERA"))("%s", (codigo) => {
+    const { clave } = errorDeCodigo(codigo);
+    const visible = textoDe({}, clave);
+    expect(visible, clave).not.toMatch(PARECE_CODIGO);
+    expect(visible, clave).not.toMatch(/\{[^}]*\}/);
+  });
+
+  it("los códigos que llevan parámetros se muestran completos, sin marcador, con el valor", () => {
+    const e = errorPublicoDe({
+      tipo: "PUBLICO",
+      codigo: "SALON_MESA_SUPERPUESTA",
+      parametros: { numero: "3" },
+    });
+    expect(textoDe({}, e.clave, e.parametros)).not.toMatch(/\{[^}]*\}/);
+    expect(textoDe({}, e.clave, e.parametros)).toContain("3");
   });
 });

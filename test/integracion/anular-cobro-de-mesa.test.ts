@@ -158,7 +158,7 @@ describe.skipIf(base === null)("composición web: anular el cobro de una mesa", 
     expect(await contar("ticket_correccion", e)).toBe(1);
   });
 
-  it("DOS ACTORES: dos anulaciones a la vez del mismo ticket de mesa con claves distintas dejan UNA anulación; la otra sale genérica", async () => {
+  it("DOS ACTORES: dos anulaciones a la vez del mismo ticket de mesa con claves distintas dejan UNA anulación; la otra no escribe y dice que ya está anulado", async () => {
     const e = await m.escenario();
     const c = await mesaCobrada(e);
     const [x, y] = await Promise.all([
@@ -166,7 +166,12 @@ describe.skipIf(base === null)("composición web: anular el cobro de una mesa", 
       anularElTicket(d, e.gerente, e.sucursal, anulacion(c)),
     ]);
     expect([x.ok, y.ok].filter(Boolean)).toHaveLength(1);
-    for (const r of [x, y]) if (!r.ok) expect(r).toMatchObject(GENERICO);
+    // La que pierde la carrera no escribe nada: dice que el ticket ya está anulado (DEC-PAN-122) o, si vio una versión vieja del ticket, el genérico.
+    for (const r of [x, y]) {
+      if (!r.ok) {
+        expect(["VENTAS_TICKET_YA_ANULADO", "CAJA_ACCION_NO_PERMITIDA"]).toContain(r.error.codigo);
+      }
+    }
     expect(await contar("ticket_correccion", e)).toBe(1);
     expect(await estadoDelTicket(c.ticketId)).toBe("ANULADO");
   });

@@ -32,6 +32,7 @@ type BotonDeFicha = Readonly<{
     | Readonly<{ envia: ClaveAccion }>
     | "abre-el-ticket"
     | "abre-el-cuadro"
+    | "agrega-una-fila"
     | "vuelve";
   /** La pantalla no esconde ni apaga por permiso, factura ni día cerrado (Interfaz sobria): decide el servidor y su respuesta se muestra. */
   sinPermiso: "APAGADO" | "AUSENTE";
@@ -69,6 +70,12 @@ const DE_ANULAR_COBRADO: FuenteDeTexto = {
     "el dueño, 05/12/2026: aprobó la maqueta anular-ticket-cobrado.html y los cuatro textos nuevos (decisiones-del-dueno-2026-12.md, punto C); asentado en DEC-VEN-100",
   donde:
     "arquitectura/decisiones/registro/DEC-VEN-100.json; Pedernal-docs 10-ux-ui, maqueta anular-ticket-cobrado.html",
+};
+const DE_DEVOLVER_OTRO_MEDIO: FuenteDeTexto = {
+  decidio:
+    "textos del cobro ya aprobados por el dueño (maqueta venta-rapida-v4.html), reusados en la hoja «Devolver» según el brief PR-VFCP-10 de Diseño (dueño, 05/12/2026, A1: «Devolver» ofrece cualquier medio activo); sin textos nuevos",
+  donde:
+    "Pedernal-docs 10-ux-ui, maqueta venta-rapida-v4.html (vCobro); brief PR-VFCP-10 (sesión de Diseño)",
 };
 const USO = "apps/web/ui/plantillas/tickets-del-dia/";
 
@@ -124,6 +131,13 @@ export const FICHA_DE_TICKETS_DEL_DIA = {
       id: "devolver",
       texto: "ventas.ticket.devolver",
       hace: "abre-el-cuadro",
+      sinPermiso: "APAGADO",
+    },
+    // VFCP-10: dentro de la hoja «Devolver», suma una línea con cualquier medio activo (con su cuenta de la sucursal) además de los del cobro.
+    {
+      id: "devolver-otro-medio",
+      texto: "ventas.cobro.agregar_otro_medio",
+      hace: "agrega-una-fila",
       sinPermiso: "APAGADO",
     },
     {
@@ -194,6 +208,30 @@ export const FICHA_DE_TICKETS_DEL_DIA = {
         "botón del pie de la ficha de un ticket cobrado, título y botón de la hoja «Devolver»",
       ],
       fuente: DE_DEVOLVER,
+    },
+    "ventas.cobro.agregar_otro_medio": {
+      usos: ["botón de la hoja «Devolver» que suma una línea con otro medio"],
+      fuente: DE_DEVOLVER_OTRO_MEDIO,
+    },
+    "ventas.cobro.medio": {
+      usos: ["rótulo del medio de cada línea sumada en la hoja «Devolver»"],
+      fuente: DE_DEVOLVER_OTRO_MEDIO,
+    },
+    "ventas.cobro.cuenta_de_cobro": {
+      usos: ["rótulo de la cuenta de cobro de cada línea sumada en la hoja «Devolver»"],
+      fuente: DE_DEVOLVER_OTRO_MEDIO,
+    },
+    "ventas.cobro.importe": {
+      usos: ["rótulo del importe de cada línea sumada en la hoja «Devolver»"],
+      fuente: DE_DEVOLVER_OTRO_MEDIO,
+    },
+    "catalogo.dato.sin_elegir": {
+      usos: ["opción vacía de los selectores de la hoja «Devolver»"],
+      fuente: DE_DEVOLVER_OTRO_MEDIO,
+    },
+    "ventas.venta.quitar": {
+      usos: ["botón que quita una línea sumada en la hoja «Devolver»"],
+      fuente: DE_DEVOLVER_OTRO_MEDIO,
     },
     "ventas.ticket.devoluciones": {
       usos: ["encabezado de las devoluciones hechas en la ficha"],

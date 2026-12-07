@@ -68,6 +68,12 @@ export type TxDeCaja = LecturaDeEstados &
     hayServicioAbierto?:
       ((empresa: EmpresaId, sucursal: SucursalId) => Promise<boolean>) | undefined;
     /**
+     * VFCP-10: toma el ticket de esa cobranza `FOR UPDATE` hasta el fin de la transacción (`false`: no hay ticket con esa cobranza). Lo arma la composición con el repositorio de ventas, dueño de la
+     * tabla; Caja no lo importa. Devolver lo toma ANTES de calcular el tope, así dos devoluciones del mismo ticket se turnan. Sin él, devolver falla cerrado.
+     */
+    bloquearTicketDeLaCobranza?:
+      ((empresa: EmpresaId, cobranzaId: string) => Promise<boolean>) | undefined;
+    /**
      * VFCP-9: ¿el ticket de esa cobranza está ANULADO? `null`: no hay ticket con esa cobranza en la empresa. Lo único que caja mira del ticket (lo arma la composición con el repositorio
      * de ventas, dueño de la tabla; Caja no lo importa). Sin él (una transacción que no lo trae), anular una devolución de una cobranza falla cerrado.
      */

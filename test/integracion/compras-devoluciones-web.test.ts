@@ -148,10 +148,12 @@ describe.skipIf(base === null)("composición web: Devoluciones al proveedor", ()
   it("el remito de devolución es opcional: si se manda, queda y la ficha lo dice; incompleto o con una fecha imposible es el genérico y no descuenta", async () => {
     const { x, m } = await mundo();
     esGenerico(await devolver(x, pedido(m, "10", { remito: { numero: "", fecha: "2026-11-30" } })));
-    esGenerico(await devolver(x, pedido(m, "10", { remito: { numero: "R-1", fecha: "" } })));
-    esGenerico(
-      await devolver(x, pedido(m, "10", { remito: { numero: "R-1", fecha: "2026-02-30" } })),
-    );
+    // La fecha del remito vacía o imposible es corregible: dice que la fecha no es válida (DEC-PAN-122).
+    for (const fecha of ["", "2026-02-30"]) {
+      expect(
+        await devolver(x, pedido(m, "10", { remito: { numero: "R-1", fecha } })),
+      ).toMatchObject({ ok: false, error: { codigo: "COMPRAS_FECHA_INVALIDA" } });
+    }
     expect(await devoluciones(m)).toBe(0);
     const id = idDe(
       await devolver(x, pedido(m, "10", { remito: { numero: "R-0001", fecha: "2026-11-30" } })),

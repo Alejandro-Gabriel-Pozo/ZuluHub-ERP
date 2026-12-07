@@ -135,7 +135,12 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: exportar a Excel"
     expect(respuesta?.status()).toBeGreaterThanOrEqual(400);
     expect(respuesta?.headers()["content-disposition"]).toBeUndefined();
     expect(respuesta?.headers()["cache-control"]).toBe("private, no-store");
-    expect(Object.keys((await respuesta?.json()) as object)).toEqual(["codigo"]);
+    expect(respuesta?.headers()["content-type"]).toContain("text/plain");
+    const cuerpo = (await respuesta?.text()) ?? "";
+    // Una descarga que falla dice el motivo en texto (DEC-PAN-122): ni JSON ni un código técnico a la vista.
+    expect(cuerpo.trim()).not.toBe("");
+    expect(cuerpo.startsWith("{")).toBe(false);
+    expect(cuerpo).not.toMatch(/[A-Z]{2,}(?:_[A-Z]+)+/);
     const registros = (
       await c.query<{ n: string }>(
         "select count(*)::text as n from auditoria_empresa where empresa_id = $1 and accion = 'CUENTA_CORRIENTE_EXPORTADA'",
