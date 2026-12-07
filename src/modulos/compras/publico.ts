@@ -89,7 +89,7 @@ export type {
   TxDeCompras,
   TxDeConsultasDeCompras,
 } from "./casos-de-uso/contrato";
-export type { IvaDeLaEmpresa } from "./casos-de-uso/iva-de-la-empresa";
+export type { IvaDeLaEmpresa, VigenciaDeLosDatosFiscales } from "./casos-de-uso/iva-de-la-empresa";
 export {
   ALICUOTAS_DE_COMPRA,
   PUNTO_DE_VENTA_MAXIMO,

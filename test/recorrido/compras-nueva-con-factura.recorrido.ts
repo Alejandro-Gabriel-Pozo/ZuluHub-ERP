@@ -189,7 +189,7 @@ describe.skipIf(base === null)("recorrido de «Nueva compra» con factura", () =
     expect(await comprobantes()).toBe(1);
   });
 
-  it("una factura A SIN la condición de la empresa frente al IVA se rechaza con el genérico y la compra no se guarda", async () => {
+  it("una factura A de una empresa SIN datos fiscales cargados se rechaza diciéndolo y la compra no se guarda", async () => {
     const compras = await recepciones();
     const facturas = await comprobantes();
     await cargar();
@@ -197,7 +197,11 @@ describe.skipIf(base === null)("recorrido de «Nueva compra» con factura", () =
     await cargarLaFactura("1190", "2420", "FACTURA_A");
     await pagina.getByText("Total calculado").waitFor();
     await pagina.getByRole("button", { name: "Comprar y recibir" }).click();
-    await pagina.getByText("Esta acción no está permitida").waitFor();
+    await pagina
+      .getByText(
+        "La empresa todavía no tiene datos fiscales cargados. Pedile a un administrador que los cargue.",
+      )
+      .waitFor();
     expect(await recepciones()).toBe(compras);
     expect(await comprobantes()).toBe(facturas);
   });

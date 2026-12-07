@@ -37,6 +37,17 @@ const esCondicionDeLaEmpresa = (texto: string): texto is CondicionDeIvaDeLaEmpre
 
 export function crearIvaDeLaEmpresa(): IvaDeLaEmpresa<TxDeCompras> {
   return {
+    async vigenciaDeLosDatos(tx, contexto) {
+      const { emisores, datosFiscales } = comoTxConFiscal(tx);
+      const principal = await emisores.delPrincipal(contexto.empresaId);
+      if (principal === null) return { tipo: "SIN_EMISOR" };
+      const confirmadas = await datosFiscales.confirmadas(contexto.empresaId, principal.id);
+      const primera = confirmadas.reduce<Date | null>(
+        (menor, v) => (menor === null || v.vigenteDesde < menor ? v.vigenteDesde : menor),
+        null,
+      );
+      return primera === null ? { tipo: "SIN_VERSIONES" } : { tipo: "DESDE", desde: primera };
+    },
     async condicionEn(tx, contexto, instante) {
       const { emisores, datosFiscales } = comoTxConFiscal(tx);
       const principal = await emisores.delPrincipal(contexto.empresaId);
