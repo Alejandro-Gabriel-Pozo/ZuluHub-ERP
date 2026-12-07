@@ -43,6 +43,9 @@ export type DiferenciaDeJornadaGuardada = Readonly<{
   registradoPor: PersonaId;
 }>;
 
+/** Una diferencia vista desde la jornada que CORRIGE (el informe de esa jornada cerrada): lo guardado más la caja de la sesión corregida. */
+export type DiferenciaPosterior = DiferenciaDeJornadaGuardada & Readonly<{ cajaNombre: string }>;
+
 /**
  * Persistencia de la «diferencia de jornada cerrada» (0152, DEC-CAJ-115): registro NUEVO, solo inserción (disparadores de la base, también para el dueño). No toca ninguna fila de
  * caja: ni movimientos, ni arqueos, ni la foto congelada de la jornada corregida. La clave única arbitra dos pedidos iguales a la vez.
@@ -61,6 +64,15 @@ export interface RepositorioDeDiferenciasDeJornada {
     sucursal: SucursalId,
     fecha: FechaCivil,
   ): Promise<DiferenciaDeJornadaGuardada[]>;
+  /**
+   * Las diferencias que CORRIGEN esa jornada (`jornada_corregida = fecha`), no las que entran en su cierre: una que entró en la jornada de mañana se ve ya en el informe de la original
+   * (DEC-CAJ-116). Por `(registrado_en, id)`. Solo lectura, con la empresa y la sucursal en el filtro; no suma a nada.
+   */
+  diferenciasDeUnaJornada(
+    empresa: EmpresaId,
+    sucursal: SucursalId,
+    fecha: FechaCivil,
+  ): Promise<DiferenciaPosterior[]>;
 }
 
 export function crearRepositorioDeDiferenciasDeJornada(
@@ -131,6 +143,51 @@ export function crearRepositorioDeDiferenciasDeJornada(
         id: f.id,
         jornadaCorregida: f.jornada_corregida as FechaCivil,
         sesionCorregidaId: f.sesion_corregida_id,
+        medioDePagoId: f.medio_de_pago_id,
+        cuentaDeCobroId: f.cuenta_de_cobro_id,
+        importe: importeDesdeTexto(ARS, f.importe),
+        motivo: f.motivo,
+        fechaDeRegistro: f.fecha_de_registro as FechaCivil,
+        registradoEn: f.registrado_en,
+        registradoPor: personaId(f.registrado_por),
+      }));
+    },
+
+    async diferenciasDeUnaJornada(empresa, sucursal, fecha) {
+      const filas = await db
+        .selectFrom("diferencia_de_jornada_cerrada as d")
+        .innerJoin("sesion_caja as s", (unir) =>
+          unir
+            .onRef("s.id", "=", "d.sesion_corregida_id")
+            .onRef("s.empresa_id", "=", "d.empresa_id"),
+        )
+        .innerJoin("caja as c", (unir) =>
+          unir.onRef("c.id", "=", "s.caja_id").onRef("c.empresa_id", "=", "s.empresa_id"),
+        )
+        .select([
+          "d.id as id",
+          sql<string>`d.jornada_corregida::text`.as("jornada_corregida"),
+          "d.sesion_corregida_id as sesion_corregida_id",
+          "c.nombre as caja_nombre",
+          "d.medio_de_pago_id as medio_de_pago_id",
+          "d.cuenta_de_cobro_id as cuenta_de_cobro_id",
+          sql<string>`d.importe::text`.as("importe"),
+          "d.motivo as motivo",
+          sql<string>`d.fecha_de_registro::text`.as("fecha_de_registro"),
+          "d.registrado_en as registrado_en",
+          "d.registrado_por as registrado_por",
+        ])
+        .where("d.empresa_id", "=", empresa)
+        .where("d.sucursal_id", "=", sucursal)
+        .where(sql<boolean>`d.jornada_corregida = ${fecha}::date`)
+        .orderBy("d.registrado_en")
+        .orderBy("d.id")
+        .execute();
+      return filas.map((f) => ({
+        id: f.id,
+        jornadaCorregida: f.jornada_corregida as FechaCivil,
+        sesionCorregidaId: f.sesion_corregida_id,
+        cajaNombre: f.caja_nombre,
         medioDePagoId: f.medio_de_pago_id,
         cuentaDeCobroId: f.cuenta_de_cobro_id,
         importe: importeDesdeTexto(ARS, f.importe),

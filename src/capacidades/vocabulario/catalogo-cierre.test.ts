@@ -34,6 +34,7 @@ describe("catalogo-cierre: los textos aprobados, exactamente", () => {
       "cierre.control.diferencias_de_jornadas_cerradas": "Diferencias de jornadas cerradas",
       "cierre.diferencia_de_jornada.titulo": "Diferencia de jornada cerrada",
       "cierre.diferencia_de_jornada.posterior": "Corrección posterior",
+      "cierre.registrado_por": "Registrado por {persona} · {cuando}",
       "cierre.reconocer": "Reconocer",
       "cierre.reconocido_por": "Reconocido por {persona} · {cuando}",
       "cierre.cerrada_por": "{persona} · {cuando}",
@@ -60,6 +61,7 @@ describe("catalogo-cierre: los textos aprobados, exactamente", () => {
       "cierre.reconocido_por": ["persona", "cuando"],
       "cierre.cerrada_por": ["persona", "cuando"],
       "cierre.corregido_por": ["persona", "cuando"],
+      "cierre.registrado_por": ["persona", "cuando"],
       "cierre.ticket_numero": ["numero"],
       "cierre.diferencia_por_anulacion_de_la_mesa": ["mesa"],
     });
@@ -67,6 +69,7 @@ describe("catalogo-cierre: los textos aprobados, exactamente", () => {
       "cierre.reconocido_por",
       "cierre.cerrada_por",
       "cierre.corregido_por",
+      "cierre.registrado_por",
     ] as const) {
       expect(TEXTOS_DE_CIERRE[clave].largoMaximo).toBe(120);
     }
