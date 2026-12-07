@@ -103,3 +103,9 @@ export {
   type MovimientoDeDineroNuevo,
   type RepositorioDeMovimientosDeDinero,
 } from "../persistencia/repositorio-de-movimientos-de-dinero";
+export {
+  crearRepositorioDeDiferenciasDeJornada,
+  type DiferenciaDeJornadaGuardada,
+  type DiferenciaDeJornadaNueva,
+  type RepositorioDeDiferenciasDeJornada,
+} from "../persistencia/repositorio-de-diferencias-de-jornada";

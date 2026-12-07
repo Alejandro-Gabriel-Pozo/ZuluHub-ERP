@@ -321,7 +321,6 @@ describe.skipIf(base === null)(
           cuentaDeCobroId: null,
           importe: pesos(importe),
           motivo: "Ajuste de prueba",
-          corrigeJornada: null,
         });
         if (!r.ok) throw new Error(`no se pudo ajustar: ${JSON.stringify(r.error)}`);
         return r.valor.movimientoId;

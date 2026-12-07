@@ -5,6 +5,6 @@
   "tipo": "DINERO",
   "estado": "CONFIRMADA",
   "decision": "Un ajuste de caja negativo en efectivo sigue el mismo piso de cero que una salida: toma la sesión bloqueada antes de leer el efectivo y se rechaza si lo deja por debajo de cero.",
-  "que_cambia": "Antes un ajuste negativo podía dejar la caja en negativo. Positivos, otros medios y los ajustes con corrigeJornada (hasta PR-CAJ-8) no se miden. Revertir: sacar el piso de registrar-ajuste. Sin migración.",
+  "que_cambia": "Antes un ajuste negativo podía dejar la caja en negativo. Positivos y otros medios no se miden. Desde PR-CAJ-8 el ajuste ya no admite corrigeJornada, así que ninguno se salta el piso. Revertir: sacar el piso de registrar-ajuste. Sin migración.",
   "donde": "src/modulos/caja/casos-de-uso/registrar-ajuste.ts; brief PR-CAJ-7 (Diseño, 07/12/2026); confirmada por el dueño el 05/12/2026 (noche), vía el orquestador"
 }

@@ -17,6 +17,7 @@ import type { RepositorioDeCobros } from "../persistencia/repositorio-de-cobros"
 import type { RepositorioDeCorrecciones } from "../persistencia/repositorio-de-correcciones";
 import type { RepositorioDeDeclaraciones } from "../persistencia/repositorio-de-declaraciones";
 import type { RepositorioDeCuentasDeCobro } from "../persistencia/repositorio-de-cuentas";
+import type { RepositorioDeDiferenciasDeJornada } from "../persistencia/repositorio-de-diferencias-de-jornada";
 import type { RepositorioDeMediosDePago } from "../persistencia/repositorio-de-medios";
 import type { RepositorioDeMovimientos } from "../persistencia/repositorio-de-movimientos";
 import type { RepositorioDeMovimientosDeDinero } from "../persistencia/repositorio-de-movimientos-de-dinero";
@@ -39,6 +40,8 @@ export type TxDeCaja = LecturaDeEstados &
     movimientos: RepositorioDeMovimientos;
     /** El acto «movimiento de dinero» (solo inserción): la salida de dinero lo escribe junto con su egreso. */
     movimientosDeDinero: RepositorioDeMovimientosDeDinero;
+    /** La «diferencia de jornada cerrada» (solo inserción): corrige una jornada ya cerrada sin tocar ninguna sesión. */
+    diferenciasDeJornada: RepositorioDeDiferenciasDeJornada;
     /** El nivel vigente de cada control (permitir, avisar), leído en esta transacción: `caja.salida_sin_identificar`. */
     niveles: NivelesDeControl;
     /** ¿Esa persona es miembro ACTIVO de la empresa? Para que una salida de dinero a un empleado no apunte a una persona ajena. Solo lectura. */

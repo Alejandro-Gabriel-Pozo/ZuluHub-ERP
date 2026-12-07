@@ -1,5 +1,6 @@
 import type { Auditoria } from "../../../puertos/auditoria";
 import type { TxDeLecturaDeCaja } from "../cobrar/contrato";
+import type { RepositorioDeDiferenciasDeJornada } from "../persistencia/repositorio-de-diferencias-de-jornada";
 import type { RepositorioDeDevolucionesDeLaJornada } from "../persistencia/repositorio-de-devoluciones-de-la-jornada";
 import type { RepositorioDeCorrecciones } from "../persistencia/repositorio-de-correcciones";
 import type { RepositorioDeDeclaraciones } from "../persistencia/repositorio-de-declaraciones";
@@ -23,6 +24,8 @@ export type TxDeLecturaDeLaJornada = TxDeLecturaDeCaja &
     >;
     /** Lo cobrado y lo devuelto (la devolución con medio): el control contra el ticket es neto de lo devuelto, y la conciliación lo muestra al lado. Solo lectura. */
     devolucionesDeLaJornada: RepositorioDeDevolucionesDeLaJornada;
+    /** Las diferencias de jornada cerrada que entran en la jornada (solo lectura). */
+    diferenciasDeJornada: Pick<RepositorioDeDiferenciasDeJornada, "queEntranEn">;
     laJornada: Pick<
       RepositorioDeLaJornada,
       "registradoPorPar" | "arqueosDeLaJornada" | "ajustesQueCorrigen" | "cobradoPorOrigen"

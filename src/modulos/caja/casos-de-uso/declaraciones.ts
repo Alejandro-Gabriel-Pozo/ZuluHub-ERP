@@ -242,6 +242,16 @@ export const DECLARACIONES = {
       },
     },
   },
+  registrarDiferenciaDeJornadaCerrada: {
+    accion: "movimientos_caja.ajustar",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: "test/integracion/caja-diferencia-de-jornada-cerrada.test.ts",
+        it: "repetir el pedido (misma clave y mismo contenido) devuelve yaExistia: una sola fila, una sola constancia",
+      },
+    },
+  },
   anularMovimientoDeCaja: {
     accion: "movimientos_caja.anular",
     repeticion: {
