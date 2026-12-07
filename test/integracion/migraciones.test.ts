@@ -714,11 +714,11 @@ describe.skipIf(base === null)("migraciones", () => {
       await otraSesion.connect();
       await otraSesion.query("BEGIN");
       await otraSesion.query("LOCK TABLE bloqueada IN ACCESS EXCLUSIVE MODE");
-      const inicio = Date.now();
+      const inicio = performance.now();
       await expect(
         aplicarMigraciones(aparte.base.dueno, carpeta, { esperaDeBloqueoEnMs: 300 }),
       ).rejects.toMatchObject({ code: "55P03" });
-      expect(Date.now() - inicio).toBeLessThan(5000);
+      expect(performance.now() - inicio).toBeLessThan(5000);
       await otraSesion.query("ROLLBACK");
       // Sin el bloqueo ajeno, la misma migración se aplica (no quedó registrada a medias).
       expect((await aplicarMigraciones(aparte.base.dueno, carpeta)).aplicadas).toEqual([
@@ -736,11 +736,11 @@ describe.skipIf(base === null)("migraciones", () => {
     const aparte = await crearBaseAparte(base, { migrar: false });
     const carpeta = await carpetaTemporal({ "0001_lenta.sql": "select pg_sleep(10);" });
     try {
-      const inicio = Date.now();
+      const inicio = performance.now();
       await expect(
         aplicarMigraciones(aparte.base.dueno, carpeta, { duracionMaximaEnMs: 200 }),
       ).rejects.toMatchObject({ code: "57014" });
-      expect(Date.now() - inicio).toBeLessThan(5000);
+      expect(performance.now() - inicio).toBeLessThan(5000);
     } finally {
       await rm(carpeta, { recursive: true, force: true });
       await aparte.destruir();
