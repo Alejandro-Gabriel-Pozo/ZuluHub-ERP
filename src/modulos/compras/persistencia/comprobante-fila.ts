@@ -15,6 +15,8 @@ export type ComprobanteGuardado = Readonly<{
   comprobanteAsociadoId: string | null;
   /** La factura anulada que esta factura reemplaza (NOTAS-2); `null` en las demás. */
   reemplazaAId: string | null;
+  /** La sucursal desde la que se cargó (0147, DEC-COM-167); `null` en lo cargado antes o si quien cargó no tenía alcance de una sola sucursal: solo quien tiene TODAS lo anula (DEC-COM-165). */
+  sucursalDeCargaId: string | null;
   tipo: TipoDeComprobanteDeProveedor | null;
   puntoDeVenta: number | null;
   numero: number | null;
@@ -50,6 +52,7 @@ export const COLUMNAS = [
   "clase",
   "comprobante_asociado_id",
   "reemplaza_a_id",
+  "sucursal_de_carga_id",
   "tipo",
   "punto_de_venta",
   "numero",
@@ -85,6 +88,7 @@ export type Fila = {
   clase: string;
   comprobante_asociado_id: string | null;
   reemplaza_a_id: string | null;
+  sucursal_de_carga_id: string | null;
   tipo: string | null;
   punto_de_venta: number | null;
   numero: number | null;
@@ -130,6 +134,7 @@ export function aComprobante(f: Fila): ComprobanteGuardado {
     clase: f.clase,
     comprobanteAsociadoId: f.comprobante_asociado_id,
     reemplazaAId: f.reemplaza_a_id,
+    sucursalDeCargaId: f.sucursal_de_carga_id,
     tipo: f.tipo,
     puntoDeVenta: f.punto_de_venta,
     numero: f.numero,

@@ -159,6 +159,12 @@ export function confirmacionDeCero(
 /** La confirmación que el servidor exige para vender a $ 0 (la lista cerrada vive en el dominio de ventas, `CONFIRMACIONES_DE_VENTA`; el servidor rechaza cualquier otra). */
 export const CONFIRMACION_VENTA_A_CERO = "VENTA_A_CERO";
 
+/** La confirmación de «va a quedar en negativo» (DEC-STK-011): el servidor la pide con el aviso `STOCK_CONTROL_AVISA` y solo la hace valer con el control en `AVISAR`. Es de `CONFIRMACIONES_DE_VENTA`. */
+export const CONFIRMACION_EXISTENCIA_NEGATIVA = "EXISTENCIA_NEGATIVA";
+
+/** El código con que el servidor avisa «va a quedar en negativo» (nivel `AVISAR`): la pantalla lo muestra con «Confirmar» y «Cancelar». */
+export const CODIGO_DE_EXISTENCIA_NEGATIVA = "STOCK_CONTROL_AVISA";
+
 /** Las líneas del pedido de venta (ids por clave de línea). `null` si a alguna le falta su id: nunca un pedido a medias. */
 export function lineasDelPedido(
   idsDeLineas: ReadonlyMap<string, string>,

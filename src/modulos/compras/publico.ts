@@ -49,6 +49,26 @@ export {
   idDelAjusteDeSaldo,
   type DireccionDelAjuste,
 } from "./dominio/ajuste-de-saldo";
+export {
+  CLASE_DEL_REINTEGRO,
+  DETALLE_DE_LA_ANULACION_DEL_REINTEGRO,
+  ORDEN_DEL_REINTEGRO,
+  ORIGEN_DEL_REINTEGRO,
+  TIPOS_DE_CREDITO,
+  claveDeLaImputacionDelReintegro,
+  claveDelAsientoDelReintegro,
+  claveDelEspejoDelReintegro,
+  esCreditoReintegrable,
+  origenDelLibroDelCredito,
+  tipoDeCreditoDelOrigen,
+  type TipoDeCredito,
+} from "./dominio/reintegro-de-proveedor";
+export type {
+  CodigoDelLibroDeReintegros,
+  CreditoAReintegrar,
+  DependenciasDeReintegros,
+  LibroDeReintegros,
+} from "./casos-de-uso/libro-de-reintegros";
 export { TIPOS_DE_RETENCION, type TipoDeRetencion } from "./dominio/retencion";
 export {
   claveDeLaAplicacion,
@@ -65,11 +85,11 @@ export type {
   DependenciasDeCompras,
   DependenciasDeConsultasDeCompras,
   EgresoDeCaja,
-  IvaDeLaEmpresa,
   SalidasParaCompras,
   TxDeCompras,
   TxDeConsultasDeCompras,
 } from "./casos-de-uso/contrato";
+export type { IvaDeLaEmpresa } from "./casos-de-uso/iva-de-la-empresa";
 export {
   ALICUOTAS_DE_COMPRA,
   PUNTO_DE_VENTA_MAXIMO,
@@ -206,3 +226,4 @@ export type {
 } from "./casos-de-uso/exportar-compras";
 export { FORMA_DEL_CURSOR_DE_ORDENES } from "./casos-de-uso/lectura-ordenes";
 export type { CoberturaDeOrden, EstadoDeOrden } from "./dominio/orden-de-compra";
+export type { CodigoDeIngresoDeCaja, IngresoDeCaja } from "./casos-de-uso/ingreso-de-caja";

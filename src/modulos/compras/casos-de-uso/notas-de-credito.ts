@@ -1,13 +1,14 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { crearDirectorioDePartes } from "../../clientes/publico";
-import { calcularComprobante, discriminaIva } from "../dominio/comprobante";
 import { razonSocialDeLaParte } from "../dominio/factura";
 import { decidirPorHuella } from "../dominio/huella";
 import { esUuid } from "../dominio/identificadores";
 import { huellaDeLaNota, leerNota, type ClaseDeNota } from "../dominio/nota-de-credito";
 import { elPagoCubreSinLaNota } from "../dominio/pago";
 import { validarElPeriodoDelComprobante } from "../dominio/periodo";
+import { prepararLaNota } from "./preparar-nota";
+import { auditoriaDeLosControles, columnasDeLosControles } from "./tope-de-la-diferencia";
 import { motivoDeAnulacionDesdeTexto } from "../dominio/registrar-compra";
 import {
   anularLaNotaDeCredito,
@@ -17,6 +18,7 @@ import {
 import { autorizar, exigirAlcanceDelComprobante, traducir } from "./comun";
 import type { DependenciasDeCompras, TxDeCompras } from "./contrato";
 import type { ErrorDeCompras } from "./errores";
+import { dejarRastroDeLosVinculosDeshechos } from "./rastro-de-vinculos-deshechos";
 
 type R<S> = Resultado<S, ErrorDeCompras>;
 
@@ -160,22 +162,9 @@ export function armarRegistrarNota(dependencias: DependenciasDeCompras, variante
           ) {
             return err("PUNTO_DE_VENTA_NO_DECLARADO");
           }
-          const condicion = discriminaIva(nota.tipo)
-            ? await dependencias.ivaDeLaEmpresa.condicion(tx, contexto)
-            : null;
-          const calculado = calcularComprobante({
-            tipo: nota.tipo,
-            // Un importe por alícuota es una línea de cantidad uno: el IVA lo calcula la misma cuenta exacta de la factura.
-            lineas: nota.importes.map((i) => ({
-              cantidadFacturada: "1",
-              precioNeto: i.neto,
-              alicuota: i.alicuota,
-            })),
-            totalSegunFactura: nota.totalSegunNota,
-            condicionDeLaEmpresa: condicion,
-          });
-          if (!calculado.ok) return calculado;
-          const c = calculado.valor;
+          const preparada = await prepararLaNota(tx, contexto, dependencias, nota);
+          if (!preparada.ok) return preparada;
+          const { calculado: c, credito, tope } = preparada.valor;
 
           const comprobanteId = await tx.comprobantesDeProveedor.insertar(empresaId, {
             proveedorId: proveedor.valor.id,
@@ -191,8 +180,8 @@ export function armarRegistrarNota(dependencias: DependenciasDeCompras, variante
             exento: c.exento,
             iva: c.iva,
             tributosTotal: c.tributosTotal,
-            // El tratamiento fiscal de la nota (crédito fiscal del IVA) no está verificado con el contador: se guarda cero, no se supone (D-32).
-            creditoFiscalComputable: "0.00",
+            // Decisión del dueño del 05/12/2026 (cambia D-32), NV contador: la nota computa crédito como la factura A; se guarda positivo y el Libro IVA le pone el signo.
+            creditoFiscalComputable: c.creditoFiscalComputable,
             totalCalculado: c.totalCalculado,
             totalSegunFactura: c.totalSegunFactura,
             proveedorCuit:
@@ -206,6 +195,7 @@ export function armarRegistrarNota(dependencias: DependenciasDeCompras, variante
             nivel: factura?.nivel ?? (await tx.configuracionDeCompras.leer(empresaId)).nivel,
             // Sin período informado va nulo (= el mes de la fecha de la nota).
             periodo: nota.periodo ?? null,
+            ...columnasDeLosControles({ credito, tope }),
             esAtajo: false,
             clave: entrada.clave,
             huella,
@@ -247,6 +237,8 @@ export function armarRegistrarNota(dependencias: DependenciasDeCompras, variante
               puntoDeVenta: nota.puntoDeVenta,
               numero: nota.numero,
               totalSegunNota: c.totalSegunFactura,
+              creditoFiscalComputable: c.creditoFiscalComputable,
+              ...auditoriaDeLosControles({ credito, tope }),
               importes: c.importesPorAlicuota.length,
             },
           });
@@ -373,6 +365,10 @@ export function armarAnularNotaDeCredito(dependencias: DependenciasDeCompras) {
             motivo: motivo.valor,
           });
           if (!hecho) throw new Error("la nota ya no estaba registrada bajo bloqueo");
+          await dejarRastroDeLosVinculosDeshechos(tx, empresaId, persona, {
+            tipo: "COMPROBANTE",
+            comprobanteId: nota.id,
+          });
           const enElLibro = await anularLaNotaDeCredito(tx, contexto, dependencias, nota.id);
           if (!enElLibro.ok) return enElLibro;
           await tx.auditoria.registrar({

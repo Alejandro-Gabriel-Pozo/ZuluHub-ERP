@@ -33,7 +33,7 @@ describe.skipIf(base === null)("compras: pago en efectivo desde la caja", () => 
       ? String(r.error.error)
       : codigoDe(r);
 
-  /** Una compra N2 con su factura (total 2420,00) y una caja de su sucursal con la sesión abierta y 1000,00 de fondo. */
+  /** Una compra N2 con su factura (total 2420,00) y una caja de su sucursal con la sesión abierta y 10000,00 de fondo. */
   const armar = async () => {
     const e: EscenarioDeCompras = await c.escenario();
     valorDe(
@@ -70,7 +70,7 @@ describe.skipIf(base === null)("compras: pago en efectivo desde la caja", () => 
         },
       }),
     );
-    const caja = await c.cajaAbierta(e);
+    const caja = await c.cajaAbierta(e, "10000.00");
     return { e, caja, comprobanteId: r.comprobanteId as string, recepcionId: r.recepcionId };
   };
   const salida = (cajaId: string) => ({ cajaId, motivo: "Pago de la factura en efectivo" });
@@ -104,7 +104,7 @@ describe.skipIf(base === null)("compras: pago en efectivo desde la caja", () => 
     const m = await armar();
     const r = valorDe(await c.casos.declararPago(m.e.gerente, pedido(m, m.caja.cajaId)));
     expect(r.yaExistia).toBe(false);
-    expect(await esperado(m.caja.sesionId)).toBe("-1420.00");
+    expect(await esperado(m.caja.sesionId)).toBe("7580.00");
     const [egreso] = await c.filas<Record<string, unknown>>(
       `select clase, importe::text as importe, motivo, registrado_por, clave_idempotencia, anula_a
          from movimiento_caja where sesion_id = $1 and clase = 'EGRESO_MANUAL'`,
@@ -133,7 +133,7 @@ describe.skipIf(base === null)("compras: pago en efectivo desde la caja", () => 
       yaExistia: true,
     });
     expect(await movimientos(m.caja.sesionId)).toBe(2);
-    expect(await esperado(m.caja.sesionId)).toBe("-1420.00");
+    expect(await esperado(m.caja.sesionId)).toBe("7580.00");
     expect(
       await c.casos.declararPago(m.e.gerente, {
         ...p,
@@ -161,6 +161,55 @@ describe.skipIf(base === null)("compras: pago en efectivo desde la caja", () => 
       }
       expect(await pagos(m.comprobanteId)).toBe(1);
       expect(await movimientos(m.caja.sesionId)).toBe(2);
+    }
+  });
+
+  it("PISO DE CERO (DEC-CAJ-100): pagar 2420 en efectivo con 1000 en la caja se BLOQUEA y el comprobante, su saldo, la caja y la auditoría quedan intactos; con 2420 justos pasa y deja la caja en cero", async () => {
+    const m = await armar();
+    const justa = await c.cajaAbierta(m.e, "1000.00");
+    const antes = await c.contar("select count(*) as n from movimiento_caja");
+    const auditoriaAntes = (await c.auditoria(m.e.empresa, "PAGO_DECLARADO")).length;
+    expect(await c.casos.declararPago(m.e.gerente, pedido(m, justa.cajaId))).toEqual({
+      ok: false,
+      error: "CAJA_SIN_EFECTIVO_SUFICIENTE",
+    });
+    expect(await pagos(m.comprobanteId)).toBe(0);
+    expect(await c.contar("select count(*) as n from movimiento_caja")).toBe(antes);
+    expect(await esperado(justa.sesionId)).toBe("1000.00");
+    expect((await c.auditoria(m.e.empresa, "PAGO_DECLARADO")).length).toBe(auditoriaAntes);
+    // Con la caja que alcanza justo (2420 de fondo) el mismo comprobante se paga y queda en cero.
+    const alcanza = await c.cajaAbierta(m.e, "2420.00");
+    valorDe(await c.casos.declararPago(m.e.gerente, pedido(m, alcanza.cajaId)));
+    expect(await esperado(alcanza.sesionId)).toBe("0.00");
+    expect(await pagos(m.comprobanteId)).toBe(1);
+  });
+
+  it("CONCURRENCIA: un pago a proveedor en efectivo y una salida de dinero a la vez que juntos superan el efectivo: pasa uno solo y la caja no queda en negativo", async () => {
+    for (let ronda = 0; ronda < 5; ronda++) {
+      const m = await armar();
+      const sola = await c.cajaAbierta(m.e, "3000.00");
+      const efectivo = (
+        await c.filas<{ id: string }>(
+          "select id from medio_de_pago where empresa_id = $1 and tipo = 'EFECTIVO'",
+          [m.e.empresa],
+        )
+      )[0]?.id as string;
+      const [pago, sal] = await Promise.all([
+        c.casos.declararPago(m.e.gerente, pedido(m, sola.cajaId)),
+        c.cajaCasos.registrarSalidaDeDinero(m.e.gerente, {
+          claveDeIdempotencia: nuevoId(),
+          cajaId: sola.cajaId,
+          medioDePagoId: efectivo,
+          cuentaDeCobroId: null,
+          categoria: "PROPINA_ENTREGADA",
+          importe: { moneda: "ARS", monto: "2420.00" },
+          motivo: "Propina",
+          tercero: { nombre: "Pérez" },
+        }),
+      ]);
+      expect([pago.ok, sal.ok].filter(Boolean), `ronda ${ronda}`).toHaveLength(1);
+      expect(await esperado(sola.sesionId)).toBe("580.00");
+      expect(await pagos(m.comprobanteId)).toBe(pago.ok ? 1 : 0);
     }
   });
 
@@ -256,7 +305,7 @@ describe.skipIf(base === null)("compras: pago en efectivo desde la caja", () => 
         motivo: "Error de carga",
       }),
     );
-    expect(await esperado(m.caja.sesionId)).toBe("1000.00");
+    expect(await esperado(m.caja.sesionId)).toBe("10000.00");
     const [espejo] = await c.filas<Record<string, unknown>>(
       `select clase, importe::text as importe, motivo, registrado_por, (anula_a is not null) as anula
          from movimiento_caja where sesion_id = $1 and clase = 'ANULACION'`,
@@ -277,7 +326,7 @@ describe.skipIf(base === null)("compras: pago en efectivo desde la caja", () => 
     // Se puede volver a pagar por la caja: el egreso nuevo es de otro pago.
     const otro = valorDe(await c.casos.declararPago(m.e.gerente, pedido(m, m.caja.cajaId)));
     expect(otro.pagoId).not.toBe(pago.pagoId);
-    expect(await esperado(m.caja.sesionId)).toBe("-1420.00");
+    expect(await esperado(m.caja.sesionId)).toBe("7580.00");
   });
 
   it("anular dos veces a la vez un pago pagado con la caja devuelve la plata una sola vez", async () => {
@@ -297,7 +346,7 @@ describe.skipIf(base === null)("compras: pago en efectivo desde la caja", () => 
       } finally {
         c.soltarBarrera();
       }
-      expect(await esperado(m.caja.sesionId)).toBe("1000.00");
+      expect(await esperado(m.caja.sesionId)).toBe("10000.00");
       expect(await movimientos(m.caja.sesionId)).toBe(3);
     }
   });
@@ -336,7 +385,7 @@ describe.skipIf(base === null)("compras: pago en efectivo desde la caja", () => 
       [m.recepcionId],
     );
     expect(recepcion?.estado).toBe("CONFIRMADA");
-    expect(await esperado(m.caja.sesionId)).toBe("-1420.00");
+    expect(await esperado(m.caja.sesionId)).toBe("7580.00");
     expect(await movimientos(m.caja.sesionId)).toBe(2);
   });
 
@@ -347,7 +396,7 @@ describe.skipIf(base === null)("compras: pago en efectivo desde la caja", () => 
     valorDe(
       await c.casos.anularCompra(m.e.gerente, { recepcionId: m.recepcionId, motivo: "Error" }),
     );
-    expect(await esperado(m.caja.sesionId)).toBe("1000.00");
+    expect(await esperado(m.caja.sesionId)).toBe("10000.00");
   });
 
   it("D5 idempotencia: repetir anularCompra fallida (pago vigente) no escribe nada ni toca la caja", async () => {
@@ -385,7 +434,7 @@ describe.skipIf(base === null)("compras: pago en efectivo desde la caja", () => 
       ]);
       expect(!(r?.estado === "ANULADA" && p?.estado === "VIGENTE")).toBe(true);
       expect(p?.estado).toBe("ANULADO");
-      expect(await esperado(m.caja.sesionId)).toBe("1000.00");
+      expect(await esperado(m.caja.sesionId)).toBe("10000.00");
     }
   });
 
@@ -407,13 +456,13 @@ describe.skipIf(base === null)("compras: pago en efectivo desde la caja", () => 
         expect(r?.estado).toBe("ANULADA");
         expect(vigentes).toBe(0);
         expect(b.ok).toBe(false);
-        expect(await esperado(m.caja.sesionId)).toBe("1000.00");
+        expect(await esperado(m.caja.sesionId)).toBe("10000.00");
       } else {
         expect(["COMPROBANTE_YA_PAGADO", "ConcurrenciaAgotada"]).toContain(codigo(a));
         expect(r?.estado).toBe("CONFIRMADA");
         expect(b.ok).toBe(true);
         expect(vigentes).toBe(1);
-        expect(await esperado(m.caja.sesionId)).toBe("-1420.00");
+        expect(await esperado(m.caja.sesionId)).toBe("7580.00");
       }
     }
   });

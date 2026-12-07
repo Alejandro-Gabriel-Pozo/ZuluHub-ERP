@@ -66,6 +66,8 @@ export type ErrorDeAceptacion =
   | "INVITACION_NO_PENDIENTE"
   | "INVITACION_VENCIDA"
   | "INVITACION_DE_OTRO_EMAIL"
+  // AUD-PERM-1 H8: a la invitación se la invitó a sucursales y ya ninguna sigue activa; no se crea un usuario sin alcance.
+  | "INVITACION_SIN_SUCURSALES_ACTIVAS"
   | "PERSONA_SUSPENDIDA"
   // La persona del email ya está vinculada con OTRO usuario autenticado (web-armazon §4.6): soporte lo
   // resuelve a mano, el flujo no está diseñado.

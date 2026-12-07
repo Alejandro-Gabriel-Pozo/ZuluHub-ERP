@@ -465,6 +465,58 @@ describe("PantallaDeCobro: cobrar", () => {
     expect(page.getByText("No se pudo cobrar. No se cobró nada.").elements()).toHaveLength(0);
   });
 
+  it("vender sin existencias (DEC-STK-011): el servidor avisa «Va a quedar en negativo. ¿Confirmás?»; «Cobrar» no confirma, «Confirmar» reenvía el MISMO pedido confirmando y se cobra", async () => {
+    let intento = 0;
+    const { cobrar } = await hoja({
+      cobrar: () => {
+        intento += 1;
+        return Promise.resolve(
+          intento <= 2
+            ? { ok: false, error: errorDeCodigo("STOCK_CONTROL_AVISA") }
+            : { ok: true, dato: VENTA },
+        );
+      },
+    });
+    await userEvent.fill(campo("Importe"), "1000");
+    await userEvent.click(boton("Cobrar"));
+    await expect.element(page.getByText("Va a quedar en negativo. ¿Confirmás?")).toBeVisible();
+    await expect.element(boton("Confirmar")).toBeVisible();
+    await expect.element(boton("Cancelar")).toBeVisible();
+    expect(page.getByText("No se pudo cobrar. No se cobró nada.").elements()).toHaveLength(0);
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    expect(pedidoDe(cobrar, 0)).not.toHaveProperty("confirmaciones");
+
+    // «Cobrar» solo no confirma: el servidor vuelve a avisar.
+    await userEvent.click(boton("Cobrar"));
+    await expect.element(boton("Confirmar")).toBeVisible();
+    expect(cobrar).toHaveBeenCalledTimes(2);
+    expect(pedidoDe(cobrar, 1)).not.toHaveProperty("confirmaciones");
+
+    await userEvent.click(boton("Confirmar"));
+    await expect.element(page.getByText("Ticket N.º 12")).toBeVisible();
+    expect(cobrar).toHaveBeenCalledTimes(3);
+    const sinConfirmar = pedidoDe(cobrar, 0);
+    const confirmado = pedidoDe(cobrar, 2);
+    expect(confirmado["confirmaciones"]).toEqual(["EXISTENCIA_NEGATIVA"]);
+    expect(confirmado["cuentaId"]).toBe(sinConfirmar["cuentaId"]);
+    expect(confirmado["ejemplarId"]).toBe(sinConfirmar["ejemplarId"]);
+    expect(confirmado["lineas"]).toEqual(sinConfirmar["lineas"]);
+    expect(confirmado["cobros"]).toEqual(sinConfirmar["cobros"]);
+  });
+
+  it("«Cancelar» después del aviso de existencia negativa vuelve al cobro sin mandar nada más y sin cobrar", async () => {
+    const { cobrar, alNuevaVenta } = await hoja({
+      cobrar: () => Promise.resolve({ ok: false, error: errorDeCodigo("STOCK_CONTROL_AVISA") }),
+    });
+    await userEvent.click(boton("Cobrar"));
+    await userEvent.click(boton("Cancelar"));
+    expect(page.getByText("Va a quedar en negativo. ¿Confirmás?").elements()).toHaveLength(0);
+    expect(page.getByRole("button", { name: "Confirmar", exact: true }).elements()).toHaveLength(0);
+    await expect.element(boton("Cobrar")).toBeEnabled();
+    expect(cobrar).toHaveBeenCalledTimes(1);
+    expect(alNuevaVenta).not.toHaveBeenCalled();
+  });
+
   it("sin conexión no se puede enviar: «Cobrar» apagado con su motivo y la franja", async () => {
     const { cobrar } = await hoja();
     simularConexion(false);

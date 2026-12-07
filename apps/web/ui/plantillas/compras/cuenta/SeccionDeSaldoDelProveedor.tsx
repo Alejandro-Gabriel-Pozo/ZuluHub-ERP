@@ -9,6 +9,7 @@ import {
   type FacturaAPagarDeLaCuenta,
   type MovimientoDeLaCuenta,
 } from "./modelo-de-saldos";
+import type { CreditoParaElegir } from "./modelo-de-reintegro";
 import type { ResultadoDeCuenta } from "./resultado-de-cuenta";
 import type { TextosDeSaldos } from "./textos-de-saldos";
 
@@ -21,6 +22,10 @@ type CuentaParaLaSeccion = Readonly<{
   facturas: readonly FacturaAPagarDeLaCuenta[];
   movimientos: readonly MovimientoDeLaCuenta[];
   sucursales: readonly Readonly<{ sucursalId: string | null; saldo: string }>[];
+  /** Los saldos a favor que el servidor ofrece para reintegrar (del más antiguo al más nuevo). */
+  creditosReintegrables: readonly CreditoParaElegir[];
+  /** El día de hoy en Argentina (`AAAA-MM-DD`). */
+  alDia: string;
 }>;
 
 export type PropsDeLasSeccionesDeSaldo = Readonly<{
@@ -94,16 +99,20 @@ export function SeccionDeSaldoDelProveedor({
 
 /**
  * La parte de abajo de la cuenta del proveedor: el estado de cuenta (por movimiento, la fecha del comprobante, quién lo cargó y cuándo se registró en hora de Argentina, el importe y el saldo corrido) y el desglose por sucursal, que suma
- * exactamente el saldo. Cada ajuste vigente ofrece «Anular» si la persona puede ajustar: el original queda visible, tachado y con «Anulado» (solo él), y el registro nuevo dice «Anulación», qué anula y el motivo, sin esa marca.
+ * exactamente el saldo. Cada ajuste vigente ofrece «Anular» si la persona puede ajustar, y cada reintegro vigente si puede anular pagos (CP-4a): el original queda visible, tachado y con «Anulado» (solo él), y el registro nuevo dice
+ * «Anulación», qué anula y el motivo, sin esa marca.
  */
 export function SeccionDeEstadoDeCuenta({
   cuenta,
   textos,
   nombresDeSucursales,
   anularAjuste,
+  anularReintegro,
 }: PropsDeLasSeccionesDeSaldo &
   Readonly<{
     nombresDeSucursales: ReadonlyMap<string, string>;
+    /** Con permiso de anular pagos: la acción de anular un reintegro ya ligada a la clave del intento y a la ruta. `null`: sin permiso, no hay botón. */
+    anularReintegro: ((reintegroId: string) => Accion) | null;
     /** Con permiso de ajustar: la acción de anular un ajuste ya ligada a la clave del intento y a la ruta. `null`: sin permiso, no hay botón. */
     anularAjuste: ((ajusteId: string) => Accion) | null;
   }>) {
@@ -133,6 +142,13 @@ export function SeccionDeEstadoDeCuenta({
               {anularAjuste !== null && m.anulable ? (
                 <HojaDeAnularEnLaCuenta
                   accion={anularAjuste(m.asientoId)}
+                  conAviso={false}
+                  textos={textos}
+                />
+              ) : null}
+              {anularReintegro !== null && m.reintegroId !== null ? (
+                <HojaDeAnularEnLaCuenta
+                  accion={anularReintegro(m.reintegroId)}
                   conAviso={false}
                   textos={textos}
                 />

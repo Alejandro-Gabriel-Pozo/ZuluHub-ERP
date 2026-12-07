@@ -4,6 +4,7 @@ import {
   type Respuesta,
 } from "../capacidades/experiencia/respuesta";
 import type { CodigoDeCaja } from "../capacidades/experiencia/respuesta-de-caja";
+import type { CodigoDeStock } from "../capacidades/experiencia/respuesta-de-stock";
 import { codigoDeJornada } from "../capacidades/experiencia/respuesta-de-cierre";
 import type { CodigoDeVentas } from "../capacidades/experiencia/respuesta-de-ventas";
 import { err, type Resultado } from "../primitivas/resultado/resultado";
@@ -46,12 +47,27 @@ const CON_FACTURA_VIGENTE = {
   codigo: "VENTAS_TICKET_CON_FACTURA_VIGENTE" satisfies CodigoDeVentas,
 } as const;
 
+/**
+ * DEC-STK-011: vender sin existencias con el control en `AVISAR` no es un fallo, es un pedido de confirmación: sale como el aviso ya aprobado
+ * `STOCK_CONTROL_AVISA` («Va a quedar en negativo. ¿Confirmás?», el mismo de los movimientos de stock y las órdenes de producción). El detalle de los artículos no sale.
+ */
+const PIDE_CONFIRMAR_EL_NEGATIVO = {
+  codigo: "STOCK_CONTROL_AVISA" satisfies CodigoDeStock,
+} as const;
+
 /** El error tal como lo entiende `aRespuesta`: lo ya público o inesperado pasa igual; el resto del negocio, el genérico. */
 export function traducirErrorDeCobrar(error: unknown): unknown {
   if (clasificarError(error).tipo === "PUBLICO") return error;
   // Con el día en cierre o cerrado: los dos avisos aprobados (CD-4), no el genérico.
   const delDia = codigoDeJornada(error);
   if (delDia !== null) return { codigo: delDia };
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    (error as { error?: unknown }).error === "EXISTENCIA_NEGATIVA_SIN_CONFIRMAR"
+  ) {
+    return PIDE_CONFIRMAR_EL_NEGATIVO;
+  }
   // Lista blanca de UN error de negocio con texto propio: el comprobante no sale a la pantalla.
   if (
     typeof error === "object" &&

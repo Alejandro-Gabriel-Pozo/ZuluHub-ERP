@@ -1,7 +1,7 @@
 {
   "grupo": "compras (dominio, parte 2)",
-  "archivos": "src/modulos/compras/dominio/**/*.ts,!src/modulos/compras/dominio/comprobante.ts,!src/modulos/compras/dominio/pago.ts,!src/modulos/compras/dominio/correccion.ts,!src/modulos/compras/dominio/factura.ts,!src/modulos/compras/dominio/registrar-compra.ts,!src/modulos/compras/dominio/devolucion.ts,!src/modulos/compras/dominio/orden-de-compra.ts",
-  "minutos": 14.9,
+  "archivos": "src/modulos/compras/dominio/ajuste-de-saldo.ts,src/modulos/compras/dominio/alcance-del-gasto.ts,src/modulos/compras/dominio/cargo-de-factura.ts,src/modulos/compras/dominio/exportacion/celdas.ts,src/modulos/compras/dominio/exportacion/limites.ts,src/modulos/compras/dominio/importe-vigente.ts,src/modulos/compras/dominio/iva-en-el-costo.ts,src/modulos/compras/dominio/orden-de-compra.ts,src/modulos/compras/dominio/periodo.ts,src/modulos/compras/dominio/recepcion-separada.ts,src/modulos/compras/dominio/reintegro-de-proveedor.ts,src/modulos/compras/dominio/reparto-del-gasto.ts",
+  "minutos": 12.7,
   "pruebas": "src/modulos/compras",
   "nivel": "CRITICO"
 }

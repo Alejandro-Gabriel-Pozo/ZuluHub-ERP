@@ -6,6 +6,7 @@ import type { EmpresaNoOpera } from "../../../contexto/estados";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import type { ErrorDeAnulacion } from "../dominio/anulacion";
+import type { ErrorDeEgresoDeEfectivo } from "../dominio/movimiento";
 import { decidirPorHuella } from "../dominio/huella";
 import {
   exigirClave,
@@ -41,6 +42,7 @@ export type SalidaDeAnularMovimientoDeCaja = Readonly<{
 type ErrorPropio =
   | ErrorDeClave
   | ErrorDeAnulacion
+  | ErrorDeEgresoDeEfectivo
   | "CLAVE_REUTILIZADA"
   | "MOVIMIENTO_NO_ENCONTRADO"
   | "MOVIMIENTO_CON_DEVOLUCION";

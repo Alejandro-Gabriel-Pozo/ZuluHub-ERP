@@ -6,6 +6,10 @@ import {
   crearRepositoriosDeProduccion,
 } from "../../src/modulos/produccion/publico";
 import { randomUUID } from "node:crypto";
+import { abrirSinMover } from "../../src/modulos/produccion/casos-de-uso/abrir-sin-mover";
+import type { EntradaDeAbrirOrden } from "../../src/modulos/produccion/casos-de-uso/abrir-tipos";
+import { traducir } from "../../src/modulos/produccion/casos-de-uso/comun";
+import type { ContextoOperativo } from "../../src/contexto/contexto";
 import { registrarMovimientoEnTx } from "../../src/modulos/stock/casos-de-uso/movimiento-en-tx";
 import { huellaDeComando } from "../../src/modulos/stock/dominio/huella";
 import { llaveDeSaldo } from "../../src/modulos/stock/persistencia/repositorio-de-movimientos";
@@ -152,6 +156,28 @@ export async function montarProduccion(base: BaseDePruebas) {
       reglas: REGLAS_DE_PRODUCCION,
     });
 
+  /**
+   * Una orden ABIERTA y sin movimientos, como las que dejaba `abrirOrden` antes de DEC-PRO-107 (hoy abrir da entrada a la tanda y deja la orden CERRADA). La usan las pruebas de cerrar, cancelar
+   * y anular para armar su orden de partida, y prueban de paso que las órdenes viejas abiertas se siguen sirviendo. Usa la misma función interna que `abrirOrden` (`abrirSinMover`): no copia su lógica.
+   */
+  const ordenAbiertaDeLaVersionAnterior = async (
+    contexto: ContextoOperativo,
+    entrada: EntradaDeAbrirOrden,
+  ) => {
+    const r = traducir(
+      await c.entorno.ejecutar({ contexto }, (tx) =>
+        abrirSinMover(
+          tx as never,
+          contexto,
+          { transacciones, reglas: REGLAS_DE_PRODUCCION },
+          entrada,
+          "LEGADO",
+        ),
+      ),
+    );
+    return r.ok ? { ok: true as const, valor: r.valor.salida } : r;
+  };
+
   /** Un producto vendible con receta (para las pruebas de «no se produce»). */
   const vendible = (e: EscenarioDeStock) =>
     productoDeBase(c.dueno, e.empresa, { clase: "VENDIBLE" });
@@ -164,6 +190,7 @@ export async function montarProduccion(base: BaseDePruebas) {
     comprar,
     entrarConLote,
     casosConFalla,
+    ordenAbiertaDeLaVersionAnterior,
     vendible,
     kilos,
   };

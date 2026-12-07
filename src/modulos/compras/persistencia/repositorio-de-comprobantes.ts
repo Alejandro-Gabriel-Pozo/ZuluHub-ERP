@@ -4,6 +4,7 @@ import type { TipoDeComprobanteDeProveedor } from "../dominio/comprobante";
 import type { SelloDeNivelDelComprobante } from "../dominio/niveles";
 import type { ComprasDb } from "./esquema";
 import { COLUMNAS, aComprobante, type ComprobanteGuardado } from "./comprobante-fila";
+import { comprobanteEnElAlcance, sinRecepcionNiConciliacion } from "./alcance-de-comprobantes";
 import { esUuid } from "./filas";
 
 export type { ComprobanteGuardado, EstadoDeComprobante } from "./comprobante-fila";
@@ -15,6 +16,8 @@ export type AltaDeComprobante = Readonly<{
   comprobanteAsociadoId?: string | null;
   /** La factura anulada que la nueva reemplaza (solo una factura; la base exige que esté anulada y sea del mismo proveedor al confirmar). */
   reemplazaAId?: string | null;
+  /** La sucursal desde la que se cargó (0147): la fija el servidor con el alcance de quien carga, nunca el pedido. Ausente o `null`: sin dato. */
+  sucursalDeCargaId?: string | null;
   tipo: TipoDeComprobanteDeProveedor;
   puntoDeVenta: number;
   numero: number;
@@ -36,6 +39,12 @@ export type AltaDeComprobante = Readonly<{
   naturaleza?: "MERCADERIA" | "GASTO";
   /** El mes de IVA (primer día del mes) elegido; `null` = el mes de la fecha del comprobante. Ausente (`undefined`) no se escribe. */
   periodo?: string | null;
+  /** La condición de IVA con que se calculó el crédito de un comprobante A (COM-03b); ausente no se escribe. */
+  condicionDeIvaALaFecha?: string | null;
+  /** El motivo del cambio de condición (COM-03b) cuando la de la fecha era distinta de la del período; ausente no se escribe. */
+  motivoDeCondicionDistinta?: string | null;
+  /** El motivo de una diferencia con el total del papel fuera del tope (COM-02); ausente no se escribe. */
+  motivoDeDiferenciaDeTotal?: string | null;
   esAtajo: boolean;
   clave: string;
   huella: string;
@@ -72,12 +81,32 @@ export interface RepositorioDeComprobantes {
     empresa: EmpresaId,
     recepcionIds: readonly string[],
   ): Promise<readonly (ComprobanteGuardado & Readonly<{ recepcionId: string }>)[]>;
-  /** Los comprobantes de un proveedor, los más nuevos primero (hasta `limite`). */
+  /**
+   * Los comprobantes de un proveedor, los más nuevos primero (hasta `limite`), SOLO los que caen en las sucursales del alcance de quien pide (`TODAS` no filtra; una lista vacía no ve ninguno):
+   * un comprobante no tiene sucursal propia, se deriva de sus recepciones o de la imputación del gasto (`alcance-de-comprobantes.ts`).
+   */
   delProveedor(
     empresa: EmpresaId,
     proveedorId: string,
     limite: number,
+    sucursales: "TODAS" | readonly string[],
+    personaId: string | null,
   ): Promise<readonly ComprobanteGuardado[]>;
+  /**
+   * ¿El comprobante cae dentro de las sucursales del alcance de quien pide? (`TODAS`: sí, si existe; lista vacía: no.) Un comprobante no tiene sucursal propia: se deriva de sus recepciones o de la
+   * imputación del gasto (`alcance-de-comprobantes.ts`); si no se puede derivar, la respuesta es que no. Es la misma regla de `delProveedor`, para las lecturas por identificador.
+   */
+  enElAlcance(
+    empresa: EmpresaId,
+    comprobanteId: string,
+    sucursales: "TODAS" | readonly string[],
+    personaId: string | null,
+  ): Promise<boolean>;
+  /**
+   * ¿El comprobante (o la factura a la que corrige) todavía no apunta a ninguna recepción ni se concilió contra una? Entonces no es de ninguna sucursal y se rige por quien lo cargó (DEC-COM-106 y DEC-COM-165).
+   * Es el mismo criterio de `enElAlcance` (`sinRecepcionNiConciliacion`, una sola vez). Un comprobante que no existe: `false`.
+   */
+  sinRecepcionNiConciliacion(empresa: EmpresaId, comprobanteId: string): Promise<boolean>;
   /** La recepción a la que apuntan las líneas del comprobante (en N1 y N2, una sola), o `null` si no apunta a ninguna. */
   recepcionIdDe(empresa: EmpresaId, comprobanteId: string): Promise<string | null>;
   insertar(empresa: EmpresaId, alta: AltaDeComprobante): Promise<string | undefined>;
@@ -176,19 +205,45 @@ export function crearRepositorioDeComprobantes(db: Kysely<ComprasDb>): Repositor
       }
       return vigentes;
     },
-    async delProveedor(empresa, proveedorId, limite) {
+    async delProveedor(empresa, proveedorId, limite, sucursales, personaId) {
       if (!esUuid(proveedorId)) return [];
-      const filas = await db
-        .selectFrom("comprobante_de_proveedor")
+      if (sucursales !== "TODAS" && sucursales.length === 0) return [];
+      let consulta = db
+        .selectFrom("comprobante_de_proveedor as c")
         .select(COLUMNAS)
-        .where("empresa_id", "=", empresa)
-        .where("proveedor_id", "=", proveedorId)
-        .orderBy(sql`fecha_negocio`, "desc")
-        .orderBy("registrado_en", "desc")
-        .orderBy("id", "desc")
+        .where("c.empresa_id", "=", empresa)
+        .where("c.proveedor_id", "=", proveedorId);
+      if (sucursales !== "TODAS")
+        consulta = consulta.where(comprobanteEnElAlcance(sucursales, personaId));
+      const filas = await consulta
+        .orderBy(sql`c.fecha_negocio`, "desc")
+        .orderBy("c.registrado_en", "desc")
+        .orderBy("c.id", "desc")
         .limit(limite)
         .execute();
       return filas.map(aComprobante);
+    },
+    async enElAlcance(empresa, comprobanteId, sucursales, personaId) {
+      if (!esUuid(comprobanteId)) return false;
+      if (sucursales !== "TODAS" && sucursales.length === 0) return false;
+      let consulta = db
+        .selectFrom("comprobante_de_proveedor as c")
+        .select("c.id")
+        .where("c.empresa_id", "=", empresa)
+        .where("c.id", "=", comprobanteId);
+      if (sucursales !== "TODAS")
+        consulta = consulta.where(comprobanteEnElAlcance(sucursales, personaId));
+      return (await consulta.executeTakeFirst()) !== undefined;
+    },
+    async sinRecepcionNiConciliacion(empresa, comprobanteId) {
+      if (!esUuid(comprobanteId)) return false;
+      const fila = await db
+        .selectFrom("comprobante_de_proveedor as c")
+        .select(sinRecepcionNiConciliacion().as("sin"))
+        .where("c.empresa_id", "=", empresa)
+        .where("c.id", "=", comprobanteId)
+        .executeTakeFirst();
+      return fila?.sin === true;
     },
     async recepcionIdDe(empresa, comprobanteId) {
       if (!esUuid(comprobanteId)) return null;
@@ -212,6 +267,7 @@ export function crearRepositorioDeComprobantes(db: Kysely<ComprasDb>): Repositor
           clase: alta.clase,
           comprobante_asociado_id: alta.comprobanteAsociadoId ?? null,
           reemplaza_a_id: alta.reemplazaAId ?? null,
+          sucursal_de_carga_id: alta.sucursalDeCargaId ?? null,
           tipo: alta.tipo,
           punto_de_venta: alta.puntoDeVenta,
           numero: alta.numero,
@@ -233,6 +289,15 @@ export function crearRepositorioDeComprobantes(db: Kysely<ComprasDb>): Repositor
           ...(alta.naturaleza === undefined && alta.periodo === undefined
             ? {}
             : { periodo: alta.periodo ?? null }),
+          ...(alta.condicionDeIvaALaFecha == null
+            ? {}
+            : { condicion_de_iva_a_la_fecha: alta.condicionDeIvaALaFecha }),
+          ...(alta.motivoDeCondicionDistinta == null
+            ? {}
+            : { motivo_de_condicion_distinta: alta.motivoDeCondicionDistinta }),
+          ...(alta.motivoDeDiferenciaDeTotal == null
+            ? {}
+            : { motivo_de_diferencia_de_total: alta.motivoDeDiferenciaDeTotal }),
           es_atajo: alta.esAtajo,
           clave_idempotencia: alta.clave,
           huella: alta.huella,

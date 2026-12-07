@@ -4,6 +4,7 @@
  * `10-ux-ui/prototipos-gastronomia/directorio.html`). Los rótulos del formulario no figuraban en la lista de
  * `e9-compras-especificacion.md` §10 y la decisión D175 no los agregó; DEC-0566 carga los que no existían en ningún catálogo (los demás se reusan).
  */
+const D = { decision: "DEC-CLI-001" } as const;
 export const TEXTOS_DE_CLIENTES = {
   // directorio.html, «Textos nuevos» (09/11/2026), fila «Lista y ficha»
   "clientes.lista.clientes_y_proveedores": { porDefecto: "Clientes y proveedores" },
@@ -50,4 +51,174 @@ export const TEXTOS_DE_CLIENTES = {
   },
   // El genérico que ya estaba aprobado (dueño, 30/10/2026; en las maquetas de caja, productos, stock y compras), con clave propia del módulo como los demás: no es un texto nuevo.
   "clientes.error.sin_permiso": { porDefecto: "Esta acción no está permitida" },
+
+  // Anonimizar a una persona desde la ficha (DEC-CLI-001, 06/12/2026): los textos que el dueño aprobó el 06/12/2026 sobre la maqueta `directorio-anonimizar-una-persona.html` (repositorio de documentos,
+  // `10-ux-ui/prototipos-gastronomia/`; «Volver» y «Motivo» reusan las claves que ya existen). Todos tocan datos personales; los de impedimento, además, dinero.
+  "clientes.anonimizar.accion": {
+    porDefecto: "Anonimizar",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/clientes/textos-de-anonimizar.ts",
+        nombre: "textosDeAnonimizar",
+      },
+    ],
+    fuente: D,
+  },
+  "clientes.anonimizar.aviso": {
+    largoMaximo: 120,
+    porDefecto:
+      "Se vacían el nombre, el documento (incluido el CUIT o CUIL), el contacto y el domicilio. No se puede deshacer.",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/clientes/textos-de-anonimizar.ts",
+        nombre: "textosDeAnonimizar",
+      },
+    ],
+    fuente: D,
+  },
+  "clientes.anonimizar.motivo_pedido_del_titular": {
+    porDefecto: "Pedido del titular",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/clientes/textos-de-anonimizar.ts",
+        nombre: "textosDeAnonimizar",
+      },
+    ],
+    fuente: D,
+  },
+  "clientes.anonimizar.motivo_baja_de_la_empresa": {
+    porDefecto: "Baja de la empresa",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/clientes/textos-de-anonimizar.ts",
+        nombre: "textosDeAnonimizar",
+      },
+    ],
+    fuente: D,
+  },
+  "clientes.anonimizar.pedido_documentado": {
+    porDefecto: "El pedido quedó documentado fuera del sistema",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/clientes/textos-de-anonimizar.ts",
+        nombre: "textosDeAnonimizar",
+      },
+    ],
+    fuente: D,
+  },
+  "clientes.anonimizar.impedida_titulo": {
+    porDefecto: "No se puede anonimizar",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/clientes/textos-de-anonimizar.ts",
+        nombre: "textosDeAnonimizar",
+      },
+    ],
+    fuente: D,
+  },
+  "clientes.anonimizar.impedida_saldo": {
+    porDefecto: "Tiene saldo distinto de cero.",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/clientes/textos-de-anonimizar.ts",
+        nombre: "textosDeAnonimizar",
+      },
+    ],
+    fuente: D,
+  },
+  "clientes.anonimizar.impedida_cuenta_corriente": {
+    porDefecto: "Tiene una cuenta corriente.",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/clientes/textos-de-anonimizar.ts",
+        nombre: "textosDeAnonimizar",
+      },
+    ],
+    fuente: D,
+  },
+  "clientes.anonimizar.impedida_operaciones_pendientes": {
+    porDefecto: "Tiene operaciones pendientes.",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/clientes/textos-de-anonimizar.ts",
+        nombre: "textosDeAnonimizar",
+      },
+    ],
+    fuente: D,
+  },
+  "clientes.anonimizar.impedida_resolver": {
+    porDefecto: "Resolvé eso primero y volvé a intentar.",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/clientes/textos-de-anonimizar.ts",
+        nombre: "textosDeAnonimizar",
+      },
+    ],
+    fuente: D,
+  },
+  "clientes.anonimizar.hecha_titulo": {
+    porDefecto: "Persona anonimizada",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/clientes/textos-de-anonimizar.ts",
+        nombre: "textosDeAnonimizar",
+      },
+    ],
+    fuente: D,
+  },
+  "clientes.anonimizar.hecha_estado": {
+    porDefecto: "Anonimizada",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/clientes/textos-de-anonimizar.ts",
+        nombre: "textosDeAnonimizar",
+      },
+    ],
+    fuente: D,
+  },
+  "clientes.anonimizar.hecha_datos_personales": {
+    porDefecto: "Datos personales",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/clientes/textos-de-anonimizar.ts",
+        nombre: "textosDeAnonimizar",
+      },
+    ],
+    fuente: D,
+  },
+  "clientes.anonimizar.hecha_eliminados": {
+    porDefecto: "Eliminados",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/clientes/textos-de-anonimizar.ts",
+        nombre: "textosDeAnonimizar",
+      },
+    ],
+    fuente: D,
+  },
+  "clientes.anonimizar.hecha_comprobantes": {
+    porDefecto: "Los comprobantes ya emitidos se conservan.",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/clientes/textos-de-anonimizar.ts",
+        nombre: "textosDeAnonimizar",
+      },
+    ],
+    fuente: D,
+  },
 } as const;

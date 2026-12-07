@@ -89,12 +89,28 @@ export function decidirMovimientoManual(
 }
 
 /**
- * Un egreso mayor al efectivo esperado se PERMITE (el esperado puede quedar negativo) pero deja una entrada de auditoría
- * `EGRESO_SUPERA_EFECTIVO` (SUPUESTO (DEC-0027) de e3 §3.2; la auditoría vio un egreso de $ 999.999.999 aceptado sin aviso). `egreso` es el
- * importe con signo (negativo).
+ * La base de la regla de piso: ¿el efectivo esperado quedaría por debajo de cero con este egreso? `egreso` es el importe con signo (negativo). Nunca decide por sí
+ * sola: la decisión es `decidirEgresoDeEfectivo`.
  */
 export function egresoSuperaElEfectivo(efectivoEsperado: Importe, egreso: Importe): boolean {
   return sumar(efectivoEsperado, egreso).unidades < 0n;
+}
+
+export type ErrorDeEgresoDeEfectivo = "CAJA_SIN_EFECTIVO_SUFICIENTE";
+
+/**
+ * LA regla del piso de la caja (DEC-CAJ-100, DEC-CAJ-104; dueño, 05/12/2026): una salida de efectivo no puede dejar el efectivo esperado de la sesión por debajo de cero. Se
+ * BLOQUEA (no hay política de aviso); quedar justo en cero pasa. Es el único lugar: el pago a proveedor en efectivo, la salida de dinero, cada línea en efectivo de una devolución
+ * y el egreso manual la llaman. `esperadoAntes` es el efectivo esperado de ESA sesión, leído con la sesión ya bloqueada (`vigenteParaEgresar`): leerlo antes de la cerradura es
+ * leer-decidir-escribir sin protección. `egreso` es el importe con signo (negativo). Previene: la caja que muestra plata que no tiene (fondo 10.000 − pagos 30.000 = −20.000).
+ */
+export function decidirEgresoDeEfectivo(
+  esperadoAntes: Importe,
+  egreso: Importe,
+): Resultado<true, ErrorDeEgresoDeEfectivo> {
+  return egresoSuperaElEfectivo(esperadoAntes, egreso)
+    ? err("CAJA_SIN_EFECTIVO_SUFICIENTE")
+    : ok(true);
 }
 
 export type ErrorDeJornadaACorregir =

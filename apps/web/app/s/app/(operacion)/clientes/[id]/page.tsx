@@ -1,16 +1,26 @@
 import { conTitulo, pantallaDeOperacion } from "../../../../../../pantallas/operacion";
-import { cargarLaParte, nuevaClaveDeParte } from "../../../../../../servidor/directorio";
+import {
+  anonimizacionDisponibleEnLaWeb,
+  cargarLaParte,
+  nuevaClaveDeParte,
+} from "../../../../../../servidor/directorio";
 import { accionesDelDirectorio } from "../../../../../../servidor/ofertas-de-clientes";
 import { texto } from "../../../../../../../../src/capacidades/vocabulario/vocabulario";
+import { MOTIVOS_DE_ANONIMIZACION } from "../../../../../../../../src/modulos/clientes/publico";
 import { EnlaceDeAccion } from "../../../../../../ui/componentes/EnlaceDeAccion";
 import { rutaDeLaFichaDelProveedor } from "../../../../../../ui/plantillas/compras/proveedor/modelo-de-ficha-de-proveedor";
 import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
 import { FormularioDeParte } from "../../../../../../ui/plantillas/clientes/FormularioDeParte.cliente";
+import { HojaDeAnonimizarParte } from "../../../../../../ui/plantillas/clientes/HojaDeAnonimizarParte.cliente";
+import { ofreceAnonimizar } from "../../../../../../ui/plantillas/clientes/modelo-de-anonimizar";
+import { textosDeAnonimizar } from "../../../../../../ui/plantillas/clientes/textos-de-anonimizar";
+import { VistaDePersonaAnonimizada } from "../../../../../../ui/plantillas/clientes/VistaDePersonaAnonimizada";
 import {
   armarElFormularioDeParte,
   nombreDeLaFicha,
 } from "../../../../../../ui/plantillas/clientes/modelo-de-formulario-de-parte";
 import {
+  anonimizarParteAccion,
   desactivarParteAccion,
   editarParteAccion,
   reactivarParteAccion,
@@ -29,6 +39,12 @@ export default async function PaginaDeLaParte({ params }: PropsDePagina) {
       const respuesta = await cargarLaParte(id);
       if (!respuesta.ok) return <ErrorDelDetalle error={respuesta.error} />;
       const ficha = respuesta.dato;
+      const textos = textosDeAnonimizar({});
+      // Una persona anonimizada ya no tiene datos que mostrar ni que editar: se ve como anonimizada y nada más (anonimizar no se deshace).
+      if (ficha.anonimizada) {
+        return conTitulo(textos.hechaTitulo, <VistaDePersonaAnonimizada textos={textos} />);
+      }
+      const acciones = await accionesDelDirectorio(contexto);
       return conTitulo(
         nombreDeLaFicha(ficha),
         <>
@@ -38,13 +54,25 @@ export default async function PaginaDeLaParte({ params }: PropsDePagina) {
             </EnlaceDeAccion>
           ) : null}
           <FormularioDeParte
-            formulario={armarElFormularioDeParte(ficha, await accionesDelDirectorio(contexto))}
+            formulario={armarElFormularioDeParte(ficha, acciones)}
             accion={editarParteAccion.bind(null, ficha.id, ficha.version, nuevaClaveDeParte())}
             accionDeEstado={(ficha.activa ? desactivarParteAccion : reactivarParteAccion).bind(
               null,
               ficha.id,
             )}
           />
+          {ofreceAnonimizar({
+            puede: acciones.anonimizar,
+            anonimizada: ficha.anonimizada,
+            disponible: anonimizacionDisponibleEnLaWeb,
+          }) ? (
+            <HojaDeAnonimizarParte
+              accion={anonimizarParteAccion.bind(null, ficha.id)}
+              motivos={MOTIVOS_DE_ANONIMIZACION}
+              textos={textos}
+              etiquetaDeCerrar={textos.cerrar}
+            />
+          ) : null}
         </>,
       );
     },

@@ -55,6 +55,8 @@ export const ORIGEN_DEVOLUCION_A_PROVEEDOR = "DEVOLUCION_A_PROVEEDOR";
 export const ORIGEN_CORRECCION_DE_RECEPCION = "CORRECCION_DE_RECEPCION";
 /** E6: la orden de producción (consumo de ingredientes y producto obtenido). */
 export const ORIGEN_TRANSFORMACION = "TRANSFORMACION";
+/** PRO-1: la conciliación de una tanda al abrir la orden (un ajuste, con la orden como origen). Lo escribe solo la producción, nunca una persona. */
+export const ORIGEN_CONCILIACION_DE_TANDA = "CONCILIACION_DE_TANDA";
 
 /**
  * El signo de cada renglón por clase: la entrada suma (> 0), la salida resta (< 0); la transferencia, los ajustes y la anulación llevan
