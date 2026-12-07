@@ -1,4 +1,4 @@
-import type { FacturaEscrita } from "../nueva/modelo-de-factura";
+import type { FacturaCotizada, FacturaEscrita } from "../nueva/modelo-de-factura";
 import { facturaParaElServidor } from "../nueva/modelo-de-factura";
 import type { RenglonCotizado, RenglonEscrito } from "../nueva/modelo-de-nueva-compra";
 
@@ -14,12 +14,15 @@ export function armarElPedidoDeFactura(
   factura: FacturaEscrita,
   renglones: readonly RenglonEscrito[],
   pideCuit: boolean,
+  /** Lo que cotizó el servidor (`null` si no se cotizó): su estado de la diferencia decide si el motivo de la diferencia sale. */
+  cuentas?: Pick<FacturaCotizada, "diferenciaDelTotal"> | null,
 ): PedidoDeFactura | null {
   const completa = facturaParaElServidor(
     factura,
     renglones,
     new Map<string, RenglonCotizado>(),
     pideCuit,
+    cuentas,
   );
   if (completa === null) return null;
   return {

@@ -28,6 +28,7 @@ import {
 import { anuncioDeResultados, type TextosDeNuevaCompra } from "../nueva/textos-de-nueva-compra";
 import { useEnvioDeLaCompra } from "../nueva/useEnvioDeLaCompra.cliente";
 import { useLecturaDemorada } from "../nueva/useLecturaDemorada";
+import { esPedidoDelMotivo } from "../modelo-del-motivo-de-la-diferencia";
 import { rutaDeLaFactura } from "../rutas-de-compras";
 import { comoRegistro } from "./apoyo-de-facturas";
 import { armarElPedidoDeFactura } from "./modelo-de-cargar-factura";
@@ -102,9 +103,12 @@ export function PantallaDeCargarFactura({
   );
   const pideCuit = proveedor !== null && !proveedor.tieneCuit;
   const pedido =
-    proveedor === null ? null : armarElPedidoDeFactura(proveedor.id, factura, renglones, pideCuit);
+    proveedor === null
+      ? null
+      : armarElPedidoDeFactura(proveedor.id, factura, renglones, pideCuit, cuentas.dato);
 
   const { estado } = envio;
+  const pideElMotivo = estado.tipo === "rechazado" && esPedidoDelMotivo(estado.rechazo);
   const hecho = estado.tipo === "hecho";
   const incierto = estado.tipo === "incierto";
   const editable = !envio.enCurso && !incierto && !hecho;
@@ -183,11 +187,12 @@ export function PantallaDeCargarFactura({
         factura={factura}
         alCambiar={(nueva) => {
           setFactura(nueva);
-          editado();
+          if (nueva.motivo === factura.motivo) editado();
         }}
         renglones={renglones}
         cotizados={SIN_COTIZADOS}
         cuentas={cuentas.dato}
+        pideElMotivo={pideElMotivo}
         pideCuit={pideCuit}
         textos={textos}
         hoy={hoy}
@@ -208,7 +213,9 @@ export function PantallaDeCargarFactura({
         </Boton>
       ))}
 
-      {estado.tipo === "rechazado" ? <ErrorDelDetalle error={estado.rechazo} /> : null}
+      {estado.tipo === "rechazado" && !pideElMotivo ? (
+        <ErrorDelDetalle error={estado.rechazo} />
+      ) : null}
       {estado.tipo !== "rechazado" && cuentas.error !== null ? (
         <ErrorDelDetalle error={cuentas.error} />
       ) : null}
