@@ -19,8 +19,8 @@ import {
 /**
  * PR-CAJ-7: un ajuste de caja en efectivo que RESTA sigue el mismo piso de cero que una salida (DEC-CAJ-114), con la sesión bloqueada, con una base real. Cubre: el caso base (−80 con 50, −50
  * justo en cero, +30 sin cerradura), DOS ajustes a la vez con barrera, la ronda «ajuste × otra vía que saca efectivo» (una sola tabla, no una ronda copiada por vía), la idempotencia, otros medios
- * sin piso ni cerradura, la sesión en cierre o cerrada, el aislamiento y el dinero. El ajuste con `corrigeJornada` (que sigue como hoy, sin piso, hasta PR-CAJ-8) lo fija la prueba existente
- * `caja-cierre-del-dia-aporte` («un error de una jornada cerrada se corrige con un ajuste de hoy»: −250 con solo 10 de efectivo), que pasa sin modificarse.
+ * sin piso ni cerradura, la sesión en cierre o cerrada, el aislamiento y el dinero. El ajuste con `corrigeJornada` ya no existe (PR-CAJ-8, DEC-CAJ-115): se rechaza en `caja-operacion-casos-de-uso` (sin escribir) y lo reemplaza la diferencia de jornada cerrada
+ * (`caja-diferencia-de-jornada-cerrada`), que no mueve el efectivo de ninguna sesión. Así NINGÚN ajuste negativo en efectivo se salta la cerradura y el piso.
  */
 const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 180_000 });
@@ -125,7 +125,6 @@ describe.skipIf(base === null)(
         cuentaDeCobroId: null,
         importe: pesos(importe),
         motivo: "Ajuste de prueba",
-        corrigeJornada: null,
         ...resto,
       });
     const manual = async (

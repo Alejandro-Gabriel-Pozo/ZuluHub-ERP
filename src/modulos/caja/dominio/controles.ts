@@ -17,4 +17,9 @@ export const CONTROLES_DE_CAJA = {
   COBRADO_CONTRA_TICKET: { clave: "caja.cobrado_contra_ticket", severidad: "RECONOCIBLE" },
   COBROS_CORREGIDOS: { clave: "caja.cobros_corregidos", severidad: "INFORMA" },
   AJUSTES_A_JORNADAS_CERRADAS: { clave: "caja.ajustes_a_jornadas_cerradas", severidad: "INFORMA" },
+  /** Las diferencias de jornada cerrada que ENTRAN en esta jornada (DEC-CAJ-115 y 116): solo informa, no bloquea el cierre ni pide reconocer. */
+  DIFERENCIAS_DE_JORNADAS_CERRADAS: {
+    clave: "caja.diferencias_de_jornadas_cerradas",
+    severidad: "INFORMA",
+  },
 } as const satisfies Readonly<Record<string, DefinicionDeControl>>;

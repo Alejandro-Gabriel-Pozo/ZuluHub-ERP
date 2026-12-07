@@ -1273,9 +1273,10 @@ describe.skipIf(base === null)(
           corrigeJornada: corrige,
         });
 
-      it("corrige_jornada solo en un AJUSTE, y solo hacia una jornada CERRADA anterior", async () => {
+      it("corrige_jornada solo en un AJUSTE, solo hacia una jornada CERRADA anterior y, desde 0152, nunca en filas nuevas", async () => {
         await conSesion(async (s, sesion) => {
-          acepta(await ajuste(s, sesion, "2026-10-01"));
+          // 0152: un ajuste NUEVO ya no lleva `corrige_jornada` ni hacia una jornada cerrada y anterior (la corrección es la diferencia de jornada cerrada).
+          check(await ajuste(s, sesion, "2026-10-01"), "movimiento_caja_sin_corrige_jornada_ck");
           acepta(await ajuste(s, sesion, null));
           check(
             await ajuste(s, sesion, "2026-10-02"),

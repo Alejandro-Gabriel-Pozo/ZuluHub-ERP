@@ -19,6 +19,7 @@ import {
   type JornadaLista,
   type OpcionesDeJornada,
 } from "./caja-cierre-del-dia-apoyo";
+import { insertarAjusteViejo } from "./caja-apoyo";
 import { claveNueva, pesos } from "./caja-operacion-apoyo";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
 
@@ -503,7 +504,7 @@ describe.skipIf(base === null)("cierre del día: el aporte de caja", () => {
   });
 
   // =============================================================================================
-  describe("un error de una jornada cerrada se corrige con un ajuste de hoy (e3 §3.11.3)", () => {
+  describe("los ajustes viejos que corrigen una jornada cerrada se siguen leyendo (e3 §3.11.3; la vía se cerró en PR-CAJ-8)", () => {
     it("el ajuste posterior es visible en la jornada de hoy, en la cerrada (ajustesPosteriores) y entre los controles; no altera lo congelado", async () => {
       const m = await mundo();
       const ayer = await listo(m, [{ medio: "EFECTIVO", importe: "50.00" }], { dias: 1 });
@@ -515,16 +516,15 @@ describe.skipIf(base === null)("cierre del día: el aporte de caja", () => {
         dias: 2,
         sinCerrar: true,
       });
-      const ajuste = await caja.casos.registrarAjuste(hoy.ctx(20), {
-        claveDeIdempotencia: claveNueva(),
+      // Un ajuste de ANTES de PR-CAJ-8 (la vía vieja ya no existe: la base no admite filas nuevas con `corrige_jornada`); se sigue leyendo y se sigue mostrando.
+      await insertarAjusteViejo(dueno, propia.base, m, {
         sesionId: hoy.sesionId,
         medioDePagoId: m.medios.EFECTIVO,
-        cuentaDeCobroId: null,
-        importe: pesos("-250.00"),
+        importe: "-250.00",
         motivo: "Faltante de ayer",
         corrigeJornada: ayer.fecha,
+        registradoEn: hoy.ctx(20).ahora,
       });
-      expect(ajuste.ok).toBe(true);
 
       const manuales = await caja.consultas.movimientosManualesDeLaJornada(
         hoy.ctx(25),
