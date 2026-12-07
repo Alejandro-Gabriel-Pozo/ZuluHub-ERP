@@ -225,6 +225,7 @@ describe.skipIf(base === null)("composición web: gastos", () => {
         lineas: [{ netoDeLinea: "10000.00", ivaDeLinea: "2100.00" }],
         totalCalculado: "12100.00",
         totalCoincide: true,
+        diferenciaDelTotal: { estado: "IGUAL", diferencia: "0.00", tope: "1.00" },
       },
     });
     expect(await cuantos(m)).toBe(0);

@@ -5,7 +5,13 @@ import {
   percepcionesParaElServidor,
   type PercepcionesEscritas,
 } from "../modelo-de-percepciones";
-import { discriminaIva } from "../nueva/modelo-de-factura";
+import {
+  MOTIVO_VACIO,
+  huellaDelContenido,
+  motivoQueSale,
+  type MotivoEscrito,
+} from "../modelo-del-motivo-de-la-diferencia";
+import { discriminaIva, type FacturaCotizada } from "../nueva/modelo-de-factura";
 
 /**
  * El modelo de «Nuevo gasto» (Compras GS-2): lo que la persona escribe y el pedido que sale al servidor. Puro: sin React ni servidor. NO calcula ningún importe (neto de línea, IVA, total calculado, si coincide: todo lo
@@ -33,6 +39,8 @@ export type GastoEscrito = Readonly<{
   percepciones: PercepcionesEscritas;
   totalSegunFactura: string;
   cuit: string;
+  /** El motivo de la diferencia con el total del papel (COM-02b): solo se ve y sale cuando el servidor lo pide. */
+  motivo: MotivoEscrito;
   renglones: readonly RenglonDeGastoEscrito[];
   porcentajes: Readonly<Record<string, string>>;
 }>;
@@ -58,6 +66,7 @@ export const GASTO_VACIO: GastoEscrito = {
   percepciones: PERCEPCIONES_VACIAS,
   totalSegunFactura: "",
   cuit: "",
+  motivo: MOTIVO_VACIO,
   renglones: [renglonDeGastoNuevo(1)],
   porcentajes: {},
 };
@@ -99,6 +108,10 @@ export function gastoParaCotizar(gasto: GastoEscrito) {
   };
 }
 
+/** La huella de lo que entra en la cuenta del gasto (lo mismo que se cotiza): con otro contenido el motivo de la diferencia ya no vale. */
+export const huellaDelGasto = (gasto: GastoEscrito): string =>
+  huellaDelContenido(gastoParaCotizar(gasto));
+
 export type PedidoDeGasto = Readonly<{ proveedorId: string; gasto: unknown }>;
 
 /**
@@ -109,6 +122,8 @@ export function armarElPedidoDelGasto(
   proveedorId: string,
   gasto: GastoEscrito,
   pideCuit: boolean,
+  /** Lo que cotizó el servidor (`null` si no se cotizó): su estado de la diferencia decide si el motivo sale. */
+  cuentas?: Pick<FacturaCotizada, "diferenciaDelTotal"> | null,
 ): PedidoDeGasto | null {
   const cotizable = gastoParaCotizar(gasto);
   const imputaciones = Object.entries(gasto.porcentajes)
@@ -129,6 +144,11 @@ export function armarElPedidoDelGasto(
   ) {
     return null;
   }
+  const motivo = motivoQueSale(
+    gasto.motivo,
+    huellaDelGasto(gasto),
+    cuentas?.diferenciaDelTotal.estado ?? null,
+  );
   return {
     proveedorId,
     gasto: {
@@ -146,6 +166,7 @@ export function armarElPedidoDelGasto(
       percepciones: percepcionesParaElServidor(gasto.percepciones),
       totalSegunFactura: gasto.totalSegunFactura,
       cuitDelProveedor: pideCuit ? gasto.cuit : null,
+      ...(motivo === null ? {} : { motivoDeLaDiferencia: motivo }),
       imputaciones,
     },
   };

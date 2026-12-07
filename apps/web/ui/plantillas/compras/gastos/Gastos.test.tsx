@@ -569,6 +569,7 @@ describe("Nuevo gasto", () => {
             totalCalculado: "12100.00",
             totalSegunFactura: "12100.00",
             totalCoincide: true,
+            diferenciaDelTotal: { estado: "IGUAL" as const, diferencia: "0.00", tope: "1.00" },
           },
         });
       },
@@ -714,6 +715,92 @@ describe("Nuevo gasto", () => {
     expect(page.getByRole("button", { name: /^Quitar/ }).elements()).toHaveLength(2);
     await userEvent.click(page.getByRole("button", { name: "Quitar Rubro 2" }));
     expect(page.getByLabelText(/^Rubro \d$/).elements()).toHaveLength(1);
+  });
+
+  describe("el motivo de la diferencia (COM-02b)", () => {
+    const REQUERIDO = {
+      codigo: "COMPRAS_MOTIVO_DE_DIFERENCIA_REQUERIDO",
+      clave: "compras.error.motivo_de_diferencia_requerido",
+      presentacion: "AVISO",
+    } as const;
+    const TEXTO_DEL_REQUERIDO =
+      "La diferencia con el total de la factura es mayor que la permitida. Escribí el motivo.";
+    const MOTIVO = "El proveedor redondeó el total a mano";
+    const campo = () => page.getByLabelText("Motivo de la diferencia");
+    /** El servidor cuenta: con el total del papel igual al calculado (12100) no hay diferencia; con otro, se pasa del tope. */
+    const cotizarGasto = (gasto: unknown) =>
+      Promise.resolve({
+        ok: true as const,
+        dato: {
+          lineas: [{ netoDeLinea: "10000.00", ivaDeLinea: "2100.00" }],
+          totalCalculado: "12100.00",
+          totalSegunFactura: (gasto as { totalSegunFactura: string }).totalSegunFactura,
+          totalCoincide: (gasto as { totalSegunFactura: string }).totalSegunFactura === "12100.00",
+          diferenciaDelTotal:
+            (gasto as { totalSegunFactura: string }).totalSegunFactura === "12100.00"
+              ? { estado: "IGUAL" as const, diferencia: "0.00", tope: "1.00" }
+              : { estado: "FUERA_DEL_TOPE" as const, diferencia: "400.00", tope: "1.00" },
+        },
+      });
+
+    it("dentro del tope no aparece el campo y el gasto se carga sin motivo", async () => {
+      const servidor = servidorFalso();
+      await render(pantalla(servidor, { cotizarGasto }));
+      await cargarElGasto();
+      await expect.element(page.getByText("El total coincide con la factura")).toBeVisible();
+      await expect.element(campo()).not.toBeInTheDocument();
+      tocar(boton("Guardar"));
+      await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
+      expect(Object.keys((servidor.pedidos[0] as { gasto: object }).gasto)).not.toContain(
+        "motivoDeLaDiferencia",
+      );
+    });
+
+    it("fuera del tope aparece el campo; sin motivo el servidor rechaza y el texto aprobado queda debajo del campo sin perder lo escrito; con el motivo se carga", async () => {
+      const servidor = servidorFalso();
+      const registrar = (pedido: unknown) => {
+        servidor.pedidos.push(pedido as Record<string, unknown>);
+        return Promise.resolve(
+          "motivoDeLaDiferencia" in (pedido as { gasto: object }).gasto
+            ? {
+                ok: true as const,
+                dato: { comprobanteId: ID, yaExistia: false, repetidoDe: null },
+              }
+            : { ok: false as const, error: REQUERIDO },
+        );
+      };
+      await render(pantalla(servidor, { cotizarGasto, registrar }));
+      await cargarElGasto();
+      await userEvent.fill(page.getByLabelText("Total según la factura"), "12500");
+      await expect.element(campo()).toBeVisible();
+      tocar(boton("Guardar"));
+      await expect.element(page.getByText(TEXTO_DEL_REQUERIDO)).toBeVisible();
+      expect(document.body.textContent?.split(TEXTO_DEL_REQUERIDO).length).toBe(2);
+      expect(document.body.textContent).not.toContain("MOTIVO_DE_DIFERENCIA_REQUERIDO");
+      expect((page.getByLabelText("Número").element() as HTMLInputElement).value).toBe("5678");
+      await userEvent.fill(campo(), MOTIVO);
+      tocar(boton("Guardar"));
+      await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(2));
+      expect(servidor.pedidos[0]?.["gasto"]).not.toHaveProperty("motivoDeLaDiferencia");
+      expect(servidor.pedidos[1]?.["gasto"]).toMatchObject({ motivoDeLaDiferencia: MOTIVO });
+    });
+
+    it("si el total vuelve a quedar dentro del tope el campo desaparece y el motivo no viaja; al volver a pasarse no queda el motivo viejo", async () => {
+      const servidor = servidorFalso();
+      await render(pantalla(servidor, { cotizarGasto }));
+      await cargarElGasto();
+      await userEvent.fill(page.getByLabelText("Total según la factura"), "12500");
+      await userEvent.fill(campo(), MOTIVO);
+      await userEvent.fill(page.getByLabelText("Total según la factura"), "12100");
+      await expect.element(campo()).not.toBeInTheDocument();
+      await userEvent.fill(page.getByLabelText("Total según la factura"), "12500");
+      await expect.element(campo()).toBeVisible();
+      expect((campo().element() as HTMLTextAreaElement).value).toBe("");
+      await userEvent.fill(page.getByLabelText("Total según la factura"), "12100");
+      tocar(boton("Guardar"));
+      await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
+      expect(servidor.pedidos[0]?.["gasto"]).not.toHaveProperty("motivoDeLaDiferencia");
+    });
   });
 
   it("un doble toque es UN gasto, y al terminar abre la ficha del gasto", async () => {

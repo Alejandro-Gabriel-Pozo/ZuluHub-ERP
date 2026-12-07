@@ -1,9 +1,15 @@
 import { describe, expect, it } from "vitest";
+import {
+  MOTIVO_VACIO,
+  conElMotivoEscrito,
+  conElMotivoPedido,
+} from "../../apps/web/ui/plantillas/compras/modelo-del-motivo-de-la-diferencia";
 import { ALICUOTAS_PARA_ELEGIR } from "../../apps/web/ui/plantillas/compras/nueva/modelo-de-factura";
 import {
   ALICUOTAS_DE_LA_NOTA,
   IMPORTE_INICIAL,
   discriminaIvaLaNota,
+  huellaDeLaNota,
   NOTA_VACIA,
   armarElPedidoDeNota,
   type NotaEscrita,
@@ -19,6 +25,7 @@ const completa = (cambios: Partial<NotaEscrita> = {}): NotaEscrita => ({
   periodoTocado: false,
   importes: [{ id: 1, alicuota: "21", neto: "100000.00" }],
   totalSegunNota: "121000.00",
+  motivo: MOTIVO_VACIO,
   ...cambios,
 });
 
@@ -33,6 +40,7 @@ describe("el pedido de «Cargar una nota del proveedor»", () => {
       periodoTocado: false,
       importes: [{ id: 1, alicuota: "21", neto: "" }],
       totalSegunNota: "",
+      motivo: MOTIVO_VACIO,
     });
     expect(IMPORTE_INICIAL).toEqual({ id: 1, alicuota: "21", neto: "" });
     expect(armarElPedidoDeNota(FACTURA, NOTA_VACIA)).toBeNull();
@@ -142,5 +150,56 @@ describe("el pedido de «Cargar una nota del proveedor»", () => {
     );
     expect(raro?.nota.totalSegunNota).toBe("abc");
     expect(raro?.nota.importes).toEqual([{ alicuota: "21", neto: "-5" }]);
+  });
+});
+
+describe("la huella de la nota y el motivo de la diferencia (COM-02b)", () => {
+  it("la huella es exactamente lo que entra en la cuenta: tipo, importes (alícuota y neto, sin el id) y total", () => {
+    expect(huellaDeLaNota(completa())).toBe(
+      JSON.stringify({
+        tipo: "NOTA_CREDITO_A",
+        importes: [{ alicuota: "21", neto: "100000.00" }],
+        totalSegunNota: "121000.00",
+      }),
+    );
+  });
+
+  it("cambia si cambia la alícuota, el neto, el tipo o el total, y no si cambia lo que no entra en la cuenta", () => {
+    const base = huellaDeLaNota(completa());
+    expect(
+      huellaDeLaNota(completa({ importes: [{ id: 1, alicuota: "10.5", neto: "100000.00" }] })),
+    ).not.toBe(base);
+    expect(
+      huellaDeLaNota(completa({ importes: [{ id: 1, alicuota: "21", neto: "100001.00" }] })),
+    ).not.toBe(base);
+    expect(huellaDeLaNota(completa({ tipo: "NOTA_DEBITO_A" }))).not.toBe(base);
+    expect(huellaDeLaNota(completa({ totalSegunNota: "121001.00" }))).not.toBe(base);
+    expect(
+      huellaDeLaNota(completa({ importes: [{ id: 9, alicuota: "21", neto: "100000.00" }] })),
+    ).toBe(base);
+    expect(huellaDeLaNota(completa({ numero: "78", fecha: "2026-11-28" }))).toBe(base);
+  });
+
+  it("el motivo sale en el pedido solo si el servidor lo pidió para este contenido y se escribió; sin motivo el pedido no lleva ni la clave", () => {
+    const huella = huellaDeLaNota(completa());
+    const pedida = conElMotivoEscrito(
+      conElMotivoPedido(MOTIVO_VACIO, huella),
+      huella,
+      "  El papel está mal sumado  ",
+    );
+    const con = armarElPedidoDeNota(FACTURA, completa({ motivo: pedida }));
+    expect(con?.nota.motivoDeLaDiferencia).toBe("El papel está mal sumado");
+    expect(Object.keys(con?.nota ?? {})).toContain("motivoDeLaDiferencia");
+    const sin = armarElPedidoDeNota(FACTURA, completa());
+    expect(Object.keys(sin?.nota ?? {})).not.toContain("motivoDeLaDiferencia");
+    // Pedido pero en blanco, o escrito sin que el servidor lo pidiera: tampoco sale.
+    const enBlanco = conElMotivoEscrito(conElMotivoPedido(MOTIVO_VACIO, huella), huella, "   ");
+    expect(
+      Object.keys(armarElPedidoDeNota(FACTURA, completa({ motivo: enBlanco }))?.nota ?? {}),
+    ).not.toContain("motivoDeLaDiferencia");
+    const sinPedir = conElMotivoEscrito(MOTIVO_VACIO, huella, "No lo pidió el servidor");
+    expect(
+      Object.keys(armarElPedidoDeNota(FACTURA, completa({ motivo: sinPedir }))?.nota ?? {}),
+    ).not.toContain("motivoDeLaDiferencia");
   });
 });
