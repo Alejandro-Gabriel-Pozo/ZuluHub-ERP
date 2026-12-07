@@ -158,8 +158,10 @@ export function opcionesDePrecioPor(
 }
 
 /**
- * Lo que cambia en el renglón al elegir otra forma de comprar. Una presentación se cuenta en la unidad base (su cantidad ya está en ella), y el peso real de la anterior no vale para la nueva. Al pasar
- * a una unidad, un «Precio por» que era la presentación vuelve a la unidad base (la presentación ya no existe en el renglón).
+ * Lo que cambia en el renglón al elegir otra forma de comprar. Una presentación se cuenta en la unidad base (su cantidad ya está en ella), y el peso real de la anterior no vale para la nueva. «Precio por» sigue
+ * a «Cómo se compra» (E1-02, dinero): con una presentación de cantidad fija el precio que se carga es el de la presentación («$ 24.000 la caja»), no el de una unidad; sin esto el costo por unidad salía
+ * multiplicado por lo que trae la caja. Con una de peso variable el precio sigue siendo por unidad (se cobra por el peso real) y un «Precio por» que era la presentación vuelve a la unidad base. Al pasar
+ * a una unidad, un «Precio por» que era la presentación también vuelve a la unidad base (la presentación ya no existe en el renglón). La persona puede cambiar «Precio por» después, a propósito.
  */
 export function cambiosAlElegirComoSeCompra(
   r: RenglonEscrito,
@@ -167,8 +169,14 @@ export function cambiosAlElegirComoSeCompra(
 ): Partial<Omit<RenglonEscrito, "id" | "productoId">> {
   if (valor.startsWith(PREFIJO_DE_PRESENTACION)) {
     const id = valor.slice(PREFIJO_DE_PRESENTACION.length);
-    if (!(r.presentaciones ?? []).some((p) => p.id === id)) return {};
-    return { presentacionId: id, unidadDeCompra: r.unidadBase, pesoReal: "" };
+    const elegida = (r.presentaciones ?? []).find((p) => p.id === id);
+    if (elegida === undefined) return {};
+    const unidadDePrecio = elegida.dePesoVariable
+      ? r.unidadDePrecio === PRECIO_POR_LA_PRESENTACION
+        ? r.unidadBase
+        : r.unidadDePrecio
+      : PRECIO_POR_LA_PRESENTACION;
+    return { presentacionId: id, unidadDeCompra: r.unidadBase, pesoReal: "", unidadDePrecio };
   }
   return {
     presentacionId: "",
