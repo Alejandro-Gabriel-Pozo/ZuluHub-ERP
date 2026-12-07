@@ -10,6 +10,7 @@ import {
   DIA,
   NADA_PERMITIDO,
   TODO_PERMITIDO,
+  correccionPosterior,
   enPagina,
   legibleYTocable,
   modeloDe,
@@ -82,6 +83,20 @@ describe("accesibilidad y medidas, en cada paso", () => {
         estado: "CERRADA",
         cerradaPor: "lucia@ejemplo.com",
         cerradaEn: "2026-11-10T01:30:00.000Z",
+      }),
+    },
+    {
+      nombre: "jornada cerrada con tres correcciones posteriores",
+      ir: () => Promise.resolve(),
+      modelo: modeloDe({
+        estado: "CERRADA",
+        cerradaPor: "lucia@ejemplo.com",
+        cerradaEn: "2026-11-10T01:30:00.000Z",
+        correccionesPosteriores: [
+          correccionPosterior({ id: "d1" }),
+          correccionPosterior({ id: "d2", importe: "350.50", motivo: "Sobrante del turno noche" }),
+          correccionPosterior({ id: "d3", medioTipo: "TARJETA_DEBITO", cuentaNombre: "Posnet 1" }),
+        ],
       }),
     },
   ];
@@ -644,5 +659,71 @@ describe("jornada cerrada: solo se mira", () => {
     await expect.element(page.getByText("$ 18.400,00")).toBeVisible();
     expect(page.getByRole("button").elements()).toHaveLength(0);
     expect(page.getByLabelText("Declarado").elements()).toHaveLength(0);
+  });
+});
+
+describe("«Corrección posterior» (DEC-CAJ-115): solo lectura, debajo de lo cerrado", () => {
+  const cerradaCon = (...correcciones: ReturnType<typeof correccionPosterior>[]) =>
+    modeloDe({
+      estado: "CERRADA",
+      cerradaPor: "lucia@ejemplo.com",
+      cerradaEn: "2026-11-10T01:30:00.000Z",
+      correccionesPosteriores: correcciones,
+    });
+
+  it("con una corrección: el título de la sección, la tarjeta con su título, el importe con signo, caja y medio, el motivo y quién y cuándo; sin ningún botón", async () => {
+    await render(pantalla(cerradaCon(correccionPosterior())));
+    await expect.element(page.getByRole("heading", { name: "Corrección posterior" })).toBeVisible();
+    await expect.element(page.getByText("Diferencia de jornada cerrada")).toBeVisible();
+    await expect
+      .element(page.getByText("−$ 2.000,00").or(page.getByText("-$ 2.000,00")))
+      .toBeVisible();
+    await expect.element(page.getByText("Caja 1 · Efectivo")).toBeVisible();
+    await expect.element(page.getByText("Faltante de la jornada cerrada")).toBeVisible();
+    await expect.element(page.getByText("lucia@ejemplo.com · 04/12/2026 09:15")).toBeVisible();
+    expect(page.getByRole("button").elements()).toHaveLength(0);
+  });
+
+  it("con tres: una tarjeta por corrección y en el orden en que llegan (el de registro)", async () => {
+    await render(
+      pantalla(
+        cerradaCon(
+          correccionPosterior({ id: "d1", motivo: "Primera" }),
+          correccionPosterior({ id: "d2", motivo: "Segunda", importe: "350.50" }),
+          correccionPosterior({ id: "d3", motivo: "Tercera" }),
+        ),
+      ),
+    );
+    const motivos = page
+      .getByText(/^(Primera|Segunda|Tercera)$/)
+      .elements()
+      .map((e) => e.textContent);
+    expect(motivos).toEqual(["Primera", "Segunda", "Tercera"]);
+    expect(page.getByText("Diferencia de jornada cerrada").elements()).toHaveLength(3);
+  });
+
+  it("cerrada y sin correcciones no dibuja ninguna sección", async () => {
+    await render(pantalla(cerradaCon()));
+    expect(page.getByRole("heading", { name: "Corrección posterior" }).elements()).toHaveLength(0);
+    expect(document.body.textContent).not.toContain("Diferencia de jornada cerrada");
+  });
+
+  it.each(["ABIERTA", "EN_AUDITORIA"] as const)(
+    "con la jornada %s no se dibuja, aunque lleguen datos (el control de hoy ya las cuenta)",
+    async (estado) => {
+      await render(
+        pantalla(modeloDe({ estado, correccionesPosteriores: [correccionPosterior()] })),
+      );
+      expect(page.getByRole("heading", { name: "Corrección posterior" }).elements()).toHaveLength(
+        0,
+      );
+      expect(document.body.textContent).not.toContain("Diferencia de jornada cerrada");
+    },
+  );
+
+  it("sin persona conocida no hay línea de quién, y la sección se ve igual", async () => {
+    await render(pantalla(cerradaCon(correccionPosterior({ registradoPor: null }))));
+    await expect.element(page.getByText("Faltante de la jornada cerrada")).toBeVisible();
+    expect(document.body.textContent).not.toContain("04/12/2026 09:15");
   });
 });

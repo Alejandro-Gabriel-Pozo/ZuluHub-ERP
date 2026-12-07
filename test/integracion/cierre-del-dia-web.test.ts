@@ -415,6 +415,51 @@ describe.skipIf(base === null)("cierre del día de la web", () => {
     expect((await dato(cargarElCierre(d, hoy.ctx(50), m.sucursal))).fechaDeNegocio).toBe(hoy.fecha);
   });
 
+  it("«Corrección posterior»: la jornada cerrada que la pantalla muestra trae sus correcciones con el correo de quien las registró; lo cerrado no cambia y una jornada sin correcciones no trae ninguna", async () => {
+    const m = await mundo();
+    const j = await listo(m, [{ medio: "EFECTIVO", importe: "10.00" }], { dias: 1 });
+    await dato(empezar(m, j));
+    const visto = await cargar(m, j);
+    expect(
+      (
+        await cerrarElDia(d, j.ctx(60), m.sucursal, {
+          fechaDeNegocio: j.fecha,
+          huellaVista: visto.huella,
+          reconocimientos: [],
+        })
+      ).ok,
+    ).toBe(true);
+    const antes = await cargar(m, j, 70);
+    expect(antes).toMatchObject({ estado: "CERRADA", correccionesPosteriores: [] });
+    // Una diferencia de −$ 2.000 en efectivo sobre esa jornada, registrada por el servidor: entra en la jornada de mañana y se ve YA en la de origen.
+    const registrada = await caja.casos.registrarDiferenciaDeJornadaCerrada(j.ctx(300), {
+      claveDeIdempotencia: claveNueva(),
+      sesionCorregidaId: j.sesionId,
+      jornadaCorregida: j.fecha,
+      medioDePagoId: m.medios.EFECTIVO,
+      cuentaDeCobroId: null,
+      importe: { moneda: "ARS", monto: "-2000.00" },
+      motivo: "Faltante de la jornada cerrada",
+    });
+    expect(registrada.ok).toBe(true);
+    const despues = await cargar(m, j, 310);
+    expect(despues.correccionesPosteriores).toEqual([
+      {
+        id: registrada.ok ? registrada.valor.diferenciaId : "",
+        importe: "-2000.00",
+        cajaNombre: "Caja 1",
+        medioTipo: "EFECTIVO",
+        medioNombre: null,
+        cuentaNombre: null,
+        motivo: "Faltante de la jornada cerrada",
+        registradoPor: CORREO,
+        registradoEn: j.ctx(300).ahora.toISOString(),
+      },
+    ]);
+    // Lo cerrado, idéntico: solo cambia la sección.
+    expect({ ...despues, correccionesPosteriores: [] }).toEqual(antes);
+  });
+
   it("aislamiento: la sucursal de otra empresa sale como el genérico, sin pistas, y una acción sin sesión de caja ni jornada tampoco escribe", async () => {
     const m = await mundo();
     const otra = await mundo();

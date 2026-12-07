@@ -107,5 +107,6 @@ export {
   crearRepositorioDeDiferenciasDeJornada,
   type DiferenciaDeJornadaGuardada,
   type DiferenciaDeJornadaNueva,
+  type DiferenciaPosterior,
   type RepositorioDeDiferenciasDeJornada,
 } from "../persistencia/repositorio-de-diferencias-de-jornada";

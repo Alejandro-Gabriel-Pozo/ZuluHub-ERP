@@ -1,7 +1,11 @@
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
-import { sembrarJornadaParaElCierre, type JornadaSembrada } from "./apoyo/jornada-de-caja";
+import {
+  registrarDiferenciaSobreLaJornada,
+  sembrarJornadaParaElCierre,
+  type JornadaSembrada,
+} from "./apoyo/jornada-de-caja";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
 
 /**
@@ -213,6 +217,8 @@ describe.skipIf(base === null)(
       await pagina.getByText("Se corrigió el medio del cobro").waitFor();
       expect(await pagina.getByRole("button").count()).toBe(0);
       expect(await pagina.getByLabel("Declarado").count()).toBe(0);
+      // Sin correcciones registradas después, no hay ninguna sección «Corrección posterior».
+      expect(await titulo("Corrección posterior").count()).toBe(0);
       // La conciliación y los cobros siguen ahí, plegados, para mirarlos.
       await pagina.getByText("Cobros", { exact: true }).click();
       await pagina.getByRole("group", { name: "$ 600,00" }).waitFor();
@@ -225,6 +231,34 @@ describe.skipIf(base === null)(
       await pagina.getByText(`Jornada ${fechaEnPantalla()}`).waitFor();
       await pagina.getByText("Cerrada", { exact: true }).waitFor();
       expect(await pagina.getByRole("button").count()).toBe(0);
+      pantallaLimpia();
+    });
+
+    it("«Corrección posterior»: registrada una diferencia sobre la jornada cerrada, la pantalla la muestra debajo de lo cerrado (importe con signo, caja y medio, motivo, quién y cuándo) y lo cerrado no cambia", async () => {
+      const diferenciaId = await registrarDiferenciaSobreLaJornada(mundo, dia, {
+        monto: "-2000.00",
+        motivo: "Faltante de la jornada cerrada",
+      });
+      await ir("/caja/cierre-del-dia");
+      await titulo("Corrección posterior").waitFor();
+      const tarjeta = pagina.getByText("Diferencia de jornada cerrada").locator("xpath=..");
+      const texto = await tarjeta.innerText();
+      expect(texto).toContain("-$ 2.000,00");
+      expect(texto).toContain("Caja 1 · Efectivo");
+      expect(texto).toContain("Faltante de la jornada cerrada");
+      expect(texto).toContain(dia.correo);
+      // La jornada original, intacta: sigue cerrada, con sus cobros y su conciliación, y solo se mira.
+      await pagina.getByText("Cerrada", { exact: true }).waitFor();
+      expect(await pagina.getByRole("button").count()).toBe(0);
+      await pagina.getByText("Cobros", { exact: true }).click();
+      await pagina.getByRole("group", { name: "$ 600,00" }).waitFor();
+      expect(
+        await contar(
+          "select count(*) as n from diferencia_de_jornada_cerrada where empresa_id = $1 and id = $2",
+          [mundo.empresa, diferenciaId],
+        ),
+      ).toBe(1);
+      await sinViolacionesDeAxe();
       pantallaLimpia();
     });
   },

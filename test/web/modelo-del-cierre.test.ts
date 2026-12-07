@@ -11,6 +11,7 @@ import {
   type AccionesDelCierre,
   type ModeloDelCierre,
 } from "../../apps/web/ui/plantillas/cierre/modelo-del-cierre";
+import { formatearImporte } from "../../apps/web/ui/patrones/formato-fiscal";
 import { CATALOGO_DE_TEXTOS } from "../../src/capacidades/vocabulario/catalogo";
 
 /**
@@ -43,6 +44,7 @@ const cierre = (cambios: Partial<CierreParaLaPantalla> = {}): CierreParaLaPantal
   conciliacion: null,
   cobros: null,
   medios: [],
+  correccionesPosteriores: [],
   ...cambios,
 });
 
@@ -579,5 +581,72 @@ describe("las opciones de «Corregir medio»", () => {
       { medioDePagoId: "ef", titulo: "Efectivo", cuentas: [] },
       { medioDePagoId: "de", titulo: "Visa débito", cuentas: [{ id: "t1", nombre: "Posnet 1" }] },
     ]);
+  });
+});
+
+describe("«Corrección posterior» (DEC-CAJ-115)", () => {
+  const correccion = (cambios: Record<string, unknown> = {}) => ({
+    id: "d1",
+    importe: "-2000.00",
+    cajaNombre: "Caja 1",
+    medioTipo: "EFECTIVO",
+    medioNombre: null,
+    cuentaNombre: null,
+    motivo: "Faltante de la jornada cerrada",
+    registradoPor: "lucia@ejemplo.com",
+    registradoEn: "2026-12-04T12:15:00.000Z",
+    ...cambios,
+  });
+  const cerrada = (...correcciones: ReturnType<typeof correccion>[]) =>
+    modelo(cierre({ estado: "CERRADA", correccionesPosteriores: correcciones }));
+
+  it("con la jornada cerrada, cada corrección lleva el título aprobado, el importe con signo, la caja y el medio, el motivo y quién y cuándo (hora de Buenos Aires)", () => {
+    const m = cerrada(correccion());
+    expect(m.tituloDeLasCorrecciones).toBe("Corrección posterior");
+    expect(m.correcciones).toEqual([
+      {
+        id: "d1",
+        titulo: "Diferencia de jornada cerrada",
+        importe: formatearImporte("-2000.00"),
+        donde: "Caja 1 · Efectivo",
+        motivo: "Faltante de la jornada cerrada",
+        constancia: "lucia@ejemplo.com · 04/12/2026 09:15",
+      },
+    ]);
+  });
+
+  it("conserva el orden en que llegan (el de registro), un negativo y un positivo con su signo, y la cuenta si la hay", () => {
+    const m = cerrada(
+      correccion({ id: "d1" }),
+      correccion({
+        id: "d2",
+        importe: "350.50",
+        medioTipo: "TARJETA_DEBITO",
+        cuentaNombre: "Posnet 1",
+      }),
+    );
+    expect(m.correcciones.map((c) => c.id)).toEqual(["d1", "d2"]);
+    expect(m.correcciones[0]?.importe).toBe(formatearImporte("-2000.00"));
+    expect(m.correcciones[1]?.importe).toBe(formatearImporte("350.50"));
+    expect(m.correcciones[1]?.donde).toBe("Caja 1 · Tarjeta de débito · Posnet 1");
+  });
+
+  it("sin persona conocida no hay línea de quién (no se inventa un nombre) y el resto se muestra", () => {
+    const m = cerrada(correccion({ registradoPor: null }));
+    expect(m.correcciones[0]?.constancia).toBeNull();
+    expect(m.correcciones[0]?.motivo).toBe("Faltante de la jornada cerrada");
+  });
+
+  it("solo con la jornada CERRADA: abierta, en cierre o sin actividad no se dibuja nada, aunque lleguen datos", () => {
+    for (const estado of ["ABIERTA", "EN_AUDITORIA", "SIN_ACTIVIDAD"] as const) {
+      expect(
+        modelo(cierre({ estado, correccionesPosteriores: [correccion()] })).correcciones,
+        estado,
+      ).toEqual([]);
+    }
+  });
+
+  it("una jornada cerrada sin correcciones no tiene ninguna", () => {
+    expect(cerrada().correcciones).toEqual([]);
   });
 });

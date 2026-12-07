@@ -213,6 +213,8 @@ async function cargar(
   };
   sumar(jornada.cerradaPor);
   for (const control of controles.controles) sumar(control.reconocidoPor ?? null);
+  for (const correccion of conciliacion?.correccionesPosteriores ?? [])
+    sumar(correccion.registradoPor);
   for (const cobro of cobros?.cobros ?? []) {
     sumar(cobro.registradoPor);
     for (const correccion of cobro.correcciones) sumar(correccion.corregidaPor);
@@ -293,6 +295,17 @@ async function cargar(
             hayMas: cobros.siguiente !== null,
           },
     medios: paraCorregir,
+    correccionesPosteriores: (conciliacion?.correccionesPosteriores ?? []).map((c) => ({
+      id: c.id,
+      importe: monto(c.importe),
+      cajaNombre: c.cajaNombre,
+      medioTipo: c.medioTipo,
+      medioNombre: c.medioNombre,
+      cuentaNombre: c.cuentaNombre,
+      motivo: c.motivo,
+      registradoPor: quien(c.registradoPor),
+      registradoEn: c.registradoEn,
+    })),
   };
 }
 

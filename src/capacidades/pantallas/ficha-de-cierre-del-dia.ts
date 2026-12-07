@@ -67,6 +67,12 @@ const REUSADO: FuenteDeTexto = {
   donde:
     "Pedernal-docs 10-ux-ui, maqueta cierre-del-dia.html (tabla «reutilizados»); catálogos de caja, ventas y catalogo",
 };
+const CORRECCION_POSTERIOR: FuenteDeTexto = {
+  decidio:
+    "el dueño, 05/12/2026 («jornada cerrada y DNI/CUIT»): la jornada cerrada no se modifica y la corrección se ve aparte, como «Corrección posterior»; DEC-CAJ-115",
+  donde:
+    "arquitectura/decisiones/registro/DEC-CAJ-115.json; Pedernal-docs 10-ux-ui, maqueta cierre-del-dia-diferencia-de-jornada-cerrada.html (estado «Informe de la jornada original»)",
+};
 const USO = "apps/web/ui/plantillas/cierre/";
 
 export const FICHA_DE_CIERRE_DEL_DIA = {
@@ -79,6 +85,7 @@ export const FICHA_DE_CIERRE_DEL_DIA = {
     "apps/web/ui/plantillas/cierre/PuntosDelCierre.tsx",
     "apps/web/ui/plantillas/cierre/GrupoDeControles.tsx",
     "apps/web/ui/plantillas/cierre/ListaDeCobros.tsx",
+    "apps/web/ui/plantillas/cierre/CorreccionesPosteriores.tsx",
     "apps/web/ui/plantillas/cierre/LineaDeConciliacion.cliente.tsx",
     "apps/web/ui/plantillas/cierre/ModalDeReconocer.cliente.tsx",
     "apps/web/ui/plantillas/cierre/ModalDeCorregirMedio.cliente.tsx",
@@ -228,6 +235,17 @@ export const FICHA_DE_CIERRE_DEL_DIA = {
         "línea «Cobrado contra el ticket» de un ticket anulado de una mesa (con el número de la mesa)",
       ],
       fuente: ANULACION_DE_MESA,
+    },
+    "cierre.diferencia_de_jornada.posterior": {
+      usos: [
+        `${USO}CorreccionesPosteriores.tsx`,
+        "título de la sección, solo con la jornada cerrada y al menos una corrección registrada después",
+      ],
+      fuente: CORRECCION_POSTERIOR,
+    },
+    "cierre.diferencia_de_jornada.titulo": {
+      usos: [`${USO}CorreccionesPosteriores.tsx`, "título de cada tarjeta de la sección"],
+      fuente: CORRECCION_POSTERIOR,
     },
     "cierre.error.accion_no_permitida": {
       usos: ["aviso de cualquier rechazo de negocio de la pantalla"],
