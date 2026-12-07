@@ -155,6 +155,16 @@ describe.skipIf(base === null)("cierre del día: la diferencia de jornada cerrad
     const r = await cerrarElDia(cierre, j);
     if (!r.ok) throw new Error(`no se pudo cerrar el día: ${JSON.stringify(r.error)}`);
   };
+  const cerrarLaCajaDeHoy = async (j: JornadaLista) => {
+    const cerrada = await caja.casos.cerrarSesion(j.ctx(30), {
+      sesionId: j.sesionId,
+      conteo: { billetes: [{ denominacion: 100, cantidad: 1 }], monedas: pesos("0.00") },
+      otros: [],
+      conformeGeneral: false,
+      observacion: null,
+    });
+    expect(cerrada.ok, JSON.stringify(cerrada)).toBe(true);
+  };
   const controlDe = async (j: JornadaLista, minutos = 50) => {
     const r = await cierre.consultas.controlesDeLaJornada(j.ctx(minutos), j.entrada);
     if (!r.ok) throw new Error(`controles: ${JSON.stringify(r.error)}`);
@@ -227,8 +237,87 @@ describe.skipIf(base === null)("cierre del día: la diferencia de jornada cerrad
       const conciliacionDeHoy = await concil(hoy, 51);
       expect((await registrar(m, ayer, hoy)).ok).toBe(true);
       expect(await dineroDeCaja(m)).toBe(antes);
-      expect(await concil(ayer, 52)).toEqual(conciliacionDeAyer);
+      // La conciliación de la jornada original es la misma; lo único que aparece es la sección «Corrección posterior».
+      const despuesDeAyer = await concil(ayer, 52);
+      expect(despuesDeAyer).toEqual({
+        ...conciliacionDeAyer,
+        correccionesPosteriores: despuesDeAyer.correccionesPosteriores,
+      });
+      expect(conciliacionDeAyer.correccionesPosteriores).toEqual([]);
+      expect(despuesDeAyer.correccionesPosteriores).toHaveLength(1);
+      // La de hoy (que no está cerrada) no se entera: la diferencia entró en ella, no la corrige.
       expect(await concil(hoy, 53)).toEqual(conciliacionDeHoy);
+    });
+  });
+
+  // =============================================================================================
+  describe("«Corrección posterior»: la lectura por jornada corregida (PR-CAJ-8b)", () => {
+    const concil = async (j: JornadaLista, minutos = 80) => {
+      const r = await caja.consultas.conciliacionDeLaJornada(j.ctx(minutos), j.entrada);
+      if (!r.ok) throw new Error(`conciliación: ${JSON.stringify(r.error)}`);
+      return r.valor;
+    };
+
+    it("el informe de la jornada cerrada trae sus correcciones por orden de registro, con importe exacto y con signo, la caja, el medio y quién y cuándo; no suma a nada", async () => {
+      const { m, ayer, hoy } = await escenario();
+      const antes = await concil(ayer);
+      expect(antes.correccionesPosteriores).toEqual([]);
+      const primera = await registrar(m, ayer, hoy, { importe: pesos("-2000.00") }, 20);
+      const segunda = await registrar(
+        m,
+        ayer,
+        hoy,
+        { importe: pesos("350.50"), motivo: "Sobrante" },
+        21,
+      );
+      expect(primera.ok && segunda.ok).toBe(true);
+      const despues = await concil(ayer);
+      expect(despues.correccionesPosteriores.map((c) => [c.importe.monto, c.motivo])).toEqual([
+        ["-2000.00", "Faltante de la jornada cerrada"],
+        ["350.50", "Sobrante"],
+      ]);
+      expect(despues.correccionesPosteriores[0]).toMatchObject({
+        id: primera.ok ? primera.valor.diferenciaId : "",
+        sesionCorregidaId: ayer.sesionId,
+        cajaNombre: "Caja 1",
+        medioTipo: "EFECTIVO",
+        fechaDeRegistro: hoy.fecha,
+        registradoPor: m.persona,
+        registradoEn: hoy.ctx(20).ahora.toISOString(),
+      });
+      // Lo cerrado no cambia: ni líneas ni cobrado contra el ticket ni los ajustes viejos.
+      expect({ ...despues, correccionesPosteriores: [] }).toEqual({
+        ...antes,
+        correccionesPosteriores: [],
+      });
+    });
+
+    it("una corrección que entró en la jornada de MAÑANA se ve YA en el informe de la jornada original (DEC-CAJ-116), y no en el de la jornada donde entró", async () => {
+      const { m, ayer, hoy } = await escenario();
+      await cerrarLaCajaDeHoy(hoy);
+      await cerrarLaJornadaEntera(hoy);
+      const r = await registrar(m, ayer, hoy, {}, 300);
+      expect(r).toMatchObject({
+        ok: true,
+        valor: { fechaDeEntrada: fechaLocal(instanteLocal(3, "10:00")) },
+      });
+      expect((await concil(ayer, 310)).correccionesPosteriores).toHaveLength(1);
+      expect((await concil(hoy, 311)).correccionesPosteriores).toEqual([]);
+    });
+
+    it("la jornada que no está cerrada no trae correcciones, y la de otra empresa no ve las de esta", async () => {
+      const a = await escenario();
+      const b = await escenario();
+      expect((await registrar(a.m, a.ayer, a.hoy)).ok).toBe(true);
+      expect((await concil(a.hoy)).correccionesPosteriores).toEqual([]);
+      expect((await concil(a.ayer)).correccionesPosteriores).toHaveLength(1);
+      expect((await concil(b.ayer)).correccionesPosteriores).toEqual([]);
+      // Con el contexto de la otra empresa, la sucursal y la jornada de esta no existen: nada se filtra (la lectura lleva la empresa en el filtro).
+      const ajena = await caja.consultas.conciliacionDeLaJornada(b.ayer.ctx(90), {
+        sucursalId: a.m.sucursal,
+        fechaDeNegocio: a.ayer.fecha,
+      });
+      expect(ajena.ok ? ajena.valor.correccionesPosteriores : []).toEqual([]);
     });
   });
 
@@ -442,17 +531,6 @@ describe.skipIf(base === null)("cierre del día: la diferencia de jornada cerrad
 
   // =============================================================================================
   describe("la jornada en la que entra y el control del cierre (DEC-CAJ-116)", () => {
-    const cerrarLaCajaDeHoy = async (j: JornadaLista) => {
-      const cerrada = await caja.casos.cerrarSesion(j.ctx(30), {
-        sesionId: j.sesionId,
-        conteo: { billetes: [{ denominacion: 100, cantidad: 1 }], monedas: pesos("0.00") },
-        otros: [],
-        conformeGeneral: false,
-        observacion: null,
-      });
-      expect(cerrada.ok, JSON.stringify(cerrada)).toBe(true);
-    };
-
     it("con hoy ABIERTA entra en hoy y aparece en el control del cierre de hoy: solo informa, no impide cerrar y reconocerlo no hace falta", async () => {
       const { m, ayer, hoy } = await escenario();
       expect((await registrar(m, ayer, hoy)).ok).toBe(true);

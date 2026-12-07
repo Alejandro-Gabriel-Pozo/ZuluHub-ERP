@@ -12,6 +12,7 @@ import { Insignia } from "../../componentes/Insignia";
 import { ErrorDelDetalle } from "../../patrones/ErrorDelDetalle";
 import { BotonDeAccionDelCierre, type AccionDelCierre } from "./BotonDeAccionDelCierre.cliente";
 import { ControlesQueSoloInforman, GrupoDeControles } from "./GrupoDeControles";
+import { CorreccionesPosteriores } from "./CorreccionesPosteriores";
 import { ListaDeCobros } from "./ListaDeCobros";
 import { LineaDeConciliacion } from "./LineaDeConciliacion.cliente";
 import { ModalDeCorregirMedio } from "./ModalDeCorregirMedio.cliente";
@@ -294,6 +295,10 @@ export function PantallaDelCierre({ modelo, servidor }: Props) {
             ))}
           </Lista>
         </Plegable>
+        <CorreccionesPosteriores
+          titulo={modelo.tituloDeLasCorrecciones}
+          correcciones={modelo.correcciones}
+        />
         <Plegable rotulo={texto({}, "ventas.ticket.cobros")}>
           <ListaDeCobros
             cobros={modelo.cobros ?? []}
