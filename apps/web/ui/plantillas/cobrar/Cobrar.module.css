@@ -90,13 +90,13 @@
 /* Medio e importe lado a lado; en pantallas angostas se apilan (la maqueta no dice el ancho: 22 rem alcanza para dos campos). */
 .medioEImporte {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--espacio-3);
 }
 
 @media (max-width: 22rem) {
   .medioEImporte {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
