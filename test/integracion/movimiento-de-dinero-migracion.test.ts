@@ -204,7 +204,7 @@ describe.skipIf(base === null)("migración 0091: movimiento de dinero (SQL direc
     const acto = await insertarActo(s, sesion, {
       sentido: "SALIDA",
       importe,
-      categoria: "GASTO_MENOR",
+      categoria: "PROPINA_ENTREGADA",
       motivo: "Retiro de prueba",
       movimientoId: egreso,
       ...extra,
@@ -365,7 +365,7 @@ describe.skipIf(base === null)("migración 0091: movimiento de dinero (SQL direc
       await conAppDe(b(), m, async (s) => {
         const otroActo = textoDe(await insertarActo(s, sesion, { importe: "1.00" }), "id");
         for (const columna of [
-          { categoria: "GASTO_MENOR" },
+          { categoria: "PROPINA_ENTREGADA" },
           { motivo: "Algo" },
           { referencia: "R1" },
           { movimientoId: randomUUID() },
@@ -400,7 +400,7 @@ describe.skipIf(base === null)("migración 0091: movimiento de dinero (SQL direc
           insertarActo(s, sesion, {
             sentido: "SALIDA",
             importe: "3.00",
-            categoria: "GASTO_MENOR",
+            categoria: "PROPINA_ENTREGADA",
             motivo: "Prueba",
             movimientoId: e,
             ...extra,
@@ -430,7 +430,7 @@ describe.skipIf(base === null)("migración 0091: movimiento de dinero (SQL direc
           insertarActo(s, sesion, {
             sentido: "SALIDA",
             importe: "3.00",
-            categoria: "GASTO_MENOR",
+            categoria: "PROPINA_ENTREGADA",
             motivo: "Prueba",
             movimientoId: e,
             ...extra,
@@ -662,7 +662,7 @@ describe.skipIf(base === null)("migración 0091: movimiento de dinero (SQL direc
           insertarActo(s, sesion, {
             sentido: "SALIDA",
             importe,
-            categoria: "GASTO_MENOR",
+            categoria: "PROPINA_ENTREGADA",
             motivo: "x",
             movimientoId,
           });
@@ -693,7 +693,7 @@ describe.skipIf(base === null)("migración 0091: movimiento de dinero (SQL direc
           await insertarActo(s, sesion, {
             sentido: "SALIDA",
             importe: "3.00",
-            categoria: "GASTO_MENOR",
+            categoria: "PROPINA_ENTREGADA",
             motivo: "x",
             movimientoId: e,
           }),
@@ -1114,7 +1114,7 @@ describe.skipIf(base === null)("migración 0091: movimiento de dinero (SQL direc
             const a = await insertarActo(s, sesion, {
               sentido: "SALIDA",
               importe: "12.00",
-              categoria: "GASTO_MENOR",
+              categoria: "PROPINA_ENTREGADA",
               motivo: "Doble clic",
               movimientoId: textoDe(e, "id"),
               clave,
@@ -1167,7 +1167,7 @@ describe.skipIf(base === null)("migración 0091: movimiento de dinero (SQL direc
             const a = await insertarActo(s, sesion, {
               sentido: "SALIDA",
               importe,
-              categoria: "GASTO_MENOR",
+              categoria: "PROPINA_ENTREGADA",
               motivo: "A la vez",
               movimientoId: textoDe(e, "id"),
             });
@@ -1491,6 +1491,16 @@ describe.skipIf(base === null)("migración 0091: movimiento de dinero (SQL direc
       const c = new pg.Client({ connectionString: aparte.base.dueno });
       await c.connect();
       try {
+        // La marca de una salida con su gasto (0135) apunta a los movimientos de dinero: se baja primero (repetirla no cambia nada).
+        const deLaMarca = await readFile(
+          join(
+            CARPETA_DE_MIGRACIONES,
+            "reversiones",
+            "0135_revertir_salida_de_dinero_con_gasto.sql",
+          ),
+          "utf8",
+        );
+        await c.query(deLaMarca);
         const reversion = await readFile(join(CARPETA_DE_MIGRACIONES, REVERSION), "utf8");
         const migracion = await readFile(join(CARPETA_DE_MIGRACIONES, MIGRACION), "utf8");
         const estado = async () =>
@@ -1564,7 +1574,7 @@ describe.skipIf(base === null)("migración 0091: movimiento de dinero (SQL direc
             acepta(
               await s.intentar(
                 `insert into movimiento_de_dinero (empresa_id, sucursal_id, sesion_id, sentido, importe, categoria, motivo, movimiento_id, clave, huella, registrado_por, registrado_en)
-                 values ($1, $2, $3, 'SALIDA', 4, 'GASTO_MENOR', 'Reversion', $4, $5, $6, $7, $8)`,
+                 values ($1, $2, $3, 'SALIDA', 4, 'PROPINA_ENTREGADA', 'Reversion', $4, $5, $6, $7, $8)`,
                 [
                   mundo.empresa,
                   mundo.sucursal,

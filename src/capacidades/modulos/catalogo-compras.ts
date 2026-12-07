@@ -31,6 +31,7 @@ export const MODULO_DE_COMPRAS = {
     "comprobantes_de_proveedor.pagar": { capacidad: null, efecto: "CREA_AMPLIA" },
     "comprobantes_de_proveedor.anular": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     "comprobantes_de_proveedor.anular_pago": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+    "comprobantes_de_proveedor.reemplazar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     "ordenes_de_compra.ver": { capacidad: null, efecto: "LECTURA" },
     "ordenes_de_compra.crear": { capacidad: null, efecto: "CREA_AMPLIA" },
     "ordenes_de_compra.pedir": { capacidad: null, efecto: "CREA_AMPLIA" },
@@ -40,11 +41,27 @@ export const MODULO_DE_COMPRAS = {
     "devoluciones_a_proveedor.registrar": { capacidad: null, efecto: "CREA_AMPLIA" },
     "devoluciones_a_proveedor.anular": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     "notas_de_credito_de_proveedor.ver": { capacidad: null, efecto: "LECTURA" },
+    "notas_de_debito_de_proveedor.ver": { capacidad: null, efecto: "LECTURA" },
     "notas_de_credito_de_proveedor.registrar": { capacidad: null, efecto: "CREA_AMPLIA" },
+    "notas_de_debito_de_proveedor.registrar": { capacidad: null, efecto: "CREA_AMPLIA" },
     "notas_de_credito_de_proveedor.anular": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+    "notas_de_debito_de_proveedor.anular": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     "diferencias_de_compra.ver": { capacidad: null, efecto: "LECTURA" },
     "diferencias_de_compra.resolver": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     "compras.configurar": { capacidad: null, efecto: "CREA_AMPLIA" },
+    "compras.configurar_tolerancias": { capacidad: null, efecto: "CREA_AMPLIA" },
     "compras.corregir": { capacidad: null, efecto: "CREA_AMPLIA" },
+    // Exportar a Excel (dueño, 25/11/2026): mirar y bajar un archivo; no crea ni cierra nada de compras (la auditoría es un registro, no un efecto de negocio).
+    "compras.exportar": { capacidad: null, efecto: "LECTURA" },
+    // Rubros de gasto (dueño, 03/12/2026; tramo GS-1): crear y desactivar los rubros con los que se imputan los gastos. `gastos.ver`, `gastos.registrar` y `gastos.anular` (nombres ya aprobados por el dueño; GS-2) son los de la factura de un gasto: mirar la lista y la ficha, registrar uno «a pagar» y anularlo.
+    "rubros_de_gasto.administrar": { capacidad: null, efecto: "CREA_AMPLIA" },
+    // Ver los rubros activos (GS-CAJA; dueño, 04/12/2026, opción A): quien carga una salida de dinero elige el rubro sin poder crearlos ni desactivarlos.
+    "rubros_de_gasto.ver": { capacidad: null, efecto: "LECTURA" },
+    "gastos.ver": { capacidad: null, efecto: "LECTURA" },
+    "gastos.registrar": { capacidad: null, efecto: "CREA_AMPLIA" },
+    "gastos.anular": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+    "gastos.ajustar_imputacion": { capacidad: null, efecto: "CREA_AMPLIA" },
+    // La cuenta del proveedor (CP-5, DEC-COM-075): ajustar a mano el saldo (asiento `AJUSTE_DE_SALDO` ±) y anular el ajuste con el espejo; el pedido de ver saldos usa `comprobantes_de_proveedor.pagar`.
+    "cuenta_de_proveedor.ajustar": { capacidad: null, efecto: "CREA_AMPLIA" },
   },
 } as const;

@@ -11,10 +11,19 @@ import type {
   VidrieraPublicada,
 } from "../../../puertos/vidriera-publica";
 import type { AlcanceDelHost } from "../../../capacidades/experiencia/puerta";
-import type { PartesDeDireccion } from "../../../capacidades/activos/direccion-externa";
+import {
+  armarDestinoDeImagenDelPortal,
+  armarDestinoDeLogo,
+  type PartesDeDireccion,
+} from "../../../capacidades/activos/direccion-externa";
 import type { CaraDeVidriera } from "../../../capacidades/experiencia/vidriera/caras";
 import type { ModeloDeVidriera } from "../../../capacidades/experiencia/vidriera/modelos";
-import { ocultoPor, type Disponibilidad, type EstadoDeCarta } from "./carta-publica";
+import {
+  ocultoPor,
+  type Disponibilidad,
+  type EstadoDeCarta,
+  type RedesDeCarta,
+} from "./carta-publica";
 import { filaConPrecio } from "./fila-con-precio";
 
 /**
@@ -29,6 +38,8 @@ export type OpcionLeida = Readonly<{
   nombre: string;
   /** El recargo de la EMPRESA de la última versión de la opción (texto decimal). */
   recargoDeLaVersion: string;
+  /** La descripción breve de la opción (de su ficha, 0126), o `null` si no tiene ficha o la ficha está desactivada. Ausente en lecturas viejas: se trata igual que `null`. */
+  descripcion?: string | null;
   /**
    * `precio_vigente` de ESTA opción en la sucursal de la carta: en una opción de un grupo de tamaño es el precio final del tamaño; en un adicional, el recargo propio de
    * la sucursal (si lo hay). `null` si no hay ninguna fila.
@@ -40,6 +51,8 @@ export type GrupoLeido = Readonly<{
   titulo: string;
   clase: "VARIANTE" | "INCLUIDA" | "ADICIONAL";
   esObligatorio: boolean;
+  /** 0127: el comerciante puso el grupo en la guía de la carta (ausente = no). */
+  apareceEnLaGuia?: boolean;
   /** Las opciones ACTIVAS, en el orden del comerciante. */
   opciones: readonly OpcionLeida[];
 }>;
@@ -73,9 +86,14 @@ export type CartaLeida = Readonly<{
     cara: CaraDeVidriera | null;
     colorPropio: string | null;
     logo: PartesDeDireccion | null;
+    /** La portada del Libro (0124) y las redes (0125), tal cual están guardadas. */
+    portada: PartesDeDireccion | null;
+    redes: RedesDeCarta;
   }>;
   /** El color de la empresa para sus cartas (`identidad_de_carta_empresa.color_principal`); `null` si no cargó ninguno (rige el color de la marca). */
   colorDeLaEmpresa: string | null;
+  /** Las cuentas del proveedor que la empresa de la carta tiene declaradas y ACTIVAS (0102): de otra, un logo no se muestra ni se trae. */
+  cuentasDeImagen: readonly string[];
   sucursalActiva: boolean;
   /** La empresa dueña de la carta y su tenant: con ellos la puerta pública lee el plan (T6), siempre acotado por el código de la carta. */
   empresaId: EmpresaId;
@@ -94,9 +112,15 @@ export type CartaLeida = Readonly<{
 
 const CERO = "0";
 
-const opcionConRecargo = (nombre: string, recargo: string): OpcionConRecargo => ({
+const opcionConRecargo = (
+  nombre: string,
+  recargo: string,
+  descripcion: string | null = null,
+): OpcionConRecargo => ({
   nombre,
   recargo,
+  // Solo viaja cuando hay: las lecturas sin ficha salen exactamente como antes.
+  ...(descripcion === null ? {} : { descripcion }),
 });
 
 /**
@@ -118,8 +142,13 @@ function gruposConRecargos(
     .filter((g) => g.opciones.length > 0 && incluir(g))
     .map((g) => ({
       titulo: g.titulo,
+      ...(g.apareceEnLaGuia === true ? { enGuia: true } : {}),
       opciones: g.opciones.map((o) =>
-        opcionConRecargo(o.nombre, g.clase === "INCLUIDA" ? CERO : recargoDe(o)),
+        opcionConRecargo(
+          o.nombre,
+          g.clase === "INCLUIDA" ? CERO : recargoDe(o),
+          o.descripcion ?? null,
+        ),
       ),
     }));
 }
@@ -206,8 +235,21 @@ export function armarVidrieraPublicada(
       cara: leida.carta.cara,
       colorPropio: leida.carta.colorPropio,
       colorDeLaEmpresa: leida.colorDeLaEmpresa,
-      logo: leida.carta.logo,
+      // Un logo de una cuenta que la empresa no declaró (o retiró) NO se muestra: es «sin logo» (la inicial del nombre), con la misma regla que decide si se trae (`armarDestinoDeLogo`).
+      logo:
+        leida.carta.logo !== null && armarDestinoDeLogo(leida.carta.logo, leida.cuentasDeImagen).ok
+          ? leida.carta.logo
+          : null,
+      // La portada, con la misma regla: de una cuenta que la empresa no declaró (o retiró) NO se muestra (con la misma regla que decide si se trae: `armarDestinoDeImagenDelPortal`).
+      portada:
+        leida.carta.portada !== null &&
+        armarDestinoDeImagenDelPortal(leida.carta.portada, leida.cuentasDeImagen).ok
+          ? leida.carta.portada
+          : null,
     },
+    redes: leida.carta.redes,
+    perillasDeModelo: [],
+    cuentasDeImagen: leida.cuentasDeImagen,
     letraBase: "NORMAL",
     secciones,
   };

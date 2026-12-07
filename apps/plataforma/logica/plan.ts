@@ -22,6 +22,8 @@ export const ROTULO_DE_PERILLA: Readonly<Record<string, string>> = {
   // `vidriera_por_qr`: «Carta en línea» es el nombre de la pantalla de la carta real (carta-real-especificacion §1 E4 y §11 Q4, 12/11/2026); decisión 175 (textos
   // delegados: lo más corto). Texto de la consola de plataforma, pendiente del OK del dueño.
   vidriera_por_qr: "Carta en línea",
+  // `vidriera_modelo_libro`: la carta pública como libro (DEC-CAT-003). Texto de la consola de plataforma, lo más corto; pendiente del OK del dueño.
+  vidriera_modelo_libro: "Carta como libro",
   // `venta_por_fracciones_y_peso` (A7): «Fracciones» y «Peso» son los rótulos de «Cómo se vende» aprobados por el dueño el 14/11/2026 (`decisiones-del-dueno-2026-11.md`);
   // decisión 175 (textos delegados: lo más corto). Texto de la consola de plataforma, pendiente del OK del dueño (DEC-0372).
   venta_por_fracciones_y_peso: "Fracciones y peso",
@@ -30,6 +32,11 @@ export const ROTULO_DE_PERILLA: Readonly<Record<string, string>> = {
   // de plataforma, pendiente del OK del dueño (DEC-0702).
   recepcion_separada: "Recepción separada",
   conciliacion_de_tres_vias: "Tres vías",
+  // `roles_propios_por_empresa` (H4b T4): «Roles propios» es el nombre de la función en el diseño de permisos configurables (`h4b-permisos-configurables.md`, repositorio de
+  // documentación); decisión 175 (textos delegados: lo más corto). Texto de la consola de plataforma, pendiente del OK del dueño (DEC-1205).
+  roles_propios_por_empresa: "Roles propios",
+  // «Facturar antes de cobrar» (FAC-1): aprobado por el dueño el 26/11/2026 («Sí», Excel de decisiones pendientes del PR final, DEC-1242).
+  facturar_antes_de_cobrar: "Facturar antes de cobrar",
 };
 
 export const ROTULO_DE_MODULO: Readonly<Record<string, string>> = {
@@ -53,6 +60,8 @@ export const ROTULO_DE_MODULO: Readonly<Record<string, string>> = {
   // proveedores», el directorio) y `compras.md` («Compras»); decisión 175 (textos delegados: lo más corto).
   clientes: "Clientes y proveedores",
   compras: "Compras",
+  // SUPUESTO (DEC-1224): el nombre del módulo de cuenta corriente de clientes, en las palabras del dueño («cuentas corrientes de clientes», 25/11/2026) y lo más corto.
+  cuenta_corriente: "Cuenta corriente",
 };
 
 const buscar = (tabla: Readonly<Record<string, string>>, clave: string): string =>

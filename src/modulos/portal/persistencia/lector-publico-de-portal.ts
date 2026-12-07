@@ -3,13 +3,19 @@ import type { EstadoDeEmpresa, EstadoDeTenant } from "../../../contexto/estados"
 import { empresaId, tenantId } from "../../../primitivas/identificadores/marca";
 import type { CartaDelPortal, PortalLeido } from "../dominio/portal-publicado";
 import { COLUMNAS_PUBLICAS_DE_PORTAL, type TablasDePortal } from "./esquema";
-import { aDatosDelPortal, aTarjeta, aZona } from "./repositorio-de-portales";
+import { aDatosDelPortal, aTarjeta, aZona, imagenDeLaFila } from "./repositorio-de-portales";
 
 /** Las tablas que el portal público mira y no son del portal (0044 y 0078: columnas exactas). */
 export type PublicoDePortalDb = TablasDePortal & {
   empresa: { id: string; tenant_id: string; estado: string };
   tenant: { id: string; estado: string; marca_id: string };
   sucursal: { id: string; empresa_id: string; activa: boolean };
+  cuenta_de_imagen_declarada: {
+    empresa_id: string;
+    proveedor: string;
+    cuenta: string;
+    estado: string;
+  };
   carta_publica: {
     id: string;
     empresa_id: string;
@@ -17,6 +23,12 @@ export type PublicoDePortalDb = TablasDePortal & {
     codigo: string;
     nombre: string;
     estado: string;
+    color_propio: string | null;
+    logo_proveedor: string | null;
+    logo_cuenta: string | null;
+    logo_id_publico: string | null;
+    logo_version: string | null;
+    logo_extension: string | null;
   };
 };
 
@@ -33,6 +45,15 @@ export interface LecturaPublicaDePortales {
    * Usa la política `portal_de_empresa_publico_de_carta` (0078): quien lee una carta con su código lee el portal de SU empresa y de ninguna otra.
    */
   codigoDelPortalDeLaCarta(codigoDeCarta: string): Promise<string | null>;
+  /**
+   * Los códigos de los portales de UN host, a lo sumo `tope`, en orden estable: los de las empresas de la marca del host o, si el host es de una empresa, solo el de ella. Usa las políticas
+   * `*_publico_de_host` (0122): dentro de esta consulta fijan `app.marca_del_host` y `app.empresa_del_host`, y al terminar las vuelven a vaciar para que lo que siga en la misma transacción no vea
+   * de más. Quien llama confirma cada código con `porCodigo` (plan, cuenta, empresa que opera): esto solo dice cuáles son los candidatos.
+   */
+  codigosDelHost(
+    host: Readonly<{ marcaId: string; empresaId: string | null }>,
+    tope: number,
+  ): Promise<readonly string[]>;
 }
 
 const COMO_ESTADO_DE_EMPRESA: readonly EstadoDeEmpresa[] = [
@@ -56,6 +77,36 @@ export function crearLecturaPublicaDePortales(db: {
 }): LecturaPublicaDePortales {
   const k = db.withTables<object>();
   return {
+    async codigosDelHost(host, tope) {
+      const fijar = async (clave: string, valor: string): Promise<void> => {
+        await sql`select set_config(${clave}, ${valor}, true)`.execute(k);
+      };
+      const variables = [
+        "app.marca_del_host",
+        "app.empresa_del_host",
+        "app.tenants_del_host",
+        "app.empresas_del_host",
+      ] as const;
+      try {
+        // Paso a paso, cada paso con lo que la base le dejó ver al anterior (sin subconsultas entre políticas, 0122): la marca → sus tenants → sus empresas → sus portales.
+        await fijar("app.marca_del_host", host.marcaId);
+        await fijar("app.empresa_del_host", host.empresaId ?? "");
+        const tenants = await k.selectFrom("tenant").select(["id"]).orderBy("id").execute();
+        await fijar("app.tenants_del_host", tenants.map((t) => t.id).join(","));
+        const empresas = await k.selectFrom("empresa").select(["id"]).orderBy("id").execute();
+        await fijar("app.empresas_del_host", empresas.map((e) => e.id).join(","));
+        const filas = await k
+          .selectFrom("portal_de_empresa")
+          .select(["codigo"])
+          .orderBy("codigo")
+          .limit(tope)
+          .execute();
+        return filas.map((f) => f.codigo);
+      } finally {
+        // Lo que siga en la misma transacción no tiene que ver de más.
+        for (const clave of variables) await fijar(clave, "");
+      }
+    },
     async porCodigo(codigo) {
       // El código de la visita: desde acá y hasta el final de la transacción, las políticas dejan ver solo ese portal y lo suyo.
       await sql`select set_config('app.codigo_de_portal', ${codigo}, true)`.execute(k);
@@ -97,7 +148,17 @@ export function crearLecturaPublicaDePortales(db: {
         .execute();
       const cartas = await k
         .selectFrom("carta_publica")
-        .select(["sucursal_id", "codigo", "nombre"])
+        .select([
+          "sucursal_id",
+          "codigo",
+          "nombre",
+          "color_propio",
+          "logo_proveedor",
+          "logo_cuenta",
+          "logo_id_publico",
+          "logo_version",
+          "logo_extension",
+        ])
         .where("empresa_id", "=", fila.empresa_id)
         .where("estado", "=", "EN_LINEA")
         .orderBy("sucursal_id")
@@ -108,7 +169,17 @@ export function crearLecturaPublicaDePortales(db: {
         .where("empresa_id", "=", fila.empresa_id)
         .where("activa", "=", true)
         .execute();
+      // Las cuentas ACTIVAS de la empresa de este portal (la política `cuenta_de_imagen_publico_de_portal` de 0118 deja ver solo esas): una imagen de otra cuenta no se sirve.
+      const cuentas = await k
+        .selectFrom("cuenta_de_imagen_declarada")
+        .select(["cuenta"])
+        .where("empresa_id", "=", fila.empresa_id)
+        .where("proveedor", "=", "CLOUDINARY")
+        .where("estado", "=", "ACTIVA")
+        .orderBy("cuenta")
+        .execute();
       return {
+        cuentasDeImagen: cuentas.map((x) => x.cuenta),
         sucursalesAbiertas: abiertas.map((x) => x.id),
         id: fila.id,
         codigo: fila.codigo,
@@ -124,6 +195,14 @@ export function crearLecturaPublicaDePortales(db: {
           sucursalId: c.sucursal_id,
           codigo: c.codigo,
           nombre: c.nombre,
+          colorPropio: c.color_propio,
+          logo: imagenDeLaFila({
+            proveedor: c.logo_proveedor,
+            cuenta: c.logo_cuenta,
+            idPublico: c.logo_id_publico,
+            version: c.logo_version,
+            extension: c.logo_extension,
+          }),
         })),
       };
     },

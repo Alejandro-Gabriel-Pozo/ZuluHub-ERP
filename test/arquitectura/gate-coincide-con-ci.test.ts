@@ -62,10 +62,25 @@ const todosLosClasificados = (c: Clasificacion): string[] => [
 ];
 
 /**
+ * La compilación de la web, los componentes y el recorrido (CI liviano, dueño 25/11/2026): en un pull request hacia la rama de integración se saltean si el plan dice que el cambio no toca la web
+ * (`toca_web == 'false'`); en push, la nocturna y a pedido corren siempre, y si el plan cae o no dice nada (salida vacía) CORREN. El Gate acepta el salto solo así (`evaluar-gate.cjs`).
+ */
+const SI_DE_LA_WEB = {
+  si: "${{ !cancelled() && github.event.pull_request.draft != true && (github.event_name == 'push' || needs.mutacion-plan.outputs.toca_web != 'false') }}",
+  motivo:
+    "se saltea solo si el plan terminó bien y dijo toca_web == 'false' en un pull request hacia la rama de integración (CI liviano); ante un plan caído o una salida vacía corre",
+};
+
+/**
  * Los únicos `if:` de job que hoy existen, cada uno con su motivo. Un job que no figura acá no puede
  * tener `if`: un `if` en un job obligatorio es una forma de saltearlo sin que nadie lo note.
  */
 const SI_DE_JOB_ESPERADO: Readonly<Record<string, { si: string; motivo: string }>> = {
+  pruebas: {
+    si: "github.event.pull_request.draft != true",
+    motivo:
+      "un borrador no corre lo pesado (dueño, 01/12/2026); el Gate FALLA mientras el pull request sea borrador (`BORRADOR`), así que un salto por borrador nunca cuenta como verde",
+  },
   dependencias: {
     si: "github.event_name == 'pull_request'",
     motivo:
@@ -77,15 +92,18 @@ const SI_DE_JOB_ESPERADO: Readonly<Record<string, { si: string; motivo: string }
       "en push a main no corre (corre solo lo rápido; el Gate acepta el plan, la mutación y Estabilidad saltados solo en push: SALTABLES_EN_PUSH); en la nocturna, a pedido y en un pull request corre siempre",
   },
   estabilidad: {
-    si: "github.event_name != 'push' && (github.event_name != 'pull_request' || needs.mutacion-plan.outputs.estabilidad == 'true')",
+    si: "github.event.pull_request.draft != true && github.event_name != 'push' && (github.event_name != 'pull_request' || needs.mutacion-plan.outputs.estabilidad == 'true')",
     motivo:
       "corre siempre en la nocturna y a pedido, nunca en push a main (corrió en su pull request); en un pull request, solo si el plan dice que el cambio puede afectar a la integración (el Gate acepta el salto solo así)",
   },
   mutacion: {
-    si: "needs.mutacion-plan.outputs.hay == 'true'",
+    si: "github.event.pull_request.draft != true && needs.mutacion-plan.outputs.hay == 'true'",
     motivo:
       "sin grupos que correr no hay matriz; el Gate lo acepta skipped solo si el plan terminó bien",
   },
+  web: SI_DE_LA_WEB,
+  componentes: SI_DE_LA_WEB,
+  recorrido: SI_DE_LA_WEB,
   gate: {
     si: "always()",
     motivo:
@@ -271,11 +289,26 @@ function verificarCI(texto: string, clasificacion: Clasificacion = CLASIFICACION
         `«${elGate.id}»: ya no le pasa \`EVENTO: \${{ github.event_name }}\` a evaluar-gate (sin él, Estabilidad saltada nunca es válida)`,
       );
     }
+    // El Gate FALLA en un borrador: sin `BORRADOR` un borrador con lo pesado saltado podría contar como verde (dueño, 01/12/2026).
+    if (!elGate.texto.includes("BORRADOR: ${{ github.event.pull_request.draft }}")) {
+      problemas.push(
+        "el Gate no recibe `BORRADOR: ${{ github.event.pull_request.draft }}`: un borrador podría quedar verde sin haber corrido lo pesado",
+      );
+    }
     if (!elGate.texto.includes("NEEDS: ${{ toJSON(needs) }}")) {
       problemas.push(
         `«${elGate.id}»: ya no le pasa \`NEEDS: \${{ toJSON(needs) }}\` a evaluar-gate`,
       );
     }
+  }
+
+  // (e2) Borradores (dueño, 01/12/2026): al marcarlo «listo para revisión» tiene que disparar lo pesado, y al volverlo borrador, cancelarlo.
+  if (
+    !texto.includes("types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]")
+  ) {
+    problemas.push(
+      "el evento `pull_request` ya no incluye `ready_for_review` y `converted_to_draft`: al marcar el borrador «listo» no correría lo pesado",
+    );
   }
 
   // (f) La política de concurrencia: los pull requests y los push a main se cancelan entre sí; la nocturna no.
@@ -291,8 +324,14 @@ function verificarCI(texto: string, clasificacion: Clasificacion = CLASIFICACION
     );
   }
 
-  // (h) `pruebas` en tres fragmentos (ver `PRUEBAS_EN_FRAGMENTOS`).
+  // (h) `pruebas` en cuatro fragmentos (ver `PRUEBAS_EN_FRAGMENTOS`).
   problemas.push(...problemasDeLosFragmentos(texto, "ci.yml"));
+  // (h3) Los locks del Postgres de las pruebas (ver `PIEZAS_DE_LOS_LOCKS`).
+  problemas.push(...problemasDeLosLocks(texto, "ci.yml", ["pruebas", "estabilidad"]));
+  // (h2) `recorrido` en tres fragmentos (ver `RECORRIDO_EN_FRAGMENTOS`).
+  problemas.push(
+    ...problemasDeLosFragmentos(texto, "ci.yml", "recorrido", RECORRIDO_EN_FRAGMENTOS),
+  );
 
   // (g) Las copias de Estabilidad por evento: 3 en un pull request, 12 en la nocturna y a pedido.
   const matriz = leerMatrizDeEstabilidad(texto);
@@ -301,6 +340,9 @@ function verificarCI(texto: string, clasificacion: Clasificacion = CLASIFICACION
       `estabilidad: la matriz de copias es ${matriz === undefined ? "(ninguna)" : `«${matriz}»`} y debe ser «${MATRIZ_DE_ESTABILIDAD_ESPERADA}» (3 copias en un pull request, 12 en la nocturna y a pedido)`,
     );
   }
+
+  // (g2) Cada copia de Estabilidad en dos fragmentos (ver `ESTABILIDAD_EN_FRAGMENTOS`).
+  problemas.push(...problemasDeLaEstabilidadEnFragmentos(texto));
 
   // (c) y (e) Por cada job clasificado que existe: sin fallos tragados, sin saltos, con tope.
   for (const id of clasificados) {
@@ -318,6 +360,14 @@ function verificarCI(texto: string, clasificacion: Clasificacion = CLASIFICACION
     if (permitido !== undefined && job.si !== permitido.si) {
       problemas.push(
         `«${id}»: su \`if\` es ${job.si === undefined ? "(ninguno)" : `«${job.si}»`} y debe ser «${permitido.si}» (${permitido.motivo})`,
+      );
+    }
+    if (
+      permitido === SI_DE_LA_WEB &&
+      JSON.stringify(job.needs) !== JSON.stringify(["mutacion-plan"])
+    ) {
+      problemas.push(
+        `«${id}»: tiene que esperar al plan (needs: mutacion-plan) para leer \`toca_web\`; hoy espera a [${job.needs.join(", ")}]`,
       );
     }
     const pasosPermitidos = [...(SI_DE_PASOS_ESPERADOS[id] ?? [])].sort();
@@ -361,39 +411,63 @@ const COPIAS_DE_ESTABILIDAD: Readonly<Record<string, number>> = {
   workflow_dispatch: 12,
 };
 /**
- * `pruebas` corre en TRES fragmentos de la suite (`vitest --shard`; decisión del dueño, 17/11/2026, opción B). Previene: el timeout de un job monolítico al borde del límite
+ * `pruebas` corre en CUATRO fragmentos de la suite (`vitest --shard`; tres desde la decisión del dueño del 17/11/2026, opción B; cuatro desde el 27/11/2026, cuando partir `recorrido` dejó a `pruebas` como camino crítico: 10,6 min de mediana con tres). Previene: el timeout de un job monolítico al borde del límite
  * (run 43989591478: 20 min 16 s y 20 min 5 s cancelados) y que un fragmento se pierda sin que nadie lo note: la matriz es EXACTAMENTE [1, 2, 3], el total sale de `strategy.job-total`
  * (nunca un número escrito a mano que se desfase de la matriz), el fragmento llega por `PEDERNAL_FRAGMENTO` (lo lee `vitest.config.ts`; el paso sigue siendo `npm test`, que es lo que el guardián de contratos exige) y `fail-fast: false` deja correr y ver a todos. El resultado del job que ve el Gate (`needs.pruebas.result`) es
  * el agregado de la matriz: success solo si TODOS los fragmentos dieron success; cualquiera fallido o cancelado lo deja en failure o cancelled (fail-closed).
  */
 const PRUEBAS_EN_FRAGMENTOS = {
-  matriz: "[1, 2, 3]",
+  matriz: "[1, 2, 3, 4]",
   comando: "- run: npm test",
   entorno: ["PEDERNAL_FRAGMENTO: ${{ matrix.shard }}/${{ strategy.job-total }}"],
   topePorFragmento: 20,
 } as const;
 
-/** Las líneas de `strategy` del job `pruebas` y su comando de pruebas, o un motivo si no cumple. */
-function problemasDeLosFragmentos(texto: string, archivo: string): string[] {
-  const cuerpo = leerJobs(texto).get("pruebas")?.texto ?? "";
+/** Lo que fija cada job que corre en fragmentos de `vitest --shard`. */
+interface FragmentosEsperados {
+  matriz: string;
+  comando: string;
+  entorno: readonly string[];
+  topePorFragmento: number;
+}
+
+/**
+ * `recorrido` corre en TRES fragmentos de los recorridos (la app real con Chromium y Postgres; 26/11/2026). Previene: el timeout de un job serial al borde del límite (mediana 13,7 min, máximo 15,0; dos
+ * cancelaciones seguidas en c03db61a con 40 de 42 archivos en verde). Por fragmento ~6-7 min (reparto real medido: 252, 228 y 249 s de pruebas); el tope de 15 es más del doble.
+ */
+const RECORRIDO_EN_FRAGMENTOS: FragmentosEsperados = {
+  matriz: "[1, 2, 3]",
+  comando: "- run: npm run test:recorrido",
+  entorno: ["PEDERNAL_FRAGMENTO: ${{ matrix.shard }}/${{ strategy.job-total }}"],
+  topePorFragmento: 15,
+};
+
+/** Las líneas de `strategy` de un job en fragmentos y su comando de pruebas, o un motivo si no cumple. */
+function problemasDeLosFragmentos(
+  texto: string,
+  archivo: string,
+  job = "pruebas",
+  fijado: FragmentosEsperados = PRUEBAS_EN_FRAGMENTOS,
+): string[] {
+  const cuerpo = leerJobs(texto).get(job)?.texto ?? "";
   const problemas: string[] = [];
   const esperado = (condicion: boolean, motivo: string) => {
-    if (!condicion) problemas.push(`${archivo}: pruebas: ${motivo}`);
+    if (!condicion) problemas.push(`${archivo}: ${job}: ${motivo}`);
   };
   const lineas = cuerpo.split("\n").map((l) => l.replace(/\s+#.*$/, "").trimEnd());
   esperado(
-    lineas.includes(`        shard: ${PRUEBAS_EN_FRAGMENTOS.matriz}`),
-    `la matriz de fragmentos tiene que ser \`shard: ${PRUEBAS_EN_FRAGMENTOS.matriz}\` (tres fragmentos, ninguno de menos)`,
+    lineas.includes(`        shard: ${fijado.matriz}`),
+    `la matriz de fragmentos tiene que ser \`shard: ${fijado.matriz}\` (${fijado.matriz.split(",").length} fragmentos, ninguno de menos)`,
   );
   esperado(
     lineas.includes("      fail-fast: false"),
     "falta `fail-fast: false` (un fragmento caído no puede cancelar a los otros)",
   );
   esperado(
-    lineas.some((l) => l.trim() === PRUEBAS_EN_FRAGMENTOS.comando),
-    `el comando de pruebas tiene que ser \`${PRUEBAS_EN_FRAGMENTOS.comando.slice(2)}\` (cada fragmento corre solo el suyo y el total sale de la matriz)`,
+    lineas.some((l) => l.trim() === fijado.comando),
+    `el comando de pruebas tiene que ser \`${fijado.comando.slice(2)}\` (cada fragmento corre solo el suyo y el total sale de la matriz)`,
   );
-  for (const variable of PRUEBAS_EN_FRAGMENTOS.entorno) {
+  for (const variable of fijado.entorno) {
     esperado(
       lineas.some((l) => l.trim() === variable),
       `falta \`${variable}\` en el paso de las pruebas`,
@@ -404,12 +478,87 @@ function problemasDeLosFragmentos(texto: string, archivo: string): string[] {
     "falta `PEDERNAL_FRAGMENTO` con el total de la matriz: el total escrito a mano se desfasa de la matriz",
   );
   esperado(
-    lineas.includes(`    timeout-minutes: ${PRUEBAS_EN_FRAGMENTOS.topePorFragmento}`),
-    `el tope por fragmento tiene que ser ${PRUEBAS_EN_FRAGMENTOS.topePorFragmento} min (casi 3 veces los ~7 min esperados por fragmento)`,
+    lineas.includes(`    timeout-minutes: ${fijado.topePorFragmento}`),
+    `el tope por fragmento tiene que ser ${fijado.topePorFragmento} min (el decidido para este job)`,
   );
   esperado(
     lineas.some((l) => l.trim() === "image: postgres:18"),
     "cada fragmento tiene su propio Postgres 18 (service container del job)",
+  );
+  return problemas;
+}
+
+/**
+ * El Postgres de las pruebas de integración sube `max_locks_per_transaction` a 256 (el valor por defecto, 64, agotó la tabla de locks compartida: `53200 out of shared memory`, #648, 27/11/2026,
+ * cuando la prueba de 500 cobros contra el cierre coincidió en el mismo servidor con otras). Solo se aplica al arrancar: el paso reinicia el contenedor del servicio y comprueba el valor.
+ * Con solo `max_locks_per_transaction` el 53200 siguió (#651): las transacciones SERIALIZABLE usan otra tabla, la de locks de predicado (`max_pred_locks_per_transaction`, 512).
+ * Falla si un job que corre las pruebas de integración (`pruebas`, `estabilidad`) pierde alguna de esas cuatro piezas: el ajuste, el reinicio, la espera o la comprobación.
+ */
+const PIEZAS_DE_LOS_LOCKS: readonly (readonly [string, string])[] = [
+  ["ALTER SYSTEM SET max_locks_per_transaction = 256", "el ajuste a 256"],
+  [
+    "ALTER SYSTEM SET max_pred_locks_per_transaction = 512",
+    "el ajuste de los locks de predicado a 512 (transacciones SERIALIZABLE)",
+  ],
+  [
+    'docker restart $(docker ps --filter "ancestor=postgres:18" --format "{{.ID}}")',
+    "el reinicio del contenedor",
+  ],
+  ['pg_isready -d "$PRUEBAS_DATABASE_URL"', "la espera a que vuelva a aceptar conexiones"],
+  [
+    'SHOW max_locks_per_transaction")" = "256"',
+    "la comprobación del valor (sin ella el job correría con la tabla chica sin saberlo)",
+  ],
+  ['SHOW max_pred_locks_per_transaction")" = "512"', "la comprobación de los locks de predicado"],
+];
+
+function problemasDeLosLocks(texto: string, archivo: string, jobs: readonly string[]): string[] {
+  const problemas: string[] = [];
+  for (const job of jobs) {
+    const cuerpo = leerJobs(texto).get(job)?.texto ?? "";
+    for (const [pieza, que] of PIEZAS_DE_LOS_LOCKS) {
+      if (!cuerpo.includes(pieza))
+        problemas.push(`${archivo}: ${job}: falta ${que} (max_locks_per_transaction)`);
+    }
+  }
+  return problemas;
+}
+
+/**
+ * `estabilidad` parte CADA copia de la integración en DOS fragmentos (`vitest --shard` por `PEDERNAL_FRAGMENTO`, cada uno con su propio Postgres; dueño, 06/12/2026, acortar el CI sin cambiar qué se prueba). Previene: una copia en un solo job
+ * tardaba 20 a 37 min según la máquina (medido en 4 nocturnas y 8 pull requests, 03 al 06/12/2026) y era lo más lento de un pull request; y que partirla pierda pruebas sin que nadie lo note: la matriz es EXACTAMENTE `["1/2", "2/2"]`
+ * (el total viaja junto al índice: `strategy.job-total` contaría también las copias), el comando sigue siendo `npx vitest run test/integracion` y el índice llega por `PEDERNAL_FRAGMENTO` desde la matriz. Con los dos fragmentos corren exactamente
+ * los mismos archivos que la copia entera, cada uno una vez (`test/arquitectura/estabilidad-en-fragmentos.test.ts` lo comprueba con el repartidor real de Vitest).
+ */
+const ESTABILIDAD_EN_FRAGMENTOS = {
+  matriz: '["1/2", "2/2"]',
+  comando: "- run: npx vitest run test/integracion",
+  entorno: "PEDERNAL_FRAGMENTO: ${{ matrix.fragmento }}",
+} as const;
+
+/** Lo que el job `estabilidad` tiene que traer para correr su copia en fragmentos (ver `ESTABILIDAD_EN_FRAGMENTOS`). */
+function problemasDeLaEstabilidadEnFragmentos(texto: string): string[] {
+  const cuerpo = leerJobs(texto).get("estabilidad")?.texto ?? "";
+  const lineas = cuerpo.split("\n").map((l) => l.replace(/\s+#.*$/, "").trimEnd());
+  const problemas: string[] = [];
+  const esperado = (condicion: boolean, motivo: string) => {
+    if (!condicion) problemas.push(`estabilidad: ${motivo}`);
+  };
+  esperado(
+    lineas.includes(`        fragmento: ${ESTABILIDAD_EN_FRAGMENTOS.matriz}`),
+    `la matriz de fragmentos tiene que ser \`fragmento: ${ESTABILIDAD_EN_FRAGMENTOS.matriz}\` (cada copia en dos fragmentos, ninguno de menos)`,
+  );
+  esperado(
+    lineas.some((l) => l.trim() === ESTABILIDAD_EN_FRAGMENTOS.comando),
+    `el comando de pruebas tiene que ser \`${ESTABILIDAD_EN_FRAGMENTOS.comando.slice(2)}\` (cada fragmento corre solo los archivos que le tocan)`,
+  );
+  esperado(
+    lineas.some((l) => l.trim() === ESTABILIDAD_EN_FRAGMENTOS.entorno),
+    `falta \`${ESTABILIDAD_EN_FRAGMENTOS.entorno}\` en el paso de las pruebas (sin él cada fragmento correría la copia entera)`,
+  );
+  esperado(
+    lineas.includes("      fail-fast: false"),
+    "falta `fail-fast: false` (un fragmento caído no puede cancelar a los otros)",
   );
   return problemas;
 }
@@ -569,9 +718,50 @@ const CASOS: Caso[] = [
   ...CLASIFICACION.obligatorios.map((id): Caso => ({
     nombre: `agregar if: false al job obligatorio «${id}»`,
     alterar: (t) => conPropiedad(t, id, "if: false"),
-    // `mutacion-plan` ya tiene un `if` permitido (no corre en push): un segundo `if` lo cambia y se dice «debe ser».
-    esperado: [`«${id}»`, id === "mutacion-plan" ? "debe ser" : "if: false"],
+    // `mutacion-plan` y los de la web ya tienen un `if` permitido: un segundo `if` lo cambia y se dice «debe ser».
+    esperado: [
+      `«${id}»`,
+      id === "mutacion-plan" || id === "pruebas" || ["web", "componentes", "recorrido"].includes(id)
+        ? "debe ser"
+        : "if: false",
+    ],
   })),
+  ...["web", "componentes", "recorrido"].map((id): Caso => ({
+    nombre: `CI liviano: «${id}» que se saltea ante un plan caído o una salida vacía (== 'true' en vez de != 'false')`,
+    alterar: (t) =>
+      enJob(t, id, (b) =>
+        reemplazarUnico(b, "outputs.toca_web != 'false'", "outputs.toca_web == 'true'"),
+      ),
+    esperado: [`«${id}»`, "debe ser"],
+  })),
+  {
+    nombre: "CI liviano: «recorrido» sin esperar al plan",
+    alterar: (t) =>
+      enJob(t, "recorrido", (b) => reemplazarUnico(b, "    needs: mutacion-plan\n", "")),
+    esperado: ["«recorrido»"],
+  },
+  {
+    nombre:
+      "borradores: el Gate deja de recibir BORRADOR (un borrador con lo pesado saltado podría quedar verde)",
+    alterar: (t) =>
+      reemplazarUnico(t, "          BORRADOR: ${{ github.event.pull_request.draft }}\n", ""),
+    esperado: ["Gate", "BORRADOR"],
+  },
+  {
+    nombre: "borradores: «pruebas» corre también en un borrador (pierde su if)",
+    alterar: (t) =>
+      enJob(t, "pruebas", (b) =>
+        reemplazarUnico(b, "    if: github.event.pull_request.draft != true\n", ""),
+      ),
+    esperado: ["«pruebas»", "debe ser"],
+  },
+  {
+    nombre:
+      "borradores: el evento pull_request pierde ready_for_review (marcar «listo» no dispararía lo pesado)",
+    alterar: (t) =>
+      reemplazarUnico(t, "reopened, ready_for_review, converted_to_draft]", "reopened]"),
+    esperado: ["ready_for_review"],
+  },
   {
     nombre: "agregar un if que saltea al job «mutacion-plan» con la forma del de dependencias",
     alterar: (t) => conPropiedad(t, "mutacion-plan", "if: github.event_name == 'pull_request'"),
@@ -636,15 +826,17 @@ const CASOS: Caso[] = [
     esperado: ["«mutacion-plan»", "debe ser"],
   },
   {
-    nombre: "«pruebas» pierde un fragmento (la matriz queda en [1, 2])",
+    nombre: "«pruebas» pierde un fragmento (la matriz queda en [1, 2, 3])",
     alterar: (t) =>
-      enJob(t, "pruebas", (b) => reemplazarUnico(b, "shard: [1, 2, 3]", "shard: [1, 2]")),
+      enJob(t, "pruebas", (b) => reemplazarUnico(b, "shard: [1, 2, 3, 4]", "shard: [1, 2, 3]")),
     esperado: ["pruebas", "la matriz de fragmentos"],
   },
   {
-    nombre: "«pruebas» suma un fragmento sin decidirlo (la matriz queda en [1, 2, 3, 4])",
+    nombre: "«pruebas» suma un fragmento sin decidirlo (la matriz queda en [1, 2, 3, 4, 5])",
     alterar: (t) =>
-      enJob(t, "pruebas", (b) => reemplazarUnico(b, "shard: [1, 2, 3]", "shard: [1, 2, 3, 4]")),
+      enJob(t, "pruebas", (b) =>
+        reemplazarUnico(b, "shard: [1, 2, 3, 4]", "shard: [1, 2, 3, 4, 5]"),
+      ),
     esperado: ["pruebas", "la matriz de fragmentos"],
   },
   {
@@ -692,6 +884,105 @@ const CASOS: Caso[] = [
     esperado: ["pruebas", "el tope por fragmento"],
   },
   {
+    nombre: "«recorrido» pierde un fragmento (la matriz queda en [1, 2])",
+    alterar: (t) =>
+      enJob(t, "recorrido", (b) => reemplazarUnico(b, "shard: [1, 2, 3]", "shard: [1, 2]")),
+    esperado: ["recorrido", "la matriz de fragmentos"],
+  },
+  {
+    nombre: "«recorrido» pierde `fail-fast: false` (un fragmento caído cancelaría a los otros)",
+    alterar: (t) =>
+      enJob(t, "recorrido", (b) => reemplazarUnico(b, "      fail-fast: false\n", "")),
+    esperado: ["recorrido", "fail-fast"],
+  },
+  {
+    nombre: "«recorrido» pierde la variable del fragmento (cada job correría todos los recorridos)",
+    alterar: (t) =>
+      enJob(t, "recorrido", (b) =>
+        reemplazarUnico(
+          b,
+          "          PEDERNAL_FRAGMENTO: ${{ matrix.shard }}/${{ strategy.job-total }}\n",
+          "",
+        ),
+      ),
+    esperado: ["recorrido", "falta `PEDERNAL_FRAGMENTO"],
+  },
+  {
+    nombre: "«recorrido» escribe el total de fragmentos a mano (${{ matrix.shard }}/3)",
+    alterar: (t) =>
+      enJob(t, "recorrido", (b) =>
+        reemplazarUnico(
+          b,
+          "${{ matrix.shard }}/${{ strategy.job-total }}",
+          "${{ matrix.shard }}/3",
+        ),
+      ),
+    esperado: ["recorrido", "falta `PEDERNAL_FRAGMENTO"],
+  },
+  {
+    nombre: "«recorrido» vuelve al tope de 20 min (ya no es el decidido por fragmento)",
+    alterar: (t) =>
+      enJob(t, "recorrido", (b) =>
+        reemplazarUnico(b, "timeout-minutes: 15", "timeout-minutes: 20"),
+      ),
+    esperado: ["recorrido", "el tope por fragmento"],
+  },
+  {
+    nombre: "«recorrido» deja de correr `npm run test:recorrido`",
+    alterar: (t) =>
+      enJob(t, "recorrido", (b) =>
+        reemplazarUnico(b, "- run: npm run test:recorrido\n", "- run: npm run otra-cosa\n"),
+      ),
+    esperado: ["recorrido", "el comando de pruebas"],
+  },
+  {
+    nombre:
+      "«pruebas» pierde el ajuste de max_locks_per_transaction (volvería la tabla de locks chica)",
+    alterar: (t) =>
+      enJob(t, "pruebas", (b) =>
+        reemplazarUnico(
+          b,
+          "ALTER SYSTEM SET max_locks_per_transaction = 256",
+          "ALTER SYSTEM SET max_locks_per_transaction = 64",
+        ),
+      ),
+    esperado: ["pruebas", "el ajuste a 256"],
+  },
+  {
+    nombre:
+      "«pruebas» pierde el ajuste de los locks de predicado (el 53200 de las transacciones SERIALIZABLE volvería)",
+    alterar: (t) =>
+      enJob(t, "pruebas", (b) =>
+        reemplazarUnico(
+          b,
+          "ALTER SYSTEM SET max_pred_locks_per_transaction = 512",
+          "ALTER SYSTEM SET max_pred_locks_per_transaction = 64",
+        ),
+      ),
+    esperado: ["pruebas", "locks de predicado a 512"],
+  },
+  {
+    nombre:
+      "«estabilidad» ajusta los locks pero no reinicia el contenedor (el ajuste no se aplicaría)",
+    alterar: (t) =>
+      enJob(t, "estabilidad", (b) => reemplazarUnico(b, /^ +docker restart .*\n/m, "")),
+    esperado: ["estabilidad", "el reinicio del contenedor"],
+  },
+  {
+    nombre: "«pruebas» no comprueba que el valor quedó (correría con la tabla chica sin saberlo)",
+    alterar: (t) =>
+      enJob(t, "pruebas", (b) =>
+        reemplazarUnico(b, /^ +test "\$\(psql .*SHOW max_locks_per_transaction.*\n/m, ""),
+      ),
+    esperado: ["pruebas", "la comprobación del valor"],
+  },
+  {
+    nombre: "«pruebas» no espera a que el Postgres vuelva a aceptar conexiones tras el reinicio",
+    alterar: (t) =>
+      enJob(t, "pruebas", (b) => reemplazarUnico(b, /^ +for i in \$\(seq 1 60\).*\n/m, "")),
+    esperado: ["pruebas", "la espera"],
+  },
+  {
     nombre: "«pruebas» cambia de Postgres (la versión de Neon es la 18)",
     alterar: (t) =>
       enJob(t, "pruebas", (b) => reemplazarUnico(b, "image: postgres:18", "image: postgres:17")),
@@ -715,6 +1006,39 @@ const CASOS: Caso[] = [
     esperado: ["estabilidad", "la matriz de copias"],
   },
   {
+    nombre: "«estabilidad» vuelve a correr cada copia entera (sin matriz de fragmentos)",
+    alterar: (t) => reemplazarUnico(t, /^ {8}fragmento: .*\n/m, ""),
+    esperado: ["estabilidad", "la matriz de fragmentos"],
+  },
+  {
+    nombre: "«estabilidad» corre un solo fragmento por copia (la mitad de las pruebas se perdería)",
+    alterar: (t) =>
+      reemplazarUnico(t, '        fragmento: ["1/2", "2/2"]', '        fragmento: ["1/2"]'),
+    esperado: ["estabilidad", "la matriz de fragmentos"],
+  },
+  {
+    nombre: "«estabilidad» pasa un total que no es 2 (el reparto dejaría archivos sin correr)",
+    alterar: (t) =>
+      reemplazarUnico(t, '        fragmento: ["1/2", "2/2"]', '        fragmento: ["1/3", "2/3"]'),
+    esperado: ["estabilidad", "la matriz de fragmentos"],
+  },
+  {
+    nombre: "«estabilidad» no pasa el fragmento a Vitest (cada fragmento correría la copia entera)",
+    alterar: (t) =>
+      enJob(t, "estabilidad", (bloque) =>
+        reemplazarUnico(bloque, /^ +PEDERNAL_FRAGMENTO: \$\{\{ matrix\.fragmento \}\}\n/m, ""),
+      ),
+    esperado: ["estabilidad", "PEDERNAL_FRAGMENTO"],
+  },
+  {
+    nombre: "«estabilidad» cambia el comando de las pruebas (otra carpeta o `npm test`)",
+    alterar: (t) =>
+      enJob(t, "estabilidad", (bloque) =>
+        reemplazarUnico(bloque, "- run: npx vitest run test/integracion", "- run: npm test"),
+      ),
+    esperado: ["estabilidad", "el comando de pruebas"],
+  },
+  {
     nombre: "«estabilidad» pierde su matriz de copias",
     alterar: (t) => reemplazarUnico(t, /^ {8}corrida: .*\n/m, ""),
     esperado: ["estabilidad", "(ninguna)"],
@@ -724,8 +1048,8 @@ const CASOS: Caso[] = [
     alterar: (t) =>
       reemplazarUnico(
         t,
-        "if: needs.mutacion-plan.outputs.hay == 'true'",
-        "if: needs.mutacion-plan.outputs.hay == 'true' && false",
+        "needs.mutacion-plan.outputs.hay == 'true'",
+        "needs.mutacion-plan.outputs.hay == 'true' && false",
       ),
     esperado: ["«mutacion»", "debe ser"],
   },
@@ -965,6 +1289,27 @@ describe("ci.yml y el Gate", () => {
     expect(leerJobs(CI).get("gate")?.texto).toContain("EVENTO: ${{ github.event_name }}");
   });
 
+  it("CI liviano: el Gate recibe la rama base del contexto de GitHub y el plan recibe base y origen por el entorno (nunca dentro de un comando)", () => {
+    const jobs = leerJobs(CI);
+    expect(jobs.get("gate")?.texto).toContain("BASE_DEL_PR: ${{ github.base_ref }}");
+    const plan = jobs.get("mutacion-plan")?.texto ?? "";
+    expect(plan).toContain("BASE_DEL_PR: ${{ github.base_ref }}");
+    expect(plan).toContain("ORIGEN_DEL_PR: ${{ github.head_ref }}");
+    expect(plan).toContain("liviano: ${{ steps.plan.outputs.liviano }}");
+    expect(plan).toContain("toca_web: ${{ steps.plan.outputs.toca_web }}");
+    // Ninguna rama ni título entra a un `run:` (inyección por el nombre de una rama).
+    expect(CI).not.toMatch(/run:[^\n]*\$\{\{\s*github\.(base_ref|head_ref)/);
+  });
+
+  it("CI liviano: web, componentes y recorrido esperan al plan, que dice si el cambio toca la web; siguen exigidos por el Gate", () => {
+    const jobs = leerJobs(CI);
+    for (const id of ["web", "componentes", "recorrido"]) {
+      expect(jobs.get(id)?.needs, id).toEqual(["mutacion-plan"]);
+      expect(jobs.get(id)?.si, id).toBe(SI_DE_LA_WEB.si);
+      expect(gate.OBLIGATORIOS, id).toContain(id);
+    }
+  });
+
   it("estabilidad repite 3 copias en un pull request y 12 en la nocturna y a pedido (y sigue exigida por el Gate)", () => {
     const expresion = leerMatrizDeEstabilidad(CI) ?? "";
     const forma =
@@ -1012,9 +1357,22 @@ describe("gate-rapido.yml: sus pruebas se reparten igual que las de ci.yml", () 
   it("cumple la misma estructura de fragmentos", () => {
     expect(problemasDeLosFragmentos(RAPIDO, "gate-rapido.yml")).toEqual([]);
   });
+  it("su job `pruebas` también sube los locks del Postgres (misma mecánica que ci.yml)", () => {
+    expect(problemasDeLosLocks(RAPIDO, "gate-rapido.yml", ["pruebas"])).toEqual([]);
+    expect(
+      problemasDeLosLocks(
+        RAPIDO.replace("ALTER SYSTEM SET max_locks_per_transaction = 256", "SELECT 1"),
+        "gate-rapido.yml",
+        ["pruebas"],
+      ),
+    ).toHaveLength(1);
+  });
   it("sin la matriz o con otro tope, falla", () => {
     expect(
-      problemasDeLosFragmentos(RAPIDO.replace("shard: [1, 2, 3]", "shard: [1]"), "gate-rapido.yml"),
+      problemasDeLosFragmentos(
+        RAPIDO.replace("shard: [1, 2, 3, 4]", "shard: [1]"),
+        "gate-rapido.yml",
+      ),
     ).toHaveLength(1);
     expect(
       problemasDeLosFragmentos(
@@ -1034,6 +1392,20 @@ describe("el Gate ve el agregado de los fragmentos de `pruebas` (fail-closed)", 
     for (const result of ["failure", "cancelled", "skipped"]) {
       expect(gate.evaluarGate({ ...verde, pruebas: { result } }), result).toContain(
         `pruebas: ${result}`,
+      );
+    }
+  });
+});
+
+describe("el Gate ve el agregado de los fragmentos de `recorrido` (fail-closed)", () => {
+  it("un fragmento fallido o cancelado deja `recorrido` en rojo para el Gate", () => {
+    const verde: Record<string, { result: string; outputs?: Record<string, string> }> =
+      Object.fromEntries(SIN_GATE.map((id) => [id, { result: "success" }]));
+    verde["mutacion-plan"] = { result: "success", outputs: { hay: "true", reloj: "true" } };
+    expect(gate.evaluarGate(verde)).toEqual([]);
+    for (const result of ["failure", "cancelled"]) {
+      expect(gate.evaluarGate({ ...verde, recorrido: { result } }), result).toContain(
+        `recorrido: ${result}`,
       );
     }
   });

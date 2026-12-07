@@ -35,6 +35,22 @@ export async function puedeCambiarPrecios(contexto: ContextoOperativo): Promise<
   return permisos !== null && ofertaDe("productos.cambiar_precio", permisos).permitida;
 }
 
+/**
+ * ¿La persona puede poner el producto en el estado contrario al de hoy? Si hoy está activo, la oferta de `productos.desactivar`; si está desactivado, la de `productos.reactivar` (las dos,
+ * gerente y administrador), que el servidor calcula con `ofertaDe`. Si no se pudieron leer los permisos, `false` (cierra, no abre). Ocultar no es autorizar: el caso de uso vuelve a pasar por el
+ * guard. Es solo la ayuda que apaga el botón. Chequeo: `test/web/estado-de-producto-acceso.test.ts`.
+ */
+export async function puedeCambiarElEstadoDelProducto(
+  contexto: ContextoOperativo,
+  activoHoy: boolean,
+): Promise<boolean> {
+  const permisos = await permisosDeLaPersona(contexto);
+  return (
+    permisos !== null &&
+    ofertaDe(activoHoy ? "productos.desactivar" : "productos.reactivar", permisos).permitida
+  );
+}
+
 export const puedeEditarOpciones = (contexto: ContextoOperativo): Promise<boolean> =>
   puedeLaAccion(contexto, "opciones.editar"); // oferta de `opciones.editar` (gerente y administrador): solo apaga botones, el guard decide (DEC-0346); `test/web/opciones-acceso.test.ts`
 
@@ -45,4 +61,10 @@ export const puedeEditarOpciones = (contexto: ContextoOperativo): Promise<boolea
 export async function puedeControlarElStock(contexto: ContextoOperativo): Promise<boolean> {
   const permisos = await permisosDeLaPersona(contexto);
   return permisos !== null && ofertaDe("articulos.controlar", permisos).permitida;
+}
+
+/** ¿El plan tiene la perilla `produccion`? Solo decide si la ficha ofrece «Se produce en tanda»; encender vuelve a exigirla en el servidor. Sin permisos legibles, `false`. */
+export async function produccionEncendida(contexto: ContextoOperativo): Promise<boolean> {
+  const permisos = await permisosDeLaPersona(contexto);
+  return permisos !== null && permisos.funcionesEncendidas.includes("produccion");
 }

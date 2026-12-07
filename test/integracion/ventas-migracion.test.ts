@@ -37,6 +37,7 @@ const TABLAS_DE_SALON_Y_COMANDAS = [
   "mesa",
   "mesa_celda",
   "union_de_mesas",
+  "ocupacion_de_mesa",
   "linea_unida",
   "division_de_cuenta",
   "parte_de_division",
@@ -107,7 +108,7 @@ describe.skipIf(base === null)("migración 0028: ventas", () => {
     anulado: { ticket: "", ejemplar: "", ejemplarDeAnulacion: "" },
     cobrado: { ticket: "", ejemplar: "", cobranza: "" },
     cuentaAnulada: "",
-    ancla: { tipo: "salon.mesa", id: nuevoId() },
+    ancla: { tipo: "ventas.prueba", id: nuevoId() },
   };
 
   beforeAll(async () => {
@@ -207,6 +208,7 @@ describe.skipIf(base === null)("migración 0028: ventas", () => {
         ejemplarBaseId: t.ejemplarId,
         ejemplarNuevoId: nuevoId(),
         motivo: "Error del cajero",
+        sucursalDeTrabajo: a.sucursal,
       }),
     );
     Object.assign(f.anulado, {
@@ -2328,7 +2330,7 @@ describe.skipIf(base === null)("migración 0028: ventas", () => {
   it("una única cuenta abierta por ancla (cuenta_ancla_abierta_uk); resuelta la primera, la ancla queda libre; el ancla es completa y de forma válida", async () => {
     const e = await m.escenario();
     const w = mundoDe(e);
-    const ancla = { tipo: "salon.mesa", id: randomUUID() };
+    const ancla = { tipo: "ventas.prueba", id: randomUUID() };
     await conAppDe(b0(), w, async (s) => {
       await cuentaSql(s, w, ancla);
       const otra = await s.intentar(
@@ -2643,6 +2645,12 @@ describe.skipIf(base === null)("migración 0028: ventas", () => {
     const rutaDe0029 = join(CARPETA_DE_MIGRACIONES, "reversiones", "0029_revertir_facturacion.sql");
     // Y 0038 (salón y comandas, E7) antes que 0029: sus tablas apuntan a la cuenta y a la línea.
     const rutaDe0038 = join(CARPETA_DE_MIGRACIONES, "reversiones", "0038_revertir_salon.sql");
+    // Y 0128 (capacidad del salón) antes que 0038: su tabla de ocupación apunta a la cuenta y a la mesa.
+    const rutaDe0128 = join(
+      CARPETA_DE_MIGRACIONES,
+      "reversiones",
+      "0128_revertir_capacidad_del_salon.sql",
+    );
 
     it("se niega con filas guardadas (sin confirmar), no cambia nada y avisa cuántas son", async () => {
       const sql = await readFile(ruta, "utf8");
@@ -2705,6 +2713,7 @@ describe.skipIf(base === null)("migración 0028: ventas", () => {
         // Con la confirmación: borra las once tablas.
         await c.query("begin");
         await c.query("set local pedernal.confirmar_reversion = 'SI'");
+        await c.query(await readFile(rutaDe0128, "utf8"));
         await c.query(await readFile(rutaDe0038, "utf8"));
         await c.query(await readFile(rutaDe0029, "utf8"));
         await c.query(sql);
@@ -2737,6 +2746,7 @@ describe.skipIf(base === null)("migración 0028: ventas", () => {
         );
         expect(antes[0]?.n).toBe("1");
         await c.query("begin");
+        await c.query(await readFile(rutaDe0128, "utf8"));
         await c.query(await readFile(rutaDe0038, "utf8"));
         await c.query(await readFile(rutaDe0029, "utf8"));
         await c.query(sql);

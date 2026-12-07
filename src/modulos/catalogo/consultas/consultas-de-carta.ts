@@ -8,6 +8,7 @@ import { FORMA_DE_UUID } from "../persistencia/filas";
 import type {
   DependenciasDeConsultasDeCatalogo,
   EstadoDeCarta,
+  RedesDeCarta,
   TxDeConsultasDeCatalogo,
 } from "../casos-de-uso/contrato";
 import type { ErrorDeCatalogo } from "../casos-de-uso/errores";
@@ -35,6 +36,10 @@ export type CartaParaAdministrar = Readonly<{
   cara: string | null;
   colorPropio: string | null;
   logo: PartesDeDireccion | null;
+  /** DEC-CAT-017 a 019: el nombre elegido de la dirección, la portada del Libro y los enlaces de las redes; `null` = sin eso. */
+  nombreDeDireccion: string | null;
+  portada: PartesDeDireccion | null;
+  redes: RedesDeCarta;
   version: number;
 }>;
 
@@ -47,6 +52,8 @@ export type VistaDeCartaPublica = Readonly<{
    */
   sucursalActiva: boolean;
   visibilidad: VisibilidadDeLaCarta;
+  /** Las cuentas de imagen que la empresa tiene declaradas y activas: sin una de ellas, el logo de la carta no se trae (el QR sale sin logo). */
+  cuentasDeImagen: readonly string[];
 }>;
 
 export type ProductoOcultoParaAdministrar = Readonly<{
@@ -111,9 +118,15 @@ export function crearConsultasDeCarta(d: DependenciasDeConsultasDeCatalogo) {
                   cara: carta.cara,
                   colorPropio: carta.colorPropio,
                   logo: carta.logo,
+                  nombreDeDireccion: carta.nombreDeDireccion,
+                  portada: carta.portada,
+                  redes: carta.redes,
                   version: carta.version,
                 },
           sucursalActiva: fila.activa,
+          cuentasDeImagen: (await tx.cuentasDeImagen.activas(contexto.empresaId)).map(
+            (x) => x.cuenta,
+          ),
           visibilidad: await visibilidadDeLaCarta(tx, {
             empresaId: contexto.empresaId,
             sucursalId: sucursal,

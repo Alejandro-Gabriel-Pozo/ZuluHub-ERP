@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-100",
+  "fecha": "2026-12-05",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Gasto por rubro y sucursal: un gasto cuenta su neto más el IVA no computable (sin percepciones ni otros tributos); una salida de Caja cuenta su total pagado. Por confirmar con el contador.",
+  "que_cambia": "Cuánto pesa cada factura en el informe: una A con IVA computable cuenta su neto, una C o un IVA que no se toma como crédito cuenta todo. Revertir: cambiar el concepto «iva_no_computable» en armar-informe.ts; no hay dato nuevo.",
+  "donde": "Dueño 04/12/2026 (PR-GS-4 §3 y §7.1, opción B). SUPUESTO «NV contador»: la confirmación del contador (incluida la exclusión de percepciones y otros tributos) no bloquea."
+}

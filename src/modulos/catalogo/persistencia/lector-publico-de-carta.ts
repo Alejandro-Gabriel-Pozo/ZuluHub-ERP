@@ -10,7 +10,8 @@ import type {
   ProductoLeido,
 } from "../dominio/carta-publicada";
 import { productoId } from "../dominio/identificadores";
-import { caraDeCarta, logoDeCarta, modeloDeCarta } from "./filas-de-carta";
+import { caraDeCarta, logoDeCarta, modeloDeCarta, portadaDeCarta } from "./filas-de-carta";
+import { FORMA_DE_UUID } from "./filas";
 import type { CatalogoDb } from "./esquema";
 import { crearRepositorioDePrecios } from "./repositorio-de-precios";
 
@@ -32,6 +33,20 @@ export type PublicoDeCartaDb = {
 export interface LecturaPublicaDeCartas {
   /** `null` si el código no es de una carta en línea (también si su sucursal está cerrada): la misma respuesta para todo, sin oráculo. */
   porCodigo(codigo: string, ahora: Date): Promise<CartaLeida | null>;
+  /**
+   * Los códigos de las cartas EN LÍNEA de UNA empresa (la dueña del host dedicado que la puerta ya resolvió), ordenados por nombre y de a lo sumo `tope` (0096). Son CANDIDATAS: el
+   * llamador confirma cada una con `porCodigo` (sucursal abierta, empresa que opera, plan que deja servirla) antes de mostrarla. Una empresa que no tiene la forma de un id no lee
+   * nada y no toca la base. Con la política de 0096 ausente devuelve lista vacía (falla cerrado).
+   */
+  codigosDeLaEmpresa(empresa: string, tope: number): Promise<readonly string[]>;
+  /**
+   * El código de la carta EN LÍNEA con ese nombre de dirección (0123) dentro del alcance del host: la marca y, si el host es de una empresa, esa empresa (`null` = host de la marca). Sólo un
+   * candidato: el llamador lo confirma con `porCodigo`. Ids que no tienen la forma de un id no leen nada y no tocan la base. Con la política de 0123 ausente devuelve `null` (falla cerrado).
+   */
+  codigoDeLaDireccion(
+    alcance: Readonly<{ marcaId: string; empresaId: string | null }>,
+    nombre: string,
+  ): Promise<string | null>;
 }
 
 const COMO_ESTADO_DE_EMPRESA: readonly EstadoDeEmpresa[] = [
@@ -60,6 +75,46 @@ export function crearLecturaPublicaDeCartas(db: {
   const k = db.withTables<object>();
   const precios = crearRepositorioDePrecios(k);
   return {
+    async codigosDeLaEmpresa(empresa, tope) {
+      if (!FORMA_DE_UUID.test(empresa)) return [];
+      const id = empresa.toLowerCase();
+      // La empresa del host: desde acá y hasta el final de la transacción, la política de 0096 deja ver solo las cartas EN LÍNEA de ESA empresa. El `where` repite la empresa y el estado.
+      await sql`select set_config('app.empresa_del_host', ${id}, true)`.execute(k);
+      const filas = await k
+        .selectFrom("carta_publica")
+        .select(["codigo"])
+        .where("empresa_id", "=", id)
+        .where("estado", "=", "EN_LINEA")
+        .orderBy("nombre")
+        .orderBy("id")
+        .limit(tope)
+        .execute();
+      return filas.map((f) => f.codigo);
+    },
+    async codigoDeLaDireccion(alcance, nombre) {
+      if (!FORMA_DE_UUID.test(alcance.marcaId)) return null;
+      if (alcance.empresaId !== null && !FORMA_DE_UUID.test(alcance.empresaId)) return null;
+      const marca = alcance.marcaId.toLowerCase();
+      const empresa = alcance.empresaId === null ? "" : alcance.empresaId.toLowerCase();
+      // Las tres variables valen hasta el final de la transacción; la política de 0123 compara contra ellas (sin subconsultas) y el `where` repite el nombre. Se vuelven a vaciar al terminar: una conexión
+      // que se reuse no hereda el alcance de esta visita.
+      await sql`select set_config('app.marca_del_host', ${marca}, true), set_config('app.empresa_del_nombre', ${empresa}, true), set_config('app.nombre_de_carta', ${nombre}, true)`.execute(
+        k,
+      );
+      try {
+        const fila = await k
+          .selectFrom("carta_publica")
+          .select(["codigo"])
+          .where("nombre_de_direccion", "=", nombre)
+          .where("estado", "=", "EN_LINEA")
+          .executeTakeFirst();
+        return fila?.codigo ?? null;
+      } finally {
+        await sql`select set_config('app.marca_del_host', '', true), set_config('app.empresa_del_nombre', '', true), set_config('app.nombre_de_carta', '', true)`.execute(
+          k,
+        );
+      }
+    },
     async porCodigo(codigo, ahora) {
       // El código de la visita: desde acá y hasta el final de la transacción, las políticas dejan ver solo esa carta (y solo si está en línea).
       await sql`select set_config('app.codigo_de_carta', ${codigo}, true)`.execute(k);
@@ -83,6 +138,15 @@ export function crearLecturaPublicaDeCartas(db: {
           "logo_id_publico",
           "logo_version",
           "logo_extension",
+          "portada_proveedor",
+          "portada_cuenta",
+          "portada_id_publico",
+          "portada_version",
+          "portada_extension",
+          "red_instagram",
+          "red_whatsapp",
+          "red_ubicacion",
+          "red_facebook",
         ])
         .where("codigo", "=", codigo)
         .executeTakeFirst();
@@ -107,6 +171,15 @@ export function crearLecturaPublicaDeCartas(db: {
         .executeTakeFirst();
       if (tenantFila === undefined) return null;
 
+      // Las cuentas ACTIVAS de la empresa de esta carta (la política del rol público deja ver solo esas): de otras, un logo no se muestra.
+      const cuentasDeImagen = await k
+        .selectFrom("cuenta_de_imagen_declarada")
+        .select(["cuenta"])
+        .where("empresa_id", "=", empresa)
+        .where("proveedor", "=", "CLOUDINARY")
+        .where("estado", "=", "ACTIVA")
+        .orderBy("cuenta")
+        .execute();
       const identidadDeLaEmpresa = await k
         .selectFrom("identidad_de_carta_empresa")
         .select(["color_principal"])
@@ -156,7 +229,14 @@ export function crearLecturaPublicaDeCartas(db: {
           ? []
           : await k
               .selectFrom("grupo_de_elecciones")
-              .select(["id", "producto_id", "clase", "nombre", "es_obligatorio"])
+              .select([
+                "id",
+                "producto_id",
+                "clase",
+                "nombre",
+                "es_obligatorio",
+                "aparece_en_la_guia",
+              ])
               .where("empresa_id", "=", empresa)
               .where("producto_id", "in", ids)
               .orderBy("producto_id")
@@ -169,7 +249,7 @@ export function crearLecturaPublicaDeCartas(db: {
           ? []
           : await k
               .selectFrom("opcion")
-              .select(["id", "grupo_id"])
+              .select(["id", "grupo_id", "ficha_id"])
               .where("empresa_id", "=", empresa)
               .where("grupo_id", "in", gruposIds)
               .orderBy("grupo_id")
@@ -194,6 +274,22 @@ export function crearLecturaPublicaDeCartas(db: {
         }
       }
 
+      // La descripción de la opción sale de su ficha (0126), solo si la ficha está activa: una ficha desactivada deja de mostrar su texto sin desvincular nada.
+      const fichaIds = [
+        ...new Set(opcionesFilas.flatMap((o) => (o.ficha_id === null ? [] : [o.ficha_id]))),
+      ];
+      const descripciones = new Map<string, string>();
+      if (fichaIds.length > 0) {
+        const fichas = await k
+          .selectFrom("ficha_de_opcion")
+          .select(["id", "descripcion"])
+          .where("empresa_id", "=", empresa)
+          .where("id", "in", fichaIds)
+          .where("activa", "=", true)
+          .execute();
+        for (const f of fichas) descripciones.set(f.id, f.descripcion);
+      }
+
       const precioDe = async (producto: string, opcion: string | null) =>
         aPrecioLeido(
           await precios.vigente(empresaId(empresa), producto, opcion, cartaFila.sucursal_id, ahora),
@@ -211,11 +307,18 @@ export function crearLecturaPublicaDeCartas(db: {
             opciones.push({
               nombre: version.nombre,
               recargoDeLaVersion: version.recargo,
+              descripcion: o.ficha_id === null ? null : (descripciones.get(o.ficha_id) ?? null),
               // Las opciones incluidas no llevan precio propio (recargo siempre 0): no se pregunta.
               precio: clase === "INCLUIDA" ? null : await precioDe(p.id, o.id),
             });
           }
-          grupos.push({ titulo: g.nombre, clase, esObligatorio: g.es_obligatorio, opciones });
+          grupos.push({
+            titulo: g.nombre,
+            clase,
+            esObligatorio: g.es_obligatorio,
+            apareceEnLaGuia: g.aparece_en_la_guia,
+            opciones,
+          });
         }
         const conTamanos = grupos.some((g) => g.clase === "VARIANTE");
         productos.push({
@@ -243,8 +346,16 @@ export function crearLecturaPublicaDeCartas(db: {
           cara: caraDeCarta(cartaFila.cara),
           colorPropio: cartaFila.color_propio,
           logo: logoDeCarta(cartaFila),
+          portada: portadaDeCarta(cartaFila),
+          redes: {
+            instagram: cartaFila.red_instagram,
+            whatsapp: cartaFila.red_whatsapp,
+            ubicacion: cartaFila.red_ubicacion,
+            facebook: cartaFila.red_facebook,
+          },
         },
         colorDeLaEmpresa: identidadDeLaEmpresa?.color_principal ?? null,
+        cuentasDeImagen: cuentasDeImagen.map((c) => c.cuenta),
         sucursalActiva: sucursal.activa,
         empresaId: empresaId(empresa),
         tenantId: tenantId(tenantFila.id),

@@ -8,11 +8,14 @@ import {
 import type { MotivoDeRechazo } from "../capacidades/permisos/guard";
 import type {
   ErrorAlAbrirSesion,
+  ErrorAlAnularDevolucion,
   ErrorAlAnularMovimientoDeCaja,
   ErrorAlCancelarCierre,
   ErrorAlCerrarSesion,
+  ErrorAlConsultarCobrosDevolubles,
   ErrorAlConsultarElEstadoDeLaCaja,
   ErrorAlConsultarOpcionesDeApertura,
+  ErrorAlDevolverDinero,
   ErrorAlIniciarCierre,
   ErrorAlListarMovimientos,
   ErrorAlPrepararCierre,
@@ -33,9 +36,15 @@ import type {
   ErrorAlListarCuentasDeCobro,
   ErrorAlReactivarCaja,
   ErrorAlReactivarMedioDePago,
+  ErrorDeImputacionDeLaSalida,
 } from "../modulos/caja/publico";
-import { err, type Resultado } from "../primitivas/resultado/resultado";
-import { aRespuesta, aRespuestaDeExcepcion, type DependenciasDeRespuesta } from "./a-respuesta";
+import type { Resultado } from "../primitivas/resultado/resultado";
+import {
+  aRespuesta,
+  aRespuestaDeExcepcion,
+  errDelRechazo,
+  type DependenciasDeRespuesta,
+} from "./a-respuesta";
 import type { ErrorDeEntrada } from "./entradas-de-facturacion";
 
 /**
@@ -71,12 +80,16 @@ type ErrorDeCaja =
   | ErrorAlRegistrarMovimientoManual
   | ErrorAlRegistrarAjuste
   | ErrorAlAnularMovimientoDeCaja
+  | ErrorAlDevolverDinero
+  | ErrorAlAnularDevolucion
+  | ErrorAlConsultarCobrosDevolubles
   | ErrorAlConsultarElEstadoDeLaCaja
   | ErrorAlVerLaUltimaSesion
   | ErrorAlConsultarOpcionesDeApertura
   | ErrorAlResumirSesion
   | ErrorAlListarMovimientos
-  | ErrorAlPrepararCierre;
+  | ErrorAlPrepararCierre
+  | ErrorDeImputacionDeLaSalida;
 
 /** Los errores del dominio que son un texto propio de caja (los motivos del guard y los códigos de otros módulos tienen el suyo). */
 type ErrorPropio = Exclude<Extract<ErrorDeCaja, string>, MotivoDeRechazo>;
@@ -118,6 +131,7 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCaja | Codigo
   SESION_NO_ENCONTRADA: "CAJA_ACCION_NO_PERMITIDA",
   SESION_CERRADA: "CAJA_ACCION_NO_PERMITIDA",
   SESION_EN_CIERRE: "CAJA_ACCION_NO_PERMITIDA",
+  SERVICIO_ABIERTO: "CAJA_SERVICIO_ABIERTO",
   MOTIVO_INVALIDO: "CAJA_ACCION_NO_PERMITIDA",
   CONFORME_NO_ADMITIDO_EN_EFECTIVO: "CAJA_ACCION_NO_PERMITIDA",
   CONTEO_DE_EFECTIVO_FALTANTE: "CAJA_ACCION_NO_PERMITIDA",
@@ -127,6 +141,7 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCaja | Codigo
   MOVIMIENTO_NO_ENCONTRADO: "CAJA_ACCION_NO_PERMITIDA",
   MOVIMIENTO_NO_ANULABLE: "CAJA_ACCION_NO_PERMITIDA",
   MOVIMIENTO_YA_ANULADO: "CAJA_ACCION_NO_PERMITIDA",
+  MOVIMIENTO_CON_DEVOLUCION: "CAJA_ACCION_NO_PERMITIDA",
   MOVIMIENTO_DE_OTRA_PERSONA: "CAJA_ACCION_NO_PERMITIDA",
   JORNADA_A_CORREGIR_NO_ENCONTRADA: "CAJA_ACCION_NO_PERMITIDA",
   JORNADA_A_CORREGIR_NO_CERRADA: "CAJA_ACCION_NO_PERMITIDA",
@@ -138,6 +153,26 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCaja | Codigo
   CUENTA_DE_COBRO_INCOMPATIBLE: "CAJA_ACCION_NO_PERMITIDA",
   CURSOR_INVALIDO: "CAJA_ACCION_NO_PERMITIDA",
   LIMITE_INVALIDO: "CAJA_ACCION_NO_PERMITIDA",
+  // Devolver lo cobrado de un ticket y anular la devolución (hoja de la ficha del ticket): sin texto aprobado propio, todos el genérico.
+  LINEAS_INVALIDAS: "CAJA_ACCION_NO_PERMITIDA",
+  LINEA_REPETIDA: "CAJA_ACCION_NO_PERMITIDA",
+  DEVOLUCION_SUPERA_LO_COBRADO: "CAJA_ACCION_NO_PERMITIDA",
+  CAJA_DE_OTRA_SUCURSAL: "CAJA_ACCION_NO_PERMITIDA",
+  COBRANZA_NO_ENCONTRADA: "CAJA_ACCION_NO_PERMITIDA",
+  COBRANZA_DE_OTRA_SUCURSAL: "CAJA_ACCION_NO_PERMITIDA",
+  SIN_COBRO_PARA_DEVOLVER: "CAJA_ACCION_NO_PERMITIDA",
+  DEVOLUCION_NO_ENCONTRADA: "CAJA_ACCION_NO_PERMITIDA",
+  DEVOLUCION_YA_ANULADA: "CAJA_ACCION_NO_PERMITIDA",
+  DEVOLUCION_DE_TICKET_ANULADO: "CAJA_ACCION_NO_PERMITIDA",
+  DEVOLUCION_NO_DISPONIBLE: "CAJA_ACCION_NO_PERMITIDA",
+  MEDIO_NO_ADMITIDO: "CAJA_ACCION_NO_PERMITIDA",
+  // El piso de cero del efectivo (DEC-CAJ-100/103): texto aprobado propio, con el motivo corregible (pagar por otro medio o abrir con más fondo).
+  CAJA_SIN_EFECTIVO_SUFICIENTE: "CAJA_SIN_EFECTIVO_SUFICIENTE",
+  // La imputación de una salida de gasto (GS-CAJA): sin texto propio aprobado, el genérico.
+  RUBRO_OBLIGATORIO: "CAJA_ACCION_NO_PERMITIDA",
+  RUBRO_NO_ADMITIDO: "CAJA_ACCION_NO_PERMITIDA",
+  RUBRO_NO_ENCONTRADO: "CAJA_ACCION_NO_PERMITIDA",
+  RUBRO_INACTIVO: "CAJA_ACCION_NO_PERMITIDA",
 };
 
 /** Los errores con forma de objeto que son del negocio y no tienen texto propio: el dato que el medio no admite, los límites del plan (la caja de más) y los de la operación de la caja. Todos, el genérico. */
@@ -184,7 +219,9 @@ export async function accionDeCaja<E, S, D>(
   try {
     const resultado = await correr(entrada.valor);
     return aRespuesta(
-      resultado.ok ? resultado : err(traducirErrorDeCaja(resultado.error)),
+      resultado.ok
+        ? resultado
+        : errDelRechazo(respuesta, "caja", resultado.error, traducirErrorDeCaja),
       respuesta,
       presentar,
     );

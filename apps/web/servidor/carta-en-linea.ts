@@ -25,7 +25,7 @@ import { textoDe } from "./formularios-de-caja";
  *
  * La sucursal la fija el SERVIDOR: es la elegida en este dispositivo (cookie validada contra las que la persona puede elegir, `sucursalDelPedido`), nunca la que diga el navegador; la que
  * la página mostró solo viaja ligada (`bind`, cifrada) y se COMPARA con la del servidor: si la persona cambió de sucursal en otra pestaña, el pedido se rechaza (el genérico) y no actúa
- * sobre la sucursal nueva. Del formulario solo se toman los tres textos y la identidad (cara, paleta, color propio y logo); la carta, su versión y la sucursal las fija la página.
+ * sobre la sucursal nueva. Del formulario solo se toman los tres textos, el modelo y la identidad (cara, paleta, color propio y logo); la carta, su versión y la sucursal las fija la página.
  *
  * Cómo se repite sin duplicar: guardar lleva la clave de la carta (la misma clave dos veces es una sola carta); poner y sacar piden un ESTADO (repetirlo no escribe ni audita de nuevo).
  * Tras CUALQUIER resultado se vuelve a pedir la página (`revalidatePath`): lo que sigue lleva la versión vigente y, si hubo un conflicto, se ve lo que cambió.
@@ -35,6 +35,10 @@ import { textoDe } from "./formularios-de-caja";
 const dependencias: DependenciasDeCartaEnLineaWeb = {
   casosDeUso: web.casosDeUsoDeCatalogo,
   consultas: web.consultasDeCatalogo,
+  hostPublicoDeLaCarta: web.hostPublicoDeLaCarta,
+  traedorDeLogo: web.imagenesExternas,
+  memoriaDeLogo: web.memoriaDeLogos,
+  portal: web.consultasDePortal,
   respuesta: dependenciasDeSesion.respuesta,
 };
 
@@ -46,13 +50,12 @@ const GENERICO = errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA");
  */
 export const nuevaClaveDeCarta = (): string => crypto.randomUUID();
 
-/** La carta de la sucursal, con el contexto que ya resolvió la página. `hostDeApp` es el de la marca del pedido. */
+/** La carta de la sucursal, con el contexto que ya resolvió la página. */
 export function cargarLaCartaEnLinea(
   contexto: ContextoOperativo,
   sucursalId: string,
-  hostDeApp: string | null,
 ): Promise<Respuesta<CartaEnLineaParaLaPantalla>> {
-  return verLaCartaEnLinea(dependencias, contexto, { sucursalId, hostDeApp });
+  return verLaCartaEnLinea(dependencias, contexto, { sucursalId });
 }
 
 /** La sucursal con la que se trabaja (la elegida en el dispositivo, o la única abierta); `""` si ninguna: la página manda a elegirla. Nunca «todas». */
@@ -85,7 +88,7 @@ const identidadDe = (datos: FormData, nombre: string): string | undefined => {
   return typeof valor === "string" ? valor : undefined;
 };
 
-/** Guarda los textos y la identidad (cara, color y logo); crea la carta fuera de línea si no existía. `versionEsperada` es `null` para una carta nueva. */
+/** Guarda los textos, la identidad (cara, color y logo), el nombre de la dirección, la portada y las redes; crea la carta fuera de línea si no existía. `versionEsperada` es `null` para una carta nueva. */
 export async function guardarLosTextosDeLaCarta(
   ligado: Readonly<{ cartaId: string; sucursalId: string; versionEsperada: number | null }>,
   datos: FormData,
@@ -99,10 +102,18 @@ export async function guardarLosTextosDeLaCarta(
         nombre: textoDe(datos, "nombre"),
         rubro: textoDe(datos, "rubro"),
         lugar: textoDe(datos, "lugar"),
+        mensaje: identidadDe(datos, "mensaje"),
         cara: identidadDe(datos, "cara"),
+        modelo: identidadDe(datos, "modelo"),
         paleta: identidadDe(datos, "paleta"),
         colorPropio: identidadDe(datos, "colorPropio"),
         logo: identidadDe(datos, "logo"),
+        nombreDeDireccion: identidadDe(datos, "nombreDeDireccion"),
+        portada: identidadDe(datos, "portada"),
+        instagram: identidadDe(datos, "instagram"),
+        whatsapp: identidadDe(datos, "whatsapp"),
+        ubicacion: identidadDe(datos, "ubicacion"),
+        facebook: identidadDe(datos, "facebook"),
       },
       sucursalId,
     ),

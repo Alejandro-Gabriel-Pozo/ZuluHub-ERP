@@ -35,11 +35,14 @@ describe.skipIf(base === null)("salón: un producto oculto (carta real T8)", () 
         numero: n,
         forma: "CUADRADA",
         tamano: "CHICA",
+        sillas: 4,
         columna: 1 + ((n - 1) % 7) * 2,
         fila: 1 + Math.floor((n - 1) / 7) * 2,
       }),
     );
-    return valorDe(await m.salon.tomarPedido(e.gerente, { cuentaId: nuevoId(), mesaId })).cuentaId;
+    return valorDe(
+      await m.salon.tomarPedido(e.gerente, { comensales: 2, cuentaId: nuevoId(), mesaId }),
+    ).cuentaId;
   };
   const agregar = (e: EscenarioDeVentas, cuenta: string, producto: string, cantidad = "2") =>
     m.salon.agregarAlPedido(e.gerente, {
@@ -80,6 +83,7 @@ describe.skipIf(base === null)("salón: un producto oculto (carta real T8)", () 
     await ocultar(e, e.producto);
     const r = valorDe(
       await m.salon.unirMesas(e.gerente, {
+        sucursalDeTrabajo: e.sucursal,
         unionId: nuevoId(),
         cuentaDestinoId: destino,
         cuentaOrigenId: origen,
@@ -102,6 +106,7 @@ describe.skipIf(base === null)("salón: un producto oculto (carta real T8)", () 
     );
     const r = valorDe(
       await m.salon.dividirCuenta(e.gerente, {
+        sucursalDeTrabajo: e.sucursal,
         divisionId: nuevoId(),
         cuentaId: cuenta,
         partes: 2,

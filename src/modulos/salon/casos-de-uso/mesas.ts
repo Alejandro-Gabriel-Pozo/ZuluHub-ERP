@@ -2,6 +2,7 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { sucursalId, type PersonaId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { cuentaAbiertaPorAncla } from "../../ventas/publico";
+import { sillasDeMesa } from "../dominio/capacidad";
 import { celdasDeMesa, type CasillaDeMesa } from "../dominio/celdas";
 import {
   formaDeMesa,
@@ -24,6 +25,8 @@ export type DatosDeMesa = Readonly<{
   tamano: string;
   columna: number;
   fila: number;
+  /** Las sillas de la mesa (1 a 40): obligatorias al crear y al editar (dueño, 02/12/2026). */
+  sillas: number;
 }>;
 
 export type EntradaDeCrearMesa = DatosDeMesa &
@@ -44,6 +47,7 @@ type Validados = Readonly<{
   tamano: TamanoDeMesa;
   columna: number;
   fila: number;
+  sillas: number;
   casillas: readonly CasillaDeMesa[];
 }>;
 
@@ -55,6 +59,8 @@ function validar(d: DatosDeMesa): R<Validados> {
   if (!forma.ok) return forma;
   const tamano = tamanoDeMesa(d.tamano);
   if (!tamano.ok) return tamano;
+  const sillas = sillasDeMesa(d.sillas);
+  if (!sillas.ok) return sillas;
   const celdas = celdasDeMesa({
     forma: forma.valor,
     tamano: tamano.valor,
@@ -68,6 +74,7 @@ function validar(d: DatosDeMesa): R<Validados> {
     tamano: tamano.valor,
     columna: d.columna,
     fila: d.fila,
+    sillas: sillas.valor,
     casillas: celdas.valor,
   });
 }
@@ -77,14 +84,18 @@ const mismosDatos = (m: Mesa, v: Validados): boolean =>
   m.forma === v.forma &&
   m.tamano === v.tamano &&
   m.columna === v.columna &&
-  m.fila === v.fila;
+  m.fila === v.fila &&
+  m.sillas === v.sillas;
 
-const datosParaAuditar = (m: Pick<Mesa, "numero" | "forma" | "tamano" | "columna" | "fila">) => ({
+const datosParaAuditar = (
+  m: Pick<Mesa, "numero" | "forma" | "tamano" | "columna" | "fila" | "sillas">,
+) => ({
   numero: m.numero,
   forma: m.forma,
   tamano: m.tamano,
   columna: m.columna,
   fila: m.fila,
+  sillas: m.sillas,
 });
 
 /** La mesa de la empresa y de una sucursal del alcance de quien pide (otra empresa es inexistente). */
@@ -102,7 +113,7 @@ async function mesaDelAlcance(
 
 /**
  * `crearMesa` (E7 §3.4): da de alta una mesa en el plano de la sucursal. Una transacción serializable: guard (`mesas.crear`), la empresa opera, la sucursal
- * existe, está activa y en el alcance, los datos son válidos (número 1 a 99, forma y tamaño de las listas, casillas dentro de 14 × 9) y las casillas están
+ * existe, está activa y en el alcance, los datos son válidos (número 1 a 99, forma y tamaño de las listas, sillas de 1 a 40, casillas dentro de 14 × 9) y las casillas están
  * libres (`MESA_SUPERPUESTA`); recién ahí escribe. El `mesaId` lo manda la pantalla: repetir devuelve la misma mesa (`yaExistia`); el mismo id con otro
  * contenido es `MESA_ID_EN_USO`. Dos altas a la vez que se pisan: la única de la base deja pasar a una. Audita `MESA_CREADA`.
  */
@@ -142,6 +153,7 @@ async function crear(
     fila: datos.valor.fila,
     creadaPor: persona,
     creadaEn: contexto.ahora,
+    sillas: datos.valor.sillas,
   });
   await tx.mesas.ocuparCasillas(empresaId, sucursal, entrada.mesaId, datos.valor.casillas);
   await tx.auditoria.registrar({
@@ -156,7 +168,7 @@ async function crear(
 }
 
 /**
- * `editarMesa`: cambia el número, la forma, el tamaño o la posición de una mesa ACTIVA. Guard (`mesas.editar`); `versionEsperada` (si viene) es el control
+ * `editarMesa`: cambia el número, la forma, el tamaño, las sillas o la posición de una mesa ACTIVA (las sillas son obligatorias: una mesa anterior a la 0128 las recibe acá). Guard (`mesas.editar`); `versionEsperada` (si viene) es el control
  * de versión: si otro la cambió antes, `VERSION_DESACTUALIZADA` y no se escribe. Con los mismos datos devuelve lo vigente sin escribir (`yaExistia`).
  * Las casillas viejas se marcan inactivas y se ocupan las nuevas (nunca se borra). Audita `MESA_EDITADA` con antes y después.
  */
@@ -193,7 +205,14 @@ async function editar(
   const cambiada = await tx.mesas.cambiar(
     empresaId,
     actual.id,
-    datosParaAuditar(datos.valor),
+    {
+      numero: datos.valor.numero,
+      forma: datos.valor.forma,
+      tamano: datos.valor.tamano,
+      columna: datos.valor.columna,
+      fila: datos.valor.fila,
+      sillas: datos.valor.sillas,
+    },
     actual.version,
   );
   if (!cambiada) return err("VERSION_DESACTUALIZADA");

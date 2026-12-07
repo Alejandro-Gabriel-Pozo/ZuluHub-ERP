@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-033",
+  "fecha": "2026-12-03",
+  "quien": "padre",
+  "tipo": "DATOS",
+  "estado": "CONFIRMADA",
+  "decision": "La migración 0130 es aditiva: solo da al rol de la aplicación el INSERT por columna de lo que 0129 dejó cerrado (naturaleza, período, rubro del renglón e imputación); su reversión frena si hay gastos.",
+  "que_cambia": "Con 0130 se pueden registrar gastos. Revertir: la reversión 0130 (frena si hay gastos). Se sella el día del primer apply.",
+  "donde": "brief PR-GS-2 punto 3 y diseño §3; migraciones/0130_gastos_permisos_de_escritura.sql"
+}

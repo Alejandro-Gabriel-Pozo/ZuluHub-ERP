@@ -2,6 +2,12 @@ import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import pg from "pg";
+// Con extensión `.ts` a propósito: lo carga `scripts/migrar-base.ts` directamente con Node (que borra los tipos pero no resuelve imports sin extensión).
+import { declaracionDesdeTexto } from "../../capacidades/roles/sincronizar-plantillas.ts";
+import {
+  sincronizarPlantillas,
+  type ResultadoDeLaSincronizacion,
+} from "./sincronizar-plantillas.ts";
 
 /**
  * Aplica en orden los archivos `NNNN_nombre.sql` de la carpeta de migraciones, cada uno en su propia
@@ -23,11 +29,50 @@ import pg from "pg";
  *   archivo del historial es reescribirlo.
  */
 
+/**
+ * El checksum de una migración: SHA-256 del contenido con fin de línea LF. UNA sola definición: la usan este ejecutor, el modo «ver»
+ * (`estado-de-migraciones.ts`) y los sellos de `migraciones/selladas.json` (que una prueba de arquitectura compara con el archivo).
+ * Previene: dos cálculos que se desfasan y un sello que ya no coincide con lo que registró el ejecutor.
+ */
+export function checksumDeMigracion(contenido: string): string {
+  return createHash("sha256").update(contenido.replaceAll("\r\n", "\n")).digest("hex");
+}
+
 /** Compartido con `estado-de-migraciones.ts` (solo lectura): una sola definición de qué es una migración. */
 export const PATRON_DE_ARCHIVO = /^(\d{4})_[a-z0-9_]+\.sql$/;
 const CLAVE_DE_BLOQUEO = 7_340_001;
 const ESPERA_DE_BLOQUEO_POR_DEFECTO_EN_MS = 10_000;
 const DURACION_MAXIMA_POR_DEFECTO_EN_MS = 5 * 60_000;
+
+/**
+ * Las migraciones «retrasadas» (H-BASE-08, AUD-AISL-2): archivos SIN registrar cuyo número es MENOR que el mayor ya registrado. Aplicarlas igual las deja al final del
+ * historial de ESA base, así que una base vieja y una base nueva terminan con el esquema aplicado en distinto orden. Vale hacia adelante (compara contra lo ya aplicado) y no
+ * mira los huecos de numeración (un número sin archivo no es problema). Con nada registrado (base nueva) no hay retrasadas. UNA sola definición: la usan este ejecutor y el
+ * modo «ver» (`estado-de-migraciones.ts`).
+ *
+ * CONDICIÓN DEL DUEÑO (05 y 06/12/2026) para que esta regla estuviera activa: 0137 y 0142 aplicadas en `cliente-hdn` y el «Migrar camino B» corrido en todas las bases (preview,
+ * hdn y producción de Pedernal, ya en 0151). Antes de eso había migraciones en vuelo con números salteados que debían poder entrar fuera de orden. Qué hacer cuando falla: renumerar
+ * la migración nueva con un número MAYOR que el último aplicado (y su reversión, y las listas que la nombran).
+ * Previene: el mismo historial de migraciones aplicado en distinto orden según la base (caso real: 0137, 0138, 0140 a 0143 en vuelo a la vez).
+ */
+export function migracionesRetrasadas(
+  registradas: Iterable<string>,
+  sinRegistrar: readonly string[],
+): string[] {
+  const mayor = mayorNumeroRegistrado(registradas);
+  if (mayor === "") return [];
+  return sinRegistrar.filter((nombre) => nombre.slice(0, 4) < mayor).sort();
+}
+
+/** El mayor número registrado (para el mensaje de error de una migración retrasada); vacío si no hay ninguna. */
+export function mayorNumeroRegistrado(registradas: Iterable<string>): string {
+  let mayor = "";
+  for (const nombre of registradas) {
+    const numero = nombre.slice(0, 4);
+    if (numero > mayor) mayor = numero;
+  }
+  return mayor;
+}
 
 export class ErrorDeMigracion extends Error {
   constructor(mensaje: string) {
@@ -36,13 +81,27 @@ export class ErrorDeMigracion extends Error {
   }
 }
 
-export type ResultadoDeMigraciones = Readonly<{ aplicadas: string[]; yaAplicadas: string[] }>;
+export type ResultadoDeMigraciones = Readonly<{
+  aplicadas: string[];
+  yaAplicadas: string[];
+  /** Solo si se pidió `sincronizarPlantillas`. */
+  plantillas?: ResultadoDeLaSincronizacion;
+}>;
+
+/** El archivo, dentro de la carpeta de migraciones, con lo que el código declara de cada acción (lo genera `npm run semilla:plantillas`). */
+export const ARCHIVO_DE_LA_DECLARACION = "plantillas-declaradas.json";
 
 export type OpcionesDeMigraciones = Readonly<{
   /** Cuánto espera una sentencia por un bloqueo ajeno antes de fallar. Por defecto 10 s. */
   esperaDeBloqueoEnMs?: number;
   /** Duración máxima de cada sentencia de una migración. Por defecto 5 min. */
   duracionMaximaEnMs?: number;
+  /**
+   * Después de aplicar con éxito, suma a las plantillas las acciones nuevas que declara `plantillas-declaradas.json` (solo aditivo, una
+   * transacción; ver `sincronizar-plantillas.ts`). Si falla, el ejecutor termina con error y las migraciones ya aplicadas quedan: la
+   * próxima corrida solo reintenta la sincronización. Apagado por defecto: lo piden `npm run migrar` y la base de pruebas.
+   */
+  sincronizarPlantillas?: boolean;
 }>;
 
 /** Compartido con `estado-de-migraciones.ts`: una sola definición de qué cadena es del pooler. */
@@ -189,7 +248,7 @@ export async function aplicarMigraciones(
         `la migración ${nombre} trae su propio ${control}: el ejecutor ya la envuelve en una transacción`,
       );
     }
-    contenidos.set(nombre, { sql, checksum: createHash("sha256").update(sql).digest("hex") });
+    contenidos.set(nombre, { sql, checksum: checksumDeMigracion(sql) });
   }
 
   const cliente = new pg.Client({ connectionString: urlDirecta });
@@ -221,6 +280,19 @@ export async function aplicarMigraciones(
       );
     }
 
+    // Antes de aplicar CUALQUIER migración (no se deja nada a medias): una sin registrar con número menor que el último aplicado no entra (H-BASE-08).
+    const retrasadas = migracionesRetrasadas(
+      checksums.keys(),
+      [...contenidos.keys()].filter((nombre) => !checksums.has(nombre)),
+    );
+    if (retrasadas.length > 0) {
+      const mayor = mayorNumeroRegistrado(checksums.keys());
+      throw new ErrorDeMigracion(
+        `hay migraciones nuevas con número menor que el último aplicado (${mayor}): ${retrasadas.join(", ")}. ` +
+          `Aplicarlas ahora las dejaría fuera de orden respecto de otras bases; renumerá cada una con un número mayor que ${mayor} (y su reversión) y volvé a correr`,
+      );
+    }
+
     const aplicadas: string[] = [];
     const yaAplicadas: string[] = [];
     for (const [nombre, { sql, checksum }] of contenidos) {
@@ -245,6 +317,23 @@ export async function aplicarMigraciones(
         throw error;
       }
       aplicadas.push(nombre);
+    }
+    if (opciones.sincronizarPlantillas === true) {
+      const texto = await readFile(join(carpeta, ARCHIVO_DE_LA_DECLARACION), "utf8").catch(() => {
+        throw new ErrorDeMigracion(
+          `falta ${ARCHIVO_DE_LA_DECLARACION} en la carpeta de migraciones`,
+        );
+      });
+      const lectura = declaracionDesdeTexto(texto);
+      if (!lectura.ok) {
+        throw new ErrorDeMigracion(`${ARCHIVO_DE_LA_DECLARACION} no sirve: ${lectura.motivo}`);
+      }
+      const plantillas = await sincronizarPlantillas(
+        cliente,
+        lectura.declaracion,
+        (mensaje) => new ErrorDeMigracion(mensaje),
+      );
+      return { aplicadas, yaAplicadas, plantillas };
     }
     return { aplicadas, yaAplicadas };
   } finally {

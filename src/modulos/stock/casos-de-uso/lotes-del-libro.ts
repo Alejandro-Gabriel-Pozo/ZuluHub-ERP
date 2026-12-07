@@ -5,7 +5,12 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { CALIDADES_DE_LOTE, type CalidadDeLote } from "../dominio/calidad";
 import { esFechaCivil, estaVencido } from "../dominio/disponibilidad";
-import { elegirLotesParaSalida, sumaDeAsignaciones, type AsignacionDeLote } from "../dominio/lotes";
+import {
+  elegirLotesParaSalida,
+  sumaDeAsignaciones,
+  type AsignacionDeLote,
+  type SentidoDeLosLotes,
+} from "../dominio/lotes";
 import { buscarMotivo } from "../dominio/motivos";
 import { DECIMALES_DE_CANTIDAD, type RenglonDeLibro } from "../dominio/movimiento";
 import type { Movimiento } from "../persistencia/modelo";
@@ -46,6 +51,16 @@ export type LotesDelPedido = Readonly<{
   nombrados?: ReadonlyMap<string, string>;
   /** `EN_CUARENTENA` si la recepción queda «con observaciones» (D118); sin dato, un lote nuevo de un artículo con calidad nace `LIBERADO`. */
   estadoInicialDeCalidad?: CalidadDeLote;
+  /**
+   * La entrada MANUAL (STK-E2a): si el lote ya existe (mismo artículo y código) y la persona mandó una fecha de vencimiento o de elaboración distinta de la que tiene, es `LOTE_CON_OTRA_FECHA` y no se escribe nada
+   * (la fecha de un lote existente se cambia con «Corregir», no tipeándola de nuevo). Se mira DESPUÉS de buscar o crear, dentro de la misma transacción: dos entradas a la vez que crean el mismo lote con fechas distintas no
+   * se pisan en silencio, una gana y la otra se rechaza. Las entradas de compras y producción no lo piden y siguen como siempre.
+   */
+  exigirMismasFechas?: boolean;
+  /** De cuál lote sale lo que resta (por defecto el que vence antes: FEFO). La conciliación de una tanda saca la diferencia del más lejano. */
+  sentidoDeLaResta?: SentidoDeLosLotes;
+  /** Por `llaveDeSaldo(depósito, artículo)`: el lote que recibe lo que suma un ajuste (por defecto el «sin asignar»). El del excedente de una conciliación. */
+  destinoDeLaSuma?: ReadonlyMap<string, string>;
 }>;
 
 const MOTIVO_DE_INGRESO = "Ingreso del lote";
@@ -108,6 +123,7 @@ export async function asignarLotesDelLibro(
       modo,
       movimiento.fechaDeNegocio,
       nombrado,
+      datos.lotes?.sentidoDeLaResta ?? "PROXIMO_PRIMERO",
     );
     await escribir(
       indice,
@@ -165,9 +181,13 @@ export async function asignarLotesDelLibro(
           await escribir(indice, resultado.valor);
         }
       } else {
-        // Un ajuste o un conteo que suma, o una anulación de algo que no tenía lotes: entra al «sin asignar».
+        // Un ajuste o un conteo que suma, o una anulación de algo que no tenía lotes: entra al lote que se nombró para la suma o, sin nombrarlo, al «sin asignar».
+        const destino = datos.lotes?.destinoDeLaSuma?.get(llaveDeSaldo(r.depositoId, r.articuloId));
         await escribir(indice, [
-          { loteId: await sinAsignar(r.articuloId), unidades: r.cantidad.unidades },
+          {
+            loteId: destino ?? (await sinAsignar(r.articuloId)),
+            unidades: r.cantidad.unidades,
+          },
         ]);
       }
       const total = sumaDeAsignaciones(
@@ -236,6 +256,14 @@ async function lotesDeUnaEntrada(
         por: persona,
         en: contexto.ahora,
       });
+    }
+    if (
+      lotes?.exigirMismasFechas === true &&
+      !creado &&
+      ((vence !== null && lote.fechaDeVencimiento !== vence) ||
+        (elabora !== null && lote.fechaDeElaboracion !== elabora))
+    ) {
+      return err("LOTE_CON_OTRA_FECHA");
     }
     const unidades = cantidad.valor.unidades;
     suma += unidades;

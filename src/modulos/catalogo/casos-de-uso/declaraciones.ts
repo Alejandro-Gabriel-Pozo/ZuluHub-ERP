@@ -7,6 +7,9 @@ const ARCHIVO_DE_CLASIFICACION = "test/integracion/clasificacion-casos-de-uso.te
 const ARCHIVO_DE_FORMA = "test/integracion/catalogo-forma-de-venta.test.ts";
 const ARCHIVO_DE_FAMILIAS = "test/integracion/familias-casos-de-uso.test.ts";
 const ARCHIVO_DE_ORDEN = "test/integracion/familias-orden.test.ts";
+const ARCHIVO_DE_FICHAS = "test/integracion/fichas-de-opcion-casos-de-uso.test.ts";
+const ARCHIVO_DE_GUIA = "test/integracion/grupo-en-la-guia-casos-de-uso.test.ts";
+const ARCHIVO_DE_CUENTAS_DE_IMAGEN = "test/integracion/cuentas-de-imagen-casos-de-uso.test.ts";
 
 /**
  * Los casos de uso del catálogo (E2 mínimo §3.5) y la acción que cada uno exige al guard (cruce X1 de ADR-003), con cómo se repite sin
@@ -234,6 +237,26 @@ export const DECLARACIONES = {
       },
     },
   },
+  declararCuentaDeImagen: {
+    accion: "vidrieras.administrar_cuentas_de_imagen",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: ARCHIVO_DE_CUENTAS_DE_IMAGEN,
+        it: "I-1: declarar con la misma clave dos veces deja UNA cuenta y una auditoría; la segunda es yaExistia; con la misma clave y otra cuenta, CLAVE_REUTILIZADA",
+      },
+    },
+  },
+  retirarCuentaDeImagen: {
+    accion: "vidrieras.administrar_cuentas_de_imagen",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: ARCHIVO_DE_CUENTAS_DE_IMAGEN,
+        it: "R-1: retirar dos veces es ok; la segunda es yaEstaba y no escribe ni audita",
+      },
+    },
+  },
   ocultarProducto: {
     accion: "vidrieras.marcar_disponibilidad",
     repeticion: {
@@ -261,6 +284,56 @@ export const DECLARACIONES = {
       prueba: {
         archivo: ARCHIVO_DE_PRESENTACIONES,
         it: "I8: editar una presentación con lo que ya tiene devuelve lo vigente aunque la versión esperada sea vieja, sin escribir ni auditar",
+      },
+    },
+  },
+  crearFichaDeOpcion: {
+    accion: "opciones.editar",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: ARCHIVO_DE_FICHAS,
+        it: "crear: repetir con el mismo id deja una ficha y una auditoría; con otro contenido, ID_REUTILIZADO",
+      },
+    },
+  },
+  editarFichaDeOpcion: {
+    accion: "opciones.editar",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: ARCHIVO_DE_FICHAS,
+        it: "editar: repetir el estado ya aplicado es yaEstaba aunque la versión esperada sea vieja, sin escribir ni auditar",
+      },
+    },
+  },
+  vincularFichaDeOpcion: {
+    accion: "opciones.editar",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: ARCHIVO_DE_FICHAS,
+        it: "vincular: vincular dos veces la misma ficha es yaEstaba, sin escribir ni auditar la segunda",
+      },
+    },
+  },
+  marcarGrupoEnLaGuia: {
+    accion: "opciones.editar",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: ARCHIVO_DE_GUIA,
+        it: "marcar: poner dos veces el mismo estado es yaEstaba, sin escribir ni auditar la segunda aunque la versión esperada sea vieja",
+      },
+    },
+  },
+  guardarGrupoDeOpciones: {
+    accion: "opciones.editar",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: "test/integracion/guardar-grupo-de-opciones.test.ts",
+        it: "guardar: repetir el mismo pedido es yaEstaba, sin escribir ni auditar la segunda aunque la versión esperada sea vieja",
       },
     },
   },

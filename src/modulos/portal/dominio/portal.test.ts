@@ -50,6 +50,33 @@ describe("validarPortal: lista de permitidos", () => {
       imagen: null,
     });
   });
+  it("logo de la empresa: el link de Cloudinary del dueño se lee y se recompone; lo que no es un link permitido (otro host, svg, texto suelto) se rechaza; vacío lo quita; ausente lo conserva", () => {
+    const LOGO =
+      "https://res.cloudinary.com/bk64dbfb/image/upload/v1786632558/copy_of_descarga_oem0dn.png";
+    const ok = validarPortal({ ...base, logo: LOGO });
+    expect(ok.ok && ok.valor.datos.logo).toEqual({
+      proveedor: "CLOUDINARY",
+      cuenta: "bk64dbfb",
+      idPublico: "copy_of_descarga_oem0dn",
+      version: "1786632558",
+      extension: "png",
+    });
+    expect(ok.ok && ok.valor.conservarLogo).toBe(false);
+    for (const malo of [
+      "https://res.cloudinary.com/bk64dbfb/image/upload/v1786632558/logo.svg",
+      "https://ejemplo.com/logo.png",
+      "logo",
+    ]) {
+      expect(error({ ...base, logo: malo }), malo).toBe("LOGO_DEL_PORTAL_INVALIDO");
+    }
+    const vacio = validarPortal({ ...base, logo: "  " });
+    expect(vacio.ok && [vacio.valor.datos.logo, vacio.valor.conservarLogo]).toEqual([null, false]);
+    const ausente = validarPortal(base);
+    expect(ausente.ok && [ausente.valor.datos.logo, ausente.valor.conservarLogo]).toEqual([
+      null,
+      true,
+    ]);
+  });
   it("variante, colores y largos", () => {
     expect(error({ ...base, variante: "a" })).toBe("VARIANTE_INVALIDA");
     expect(error({ ...base, colorEncabezado: "#FFFFFF" })).toBe("COLOR_INVALIDO");

@@ -2,6 +2,7 @@ import {
   leerDireccionPegada,
   type PartesDeDireccion,
 } from "../../../capacidades/activos/direccion-externa";
+import { PESO_MAXIMO_DE_IMAGEN_DEL_PORTAL } from "../../../capacidades/activos/proveedores-de-imagen";
 import { esUuidCanonico } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { nombreDeCartaDesdeTexto } from "../../../primitivas/texto/datos-de-carta-publica";
@@ -25,7 +26,7 @@ export type VarianteDePortal = (typeof VARIANTES_DE_PORTAL)[number];
  * El tope de la imagen del portal: 3 MB (decimales, como `KB` de `activos/validacion.ts`), decisión del orquestador (DDD 54, SUPUESTO (DEC-0482)). Se comprueba SOLO cuando el
  * servidor pide los bytes al proveedor; guardar el portal no los pide (se guardan las partes de la dirección, nunca la imagen). Costo de revertir: la constante.
  */
-export const TOPE_DE_BYTES_DE_LA_IMAGEN_DEL_PORTAL = 3_000_000;
+export const TOPE_DE_BYTES_DE_LA_IMAGEN_DEL_PORTAL = PESO_MAXIMO_DE_IMAGEN_DEL_PORTAL;
 
 /** ¿Una imagen de este tamaño entra en el portal? Falla cerrado: cero, negativo o no entero no entra. */
 export const imagenEntraEnElPortal = (bytes: number): boolean =>
@@ -51,6 +52,7 @@ export type ErrorDePortal =
   | "TITULO_DEL_PORTAL_INVALIDO"
   | "COLOR_INVALIDO"
   | "IMAGEN_DEL_PORTAL_INVALIDA"
+  | "LOGO_DEL_PORTAL_INVALIDO"
   | "TARJETA_INVALIDA"
   | "NOMBRE_DE_TARJETA_INVALIDO"
   | "TELEFONO_DE_TARJETA_INVALIDO"
@@ -94,6 +96,8 @@ export type EntradaDePortal = Readonly<{
   colorDetras?: string | null;
   logoVisible: boolean;
   imagen?: string | null;
+  /** El logo de la empresa que se ve en el encabezado del portal: la dirección que pegó el comerciante; vacío o `null` lo quita; ausente conserva el que ya tiene. */
+  logo?: string | null;
   tarjetas?: readonly EntradaDeTarjeta[];
   zonas?: readonly EntradaDeZona[];
 }>;
@@ -127,9 +131,12 @@ export type DatosDelPortal = Readonly<{
   colorDetras: string | null;
   logoVisible: boolean;
   imagen: Imagen | null;
+  logo: Imagen | null;
 }>;
 
 export type PortalValidado = Readonly<{
+  /** `true` si la entrada no trae `logo` (ausente): se conserva el que ya tiene el portal. `null` o vacío lo quita. */
+  conservarLogo: boolean;
   /** `true` si la entrada no trae `imagen` (ausente): se conserva la que ya tiene el portal. `null` o vacío la quita. Así cambiar de variante no pierde la imagen de la B. */
   conservarImagen: boolean;
   datos: DatosDelPortal;
@@ -225,6 +232,8 @@ export function validarPortal(entrada: EntradaDePortal): R<PortalValidado> {
   for (const c of colores) if (!c.ok) return c;
   const portada = imagen(entrada.imagen, "IMAGEN_DEL_PORTAL_INVALIDA");
   if (!portada.ok) return portada;
+  const logo = imagen(entrada.logo, "LOGO_DEL_PORTAL_INVALIDO");
+  if (!logo.ok) return logo;
   const tarjetas: Tarjeta[] = [];
   for (const t of entrada.tarjetas ?? []) {
     const v = validarTarjeta(t);
@@ -247,6 +256,7 @@ export function validarPortal(entrada: EntradaDePortal): R<PortalValidado> {
   const [encabezado, pagina, detras] = colores.map((c) => (c.ok ? c.valor : null));
   return ok({
     conservarImagen: entrada.imagen === undefined,
+    conservarLogo: entrada.logo === undefined,
     datos: {
       variante,
       lineaSuperior: linea.valor,
@@ -256,6 +266,7 @@ export function validarPortal(entrada: EntradaDePortal): R<PortalValidado> {
       colorDetras: detras ?? null,
       logoVisible: entrada.logoVisible,
       imagen: portada.valor,
+      logo: logo.valor,
     },
     tarjetas,
     zonas,
@@ -279,7 +290,8 @@ export const mismosDatosDelPortal = (a: DatosDelPortal, b: DatosDelPortal): bool
   a.colorPagina === b.colorPagina &&
   a.colorDetras === b.colorDetras &&
   a.logoVisible === b.logoVisible &&
-  mismaImagen(a.imagen, b.imagen);
+  mismaImagen(a.imagen, b.imagen) &&
+  mismaImagen(a.logo, b.logo);
 
 export const mismaTarjeta = (a: Tarjeta, b: Tarjeta): boolean =>
   a.sucursalId === b.sucursalId &&

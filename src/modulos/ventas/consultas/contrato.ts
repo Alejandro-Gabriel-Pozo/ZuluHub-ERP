@@ -1,13 +1,16 @@
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import type { CargaDeAutorizacion } from "../../../puertos/autorizacion";
+import type { LecturaDeDerechosDeUso } from "../../../puertos/derechos-de-uso";
 import type { Transacciones } from "../../../puertos/transacciones";
 import type { TxDeLecturaDeCaja } from "../../caja/publico";
 import type { LecturasDeCatalogo } from "../../catalogo/publico";
+import type { RepositoriosDeClientes } from "../../clientes/publico";
 import type { LecturaDeEstados } from "../../empresas/publico";
 import type { LecturasDeVentas } from "../persistencia/repositorio-de-lecturas";
 import type { FacturadorDeTickets } from "../casos-de-uso/puertos-de-facturacion";
 import type { RepositorioDeDocumentos } from "../persistencia/repositorio-de-documentos";
 import type { RepositorioDeCuentas } from "../persistencia/repositorio-de-cuentas";
+import type { RepositorioDeServicios } from "../persistencia/repositorio-de-servicios";
 
 /** Lo que recibe el trabajo de una consulta (ADR-005): solo lecturas y la carga de autorización. Por tipos, una consulta no escribe. */
 export type TxDeConsultasDeVentas = LecturasDeCatalogo &
@@ -16,9 +19,18 @@ export type TxDeConsultasDeVentas = LecturasDeCatalogo &
   Readonly<{
     lecturasDeVentas: LecturasDeVentas;
     cuentas: Pick<RepositorioDeCuentas, "obtener" | "lineasDeCuenta">;
+    /** El servicio abierto de la sucursal (0119). */
+    servicios: Pick<
+      RepositorioDeServicios,
+      "abiertoDeLaSucursal" | "obtener" | "listar" | "ticketsDelServicio" | "totalCobrado"
+    >;
     /** El puntero ticket → comprobante (E1, 0029): qué tickets ya tienen documento. */
     documentos: Pick<RepositorioDeDocumentos, "vigentesDe">;
+    /** Solo para mostrar el nombre del cliente cargado al ticket (`nombresParaMostrar`). */
+    partes: RepositoriosDeClientes["partes"];
     autorizacion: CargaDeAutorizacion;
+    /** Los derechos del plan de la empresa (la perilla `facturar_antes_de_cobrar`), leídos en esta transacción y sin caché. */
+    derechos: Pick<LecturaDeDerechosDeUso, "deLaEmpresa">;
   }>;
 
 export type DependenciasDeConsultasDeVentas = Readonly<{

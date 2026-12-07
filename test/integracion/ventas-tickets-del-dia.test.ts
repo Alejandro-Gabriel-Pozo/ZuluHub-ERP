@@ -97,11 +97,13 @@ describe.skipIf(base === null)("ventas: tickets del día y ficha del ticket", ()
       )
     )[0]?.id as string;
 
-  const anular = (
+  const anular = async (
     e: EscenarioDeFacturacionDeTickets,
     t: { ticketId: string; ejemplarId: string },
   ) =>
     m.casos.anularTicket(e.gerente, {
+      cajaId: await m.cajaDelCobro(t.ticketId),
+      sucursalDeTrabajo: e.sucursal,
       claveIdempotencia: nuevaClave(),
       ticketId: t.ticketId,
       ejemplarBaseId: t.ejemplarId,

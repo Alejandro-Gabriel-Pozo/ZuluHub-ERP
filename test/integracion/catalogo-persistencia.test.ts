@@ -48,7 +48,7 @@ describe.skipIf(base === null)("catálogo: la persistencia contra el esquema rea
        select indexname from pg_indexes where schemaname = 'public' and tablename = any($1) and indexdef like 'CREATE UNIQUE%'`,
       [TABLAS],
     );
-    // Las restricciones que lanzan los disparadores del catálogo: las de 0025, las de la carta pública (0043) y las de la clasificación comercial (0045 y 0046).
+    // Las restricciones que lanzan los disparadores del catálogo: las de 0025, las de la carta pública (0043) y las de la clasificación comercial (0045 y 0046) y la de la cuenta de la portada (0124).
     const migraciones = await Promise.all(
       [
         "0025_catalogo.sql",
@@ -58,6 +58,9 @@ describe.skipIf(base === null)("catálogo: la persistencia contra el esquema rea
         "0079_familias_de_productos.sql",
         "0080_aplicacion_de_precio_de_familia.sql",
         "0081_orden_y_destacado_de_la_carta.sql",
+        "0102_cuentas_de_imagen_declaradas.sql",
+        "0124_portada_de_la_carta.sql",
+        "0126_ficha_de_opcion.sql",
       ].map((archivo) => readFile(join(import.meta.dirname, "../../migraciones", archivo), "utf8")),
     );
     const deDisparadores = migraciones.flatMap((sql) =>
@@ -76,7 +79,7 @@ describe.skipIf(base === null)("catálogo: la persistencia contra el esquema rea
     ).toEqual([]);
   });
 
-  it("toda única de una tabla de empresa incluye `empresa_id` (salvo la clave primaria por `id`, la tabla global de unidades y el código de la carta, único en toda la plataforma)", async () => {
+  it("toda única de una tabla de empresa incluye `empresa_id` (salvo la clave primaria por `id`, la tabla global de unidades el código de la carta, único en toda la plataforma, y el nombre de su dirección, único por marca)", async () => {
     const { rows } = await c.query<{ tabla: string; indice: string; def: string }>(
       `select tablename as tabla, indexname as indice, indexdef as def from pg_indexes
         where schemaname = 'public' and tablename = any($1) and indexdef like 'CREATE UNIQUE%' and indexname not like '%_pkey'`,
@@ -84,8 +87,10 @@ describe.skipIf(base === null)("catálogo: la persistencia contra el esquema rea
     );
     expect(rows.length).toBeGreaterThan(15);
     // La única excepción, con su motivo (0043, carta real §3.2): el código es la llave pública del QR y tiene que ser único en TODA la plataforma.
+    // Y el nombre de la dirección (0123): único por MARCA, la dueña del host compartido; un nombre tomado es una dirección pública (ver `catalogo.test.ts`, «la premisa de carta_publica_nombre_de_direccion_uk»).
     expect(rows.filter((r) => !r.def.includes("empresa_id")).map((r) => r.indice)).toEqual([
       "carta_publica_codigo_uk",
+      "carta_publica_nombre_de_direccion_uk",
     ]);
   });
 
@@ -96,7 +101,8 @@ describe.skipIf(base === null)("catálogo: la persistencia contra el esquema rea
       [TABLAS],
     );
     const entreTablasDeEmpresa = rows.filter(
-      (r) => !/REFERENCES (empresa|persona|unidad_de_medida)\(/.test(r.def),
+      // `marca` (0123): la marca de la empresa de la carta, que fija un disparador; no es una tabla de empresa.
+      (r) => !/REFERENCES (empresa|persona|unidad_de_medida|marca)\(/.test(r.def),
     );
     expect(entreTablasDeEmpresa.length).toBeGreaterThan(10);
     expect(

@@ -1,6 +1,9 @@
 import { crearConsultasDeCarta } from "./consultas-de-carta";
+import { crearConsultasDeCuentasDeImagen } from "./consultas-de-cuentas-de-imagen";
 import { crearConsultasDeClasificacion } from "./consultas-de-clasificacion";
 import { crearConsultasDeFamilias } from "./consultas-de-familias";
+import { crearConsultasDeFichasDeOpcion } from "./consultas-de-fichas-de-opcion";
+import { crearConsultasDePresentaciones } from "./consultas-de-presentaciones";
 import { crearConsultasDeCopiaDeOpciones } from "./consultas-de-copia-de-opciones";
 import { crearConsultasDeClasificacionDeProducto } from "./consultas-de-clasificacion-de-producto";
 import { crearConsultasParaVender } from "./consultas-para-vender";
@@ -367,10 +370,13 @@ export function crearConsultasDeCatalogo(d: DependenciasDeConsultasDeCatalogo) {
         })),
       ),
     ...crearConsultasDeCarta(d),
+    ...crearConsultasDeCuentasDeImagen(d),
     ...crearConsultasDeCopiaDeOpciones(d),
     ...crearConsultasDeClasificacion(d),
     ...crearConsultasDeClasificacionDeProducto(d),
     ...crearConsultasDeFamilias(d),
+    ...crearConsultasDeFichasDeOpcion(d),
+    ...crearConsultasDePresentaciones(d),
     ...crearConsultasParaVender(d),
   };
 }

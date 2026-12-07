@@ -1,7 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { crearMemoriaDeLogos } from "../../src/capacidades/activos/memoria-de-logos";
+import { err, ok } from "../../src/primitivas/resultado/resultado";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import { PERMISOS_DE_EMPRESA } from "../../src/capacidades/permisos/empresa";
+import { cuentaDeImagenDeBase } from "./carta-publica-apoyo";
 import {
   cambiarElEstadoDeLaCartaEnLinea,
   guardarLaCartaEnLinea,
@@ -41,7 +44,12 @@ describe.skipIf(base === null)("carta en línea de la web", () => {
     d = {
       casosDeUso: () => c.casos,
       consultas: () => c.consultas,
+      hostPublicoDeLaCarta: () => () => Promise.resolve(HOST),
       respuesta: { registrar: () => undefined },
+      // Sin red en las pruebas: el traedor no puede y el QR sale común; el portal no se mira (la carta sin logo propio cae a «sin portal»).
+      traedorDeLogo: () => ({ traerLogo: () => Promise.resolve(err("SIN_CONEXION")) }),
+      memoriaDeLogo: () => crearMemoriaDeLogos(() => Date.now()),
+      portal: () => ({ verPortalDeLaVidriera: () => Promise.resolve(ok(null)) }),
     };
   });
   afterAll(async () => {
@@ -95,7 +103,7 @@ describe.skipIf(base === null)("carta en línea de la web", () => {
     return { ...r.dato, id: pedido.cartaId };
   };
   const ver = async (e: EscenarioDeCatalogo, contexto = e.gerente) => {
-    const r = await verLaCartaEnLinea(d, contexto, { sucursalId: e.sucursal, hostDeApp: HOST });
+    const r = await verLaCartaEnLinea(d, contexto, { sucursalId: e.sucursal });
     if (!r.ok) throw new Error(`se esperaba la carta y vino ${r.error.codigo}`);
     return r.dato;
   };
@@ -361,7 +369,6 @@ describe.skipIf(base === null)("carta en línea de la web", () => {
     // La sucursal de A mirada con el contexto de B: fuera del alcance / inexistente.
     const mirada = await verLaCartaEnLinea(d, b.gerente, {
       sucursalId: a.sucursal,
-      hostDeApp: HOST,
     });
     expect(mirada.ok).toBe(false);
     expect(JSON.stringify(mirada)).not.toContain("Parador El Ensayo");
@@ -474,7 +481,6 @@ describe.skipIf(base === null)("carta en línea de la web", () => {
     expect(
       await verLaCartaEnLinea(dependencias, otra.gerente, {
         sucursalId: otra.sucursal,
-        hostDeApp: HOST,
       }),
     ).toMatchObject({ ok: true, dato: { carta: null } });
   });
@@ -482,19 +488,26 @@ describe.skipIf(base === null)("carta en línea de la web", () => {
   describe("identidad: cara, color y logo", () => {
     const LOGO = "https://res.cloudinary.com/demo/image/upload/v1700000000/logos/parador.png";
     const IDENTIDAD = { cara: "BOLICHE", paleta: "otro", colorPropio: "#0e7490", logo: LOGO };
-    const guardarIdentidad = (
+    // La cuenta del logo ("demo") la declara la empresa ANTES de guardar el logo (0102): una vez por empresa.
+    const conCuentaDeclarada = new Set<string>();
+    const guardarIdentidad = async (
       e: EscenarioDeCatalogo,
       cartaId: string,
       versionEsperada: number | null,
       extra: Record<string, unknown>,
       contexto = e.gerente,
-    ) =>
-      guardarLaCartaEnLinea(
+    ) => {
+      if (!conCuentaDeclarada.has(e.empresa)) {
+        conCuentaDeclarada.add(e.empresa);
+        await cuentaDeImagenDeBase(c.dueno, e.empresa, e.personaDelGerente, "demo");
+      }
+      return guardarLaCartaEnLinea(
         d,
         contexto,
         pedidoDeGuardar(e, { cartaId, versionEsperada, ...extra }),
         e.sucursal,
       );
+    };
 
     it("guardar la identidad la escribe (el color como se eligió, el logo en partes), la muestra al volver a ver y audita UNA vez", async () => {
       const e = await conProductos();

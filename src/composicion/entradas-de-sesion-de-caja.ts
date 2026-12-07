@@ -90,6 +90,21 @@ const formaDeAnulacion = z.object({
   movimientoId: identificador,
   motivo: texto,
 });
+/** La salida de dinero sin compra (maqueta `salida-de-dinero.html`): la categoría es de lista cerrada (la valida el dominio); «quién recibió» es un nombre escrito o nada. */
+const formaDeSalidaDeDinero = z.object({
+  claveDeIdempotencia: identificador,
+  cajaId: identificador,
+  medioDePagoId: identificador,
+  cuentaDeCobroId: identificador.nullable(),
+  categoria: texto,
+  importe: montoDeLaPantalla,
+  motivo: texto,
+  quienRecibio: textoOpcional,
+  referencia: textoOpcional,
+  /** Imputación del gasto (GS-CAJA): el rubro y la sucursal elegidos; ausentes o vacíos son «ninguno». Qué categoría los exige o los rechaza lo decide el dominio. */
+  rubroId: textoOpcional,
+  sucursalImputadaId: textoOpcional,
+});
 
 /** Un importe en pesos: la moneda la fija esta capa (ARS), nunca el navegador. */
 const enPesos = (monto: string): ImporteJson => ({ moneda: ARS, monto });
@@ -134,6 +149,20 @@ export type EntradaWebDeAnulacionDeMovimiento = Readonly<{
   claveDeIdempotencia: string;
   movimientoId: string;
   motivo: string;
+}>;
+
+export type EntradaWebDeSalidaDeDinero = Readonly<{
+  claveDeIdempotencia: string;
+  cajaId: string;
+  medioDePagoId: string;
+  cuentaDeCobroId: string | null;
+  categoria: string;
+  importe: ImporteJson;
+  motivo: string;
+  tercero: Readonly<{ nombre: string }> | null;
+  referencia: string | undefined;
+  rubroId: string | undefined;
+  sucursalImputadaId: string | undefined;
 }>;
 
 export function entradaDeApertura(crudo: unknown): Resultado<EntradaWebDeApertura, ErrorDeEntrada> {
@@ -212,4 +241,25 @@ export function entradaDeAnulacionDeMovimiento(
 ): Resultado<EntradaWebDeAnulacionDeMovimiento, ErrorDeEntrada> {
   const forma = leer(formaDeAnulacion, crudo);
   return forma.ok ? ok({ ...forma.valor }) : forma;
+}
+
+export function entradaDeSalidaDeDinero(
+  crudo: unknown,
+): Resultado<EntradaWebDeSalidaDeDinero, ErrorDeEntrada> {
+  const forma = leer(formaDeSalidaDeDinero, crudo);
+  if (!forma.ok) return forma;
+  const v = forma.valor;
+  return ok({
+    claveDeIdempotencia: v.claveDeIdempotencia,
+    cajaId: v.cajaId,
+    medioDePagoId: v.medioDePagoId,
+    cuentaDeCobroId: v.cuentaDeCobroId,
+    categoria: v.categoria,
+    importe: enPesos(v.importe),
+    motivo: v.motivo,
+    tercero: v.quienRecibio === null ? null : { nombre: v.quienRecibio },
+    referencia: v.referencia ?? undefined,
+    rubroId: v.rubroId ?? undefined,
+    sucursalImputadaId: v.sucursalImputadaId ?? undefined,
+  });
 }

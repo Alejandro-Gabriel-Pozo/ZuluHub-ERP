@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { sql } from "kysely";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { crearTokensHmac } from "../../src/adaptadores/tokens/tokens-hmac";
@@ -216,14 +217,16 @@ describe.skipIf(base === null)("identidad: repositorios y adaptadores contra una
       expect(await apagarTodas()).toEqual({ ok: true, valor: 0 });
 
       const inv = await pendiente(e, p.email);
-      await aceptarDeBase(dueno, inv, p.id);
-      const reactivar = (v: number) =>
-        entorno.ejecutar({ contexto: comoInvitacion(inv.tokenHash) }, async (tx) =>
-          ok(await tx.asignaciones.reactivar(e.empresa, persona, sucursalId(e.sucursal), v)),
-        );
-      expect(await reactivar(1)).toEqual({ ok: true, valor: false }); // versión vieja: ya subió al apagarla
-      expect(await reactivar(2)).toEqual({ ok: true, valor: true });
-      expect(await reactivar(3)).toEqual({ ok: true, valor: false });
+      // 0150: el invitado lee la sucursal de su invitación solo mientras está pendiente o en la transacción que la acepta: se acepta y se reactiva en una sola, como en la app.
+      const r = await entorno.ejecutar({ contexto: comoInvitacion(inv.tokenHash) }, async (tx) => {
+        await sql`update invitacion set estado = 'ACEPTADA', aceptada_por = ${p.id}, aceptada_en = ${ahora}
+                  where token_hash = ${inv.tokenHash} and estado = 'PENDIENTE'`.execute(tx.db);
+        const reactivar = (v: number) =>
+          tx.asignaciones.reactivar(e.empresa, persona, sucursalId(e.sucursal), v);
+        return ok([await reactivar(1), await reactivar(2), await reactivar(3)]);
+      });
+      // versión vieja: ya subió al apagarla; la 2 es la vigente; la 3 ya no coincide.
+      expect(r).toEqual({ ok: true, valor: [false, true, false] });
     });
   });
 

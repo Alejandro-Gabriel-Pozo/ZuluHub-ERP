@@ -9,6 +9,7 @@ import {
 } from "./cambiar-estado-de-medio-de-pago";
 import type { DependenciasDeCaja } from "./contrato";
 import { armarAbrirSesion } from "./abrir-sesion";
+import { armarAnularDevolucion } from "./anular-devolucion";
 import { armarAnularMovimientoDeCaja } from "./anular-movimiento";
 import { armarCancelarCierre } from "./cancelar-cierre";
 import { armarCerrarSesion } from "./cerrar-sesion";
@@ -18,6 +19,7 @@ import { armarCrearMedioDePago } from "./crear-medio-de-pago";
 import { armarCorregirMedioDeCobro } from "./corregir-medio-de-cobro";
 import { armarDarConformeGeneral } from "./dar-conforme-general";
 import { armarDeclararTotal } from "./declarar-total";
+import { armarDevolverDinero } from "./devolver-dinero";
 import type { DECLARACIONES } from "./declaraciones";
 import { armarAsegurarCajaPorDefecto } from "./caja-por-defecto";
 import { armarEditarCaja } from "./editar-caja";
@@ -26,6 +28,10 @@ import { armarEditarMedioDePago } from "./editar-medio-de-pago";
 import { armarIniciarCierre } from "./iniciar-cierre";
 import { armarRegistrarAjuste } from "./registrar-ajuste";
 import { armarRegistrarMovimientoManual } from "./registrar-movimiento-manual";
+import {
+  armarRegistrarSalidaDeDinero,
+  armarRegistrarSalidaDeDineroPorOtroMedio,
+} from "./registrar-salida-de-dinero";
 
 /**
  * Los casos de uso de la caja, listos para que la composición los ofrezca. El `satisfies` exige que sean EXACTAMENTE los que declara
@@ -53,6 +59,10 @@ export function crearCasosDeUsoDeCaja(dependencias: DependenciasDeCaja) {
     cancelarCierre: armarCancelarCierre(dependencias),
     cerrarSesion: armarCerrarSesion(dependencias),
     registrarMovimientoManual: armarRegistrarMovimientoManual(dependencias),
+    registrarSalidaDeDinero: armarRegistrarSalidaDeDinero(dependencias),
+    registrarSalidaDeDineroPorOtroMedio: armarRegistrarSalidaDeDineroPorOtroMedio(dependencias),
+    devolverDinero: armarDevolverDinero(dependencias),
+    anularDevolucion: armarAnularDevolucion(dependencias),
     registrarAjuste: armarRegistrarAjuste(dependencias),
     anularMovimientoDeCaja: armarAnularMovimientoDeCaja(dependencias),
     corregirMedioDeCobro: armarCorregirMedioDeCobro(dependencias),

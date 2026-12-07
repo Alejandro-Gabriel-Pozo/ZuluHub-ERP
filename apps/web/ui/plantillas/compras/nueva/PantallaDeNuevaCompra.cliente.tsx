@@ -2,27 +2,27 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { Respuesta } from "../../../../../../src/capacidades/experiencia/respuesta";
-import { Aviso } from "../../../componentes/Aviso";
 import { Boton } from "../../../componentes/Boton.cliente";
 import { BuscadorEnLista } from "../../../componentes/BuscadorEnLista";
 import { Campo } from "../../../componentes/Campo";
 import { Selector } from "../../../componentes/Selector";
-import { ErrorDelDetalle } from "../../../patrones/ErrorDelDetalle";
-import { Texto } from "../../../primitivas/Texto";
-import { rutaDeLaCompra } from "../rutas-de-compras";
+import { rutaDeLaCompra, rutaDeLaRecepcion } from "../rutas-de-compras";
+import { AvisoDeEnvioIncierto } from "./AvisoDeEnvioIncierto.cliente";
 import { BloqueDeFactura } from "./BloqueDeFactura.cliente";
+import { DondeSeCorrige } from "./DondeSeCorrige";
 import { HojaDeNuevoProveedor, type AgregarProveedor } from "./HojaDeNuevoProveedor.cliente";
 import {
   armarElPedido,
+  armarElPedidoDeRecepcion,
   type CompraCotizada,
+  type ContraLaOrden,
   conRenglon,
   idSiguiente,
-  nombreDeUnidad,
+  opcionesDeLosProductos,
   renglonNuevo,
   renglonesParaCotizar,
   resumenDeRenglon,
   REMITO_VACIO,
-  sinLosYaAgregados,
   totalDelPie,
   type ProductosParaElegir,
   type ProveedorParaElegir,
@@ -36,6 +36,7 @@ import {
   type FacturaCotizada,
   type FacturaEscrita,
 } from "./modelo-de-factura";
+import { irAPorDefecto, sinCotizarFactura } from "./apoyo-de-nueva-compra";
 import { TarjetaDeRenglon } from "./TarjetaDeRenglon.cliente";
 import { anuncioDeResultados, type TextosDeNuevaCompra } from "./textos-de-nueva-compra";
 import { useEnvioDeLaCompra, type RegistrarLaCompra } from "./useEnvioDeLaCompra.cliente";
@@ -44,6 +45,8 @@ import estilos from "./NuevaCompra.module.css";
 
 export type PropsDePantallaDeNuevaCompra = Readonly<{
   textos: TextosDeNuevaCompra;
+  /** El día de hoy en Argentina (`AAAA-MM-DD`, lo calcula el servidor): con él se precarga el período cuando la fecha de la factura es de un mes anterior. */
+  hoy: string;
   /** Las acciones del servidor (la página pasa las de `acciones-de-comprar.ts`). */
   buscarProductos: (texto: string) => Promise<Respuesta<ProductosParaElegir>>;
   buscarProveedores: (texto: string) => Promise<Respuesta<readonly ProveedorParaElegir[]>>;
@@ -56,21 +59,21 @@ export type PropsDePantallaDeNuevaCompra = Readonly<{
   conFactura?: boolean;
   /** La persona puede dar de alta un proveedor (`partes.crear`): sin permiso no hay botón. Lo lee el servidor; el alta vuelve a pedir el permiso. */
   puedeAgregarProveedor: boolean;
+  puedeIrADatosFiscales?: boolean;
   /** Los depósitos de uso normal y activos de la sucursal, SOLO si hay más de uno (con uno, el servidor lo toma). */
   depositos: readonly Readonly<{ id: string; nombre: string }>[];
+  /**
+   * «Recibir» (Compras 4, recepción separada; maqueta `compra-recibir.html`): el mismo formulario SIN precio, sin factura, sin cotización y sin depósito (se elige al confirmar), con el botón «Recibir»,
+   * que al terminar abre el detalle de la recepción. Por defecto es «Nueva compra».
+   */
+  modo?: "COMPRA" | "RECEPCION";
+  /** «Recibir contra una orden» (N4, con `modo="RECEPCION"`): proveedor fijo y renglones con lo que falta recibir; lo recibido de más o de menos lo decide el servidor. */
+  contraOrden?: ContraLaOrden;
   /** Adónde va al terminar. Por defecto, una navegación completa a la ficha de la compra. */
   irA?: (ruta: string) => void;
   esperaEntreVerificacionesMs?: number | undefined;
   esperaDeLaLecturaMs?: number | undefined;
 }>;
-
-/** Sin cuentas de factura (la empresa compra «Sin factura»): nunca se llama, porque no hay nada que cotizar. */
-const sinCotizarFactura = (): Promise<Respuesta<FacturaCotizada>> =>
-  Promise.reject(new Error("la factura no se cotiza en «Sin factura»"));
-
-const irAPorDefecto = (ruta: string): void => {
-  window.location.assign(ruta);
-};
 
 /**
  * «Nueva compra» (maqueta `compra.html`, estado `nueva`; Compras PR 6b): se elige el proveedor (o se agrega sin salir), se agregan los productos (cada uno con su cantidad y su precio) y se guarda con
@@ -80,24 +83,33 @@ const irAPorDefecto = (ruta: string): void => {
  */
 export function PantallaDeNuevaCompra({
   textos,
+  hoy,
   buscarProductos,
   buscarProveedores,
   cotizar,
   cotizarFactura,
   registrar,
   agregarProveedor,
-  conFactura = false,
+  conFactura: conFacturaPedida = false,
   puedeAgregarProveedor,
   depositos,
+  modo = "COMPRA",
+  contraOrden,
   irA = irAPorDefecto,
   esperaEntreVerificacionesMs,
   esperaDeLaLecturaMs,
 }: PropsDePantallaDeNuevaCompra) {
-  const [proveedor, setProveedor] = useState<ProveedorParaElegir | null>(null);
-  const [consultaDeProveedor, setConsultaDeProveedor] = useState("");
+  const recepcion = modo === "RECEPCION";
+  // «Recibir» nunca lleva factura: se carga aparte y se concilia.
+  const conFactura = conFacturaPedida && !recepcion;
+  const deLaOrden = contraOrden?.proveedor ?? null;
+  const [proveedor, setProveedor] = useState(deLaOrden);
+  const [consultaDeProveedor, setConsultaDeProveedor] = useState(deLaOrden?.nombre ?? "");
   const [hojaAbierta, setHojaAbierta] = useState(false);
   const [consultaDeProducto, setConsultaDeProducto] = useState("");
-  const [renglones, setRenglones] = useState<readonly RenglonEscrito[]>([]);
+  const [renglones, setRenglones] = useState<readonly RenglonEscrito[]>(
+    contraOrden?.renglones ?? [],
+  );
   const [remito, setRemito] = useState<RemitoEscrito>(REMITO_VACIO);
   const [depositoId, setDepositoId] = useState("");
   const [factura, setFactura] = useState<FacturaEscrita>(FACTURA_VACIA);
@@ -119,7 +131,7 @@ export function PantallaDeNuevaCompra({
   );
   const paraCotizar = renglonesParaCotizar(renglones);
   const cotizacion = useLecturaDemorada(
-    paraCotizar.length === 0 ? null : paraCotizar,
+    recepcion || paraCotizar.length === 0 ? null : paraCotizar,
     cotizar,
     esperaDeLaLecturaMs,
   );
@@ -141,13 +153,15 @@ export function PantallaDeNuevaCompra({
   const { estado } = envio;
   const hecho = estado.tipo === "hecho";
   const incierto = estado.tipo === "incierto";
+  const elError = estado.tipo === "rechazado" ? estado.rechazo : cotizacion.error;
   // Mientras se envía, hay un resultado incierto o ya se hizo, nada se edita: lo que se ve es lo que salió.
   const editable = !envio.enCurso && !incierto && !hecho;
 
   const recepcionId = estado.tipo === "hecho" ? estado.valor.recepcionId : null;
   useEffect(() => {
-    if (recepcionId !== null) irA(rutaDeLaCompra(recepcionId));
-  }, [recepcionId, irA]);
+    if (recepcionId !== null)
+      irA(recepcion ? rutaDeLaRecepcion(recepcionId) : rutaDeLaCompra(recepcionId));
+  }, [recepcionId, irA, recepcion]);
 
   /** Cualquier cambio de lo escrito descarta el resultado anterior (un rechazo): el próximo toque es otro intento. */
   const editado = () => {
@@ -159,17 +173,12 @@ export function PantallaDeNuevaCompra({
     etiqueta: p.nombre,
   }));
   const opcionesDeProducto = useMemo(
-    () =>
-      sinLosYaAgregados(productos.dato?.productos ?? [], renglones).map((p) => ({
-        valor: p.productoId,
-        etiqueta: p.nombre,
-        detalle: nombreDeUnidad(p.unidadBase),
-      })),
+    () => opcionesDeLosProductos(productos.dato?.productos ?? [], renglones),
     [productos.dato, renglones],
   );
 
   const total = totalDelPie(renglones, cotizacion.dato, textos.sinPrecio);
-  const hayDepositoAElegir = depositos.length > 1;
+  const hayDepositoAElegir = !recepcion && depositos.length > 1;
   const listo =
     proveedor !== null &&
     renglones.length > 0 &&
@@ -179,6 +188,10 @@ export function PantallaDeNuevaCompra({
 
   const tocarComprar = () => {
     if (!editable || !listo) return;
+    if (recepcion) {
+      comprar(armarElPedidoDeRecepcion(proveedor.id, remito, renglones, contraOrden?.ordenId));
+      return;
+    }
     comprar(
       armarElPedido(
         proveedor.id,
@@ -193,7 +206,7 @@ export function PantallaDeNuevaCompra({
   const agregarElProducto = (productoId: string) => {
     const elegido = productos.dato?.productos.find((p) => p.productoId === productoId);
     if (elegido === undefined) return;
-    setRenglones([...renglones, renglonNuevo(idSiguiente(renglones), elegido)]);
+    setRenglones([...renglones, renglonNuevo(idSiguiente(renglones), elegido, !recepcion)]);
     setConsultaDeProducto("");
     editado();
   };
@@ -218,9 +231,9 @@ export function PantallaDeNuevaCompra({
           }}
           opciones={opcionesDeProveedor}
           anuncio={anuncioDeResultados(opcionesDeProveedor.length, textos.sinResultados)}
-          deshabilitado={!editable}
+          deshabilitado={!editable || contraOrden !== undefined}
         />
-        {puedeAgregarProveedor ? (
+        {puedeAgregarProveedor && contraOrden === undefined ? (
           <Boton
             ancho="completo"
             variante="secundaria"
@@ -238,7 +251,9 @@ export function PantallaDeNuevaCompra({
         <TarjetaDeRenglon
           key={renglon.id}
           renglon={renglon}
-          resumen={resumenDeRenglon(renglon, cotizados.get(renglon.productoId), textos)}
+          resumen={
+            recepcion ? null : resumenDeRenglon(renglon, cotizados.get(renglon.productoId), textos)
+          }
           alCambiar={(cambios) => {
             setRenglones(conRenglon(renglones, renglon.id, cambios));
             editado();
@@ -249,6 +264,7 @@ export function PantallaDeNuevaCompra({
           }}
           textos={textos}
           deshabilitada={!editable}
+          sinPrecio={recepcion}
         />
       ))}
 
@@ -314,6 +330,7 @@ export function PantallaDeNuevaCompra({
           cuentas={cuentasDeLaFactura.dato}
           pideCuit={pideCuit}
           textos={textos}
+          hoy={hoy}
           deshabilitado={!editable}
         />
       ) : null}
@@ -339,24 +356,15 @@ export function PantallaDeNuevaCompra({
         </p>
       )}
 
-      {estado.tipo === "rechazado" ? <ErrorDelDetalle error={estado.rechazo} /> : null}
-      {estado.tipo !== "rechazado" && cotizacion.error !== null ? (
-        <ErrorDelDetalle error={cotizacion.error} />
-      ) : null}
+      <DondeSeCorrige error={elError} textos={textos} />
       {incierto ? (
-        <Aviso
-          tono="aviso"
-          accion={
-            envio.enCurso ? undefined : (
-              <Boton ancho="completo" variante="secundaria" alTocar={envio.enviar}>
-                {textos.reintentar}
-              </Boton>
-            )
-          }
-        >
-          <Texto>{envio.motivoQueNoPuede ?? ""}</Texto>
-          {inesperado?.referencia === undefined ? null : <Texto>{inesperado.referencia}</Texto>}
-        </Aviso>
+        <AvisoDeEnvioIncierto
+          motivo={envio.motivoQueNoPuede}
+          referencia={inesperado?.referencia}
+          enCurso={envio.enCurso}
+          alReintentar={envio.enviar}
+          textoDeReintentar={textos.reintentar}
+        />
       ) : null}
 
       <Boton
@@ -367,7 +375,7 @@ export function PantallaDeNuevaCompra({
         deshabilitado={!envio.enCurso && !hecho && (!listo || envio.bloqueado)}
         motivo={incierto ? undefined : envio.motivoQueNoPuede}
       >
-        {textos.comprarYRecibir}
+        {recepcion ? textos.recibir : textos.comprarYRecibir}
       </Boton>
 
       <HojaDeNuevoProveedor

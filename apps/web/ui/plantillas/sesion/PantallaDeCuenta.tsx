@@ -8,10 +8,6 @@ import {
   FormularioDeAccion,
   type AccionDeFormulario,
 } from "../../patrones/FormularioDeAccion.cliente";
-import {
-  SelectorDeSucursal,
-  type SucursalParaElegir,
-} from "../../patrones/SelectorDeSucursal.cliente";
 import { Pila } from "../../primitivas/Pila";
 import { Texto } from "../../primitivas/Texto";
 import estilos from "./PantallaDeCuenta.module.css";
@@ -19,25 +15,31 @@ import { textoDelRol, type EmpresaParaMostrar } from "./textos-de-empresa";
 
 export type PropsDePantallaDeCuenta = Readonly<{
   empresa: EmpresaParaMostrar;
-  /** Las sucursales activas que la persona puede ver; vacío si no puede listarlas (el selector no aparece). */
-  sucursales: readonly SucursalParaElegir[];
   /** El renglón «Configuración fiscal» y adónde lleva; solo para quien tiene el permiso (lo decide el servidor). Sin él, no se muestra. */
   configuracionFiscal?: Readonly<{ texto: string; href: string }>;
   /** El renglón «Contacto de la sucursal» y adónde lleva; solo para quien puede editar sucursales (lo decide el servidor). Sin él, no se muestra. */
   contactoDeLaSucursal?: Readonly<{ texto: string; href: string }>;
   /** El renglón «Usuarios» y adónde lleva; solo para quien puede ver a los usuarios (lo decide el servidor). Sin él, no se muestra. */
   usuarios?: Readonly<{ texto: string; href: string }>;
+  /** El renglón «Roles» y adónde lleva; solo para quien puede ver los roles (el gerente; lo decide el servidor). Sin él, no se muestra. */
+  roles?: Readonly<{ texto: string; href: string }>;
+  /** El renglón «Sucursales» y adónde lleva; solo para quien puede ver las sucursales (lo decide el servidor). Sin él, no se muestra. */
+  sucursalesDeLaEmpresa?: Readonly<{ texto: string; href: string }>;
+  /** Los renglones de la configuración de caja («Cajas», «Medios de pago» y «Cuentas de cobro») y adónde llevan, en ese orden; cada uno solo para quien tiene su permiso (lo decide el servidor). Los que no se ofrecen no vienen. */
+  configuracionDeCaja?: readonly Readonly<{ texto: string; href: string }>[];
   accionDeCerrarSesion: AccionDeFormulario;
   diccionario?: DiccionarioResuelto;
 }>;
 
-/** `/cuenta`: la empresa y el rol, la sucursal de este dispositivo y cerrar sesión. */
+/** `/cuenta`: la empresa y el rol, los accesos y cerrar sesión. La sucursal con la que se trabaja se ve y se cambia en la barra de arriba (dueño, 02/12/2026). */
 export function PantallaDeCuenta({
   empresa,
-  sucursales,
   configuracionFiscal,
   contactoDeLaSucursal,
   usuarios,
+  roles,
+  sucursalesDeLaEmpresa,
+  configuracionDeCaja = [],
   accionDeCerrarSesion,
   diccionario = {},
 }: PropsDePantallaDeCuenta) {
@@ -46,14 +48,13 @@ export function PantallaDeCuenta({
       <dl className={estilos["datos"]}>
         <dt>{texto(diccionario, "empresa.etiqueta")}</dt>
         <dd className={estilos["valor"]}>{empresa.nombre}</dd>
-        <dt>{texto(diccionario, "empresa.rol_etiqueta")}</dt>
-        <dd className={estilos["valor"]}>{textoDelRol(empresa.rol, diccionario)}</dd>
+        {empresa.rol === null ? null : (
+          <>
+            <dt>{texto(diccionario, "empresa.rol_etiqueta")}</dt>
+            <dd className={estilos["valor"]}>{textoDelRol(empresa.rol, diccionario)}</dd>
+          </>
+        )}
       </dl>
-      <SelectorDeSucursal
-        empresaId={empresa.empresaId}
-        sucursales={sucursales}
-        diccionario={diccionario}
-      />
       {configuracionFiscal === undefined ? null : (
         <Texto>
           <a className={estilos["enlace"]} href={configuracionFiscal.href}>
@@ -61,6 +62,13 @@ export function PantallaDeCuenta({
           </a>
         </Texto>
       )}
+      {configuracionDeCaja.map((entrada) => (
+        <Texto key={entrada.href}>
+          <a className={estilos["enlace"]} href={entrada.href}>
+            {entrada.texto}
+          </a>
+        </Texto>
+      ))}
       {contactoDeLaSucursal === undefined ? null : (
         <Texto>
           <a className={estilos["enlace"]} href={contactoDeLaSucursal.href}>
@@ -72,6 +80,20 @@ export function PantallaDeCuenta({
         <Texto>
           <a className={estilos["enlace"]} href={usuarios.href}>
             {usuarios.texto}
+          </a>
+        </Texto>
+      )}
+      {roles === undefined ? null : (
+        <Texto>
+          <a className={estilos["enlace"]} href={roles.href}>
+            {roles.texto}
+          </a>
+        </Texto>
+      )}
+      {sucursalesDeLaEmpresa === undefined ? null : (
+        <Texto>
+          <a className={estilos["enlace"]} href={sucursalesDeLaEmpresa.href}>
+            {sucursalesDeLaEmpresa.texto}
           </a>
         </Texto>
       )}

@@ -89,7 +89,25 @@
 
 .detalle {
   grid-column: 1 / -1;
+  min-width: 0;
   color: var(--color-texto-suave);
+  overflow-wrap: anywhere;
+}
+
+/* `.titulo` e `.importe` nombran áreas de la grilla de `.fila`; en `.linea` no hay plantilla y esos nombres creaban columnas implícitas (el texto se montaba y se partía letra por letra en el celular). Sin `min-width: 0` ni `minmax(0, 1fr)` a propósito: la columna del texto no puede achicarse a cero junto a un botón ancho (GS-MARCA). */
+.linea > .titulo,
+.linea > .importe {
+  grid-area: auto;
+  overflow-wrap: break-word;
+}
+
+.linea > .importe {
+  text-align: right;
+}
+
+/* El importe con su saldo corrido es largo: baja a su propio renglón para no dejar angosto el título. */
+.linea > .importeLargo {
+  grid-column: 1 / -1;
 }
 
 .total {
@@ -103,4 +121,9 @@
 .seccion {
   margin: 0;
   font-size: var(--tipo-tamano-medio);
+}
+
+.tachado {
+  text-decoration: line-through;
+  color: var(--color-texto-suave);
 }

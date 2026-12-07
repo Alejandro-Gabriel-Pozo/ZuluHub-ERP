@@ -1,0 +1,51 @@
+"use client";
+
+import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
+import { HojaDeAnularItem } from "./HojaDeAnularItem.cliente";
+import type { PlatoArmado, TextosDeLaMesa } from "./modelo-de-la-mesa";
+
+/** Anular un ítem enviado con la cocina de la mesa (`useCocinaDeLaMesa().anular`). */
+type AnularConCocina = (
+  pedido: Readonly<{ lineaId: string; cantidad: string; motivo: string }>,
+  titulo: string,
+  alTerminar: () => void,
+) => void;
+
+export type PropsDeAnularEnLaMesa = Readonly<{
+  plato: PlatoArmado;
+  textos: TextosDeLaMesa;
+  ocupado: boolean;
+  error: ErrorPublico | null;
+  /** Anula el ítem enviado con la cocina de la mesa; `alTerminar` solo si salió bien. */
+  anular: AnularConCocina;
+  alCerrar: () => void;
+}>;
+
+/** La hoja de «Anular» de un plato ya enviado, con los textos que usa la ficha de la mesa (extraída de ella: una regla, un lugar). */
+export function AnularEnLaMesa({
+  plato,
+  textos,
+  ocupado,
+  error,
+  anular,
+  alCerrar,
+}: PropsDeAnularEnLaMesa) {
+  return (
+    <HojaDeAnularItem
+      plato={{ id: plato.id, nombre: plato.nombre, cantidad: plato.cantidad }}
+      textos={{
+        anular: textos.anular,
+        motivo: textos.motivo,
+        cantidad: textos.cantidad,
+        cancelar: textos.cancelar,
+        cerrar: textos.cerrar,
+      }}
+      ocupado={ocupado}
+      error={error}
+      alAnular={(pedido) => {
+        anular(pedido, textos.itemAnulado, alCerrar);
+      }}
+      alCancelar={alCerrar}
+    />
+  );
+}

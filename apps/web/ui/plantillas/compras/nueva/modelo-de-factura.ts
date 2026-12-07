@@ -1,5 +1,16 @@
 import type { ClaveDeTexto } from "../../../../../../src/capacidades/vocabulario/catalogo";
-import type { RenglonEscrito, RenglonCotizado } from "./modelo-de-nueva-compra";
+import { periodoParaElServidor } from "../modelo-de-periodo";
+import {
+  PERCEPCIONES_VACIAS,
+  faltaLaDescripcion,
+  percepcionesParaElServidor,
+  type PercepcionesEscritas,
+} from "../modelo-de-percepciones";
+import {
+  presentacionElegida,
+  type RenglonEscrito,
+  type RenglonCotizado,
+} from "./modelo-de-nueva-compra";
 
 /**
  * El modelo de la factura que se carga con «Nueva compra» cuando la empresa compra «Con factura» (maqueta `compra.html`, estados `factura` y `factura-total`; Compras PR 7). Puro: sin React ni servidor. NO calcula ningún
@@ -45,7 +56,10 @@ export type FacturaEscrita = Readonly<{
   numero: string;
   fecha: string;
   vencimientoDePago: string;
-  percepciones: string;
+  /** El mes de IVA (una fecha `AAAA-MM-01`, o vacío = el mes de la fecha) y si la persona lo tocó a mano (`PeriodoEscrito`). */
+  periodo: string;
+  periodoTocado: boolean;
+  percepciones: PercepcionesEscritas;
   totalSegunFactura: string;
   /** Solo para la primera factura de un proveedor sin CUIT. */
   cuit: string;
@@ -59,7 +73,9 @@ export const FACTURA_VACIA: FacturaEscrita = {
   numero: "",
   fecha: "",
   vencimientoDePago: "",
-  percepciones: "",
+  periodo: "",
+  periodoTocado: false,
+  percepciones: PERCEPCIONES_VACIAS,
   totalSegunFactura: "",
   cuit: "",
   lineas: {},
@@ -88,7 +104,10 @@ export function cantidadDeLaLinea(
 ): string {
   const escrita = factura.lineas[renglon.id]?.cantidad;
   if (escrita !== undefined) return escrita;
-  if (renglon.unidadDeCompra === renglon.unidadBase) return renglon.cantidad;
+  // Con una presentación la cantidad del renglón son presentaciones («3 cajas»): la factura va en la unidad base, así que se precarga lo que entra al stock.
+  if (renglon.unidadDeCompra === renglon.unidadBase && presentacionElegida(renglon) === null) {
+    return renglon.cantidad;
+  }
   return cotizado === undefined ? "" : sinCerosDeRelleno(cotizado.cantidadEnStock);
 }
 
@@ -103,7 +122,7 @@ export const alicuotaDeLaLinea = (factura: FacturaEscrita, renglon: RenglonEscri
   factura.lineas[renglon.id]?.alicuota ?? ALICUOTA_INICIAL;
 
 /** «2000.0000» pasa a «2000»; «1.5000», a «1.5»: el mismo valor canónico, sin ceros de relleno. */
-function sinCerosDeRelleno(decimal: string): string {
+export function sinCerosDeRelleno(decimal: string): string {
   if (!decimal.includes(".")) return decimal;
   return decimal.replace(/0+$/, "").replace(/\.$/, "");
 }
@@ -138,7 +157,7 @@ function lista(factura: FacturaEscrita, lineas: readonly LineaParaElServidor[]):
   );
 }
 
-/** Lo que se manda a `cotizarFactura`; `null` mientras falta algo (nada que mostrar todavía). Las percepciones vacías son «no hay». */
+/** Lo que se manda a `cotizarFactura`; `null` mientras falta algo (nada que mostrar todavía). Las percepciones sin importe no salen. */
 export function facturaParaCotizar(
   factura: FacturaEscrita,
   renglones: readonly RenglonEscrito[],
@@ -153,7 +172,7 @@ export function facturaParaCotizar(
       precioNeto,
       alicuota,
     })),
-    percepciones: factura.percepciones === "" ? null : factura.percepciones,
+    percepciones: percepcionesParaElServidor(factura.percepciones),
     totalSegunFactura: factura.totalSegunFactura,
   };
 }
@@ -171,7 +190,8 @@ export function facturaParaElServidor(
     factura.puntoDeVenta === "" ||
     factura.numero === "" ||
     factura.fecha === "" ||
-    (pideCuit && factura.cuit === "")
+    (pideCuit && factura.cuit === "") ||
+    faltaLaDescripcion(factura.percepciones)
   ) {
     return null;
   }
@@ -181,8 +201,9 @@ export function facturaParaElServidor(
     numero: factura.numero,
     fecha: factura.fecha,
     vencimientoDePago: factura.vencimientoDePago === "" ? null : factura.vencimientoDePago,
+    periodo: periodoParaElServidor(factura.periodo),
     lineas,
-    percepciones: factura.percepciones === "" ? null : factura.percepciones,
+    percepciones: percepcionesParaElServidor(factura.percepciones),
     totalSegunFactura: factura.totalSegunFactura,
     cuitDelProveedor: pideCuit ? factura.cuit : null,
   };

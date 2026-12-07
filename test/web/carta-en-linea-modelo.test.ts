@@ -103,6 +103,36 @@ describe("armarLaCartaEnLinea", () => {
     });
   });
 
+  it("el mensaje de portada (DEC-CAT-004): rótulo aprobado; vacío sin carta o sin mensaje, el guardado si lo hay", () => {
+    const sin = armarLaCartaEnLinea(dato(), TODO).formulario.mensaje;
+    expect(sin).toEqual({ etiqueta: "Mensaje de portada", valorInicial: "" });
+    const con = armarLaCartaEnLinea(
+      dato({ carta: { ...CARTA, mensajeDePortada: "Bienvenidos" } }),
+      TODO,
+    );
+    expect(con.formulario.mensaje.valorInicial).toBe("Bienvenidos");
+    const nulo = armarLaCartaEnLinea(dato({ carta: { ...CARTA, mensajeDePortada: null } }), TODO);
+    expect(nulo.formulario.mensaje.valorInicial).toBe("");
+  });
+
+  it("el modelo (DEC-CAT-004): Lista o Libro con sus textos; sin carta o con otro valor parte de Lista; con Libro guardado parte de Libro; sin permiso sale apagado", () => {
+    const sin = armarLaCartaEnLinea(dato(), TODO).formulario.identidad;
+    expect(sin.modelo.etiqueta).toBe("Modelo");
+    expect(sin.modelo.opciones).toEqual([
+      { valor: "LISTA", etiqueta: "Lista" },
+      { valor: "LIBRO", etiqueta: "Libro" },
+    ]);
+    expect(sin.modelo.valorInicial).toBe("LISTA");
+    for (const modelo of [null, "CUADRICULA", "inventado"]) {
+      const m = armarLaCartaEnLinea(dato({ carta: { ...CARTA, modelo } }), TODO).formulario;
+      expect(m.identidad.modelo.valorInicial, String(modelo)).toBe("LISTA");
+    }
+    const libro = armarLaCartaEnLinea(dato({ carta: { ...CARTA, modelo: "LIBRO" } }), TODO);
+    expect(libro.formulario.identidad.modelo.valorInicial).toBe("LIBRO");
+    const sinPermiso = armarLaCartaEnLinea(dato(), { ...TODO, guardar: false });
+    expect(sinPermiso.formulario.identidad.apagada).toBe(true);
+  });
+
   it("la identidad: sin elegir muestra la cara de siempre, «Usar lo de la empresa» y el logo vacío; con lo elegido, sus valores", () => {
     const sin = armarLaCartaEnLinea(dato(), TODO).formulario.identidad;
     expect(sin.cara.valorInicial).toBe("DIA");
@@ -175,5 +205,53 @@ describe("armarLaCartaEnLinea", () => {
       quitar: "Quitar",
       direccionNoSirve: "La dirección no sirve",
     });
+  });
+
+  it("la dirección elegida, la portada y las cuatro redes: sus textos son los aprobados (las redes, los mismos que nombran los íconos del Libro) y parten de lo guardado", () => {
+    const vacio = armarLaCartaEnLinea(dato(), TODO).formulario;
+    expect(vacio.nombreDeDireccion).toEqual({
+      etiqueta: "Nombre de la dirección",
+      valorInicial: "",
+    });
+    expect(vacio.identidad.portada).toMatchObject({
+      etiqueta: "Imagen de portada",
+      direccion: { etiqueta: "Dirección de la imagen", valorInicial: "" },
+      quitar: "Quitar",
+      direccionNoSirve: "La dirección no sirve",
+    });
+    expect(vacio.redes).toEqual([
+      { red: "instagram", etiqueta: "Instagram", valorInicial: "" },
+      { red: "whatsapp", etiqueta: "WhatsApp", valorInicial: "" },
+      { red: "ubicacion", etiqueta: "Ubicación", valorInicial: "" },
+      { red: "facebook", etiqueta: "Facebook", valorInicial: "" },
+    ]);
+    const con = armarLaCartaEnLinea(
+      dato({
+        carta: {
+          ...CARTA,
+          nombreDeDireccion: "mi-parador",
+          portada: "https://res.cloudinary.com/demo/image/upload/v1/p.jpg",
+          redes: { instagram: "https://www.instagram.com/mi", whatsapp: "5492991234567" },
+        },
+      }),
+      TODO,
+    ).formulario;
+    expect(con.nombreDeDireccion.valorInicial).toBe("mi-parador");
+    expect(con.identidad.portada.direccion.valorInicial).toBe(
+      "https://res.cloudinary.com/demo/image/upload/v1/p.jpg",
+    );
+    expect(con.redes.map((r) => r.valorInicial)).toEqual([
+      "https://www.instagram.com/mi",
+      "5492991234567",
+      "",
+      "",
+    ]);
+  });
+
+  it("sin permiso de editar la portada se ve apagada (como el resto de la identidad)", () => {
+    expect(
+      armarLaCartaEnLinea(dato(), { guardar: false, poner: false, sacar: false }).formulario
+        .identidad.apagada,
+    ).toBe(true);
   });
 });

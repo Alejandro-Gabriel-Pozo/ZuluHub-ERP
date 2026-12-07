@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PlantillaDeVidriera } from "../../../../ui/plantillas/vidriera/PlantillaDeVidriera.cliente";
-import { vidrieraParaLaPantalla } from "../../../../servidor/vidriera";
+import { codigoDeLaCartaDeLaRuta, vidrieraParaLaPantalla } from "../../../../servidor/vidriera";
 import {
   METADATOS_DE_CARTA_NO_DISPONIBLE,
   metadatosDeLaCarta,
 } from "../../../../servidor/metadatos-de-carta";
-import { exigirPuerta, nonceDelPedido } from "../../../../servidor/pedido";
+import { ahorroDeDatosDelPedido, exigirPuerta, nonceDelPedido } from "../../../../servidor/pedido";
 import { cssDelTemaDeLaCarta } from "../../../../../../src/capacidades/experiencia/vidriera/tema-de-la-carta";
+import { EnlaceAlPortal } from "../../../../ui/plantillas/portal-publico/EnlaceAlPortal";
+import { enlaceAlPortalDeLaCarta } from "../../../../servidor/portal-publico";
 import { EstiloDeMarca } from "../../../../ui/componentes/EstiloDeMarca";
 
 type Props = Readonly<{ params: Promise<{ codigo: string }> }>;
@@ -16,7 +18,9 @@ type Props = Readonly<{ params: Promise<{ codigo: string }> }>;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // S2 y H-DOM-1: la carta se busca en la marca y en el dueño de ESTE host (la puerta entera); en un host que no es de carta, la neutra.
   const puerta = await exigirPuerta("CARTA");
-  const vidriera = await vidrieraParaLaPantalla(puerta, (await params).codigo);
+  // El primer tramo puede ser el nombre elegido de la dirección (DEC-CAT-017) o el código.
+  const codigo = await codigoDeLaCartaDeLaRuta(puerta, (await params).codigo);
+  const vidriera = codigo === null ? null : await vidrieraParaLaPantalla(puerta, codigo);
   if (vidriera === null) return METADATOS_DE_CARTA_NO_DISPONIBLE;
   const { nombre, rubro, lugar, hrefDeLaVidriera } = vidriera.vista;
   return metadatosDeLaCarta(puerta, { tipo: "CARTA", nombre, rubro, lugar }, hrefDeLaVidriera);
@@ -24,16 +28,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function PaginaDeLaVidriera({ params }: Props) {
   const puerta = await exigirPuerta("CARTA");
-  const vidriera = await vidrieraParaLaPantalla(puerta, (await params).codigo);
+  const codigo = await codigoDeLaCartaDeLaRuta(puerta, (await params).codigo);
+  if (codigo === null) notFound();
+  const vidriera = await vidrieraParaLaPantalla(puerta, codigo, await ahorroDeDatosDelPedido());
   if (vidriera === null) notFound();
   const { tema } = vidriera.vista.identidad;
+  // «← PORTAL»: solo si la empresa de esta carta tiene un portal que se sirve (la misma regla que la visita al portal).
+  const alPortal = await enlaceAlPortalDeLaCarta(puerta, codigo);
   return (
     <>
+      {/* El Libro, cuando se monta, cubre la pantalla y dibuja su propia barra «← PORTAL» (`alPortal`); este enlace es el de la Lista y el de antes de hidratar. */}
+      {alPortal === null ? null : <EnlaceAlPortal href={alPortal.href} texto={alPortal.texto} />}
       <EstiloDeMarca
         css={tema === null ? "" : cssDelTemaDeLaCarta(tema)}
         nonce={await nonceDelPedido()}
       />
-      <PlantillaDeVidriera vista={vidriera.vista} textos={vidriera.textos} />
+      <PlantillaDeVidriera vista={vidriera.vista} textos={vidriera.textos} alPortal={alPortal} />
     </>
   );
 }

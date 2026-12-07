@@ -7,11 +7,6 @@ import type { DiccionarioResuelto } from "../../vocabulario/vocabulario";
  * `{texto}`) lo completa la pantalla con el dato, como TEXTO.
  */
 export type TextosDeVidriera = Readonly<{
-  letraEtiqueta: string;
-  letraGrupo: string;
-  letraNormal: string;
-  letraGrande: string;
-  letraMuyGrande: string;
   buscarEtiqueta: string;
   buscarUnResultado: string;
   /** Con el marcador `{cantidad}`. */
@@ -30,17 +25,28 @@ export type TextosDeVidriera = Readonly<{
   enlaceCopiado: string;
   enlaceNoCopiado: string;
   productoNoEsta: string;
+  /** Con el marcador `{grupo}`: el título del grupo de opciones del producto. */
+  conAEleccion: string;
   precioConIva: string;
+  libroDesliza: string;
+  libroIndice: string;
+  /** Con los marcadores `{n}` y `{m}`. */
+  libroSeccionNDeM: string;
+  libroAnterior: string;
+  libroSiguiente: string;
+  libroMenu: string;
+  guiaTitulo: string;
+  guiaSubtitulo: string;
+  guiaEnlace: string;
+  libroRedInstagram: string;
+  libroRedWhatsapp: string;
+  libroRedUbicacion: string;
+  libroRedFacebook: string;
 }>;
 
 export function textosDeVidriera(diccionario: DiccionarioResuelto): TextosDeVidriera {
   const t = (clave: Parameters<typeof texto>[1]) => texto(diccionario, clave);
   return {
-    letraEtiqueta: t("vidriera.letra.etiqueta"),
-    letraGrupo: t("vidriera.letra.grupo"),
-    letraNormal: t("vidriera.letra.normal"),
-    letraGrande: t("vidriera.letra.grande"),
-    letraMuyGrande: t("vidriera.letra.muy_grande"),
     buscarEtiqueta: t("vidriera.buscar.etiqueta"),
     buscarUnResultado: t("vidriera.buscar.un_resultado"),
     // Los marcadores se dejan a la vista: el dato lo pone la pantalla, no el vocabulario.
@@ -58,6 +64,20 @@ export function textosDeVidriera(diccionario: DiccionarioResuelto): TextosDeVidr
     enlaceCopiado: t("vidriera.producto.enlace_copiado"),
     enlaceNoCopiado: t("vidriera.producto.enlace_no_copiado"),
     productoNoEsta: t("vidriera.producto.no_esta"),
+    conAEleccion: t("vidriera.producto.con_a_eleccion"),
     precioConIva: t("vidriera.pie.iva"),
+    libroDesliza: t("vidriera.libro.desliza"),
+    libroIndice: t("vidriera.libro.indice"),
+    libroSeccionNDeM: t("vidriera.libro.seccion_n_de_m"),
+    libroAnterior: t("vidriera.libro.anterior"),
+    libroSiguiente: t("vidriera.libro.siguiente"),
+    libroMenu: t("vidriera.libro.menu"),
+    guiaTitulo: t("vidriera.guia.titulo"),
+    guiaSubtitulo: t("vidriera.guia.subtitulo"),
+    guiaEnlace: t("vidriera.guia.enlace"),
+    libroRedInstagram: t("vidriera.libro.red_instagram"),
+    libroRedWhatsapp: t("vidriera.libro.red_whatsapp"),
+    libroRedUbicacion: t("vidriera.libro.red_ubicacion"),
+    libroRedFacebook: t("vidriera.libro.red_facebook"),
   };
 }

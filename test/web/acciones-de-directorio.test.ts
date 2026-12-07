@@ -11,6 +11,7 @@ vi.mock("next/navigation", () => ({ redirect: redirige }));
 const delegadas = vi.hoisted(() => ({
   guardar: [] as { parteId: string | null; version: number | null; datos: FormData }[],
   estado: [] as unknown[][],
+  anonimizar: [] as { parteId: string; datos: FormData }[],
 }));
 vi.mock("../../apps/web/servidor/directorio", () => ({
   guardarLaParteDelFormulario: (
@@ -29,6 +30,10 @@ vi.mock("../../apps/web/servidor/directorio", () => ({
     delegadas.estado.push(["reactivar", parteId]);
     return Promise.resolve({ error: null });
   },
+  anonimizarLaParteDelDirectorio: (parteId: string, datos: FormData) => {
+    delegadas.anonimizar.push({ parteId, datos });
+    return Promise.resolve({ estado: "HECHA" });
+  },
 }));
 
 import * as acciones from "../../apps/web/app/s/app/acciones-de-directorio";
@@ -46,8 +51,9 @@ const ultimo = () => {
 };
 
 describe("las acciones de servidor del directorio expuestas a Next", () => {
-  it("exporta solo las cuatro acciones, asíncronas", () => {
+  it("exporta solo las cinco acciones, asíncronas", () => {
     expect(Object.keys(acciones).sort()).toEqual([
+      "anonimizarParteAccion",
       "crearParteAccion",
       "desactivarParteAccion",
       "editarParteAccion",
@@ -131,6 +137,22 @@ describe("las acciones de servidor del directorio expuestas a Next", () => {
     await acciones.editarParteAccion("p", 1, "c", PREVIO, formulario());
     await acciones.desactivarParteAccion("p", { error: null });
     await acciones.reactivarParteAccion("p", { error: null });
+    expect(redirige).not.toHaveBeenCalled();
+  });
+
+  it("anonimizar: la parte la liga la página y el formulario no la pisa; el motivo y la casilla viajan tal cual y el estado previo no cuenta", async () => {
+    const datos = formulario({
+      motivo: "PEDIDO_DEL_TITULAR",
+      parteId: "otra",
+      conReferenciaDelPedido: "on",
+    });
+    expect(await acciones.anonimizarParteAccion("parte-9", { estado: "HECHA" }, datos)).toEqual({
+      estado: "HECHA",
+    });
+    expect(delegadas.anonimizar).toHaveLength(1);
+    expect(delegadas.anonimizar[0]?.parteId).toBe("parte-9");
+    expect(delegadas.anonimizar[0]?.datos.get("motivo")).toBe("PEDIDO_DEL_TITULAR");
+    expect(delegadas.anonimizar[0]?.datos.get("conReferenciaDelPedido")).toBe("on");
     expect(redirige).not.toHaveBeenCalled();
   });
 });

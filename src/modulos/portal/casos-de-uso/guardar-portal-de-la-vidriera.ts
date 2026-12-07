@@ -10,9 +10,11 @@ import {
   textoDesdeCentesimas,
   validarPortal,
   type EntradaDePortal,
+  type Imagen,
   type Portal,
   type PortalValidado,
 } from "../dominio/portal";
+import { asegurarCuentaDeImagen } from "../../catalogo/publico";
 import { DECLARACIONES } from "./declaraciones";
 import { autorizar, exigirAlcanceTotal, traducir } from "./comun";
 import type { DependenciasDePortal, TxDePortal } from "./contrato";
@@ -68,6 +70,7 @@ const aDato = (p: Portal | PortalValidado, codigo?: string): Record<string, Dato
     colorDetras: d.colorDetras,
     logoVisible: d.logoVisible,
     imagen: d.imagen === null ? null : `${d.imagen.cuenta}/${d.imagen.idPublico}`,
+    logo: d.logo === null ? null : `${d.logo.cuenta}/${d.logo.idPublico}`,
     tarjetas: p.tarjetas.map((t) => ({
       sucursalId: t.sucursalId,
       orden: t.orden,
@@ -98,6 +101,40 @@ async function exigirSucursalesDeLaEmpresa(
     // `obtener` filtra por la empresa del contexto: una sucursal de otra empresa es indistinguible de una inexistente.
     if ((await tx.sucursales.obtener(contexto.empresaId, sucursalId(id))) === null)
       return err("SUCURSAL_NO_ENCONTRADA");
+  }
+  return ok(null);
+}
+
+const claveDeImagen = (i: Imagen | null): string | null =>
+  i === null ? null : JSON.stringify([i.proveedor, i.cuenta, i.idPublico, i.version, i.extension]);
+
+/**
+ * La cuenta de cada imagen NUEVA o CAMBIADA (la del portal y la foto de cada tarjeta) se anota sola en la empresa si todavía no figura, dentro de esta transacción y antes de
+ * escribir (`asegurarCuentaDeImagen`, decisión del dueño 30/11/2026). Una imagen que no cambia no se revisa: un portal con una imagen de una cuenta que la empresa después
+ * retiró sigue editándose (esa imagen no se emite). Una cuenta por vez, en orden fijo: dos guardados a la vez piden las cuentas en el mismo orden.
+ */
+async function asegurarCuentasDeLasImagenes(
+  tx: TxDePortal,
+  contexto: ContextoOperativo,
+  v: PortalValidado,
+  actual: Portal | null,
+): Promise<R<null>> {
+  const previas = new Set<string | null>([
+    claveDeImagen(actual?.datos.imagen ?? null),
+    claveDeImagen(actual?.datos.logo ?? null),
+    ...(actual?.tarjetas.map((t) => claveDeImagen(t.foto)) ?? []),
+  ]);
+  const nuevas = new Map<string, Imagen>();
+  for (const i of [v.datos.imagen, v.datos.logo, ...v.tarjetas.map((t) => t.foto)]) {
+    const clave = claveDeImagen(i);
+    if (i !== null && clave !== null && !previas.has(clave))
+      nuevas.set(`${i.proveedor}/${i.cuenta}`, i);
+  }
+  for (const clave of [...nuevas.keys()].sort()) {
+    const imagen = nuevas.get(clave);
+    if (imagen === undefined) continue;
+    const asegurada = await asegurarCuentaDeImagen(tx, contexto, imagen);
+    if (!asegurada.ok) return err(asegurada.error);
   }
   return ok(null);
 }
@@ -138,12 +175,16 @@ export function armarGuardarPortalDeLaVidriera(d: DependenciasDePortal) {
         const existente = await tx.portales.bloquearDeLaEmpresa(empresa);
         // Sin `imagen` en la entrada se conserva la que ya tiene (cambiar de variante no pierde la imagen de la B); `null` la quita.
         const v: PortalValidado =
-          validadoSinImagen.conservarImagen && existente !== null
-            ? {
+          existente === null
+            ? validadoSinImagen
+            : {
                 ...validadoSinImagen,
-                datos: { ...validadoSinImagen.datos, imagen: existente.datos.imagen },
-              }
-            : validadoSinImagen;
+                datos: {
+                  ...validadoSinImagen.datos,
+                  ...(validadoSinImagen.conservarImagen ? { imagen: existente.datos.imagen } : {}),
+                  ...(validadoSinImagen.conservarLogo ? { logo: existente.datos.logo } : {}),
+                },
+              };
         if (existente !== null) {
           if (existente.id !== entrada.id) {
             // Otro portal ya es el de la empresa (otro administrador llegó primero con otro id): repetir lo mismo no cambia nada; si no, hay que releer.
@@ -153,6 +194,8 @@ export function armarGuardarPortalDeLaVidriera(d: DependenciasDePortal) {
           }
           if (iguales(existente, v)) return ok(salida(existente, true));
           if (entrada.versionEsperada !== existente.version) return err("VERSION_DESACTUALIZADA");
+          const cuentas = await asegurarCuentasDeLasImagenes(tx, contexto, v, existente);
+          if (!cuentas.ok) return cuentas;
           const cambio = await tx.portales.actualizar(
             empresa,
             existente.id,
@@ -178,6 +221,8 @@ export function armarGuardarPortalDeLaVidriera(d: DependenciasDePortal) {
         // Alta: una por empresa.
         const codigo = codigoDeCartaDesdeTexto(d.generarCodigoDePortal());
         if (!codigo.ok) return err("CODIGO_DE_PORTAL_INVALIDO");
+        const cuentas = await asegurarCuentasDeLasImagenes(tx, contexto, v, null);
+        if (!cuentas.ok) return cuentas;
         const insertado = await tx.portales.insertar(empresa, {
           id: entrada.id,
           codigo: codigo.valor,

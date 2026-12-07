@@ -1,5 +1,5 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
-import type { EmpresaId } from "../../../primitivas/identificadores/marca";
+import type { EmpresaId, PersonaId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { CodigoDeUnidad } from "../../../primitivas/unidades/unidades";
 import { esClaseComprable } from "../../catalogo/publico";
@@ -22,7 +22,15 @@ import {
   type FacturaPedida,
 } from "../dominio/factura";
 import { alicuotaQueEntraAlCosto } from "../dominio/iva-en-el-costo";
-import type { RenglonDeCompra } from "../dominio/registrar-compra";
+import { huellaDeComando } from "../dominio/huella";
+import { camposDeHuellaDePago, type PagoPedido } from "../dominio/pago";
+import { validarElPeriodoDelComprobante } from "../dominio/periodo";
+import {
+  errorDeCondicionNoDisponible,
+  resolverLaCondicionDelCredito,
+} from "./condicion-del-credito";
+import { resolverElTopeDeLaDiferencia } from "./tope-de-la-diferencia";
+import { claveDelPagoDeLaCompra, type RenglonDeCompra } from "../dominio/registrar-compra";
 import type { DependenciasDeCompras, TxDeCompras, TxDeConsultasDeCompras } from "./contrato";
 export { guardarFactura } from "./guardar-factura";
 import type { ErrorDeCompras } from "./errores";
@@ -94,11 +102,15 @@ export async function prepararFactura(
     version: number;
   }>,
   factura: FacturaPedida,
-  /** Las líneas recibidas con las que se concilia en el mismo acto (N2); `null` si la factura llega sola (N3: se concilia después, sin atajo). */
-  lineas: readonly LineaCalculada[] | null,
-  condicionDeLaEmpresa: CondicionDeIvaDeLaEmpresa | null,
+  /** Lo recibido con lo que se concilia en el mismo acto (N2); `null` si la factura llega sola (N3: se concilia después, sin atajo). */
+  lineas: readonly Pick<LineaCalculada, "cantidadEnStock">[] | null,
+  /** El período de IVA elegido (`AAAA-MM-01`) con que se imputa; `null` = el mes de la fecha. El de una factura está en ella; el de un gasto, en el gasto. */
+  periodoElegido: string | null,
 ): Promise<R<FacturaPreparada>> {
   const { empresaId } = contexto;
+  // El período elegido (solo si lo informó la persona) tiene que caer entre el mes de la fecha y el mes actual; antes de escribir nada (ni el CUIT en la ficha).
+  const periodo = validarElPeriodoDelComprobante(factura.periodo, factura.fecha, contexto.ahora);
+  if (!periodo.ok) return periodo;
   const ficha = await tx.fichasDeCompra.obtener(empresaId, proveedor.id);
   if (
     ficha === null ||
@@ -114,6 +126,14 @@ export async function prepararFactura(
           new Map(lineas.map((l, i) => [i + 1, l.cantidadEnStock] as const)),
         );
   if (!reparto.ok) return reparto;
+  // El crédito fiscal se calcula con la condición a la fecha del comprobante y, si difiere de la del período, pide motivo (COM-03b): antes de escribir nada, ni siquiera el CUIT del proveedor.
+  const credito = await resolverLaCondicionDelCredito(tx, contexto, dependencias, {
+    tipo: factura.tipo,
+    fecha: factura.fecha,
+    periodo: periodoElegido,
+    motivo: factura.motivoDeCondicionDistinta ?? null,
+  });
+  if (!credito.ok) return credito;
   const calculado = calcularComprobante({
     tipo: factura.tipo,
     lineas: factura.lineas.map((l) => ({
@@ -123,9 +143,11 @@ export async function prepararFactura(
     })),
     tributos: tributosDeLaPantalla(factura.percepciones),
     totalSegunFactura: factura.totalSegunFactura,
-    condicionDeLaEmpresa,
+    condicionDeLaEmpresa: credito.valor.condicion,
   });
   if (!calculado.ok) return calculado;
+  const tope = resolverElTopeDeLaDiferencia(calculado.valor, factura.motivoDeLaDiferencia ?? null);
+  if (!tope.ok) return tope;
 
   // El CUIT: en la primera factura es obligatorio y se guarda en la parte; si ya tiene uno y la factura trae otro, no se pisa.
   let cuit = proveedor.documento?.tipo === "CUIT" ? proveedor.documento.numero : null;
@@ -166,6 +188,8 @@ export async function prepararFactura(
     cuit,
     razonSocial: razonSocialDeLaParte(proveedor.nombre, proveedor.apellido),
     asignaciones: reparto.valor,
+    credito: credito.valor,
+    tope: tope.valor,
   });
 }
 
@@ -221,7 +245,7 @@ export async function calcularRenglon(
 
 /**
  * La condición de la empresa frente al IVA, solo cuando hace falta (una factura con IVA discriminado: una A): sin factura o con una B o C no se lee y es `null`.
- * Si hace falta y no se puede leer, `CONDICION_DE_IVA_NO_DISPONIBLE`: la compra no se registra (cierra, no supone; DEC-0322).
+ * Si hace falta y no se puede leer, no se registra (cierra, no supone; DEC-0322): `DATOS_FISCALES_SIN_CARGAR` si la empresa no tiene ningún dato fiscal confirmado, y `CONDICION_DE_IVA_NO_DISPONIBLE` en el resto.
  */
 export async function leerCondicionDeIva(
   tx: TxDeCompras,
@@ -231,7 +255,9 @@ export async function leerCondicionDeIva(
 ): Promise<R<CondicionDeIvaDeLaEmpresa | null>> {
   if (factura === null || !discriminaIva(factura.tipo)) return ok(null);
   const condicion = await dependencias.ivaDeLaEmpresa.condicion(tx, contexto);
-  return condicion === null ? err("CONDICION_DE_IVA_NO_DISPONIBLE") : ok(condicion);
+  return condicion === null
+    ? err(await errorDeCondicionNoDisponible(tx, contexto, dependencias, null))
+    : ok(condicion);
 }
 
 /**
@@ -291,4 +317,72 @@ export async function exigirFacturaNueva(
   return repetida === null
     ? ok(null)
     : err({ error: "COMPROBANTE_YA_REGISTRADO", comprobanteId: repetida.id });
+}
+
+/** Lo que cobró el proveedor en la compra: la compra más nueva gana. */
+export async function registrarLaOferta(
+  tx: TxDeCompras,
+  empresaId: EmpresaId,
+  proveedorId: string,
+  recepcionId: string,
+  hechoEn: Date,
+  lineas: readonly LineaCalculada[],
+): Promise<void> {
+  for (const l of lineas) {
+    if (l.renglon.precio === null || l.costoPorUnidadDeStock === null) continue;
+    await tx.ofertasDeProveedor.registrar(empresaId, {
+      proveedorId,
+      productoId: l.producto.id,
+      presentacionId: l.renglon.presentacionId,
+      precioPorTipo: l.renglon.precioPor,
+      unidadDePrecioId: l.renglon.unidadDePrecioId,
+      ultimoPrecio: l.renglon.precio,
+      ultimoCostoPorUnidadDeStock: l.costoPorUnidadDeStock,
+      ultimaCompraId: recepcionId,
+      ultimaCompraEn: hechoEn,
+    });
+  }
+}
+
+/**
+ * El pago que viaja con «Comprar y recibir» con factura (N2): se guarda por el total de la factura, con su única línea de medio y la clave del pago de la compra (la misma compra, el mismo pago). Devuelve el id; un choque con una
+ * restricción única que no es ni su clave ni el pago vigente es un defecto (la compra es nueva): corta la transacción.
+ */
+export async function guardarElPagoDeLaCompra(
+  tx: TxDeCompras,
+  datos: Readonly<{
+    empresaId: EmpresaId;
+    persona: PersonaId;
+    recepcionId: string;
+    comprobanteId: string;
+    pago: PagoPedido;
+    importe: string;
+  }>,
+): Promise<string> {
+  const { pago, importe, comprobanteId } = datos;
+  const nuevo = await tx.pagosDeProveedor.insertar(datos.empresaId, {
+    comprobanteId,
+    fechaDePago: pago.fechaDePago,
+    medios: [{ medio: pago.medio, importe }],
+    importe,
+    clave: claveDelPagoDeLaCompra(datos.recepcionId),
+    huella: huellaDeComando(
+      "declarar_pago",
+      [
+        comprobanteId,
+        ...camposDeHuellaDePago({
+          fechaDePago: pago.fechaDePago,
+          medios: [{ medio: pago.medio, importe: null }],
+        }),
+      ],
+      [],
+    ),
+    registradoPor: datos.persona,
+  });
+  if (nuevo === undefined) {
+    throw new Error(
+      "el pago chocó con una restricción única que no es su clave ni el pago vigente",
+    );
+  }
+  return nuevo;
 }

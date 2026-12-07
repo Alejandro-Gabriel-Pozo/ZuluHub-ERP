@@ -23,6 +23,15 @@ import {
   textoDelEstado,
   type FichaDelTicketParaLaPantalla,
 } from "./modelo-de-tickets-del-dia";
+import { HojaDeAnularDevolucion } from "./HojaDeAnularDevolucion.cliente";
+import { HojaDeDevolver } from "./HojaDeDevolver.cliente";
+import {
+  devolucionAlAnularDeLaHoja,
+  sePuedeDevolver,
+  type DevolucionAnulada,
+  type DevolucionHecha,
+  type HojaDeDevolver as DatosDeLaHoja,
+} from "./modelo-de-devolver";
 import { jornadaParaMostrar, type TextosDeTicketsDelDia } from "./textos-de-tickets-del-dia";
 import estilos from "./TicketsDelDia.module.css";
 
@@ -34,6 +43,10 @@ export type PropsDeFichaDelTicket = Readonly<{
   anular: (pedido: unknown) => Promise<Respuesta<TicketAnulado>>;
   /** El papel del ticket (lectura: repetirla no cambia nada ni deja registro). */
   imprimir: (pedido: unknown) => Promise<Respuesta<PapelDeTicket>>;
+  /** Lo cobrado por medio y las devoluciones hechas (SUPUESTO (DEC-VEN-005) de Padre del 30/11/2026); `null` si no se pudo leer (sin «Devolver» ni la sección). */
+  hojaDeDevolver: DatosDeLaHoja | null;
+  devolver: (pedido: unknown) => Promise<Respuesta<DevolucionHecha>>;
+  anularDevolucion: (pedido: unknown) => Promise<Respuesta<DevolucionAnulada>>;
   /** Genera el id del ejemplar de anulación (una vez por intento). Sin decirlo, un UUID del navegador: la página de servidor no puede pasar funciones. */
   nuevoId?: (() => string) | undefined;
   esperaEntreVerificacionesMs?: number | undefined;
@@ -53,11 +66,16 @@ export function FichaDelTicket({
   textosDeCobrar,
   anular,
   imprimir,
+  hojaDeDevolver,
+  devolver,
+  anularDevolucion,
   nuevoId = () => crypto.randomUUID(),
   esperaEntreVerificacionesMs,
 }: PropsDeFichaDelTicket) {
   const router = useRouter();
   const [anulando, setAnulando] = useState(false);
+  const [devolviendo, setDevolviendo] = useState(false);
+  const [anulandoLaDevolucion, setAnulandoLaDevolucion] = useState<string | null>(null);
   const [huboRechazo, setHuboRechazo] = useState(false);
   const [papel, setPapel] = useState<PapelDeTicket | null>(null);
   const [pidiendoElPapel, setPidiendoElPapel] = useState(false);
@@ -111,7 +129,13 @@ export function FichaDelTicket({
           {rotuloDelTicket(ficha.numero)}
         </h2>
       </header>
-      <div className={estilos["cuerpo"]}>
+      <div
+        className={
+          sePuedeDevolver(ficha.estado, ficha.cobranzaId, hojaDeDevolver)
+            ? `${estilos["cuerpo"] ?? ""} ${estilos["reservaDelPie"] ?? ""}`
+            : estilos["cuerpo"]
+        }
+      >
         {huboRechazo && estaAnulado ? <Aviso tono="peligro">{textos.noPermitido}</Aviso> : null}
         {estaAnulado && ficha.anulacion !== null ? (
           <Aviso tono="info" titulo={textoDelEstadoEscrito}>
@@ -172,6 +196,33 @@ export function FichaDelTicket({
             {ficha.caja === null ? null : <p className={estilos["suave"]}>{ficha.caja.nombre}</p>}
           </div>
         )}
+        {hojaDeDevolver === null || hojaDeDevolver.devoluciones.length === 0 ? null : (
+          <div className={estilos["lista"]}>
+            <h3 className={estilos["seccion"]}>{textos.devoluciones}</h3>
+            {hojaDeDevolver.devoluciones.map((d) => (
+              <div key={d.devolucionId} className={estilos["renglon"]} data-devolucion>
+                <span>{formatearImporte(d.importe.monto)}</span>
+                {d.anulada ? (
+                  <span>{textos.anulado}</span>
+                ) : estaAnulado ? null : (
+                  <Boton
+                    variante="secundaria"
+                    alTocar={() => {
+                      setAnulandoLaDevolucion(d.devolucionId);
+                    }}
+                  >
+                    {textos.anular}
+                  </Boton>
+                )}
+                <span className={estilos["detalle"]}>
+                  {[d.motivo, d.registradaPor, fechaYHoraParaMostrar(d.registradaEn)]
+                    .filter((x): x is string => x !== null && x !== "")
+                    .join(" · ")}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
         {errorDelPapel === null ? null : <ErrorDeRespuesta error={errorDelPapel} />}
       </div>
       {estaAnulado ? null : (
@@ -187,6 +238,17 @@ export function FichaDelTicket({
                 }}
               >
                 {textos.imprimirTicket}
+              </Boton>
+            ) : null}
+            {sePuedeDevolver(ficha.estado, ficha.cobranzaId, hojaDeDevolver) ? (
+              <Boton
+                variante="secundaria"
+                ancho="completo"
+                alTocar={() => {
+                  setDevolviendo(true);
+                }}
+              >
+                {textos.devolver}
               </Boton>
             ) : null}
             <Boton
@@ -209,6 +271,11 @@ export function FichaDelTicket({
             numero: ficha.numero,
           }}
           textos={textosDeCobrar}
+          devolucion={
+            ficha.estado === "COBRADO" && hojaDeDevolver !== null
+              ? devolucionAlAnularDeLaHoja(hojaDeDevolver)
+              : null
+          }
           anular={anular}
           alCancelar={() => {
             setAnulando(false);
@@ -226,6 +293,43 @@ export function FichaDelTicket({
           esperaEntreVerificacionesMs={esperaEntreVerificacionesMs}
         />
       ) : null}
+      {devolviendo && hojaDeDevolver !== null ? (
+        <HojaDeDevolver
+          hoja={hojaDeDevolver}
+          textos={textos}
+          textosDeCobrar={textosDeCobrar}
+          devolver={devolver}
+          esperaEntreVerificacionesMs={esperaEntreVerificacionesMs}
+          alCancelar={() => {
+            setDevolviendo(false);
+          }}
+          alDevuelto={() => {
+            setDevolviendo(false);
+            router.refresh();
+          }}
+          alRechazado={() => {
+            router.refresh();
+          }}
+        />
+      ) : null}
+      {anulandoLaDevolucion === null ? null : (
+        <HojaDeAnularDevolucion
+          devolucionId={anulandoLaDevolucion}
+          textosDeCobrar={textosDeCobrar}
+          anular={anularDevolucion}
+          esperaEntreVerificacionesMs={esperaEntreVerificacionesMs}
+          alCancelar={() => {
+            setAnulandoLaDevolucion(null);
+          }}
+          alAnulada={() => {
+            setAnulandoLaDevolucion(null);
+            router.refresh();
+          }}
+          alRechazada={() => {
+            router.refresh();
+          }}
+        />
+      )}
     </section>
   );
 }

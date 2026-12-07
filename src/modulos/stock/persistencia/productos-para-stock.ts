@@ -1,6 +1,11 @@
-import type { Kysely, Selectable } from "kysely";
-import type { ClaseDeUso, ProductosParaStock, ProductoParaStock } from "../../catalogo/publico";
-import { CLASES_DE_USO } from "../../catalogo/publico";
+import { sql, type Kysely, type Selectable } from "kysely";
+import type {
+  ClaseDeUso,
+  PrecioDeVentaParaStock,
+  ProductosParaStock,
+  ProductoParaStock,
+} from "../../catalogo/publico";
+import { CLASES_DE_USO, ivaEnPuntosDelProducto } from "../../catalogo/publico";
 import type { StockDb } from "./esquema";
 import { esUuid } from "./filas";
 
@@ -92,6 +97,46 @@ export function crearProductosParaStock(db: Kysely<StockDb>): ProductosParaStock
         porVersion.set(f.version_de_opcion_id, lineas);
       }
       return porVersion;
+    },
+    async precioDeVenta(
+      empresa,
+      productoId,
+      sucursalId,
+      en,
+    ): Promise<PrecioDeVentaParaStock | null> {
+      if (!esUuid(productoId)) return null;
+      // Una sucursal mal escrita es una falla, nunca «la de la empresa» en silencio.
+      if (sucursalId !== null && !esUuid(sucursalId)) {
+        throw new RangeError("sucursal inválida para leer el precio");
+      }
+      // La regla (la sucursal si tiene el suyo, si no la empresa) vive en la base: `precio_vigente`, el único lector de precios.
+      const { rows } = await sql<{
+        precio_id: string | null;
+        precio: string | null;
+        unidad_id: string | null;
+        paso: string | null;
+        unidad_base_id: string;
+        alicuota_iva: string | null;
+      }>`select v.id as precio_id, v.precio::text as precio, v.unidad_id, v.paso_minimo::text as paso, p.unidad_base_id, p.alicuota_iva
+           from public.producto p
+           left join lateral public.precio_vigente(${empresa}::uuid, p.id, null::uuid, ${sucursalId}::uuid, ${en.toISOString()}::timestamptz) v on true
+          where p.empresa_id = ${empresa}::uuid and p.id = ${productoId}::uuid`.execute(db);
+      const fila = rows[0];
+      if (
+        fila === undefined ||
+        fila.precio_id === null ||
+        fila.unidad_id === null ||
+        fila.paso === null
+      ) {
+        return null;
+      }
+      return {
+        precio: fila.precio,
+        unidadDelPrecioId: fila.unidad_id,
+        pasoMinimo: fila.paso,
+        unidadBaseId: fila.unidad_base_id,
+        ivaEnPuntos: fila.alicuota_iva === null ? null : ivaEnPuntosDelProducto(fila.alicuota_iva),
+      };
     },
     async factoresDeTamano(empresa, versiones) {
       const factores = new Map<string, string>();

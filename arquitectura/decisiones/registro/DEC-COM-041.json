@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-041",
+  "fecha": "2026-12-04",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Un anticipo con varias sucursales se reparte con porcentaje a mano, igual que un gasto (suma 100, sobrante de centavos a la primera); sin porcentajes, partes iguales; sin sucursales, «sin sucursal».",
+  "que_cambia": "Cómo se ve el saldo del proveedor por sucursal con un anticipo de varias: ahora lo elige quien lo registra. Sin porcentajes en el pedido sigue valiendo partes iguales. No se corrige al aplicar el anticipo (D3).",
+  "donde": "Respuesta del dueño del 04/12/2026 a Padre (pregunta 3: reparto del anticipo = al de un gasto, porcentaje a mano precargado en partes iguales, sobrante de centavos a la primera)"
+}

@@ -12,18 +12,20 @@ import type {
 } from "../../../../../src/capacidades/experiencia/vidriera/vista";
 import { Boton } from "../../componentes/Boton.cliente";
 import { BuscarEnVidriera } from "./BuscarEnVidriera";
-import { ControlDeLetra } from "./ControlDeLetra";
-import escala from "./EscalaDeLetra.module.css";
-import { atributosDeLaCara, PlacaDeLaCarta } from "./IdentidadDeLaCarta";
+import { CLASE_DE_LETRA_DE_LA_CARTA } from "./LetraDeLaCarta";
+import { CabeceraDeLaCarta } from "./CabeceraDeLaCarta";
+import { atributosDeLaCara } from "./IdentidadDeLaCarta";
 import { BotonFlotanteDeSecciones, IndiceDeSecciones } from "./IndiceDeSecciones";
 import { ListaDeVidriera } from "./ListaDeVidriera";
 import estilos from "./PlantillaDeVidriera.module.css";
+import { PlantillaLibro, type EnlaceAlPortalDelLibro } from "./PlantillaLibro";
 import { TarjetaDeProducto } from "./TarjetaDeProducto";
-import { usePasoDeLetra } from "./usePasoDeLetra";
 
 export type PropsDePlantillaDeVidriera = Readonly<{
   vista: VistaDeVidriera;
   textos: TextosDeVidriera;
+  /** «← PORTAL» dentro del Libro (la Lista lo recibe de la página): solo si la empresa tiene un portal que se sirve. */
+  alPortal?: EnlaceAlPortalDelLibro | null;
 }>;
 
 const nadie = () => () => {};
@@ -43,19 +45,34 @@ function segmentoGuardado(estado: unknown): string | null {
   return typeof estado.zhTarjeta === "string" ? estado.zhTarjeta : null;
 }
 
+/** Si el estado del historial dice que la guía de opciones está abierta (`history.pushState` al abrirla). */
+function guiaGuardada(estado: unknown): boolean {
+  return (
+    typeof estado === "object" && estado !== null && "zhGuia" in estado && estado.zhGuia === true
+  );
+}
+
 /**
- * La plantilla de la carta (capa 5, modelo Lista): cabecera, herramientas («Letra» y «Buscar»), índice, la
+ * La plantilla de la carta (capa 5, modelo Lista): cabecera, herramientas («Buscar»), índice, la
  * lista de secciones, el botón flotante «Secciones» y la tarjeta del producto. Todo el HTML sale del servidor
  * y se lee sin JavaScript; con él, el toque abre la tarjeta sin perder el lugar (la dirección del producto
- * entra al historial y «Atrás» la cierra), se filtra con la búsqueda y la letra se puede agrandar.
+ * entra al historial y «Atrás» la cierra) y se filtra con la búsqueda.
  *
- * La letra parte de `letra_base` de la carta y el paso de «Letra» se suma encima (D10).
+ * La letra es una sola (DEC-CAT-016, dueño 01/12/2026: se quitaron el control «Letra» y la perilla `letra_base`). Si el modelo es Libro, el navegador lo monta apenas hay JavaScript
+ * (DEC-CAT-027, dueño 03/12/2026: «libro o lista y punto»): sin reserva automática por tiempo, red, ahorro de datos ni movimiento reducido, y sin control manual.
  */
-export function PlantillaDeVidriera({ vista, textos }: PropsDePlantillaDeVidriera) {
-  const [paso, cambiarPaso] = usePasoDeLetra();
+export function PlantillaDeVidriera({
+  vista,
+  textos,
+  alPortal = null,
+}: PropsDePlantillaDeVidriera) {
   const hidratada = useHidratada();
   const [consulta, setConsulta] = useState("");
   const [abierto, setAbierto] = useState<string | null>(null);
+  // La guía de opciones (dueño, 02/12/2026): como la tarjeta, vive en el historial, así «Atrás» la cierra y vuelve a donde se estaba.
+  const [guiaAbierta, setGuiaAbierta] = useState(false);
+  // El Libro espera a `hidratada`, así que lo que sale del servidor y la hidratación coinciden; no hay otra condición del navegador.
+  const enLibro = vista.modelo === "LIBRO" && hidratada;
 
   const productos = useMemo(
     () => new Map(vista.secciones.flatMap((s) => s.productos).map((p) => [p.segmento, p])),
@@ -72,6 +89,7 @@ export function PlantillaDeVidriera({ vista, textos }: PropsDePlantillaDeVidrier
   useEffect(() => {
     function alMoverseEnElHistorial() {
       setAbierto(segmentoGuardado(window.history.state));
+      setGuiaAbierta(guiaGuardada(window.history.state));
     }
     window.addEventListener("popstate", alMoverseEnElHistorial);
     return () => {
@@ -82,6 +100,18 @@ export function PlantillaDeVidriera({ vista, textos }: PropsDePlantillaDeVidrier
   function abrir(producto: VistaDeProducto) {
     window.history.pushState({ zhTarjeta: producto.segmento }, "", producto.href);
     setAbierto(producto.segmento);
+  }
+
+  function abrirGuia() {
+    // La tarjeta (si la guía se abrió desde ella) queda en el historial: «Atrás» la devuelve.
+    window.history.pushState({ zhGuia: true }, "", window.location.href);
+    setGuiaAbierta(true);
+    setAbierto(null);
+  }
+
+  function cerrarGuia() {
+    if (guiaGuardada(window.history.state)) window.history.back();
+    else setGuiaAbierta(false);
   }
 
   function cerrar() {
@@ -100,61 +130,65 @@ export function PlantillaDeVidriera({ vista, textos }: PropsDePlantillaDeVidrier
 
   return (
     <main
-      className={[escala["escala"], estilos["raiz"]].join(" ")}
-      data-letra-base={vista.letraBase}
-      data-letra={paso}
+      className={[CLASE_DE_LETRA_DE_LA_CARTA, estilos["raiz"]].join(" ")}
+      data-libro={enLibro ? "" : undefined}
       {...atributosDeLaCara(vista.identidad)}
     >
-      <header className={estilos["cabecera"]}>
-        <PlacaDeLaCarta identidad={vista.identidad} />
-        <div className={estilos["titulos"]}>
-          {vista.rubro === null ? null : <p className={estilos["rubro"]}>{vista.rubro}</p>}
-          <h1 className={estilos["nombre"]}>{vista.nombre}</h1>
-          {vista.lugar === null ? null : <p className={estilos["lugar"]}>{vista.lugar}</p>}
-        </div>
-      </header>
+      {enLibro ? (
+        <PlantillaLibro
+          vista={vista}
+          textos={textos}
+          alAbrir={abrir}
+          alPortal={alPortal}
+          guiaAbierta={guiaAbierta}
+          tarjetaAbierta={abierto !== null}
+          alAbrirGuia={abrirGuia}
+          alCerrarGuia={cerrarGuia}
+        />
+      ) : (
+        <>
+          <CabeceraDeLaCarta vista={vista} />
+          {conBusqueda ? (
+            <div className={estilos["herramientas"]}>
+              {hidratada ? (
+                <BuscarEnVidriera
+                  consulta={consulta}
+                  alCambiar={setConsulta}
+                  anuncio={anuncio}
+                  textos={textos}
+                />
+              ) : null}
+            </div>
+          ) : null}
 
-      <div className={estilos["herramientas"]} data-busqueda={conBusqueda ? "si" : "no"}>
-        {hidratada ? (
-          <>
-            <ControlDeLetra paso={paso} alElegir={cambiarPaso} textos={textos} />
-            {conBusqueda ? (
-              <BuscarEnVidriera
-                consulta={consulta}
-                alCambiar={setConsulta}
-                anuncio={anuncio}
-                textos={textos}
-              />
-            ) : null}
-          </>
-        ) : null}
-      </div>
-
-      {filtrado.secciones.length === 0 ? null : (
-        <IndiceDeSecciones secciones={filtrado.secciones} textos={textos} />
+          {filtrado.secciones.length === 0 ? null : (
+            <IndiceDeSecciones secciones={filtrado.secciones} textos={textos} />
+          )}
+          <ListaDeVidriera secciones={filtrado.secciones} textos={textos} alAbrir={abrir} />
+          {buscando && filtrado.total === 0 ? (
+            <div className={estilos["vacio"]}>
+              <Boton
+                variante="secundaria"
+                alTocar={() => {
+                  setConsulta("");
+                  // El botón desaparece al limpiar: el foco vuelve al campo, que es donde se sigue.
+                  document.querySelector<HTMLInputElement>('[role="search"] input')?.focus();
+                }}
+              >
+                {textos.buscarLimpiar}
+              </Boton>
+            </div>
+          ) : null}
+          <BotonFlotanteDeSecciones textos={textos} />
+          <p className={estilos["pie"]}>{textos.precioConIva}</p>
+        </>
       )}
-      <ListaDeVidriera secciones={filtrado.secciones} textos={textos} alAbrir={abrir} />
-      {buscando && filtrado.total === 0 ? (
-        <div className={estilos["vacio"]}>
-          <Boton
-            variante="secundaria"
-            alTocar={() => {
-              setConsulta("");
-              // El botón desaparece al limpiar: el foco vuelve al campo, que es donde se sigue.
-              document.querySelector<HTMLInputElement>('[role="search"] input')?.focus();
-            }}
-          >
-            {textos.buscarLimpiar}
-          </Boton>
-        </div>
-      ) : null}
-      <BotonFlotanteDeSecciones textos={textos} />
-      <p className={estilos["pie"]}>{textos.precioConIva}</p>
 
       <TarjetaDeProducto
         producto={abierto === null ? null : (productos.get(abierto) ?? null)}
         textos={textos}
         alCerrar={cerrar}
+        {...(enLibro && vista.guia.grupos.length > 0 ? { alAbrirGuia: abrirGuia } : {})}
       />
     </main>
   );

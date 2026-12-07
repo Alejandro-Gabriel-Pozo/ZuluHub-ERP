@@ -15,19 +15,22 @@ export type PropsDePantallaDeListaDeProductos = Readonly<{
   error?: ReactNode;
   /** «Nuevo producto», ya armado solo si la persona puede crear; sin él (o `null`) no se muestra: nace cerrado. */
   nuevo?: Readonly<{ href: string; texto: string }> | null;
+  /** «Carga rápida» (DEC-PRO-013): el enlace a la pantalla de filas; ausente si la persona no puede crear. */
+  cargaRapida?: Readonly<{ href: string; texto: string }> | null;
   /** El filtro «Oculto» (C2), ya armado solo si se pudo leer dónde está oculto cada producto; sin él (o `null`) no se muestra. */
   filtroDeOcultos?: Readonly<{ href: string; texto: string }> | null;
 }>;
 
 /**
  * La lista de productos (A1, T1; maqueta `productos.html`, 12/11/2026), solo lectura: los filtros y una tarjeta por producto, también los desactivados. Cada tarjeta dice el
- * nombre, su marca de estado, «clase · sección» («clase · —» si se vende y no tiene sección; solo la clase si no se vende) y el precio. «Nuevo producto» (al final, como el pie de la maqueta) solo si llega armado, es decir, si la persona puede crear. Sin enlace a la ficha ni «Ocultar»: son de otros tramos. Una lista vacía dice «Sin resultados» (aviso informativo, el mismo patrón del listado de comprobantes). Una sola lista de tarjetas en celular y escritorio. Sin textos propios: todos llegan resueltos. El `h1` lo pone el armazón.
+ * nombre, su marca de estado, «clase · sección» («clase · —» si se vende y no tiene sección; solo la clase si no se vende) y el precio. «Nuevo producto» (al final, como el pie de la maqueta) solo si llega armado, es decir, si la persona puede crear. El nombre enlaza a la ficha del producto (`/catalogo/productos/[id]`; sin él solo se llegaba por la redirección al crear); sin «Ocultar» acá: es de otro tramo. Una lista vacía dice «Sin resultados» (aviso informativo, el mismo patrón del listado de comprobantes). Una sola lista de tarjetas en celular y escritorio. Sin textos propios: todos llegan resueltos. El `h1` lo pone el armazón.
  */
 export function PantallaDeListaDeProductos({
   filtros,
   lista,
   error,
   nuevo = null,
+  cargaRapida = null,
   filtroDeOcultos = null,
 }: PropsDePantallaDeListaDeProductos) {
   return (
@@ -52,7 +55,9 @@ export function PantallaDeListaDeProductos({
               {lista.filas.map((fila) => (
                 <li key={fila.id} className={estilos["tarjeta"]}>
                   <div className={estilos["renglon"]}>
-                    <strong className={estilos["nombre"]}>{fila.nombre}</strong>
+                    <a className={estilos["enlaceDelNombre"]} href={fila.href}>
+                      <strong className={estilos["nombre"]}>{fila.nombre}</strong>
+                    </a>
                     {fila.marca === null ? null : (
                       <Insignia tono={fila.marca.tono}>{fila.marca.texto}</Insignia>
                     )}
@@ -85,6 +90,11 @@ export function PantallaDeListaDeProductos({
       {nuevo === null ? null : (
         <div>
           <EnlaceDeAccion href={nuevo.href}>{nuevo.texto}</EnlaceDeAccion>
+        </div>
+      )}
+      {cargaRapida === null ? null : (
+        <div>
+          <EnlaceDeAccion href={cargaRapida.href}>{cargaRapida.texto}</EnlaceDeAccion>
         </div>
       )}
     </div>

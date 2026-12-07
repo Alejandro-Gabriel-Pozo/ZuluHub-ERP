@@ -3,7 +3,9 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import {
+  agregarAlPedidoDeLaMesa,
   cambiarDeMesaLaCuenta,
+  corregirLosComensales,
   liberarLaMesa,
   tomarElPedido,
   verElMapaDeMesas,
@@ -13,12 +15,22 @@ import {
   type MapaParaLaPantalla,
 } from "../../../src/composicion/cuenta-de-mesa-web";
 import {
+  dividirLaCuenta,
+  type DependenciasDeDividirCuentaWeb,
+} from "../../../src/composicion/dividir-cuenta-web";
+import {
+  unirLasMesas,
+  type DependenciasDeUnirMesasWeb,
+} from "../../../src/composicion/unir-mesas-web";
+import {
   cambiarElEstadoDeLaMesa,
   crearLaMesa,
   editarLaMesa,
   medidasDelSalon,
+  verLaCapacidadDelSalon,
   verLaMesa,
   verLasMesas,
+  type CapacidadParaLaPantalla,
   type DependenciasDeMesasWeb,
   type MesaParaLaPantalla,
   type MesasParaLaPantalla,
@@ -54,6 +66,16 @@ const dependenciasDeLaCuenta: DependenciasDeCuentaDeMesaWeb = {
   respuesta: dependenciasDeSesion.respuesta,
 };
 
+const dependenciasDeUnir: DependenciasDeUnirMesasWeb = {
+  casosDeUso: web.casosDeUsoDeSalon,
+  respuesta: dependenciasDeSesion.respuesta,
+};
+
+const dependenciasDeDividir: DependenciasDeDividirCuentaWeb = {
+  casosDeUso: web.casosDeUsoDeSalon,
+  respuesta: dependenciasDeSesion.respuesta,
+};
+
 export { medidasDelSalon };
 
 /** La clave de creación de UN intento de alta de una mesa: la fija la página al abrirse. Previene: que un doble toque o un reintento por red cortada creen dos mesas. */
@@ -73,6 +95,14 @@ export async function cargarLasMesas(
   return sucursal.ok ? verLasMesas(dependencias, contexto, sucursal.dato) : sucursal;
 }
 
+/** La capacidad y la ocupación AHORA de la sucursal de trabajo (sillas, comensales y porcentaje); es una lectura. */
+export async function cargarLaCapacidadDelSalon(
+  contexto: ContextoOperativo,
+): Promise<Respuesta<CapacidadParaLaPantalla>> {
+  const sucursal = await sucursalDeTrabajo(contexto);
+  return sucursal.ok ? verLaCapacidadDelSalon(dependencias, contexto, sucursal.dato) : sucursal;
+}
+
 /** Una mesa de la sucursal de trabajo (para editarla). */
 export async function cargarLaMesa(
   contexto: ContextoOperativo,
@@ -82,7 +112,7 @@ export async function cargarLaMesa(
   return sucursal.ok ? verLaMesa(dependencias, contexto, sucursal.dato, mesaId) : sucursal;
 }
 
-const DATOS_DE_LA_MESA = ["numero", "forma", "tamano", "columna", "fila"] as const;
+const DATOS_DE_LA_MESA = ["numero", "forma", "tamano", "sillas", "columna", "fila"] as const;
 const delFormulario = (datos: FormData) =>
   Object.fromEntries(DATOS_DE_LA_MESA.map((campo) => [campo, textoDe(datos, campo)]));
 
@@ -166,6 +196,18 @@ export const tomarElPedidoDeLaMesa = (crudo: unknown) =>
     tomarElPedido(dependenciasDeLaCuenta, contexto, sucursal, crudo),
   );
 
+/** Corregir los comensales de la cuenta abierta (`{ cuentaId, comensales, versionEsperada? }`; con la versión de la ocupación que la persona vio, si la cuenta ya la tenía). */
+export const corregirLosComensalesDeLaCuentaDelSalon = (crudo: unknown) =>
+  enLaSucursal((contexto, sucursal) =>
+    corregirLosComensales(dependenciasDeLaCuenta, contexto, sucursal, crudo),
+  );
+
+/** «Agregar» un producto al pedido (`{ cuentaId, lineaId, productoId, varianteId?, opcionIds, cantidad, precioAbierto?, confirmaciones?, salida? }`; el `lineaId` lo fija la página una vez por intento). */
+export const agregarAlPedidoDeLaMesaDelSalon = (crudo: unknown) =>
+  enLaSucursal((contexto, sucursal) =>
+    agregarAlPedidoDeLaMesa(dependenciasDeLaCuenta, contexto, sucursal, crudo),
+  );
+
 /** «Liberar mesa» (`{ cuentaId }`). */
 export const liberarLaMesaDelSalon = (crudo: unknown) =>
   enLaSucursal((contexto, sucursal) =>
@@ -176,4 +218,14 @@ export const liberarLaMesaDelSalon = (crudo: unknown) =>
 export const cambiarDeMesaLaCuentaDelSalon = (crudo: unknown) =>
   enLaSucursal((contexto, sucursal) =>
     cambiarDeMesaLaCuenta(dependenciasDeLaCuenta, contexto, sucursal, crudo),
+  );
+
+/** «Unir con otra mesa» (`{ unionId, cuentaDestinoId, cuentaOrigenId, clave }`; el `unionId` y la clave los fija la página una vez por intento). */
+export const unirLasMesasDelSalon = (crudo: unknown) =>
+  enLaSucursal((contexto, sucursal) => unirLasMesas(dependenciasDeUnir, contexto, sucursal, crudo));
+
+/** «Dividir la cuenta» por ítems (`{ divisionId, cuentaId, partes, asignaciones }`; el `divisionId` lo fija la página una vez por intento). */
+export const dividirLaCuentaDelSalon = (crudo: unknown) =>
+  enLaSucursal((contexto, sucursal) =>
+    dividirLaCuenta(dependenciasDeDividir, contexto, sucursal, crudo),
   );

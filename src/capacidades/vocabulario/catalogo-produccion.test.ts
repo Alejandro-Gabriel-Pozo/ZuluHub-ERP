@@ -41,6 +41,20 @@ describe("los textos de producción, receta y lotes", () => {
       "Producir igual",
       "Se produce en tanda",
       "Se arma al usarlo",
+      // PRO-A: franja y aviso del elaborado, aprobados por el dueño el 25/11/2026 (TP-4, TP-5 y TP-9).
+      "Tiene stock propio: {existencia}",
+      "No tiene stock propio: descuenta sus ingredientes.",
+      "Al encenderlo, este producto deja de descontar sus ingredientes al venderse: se descuentan al producir.",
+      "Hay cuentas abiertas con este plato. Al cerrarlas se descontará el plato y no sus ingredientes. ¿Confirmás?",
+      // Conciliar al reponer (PR-PRO-1): los 8 textos del brief aceptados por el orquestador (delegación fila 173, 05/12/2026) y por el dueño («Diferencia de la tanda», «Más de lo esperado»); la pregunta, con la redacción del dueño del 06/12/2026 (DEC-PRO-113).
+      "¿Cuánto queda de {producto}?",
+      "Según los registros, deberían quedar {cantidad}.",
+      "No sé",
+      "Pendiente de conciliación",
+      "Diferencia de la tanda",
+      "Más de lo esperado",
+      "Escribí cuánto quedó, con el 0 si no queda nada, o elegí «No sé».",
+      "Cargá lo que quedó en la unidad del producto.",
       // produccion.html, textos sin fila en «Textos aprobados» aceptados por delegación (DEC-0555).
       "Todas",
       "Abiertas",
@@ -51,7 +65,7 @@ describe("los textos de producción, receta y lotes", () => {
       "No se puede enviar sin conexión.",
     ]);
   });
-  it("receta: los de receta.html «Textos aprobados», sin la receta por sucursal", () => {
+  it("receta: los de receta.html «Textos aprobados», con la receta propia por sucursal (DEC-PRO-006)", () => {
     expect(Object.values(propios(["receta."]))).toEqual([
       "Recetas",
       "Sin receta",
@@ -59,6 +73,23 @@ describe("los textos de producción, receta y lotes", () => {
       "Este producto no tiene receta",
       "Versión",
       "vigente",
+      // Receta propia por sucursal: aprobados el 09/11/2026 en receta.html y aceptados por delegación (fila 173), DEC-PRO-006.
+      "Receta de la central",
+      "Receta propia de esta sucursal",
+      "Guardar como receta propia",
+      "Volver a la central",
+      "La central cambió",
+      // Versiones y «Comparar» (entrega 2 de Recetas), propuestos y aceptados por delegación (fila 173), DEC-PRO-007.
+      "Agregado",
+      "Quitado",
+      "Cambió",
+      "No hay cambios.",
+      // «Antes… → ahora…» de «Comparar», aprobados por el dueño el 02/12/2026 (DEC-PRO-008).
+      "Antes",
+      "ahora",
+      // Food cost y margen en la ficha, aprobados por el dueño el 02/12/2026 (DEC-PRO-009).
+      "Precio sin IVA",
+      "Sin dato",
       "Ingredientes",
       "Merma",
       "Bruto",
@@ -71,6 +102,20 @@ describe("los textos de producción, receta y lotes", () => {
       "Guardar como versión {numero}",
       "Versiones",
       "Comparar",
+      // Pantalla de Recetas, «ver» (REC-A): aprobados por el dueño (13, 14 y 15/11/2026; `recetas-pantalla.md` §5).
+      "Neto",
+      "Rinde",
+      "Pasos",
+      "Costo de la comida",
+      "Todas",
+      // Pantalla de Recetas, guardar (REC-B).
+      "Costo antes",
+      "Costo ahora",
+      "Diferencia",
+      "Volver a editar",
+      "Se creó sin controlar el stock",
+      "Agregar ingrediente",
+      "Nueva receta",
       "Ficha de cocina",
       "Esta acción no está permitida",
     ]);

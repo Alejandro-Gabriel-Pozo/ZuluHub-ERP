@@ -10,6 +10,10 @@ export const DECLARACIONES_DE_CONSULTAS = {
   existencias: { accion: "stock.ver" },
   existenciasNegativas: { accion: "stock.ver" },
   libroDeArticulo: { accion: "stock.ver" },
+  // La pestaña «Movimientos» (STK-B1): el libro de un depósito, una tarjeta por renglón.
+  movimientosDelDeposito: { accion: "stock.ver" },
+  // Los selectores de artículo de los formularios de movimiento (STK-B2): los activos que se pueden mover.
+  articulosControlados: { accion: "stock.ver" },
   fichaDeMovimiento: { accion: "stock.ver" },
   movimientosPorOrigen: { accion: "stock.ver" },
   verificarSaldos: { accion: "stock.verificar_saldos" },
@@ -31,6 +35,8 @@ export const DECLARACIONES_DE_CONSULTAS = {
   // La pantalla de Recetas (B1 a B4): la lista, una receta con su última versión, los ingredientes que se ofrecen y la vista previa de lo que se arma. Los costos viajan solo con `costos.ver`.
   listarRecetas: { accion: "stock.ver" },
   recetaDeProducto: { accion: "stock.ver" },
+  // Receta propia por sucursal (CYN 74): la receta tal como rige en una sucursal, con el aviso «la central cambió» calculado.
+  recetaDeSucursal: { accion: "stock.ver" },
   ingredientesParaReceta: { accion: "stock.ver" },
   vistaPreviaDeReceta: { accion: "stock.ver" },
   // E6-T7: lotes, lo que vence y la trazabilidad. Mirar es de los tres roles; el importe de lo vencido viaja solo con `costos.ver`.
@@ -39,6 +45,7 @@ export const DECLARACIONES_DE_CONSULTAS = {
   trazabilidadDeLote: { accion: "lotes.ver" },
   // Costos (E5-T10, P-1): quien no puede ver costos no los ve nunca. Solo gerente y administrador (`costos.ver`).
   existenciaValorizada: { accion: "costos.ver" },
+  existenciasValorizadas: { accion: "costos.ver" },
   costoDeRenglon: { accion: "costos.ver" },
   ultimoCostoDeCompra: { accion: "costos.ver" },
 } as const satisfies Record<string, DeclaracionDeCaso>;

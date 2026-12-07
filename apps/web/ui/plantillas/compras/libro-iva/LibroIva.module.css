@@ -1,0 +1,27 @@
+/* Sin región con desplazamiento propio: no tendría cómo recibir el foco del teclado (axe, scrollable-region-focusable); si la tabla es más ancha, se desplaza la página. */
+.contenedor {
+  max-width: 100%;
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--tipo-tamano-medio);
+}
+
+.tabla th,
+.tabla td {
+  padding: var(--espacio-2) var(--espacio-3);
+  border-bottom: var(--borde-grosor) solid var(--color-borde);
+  text-align: left;
+  vertical-align: top;
+}
+
+.tabla tfoot td {
+  font-weight: 600;
+}
+
+.numerica {
+  text-align: right;
+  white-space: nowrap;
+}

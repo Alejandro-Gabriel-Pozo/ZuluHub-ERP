@@ -40,5 +40,7 @@ export const MODULO_DE_CAJA = {
     "movimientos_caja.anular_de_otros": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     "cobros.corregir_medio": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     "declaraciones_de_total.registrar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+    "salidas_de_dinero.registrar": { capacidad: null, efecto: "CREA_AMPLIA" },
+    "devoluciones.registrar": { capacidad: null, efecto: "CREA_AMPLIA" },
   },
 } as const;

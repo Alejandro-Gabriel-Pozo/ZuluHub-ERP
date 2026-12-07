@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   entradaDeCotizarCompra,
+  entradaDeCotizarFactura,
   entradaDeProductosParaComprar,
   entradaDeRegistrarCompra,
 } from "./entradas-de-comprar";
@@ -63,7 +64,7 @@ describe("entradaDeCotizarCompra", () => {
     precio: "1234.5678",
   };
 
-  it("toma solo los campos declarados, con cantidades y precio como texto, y sin presentación", () => {
+  it("toma solo los campos declarados, con cantidades y precio como texto, y la presentación elegida", () => {
     expect(
       entradaDeCotizarCompra({
         renglones: [{ ...renglon, presentacionId: ID, empresaId: "otra", importe: "1" }],
@@ -75,7 +76,7 @@ describe("entradaDeCotizarCompra", () => {
         renglones: [
           {
             productoId: ID,
-            presentacionId: null,
+            presentacionId: ID,
             unidadDeCompraId: "KILOGRAMO",
             cantidad: "2.5",
             pesoReal: null,
@@ -85,6 +86,28 @@ describe("entradaDeCotizarCompra", () => {
           },
         ],
       },
+    });
+  });
+
+  it("la presentación ausente o nula es «por unidad» (null); el peso real viaja como texto", () => {
+    const sin = entradaDeCotizarCompra({ renglones: [renglon] });
+    expect(sin).toMatchObject({ ok: true, valor: { renglones: [{ presentacionId: null }] } });
+    const nula = entradaDeCotizarCompra({
+      renglones: [{ ...renglon, presentacionId: null, pesoReal: "8.5" }],
+    });
+    expect(nula).toMatchObject({
+      ok: true,
+      valor: { renglones: [{ presentacionId: null, pesoReal: "8.5" }] },
+    });
+  });
+
+  it.each([
+    ["no es un identificador", "no-es-un-id"],
+    ["es un número", 12],
+    ["es vacía", ""],
+  ])("una presentación que %s se rechaza", (_caso, presentacionId) => {
+    expect(entradaDeCotizarCompra({ renglones: [{ ...renglon, presentacionId }] })).toMatchObject({
+      ok: false,
     });
   });
 
@@ -223,7 +246,7 @@ describe("entradaDeRegistrarCompra: la factura («Con factura», Compras PR 7)",
     fecha: "2026-10-31",
     vencimientoDePago: "",
     lineas: [{ renglon: 1, cantidadFacturada: "2000", precioNeto: "1.5", alicuota: "21" }],
-    percepciones: "",
+    percepciones: [],
     totalSegunFactura: "3630.00",
     cuitDelProveedor: "",
     condicionIva: "",
@@ -254,12 +277,28 @@ describe("entradaDeRegistrarCompra: la factura («Con factura», Compras PR 7)",
       numero: 1187,
       fecha: "2026-10-31",
       vencimientoDePago: null,
+      periodo: null,
       lineas: [{ renglon: 1, cantidadFacturada: "2000", precioNeto: "1.5", alicuota: "21" }],
-      percepciones: null,
+      percepciones: [],
       totalSegunFactura: "3630.00",
       cuitDelProveedor: null,
       condicionIva: null,
     });
+  });
+
+  it("el período (PERIODO-1) pasa tal cual como texto «AAAA-MM»; en blanco, null o ausente es «no hay»; lo que no es un texto se rechaza", () => {
+    const con = (periodo: unknown) =>
+      entradaDeRegistrarCompra(pedido({ factura: { ...factura, periodo } }));
+    const r = con("2026-12");
+    expect(r.ok && r.valor.factura?.periodo).toBe("2026-12");
+    for (const vacio of ["", "  ", null]) {
+      const v = con(vacio);
+      expect(v.ok && v.valor.factura?.periodo).toBeNull();
+    }
+    const sin = entradaDeRegistrarCompra(pedido({ factura }));
+    expect(sin.ok && sin.valor.factura?.periodo).toBeNull();
+    expect(con(202612).ok).toBe(false);
+    expect(con({}).ok).toBe(false);
   });
 
   it("una línea sin alícuota (comprobante B o C) llega con alícuota nula; el CUIT y la condición de la primera factura llegan tal cual", () => {
@@ -271,7 +310,7 @@ describe("entradaDeRegistrarCompra: la factura («Con factura», Compras PR 7)",
           lineas: [{ renglon: 1, cantidadFacturada: "2000", precioNeto: "1.5" }],
           cuitDelProveedor: "20123456786",
           condicionIva: "MONOTRIBUTO",
-          percepciones: "10.50",
+          percepciones: [{ tipo: "PERCEPCION_IVA", importe: "10.50" }],
           vencimientoDePago: "2026-11-30",
         },
       }),
@@ -282,7 +321,7 @@ describe("entradaDeRegistrarCompra: la factura («Con factura», Compras PR 7)",
       lineas: [{ alicuota: null }],
       cuitDelProveedor: "20123456786",
       condicionIva: "MONOTRIBUTO",
-      percepciones: "10.50",
+      percepciones: [{ tipo: "PERCEPCION_IVA", importe: "10.50", descripcion: null }],
       vencimientoDePago: "2026-11-30",
     });
   });
@@ -317,5 +356,135 @@ describe("entradaDeRegistrarCompra: la factura («Con factura», Compras PR 7)",
       expect(r).toMatchObject({ ok: true });
       if (r.ok) expect(r.valor.factura).toBeNull();
     }
+  });
+});
+
+describe("entradaDeCotizarCompra y entradaDeRegistrarCompra: más casos de la forma", () => {
+  const ID = "0b0b0b0b-1111-4222-8333-444444444444";
+  const renglon = {
+    productoId: ID,
+    unidadDeCompraId: "KILOGRAMO",
+    cantidad: "2",
+    precioPor: "PRESENTACION",
+    unidadDePrecioId: "KILOGRAMO",
+    precio: "1000",
+  };
+
+  it("el precio por presentación es válido (las dos formas de pagar el precio)", () => {
+    expect(entradaDeCotizarCompra({ renglones: [renglon] })).toMatchObject({
+      ok: true,
+      valor: { renglones: [{ precioPor: "PRESENTACION" }] },
+    });
+  });
+
+  it("varios renglones llegan todos, en el mismo orden; sin renglones es inválido", () => {
+    const otro = { ...renglon, cantidad: "7", precioPor: "UNIDAD" };
+    const r = entradaDeRegistrarCompra({
+      clave: ID,
+      proveedorId: ID,
+      renglones: [renglon, otro],
+    });
+    expect(r).toMatchObject({ ok: true });
+    expect(r.ok && r.valor.renglones.map((x) => x.cantidad)).toEqual(["2", "7"]);
+    expect(entradaDeCotizarCompra({ renglones: [] })).toMatchObject({ ok: false });
+  });
+
+  it("un remito nulo es «sin remito» (no se lee como un remito a medio llenar)", () => {
+    expect(
+      entradaDeRegistrarCompra({ clave: ID, proveedorId: ID, renglones: [renglon], remito: null }),
+    ).toMatchObject({ ok: true, valor: { remito: null } });
+  });
+});
+
+describe("entradaDeCotizarFactura", () => {
+  const linea = { cantidadFacturada: "2000", precioNeto: "1.5", alicuota: "21" };
+  const cotizar = {
+    tipo: "FACTURA_A",
+    lineas: [linea],
+    percepciones: [{ tipo: "PERCEPCION_IVA", importe: "12.50" }],
+    totalSegunFactura: "3630.00",
+  };
+
+  it("toma solo lo que entra en la cuenta, todo como texto", () => {
+    expect(entradaDeCotizarFactura(cotizar)).toStrictEqual({
+      ok: true,
+      valor: {
+        tipo: "FACTURA_A",
+        lineas: [{ cantidadFacturada: "2000", precioNeto: "1.5", alicuota: "21" }],
+        percepciones: [{ tipo: "PERCEPCION_IVA", importe: "12.50", descripcion: null }],
+        totalSegunFactura: "3630.00",
+      },
+    });
+  });
+
+  it("una línea sin alícuota (B o C) o con alícuota nula es null; percepciones ausentes, nulas o vacías son «no hay»", () => {
+    for (const percepciones of [undefined, null, []]) {
+      const r = entradaDeCotizarFactura({
+        ...cotizar,
+        lineas: [
+          { cantidadFacturada: "1", precioNeto: "2" },
+          { ...linea, alicuota: null },
+        ],
+        percepciones,
+      });
+      expect(r).toStrictEqual({
+        ok: true,
+        valor: {
+          tipo: "FACTURA_A",
+          lineas: [
+            { cantidadFacturada: "1", precioNeto: "2", alicuota: null },
+            { cantidadFacturada: "2000", precioNeto: "1.5", alicuota: null },
+          ],
+          percepciones: [],
+          totalSegunFactura: "3630.00",
+        },
+      });
+    }
+  });
+
+  it("varias líneas llegan todas; sin líneas es inválido", () => {
+    const r = entradaDeCotizarFactura({ ...cotizar, lineas: [linea, linea, linea] });
+    expect(r.ok && r.valor.lineas).toHaveLength(3);
+    expect(entradaDeCotizarFactura({ ...cotizar, lineas: [] })).toMatchObject({ ok: false });
+  });
+
+  it("las percepciones son una lista cerrada: un texto suelto, un tipo ajeno o «sin clasificar», un campo de más o más de seis se rechazan", () => {
+    const con = (percepciones: unknown) => entradaDeCotizarFactura({ ...cotizar, percepciones });
+    for (const mala of [
+      "12.50",
+      12.5,
+      [{ tipo: "PERCEPCION_SIN_CLASIFICAR", importe: "1" }],
+      [{ tipo: "OTRA", importe: "1" }],
+      [{ tipo: "PERCEPCION_IVA", importe: 1 }],
+      [{ tipo: "PERCEPCION_IVA", importe: "1", base: "5" }],
+      Array.from({ length: 7 }, () => ({ tipo: "PERCEPCION_IVA", importe: "1" })),
+    ]) {
+      expect(con(mala), JSON.stringify(mala)).toMatchObject({ ok: false });
+    }
+  });
+
+  it("la descripción en blanco de «otro tributo» es «no hay»; con texto pasa tal cual", () => {
+    const r = entradaDeCotizarFactura({
+      ...cotizar,
+      percepciones: [
+        { tipo: "OTRO_TRIBUTO", importe: "1", descripcion: "  " },
+        { tipo: "IMPUESTO_INTERNO", importe: "2", descripcion: "Tasa" },
+      ],
+    });
+    expect(r.ok && r.valor.percepciones).toEqual([
+      { tipo: "OTRO_TRIBUTO", importe: "1", descripcion: null },
+      { tipo: "IMPUESTO_INTERNO", importe: "2", descripcion: "Tasa" },
+    ]);
+  });
+
+  it("no acepta campos de más: ni el renglón de la factura, ni un pago, ni lo que el navegador invente", () => {
+    expect(
+      entradaDeCotizarFactura({ ...cotizar, lineas: [{ ...linea, renglon: 1 }] }),
+    ).toMatchObject({ ok: false });
+    expect(entradaDeCotizarFactura({ ...cotizar, pago: { medio: "QR" } })).toMatchObject({
+      ok: false,
+    });
+    expect(entradaDeCotizarFactura({ ...cotizar, tipo: "OTRA" })).toMatchObject({ ok: false });
+    expect(entradaDeCotizarFactura({})).toMatchObject({ ok: false });
   });
 });

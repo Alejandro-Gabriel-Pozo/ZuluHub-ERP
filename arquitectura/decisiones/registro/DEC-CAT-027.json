@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-027",
+  "fecha": "2026-12-03",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "La carta es Libro o es Lista, y punto: si el modelo elegido es Libro, el navegador lo monta apenas hay JavaScript, sin reserva automática por tiempo, red, ahorro de datos ni movimiento reducido.",
+  "que_cambia": "Reemplaza las reservas del navegador de DEC-CAT-025 y DEC-CAT-026 (tiempo, 2g, ahorro de datos, movimiento reducido). El servidor sigue decidiendo modelo elegido, perilla del plan y fotos. Sin textos nuevos.",
+  "donde": "Dueño, 03/12/2026: «LA CARTA SIGUE SIRVIENDO LISTA ASÍ QUE NO FUNCIONÓ, fijate qué hace Motor2, sino lo más práctico es que sea libro o lista y punto»; capa-de-libro.ts, PlantillaDeVidriera.cliente.tsx, PlantillaLibro.tsx y pruebas."
+}

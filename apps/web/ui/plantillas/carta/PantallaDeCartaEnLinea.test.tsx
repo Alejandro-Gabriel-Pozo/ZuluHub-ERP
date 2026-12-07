@@ -165,8 +165,49 @@ describe("PantallaDeCartaEnLinea", () => {
     await expect.element(page.getByText("Enlace copiado")).toBeVisible();
   });
 
+  describe("mensaje de portada (DEC-CAT-004)", () => {
+    it("es un campo opcional que parte del guardado y guardar lo manda", async () => {
+      const envio = vi.fn((_previo: unknown, datos: FormData) => {
+        void datos;
+        return Promise.resolve({ error: null });
+      });
+      await render(pantalla(dato(), TODO, envio));
+      const campo = page.getByLabelText("Mensaje de portada");
+      await expect.element(campo).toHaveValue("");
+      await userEvent.fill(campo, "Bienvenidos");
+      await userEvent.click(page.getByRole("button", { name: "Guardar" }));
+      await vi.waitFor(() => expect(envio).toHaveBeenCalledTimes(1));
+      expect(envio.mock.calls[0]?.[1]?.get("mensaje")).toBe("Bienvenidos");
+    });
+  });
+
+  describe("modelo: Lista o Libro (DEC-CAT-004)", () => {
+    it("ofrece Lista y Libro, parte del guardado y guardar manda el elegido", async () => {
+      const envio = vi.fn((_previo: unknown, datos: FormData) => {
+        void datos;
+        return Promise.resolve({ error: null });
+      });
+      await render(pantalla(dato(), TODO, envio));
+      await expect.element(page.getByRole("radio", { name: "Lista" })).toBeChecked();
+      await expect.element(page.getByRole("radio", { name: "Libro" })).not.toBeChecked();
+      await userEvent.click(page.getByRole("radio", { name: "Libro" }));
+      await userEvent.click(page.getByRole("button", { name: "Guardar" }));
+      await vi.waitFor(() => expect(envio).toHaveBeenCalledTimes(1));
+      expect(envio.mock.calls[0]?.[1]?.get("modelo")).toBe("LIBRO");
+    });
+
+    it("sin permiso de editar el modelo sale apagado", async () => {
+      await render(pantalla(dato(), { ...TODO, guardar: false }));
+      await expect.element(page.getByRole("radio", { name: "Lista" })).toBeDisabled();
+      await expect.element(page.getByRole("radio", { name: "Libro" })).toBeDisabled();
+    });
+  });
+
   describe("identidad: cara, color y logo", () => {
     const LOGO = "https://res.cloudinary.com/demo/image/upload/v1700000000/logos/parador.png";
+    // El logo y la portada tienen el mismo rótulo de campo y el mismo «Quitar»: cada uno se busca dentro de su grupo (la leyenda).
+    const delLogo = () => page.getByRole("group", { name: "Logo", exact: true });
+    const deLaPortada = () => page.getByRole("group", { name: "Imagen de portada", exact: true });
     const conCarta = (extra: Partial<NonNullable<CartaEnLineaDeLaPantalla["carta"]>> = {}) =>
       dato({ carta: { ...dato().carta!, ...extra } });
 
@@ -174,14 +215,15 @@ describe("PantallaDeCartaEnLinea", () => {
       const { unmount } = await render(pantalla());
       await expect.element(page.getByRole("radio", { name: "Día" })).toBeChecked();
       await expect.element(page.getByLabelText("Colores")).toHaveValue("");
-      await expect.element(page.getByLabelText("Dirección de la imagen")).toHaveValue("");
+      await expect.element(delLogo().getByLabelText("Dirección de la imagen")).toHaveValue("");
+      await expect.element(deLaPortada().getByLabelText("Dirección de la imagen")).toHaveValue("");
       expect(document.body.textContent).not.toContain("Quitar");
       await unmount();
       await render(pantalla(conCarta({ cara: "BOLICHE", colorPropio: "#17562f", logo: LOGO })));
       await expect.element(page.getByRole("radio", { name: "Boliche" })).toBeChecked();
       await expect.element(page.getByLabelText("Colores")).toHaveValue("#17562f");
-      await expect.element(page.getByLabelText("Dirección de la imagen")).toHaveValue(LOGO);
-      await expect.element(page.getByRole("button", { name: "Quitar" })).toBeVisible();
+      await expect.element(delLogo().getByLabelText("Dirección de la imagen")).toHaveValue(LOGO);
+      await expect.element(delLogo().getByRole("button", { name: "Quitar" })).toBeVisible();
     });
 
     it("un color que no es de las paletas se ve como «Otro color» con su valor", async () => {
@@ -218,11 +260,11 @@ describe("PantallaDeCartaEnLinea", () => {
 
     it("una dirección de logo que no sirve avisa «La dirección no sirve» y no deja guardar; «Quitar» la vacía", async () => {
       await render(pantalla(conCarta()));
-      const campo = page.getByLabelText("Dirección de la imagen");
+      const campo = delLogo().getByLabelText("Dirección de la imagen");
       await userEvent.fill(campo, "https://ejemplo.com/logo.png");
       await expect.element(page.getByText("La dirección no sirve")).toBeVisible();
       await expect.element(page.getByRole("button", { name: "Guardar" })).toBeDisabled();
-      await userEvent.click(page.getByRole("button", { name: "Quitar" }));
+      await userEvent.click(delLogo().getByRole("button", { name: "Quitar" }));
       await expect.element(campo).toHaveValue("");
       expect(document.body.textContent).not.toContain("La dirección no sirve");
       await expect.element(page.getByRole("button", { name: "Guardar" })).toBeEnabled();
@@ -234,8 +276,8 @@ describe("PantallaDeCartaEnLinea", () => {
       );
       await expect.element(page.getByRole("radio", { name: "Día" })).toBeDisabled();
       await expect.element(page.getByLabelText("Colores")).toBeDisabled();
-      await expect.element(page.getByLabelText("Dirección de la imagen")).toBeDisabled();
-      await expect.element(page.getByRole("button", { name: "Quitar" })).toBeDisabled();
+      await expect.element(delLogo().getByLabelText("Dirección de la imagen")).toBeDisabled();
+      await expect.element(delLogo().getByRole("button", { name: "Quitar" })).toBeDisabled();
     });
 
     it("guardar manda la cara, la paleta, el color propio y el logo elegidos", async () => {
@@ -247,7 +289,7 @@ describe("PantallaDeCartaEnLinea", () => {
       await userEvent.click(page.getByRole("radio", { name: "Noche" }));
       await userEvent.selectOptions(page.getByLabelText("Colores"), "otro");
       await userEvent.fill(page.getByLabelText("Otro color", { exact: true }), "#0e7490");
-      await userEvent.fill(page.getByLabelText("Dirección de la imagen"), LOGO);
+      await userEvent.fill(delLogo().getByLabelText("Dirección de la imagen"), LOGO);
       await userEvent.click(page.getByRole("button", { name: "Guardar" }));
       await vi.waitFor(() => expect(envio).toHaveBeenCalledTimes(1));
       const datos = envio.mock.calls[0]?.[1];
@@ -255,6 +297,111 @@ describe("PantallaDeCartaEnLinea", () => {
       expect(datos?.get("paleta")).toBe("otro");
       expect(datos?.get("colorPropio")).toBe("#0e7490");
       expect(datos?.get("logo")).toBe(LOGO);
+    });
+
+    describe("la dirección elegida, la portada y las redes (DEC-CAT-017 a 019)", () => {
+      const PORTADA =
+        "https://res.cloudinary.com/demo/image/upload/v1700000001/portadas/parador.jpg";
+
+      it("sin cargar: los campos vacíos y sin «Quitar»; cargados, sus valores y el «Quitar» de la portada", async () => {
+        const { unmount } = await render(pantalla(conCarta()));
+        await expect.element(page.getByLabelText("Nombre de la dirección")).toHaveValue("");
+        for (const red of ["Instagram", "WhatsApp", "Ubicación", "Facebook"])
+          await expect.element(page.getByLabelText(red, { exact: true })).toHaveValue("");
+        expect(document.body.textContent).not.toContain("Quitar");
+        await unmount();
+        await render(
+          pantalla(
+            conCarta({
+              nombreDeDireccion: "mi-parador",
+              portada: PORTADA,
+              redes: { instagram: "https://www.instagram.com/mi", whatsapp: "5492991234567" },
+            }),
+          ),
+        );
+        await expect
+          .element(page.getByLabelText("Nombre de la dirección"))
+          .toHaveValue("mi-parador");
+        await expect
+          .element(deLaPortada().getByLabelText("Dirección de la imagen"))
+          .toHaveValue(PORTADA);
+        await expect.element(deLaPortada().getByRole("button", { name: "Quitar" })).toBeVisible();
+        await expect
+          .element(page.getByLabelText("Instagram", { exact: true }))
+          .toHaveValue("https://www.instagram.com/mi");
+        await expect
+          .element(page.getByLabelText("WhatsApp", { exact: true }))
+          .toHaveValue("5492991234567");
+      });
+
+      it("una dirección de portada que no sirve avisa «La dirección no sirve» y no deja guardar; «Quitar» la vacía", async () => {
+        await render(pantalla(conCarta()));
+        const campo = deLaPortada().getByLabelText("Dirección de la imagen");
+        await userEvent.fill(campo, "https://ejemplo.com/portada.png");
+        await expect.element(page.getByText("La dirección no sirve")).toBeVisible();
+        await expect.element(page.getByRole("button", { name: "Guardar" })).toBeDisabled();
+        await userEvent.click(deLaPortada().getByRole("button", { name: "Quitar" }));
+        await expect.element(campo).toHaveValue("");
+        await expect.element(page.getByRole("button", { name: "Guardar" })).toBeEnabled();
+      });
+
+      it("guardar manda el nombre, la portada y cada red tal cual se escribieron", async () => {
+        const envio = vi.fn((_previo: unknown, datos: FormData) => {
+          void datos;
+          return Promise.resolve({ error: null });
+        });
+        await render(pantalla(conCarta(), TODO, envio));
+        await userEvent.fill(page.getByLabelText("Nombre de la dirección"), "mi-parador");
+        await userEvent.fill(deLaPortada().getByLabelText("Dirección de la imagen"), PORTADA);
+        await userEvent.fill(
+          page.getByLabelText("Instagram", { exact: true }),
+          "https://www.instagram.com/mi",
+        );
+        await userEvent.fill(page.getByLabelText("WhatsApp", { exact: true }), "+54 299 123-4567");
+        await userEvent.fill(
+          page.getByLabelText("Ubicación", { exact: true }),
+          "https://maps.app.goo.gl/AbCd1234",
+        );
+        await userEvent.fill(
+          page.getByLabelText("Facebook", { exact: true }),
+          "https://www.facebook.com/mi",
+        );
+        await userEvent.click(page.getByRole("button", { name: "Guardar" }));
+        await vi.waitFor(() => expect(envio).toHaveBeenCalledTimes(1));
+        const datos = envio.mock.calls[0]?.[1];
+        expect(datos?.get("nombreDeDireccion")).toBe("mi-parador");
+        expect(datos?.get("portada")).toBe(PORTADA);
+        expect(datos?.get("instagram")).toBe("https://www.instagram.com/mi");
+        // El número viaja como se escribió: lo normaliza el servidor (la forma la decide él).
+        expect(datos?.get("whatsapp")).toBe("+54 299 123-4567");
+        expect(datos?.get("ubicacion")).toBe("https://maps.app.goo.gl/AbCd1234");
+        expect(datos?.get("facebook")).toBe("https://www.facebook.com/mi");
+      });
+
+      it("«Ese nombre ya está en uso» sale sobre el campo del nombre de la dirección (no abajo, como un error suelto)", async () => {
+        const envio = vi.fn(() =>
+          Promise.resolve({
+            error: {
+              codigo: "CATALOGO_NOMBRE_DE_DIRECCION_EN_USO",
+              clave: "catalogo.error.nombre_de_direccion_en_uso",
+              campo: "nombreDeDireccion",
+              presentacion: "CAMPO",
+            },
+          }),
+        );
+        await render(pantalla(conCarta(), TODO, envio as never));
+        await userEvent.fill(page.getByLabelText("Nombre de la dirección"), "mi-parador");
+        await userEvent.click(page.getByRole("button", { name: "Guardar" }));
+        await expect.element(page.getByText("Ese nombre ya está en uso")).toBeVisible();
+        expect(document.body.textContent?.match(/Ese nombre ya está en uso/g)).toHaveLength(1);
+      });
+
+      it("sin permiso de editar, la portada y las redes salen apagadas", async () => {
+        await render(pantalla(conCarta(), { guardar: false, poner: false, sacar: false }));
+        await expect.element(deLaPortada().getByLabelText("Dirección de la imagen")).toBeDisabled();
+        for (const red of ["Instagram", "WhatsApp", "Ubicación", "Facebook"])
+          await expect.element(page.getByLabelText(red, { exact: true })).toBeDisabled();
+      });
     });
   });
 });

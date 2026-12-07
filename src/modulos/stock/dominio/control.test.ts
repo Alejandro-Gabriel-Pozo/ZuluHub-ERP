@@ -32,8 +32,8 @@ const reng = (
 });
 
 describe("nivelDeExistenciaNegativa", () => {
-  it("sin fila vale PERMITIR (D125)", () => {
-    expect(nivelDeExistenciaNegativa(null)).toBe("PERMITIR");
+  it("sin fila vale el de nacimiento del catálogo: AVISAR (DEC-STK-011; antes PERMITIR, D125)", () => {
+    expect(nivelDeExistenciaNegativa(null)).toBe("AVISAR");
   });
 
   it("los dos niveles se reconocen", () => {

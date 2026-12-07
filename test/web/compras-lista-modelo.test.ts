@@ -154,6 +154,7 @@ const ficha = (cambios: Record<string, unknown> = {}) =>
         unidadDeCompraId: "KILOGRAMO",
         cantidadEnStock: "46.6000",
         unidadDeStockId: "KILOGRAMO",
+        entroAlStock: true,
         importe: { moneda: "ARS", monto: "512600.00" },
         costoPorUnidadDeStock: { moneda: "ARS", monto: "11000.000000" },
         precioPor: { tipo: "PRESENTACION" as const, unidadId: null },
@@ -190,6 +191,17 @@ describe("la ficha de una compra", () => {
     expect(f.factura).toBeNull();
     expect(f.quien).toBe("ana@ejemplo.com · 31/10/2026 21:14");
     expect(f.volver).toEqual({ texto: "Volver", href: "/compras" });
+  });
+
+  it("E1-01: una línea que NO entró al stock (producto sin control de stock) no dice «Entra a tu stock»: solo lo comprado", () => {
+    const f = armarLaFicha(
+      ficha({
+        lineas: [{ ...(ficha().lineas[0] as object), entroAlStock: false }],
+      }),
+      t,
+    );
+    expect(f.lineas[0]?.cantidad).toBe("2 Caja");
+    expect(f.lineas[0]?.costo).toBe("Costo por unidad de stock: $ 11.000,00");
   });
 
   it("sin presentación la cantidad va en la unidad de compra", () => {
@@ -265,6 +277,7 @@ describe("la ficha de una compra", () => {
           fecha: "2026-10-31",
           vencimientoDePago: "2026-11-30",
           totalSegunLaFactura: { moneda: "ARS", monto: "29225040.00" },
+          netoAPagar: { moneda: "ARS", monto: "29225040.00" },
         },
       }),
       t,

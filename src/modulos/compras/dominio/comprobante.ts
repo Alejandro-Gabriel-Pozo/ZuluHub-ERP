@@ -4,6 +4,7 @@ import type { CondicionIva } from "../../../primitivas/identificacion-fiscal/con
 import { POLITICA_VIGENTE } from "../../../primitivas/dinero/redondeo";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { textoDeUnaLineaDesdeTexto } from "../../../primitivas/texto/texto-de-una-linea";
+import { LARGO_MAXIMO_DE_LA_DESCRIPCION_DE_TRIBUTO } from "../../../primitivas/texto/descripcion-de-tributo";
 import {
   MAXIMO_DE_UNIDADES_EXACTAS,
   UNO_DE_CANTIDAD,
@@ -22,7 +23,7 @@ import {
  *
  * Los nueve tipos y las ocho alícuotas viven en `fiscal/dominio` y la regla de módulos impide importarlos (D-E9-9): acá hay una COPIA y la prueba
  * `test/arquitectura/compras-fuente-unica.test.ts` falla si difieren. El IVA se calcula POR LÍNEA, redondeado una vez con la política vigente (PC-5,
- * supuesto). El crédito fiscal computable (DEC-0322; PC-4 a confirmar con el contador): igual al IVA en una Factura A de una empresa responsable inscripto y cero en
+ * supuesto). El crédito fiscal computable (DEC-0322; PC-4 a confirmar con el contador): igual al IVA en un comprobante A (factura, nota de crédito o de débito; NV contador) de una empresa responsable inscripto y cero en
  * las demás. En una B o C (sin IVA discriminado) el importe de la línea es el neto y no hay alícuota.
  */
 export const TIPOS_DE_COMPROBANTE_DE_PROVEEDOR = [
@@ -135,20 +136,28 @@ export const claseDeTipoDeComprobante = (tipo: TipoDeComprobanteDeProveedor): Cl
 
 // ---- tributos ---------------------------------------------------------------------------------
 
-export const TIPOS_DE_TRIBUTO = [
+/**
+ * Los tributos que se CARGAN con una factura (PERCEP-1), en el orden fijo de la pantalla, de la huella y del reparto del gasto. «Sin clasificar» no se ofrece en una carga nueva: queda solo para lo ya cargado con el campo único.
+ * Una lista, un lugar: `TIPOS_DE_TRIBUTO` la extiende.
+ */
+export const TIPOS_DE_TRIBUTO_QUE_SE_CARGAN = [
   "PERCEPCION_IVA",
   "PERCEPCION_OTROS_NACIONALES",
   "PERCEPCION_INGRESOS_BRUTOS",
   "PERCEPCION_MUNICIPAL",
   "IMPUESTO_INTERNO",
   "OTRO_TRIBUTO",
+] as const;
+export type TipoDeTributoQueSeCarga = (typeof TIPOS_DE_TRIBUTO_QUE_SE_CARGAN)[number];
+
+export const TIPOS_DE_TRIBUTO = [
+  ...TIPOS_DE_TRIBUTO_QUE_SE_CARGAN,
   "PERCEPCION_SIN_CLASIFICAR",
 ] as const;
 export type TipoDeTributo = (typeof TIPOS_DE_TRIBUTO)[number];
 
-/** La descripción de un «otro tributo» (`Desc` del WSFE, id 99): una línea de hasta 80 caracteres. */
-// fuente-unica: ajeno — el 80 de la descripción de «otro tributo» del WSFE es otro dato que el nombre de cocina
-export const LARGO_MAXIMO_DE_LA_DESCRIPCION_DE_TRIBUTO = 80;
+// La descripción de un «otro tributo» (una línea de hasta 80 caracteres) vive en su primitiva; se reexporta para quien ya la pedía acá.
+export { LARGO_MAXIMO_DE_LA_DESCRIPCION_DE_TRIBUTO };
 
 export type EntradaDeTributo = Readonly<{
   tipo: string;
@@ -380,9 +389,9 @@ export function calcularComprobante(entrada: EntradaDeComprobante): R<Comprobant
     iva: textoDeImporte(iva),
     tributos,
     tributosTotal: textoDeImporte(tributosTotal),
-    // Crédito fiscal computable (DEC-0322): el IVA discriminado, solo en una Factura A y solo si la empresa es responsable inscripto; cero en el resto.
+    // Crédito fiscal computable (DEC-0322; notas A, dueño 05/12/2026, NV contador): el IVA discriminado (cero en B y C, que no lo discriminan) si la empresa es inscripta; cero si no. Se guarda positivo: el signo lo pone el Libro IVA.
     creditoFiscalComputable: textoDeImporte(
-      tipo === "FACTURA_A" && entrada.condicionDeLaEmpresa === "RESPONSABLE_INSCRIPTO" ? iva : 0n,
+      entrada.condicionDeLaEmpresa === "RESPONSABLE_INSCRIPTO" ? iva : 0n,
     ),
     totalCalculado: textoDeImporte(total),
     totalSegunFactura: textoDeImporte(segun),

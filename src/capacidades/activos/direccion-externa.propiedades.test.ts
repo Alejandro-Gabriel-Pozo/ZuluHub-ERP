@@ -186,7 +186,7 @@ describe("leerDireccionPegada: propiedades", () => {
         aseguraQueApuntaSoloAlProveedor(u);
         // Y lo que se devuelve se arma desde partes limpias.
         expect(r.valor.direccionNormalizada).toMatch(
-          /^https:\/\/res\.cloudinary\.com\/[a-z0-9_-]+\/image\/upload\/v[1-9][0-9]*\/[A-Za-z0-9_/-]+\.(jpg|jpeg|png|webp)$/,
+          /^https:\/\/res\.cloudinary\.com\/[a-z0-9_-]+\/image\/upload\/v[1-9][0-9]*\/[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*(?:\/[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*)*\.(jpg|jpeg|png|webp)$/,
         );
         aseguraQueApuntaSoloAlProveedor(new URL(r.valor.direccionNormalizada));
       }),
@@ -341,7 +341,7 @@ describe("armarDestino: propiedades", () => {
         const u = new URL(r.valor.url);
         aseguraQueApuntaSoloAlProveedor(u);
         expect(u.pathname).toMatch(
-          /^\/[a-z0-9_-]+\/image\/upload\/c_fill,ar_4:3,w_(480|1200),f_webp,q_80\/v[1-9][0-9]*\/[A-Za-z0-9_/-]+\.(jpg|jpeg|png|webp)$/,
+          /^\/[a-z0-9_-]+\/image\/upload\/c_fill,ar_4:3,w_(480|1200),f_webp,q_80\/v[1-9][0-9]*\/[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*(?:\/[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*)*\.(jpg|jpeg|png|webp)$/,
         );
       }),
       { numRuns: 1000 },

@@ -1,4 +1,6 @@
+import type { NivelesDeControl } from "../../../capacidades/controles/niveles";
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
+import type { EmpresaId, PersonaId, SucursalId } from "../../../primitivas/identificadores/marca";
 import type { Auditoria } from "../../../puertos/auditoria";
 import type { CargaDeAutorizacion } from "../../../puertos/autorizacion";
 import type { LecturaDeDerechosDeUso } from "../../../puertos/derechos-de-uso";
@@ -17,7 +19,9 @@ import type { RepositorioDeDeclaraciones } from "../persistencia/repositorio-de-
 import type { RepositorioDeCuentasDeCobro } from "../persistencia/repositorio-de-cuentas";
 import type { RepositorioDeMediosDePago } from "../persistencia/repositorio-de-medios";
 import type { RepositorioDeMovimientos } from "../persistencia/repositorio-de-movimientos";
+import type { RepositorioDeMovimientosDeDinero } from "../persistencia/repositorio-de-movimientos-de-dinero";
 import type { RepositorioDeSesiones } from "../persistencia/repositorio-de-sesiones";
+import type { RubrosParaCaja } from "./rubros-para-caja";
 
 /**
  * Lo que recibe el trabajo de una transacción de la configuración de caja (ADR-004, G5): los repositorios del módulo, la lectura de
@@ -30,9 +34,19 @@ import type { RepositorioDeSesiones } from "../persistencia/repositorio-de-sesio
 export type TxDeCaja = LecturaDeEstados &
   TxDeJornadas &
   Readonly<{
-    sucursales: Pick<RepositorioDeSucursales, "jornadaDe">;
+    sucursales: Pick<RepositorioDeSucursales, "jornadaDe" | "obtener">;
     sesiones: RepositorioDeSesiones;
     movimientos: RepositorioDeMovimientos;
+    /** El acto «movimiento de dinero» (solo inserción): la salida de dinero lo escribe junto con su egreso. */
+    movimientosDeDinero: RepositorioDeMovimientosDeDinero;
+    /** El nivel vigente de cada control (permitir, avisar), leído en esta transacción: `caja.salida_sin_identificar`. */
+    niveles: NivelesDeControl;
+    /** ¿Esa persona es miembro ACTIVO de la empresa? Para que una salida de dinero a un empleado no apunte a una persona ajena. Solo lectura. */
+    empleados: Readonly<{
+      esMiembroActivo(empresa: EmpresaId, persona: PersonaId): Promise<boolean>;
+    }>;
+    /** Los rubros de gasto (GS-CAJA): si el de una salida existe en la empresa y está activo, tomado `FOR SHARE`. Lo implementa la composición con Compras; Caja no lo importa. */
+    rubros: RubrosParaCaja;
     /** El cobro (puerto de cobrar): su fila con el origen y los datos, y las marcas de tarjeta. */
     cobros: RepositorioDeCobros;
     arqueos: RepositorioDeArqueos;
@@ -47,6 +61,24 @@ export type TxDeCaja = LecturaDeEstados &
     auditoria: Auditoria;
     /** Quién es el actor, qué módulos tiene la empresa y a qué sucursales llega, leído dentro de la transacción (sin caché). */
     autorizacion: CargaDeAutorizacion;
+    /**
+     * SAL-SRV (D6): ¿la sucursal tiene un servicio ABIERTO? Lo único que caja mira del servicio (lo arma la composición con el repositorio de ventas, dueño de la tabla). Con servicio abierto
+     * no se inicia el cierre de la caja. Sin él (una transacción que no lo trae) caja no mira ningún servicio.
+     */
+    hayServicioAbierto?:
+      ((empresa: EmpresaId, sucursal: SucursalId) => Promise<boolean>) | undefined;
+    /**
+     * VFCP-10: toma el ticket de esa cobranza `FOR UPDATE` hasta el fin de la transacción (`false`: no hay ticket con esa cobranza). Lo arma la composición con el repositorio de ventas, dueño de la
+     * tabla; Caja no lo importa. Devolver lo toma ANTES de calcular el tope, así dos devoluciones del mismo ticket se turnan. Sin él, devolver falla cerrado.
+     */
+    bloquearTicketDeLaCobranza?:
+      ((empresa: EmpresaId, cobranzaId: string) => Promise<boolean>) | undefined;
+    /**
+     * VFCP-9: ¿el ticket de esa cobranza está ANULADO? `null`: no hay ticket con esa cobranza en la empresa. Lo único que caja mira del ticket (lo arma la composición con el repositorio
+     * de ventas, dueño de la tabla; Caja no lo importa). Sin él (una transacción que no lo trae), anular una devolución de una cobranza falla cerrado.
+     */
+    ticketAnuladoDeLaCobranza?:
+      ((empresa: EmpresaId, cobranzaId: string) => Promise<boolean | null>) | undefined;
   }>;
 
 export type DependenciasDeCaja = Readonly<{

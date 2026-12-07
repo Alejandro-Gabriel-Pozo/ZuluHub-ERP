@@ -26,6 +26,8 @@ const CLASIFICACION_DEL_PRODUCTO =
   "apps/web/ui/plantillas/catalogo/ClasificacionDelProducto.cliente.tsx";
 const FORMULARIO_DE_SECCION_DE_CARTA =
   "apps/web/ui/plantillas/catalogo/FormularioDeSeccionDeCarta.cliente.tsx";
+const INTERRUPTORES_DE_FAMILIA =
+  "apps/web/ui/plantillas/catalogo/FormularioDeInterruptoresDeFamilia.cliente.tsx";
 const FORMULARIO_DE_GRUPO_DE_OPCIONES =
   "apps/web/ui/plantillas/catalogo/FormularioDeGrupoDeOpciones.cliente.tsx";
 
@@ -81,6 +83,28 @@ export const CAMINOS_DE_PRODUCTOS = {
       clave: "productos.ver",
       requiere: [],
       admite: ["texto-de-busqueda-de-producto"],
+    },
+    camposDeError: [],
+  },
+  // Familias de productos, ficha: los dos interruptores «Agrupar en la carta» y «Agrupar en el POS» (maqueta `familias.html`). Viajan juntos con un solo «Guardar» y son el ESTADO que se quiere (no un
+  // alternar): repetirlos es inocuo. No hay errores con campo: un rechazo (versión vieja, sin permiso) sale como el genérico.
+  "editar-interruptores-de-familia": {
+    funcion: "Fijar si una familia de productos se agrupa en la carta y en el POS",
+    pantallas: [INTERRUPTORES_DE_FAMILIA],
+    pasos: [
+      {
+        id: "interruptores",
+        campos: {
+          agruparEnCarta: "agrupar-familia-en-carta",
+          agruparEnPos: "agrupar-familia-en-pos",
+        },
+      },
+    ],
+    deriva: [],
+    accion: {
+      clave: "productos.editar",
+      requiere: ["agrupar-familia-en-carta", "agrupar-familia-en-pos"],
+      admite: [],
     },
     camposDeError: [],
   },
@@ -240,6 +264,7 @@ export const CAMINOS_DE_PRODUCTOS = {
           esObligatorio: "obligatoriedad-de-grupo-de-opciones",
           admiteVarias: "eleccion-multiple-de-grupo-de-opciones",
           fueraDeLaCarta: "visibilidad-en-la-carta-de-grupo-de-opciones",
+          apareceEnLaGuia: "aparicion-en-la-guia-de-grupo-de-opciones",
         },
       },
       {
@@ -247,6 +272,7 @@ export const CAMINOS_DE_PRODUCTOS = {
         campos: {
           opcion: "nombre-de-opcion-de-producto",
           recargo: "recargo-de-opcion-de-producto",
+          descripcion: "descripcion-de-opcion",
         },
       },
     ],
@@ -259,10 +285,12 @@ export const CAMINOS_DE_PRODUCTOS = {
         "obligatoriedad-de-grupo-de-opciones",
         "eleccion-multiple-de-grupo-de-opciones",
         "visibilidad-en-la-carta-de-grupo-de-opciones",
+        "aparicion-en-la-guia-de-grupo-de-opciones",
         "recargo-de-opcion-de-producto",
+        "descripcion-de-opcion",
       ],
     },
-    camposDeError: ["nombre", "recargo"],
+    camposDeError: ["nombre", "recargo", "descripcion"],
   },
   // Productos, precios por medida (A13): un precio por medida (campos `precio_<i>`, acá `precio`); el producto, la clave del cambio y por medida su id y la fila vista los fija la página.
   "cambiar-precios-por-medida": {

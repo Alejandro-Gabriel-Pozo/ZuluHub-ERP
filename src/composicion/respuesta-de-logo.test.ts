@@ -22,6 +22,18 @@ describe("respuestaDelLogo", () => {
     });
   });
 
+  it("la imagen para quien administra (con sesión) solo la guarda ese navegador: `private`, nunca `public`; el resto de las cabeceras no cambia", () => {
+    const r = respuestaDelLogo(new Uint8Array([82, 73, 70, 70, 1, 2, 3]), true);
+    expect(cabecerasDe(r)).toEqual({
+      "content-type": "image/webp",
+      "x-content-type-options": "nosniff",
+      "cache-control": "private, max-age=86400",
+      "content-length": "7",
+    });
+    // Sin bytes sigue siendo el 404 que nadie guarda, pida lo que pida.
+    expect(respuestaDelLogo(null, true).headers.get("cache-control")).toBe("private, no-store");
+  });
+
   it("las cabeceras del logo servido son las del spec (un día de caché; el tipo no se adivina)", () => {
     expect(CABECERAS_DEL_LOGO_SERVIDO).toEqual({
       "Content-Type": "image/webp",

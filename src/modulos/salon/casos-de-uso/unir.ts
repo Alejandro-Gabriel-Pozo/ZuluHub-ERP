@@ -12,11 +12,18 @@ import {
   lineasDeCuenta,
   type Cuenta,
 } from "../../ventas/publico";
+import { capacidadAlUnir } from "../dominio/capacidad";
 import { decidirUnion, huellaDeUnion, type CuentaParaUnir } from "../dominio/union";
 import { armarComando, exigirAlcance, exigirClave, exigirUuid } from "./comun";
 import type { DependenciasDeSalon, TxDeSalon } from "./contrato";
 import { claseDeCuenta, MOTIVO_TRASLADADA } from "./cuenta-de-mesa";
 import type { ErrorDeSalon } from "./errores";
+import {
+  capacidadDeLaCuenta,
+  ocupacionParaAuditar,
+  vistaDeLaOcupacion,
+  type OcupacionVista,
+} from "./ocupacion";
 import { accionesDeCaso } from "../../../capacidades/permisos/declaracion";
 import { DECLARACIONES } from "./declaraciones";
 
@@ -29,15 +36,24 @@ export type EntradaDeUnirMesas = Readonly<{
   cuentaOrigenId: string;
   /** `^[A-Za-z0-9_-]{16,128}$`, por intento (idempotencia). */
   clave: string;
+  /** La sucursal con la que trabaja quien une (la fija el servidor): una cuenta de OTRA, o sin ella, es como si no existiera (`CUENTA_NO_ENCONTRADA`); incluida la de reserva en una repetición. */
+  sucursalDeTrabajo: string;
+  /**
+   * Las sillas y los comensales de la mesa unida: si no se mandan, la SUMA de las dos cuentas; si se mandan, quien une los corrigió (entero de 1 a 99; dueño, 02/12/2026: «son más, pero no de buenas
+   * a primeras»). Una suma que pasa el tope se rechaza: hay que corregirla.
+   */
+  sillas?: number | undefined;
+  comensales?: number | undefined;
 }>;
 
-export type SalidaDeUnirMesas = Readonly<{
-  unionId: string;
-  lineasMovidas: number;
-  /** El total de la cuenta destino después de la unión («Cuánto queda»). */
-  totalDestino: ImporteJson;
-  yaExistia: boolean;
-}>;
+export type SalidaDeUnirMesas = OcupacionVista &
+  Readonly<{
+    unionId: string;
+    lineasMovidas: number;
+    /** El total de la cuenta destino después de la unión («Cuánto queda»). */
+    totalDestino: ImporteJson;
+    yaExistia: boolean;
+  }>;
 
 /** Lo que la decisión pura necesita saber de una cuenta: sin ítems vigentes la mesa está libre; una cuenta ya cerrada tiene un cobro. */
 async function paraUnir(
@@ -93,6 +109,7 @@ async function unir(
   for (const c of [destino, origen]) {
     const alcance = await exigirAlcance(tx, contexto, c.sucursalId);
     if (!alcance.ok) return alcance;
+    if (entrada.sucursalDeTrabajo !== c.sucursalId) return err("CUENTA_NO_ENCONTRADA");
   }
 
   // Idempotencia: la misma unión (mismo id o misma clave) con lo mismo devuelve lo hecho; con otra cosa, nunca se pisa.
@@ -118,6 +135,7 @@ async function unir(
       lineasMovidas: 0,
       totalDestino: importeAJson(calcularLasLineas(lineas).total),
       yaExistia: true,
+      ...vistaDeLaOcupacion(await tx.ocupaciones.obtener(empresaId, destino.id)),
     });
   }
 
@@ -127,8 +145,6 @@ async function unir(
   );
   if (!decision.ok) return decision;
   if (destino.estado !== "ABIERTA" || origen.estado !== "ABIERTA") return err("CUENTA_NO_ABIERTA");
-  // A2c, Confirmado por el dueño el 13/11/2026 (DEC-0364): solo se unen cuentas del MISMO departamento; mezclar dos sería perder a cuál pertenece lo vendido.
-  if (destino.departamentoId !== origen.departamentoId) return err("DEPARTAMENTO_DISTINTO");
   const claseDestino = await claseDeCuenta(tx, contexto, destino);
   const claseOrigen = await claseDeCuenta(tx, contexto, origen);
   if (claseDestino.clase !== "MESA" || claseOrigen.clase !== "MESA")
@@ -137,6 +153,15 @@ async function unir(
   const vigentes = (await lineasDeCuenta(tx, empresaId, origen.id)).filter(
     (l) => l.estado === "VIGENTE",
   );
+  // Sillas y comensales de la unión: la suma de lo que cada cuenta sabe, o lo que corrigió quien une. Se decide ANTES de escribir.
+  const delDestino = await capacidadDeLaCuenta(tx, contexto, destino.id, claseDestino.mesaId);
+  const delOrigen = await capacidadDeLaCuenta(tx, contexto, origen.id, claseOrigen.mesaId);
+  const capacidad = capacidadAlUnir(delDestino.capacidad, delOrigen.capacidad, {
+    sillas: entrada.sillas,
+    comensales: entrada.comensales,
+  });
+  if (!capacidad.ok) return capacidad;
+  const hayQueRegistrar = capacidad.valor.sillas > 0 || capacidad.valor.comensales > 0;
   const insertada = await tx.unionesYDivisiones.insertarUnion(empresaId, {
     id: entrada.unionId,
     sucursalId: destino.sucursalId,
@@ -147,6 +172,7 @@ async function unir(
     clave: entrada.clave,
     unidaPor: persona,
     unidaEn: contexto.ahora,
+    capacidad: hayQueRegistrar ? capacidad.valor : undefined,
   });
   if (!insertada) return err("CLAVE_REUTILIZADA");
   for (const linea of vigentes) {
@@ -180,6 +206,51 @@ async function unir(
     });
   }
   const total = calcularLasLineas(await lineasDeCuenta(tx, empresaId, destino.id)).total;
+  const sillasFinal = capacidad.valor.sillas > 0 ? capacidad.valor.sillas : null;
+  let ocupacion: OcupacionVista = vistaDeLaOcupacion(delDestino.fila);
+  if (capacidad.valor.comensales > 0) {
+    // La ocupación del destino pasa a ser la de la mesa unida. Las dos cuentas están bloqueadas: nadie la cambia a la vez.
+    if (delDestino.fila === null) {
+      await tx.ocupaciones.insertar(empresaId, {
+        cuentaId: destino.id,
+        sucursalId: destino.sucursalId,
+        mesaId: claseDestino.mesaId,
+        comensales: capacidad.valor.comensales,
+        sillas: sillasFinal,
+        registradaPor: persona,
+        registradaEn: contexto.ahora,
+      });
+    } else {
+      const cambiada = await tx.ocupaciones.cambiar(
+        empresaId,
+        destino.id,
+        {
+          mesaId: delDestino.fila.mesaId,
+          comensales: capacidad.valor.comensales,
+          sillas: sillasFinal,
+          actualizadaPor: persona,
+          actualizadaEn: contexto.ahora,
+        },
+        delDestino.fila.version,
+      );
+      if (!cambiada) return err("VERSION_DESACTUALIZADA");
+    }
+    ocupacion = vistaDeLaOcupacion({
+      ...(delDestino.fila ?? {
+        cuentaId: destino.id,
+        sucursalId: destino.sucursalId,
+        mesaId: claseDestino.mesaId,
+        registradaPor: persona,
+        registradaEn: contexto.ahora,
+        actualizadaPor: persona,
+        actualizadaEn: contexto.ahora,
+        version: 1,
+      }),
+      comensales: capacidad.valor.comensales,
+      sillas: sillasFinal,
+      excede: sillasFinal !== null && capacidad.valor.comensales > sillasFinal,
+    });
+  }
   await tx.auditoria.registrar({
     empresaId,
     actorPersonaId: persona,
@@ -193,6 +264,16 @@ async function unir(
       mesaOrigenId: claseOrigen.mesaId,
       lineas: vigentes.length,
       total: importeAJson(total).monto,
+      ...(hayQueRegistrar
+        ? {
+            sillasSumadas: capacidad.valor.sillasSumadas,
+            comensalesSumados: capacidad.valor.comensalesSumados,
+            ...ocupacionParaAuditar({
+              comensales: capacidad.valor.comensales,
+              sillas: sillasFinal,
+            }),
+          }
+        : {}),
     },
   });
   return ok({
@@ -200,6 +281,7 @@ async function unir(
     lineasMovidas: vigentes.length,
     totalDestino: importeAJson(total),
     yaExistia: false,
+    ...ocupacion,
   });
 }
 

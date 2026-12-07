@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { err, ok } from "../primitivas/resultado/resultado";
+import { CLAVES_DE_ERRORES_DE_COMPRAS } from "../capacidades/experiencia/respuesta-de-compras";
 import { accionDeCompras, traducirErrorDeCompras } from "./errores-de-compras";
 import { entradaDeEstadoDeCaja } from "./entradas-de-caja";
 
@@ -12,8 +13,30 @@ describe("traducirErrorDeCompras", () => {
     ["PROVEEDOR_NO_ENCONTRADO", "COMPRAS_PROVEEDOR_NO_ENCONTRADO"],
     ["PUNTO_DE_VENTA_NO_DECLARADO", "COMPRAS_PUNTO_DE_VENTA_NO_DECLARADO"],
     ["CANTIDAD_INVALIDA", "COMPRAS_CANTIDAD_INVALIDA"],
+    ["RUBRO_DE_GASTO_YA_EXISTE", "COMPRAS_RUBRO_YA_EXISTE"],
+    ["IMPUTACION_INVALIDA", "COMPRAS_GASTO_IMPUTACION_INVALIDA"],
+    ["IMPUTACION_CAMBIO", "COMPRAS_GASTO_IMPUTACION_CAMBIO"],
   ])("%s sale como %s", (error, codigo) => {
     expect(traducirErrorDeCompras(error)).toEqual({ codigo });
+  });
+
+  it("la fecha anterior a los datos fiscales sale con su código y solo la fecha como parámetro", () => {
+    expect(
+      traducirErrorDeCompras({
+        error: "FECHA_ANTERIOR_A_LOS_DATOS_FISCALES",
+        fecha: "01/03/2026",
+        otro: "no sale",
+      }),
+    ).toEqual({
+      codigo: "COMPRAS_FECHA_ANTERIOR_A_LOS_DATOS_FISCALES",
+      parametros: { fecha: "01/03/2026" },
+    });
+  });
+
+  it("sin datos fiscales cargados sale con su código y sin parámetros", () => {
+    expect(traducirErrorDeCompras("DATOS_FISCALES_SIN_CARGAR")).toEqual({
+      codigo: "COMPRAS_DATOS_FISCALES_SIN_CARGAR",
+    });
   });
 
   it.each([
@@ -21,6 +44,37 @@ describe("traducirErrorDeCompras", () => {
     { error: "REMITO_YA_REGISTRADO", recepcionId: null },
   ])("un remito ya cargado sale como COMPRAS_REMITO_REPETIDO y no lleva el id (%j)", (error) => {
     expect(traducirErrorDeCompras(error)).toEqual({ codigo: "COMPRAS_REMITO_REPETIDO" });
+  });
+
+  it("los demás errores de un rubro de gasto son el genérico (interfaz sobria)", () => {
+    for (const error of [
+      "RUBRO_DE_GASTO_NO_ENCONTRADO",
+      "RUBRO_DE_GASTO_NOMBRE_INVALIDO",
+      "RUBRO_DE_GASTO_CODIGO_INVALIDO",
+    ]) {
+      expect(traducirErrorDeCompras(error), error).toEqual(GENERICO);
+    }
+  });
+
+  it("anular una nota ya descontada por un pago sale con su texto propio (el del dueño, 26/11/2026), no como el genérico", () => {
+    expect(traducirErrorDeCompras("NOTA_DE_CREDITO_CON_PAGO")).toEqual({
+      codigo: "COMPRAS_NOTA_CON_PAGO",
+    });
+    expect(traducirErrorDeCompras("NOTA_DE_CREDITO_NO_ENCONTRADA")).toEqual(GENERICO);
+  });
+
+  it("falta el motivo del cambio de condición de IVA sale con su texto propio (el del dueño, 05/12/2026); un motivo que no corresponde sale como el genérico", () => {
+    expect(traducirErrorDeCompras("MOTIVO_DE_CONDICION_REQUERIDO")).toEqual({
+      codigo: "COMPRAS_MOTIVO_DE_CONDICION_REQUERIDO",
+    });
+    expect(traducirErrorDeCompras("MOTIVO_DE_CONDICION_NO_CORRESPONDE")).toEqual(GENERICO);
+  });
+
+  it("falta el motivo de la diferencia con el total sale con su texto propio (el del dueño, 05/12/2026); un motivo que no corresponde sale como el genérico", () => {
+    expect(traducirErrorDeCompras("MOTIVO_DE_DIFERENCIA_REQUERIDO")).toEqual({
+      codigo: "COMPRAS_MOTIVO_DE_DIFERENCIA_REQUERIDO",
+    });
+    expect(traducirErrorDeCompras("MOTIVO_DE_DIFERENCIA_NO_CORRESPONDE")).toEqual(GENERICO);
   });
 
   it("una factura ya cargada sale como COMPRAS_FACTURA_REPETIDA y no lleva el id", () => {
@@ -34,10 +88,37 @@ describe("traducirErrorDeCompras", () => {
     "CORRECCION_DE_CANTIDAD_NO_DISPONIBLE",
     "CORRECCION_DESACTUALIZADA",
     "CORRECCION_SIN_CAMBIOS_PEDIDOS",
-    "CUIT_REQUERIDO_EN_PRIMERA_FACTURA",
+    "COSTO_SIN_FACTURA_UNICA",
+    "COSTO_YA_TOMADO",
+    "LIBRO_DE_SALDOS_RECHAZADO",
+    "ASIENTO_DE_LA_FACTURA_NO_ENCONTRADO",
     "CONDICION_DE_IVA_NO_DISPONIBLE",
-    "SIN_SESION_ABIERTA",
-    "LINEA_SIN_PRECIO",
+    // Los que el genérico cubre y nadie ejercitaba (GS-MARCA suma los últimos cuatro): cada uno sale como el genérico, nunca vacío.
+    "PERIODO_INVALIDO",
+    "MOTIVO_DE_CONDICION_NO_CORRESPONDE",
+    "MOTIVO_DE_DIFERENCIA_NO_CORRESPONDE",
+    "RUBRO_DE_GASTO_INACTIVO",
+    "ASIENTO_DEL_PAGO_NO_ENCONTRADO",
+    "ASIENTO_DE_LA_NOTA_NO_ENCONTRADO",
+    "REEMPLAZO_DE_FACTURA_NO_ANULADA",
+    "REEMPLAZO_DE_OTRO_PROVEEDOR",
+    "NOTA_DE_DEBITO_DE_FACTURA_ANULADA",
+    "NOTA_DE_DEBITO_DE_OTRO_PROVEEDOR",
+    "NOTA_DE_DEBITO_SIN_FACTURA",
+    "NOTA_DE_DEBITO_NO_ENCONTRADA",
+    "RETENCION_INVALIDA",
+    "IMPUTACION_DE_PAGO_INVALIDA",
+    "IMPUTACIONES_EXCEDEN_LO_CANCELADO",
+    "ANTICIPO_APLICADO",
+    "APLICACION_EXCEDE_LO_DISPONIBLE",
+    "RETENCION_NO_ENCONTRADA",
+    "IMPORTE_DE_APLICACION_INVALIDO",
+    "RETENCION_YA_ANULADA",
+    "DATOS_DE_RETENCION_CAMBIARON",
+    "SALIDA_NO_ENCONTRADA",
+    "SALIDA_NO_CANDIDATA",
+    "MARCA_NO_ENCONTRADA",
+    "MARCA_YA_ANULADA",
     // De stock y del directorio: otro módulo puede sumar uno sin romper compras.
     "PRODUCTO_OCULTO",
     "DEPOSITO_INACTIVO",
@@ -45,6 +126,90 @@ describe("traducirErrorDeCompras", () => {
     "UN_ERROR_QUE_NADIE_CONOCE",
   ])("%s sale como el genérico", (error) => {
     expect(traducirErrorDeCompras(error)).toEqual(GENERICO);
+  });
+
+  it.each([
+    ["FACTURA_NO_CORRESPONDE_AL_NIVEL", "COMPRAS_FACTURA_NO_CORRESPONDE_AL_NIVEL"],
+    ["CUIT_REQUERIDO_EN_PRIMERA_FACTURA", "COMPRAS_CUIT_REQUERIDO"],
+    ["CUIT_INVALIDO", "COMPRAS_CUIT_INVALIDO"],
+    ["ALICUOTA_REQUERIDA", "COMPRAS_ALICUOTA_REQUERIDA"],
+    ["FACTURA_REQUERIDA", "COMPRAS_FACTURA_REQUERIDA"],
+    ["LINEAS_REQUERIDAS", "COMPRAS_LINEAS_REQUERIDAS"],
+    ["LINEA_SIN_PRECIO", "COMPRAS_LINEA_SIN_PRECIO"],
+    ["FECHA_INVALIDA", "COMPRAS_FECHA_INVALIDA"],
+    ["LA_SUMA_DE_LOS_MEDIOS_NO_ES_EL_TOTAL", "COMPRAS_MEDIOS_NO_SUMAN"],
+    ["NADA_PARA_PAGAR", "COMPRAS_NADA_PARA_PAGAR"],
+    ["DEPOSITO_A_ELEGIR", "COMPRAS_DEPOSITO_A_ELEGIR"],
+    ["ORDEN_NO_CORRESPONDE_AL_NIVEL", "COMPRAS_NIVEL_SIN_ORDEN_Y_RECEPCION"],
+    ["RECEPCION_SEPARADA_NO_CORRESPONDE_AL_NIVEL", "COMPRAS_NIVEL_SIN_ORDEN_Y_RECEPCION"],
+    ["SIN_SESION_ABIERTA", "COMPRAS_CAJA_CERRADA"],
+    ["CAJA_EN_CIERRE", "COMPRAS_CAJA_EN_CIERRE"],
+    ["CAJA_DE_OTRA_SUCURSAL", "COMPRAS_CAJA_NO_DISPONIBLE"],
+    ["CAJA_INACTIVA", "COMPRAS_CAJA_NO_DISPONIBLE"],
+  ])("el motivo corregible %s sale como %s (DEC-PAN-122)", (error, codigo) => {
+    expect(traducirErrorDeCompras(error)).toEqual({ codigo });
+  });
+
+  it.each([
+    // Los códigos cuyo texto aprobado NO dice lo que el motivo significa quedan en el genérico hasta que haya texto propio.
+    "ALICUOTA_NO_DISCRIMINADA",
+    "PERIODO_INVALIDO",
+    "COMPROBANTE_ANULADO",
+    "CAJA_NO_ENCONTRADA",
+    "JORNADA_DE_CAJA_NO_ABIERTA",
+    "EXPORTACION_DEMASIADO_GRANDE",
+  ])("%s todavía sale como el genérico (su texto no está aprobado)", (error) => {
+    expect(traducirErrorDeCompras(error)).toEqual(GENERICO);
+  });
+
+  it("una acción rechazada por un motivo corregible dice cuál es, deja el interno en el registro y no lo trae en la respuesta", async () => {
+    const registros: string[] = [];
+    const r = await accionDeCompras(
+      { registrar: (d) => registros.push(d) },
+      { cualquiera: 1 },
+      (crudo) => ok(crudo),
+      () => Promise.resolve(err("FACTURA_NO_CORRESPONDE_AL_NIVEL")),
+      () => 1,
+    );
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.error.codigo).toBe("COMPRAS_FACTURA_NO_CORRESPONDE_AL_NIVEL");
+    expect(r.error.clave).toBe(
+      CLAVES_DE_ERRORES_DE_COMPRAS.COMPRAS_FACTURA_NO_CORRESPONDE_AL_NIVEL,
+    );
+    expect(Object.values(r.error)).not.toContain("FACTURA_NO_CORRESPONDE_AL_NIVEL");
+    expect(registros).toEqual(["[rechazo] modulo=compras interno=FACTURA_NO_CORRESPONDE_AL_NIVEL"]);
+  });
+
+  it("un código interno no mapeado sigue saliendo como el genérico y también deja su motivo", async () => {
+    const registros: string[] = [];
+    const r = await accionDeCompras(
+      { registrar: (d) => registros.push(d) },
+      {},
+      (crudo) => ok(crudo),
+      () => Promise.resolve(err("UN_ERROR_QUE_NADIE_CONOCE")),
+      () => 1,
+    );
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.error.codigo).toBe("COMPRAS_ACCION_NO_PERMITIDA");
+    expect(registros).toEqual(["[rechazo] modulo=compras interno=UN_ERROR_QUE_NADIE_CONOCE"]);
+  });
+
+  it("el mismo rechazo repetido da la misma respuesta (nada cambia al reintentar)", async () => {
+    const hacer = () =>
+      accionDeCompras(
+        { registrar: () => undefined },
+        {},
+        (crudo) => ok(crudo),
+        () => Promise.resolve(err("SIN_SESION_ABIERTA")),
+        () => 1,
+      );
+    expect(await hacer()).toEqual(await hacer());
+  });
+
+  it("una marca de salida ya hecha sale como el genérico y no lleva el id de la ganadora", () => {
+    expect(traducirErrorDeCompras({ error: "SALIDA_YA_MARCADA", marcaId: ID })).toEqual(GENERICO);
   });
 
   it.each([
@@ -84,15 +249,21 @@ describe("traducirErrorDeCompras", () => {
 
 describe("traducirErrorDeCompras: todos los errores propios de compras", () => {
   it.each([
+    "AJUSTE_INVALIDO",
+    "AJUSTE_NO_ENCONTRADO",
+    "AJUSTE_YA_ANULADO",
+    "CREDITO_NO_ENCONTRADO",
+    "CREDITO_NO_REINTEGRABLE",
+    "REINTEGRO_INVALIDO",
+    "INGRESO_DE_CAJA_RECHAZADO",
+    "INGRESO_DE_CAJA_NO_ANULABLE",
+    "REINTEGRO_NO_ENCONTRADO",
+    "REINTEGRO_YA_ANULADO",
     "ALICUOTA_INVALIDA",
     "ALICUOTA_NO_DISCRIMINADA",
-    "ALICUOTA_REQUERIDA",
     "ASIGNACIONES_INVALIDAS",
     "ASIGNACION_DE_OTRO_PRODUCTO",
     "ASIGNACION_NO_CONCILIABLE",
-    "CAJA_DE_OTRA_SUCURSAL",
-    "CAJA_EN_CIERRE",
-    "CAJA_INACTIVA",
     "CAJA_NO_ENCONTRADA",
     "CANTIDAD_ASIGNADA_EXCEDE_LO_FACTURADO",
     "CANTIDAD_ASIGNADA_EXCEDE_LO_RECIBIDO",
@@ -108,13 +279,13 @@ describe("traducirErrorDeCompras: todos los errores propios de compras", () => {
     "CONCILIACION_YA_ANULADA",
     "CONDICION_DE_IVA_NO_DISPONIBLE",
     "CONDICION_INVALIDA",
+    "CAUSA_DE_CORRECCION_INVALIDA",
     "CONTROL_INVALIDO",
+    "CORRECCION_BAJO_LO_CONCILIADO",
     "CORRECCION_DE_CANTIDAD_NO_DISPONIBLE",
     "CORRECCION_DESACTUALIZADA",
+    "CORRECCION_NO_SOPORTADA_PARA_LA_LINEA",
     "CORRECCION_SIN_CAMBIOS_PEDIDOS",
-    "CUIT_INVALIDO",
-    "CUIT_REQUERIDO_EN_PRIMERA_FACTURA",
-    "DEPOSITO_A_ELEGIR",
     "DEPOSITO_DE_CALIDAD_NO_CONFIGURADO",
     "DEVOLUCION_DE_OTRO_PRODUCTO",
     "DEVOLUCION_DE_OTRO_PROVEEDOR",
@@ -126,22 +297,21 @@ describe("traducirErrorDeCompras: todos los errores propios de compras", () => {
     "DIFERENCIA_YA_RESUELTA",
     "EGRESO_DE_CAJA_NO_ANULABLE",
     "EGRESO_DE_CAJA_RECHAZADO",
-    "FACTURA_NO_CORRESPONDE_AL_NIVEL",
-    "FACTURA_REQUERIDA",
-    "FECHA_INVALIDA",
+    "EXPORTACION_DEMASIADO_GRANDE",
     "FUERA_DE_RANGO",
     "JORNADA_DE_CAJA_NO_ABIERTA",
-    "LINEAS_REQUERIDAS",
     "LINEA_DE_ORDEN_DE_OTRO_PRODUCTO",
     "LINEA_DE_ORDEN_RETIRADA",
+    "LINEA_NO_CONCILIADA_ENTERA",
     "LINEA_NO_ENCONTRADA",
     "LINEA_REPETIDA",
-    "LINEA_SIN_PRECIO",
     "MEDIO_INVALIDO",
     "MONEDA_NO_SOPORTADA",
+    "MOTIVO_REQUERIDO",
     "MOTIVO_DE_DEVOLUCION_INVALIDO",
     "NIVEL_INVALIDO",
     "NOTA_DE_CREDITO_DE_FACTURA_ANULADA",
+    "NOTA_DE_CORRECCION_INVALIDA",
     "NOTA_DE_CREDITO_DE_OTRO_PROVEEDOR",
     "NOTA_DE_CREDITO_EXCEDE_LA_FACTURA",
     "NOTA_DE_CREDITO_NO_ENCONTRADA",
@@ -152,7 +322,6 @@ describe("traducirErrorDeCompras: todos los errores propios de compras", () => {
     "ORDEN_CON_RECEPCIONES",
     "ORDEN_CON_RECEPCIONES_PENDIENTES",
     "ORDEN_DE_OTRO_PROVEEDOR",
-    "ORDEN_NO_CORRESPONDE_AL_NIVEL",
     "ORDEN_NO_ENCONTRADA",
     "ORDEN_NO_ESTA_PEDIDA",
     "ORDEN_NO_ES_BORRADOR",
@@ -173,14 +342,13 @@ describe("traducirErrorDeCompras: todos los errores propios de compras", () => {
     "PUNTO_DE_VENTA_INVALIDO",
     "RECEPCION_EXCEDE_LA_ORDEN",
     "RECEPCION_EXCEDE_LA_ORDEN_SIN_CONFIRMAR",
+    "RECEPCION_NO_CONFIRMADA",
     "RECEPCION_NO_ENCONTRADA",
-    "RECEPCION_SEPARADA_NO_CORRESPONDE_AL_NIVEL",
     "RECEPCION_YA_ANULADA",
     "RECEPCION_YA_CONFIRMADA",
     "RESOLUCION_INVALIDA",
     "SALIDA_DE_CAJA_INVALIDA",
     "SALIDA_DE_CAJA_SOLO_EN_EFECTIVO",
-    "SIN_SESION_ABIERTA",
     "TEMPERATURA_INVALIDA",
     "TIPO_DE_COMPROBANTE_INVALIDO",
     "TOLERANCIA_INVALIDA",

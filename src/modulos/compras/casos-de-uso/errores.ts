@@ -9,9 +9,10 @@ import type { ErrorDeFactura } from "../dominio/factura";
 import type { ErrorDeFacturaSeparada } from "../dominio/conciliacion-separada";
 import type { ErrorDeControl } from "../dominio/control-de-recepcion";
 import type { ErrorDeCorreccion } from "../dominio/correccion";
+import type { ErrorDeCorreccionDeLoRecibido } from "../dominio/correccion-de-lo-recibido";
 import type { ErrorDeVinculo } from "../dominio/orden-de-compra";
 import type { ErrorDeResolucion, ErrorDeTolerancia } from "../dominio/diferencias";
-import type { ErrorDePago, ErrorDeSalidaDeCaja } from "../dominio/pago";
+import type { ErrorDeLosMedios, ErrorDePago, ErrorDeSalidaDeCaja } from "../dominio/pago";
 import type { ErrorDeLinea } from "../dominio/calcular-linea";
 
 /**
@@ -55,6 +56,15 @@ export const CODIGOS_DE_ERROR_DE_COMPRAS = [
   "COMPROBANTE_ANULADO",
   "COMPROBANTE_NO_PAGABLE",
   "MEDIO_INVALIDO",
+  "LA_SUMA_DE_LOS_MEDIOS_NO_ES_EL_TOTAL",
+  "NADA_PARA_PAGAR",
+  "REEMPLAZO_DE_FACTURA_NO_ANULADA",
+  "REEMPLAZO_DE_OTRO_PROVEEDOR",
+  "NOTA_DE_CREDITO_CON_PAGO",
+  "NOTA_DE_DEBITO_DE_FACTURA_ANULADA",
+  "NOTA_DE_DEBITO_DE_OTRO_PROVEEDOR",
+  "NOTA_DE_DEBITO_SIN_FACTURA",
+  "NOTA_DE_DEBITO_NO_ENCONTRADA",
   "SALIDA_DE_CAJA_INVALIDA",
   "SALIDA_DE_CAJA_SOLO_EN_EFECTIVO",
   "CAJA_NO_ENCONTRADA",
@@ -63,6 +73,7 @@ export const CODIGOS_DE_ERROR_DE_COMPRAS = [
   "SIN_SESION_ABIERTA",
   "CAJA_EN_CIERRE",
   "JORNADA_DE_CAJA_NO_ABIERTA",
+  "CAJA_SIN_EFECTIVO_SUFICIENTE",
   "EGRESO_DE_CAJA_RECHAZADO",
   "EGRESO_DE_CAJA_NO_ANULABLE",
   "LINEA_SIN_PRECIO",
@@ -90,6 +101,20 @@ export const CODIGOS_DE_ERROR_DE_COMPRAS = [
   "DIFERENCIA_NO_ENCONTRADA",
   "DIFERENCIA_YA_RESUELTA",
   "DIFERENCIA_ANULADA",
+  "FACTURA_CON_CREDITO_FISCAL_PARCIAL",
+  "DIFERENCIA_NO_ESPERA_DOCUMENTO",
+  "DIFERENCIA_SIN_IMPORTE",
+  "DIFERENCIA_CON_DOCUMENTO_VINCULADO",
+  "DOCUMENTO_NO_ENCONTRADO",
+  "DOCUMENTO_NO_VIGENTE",
+  "DOCUMENTO_DE_OTRO_PROVEEDOR",
+  "DOCUMENTO_DE_OTRA_CLASE",
+  "DOCUMENTO_EN_SENTIDO_CONTRARIO",
+  "DOCUMENTO_DE_OTRO_ARTICULO",
+  "DOCUMENTO_SIN_SALDO",
+  "DOCUMENTO_YA_VINCULADO",
+  "VINCULO_SUPERA_LA_DIFERENCIA",
+  "VINCULO_SUPERA_LO_DEVUELTO",
   "MOTIVO_DE_DEVOLUCION_INVALIDO",
   "DEVOLUCION_EXCEDE_LO_RECIBIDO",
   "DEVOLUCION_DE_OTRO_PROVEEDOR",
@@ -107,6 +132,53 @@ export const CODIGOS_DE_ERROR_DE_COMPRAS = [
   "LINEA_DE_ORDEN_RETIRADA",
   "RECEPCION_EXCEDE_LA_ORDEN",
   "RECEPCION_EXCEDE_LA_ORDEN_SIN_CONFIRMAR",
+  "RECEPCION_NO_CONFIRMADA",
+  "CORRECCION_BAJO_LO_CONCILIADO",
+  "CORRECCION_NO_SOPORTADA_PARA_LA_LINEA",
+  "COSTO_YA_TOMADO",
+  "LIBRO_DE_SALDOS_RECHAZADO",
+  "ASIENTO_DE_LA_FACTURA_NO_ENCONTRADO",
+  "ASIENTO_DEL_PAGO_NO_ENCONTRADO",
+  "ASIENTO_DE_LA_NOTA_NO_ENCONTRADO",
+  "LINEA_NO_CONCILIADA_ENTERA",
+  "COSTO_SIN_FACTURA_UNICA",
+  "EXPORTACION_DEMASIADO_GRANDE",
+  "RUBRO_DE_GASTO_NO_ENCONTRADO",
+  "RUBRO_DE_GASTO_YA_EXISTE",
+  "RUBRO_DE_GASTO_NOMBRE_INVALIDO",
+  "RUBRO_DE_GASTO_CODIGO_INVALIDO",
+  "RUBRO_DE_GASTO_INACTIVO",
+  "PERIODO_INVALIDO",
+  "MOTIVO_DE_CONDICION_REQUERIDO",
+  "DATOS_FISCALES_SIN_CARGAR",
+  "MOTIVO_DE_CONDICION_NO_CORRESPONDE",
+  "MOTIVO_DE_DIFERENCIA_REQUERIDO",
+  "MOTIVO_DE_DIFERENCIA_NO_CORRESPONDE",
+  "IMPUTACION_INVALIDA",
+  "IMPUTACION_CAMBIO",
+  "RETENCION_INVALIDA",
+  "IMPUTACION_DE_PAGO_INVALIDA",
+  "IMPUTACIONES_EXCEDEN_LO_CANCELADO",
+  "ANTICIPO_APLICADO",
+  "APLICACION_EXCEDE_LO_DISPONIBLE",
+  "IMPORTE_DE_APLICACION_INVALIDO",
+  "RETENCION_NO_ENCONTRADA",
+  "RETENCION_YA_ANULADA",
+  "DATOS_DE_RETENCION_CAMBIARON",
+  "SALIDA_NO_ENCONTRADA",
+  "SALIDA_NO_CANDIDATA",
+  "MARCA_NO_ENCONTRADA",
+  "MARCA_YA_ANULADA",
+  "AJUSTE_INVALIDO",
+  "AJUSTE_NO_ENCONTRADO",
+  "AJUSTE_YA_ANULADO",
+  "REINTEGRO_INVALIDO",
+  "REINTEGRO_NO_ENCONTRADO",
+  "REINTEGRO_YA_ANULADO",
+  "CREDITO_NO_ENCONTRADO",
+  "CREDITO_NO_REINTEGRABLE",
+  "INGRESO_DE_CAJA_RECHAZADO",
+  "INGRESO_DE_CAJA_NO_ANULABLE",
 ] as const;
 export type CodigoDeErrorDeCompras = (typeof CODIGOS_DE_ERROR_DE_COMPRAS)[number];
 
@@ -120,8 +192,10 @@ export type ErrorDeCompras =
   | ErrorDeComprobante
   | ErrorDeFactura
   | ErrorDePago
+  | ErrorDeLosMedios
   | ErrorDeSalidaDeCaja
   | ErrorDeCorreccion
+  | ErrorDeCorreccionDeLoRecibido
   | ErrorDeControl
   | ErrorDeVinculo
   | ErrorDeResolucion
@@ -133,4 +207,14 @@ export type ErrorDeCompras =
   | Readonly<{ error: "REMITO_YA_REGISTRADO"; recepcionId: string | null }>
   | Readonly<{ error: "COMPROBANTE_YA_REGISTRADO"; comprobanteId: string | null }>
   | Readonly<{ error: "COMPROBANTE_YA_PAGADO"; pagoId: string | null }>
-  | Readonly<{ error: "FUNCION_NO_INCLUIDA"; perilla: string }>;
+  /** La salida ya tiene una marca vigente: `marcaId` es la ganadora (`null` solo si lo dijo la base, que no sabe con quién choca). */
+  | Readonly<{ error: "SALIDA_YA_MARCADA"; marcaId: string | null }>
+  /** La factura tiene imputado un pago a cuenta (`pagoId` es el primero, por id): no se paga completa con `declararPago` hasta deshacerlo. */
+  | Readonly<{ error: "COMPROBANTE_CON_PAGO_A_CUENTA"; pagoId: string }>
+  /** El comprobante tiene imputado un pago a cuenta (`pagoId` es el primero, por id): no se anula hasta anular el pago. */
+  | Readonly<{ error: "COMPROBANTE_CON_PAGOS"; pagoId: string }>
+  /** La factura ya fue reemplazada: `reemplazoId` es la nueva vigente (`null` solo si lo dijo la base, que no sabe con quién choca). */
+  | Readonly<{ error: "FACTURA_YA_REEMPLAZADA"; reemplazoId: string | null }>
+  | Readonly<{ error: "FUNCION_NO_INCLUIDA"; perilla: string }>
+  /** La fecha del comprobante es anterior a la vigencia más antigua de los datos fiscales (COM-03b): `fecha` es esa vigencia, `dd/mm/aaaa` en hora de Argentina, armada por el servidor. */
+  | Readonly<{ error: "FECHA_ANTERIOR_A_LOS_DATOS_FISCALES"; fecha: string }>;

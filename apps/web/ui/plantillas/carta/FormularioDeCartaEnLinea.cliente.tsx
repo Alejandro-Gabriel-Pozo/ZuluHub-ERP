@@ -17,6 +17,7 @@ import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.clien
 import { Pila } from "../../primitivas/Pila";
 import estilos from "./PantallaDeCartaEnLinea.module.css";
 import { OTRO_COLOR, type CartaEnLineaArmada } from "./modelo-de-carta-en-linea";
+import { sinReiniciar } from "../../patrones/sin-reinicio";
 
 export type PropsDeFormularioDeCartaEnLinea = Readonly<{
   formulario: CartaEnLineaArmada["formulario"];
@@ -38,11 +39,23 @@ export function FormularioDeCartaEnLinea({ formulario, accion }: PropsDeFormular
   const [nombre, setNombre] = useState(formulario.nombre.valorInicial);
   const [rubro, setRubro] = useState(formulario.rubro.valorInicial);
   const [lugar, setLugar] = useState(formulario.lugar.valorInicial);
+  const [mensaje, setMensaje] = useState(formulario.mensaje.valorInicial);
   const { identidad } = formulario;
+  const [modelo, setModelo] = useState(identidad.modelo.valorInicial);
   const [cara, setCara] = useState(identidad.cara.valorInicial);
   const [paleta, setPaleta] = useState(identidad.color.valorInicial);
   const [otroColor, setOtroColor] = useState(identidad.color.otro.valorInicial);
   const [logo, setLogo] = useState(identidad.logo.direccion.valorInicial);
+  const [portada, setPortada] = useState(identidad.portada.direccion.valorInicial);
+  const [direccion, setDireccion] = useState(formulario.nombreDeDireccion.valorInicial);
+  const [redes, setRedes] = useState(
+    Object.fromEntries(formulario.redes.map((r) => [r.red, r.valorInicial])),
+  );
+  const redDe = (red: (typeof formulario.redes)[number]["red"]) =>
+    formulario.redes.find((r) => r.red === red) ?? { red, etiqueta: "", valorInicial: "" };
+  const cambiarRed = (red: string) => (valor: string) => {
+    setRedes((antes) => ({ ...antes, [red]: valor }));
+  };
   const error = resultado.error;
   const conOtroColor = paleta === OTRO_COLOR;
   const colorMalEscrito = conOtroColor && !COLOR_RRGGBB.test(otroColor);
@@ -51,9 +64,11 @@ export function FormularioDeCartaEnLinea({ formulario, accion }: PropsDeFormular
   const ajustado = mostrado !== null && mostrado.ok && mostrado.valor.ajustado;
   const avisoDeContraste = ajustado ? identidad.color.contrasteAviso : undefined;
   const logoMalEscrito = logo.trim() !== "" && !leerDireccionPegada(logo).ok;
+  const portadaMalEscrita = portada.trim() !== "" && !leerDireccionPegada(portada).ok;
   const delNombre = error?.campo === "nombre";
+  const delNombreDeDireccion = error?.campo === "nombreDeDireccion";
   return (
-    <form action={enviar}>
+    <form action={enviar} onReset={sinReiniciar}>
       <ProveedorDeEnvioDeFormulario value={enviando}>
         <Pila separacion={3}>
           <Campo
@@ -81,6 +96,35 @@ export function FormularioDeCartaEnLinea({ formulario, accion }: PropsDeFormular
             alCambiar={setLugar}
             autoComplete="off"
           />
+          <Campo
+            dato="mensaje-de-portada-de-la-carta"
+            etiqueta={formulario.mensaje.etiqueta}
+            nombre="mensaje"
+            valor={mensaje}
+            alCambiar={setMensaje}
+            autoComplete="off"
+          />
+          <Campo
+            dato="nombre-de-direccion-de-la-carta"
+            etiqueta={formulario.nombreDeDireccion.etiqueta}
+            nombre="nombreDeDireccion"
+            valor={direccion}
+            alCambiar={setDireccion}
+            autoComplete="off"
+            autoCapitalize="off"
+            error={delNombreDeDireccion ? texto({}, error.clave) : undefined}
+          />
+          <fieldset className={estilos["grupo"]}>
+            <legend className={estilos["leyenda"]}>{identidad.modelo.etiqueta}</legend>
+            <OpcionesExcluyentes
+              dato="modelo-de-la-carta"
+              nombre="modelo"
+              valor={modelo}
+              alCambiar={setModelo}
+              opciones={identidad.modelo.opciones}
+              apagado={identidad.apagada}
+            />
+          </fieldset>
           <fieldset className={estilos["grupo"]}>
             <legend className={estilos["leyenda"]}>{identidad.cara.etiqueta}</legend>
             <OpcionesExcluyentes
@@ -143,11 +187,81 @@ export function FormularioDeCartaEnLinea({ formulario, accion }: PropsDeFormular
               )}
             </Pila>
           </fieldset>
-          {error === null || delNombre ? null : <ErrorDeRespuesta error={error} />}
+          <fieldset className={estilos["grupo"]}>
+            <legend className={estilos["leyenda"]}>{identidad.portada.etiqueta}</legend>
+            <Pila separacion={2}>
+              <Campo
+                dato="portada-de-la-carta"
+                etiqueta={identidad.portada.direccion.etiqueta}
+                nombre="portada"
+                valor={portada}
+                alCambiar={setPortada}
+                autoComplete="off"
+                autoCapitalize="off"
+                error={portadaMalEscrita ? identidad.portada.direccionNoSirve : undefined}
+                deshabilitado={identidad.apagada}
+              />
+              {portada === "" ? null : (
+                <Boton
+                  variante="secundaria"
+                  deshabilitado={identidad.apagada}
+                  alTocar={() => {
+                    setPortada("");
+                  }}
+                >
+                  {identidad.portada.quitar}
+                </Boton>
+              )}
+            </Pila>
+          </fieldset>
+          <Campo
+            dato="instagram-de-la-carta"
+            etiqueta={redDe("instagram").etiqueta}
+            nombre="instagram"
+            valor={redes["instagram"] ?? ""}
+            alCambiar={cambiarRed("instagram")}
+            autoComplete="off"
+            autoCapitalize="off"
+            deshabilitado={identidad.apagada}
+          />
+          <Campo
+            dato="whatsapp-de-la-carta"
+            etiqueta={redDe("whatsapp").etiqueta}
+            nombre="whatsapp"
+            valor={redes["whatsapp"] ?? ""}
+            alCambiar={cambiarRed("whatsapp")}
+            autoComplete="off"
+            autoCapitalize="off"
+            deshabilitado={identidad.apagada}
+          />
+          <Campo
+            dato="ubicacion-de-la-carta"
+            etiqueta={redDe("ubicacion").etiqueta}
+            nombre="ubicacion"
+            valor={redes["ubicacion"] ?? ""}
+            alCambiar={cambiarRed("ubicacion")}
+            autoComplete="off"
+            autoCapitalize="off"
+            deshabilitado={identidad.apagada}
+          />
+          <Campo
+            dato="facebook-de-la-carta"
+            etiqueta={redDe("facebook").etiqueta}
+            nombre="facebook"
+            valor={redes["facebook"] ?? ""}
+            alCambiar={cambiarRed("facebook")}
+            autoComplete="off"
+            autoCapitalize="off"
+            deshabilitado={identidad.apagada}
+          />
+          {error === null || delNombre || delNombreDeDireccion ? null : (
+            <ErrorDeRespuesta error={error} />
+          )}
           {formulario.puedeGuardar &&
           nombre.trim() !== "" &&
           !colorMalEscrito &&
-          !logoMalEscrito ? (
+          !logoMalEscrito &&
+          !portadaMalEscrita ? (
             <BotonDeEnvio>{formulario.guardar}</BotonDeEnvio>
           ) : (
             <Boton deshabilitado>{formulario.guardar}</Boton>

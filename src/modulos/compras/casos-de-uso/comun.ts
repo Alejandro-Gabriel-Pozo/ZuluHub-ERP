@@ -6,11 +6,12 @@ import { exigirAcciones } from "../../../capacidades/permisos/exigir";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { comprobarQueOpera, type EmpresaNoOpera } from "../../../contexto/estados";
-import type { SucursalId } from "../../../primitivas/identificadores/marca";
-import { err, type Resultado } from "../../../primitivas/resultado/resultado";
+import { sucursalId, type SucursalId } from "../../../primitivas/identificadores/marca";
+import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
 import { ERRORES_DE_COMPRAS_POR_RESTRICCION } from "../persistencia/errores-por-restriccion";
+import { alcanzaAlGasto } from "../dominio/alcance-del-gasto";
 import type { TxDeCompras } from "./contrato";
 import type { ErrorDeCompras } from "./errores";
 
@@ -41,6 +42,40 @@ export async function exigirAlcanceDeSucursal(
   return exigirSucursal(await tx.autorizacion.sucursalesDelActor(contexto), sucursal);
 }
 
+/**
+ * La sucursal de un comprobante, por la recepción a la que apuntan sus líneas: el alcance de sucursales de quien paga o anula tiene que incluirla. Un
+ * comprobante que no apunta a ninguna recepción (no lo hay en N1 y N2) exige alcance sobre TODAS y no tiene sucursal (`null`). EXCEPCIÓN, solo para un GASTO (Compras GS-3, dueño 04/12/2026): su alcance es
+ * el de su imputación (`alcanzaAlGasto`: todas las sucursales con porcentaje, y «sin sucursal» exige TODAS); un gasto no tiene sucursal única, así que también devuelve `null`.
+ */
+export async function exigirAlcanceDelComprobante(
+  tx: Pick<TxDeCompras, "autorizacion" | "comprobantesDeProveedor" | "recepciones" | "gastos">,
+  contexto: ContextoOperativo,
+  comprobanteId: string,
+): Promise<Resultado<string | null, "SUCURSAL_FUERA_DE_ALCANCE">> {
+  const recepcionId = await tx.comprobantesDeProveedor.recepcionIdDe(
+    contexto.empresaId,
+    comprobanteId,
+  );
+  const recepcion =
+    recepcionId === null ? null : await tx.recepciones.obtener(contexto.empresaId, recepcionId);
+  if (
+    recepcion === null &&
+    (await tx.gastos.periodoDe(contexto.empresaId, comprobanteId)) !== null
+  ) {
+    const vigente = await tx.gastos.imputacionVigenteDe(contexto.empresaId, comprobanteId);
+    return alcanzaAlGasto(await tx.autorizacion.sucursalesDelActor(contexto), vigente.filas)
+      ? ok(null)
+      : err("SUCURSAL_FUERA_DE_ALCANCE");
+  }
+  if (recepcion === null) {
+    return (await tx.autorizacion.sucursalesDelActor(contexto)) === "TODAS"
+      ? ok(null)
+      : err("SUCURSAL_FUERA_DE_ALCANCE");
+  }
+  const alcance = await exigirAlcanceDeSucursal(tx, contexto, sucursalId(recepcion.sucursalId));
+  return alcance.ok ? ok(recepcion.sucursalId) : alcance;
+}
+
 const ES_ERROR_DE_PERSISTENCIA = (error: unknown): error is ErrorDePersistencia =>
   typeof error === "object" && error !== null && "tipo" in error;
 
@@ -65,5 +100,20 @@ export function traducir<T>(resultado: Resultado<T, ErrorDeCompras>): Resultado<
   if (codigo === "REMITO_YA_REGISTRADO") return err({ error: codigo, recepcionId: null });
   if (codigo === "COMPROBANTE_YA_REGISTRADO") return err({ error: codigo, comprobanteId: null });
   if (codigo === "COMPROBANTE_YA_PAGADO") return err({ error: codigo, pagoId: null });
+  if (codigo === "SALIDA_YA_MARCADA") return err({ error: codigo, marcaId: null });
+  if (codigo === "FACTURA_YA_REEMPLAZADA") return err({ error: codigo, reemplazoId: null });
   return err(codigo as ErrorDeCompras);
+}
+
+/**
+ * La cuenta de un proveedor es de la EMPRESA («la deuda es de la empresa», decisión del dueño del 20/11): quien la mira o la ajusta tiene que tener alcance sobre TODAS las sucursales; con el alcance de una o algunas, `SUCURSAL_FUERA_DE_ALCANCE`.
+ * Falla cerrado. Una regla, un lugar: la comparten el ajuste del saldo y su anulación.
+ */
+export async function exigirAlcanceDeTodas(
+  tx: Pick<TxDeCompras, "autorizacion">,
+  contexto: ContextoOperativo,
+): Promise<Resultado<null, "SUCURSAL_FUERA_DE_ALCANCE">> {
+  return (await tx.autorizacion.sucursalesDelActor(contexto)) === "TODAS"
+    ? ok(null)
+    : err("SUCURSAL_FUERA_DE_ALCANCE");
 }

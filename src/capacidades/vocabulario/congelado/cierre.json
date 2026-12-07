@@ -1,0 +1,117 @@
+{
+  "cierre.titulo": {
+    "porDefecto": "Cierre del día"
+  },
+  "cierre.estado.en_auditoria": {
+    "porDefecto": "En cierre"
+  },
+  "cierre.accion.iniciar": {
+    "porDefecto": "Empezar el cierre"
+  },
+  "cierre.accion.cerrar": {
+    "porDefecto": "Cerrar el día"
+  },
+  "cierre.severidad.bloquea": {
+    "porDefecto": "Impide cerrar"
+  },
+  "cierre.severidad.reconocible": {
+    "porDefecto": "Hay que reconocer"
+  },
+  "cierre.severidad.informa": {
+    "porDefecto": "Solo informa"
+  },
+  "cierre.control.sesiones_sin_cerrar": {
+    "porDefecto": "Cajas sin cerrar"
+  },
+  "cierre.control.cuentas_abiertas": {
+    "porDefecto": "Cuentas abiertas sin cobrar"
+  },
+  "cierre.control.servicio_sin_cerrar": {
+    "porDefecto": "Servicio sin cerrar"
+  },
+  "cierre.control.diferencia_de_arqueo": {
+    "porDefecto": "Diferencias de arqueo"
+  },
+  "cierre.control.conciliacion_por_medio": {
+    "porDefecto": "Conciliación por medio"
+  },
+  "cierre.control.cobrado_contra_ticket": {
+    "porDefecto": "Cobrado contra el ticket"
+  },
+  "cierre.control.tickets_por_cobrar": {
+    "porDefecto": "Tickets por cobrar"
+  },
+  "cierre.control.cortesias": {
+    "porDefecto": "Cortesías"
+  },
+  "cierre.control.anulaciones": {
+    "porDefecto": "Anulaciones"
+  },
+  "cierre.control.correcciones": {
+    "porDefecto": "Correcciones"
+  },
+  "cierre.control.pendientes_de_facturar": {
+    "porDefecto": "Pendientes de facturar"
+  },
+  "cierre.control.cobros_corregidos": {
+    "porDefecto": "Cobros corregidos"
+  },
+  "cierre.control.ajustes_a_jornadas_cerradas": {
+    "porDefecto": "Ajustes de días cerrados"
+  },
+  "cierre.reconocer": {
+    "porDefecto": "Reconocer"
+  },
+  "cierre.reconocido_por": {
+    "porDefecto": "Reconocido por {persona} · {cuando}",
+    "largoMaximo": 120,
+    "marcadores": ["persona", "cuando"]
+  },
+  "cierre.cerrada_por": {
+    "porDefecto": "{persona} · {cuando}",
+    "largoMaximo": 120,
+    "marcadores": ["persona", "cuando"]
+  },
+  "cierre.conciliacion.registrado": {
+    "porDefecto": "Registrado"
+  },
+  "cierre.conciliacion.correcciones": {
+    "porDefecto": "Correcciones"
+  },
+  "cierre.conciliacion.declarado": {
+    "porDefecto": "Declarado"
+  },
+  "cierre.corregir_medio": {
+    "porDefecto": "Corregir medio"
+  },
+  "cierre.medio_correcto": {
+    "porDefecto": "Medio correcto"
+  },
+  "cierre.corregido_por": {
+    "porDefecto": "Corregido por {persona} · {cuando}",
+    "largoMaximo": 120,
+    "marcadores": ["persona", "cuando"]
+  },
+  "cierre.ticket_numero": {
+    "porDefecto": "Ticket {numero}",
+    "marcadores": ["numero"]
+  },
+  "cierre.diferencia_por_anulacion_de_la_mesa": {
+    "porDefecto": "Diferencia por anulación de la mesa {mesa}",
+    "marcadores": ["mesa"]
+  },
+  "cierre.error.accion_no_permitida": {
+    "porDefecto": "Esta acción no está permitida"
+  },
+  "cierre.error.en_cierre": {
+    "porDefecto": "El día está en cierre. Cancelá el cierre para seguir",
+    "largoMaximo": 120
+  },
+  "cierre.error.cerrada": {
+    "porDefecto": "El día ya está cerrado"
+  },
+  "cierre.error.controles_cambiaron": {
+    "porDefecto": "Cambió algo mientras mirabas. Revisá y volvé a cerrar",
+    "largoMaximo": 120
+  }
+}

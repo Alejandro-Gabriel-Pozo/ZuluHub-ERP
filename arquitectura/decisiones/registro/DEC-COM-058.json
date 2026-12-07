@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-058",
+  "fecha": "2026-12-04",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Cuenta del proveedor: «Otra» pide su descripción con «Descripción»; cada pago se titula con el texto de su botón; el anticipo se reparte en partes iguales entre las sucursales del alcance.",
+  "que_cambia": "Qué dice el campo de «Otra», cómo se titula cada pago de la lista y qué filas trae el reparto. Revertir: cambiar la clave de texto en textos-de-cuenta.ts, o sacar la fila de reparto en PanelDeCuenta.cliente.tsx.",
+  "donde": "Aceptada por el orquestador por delegación (decisiones-del-dueno-2026-11.md, fila 174 para fichas de pantalla): reutiliza textos ya aprobados y el reparto en partes iguales decidido por el dueño el 04/12/2026; ficha FICHA-CP-2c de Diseño"
+}

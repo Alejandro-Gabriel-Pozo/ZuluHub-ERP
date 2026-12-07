@@ -14,12 +14,13 @@ export async function guardarGrupoAccion(
   grupoId: string | null,
   claveDelCambio: string,
   idsDeOpciones: readonly string[],
+  versionesDeFichas: readonly (number | null)[],
   previo: ResultadoDeAccion,
   datos: FormData,
 ): Promise<ResultadoDeAccion> {
   void previo;
   return guardarElGrupo(
-    { productoId, versionDeOpciones, grupoId, claveDelCambio, idsDeOpciones },
+    { productoId, versionDeOpciones, grupoId, claveDelCambio, idsDeOpciones, versionesDeFichas },
     datos,
   );
 }

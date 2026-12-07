@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-035",
+  "fecha": "2026-12-04",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "Permiso gastos.ajustar_imputacion para gerente y administrador, su etiqueta de rol, y el aviso de que el ajuste no cambia el cargo, el IVA ni la deuda por sucursal.",
+  "que_cambia": "Quién puede corregir el reparto de un gasto ya guardado y qué dice la pantalla del ajuste sobre la deuda por sucursal. Revertir: quitar el permiso de catálogo, matriz y plantillas, la etiqueta y el texto.",
+  "donde": "Aprobado por el dueño el 04/12/2026 («Sí al OK de GS-3, arrancá»), relayado por el orquestador; diseño de Gastos §5.4 y pregunta 17 (opción A del 03/12/2026)"
+}

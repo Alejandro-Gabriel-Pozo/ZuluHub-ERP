@@ -29,6 +29,22 @@ const REVERSION_DE_LA_IDENTIDAD = join(
   import.meta.dirname,
   "../../migraciones/reversiones/0077_revertir_identidad_de_la_carta.sql",
 );
+/** 0123 a 0125 (nombre de la dirección, portada y redes) suman columnas y funciones a `carta_publica`: se revierten antes que 0077 (sin datos, no frenan). */
+const REVERSIONES_DE_LA_DIRECCION_LA_PORTADA_Y_LAS_REDES = [
+  "0125_revertir_redes_de_la_carta.sql",
+  "0124_revertir_portada_de_la_carta.sql",
+  "0123_revertir_nombre_de_direccion_de_la_carta.sql",
+].map((archivo) => join(import.meta.dirname, "../../migraciones/reversiones", archivo));
+/** 0102 (las cuentas de imagen declaradas) cuelga de las columnas del logo de 0077: se revierte antes que ella (sin cuentas declaradas, no frena). */
+const REVERSION_DE_LAS_CUENTAS_DE_IMAGEN = join(
+  import.meta.dirname,
+  "../../migraciones/reversiones/0102_revertir_cuentas_de_imagen_declaradas.sql",
+);
+/** 0118 (las cuentas de imagen del portal) cuelga de `portal_de_empresa` (0078): se revierte antes que 0083 y 0078. */
+const REVERSION_DE_LAS_CUENTAS_DEL_PORTAL = join(
+  import.meta.dirname,
+  "../../migraciones/reversiones/0118_revertir_cuentas_de_imagen_del_portal.sql",
+);
 /** 0078 (el portal) y 0083 (su plan) dependen de 0077: se revierten antes que ella. */
 const REVERSION_DEL_PORTAL = join(
   import.meta.dirname,
@@ -433,6 +449,16 @@ describe.skipIf(base === null)("migración 0043: carta pública y botón «Ocult
         "carta_publica.mensaje_de_portada:SELECT",
         "carta_publica.modelo:SELECT", // 0077
         "carta_publica.nombre:SELECT",
+        "carta_publica.nombre_de_direccion:SELECT", // 0123
+        "carta_publica.portada_cuenta:SELECT", // 0124
+        "carta_publica.portada_extension:SELECT",
+        "carta_publica.portada_id_publico:SELECT",
+        "carta_publica.portada_proveedor:SELECT",
+        "carta_publica.portada_version:SELECT",
+        "carta_publica.red_facebook:SELECT", // 0125
+        "carta_publica.red_instagram:SELECT",
+        "carta_publica.red_ubicacion:SELECT",
+        "carta_publica.red_whatsapp:SELECT",
         "carta_publica.rubro:SELECT",
         "carta_publica.sucursal_id:SELECT",
         "disponibilidad_de_producto.empresa_id:SELECT",
@@ -466,11 +492,15 @@ describe.skipIf(base === null)("migración 0043: carta pública y botón «Ocult
         expect((await c.query("select to_regclass('carta_publica') as t")).rows[0]).toBeDefined();
         await c.query("begin");
         // 0083 y 0078 (el portal) usan las funciones de 0077: se revierten antes (sin datos, no frenan).
+        for (const archivo of REVERSIONES_DE_LA_DIRECCION_LA_PORTADA_Y_LAS_REDES)
+          await c.query(await readFile(archivo, "utf8"));
+        await c.query(await readFile(REVERSION_DE_LAS_CUENTAS_DEL_PORTAL, "utf8"));
         await c.query(await readFile(REVERSION_DEL_PORTAL_POR_PLAN, "utf8"));
         await c.query(await readFile(REVERSION_DEL_PORTAL, "utf8"));
         // Las familias (0079 a 0081) también miran `carta_publica` (su lectura pública): se revierten antes, en orden inverso.
         await c.query("set local pedernal.confirmar_reversion = 'SI'");
         for (const n of [
+          "0126_revertir_ficha_de_opcion", // la ficha de la opción (0126) también mira `carta_publica`
           "0081_revertir_orden_y_destacado_de_la_carta",
           "0080_revertir_aplicacion_de_precio_de_familia",
           "0079_revertir_familias_de_productos",
@@ -483,7 +513,8 @@ describe.skipIf(base === null)("migración 0043: carta pública y botón «Ocult
           );
         }
         await c.query("set local pedernal.confirmar_reversion = ''");
-        // 0077 (identidad) también mira `carta_publica`: se revierte primero (sin datos, no frena).
+        // 0102 (cuentas de imagen) cuelga del logo de 0077: se revierte primero; después 0077 (identidad), que también mira `carta_publica` (sin datos, no frenan).
+        await c.query(await readFile(REVERSION_DE_LAS_CUENTAS_DE_IMAGEN, "utf8"));
         await c.query(await readFile(REVERSION_DE_LA_IDENTIDAD, "utf8"));
         await c.query(await readFile(REVERSION_DEL_PLAN, "utf8"));
         await c.query(await readFile(REVERSION_DE_LA_LECTURA, "utf8"));

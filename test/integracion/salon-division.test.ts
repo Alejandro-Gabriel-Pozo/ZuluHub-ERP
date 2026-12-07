@@ -43,12 +43,13 @@ describe.skipIf(base === null)("salón: dividir la cuenta", () => {
         numero: n,
         forma: "CUADRADA",
         tamano: "CHICA",
+        sillas: 4,
         columna: 1 + ((n - 1) % 7) * 2,
         fila: 1 + Math.floor((n - 1) / 7) * 2,
       }),
     );
     const cuenta = valorDe(
-      await m.salon.tomarPedido(e.gerente, { cuentaId: nuevoId(), mesaId }),
+      await m.salon.tomarPedido(e.gerente, { comensales: 2, cuentaId: nuevoId(), mesaId }),
     ).cuentaId;
     const ids: string[] = [];
     for (const l of lineas) {
@@ -79,13 +80,21 @@ describe.skipIf(base === null)("salón: dividir la cuenta", () => {
     partes: number,
     asignaciones: Parameters<MundoDeSalon["salon"]["dividirCuenta"]>[1]["asignaciones"],
     divisionId = nuevoId(),
-  ) => m.salon.dividirCuenta(e.gerente, { divisionId, cuentaId: cuenta, partes, asignaciones });
+  ) =>
+    m.salon.dividirCuenta(e.gerente, {
+      divisionId,
+      cuentaId: cuenta,
+      partes,
+      asignaciones,
+      sucursalDeTrabajo: e.sucursal,
+    });
   const estado = async (cuenta: string) =>
     (
       await m.filas<{ estado: string }>("select estado from cuenta_consumo where id = $1", [cuenta])
     )[0]?.estado;
   const cobrarHija = (cuenta: string, total: string) =>
     m.salon.cobrarMesa(e.gerente, {
+      sucursalDeTrabajo: e.sucursal,
       claveIdempotencia: nuevaClave(),
       cuentaId: cuenta,
       ejemplarId: nuevoId(),
@@ -324,9 +333,13 @@ describe.skipIf(base === null)("salón: dividir la cuenta", () => {
       ]),
     );
     expect(await dividir(p.cuenta, 2, [])).toEqual({ ok: false, error: "MESA_DIVIDIDA" });
-    expect(await m.salon.tomarPedido(e.gerente, { cuentaId: nuevoId(), mesaId: p.mesaId })).toEqual(
-      { ok: false, error: "MESA_DIVIDIDA" },
-    );
+    expect(
+      await m.salon.tomarPedido(e.gerente, {
+        comensales: 2,
+        cuentaId: nuevoId(),
+        mesaId: p.mesaId,
+      }),
+    ).toEqual({ ok: false, error: "MESA_DIVIDIDA" });
     expect(await m.salon.liberarMesa(e.gerente, { cuentaId: p.cuenta })).toEqual({
       ok: false,
       error: "MESA_DIVIDIDA",
@@ -339,6 +352,7 @@ describe.skipIf(base === null)("salón: dividir la cuenta", () => {
     const otra = await mesaConLineas([{ cantidad: "1" }]);
     expect(
       await m.salon.unirMesas(e.gerente, {
+        sucursalDeTrabajo: e.sucursal,
         unionId: nuevoId(),
         cuentaDestinoId: otra.cuenta,
         cuentaOrigenId: hija,
@@ -363,9 +377,13 @@ describe.skipIf(base === null)("salón: dividir la cuenta", () => {
     expect(v1.estado).toBe("COBRADO");
     // Cobrar una no libera la mesa: la otra sigue abierta y la madre también.
     expect(await estado(p.cuenta)).toBe("ABIERTA");
-    expect(await m.salon.tomarPedido(e.gerente, { cuentaId: nuevoId(), mesaId: p.mesaId })).toEqual(
-      { ok: false, error: "MESA_DIVIDIDA" },
-    );
+    expect(
+      await m.salon.tomarPedido(e.gerente, {
+        comensales: 2,
+        cuentaId: nuevoId(),
+        mesaId: p.mesaId,
+      }),
+    ).toEqual({ ok: false, error: "MESA_DIVIDIDA" });
     const v2 = valorDe(await cobrarHija(h2.cuentaId, "100.00"));
     expect(v2.numero).not.toBe(v1.numero);
     expect(await estado(p.cuenta)).toBe("ANULADA");
@@ -383,8 +401,13 @@ describe.skipIf(base === null)("salón: dividir la cuenta", () => {
       ]),
     ).toBe(2);
     expect(
-      valorDe(await m.salon.tomarPedido(e.gerente, { cuentaId: nuevoId(), mesaId: p.mesaId }))
-        .yaExistia,
+      valorDe(
+        await m.salon.tomarPedido(e.gerente, {
+          comensales: 2,
+          cuentaId: nuevoId(),
+          mesaId: p.mesaId,
+        }),
+      ).yaExistia,
     ).toBe(false);
   });
 

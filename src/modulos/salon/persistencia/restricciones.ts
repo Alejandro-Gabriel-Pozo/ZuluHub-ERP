@@ -6,6 +6,10 @@
 export const ERRORES_DE_SALON_POR_RESTRICCION: Readonly<Record<string, string>> = {
   mesa_numero_uk: "NUMERO_DE_MESA_EN_USO",
   mesa_celda_ocupada_uk: "MESA_SUPERPUESTA_AL_GUARDAR",
+  // 0148: la base cuida el ancla de la cuenta de una mesa (los casos de uso lo validan antes; esto es la red de seguridad de la carrera con desactivar la mesa).
+  cuenta_ancla_mesa_inexistente: "MESA_NO_ENCONTRADA",
+  cuenta_ancla_mesa_inactiva: "MESA_INACTIVA",
+  mesa_con_cuenta_abierta: "MESA_CON_CUENTA",
   // Unir y dividir (T8, T9): la única de la base decide la carrera entre dos que usan la misma cuenta; lo demás los casos de uso lo validan antes.
   division_de_cuenta_dividida_por_fkey: "NO_TRADUCIDA",
   division_de_cuenta_empresa_id_fkey: "NO_TRADUCIDA",
@@ -66,4 +70,19 @@ export const ERRORES_DE_SALON_POR_RESTRICCION: Readonly<Record<string, string>> 
   union_mesa_origen_fkey: "NO_TRADUCIDA",
   union_origen_uk: "MESA_UNIDA",
   union_sucursal_fkey: "NO_TRADUCIDA",
+  // Capacidad del salón (0128): comensales y sillas los valida el dominio antes de escribir; la ocupación se inserta una vez por cuenta (`ON CONFLICT`).
+  mesa_sillas_ck: "NO_TRADUCIDA",
+  ocupacion_actualizacion_ck: "NO_TRADUCIDA",
+  ocupacion_comensales_ck: "NO_TRADUCIDA",
+  ocupacion_cuenta_fkey: "NO_TRADUCIDA",
+  ocupacion_de_mesa_actualizada_por_fkey: "NO_TRADUCIDA",
+  ocupacion_de_mesa_empresa_id_fkey: "NO_TRADUCIDA",
+  ocupacion_de_mesa_registrada_por_fkey: "NO_TRADUCIDA",
+  ocupacion_inmutable: "NO_TRADUCIDA",
+  ocupacion_mesa_fkey: "NO_TRADUCIDA",
+  ocupacion_pkey: "NO_TRADUCIDA",
+  ocupacion_sillas_ck: "NO_TRADUCIDA",
+  ocupacion_sucursal_fkey: "NO_TRADUCIDA",
+  ocupacion_sucursal_invalida: "NO_TRADUCIDA",
+  union_capacidad_ck: "NO_TRADUCIDA",
 };

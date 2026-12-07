@@ -82,7 +82,10 @@ export function leerRenglonesDeCompra(
       pesoReal === undefined ||
       precio === undefined ||
       (precioPor !== "PRESENTACION" && precioPor !== "UNIDAD") ||
-      (unidadDePrecioId !== null && !esUnidad(unidadDePrecioId))
+      (unidadDePrecioId !== null && !esUnidad(unidadDePrecioId)) ||
+      // E1-02: un precio por presentación no lleva unidad de precio (lo mismo que ya exige la corrección). Un pedido que dice las dos cosas es contradictorio: se rechaza, no se interpreta (el costo
+      // por unidad de stock sale de esa interpretación y contaminaría el costo promedio).
+      (precioPor === "PRESENTACION" && unidadDePrecioId !== null)
     ) {
       return err("RENGLONES_INVALIDOS");
     }
@@ -206,7 +209,7 @@ export const claveDeLaAnulacionDeLaEntrada = (recepcionId: string, depositoId: s
  * El motivo de una anulación (obligatorio, queda en el registro): una línea de texto de hasta 500 caracteres, con la lista de permitidos de siempre. El
  * mismo límite lo repite la base (`recepcion_motivo_ck` y sus hermanas) y lo compara una prueba de integración.
  */
-const MAXIMO_DEL_MOTIVO_DE_ANULACION = 500;
+export const MAXIMO_DEL_MOTIVO_DE_ANULACION = 500;
 export function motivoDeAnulacionDesdeTexto(texto: unknown): Resultado<string, "MOTIVO_REQUERIDO"> {
   if (typeof texto !== "string") return err("MOTIVO_REQUERIDO");
   const motivo = textoDeUnaLineaDesdeTexto(texto, {
@@ -219,6 +222,12 @@ export function motivoDeAnulacionDesdeTexto(texto: unknown): Resultado<string, "
 /** La clave de la conciliación atajo de una recepción (una por compra): determinista, para que un reintento repita el mismo pedido. */
 export const claveDeLaConciliacionDeAtajo = (recepcionId: string): string =>
   uuidV5DeLista(ESPACIO_DE_LA_CLAVE_DE_CONCILIACION, [recepcionId]);
+
+/** La clave de la conciliación atajo de la factura que reemplaza a otra en la misma compra (NOTAS-2b): la de la recepción ya la usó la factura anterior, así que suma la clave del cambio (única por gesto: un reintento repite la misma). */
+export const claveDeLaConciliacionDelCambioDeComprobante = (
+  recepcionId: string,
+  claveDelCambio: string,
+): string => uuidV5DeLista(ESPACIO_DE_LA_CLAVE_DE_CONCILIACION, [recepcionId, claveDelCambio]);
 
 /** La clave del espejo de una conciliación (una sola por conciliación: además la impone el único `(empresa, anula_a)`). */
 export const claveDeLaAnulacionDeLaConciliacion = (conciliacionId: string): string =>

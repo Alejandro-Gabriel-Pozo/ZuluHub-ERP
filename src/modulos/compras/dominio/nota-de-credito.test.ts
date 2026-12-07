@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  huellaDeLaNota,
   huellaDeLaNotaDeCredito,
+  leerNota,
   leerNotaDeCredito,
+  leerNotaDeDebito,
   MAXIMO_DE_IMPORTES_DE_UNA_NOTA,
 } from "./nota-de-credito";
 
@@ -122,6 +125,75 @@ describe("leerNotaDeCredito", () => {
   });
 });
 
+describe("período de la nota", () => {
+  it("sin período no trae la clave; con AAAA-MM trae el primer día del mes; uno mal formado es PERIODO_INVALIDO", () => {
+    const sin = leerNotaDeCredito(nota());
+    expect(sin.ok && "periodo" in sin.valor).toBe(false);
+    expect(leerNotaDeCredito(nota({ periodo: "2026-12" }))).toMatchObject({
+      ok: true,
+      valor: { periodo: "2026-12-01" },
+    });
+    expect(leerNotaDeDebito(nota({ tipo: "NOTA_DEBITO_A", periodo: "2026-12" }))).toMatchObject({
+      ok: true,
+      valor: { periodo: "2026-12-01" },
+    });
+    for (const malo of ["2026-13", "2026-12-01", 5]) {
+      expect(leerNotaDeCredito(nota({ periodo: malo }))).toEqual({
+        ok: false,
+        error: "PERIODO_INVALIDO",
+      });
+    }
+  });
+
+  it("el período entra a la huella solo si se informó, y otro período es otro pedido", () => {
+    const leer = (extra: Record<string, unknown> = {}) => {
+      const r = leerNotaDeCredito(nota(extra));
+      if (!r.ok) throw new Error("nota de prueba inválida");
+      return r.valor;
+    };
+    const sin = huellaDeLaNotaDeCredito(PROVEEDOR, FACTURA, leer());
+    const dic = huellaDeLaNotaDeCredito(PROVEEDOR, FACTURA, leer({ periodo: "2026-12" }));
+    const nov = huellaDeLaNotaDeCredito(PROVEEDOR, FACTURA, leer({ periodo: "2026-11" }));
+    expect(new Set([sin, dic, nov]).size).toBe(3);
+    expect(huellaDeLaNotaDeCredito(PROVEEDOR, FACTURA, leer({ periodo: "2026-12" }))).toBe(dic);
+  });
+});
+
+describe("motivo del cambio de condición de IVA de la nota (COM-03b)", () => {
+  const leer = (extra: Record<string, unknown> = {}) => {
+    const r = leerNotaDeCredito(nota(extra));
+    if (!r.ok) throw new Error("nota de prueba inválida");
+    return r.valor;
+  };
+  it("sin motivo no trae la clave; con motivo válido lo trae recortado; uno inválido es MOTIVO_REQUERIDO", () => {
+    expect("motivoDeCondicionDistinta" in leer()).toBe(false);
+    expect(leer({ motivoDeCondicionDistinta: "  Cambio de condición  " })).toMatchObject({
+      motivoDeCondicionDistinta: "Cambio de condición",
+    });
+    expect(leerNotaDeCredito(nota({ motivoDeCondicionDistinta: "   " }))).toEqual({
+      ok: false,
+      error: "MOTIVO_REQUERIDO",
+    });
+    expect(
+      leerNotaDeDebito(nota({ tipo: "NOTA_DEBITO_A", motivoDeCondicionDistinta: "123" })),
+    ).toEqual({ ok: false, error: "MOTIVO_REQUERIDO" });
+  });
+  it("el motivo entra a la huella solo si vino y otro motivo es otro pedido", () => {
+    const sin = huellaDeLaNotaDeCredito(PROVEEDOR, FACTURA, leer());
+    const uno = huellaDeLaNotaDeCredito(
+      PROVEEDOR,
+      FACTURA,
+      leer({ motivoDeCondicionDistinta: "Un motivo" }),
+    );
+    const otro = huellaDeLaNotaDeCredito(
+      PROVEEDOR,
+      FACTURA,
+      leer({ motivoDeCondicionDistinta: "Otro motivo" }),
+    );
+    expect(new Set([sin, uno, otro]).size).toBe(3);
+  });
+});
+
 describe("huellaDeLaNotaDeCredito", () => {
   const leida = (extra: Record<string, unknown> = {}) => {
     const r = leerNotaDeCredito(nota(extra));
@@ -161,5 +233,35 @@ describe("huellaDeLaNotaDeCredito", () => {
       ),
     ];
     expect(new Set([base, ...otras]).size).toBe(otras.length + 1);
+  });
+});
+
+describe("la nota de débito", () => {
+  it("lee los tipos de débito y no los de crédito (cada clase lee solo los suyos)", () => {
+    expect(leerNotaDeDebito(nota({ tipo: "NOTA_DEBITO_A" }))).toMatchObject({
+      ok: true,
+      valor: { tipo: "NOTA_DEBITO_A" },
+    });
+    for (const tipo of ["NOTA_CREDITO_A", "FACTURA_A", "NOTA_DEBITO_Z", null, 7]) {
+      expect(leerNotaDeDebito(nota({ tipo })), String(tipo)).toEqual({
+        ok: false,
+        error: "TIPO_DE_COMPROBANTE_INVALIDO",
+      });
+    }
+    expect(leerNotaDeCredito(nota({ tipo: "NOTA_DEBITO_A" }))).toEqual({
+      ok: false,
+      error: "TIPO_DE_COMPROBANTE_INVALIDO",
+    });
+    expect(leerNota(nota({ tipo: "NOTA_DEBITO_B" }), "NOTA_DE_DEBITO")).toMatchObject({ ok: true });
+  });
+
+  it("la huella distingue la clase y el vínculo: una nota de débito suelta (sin factura) no es la vinculada ni la de crédito", () => {
+    const d = leerNotaDeDebito(nota({ tipo: "NOTA_DEBITO_A" }));
+    if (!d.ok) throw new Error("nota de prueba inválida");
+    const vinculada = huellaDeLaNota("NOTA_DE_DEBITO", PROVEEDOR, FACTURA, d.valor);
+    const suelta = huellaDeLaNota("NOTA_DE_DEBITO", PROVEEDOR, null, d.valor);
+    const comoCredito = huellaDeLaNota("NOTA_DE_CREDITO", PROVEEDOR, FACTURA, d.valor);
+    expect(new Set([vinculada, suelta, comoCredito]).size).toBe(3);
+    expect(huellaDeLaNota("NOTA_DE_DEBITO", PROVEEDOR, null, d.valor)).toBe(suelta);
   });
 });

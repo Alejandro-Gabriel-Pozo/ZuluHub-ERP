@@ -60,6 +60,16 @@ export type IdentidadPublicada = Readonly<{
   colorPropio: string | null;
   colorDeLaEmpresa: string | null;
   logo: PartesDeDireccion | null;
+  /** La imagen de portada del Libro (DEC-CAT-018): las partes; `null` si no cargó una o su cuenta no está declarada y activa (entonces no se muestra ni se trae). */
+  portada: PartesDeDireccion | null;
+}>;
+
+/** Los enlaces de las redes de la carta (DEC-CAT-019), ya validados al guardar: Instagram, ubicación y Facebook como se pegaron; WhatsApp sólo el número (el enlace lo arma quien muestra). `null` = no cargó esa red. */
+export type RedesPublicadas = Readonly<{
+  instagram: string | null;
+  whatsapp: string | null;
+  ubicacion: string | null;
+  facebook: string | null;
 }>;
 
 export type VidrieraPublicada = Readonly<{
@@ -76,6 +86,14 @@ export type VidrieraPublicada = Readonly<{
    */
   mensajeDePortada: string | null;
   identidad: IdentidadPublicada;
+  redes: RedesPublicadas;
+  /**
+   * Las perillas de MODELO de carta (`vidriera_modelo_libro`…) que el plan de la empresa tiene encendidas HOY (mismos derechos de uso que `vidriera_por_qr`, leídos en la misma foto de cada visita).
+   * Con `identidad.modelo` y la foto de las fotos visibles, es lo que necesita `modeloEfectivo`. El dominio que arma la carta no conoce planes: lo deja vacío y lo completa el adaptador.
+   */
+  perillasDeModelo: readonly string[];
+  /** Las cuentas del proveedor de imágenes que la empresa de la carta declaró y tiene activas (0102): con ellas se valida el logo al traerlo. */
+  cuentasDeImagen: readonly string[];
   /**
    * Perilla `letra_base` (D10): `NORMAL` (18 px) o `GRANDE` (≈ 22 px). El comensal parte de este valor y
    * el control «Letra» se suma encima; no hay otra forma de fijar un tamaño.
@@ -84,10 +102,32 @@ export type VidrieraPublicada = Readonly<{
   secciones: readonly SeccionPublicada[];
 }>;
 
+/** Una carta en la lista de la raíz de un host dedicado: lo mismo que ya muestra su cabecera, y la dirección sale de su código. */
+export type CartaDeLaLista = Readonly<{
+  codigo: string;
+  nombre: string;
+  rubro: string | null;
+  lugar: string | null;
+}>;
+
+/** Cuántas cartas como máximo trae la lista de la raíz (un local por carta; más de esto no es una lista que se lea). UN solo lugar. */
+export const TOPE_DE_CARTAS_DE_LA_RAIZ = 20;
+
 export interface VidrieraPublica {
   /**
    * `host` es el alcance de la puerta resuelta (S2, H-DOM-1), nunca un dato del cliente: la marca y el dueño del host. Si el dueño es una EMPRESA (host dedicado),
    * solo se sirve la carta de ESA empresa; si es la marca (host compartido), la de cualquiera de sus empresas.
    */
   porCodigo(host: AlcanceDelHost, codigo: string): Promise<VidrieraPublicada | null>;
+  /**
+   * El código de la carta EN LÍNEA que tiene ese nombre de dirección (DEC-CAT-017) DENTRO DEL ALCANCE DEL HOST (la marca y, si es dedicado, la empresa), o `null`: lo que no tiene la forma de un nombre
+   * no toca la base, y un nombre que no existe, de otra marca, de otra empresa o de una carta fuera de línea responde igual (sin oráculo). Es sólo un candidato: quien llama lo confirma con `porCodigo`.
+   */
+  codigoDeLaDireccion(host: AlcanceDelHost, nombre: string): Promise<string | null>;
+  /**
+   * Las cartas que se sirven en la raíz del host (0096): SOLO si el dueño del host es una EMPRESA (host dedicado), las suyas en línea y que de verdad se sirven (cada una se confirma con
+   * la misma lectura por código); si el dueño es la marca (host compartido), SIEMPRE vacío: el host compartido no sirve para recorrer cartas ajenas. Ordenadas por nombre, hasta
+   * `TOPE_DE_CARTAS_DE_LA_RAIZ`. Un fallo de la base se lanza, nunca se disfraza de lista vacía.
+   */
+  listarDelHost(host: AlcanceDelHost): Promise<readonly CartaDeLaLista[]>;
 }

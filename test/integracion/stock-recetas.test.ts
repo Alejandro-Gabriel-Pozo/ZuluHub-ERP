@@ -126,6 +126,8 @@ describe.skipIf(base === null)("stock: recetas (E6-T6)", () => {
         clave: nuevoId(),
         depositoId: dep,
         motivo,
+        // Varias entradas al mismo depósito: la confirmación del aviso de existencia previa de la carga inicial (P-8) no es lo que se prueba acá.
+        confirmaExistenciaPrevia: true,
         renglones: [{ productoId: producto, cantidad, unidadId: "KILOGRAMO", costoUnitario }],
       }),
     );
@@ -507,6 +509,8 @@ describe.skipIf(base === null)("stock: recetas (E6-T6)", () => {
         porUnidad: "100.000000",
         incompleto: false,
         sinCosto: [],
+        // Sin precio de venta no hay food cost ni margen: todo «sin dato».
+        venta: { precioSinIva: null, foodCost: null, margen: null, margenPorcentaje: null },
       });
       expect(ficha.componentes[0]).toMatchObject({
         bruto: "1.0000",

@@ -1,5 +1,5 @@
 import { createHmac } from "node:crypto";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   adminPlataformaId,
   empresaId,
@@ -14,10 +14,12 @@ import { MARCA_PRINCIPAL_DE_PRUEBA, OTRA_MARCA_DE_PRUEBA } from "../../../test/u
 import type { Contexto } from "../../contexto/contexto";
 import {
   ACTOR_DE_SISTEMA,
+  FORMA_DEL_ROL_DE_CARGA,
   VIGENCIA_DEL_CONTEXTO_EN_S,
   PEDERNAL_CLAVE_CONTEXTO,
   actorFirmado,
   firmarCarga,
+  firmarAhora,
   firmarContexto,
   leerClaveDeContexto,
   rolDeContexto,
@@ -543,5 +545,80 @@ describe("leerClaveDeContexto", () => {
     expect(mensaje).toContain(PEDERNAL_CLAVE_CONTEXTO);
     expect(mensaje).not.toContain(MARCA);
     if (valor !== undefined && valor.trim() !== "") expect(mensaje).not.toContain(valor.trim());
+  });
+});
+
+describe("firmarContexto con el rol de sesión de la carga de la carta", () => {
+  const ROL = "carga_tmp_0123456789abcdef";
+  const AHORA_EN_S = 1_000_000_000;
+  const operativo: Contexto = {
+    tipo: "OPERATIVO",
+    empresaId: empresaId(EMPRESA),
+    personaId: personaId(PERSONA),
+    marcaDeEntrada: MARCA_PRINCIPAL_DE_PRUEBA,
+    ahora: AHORA,
+  };
+  const carga = (token: string): Record<string, unknown> => {
+    const hex = token.split(".")[2] ?? "";
+    return JSON.parse(Buffer.from(hex, "hex").toString("utf8")) as Record<string, unknown>;
+  };
+
+  it("firma u con el login efímero y deja igual el resto de la carga", () => {
+    const con = carga(firmarContexto(CLAVE, operativo, AHORA_EN_S, ROL));
+    const sin = carga(firmarContexto(CLAVE, operativo, AHORA_EN_S));
+    expect(con["u"]).toBe(ROL);
+    expect(sin["u"]).toBe("pedernal_app");
+    expect({ ...con, u: "pedernal_app" }).toEqual(sin);
+  });
+
+  it("sin rol de sesión firma como siempre (el rol de la puerta)", () => {
+    expect(carga(firmarContexto(CLAVE, operativo, AHORA_EN_S, undefined))["u"]).toBe(
+      rolDeContexto("OPERATIVO"),
+    );
+  });
+
+  it.each([
+    "pedernal_app",
+    "pedernal_plataforma",
+    "carga_tmp_0123456789ABCDEF",
+    "carga_tmp_0123456789abcde",
+    "carga_tmp_0123456789abcdef0",
+    "carga_tmp_0123456789abcdeg",
+    "xcarga_tmp_0123456789abcdef",
+    "carga_tmp_0123456789abcdef\n",
+    "",
+  ])("rechaza el rol de sesión %j (solo vale la forma de la carga)", (rol) => {
+    expect(() => firmarContexto(CLAVE, operativo, AHORA_EN_S, rol)).toThrow(RangeError);
+  });
+
+  it("solo la puerta operativa admite un rol de sesión distinto", () => {
+    const trabajos: Contexto = { tipo: "TRABAJOS", ahora: AHORA };
+    const grupo: Contexto = {
+      tipo: "GRUPO",
+      tenantId: tenantId(TENANT),
+      personaId: personaId(PERSONA),
+      ahora: AHORA,
+    };
+    const sesion: Contexto = { tipo: "SESION", usuarioAuth: usuarioAuthId(USUARIO), ahora: AHORA };
+    for (const otro of [trabajos, grupo, sesion]) {
+      expect(() => firmarContexto(CLAVE, otro, AHORA_EN_S, ROL)).toThrow(RangeError);
+    }
+  });
+
+  it("firmarAhora sin rol de sesión firma lo mismo que firmarContexto con el reloj real (el camino de siempre no cambia)", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-02T12:00:00Z"));
+    try {
+      const ahora = Math.floor(Date.now() / 1000);
+      expect(firmarAhora(CLAVE, operativo)).toBe(firmarContexto(CLAVE, operativo, ahora));
+      expect(firmarAhora(CLAVE, operativo, ROL)).toBe(firmarContexto(CLAVE, operativo, ahora, ROL));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("la forma permitida es exactamente el prefijo y 16 dígitos hexadecimales", () => {
+    expect(FORMA_DEL_ROL_DE_CARGA.test(ROL)).toBe(true);
+    expect(FORMA_DEL_ROL_DE_CARGA.test(`${ROL}x`)).toBe(false);
   });
 });

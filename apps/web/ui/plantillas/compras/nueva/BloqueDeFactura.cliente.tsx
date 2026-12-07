@@ -8,6 +8,12 @@ import { CampoNumero } from "../../../componentes/CampoNumero";
 import { Selector } from "../../../componentes/Selector";
 import { formatearImporte } from "../../../patrones/formato-fiscal";
 import { Texto } from "../../../primitivas/Texto";
+import { CamposDePercepciones } from "../CamposDePercepciones.cliente";
+import {
+  conElPeriodoElegido,
+  conLaFechaDelComprobante,
+  hayAvisoDePeriodoTardio,
+} from "../modelo-de-periodo";
 import {
   ALICUOTAS_PARA_ELEGIR,
   TIPOS_DE_FACTURA,
@@ -33,6 +39,8 @@ export type PropsDeBloqueDeFactura = Readonly<{
   /** El proveedor elegido todavía no tiene CUIT: la primera factura lo pide acá y queda guardado en su ficha. */
   pideCuit: boolean;
   textos: TextosDeNuevaCompra;
+  /** El día de hoy en Argentina (`AAAA-MM-DD`, lo calcula el servidor): con él se precarga el período cuando la fecha de la factura es de un mes anterior. */
+  hoy: string;
   deshabilitado: boolean;
 }>;
 
@@ -49,6 +57,7 @@ export function BloqueDeFactura({
   cuentas,
   pideCuit,
   textos,
+  hoy,
   deshabilitado,
 }: PropsDeBloqueDeFactura) {
   const cambiar = (cambios: Partial<FacturaEscrita>) => {
@@ -99,7 +108,7 @@ export function BloqueDeFactura({
         tipo="date"
         valor={factura.fecha}
         alCambiar={(fecha) => {
-          cambiar({ fecha });
+          alCambiar(conLaFechaDelComprobante(factura, fecha, hoy));
         }}
       />
       <Campo
@@ -111,6 +120,18 @@ export function BloqueDeFactura({
           cambiar({ vencimientoDePago });
         }}
       />
+      <Campo
+        dato="periodo-del-comprobante"
+        etiqueta={textos.periodo}
+        tipo="date"
+        valor={factura.periodo}
+        alCambiar={(periodo) => {
+          alCambiar(conElPeriodoElegido(factura, periodo));
+        }}
+      />
+      {hayAvisoDePeriodoTardio(factura.fecha, hoy) ? (
+        <Texto>{textos.avisoPeriodoTardio}</Texto>
+      ) : null}
       {pideCuit ? (
         <CampoDeDocumento
           dato="cuit-de-proveedor-nuevo"
@@ -171,13 +192,12 @@ export function BloqueDeFactura({
           )}
         </section>
       ))}
-      <CampoImporte
-        dato="percepciones"
-        etiqueta={textos.percepciones}
+      <CamposDePercepciones
         valor={factura.percepciones}
         alCambiar={(percepciones) => {
           cambiar({ percepciones });
         }}
+        textos={textos}
       />
       {cuentas === null ? null : (
         <p className={estilos["total"]}>

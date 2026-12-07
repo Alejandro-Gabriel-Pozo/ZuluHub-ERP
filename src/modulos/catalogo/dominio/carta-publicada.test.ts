@@ -78,8 +78,11 @@ function ensayo(cambios: Partial<CartaLeida> = {}): CartaLeida {
       cara: null,
       colorPropio: null,
       logo: null,
+      portada: null,
+      redes: { instagram: null, whatsapp: null, ubicacion: null, facebook: null },
     },
     colorDeLaEmpresa: null,
+    cuentasDeImagen: [],
     sucursalActiva: true,
     empresaId: empresaId("00000000-0000-4000-8000-0000000000e1"),
     tenantId: tenantId("00000000-0000-4000-8000-0000000000f1"),
@@ -177,6 +180,7 @@ describe("L-1: lo que sale y en qué orden", () => {
           logo,
         },
         colorDeLaEmpresa: "#445566",
+        cuentasDeImagen: ["mi-cafe"],
       }),
       deLaMarca(MARCA),
     );
@@ -186,6 +190,7 @@ describe("L-1: lo que sale y en qué orden", () => {
       colorPropio: "#112233",
       colorDeLaEmpresa: "#445566",
       logo,
+      portada: null,
     });
     expect(armarVidrieraPublicada(ensayo(), deLaMarca(MARCA))?.identidad).toEqual({
       modelo: "LISTA",
@@ -193,7 +198,65 @@ describe("L-1: lo que sale y en qué orden", () => {
       colorPropio: null,
       colorDeLaEmpresa: null,
       logo: null,
+      portada: null,
     });
+  });
+
+  it("la portada y las redes (DEC-CAT-018 y 019) salen tal cual; una portada de una cuenta que la empresa NO declaró (o retiró) no se muestra, como el logo", () => {
+    const portada = {
+      proveedor: "CLOUDINARY",
+      cuenta: "mi-cafe",
+      idPublico: "carta/portada",
+      version: "1712345679",
+      extension: "jpg",
+    } as const;
+    const redes = {
+      instagram: "https://www.instagram.com/mi.cafe",
+      whatsapp: "542991234567",
+      ubicacion: null,
+      facebook: null,
+    };
+    const con = (cuentas: readonly string[]) =>
+      armarVidrieraPublicada(
+        ensayo({ carta: { ...ensayo().carta, portada, redes }, cuentasDeImagen: cuentas }),
+        deLaMarca(MARCA),
+      );
+    expect(con(["mi-cafe"])?.identidad.portada).toEqual(portada);
+    expect(con(["mi-cafe"])?.redes).toEqual(redes);
+    // Cuenta no declarada o retirada: sin portada (ni se muestra ni se trae); las redes no dependen de la cuenta.
+    expect(con([])?.identidad.portada).toBeNull();
+    expect(con(["otra-cuenta"])?.identidad.portada).toBeNull();
+    expect(con([])?.redes).toEqual(redes);
+    // Sin nada cargado: sin portada y sin redes.
+    expect(armarVidrieraPublicada(ensayo(), deLaMarca(MARCA))?.redes).toEqual({
+      instagram: null,
+      whatsapp: null,
+      ubicacion: null,
+      facebook: null,
+    });
+  });
+
+  it("un logo de una cuenta que la empresa NO declaró (o retiró) no se muestra: la carta sale sin logo y lleva las cuentas declaradas para validar al traer", () => {
+    const logo = {
+      proveedor: "CLOUDINARY",
+      cuenta: "ajena",
+      idPublico: "carta/logo",
+      version: "1712345678",
+      extension: "png",
+    } as const;
+    for (const cuentasDeImagen of [[], ["mi-cafe"], ["otra", "ajena-2"]]) {
+      const v = armarVidrieraPublicada(
+        ensayo({ carta: { ...ensayo().carta, logo }, cuentasDeImagen }),
+        deLaMarca(MARCA),
+      );
+      expect(v?.identidad.logo, cuentasDeImagen.join(",")).toBeNull();
+      expect(v?.cuentasDeImagen).toEqual(cuentasDeImagen);
+    }
+    const declarada = armarVidrieraPublicada(
+      ensayo({ carta: { ...ensayo().carta, logo }, cuentasDeImagen: ["ajena"] }),
+      deLaMarca(MARCA),
+    );
+    expect(declarada?.identidad.logo).toEqual(logo);
   });
 
   it("el orden de la entrada se respeta: dos productos de una sección salen como llegaron (la base los ordena por nombre y id)", () => {
@@ -507,5 +570,114 @@ describe("armarVidrieraPublicada: dueño del host (H-DOM-1)", () => {
   it("sin dueño (llamador sin tipos) FALLA, no sirve: una ruta que lo omita se nota en el primer uso", () => {
     const sinDuenio = { marcaId: MARCA } as unknown as Parameters<typeof armarVidrieraPublicada>[1];
     expect(() => armarVidrieraPublicada(carta, sinDuenio)).toThrow();
+  });
+});
+
+describe("la descripción de la opción (ficha, 0126)", () => {
+  const conDescripciones: GrupoLeido = {
+    titulo: "Salsa",
+    clase: "INCLUIDA",
+    esObligatorio: true,
+    opciones: [
+      { nombre: "Rosa", recargoDeLaVersion: "0", precio: null, descripcion: "Tomate y crema" },
+      { nombre: "Crema", recargoDeLaVersion: "0", precio: null, descripcion: null },
+      { nombre: "Boloñesa", recargoDeLaVersion: "0", precio: null },
+    ],
+  };
+  const extra: GrupoLeido = {
+    titulo: "Extras",
+    clase: "ADICIONAL",
+    esObligatorio: false,
+    opciones: [
+      {
+        nombre: "Parmesano",
+        recargoDeLaVersion: "300",
+        precio: null,
+        descripcion: "Rallado en el momento",
+      },
+    ],
+  };
+  const de = (nombre: string) =>
+    armarVidrieraPublicada(
+      ensayo({
+        productos: [
+          producto("p-tallarines", "Tallarines", "platos", {
+            precioBase: empresa("8000"),
+            grupos: [conDescripciones, extra],
+          }),
+        ],
+      }),
+      deLaMarca(MARCA),
+    )
+      ?.secciones.flatMap((s) => s.productos)
+      .find((p) => p.nombre === nombre);
+
+  it("la descripción de una opción con ficha viaja con la opción, en las obligatorias y en las adicionales", () => {
+    const tallarines = de("Tallarines");
+    expect(tallarines?.obligatorios[0]?.opciones[0]).toEqual({
+      nombre: "Rosa",
+      recargo: "0",
+      descripcion: "Tomate y crema",
+    });
+    expect(tallarines?.adicionales[0]?.opciones[0]).toEqual({
+      nombre: "Parmesano",
+      recargo: "300",
+      descripcion: "Rallado en el momento",
+    });
+  });
+
+  it("sin ficha (nula o ausente) la opción sale exactamente como antes: sin la clave `descripcion`", () => {
+    const opciones = de("Tallarines")?.obligatorios[0]?.opciones ?? [];
+    expect(opciones[1]).toEqual({ nombre: "Crema", recargo: "0" });
+    expect(opciones[2]).toEqual({ nombre: "Boloñesa", recargo: "0" });
+    expect(Object.keys(opciones[1] ?? {})).not.toContain("descripcion");
+  });
+});
+
+describe("la marca «aparece en la guía» del grupo (0127)", () => {
+  const grupo = (titulo: string, extra: Partial<GrupoLeido> = {}): GrupoLeido => ({
+    titulo,
+    clase: "INCLUIDA",
+    esObligatorio: true,
+    opciones: [{ nombre: "Rosa", recargoDeLaVersion: "0", precio: null }],
+    ...extra,
+  });
+  const de = (grupos: GrupoLeido[]) =>
+    armarVidrieraPublicada(
+      ensayo({
+        productos: [
+          producto("p-tallarines", "Tallarines", "platos", {
+            precioBase: empresa("8000"),
+            grupos,
+          }),
+        ],
+      }),
+      deLaMarca(MARCA),
+    )
+      ?.secciones.flatMap((s) => s.productos)
+      .find((p) => p.nombre === "Tallarines");
+
+  it("un grupo marcado viaja con `enGuia: true`, en las obligatorias y en las adicionales", () => {
+    const p = de([
+      grupo("Salsa", { apareceEnLaGuia: true }),
+      grupo("Extras", { clase: "ADICIONAL", esObligatorio: false, apareceEnLaGuia: true }),
+    ]);
+    expect(p?.obligatorios[0]?.enGuia).toBe(true);
+    expect(p?.adicionales[0]?.enGuia).toBe(true);
+  });
+
+  it("un grupo sin marca (ausente o false) sale como antes: sin la clave `enGuia`", () => {
+    const p = de([grupo("Salsa"), grupo("Guarnición", { apareceEnLaGuia: false })]);
+    expect(Object.keys(p?.obligatorios[0] ?? {})).not.toContain("enGuia");
+    expect(Object.keys(p?.obligatorios[1] ?? {})).not.toContain("enGuia");
+  });
+
+  it("la marca no cambia nada del precio ni de las opciones del grupo", () => {
+    const marcado = de([grupo("Salsa", { apareceEnLaGuia: true })]);
+    const sinMarcar = de([grupo("Salsa")]);
+    expect({ ...marcado?.obligatorios[0], enGuia: undefined }).toEqual({
+      ...sinMarcar?.obligatorios[0],
+      enGuia: undefined,
+    });
   });
 });

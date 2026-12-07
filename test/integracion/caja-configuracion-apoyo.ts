@@ -11,6 +11,10 @@ import {
 } from "../../src/adaptadores/postgres/autorizacion";
 import { crearLecturaDeDerechosDeUso } from "../../src/adaptadores/postgres/derechos-de-uso";
 import {
+  crearNivelesDeControlDePostgres,
+  type NivelesDeControlDb,
+} from "../../src/adaptadores/postgres/niveles-de-control";
+import {
   crearTransacciones,
   type SinTablas,
   type TransaccionesDePostgres,
@@ -23,6 +27,9 @@ import {
   type CierreDb,
   type TxDeCierre,
 } from "../../src/modulos/cierre/publico";
+import { rubrosParaCaja } from "../../src/composicion/tx-de-caja";
+import { crearRepositoriosDeCompras } from "../../src/modulos/compras/publico";
+import { crearRepositorioDeTickets, type VentasDb } from "../../src/modulos/ventas/publico";
 import type { ContextoOperativo } from "../../src/contexto/contexto";
 import {
   crearRepositorioDeArqueos,
@@ -33,9 +40,11 @@ import {
   crearRepositorioDeCuentasDeCobro,
   crearRepositorioDeDeclaraciones,
   crearRepositorioDeFotos,
+  crearRepositorioDeDevolucionesDeLaJornada,
   crearRepositorioDeLaJornada,
   crearRepositorioDeMediosDePago,
   crearRepositorioDeMovimientos,
+  crearRepositorioDeMovimientosDeDinero,
   crearRepositorioDeSesiones,
   crearConsultasDeCaja,
   crearCasosDeUsoDeCaja,
@@ -55,6 +64,10 @@ import {
   type GanchosDeSucursal,
   type TxDeEmpresas,
 } from "../../src/modulos/empresas/publico";
+import {
+  crearRepositorioDeMembresias,
+  type IdentidadDb,
+} from "../../src/modulos/identidad/publico";
 import { crearLecturaDePlanes, type PlanesDb } from "../../src/modulos/planes/publico";
 import { crearRepositorioDeTenants, type TenantsDb } from "../../src/modulos/tenants/publico";
 import {
@@ -86,7 +99,12 @@ import { ahoraDeLaCorrida } from "./reloj-de-la-corrida";
 
 /** Las reglas reales con `caja` ya construida: así los casos de uso y las consultas pasan el guard. */
 export const REGLAS_DE_CAJA: ReglasDeEmpresa = {
-  catalogo: { ...CATALOGO_DE_MODULOS, caja: { ...CATALOGO_DE_MODULOS.caja, estado: "disponible" } },
+  catalogo: {
+    ...CATALOGO_DE_MODULOS,
+    caja: { ...CATALOGO_DE_MODULOS.caja, estado: "disponible" },
+    // Los rubros de gasto (GS-CAJA) son de Compras: imputar una salida exige `rubros_de_gasto.ver`.
+    compras: { ...CATALOGO_DE_MODULOS.compras, estado: "disponible" },
+  },
   permisos: PERMISOS_DE_EMPRESA,
 };
 
@@ -120,11 +138,35 @@ export function crearEntornoDeCaja(
       cuentasDeCobro: crearRepositorioDeCuentasDeCobro(db.withTables<CajaDb>()),
       sesiones: crearRepositorioDeSesiones(db.withTables<CajaDb>()),
       movimientos: crearRepositorioDeMovimientos(db.withTables<CajaDb>()),
+      movimientosDeDinero: crearRepositorioDeMovimientosDeDinero(db.withTables<CajaDb>()),
+      rubros: rubrosParaCaja(crearRepositoriosDeCompras(db).rubrosDeGasto),
+      niveles: crearNivelesDeControlDePostgres(db.withTables<NivelesDeControlDb>()),
+      empleados: {
+        esMiembroActivo: async (empresa, persona) =>
+          (
+            await crearRepositorioDeMembresias(db.withTables<IdentidadDb>()).obtener(
+              empresa,
+              persona,
+            )
+          )?.activo === true,
+      },
+      // Lo único que caja mira del ticket (VFCP-9): como la composición, con el repositorio de ventas.
+      bloquearTicketDeLaCobranza: (empresa, cobranza) =>
+        crearRepositorioDeTickets(db.withTables<VentasDb>()).bloquearTicketDeLaCobranza(
+          empresa,
+          cobranza,
+        ),
+      ticketAnuladoDeLaCobranza: (empresa, cobranza) =>
+        crearRepositorioDeTickets(db.withTables<VentasDb>()).ticketAnuladoDeLaCobranza(
+          empresa,
+          cobranza,
+        ),
       cobros: crearRepositorioDeCobros(db.withTables<CajaDb>()),
       arqueos: crearRepositorioDeArqueos(db.withTables<CajaDb>()),
       correcciones: crearRepositorioDeCorrecciones(db.withTables<CajaDb>()),
       declaraciones: crearRepositorioDeDeclaraciones(db.withTables<CajaDb>()),
       laJornada: crearRepositorioDeLaJornada(db.withTables<CajaDb>()),
+      devolucionesDeLaJornada: crearRepositorioDeDevolucionesDeLaJornada(db.withTables<CajaDb>()),
       cobrosDeLaJornada: crearRepositorioDeCobrosDeLaJornada(db.withTables<CajaDb>()),
       fotos: crearRepositorioDeFotos(db.withTables<CajaDb>()),
       jornadas: crearRepositorioDeJornadas(db.withTables<CierreDb>()),

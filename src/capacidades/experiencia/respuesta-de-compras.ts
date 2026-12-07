@@ -16,7 +16,43 @@ export const CLAVES_DE_ERRORES_DE_COMPRAS = {
   COMPRAS_CANTIDAD_INVALIDA: "compras.error.cantidad_invalida",
   COMPRAS_PRECIO_INVALIDO: "compras.error.precio_invalido",
   COMPRAS_PROVEEDOR_NO_ENCONTRADO: "compras.error.proveedor_no_encontrado",
+  COMPRAS_NOTA_CON_PAGO: "compras.error.nota_con_pago",
+  // Rubros de gasto (GS-1, DEC-COM-026): el nombre ya está en uso.
+  COMPRAS_RUBRO_YA_EXISTE: "compras.rubro.ya_existe",
+  // Gastos (GS-2, DEC-COM-029): la imputación por sucursal no suma 100.
+  COMPRAS_GASTO_IMPUTACION_INVALIDA: "compras.gasto.suma_de_porcentajes",
+  // Gastos (GS-3, DEC-COM-036): alguien ajustó la imputación mientras se la miraba.
+  COMPRAS_GASTO_IMPUTACION_CAMBIO: "compras.gasto.imputacion_cambio",
+  // Motivos que la persona puede corregir (DEC-PAN-122): cada uno con su texto.
+  COMPRAS_FACTURA_NO_CORRESPONDE_AL_NIVEL: "compras.error.factura_no_corresponde_al_nivel",
+  COMPRAS_CUIT_REQUERIDO: "compras.error.cuit_requerido",
+  COMPRAS_CUIT_INVALIDO: "compras.error.cuit_invalido",
+  COMPRAS_ALICUOTA_REQUERIDA: "compras.error.alicuota_requerida",
+  COMPRAS_FACTURA_REQUERIDA: "compras.error.factura_requerida",
+  COMPRAS_LINEAS_REQUERIDAS: "compras.error.lineas_requeridas",
+  COMPRAS_LINEA_SIN_PRECIO: "compras.error.linea_sin_precio",
+  COMPRAS_FECHA_INVALIDA: "compras.error.fecha_invalida",
+  COMPRAS_MEDIOS_NO_SUMAN: "compras.error.medios_no_suman",
+  COMPRAS_NADA_PARA_PAGAR: "compras.error.nada_para_pagar",
+  COMPRAS_DEPOSITO_A_ELEGIR: "compras.error.deposito_a_elegir",
+  COMPRAS_NIVEL_SIN_ORDEN_Y_RECEPCION: "compras.error.nivel_sin_orden_y_recepcion",
+  COMPRAS_CAJA_CERRADA: "compras.error.caja_cerrada",
+  COMPRAS_CAJA_EN_CIERRE: "compras.error.caja_en_cierre",
+  COMPRAS_CAJA_NO_DISPONIBLE: "compras.error.caja_no_disponible",
+  // Crédito fiscal por fecha (COM-03b, DEC-COM-136): la condición de IVA a la fecha del comprobante es distinta de la del período elegido y falta el motivo.
+  COMPRAS_MOTIVO_DE_CONDICION_REQUERIDO: "compras.error.motivo_de_condicion_requerido",
+  // Tope de la diferencia con el total del papel (COM-02, DEC-COM-121): la diferencia pasa del tope y falta el motivo.
+  COMPRAS_MOTIVO_DE_DIFERENCIA_REQUERIDO: "compras.error.motivo_de_diferencia_requerido",
+  // Datos fiscales (COM-03b, decisión del dueño del 06/12/2026): la fecha del comprobante es anterior a la vigencia más antigua de los datos fiscales (lleva la fecha), o la empresa no cargó ninguno.
+  COMPRAS_FECHA_ANTERIOR_A_LOS_DATOS_FISCALES: "compras.error.fecha_anterior_a_los_datos_fiscales",
+  COMPRAS_DATOS_FISCALES_SIN_CARGAR: "compras.error.datos_fiscales_sin_cargar",
   COMPRAS_ACCION_NO_PERMITIDA: "compras.error.sin_permiso",
 } as const satisfies Record<string, ClaveDeTexto>;
 
 export type CodigoDeCompras = keyof typeof CLAVES_DE_ERRORES_DE_COMPRAS;
+
+/** Los parámetros que un código de compras lleva hacia la pantalla (los marcadores de su texto): la fecha desde la que rigen los datos fiscales, armada por el servidor (`dd/mm/aaaa`). */
+export const PARAMETROS_DE_COMPRAS: Readonly<Partial<Record<CodigoDeCompras, readonly string[]>>> =
+  {
+    COMPRAS_FECHA_ANTERIOR_A_LOS_DATOS_FISCALES: ["fecha"],
+  };

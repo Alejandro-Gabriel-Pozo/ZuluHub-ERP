@@ -15,6 +15,8 @@
  *    (el grafo lo ve) o lo lee como texto (`LECTURAS_DE_APPS`);
  *  - `.github/workflows/ci.yml`: ver `cambioDeCiAfecta`; solo un cambio en jobs que no son de mutación deja de correr todo, y aun así alcanza al guardián.
  *
+ * Perfiles del CI: ver `perfil-del-ci.cjs` (el perfil liviano se retiró el 27/11/2026 con la rama de integración).
+ *
  * El mismo grafo (más una lista de rutas del dueño) decide si la integración (`Estabilidad`, 12 copias) tiene que repetirse: ver `planificarEstabilidad`.
  * Orden de los grupos: duración descendente (`ordenarPorDuracion`); los del guardián solo entran si el PR lo toca (`guardian-en-pr.cjs`). Chequeo: `test/arquitectura/planificar-mutacion.test.ts`.
  */
@@ -24,17 +26,7 @@ const path = require("node:path");
 const { cargarLosGrupos } = require("./grupos-de-mutacion.cjs");
 const { gruposDelPlan } = require("./guardian-en-pr.cjs");
 const { decidirPorFiltro } = require("./grupos-por-filtro.cjs");
-
-/**
- * Cambios que ninguna prueba lee de un modo que cambie un resultado: ni la mutación ni la integración los notan. Los dos workflows de acá no los lee ninguna prueba salvo el escaneo de nombres, que no ejerce código mutado.
- */
-const DOCUMENTACION_Y_AJENOS = [
-  /\.md$/,
-  /^\.github\/dependabot\.yml$/,
-  /^\.github\/workflows\/(codeql|gate-rapido)\.yml$/,
-  /^\.gitleaks\.toml$/,
-  /^skills-lock\.json$/,
-];
+const { decidirElPlan, DOCUMENTACION_Y_AJENOS, ARCHIVO_DE_CI } = require("./perfil-del-ci.cjs");
 
 /** Cambios que ninguna prueba unitaria lee: no alteran ningún resultado de mutación. */
 const IGNORABLES = [
@@ -48,8 +40,6 @@ const IGNORABLES_DE_INTEGRACION = [
   ...require("./ajenos-a-la-integracion.cjs"),
 ];
 
-const ARCHIVO_DE_CI = ".github/workflows/ci.yml";
-
 /** Configuración de una aplicación: cambia cómo se instalan o transforman sus archivos (workspace de npm, `tsconfig` de esbuild). Se trata como lo desconocido: corre todo. */
 const CONFIGURACION_DE_APPS = /^apps\/[^/]+\/(package\.json|tsconfig[^/]*\.json)$/;
 
@@ -57,6 +47,15 @@ const CONFIGURACION_DE_APPS = /^apps\/[^/]+\/(package\.json|tsconfig[^/]*\.json)
  * Pruebas que LEEN archivos de `apps/` como texto (el grafo no ve ese vínculo, no es un `import`), con los patrones que leen: están en `lecturas-de-apps.json` (datos, para que declarar una prueba nueva no haga crecer este archivo). Un cambio en uno de esos archivos alcanza a la prueba y, por su cierre de importaciones, a lo que ella ejercita. Hoy solo `contraste-de-superficies` ejerce código que se muta (el contraste); el resto se declara igual por si mañana importa algo mutado. Una prueba nueva que lea `apps/` se declara en ese archivo (`planificar-mutacion.test.ts` lo exige).
  */
 const LECTURAS_DE_APPS = require("./lecturas-de-apps.json");
+
+/**
+ * Pruebas que LEEN archivos de datos del repositorio (`arquitectura/**.json`, los catálogos congelados, los workflows que no son `ci.yml`) como texto: el grafo de importaciones tampoco ve ese vínculo.
+ * Sale de la MEDICIÓN (`trazar-lecturas.cjs` y `verificar-lecturas-de-datos.cjs`, que en cada pull request falla si una prueba abre un dato no declarado); no se escribe de memoria. Un archivo de datos
+ * que NO figura acá sigue siendo «no explicado» y corre todo (fail-closed).
+ */
+const LECTURAS_DE_DATOS = require("./lecturas-de-datos.json");
+const { esDatoDeclarado } = require("./datos-declarados.cjs");
+const { cambioDeCiAfecta, JOBS_AJENOS_A_LA_MUTACION, partirCi } = require("./cambio-de-ci.cjs");
 
 /** Lo que vitest ejecuta antes de TODAS las pruebas (`globalSetup`, `setupFiles`): entra en el alcance de cada una. Solo el archivo mismo: lo que importa un `globalSetup` falla en la carga para todo el filtro (medido a mano) y es del grupo dueño. */
 const RAICES_GLOBALES = ["test/integracion/global.ts", "test/integracion/topes.ts"];
@@ -141,99 +140,8 @@ function leerArchivosDelGuardian(raiz) {
     ...OTROS_ARCHIVOS_DEL_GUARDIAN,
   ]
     .filter(presentes)
+    .filter((archivo) => !esDatoDeclarado(archivo, LECTURAS_DE_DATOS))
     .sort();
-}
-
-/**
- * Un `ci.yml` partido en su cabecera (todo lo que no es un job: `on`, `permissions`, `concurrency`…) y el texto
- * de cada job. Es un análisis de TEXTO que entiende el estilo que Prettier impone al archivo (jobs a 2 espacios).
- * Devuelve `null` si no lo entiende (job duplicado, indentación rara, anclas o alias de YAML): quien llama lo
- * trata como «no se puede decir que no afecta», es decir, corre todo.
- *
- * @param {string} texto
- * @returns {{ cabecera: string, jobs: Map<string, string> } | null}
- */
-function partirCi(texto) {
-  const lineas = texto.replaceAll("\r", "").split("\n");
-  const inicio = lineas.findIndex((linea) => /^jobs:\s*$/.test(linea));
-  if (inicio < 0) return null;
-  const conAnclas = lineas.some(
-    (linea) =>
-      /^\s*<<:/.test(linea) ||
-      /:\s+[&*][A-Za-z0-9_-]+\s*(#.*)?$/.test(linea) ||
-      /^\s*-\s+[&*][A-Za-z0-9_-]+\s*(#.*)?$/.test(linea),
-  );
-  if (conAnclas) return null;
-
-  const cabecera = lineas.slice(0, inicio + 1);
-  const bloques = new Map();
-  let actual;
-  for (const linea of lineas.slice(inicio + 1)) {
-    if (/^\S/.test(linea)) {
-      // Otra sección de primer nivel después de `jobs:`: cuenta como cabecera.
-      cabecera.push(linea);
-      actual = undefined;
-      continue;
-    }
-    const abre = /^ {2}([A-Za-z0-9_-]+):\s*$/.exec(linea);
-    if (abre?.[1] !== undefined) {
-      if (bloques.has(abre[1])) return null;
-      actual = [];
-      bloques.set(abre[1], actual);
-    } else if (linea.trim() === "" || linea.trimStart().startsWith("#")) {
-      (actual ?? cabecera).push(linea);
-    } else if (/^ {1,3}\S/.test(linea) || actual === undefined) {
-      return null;
-    } else {
-      actual.push(linea);
-    }
-  }
-  const sinFinal = (partes) => partes.join("\n").replace(/\s+$/, "");
-  return {
-    cabecera: sinFinal(cabecera),
-    jobs: new Map([...bloques].map(([id, cuerpo]) => [id, sinFinal(cuerpo)])),
-  };
-}
-
-/**
- * Jobs de `ci.yml` cuyo cambio NO puede alterar el resultado de la mutación de `src/` ni de
- * `arquitectura/contratos/`: cada uno corre una verificación distinta y nada de lo que hace llega a un grupo.
- * Quedan afuera a propósito `mutacion-plan` y `mutacion` (deciden y ejecutan la mutación) y cualquier job que
- * no figure acá (uno nuevo o renombrado se considera desconocido).
- */
-const JOBS_AJENOS_A_LA_MUTACION = [
-  "estatico",
-  "guardian",
-  "pruebas",
-  "seguridad",
-  "flujos",
-  "dependencias",
-  "estabilidad",
-  "web",
-  "componentes",
-  "gate",
-];
-
-/**
- * ¿El cambio de `ci.yml` puede afectar lo que decide `ajenos`? Sí (`true`) si no se pueden leer las dos versiones,
- * si cambió la cabecera (eventos, permisos, concurrencia, variables globales) o si cambió, se agregó o se quitó
- * un job que no está en `ajenos`. Lo único que da `false` es un cambio confinado a jobs de `ajenos` (o ninguno).
- *
- * @param {{ antes: string | null, despues: string | null } | undefined} ci
- * @param {readonly string[]} ajenos
- */
-function cambioDeCiAfecta(ci, ajenos) {
-  if (ci === undefined || typeof ci.antes !== "string" || typeof ci.despues !== "string")
-    return true;
-  const antes = partirCi(ci.antes);
-  const despues = partirCi(ci.despues);
-  if (antes === null || despues === null) return true;
-  if (antes.cabecera !== despues.cabecera) return true;
-  const ids = new Set([...antes.jobs.keys(), ...despues.jobs.keys()]);
-  for (const id of ids) {
-    if (antes.jobs.get(id) !== despues.jobs.get(id) && !ajenos.includes(id)) return true;
-  }
-  return false;
 }
 
 /** ¿Alguna de las lecturas de `prueba` (patrones de `lecturas`) coincide con algún archivo de `enApps` (un `Set`)? */
@@ -276,7 +184,14 @@ function todosLosGrupos(grupos, motivo) {
  * vitest carga antes de todo) algún archivo cambiado del grafo, y los que leen como texto algún archivo de `apps/`
  * cambiado.
  */
-function pruebasAfectadas({ enElGrafo, enApps, dependencias, lecturas }) {
+function pruebasAfectadas({
+  enElGrafo,
+  enApps,
+  enDatos = new Set(),
+  dependencias,
+  lecturas,
+  lecturasDeDatos = {},
+}) {
   const afectadas = new Map();
   for (const archivo of Object.keys(dependencias)) {
     if (!esPruebaDeNode(archivo)) continue;
@@ -284,7 +199,8 @@ function pruebasAfectadas({ enElGrafo, enApps, dependencias, lecturas }) {
     for (const raiz of RAICES_GLOBALES) alcance.add(raiz);
     if (
       [...alcance].some((importado) => enElGrafo.has(importado)) ||
-      leeAlgunoDe(archivo, enApps, lecturas)
+      leeAlgunoDe(archivo, enApps, lecturas) ||
+      leeAlgunoDe(archivo, enDatos, lecturasDeDatos)
     ) {
       afectadas.set(archivo, alcance);
     }
@@ -299,14 +215,26 @@ function pruebasAfectadas({ enElGrafo, enApps, dependencias, lecturas }) {
  *   dependencias: Readonly<Record<string, readonly string[]>>,
  *   ci?: { antes: string | null, despues: string | null },
  *   lecturas?: Readonly<Record<string, readonly string[]>>,
+ *   lecturasDeDatos?: Readonly<Record<string, readonly string[]>>,
+ *   borrados?: readonly string[],
  * }} entrada
  * @returns {{ completo: boolean, motivo: string, grupos: { grupo: string, archivos: string, pruebas: string }[] }}
  */
-function planificar({ cambios, grupos, dependencias, ci, lecturas = LECTURAS_DE_APPS }) {
+function planificar({
+  cambios,
+  grupos,
+  dependencias,
+  ci,
+  lecturas = LECTURAS_DE_APPS,
+  lecturasDeDatos = LECTURAS_DE_DATOS,
+  borrados = [],
+}) {
   const todos = (motivo) => todosLosGrupos(grupos, motivo);
 
   const enElGrafo = new Set();
   const enApps = new Set();
+  // Datos cuyo lector está declarado (medido): solo cuentan las pruebas que los leen. Los que el guardián tiene como propios (código y contratos) NO entran acá: siguen siendo grafo.
+  const enDatos = new Set();
   for (const cambio of cambios) {
     if (IGNORABLES.some((patron) => patron.test(cambio))) continue;
     if (cambio === ARCHIVO_DE_CI) {
@@ -321,16 +249,28 @@ function planificar({ cambios, grupos, dependencias, ci, lecturas = LECTURAS_DE_
       continue;
     }
     if (!(cambio in dependencias)) {
+      // Un dato BORRADO no se explica por sus lectores (ya no está para leerlo): corre todo, como cualquier archivo que desaparece.
+      if (esDatoDeclarado(cambio, lecturasDeDatos) && !borrados.includes(cambio)) {
+        enDatos.add(cambio);
+        continue;
+      }
       return todos(`cambia ${cambio}, que el grafo de importaciones no explica`);
     }
     enElGrafo.add(cambio);
   }
-  if (enElGrafo.size === 0 && enApps.size === 0) {
+  if (enElGrafo.size === 0 && enApps.size === 0 && enDatos.size === 0) {
     return { completo: false, motivo: "el PR no cambia nada que afecte a la mutación", grupos: [] };
   }
 
   const afectados = new Set(enElGrafo);
-  const afectadas = pruebasAfectadas({ enElGrafo, enApps, dependencias, lecturas });
+  const afectadas = pruebasAfectadas({
+    enElGrafo,
+    enApps,
+    enDatos,
+    dependencias,
+    lecturas,
+    lecturasDeDatos,
+  });
   for (const alcance of afectadas.values()) {
     for (const importado of alcance) afectados.add(importado);
   }
@@ -339,7 +279,14 @@ function planificar({ cambios, grupos, dependencias, ci, lecturas = LECTURAS_DE_
   const saltados = [];
   const contexto = { dependencias, afectadas, enElGrafo, esPruebaDeNode, archivoDe };
   const porFiltro = decidirPorFiltro(contexto);
-  for (const { grupo, pruebas, expandidos } of ordenarPorDuracion(gruposDelPlan(grupos, cambios))) {
+  // Un dato declarado no «toca el guardián» por sí mismo (ver `guardian-en-pr.cjs`): lo toca si una de las pruebas del guardián lo lee (medido), y entonces el filtro decide qué grupos.
+  const cambiosDeCodigo = cambios.filter((cambio) => !enDatos.has(cambio));
+  const leeUnDato = (prueba) => leeAlgunoDe(prueba, enDatos, lecturasDeDatos);
+  const guardianPorDatos = [...afectadas.keys()].some(
+    (prueba) => PRUEBAS_DEL_GUARDIAN.test(prueba) && leeUnDato(prueba),
+  );
+  const candidatos = guardianPorDatos ? grupos : gruposDelPlan(grupos, cambiosDeCodigo);
+  for (const { grupo, pruebas, expandidos } of ordenarPorDuracion(candidatos)) {
     const archivos = expandidos.filter((entrada) => afectados.has(archivoDe(entrada)));
     if (archivos.length === 0) continue;
     const decision = porFiltro({ grupo, pruebas, expandidos });
@@ -347,7 +294,7 @@ function planificar({ cambios, grupos, dependencias, ci, lecturas = LECTURAS_DE_
       elegidos.push({ grupo, archivos: archivos.join(","), pruebas: pruebas ?? "" });
     else saltados.push(`${grupo}: ${decision.motivo}`);
   }
-  const alcanzan = new Set([...enElGrafo, ...enApps]).size;
+  const alcanzan = new Set([...enElGrafo, ...enApps, ...enDatos]).size;
   return {
     completo: false,
     motivo: `${alcanzan} archivo(s) cambiado(s) alcanzan a ${elegidos.length} grupo(s)`,
@@ -481,6 +428,16 @@ function leerCambios(raiz) {
   return salida.split("\n").filter((linea) => linea !== "");
 }
 
+/** Archivos que el PR borró respecto de su base (el mismo diff que `leerCambios`, solo las bajas). */
+function leerBorrados(raiz) {
+  const salida = execFileSync(
+    "git",
+    ["diff", "--name-only", "--no-renames", "--diff-filter=D", "HEAD^1", "HEAD"],
+    { cwd: raiz, encoding: "utf8" },
+  );
+  return salida.split("\n").filter((linea) => linea !== "");
+}
+
 /**
  * Las dos versiones de `ci.yml` que compara el plan: la de la base del PR (primer padre del commit de merge) y la
  * del árbol. `null` si no se puede leer una (por ejemplo, el archivo no existía en la base): quien decide lo
@@ -510,32 +467,35 @@ function principal() {
   const raiz = process.cwd();
   const grupos = leerGrupos(raiz);
   const evento = process.env["GITHUB_EVENT_NAME"] ?? "";
-  let plan;
-  let estabilidad;
-  if (evento === "pull_request") {
-    const cambios = leerCambios(raiz);
-    const dependencias = leerDependencias(raiz);
-    const ci = cambios.includes(ARCHIVO_DE_CI) ? leerCi(raiz) : undefined;
-    plan = planificar({ cambios, grupos, dependencias, ci });
-    estabilidad = planificarEstabilidad({ cambios, dependencias });
-  } else {
-    const cual = `evento ${evento === "" ? "local" : evento}`;
-    plan = todosLosGrupos(grupos, `${cual}: se corre todo`);
-    estabilidad = { corre: true, motivo: `${cual}: se repite siempre` };
-  }
+  const { plan, estabilidad, web, perfil } = decidirElPlan({
+    evento,
+    origen: process.env["ORIGEN_DEL_PR"] ?? "",
+    raiz,
+    grupos,
+    h: {
+      todosLosGrupos,
+      leerCambios,
+      leerDependencias,
+      leerCi,
+      planificar: (entrada) => planificar({ ...entrada, borrados: leerBorrados(raiz) }),
+      planificarEstabilidad,
+      cierre,
+    },
+  });
 
   const resumen = [
     `Mutación: ${plan.motivo}.`,
     ...plan.grupos.map((g) => `- ${g.grupo}: ${g.archivos}`),
     ...(plan.saltados ?? []).map((s) => `- se saltea ${s}`),
-    `Estabilidad (integración x12): ${estabilidad.corre ? "corre" : "se saltea"}: ${estabilidad.motivo}.`,
+    `Estabilidad (integración repetida): ${estabilidad.corre ? "corre" : "se saltea"}: ${estabilidad.motivo}.`,
+    `Web (compilación, componentes y recorrido): ${web.toca ? "corre" : "se saltea"}: ${web.motivo}.`,
   ].join("\n");
   process.stdout.write(`${resumen}\n`);
   const salida = process.env["GITHUB_OUTPUT"];
   if (salida !== undefined && salida !== "") {
     fs.appendFileSync(
       salida,
-      `hay=${plan.grupos.length > 0}\ngrupos=${JSON.stringify(plan.grupos)}\nestabilidad=${estabilidad.corre}\n`,
+      `hay=${plan.grupos.length > 0}\ngrupos=${JSON.stringify(plan.grupos)}\nestabilidad=${estabilidad.corre}\nliviano=${perfil === "liviano"}\ntoca_web=${web.toca}\n`,
     );
   }
 }
@@ -547,11 +507,13 @@ module.exports = {
   cambioDeCiAfecta,
   partirCi,
   LECTURAS_DE_APPS,
+  LECTURAS_DE_DATOS,
   JOBS_AJENOS_A_LA_MUTACION,
   expandir,
   archivoDe,
   conEnlacesDelGuardian,
   leerArchivosDelGuardian,
+  cierre,
 };
 
 if (require.main === module) principal();

@@ -246,6 +246,14 @@ describe("catalogoDePerillas", () => {
         modulo: "administracion",
       },
       {
+        perilla: "facturar_antes_de_cobrar",
+        tipo: "INTERRUPTOR",
+        ambito: "EMPRESA",
+        valorBase: { tipo: "INTERRUPTOR", encendida: false },
+        requiere: null,
+        modulo: "ventas",
+      },
+      {
         perilla: "lotes",
         tipo: "INTERRUPTOR",
         ambito: "EMPRESA",
@@ -270,6 +278,14 @@ describe("catalogoDePerillas", () => {
         modulo: "compras",
       },
       {
+        perilla: "roles_propios_por_empresa",
+        tipo: "LIMITE",
+        ambito: "EMPRESA",
+        valorBase: { tipo: "LIMITE", limite: "ILIMITADO" },
+        requiere: null,
+        modulo: "administracion",
+      },
+      {
         perilla: "salon",
         tipo: "INTERRUPTOR",
         ambito: "EMPRESA",
@@ -292,6 +308,14 @@ describe("catalogoDePerillas", () => {
         valorBase: { tipo: "INTERRUPTOR", encendida: false },
         requiere: null,
         modulo: "catalogo",
+      },
+      {
+        perilla: "vidriera_modelo_libro",
+        tipo: "INTERRUPTOR",
+        ambito: "EMPRESA",
+        valorBase: { tipo: "INTERRUPTOR", encendida: false },
+        requiere: "vidriera_por_qr",
+        modulo: "vidriera",
       },
       {
         perilla: "vidriera_por_qr",

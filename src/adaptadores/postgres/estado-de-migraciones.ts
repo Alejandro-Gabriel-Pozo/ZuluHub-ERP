@@ -1,10 +1,15 @@
-import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import pg from "pg";
 // Con extensión `.ts` a propósito: lo carga `scripts/migrar-base.ts` directamente con Node (que borra
 // los tipos pero no resuelve imports sin extensión).
-import { ErrorDeMigracion, PATRON_DE_ARCHIVO, hostConPooler } from "./migraciones.ts";
+import {
+  ErrorDeMigracion,
+  PATRON_DE_ARCHIVO,
+  checksumDeMigracion,
+  hostConPooler,
+  migracionesRetrasadas,
+} from "./migraciones.ts";
 
 /**
  * Qué migraciones tiene la base y cuáles faltan, SIN escribir nada (es lo que corre el modo «ver» de
@@ -13,7 +18,7 @@ import { ErrorDeMigracion, PATRON_DE_ARCHIVO, hostConPooler } from "./migracione
  * migraciones están pendientes). No toma el bloqueo de sesión, porque no escribe.
  *
  * Detecta lo mismo que haría fallar a `aplicarMigraciones` (una migración ya aplicada que se editó, una
- * registrada cuyo archivo ya no está, dos con el mismo número) para avisarlo ANTES de tocar la base.
+ * registrada cuyo archivo ya no está, una nueva con número menor que el último aplicado, dos con el mismo número) para avisarlo ANTES de tocar la base.
  * El checksum se calcula igual que en el ejecutor (SHA-256 del contenido con fin de línea LF): si
  * cambia allá, la prueba «ver después de aplicar no ve nada editado» lo delata.
  */
@@ -29,6 +34,8 @@ export type EstadoDeMigraciones = Readonly<{
   editadas: string[];
   /** Registradas pero el archivo ya no está: aplicar va a fallar. */
   sinArchivo: string[];
+  /** Sin registrar y con número menor que el último aplicado: aplicar va a fallar (H-BASE-08; están también en `pendientes`). */
+  retrasadas: string[];
 }>;
 
 const TOPE_DE_CONEXION_EN_MS = 30_000;
@@ -56,7 +63,7 @@ export async function leerEstadoDeMigraciones(
   for (const nombre of archivos) {
     // CRLF → LF, igual que el ejecutor: un checkout en Windows no hace pasar por editada una migración.
     const sql = (await readFile(join(carpeta, nombre), "utf8")).replaceAll("\r\n", "\n");
-    checksumsDeArchivos.set(nombre, createHash("sha256").update(sql).digest("hex"));
+    checksumsDeArchivos.set(nombre, checksumDeMigracion(sql));
   }
 
   const cliente = new pg.Client({
@@ -99,5 +106,12 @@ export async function leerEstadoDeMigraciones(
     else editadas.push(nombre);
   }
   const sinArchivo = [...registradas.keys()].filter((nombre) => !checksumsDeArchivos.has(nombre));
-  return { tablaDeControl, aplicadas, pendientes, editadas, sinArchivo: sinArchivo.sort() };
+  return {
+    tablaDeControl,
+    aplicadas,
+    pendientes,
+    editadas,
+    sinArchivo: sinArchivo.sort(),
+    retrasadas: migracionesRetrasadas(registradas.keys(), pendientes),
+  };
 }

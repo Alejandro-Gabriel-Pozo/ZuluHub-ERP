@@ -12,7 +12,10 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
 export const CLAVES_DE_ERRORES_DE_CATALOGO = {
   CATALOGO_NOMBRE_REPETIDO: "catalogo.error.nombre_repetido",
   CATALOGO_CODIGO_REPETIDO: "catalogo.error.codigo_repetido",
+  // Dirección elegida de la carta (DEC-CAT-017): «Ese nombre ya está en uso» (dueño, 02/12/2026).
+  CATALOGO_NOMBRE_DE_DIRECCION_EN_USO: "catalogo.error.nombre_de_direccion_en_uso",
   CATALOGO_SECCION_REPETIDA: "catalogo.error.seccion_repetida",
+  CATALOGO_FAMILIA_REPETIDA: "catalogo.error.familia_repetida",
   CATALOGO_CODIGO_DE_BARRAS_INVALIDO: "catalogo.error.codigo_de_barras_invalido",
   CATALOGO_ELEGI_LA_ALICUOTA: "catalogo.error.elegi_la_alicuota",
   CATALOGO_FALTA_EL_NOMBRE: "catalogo.error.falta_el_nombre",
@@ -27,6 +30,9 @@ export const CLAVES_DE_ERRORES_DE_CATALOGO = {
   CATALOGO_CONSUMO_REPETIDO: "catalogo.error.insumo_ya_cargado",
   CATALOGO_CANTIDAD_INVALIDA: "catalogo.error.cantidad_mayor_que_cero",
   CATALOGO_SEGUNDA_VARIANTE: "catalogo.error.una_sola_variante",
+  // Opciones, ficha de la opción (DEC-CAT-024; maqueta «Opciones del administrador» v3, aprobada por el dueño el 02/12/2026): la descripción inválida (bajo su campo) y que otra persona cambió las opciones o la ficha compartida.
+  CATALOGO_DESCRIPCION_LARGA: "catalogo.error.descripcion_larga",
+  CATALOGO_OPCIONES_DESACTUALIZADAS: "catalogo.error.otra_persona_cambio_las_opciones",
   CATALOGO_ACCION_NO_PERMITIDA: "catalogo.error.accion_no_permitida",
   // Ocultar (A15): los dos bloqueos con texto propio, aprobados por el dueño el 12/11/2026 (`productos.html:318`). Valen igual para desactivar.
   CATALOGO_PRODUCTO_CON_EXISTENCIA: "catalogo.error.primero_existencia_en_cero",

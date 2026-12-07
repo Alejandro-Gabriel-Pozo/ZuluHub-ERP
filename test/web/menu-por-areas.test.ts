@@ -1,5 +1,6 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
+import { seOfrece } from "../../src/capacidades/integracion/ofrecer";
 import {
   AREAS_DEL_MENU,
   FILAS_DEL_MENU,
@@ -23,6 +24,8 @@ const productos = fila("productos");
 const secciones = fila("secciones");
 const fiscal = fila("configuracion-fiscal");
 const medios = fila("medios-de-pago");
+const cajasDeConfiguracion = fila("cajas");
+const cuentasDeCobro = fila("cuentas-de-cobro");
 const contacto = fila("contacto");
 const salir = FILAS_DEL_MENU.find((x) => x.tipo === "accion") as FilaDeAccion;
 
@@ -34,6 +37,58 @@ const permisos = (
 
 const claves = (areas: ReturnType<typeof armarElMenu>) =>
   areas.map((a) => [a.clave, a.grupos.map((g) => g.items.map((i) => i.clave))]);
+
+/**
+ * La configuración de caja en Cuenta (PR-CAJ-2, F-05): una fila por pantalla (Cajas, Medios de pago, Cuentas de cobro), cada una con SU acción y con el título que la pantalla ya usa. Previene: que las tres
+ * cuelguen de la acción de «Medios de pago» (quien administra una cosa vería la otra) y que un operador, que no tiene ninguna de las tres acciones, vea alguna.
+ */
+describe("la configuración de caja en el menú de Cuenta", () => {
+  const TRES = [cajasDeConfiguracion, medios, cuentasDeCobro];
+  const visibles = (acciones: readonly string[]) =>
+    claves(armarElMenu(TRES, permisos(acciones, ["caja"]), null)).flatMap(([, grupos]) =>
+      (grupos as string[][]).flat(),
+    );
+
+  it("cada fila pide su propia acción y lleva el título de su pantalla", () => {
+    expect(TRES.map((f) => [f.clave, f.accion, f.href, f.etiqueta])).toEqual([
+      ["cajas", "cajas.editar", "/caja/cajas", "caja.cajas.titulo"],
+      ["medios-de-pago", "medios_de_pago.editar", "/caja/medios-de-pago", "caja.medios.titulo"],
+      [
+        "cuentas-de-cobro",
+        "cuentas_de_cobro.crear",
+        "/caja/cuentas-de-cobro",
+        "caja.cuentas.titulo",
+      ],
+    ]);
+  });
+
+  it("con una sola acción aparece solo su fila", () => {
+    expect(visibles(["cajas.editar"])).toEqual(["cajas"]);
+    expect(visibles(["medios_de_pago.editar"])).toEqual(["medios-de-pago"]);
+    expect(visibles(["cuentas_de_cobro.crear"])).toEqual(["cuentas-de-cobro"]);
+  });
+
+  it("con las tres acciones aparecen las tres, en el orden de las pestañas", () => {
+    expect(visibles(["cuentas_de_cobro.crear", "cajas.editar", "medios_de_pago.editar"])).toEqual([
+      "cajas",
+      "medios-de-pago",
+      "cuentas-de-cobro",
+    ]);
+  });
+
+  it("un operador (ver la caja y operarla, sin las acciones de configuración) no ve ninguna; sin el módulo, tampoco nadie", () => {
+    expect(
+      visibles(["cajas.ver", "sesiones_caja.abrir", "movimientos_caja.registrar_manual"]),
+    ).toEqual([]);
+    expect(
+      armarElMenu(
+        TRES,
+        permisos(["cajas.editar", "medios_de_pago.editar", "cuentas_de_cobro.crear"]),
+        null,
+      ),
+    ).toEqual([]);
+  });
+});
 
 describe("armarElMenu: todo nace cerrado", () => {
   it("sin permisos leídos no se muestra nada, ni siquiera las acciones", () => {
@@ -140,20 +195,18 @@ describe("«Secciones»: la fila del grupo «Carta» de Catálogo (A8)", () => {
     );
   });
 
-  it("un módulo «en desarrollo» no aparece aunque llegue la acción y figure activo (fila de prueba sobre `produccion`, que sigue en desarrollo)", () => {
-    // Con catalogo, caja y ventas disponibles (DEC-0463) ninguna fila real del menú depende de un módulo en desarrollo: se prueba la regla con una fila armada.
-    const enDesarrollo = { ...productos, modulo: "produccion" as const };
-    expect(CATALOGO_DE_MODULOS.produccion.estado).toBe("en_desarrollo");
-    expect(armarElMenu([enDesarrollo], permisos(["productos.ver"], ["produccion"]), null)).toEqual(
-      [],
-    );
-    expect(
-      armarElMenu([enDesarrollo], permisos(["productos.ver"], [], ["produccion"]), null),
-    ).toEqual([]);
-    // La misma fila con un módulo disponible sí se ve: lo que la oculta es el estado, no la forma de la fila.
-    const disponible = { ...productos, modulo: "catalogo" as const };
-    expect(armarElMenu([disponible], permisos(["productos.ver"], ["catalogo"]), null)).not.toEqual(
-      [],
+  it("un módulo «en desarrollo» no aparece aunque llegue la acción y figure activo (se prueba con una copia del catálogo donde `produccion` lo está, como lo fue hasta PRO-A)", () => {
+    // Ningún módulo real está en desarrollo: se prueba la regla con el mismo cálculo del menú (`seOfrece`) sobre una copia del catálogo.
+    const catalogo = {
+      ...CATALOGO_DE_MODULOS,
+      produccion: { ...CATALOGO_DE_MODULOS.produccion, estado: "en_desarrollo" },
+    };
+    const pedido = { modulo: "produccion", accion: "productos.ver", perilla: null };
+    expect(seOfrece(catalogo, permisos(["productos.ver"], ["produccion"]), pedido)).toBe(false);
+    expect(seOfrece(catalogo, permisos(["productos.ver"], [], ["produccion"]), pedido)).toBe(false);
+    // El mismo pedido con el módulo disponible sí se ve: lo que lo oculta es el estado, no la forma del pedido.
+    expect(seOfrece(CATALOGO_DE_MODULOS, permisos(["productos.ver"], ["produccion"]), pedido)).toBe(
+      true,
     );
   });
 
@@ -193,6 +246,15 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "ventas.tickets.menu",
       ],
       [
+        "servicios",
+        "ventas",
+        "mostrador",
+        "ventas",
+        "servicio.ver",
+        "/ventas/servicios",
+        "ventas.servicio.titulo",
+      ],
+      [
         "comprobantes",
         "ventas",
         "comprobantes",
@@ -203,6 +265,15 @@ describe("la tabla real: lo declarado por pantalla", () => {
       ],
       ["caja", "ventas", "caja", "caja", "cajas.ver", "/caja", "caja.pantalla.titulo"],
       [
+        "salida-de-dinero",
+        "ventas",
+        "caja",
+        "caja",
+        "movimientos_caja.registrar_manual",
+        "/caja/salida-de-dinero",
+        "caja.salida.titulo",
+      ],
+      [
         "cierre-del-dia",
         "ventas",
         "caja",
@@ -211,6 +282,16 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "/caja/cierre-del-dia",
         "cierre.titulo",
       ],
+      [
+        "cuenta-corriente",
+        "ventas",
+        "caja",
+        "cuenta_corriente",
+        "cuenta_corriente.ver",
+        "/caja/cuenta-corriente",
+        "cuenta_corriente.menu.entrada",
+      ],
+      ["salon", "ventas", "salon", "salon", "mesas.ver", "/salon", "salon.texto.grupo_salon"],
       ["mesas", "ventas", "salon", "salon", "mesas.ver", "/salon/mesas", "salon.texto.admin_mesas"],
       [
         "impresoras",
@@ -220,6 +301,15 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "impresoras.ver",
         "/salon/impresoras",
         "comandas.texto.imprimir_impresoras",
+      ],
+      [
+        "comandas",
+        "ventas",
+        "salon",
+        "comandas",
+        "comandas.ver",
+        "/salon/comandas",
+        "comandas.texto.cocina_comandas",
       ],
       [
         "clientes",
@@ -258,12 +348,39 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "catalogo.seccion.titulo",
       ],
       [
+        "familias",
+        "catalogo",
+        "carta",
+        "catalogo",
+        "productos.ver",
+        "/catalogo/familias",
+        "catalogo.familia.titulo",
+      ],
+      [
+        "carta-en-linea",
+        "catalogo",
+        "carta",
+        "vidriera",
+        "vidrieras.ver",
+        "/catalogo/carta-en-linea",
+        "catalogo.carta.titulo",
+      ],
+      [
+        "portal",
+        "catalogo",
+        "carta",
+        "vidriera",
+        "vidrieras.ver",
+        "/catalogo/portal",
+        "portal.titulo",
+      ],
+      [
         "stock",
         "catalogo",
         "stock",
         "stock",
         "stock.ver",
-        "/stock/depositos",
+        "/stock/existencias",
         "stock.pantalla.stock",
       ],
       [
@@ -274,6 +391,15 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "transformaciones.ver",
         "/catalogo/produccion",
         "produccion.pantalla.produccion",
+      ],
+      [
+        "recetas",
+        "catalogo",
+        "produccion",
+        "stock",
+        "stock.ver",
+        "/catalogo/recetas",
+        "receta.pantalla.recetas",
       ],
       [
         "compras",
@@ -294,6 +420,105 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "compras.nivel.titulo",
       ],
       [
+        "rubros-de-gasto",
+        "compras",
+        "compras",
+        "compras",
+        "rubros_de_gasto.administrar",
+        "/compras/rubros-de-gasto",
+        "compras.rubro.titulo",
+      ],
+      [
+        "libro-iva-compras",
+        "compras",
+        "compras",
+        "compras",
+        "compras.exportar",
+        "/compras/libro-iva",
+        "compras.libro_iva.titulo",
+      ],
+      [
+        "gasto-por-rubro",
+        "compras",
+        "compras",
+        "compras",
+        "gastos.ver",
+        "/compras/gasto-por-rubro",
+        "compras.gasto_por_rubro.titulo",
+      ],
+      [
+        "gastos",
+        "compras",
+        "compras",
+        "compras",
+        "gastos.ver",
+        "/compras/gastos",
+        "compras.gasto.titulo_lista",
+      ],
+      [
+        "retenciones-incompletas",
+        "compras",
+        "compras",
+        "compras",
+        "comprobantes_de_proveedor.pagar",
+        "/compras/retenciones-incompletas",
+        "compras.cuenta.retenciones_incompletas",
+      ],
+      [
+        "proveedores-con-saldo",
+        "compras",
+        "compras",
+        "compras",
+        "comprobantes_de_proveedor.pagar",
+        "/compras/proveedores-con-saldo",
+        "compras.cuenta.proveedores_con_saldo",
+      ],
+      [
+        "recepciones",
+        "compras",
+        "compras",
+        "compras",
+        "recepciones.ver",
+        "/compras/recepciones",
+        "compras.recepcion.titulo_lista",
+      ],
+      [
+        "facturas",
+        "compras",
+        "compras",
+        "compras",
+        "comprobantes_de_proveedor.ver",
+        "/compras/facturas",
+        "compras.factura.titulo_lista",
+      ],
+      [
+        "ordenes-de-compra",
+        "compras",
+        "compras",
+        "compras",
+        "ordenes_de_compra.ver",
+        "/compras/ordenes",
+        "compras.orden.ordenes_de_compra",
+      ],
+      [
+        "devoluciones-al-proveedor",
+        "compras",
+        "compras",
+        "compras",
+        "devoluciones_a_proveedor.ver",
+        "/compras/devoluciones",
+        "compras.devolucion_proveedor.titulo_lista",
+      ],
+      [
+        "notas-de-credito",
+        "compras",
+        "compras",
+        "compras",
+        "notas_de_credito_de_proveedor.ver",
+        "/compras/notas",
+        "compras.factura.notas_de_credito",
+      ],
+      [
         "proveedores",
         "compras",
         "proveedores",
@@ -311,6 +536,7 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "/configuracion-fiscal",
         "fiscal.pantalla.config_titulo",
       ],
+      ["cajas", "cuenta", "empresa", "caja", "cajas.editar", "/caja/cajas", "caja.cajas.titulo"],
       [
         "medios-de-pago",
         "cuenta",
@@ -321,6 +547,15 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "caja.medios.titulo",
       ],
       [
+        "cuentas-de-cobro",
+        "cuenta",
+        "empresa",
+        "caja",
+        "cuentas_de_cobro.crear",
+        "/caja/cuentas-de-cobro",
+        "caja.cuentas.titulo",
+      ],
+      [
         "usuarios",
         "cuenta",
         "empresa",
@@ -328,6 +563,24 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "usuarios.ver",
         "/cuenta/usuarios",
         "usuarios.lista.titulo",
+      ],
+      [
+        "roles",
+        "cuenta",
+        "empresa",
+        "administracion",
+        "roles.ver",
+        "/cuenta/roles",
+        "roles.lista.titulo",
+      ],
+      [
+        "sucursales",
+        "cuenta",
+        "empresa",
+        "administracion",
+        "sucursales.ver",
+        "/cuenta/sucursales",
+        "usuarios.campo.sucursales",
       ],
       [
         "contacto",
@@ -469,6 +722,39 @@ describe("«Venta rápida»: la fila del grupo «Mostrador» del área Ventas (d
   });
 });
 
+describe("«Salón» (SAL-A): la fila del mapa nace cerrada", () => {
+  const salon = fila("salon");
+  const conFunciones = (
+    acciones: readonly string[],
+    modulos: readonly string[],
+    funciones?: readonly string[],
+  ) => ({
+    ...permisos(acciones, modulos),
+    ...(funciones === undefined ? {} : { funcionesEncendidas: funciones }),
+  });
+
+  it("apunta al mapa, con la acción de lectura de mesas y la perilla `salon`", () => {
+    expect(salon).toMatchObject({
+      href: "/salon",
+      modulo: "salon",
+      accion: "mesas.ver",
+      perilla: "salon",
+      etiqueta: "salon.texto.grupo_salon",
+    });
+  });
+  it("con el módulo, `mesas.ver` y la perilla encendida aparece", () => {
+    expect(
+      claves(armarElMenu([salon], conFunciones(["mesas.ver"], ["salon"], ["salon"]), null)),
+    ).toEqual([["ventas", [["salon"]]]]);
+  });
+  it("sin `mesas.ver`, con la perilla apagada, sin leer las funciones o con el módulo apagado no aparece", () => {
+    expect(armarElMenu([salon], conFunciones([], ["salon"], ["salon"]), null)).toEqual([]);
+    expect(armarElMenu([salon], conFunciones(["mesas.ver"], ["salon"], []), null)).toEqual([]);
+    expect(armarElMenu([salon], conFunciones(["mesas.ver"], ["salon"]), null)).toEqual([]);
+    expect(armarElMenu([salon], conFunciones(["mesas.ver"], [], ["salon"]), null)).toEqual([]);
+  });
+});
+
 describe("«Mesas»: la fila declara la función de pago `salon` (X-1b)", () => {
   const mesas = fila("mesas");
   const conFunciones = (funciones?: readonly string[]) => ({
@@ -478,9 +764,11 @@ describe("«Mesas»: la fila declara la función de pago `salon` (X-1b)", () => 
 
   it("lleva la función `salon` y es del mismo módulo", () => {
     expect(mesas.perilla).toBe("salon");
-    expect(FILAS_DEL_MENU.filter((f) => f.tipo === "pantalla" && f.perilla !== null)).toHaveLength(
-      1,
-    );
+    expect(
+      FILAS_DEL_MENU.filter((f) => f.tipo === "pantalla" && f.perilla === "salon").map(
+        (f) => f.clave,
+      ),
+    ).toEqual(["salon", "mesas"]);
   });
   it("con el módulo, la acción y la función encendida aparece", () => {
     expect(claves(armarElMenu([mesas], conFunciones(["salon"]), null))).toEqual([
@@ -505,23 +793,47 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
   const CLAVES_DE_HOY = [
     "venta-rapida",
     "tickets-del-dia",
+    "servicios",
     "comprobantes",
     "caja",
+    "salida-de-dinero",
     "cierre-del-dia",
+    "cuenta-corriente",
+    "salon",
     "mesas",
     "impresoras",
+    "comandas",
     "clientes",
     "productos",
     "clasificacion",
     "secciones",
+    "familias",
+    "carta-en-linea",
+    "portal",
     "stock",
     "produccion",
+    "recetas",
     "compras",
     "nivel-de-compras",
+    "rubros-de-gasto",
+    "libro-iva-compras",
+    "gasto-por-rubro",
+    "gastos",
+    "retenciones-incompletas",
+    "proveedores-con-saldo",
+    "recepciones",
+    "facturas",
+    "ordenes-de-compra",
+    "devoluciones-al-proveedor",
+    "notas-de-credito",
     "proveedores",
     "configuracion-fiscal",
+    "cajas",
     "medios-de-pago",
+    "cuentas-de-cobro",
     "usuarios",
+    "roles",
+    "sucursales",
     "contacto",
     "cerrar-sesion",
   ];
@@ -534,6 +846,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
           [
             ["pantalla", "venta-rapida", "/ventas/venta-rapida", "ventas.venta.menu"],
             ["pantalla", "tickets-del-dia", "/ventas/tickets-del-dia", "ventas.tickets.menu"],
+            ["pantalla", "servicios", "/ventas/servicios", "ventas.servicio.titulo"],
           ],
         ],
         [
@@ -551,14 +864,23 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
           "caja",
           [
             ["pantalla", "caja", "/caja", "caja.pantalla.titulo"],
+            ["pantalla", "salida-de-dinero", "/caja/salida-de-dinero", "caja.salida.titulo"],
             ["pantalla", "cierre-del-dia", "/caja/cierre-del-dia", "cierre.titulo"],
+            [
+              "pantalla",
+              "cuenta-corriente",
+              "/caja/cuenta-corriente",
+              "cuenta_corriente.menu.entrada",
+            ],
           ],
         ],
         [
           "salon",
           [
+            ["pantalla", "salon", "/salon", "salon.texto.grupo_salon"],
             ["pantalla", "mesas", "/salon/mesas", "salon.texto.admin_mesas"],
             ["pantalla", "impresoras", "/salon/impresoras", "comandas.texto.imprimir_impresoras"],
+            ["pantalla", "comandas", "/salon/comandas", "comandas.texto.cocina_comandas"],
           ],
         ],
         [
@@ -582,8 +904,21 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
             ],
           ],
         ],
-        ["carta", [["pantalla", "secciones", "/catalogo/secciones", "catalogo.seccion.titulo"]]],
-        ["stock", [["pantalla", "stock", "/stock/depositos", "stock.pantalla.stock"]]],
+        [
+          "carta",
+          [
+            ["pantalla", "secciones", "/catalogo/secciones", "catalogo.seccion.titulo"],
+            ["pantalla", "familias", "/catalogo/familias", "catalogo.familia.titulo"],
+          ],
+        ],
+        ["stock", [["pantalla", "stock", "/stock/existencias", "stock.pantalla.stock"]]],
+        [
+          "produccion",
+          [
+            ["pantalla", "produccion", "/catalogo/produccion", "produccion.pantalla.produccion"],
+            ["pantalla", "recetas", "/catalogo/recetas", "receta.pantalla.recetas"],
+          ],
+        ],
       ],
     ],
     [
@@ -594,6 +929,28 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
           [
             ["pantalla", "compras", "/compras", "compras.compra.compras"],
             ["pantalla", "nivel-de-compras", "/compras/nivel", "compras.nivel.titulo"],
+            ["pantalla", "rubros-de-gasto", "/compras/rubros-de-gasto", "compras.rubro.titulo"],
+            ["pantalla", "libro-iva-compras", "/compras/libro-iva", "compras.libro_iva.titulo"],
+            [
+              "pantalla",
+              "gasto-por-rubro",
+              "/compras/gasto-por-rubro",
+              "compras.gasto_por_rubro.titulo",
+            ],
+            ["pantalla", "gastos", "/compras/gastos", "compras.gasto.titulo_lista"],
+            [
+              "pantalla",
+              "retenciones-incompletas",
+              "/compras/retenciones-incompletas",
+              "compras.cuenta.retenciones_incompletas",
+            ],
+            [
+              "pantalla",
+              "proveedores-con-saldo",
+              "/compras/proveedores-con-saldo",
+              "compras.cuenta.proveedores_con_saldo",
+            ],
+            ["pantalla", "notas-de-credito", "/compras/notas", "compras.factura.notas_de_credito"],
           ],
         ],
         [
@@ -614,8 +971,12 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
               "/configuracion-fiscal",
               "fiscal.pantalla.config_titulo",
             ],
+            ["pantalla", "cajas", "/caja/cajas", "caja.cajas.titulo"],
             ["pantalla", "medios-de-pago", "/caja/medios-de-pago", "caja.medios.titulo"],
+            ["pantalla", "cuentas-de-cobro", "/caja/cuentas-de-cobro", "caja.cuentas.titulo"],
             ["pantalla", "usuarios", "/cuenta/usuarios", "usuarios.lista.titulo"],
+            ["pantalla", "roles", "/cuenta/roles", "roles.lista.titulo"],
+            ["pantalla", "sucursales", "/cuenta/sucursales", "usuarios.campo.sucursales"],
           ],
         ],
         [

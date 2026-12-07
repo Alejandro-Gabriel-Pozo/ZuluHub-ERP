@@ -143,6 +143,8 @@ describe("invitación", () => {
       />,
     );
     await expect.element(page.getByRole("button", { name: "Aceptar invitación" })).toBeVisible();
+    // La explicación sigue arriba del botón (ahora la dibuja el patrón, para poder esconderla cuando no hay sucursales activas).
+    await expect.element(page.getByText(/Tocá «Aceptar invitación»/)).toBeVisible();
   });
 });
 
@@ -174,6 +176,21 @@ describe("elegir empresa", () => {
             - text: Empleado La empresa está suspendida.
             - button "Entrar a la empresa Panadería Los Pinos"
     `);
+  });
+
+  it("una empresa donde la persona tiene un rol propio no muestra ningún rol (no es uno de los tres base)", async () => {
+    await render(
+      <PantallaDeEleccionDeEmpresa
+        empresas={[empresa("Café del Puerto", null)]}
+        accion={accionVacia}
+      />,
+    );
+    await expect
+      .element(page.getByRole("button", { name: /^Entrar a la empresa Café del Puerto/ }))
+      .toBeVisible();
+    for (const rol of ["Gerente", "Administrador", "Empleado"]) {
+      expect(page.getByText(rol, { exact: true }).elements()).toHaveLength(0);
+    }
   });
 
   it("un nombre largo no desborda el celular", async () => {
@@ -251,7 +268,7 @@ describe("estados", () => {
     );
   });
 
-  it("sin permiso: el motivo traducido con su código, y cambiar de empresa; aria snapshot", async () => {
+  it("sin permiso: el motivo traducido, sin el código técnico, y cambiar de empresa; aria snapshot", async () => {
     const { container } = await render(
       <PantallaDeEstado titulo={texto({}, "estado.sin_permiso_titulo")}>
         <ErrorDeRespuesta
@@ -267,8 +284,6 @@ describe("estados", () => {
         - heading "Sin permiso" [level=1]
         - status:
           - paragraph: No tenés permiso para hacer esto.
-          - paragraph:
-            - code: SIN_PERMISO
           - link "Cambiar de empresa":
             - /url: /empresa
     `);
@@ -524,17 +539,9 @@ describe("armazón de operación", () => {
         marca="Hotel del Lago"
         empresa="Café del Puerto"
       >
-        <PantallaDeCuenta
-          empresa={empresa("Café del Puerto")}
-          sucursales={[
-            { id: "s1", nombre: "Casa central" },
-            { id: "s2", nombre: "Sucursal Norte" },
-          ]}
-          accionDeCerrarSesion={accionVacia}
-        />
+        <PantallaDeCuenta empresa={empresa("Café del Puerto")} accionDeCerrarSesion={accionVacia} />
       </ArmazonDeOperacion>,
     );
     await expect.element(page.getByRole("button", { name: "Cerrar sesión" })).toBeVisible();
-    await expect.element(page.getByRole("combobox", { name: "Sucursal" })).toBeVisible();
   });
 });

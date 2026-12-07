@@ -9,7 +9,10 @@ import type { ErrorDePersistencia } from "../puertos/transacciones";
 import {
   aRespuesta,
   aRespuestaDeExcepcion,
+  errDelRechazo,
   errorAPublico,
+  motivoInternoDe,
+  registrarElMotivo,
   respuestaDeFalla,
   type DependenciasDeRespuesta,
 } from "./a-respuesta";
@@ -94,6 +97,20 @@ describe("aRespuesta", () => {
       error: {
         codigo: "INVITACION_VENCIDA",
         clave: "error.invitacion_vencida",
+        presentacion: "AVISO",
+      },
+    });
+    expect(registros).toEqual([]);
+  });
+
+  it("AUD-PERM-1 H8: una invitación sin sucursales activas sale como aviso con su texto aprobado (DEC-AUD-006)", () => {
+    const { dependencias, registros } = armar();
+    const r = aRespuesta(err("INVITACION_SIN_SUCURSALES_ACTIVAS"), dependencias, () => 1);
+    expect(r).toEqual({
+      ok: false,
+      error: {
+        codigo: "INVITACION_SIN_SUCURSALES_ACTIVAS",
+        clave: "error.invitacion_sin_sucursales_activas",
         presentacion: "AVISO",
       },
     });
@@ -228,5 +245,87 @@ describe("propiedad: ninguna forma de falla expone su detalle por aRespuesta", (
         },
       ),
     );
+  });
+});
+
+describe("el motivo interno de un rechazo va al registro y nunca a la respuesta (DEC-PAN-122)", () => {
+  it("un rechazo de negocio deja módulo y código interno en el registro, y la respuesta no los trae", () => {
+    const { dependencias, registros } = armar();
+    const r = aRespuesta(
+      errDelRechazo(dependencias, "compras", "FACTURA_NO_CORRESPONDE_AL_NIVEL", () => ({
+        codigo: "COMPRAS_ACCION_NO_PERMITIDA",
+      })),
+      dependencias,
+      () => 1,
+    );
+    expect(registros).toEqual(["[rechazo] modulo=compras interno=FACTURA_NO_CORRESPONDE_AL_NIVEL"]);
+    expect(JSON.stringify(r)).not.toContain("FACTURA_NO_CORRESPONDE_AL_NIVEL");
+    expect(r.ok).toBe(false);
+  });
+
+  it("de un objeto solo sale el NOMBRE del motivo: ni ids, ni importes, ni el resto de los campos", () => {
+    const { dependencias, registros } = armar();
+    registrarElMotivo(dependencias, "caja", {
+      codigo: "CAJA_EN_CIERRE",
+      cajaId: "0b0b0b0b-1111-4222-8333-444444444444",
+      importe: "13000.50",
+    });
+    registrarElMotivo(dependencias, "stock", { error: "FUNCION_NO_INCLUIDA", perilla: "lotes" });
+    expect(registros).toEqual([
+      "[rechazo] modulo=caja interno=CAJA_EN_CIERRE",
+      "[rechazo] modulo=stock interno=FUNCION_NO_INCLUIDA",
+    ]);
+  });
+
+  it("lo que no tiene forma de motivo de negocio no se registra (texto libre, minúsculas, fallos de la base, nada)", () => {
+    const { dependencias, registros } = armar();
+    for (const error of [
+      "Juan Pérez debe 1500",
+      "con espacios",
+      "minuscula",
+      "A",
+      "",
+      { tipo: "Inesperado", mensaje: "X" },
+      { error: 3 },
+      { codigo: "con espacios" },
+      null,
+      undefined,
+      42,
+      new Error("X"),
+    ]) {
+      expect(motivoInternoDe(error)).toBeNull();
+      registrarElMotivo(dependencias, "ventas", error);
+    }
+    expect(registros).toEqual([]);
+  });
+
+  it("un registro que falla no tapa la respuesta", () => {
+    const dependencias: DependenciasDeRespuesta = {
+      registrar: () => {
+        throw new Error("el registro no responde");
+      },
+    };
+    const r = aRespuesta(
+      errDelRechazo(dependencias, "caja", "SERVICIO_ABIERTO", () => ({
+        codigo: "CAJA_ACCION_NO_PERMITIDA",
+      })),
+      dependencias,
+      () => 1,
+    );
+    expect(r.ok).toBe(false);
+  });
+
+  it("repetir el mismo rechazo vuelve a registrarlo igual y la respuesta es la misma (idempotente: no cambia nada)", () => {
+    const { dependencias, registros } = armar();
+    const hacer = () =>
+      aRespuesta(
+        errDelRechazo(dependencias, "salon", "MESA_LIBRE", () => ({
+          codigo: "SALON_UNIR_MESA_LIBRE",
+        })),
+        dependencias,
+        () => 1,
+      );
+    expect(hacer()).toEqual(hacer());
+    expect(registros).toHaveLength(2);
   });
 });

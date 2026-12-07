@@ -2,6 +2,10 @@ import {
   DECLARACIONES_DE_CATALOGO,
   DECLARACIONES_DE_CONSULTAS_DE_CATALOGO,
 } from "../modulos/catalogo/publico";
+import {
+  DECLARACIONES_DE_CONSULTAS_DE_PORTAL,
+  DECLARACIONES_DE_PORTAL,
+} from "../modulos/portal/publico";
 import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -28,11 +32,18 @@ import {
   DECLARACIONES_DE_CONSULTAS_DE_CLIENTES,
 } from "../modulos/clientes/publico";
 import {
+  DECLARACIONES_DE_CONSULTAS_DE_CUENTA_CORRIENTE,
+  DECLARACIONES_DE_CUENTA_CORRIENTE,
+} from "../modulos/cuenta_corriente/publico";
+import {
   DECLARACIONES_DE_COMPRAS,
   DECLARACIONES_DE_CONSULTAS_DE_COMPRAS,
 } from "../modulos/compras/publico";
+import { DECLARACIONES_DE_COBRO_A_CUENTA } from "./cobro-a-cuenta";
+import { DECLARACIONES_DE_CUENTA_DEL_PROVEEDOR } from "./cuenta-del-proveedor";
 import {
   DECLARACIONES_DE_VENTAS,
+  DECLARACIONES_DE_CONSULTAS_DE_SERVICIO,
   DECLARACIONES_DE_CONSULTAS_DE_VENTAS,
 } from "../modulos/ventas/publico";
 import {
@@ -130,6 +141,11 @@ const PEDIDOS: { nombre: string; pedir: (c: Conexiones) => unknown; nombra: stri
   {
     nombre: "web.vidrieraPublica",
     pedir: (c) => armarWeb(c).vidrieraPublica(),
+    nombra: "PEDERNAL_DB_PUBLICO",
+  },
+  {
+    nombre: "web.portalPublico",
+    pedir: (c) => armarWeb(c).portalPublico(),
     nombra: "PEDERNAL_DB_PUBLICO",
   },
   {
@@ -638,6 +654,8 @@ function incumplimientosDeLaWeb(
 const DECISIONES_DE_WEB: Record<keyof ReturnType<typeof armarWeb>, Decision> = {
   casosDeUsoDeCatalogo: { conGuard: DECLARACIONES_DE_CATALOGO },
   consultasDeCatalogo: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_CATALOGO },
+  casosDeUsoDePortal: { conGuard: DECLARACIONES_DE_PORTAL },
+  consultasDePortal: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_PORTAL },
   casosDeUsoDeEmpresas: { conGuard: DECLARACIONES_DE_EMPRESAS },
   consultasDeEmpresas: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_EMPRESAS },
   casosDeUsoDeCaja: { conGuard: DECLARACIONES_DE_CAJA },
@@ -646,6 +664,7 @@ const DECISIONES_DE_WEB: Record<keyof ReturnType<typeof armarWeb>, Decision> = {
   consultasDeCierre: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_CIERRE },
   casosDeUsoDeVentas: { conGuard: DECLARACIONES_DE_VENTAS },
   consultasDeVentas: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_VENTAS },
+  consultasDeServicio: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_SERVICIO },
   casosDeUsoDeComandas: { conGuard: DECLARACIONES_DE_COMANDAS },
   consultasDeComandas: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_COMANDAS },
   casosDeUsoDeSalon: { conGuard: DECLARACIONES_DE_SALON },
@@ -656,8 +675,13 @@ const DECISIONES_DE_WEB: Record<keyof ReturnType<typeof armarWeb>, Decision> = {
   consultasDeProduccion: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_PRODUCCION },
   casosDeUsoDeClientes: { conGuard: DECLARACIONES_DE_CLIENTES },
   consultasDeClientes: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_CLIENTES },
+  // CC-5 (A1): la lista y la ficha de la cuenta corriente; cada consulta exige `cuenta_corriente.ver` dentro de su transacción.
+  casosDeUsoDeCuentaCorriente: { conGuard: DECLARACIONES_DE_CUENTA_CORRIENTE },
+  consultasDeCuentaCorriente: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_CUENTA_CORRIENTE },
   casosDeUsoDeCompras: { conGuard: DECLARACIONES_DE_COMPRAS },
   consultasDeCompras: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_COMPRAS },
+  cobroACuenta: { conGuard: DECLARACIONES_DE_COBRO_A_CUENTA },
+  cuentaDelProveedor: { conGuard: DECLARACIONES_DE_CUENTA_DEL_PROVEEDOR },
   casosDeUsoDeIdentidad: {
     conGuard: DECLARACIONES_DE_IDENTIDAD,
     exentos: {
@@ -673,10 +697,24 @@ const DECISIONES_DE_WEB: Record<keyof ReturnType<typeof armarWeb>, Decision> = {
   // Sin guard por diseño. Fuentes: web.ts:23-26 (puerta pública), :36-38 (autenticación y barrido), :133 y de-la-sesion.ts:18-22 (sesión).
   resolucionDeHost: { sinGuard: "puerta pública: sin sesión, solo lectura" },
   configuracionPublicaDeHost: { sinGuard: "puerta pública: sin sesión, solo lectura" },
+  portalPublico: {
+    sinGuard: "puerta pública: sin sesión, solo lectura (el portal de la vidriera por su código)",
+  },
   vidrieraPublica: { sinGuard: "puerta pública: sin sesión, solo lectura (la carta en línea)" },
+  hostPublicoDeLaCarta: {
+    sinGuard:
+      "lectura del host propio de la empresa del contexto (política 0095); solo la llama la pantalla de la carta después de `verCartaPublica`, que exige `vidrieras.ver`",
+  },
+  raizPublicaDelPortal: {
+    sinGuard:
+      "lectura del host de carta de la empresa del contexto (política 0095 y la canónica de la marca) y del portal que muestra su raíz (lectura pública, solo lo que se sirve); solo la llama la pantalla del portal después de `verPortalDeLaVidriera`, que exige `vidrieras.ver`",
+  },
   imagenesExternas: {
     sinGuard:
       "no toca datos de nadie: pide una imagen a un destino armado desde la plantilla del proveedor",
+  },
+  memoriaDeImagenesDelPortal: {
+    sinGuard: "memoria acotada del proceso: no lee ni escribe datos de la empresa",
   },
   memoriaDeLogos: {
     sinGuard: "memoria acotada del proceso: no lee ni escribe datos de la empresa",

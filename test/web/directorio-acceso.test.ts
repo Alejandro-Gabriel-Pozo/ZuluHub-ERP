@@ -28,6 +28,7 @@ type Acciones = Readonly<{
   desactivar: boolean;
   reactivar: boolean;
   contactos: boolean;
+  anonimizar: boolean;
 }>;
 const acciones = async (): Promise<Acciones> => {
   const modulo = (await import(/* @vite-ignore */ RUTA)) as {
@@ -47,6 +48,7 @@ const TODAS = [
   "partes.desvincular_contacto",
   "partes.desactivar",
   "partes.reactivar",
+  "partes.anonimizar",
 ];
 const TODO_APAGADO: Acciones = {
   crear: false,
@@ -54,6 +56,7 @@ const TODO_APAGADO: Acciones = {
   desactivar: false,
   reactivar: false,
   contactos: false,
+  anonimizar: false,
 };
 beforeEach(() => {
   mundo.fallan = false;
@@ -61,7 +64,7 @@ beforeEach(() => {
 });
 
 describe("accionesDelDirectorio", () => {
-  it("gerente o administrador (todas las acciones de partes): los cinco botones", async () => {
+  it("gerente (todas las acciones de partes): los seis botones", async () => {
     conPermisos(TODAS);
     expect(await acciones()).toEqual({
       crear: true,
@@ -69,10 +72,11 @@ describe("accionesDelDirectorio", () => {
       desactivar: true,
       reactivar: true,
       contactos: true,
+      anonimizar: true,
     });
   });
 
-  it("operador (sin desactivar ni reactivar): esos dos apagados y el resto activos", async () => {
+  it("operador con todo menos desactivar y reactivar: esos dos apagados y el resto activos", async () => {
     conPermisos(TODAS.filter((a) => a !== "partes.desactivar" && a !== "partes.reactivar"));
     expect(await acciones()).toEqual({
       crear: true,
@@ -80,6 +84,7 @@ describe("accionesDelDirectorio", () => {
       desactivar: false,
       reactivar: false,
       contactos: true,
+      anonimizar: true,
     });
   });
 
@@ -88,6 +93,13 @@ describe("accionesDelDirectorio", () => {
     expect((await acciones()).editar).toBe(false);
     conPermisos(TODAS.filter((a) => a !== "partes.editar"));
     expect((await acciones()).editar).toBe(false);
+  });
+
+  it("anonimizar solo con partes.anonimizar (la del gerente): sin ella, apagado aunque tenga todo lo demás", async () => {
+    conPermisos(TODAS.filter((a) => a !== "partes.anonimizar"));
+    expect((await acciones()).anonimizar).toBe(false);
+    conPermisos(["partes.anonimizar"]);
+    expect((await acciones()).anonimizar).toBe(true);
   });
 
   it("contactos pide vincular y desvincular: con una sola, apagado", async () => {

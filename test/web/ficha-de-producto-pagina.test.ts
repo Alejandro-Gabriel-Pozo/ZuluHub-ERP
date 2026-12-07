@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type * as SucursalElegida from "../../apps/web/servidor/sucursal-elegida";
 import { errorDeCodigo, type Respuesta } from "../../src/capacidades/experiencia/respuesta";
 
 /// <reference path="../../apps/web/ui/css-modules.d.ts" />
@@ -11,6 +12,12 @@ import { errorDeCodigo, type Respuesta } from "../../src/capacidades/experiencia
  * inesperado con la referencia y sin el código crudo). Un solo `h1`: el nombre del producto. Sin entrada en la barra: se llega por la dirección.
  */
 vi.mock("server-only", () => ({}));
+// La sucursal de la barra (dueño, 02/12/2026) sale de otra consulta: acá no hay sucursales que mostrar.
+vi.mock("../../apps/web/servidor/sucursal-elegida", async (importOriginal) => ({
+  ...(await importOriginal<typeof SucursalElegida>()),
+  sucursalDelPedido: () =>
+    Promise.resolve({ ok: true, dato: { elegibles: [], elegida: null, efectiva: "" } }),
+}));
 const mundo = vi.hoisted(
   (): {
     permisos: unknown;
@@ -21,6 +28,8 @@ const mundo = vi.hoisted(
     visibilidad: unknown;
     control: unknown;
     pedidosDeControl: string[];
+    existencia: unknown;
+    pedidosDeExistencia: string[];
   } => ({
     permisos: null,
     llamadas: [],
@@ -30,6 +39,8 @@ const mundo = vi.hoisted(
     visibilidad: null,
     control: null,
     pedidosDeControl: [],
+    existencia: null,
+    pedidosDeExistencia: [],
   }),
 );
 vi.mock("../../apps/web/servidor/composicion", () => ({
@@ -62,6 +73,10 @@ vi.mock("../../apps/web/servidor/control-de-stock", () => ({
   cargarElControlDeStock: (_contexto: unknown, id: string) => {
     mundo.pedidosDeControl.push(id);
     return Promise.resolve(mundo.control);
+  },
+  cargarLaExistenciaPropia: (_contexto: unknown, entrada: { productoId: string }) => {
+    mundo.pedidosDeExistencia.push(entrada.productoId);
+    return Promise.resolve(mundo.existencia);
   },
 }));
 vi.mock("../../apps/web/servidor/ocultar", () => ({
@@ -103,8 +118,11 @@ const FICHA = {
   nombre: "Milanesa",
   claseDeUso: "VENDIBLE",
   unidadBaseId: "UNIDAD",
+  activo: true,
   seVende: true,
+  seCompra: false,
   admiteControlDeStock: false,
+  admiteStockPropio: false,
   nombreDeCocina: "MILA",
   codigo: "MIL-1",
   codigoDeBarras: "12345678",
@@ -240,7 +258,7 @@ describe("la página de la ficha de datos de un producto", () => {
         .replace(/\s+/g, " ")
         .trim(),
     );
-    expect(rotulos.filter((r) => r !== "" && !/^(Inicio|Cuenta)/.test(r)).slice(-13)).toEqual([
+    expect(rotulos.filter((r) => r !== "" && !/^(Inicio|Cuenta)/.test(r)).slice(-14)).toEqual([
       "¿Qué es?",
       "Nombre",
       "Nombre de cocina",
@@ -255,6 +273,8 @@ describe("la página de la ficha de datos de un producto", () => {
       "Categoría",
       "Vigente desde",
       "Cambiar",
+      // El estado (Desactivar / Reactivar) va al final de la ficha, debajo de la clasificación.
+      "Desactivar",
     ]);
   });
 
@@ -410,6 +430,25 @@ describe("la página de la ficha de datos de un producto", () => {
     expect(t).toContain("Código de barras");
   });
 
+  it("un producto que se vende ofrece la solapa «Precios» (un enlace a sus precios); una clase que no se vende, no", async () => {
+    const marcado = await html();
+    expect(marcado).toMatch(
+      new RegExp(`<a [^>]*href="/catalogo/productos/${ID}/precios"[^>]*>Precios</a>`),
+    );
+    responde({
+      ok: true,
+      dato: {
+        ...FICHA,
+        claseDeUso: "INSUMO",
+        seVende: false,
+        nombreDeCocina: null,
+        alicuota: null,
+        seccion: null,
+      },
+    });
+    expect(await html()).not.toContain("/precios");
+  });
+
   it("un producto que se vende ofrece la solapa «Opciones» (un enlace a sus opciones); una clase que no se vende, no", async () => {
     const marcado = await html();
     expect(marcado).toMatch(
@@ -427,6 +466,25 @@ describe("la página de la ficha de datos de un producto", () => {
       },
     });
     expect(await html()).not.toContain("/opciones");
+  });
+
+  it("un producto que se compra ofrece la solapa «Cómo se compra» (un enlace a sus presentaciones); uno que no se compra, no", async () => {
+    expect(await html()).not.toContain("/compra");
+    responde({
+      ok: true,
+      dato: {
+        ...FICHA,
+        claseDeUso: "MATERIA_PRIMA",
+        seVende: false,
+        seCompra: true,
+        nombreDeCocina: null,
+        alicuota: null,
+        seccion: null,
+      },
+    });
+    expect(await html()).toMatch(
+      new RegExp(`<a [^>]*href="/catalogo/productos/${ID}/compra"[^>]*>Cómo se compra</a>`),
+    );
   });
 
   it("una alícuota guardada que el producto no ofrece se ve y su desplegable sale apagado", async () => {
@@ -514,5 +572,84 @@ describe("el tilde «Se controla el stock» en la página de la ficha (PR-3)", (
     responde({ ok: true, dato: { ...INSUMO, admiteControlDeStock: false } });
     expect(casilla(await html())).toBeUndefined();
     expect(mundo.pedidosDeControl).toEqual([]);
+  });
+});
+
+describe("«Se produce en tanda» y la franja de stock propio en la página de la ficha (PRO-A)", () => {
+  const ELABORADO = {
+    ...FICHA,
+    claseDeUso: "ELABORADO",
+    seVende: false,
+    admiteControlDeStock: false,
+    admiteStockPropio: true,
+  };
+  const conPlan = (
+    perillas: string[],
+    acciones = ["productos.ver", "productos.editar", "stock.ver", "articulos.controlar"],
+  ) => {
+    mundo.permisos = {
+      ok: true,
+      valor: {
+        acciones,
+        modulos: { activos: ["catalogo", "stock"], enSoloLectura: [] },
+        funcionesEncendidas: perillas,
+      },
+    };
+  };
+  const casilla = (marcado: string) =>
+    /<input[^>]*name="seControlaElStock"[^>]*>/.exec(marcado)?.[0];
+
+  beforeEach(() => {
+    mundo.visibilidad = { ok: false, error: errorDeCodigo("MODULO_EN_DESARROLLO") };
+    mundo.control = { ok: true, dato: { controlado: false } };
+    mundo.pedidosDeControl = [];
+    mundo.existencia = { ok: true, dato: { existencia: "12.5000", unidadId: "KG" } };
+    mundo.pedidosDeExistencia = [];
+    responde({ ok: true, dato: ELABORADO });
+  });
+
+  it("con la función «Producción» encendida: la casilla se llama «Se produce en tanda» y, apagada, la franja dice que descuenta sus ingredientes", async () => {
+    conPlan(["produccion"]);
+    const marcado = await html();
+    expect(casilla(marcado)).toBeDefined();
+    const t = await texto();
+    expect(t).toContain("Se produce en tanda");
+    expect(t).not.toContain("Se controla el stock");
+    expect(t).toContain("No tiene stock propio: descuenta sus ingredientes.");
+    expect(mundo.pedidosDeExistencia).toEqual([]);
+  });
+
+  it("encendido: la franja muestra la existencia propia", async () => {
+    conPlan(["produccion"]);
+    mundo.control = { ok: true, dato: { controlado: true } };
+    expect(await texto()).toContain("Tiene stock propio: 12,5 KG");
+    expect(mundo.pedidosDeExistencia).toEqual([ID]);
+    expect(casilla(await html())).toMatch(/checked/);
+  });
+
+  it("encendido y sin poder leer la existencia: no hay franja ni número inventado", async () => {
+    conPlan(["produccion"]);
+    mundo.control = { ok: true, dato: { controlado: true } };
+    mundo.existencia = { ok: false, error: errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA") };
+    const t = await texto();
+    expect(t).not.toContain("Tiene stock propio");
+    expect(t).not.toContain("No tiene stock propio");
+  });
+
+  it("sin la función «Producción» (o sin poder leer el plan): no se ofrece, ni se consulta el control ni la existencia; la ficha queda como estaba", async () => {
+    conPlan([]);
+    expect(casilla(await html())).toBeUndefined();
+    mundo.permisos = { ok: false, error: errorDeCodigo("SIN_PERMISO") };
+    expect(casilla(await html())).toBeUndefined();
+    expect(mundo.pedidosDeControl).toEqual([]);
+    expect(mundo.pedidosDeExistencia).toEqual([]);
+  });
+
+  it("si no se pudo leer el control (módulo `stock` sin activar): no se dibuja la casilla ni la franja", async () => {
+    conPlan(["produccion"]);
+    mundo.control = { ok: false, error: errorDeCodigo("MODULO_EN_DESARROLLO") };
+    const t = await texto();
+    expect(t).not.toContain("Se produce en tanda");
+    expect(t).not.toContain("stock propio");
   });
 });

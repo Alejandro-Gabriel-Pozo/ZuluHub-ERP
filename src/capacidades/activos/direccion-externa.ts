@@ -75,7 +75,7 @@ export interface DestinoValidado {
   readonly ruta: string;
   /** Siempre `https://` + host + ruta. */
   readonly url: string;
-  readonly variante: VarianteDeFoto | "LOGO";
+  readonly variante: VarianteDeFoto | "LOGO" | "PORTAL";
 }
 
 const CLOUDINARY = PROVEEDORES_DE_IMAGEN.CLOUDINARY;
@@ -111,7 +111,8 @@ function soloAsciiVisible(texto: string): boolean {
   return true;
 }
 
-function esCuenta(cuenta: unknown): cuenta is string {
+/** ¿Es una cuenta del proveedor? LA regla de forma de la cuenta, una sola vez: quien declara cuentas por empresa la usa y la base la copia (`cuenta_de_imagen_cuenta_ck`, 0102). */
+export function esCuenta(cuenta: unknown): cuenta is string {
   return (
     typeof cuenta === "string" &&
     cuenta.length >= 1 &&
@@ -130,12 +131,19 @@ function esVersion(version: unknown): boolean {
   );
 }
 
-/** Tramos separados por `/`, cada uno no vacío y de `[A-Za-z0-9_-]`: sin `..`, sin `%`, sin `.`. */
+/**
+ * Tramos separados por `/`; cada tramo, uno o más grupos no vacíos de `[A-Za-z0-9_-]` separados por UN solo `.` (decisión del dueño, 01/12/2026: `…_at_12.05.40_…`). Nunca un punto al principio o al final
+ * de un tramo, nunca `..`, nunca `%` ni barra invertida. La base copia la misma regla en `imagen_externa_valida` (0121) y una prueba compara las dos.
+ */
 function esIdPublico(id: unknown): boolean {
   return (
     typeof id === "string" &&
     id.length <= CLOUDINARY.largoMaximoDelId &&
-    id.split("/").every((tramo) => tramo.length >= 1 && formadoPor(tramo, ALFANUMERICOS))
+    id
+      .split("/")
+      .every((tramo) =>
+        tramo.split(".").every((grupo) => grupo.length >= 1 && formadoPor(grupo, ALFANUMERICOS)),
+      )
   );
 }
 
@@ -285,4 +293,16 @@ export function armarDestinoDeLogo(
   if (!sonPartesValidas(partes)) return err("PARTES_INVALIDAS");
   if (!cuentasDeclaradas.includes(partes.cuenta)) return err("CUENTA_NO_DECLARADA");
   return ok(destinoDe(partes, CLOUDINARY.transformacionDeLogo, "LOGO"));
+}
+
+/**
+ * Lo mismo para la IMAGEN del portal (variante B): una sola variante, con `c_limit` (achica sin recortar) a lo sumo `LADO_MAXIMO_DE_IMAGEN_DEL_PORTAL`. Las fotos de las tarjetas usan `armarDestino`.
+ */
+export function armarDestinoDeImagenDelPortal(
+  partes: PartesDeDireccion,
+  cuentasDeclaradas: readonly string[],
+): Resultado<DestinoValidado, ErrorDeDestino> {
+  if (!sonPartesValidas(partes)) return err("PARTES_INVALIDAS");
+  if (!cuentasDeclaradas.includes(partes.cuenta)) return err("CUENTA_NO_DECLARADA");
+  return ok(destinoDe(partes, CLOUDINARY.transformacionDeImagenDelPortal, "PORTAL"));
 }

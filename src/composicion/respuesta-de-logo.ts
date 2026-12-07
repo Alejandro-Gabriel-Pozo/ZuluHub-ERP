@@ -13,11 +13,16 @@ export const CABECERAS_DEL_LOGO_SERVIDO = {
 /** Todo lo que no es el 200 de la imagen: nunca se guarda (la puerta deja a ESTA ruta decidir su caché, así que lo dice ella). */
 const NO_SE_GUARDA = { "Cache-Control": "private, no-store" } as const;
 
-export function respuestaDelLogo(bytes: Uint8Array | null): Response {
+export function respuestaDelLogo(bytes: Uint8Array | null, privada = false): Response {
   if (bytes === null) return new Response(null, { status: 404, headers: NO_SE_GUARDA });
   return new Response(Buffer.from(bytes), {
     status: 200,
-    headers: { ...CABECERAS_DEL_LOGO_SERVIDO, "Content-Length": String(bytes.length) },
+    headers: {
+      ...CABECERAS_DEL_LOGO_SERVIDO,
+      // La imagen que ve quien administra (con sesión) solo la guarda ese navegador: nunca una caché compartida.
+      ...(privada ? { "Cache-Control": "private, max-age=86400" } : {}),
+      "Content-Length": String(bytes.length),
+    },
   });
 }
 

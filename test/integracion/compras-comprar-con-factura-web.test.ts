@@ -60,7 +60,7 @@ describe.skipIf(base === null)("composición web: Comprar y recibir con factura"
     fecha: "2026-10-10",
     vencimientoDePago: "",
     lineas: [{ renglon: 1, cantidadFacturada: "2000", precioNeto: "1", alicuota: "21" }],
-    percepciones: "",
+    percepciones: [],
     totalSegunFactura: "2420.00",
     cuitDelProveedor: cuitUnico(),
     condicionIva: "",
@@ -149,7 +149,7 @@ describe.skipIf(base === null)("composición web: Comprar y recibir con factura"
     }
   });
 
-  it("un total que no coincide con la suma se guarda igual, «tal como vino», y avisa; una letra que no era la esperada también", async () => {
+  it("un total que no coincide con la suma, dentro del tope de $ 1, se guarda igual, «tal como vino», y avisa; una letra que no era la esperada también", async () => {
     const { x, m } = await mundo();
     const r = await comprar(
       x.operador,
@@ -158,7 +158,7 @@ describe.skipIf(base === null)("composición web: Comprar y recibir con factura"
         factura: factura({
           tipo: "FACTURA_B",
           lineas: [{ renglon: 1, cantidadFacturada: "2000", precioNeto: "1", alicuota: null }],
-          totalSegunFactura: "2500.00",
+          totalSegunFactura: "2000.50",
         }),
       }),
     );
@@ -189,9 +189,12 @@ describe.skipIf(base === null)("composición web: Comprar y recibir con factura"
     expect(await movimientos(m)).toBe(0);
   });
 
-  it("el NIVEL lo decide el servidor: una factura en «Sin factura» es el genérico y no escribe", async () => {
+  it("el NIVEL lo decide el servidor: una factura en «Sin factura» dice que hay que activar «Con factura» (DEC-PAN-122) y no escribe", async () => {
     const sin = await mundo("COMPRA_SIMPLE");
-    esGenerico(await comprar(sin.x.operador, sin.x.sucursal, pedido(sin.m)));
+    expect(await comprar(sin.x.operador, sin.x.sucursal, pedido(sin.m))).toMatchObject({
+      ok: false,
+      error: { codigo: "COMPRAS_FACTURA_NO_CORRESPONDE_AL_NIVEL" },
+    });
     expect(await recepciones(sin.m)).toBe(0);
     expect(await comprobantes(sin.m)).toBe(0);
   });

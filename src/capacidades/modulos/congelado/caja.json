@@ -1,0 +1,110 @@
+{
+  "estado": "disponible",
+  "obligatorio": false,
+  "requiere": ["administracion"],
+  "usaSiExiste": ["facturacion"],
+  "datosRequeridos": [],
+  "implementadoPor": ["modulos/caja"],
+  "acciones": {
+    "cajas.ver": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
+    "cajas.crear": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "cajas.editar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "cajas.reactivar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "cajas.desactivar": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "medios_de_pago.crear": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "medios_de_pago.editar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "medios_de_pago.reactivar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "medios_de_pago.desactivar": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "cuentas_de_cobro.crear": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "cuentas_de_cobro.editar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "cuentas_de_cobro.reactivar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "cuentas_de_cobro.desactivar": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "sesiones_caja.abrir": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "sesiones_caja.iniciar_cierre": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "sesiones_caja.cancelar_cierre": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "sesiones_caja.cerrar": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "movimientos_caja.registrar_manual": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "movimientos_caja.ajustar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "movimientos_caja.anular": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "movimientos_caja.anular_de_otros": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "cobros.corregir_medio": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "declaraciones_de_total.registrar": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "salidas_de_dinero.registrar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "devoluciones.registrar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    }
+  }
+}

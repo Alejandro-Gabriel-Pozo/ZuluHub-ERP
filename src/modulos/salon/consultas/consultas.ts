@@ -1,13 +1,7 @@
-import { exigirPerilla, type ErrorDePerilla } from "../../../capacidades/planes/derechos";
-import { exigirSucursal, type ErrorDeAlcance } from "../../../capacidades/permisos/alcance";
-import { exigirAccion } from "../../../capacidades/permisos/exigir";
-import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
+import { exigirSucursal } from "../../../capacidades/permisos/alcance";
 import type { ContextoOperativo } from "../../../contexto/contexto";
-import { comprobarQueOpera, type EmpresaNoOpera } from "../../../contexto/estados";
-import { sucursalId, type SucursalId } from "../../../primitivas/identificadores/marca";
+import { sucursalId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
-import type { ErrorDePersistencia } from "../../../puertos/transacciones";
-import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
 import {
   calcularLasLineas,
   cuentasAbiertasPorAncla,
@@ -17,23 +11,23 @@ import {
 import { importeAJson, type ImporteJson } from "../../../primitivas/dinero/importe";
 import { ANCLA_DE_MESA } from "../casos-de-uso/cuenta-de-mesa";
 import { estadoDeMesa, type EstadoDeMesa } from "../dominio/estado-de-mesa";
+import type { CuentaDeLaFicha, FichaDeMesa, LineaDeLaFicha } from "./ficha-de-mesa";
 import type { Mesa } from "../persistencia/repositorio-de-mesas";
-import type { DependenciasDeConsultasDeSalon, TxDeConsultasDeSalon } from "./contrato";
-
-export type ErrorDeConsultaDeSalon =
-  | MotivoDeRechazo
-  | EmpresaNoOpera
-  | ErrorDeAlcance
-  | ErrorDePersistencia
-  | ErrorDePerilla
-  | "IDENTIFICADOR_INVALIDO"
-  | "MESA_NO_ENCONTRADA";
+import { crearConsultaDeCapacidad } from "./capacidad";
+import { previo, type ErrorDeConsultaDeSalon } from "./previo";
+import type { DependenciasDeConsultasDeSalon } from "./contrato";
+import {
+  numerosDeMesaDeCuentas,
+  type EntradaDeNumerosDeMesa,
+  type NumeroDeMesaDeUnaCuenta,
+} from "./numeros-de-mesa";
 
 type R<S> = Resultado<S, ErrorDeConsultaDeSalon>;
 
 const ARS = "ARS";
 const importe = (monto: string): ImporteJson => ({ moneda: ARS, monto });
 
+export type { ErrorDeConsultaDeSalon } from "./previo";
 export type FiltroDelMapa = "TODAS" | "LIBRES" | "EN_PEDIDO" | "OCUPADAS";
 export type EntradaDeMapaDeMesas = Readonly<{
   sucursalId: string;
@@ -62,71 +56,16 @@ export type MesaDelMapa = Readonly<{
 
 export type EntradaDeFichaDeMesa = Readonly<{ mesaId: string }>;
 
-export type LineaDeLaFicha = Readonly<{
-  lineaId: string;
-  posicion: number;
-  descripcion: string;
-  varianteNombre: string | null;
-  cantidad: string;
-  precioUnitario: string;
-  importe: string;
-  /** El importe de una línea compartida entre cuentas («Compartido»). */
-  compartida: boolean;
-  /** Estado de comanda: lo que falta enviar, lo que espera y lo enviado con su número de envío. */
-  comanda: "PARA_ENVIAR" | "ESPERA" | "ENVIADA";
-  numeroDeEnvio: number | null;
-  /** «De la mesa N»: el número de la mesa de la que vino el ítem por una unión. */
-  deLaMesa: number | null;
-}>;
-
-export type CuentaDeLaFicha = Readonly<{
-  cuentaId: string;
-  /** Número de la parte («Cuenta 2») si es una cuenta hija de una división. */
-  parte: number | null;
-  total: ImporteJson;
-  lineas: readonly LineaDeLaFicha[];
-}>;
-
-export type FichaDeMesa = Readonly<{
-  mesaId: string;
-  numero: number;
-  estado: EstadoDeMesa;
-  unidaAMesa: number | null;
-  cuentas: readonly CuentaDeLaFicha[];
-}>;
+export type { CuentaDeLaFicha, FichaDeMesa, LineaDeLaFicha } from "./ficha-de-mesa";
 
 export type EntradaDeListarMesas = Readonly<{
   sucursalId: string;
   incluirInactivas?: boolean | undefined;
 }>;
 
-/** El guard (`mesas.ver`), que la empresa opere, la perilla `salon` del plan y el alcance de sucursales de quien pide: lo primero de toda consulta. */
-async function previo(
-  tx: TxDeConsultasDeSalon,
-  contexto: ContextoOperativo,
-  dependencias: DependenciasDeConsultasDeSalon,
-): Promise<
-  Resultado<"TODAS" | readonly SucursalId[], MotivoDeRechazo | EmpresaNoOpera | ErrorDePerilla>
-> {
-  const permiso = await exigirAccion(dependencias.reglas, "mesas.ver", () =>
-    tx.autorizacion.delActor(contexto),
-  );
-  if (!permiso.ok) return permiso;
-  const opera = comprobarQueOpera(
-    contexto.empresaId,
-    await cargarEstadosDeLaEmpresa(tx, contexto.empresaId),
-  );
-  if (!opera.ok) return opera;
-  // El salón es un extra de pago: sin la perilla `salon` no se lee nada de él (las comandas, en cambio, no piden perilla).
-  const incluido = exigirPerilla(await tx.derechos.deLaEmpresa(contexto), "salon", {
-    empresaId: contexto.empresaId,
-  });
-  if (!incluido.ok) return incluido;
-  return ok(await tx.autorizacion.sucursalesDelActor(contexto));
-}
-
 export function crearConsultasDeSalon(dependencias: DependenciasDeConsultasDeSalon) {
   return {
+    ...crearConsultaDeCapacidad(dependencias),
     /** La lista de administración de las mesas de la sucursal, por número (sin las desactivadas salvo que se pidan). */
     listarMesas: (contexto: ContextoOperativo, entrada: EntradaDeListarMesas): Promise<R<Mesa[]>> =>
       dependencias.transacciones.ejecutar<Mesa[], ErrorDeConsultaDeSalon>(
@@ -146,6 +85,20 @@ export function crearConsultasDeSalon(dependencias: DependenciasDeConsultasDeSal
           );
         },
       ),
+
+    /** El número de la mesa de cada cuenta (SAL-F, cierre del día): las que no son de una mesa de la sucursal no aparecen (`numeros-de-mesa.ts`). */
+    numerosDeMesaDeCuentas: (
+      contexto: ContextoOperativo,
+      entrada: EntradaDeNumerosDeMesa,
+    ): Promise<R<readonly NumeroDeMesaDeUnaCuenta[]>> =>
+      dependencias.transacciones.ejecutar<
+        readonly NumeroDeMesaDeUnaCuenta[],
+        ErrorDeConsultaDeSalon
+      >({ contexto, aislamiento: "read committed", soloLectura: true }, async (tx) => {
+        const alcance = await previo(tx, contexto, dependencias);
+        if (!alcance.ok) return alcance;
+        return numerosDeMesaDeCuentas(tx, contexto, alcance.valor, entrada);
+      }),
 
     /**
      * El mapa de mesas de la sucursal (E7 §3.6): cada mesa activa con su estado DERIVADO de sus cuentas y envíos (no se guarda), en UNA pasada de lecturas
@@ -307,7 +260,7 @@ export function crearConsultasDeSalon(dependencias: DependenciasDeConsultasDeSal
           id: mesa.id,
         });
         let unidaAMesa: number | null = null;
-        let cuentasParaMostrar: { id: string; parte: number | null }[] = [];
+        let cuentasParaMostrar: { id: string; parte: number | null; cobrada: boolean }[] = [];
         if (abierta !== null) {
           const union = await tx.unionesYDivisiones.unionPorOrigen(empresaId, abierta.id);
           const division = await tx.unionesYDivisiones.divisionPorMadre(empresaId, abierta.id);
@@ -319,16 +272,21 @@ export function crearConsultasDeSalon(dependencias: DependenciasDeConsultasDeSal
               division.id,
             )) {
               const hija = await tx.cuentas.obtener(empresaId, parte.cuentaId as never);
-              if (hija !== null && hija.estado === "ABIERTA") {
-                cuentasParaMostrar.push({ id: hija.id, parte: parte.numero });
+              if (hija !== null && (hija.estado === "ABIERTA" || hija.estado === "CERRADA")) {
+                cuentasParaMostrar.push({
+                  id: hija.id,
+                  parte: parte.numero,
+                  cobrada: hija.estado === "CERRADA",
+                });
               }
             }
           } else {
-            cuentasParaMostrar = [{ id: abierta.id, parte: null }];
+            cuentasParaMostrar = [{ id: abierta.id, parte: null, cobrada: false }];
           }
         }
         const cuentas: CuentaDeLaFicha[] = [];
-        const resumenes: number[] = [];
+        // El estado de la mesa sale solo de las cuentas que siguen abiertas (una hija cobrada ya no cuenta).
+        const paraElEstado: { pendientes: number; envios: number }[] = [];
         for (const c of cuentasParaMostrar) {
           const lineas = await tx.cuentas.lineasDeCuenta(empresaId, c.id as never);
           const calculado = calcularLasLineas(lineas);
@@ -358,7 +316,9 @@ export function crearConsultasDeSalon(dependencias: DependenciasDeConsultasDeSal
               varianteNombre: l.varianteNombre,
               cantidad: l.cantidad,
               precioUnitario: l.precioUnitario,
+              pasoDeCantidad: l.pasoDeCantidad,
               importe: importes.get(l.id) ?? "0.00",
+              nota: f?.nota ?? null,
               compartida: l.importeFijo !== null,
               comanda: enviada
                 ? "ENVIADA"
@@ -366,27 +326,50 @@ export function crearConsultasDeSalon(dependencias: DependenciasDeConsultasDeSal
                   ? "ESPERA"
                   : "PARA_ENVIAR",
               numeroDeEnvio: f?.numeroDeEnvio ?? null,
+              envioId: f?.envioId ?? null,
               deLaMesa: unidas.has(l.id)
                 ? (numeroDeOrigen.get(unidas.get(l.id)?.mesaOrigenId ?? "") ?? null)
                 : null,
             };
           });
-          resumenes.push(lineasFicha.filter((x) => x.comanda !== "ENVIADA").length);
+          const enviadas = lineasFicha.filter((x) => x.comanda === "ENVIADA").length;
+          if (!c.cobrada) {
+            paraElEstado.push({ pendientes: lineasFicha.length - enviadas, envios: enviadas });
+          }
           cuentas.push({
             cuentaId: c.id,
             parte: c.parte,
+            cobrada: c.cobrada,
             total: importeAJson(calculado.total),
             lineas: lineasFicha,
           });
         }
         const estado = estadoDeMesa({
-          cuentas: cuentas.map((c, i) => ({
-            pendientes: resumenes[i] ?? 0,
-            envios: c.lineas.filter((l) => l.comanda === "ENVIADA").length,
-          })),
+          cuentas: paraElEstado,
           unidaAMesa,
         });
-        return ok({ mesaId: mesa.id, numero: mesa.numero, estado, unidaAMesa, cuentas });
+        // Los comensales viven en la cuenta de la mesa (o en la madre de una división); la cuenta de reserva de una unión no los lleva.
+        const ocupacion =
+          abierta === null || unidaAMesa !== null
+            ? null
+            : await tx.ocupaciones.obtener(empresaId, abierta.id);
+        return ok({
+          mesaId: mesa.id,
+          numero: mesa.numero,
+          estado,
+          unidaAMesa,
+          cuentas,
+          sillas: mesa.sillas,
+          ocupacion:
+            ocupacion === null
+              ? null
+              : {
+                  comensales: ocupacion.comensales,
+                  sillas: ocupacion.sillas,
+                  excedeLasSillas: ocupacion.excede,
+                  version: ocupacion.version,
+                },
+        });
       }),
   };
 }

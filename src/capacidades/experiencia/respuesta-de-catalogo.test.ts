@@ -12,7 +12,9 @@ describe("códigos públicos de la ficha de un producto", () => {
     expect(CLAVES_DE_ERRORES_DE_CATALOGO).toEqual({
       CATALOGO_NOMBRE_REPETIDO: "catalogo.error.nombre_repetido",
       CATALOGO_CODIGO_REPETIDO: "catalogo.error.codigo_repetido",
+      CATALOGO_NOMBRE_DE_DIRECCION_EN_USO: "catalogo.error.nombre_de_direccion_en_uso",
       CATALOGO_SECCION_REPETIDA: "catalogo.error.seccion_repetida",
+      CATALOGO_FAMILIA_REPETIDA: "catalogo.error.familia_repetida",
       CATALOGO_CODIGO_DE_BARRAS_INVALIDO: "catalogo.error.codigo_de_barras_invalido",
       CATALOGO_ELEGI_LA_ALICUOTA: "catalogo.error.elegi_la_alicuota",
       CATALOGO_FALTA_EL_NOMBRE: "catalogo.error.falta_el_nombre",
@@ -23,6 +25,8 @@ describe("códigos públicos de la ficha de un producto", () => {
       CATALOGO_CONSUMO_REPETIDO: "catalogo.error.insumo_ya_cargado",
       CATALOGO_CANTIDAD_INVALIDA: "catalogo.error.cantidad_mayor_que_cero",
       CATALOGO_SEGUNDA_VARIANTE: "catalogo.error.una_sola_variante",
+      CATALOGO_DESCRIPCION_LARGA: "catalogo.error.descripcion_larga",
+      CATALOGO_OPCIONES_DESACTUALIZADAS: "catalogo.error.otra_persona_cambio_las_opciones",
       CATALOGO_ACCION_NO_PERMITIDA: "catalogo.error.accion_no_permitida",
       CATALOGO_PRODUCTO_CON_EXISTENCIA: "catalogo.error.primero_existencia_en_cero",
       CATALOGO_PRODUCTO_CON_CONTEO_ABIERTO: "catalogo.error.conteo_abierto_con_el_producto",
@@ -33,12 +37,27 @@ describe("códigos públicos de la ficha de un producto", () => {
     expect(CATALOGO_DE_TEXTOS["catalogo.error.conteo_abierto_con_el_producto"].porDefecto).toBe(
       "Hay un conteo abierto con este producto.",
     );
+    // Opciones, ficha de la opción (DEC-CAT-024): textos aprobados por el dueño el 02/12/2026 (maqueta «Opciones del administrador» v3).
+    expect(CATALOGO_DE_TEXTOS["catalogo.error.descripcion_larga"].porDefecto).toBe(
+      "La descripción admite hasta 120 caracteres",
+    );
+    expect(CATALOGO_DE_TEXTOS["catalogo.error.otra_persona_cambio_las_opciones"].porDefecto).toBe(
+      "Otra persona cambió las opciones. Volvé a abrir el grupo.",
+    );
+    // Dirección elegida de la carta (DEC-CAT-017): texto aprobado por el dueño el 02/12/2026.
+    expect(CATALOGO_DE_TEXTOS["catalogo.error.nombre_de_direccion_en_uso"].porDefecto).toBe(
+      "Ese nombre ya está en uso",
+    );
     expect(CATALOGO_DE_TEXTOS["catalogo.error.nombre_repetido"].porDefecto).toBe(
       "Ya existe un producto con ese nombre",
     );
     // productos-secciones.html:333 (`sec.duplicada`), aprobado por el dueño el 12/11/2026 (pedido del orquestador del 15/11/2026).
     expect(CATALOGO_DE_TEXTOS["catalogo.error.seccion_repetida"].porDefecto).toBe(
       "Ya existe una sección con ese nombre",
+    );
+    // Familias de productos (DEC-CAT-010): la misma frase que la de las secciones, con «familia».
+    expect(CATALOGO_DE_TEXTOS["catalogo.error.familia_repetida"].porDefecto).toBe(
+      "Ya existe una familia con ese nombre",
     );
     expect(CATALOGO_DE_TEXTOS["catalogo.error.codigo_repetido"].porDefecto).toBe(
       "Ya existe un producto con ese código",

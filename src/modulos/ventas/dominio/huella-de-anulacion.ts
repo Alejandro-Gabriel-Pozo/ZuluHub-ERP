@@ -10,17 +10,13 @@ export type PedidoDeAnulacion = Readonly<{
   ejemplarBaseId: string;
   ejemplarNuevoId: string;
   motivo: string;
+  /** La caja de donde sale la devolución al anular un ticket COBRADO. Ausente en el resto: la huella es la de siempre, así una clave usada antes de VFCP-9 sigue dando la misma. Las líneas NO entran: las calcula el servidor. */
+  cajaId?: string | undefined;
 }>;
 
 export function huellaDeAnulacion(pedido: PedidoDeAnulacion): string {
+  const campos = [pedido.ticketId, pedido.ejemplarBaseId, pedido.ejemplarNuevoId, pedido.motivo];
   return createHash("sha256")
-    .update(
-      JSON.stringify([
-        pedido.ticketId,
-        pedido.ejemplarBaseId,
-        pedido.ejemplarNuevoId,
-        pedido.motivo,
-      ]),
-    )
+    .update(JSON.stringify(pedido.cajaId === undefined ? campos : [...campos, pedido.cajaId]))
     .digest("hex");
 }

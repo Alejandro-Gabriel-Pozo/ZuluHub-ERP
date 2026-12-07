@@ -1,8 +1,10 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
-import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
+import { err, type Resultado } from "../../../primitivas/resultado/resultado";
 import { esUuid } from "../dominio/identificadores";
 import { esNivelDeRecepcionSeparada } from "../dominio/recepcion-separada";
 import { motivoDeAnulacionDesdeTexto } from "../dominio/registrar-compra";
+import { puedeAnularLaFactura } from "./alcance-de-la-factura";
+import { anularElComprobanteDeProveedor } from "./anular-comprobante";
 import { autorizar, traducir } from "./comun";
 import type { DependenciasDeCompras } from "./contrato";
 import type { ErrorDeCompras } from "./errores";
@@ -12,7 +14,8 @@ type R<S> = Resultado<S, ErrorDeCompras>;
 export type EntradaDeAnularFactura = Readonly<{ comprobanteId: string; motivo: string }>;
 
 /**
- * Anular la factura de N3 o N4 cargada sola (una factura mal cargada tiene que poder anularse). Guard `comprobantes_de_proveedor.anular` (gerente y administrador). El
+ * Anular la factura de N3 o N4 cargada sola (una factura mal cargada tiene que poder anularse). Guard `comprobantes_de_proveedor.anular` (gerente y administrador) y ALCANCE (DEC-COM-165): con alcance sobre `TODAS` anula cualquiera; con alcance parcial, la que tiene recepción en una de sus sucursales y, si todavía no tiene
+ * recepción, solo la que él cargó y SI HOY conserva alcance sobre la sucursal desde la que la cargó (`sucursal_de_carga_id`: si se la quitaron, o quedó sin dato, solo `TODAS`); fuera de eso responde `COMPROBANTE_NO_ENCONTRADO`, como si no existiera. El
  * motivo es obligatorio y queda con quién y cuándo; el número de la factura queda libre (la única de duplicados mira solo las no anuladas) y nada se borra. FALLA CERRADO si la
  * factura tiene conciliaciones vivas (`COMPROBANTE_CONCILIADO`: primero se anulan, así lo recibido recupera su saldo) o un pago vigente (`COMPROBANTE_YA_PAGADO`, con el id del pago:
  * primero se anula el pago). Una ya anulada es `COMPROBANTE_ANULADO` y no escribe. La del atajo de N1 y N2 no se anula por acá (se anula con la compra). La factura se bloquea: anularla
@@ -50,27 +53,15 @@ export function armarAnularFactura(dependencias: DependenciasDeCompras) {
           ) {
             return err("COMPROBANTE_NO_ENCONTRADO");
           }
-          if (comprobante.estado === "ANULADO") return err("COMPROBANTE_ANULADO");
-          const saldos = await tx.conciliacionesDeCompra.saldosDeFactura(empresaId, comprobante.id);
-          if (saldos.some((s) => s.asignada !== "0.0000")) return err("COMPROBANTE_CONCILIADO");
-          const pago = await tx.pagosDeProveedor.vigenteDe(empresaId, comprobante.id);
-          if (pago !== null) return err({ error: "COMPROBANTE_YA_PAGADO", pagoId: pago.id });
-          const hecho = await tx.comprobantesDeProveedor.anular(empresaId, comprobante.id, {
-            por: persona,
-            en: contexto.ahora,
+          // Fuera de su alcance responde como «no existe» (ya bloqueada: el alcance se mira sobre lo que se va a anular).
+          if (!(await puedeAnularLaFactura(tx, contexto, persona, comprobante))) {
+            return err("COMPROBANTE_NO_ENCONTRADO");
+          }
+          return anularElComprobanteDeProveedor(tx, contexto, dependencias, comprobante, {
+            persona,
             motivo: motivo.valor,
-          });
-          if (!hecho) throw new Error("el comprobante ya no estaba registrado bajo bloqueo");
-          await tx.auditoria.registrar({
-            empresaId,
-            actorPersonaId: persona,
             accion: "FACTURA_ANULADA",
-            entidad: "comprobante_de_proveedor",
-            entidadId: comprobante.id,
-            antes: { estado: "REGISTRADO" },
-            despues: { estado: "ANULADO", motivo: motivo.valor },
           });
-          return ok({ anulada: true });
         },
       ),
     );

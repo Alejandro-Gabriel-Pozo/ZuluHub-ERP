@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-042",
+  "fecha": "2026-12-04",
+  "quien": "sesión",
+  "tipo": "DATOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Un pago a cuenta sin imputaciones ni «lo más antiguo» deja todo a favor; las dos juntas se rechazan. El proveedor debe estar activo y con rol proveedor: si no, no encontrado.",
+  "que_cambia": "Qué pasa si el pedido no dice a qué facturas va. Revertir: exigir una de las dos.",
+  "donde": "SUPUESTO del brief CP-2a-1 §3.2 (1); src/modulos/compras/dominio/pago-a-cuenta.ts"
+}

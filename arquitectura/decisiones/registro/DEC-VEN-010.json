@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-010",
+  "fecha": "2026-12-01",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Textos de las pantallas del servicio de la sucursal: Servicios, Servicio, Abrir servicio, Cerrar servicio, Abierto, Cerrado, Mesas con cuenta abierta, Total cobrado, Abrió, Cerró, Ver más.",
+  "que_cambia": "Lo que dicen la franja abrir/cerrar, la lista y el detalle de servicios y el control «Servicio sin cerrar» del cierre. Los cuatro primeros son palabras del dueño; el resto sale del diseño SAL-SRV §6.",
+  "donde": "Chat 01/12/2026 («Sí, a las 3», vía el orquestador Padre); src/capacidades/vocabulario/catalogo-ventas.ts (ventas.servicio.*) y catalogo-cierre.ts (cierre.control.servicio_sin_cerrar); apps/web/ui/plantillas/servicio/"
+}

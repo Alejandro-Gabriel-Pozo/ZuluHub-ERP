@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   CATALOGO_DE_MODELOS_DE_VIDRIERA,
   MODELO_DE_RESERVA,
+  MODELOS_ELEGIBLES_EN_LA_PANTALLA,
   esModeloDeVidriera,
   modeloEfectivo,
+  pideAhorroDeDatos,
   type EntradaDelModeloEfectivo,
 } from "./modelos";
 
@@ -100,6 +102,29 @@ describe("modeloEfectivo (§4.4, servidor)", () => {
   it("con Save-Data cae a Lista, sea cual sea la elección", () => {
     for (const elegido of ["LISTA", "CUADRICULA", "LIBRO"]) {
       expect(modeloEfectivo(entrada({ elegido, ahorroDeDatos: true }))).toBe("LISTA");
+    }
+  });
+});
+
+describe("pideAhorroDeDatos (encabezado Save-Data)", () => {
+  it("«on» lo pide, sin distinguir mayúsculas ni blancos de los costados", () => {
+    for (const valor of ["on", "ON", "On", " on ", "\ton"]) {
+      expect(pideAhorroDeDatos(valor), JSON.stringify(valor)).toBe(true);
+    }
+  });
+
+  it("ausente o cualquier otro valor no lo pide", () => {
+    for (const valor of [null, "", "off", "true", "1", "on,off", "no", " "]) {
+      expect(pideAhorroDeDatos(valor), JSON.stringify(valor)).toBe(false);
+    }
+  });
+});
+
+describe("MODELOS_ELEGIBLES_EN_LA_PANTALLA", () => {
+  it("son Lista y Libro, en ese orden; la Cuadrícula no se ofrece y todos son del catálogo", () => {
+    expect([...MODELOS_ELEGIBLES_EN_LA_PANTALLA]).toEqual(["LISTA", "LIBRO"]);
+    for (const m of MODELOS_ELEGIBLES_EN_LA_PANTALLA) {
+      expect(Object.keys(CATALOGO_DE_MODELOS_DE_VIDRIERA)).toContain(m);
     }
   });
 });

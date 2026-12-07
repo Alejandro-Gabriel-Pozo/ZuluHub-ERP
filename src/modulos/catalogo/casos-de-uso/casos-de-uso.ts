@@ -24,7 +24,16 @@ import {
   armarEditarFamilia,
   armarQuitarProductoDeFamilia,
 } from "./familias";
+import {
+  armarCrearFichaDeOpcion,
+  armarEditarFichaDeOpcion,
+  armarVincularFichaDeOpcion,
+} from "./fichas-de-opcion";
+import { armarMarcarGrupoEnLaGuia } from "./grupo-en-la-guia";
+import { armarGuardarGrupoDeOpciones } from "./guardar-grupo-de-opciones";
+import { armarDeclararCuentaDeImagen } from "./declarar-cuenta-de-imagen";
 import { armarGuardarCartaPublica } from "./guardar-carta-publica";
+import { armarRetirarCuentaDeImagen } from "./retirar-cuenta-de-imagen";
 import { armarGuardarConsumoDeGrupo } from "./guardar-consumo";
 import { armarDestacarRenglon, armarOrdenarRenglonesDeSeccion } from "./orden-de-carta";
 import { armarOcultarProducto } from "./ocultar-producto";
@@ -53,6 +62,11 @@ export function crearCasosDeUsoDeCatalogo(dependencias: DependenciasDeCatalogo) 
     editarOpciones: armarEditarOpciones(dependencias),
     guardarConsumoDeGrupo: armarGuardarConsumoDeGrupo(dependencias),
     copiarOpciones: armarCopiarOpciones(dependencias),
+    crearFichaDeOpcion: armarCrearFichaDeOpcion(dependencias),
+    editarFichaDeOpcion: armarEditarFichaDeOpcion(dependencias),
+    vincularFichaDeOpcion: armarVincularFichaDeOpcion(dependencias),
+    marcarGrupoEnLaGuia: armarMarcarGrupoEnLaGuia(dependencias),
+    guardarGrupoDeOpciones: armarGuardarGrupoDeOpciones(dependencias),
     crearPresentacion: armarCrearPresentacion(dependencias),
     editarPresentacion: armarEditarPresentacion(dependencias),
     crearSeccionDeCarta: armarCrearSeccionDeCarta(dependencias),
@@ -67,6 +81,8 @@ export function crearCasosDeUsoDeCatalogo(dependencias: DependenciasDeCatalogo) 
     desactivarNodoDeClasificacion: armarDesactivarNodoDeClasificacion(dependencias),
     reactivarNodoDeClasificacion: armarReactivarNodoDeClasificacion(dependencias),
     guardarCartaPublica: armarGuardarCartaPublica(dependencias),
+    declararCuentaDeImagen: armarDeclararCuentaDeImagen(dependencias),
+    retirarCuentaDeImagen: armarRetirarCuentaDeImagen(dependencias),
     ocultarProducto: armarOcultarProducto(dependencias),
     crearFamilia: armarCrearFamilia(dependencias),
     editarFamilia: armarEditarFamilia(dependencias),

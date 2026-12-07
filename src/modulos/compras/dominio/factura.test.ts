@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   camposDeHuellaDeFactura,
   leerFactura,
+  leerPercepciones,
   razonSocialDeLaParte,
   repartirConciliacionDeAtajo,
   tributosDeLaPantalla,
@@ -55,7 +56,7 @@ describe("leerFactura", () => {
         fecha: "2026-10-10",
         vencimientoDePago: null,
         lineas: [{ renglon: 1, cantidadFacturada: "2000", precioNeto: "1", alicuota: "21" }],
-        percepciones: null,
+        percepciones: [],
         totalSegunFactura: "2420.00",
         cuitDelProveedor: null,
         condicionIva: null,
@@ -66,7 +67,7 @@ describe("leerFactura", () => {
     const r = leerFactura(
       factura({
         vencimientoDePago: "2026-11-10",
-        percepciones: "10.00",
+        percepciones: [{ tipo: "PERCEPCION_IVA", importe: "10.00" }],
         cuitDelProveedor: "30-12345678-9",
         condicionIva: "MONOTRIBUTO",
         moneda: "ARS",
@@ -75,7 +76,7 @@ describe("leerFactura", () => {
     );
     expect(r.ok && r.valor).toMatchObject({
       vencimientoDePago: "2026-11-10",
-      percepciones: "10.00",
+      percepciones: [{ tipo: "PERCEPCION_IVA", importe: "10.00", descripcion: null }],
       cuitDelProveedor: "30-12345678-9",
       condicionIva: "MONOTRIBUTO",
     });
@@ -93,7 +94,7 @@ describe("leerFactura", () => {
     );
     expect(r.ok && r.valor).toMatchObject({
       vencimientoDePago: null,
-      percepciones: null,
+      percepciones: [],
       cuitDelProveedor: null,
       condicionIva: null,
     });
@@ -184,7 +185,11 @@ describe("leerFactura", () => {
     });
     expect(leerFactura(factura({ percepciones: 10 }))).toEqual({
       ok: false,
-      error: "TOTAL_INVALIDO",
+      error: "TRIBUTO_INVALIDO",
+    });
+    expect(leerFactura(factura({ percepciones: "10.00" }))).toEqual({
+      ok: false,
+      error: "TRIBUTO_INVALIDO",
     });
     expect(leerFactura(factura({ cuitDelProveedor: 30123456789 }))).toEqual({
       ok: false,
@@ -202,11 +207,74 @@ describe("leerFactura", () => {
   });
 });
 
+describe("leerFactura: período", () => {
+  it("sin período no trae la clave; con AAAA-MM trae el primer día del mes; null y vacío son «no hay»", () => {
+    const sin = leerFactura(factura());
+    expect(sin.ok && "periodo" in sin.valor).toBe(false);
+    for (const vacio of [null, ""]) {
+      const r = leerFactura(factura({ periodo: vacio }));
+      expect(r.ok && "periodo" in r.valor).toBe(false);
+    }
+    expect(leerFactura(factura({ periodo: "2026-12" }))).toMatchObject({
+      ok: true,
+      valor: { periodo: "2026-12-01" },
+    });
+  });
+
+  it("un período mal formado es PERIODO_INVALIDO", () => {
+    for (const malo of ["2026-13", "2026-12-01", "dic", 202612]) {
+      expect(leerFactura(factura({ periodo: malo }))).toEqual({
+        ok: false,
+        error: "PERIODO_INVALIDO",
+      });
+    }
+  });
+});
+
+describe("leerFactura: motivo del cambio de condición de IVA (COM-03b)", () => {
+  it("sin motivo no trae la clave; null y vacío son «no vino»; un motivo válido se recorta", () => {
+    const sin = leerFactura(factura());
+    expect(sin.ok && "motivoDeCondicionDistinta" in sin.valor).toBe(false);
+    for (const vacio of [null, ""]) {
+      const r = leerFactura(factura({ motivoDeCondicionDistinta: vacio }));
+      expect(r.ok && "motivoDeCondicionDistinta" in r.valor).toBe(false);
+    }
+    expect(
+      leerFactura(factura({ motivoDeCondicionDistinta: "  Pasó a monotributo  " })),
+    ).toMatchObject({
+      ok: true,
+      valor: { motivoDeCondicionDistinta: "Pasó a monotributo" },
+    });
+  });
+  it("un motivo que no es válido es MOTIVO_REQUERIDO", () => {
+    for (const malo of ["   ", "123", "dos\nlíneas", "a".repeat(501), 7]) {
+      expect(leerFactura(factura({ motivoDeCondicionDistinta: malo }))).toEqual({
+        ok: false,
+        error: "MOTIVO_REQUERIDO",
+      });
+    }
+  });
+  it("el motivo entra a la huella SOLO si vino, distinguible del período: sin él la huella es la de siempre", () => {
+    const campos = (extra: Record<string, unknown> = {}) => {
+      const r = leerFactura(factura(extra));
+      if (!r.ok) throw new Error("factura de prueba inválida");
+      return camposDeHuellaDeFactura(r.valor);
+    };
+    const sin = campos();
+    const con = campos({ motivoDeCondicionDistinta: "Cambio de condición" });
+    expect(con.slice(0, sin.length)).toEqual(sin);
+    expect(con).toHaveLength(sin.length + 1);
+    expect(con.at(-1)).toBe("motivo-de-condicion:Cambio de condición");
+    const conPeriodo = campos({ periodo: "2026-12" });
+    expect(conPeriodo).not.toEqual(con);
+  });
+});
+
 describe("camposDeHuellaDeFactura", () => {
   const leida = leerFactura(
     factura({
       vencimientoDePago: "2026-11-10",
-      percepciones: "5",
+      percepciones: [{ tipo: "PERCEPCION_IVA", importe: "5" }],
       cuitDelProveedor: "30",
       condicionIva: "MONOTRIBUTO",
     }),
@@ -219,28 +287,149 @@ describe("camposDeHuellaDeFactura", () => {
       123,
       "2026-10-10",
       "2026-11-10",
-      "5",
+      '[["PERCEPCION_IVA","5",null]]',
       "2420.00",
       "30",
       "MONOTRIBUTO",
       '[[1,"2000","1","21"]]',
     ]);
   });
+
+  it("el período entra al final SOLO si se informó: sin él la huella es la de siempre", () => {
+    const con = leerFactura(factura({ periodo: "2026-12" }));
+    if (!con.ok) throw new Error("factura de prueba inválida");
+    expect(camposDeHuellaDeFactura(con.valor)).toEqual([
+      ...camposDeHuellaDeFactura(leida.valor).slice(0, 2),
+      123,
+      "2026-10-10",
+      null,
+      null,
+      "2420.00",
+      null,
+      null,
+      '[[1,"2000","1","21"]]',
+      "2026-12-01",
+    ]);
+  });
 });
 
 describe("tributosDeLaPantalla", () => {
-  it("una percepción es un tributo sin clasificar; vacía o en cero no es nada", () => {
-    expect(tributosDeLaPantalla("12.50")).toEqual([
-      { tipo: "PERCEPCION_SIN_CLASIFICAR", importe: "12.50" },
+  it("cada percepción es un tributo de su tipo; sin percepciones no hay tributos", () => {
+    expect(
+      tributosDeLaPantalla([
+        { tipo: "PERCEPCION_IVA", importe: "12.50", descripcion: null },
+        { tipo: "OTRO_TRIBUTO", importe: "3", descripcion: "Tasa" },
+      ]),
+    ).toEqual([
+      { tipo: "PERCEPCION_IVA", importe: "12.50" },
+      { tipo: "OTRO_TRIBUTO", importe: "3", descripcion: "Tasa" },
     ]);
-    expect(tributosDeLaPantalla(null)).toEqual([]);
-    expect(tributosDeLaPantalla("0")).toEqual([]);
-    expect(tributosDeLaPantalla("0.00")).toEqual([]);
+    expect(tributosDeLaPantalla([])).toEqual([]);
   });
-  it("un texto que no es decimal pasa tal cual (lo rechaza el cálculo del comprobante)", () => {
-    expect(tributosDeLaPantalla("abc")).toEqual([
-      { tipo: "PERCEPCION_SIN_CLASIFICAR", importe: "abc" },
+});
+
+describe("leerPercepciones", () => {
+  it("ausente, null o lista vacía no es nada", () => {
+    for (const v of [undefined, null, []]) expect(leerPercepciones(v)).toEqual([]);
+  });
+
+  it("lee una por tipo y las deja en el orden fijo de los tipos, venga como venga", () => {
+    const r = leerPercepciones([
+      { tipo: "OTRO_TRIBUTO", importe: "1.50", descripcion: "Tasa vial" },
+      { tipo: "PERCEPCION_INGRESOS_BRUTOS", importe: "20" },
+      { tipo: "PERCEPCION_IVA", importe: "5.25", descripcion: null },
     ]);
+    expect(r).toEqual([
+      { tipo: "PERCEPCION_IVA", importe: "5.25", descripcion: null },
+      { tipo: "PERCEPCION_INGRESOS_BRUTOS", importe: "20", descripcion: null },
+      { tipo: "OTRO_TRIBUTO", importe: "1.50", descripcion: "Tasa vial" },
+    ]);
+  });
+
+  it("acepta los seis tipos que se cargan, uno por cada uno", () => {
+    const tipos = [
+      "PERCEPCION_IVA",
+      "PERCEPCION_OTROS_NACIONALES",
+      "PERCEPCION_INGRESOS_BRUTOS",
+      "PERCEPCION_MUNICIPAL",
+      "IMPUESTO_INTERNO",
+    ];
+    const r = leerPercepciones([
+      ...tipos.map((tipo) => ({ tipo, importe: "1" })),
+      { tipo: "OTRO_TRIBUTO", importe: "1", descripcion: "x" },
+    ]);
+    expect(r?.map((p) => p.tipo)).toEqual([...tipos, "OTRO_TRIBUTO"]);
+  });
+
+  it("rechaza lo que no está permitido", () => {
+    const malas: unknown[] = [
+      "10.00",
+      10,
+      {},
+      [null],
+      ["x"],
+      [{ tipo: "PERCEPCION_SIN_CLASIFICAR", importe: "1" }],
+      [{ tipo: "OTRA", importe: "1" }],
+      [{ importe: "1" }],
+      [{ tipo: "PERCEPCION_IVA" }],
+      [{ tipo: "PERCEPCION_IVA", importe: 1 }],
+      [{ tipo: "PERCEPCION_IVA", importe: "-1" }],
+      [{ tipo: "PERCEPCION_IVA", importe: "abc" }],
+      [{ tipo: "PERCEPCION_IVA", importe: "1", base: "100" }],
+      [{ tipo: "PERCEPCION_IVA", importe: "1", descripcion: "x" }],
+      [{ tipo: "OTRO_TRIBUTO", importe: "1" }],
+      [{ tipo: "OTRO_TRIBUTO", importe: "1", descripcion: "" }],
+      [{ tipo: "OTRO_TRIBUTO", importe: "1", descripcion: 5 }],
+      [
+        { tipo: "PERCEPCION_IVA", importe: "1" },
+        { tipo: "PERCEPCION_IVA", importe: "2" },
+      ],
+    ];
+    for (const m of malas) expect(leerPercepciones(m), JSON.stringify(m)).toBeNull();
+  });
+
+  it("un importe en cero es «no hay» y se descarta; lo demás de esa fila igual tiene que ser válido y su tipo cuenta como usado", () => {
+    expect(
+      leerPercepciones([
+        { tipo: "PERCEPCION_IVA", importe: "0" },
+        { tipo: "PERCEPCION_MUNICIPAL", importe: "0.00" },
+        { tipo: "OTRO_TRIBUTO", importe: "0.00" },
+        { tipo: "IMPUESTO_INTERNO", importe: "4" },
+      ]),
+    ).toEqual([{ tipo: "IMPUESTO_INTERNO", importe: "4", descripcion: null }]);
+    expect(
+      leerPercepciones([{ tipo: "PERCEPCION_IVA", importe: "0", descripcion: "x" }]),
+    ).toBeNull();
+    expect(
+      leerPercepciones([
+        { tipo: "PERCEPCION_IVA", importe: "0" },
+        { tipo: "PERCEPCION_IVA", importe: "5" },
+      ]),
+    ).toBeNull();
+  });
+
+  it("no pasa de seis", () => {
+    const siete = Array.from({ length: 7 }, () => ({ tipo: "PERCEPCION_IVA", importe: "1" }));
+    expect(leerPercepciones(siete)).toBeNull();
+  });
+});
+
+describe("huella de las percepciones", () => {
+  const huella = (percepciones: unknown) => {
+    const r = leerFactura(factura({ percepciones }));
+    if (!r.ok) throw new Error("factura de prueba inválida");
+    return camposDeHuellaDeFactura(r.valor);
+  };
+  it("sin percepciones la huella es la de siempre (null en su lugar)", () => {
+    expect(huella([])[5]).toBeNull();
+    expect(huella(undefined)).toEqual(huella(null));
+  });
+  it("el orden en que llegan no cambia la huella; cambiar un importe o un tipo sí", () => {
+    const a = { tipo: "PERCEPCION_IVA", importe: "5" };
+    const b = { tipo: "PERCEPCION_MUNICIPAL", importe: "2" };
+    expect(huella([a, b])).toEqual(huella([b, a]));
+    expect(huella([a, b])).not.toEqual(huella([a, { ...b, importe: "3" }]));
+    expect(huella([a])).not.toEqual(huella([{ ...a, tipo: "IMPUESTO_INTERNO" }]));
   });
 });
 

@@ -2,6 +2,7 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { claveDeNombre } from "../../../primitivas/texto/nombre-de-producto";
 import { vendeLaClase } from "../dominio/clases";
+import { laFichaCorrespondeALaOpcion } from "../dominio/ficha-de-opcion";
 import {
   copiaDeOpcionesId,
   esUuid,
@@ -92,7 +93,14 @@ export function armarCopiarOpciones(dependencias: DependenciasDeCatalogo) {
           contexto.ahora,
         );
 
+        // Lo que la copia lleva de la ficha es el VÍNCULO (un id), no el texto: la descripción sigue siendo una sola. Solo se lleva el de una ficha activa que
+        // todavía corresponde al grupo y al nombre de la opción copiada (la base lo exige).
+        const fichasDelOrigen = await tx.fichasDeOpcion.fichasActivasDeLasOpciones(
+          empresaId,
+          origen.id,
+        );
         let gruposCopiados = 0;
+        let gruposEnLaGuia = 0;
         let opcionesCopiadas = 0;
         let preciosCopiados = 0;
         for (const { grupo, opciones: activas } of gruposACopiar) {
@@ -104,18 +112,32 @@ export function armarCopiarOpciones(dependencias: DependenciasDeCatalogo) {
             esObligatorio: grupo.esObligatorio,
             admiteVarias: grupo.admiteVarias,
             seMuestraEnCarta: grupo.seMuestraEnCarta,
+            // Lo que la copia lleva de la guía es la MARCA del grupo (0127): quien copia un plato con su guarnición en la guía no tiene que volver a marcarla.
+            ...(grupo.apareceEnLaGuia === true ? { apareceEnLaGuia: true } : {}),
             orden: grupo.orden,
             activo: true,
           });
           gruposCopiados += 1;
+          if (grupo.apareceEnLaGuia === true) gruposEnLaGuia += 1;
           for (const o of activas) {
+            const nombreClave = claveDeNombre(o.nombre);
+            const ficha = fichasDelOrigen.get(o.id);
+            const fichaId =
+              ficha !== undefined &&
+              laFichaCorrespondeALaOpcion(ficha, {
+                grupoClave: claveDeNombre(grupo.nombre),
+                nombreClave,
+              })
+                ? ficha.id
+                : null;
             const nueva = await tx.opciones.insertarOpcion(
               empresaId,
               destino.id,
               grupoDeEleccionesId(nuevoGrupo),
               {
-                nombreClave: claveDeNombre(o.nombre),
+                nombreClave,
                 orden: o.orden,
+                fichaId,
               },
             );
             await tx.opciones.insertarVersion(empresaId, {
@@ -184,6 +206,7 @@ export function armarCopiarOpciones(dependencias: DependenciasDeCatalogo) {
             origenId: origen.id,
             copiaId,
             gruposCopiados,
+            gruposEnLaGuia,
             opcionesCopiadas,
             preciosCopiados,
           },

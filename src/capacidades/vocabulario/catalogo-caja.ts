@@ -61,6 +61,35 @@ export const TEXTOS_DE_CAJA = {
   // MEDIOS, tabla «(reutilizados)»: los dos avisos de error de esta pantalla («Ya existe un medio con ese nombre» y el genérico).
   "caja.error.medio_repetido": { porDefecto: "Ya existe un medio con ese nombre" },
   "caja.error.accion_no_permitida": { porDefecto: "Esta acción no está permitida" },
+  // Motivo que la persona puede corregir (DEC-PAN-122; tabla de textos aprobada por el dueño el 05/12/2026).
+  "caja.error.servicio_abierto": {
+    porDefecto: "Hay servicios abiertos. Cobralos o cerralos antes de cerrar la caja.",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "src/composicion/errores-de-caja.ts",
+        nombre: "traducirErrorDeCaja",
+      },
+    ],
+    fuente: { decision: "DEC-PAN-122" },
+  },
+  // DEC-CAJ-100 / DEC-CAJ-103 (aprobado por el dueño el 05/12/2026, «mensaje por motivo corregible»): una salida en efectivo, o una devolución en efectivo, que dejaría la caja por debajo de cero.
+  "caja.error.sin_efectivo_suficiente": {
+    porDefecto: "No hay efectivo suficiente en la caja para esta salida.",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "src/composicion/errores-de-caja.ts",
+        nombre: "traducirErrorDeCaja",
+      },
+      {
+        como: "FUNCION",
+        archivo: "src/composicion/errores-de-compras.ts",
+        nombre: "traducirErrorDeCompras",
+      },
+    ],
+    fuente: { decision: "DEC-CAJ-100" },
+  },
   // MOSTRADOR, lista «(reutilizados)» de `caja.html` (línea 282; ya aprobados en la versión anterior de la pantalla): título de la pantalla y de la barra, el estado de la caja y «Abrir caja».
   // «Abierta» y «Cerrada» son las del estado de la sesión de caja (`caja.html`, `pillS`). «Jornada» y «Corte» arman la cabecera «Jornada {fecha} · Corte {hora}» (M14 de `textos-mostrador-pendientes.md`,
   // aprobado el 15/11/2026, DDD:171). «Cancelar» es la de todos los modales (`catalogo.accion.cancelar`).
@@ -101,4 +130,219 @@ export const TEXTOS_DE_CAJA = {
   "caja.movimiento.cobro": { porDefecto: "Cobro" },
   "caja.movimiento.fondo_inicial": { porDefecto: "Fondo inicial" },
   "caja.movimiento.anulacion": { porDefecto: "Anulación" },
+  // «QUÉ FALTA» EN LA CAJA (PR-CAJ-2, F-05; DEC-CAJ-105: textos aprobados por el dueño el 05/12/2026). Se muestran en `/caja` cuando la sucursal no tiene caja; el enlace usa el título que ya tiene la
+  // pantalla de cajas (`caja.cajas.titulo`) y solo se ofrece a quien puede crearla; a los demás se les dice a quién pedírselo. Revertirlo es sacar estas dos claves y el bloque de `PantallaDeCaja`.
+  "caja.configuracion.falta_caja": {
+    porDefecto: "Todavía no hay una caja en esta sucursal.",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/caja/PantallaDeCaja.tsx",
+        nombre: "PantallaDeCaja",
+      },
+    ],
+    fuente: { decision: "DEC-CAJ-105" },
+  },
+  "caja.configuracion.pedirselo_a_quien_administra": {
+    porDefecto: "Pedile a quien administra que la cree.",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/caja/PantallaDeCaja.tsx",
+        nombre: "PantallaDeCaja",
+      },
+    ],
+    fuente: { decision: "DEC-CAJ-105" },
+  },
+  // NOMBRES DE LOS MOVIMIENTOS (PR-CAJ-2, F-06; DEC-CAJ-105): la lista de movimientos de la sesión muestra el nombre por el origen (nunca la clase interna). «Pago a proveedor» y «Egreso manual» los aprobó el dueño el 05/12/2026;
+  // «Ingreso manual», «Ajuste» y «Devolución» los aceptó Padre por delegación (fila 173; palabras ya usadas en el sistema, sin dinero, permisos ni fiscal). «Salida de dinero» reusa `caja.salida.titulo`.
+  "caja.movimiento.pago_a_proveedor": {
+    porDefecto: "Pago a proveedor",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/caja/modelo-de-la-caja.ts",
+        nombre: "rotuloDelMovimiento",
+      },
+    ],
+    fuente: { decision: "DEC-CAJ-105" },
+  },
+  "caja.movimiento.egreso_manual": {
+    porDefecto: "Egreso manual",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/caja/modelo-de-la-caja.ts",
+        nombre: "rotuloDelMovimiento",
+      },
+    ],
+    fuente: { decision: "DEC-CAJ-105" },
+  },
+  "caja.movimiento.ingreso_manual": {
+    porDefecto: "Ingreso manual",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/caja/modelo-de-la-caja.ts",
+        nombre: "rotuloDelMovimiento",
+      },
+    ],
+    fuente: { decision: "DEC-CAJ-105" },
+  },
+  "caja.movimiento.ajuste": {
+    porDefecto: "Ajuste",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/caja/modelo-de-la-caja.ts",
+        nombre: "rotuloDelMovimiento",
+      },
+    ],
+    fuente: { decision: "DEC-CAJ-105" },
+  },
+  "caja.movimiento.devolucion": {
+    porDefecto: "Devolución",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/caja/modelo-de-la-caja.ts",
+        nombre: "rotuloDelMovimiento",
+      },
+    ],
+    fuente: { decision: "DEC-CAJ-105" },
+  },
+  // SALIDA DE DINERO (maqueta M2 `salida-de-dinero.html`, tabla de textos; DEC-VEN-007, pendiente de OK del dueño): «Salida de dinero» es palabra del dueño; los demás son los textos
+  // «A CONFIRMAR» de la maqueta. «Motivo», «Anular», «Escribí el motivo», «Importe», «Cancelar», «Anulado», «Efectivo» y el genérico reusan las claves ya aprobadas.
+  "caja.salida.titulo": {
+    porDefecto: "Salida de dinero",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx",
+        nombre: "FormularioDeSalidaDeDinero",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-007" },
+  },
+  "caja.salida.categoria.retiro_del_dueno": {
+    porDefecto: "Retiro del dueño",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/caja/modelo-de-salida-de-dinero.ts",
+        nombre: "categoriasDeSalida",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-007" },
+  },
+  "caja.salida.categoria.gasto_menor": {
+    porDefecto: "Gasto menor",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/caja/modelo-de-salida-de-dinero.ts",
+        nombre: "categoriasDeSalida",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-007" },
+  },
+  "caja.salida.categoria.adelanto_de_sueldo": {
+    porDefecto: "Adelanto de sueldo",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/caja/modelo-de-salida-de-dinero.ts",
+        nombre: "categoriasDeSalida",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-007" },
+  },
+  "caja.salida.categoria.propina_entregada": {
+    porDefecto: "Propina entregada",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/caja/modelo-de-salida-de-dinero.ts",
+        nombre: "categoriasDeSalida",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-007" },
+  },
+  "caja.salida.categoria.otro": {
+    porDefecto: "Otro",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/caja/modelo-de-salida-de-dinero.ts",
+        nombre: "categoriasDeSalida",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-007" },
+  },
+  "caja.salida.campo.categoria": {
+    porDefecto: "Categoría",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx",
+        nombre: "FormularioDeSalidaDeDinero",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-007" },
+  },
+  "caja.salida.campo.quien_recibio": {
+    porDefecto: "Quién recibió",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx",
+        nombre: "FormularioDeSalidaDeDinero",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-007" },
+  },
+  "caja.salida.campo.referencia": {
+    porDefecto: "Referencia",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx",
+        nombre: "FormularioDeSalidaDeDinero",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-007" },
+  },
+  "caja.salida.sin_identificar": {
+    porDefecto: "Sin identificar",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx",
+        nombre: "FormularioDeSalidaDeDinero",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-007" },
+  },
+  "caja.salida.registrar": {
+    porDefecto: "Registrar salida",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx",
+        nombre: "FormularioDeSalidaDeDinero",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-007" },
+  },
+  "caja.salida.registrada": {
+    porDefecto: "Salida registrada",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx",
+        nombre: "FormularioDeSalidaDeDinero",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-007" },
+  },
 } as const;

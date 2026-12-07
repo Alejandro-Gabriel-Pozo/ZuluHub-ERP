@@ -5,6 +5,15 @@ import {
 } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import { RUTA_DE_PRODUCTOS } from "./filtros-de-productos";
+import {
+  armarElRotuloDeLaReceta,
+  armarLaFichaDeLaFila,
+  armarLosTextosDeLaFicha,
+  FILA_NUEVA,
+  type FichaDeLaFilaArmada,
+  type FichaDeLaPantalla,
+  type TextosDeLaFicha,
+} from "./modelo-de-ficha-de-opcion";
 import { valorInicialDelCampo } from "./modelo-de-precios-de-producto";
 
 /**
@@ -38,7 +47,17 @@ export type GrupoDeLaPantalla = Readonly<{
   esObligatorio: boolean;
   admiteVarias: boolean;
   seMuestraEnCarta: boolean;
-  opciones: readonly Readonly<{ id: string; nombre: string; recargo: string }>[];
+  /** Si el grupo entra en la guía de la carta (DEC-CAT-023); la variante nunca. Ausente: «no». */
+  apareceEnLaGuia?: boolean;
+  opciones: readonly Readonly<{
+    id: string;
+    nombre: string;
+    recargo: string;
+    /** Derivado del consumo de la versión vigente (DEC-CAT-022). Ausente: sin rótulo. */
+    llevaReceta?: boolean;
+    /** La ficha de la opción (DEC-CAT-021); `null` o ausente si no tiene. */
+    ficha?: FichaDeLaPantalla | null;
+  }>[];
 }>;
 
 export type OpcionesDeLaPantalla = Readonly<{
@@ -115,6 +134,8 @@ export type OpcionesArmadas = Readonly<{
       editar: BotonDeNavegacion;
       /** «Qué consume»: se ve siempre; sin permiso va apagado. */
       consumo: BotonDeNavegacion;
+      /** «En la guía» si el grupo aparece en la guía de la carta; `null` si no. */
+      enLaGuia: string | null;
     }>[];
   }>;
   agregar: BotonDeNavegacion;
@@ -158,6 +179,7 @@ export function armarLasOpciones(
         ),
         editar: boton(rutaDeUnGrupo(o.id, g.id), "catalogo.accion.editar"),
         consumo: boton(rutaDelConsumo(o.id, g.id), "catalogo.consumo.que_consume"),
+        enLaGuia: g.apareceEnLaGuia === true ? texto(d, "catalogo.opciones.en_la_guia") : null,
       })),
     },
     agregar: boton(rutaDeUnGrupoNuevo(o.id), "catalogo.opciones.agregar_grupo"),
@@ -171,6 +193,12 @@ export type FilaDeOpcionArmada = Readonly<{
   nombre: string;
   /** El recargo como texto canónico con dos decimales, o `""` si tiene más decimales que el campo (no se muestra recortado). */
   recargo: string;
+  /** La descripción de su ficha (`""` si no tiene): una por empresa, grupo y nombre; la leen todos los platos que la usan. */
+  descripcion: string;
+  /** La ficha ya en texto («Se usa en 4 platos») y si está activa; `null` si la opción no tiene ficha. */
+  ficha: FichaDeLaFilaArmada | null;
+  /** «Lleva receta» / «Sin receta», de solo lectura; `null` si no se sabe (fila nueva). */
+  receta: Readonly<{ texto: string; lleva: boolean }> | null;
 }>;
 
 export type GrupoArmado = Readonly<{
@@ -192,7 +220,13 @@ export type GrupoArmado = Readonly<{
   varias: Readonly<{ etiqueta: string; valor: boolean }>;
   /** La casilla «No figura en la carta»: marcada si el grupo NO se muestra en la carta. */
   fueraDeLaCarta: Readonly<{ etiqueta: string; valor: boolean }>;
+  /** «Aparece en la guía» (DEC-CAT-023): en la variante, apagada y desmarcada. */
+  apareceEnLaGuia: Readonly<{ etiqueta: string; valor: boolean; apagada: boolean }>;
+  /** «Qué consume» del grupo; `null` en un grupo nuevo. */
+  consumo: Readonly<{ texto: string; href: string }> | null;
   opciones: Readonly<{
+    /** Los textos de la ficha de cada opción (descripción, «Desactivar», «Activar», «Desactivado»). */
+    ficha: TextosDeLaFicha;
     /** El rótulo «Nombre» de las filas: se ve solo sobre la primera; en las demás queda para el lector de pantalla. */
     nombreDelCampo: string;
     recargoDelCampo: string;
@@ -243,22 +277,38 @@ export function armarElGrupo(
       etiqueta: texto(d, "catalogo.opciones.no_figura"),
       valor: guardado === null ? false : !guardado.seMuestraEnCarta,
     },
+    apareceEnLaGuia: {
+      etiqueta: texto(d, "catalogo.opciones.aparece_en_la_guia"),
+      valor: esVariante ? false : (guardado?.apareceEnLaGuia ?? false),
+      apagada: esVariante,
+    },
+    consumo:
+      guardado === null || esVariante
+        ? null
+        : {
+            texto: texto(d, "catalogo.consumo.que_consume"),
+            href: rutaDelConsumo(g.id, guardado.id),
+          },
     opciones: {
+      ficha: armarLosTextosDeLaFicha(d),
       nombreDelCampo: texto(d, "catalogo.dato.nombre"),
       recargoDelCampo: texto(d, "catalogo.opciones.recargo"),
       // Maqueta (`nuevo-grupo`): un grupo nuevo arranca con dos filas vacías.
       filas:
         guardado === null
           ? [
-              { clave: "n0", nombre: "", recargo: "0.00" },
-              { clave: "n1", nombre: "", recargo: "0.00" },
+              { ...FILA_NUEVA, clave: "n0" },
+              { ...FILA_NUEVA, clave: "n1" },
             ]
           : guardado.opciones.map((o, i) => ({
               clave: `e${String(i)}`,
               nombre: o.nombre,
               recargo: valorInicialDelCampo(o.recargo),
+              descripcion: o.ficha?.descripcion ?? "",
+              ficha: armarLaFichaDeLaFila(o.ficha, d),
+              receta: armarElRotuloDeLaReceta(o.llevaReceta, d),
             })),
-      nuevaFila: { clave: "n", nombre: "", recargo: "0.00" },
+      nuevaFila: { ...FILA_NUEVA, clave: "n" },
       agregar: texto(d, "catalogo.opciones.agregar_opcion"),
     },
     guardar: texto(d, "catalogo.accion.guardar"),

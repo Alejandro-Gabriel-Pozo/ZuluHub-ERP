@@ -1,5 +1,6 @@
 import { cobrosPorOrigen } from "./cobros-por-origen";
 import type { CajaParaVentas } from "./contrato";
+import { devolverElRestoEnTx } from "./devolver-el-resto";
 import { estadoDeCajasParaCobrar } from "./estado-de-cajas";
 import { opcionesDeCobro } from "./opciones-de-cobro";
 import { registrarCobroEnTx } from "./registrar-cobro";
@@ -13,4 +14,5 @@ export const cajaParaVentas: CajaParaVentas = {
   opcionesDeCobro,
   registrarCobroEnTx,
   cobrosPorOrigen,
+  devolverElRestoEnTx,
 };

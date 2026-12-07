@@ -72,11 +72,13 @@ describe.skipIf(base === null)("ventas: el cobro y el cierre del día de caja", 
   const anular = async (e: EscenarioDeVentas, v: Awaited<ReturnType<typeof vender>>) =>
     valorDe(
       await m.casos.anularTicket(e.gerente, {
+        sucursalDeTrabajo: e.sucursal,
         claveIdempotencia: nuevaClave(),
         ticketId: v.ticketId,
         ejemplarBaseId: v.ejemplarId,
         ejemplarNuevoId: nuevoId(),
         motivo: "Error del cajero",
+        cajaId: await m.cajaDelCobro(v.ticketId),
       }),
     );
   const conciliacion = async (e: EscenarioDeVentas) =>
@@ -120,7 +122,7 @@ describe.skipIf(base === null)("ventas: el cobro y el cierre del día de caja", 
     expect((await conciliacion(e)).cobradoContraTicket).toEqual([]);
   });
 
-  it("P27g: anular un ticket cobrado no cambia el cobro de caja y aparece como diferencia con total vigente 0", async () => {
+  it("P27g: anular un ticket cobrado no cambia el cobro de caja (la devolución es un egreso nuevo) y el cierre NO muestra diferencia: cobrado − devuelto = total vigente 0", async () => {
     const e = await m.escenario();
     const caja = await m.cajaAbierta(e);
     const v = await vender(e, caja);
@@ -148,16 +150,15 @@ describe.skipIf(base === null)("ventas: el cobro y el cierre del día de caja", 
     ]);
     const adaptados = await porCobranza(e, [v.cobranzaId as string]);
     expect(adaptados).toMatchObject([{ ticketId: v.ticketId, totalVigente: { unidades: 0n } }]);
-    // En el cierre del día: solo el anulado aparece, con todo lo cobrado como diferencia.
+    // En el cierre del día (VFCP-9): la anulación devolvió en caja lo cobrado, así que ya no hay diferencia que explicar y nada se cuenta dos veces.
     const c = await conciliacion(e);
-    expect(c.cobradoContraTicket).toHaveLength(1);
-    expect(c.cobradoContraTicket[0]).toMatchObject({
-      origen: { tipo: "ventas.cobranza_de_ticket", id: v.cobranzaId },
-      ticketId: v.ticketId,
-      cobrado: { monto: "1000.00" },
-      totalDelTicket: { monto: "0.00" },
-      diferencia: { monto: "1000.00" },
-    });
+    expect(c.cobradoContraTicket).toEqual([]);
+    expect(
+      await m.contar(
+        "select count(*) as n from movimiento_de_dinero where devuelve_origen_id = $1",
+        [v.cobranzaId],
+      ),
+    ).toBe(1);
     expect(c.cobradoContraTicket.some((x) => x.ticketId === otra.ticketId)).toBe(false);
   });
 

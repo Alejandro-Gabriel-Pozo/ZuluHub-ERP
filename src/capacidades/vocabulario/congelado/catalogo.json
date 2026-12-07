@@ -1,0 +1,1012 @@
+{
+  "catalogo.familia.titulo": {
+    "porDefecto": "Familias",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/app/s/app/(operacion)/catalogo/familias/page.tsx",
+        "nombre": "PaginaDeFamilias"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/navegacion/menu.ts",
+        "nombre": "FILAS_DEL_MENU"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-007"
+    }
+  },
+  "catalogo.familia.productos": {
+    "porDefecto": "{n} productos",
+    "marcadores": ["n"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-familias.ts",
+        "nombre": "armarLaListaDeFamilias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-007"
+    }
+  },
+  "catalogo.familia.un_producto": {
+    "porDefecto": "1 producto",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-familias.ts",
+        "nombre": "armarLaListaDeFamilias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-007"
+    }
+  },
+  "catalogo.familia.agrupar_en_carta": {
+    "porDefecto": "Agrupar en la carta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-familia.ts",
+        "nombre": "armarLaFichaDeFamilia"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-009"
+    }
+  },
+  "catalogo.familia.agrupar_en_pos": {
+    "porDefecto": "Agrupar en el POS",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-familia.ts",
+        "nombre": "armarLaFichaDeFamilia"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-009"
+    }
+  },
+  "catalogo.familia.pregunta_quitar": {
+    "porDefecto": "¿Quitar? Sale suelto en la carta y en el POS.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-familia.ts",
+        "nombre": "armarLaFichaDeFamilia"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-009"
+    }
+  },
+  "catalogo.familia.si_quitar": {
+    "porDefecto": "Sí, quitar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-familia.ts",
+        "nombre": "armarLaFichaDeFamilia"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-009"
+    }
+  },
+  "catalogo.familia.no_quitar": {
+    "porDefecto": "No",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-familia.ts",
+        "nombre": "armarLaFichaDeFamilia"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-009"
+    }
+  },
+  "catalogo.familia.nueva": {
+    "porDefecto": "Nueva familia",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-familias.ts",
+        "nombre": "armarElEnlaceDeNuevaFamilia"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-010"
+    }
+  },
+  "catalogo.error.familia_repetida": {
+    "porDefecto": "Ya existe una familia con ese nombre",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/errores-de-catalogo.ts",
+        "nombre": "traducirErrorDeCatalogo"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-010"
+    }
+  },
+  "catalogo.opciones.descripcion": {
+    "porDefecto": "Descripción",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "descripcion-de-opcion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-024"
+    }
+  },
+  "catalogo.opciones.aparece_en_la_guia": {
+    "porDefecto": "Aparece en la guía",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "aparicion-en-la-guia-de-grupo-de-opciones"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-024"
+    }
+  },
+  "catalogo.opciones.en_la_guia": {
+    "porDefecto": "En la guía",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-opciones.ts",
+        "nombre": "armarLasOpciones"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-024"
+    }
+  },
+  "catalogo.opciones.lleva_receta": {
+    "porDefecto": "Lleva receta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-ficha-de-opcion.ts",
+        "nombre": "armarElRotuloDeLaReceta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-024"
+    }
+  },
+  "catalogo.opciones.sin_receta": {
+    "porDefecto": "Sin receta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-ficha-de-opcion.ts",
+        "nombre": "armarElRotuloDeLaReceta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-024"
+    }
+  },
+  "catalogo.opciones.se_usa_en": {
+    "porDefecto": "Se usa en {cantidad} platos",
+    "marcadores": ["cantidad"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-ficha-de-opcion.ts",
+        "nombre": "armarLaFichaDeLaFila"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-024"
+    }
+  },
+  "catalogo.opciones.se_usa_en_uno": {
+    "porDefecto": "Se usa en 1 plato",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-ficha-de-opcion.ts",
+        "nombre": "armarLaFichaDeLaFila"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-024"
+    }
+  },
+  "catalogo.opciones.activar": {
+    "porDefecto": "Activar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-ficha-de-opcion.ts",
+        "nombre": "armarLosTextosDeLaFicha"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-024"
+    }
+  },
+  "catalogo.error.descripcion_larga": {
+    "porDefecto": "La descripción admite hasta 120 caracteres",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-CAT-024"
+    }
+  },
+  "catalogo.error.otra_persona_cambio_las_opciones": {
+    "porDefecto": "Otra persona cambió las opciones. Volvé a abrir el grupo.",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-CAT-024"
+    }
+  },
+  "catalogo.lista.titulo": {
+    "porDefecto": "Productos"
+  },
+  "catalogo.lista.nuevo": {
+    "porDefecto": "Nuevo producto"
+  },
+  "catalogo.lista.carga_rapida": {
+    "porDefecto": "Carga rápida"
+  },
+  "catalogo.lista.buscar": {
+    "porDefecto": "Buscar"
+  },
+  "catalogo.ficha.datos": {
+    "porDefecto": "Datos"
+  },
+  "catalogo.ficha.precios": {
+    "porDefecto": "Precios"
+  },
+  "catalogo.ficha.opciones": {
+    "porDefecto": "Opciones"
+  },
+  "catalogo.accion.guardar": {
+    "porDefecto": "Guardar"
+  },
+  "catalogo.accion.desactivar": {
+    "porDefecto": "Desactivar"
+  },
+  "catalogo.accion.reactivar": {
+    "porDefecto": "Reactivar"
+  },
+  "catalogo.estado.desactivado": {
+    "porDefecto": "Desactivado"
+  },
+  "catalogo.estado.falta_completar": {
+    "porDefecto": "Falta completar"
+  },
+  "catalogo.lista.que_es": {
+    "porDefecto": "¿Qué es?"
+  },
+  "catalogo.lista.todos": {
+    "porDefecto": "Todos"
+  },
+  "catalogo.clase.materia_prima": {
+    "porDefecto": "Materia prima"
+  },
+  "catalogo.clase.insumo": {
+    "porDefecto": "Insumo"
+  },
+  "catalogo.clase.reventa": {
+    "porDefecto": "Reventa"
+  },
+  "catalogo.clase.elaborado": {
+    "porDefecto": "Elaborado"
+  },
+  "catalogo.clase.vendible": {
+    "porDefecto": "Producto vendible"
+  },
+  "catalogo.clase.descripcion.materia_prima": {
+    "porDefecto": "Se compra y es componente de lo que se elabora y se vende."
+  },
+  "catalogo.clase.descripcion.insumo": {
+    "porDefecto": "Se compra y se consume para operar, sin ser parte del producto."
+  },
+  "catalogo.clase.descripcion.reventa": {
+    "porDefecto": "Se compra y se vende tal cual."
+  },
+  "catalogo.clase.descripcion.elaborado": {
+    "porDefecto": "Se produce en el negocio y se usa como componente."
+  },
+  "catalogo.clase.descripcion.vendible": {
+    "porDefecto": "Se arma o se produce y se vende; tiene composición."
+  },
+  "catalogo.dato.nombre": {
+    "porDefecto": "Nombre"
+  },
+  "catalogo.dato.nombre_de_cocina": {
+    "porDefecto": "Nombre de cocina"
+  },
+  "catalogo.dato.codigo_interno": {
+    "porDefecto": "Código interno"
+  },
+  "catalogo.dato.codigo_de_barras": {
+    "porDefecto": "Código de barras"
+  },
+  "catalogo.dato.unidad": {
+    "porDefecto": "Unidad"
+  },
+  "catalogo.dato.alicuota_de_iva": {
+    "porDefecto": "Alícuota de IVA"
+  },
+  "catalogo.dato.seccion_de_la_carta": {
+    "porDefecto": "Sección de la carta"
+  },
+  "catalogo.dato.se_controla_el_stock": {
+    "porDefecto": "Se controla el stock",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "control-de-stock-de-producto"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0797"
+    }
+  },
+  "catalogo.control_de_stock.activar": {
+    "largoMaximo": 160,
+    "porDefecto": "Cada venta descuenta stock y avisa si va a quedar en negativo. Si se vende sin receta vigente, aparece “falta receta”.",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "control-de-stock-de-producto"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-STK-011"
+    }
+  },
+  "catalogo.control_de_stock.apagar": {
+    "porDefecto": "Las ventas no descuentan nada y no hay conteo ni alertas de faltante.",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "control-de-stock-de-producto"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0813"
+    }
+  },
+  "catalogo.dato.sin_elegir": {
+    "porDefecto": "Sin elegir"
+  },
+  "catalogo.alicuota.21": {
+    "porDefecto": "21 %"
+  },
+  "catalogo.alicuota.10_5": {
+    "porDefecto": "10,5 %"
+  },
+  "catalogo.alicuota.27": {
+    "porDefecto": "27 %"
+  },
+  "catalogo.alicuota.5": {
+    "porDefecto": "5 %"
+  },
+  "catalogo.alicuota.2_5": {
+    "porDefecto": "2,5 %"
+  },
+  "catalogo.alicuota.0": {
+    "porDefecto": "0 %"
+  },
+  "catalogo.precio.importe": {
+    "porDefecto": "Precio (IVA incluido)"
+  },
+  "catalogo.precio.cambiar": {
+    "porDefecto": "Cambiar precio"
+  },
+  "catalogo.precio.abierto": {
+    "porDefecto": "Precio abierto"
+  },
+  "catalogo.precio.historial": {
+    "porDefecto": "Historial"
+  },
+  "catalogo.precio.vigente_desde": {
+    "porDefecto": "Vigente desde"
+  },
+  "catalogo.precio.segun_medida": {
+    "porDefecto": "Según medida"
+  },
+  "catalogo.precio.sin_precio": {
+    "porDefecto": "Sin precio"
+  },
+  "catalogo.precio.vigente_ahora": {
+    "porDefecto": "El precio vigente ahora es $ {importe}. Revisalo y volvé a intentar.",
+    "marcadores": ["importe"]
+  },
+  "catalogo.error.nombre_repetido": {
+    "porDefecto": "Ya existe un producto con ese nombre"
+  },
+  "catalogo.error.seccion_repetida": {
+    "porDefecto": "Ya existe una sección con ese nombre"
+  },
+  "catalogo.error.codigo_repetido": {
+    "porDefecto": "Ya existe un producto con ese código"
+  },
+  "catalogo.error.codigo_de_barras_invalido": {
+    "porDefecto": "El código de barras debe tener de 8 a 14 dígitos"
+  },
+  "catalogo.error.elegi_la_alicuota": {
+    "porDefecto": "Elegí la alícuota"
+  },
+  "catalogo.error.precio_invalido": {
+    "porDefecto": "Escribí un precio válido"
+  },
+  "catalogo.error.falta_el_nombre": {
+    "porDefecto": "Falta el nombre"
+  },
+  "catalogo.campo.obligatorio": {
+    "porDefecto": "(obligatorio)"
+  },
+  "catalogo.campo.opcional": {
+    "porDefecto": "(opcional)"
+  },
+  "catalogo.lista.no_figura_en_la_carta": {
+    "porDefecto": "· no figura en la carta"
+  },
+  "catalogo.lista.sin_resultados": {
+    "porDefecto": "Sin resultados"
+  },
+  "catalogo.error.accion_no_permitida": {
+    "porDefecto": "Esta acción no está permitida"
+  },
+  "catalogo.accion.cancelar": {
+    "porDefecto": "Cancelar"
+  },
+  "catalogo.ocultar.ocultar": {
+    "porDefecto": "Ocultar"
+  },
+  "catalogo.ocultar.volver_a_mostrar": {
+    "porDefecto": "Volver a mostrar"
+  },
+  "catalogo.ocultar.ocultar_en_la_empresa": {
+    "porDefecto": "Ocultar en toda la empresa"
+  },
+  "catalogo.ocultar.oculto": {
+    "porDefecto": "Oculto"
+  },
+  "catalogo.ocultar.oculto_en_la_empresa": {
+    "porDefecto": "Oculto en toda la empresa"
+  },
+  "catalogo.error.primero_existencia_en_cero": {
+    "porDefecto": "Primero dejá la existencia en 0."
+  },
+  "catalogo.error.conteo_abierto_con_el_producto": {
+    "porDefecto": "Hay un conteo abierto con este producto."
+  },
+  "catalogo.seccion.titulo": {
+    "porDefecto": "Secciones"
+  },
+  "catalogo.seccion.nueva": {
+    "porDefecto": "Nueva sección"
+  },
+  "catalogo.seccion.agregar_producto": {
+    "porDefecto": "Agregar producto"
+  },
+  "catalogo.accion.quitar": {
+    "porDefecto": "Quitar"
+  },
+  "catalogo.seccion.quitar_producto": {
+    "porDefecto": "Quitar {nombre}",
+    "marcadores": ["nombre"]
+  },
+  "catalogo.seccion.subir": {
+    "porDefecto": "Subir {nombre}",
+    "marcadores": ["nombre"]
+  },
+  "catalogo.seccion.bajar": {
+    "porDefecto": "Bajar {nombre}",
+    "marcadores": ["nombre"]
+  },
+  "catalogo.seccion.volver_a_la_lista": {
+    "porDefecto": "Volver a la lista"
+  },
+  "catalogo.carta.titulo": {
+    "porDefecto": "Carta en línea"
+  },
+  "catalogo.carta.rubro": {
+    "porDefecto": "Rubro"
+  },
+  "catalogo.carta.lugar": {
+    "porDefecto": "Lugar"
+  },
+  "catalogo.carta.poner": {
+    "porDefecto": "Poner en línea"
+  },
+  "catalogo.carta.sacar": {
+    "porDefecto": "Sacar de línea"
+  },
+  "catalogo.carta.en_linea": {
+    "porDefecto": "En línea"
+  },
+  "catalogo.carta.fuera_de_linea": {
+    "porDefecto": "Fuera de línea"
+  },
+  "catalogo.carta.direccion": {
+    "porDefecto": "Dirección pública"
+  },
+  "catalogo.carta.descargar_qr": {
+    "porDefecto": "Descargar QR"
+  },
+  "catalogo.carta.salen": {
+    "porDefecto": "Salen {cantidad} productos",
+    "marcadores": ["cantidad"]
+  },
+  "catalogo.carta.sale_uno": {
+    "porDefecto": "Sale 1 producto"
+  },
+  "catalogo.carta.sin_seccion": {
+    "porDefecto": "Sin sección"
+  },
+  "catalogo.carta.oculto": {
+    "porDefecto": "Oculto"
+  },
+  "catalogo.carta.no_disponible": {
+    "porDefecto": "No disponible"
+  },
+  "catalogo.carta.cara": {
+    "porDefecto": "Cara",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "cara-de-la-carta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0827"
+    }
+  },
+  "catalogo.carta.cara_dia": {
+    "porDefecto": "Día",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "cara-de-la-carta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0827"
+    }
+  },
+  "catalogo.carta.cara_boliche": {
+    "porDefecto": "Boliche",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "cara-de-la-carta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0827"
+    }
+  },
+  "catalogo.carta.cara_noche": {
+    "porDefecto": "Noche",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "cara-de-la-carta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0827"
+    }
+  },
+  "catalogo.carta.colores": {
+    "porDefecto": "Colores",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "color-de-la-carta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0827"
+    }
+  },
+  "catalogo.carta.usar_empresa": {
+    "porDefecto": "Usar lo de la empresa",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "color-de-la-carta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0827"
+    }
+  },
+  "catalogo.carta.paleta_azul": {
+    "porDefecto": "Azul",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "color-de-la-carta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0827"
+    }
+  },
+  "catalogo.carta.paleta_verde": {
+    "porDefecto": "Verde",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "color-de-la-carta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0827"
+    }
+  },
+  "catalogo.carta.paleta_bordo": {
+    "porDefecto": "Bordó",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "color-de-la-carta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0827"
+    }
+  },
+  "catalogo.carta.paleta_tostado": {
+    "porDefecto": "Tostado",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "color-de-la-carta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0827"
+    }
+  },
+  "catalogo.carta.paleta_negro": {
+    "porDefecto": "Negro",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "color-de-la-carta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0827"
+    }
+  },
+  "catalogo.carta.paleta_violeta": {
+    "porDefecto": "Violeta",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "color-de-la-carta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0827"
+    }
+  },
+  "catalogo.carta.otro_color": {
+    "porDefecto": "Otro color",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "color-de-la-carta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0827"
+    }
+  },
+  "catalogo.carta.contraste_aviso": {
+    "porDefecto": "El texto no se lee bien sobre este color",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "color-de-la-carta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0827"
+    }
+  },
+  "catalogo.carta.color_invalido": {
+    "porDefecto": "Escribí el color como #0e7490",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "color-de-la-carta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0827"
+    }
+  },
+  "catalogo.carta.logo": {
+    "porDefecto": "Logo",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "logo-de-la-carta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0827"
+    }
+  },
+  "catalogo.carta.direccion_de_la_imagen": {
+    "porDefecto": "Dirección de la imagen",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "logo-de-la-carta"
+      },
+      {
+        "como": "DATO",
+        "dato": "portada-de-la-carta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0827"
+    }
+  },
+  "catalogo.carta.direccion_no_sirve": {
+    "porDefecto": "La dirección no sirve",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "logo-de-la-carta"
+      },
+      {
+        "como": "DATO",
+        "dato": "portada-de-la-carta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0827"
+    }
+  },
+  "catalogo.carta.quitar": {
+    "porDefecto": "Quitar",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "logo-de-la-carta"
+      },
+      {
+        "como": "DATO",
+        "dato": "portada-de-la-carta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0827"
+    }
+  },
+  "catalogo.accion.copiar": {
+    "porDefecto": "Copiar"
+  },
+  "catalogo.unidad.unidad": {
+    "porDefecto": "Unidad"
+  },
+  "catalogo.unidad.gramo": {
+    "porDefecto": "Gramo"
+  },
+  "catalogo.unidad.kilogramo": {
+    "porDefecto": "Kilogramo"
+  },
+  "catalogo.unidad.tonelada": {
+    "porDefecto": "Tonelada"
+  },
+  "catalogo.unidad.mililitro": {
+    "porDefecto": "Mililitro"
+  },
+  "catalogo.unidad.litro": {
+    "porDefecto": "Litro"
+  },
+  "catalogo.unidad.metro_cubico": {
+    "porDefecto": "Metro cúbico"
+  },
+  "catalogo.unidad.milimetro": {
+    "porDefecto": "Milímetro"
+  },
+  "catalogo.unidad.centimetro": {
+    "porDefecto": "Centímetro"
+  },
+  "catalogo.unidad.metro": {
+    "porDefecto": "Metro"
+  },
+  "catalogo.unidad.centimetro_cuadrado": {
+    "porDefecto": "Centímetro cuadrado"
+  },
+  "catalogo.unidad.metro_cuadrado": {
+    "porDefecto": "Metro cuadrado"
+  },
+  "catalogo.unidad.minuto": {
+    "porDefecto": "Minuto"
+  },
+  "catalogo.unidad.hora": {
+    "porDefecto": "Hora"
+  },
+  "catalogo.clasificacion.titulo": {
+    "porDefecto": "Clasificación comercial"
+  },
+  "catalogo.clasificacion.departamento": {
+    "porDefecto": "Departamento"
+  },
+  "catalogo.clasificacion.categoria": {
+    "porDefecto": "Categoría"
+  },
+  "catalogo.clasificacion.crear": {
+    "porDefecto": "Crear"
+  },
+  "catalogo.clasificacion.renombrar": {
+    "porDefecto": "Renombrar"
+  },
+  "catalogo.clasificacion.mover": {
+    "porDefecto": "Mover"
+  },
+  "catalogo.clasificacion.cambiar": {
+    "porDefecto": "Cambiar"
+  },
+  "catalogo.clasificacion.categoria_de": {
+    "porDefecto": "Categoría de {padre}",
+    "marcadores": ["padre"]
+  },
+  "catalogo.error.primero_desactiva": {
+    "porDefecto": "Primero desactivá lo que tiene adentro."
+  },
+  "catalogo.opciones.grupos": {
+    "porDefecto": "Grupos de opciones"
+  },
+  "catalogo.opciones.agregar_grupo": {
+    "porDefecto": "Agregar grupo"
+  },
+  "catalogo.opciones.incluida": {
+    "porDefecto": "Incluida"
+  },
+  "catalogo.opciones.adicional": {
+    "porDefecto": "Adicional"
+  },
+  "catalogo.opciones.obligatorio": {
+    "porDefecto": "Obligatorio"
+  },
+  "catalogo.opciones.varias": {
+    "porDefecto": "Se puede elegir más de una"
+  },
+  "catalogo.opciones.recargo": {
+    "porDefecto": "Recargo"
+  },
+  "catalogo.opciones.agregar_opcion": {
+    "porDefecto": "Agregar opción"
+  },
+  "catalogo.opciones.copiar_de_otro": {
+    "porDefecto": "Copiar de otro producto"
+  },
+  "catalogo.opciones.copiar": {
+    "porDefecto": "Copiar"
+  },
+  "catalogo.opciones.producto": {
+    "porDefecto": "Producto"
+  },
+  "catalogo.opciones.variantes": {
+    "porDefecto": "Variantes"
+  },
+  "catalogo.opciones.no_figura": {
+    "porDefecto": "No figura en la carta"
+  },
+  "catalogo.accion.editar": {
+    "porDefecto": "Editar"
+  },
+  "catalogo.error.incluida_con_recargo": {
+    "porDefecto": "Una opción incluida no lleva recargo"
+  },
+  "catalogo.opciones.agregar_variante": {
+    "porDefecto": "Agregar variante"
+  },
+  "catalogo.opciones.es_la_medida": {
+    "porDefecto": "Es la medida"
+  },
+  "catalogo.error.una_sola_variante": {
+    "porDefecto": "Un producto admite una sola variante"
+  },
+  "catalogo.consumo.que_consume": {
+    "porDefecto": "Qué consume"
+  },
+  "catalogo.consumo.insumo": {
+    "porDefecto": "Insumo"
+  },
+  "catalogo.consumo.cantidad": {
+    "porDefecto": "Cantidad"
+  },
+  "catalogo.consumo.escala": {
+    "porDefecto": "Escala con la medida"
+  },
+  "catalogo.consumo.agregar_insumo": {
+    "porDefecto": "Agregar insumo"
+  },
+  "catalogo.error.insumo_ya_cargado": {
+    "porDefecto": "Ese insumo ya está cargado"
+  },
+  "catalogo.error.cantidad_mayor_que_cero": {
+    "porDefecto": "La cantidad tiene que ser mayor que cero"
+  },
+  "catalogo.presentacion.nombre": {
+    "porDefecto": "Presentación",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "nombre-de-presentacion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0899"
+    }
+  },
+  "catalogo.presentacion.cantidad": {
+    "porDefecto": "Cantidad en la unidad base",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "cantidad-de-presentacion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0899"
+    }
+  },
+  "catalogo.presentacion.peso_variable": {
+    "porDefecto": "De peso variable",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "presentacion-de-peso-variable"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0899"
+    }
+  },
+  "catalogo.presentacion.peso_aproximado": {
+    "porDefecto": "Peso aproximado",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "cantidad-de-presentacion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0899"
+    }
+  },
+  "catalogo.presentacion.agregar": {
+    "porDefecto": "Agregar presentación",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-0899"
+    }
+  },
+  "catalogo.presentacion.vacia": {
+    "porDefecto": "Sin presentaciones",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-0899"
+    }
+  }
+}

@@ -13,6 +13,13 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
  *  3. «Caja 1» de la maqueta es el nombre real de la caja, sin rótulo (no hay texto aprobado «Caja» en la ficha): SUPUESTO de DEC-0782, un texto más si el dueño lo quiere.
  *  4. Orden de los botones de la hoja de anular: «Cancelar» y después «Anular» (el dueño, 18/11/2026; rige en todas las hojas de anular).
  *  5. El correo ausente no dibuja la línea (la maqueta siempre lo tiene; sin texto nuevo).
+ *  6. «Devolver» y «Anular» una devolución NO están en la maqueta `tickets-del-dia.html`: son un SUPUESTO (DEC-VEN-005) de Padre del 30/11/2026 (; la maqueta M3 `movimientos-de-dinero-de-la-jornada.html` es de otra
+ *     cosa, devolver un ingreso sin ticket). Hoja «Devolver» (un importe por medio cobrado y el motivo; «Cancelar» y después «Devolver») y, en la sección «Devoluciones» de la ficha, «Anular» por cada devolución
+ *     (hoja con el motivo). Solo en un ticket cobrado. La pantalla no esconde ni apaga por permiso (`devoluciones.registrar`, gerente y administrador): decide el servidor. Sin texto de rechazo propio: el genérico.
+ *  7. VFCP-9, «Anular» un ticket COBRADO (maqueta `anular-ticket-cobrado.html`, aprobada por el dueño el 05/12/2026): la hoja pasa a «Anular y devolver el dinero» y muestra lo que devolvería el servidor por medio
+ *     («Se devuelve en caja:», la caja y el total), lo ya devuelto antes («Devuelto en parte antes») y el motivo; del pedido solo viaja la caja. Sin una caja abierta dice «Hay que abrir la caja para devolver el
+ *     dinero.» y solo ofrece «Cancelar». Sin nada por devolver o sin cobrar, es la hoja de siempre. La maqueta muestra además «Devuelto en caja» en la ficha anulada: NO es uno de los cuatro textos aprobados, así que
+ *     no se escribe: la devolución se lee en la sección «Devoluciones» de la ficha (HALLAZGO para Diseño). El permiso de devolver lo decide el servidor (el botón se ofrece y el rechazo es el genérico).
  */
 
 type FuenteDeTexto = Readonly<{ decidio: string; donde: string }>;
@@ -25,6 +32,7 @@ type BotonDeFicha = Readonly<{
     | Readonly<{ envia: ClaveAccion }>
     | "abre-el-ticket"
     | "abre-el-cuadro"
+    | "agrega-una-fila"
     | "vuelve";
   /** La pantalla no esconde ni apaga por permiso, factura ni día cerrado (Interfaz sobria): decide el servidor y su respuesta se muestra. */
   sinPermiso: "APAGADO" | "AUSENTE";
@@ -36,7 +44,10 @@ export type FichaDeTicketsDelDia = Readonly<{
   botones: readonly BotonDeFicha[];
   /** Todo rechazo de negocio sale como el genérico; la única excepción es anular con factura vigente. */
   estados: Readonly<
-    Record<"VACIO" | "SIN_PERMISO" | "ANULAR_RECHAZADO" | "ANULAR_CON_FACTURA", ClaveDeTexto>
+    Record<
+      "VACIO" | "SIN_PERMISO" | "ANULAR_RECHAZADO" | "ANULAR_CON_FACTURA" | "ANULAR_SIN_CAJA",
+      ClaveDeTexto
+    >
   >;
   textos: Readonly<Partial<Record<ClaveDeTexto, TextoDeFicha>>>;
   estadoDeLaFicha: "EN_CONSTRUCCION" | "TERMINADA";
@@ -48,6 +59,24 @@ const DEL_DUENO: FuenteDeTexto = {
   donde:
     "Pedernal-docs 10-ux-ui, maqueta tickets-del-dia.html (vLista, vFicha, vDlg); DEC-0782 y DEC-0783",
 };
+const DE_DEVOLVER: FuenteDeTexto = {
+  decidio:
+    "A falta de maqueta del dueño, SUPUESTO de Padre (orquestador), 30/11/2026: la devolución de lo cobrado de un ticket se hace desde su ficha; textos nuevos por delegación (filas 173 y 174), pendiente de aceptación (DEC-VEN-005)",
+  donde:
+    "arquitectura/decisiones/registro/DEC-VEN-005.json; Pedernal-docs 10-ux-ui, maqueta movimientos-de-dinero-de-la-jornada.html (estado «Devolución (hoja)»: «Devolver» figura «A CONFIRMAR»)",
+};
+const DE_ANULAR_COBRADO: FuenteDeTexto = {
+  decidio:
+    "el dueño, 05/12/2026: aprobó la maqueta anular-ticket-cobrado.html y los cuatro textos nuevos (decisiones-del-dueno-2026-12.md, punto C); asentado en DEC-VEN-100",
+  donde:
+    "arquitectura/decisiones/registro/DEC-VEN-100.json; Pedernal-docs 10-ux-ui, maqueta anular-ticket-cobrado.html",
+};
+const DE_DEVOLVER_OTRO_MEDIO: FuenteDeTexto = {
+  decidio:
+    "textos del cobro ya aprobados por el dueño (maqueta venta-rapida-v4.html), reusados en la hoja «Devolver» según el brief PR-VFCP-10 de Diseño (dueño, 05/12/2026, A1: «Devolver» ofrece cualquier medio activo); sin textos nuevos",
+  donde:
+    "Pedernal-docs 10-ux-ui, maqueta venta-rapida-v4.html (vCobro); brief PR-VFCP-10 (sesión de Diseño)",
+};
 const USO = "apps/web/ui/plantillas/tickets-del-dia/";
 
 export const FICHA_DE_TICKETS_DEL_DIA = {
@@ -55,12 +84,18 @@ export const FICHA_DE_TICKETS_DEL_DIA = {
     "apps/web/app/s/app/(operacion)/ventas/tickets-del-dia/page.tsx",
     "apps/web/app/s/app/(operacion)/ventas/tickets-del-dia/[ticketId]/page.tsx",
     "apps/web/app/s/app/acciones-de-cobrar.ts",
+    "apps/web/app/s/app/acciones-de-devolver.ts",
+    "apps/web/servidor/devolver.ts",
     "apps/web/servidor/tickets-del-dia.ts",
     "apps/web/ui/plantillas/tickets-del-dia/ListaDeTickets.tsx",
     "apps/web/ui/plantillas/tickets-del-dia/FichaDelTicket.cliente.tsx",
     "apps/web/ui/plantillas/tickets-del-dia/modelo-de-tickets-del-dia.ts",
     "apps/web/ui/plantillas/tickets-del-dia/textos-de-tickets-del-dia.ts",
+    "apps/web/ui/plantillas/tickets-del-dia/HojaDeDevolver.cliente.tsx",
+    "apps/web/ui/plantillas/tickets-del-dia/HojaDeAnularDevolucion.cliente.tsx",
+    "apps/web/ui/plantillas/tickets-del-dia/modelo-de-devolver.ts",
     "apps/web/ui/plantillas/cobrar/AnularElTicket.cliente.tsx",
+    "apps/web/ui/plantillas/cobrar/modelo-de-anular.ts",
     "apps/web/ui/plantillas/cobrar/TicketDelCliente.cliente.tsx",
   ],
   rutas: ["/ventas/tickets-del-dia", "/ventas/tickets-del-dia/[ticketId]"],
@@ -85,12 +120,51 @@ export const FICHA_DE_TICKETS_DEL_DIA = {
       hace: { envia: "tickets.corregir" },
       sinPermiso: "APAGADO",
     },
+    // Un ticket COBRADO: anula Y devuelve el dinero (el servidor exige además `devoluciones.registrar`).
+    {
+      id: "anular-y-devolver-ok",
+      texto: "ventas.ticket.anular_y_devolver",
+      hace: { envia: "tickets.corregir" },
+      sinPermiso: "APAGADO",
+    },
+    {
+      id: "devolver",
+      texto: "ventas.ticket.devolver",
+      hace: "abre-el-cuadro",
+      sinPermiso: "APAGADO",
+    },
+    // VFCP-10: dentro de la hoja «Devolver», suma una línea con cualquier medio activo (con su cuenta de la sucursal) además de los del cobro.
+    {
+      id: "devolver-otro-medio",
+      texto: "ventas.cobro.agregar_otro_medio",
+      hace: "agrega-una-fila",
+      sinPermiso: "APAGADO",
+    },
+    {
+      id: "devolver-ok",
+      texto: "ventas.ticket.devolver",
+      hace: { envia: "devoluciones.registrar" },
+      sinPermiso: "APAGADO",
+    },
+    {
+      id: "anular-devolucion",
+      texto: "ventas.ticket.anular",
+      hace: "abre-el-cuadro",
+      sinPermiso: "APAGADO",
+    },
+    {
+      id: "anular-devolucion-ok",
+      texto: "ventas.ticket.anular",
+      hace: { envia: "devoluciones.registrar" },
+      sinPermiso: "APAGADO",
+    },
   ],
   estados: {
     VACIO: "ventas.tickets.vacio",
     SIN_PERMISO: "ventas.error.accion_no_permitida",
     ANULAR_RECHAZADO: "ventas.error.accion_no_permitida",
     ANULAR_CON_FACTURA: "ventas.error.ticket_con_factura_vigente",
+    ANULAR_SIN_CAJA: "ventas.ticket.abrir_la_caja_para_devolver",
   },
   textos: {
     "ventas.tickets.titulo": {
@@ -128,6 +202,68 @@ export const FICHA_DE_TICKETS_DEL_DIA = {
     "ventas.venta.cancelar": {
       usos: ["botón de la hoja de anular, antes de «Anular»"],
       fuente: DEL_DUENO,
+    },
+    "ventas.ticket.devolver": {
+      usos: [
+        "botón del pie de la ficha de un ticket cobrado, título y botón de la hoja «Devolver»",
+      ],
+      fuente: DE_DEVOLVER,
+    },
+    "ventas.cobro.agregar_otro_medio": {
+      usos: ["botón de la hoja «Devolver» que suma una línea con otro medio"],
+      fuente: DE_DEVOLVER_OTRO_MEDIO,
+    },
+    "ventas.cobro.medio": {
+      usos: ["rótulo del medio de cada línea sumada en la hoja «Devolver»"],
+      fuente: DE_DEVOLVER_OTRO_MEDIO,
+    },
+    "ventas.cobro.cuenta_de_cobro": {
+      usos: ["rótulo de la cuenta de cobro de cada línea sumada en la hoja «Devolver»"],
+      fuente: DE_DEVOLVER_OTRO_MEDIO,
+    },
+    "ventas.cobro.importe": {
+      usos: ["rótulo del importe de cada línea sumada en la hoja «Devolver»"],
+      fuente: DE_DEVOLVER_OTRO_MEDIO,
+    },
+    "catalogo.dato.sin_elegir": {
+      usos: ["opción vacía de los selectores de la hoja «Devolver»"],
+      fuente: DE_DEVOLVER_OTRO_MEDIO,
+    },
+    "ventas.venta.quitar": {
+      usos: ["botón que quita una línea sumada en la hoja «Devolver»"],
+      fuente: DE_DEVOLVER_OTRO_MEDIO,
+    },
+    "ventas.ticket.devoluciones": {
+      usos: ["encabezado de las devoluciones hechas en la ficha"],
+      fuente: DE_DEVOLVER,
+    },
+    "ventas.ticket.anular_y_devolver": {
+      usos: ["título y botón de la hoja de anular un ticket cobrado"],
+      fuente: DE_ANULAR_COBRADO,
+    },
+    "ventas.ticket.devuelto_en_parte_antes": {
+      usos: [
+        "rótulo de lo ya devuelto por «Devolver», con su importe, en la hoja de anular un ticket cobrado",
+      ],
+      fuente: DE_ANULAR_COBRADO,
+    },
+    "ventas.ticket.se_devuelve_en_caja": {
+      usos: [
+        "rótulo de la lista de lo que se devuelve por medio en la hoja de anular un ticket cobrado",
+      ],
+      fuente: DE_ANULAR_COBRADO,
+    },
+    "ventas.ticket.abrir_la_caja_para_devolver": {
+      usos: [
+        "aviso de la hoja de anular un ticket cobrado sin una caja abierta de la sucursal; no se ofrece anular",
+      ],
+      fuente: DE_ANULAR_COBRADO,
+    },
+    "caja.pantalla.titulo": {
+      usos: [
+        "rótulo «Caja» de la caja de donde sale la devolución, en la hoja de anular un ticket cobrado",
+      ],
+      fuente: DE_ANULAR_COBRADO,
     },
     "ventas.error.accion_no_permitida": {
       usos: ["aviso de la ficha releída tras un rechazo y errores de la hoja"],

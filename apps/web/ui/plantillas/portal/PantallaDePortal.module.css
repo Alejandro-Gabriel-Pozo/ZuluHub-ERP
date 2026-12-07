@@ -1,0 +1,111 @@
+.raiz {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-5);
+  min-width: 0;
+}
+
+.grupo {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.leyenda {
+  margin: 0 0 var(--espacio-2);
+  padding: 0;
+  color: var(--color-texto);
+  font-size: var(--tipo-tamano-base);
+  font-weight: var(--tipo-peso-fuerte);
+}
+
+.atenuado {
+  opacity: 0.45;
+}
+
+.lienzo {
+  position: relative;
+  min-height: 8rem;
+  border: 1px solid var(--color-borde);
+  overflow: hidden;
+}
+
+/* Sin imagen de fondo no hay alto propio: una proporción fija da a los porcentajes de las zonas un lienzo donde caber. */
+.sinImagen {
+  min-height: 0;
+  aspect-ratio: 16 / 9;
+}
+
+.imagen {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.zona {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--color-info);
+  background: color-mix(in srgb, var(--color-info) 20%, transparent);
+  color: var(--color-texto);
+  font-size: var(--tipo-tamano-chico);
+  overflow: hidden;
+}
+
+/* Una zona que se pisa con otra: solo se marca (borde de aviso y rayado); no se mueve ni se impide guardar. */
+.pisada {
+  border: 2px dashed var(--color-aviso);
+}
+
+/* Una zona que se puede arrastrar: se agarra con el puntero (mouse, dedo o lápiz) sin que la pantalla se desplace, y la manija de la esquina cambia el tamaño. */
+.arrastrable {
+  padding: 0;
+  font: inherit;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.arrastrable:focus-visible {
+  outline: 3px solid var(--color-foco);
+  outline-offset: 0;
+}
+
+.arrastra {
+  cursor: grabbing;
+  box-shadow: 0 0.5rem 1rem color-mix(in srgb, var(--color-texto) 35%, transparent);
+}
+
+.manija {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  max-width: 60%;
+  max-height: 60%;
+  background: var(--color-info);
+  border-top-left-radius: var(--radio-base);
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+.tarjetas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  padding: var(--espacio-3);
+  border: 1px solid var(--color-borde);
+}

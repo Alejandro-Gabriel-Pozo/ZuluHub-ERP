@@ -1,7 +1,6 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { sucursalId } from "../../../primitivas/identificadores/marca";
 import {
-  cantidadConSignoATexto,
   cantidadConSignoDesdeTexto,
   compararConSigno,
   negarConSigno,
@@ -13,15 +12,17 @@ import { registrarMovimientoEnTx } from "../../stock/publico";
 import { huellaDeComando } from "../dominio/huella";
 import { esUuid } from "../dominio/identificadores";
 import {
-  claveDeLaAnulacionDeLaConciliacion,
   claveDeLaAnulacionDeLaEntrada,
   motivoDeAnulacionDesdeTexto,
   origenDeLaEntradaDeStock,
 } from "../dominio/registrar-compra";
+import { anularElCargoDeLaFactura } from "./cargo-de-la-factura";
+import { espejarLasConciliacionesDelAtajo } from "./espejo-del-atajo";
 import { autorizar, exigirAlcanceDeSucursal, traducir } from "./comun";
 import { rehacerOfertasDeLaCompraAnulada } from "./oferta-del-proveedor";
 import type { DependenciasDeCompras } from "./contrato";
 import type { ErrorDeCompras } from "./errores";
+import { dejarRastroDeLosVinculosDeshechos } from "./rastro-de-vinculos-deshechos";
 
 type R<S> = Resultado<S, ErrorDeCompras>;
 
@@ -79,6 +80,17 @@ export function armarAnularCompra(dependencias: DependenciasDeCompras) {
               const vigente = await tx.pagosDeProveedor.vigenteDe(empresaId, bloqueadoPorElPago.id);
               if (vigente !== null)
                 return err({ error: "COMPROBANTE_YA_PAGADO", pagoId: vigente.id });
+              // Un pago a cuenta con algo imputado a esta factura tampoco deja anularla (la base no deja anular un cargo con imputaciones): primero se anula ese pago.
+              const aCuenta =
+                await dependencias.libroDeProveedores.pagosACuentaImputadosAlComprobante(
+                  tx,
+                  contexto,
+                  { comprobanteId: bloqueadoPorElPago.id },
+                );
+              if (!aCuenta.ok) return err(aCuenta.error);
+              if (aCuenta.valor[0] !== undefined) {
+                return err({ error: "COMPROBANTE_CON_PAGOS", pagoId: aCuenta.valor[0] });
+              }
             }
           }
 
@@ -159,47 +171,11 @@ export function armarAnularCompra(dependencias: DependenciasDeCompras) {
             empresaId,
             recepcion.id,
           );
+          let comprobanteAnuladoId: string | null = null;
           if (comprobante !== null) {
             const bloqueado = await tx.comprobantesDeProveedor.bloquear(empresaId, comprobante.id);
             if (bloqueado !== null && bloqueado.estado === "REGISTRADO") {
-              const conciliaciones = await tx.conciliacionesDeCompra.conciliacionesDe(
-                empresaId,
-                bloqueado.id,
-              );
-              const yaEspejadas = new Set(conciliaciones.map((c) => c.anulaA));
-              for (const conciliacion of conciliaciones) {
-                if (conciliacion.acto !== "CONCILIACION" || yaEspejadas.has(conciliacion.id))
-                  continue;
-                const espejo = await tx.conciliacionesDeCompra.insertarConciliacion(empresaId, {
-                  acto: "ANULACION",
-                  anulaA: conciliacion.id,
-                  comprobanteId: bloqueado.id,
-                  esAtajo: true,
-                  nivel: bloqueado.nivel,
-                  clave: claveDeLaAnulacionDeLaConciliacion(conciliacion.id),
-                  registradoPor: persona,
-                });
-                if (espejo === undefined) {
-                  throw new Error("el espejo de la conciliación chocó con una restricción única");
-                }
-                const asignaciones = await tx.conciliacionesDeCompra.asignacionesDe(
-                  empresaId,
-                  conciliacion.id,
-                );
-                await tx.conciliacionesDeCompra.insertarAsignaciones(
-                  empresaId,
-                  { id: espejo, acto: "ANULACION", comprobanteId: bloqueado.id },
-                  asignaciones.map((a) => {
-                    const cantidad = cantidadConSignoDesdeTexto(a.cantidad);
-                    if (!cantidad.ok)
-                      throw new RangeError("compras: la asignación guardada no es una cantidad");
-                    return {
-                      ...a,
-                      cantidad: cantidadConSignoATexto(negarConSigno(cantidad.valor)),
-                    };
-                  }),
-                );
-              }
+              await espejarLasConciliacionesDelAtajo(tx, empresaId, persona, bloqueado);
               const comprobanteAnulado = await tx.comprobantesDeProveedor.anular(
                 empresaId,
                 bloqueado.id,
@@ -211,6 +187,11 @@ export function armarAnularCompra(dependencias: DependenciasDeCompras) {
               );
               if (!comprobanteAnulado)
                 throw new Error("el comprobante ya no estaba registrado bajo bloqueo");
+              await dejarRastroDeLosVinculosDeshechos(tx, empresaId, persona, {
+                tipo: "COMPROBANTE",
+                comprobanteId: bloqueado.id,
+              });
+              comprobanteAnuladoId = bloqueado.id;
             }
           }
 
@@ -243,6 +224,16 @@ export function armarAnularCompra(dependencias: DependenciasDeCompras) {
               ofertasNoVigentes: ofertas.valor.noVigentes,
             },
           });
+          // Al final: el espejo del cargo (el libro toma el saldo del proveedor después del comprobante).
+          if (comprobanteAnuladoId !== null) {
+            const cargo = await anularElCargoDeLaFactura(
+              tx,
+              contexto,
+              dependencias,
+              comprobanteAnuladoId,
+            );
+            if (!cargo.ok) return cargo;
+          }
           return ok({ anulada: true });
         },
       ),

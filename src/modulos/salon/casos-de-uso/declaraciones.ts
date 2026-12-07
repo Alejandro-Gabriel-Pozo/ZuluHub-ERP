@@ -4,6 +4,7 @@ const MESAS = "test/integracion/salon-mesas.test.ts";
 const DIVISION = "test/integracion/salon-division.test.ts";
 const UNION = "test/integracion/salon-union.test.ts";
 const PEDIDO = "test/integracion/salon-pedido-y-cobro.test.ts";
+const CAPACIDAD = "test/integracion/salon-capacidad.test.ts";
 
 /**
  * Los casos de uso del salón (E7 §3.4) y las acciones que cada uno exige al guard (cruce X1 de ADR-003), con cómo se repite sin duplicar (ADR-015 §4) y la
@@ -62,6 +63,17 @@ export const DECLARACIONES = {
       },
     },
   },
+  corregirComensales: {
+    accion: "mesas.ver",
+    tambien: ["cuentas.abrir"],
+    repeticion: {
+      regla: "SIN_CAMBIOS",
+      prueba: {
+        archivo: CAPACIDAD,
+        it: "I20: corregir los comensales con el mismo número no escribe ni audita y devuelve yaExistia; dos correcciones a la vez dejan una sola",
+      },
+    },
+  },
   agregarAlPedido: {
     accion: "mesas.ver",
     tambien: ["cuentas.agregar_linea"],
@@ -102,6 +114,17 @@ export const DECLARACIONES = {
       prueba: {
         archivo: PEDIDO,
         it: "I9: doble clic en cobrar la mesa deja un ticket, un cobro y la mesa libre, y devuelve yaExistia",
+      },
+    },
+  },
+  cerrarMesaACuenta: {
+    accion: "mesas.ver",
+    tambien: ["cuentas.cerrar", "cuenta_corriente.cargar_a_cuenta", "cuentas.anular"],
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: "test/integracion/salon-cerrar-mesa-a-cuenta.test.ts",
+        it: "doble clic en cerrar la mesa a cuenta deja un ticket, un cargo y la mesa libre, y devuelve yaEstabaCerrada",
       },
     },
   },

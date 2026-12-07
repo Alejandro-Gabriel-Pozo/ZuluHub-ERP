@@ -5,7 +5,8 @@ import type { EmpresaNoOpera } from "../../../contexto/estados";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import type { ErrorDeComandas } from "../../comandas/publico";
 import type { ErrorDeVentas } from "../../ventas/publico";
-import type { ErrorDeDivision } from "../dominio/division";
+import type { ErrorDeDivision } from "../../../primitivas/cuentas/division";
+import type { ErrorDeCapacidad } from "../dominio/capacidad";
 import type { ErrorDeMesa } from "../dominio/mesa";
 import type { ErrorDeUnion } from "../dominio/union";
 
@@ -20,6 +21,7 @@ export type ErrorDeSalon =
   | ErrorDePerilla
   | ErrorDePersistencia
   | ErrorDeMesa
+  | ErrorDeCapacidad
   | ErrorDeUnion
   | ErrorDeDivision
   | ErrorDeVentas

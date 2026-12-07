@@ -8,9 +8,12 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
  *
  * DIFERENCIAS CON LA MAQUETA (`compra.html`, estado `nueva`; la maqueta manda: cada desvío lleva su fundamento y lo decide el dueño, DDD:294):
  *  1. Sin «Pedir»: pide una orden de compra, que es de N4 (fase 5, pausada). Sin «Cambiar» en «Cómo se compra»: es un selector (la maqueta abre una hoja; el selector es el patrón de la aplicación).
- *  2. SIN PRESENTACIONES («caja de 12»): se compra en la unidad base del producto o en otra de su misma dimensión, porque hoy no hay pantalla de Catálogo para crearlas (dueño, 23/11/2026, pregunta 6 del
- *     plan de compras: aprobada la recomendación). Por eso tampoco hay «Peso recibido», «Falta pesar» ni «se confirma al pesar» (son de las cajas de peso variable, que son presentaciones).
- *  3. «Entra a tu stock» y «Costo por unidad de stock» se muestran ANTES de guardar, con la cuenta del servidor (`cotizarCompra`), no con una cuenta de la pantalla (dueño, 23/11/2026, pregunta 7).
+ *  2. CON PRESENTACIONES («caja de 12»; T0b, dueño 25/11/2026, fila 434 de decisiones-del-dueno-2026-11.md; resueltas por el orquestador el 25/11/2026): «Cómo se compra» ofrece las presentaciones ACTIVAS del producto y, después,
+ *     las unidades de su misma dimensión; sin presentaciones se compra por unidad como siempre. La presentación fija la unidad de compra en la base. Con una presentación de peso variable aparece «Peso recibido» (texto
+ *     aprobado de la maqueta, `compra.html` 09/11/2026; el peso va en la unidad base) y «Precio por» ofrece también la presentación elegida (rotulada con su nombre: sin texto nuevo). Sin «Falta pesar» ni «se
+ *     confirma al pesar»: la cotización espera al peso, no se muestra nada hasta tenerlo. «Recibir» (recepción separada) sigue por unidad.
+ *  3. «Entra a tu stock» y «Costo por unidad de stock» se muestran ANTES de guardar, con la cuenta del servidor (`cotizarCompra`), no con una cuenta de la pantalla (dueño, 23/11/2026, pregunta 7). «Entra a tu stock» se dice SOLO si el renglón entra de verdad (el producto controla stock: lo dice la cotización, `entraAlStock`); si no, no se muestra y el costo y el importe siguen (E1-01, DEC-STK-010).
+ *  3b. Cuando la factura se rechaza por puntos de venta sin declarar, la pantalla dice DÓNDE se corrige (E1-03, dueño 05/12/2026, DEC-COM-156): «Declaralos en la ficha del proveedor», debajo de «Falta declarar los puntos de venta».
  *  4. El remito se carga en esta misma pantalla, antes de «Comprar y recibir» (la maqueta lo pide en una segunda pantalla, «Recibir»): el brief PR-6 lo pone como un paso de la misma pantalla y evita
  *     una pantalla intermedia sin función propia en la primera versión.
  *  5. «Agregar proveedor» es un botón debajo del buscador y no la última opción del desplegable (el proveedor se elige buscando, no con un desplegable: la lista del directorio no cabe en uno).
@@ -49,6 +52,18 @@ export type FichaDeNuevaCompra = Readonly<{
   estadoDeLaFicha: "EN_CONSTRUCCION" | "TERMINADA";
 }>;
 
+const DEL_PERIODO: FuenteDeTexto = {
+  decidio:
+    "el dueño aprobó el 04/12/2026 «Período» y el aviso de la fecha de un mes anterior (el aviso con la redacción corregida por él); lo asentó el orquestador en DEC-COM-055",
+  donde:
+    "Pedernal-docs brief PR-PERIODO-1-periodo-de-la-compra-y-factura.md §6 (inventario de textos); arquitectura/decisiones/registro/DEC-COM-055.json",
+};
+const DE_LAS_PERCEPCIONES: FuenteDeTexto = {
+  decidio:
+    "el dueño aprobó el 05/12/2026 los siete rótulos de las percepciones por tipo (sin «Sin clasificar»); lo asentó el orquestador en DEC-COM-090",
+  donde:
+    "Pedernal-docs brief PR-PERCEP-1-percepciones-por-tipo.md §6 (inventario de textos); arquitectura/decisiones/registro/DEC-COM-090.json",
+};
 const DE_LA_MAQUETA: FuenteDeTexto = {
   decidio:
     "el dueño: textos del prototipo aprobado de compras (09/11/2026, compra.html, «Textos aprobados») y sus respuestas del 23/11/2026 a las preguntas 6 y 7 del plan de compras; los reusados de otro módulo tienen el mismo texto y ya traen su fuente en su catálogo",
@@ -75,6 +90,8 @@ export const FICHA_DE_NUEVA_COMPRA = {
     `${USO}modelo-de-nueva-compra.ts`,
     `${USO}modelo-de-factura.ts`,
     `${USO}BloqueDeFactura.cliente.tsx`,
+    "apps/web/ui/plantillas/compras/CamposDePercepciones.cliente.tsx",
+    "apps/web/ui/plantillas/compras/modelo-de-percepciones.ts",
     `${USO}textos-de-nueva-compra.ts`,
     `${USO}useEnvioDeLaCompra.cliente.tsx`,
     `${USO}useLecturaDemorada.ts`,
@@ -136,6 +153,16 @@ export const FICHA_DE_NUEVA_COMPRA = {
       usos: ["rótulo del vencimiento de pago"],
       fuente: DE_LA_MAQUETA,
     },
+    "compras.factura.periodo": {
+      usos: ["rótulo del período (mes de IVA) de la factura; opcional y precargado"],
+      fuente: DEL_PERIODO,
+    },
+    "compras.factura.aviso_periodo_tardio": {
+      usos: [
+        "aviso debajo del período cuando la fecha de la factura es de un mes anterior; no bloquea",
+      ],
+      fuente: DEL_PERIODO,
+    },
     "compras.factura.cantidad_facturada": {
       usos: ["rótulo de la cantidad de cada línea de la factura"],
       fuente: DE_LA_MAQUETA,
@@ -157,6 +184,34 @@ export const FICHA_DE_NUEVA_COMPRA = {
       fuente: DE_LA_MAQUETA,
     },
     "compras.factura.percepciones": { usos: ["rótulo de las percepciones"], fuente: DE_LA_MAQUETA },
+    "compras.factura.percepcion_iva": {
+      usos: ["rótulo del importe de la percepción de IVA"],
+      fuente: DE_LAS_PERCEPCIONES,
+    },
+    "compras.factura.percepcion_otros_nacionales": {
+      usos: ["rótulo del importe de la percepción de otros impuestos nacionales"],
+      fuente: DE_LAS_PERCEPCIONES,
+    },
+    "compras.factura.percepcion_ingresos_brutos": {
+      usos: ["rótulo del importe de la percepción de Ingresos Brutos"],
+      fuente: DE_LAS_PERCEPCIONES,
+    },
+    "compras.factura.percepcion_municipal": {
+      usos: ["rótulo del importe de la percepción municipal"],
+      fuente: DE_LAS_PERCEPCIONES,
+    },
+    "compras.factura.impuesto_interno": {
+      usos: ["rótulo del importe del impuesto interno"],
+      fuente: DE_LAS_PERCEPCIONES,
+    },
+    "compras.factura.otro_tributo": {
+      usos: ["rótulo del importe de otro tributo"],
+      fuente: DE_LAS_PERCEPCIONES,
+    },
+    "compras.factura.otro_tributo_descripcion": {
+      usos: ["rótulo de la descripción de otro tributo"],
+      fuente: DE_LAS_PERCEPCIONES,
+    },
     "compras.factura.total_calculado": {
       usos: ["total que calculó el servidor"],
       fuente: DE_LA_MAQUETA,
@@ -240,12 +295,16 @@ export const FICHA_DE_NUEVA_COMPRA = {
       fuente: DE_LA_MAQUETA,
     },
     "compras.compra.como_se_compra": {
-      usos: ["selector de la unidad de compra"],
+      usos: ["selector de la presentación o la unidad de compra"],
       fuente: DE_LA_MAQUETA,
     },
     "compras.compra.cantidad": { usos: ["cantidad de un renglón"], fuente: DE_LA_MAQUETA },
+    "compras.recepcion.peso_recibido": {
+      usos: ["peso real de un renglón de presentación de peso variable"],
+      fuente: DE_LA_MAQUETA,
+    },
     "compras.compra.precio_por": {
-      usos: ["selector de la unidad del precio"],
+      usos: ["selector de la unidad del precio o de la presentación"],
       fuente: DE_LA_MAQUETA,
     },
     "fiscal.pantalla.emitir_precio": { usos: ["precio de un renglón"], fuente: DE_LA_MAQUETA },

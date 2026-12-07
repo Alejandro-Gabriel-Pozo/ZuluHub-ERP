@@ -231,7 +231,7 @@ describe.skipIf(base === null)("ventas: concurrencia e idempotencia del cobro", 
     }
   });
 
-  it("P27c: anular un ticket y cobrarlo a la vez: nunca a medias (si se cobró hay cobranza, aplicación y cobro de caja; si no, nada de eso)", async () => {
+  it("P27c: anular un ticket sin cobrar y cobrarlo a la vez: nunca a medias (si se cobró hay cobranza, aplicación y cobro de caja y la anulación se rechaza; si no, anula y no hay nada de eso)", async () => {
     for (let i = 0; i < RONDAS; i++) {
       const { s, caja } = await sucursalConCaja();
       const cuenta = nuevoId();
@@ -268,6 +268,7 @@ describe.skipIf(base === null)("ventas: concurrencia e idempotencia del cobro", 
         () =>
           firme(() =>
             m.casos.anularTicket(s.gerente, {
+              sucursalDeTrabajo: s.sucursal,
               claveIdempotencia: nuevaClave(),
               ticketId: t.ticketId,
               ejemplarBaseId: t.ejemplarId,
@@ -285,8 +286,13 @@ describe.skipIf(base === null)("ventas: concurrencia e idempotencia del cobro", 
         [t.ticketId],
       );
       const cobros = await cobrosDeLaSesion(caja.sesionId);
+      const anulaciones = await m.contar(
+        "select count(*) as n from ticket_ejemplar where ticket_id = $1 and tipo = 'ANULACION'",
+        [t.ticketId],
+      );
       if (cobro.ok) {
-        // Se cobró: cobranza, aplicación y un cobro en caja; si la anulación entró después, el cobro NO se toca (queda como diferencia).
+        // Se cobró: cobranza, aplicación y un cobro en caja. La anulación (sin caja: se pidió sobre un ticket sin cobrar) se rechaza SIN escribir nada, porque anular un ticket cobrado
+        // devuelve el dinero y pide la caja de donde sale (VFCP-9): el ticket queda cobrado.
         expect(cobranzas, ctx).toBe(1);
         expect(cobros, ctx).toBe(1);
         expect(
@@ -296,21 +302,19 @@ describe.skipIf(base === null)("ventas: concurrencia e idempotencia del cobro", 
           ),
           ctx,
         ).toBe(1);
+        expect(anulacion.ok, ctx).toBe(false);
+        expect(codigo(anulacion), ctx).toBe("CAJA_OBLIGATORIA");
+        expect(estado, ctx).toBe("COBRADO");
+        expect(anulaciones, ctx).toBe(0);
       } else {
+        // No se cobró: la anulación entró (con un solo ejemplar de anulación) y no hay nada en caja.
         expect(["TICKET_ANULADO", "EJEMPLAR_DESACTUALIZADO"], ctx).toContain(codigo(cobro));
         expect(cobranzas, ctx).toBe(0);
         expect(cobros, ctx).toBe(0);
+        expect(anulacion.ok, ctx).toBe(true);
+        expect(estado, ctx).toBe("ANULADO");
+        expect(anulaciones, ctx).toBe(1);
       }
-      // La anulación siempre entra (anular un cobrado está permitido) y deja un solo ejemplar de anulación.
-      expect(anulacion.ok, ctx).toBe(true);
-      expect(estado, ctx).toBe("ANULADO");
-      expect(
-        await m.contar(
-          "select count(*) as n from ticket_ejemplar where ticket_id = $1 and tipo = 'ANULACION'",
-          [t.ticketId],
-        ),
-        ctx,
-      ).toBe(1);
     }
   });
 

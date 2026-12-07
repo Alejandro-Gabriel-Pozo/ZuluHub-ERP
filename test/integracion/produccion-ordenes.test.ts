@@ -33,7 +33,7 @@ describe.skipIf(base === null)("producción: órdenes (E6-T8)", () => {
     return p;
   };
   const abrir = (p: P, extra: Record<string, unknown> = {}, quien = e.gerente) =>
-    c.produccion.abrirOrden(quien, {
+    c.ordenAbiertaDeLaVersionAnterior(quien, {
       id: nuevoId(),
       productoId: p.masa.producto,
       cantidad: "16",

@@ -1,0 +1,44 @@
+{
+  "caja": {
+    "legadas": 8
+  },
+  "catalogo": {
+    "legadas": 4
+  },
+  "clientes": {
+    "legadas": 2
+  },
+  "comandas": {
+    "legadas": 2
+  },
+  "composicion": {
+    "legadas": 1
+  },
+  "compras": {
+    "legadas": 13
+  },
+  "cuenta_corriente": {
+    "legadas": 7
+  },
+  "empresas": {
+    "legadas": 3
+  },
+  "fiscal": {
+    "legadas": 9
+  },
+  "grupo": {
+    "legadas": 1
+  },
+  "identidad": {
+    "legadas": 5
+  },
+  "plataforma": {
+    "legadas": 5
+  },
+  "stock": {
+    "legadas": 14
+  },
+  "ventas": {
+    "legadas": 13
+  }
+}

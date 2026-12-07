@@ -1,5 +1,6 @@
 import type { DependenciasDeConsultasDeCompras } from "../casos-de-uso/contrato";
-import { crearLector } from "./comun";
+import type { ControlDeStockParaComprar } from "../casos-de-uso/control-de-stock-para-comprar";
+import { crearLector, crearLectorConSnapshot } from "./comun";
 import { armarConsultasDeCompras } from "./compras";
 import { armarConsultasDeConciliacion } from "./conciliacion";
 import { armarConsultasDeDevoluciones } from "./devoluciones";
@@ -9,23 +10,43 @@ import { armarConsultasDeFicha } from "./ficha";
 import { armarConsultasParaComprar } from "./consultas-para-comprar";
 import { armarConsultasDeNivel } from "./nivel";
 import { armarConsultasDeOrdenes } from "./ordenes";
+import { armarConsultasDeReemplazo } from "./reemplazo";
+import { armarConsultasDeGastos } from "./gastos";
+import { armarConsultasDeSalidasDeUnGasto } from "./salidas-de-un-gasto";
+import { armarConsultasDeRubrosDeGasto } from "./rubros-de-gasto";
+import { armarConsultasDePagosACuenta } from "./pagos-a-cuenta";
+import { armarConsultasDelLibroIva } from "./libro-iva";
+import { armarConsultasDelGastoPorRubro } from "./gasto-por-rubro";
+import type { SalidasDelInformeDeGasto } from "../casos-de-uso/salidas-del-informe-de-gasto";
 
 /**
  * Las consultas por pantalla de compras (ADR-005): solo lectura (`read committed`), cada una pide su acción al guard dentro de su transacción. Una fila de
  * otra empresa es indistinguible de una que no existe (la RLS).
  */
-export function crearConsultasDeCompras(d: DependenciasDeConsultasDeCompras) {
+export function crearConsultasDeCompras(
+  d: DependenciasDeConsultasDeCompras &
+    Readonly<{ controlDeStock?: ControlDeStockParaComprar | undefined }>,
+  /** La lectura de las salidas de Caja del informe de gasto (GS-4): la composición lo implementa con caja. */
+  salidasDelInforme?: SalidasDelInformeDeGasto,
+) {
   const leer = crearLector(d);
   return {
     ...armarConsultasDeFicha(leer),
     ...armarConsultasDeCompras(leer),
-    ...armarConsultasParaComprar(leer),
+    ...armarConsultasParaComprar(leer, d.controlDeStock),
     ...armarConsultasDeConciliacion(leer),
     ...armarConsultasDeNivel(leer),
     ...armarConsultasDeOrdenes(leer),
     ...armarConsultasDeDevoluciones(leer),
     ...armarConsultasDeNotasDeCredito(leer),
+    ...armarConsultasDeReemplazo(leer),
     ...armarConsultasDeDiferencias(leer),
+    ...armarConsultasDeRubrosDeGasto(leer),
+    ...armarConsultasDeGastos(leer),
+    ...armarConsultasDeSalidasDeUnGasto(leer, d.salidasDeCaja),
+    ...armarConsultasDePagosACuenta(leer, d.libroDeProveedores),
+    ...armarConsultasDelLibroIva(leer),
+    ...armarConsultasDelGastoPorRubro(crearLectorConSnapshot(d), salidasDelInforme),
   };
 }
 

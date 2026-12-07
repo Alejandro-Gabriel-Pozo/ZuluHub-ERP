@@ -1,0 +1,70 @@
+name: Reintento por runner caído
+
+# Cuando el CI falla en su PRIMER intento porque se cayó la máquina o la red de la instalación (no por una prueba), lo vuelve a correr UNA vez, solo los jobs que fallaron (`gh run rerun --failed`).
+# Previene: un PR rojo por «The hosted runner lost communication» o «The runner has received a shutdown signal» que alguien tiene que reintentar a mano (cada vuelta cuesta una hora de cola
+# con el CI saturado), o por un fallo de red al instalar (apt, npm, docker: «Connection timed out», «Temporary failure in name resolution», «TLS handshake timeout»; visto el 01/12/2026 en «Recorrido (2)»
+# antes de correr una sola prueba), sin esconder una falla real: se reintenta SOLO si todos los jobs fallidos (salvo el Gate, que falla como consecuencia) tienen en su anotación uno de los dos
+# mensajes del runner, o fallaron SOLO en un paso de preparación (preparar el job, checkout, Node, instalación, Chromium: nunca uno que corre pruebas) y el log del job trae uno de esos mensajes de red.
+# Nunca con el intento 2 o más (un segundo intento caído lo ve una persona), nunca si algún job falló por otra causa (una prueba, el estático) y nunca si no hay un job fallido propio.
+# Sin código de nadie: este workflow no hace checkout ni ejecuta nada del pull request; solo consulta la API de GitHub con un token de permisos mínimos
+# (`actions: write` para reintentar, `checks: read` para leer las anotaciones de los jobs). Sin secretos.
+# Chequeo: `test/arquitectura/reintento-por-runner-caido.test.ts` (disparador, permisos mínimos, tope de un reintento, sin checkout y los dos mensajes).
+
+on:
+  # zizmor marca `workflow_run` como peligroso porque corre con permisos de escritura y suele usarse para ejecutar código de un pull request ajeno. Acá NO: no hay checkout ni ningún paso que ejecute algo del pull request, el token
+  # tiene solo `actions: write` y `checks: read` y lo único que se lee de la corrida son su id y su número de intento (números); lo fija `reintento-por-runner-caido.test.ts`. Es la única excepción de zizmor del repositorio.
+  workflow_run: # zizmor: ignore[dangerous-triggers]
+    workflows: [CI]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  reintentar:
+    name: Reintentar el CI si se cayó el runner
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      checks: read
+    steps:
+      - name: Decidir y reintentar una sola vez
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORIO: ${{ github.repository }}
+          CORRIDA: ${{ github.event.workflow_run.id }}
+          INTENTO: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          set -euo pipefail
+          # Defensa en profundidad: aunque el `if` del job falle, nunca se reintenta a partir del intento 2.
+          if [ "${INTENTO}" != "1" ]; then
+            echo "Intento ${INTENTO}: no se reintenta."
+            exit 0
+          fi
+          fallidos="$(gh api --paginate "repos/${REPOSITORIO}/actions/runs/${CORRIDA}/jobs" \
+            --jq '.jobs[] | select(.conclusion == "failure" and .name != "Gate") | .check_run_url')"
+          if [ -z "${fallidos}" ]; then
+            echo "Ningún job propio fallido: no se reintenta."
+            exit 0
+          fi
+          for url in ${fallidos}; do
+            anotaciones="$(gh api "${url}/annotations" --jq '.[].message')"
+            if grep -qF -e "The hosted runner lost communication" -e "received a shutdown signal" <<<"${anotaciones}"; then
+              continue
+            fi
+            # Fallo de red al preparar: los pasos que fallaron son SOLO de preparación (nunca uno que corre pruebas) y el log trae un mensaje de red.
+            job="${url##*/}"
+            pasos="$(gh api "repos/${REPOSITORIO}/actions/jobs/${job}" --jq '.steps[] | select(.conclusion == "failure") | .name')"
+            if [ -z "${pasos}" ] || grep -qvE '^(Set up job|Initialize containers|Run actions/|Run npm ci|Chromium de Playwright)' <<<"${pasos}"; then
+              echo "Un job fallido no fue por el runner ni por la preparación (${url}): no se reintenta."
+              exit 0
+            fi
+            registro="$(gh api "repos/${REPOSITORIO}/actions/jobs/${job}/logs" | tail -n 400)"
+            if ! grep -qF -e "Connection timed out" -e "Temporary failure in name resolution" -e "TLS handshake timeout" <<<"${registro}"; then
+              echo "Un job fallido en la preparación no fue por la red (${url}): no se reintenta."
+              exit 0
+            fi
+          done
+          echo "Todos los jobs fallidos fueron por el runner o por la red de la preparación: se reintentan una vez."
+          gh run rerun "${CORRIDA}" --failed --repo "${REPOSITORIO}"

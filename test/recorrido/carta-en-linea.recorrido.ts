@@ -2,6 +2,7 @@ import { chromium, type Browser, type BrowserContext, type Page } from "playwrig
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
+import { cuentaDeImagenDeBase } from "../integracion/carta-publica-apoyo";
 
 /**
  * «CARTA EN LÍNEA» con su identidad (V1), de punta a punta en la app REAL construida y con un navegador real: la persona abre la pantalla, elige la cara, un color propio y la dirección de su logo, toca «Guardar» (con
@@ -14,6 +15,9 @@ import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilan
  */
 const base = inject("baseDePruebas");
 const LOGO = "https://res.cloudinary.com/demo/image/upload/v1700000000/logos/parador.png";
+const PORTADA = "https://res.cloudinary.com/demo/image/upload/v1700000001/portadas/parador.jpg";
+const INSTAGRAM = "https://www.instagram.com/parador.ensayo";
+const NOMBRE_DE_LA_DIRECCION = "parador-ensayo";
 
 describe.skipIf(base === null)(
   "recorrido de Carta en línea: de la pantalla a la identidad guardada",
@@ -41,6 +45,8 @@ describe.skipIf(base === null)(
         ).rows[0]?.n,
       );
     const boton = (nombre: string) => pagina.getByRole("button", { name: nombre, exact: true });
+    // El logo y la portada tienen cada uno su grupo (con la misma etiqueta de campo y el mismo «Quitar»): se acota por la leyenda.
+    const grupo = (leyenda: string) => pagina.getByRole("group", { name: leyenda, exact: true });
     const abrir = async () => {
       const r = await pagina.goto(`${mundo.url}/catalogo/carta-en-linea`);
       await pagina.waitForLoadState("networkidle");
@@ -53,6 +59,17 @@ describe.skipIf(base === null)(
         modulosAdicionales: ["catalogo", "vidriera"],
         activarModulosEnDesarrollo: true,
       });
+      // La cuenta del logo («demo») la declara la empresa ANTES de guardar el logo (0102).
+      const miembro = await mundo.mundo.dueno.query<{ persona_id: string }>(
+        "select persona_id from membresia where empresa_id = $1 limit 1",
+        [mundo.empresa],
+      );
+      await cuentaDeImagenDeBase(
+        mundo.mundo.dueno,
+        mundo.empresa,
+        miembro.rows[0]?.persona_id as string,
+        "demo",
+      );
       const ejecutable = process.env["PEDERNAL_NAVEGADOR"];
       navegador = await chromium.launch({
         ...(ejecutable === undefined || ejecutable === "" ? {} : { executablePath: ejecutable }),
@@ -73,7 +90,13 @@ describe.skipIf(base === null)(
       await pagina.getByLabel("Nombre", { exact: true }).waitFor();
       expect(await pagina.getByRole("radio", { name: "Día" }).isChecked()).toBe(true);
       expect(await pagina.getByLabel("Colores").inputValue()).toBe("");
-      expect(await pagina.getByLabel("Dirección de la imagen").inputValue()).toBe("");
+      expect(await grupo("Logo").getByLabel("Dirección de la imagen").inputValue()).toBe("");
+      expect(
+        await grupo("Imagen de portada").getByLabel("Dirección de la imagen").inputValue(),
+      ).toBe("");
+      expect(await pagina.getByLabel("Nombre de la dirección").inputValue()).toBe("");
+      for (const red of ["Instagram", "WhatsApp", "Ubicación", "Facebook"])
+        expect(await pagina.getByLabel(red, { exact: true }).inputValue(), red).toBe("");
       expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
       expect(vigilante.tomar()).toEqual([]);
     });
@@ -89,7 +112,12 @@ describe.skipIf(base === null)(
       await pagina.getByLabel("Nombre", { exact: true }).fill("Parador El Ensayo");
       await pagina.getByRole("radio", { name: "Noche" }).check();
       await pagina.getByLabel("Otro color", { exact: true }).fill("#0e7490");
-      await pagina.getByLabel("Dirección de la imagen").fill(LOGO);
+      await grupo("Logo").getByLabel("Dirección de la imagen").fill(LOGO);
+      // DEC-CAT-017 a 019: el nombre de la dirección, la portada (la misma cuenta declarada que el logo) y dos redes.
+      await pagina.getByLabel("Nombre de la dirección").fill(NOMBRE_DE_LA_DIRECCION);
+      await grupo("Imagen de portada").getByLabel("Dirección de la imagen").fill(PORTADA);
+      await pagina.getByLabel("Instagram", { exact: true }).fill(INSTAGRAM);
+      await pagina.getByLabel("WhatsApp", { exact: true }).fill("+54 9 299 123-4567");
       await boton("Guardar").dblclick();
       await pagina.getByText("Fuera de línea", { exact: true }).waitFor();
       const filas = await cartas();
@@ -102,8 +130,19 @@ describe.skipIf(base === null)(
         logo_proveedor: "CLOUDINARY",
         logo_cuenta: "demo",
         logo_id_publico: "logos/parador",
+        nombre_de_direccion: NOMBRE_DE_LA_DIRECCION,
+        portada_cuenta: "demo",
+        portada_id_publico: "portadas/parador",
+        portada_version: "1700000001",
+        red_instagram: INSTAGRAM,
+        // El teléfono se guarda como número (sin «+», espacios ni guiones).
+        red_whatsapp: "5492991234567",
+        red_ubicacion: null,
+        red_facebook: null,
         version: 1,
       });
+      // La marca de la carta la puso la base desde la empresa (nadie la manda).
+      expect(filas[0]?.["marca_id"]).not.toBeNull();
       expect(await auditorias("CARTA_PUBLICA_CREADA")).toBe(1);
       expect(vigilante.tomar()).toEqual([]);
     });
@@ -113,12 +152,24 @@ describe.skipIf(base === null)(
       expect(await pagina.getByRole("radio", { name: "Noche" }).isChecked()).toBe(true);
       expect(await pagina.getByLabel("Colores").inputValue()).toBe("otro");
       expect(await pagina.getByLabel("Otro color", { exact: true }).inputValue()).toBe("#0e7490");
-      expect(await pagina.getByLabel("Dirección de la imagen").inputValue()).toBe(LOGO);
+      expect(await grupo("Logo").getByLabel("Dirección de la imagen").inputValue()).toBe(LOGO);
+      expect(await pagina.getByLabel("Nombre de la dirección").inputValue()).toBe(
+        NOMBRE_DE_LA_DIRECCION,
+      );
+      expect(
+        await grupo("Imagen de portada").getByLabel("Dirección de la imagen").inputValue(),
+      ).toBe(PORTADA);
+      expect(await pagina.getByLabel("Instagram", { exact: true }).inputValue()).toBe(INSTAGRAM);
+      expect(await pagina.getByLabel("WhatsApp", { exact: true }).inputValue()).toBe(
+        "5492991234567",
+      );
+      // Con nombre elegido, la dirección pública termina en el nombre (sin host de carta en este entorno: solo el camino) y no en el código.
+      await pagina.getByText(`/${NOMBRE_DE_LA_DIRECCION}`, { exact: true }).waitFor();
       expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     });
 
     it("«Quitar» vacía el logo y «Guardar» lo deja sin logo, conservando la cara y el color", async () => {
-      await boton("Quitar").click();
+      await grupo("Logo").getByRole("button", { name: "Quitar", exact: true }).click();
       await boton("Guardar").click();
       await pagina.waitForLoadState("networkidle");
       await expect
@@ -127,9 +178,33 @@ describe.skipIf(base === null)(
       expect((await cartas())[0]).toMatchObject({
         cara: "NOCHE",
         color_propio: "#0e7490",
+        // Quitar el logo no toca el nombre, la portada ni las redes.
+        nombre_de_direccion: NOMBRE_DE_LA_DIRECCION,
+        portada_id_publico: "portadas/parador",
+        red_instagram: INSTAGRAM,
         version: 2,
       });
       expect(await auditorias("CARTA_PUBLICA_EDITADA")).toBe(1);
+      expect(vigilante.tomar()).toEqual([]);
+    });
+
+    it("«Quitar» de la portada y vaciar una red y el nombre los deja sin eso, y la dirección vuelve a ser la del código", async () => {
+      await grupo("Imagen de portada").getByRole("button", { name: "Quitar", exact: true }).click();
+      await pagina.getByLabel("Instagram", { exact: true }).fill("");
+      await pagina.getByLabel("Nombre de la dirección").fill("");
+      await boton("Guardar").click();
+      await pagina.waitForLoadState("networkidle");
+      await expect
+        .poll(async () => (await cartas())[0]?.["nombre_de_direccion"], { timeout: 15_000 })
+        .toBeNull();
+      expect((await cartas())[0]).toMatchObject({
+        portada_proveedor: null,
+        portada_cuenta: null,
+        red_instagram: null,
+        red_whatsapp: "5492991234567",
+        version: 3,
+      });
+      expect(await auditorias("CARTA_PUBLICA_EDITADA")).toBe(2);
       expect(vigilante.tomar()).toEqual([]);
     });
   },

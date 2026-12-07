@@ -2,6 +2,7 @@ import { describe, expect, expectTypeOf, it } from "vitest";
 import type { EmpresaNoOpera } from "../../contexto/estados";
 import type { MotivoDeRechazo } from "../permisos/guard";
 import { CATALOGO_DE_TEXTOS, type ClaveDeTexto } from "../vocabulario/catalogo";
+import { texto as textoDe } from "../vocabulario/vocabulario";
 import { CLAVES_DE_ERRORES_DE_CAJA } from "./respuesta-de-caja";
 import { CLAVES_DE_ERRORES_DE_RECETAS } from "./respuesta-de-recetas";
 import { CLAVES_DE_ERRORES_DE_STOCK } from "./respuesta-de-stock";
@@ -341,6 +342,65 @@ describe("los parámetros públicos de un error (A1, T3: el importe vigente del 
     expect(con({ importe: "1.5" })).toHaveProperty("parametros", { importe: "1.5" });
   });
 
+  describe("la fecha de los datos fiscales (dd/mm/aaaa, armada por el servidor)", () => {
+    const fecha = (valor: unknown) =>
+      clasificarError({
+        codigo: "COMPRAS_FECHA_ANTERIOR_A_LOS_DATOS_FISCALES",
+        parametros: { fecha: valor },
+      });
+
+    it("pasa una fecha real y solo el parámetro declarado", () => {
+      expect(fecha("01/01/2026")).toHaveProperty("parametros", { fecha: "01/01/2026" });
+      expect(fecha("29/02/2028")).toHaveProperty("parametros", { fecha: "29/02/2028" });
+    });
+
+    it("pasa también el borde del calendario: 28/02, 29/02 de un año bisiesto, 30/04, 31/12 y el primer y último día", () => {
+      for (const v of ["28/02/2026", "29/02/2028", "30/04/2026", "31/12/2026", "01/01/2026"]) {
+        expect(fecha(v)).toHaveProperty("parametros", { fecha: v });
+      }
+    });
+
+    it.each([
+      "2026-01-01",
+      "1/1/2026",
+      "01/01/26",
+      "31/02/2026",
+      "29/02/2025",
+      "29/02/2027",
+      "31/04/2026",
+      "00/01/2026",
+      "01/00/2026",
+      "01/13/2026",
+      "01/01/0000",
+      "01/01/0001",
+      "01/01/0050",
+      "x01/01/2026",
+      "123/01/2026",
+      "01/01/2026 ",
+      " 01/01/2026",
+      "01/01/2026\n",
+      "<b>01/01/2026</b>",
+      "",
+      20260101,
+      null,
+      undefined,
+      ["01/01/2026"],
+      { toString: () => "01/01/2026" },
+    ])("descarta %j (no es una fecha real en esa forma)", (valor) => {
+      expect(fecha(valor)).not.toHaveProperty("parametros");
+    });
+
+    it("un importe no pasa como fecha ni una fecha pasa como importe", () => {
+      expect(
+        clasificarError({
+          codigo: "COMPRAS_FECHA_ANTERIOR_A_LOS_DATOS_FISCALES",
+          parametros: { importe: "1.00", fecha: "01/01/2026" },
+        }),
+      ).toHaveProperty("parametros", { fecha: "01/01/2026" });
+      expect(con({ fecha: "01/01/2026" })).not.toHaveProperty("parametros");
+    });
+  });
+
   const GENERICO = { tipo: "PUBLICO", codigo: "CATALOGO_ACCION_NO_PERMITIDA" };
 
   it.each([
@@ -428,5 +488,25 @@ describe("los parámetros públicos de un error (A1, T3: el importe vigente del 
     const sin = clasificarError("SIN_PERMISO");
     if (sin.tipo !== "PUBLICO") throw new Error("se esperaba un código público");
     expect(errorPublicoDe(sin)).not.toHaveProperty("parametros");
+  });
+});
+
+describe("ningún texto visible de un código público parece un código ni deja un marcador sin su parámetro (DEC-PAN-122)", () => {
+  const PARECE_CODIGO = /\b[A-ZÁÉÍÓÚÑ0-9]{2,}(?:_[A-ZÁÉÍÓÚÑ0-9]+)+\b/;
+  it.each(codigos.filter((c) => c !== "EMPRESA_NO_OPERA"))("%s", (codigo) => {
+    const { clave } = errorDeCodigo(codigo);
+    const visible = textoDe({}, clave);
+    expect(visible, clave).not.toMatch(PARECE_CODIGO);
+    expect(visible, clave).not.toMatch(/\{[^}]*\}/);
+  });
+
+  it("los códigos que llevan parámetros se muestran completos, sin marcador, con el valor", () => {
+    const e = errorPublicoDe({
+      tipo: "PUBLICO",
+      codigo: "SALON_MESA_SUPERPUESTA",
+      parametros: { numero: "3" },
+    });
+    expect(textoDe({}, e.clave, e.parametros)).not.toMatch(/\{[^}]*\}/);
+    expect(textoDe({}, e.clave, e.parametros)).toContain("3");
   });
 });

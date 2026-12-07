@@ -5,6 +5,11 @@ export { DECLARACIONES as DECLARACIONES_DE_VENTAS } from "./casos-de-uso/declara
 export { DECLARACIONES_DE_CONSULTAS as DECLARACIONES_DE_CONSULTAS_DE_VENTAS } from "./consultas/declaraciones";
 export { crearCasosDeUsoDeVentas, type CasosDeUsoDeVentas } from "./casos-de-uso/casos-de-uso";
 export { crearConsultasDeVentas, type ConsultasDeVentas } from "./consultas/consultas";
+export {
+  crearTicketACobrar,
+  type ErrorDeTicketACobrar,
+  type TicketACobrar,
+} from "./consultas/ticket-a-cobrar";
 export type { DependenciasDeVentas, TxDeVentas } from "./casos-de-uso/contrato";
 export type { DependenciasDeConsultasDeVentas, TxDeConsultasDeVentas } from "./consultas/contrato";
 export type { ErrorDeVentas } from "./casos-de-uso/errores";
@@ -13,6 +18,27 @@ export {
   type EntradaDeAbrirCuenta,
   type SalidaDeAbrirCuenta,
 } from "./casos-de-uso/abrir-cuenta";
+export type { EntradaDeAbrirServicio, SalidaDeAbrirServicio } from "./casos-de-uso/abrir-servicio";
+export {
+  crearConsultasDeServicio,
+  DECLARACIONES_DE_CONSULTAS_DE_SERVICIO,
+  MAXIMO_POR_PAGINA_DE_SERVICIOS,
+  SERVICIOS_POR_PAGINA,
+  type DetalleDelServicio,
+  type ErrorDeConsultaDeServicio,
+  type PaginaDeServicios,
+  type ServicioAbierto,
+  type ServicioDeLaLista,
+  type TicketDelDetalle,
+} from "./consultas/servicios";
+export type {
+  CursorDeServicios,
+  CursorDeTicketsDelServicio,
+} from "./persistencia/repositorio-de-servicios";
+export type {
+  EntradaDeCerrarServicio,
+  SalidaDeCerrarServicio,
+} from "./casos-de-uso/cerrar-servicio";
 export {
   agregarLineaEnTx,
   type EntradaDeAgregarLinea,
@@ -51,6 +77,7 @@ export type {
   EntradaDeReversionDeStock,
   EntradaDeSalidaDeStock,
   ErrorDelStock,
+  ExistenciaNegativaSinConfirmar,
   SalidaDeReversionDeStock,
   SalidaDeStockDeVenta,
   StockDeVentas,
@@ -82,6 +109,7 @@ export {
   bloquearCuentas,
   cuentaAbiertaPorAncla,
   cuentaPorId,
+  cuentasAbiertasConElProducto,
   cuentasAbiertasPorAncla,
   lineaPorId,
   lineasDeCuenta,
@@ -99,6 +127,7 @@ export { calcularLasLineas } from "./casos-de-uso/calculo";
 export { anclaValida, type Ancla } from "./dominio/ancla";
 export { esUuid } from "./dominio/identificadores";
 export type { Cuenta, Linea, OpcionDeLinea, ModoDeCopia } from "./persistencia/modelo-de-cuentas";
+export type { EntradaDeVenderACuenta } from "./casos-de-uso/vender-a-cuenta";
 export type {
   EntradaDeVenderYCobrar,
   SalidaDeVenderYCobrar,
@@ -112,6 +141,13 @@ export {
   crearRepositorioDeCuentas,
   type RepositorioDeCuentas,
 } from "./persistencia/repositorio-de-cuentas";
+export {
+  crearRepositorioDeServicios,
+  type AltaDeServicio,
+  type CuentaConAnclaAbierta,
+  type RepositorioDeServicios,
+  type Servicio,
+} from "./persistencia/repositorio-de-servicios";
 export {
   crearRepositorioDeDocumentos,
   type DocumentoDeTicket,
@@ -129,3 +165,14 @@ export {
   crearRepositoriosDeVentas,
   type RepositoriosDeVentas,
 } from "./persistencia/repositorios-de-ventas";
+export {
+  crearLecturaDeTicketsParaCuentas,
+  type LecturaDeTicketsParaCuentas,
+  type TicketParaMostrar,
+} from "./persistencia/lectura-de-tickets-para-cuentas";
+export type {
+  CargoACuenta,
+  CuentaCorrienteDeVentas,
+  EntradaDeCargoACuenta,
+  ErrorDelCargoACuenta,
+} from "./casos-de-uso/puertos-de-cuenta-corriente";

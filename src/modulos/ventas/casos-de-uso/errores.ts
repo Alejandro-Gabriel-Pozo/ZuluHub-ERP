@@ -3,7 +3,7 @@ import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { EmpresaNoOpera } from "../../../contexto/estados";
 import type { ImporteJson } from "../../../primitivas/dinero/importe";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
-import type { ErrorAlCobrar } from "../../caja/publico";
+import type { cajaParaVentas, ErrorAlCobrar } from "../../caja/publico";
 import type { ErrorDeCotizacion } from "../../catalogo/publico";
 import type { ErrorDeCuadre, ErrorAlDecidirCobrar, ErrorDeCobros } from "../dominio/cobranza";
 import type { ErrorDeJornadaNoAbierta } from "../../cierre/publico";
@@ -13,9 +13,17 @@ import type {
   ErrorDeConfirmacion,
 } from "../dominio/decisiones";
 import type { ErrorDelFacturador } from "./puertos-de-facturacion";
-import type { ErrorDelStock } from "./puertos-de-stock";
+import type { ErrorDelCargoACuenta } from "./puertos-de-cuenta-corriente";
+import type { ErrorDelStock, ExistenciaNegativaSinConfirmar } from "./puertos-de-stock";
 import type { ErrorDeDepartamento } from "../dominio/departamento";
 import type { ErrorDeMotivo } from "../dominio/motivo";
+import type { CuentaConAnclaAbierta } from "../persistencia/repositorio-de-servicios";
+
+/** Los errores de devolver el resto de lo cobrado al anular un ticket (VFCP-9): los del puerto de caja, tal como los devuelve (`publico.ts` de caja está en su tope de líneas). */
+type ErrorAlDevolverElResto = Extract<
+  Awaited<ReturnType<typeof cajaParaVentas.devolverElRestoEnTx>>,
+  { ok: false }
+>["error"];
 
 /**
  * Los errores con nombre de los comandos de ventas (E4 §3.4 y §3.8). Cada comando devuelve un subconjunto; el contrato público de cada uno
@@ -33,6 +41,8 @@ export type ErrorDeVentas =
   | ErrorDeConfirmacion
   | ErrorDeMotivo
   | ErrorAlCobrar
+  /** VFCP-9: anular un ticket COBRADO devuelve el dinero en la misma operación; sus errores son los de caja (sin sesión abierta, caja de otra sucursal, medio inactivo…). */
+  | ErrorAlDevolverElResto
   | ErrorAlDecidirCobrar
   | ErrorDeCobros
   | ErrorDeCuadre
@@ -64,6 +74,10 @@ export type ErrorDeVentas =
   | "STOCK_SIN_DEPOSITO_DE_VENTA"
   /** E5: stock rechazó la salida o la devolución (existencia, depósito, producto…): `causa` es el error de stock ya traducido por la composición. Revierte todo el cierre. */
   | Readonly<{ error: "STOCK_FALLIDO"; causa: ErrorDelStock }>
+  /** VFCP-9: la caja solo se pide, y solo se acepta, al anular un ticket COBRADO. */
+  | "DEVOLUCION_NO_CORRESPONDE"
+  /** DEC-STK-011: con el control de existencia negativa en `AVISAR`, la venta dejaría existencias en negativo y la persona no confirmó. No se escribió nada (ni número, ni ticket, ni cobro, ni stock): se reenvía el mismo pedido confirmando. */
+  | ExistenciaNegativaSinConfirmar
   | "TICKET_NO_FACTURABLE"
   | "IDENTIFICADOR_INVALIDO"
   | "CLAVE_INVALIDA"
@@ -73,11 +87,27 @@ export type ErrorDeVentas =
   | "ANCLA_INVALIDA"
   | "ANCLA_OCUPADA"
   | "ETIQUETA_INVALIDA"
-  /** A2c: el departamento con el que se abre la cuenta no existe, está desactivado o hay que elegir uno (`departamentoDeLaCuenta`); unir cuentas de departamentos distintos. */
+  /** El departamento que se nombró al abrir la cuenta no existe o está desactivado (`departamentoDeLaCuenta`). */
   | ErrorDeDepartamento
-  | "DEPARTAMENTO_DISTINTO"
   | "CUENTA_ID_EN_USO"
+  /** SAL-SRV: el servicio no existe en la empresa; el mismo id con otra sucursal; dos aperturas a la vez (la única de la base deja pasar a una); y sin servicio abierto no se toman pedidos en el salón (D4). */
+  | "SERVICIO_NO_ENCONTRADO"
+  | "SERVICIO_ID_EN_USO"
+  | "SERVICIO_YA_ABIERTO"
+  | "SERVICIO_NO_ABIERTO"
+  /** SAL-SRV (D6): una caja de la sucursal se está cerrando; no se abre un servicio nuevo hasta que se cancele o termine el cierre. */
+  | "CAJA_EN_CIERRE"
+  /** SAL-SRV (D3): cerrar con cuentas de mesa abiertas se rechaza y devuelve cuáles son (la pantalla las muestra). */
+  | Readonly<{ error: "SERVICIO_CON_MESAS_ABIERTAS"; mesas: readonly CuentaConAnclaAbierta[] }>
   | "CUENTA_NO_ENCONTRADA"
+  /** R2 mínimo: el cliente que se carga al cerrar no existe en la empresa, no está activo o no es cliente (un solo motivo: no distingue lo que hay en otra empresa). */
+  | "CLIENTE_NO_VALIDO"
+  /** CC-2: la cuenta corriente no deja cargar (cliente sin ficha habilitada, suspendido, por encima del límite sin aprobación…): ver `ErrorDelCargoACuenta`. */
+  | ErrorDelCargoACuenta
+  /** CC-2: sin el puerto de la cuenta corriente, cerrar a nombre de un cliente se rechaza (nace cerrado). */
+  | "CUENTA_CORRIENTE_NO_DISPONIBLE"
+  /** CC-5: una venta a cuenta de total 0 no existe (un cargo de cero no entra al libro): `venderACuenta` la rechaza antes de abrir nada, con o sin la confirmación de cortesía. */
+  | "VENTA_A_CERO_A_CUENTA"
   | "CUENTA_NO_ABIERTA"
   | "CUENTA_CERRADA"
   | "LINEA_ID_EN_USO"

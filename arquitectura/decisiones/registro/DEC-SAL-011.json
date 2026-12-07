@@ -1,0 +1,10 @@
+{
+  "id": "DEC-SAL-011",
+  "fecha": "2026-12-02",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "La mesa lleva sillas; al abrir su cuenta se piden comensales (obligatorios, sin valor por defecto); más comensales que sillas avisa y se registra; se corrigen mientras la cuenta está abierta.",
+  "que_cambia": "Cada mesa carga sus sillas y cada cuenta de mesa sus comensales; la capacidad de la sucursal es la suma de las sillas de sus mesas activas. Al unir mesas se proponen las sumas y quien une las corrige. Revertir: la reversión 0128.",
+  "donde": "dueño 02/12/2026: «Sí, corregir comensales; aprobado» (capacidad operativa del salón, vía el orquestador); reemplaza E7 PP-5 y CYN 553"
+}

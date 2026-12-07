@@ -44,6 +44,14 @@ const MOSTRADOR_PROPOSITO = (para: string): Proposito => ({
   fuente:
     "Pedernal-docs/11-especificaciones/e3-caja-y-cobros-especificacion.md §3.2 y §3.9, la maqueta aprobada `caja.html` (carpeta de prototipos de Pedernal-docs 10-ux-ui) y 11-especificaciones/decisiones-del-dueno-2026-11.md (filas del 15/11/2026: textos aceptados por el dueño y delegación de las filas 173 y 174)",
 });
+const HOJA_DE_DEVOLVER = "apps/web/ui/plantillas/tickets-del-dia/HojaDeDevolver.cliente.tsx";
+const HOJA_DE_ANULAR_DEVOLUCION =
+  "apps/web/ui/plantillas/tickets-del-dia/HojaDeAnularDevolucion.cliente.tsx";
+const DEVOLUCION_PROPOSITO = (para: string): Proposito => ({
+  para,
+  fuente:
+    "Pedernal-docs/11-especificaciones/escaleras/b-caja-cobros-y-correcciones.md §3.2 (escalera «devolver dinero», D2) y 11-especificaciones/caja-y-cobros.md (devoluciones.registrar: gerente y administrador); la hoja en la ficha del ticket es el SUPUESTO (DEC-VEN-005) de Padre del 30/11/2026",
+});
 const MEDIOS_PROPOSITO_TIPO: Proposito = {
   para: "Tipo de un medio de pago, de una lista cerrada, al agregarlo (pantalla «Medios de pago»); no se cambia después.",
   fuente:
@@ -52,11 +60,22 @@ const MEDIOS_PROPOSITO_TIPO: Proposito = {
 
 // La hoja de cobro del mostrador (módulo ventas) CONSUME estos dos datos, que son de caja (dueño, 17/11/2026, fila 247 de
 // `decisiones-del-dueno-2026-11.md`, punto 1: «medio de cobro» y «cuenta de cobro» van bajo el módulo caja; ventas los consume).
+const COBRAR_A_CUENTA =
+  "apps/web/ui/plantillas/cuenta-corriente/PantallaDeCobrarACuenta.cliente.tsx";
 const COBRO_FILA = "apps/web/ui/plantillas/cobrar/FilaDeCobro.cliente.tsx";
 const COBRO_PROPOSITO = (para: string): Proposito => ({
   para,
   fuente:
     "Pedernal-docs/11-especificaciones/conceptos/pantalla-cobrar.md §2 y servidor-del-mostrador-minimo.md §7; la maqueta de venta rápida `venta-rapida-v4.html` (zona cobro, carpeta de prototipos de Pedernal-docs 10-ux-ui); fila 247 (punto 1) de 11-especificaciones/decisiones-del-dueno-2026-11.md",
+});
+
+/** La pantalla «Salida de dinero» (maqueta M2 `salida-de-dinero.html`, decisiones del 18/11 y 26/11/2026 sobre el acto de ingreso y salida de dinero): sus campos y los de su hoja «Anular». */
+const SALIDA = "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx";
+const ANULAR_SALIDA = "apps/web/ui/plantillas/caja/HojaDeAnularLaSalida.cliente.tsx";
+const SALIDA_PROPOSITO = (para: string): Proposito => ({
+  para,
+  fuente:
+    "Pedernal-docs 10-ux-ui, maqueta salida-de-dinero.html (M2) y 11-especificaciones/briefs/ventas/DISENO-ingreso-y-salida-de-dinero-y-cobro-en-partes.md",
 });
 
 export const DATOS_DE_CAJA = {
@@ -212,9 +231,12 @@ export const DATOS_DE_CAJA = {
       CORRECCION_PROPOSITO(
         "Medio al que pasa un cobro (elección cerrada entre los medios activos de la empresa que ofrece el servidor) en el diálogo «Corregir medio» del cierre del día.",
       ),
+      DEVOLUCION_PROPOSITO(
+        "Medio por el que se devuelve una parte de lo cobrado de un ticket, además de los del cobro: cualquier medio activo de la empresa, de la lista cerrada que ofrece el servidor, en la hoja «Devolver» (VFCP-10).",
+      ),
     ],
-    consumidores: [COBRO_FILA, MODAL_DE_CORREGIR_MEDIO],
-    ponerPor: ["tickets.cobrar", "cobros.corregir_medio"],
+    consumidores: [COBRO_FILA, COBRAR_A_CUENTA, MODAL_DE_CORREGIR_MEDIO, HOJA_DE_DEVOLVER],
+    ponerPor: ["tickets.cobrar", "cobros.corregir_medio", "devoluciones.registrar"],
     requiere: REQUIERE_CAJA,
   },
   "cuenta-de-cobro": {
@@ -226,9 +248,131 @@ export const DATOS_DE_CAJA = {
       CORRECCION_PROPOSITO(
         "Cuenta de cobro de la corrección (elección cerrada entre las cuentas activas de la sucursal que admite el medio, o «Sin cuenta») en el diálogo «Corregir medio» del cierre del día.",
       ),
+      DEVOLUCION_PROPOSITO(
+        "Cuenta de cobro, opcional, del medio extra por el que se devuelve en la hoja «Devolver» (VFCP-10): las cuentas activas de la sucursal de trabajo que admite ese medio, que ofrece el servidor.",
+      ),
     ],
-    consumidores: [COBRO_FILA, MODAL_DE_CORREGIR_MEDIO],
-    ponerPor: ["tickets.cobrar", "cobros.corregir_medio"],
+    consumidores: [COBRO_FILA, COBRAR_A_CUENTA, MODAL_DE_CORREGIR_MEDIO, HOJA_DE_DEVOLVER],
+    ponerPor: ["tickets.cobrar", "cobros.corregir_medio", "devoluciones.registrar"],
+    requiere: REQUIERE_CAJA,
+  },
+  // Pantalla «Salida de dinero»: el importe se tipea sin signo y viaja como texto decimal (el servidor pone el signo negativo); categoría, tercero, referencia y motivo los valida el dominio una vez.
+  "categoria-de-salida-de-dinero": {
+    ficha: "src/modulos/caja/dominio/movimiento-de-dinero.ts",
+    propositos: [
+      SALIDA_PROPOSITO(
+        "Categoría de una salida de dinero, de una lista cerrada (retiro del dueño, gasto menor, adelanto de sueldo, propina entregada, otro); la devolución de un cobro no se elige acá.",
+      ),
+    ],
+    consumidores: [SALIDA],
+    ponerPor: ["movimientos_caja.registrar_manual", "salidas_de_dinero.registrar"],
+    requiere: REQUIERE_CAJA,
+  },
+  // GS-CAJA (dueño, 04/12/2026; DEC-COM-053): con la categoría de gasto la salida se imputa a un rubro de gasto (obligatorio) y a una sucursal (una sola; precargada con la de la caja). El servidor vuelve a validar
+  // que el rubro exista, sea de la empresa y esté activo, y que la sucursal sea de la empresa y esté en el alcance de quien carga.
+  "rubro-de-salida-de-dinero": {
+    ficha: "src/primitivas/texto/nombre-de-rubro-de-gasto.ts",
+    propositos: [
+      {
+        para: "Rubro de gasto con el que se imputa una salida de dinero de gasto menor u otro, elegido entre los rubros activos de la empresa.",
+        fuente:
+          "Pedernal-docs 11-especificaciones/compras-gastos-y-servicios-diseno-2026-12-03.md y la decisión del dueño del 04/12/2026 (imputación de la salida de dinero por rubro y sucursal, DEC-COM-053)",
+      },
+    ],
+    consumidores: [SALIDA],
+    ponerPor: ["movimientos_caja.registrar_manual", "salidas_de_dinero.registrar"],
+    requiere: REQUIERE_CAJA,
+  },
+  "sucursal-de-salida-de-dinero": {
+    ficha: "src/primitivas/identificadores/marca.ts",
+    propositos: [
+      {
+        para: "Sucursal a la que se imputa el gasto de una salida de dinero: una sola, precargada con la de la caja y elegida entre las de su alcance.",
+        fuente:
+          "Pedernal-docs 11-especificaciones/compras-gastos-y-servicios-diseno-2026-12-03.md y la decisión del dueño del 04/12/2026 (imputación de la salida de dinero por rubro y sucursal, DEC-COM-053)",
+      },
+    ],
+    consumidores: [SALIDA],
+    ponerPor: ["movimientos_caja.registrar_manual", "salidas_de_dinero.registrar"],
+    requiere: REQUIERE_CAJA,
+  },
+  "importe-de-salida-de-dinero": {
+    ficha: "src/modulos/caja/dominio/importes.ts",
+    propositos: [
+      SALIDA_PROPOSITO(
+        "Importe en pesos, positivo, de una salida de dinero de la caja; el servidor lo guarda como egreso (signo negativo).",
+      ),
+    ],
+    consumidores: [SALIDA],
+    ponerPor: ["movimientos_caja.registrar_manual", "salidas_de_dinero.registrar"],
+    requiere: REQUIERE_CAJA,
+  },
+  "motivo-de-salida-de-dinero": {
+    ficha: "src/modulos/caja/dominio/texto.ts",
+    propositos: [
+      SALIDA_PROPOSITO(
+        "Motivo, obligatorio, de una salida de dinero de la caja; en la categoría «otro» lo escribe la persona.",
+      ),
+    ],
+    consumidores: [SALIDA],
+    ponerPor: ["movimientos_caja.registrar_manual", "salidas_de_dinero.registrar"],
+    requiere: REQUIERE_CAJA,
+  },
+  "quien-recibio-la-salida-de-dinero": {
+    ficha: "src/modulos/caja/dominio/movimiento-de-dinero.ts",
+    propositos: [
+      SALIDA_PROPOSITO(
+        "Nombre escrito de quien recibió el dinero de una salida; opcional (sin dato se registra igual y queda «sin identificar»; el retiro del dueño no lo pide).",
+      ),
+    ],
+    consumidores: [SALIDA],
+    ponerPor: ["movimientos_caja.registrar_manual", "salidas_de_dinero.registrar"],
+    requiere: REQUIERE_CAJA,
+  },
+  "referencia-de-salida-de-dinero": {
+    ficha: "src/modulos/caja/dominio/movimiento-de-dinero.ts",
+    propositos: [
+      SALIDA_PROPOSITO(
+        "Referencia, opcional, de una salida de dinero (por ejemplo, el número de un comprobante).",
+      ),
+    ],
+    consumidores: [SALIDA],
+    ponerPor: ["movimientos_caja.registrar_manual", "salidas_de_dinero.registrar"],
+    requiere: REQUIERE_CAJA,
+  },
+  "motivo-de-anulacion-de-movimiento-de-caja": {
+    ficha: "src/modulos/caja/dominio/texto.ts",
+    propositos: [
+      SALIDA_PROPOSITO(
+        "Motivo, obligatorio, al anular un movimiento de dinero de la caja (registro espejo, el mismo día): nada se borra.",
+      ),
+    ],
+    consumidores: [ANULAR_SALIDA],
+    ponerPor: ["movimientos_caja.anular", "movimientos_caja.anular_de_otros"],
+    requiere: REQUIERE_CAJA,
+  },
+  // La hoja «Devolver» de la ficha del ticket y la de anular una devolución (SUPUESTO (DEC-VEN-005) de Padre del 30/11/2026: devolver lo cobrado de un ticket por el medio con que se cobró). El importe
+  // se tipea sin signo (`CampoImporte`), uno por medio cobrado, y viaja como texto decimal; el tope por cobranza, el efectivo que no alcanza y el motivo los decide el dominio de caja y la base.
+  "importe-de-devolucion": {
+    ficha: "src/modulos/caja/dominio/importes.ts",
+    propositos: [
+      DEVOLUCION_PROPOSITO(
+        "Importe en pesos que se devuelve por cada medio con que se cobró un ticket (y por cada otro medio que se agregue, VFCP-10), en la hoja «Devolver» de su ficha; vacío es «no se devuelve nada por ese medio».",
+      ),
+    ],
+    consumidores: [HOJA_DE_DEVOLVER],
+    ponerPor: ["devoluciones.registrar"],
+    requiere: REQUIERE_CAJA,
+  },
+  "motivo-de-devolucion": {
+    ficha: "src/modulos/caja/dominio/texto.ts",
+    propositos: [
+      DEVOLUCION_PROPOSITO(
+        "Motivo, obligatorio, con el que se devuelve lo cobrado de un ticket o se anula esa devolución, en las hojas «Devolver» y «Anular» de su ficha; queda en el movimiento y en la auditoría.",
+      ),
+    ],
+    consumidores: [HOJA_DE_DEVOLVER, HOJA_DE_ANULAR_DEVOLUCION],
+    ponerPor: ["devoluciones.registrar"],
     requiere: REQUIERE_CAJA,
   },
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;

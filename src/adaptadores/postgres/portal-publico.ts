@@ -36,6 +36,9 @@ export const armarTxPublicaDePortal = (db: Kysely<SinTablas>): TxPublicaDePortal
   modulos: crearLecturaDeModulosActivados(db.withTables<PlanesDb>()),
 });
 
+/** Cuántos portales se miran para decidir la raíz: con dos que se sirvan ya es ambiguo, el tercero solo evita que uno no servible tape a dos que sí. */
+const TOPE_DE_CANDIDATOS_DE_LA_RAIZ = 5;
+
 /**
  * `PortalPublico` sobre la puerta pública: el portal de un código DENTRO DEL ALCANCE DEL HOST (su marca y, si es dedicado, su empresa), con datos REALES de la empresa.
  *
@@ -83,6 +86,22 @@ export function crearPortalPublico(
     return leida.valor;
   };
   return {
+    codigoDeLaRaiz: (host) =>
+      leer(async (tx) => {
+        const candidatos = await tx.portales.codigosDelHost(
+          {
+            marcaId: host.marcaId,
+            empresaId: host.duenio.tipo === "EMPRESA" ? host.duenio.empresaId : null,
+          },
+          TOPE_DE_CANDIDATOS_DE_LA_RAIZ,
+        );
+        // Cada candidato se confirma con la lectura por código de siempre; se cuentan los que SE SIRVEN, y solo uno sirve de raíz.
+        const servibles: string[] = [];
+        for (const codigo of candidatos) {
+          if ((await servir(tx, host, codigo, reloj.ahora())) !== null) servibles.push(codigo);
+        }
+        return servibles.length === 1 ? (servibles[0] ?? null) : null;
+      }),
     porCodigo: (host, codigo) =>
       codigoDeCartaDesdeTexto(codigo).ok
         ? leer((tx) => servir(tx, host, codigo, reloj.ahora()))

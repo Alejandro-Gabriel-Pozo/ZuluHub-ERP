@@ -5,8 +5,18 @@ import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import { PERMISOS_DE_EMPRESA, type ReglasDeEmpresa } from "../../src/capacidades/permisos/empresa";
 import type { ContextoOperativo } from "../../src/contexto/contexto";
 import type { TransaccionesDePostgres } from "../../src/adaptadores/postgres/transacciones";
+import { armarAnonimizacionDePartesEnTx } from "../../src/composicion/anonimizacion-de-partes";
+import { crearControlDeStockParaComprar } from "../../src/composicion/control-de-stock-para-comprar";
 import { crearEgresoDeCaja } from "../../src/composicion/egreso-de-caja";
+import { crearIngresoDeCaja } from "../../src/composicion/ingreso-de-caja";
+import { crearSalidasParaCompras } from "../../src/composicion/salidas-para-compras";
+import { crearSalidasDelInformeDeGasto } from "../../src/composicion/salidas-del-informe-de-gasto";
+import { armarTxDeSaldos } from "../../src/composicion/libro-de-saldos";
+import { crearIvaDeLaEmpresa } from "../../src/composicion/iva-de-la-empresa";
+import { crearLibroDeProveedores } from "../../src/composicion/libro-de-proveedores";
+import { crearLibroDeReintegros } from "../../src/composicion/reintegro-en-el-libro";
 import { crearCasosDeUsoDeCaja } from "../../src/modulos/caja/publico";
+import { versionVigente } from "../../src/modulos/fiscal/publico";
 import {
   crearRepositorioDeDatosFiscales,
   crearRepositorioDeEmisores,
@@ -24,6 +34,7 @@ import {
   crearConsultasDeCompras,
   crearRepositoriosDeCompras,
   type RepositoriosDeCompras,
+  type TxDeCompras,
 } from "../../src/modulos/compras/publico";
 import {
   crearCasosDeUsoDeStock,
@@ -94,7 +105,14 @@ export type EscenarioDeCompras = Readonly<{
 type TxDePruebaConCompras = TxDePrueba &
   RepositoriosDeStock &
   RepositoriosDeClientes &
+  ReturnType<typeof armarAnonimizacionDePartesEnTx> &
   RepositoriosDeCompras;
+
+/** Los repositorios del libro sobre la conexión de la transacción (la auditoría ya la trae la `Tx` base). */
+function piezasDelLibro(db: Parameters<typeof armarTxDeSaldos>[0]) {
+  const { asientos, imputaciones, saldos } = armarTxDeSaldos(db);
+  return { asientos, imputaciones, saldos };
+}
 
 export async function montarCompras(
   base: BaseDePruebas,
@@ -110,8 +128,89 @@ export async function montarCompras(
   /** La barrera de la ronda en curso: cada transacción espera tras leer su autorización hasta que llegaron todas. */
   let barrera: () => Promise<void> = () => Promise.resolve();
   /** Una falla inyectada en un punto de «Comprar y recibir» (para probar que no queda nada a medias). */
-  let falla: "oferta" | "lineas" | null = null;
+  let falla:
+    "oferta" | "lineas" | "libro" | "libro-pago" | "libro-nota" | "ajuste" | "marca" | null = null;
   let condicionDeIva: CondicionDeIvaDeLaEmpresa | null = "RESPONSABLE_INSCRIPTO";
+  const ivaReal = crearIvaDeLaEmpresa();
+  /** Las versiones confirmadas de la condición de la empresa (COM-03b), con su vigencia; `null`: la condición de siempre rige para cualquier fecha. */
+  /** `true`: la condición sale de los datos fiscales REALES de la base (el adaptador de la composición), no de la línea de tiempo falsa. */
+  let condicionReal = false;
+  let lineaDeCondiciones:
+    | readonly Readonly<{
+        numero: number;
+        vigenteDesde: Date;
+        condicion: CondicionDeIvaDeLaEmpresa;
+      }>[]
+    | null = null;
+  /** El libro real; con `inyectarFalla("libro")` falla en lugar de asentar (para probar que no queda nada a medias). */
+  const libroConFalla = () => {
+    const real = crearLibroDeProveedores();
+    const cae = () => {
+      if (falla === "libro") throw new Error("falla inyectada en el libro");
+    };
+    // `libro-pago` solo falla en el pago (el cargo de la factura se asienta): para probar que el pago no queda a medias.
+    const caePago = () => {
+      if (falla === "libro" || falla === "libro-pago") {
+        throw new Error("falla inyectada en el libro");
+      }
+    };
+    // `libro-nota` solo falla en las notas: para probar que la nota no queda a medias.
+    const caeNota = () => {
+      if (falla === "libro" || falla === "libro-nota") {
+        throw new Error("falla inyectada en el libro");
+      }
+    };
+    return {
+      registrarNotaDeCredito: (...a: Parameters<typeof real.registrarNotaDeCredito>) => {
+        caeNota();
+        return real.registrarNotaDeCredito(...a);
+      },
+      anularNotaDeCredito: (...a: Parameters<typeof real.anularNotaDeCredito>) => {
+        caeNota();
+        return real.anularNotaDeCredito(...a);
+      },
+      registrarNotaDeDebito: (...a: Parameters<typeof real.registrarNotaDeDebito>) => {
+        caeNota();
+        return real.registrarNotaDeDebito(...a);
+      },
+      anularNotaDeDebito: (...a: Parameters<typeof real.anularNotaDeDebito>) => {
+        caeNota();
+        return real.anularNotaDeDebito(...a);
+      },
+      registrarCargo: (...a: Parameters<typeof real.registrarCargo>) => {
+        cae();
+        return real.registrarCargo(...a);
+      },
+      anularCargo: (...a: Parameters<typeof real.anularCargo>) => {
+        cae();
+        return real.anularCargo(...a);
+      },
+      registrarPago: (...a: Parameters<typeof real.registrarPago>) => {
+        caePago();
+        return real.registrarPago(...a);
+      },
+      anularPago: (...a: Parameters<typeof real.anularPago>) => {
+        caePago();
+        return real.anularPago(...a);
+      },
+      // El pago a cuenta (CP-2a): pasa sin falla inyectada; sus pruebas arman su propio libro con la falla que necesitan.
+      cargosAbiertosDelProveedor: real.cargosAbiertosDelProveedor,
+      registrarPagoACuenta: real.registrarPagoACuenta,
+      anularPagoACuenta: real.anularPagoACuenta,
+      pagosACuentaImputadosAlComprobante: real.pagosACuentaImputadosAlComprobante,
+      comprobantesImputadosPorElPagoACuenta: real.comprobantesImputadosPorElPagoACuenta,
+      centrosDeCostoDelPagoACuenta: real.centrosDeCostoDelPagoACuenta,
+      aplicarAnticipo: real.aplicarAnticipo,
+      deshacerAplicacion: real.deshacerAplicacion,
+      anularRetencionDelPago: real.anularRetencionDelPago,
+      creditosAbiertosDelProveedor: real.creditosAbiertosDelProveedor,
+      aplicacionesAlComprobante: real.aplicacionesAlComprobante,
+      excedenteDelPagoACuenta: real.excedenteDelPagoACuenta,
+      // El ajuste manual del saldo (CP-5): pasa sin falla inyectada; sus pruebas arman su propio libro con la falla que necesitan.
+      registrarAjusteDeSaldo: real.registrarAjusteDeSaldo,
+      anularAjusteDeSaldo: real.anularAjusteDeSaldo,
+    };
+  };
   const entorno = crearEntornoDePrueba(propia.base, opciones.conexiones ?? 12, (tx) => {
     let primera = true;
     const repos = crearRepositoriosDeCompras(tx.db);
@@ -119,10 +218,29 @@ export async function montarCompras(
       ...tx,
       ...crearRepositoriosDeStock(tx.db),
       ...crearRepositoriosDeClientes(tx.db),
+      ...armarAnonimizacionDePartesEnTx(tx.db),
+      ...piezasDelLibro(tx.db),
       ...repos,
       // Fiscal (solo lectura para compras): el adaptador real de la condición de IVA de la empresa los usa sobre la misma conexión.
       emisores: crearRepositorioDeEmisores(tx.db.withTables<FiscalDb>()),
       datosFiscales: crearRepositorioDeDatosFiscales(tx.db.withTables<FiscalDb>()),
+      // `ajuste` falla DESPUÉS de guardar el ajuste y su reparto (para probar que no queda ni la cabecera ni las filas).
+      gastos: {
+        ...repos.gastos,
+        insertarAjuste: async (...argumentos: Parameters<typeof repos.gastos.insertarAjuste>) => {
+          await repos.gastos.insertarAjuste(...argumentos);
+          if (falla === "ajuste") throw new Error("falla inyectada en el ajuste");
+        },
+      },
+      // `marca` falla DESPUÉS de guardar la marca (GS-MARCA): para probar que no queda ni la marca ni su derivada ni la auditoría.
+      marcasDeSalida: {
+        ...repos.marcasDeSalida,
+        insertar: async (...argumentos: Parameters<typeof repos.marcasDeSalida.insertar>) => {
+          const id = await repos.marcasDeSalida.insertar(...argumentos);
+          if (falla === "marca") throw new Error("falla inyectada en la marca");
+          return id;
+        },
+      },
       ofertasDeProveedor: {
         ...repos.ofertasDeProveedor,
         registrar: (...argumentos: Parameters<typeof repos.ofertasDeProveedor.registrar>) => {
@@ -183,15 +301,57 @@ export async function montarCompras(
   const dueno = new pg.Client({ connectionString: propia.base.dueno });
   await dueno.connect();
   const reglas = opciones.reglas ?? REGLAS_DE_PRUEBA;
-  const casos = crearCasosDeUsoDeCompras({
+  const dependencias = {
     transacciones: entorno,
     reglas,
     stock: crearPuertosDeStock({ reglas }),
     egresoDeCaja: crearEgresoDeCaja(),
+    ingresoDeCaja: crearIngresoDeCaja(),
+    salidasDeCaja: crearSalidasParaCompras(),
+    libroDeProveedores: libroConFalla(),
+    libroDeReintegros: crearLibroDeReintegros(),
     // La condición de la empresa frente al IVA: de entrada, responsable inscripto (el IVA de una Factura A es crédito fiscal); cada prueba la cambia con `fijarCondicionDeIva`.
-    ivaDeLaEmpresa: { condicion: () => Promise.resolve(condicionDeIva) },
-  });
-  const consultas = crearConsultasDeCompras({ transacciones: entorno, reglas });
+    ivaDeLaEmpresa: {
+      condicion: (tx: TxDeCompras, contexto: ContextoOperativo) =>
+        condicionReal ? ivaReal.condicion(tx, contexto) : Promise.resolve(condicionDeIva),
+      // Sin línea de tiempo fijada, la condición de siempre rige para cualquier fecha (lo que hacían las pruebas antes de COM-03b); con ella, rige la versión vigente a ese instante (la misma regla de fiscal).
+      // Sin la condición real, la vigencia sale de la línea de tiempo falsa (la versión más antigua); sin línea, «sin emisor» (lo que cae al genérico, como antes de este mensaje).
+      vigenciaDeLosDatos: (tx: TxDeCompras, contexto: ContextoOperativo) =>
+        condicionReal
+          ? ivaReal.vigenciaDeLosDatos(tx, contexto)
+          : Promise.resolve(
+              lineaDeCondiciones === null
+                ? ({ tipo: "SIN_EMISOR" } as const)
+                : lineaDeCondiciones.length === 0
+                  ? ({ tipo: "SIN_VERSIONES" } as const)
+                  : {
+                      tipo: "DESDE" as const,
+                      desde: new Date(
+                        Math.min(...lineaDeCondiciones.map((v) => v.vigenteDesde.getTime())),
+                      ),
+                    },
+            ),
+      condicionEn: (tx: TxDeCompras, contexto: ContextoOperativo, instante: Date) =>
+        condicionReal
+          ? ivaReal.condicionEn(tx, contexto, instante)
+          : Promise.resolve(
+              lineaDeCondiciones === null
+                ? condicionDeIva
+                : (versionVigente(lineaDeCondiciones, instante)?.condicion ?? null),
+            ),
+    },
+  };
+  const casos = crearCasosDeUsoDeCompras(dependencias);
+  const consultas = crearConsultasDeCompras(
+    {
+      transacciones: entorno,
+      reglas,
+      libroDeProveedores: dependencias.libroDeProveedores,
+      salidasDeCaja: dependencias.salidasDeCaja,
+      controlDeStock: crearControlDeStockParaComprar(reglas),
+    },
+    crearSalidasDelInformeDeGasto(),
+  );
   const clientes = crearCasosDeUsoDeClientes({ transacciones: entorno, reglas });
   const catalogoCasos = crearCasosDeUsoDeCatalogo({
     transacciones: entorno,
@@ -234,6 +394,16 @@ export async function montarCompras(
       personaDelGerente: gerente,
       personaDelOperador: operador,
     };
+  };
+
+  /** Otro operador de la empresa, asignado SOLO a la sucursal dada. */
+  const operadorEn = async (
+    e: Pick<EscenarioDeCompras, "empresa" | "empresaId">,
+    sucursal: SucursalId,
+  ): Promise<ContextoOperativo> => {
+    const persona = personaId(await miembro(e.empresa, "OPERADOR"));
+    await crearAsignacionDeBase(dueno, e.empresa, persona, sucursal);
+    return comoEmpresa(e.empresaId, persona);
   };
 
   const filas = async <T extends Record<string, unknown> = Record<string, unknown>>(
@@ -326,6 +496,7 @@ export async function montarCompras(
     cajaCasos,
     cajaAbierta,
     escenario,
+    operadorEn,
     proveedor,
     producto,
     deposito,
@@ -335,7 +506,12 @@ export async function montarCompras(
     contar,
     auditoria,
     alcances,
-    inyectarFalla: (punto: "oferta" | "lineas" | null) => {
+    /** Las dependencias reales de los casos de uso (para armar uno con otro parámetro, por ejemplo el tope de la exportación). */
+    dependencias,
+    inyectarFalla: (
+      punto:
+        "oferta" | "lineas" | "libro" | "libro-pago" | "libro-nota" | "ajuste" | "marca" | null,
+    ) => {
       falla = punto;
     },
     armarBarrera: (participantes: number) => {
@@ -344,6 +520,18 @@ export async function montarCompras(
     /** La condición de la empresa frente al IVA que lee compras (`null`: no se puede leer). */
     fijarCondicionDeIva: (condicion: CondicionDeIvaDeLaEmpresa | null) => {
       condicionDeIva = condicion;
+    },
+    /** `true`: la condición sale de los datos fiscales confirmados de la base (hay que sembrarlos); `false`: vuelven la condición fija y la línea de tiempo falsa. */
+    usarLaCondicionReal: (real: boolean) => {
+      condicionReal = real;
+    },
+    /** La línea de tiempo de la condición de la empresa (versiones confirmadas); `null` la quita y vuelve la condición fija de `fijarCondicionDeIva`. */
+    fijarLineaDeCondiciones: (
+      versiones: ReadonlyArray<
+        Readonly<{ numero: number; vigenteDesde: Date; condicion: CondicionDeIvaDeLaEmpresa }>
+      > | null,
+    ) => {
+      lineaDeCondiciones = versiones;
     },
     soltarBarrera: () => {
       barrera = () => Promise.resolve();

@@ -44,8 +44,8 @@ export type DefinicionDePerilla = ComunDeUnaPerilla &
  * toque este archivo (catalogo-y-stock §E.2): son los extras de recetas (mermas, sub-recetas y factor
  * por tamaño) y el nivel de combos del catálogo. Cada tramo que las verifica con `exigirPerilla` las
  * cubre; hasta entonces ningún caso de uso las nombra (no existe todavía la prueba «toda perilla tiene
- * un uso»). Esas son interruptores de empresa con base apagada: si el plan no las nombra, no vienen. `vidriera_por_qr` (T2 de la carta real) ya está declarada; las
- * demás de la carta (fotos, modelos, estadísticas) se declaran cuando se construya la carta.
+ * un uso»). Esas son interruptores de empresa con base apagada: si el plan no las nombra, no vienen. `vidriera_por_qr` (T2 de la carta real) y `vidriera_modelo_libro` ya están declaradas; las
+ * demás de la carta (fotos, otros modelos, estadísticas) se declaran cuando se construya la carta.
  */
 export const CATALOGO_DE_PERILLAS = {
   empresas_por_tenant: {
@@ -132,6 +132,15 @@ export const CATALOGO_DE_PERILLAS = {
     base: { encendida: false },
     modulo: "vidriera",
   },
+  // Modelo Libro de la carta (extra de pago por empresa, apagado de base; dueño 13/10/2026: «el libro es paga»; el plan no la trae: se enciende por ajuste de la empresa). La verifica
+  // `guardarCartaPublica` al ELEGIR el modelo; qué modelo se DIBUJA lo decide la lectura pública por visita (`modeloEfectivo`): una baja de plan deja la carta en Lista, nunca caída.
+  vidriera_modelo_libro: {
+    ambito: "EMPRESA",
+    tipo: "INTERRUPTOR",
+    base: { encendida: false },
+    modulo: "vidriera",
+    requiere: "vidriera_por_qr",
+  },
   // Compras N3 y N4 (E9 §3.8, D141; decisión del dueño del 16/11/2026: el bloque de stock, compras y recetas incluye N4): extras de pago apagados de base. La
   // verifica `configurarCompras` al pasar la empresa a ese nivel y, desde ahí, cada caso de uso de N3 o N4. Bajar de plan no toca lo ya cargado (cada recepción
   // sella su nivel). N4 requiere N3.
@@ -148,6 +157,15 @@ export const CATALOGO_DE_PERILLAS = {
     modulo: "compras",
     requiere: "recepcion_separada",
   },
+  // R-05 (decisión del dueño, 14/11/2026: «se permite facturar antes de cobrar»; ratificada el 25/11/2026; brief PR-R05): permite facturar un ticket EMITIDO (sin cobrar),
+  // por ejemplo la venta a cuenta corriente. Base APAGADA: sin ella se factura solo lo cobrado, como hasta ahora (Q-A, recomendación A; todo nace cerrado). La verifica
+  // `emitirComprobanteDeTicket` y las lecturas de ventas que ofrecen tickets para facturar, leída en la transacción. Apagarla no invalida lo ya facturado.
+  facturar_antes_de_cobrar: {
+    ambito: "EMPRESA",
+    tipo: "INTERRUPTOR",
+    base: { encendida: false },
+    modulo: "ventas",
+  },
   // Caja (decisión 124; caja-y-cobros.md:43, 69; registro de contratos :778; supuesto S-5 de E0: nombre y base 1 del
   // registro de octubre): cuántas cajas activas puede tener una sucursal. Base 1 («Caja 1» nace con la sucursal, decisión
   // 165); la sube la plataforma. Declara el tipo; `crearCaja` y `reactivarCaja` la verifican con `exigirPerilla` en E3.
@@ -156,6 +174,15 @@ export const CATALOGO_DE_PERILLAS = {
     tipo: "LIMITE",
     base: { limite: 1 },
     modulo: "caja",
+  },
+  // Roles propios (H4b T4; decisión del dueño del 25/11/2026, DEC de T4b): cuántos roles propios ACTIVOS puede tener una empresa. Sin límite comercial (base `ILIMITADO`, sin migración: el tipo y
+  // el CHECK de la base ya admiten `ILIMITADO`); la plataforma puede ponerle un número a un plan o a una empresa con un ajuste. «Sin límite» no es infinito: el servidor además aplica el tope técnico
+  // `MAXIMO_DE_ROLES_PROPIOS_ACTIVOS_POR_EMPRESA`. La verifican `crearRol` y `editarRol` (al reactivar) con `exigirPerilla`.
+  roles_propios_por_empresa: {
+    ambito: "EMPRESA",
+    tipo: "LIMITE",
+    base: { limite: "ILIMITADO" },
+    modulo: "administracion",
   },
 } as const satisfies Record<string, DefinicionDePerilla>;
 

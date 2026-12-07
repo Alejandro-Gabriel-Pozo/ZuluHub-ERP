@@ -2478,7 +2478,6 @@ describe.skipIf(base === null)("administración: la migración 0005 contra una b
         email: persona.email,
       });
       await incluirEmpresa(dueno, inv, e.empresa.empresa, "OPERADOR", [e.sucursal]);
-      await aceptarDeBase(dueno, inv, persona.id);
       await crearMembresiaDeBase(dueno, e.empresa.empresa, persona.id, "OPERADOR");
       const contexto = {
         tipo: "INVITACION",
@@ -2487,6 +2486,15 @@ describe.skipIf(base === null)("administración: la migración 0005 contra una b
         ahora: PROPUESTO_EN,
       } as const;
       await conRol("pedernal_app", contexto, async (s) => {
+        // 0150: el invitado lee la sucursal de su invitación solo mientras está pendiente o en la transacción que la acepta; la aceptación y las asignaciones van juntas, como en la app (la aceptación SIN savepoint: `directo`).
+        filas(
+          await s.directo(
+            `update invitacion set estado = 'ACEPTADA', aceptada_por = $1, aceptada_en = $2
+             where token_hash = $3 and estado = 'PENDIENTE'`,
+            [persona.id, PROPUESTO_EN, inv.tokenHash],
+          ),
+          1,
+        );
         // La sucursal que la invitación no lista: denegada, aunque la empresa sí la podría asignar.
         denegado(await asignar(s, e, persona.id, segunda));
         filas(await asignar(s, e, persona.id, e.sucursal), 1);

@@ -82,6 +82,12 @@ describe("leerDireccionPegada: lo que se acepta (golden de normalización)", () 
       false,
     ],
     [
+      "id con puntos DENTRO del tramo (la extensión es el último punto)",
+      "https://res.cloudinary.com/bk64dbfb/image/upload/v1786737451/WhatsApp_Image_2026-08-13_at_12.05.40_wrq6c9.jpg",
+      "https://res.cloudinary.com/bk64dbfb/image/upload/v1786737451/WhatsApp_Image_2026-08-13_at_12.05.40_wrq6c9.jpg",
+      false,
+    ],
+    [
       "id con guiones y guiones bajos, y mayúsculas",
       "https://res.cloudinary.com/c_1-2/image/upload/v1/Foto_Del-Dia.png",
       "https://res.cloudinary.com/c_1-2/image/upload/v1/Foto_Del-Dia.png",
@@ -650,6 +656,36 @@ const CORPUS: readonly (readonly [string, string, ErrorDeDireccion])[] = [
     "RUTA_INVALIDA",
   ],
   [
+    "punto al principio del id",
+    "https://res.cloudinary.com/mi-cafe/image/upload/v1/.a.jpg",
+    "ID_INVALIDO",
+  ],
+  [
+    "punto al final del id (antes de la extensión)",
+    "https://res.cloudinary.com/mi-cafe/image/upload/v1/a..jpg",
+    "RUTA_INVALIDA",
+  ],
+  [
+    "punto al principio de un tramo",
+    "https://res.cloudinary.com/mi-cafe/image/upload/v1/.a/flan.jpg",
+    "ID_INVALIDO",
+  ],
+  [
+    "punto al final de un tramo",
+    "https://res.cloudinary.com/mi-cafe/image/upload/v1/a./flan.jpg",
+    "ID_INVALIDO",
+  ],
+  [
+    "dos puntos seguidos dentro del id",
+    "https://res.cloudinary.com/mi-cafe/image/upload/v1/a..b.jpg",
+    "RUTA_INVALIDA",
+  ],
+  [
+    "punto codificado dentro del id",
+    "https://res.cloudinary.com/mi-cafe/image/upload/v1/a%2eb.jpg",
+    "RUTA_INVALIDA",
+  ],
+  [
     "tres puntos",
     "https://res.cloudinary.com/mi-cafe/image/upload/v1/.../flan.jpg",
     "RUTA_INVALIDA",
@@ -846,7 +882,7 @@ const CORPUS: readonly (readonly [string, string, ErrorDeDireccion])[] = [
     "https://res.cloudinary.com/mi-cafe/image/upload/v1/.jpg",
     "ID_INVALIDO",
   ],
-  ["id con punto", "https://res.cloudinary.com/mi-cafe/image/upload/v1/fl.an.jpg", "ID_INVALIDO"],
+  ["id con ';'", "https://res.cloudinary.com/mi-cafe/image/upload/v1/fl;an.jpg", "ID_INVALIDO"],
   [
     "id con dos puntos",
     "https://res.cloudinary.com/mi-cafe/image/upload/v1/fl:an.jpg",
@@ -860,8 +896,8 @@ const CORPUS: readonly (readonly [string, string, ErrorDeDireccion])[] = [
     "ID_INVALIDO",
   ],
   [
-    "carpeta con punto",
-    "https://res.cloudinary.com/mi-cafe/image/upload/v1/carta.vieja/flan.jpg",
+    "carpeta con punto al final",
+    "https://res.cloudinary.com/mi-cafe/image/upload/v1/carta./flan.jpg",
     "ID_INVALIDO",
   ],
   ["id con ':'", "https://res.cloudinary.com/mi-cafe/image/upload/v1/c:/flan.jpg", "ID_INVALIDO"],
@@ -1033,7 +1069,10 @@ describe("armarDestino", () => {
       { idPublico: "a%2fb" },
       { idPublico: "a?x=1" },
       { idPublico: "a#x" },
-      { idPublico: "a.b" },
+      { idPublico: "a..b" },
+      { idPublico: ".a" },
+      { idPublico: "a." },
+      { idPublico: "a/.b" },
       { idPublico: "a b" },
       { idPublico: "a".repeat(201) },
       { idPublico: null },

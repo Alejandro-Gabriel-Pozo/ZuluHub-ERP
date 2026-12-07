@@ -1,6 +1,11 @@
 import { errorDeCodigo, type Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
-import { seControlaStockLaClase, vendeLaClase } from "../modulos/catalogo/publico";
+import {
+  esClaseComprable,
+  seControlaStockLaClase,
+  seProduceLaClase,
+  vendeLaClase,
+} from "../modulos/catalogo/publico";
 import { ALICUOTAS_DEL_PRODUCTO } from "../modulos/fiscal/publico";
 import { err } from "../primitivas/resultado/resultado";
 import {
@@ -50,10 +55,16 @@ export type FichaParaLaPantalla = Readonly<{
   nombre: string;
   claseDeUso: string;
   unidadBaseId: string;
+  /** `false`: el producto está desactivado (no se ofrece en la venta ni en la carta; conserva su historia). */
+  activo: boolean;
   /** Si la clase lleva nombre de cocina, alícuota y sección. */
   seVende: boolean;
+  /** Si la clase se compra (materia prima, insumo o reventa): solo ahí la ficha enlaza a «Cómo se compra», las presentaciones (una sola regla: `esClaseComprable`). */
+  seCompra: boolean;
   /** Si la ficha puede ofrecer el tilde «Se controla el stock»: la clase se controla y el producto está activo (una sola regla: `seControlaStockLaClase`). */
   admiteControlDeStock: boolean;
+  /** Si la clase puede tener STOCK PROPIO (elaborado o vendible, y activo): la pantalla lo ofrece solo con la perilla `produccion` encendida (una sola regla: `seProduceLaClase`). */
+  admiteStockPropio: boolean;
   nombreDeCocina: string | null;
   codigo: string | null;
   codigoDeBarras: string | null;
@@ -89,8 +100,11 @@ export async function verLaFichaDeProducto(
         nombre: p.nombre,
         claseDeUso: p.claseDeUso,
         unidadBaseId: p.unidadBaseId,
+        activo: p.activo,
         seVende: vendeLaClase(p.claseDeUso),
+        seCompra: esClaseComprable(p.claseDeUso),
         admiteControlDeStock: p.activo && seControlaStockLaClase(p.claseDeUso),
+        admiteStockPropio: p.activo && seProduceLaClase(p.claseDeUso),
         nombreDeCocina: p.nombreDeCocina,
         codigo: p.codigo,
         codigoDeBarras: p.codigoDeBarras,

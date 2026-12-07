@@ -1,3 +1,7 @@
+import { USOS_DE_LA_IMAGEN_DE_CARTA } from "./usos-de-la-imagen-de-carta";
+import { TEXTOS_DE_FAMILIAS } from "./textos-de-familias";
+import { TEXTOS_DE_OPCIONES } from "./textos-de-opciones";
+
 /**
  * Los textos del módulo `catalogo` (prefijo `catalogo.`). Nace vacío (E0-T4): cada etapa que construye el módulo suma acá los suyos, cada uno con su fuente verificable, sin tocar
  * `catalogo.ts` (que ya lo incluye). Existe aparte para que E2, E3 y E4 no editen el mismo archivo.
@@ -10,9 +14,12 @@
  * («Precios de», «La empresa», «Ejemplo», «Cómo se vende», «Ocultar»…).
  */
 export const TEXTOS_DE_CATALOGO = {
+  ...TEXTOS_DE_FAMILIAS,
+  ...TEXTOS_DE_OPCIONES,
   // productos.html, «Textos nuevos», fila «Lista y ficha».
   "catalogo.lista.titulo": { porDefecto: "Productos" },
   "catalogo.lista.nuevo": { porDefecto: "Nuevo producto" },
+  "catalogo.lista.carga_rapida": { porDefecto: "Carga rápida" }, // DEC-PRO-013
   "catalogo.lista.buscar": { porDefecto: "Buscar" },
   "catalogo.ficha.datos": { porDefecto: "Datos" },
   "catalogo.ficha.precios": { porDefecto: "Precios" },
@@ -62,13 +69,13 @@ export const TEXTOS_DE_CATALOGO = {
     usos: [{ como: "DATO", dato: "control-de-stock-de-producto" }],
     fuente: { decision: "DEC-0797" },
   },
-  // Diálogo que confirma el cambio de la casilla (pedido del dueño del 20/11/2026; inventario aceptado por el orquestador, fila 173). Título, «Confirmar» y «Cancelar» reusan textos ya aprobados.
+  // Diálogo que confirma el cambio de la casilla (pedido del dueño del 20/11/2026, DEC-0813; inventario aceptado por el orquestador, fila 173). Título, «Confirmar» y «Cancelar» reusan textos ya aprobados. El texto de «activar» lo corrigió el dueño el 05/12/2026 (DEC-STK-011): avisa, no promete que no quede en negativo.
   "catalogo.control_de_stock.activar": {
     largoMaximo: 160,
     porDefecto:
-      "Cada venta descuenta stock y se controla que no quede en negativo. Si se vende sin receta vigente, aparece «falta receta».",
+      "Cada venta descuenta stock y avisa si va a quedar en negativo. Si se vende sin receta vigente, aparece “falta receta”.",
     usos: [{ como: "DATO", dato: "control-de-stock-de-producto" }],
-    fuente: { decision: "DEC-0813" },
+    fuente: { decision: "DEC-STK-011" },
   },
   "catalogo.control_de_stock.apagar": {
     porDefecto: "Las ventas no descuentan nada y no hay conteo ni alertas de faltante.",
@@ -262,17 +269,17 @@ export const TEXTOS_DE_CATALOGO = {
   },
   "catalogo.carta.direccion_de_la_imagen": {
     porDefecto: "Dirección de la imagen",
-    usos: [{ como: "DATO", dato: "logo-de-la-carta" }],
+    usos: USOS_DE_LA_IMAGEN_DE_CARTA,
     fuente: { decision: "DEC-0827" },
   },
   "catalogo.carta.direccion_no_sirve": {
     porDefecto: "La dirección no sirve",
-    usos: [{ como: "DATO", dato: "logo-de-la-carta" }],
+    usos: USOS_DE_LA_IMAGEN_DE_CARTA,
     fuente: { decision: "DEC-0827" },
   },
   "catalogo.carta.quitar": {
     porDefecto: "Quitar",
-    usos: [{ como: "DATO", dato: "logo-de-la-carta" }],
+    usos: USOS_DE_LA_IMAGEN_DE_CARTA,
     fuente: { decision: "DEC-0827" },
   },
   // «Copiar» ya existe en el vocabulario de fiscal (`fiscal.pantalla.config_cert_copiar`); se registra aparte por módulo, con el mismo texto y la misma maqueta (`productos.html`, «Textos nuevos», 09/11/2026).
@@ -355,5 +362,39 @@ export const TEXTOS_DE_CATALOGO = {
   "catalogo.error.insumo_ya_cargado": { porDefecto: "Ese insumo ya está cargado" },
   "catalogo.error.cantidad_mayor_que_cero": {
     porDefecto: "La cantidad tiene que ser mayor que cero",
+  },
+  // T0, solapa «Cómo se compra» (presentaciones de compra de un producto). Fuente: la maqueta `presentaciones.html` (plan `plan-t0-pantalla-de-presentaciones-2026-11-25.md` §C.1) y la tabla «Textos
+  // nuevos» de `productos.html` (aprobada por el dueño el 09/11/2026, fila «Clase, compra y alta rápida»: «Presentación · Cantidad en la unidad base · De peso variable · Peso aproximado ·
+  // Agregar presentación»). «Peso aproximado» como rótulo de la MISMA cantidad (un solo campo) y «Sin presentaciones» (de la maqueta aprobada, `productos.html:595`): respuestas del dueño del
+  // 25/11/2026 a las preguntas 3 y 4 del plan. «Cómo se compra» es `compras.compra.como_se_compra` (se reusa, no se repite).
+  "catalogo.presentacion.nombre": {
+    porDefecto: "Presentación",
+    usos: [{ como: "DATO", dato: "nombre-de-presentacion" }],
+    fuente: { decision: "DEC-0899" },
+  },
+  "catalogo.presentacion.cantidad": {
+    porDefecto: "Cantidad en la unidad base",
+    usos: [{ como: "DATO", dato: "cantidad-de-presentacion" }],
+    fuente: { decision: "DEC-0899" },
+  },
+  "catalogo.presentacion.peso_variable": {
+    porDefecto: "De peso variable",
+    usos: [{ como: "DATO", dato: "presentacion-de-peso-variable" }],
+    fuente: { decision: "DEC-0899" },
+  },
+  "catalogo.presentacion.peso_aproximado": {
+    porDefecto: "Peso aproximado",
+    usos: [{ como: "DATO", dato: "cantidad-de-presentacion" }],
+    fuente: { decision: "DEC-0899" },
+  },
+  "catalogo.presentacion.agregar": {
+    porDefecto: "Agregar presentación",
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-0899" },
+  },
+  "catalogo.presentacion.vacia": {
+    porDefecto: "Sin presentaciones",
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-0899" },
   },
 } as const;

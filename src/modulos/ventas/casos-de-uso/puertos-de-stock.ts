@@ -27,6 +27,24 @@ export type EntradaDeSalidaDeStock = Readonly<{
   /** La jornada del TICKET: stock nunca la deriva de `hechoEn`. */
   fechaDeNegocio: FechaCivil;
   renglones: readonly RenglonDeSalidaDeStock[];
+  /**
+   * La persona confirmó que la venta va a dejar existencias en negativo (control en `AVISAR`, DEC-STK-011). Falso o ausente: con el control en `AVISAR`
+   * la salida se rechaza con `EXISTENCIA_NEGATIVA_SIN_CONFIRMAR` y no se escribe nada.
+   */
+  confirmoExistenciaNegativa?: boolean | undefined;
+}>;
+
+/**
+ * El rechazo de la salida porque quedaría existencia en negativo y no se confirmó (control en `AVISAR`): tipo PROPIO de ventas, que la composición arma
+ * desde el error de stock. Lleva qué artículos quedarían en negativo (el detalle sale al registro y a quien decide, no a la pantalla).
+ */
+export type ExistenciaNegativaSinConfirmar = Readonly<{
+  error: "EXISTENCIA_NEGATIVA_SIN_CONFIRMAR";
+  detalle: readonly Readonly<{
+    productoId: string;
+    depositoId: string;
+    existenciaResultante: string;
+  }>[];
 }>;
 
 export type SalidaDeStockDeVenta = Readonly<{
@@ -63,6 +81,8 @@ export type StockDeVentas<Tx = never> = Readonly<{
     tx: Tx,
     contexto: ContextoOperativo,
     productoIds: readonly string[],
+    /** La sucursal de la cuenta: rige su receta propia si la tiene (0116); ausente = la central. */
+    sucursalId?: string,
   ): Promise<ReadonlyMap<string, Readonly<{ controla: boolean }>>>;
   /** El depósito de venta activo de la sucursal, o `null` si no hay. */
   depositoDeVenta(
@@ -74,7 +94,7 @@ export type StockDeVentas<Tx = never> = Readonly<{
     tx: Tx,
     contexto: ContextoOperativo,
     entrada: EntradaDeSalidaDeStock,
-  ): Promise<Resultado<SalidaDeStockDeVenta, ErrorDelStock>>;
+  ): Promise<Resultado<SalidaDeStockDeVenta, ErrorDelStock | ExistenciaNegativaSinConfirmar>>;
   /** Anula la salida de un ejemplar (anular el ticket). No exige el módulo activo: devolver lo ya descontado siempre se puede. */
   revertirSalidaEnTx(
     tx: Tx,

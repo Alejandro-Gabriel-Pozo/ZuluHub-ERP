@@ -26,7 +26,6 @@ const cuenta = (conRenglon: boolean, conContacto = false, conUsuarios = false) =
         rol: "GERENTE",
         estadoEfectivo: "OPERA",
       }}
-      sucursales={[]}
       {...(conRenglon
         ? { configuracionFiscal: { texto: "Configuración fiscal", href: "/configuracion-fiscal" } }
         : {})}
@@ -109,6 +108,69 @@ describe("Cuenta y Usuarios", () => {
   it("sin el permiso (un empleado): no hay renglón", async () => {
     await render(cuenta(true, true, false));
     expect(page.getByRole("link", { name: "Usuarios" }).elements()).toHaveLength(0);
+    await expect.element(page.getByRole("button", { name: "Cerrar sesión" })).toBeVisible();
+  });
+});
+
+/**
+ * Los renglones de la configuración de caja (PR-CAJ-2, F-05): «Cajas», «Medios de pago» y «Cuentas de cobro», cada uno solo si el servidor se lo pasa (la persona tiene su permiso), en el
+ * orden de las pestañas. Previene: una fila de menú declarada que ninguna pantalla dibuja (la de «Medios de pago» existía y no se veía) y ofrecer la entrada a quien el servidor va a rechazar.
+ */
+const CAJA_COMPLETA = [
+  { texto: "Cajas", href: "/caja/cajas" },
+  { texto: "Medios de pago", href: "/caja/medios-de-pago" },
+  { texto: "Cuentas de cobro", href: "/caja/cuentas-de-cobro" },
+] as const;
+
+const cuentaConCaja = (renglones: readonly { texto: string; href: string }[]) => (
+  <ArmazonDeOperacion
+    titulo="Cuenta"
+    actual="cuenta"
+    marca="Hotel del Lago"
+    empresa="Café del Puerto"
+  >
+    <PantallaDeCuenta
+      empresa={{
+        empresaId: "e-1",
+        nombre: "Café del Puerto",
+        rol: "GERENTE",
+        estadoEfectivo: "OPERA",
+      }}
+      configuracionDeCaja={renglones}
+      accionDeCerrarSesion={accionVacia}
+    />
+  </ArmazonDeOperacion>
+);
+
+describe("Cuenta y la configuración de caja", () => {
+  it("con los tres permisos: tres enlaces, en el orden de las pestañas, accesibles y de 48 px o más", async () => {
+    await render(cuentaConCaja(CAJA_COMPLETA));
+    expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
+    for (const { texto, href } of CAJA_COMPLETA) {
+      const enlace = page.getByRole("link", { name: texto, exact: true });
+      await expect.element(enlace).toBeVisible();
+      await expect.element(enlace).toHaveAttribute("href", href);
+      expect(enlace.element().getBoundingClientRect().height).toBeGreaterThanOrEqual(48);
+    }
+    const hrefs = page
+      .getByRole("link")
+      .elements()
+      .map((a) => a.getAttribute("href"));
+    expect(hrefs.filter((h) => h?.startsWith("/caja/"))).toEqual(CAJA_COMPLETA.map((e) => e.href));
+  });
+
+  it("solo con el permiso de una: solo ese enlace; sin ninguno (un empleado): ninguno", async () => {
+    await render(cuentaConCaja([CAJA_COMPLETA[1]]));
+    await expect.element(page.getByRole("link", { name: "Medios de pago" })).toBeVisible();
+    expect(page.getByRole("link", { name: "Cajas", exact: true }).elements()).toHaveLength(0);
+    expect(page.getByRole("link", { name: "Cuentas de cobro" }).elements()).toHaveLength(0);
+  });
+
+  it("sin renglones de caja: ninguno de los tres", async () => {
+    await render(cuentaConCaja([]));
+    for (const { texto } of CAJA_COMPLETA) {
+      expect(page.getByRole("link", { name: texto, exact: true }).elements()).toHaveLength(0);
+    }
     await expect.element(page.getByRole("button", { name: "Cerrar sesión" })).toBeVisible();
   });
 });

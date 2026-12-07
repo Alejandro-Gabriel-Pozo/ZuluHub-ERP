@@ -96,6 +96,14 @@ const VALIDOS: Record<NombreDeCaso, { json: unknown; entrada: unknown }> = {
     json: { claveDeIdempotencia: CLAVE, dominioId: ID_A },
     entrada: { claveDeIdempotencia: CLAVE, dominioId: ID_A },
   },
+  desactivarDominio: {
+    json: { claveDeIdempotencia: CLAVE, dominioId: ID_A },
+    entrada: { claveDeIdempotencia: CLAVE, dominioId: ID_A },
+  },
+  retirarDominio: {
+    json: { claveDeIdempotencia: CLAVE, dominioId: ID_A, motivo: "el cliente se fue" },
+    entrada: { claveDeIdempotencia: CLAVE, dominioId: ID_A, motivo: "el cliente se fue" },
+  },
   crearPlan: {
     json: { claveDeIdempotencia: CLAVE, codigo: "base" },
     entrada: { claveDeIdempotencia: CLAVE, codigo: "base" },
@@ -172,6 +180,34 @@ const VALIDOS: Record<NombreDeCaso, { json: unknown; entrada: unknown }> = {
     json: { claveDeIdempotencia: CLAVE, empresaId: ID_B, modulo: "facturacion" },
     entrada: { claveDeIdempotencia: CLAVE, empresaId: ID_B, modulo: "facturacion" },
   },
+  ajustarPerilla: {
+    json: {
+      claveDeIdempotencia: CLAVE,
+      tenantId: ID_A,
+      empresaId: null,
+      perilla: "salon",
+      valor: { tipo: "INTERRUPTOR", encendida: true },
+      vigenteDesde: "2026-11-30T12:00:00Z",
+      motivo: "Encender todo",
+      numeroEsperado: null,
+      reemplazaProgramada: false,
+    },
+    entrada: {
+      claveDeIdempotencia: CLAVE,
+      tenantId: ID_A,
+      empresaId: null,
+      perilla: "salon",
+      valor: { tipo: "INTERRUPTOR", encendida: true },
+      vigenteDesde: new Date("2026-11-30T12:00:00Z"),
+      motivo: "Encender todo",
+      numeroEsperado: null,
+      reemplazaProgramada: false,
+    },
+  },
+  reenviarInvitacionDelAlta: {
+    json: { claveDeIdempotencia: CLAVE, empresaId: ID_A },
+    entrada: { claveDeIdempotencia: CLAVE, empresaId: ID_A },
+  },
 };
 
 const problemasDe = (caso: NombreDeCaso, json: unknown): readonly ProblemaDeForma[] => {
@@ -199,6 +235,8 @@ describe("la lista cerrada de casos", () => {
       "agregarDominio",
       "verificarDominio",
       "activarDominio",
+      "desactivarDominio",
+      "retirarDominio",
       "crearPlan",
       "guardarBorradorDePlan",
       "publicarVersionDePlan",
@@ -206,6 +244,8 @@ describe("la lista cerrada de casos", () => {
       "altaDeEmpresa",
       "activarModuloDeEmpresa",
       "desactivarModuloDeEmpresa",
+      "ajustarPerilla",
+      "reenviarInvitacionDelAlta",
     ]);
   });
 
@@ -216,7 +256,6 @@ describe("la lista cerrada de casos", () => {
   it.each([
     "suspenderTenant",
     "cancelarAlta",
-    "ajustarPerilla",
     "CREARMARCA",
     "crearMarca ",
     "",

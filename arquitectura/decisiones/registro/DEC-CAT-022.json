@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-022",
+  "fecha": "2026-12-02",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Si la opción de un plato lleva receta (consumo cargado en su versión vigente) se deriva de los datos; nunca se escribe a mano ni se infiere de la descripción.",
+  "que_cambia": "El administrador podrá ver «lleva receta: sí/no» por opción sin cargar nada nuevo. Hoy solo existe la consulta del servidor (fichasDeLasOpcionesDelProducto); la pantalla espera la aprobación de la maqueta.",
+  "donde": "src/modulos/catalogo/consultas/consultas-de-fichas-de-opcion.ts"
+}

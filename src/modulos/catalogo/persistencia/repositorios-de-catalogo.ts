@@ -8,10 +8,18 @@ import {
 import { crearLectorDeCarta, type LectorDeCarta } from "./lector-de-carta";
 import { crearRepositorioDeCartas, type RepositorioDeCartas } from "./repositorio-de-cartas";
 import {
+  crearRepositorioDeCuentasDeImagen,
+  type RepositorioDeCuentasDeImagen,
+} from "./repositorio-de-cuentas-de-imagen";
+import {
   crearRepositorioDeDisponibilidad,
   type RepositorioDeDisponibilidad,
 } from "./repositorio-de-disponibilidad";
 import { crearRepositorioDeFamilias, type RepositorioDeFamilias } from "./repositorio-de-familias";
+import {
+  crearRepositorioDeFichasDeOpcion,
+  type RepositorioDeFichasDeOpcion,
+} from "./repositorio-de-fichas-de-opcion";
 import { crearRepositorioDeOpciones, type RepositorioDeOpciones } from "./repositorio-de-opciones";
 import { crearRepositorioDePrecios, type RepositorioDePrecios } from "./repositorio-de-precios";
 import {
@@ -34,8 +42,10 @@ export type RepositoriosDeCatalogo = Readonly<{
   precios: RepositorioDePrecios;
   presentacionesDeProducto: RepositorioDePresentaciones;
   cartasPublicas: RepositorioDeCartas;
+  cuentasDeImagen: RepositorioDeCuentasDeImagen;
   disponibilidadDeProductos: RepositorioDeDisponibilidad;
   familias: RepositorioDeFamilias;
+  fichasDeOpcion: RepositorioDeFichasDeOpcion;
   seccionesDeCarta: RepositorioDeSecciones;
   clasificacion: RepositorioDeClasificacion;
   unidades: RepositorioDeUnidades;
@@ -52,8 +62,10 @@ export function crearRepositoriosDeCatalogo(db: {
     precios: crearRepositorioDePrecios(conexion),
     presentacionesDeProducto: crearRepositorioDePresentaciones(conexion),
     cartasPublicas: crearRepositorioDeCartas(conexion),
+    cuentasDeImagen: crearRepositorioDeCuentasDeImagen(conexion),
     disponibilidadDeProductos: crearRepositorioDeDisponibilidad(conexion),
     familias: crearRepositorioDeFamilias(conexion),
+    fichasDeOpcion: crearRepositorioDeFichasDeOpcion(conexion),
     seccionesDeCarta: crearRepositorioDeSecciones(conexion),
     clasificacion: crearRepositorioDeClasificacion(conexion),
     unidades: crearRepositorioDeUnidades(conexion),

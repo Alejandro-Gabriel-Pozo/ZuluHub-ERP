@@ -15,10 +15,15 @@ export type TarjetaPublicada = Readonly<{
   foto: PartesDeDireccion | null;
   /** La carta en línea a la que lleva (el enlace es `/s/carta/<código>`). */
   codigoDeCarta: string;
+  /** El color propio de la carta de esa sucursal (`#rrggbb`) y su logo (solo si su cuenta está declarada): la identidad de la sucursal en su tarjeta. */
+  color: string | null;
+  logo: PartesDeDireccion | null;
 }>;
 
 /** Porcentajes de la imagen con dos decimales, como texto decimal. */
 export type ZonaPublicada = Readonly<{
+  /** El nombre de la carta a la que lleva (para «Ver la carta de …»). */
+  nombre: string;
   x: string;
   y: string;
   ancho: string;
@@ -28,6 +33,8 @@ export type ZonaPublicada = Readonly<{
 
 export type PortalPublicado = Readonly<{
   codigo: string;
+  /** Las cuentas de imagen ACTIVAS de la empresa (spec §5.7.2): solo una imagen de una de estas cuentas se sirve. */
+  cuentasDeImagen: readonly string[];
   variante: "A" | "B";
   lineaSuperior: string | null;
   titulo: string | null;
@@ -36,6 +43,8 @@ export type PortalPublicado = Readonly<{
   colorDetras: string | null;
   logoVisible: boolean;
   imagen: PartesDeDireccion | null;
+  /** El logo de la empresa para el encabezado: `null` si no tiene, si el portal lo oculta o si su cuenta no está declarada. */
+  logo: PartesDeDireccion | null;
   tarjetas: readonly TarjetaPublicada[];
   zonas: readonly ZonaPublicada[];
 }>;
@@ -47,4 +56,10 @@ export interface PortalPublico {
    * portal o el portal no se sirve (mismo plan y mismo estado que `porCodigo`): sin portal servible no hay flecha.
    */
   codigoDelPortalDeLaCarta(host: AlcanceDelHost, codigoDeCarta: string): Promise<string | null>;
+  /**
+   * El código del portal que muestra la RAÍZ del host (decisión del dueño, 01/12/2026: el portal manda sobre la lista de cartas): el único portal SERVIBLE del host (las empresas de su marca o,
+   * si es un host de una empresa, el de ella). `null` si no hay ninguno o hay más de uno (ambiguo: 404 como siempre) y para cualquier cosa que no se sirve: mismo plan, misma empresa que opera y misma
+   * puerta que `porCodigo`. Sin oráculo: no distingue entre «ninguno» y «varios».
+   */
+  codigoDeLaRaiz(host: AlcanceDelHost): Promise<string | null>;
 }

@@ -3,8 +3,13 @@ import { CODIGOS_PUBLICOS, errorDeCodigo } from "../capacidades/experiencia/resp
 import type { CodigoDeClientes } from "../capacidades/experiencia/respuesta-de-clientes";
 import type { MotivoDeRechazo } from "../capacidades/permisos/guard";
 import type { ErrorDeClientes } from "../modulos/clientes/publico";
-import { err, type Resultado } from "../primitivas/resultado/resultado";
-import { aRespuesta, aRespuestaDeExcepcion, type DependenciasDeRespuesta } from "./a-respuesta";
+import type { Resultado } from "../primitivas/resultado/resultado";
+import {
+  aRespuesta,
+  aRespuestaDeExcepcion,
+  errDelRechazo,
+  type DependenciasDeRespuesta,
+} from "./a-respuesta";
 import type { ErrorDeEntrada } from "./entradas-de-facturacion";
 
 /**
@@ -36,6 +41,7 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeClientes>> = 
   CARGO_INVALIDO: "CLIENTES_ACCION_NO_PERMITIDA",
   PARTE_CON_VINCULOS: "CLIENTES_ACCION_NO_PERMITIDA",
   CURSOR_INVALIDO: "CLIENTES_ACCION_NO_PERMITIDA",
+  MOTIVO_DE_ANONIMIZACION_INVALIDO: "CLIENTES_ACCION_NO_PERMITIDA",
 };
 
 /** El campo del formulario al que se asocia el error de un documento (el número); el nombre, el email y el teléfono se llaman como su campo. */
@@ -112,7 +118,9 @@ export async function accionDeClientes<E, S, D>(
   try {
     const resultado = await correr(entrada.valor);
     return aRespuesta(
-      resultado.ok ? resultado : err(traducirErrorDeClientes(resultado.error)),
+      resultado.ok
+        ? resultado
+        : errDelRechazo(respuesta, "clientes", resultado.error, traducirErrorDeClientes),
       respuesta,
       presentar,
     );

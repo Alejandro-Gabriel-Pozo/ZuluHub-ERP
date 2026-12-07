@@ -114,6 +114,7 @@ const FICHA: FichaDelTicketParaLaPantalla = {
   facturado: false,
   renglones: [renglon],
   caja: { id: "c-1", nombre: "Caja 1" },
+  cobranzaId: null,
   cobros: [
     { orden: 1, medioTipo: "EFECTIVO", cuentaDeCobro: null, importe: monto("1000.00") },
     {
@@ -158,6 +159,9 @@ function ficha(
       textosDeCobrar={textosDeCobrar()}
       anular={anular}
       imprimir={imprimir}
+      hojaDeDevolver={null}
+      devolver={() => Promise.resolve(GENERICO)}
+      anularDevolucion={() => Promise.resolve(GENERICO)}
       nuevoId={nuevoId}
       esperaEntreVerificacionesMs={10}
     />

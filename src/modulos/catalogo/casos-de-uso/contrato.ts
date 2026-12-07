@@ -9,8 +9,10 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { RepositorioDeEmpresas, RepositorioDeSucursales } from "../../empresas/publico";
 import type { LectorDeCarta } from "../persistencia/lector-de-carta";
 import type { RepositorioDeCartas } from "../persistencia/repositorio-de-cartas";
+import type { RepositorioDeCuentasDeImagen } from "../persistencia/repositorio-de-cuentas-de-imagen";
 import type { RepositorioDeDisponibilidad } from "../persistencia/repositorio-de-disponibilidad";
 import type { RepositorioDeFamilias } from "../persistencia/repositorio-de-familias";
+import type { RepositorioDeFichasDeOpcion } from "../persistencia/repositorio-de-fichas-de-opcion";
 import type { RepositorioDeUnidades } from "../persistencia/repositorio-de-unidades";
 import type { RepositorioDeClasificacion } from "../persistencia/repositorio-de-clasificacion";
 import type { RepositorioDeSecciones } from "../persistencia/repositorio-de-secciones";
@@ -33,11 +35,14 @@ export type LecturasDeCatalogo = Readonly<{
     RepositorioDeProductos,
     "obtener" | "listar" | "conOpciones" | "insumosElegibles" | "listarSecciones" | "obtenerSeccion"
   >;
+  presentacionesDeProducto: Pick<RepositorioDePresentaciones, "delProducto">;
   seccionesDeCarta: Pick<RepositorioDeSecciones, "todas" | "todasConProductos">;
   familias: Pick<RepositorioDeFamilias, "todas" | "obtener" | "miembrosVigentes">;
+  fichasDeOpcion: Pick<RepositorioDeFichasDeOpcion, "todas" | "vinculosDelProducto">;
   clasificacion: Pick<RepositorioDeClasificacion, "todos" | "vigenteDelProducto">;
   unidades: Pick<RepositorioDeUnidades, "todas">;
   cartasPublicas: Pick<RepositorioDeCartas, "deLaSucursal">;
+  cuentasDeImagen: Pick<RepositorioDeCuentasDeImagen, "activas">;
   disponibilidadDeProductos: Pick<
     RepositorioDeDisponibilidad,
     "ocultas" | "delLocal" | "queAlcanzanAlLocal"
@@ -57,9 +62,13 @@ export type TxDeCatalogo = LecturaDeEstados &
     presentacionesDeProducto: RepositorioDePresentaciones;
     /** La carta pública, el botón «Ocultar» y las secciones (migración 0043 y T2 de la carta real). */
     cartasPublicas: RepositorioDeCartas;
+    /** Las cuentas del proveedor de imágenes que la empresa declaró (0102): de ellas, y solo de ellas, se trae un logo. */
+    cuentasDeImagen: RepositorioDeCuentasDeImagen;
     disponibilidadDeProductos: RepositorioDeDisponibilidad;
     /** Las familias de productos (0079, A8). */
     familias: RepositorioDeFamilias;
+    /** Las fichas de opción por empresa (0126). */
+    fichasDeOpcion: RepositorioDeFichasDeOpcion;
     seccionesDeCarta: RepositorioDeSecciones;
     /** La clasificación comercial (0045, A2b). */
     clasificacion: RepositorioDeClasificacion;
@@ -128,6 +137,6 @@ export type DependenciasDeConsultasDeCatalogo = Readonly<{
  * objetos planos, y estos tipos son su forma. Solo tipos; ninguna regla.
  */
 export type { ClaseDeUso } from "../dominio/clases";
-export type { EstadoDeCarta } from "../dominio/carta-publica";
+export type { EstadoDeCarta, RedesDeCarta } from "../dominio/carta-publica";
 export type { GrupoConOpciones } from "../dominio/cotizar";
 export type { FilaDePrecio, LineaDeConsumo, Producto } from "../dominio/modelo";

@@ -15,11 +15,8 @@ describe("traducirErrorDeCobrar", () => {
     "CLAVE_REUTILIZADA",
     "CLAVE_INVALIDA",
     "TICKET_YA_COBRADO",
-    "SIN_SESION_ABIERTA",
-    "CAJA_EN_CIERRE",
     "SESION_DE_CAJA_CAMBIO",
     "CAJA_NO_ENCONTRADA_PARA_COBRAR",
-    "DEPARTAMENTO_REQUERIDO",
     "IMPORTE_INVALIDO",
     "COBROS_INVALIDOS",
     "PRODUCTO_OCULTO",
@@ -42,6 +39,22 @@ describe("traducirErrorDeCobrar", () => {
     },
   );
 
+  it("vender sin existencias con el control en AVISAR (EXISTENCIA_NEGATIVA_SIN_CONFIRMAR) sale como el aviso aprobado «Va a quedar en negativo. ¿Confirmás?», sin el detalle de los artículos", () => {
+    const traducido = traducirErrorDeCobrar({
+      error: "EXISTENCIA_NEGATIVA_SIN_CONFIRMAR",
+      detalle: [{ productoId: ID, depositoId: ID, existenciaResultante: "-1.0000" }],
+    });
+    expect(traducido).toEqual({ codigo: "STOCK_CONTROL_AVISA" });
+    // Cualquier otro fallo de stock, incluido el crudo de la base, sigue cerrado: genérico.
+    expect(
+      traducirErrorDeCobrar({
+        error: "STOCK_FALLIDO",
+        causa: { error: "CONTROL_REQUIERE_CONFIRMACION" },
+      }),
+    ).toEqual(GENERICO);
+    expect(traducirErrorDeCobrar("EXISTENCIA_NEGATIVA_SIN_CONFIRMAR")).toEqual(GENERICO);
+  });
+
   it("solo un texto con ese nombre es el día en cierre: un objeto o el nombre heredado no lo son", () => {
     expect(traducirErrorDeCobrar({ error: "JORNADA_CERRADA" })).toEqual(GENERICO);
     expect(traducirErrorDeCobrar("constructor")).toEqual(GENERICO);
@@ -61,6 +74,16 @@ describe("traducirErrorDeCobrar", () => {
     }
   });
 
+  it.each([
+    [{ codigo: "SIN_SESION_ABIERTA", cajaId: ID }, "VENTAS_CAJA_CERRADA"],
+    [{ codigo: "CAJA_EN_CIERRE", cajaId: ID, sesionId: ID }, "VENTAS_CAJA_EN_CIERRE"],
+    ["TICKET_ANULADO", "VENTAS_TICKET_YA_ANULADO"],
+  ])("el motivo corregible %j sale como %s y sin los ids (DEC-PAN-122)", (error, codigo) => {
+    const salida = traducirErrorDeCobrar(error);
+    expect(salida).toEqual({ codigo });
+    expect(Object.keys(salida as object)).toEqual(["codigo"]);
+  });
+
   it("anular un ticket con factura vigente sale con su código propio y sin el comprobante; el resto de anular, genérico", () => {
     const salida = traducirErrorDeCobrar({
       error: "TICKET_CON_COMPROBANTE_VIGENTE",
@@ -68,11 +91,7 @@ describe("traducirErrorDeCobrar", () => {
     });
     expect(salida).toEqual({ codigo: "VENTAS_TICKET_CON_FACTURA_VIGENTE" });
     expect(JSON.stringify(salida)).not.toContain(ID);
-    for (const error of [
-      "TICKET_ANULADO",
-      "OTRO_INVENTADO",
-      { error: "OTRO_INVENTADO", comprobanteId: ID },
-    ]) {
+    for (const error of ["OTRO_INVENTADO", { error: "OTRO_INVENTADO", comprobanteId: ID }]) {
       expect(traducirErrorDeCobrar(error)).toEqual(GENERICO);
     }
   });

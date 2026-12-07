@@ -1,6 +1,8 @@
+import { exigirSucursal } from "../../../capacidades/permisos/alcance";
 import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import type { ContextoOperativo } from "../../../contexto/contexto";
+import { sucursalId as aSucursalId } from "../../../primitivas/identificadores/marca";
 import { textoDeBusquedaDeProductoDesdeTexto } from "../../../primitivas/texto/termino-de-busqueda-de-producto";
 import type { TxDeConsultasDeStock } from "../casos-de-uso/contrato";
 import {
@@ -284,10 +286,24 @@ export function armarConsultasDeRecetasParaPantalla(leer: Lector, reglas: Reglas
     /** El neto de cada línea y, con `costos.ver`, el costo de lo que se está armando, sin guardarlo. `null` si lo pedido no se puede calcular. */
     vistaPreviaDeReceta: (
       contexto: ContextoOperativo,
-      entrada: Readonly<{ productoId: string; rinde: string; componentes: readonly unknown[] }>,
+      entrada: Readonly<{
+        productoId: string;
+        rinde: string;
+        componentes: readonly unknown[];
+        /** Receta propia por sucursal: costear con lo que rige en esa sucursal; una fuera del alcance o mal escrita no se calcula (`null`). */
+        sucursalId?: string | undefined;
+      }>,
     ): Promise<RDeConsulta<VistaPreviaDeReceta | null>> =>
-      leer(contexto, DECLARACIONES_DE_CONSULTAS.vistaPreviaDeReceta.accion, async (tx, alcance) =>
-        vistaPreviaDeLaVersion(tx, contexto, alcance, entrada, await veCostos(tx, contexto)),
-      ),
+      leer(contexto, DECLARACIONES_DE_CONSULTAS.vistaPreviaDeReceta.accion, async (tx, alcance) => {
+        if (
+          entrada.sucursalId !== undefined &&
+          (typeof entrada.sucursalId !== "string" ||
+            !esUuid(entrada.sucursalId) ||
+            !exigirSucursal(alcance, aSucursalId(entrada.sucursalId.toLowerCase())).ok)
+        ) {
+          return null;
+        }
+        return vistaPreviaDeLaVersion(tx, contexto, alcance, entrada, await veCostos(tx, contexto));
+      }),
   };
 }

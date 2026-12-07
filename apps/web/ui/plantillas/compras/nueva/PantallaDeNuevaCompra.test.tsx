@@ -39,11 +39,27 @@ afterEach(async () => {
   await page.viewport(390, 844);
 });
 
+type ProductoDelServidor = Readonly<{
+  productoId: string;
+  nombre: string;
+  unidadBase: string;
+  clase: string;
+  presentaciones: readonly Readonly<{
+    id: string;
+    nombre: string;
+    cantidad: string;
+    dePesoVariable: boolean;
+  }>[];
+}>;
+
 function servidorFalso(
   respuestaDeRegistrar: (
     n: number,
   ) => Promise<Respuesta<{ recepcionId: string; yaExistia: boolean }>> = () =>
     Promise.resolve({ ok: true, dato: { recepcionId: ID_COMPRA, yaExistia: false } }),
+  catalogo: readonly ProductoDelServidor[] = [BIFE],
+  /** Si el servidor dice que lo cotizado entra al stock (el producto controla stock); `false` = se compra pero no mueve existencias. */
+  entraAlStock = true,
 ) {
   const pedidos: Record<string, unknown>[] = [];
   const cotizaciones: unknown[] = [];
@@ -54,7 +70,11 @@ function servidorFalso(
     buscarProductos: (texto) =>
       Promise.resolve({
         ok: true,
-        dato: { productos: texto.toLowerCase().includes("bife") ? [BIFE] : [] },
+        dato: {
+          productos: catalogo.filter(
+            (p) => texto.trim() !== "" && p.nombre.toLowerCase().includes(texto.toLowerCase()),
+          ),
+        },
       }),
     buscarProveedores: (texto) =>
       Promise.resolve({
@@ -76,6 +96,7 @@ function servidorFalso(
             importe: r.precio === null ? null : "22000.00",
             costoPorUnidadDeStock: r.precio === null ? null : "11000.000000",
             dePesoVariable: false,
+            entraAlStock,
           })),
         },
       });
@@ -95,6 +116,7 @@ const pantalla = (
   extra: Partial<PropsDePantallaDeNuevaCompra> = {},
 ) => (
   <PantallaDeNuevaCompra
+    hoy="2026-10-11"
     textos={textosDeNuevaCompra()}
     {...servidor.props}
     puedeAgregarProveedor={false}
@@ -130,6 +152,15 @@ describe("Nueva compra: lo que se ve y lo que calcula el servidor", () => {
     await expect.element(boton("Comprar y recibir")).toBeDisabled();
   });
 
+  it("E1-01: si el producto no controla stock el servidor lo dice y la pantalla NO dice «Entra a tu stock»; el costo y el importe se siguen viendo", async () => {
+    const servidor = servidorFalso(undefined, [BIFE], false);
+    await render(pantalla(servidor));
+    await cargarLaCompra();
+    await expect.element(page.getByText("Costo por unidad de stock: $ 11.000,00")).toBeVisible();
+    await expect.element(page.getByText("$ 22.000,00", { exact: true }).first()).toBeVisible();
+    expect(page.getByText("Entra a tu stock", { exact: false }).elements()).toHaveLength(0);
+  });
+
   it("al agregar el producto aparece su tarjeta en la unidad base; «Entra a tu stock» y el costo vuelven del servidor, con coma y miles", async () => {
     const servidor = servidorFalso();
     await render(pantalla(servidor));
@@ -143,8 +174,10 @@ describe("Nueva compra: lo que se ve y lo que calcula el servidor", () => {
     expect(servidor.cotizaciones.at(-1)).toEqual([
       {
         productoId: ID_PRODUCTO,
+        presentacionId: null,
         unidadDeCompraId: "KILOGRAMO",
         cantidad: "2",
+        pesoReal: null,
         precioPor: "UNIDAD",
         unidadDePrecioId: "KILOGRAMO",
         precio: "11000.00",
@@ -291,8 +324,10 @@ describe("Nueva compra: el envío", () => {
       renglones: [
         {
           productoId: ID_PRODUCTO,
+          presentacionId: null,
           unidadDeCompraId: "KILOGRAMO",
           cantidad: "2",
+          pesoReal: null,
           precioPor: "UNIDAD",
           unidadDePrecioId: "KILOGRAMO",
           precio: "11000.00",
@@ -340,6 +375,17 @@ describe("Nueva compra: el envío", () => {
     expect(servidor.pedidos[1]?.["clave"]).toBe(servidor.pedidos[0]?.["clave"]);
   });
 
+  it("E1-03: los puntos de venta sin declarar dicen DÓNDE se corrige", async () => {
+    const puntos = servidorFalso(() =>
+      Promise.resolve({ ok: false, error: errorDeCodigo("COMPRAS_PUNTO_DE_VENTA_NO_DECLARADO") }),
+    );
+    await render(pantalla(puntos));
+    await cargarLaCompra();
+    tocar(boton("Comprar y recibir"));
+    await expect.element(page.getByText("Falta declarar los puntos de venta")).toBeVisible();
+    await expect.element(page.getByText("Declaralos en la ficha del proveedor")).toBeVisible();
+  });
+
   it("un rechazo de negocio (remito repetido) se ve con su texto, no navega y el próximo toque es otro intento con otra clave", async () => {
     const servidor = servidorFalso(() =>
       Promise.resolve({ ok: false, error: errorDeCodigo("COMPRAS_REMITO_REPETIDO") }),
@@ -370,6 +416,9 @@ describe("Nueva compra: el envío", () => {
     expect(servidor.pedidos).toHaveLength(0);
   });
 });
+
+const AVISO_DEL_PERIODO =
+  "El comprobante es de un mes anterior. Entra en el período indicado arriba; podés cambiarlo.";
 
 describe("Nueva compra «Con factura» (Compras PR 7)", () => {
   /** La cuenta de la factura que haría el servidor: se anota lo que recibe y se contesta algo fijo (la pantalla nunca suma). */
@@ -443,7 +492,11 @@ describe("Nueva compra «Con factura» (Compras PR 7)", () => {
     await userEvent.selectOptions(page.getByLabelText("Tipo"), "FACTURA_A");
     await expect.element(page.getByLabelText("IVA: Bife de chorizo")).toHaveValue("21");
     await userEvent.type(page.getByLabelText("Total según la factura"), "26620");
-    await vi.waitFor(() => expect(cotizadas.length).toBeGreaterThan(0));
+    // Se espera la cotización FINAL (con el total completo), no la primera que aparezca: la lectura espera una pausa al tipear y, con la suite en paralelo, una tecla puede tardar más que esa pausa
+    // y salir una cotización de un número parcial («26»): leer la primera daba «26.00» en vez de «26620.00».
+    await vi.waitFor(() =>
+      expect(cotizadas.at(-1)).toMatchObject({ totalSegunFactura: "26620.00" }),
+    );
     const ultima = cotizadas.at(-1) as {
       tipo: string;
       lineas: Record<string, unknown>[];
@@ -479,12 +532,69 @@ describe("Nueva compra «Con factura» (Compras PR 7)", () => {
       numero: "1187",
       fecha: "2026-11-20",
       vencimientoDePago: null,
-      percepciones: null,
+      periodo: null,
+      percepciones: [],
       totalSegunFactura: "26000.00",
       cuitDelProveedor: null,
       lineas: [{ renglon: 1, cantidadFacturada: "2", precioNeto: "11000.00", alicuota: "21" }],
     });
     expect(Object.keys(pedido.factura).sort()).not.toContain("pago");
+  });
+
+  it("percepciones (PERCEP-1): un campo por tipo; sale la lista por tipo en el orden fijo; «otro tributo» sin descripción deja «Comprar y recibir» apagado y la descripción marcada", async () => {
+    const servidor = servidorFalso();
+    const { pantalla: p } = conFactura(servidor);
+    await render(p);
+    await cargarLaCompra("2", "11000");
+    await llenarElComprobante();
+    await userEvent.type(page.getByLabelText("Total según la factura"), "26000");
+    const comprar = boton("Comprar y recibir");
+    await expect.element(comprar).toBeEnabled();
+    await userEvent.type(page.getByLabelText("Percepción de Ingresos Brutos"), "1500");
+    await userEvent.type(page.getByLabelText("Percepción de IVA"), "300");
+    await userEvent.type(page.getByLabelText("Otro tributo", { exact: true }), "40");
+    const descripcion = page.getByLabelText("Descripción del tributo");
+    await expect.element(descripcion).toHaveAttribute("aria-invalid", "true");
+    await expect.element(comprar).toBeDisabled();
+    await userEvent.type(descripcion, "Tasa vial");
+    await expect.element(comprar).toBeEnabled();
+    tocar(comprar);
+    tocar(comprar);
+    await vi.waitFor(() => expect(servidor.pedidos.length).toBe(1));
+    const pedido = servidor.pedidos[0] as { factura: Record<string, unknown> };
+    expect(pedido.factura["percepciones"]).toEqual([
+      { tipo: "PERCEPCION_IVA", importe: "300.00" },
+      { tipo: "PERCEPCION_INGRESOS_BRUTOS", importe: "1500.00" },
+      { tipo: "OTRO_TRIBUTO", importe: "40.00", descripcion: "Tasa vial" },
+    ]);
+  });
+
+  it("período (PERIODO-1): una fecha de un mes anterior precarga el mes actual con el aviso; del mes actual lo deja vacío y sin aviso; lo tocado a mano no se pisa; sale solo el mes", async () => {
+    const servidor = servidorFalso();
+    const { pantalla: p } = conFactura(servidor);
+    await render(p);
+    await cargarLaCompra("2", "11000");
+    await llenarElComprobante();
+    const periodo = () => (page.getByLabelText("Período").element() as HTMLInputElement).value;
+    const aviso = page.getByText(AVISO_DEL_PERIODO, { exact: true });
+    // 2026-11-20 es de un mes POSTERIOR al «hoy» de la prueba (2026-10-11): vacío y sin aviso
+    expect(periodo()).toBe("");
+    await expect.element(aviso).not.toBeInTheDocument();
+    await userEvent.fill(page.getByLabelText("Fecha de la factura"), "2026-08-20");
+    await vi.waitFor(() => expect(periodo()).toBe("2026-10-01"));
+    await expect.element(aviso).toBeVisible();
+    await userEvent.fill(page.getByLabelText("Fecha de la factura"), "2026-10-02");
+    await vi.waitFor(() => expect(periodo()).toBe(""));
+    await expect.element(aviso).not.toBeInTheDocument();
+    await userEvent.fill(page.getByLabelText("Fecha de la factura"), "2026-08-20");
+    await userEvent.fill(page.getByLabelText("Período"), "2026-09-01");
+    await userEvent.fill(page.getByLabelText("Fecha de la factura"), "2026-07-02");
+    expect(periodo()).toBe("2026-09-01");
+    await userEvent.type(page.getByLabelText("Total según la factura"), "26000");
+    tocar(boton("Comprar y recibir"));
+    await vi.waitFor(() => expect(servidor.pedidos.length).toBe(1));
+    const pedido = servidor.pedidos[0] as { factura: Record<string, unknown> };
+    expect(pedido.factura).toMatchObject({ fecha: "2026-07-02", periodo: "2026-09" });
   });
 
   it("la primera factura de un proveedor sin CUIT lo pide y no deja guardar sin él; con CUIT no lo pide", async () => {
@@ -507,5 +617,106 @@ describe("Nueva compra «Con factura» (Compras PR 7)", () => {
     await render(conFactura(conCuit, true).pantalla);
     await cargarLaCompra("2", "11000");
     expect(page.getByLabelText("CUIT").elements()).toHaveLength(0);
+  });
+});
+
+describe("Nueva compra: presentaciones (T0b)", () => {
+  const ID_CAJA = "c1c1c1c1-1111-4222-8333-444444444444";
+  const ID_PIEZA = "c2c2c2c2-1111-4222-8333-444444444444";
+  const GASEOSA = {
+    productoId: "0a0a0a0a-1111-4222-8333-444444444444",
+    nombre: "Gaseosa cola",
+    unidadBase: "UNIDAD",
+    clase: "REVENTA",
+    presentaciones: [
+      { id: ID_CAJA, nombre: "Caja de 12", cantidad: "12.0000", dePesoVariable: false },
+    ],
+  };
+  const CARNE = {
+    ...BIFE,
+    presentaciones: [{ id: ID_PIEZA, nombre: "Pieza", cantidad: "4.0000", dePesoVariable: true }],
+  };
+  const servidorConPresentaciones = () => servidorFalso(undefined, [GASEOSA, CARNE]);
+  async function agregar(nombre: string, busqueda: string) {
+    await userEvent.type(page.getByRole("combobox", { name: "Agregar producto" }), busqueda);
+    await userEvent.click(page.getByRole("option", { name: new RegExp(nombre) }));
+  }
+
+  it("ofrece la presentación en «Cómo se compra» y manda su id; «Precio por» ofrece la presentación con su nombre", async () => {
+    const servidor = servidorConPresentaciones();
+    await render(pantalla(servidor));
+    await elegirElProveedor();
+    await agregar("Gaseosa cola", "gaseosa");
+    const como = page.getByRole("combobox", { name: /Cómo se compra/ });
+    await userEvent.selectOptions(como, `presentacion:${ID_CAJA}`);
+    await userEvent.type(page.getByLabelText("Cantidad"), "2");
+    await userEvent.selectOptions(
+      page.getByRole("combobox", { name: /Precio por/ }),
+      "PRESENTACION",
+    );
+    await userEvent.type(page.getByLabelText("Precio", { exact: true }), "12000");
+    await vi.waitFor(() =>
+      expect(servidor.cotizaciones.at(-1)).toEqual([
+        {
+          productoId: GASEOSA.productoId,
+          presentacionId: ID_CAJA,
+          unidadDeCompraId: "UNIDAD",
+          cantidad: "2",
+          pesoReal: null,
+          precioPor: "PRESENTACION",
+          unidadDePrecioId: null,
+          precio: "12000.00",
+        },
+      ]),
+    );
+    expect(page.getByLabelText(/Peso recibido/).elements()).toHaveLength(0);
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("peso variable: aparece «Peso recibido»; sin peso no se cotiza y el peso viaja como texto", async () => {
+    const servidor = servidorConPresentaciones();
+    await render(pantalla(servidor));
+    await elegirElProveedor();
+    await agregar("Bife de chorizo", "bife");
+    await userEvent.selectOptions(
+      page.getByRole("combobox", { name: /Cómo se compra/ }),
+      `presentacion:${ID_PIEZA}`,
+    );
+    await userEvent.type(page.getByLabelText("Cantidad"), "2");
+    await expect.element(page.getByLabelText(/Peso recibido/)).toBeVisible();
+    expect(servidor.cotizaciones).toHaveLength(0);
+    await userEvent.type(page.getByLabelText(/Peso recibido/), "8,35");
+    await vi.waitFor(() =>
+      expect(servidor.cotizaciones.at(-1)).toMatchObject([
+        { presentacionId: ID_PIEZA, pesoReal: "8.35", unidadDeCompraId: "KILOGRAMO" },
+      ]),
+    );
+  });
+
+  it("volver a una unidad borra la presentación y el campo del peso", async () => {
+    const servidor = servidorConPresentaciones();
+    await render(pantalla(servidor));
+    await elegirElProveedor();
+    await agregar("Bife de chorizo", "bife");
+    const como = page.getByRole("combobox", { name: /Cómo se compra/ });
+    await userEvent.selectOptions(como, `presentacion:${ID_PIEZA}`);
+    await expect.element(page.getByLabelText(/Peso recibido/)).toBeVisible();
+    await userEvent.selectOptions(como, "KILOGRAMO");
+    expect(page.getByLabelText(/Peso recibido/).elements()).toHaveLength(0);
+    await userEvent.type(page.getByLabelText("Cantidad"), "2");
+    await vi.waitFor(() =>
+      expect(servidor.cotizaciones.at(-1)).toMatchObject([
+        { presentacionId: null, pesoReal: null, unidadDeCompraId: "KILOGRAMO" },
+      ]),
+    );
+  });
+
+  it("un producto sin presentaciones ofrece solo unidades: ninguna opción de presentación", async () => {
+    const servidor = servidorFalso();
+    await render(pantalla(servidor));
+    await elegirElProveedor();
+    await agregarElBife();
+    const como = page.getByRole("combobox", { name: /Cómo se compra/ }).element();
+    expect(como.querySelector('option[value^="presentacion:"]')).toBeNull();
   });
 });

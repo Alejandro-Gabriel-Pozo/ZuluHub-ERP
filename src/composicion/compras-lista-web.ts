@@ -116,6 +116,8 @@ export type FichaDeCompraParaLaPantalla = Readonly<{
     /** Lo que entra al stock, en la unidad base del producto. */
     cantidadEnStock: string;
     unidadDeStockId: string | null;
+    /** Si esta línea entró de verdad al stock (la compra movió existencias): sin control de stock la compra se registra igual y no mueve nada (E1-01). */
+    entroAlStock: boolean;
     /** El importe vigente (con la última corrección de precio); `null` = «Sin precio». */
     importe: Importe | null;
     costoPorUnidadDeStock: Importe | null;
@@ -143,12 +145,16 @@ export type FichaDeCompraParaLaPantalla = Readonly<{
     fecha: string | null;
     vencimientoDePago: string | null;
     totalSegunLaFactura: Importe;
+    /** Lo que se paga: el total menos lo que acreditan sus notas de crédito (lo calcula el servidor). */
+    netoAPagar: Importe;
   }> | null;
   /** Los pagos de la factura, del más viejo al más nuevo (a lo sumo uno vigente). Vacía sin factura o sin pagos. */
   pagos: readonly Readonly<{
     id: string;
     fechaDePago: string;
+    /** El medio único, o `COMPUESTO` si el pago tiene varios (sus líneas, en `medios`). */
     medio: string;
+    medios: readonly Readonly<{ medio: string; importe: Importe }>[];
     importe: Importe;
     estado: "VIGENTE" | "ANULADO";
     /** El correo de quien lo declaró; `null` si no se puede mostrar. */
@@ -234,6 +240,7 @@ export function fichaDeLaCompra(
         unidadDeCompraId: l.unidadDeCompraId,
         cantidadEnStock: l.cantidadEnStock,
         unidadDeStockId: l.unidadDeStockId,
+        entroAlStock: l.movimientoId !== null,
         importe: enPesos(l.importeVigente),
         costoPorUnidadDeStock: enPesos(l.costoVigente),
         precioPor:
@@ -268,12 +275,17 @@ export function fichaDeLaCompra(
               fecha: f.comprobante.fecha,
               vencimientoDePago: f.comprobante.vencimientoDePago,
               totalSegunLaFactura: { moneda: MONEDA, monto: f.comprobante.totalSegunFactura },
+              netoAPagar: { moneda: MONEDA, monto: f.comprobante.netoAPagar },
             }
           : null,
       pagos: f.pagos.map((p) => ({
         id: p.id,
         fechaDePago: p.fechaDePago,
         medio: p.medio,
+        medios: p.medios.map((m) => ({
+          medio: m.medio,
+          importe: { moneda: MONEDA, monto: m.importe },
+        })),
         importe: { moneda: MONEDA, monto: p.importe },
         estado: p.estado === "ANULADO" ? "ANULADO" : "VIGENTE",
         declaradoPor: correoDe(p.registradoPor),

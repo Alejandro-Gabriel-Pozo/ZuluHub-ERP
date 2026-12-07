@@ -6,6 +6,8 @@ import { Boton } from "../../componentes/Boton.cliente";
 import { Campo } from "../../componentes/Campo";
 import { CampoImporte } from "../../componentes/CampoImporte";
 import { Casilla } from "../../componentes/Casilla";
+import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
+import { Insignia } from "../../componentes/Insignia";
 import { OpcionesExcluyentes } from "../../componentes/OpcionesExcluyentes";
 import { BotonDeEnvio } from "../../patrones/BotonDeEnvio.cliente";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
@@ -14,6 +16,7 @@ import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.clien
 import { Pila } from "../../primitivas/Pila";
 import estilos from "./FormularioDeGrupoDeOpciones.module.css";
 import { textoDelError, type FilaDeOpcionArmada, type GrupoArmado } from "./modelo-de-opciones";
+import { sinReiniciar } from "../../patrones/sin-reinicio";
 
 export type PropsDeFormularioDeGrupoDeOpciones = Readonly<{
   grupo: GrupoArmado;
@@ -25,8 +28,9 @@ export type PropsDeFormularioDeGrupoDeOpciones = Readonly<{
 
 const SIN_ERROR: Readonly<{ error: ErrorPublico | null }> = { error: null };
 
-/** El único error que se muestra junto a su control (el nombre del grupo); el resto sale debajo con el patrón común. */
+/** Los errores que se muestran junto a su control: el nombre del grupo y la descripción de una opción (`descripcion_<fila>`); el resto sale debajo con el patrón común. */
 const CAMPO_DEL_GRUPO = "nombre";
+const campoDeLaDescripcion = (clave: string): string => `descripcion_${clave}`;
 
 /**
  * Un grupo de opciones de un producto (maqueta `productos.html`, función `vGrupo`): el nombre; los dos botones de opción excluyentes «Incluida» / «Adicional» (sin rótulo de grupo; solo se
@@ -48,6 +52,7 @@ export function FormularioDeGrupoDeOpciones({
   const [obligatorio, setObligatorio] = useState(grupo.obligatorio.valor);
   const [varias, setVarias] = useState(grupo.varias.valor);
   const [fuera, setFuera] = useState(grupo.fueraDeLaCarta.valor);
+  const [enLaGuia, setEnLaGuia] = useState(grupo.apareceEnLaGuia.valor);
   const [esMedida, setEsMedida] = useState(grupo.esTamano.valor);
   const [filas, setFilas] = useState<readonly FilaDeOpcionArmada[]>(grupo.opciones.filas);
   const [siguiente, setSiguiente] = useState(grupo.esNuevo ? grupo.opciones.filas.length : 0);
@@ -61,10 +66,13 @@ export function FormularioDeGrupoDeOpciones({
   const textoDeError = error === null ? undefined : textoDelError(error);
   const errorDe = (campo: string): string | undefined =>
     campoDelError === campo ? textoDeError : undefined;
-  const sinCampo = error !== null && campoDelError !== CAMPO_DEL_GRUPO;
+  const sinCampo =
+    error !== null &&
+    campoDelError !== CAMPO_DEL_GRUPO &&
+    !filas.some((f) => campoDelError === campoDeLaDescripcion(f.clave));
 
   return (
-    <form action={enviar}>
+    <form action={enviar} onReset={sinReiniciar}>
       <ProveedorDeEnvioDeFormulario value={enviando}>
         <Pila separacion={3}>
           <Campo
@@ -77,13 +85,22 @@ export function FormularioDeGrupoDeOpciones({
             error={errorDe(CAMPO_DEL_GRUPO)}
           />
           {grupo.esVariante ? (
-            <Casilla
-              dato="medida-de-variante-de-producto"
-              etiqueta={grupo.esTamano.etiqueta}
-              nombre="esTamano"
-              marcada={esMedida}
-              alCambiar={setEsMedida}
-            />
+            <>
+              <Casilla
+                dato="medida-de-variante-de-producto"
+                etiqueta={grupo.esTamano.etiqueta}
+                nombre="esTamano"
+                marcada={esMedida}
+                alCambiar={setEsMedida}
+              />
+              <Casilla
+                dato="aparicion-en-la-guia-de-grupo-de-opciones"
+                etiqueta={grupo.apareceEnLaGuia.etiqueta}
+                marcada={false}
+                alCambiar={() => undefined}
+                apagada
+              />
+            </>
           ) : (
             <>
               <OpcionesExcluyentes
@@ -115,6 +132,13 @@ export function FormularioDeGrupoDeOpciones({
                 marcada={fuera}
                 alCambiar={setFuera}
               />
+              <Casilla
+                dato="aparicion-en-la-guia-de-grupo-de-opciones"
+                etiqueta={grupo.apareceEnLaGuia.etiqueta}
+                nombre="apareceEnLaGuia"
+                marcada={enLaGuia}
+                alCambiar={setEnLaGuia}
+              />
             </>
           )}
           <ul className={estilos["filas"]}>
@@ -141,6 +165,67 @@ export function FormularioDeGrupoDeOpciones({
                       cambiarFila(fila.clave, { recargo: valor });
                     }}
                   />
+                )}
+                {grupo.esVariante ? null : (
+                  <div className={estilos["ficha"]}>
+                    <Campo
+                      dato="descripcion-de-opcion"
+                      etiqueta={grupo.opciones.ficha.descripcionDelCampo}
+                      nombre={`opcion_${fila.clave}_descripcion`}
+                      valor={fila.descripcion}
+                      alCambiar={(valor) => {
+                        cambiarFila(fila.clave, { descripcion: valor });
+                      }}
+                      autoComplete="off"
+                      ayuda={`${String(Array.from(fila.descripcion).length)} / ${String(grupo.opciones.ficha.largoMaximoDeLaDescripcion)}`}
+                      error={errorDe(campoDeLaDescripcion(fila.clave))}
+                    />
+                    <div className={estilos["pie"]}>
+                      {fila.receta === null ? null : (
+                        <Insignia tono={fila.receta.lleva ? "exito" : "neutro"}>
+                          {fila.receta.texto}
+                        </Insignia>
+                      )}
+                      {grupo.consumo === null ||
+                      fila.clave.startsWith("n") ? null : puedeGuardar ? (
+                        <EnlaceDeAccion href={grupo.consumo.href} variante="secundaria">
+                          {grupo.consumo.texto}
+                        </EnlaceDeAccion>
+                      ) : (
+                        <Boton variante="secundaria" deshabilitado>
+                          {grupo.consumo.texto}
+                        </Boton>
+                      )}
+                    </div>
+                    {fila.ficha === null ? null : (
+                      <div className={estilos["pie"]}>
+                        <span>{fila.ficha.usaEn}</span>
+                        {fila.ficha.activa ? null : (
+                          <Insignia tono="aviso">{grupo.opciones.ficha.desactivado}</Insignia>
+                        )}
+                        <Boton
+                          variante="secundaria"
+                          deshabilitado={!puedeGuardar}
+                          alTocar={() => {
+                            if (fila.ficha !== null) {
+                              cambiarFila(fila.clave, {
+                                ficha: { ...fila.ficha, activa: !fila.ficha.activa },
+                              });
+                            }
+                          }}
+                        >
+                          {fila.ficha.activa
+                            ? grupo.opciones.ficha.desactivar
+                            : grupo.opciones.ficha.activar}
+                        </Boton>
+                        <input
+                          type="hidden"
+                          name="fichaActiva"
+                          value={`${fila.clave}:${fila.ficha.activa ? "on" : "off"}`}
+                        />
+                      </div>
+                    )}
+                  </div>
                 )}
               </li>
             ))}

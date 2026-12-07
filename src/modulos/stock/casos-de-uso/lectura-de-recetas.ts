@@ -1,6 +1,6 @@
 import type { AlcanceDeSucursales } from "../../../capacidades/permisos/alcance";
 import type { ContextoOperativo } from "../../../contexto/contexto";
-import { cantidadATexto, cantidadDesdeTexto } from "../../../primitivas/cantidad/cantidad";
+import { cantidadDesdeTexto } from "../../../primitivas/cantidad/cantidad";
 import {
   formatearDecimalFijo,
   parsearDecimalFijo,
@@ -9,9 +9,11 @@ import { porcentajeDesdeTexto } from "../../../primitivas/cantidad/porcentaje";
 import { convertirCantidad } from "../../../primitivas/unidades/convertir-cantidad";
 import type { ClaseDeUso } from "../../catalogo/publico";
 import type { TxDeConsultasDeStock } from "./contrato";
+import { ventaDeLaFicha, type VentaDeFicha } from "./ficha-de-venta";
+
+export type { VentaDeFicha };
 import { unidadConocida } from "./lectura-de-venta";
 import {
-  compararVersiones as compararVersionesDeReceta,
   costearReceta,
   type ComponenteParaCosto,
   type CostoDeReceta,
@@ -22,7 +24,8 @@ import type { ComposicionGuardada } from "../persistencia/modelo";
 
 /** Escala del costo (`numeric(18,6)`): los costos de la receta salen con 6 decimales, en pesos (`ARS`). */
 const ESCALA_DEL_COSTO = 6;
-const costoATexto = (unidades: bigint): string => formatearDecimalFijo(unidades, ESCALA_DEL_COSTO);
+export const costoATexto = (unidades: bigint): string =>
+  formatearDecimalFijo(unidades, ESCALA_DEL_COSTO);
 
 export type LineaDeFicha = Readonly<{
   numero: number;
@@ -53,6 +56,8 @@ export type CostosDeFicha = Readonly<{
   incompleto: boolean;
   /** Los productos que cuentan y no tienen costo. */
   sinCosto: readonly string[];
+  /** El precio sin IVA, el food cost y el margen (cada uno `null` si no se puede calcular). SOLO con `costos.ver`, como el resto de los costos. */
+  venta: VentaDeFicha;
 }>;
 
 export type FichaDeReceta = Readonly<{
@@ -67,10 +72,17 @@ export type FichaDeReceta = Readonly<{
   costos?: CostosDeFicha | undefined;
 }>;
 
+/** Lo que lleva un ingrediente en una de las dos versiones comparadas: el bruto (texto decimal), su unidad y la merma (porcentaje, texto decimal). */
+export type LadoDeUnCambio = Readonly<{ bruto: string; unidadId: string; merma: string }>;
+
 export type CambioDeComponente = Readonly<{
   productoId: string;
   nombre: string;
   tipo: "AGREGADO" | "QUITADO" | "CAMBIADO";
+  /** Cómo estaba en la versión `desde`; `null` si no estaba (AGREGADO). */
+  antes: LadoDeUnCambio | null;
+  /** Cómo está en la versión `hasta`; `null` si ya no está (QUITADO). */
+  ahora: LadoDeUnCambio | null;
 }>;
 
 export type ComparacionDeVersiones = Readonly<{
@@ -123,7 +135,7 @@ export type FichaDeCocina = Readonly<{
 type Tx = TxDeConsultasDeStock;
 
 /** Lo que se sabe de cada componente de una versión, por su clave (id del artículo o del elaborado). */
-type Resuelto = Readonly<{
+export type Resuelto = Readonly<{
   clave: string;
   numero: number;
   productoId: string;
@@ -138,7 +150,7 @@ type Resuelto = Readonly<{
   articuloId: string | null;
 }>;
 
-async function resolverComponentes(
+export async function resolverComponentes(
   tx: Tx,
   contexto: ContextoOperativo,
   version: ComposicionGuardada,
@@ -179,13 +191,14 @@ async function resolverComponentes(
 }
 
 /** Cuánto cuesta la receta de una versión (puro sobre lo leído) y lo que dice cada línea; la raíz del costeo recursivo de los elaborados. */
-async function costearVersion(
+export async function costearVersion(
   tx: Tx,
   contexto: ContextoOperativo,
   alcance: AlcanceDeSucursales,
   version: ComposicionGuardada,
   nivel: number,
   memo: Map<string, bigint | null>,
+  sucursalId: string | null = null,
 ): Promise<CostoDeReceta | null> {
   if (nivel > MAXIMO_DE_NIVELES_DE_RECETA || version.componentes.length === 0) return null;
   const empresa = contexto.empresaId;
@@ -211,7 +224,15 @@ async function costearVersion(
     }
     const propio = stockPropioDe.get(r.productoId);
     if (propio !== undefined) return promedios.get(propio) ?? null; // con stock propio, el promedio vigente de su artículo (D94)
-    const del = await costoDeElaboradoSinStock(tx, contexto, alcance, r.productoId, nivel, memo);
+    const del = await costoDeElaboradoSinStock(
+      tx,
+      contexto,
+      alcance,
+      r.productoId,
+      nivel,
+      memo,
+      sucursalId,
+    );
     return del === null ? null : costoATexto(del);
   };
   const componentes: ComponenteParaCosto[] = [];
@@ -243,13 +264,24 @@ async function costoDeElaboradoSinStock(
   productoId: string,
   nivel: number,
   memo: Map<string, bigint | null>,
+  sucursalId: string | null,
 ): Promise<bigint | null> {
   if (memo.has(productoId)) return memo.get(productoId) ?? null;
   // Se marca antes de bajar: un ciclo que alguien escribió por SQL no cuelga la consulta (la base lo impide, esto es la red de seguridad).
   memo.set(productoId, null);
-  const receta = await tx.composicionesDeStock.ultimaVersion(contexto.empresaId, productoId);
+  // Receta propia por sucursal (0116): con sucursal, la sub-receta que rige ahí (la propia si no está vacía, si no la central); sin ella, la central.
+  const receta =
+    sucursalId === null
+      ? await tx.composicionesDeStock.ultimaVersion(contexto.empresaId, productoId)
+      : await tx.composicionesDeStock.vigenteParaSucursal(
+          contexto.empresaId,
+          productoId,
+          sucursalId,
+        );
   const costo =
-    receta === null ? null : await costearVersion(tx, contexto, alcance, receta, nivel + 1, memo);
+    receta === null
+      ? null
+      : await costearVersion(tx, contexto, alcance, receta, nivel + 1, memo, sucursalId);
   const porUnidad = costo === null || costo.incompleto ? null : costo.costoPorUnidad;
   memo.set(productoId, porUnidad);
   return porUnidad;
@@ -265,8 +297,9 @@ export async function costoPorUnidadDeLaVersion(
   alcance: AlcanceDeSucursales,
   version: ComposicionGuardada,
   memo: Map<string, bigint | null>,
+  sucursalId: string | null = null,
 ): Promise<string | null> {
-  const costo = await costearVersion(tx, contexto, alcance, version, 1, memo);
+  const costo = await costearVersion(tx, contexto, alcance, version, 1, memo, sucursalId);
   return costo === null || costo.incompleto ? null : costoATexto(costo.costoPorUnidad);
 }
 
@@ -278,10 +311,11 @@ export async function fichaDeLaVersion(
   version: ComposicionGuardada,
   ultima: ComposicionGuardada,
   conCostos: boolean,
+  sucursalId: string | null = null,
 ): Promise<FichaDeReceta> {
   const resueltos = await resolverComponentes(tx, contexto, version);
   const costo = conCostos
-    ? await costearVersion(tx, contexto, alcance, version, 1, new Map())
+    ? await costearVersion(tx, contexto, alcance, version, 1, new Map(), sucursalId)
     : null;
   const costoDe = new Map(costo?.lineas.map((l) => [l.clave, l.costo]) ?? []);
   const componentes = resueltos.map((r): LineaDeFicha => {
@@ -301,6 +335,26 @@ export async function fichaDeLaVersion(
     const linea = costoDe.get(r.clave);
     return { ...base, costo: linea === undefined || linea === null ? null : costoATexto(linea) };
   });
+  // El precio, el food cost y el margen se calculan con el costo por unidad completo (nunca con uno parcial).
+  const costos: CostosDeFicha | undefined =
+    costo === null
+      ? undefined
+      : {
+          moneda: "ARS",
+          total: costoATexto(costo.costoTotal),
+          porUnidad: costoATexto(costo.costoPorUnidad),
+          incompleto: costo.incompleto,
+          sinCosto: costo.sinCosto.map(
+            (clave) => resueltos.find((r) => r.clave === clave)?.productoId ?? clave,
+          ),
+          venta: await ventaDeLaFicha(
+            tx,
+            contexto,
+            version.productoId,
+            sucursalId,
+            costo.incompleto ? null : costoATexto(costo.costoPorUnidad),
+          ),
+        };
   return {
     productoId: version.productoId,
     version: version.numero,
@@ -308,93 +362,6 @@ export async function fichaDeLaVersion(
     rinde: version.rinde,
     pasos: version.pasos,
     componentes,
-    ...(costo === null
-      ? {}
-      : {
-          costos: {
-            moneda: "ARS" as const,
-            total: costoATexto(costo.costoTotal),
-            porUnidad: costoATexto(costo.costoPorUnidad),
-            incompleto: costo.incompleto,
-            sinCosto: costo.sinCosto.map(
-              (clave) => resueltos.find((r) => r.clave === clave)?.productoId ?? clave,
-            ),
-          },
-        }),
-  };
-}
-
-/** Qué cambió entre dos versiones y, con `conCostos`, cuánto cambia el costo por unidad con los precios de hoy. */
-export async function comparacionDeVersiones(
-  tx: Tx,
-  contexto: ContextoOperativo,
-  alcance: AlcanceDeSucursales,
-  desde: ComposicionGuardada,
-  hasta: ComposicionGuardada,
-  conCostos: boolean,
-): Promise<ComparacionDeVersiones> {
-  const resueltosDesde = await resolverComponentes(tx, contexto, desde);
-  const resueltosHasta = await resolverComponentes(tx, contexto, hasta);
-  const paraComparar = (rs: readonly Resuelto[]) =>
-    rs.map((r) => ({
-      clave: r.clave,
-      bruto: cantidadDesdeTexto(r.cantidad),
-      merma: porcentajeDesdeTexto(r.perdida),
-    }));
-  const porClave = new Map(
-    [...resueltosDesde, ...resueltosHasta].map((r) => [r.clave, r] as const),
-  );
-  const cambios = compararVersionesDeReceta(
-    paraComparar(resueltosDesde),
-    paraComparar(resueltosHasta),
-  ).map((cambio): CambioDeComponente => {
-    const r = porClave.get(cambio.clave);
-    return {
-      productoId: r?.productoId ?? cambio.clave,
-      nombre: r?.nombre ?? "",
-      tipo: cambio.tipo,
-    };
-  });
-  const base = { productoId: desde.productoId, desde: desde.numero, hasta: hasta.numero, cambios };
-  if (!conCostos) return base;
-  const costoDesde = await costearVersion(tx, contexto, alcance, desde, 1, new Map());
-  const costoHasta = await costearVersion(tx, contexto, alcance, hasta, 1, new Map());
-  if (costoDesde === null || costoHasta === null) return base;
-  const incompleto = costoDesde.incompleto || costoHasta.incompleto;
-  return {
-    ...base,
-    costos: {
-      moneda: "ARS",
-      porUnidadDesde: costoATexto(costoDesde.costoPorUnidad),
-      porUnidadHasta: costoATexto(costoHasta.costoPorUnidad),
-      diferencia: incompleto
-        ? null
-        : costoATexto(costoHasta.costoPorUnidad - costoDesde.costoPorUnidad),
-      incompleto,
-    },
-  };
-}
-
-/** La ficha de cocina de una versión: cantidades BRUTAS y pasos, sin costos ni precios (D99, idea 6). */
-export async function fichaDeCocinaDe(
-  tx: Tx,
-  contexto: ContextoOperativo,
-  version: ComposicionGuardada,
-): Promise<FichaDeCocina> {
-  const resueltos = await resolverComponentes(tx, contexto, version);
-  return {
-    productoId: version.productoId,
-    version: version.numero,
-    rinde: version.rinde,
-    pasos: version.pasos,
-    componentes: resueltos.map((r): LineaDeCocina => {
-      return {
-        productoId: r.productoId,
-        nombre: r.nombre,
-        tipo: r.tipo,
-        cantidad: cantidadATexto(cantidadDesdeTexto(r.cantidad)),
-        unidadId: r.unidadId,
-      };
-    }),
+    ...(costos === undefined ? {} : { costos }),
   };
 }

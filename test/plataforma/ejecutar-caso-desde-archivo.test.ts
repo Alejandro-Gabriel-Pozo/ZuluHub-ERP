@@ -402,10 +402,17 @@ describe("armarCasosDeLaLista: cada nombre corre su caso", () => {
         "asignarPlan",
         "activarModuloDeEmpresa",
         "desactivarModuloDeEmpresa",
+        "ajustarPerilla",
       ]),
     casosDeUsoDeDominios: () =>
-      espia("dominios", ["agregarDominio", "verificarDominio", "activarDominio"]),
-    casosDeUsoDeAltas: () => espia("altas", ["altaDeEmpresa"]),
+      espia("dominios", [
+        "agregarDominio",
+        "verificarDominio",
+        "activarDominio",
+        "desactivarDominio",
+        "retirarDominio",
+      ]),
+    casosDeUsoDeAltas: () => espia("altas", ["altaDeEmpresa", "reenviarInvitacionDelAlta"]),
   } as unknown as Parameters<typeof armarCasosDeLaLista>[0];
 
   const ESPERADO: Record<NombreDeCaso, string> = {
@@ -415,6 +422,8 @@ describe("armarCasosDeLaLista: cada nombre corre su caso", () => {
     agregarDominio: "dominios.agregarDominio",
     verificarDominio: "dominios.verificarDominio",
     activarDominio: "dominios.activarDominio",
+    desactivarDominio: "dominios.desactivarDominio",
+    retirarDominio: "dominios.retirarDominio",
     crearPlan: "marcasYPlanes.crearPlan",
     guardarBorradorDePlan: "marcasYPlanes.guardarBorradorDePlan",
     publicarVersionDePlan: "marcasYPlanes.publicarVersionDePlan",
@@ -422,6 +431,8 @@ describe("armarCasosDeLaLista: cada nombre corre su caso", () => {
     altaDeEmpresa: "altas.altaDeEmpresa",
     activarModuloDeEmpresa: "marcasYPlanes.activarModuloDeEmpresa",
     desactivarModuloDeEmpresa: "marcasYPlanes.desactivarModuloDeEmpresa",
+    ajustarPerilla: "marcasYPlanes.ajustarPerilla",
+    reenviarInvitacionDelAlta: "altas.reenviarInvitacionDelAlta",
   };
 
   it("tiene exactamente los casos de la lista cerrada", () => {

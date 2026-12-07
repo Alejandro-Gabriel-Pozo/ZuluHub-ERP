@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  leerElPedidoDeAgregarAlPedido,
   leerElPedidoDeCambiarDeMesa,
+  leerElPedidoDeCorregirComensales,
   leerElPedidoDeTomarPedido,
   leerElPedidoDeUnaCuenta,
   leerElPedidoDelMapa,
@@ -22,17 +24,46 @@ describe("entradas de la cuenta de mesa", () => {
     }
   });
 
-  it("tomar pedido: lee solo el id de la cuenta y el de la mesa; descarta empresa, sucursal, persona y estado", () => {
+  it("tomar pedido: lee solo el id de la cuenta, el de la mesa y los comensales; descarta empresa, sucursal, persona y estado", () => {
     expect(
       leerElPedidoDeTomarPedido({
         cuentaId: CUENTA,
         mesaId: MESA,
+        comensales: "4",
         empresaId: "x",
         sucursalId: "y",
         personaId: "z",
         estado: "ABIERTA",
       }),
-    ).toEqual({ ok: true, valor: { cuentaId: CUENTA, mesaId: MESA } });
+    ).toEqual({ ok: true, valor: { cuentaId: CUENTA, mesaId: MESA, comensales: 4 } });
+  });
+
+  it("los comensales son obligatorios y sin valor por defecto: ausentes o sin forma de uno o dos dígitos, el pedido es inválido", () => {
+    for (const comensales of [undefined, "", "abc", "123", "-1", "1.5", " 4", 4]) {
+      expect(
+        leerElPedidoDeTomarPedido({ cuentaId: CUENTA, mesaId: MESA, comensales }),
+      ).toMatchObject({ ok: false });
+    }
+  });
+
+  it("corregir comensales: lee la cuenta, los comensales y la versión opcional; una versión sin forma de entero es inválida", () => {
+    expect(
+      leerElPedidoDeCorregirComensales({
+        cuentaId: CUENTA,
+        comensales: "6",
+        versionEsperada: 2,
+        sillas: "9",
+      }),
+    ).toEqual({ ok: true, valor: { cuentaId: CUENTA, comensales: 6, versionEsperada: 2 } });
+    expect(leerElPedidoDeCorregirComensales({ cuentaId: CUENTA, comensales: "6" })).toEqual({
+      ok: true,
+      valor: { cuentaId: CUENTA, comensales: 6 },
+    });
+    for (const versionEsperada of ["2", 0, 1.5, -1]) {
+      expect(
+        leerElPedidoDeCorregirComensales({ cuentaId: CUENTA, comensales: "6", versionEsperada }),
+      ).toMatchObject({ ok: false });
+    }
   });
 
   it("los ids sin forma de id, ausentes o de otro tipo son inválidos en todos los pedidos", () => {
@@ -58,5 +89,69 @@ describe("entradas de la cuenta de mesa", () => {
     expect(
       leerElPedidoDeCambiarDeMesa({ cuentaId: CUENTA, mesaDestinoId: MESA, sucursalId: "otra" }),
     ).toEqual({ ok: true, valor: { cuentaId: CUENTA, mesaDestinoId: MESA } });
+  });
+
+  it("agregar al pedido: lee solo lo declarado; el precio, el total, la sucursal y la persona se descartan y la cantidad es texto", () => {
+    const base = {
+      cuentaId: CUENTA,
+      lineaId: MESA,
+      productoId: CUENTA,
+      opcionIds: [MESA],
+      cantidad: "1.5",
+    };
+    expect(
+      leerElPedidoDeAgregarAlPedido({
+        ...base,
+        varianteId: MESA,
+        salida: "DESPUES",
+        precioAbierto: "10.00",
+        confirmaciones: ["VENTA_A_CERO"],
+        precioUnitario: "1",
+        sucursalId: "x",
+        personaId: "x",
+      }),
+    ).toEqual({
+      ok: true,
+      valor: {
+        ...base,
+        varianteId: MESA,
+        salida: "DESPUES",
+        precioAbierto: "10.00",
+        confirmaciones: ["VENTA_A_CERO"],
+      },
+    });
+    expect(leerElPedidoDeAgregarAlPedido(base)).toEqual({ ok: true, valor: base });
+    for (const malo of [
+      { ...base, cantidad: 1 },
+      { ...base, cantidad: "1".repeat(41) },
+      { ...base, lineaId: "no-es-un-id" },
+      { ...base, opcionIds: ["x"] },
+      { ...base, opcionIds: Array.from({ length: 51 }, () => MESA) },
+      { ...base, salida: "AHORITA" },
+      { ...base, confirmaciones: Array.from({ length: 11 }, () => "VENTA_A_CERO") },
+      { ...base, precioAbierto: 5 },
+      { cuentaId: CUENTA },
+      undefined,
+    ]) {
+      expect(leerElPedidoDeAgregarAlPedido(malo).ok).toBe(false);
+    }
+  });
+
+  it("agregar al pedido lee la nota para la cocina como TEXTO (nunca otra cosa); el largo y los caracteres los valida el servidor", () => {
+    const base = {
+      cuentaId: CUENTA,
+      lineaId: MESA,
+      productoId: CUENTA,
+      opcionIds: [],
+      cantidad: "1",
+    };
+    expect(leerElPedidoDeAgregarAlPedido({ ...base, nota: "sin cebolla" })).toMatchObject({
+      ok: true,
+      valor: { nota: "sin cebolla" },
+    });
+    expect(leerElPedidoDeAgregarAlPedido(base)).toMatchObject({ ok: true });
+    for (const nota of [1, null, {}, ["a"], true]) {
+      expect(leerElPedidoDeAgregarAlPedido({ ...base, nota }).ok).toBe(false);
+    }
   });
 });

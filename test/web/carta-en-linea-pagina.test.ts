@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type * as SucursalElegida from "../../apps/web/servidor/sucursal-elegida";
 import { errorDeCodigo, type Respuesta } from "../../src/capacidades/experiencia/respuesta";
 
 /// <reference path="../../apps/web/ui/css-modules.d.ts" />
@@ -11,6 +12,12 @@ import { errorDeCodigo, type Respuesta } from "../../src/capacidades/experiencia
  * o apagados según el permiso, el contador y los motivos, y los errores. Un solo `h1`.
  */
 vi.mock("server-only", () => ({}));
+// La sucursal de la barra (dueño, 02/12/2026) sale de otra consulta: acá no hay sucursales que mostrar.
+vi.mock("../../apps/web/servidor/sucursal-elegida", async (importOriginal) => ({
+  ...(await importOriginal<typeof SucursalElegida>()),
+  sucursalDelPedido: () =>
+    Promise.resolve({ ok: true, dato: { elegibles: [], elegida: null, efectiva: "" } }),
+}));
 const mundo = vi.hoisted(
   (): {
     permisos: unknown;
@@ -147,7 +154,7 @@ describe("la página «Carta en línea»", () => {
   it("un solo h1, con la sucursal que fija el servidor y el host de la marca; sin sucursal manda a elegirla (nunca «todas»)", async () => {
     const marcado = await html();
     expect(h1(marcado)).toEqual(["Carta en línea"]);
-    expect(mundo.llamadas).toEqual([[{ id: "contexto" }, SUCURSAL, "app.ejemplo.test"]]);
+    expect(mundo.llamadas).toEqual([[{ id: "contexto" }, SUCURSAL]]);
     mundo.sucursal = "";
     mundo.llamadas = [];
     await expect(html()).rejects.toThrow("REDIRECT");

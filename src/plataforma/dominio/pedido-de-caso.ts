@@ -11,26 +11,14 @@ import {
 import { claveDeIdempotenciaValida, uuidDesdeTexto } from "./soporte/consulta";
 
 /**
- * El pedido de un caso de plataforma que llega por la línea de comandos (`scripts/ejecutar-caso-de-plataforma.ts`,
- * web-armazon §6.2): la lista CERRADA de casos que se pueden ejecutar desde un archivo, la forma de la línea de
- * comandos y la forma del JSON de cada caso. Dominio puro: sin archivos, sin reloj, sin azar, sin base de datos.
- *
- * Previene dos fallas: (1) que la puerta de scripts pueda ejecutar un caso que nadie decidió abrir (una lista
- * cerrada, no «cualquier cosa que exporte el módulo»); (2) que un archivo mal escrito (un campo con el nombre
- * cambiado, una fecha sin zona, un número donde va un texto) abra una transacción y llegue a la base: la forma
- * se revisa ANTES, campo por campo, reutilizando las validaciones de forma que los casos ya tienen. La
- * validación del caso, dentro de su transacción, sigue ahí: esto es la primera barrera, no la única.
+ * El pedido de un caso de plataforma que llega por la línea de comandos (`scripts/ejecutar-caso-de-plataforma.ts`): la lista CERRADA de casos que se pueden ejecutar desde un archivo, la forma de la
+ * línea de comandos y la forma del JSON de cada caso. Dominio puro. Previene que la puerta de scripts ejecute un caso que nadie decidió abrir, y que un archivo mal escrito llegue a la base: la forma se
+ * revisa ANTES, campo por campo (primera barrera; la validación del caso, dentro de su transacción, sigue ahí).
  */
 
-// ---------------------------------------------------------------------------------------------
-// La lista cerrada
-// ---------------------------------------------------------------------------------------------
+// ---- La lista cerrada ----
 
-/**
- * Los casos que se pueden ejecutar desde un archivo, y la forma de su entrada. Cada campo dice su tipo (qué
- * valores admite) y si puede faltar. Un campo que no figura acá se rechaza (`NO_SE_ESPERABA`): un error de
- * tipeo en el nombre de un campo opcional no se pierde en silencio.
- */
+/** Los casos que se pueden ejecutar desde un archivo y la forma de su entrada (tipo de cada campo y si puede faltar); un campo que no figura se rechaza (`NO_SE_ESPERABA`). */
 const req = <T extends string>(tipo: T) => ({ tipo, opcional: false }) as const;
 const opc = <T extends string>(tipo: T) => ({ tipo, opcional: true }) as const;
 
@@ -68,8 +56,7 @@ const FORMAS = {
     esCanonico: req("booleano"),
     duenio: req("duenio"),
   },
-  // Verificar y activar un dominio (PENDIENTE_VERIFICACION → VERIFICADO → ACTIVO): sin ellos un host agregado sirve la
-  // página neutra para siempre. Decisión del dueño, 2026-11-05 (mensaje del orquestador). Desactivar y retirar NO están.
+  // Verificar y activar un dominio (sin ellos un host agregado sirve la página neutra para siempre; dueño, 2026-11-05; desactivar y retirar, 2026-11-25).
   verificarDominio: {
     claveDeIdempotencia: req("clave"),
     dominioId: req("id"),
@@ -78,6 +65,15 @@ const FORMAS = {
   activarDominio: {
     claveDeIdempotencia: req("clave"),
     dominioId: req("id"),
+  },
+  desactivarDominio: {
+    claveDeIdempotencia: req("clave"),
+    dominioId: req("id"),
+  },
+  retirarDominio: {
+    claveDeIdempotencia: req("clave"),
+    dominioId: req("id"),
+    motivo: req("motivo"),
   },
   crearPlan: {
     claveDeIdempotencia: req("clave"),
@@ -127,6 +123,22 @@ const FORMAS = {
     empresaId: req("id"),
     modulo: req("texto"),
   },
+  ajustarPerilla: {
+    claveDeIdempotencia: req("clave"),
+    tenantId: req("id"),
+    empresaId: req("idONulo"),
+    perilla: req("texto"),
+    valor: req("valorDePerilla"),
+    vigenteDesde: req("vigencia"),
+    motivo: req("motivo"),
+    numeroEsperado: req("numeroONulo"),
+    reemplazaProgramada: req("booleano"),
+  },
+  reenviarInvitacionDelAlta: {
+    claveDeIdempotencia: req("clave"),
+    empresaId: req("id"),
+    emailNuevo: opc("texto"),
+  },
 } as const;
 
 /** Los casos que se pueden ejecutar desde un archivo (la lista cerrada). */
@@ -139,9 +151,7 @@ export function esCasoDeLaLista(nombre: string): nombre is NombreDeCaso {
   return Object.hasOwn(FORMAS, nombre);
 }
 
-// ---------------------------------------------------------------------------------------------
-// Los tipos de campo
-// ---------------------------------------------------------------------------------------------
+// ---- Los tipos de campo ----
 
 /** Un valor mal formado o mal tipado. `FORMA_INVALIDA` es «no es del tipo»; los demás, el motivo del validador. */
 type MotivoDeValor =
@@ -211,6 +221,8 @@ const TIPOS = {
     esObjeto(valor) && Object.values(valor).every(esTexto)
       ? ok(valor as Readonly<Record<string, string>>)
       : FORMA_INVALIDA,
+  valorDePerilla: (valor: unknown): Leido<"DEL_PLAN" | Objeto> =>
+    valor === "DEL_PLAN" || esObjeto(valor) ? ok(valor) : FORMA_INVALIDA,
   listaDeTextos: lista,
   listaDeTextosONula: (valor: unknown): Leido<readonly string[] | null> =>
     valor === null ? ok(null) : lista(valor),
@@ -253,9 +265,7 @@ type EntradaDeForma<F extends Forma> = {
 /** La entrada del caso, ya con los tipos que él espera: se pasa tal cual al caso de uso. */
 export type EntradaDeCaso<N extends NombreDeCaso> = EntradaDeForma<(typeof FORMAS)[N]>;
 
-// ---------------------------------------------------------------------------------------------
-// El archivo
-// ---------------------------------------------------------------------------------------------
+// ---- El archivo ----
 
 /**
  * Un problema de la forma del archivo. `campo` es el nombre del campo, o `null` si el problema es del
@@ -343,9 +353,7 @@ export function armarEntradaDelCaso<N extends NombreDeCaso>(
   return ok(entrada as EntradaDeCaso<N>);
 }
 
-// ---------------------------------------------------------------------------------------------
-// La línea de comandos
-// ---------------------------------------------------------------------------------------------
+// ---- La línea de comandos ----
 
 export type PedidoDeLinea = Readonly<{ caso: string; archivo: string; emailDelAdmin: string }>;
 

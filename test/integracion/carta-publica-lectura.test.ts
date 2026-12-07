@@ -288,9 +288,21 @@ describe.skipIf(base === null)("lectura pública de la carta (0044) con el rol r
           "mensaje_de_portada",
           "modelo",
           "nombre",
+          "nombre_de_direccion",
+          "portada_cuenta",
+          "portada_extension",
+          "portada_id_publico",
+          "portada_proveedor",
+          "portada_version",
+          "red_facebook",
+          "red_instagram",
+          "red_ubicacion",
+          "red_whatsapp",
           "rubro",
           "sucursal_id",
         ),
+        // Las cuentas de imagen declaradas (0102): qué cuenta, de qué proveedor y si sigue activa; ni quién la declaró, ni la clave, ni el motivo del retiro.
+        cuenta_de_imagen_declarada: ordenadas("cuenta", "empresa_id", "estado", "proveedor"),
         // La identidad de la carta (0077): solo el color y la empresa; ni quién la creó, ni cuándo, ni la versión.
         identidad_de_carta_empresa: ordenadas("color_principal", "empresa_id"),
         disponibilidad_de_producto: ordenadas("empresa_id", "oculto", "producto_id", "sucursal_id"),
@@ -334,6 +346,7 @@ describe.skipIf(base === null)("lectura pública de la carta (0044) con el rol r
         ),
         grupo_de_elecciones: ordenadas(
           "activo",
+          "aparece_en_la_guia", // 0127
           "clase",
           "empresa_id",
           "es_obligatorio",
@@ -343,7 +356,9 @@ describe.skipIf(base === null)("lectura pública de la carta (0044) con el rol r
           "producto_id",
           "se_muestra_en_carta",
         ),
-        opcion: ordenadas("activa", "empresa_id", "grupo_id", "id", "orden"),
+        opcion: ordenadas("activa", "empresa_id", "ficha_id", "grupo_id", "id", "orden"),
+        // La descripción de una opción (0126): solo el texto y si está activa; ni quién la escribió, ni cuándo, ni la versión.
+        ficha_de_opcion: ordenadas("activa", "descripcion", "empresa_id", "id", "nombre"),
         version_de_opcion: ordenadas("empresa_id", "nombre", "numero", "opcion_id", "recargo"),
         // El plan de la empresa de la carta (0050, T6; decisión del dueño del 13/11/2026): módulos, asignaciones, versiones (solo módulos y perillas, sin nombre
         // comercial) y ajustes (sin motivo ni autor). Si esto cambia, que sea a propósito.
@@ -372,6 +387,11 @@ describe.skipIf(base === null)("lectura pública de la carta (0044) con el rol r
           "imagen_proveedor",
           "imagen_version",
           "linea_superior",
+          "logo_cuenta",
+          "logo_extension",
+          "logo_id_publico",
+          "logo_proveedor",
+          "logo_version",
           "logo_visible",
           "titulo",
           "variante",

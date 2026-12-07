@@ -6,6 +6,16 @@ import {
   type TablasDeCarta,
 } from "./esquema-de-carta";
 import {
+  COLUMNAS_DE_CUENTAS_DE_IMAGEN,
+  ERRORES_DE_CUENTAS_DE_IMAGEN_POR_RESTRICCION,
+  type TablasDeCuentasDeImagen,
+} from "./esquema-de-cuentas-de-imagen";
+import {
+  COLUMNAS_DE_FICHAS_DE_OPCION,
+  ERRORES_DE_FICHAS_DE_OPCION_POR_RESTRICCION,
+  type TablasDeFichasDeOpcion,
+} from "./esquema-de-fichas-de-opcion";
+import {
   COLUMNAS_DE_PRESENTACIONES,
   ERRORES_DE_PRESENTACIONES_POR_RESTRICCION,
   type TablasDePresentaciones,
@@ -15,8 +25,10 @@ import {
  * Las tablas del catálogo (0025). Los decimales llegan como TEXTO (`numeric` de Postgres): nunca se pasan por `number` (ADR-006). Un test
  * compara estas columnas con el catálogo de la base (`catalogo-persistencia.test.ts`).
  */
-export type CatalogoDb = TablasDePresentaciones &
+export type CatalogoDb = TablasDeFichasDeOpcion &
+  TablasDePresentaciones &
   TablasDeCarta &
+  TablasDeCuentasDeImagen &
   clasificacion.TablasDeClasificacion & {
     unidad_de_medida: {
       id: string;
@@ -65,6 +77,7 @@ export type CatalogoDb = TablasDePresentaciones &
       es_obligatorio: boolean;
       admite_varias: boolean;
       se_muestra_en_carta: Generated<boolean>;
+      aparece_en_la_guia: Generated<boolean>; // 0127: nace en false; un tamaño nunca lo tiene (CHECK)
       orden: number;
       activo: Generated<boolean>;
       creado_en: Generated<Date>;
@@ -83,6 +96,8 @@ export type CatalogoDb = TablasDePresentaciones &
       creado_en: Generated<Date>;
       actualizado_en: Generated<Date>;
       version: Generated<number>;
+      /** 0126: la ficha de la opción (el texto que el cliente lee), por id; `null` si no tiene. */
+      ficha_id: Generated<string | null>;
     };
     version_de_opcion: {
       /** Lo genera la base (`gen_random_uuid()`): no hay un pedido que repetir. */
@@ -125,8 +140,10 @@ export type CatalogoDb = TablasDePresentaciones &
   };
 
 export const COLUMNAS_DE_CATALOGO = {
+  ...COLUMNAS_DE_FICHAS_DE_OPCION,
   ...COLUMNAS_DE_PRESENTACIONES,
   ...COLUMNAS_DE_CARTA,
+  ...COLUMNAS_DE_CUENTAS_DE_IMAGEN,
   ...clasificacion.COLUMNAS_DE_CLASIFICACION,
   unidad_de_medida: ["id", "dimension", "simbolo", "factor_a_base", "es_base"],
   producto: [
@@ -172,6 +189,7 @@ export const COLUMNAS_DE_CATALOGO = {
     "creado_en",
     "actualizado_en",
     "version",
+    "aparece_en_la_guia", // 0127: la base la agrega al final
   ],
   opcion: [
     "id",
@@ -184,6 +202,8 @@ export const COLUMNAS_DE_CATALOGO = {
     "creado_en",
     "actualizado_en",
     "version",
+    // 0126 la agrega con ALTER TABLE: queda al final.
+    "ficha_id",
   ],
   version_de_opcion: [
     "id",
@@ -238,7 +258,9 @@ export const COLUMNAS_DE_CATALOGO = {
  */
 export const ERRORES_DE_CATALOGO_POR_RESTRICCION: Readonly<Record<string, string>> = {
   ...ERRORES_DE_PRESENTACIONES_POR_RESTRICCION,
+  ...ERRORES_DE_FICHAS_DE_OPCION_POR_RESTRICCION,
   ...ERRORES_DE_CARTA_POR_RESTRICCION,
+  ...ERRORES_DE_CUENTAS_DE_IMAGEN_POR_RESTRICCION,
   ...clasificacion.ERRORES_DE_CLASIFICACION_POR_RESTRICCION,
   // unidad_de_medida (sembrada: nadie la escribe)
   unidad_de_medida_pkey: "NO_TRADUCIDA",
@@ -305,6 +327,7 @@ export const ERRORES_DE_CATALOGO_POR_RESTRICCION: Readonly<Record<string, string
   grupo_de_elecciones_nombre_uk: "GRUPO_DUPLICADO",
   grupo_de_elecciones_variante_uk: "SEGUNDA_VARIANTE",
   grupo_de_elecciones_inmutable: "NO_TRADUCIDA",
+  grupo_de_elecciones_guia_ck: "GRUPO_DE_TAMANO_NO_VA_A_LA_GUIA",
   grupo_de_producto_no_vendible: "PRODUCTO_NO_VENDIBLE",
   // opcion
   opcion_pkey: "ID_REUTILIZADO",

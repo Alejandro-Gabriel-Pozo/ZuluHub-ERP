@@ -5,11 +5,14 @@ import type { Auditoria } from "../../../puertos/auditoria";
 import type { CargaDeAutorizacion } from "../../../puertos/autorizacion";
 import type { Transacciones } from "../../../puertos/transacciones";
 import type { RepositorioDeEmpresas, RepositorioDeSucursales } from "../../empresas/publico";
+import type { TxParaAsegurarCuentaDeImagen } from "../../catalogo/publico";
 import type { RepositorioDePortales } from "../persistencia/repositorio-de-portales";
 
 /** Lo que recibe el trabajo de una transacción del portal (ADR-004): el repositorio, las sucursales, la auditoría y la autorización, leídas dentro de la transacción (sin caché). */
 export type TxDePortal = Readonly<{
   portales: RepositorioDePortales;
+  /** Las cuentas de imagen de la empresa: la imagen de una dirección nueva anota su cuenta sola, en esta misma transacción (`asegurarCuentaDeImagen`). */
+  cuentasDeImagen: TxParaAsegurarCuentaDeImagen["cuentasDeImagen"];
   empresas: Pick<RepositorioDeEmpresas, "obtener">;
   tenants: Readonly<{
     obtener(id: TenantId): Promise<Readonly<{ estado: EstadoDeTenant }> | null>;

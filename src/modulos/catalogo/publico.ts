@@ -6,6 +6,7 @@ export { DECLARACIONES_DE_CONSULTAS as DECLARACIONES_DE_CONSULTAS_DE_CATALOGO } 
 export { crearCasosDeUsoDeCatalogo, type CasosDeUsoDeCatalogo } from "./casos-de-uso/casos-de-uso";
 export { crearConsultasDeCatalogo, type ConsultasDeCatalogo } from "./consultas/consultas";
 export type { GrupoDeVistaPrevia } from "./consultas/consultas-de-copia-de-opciones";
+export type { PresentacionesDelProducto } from "./consultas/consultas-de-presentaciones";
 export type {
   EstadoDeProducto,
   FichaDeProducto,
@@ -17,6 +18,7 @@ export type {
   PrecioDeLista,
   ProductoDeLista,
 } from "./consultas/consultas";
+export { comoPrefijo } from "./persistencia/como-prefijo";
 export {
   cotizarParaVender,
   tienePrecioParaLaCartaEnSucursal,
@@ -74,6 +76,30 @@ export type {
   SalidaDeEditarFamilia,
 } from "./casos-de-uso/familias";
 export type {
+  EntradaDeCrearFichaDeOpcion,
+  EntradaDeEditarFichaDeOpcion,
+  EntradaDeVincularFichaDeOpcion,
+  SalidaDeCrearFichaDeOpcion,
+  SalidaDeEditarFichaDeOpcion,
+  SalidaDeVincularFichaDeOpcion,
+} from "./casos-de-uso/fichas-de-opcion";
+export type {
+  EntradaDeMarcarGrupoEnLaGuia,
+  SalidaDeMarcarGrupoEnLaGuia,
+} from "./casos-de-uso/grupo-en-la-guia";
+export type {
+  EntradaDeGuardarGrupoDeOpciones,
+  ErrorDeGuardarGrupoDeOpciones,
+  OpcionAGuardar,
+  SalidaDeGuardarGrupoDeOpciones,
+} from "./casos-de-uso/guardar-grupo-de-opciones-contrato";
+export type {
+  FichaParaEditar,
+  GrupoParaEditar,
+  OpcionParaEditar,
+  OpcionesParaLaPantalla,
+} from "./consultas/opciones-para-la-pantalla-contrato";
+export type {
   EntradaDeCrearSeccion,
   EntradaDeEditarSeccion,
   SalidaDeCrearSeccion,
@@ -94,6 +120,7 @@ export {
   esClaseDeUso,
   seConsumeLaClase,
   seControlaStockLaClase,
+  seProduceLaClase,
   vendeLaClase,
 } from "./dominio/clases";
 export type { AlcanceDePrecio, ErrorDeAlcanceDePrecio } from "./dominio/alcance-de-precio";
@@ -131,7 +158,12 @@ export {
 } from "./persistencia/repositorio-de-precios";
 
 // La carta pública y el botón «Ocultar» (carta real §3.2 y §3.2b): el dato es del catálogo; los casos de uso (T2) y el adaptador de lectura (T3) los leen por estos tipos.
-export type { CartaPublica, Disponibilidad, EstadoDeCarta } from "./dominio/carta-publica";
+export type {
+  CartaPublica,
+  Disponibilidad,
+  EstadoDeCarta,
+  RedesDeCarta,
+} from "./dominio/carta-publica";
 export { ocultoPor } from "./dominio/carta-publica";
 export type { CartaPublicaId } from "./dominio/identificadores";
 export {
@@ -140,6 +172,17 @@ export {
   type CambiosDeCartaPublica,
   type RepositorioDeCartas,
 } from "./persistencia/repositorio-de-cartas";
+export {
+  asegurarCuentaDeImagen,
+  type ErrorDeAsegurarCuentaDeImagen,
+  type TxParaAsegurarCuentaDeImagen,
+} from "./casos-de-uso/asegurar-cuenta-de-imagen";
+export { ERRORES_DE_CUENTAS_DE_IMAGEN_POR_RESTRICCION } from "./persistencia/esquema-de-cuentas-de-imagen";
+export {
+  crearRepositorioDeCuentasDeImagen,
+  type AltaDeCuentaDeImagen,
+  type RepositorioDeCuentasDeImagen,
+} from "./persistencia/repositorio-de-cuentas-de-imagen";
 export type {
   CartaLeida,
   GrupoLeido,
@@ -160,6 +203,13 @@ export {
   type MiembroDeFamilia,
   type RepositorioDeFamilias,
 } from "./persistencia/repositorio-de-familias";
+export {
+  crearRepositorioDeFichasDeOpcion,
+  type FichaConUso,
+  type FichaDeOpcion,
+  type RepositorioDeFichasDeOpcion,
+  type VinculoDeOpcion,
+} from "./persistencia/repositorio-de-fichas-de-opcion";
 export {
   crearRepositorioDeSecciones,
   type RepositorioDeSecciones,
@@ -187,6 +237,15 @@ export type {
   SalidaDeGuardarCartaPublica,
 } from "./casos-de-uso/guardar-carta-publica";
 export type {
+  EntradaDeDeclararCuentaDeImagen,
+  SalidaDeDeclararCuentaDeImagen,
+} from "./casos-de-uso/declarar-cuenta-de-imagen";
+export type {
+  EntradaDeRetirarCuentaDeImagen,
+  SalidaDeRetirarCuentaDeImagen,
+} from "./casos-de-uso/retirar-cuenta-de-imagen";
+export type { CuentaDeImagenDeclarada } from "./dominio/cuenta-de-imagen";
+export type {
   AlcanceDeOcultamiento,
   EntradaDeOcultarProducto,
   SalidaDeOcultarProducto,
@@ -204,6 +263,7 @@ export type {
   PrecioParaVender,
   ProductoParaVender,
 } from "./casos-de-uso/productos-para-vender";
+export type { CuentaDeImagenParaAdministrar } from "./consultas/consultas-de-cuentas-de-imagen";
 export type {
   CartaParaAdministrar,
   ProductoOcultoParaAdministrar,
@@ -215,7 +275,13 @@ export {
   crearRepositoriosDeCatalogo,
   type RepositoriosDeCatalogo,
 } from "./persistencia/repositorios-de-catalogo";
-export type { ConsumoDeVersion, ProductoParaStock, ProductosParaStock } from "./lector-para-stock";
+export type {
+  ConsumoDeVersion,
+  PrecioDeVentaParaStock,
+  ProductoParaStock,
+  ProductosParaStock,
+} from "./lector-para-stock";
+export { ivaEnPuntosDelProducto } from "./dominio/iva-del-producto";
 
 // Presentaciones de compra de un producto (E9 §3.2, X5): el dato es del catálogo; compras lo lee por estos tipos y por el repositorio de la `Tx`.
 export { CLASES_COMPRABLES, esClaseComprable } from "./dominio/clase-comprable";

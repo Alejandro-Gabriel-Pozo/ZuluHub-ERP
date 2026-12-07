@@ -1,3 +1,4 @@
+import type { ControlDeStockParaComprar } from "../casos-de-uso/control-de-stock-para-comprar";
 import type { ErrorDeCompras } from "../casos-de-uso/errores";
 import {
   cotizarCompraDentro,
@@ -25,7 +26,10 @@ export type {
   ProductoParaComprar,
 };
 
-export function armarConsultasParaComprar(leer: Lector) {
+export function armarConsultasParaComprar(
+  leer: Lector,
+  controlDeStock?: ControlDeStockParaComprar,
+) {
   return {
     /**
      * Los productos que se pueden comprar (materia prima, insumo y reventa activos) con su unidad base y sus presentaciones activas, por nombre, hasta un tope fijo. Acción
@@ -48,7 +52,7 @@ export function armarConsultasParaComprar(leer: Lector) {
       entrada: Readonly<{ renglones: unknown }>,
     ): Promise<Resultado<CompraCotizada, ErrorDeCompras | RError>> {
       const r = await leer(contexto, ["recepciones.registrar"], (tx) =>
-        cotizarCompraDentro(tx, contexto, entrada),
+        cotizarCompraDentro(tx, contexto, entrada, controlDeStock),
       );
       return r.ok ? r.valor : r;
     },

@@ -1,0 +1,138 @@
+import { describe, expect, it } from "vitest";
+import {
+  PORCENTAJE_MINIMO_DEL_PULGAR,
+  PX_DE_TOLERANCIA_DEL_INDICADOR,
+  indicadorDeHoja,
+  PAGINA_INDICE,
+  PAGINA_PORTADA,
+  numeroDeSeccion,
+  paginaDeLaSeccion,
+  paginaDelAncla,
+  paginaVecina,
+  paginaVisible,
+} from "./capa-de-libro";
+
+describe("paginas", () => {
+  it("la portada es la 0, el índice la 1 y las secciones siguen", () => {
+    expect(PAGINA_PORTADA).toBe(0);
+    expect(PAGINA_INDICE).toBe(1);
+    expect(paginaDeLaSeccion(0)).toBe(2);
+    expect(paginaDeLaSeccion(3)).toBe(5);
+  });
+  it("el contador no aparece en la portada ni en el índice y cuenta desde 1", () => {
+    expect(numeroDeSeccion(0)).toBeNull();
+    expect(numeroDeSeccion(1)).toBeNull();
+    expect(numeroDeSeccion(2)).toBe(1);
+    expect(numeroDeSeccion(5)).toBe(4);
+  });
+  it("paginaVisible redondea a la página más cercana y se acota", () => {
+    expect(paginaVisible(0, 400, 5)).toBe(0);
+    expect(paginaVisible(199, 400, 5)).toBe(0);
+    expect(paginaVisible(200, 400, 5)).toBe(1);
+    expect(paginaVisible(1600, 400, 5)).toBe(4);
+    expect(paginaVisible(99999, 400, 5)).toBe(4);
+    expect(paginaVisible(-50, 400, 5)).toBe(0);
+  });
+  it("paginaVisible con medidas inservibles vuelve a la portada", () => {
+    expect(paginaVisible(400, 0, 5)).toBe(0);
+    expect(paginaVisible(400, Number.NaN, 5)).toBe(0);
+    expect(paginaVisible(Number.NaN, 400, 5)).toBe(0);
+    expect(paginaVisible(400, 400, 0)).toBe(0);
+  });
+  it("paginaDelAncla lleva a la sección con ese slug, con o sin «#»", () => {
+    const ids = ["entradas", "pastas", "postres"];
+    expect(paginaDelAncla("#pastas", ids)).toBe(3);
+    expect(paginaDelAncla("postres", ids)).toBe(4);
+    expect(paginaDelAncla("#no-existe", ids)).toBeNull();
+    expect(paginaDelAncla("", ids)).toBeNull();
+    expect(paginaDelAncla("#%E0%A4%A", ids)).toBeNull();
+    expect(paginaDelAncla("#caf%C3%A9", ["café"])).toBe(2);
+  });
+  it("paginaVecina no se sale de los extremos", () => {
+    expect(paginaVecina(0, -1, 4)).toBe(0);
+    expect(paginaVecina(0, 1, 4)).toBe(1);
+    expect(paginaVecina(3, 1, 4)).toBe(3);
+    expect(paginaVecina(3, -1, 4)).toBe(2);
+  });
+});
+
+describe("indicadorDeHoja (riel y degradé de «hay más»)", () => {
+  const medir = (alturaTotal: number, alturaVisible: number, desplazamiento: number) =>
+    indicadorDeHoja({ alturaTotal, alturaVisible, desplazamiento });
+
+  it("una hoja que entra entera en pantalla no tiene riel ni degradé", () => {
+    expect(medir(500, 500, 0)).toMatchObject({ hayRiel: false, hayMasAbajo: false });
+    expect(medir(400, 500, 0)).toMatchObject({ hayRiel: false, hayMasAbajo: false });
+  });
+
+  it("hasta 8 px de sobra cuenta como redondeo del navegador: sin indicador; con 9 px, sí", () => {
+    expect(PX_DE_TOLERANCIA_DEL_INDICADOR).toBe(8);
+    expect(medir(508, 500, 0).hayRiel).toBe(false);
+    expect(medir(509, 500, 0).hayRiel).toBe(true);
+  });
+
+  it("arriba de todo: riel con el pulgar al inicio y degradé; el pulgar es proporcional a lo que se ve", () => {
+    const i = medir(1000, 500, 0);
+    expect(i).toEqual({ hayRiel: true, hayMasAbajo: true, pulgarInicio: 0, pulgarAlto: 50 });
+  });
+
+  it("a mitad de camino el pulgar está a mitad de su recorrido y sigue habiendo más abajo", () => {
+    const i = medir(1000, 500, 250);
+    expect(i.hayMasAbajo).toBe(true);
+    expect(i.pulgarInicio).toBe(25);
+    expect(i.pulgarAlto).toBe(50);
+  });
+
+  it("al llegar al final el degradé se va, el riel queda y el pulgar toca el fondo", () => {
+    const i = medir(1000, 500, 500);
+    expect(i).toEqual({ hayRiel: true, hayMasAbajo: false, pulgarInicio: 50, pulgarAlto: 50 });
+  });
+
+  it("a 8 px o menos del final ya no hay más por recorrer; a 9 px, sí", () => {
+    expect(medir(1000, 500, 492).hayMasAbajo).toBe(false);
+    expect(medir(1000, 500, 491).hayMasAbajo).toBe(true);
+  });
+
+  it("una hoja larguísima no deja el pulgar más chico que el mínimo", () => {
+    const i = medir(100_000, 500, 0);
+    expect(i.pulgarAlto).toBe(PORCENTAJE_MINIMO_DEL_PULGAR);
+    expect(medir(100_000, 500, 99_500).pulgarInicio).toBeCloseTo(
+      100 - PORCENTAJE_MINIMO_DEL_PULGAR,
+      9,
+    );
+  });
+
+  it("un desplazamiento mayor que el recorrido (rebote del navegador) no saca el pulgar del riel", () => {
+    const i = medir(1000, 500, 900);
+    expect(i.pulgarInicio + i.pulgarAlto).toBeLessThanOrEqual(100);
+  });
+
+  it.each([
+    [Number.NaN, 500, 0],
+    [1000, Number.NaN, 0],
+    [1000, 500, Number.NaN],
+    [Number.POSITIVE_INFINITY, 500, 0],
+    [-1, 500, 0],
+    [1000, -5, 0],
+    [1000, 500, -3],
+    [1000, 0, 0],
+  ])("una medida que no se pudo leer (%s, %s, %s) deja todo sin indicador", (a, b, c) => {
+    expect(medir(a, b, c)).toEqual({
+      hayRiel: false,
+      hayMasAbajo: false,
+      pulgarInicio: 0,
+      pulgarAlto: 100,
+    });
+  });
+
+  it("para cualquier hoja el pulgar queda dentro del riel y mide lo que corresponde o el mínimo", () => {
+    for (let total = 520; total <= 6000; total += 137) {
+      for (let desp = 0; desp <= total - 500; desp += 91) {
+        const i = medir(total, 500, desp);
+        expect(i.pulgarInicio).toBeGreaterThanOrEqual(0);
+        expect(i.pulgarInicio + i.pulgarAlto).toBeLessThanOrEqual(100 + 1e-9);
+        expect(i.pulgarAlto).toBeGreaterThanOrEqual(PORCENTAJE_MINIMO_DEL_PULGAR);
+      }
+    }
+  });
+});

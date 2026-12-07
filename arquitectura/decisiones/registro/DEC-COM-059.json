@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-059",
+  "fecha": "2026-12-06",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "Fijar las tolerancias de las diferencias de compra es de gerente y administrador, con un permiso propio (compras.configurar_tolerancias); compras.configurar sigue siendo solo del gerente.",
+  "que_cambia": "El administrador puede cambiar las tolerancias, y no puede cambiar el nivel de compras. Revertir: volver la acción de configurarTolerancias a compras.configurar y sacar el permiso nuevo.",
+  "donde": "Respuesta del dueño del 06/12/2026 (PR-COM-DIF §0.4); src/capacidades/permisos/permisos-de-compras.ts"
+}

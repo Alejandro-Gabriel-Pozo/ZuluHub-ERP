@@ -1,13 +1,16 @@
 import { armarAbrirCuenta } from "./abrir-cuenta";
+import { armarAbrirServicio } from "./abrir-servicio";
 import { armarAgregarLinea } from "./agregar-linea";
 import { armarAnularCuenta } from "./anular-cuenta";
 import { armarAnularLinea } from "./anular-linea";
 import { armarAnularTicket } from "./anular-ticket";
 import { armarCerrarCuenta } from "./cerrar-cuenta";
+import { armarCerrarServicio } from "./cerrar-servicio";
 import { armarCobrar } from "./cobrar";
 import { armarEmitirComprobanteDeTicket } from "./emitir-comprobante-de-ticket";
 import type { DependenciasDeVentas } from "./contrato";
 import type { DECLARACIONES } from "./declaraciones";
+import { armarVenderACuenta } from "./vender-a-cuenta";
 import { armarVenderYCobrar } from "./vender-y-cobrar";
 
 /**
@@ -25,6 +28,9 @@ export function crearCasosDeUsoDeVentas(dependencias: DependenciasDeVentas) {
     cobrar: armarCobrar(dependencias),
     emitirComprobanteDeTicket: armarEmitirComprobanteDeTicket(dependencias),
     venderYCobrar: armarVenderYCobrar(dependencias),
+    venderACuenta: armarVenderACuenta(dependencias),
+    abrirServicio: armarAbrirServicio(dependencias),
+    cerrarServicio: armarCerrarServicio(dependencias),
   } satisfies Record<keyof typeof DECLARACIONES, unknown>;
 }
 

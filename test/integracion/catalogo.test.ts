@@ -85,10 +85,29 @@ const TABLAS_DE_NEGOCIO = [
   "seccion_de_carta",
   "nodo_de_clasificacion", // 0045
   "clasificacion_de_producto", // 0046
+  // Permisos configurables (0094, T1 de H4b)
+  "plantilla_de_rol",
+  "version_de_plantilla",
+  "piso_de_plataforma",
+  "accion_introducida",
+  "rol_de_empresa",
+  "version_de_rol",
+  "rubro_de_gasto", // 0129
+  "imputacion_de_comprobante", // 0129
+  "ajuste_de_imputacion", // 0132
+  "imputacion_de_ajuste", // 0132
+  "pago_a_proveedor", // 0133
+  "medio_de_pago_a_proveedor", // 0133
+  "huella_de_email_de_admin", // 0138
+  "retencion_de_pago", // 0133
+  "dato_de_retencion", // 0133
+  "reintegro_de_proveedor", // 0136
+  "medio_de_reintegro", // 0136
   "producto",
   "grupo_de_elecciones",
   "opcion",
   "version_de_opcion",
+  "ficha_de_opcion", // 0126
   "consumo_de_opcion",
   "precio_de_venta",
   "copia_de_opciones",
@@ -97,6 +116,8 @@ const TABLAS_DE_NEGOCIO = [
   "disponibilidad_de_producto",
   // La identidad de la carta: el color de la empresa para sus cartas (0077_identidad_de_la_carta)
   "identidad_de_carta_empresa",
+  // Las cuentas del proveedor de imágenes que cada empresa declara (0102_cuentas_de_imagen_declaradas)
+  "cuenta_de_imagen_declarada",
   // El portal de la vidriera (0078_portal_de_la_empresa)
   "portal_de_empresa",
   "portal_tarjeta",
@@ -109,6 +130,8 @@ const TABLAS_DE_NEGOCIO = [
   // Cierre del día (0026_cierre)
   "jornada_de_sucursal",
   "control_de_jornada_cerrada",
+  // El servicio de la sucursal (0119, SAL-SRV)
+  "servicio_de_sucursal",
   // Caja y cobros (0027_caja): `valor_de_lista` es la única tabla GLOBAL de negocio con escritura de la plataforma (sin `empresa_id`)
   "caja",
   "medio_de_pago",
@@ -125,6 +148,9 @@ const TABLAS_DE_NEGOCIO = [
   "saldo_de_imputacion",
   "saldo_de_parte",
   "saldo_de_parte_por_centro_de_costo",
+  "salida_de_dinero_con_gasto", // 0135
+  "salida_marcada", // 0135
+  "cuenta_del_cliente", // 0106
   "cobro",
   "arqueo_caja",
   "arqueo_billete",
@@ -151,6 +177,7 @@ const TABLAS_DE_NEGOCIO = [
   "mesa",
   "mesa_celda",
   "union_de_mesas",
+  "ocupacion_de_mesa", // 0128
   "linea_unida",
   "division_de_cuenta",
   "parte_de_division",
@@ -191,6 +218,8 @@ const TABLAS_DE_NEGOCIO = [
   "renglon_de_lote",
   "renglon_de_orden",
   "saldo_de_lote",
+  // PRO-1 (0145): la conciliación de una tanda al reponer
+  "conciliacion_de_tanda",
   // Facturación de tickets (0029_facturacion)
   "documento_de_ticket",
   // Clientes y proveedores (0034_clientes) y compras (0037_compras); `presentacion_de_producto` es del catálogo y vive en 0037
@@ -200,6 +229,8 @@ const TABLAS_DE_NEGOCIO = [
   "conciliacion",
   "configuracion_de_compras",
   "correccion_de_compra",
+  "correccion_de_lo_recibido",
+  "medio_de_un_pago",
   "ficha_de_compra_del_proveedor",
   "importe_por_alicuota",
   "linea_de_comprobante",
@@ -220,6 +251,8 @@ const TABLAS_DE_NEGOCIO = [
   "orden_de_compra",
   "saldo_de_linea_de_orden",
   "diferencia_de_compra",
+  "vinculo_de_diferencia",
+  "cobertura_de_documento",
   "devolucion_a_proveedor",
   "linea_de_devolucion",
   "tolerancia_aplicada_de_conciliacion",
@@ -433,6 +466,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "domicilio:SELECT", // 0006
           "emisor:SELECT", // 0006
           "empresa:SELECT",
+          "huella_de_email_de_admin:SELECT", // 0138
           "intento_arca:SELECT", // 0009
           "invitacion:SELECT",
           "invitacion_empresa:SELECT",
@@ -449,6 +483,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "serie_comprobante:SELECT", // 0006
           "jornada_de_sucursal:SELECT", // 0026
           "control_de_jornada_cerrada:SELECT", // 0026
+          "servicio_de_sucursal:SELECT", // 0119
           // 0027: caja y cobros y la contribución de caja al cierre del día (solo lectura de tabla; escritura por columna, abajo)
           ...[
             "caja",
@@ -478,6 +513,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "saldo_de_parte",
             "saldo_de_parte_por_centro_de_costo",
           ].map((t) => `${t}:SELECT`), // 0092
+          ...["salida_de_dinero_con_gasto", "salida_marcada"].map((t) => `${t}:SELECT`), // 0135
+          "cuenta_del_cliente:SELECT", // 0106
           "cuenta_consumo:SELECT", // 0028
           "linea_cuenta:SELECT", // 0028
           "linea_cuenta_opcion:SELECT", // 0028
@@ -493,6 +530,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "mesa:SELECT", // 0038
           "mesa_celda:SELECT", // 0038
           "union_de_mesas:SELECT", // 0038
+          "ocupacion_de_mesa:SELECT", // 0128
           "linea_unida:SELECT", // 0038
           "division_de_cuenta:SELECT", // 0038
           "parte_de_division:SELECT", // 0038
@@ -530,6 +568,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "renglon_de_lote:SELECT",
           "renglon_de_orden:SELECT",
           "saldo_de_lote:SELECT",
+          "conciliacion_de_tanda:SELECT", // 0145
           // 0034 y 0037
           "asignacion_de_conciliacion:SELECT",
           "comprobante_de_la_ficha:SELECT",
@@ -537,6 +576,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "conciliacion:SELECT",
           "configuracion_de_compras:SELECT",
           "correccion_de_compra:SELECT",
+          "correccion_de_lo_recibido:SELECT",
+          "medio_de_un_pago:SELECT",
           "ficha_de_compra_del_proveedor:SELECT",
           "importe_por_alicuota:SELECT",
           "linea_de_comprobante:SELECT",
@@ -557,6 +598,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "orden_de_compra:SELECT",
           "saldo_de_linea_de_orden:SELECT",
           "diferencia_de_compra:SELECT",
+          "vinculo_de_diferencia:SELECT",
+          "cobertura_de_documento:SELECT",
           "devolucion_a_proveedor:SELECT",
           "linea_de_devolucion:SELECT",
           "tolerancia_aplicada_de_conciliacion:SELECT",
@@ -573,6 +616,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...[
             "consumo_de_opcion",
             "copia_de_opciones",
+            "ficha_de_opcion", // 0126
             "grupo_de_elecciones",
             "opcion",
             "precio_de_venta",
@@ -583,9 +627,27 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ].map((t) => `${t}:SELECT`), // 0025
           "nodo_de_clasificacion:SELECT", // 0045
           "clasificacion_de_producto:SELECT", // 0046
+          ...[
+            "plantilla_de_rol",
+            "version_de_plantilla",
+            "piso_de_plataforma",
+            "rol_de_empresa",
+            "version_de_rol",
+          ].map((t) => `${t}:SELECT`), // 0094
+          "rubro_de_gasto:SELECT", // 0129
+          "imputacion_de_comprobante:SELECT", // 0129 (la accion_introducida no la lee la aplicación)
+          "ajuste_de_imputacion:SELECT", // 0132
+          "imputacion_de_ajuste:SELECT", // 0132
+          "pago_a_proveedor:SELECT", // 0133
+          "medio_de_pago_a_proveedor:SELECT", // 0133
+          "retencion_de_pago:SELECT", // 0133
+          "dato_de_retencion:SELECT", // 0133
+          "reintegro_de_proveedor:SELECT", // 0136
+          "medio_de_reintegro:SELECT", // 0136
           "carta_publica:SELECT", // 0043
           "disponibilidad_de_producto:SELECT", // 0043
           "identidad_de_carta_empresa:SELECT", // 0077
+          "cuenta_de_imagen_declarada:SELECT", // 0102
           ...["portal_de_empresa", "portal_tarjeta", "portal_zona"].map(
             (tabla) => `${tabla}:SELECT`,
           ), // 0078
@@ -613,6 +675,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "dominio:SELECT", // 0007
           "emisor:SELECT", // 0006
           "empresa:SELECT",
+          "huella_de_email_de_admin:SELECT", // 0138
           "idempotencia_plataforma:SELECT",
           "instalacion:SELECT",
           "invitacion:SELECT",
@@ -629,6 +692,12 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "referencia_de_error:SELECT",
           "serie_comprobante:SELECT", // 0006
           "solicitud_de_alta:SELECT", // captación
+          ...[
+            "plantilla_de_rol",
+            "version_de_plantilla",
+            "piso_de_plataforma",
+            "accion_introducida",
+          ].map((t) => `${t}:SELECT`), // 0094
           "tenant:SELECT",
           "trabajo:SELECT",
           "traspaso_gerencia:SELECT",
@@ -707,6 +776,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "pedernal_app:membresia.activo",
           // `rol` desde 0005: solo cambia al aceptar un traspaso (política + disparador `membresia_cambio`)
           "pedernal_app:membresia.rol",
+          "pedernal_app:membresia.rol_propio_id",
           ...["numero", "sucursal_id", "domicilio_id", "estado"].map(
             (c) => `pedernal_app:punto_de_venta.${c}`,
           ),
@@ -748,6 +818,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...[
             "activo",
             "admite_varias",
+            "aparece_en_la_guia", // 0127
             "es_obligatorio",
             "es_tamano",
             "nombre",
@@ -755,7 +826,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "orden",
             "se_muestra_en_carta",
           ].map((c) => `pedernal_app:grupo_de_elecciones.${c}`),
-          ...["activa", "orden"].map((c) => `pedernal_app:opcion.${c}`),
+          ...["activa", "ficha_id", "orden"].map((c) => `pedernal_app:opcion.${c}`), // 0126: ficha_id
+          ...["activa", "descripcion"].map((c) => `pedernal_app:ficha_de_opcion.${c}`), // 0126
           ...["activa", "nombre", "nombre_clave", "orden"].map(
             (c) => `pedernal_app:seccion_de_carta.${c}`,
           ),
@@ -763,6 +835,10 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["activo", "nombre", "nombre_clave", "padre_id"].map(
             (c) => `pedernal_app:nodo_de_clasificacion.${c}`,
           ),
+          // 0094: el rol propio cambia de nombre y se archiva; la plataforma cambia el tipo de un piso (y quién lo fijó)
+          ...["activo", "nombre", "nombre_clave"].map((c) => `pedernal_app:rol_de_empresa.${c}`),
+          "pedernal_app:rubro_de_gasto.activo", // 0129: un rubro se desactiva, no se borra
+          ...["autor", "tipo"].map((c) => `pedernal_plataforma:piso_de_plataforma.${c}`),
           "pedernal_app:persona.usuario_auth_id", // 0010: solo el vínculo con el usuario, y solo en INVITACION
           // 0026: la jornada del cierre del día cambia de estado y de marcas (la máquina de estados la impone el disparador)
           ...[
@@ -774,6 +850,10 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "huella_de_cierre",
             "observacion",
           ].map((c) => `pedernal_app:jornada_de_sucursal.${c}`),
+          // 0119: el servicio de la sucursal solo se cierra (ABIERTO → CERRADO); la identidad y quién lo abrió no cambian
+          ...["estado", "cerrado_en", "cerrado_por"].map(
+            (c) => `pedernal_app:servicio_de_sucursal.${c}`,
+          ),
           // 0027: configuración de caja (el tipo, la empresa y el sello no se cambian) y la máquina de estados de la sesión
           ...["nombre", "activa"].map((c) => `pedernal_app:caja.${c}`),
           ...[
@@ -818,9 +898,13 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           // 0038: salón y comandas cambian solo lo que sus disparadores permiten (la mesa se edita y se desactiva; la línea de comanda pasa a enviada; el trabajo de impresión mueve su estado)
           ...["ultimo"].map((c) => `pedernal_app:contador_de_envios.${c}`),
           ...["activa", "nombre", "papel_mm", "uso"].map((c) => `pedernal_app:impresora.${c}`),
-          ...["envio_id", "salida"].map((c) => `pedernal_app:linea_de_comanda.${c}`),
-          ...["activa", "columna", "fila", "forma", "numero", "tamano"].map(
+          ...["envio_id", "nota", "salida"].map((c) => `pedernal_app:linea_de_comanda.${c}`), // 0104: la nota se cambia mientras no se envió
+          ...["activa", "columna", "fila", "forma", "numero", "sillas", "tamano"].map(
             (c) => `pedernal_app:mesa.${c}`,
+          ),
+          // 0128: la ocupación de la cuenta de una mesa se corrige (comensales y sillas) y se mueve de mesa
+          ...["actualizada_en", "actualizada_por", "comensales", "mesa_id", "sillas"].map(
+            (c) => `pedernal_app:ocupacion_de_mesa.${c}`,
           ),
           ...["activa"].map((c) => `pedernal_app:mesa_celda.${c}`),
           ...["estado", "intentos"].map((c) => `pedernal_app:trabajo_de_impresion.${c}`),
@@ -840,6 +924,13 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "pedernal_app:saldo_de_imputacion.importe",
           "pedernal_app:saldo_de_parte.saldo",
           "pedernal_app:saldo_de_parte_por_centro_de_costo.saldo",
+          // 0135: la marca de la salida la escribe solo un disparador (guardia de profundidad); la marca no se actualiza
+          "pedernal_app:salida_marcada.marca_id",
+          "pedernal_app:salida_marcada.vigente",
+          // 0106: la ficha de cuenta corriente cambia plazo, límite, estado y motivo (nada de lo que la identifica)
+          ...["plazo_dias", "limite", "estado", "motivo_de_suspension"].map(
+            (c) => `pedernal_app:cuenta_del_cliente.${c}`,
+          ),
           // 0031: el promedio de costo cambia (el costo congelado de cada renglón no se modifica)
           "pedernal_app:costo_de_articulo.costo_unitario",
           "pedernal_app:costo_de_articulo.cantidad_valorizada",
@@ -929,9 +1020,22 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "mensaje_de_portada",
             "modelo",
             "nombre",
+            "nombre_de_direccion",
+            "portada_cuenta",
+            "portada_extension",
+            "portada_id_publico",
+            "portada_proveedor",
+            "portada_version",
+            "red_facebook",
+            "red_instagram",
+            "red_ubicacion",
+            "red_whatsapp",
             "rubro",
-          ].map((c) => `pedernal_app:carta_publica.${c}`), // 0043 y 0077
+          ].map((c) => `pedernal_app:carta_publica.${c}`), // 0043, 0077 y 0123 a 0125
           "pedernal_app:identidad_de_carta_empresa.color_principal", // 0077
+          ...["estado", "motivo_de_retiro", "retirada_por"].map(
+            (c) => `pedernal_app:cuenta_de_imagen_declarada.${c}`,
+          ), // 0102
           ...[
             "portal_de_empresa.color_detras",
             "portal_de_empresa.color_encabezado",
@@ -942,6 +1046,11 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "portal_de_empresa.imagen_proveedor",
             "portal_de_empresa.imagen_version",
             "portal_de_empresa.linea_superior",
+            "portal_de_empresa.logo_cuenta",
+            "portal_de_empresa.logo_extension",
+            "portal_de_empresa.logo_id_publico",
+            "portal_de_empresa.logo_proveedor",
+            "portal_de_empresa.logo_version",
             "portal_de_empresa.logo_visible",
             "portal_de_empresa.titulo",
             "portal_de_empresa.variante",
@@ -1004,6 +1113,12 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "pedernal_app:diferencia_de_compra.resolucion",
           "pedernal_app:diferencia_de_compra.motivo",
           "pedernal_app:diferencia_de_compra.resuelta_por",
+          "pedernal_app:diferencia_de_compra.pedida_por",
+          "pedernal_app:vinculo_de_diferencia.deshecho_en",
+          "pedernal_app:vinculo_de_diferencia.deshecho_por",
+          "pedernal_app:vinculo_de_diferencia.motivo_de_deshecho",
+          "pedernal_app:cobertura_de_documento.cubierto_en_centavos",
+          "pedernal_app:cobertura_de_documento.cubierta_de_cantidad",
           "pedernal_app:devolucion_a_proveedor.estado",
           "pedernal_app:devolucion_a_proveedor.anulada_por",
           "pedernal_app:devolucion_a_proveedor.motivo_de_anulacion",
@@ -1016,6 +1131,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "pedernal_app:recepcion.motivo_de_anulacion",
           "pedernal_app:saldo_de_linea_de_comprobante.cantidad_asignada",
           "pedernal_app:saldo_de_linea_de_recepcion.cantidad_asignada",
+          "pedernal_app:saldo_de_linea_de_recepcion.cantidad_recibida",
           ...["estado", "resuelto_por", "resuelto_en", "motivo"].map(
             (c) => `pedernal_app:conteo_fisico.${c}`,
           ),
@@ -1314,6 +1430,9 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "es_canonico",
           "registrado_por",
         ].map((c) => `dominio.${c}`),
+        // 0094: la plataforma publica versiones de plantilla y fija pisos
+        ...["clave", "numero", "acciones", "autor"].map((c) => `version_de_plantilla.${c}`),
+        ...["accion", "tipo", "autor"].map((c) => `piso_de_plataforma.${c}`),
         "plan.codigo",
         ...["plan_id", "nombre_comercial", "modulos", "perillas"].map(
           (c) => `version_de_plan.${c}`,
@@ -1398,9 +1517,29 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "mensaje_de_portada",
           "modelo",
           "nombre",
+          "nombre_de_direccion",
+          "portada_cuenta",
+          "portada_extension",
+          "portada_id_publico",
+          "portada_proveedor",
+          "portada_version",
+          "red_facebook",
+          "red_instagram",
+          "red_ubicacion",
+          "red_whatsapp",
           "rubro",
           "sucursal_id",
-        ].map((c) => `carta_publica.${c}`), // 0043 y 0077
+        ].map((c) => `carta_publica.${c}`), // 0043, 0077 y 0123 a 0125
+        // 0102: las cuentas de imagen declaradas (lo que escribe la aplicación al declarar; el retiro va por UPDATE)
+        ...[
+          "id",
+          "empresa_id",
+          "proveedor",
+          "cuenta",
+          "clave_idempotencia",
+          "huella",
+          "declarada_por",
+        ].map((c) => `cuenta_de_imagen_declarada.${c}`),
         // 0077: el color de la empresa para sus cartas (una fila por empresa)
         ...["color_principal", "creado_por", "empresa_id"].map(
           (c) => `identidad_de_carta_empresa.${c}`,
@@ -1420,6 +1559,11 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "portal_de_empresa.imagen_proveedor",
           "portal_de_empresa.imagen_version",
           "portal_de_empresa.linea_superior",
+          "portal_de_empresa.logo_cuenta",
+          "portal_de_empresa.logo_extension",
+          "portal_de_empresa.logo_id_publico",
+          "portal_de_empresa.logo_proveedor",
+          "portal_de_empresa.logo_version",
           "portal_de_empresa.logo_visible",
           "portal_de_empresa.titulo",
           "portal_de_empresa.variante",
@@ -1495,6 +1639,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
         ...[
           "activo",
           "admite_varias",
+          "aparece_en_la_guia", // 0127
           "clase",
           "empresa_id",
           "es_obligatorio",
@@ -1506,9 +1651,20 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "producto_id",
           "se_muestra_en_carta",
         ].map((c) => `grupo_de_elecciones.${c}`),
-        ...["empresa_id", "grupo_id", "id", "nombre_clave", "orden", "producto_id"].map(
+        ...["empresa_id", "ficha_id", "grupo_id", "id", "nombre_clave", "orden", "producto_id"].map(
           (c) => `opcion.${c}`,
-        ),
+        ), // 0126: ficha_id
+        // 0126: la ficha de la opción (la base fija version, creado_en y actualizado_en)
+        ...[
+          "activa",
+          "creado_por",
+          "descripcion",
+          "empresa_id",
+          "grupo_clave",
+          "id",
+          "nombre",
+          "nombre_clave",
+        ].map((c) => `ficha_de_opcion.${c}`),
         ...[
           "cargado_por",
           "empresa_id",
@@ -1550,6 +1706,108 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
         ...["empresa_id", "id", "nombre", "nombre_clave", "padre_id"].map(
           (c) => `nodo_de_clasificacion.${c}`,
         ),
+        // 0094: los roles propios y sus versiones (solo inserción)
+        ...["empresa_id", "id", "nombre", "nombre_clave", "plantilla_origen"].map(
+          (c) => `rol_de_empresa.${c}`,
+        ),
+        ...["acciones", "creado_en", "creado_por", "empresa_id", "numero", "rol_id"].map(
+          (c) => `version_de_rol.${c}`,
+        ),
+        // 0130: la imputación del gasto por sucursal (solo inserción; la fecha de registro la pone la base)
+        ...["comprobante_id", "empresa_id", "numero", "porcentaje", "sucursal_id"].map(
+          (c) => `imputacion_de_comprobante.${c}`,
+        ),
+        // 0132: el ajuste de imputación de un gasto y su reparto (solo inserción; la fecha de registro la pone la base)
+        ...[
+          "clave_idempotencia",
+          "comprobante_id",
+          "empresa_id",
+          "huella",
+          "motivo",
+          "numero",
+          "registrado_por",
+        ].map((c) => `ajuste_de_imputacion.${c}`),
+        ...[
+          "ajuste_numero",
+          "comprobante_id",
+          "empresa_id",
+          "numero",
+          "porcentaje",
+          "sucursal_id",
+        ].map((c) => `imputacion_de_ajuste.${c}`),
+        // 0133: el pago a cuenta, sus medios, sus retenciones y los datos de sus certificados (solo inserción; `archivo_id` de la retención NO se escribe: nace cerrado)
+        ...[
+          "anula_a",
+          "caja_id",
+          "clave_idempotencia",
+          "empresa_id",
+          "fecha_de_pago",
+          "huella",
+          "id",
+          "importe",
+          "motivo_de_anulacion",
+          "motivo_de_caja",
+          "proveedor_id",
+          "registrado_por",
+          "tipo",
+        ].map((c) => `pago_a_proveedor.${c}`),
+        ...["empresa_id", "importe", "medio", "numero", "pago_id"].map(
+          (c) => `medio_de_pago_a_proveedor.${c}`,
+        ),
+        ...[
+          "alicuota",
+          "anula_a",
+          "base",
+          "descripcion",
+          "empresa_id",
+          "fecha_del_certificado",
+          "id",
+          "importe",
+          "motivo_de_anulacion",
+          "numero",
+          "numero_de_certificado",
+          "pago_id",
+          "referencia",
+          "regimen_o_codigo",
+          "registrado_por",
+          "tipo",
+        ].map((c) => `retencion_de_pago.${c}`),
+        ...[
+          "alicuota",
+          "base",
+          "clave_idempotencia",
+          "empresa_id",
+          "fecha_del_certificado",
+          "huella",
+          "motivo",
+          "numero",
+          "numero_de_certificado",
+          "referencia",
+          "regimen_o_codigo",
+          "registrado_por",
+          "retencion_id",
+        ].map((c) => `dato_de_retencion.${c}`),
+        // 0136: el reintegro de un proveedor y sus medios (solo inserción)
+        ...[
+          "anula_a",
+          "clave_idempotencia",
+          "empresa_id",
+          "fecha_de_cobro",
+          "huella",
+          "id",
+          "importe",
+          "motivo",
+          "motivo_de_anulacion",
+          "proveedor_id",
+          "registrado_por",
+        ].map((c) => `reintegro_de_proveedor.${c}`),
+        ...["empresa_id", "importe", "medio", "numero", "reintegro_id"].map(
+          (c) => `medio_de_reintegro.${c}`,
+        ),
+        // 0129: los rubros de gasto (la versión, la fecha y el activo no se escriben a mano)
+        ...["codigo_contable", "creado_por", "empresa_id", "id", "nombre", "nombre_clave"].map(
+          (c) => `rubro_de_gasto.${c}`,
+        ),
         // 0046: el vínculo del producto con vigencia (solo inserción: sin UPDATE por columna)
         ...["cargado_por", "empresa_id", "id", "nodo_id", "producto_id", "vigente_desde"].map(
           (c) => `clasificacion_de_producto.${c}`,
@@ -1584,6 +1842,16 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["telefono", "correo", "web"].map((c) => `sucursal.${c}`), // 0019
           // 0026: la jornada nace ABIERTA y sin marcas; la foto de controles entra completa al cerrar
           ...["empresa_id", "sucursal_id", "fecha_negocio"].map((c) => `jornada_de_sucursal.${c}`),
+          // 0119: el servicio nace ABIERTO (quién lo abre lo fija un disparador desde el contexto firmado)
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "fecha_negocio",
+            "numero",
+            "abierto_en",
+            "abierto_por",
+          ].map((c) => `servicio_de_sucursal.${c}`),
           ...[
             "empresa_id",
             "sucursal_id",
@@ -1645,7 +1913,12 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "tercero_persona_id",
             "referencia",
             "devuelve_a",
+            "devuelve_origen_tipo", // 0114
+            "devuelve_origen_id", // 0114
+            "devolucion_id", // 0114
             "movimiento_id",
+            "rubro_id", // 0134
+            "sucursal_imputada_id", // 0134
             "clave",
             "huella",
             "registrado_por",
@@ -1699,6 +1972,29 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["empresa_id", "parte_id", "sentido", "moneda", "sucursal_id", "saldo"].map(
             (c) => `saldo_de_parte_por_centro_de_costo.${c}`,
           ),
+          // 0135: la marca de una salida con su gasto (solo inserción) y su derivada
+          ...[
+            "empresa_id",
+            "salida_id",
+            "comprobante_id",
+            "acto",
+            "anula_a",
+            "motivo",
+            "clave_idempotencia",
+            "huella",
+            "registrado_por",
+          ].map((c) => `salida_de_dinero_con_gasto.${c}`),
+          ...["empresa_id", "salida_id", "marca_id", "vigente"].map((c) => `salida_marcada.${c}`),
+          // 0106: la ficha de cuenta corriente (la base fija `id`, `moneda`, `estado`, las fechas y la versión)
+          ...[
+            "empresa_id",
+            "parte_id",
+            "plazo_dias",
+            "limite",
+            "clave_idempotencia",
+            "huella",
+            "habilitada_por",
+          ].map((c) => `cuenta_del_cliente.${c}`),
           ...[
             "movimiento_id",
             "empresa_id",
@@ -1808,7 +2104,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "abierta_en",
           ].map((c) => `cuenta_consumo.${c}`),
           // 0048: el departamento con el que se abre la cuenta se fija al insertar (ningún UPDATE de esa columna)
-          ...["departamento_id"].map((c) => `cuenta_consumo.${c}`),
+          ...["departamento_id", "servicio_id"].map((c) => `cuenta_consumo.${c}`), // 0119: el servicio se fija al insertar
           ...[
             "id",
             "empresa_id",
@@ -1912,7 +2208,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["empresa_id", "linea_nueva_id", "linea_origen_id", "modo"].map(
             (c) => `linea_copiada.${c}`,
           ),
-          ...["cuenta_id", "empresa_id", "envio_id", "linea_id", "salida"].map(
+          ...["cuenta_id", "empresa_id", "envio_id", "linea_id", "nota", "salida"].map(
             (c) => `linea_de_comanda.${c}`,
           ),
           ...["empresa_id", "linea_id", "mesa_origen_id", "union_id"].map(
@@ -1927,9 +2223,23 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "forma",
             "id",
             "numero",
+            "sillas", // 0128
             "sucursal_id",
             "tamano",
           ].map((c) => `mesa.${c}`),
+          // 0128: la ocupación de la cuenta de una mesa (la columna `excede` es generada: no se da de alta a mano)
+          ...[
+            "actualizada_en",
+            "actualizada_por",
+            "comensales",
+            "cuenta_id",
+            "empresa_id",
+            "mesa_id",
+            "registrada_en",
+            "registrada_por",
+            "sillas",
+            "sucursal_id",
+          ].map((c) => `ocupacion_de_mesa.${c}`),
           ...["columna", "empresa_id", "fila", "mesa_id", "sucursal_id"].map(
             (c) => `mesa_celda.${c}`,
           ),
@@ -1943,6 +2253,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "envio_id",
             "linea_id",
             "nombre_de_cocina",
+            "nota",
             "orden",
             "rol",
           ].map((c) => `renglon_de_envio.${c}`),
@@ -1970,6 +2281,11 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "sucursal_id",
             "unida_en",
             "unida_por",
+            // 0128: lo que se sumó y lo que quedó al unir
+            "sillas_sumadas",
+            "comensales_sumados",
+            "sillas_resultantes",
+            "comensales_resultantes",
           ].map((c) => `union_de_mesas.${c}`),
           ...[
             "id",
@@ -1994,6 +2310,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "sesion_de_caja_id",
             "emitido_por",
             "emitido_en",
+            "cargado_a_parte_id", // 0107
+            "servicio_id", // 0119
           ].map((c) => `ticket.${c}`),
           ...[
             "id",
@@ -2095,7 +2413,27 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             (c) => `calidad_de_lote.${c}`,
           ),
           ...["compuesto_id"].map((c) => `componente_de_composicion.${c}`),
-          ...["pasos"].map((c) => `composicion.${c}`),
+          // 0117: una receta propia por sucursal escribe su sucursal y la versión de la central de la que nació
+          ...["pasos", "sucursal_id", "origen_numero"].map((c) => `composicion.${c}`),
+          // 0145: la conciliación de una tanda se inserta entera (solo inserción: sin UPDATE por columna)
+          ...[
+            "articulo_id",
+            "cantidad_contada",
+            "composicion_id",
+            "deposito_id",
+            "diferencia",
+            "empresa_id",
+            "estado",
+            "id",
+            "movimiento_id",
+            "orden_id",
+            "producto_id",
+            "registrada_en",
+            "registrada_por",
+            "respuesta",
+            "saldo_teorico",
+            "unidad_id",
+          ].map((c) => `conciliacion_de_tanda.${c}`),
           ...["empresa_id", "ultimo"].map((c) => `contador_de_ordenes.${c}`),
           ...["articulo_id", "con_calidad", "empresa_id", "modo"].map(
             (c) => `control_de_lote.${c}`,
@@ -2237,6 +2575,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "comprobante_de_proveedor.clase",
           "comprobante_de_proveedor.clave_idempotencia",
           "comprobante_de_proveedor.comprobante_asociado_id",
+          "comprobante_de_proveedor.condicion_de_iva_a_la_fecha", // 0137
           "comprobante_de_proveedor.credito_fiscal_computable",
           "comprobante_de_proveedor.empresa_id",
           "comprobante_de_proveedor.es_atajo",
@@ -2247,15 +2586,21 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "comprobante_de_proveedor.id",
           "comprobante_de_proveedor.iva",
           "comprobante_de_proveedor.letra_no_esperada",
+          "comprobante_de_proveedor.motivo_de_condicion_distinta", // 0137
+          "comprobante_de_proveedor.motivo_de_diferencia_de_total", // 0142
           "comprobante_de_proveedor.neto_gravado",
           "comprobante_de_proveedor.nivel",
+          "comprobante_de_proveedor.naturaleza", // 0130
+          "comprobante_de_proveedor.periodo", // 0130
           "comprobante_de_proveedor.no_gravado",
           "comprobante_de_proveedor.numero",
           "comprobante_de_proveedor.proveedor_cuit",
           "comprobante_de_proveedor.proveedor_id",
           "comprobante_de_proveedor.proveedor_razon_social",
           "comprobante_de_proveedor.punto_de_venta",
+          "comprobante_de_proveedor.reemplaza_a_id",
           "comprobante_de_proveedor.registrado_por",
+          "comprobante_de_proveedor.sucursal_de_carga_id",
           "comprobante_de_proveedor.tipo",
           "comprobante_de_proveedor.total_calculado",
           "comprobante_de_proveedor.total_segun_factura",
@@ -2286,6 +2631,24 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "correccion_de_compra.precio_por_tipo",
           "correccion_de_compra.recepcion_id",
           "correccion_de_compra.registrado_por",
+          "correccion_de_lo_recibido.cantidad_anterior",
+          "correccion_de_lo_recibido.cantidad_nueva",
+          "correccion_de_lo_recibido.causa",
+          "correccion_de_lo_recibido.clave_idempotencia",
+          "correccion_de_lo_recibido.empresa_id",
+          "correccion_de_lo_recibido.huella",
+          "correccion_de_lo_recibido.id",
+          "correccion_de_lo_recibido.linea",
+          "correccion_de_lo_recibido.movimiento_id",
+          "correccion_de_lo_recibido.nota",
+          "correccion_de_lo_recibido.numero",
+          "correccion_de_lo_recibido.recepcion_id",
+          "correccion_de_lo_recibido.registrado_por",
+          "medio_de_un_pago.empresa_id",
+          "medio_de_un_pago.importe",
+          "medio_de_un_pago.medio",
+          "medio_de_un_pago.numero",
+          "medio_de_un_pago.pago_id",
           "entrada_de_linea_de_recepcion.cantidad",
           "entrada_de_linea_de_recepcion.deposito_id",
           "entrada_de_linea_de_recepcion.empresa_id",
@@ -2323,6 +2686,26 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "linea_de_recepcion_de_orden.orden_id",
           "linea_de_recepcion_de_orden.linea_de_orden",
           "linea_de_recepcion_de_orden.confirmo_exceso",
+          "cobertura_de_documento.base_de_comparacion",
+          "cobertura_de_documento.capacidad_de_cantidad",
+          "cobertura_de_documento.capacidad_en_centavos",
+          "cobertura_de_documento.comprobante_id",
+          "cobertura_de_documento.cubierta_de_cantidad",
+          "cobertura_de_documento.cubierto_en_centavos",
+          "cobertura_de_documento.devolucion_id",
+          "cobertura_de_documento.empresa_id",
+          "cobertura_de_documento.linea_de_devolucion",
+          "vinculo_de_diferencia.cantidad_cubierta",
+          "vinculo_de_diferencia.clave_idempotencia",
+          "vinculo_de_diferencia.comprobante_id",
+          "vinculo_de_diferencia.devolucion_id",
+          "vinculo_de_diferencia.diferencia_id",
+          "vinculo_de_diferencia.empresa_id",
+          "vinculo_de_diferencia.huella",
+          "vinculo_de_diferencia.id",
+          "vinculo_de_diferencia.importe_cubierto",
+          "vinculo_de_diferencia.linea_de_devolucion",
+          "vinculo_de_diferencia.vinculado_por",
           "diferencia_de_compra.id",
           "diferencia_de_compra.empresa_id",
           "diferencia_de_compra.conciliacion_id",
@@ -2395,6 +2778,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "linea_de_comprobante.numero",
           "linea_de_comprobante.precio_neto",
           "linea_de_comprobante.producto_id",
+          "linea_de_comprobante.concepto_id", // 0130
           "linea_de_comprobante.recepcion_id",
           "linea_de_comprobante.unidad",
           "linea_de_recepcion.cantidad_de_compra",
@@ -3114,10 +3498,13 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
         )
       ).rows;
 
-    it("toda restricción única de una tabla con empresa_id la incluye (nada de detectar datos de otro cliente), salvo las excepciones explícitas carta_publica_codigo_uk, emisor_cuit_uk, portal_de_empresa_codigo_uk y referencia_de_error_referencia_uk", async () => {
+    it("toda restricción única de una tabla con empresa_id la incluye (nada de detectar datos de otro cliente), salvo las excepciones explícitas carta_publica_codigo_uk, carta_publica_nombre_de_direccion_uk, emisor_cuit_uk, portal_de_empresa_codigo_uk y referencia_de_error_referencia_uk", async () => {
       expect(await unicasSinEmpresa(dueno)).toEqual([
         // El código de una carta es la llave pública del QR: único en TODA la plataforma, o dos empresas tendrían el mismo QR (0043, carta real §3.2).
         { tabla: "carta_publica", indice: "carta_publica_codigo_uk" },
+        // El nombre de la dirección de la carta es único por MARCA (la dueña del host compartido), no por empresa: dos empresas de la misma marca no pueden tener la misma dirección `https://<host>/<nombre>`
+        // (0123). Lo que revela un choque es que ese nombre ya está tomado, y un nombre tomado es una dirección pública: ver «la premisa de carta_publica_nombre_de_direccion_uk».
+        { tabla: "carta_publica", indice: "carta_publica_nombre_de_direccion_uk" },
         { tabla: "emisor", indice: "emisor_cuit_uk" }, // el CUIT del secundario es único en toda la instalación
         // El código del portal es la llave pública del QR de la empresa, única en toda la plataforma, como carta_publica_codigo_uk (0078).
         { tabla: "portal_de_empresa", indice: "portal_de_empresa_codigo_uk" },
@@ -3135,6 +3522,45 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
         [[...ROLES]],
       );
       expect(leen).toEqual([{ grantee: "pedernal_plataforma" }]);
+    });
+
+    it("la premisa de carta_publica_nombre_de_direccion_uk: lo escribe solo la aplicación, lo lee el rol público únicamente con la política por nombre (y su alcance: marca y empresa del host), y la marca de la carta no la escribe nadie", async () => {
+      const privilegios = async (columna: string) =>
+        filas<{ grantee: string; privilege_type: string }>(
+          `select grantee, privilege_type from information_schema.column_privileges
+           where table_schema = 'public' and table_name = 'carta_publica' and column_name = $2
+             and (grantee = any($1) or grantee = 'PUBLIC' or grantee in ('pedernal_autenticacion', 'pedernal_publico'))
+           order by 1, 2`,
+          [[...ROLES], columna],
+        );
+      const delNombre = await privilegios("nombre_de_direccion");
+      expect(delNombre.filter((p) => p.privilege_type !== "SELECT")).toEqual([
+        { grantee: "pedernal_app", privilege_type: "INSERT" },
+        { grantee: "pedernal_app", privilege_type: "UPDATE" },
+      ]);
+      expect(delNombre.filter((p) => p.privilege_type === "SELECT").map((p) => p.grantee)).toEqual([
+        "pedernal_app",
+        "pedernal_publico",
+      ]);
+      // `marca_id` la fija un disparador desde la empresa: nadie tiene permiso para escribirla ni el rol público para leerla.
+      expect(
+        (await privilegios("marca_id")).filter(
+          (p) => p.grantee !== "pedernal_app" || p.privilege_type !== "SELECT",
+        ),
+      ).toEqual([]);
+      const porNombre = (
+        await filas<{ qual: string }>(
+          `select qual from pg_policies where tablename = 'carta_publica' and 'pedernal_publico' = any(roles) and qual like '%app.nombre_de_carta%'`,
+        )
+      ).map((p) => p.qual);
+      expect(porNombre).toHaveLength(1);
+      expect(porNombre[0]).toContain("EN_LINEA");
+      expect(porNombre[0]).toContain("app.marca_del_host");
+      expect(porNombre[0]).toContain("app.empresa_del_nombre");
+      // Y NO la de la raíz del host: no activa la política de 0096 (cartas de una empresa por su variable).
+      expect(porNombre[0]).not.toContain("app.empresa_del_host");
+      expect(porNombre[0]).not.toContain("app.codigo_de_carta");
+      expect(porNombre[0]).not.toContain("SELECT");
     });
 
     it("la premisa de carta_publica_codigo_uk: el código nace en el alta y nadie lo cambia, y el rol público solo ve el de la carta que pide por su código", async () => {
@@ -3160,9 +3586,11 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
       const politicasPublicas = await filas<{ policyname: string; qual: string }>(
         `select policyname, qual from pg_policies where tablename = 'carta_publica' and 'pedernal_publico' = any(roles)`,
       );
-      // Dos políticas públicas: la de siempre por `app.codigo_de_carta` (UNA carta) y la del portal (0078), por `app.empresa_del_portal`, que solo deja ver las cartas EN LÍNEA
-      // de sucursales con una tarjeta o una zona del portal (ver `portal-lectura.test.ts`, «variante B»).
-      expect(politicasPublicas).toHaveLength(2);
+      // Tres políticas públicas: la de siempre por `app.codigo_de_carta` (UNA carta), la del portal (0078), por `app.empresa_del_portal`, que solo deja ver las cartas EN LÍNEA
+      // de sucursales con una tarjeta o una zona del portal (ver `portal-lectura.test.ts`, «variante B»), y la de la raíz del host dedicado (0096), por `app.empresa_del_host`, que
+      // deja ver las cartas EN LÍNEA de UNA empresa (ver `carta-publica-raiz*.test.ts`). Cada una mira solo SU variable.
+      // Y la cuarta (0123), por `app.nombre_de_carta`, `app.marca_del_host` y `app.empresa_del_nombre`: UNA carta EN LÍNEA por su nombre de dirección dentro de la marca del host (ver `carta-nombre-de-direccion.test.ts`).
+      expect(politicasPublicas).toHaveLength(4);
       const porCarta = politicasPublicas.find((p) => p.qual.includes("app.codigo_de_carta"));
       const porPortal = politicasPublicas.find((p) => p.qual.includes("app.empresa_del_portal"));
       expect(porCarta?.qual).not.toContain("app.empresa_del_portal");
@@ -3170,6 +3598,12 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
       expect(porPortal?.qual).toContain("portal_tarjeta");
       expect(porPortal?.qual).toContain("portal_zona");
       expect(porPortal?.qual).toContain("EN_LINEA");
+      const porHost = politicasPublicas.find((p) => p.qual.includes("app.empresa_del_host"));
+      expect(porHost?.qual).not.toContain("app.codigo_de_carta");
+      expect(porHost?.qual).not.toContain("app.empresa_del_portal");
+      expect(porHost?.qual).toContain("EN_LINEA");
+      expect(porCarta?.qual).not.toContain("app.empresa_del_host");
+      expect(porPortal?.qual).not.toContain("app.empresa_del_host");
     });
 
     it("la premisa de emisor_cuit_uk: solo la plataforma escribe emisor.cuit (si el cliente lo escribiera, el error de duplicado le mostraría los CUIT ajenos)", async () => {
@@ -3204,6 +3638,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
         await cliente.query(`create table producto_global (id uuid primary key, sku text unique)`);
         expect(await unicasSinEmpresa(cliente)).toEqual([
           { tabla: "carta_publica", indice: "carta_publica_codigo_uk" }, // la excepción explícita de 0043
+          { tabla: "carta_publica", indice: "carta_publica_nombre_de_direccion_uk" }, // la excepción explícita de 0123
           { tabla: "emisor", indice: "emisor_cuit_uk" }, // la excepción explícita de 0006
           { tabla: "portal_de_empresa", indice: "portal_de_empresa_codigo_uk" }, // la excepción explícita de 0078
           { tabla: "producto_clave_propia", indice: "producto_clave_propia_pkey" },

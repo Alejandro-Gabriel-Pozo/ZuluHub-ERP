@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-065",
+  "fecha": "2026-12-06",
+  "quien": "padre",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Un documento queda medido con la base de su primer vínculo: una diferencia de la otra base no puede usarlo (documento sin saldo).",
+  "que_cambia": "Un documento no mezcla diferencias de bases distintas. Revertir: quitar esa restricción de la cobertura y del disparador (0146).",
+  "donde": "Supuesto conservador marcado por Padre (06/12/2026) para el dueño; migraciones/0146_compras_diferencias_esperando_documento.sql"
+}

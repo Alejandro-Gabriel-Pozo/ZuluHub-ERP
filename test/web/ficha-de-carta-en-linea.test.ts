@@ -45,6 +45,29 @@ describe("ficha de la pantalla «Carta en línea»", () => {
     }
   });
 
+  it("los textos de la dirección elegida, la portada y las redes llevan la decisión del dueño (01/12 y 02/12/2026) como fuente, y las redes reusan las claves del Libro sin duplicar el valor", () => {
+    for (const clave of [
+      "catalogo.carta.nombre_de_direccion",
+      "catalogo.carta.portada",
+      "catalogo.error.nombre_de_direccion_en_uso",
+    ] as const) {
+      expect(Object.keys(ficha.textos), clave).toContain(clave);
+      expect(JSON.stringify(CATALOGO_DE_TEXTOS[clave]), clave).toMatch(
+        /"decision":"DEC-CAT-01[789]"/,
+      );
+    }
+    for (const red of ["instagram", "whatsapp", "ubicacion", "facebook"] as const) {
+      const clave = `vidriera.libro.red_${red}` as const;
+      expect(ficha.rotulos[red]).toBe(clave);
+      expect(CATALOGO_DE_TEXTOS[clave].fuente).toEqual({ decision: "DEC-CAT-016" });
+    }
+    // Un solo valor por texto: nadie repite «Instagram» con otra clave dentro del catálogo de la carta.
+    const valores = Object.entries(CATALOGO_DE_TEXTOS)
+      .filter(([k]) => k.startsWith("catalogo.carta.") || k.startsWith("vidriera.libro.red_"))
+      .map(([, t]) => t.porDefecto);
+    expect(new Set(valores).size).toBe(valores.length);
+  });
+
   it("la acción de cada botón existe en un módulo", () => {
     const todas = Object.values(CATALOGO_DE_MODULOS).flatMap((m) => Object.keys(m.acciones));
     for (const b of ficha.botones) expect(todas).toContain(b.hace.envia);
@@ -53,7 +76,17 @@ describe("ficha de la pantalla «Carta en línea»", () => {
   it("los datos de la identidad están registrados y los pide el formulario de la ficha", () => {
     const formulario = "apps/web/ui/plantillas/carta/FormularioDeCartaEnLinea.cliente.tsx";
     expect(ficha.archivos).toContain(formulario);
-    for (const dato of ["cara-de-la-carta", "color-de-la-carta", "logo-de-la-carta"] as const)
+    for (const dato of [
+      "cara-de-la-carta",
+      "color-de-la-carta",
+      "logo-de-la-carta",
+      "nombre-de-direccion-de-la-carta",
+      "portada-de-la-carta",
+      "instagram-de-la-carta",
+      "whatsapp-de-la-carta",
+      "ubicacion-de-la-carta",
+      "facebook-de-la-carta",
+    ] as const)
       expect(REGISTRO_DE_DATOS[dato].consumidores).toContain(formulario);
   });
 });

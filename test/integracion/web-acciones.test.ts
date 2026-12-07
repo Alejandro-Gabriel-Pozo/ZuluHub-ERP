@@ -101,8 +101,10 @@ vi.mock("../../apps/web/servidor/fuente-de-puertas", () => ({
       const m = estado.mundo;
       if (m === null) return Promise.resolve(ok(null));
       if (superficie !== "APP") return Promise.resolve(ok(null));
-      if (host === HOST_A) return Promise.resolve(ok({ marcaId: m.marcaA }));
-      if (host === HOST_B) return Promise.resolve(ok({ marcaId: m.marcaB }));
+      if (host === HOST_A)
+        return Promise.resolve(ok({ marcaId: m.marcaA, duenio: { tipo: "MARCA" } }));
+      if (host === HOST_B)
+        return Promise.resolve(ok({ marcaId: m.marcaB, duenio: { tipo: "MARCA" } }));
       return Promise.resolve(ok(null));
     },
     leerMarca: (marcaId: string) => {
@@ -781,7 +783,7 @@ describe.skipIf(base === null)("web: acciones, rutas y páginas de sesión y emp
       expect(html((await Inicio()) as ReactNode)).toContain("La empresa está suspendida.");
     });
 
-    it("/cuenta: el gerente ve sus sucursales; el operador no ve el selector; ninguno ve datos de la otra marca", async () => {
+    it("/cuenta: sin el selector local (la sucursal vive en la barra: con varias pide elegir, con una muestra su nombre); ninguno ve datos de la otra marca", async () => {
       const { default: Cuenta } = await cargar("../../apps/web/app/s/app/(operacion)/cuenta/page");
       const gerente = await ingresarEn(mundo, HOST_A);
       const personaG = await personaVinculada(mundo, gerente.sesion);
@@ -793,8 +795,9 @@ describe.skipIf(base === null)("web: acciones, rutas y páginas de sesión y emp
       conSesionDe(gerente, HOST_A);
       comoNavegador(HOST_A);
       const paginaG = html(await Cuenta());
-      expect(paginaG).toContain("Casa central");
-      expect(paginaG).toContain("Sucursal Norte");
+      // Con dos sucursales y ninguna elegida, la barra pide elegir (nunca «todas»); la lista de sucursales solo se ve al abrir la hoja.
+      expect(paginaG).toContain("Elegí una sucursal");
+      expect(paginaG).not.toContain("Sucursal Norte");
       expect(paginaG).toContain("Cerrar sesión");
       expect(paginaG).toContain("Gerente");
 
@@ -804,7 +807,6 @@ describe.skipIf(base === null)("web: acciones, rutas y páginas de sesión y emp
       conSesionDe(operador, HOST_A);
       comoNavegador(HOST_A);
       const paginaO = html(await Cuenta());
-      expect(paginaO).not.toContain("Casa central");
       expect(paginaO).toContain("Empleado");
     });
 

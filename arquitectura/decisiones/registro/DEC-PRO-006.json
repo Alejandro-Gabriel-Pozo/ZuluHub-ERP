@@ -1,0 +1,10 @@
+{
+  "id": "DEC-PRO-006",
+  "fecha": "2026-12-01",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "Con sucursal elegida la ficha dice cuál receta rige y si la central cambió; se puede guardar como receta propia y volver a la central.",
+  "que_cambia": "Cinco textos del catálogo: los tres de la ficha y «Guardar como receta propia» (aprobados el 09/11/2026 en receta.html) y «Volver a la central» (propuesto). SUPUESTO: con una propia vigente no se ofrece guardar la central. Revertir: cambia qué botones se ven.",
+  "donde": "Chat 01/12/2026 («Sí, a las 3», vía el orquestador Padre); modelo-de-receta.ts, modelo-de-formulario-de-receta.ts y catalogo-produccion.ts; fila 173 de decisiones-del-dueno-2026-11.md; orquestador aceptó por delegación el 30/11/2026"
+}

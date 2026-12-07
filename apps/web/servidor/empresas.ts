@@ -1,9 +1,5 @@
 import "server-only";
-import type { ContextoOperativo } from "../../../src/contexto/contexto";
-import {
-  empresasDeLaPersona,
-  sucursalesDeLaEmpresa,
-} from "../../../src/composicion/sesion-y-empresa";
+import { empresasDeLaPersona } from "../../../src/composicion/sesion-y-empresa";
 import { marcaComercialId } from "../../../src/primitivas/identificadores/marca";
 import { dependenciasDeSesion, exigirSesion } from "./sesion";
 
@@ -17,11 +13,7 @@ export async function empresasDelPedido() {
     dependenciasDeSesion,
     sesion,
     marcaComercialId(puerta.marcaId),
+    puerta.duenio,
   );
   return { puerta, empresas };
-}
-
-/** Las sucursales activas de la empresa del contexto (para el selector de este dispositivo). */
-export function sucursalesDelContexto(contexto: ContextoOperativo) {
-  return sucursalesDeLaEmpresa(dependenciasDeSesion, contexto);
 }

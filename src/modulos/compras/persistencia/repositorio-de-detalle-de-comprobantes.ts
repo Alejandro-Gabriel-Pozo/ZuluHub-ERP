@@ -17,6 +17,8 @@ export type LineaDeComprobante = Readonly<{
   lineaDeRecepcion: number | null;
   /** De qué producto es la línea (solo la factura de N3, 0065): con él se propone la conciliación. */
   productoId?: string | null;
+  /** De qué rubro de gasto es el renglón (solo un gasto, GS-2): con rubro no hay producto ni recepción. */
+  conceptoId?: string | null;
 }>;
 
 export type ImporteGuardadoPorAlicuota = Readonly<{
@@ -91,6 +93,8 @@ export function crearRepositorioDeDetalleDeComprobantes(
             recepcion_id: l.recepcionId,
             linea_de_recepcion: l.lineaDeRecepcion,
             producto_id: l.productoId ?? null,
+            // Solo un renglón de gasto escribe el rubro: el de mercadería no toca la columna.
+            ...(l.conceptoId === undefined ? {} : { concepto_id: l.conceptoId }),
           })),
         )
         .execute();
@@ -144,6 +148,7 @@ export function crearRepositorioDeDetalleDeComprobantes(
           "recepcion_id",
           "linea_de_recepcion",
           "producto_id",
+          "concepto_id",
         ])
         .where("empresa_id", "=", empresa)
         .where("comprobante_id", "=", comprobanteId)
@@ -161,6 +166,7 @@ export function crearRepositorioDeDetalleDeComprobantes(
         recepcionId: f.recepcion_id,
         lineaDeRecepcion: f.linea_de_recepcion,
         productoId: f.producto_id,
+        conceptoId: f.concepto_id,
       }));
     },
     async importesDe(empresa, comprobanteId) {

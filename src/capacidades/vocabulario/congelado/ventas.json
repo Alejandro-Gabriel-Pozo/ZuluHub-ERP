@@ -1,0 +1,577 @@
+{
+  "ventas.error.accion_no_permitida": {
+    "porDefecto": "Esta acción no está permitida"
+  },
+  "ventas.venta.titulo": {
+    "porDefecto": "Venta"
+  },
+  "ventas.venta.menu": {
+    "porDefecto": "Venta rápida"
+  },
+  "ventas.venta.buscar": {
+    "porDefecto": "Buscar por nombre o código"
+  },
+  "ventas.venta.todo": {
+    "porDefecto": "Todo"
+  },
+  "ventas.venta.incluido": {
+    "porDefecto": "Incluido"
+  },
+  "ventas.venta.sin_resultados": {
+    "porDefecto": "No encontré productos con «{busqueda}»",
+    "marcadores": ["busqueda"],
+    "largoMaximo": 120
+  },
+  "ventas.venta.sin_resultados_ayuda": {
+    "porDefecto": "Revisá el nombre o probá con el código."
+  },
+  "ventas.venta.borrar_busqueda": {
+    "porDefecto": "Borrar la búsqueda"
+  },
+  "ventas.venta.ver_cuenta": {
+    "porDefecto": "Ver cuenta"
+  },
+  "ventas.venta.total": {
+    "porDefecto": "Total"
+  },
+  "ventas.venta.con_opciones": {
+    "porDefecto": "Con opciones"
+  },
+  "ventas.venta.agregar": {
+    "porDefecto": "Agregar"
+  },
+  "ventas.venta.agregado": {
+    "porDefecto": "Agregado"
+  },
+  "ventas.venta.cantidad": {
+    "porDefecto": "Cantidad"
+  },
+  "ventas.venta.quitar": {
+    "porDefecto": "Quitar"
+  },
+  "ventas.venta.cancelar": {
+    "porDefecto": "Cancelar"
+  },
+  "ventas.venta.validar": {
+    "porDefecto": "Confirmar"
+  },
+  "ventas.venta.cantidad_no_valida": {
+    "porDefecto": "Cantidad no válida"
+  },
+  "ventas.venta.cuenta_vacia": {
+    "porDefecto": "La cuenta está vacía"
+  },
+  "ventas.venta.cuenta_vacia_ayuda": {
+    "porDefecto": "Agregá productos desde la venta."
+  },
+  "ventas.venta.pie_iva": {
+    "porDefecto": "Los precios incluyen IVA."
+  },
+  "ventas.venta.medida": {
+    "porDefecto": "Medida"
+  },
+  "ventas.cantidad.borrar": {
+    "porDefecto": "Borrar"
+  },
+  "ventas.cantidad.fraccion_1_2": {
+    "porDefecto": "½"
+  },
+  "ventas.cantidad.fraccion_1_4": {
+    "porDefecto": "¼"
+  },
+  "ventas.cantidad.fraccion_3_4": {
+    "porDefecto": "¾"
+  },
+  "ventas.cantidad.fraccion_1_8": {
+    "porDefecto": "⅛"
+  },
+  "ventas.cantidad.fraccion_3_8": {
+    "porDefecto": "⅜"
+  },
+  "ventas.cantidad.fraccion_5_8": {
+    "porDefecto": "⅝"
+  },
+  "ventas.cantidad.fraccion_7_8": {
+    "porDefecto": "⅞"
+  },
+  "ventas.cobro.cobrar": {
+    "porDefecto": "Cobrar"
+  },
+  "ventas.cobro.cobrado": {
+    "porDefecto": "Cobrado"
+  },
+  "ventas.cobro.medio": {
+    "porDefecto": "Medio"
+  },
+  "ventas.cobro.importe": {
+    "porDefecto": "Importe"
+  },
+  "ventas.cobro.cuenta_de_cobro": {
+    "porDefecto": "Cuenta de cobro"
+  },
+  "ventas.cobro.vuelto": {
+    "porDefecto": "Vuelto"
+  },
+  "ventas.cobro.falta_cobrar": {
+    "porDefecto": "Falta cobrar"
+  },
+  "ventas.cobro.cobro_completo": {
+    "porDefecto": "Cobro completo"
+  },
+  "ventas.cobro.sobran": {
+    "porDefecto": "Sobran"
+  },
+  "ventas.cobro.importe_no_valido": {
+    "porDefecto": "Importe no válido"
+  },
+  "ventas.cobro.abri_la_caja": {
+    "porDefecto": "Abrí la caja para cobrar"
+  },
+  "ventas.cobro.agregar_otro_medio": {
+    "porDefecto": "Agregar otro medio"
+  },
+  "ventas.cobro.titulo": {
+    "porDefecto": "Cobro",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-cobrar.ts",
+        "nombre": "textosDeCobrar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0769"
+    }
+  },
+  "ventas.cobro.volver_a_la_cuenta": {
+    "porDefecto": "Volver a la cuenta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-cobrar.ts",
+        "nombre": "textosDeCobrar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0769"
+    }
+  },
+  "ventas.cobro.resultado": {
+    "porDefecto": "Resultado",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-cobrar.ts",
+        "nombre": "textosDeCobrar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0769"
+    }
+  },
+  "ventas.cobro.no_se_pudo": {
+    "porDefecto": "No se pudo cobrar. No se cobró nada.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-cobrar.ts",
+        "nombre": "textosDeCobrar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0769"
+    }
+  },
+  "ventas.cobro.volver_al_cobro": {
+    "porDefecto": "Volver al cobro",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-cobrar.ts",
+        "nombre": "textosDeCobrar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-0769"
+    }
+  },
+  "ventas.cobro.dato.cupon": {
+    "porDefecto": "Cupón"
+  },
+  "ventas.cobro.dato.ultimos4": {
+    "porDefecto": "Últimos 4 dígitos"
+  },
+  "ventas.cobro.dato.marca": {
+    "porDefecto": "Marca de la tarjeta"
+  },
+  "ventas.cobro.dato.cuotas": {
+    "porDefecto": "Cuotas"
+  },
+  "ventas.cobro.dato.dni": {
+    "porDefecto": "DNI"
+  },
+  "ventas.cobro.dato.opcional": {
+    "porDefecto": "(opcional)"
+  },
+  "ventas.cobro.error.cupon_es_tarjeta": {
+    "porDefecto": "El cupón no puede ser un número de tarjeta"
+  },
+  "ventas.cobro.error.cupon_invalido": {
+    "porDefecto": "El cupón tiene caracteres no permitidos"
+  },
+  "ventas.cobro.error.ultimos4": {
+    "porDefecto": "Escribí 4 dígitos"
+  },
+  "ventas.cobro.error.cuotas": {
+    "porDefecto": "Escribí cuotas de 1 a {maximo}",
+    "marcadores": ["maximo"]
+  },
+  "ventas.cobro.error.dni": {
+    "porDefecto": "El DNI no es válido"
+  },
+  "ventas.ticket.numero": {
+    "porDefecto": "Ticket N.º {numero}",
+    "marcadores": ["numero"]
+  },
+  "ventas.ticket.anular": {
+    "porDefecto": "Anular"
+  },
+  "ventas.ticket.anular_y_devolver": {
+    "porDefecto": "Anular y devolver el dinero",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-cobrar.ts",
+        "nombre": "textosDeCobrar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-100"
+    }
+  },
+  "ventas.ticket.devuelto_en_parte_antes": {
+    "porDefecto": "Devuelto en parte antes",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-cobrar.ts",
+        "nombre": "textosDeCobrar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-100"
+    }
+  },
+  "ventas.ticket.se_devuelve_en_caja": {
+    "porDefecto": "Se devuelve en caja:",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-cobrar.ts",
+        "nombre": "textosDeCobrar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-100"
+    }
+  },
+  "ventas.ticket.abrir_la_caja_para_devolver": {
+    "porDefecto": "Hay que abrir la caja para devolver el dinero.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-cobrar.ts",
+        "nombre": "textosDeCobrar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-100"
+    }
+  },
+  "ventas.ticket.motivo": {
+    "porDefecto": "Motivo"
+  },
+  "ventas.ticket.motivo_obligatorio": {
+    "porDefecto": "Escribí el motivo"
+  },
+  "ventas.ticket.anulado": {
+    "porDefecto": "Anulado"
+  },
+  "ventas.ticket.imprimir_ticket": {
+    "porDefecto": "Imprimir ticket"
+  },
+  "ventas.ticket.del_cliente": {
+    "porDefecto": "Ticket del cliente"
+  },
+  "ventas.ticket.imprimir": {
+    "porDefecto": "Imprimir"
+  },
+  "ventas.ticket.volver": {
+    "porDefecto": "Volver"
+  },
+  "ventas.venta.nueva": {
+    "porDefecto": "Nueva venta"
+  },
+  "ventas.tickets.titulo": {
+    "porDefecto": "Tickets del día"
+  },
+  "ventas.tickets.vacio": {
+    "porDefecto": "Todavía no hay tickets"
+  },
+  "ventas.tickets.menu": {
+    "porDefecto": "Tickets del día"
+  },
+  "ventas.tickets.jornada": {
+    "porDefecto": "Jornada {fecha}",
+    "marcadores": ["fecha"]
+  },
+  "ventas.ticket.estado.cortesia": {
+    "porDefecto": "Cortesía"
+  },
+  "ventas.ticket.estado.por_cobrar": {
+    "porDefecto": "Por cobrar"
+  },
+  "ventas.ticket.estado.cobrado_y_facturado": {
+    "porDefecto": "Cobrado y facturado"
+  },
+  "ventas.ticket.cobros": {
+    "porDefecto": "Cobros"
+  },
+  "ventas.ticket.devolver": {
+    "porDefecto": "Devolver",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/tickets-del-dia/textos-de-tickets-del-dia.ts",
+        "nombre": "textosDeTicketsDelDia"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-005"
+    }
+  },
+  "ventas.ticket.devoluciones": {
+    "porDefecto": "Devoluciones",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/tickets-del-dia/textos-de-tickets-del-dia.ts",
+        "nombre": "textosDeTicketsDelDia"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-005"
+    }
+  },
+  "ventas.error.caja_cerrada": {
+    "porDefecto": "Hay que abrir la caja para cobrar.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/errores-de-cobrar.ts",
+        "nombre": "traducirErrorDeCobrar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PAN-122"
+    }
+  },
+  "ventas.error.caja_en_cierre": {
+    "porDefecto": "La caja está en cierre. Cancelá el cierre para seguir vendiendo.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/errores-de-cobrar.ts",
+        "nombre": "traducirErrorDeCobrar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PAN-122"
+    }
+  },
+  "ventas.error.ticket_ya_anulado": {
+    "porDefecto": "Ese ticket ya está anulado.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/errores-de-cobrar.ts",
+        "nombre": "traducirErrorDeCobrar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PAN-122"
+    }
+  },
+  "ventas.error.ticket_con_factura_vigente": {
+    "porDefecto": "Primero acreditá la factura con una nota de crédito"
+  },
+  "ventas.error.venta_a_cero_a_cuenta": {
+    "porDefecto": "No se puede cargar a cuenta una venta de $0.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/errores-de-ventas.ts",
+        "nombre": "traducirErrorDeVentas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-003"
+    }
+  },
+  "ventas.servicio.titulo": {
+    "porDefecto": "Servicios",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/servicio/textos-del-servicio.ts",
+        "nombre": "textosDelServicio"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-010"
+    }
+  },
+  "ventas.servicio.rotulo": {
+    "porDefecto": "Servicio",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/servicio/textos-del-servicio.ts",
+        "nombre": "rotuloDelServicio"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-010"
+    }
+  },
+  "ventas.servicio.abrir": {
+    "porDefecto": "Abrir servicio",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/servicio/textos-del-servicio.ts",
+        "nombre": "textosDelServicio"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-010"
+    }
+  },
+  "ventas.servicio.cerrar": {
+    "porDefecto": "Cerrar servicio",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/servicio/textos-del-servicio.ts",
+        "nombre": "textosDelServicio"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-010"
+    }
+  },
+  "ventas.servicio.abierto": {
+    "porDefecto": "Abierto",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/servicio/textos-del-servicio.ts",
+        "nombre": "textosDelServicio"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-010"
+    }
+  },
+  "ventas.servicio.cerrado": {
+    "porDefecto": "Cerrado",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/servicio/textos-del-servicio.ts",
+        "nombre": "textosDelServicio"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-010"
+    }
+  },
+  "ventas.servicio.mesas_abiertas": {
+    "porDefecto": "Mesas con cuenta abierta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/servicio/textos-del-servicio.ts",
+        "nombre": "textosDelServicio"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-010"
+    }
+  },
+  "ventas.servicio.total_cobrado": {
+    "porDefecto": "Total cobrado",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/servicio/textos-del-servicio.ts",
+        "nombre": "textosDelServicio"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-010"
+    }
+  },
+  "ventas.servicio.abrio": {
+    "porDefecto": "Abrió",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/servicio/textos-del-servicio.ts",
+        "nombre": "textosDelServicio"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-010"
+    }
+  },
+  "ventas.servicio.cerro": {
+    "porDefecto": "Cerró",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/servicio/textos-del-servicio.ts",
+        "nombre": "textosDelServicio"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-010"
+    }
+  },
+  "ventas.servicio.vacio": {
+    "porDefecto": "Todavía no hay servicios",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/servicio/textos-del-servicio.ts",
+        "nombre": "textosDelServicio"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-010"
+    }
+  },
+  "ventas.servicio.ver_mas": {
+    "porDefecto": "Ver más",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/servicio/textos-del-servicio.ts",
+        "nombre": "textosDelServicio"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-010"
+    }
+  }
+}

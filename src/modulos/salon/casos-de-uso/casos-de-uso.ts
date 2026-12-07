@@ -1,10 +1,12 @@
 import type { DependenciasDeSalon } from "./contrato";
 import type { DECLARACIONES } from "./declaraciones";
 import { armarCambioDeMesa } from "./cambio-de-mesa";
+import { armarCerrarMesaACuenta } from "./cerrar-mesa-a-cuenta";
 import { armarCobro } from "./cobro";
 import { armarDivision } from "./dividir";
 import { armarEnvios } from "./envios";
 import { armarMesas } from "./mesas";
+import { armarOcupacion } from "./ocupacion";
 import { armarPedido } from "./pedido";
 import { armarUnion } from "./unir";
 
@@ -16,8 +18,10 @@ export function crearCasosDeUsoDeSalon(dependencias: DependenciasDeSalon) {
   return {
     ...armarMesas(dependencias),
     ...armarPedido(dependencias),
+    ...armarOcupacion(dependencias),
     ...armarCambioDeMesa(dependencias),
     ...armarCobro(dependencias),
+    ...armarCerrarMesaACuenta(dependencias),
     ...armarEnvios(dependencias),
     ...armarUnion(dependencias),
     ...armarDivision(dependencias),

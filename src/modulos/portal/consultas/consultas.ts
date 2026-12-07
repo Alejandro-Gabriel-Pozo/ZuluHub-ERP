@@ -3,6 +3,8 @@ import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { empresaId } from "../../../primitivas/identificadores/marca";
+import type { RepositorioDeCartas, RepositorioDeCuentasDeImagen } from "../../catalogo/publico";
+import type { RepositorioDeSucursales } from "../../empresas/publico";
 import { ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia, Transacciones } from "../../../puertos/transacciones";
 import type { CargaDeAutorizacion } from "../../../puertos/autorizacion";
@@ -13,6 +15,11 @@ import { DECLARACIONES_DE_CONSULTAS } from "./declaraciones";
 export type TxDeConsultasDePortal = Readonly<{
   autorizacion: CargaDeAutorizacion;
   portales: Pick<RepositorioDePortales, "delaEmpresa">;
+  /** Las sucursales de la empresa y la carta de cada una: lo que el editor del portal necesita para ofrecer su tarjeta o su zona. */
+  sucursales: Pick<RepositorioDeSucursales, "listar">;
+  cartasPublicas: Pick<RepositorioDeCartas, "deLaSucursal">;
+  /** Las cuentas de imagen ACTIVAS de la empresa: el logo del QR solo se trae de una cuenta que la empresa declaró y tiene activa. */
+  cuentasDeImagen: Pick<RepositorioDeCuentasDeImagen, "activas">;
 }>;
 
 export type DependenciasDeConsultasDePortal = Readonly<{
@@ -20,8 +27,20 @@ export type DependenciasDeConsultasDePortal = Readonly<{
   reglas: ReglasDeEmpresa;
 }>;
 
-/** El portal tal como lo ve quien lo administra. La dirección completa (el host) la arma la pantalla con el de la marca. */
-export type PortalParaAdministrar = Readonly<{ portal: Portal; rutaPublica: string }>;
+/** Una sucursal activa de la empresa que quien pide puede ver, y si su carta está en línea (sin carta, o fuera de línea: `false`, y no lleva tarjeta ni zona). */
+export type SucursalDelPortal = Readonly<{ id: string; nombre: string; cartaEnLinea: boolean }>;
+
+/**
+ * El portal tal como lo ve quien lo administra, con las sucursales que puede ver (SUPUESTO (DEC-CAT-008): solo las activas y solo las de su alcance, nunca «todas» por defecto). La dirección completa
+ * (el host) la arma la pantalla con el de la marca.
+ */
+export type PortalParaAdministrar = Readonly<{
+  portal: Portal;
+  rutaPublica: string;
+  sucursales: readonly SucursalDelPortal[];
+  /** Los nombres de las cuentas de imagen activas de la empresa. */
+  cuentasDeImagen: readonly string[];
+}>;
 
 /**
  * Las consultas del portal, de solo lectura: piden `vidrieras.ver` (los tres roles: el operador solo ve; guardar exige `vidrieras.administrar_portal` y alcance total).
@@ -42,8 +61,30 @@ export function crearConsultasDePortal(d: DependenciasDeConsultasDePortal) {
             () => tx.autorizacion.delActor(contexto),
           );
           if (!permiso.ok) return permiso;
-          const portal = await tx.portales.delaEmpresa(empresaId(contexto.empresaId));
-          return ok(portal === null ? null : { portal, rutaPublica: `/s/portal/${portal.codigo}` });
+          const empresa = empresaId(contexto.empresaId);
+          const portal = await tx.portales.delaEmpresa(empresa);
+          if (portal === null) return ok(null);
+          // Solo las sucursales activas del alcance de quien pide (el repositorio filtra por empresa y la base por RLS).
+          const alcance = await tx.autorizacion.sucursalesDelActor(contexto);
+          const visibles = (await tx.sucursales.listar(empresa)).filter(
+            (s) => s.activa && (alcance === "TODAS" || alcance.includes(s.id)),
+          );
+          const sucursales: SucursalDelPortal[] = [];
+          for (const s of visibles) {
+            const carta = await tx.cartasPublicas.deLaSucursal(empresa, s.id);
+            sucursales.push({
+              id: s.id,
+              nombre: s.nombre,
+              cartaEnLinea: carta?.estado === "EN_LINEA",
+            });
+          }
+          const cuentasDeImagen = (await tx.cuentasDeImagen.activas(empresa)).map((x) => x.cuenta);
+          return ok({
+            portal,
+            rutaPublica: `/s/portal/${portal.codigo}`,
+            sucursales,
+            cuentasDeImagen,
+          });
         },
       );
     },

@@ -1,0 +1,584 @@
+{
+  "portal.titulo": {
+    "porDefecto": "Portal",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-CAT-008"
+    }
+  },
+  "portal.aspecto": {
+    "porDefecto": "Aspecto",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-CAT-008"
+    }
+  },
+  "portal.modelo_a": {
+    "porDefecto": "A · Listado de tarjetas",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "variante-del-portal"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-008"
+    }
+  },
+  "portal.modelo_b": {
+    "porDefecto": "B · Imagen con tarjetas",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "variante-del-portal"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-008"
+    }
+  },
+  "portal.linea": {
+    "porDefecto": "Nombre de la empresa",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "linea-superior-del-portal"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-013"
+    }
+  },
+  "portal.tit": {
+    "porDefecto": "Texto debajo del nombre",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "titulo-del-portal"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-013"
+    }
+  },
+  "portal.enc": {
+    "porDefecto": "Encabezado",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "color-del-encabezado-del-portal"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-008"
+    }
+  },
+  "portal.pag": {
+    "porDefecto": "Página",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "color-de-la-pagina-del-portal"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-008"
+    }
+  },
+  "portal.detras": {
+    "porDefecto": "Detrás de la imagen",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "color-detras-de-la-imagen-del-portal"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-008"
+    }
+  },
+  "portal.mostrar": {
+    "porDefecto": "Volver a mostrar",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-CAT-008"
+    }
+  },
+  "portal.izquierda": {
+    "porDefecto": "Izquierda",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "izquierda-de-la-zona-del-portal"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-008"
+    }
+  },
+  "portal.arriba": {
+    "porDefecto": "Arriba",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "arriba-de-la-zona-del-portal"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-008"
+    }
+  },
+  "portal.ancho": {
+    "porDefecto": "Ancho",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "ancho-de-la-zona-del-portal"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-008"
+    }
+  },
+  "portal.alto": {
+    "porDefecto": "Alto",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "alto-de-la-zona-del-portal"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-008"
+    }
+  },
+  "portal.logo_direccion": {
+    "porDefecto": "Dirección del logo",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "logo-del-portal"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-008"
+    }
+  },
+  "portal.vista_previa": {
+    "porDefecto": "Vista previa",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-CAT-008"
+    }
+  },
+  "portal.ver_la_carta": {
+    "porDefecto": "Ver la carta de {nombre}",
+    "marcadores": ["nombre"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/servidor/portal-publico.ts",
+        "nombre": "portalParaLaPantalla"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-008"
+    }
+  },
+  "portal.volver": {
+    "porDefecto": "← PORTAL",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/servidor/portal-publico.ts",
+        "nombre": "enlaceAlPortalDeLaCarta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-008"
+    }
+  },
+  "portal.linea_por_defecto": {
+    "porDefecto": "Nuestros restaurantes",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/servidor/portal-publico.ts",
+        "nombre": "portalParaLaPantalla"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-008"
+    }
+  },
+  "portal.titulo_por_defecto": {
+    "porDefecto": "Hacé clic en el restaurante",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/servidor/portal-publico.ts",
+        "nombre": "portalParaLaPantalla"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-008"
+    }
+  },
+  "vidriera.buscar.etiqueta": {
+    "porDefecto": "Buscar en la carta"
+  },
+  "vidriera.buscar.un_resultado": {
+    "porDefecto": "1 resultado"
+  },
+  "vidriera.buscar.resultados": {
+    "porDefecto": "{cantidad} resultados",
+    "marcadores": ["cantidad"]
+  },
+  "vidriera.buscar.sin_resultados": {
+    "porDefecto": "No hay nada que diga «{texto}».",
+    "largoMaximo": 120,
+    "marcadores": ["texto"]
+  },
+  "vidriera.buscar.limpiar": {
+    "porDefecto": "Limpiar búsqueda"
+  },
+  "vidriera.indice.titulo": {
+    "porDefecto": "Secciones"
+  },
+  "vidriera.indice.ir": {
+    "porDefecto": "Ir al índice de secciones"
+  },
+  "vidriera.producto.agotado": {
+    "porDefecto": "Agotado"
+  },
+  "vidriera.producto.precios": {
+    "porDefecto": "Precios"
+  },
+  "vidriera.producto.cerrar": {
+    "porDefecto": "Cerrar"
+  },
+  "vidriera.producto.volver": {
+    "porDefecto": "Volver a la carta"
+  },
+  "vidriera.producto.ver_toda": {
+    "porDefecto": "Ver toda la carta"
+  },
+  "vidriera.producto.compartir": {
+    "porDefecto": "Compartir"
+  },
+  "vidriera.producto.enlace_copiado": {
+    "porDefecto": "Enlace copiado"
+  },
+  "vidriera.producto.enlace_no_copiado": {
+    "porDefecto": "No se pudo copiar el enlace. Probá de nuevo.",
+    "largoMaximo": 120
+  },
+  "vidriera.producto.no_esta": {
+    "porDefecto": "Este producto ya no está en la carta."
+  },
+  "vidriera.producto.con_a_eleccion": {
+    "porDefecto": "Con {grupo} a elección",
+    "marcadores": ["grupo"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/capacidades/experiencia/vidriera/vista.ts",
+        "nombre": "armarVistaDeVidriera"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-016"
+    }
+  },
+  "vidriera.pie.iva": {
+    "porDefecto": "Los precios incluyen IVA."
+  },
+  "catalogo.cuentas_de_fotos.titulo": {
+    "porDefecto": "Conectá tu cuenta de fotos",
+    "fuente": {
+      "decision": "DEC-CAT-001"
+    }
+  },
+  "catalogo.cuentas_de_fotos.cuenta": {
+    "porDefecto": "Pegá el nombre de tu cuenta",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "cuenta-de-foto"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-001"
+    }
+  },
+  "vidriera.libro.desliza": {
+    "porDefecto": "Desliza para ver el menú",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/vidriera/PlantillaLibro.tsx",
+        "nombre": "PlantillaLibro"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-003"
+    }
+  },
+  "vidriera.libro.indice": {
+    "porDefecto": "Índice",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/vidriera/PlantillaLibro.tsx",
+        "nombre": "PlantillaLibro"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-003"
+    }
+  },
+  "vidriera.libro.seccion_n_de_m": {
+    "porDefecto": "Sección {n} de {m}",
+    "marcadores": ["n", "m"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/vidriera/PlantillaLibro.tsx",
+        "nombre": "PlantillaLibro"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-003"
+    }
+  },
+  "vidriera.libro.anterior": {
+    "porDefecto": "Anterior",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/vidriera/PlantillaLibro.tsx",
+        "nombre": "PlantillaLibro"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-003"
+    }
+  },
+  "vidriera.libro.siguiente": {
+    "porDefecto": "Siguiente",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/vidriera/PlantillaLibro.tsx",
+        "nombre": "PlantillaLibro"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-003"
+    }
+  },
+  "vidriera.libro.menu": {
+    "porDefecto": "Menú",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/vidriera/PlantillaLibro.tsx",
+        "nombre": "PlantillaLibro"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-016"
+    }
+  },
+  "vidriera.guia.titulo": {
+    "porDefecto": "Guía de la carta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/vidriera/GuiaDelLibro.tsx",
+        "nombre": "GuiaDelLibro"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-023"
+    }
+  },
+  "vidriera.guia.subtitulo": {
+    "porDefecto": "Salsas, guarniciones, aderezos y otras preparaciones",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/vidriera/GuiaDelLibro.tsx",
+        "nombre": "GuiaDelLibro"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-023"
+    }
+  },
+  "vidriera.guia.enlace": {
+    "porDefecto": "¿No conocés alguna? Ver la guía",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/vidriera/DetalleDeProducto.tsx",
+        "nombre": "DetalleDeProducto"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-020"
+    }
+  },
+  "vidriera.libro.red_instagram": {
+    "porDefecto": "Instagram",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/vidriera/PlantillaLibro.tsx",
+        "nombre": "PlantillaLibro"
+      },
+      {
+        "como": "DATO",
+        "dato": "instagram-de-la-carta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-016"
+    }
+  },
+  "vidriera.libro.red_whatsapp": {
+    "porDefecto": "WhatsApp",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/vidriera/PlantillaLibro.tsx",
+        "nombre": "PlantillaLibro"
+      },
+      {
+        "como": "DATO",
+        "dato": "whatsapp-de-la-carta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-016"
+    }
+  },
+  "vidriera.libro.red_ubicacion": {
+    "porDefecto": "Ubicación",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/vidriera/PlantillaLibro.tsx",
+        "nombre": "PlantillaLibro"
+      },
+      {
+        "como": "DATO",
+        "dato": "ubicacion-de-la-carta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-016"
+    }
+  },
+  "vidriera.libro.red_facebook": {
+    "porDefecto": "Facebook",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/vidriera/PlantillaLibro.tsx",
+        "nombre": "PlantillaLibro"
+      },
+      {
+        "como": "DATO",
+        "dato": "facebook-de-la-carta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-016"
+    }
+  },
+  "catalogo.carta.mensaje_de_portada": {
+    "porDefecto": "Mensaje de portada",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "mensaje-de-portada-de-la-carta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-004"
+    }
+  },
+  "catalogo.carta.nombre_de_direccion": {
+    "porDefecto": "Nombre de la dirección",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "nombre-de-direccion-de-la-carta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-017"
+    }
+  },
+  "catalogo.carta.portada": {
+    "porDefecto": "Imagen de portada",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "portada-de-la-carta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-018"
+    }
+  },
+  "catalogo.error.nombre_de_direccion_en_uso": {
+    "porDefecto": "Ese nombre ya está en uso",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "nombre-de-direccion-de-la-carta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-017"
+    }
+  },
+  "catalogo.carta.modelo": {
+    "porDefecto": "Modelo",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "modelo-de-la-carta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-004"
+    }
+  },
+  "catalogo.carta.modelo_lista": {
+    "porDefecto": "Lista",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "modelo-de-la-carta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-004"
+    }
+  },
+  "catalogo.carta.modelo_libro": {
+    "porDefecto": "Libro",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "modelo-de-la-carta"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-004"
+    }
+  }
+}

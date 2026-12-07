@@ -72,13 +72,17 @@ function comoVidrieraPublicada(vidriera: VidrieraDeEjemplo): VidrieraPublicada {
     nombre: vidriera.nombre,
     rubro: RUBROS[vidriera.rubro],
     mensajeDePortada: null,
+    perillasDeModelo: [],
     identidad: {
       modelo: "LISTA",
       cara: null,
       colorPropio: null,
       colorDeLaEmpresa: null,
       logo: null,
+      portada: null,
     },
+    redes: { instagram: null, whatsapp: null, ubicacion: null, facebook: null },
+    cuentasDeImagen: [],
     ...complemento,
     secciones: vidriera.secciones.map((s) => ({
       ...s,
@@ -108,6 +112,16 @@ export function crearVidrieraPublicaFalsa(marcaPorCodigo: MarcaPorCodigo): Vidri
           ? null
           : comoVidrieraPublicada(vidriera),
       );
+    },
+    // Los códigos de ejemplo son cortos (no tienen la forma de un código real, que tiene 22 o más): la web los toma por nombres de dirección. El falso los resuelve como tales, a la marca dueña y a nadie más.
+    codigoDeLaDireccion(host, nombre) {
+      const duenia = marcaPorCodigo[nombre];
+      const existe = VIDRIERAS_DE_EJEMPLO.some((c) => c.codigo === nombre);
+      return Promise.resolve(existe && duenia === host.marcaId ? nombre : null);
+    },
+    // El falso no tiene empresas dueñas: en un host de marca, vacío; en uno de empresa, tampoco hay cartas de ejemplo asociadas.
+    listarDelHost() {
+      return Promise.resolve([]);
     },
   };
 }

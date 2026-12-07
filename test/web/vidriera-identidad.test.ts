@@ -41,6 +41,7 @@ vi.mock("../../apps/web/servidor/composicion", async () => {
     colorPropio,
     colorDeLaEmpresa,
     logo: null,
+    portada: null,
   });
   const ELEGIDAS: Record<string, ReturnType<typeof identidad>> = {
     "ejemplo-cafeteria": identidad("NOCHE", "#1f4e79", null),
@@ -49,6 +50,7 @@ vi.mock("../../apps/web/servidor/composicion", async () => {
   };
   return {
     web: {
+      portalPublico: () => ({ codigoDelPortalDeLaCarta: () => Promise.resolve(null) }),
       vidrieraPublica: () => ({
         porCodigo: async (puerta: never, codigo: string) => {
           const carta = await falsa.porCodigo(puerta, codigo);
@@ -56,6 +58,9 @@ vi.mock("../../apps/web/servidor/composicion", async () => {
             ? null
             : { ...carta, identidad: ELEGIDAS[codigo] ?? carta.identidad };
         },
+        // Los códigos de ejemplo son cortos: la web los toma por nombres de dirección y el falso los resuelve como tales.
+        codigoDeLaDireccion: (puerta: never, nombre: string) =>
+          falsa.codigoDeLaDireccion(puerta, nombre),
       }),
     },
   };

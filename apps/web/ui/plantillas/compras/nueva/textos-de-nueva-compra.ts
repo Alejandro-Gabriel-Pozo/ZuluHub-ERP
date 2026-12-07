@@ -24,9 +24,13 @@ export type TextosDeNuevaCompra = Readonly<{
   agregarProducto: string;
   comoSeCompra: string;
   cantidad: string;
+  /** «Peso recibido»: el peso real de una presentación de peso variable (texto de la maqueta `compra.html`, aprobado el 09/11/2026). */
+  pesoRecibido: string;
   precioPor: string;
   precio: string;
   entraATuStock: string;
+  /** «Declaralos en la ficha del proveedor»: dónde se corrige el punto de venta sin declarar (E1-03, dueño 05/12/2026). */
+  declaralosEnLaFicha: string;
   costoPorUnidadDeStock: string;
   sinPrecio: string;
   total: string;
@@ -38,6 +42,8 @@ export type TextosDeNuevaCompra = Readonly<{
   quitar: string;
   sinElegir: string;
   comprarYRecibir: string;
+  /** «Recibir»: el botón de la recepción separada (mismo componente, sin precio). */
+  recibir: string;
   enviando: string;
   reintentar: string;
   sinResultados: string;
@@ -46,6 +52,8 @@ export type TextosDeNuevaCompra = Readonly<{
   tipo: string;
   fechaDeLaFactura: string;
   vencimientoDePago: string;
+  periodo: string;
+  avisoPeriodoTardio: string;
   cantidadFacturada: string;
   precioNeto: string;
   iva: string;
@@ -53,6 +61,13 @@ export type TextosDeNuevaCompra = Readonly<{
   sinIvaDiscriminado: string;
   importes: string;
   percepciones: string;
+  percepcionIva: string;
+  percepcionOtrosNacionales: string;
+  percepcionIngresosBrutos: string;
+  percepcionMunicipal: string;
+  impuestoInterno: string;
+  otroTributo: string;
+  otroTributoDescripcion: string;
   totalCalculado: string;
   totalSegunLaFactura: string;
   totalCoincide: string;
@@ -66,6 +81,7 @@ export type TextosDeNuevaCompra = Readonly<{
 export function textosDeNuevaCompra(): TextosDeNuevaCompra {
   return {
     proveedor: texto({}, "compras.compra.proveedor"),
+    declaralosEnLaFicha: texto({}, "compras.error.puntos_de_venta_donde"),
     agregarProveedor: texto({}, "compras.ficha.agregar_proveedor"),
     yaExisteUnProveedor: texto({}, "compras.ficha.ya_existe_un_proveedor_con_ese_nombre"),
     agregar: texto({}, "compras.ficha.agregar"),
@@ -78,6 +94,7 @@ export function textosDeNuevaCompra(): TextosDeNuevaCompra {
     agregarProducto: texto({}, "catalogo.seccion.agregar_producto"),
     comoSeCompra: texto({}, "compras.compra.como_se_compra"),
     cantidad: texto({}, "compras.compra.cantidad"),
+    pesoRecibido: texto({}, "compras.recepcion.peso_recibido"),
     precioPor: texto({}, "compras.compra.precio_por"),
     precio: texto({}, "fiscal.pantalla.emitir_precio"),
     entraATuStock: texto({}, "compras.compra.entra_a_tu_stock"),
@@ -92,6 +109,7 @@ export function textosDeNuevaCompra(): TextosDeNuevaCompra {
     quitar: texto({}, "catalogo.accion.quitar"),
     sinElegir: texto({}, "catalogo.dato.sin_elegir"),
     comprarYRecibir: texto({}, "compras.compra.comprar_y_recibir"),
+    recibir: texto({}, "compras.recepcion.recibir"),
     enviando: texto({}, "conexion.enviando"),
     reintentar: texto({}, "estado.reintentar"),
     sinResultados: texto({}, "catalogo.lista.sin_resultados"),
@@ -99,6 +117,8 @@ export function textosDeNuevaCompra(): TextosDeNuevaCompra {
     tipo: texto({}, "compras.factura.tipo"),
     fechaDeLaFactura: texto({}, "compras.factura.fecha_de_la_factura"),
     vencimientoDePago: texto({}, "compras.factura.vencimiento_de_pago"),
+    periodo: texto({}, "compras.factura.periodo"),
+    avisoPeriodoTardio: texto({}, "compras.factura.aviso_periodo_tardio"),
     cantidadFacturada: texto({}, "compras.factura.cantidad_facturada"),
     precioNeto: texto({}, "compras.factura.precio_neto"),
     iva: texto({}, "compras.factura.iva"),
@@ -106,6 +126,13 @@ export function textosDeNuevaCompra(): TextosDeNuevaCompra {
     sinIvaDiscriminado: texto({}, "compras.factura.sin_iva_discriminado"),
     importes: texto({}, "compras.factura.importes"),
     percepciones: texto({}, "compras.factura.percepciones"),
+    percepcionIva: texto({}, "compras.factura.percepcion_iva"),
+    percepcionOtrosNacionales: texto({}, "compras.factura.percepcion_otros_nacionales"),
+    percepcionIngresosBrutos: texto({}, "compras.factura.percepcion_ingresos_brutos"),
+    percepcionMunicipal: texto({}, "compras.factura.percepcion_municipal"),
+    impuestoInterno: texto({}, "compras.factura.impuesto_interno"),
+    otroTributo: texto({}, "compras.factura.otro_tributo"),
+    otroTributoDescripcion: texto({}, "compras.factura.otro_tributo_descripcion"),
     totalCalculado: texto({}, "compras.factura.total_calculado"),
     totalSegunLaFactura: texto({}, "compras.factura.total_segun_la_factura"),
     totalCoincide: texto({}, "compras.error.total_coincide"),

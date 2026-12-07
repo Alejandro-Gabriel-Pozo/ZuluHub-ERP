@@ -138,6 +138,20 @@ afterEach(() => {
 });
 
 describe("PantallaDeCobro: la vista", () => {
+  it("en el celular (390 px) el selector «Medio» muestra el medio elegido y el importe entra en su recuadro", async () => {
+    await hoja();
+    const selector = medio().element() as HTMLSelectElement;
+    expect(selector.selectedOptions[0]?.text).toBe("Efectivo");
+    expect(selector.getBoundingClientRect().width).toBeGreaterThan(100);
+    expect(selector.scrollWidth).toBeLessThanOrEqual(selector.clientWidth);
+    const importe = campo("Importe").element();
+    const recuadro = importe.closest("[class*=fila]");
+    expect(importe.getBoundingClientRect().right).toBeLessThanOrEqual(
+      (recuadro as HTMLElement).getBoundingClientRect().right,
+    );
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+  });
+
   it("abre con el total, el efectivo con el total como importe y «Cobro completo»; sin violaciones de accesibilidad", async () => {
     await hoja();
     expect(document.querySelector("[data-total-del-cobro]")?.textContent).toBe("$ 1.000,00");
@@ -451,6 +465,58 @@ describe("PantallaDeCobro: cobrar", () => {
     expect(page.getByText("No se pudo cobrar. No se cobró nada.").elements()).toHaveLength(0);
   });
 
+  it("vender sin existencias (DEC-STK-011): el servidor avisa «Va a quedar en negativo. ¿Confirmás?»; «Cobrar» no confirma, «Confirmar» reenvía el MISMO pedido confirmando y se cobra", async () => {
+    let intento = 0;
+    const { cobrar } = await hoja({
+      cobrar: () => {
+        intento += 1;
+        return Promise.resolve(
+          intento <= 2
+            ? { ok: false, error: errorDeCodigo("STOCK_CONTROL_AVISA") }
+            : { ok: true, dato: VENTA },
+        );
+      },
+    });
+    await userEvent.fill(campo("Importe"), "1000");
+    await userEvent.click(boton("Cobrar"));
+    await expect.element(page.getByText("Va a quedar en negativo. ¿Confirmás?")).toBeVisible();
+    await expect.element(boton("Confirmar")).toBeVisible();
+    await expect.element(boton("Cancelar")).toBeVisible();
+    expect(page.getByText("No se pudo cobrar. No se cobró nada.").elements()).toHaveLength(0);
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    expect(pedidoDe(cobrar, 0)).not.toHaveProperty("confirmaciones");
+
+    // «Cobrar» solo no confirma: el servidor vuelve a avisar.
+    await userEvent.click(boton("Cobrar"));
+    await expect.element(boton("Confirmar")).toBeVisible();
+    expect(cobrar).toHaveBeenCalledTimes(2);
+    expect(pedidoDe(cobrar, 1)).not.toHaveProperty("confirmaciones");
+
+    await userEvent.click(boton("Confirmar"));
+    await expect.element(page.getByText("Ticket N.º 12")).toBeVisible();
+    expect(cobrar).toHaveBeenCalledTimes(3);
+    const sinConfirmar = pedidoDe(cobrar, 0);
+    const confirmado = pedidoDe(cobrar, 2);
+    expect(confirmado["confirmaciones"]).toEqual(["EXISTENCIA_NEGATIVA"]);
+    expect(confirmado["cuentaId"]).toBe(sinConfirmar["cuentaId"]);
+    expect(confirmado["ejemplarId"]).toBe(sinConfirmar["ejemplarId"]);
+    expect(confirmado["lineas"]).toEqual(sinConfirmar["lineas"]);
+    expect(confirmado["cobros"]).toEqual(sinConfirmar["cobros"]);
+  });
+
+  it("«Cancelar» después del aviso de existencia negativa vuelve al cobro sin mandar nada más y sin cobrar", async () => {
+    const { cobrar, alNuevaVenta } = await hoja({
+      cobrar: () => Promise.resolve({ ok: false, error: errorDeCodigo("STOCK_CONTROL_AVISA") }),
+    });
+    await userEvent.click(boton("Cobrar"));
+    await userEvent.click(boton("Cancelar"));
+    expect(page.getByText("Va a quedar en negativo. ¿Confirmás?").elements()).toHaveLength(0);
+    expect(page.getByRole("button", { name: "Confirmar", exact: true }).elements()).toHaveLength(0);
+    await expect.element(boton("Cobrar")).toBeEnabled();
+    expect(cobrar).toHaveBeenCalledTimes(1);
+    expect(alNuevaVenta).not.toHaveBeenCalled();
+  });
+
   it("sin conexión no se puede enviar: «Cobrar» apagado con su motivo y la franja", async () => {
     const { cobrar } = await hoja();
     simularConexion(false);
@@ -462,6 +528,20 @@ describe("PantallaDeCobro: cobrar", () => {
     expect(cobrar).not.toHaveBeenCalled();
     simularConexion(true);
     await expect.element(boton("Cobrar")).toBeEnabled();
+  });
+  it("con el cobro ya hecho y la red cortada se ve «Cobrado» con su ticket y NO el aviso de que no se envió nada", async () => {
+    await hoja();
+    await userEvent.click(boton("Cobrar"));
+    await expect.element(page.getByText("Ticket N.º 12")).toBeVisible();
+    simularConexion(false);
+    await expect.element(page.getByText("Ticket N.º 12")).toBeVisible();
+    const aviso = page.getByText("Sin conexión. Cuando vuelva, podés seguir: no se envió nada.");
+    // El aviso no está a la vista: ni se dibuja ni se ve.
+    await vi.waitFor(() => {
+      expect(aviso.elements().filter((e) => e.checkVisibility())).toHaveLength(0);
+    });
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    simularConexion(true);
   });
 });
 
@@ -512,10 +592,38 @@ describe("PantallaDeCobro: el resultado y anular", () => {
     expect(alNuevaVenta).toHaveBeenCalledTimes(1);
   });
 
+  it("anular un ticket cobrado (VFCP-9): la hoja dice lo que se devuelve por medio, el total y manda SOLO la caja con que se cobró (nunca importes ni medios)", async () => {
+    const { anular } = await cobrada();
+    await userEvent.click(boton("Anular"));
+    await expect.element(page.getByRole("dialog").getByText("Se devuelve en caja:")).toBeVisible();
+    await expect
+      .element(
+        page.getByRole("dialog").getByRole("heading", { name: "Anular y devolver el dinero" }),
+      )
+      .toBeVisible();
+    await expect.element(page.getByRole("dialog").getByText("Efectivo")).toBeVisible();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    await userEvent.fill(campo("Motivo"), "Se cobró de más");
+    await userEvent.click(delCuadro("Anular y devolver el dinero"));
+    await expect.element(page.getByText("Anulado", { exact: true }).first()).toBeVisible();
+    const pedido = pedidoDe(anular, 0);
+    expect(pedido).toMatchObject({ cajaId: "caja-1" });
+    expect(Object.keys(pedido).sort()).toEqual(
+      [
+        "cajaId",
+        "claveIdempotencia",
+        "ejemplarBaseId",
+        "ejemplarNuevoId",
+        "motivo",
+        "ticketId",
+      ].sort(),
+    );
+  });
+
   it("anular sin motivo dice «Escribí el motivo» y no envía nada", async () => {
     const { anular } = await cobrada();
     await userEvent.click(boton("Anular"));
-    await userEvent.click(delCuadro("Anular"));
+    await userEvent.click(delCuadro("Anular y devolver el dinero"));
     await expect.element(page.getByText("Escribí el motivo")).toBeVisible();
     expect(anular).not.toHaveBeenCalled();
     expect(await violacionesDeAccesibilidad()).toEqual([]);
@@ -525,7 +633,7 @@ describe("PantallaDeCobro: el resultado y anular", () => {
     const { anular } = await cobrada();
     await userEvent.click(boton("Anular"));
     await userEvent.fill(campo("Motivo"), "  Se cobró de más  ");
-    await userEvent.click(delCuadro("Anular"));
+    await userEvent.click(delCuadro("Anular y devolver el dinero"));
     await expect.element(page.getByText("Anulado", { exact: true }).first()).toBeVisible();
     await expect.element(page.getByText("Se cobró de más")).toBeVisible();
     expect(anular).toHaveBeenCalledTimes(1);
@@ -554,7 +662,7 @@ describe("PantallaDeCobro: el resultado y anular", () => {
     });
     await userEvent.click(boton("Anular"));
     await userEvent.fill(campo("Motivo"), "Error de carga");
-    const confirmar = delCuadro("Anular");
+    const confirmar = delCuadro("Anular y devolver el dinero");
     tocar(confirmar);
     tocar(confirmar);
     await expect.element(page.getByText("Error de carga")).toBeVisible();
@@ -566,7 +674,7 @@ describe("PantallaDeCobro: el resultado y anular", () => {
     await cobrada({ anular: () => Promise.resolve(GENERICO) });
     await userEvent.click(boton("Anular"));
     await userEvent.fill(campo("Motivo"), "Error");
-    await userEvent.click(delCuadro("Anular"));
+    await userEvent.click(delCuadro("Anular y devolver el dinero"));
     await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
     await userEvent.click(delCuadro("Cancelar"));
     await expect.element(boton("Nueva venta")).toBeVisible();

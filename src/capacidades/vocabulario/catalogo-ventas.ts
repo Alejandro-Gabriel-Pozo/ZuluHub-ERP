@@ -8,6 +8,13 @@ const USO_DE_TEXTOS_DE_COBRAR = {
   nombre: "textosDeCobrar",
 } as const;
 const FUENTE_DE_COBRAR_COMO_LA_MAQUETA = { decision: "DEC-0769" } as const;
+const USO_DE_TEXTOS_DE_TICKETS_DEL_DIA = {
+  como: "FUNCION",
+  archivo: "apps/web/ui/plantillas/tickets-del-dia/textos-de-tickets-del-dia.ts",
+  nombre: "textosDeTicketsDelDia",
+} as const;
+const FUENTE_DE_DEVOLVER_EN_LA_FICHA = { decision: "DEC-VEN-005" } as const;
+const FUENTE_DE_ANULAR_COBRADO = { decision: "DEC-VEN-100" } as const;
 
 export const TEXTOS_DE_VENTAS = {
   // El genérico aprobado por el dueño el 30/10/2026 («Interfaz sobria»: mensaje genérico antes que uno por acción; `CLAUDE.md`); el mismo texto ya aprobado de `caja.error.accion_no_permitida`
@@ -141,6 +148,27 @@ export const TEXTOS_DE_VENTAS = {
   // TMP §1 nota), «Escribí el motivo» y «Anulado» (T5 y T4 de `textos-nuevos-pendientes.md`, aprobados: DDD fila 165, «T1 a T18 y T21 a T27»), «Nueva venta» (P10, aprobado el 15/11/2026: DDD:171, alcance f).
   "ventas.ticket.numero": { porDefecto: "Ticket N.º {numero}", marcadores: ["numero"] },
   "ventas.ticket.anular": { porDefecto: "Anular" },
+  // Anular un ticket COBRADO devuelve el dinero en la misma operación (VFCP-9): los cuatro textos nuevos los aprobó el dueño el 05/12/2026 (DEC-VEN-100; maqueta `anular-ticket-cobrado.html`).
+  "ventas.ticket.anular_y_devolver": {
+    porDefecto: "Anular y devolver el dinero",
+    usos: [USO_DE_TEXTOS_DE_COBRAR],
+    fuente: FUENTE_DE_ANULAR_COBRADO,
+  },
+  "ventas.ticket.devuelto_en_parte_antes": {
+    porDefecto: "Devuelto en parte antes",
+    usos: [USO_DE_TEXTOS_DE_COBRAR],
+    fuente: FUENTE_DE_ANULAR_COBRADO,
+  },
+  "ventas.ticket.se_devuelve_en_caja": {
+    porDefecto: "Se devuelve en caja:",
+    usos: [USO_DE_TEXTOS_DE_COBRAR],
+    fuente: FUENTE_DE_ANULAR_COBRADO,
+  },
+  "ventas.ticket.abrir_la_caja_para_devolver": {
+    porDefecto: "Hay que abrir la caja para devolver el dinero.",
+    usos: [USO_DE_TEXTOS_DE_COBRAR],
+    fuente: FUENTE_DE_ANULAR_COBRADO,
+  },
   "ventas.ticket.motivo": { porDefecto: "Motivo" },
   "ventas.ticket.motivo_obligatorio": { porDefecto: "Escribí el motivo" },
   "ventas.ticket.anulado": { porDefecto: "Anulado" },
@@ -161,7 +189,211 @@ export const TEXTOS_DE_VENTAS = {
   "ventas.ticket.estado.por_cobrar": { porDefecto: "Por cobrar" },
   "ventas.ticket.estado.cobrado_y_facturado": { porDefecto: "Cobrado y facturado" },
   "ventas.ticket.cobros": { porDefecto: "Cobros" },
+  // Devolver lo cobrado de un ticket desde su ficha (SUPUESTO (DEC-VEN-005) de Padre del 30/11/2026; la maqueta M3 es de otra cosa). «Devolver» figura «A CONFIRMAR» en M3 y «Devoluciones» es la sección de la ficha:
+  // los dos esperan la aceptación del orquestador por delegación (filas 173 y 174). El motivo, «Cancelar», «Anular», «Anulado» y el genérico reusan las claves aprobadas.
+  "ventas.ticket.devolver": {
+    porDefecto: "Devolver",
+    usos: [USO_DE_TEXTOS_DE_TICKETS_DEL_DIA],
+    fuente: FUENTE_DE_DEVOLVER_EN_LA_FICHA,
+  },
+  "ventas.ticket.devoluciones": {
+    porDefecto: "Devoluciones",
+    usos: [USO_DE_TEXTOS_DE_TICKETS_DEL_DIA],
+    fuente: FUENTE_DE_DEVOLVER_EN_LA_FICHA,
+  },
+  // Motivos que la persona puede corregir (DEC-PAN-122; tabla de textos aprobada por el dueño el 05/12/2026).
+  "ventas.error.caja_cerrada": {
+    porDefecto: "Hay que abrir la caja para cobrar.",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "src/composicion/errores-de-cobrar.ts",
+        nombre: "traducirErrorDeCobrar",
+      },
+    ],
+    fuente: { decision: "DEC-PAN-122" },
+  },
+  "ventas.error.caja_en_cierre": {
+    porDefecto: "La caja está en cierre. Cancelá el cierre para seguir vendiendo.",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "src/composicion/errores-de-cobrar.ts",
+        nombre: "traducirErrorDeCobrar",
+      },
+    ],
+    fuente: { decision: "DEC-PAN-122" },
+  },
+  "ventas.error.ticket_ya_anulado": {
+    porDefecto: "Ese ticket ya está anulado.",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "src/composicion/errores-de-cobrar.ts",
+        nombre: "traducirErrorDeCobrar",
+      },
+    ],
+    fuente: { decision: "DEC-PAN-122" },
+  },
   "ventas.error.ticket_con_factura_vigente": {
     porDefecto: "Primero acreditá la factura con una nota de crédito",
+  },
+  // Venta a cuenta corriente de total 0 (`venderACuenta`, CC-5): texto propio aprobado por el dueño el 26/11/2026 («Apruebo el texto», sobre el aviso de ventas en $0; DEC-VEN-003).
+  "ventas.error.venta_a_cero_a_cuenta": {
+    porDefecto: "No se puede cargar a cuenta una venta de $0.",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "src/composicion/errores-de-ventas.ts",
+        nombre: "traducirErrorDeVentas",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-003" },
+  },
+  // SERVICIO DE LA SUCURSAL (SAL-SRV; pedido del dueño 27/11/2026, respuestas 30/11/2026): textos PROPUESTOS por la sesión del salón, a aceptar por delegación (DEC-VEN-010). «Servicios»,
+  // «Servicio», «Abrir servicio» y «Cerrar servicio» son palabras del dueño; los demás salen del diseño `SAL-SRV` §6. «Motivo», «Volver», «Total» y el genérico reusan las claves ya aprobadas.
+  // Título de la pantalla y de la entrada del menú.
+  "ventas.servicio.titulo": {
+    porDefecto: "Servicios",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/servicio/textos-del-servicio.ts",
+        nombre: "textosDelServicio",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-010" },
+  },
+  // «Servicio 2»: el rótulo de un servicio, con su número.
+  "ventas.servicio.rotulo": {
+    porDefecto: "Servicio",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/servicio/textos-del-servicio.ts",
+        nombre: "rotuloDelServicio",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-010" },
+  },
+  // El botón de la franja cuando no hay servicio abierto.
+  "ventas.servicio.abrir": {
+    porDefecto: "Abrir servicio",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/servicio/textos-del-servicio.ts",
+        nombre: "textosDelServicio",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-010" },
+  },
+  // El botón de la franja cuando hay un servicio abierto.
+  "ventas.servicio.cerrar": {
+    porDefecto: "Cerrar servicio",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/servicio/textos-del-servicio.ts",
+        nombre: "textosDelServicio",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-010" },
+  },
+  // Estado de un servicio.
+  "ventas.servicio.abierto": {
+    porDefecto: "Abierto",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/servicio/textos-del-servicio.ts",
+        nombre: "textosDelServicio",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-010" },
+  },
+  // Estado de un servicio.
+  "ventas.servicio.cerrado": {
+    porDefecto: "Cerrado",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/servicio/textos-del-servicio.ts",
+        nombre: "textosDelServicio",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-010" },
+  },
+  // Encabezado de la lista de mesas que impiden cerrar el servicio.
+  "ventas.servicio.mesas_abiertas": {
+    porDefecto: "Mesas con cuenta abierta",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/servicio/textos-del-servicio.ts",
+        nombre: "textosDelServicio",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-010" },
+  },
+  // El total cobrado de un servicio, en su detalle.
+  "ventas.servicio.total_cobrado": {
+    porDefecto: "Total cobrado",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/servicio/textos-del-servicio.ts",
+        nombre: "textosDelServicio",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-010" },
+  },
+  // Quién y cuándo abrió el servicio, en la lista y el detalle.
+  "ventas.servicio.abrio": {
+    porDefecto: "Abrió",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/servicio/textos-del-servicio.ts",
+        nombre: "textosDelServicio",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-010" },
+  },
+  // Quién y cuándo cerró el servicio, en la lista y el detalle.
+  "ventas.servicio.cerro": {
+    porDefecto: "Cerró",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/servicio/textos-del-servicio.ts",
+        nombre: "textosDelServicio",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-010" },
+  },
+  // La lista de servicios sin ninguno.
+  "ventas.servicio.vacio": {
+    porDefecto: "Todavía no hay servicios",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/servicio/textos-del-servicio.ts",
+        nombre: "textosDelServicio",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-010" },
+  },
+  // Enlace a la página que sigue de la lista de servicios y del detalle.
+  "ventas.servicio.ver_mas": {
+    porDefecto: "Ver más",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/servicio/textos-del-servicio.ts",
+        nombre: "textosDelServicio",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-010" },
   },
 } as const;

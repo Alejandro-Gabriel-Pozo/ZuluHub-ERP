@@ -77,19 +77,32 @@ describe("la factura que sale", () => {
       numero: "1187",
       fecha: "2026-11-20",
       vencimientoDePago: null,
+      periodo: null,
       lineas: [{ renglon: 1, cantidadFacturada: "2000", precioNeto: "1.5", alicuota: "21" }],
-      percepciones: null,
+      percepciones: [],
       totalSegunFactura: "3630.00",
       cuitDelProveedor: null,
     });
   });
 
+  it("el período sale como el mes (AAAA-MM); vacío es null (el mes de la fecha); no es obligatorio", () => {
+    const con = (periodo: string) =>
+      facturaParaElServidor(factura({ periodo }), [renglon()], SIN_COTIZAR, false);
+    expect(con("2026-12-01")).toMatchObject({ periodo: "2026-12" });
+    expect(con("2026-09-17")).toMatchObject({ periodo: "2026-09" });
+    expect(con("")).toMatchObject({ periodo: null });
+  });
+
   it("lo que la persona escribe pisa lo precargado; una B o C no manda alícuota", () => {
-    let f = factura({ tipo: "FACTURA_B", percepciones: "10.50", vencimientoDePago: "2026-12-01" });
+    let f = factura({
+      tipo: "FACTURA_B",
+      percepciones: { importes: { PERCEPCION_IVA: "10.50" }, descripcion: "" },
+      vencimientoDePago: "2026-12-01",
+    });
     f = conLinea(f, 1, { cantidad: "1999", precio: "2", alicuota: "10.5" });
     expect(facturaParaElServidor(f, [renglon()], SIN_COTIZAR, false)).toMatchObject({
       lineas: [{ cantidadFacturada: "1999", precioNeto: "2", alicuota: null }],
-      percepciones: "10.50",
+      percepciones: [{ tipo: "PERCEPCION_IVA", importe: "10.50" }],
       vencimientoDePago: "2026-12-01",
     });
     expect(
@@ -117,6 +130,7 @@ describe("la factura que sale", () => {
           cantidadEnStock: "2000.0000",
           importe: "3000.00",
           costoPorUnidadDeStock: "1.500000",
+          entraAlStock: true,
         },
       ],
     ]);
@@ -156,7 +170,7 @@ describe("la factura que sale", () => {
     ).toEqual({
       tipo: "FACTURA_A",
       lineas: [{ cantidadFacturada: "2000", precioNeto: "1.5", alicuota: "21" }],
-      percepciones: null,
+      percepciones: [],
       totalSegunFactura: "3630.00",
     });
     expect(facturaParaCotizar(factura(), [], SIN_COTIZAR)).toBeNull();

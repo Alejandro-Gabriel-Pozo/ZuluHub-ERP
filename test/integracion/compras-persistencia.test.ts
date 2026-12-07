@@ -12,8 +12,9 @@ import {
 import {
   CLASES_DE_COMPROBANTE_DE_PROVEEDOR,
   NIVELES_DE_COMPRA,
+  SELLOS_DE_NIVEL_DEL_COMPROBANTE,
 } from "../../src/modulos/compras/dominio/niveles";
-import { MEDIOS_DE_PAGO } from "../../src/modulos/compras/dominio/pago";
+import { MEDIOS_DE_LA_CABECERA, MEDIOS_DE_PAGO } from "../../src/modulos/compras/dominio/pago";
 import type { BaseDePruebas } from "./global";
 
 /**
@@ -24,11 +25,13 @@ import type { BaseDePruebas } from "./global";
  */
 
 const base = inject("baseDePruebas");
-/** Los tres que el caso de uso devuelve con el id de la ganadora (objeto), no como código simple. */
+/** Los que el caso de uso devuelve con el id de la ganadora (objeto), no como código simple. */
 const CON_ID = new Set([
   "REMITO_YA_REGISTRADO",
   "COMPROBANTE_YA_REGISTRADO",
   "COMPROBANTE_YA_PAGADO",
+  "FACTURA_YA_REEMPLAZADA",
+  "SALIDA_YA_MARCADA",
 ]);
 const TABLAS = [
   "configuracion_de_compras",
@@ -56,8 +59,15 @@ const TABLAS = [
   "tolerancia_de_compras",
   "tolerancia_aplicada_de_conciliacion",
   "diferencia_de_compra",
+  "vinculo_de_diferencia",
+  "cobertura_de_documento",
   "devolucion_a_proveedor",
   "linea_de_devolucion",
+  "correccion_de_lo_recibido",
+  "rubro_de_gasto",
+  "imputacion_de_comprobante",
+  "salida_de_dinero_con_gasto",
+  "salida_marcada",
 ];
 
 describe.skipIf(base === null)("compras: la persistencia contra el esquema real", () => {
@@ -95,15 +105,50 @@ describe.skipIf(base === null)("compras: la persistencia contra el esquema real"
       join(import.meta.dirname, "../../migraciones", "0085_compras_notas_de_credito.sql"),
       "utf8",
     );
+    const notasDeDebito = await readFile(
+      join(import.meta.dirname, "../../migraciones", "0111_compras_notas_de_debito.sql"),
+      "utf8",
+    );
+    const reemplazo = await readFile(
+      join(import.meta.dirname, "../../migraciones", "0112_compras_reemplazo_de_factura.sql"),
+      "utf8",
+    );
     const devoluciones = await readFile(
       join(import.meta.dirname, "../../migraciones", "0084_compras_devoluciones.sql"),
       "utf8",
     );
+    const correccionDeLoRecibido = await readFile(
+      join(import.meta.dirname, "../../migraciones", "0098_correccion_de_lo_recibido.sql"),
+      "utf8",
+    );
+    const gastos = await readFile(
+      join(import.meta.dirname, "../../migraciones", "0129_rubros_de_gasto_e_imputacion.sql"),
+      "utf8",
+    );
+    const marcas = await readFile(
+      join(import.meta.dirname, "../../migraciones", "0135_salida_de_dinero_con_gasto.sql"),
+      "utf8",
+    );
+    // 0146: los vínculos de una diferencia con su documento y la cobertura de cada documento.
+    const vinculos = await readFile(
+      join(
+        import.meta.dirname,
+        "../../migraciones",
+        "0146_compras_diferencias_esperando_documento.sql",
+      ),
+      "utf8",
+    );
     const fijas = [
+      ...vinculos.matchAll(/CONSTRAINT = '(\w+)'/g),
+      ...marcas.matchAll(/CONSTRAINT = '(\w+)'/g),
+      ...gastos.matchAll(/CONSTRAINT = '(\w+)'/g),
+      ...correccionDeLoRecibido.matchAll(/CONSTRAINT = '(\w+)'/g),
       ...migracion.matchAll(/CONSTRAINT = '(\w+)'/g),
       ...ordenes.matchAll(/CONSTRAINT = '(\w+)'/g),
       ...diferencias.matchAll(/CONSTRAINT = '(\w+)'/g),
       ...notas.matchAll(/CONSTRAINT = '(\w+)'/g),
+      ...notasDeDebito.matchAll(/CONSTRAINT = '(\w+)'/g),
+      ...reemplazo.matchAll(/CONSTRAINT = '(\w+)'/g),
       // De 0084 solo cuenta lo de compras: la función de stock que vuelve a definir (`renglon_de_movimiento_validar`) tiene sus restricciones en stock.
       ...(devoluciones
         .split("CREATE OR REPLACE FUNCTION renglon_de_movimiento_validar")[0]
@@ -128,6 +173,7 @@ describe.skipIf(base === null)("compras: la persistencia contra el esquema real"
       ...deLaTabla("solo_por_disparadores", [
         "saldo_de_linea_de_recepcion",
         "saldo_de_linea_de_comprobante",
+        "salida_marcada",
       ]),
     ];
     expect(fijas.length).toBeGreaterThanOrEqual(3);
@@ -211,8 +257,9 @@ describe.skipIf(base === null)("compras: la persistencia contra el esquema real"
       [...NIVELES_DE_COMPRA].sort(),
     );
     expect(await valores("recepcion", "recepcion_nivel_ck")).toEqual([...NIVELES_DE_COMPRA].sort());
+    // El sello de nivel del comprobante suma GASTO (0129); los demás niveles no (un gasto no tiene recepción, conciliación ni nivel de operación).
     expect(await valores("comprobante_de_proveedor", "cp_nivel_ck")).toEqual(
-      [...NIVELES_DE_COMPRA].sort(),
+      [...SELLOS_DE_NIVEL_DEL_COMPROBANTE].sort(),
     );
     expect(await valores("conciliacion", "conciliacion_nivel_ck")).toEqual(
       [...NIVELES_DE_COMPRA].sort(),
@@ -232,8 +279,11 @@ describe.skipIf(base === null)("compras: la persistencia contra el esquema real"
     expect(await valores("linea_de_comprobante", "linea_de_comprobante_alicuota_ck")).toEqual(
       [...ALICUOTAS_DE_COMPRA].sort(),
     );
-    expect(await valores("pago_de_comprobante", "pago_medio_ck")).toEqual(
+    expect(await valores("medio_de_un_pago", "medio_de_un_pago_medio_ck")).toEqual(
       [...MEDIOS_DE_PAGO].sort(),
+    );
+    expect(await valores("pago_de_comprobante", "pago_medio_ck")).toEqual(
+      [...MEDIOS_DE_LA_CABECERA].sort(),
     );
     expect(await valores("tributo_de_comprobante", "tributo_tipo_ck")).toEqual(
       [...TIPOS_DE_TRIBUTO].sort(),

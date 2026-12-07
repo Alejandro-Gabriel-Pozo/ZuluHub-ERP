@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ContenedorDeLetra } from "../../../../../ui/plantillas/vidriera/ContenedorDeLetra.cliente";
+import { LetraDeLaCarta } from "../../../../../ui/plantillas/vidriera/LetraDeLaCarta";
 import { PaginaDeProducto } from "../../../../../ui/plantillas/vidriera/PaginaDeProducto";
 import { productoParaLaPantalla } from "../../../../../servidor/vidriera";
 import {
@@ -44,14 +44,14 @@ export default async function PaginaDelProducto({ params }: Props) {
         css={tema === null ? "" : cssDelTemaDeLaCarta(tema)}
         nonce={await nonceDelPedido()}
       />
-      <ContenedorDeLetra letraBase={vista.letraBase}>
+      <LetraDeLaCarta>
         <PaginaDeProducto
           producto={datos.producto}
           vidriera={vista.nombre}
           hrefDeLaVidriera={`${vista.hrefDeLaVidriera}#${datos.producto.seccion}`}
           textos={textos}
         />
-      </ContenedorDeLetra>
+      </LetraDeLaCarta>
     </>
   );
 }

@@ -13,12 +13,13 @@ import {
   type FilaDelDetalle,
 } from "./dominio/detalle-del-control";
 import type { LecturasDeVentas } from "./persistencia/repositorio-de-lecturas";
+import type { RepositorioDeServicios } from "./persistencia/repositorio-de-servicios";
 
 /**
  * LO QUE VENTAS REVISA AL CIERRE DEL DÍA (E4 §3.15): implementa `AporteAlCierreDelDia` de `cierre`, que la composición registra. Solo lee y
- * reporta; el reconocimiento (quién y por qué) lo guarda `cierre`. Seis controles, por jornada `(sucursal, fecha de negocio)`:
+ * reporta; el reconocimiento (quién y por qué) lo guarda `cierre`. Siete controles, por jornada `(sucursal, fecha de negocio)`:
  * `cuentas_abiertas` BLOQUEA (una cuenta abierta no se puede cerrar ni cobrar mientras se audita; la salida es anularla), `tickets_por_cobrar`
- * y `cortesias` piden reconocimiento, y `anulaciones`, `correcciones` y `pendientes_de_facturar` informan. Determinista: la misma jornada da
+ * y `cortesias` piden reconocimiento, y `anulaciones`, `correcciones`, `pendientes_de_facturar` y `tickets_a_cuenta_corriente` (los cargados a la cuenta de un cliente, CC-2) informan. Determinista: la misma jornada da
  * la misma huella. `congelarEnTx` no escribe (tickets, anulaciones y correcciones ya son inmutables y con quién y cuándo). Si una lectura
  * falla, `APORTE_NO_DISPONIBLE`: el día no se cierra con un dato que no se pudo leer.
  */
@@ -31,6 +32,8 @@ export type TxDeAporteDeVentas = Readonly<{
     | "anulacionesDeLaJornada"
     | "correccionesDeLaJornada"
   >;
+  /** SAL-SRV: el servicio abierto de la sucursal (0119): un servicio sin cerrar impide empezar el cierre del día. */
+  servicios: Pick<RepositorioDeServicios, "abiertoDeLaSucursal">;
 }>;
 
 function control(
@@ -55,14 +58,24 @@ async function leerControles(
 ): Promise<ControlDelDia[]> {
   const l = tx.lecturasDeVentas;
   const { empresaId, sucursalId, fechaDeNegocio } = jornada;
-  const [abiertas, tickets, cortesias, anulaciones, correcciones] = await Promise.all([
+  const [abiertas, tickets, cortesias, anulaciones, correcciones, servicio] = await Promise.all([
     l.cuentasAbiertas(empresaId, sucursalId),
     l.ticketsDeLaJornada(empresaId, sucursalId, fechaDeNegocio),
     l.cortesiasDeLaJornada(empresaId, sucursalId, fechaDeNegocio),
     l.anulacionesDeLaJornada(empresaId, sucursalId, fechaDeNegocio),
     l.correccionesDeLaJornada(empresaId, sucursalId, fechaDeNegocio),
+    tx.servicios.abiertoDeLaSucursal(empresaId, sucursalId, "VER"),
   ]);
   return [
+    // SAL-SRV (D6): un servicio todavía abierto de esta jornada (o de una anterior) impide empezar el cierre del día; la salida es cerrarlo (resolviendo las mesas). Uno abierto de una jornada POSTERIOR no.
+    control(
+      "servicio_sin_cerrar",
+      "BLOQUEA",
+      "ventas.servicio",
+      servicio !== null && servicio.fechaNegocio <= fechaDeNegocio
+        ? [{ numero: servicio.numero, id: servicio.id, datos: servicio.fechaNegocio }]
+        : [],
+    ),
     control(
       "cuentas_abiertas",
       "BLOQUEA",
@@ -73,8 +86,17 @@ async function leerControles(
       "tickets_por_cobrar",
       "RECONOCIBLE",
       "ventas.ticket",
+      // Un ticket cargado a la cuenta corriente de un cliente (CC-2) es una venta a crédito, no un olvido de cobrar: no se reconoce todos los días; lo cuenta el control de abajo.
       tickets
-        .filter((t) => t.estado === "EMITIDO")
+        .filter((t) => t.estado === "EMITIDO" && t.cargadoAParteId === null)
+        .map((t) => ({ numero: t.numero, id: t.ticketId, datos: t.totalVigente })),
+    ),
+    control(
+      "tickets_a_cuenta_corriente",
+      "INFORMA",
+      "ventas.ticket",
+      tickets
+        .filter((t) => t.estado === "EMITIDO" && t.cargadoAParteId !== null)
         .map((t) => ({ numero: t.numero, id: t.ticketId, datos: t.totalVigente })),
     ),
     control(

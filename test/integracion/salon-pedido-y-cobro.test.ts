@@ -39,6 +39,7 @@ describe.skipIf(base === null)("salón: pedido, envío, cambio de mesa y cobro",
         numero: n,
         forma: "CUADRADA",
         tamano: "CHICA",
+        sillas: 4,
         columna: 1 + ((n - 1) % 7) * 2,
         fila: 1 + Math.floor((n - 1) / 7) * 2,
       }),
@@ -47,7 +48,7 @@ describe.skipIf(base === null)("salón: pedido, envío, cambio de mesa y cobro",
   };
   const pedido = async (mesaId: string, escenario = e) => {
     const r = valorDe(
-      await m.salon.tomarPedido(escenario.gerente, { cuentaId: nuevoId(), mesaId }),
+      await m.salon.tomarPedido(escenario.gerente, { comensales: 2, cuentaId: nuevoId(), mesaId }),
     );
     return r.cuentaId;
   };
@@ -76,6 +77,7 @@ describe.skipIf(base === null)("salón: pedido, envío, cambio de mesa y cobro",
     contexto = e.gerente,
   ) => m.salon.enviarACocina(contexto, { envioId, cuentaId: cuenta, claveIdempotencia: clave });
   const cobro = (cuenta: string, total: string, cambios = {}) => ({
+    sucursalDeTrabajo: e.sucursal,
     claveIdempotencia: nuevaClave(),
     cuentaId: cuenta,
     ejemplarId: nuevoId(),
@@ -103,16 +105,16 @@ describe.skipIf(base === null)("salón: pedido, envío, cambio de mesa y cobro",
   it("I5: dos mozos que tocan «Tomar pedido» a la vez reciben la misma cuenta (yaExistia); repetir no abre otra", async () => {
     const { id } = await mesa();
     const [a, b] = await Promise.all([
-      m.salon.tomarPedido(e.gerente, { cuentaId: nuevoId(), mesaId: id }),
-      m.salon.tomarPedido(e.administrador, { cuentaId: nuevoId(), mesaId: id }),
+      m.salon.tomarPedido(e.gerente, { comensales: 2, cuentaId: nuevoId(), mesaId: id }),
+      m.salon.tomarPedido(e.administrador, { comensales: 2, cuentaId: nuevoId(), mesaId: id }),
     ]);
     const [x, y] = [valorDe(a), valorDe(b)];
     expect(x.cuentaId).toBe(y.cuentaId);
     expect([x.yaExistia, y.yaExistia].filter((v) => !v)).toHaveLength(1);
     const otra = valorDe(
-      await m.salon.tomarPedido(e.gerente, { cuentaId: x.cuentaId, mesaId: id }),
+      await m.salon.tomarPedido(e.gerente, { comensales: 2, cuentaId: x.cuentaId, mesaId: id }),
     );
-    expect(otra).toEqual({ cuentaId: x.cuentaId, yaExistia: true });
+    expect(otra).toMatchObject({ cuentaId: x.cuentaId, yaExistia: true });
     expect(
       await m.contar(
         "select count(*) as n from cuenta_consumo where ancla_id = $1 and estado = 'ABIERTA'",
@@ -131,13 +133,17 @@ describe.skipIf(base === null)("salón: pedido, envío, cambio de mesa y cobro",
   it("tomar pedido en una mesa desactivada o de otra empresa: MESA_INACTIVA / MESA_NO_ENCONTRADA", async () => {
     const { id } = await mesa();
     valorDe(await m.salon.desactivarMesa(e.gerente, { mesaId: id }));
-    expect(await m.salon.tomarPedido(e.gerente, { cuentaId: nuevoId(), mesaId: id })).toEqual({
+    expect(
+      await m.salon.tomarPedido(e.gerente, { comensales: 2, cuentaId: nuevoId(), mesaId: id }),
+    ).toEqual({
       ok: false,
       error: "MESA_INACTIVA",
     });
     const otra = await m.escenario();
     const { id: viva } = await mesa();
-    expect(await m.salon.tomarPedido(otra.gerente, { cuentaId: nuevoId(), mesaId: viva })).toEqual({
+    expect(
+      await m.salon.tomarPedido(otra.gerente, { comensales: 2, cuentaId: nuevoId(), mesaId: viva }),
+    ).toEqual({
       ok: false,
       error: "MESA_NO_ENCONTRADA",
     });
@@ -346,13 +352,13 @@ describe.skipIf(base === null)("salón: pedido, envío, cambio de mesa y cobro",
       valorDe(
         await m.salon.cambiarDeMesa(e.gerente, { cuentaId: cuenta, mesaDestinoId: destino.id }),
       ),
-    ).toEqual({ yaExistia: false });
+    ).toEqual({ yaExistia: false, excedeLasSillas: false });
     const antes = (await m.auditoria(e.empresa, "MESA_CAMBIADA")).length;
     expect(
       valorDe(
         await m.salon.cambiarDeMesa(e.gerente, { cuentaId: cuenta, mesaDestinoId: destino.id }),
       ),
-    ).toEqual({ yaExistia: true });
+    ).toEqual({ yaExistia: true, excedeLasSillas: false });
     expect((await m.auditoria(e.empresa, "MESA_CAMBIADA")).length).toBe(antes);
     expect(await cuentaDeLaMesa(origen.id)).toBeUndefined();
     expect(await cuentaDeLaMesa(destino.id)).toBe(cuenta);
@@ -483,7 +489,9 @@ describe.skipIf(base === null)("salón: pedido, envío, cambio de mesa y cobro",
     expect(await cuentaDeLaMesa(id)).toBeUndefined();
     // La mesa quedó libre: se puede tomar un pedido nuevo.
     expect(
-      valorDe(await m.salon.tomarPedido(e.gerente, { cuentaId: nuevoId(), mesaId: id })).yaExistia,
+      valorDe(
+        await m.salon.tomarPedido(e.gerente, { comensales: 2, cuentaId: nuevoId(), mesaId: id }),
+      ).yaExistia,
     ).toBe(false);
   });
 
@@ -498,17 +506,19 @@ describe.skipIf(base === null)("salón: pedido, envío, cambio de mesa y cobro",
         numero: n,
         forma: "CUADRADA",
         tamano: "CHICA",
+        sillas: 4,
         columna: 1,
         fila: 1,
       }),
     );
     const cuenta = valorDe(
-      await m.salon.tomarPedido(x.gerente, { cuentaId: nuevoId(), mesaId }),
+      await m.salon.tomarPedido(x.gerente, { comensales: 2, cuentaId: nuevoId(), mesaId }),
     ).cuentaId;
     await plato(cuenta, {}, x);
     valorDe(await enviar(cuenta, nuevoId(), nuevaClave(), x.gerente));
     const otraCaja = await m.cajaAbierta(x);
     const r = await m.salon.cobrarMesa(x.gerente, {
+      sucursalDeTrabajo: x.sucursal,
       claveIdempotencia: nuevaClave(),
       cuentaId: cuenta,
       ejemplarId: nuevoId(),
@@ -550,16 +560,25 @@ describe.skipIf(base === null)("salón: pedido, envío, cambio de mesa y cobro",
           numero: i + 1,
           forma: "CUADRADA",
           tamano: "CHICA",
+          sillas: 4,
           columna: 1 + i * 2,
           fila: 1,
         }),
       );
     }
     const c1 = valorDe(
-      await m.salon.tomarPedido(x.gerente, { cuentaId: nuevoId(), mesaId: ids[1] as string }),
+      await m.salon.tomarPedido(x.gerente, {
+        comensales: 2,
+        cuentaId: nuevoId(),
+        mesaId: ids[1] as string,
+      }),
     ).cuentaId;
     const c2 = valorDe(
-      await m.salon.tomarPedido(x.gerente, { cuentaId: nuevoId(), mesaId: ids[2] as string }),
+      await m.salon.tomarPedido(x.gerente, {
+        comensales: 2,
+        cuentaId: nuevoId(),
+        mesaId: ids[2] as string,
+      }),
     ).cuentaId;
     await plato(c1, {}, x);
     await plato(c2, {}, x);
@@ -588,6 +607,42 @@ describe.skipIf(base === null)("salón: pedido, envío, cambio de mesa y cobro",
       comanda: "ENVIADA",
       numeroDeEnvio: 1,
     });
+  });
+
+  it("FECHAS: los minutos abiertos del mapa se cuentan contra el reloj del servidor (contexto.ahora), no contra el del navegador, y nunca salen negativos", async () => {
+    const x = await m.escenario();
+    const mesaId = nuevoId();
+    valorDe(
+      await m.salon.crearMesa(x.gerente, {
+        mesaId,
+        sucursalId: x.sucursal,
+        numero: 1,
+        forma: "CUADRADA",
+        tamano: "CHICA",
+        sillas: 4,
+        columna: 1,
+        fila: 1,
+      }),
+    );
+    const abierta = valorDe(
+      await m.salon.tomarPedido(x.gerente, { comensales: 2, cuentaId: nuevoId(), mesaId }),
+    ).cuentaId;
+    const minutosA = async (milisegundos: number) => {
+      const mapa = valorDe(
+        await m.consultasDeSalon.mapaDeMesas(
+          { ...x.operador, ahora: new Date(x.gerente.ahora.getTime() + milisegundos) },
+          { sucursalId: x.sucursal },
+        ),
+      );
+      expect(mapa[0]).toMatchObject({ cuentaId: abierta });
+      return mapa[0]?.minutosAbierta;
+    };
+    expect(await minutosA(0)).toBe(0);
+    expect(await minutosA(59_999)).toBe(0);
+    expect(await minutosA(60_000)).toBe(1);
+    expect(await minutosA(90 * 60_000 + 30_000)).toBe(90);
+    // Un reloj que va para atrás (la cuenta «abierta en el futuro») no da minutos negativos.
+    expect(await minutosA(-5 * 60_000)).toBe(0);
   });
 
   it("P13: otra empresa y sucursal fuera de alcance son inexistentes o rechazadas; el mapa solo muestra lo propio", async () => {

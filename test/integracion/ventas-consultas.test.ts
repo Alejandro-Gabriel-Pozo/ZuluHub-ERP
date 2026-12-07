@@ -217,20 +217,90 @@ describe.skipIf(base === null)("ventas: consultas y aporte al cierre del día", 
     return { cobranzaId, cobroId };
   };
 
+  /**
+   * Anula el ticket. Un ticket COBRADO de esta prueba se cobró con SQL del dueño (sin cobros reales en caja): anular un cobrado devuelve el dinero en la misma operación (VFCP-9) y acá no hay nada
+   * que devolver, así que se arma el MISMO estado con los repositorios de ventas (ejemplar de anulación, registro de la corrección y la auditoría), sin pasar por el caso de uso. Un ticket
+   * sin cobrar sí pasa por `anularTicket`.
+   */
   const anular = async (
     ctx: ContextoOperativo,
     ticket: Readonly<{ ticketId: string; ejemplarId: string }>,
     motivo = "Error del cajero",
-  ) =>
-    valorDe(
-      await m.casos.anularTicket(ctx, {
-        claveIdempotencia: nuevaClave(),
-        ticketId: ticket.ticketId,
-        ejemplarBaseId: ticket.ejemplarId,
-        ejemplarNuevoId: nuevoId(),
-        motivo,
+  ) => {
+    const sucursalDeTrabajo =
+      (
+        await m.filas<{ sucursal_id: string }>(
+          "select sucursal_id from ticket where id::text = $1",
+          [ticket.ticketId],
+        )
+      )[0]?.sucursal_id ?? "";
+    if ((await m.cajaDelCobro(ticket.ticketId)) === undefined) {
+      return valorDe(
+        await m.casos.anularTicket(ctx, {
+          claveIdempotencia: nuevaClave(),
+          ticketId: ticket.ticketId,
+          ejemplarBaseId: ticket.ejemplarId,
+          ejemplarNuevoId: nuevoId(),
+          motivo,
+          sucursalDeTrabajo,
+        }),
+      );
+    }
+    const nuevo = nuevoId();
+    const persona = ctx.personaId;
+    if (persona === null) throw new Error("el contexto de la prueba no tiene persona");
+    return valorDe(
+      await m.entorno.ejecutar({ contexto: ctx }, async (tx) => {
+        const id = ticket.ticketId as never;
+        const actual = await tx.tickets.obtener(ctx.empresaId, id);
+        if (actual === null) throw new Error("el ticket de la prueba no existe");
+        const vigente = await tx.tickets.ejemplarDeNumero(
+          ctx.empresaId,
+          id,
+          actual.ejemplarVigente,
+        );
+        if (vigente === null)
+          throw new Error("el ticket de la prueba no tiene su ejemplar vigente");
+        if (!(await tx.tickets.anular(ctx.empresaId, id, actual.ejemplarVigente))) {
+          throw new Error("no se pudo anular el ticket de la prueba");
+        }
+        await tx.tickets.insertarEjemplar(ctx.empresaId, {
+          id: nuevo as never,
+          ticketId: id,
+          numeroDeEjemplar: actual.ejemplarVigente + 1,
+          tipo: "ANULACION",
+          total: "0.00",
+          ejemplarBaseId: vigente.id,
+          creadoPor: persona,
+          creadoEn: ctx.ahora,
+          renglones: [],
+        });
+        await tx.tickets.insertarCorreccion(ctx.empresaId, {
+          id: nuevo,
+          ticketId: id,
+          ejemplarBaseId: vigente.id,
+          ejemplarNuevoId: nuevo as never,
+          tipo: "ANULACION",
+          motivo,
+          clave: nuevaClave(),
+          huella: "a".repeat(64),
+          resultado: { ticketId: ticket.ticketId, ejemplarNuevoId: nuevo },
+          hechaPor: persona,
+          hechaEn: ctx.ahora,
+        });
+        await tx.auditoria.registrar({
+          empresaId: ctx.empresaId,
+          actorPersonaId: persona,
+          accion: "TICKET_ANULADO",
+          entidad: "ticket",
+          entidadId: ticket.ticketId,
+          antes: { estado: actual.estado, ejemplarVigente: actual.ejemplarVigente },
+          despues: { estado: "ANULADO", ejemplarVigente: actual.ejemplarVigente + 1, motivo },
+        });
+        return { ok: true as const, valor: null };
       }),
     );
+  };
 
   const jornada = (s: EscenarioDeVentas, fecha = FECHA_DE_NEGOCIO) => ({
     sucursalId: s.sucursal,
@@ -577,7 +647,7 @@ describe.skipIf(base === null)("ventas: consultas y aporte al cierre del día", 
   describe("fichaDeCuenta", () => {
     it("trae la cabecera, las líneas vigentes y anuladas (con quién, cuándo y por qué) y la foto de las opciones", async () => {
       const s = await sucursalNueva(e, true);
-      const ancla = { tipo: "salon.mesa", id: nuevoId() };
+      const ancla = { tipo: "ventas.prueba", id: nuevoId() };
       const { cuenta, lineas } = await cuentaCon(
         s,
         s.gerente,
@@ -1341,7 +1411,7 @@ describe.skipIf(base === null)("ventas: consultas y aporte al cierre del día", 
       entrada: Parameters<MundoDeVentas["consultas"]["ticketsPendientesDeFacturar"]>[1] = {},
     ) => valorDe(await m.consultas.ticketsPendientesDeFacturar(ctx, entrada));
 
-    it("solo los COBRADOS, ordenados por fecha de negocio, número y sucursal, con total, rótulo y cuándo se cobró", async () => {
+    it("con la perilla `facturar_antes_de_cobrar` apagada (de base) solo los COBRADOS, ordenados por fecha de negocio, número y sucursal, con total, rótulo y cuándo se cobró", async () => {
       const r = await lista(e3.gerente);
       const orden = [...esperados].sort(enOrden);
       expect(r.tickets.map((t) => t.ticketId)).toEqual(orden.map((t) => t.ticketId));
@@ -1603,7 +1673,7 @@ describe.skipIf(base === null)("ventas: consultas y aporte al cierre del día", 
       ]);
     });
 
-    it("solo se factura lo COBRADO: emitido, cortesía y anulado (aunque se cobró) son TICKET_NO_FACTURABLE", async () => {
+    it("con la perilla `facturar_antes_de_cobrar` apagada (de base) solo se factura lo COBRADO: emitido, cortesía y anulado (aunque se cobró) son TICKET_NO_FACTURABLE", async () => {
       for (const [que, t] of [
         ["emitido", dia.t1],
         ["cortesía", dia.t3],
@@ -1678,7 +1748,7 @@ describe.skipIf(base === null)("ventas: consultas y aporte al cierre del día", 
       return s;
     };
 
-    it("los seis controles de ventas, con su severidad: cuentas abiertas BLOQUEA; por cobrar y cortesías RECONOCIBLE; el resto INFORMA", async () => {
+    it("los ocho controles de ventas, con su severidad: cuentas abiertas y servicio sin cerrar BLOQUEAN; por cobrar y cortesías RECONOCIBLE; el resto INFORMA", async () => {
       const s = await conJornada();
       const r = await controles(s);
       expect(r.estado).toBe("ABIERTA");
@@ -1690,16 +1760,20 @@ describe.skipIf(base === null)("ventas: consultas y aporte al cierre del día", 
           "ventas.cortesias",
           "ventas.cuentas_abiertas",
           "ventas.pendientes_de_facturar",
+          "ventas.servicio_sin_cerrar",
+          "ventas.tickets_a_cuenta_corriente",
           "ventas.tickets_por_cobrar",
         ].sort(),
       );
       expect(porClave.get("ventas.cuentas_abiertas")?.severidad).toBe("BLOQUEA");
+      expect(porClave.get("ventas.servicio_sin_cerrar")?.severidad).toBe("BLOQUEA");
       expect(porClave.get("ventas.tickets_por_cobrar")?.severidad).toBe("RECONOCIBLE");
       expect(porClave.get("ventas.cortesias")?.severidad).toBe("RECONOCIBLE");
       for (const k of [
         "ventas.anulaciones",
         "ventas.correcciones",
         "ventas.pendientes_de_facturar",
+        "ventas.tickets_a_cuenta_corriente",
       ]) {
         expect(porClave.get(k)?.severidad, k).toBe("INFORMA");
       }

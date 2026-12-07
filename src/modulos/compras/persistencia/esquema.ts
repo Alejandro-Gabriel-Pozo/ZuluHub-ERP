@@ -1,5 +1,10 @@
 import type { ColumnType, Generated } from "kysely";
-import type { EsquemaDeDevoluciones } from "./esquema-de-devoluciones";
+import type { EsquemaDeDiferencias } from "./esquema-de-diferencias";
+import type { EsquemaDeGastos } from "./esquema-de-gastos";
+import type { EsquemaDeMarcasDeSalida } from "./esquema-de-marcas-de-salida";
+import type { EsquemaDePagosYDevoluciones } from "./esquema-de-pagos";
+import type { EsquemaDePagosACuenta } from "./esquema-de-pagos-a-cuenta";
+import type { EsquemaDeReintegros } from "./esquema-de-reintegros";
 
 /** Una columna que fija la base: se lee, no se escribe. */
 type DeLaBase<T> = ColumnType<T, never, never>;
@@ -154,6 +159,9 @@ export type ComprasDb = {
     clase: string;
     /** N4 (0085): la factura que corrige una nota de crédito (solo la clase NOTA_DE_CREDITO la lleva). */
     comprobante_asociado_id: string | null;
+    /** NOTAS-2 (0112): la factura anulada que esta factura reemplaza (solo una factura la lleva). */
+    reemplaza_a_id: string | null;
+    sucursal_de_carga_id: string | null; // 0147: la fija el servidor al cargar; inmutable
     tipo: string | null;
     punto_de_venta: number | null;
     numero: number | null;
@@ -172,6 +180,13 @@ export type ComprasDb = {
     proveedor_razon_social: string;
     letra_no_esperada: Generated<boolean>;
     nivel: string;
+    /** GS-1 (0129): `naturaleza` (`MERCADERIA` o `GASTO`) y `periodo` (primer día del mes de IVA; `null` = el mes de la fecha); el permiso de escribirlos es de 0130. */
+    naturaleza: Generated<string>;
+    periodo: string | null;
+    /** COM-03b (0137) y COM-02 (0142): la condición de IVA con que se calculó el crédito (solo un comprobante A), el motivo si difería de la del período y el motivo de una diferencia de total fuera del tope; nulas en el resto y en lo cargado antes. */
+    condicion_de_iva_a_la_fecha: string | null;
+    motivo_de_condicion_distinta: string | null;
+    motivo_de_diferencia_de_total: string | null;
     es_atajo: boolean;
     estado: Generated<string>;
     fecha_negocio: DeLaBase<string>;
@@ -199,6 +214,8 @@ export type ComprasDb = {
     linea_de_recepcion: number | null;
     /** Solo la factura de N3 lo trae (0065); las de N1 y N2 quedan en `null`. */
     producto_id: string | null;
+    /** GS-1 (0129): el rubro de gasto del renglón (con rubro no hay producto ni recepción). */
+    concepto_id: string | null;
     registrado_en: DeLaBase<Date>;
   };
   importe_por_alicuota: {
@@ -354,30 +371,9 @@ export type ComprasDb = {
     tolerancia_de_precio: string | null;
     tolerancia_de_importe: string | null;
   };
-  diferencia_de_compra: {
-    id: Generated<string>;
-    empresa_id: string;
-    conciliacion_id: SoloAlInsertar<string>;
-    tipo: SoloAlInsertar<string>;
-    comprobante_id: SoloAlInsertar<string>;
-    linea_de_comprobante: SoloAlInsertar<number | null>;
-    recepcion_id: SoloAlInsertar<string | null>;
-    linea_de_recepcion: SoloAlInsertar<number | null>;
-    cantidad_de_diferencia: SoloAlInsertar<string | null>;
-    importe_de_diferencia: SoloAlInsertar<string | null>;
-    precio_facturado: SoloAlInsertar<string | null>;
-    precio_de_referencia: SoloAlInsertar<string | null>;
-    origen_del_precio_de_referencia: SoloAlInsertar<string | null>;
-    dentro_de_tolerancia: SoloAlInsertar<boolean>;
-    tolerancia_de_cantidad: SoloAlInsertar<string | null>;
-    tolerancia_de_precio: SoloAlInsertar<string | null>;
-    tolerancia_de_importe: SoloAlInsertar<string | null>;
-    estado: Generated<string>;
-    resolucion: string | null;
-    motivo: string | null;
-    resuelta_por: string | null;
-    resuelta_en: DeLaBase<Date | null>;
-    registrado_en: DeLaBase<Date>;
-    version: Generated<number>;
-  };
-} & EsquemaDeDevoluciones;
+} & EsquemaDePagosYDevoluciones &
+  EsquemaDeDiferencias &
+  EsquemaDeGastos &
+  EsquemaDeMarcasDeSalida &
+  EsquemaDePagosACuenta &
+  EsquemaDeReintegros;

@@ -3,17 +3,34 @@ import { DATOS_DE_CAJA } from "./registro-de-caja";
 import { DATOS_DE_CIERRE } from "./registro-de-cierre";
 import { DATOS_DE_CLIENTES } from "./registro-de-clientes";
 import { DATOS_DE_CARTA } from "./registro-de-carta";
+import { DATOS_DE_PORTAL } from "./registro-de-portal";
 import { DATOS_DE_COMANDAS } from "./registro-de-comandas";
 import { DATOS_DE_COMPRAS } from "./registro-de-compras";
+import { DATOS_DE_COMPRAS_CUENTA } from "./registro-de-compras-cuenta";
+import { DATOS_DE_COMPRAS_SALDOS } from "./registro-de-compras-saldos";
+import { DATOS_DE_COMPRAS_DEVOLUCIONES } from "./registro-de-compras-devoluciones";
 import { DATOS_DE_COMPRAS_FACTURA_Y_PAGO } from "./registro-de-compras-factura-y-pago";
+import { DATOS_DE_COMPRAS_GASTO_POR_RUBRO } from "./registro-de-compras-gasto-por-rubro";
+import { DATOS_DE_COMPRAS_LIBRO_IVA } from "./registro-de-compras-libro-iva";
+import { DATOS_DE_COMPRAS_ORDENES } from "./registro-de-compras-ordenes";
+import { DATOS_DE_COMPRAS_GASTOS } from "./registro-de-compras-gastos";
+import { DATOS_DE_COMPRAS_RUBROS } from "./registro-de-compras-rubros";
 import { DATOS_DE_CONSUMO_DE_OPCION } from "./registro-de-consumo";
+import { DATOS_DE_FAMILIAS } from "./registro-de-familias";
 import { DATOS_DE_FACTURACION } from "./registro-de-facturacion";
 import { DATOS_DE_FISCAL } from "./registro-de-fiscal";
+import { DATOS_DE_OPCIONES } from "./registro-de-opciones";
+import { DATOS_DE_PRESENTACIONES } from "./registro-de-presentaciones";
 import { DATOS_DE_PRODUCCION } from "./registro-de-produccion";
 import { DATOS_DE_PLATAFORMA } from "./registro-de-plataforma";
 import { DATOS_DE_PRODUCTOS } from "./registro-de-productos";
+import { DATOS_DE_RECETAS } from "./registro-de-recetas";
 import { DATOS_DE_SALON } from "./registro-de-salon";
+import { DATOS_DE_STOCK_CONTEO } from "./registro-de-stock-conteo";
+import { DATOS_DE_STOCK_LOTES } from "./registro-de-stock-lotes";
+import { DATOS_DE_CUENTA_CORRIENTE } from "./registro-de-cuenta-corriente";
 import { DATOS_DE_STOCK_DEPOSITOS } from "./registro-de-stock-depositos";
+import { DATOS_DE_STOCK_MOVIMIENTOS } from "./registro-de-stock-movimientos";
 import { DATOS_DE_VENTAS } from "./registro-de-ventas";
 import type { DefinicionDeDato } from "./tipos-de-datos";
 
@@ -50,17 +67,34 @@ export const FRAGMENTOS_DEL_REGISTRO = {
   cierre: DATOS_DE_CIERRE,
   clientes: DATOS_DE_CLIENTES,
   carta: DATOS_DE_CARTA,
+  portal: DATOS_DE_PORTAL,
   comandas: DATOS_DE_COMANDAS,
   compras: DATOS_DE_COMPRAS,
+  "compras-cuenta": DATOS_DE_COMPRAS_CUENTA,
+  "compras-saldos": DATOS_DE_COMPRAS_SALDOS,
+  "compras-devoluciones": DATOS_DE_COMPRAS_DEVOLUCIONES,
   "compras-factura-y-pago": DATOS_DE_COMPRAS_FACTURA_Y_PAGO,
+  "compras-libro-iva": DATOS_DE_COMPRAS_LIBRO_IVA,
+  "compras-gasto-por-rubro": DATOS_DE_COMPRAS_GASTO_POR_RUBRO,
+  "compras-ordenes": DATOS_DE_COMPRAS_ORDENES,
+  "compras-rubros": DATOS_DE_COMPRAS_RUBROS,
+  "compras-gastos": DATOS_DE_COMPRAS_GASTOS,
   consumo: DATOS_DE_CONSUMO_DE_OPCION,
+  "cuenta-corriente": DATOS_DE_CUENTA_CORRIENTE,
+  familias: DATOS_DE_FAMILIAS,
   facturacion: DATOS_DE_FACTURACION,
   fiscal: DATOS_DE_FISCAL,
+  opciones: DATOS_DE_OPCIONES,
   produccion: DATOS_DE_PRODUCCION,
   plataforma: DATOS_DE_PLATAFORMA,
+  presentaciones: DATOS_DE_PRESENTACIONES,
   productos: DATOS_DE_PRODUCTOS,
+  recetas: DATOS_DE_RECETAS,
   salon: DATOS_DE_SALON,
+  "stock-conteo": DATOS_DE_STOCK_CONTEO,
+  "stock-lotes": DATOS_DE_STOCK_LOTES,
   "stock-depositos": DATOS_DE_STOCK_DEPOSITOS,
+  "stock-movimientos": DATOS_DE_STOCK_MOVIMIENTOS,
   ventas: DATOS_DE_VENTAS,
 } as const;
 
@@ -70,17 +104,34 @@ export const REGISTRO_DE_DATOS = {
   ...DATOS_DE_CIERRE,
   ...DATOS_DE_CLIENTES,
   ...DATOS_DE_CARTA,
+  ...DATOS_DE_PORTAL,
   ...DATOS_DE_COMANDAS,
   ...DATOS_DE_COMPRAS,
+  ...DATOS_DE_COMPRAS_CUENTA,
+  ...DATOS_DE_COMPRAS_SALDOS,
+  ...DATOS_DE_COMPRAS_DEVOLUCIONES,
   ...DATOS_DE_COMPRAS_FACTURA_Y_PAGO,
+  ...DATOS_DE_COMPRAS_LIBRO_IVA,
+  ...DATOS_DE_COMPRAS_GASTO_POR_RUBRO,
+  ...DATOS_DE_COMPRAS_ORDENES,
+  ...DATOS_DE_COMPRAS_RUBROS,
+  ...DATOS_DE_COMPRAS_GASTOS,
   ...DATOS_DE_CONSUMO_DE_OPCION,
+  ...DATOS_DE_CUENTA_CORRIENTE,
+  ...DATOS_DE_FAMILIAS,
   ...DATOS_DE_FACTURACION,
   ...DATOS_DE_FISCAL,
+  ...DATOS_DE_OPCIONES,
   ...DATOS_DE_PRODUCCION,
   ...DATOS_DE_PLATAFORMA,
+  ...DATOS_DE_PRESENTACIONES,
   ...DATOS_DE_PRODUCTOS,
+  ...DATOS_DE_RECETAS,
   ...DATOS_DE_SALON,
+  ...DATOS_DE_STOCK_CONTEO,
+  ...DATOS_DE_STOCK_LOTES,
   ...DATOS_DE_STOCK_DEPOSITOS,
+  ...DATOS_DE_STOCK_MOVIMIENTOS,
   ...DATOS_DE_VENTAS,
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;
 

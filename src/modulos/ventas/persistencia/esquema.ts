@@ -1,4 +1,5 @@
 import type { Generated } from "kysely";
+import { COLUMNAS_DE_SERVICIO, type ServicioDb } from "./esquema-de-servicio";
 import type { EstadoDeCuenta, EstadoDeLinea, EstadoDeTicket } from "../dominio/estados";
 
 /**
@@ -6,7 +7,7 @@ import type { EstadoDeCuenta, EstadoDeLinea, EstadoDeTicket } from "../dominio/e
  * es un `date`: el controlador lo entregaría como un `Date` a medianoche local (con el corrimiento de un día que eso trae), así que se LEE
  * siempre como texto (`::text`, `YYYY-MM-DD`). Un test compara estas columnas con el catálogo de la base (`ventas-persistencia.test.ts`).
  */
-export type VentasDb = {
+export type VentasDb = ServicioDb & {
   /** 0029 (E1): el puntero de cada ticket al comprobante que lo facturó. Solo `vigente` y `no_vigente_en` se actualizan. */
   documento_de_ticket: {
     id: string;
@@ -50,6 +51,8 @@ export type VentasDb = {
     sucursal_id: string;
     /** 0048: el departamento con el que se abrió la cuenta (se fija al abrir y no cambia); `null` = sin departamento. NO es el del producto (`linea_cuenta.departamento_id`). */
     departamento_id: string | null;
+    /** 0119: el servicio de la sucursal con el que se abrió la cuenta (lo pone el servidor al abrir; no cambia). */
+    servicio_id: string | null;
     ancla_tipo: string | null;
     ancla_id: string | null;
     etiqueta: string | null;
@@ -163,6 +166,10 @@ export type VentasDb = {
     ejemplar_vigente: Generated<number>;
     emitido_por: string;
     emitido_en: Date;
+    /** 0107 (R2 mínimo): el cliente al que se le cargó la venta al cerrar; nace con el ticket y no cambia. */
+    cargado_a_parte_id: string | null;
+    /** 0119: el servicio con el que se abrió la cuenta de la que sale el ticket; nace con el ticket y no cambia. */
+    servicio_id: string | null;
     creado_en: Generated<Date>;
     actualizado_en: Generated<Date>;
     version: Generated<number>;
@@ -198,6 +205,7 @@ export type VentasDb = {
 
 /** Tablas y columnas del módulo, en el orden de la base; un test las compara con el catálogo. */
 export const COLUMNAS_DE_VENTAS = {
+  ...COLUMNAS_DE_SERVICIO,
   documento_de_ticket: [
     "id",
     "empresa_id",
@@ -255,6 +263,7 @@ export const COLUMNAS_DE_VENTAS = {
     "actualizado_en",
     "version",
     "departamento_id", // 0048: la columna se agregó después, va al final
+    "servicio_id", // 0119
   ],
   ejemplar_grupo: ["empresa_id", "ejemplar_id", "orden", "total", "emisor_id"],
   ejemplar_linea: [
@@ -339,6 +348,9 @@ export const COLUMNAS_DE_VENTAS = {
     "creado_en",
     "actualizado_en",
     "version",
+    // Al final: la columna se agregó con 0107 y el orden es el físico de la tabla.
+    "cargado_a_parte_id",
+    "servicio_id", // 0119
   ],
   ticket_correccion: [
     "id",

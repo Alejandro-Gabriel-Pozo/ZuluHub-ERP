@@ -24,6 +24,18 @@ import {
 } from "./repositorio-de-comprobantes";
 import { crearRepositorioDePagos, type RepositorioDePagos } from "./repositorio-de-pagos";
 import {
+  crearRepositorioDePagosACuenta,
+  type RepositorioDePagosACuenta,
+} from "./repositorio-de-pagos-a-cuenta";
+import {
+  crearRepositorioDeReintegros,
+  type RepositorioDeReintegros,
+} from "./repositorio-de-reintegros";
+import {
+  crearRepositorioDeRetenciones,
+  type RepositorioDeRetenciones,
+} from "./repositorio-de-retenciones";
+import {
   crearRepositorioDeRecepciones,
   type RepositorioDeRecepciones,
 } from "./repositorio-de-recepciones";
@@ -36,9 +48,22 @@ import {
   type RepositorioDeCorrecciones,
 } from "./repositorio-de-correcciones";
 import {
+  crearRepositorioDeCorreccionesDeLoRecibido,
+  type RepositorioDeCorreccionesDeLoRecibido,
+} from "./repositorio-de-correcciones-de-lo-recibido";
+import {
   crearRepositorioDeLecturasSeparadas,
   type RepositorioDeLecturasSeparadas,
 } from "./repositorio-de-lecturas-separadas";
+import {
+  crearRepositorioDeExportacionDeCompras,
+  type RepositorioDeExportacionDeCompras,
+} from "./repositorio-de-exportacion-de-compras";
+import {
+  crearRepositorioDeGastoPorRubro,
+  type RepositorioDeGastoPorRubro,
+} from "./repositorio-de-gasto-por-rubro";
+import { crearRepositorioDeLibroIva, type RepositorioDeLibroIva } from "./repositorio-de-libro-iva";
 import { crearRepositorioDeOfertas, type RepositorioDeOfertas } from "./repositorio-de-ofertas";
 import {
   crearRepositorioDeNotasDeCredito,
@@ -48,6 +73,24 @@ import {
   crearRepositorioDeDevoluciones,
   type RepositorioDeDevoluciones,
 } from "./repositorio-de-devoluciones";
+import {
+  crearRepositorioDeRubrosDeGasto,
+  type RepositorioDeRubrosDeGasto,
+} from "./repositorio-de-rubros-de-gasto";
+import { crearRepositorioDeGastos, type RepositorioDeGastos } from "./repositorio-de-gastos";
+import { crearRepositorioDeVinculos, type RepositorioDeVinculos } from "./repositorio-de-vinculos";
+import {
+  crearRepositorioDeMarcasDeSalida,
+  type RepositorioDeMarcasDeSalida,
+} from "./repositorio-de-marcas-de-salida";
+import {
+  crearLecturaDeDiferenciasDelProveedor,
+  type LecturaDeDiferenciasDelProveedor,
+} from "./lectura-de-diferencias-del-proveedor";
+import {
+  crearLecturaDeOrdenesPorEstado,
+  type LecturaDeOrdenesPorEstado,
+} from "./lectura-de-ordenes-por-estado";
 import { crearRepositorioDeOrdenes, type RepositorioDeOrdenes } from "./repositorio-de-ordenes";
 import {
   crearRepositorioDeDiferencias,
@@ -66,6 +109,10 @@ export type RepositoriosDeCompras = Readonly<{
   fichasDeCompra: RepositorioDeFichas;
   ofertasDeProveedor: RepositorioDeOfertas;
   configuracionDeCompras: RepositorioDeConfiguracionDeCompras;
+  rubrosDeGasto: RepositorioDeRubrosDeGasto;
+  gastos: RepositorioDeGastos;
+  /** La marca «Esa salida ya tiene factura» (GS-MARCA, 0135). */
+  marcasDeSalida: RepositorioDeMarcasDeSalida;
   recepciones: RepositorioDeRecepciones;
   recepcionesSeparadas: RepositorioDeRecepcionesSeparadas;
   lecturasDeCompras: RepositorioDeLecturasDeCompras;
@@ -74,13 +121,25 @@ export type RepositoriosDeCompras = Readonly<{
   detalleDeComprobantes: RepositorioDeDetalleDeComprobantes;
   conciliacionesDeCompra: RepositorioDeConciliaciones;
   pagosDeProveedor: RepositorioDePagos;
+  pagosACuentaDeProveedor: RepositorioDePagosACuenta;
+  reintegrosDeProveedor: RepositorioDeReintegros;
+  retencionesDePago: RepositorioDeRetenciones;
   correccionesDeCompra: RepositorioDeCorrecciones;
+  correccionesDeLoRecibido: RepositorioDeCorreccionesDeLoRecibido;
   ordenesDeCompra: RepositorioDeOrdenes;
+  /** DEC-CLI-001: si el proveedor tiene órdenes pedidas o en borrador (impiden anonimizarlo). */
+  ordenesPorEstado: LecturaDeOrdenesPorEstado;
+  /** DEC-CLI-001: si el proveedor tiene diferencias de la conciliación sin cerrar (impiden anonimizarlo). */
+  diferenciasDelProveedor: LecturaDeDiferenciasDelProveedor;
   diferenciasDeCompra: RepositorioDeDiferencias;
+  vinculosDeDiferencia: RepositorioDeVinculos;
   toleranciasDeCompra: RepositorioDeTolerancias;
   devolucionesAProveedor: RepositorioDeDevoluciones;
   notasDeCredito: RepositorioDeNotasDeCredito;
   productosParaCompras: ProductosParaCompras;
+  exportacionDeCompras: RepositorioDeExportacionDeCompras;
+  libroIvaDeCompras: RepositorioDeLibroIva;
+  gastoPorRubroDeCompras: RepositorioDeGastoPorRubro;
 }>;
 
 export function crearRepositoriosDeCompras(db: {
@@ -91,6 +150,9 @@ export function crearRepositoriosDeCompras(db: {
     fichasDeCompra: crearRepositorioDeFichas(conexion),
     ofertasDeProveedor: crearRepositorioDeOfertas(conexion),
     configuracionDeCompras: crearRepositorioDeConfiguracionDeCompras(conexion),
+    rubrosDeGasto: crearRepositorioDeRubrosDeGasto(conexion),
+    gastos: crearRepositorioDeGastos(conexion),
+    marcasDeSalida: crearRepositorioDeMarcasDeSalida(conexion),
     recepciones: crearRepositorioDeRecepciones(conexion),
     recepcionesSeparadas: crearRepositorioDeRecepcionesSeparadas(conexion),
     lecturasDeCompras: crearRepositorioDeLecturasDeCompras(conexion),
@@ -99,12 +161,22 @@ export function crearRepositoriosDeCompras(db: {
     detalleDeComprobantes: crearRepositorioDeDetalleDeComprobantes(conexion),
     conciliacionesDeCompra: crearRepositorioDeConciliaciones(conexion),
     pagosDeProveedor: crearRepositorioDePagos(conexion),
+    pagosACuentaDeProveedor: crearRepositorioDePagosACuenta(conexion),
+    reintegrosDeProveedor: crearRepositorioDeReintegros(conexion),
+    retencionesDePago: crearRepositorioDeRetenciones(conexion),
     correccionesDeCompra: crearRepositorioDeCorrecciones(conexion),
+    correccionesDeLoRecibido: crearRepositorioDeCorreccionesDeLoRecibido(conexion),
     ordenesDeCompra: crearRepositorioDeOrdenes(conexion),
+    ordenesPorEstado: crearLecturaDeOrdenesPorEstado(conexion),
+    diferenciasDelProveedor: crearLecturaDeDiferenciasDelProveedor(conexion),
     diferenciasDeCompra: crearRepositorioDeDiferencias(conexion),
+    vinculosDeDiferencia: crearRepositorioDeVinculos(conexion),
     toleranciasDeCompra: crearRepositorioDeTolerancias(conexion),
     devolucionesAProveedor: crearRepositorioDeDevoluciones(conexion),
     notasDeCredito: crearRepositorioDeNotasDeCredito(conexion),
     productosParaCompras: crearProductosParaCompras(conexion),
+    exportacionDeCompras: crearRepositorioDeExportacionDeCompras(conexion),
+    libroIvaDeCompras: crearRepositorioDeLibroIva(conexion),
+    gastoPorRubroDeCompras: crearRepositorioDeGastoPorRubro(conexion),
   };
 }

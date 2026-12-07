@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-044",
+  "fecha": "2026-12-04",
+  "quien": "sesión",
+  "tipo": "DATOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "El pago a cuenta es de solo inserción y no se bloquea con FOR UPDATE: lo serializa el libro (SERIALIZABLE con reintento) y la única del espejo; comprobantes por id ascendente, luego el libro.",
+  "que_cambia": "Cómo se evitan el abrazo mortal y la doble anulación; la caja del pago se valida diferida (error de negocio, no de la base). Revertir: darle una columna de UPDATE o versión.",
+  "donde": "Orden de bloqueo del brief CP-2a-1 §3.3 ajustado; src/modulos/compras/casos-de-uso/cargo-de-la-factura.ts"
+}

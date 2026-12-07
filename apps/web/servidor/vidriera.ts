@@ -12,7 +12,9 @@ import {
 } from "../../../src/capacidades/experiencia/vidriera/vista";
 import type { AlcanceDelHost } from "../../../src/capacidades/experiencia/puerta";
 import { logoPublicoDeLaCarta } from "../../../src/capacidades/experiencia/vidriera/logo-publico";
-import type { VidrieraPublica } from "../../../src/puertos/vidriera-publica";
+import { portadaPublicaDeLaCarta } from "../../../src/capacidades/experiencia/vidriera/portada-publica";
+import type { CartaDeLaLista, VidrieraPublica } from "../../../src/puertos/vidriera-publica";
+import { tieneFormaDeNombreDeDireccion } from "../../../src/primitivas/texto/nombre-de-direccion-de-carta";
 import { web } from "./composicion";
 
 /**
@@ -34,8 +36,22 @@ export type VidrieraParaLaPantalla = Readonly<{ vista: VistaDeVidriera; textos: 
  * El camino de la carta en la dirección pública. En el host compartido es `/<código>`; en el host dedicado
  * es vacío. Hasta que W4 resuelva el host, siempre es el compartido (ASUMIDO: se cambia acá, en un lugar).
  */
-function rutaPublicaDe(codigo: string): string {
+export function rutaPublicaDe(codigo: string): string {
   return `/${encodeURIComponent(codigo)}`;
+}
+
+/**
+ * El código de la carta que nombra el primer tramo de la dirección (DEC-CAT-017): si el tramo tiene la forma de un NOMBRE de dirección (3 a 21 caracteres: nunca un código, que tiene 22 o más) se resuelve
+ * por nombre dentro del alcance del host; si no, es el código y se devuelve tal cual (`porCodigo` lo valida). `null` = no hay tal carta (la misma respuesta para todo). `puerta` es la resuelta para el
+ * host del pedido, nunca un dato del cliente. De acá en adelante la página sigue por código: el logo, los productos y la portada se sirven desde `/<código>/…`.
+ */
+export async function codigoDeLaCartaDeLaRuta(
+  puerta: AlcanceDelHost,
+  tramo: string,
+): Promise<string | null> {
+  return tieneFormaDeNombreDeDireccion(tramo)
+    ? vidrieras().codigoDeLaDireccion(puerta, tramo)
+    : tramo;
 }
 
 /**
@@ -46,13 +62,29 @@ function rutaPublicaDe(codigo: string): string {
 export async function vidrieraParaLaPantalla(
   puerta: AlcanceDelHost,
   codigo: string,
+  /** El pedido trae `Save-Data: on` (`ahorroDeDatosDelPedido`): el modelo efectivo es Lista. */
+  ahorroDeDatos = false,
 ): Promise<VidrieraParaLaPantalla | null> {
   const vidriera = await vidrieras().porCodigo(puerta, codigo);
   if (vidriera === null) return null;
+  const textos = textosDeVidriera({});
   return {
-    vista: armarVistaDeVidriera(vidriera, rutaPublicaDe(codigo)),
-    textos: textosDeVidriera({}),
+    vista: armarVistaDeVidriera(
+      vidriera,
+      rutaPublicaDe(codigo),
+      ahorroDeDatos,
+      textos.conAEleccion,
+    ),
+    textos,
   };
+}
+
+/**
+ * Las cartas de la raíz del host (`/` en un host de carta): solo las de la empresa dueña de un host DEDICADO; en el host compartido, siempre vacío (el puerto lo garantiza).
+ * `puerta` es la resuelta para el host del pedido (S2), nunca un dato del cliente.
+ */
+export function cartasDeLaRaiz(puerta: AlcanceDelHost): Promise<readonly CartaDeLaLista[]> {
+  return vidrieras().listarDelHost(puerta);
 }
 
 /** Un producto de la carta por el último tramo de su dirección (`<slug>-<h8>`), o `null` si ya no está. */
@@ -63,7 +95,8 @@ export async function productoParaLaPantalla(
 ): Promise<(VidrieraParaLaPantalla & Readonly<{ producto: VistaDeProducto }>) | null> {
   const vidriera = await vidrieras().porCodigo(puerta, codigo);
   if (vidriera === null) return null;
-  const vista = armarVistaDeVidriera(vidriera, rutaPublicaDe(codigo));
+  const textos = textosDeVidriera({});
+  const vista = armarVistaDeVidriera(vidriera, rutaPublicaDe(codigo), false, textos.conAEleccion);
   const resuelto = resolverProductoPorSegmento(
     vidriera.id,
     vidriera.secciones
@@ -75,7 +108,7 @@ export async function productoParaLaPantalla(
   const producto = vista.secciones
     .flatMap((s) => s.productos)
     .find((p) => p.segmento === resuelto.valor.direccion.segmento);
-  return producto === undefined ? null : { vista, textos: textosDeVidriera({}), producto };
+  return producto === undefined ? null : { vista, textos, producto };
 }
 
 /**
@@ -88,6 +121,27 @@ export async function logoDeLaVidriera(
   tramoDeVersion: string,
 ): Promise<Uint8Array | null> {
   return logoPublicoDeLaCarta(
+    {
+      vidriera: vidrieras(),
+      traedor: web.imagenesExternas(),
+      memoria: web.memoriaDeLogos(),
+    },
+    puerta,
+    codigo,
+    tramoDeVersion,
+  );
+}
+
+/**
+ * Los bytes de la imagen de portada de la carta (DEC-CAT-018), o `null` (la ruta responde un 404 neutro): la misma puerta que la página y el resto es `portadaPublicaDeLaCarta`.
+ * `puerta` es la resuelta para el host del pedido (S2), nunca un dato del cliente.
+ */
+export async function portadaDeLaVidriera(
+  puerta: AlcanceDelHost,
+  codigo: string,
+  tramoDeVersion: string,
+): Promise<Uint8Array | null> {
+  return portadaPublicaDeLaCarta(
     {
       vidriera: vidrieras(),
       traedor: web.imagenesExternas(),

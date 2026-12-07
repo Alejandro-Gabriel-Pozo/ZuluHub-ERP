@@ -70,7 +70,7 @@ describe.skipIf(base === null)("composición web: declarar y anular el pago de u
     if (base !== null) await c.cerrar();
   });
 
-  /** Una compra N2 con su factura (total 2420,00) y una caja de su sucursal con la sesión abierta y 1000,00 de fondo. */
+  /** Una compra N2 con su factura (total 2420,00) y una caja de su sucursal con la sesión abierta y 10000,00 de fondo. */
   const armar = async () => {
     const e: EscenarioDeCompras = await c.escenario();
     valorDe(
@@ -107,7 +107,7 @@ describe.skipIf(base === null)("composición web: declarar y anular el pago de u
         },
       }),
     );
-    const caja = await c.cajaAbierta(e);
+    const caja = await c.cajaAbierta(e, "10000.00");
     return { e, caja, comprobanteId: r.comprobanteId as string, recepcionId: r.recepcionId };
   };
   const hoy = () => new Date().toISOString().slice(0, 10);
@@ -174,12 +174,60 @@ describe.skipIf(base === null)("composición web: declarar y anular el pago de u
     expect(await movimientos(m.caja.sesionId)).toBe(antes);
   });
 
+  it("varios medios por la frontera web: efectivo y QR con su importe; la ficha los muestra uno por uno, la caja baja solo el efectivo; `COMPUESTO` desde el navegador no pasa", async () => {
+    const m = await armar();
+    const sinMedio = {
+      clave: nuevoId(),
+      comprobanteId: m.comprobanteId,
+      fechaDePago: "2026-10-11",
+      cajaId: m.caja.cajaId,
+      motivo: "Pago de la factura en efectivo",
+      medios: [
+        { medio: "EFECTIVO", importe: "1000.00" },
+        { medio: "QR", importe: "1420.00" },
+      ],
+    };
+    expect(
+      await declararElPago(d, m.e.gerente, {
+        ...sinMedio,
+        clave: nuevoId(),
+        medios: [{ medio: "COMPUESTO", importe: "2420.00" }],
+      }),
+    ).toMatchObject({ ok: false });
+    expect(await pagos(m.comprobanteId)).toBe(0);
+    expect(await declararElPago(d, m.e.gerente, sinMedio)).toMatchObject({
+      ok: true,
+      dato: { yaExistia: false },
+    });
+    const f = await ficha(m.e, m.recepcionId);
+    expect(f.pagos).toMatchObject([
+      {
+        medio: "COMPUESTO",
+        importe: { moneda: "ARS", monto: "2420.00" },
+        medios: [
+          { medio: "EFECTIVO", importe: { moneda: "ARS", monto: "1000.00" } },
+          { medio: "QR", importe: { moneda: "ARS", monto: "1420.00" } },
+        ],
+      },
+    ]);
+    expect(await saldo(m.caja.sesionId)).toBe("9000.00");
+  });
+
   it("EFECTIVO con caja abierta: el pago y el egreso de caja son una sola transacción (la caja baja 2420,00)", async () => {
     const m = await armar();
     const r = await declararElPago(d, m.e.gerente, enEfectivo(m.comprobanteId, m.caja.cajaId));
     expect(r).toMatchObject({ ok: true, dato: { yaExistia: false } });
     expect(await pagos(m.comprobanteId)).toBe(1);
-    expect(await saldo(m.caja.sesionId)).toBe("-1420.00");
+    expect(await saldo(m.caja.sesionId)).toBe("7580.00");
+  });
+
+  it("PISO DE CERO (DEC-CAJ-100): pagar en efectivo más de lo que hay en la caja llega a la pantalla con su motivo (CAJA_SIN_EFECTIVO_SUFICIENTE) y no deja pago ni egreso", async () => {
+    const m = await armar();
+    const justa = await c.cajaAbierta(m.e, "1000.00");
+    const r = await declararElPago(d, m.e.gerente, enEfectivo(m.comprobanteId, justa.cajaId));
+    expect(r).toMatchObject({ ok: false, error: { codigo: "CAJA_SIN_EFECTIVO_SUFICIENTE" } });
+    expect(await pagos(m.comprobanteId)).toBe(0);
+    expect(await saldo(justa.sesionId)).toBe("1000.00");
   });
 
   it("IDEMPOTENCIA: el mismo envío dos veces seguidas y también a la vez (doble toque) deja UN pago, UN egreso y UNA auditoría", async () => {
@@ -196,7 +244,7 @@ describe.skipIf(base === null)("composición web: declarar y anular el pago de u
       expect(otra).toMatchObject({ ok: true, dato: { yaExistia: true } });
       expect(await pagos(m.comprobanteId)).toBe(1);
       expect(await movimientos(m.caja.sesionId)).toBe(2);
-      expect(await saldo(m.caja.sesionId)).toBe("-1420.00");
+      expect(await saldo(m.caja.sesionId)).toBe("7580.00");
       expect(await auditorias(m.e, "PAGO_DECLARADO")).toBe(1);
     }
   });
@@ -204,7 +252,7 @@ describe.skipIf(base === null)("composición web: declarar y anular el pago de u
   it("CONCURRENCIA: dos personas pagan la misma factura a la vez desde DOS cajas: una gana, la otra recibe el genérico y NINGUNA caja se mueve de más", async () => {
     for (let ronda = 0; ronda < RONDAS; ronda++) {
       const m = await armar();
-      const otraCaja = await c.cajaAbierta(m.e);
+      const otraCaja = await c.cajaAbierta(m.e, "10000.00");
       const [a, b] = await Promise.all([
         declararElPago(d, m.e.gerente, enEfectivo(m.comprobanteId, m.caja.cajaId)),
         declararElPago(d, m.e.administrador, enEfectivo(m.comprobanteId, otraCaja.cajaId)),
@@ -212,14 +260,14 @@ describe.skipIf(base === null)("composición web: declarar y anular el pago de u
       expect([a.ok, b.ok].sort()).toEqual([false, true]);
       esGenerico(a.ok ? b : a);
       expect(await pagos(m.comprobanteId)).toBe(1);
-      const egresos = (await saldo(m.caja.sesionId)) === "-1420.00" ? 1 : 0;
-      const egresosDeLaOtra = (await saldo(otraCaja.sesionId)) === "-1420.00" ? 1 : 0;
+      const egresos = (await saldo(m.caja.sesionId)) === "7580.00" ? 1 : 0;
+      const egresosDeLaOtra = (await saldo(otraCaja.sesionId)) === "7580.00" ? 1 : 0;
       expect(egresos + egresosDeLaOtra).toBe(1);
       expect(await auditorias(m.e, "PAGO_DECLARADO")).toBe(1);
     }
   });
 
-  it("ATOMICIDAD: efectivo con la caja sin sesión abierta, o sin caja, deja el genérico y NADA escrito (ni pago, ni egreso, ni auditoría); se puede pagar por otro medio", async () => {
+  it("ATOMICIDAD: efectivo con la caja sin sesión abierta (dice que hay que abrirla) o sin caja (el genérico) deja NADA escrito (ni pago, ni egreso, ni auditoría); se puede pagar por otro medio", async () => {
     const m = await armar();
     const { rows } = await c.dueno.query<{ id: string }>(
       "insert into caja (empresa_id, sucursal_id, nombre) values ($1, $2, 'Sin abrir') returning id",
@@ -227,7 +275,13 @@ describe.skipIf(base === null)("composición web: declarar y anular el pago de u
     );
     const cerrada = rows[0]?.id as string;
     const antes = await movimientos(m.caja.sesionId);
-    esGenerico(await declararElPago(d, m.e.gerente, enEfectivo(m.comprobanteId, cerrada)));
+    // La caja sin sesión abierta dice qué hay que hacer (DEC-PAN-122); sin caja, el genérico.
+    expect(
+      await declararElPago(d, m.e.gerente, enEfectivo(m.comprobanteId, cerrada)),
+    ).toMatchObject({
+      ok: false,
+      error: { codigo: "COMPRAS_CAJA_CERRADA" },
+    });
     const sinCaja = await declararElPago(d, m.e.gerente, {
       clave: nuevoId(),
       comprobanteId: m.comprobanteId,
@@ -247,7 +301,6 @@ describe.skipIf(base === null)("composición web: declarar y anular el pago de u
     const m = await armar();
     const mañana = new Date(Date.now() + 3 * 24 * 3600 * 1000).toISOString().slice(0, 10);
     for (const malo of [
-      porTransferencia(m.comprobanteId, { fechaDePago: mañana }),
       porTransferencia(m.comprobanteId, { medio: "CHEQUE" }),
       porTransferencia(m.comprobanteId, { importe: "1.00" }),
       porTransferencia(m.comprobanteId, { empresaId: m.e.empresa }),
@@ -256,6 +309,14 @@ describe.skipIf(base === null)("composición web: declarar y anular el pago de u
     ]) {
       esGenerico(await declararElPago(d, m.e.gerente, malo));
     }
+    // La fecha futura es corregible: dice que la fecha no es válida (DEC-PAN-122).
+    expect(
+      await declararElPago(
+        d,
+        m.e.gerente,
+        porTransferencia(m.comprobanteId, { fechaDePago: mañana }),
+      ),
+    ).toMatchObject({ ok: false, error: { codigo: "COMPRAS_FECHA_INVALIDA" } });
     expect(await pagos(m.comprobanteId)).toBe(0);
     expect(await auditorias(m.e, "PAGO_DECLARADO")).toBe(0);
     expect(hoy()).toMatch(/^\d{4}-\d{2}-\d{2}$/);
@@ -303,7 +364,7 @@ describe.skipIf(base === null)("composición web: declarar y anular el pago de u
       expect([x.ok, y.ok].sort()).toEqual([false, true]);
       esGenerico(x.ok ? y : x);
       esGenerico(await anularElPago(d, m.e.gerente, pedido));
-      expect(await saldo(m.caja.sesionId)).toBe("1000.00");
+      expect(await saldo(m.caja.sesionId)).toBe("10000.00");
       expect(await movimientos(m.caja.sesionId)).toBe(3);
       expect(await auditorias(m.e, "PAGO_ANULADO")).toBe(1);
       const f = await ficha(m.e, m.recepcionId);

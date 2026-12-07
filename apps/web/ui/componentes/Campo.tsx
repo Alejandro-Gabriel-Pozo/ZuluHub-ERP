@@ -11,7 +11,9 @@ export type PropsDeCampo = Readonly<{
   valor: string;
   alCambiar: (valor: string) => void;
   nombre?: string | undefined;
-  tipo?: "text" | "email" | "search" | "tel" | "url" | "date";
+  tipo?: "text" | "email" | "search" | "tel" | "url" | "date" | "time";
+  /** Se llama al salir del campo (para guardar lo escrito sin un botón). El valor ya está en `valor`. */
+  alSalir?: (() => void) | undefined;
   /** Con `tipo="date"`: la última fecha `aaaa-mm-dd` que ofrece el selector. Es ayuda, no validación (la regla es del servidor). */
   maximo?: string | undefined;
   autoComplete?: string | undefined;
@@ -21,6 +23,8 @@ export type PropsDeCampo = Readonly<{
   obligatorio?: string | undefined;
   ayuda?: string | undefined;
   error?: string | undefined;
+  /** Marca el campo como inválido sin mostrar ningún texto (`CajaDeCampo`). */
+  invalido?: boolean | undefined;
   deshabilitado?: boolean;
 }>;
 
@@ -32,6 +36,7 @@ export function Campo({
   alCambiar,
   nombre,
   tipo = "text",
+  alSalir,
   maximo,
   autoComplete,
   autoCapitalize,
@@ -39,6 +44,7 @@ export function Campo({
   obligatorio,
   ayuda,
   error,
+  invalido,
   deshabilitado = false,
 }: PropsDeCampo) {
   return (
@@ -48,6 +54,7 @@ export function Campo({
       obligatorio={obligatorio}
       ayuda={ayuda}
       error={error}
+      invalido={invalido}
       control={(datos) => (
         <input
           {...datos}
@@ -62,6 +69,7 @@ export function Campo({
           spellCheck={autoCapitalize === "off" ? false : undefined}
           inputMode={inputMode}
           disabled={deshabilitado}
+          onBlur={alSalir}
           onChange={(evento) => {
             alCambiar(evento.target.value);
           }}

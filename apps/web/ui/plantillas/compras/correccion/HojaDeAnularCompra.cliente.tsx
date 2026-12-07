@@ -1,14 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useState } from "react";
 import { AreaDeTexto } from "../../../componentes/AreaDeTexto";
-import { Boton } from "../../../componentes/Boton.cliente";
 import { EnlaceDeAccion } from "../../../componentes/EnlaceDeAccion";
-import { ProveedorDeEnvioDeFormulario } from "../../../patrones/EnvioDeFormulario.cliente";
-import { ErrorDeRespuesta } from "../../../patrones/ErrorDeRespuesta";
-import { Superposicion } from "../../../patrones/Superposicion";
-import { Pila } from "../../../primitivas/Pila";
+import { HojaDeAccionConMotivo } from "../../../patrones/HojaDeAccionConMotivo.cliente";
 import { ANULAR_INICIAL, type ResultadoDeAnular } from "./resultado-de-correccion";
 
 export type PropsDeHojaDeAnularCompra = Readonly<{
@@ -36,69 +30,30 @@ export function HojaDeAnularCompra({
   corregirLaPrimera,
   textos,
 }: PropsDeHojaDeAnularCompra) {
-  const router = useRouter();
-  const [abierta, setAbierta] = useState(false);
-  const [motivo, setMotivo] = useState("");
-  const [resultado, enviar, enviando] = useActionState(accion, ANULAR_INICIAL);
-  const ruta = resultado.estado === "HECHO" ? resultado.ruta : null;
-  const huboError = resultado.estado === "ERROR";
-  useEffect(() => {
-    if (ruta !== null) window.location.assign(ruta);
-  }, [ruta]);
-  useEffect(() => {
-    // Un rechazo puede ser porque otra persona ya la anuló: la ficha de atrás vuelve a leerse.
-    if (huboError) router.refresh();
-  }, [huboError, resultado, router]);
   return (
-    <>
-      <Boton variante="peligro" alTocar={() => setAbierta(true)}>
-        {textos.anular}
-      </Boton>
-      <Superposicion
-        abierta={abierta}
-        proposito="editar"
-        titulo={textos.anular}
-        alCerrar={() => setAbierta(false)}
-        cerrable={!enviando}
-        etiquetaDeCerrar={textos.cerrar}
-      >
-        <form action={enviar}>
-          <ProveedorDeEnvioDeFormulario value={enviando}>
-            <Pila separacion={3}>
-              <AreaDeTexto
-                dato="motivo-de-anulacion-de-compra"
-                etiqueta={textos.motivo}
-                nombre="motivo"
-                valor={motivo}
-                alCambiar={setMotivo}
-              />
-              {resultado.estado === "ERROR" ? (
-                <ErrorDeRespuesta
-                  error={resultado.error}
-                  accion={
-                    resultado.consumida && corregirLaPrimera !== null ? (
-                      <EnlaceDeAccion href={corregirLaPrimera} variante="secundaria">
-                        {textos.corregir}
-                      </EnlaceDeAccion>
-                    ) : undefined
-                  }
-                />
-              ) : null}
-              <Boton variante="secundaria" alTocar={() => setAbierta(false)}>
-                {textos.cancelar}
-              </Boton>
-              <Boton
-                tipo="submit"
-                variante="peligro"
-                enviando={enviando || ruta !== null}
-                deshabilitado={motivo.trim() === ""}
-              >
-                {textos.anular}
-              </Boton>
-            </Pila>
-          </ProveedorDeEnvioDeFormulario>
-        </form>
-      </Superposicion>
-    </>
+    <HojaDeAccionConMotivo
+      accion={accion}
+      inicial={ANULAR_INICIAL}
+      botonDeAbrir={textos.anular}
+      botonDeConfirmar={textos.anular}
+      titulo={textos.anular}
+      textos={{ cancelar: textos.cancelar, cerrar: textos.cerrar }}
+      campo={({ valor, alCambiar }) => (
+        <AreaDeTexto
+          dato="motivo-de-anulacion-de-compra"
+          etiqueta={textos.motivo}
+          nombre="motivo"
+          valor={valor}
+          alCambiar={alCambiar}
+        />
+      )}
+      accionDelError={(resultado) =>
+        resultado.consumida && corregirLaPrimera !== null ? (
+          <EnlaceDeAccion href={corregirLaPrimera} variante="secundaria">
+            {textos.corregir}
+          </EnlaceDeAccion>
+        ) : undefined
+      }
+    />
   );
 }

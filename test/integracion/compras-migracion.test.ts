@@ -4,6 +4,7 @@ import { join } from "node:path";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { aplicarMigraciones } from "../../src/adaptadores/postgres/migraciones";
+import { reaplicarMigraciones } from "./reaplicar-migraciones";
 import {
   claveDeCompra,
   comprobanteDeBase,
@@ -421,6 +422,40 @@ describe.skipIf(base === null)("0037 compras: la migración contra una base real
     expect(suma?.s).toBe("10.0000");
   });
 
+  it("C3: una asignación nunca supera lo facturado aunque lo recibido alcance: una línea de factura repartida entre dos recepciones (violación inyectada)", async () => {
+    const { m, proveedor, producto } = await escenario();
+    const primera = await recepcionDeBase(dueno, m, proveedor, producto, { cantidad: "10" });
+    const segunda = await recepcionDeBase(dueno, m, proveedor, producto, { cantidad: "10" });
+    const factura = await comprobanteDeBase(dueno, m, proveedor);
+    // La línea de la factura trae 10: 6 de una recepción y 4 de la otra caben; 5 más de cualquiera, no.
+    const asignar = async (s: SesionDePrueba, recepcion: string, cantidad: string) => {
+      const conc = randomUUID();
+      acepta(
+        await s.intentar(
+          "insert into conciliacion (id, empresa_id, acto, anula_a, comprobante_id, nivel, clave_idempotencia, registrado_por) values ($1,$2,'CONCILIACION',null,$3,'CON_COMPROBANTE',$4,$5)",
+          [conc, m.empresa, factura, claveDeCompra(), m.persona],
+        ),
+      );
+      return s.intentar(
+        "insert into asignacion_de_conciliacion (empresa_id, conciliacion_id, acto, numero, comprobante_id, linea_de_comprobante, recepcion_id, linea_de_recepcion, cantidad) values ($1,$2,'CONCILIACION',1,$3,1,$4,1,$5)",
+        [m.empresa, conc, factura, recepcion, cantidad],
+      );
+    };
+    await enApp(m, async (s) => {
+      acepta(await asignar(s, primera, "6"));
+      acepta(await asignar(s, segunda, "4"));
+      check(await asignar(s, segunda, "0.0001"), "asignacion_excede_lo_facturado");
+      acepta(await s.confirmar());
+    });
+    const saldo = (
+      await dueno.query<{ f: string; a: string }>(
+        "select cantidad_facturada::text as f, cantidad_asignada::text as a from saldo_de_linea_de_comprobante where comprobante_id = $1",
+        [factura],
+      )
+    ).rows[0];
+    expect(saldo).toEqual({ f: "10.0000", a: "10.0000" });
+  });
+
   it("C3: dos asignaciones a la vez sobre la misma línea: solo entra la que cabe y el saldo nunca supera lo recibido", async () => {
     const { m, proveedor, producto } = await escenario();
     const recepcion = await recepcionDeBase(dueno, m, proveedor, producto, { cantidad: "10" });
@@ -519,9 +554,37 @@ describe.skipIf(base === null)("0037 compras: la migración contra una base real
     }
     // Las migraciones posteriores que dependen de compras (N3: 0063) se revierten antes: sus tablas apuntan a las de 0037.
     const POSTERIORES = [
+      join(
+        CARPETA_DE_MIGRACIONES,
+        "reversiones",
+        "0146_revertir_compras_diferencias_esperando_documento.sql",
+      ),
+      join(CARPETA_DE_MIGRACIONES, "reversiones", "0136_revertir_reintegro_de_proveedor.sql"),
+      join(CARPETA_DE_MIGRACIONES, "reversiones", "0135_revertir_salida_de_dinero_con_gasto.sql"),
+      join(
+        CARPETA_DE_MIGRACIONES,
+        "reversiones",
+        "0134_revertir_salida_de_dinero_con_rubro_y_sucursal.sql",
+      ),
+      join(CARPETA_DE_MIGRACIONES, "reversiones", "0133_revertir_pago_a_cuenta_y_retenciones.sql"),
+      join(
+        CARPETA_DE_MIGRACIONES,
+        "reversiones",
+        "0132_revertir_ajuste_de_imputacion_de_gastos.sql",
+      ),
+      join(CARPETA_DE_MIGRACIONES, "reversiones", "0130_revertir_gastos_permisos_de_escritura.sql"),
+      join(CARPETA_DE_MIGRACIONES, "reversiones", "0129_revertir_rubros_de_gasto_e_imputacion.sql"),
+      join(CARPETA_DE_MIGRACIONES, "reversiones", "0109_revertir_pago_compuesto_exigir_medios.sql"),
+      join(CARPETA_DE_MIGRACIONES, "reversiones", "0103_revertir_pago_compuesto.sql"),
+      join(CARPETA_DE_MIGRACIONES, "reversiones", "0098_revertir_correccion_de_lo_recibido.sql"),
       join(CARPETA_DE_MIGRACIONES, "reversiones", "0085_revertir_compras_notas_de_credito.sql"),
       join(CARPETA_DE_MIGRACIONES, "reversiones", "0084_revertir_compras_devoluciones.sql"),
       join(CARPETA_DE_MIGRACIONES, "reversiones", "0067_revertir_compras_diferencias.sql"),
+      join(
+        CARPETA_DE_MIGRACIONES,
+        "reversiones",
+        "0065_revertir_producto_en_la_linea_de_la_factura.sql",
+      ),
       join(CARPETA_DE_MIGRACIONES, "reversiones", "0066_revertir_compras_ordenes.sql"),
       join(CARPETA_DE_MIGRACIONES, "reversiones", "0063_revertir_compras_recepcion_separada.sql"),
     ];
@@ -550,7 +613,7 @@ describe.skipIf(base === null)("0037 compras: la migración contra una base real
             )
           ).rows[0]?.t,
         ).toBeNull();
-        await aplicarMigraciones(previa.aparte.base.dueno, CARPETA_DE_MIGRACIONES);
+        await reaplicarMigraciones(previa.aparte.base.dueno, CARPETA_DE_MIGRACIONES);
         await sembrarMarcaPrincipalDePrueba(previa.aparte.base.dueno);
         const m = await crearMundo(previa.cliente);
         const proveedor = await proveedorDeBase(previa.cliente, m);

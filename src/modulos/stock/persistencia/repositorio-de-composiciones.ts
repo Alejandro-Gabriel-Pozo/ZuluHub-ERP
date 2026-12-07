@@ -33,10 +33,18 @@ export type AltaDeComposicion = Readonly<{
   pasos?: string | null | undefined;
   creadaPor: PersonaId;
   creadaEn: Date;
+  /** Receta propia por sucursal (0116): la sucursal dueña de la versión; ausente o `null` = la central. */
+  sucursalId?: string | null | undefined;
+  /** En una propia, la versión de la central que se vio al crearla (obligatorio con `sucursalId`); `null` en la central. */
+  origenNumero?: number | null | undefined;
   /** Vacío: retira la receta (una versión sin componentes). Se numeran desde 1 en el orden recibido. */
   componentes: readonly AltaDeComponente[];
 }>;
 
+/**
+ * Receta propia por sucursal (0116): estas lecturas son de la receta de la CENTRAL (la de la empresa: `sucursal_id` nulo) y lo filtran explícitamente; una receta propia no se ve acá. Leer la que rige
+ * para una sucursal es otro tramo (la regla vive en la base: `composicion_vigente_id`). Solo `obtener` (por id de versión: lo sellado en una venta o una orden) mira cualquier ámbito.
+ */
 export interface RepositorioDeComposiciones {
   /**
    * La ÚLTIMA versión (la de mayor número) del producto con sus componentes, o `null` si nunca tuvo. Una versión SIN componentes es la que
@@ -48,6 +56,33 @@ export interface RepositorioDeComposiciones {
     empresa: EmpresaId,
     productoIds: readonly string[],
   ): Promise<Map<string, ComposicionGuardada>>;
+  /**
+   * La versión que RIGE en esa sucursal (receta propia, 0116): la propia más reciente si no está vacía; si no, la última de la central. La regla vive en la base (`composicion_vigente_id`): acá no se repite.
+   * La sucursal es obligatoria y válida: una inválida es una falla, nunca cae a la central en silencio.
+   */
+  vigenteParaSucursal(
+    empresa: EmpresaId,
+    productoId: string,
+    sucursalId: string,
+  ): Promise<ComposicionGuardada | null>;
+  /** Lo mismo para varios productos (los que no tienen receta vigente no figuran), por id de producto. */
+  vigentesParaSucursal(
+    empresa: EmpresaId,
+    productoIds: readonly string[],
+    sucursalId: string,
+  ): Promise<Map<string, ComposicionGuardada>>;
+  /** La última versión PROPIA de esa sucursal (aunque esté vacía: «volver a la central»), con sus componentes, o `null` si la sucursal nunca tuvo una. */
+  ultimaPropia(
+    empresa: EmpresaId,
+    productoId: string,
+    sucursalId: string,
+  ): Promise<ComposicionGuardada | null>;
+  /** Como `productosQueUsan`, pero con la receta que RIGE en esa sucursal (la propia si no está vacía, si no la central): el grafo de una sucursal. */
+  productosQueUsanEnSucursal(
+    empresa: EmpresaId,
+    compuestoIds: readonly string[],
+    sucursalId: string,
+  ): Promise<readonly string[]>;
   /** Una versión cualquiera con sus componentes (la de la que salió un renglón del libro). */
   obtener(empresa: EmpresaId, id: string): Promise<ComposicionGuardada | null>;
   /**
@@ -76,6 +111,8 @@ type FilaDeVersion = {
   pasos: string | null;
   creada_por: string;
   creada_en: Date;
+  sucursal_id: string | null;
+  origen_numero: number | null;
 };
 
 export function crearRepositorioDeComposiciones(db: Kysely<StockDb>): RepositorioDeComposiciones {
@@ -91,6 +128,8 @@ export function crearRepositorioDeComposiciones(db: Kysely<StockDb>): Repositori
     pasos: fila.pasos,
     creadaPor: personaId(fila.creada_por),
     creadaEn: fila.creada_en,
+    sucursalId: fila.sucursal_id,
+    origenNumero: fila.origen_numero,
     componentes,
   });
 
@@ -147,7 +186,33 @@ export function crearRepositorioDeComposiciones(db: Kysely<StockDb>): Repositori
     "pasos",
     "creada_por",
     "creada_en",
+    "sucursal_id",
+    "origen_numero",
   ] as const;
+
+  async function vigentesDeSucursal(
+    empresa: EmpresaId,
+    productoIds: readonly string[],
+    sucursalId: string,
+  ): Promise<Map<string, ComposicionGuardada>> {
+    if (!esUuid(sucursalId)) throw new RangeError("sucursal inválida para resolver la receta");
+    const resultado = new Map<string, ComposicionGuardada>();
+    const validos = productoIds.filter(esUuid);
+    if (validos.length === 0) return resultado;
+    const { rows } = await sql<FilaDeVersion>`
+      select c.id, c.empresa_id, c.producto_id, c.numero, c.rinde::text as rinde, c.pasos, c.creada_por, c.creada_en, c.sucursal_id, c.origen_numero
+        from unnest(array[${sql.join(validos.map((p) => sql`${p}::uuid`))}]) as p(producto_id)
+        join composicion c on c.empresa_id = ${empresa}
+         and c.id = composicion_vigente_id(${empresa}::uuid, p.producto_id, ${sucursalId}::uuid)`.execute(
+      db,
+    );
+    const componentes = await componentesDe(
+      empresa,
+      rows.map((f) => f.id),
+    );
+    for (const f of rows) resultado.set(f.producto_id, aVersion(f, componentes.get(f.id) ?? []));
+    return resultado;
+  }
 
   return {
     async ultimaVersion(empresa, productoId) {
@@ -157,6 +222,7 @@ export function crearRepositorioDeComposiciones(db: Kysely<StockDb>): Repositori
         .select(columnasDeVersion)
         .where("empresa_id", "=", empresa)
         .where("producto_id", "=", productoId)
+        .where("sucursal_id", "is", null)
         .orderBy("numero", "desc")
         .limit(1)
         .executeTakeFirst();
@@ -169,9 +235,9 @@ export function crearRepositorioDeComposiciones(db: Kysely<StockDb>): Repositori
       const validos = productoIds.filter(esUuid);
       if (validos.length === 0) return resultado;
       const { rows } = await sql<FilaDeVersion>`
-        select distinct on (producto_id) id, empresa_id, producto_id, numero, rinde::text as rinde, pasos, creada_por, creada_en
+        select distinct on (producto_id) id, empresa_id, producto_id, numero, rinde::text as rinde, pasos, creada_por, creada_en, sucursal_id, origen_numero
           from composicion
-         where empresa_id = ${empresa} and producto_id in (${sql.join(validos.map((p) => sql`${p}::uuid`))})
+         where empresa_id = ${empresa} and sucursal_id is null and producto_id in (${sql.join(validos.map((p) => sql`${p}::uuid`))})
          order by producto_id, numero desc`.execute(db);
       const componentes = await componentesDe(
         empresa,
@@ -179,6 +245,44 @@ export function crearRepositorioDeComposiciones(db: Kysely<StockDb>): Repositori
       );
       for (const f of rows) resultado.set(f.producto_id, aVersion(f, componentes.get(f.id) ?? []));
       return resultado;
+    },
+    async vigenteParaSucursal(empresa, productoId, sucursalId) {
+      const mapa = await vigentesDeSucursal(empresa, [productoId], sucursalId);
+      return mapa.get(productoId) ?? null;
+    },
+    vigentesParaSucursal: (empresa, productoIds, sucursalId) =>
+      vigentesDeSucursal(empresa, productoIds, sucursalId),
+    async ultimaPropia(empresa, productoId, sucursalId) {
+      if (!esUuid(productoId) || !esUuid(sucursalId)) return null;
+      const fila = await db
+        .selectFrom("composicion")
+        .select(columnasDeVersion)
+        .where("empresa_id", "=", empresa)
+        .where("producto_id", "=", productoId)
+        .where("sucursal_id", "=", sucursalId)
+        .orderBy("numero", "desc")
+        .limit(1)
+        .executeTakeFirst();
+      if (fila === undefined) return null;
+      const componentes = await componentesDe(empresa, [fila.id]);
+      return aVersion(fila, componentes.get(fila.id) ?? []);
+    },
+    async productosQueUsanEnSucursal(empresa, compuestoIds, sucursalId) {
+      if (!esUuid(sucursalId)) throw new RangeError("sucursal inválida para resolver la receta");
+      const validos = compuestoIds.filter(esUuid);
+      if (validos.length === 0) return [];
+      const { rows } = await sql<{ producto_id: string }>`
+        with candidatos as (
+          select distinct producto_id from composicion
+           where empresa_id = ${empresa} and (sucursal_id is null or sucursal_id = ${sucursalId}::uuid)),
+        vigente as (
+          select producto_id, composicion_vigente_id(${empresa}::uuid, producto_id, ${sucursalId}::uuid) as id from candidatos)
+        select distinct v.producto_id
+          from vigente v
+          join componente_de_composicion k on k.empresa_id = ${empresa} and k.composicion_id = v.id
+         where k.compuesto_id in (${sql.join(validos.map((p) => sql`${p}::uuid`))})
+         order by v.producto_id`.execute(db);
+      return rows.map((f) => f.producto_id);
     },
     async obtener(empresa, id) {
       if (!esUuid(id)) return null;
@@ -199,7 +303,7 @@ export function crearRepositorioDeComposiciones(db: Kysely<StockDb>): Repositori
         with vigente as (
           select distinct on (producto_id) id, producto_id
             from composicion
-           where empresa_id = ${empresa}
+           where empresa_id = ${empresa} and sucursal_id is null
            order by producto_id, numero desc)
         select distinct v.producto_id
           from vigente v
@@ -215,6 +319,7 @@ export function crearRepositorioDeComposiciones(db: Kysely<StockDb>): Repositori
         .select(columnasDeVersion)
         .where("empresa_id", "=", empresa)
         .where("producto_id", "=", productoId)
+        .where("sucursal_id", "is", null)
         .where("numero", "=", numero)
         .executeTakeFirst();
       if (fila === undefined) return null;
@@ -228,6 +333,7 @@ export function crearRepositorioDeComposiciones(db: Kysely<StockDb>): Repositori
         .select(columnasDeVersion)
         .where("empresa_id", "=", empresa)
         .where("producto_id", "=", productoId)
+        .where("sucursal_id", "is", null)
         .orderBy("numero", "desc")
         .execute();
       return filas.map((f) => aVersion(f, []));
@@ -243,6 +349,10 @@ export function crearRepositorioDeComposiciones(db: Kysely<StockDb>): Repositori
           pasos: alta.pasos ?? null,
           creada_por: alta.creadaPor,
           creada_en: alta.creadaEn,
+          // Solo una propia escribe las columnas nuevas (el permiso por columna de 0117 las da; una central ni las nombra).
+          ...(alta.sucursalId === null || alta.sucursalId === undefined
+            ? {}
+            : { sucursal_id: alta.sucursalId, origen_numero: alta.origenNumero ?? null }),
         })
         .returning(columnasDeVersion)
         .executeTakeFirstOrThrow();

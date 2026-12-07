@@ -1,0 +1,154 @@
+.pagina {
+  min-height: 100vh;
+  background: var(--portal-pagina, var(--color-fondo));
+  color: var(--portal-pagina-texto, var(--color-texto));
+}
+
+.encabezado {
+  padding: var(--espacio-5) var(--espacio-4);
+  background: var(--portal-encabezado, var(--color-superficie));
+  color: var(--portal-encabezado-texto, var(--color-texto));
+  text-align: center;
+}
+
+.linea {
+  margin: 0;
+  font-size: var(--tipo-tamano-chico);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.titulo {
+  margin: var(--espacio-2) 0 0;
+  font-size: var(--tipo-tamano-titulo);
+}
+
+.contenido {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-5);
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: var(--espacio-4);
+}
+
+.detras {
+  padding: var(--espacio-3);
+  border-radius: var(--radio-grande);
+  background: var(--portal-detras, var(--color-superficie));
+}
+
+.lienzo {
+  position: relative;
+}
+
+.imagen {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* La zona es transparente (el prototipo aprobado, `portal-de-la-empresa.html`): el nombre y el recuadro ya están dibujados en la imagen. Solo se ve el contorno al apuntarla y el foco del teclado. */
+.zona {
+  position: absolute;
+  display: block;
+  box-sizing: border-box;
+  border: 0;
+  background: transparent;
+  text-decoration: none;
+}
+
+.zona:hover {
+  outline: 3px solid var(--color-foco);
+}
+
+.zona:focus-visible {
+  outline: 4px solid var(--color-foco);
+  outline-offset: 0;
+  box-shadow: 0 0 0 2px var(--color-fondo);
+}
+
+.tarjetas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tarjeta {
+  display: flex;
+  gap: var(--espacio-3);
+  align-items: center;
+  padding: var(--espacio-3);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-base);
+  background: var(--color-superficie-elevada);
+  color: var(--color-texto);
+}
+
+.foto {
+  width: 4rem;
+  height: 4rem;
+  object-fit: cover;
+  border-radius: var(--radio-chico);
+}
+
+.datos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+  min-width: 0;
+}
+
+.enlace {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  color: var(--color-texto);
+  font-size: var(--tipo-tamano-grande);
+  font-weight: var(--tipo-peso-fuerte);
+  overflow-wrap: anywhere;
+}
+
+.telefono {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  color: var(--color-texto-suave);
+}
+
+.volver {
+  padding: var(--espacio-2) var(--espacio-4);
+}
+
+.enlaceDeVuelta {
+  display: inline-block;
+  min-height: 3rem;
+  line-height: 3rem;
+  color: var(--color-texto);
+  font-size: var(--tipo-tamano-chico);
+  letter-spacing: 0.08em;
+}
+
+/* La identidad de la sucursal: el arco con su color propio (el que la carta le dio, con su contraste) y su logo. */
+.conColor {
+  border-left: 0.5rem solid var(--portal-tarjeta);
+}
+
+.logo {
+  width: 3rem;
+  height: 3rem;
+  object-fit: contain;
+}
+
+/* El logo de la empresa en el encabezado: decorativo (el título ya dice quién es), contenido en su caja, sin deformarse. */
+.logoDeLaEmpresa {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: 4rem;
+  margin: 0 auto var(--espacio-2);
+  object-fit: contain;
+}

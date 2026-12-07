@@ -57,11 +57,9 @@ describe("clases con motivo, anulables y solo de efectivo", () => {
   it("se anulan ingreso, egreso y ajuste", () => {
     expect([...CLASES_ANULABLES]).toEqual(["INGRESO_MANUAL", "EGRESO_MANUAL", "AJUSTE"]);
   });
-  it("son solo de efectivo el fondo, el ingreso y el egreso", () => {
+  it("son solo de efectivo el fondo y el ingreso; el egreso sale por cualquier medio (como la base)", () => {
     for (const clase of CLASES_DE_MOVIMIENTO) {
-      expect(esSoloDeEfectivo(clase)).toBe(
-        ["FONDO_INICIAL", "INGRESO_MANUAL", "EGRESO_MANUAL"].includes(clase),
-      );
+      expect(esSoloDeEfectivo(clase)).toBe(["FONDO_INICIAL", "INGRESO_MANUAL"].includes(clase));
     }
   });
 });
@@ -118,7 +116,7 @@ describe("ingreso y egreso manual", () => {
 });
 
 describe("egreso mayor al efectivo esperado", () => {
-  it("solo avisa si el esperado queda por debajo de cero", () => {
+  it("la base de la regla: el esperado queda por debajo de cero", () => {
     expect(egresoSuperaElEfectivo(valor("100"), valor("-100.01"))).toBe(true);
     expect(egresoSuperaElEfectivo(valor("100"), valor("-100"))).toBe(false);
     expect(egresoSuperaElEfectivo(valor("100"), valor("-99.99"))).toBe(false);

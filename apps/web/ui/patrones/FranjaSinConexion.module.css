@@ -11,3 +11,8 @@
   color: var(--color-texto);
   font-weight: var(--tipo-peso-fuerte);
 }
+
+/* Con el resultado de una operación ya a la vista (p. ej. «Cobrado» con su ticket), «no se envió nada» sería falso: la pantalla lo marca con `data-resultado-de-operacion` y la franja (la del armazón y la de la propia pantalla) se oculta. */
+:global(body):has([data-resultado-de-operacion]) .franja {
+  display: none;
+}

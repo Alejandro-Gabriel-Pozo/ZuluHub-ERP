@@ -1,3 +1,4 @@
+import { exigirSucursal } from "../capacidades/permisos/alcance";
 import { cajaParaCompras } from "../modulos/caja/publico";
 import type { ErrorAlAnularEgreso, ErrorAlEgresar, TxDeCaja } from "../modulos/caja/publico";
 import type { CodigoDeEgresoDeCaja, EgresoDeCaja, TxDeCompras } from "../modulos/compras/publico";
@@ -10,7 +11,7 @@ import type { CodigoDeEgresoDeCaja, EgresoDeCaja, TxDeCompras } from "../modulos
  */
 const PIEZAS_DE_CAJA = ["movimientos", "sesiones", "cajas", "mediosDePago", "cobros"] as const;
 
-function comoTxDeCaja(tx: TxDeCompras): TxDeCaja {
+export function comoTxDeCaja(tx: TxDeCompras): TxDeCaja {
   for (const pieza of PIEZAS_DE_CAJA) {
     if (!Object.hasOwn(tx, pieza)) {
       throw new Error(`la transacción de compras no trae la pieza de caja «${pieza}»`);
@@ -29,6 +30,7 @@ function codigoDeEgreso(error: ErrorAlEgresar): CodigoDeEgresoDeCaja {
     case "CAJA_DE_OTRA_SUCURSAL":
     case "CLAVE_REUTILIZADA":
     case "SIN_PERMISO":
+    case "CAJA_SIN_EFECTIVO_SUFICIENTE":
       return error;
     case "JORNADA_EN_AUDITORIA":
     case "JORNADA_CERRADA":
@@ -45,9 +47,22 @@ function codigoDeAnulacion(error: ErrorAlAnularEgreso): CodigoDeEgresoDeCaja {
 export function crearEgresoDeCaja(): EgresoDeCaja {
   return {
     async registrar(tx, contexto, entrada) {
-      const r = await cajaParaCompras.registrarEgresoEnTx(comoTxDeCaja(tx), contexto, {
+      const txDeCaja = comoTxDeCaja(tx);
+      let sucursalId = entrada.sucursalId;
+      if (sucursalId === null) {
+        // Un gasto (GS-3): la sucursal es la de la propia caja y tiene que estar dentro del alcance de quien paga. Sin caja o fuera del alcance, falla cerrado y no se escribe nada.
+        const caja = await txDeCaja.cajas.obtener(contexto.empresaId, entrada.cajaId);
+        if (caja === null) return { ok: false, error: "CAJA_NO_ENCONTRADA" };
+        if (
+          !exigirSucursal(await tx.autorizacion.sucursalesDelActor(contexto), caja.sucursalId).ok
+        ) {
+          return { ok: false, error: "CAJA_DE_OTRA_SUCURSAL" };
+        }
+        sucursalId = caja.sucursalId;
+      }
+      const r = await cajaParaCompras.registrarEgresoEnTx(txDeCaja, contexto, {
         cajaId: entrada.cajaId,
-        sucursalId: entrada.sucursalId,
+        sucursalId,
         origen: { tipo: "PAGO_A_PROVEEDOR", id: entrada.pagoId },
         importe: { moneda: "ARS", monto: entrada.importe },
         motivo: entrada.motivo,
@@ -57,6 +72,16 @@ export function crearEgresoDeCaja(): EgresoDeCaja {
         : { ok: false, error: codigoDeEgreso(r.error) };
     },
     async anular(tx, contexto, entrada) {
+      if (entrada.cajaId !== undefined) {
+        // El efectivo vuelve a la caja de la que salió: tiene que estar dentro del alcance de quien anula (falla cerrado, sin escribir).
+        const caja = await comoTxDeCaja(tx).cajas.obtener(contexto.empresaId, entrada.cajaId);
+        if (caja === null) return { ok: false, error: "CAJA_NO_ENCONTRADA" };
+        if (
+          !exigirSucursal(await tx.autorizacion.sucursalesDelActor(contexto), caja.sucursalId).ok
+        ) {
+          return { ok: false, error: "CAJA_DE_OTRA_SUCURSAL" };
+        }
+      }
       const r = await cajaParaCompras.anularEgresoEnTx(comoTxDeCaja(tx), contexto, {
         origen: { tipo: "PAGO_A_PROVEEDOR", id: entrada.pagoId },
         motivo: entrada.motivo,

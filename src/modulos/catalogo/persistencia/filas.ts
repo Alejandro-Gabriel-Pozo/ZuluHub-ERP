@@ -29,7 +29,7 @@ function claseDeUso(texto: string): ClaseDeUso {
   }
 }
 
-function claseDeGrupo(texto: string): ClaseDeGrupo {
+export function claseDeGrupo(texto: string): ClaseDeGrupo {
   if (texto === "VARIANTE" || texto === "INCLUIDA" || texto === "ADICIONAL") return texto;
   throw new RangeError(`clase de grupo inválida en la base: ${texto}`);
 }
@@ -69,6 +69,7 @@ export function aGrupo(fila: Selectable<CatalogoDb["grupo_de_elecciones"]>): Gru
     esObligatorio: fila.es_obligatorio,
     admiteVarias: fila.admite_varias,
     seMuestraEnCarta: fila.se_muestra_en_carta,
+    apareceEnLaGuia: fila.aparece_en_la_guia,
     orden: fila.orden,
     activo: fila.activo,
   };

@@ -43,6 +43,8 @@ describe.skipIf(base === null)("producción en la web: lista, ficha, cancelar y 
     if (base === null) return;
     c = await montarProduccion(base);
     e = await c.escenario();
+    // Estas pruebas miran la lista y la ficha, no el control de existencia negativa: PERMITIR explícito (sin fila nace en AVISAR, DEC-STK-011).
+    await c.fijarNivel(e.empresa, "PERMITIR");
     otra = await c.escenario();
     registrados = [];
     d = {
@@ -50,8 +52,12 @@ describe.skipIf(base === null)("producción en la web: lista, ficha, cancelar y 
       casosDeUso: () => c.produccion,
       respuesta: { registrar: (detalle) => registrados.push(detalle) },
     };
-    // El catálogo real: `produccion` sigue `en_desarrollo` y el guard rechaza todo.
-    const reglas = { catalogo: CATALOGO_DE_MODULOS, permisos: PERMISOS_DE_EMPRESA };
+    // Un catálogo con `produccion` en desarrollo (el real ya la tiene disponible, DEC-1050): el guard rechaza todo.
+    const catalogo = {
+      ...CATALOGO_DE_MODULOS,
+      produccion: { ...CATALOGO_DE_MODULOS.produccion, estado: "en_desarrollo" },
+    } as unknown as typeof CATALOGO_DE_MODULOS;
+    const reglas = { catalogo, permisos: PERMISOS_DE_EMPRESA };
     const transacciones = c.entorno as never;
     cerrado = {
       consultas: () => crearConsultasDeProduccion({ transacciones, reglas }),
@@ -72,7 +78,7 @@ describe.skipIf(base === null)("producción en la web: lista, ficha, cancelar y 
   };
   const abrir = async (p: P, escenario = e, cantidad = "16") =>
     valorDe(
-      await c.produccion.abrirOrden(escenario.gerente, {
+      await c.ordenAbiertaDeLaVersionAnterior(escenario.gerente, {
         id: nuevoId(),
         productoId: p.masa.producto,
         cantidad,
@@ -196,7 +202,7 @@ describe.skipIf(base === null)("producción en la web: lista, ficha, cancelar y 
       const enNorte = await c.deposito(e, { sucursal: e.otraSucursal });
       const origenNorte = await c.deposito(e, { sucursal: e.otraSucursal });
       const delNorte = valorDe(
-        await c.produccion.abrirOrden(e.gerente, {
+        await c.ordenAbiertaDeLaVersionAnterior(e.gerente, {
           id: nuevoId(),
           productoId: p.masa.producto,
           cantidad: "8",
@@ -217,7 +223,7 @@ describe.skipIf(base === null)("producción en la web: lista, ficha, cancelar y 
       const suya = await abrir(p);
       const origenNorte = await c.deposito(e, { sucursal: e.otraSucursal });
       const ajena = valorDe(
-        await c.produccion.abrirOrden(e.gerente, {
+        await c.ordenAbiertaDeLaVersionAnterior(e.gerente, {
           id: nuevoId(),
           productoId: p.masa.producto,
           cantidad: "8",
@@ -239,7 +245,7 @@ describe.skipIf(base === null)("producción en la web: lista, ficha, cancelar y 
       });
     });
 
-    it("con `produccion` en desarrollo (el catálogo real) el guard rechaza la lectura, sin datos", async () => {
+    it("con `produccion` en desarrollo el guard rechaza la lectura, sin datos", async () => {
       const r = await listarLasOrdenes(cerrado, e.gerente, e.sucursal, { estado: "" });
       expect(r).toMatchObject({ ok: false, error: { codigo: "MODULO_EN_DESARROLLO" } });
       expect(JSON.stringify(r)).not.toContain("ordenes");
@@ -317,7 +323,7 @@ describe.skipIf(base === null)("producción en la web: lista, ficha, cancelar y 
       }
     });
 
-    it("con `produccion` en desarrollo (el catálogo real) el guard rechaza la ficha", async () => {
+    it("con `produccion` en desarrollo el guard rechaza la ficha", async () => {
       const p = await lista();
       const a = await abrir(p);
       expect(await verLaOrden(cerrado, e.gerente, { ordenId: a.ordenId })).toMatchObject({
@@ -435,7 +441,7 @@ describe.skipIf(base === null)("producción en la web: lista, ficha, cancelar y 
       expect(await estadoDe(a.ordenId)).toBe("ABIERTA");
     });
 
-    it("con `produccion` en desarrollo (el catálogo real) el guard rechaza y no cambia nada", async () => {
+    it("con `produccion` en desarrollo el guard rechaza y no cambia nada", async () => {
       const p = await lista();
       const a = await abrir(p);
       expect(
@@ -549,7 +555,7 @@ describe.skipIf(base === null)("producción en la web: lista, ficha, cancelar y 
       expect(await estadoDe(a.ordenId)).toBe("CERRADA");
     });
 
-    it("con `produccion` en desarrollo (el catálogo real) el guard rechaza y no cambia nada", async () => {
+    it("con `produccion` en desarrollo el guard rechaza y no cambia nada", async () => {
       const p = await lista();
       const a = await abrir(p);
       await cerrar(a.ordenId, p);

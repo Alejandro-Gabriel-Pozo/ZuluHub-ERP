@@ -1,3 +1,4 @@
+import { LARGO_MAXIMO_DEL_NOMBRE_DE_ELECCION } from "../../../primitivas/texto/nombre-de-eleccion";
 import { describe, expect, it } from "vitest";
 import {
   BARBERIA,
@@ -12,7 +13,6 @@ import { COLOR_POR_DEFECTO_DE_LA_CARTA } from "./color-de-la-carta";
 import { resolverProductoPorSegmento } from "./direccion";
 import { temaDeLaCarta } from "./tema-de-la-carta";
 import {
-  GUARNICION_A_ELECCION,
   LARGO_MAXIMO_DE_LA_GUARNICION,
   armarVistaDeVidriera,
   formatearImporte,
@@ -28,13 +28,17 @@ function publicada(c: VidrieraDeEjemplo, lugar: string | null = null): VidrieraP
     rubro: c.rubro,
     lugar,
     mensajeDePortada: null,
+    perillasDeModelo: [],
     identidad: {
       modelo: "LISTA",
       cara: null,
       colorPropio: null,
       colorDeLaEmpresa: null,
       logo: null,
+      portada: null,
     },
+    redes: { instagram: null, whatsapp: null, ubicacion: null, facebook: null },
+    cuentasDeImagen: [],
     letraBase: "NORMAL",
     secciones: c.secciones,
   };
@@ -72,10 +76,6 @@ describe("formatearImporte (es-AR, D3)", () => {
     expect(formatearImporte(ars(monto))).toBe(esperado);
   });
 
-  it("el texto de «a elección» es el del spec (§3.1)", () => {
-    expect(GUARNICION_A_ELECCION).toBe("Con guarnición a elección");
-  });
-
   it("sin parte decimal también anda", () => {
     expect(formatearImporte(ars("2500"))).toBe("$ 2.500");
   });
@@ -96,7 +96,6 @@ describe("armarVistaDeVidriera: la cafetería", () => {
     expect(v.lugar).toBeNull();
     expect(v.secciones.map((s) => s.nombre)).toEqual(CAFETERIA.secciones.map((s) => s.nombre));
     expect(v.totalDeProductos).toBe(60);
-    expect(v.letraBase).toBe("NORMAL");
   });
 
   it("rubro y lugar nulos pasan como nulos (la pantalla no pinta esa línea) y el mensaje de la portada viaja siempre, tal cual", () => {
@@ -150,10 +149,66 @@ describe("armarVistaDeVidriera: la cafetería", () => {
     expect(varias?.precioEnLista).toBe("desde Chico $ 2.000");
   });
 
-  it("la letra base de la carta pasa tal cual", () => {
-    expect(
-      armarVistaDeVidriera({ ...publicada(CAFETERIA), letraBase: "GRANDE" }, "/x").letraBase,
-    ).toBe("GRANDE");
+  it("la vista ya no lleva la letra base de la carta (decisión del dueño, 01/12/2026: sin control de letra)", () => {
+    expect(Object.keys(armarVistaDeVidriera(publicada(CAFETERIA), "/x"))).not.toContain(
+      "letraBase",
+    );
+  });
+
+  it("sin descripciones cargadas la guía sale vacía y ninguna opción lleva descripción (dueño, 02/12/2026)", () => {
+    const vista = armarVistaDeVidriera(publicada(CAFETERIA), "/x");
+    expect(vista.guia).toEqual({ grupos: [] });
+    const opciones = vista.secciones
+      .flatMap((s) => s.productos)
+      .flatMap((p) => [...p.obligatorios, ...p.adicionales])
+      .flatMap((g) => g.opciones);
+    expect(opciones.length).toBeGreaterThan(0);
+    for (const o of opciones) expect(o.descripcion).toBeNull();
+  });
+
+  it("sin portada ni redes cargadas salen vacías: nulos, nunca un texto inventado", () => {
+    const vista = armarVistaDeVidriera(publicada(CAFETERIA), "/x");
+    expect(vista.portada).toBeNull();
+    expect(vista.redes).toEqual({
+      instagram: null,
+      whatsapp: null,
+      ubicacion: null,
+      facebook: null,
+    });
+  });
+
+  it("la portada sale desde la dirección PROPIA de la carta (`<ruta>/portada/<versión>.webp`, nunca la del proveedor) y las redes con su enlace: WhatsApp arma `https://wa.me/<número>`, las demás como se guardaron", () => {
+    const base = publicada(CAFETERIA);
+    const vista = armarVistaDeVidriera(
+      {
+        ...base,
+        identidad: {
+          ...base.identidad,
+          portada: {
+            proveedor: "CLOUDINARY",
+            cuenta: "demo",
+            idPublico: "portadas/cafe",
+            version: "1700000001",
+            extension: "jpg",
+          },
+        },
+        redes: {
+          instagram: "https://www.instagram.com/mi.cafe",
+          whatsapp: "542991234567",
+          ubicacion: null,
+          facebook: "https://www.facebook.com/mi.cafe",
+        },
+      },
+      "/cafe-1",
+    );
+    expect(vista.portada).toBe("/cafe-1/portada/1700000001.webp");
+    expect(JSON.stringify(vista.portada)).not.toContain("cloudinary");
+    expect(vista.redes).toEqual({
+      instagram: "https://www.instagram.com/mi.cafe",
+      whatsapp: "https://wa.me/542991234567",
+      ubicacion: null,
+      facebook: "https://www.facebook.com/mi.cafe",
+    });
   });
 
   it("las secciones llevan un ancla con el slug del nombre", () => {
@@ -196,9 +251,9 @@ describe("armarVistaDeVidriera: la cafetería", () => {
       {
         titulo: "Para sumar",
         opciones: [
-          { nombre: "Leche de almendras", recargo: "+ $ 600" },
-          { nombre: "Shot extra", recargo: "+ $ 700" },
-          { nombre: "Crema", recargo: null },
+          { nombre: "Leche de almendras", recargo: "+ $ 600", descripcion: null },
+          { nombre: "Shot extra", recargo: "+ $ 700", descripcion: null },
+          { nombre: "Crema", recargo: null, descripcion: null },
         ],
       },
     ]);
@@ -380,7 +435,12 @@ describe("guarnición", () => {
   const uno = CAFETERIA.secciones[0]?.productos[0] as NonNullable<
     (typeof CAFETERIA.secciones)[number]["productos"][number]
   >;
-  const conGuarniciones = (opciones: { nombre: string; recargo: string }[]) =>
+  const PLANTILLA = "Con {grupo} a elección";
+  const conGuarniciones = (
+    opciones: { nombre: string; recargo: string }[],
+    titulo = "Guarnición",
+    plantilla: string | null = PLANTILLA,
+  ) =>
     armarVistaDeVidriera(
       {
         ...base,
@@ -388,11 +448,13 @@ describe("guarnición", () => {
           {
             id: "a",
             nombre: "A",
-            productos: [{ ...uno, obligatorios: [{ titulo: "Guarnición", opciones }] }],
+            productos: [{ ...uno, obligatorios: [{ titulo, opciones }] }],
           },
         ],
       },
       "/x",
+      false,
+      plantilla,
     ).secciones[0]?.productos[0];
 
   it("una sola opción: «Con puré»", () => {
@@ -425,11 +487,45 @@ describe("guarnición", () => {
     );
   });
 
-  it(`si la línea pasa de ${LARGO_MAXIMO_DE_LA_GUARNICION} caracteres cae a «a elección»`, () => {
+  const LARGA = (n = 1) => [
+    { nombre: "a".repeat(LARGO_MAXIMO_DE_LA_GUARNICION - "Con ".length + n - 1), recargo: "0" },
+  ];
+
+  it(`si la línea pasa de ${LARGO_MAXIMO_DE_LA_GUARNICION} caracteres cae a «Con {grupo} a elección» con el título del grupo`, () => {
     const justo = "a".repeat(LARGO_MAXIMO_DE_LA_GUARNICION - "Con ".length);
     expect(conGuarniciones([{ nombre: justo, recargo: "0" }])?.guarnicion).toBe(`Con ${justo}`);
-    expect(conGuarniciones([{ nombre: `${justo}a`, recargo: "0" }])?.guarnicion).toBe(
-      GUARNICION_A_ELECCION,
+    expect(conGuarniciones(LARGA(2))?.guarnicion).toBe("Con guarnición a elección");
+  });
+
+  it("el grupo da el nombre: «Salsa» dice «Con salsa a elección»; solo baja la inicial", () => {
+    expect(conGuarniciones(LARGA(2), "Salsa")?.guarnicion).toBe("Con salsa a elección");
+    expect(conGuarniciones(LARGA(2), "Punto DE la carne")?.guarnicion).toBe(
+      "Con punto DE la carne a elección",
+    );
+    expect(conGuarniciones(LARGA(2), "  Acompañamiento  ")?.guarnicion).toBe(
+      "Con acompañamiento a elección",
+    );
+  });
+
+  it("la frase sale de la plantilla del catálogo, no de un texto escrito acá", () => {
+    expect(conGuarniciones(LARGA(2), "Salsa", "Elegí {grupo}")?.guarnicion).toBe("Elegí salsa");
+    expect(conGuarniciones(LARGA(2), "Salsa", "Con $& {grupo}")?.guarnicion).toBe("Con $& salsa");
+  });
+
+  it("un título de exactamente el máximo del dato se usa; uno más largo, vacío o sin plantilla no deja línea", () => {
+    const maximo = "S".repeat(LARGO_MAXIMO_DEL_NOMBRE_DE_ELECCION);
+    expect(conGuarniciones(LARGA(2), maximo)?.guarnicion).toBe(
+      `Con ${"s"}${"S".repeat(79)} a elección`,
+    );
+    expect(conGuarniciones(LARGA(2), `${maximo}S`)?.guarnicion).toBeNull();
+    expect(conGuarniciones(LARGA(2), "")?.guarnicion).toBeNull();
+    expect(conGuarniciones(LARGA(2), "   ")?.guarnicion).toBeNull();
+    expect(conGuarniciones(LARGA(2), "Salsa", null)?.guarnicion).toBeNull();
+  });
+
+  it("la línea de pocas opciones no depende de la plantilla", () => {
+    expect(conGuarniciones([{ nombre: "Puré", recargo: "0" }], "Salsa", null)?.guarnicion).toBe(
+      "Con puré",
     );
   });
 
@@ -442,6 +538,7 @@ describe("guarnición", () => {
     expect(p?.obligatorios[0]?.opciones[1]).toEqual({
       nombre: "Papas con cheddar",
       recargo: "+ $ 800",
+      descripcion: null,
     });
   });
 
@@ -586,5 +683,90 @@ describe("armarVistaDeVidriera: identidad (V1b)", () => {
     expect(con({}, "😀 Fiesta").inicial).toBe("😀");
     expect(con({}, "").inicial).toBe("");
     expect(con({}, "   ").inicial).toBe("");
+  });
+});
+
+describe("armarVistaDeVidriera: el modelo efectivo (L1 del Libro)", () => {
+  const con = (
+    modelo: "LISTA" | "CUADRICULA" | "LIBRO",
+    perillasDeModelo: readonly string[],
+    ahorroDeDatos?: boolean,
+  ) =>
+    armarVistaDeVidriera(
+      {
+        ...publicada(CAFETERIA),
+        identidad: { ...publicada(CAFETERIA).identidad, modelo },
+        perillasDeModelo,
+      },
+      "/c",
+      ahorroDeDatos,
+    ).modelo;
+
+  it("Lista se dibuja como Lista, con o sin perillas, y por omisión el pedido no ahorra datos", () => {
+    expect(con("LISTA", [])).toBe("LISTA");
+    expect(con("LISTA", ["vidriera_modelo_libro"])).toBe("LISTA");
+  });
+
+  it("Libro solo se dibuja con su perilla encendida; apagada, Lista", () => {
+    expect(con("LIBRO", ["vidriera_modelo_libro"])).toBe("LIBRO");
+    expect(con("LIBRO", [])).toBe("LISTA");
+    expect(con("LIBRO", ["vidriera_modelo_cuadricula"])).toBe("LISTA");
+  });
+
+  it("con `Save-Data: on` se dibuja Lista aunque la perilla esté encendida; sin él, Libro", () => {
+    expect(con("LIBRO", ["vidriera_modelo_libro"], true)).toBe("LISTA");
+    expect(con("LIBRO", ["vidriera_modelo_libro"], false)).toBe("LIBRO");
+  });
+
+  it("Cuadrícula sin ninguna foto visible cae a Lista aunque su perilla esté encendida", () => {
+    expect(con("CUADRICULA", ["vidriera_modelo_cuadricula"])).toBe("LISTA");
+  });
+});
+
+describe("la descripción de la opción y la guía llegan de la lectura", () => {
+  const base = publicada(CAFETERIA);
+  const uno = base.secciones[0]!.productos[0]!;
+  const armar = (
+    opciones: { nombre: string; recargo: string; descripcion?: string }[],
+    enGuia = false,
+  ) =>
+    armarVistaDeVidriera(
+      {
+        ...base,
+        secciones: [
+          {
+            id: "a",
+            nombre: "A",
+            productos: [
+              {
+                ...uno,
+                obligatorios: [{ titulo: "Salsas", ...(enGuia ? { enGuia } : {}), opciones }],
+                adicionales: [],
+              },
+            ],
+          },
+        ],
+      },
+      "/x",
+    );
+
+  it("la descripción de la opción sale en la vista; sin ficha, null", () => {
+    const v = armar([
+      { nombre: "Rosa", recargo: "0", descripcion: "Tomate y crema" },
+      { nombre: "Fileto", recargo: "0" },
+    ]);
+    expect(v.secciones[0]?.productos[0]?.obligatorios[0]?.opciones).toEqual([
+      { nombre: "Rosa", recargo: null, descripcion: "Tomate y crema" },
+      { nombre: "Fileto", recargo: null, descripcion: null },
+    ]);
+  });
+
+  it("la guía sale armada de los grupos marcados con opciones con descripción; sin marca o sin descripción, vacía", () => {
+    const rosa = { nombre: "Rosa", recargo: "0", descripcion: "Tomate y crema" };
+    expect(armar([rosa], true).guia).toEqual({
+      grupos: [{ titulo: "Salsas", opciones: [{ nombre: "Rosa", descripcion: "Tomate y crema" }] }],
+    });
+    expect(armar([rosa]).guia).toEqual({ grupos: [] });
+    expect(armar([{ nombre: "Rosa", recargo: "0" }], true).guia).toEqual({ grupos: [] });
   });
 });

@@ -6,6 +6,7 @@ import type { EmpresaNoOpera } from "../../../contexto/estados";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import type { ErrorDeCotizacion } from "../dominio/cotizar";
 import type { ErrorDeFicha } from "../dominio/producto";
+import type { ErrorDeFichaDeOpcion } from "../dominio/ficha-de-opcion";
 import type { ErrorDeFormaDeVenta } from "../dominio/forma-de-venta";
 import type { ErrorDeOpciones } from "../dominio/opciones";
 import type { MotivoDeRechazoDeClasificacion } from "../../../primitivas/clasificacion/arbol";
@@ -18,6 +19,7 @@ export type ErrorDeCatalogo =
   | ErrorDeFicha
   | ErrorDeFormaDeVenta
   | ErrorDeOpciones
+  | ErrorDeFichaDeOpcion
   | ErrorDeCotizacion
   | ErrorDeAlcance
   | MotivoDeRechazo
@@ -54,6 +56,19 @@ export type ErrorDeCatalogo =
   | "CARA_DE_CARTA_INVALIDA"
   | "COLOR_DE_CARTA_INVALIDO"
   | "LOGO_DE_CARTA_INVALIDO"
+  | "LOGO_DE_CARTA_CUENTA_NO_DECLARADA"
+  | "PORTADA_DE_CARTA_INVALIDA"
+  | "PORTADA_DE_CARTA_CUENTA_NO_DECLARADA"
+  | "NOMBRE_DE_DIRECCION_INVALIDO"
+  | "NOMBRE_DE_DIRECCION_EN_USO"
+  | "RED_DE_CARTA_INVALIDA"
+  | "CUENTA_DE_IMAGEN_INVALIDA"
+  | "CUENTA_DE_IMAGEN_YA_DECLARADA"
+  | "CUENTA_DE_IMAGEN_RETIRADA"
+  | "CUENTA_DE_IMAGEN_TOPE"
+  | "CUENTA_DE_IMAGEN_NO_ENCONTRADA"
+  | "MOTIVO_DE_RETIRO_INVALIDO"
+  | "CLAVE_REUTILIZADA"
   | "CARTA_SIN_PRODUCTOS_VISIBLES"
   | "LISTA_DE_SECCIONES_INCOMPLETA"
   | "SECCION_REPETIDA"
@@ -78,6 +93,14 @@ export type ErrorDeCatalogo =
   | "PRODUCTO_NO_COMPRABLE"
   | "PRESENTACION_NO_ENCONTRADA"
   | "PRESENTACION_REPETIDA"
+  | "FICHA_DE_OPCION_NO_ENCONTRADA"
+  | "FICHA_DE_OPCION_DUPLICADA"
+  | "FICHA_DE_OPCION_DESACTIVADA"
+  | "FICHA_NO_COINCIDE_CON_LA_OPCION"
+  | "OPCION_NO_ENCONTRADA"
+  | "GRUPO_INACTIVO"
+  | "GRUPO_DE_TAMANO_NO_VA_A_LA_GUIA"
+  | "DESCRIPCION_EN_GRUPO_DE_TAMANO"
   | "NOMBRE_DE_FAMILIA_INVALIDO"
   | "FAMILIA_DUPLICADA"
   | "FAMILIA_NO_ENCONTRADA"
