@@ -137,6 +137,11 @@ describe.skipIf(base === null)(
       expect(r.dato.totalCalculado).toBe("3023.81");
       expect(r.dato.totalSegunFactura).toBe("1.00");
       expect(r.dato.totalCoincide).toBe(false);
+      // El servidor dice cuánto difiere y contra qué tope (COM-02b): la pantalla pide el motivo solo con «fuera del tope».
+      expect(r.dato.diferenciaDelTotal).toMatchObject({
+        estado: "FUERA_DEL_TOPE",
+        diferencia: "3022.81",
+      });
       expect(typeof r.dato.iva).toBe("string");
       expect(await comprobantes(e)).toBe(comprobantesAntes);
       expect((await c.auditoria(e.empresa, "COMPRA_REGISTRADA")).length).toBe(auditoriaAntes);

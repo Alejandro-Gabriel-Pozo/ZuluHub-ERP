@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { MOTIVO_VACIO } from "../../apps/web/ui/plantillas/compras/modelo-del-motivo-de-la-diferencia";
 import { ALICUOTAS_PARA_ELEGIR } from "../../apps/web/ui/plantillas/compras/nueva/modelo-de-factura";
 import {
   ALICUOTAS_DE_LA_NOTA,
@@ -19,6 +20,7 @@ const completa = (cambios: Partial<NotaEscrita> = {}): NotaEscrita => ({
   periodoTocado: false,
   importes: [{ id: 1, alicuota: "21", neto: "100000.00" }],
   totalSegunNota: "121000.00",
+  motivo: MOTIVO_VACIO,
   ...cambios,
 });
 
@@ -33,6 +35,7 @@ describe("el pedido de «Cargar una nota del proveedor»", () => {
       periodoTocado: false,
       importes: [{ id: 1, alicuota: "21", neto: "" }],
       totalSegunNota: "",
+      motivo: MOTIVO_VACIO,
     });
     expect(IMPORTE_INICIAL).toEqual({ id: 1, alicuota: "21", neto: "" });
     expect(armarElPedidoDeNota(FACTURA, NOTA_VACIA)).toBeNull();

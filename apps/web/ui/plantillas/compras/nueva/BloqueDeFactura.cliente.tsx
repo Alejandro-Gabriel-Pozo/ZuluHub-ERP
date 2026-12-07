@@ -9,6 +9,7 @@ import { Selector } from "../../../componentes/Selector";
 import { formatearImporte } from "../../../patrones/formato-fiscal";
 import { Texto } from "../../../primitivas/Texto";
 import { CamposDePercepciones } from "../CamposDePercepciones.cliente";
+import { CampoDelMotivoDeLaDiferencia } from "../CampoDelMotivoDeLaDiferencia.cliente";
 import {
   conElPeriodoElegido,
   conLaFechaDelComprobante,
@@ -21,6 +22,7 @@ import {
   cantidadDeLaLinea,
   conLinea,
   discriminaIva,
+  huellaDeLaFactura,
   precioDeLaLinea,
   type FacturaCotizada,
   type FacturaEscrita,
@@ -36,6 +38,8 @@ export type PropsDeBloqueDeFactura = Readonly<{
   cotizados: ReadonlyMap<string, RenglonCotizado>;
   /** Las cuentas que hizo el servidor con lo escrito (`cotizarFactura`); `null` mientras falta algo. La pantalla no suma ni redondea. */
   cuentas: FacturaCotizada | null;
+  /** El servidor rechazó el último intento por falta del motivo de la diferencia con el total del papel (COM-02b): el campo aparece aunque la cotización todavía no lo avise. */
+  pideElMotivo?: boolean;
   /** El proveedor elegido todavía no tiene CUIT: la primera factura lo pide acá y queda guardado en su ficha. */
   pideCuit: boolean;
   textos: TextosDeNuevaCompra;
@@ -55,6 +59,7 @@ export function BloqueDeFactura({
   renglones,
   cotizados,
   cuentas,
+  pideElMotivo = false,
   pideCuit,
   textos,
   hoy,
@@ -216,6 +221,17 @@ export function BloqueDeFactura({
       {cuentas === null ? null : (
         <Texto>{cuentas.totalCoincide ? textos.totalCoincide : textos.totalNoCoincide}</Texto>
       )}
+      <CampoDelMotivoDeLaDiferencia
+        motivo={factura.motivo}
+        huella={huellaDeLaFactura(factura, renglones, cotizados)}
+        estado={cuentas?.diferenciaDelTotal.estado ?? null}
+        pideElServidor={pideElMotivo}
+        alCambiar={(motivo) => {
+          cambiar({ motivo });
+        }}
+        etiqueta={textos.motivoDeLaDiferencia}
+        textoDelRechazo={textos.motivoDeLaDiferenciaRequerido}
+      />
     </fieldset>
   );
 }
