@@ -4,6 +4,7 @@ import { join } from "node:path";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { aplicarMigraciones } from "../../src/adaptadores/postgres/migraciones";
+import { reaplicarMigraciones } from "./reaplicar-migraciones";
 import {
   claveDeCompra,
   comprobanteDeBase,
@@ -612,7 +613,7 @@ describe.skipIf(base === null)("0037 compras: la migración contra una base real
             )
           ).rows[0]?.t,
         ).toBeNull();
-        await aplicarMigraciones(previa.aparte.base.dueno, CARPETA_DE_MIGRACIONES);
+        await reaplicarMigraciones(previa.aparte.base.dueno, CARPETA_DE_MIGRACIONES);
         await sembrarMarcaPrincipalDePrueba(previa.aparte.base.dueno);
         const m = await crearMundo(previa.cliente);
         const proveedor = await proveedorDeBase(previa.cliente, m);

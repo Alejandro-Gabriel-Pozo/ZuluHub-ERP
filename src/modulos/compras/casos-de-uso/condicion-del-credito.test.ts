@@ -3,6 +3,7 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { CondicionDeIvaDeLaEmpresa } from "../dominio/comprobante";
 import { auditoriaDelControl, resolverLaCondicionDelCredito } from "./condicion-del-credito";
 import type { TxDeCompras } from "./contrato";
+import type { VigenciaDeLosDatosFiscales } from "./iva-de-la-empresa";
 
 /**
  * La regla única del crédito fiscal por fecha y de su control (COM-03b): qué instantes pide al puerto, con qué condición se calcula, cuándo pide motivo y qué queda para la auditoría. Con un puerto falso que
@@ -13,13 +14,17 @@ const tx = {} as unknown as TxDeCompras;
 
 /** Una empresa inscripta hasta febrero y monotributista desde marzo (hora de Argentina). */
 const enMarzo = new Date("2026-03-01T03:00:00Z").getTime();
-function puerto(respuesta?: (instante: Date) => CondicionDeIvaDeLaEmpresa | null) {
+function puerto(
+  respuesta?: (instante: Date) => CondicionDeIvaDeLaEmpresa | null,
+  vigencia: VigenciaDeLosDatosFiscales = { tipo: "SIN_EMISOR" },
+) {
   const pedidos: string[] = [];
   return {
     pedidos,
     dependencias: {
       ivaDeLaEmpresa: {
         condicion: () => Promise.reject(new Error("la de hoy no se usa para el crédito")),
+        vigenciaDeLosDatos: () => Promise.resolve(vigencia),
         condicionEn: (_tx: unknown, _c: unknown, instante: Date) => {
           pedidos.push(instante.toISOString());
           return Promise.resolve(
@@ -129,6 +134,43 @@ describe("resolverLaCondicionDelCredito", () => {
       error: "CONDICION_DE_IVA_NO_DISPONIBLE",
     });
     expect(pedidos).toHaveLength(1);
+  });
+
+  describe("el motivo de que no haya condición a la fecha", () => {
+    const sinCondicion = () => null;
+    const desde = new Date("2026-03-01T03:00:00Z"); // 01/03/2026 00:00 en Argentina
+    const rechazo = async (fecha: string, vigencia: VigenciaDeLosDatosFiscales) => {
+      const { dependencias } = puerto(sinCondicion, vigencia);
+      return resolverLaCondicionDelCredito(tx, contexto, dependencias, pedido({ fecha }));
+    };
+
+    it("sin ninguna versión confirmada: DATOS_FISCALES_SIN_CARGAR", async () => {
+      expect(await rechazo("2026-01-20", { tipo: "SIN_VERSIONES" })).toEqual({
+        ok: false,
+        error: "DATOS_FISCALES_SIN_CARGAR",
+      });
+    });
+
+    it("fecha anterior a la versión más antigua: lleva esa vigencia como dd/mm/aaaa en hora de Argentina", async () => {
+      expect(await rechazo("2026-02-28", { tipo: "DESDE", desde })).toEqual({
+        ok: false,
+        error: { error: "FECHA_ANTERIOR_A_LOS_DATOS_FISCALES", fecha: "01/03/2026" },
+      });
+    });
+
+    it("el mismo día en que rigen los datos ya no es «anterior»: sigue el genérico", async () => {
+      expect(await rechazo("2026-03-01", { tipo: "DESDE", desde })).toEqual({
+        ok: false,
+        error: "CONDICION_DE_IVA_NO_DISPONIBLE",
+      });
+    });
+
+    it("sin emisor principal: sigue el genérico", async () => {
+      expect(await rechazo("2026-01-20", { tipo: "SIN_EMISOR" })).toEqual({
+        ok: false,
+        error: "CONDICION_DE_IVA_NO_DISPONIBLE",
+      });
+    });
   });
 
   it("la condición del período indeterminable falla cerrado: pide motivo", async () => {

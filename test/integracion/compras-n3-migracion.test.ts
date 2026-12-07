@@ -4,6 +4,7 @@ import { join } from "node:path";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { aplicarMigraciones } from "../../src/adaptadores/postgres/migraciones";
+import { reaplicarMigraciones } from "./reaplicar-migraciones";
 import { claveDeCompra, huellaAlAzar, materiaPrima, proveedorDeBase } from "./compras-apoyo";
 import {
   acepta,
@@ -521,7 +522,7 @@ describe.skipIf(base === null)("0063 compras N3: la migración contra una base r
           "select 1 from information_schema.columns where table_name = 'recepcion' and column_name = 'confirmada_por'",
         );
         expect(cols.rowCount).toBe(0);
-        await aplicarMigraciones(previa.aparte.base.dueno, CARPETA_DE_MIGRACIONES);
+        await reaplicarMigraciones(previa.aparte.base.dueno, CARPETA_DE_MIGRACIONES);
         await sembrarMarcaPrincipalDePrueba(previa.aparte.base.dueno);
         const m = await crearMundo(previa.cliente);
         const proveedor = await proveedorDeBase(previa.cliente, m);

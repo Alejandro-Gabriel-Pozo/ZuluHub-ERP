@@ -134,3 +134,29 @@ describe("la condición de IVA de la empresa por instante", () => {
     ).rejects.toThrow("emisores");
   });
 });
+
+describe("desde cuándo rigen los datos fiscales de la empresa", () => {
+  const iva = crearIvaDeLaEmpresa();
+
+  it("es la versión confirmada más antigua, aunque lleguen desordenadas", async () => {
+    const { tx } = txCon([
+      version(2, "2026-03-01T03:00:00Z", "MONOTRIBUTO"),
+      version(1, "2026-01-01T03:00:00Z", "RESPONSABLE_INSCRIPTO"),
+    ]);
+    expect(await iva.vigenciaDeLosDatos(tx, contexto)).toEqual({
+      tipo: "DESDE",
+      desde: new Date("2026-01-01T03:00:00Z"),
+    });
+  });
+
+  it("sin ninguna versión confirmada: SIN_VERSIONES", async () => {
+    const { tx } = txCon([]);
+    expect(await iva.vigenciaDeLosDatos(tx, contexto)).toEqual({ tipo: "SIN_VERSIONES" });
+  });
+
+  it("sin emisor principal: SIN_EMISOR, y ni mira las versiones", async () => {
+    const { tx, lecturas } = txCon(ENERO_RI_MARZO_MONO, false);
+    expect(await iva.vigenciaDeLosDatos(tx, contexto)).toEqual({ tipo: "SIN_EMISOR" });
+    expect(lecturas).toEqual([]);
+  });
+});

@@ -215,6 +215,9 @@ function problemasDe(estado: EstadoDeMigraciones): string[] {
       (n) => `${n} ya se aplicó y el archivo se editó después (el historial no se reescribe)`,
     ),
     ...estado.sinArchivo.map((n) => `${n} figura como aplicada pero su archivo ya no existe`),
+    ...estado.retrasadas.map(
+      (n) => `${n} tiene un número menor que el último aplicado: hay que renumerarla`,
+    ),
   ];
 }
 
