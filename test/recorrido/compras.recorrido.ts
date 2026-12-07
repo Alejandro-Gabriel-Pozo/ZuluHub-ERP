@@ -193,7 +193,9 @@ describe.skipIf(base === null)("recorrido de compras: de la lista a la ficha", (
     await pagina.getByRole("link", { name: /^Compra 3 · / }).click();
     await pagina.getByRole("heading", { name: "Compra 3" }).waitFor();
     await pagina.getByText("Bife de chorizo").waitFor();
-    await pagina.getByText(/Entra a tu stock: 10 Unidad/).waitFor();
+    // La línea sembrada no movió stock (el producto no controla stock): la ficha no dice «Entra a tu stock» (E1-01).
+    await pagina.getByText(/^10 Unidad$/).waitFor();
+    expect(await pagina.getByText(/Entra a tu stock/).count()).toBe(0);
     await pagina.getByText(/^Costo por unidad de stock: \$ 100,00$/).waitFor();
     await pagina.getByText("Sin remito").waitFor();
     expect(await pagina.getByRole("main").getByRole("button").count()).toBe(0);
