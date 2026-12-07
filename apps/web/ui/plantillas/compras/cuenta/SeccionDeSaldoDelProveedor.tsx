@@ -132,7 +132,7 @@ export function SeccionDeEstadoDeCuenta({
                 <span className={m.anulado ? estilos["tachado"] : undefined}>{m.descripcion}</span>
                 {m.anulado ? ` · ${textos.anulado}` : ""}
               </span>
-              <span className={estilos["importe"]}>
+              <span className={`${estilos["importe"] ?? ""} ${estilos["importeLargo"] ?? ""}`}>
                 {m.importe} · {textos.saldo} {m.saldo}
               </span>
               {m.motivo === null ? null : <span className={estilos["detalle"]}>{m.motivo}</span>}
