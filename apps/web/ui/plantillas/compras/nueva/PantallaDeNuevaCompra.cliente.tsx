@@ -92,7 +92,6 @@ export function PantallaDeNuevaCompra({
   agregarProveedor,
   conFactura: conFacturaPedida = false,
   puedeAgregarProveedor,
-  puedeIrADatosFiscales = false,
   depositos,
   modo = "COMPRA",
   contraOrden,
@@ -357,7 +356,7 @@ export function PantallaDeNuevaCompra({
         </p>
       )}
 
-      <DondeSeCorrige error={elError} textos={textos} conEnlace={puedeIrADatosFiscales} />
+      <DondeSeCorrige error={elError} textos={textos} />
       {incierto ? (
         <AvisoDeEnvioIncierto
           motivo={envio.motivoQueNoPuede}

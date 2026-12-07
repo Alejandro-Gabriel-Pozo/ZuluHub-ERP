@@ -11,13 +11,31 @@ describe("traducirErrorDeCompras", () => {
     ["PRECIO_INVALIDO", "COMPRAS_PRECIO_INVALIDO"],
     ["PROVEEDOR_NO_ENCONTRADO", "COMPRAS_PROVEEDOR_NO_ENCONTRADO"],
     ["PUNTO_DE_VENTA_NO_DECLARADO", "COMPRAS_PUNTO_DE_VENTA_NO_DECLARADO"],
-    ["CONDICION_DE_IVA_NO_DISPONIBLE", "FISCAL_SIN_DATOS_FISCALES"],
     ["CANTIDAD_INVALIDA", "COMPRAS_CANTIDAD_INVALIDA"],
     ["RUBRO_DE_GASTO_YA_EXISTE", "COMPRAS_RUBRO_YA_EXISTE"],
     ["IMPUTACION_INVALIDA", "COMPRAS_GASTO_IMPUTACION_INVALIDA"],
     ["IMPUTACION_CAMBIO", "COMPRAS_GASTO_IMPUTACION_CAMBIO"],
   ])("%s sale como %s", (error, codigo) => {
     expect(traducirErrorDeCompras(error)).toEqual({ codigo });
+  });
+
+  it("la fecha anterior a los datos fiscales sale con su código y solo la fecha como parámetro", () => {
+    expect(
+      traducirErrorDeCompras({
+        error: "FECHA_ANTERIOR_A_LOS_DATOS_FISCALES",
+        fecha: "01/03/2026",
+        otro: "no sale",
+      }),
+    ).toEqual({
+      codigo: "COMPRAS_FECHA_ANTERIOR_A_LOS_DATOS_FISCALES",
+      parametros: { fecha: "01/03/2026" },
+    });
+  });
+
+  it("sin datos fiscales cargados sale con su código y sin parámetros", () => {
+    expect(traducirErrorDeCompras("DATOS_FISCALES_SIN_CARGAR")).toEqual({
+      codigo: "COMPRAS_DATOS_FISCALES_SIN_CARGAR",
+    });
   });
 
   it.each([
@@ -44,6 +62,20 @@ describe("traducirErrorDeCompras", () => {
     expect(traducirErrorDeCompras("NOTA_DE_CREDITO_NO_ENCONTRADA")).toEqual(GENERICO);
   });
 
+  it("falta el motivo del cambio de condición de IVA sale con su texto propio (el del dueño, 05/12/2026); un motivo que no corresponde sale como el genérico", () => {
+    expect(traducirErrorDeCompras("MOTIVO_DE_CONDICION_REQUERIDO")).toEqual({
+      codigo: "COMPRAS_MOTIVO_DE_CONDICION_REQUERIDO",
+    });
+    expect(traducirErrorDeCompras("MOTIVO_DE_CONDICION_NO_CORRESPONDE")).toEqual(GENERICO);
+  });
+
+  it("falta el motivo de la diferencia con el total sale con su texto propio (el del dueño, 05/12/2026); un motivo que no corresponde sale como el genérico", () => {
+    expect(traducirErrorDeCompras("MOTIVO_DE_DIFERENCIA_REQUERIDO")).toEqual({
+      codigo: "COMPRAS_MOTIVO_DE_DIFERENCIA_REQUERIDO",
+    });
+    expect(traducirErrorDeCompras("MOTIVO_DE_DIFERENCIA_NO_CORRESPONDE")).toEqual(GENERICO);
+  });
+
   it("una factura ya cargada sale como COMPRAS_FACTURA_REPETIDA y no lleva el id", () => {
     expect(
       traducirErrorDeCompras({ error: "COMPROBANTE_YA_REGISTRADO", comprobanteId: ID }),
@@ -60,10 +92,13 @@ describe("traducirErrorDeCompras", () => {
     "LIBRO_DE_SALDOS_RECHAZADO",
     "ASIENTO_DE_LA_FACTURA_NO_ENCONTRADO",
     "CUIT_REQUERIDO_EN_PRIMERA_FACTURA",
+    "CONDICION_DE_IVA_NO_DISPONIBLE",
     "SIN_SESION_ABIERTA",
     "LINEA_SIN_PRECIO",
     // Los que el genérico cubre y nadie ejercitaba (GS-MARCA suma los últimos cuatro): cada uno sale como el genérico, nunca vacío.
     "PERIODO_INVALIDO",
+    "MOTIVO_DE_CONDICION_NO_CORRESPONDE",
+    "MOTIVO_DE_DIFERENCIA_NO_CORRESPONDE",
     "RUBRO_DE_GASTO_INACTIVO",
     "ASIENTO_DEL_PAGO_NO_ENCONTRADO",
     "ASIENTO_DE_LA_NOTA_NO_ENCONTRADO",
@@ -141,6 +176,13 @@ describe("traducirErrorDeCompras: todos los errores propios de compras", () => {
     "AJUSTE_INVALIDO",
     "AJUSTE_NO_ENCONTRADO",
     "AJUSTE_YA_ANULADO",
+    "CREDITO_NO_ENCONTRADO",
+    "CREDITO_NO_REINTEGRABLE",
+    "REINTEGRO_INVALIDO",
+    "INGRESO_DE_CAJA_RECHAZADO",
+    "INGRESO_DE_CAJA_NO_ANULABLE",
+    "REINTEGRO_NO_ENCONTRADO",
+    "REINTEGRO_YA_ANULADO",
     "ALICUOTA_INVALIDA",
     "ALICUOTA_NO_DISCRIMINADA",
     "ALICUOTA_REQUERIDA",
@@ -163,6 +205,7 @@ describe("traducirErrorDeCompras: todos los errores propios de compras", () => {
     "COMPROBANTE_NO_PAGABLE",
     "CONCILIACION_NO_ENCONTRADA",
     "CONCILIACION_YA_ANULADA",
+    "CONDICION_DE_IVA_NO_DISPONIBLE",
     "CONDICION_INVALIDA",
     "CAUSA_DE_CORRECCION_INVALIDA",
     "CONTROL_INVALIDO",

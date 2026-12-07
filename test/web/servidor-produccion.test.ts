@@ -69,6 +69,7 @@ vi.mock("../../apps/web/servidor/composicion", () => ({
           ok([{ id: VENTA, sucursalId: SUCURSAL, uso: "NORMAL", deVenta: true, activo: true }]),
         );
       },
+      existencias: () => Promise.resolve(ok({ existencias: [], siguiente: null })),
       articulosControlados: () =>
         Promise.resolve(
           ok([{ articuloId: "a-1", productoId: MASA, nombre: "Masa", unidadId: "KILOGRAMO" }]),
@@ -79,6 +80,20 @@ vi.mock("../../apps/web/servidor/composicion", () => ({
             recetas: [{ productoId: MASA, nombre: "Masa", claseDeUso: "ELABORADO", activo: true }],
             siguiente: null,
           }),
+        ),
+    }),
+    consultasDeCatalogo: () => ({
+      listarUnidades: () =>
+        Promise.resolve(
+          ok([
+            {
+              id: "KILOGRAMO",
+              dimension: "MASA",
+              simbolo: "kg",
+              factorABase: "1000",
+              esBase: false,
+            },
+          ]),
         ),
     }),
     consultasDeProduccion: () => ({
@@ -218,7 +233,18 @@ describe("«Nueva orden»: lo que se ofrece", () => {
     const r = await cargarLaNuevaOrdenDeLaSucursal(CONTEXTO as never);
     expect(r).toEqual({
       ok: true,
-      dato: { productos: [{ id: MASA, nombre: "Masa", unidadId: "KILOGRAMO" }], depositoId: VENTA },
+      dato: {
+        productos: [
+          {
+            id: MASA,
+            nombre: "Masa",
+            unidadId: "KILOGRAMO",
+            unidadSimbolo: "kg",
+            saldoTeorico: null,
+          },
+        ],
+        depositoId: VENTA,
+      },
     });
     expect(mundo.depositos).toEqual([[CONTEXTO, { sucursalId: SUCURSAL }]]);
   });
@@ -241,7 +267,7 @@ describe("«Nueva orden»: lo que se ofrece", () => {
 });
 
 describe("abrir una orden desde el formulario", () => {
-  it("usa la empresa y la sucursal del servidor, la clave que ligó la página y solo el producto, la cantidad y la confirmación; si sale bien va a la ficha", async () => {
+  it("usa la empresa y la sucursal del servidor, la clave que ligó la página y solo el producto, la cantidad, el vencimiento y la confirmación; si sale bien va a la ficha", async () => {
     await expect(
       abrirLaOrdenDelFormulario(
         CLAVE,
@@ -268,6 +294,7 @@ describe("abrir una orden desde el formulario", () => {
           unidadId: "KILOGRAMO",
           depositoId: VENTA,
           depositoDestinoId: VENTA,
+          vence: null,
           confirmaciones: ["stock.existencia_negativa"],
         },
       ],

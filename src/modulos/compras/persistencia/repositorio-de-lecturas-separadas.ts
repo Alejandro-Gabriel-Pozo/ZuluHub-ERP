@@ -2,10 +2,13 @@ import { sql, type Kysely } from "kysely";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import type { Remito } from "../dominio/registrar-compra";
 import type { ComprasDb } from "./esquema";
+import { comprobanteEnElAlcance } from "./alcance-de-comprobantes";
 
 export type FiltroDeListaSeparada = Readonly<{
   /** `TODAS` o las sucursales del alcance del actor; una lista vacía no ve nada. */
   sucursales: "TODAS" | readonly string[];
+  /** Quien mira (`null` = nadie): una factura sin recepción ni conciliación solo la ve quien la cargó o «TODAS». */
+  personaId: string | null;
   proveedorId: string | null;
   /** Solo la recepción con este id (la ficha la lee con el mismo cálculo de saldos que la lista); ausente o `null`, sin este filtro. Solo lo usa `recepciones`. */
   recepcionId?: string | null;
@@ -145,7 +148,7 @@ export function crearRepositorioDeLecturasSeparadas(
       }));
     },
     async facturas(empresa, filtro) {
-      // La factura no tiene sucursal: ve todas las del proveedor quien tiene alcance sobre alguna sucursal (el alcance vacío no ve nada).
+      // La factura no tiene sucursal propia: con alcance acotado solo se ve la que cae en él por sus recepciones o lo conciliado (`alcance-de-comprobantes.ts`); una sin recepción ni conciliación solo la ve «TODAS» (el alcance vacío no ve nada).
       if (filtro.sucursales !== "TODAS" && filtro.sucursales.length === 0) return [];
       // «Falta conciliar» mira solo la mercadería de las sucursales del alcance de quien pide (hoy gerente y administrador ven todas, H6; el efecto real es sobre quien tiene alcance acotado, p. ej. un operador).
       const alcance =
@@ -187,6 +190,9 @@ export function crearRepositorioDeLecturasSeparadas(
         .where("c.clase", "=", "FACTURA")
         .where("c.nivel", "in", ["RECEPCION_SEPARADA", "TRES_VIAS"])
         .where("c.es_atajo", "=", false);
+      if (filtro.sucursales !== "TODAS") {
+        consulta = consulta.where(comprobanteEnElAlcance(filtro.sucursales, filtro.personaId));
+      }
       if (filtro.proveedorId !== null)
         consulta = consulta.where("c.proveedor_id", "=", filtro.proveedorId);
       if (filtro.comprobanteId !== undefined && filtro.comprobanteId !== null)

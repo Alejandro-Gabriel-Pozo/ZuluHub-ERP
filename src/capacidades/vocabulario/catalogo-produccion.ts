@@ -72,6 +72,93 @@ export const TEXTOS_DE_PRODUCCION = {
     fuente: { decision: "DEC-PRO-004" },
   },
 
+  // PR-PRO-1 «Conciliar al reponer»: al abrir una tanda nueva se pregunta cuánto quedó de la anterior. Los 8 textos están ACEPTADOS: 1, 2, 3, 4, 7 y 8 por el orquestador (delegación fila 173, 05/12/2026; no tocan dinero, permisos ni fiscal) y
+  // 5 y 6 por el dueño (05/12/2026; tocan stock). La diferencia NO se llama «merma» (DEC-PRO-106).
+  "produccion.conciliar.pregunta": {
+    // Redacción cambiada por el dueño el 06/12/2026 (DEC-PRO-113): sin la unidad en la frase (el catálogo de unidades no tiene plural); la unidad va al lado del campo, en su símbolo.
+    porDefecto: "¿Cuánto queda de {producto}?",
+    marcadores: ["producto"],
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/produccion/modelo-de-nueva-orden.ts",
+        nombre: "opcionesDeProducto",
+      },
+    ],
+    fuente: { decision: "DEC-PRO-113" },
+  },
+  "produccion.conciliar.saldo_teorico": {
+    porDefecto: "Según los registros, deberían quedar {cantidad}.",
+    marcadores: ["cantidad"],
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/produccion/modelo-de-nueva-orden.ts",
+        nombre: "opcionesDeProducto",
+      },
+    ],
+    fuente: { decision: "DEC-PRO-100" },
+  },
+  "produccion.conciliar.no_se": {
+    porDefecto: "No sé",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/produccion/modelo-de-nueva-orden.ts",
+        nombre: "textosDeNuevaOrden",
+      },
+    ],
+    fuente: { decision: "DEC-PRO-106" },
+  },
+  "produccion.conciliar.pendiente": {
+    porDefecto: "Pendiente de conciliación",
+    fuente: { decision: "DEC-PRO-106" },
+  },
+  "produccion.conciliar.diferencia_de_la_tanda": {
+    porDefecto: "Diferencia de la tanda",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "src/modulos/produccion/dominio/conciliacion.ts",
+        nombre: "detalleDelAjusteDeConciliacion",
+      },
+    ],
+    fuente: { decision: "DEC-PRO-106" },
+  },
+  "produccion.conciliar.inconsistencia": {
+    porDefecto: "Más de lo esperado",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "src/modulos/produccion/dominio/conciliacion.ts",
+        nombre: "detalleDelAjusteDeConciliacion",
+      },
+    ],
+    fuente: { decision: "DEC-PRO-103" },
+  },
+  "produccion.error.conciliacion_invalida": {
+    porDefecto: "Escribí cuánto quedó, con el 0 si no queda nada, o elegí «No sé».",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "src/capacidades/experiencia/respuesta-de-produccion.ts",
+        nombre: "CLAVES_DE_ERRORES_DE_PRODUCCION",
+      },
+    ],
+    fuente: { decision: "DEC-PRO-106" },
+  },
+  "produccion.error.unidad_de_la_conciliacion": {
+    porDefecto: "Cargá lo que quedó en la unidad del producto.",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "src/capacidades/experiencia/respuesta-de-produccion.ts",
+        nombre: "CLAVES_DE_ERRORES_DE_PRODUCCION",
+      },
+    ],
+    fuente: { decision: "DEC-PRO-106" },
+  },
+
   // Textos de la maqueta aprobada `produccion.html` (09/11/2026) que no tenían fila propia en «Textos aprobados»; aceptados por el orquestador por delegación del dueño (DDD filas 173 y 174, DEC-0555).
   // Fuente de cada uno: la línea de `10-ux-ui/prototipos-gastronomia/produccion.html` de Pedernal-docs.
   "produccion.lista.todas": { porDefecto: "Todas" }, // línea 341

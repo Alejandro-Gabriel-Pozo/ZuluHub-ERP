@@ -3,18 +3,17 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import { importeATexto } from "../../../primitivas/dinero/importe";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
-import { jornadaDeSucursal } from "../../cierre/publico";
 import { dejarConstancia } from "../casos-de-uso/comun";
 import type { TxDeCaja } from "../casos-de-uso/contrato";
 import { decidirAnulacion, movimientoAnulableDe } from "../dominio/anulacion";
-import { decidirCajaParaCobrar, decidirSesionParaCobrar } from "../dominio/cobrar";
 import { decidirPorHuella } from "../dominio/huella";
 import { huellaDeCampos } from "../dominio/huella";
 import { huellaDeAnulacion, huellaDeMovimientoManual } from "../dominio/idempotencia-de-operacion";
 import { validarParDeCobro, type ErrorDeParDeCobro } from "../dominio/medios";
 import type { TipoDeMedio } from "../estados";
 import { sumarImportes } from "../dominio/importes";
-import { decidirMovimientoManual, egresoSuperaElEfectivo } from "../dominio/movimiento";
+import { decidirEgresoDeEfectivo, decidirMovimientoManual } from "../dominio/movimiento";
+import { tomarLaSesionParaMover } from "./sesion-para-mover";
 import type {
   EntradaDeAnularEgresoPorOrigen,
   EntradaDeEgresoPorOrigen,
@@ -90,9 +89,10 @@ async function resolverElMedio(
  * Orden: persona del contexto, serializable (como el cobro: el cierre de la caja detecta al egreso en vuelo), validación del importe y del motivo,
  * BÚSQUEDA POR CLAVE ANTES DE MIRAR LA SESIÓN (misma clave y misma huella: lo ya hecho con `yaExistia`; otra huella: `CLAVE_REUTILIZADA`), caja
  * activa de la sucursal, sesión `ABIERTA` (sin sesión o en cierre falla cerrado con su error tipado: se puede pagar por otro medio) y jornada abierta.
- * Inserta el movimiento `EGRESO_MANUAL` en el medio efectivo y su auditoría; un egreso que supera el efectivo esperado se PERMITE y deja
- * `EGRESO_SUPERA_EFECTIVO` (misma regla que el egreso manual de caja).
- * Previene: la plata que sale de la caja dos veces por un doble clic y un pago en efectivo con la caja cerrada que no descuenta nada.
+ * Inserta el movimiento `EGRESO_MANUAL` en el medio efectivo y su auditoría. CERRADURA (DEC-CAJ-100): la sesión se toma `FOR UPDATE` (`vigenteParaEgresar`) y RECIÉN
+ * ENTONCES se lee el efectivo esperado; un egreso en efectivo que lo dejaría por debajo de cero se BLOQUEA con `CAJA_SIN_EFECTIVO_SUFICIENTE` (`decidirEgresoDeEfectivo`, la misma
+ * regla del egreso manual) y no escribe nada: la transacción de quien llama (el pago de Compras, la devolución) vuelve atrás entera. Los medios que no son efectivo no se miden.
+ * Previene: la plata que sale de la caja dos veces por un doble clic, un pago en efectivo con la caja cerrada que no descuenta nada y dos pagos a la vez que la dejan en negativo.
  */
 export async function registrarEgresoEnTx(
   tx: TxDeCaja,
@@ -142,37 +142,30 @@ export async function registrarEgresoEnTx(
       sesionId: previa.sesionId,
       yaExistia: true,
       medioTipo: null,
-      superaElEfectivo: false,
     });
   }
 
-  const caja = await tx.cajas.obtener(empresaId, entrada.cajaId);
-  const cajaAdmitida = decidirCajaParaCobrar({ caja, sucursalPedida: entrada.sucursalId });
-  if (!cajaAdmitida.ok) return cajaAdmitida;
-  const sesionVigente = await tx.sesiones.vigenteDeLaCajaCompartida(empresaId, entrada.cajaId);
-  const sesionAdmitida = decidirSesionParaCobrar({ cajaId: entrada.cajaId, sesionVigente });
-  if (!sesionAdmitida.ok) return sesionAdmitida;
-  // `sesionVigente` no es nula si la decisión salió bien.
-  const sesion = sesionVigente as NonNullable<typeof sesionVigente>;
-  const jornada = await jornadaDeSucursal.asegurarAbiertaEnTx(
-    tx,
-    empresaId,
-    sesion.sucursalId,
-    sesion.fechaDeNegocio,
-  );
-  if (!jornada.ok) return jornada;
+  const tomada = await tomarLaSesionParaMover(tx, empresaId, entrada);
+  if (!tomada.ok) return tomada;
+  const sesion = tomada.valor;
 
   const elegido = await resolverElMedio(tx, empresaId, entrada.medio, entrada.sucursalId);
   if (!elegido.ok) return elegido;
   const { medio, cuentaDeCobroId } = elegido.valor;
-  // El aviso de «supera el efectivo» es del efectivo: se mide solo cuando el egreso sale de ahí.
+  // El piso de cero es del efectivo: se mide solo cuando el egreso sale de ahí. La sesión ya está bloqueada (`vigenteParaEgresar`): lo que se lee acá no cambia hasta el fin de la transacción.
   const esEfectivo = medio.tipo === "EFECTIVO";
   const delEfectivo = esEfectivo
     ? (await tx.movimientos.paraSumar(empresaId, sesion.id)).filter(
         (m) => m.medioDePagoId === medio.id && m.cuentaDeCobroId === null,
       )
     : [];
-  const esperadoAntes = sumarImportes(delEfectivo.map((m) => m.importe));
+  if (esEfectivo) {
+    const piso = decidirEgresoDeEfectivo(
+      sumarImportes(delEfectivo.map((m) => m.importe)),
+      movimiento.valor.importe,
+    );
+    if (!piso.ok) return piso;
+  }
 
   const movimientoId = await tx.movimientos.insertarSiNoExiste({
     empresa: empresaId,
@@ -202,7 +195,6 @@ export async function registrarEgresoEnTx(
           sesionId: ganadora.sesionId,
           yaExistia: true,
           medioTipo: null,
-          superaElEfectivo: false,
         });
   }
   await dejarConstancia(tx, contexto, persona, {
@@ -218,22 +210,11 @@ export async function registrarEgresoEnTx(
       origenId: entrada.origen.id,
     },
   });
-  const superaElEfectivo =
-    esEfectivo && egresoSuperaElEfectivo(esperadoAntes, movimiento.valor.importe);
-  if (superaElEfectivo) {
-    await dejarConstancia(tx, contexto, persona, {
-      accion: "EGRESO_SUPERA_EFECTIVO",
-      entidad: "movimiento_caja",
-      entidadId: movimientoId,
-      despues: { sesionId: sesion.id, importe: importeATexto(movimiento.valor.importe) },
-    });
-  }
   return ok({
     movimientoId,
     sesionId: sesion.id,
     yaExistia: false,
     medioTipo: medio.tipo,
-    superaElEfectivo,
   });
 }
 

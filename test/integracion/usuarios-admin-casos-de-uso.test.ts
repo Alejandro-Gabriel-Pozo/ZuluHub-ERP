@@ -681,11 +681,11 @@ describe.skipIf(base === null)(
         ).toEqual({ ok: false, error: "SIN_PERMISO" });
       });
 
-      it("quien llega a una sucursal desactivada después de invitado la conserva: la invitación ya emitida se acepta", async () => {
-        // La baja de la sucursal no revoca las invitaciones ya emitidas (nacieron antes, en un orden válido).
+      it("AUD-PERM-1 H8: quien llega con una sucursal desactivada después de invitado entra solo a las que siguen activas: la inactiva no se le asigna", async () => {
+        // La baja de la sucursal no revoca las invitaciones ya emitidas (nacieron antes, en un orden válido), pero al aceptar solo se asignan las activas.
         const e = await escenario();
         const norte = await sucursalExtra(e, "Sucursal norte");
-        const { email, token } = await invitar(e, { sucursales: [norte] });
+        const { email, token } = await invitar(e, { sucursales: [e.sucursal, norte] });
         await desactivarSucursalDeBase(norte);
         const aceptada = await casos.aceptarInvitacion({
           token,
@@ -695,6 +695,29 @@ describe.skipIf(base === null)(
           ahora,
         });
         expect(aceptada.ok).toBe(true);
+        expect(
+          await filas(
+            "select sucursal_id from asignacion_sucursal where persona_id = (select id from persona where email = $1)",
+            [email],
+          ),
+        ).toEqual([{ sucursal_id: e.sucursal }]);
+      });
+
+      it("AUD-PERM-1 H8: si la ÚNICA sucursal de la invitación se desactivó, la invitación se rechaza y no se crea ningún usuario sin alcance", async () => {
+        const e = await escenario();
+        const norte = await sucursalExtra(e, "Sucursal norte");
+        const { email, token } = await invitar(e, { sucursales: [norte] });
+        await desactivarSucursalDeBase(norte);
+        const antes = await foto([e.empresa], [email]);
+        const aceptada = await casos.aceptarInvitacion({
+          token,
+          emailAutenticado: email,
+          usuarioAuth: usuarioDePrueba(email),
+          marcaDeEntrada: MARCA_PRINCIPAL_DE_PRUEBA,
+          ahora,
+        });
+        expect(aceptada).toEqual({ ok: false, error: "INVITACION_SIN_SUCURSALES_ACTIVAS" });
+        expect(await foto([e.empresa], [email])).toBe(antes);
       });
     });
 

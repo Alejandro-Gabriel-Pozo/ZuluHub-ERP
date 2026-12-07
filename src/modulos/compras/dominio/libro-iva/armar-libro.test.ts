@@ -111,6 +111,58 @@ describe("filas de un comprobante", () => {
     });
     expect(fila?.porAlicuota).toEqual([{ alicuota: "21", neto: "-1000.00", iva: "-210.00" }]);
   });
+  it("una nota de débito suma: IVA y crédito en positivo, por columna de alícuota", () => {
+    const [fila] = filasDeUnComprobante(
+      con({ clase: "NOTA_DE_DEBITO", tipo: "NOTA_DEBITO_A" }),
+      octubre.mesDesde,
+      octubre.mesHasta,
+    );
+    expect(fila).toMatchObject({
+      iva: "210.00",
+      total: "1210.00",
+      creditoFiscalComputable: "210.00",
+    });
+    expect(fila?.porAlicuota).toEqual([{ alicuota: "21", neto: "1000.00", iva: "210.00" }]);
+  });
+  it("la anulación de una nota de crédito con crédito suma cero con su original, en el mes de la anulación", () => {
+    const nota = con({
+      clase: "NOTA_DE_CREDITO",
+      tipo: "NOTA_CREDITO_A",
+      estado: "ANULADO",
+      anuladoEn: new Date("2026-11-10T15:00:00Z"),
+    });
+    const [original] = filasDeUnComprobante(nota, "2026-10", "2026-10");
+    const [anulacion] = filasDeUnComprobante(nota, "2026-11", "2026-11");
+    expect(original).toMatchObject({
+      tipoDeFila: "COMPROBANTE",
+      creditoFiscalComputable: "-210.00",
+    });
+    expect(anulacion).toMatchObject({
+      tipoDeFila: "ANULACION",
+      mes: "2026-11",
+      iva: "210.00",
+      creditoFiscalComputable: "210.00",
+    });
+    expect(anulacion?.porAlicuota).toEqual([{ alicuota: "21", neto: "1000.00", iva: "210.00" }]);
+    const ambas = armarElLibro([nota], {
+      desde: "2026-10-01",
+      hasta: "2026-11-30",
+      ...octubreANoviembre,
+    });
+    expect(ambas.totales).toMatchObject({
+      iva: "0.00",
+      creditoFiscalComputable: "0.00",
+      total: "0.00",
+    });
+  });
+  it("punto de venta, número y CUIT salen en cada fila, incluida la de anulación", () => {
+    const anulada = con({ estado: "ANULADO", anuladoEn: new Date("2026-10-20T15:00:00Z") });
+    const filas = filasDeUnComprobante(anulada, octubre.mesDesde, octubre.mesHasta);
+    expect(filas.map((f) => f.tipoDeFila)).toEqual(["COMPROBANTE", "ANULACION"]);
+    for (const f of filas) {
+      expect(f).toMatchObject({ puntoDeVenta: 4, numero: 123, proveedorCuit: "30711111114" });
+    }
+  });
   it("un comprobante de octubre anulado en noviembre: octubre sigue igual y noviembre trae la fila inversa", () => {
     const anulada = con({
       estado: "ANULADO",
@@ -285,6 +337,46 @@ describe("el libro completo", () => {
       expect(neto).toBe(BigInt(f.netoGravado.replace(".", "")));
       expect(iva).toBe(BigInt(f.iva.replace(".", "")));
     }
+  });
+  it("factura A + nota de crédito A + nota de débito A de la misma alícuota: el crédito cierra con la columna IVA, exacto al centavo", () => {
+    const nd = con({
+      id: "00000000-0000-4000-8000-000000000004",
+      clase: "NOTA_DE_DEBITO",
+      tipo: "NOTA_DEBITO_A",
+      numero: 9,
+      importesPorAlicuota: [{ alicuota: "21", neto: "50.00", iva: "10.50" }],
+      netoGravado: "50.00",
+      iva: "10.50",
+      creditoFiscalComputable: "10.50",
+      totalCalculado: "60.50",
+    });
+    const nc21 = con({
+      id: "00000000-0000-4000-8000-000000000005",
+      clase: "NOTA_DE_CREDITO",
+      tipo: "NOTA_CREDITO_A",
+      numero: 8,
+      importesPorAlicuota: [{ alicuota: "21", neto: "100.00", iva: "21.00" }],
+      netoGravado: "100.00",
+      iva: "21.00",
+      creditoFiscalComputable: "21.00",
+      totalCalculado: "121.00",
+    });
+    const l = armarElLibro([base, nc21, nd], {
+      desde: "2026-10-01",
+      hasta: "2026-10-31",
+      ...octubre,
+    });
+    expect(l.totales.porAlicuota).toEqual([{ alicuota: "21", neto: "950.00", iva: "199.50" }]);
+    expect(l.totales).toMatchObject({ iva: "199.50", creditoFiscalComputable: "199.50" });
+  });
+  it("un mes ya armado no cambia cuando después se anula una nota en otro mes", () => {
+    const rango = { desde: "2026-10-01", hasta: "2026-10-31", ...octubre };
+    const antes = armarElLibro([nc], rango);
+    const despues = armarElLibro(
+      [{ ...nc, estado: "ANULADO", anuladoEn: new Date("2026-11-10T15:00:00Z") }],
+      rango,
+    );
+    expect(despues).toEqual(antes);
   });
   it("una factura C trae crédito fiscal computable cero (se lee lo guardado)", () => {
     const [fila] = filasDeUnComprobante(

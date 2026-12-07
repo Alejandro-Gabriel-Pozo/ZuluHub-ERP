@@ -1,0 +1,10 @@
+{
+  "id": "DEC-AUD-006",
+  "fecha": "2026-12-05",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "Texto del rechazo sin sucursales activas: «Esta invitación ya no tiene sucursales activas. Pedile una nueva a quien te invitó.» (con maqueta antes de construir)",
+  "que_cambia": "Hasta que se apruebe la maqueta se usa el texto aprobado más cercano (`error.invitacion_no_encontrada`); la clave nueva se declara en el catálogo cuando se confirme.",
+  "donde": "decisiones-del-dueno-2026-12.md del repositorio de documentos (05/12/2026), vía el orquestador Padre; brief AUD-PERM-1"
+}

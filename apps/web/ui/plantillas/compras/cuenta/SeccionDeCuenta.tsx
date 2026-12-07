@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { formatearImporte } from "../../../patrones/formato-fiscal";
 import estilos from "../Compras.module.css";
 import { HojaDeAnularEnLaCuenta } from "./HojaDeAnularEnLaCuenta.cliente";
@@ -36,6 +37,8 @@ export type PropsDeSeccionDeCuenta = Readonly<{
     aplicarDesdeElAnticipo: (pagoId: string) => Accion;
   }>;
   textos: TextosDeCuenta;
+  /** «Recuperar saldo a favor» (CP-4a), junto a los otros botones de pago: lo arma la página solo con permiso de pagar y con algún saldo a favor que se pueda reintegrar; `null`, no hay botón. */
+  recuperar: ReactNode;
 }>;
 
 /**
@@ -53,6 +56,7 @@ export function SeccionDeCuenta({
   hoy,
   acciones,
   textos,
+  recuperar,
 }: PropsDeSeccionDeCuenta) {
   if (!permisos.pagar && !permisos.anularPago) return null;
   const armados = armarLosPagos(pagos, textos);
@@ -65,6 +69,7 @@ export function SeccionDeCuenta({
         <div className={estilos["renglon"]}>
           <PanelDeCuenta tipo="PAGO" accion={acciones.pagar} {...panel} />
           <PanelDeCuenta tipo="ANTICIPO" accion={acciones.anticipar} {...panel} />
+          {recuperar}
         </div>
       ) : null}
       {sinAplicar.length === 0 ? null : (

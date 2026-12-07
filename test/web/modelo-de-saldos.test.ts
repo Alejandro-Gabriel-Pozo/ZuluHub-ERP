@@ -156,6 +156,7 @@ describe("el estado de cuenta", () => {
     anulado: false,
     anula: null,
     anulable: false,
+    reintegroAnulable: false,
     origenTipo: "compras.factura",
     origenId: "f1",
   };
@@ -195,7 +196,7 @@ describe("el estado de cuenta", () => {
     expect(de("PAGO_A_PROVEEDOR")).toBe(t.pagos);
     expect(de("CREDITO_A_FAVOR")).toBe(t.saldoAFavor);
     expect(de("RETENCION_PRACTICADA")).toBe(t.retenciones);
-    expect(de("REINTEGRO_DE_PROVEEDOR", "10.00")).toBe("—");
+    expect(de("REINTEGRO_DE_PROVEEDOR", "10.00")).toBe("Reintegro del proveedor");
     expect(de("CLASE_QUE_NO_EXISTE")).toBe("—");
   });
 
@@ -258,6 +259,33 @@ describe("el estado de cuenta", () => {
     expect(m({})).toBe(true);
     expect(m({ anulado: true })).toBe(false);
     expect(m({ naturaleza: "ANULACION" })).toBe(false);
+  });
+
+  it("un reintegro vigente ofrece «Anular» con el id del reintegro; anulado, el espejo o un movimiento que no es reintegro, no", () => {
+    const m = (extra: Partial<MovimientoDeLaCuenta>) =>
+      armarLosMovimientos(
+        [
+          {
+            ...base,
+            clase: "REINTEGRO_DE_PROVEEDOR",
+            importe: "300.00",
+            origenTipo: "compras.reintegro",
+            origenId: "r1",
+            reintegroAnulable: true,
+            ...extra,
+          },
+        ],
+        [],
+        t,
+      )[0];
+    expect(m({})?.reintegroId).toBe("r1");
+    // Es un reintegro, no un ajuste: no ofrece la anulación del ajuste.
+    expect(m({})?.anulable).toBe(false);
+    expect(m({ anulado: true })?.reintegroId).toBeNull();
+    expect(m({ naturaleza: "ANULACION" })?.reintegroId).toBeNull();
+    expect(m({ reintegroAnulable: false })?.reintegroId).toBeNull();
+    // La fila lleva el texto que aprobó el dueño.
+    expect(m({})?.descripcion).toBe("Reintegro del proveedor");
   });
 });
 

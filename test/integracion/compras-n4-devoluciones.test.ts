@@ -7,6 +7,7 @@ import {
 } from "./compras-casos-apoyo";
 import { motivoDeRechazo } from "./compras-devoluciones-apoyo";
 import { codigoDe } from "./concurrencia-apoyo";
+import { nivelDeBase } from "./stock-apoyo";
 
 /**
  * Compras N4 (tramo N4-5): devolver mercadería al proveedor. Una salida de stock con su motivo de la lista del sistema, de un depósito de la sucursal, atómica con la devolución y sus
@@ -36,6 +37,8 @@ describe.skipIf(base === null)("compras N4: devoluciones al proveedor", () => {
   /** Una empresa en N4 con un proveedor, harina en gramos y 10 kg recibidos y confirmados en un depósito normal (10000 g de existencia). */
   const armar = async () => {
     const e: EscenarioDeCompras = await c.escenario();
+    // Estas pruebas miran lo recibido, no el control de existencia negativa: PERMITIR explícito (sin fila nace en AVISAR, DEC-STK-011).
+    await nivelDeBase(c.dueno, e.empresa, "PERMITIR");
     valorDe(await c.casos.configurarCompras(e.gerente, { nivel: "TRES_VIAS", versionEsperada: 1 }));
     const harina = await c.articulo(e, { unidadBase: "GRAMO", dimension: "MASA" });
     const proveedor = await c.proveedor(e.operador, { condicionIva: "RESPONSABLE_INSCRIPTO" });
@@ -395,8 +398,10 @@ describe.skipIf(base === null)("compras N4: devoluciones al proveedor", () => {
 
   it("atómica: si el control de existencia negativa frena la salida (AVISAR sin confirmar), no queda devolución ni línea ni movimiento", async () => {
     const m = await armar();
+    // `armar` dejó PERMITIR explícito: acá el control pasa a AVISAR.
     await c.dueno.query(
-      "insert into nivel_de_control (empresa_id, sucursal_id, control, nivel) values ($1, null, 'stock.existencia_negativa', 'AVISAR')",
+      `insert into nivel_de_control (empresa_id, sucursal_id, control, nivel) values ($1, null, 'stock.existencia_negativa', 'AVISAR')
+       on conflict on constraint nivel_de_control_uk do update set nivel = excluded.nivel`,
       [m.e.empresa],
     );
     const r = await c.casos.devolverAlProveedor(m.e.gerente, pedido(m, "10001"));

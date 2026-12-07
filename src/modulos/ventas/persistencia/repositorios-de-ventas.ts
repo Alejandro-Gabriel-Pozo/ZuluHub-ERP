@@ -12,6 +12,10 @@ import {
   type LecturaDeTicketsParaCuentas,
 } from "./lectura-de-tickets-para-cuentas";
 import {
+  crearLecturaDePendientesDelCliente,
+  type LecturaDePendientesDelCliente,
+} from "./lectura-de-pendientes-del-cliente";
+import {
   crearRepositorioDeServicios,
   type RepositorioDeServicios,
 } from "./repositorio-de-servicios";
@@ -29,6 +33,8 @@ export type RepositoriosDeVentas = Readonly<{
   lecturasDeVentas: LecturasDeVentas;
   /** CC-5: el número, la sucursal y el canal de un ticket para mostrarlo como origen de un movimiento de la cuenta corriente. */
   ticketsParaCuentas: LecturaDeTicketsParaCuentas;
+  /** DEC-CLI-001: lo que de un cliente impide anonimizarlo (tickets emitidos, dónde cayó en caja lo que se le vendió). */
+  pendientesDelCliente: LecturaDePendientesDelCliente;
 }>;
 
 export function crearRepositoriosDeVentas(db: {
@@ -45,5 +51,6 @@ export function crearRepositoriosDeVentas(db: {
     documentos: crearRepositorioDeDocumentos(conexion),
     lecturasDeVentas: crearRepositorioDeLecturas(conexion),
     ticketsParaCuentas: crearLecturaDeTicketsParaCuentas(conexion),
+    pendientesDelCliente: crearLecturaDePendientesDelCliente(conexion),
   };
 }

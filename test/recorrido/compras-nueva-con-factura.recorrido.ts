@@ -12,7 +12,7 @@ import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } fr
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
 
 /**
- * La factura A pide la condición de la empresa frente al IVA: SIN ella se rechaza diciendo qué falta («Faltan los datos fiscales confirmados de la empresa.», E1-03) y la compra no se guarda; con ella (responsable inscripto, cargada como datos fiscales confirmados) se guarda con su IVA. La C (sin IVA discriminado) no la pide.
+ * La factura A pide la condición de la empresa frente al IVA: SIN ella se rechaza con el genérico y la compra no se guarda; con ella (responsable inscripto, cargada como datos fiscales confirmados) se guarda con su IVA. La C (sin IVA discriminado) no la pide.
  * «NUEVA COMPRA CON FACTURA» de punta a punta en la app REAL con un navegador real (Compras PR 7), con la persona como OPERADORA (quien carga las compras y no puede cambiar el nivel): en «Sin factura» no hay bloque de
  * factura; en «Con factura» aparece (lo dice el servidor), cada línea se precarga del renglón, el servidor cuenta y avisa si el total no coincide («se carga igual»), la primera factura de un proveedor sin CUIT lo pide y lo guarda, y
  * un DOBLE CLIC en «Comprar y recibir» es UNA compra, UN comprobante y UNA entrada de stock. La misma factura otra vez dice «Esa factura ya está cargada» y no escribe. Lo que no ven los componentes: las acciones de Next reales,
@@ -162,7 +162,7 @@ describe.skipIf(base === null)("recorrido de «Nueva compra» con factura", () =
     await cargar();
     await pagina.getByLabel("Tipo").waitFor();
     expect(await pagina.getByRole("button", { name: "Comprar y recibir" }).isDisabled()).toBe(true);
-    await cargarLaFactura("1187", "2500");
+    await cargarLaFactura("1187", "2000,50");
     await pagina.getByText("Total calculado").waitFor();
     await pagina.getByText("$ 2.000,00").first().waitFor();
     await pagina.getByText("El total no coincide").waitFor();
@@ -194,7 +194,7 @@ describe.skipIf(base === null)("recorrido de «Nueva compra» con factura", () =
     expect(await comprobantes()).toBe(1);
   });
 
-  it("una factura A SIN la condición de la empresa frente al IVA se rechaza DICIENDO QUÉ falta (E1-03: los datos fiscales confirmados de la empresa), no con el genérico, y la compra no se guarda", async () => {
+  it("una factura A de una empresa SIN datos fiscales cargados se rechaza diciéndolo y la compra no se guarda", async () => {
     const compras = await recepciones();
     const facturas = await comprobantes();
     await cargar();
@@ -202,15 +202,16 @@ describe.skipIf(base === null)("recorrido de «Nueva compra» con factura", () =
     await cargarLaFactura("1190", "2420", "FACTURA_A");
     await pagina.getByText("Total calculado").waitFor();
     await pagina.getByRole("button", { name: "Comprar y recibir" }).click();
-    await pagina.getByText("Faltan los datos fiscales confirmados de la empresa.").waitFor();
-    expect(await pagina.getByText("Esta acción no está permitida").count()).toBe(0);
-    // La persona del recorrido es OPERADORA (sin permiso fiscal): el aviso no lleva enlace a «Datos fiscales» (todo nace cerrado).
-    expect(await pagina.getByRole("link", { name: "Datos fiscales" }).count()).toBe(0);
+    await pagina
+      .getByText(
+        "La empresa todavía no tiene datos fiscales cargados. Pedile a un administrador que los cargue.",
+      )
+      .waitFor();
     expect(await recepciones()).toBe(compras);
     expect(await comprobantes()).toBe(facturas);
   });
 
-  it("un punto de venta que el proveedor no declaró se rechaza diciendo qué falta Y dónde se corrige («Declaralos en la ficha del proveedor») y no se guarda nada", async () => {
+  it("E1-03: un punto de venta que el proveedor no declaró se rechaza diciendo qué falta Y dónde se corrige («Declaralos en la ficha del proveedor») y no se guarda nada", async () => {
     const compras = await recepciones();
     const facturas = await comprobantes();
     await cargar();
@@ -234,13 +235,14 @@ describe.skipIf(base === null)("recorrido de «Nueva compra» con factura", () =
     ).rows[0]?.id as string;
     const domicilio = await crearDomicilio(c, mundo.empresa);
     const id = randomUUID();
+    // La condición de IVA rige a la fecha del comprobante (COM-03b): la factura del recorrido es del 20/11/2026, así que la versión confirmada tiene que regir desde antes (no desde hoy).
     await c.query(
       `insert into datos_fiscales (id, empresa_id, emisor_id, razon_social, condicion_iva, domicilio_fiscal_id, inicio_actividades, iibb_numero, iibb_condicion, creado_por)
        values ($1, $2, $3, 'Panadería Zulú SA', 'RESPONSABLE_INSCRIPTO', $4, '2020-01-01', '901-123456-7', 'LOCAL', $5)`,
       [id, mundo.empresa, emisor, domicilio, persona],
     );
     await c.query(
-      `update datos_fiscales set estado = 'CONFIRMADA', numero = 1, vigente_desde = now(), confirmada_en = now(), confirmada_por = $2, motivo = 'alta' where id = $1`,
+      `update datos_fiscales set estado = 'CONFIRMADA', numero = 1, vigente_desde = '2026-01-01T03:00:00Z'::timestamptz, confirmada_en = '2026-01-01T03:00:00Z'::timestamptz, confirmada_por = $2, motivo = 'alta' where id = $1`,
       [id, persona],
     );
     const compras = await recepciones();

@@ -25,6 +25,11 @@ import { alicuotaQueEntraAlCosto } from "../dominio/iva-en-el-costo";
 import { huellaDeComando } from "../dominio/huella";
 import { camposDeHuellaDePago, type PagoPedido } from "../dominio/pago";
 import { validarElPeriodoDelComprobante } from "../dominio/periodo";
+import {
+  errorDeCondicionNoDisponible,
+  resolverLaCondicionDelCredito,
+} from "./condicion-del-credito";
+import { resolverElTopeDeLaDiferencia } from "./tope-de-la-diferencia";
 import { claveDelPagoDeLaCompra, type RenglonDeCompra } from "../dominio/registrar-compra";
 import type { DependenciasDeCompras, TxDeCompras, TxDeConsultasDeCompras } from "./contrato";
 export { guardarFactura } from "./guardar-factura";
@@ -99,7 +104,8 @@ export async function prepararFactura(
   factura: FacturaPedida,
   /** Lo recibido con lo que se concilia en el mismo acto (N2); `null` si la factura llega sola (N3: se concilia después, sin atajo). */
   lineas: readonly Pick<LineaCalculada, "cantidadEnStock">[] | null,
-  condicionDeLaEmpresa: CondicionDeIvaDeLaEmpresa | null,
+  /** El período de IVA elegido (`AAAA-MM-01`) con que se imputa; `null` = el mes de la fecha. El de una factura está en ella; el de un gasto, en el gasto. */
+  periodoElegido: string | null,
 ): Promise<R<FacturaPreparada>> {
   const { empresaId } = contexto;
   // El período elegido (solo si lo informó la persona) tiene que caer entre el mes de la fecha y el mes actual; antes de escribir nada (ni el CUIT en la ficha).
@@ -120,6 +126,14 @@ export async function prepararFactura(
           new Map(lineas.map((l, i) => [i + 1, l.cantidadEnStock] as const)),
         );
   if (!reparto.ok) return reparto;
+  // El crédito fiscal se calcula con la condición a la fecha del comprobante y, si difiere de la del período, pide motivo (COM-03b): antes de escribir nada, ni siquiera el CUIT del proveedor.
+  const credito = await resolverLaCondicionDelCredito(tx, contexto, dependencias, {
+    tipo: factura.tipo,
+    fecha: factura.fecha,
+    periodo: periodoElegido,
+    motivo: factura.motivoDeCondicionDistinta ?? null,
+  });
+  if (!credito.ok) return credito;
   const calculado = calcularComprobante({
     tipo: factura.tipo,
     lineas: factura.lineas.map((l) => ({
@@ -129,9 +143,11 @@ export async function prepararFactura(
     })),
     tributos: tributosDeLaPantalla(factura.percepciones),
     totalSegunFactura: factura.totalSegunFactura,
-    condicionDeLaEmpresa,
+    condicionDeLaEmpresa: credito.valor.condicion,
   });
   if (!calculado.ok) return calculado;
+  const tope = resolverElTopeDeLaDiferencia(calculado.valor, factura.motivoDeLaDiferencia ?? null);
+  if (!tope.ok) return tope;
 
   // El CUIT: en la primera factura es obligatorio y se guarda en la parte; si ya tiene uno y la factura trae otro, no se pisa.
   let cuit = proveedor.documento?.tipo === "CUIT" ? proveedor.documento.numero : null;
@@ -172,6 +188,8 @@ export async function prepararFactura(
     cuit,
     razonSocial: razonSocialDeLaParte(proveedor.nombre, proveedor.apellido),
     asignaciones: reparto.valor,
+    credito: credito.valor,
+    tope: tope.valor,
   });
 }
 
@@ -227,7 +245,7 @@ export async function calcularRenglon(
 
 /**
  * La condición de la empresa frente al IVA, solo cuando hace falta (una factura con IVA discriminado: una A): sin factura o con una B o C no se lee y es `null`.
- * Si hace falta y no se puede leer, `CONDICION_DE_IVA_NO_DISPONIBLE`: la compra no se registra (cierra, no supone; DEC-0322).
+ * Si hace falta y no se puede leer, no se registra (cierra, no supone; DEC-0322): `DATOS_FISCALES_SIN_CARGAR` si la empresa no tiene ningún dato fiscal confirmado, y `CONDICION_DE_IVA_NO_DISPONIBLE` en el resto.
  */
 export async function leerCondicionDeIva(
   tx: TxDeCompras,
@@ -237,7 +255,9 @@ export async function leerCondicionDeIva(
 ): Promise<R<CondicionDeIvaDeLaEmpresa | null>> {
   if (factura === null || !discriminaIva(factura.tipo)) return ok(null);
   const condicion = await dependencias.ivaDeLaEmpresa.condicion(tx, contexto);
-  return condicion === null ? err("CONDICION_DE_IVA_NO_DISPONIBLE") : ok(condicion);
+  return condicion === null
+    ? err(await errorDeCondicionNoDisponible(tx, contexto, dependencias, null))
+    : ok(condicion);
 }
 
 /**

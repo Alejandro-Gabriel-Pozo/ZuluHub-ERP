@@ -1,7 +1,7 @@
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import { CODIGOS_PUBLICOS, errorDeCodigo } from "../capacidades/experiencia/respuesta";
+import type { CodigoDeCaja } from "../capacidades/experiencia/respuesta-de-caja";
 import type { CodigoDeCompras } from "../capacidades/experiencia/respuesta-de-compras";
-import type { CodigoFiscal } from "../capacidades/experiencia/respuesta-fiscal";
 import type { MotivoDeRechazo } from "../capacidades/permisos/guard";
 import type { ErrorDeClientes } from "../modulos/clientes/publico";
 import type { ErrorDeCompras } from "../modulos/compras/publico";
@@ -27,10 +27,26 @@ type ErrorPropio = Exclude<
   MotivoDeRechazo | Extract<ErrorDeStock, string> | Extract<ErrorDeClientes, string>
 >;
 
-const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCompras | CodigoFiscal>> = {
+const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCompras | CodigoDeCaja>> = {
   ALICUOTA_INVALIDA: "COMPRAS_ACCION_NO_PERMITIDA",
+  DIFERENCIA_CON_DOCUMENTO_VINCULADO: "COMPRAS_ACCION_NO_PERMITIDA",
+  DIFERENCIA_NO_ESPERA_DOCUMENTO: "COMPRAS_ACCION_NO_PERMITIDA",
+  DIFERENCIA_SIN_IMPORTE: "COMPRAS_ACCION_NO_PERMITIDA",
+  DOCUMENTO_DE_OTRA_CLASE: "COMPRAS_ACCION_NO_PERMITIDA",
+  DOCUMENTO_DE_OTRO_ARTICULO: "COMPRAS_ACCION_NO_PERMITIDA",
+  DOCUMENTO_DE_OTRO_PROVEEDOR: "COMPRAS_ACCION_NO_PERMITIDA",
+  DOCUMENTO_EN_SENTIDO_CONTRARIO: "COMPRAS_ACCION_NO_PERMITIDA",
+  DOCUMENTO_NO_ENCONTRADO: "COMPRAS_ACCION_NO_PERMITIDA",
+  DOCUMENTO_NO_VIGENTE: "COMPRAS_ACCION_NO_PERMITIDA",
+  DOCUMENTO_SIN_SALDO: "COMPRAS_ACCION_NO_PERMITIDA",
+  DOCUMENTO_YA_VINCULADO: "COMPRAS_ACCION_NO_PERMITIDA",
   IMPUTACION_INVALIDA: "COMPRAS_GASTO_IMPUTACION_INVALIDA",
   PERIODO_INVALIDO: "COMPRAS_ACCION_NO_PERMITIDA",
+  MOTIVO_DE_CONDICION_REQUERIDO: "COMPRAS_MOTIVO_DE_CONDICION_REQUERIDO",
+  DATOS_FISCALES_SIN_CARGAR: "COMPRAS_DATOS_FISCALES_SIN_CARGAR",
+  MOTIVO_DE_CONDICION_NO_CORRESPONDE: "COMPRAS_ACCION_NO_PERMITIDA",
+  MOTIVO_DE_DIFERENCIA_REQUERIDO: "COMPRAS_MOTIVO_DE_DIFERENCIA_REQUERIDO",
+  MOTIVO_DE_DIFERENCIA_NO_CORRESPONDE: "COMPRAS_ACCION_NO_PERMITIDA",
   IMPUTACION_CAMBIO: "COMPRAS_GASTO_IMPUTACION_CAMBIO",
   RUBRO_DE_GASTO_INACTIVO: "COMPRAS_ACCION_NO_PERMITIDA",
   ALICUOTA_NO_DISCRIMINADA: "COMPRAS_ACCION_NO_PERMITIDA",
@@ -54,8 +70,7 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCompras | Cod
   COMPROBANTE_NO_PAGABLE: "COMPRAS_ACCION_NO_PERMITIDA",
   CONCILIACION_NO_ENCONTRADA: "COMPRAS_ACCION_NO_PERMITIDA",
   CONCILIACION_YA_ANULADA: "COMPRAS_ACCION_NO_PERMITIDA",
-  // E1-03: sin condición frente al IVA (datos fiscales sin confirmar) la persona ve QUÉ falta con el texto ya aprobado del facturador («Faltan los datos fiscales confirmados de la empresa.»), no el genérico.
-  CONDICION_DE_IVA_NO_DISPONIBLE: "FISCAL_SIN_DATOS_FISCALES",
+  CONDICION_DE_IVA_NO_DISPONIBLE: "COMPRAS_ACCION_NO_PERMITIDA",
   CONDICION_INVALIDA: "COMPRAS_ACCION_NO_PERMITIDA",
   CAUSA_DE_CORRECCION_INVALIDA: "COMPRAS_ACCION_NO_PERMITIDA",
   CONTROL_INVALIDO: "COMPRAS_ACCION_NO_PERMITIDA",
@@ -84,7 +99,10 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCompras | Cod
   DIFERENCIA_NO_ENCONTRADA: "COMPRAS_ACCION_NO_PERMITIDA",
   DIFERENCIA_YA_RESUELTA: "COMPRAS_ACCION_NO_PERMITIDA",
   EGRESO_DE_CAJA_NO_ANULABLE: "COMPRAS_ACCION_NO_PERMITIDA",
+  // El pago en efectivo que dejaría la caja por debajo de cero (DEC-CAJ-100): el código público de caja, con su texto aprobado (una clave, un texto).
+  CAJA_SIN_EFECTIVO_SUFICIENTE: "CAJA_SIN_EFECTIVO_SUFICIENTE",
   EGRESO_DE_CAJA_RECHAZADO: "COMPRAS_ACCION_NO_PERMITIDA",
+  FACTURA_CON_CREDITO_FISCAL_PARCIAL: "COMPRAS_ACCION_NO_PERMITIDA",
   FACTURA_NO_CORRESPONDE_AL_NIVEL: "COMPRAS_ACCION_NO_PERMITIDA",
   FACTURA_REQUERIDA: "COMPRAS_ACCION_NO_PERMITIDA",
   FECHA_INVALIDA: "COMPRAS_ACCION_NO_PERMITIDA",
@@ -132,6 +150,13 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCompras | Cod
   IMPUTACIONES_EXCEDEN_LO_CANCELADO: "COMPRAS_ACCION_NO_PERMITIDA",
   ANTICIPO_APLICADO: "COMPRAS_ACCION_NO_PERMITIDA",
   APLICACION_EXCEDE_LO_DISPONIBLE: "COMPRAS_ACCION_NO_PERMITIDA",
+  REINTEGRO_INVALIDO: "COMPRAS_ACCION_NO_PERMITIDA",
+  INGRESO_DE_CAJA_RECHAZADO: "COMPRAS_ACCION_NO_PERMITIDA",
+  INGRESO_DE_CAJA_NO_ANULABLE: "COMPRAS_ACCION_NO_PERMITIDA",
+  REINTEGRO_NO_ENCONTRADO: "COMPRAS_ACCION_NO_PERMITIDA",
+  REINTEGRO_YA_ANULADO: "COMPRAS_ACCION_NO_PERMITIDA",
+  CREDITO_NO_ENCONTRADO: "COMPRAS_ACCION_NO_PERMITIDA",
+  CREDITO_NO_REINTEGRABLE: "COMPRAS_ACCION_NO_PERMITIDA",
   IMPORTE_DE_APLICACION_INVALIDO: "COMPRAS_ACCION_NO_PERMITIDA",
   RETENCION_NO_ENCONTRADA: "COMPRAS_ACCION_NO_PERMITIDA",
   RETENCION_YA_ANULADA: "COMPRAS_ACCION_NO_PERMITIDA",
@@ -183,6 +208,8 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCompras | Cod
   TRIBUTO_INVALIDO: "COMPRAS_ACCION_NO_PERMITIDA",
   UNIDAD_DE_PRECIO_REQUERIDA: "COMPRAS_ACCION_NO_PERMITIDA",
   VINCULO_INVALIDO: "COMPRAS_ACCION_NO_PERMITIDA",
+  VINCULO_SUPERA_LA_DIFERENCIA: "COMPRAS_ACCION_NO_PERMITIDA",
+  VINCULO_SUPERA_LO_DEVUELTO: "COMPRAS_ACCION_NO_PERMITIDA",
 };
 
 /** La cantidad la rechazan compras y stock con el mismo nombre y el mismo sentido: un solo texto, el aprobado. */
@@ -210,6 +237,13 @@ export function traducirErrorDeCompras(error: unknown): unknown {
   }
   if (typeof error === "object" && error !== null) {
     const nombre = (error as { error?: unknown }).error;
+    if (nombre === "FECHA_ANTERIOR_A_LOS_DATOS_FISCALES") {
+      // La fecha la armó el servidor (`dd/mm/aaaa`): sale como parámetro del texto; el núcleo de respuestas la valida y, si no tiene la forma, cae al genérico.
+      return {
+        codigo: "COMPRAS_FECHA_ANTERIOR_A_LOS_DATOS_FISCALES" satisfies CodigoDeCompras,
+        parametros: { fecha: (error as { fecha?: unknown }).fecha },
+      };
+    }
     if (typeof nombre === "string") {
       return Object.hasOwn(OBJETO_CON_TEXTO_PROPIO, nombre)
         ? { codigo: OBJETO_CON_TEXTO_PROPIO[nombre] }

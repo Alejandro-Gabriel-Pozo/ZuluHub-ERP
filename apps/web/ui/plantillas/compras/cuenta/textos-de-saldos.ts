@@ -16,6 +16,9 @@ export type TextosDeSaldos = TextosDeCuenta &
     vencida: string;
     ajustarSaldo: string;
     registrarAjuste: string;
+    recuperarSaldoAFavor: string;
+    registrarReintegro: string;
+    reintegroDelProveedor: string;
     debemosMas: string;
     debemosMenos: string;
     registrado: string;
@@ -36,6 +39,9 @@ export function textosDeSaldos(): TextosDeSaldos {
     vencida: texto({}, "compras.cuenta.vencida"),
     ajustarSaldo: texto({}, "compras.cuenta.ajustar_saldo"),
     registrarAjuste: texto({}, "compras.cuenta.registrar_ajuste"),
+    recuperarSaldoAFavor: texto({}, "compras.cuenta.recuperar_saldo_a_favor"),
+    registrarReintegro: texto({}, "compras.cuenta.registrar_reintegro"),
+    reintegroDelProveedor: texto({}, "compras.cuenta.reintegro_del_proveedor"),
     debemosMas: texto({}, "compras.cuenta.debemos_mas"),
     debemosMenos: texto({}, "compras.cuenta.debemos_menos"),
     registrado: texto({}, "cierre.conciliacion.registrado"),

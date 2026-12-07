@@ -641,7 +641,7 @@ describe.skipIf(base === null)("ventas: concurrencia e idempotencia", () => {
   it("P7: dos abrirCuenta con la misma ancla y ids distintos a la vez dejan una cuenta abierta y ambas devuelven la misma", async () => {
     const s = await sucursalConJornada();
     for (let i = 0; i < RONDAS; i++) {
-      const ancla = { tipo: "salon.mesa", id: nuevoId() };
+      const ancla = { tipo: "ventas.prueba", id: nuevoId() };
       const idA = nuevoId();
       const idB = nuevoId();
       const [a, b] = await carrera(

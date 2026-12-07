@@ -37,7 +37,7 @@ describe.skipIf(base === null)("producción: idempotencia y anulación (E6-T8)",
     return p;
   };
   const abrir = (p: P, extra: Record<string, unknown> = {}) =>
-    c.produccion.abrirOrden(e.gerente, {
+    c.ordenAbiertaDeLaVersionAnterior(e.gerente, {
       id: nuevoId(),
       productoId: p.masa.producto,
       cantidad: "16",

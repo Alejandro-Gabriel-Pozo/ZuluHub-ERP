@@ -23,7 +23,7 @@ export function ErrorDelDetalle({
 }: Readonly<{ error: ErrorPublico; diccionario?: DiccionarioResuelto }>) {
   return (
     <Aviso tono={TONO[error.presentacion]}>
-      <p>{texto(diccionario, error.clave)}</p>
+      <p>{texto(diccionario, error.clave, error.parametros)}</p>
       {error.referencia === undefined ? null : (
         <p>{texto(diccionario, "error.referencia", { referencia: error.referencia })}</p>
       )}
