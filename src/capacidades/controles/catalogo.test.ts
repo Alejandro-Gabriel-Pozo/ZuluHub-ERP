@@ -49,16 +49,13 @@ describe("CATALOGO_DE_CONTROLES", () => {
     }
   });
 
-  it("solo el ingreso sin identificar nace en AVISAR; el resto del catálogo nace en PERMITIR (ningún control existente cambió)", () => {
+  it("solo la existencia negativa (DEC-STK-011) y el ingreso sin identificar nacen en AVISAR; el resto del catálogo nace en PERMITIR", () => {
     const nacen = Object.keys(CATALOGO_DE_CONTROLES).map((c) => [c, nivelDeNacimientoDe(c)]);
     expect(nacen.filter(([, nivel]) => nivel === "AVISAR")).toEqual([
+      ["stock.existencia_negativa", "AVISAR"],
       ["caja.ingreso_sin_identificar", "AVISAR"],
     ]);
-    for (const clave of [
-      "stock.existencia_negativa",
-      "ventas.cobro_de_ticket_sin_identificar",
-      "caja.salida_sin_identificar",
-    ]) {
+    for (const clave of ["ventas.cobro_de_ticket_sin_identificar", "caja.salida_sin_identificar"]) {
       expect(nivelDeNacimientoDe(clave), clave).toBe("PERMITIR");
     }
   });

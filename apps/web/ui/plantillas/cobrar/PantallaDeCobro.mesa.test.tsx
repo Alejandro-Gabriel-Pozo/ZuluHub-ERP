@@ -208,11 +208,11 @@ describe("PantallaDeCobro: modo cuenta existente (cobrar la mesa)", () => {
     await userEvent.click(boton("Anular"));
     const delCuadro = (nombre: string) =>
       page.getByRole("dialog").getByRole("button", { name: nombre, exact: true });
-    await userEvent.click(delCuadro("Anular"));
+    await userEvent.click(delCuadro("Anular y devolver el dinero"));
     await expect.element(page.getByText("Escribí el motivo")).toBeVisible();
     expect(anular).not.toHaveBeenCalled();
     await userEvent.fill(page.getByRole("textbox", { name: /Motivo/ }), "Se cobró de más");
-    await userEvent.click(delCuadro("Anular"));
+    await userEvent.click(delCuadro("Anular y devolver el dinero"));
     await expect.element(page.getByText("Anulado", { exact: true }).first()).toBeVisible();
     expect(anular).toHaveBeenCalledTimes(1);
     expect(pedidoDe(anular, 0)).toMatchObject({

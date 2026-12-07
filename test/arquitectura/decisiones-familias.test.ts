@@ -167,7 +167,24 @@ describe("familias.json", () => {
     };
     expect(forma.problemasDeLasFamilias(real)).toEqual([]);
     expect(Object.keys(real.familias).sort()).toEqual(
-      ["ANO", "CAT", "CCL", "CI", "COM", "DOM", "FIS", "IDE", "PRO", "SAL", "STK", "VEN"].sort(),
+      [
+        "ANO",
+        "AUD",
+        "CAJ",
+        "CAT",
+        "CCL",
+        "CI",
+        "CLI",
+        "COM",
+        "DOM",
+        "FIS",
+        "IDE",
+        "PAN",
+        "PRO",
+        "SAL",
+        "STK",
+        "VEN",
+      ].sort(),
     );
     expect(real.corte).toBe("2026-11-26");
   });

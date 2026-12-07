@@ -42,6 +42,8 @@ export const PERMISOS_DE_COMPRAS = {
   "diferencias_de_compra.ver": ["GERENTE", "ADMINISTRADOR"],
   "diferencias_de_compra.resolver": ["GERENTE", "ADMINISTRADOR"],
   "compras.configurar": ["GERENTE"],
+  // Las tolerancias de las diferencias de compra (dueño, 06/12/2026): gerente y administrador. `compras.configurar` NO se ensancha: también guarda el nivel de compras (la perilla de tres vías).
+  "compras.configurar_tolerancias": ["GERENTE", "ADMINISTRADOR"],
   "compras.corregir": ["GERENTE", "ADMINISTRADOR"],
   // Exportar compras a Excel (dueño, 25/11/2026, pregunta 4): quien administra o gerencia, y además `costos.ver` (la consulta exige las dos; el archivo lleva importes).
   "compras.exportar": ["GERENTE", "ADMINISTRADOR"],

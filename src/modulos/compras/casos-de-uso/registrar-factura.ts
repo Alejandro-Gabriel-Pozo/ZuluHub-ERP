@@ -1,4 +1,5 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
+import { auditoriaDeLosControles } from "./tope-de-la-diferencia";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { esClaseComprable } from "../../catalogo/publico";
 import { crearDirectorioDePartes } from "../../clientes/publico";
@@ -6,17 +7,13 @@ import { huellaDeLaFacturaSeparada, leerFacturaSeparada } from "../dominio/conci
 import type { NivelDeCompra } from "../dominio/niveles";
 import { decidirPorHuella } from "../dominio/huella";
 import { esUuid } from "../dominio/identificadores";
+import { sucursalDeCargaDe } from "./alcance-de-la-factura";
 import { asentarElCargoDeLaFactura } from "./cargo-de-la-factura";
 import { autorizar, traducir } from "./comun";
 import type { DependenciasDeCompras, TxDeCompras } from "./contrato";
 import type { ErrorDeCompras } from "./errores";
 import { exigirNivelSeparado } from "./nivel-separado";
-import {
-  exigirFacturaNueva,
-  guardarFactura,
-  leerCondicionDeIva,
-  prepararFactura,
-} from "./registrar-compra-apoyo";
+import { exigirFacturaNueva, guardarFactura, prepararFactura } from "./registrar-compra-apoyo";
 import type { AvisoDeCompra } from "./registrar-compra-tipos";
 
 type R<S> = Resultado<S, ErrorDeCompras>;
@@ -113,6 +110,9 @@ export async function registrarFacturaEnTx(
   const { empresaId } = contexto;
   if (contexto.personaId === null) return err("SIN_PERMISO");
   const persona = contexto.personaId;
+  // DEC-COM-166/167: el alcance parcial sigue cargando; la sucursal de carga la fija el servidor con el alcance de quien carga (nunca el pedido) y quien no opera en ninguna no carga.
+  const sucursalDeCarga = sucursalDeCargaDe(await tx.autorizacion.sucursalesDelActor(contexto));
+  if (!sucursalDeCarga.ok) return sucursalDeCarga;
   const { factura, productos } = datos.leida;
   const proveedor = await directorio.parteParaOperacion(
     tx,
@@ -137,8 +137,6 @@ export async function registrarFacturaEnTx(
       productoId: producto.id,
     });
   }
-  const condicion = await leerCondicionDeIva(tx, contexto, dependencias, factura);
-  if (!condicion.ok) return condicion;
   const preparada = await prepararFactura(
     tx,
     contexto,
@@ -146,7 +144,7 @@ export async function registrarFacturaEnTx(
     proveedor.valor,
     factura,
     null,
-    condicion.valor,
+    factura.periodo ?? null,
   );
   if (!preparada.ok) return preparada;
 
@@ -163,6 +161,7 @@ export async function registrarFacturaEnTx(
     deLaFactura,
     preparada: preparada.valor,
     reemplazaAId: datos.reemplazaAId,
+    sucursalDeCargaId: sucursalDeCarga.valor,
   });
   await tx.auditoria.registrar({
     empresaId,
@@ -177,6 +176,7 @@ export async function registrarFacturaEnTx(
       fechaDelComprobante: factura.fecha,
       lineas: factura.lineas.length,
       totalSegunFactura: preparada.valor.calculado.totalSegunFactura,
+      ...auditoriaDeLosControles(preparada.valor),
     },
   });
   // Al final: el libro toma el saldo del proveedor después del comprobante (ver `asentarElCargoDeLaFactura`).

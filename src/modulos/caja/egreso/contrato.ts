@@ -5,6 +5,8 @@ import type { ErrorDeJornadaNoAbierta } from "../../cierre/publico";
 import type { TxDeCaja } from "../casos-de-uso/contrato";
 import type { ErrorDeAnulacion } from "../dominio/anulacion";
 import type { ErrorDeImporte } from "../dominio/importes";
+import type { ErrorDeEgresoDeEfectivo } from "../dominio/movimiento";
+import type { ErrorAlTomarLaSesion } from "./sesion-para-mover";
 import type { ErrorDeSesionParaCobrar } from "../dominio/cobrar";
 import type { ErrorDeParDeCobro } from "../dominio/medios";
 import type { TipoDeMedio } from "../estados";
@@ -47,8 +49,6 @@ export type SalidaDeEgresoPorOrigen = Readonly<{
   yaExistia: boolean;
   /** El tipo del medio por el que salió. En una repetición (`yaExistia`) es `null`: no se vuelve a leer. */
   medioTipo: TipoDeMedio | null;
-  /** `true`: el egreso salió del efectivo y superó lo esperado en la sesión (queda la constancia `EGRESO_SUPERA_EFECTIVO`; no bloquea). En una repetición es `false`: no se vuelve a medir. */
-  superaElEfectivo: boolean;
 }>;
 
 export type ErrorAlEgresar =
@@ -59,6 +59,7 @@ export type ErrorAlEgresar =
   | ErrorDeJornadaNoAbierta
   | "MOTIVO_INVALIDO"
   | "CLAVE_REUTILIZADA"
+  | ErrorDeEgresoDeEfectivo
   | "CAJA_NO_ENCONTRADA"
   | "CAJA_INACTIVA"
   | "CAJA_DE_OTRA_SUCURSAL"
@@ -72,6 +73,42 @@ export type SalidaDeAnularEgresoPorOrigen = Readonly<{
 }>;
 
 export type ErrorAlAnularEgreso = ErrorDeAnulacion | "SIN_PERMISO";
+
+/**
+ * El espejo de entrada del egreso (PR-CAJ-5): una plata que ENTRA a la caja abierta desde otro módulo, en la transacción de quien llama y sin autorizar (el permiso es el de la acción de
+ * compras). Hoy un solo origen: el reintegro del proveedor en efectivo. El tipo es propio: no se mezcla con `OrigenDeEgreso`.
+ */
+export type OrigenDeIngreso = Readonly<{ tipo: "REINTEGRO_DE_PROVEEDOR"; id: string }>;
+
+export type EntradaDeIngresoPorOrigen = Readonly<{
+  cajaId: string;
+  /** La sucursal en la que se espera la caja: una caja de otra sucursal se rechaza. */
+  sucursalId: string;
+  origen: OrigenDeIngreso;
+  /** El monto en positivo y ARS. Siempre efectivo y sin cuenta. */
+  importe: ImporteJson;
+  /** Lo escribe quien registra el reintegro: caja no inventa textos. */
+  motivo: string;
+}>;
+
+export type SalidaDeIngresoPorOrigen = Readonly<{
+  movimientoId: string;
+  sesionId: string;
+  /** `true`: ya se había registrado con este origen; no se escribió nada. */
+  yaExistia: boolean;
+}>;
+
+export type ErrorAlIngresar =
+  ErrorDeImporte | ErrorAlTomarLaSesion | "MOTIVO_INVALIDO" | "CLAVE_REUTILIZADA" | "SIN_PERMISO";
+
+export type EntradaDeAnularIngresoPorOrigen = Readonly<{ origen: OrigenDeIngreso; motivo: string }>;
+
+export type SalidaDeAnularIngresoPorOrigen = Readonly<{
+  /** `null`: el origen no tenía ingreso de caja (el reintegro no fue en efectivo): no hay nada que anular. */
+  anulacionId: string | null;
+}>;
+
+export type ErrorAlAnularIngreso = ErrorDeAnulacion | ErrorDeEgresoDeEfectivo | "SIN_PERMISO";
 
 /** Lo único que lee Compras de las salidas con rubro (GS-MARCA): el repositorio de los actos de dinero de la transacción de quien llama. */
 export type TxParaLeerSalidas = Pick<TxDeCaja, "movimientosDeDinero">;
@@ -87,6 +124,18 @@ export type CajaParaCompras = Readonly<{
     contexto: ContextoOperativo,
     entrada: EntradaDeAnularEgresoPorOrigen,
   ): Promise<Resultado<SalidaDeAnularEgresoPorOrigen, ErrorAlAnularEgreso>>;
+  /** La plata que ENTRA a la caja abierta por un origen de otro módulo (el reintegro del proveedor en efectivo), una sola vez por origen. */
+  registrarIngresoEnTx(
+    tx: TxDeCaja,
+    contexto: ContextoOperativo,
+    entrada: EntradaDeIngresoPorOrigen,
+  ): Promise<Resultado<SalidaDeIngresoPorOrigen, ErrorAlIngresar>>;
+  /** Deshace ese ingreso con un registro nuevo: solo con la misma sesión abierta y sin dejar el efectivo por debajo de cero. */
+  anularIngresoEnTx(
+    tx: TxDeCaja,
+    contexto: ContextoOperativo,
+    entrada: EntradaDeAnularIngresoPorOrigen,
+  ): Promise<Resultado<SalidaDeAnularIngresoPorOrigen, ErrorAlAnularIngreso>>;
   /** Las salidas con rubro no anuladas candidatas a marcarse contra un gasto (ver `salidasConRubroParaMarcar` del repositorio). Solo lectura, sin guard: autoriza Compras con su acción. */
   salidasConRubroParaMarcar(
     tx: TxParaLeerSalidas,
@@ -99,4 +148,10 @@ export type CajaParaCompras = Readonly<{
     contexto: ContextoOperativo,
     entrada: Readonly<{ salidaId: string }>,
   ): ReturnType<TxParaLeerSalidas["movimientosDeDinero"]["salidaConRubro"]>;
+  /** Las salidas de gasto menor y «otro» no anuladas de las jornadas entre dos fechas (GS-4, informe de gasto). Solo lectura. */
+  salidasDeGastoDelPeriodo(
+    tx: TxParaLeerSalidas,
+    contexto: ContextoOperativo,
+    filtro: Parameters<TxParaLeerSalidas["movimientosDeDinero"]["salidasDeGastoDelPeriodo"]>[1],
+  ): ReturnType<TxParaLeerSalidas["movimientosDeDinero"]["salidasDeGastoDelPeriodo"]>;
 }>;

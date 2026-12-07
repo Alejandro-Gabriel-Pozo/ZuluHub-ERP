@@ -12,6 +12,7 @@ import { Selector } from "../../componentes/Selector";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import estilos from "./Cobrar.module.css";
+import { pideConfirmarElNegativo } from "./confirmaciones-de-la-venta";
 import {
   superaElLimite,
   type ClienteElegidoAlVender,
@@ -32,7 +33,10 @@ export type PropsDeHojaDeVenderACuenta = Readonly<{
   textos: TextosDeVenderACuenta;
   textosDelCobro: TextosDeCobrar;
   /** El pedido de confirmar con los ids de la venta (los mismos del intento de cobro) y el cliente elegido. */
-  pedidoDeLaVenta: (clienteId: string) => Readonly<Record<string, unknown>> | null;
+  pedidoDeLaVenta: (
+    clienteId: string,
+    confirmaElNegativo: boolean,
+  ) => Readonly<Record<string, unknown>> | null;
   /** Solo la mesa: la cuenta de consumo ABIERTA donde se vende (la venta rápida no tiene cuenta hasta confirmar). */
   cuentaDeConsumoId?: string | undefined;
   /** La venta quedó cargada a la cuenta del cliente: el cobro muestra su resultado. */
@@ -135,7 +139,11 @@ export function HojaDeVenderACuenta({
 
   const alConfirmar = () => {
     if (!puedeConfirmar) return;
-    const pedido = pedidoDeLaVenta(clienteId);
+    // DEC-STK-011: tras el aviso «Va a quedar en negativo. ¿Confirmás?» (la venta no escribió nada), «Confirmar» reenvía la venta confirmando ese aviso.
+    const pedido = pedidoDeLaVenta(
+      clienteId,
+      pideConfirmarElNegativo(envio.estado.tipo === "rechazado" ? envio.estado.rechazo : null),
+    );
     if (pedido !== null) enviar(pedido);
   };
 

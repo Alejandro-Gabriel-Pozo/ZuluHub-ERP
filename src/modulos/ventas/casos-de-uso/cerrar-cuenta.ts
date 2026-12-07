@@ -30,7 +30,7 @@ import {
 } from "./comun";
 import type { DependenciasDeVentas, TxDeVentas } from "./contrato";
 import type { ErrorDeVentas } from "./errores";
-import type { StockDeVentas } from "./puertos-de-stock";
+import type { ExistenciaNegativaSinConfirmar, StockDeVentas } from "./puertos-de-stock";
 
 type R<S> = Resultado<S, ErrorDeVentas>;
 
@@ -111,6 +111,8 @@ async function descontarStock(
     vigentes: readonly Linea[];
     ejemplarId: EjemplarId;
     fechaDeNegocio: FechaCivil;
+    /** La persona confirmó dejar existencias en negativo (`EXISTENCIA_NEGATIVA`); stock solo la hace valer con el control en `AVISAR`. */
+    confirmoExistenciaNegativa: boolean;
   }>,
 ): Promise<R<null>> {
   const marcadas = datos.vigentes.filter((l) => l.controlaStock);
@@ -144,8 +146,14 @@ async function descontarStock(
     hechoEn: contexto.ahora,
     fechaDeNegocio: datos.fechaDeNegocio,
     renglones: renglones.valor,
+    confirmoExistenciaNegativa: datos.confirmoExistenciaNegativa,
   });
-  return salida.ok ? ok(null) : err({ error: "STOCK_FALLIDO", causa: salida.error });
+  if (salida.ok) return ok(null);
+  // El rechazo por existencia negativa sin confirmar tiene su error propio (la pantalla pide confirmar y reenvía); el resto de stock, como siempre.
+  return typeof salida.error === "object" &&
+    salida.error.error === "EXISTENCIA_NEGATIVA_SIN_CONFIRMAR"
+    ? err(salida.error as ExistenciaNegativaSinConfirmar)
+    : err({ error: "STOCK_FALLIDO", causa: salida.error });
 }
 
 /**
@@ -271,6 +279,7 @@ export async function cerrarCuentaEnTx(
     vigentes,
     ejemplarId: original,
     fechaDeNegocio: ticket.fechaNegocio,
+    confirmoExistenciaNegativa: confirmaciones.valor.includes("EXISTENCIA_NEGATIVA"),
   });
   if (!descontado.ok) return descontado;
   await tx.auditoria.registrar({

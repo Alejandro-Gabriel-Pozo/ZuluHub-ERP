@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-105",
+  "fecha": "2026-12-05",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Las pantallas de cajas, medios de pago y cuentas de cobro se conservan; se suman una fila de menú por pantalla, los mensajes de «qué falta» y los nombres legibles de los movimientos de la caja.",
+  "que_cambia": "Cuenta ofrece Cajas, Medios de pago y Cuentas de cobro (cada una con su permiso); /caja sin caja dice qué falta; un egreso se nombra por su origen y nunca por la clase interna. Sin migración; revertir: sacar filas, bloque y tabla.",
+  "donde": "Chat 05/12/2026 (cinco textos aprobados; «Ingreso manual», «Ajuste» y «Devolución» por delegación, fila 173); brief PR-CAJ-2; catalogo-caja.ts (caja.configuracion.*, caja.movimiento.*); menu-filas-cuenta.ts; PantallaDeCaja.tsx; nombre-del-movimiento.ts"
+}

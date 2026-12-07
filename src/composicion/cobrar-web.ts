@@ -314,6 +314,16 @@ export type TicketAnuladoParaLaPantalla = Readonly<{
   numero: number;
   estado: "ANULADO";
   numeroDeCorreccion: number;
+  /** Lo que el servidor devolvió en caja al anular un ticket cobrado (por medio); `null` si el ticket no estaba cobrado. */
+  devolucion: Readonly<{
+    devolucionId: string | null;
+    total: Importe;
+    lineas: readonly Readonly<{
+      medioDePagoId: string;
+      cuentaDeCobroId: string | null;
+      importe: Importe;
+    }>[];
+  }> | null;
   yaExistia: boolean;
 }>;
 
@@ -338,6 +348,18 @@ export function anularElTicket(
       numero: anulado.numero,
       estado: anulado.estado,
       numeroDeCorreccion: anulado.numeroDeCorreccion,
+      devolucion:
+        anulado.devolucion === null
+          ? null
+          : {
+              devolucionId: anulado.devolucion.devolucionId,
+              total: importe(anulado.devolucion.total),
+              lineas: anulado.devolucion.lineas.map((l) => ({
+                medioDePagoId: l.medioDePagoId,
+                cuentaDeCobroId: l.cuentaDeCobroId,
+                importe: importe(l.importe),
+              })),
+            },
       yaExistia: anulado.yaExistia,
     }),
   );

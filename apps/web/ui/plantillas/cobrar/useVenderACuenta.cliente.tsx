@@ -2,8 +2,9 @@
 
 import { useState, type ReactNode } from "react";
 import { Boton } from "../../componentes/Boton.cliente";
-import { CONFIRMACION_VENTA_A_CERO, type LineaDeLaVenta } from "../venta/modelo-de-la-cuenta";
+import type { LineaDeLaVenta } from "../venta/modelo-de-la-cuenta";
 import { HojaDeVenderACuenta } from "./HojaDeVenderACuenta.cliente";
+import { confirmacionesDeLaVenta } from "./confirmaciones-de-la-venta";
 import type { IdsDeLaVenta } from "./modelo-de-cobro";
 import {
   comoVentaCobrada,
@@ -61,13 +62,13 @@ export function useVenderACuenta({
         textosDelCobro={textosDelCobro}
         cuentaDeConsumoId={cuentaExistente?.cuentaId}
         esperaEntreVerificacionesMs={esperaEntreVerificacionesMs}
-        pedidoDeLaVenta={(clienteId) =>
+        pedidoDeLaVenta={(clienteId, confirmaElNegativo) =>
           pedidoDeVenderACuenta({
             ids: idsDeLaVenta(),
             clienteId,
             cuenta,
             total,
-            confirmaciones: confirmoCero ? [CONFIRMACION_VENTA_A_CERO] : undefined,
+            confirmaciones: confirmacionesDeLaVenta(confirmoCero, confirmaElNegativo),
             sinLineas: cuentaExistente !== undefined,
           })
         }

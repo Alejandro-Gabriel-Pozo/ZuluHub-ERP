@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-104",
+  "fecha": "2026-12-05",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "El piso del efectivo de la caja es cero y se mide POR SESIÓN de caja: una sesión nueva del mismo día tiene su propio efectivo y su propio piso.",
+  "que_cambia": "El efectivo esperado se calcula con los movimientos de la sesión que se usa, nunca con los del día. No es configurable. Sin migración.",
+  "donde": "src/modulos/caja/dominio/movimiento.ts (decidirEgresoDeEfectivo), src/modulos/caja/egreso/egreso-por-origen.ts; brief PR-CAJ-1 (Diseño, 05/12/2026); confirmada por el dueño el 05/12/2026 en el chat, vía el orquestador"
+}

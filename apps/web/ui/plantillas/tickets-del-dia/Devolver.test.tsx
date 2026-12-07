@@ -63,6 +63,8 @@ const FICHA: FichaDelTicketParaLaPantalla = {
 
 const HOJA: HojaDeDevolver = {
   cobranzaId: COBRANZA,
+  resto: null,
+  caja: null,
   lineas: [
     {
       medioDePagoId: MEDIO_EFECTIVO,
@@ -91,7 +93,6 @@ const HECHA: Respuesta<DevolucionHecha> = {
   dato: {
     devolucionId: DEVOLUCION,
     quedaPorDevolver: monto("7000.00"),
-    efectivoNoAlcanzaba: false,
     yaExistia: false,
   },
 };

@@ -3,7 +3,7 @@ import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { EmpresaNoOpera } from "../../../contexto/estados";
 import type { ImporteJson } from "../../../primitivas/dinero/importe";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
-import type { ErrorAlCobrar } from "../../caja/publico";
+import type { cajaParaVentas, ErrorAlCobrar } from "../../caja/publico";
 import type { ErrorDeCotizacion } from "../../catalogo/publico";
 import type { ErrorDeCuadre, ErrorAlDecidirCobrar, ErrorDeCobros } from "../dominio/cobranza";
 import type { ErrorDeJornadaNoAbierta } from "../../cierre/publico";
@@ -14,10 +14,16 @@ import type {
 } from "../dominio/decisiones";
 import type { ErrorDelFacturador } from "./puertos-de-facturacion";
 import type { ErrorDelCargoACuenta } from "./puertos-de-cuenta-corriente";
-import type { ErrorDelStock } from "./puertos-de-stock";
+import type { ErrorDelStock, ExistenciaNegativaSinConfirmar } from "./puertos-de-stock";
 import type { ErrorDeDepartamento } from "../dominio/departamento";
 import type { ErrorDeMotivo } from "../dominio/motivo";
 import type { CuentaConAnclaAbierta } from "../persistencia/repositorio-de-servicios";
+
+/** Los errores de devolver el resto de lo cobrado al anular un ticket (VFCP-9): los del puerto de caja, tal como los devuelve (`publico.ts` de caja está en su tope de líneas). */
+type ErrorAlDevolverElResto = Extract<
+  Awaited<ReturnType<typeof cajaParaVentas.devolverElRestoEnTx>>,
+  { ok: false }
+>["error"];
 
 /**
  * Los errores con nombre de los comandos de ventas (E4 §3.4 y §3.8). Cada comando devuelve un subconjunto; el contrato público de cada uno
@@ -35,6 +41,8 @@ export type ErrorDeVentas =
   | ErrorDeConfirmacion
   | ErrorDeMotivo
   | ErrorAlCobrar
+  /** VFCP-9: anular un ticket COBRADO devuelve el dinero en la misma operación; sus errores son los de caja (sin sesión abierta, caja de otra sucursal, medio inactivo…). */
+  | ErrorAlDevolverElResto
   | ErrorAlDecidirCobrar
   | ErrorDeCobros
   | ErrorDeCuadre
@@ -66,6 +74,10 @@ export type ErrorDeVentas =
   | "STOCK_SIN_DEPOSITO_DE_VENTA"
   /** E5: stock rechazó la salida o la devolución (existencia, depósito, producto…): `causa` es el error de stock ya traducido por la composición. Revierte todo el cierre. */
   | Readonly<{ error: "STOCK_FALLIDO"; causa: ErrorDelStock }>
+  /** VFCP-9: la caja solo se pide, y solo se acepta, al anular un ticket COBRADO. */
+  | "DEVOLUCION_NO_CORRESPONDE"
+  /** DEC-STK-011: con el control de existencia negativa en `AVISAR`, la venta dejaría existencias en negativo y la persona no confirmó. No se escribió nada (ni número, ni ticket, ni cobro, ni stock): se reenvía el mismo pedido confirmando. */
+  | ExistenciaNegativaSinConfirmar
   | "TICKET_NO_FACTURABLE"
   | "IDENTIFICADOR_INVALIDO"
   | "CLAVE_INVALIDA"

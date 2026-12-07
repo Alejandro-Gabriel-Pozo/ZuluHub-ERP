@@ -12,7 +12,11 @@ import {
   type ErrorDeClave,
 } from "../dominio/idempotencia-de-operacion";
 import { sumarImportes, type ErrorDeImporte } from "../dominio/importes";
-import { decidirMovimientoManual, egresoSuperaElEfectivo } from "../dominio/movimiento";
+import {
+  decidirEgresoDeEfectivo,
+  decidirMovimientoManual,
+  type ErrorDeEgresoDeEfectivo,
+} from "../dominio/movimiento";
 import { exigirSesionAbierta } from "../dominio/sesion";
 import {
   cargarSesion,
@@ -46,6 +50,7 @@ type ErrorPropio =
   | ErrorDeClave
   | ErrorDeImporte
   | "MOTIVO_INVALIDO"
+  | ErrorDeEgresoDeEfectivo
   | "CLAVE_REUTILIZADA"
   | "SESION_NO_ENCONTRADA"
   | "SESION_EN_CIERRE"
@@ -67,9 +72,9 @@ const RESTRICCIONES_ADMITIDAS = [
  * serializable, con el orden fijo: guard (`movimientos_caja.registrar_manual`, bloqueado en solo lectura), la empresa opera, la sesión
  * (con alcance sobre su sucursal), validación (clave, importe y motivo), idempotencia (la clave, ANTES de mirar el estado de la sesión:
  * un reintento tras el cierre devuelve lo hecho; otra huella con la misma clave → `CLAVE_REUTILIZADA`) y las reglas: solo una sesión
- * `ABIERTA` admite movimientos (`SESION_EN_CIERRE`, `SESION_CERRADA`). Un egreso mayor al efectivo esperado se PERMITE (el esperado puede
- * quedar negativo) y deja la entrada de auditoría `EGRESO_SUPERA_EFECTIVO`. El movimiento y su auditoría `MOVIMIENTO_MANUAL_REGISTRADO` van
- * en la misma transacción; la auditoría no lleva la clave ni la huella.
+ * `ABIERTA` admite movimientos (`SESION_EN_CIERRE`, `SESION_CERRADA`). Un EGRESO toma la sesión `FOR UPDATE` (después de la idempotencia, antes de leer el efectivo esperado) y,
+ * si lo dejaría por debajo de cero, se BLOQUEA con `CAJA_SIN_EFECTIVO_SUFICIENTE` (`decidirEgresoDeEfectivo`, DEC-CAJ-100: dos egresos a la vez no la dejan en negativo). El movimiento y su
+ * auditoría `MOVIMIENTO_MANUAL_REGISTRADO` van en la misma transacción; la auditoría no lleva la clave ni la huella.
  */
 export function armarRegistrarMovimientoManual({ transacciones, reglas }: DependenciasDeCaja) {
   return async function registrarMovimientoManual(
@@ -113,7 +118,13 @@ export function armarRegistrarMovimientoManual({ transacciones, reglas }: Depend
           if (repeticion === "CLAVE_REUTILIZADA") return err("CLAVE_REUTILIZADA");
           if (previa !== null) return ok({ movimientoId: previa.id, yaExistia: true });
 
-          const abierta = exigirSesionAbierta(sesion.valor.estado);
+          // CERRADURA (DEC-CAJ-100): un egreso toma la sesión `FOR UPDATE` DESPUÉS de la repetición y ANTES de leer el efectivo; el estado que se mira es el de la sesión ya bloqueada.
+          // Una sesión cerrada no se puede bloquear (la base no deja `UPDATE` sobre ella: la lectura no la devuelve) y se rechaza igual por su estado.
+          const bloqueada =
+            entrada.sentido === "EGRESO"
+              ? await tx.sesiones.obtenerParaEgresar(empresaId, sesion.valor.id)
+              : null;
+          const abierta = exigirSesionAbierta((bloqueada ?? sesion.valor).estado);
           if (!abierta.ok) return abierta;
 
           const efectivo = await tx.mediosDePago.obtenerEfectivo(empresaId);
@@ -121,7 +132,13 @@ export function armarRegistrarMovimientoManual({ transacciones, reglas }: Depend
           const delEfectivo = (await tx.movimientos.paraSumar(empresaId, sesion.valor.id)).filter(
             (m) => m.medioDePagoId === efectivo.id && m.cuentaDeCobroId === null,
           );
-          const esperadoAntes = sumarImportes(delEfectivo.map((m) => m.importe));
+          if (movimiento.valor.clase === "EGRESO_MANUAL") {
+            const piso = decidirEgresoDeEfectivo(
+              sumarImportes(delEfectivo.map((m) => m.importe)),
+              movimiento.valor.importe,
+            );
+            if (!piso.ok) return piso;
+          }
 
           const movimientoId = await tx.movimientos.insertar({
             empresa: empresaId,
@@ -149,21 +166,6 @@ export function armarRegistrarMovimientoManual({ transacciones, reglas }: Depend
               motivo: movimiento.valor.motivo,
             },
           });
-          if (
-            movimiento.valor.clase === "EGRESO_MANUAL" &&
-            egresoSuperaElEfectivo(esperadoAntes, movimiento.valor.importe)
-          ) {
-            await dejarConstancia(tx, contexto, previo.valor.persona, {
-              accion: "EGRESO_SUPERA_EFECTIVO",
-              entidad: "movimiento_caja",
-              entidadId: movimientoId,
-              despues: {
-                sesionId: sesion.valor.id,
-                efectivoEsperadoAntes: importeATexto(esperadoAntes),
-                egreso: importeATexto(movimiento.valor.importe),
-              },
-            });
-          }
           return ok({ movimientoId, yaExistia: false });
         },
       );

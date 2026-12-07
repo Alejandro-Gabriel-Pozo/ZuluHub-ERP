@@ -182,6 +182,7 @@ describe.skipIf(base === null)("salón: número de mesa de las cuentas", () => {
       ejemplarBaseId: cobrada.ejemplarId,
       ejemplarNuevoId: nuevoId(),
       motivo: "Se cobró de más",
+      cajaId: await m.cajaDelCobro(cobrada.ticketId),
     });
     expect(anulada.ok).toBe(true);
     const tickets = valorDe(

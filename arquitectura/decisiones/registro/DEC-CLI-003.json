@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CLI-003",
+  "fecha": "2026-12-06",
+  "quien": "padre",
+  "tipo": "DATOS",
+  "estado": "CONFIRMADA",
+  "decision": "Una persona anonimizada no admite altas nuevas atadas a ella en Compras ni Ventas: la base las rechaza con disparadores.",
+  "que_cambia": "Una orden de compra, un comprobante, una recepción, una devolución, una oferta, la ficha de compra del proveedor o un ticket no se pueden dar de alta sobre una persona anonimizada. Revertir: la reversión de 0151.",
+  "donde": "Padre, 06/12/2026 (la regla de oro es que la base impida el estado inválido); migraciones/0151_parte_anonimizada_rechaza_altas.sql"
+}

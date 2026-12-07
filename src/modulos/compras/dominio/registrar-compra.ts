@@ -82,7 +82,10 @@ export function leerRenglonesDeCompra(
       pesoReal === undefined ||
       precio === undefined ||
       (precioPor !== "PRESENTACION" && precioPor !== "UNIDAD") ||
-      (unidadDePrecioId !== null && !esUnidad(unidadDePrecioId))
+      (unidadDePrecioId !== null && !esUnidad(unidadDePrecioId)) ||
+      // E1-02: un precio por presentación no lleva unidad de precio (lo mismo que ya exige la corrección). Un pedido que dice las dos cosas es contradictorio: se rechaza, no se interpreta (el costo
+      // por unidad de stock sale de esa interpretación y contaminaría el costo promedio).
+      (precioPor === "PRESENTACION" && unidadDePrecioId !== null)
     ) {
       return err("RENGLONES_INVALIDOS");
     }
@@ -206,7 +209,7 @@ export const claveDeLaAnulacionDeLaEntrada = (recepcionId: string, depositoId: s
  * El motivo de una anulación (obligatorio, queda en el registro): una línea de texto de hasta 500 caracteres, con la lista de permitidos de siempre. El
  * mismo límite lo repite la base (`recepcion_motivo_ck` y sus hermanas) y lo compara una prueba de integración.
  */
-const MAXIMO_DEL_MOTIVO_DE_ANULACION = 500;
+export const MAXIMO_DEL_MOTIVO_DE_ANULACION = 500;
 export function motivoDeAnulacionDesdeTexto(texto: unknown): Resultado<string, "MOTIVO_REQUERIDO"> {
   if (typeof texto !== "string") return err("MOTIVO_REQUERIDO");
   const motivo = textoDeUnaLineaDesdeTexto(texto, {

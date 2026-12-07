@@ -12,6 +12,9 @@ import {
   crearCasosDeUsoDeProduccion,
   crearRepositoriosDeProduccion,
 } from "../../src/modulos/produccion/publico";
+import { abrirSinMover } from "../../src/modulos/produccion/casos-de-uso/abrir-sin-mover";
+import type { EntradaDeAbrirOrden } from "../../src/modulos/produccion/casos-de-uso/abrir-tipos";
+import { traducir as traducirDeProduccion } from "../../src/modulos/produccion/casos-de-uso/comun";
 import { crearCasosDeUsoDeCaja } from "../../src/modulos/caja/publico";
 import {
   crearLecturasDeComprobantes,
@@ -262,6 +265,27 @@ export async function montarVentas(
     opciones.produccion === true
       ? crearCasosDeUsoDeProduccion({ transacciones: entorno as never, reglas })
       : null;
+  /**
+   * Una orden de producción ABIERTA y sin movimientos, como las que dejaba `abrirOrden` antes de DEC-PRO-107 (hoy abrir da entrada a la tanda y la deja CERRADA). Sirve para armar la orden de partida de
+   * las pruebas de cerrar; usa la misma función interna que `abrirOrden` (`abrirSinMover`), sin copiar su lógica.
+   */
+  const ordenAbiertaDeLaVersionAnterior = async (
+    contexto: ContextoOperativo,
+    entrada: EntradaDeAbrirOrden,
+  ) => {
+    const r = traducirDeProduccion(
+      await entorno.ejecutar({ contexto }, (tx) =>
+        abrirSinMover(
+          tx as never,
+          contexto,
+          { transacciones: entorno as never, reglas },
+          entrada,
+          "LEGADO",
+        ),
+      ),
+    );
+    return r.ok ? { ok: true as const, valor: r.valor.salida } : r;
+  };
   const caja = crearCasosDeUsoDeCaja({ transacciones: entorno, reglas });
   const cierre = crearCasosDeUsoDeCierre({
     transacciones: entorno,
@@ -358,6 +382,18 @@ export async function montarVentas(
     return { cajaId, sesionId: sesion.sesionId, fechaDeNegocio: sesion.fechaDeNegocio, medios };
   };
 
+  /**
+   * VFCP-9: la caja con que se cobró un ticket (la de su cobranza), o `undefined` si no está cobrado. Anular un ticket COBRADO devuelve el dinero y pide esa caja abierta: las pruebas que
+   * anulan un cobrado la pasan por acá (la sesión del cobro sigue abierta).
+   */
+  const cajaDelCobro = async (ticketId: string): Promise<string | undefined> =>
+    (
+      await dueno.query<{ caja_id: string }>(
+        "select caja_id from cobranza_de_ticket where ticket_id::text = $1",
+        [ticketId],
+      )
+    ).rows[0]?.caja_id;
+
   const filas = async <T extends Record<string, unknown> = Record<string, unknown>>(
     texto: string,
     p: unknown[] = [],
@@ -379,9 +415,11 @@ export async function montarVentas(
     consultas,
     /** Los casos de uso de producción (solo con `produccion: true`). */
     produccion,
+    ordenAbiertaDeLaVersionAnterior,
     reglas,
     caja,
     cajaAbierta,
+    cajaDelCobro,
     cierre,
     consultasDeCierre,
     escenario,

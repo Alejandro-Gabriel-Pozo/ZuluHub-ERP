@@ -1,0 +1,10 @@
+{
+  "id": "DEC-PRO-107",
+  "fecha": "2026-12-05",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "La tanda entra al stock al ABRIR la orden: se descuentan los ingredientes, el producto entra con su lote y vencimiento y la orden queda «Cerrada» de una vez; quien cocina (el operador) puede abrir.",
+  "que_cambia": "Abrir deja de ser un paso sin movimientos: mueve stock y cierra la orden. El operador mueve stock al abrir pero no cierra, cancela ni anula. Las órdenes abiertas de antes se siguen cerrando y cancelando. Revertir: abrir vuelve a no mover (abrirSinMover en modo LEGADO).",
+  "donde": "Respuesta del dueño del 05/12/2026 («1. Si,. 2. Si. /// Eh, y cierra o no el circulo») vía el orquestador Padre y la sesión Diseño; brief PR-PRO-0; decisiones-del-dueno-2026-12.md"
+}

@@ -157,7 +157,7 @@ describe.skipIf(base === null)("recorrido de «Nueva compra» con factura", () =
     await cargar();
     await pagina.getByLabel("Tipo").waitFor();
     expect(await pagina.getByRole("button", { name: "Comprar y recibir" }).isDisabled()).toBe(true);
-    await cargarLaFactura("1187", "2500");
+    await cargarLaFactura("1187", "2000,50");
     await pagina.getByText("Total calculado").waitFor();
     await pagina.getByText("$ 2.000,00").first().waitFor();
     await pagina.getByText("El total no coincide").waitFor();
@@ -189,7 +189,7 @@ describe.skipIf(base === null)("recorrido de «Nueva compra» con factura", () =
     expect(await comprobantes()).toBe(1);
   });
 
-  it("una factura A SIN la condición de la empresa frente al IVA se rechaza con el genérico y la compra no se guarda", async () => {
+  it("una factura A de una empresa SIN datos fiscales cargados se rechaza diciéndolo y la compra no se guarda", async () => {
     const compras = await recepciones();
     const facturas = await comprobantes();
     await cargar();
@@ -197,7 +197,11 @@ describe.skipIf(base === null)("recorrido de «Nueva compra» con factura", () =
     await cargarLaFactura("1190", "2420", "FACTURA_A");
     await pagina.getByText("Total calculado").waitFor();
     await pagina.getByRole("button", { name: "Comprar y recibir" }).click();
-    await pagina.getByText("Esta acción no está permitida").waitFor();
+    await pagina
+      .getByText(
+        "La empresa todavía no tiene datos fiscales cargados. Pedile a un administrador que los cargue.",
+      )
+      .waitFor();
     expect(await recepciones()).toBe(compras);
     expect(await comprobantes()).toBe(facturas);
   });
@@ -212,13 +216,14 @@ describe.skipIf(base === null)("recorrido de «Nueva compra» con factura", () =
     ).rows[0]?.id as string;
     const domicilio = await crearDomicilio(c, mundo.empresa);
     const id = randomUUID();
+    // La condición de IVA rige a la fecha del comprobante (COM-03b): la factura del recorrido es del 20/11/2026, así que la versión confirmada tiene que regir desde antes (no desde hoy).
     await c.query(
       `insert into datos_fiscales (id, empresa_id, emisor_id, razon_social, condicion_iva, domicilio_fiscal_id, inicio_actividades, iibb_numero, iibb_condicion, creado_por)
        values ($1, $2, $3, 'Panadería Zulú SA', 'RESPONSABLE_INSCRIPTO', $4, '2020-01-01', '901-123456-7', 'LOCAL', $5)`,
       [id, mundo.empresa, emisor, domicilio, persona],
     );
     await c.query(
-      `update datos_fiscales set estado = 'CONFIRMADA', numero = 1, vigente_desde = now(), confirmada_en = now(), confirmada_por = $2, motivo = 'alta' where id = $1`,
+      `update datos_fiscales set estado = 'CONFIRMADA', numero = 1, vigente_desde = '2026-01-01T03:00:00Z'::timestamptz, confirmada_en = '2026-01-01T03:00:00Z'::timestamptz, confirmada_por = $2, motivo = 'alta' where id = $1`,
       [id, persona],
     );
     const compras = await recepciones();

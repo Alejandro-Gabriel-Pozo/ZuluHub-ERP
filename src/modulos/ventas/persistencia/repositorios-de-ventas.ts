@@ -12,6 +12,10 @@ import {
   type LecturaDeTicketsParaCuentas,
 } from "./lectura-de-tickets-para-cuentas";
 import {
+  crearLecturaDePendientesDelCliente,
+  type LecturaDePendientesDelCliente,
+} from "./lectura-de-pendientes-del-cliente";
+import {
   crearRepositorioDeServicios,
   type RepositorioDeServicios,
 } from "./repositorio-de-servicios";
@@ -25,10 +29,14 @@ export type RepositoriosDeVentas = Readonly<{
   /** SAL-SRV (D6): lo único que caja mira del servicio, con la forma que caja espera (`TxDeCaja.hayServicioAbierto`). */
   hayServicioAbierto: (empresa: EmpresaId, sucursal: SucursalId) => Promise<boolean>;
   tickets: RepositorioDeTickets;
+  /** VFCP-9: lo único que caja mira del ticket (`TxDeCaja.ticketAnuladoDeLaCobranza`): si el de una cobranza está anulado. */
+  ticketAnuladoDeLaCobranza: (empresa: EmpresaId, cobranza: string) => Promise<boolean | null>;
   documentos: RepositorioDeDocumentos;
   lecturasDeVentas: LecturasDeVentas;
   /** CC-5: el número, la sucursal y el canal de un ticket para mostrarlo como origen de un movimiento de la cuenta corriente. */
   ticketsParaCuentas: LecturaDeTicketsParaCuentas;
+  /** DEC-CLI-001: lo que de un cliente impide anonimizarlo (tickets emitidos, dónde cayó en caja lo que se le vendió). */
+  pendientesDelCliente: LecturaDePendientesDelCliente;
 }>;
 
 export function crearRepositoriosDeVentas(db: {
@@ -36,14 +44,18 @@ export function crearRepositoriosDeVentas(db: {
 }): RepositoriosDeVentas {
   const conexion = db.withTables<VentasDb>();
   const servicios = crearRepositorioDeServicios(conexion);
+  const tickets = crearRepositorioDeTickets(conexion);
   return {
     cuentas: crearRepositorioDeCuentas(conexion),
     servicios,
     hayServicioAbierto: async (empresa, sucursal) =>
       (await servicios.abiertoDeLaSucursal(empresa, sucursal, "VER")) !== null,
-    tickets: crearRepositorioDeTickets(conexion),
+    tickets,
+    ticketAnuladoDeLaCobranza: (empresa, cobranza) =>
+      tickets.ticketAnuladoDeLaCobranza(empresa, cobranza),
     documentos: crearRepositorioDeDocumentos(conexion),
     lecturasDeVentas: crearRepositorioDeLecturas(conexion),
     ticketsParaCuentas: crearLecturaDeTicketsParaCuentas(conexion),
+    pendientesDelCliente: crearLecturaDePendientesDelCliente(conexion),
   };
 }

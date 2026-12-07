@@ -1,0 +1,10 @@
+{
+  "id": "DEC-AUD-002",
+  "fecha": "2026-12-05",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "Se acepta una invitación sin la sucursal cerrada; si no queda ninguna sucursal activa entre las invitadas, la invitación se rechaza con mensaje claro y no se crea un usuario sin alcance.",
+  "que_cambia": "Aceptar asigna solo las sucursales activas; si una empresa listaba sucursales y ninguna sigue activa, no se escribe nada (ni persona, ni membresía, ni aceptación). La base exige sucursal activa en la asignación del invitado (0150).",
+  "donde": "decisiones-del-dueno-2026-12.md del repositorio de documentos (05/12/2026), vía el orquestador Padre; brief AUD-PERM-1"
+}

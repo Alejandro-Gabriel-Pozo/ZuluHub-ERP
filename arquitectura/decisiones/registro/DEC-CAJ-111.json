@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-111",
+  "fecha": "2026-12-05",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Anular un movimiento que saca efectivo (un ingreso manual o un ajuste positivo) bloquea la sesión y se rechaza si deja el efectivo por debajo de cero; se anula con registro nuevo y motivo.",
+  "que_cambia": "Antes se podía anular un ingreso ya gastado y dejar la caja en negativo. Revertir: sacar el piso y la cerradura de anularMovimientoEnTx. Solo con la misma sesión abierta; dos anulaciones a la vez dejan una.",
+  "donde": "src/modulos/caja/casos-de-uso/anular-movimiento-en-tx.ts; brief PR-CAJ-6 (Diseño, 05/12/2026); confirmada por el dueño el 05/12/2026 («SÍ al PR chico, mismas reglas que CP-4b d»), vía el orquestador"
+}

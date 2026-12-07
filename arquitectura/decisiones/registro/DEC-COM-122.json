@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-122",
+  "fecha": "2026-12-05",
+  "quien": "sesión",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Para el tope, EXENTO y NO_GRAVADO cuentan como una alícuota más si aparecen; una factura B o C que no discrimina cuenta una sola.",
+  "que_cambia": "Un comprobante con 21 %, exento y no gravado tiene tope de $ 3. Revertir: contar solo las alícuotas con IVA, en evaluarDiferenciaDelTotal (un solo lugar).",
+  "donde": "Supuesto declarado del brief PR-COM-02 §3; src/modulos/compras/dominio/diferencia-del-total.ts"
+}

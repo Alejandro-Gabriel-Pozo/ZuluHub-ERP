@@ -149,7 +149,7 @@ describe.skipIf(base === null)("composición web: Comprar y recibir con factura"
     }
   });
 
-  it("un total que no coincide con la suma se guarda igual, «tal como vino», y avisa; una letra que no era la esperada también", async () => {
+  it("un total que no coincide con la suma, dentro del tope de $ 1, se guarda igual, «tal como vino», y avisa; una letra que no era la esperada también", async () => {
     const { x, m } = await mundo();
     const r = await comprar(
       x.operador,
@@ -158,7 +158,7 @@ describe.skipIf(base === null)("composición web: Comprar y recibir con factura"
         factura: factura({
           tipo: "FACTURA_B",
           lineas: [{ renglon: 1, cantidadFacturada: "2000", precioNeto: "1", alicuota: null }],
-          totalSegunFactura: "2500.00",
+          totalSegunFactura: "2000.50",
         }),
       }),
     );

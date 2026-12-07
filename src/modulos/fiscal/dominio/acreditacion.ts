@@ -1,5 +1,6 @@
 import { importeCero, restar, sumar, type Importe } from "../../../primitivas/dinero/importe";
 import { claseDeComprobante, type TipoDeComprobante } from "./comprobante-emitido";
+import type { Ambiente } from "./comprobante-nuevo";
 import type { EstadoDeComprobanteArca } from "./estados-de-comprobante";
 
 /**
@@ -110,7 +111,12 @@ export function acreditacionDe(
   return { acreditado, etiqueta: etiquetaDeAcreditacion(total, acreditado) };
 }
 
-export const MOTIVOS_DE_NO_VIGENCIA = ["DESCARTADO", "RECHAZADO", "ACREDITADO_TOTAL"] as const;
+export const MOTIVOS_DE_NO_VIGENCIA = [
+  "DESCARTADO",
+  "RECHAZADO",
+  "ACREDITADO_TOTAL",
+  "DE_OTRO_AMBIENTE",
+] as const;
 export type MotivoDeNoVigencia = (typeof MOTIVOS_DE_NO_VIGENCIA)[number];
 
 /**
@@ -118,17 +124,26 @@ export type MotivoDeNoVigencia = (typeof MOTIVOS_DE_NO_VIGENCIA)[number];
  * `AUTORIZADO` deja de valer si lo acreditan por completo notas de crédito AUTORIZADAS (`CUENTA_COMO_ACREDITADA_FIRME`, DD-2). Los
  * demás estados (`PENDIENTE`, `EN_VALIDACION`, `INCIERTO` y `CONFLICTO`) son vigentes: están en camino a ARCA y no se factura dos veces.
  * Una nota PARCIAL no lo deja de valer (decisión 175). Una nota de crédito no se acredita (`acreditacionDe` da `null`): vigente.
+ * `DE_OTRO_AMBIENTE` (VFCP-1): un comprobante emitido en un ambiente que su punto de venta ya dejó (pruebas de ARCA, sin valor fiscal, con el
+ * punto de venta hoy en producción) no vale: no hace «facturado» a un documento. De producción no se vuelve
+ * (`punto_de_venta_ambiente_no_vuelve`, que además exige que no haya comprobantes de producción), así que un comprobante de producción nunca
+ * queda de otro ambiente. Previene: un documento de pruebas «facturado» para siempre, sin factura real. Chequeo: `acreditacion.test.ts` y
+ * `test/integracion/ventas-facturar-ambiente.test.ts`.
  */
 export function motivoDeNoVigencia(
   comprobante: Readonly<{
     tipo: TipoDeComprobante;
     estado: EstadoDeComprobanteArca;
     total: Importe;
+    /** El ambiente en el que se emitió y el que tiene HOY su punto de venta. */
+    ambiente: Ambiente;
+    ambienteDelPuntoDeVenta: Ambiente;
   }>,
   notas: readonly NotaParaAcreditar[],
 ): MotivoDeNoVigencia | null {
   if (comprobante.estado === "DESCARTADO") return "DESCARTADO";
   if (comprobante.estado === "RECHAZADO") return "RECHAZADO";
+  if (comprobante.ambiente !== comprobante.ambienteDelPuntoDeVenta) return "DE_OTRO_AMBIENTE";
   const acreditacion = acreditacionDe(
     comprobante.tipo,
     comprobante.total,

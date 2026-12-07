@@ -52,6 +52,19 @@ const DE_LA_MAQUETA: FuenteDeTexto = {
   donde:
     "Pedernal-docs 10-ux-ui, maqueta venta-rapida-v4.html (vCobro, vResultado, vDlg, franjaCaja); DEC-0500 y DEC-0769",
 };
+const DE_ANULAR_COBRADO: FuenteDeTexto = {
+  decidio:
+    "el dueño, 05/12/2026: aprobó la maqueta anular-ticket-cobrado.html y los cuatro textos nuevos (decisiones-del-dueno-2026-12.md, punto C); asentado en DEC-VEN-100",
+  donde:
+    "arquitectura/decisiones/registro/DEC-VEN-100.json; Pedernal-docs 10-ux-ui, maqueta anular-ticket-cobrado.html",
+};
+/** El aviso de vender sin existencias (DEC-STK-011): el texto del aviso es el ya aprobado de stock; «Confirmar» y «Cancelar» reusan los de la venta a $ 0. */
+const DE_LA_EXISTENCIA_NEGATIVA: FuenteDeTexto = {
+  decidio:
+    "el dueño, 05/12/2026 (respuesta 4 al hallazgo C-03 de Usuario 0: «Avisar por defecto y corregir el texto»)",
+  donde:
+    "Pedernal-docs, informe-2 de Usuario 0 (hallazgo C-03); DEC-STK-011; el texto «Va a quedar en negativo. ¿Confirmás?» ya estaba aprobado en E5 (D125, stock.error.control_avisa)",
+};
 const USO = "apps/web/ui/plantillas/cobrar/";
 
 export const FICHA_DE_COBRAR = {
@@ -61,6 +74,8 @@ export const FICHA_DE_COBRAR = {
     "apps/web/servidor/cobrar.ts",
     "apps/web/ui/plantillas/venta/PantallaDeVentaRapida.cliente.tsx",
     "apps/web/ui/plantillas/cobrar/PantallaDeCobro.cliente.tsx",
+    "apps/web/ui/plantillas/cobrar/RechazoDelCobro.cliente.tsx",
+    "apps/web/ui/plantillas/cobrar/confirmaciones-de-la-venta.ts",
     "apps/web/ui/plantillas/cobrar/FilaDeCobro.cliente.tsx",
     "apps/web/ui/plantillas/cobrar/DatosDelMedio.cliente.tsx",
     "apps/web/ui/plantillas/cobrar/ResultadoDelCobro.cliente.tsx",
@@ -70,6 +85,7 @@ export const FICHA_DE_COBRAR = {
     "apps/web/ui/plantillas/facturacion/impresion/PapelDelCliente.module.css",
     "apps/web/ui/plantillas/facturacion/impresion/useAltoDelTicket.cliente.tsx",
     "apps/web/ui/plantillas/cobrar/modelo-de-cobro.ts",
+    "apps/web/ui/plantillas/cobrar/modelo-de-anular.ts",
     "apps/web/ui/plantillas/cobrar/textos-de-cobrar.ts",
   ],
   rutas: ["/ventas/venta-rapida"],
@@ -111,6 +127,18 @@ export const FICHA_DE_COBRAR = {
       sinPermiso: "APAGADO",
     },
     {
+      id: "confirmar-el-negativo",
+      texto: "ventas.venta.validar",
+      hace: { envia: "tickets.cobrar" },
+      sinPermiso: "APAGADO",
+    },
+    {
+      id: "cancelar-el-negativo",
+      texto: "ventas.venta.cancelar",
+      hace: "vuelve",
+      sinPermiso: "APAGADO",
+    },
+    {
       id: "imprimir-ticket",
       texto: "ventas.ticket.imprimir_ticket",
       hace: "abre-el-ticket",
@@ -132,6 +160,13 @@ export const FICHA_DE_COBRAR = {
     {
       id: "anular-ok",
       texto: "ventas.ticket.anular",
+      hace: { envia: "tickets.corregir" },
+      sinPermiso: "APAGADO",
+    },
+    // VFCP-9: el ticket recién cobrado se anula devolviendo el dinero en la misma operación, desde la caja con que se cobró (el servidor exige además `devoluciones.registrar`).
+    {
+      id: "anular-y-devolver-ok",
+      texto: "ventas.ticket.anular_y_devolver",
       hace: { envia: "tickets.corregir" },
       sinPermiso: "APAGADO",
     },
@@ -161,6 +196,20 @@ export const FICHA_DE_COBRAR = {
       usos: ["botón del resultado de un rechazo"],
       fuente: DE_LA_MAQUETA,
     },
+    "stock.error.control_avisa": {
+      usos: [
+        "aviso de la vista de cobro cuando la venta deja existencias en negativo, con «Confirmar» y «Cancelar»",
+      ],
+      fuente: DE_LA_EXISTENCIA_NEGATIVA,
+    },
+    "ventas.venta.validar": {
+      usos: ["botón «Confirmar» del aviso de existencia negativa: reenvía el cobro confirmando"],
+      fuente: DE_LA_EXISTENCIA_NEGATIVA,
+    },
+    "ventas.venta.cancelar": {
+      usos: ["botón «Cancelar» del aviso de existencia negativa: vuelve al cobro sin cobrar"],
+      fuente: DE_LA_EXISTENCIA_NEGATIVA,
+    },
     "ventas.cobro.abri_la_caja": { usos: ["aviso de la barra de la venta"], fuente: DE_LA_MAQUETA },
     "ventas.cobro.agregar_otro_medio": { usos: ["botón de la vista"], fuente: DE_LA_MAQUETA },
     "ventas.ticket.imprimir_ticket": {
@@ -179,6 +228,24 @@ export const FICHA_DE_COBRAR = {
     "ventas.ticket.anular": {
       usos: ["botón del resultado", "título y botón del cuadro"],
       fuente: DE_LA_MAQUETA,
+    },
+    "ventas.ticket.anular_y_devolver": {
+      usos: ["título y botón del cuadro de anular un ticket cobrado"],
+      fuente: DE_ANULAR_COBRADO,
+    },
+    "ventas.ticket.se_devuelve_en_caja": {
+      usos: ["rótulo de lo que se devuelve por medio en el cuadro de anular un ticket cobrado"],
+      fuente: DE_ANULAR_COBRADO,
+    },
+    "ventas.ticket.abrir_la_caja_para_devolver": {
+      usos: ["aviso del cuadro de anular un ticket cobrado sin caja; no se ofrece anular"],
+      fuente: DE_ANULAR_COBRADO,
+    },
+    "ventas.ticket.devuelto_en_parte_antes": {
+      usos: [
+        "lo ya devuelto por «Devolver» en el cuadro de anular (solo desde la ficha del ticket)",
+      ],
+      fuente: DE_ANULAR_COBRADO,
     },
     "ventas.venta.nueva": { usos: ["botón del resultado"], fuente: DE_LA_MAQUETA },
     "ventas.error.accion_no_permitida": {

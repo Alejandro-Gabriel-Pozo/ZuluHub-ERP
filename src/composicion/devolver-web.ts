@@ -68,9 +68,26 @@ export type DevolucionParaLaPantalla = Readonly<{
   anulada: boolean;
 }>;
 
+/** Lo que se devolvería al anular el ticket por un par (medio, cuenta), con los nombres para escribir la línea (VFCP-9). */
+export type RestoParaLaPantalla = Readonly<{
+  medioDePagoId: string;
+  cuentaDeCobroId: string | null;
+  medioTipo: string;
+  medioNombre: string | null;
+  cuentaNombre: string | null;
+  importe: ImporteJson;
+}>;
+
 export type HojaDeDevolverParaLaPantalla = Readonly<{
   cobranzaId: string;
   lineas: readonly LineaCobradaParaLaPantalla[];
+  /**
+   * VFCP-9: lo que devuelve «Anular» en un ticket cobrado, por medio, calculado por el servidor con la misma regla que la devolución (una sola vez, `restoPorMedio`); `null` si no se puede
+   * calcular sin ambigüedad (la pantalla no muestra la lista y el servidor rechaza al intentar). Es lo que se MUESTRA: la pantalla no manda importes.
+   */
+  resto: readonly RestoParaLaPantalla[] | null;
+  /** VFCP-9: la ÚNICA caja abierta de la sucursal de trabajo (la que decide `decidirLaCaja`) con su nombre; `null` si no hay una sola abierta (sin caja abierta no se puede anular un cobrado). */
+  caja: Readonly<{ cajaId: string; nombre: string }> | null;
   yaDevuelto: ImporteJson;
   quedaPorDevolver: ImporteJson;
   devoluciones: readonly DevolucionParaLaPantalla[];
@@ -81,6 +98,7 @@ export function datosDeLaHojaDeDevolver(
   d: DependenciasDeDevolverWeb,
   contexto: ContextoOperativo,
   crudo: unknown,
+  sucursalDeTrabajo: string | null = null,
 ): Promise<Respuesta<HojaDeDevolverParaLaPantalla>> {
   return accionDeCaja(
     d.respuesta,
@@ -106,7 +124,22 @@ export function datosDeLaHojaDeDevolver(
       )
         return err(personas.error);
       const correos = personas.ok ? personas.valor : new Map<string, string>();
+      // La caja de la que saldría el dinero al anular (VFCP-9): la única abierta de la sucursal de trabajo. Si la lectura falla o no hay una sola, sale `null`: la hoja pide abrir la caja.
+      let caja: Readonly<{ cajaId: string; nombre: string }> | null = null;
+      if (sucursalDeTrabajo !== null) {
+        const estado = await d
+          .consultas()
+          .estadoDeLaCaja(contexto, { sucursalId: sucursalDeTrabajo });
+        if (estado.ok) {
+          const decision = decidirLaCaja(estado.valor);
+          if (decision.tipo === "LISTA") {
+            const elegida = estado.valor.cajas.find((c) => c.cajaId === decision.cajaId);
+            if (elegida !== undefined) caja = { cajaId: elegida.cajaId, nombre: elegida.nombre };
+          }
+        }
+      }
       return ok({
+        caja,
         cobranzaId: entrada.cobranzaId,
         cobros: cobros.valor,
         medios: new Map(medios.valor.medios.map((m) => [m.id, m])),
@@ -114,8 +147,23 @@ export function datosDeLaHojaDeDevolver(
         correoDe: (id: string) => correos.get(personaId(id)) ?? null,
       });
     },
-    ({ cobranzaId, cobros, medios, cuentas, correoDe }) => ({
+    ({ cobranzaId, cobros, medios, cuentas, correoDe, caja }) => ({
       cobranzaId,
+      caja,
+      resto:
+        cobros.restoPorMedio === null
+          ? null
+          : cobros.restoPorMedio.map((r) => ({
+              medioDePagoId: r.medioDePagoId,
+              cuentaDeCobroId: r.cuentaDeCobroId,
+              medioTipo: medios.get(r.medioDePagoId)?.tipo ?? "",
+              medioNombre: medios.get(r.medioDePagoId)?.nombre ?? null,
+              cuentaNombre:
+                r.cuentaDeCobroId === null
+                  ? null
+                  : (cuentas.get(r.cuentaDeCobroId)?.nombre ?? null),
+              importe: r.importe,
+            })),
       lineas: cobros.cobradoPorMedio.map((c) => ({
         medioDePagoId: c.medioDePagoId,
         cuentaDeCobroId: c.cuentaDeCobroId,
@@ -142,8 +190,6 @@ export function datosDeLaHojaDeDevolver(
 export type DevolucionHechaParaLaPantalla = Readonly<{
   devolucionId: string;
   quedaPorDevolver: ImporteJson;
-  /** El efectivo esperado no alcanzaba: la devolución entró igual y quedó la constancia. */
-  efectivoNoAlcanzaba: boolean;
   yaExistia: boolean;
 }>;
 
@@ -168,7 +214,6 @@ export function devolverLoCobrado(
     (salida) => ({
       devolucionId: salida.devolucionId,
       quedaPorDevolver: salida.quedaPorDevolver,
-      efectivoNoAlcanzaba: salida.avisos.includes("EFECTIVO_NO_ALCANZA"),
       yaExistia: salida.yaExistia,
     }),
   );

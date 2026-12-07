@@ -58,6 +58,8 @@ function servidorFalso(
   ) => Promise<Respuesta<{ recepcionId: string; yaExistia: boolean }>> = () =>
     Promise.resolve({ ok: true, dato: { recepcionId: ID_COMPRA, yaExistia: false } }),
   catalogo: readonly ProductoDelServidor[] = [BIFE],
+  /** Si el servidor dice que lo cotizado entra al stock (el producto controla stock); `false` = se compra pero no mueve existencias. */
+  entraAlStock = true,
 ) {
   const pedidos: Record<string, unknown>[] = [];
   const cotizaciones: unknown[] = [];
@@ -94,6 +96,7 @@ function servidorFalso(
             importe: r.precio === null ? null : "22000.00",
             costoPorUnidadDeStock: r.precio === null ? null : "11000.000000",
             dePesoVariable: false,
+            entraAlStock,
           })),
         },
       });
@@ -147,6 +150,15 @@ describe("Nueva compra: lo que se ve y lo que calcula el servidor", () => {
   it("sin proveedor ni productos «Comprar y recibir» está apagado", async () => {
     await render(pantalla(servidorFalso()));
     await expect.element(boton("Comprar y recibir")).toBeDisabled();
+  });
+
+  it("E1-01: si el producto no controla stock el servidor lo dice y la pantalla NO dice «Entra a tu stock»; el costo y el importe se siguen viendo", async () => {
+    const servidor = servidorFalso(undefined, [BIFE], false);
+    await render(pantalla(servidor));
+    await cargarLaCompra();
+    await expect.element(page.getByText("Costo por unidad de stock: $ 11.000,00")).toBeVisible();
+    await expect.element(page.getByText("$ 22.000,00", { exact: true }).first()).toBeVisible();
+    expect(page.getByText("Entra a tu stock", { exact: false }).elements()).toHaveLength(0);
   });
 
   it("al agregar el producto aparece su tarjeta en la unidad base; «Entra a tu stock» y el costo vuelven del servidor, con coma y miles", async () => {

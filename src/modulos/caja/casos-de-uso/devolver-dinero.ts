@@ -2,8 +2,8 @@ import type { ErrorDeAlcance } from "../../../capacidades/permisos/alcance";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { EmpresaNoOpera } from "../../../contexto/estados";
-import { importeAJson, importeATexto, type ImporteJson } from "../../../primitivas/dinero/importe";
-import { esUuidCanonico, sucursalId } from "../../../primitivas/identificadores/marca";
+import { importeAJson, type ImporteJson } from "../../../primitivas/dinero/importe";
+import { esUuidCanonico } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import {
@@ -11,19 +11,15 @@ import {
   decidirDevolucion,
   devolucionIdDe,
   huellaDeLaDevolucion,
-  ORIGENES_DEVOLUBLES,
   validarLineasDeDevolucion,
   type ErrorDeDevolucion,
   type LineaDeDevolucionEntrada,
 } from "../dominio/devolucion";
 import { decidirPorHuella } from "../dominio/huella";
 import { exigirClave, type ErrorDeClave } from "../dominio/idempotencia-de-operacion";
-import { MEDIOS_ADMITIDOS_POR_CATEGORIA } from "../dominio/movimiento-de-dinero";
 import { motivoObligatorio } from "../dominio/texto";
 import type { ErrorAlEgresar } from "../egreso/contrato";
-import { origenDeSalidaPorClave, registrarEgresoEnTx } from "../egreso/egreso-por-origen";
 import {
-  dejarConstancia,
   exigirAlcance,
   prepararCaso,
   repetirSiOtroGano,
@@ -31,10 +27,8 @@ import {
 } from "./comun";
 import type { DependenciasDeCaja } from "./contrato";
 import { DECLARACIONES } from "./declaraciones";
+import { escribirDevolucionEnTx, ORIGEN_DE_LA_COBRANZA } from "./devolucion-en-tx";
 import { traducirErrores } from "./traducir";
-
-/** El origen que se devuelve hoy: la cobranza de un ticket de ventas (`ORIGENES_DEVOLUBLES` es la lista cerrada, igual que la de la base). */
-const ORIGEN_DE_LA_COBRANZA = ORIGENES_DEVOLUBLES[0];
 
 export type EntradaDeDevolverDinero = Readonly<{
   /** La genera la pantalla al abrir el formulario: repetir el pedido (doble clic, reintento de red) no devuelve la plata dos veces. */
@@ -48,15 +42,11 @@ export type EntradaDeDevolverDinero = Readonly<{
   motivo: string;
 }>;
 
-export type AvisoDeDevolverDinero = "EFECTIVO_NO_ALCANZA";
-
 export type SalidaDeDevolverDinero = Readonly<{
   devolucionId: string;
   actos: readonly Readonly<{ movimientoDeDineroId: string; movimientoId: string }>[];
   /** Lo que todavía se puede devolver de la cobranza, ya descontado este pedido. */
   quedaPorDevolver: ImporteJson;
-  /** El efectivo esperado no alcanzaba para alguna línea en efectivo: la devolución entra igual y queda la constancia (no bloquea). */
-  avisos: readonly AvisoDeDevolverDinero[];
   /** `true`: ya se había hecho con esta clave; no se escribió nada. */
   yaExistia: boolean;
 }>;
@@ -101,8 +91,8 @@ const UNICAS_DE_LA_DEVOLUCION = [
  * idempotencia por clave y huella ANTES de mirar el estado de la sesión o lo devolvible (repetir un pedido ya hecho devuelve lo hecho aunque el tope se haya consumido con él
  * mismo; otra huella con la misma clave → `CLAVE_REUTILIZADA`), la cobranza (existe en la empresa, es de la sucursal de la caja, algo para devolver y la suma no lo supera:
  * ayuda temprana, la cerradura es la base de DM-1) y, por cada línea EN ORDEN, el egreso (`registrarEgresoEnTx`: sesión y jornada abiertas, medio y cuenta válidos) y su acto.
- * Todas las líneas, su auditoría `DEVOLUCION_REGISTRADA` (sin nombres ni datos de tarjeta) o nada. Un efectivo que no alcanza avisa y deja constancia, no bloquea (el esperado es un
- * cálculo). NO consulta ni exige nada de Facturación: devolver antes o después de la nota de crédito es indistinto.
+ * Todas las líneas, su auditoría `DEVOLUCION_REGISTRADA` (sin nombres ni datos de tarjeta) o nada. Una línea en efectivo que dejaría el efectivo esperado de la sesión por debajo de cero BLOQUEA toda la devolución (`CAJA_SIN_EFECTIVO_SUFICIENTE`, DEC-CAJ-103; el cliente
+ * recupera su plata por otro medio, que no se mide) y no se escribe ninguna línea. NO consulta ni exige nada de Facturación: devolver antes o después de la nota de crédito es indistinto.
  */
 export function armarDevolverDinero({ transacciones, reglas }: DependenciasDeCaja) {
   return async function devolverDinero(
@@ -171,7 +161,6 @@ export function armarDevolverDinero({ transacciones, reglas }: DependenciasDeCaj
                   entrada.cobranzaId,
                 ),
               ),
-              avisos: [],
               yaExistia: true,
             });
           }
@@ -196,72 +185,19 @@ export function armarDevolverDinero({ transacciones, reglas }: DependenciasDeCaj
           const decidida = decidirDevolucion({ devolvible, lineas: entrada.lineas });
           if (!decidida.ok) return decidida;
 
-          const actos: { movimientoDeDineroId: string; movimientoId: string }[] = [];
-          let efectivoNoAlcanza = false;
-          let orden = 1;
-          for (const linea of decidida.valor.lineas) {
-            const claveDeLaLinea = claveDeLinea(clave.valor, orden);
-            const egreso = await registrarEgresoEnTx(tx, contexto, {
-              cajaId: entrada.cajaId,
-              sucursalId: caja.sucursalId,
-              origen: origenDeSalidaPorClave(claveDeLaLinea),
-              importe: importeAJson(linea.importe),
-              motivo: motivo.valor,
-              medio: {
-                medioDePagoId: linea.medioDePagoId,
-                cuentaDeCobroId: linea.cuentaDeCobroId,
-                tiposAdmitidos: MEDIOS_ADMITIDOS_POR_CATEGORIA.DEVOLUCION_DE_UN_COBRO,
-              },
-            });
-            if (!egreso.ok) return egreso;
-            // El egreso es de ESTE pedido (su clave sale de la del pedido): si ya existía sin acto, la base estaría rota (el acto y el egreso nacen juntos).
-            if (egreso.valor.yaExistia) {
-              throw new Error("invariante rota: un egreso de devolución sin su acto");
-            }
-            if (egreso.valor.superaElEfectivo) efectivoNoAlcanza = true;
-            const movimientoDeDineroId = await tx.movimientosDeDinero.insertar({
-              empresa: empresaId,
-              sucursalId: sucursalId(caja.sucursalId),
-              sesionId: egreso.valor.sesionId,
-              sentido: "SALIDA",
-              importe: linea.importe,
-              categoria: "DEVOLUCION_DE_UN_COBRO",
-              concepto: null,
-              motivo: motivo.valor,
-              terceroNombre: null,
-              terceroPersonaId: null,
-              referencia: null,
-              devuelveA: null,
-              devuelveOrigen: {
-                tipo: ORIGEN_DE_LA_COBRANZA,
-                id: entrada.cobranzaId,
-                devolucionId,
-              },
-              movimientoId: egreso.valor.movimientoId,
-              claveDeIdempotencia: claveDeLaLinea,
-              huella,
-              registradoEn: contexto.ahora,
-              registradoPor: previo.valor.persona,
-            });
-            actos.push({ movimientoDeDineroId, movimientoId: egreso.valor.movimientoId });
-            orden += 1;
-          }
-
-          await dejarConstancia(tx, contexto, previo.valor.persona, {
-            accion: "DEVOLUCION_REGISTRADA",
-            entidad: "movimiento_de_dinero",
-            entidadId: (actos[0] as (typeof actos)[number]).movimientoDeDineroId,
-            despues: {
-              devolucionId,
-              cobranzaId: entrada.cobranzaId,
-              importeTotal: importeATexto(decidida.valor.total),
-              motivo: motivo.valor,
-              lineas: decidida.valor.lineas.map((l) => ({
-                medioDePagoId: l.medioDePagoId,
-                importe: importeATexto(l.importe),
-              })),
-            },
+          const escrita = await escribirDevolucionEnTx(tx, contexto, previo.valor.persona, {
+            cajaId: entrada.cajaId,
+            sucursalDeLaCaja: caja.sucursalId,
+            cobranzaId: entrada.cobranzaId,
+            claveDelPedido: clave.valor,
+            devolucionId,
+            huella,
+            motivo: motivo.valor,
+            lineas: decidida.valor.lineas,
+            total: decidida.valor.total,
           });
+          if (!escrita.ok) return escrita;
+          const { actos } = escrita.valor;
           return ok({
             devolucionId,
             actos,
@@ -272,7 +208,6 @@ export function armarDevolverDinero({ transacciones, reglas }: DependenciasDeCaj
                 entrada.cobranzaId,
               ),
             ),
-            avisos: efectivoNoAlcanza ? (["EFECTIVO_NO_ALCANZA"] as const) : [],
             yaExistia: false,
           });
         },

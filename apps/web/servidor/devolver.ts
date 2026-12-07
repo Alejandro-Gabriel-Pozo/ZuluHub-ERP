@@ -37,11 +37,14 @@ const dependencias: DependenciasDeDevolverWeb = {
 const SIN_SUCURSAL = { ok: false, error: errorDeCodigo("CAJA_ACCION_NO_PERMITIDA") } as const;
 
 /** La hoja de devolver de una cobranza (lectura): lo cobrado por medio, lo que queda y las devoluciones hechas. Con el contexto que ya resolvió la página. */
-export function hojaDeDevolverDeLaPagina(
+export async function hojaDeDevolverDeLaPagina(
   contexto: ContextoOperativo,
   cobranzaId: string,
 ): Promise<Respuesta<HojaDeDevolverParaLaPantalla>> {
-  return datosDeLaHojaDeDevolver(dependencias, contexto, { cobranzaId });
+  // La sucursal la fija el servidor (la de trabajo); sin ninguna, la hoja sale sin caja (nunca se asume «todas»).
+  const sucursal = await sucursalDelPedido(contexto);
+  const deTrabajo = sucursal.ok && sucursal.dato.efectiva !== "" ? sucursal.dato.efectiva : null;
+  return datosDeLaHojaDeDevolver(dependencias, contexto, { cobranzaId }, deTrabajo);
 }
 
 /** Devuelve lo cobrado de un ticket desde la caja abierta de la sucursal de trabajo. La clave de idempotencia la genera la pantalla por intento. */

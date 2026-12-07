@@ -6,11 +6,17 @@ import { PERMISOS_DE_EMPRESA, type ReglasDeEmpresa } from "../../src/capacidades
 import type { ContextoOperativo } from "../../src/contexto/contexto";
 import type { TransaccionesDePostgres } from "../../src/adaptadores/postgres/transacciones";
 import { armarAnonimizacionDePartesEnTx } from "../../src/composicion/anonimizacion-de-partes";
+import { crearControlDeStockParaComprar } from "../../src/composicion/control-de-stock-para-comprar";
 import { crearEgresoDeCaja } from "../../src/composicion/egreso-de-caja";
+import { crearIngresoDeCaja } from "../../src/composicion/ingreso-de-caja";
 import { crearSalidasParaCompras } from "../../src/composicion/salidas-para-compras";
+import { crearSalidasDelInformeDeGasto } from "../../src/composicion/salidas-del-informe-de-gasto";
 import { armarTxDeSaldos } from "../../src/composicion/libro-de-saldos";
+import { crearIvaDeLaEmpresa } from "../../src/composicion/iva-de-la-empresa";
 import { crearLibroDeProveedores } from "../../src/composicion/libro-de-proveedores";
+import { crearLibroDeReintegros } from "../../src/composicion/reintegro-en-el-libro";
 import { crearCasosDeUsoDeCaja } from "../../src/modulos/caja/publico";
+import { versionVigente } from "../../src/modulos/fiscal/publico";
 import {
   crearRepositorioDeDatosFiscales,
   crearRepositorioDeEmisores,
@@ -28,6 +34,7 @@ import {
   crearConsultasDeCompras,
   crearRepositoriosDeCompras,
   type RepositoriosDeCompras,
+  type TxDeCompras,
 } from "../../src/modulos/compras/publico";
 import {
   crearCasosDeUsoDeStock,
@@ -124,6 +131,17 @@ export async function montarCompras(
   let falla:
     "oferta" | "lineas" | "libro" | "libro-pago" | "libro-nota" | "ajuste" | "marca" | null = null;
   let condicionDeIva: CondicionDeIvaDeLaEmpresa | null = "RESPONSABLE_INSCRIPTO";
+  const ivaReal = crearIvaDeLaEmpresa();
+  /** Las versiones confirmadas de la condición de la empresa (COM-03b), con su vigencia; `null`: la condición de siempre rige para cualquier fecha. */
+  /** `true`: la condición sale de los datos fiscales REALES de la base (el adaptador de la composición), no de la línea de tiempo falsa. */
+  let condicionReal = false;
+  let lineaDeCondiciones:
+    | readonly Readonly<{
+        numero: number;
+        vigenteDesde: Date;
+        condicion: CondicionDeIvaDeLaEmpresa;
+      }>[]
+    | null = null;
   /** El libro real; con `inyectarFalla("libro")` falla en lugar de asentar (para probar que no queda nada a medias). */
   const libroConFalla = () => {
     const real = crearLibroDeProveedores();
@@ -288,18 +306,52 @@ export async function montarCompras(
     reglas,
     stock: crearPuertosDeStock({ reglas }),
     egresoDeCaja: crearEgresoDeCaja(),
+    ingresoDeCaja: crearIngresoDeCaja(),
     salidasDeCaja: crearSalidasParaCompras(),
     libroDeProveedores: libroConFalla(),
+    libroDeReintegros: crearLibroDeReintegros(),
     // La condición de la empresa frente al IVA: de entrada, responsable inscripto (el IVA de una Factura A es crédito fiscal); cada prueba la cambia con `fijarCondicionDeIva`.
-    ivaDeLaEmpresa: { condicion: () => Promise.resolve(condicionDeIva) },
+    ivaDeLaEmpresa: {
+      condicion: (tx: TxDeCompras, contexto: ContextoOperativo) =>
+        condicionReal ? ivaReal.condicion(tx, contexto) : Promise.resolve(condicionDeIva),
+      // Sin línea de tiempo fijada, la condición de siempre rige para cualquier fecha (lo que hacían las pruebas antes de COM-03b); con ella, rige la versión vigente a ese instante (la misma regla de fiscal).
+      // Sin la condición real, la vigencia sale de la línea de tiempo falsa (la versión más antigua); sin línea, «sin emisor» (lo que cae al genérico, como antes de este mensaje).
+      vigenciaDeLosDatos: (tx: TxDeCompras, contexto: ContextoOperativo) =>
+        condicionReal
+          ? ivaReal.vigenciaDeLosDatos(tx, contexto)
+          : Promise.resolve(
+              lineaDeCondiciones === null
+                ? ({ tipo: "SIN_EMISOR" } as const)
+                : lineaDeCondiciones.length === 0
+                  ? ({ tipo: "SIN_VERSIONES" } as const)
+                  : {
+                      tipo: "DESDE" as const,
+                      desde: new Date(
+                        Math.min(...lineaDeCondiciones.map((v) => v.vigenteDesde.getTime())),
+                      ),
+                    },
+            ),
+      condicionEn: (tx: TxDeCompras, contexto: ContextoOperativo, instante: Date) =>
+        condicionReal
+          ? ivaReal.condicionEn(tx, contexto, instante)
+          : Promise.resolve(
+              lineaDeCondiciones === null
+                ? condicionDeIva
+                : (versionVigente(lineaDeCondiciones, instante)?.condicion ?? null),
+            ),
+    },
   };
   const casos = crearCasosDeUsoDeCompras(dependencias);
-  const consultas = crearConsultasDeCompras({
-    transacciones: entorno,
-    reglas,
-    libroDeProveedores: dependencias.libroDeProveedores,
-    salidasDeCaja: dependencias.salidasDeCaja,
-  });
+  const consultas = crearConsultasDeCompras(
+    {
+      transacciones: entorno,
+      reglas,
+      libroDeProveedores: dependencias.libroDeProveedores,
+      salidasDeCaja: dependencias.salidasDeCaja,
+      controlDeStock: crearControlDeStockParaComprar(reglas),
+    },
+    crearSalidasDelInformeDeGasto(),
+  );
   const clientes = crearCasosDeUsoDeClientes({ transacciones: entorno, reglas });
   const catalogoCasos = crearCasosDeUsoDeCatalogo({
     transacciones: entorno,
@@ -342,6 +394,16 @@ export async function montarCompras(
       personaDelGerente: gerente,
       personaDelOperador: operador,
     };
+  };
+
+  /** Otro operador de la empresa, asignado SOLO a la sucursal dada. */
+  const operadorEn = async (
+    e: Pick<EscenarioDeCompras, "empresa" | "empresaId">,
+    sucursal: SucursalId,
+  ): Promise<ContextoOperativo> => {
+    const persona = personaId(await miembro(e.empresa, "OPERADOR"));
+    await crearAsignacionDeBase(dueno, e.empresa, persona, sucursal);
+    return comoEmpresa(e.empresaId, persona);
   };
 
   const filas = async <T extends Record<string, unknown> = Record<string, unknown>>(
@@ -434,6 +496,7 @@ export async function montarCompras(
     cajaCasos,
     cajaAbierta,
     escenario,
+    operadorEn,
     proveedor,
     producto,
     deposito,
@@ -457,6 +520,18 @@ export async function montarCompras(
     /** La condición de la empresa frente al IVA que lee compras (`null`: no se puede leer). */
     fijarCondicionDeIva: (condicion: CondicionDeIvaDeLaEmpresa | null) => {
       condicionDeIva = condicion;
+    },
+    /** `true`: la condición sale de los datos fiscales confirmados de la base (hay que sembrarlos); `false`: vuelven la condición fija y la línea de tiempo falsa. */
+    usarLaCondicionReal: (real: boolean) => {
+      condicionReal = real;
+    },
+    /** La línea de tiempo de la condición de la empresa (versiones confirmadas); `null` la quita y vuelve la condición fija de `fijarCondicionDeIva`. */
+    fijarLineaDeCondiciones: (
+      versiones: ReadonlyArray<
+        Readonly<{ numero: number; vigenteDesde: Date; condicion: CondicionDeIvaDeLaEmpresa }>
+      > | null,
+    ) => {
+      lineaDeCondiciones = versiones;
     },
     soltarBarrera: () => {
       barrera = () => Promise.resolve();

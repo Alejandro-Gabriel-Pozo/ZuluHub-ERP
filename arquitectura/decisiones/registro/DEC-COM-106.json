@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-106",
+  "fecha": "2026-12-05",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "Las lecturas del proveedor muestran solo lo atribuible a las sucursales del alcance de quien mira; una factura sin recepción ni conciliación la ve quien la cargó y quien tiene alcance sobre todas.",
+  "que_cambia": "Un operador o gerente de una sucursal no ve facturas, notas ni costos de otra, ni la factura aún sin recibir de otra persona. Alcance total ve todo.",
+  "donde": "Respuesta del dueño del 05/12/2026 («SÍ a la recomendación de Padre: la ve quien la cargó y quien tiene alcance sobre todas»); src/modulos/compras/persistencia/alcance-de-comprobantes.ts"
+}

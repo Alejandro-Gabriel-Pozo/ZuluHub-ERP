@@ -31,7 +31,6 @@ type Cargado = Readonly<{
   alicuota?: "21" | null;
   creditoFiscal?: "iva" | "cero";
   percepcion?: number;
-  asociado?: string | null;
 }>;
 
 describe.skipIf(base === null)("compras: Libro IVA Compras", () => {
@@ -39,6 +38,8 @@ describe.skipIf(base === null)("compras: Libro IVA Compras", () => {
   beforeAll(async () => {
     if (base === null) return;
     c = await montarCompras(base);
+    c.encenderPerilla("recepcion_separada");
+    c.encenderPerilla("conciliacion_de_tres_vias");
   });
   afterAll(async () => {
     if (base !== null) await c.cerrar();
@@ -46,12 +47,15 @@ describe.skipIf(base === null)("compras: Libro IVA Compras", () => {
 
   const armar = async () => {
     const e: EscenarioDeCompras = await c.escenario();
+    valorDe(await c.casos.configurarCompras(e.gerente, { nivel: "TRES_VIAS", versionEsperada: 1 }));
     const proveedor = await c.proveedor(e.operador, { condicionIva: "RESPONSABLE_INSCRIPTO" });
-    return { e, proveedor };
+    valorDe(await c.casos.agregarPuntoDeVenta(e.gerente, { parteId: proveedor, numero: 4 }));
+    const producto = (await c.articulo(e, { unidadBase: "GRAMO", dimension: "MASA" })).producto;
+    return { e, proveedor, producto, cuit: cuitUnico() };
   };
   type M = Awaited<ReturnType<typeof armar>>;
 
-  /** Un comprobante con sus importes por alícuota y su percepción, por SQL del dueño (lo que se prueba es la lectura). */
+  /** Un comprobante con sus importes por alícuota y su percepción, por SQL del dueño (lo que se prueba es la lectura). La nota de crédito NO: se carga por el caso de uso real, con el crédito que guarda de verdad (COM-03). */
   const cargar = async (m: M, o: Cargado = {}): Promise<string> => {
     const id = randomUUID();
     const clase = o.clase ?? "FACTURA";
@@ -63,10 +67,47 @@ describe.skipIf(base === null)("compras: Libro IVA Compras", () => {
     const percepcion = o.percepcion ?? 0;
     const total = neto + iva + percepcion;
     const credito = o.creditoFiscal === "cero" ? 0 : iva;
-    const asociado =
-      clase === "NOTA_DE_CREDITO"
-        ? (o.asociado ?? (await cargar(m, { fecha: "2026-09-01" })))
-        : null;
+    if (clase === "NOTA_DE_CREDITO") {
+      // La factura que corrige también entra por el caso de uso real (con su asiento en el libro de saldos): de septiembre, fuera del libro de octubre y noviembre.
+      const factura = valorDe(
+        await c.casos.registrarFactura(m.e.operador, {
+          clave: nuevoId(),
+          proveedorId: m.proveedor,
+          factura: {
+            tipo: "FACTURA_A",
+            puntoDeVenta: 4,
+            numero: numeroUnico(),
+            fecha: "2026-09-01",
+            lineas: [
+              {
+                productoId: m.producto,
+                cantidadFacturada: "10000",
+                precioNeto: "1",
+                alicuota: "21",
+              },
+            ],
+            totalSegunFactura: "12100.00",
+            cuitDelProveedor: m.cuit,
+          },
+        }),
+      ).comprobanteId;
+      return valorDe(
+        await c.casos.registrarNotaDeCredito(m.e.gerente, {
+          clave: nuevoId(),
+          proveedorId: m.proveedor,
+          facturaId: factura,
+          nota: {
+            tipo: o.tipo ?? "NOTA_CREDITO_A",
+            puntoDeVenta: 4,
+            numero: numeroUnico(),
+            fecha: o.fecha === undefined || o.fecha === null ? "2026-10-10" : o.fecha,
+            ...(o.periodo === undefined || o.periodo === null ? {} : { periodo: o.periodo }),
+            importes: [{ alicuota: "21", neto: `${neto}.00` }],
+            totalSegunNota: `${neto + iva}.00`,
+          },
+        }),
+      ).comprobanteId;
+    }
     await c.dueno.query("begin");
     try {
       await c.dueno.query(
@@ -78,7 +119,7 @@ describe.skipIf(base === null)("compras: Libro IVA Compras", () => {
           m.e.empresa,
           m.proveedor,
           clase,
-          asociado,
+          null,
           tipo,
           sin ? null : 4,
           sin ? null : numeroUnico(),
@@ -158,7 +199,6 @@ describe.skipIf(base === null)("compras: Libro IVA Compras", () => {
       tipo: "NOTA_CREDITO_A",
       fecha: "2026-10-20",
       neto: 100,
-      asociado: a1,
     });
     const gasto = valorDe(
       await c.casos.registrarGasto(m.e.gerente, {
@@ -172,7 +212,7 @@ describe.skipIf(base === null)("compras: Libro IVA Compras", () => {
           periodo: "2026-10",
           renglones: [{ rubroId: rubro, neto: "10000", alicuota: "21" }],
           totalSegunFactura: "12100.00",
-          cuitDelProveedor: cuitUnico(),
+          cuitDelProveedor: m.cuit,
           imputaciones: [{ sucursalId: m.e.sucursal, porcentaje: "100" }],
         },
       }),
@@ -299,14 +339,13 @@ describe.skipIf(base === null)("compras: Libro IVA Compras", () => {
 
   it("paridad: el IVA del libro de un rango es el IVA de los comprobantes del rango leídos aparte más el inverso de las anulaciones del rango; ningún comprobante se cuenta dos veces", async () => {
     const m = await armar();
-    const a = await cargar(m, { fecha: "2026-10-05" });
+    await cargar(m, { fecha: "2026-10-05" });
     await cargar(m, { fecha: "2026-10-06", neto: 333 });
     await cargar(m, {
       clase: "NOTA_DE_CREDITO",
       tipo: "NOTA_CREDITO_A",
       fecha: "2026-11-06",
       neto: 200,
-      asociado: a,
     });
     const anulada = await cargar(m, { fecha: "2026-10-07", neto: 100 });
     await anular(m, anulada, "2026-11-12T15:00:00Z");

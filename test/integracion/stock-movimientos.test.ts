@@ -33,6 +33,8 @@ describe.skipIf(base === null)("stock: movimientos", () => {
     if (base === null) return;
     c = await montarStock(base);
     e = await c.escenario();
+    // La empresa común de estas pruebas deja existencias en negativo a propósito: PERMITIR explícito (sin fila el control nace en AVISAR, DEC-STK-011; las pruebas del control usan su propia empresa).
+    await c.fijarNivel(e.empresa, "PERMITIR");
   });
   afterAll(async () => {
     if (base !== null) await c.cerrar();
@@ -470,8 +472,40 @@ describe.skipIf(base === null)("stock: movimientos", () => {
       expect(await c.existencia(a.dep, a.articulo)).toBe("5.0000");
     });
 
-    it("sin nivel guardado rige PERMITIR: la salida pasa, deja la existencia en negativo y la excepción queda auditada", async () => {
+    it("sin nivel guardado rige AVISAR (DEC-STK-011): la salida que deja la existencia en negativo no se registra, pide confirmar y no deja nada; confirmada pasa y queda auditada con la persona", async () => {
       const emp = await c.escenario();
+      const dep = await c.deposito(emp);
+      const a = await c.articulo(emp);
+      const sin = await c.casos.registrarSalida(emp.gerente, {
+        clave: nuevoId(),
+        depositoId: dep,
+        motivo: "MERMA",
+        renglones: [pedido(a.producto, "2")],
+      });
+      expect(sin).toMatchObject({ ok: false, error: { error: "CONTROL_REQUIERE_CONFIRMACION" } });
+      expect(await c.existencia(dep, a.articulo)).toBe("0");
+      expect(await c.auditoria(emp.empresa, "CONTROL_EXCEPCION")).toHaveLength(0);
+      const r = valorDe(
+        await c.casos.registrarSalida(emp.gerente, {
+          clave: nuevoId(),
+          depositoId: dep,
+          motivo: "MERMA",
+          renglones: [pedido(a.producto, "2")],
+          confirmaciones: ["stock.existencia_negativa"],
+        }),
+      );
+      expect(r.excepciones).toHaveLength(1);
+      const registros = await c.auditoria(emp.empresa, "CONTROL_EXCEPCION");
+      expect(registros).toHaveLength(1);
+      expect(registros[0]).toMatchObject({
+        actor_persona_id: emp.personaDelGerente,
+        despues: { nivel: "AVISAR", avisoAceptado: true },
+      });
+    });
+
+    it("con PERMITIR guardado: la salida pasa, deja la existencia en negativo y la excepción queda auditada", async () => {
+      const emp = await c.escenario();
+      await c.fijarNivel(emp.empresa, "PERMITIR");
       const dep = await c.deposito(emp);
       const a = await c.articulo(emp);
       const r = valorDe(
@@ -1167,6 +1201,8 @@ describe.skipIf(base === null)("stock: movimientos", () => {
   describe("consultas", () => {
     it("existencias: filtra por depósito, sucursal, texto y negativas, y el operador solo ve lo de su sucursal", async () => {
       const emp = await c.escenario();
+      // Deja una existencia en negativo a propósito: PERMITIR explícito (sin fila el control nace en AVISAR, DEC-STK-011).
+      await c.fijarNivel(emp.empresa, "PERMITIR");
       const central = await c.deposito(emp);
       const norte = await c.deposito(emp, { sucursal: emp.otraSucursal });
       const pizza = await c.articulo(emp);
