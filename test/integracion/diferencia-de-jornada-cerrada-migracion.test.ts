@@ -601,8 +601,11 @@ describe.skipIf(base === null)("0152: compatibilidad con los ajustes viejos y re
         }
       };
       const existe = async () =>
-        (await c.query("select to_regclass('public.diferencia_de_jornada_cerrada') as t")).rows[0]
-          ?.t !== null;
+        (
+          await c.query<{ t: string | null }>(
+            "select to_regclass('public.diferencia_de_jornada_cerrada')::text as t",
+          )
+        ).rows[0]?.t !== null;
 
       // Volver a «antes de 0152» (sin filas, la reversión no pierde nada y se puede repetir).
       expect(await existe()).toBe(true);

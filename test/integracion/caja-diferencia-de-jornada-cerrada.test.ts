@@ -99,7 +99,7 @@ describe.skipIf(base === null)("cierre del día: la diferencia de jornada cerrad
       "select count(*) as n from auditoria_empresa where empresa_id = $1 and accion = 'DIFERENCIA_DE_JORNADA_REGISTRADA'",
       [m.empresa],
     );
-  const efectivoDe = async (m: MundoDeCobro) => m.medios.EFECTIVO;
+  const efectivoDe = (m: MundoDeCobro) => m.medios.EFECTIVO;
   /** Lo que importa del dinero de las sesiones: nada de esto cambia al registrar una diferencia. */
   const dineroDeCaja = async (m: MundoDeCobro) =>
     JSON.stringify({
@@ -126,7 +126,7 @@ describe.skipIf(base === null)("cierre del día: la diferencia de jornada cerrad
     (
       await filas<{ t: string }>(
         "select coalesce(sum(importe), 0)::text as t from movimiento_caja where empresa_id = $1 and sesion_id = $2 and medio_de_pago_id = $3",
-        [m.empresa, sesionId, await efectivoDe(m)],
+        [m.empresa, sesionId, efectivoDe(m)],
       )
     )[0]?.t;
 
@@ -144,7 +144,7 @@ describe.skipIf(base === null)("cierre del día: la diferencia de jornada cerrad
       claveDeIdempotencia: claveNueva(),
       sesionCorregidaId: corregida.sesionId,
       jornadaCorregida: corregida.fecha,
-      medioDePagoId: await efectivoDe(m),
+      medioDePagoId: efectivoDe(m),
       cuentaDeCobroId: null,
       importe: pesos("-500.00"),
       motivo: "Faltante de la jornada cerrada",
