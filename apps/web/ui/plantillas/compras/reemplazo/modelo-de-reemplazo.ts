@@ -1,6 +1,7 @@
 import {
   facturaParaElServidor,
   sinCerosDeRelleno,
+  type FacturaCotizada,
   type FacturaEscrita,
 } from "../nueva/modelo-de-factura";
 import type { RenglonCotizado, RenglonEscrito } from "../nueva/modelo-de-nueva-compra";
@@ -106,6 +107,8 @@ export function armarElPedidoDeReemplazo(
   renglones: readonly RenglonEscrito[],
   motivo: string,
   conProducto: boolean,
+  /** Lo que cotizó el servidor (`null` si no se cotizó): su estado de la diferencia decide si el motivo de la diferencia sale. */
+  cuentas?: Pick<FacturaCotizada, "diferenciaDelTotal"> | null,
 ): PedidoDeReemplazo | null {
   if (motivo.trim() === "") return null;
   const completa = facturaParaElServidor(
@@ -113,6 +116,7 @@ export function armarElPedidoDeReemplazo(
     renglones,
     new Map<string, RenglonCotizado>(),
     false,
+    cuentas,
   );
   if (completa === null) return null;
   if (!conProducto) return { motivo, factura: completa };

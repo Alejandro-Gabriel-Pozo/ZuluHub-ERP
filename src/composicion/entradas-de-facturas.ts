@@ -63,6 +63,7 @@ export type EntradaWebDeRegistrarFactura = Readonly<{
     totalSegunFactura: string;
     cuitDelProveedor: string | null;
     condicionIva: string | null;
+    motivoDeLaDiferencia: string | null;
   }>;
 }>;
 
@@ -88,6 +89,7 @@ export const aFacturaSeparadaWeb = (
   totalSegunFactura: f.totalSegunFactura,
   cuitDelProveedor: enBlancoEsNada(f.cuitDelProveedor),
   condicionIva: enBlancoEsNada(f.condicionIva),
+  motivoDeLaDiferencia: f.motivoDeLaDiferencia ?? null,
 });
 
 export function entradaDeRegistrarFactura(

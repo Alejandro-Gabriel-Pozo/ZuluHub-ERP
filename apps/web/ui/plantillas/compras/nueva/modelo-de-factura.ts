@@ -1,6 +1,12 @@
 import type { ClaveDeTexto } from "../../../../../../src/capacidades/vocabulario/catalogo";
 import { periodoParaElServidor } from "../modelo-de-periodo";
 import {
+  MOTIVO_VACIO,
+  huellaDelContenido,
+  motivoQueSale,
+  type MotivoEscrito,
+} from "../modelo-del-motivo-de-la-diferencia";
+import {
   PERCEPCIONES_VACIAS,
   faltaLaDescripcion,
   percepcionesParaElServidor,
@@ -63,6 +69,8 @@ export type FacturaEscrita = Readonly<{
   totalSegunFactura: string;
   /** Solo para la primera factura de un proveedor sin CUIT. */
   cuit: string;
+  /** El motivo de la diferencia con el total del papel (COM-02b): solo se ve y sale cuando el servidor lo pide. */
+  motivo: MotivoEscrito;
   /** Por el id del renglón de la compra. */
   lineas: Readonly<Record<number, LineaDeFacturaEscrita>>;
 }>;
@@ -78,6 +86,7 @@ export const FACTURA_VACIA: FacturaEscrita = {
   percepciones: PERCEPCIONES_VACIAS,
   totalSegunFactura: "",
   cuit: "",
+  motivo: MOTIVO_VACIO,
   lineas: {},
 };
 
@@ -177,12 +186,21 @@ export function facturaParaCotizar(
   };
 }
 
+/** La huella de lo que entra en la cuenta de la factura (lo mismo que se cotiza): con otro contenido el motivo de la diferencia ya no vale. */
+export const huellaDeLaFactura = (
+  factura: FacturaEscrita,
+  renglones: readonly RenglonEscrito[],
+  cotizados: ReadonlyMap<string, RenglonCotizado>,
+): string => huellaDelContenido(facturaParaCotizar(factura, renglones, cotizados));
+
 /** Lo que sale con «Comprar y recibir»: la factura completa; `null` si falta algo (el botón queda apagado). Un opcional en blanco es «no hay»; el servidor valida todo. */
 export function facturaParaElServidor(
   factura: FacturaEscrita,
   renglones: readonly RenglonEscrito[],
   cotizados: ReadonlyMap<string, RenglonCotizado>,
   pideCuit: boolean,
+  /** Lo que cotizó el servidor (`null` si no se cotizó): su estado de la diferencia decide si el motivo sale. */
+  cuentas: Pick<FacturaCotizada, "diferenciaDelTotal"> | null | undefined = null,
 ) {
   const lineas = lineasParaElServidor(factura, renglones, cotizados);
   if (
@@ -195,6 +213,11 @@ export function facturaParaElServidor(
   ) {
     return null;
   }
+  const motivo = motivoQueSale(
+    factura.motivo,
+    huellaDeLaFactura(factura, renglones, cotizados),
+    cuentas?.diferenciaDelTotal.estado ?? null,
+  );
   return {
     tipo: factura.tipo,
     puntoDeVenta: factura.puntoDeVenta,
@@ -206,6 +229,7 @@ export function facturaParaElServidor(
     percepciones: percepcionesParaElServidor(factura.percepciones),
     totalSegunFactura: factura.totalSegunFactura,
     cuitDelProveedor: pideCuit ? factura.cuit : null,
+    ...(motivo === null ? {} : { motivoDeLaDiferencia: motivo }),
   };
 }
 
@@ -215,4 +239,10 @@ export type FacturaCotizada = Readonly<{
   totalCalculado: string;
   totalSegunFactura: string;
   totalCoincide: boolean;
+  /** El estado de la diferencia con el total del papel, calculado por el servidor (COM-02b): la pantalla pide el motivo solo con `FUERA_DEL_TOPE`. */
+  diferenciaDelTotal: Readonly<{
+    estado: "IGUAL" | "REDONDEO" | "FUERA_DEL_TOPE";
+    diferencia: string;
+    tope: string;
+  }>;
 }>;
