@@ -76,6 +76,32 @@ export function huellaDeAjuste(
   ]);
 }
 
+/**
+ * La huella de una diferencia de jornada cerrada (DEC-CAJ-115): la sesión y la jornada corregidas, el medio y la cuenta, el importe y el motivo ya normalizados. La fecha en la que
+ * ENTRA no cuenta: depende de si hoy ya cerró, y repetir el pedido después del cierre tiene que devolver lo mismo (`yaExistia`), no `CLAVE_REUTILIZADA`.
+ */
+export function huellaDeDiferenciaDeJornada(
+  entrada: Readonly<{
+    sesionId: string;
+    jornadaCorregida: FechaCivil;
+    medioDePagoId: string;
+    cuentaDeCobroId: string | null;
+    importe: Importe;
+    motivo: string;
+  }>,
+): string {
+  return huellaDeCampos([
+    "caja.diferencia_de_jornada_cerrada",
+    entrada.sesionId,
+    entrada.jornadaCorregida,
+    entrada.medioDePagoId,
+    entrada.cuentaDeCobroId,
+    entrada.importe.moneda,
+    importeATexto(entrada.importe),
+    entrada.motivo,
+  ]);
+}
+
 export function huellaDeAnulacion(
   entrada: Readonly<{ movimientoId: string; motivo: string }>,
 ): string {

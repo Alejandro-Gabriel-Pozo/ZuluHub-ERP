@@ -11,6 +11,7 @@ import {
   crearRepositorioDeCuentasDeCobro,
   crearRepositorioDeDeclaraciones,
   crearRepositorioDeDevolucionesDeLaJornada,
+  crearRepositorioDeDiferenciasDeJornada,
   crearRepositorioDeFotos,
   crearRepositorioDeLaJornada,
   crearRepositorioDeMediosDePago,
@@ -26,6 +27,7 @@ import {
   type RepositorioDeCuentasDeCobro,
   type RepositorioDeDeclaraciones,
   type RepositorioDeDevolucionesDeLaJornada,
+  type RepositorioDeDiferenciasDeJornada,
   type RepositorioDeFotos,
   type RepositorioDeLaJornada,
   type RepositorioDeMediosDePago,
@@ -55,6 +57,8 @@ export type PiezasDeCajaEnTx = Readonly<{
   movimientos: RepositorioDeMovimientos;
   /** El acto «movimiento de dinero» de la salida de dinero (solo inserción) y la lectura de si una persona es miembro activo de la empresa. */
   movimientosDeDinero: RepositorioDeMovimientosDeDinero;
+  /** La «diferencia de jornada cerrada» (solo inserción): corrige una jornada ya cerrada sin tocar ninguna sesión. */
+  diferenciasDeJornada: RepositorioDeDiferenciasDeJornada;
   empleados: Readonly<{
     esMiembroActivo(empresa: EmpresaId, persona: PersonaId): Promise<boolean>;
   }>;
@@ -113,6 +117,7 @@ export function armarPiezasDeCajaEnTx(
     sesiones: crearRepositorioDeSesiones(db.withTables<CajaDb>()),
     movimientos: crearRepositorioDeMovimientos(db.withTables<CajaDb>()),
     movimientosDeDinero: crearRepositorioDeMovimientosDeDinero(db.withTables<CajaDb>()),
+    diferenciasDeJornada: crearRepositorioDeDiferenciasDeJornada(db.withTables<CajaDb>()),
     empleados: empleadosDeLaEmpresa(crearRepositorioDeMembresias(db.withTables<IdentidadDb>())),
     rubros: rubrosParaCaja(crearRepositoriosDeCompras(db).rubrosDeGasto),
     cobros: crearRepositorioDeCobros(db.withTables<CajaDb>()),

@@ -337,7 +337,7 @@ describe("registrarLaCompra", () => {
     ["CANTIDAD_INVALIDA", "CANTIDAD_INVALIDA", "COMPRAS_CANTIDAD_INVALIDA"],
     ["PROVEEDOR_NO_ENCONTRADO", "PROVEEDOR_NO_ENCONTRADO", "COMPRAS_PROVEEDOR_NO_ENCONTRADO"],
     ["CLAVE_REUTILIZADA", "CLAVE_REUTILIZADA", "COMPRAS_ACCION_NO_PERMITIDA"],
-    ["DEPOSITO_A_ELEGIR", "DEPOSITO_A_ELEGIR", "COMPRAS_ACCION_NO_PERMITIDA"],
+    ["DEPOSITO_A_ELEGIR", "DEPOSITO_A_ELEGIR", "COMPRAS_DEPOSITO_A_ELEGIR"],
   ])(
     "el rechazo %s sale con su código público, sin el id de la otra compra",
     async (_n, error, codigo) => {
@@ -421,6 +421,7 @@ describe("cotizarLaFactura", () => {
     totalCalculado: "3630.00",
     totalSegunFactura: "3630.00",
     totalCoincide: true,
+    diferenciaDelTotal: { estado: "IGUAL", diferencia: "0.00", tope: "1.00", sobrante: "x" },
     sobrante: "x",
   };
   const montarCotizarFactura = (resultado: () => unknown) => {
@@ -454,6 +455,7 @@ describe("cotizarLaFactura", () => {
         totalCalculado: "3630.00",
         totalSegunFactura: "3630.00",
         totalCoincide: true,
+        diferenciaDelTotal: { estado: "IGUAL", diferencia: "0.00", tope: "1.00" },
       },
     });
     expect(llamadas).toStrictEqual([

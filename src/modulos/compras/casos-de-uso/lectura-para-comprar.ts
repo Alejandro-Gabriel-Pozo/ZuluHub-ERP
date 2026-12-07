@@ -2,6 +2,10 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { CLASES_COMPRABLES } from "../../catalogo/publico";
 import { calcularComprobante, type ComprobanteCalculado } from "../dominio/comprobante";
+import {
+  evaluarDiferenciaDelTotal,
+  type DiferenciaDelTotal,
+} from "../dominio/diferencia-del-total";
 import { leerPercepciones, tributosDeLaPantalla } from "../dominio/factura";
 import { totalDeCompra } from "../dominio/importe-vigente";
 import { leerRenglonesDeCompra } from "../dominio/registrar-compra";
@@ -193,7 +197,11 @@ export type FacturaCotizada = Pick<
   | "totalCalculado"
   | "totalSegunFactura"
   | "totalCoincide"
->;
+> &
+  Readonly<{
+    /** El estado de la diferencia con el total del papel (COM-02b), de la MISMA `evaluarDiferenciaDelTotal` que decide el tope al guardar: la pantalla lee lo que dice el servidor, no lo calcula. */
+    diferenciaDelTotal: DiferenciaDelTotal;
+  }>;
 
 export function cotizarFacturaDentro(
   entrada: EntradaDeCotizarFactura,
@@ -220,5 +228,6 @@ export function cotizarFacturaDentro(
     totalCalculado: c.totalCalculado,
     totalSegunFactura: c.totalSegunFactura,
     totalCoincide: c.totalCoincide,
+    diferenciaDelTotal: evaluarDiferenciaDelTotal(c),
   });
 }

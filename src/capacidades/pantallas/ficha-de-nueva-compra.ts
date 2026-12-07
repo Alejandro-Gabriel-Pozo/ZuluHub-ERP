@@ -13,6 +13,7 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
  *     aprobado de la maqueta, `compra.html` 09/11/2026; el peso va en la unidad base) y «Precio por» ofrece también la presentación elegida (rotulada con su nombre: sin texto nuevo). Sin «Falta pesar» ni «se
  *     confirma al pesar»: la cotización espera al peso, no se muestra nada hasta tenerlo. «Recibir» (recepción separada) sigue por unidad.
  *  3. «Entra a tu stock» y «Costo por unidad de stock» se muestran ANTES de guardar, con la cuenta del servidor (`cotizarCompra`), no con una cuenta de la pantalla (dueño, 23/11/2026, pregunta 7). «Entra a tu stock» se dice SOLO si el renglón entra de verdad (el producto controla stock: lo dice la cotización, `entraAlStock`); si no, no se muestra y el costo y el importe siguen (E1-01, DEC-STK-010).
+ *  3b. Cuando la factura se rechaza por puntos de venta sin declarar, la pantalla dice DÓNDE se corrige (E1-03, dueño 05/12/2026, DEC-COM-156): «Declaralos en la ficha del proveedor», debajo de «Falta declarar los puntos de venta».
  *  4. El remito se carga en esta misma pantalla, antes de «Comprar y recibir» (la maqueta lo pide en una segunda pantalla, «Recibir»): el brief PR-6 lo pone como un paso de la misma pantalla y evita
  *     una pantalla intermedia sin función propia en la primera versión.
  *  5. «Agregar proveedor» es un botón debajo del buscador y no la última opción del desplegable (el proveedor se elige buscando, no con un desplegable: la lista del directorio no cabe en uno).
@@ -77,8 +78,17 @@ const APROBADOS_EL_24_11: FuenteDeTexto = {
 };
 const USO = "apps/web/ui/plantillas/compras/nueva/";
 
+const DE_LA_DIFERENCIA: FuenteDeTexto = {
+  decidio:
+    "el dueño, 07/12/2026 (DEC-COM-175): la etiqueta «Motivo de la diferencia», obligatoria solo si la diferencia supera $ 1 por alícuota; maqueta `compras-motivo-de-la-diferencia.html` aprobada el 07/12/2026",
+  donde:
+    "Pedernal-docs, brief `PR-COM-02b-motivo-de-la-diferencia-en-pantalla.md` de Compras y maqueta `compras-motivo-de-la-diferencia.html` (10-ux-ui) (commit c430ba2); DEC-COM-175",
+};
+
 export const FICHA_DE_NUEVA_COMPRA = {
   archivos: [
+    "apps/web/ui/plantillas/compras/CampoDelMotivoDeLaDiferencia.cliente.tsx",
+    "apps/web/ui/plantillas/compras/modelo-del-motivo-de-la-diferencia.ts",
     "apps/web/app/s/app/(operacion)/compras/nueva/page.tsx",
     "apps/web/app/s/app/acciones-de-comprar.ts",
     "apps/web/servidor/comprar.ts",
@@ -139,6 +149,12 @@ export const FICHA_DE_NUEVA_COMPRA = {
     VERIFICANDO: "conexion.verificando",
   },
   textos: {
+    "compras.factura.motivo_de_la_diferencia": {
+      usos: [
+        "el campo del motivo, debajo del total que dice el papel, solo cuando el servidor dice que la diferencia pasa de $ 1 por alícuota o rechazó al guardar",
+      ],
+      fuente: DE_LA_DIFERENCIA,
+    },
     "compras.factura.comprobante": {
       usos: ["título del bloque de la factura"],
       fuente: DE_LA_MAQUETA,

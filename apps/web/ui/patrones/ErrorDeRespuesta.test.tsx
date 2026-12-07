@@ -4,6 +4,7 @@ import { page } from "vitest/browser";
 import {
   CODIGOS_PUBLICOS,
   errorDeCodigo,
+  errorPublicoDe,
   type CodigoPublico,
 } from "../../../../src/capacidades/experiencia/respuesta";
 import { texto } from "../../../../src/capacidades/vocabulario/vocabulario";
@@ -14,14 +15,29 @@ import { ErrorDeRespuesta } from "./ErrorDeRespuesta";
 const codigos = Object.keys(CODIGOS_PUBLICOS) as CodigoPublico[];
 
 describe("ErrorDeRespuesta", () => {
-  it.each(codigos)("%s: su texto, su código a la vista y accesible", async (codigo) => {
+  it.each(codigos)("%s: su texto, sin el código técnico y accesible", async (codigo) => {
     const error =
       codigo === "ERROR_INTERNO" || codigo === "NO_DISPONIBLE"
         ? { ...errorDeCodigo(codigo), referencia: "PD-ABCD-0123" }
         : errorDeCodigo(codigo);
-    await render(<ErrorDeRespuesta error={error} />);
+    const { container } = await render(<ErrorDeRespuesta error={error} />);
     await expect.element(page.getByText(texto({}, error.clave))).toBeVisible();
+    expect(container.textContent).not.toContain(codigo);
     expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("los parámetros del error completan su texto: la mesa superpuesta dice el número", async () => {
+    const { container } = await render(
+      <ErrorDeRespuesta
+        error={errorPublicoDe({
+          tipo: "PUBLICO",
+          codigo: "SALON_MESA_SUPERPUESTA",
+          parametros: { numero: "3" },
+        })}
+      />,
+    );
+    expect(container.textContent).toContain("Se superpone con la mesa 3");
+    expect(container.textContent).not.toContain("{");
   });
 
   it("lo inesperado muestra la referencia; sin referencia (un fallo solo del navegador) no inventa una", async () => {
@@ -35,7 +51,7 @@ describe("ErrorDeRespuesta", () => {
     expect(container.textContent).not.toContain("Referencia");
   });
 
-  it("la marca cambia la redacción, nunca el código", async () => {
+  it("la marca cambia la redacción y el código técnico no se ve", async () => {
     await render(
       <ErrorDeRespuesta
         error={errorDeCodigo("YA_ES_MIEMBRO")}
@@ -43,7 +59,7 @@ describe("ErrorDeRespuesta", () => {
       />,
     );
     await expect.element(page.getByText("Ya sos del equipo.")).toBeVisible();
-    await expect.element(page.getByText("YA_ES_MIEMBRO")).toBeVisible();
+    expect(document.body.textContent).not.toContain("YA_ES_MIEMBRO");
   });
 
   it("el estado de una empresa que no opera se explica con su texto", async () => {

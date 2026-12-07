@@ -29,6 +29,8 @@ export type TextosDeNuevaCompra = Readonly<{
   precioPor: string;
   precio: string;
   entraATuStock: string;
+  /** «Declaralos en la ficha del proveedor»: dónde se corrige el punto de venta sin declarar (E1-03, dueño 05/12/2026). */
+  declaralosEnLaFicha: string;
   costoPorUnidadDeStock: string;
   sinPrecio: string;
   total: string;
@@ -70,6 +72,9 @@ export type TextosDeNuevaCompra = Readonly<{
   totalSegunLaFactura: string;
   totalCoincide: string;
   totalNoCoincide: string;
+  /** La etiqueta del campo del motivo de la diferencia con el total del papel y el rechazo aprobado cuando falta (COM-02b). */
+  motivoDeLaDiferencia: string;
+  motivoDeLaDiferenciaRequerido: string;
   cuit: string;
   /** El texto de cada tipo de factura y de cada alícuota, por su valor. Son datos y no funciones: los textos viajan de una página de servidor a un componente de cliente. */
   tiposDeFactura: Readonly<Record<string, string>>;
@@ -79,6 +84,7 @@ export type TextosDeNuevaCompra = Readonly<{
 export function textosDeNuevaCompra(): TextosDeNuevaCompra {
   return {
     proveedor: texto({}, "compras.compra.proveedor"),
+    declaralosEnLaFicha: texto({}, "compras.error.puntos_de_venta_donde"),
     agregarProveedor: texto({}, "compras.ficha.agregar_proveedor"),
     yaExisteUnProveedor: texto({}, "compras.ficha.ya_existe_un_proveedor_con_ese_nombre"),
     agregar: texto({}, "compras.ficha.agregar"),
@@ -134,6 +140,8 @@ export function textosDeNuevaCompra(): TextosDeNuevaCompra {
     totalSegunLaFactura: texto({}, "compras.factura.total_segun_la_factura"),
     totalCoincide: texto({}, "compras.error.total_coincide"),
     totalNoCoincide: texto({}, "compras.error.total_no_coincide"),
+    motivoDeLaDiferencia: texto({}, "compras.factura.motivo_de_la_diferencia"),
+    motivoDeLaDiferenciaRequerido: texto({}, "compras.error.motivo_de_diferencia_requerido"),
     cuit: texto({}, "compras.ficha.cuit"),
     tiposDeFactura: Object.fromEntries(
       TIPOS_DE_FACTURA.map((t) => [t, texto({}, CLAVE_DE_TEXTO_DEL_TIPO[t])]),

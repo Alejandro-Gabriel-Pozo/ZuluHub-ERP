@@ -20,6 +20,21 @@ describe("códigos públicos de compras", () => {
       COMPRAS_RUBRO_YA_EXISTE: "compras.rubro.ya_existe",
       COMPRAS_GASTO_IMPUTACION_INVALIDA: "compras.gasto.suma_de_porcentajes",
       COMPRAS_GASTO_IMPUTACION_CAMBIO: "compras.gasto.imputacion_cambio",
+      COMPRAS_FACTURA_NO_CORRESPONDE_AL_NIVEL: "compras.error.factura_no_corresponde_al_nivel",
+      COMPRAS_CUIT_REQUERIDO: "compras.error.cuit_requerido",
+      COMPRAS_CUIT_INVALIDO: "compras.error.cuit_invalido",
+      COMPRAS_ALICUOTA_REQUERIDA: "compras.error.alicuota_requerida",
+      COMPRAS_FACTURA_REQUERIDA: "compras.error.factura_requerida",
+      COMPRAS_LINEAS_REQUERIDAS: "compras.error.lineas_requeridas",
+      COMPRAS_LINEA_SIN_PRECIO: "compras.error.linea_sin_precio",
+      COMPRAS_FECHA_INVALIDA: "compras.error.fecha_invalida",
+      COMPRAS_MEDIOS_NO_SUMAN: "compras.error.medios_no_suman",
+      COMPRAS_NADA_PARA_PAGAR: "compras.error.nada_para_pagar",
+      COMPRAS_DEPOSITO_A_ELEGIR: "compras.error.deposito_a_elegir",
+      COMPRAS_NIVEL_SIN_ORDEN_Y_RECEPCION: "compras.error.nivel_sin_orden_y_recepcion",
+      COMPRAS_CAJA_CERRADA: "compras.error.caja_cerrada",
+      COMPRAS_CAJA_EN_CIERRE: "compras.error.caja_en_cierre",
+      COMPRAS_CAJA_NO_DISPONIBLE: "compras.error.caja_no_disponible",
       COMPRAS_MOTIVO_DE_CONDICION_REQUERIDO: "compras.error.motivo_de_condicion_requerido",
       COMPRAS_MOTIVO_DE_DIFERENCIA_REQUERIDO: "compras.error.motivo_de_diferencia_requerido",
       COMPRAS_FECHA_ANTERIOR_A_LOS_DATOS_FISCALES:
@@ -29,6 +44,32 @@ describe("códigos públicos de compras", () => {
     });
     const texto = (c: keyof typeof CLAVES_DE_ERRORES_DE_COMPRAS) =>
       CATALOGO_DE_TEXTOS[CLAVES_DE_ERRORES_DE_COMPRAS[c]].porDefecto;
+    // Motivos corregibles (DEC-PAN-122): el texto aprobado por el dueño el 05/12/2026, fijado para que nadie lo cambie sin una decisión.
+    expect(texto("COMPRAS_FACTURA_NO_CORRESPONDE_AL_NIVEL")).toBe(
+      "Para cargar facturas, activá «Con factura» en el nivel de compras.",
+    );
+    expect(texto("COMPRAS_CUIT_REQUERIDO")).toBe(
+      "Falta el CUIT del proveedor para cargar su primera factura.",
+    );
+    expect(texto("COMPRAS_CUIT_INVALIDO")).toBe("El CUIT no es válido.");
+    expect(texto("COMPRAS_ALICUOTA_REQUERIDA")).toBe("Elegí la alícuota de IVA de cada línea.");
+    expect(texto("COMPRAS_FACTURA_REQUERIDA")).toBe("Falta cargar los datos de la factura.");
+    expect(texto("COMPRAS_LINEAS_REQUERIDAS")).toBe("Agregá al menos una línea.");
+    expect(texto("COMPRAS_LINEA_SIN_PRECIO")).toBe("Falta el precio de una línea.");
+    expect(texto("COMPRAS_FECHA_INVALIDA")).toBe("La fecha no es válida.");
+    expect(texto("COMPRAS_MEDIOS_NO_SUMAN")).toBe("Los medios de pago tienen que sumar el total.");
+    expect(texto("COMPRAS_NADA_PARA_PAGAR")).toBe("Esta factura no tiene saldo para pagar.");
+    expect(texto("COMPRAS_DEPOSITO_A_ELEGIR")).toBe("Elegí el depósito donde entra la mercadería.");
+    expect(texto("COMPRAS_NIVEL_SIN_ORDEN_Y_RECEPCION")).toBe(
+      "Para usar órdenes y recepciones, activá ese nivel en el nivel de compras.",
+    );
+    expect(texto("COMPRAS_CAJA_CERRADA")).toBe("Hay que abrir la caja para pagar en efectivo.");
+    expect(texto("COMPRAS_CAJA_EN_CIERRE")).toBe(
+      "La caja está en cierre. Cancelá el cierre o pagá por otro medio.",
+    );
+    expect(texto("COMPRAS_CAJA_NO_DISPONIBLE")).toBe(
+      "Esa caja no se puede usar para este pago. Elegí otra.",
+    );
     expect(texto("COMPRAS_REMITO_REPETIDO")).toBe("Ese remito ya está cargado");
     expect(texto("COMPRAS_FACTURA_REPETIDA")).toBe("Esa factura ya está cargada");
     expect(texto("COMPRAS_PUNTO_DE_VENTA_NO_DECLARADO")).toBe("Falta declarar los puntos de venta");

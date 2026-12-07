@@ -19,11 +19,12 @@ import {
   type JornadaLista,
   type OpcionesDeJornada,
 } from "./caja-cierre-del-dia-apoyo";
+import { insertarAjusteViejo } from "./caja-apoyo";
 import { claveNueva, pesos } from "./caja-operacion-apoyo";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
 
 /**
- * Lo que caja entrega al cierre del día (E3, tramo 8; e3b §4.2, §4.4 a §4.6 y §5): los impedimentos y los seis controles, el cobrado contra
+ * Lo que caja entrega al cierre del día (E3, tramo 8; e3b §4.2, §4.4 a §4.6 y §5): los impedimentos y los siete controles, el cobrado contra
  * el total del ticket (con un `TicketsPorCobranza` falso y con el adaptador de la composición, que falla cerrado), la foto que caja congela
  * al cerrar el día, el ajuste posterior a una jornada cerrada, las consultas del Cierre del día, los permisos de los tres roles, «solo
  * lectura» por baja de plan y el aislamiento entre empresas.
@@ -144,7 +145,7 @@ describe.skipIf(base === null)("cierre del día: el aporte de caja", () => {
       expect(await intento()).toEqual({ ok: true, valor: { yaEstabaEnAuditoria: false } });
     });
 
-    it("los seis controles, con la severidad del documento y el contrato de `cierre`; solo las cajas sin cerrar bloquean", async () => {
+    it("los siete controles, con la severidad del documento y el contrato de `cierre`; solo las cajas sin cerrar bloquean", async () => {
       const m = await mundo();
       const j = await listo(m, [
         { medio: "TARJETA_CREDITO", cuenta: "terminal", importe: "100.00" },
@@ -157,6 +158,7 @@ describe.skipIf(base === null)("cierre del día: el aporte de caja", () => {
         ["caja.cobros_corregidos", "INFORMA", 0],
         ["caja.conciliacion_por_medio", "RECONOCIBLE", 0],
         ["caja.diferencia_de_arqueo", "RECONOCIBLE", 0],
+        ["caja.diferencias_de_jornadas_cerradas", "INFORMA", 0],
         ["caja.sesiones_sin_cerrar", "BLOQUEA", 0],
       ]);
       expect(
@@ -503,7 +505,7 @@ describe.skipIf(base === null)("cierre del día: el aporte de caja", () => {
   });
 
   // =============================================================================================
-  describe("un error de una jornada cerrada se corrige con un ajuste de hoy (e3 §3.11.3)", () => {
+  describe("los ajustes viejos que corrigen una jornada cerrada se siguen leyendo (e3 §3.11.3; la vía se cerró en PR-CAJ-8)", () => {
     it("el ajuste posterior es visible en la jornada de hoy, en la cerrada (ajustesPosteriores) y entre los controles; no altera lo congelado", async () => {
       const m = await mundo();
       const ayer = await listo(m, [{ medio: "EFECTIVO", importe: "50.00" }], { dias: 1 });
@@ -515,16 +517,15 @@ describe.skipIf(base === null)("cierre del día: el aporte de caja", () => {
         dias: 2,
         sinCerrar: true,
       });
-      const ajuste = await caja.casos.registrarAjuste(hoy.ctx(20), {
-        claveDeIdempotencia: claveNueva(),
+      // Un ajuste de ANTES de PR-CAJ-8 (la vía vieja ya no existe: la base no admite filas nuevas con `corrige_jornada`); se sigue leyendo y se sigue mostrando.
+      await insertarAjusteViejo(dueno, propia.base, m, {
         sesionId: hoy.sesionId,
         medioDePagoId: m.medios.EFECTIVO,
-        cuentaDeCobroId: null,
-        importe: pesos("-250.00"),
+        importe: "-250.00",
         motivo: "Faltante de ayer",
         corrigeJornada: ayer.fecha,
+        registradoEn: hoy.ctx(20).ahora,
       });
-      expect(ajuste.ok).toBe(true);
 
       const manuales = await caja.consultas.movimientosManualesDeLaJornada(
         hoy.ctx(25),

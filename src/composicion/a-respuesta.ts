@@ -8,7 +8,7 @@ import {
   type Respuesta,
 } from "../capacidades/experiencia/respuesta";
 import { referenciaDeError } from "../plataforma/dominio/referencia";
-import type { Resultado } from "../primitivas/resultado/resultado";
+import { err, type Resultado } from "../primitivas/resultado/resultado";
 
 /**
  * `aRespuesta`: el ÚNICO traductor de lo que devuelve el servidor a lo que ve la pantalla (ADR-016).
@@ -75,4 +75,54 @@ export function aRespuestaDeExcepcion(
   dependencias: DependenciasDeRespuesta,
 ): Respuesta<never> {
   return { ok: false, error: respuestaDeFalla(detalleDeFalla(excepcion), dependencias) };
+}
+
+/** La forma de un motivo interno que se puede registrar: un nombre de negocio en mayúsculas con guiones bajos (`CAJA_EN_CIERRE`). Lista de permitidos: lo que no tiene esta forma no se registra. */
+const FORMA_DE_MOTIVO_INTERNO = /^[A-Z][A-Z0-9_]{1,79}$/;
+
+/**
+ * El nombre del motivo interno de un rechazo de negocio, o `null` si no es uno: un texto (`CAJA_EN_CIERRE`) o un objeto con `error` o `codigo` (`{ error: "FUNCION_NO_INCLUIDA", perilla }`).
+ * Solo sale el NOMBRE: nunca los demás campos del objeto (ids, importes, datos de personas).
+ */
+export function motivoInternoDe(error: unknown): string | null {
+  const nombre =
+    typeof error === "string"
+      ? error
+      : typeof error === "object" && error !== null
+        ? ((error as { error?: unknown }).error ?? (error as { codigo?: unknown }).codigo)
+        : undefined;
+  return typeof nombre === "string" && FORMA_DE_MOTIVO_INTERNO.test(nombre) ? nombre : null;
+}
+
+/**
+ * Deja en el REGISTRO del servidor (nunca en la respuesta) por qué se rechazó una acción: el módulo y el código interno del caso de uso, sin datos de personas ni importes
+ * (ADR-016, DEC-PAN-122). Antes de esto un rechazo traducido («Esta acción no está permitida») no dejaba nada y no había forma de saber el motivo sin leer código. Un registro que falla no tapa la
+ * respuesta. Previene: el misterio del «no permitida». Chequeo: `a-respuesta.test.ts`.
+ */
+export function registrarElMotivo(
+  dependencias: DependenciasDeRespuesta,
+  modulo: string,
+  error: unknown,
+): void {
+  const motivo = motivoInternoDe(error);
+  if (motivo === null) return;
+  try {
+    dependencias.registrar(`[rechazo] modulo=${modulo} interno=${motivo}`);
+  } catch {
+    // Un registro que falla no puede tapar la respuesta.
+  }
+}
+
+/**
+ * El lado `err` de un rechazo de un caso de uso: deja su motivo interno en el registro y devuelve el error ya traducido para `aRespuesta`. Es lo único que cada traductor por módulo usa
+ * en su `accionDeX`: una regla, un lugar.
+ */
+export function errDelRechazo(
+  dependencias: DependenciasDeRespuesta,
+  modulo: string,
+  error: unknown,
+  traducir: (error: unknown) => unknown,
+): Resultado<never, unknown> {
+  registrarElMotivo(dependencias, modulo, error);
+  return err(traducir(error));
 }

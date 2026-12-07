@@ -129,7 +129,8 @@ describe("valorizadoDelDeposito", () => {
       );
     }
     expect(llamadas.some((x) => x.que === "valorizado")).toBe(false);
-    expect(registrados).toHaveLength(0);
+    // Nada inesperado: solo, a lo sumo, el motivo interno del rechazo (DEC-PAN-122).
+    expect(registrados.filter((x) => !x.startsWith("[rechazo]"))).toHaveLength(0);
     expect((await valorizadoDelDeposito(d, contexto, SUC, { depositoId: D2 })).ok).toBe(true);
   });
 

@@ -13,7 +13,20 @@ describe("códigos públicos de ventas", () => {
       VENTAS_ACCION_NO_PERMITIDA: "ventas.error.accion_no_permitida",
       VENTAS_TICKET_CON_FACTURA_VIGENTE: "ventas.error.ticket_con_factura_vigente",
       VENTAS_VENTA_A_CERO_A_CUENTA: "ventas.error.venta_a_cero_a_cuenta",
+      VENTAS_CAJA_CERRADA: "ventas.error.caja_cerrada",
+      VENTAS_CAJA_EN_CIERRE: "ventas.error.caja_en_cierre",
+      VENTAS_TICKET_YA_ANULADO: "ventas.error.ticket_ya_anulado",
     });
+    // Motivos corregibles (DEC-PAN-122): el texto aprobado por el dueño el 05/12/2026.
+    expect(CATALOGO_DE_TEXTOS["ventas.error.caja_cerrada"].porDefecto).toBe(
+      "Hay que abrir la caja para cobrar.",
+    );
+    expect(CATALOGO_DE_TEXTOS["ventas.error.caja_en_cierre"].porDefecto).toBe(
+      "La caja está en cierre. Cancelá el cierre para seguir vendiendo.",
+    );
+    expect(CATALOGO_DE_TEXTOS["ventas.error.ticket_ya_anulado"].porDefecto).toBe(
+      "Ese ticket ya está anulado.",
+    );
     expect(CATALOGO_DE_TEXTOS["ventas.error.venta_a_cero_a_cuenta"].porDefecto).toBe(
       "No se puede cargar a cuenta una venta de $0.",
     );
