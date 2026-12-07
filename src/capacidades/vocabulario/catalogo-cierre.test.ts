@@ -61,6 +61,7 @@ describe("catalogo-cierre: los textos aprobados, exactamente", () => {
       "cierre.reconocido_por": ["persona", "cuando"],
       "cierre.cerrada_por": ["persona", "cuando"],
       "cierre.corregido_por": ["persona", "cuando"],
+      "cierre.registrado_por": ["persona", "cuando"],
       "cierre.ticket_numero": ["numero"],
       "cierre.diferencia_por_anulacion_de_la_mesa": ["mesa"],
     });
@@ -68,6 +69,7 @@ describe("catalogo-cierre: los textos aprobados, exactamente", () => {
       "cierre.reconocido_por",
       "cierre.cerrada_por",
       "cierre.corregido_por",
+      "cierre.registrado_por",
     ] as const) {
       expect(TEXTOS_DE_CIERRE[clave].largoMaximo).toBe(120);
     }
