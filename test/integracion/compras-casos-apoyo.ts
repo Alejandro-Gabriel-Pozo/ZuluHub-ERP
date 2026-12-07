@@ -314,6 +314,22 @@ export async function montarCompras(
       condicion: (tx: TxDeCompras, contexto: ContextoOperativo) =>
         condicionReal ? ivaReal.condicion(tx, contexto) : Promise.resolve(condicionDeIva),
       // Sin línea de tiempo fijada, la condición de siempre rige para cualquier fecha (lo que hacían las pruebas antes de COM-03b); con ella, rige la versión vigente a ese instante (la misma regla de fiscal).
+      // Sin la condición real, la vigencia sale de la línea de tiempo falsa (la versión más antigua); sin línea, «sin emisor» (lo que cae al genérico, como antes de este mensaje).
+      vigenciaDeLosDatos: (tx: TxDeCompras, contexto: ContextoOperativo) =>
+        condicionReal
+          ? ivaReal.vigenciaDeLosDatos(tx, contexto)
+          : Promise.resolve(
+              lineaDeCondiciones === null
+                ? ({ tipo: "SIN_EMISOR" } as const)
+                : lineaDeCondiciones.length === 0
+                  ? ({ tipo: "SIN_VERSIONES" } as const)
+                  : {
+                      tipo: "DESDE" as const,
+                      desde: new Date(
+                        Math.min(...lineaDeCondiciones.map((v) => v.vigenteDesde.getTime())),
+                      ),
+                    },
+            ),
       condicionEn: (tx: TxDeCompras, contexto: ContextoOperativo, instante: Date) =>
         condicionReal
           ? ivaReal.condicionEn(tx, contexto, instante)

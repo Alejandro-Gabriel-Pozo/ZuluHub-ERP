@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   evaluarCondicionDelPeriodo,
   finDelDiaEnArgentina,
+  fechaParaMostrarEnArgentina,
   finDelMesEnArgentina,
   leerMotivoDeCondicion,
   periodoDeImputacion,
@@ -25,6 +26,21 @@ describe("el fin del día y del mes en hora de Argentina (UTC-3)", () => {
   });
   it("un año bisiesto: el fin de febrero de 2028 es el 29", () => {
     expect(finDelMesEnArgentina("2028-02-10").toISOString()).toBe("2028-03-01T02:59:59.999Z");
+  });
+});
+
+describe("la fecha para mostrar en hora de Argentina (dd/mm/aaaa)", () => {
+  it("el inicio del día argentino (03:00 UTC) es ese día", () => {
+    expect(fechaParaMostrarEnArgentina(new Date("2026-03-01T03:00:00Z"))).toBe("01/03/2026");
+  });
+
+  it("un milisegundo antes (02:59:59.999 UTC) todavía es el día anterior", () => {
+    expect(fechaParaMostrarEnArgentina(new Date("2026-03-01T02:59:59.999Z"))).toBe("28/02/2026");
+  });
+
+  it("cruza el año y completa con ceros", () => {
+    expect(fechaParaMostrarEnArgentina(new Date("2026-01-01T02:59:59.999Z"))).toBe("31/12/2025");
+    expect(fechaParaMostrarEnArgentina(new Date("2026-01-05T15:00:00Z"))).toBe("05/01/2026");
   });
 });
 

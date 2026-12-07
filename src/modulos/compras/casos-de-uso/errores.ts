@@ -150,6 +150,7 @@ export const CODIGOS_DE_ERROR_DE_COMPRAS = [
   "RUBRO_DE_GASTO_INACTIVO",
   "PERIODO_INVALIDO",
   "MOTIVO_DE_CONDICION_REQUERIDO",
+  "DATOS_FISCALES_SIN_CARGAR",
   "MOTIVO_DE_CONDICION_NO_CORRESPONDE",
   "MOTIVO_DE_DIFERENCIA_REQUERIDO",
   "MOTIVO_DE_DIFERENCIA_NO_CORRESPONDE",
@@ -214,4 +215,6 @@ export type ErrorDeCompras =
   | Readonly<{ error: "COMPROBANTE_CON_PAGOS"; pagoId: string }>
   /** La factura ya fue reemplazada: `reemplazoId` es la nueva vigente (`null` solo si lo dijo la base, que no sabe con quién choca). */
   | Readonly<{ error: "FACTURA_YA_REEMPLAZADA"; reemplazoId: string | null }>
-  | Readonly<{ error: "FUNCION_NO_INCLUIDA"; perilla: string }>;
+  | Readonly<{ error: "FUNCION_NO_INCLUIDA"; perilla: string }>
+  /** La fecha del comprobante es anterior a la vigencia más antigua de los datos fiscales (COM-03b): `fecha` es esa vigencia, `dd/mm/aaaa` en hora de Argentina, armada por el servidor. */
+  | Readonly<{ error: "FECHA_ANTERIOR_A_LOS_DATOS_FISCALES"; fecha: string }>;
