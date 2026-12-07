@@ -119,10 +119,14 @@ describe.skipIf(base === null)("composición web: Órdenes de compra", () => {
       { lineas: [{ productoId: m.harina, cantidad: 10, precio: null }] },
       { lineas: [{ productoId: m.harina, cantidad: "1", precio: null, descripcion: "x" }] },
       { lineas: [] },
-      { entrega: "10/12/2026" },
     ]) {
       esGenerico(await crear(x, pedido(m, x, extra)));
     }
+    // La fecha de entrega mal escrita es corregible: dice que la fecha no es válida (DEC-PAN-122).
+    expect(await crear(x, pedido(m, x, { entrega: "10/12/2026" }))).toMatchObject({
+      ok: false,
+      error: { codigo: "COMPRAS_FECHA_INVALIDA" },
+    });
     expect(await ordenes(m)).toBe(0);
   });
 

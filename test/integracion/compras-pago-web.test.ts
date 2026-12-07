@@ -301,7 +301,6 @@ describe.skipIf(base === null)("composición web: declarar y anular el pago de u
     const m = await armar();
     const mañana = new Date(Date.now() + 3 * 24 * 3600 * 1000).toISOString().slice(0, 10);
     for (const malo of [
-      porTransferencia(m.comprobanteId, { fechaDePago: mañana }),
       porTransferencia(m.comprobanteId, { medio: "CHEQUE" }),
       porTransferencia(m.comprobanteId, { importe: "1.00" }),
       porTransferencia(m.comprobanteId, { empresaId: m.e.empresa }),
@@ -310,6 +309,14 @@ describe.skipIf(base === null)("composición web: declarar y anular el pago de u
     ]) {
       esGenerico(await declararElPago(d, m.e.gerente, malo));
     }
+    // La fecha futura es corregible: dice que la fecha no es válida (DEC-PAN-122).
+    expect(
+      await declararElPago(
+        d,
+        m.e.gerente,
+        porTransferencia(m.comprobanteId, { fechaDePago: mañana }),
+      ),
+    ).toMatchObject({ ok: false, error: { codigo: "COMPRAS_FECHA_INVALIDA" } });
     expect(await pagos(m.comprobanteId)).toBe(0);
     expect(await auditorias(m.e, "PAGO_DECLARADO")).toBe(0);
     expect(hoy()).toMatch(/^\d{4}-\d{2}-\d{2}$/);
