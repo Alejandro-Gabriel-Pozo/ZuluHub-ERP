@@ -38,8 +38,18 @@ type LineaConResto = Readonly<{
   importe: Importe;
 }>;
 
+/** Un medio activo que «Devolver» ofrece además de los del cobro (VFCP-10), con las cuentas de la sucursal que admite. */
+export type MedioParaDevolver = Readonly<{
+  medioDePagoId: string;
+  medioTipo: string;
+  medioNombre: string | null;
+  cuentas: readonly Readonly<{ cuentaDeCobroId: string; nombre: string }>[];
+}>;
+
 export type HojaDeDevolver = Readonly<{
   cobranzaId: string;
+  /** VFCP-10: cualquier medio activo con sus cuentas (el servidor valida el par y el tope al devolver). */
+  medios: readonly MedioParaDevolver[];
   lineas: readonly LineaCobrada[];
   /** VFCP-9: lo que devuelve anular el ticket, por medio; `null` si no se puede calcular sin ambigüedad. */
   resto: readonly LineaConResto[] | null;
@@ -65,6 +75,11 @@ export function nombreDeLaLinea(
   const medio = l.medioNombre ?? nombreDelTipo(l.medioTipo);
   return l.cuentaNombre === null ? medio : `${medio} · ${l.cuentaNombre}`;
 }
+
+/** El nombre de un medio ofrecido: el propio o, sin él, el de su tipo. */
+export const nombreDelMedioParaDevolver = (
+  m: Pick<MedioParaDevolver, "medioTipo" | "medioNombre">,
+) => m.medioNombre ?? nombreDelTipo(m.medioTipo);
 
 /** ¿Escribió un importe que se manda? Forma de importe y mayor que cero; vacío o cero es «no se devuelve nada por ese medio». */
 export const importeEscrito = (importe: string): boolean => esImporteValido(importe);

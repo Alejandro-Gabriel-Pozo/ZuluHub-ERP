@@ -8,6 +8,7 @@ import {
 
 const HOJA: HojaDeDevolver = {
   cobranzaId: "b1",
+  medios: [],
   resto: null,
   caja: null,
   lineas: [],
