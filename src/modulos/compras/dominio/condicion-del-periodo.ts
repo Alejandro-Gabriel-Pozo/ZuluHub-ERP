@@ -33,6 +33,13 @@ export function finDelMesEnArgentina(fecha: string): Date {
 export const periodoDeImputacion = (fecha: string, periodo: string | null): string =>
   periodo ?? periodoDeLaFecha(fecha);
 
+/** Un instante como fecha civil de Argentina para mostrar (`dd/mm/aaaa`, UTC-3: 02:59 UTC es todavía el día anterior). La arma el servidor; la pantalla no calcula fechas. */
+export function fechaParaMostrarEnArgentina(instante: Date): string {
+  const local = new Date(instante.getTime() - HORAS_DE_DESFASE * 60 * 60 * 1000);
+  const dos = (n: number): string => String(n).padStart(2, "0");
+  return `${dos(local.getUTCDate())}/${dos(local.getUTCMonth() + 1)}/${String(local.getUTCFullYear()).padStart(4, "0")}`;
+}
+
 export type EstadoDeLaCondicion = "IGUAL" | "DISTINTA";
 
 /**
