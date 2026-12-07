@@ -13,9 +13,14 @@ import {
   huellaDeAjuste,
   type ErrorDeClave,
 } from "../dominio/idempotencia-de-operacion";
-import type { ErrorDeImporte } from "../dominio/importes";
+import { sumarImportes, type ErrorDeImporte } from "../dominio/importes";
 import { validarParDeCobro, type ErrorDeParDeCobro } from "../dominio/medios";
-import { decidirAjuste, type ErrorDeJornadaACorregir } from "../dominio/movimiento";
+import {
+  decidirAjuste,
+  decidirEgresoDeEfectivo,
+  type ErrorDeEgresoDeEfectivo,
+  type ErrorDeJornadaACorregir,
+} from "../dominio/movimiento";
 import { exigirSesionAbierta } from "../dominio/sesion";
 import {
   cargarSesion,
@@ -53,6 +58,7 @@ type ErrorPropio =
   | ErrorDeImporte
   | ErrorDeJornadaACorregir
   | ErrorDeParDeCobro
+  | ErrorDeEgresoDeEfectivo
   | "MOTIVO_INVALIDO"
   | "CLAVE_REUTILIZADA"
   | "SESION_NO_ENCONTRADA"
@@ -82,6 +88,9 @@ const RESTRICCIONES_ADMITIDAS = [
  * (clave, importe, motivo y el enlace `corrigeJornada`, que exige una jornada de la sucursal CERRADA y anterior a la de la sesión),
  * idempotencia (la clave, ANTES de mirar el estado), la sesión `ABIERTA`, y el medio y la cuenta (activos, compatibles, de la sucursal).
  * Con `corrigeJornada` el ajuste cae igual en la sesión de hoy y en SU fecha de negocio: la jornada cerrada no cambia, solo queda enlazada.
+ * CERRADURA Y PISO DE CERO (PR-CAJ-7; DEC-CAJ-114): un ajuste NEGATIVO en EFECTIVO sin cuenta SACA plata, así que, DESPUÉS de la repetición y antes de leer el efectivo, toma la sesión `FOR UPDATE` (mira el estado
+ * de ESA sesión ya bloqueada: una cerrada no se puede bloquear y se rechaza igual por su estado) y, si el efectivo esperado quedaría por debajo de cero, `CAJA_SIN_EFECTIVO_SUFICIENTE` y no escribe nada. Un ajuste
+ * positivo, el de otro medio y el que lleva `corrigeJornada` (hasta PR-CAJ-8) no toman la cerradura ni miden el piso.
  * El ajuste y su auditoría `AJUSTE_REGISTRADO` (con `corrigeJornada`) van en la misma transacción; no lleva la clave ni la huella.
  */
 export function armarRegistrarAjuste({ transacciones, reglas }: DependenciasDeCaja) {
@@ -154,7 +163,18 @@ export function armarRegistrarAjuste({ transacciones, reglas }: DependenciasDeCa
           if (repeticion === "CLAVE_REUTILIZADA") return err("CLAVE_REUTILIZADA");
           if (previa !== null) return ok({ movimientoId: previa.id, yaExistia: true });
 
-          const abierta = exigirSesionAbierta(sesion.valor.estado);
+          const efectivo = await tx.mediosDePago.obtenerEfectivo(empresaId);
+          if (efectivo === null) throw new Error("invariante rota: una sesión sin medio efectivo");
+          const sacaEfectivo =
+            ajuste.valor.importe.unidades < 0n &&
+            ajuste.valor.corrigeJornada === null &&
+            entrada.medioDePagoId === efectivo.id &&
+            entrada.cuentaDeCobroId === null;
+          // La cerradura DESPUÉS de la repetición y ANTES de leer el efectivo; el estado que se mira es el de la sesión ya bloqueada (una cerrada no se bloquea: se rechaza por su estado).
+          const bloqueada = sacaEfectivo
+            ? await tx.sesiones.obtenerParaEgresar(empresaId, sesion.valor.id)
+            : null;
+          const abierta = exigirSesionAbierta((bloqueada ?? sesion.valor).estado);
           if (!abierta.ok) return abierta;
 
           const medio = await tx.mediosDePago.obtener(empresaId, entrada.medioDePagoId);
@@ -169,6 +189,17 @@ export function armarRegistrarAjuste({ transacciones, reglas }: DependenciasDeCa
             sucursalDeLaCaja: sesion.valor.sucursalId,
           });
           if (!par.ok) return par;
+
+          if (sacaEfectivo) {
+            const delEfectivo = (await tx.movimientos.paraSumar(empresaId, sesion.valor.id)).filter(
+              (m) => m.medioDePagoId === efectivo.id && m.cuentaDeCobroId === null,
+            );
+            const piso = decidirEgresoDeEfectivo(
+              sumarImportes(delEfectivo.map((m) => m.importe)),
+              ajuste.valor.importe,
+            );
+            if (!piso.ok) return piso;
+          }
 
           const movimientoId = await tx.movimientos.insertar({
             empresa: empresaId,

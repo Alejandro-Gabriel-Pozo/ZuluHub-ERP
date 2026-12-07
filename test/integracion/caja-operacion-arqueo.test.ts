@@ -142,6 +142,11 @@ describe.skipIf(base === null)("arqueo exacto y corte de día", () => {
                   motivo: "Ajuste de prueba",
                   corrigeJornada: null,
                 });
+                // El piso de cero (DEC-CAJ-114): un ajuste NEGATIVO en efectivo que dejaría el efectivo por debajo de cero se bloquea y no cuenta (mismo oráculo, en enteros).
+                if (medio === "efectivo" && centavos < 0n && esperado.efectivo + centavos < 0n) {
+                  expect(r).toEqual({ ok: false, error: "CAJA_SIN_EFECTIVO_SUFICIENTE" });
+                  continue;
+                }
                 if (!r.ok) throw new Error(`no ajustó: ${JSON.stringify(r.error)}`);
                 id = r.valor.movimientoId;
               } else {
