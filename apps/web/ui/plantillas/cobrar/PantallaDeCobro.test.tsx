@@ -529,6 +529,20 @@ describe("PantallaDeCobro: cobrar", () => {
     simularConexion(true);
     await expect.element(boton("Cobrar")).toBeEnabled();
   });
+  it("con el cobro ya hecho y la red cortada se ve «Cobrado» con su ticket y NO el aviso de que no se envió nada", async () => {
+    await hoja();
+    await userEvent.click(boton("Cobrar"));
+    await expect.element(page.getByText("Ticket N.º 12")).toBeVisible();
+    simularConexion(false);
+    await expect.element(page.getByText("Ticket N.º 12")).toBeVisible();
+    const aviso = page.getByText("Sin conexión. Cuando vuelva, podés seguir: no se envió nada.");
+    // El aviso no está a la vista: ni se dibuja ni se ve.
+    await vi.waitFor(() => {
+      expect(aviso.elements().filter((e) => e.checkVisibility())).toHaveLength(0);
+    });
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    simularConexion(true);
+  });
 });
 
 describe("PantallaDeCobro: el resultado y anular", () => {
