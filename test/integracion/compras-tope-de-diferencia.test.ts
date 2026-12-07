@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
-import { aplicarMigraciones } from "../../src/adaptadores/postgres/migraciones";
+import { reaplicarMigraciones } from "./reaplicar-migraciones";
 import { MAXIMO_DEL_MOTIVO_DE_ANULACION } from "../../src/modulos/compras/dominio/registrar-compra";
 import { nuevoId, valorDe } from "./clientes-apoyo";
 import {
@@ -572,9 +572,7 @@ describe.skipIf(base === null)("compras: tope de la diferencia del total", () =>
       await limpio.end();
     }
     try {
-      await aplicarMigraciones(aparte.base.dueno, CARPETA_DE_MIGRACIONES, {
-        sincronizarPlantillas: true,
-      });
+      await reaplicarMigraciones(aparte.base.dueno, CARPETA_DE_MIGRACIONES);
       const vuelta = new pg.Client({ connectionString: aparte.base.dueno });
       await vuelta.connect();
       try {
