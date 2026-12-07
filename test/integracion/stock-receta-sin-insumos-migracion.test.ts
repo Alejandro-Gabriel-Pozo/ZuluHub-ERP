@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import pg from "pg";
 import { describe, expect, inject, it, vi } from "vitest";
-import { aplicarMigraciones } from "../../src/adaptadores/postgres/migraciones";
+import { reaplicarMigraciones } from "./reaplicar-migraciones";
 import { crearBaseAparte } from "./entorno";
 import type { BaseDePruebas } from "./global";
 
@@ -54,7 +54,7 @@ describe.skipIf(base === null)("migración 0056: la receta sin insumos", () => {
           ).toBe(0);
         }
       });
-      expect((await aplicarMigraciones(aparte.base.dueno, CARPETA)).aplicadas).toEqual([MIGRACION]);
+      expect(await reaplicarMigraciones(aparte.base.dueno, CARPETA)).toEqual([MIGRACION]);
       await conCliente(aparte.base.dueno, async (c) => {
         expect(await funcion(c)).toContain("componente_articulo_es_insumo");
       });

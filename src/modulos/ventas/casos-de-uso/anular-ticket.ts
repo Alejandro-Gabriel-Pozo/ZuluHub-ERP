@@ -1,5 +1,8 @@
+import { exigirAcciones } from "../../../capacidades/permisos/exigir";
 import type { ContextoOperativo } from "../../../contexto/contexto";
+import type { ImporteJson } from "../../../primitivas/dinero/importe";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
+import { cajaParaVentas } from "../../caja/publico";
 import { decidirAnularTicket } from "../dominio/decisiones";
 import { huellaDeAnulacion } from "../dominio/huella-de-anulacion";
 import { ejemplarId, ticketId, type EjemplarId, type TicketId } from "../dominio/identificadores";
@@ -31,7 +34,18 @@ export type EntradaDeAnularTicket = Readonly<{
   motivo: string;
   /** La sucursal con la que trabaja quien anula (la fija el servidor): un ticket de OTRA, o sin ella, es como si no existiera (`TICKET_NO_ENCONTRADO`) y no se escribe nada, también en una repetición. */
   sucursalDeTrabajo: string;
+  /**
+   * La caja abierta de la sucursal del ticket de la que sale el dinero (VFCP-9). SOLO con un ticket COBRADO, y entonces es obligatoria si queda algo por devolver: el pedido no lleva importes ni medios (el
+   * servidor calcula el resto por medio contra la base); con un ticket que no está cobrado es `DEVOLUCION_NO_CORRESPONDE`.
+   */
+  cajaId?: string | undefined;
 }>;
+
+/** Lo que se devolvió al anular un ticket cobrado (lo calculó el servidor): `devolucionId: null` si no quedaba nada por devolver (ya se había devuelto todo por «Devolver»). */
+export type DevolucionDeLaAnulacion = Extract<
+  Awaited<ReturnType<typeof cajaParaVentas.devolverElRestoEnTx>>,
+  { ok: true }
+>["valor"];
 
 export type SalidaDeAnularTicket = Readonly<{
   ticketId: TicketId;
@@ -39,21 +53,48 @@ export type SalidaDeAnularTicket = Readonly<{
   estado: "ANULADO";
   ejemplarNuevoId: EjemplarId;
   numeroDeCorreccion: number;
+  /** Lo devuelto en caja; `null` si el ticket no estaba cobrado. */
+  devolucion: DevolucionDeLaAnulacion | null;
   yaExistia: boolean;
 }>;
 
+const FORMA_DE_IMPORTE = (v: unknown): v is ImporteJson =>
+  typeof v === "object" &&
+  v !== null &&
+  typeof (v as ImporteJson).moneda === "string" &&
+  typeof (v as ImporteJson).monto === "string";
+
+/** La devolución que quedó guardada en la corrección (la escribió esta misma función); una forma que no es la esperada se lee como «sin devolución». */
+function devolucionGuardada(
+  resultado: Readonly<Record<string, unknown>>,
+): DevolucionDeLaAnulacion | null {
+  const d = resultado["devolucion"];
+  if (typeof d !== "object" || d === null) return null;
+  const { devolucionId, total, lineas } = d as Record<string, unknown>;
+  if ((typeof devolucionId !== "string" && devolucionId !== null) || !FORMA_DE_IMPORTE(total)) {
+    return null;
+  }
+  if (!Array.isArray(lineas)) return null;
+  return {
+    devolucionId,
+    total,
+    lineas: lineas as DevolucionDeLaAnulacion["lineas"],
+  };
+}
+
 /**
- * `anularTicket` (decisión 172: «anular todo» con motivo; E4 §3.8). Un ticket cerrado nunca se edita ni se borra: se anula agregando un
- * ejemplar de anulación (inmutable, total 0) y un registro (`ticket_correccion`) con quién, cuándo, por qué y la jornada en que se hace. Una
- * transacción serializable: guard (`tickets.corregir`), la empresa opera, el motivo es obligatorio, el ticket es de la empresa (otra empresa
- * es inexistente), la sucursal está en el alcance; la clave de idempotencia con la misma huella devuelve lo hecho y con otra, `CLAVE_REUTILIZADA`.
- * La jornada de HOY (por reloj) tiene que estar abierta o en auditoría (lo hace quien audita, decisión 170): cerrada es `JORNADA_CERRADA`.
- * `UPDATE ticket … WHERE ejemplar_vigente = <visto> AND estado <> 'ANULADO'` es el árbitro contra otra anulación, una corrección y un cobro:
- * pierde con `EJEMPLAR_DESACTUALIZADO` o `TICKET_ANULADO`. La fila del ticket se toma `FOR UPDATE` (se turna con facturar) y se le pregunta a
- * fiscal (`consultarComprobanteDelTicket`, la misma pregunta que emitir): con comprobante vigente, también «Confirmando», es
- * `TICKET_CON_COMPROBANTE_VIGENTE` (se acredita con nota de crédito y después se anula). NO escribe en caja ni fiscal: el cobro no se anula y lo
- * cobrado queda como diferencia a explicar en el cierre del día. Con stock cableado, devuelve en la MISMA transacción la salida de stock del ejemplar original (`revertirSalidaEnTx`:
- * una sola vez, sin exigir el módulo activo; sin salida previa no hace nada); un error de stock revierte la anulación entera. Audita `TICKET_ANULADO`.
+ * `anularTicket` (decisión 172: «anular todo» con motivo; E4 §3.8; VFCP-9). Un ticket cerrado nunca se edita ni se borra: se anula agregando un ejemplar de anulación (inmutable, total 0) y un
+ * registro (`ticket_correccion`) con quién, cuándo, por qué y la jornada en que se hace. Una transacción serializable: guard (`tickets.corregir`), la empresa opera, el motivo es
+ * obligatorio, el ticket es de la empresa (otra empresa es inexistente), la sucursal está en el alcance; la clave de idempotencia con la misma huella devuelve lo hecho y con otra,
+ * `CLAVE_REUTILIZADA`. La jornada de HOY (por reloj) tiene que estar abierta o en auditoría (lo hace quien audita, decisión 170): cerrada es `JORNADA_CERRADA`.
+ * `UPDATE ticket … WHERE ejemplar_vigente = <visto> AND estado <> 'ANULADO'` es el árbitro contra otra anulación, una corrección y un cobro: pierde con `EJEMPLAR_DESACTUALIZADO` o
+ * `TICKET_ANULADO`. La fila del ticket se toma `FOR UPDATE` (se turna con facturar) y se le pregunta a fiscal (`consultarComprobanteDelTicket`, la misma pregunta que emitir): con
+ * comprobante vigente, también «Confirmando», es `TICKET_CON_COMPROBANTE_VIGENTE` (se acredita con nota de crédito y después se anula).
+ * Un ticket COBRADO devuelve el dinero EN LA MISMA operación (VFCP-9): exige además `devoluciones.registrar` y la caja abierta de la sucursal del ticket (`cajaId`; es lo único que
+ * manda la pantalla), y caja calcula contra la base lo que queda por devolver por cada medio con que se cobró (`cajaParaVentas.devolverElRestoEnTx`: nada de importes ni medios del
+ * pedido). Un ticket que no está cobrado no lleva ni acepta caja (`DEVOLUCION_NO_CORRESPONDE`) y se anula como siempre. La huella suma la caja solo si viene: las claves usadas antes
+ * siguen dando la misma. Con stock cableado, devuelve en la MISMA transacción la salida de stock del ejemplar original (`revertirSalidaEnTx`: una sola vez, sin exigir el módulo
+ * activo; sin salida previa no hace nada); un error de caja, de stock o de lo que sigue revierte la anulación entera. Audita `TICKET_ANULADO` (con la devolución, si la hubo).
  */
 async function anular(
   tx: TxDeVentas,
@@ -78,11 +119,25 @@ async function anular(
   if (entrada.sucursalDeTrabajo !== inicial.sucursalId) return err("TICKET_NO_ENCONTRADO");
 
   // Idempotencia por clave: la misma huella devuelve lo hecho (aunque la jornada se haya cerrado después); otra huella es otra cosa.
+  // Un ticket COBRADO exige además `devoluciones.registrar` (VFCP-9; un operador ya no lo anula): se mira ANTES de escribir nada. El estado se vuelve a mirar con el ticket tomado
+  // (puede haber pasado a cobrado entre la lectura y el bloqueo).
+  const exigirDevolver = () =>
+    exigirAcciones(dependencias.reglas, ["devoluciones.registrar"], () =>
+      tx.autorizacion.delActor(contexto),
+    );
+  let puedeDevolver = false;
+  if (inicial.estado === "COBRADO") {
+    const permisoDeDevolver = await exigirDevolver();
+    if (!permisoDeDevolver.ok) return permisoDeDevolver;
+    puedeDevolver = true;
+  }
+
   const huella = huellaDeAnulacion({
     ticketId: entrada.ticketId,
     ejemplarBaseId: entrada.ejemplarBaseId,
     ejemplarNuevoId: entrada.ejemplarNuevoId,
     motivo: motivo.valor,
+    cajaId: entrada.cajaId,
   });
   const previa = await tx.tickets.correccionPorClave(empresaId, entrada.claveIdempotencia);
   if (previa !== null) {
@@ -93,6 +148,7 @@ async function anular(
       estado: "ANULADO",
       ejemplarNuevoId: previa.ejemplarNuevoId,
       numeroDeCorreccion: numeroDeCorreccion(inicial.ejemplarVigente),
+      devolucion: devolucionGuardada(previa.resultado),
       yaExistia: true,
     });
   }
@@ -134,6 +190,29 @@ async function anular(
     });
   }
 
+  // Anular un ticket COBRADO devuelve el dinero en esta misma operación (VFCP-9): el servidor calcula el resto por medio contra la base (nada del pedido, salvo la caja) y, si algo
+  // falla, el error devuelto revierte todo. La caja solo se pide, y solo se acepta, con un ticket cobrado.
+  let devolucion: DevolucionDeLaAnulacion | null = null;
+  if (ticket.estado === "COBRADO") {
+    if (!puedeDevolver) {
+      const permisoDeDevolver = await exigirDevolver();
+      if (!permisoDeDevolver.ok) return permisoDeDevolver;
+    }
+    const cobranza = await tx.tickets.cobranzaDeTicket(empresaId, ticket.id);
+    if (cobranza === null) throw new Error("el ticket está cobrado pero no tiene su cobranza");
+    const devuelta = await cajaParaVentas.devolverElRestoEnTx(tx, contexto, {
+      claveDeIdempotencia: entrada.claveIdempotencia,
+      cajaId: entrada.cajaId ?? null,
+      cobranzaId: cobranza.id,
+      sucursalDelTicket: ticket.sucursalId,
+      motivo: motivo.valor,
+    });
+    if (!devuelta.ok) return devuelta;
+    devolucion = devuelta.valor;
+  } else if (entrada.cajaId !== undefined) {
+    return err("DEVOLUCION_NO_CORRESPONDE");
+  }
+
   const anulado = await tx.tickets.anular(empresaId, ticket.id, ticket.ejemplarVigente);
   if (!anulado) {
     // 0 filas: otro cambió el ticket entre la lectura y la escritura. Se relee y se dice por qué (la serializable ya repite ante un conflicto).
@@ -163,7 +242,11 @@ async function anular(
     motivo: motivo.valor,
     clave: entrada.claveIdempotencia,
     huella,
-    resultado: { ticketId: ticket.id, ejemplarNuevoId: nuevo },
+    resultado: {
+      ticketId: ticket.id,
+      ejemplarNuevoId: nuevo,
+      ...(devolucion === null ? {} : { devolucion }),
+    },
     hechaPor: persona.valor,
     hechaEn: contexto.ahora,
   });
@@ -209,6 +292,17 @@ async function anular(
       numero: ticket.numero,
       motivo: motivo.valor,
       ejemplarNuevoId: nuevo,
+      // La devolución de caja (sin datos de tarjeta): el dinero que salió y por qué medios.
+      ...(devolucion === null
+        ? {}
+        : {
+            devolucionId: devolucion.devolucionId,
+            importeDevuelto: devolucion.total,
+            medios: devolucion.lineas.map((l) => ({
+              medioDePagoId: l.medioDePagoId,
+              importe: l.importe,
+            })),
+          }),
     },
   });
   return ok({
@@ -217,6 +311,7 @@ async function anular(
     estado: "ANULADO",
     ejemplarNuevoId: nuevo,
     numeroDeCorreccion: numeroDeCorreccion(ticket.ejemplarVigente + 1),
+    devolucion,
     yaExistia: false,
   });
 }

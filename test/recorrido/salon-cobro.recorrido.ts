@@ -248,7 +248,7 @@ describe.skipIf(base === null)(
       expect(await cuentasAbiertas()).toBe(0);
       vigilante.tomar();
     });
-    it("ANULAR el cobro de la mesa: sin motivo no deja; con motivo queda «Anulado», no se reabre la mesa y la caja no se toca", async () => {
+    it("ANULAR el cobro de la mesa: sin motivo no deja; con motivo queda «Anulado», no se reabre la mesa y se devuelve el dinero en la caja", async () => {
       await mesaConPedido(12, 13);
       await enviarYRecargar();
       await pagina.getByRole("button", { name: "Cobrar", exact: true }).click();
@@ -259,15 +259,19 @@ describe.skipIf(base === null)(
       const movimientos = await contar("movimiento_caja");
       await pagina.getByRole("button", { name: "Anular", exact: true }).click();
       const cuadro = pagina.getByRole("dialog");
-      await cuadro.getByRole("button", { name: "Anular", exact: true }).click();
+      await cuadro
+        .getByRole("button", { name: "Anular y devolver el dinero", exact: true })
+        .click();
       await pagina.getByText("Escribí el motivo").waitFor();
       expect(await contar("ticket_correccion")).toBe(0);
       expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
       await cuadro.getByRole("textbox", { name: /Motivo/ }).fill("Se cobró de más");
-      await cuadro.getByRole("button", { name: "Anular", exact: true }).dblclick();
+      await cuadro
+        .getByRole("button", { name: "Anular y devolver el dinero", exact: true })
+        .dblclick();
       await pagina.getByText("Anulado", { exact: true }).first().waitFor();
       expect(await contar("ticket_correccion")).toBe(1);
-      expect(await contar("movimiento_caja")).toBe(movimientos);
+      expect(await contar("movimiento_caja")).toBe(movimientos + 1); // anular el cobro devuelve el dinero: un solo egreso
       expect(await cuentasAbiertas()).toBe(0);
       await pagina.getByRole("button", { name: "Volver", exact: true }).click();
       await pagina.waitForURL(`${mundo.url}/salon`);

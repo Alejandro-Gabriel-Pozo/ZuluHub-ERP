@@ -309,9 +309,9 @@ describe("el botón nunca va primero (condición del dueño, 06/12/2026)", () =>
     expect(fuentesExigidasQueFaltan(FUENTES_EXIGIDAS_PARA_ANONIMIZAR)).toEqual([]);
   });
 
-  it("lo registrado hoy: todas las fuentes exigidas; la pantalla todavía NO ofrece «Anonimizar» porque falta la guarda de la base contra las altas concurrentes (migración 0151, PR-2)", () => {
+  it("lo registrado hoy: todas las fuentes exigidas y la base ya rechaza las altas sobre una persona anonimizada (migración 0151): la pantalla ofrece «Anonimizar»", () => {
     expect(fuentesExigidasQueFaltan(FUENTES_REGISTRADAS)).toEqual([]);
-    expect(ANONIMIZACION_DISPONIBLE).toBe(false);
+    expect(ANONIMIZACION_DISPONIBLE).toBe(true);
   });
 
   it("el botón se ofrece solo con TODAS las fuentes exigidas Y la base protegida: cada condición sola no alcanza", () => {

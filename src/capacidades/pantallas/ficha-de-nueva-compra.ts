@@ -12,7 +12,7 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
  *     las unidades de su misma dimensión; sin presentaciones se compra por unidad como siempre. La presentación fija la unidad de compra en la base. Con una presentación de peso variable aparece «Peso recibido» (texto
  *     aprobado de la maqueta, `compra.html` 09/11/2026; el peso va en la unidad base) y «Precio por» ofrece también la presentación elegida (rotulada con su nombre: sin texto nuevo). Sin «Falta pesar» ni «se
  *     confirma al pesar»: la cotización espera al peso, no se muestra nada hasta tenerlo. «Recibir» (recepción separada) sigue por unidad.
- *  3. «Entra a tu stock» y «Costo por unidad de stock» se muestran ANTES de guardar, con la cuenta del servidor (`cotizarCompra`), no con una cuenta de la pantalla (dueño, 23/11/2026, pregunta 7).
+ *  3. «Entra a tu stock» y «Costo por unidad de stock» se muestran ANTES de guardar, con la cuenta del servidor (`cotizarCompra`), no con una cuenta de la pantalla (dueño, 23/11/2026, pregunta 7). «Entra a tu stock» se dice SOLO si el renglón entra de verdad (el producto controla stock: lo dice la cotización, `entraAlStock`); si no, no se muestra y el costo y el importe siguen (E1-01, DEC-STK-010).
  *  3b. Cuando la factura se rechaza por puntos de venta sin declarar, la pantalla dice DÓNDE se corrige (E1-03, dueño 05/12/2026, DEC-COM-156): «Declaralos en la ficha del proveedor», debajo de «Falta declarar los puntos de venta».
  *  4. El remito se carga en esta misma pantalla, antes de «Comprar y recibir» (la maqueta lo pide en una segunda pantalla, «Recibir»): el brief PR-6 lo pone como un paso de la misma pantalla y evita
  *     una pantalla intermedia sin función propia en la primera versión.
