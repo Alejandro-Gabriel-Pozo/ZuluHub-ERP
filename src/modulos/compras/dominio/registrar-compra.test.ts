@@ -77,6 +77,25 @@ describe("leerRenglonesDeCompra", () => {
     });
   });
 
+  it("rechaza un precio por presentación que además trae unidad de precio (contradictorio: no se interpreta)", () => {
+    expect(
+      leerRenglonesDeCompra([
+        renglon({ presentacionId: P2, precioPor: "PRESENTACION", unidadDePrecioId: "UNIDAD" }),
+      ]),
+    ).toEqual({ ok: false, error: "RENGLONES_INVALIDOS" });
+    expect(
+      leerRenglonesDeCompra([
+        renglon({ presentacionId: P2, precioPor: "PRESENTACION", unidadDePrecioId: null }),
+      ]).ok,
+    ).toBe(true);
+    // Por unidad la unidad de precio sigue siendo lo que se pide.
+    expect(
+      leerRenglonesDeCompra([
+        renglon({ presentacionId: P2, precioPor: "UNIDAD", unidadDePrecioId: "UNIDAD" }),
+      ]).ok,
+    ).toBe(true);
+  });
+
   it("rechaza lo que no es una lista de 1 a 9999 renglones", () => {
     for (const valor of [
       undefined,

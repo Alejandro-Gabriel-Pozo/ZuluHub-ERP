@@ -82,7 +82,10 @@ export function leerRenglonesDeCompra(
       pesoReal === undefined ||
       precio === undefined ||
       (precioPor !== "PRESENTACION" && precioPor !== "UNIDAD") ||
-      (unidadDePrecioId !== null && !esUnidad(unidadDePrecioId))
+      (unidadDePrecioId !== null && !esUnidad(unidadDePrecioId)) ||
+      // E1-02: un precio por presentación no lleva unidad de precio (lo mismo que ya exige la corrección). Un pedido que dice las dos cosas es contradictorio: se rechaza, no se interpreta (el costo
+      // por unidad de stock sale de esa interpretación y contaminaría el costo promedio).
+      (precioPor === "PRESENTACION" && unidadDePrecioId !== null)
     ) {
       return err("RENGLONES_INVALIDOS");
     }
