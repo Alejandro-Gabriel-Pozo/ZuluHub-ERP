@@ -549,6 +549,7 @@ describe.skipIf(base === null)("compras: crédito fiscal por fecha del comproban
     }
     try {
       await aplicarMigraciones(aparte.base.dueno, CARPETA_DE_MIGRACIONES, {
+        permitirRetrasadas: true,
         sincronizarPlantillas: true,
       });
       const vuelta = new pg.Client({ connectionString: aparte.base.dueno });

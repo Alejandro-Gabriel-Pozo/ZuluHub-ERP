@@ -80,7 +80,9 @@ describe.skipIf(base === null)("migración 0121: punto en el id de la imagen", (
       );
       expect(registro.rows).toEqual([]);
       // Volver a aplicarla la recrea (solo ella estaba sin aplicar).
-      const otra = await aplicarMigraciones(c.propia.base.dueno, join(CARPETA, ".."));
+      const otra = await aplicarMigraciones(c.propia.base.dueno, join(CARPETA, ".."), {
+        permitirRetrasadas: true,
+      });
       expect(otra.aplicadas).toEqual(["0121_punto_en_el_id_de_imagen.sql"]);
       expect(await valida("a.b")).toBe(true);
     } finally {

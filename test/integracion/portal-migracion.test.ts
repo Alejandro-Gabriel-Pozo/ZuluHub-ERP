@@ -272,7 +272,9 @@ describe.skipIf(base === null)("migraciones 0078 y 0083: portal de la vidriera",
         "select nombre from migracion where nombre in ('0078_portal_de_la_empresa.sql', '0083_portal_por_plan.sql')",
       );
       expect(registro.rows).toEqual([]);
-      const otra = await aplicarMigraciones(c.propia.base.dueno, join(CARPETA, ".."));
+      const otra = await aplicarMigraciones(c.propia.base.dueno, join(CARPETA, ".."), {
+        permitirRetrasadas: true,
+      });
       expect(otra.aplicadas).toEqual([
         "0078_portal_de_la_empresa.sql",
         "0083_portal_por_plan.sql",

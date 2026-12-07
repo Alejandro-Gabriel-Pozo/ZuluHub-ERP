@@ -612,7 +612,9 @@ describe.skipIf(base === null)("0037 compras: la migración contra una base real
             )
           ).rows[0]?.t,
         ).toBeNull();
-        await aplicarMigraciones(previa.aparte.base.dueno, CARPETA_DE_MIGRACIONES);
+        await aplicarMigraciones(previa.aparte.base.dueno, CARPETA_DE_MIGRACIONES, {
+          permitirRetrasadas: true,
+        });
         await sembrarMarcaPrincipalDePrueba(previa.aparte.base.dueno);
         const m = await crearMundo(previa.cliente);
         const proveedor = await proveedorDeBase(previa.cliente, m);

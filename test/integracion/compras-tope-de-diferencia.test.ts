@@ -573,6 +573,7 @@ describe.skipIf(base === null)("compras: tope de la diferencia del total", () =>
     }
     try {
       await aplicarMigraciones(aparte.base.dueno, CARPETA_DE_MIGRACIONES, {
+        permitirRetrasadas: true,
         sincronizarPlantillas: true,
       });
       const vuelta = new pg.Client({ connectionString: aparte.base.dueno });

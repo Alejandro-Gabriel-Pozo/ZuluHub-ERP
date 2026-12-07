@@ -57,7 +57,10 @@ describe.skipIf(base === null)("migraciÃ³n 0052: el tope de partes de la divisiÃ
           ).toBe(0);
         }
       });
-      expect((await aplicarMigraciones(aparte.base.dueno, CARPETA)).aplicadas).toEqual([MIGRACION]);
+      expect(
+        (await aplicarMigraciones(aparte.base.dueno, CARPETA, { permitirRetrasadas: true }))
+          .aplicadas,
+      ).toEqual([MIGRACION]);
       await conCliente(aparte.base.dueno, async (c) => {
         expect(await topes(c)).toEqual([
           expect.stringContaining("<= 12"),

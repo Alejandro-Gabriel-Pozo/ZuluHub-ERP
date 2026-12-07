@@ -92,7 +92,9 @@ describe.skipIf(base === null)("migración 0050: el plan en la lectura pública 
         );
         expect(despues.rows).toEqual(antes.rows);
       });
-      const otra = await aplicarMigraciones(aparte.base.dueno, CARPETA);
+      const otra = await aplicarMigraciones(aparte.base.dueno, CARPETA, {
+        permitirRetrasadas: true,
+      });
       expect(otra.aplicadas).toEqual([MIGRACION]);
       await conCliente(aparte.base.dueno, async (c) => {
         expect((await permisos(c)).rows).toHaveLength(4);
@@ -115,7 +117,9 @@ describe.skipIf(base === null)("migración 0050: el plan en la lectura pública 
           .query("delete from migracion where nombre = $1", [MIGRACION])
           .catch(() => undefined);
       });
-      await expect(aplicarMigraciones(aparte.base.dueno, CARPETA)).rejects.toThrow(/0044/);
+      await expect(
+        aplicarMigraciones(aparte.base.dueno, CARPETA, { permitirRetrasadas: true }),
+      ).rejects.toThrow(/0044/);
     } finally {
       await aparte.destruir();
     }

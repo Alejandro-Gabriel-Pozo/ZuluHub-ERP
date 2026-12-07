@@ -271,7 +271,9 @@ describe.skipIf(base === null)("la raíz del host como portal (0122)", () => {
     expect(await politicas()).toBe(0);
     expect(await c.contar("select count(*) as n from portal_de_empresa")).toBe(antes);
     expect(await c.portalPublico.codigoDeLaRaiz(hostDeLaMarca())).toBeNull();
-    const otra = await aplicarMigraciones(c.propia.base.dueno, carpeta);
+    const otra = await aplicarMigraciones(c.propia.base.dueno, carpeta, {
+      permitirRetrasadas: true,
+    });
     expect(otra.aplicadas).toEqual(["0122_portal_de_la_raiz_del_host.sql"]);
     expect(await politicas()).toBe(3);
   });

@@ -234,4 +234,28 @@ describe.skipIf(base === null)("el ejecutor rechaza una migración retrasada", (
       },
     );
   });
+  it("(i) volver a aplicar a propósito una migración revertida solo se permite con la opción explícita; sin ella, error", async () => {
+    const archivos = {
+      "0001_a.sql": tabla("t1"),
+      "0002_b.sql": tabla("t2"),
+      "0003_c.sql": tabla("t3"),
+    };
+    await conBase(archivos, async (aparte, carpetaDe) => {
+      const carpeta = await carpetaDe(archivos);
+      // Lo que hace una reversión: deshace la migración y borra su fila del registro.
+      const c = new pg.Client({ connectionString: aparte.base.dueno });
+      await c.connect();
+      try {
+        await c.query("DROP TABLE t2");
+        await c.query("DELETE FROM migracion WHERE nombre = '0002_b.sql'");
+      } finally {
+        await c.end();
+      }
+      await expect(aplicarMigraciones(aparte.base.dueno, carpeta)).rejects.toThrow(/0002_b\.sql/);
+      expect(
+        (await aplicarMigraciones(aparte.base.dueno, carpeta, { permitirRetrasadas: true }))
+          .aplicadas,
+      ).toEqual(["0002_b.sql"]);
+    });
+  });
 });

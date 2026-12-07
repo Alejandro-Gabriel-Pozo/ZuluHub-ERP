@@ -54,7 +54,10 @@ describe.skipIf(base === null)("migración 0056: la receta sin insumos", () => {
           ).toBe(0);
         }
       });
-      expect((await aplicarMigraciones(aparte.base.dueno, CARPETA)).aplicadas).toEqual([MIGRACION]);
+      expect(
+        (await aplicarMigraciones(aparte.base.dueno, CARPETA, { permitirRetrasadas: true }))
+          .aplicadas,
+      ).toEqual([MIGRACION]);
       await conCliente(aparte.base.dueno, async (c) => {
         expect(await funcion(c)).toContain("componente_articulo_es_insumo");
       });
