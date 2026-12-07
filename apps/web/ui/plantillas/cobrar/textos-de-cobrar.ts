@@ -34,6 +34,12 @@ export type TextosDeCobrar = Readonly<{
   dni: string;
   opcional: string;
   anular: string;
+  /** VFCP-9: la hoja de anular un ticket COBRADO (anula y devuelve el dinero en la misma operación). */
+  anularYDevolver: string;
+  devueltoEnParteAntes: string;
+  seDevuelveEnCaja: string;
+  abrirLaCajaParaDevolver: string;
+  caja: string;
   motivo: string;
   motivoObligatorio: string;
   anulado: string;
@@ -83,6 +89,11 @@ export function textosDeCobrar(): TextosDeCobrar {
     dni: texto({}, "ventas.cobro.dato.dni"),
     opcional: texto({}, "ventas.cobro.dato.opcional"),
     anular: texto({}, "ventas.ticket.anular"),
+    anularYDevolver: texto({}, "ventas.ticket.anular_y_devolver"),
+    devueltoEnParteAntes: texto({}, "ventas.ticket.devuelto_en_parte_antes"),
+    seDevuelveEnCaja: texto({}, "ventas.ticket.se_devuelve_en_caja"),
+    abrirLaCajaParaDevolver: texto({}, "ventas.ticket.abrir_la_caja_para_devolver"),
+    caja: texto({}, "caja.pantalla.titulo"),
     motivo: texto({}, "ventas.ticket.motivo"),
     motivoObligatorio: texto({}, "ventas.ticket.motivo_obligatorio"),
     anulado: texto({}, "ventas.ticket.anulado"),

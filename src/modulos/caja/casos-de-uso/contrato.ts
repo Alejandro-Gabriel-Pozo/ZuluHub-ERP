@@ -67,6 +67,12 @@ export type TxDeCaja = LecturaDeEstados &
      */
     hayServicioAbierto?:
       ((empresa: EmpresaId, sucursal: SucursalId) => Promise<boolean>) | undefined;
+    /**
+     * VFCP-9: ¿el ticket de esa cobranza está ANULADO? `null`: no hay ticket con esa cobranza en la empresa. Lo único que caja mira del ticket (lo arma la composición con el repositorio
+     * de ventas, dueño de la tabla; Caja no lo importa). Sin él (una transacción que no lo trae), anular una devolución de una cobranza falla cerrado.
+     */
+    ticketAnuladoDeLaCobranza?:
+      ((empresa: EmpresaId, cobranzaId: string) => Promise<boolean | null>) | undefined;
   }>;
 
 export type DependenciasDeCaja = Readonly<{

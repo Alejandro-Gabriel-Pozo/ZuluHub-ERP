@@ -258,6 +258,7 @@ describe.skipIf(base === null)("composición web: cobrar y anular", () => {
       ejemplarBaseId: cobrada.dato.ejemplarId,
       ejemplarNuevoId: nuevoId(),
       motivo: "Se cobró de más",
+      cajaId: caja.cajaId,
     };
     const equivocado = { ...anulacion, claveIdempotencia: nuevaClave(), ejemplarBaseId: nuevoId() };
     expect(await anularElTicket(d, e.gerente, e.sucursal, equivocado)).toMatchObject(GENERICO);
@@ -286,6 +287,7 @@ describe.skipIf(base === null)("composición web: cobrar y anular", () => {
       ejemplarBaseId: cobrada.dato.ejemplarId,
       ejemplarNuevoId: nuevoId(),
       motivo: "Se cobró de más",
+      cajaId: caja.cajaId,
     };
     const antes = await rastros(e);
     expect(await anularElTicket(d, e.gerente, "", anulacion)).toMatchObject(GENERICO);
@@ -318,6 +320,7 @@ describe.skipIf(base === null)("composición web: cobrar y anular", () => {
       ejemplarBaseId: cobrada.dato.ejemplarId,
       ejemplarNuevoId: nuevoId(),
       motivo: "Se cobró de más",
+      cajaId: caja.cajaId,
     };
     m.armarBarrera(2);
     let rs;

@@ -215,10 +215,12 @@ describe.skipIf(base === null)(
     it("anular: motivo vacío dice «Escribí el motivo»; con motivo y DOBLE TOQUE queda una sola anulación y la ficha dice «Anulado» con el motivo y el correo; la lista lo muestra tachado", async () => {
       const hoja = pagina.getByRole("dialog");
       await pagina.getByRole("button", { name: "Anular", exact: true }).click();
-      await hoja.getByRole("button", { name: "Anular", exact: true }).click();
+      await hoja.getByRole("button", { name: "Anular y devolver el dinero", exact: true }).click();
       await hoja.getByText("Escribí el motivo").waitFor();
       await hoja.getByRole("textbox", { name: "Motivo" }).fill("Error de carga");
-      await hoja.getByRole("button", { name: "Anular", exact: true }).dblclick();
+      await hoja
+        .getByRole("button", { name: "Anular y devolver el dinero", exact: true })
+        .dblclick();
       await pagina.getByText("Error de carga", { exact: true }).waitFor();
       await pagina.locator("[data-motivo-anulado]").waitFor();
       expect(await hoja.count()).toBe(0);
