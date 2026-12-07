@@ -244,7 +244,7 @@ describe.skipIf(base === null)(
       const tarjeta = pagina.getByText("Diferencia de jornada cerrada").locator("xpath=..");
       const texto = await tarjeta.innerText();
       expect(texto).toContain("-$ 2.000,00");
-      expect(texto).toContain("Caja 1 · Efectivo");
+      expect(texto).toContain("Caja del recorrido · Efectivo");
       expect(texto).toContain("Faltante de la jornada cerrada");
       expect(texto).toContain(`Registrado por ${dia.correo}`);
       // La jornada original, intacta: sigue cerrada, con sus cobros y su conciliación, y solo se mira.
