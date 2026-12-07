@@ -226,13 +226,12 @@ describe.skipIf(base === null)("composición web: Facturas y conciliación", () 
         factura: { ...sinProducto.factura, lineas: [{ cantidadFacturada: "1", precioNeto: "1" }] },
       }),
     );
-    // Sin líneas es corregible: dice que hay que agregar al menos una (DEC-PAN-122).
-    expect(
+    esGenerico(
       await registrarLaFactura(f, x.operador, {
         ...sinProducto,
         factura: { ...sinProducto.factura, lineas: [] },
       }),
-    ).toMatchObject({ ok: false, error: { codigo: "COMPRAS_LINEAS_REQUERIDAS" } });
+    );
     expect(await facturas(m)).toBe(0);
   });
 
