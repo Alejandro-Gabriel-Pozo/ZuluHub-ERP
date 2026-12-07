@@ -1877,6 +1877,7 @@ describe.skipIf(base === null)("operación de caja: casos de uso y consultas", (
         cuentaDeCobroId: null,
         importe: "-20.00",
         motivo: "Error de carga",
+        corrigeJornada: null,
       });
     });
 

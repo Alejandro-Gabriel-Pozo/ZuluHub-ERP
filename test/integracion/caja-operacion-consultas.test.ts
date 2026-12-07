@@ -429,6 +429,7 @@ describe.skipIf(base === null)("operación de caja: consultas y aislamiento entr
         motivo: "Faltante",
         anulaA: null,
         anuladoPor: anulacion.valor.anulacionId,
+        corrigeJornada: null,
         registradoEn: en(1, 5).toISOString(),
         registradoPor: m.persona,
         origen: null,

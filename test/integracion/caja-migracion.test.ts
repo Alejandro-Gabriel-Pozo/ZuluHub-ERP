@@ -2397,6 +2397,15 @@ describe.skipIf(base === null)(
             join(CARPETA_DE_MIGRACIONES, "reversiones", "0084_revertir_compras_devoluciones.sql"),
             "utf8",
           );
+          // La diferencia de jornada cerrada (0152) apunta a la sesión y a la jornada: se baja primero.
+          const deLaDiferenciaDeJornada = await readFile(
+            join(
+              CARPETA_DE_MIGRACIONES,
+              "reversiones",
+              "0152_revertir_diferencia_de_jornada_cerrada.sql",
+            ),
+            "utf8",
+          );
           // El acto «movimiento de dinero» (0091) apunta a los movimientos de caja: se baja primero.
           const deMovimientosDeDinero = await readFile(
             join(CARPETA_DE_MIGRACIONES, "reversiones", "0091_revertir_movimiento_de_dinero.sql"),
@@ -2433,6 +2442,7 @@ describe.skipIf(base === null)(
           await c.query(deDiferencias);
           await c.query(deLaMarca);
           await c.query(dePagosACuenta);
+          await c.query(deLaDiferenciaDeJornada);
           await c.query(deMovimientosDeDinero);
           await c.query(deDevoluciones);
           await c.query(sql);
