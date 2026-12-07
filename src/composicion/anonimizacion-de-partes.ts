@@ -224,13 +224,13 @@ export function fuentesExigidasQueFaltan(
 
 /**
  * Si la base rechaza las altas sobre una persona anonimizada en TODAS las tablas atadas a una parte (migración 0151, PR-2 de PR-CLI-ANONIMIZAR; DEC-CLI-001). Sin ella, una orden, un ticket o un
- * comprobante que entra a la vez que la anonimización puede dejar a la persona anonimizada con un pendiente. Se enciende (`true`) en el PR que prende el botón, con 0151 ya en `main`.
+ * comprobante que entra a la vez que la anonimización puede dejar a la persona anonimizada con un pendiente. Es `true` desde que 0151 está aplicada en las bases (PR-3 de PR-CLI-ANONIMIZAR); volver a `false` apaga el botón.
  */
-const LA_BASE_RECHAZA_ALTAS_SOBRE_ANONIMIZADAS = false;
+const LA_BASE_RECHAZA_ALTAS_SOBRE_ANONIMIZADAS = true;
 
 /**
  * Si la pantalla puede ofrecer «Anonimizar»: solo con TODAS las fuentes exigidas registradas (condición del dueño: nunca el botón primero) Y con la base protegida contra las altas concurrentes
- * (`LA_BASE_RECHAZA_ALTAS_SOBRE_ANONIMIZADAS`). Hoy es falso por lo segundo.
+ * (`LA_BASE_RECHAZA_ALTAS_SOBRE_ANONIMIZADAS`).
  */
 export function anonimizacionDisponible(
   registradas: readonly IdDeFuenteDeImpedimentos[],

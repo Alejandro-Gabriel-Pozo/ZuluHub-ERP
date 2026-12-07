@@ -110,6 +110,7 @@ describe.skipIf(base === null)("ventas: documentoDelTicket", () => {
         ejemplarBaseId: v.ejemplarId,
         ejemplarNuevoId: nuevoId(),
         motivo: "Se cobró de más",
+        cajaId: caja.cajaId,
       }),
     );
     expect(falla(await m.consultas.documentoDelTicket(e.gerente, { ticketId: v.ticketId }))).toBe(

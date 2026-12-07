@@ -225,6 +225,7 @@ export function PantallaDeCobro({
       <ResultadoDelCobro
         venta={ventaHecha}
         medios={preparado.estado === "LISTO" ? preparado.opciones.medios : []}
+        cajaId={preparado.estado === "LISTO" ? preparado.cajaId : null}
         aCuenta={aCuentaVendida.venta !== null}
         vuelto={estado.vuelto?.vuelto ?? "0.00"}
         textos={textos}

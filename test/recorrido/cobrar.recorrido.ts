@@ -172,10 +172,14 @@ describe.skipIf(base === null)(
 
     it("anular con motivo deja el ticket anulado y «Nueva venta» vuelve a la cuenta vacía", async () => {
       await enLaVista().getByRole("button", { name: "Anular", exact: true }).click();
-      await enElCuadro().getByRole("button", { name: "Anular", exact: true }).click();
+      await enElCuadro()
+        .getByRole("button", { name: "Anular y devolver el dinero", exact: true })
+        .click();
       await enElCuadro().getByText("Escribí el motivo").waitFor();
       await enElCuadro().getByRole("textbox", { name: "Motivo" }).fill("Error de carga");
-      await enElCuadro().getByRole("button", { name: "Anular", exact: true }).dblclick();
+      await enElCuadro()
+        .getByRole("button", { name: "Anular y devolver el dinero", exact: true })
+        .dblclick();
       await enLaVista().getByText("Anulado", { exact: true }).first().waitFor();
       expect(await contar("ticket")).toBe(1); // la anulación es un ejemplar nuevo del mismo ticket
       const estados = await consulta<{ estado: string }>(

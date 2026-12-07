@@ -200,7 +200,9 @@ describe("PantallaDeCobro: «Imprimir ticket»", () => {
     await userEvent.click(boton("Anular"));
     await userEvent.fill(page.getByRole("textbox", { name: "Motivo" }), "Error de carga");
     await userEvent.click(
-      page.getByRole("dialog").getByRole("button", { name: "Anular", exact: true }),
+      page
+        .getByRole("dialog")
+        .getByRole("button", { name: "Anular y devolver el dinero", exact: true }),
     );
     await expect.element(page.getByText("Anulado")).toBeVisible();
     expect(page.getByRole("button", { name: /Imprimir/ }).elements()).toHaveLength(0);

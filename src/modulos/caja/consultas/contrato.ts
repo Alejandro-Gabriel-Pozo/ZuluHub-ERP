@@ -23,7 +23,7 @@ export type TxDeConsultasDeCaja = TxDeLecturaDeLaJornada &
   Readonly<{
     cajas: Pick<RepositorioDeCajas, "listarDeLaSucursal" | "obtener">;
     sesiones: Pick<RepositorioDeSesiones, "obtener" | "listar" | "ultimaCerradaDeLaCaja">;
-    movimientos: Pick<RepositorioDeMovimientos, "esperadoPorLinea" | "pagina">;
+    movimientos: Pick<RepositorioDeMovimientos, "esperadoPorLinea" | "pagina" | "obtener">;
     /** Lo devuelto y lo devolvible de una cobranza (la devolución con medio): solo lectura. */
     movimientosDeDinero: Pick<
       RepositorioDeMovimientosDeDinero,
