@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CVC-001",
+  "fecha": "2026-12-08",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "El medio de pago de un comprobante cargado se deriva de los cobros vinculados; solo se elige a mano cuando no tiene cobros. Cargar un comprobante nunca crea ni mueve un cobro.",
+  "que_cambia": "Un comprobante cargado no toca la caja: el medio es un dato informativo que se concilia contra los cobros. Revertir: pedir el medio siempre (columna ya existente).",
+  "donde": "Respuesta del dueño del 08/12/2026 (vía Padre); brief PR-CVC-comprobantes-de-venta-cargados-DISENO.md (docs a67f4b2); migraciones/0154_venta_sin_emision_base.sql (§5)"
+}
