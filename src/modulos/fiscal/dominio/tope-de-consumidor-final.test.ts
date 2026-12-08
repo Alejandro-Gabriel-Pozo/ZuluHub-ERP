@@ -115,6 +115,22 @@ describe("topeVigente", () => {
     expect(topeVigente([a, b], fecha("2026-12-08"))).toBe(b);
   });
 
+  it("la mayor es la de mayor NÚMERO entre las que ya empezaron: v2 desde junio y v3 cargada después con vigencia anterior (marzo)", () => {
+    const v1 = version(1, "2025-05-29");
+    const v2 = version(2, "2026-06-01");
+    const v3 = version(3, "2026-03-01");
+    const todas = [v1, v2, v3];
+    expect(topeVigente(todas, fecha("2026-02-28"))).toBe(v1);
+    expect(topeVigente(todas, fecha("2026-03-01"))).toBe(v3);
+    // v2 arranca en junio pero v3 tiene mayor número: sigue rigiendo v3.
+    expect(topeVigente(todas, fecha("2026-06-01"))).toBe(v3);
+    expect(topeVigente(todas, fecha("2027-01-01"))).toBe(v3);
+    // Si se anula v3, vuelve a regir la de mayor número entre las vigentes: v2 desde junio, v1 antes.
+    const espejo = version(4, "2026-03-01", { anulaA: 3 });
+    expect(topeVigente([...todas, espejo], fecha("2026-04-01"))).toBe(v1);
+    expect(topeVigente([...todas, espejo], fecha("2026-06-01"))).toBe(v2);
+  });
+
   it("una versión anulada no rige: la anterior vuelve a regir", () => {
     const vieja = version(1, "2025-05-29");
     const mala = version(2, "2026-06-01", { importeEnCentavos: 5n });
