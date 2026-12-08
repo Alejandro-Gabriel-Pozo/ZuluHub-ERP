@@ -120,7 +120,7 @@ export function validarPedido(
     return err(fecha.error === "FECHA_FUERA_DE_RANGO" ? "FECHA_FUERA_DE_RANGO" : "FECHA_INVALIDA");
   const clienteId = idONulo(datos.clienteId);
   const facturaAsociadaId = idONulo(datos.facturaAsociadaId);
-  if (clienteId === "INVALIDO" || facturaAsociadaId === "INVALIDO")
+  if (clienteId === undefined || facturaAsociadaId === undefined)
     return err("IDENTIFICADOR_INVALIDO");
   const clase = claseDeTipoDeComprobante(tipo);
   if (clase === "NOTA_DE_CREDITO" && facturaAsociadaId === null)
