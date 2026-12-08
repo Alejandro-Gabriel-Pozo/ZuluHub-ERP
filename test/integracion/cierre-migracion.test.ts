@@ -714,7 +714,13 @@ describe.skipIf(base === null)("migración 0026: el cierre del día", () => {
           ),
           "utf8",
         );
+        // Los comprobantes de venta cargados (0154) apuntan a los medios de pago, a las sucursales y a las partes: se bajan antes que todo.
+        const deVentaSinEmision = await readFile(
+          join(CARPETA_DE_MIGRACIONES, "reversiones", "0154_revertir_venta_sin_emision_base.sql"),
+          "utf8",
+        );
         await c.query("begin");
+        await c.query(deVentaSinEmision);
         await c.query(deDiferencias);
         await c.query(deLaMarca);
         await c.query(dePagosACuenta);
