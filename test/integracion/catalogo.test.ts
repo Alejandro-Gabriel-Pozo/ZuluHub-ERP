@@ -252,6 +252,14 @@ const TABLAS_DE_NEGOCIO = [
   "saldo_de_linea_de_orden",
   "diferencia_de_compra",
   "diferencia_de_jornada_cerrada", // 0152
+  "tope_de_consumidor_final", // 0153
+  "punto_de_venta_externo", // 0154
+  "numero_inicial_de_punto_externo", // 0154
+  "concepto_de_venta_cargada", // 0154
+  "importacion_de_comprobantes", // 0154
+  "comprobante_de_venta_cargado", // 0154
+  "linea_de_venta_cargada", // 0154
+  "importe_por_alicuota_de_venta_cargada", // 0154
   "vinculo_de_diferencia",
   "cobertura_de_documento",
   "devolucion_a_proveedor",
@@ -600,6 +608,13 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "saldo_de_linea_de_orden:SELECT",
           "diferencia_de_compra:SELECT",
           "diferencia_de_jornada_cerrada:SELECT", // 0152
+          "punto_de_venta_externo:SELECT", // 0154
+          "numero_inicial_de_punto_externo:SELECT", // 0154
+          "concepto_de_venta_cargada:SELECT", // 0154
+          "importacion_de_comprobantes:SELECT", // 0154
+          "comprobante_de_venta_cargado:SELECT", // 0154
+          "linea_de_venta_cargada:SELECT", // 0154
+          "importe_por_alicuota_de_venta_cargada:SELECT", // 0154
           "vinculo_de_diferencia:SELECT",
           "cobertura_de_documento:SELECT",
           "devolucion_a_proveedor:SELECT",
@@ -701,6 +716,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "accion_introducida",
           ].map((t) => `${t}:SELECT`), // 0094
           "tenant:SELECT",
+          "tope_de_consumidor_final:SELECT", // 0153
           "trabajo:SELECT",
           "traspaso_gerencia:SELECT",
           "valor_de_lista:SELECT", // 0027: las listas del sistema
@@ -840,6 +856,30 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           // 0094: el rol propio cambia de nombre y se archiva; la plataforma cambia el tipo de un piso (y quién lo fijó)
           ...["activo", "nombre", "nombre_clave"].map((c) => `pedernal_app:rol_de_empresa.${c}`),
           "pedernal_app:rubro_de_gasto.activo", // 0129: un rubro se desactiva, no se borra
+          // 0154: venta sin emisión: el punto externo cambia de estado con su rastro; el número inicial se corrige (solo sin comprobantes); el concepto se desactiva;
+          // la importación confirma o descarta; el comprobante completa su desglose, el medio o se anula (las transiciones las impone el disparador)
+          ...["estado", "desactivado_por", "desactivado_en", "reactivado_por", "reactivado_en"].map(
+            (c) => `pedernal_app:punto_de_venta_externo.${c}`,
+          ),
+          "pedernal_app:numero_inicial_de_punto_externo.numero",
+          "pedernal_app:concepto_de_venta_cargada.activo",
+          ...["estado", "clave_de_confirmacion"].map(
+            (c) => `pedernal_app:importacion_de_comprobantes.${c}`,
+          ),
+          ...[
+            "estado",
+            "neto_gravado",
+            "no_gravado",
+            "exento",
+            "iva",
+            "medio_de_pago_id",
+            "a_cuenta",
+            "completado_por",
+            "completado_en",
+            "anulado_por",
+            "anulado_en",
+            "motivo_de_anulacion",
+          ].map((c) => `pedernal_app:comprobante_de_venta_cargado.${c}`),
           ...["autor", "tipo"].map((c) => `pedernal_plataforma:piso_de_plataforma.${c}`),
           "pedernal_app:persona.usuario_auth_id", // 0010: solo el vínculo con el usuario, y solo en INVITACION
           // 0026: la jornada del cierre del día cambia de estado y de marcas (la máquina de estados la impone el disparador)
@@ -1471,6 +1511,17 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
         ...["tenant_id", "numero", "sentido", "politica_version", "arrepentimiento_hasta"].map(
           (c) => `condiciones_de_cambio_de_plan.${c}`,
         ),
+        // 0153: el tope de consumidor final (la plataforma inserta por columna; `id` y `cargado_en` los pone la base)
+        ...[
+          "numero",
+          "importe_en_centavos",
+          "moneda",
+          "vigente_desde",
+          "norma",
+          "cargado_por",
+          "motivo",
+          "anula_a",
+        ].map((c) => `tope_de_consumidor_final.${c}`),
         ...["tenant_id", "numero_arrepentido", "numero_nuevo", "motivo", "registrado_por"].map(
           (c) => `arrepentimiento_de_plan.${c}`,
         ),
@@ -1943,6 +1994,85 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "clave",
             "huella",
           ].map((c) => `diferencia_de_jornada_cerrada.${c}`),
+          // 0154: venta sin emisión (la aplicación inserta por columna; `id`, las horas, la versión y la fecha de negocio los pone la base)
+          ...[
+            "id",
+            "empresa_id",
+            "emisor_id",
+            "sucursal_id",
+            "numero",
+            "clave_idempotencia",
+            "creado_por",
+          ].map((c) => `punto_de_venta_externo.${c}`),
+          ...["empresa_id", "punto_id", "tipo", "numero"].map(
+            (c) => `numero_inicial_de_punto_externo.${c}`,
+          ),
+          ...[
+            "id",
+            "empresa_id",
+            "nombre",
+            "nombre_clave",
+            "alicuota_por_defecto",
+            "clave_idempotencia",
+            "creado_por",
+          ].map((c) => `concepto_de_venta_cargada.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "sha256",
+            "cantidad_nuevas",
+            "cantidad_ya_cargadas",
+            "cantidad_con_problemas",
+            "subida_por",
+          ].map((c) => `importacion_de_comprobantes.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "punto_de_venta_externo_id",
+            "sucursal_id",
+            "clase",
+            "tipo",
+            "numero",
+            "fecha_del_comprobante",
+            "fecha_de_servicio_desde",
+            "fecha_de_servicio_hasta",
+            "fecha_de_vencimiento_de_pago",
+            "cliente_id",
+            "receptor_documento",
+            "receptor_nombre",
+            "factura_asociada_id",
+            "reemplaza_a",
+            "neto_gravado",
+            "no_gravado",
+            "exento",
+            "iva",
+            "total",
+            "medio_de_pago_id",
+            "a_cuenta",
+            "referencia",
+            "cae",
+            "cae_vencimiento",
+            "origen",
+            "importacion_id",
+            "fila_de_importacion",
+            "estado",
+            "clave_idempotencia",
+            "huella",
+            "registrado_por",
+          ].map((c) => `comprobante_de_venta_cargado.${c}`),
+          ...[
+            "empresa_id",
+            "comprobante_id",
+            "numero",
+            "concepto_id",
+            "concepto_nombre",
+            "alicuota",
+            "neto",
+            "iva",
+          ].map((c) => `linea_de_venta_cargada.${c}`),
+          ...["empresa_id", "comprobante_id", "alicuota", "neto", "iva"].map(
+            (c) => `importe_por_alicuota_de_venta_cargada.${c}`,
+          ),
           // 0092: el libro de saldos (la aplicación inserta por columna; `id`, `registrado_en` y `fecha_negocio` los pone la base)
           ...[
             "empresa_id",

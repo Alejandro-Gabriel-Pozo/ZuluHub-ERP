@@ -9,6 +9,7 @@
     "CI": "Arquitectura y CI",
     "CLI": "Clientes y proveedores",
     "COM": "Compras",
+    "CVC": "Comprobantes de venta cargados (módulo venta_sin_emision)",
     "DOM": "Dominios y marcas",
     "FIS": "Fiscal",
     "IDE": "Identidad, roles y permisos",

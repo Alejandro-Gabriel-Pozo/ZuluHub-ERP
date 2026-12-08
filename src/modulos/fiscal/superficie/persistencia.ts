@@ -79,3 +79,19 @@ export {
 } from "../persistencia/repositorio-de-accesos";
 export { crearLecturasDeCertificados } from "../persistencia/lecturas-de-certificados";
 export { errorFiscalDeRestriccion, traducirErroresDeFiscal } from "../persistencia/traducir";
+
+// PR-VFCP-TOPE-CF (0153): el tope de consumidor final, un dato global de la plataforma que la aplicación solo lee.
+export {
+  crearLecturaDelTope,
+  crearRepositorioDelTope,
+  type LecturaDelTope,
+  type RepositorioDelTope,
+  type TopesDb,
+} from "../persistencia/repositorio-de-topes";
+export {
+  ERRORES_DEL_TOPE_POR_RESTRICCION,
+  RESTRICCIONES_DE_DISPARADORES_DEL_TOPE,
+  errorDelTopeDeRestriccion,
+  traducirErroresDelTope,
+  type ErrorDelTopePorRestriccion,
+} from "../persistencia/errores-del-tope";

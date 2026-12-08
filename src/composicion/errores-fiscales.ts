@@ -29,8 +29,10 @@ import { ERRORES_DE_IMPRESION, type ErrorAlLeerComprobantes } from "./errores-fi
 import {
   ERRORES_DE_CERTIFICADO,
   SIN_TEXTO_APROBADO,
+  sinTexto,
   type ErrorDeCertificado,
 } from "./errores-fiscales-de-certificado";
+import { CAMPOS_DEL_TOPE, ERRORES_DEL_TOPE } from "./errores-fiscales-del-tope";
 
 /**
  * El traductor de los errores del facturador a la forma pública (ADR-016): de lo que devuelven los casos de uso y
@@ -178,14 +180,11 @@ export const FISCAL_POR_ERROR_DE_TEXTO: Readonly<
   ...ERRORES_DE_CERTIFICADO,
   ...ERRORES_DE_IMPRESION,
   ...ERRORES_DE_IIBB,
+  ...ERRORES_DEL_TOPE,
 };
 
 /** Los códigos de la configuración fiscal que todavía salen sin texto propio: lo que hay que preguntarle al dueño. */
-export const CODIGOS_DE_CONFIGURACION_SIN_TEXTO: readonly string[] = Object.entries(
-  FISCAL_POR_ERROR_DE_TEXTO,
-)
-  .filter(([, codigo]) => codigo === SIN_TEXTO_APROBADO)
-  .map(([error]) => error);
+export const CODIGOS_DE_CONFIGURACION_SIN_TEXTO = sinTexto(FISCAL_POR_ERROR_DE_TEXTO);
 /** El campo del formulario al que apunta cada error de dato (el nombre que usa el pedido, no uno interno). */
 const CAMPO_DE_CRITERIO: Readonly<Partial<Record<ErrorTextual, string>>> = {
   LIMITE_INVALIDO: "limite",
@@ -196,6 +195,7 @@ const CAMPO_DE_CRITERIO: Readonly<Partial<Record<ErrorTextual, string>>> = {
   ORIGEN_TIPO_INVALIDO: "origenTipo",
   ORIGEN_ID_INVALIDO: "origenId",
   ORIGEN_ID_SIN_TIPO: "origenTipo",
+  ...CAMPOS_DEL_TOPE,
   CLAVE_DE_PAGINA_INVALIDA: "despuesDe",
   RAZON_SOCIAL_INVALIDA: "razonSocial",
   CONDICION_IVA_INVALIDA: "condicionIva",

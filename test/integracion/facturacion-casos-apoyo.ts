@@ -30,6 +30,7 @@ import {
   crearLecturasDeComprobantes,
   crearRepositorioDeComprobantes,
   crearRepositorioDeDatosFiscales,
+  crearLecturaDelTope,
   crearRepositorioDeDomicilios,
   crearRepositorioDeEmisores,
   crearRepositorioDeIntentos,
@@ -44,6 +45,7 @@ import {
   type EntradaDeComprobanteManual,
   type EntradaDeNotaManual,
   type FiscalDb,
+  type TopesDb,
   type OpcionesDeFacturacion,
   type TxDeFacturacion,
 } from "../../src/modulos/fiscal/publico";
@@ -96,6 +98,7 @@ export function crearEntornoDeFacturacion(
         certificados: crearRepositorioDeCertificados(fiscal),
         datosFiscales: crearRepositorioDeDatosFiscales(fiscal),
         domicilios: crearRepositorioDeDomicilios(fiscal),
+        topeDeConsumidorFinal: crearLecturaDelTope(db.withTables<TopesDb>()),
         trabajos: crearTrabajosDePostgres(db.withTables<TrabajosDb>()),
         auditoria: crearAuditoriaDePostgres(db.withTables<AuditoriaDb>()),
         autorizacion: conFacturacion(crearAutorizacionDePostgres(db.withTables<AutorizacionDb>())),

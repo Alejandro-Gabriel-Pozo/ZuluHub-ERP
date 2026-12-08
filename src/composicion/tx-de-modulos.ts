@@ -18,6 +18,7 @@ import {
   type AnonimizacionDePartesEnTx,
 } from "../modulos/clientes/publico";
 import { crearRepositoriosDeCompras } from "../modulos/compras/publico";
+import { crearLecturaDelTope, type LecturaDelTope, type TopesDb } from "../modulos/fiscal/publico";
 import { crearRepositoriosDeCuentaCorriente } from "../modulos/cuenta_corriente/publico";
 import {
   crearLecturaDeHostsPropios,
@@ -53,7 +54,9 @@ export type PiezasDeModulosEnTx = ReturnType<typeof crearRepositoriosDeCatalogo>
   /** El host activo propio de la empresa por superficie (dominio propio): solo lectura; la base deja ver únicamente lo activo de la empresa del contexto (0095). */
   Readonly<{ hostsPropios: LecturaDeHostsPropios }> &
   /** El portal de la vidriera de la empresa (0078): lo usan su caso de uso de guardar y su consulta, sobre la misma conexión (la cuenta de la imagen se anota en esa misma transacción). */
-  Readonly<{ portales: RepositorioDePortales }>;
+  Readonly<{ portales: RepositorioDePortales }> &
+  /** El tope de consumidor final sin identificar (0153; PR-VFCP-TOPE-CF): un dato global de la plataforma que fiscal solo LEE al emitir una factura sin identificar. */
+  Readonly<{ topeDeConsumidorFinal: LecturaDelTope }>;
 
 export function armarPiezasDeModulosEnTx(
   db: Parameters<ConfiguracionDeTransacciones<unknown>["armar"]>[0],
@@ -73,6 +76,7 @@ export function armarPiezasDeModulosEnTx(
     ...piezasDelLibro(db),
     hostsPropios: crearLecturaDeHostsPropios(db.withTables<HostsPropiosDb>()),
     portales: crearRepositorioDePortales(db.withTables<PortalDb>()),
+    topeDeConsumidorFinal: crearLecturaDelTope(db.withTables<TopesDb>()),
   };
 }
 

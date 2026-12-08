@@ -2,6 +2,25 @@ import { dividirRedondeando } from "../../../primitivas/cantidad/redondeo-entero
 import { porcentajeDesdeTexto } from "../../../primitivas/cantidad/porcentaje";
 import type { CondicionIva } from "../../../primitivas/identificacion-fiscal/condicion-iva";
 import { POLITICA_VIGENTE } from "../../../primitivas/dinero/redondeo";
+import {
+  ALICUOTAS_DE_COMPROBANTE as ALICUOTAS_DE_COMPRA,
+  FICHA_DE_TIPO_DE_COMPROBANTE,
+  NUMERO_DE_COMPROBANTE_MAXIMO,
+  NUMERO_DE_COMPROBANTE_MINIMO,
+  PUNTO_DE_VENTA_MAXIMO,
+  PUNTO_DE_VENTA_MINIMO,
+  TIPOS_DE_COMPROBANTE_FISCAL as TIPOS_DE_COMPROBANTE_DE_PROVEEDOR,
+  claseDeTipoDeComprobante,
+  discriminaIva,
+  esAlicuotaDeComprobante as esAlicuotaDeCompra,
+  esNumeroDeComprobanteValido,
+  esPuntoDeVentaValido,
+  esTipoDeComprobanteFiscal as esTipoDeComprobanteDeProveedor,
+  type AlicuotaDeComprobante as AlicuotaDeCompra,
+  type ClaseDeComprobante,
+  type LetraDeComprobante,
+  type TipoDeComprobanteFiscal as TipoDeComprobanteDeProveedor,
+} from "../../../primitivas/comprobante-fiscal/tipos-de-comprobante";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { textoDeUnaLineaDesdeTexto } from "../../../primitivas/texto/texto-de-una-linea";
 import { LARGO_MAXIMO_DE_LA_DESCRIPCION_DE_TRIBUTO } from "../../../primitivas/texto/descripcion-de-tributo";
@@ -26,48 +45,26 @@ import {
  * supuesto). El crédito fiscal computable (DEC-0322; PC-4 a confirmar con el contador): igual al IVA en un comprobante A (factura, nota de crédito o de débito; NV contador) de una empresa responsable inscripto y cero en
  * las demás. En una B o C (sin IVA discriminado) el importe de la línea es el neto y no hay alícuota.
  */
-export const TIPOS_DE_COMPROBANTE_DE_PROVEEDOR = [
-  "FACTURA_A",
-  "FACTURA_B",
-  "FACTURA_C",
-  "NOTA_DEBITO_A",
-  "NOTA_DEBITO_B",
-  "NOTA_DEBITO_C",
-  "NOTA_CREDITO_A",
-  "NOTA_CREDITO_B",
-  "NOTA_CREDITO_C",
-] as const;
-export type TipoDeComprobanteDeProveedor = (typeof TIPOS_DE_COMPROBANTE_DE_PROVEEDOR)[number];
-
-export type LetraDeComprobante = "A" | "B" | "C";
-export type ClaseDeComprobante = "FACTURA" | "NOTA_DE_DEBITO" | "NOTA_DE_CREDITO";
-
-type FichaDeTipo = Readonly<{
-  letra: LetraDeComprobante;
-  clase: ClaseDeComprobante;
-  /** El código de ARCA (WSFE). */
-  codigo: number;
-}>;
-
-export const FICHA_DE_TIPO_DE_COMPROBANTE: Readonly<
-  Record<TipoDeComprobanteDeProveedor, FichaDeTipo>
-> = {
-  FACTURA_A: { letra: "A", clase: "FACTURA", codigo: 1 },
-  NOTA_DEBITO_A: { letra: "A", clase: "NOTA_DE_DEBITO", codigo: 2 },
-  NOTA_CREDITO_A: { letra: "A", clase: "NOTA_DE_CREDITO", codigo: 3 },
-  FACTURA_B: { letra: "B", clase: "FACTURA", codigo: 6 },
-  NOTA_DEBITO_B: { letra: "B", clase: "NOTA_DE_DEBITO", codigo: 7 },
-  NOTA_CREDITO_B: { letra: "B", clase: "NOTA_DE_CREDITO", codigo: 8 },
-  FACTURA_C: { letra: "C", clase: "FACTURA", codigo: 11 },
-  NOTA_DEBITO_C: { letra: "C", clase: "NOTA_DE_DEBITO", codigo: 12 },
-  NOTA_CREDITO_C: { letra: "C", clase: "NOTA_DE_CREDITO", codigo: 13 },
+// Los tipos, las letras, las clases, los códigos de ARCA, las alícuotas y los límites del punto de venta y del número viven en la primitiva (CVC-0a) y se re-exportan con los nombres de siempre: Compras y quien la importa no cambian.
+export {
+  ALICUOTAS_DE_COMPRA,
+  FICHA_DE_TIPO_DE_COMPROBANTE,
+  NUMERO_DE_COMPROBANTE_MAXIMO,
+  NUMERO_DE_COMPROBANTE_MINIMO,
+  PUNTO_DE_VENTA_MAXIMO,
+  PUNTO_DE_VENTA_MINIMO,
+  TIPOS_DE_COMPROBANTE_DE_PROVEEDOR,
+  claseDeTipoDeComprobante,
+  discriminaIva,
+  esAlicuotaDeCompra,
+  esNumeroDeComprobanteValido,
+  esPuntoDeVentaValido,
+  esTipoDeComprobanteDeProveedor,
+  type AlicuotaDeCompra,
+  type ClaseDeComprobante,
+  type LetraDeComprobante,
+  type TipoDeComprobanteDeProveedor,
 };
-
-export function esTipoDeComprobanteDeProveedor(
-  texto: string,
-): texto is TipoDeComprobanteDeProveedor {
-  return (TIPOS_DE_COMPROBANTE_DE_PROVEEDOR as readonly string[]).includes(texto);
-}
 
 /**
  * La condición de la EMPRESA frente al IVA (la de sus datos fiscales: son tres; compras no importa fiscal, así que la lista se copia y la prueba
@@ -79,33 +76,6 @@ export const CONDICIONES_DE_IVA_DE_LA_EMPRESA = [
   "EXENTO",
 ] as const;
 export type CondicionDeIvaDeLaEmpresa = (typeof CONDICIONES_DE_IVA_DE_LA_EMPRESA)[number];
-
-export const ALICUOTAS_DE_COMPRA = [
-  "0",
-  "2.5",
-  "5",
-  "10.5",
-  "21",
-  "27",
-  "EXENTO",
-  "NO_GRAVADO",
-] as const;
-export type AlicuotaDeCompra = (typeof ALICUOTAS_DE_COMPRA)[number];
-
-export function esAlicuotaDeCompra(texto: string): texto is AlicuotaDeCompra {
-  return (ALICUOTAS_DE_COMPRA as readonly string[]).includes(texto);
-}
-
-/** Punto de venta de 1 a 99998 y número de 1 a 99999999 (E9 §4, «Validación»). */
-export const PUNTO_DE_VENTA_MINIMO = 1;
-export const PUNTO_DE_VENTA_MAXIMO = 99998;
-export const NUMERO_DE_COMPROBANTE_MINIMO = 1;
-export const NUMERO_DE_COMPROBANTE_MAXIMO = 99999999;
-
-export const esPuntoDeVentaValido = (n: number): boolean =>
-  Number.isInteger(n) && n >= PUNTO_DE_VENTA_MINIMO && n <= PUNTO_DE_VENTA_MAXIMO;
-export const esNumeroDeComprobanteValido = (n: number): boolean =>
-  Number.isInteger(n) && n >= NUMERO_DE_COMPROBANTE_MINIMO && n <= NUMERO_DE_COMPROBANTE_MAXIMO;
 
 /**
  * La letra que se espera de un proveedor según su condición frente al IVA (D110, S-15): inscripto → A, monotributo → C; el resto, `null` («se elige a
@@ -126,13 +96,6 @@ export function esLetraNoEsperada(
 ): boolean {
   return esperada !== null && FICHA_DE_TIPO_DE_COMPROBANTE[tipo].letra !== esperada;
 }
-
-/** ¿El tipo discrimina IVA? Solo las A: en una B o C el importe de la línea es el neto y no hay alícuota. */
-export const discriminaIva = (tipo: TipoDeComprobanteDeProveedor): boolean =>
-  FICHA_DE_TIPO_DE_COMPROBANTE[tipo].letra === "A";
-
-export const claseDeTipoDeComprobante = (tipo: TipoDeComprobanteDeProveedor): ClaseDeComprobante =>
-  FICHA_DE_TIPO_DE_COMPROBANTE[tipo].clase;
 
 // ---- tributos ---------------------------------------------------------------------------------
 

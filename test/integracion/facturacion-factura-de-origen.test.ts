@@ -144,6 +144,42 @@ describe.skipIf(base === null)("facturación E1-T2: facturar un documento de ori
 
   // ===============================================================================================
   describe("emitir", () => {
+    it("tope de consumidor final: un documento de origen sin identificar cuyo total llega al tope se frena sin escribir; con el documento cargado se emite", async () => {
+      const p = await preparar();
+      const sobreElTope = {
+        renglones: [
+          {
+            descripcion: "Evento",
+            cantidad: cantidadDesdeTexto("1"),
+            unidad: null,
+            precioUnitario: precioUnitarioDesdeTexto("10000000.00"),
+            alicuota: "21",
+          },
+        ],
+        totalEsperado: importeDesdeTexto(ARS, "10000000.00"),
+      } as const;
+      const sinIdentificar = entradaDe(p.e, sobreElTope);
+      const antes = await escrituras(p.e);
+      expect(await p.casos.emitirFacturaDeOrigen(p.como(), sinIdentificar)).toEqual({
+        ok: false,
+        error: "CONSUMIDOR_FINAL_SOBRE_EL_TOPE",
+      });
+      expect(await escrituras(p.e)).toEqual(antes);
+      // El mismo pedido con el documento y nombre cargados, con la MISMA clave de origen: se emite una sola vez.
+      const conDocumento = {
+        ...sinIdentificar,
+        receptor: {
+          nombre: "Ana Pérez",
+          documento: { tipo: "DNI", numero: "30123456" },
+          condicionIva: "CONSUMIDOR_FINAL",
+          domicilio: null,
+        },
+      } as const;
+      const salida = exito(await p.casos.emitirFacturaDeOrigen(p.como(), conDocumento));
+      expect(salida).toMatchObject({ estado: "PENDIENTE", total: "10000000.00", yaExistia: false });
+      expect((await escrituras(p.e)).comprobantes).toBe(antes.comprobantes + 1);
+    });
+
     it("nace PENDIENTE con su origen, su unidad impresa, su auditoría sin datos del receptor y su trabajo de validación", async () => {
       const p = await preparar();
       const entrada = entradaDe(p.e);
