@@ -347,7 +347,7 @@ describe.skipIf(base === null)("caja: ingreso de dinero sin ticket", () => {
     await abrir(m);
     const r = await exito<{ movimientoDeDineroId: string }>(ingresar(m, { cobros: dosMedios(m) }));
     const clave = claveNueva();
-    const a = await exito<{ anulaciones: string[]; yaExistia: boolean }>(
+    const a = await exito<{ anulaciones: readonly string[]; yaExistia: boolean }>(
       anular(m, r.movimientoDeDineroId, { claveDeIdempotencia: clave }),
     );
     expect(a.yaExistia).toBe(false);
@@ -356,7 +356,7 @@ describe.skipIf(base === null)("caja: ingreso de dinero sin ticket", () => {
     expect(await actos(m)).toHaveLength(1);
     expect(await auditorias(m, "INGRESO_DE_DINERO_ANULADO")).toBe(1);
     const antes = await foto(m);
-    const otra = await exito<{ anulaciones: string[]; yaExistia: boolean }>(
+    const otra = await exito<{ anulaciones: readonly string[]; yaExistia: boolean }>(
       anular(m, r.movimientoDeDineroId, { claveDeIdempotencia: clave }),
     );
     expect(otra.yaExistia).toBe(true);
