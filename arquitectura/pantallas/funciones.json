@@ -1609,6 +1609,12 @@
       "estado": "CON_PANTALLA",
       "ruta": "plataforma:/"
     },
+    "plataforma.cargarTopeDeConsumidorFinal": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "La consola de plataforma todavía no tiene la pantalla para cargar el tope de consumidor final sin identificar (PR-VFCP-TOPE-CF: el brief la deja fuera de este PR; la migración siembra la versión 1).",
+      "tramo": "Brief aparte: pantalla de la consola para cargar y anular versiones del tope (permiso plataforma.tope_de_consumidor_final.cargar; hoy se invoca por el caso de uso).",
+      "vence": "2027-03-01"
+    },
     "plataforma.catalogoDePerillas": {
       "estado": "CON_PANTALLA",
       "ruta": "plataforma:/planes"

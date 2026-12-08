@@ -188,3 +188,21 @@ export type {
   PuntoDeVentaParaEmision,
   SolicitudDeAutorizacion,
 } from "../casos-de-uso/emision-electronica";
+
+// PR-VFCP-TOPE-CF: el tope de la factura a consumidor final sin identificar (puro; el monto es un dato de la plataforma).
+export {
+  CARACTERES_PERMITIDOS_DE_LA_NORMA,
+  LARGO_MAXIMO_DE_LA_NORMA,
+  MONEDA_DEL_TOPE,
+  decidirAnulacionDelTope,
+  decidirCargaDelTope,
+  evaluarTopeDeConsumidorFinal,
+  topeVigente,
+  type CargaDeTope,
+  type ErrorDeAnulacionDelTope,
+  type ErrorDeCargaDelTope,
+  type ResultadoDelTope,
+  type VersionConNorma,
+  type VersionDelTope,
+  type VersionParaInsertar,
+} from "../dominio/tope-de-consumidor-final";

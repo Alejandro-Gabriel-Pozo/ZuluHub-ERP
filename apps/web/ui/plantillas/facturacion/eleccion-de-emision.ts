@@ -1,6 +1,8 @@
 import { domicilioLibreDesdeTexto } from "../../../../../src/primitivas/domicilio/domicilio-libre";
 import { numeroDeDocumentoDesdeTexto } from "../../../../../src/primitivas/identificacion-fiscal/documento";
 import { nombreODenominacionDesdeTexto } from "../../../../../src/primitivas/texto/nombre-o-razon-social";
+import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
+import { CLAVES_DE_ERRORES_FISCALES } from "../../../../../src/capacidades/experiencia/respuesta-fiscal";
 import { partirTipeado } from "../../../../../src/capacidades/experiencia/importe-tipeado";
 import { cantidadDesdeTexto } from "../../../../../src/primitivas/cantidad/cantidad";
 import { ErrorDeValor } from "../../../../../src/primitivas/cantidad/errores";
@@ -67,6 +69,17 @@ export function conDocumento(c: ClienteEscrito, documento: DocumentoElegido): Cl
   // Cada tipo escribe y da formato distinto a su número: al cambiar de tipo se limpia (recortar un CUIT a DNI dejaría un documento válido pero equivocado).
   return { ...c, documento, numero: "" };
 }
+
+/**
+ * El servidor frenó la factura porque el total llega al tope y el cliente no está identificado (PR-VFCP-TOPE-CF, RG 5700/2025): la pantalla pide documento y nombre en ese momento. NO calcula el
+ * tope (lo decide el servidor, que lo lee de la plataforma): solo reconoce ESE rechazo por su texto aprobado.
+ */
+export const esElAvisoDelTope = (error: ErrorPublico): boolean =>
+  error.clave === CLAVES_DE_ERRORES_FISCALES.FISCAL_CONSUMIDOR_FINAL_SOBRE_EL_TOPE;
+
+/** Al pedirle que identifique a quien compra, el tipo de documento pasa de «Consumidor final» a «DNI» (la maqueta de PR-VFCP-TOPE-CF) para que aparezcan los campos; lo escrito se conserva. */
+export const clienteParaIdentificar = (c: ClienteEscrito): ClienteEscrito =>
+  c.documento === "SIN_IDENTIFICAR" ? conDocumento(c, "DNI") : c;
 
 /** El consumidor final no escribe nada más: se manda sin documento ni nombre y con su condición (D-24). */
 export const esConsumidorFinal = (c: ClienteEscrito): boolean => c.documento === "SIN_IDENTIFICAR";

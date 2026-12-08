@@ -31,6 +31,7 @@ export const CLAVES_DE_ERRORES_FISCALES = {
   FISCAL_RECEPTOR_INVALIDO_PARA_A: "error.fiscal_receptor_invalido_para_a",
   FISCAL_RECEPTOR_IGUAL_AL_EMISOR: "error.fiscal_receptor_igual_al_emisor",
   FISCAL_RECEPTOR_NO_CATEGORIZADO: "error.fiscal_receptor_no_categorizado",
+  FISCAL_CONSUMIDOR_FINAL_SOBRE_EL_TOPE: "error.fiscal_consumidor_final_sobre_el_tope",
   FISCAL_SIN_RENGLONES: "error.fiscal_sin_renglones",
   FISCAL_DEMASIADOS_RENGLONES: "error.fiscal_demasiados_renglones",
   FISCAL_RENGLON_INVALIDO: "error.fiscal_renglon_invalido",

@@ -52,6 +52,7 @@ describe("armarPlataforma", () => {
       "desactivarValorDeLista",
       "reactivarValorDeLista",
     ]);
+    expect(Object.keys(plataforma.casosDeUsoDelTope())).toEqual(["cargarTopeDeConsumidorFinal"]);
     expect(Object.keys(plataforma.consultasDeListas())).toEqual(["listarValoresDeLista"]);
     expect(Object.keys(plataforma.casosDeUsoDeSoporte())).toEqual(
       expect.arrayContaining(["explicarPorQue", "registrarReferenciaDeError"]),

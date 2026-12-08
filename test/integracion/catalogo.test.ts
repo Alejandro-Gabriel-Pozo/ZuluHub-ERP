@@ -252,6 +252,7 @@ const TABLAS_DE_NEGOCIO = [
   "saldo_de_linea_de_orden",
   "diferencia_de_compra",
   "diferencia_de_jornada_cerrada", // 0152
+  "tope_de_consumidor_final", // 0153
   "vinculo_de_diferencia",
   "cobertura_de_documento",
   "devolucion_a_proveedor",
@@ -701,6 +702,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "accion_introducida",
           ].map((t) => `${t}:SELECT`), // 0094
           "tenant:SELECT",
+          "tope_de_consumidor_final:SELECT", // 0153
           "trabajo:SELECT",
           "traspaso_gerencia:SELECT",
           "valor_de_lista:SELECT", // 0027: las listas del sistema
@@ -1471,6 +1473,17 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
         ...["tenant_id", "numero", "sentido", "politica_version", "arrepentimiento_hasta"].map(
           (c) => `condiciones_de_cambio_de_plan.${c}`,
         ),
+        // 0153: el tope de consumidor final (la plataforma inserta por columna; `id` y `cargado_en` los pone la base)
+        ...[
+          "numero",
+          "importe_en_centavos",
+          "moneda",
+          "vigente_desde",
+          "norma",
+          "cargado_por",
+          "motivo",
+          "anula_a",
+        ].map((c) => `tope_de_consumidor_final.${c}`),
         ...["tenant_id", "numero_arrepentido", "numero_nuevo", "motivo", "registrado_por"].map(
           (c) => `arrepentimiento_de_plan.${c}`,
         ),

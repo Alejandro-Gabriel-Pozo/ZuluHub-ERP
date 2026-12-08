@@ -93,6 +93,7 @@ const TABLAS_LEGIBLES = [
   "politica_de_cambio_de_plan", // 0089: la política de cambio de plan, sus condiciones por cambio y los arrepentimientos
   "condiciones_de_cambio_de_plan",
   "arrepentimiento_de_plan",
+  "tope_de_consumidor_final", // 0153: la plataforma lee y agrega versiones del tope de consumidor final sin identificar (solo inserción)
   "ajuste_de_perilla",
   "modulo_de_empresa",
   "plantilla_de_rol", // 0094 (permisos configurables): la plataforma lee las plantillas, los pisos y las acciones introducidas
@@ -539,6 +540,11 @@ describe.skipIf(base === null)("plataforma: la migración 0004 contra una base r
           "politica_de_cambio_de_plan.politica_de_cambio_de_plan_plataforma_leer:SELECT:PERMISSIVE",
           "politica_de_cambio_de_plan.politica_de_cambio_de_plan_plataforma_admin_alta:INSERT:RESTRICTIVE",
           "politica_de_cambio_de_plan.politica_de_cambio_de_plan_plataforma_con_actor:SELECT:RESTRICTIVE",
+          // 0153: el tope de consumidor final (solo inserción; la política de alta pide que quien carga sea el actor de la sesión)
+          "tope_de_consumidor_final.tope_de_consumidor_final_plataforma_alta:INSERT:PERMISSIVE",
+          "tope_de_consumidor_final.tope_de_consumidor_final_plataforma_leer:SELECT:PERMISSIVE",
+          "tope_de_consumidor_final.tope_de_consumidor_final_plataforma_admin_alta:INSERT:RESTRICTIVE",
+          "tope_de_consumidor_final.tope_de_consumidor_final_plataforma_con_actor:SELECT:RESTRICTIVE",
           "condiciones_de_cambio_de_plan.condiciones_de_cambio_de_plan_plataforma_alta:INSERT:PERMISSIVE",
           "condiciones_de_cambio_de_plan.condiciones_de_cambio_de_plan_plataforma_leer:SELECT:PERMISSIVE",
           "condiciones_de_cambio_de_plan.condiciones_de_cambio_de_plan_plataforma_admin_alta:INSERT:RESTRICTIVE",
