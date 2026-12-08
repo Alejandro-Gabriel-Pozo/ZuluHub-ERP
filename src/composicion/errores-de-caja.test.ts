@@ -75,6 +75,43 @@ describe("traducirErrorDeCaja", () => {
   });
 
   it.each([
+    "CAJA_DE_OTRA_SUCURSAL",
+    "COBRANZA_DE_OTRA_SUCURSAL",
+    "COBRANZA_NO_ENCONTRADA",
+    "SIN_COBRO_PARA_DEVOLVER",
+    "LINEAS_INVALIDAS",
+    "LINEA_REPETIDA",
+    "DEVOLUCION_SUPERA_LO_COBRADO",
+    "DEVOLUCION_NO_ENCONTRADA",
+    "DEVOLUCION_YA_ANULADA",
+    "DEVOLUCION_DE_TICKET_ANULADO",
+    "DEVOLUCION_NO_DISPONIBLE",
+    "MEDIO_NO_ADMITIDO",
+    "MOVIMIENTO_CON_DEVOLUCION",
+    "RUBRO_OBLIGATORIO",
+    "RUBRO_NO_ADMITIDO",
+    "RUBRO_NO_ENCONTRADO",
+    "RUBRO_INACTIVO",
+    // El ingreso de dinero sin ticket y su anulación (PR-E1).
+    "TERCERO_INVALIDO",
+    "CONCEPTO_INVALIDO",
+    "COBROS_INVALIDOS",
+    "ORIGEN_INVALIDO",
+    "INGRESO_NO_ENCONTRADO",
+    "INGRESO_YA_ANULADO",
+    "INGRESO_CON_DEVOLUCION",
+  ])("la devolución, el rubro y el ingreso de dinero: %s sale como el genérico", (error) => {
+    expect(traducirErrorDeCaja(error)).toEqual({ codigo: "CAJA_ACCION_NO_PERMITIDA" });
+  });
+
+  it.each([
+    ["SERVICIO_ABIERTO", "CAJA_SERVICIO_ABIERTO"],
+    ["CAJA_SIN_EFECTIVO_SUFICIENTE", "CAJA_SIN_EFECTIVO_SUFICIENTE"],
+  ])("%s sale con su texto propio (%s)", (error, codigo) => {
+    expect(traducirErrorDeCaja(error)).toEqual({ codigo });
+  });
+
+  it.each([
     ["JORNADA_EN_AUDITORIA", "CIERRE_DIA_EN_CIERRE"],
     ["JORNADA_CERRADA", "CIERRE_DIA_CERRADO"],
   ])(

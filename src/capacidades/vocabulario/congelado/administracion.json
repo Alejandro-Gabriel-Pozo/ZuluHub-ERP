@@ -1417,6 +1417,19 @@
       "decision": "DEC-IDE-002"
     }
   },
+  "roles.accion.ingresos_de_dinero.registrar": {
+    "porDefecto": "Registrar ingresos de dinero a la caja",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-002"
+    }
+  },
   "roles.accion.jornadas.ver": {
     "porDefecto": "Ver las jornadas",
     "usos": [
