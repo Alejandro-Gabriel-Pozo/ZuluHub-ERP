@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { cobrosConVinculoVigente } from "../../src/modulos/venta_sin_emision/publico";
 import { ok, type Resultado } from "../../src/primitivas/resultado/resultado";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
 import { hoyDeNegocio } from "./reloj-de-la-corrida";
@@ -354,6 +355,42 @@ describe.skipIf(base === null)(
             ),
           ).toBe(1);
         }
+      });
+    });
+
+    describe("lectura para caja", () => {
+      it("cobrosConVinculoVigente devuelve solo los cobros de la empresa con un vínculo vigente; desvinculado o anulado el comprobante, deja de figurar", async () => {
+        const [a, b] = await cobros("10.00", "20.00");
+        const c = await comprobante();
+        valor(
+          await casos.vincularCobrosAlComprobante(m.ctx(), {
+            comprobanteId: c.id,
+            cobros: [{ cobroId: a as string, importeCubierto: "10.00" }],
+          }),
+        );
+        const leer = async (ctx = m.ctx(), empresa = m.empresa) => [
+          ...valor(
+            await entorno.ejecutar({ contexto: ctx }, async (tx) =>
+              ok(
+                await cobrosConVinculoVigente(tx, empresa, [
+                  a as string,
+                  b as string,
+                  "no-es-un-id",
+                  (a as string).toUpperCase(),
+                ]),
+              ),
+            ),
+          ),
+        ];
+        expect(await leer()).toEqual([a]);
+        valor(
+          await casos.desvincularCobroDelComprobante(m.ctx(), {
+            comprobanteId: c.id,
+            cobroId: a as string,
+            motivo: "No era esa factura",
+          }),
+        );
+        expect(await leer()).toEqual([]);
       });
     });
 

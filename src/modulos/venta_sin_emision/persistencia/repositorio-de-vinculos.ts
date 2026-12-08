@@ -53,6 +53,11 @@ export interface RepositorioDeVinculos {
     persona: string,
     motivo: string,
   ): Promise<VinculoDeCobro | null>;
+  /** De esos cobros (de la empresa), los que tienen un vínculo vigente con un comprobante cargado: solo lectura, para que caja sepa cuáles no puede anular sin desvincular antes. */
+  cobrosConVinculoVigente(
+    empresa: EmpresaId,
+    cobroIds: readonly string[],
+  ): Promise<ReadonlySet<string>>;
   /** De esos tickets, los que tienen al menos un cobro vinculado a un comprobante cargado vigente Y todos sus cobros sin anular vinculados (salen de «Pendientes de facturar»; S6: si falta uno, el ticket se sigue viendo). */
   ticketsConVinculoVigente(
     empresa: EmpresaId,
@@ -173,6 +178,22 @@ export function crearRepositorioDeVinculos(db: Kysely<VentaSinEmisionDb>): Repos
         .returning(COLUMNAS)
         .executeTakeFirst();
       return fila === undefined ? null : aVinculo(fila);
+    },
+
+    async cobrosConVinculoVigente(empresa, cobroIds) {
+      const validos = [...new Set(cobroIds.map((id) => id.toLowerCase()))].filter((id) =>
+        ES_UUID.test(id),
+      );
+      if (validos.length === 0) return new Set();
+      const filas = await db
+        .selectFrom("vinculo_de_cobro_de_venta_cargada")
+        .select("cobro_id")
+        .distinct()
+        .where("empresa_id", "=", empresa)
+        .where("vigente", "=", true)
+        .where("cobro_id", "in", validos)
+        .execute();
+      return new Set(filas.map((f) => f.cobro_id));
     },
 
     async ticketsConVinculoVigente(empresa, ticketIds) {
