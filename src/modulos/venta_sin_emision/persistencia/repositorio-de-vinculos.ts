@@ -189,29 +189,32 @@ export function crearRepositorioDeVinculos(db: Kysely<VentaSinEmisionDb>): Repos
         .where("ct.empresa_id", "=", empresa)
         .where("ct.ticket_id", "in", validos)
         .where("co.origen_tipo", "=", ORIGEN_DEL_COBRO_DE_TICKET)
-        .where(({ exists, not, selectFrom }) =>
-          not(
-            exists(
-              selectFrom("movimiento_caja as an")
+        .where((eb) =>
+          eb.not(
+            eb.exists(
+              eb
+                .selectFrom("movimiento_caja as an")
                 .select("an.id")
                 .whereRef("an.empresa_id", "=", "co.empresa_id")
                 .whereRef("an.anula_a", "=", "co.movimiento_id"),
             ),
           ),
         )
-        .where(({ exists, selectFrom }) =>
-          exists(
-            selectFrom("vinculo_de_cobro_de_venta_cargada as v")
+        .where((eb) =>
+          eb.exists(
+            eb
+              .selectFrom("vinculo_de_cobro_de_venta_cargada as v")
               .select("v.id")
               .whereRef("v.empresa_id", "=", "co.empresa_id")
               .whereRef("v.cobro_id", "=", "co.movimiento_id")
               .where("v.vigente", "=", true),
           ),
         )
-        .where(({ not, exists, selectFrom }) =>
-          not(
-            exists(
-              selectFrom("cobranza_de_ticket as ct2")
+        .where((eb) =>
+          eb.not(
+            eb.exists(
+              eb
+                .selectFrom("cobranza_de_ticket as ct2")
                 .innerJoin("cobro as co2", (join) =>
                   join
                     .onRef("co2.empresa_id", "=", "ct2.empresa_id")
@@ -221,20 +224,22 @@ export function crearRepositorioDeVinculos(db: Kysely<VentaSinEmisionDb>): Repos
                 .whereRef("ct2.empresa_id", "=", "ct.empresa_id")
                 .whereRef("ct2.ticket_id", "=", "ct.ticket_id")
                 .where("co2.origen_tipo", "=", ORIGEN_DEL_COBRO_DE_TICKET)
-                .where(({ not: no, exists: hay, selectFrom: de }) =>
-                  no(
-                    hay(
-                      de("movimiento_caja as an2")
+                .where((eb3) =>
+                  eb3.not(
+                    eb3.exists(
+                      eb3
+                        .selectFrom("movimiento_caja as an2")
                         .select("an2.id")
                         .whereRef("an2.empresa_id", "=", "co2.empresa_id")
                         .whereRef("an2.anula_a", "=", "co2.movimiento_id"),
                     ),
                   ),
                 )
-                .where(({ not: no, exists: hay, selectFrom: de }) =>
-                  no(
-                    hay(
-                      de("vinculo_de_cobro_de_venta_cargada as v2")
+                .where((eb3) =>
+                  eb3.not(
+                    eb3.exists(
+                      eb3
+                        .selectFrom("vinculo_de_cobro_de_venta_cargada as v2")
                         .select("v2.id")
                         .whereRef("v2.empresa_id", "=", "co2.empresa_id")
                         .whereRef("v2.cobro_id", "=", "co2.movimiento_id")
