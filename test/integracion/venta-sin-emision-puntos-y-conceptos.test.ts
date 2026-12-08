@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import type { ContextoOperativo } from "../../src/contexto/contexto";
+import { sucursalId } from "../../src/primitivas/identificadores/marca";
 import { ERRORES_DE_VENTA_SIN_EMISION_POR_RESTRICCION } from "../../src/modulos/venta_sin_emision/publico";
 import type { Resultado } from "../../src/primitivas/resultado/resultado";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
@@ -559,7 +560,7 @@ describe.skipIf(base === null)("venta sin emisión: puntos de venta externos y c
           ...tx,
           autorizacion: {
             ...tx.autorizacion,
-            sucursalesDelActor: () => Promise.resolve([otraSucursal]),
+            sucursalesDelActor: () => Promise.resolve([sucursalId(otraSucursal)]),
           },
         })),
       );
