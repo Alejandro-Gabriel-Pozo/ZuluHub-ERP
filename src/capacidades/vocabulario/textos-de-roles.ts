@@ -160,6 +160,12 @@ export const TEXTOS_DE_ROLES = {
     usos: usoDe("armarElFormularioDeRol"),
     fuente: APROBADO,
   },
+  // CVC-2a: el título del grupo de los diez permisos de «Comprobantes de venta cargados» en la ficha de un rol: el nombre aprobado del módulo (DEC-CVC-012), propuesto, pendiente de la aceptación del orquestador (DEC-IDE-009).
+  "roles.modulo.venta_sin_emision": {
+    porDefecto: "Comprobantes de venta cargados",
+    usos: usoDe("armarElFormularioDeRol"),
+    fuente: { decision: "DEC-IDE-009" },
+  },
   "roles.historial.titulo": {
     porDefecto: "Historial",
     usos: usoDe("armarElHistorialDelRol"),

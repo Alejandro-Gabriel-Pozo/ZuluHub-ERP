@@ -630,6 +630,7 @@ describe.skipIf(base === null)("soporte de plataforma: consultas de nivel 1", ()
         "produccion",
         "salon",
         "stock",
+        "venta_sin_emision",
         "ventas",
         "vidriera",
       ]);
