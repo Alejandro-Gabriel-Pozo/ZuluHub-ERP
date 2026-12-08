@@ -70,7 +70,7 @@ BEGIN
   END IF;
   SELECT ca.sucursal_id INTO v_sucursal FROM public.sesion_caja s
     JOIN public.caja ca ON ca.id = s.caja_id AND ca.empresa_id = s.empresa_id
-    WHERE s.id = v_cobro.sesion_id AND s.empresa_id = NEW.empresa_id;
+    WHERE s.id = v_cobro.sesion_id AND s.empresa_id = NEW.empresa_id FOR SHARE OF s;  -- la sesión de caja del cobro, FOR SHARE: quien anula un cobro toma esa sesión FOR UPDATE (caja), así vincular y anular se turnan
   IF v_sucursal IS DISTINCT FROM v_comprobante.sucursal_id THEN
     RAISE EXCEPTION 'el cobro es de otra sucursal que el comprobante' USING ERRCODE = '23514', CONSTRAINT = 'vcvc_otra_sucursal';
   END IF;
