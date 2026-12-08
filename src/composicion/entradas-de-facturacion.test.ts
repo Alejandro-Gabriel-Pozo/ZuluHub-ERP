@@ -154,6 +154,18 @@ describe("entradaDeFactura", () => {
       "receptor.condicionIva",
     ],
     [
+      "una condición de IVA sin elegir (el «Elegí una opción» de la pantalla no es un valor)",
+      factura({
+        receptor: {
+          nombre: "Marta Gómez",
+          documento: { tipo: "DNI", numero: "30123456" },
+          condicionIva: "",
+          domicilio: null,
+        },
+      }),
+      "receptor.condicionIva",
+    ],
+    [
       "un documento sin número",
       factura({
         receptor: {

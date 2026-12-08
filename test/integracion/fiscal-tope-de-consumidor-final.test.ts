@@ -181,6 +181,75 @@ describe.skipIf(base === null)("tope de consumidor final: la emisión (versión 
     }
   });
 
+  describe("el receptor: documento y condición frente al IVA (brief §5-10)", () => {
+    const receptorCon = (
+      documento: object,
+      condicionIva: string,
+      nombre: string | null = "Marta Gómez",
+    ) => ({ nombre, documento, condicionIva, domicilio: "Av. Siempreviva 742" }) as never;
+
+    it.each([
+      ["CUIT con el dígito verificador mal", { tipo: "CUIT", numero: "20123456789" }],
+      ["CUIL con el dígito verificador mal", { tipo: "CUIL", numero: "20123456780" }],
+      ["DNI con cero a la izquierda", { tipo: "DNI", numero: "012345678" }],
+      ["DNI de 5 cifras", { tipo: "DNI", numero: "12345" }],
+      ["DNI de 10 cifras", { tipo: "DNI", numero: "1234567890" }],
+      ["pasaporte de 5 caracteres", { tipo: "PASAPORTE", numero: "AB123" }],
+      ["pasaporte de 10 caracteres", { tipo: "PASAPORTE", numero: "AB12345678" }],
+      ["pasaporte sin una cifra distinta de cero", { tipo: "PASAPORTE", numero: "ABCDEF000" }],
+      ["un carácter raro en el DNI", { tipo: "DNI", numero: "1234567<" }],
+    ])(
+      "%s: RECEPTOR_INVALIDO en el documento, cero filas y la clave libre",
+      async (_nombre, documento) => {
+        const { e, reloj, casos } = await preparar();
+        const antes = await rastro(e);
+        const pedido = facturaManual(e, { receptor: receptorCon(documento, "CONSUMIDOR_FINAL") });
+        expect(await casos.emitirComprobanteManual(e.como(reloj.ahora()), pedido)).toEqual({
+          ok: false,
+          error: { codigo: "RECEPTOR_INVALIDO", campo: "documento" },
+        });
+        expect(await rastro(e)).toEqual(antes);
+        // La clave quedó libre: el mismo pedido corregido se emite.
+        const corregido = { ...pedido, receptor: DNI };
+        expect((await casos.emitirComprobanteManual(e.como(reloj.ahora()), corregido)).ok).toBe(
+          true,
+        );
+      },
+    );
+
+    it("CUIL con la condición «Responsable inscripto»: RECEPTOR_INVALIDO_PARA_A (la A exige CUIT), sin escribir", async () => {
+      const { e, reloj, casos } = await preparar();
+      const antes = await rastro(e);
+      const r = await casos.emitirComprobanteManual(
+        e.como(reloj.ahora()),
+        facturaManual(e, {
+          receptor: receptorCon({ tipo: "CUIL", numero: "20123456786" }, "RESPONSABLE_INSCRIPTO"),
+        }),
+      );
+      expect(r).toEqual({ ok: false, error: { codigo: "RECEPTOR_INVALIDO_PARA_A" } });
+      expect(await rastro(e)).toEqual(antes);
+    });
+
+    it("CUIT con «Responsable inscripto» sale como factura A y NO entra al tope; CUIT o CUIL declarando «Consumidor final» sale como B (el límite: no hay consulta al padrón de ARCA)", async () => {
+      const { e, reloj, casos } = await preparar();
+      const comoA = await casos.emitirComprobanteManual(
+        e.como(reloj.ahora()),
+        facturaManual(e, { receptor: receptorInscripto, renglones: por("25000000.00") }),
+      );
+      expect(comoA.ok && comoA.valor.tipo).toBe("FACTURA_A");
+      for (const documento of [
+        { tipo: "CUIT", numero: "20123456786" },
+        { tipo: "CUIL", numero: "20123456786" },
+      ]) {
+        const comoB = await casos.emitirComprobanteManual(
+          e.como(reloj.ahora()),
+          facturaManual(e, { receptor: receptorCon(documento, "CONSUMIDOR_FINAL") }),
+        );
+        expect(comoB.ok && comoB.valor.tipo, JSON.stringify(documento)).toBe("FACTURA_B");
+      }
+    });
+  });
+
   it("el rechazo no deja rastro ni consume la clave: reenviar con documento y la MISMA clave da UNA factura", async () => {
     const { e, reloj, casos } = await preparar();
     const clave = facturaManual(e).clave;

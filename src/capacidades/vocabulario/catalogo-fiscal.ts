@@ -85,7 +85,8 @@ export const TEXTOS_DE_FISCAL = {
   },
   // El tope de consumidor final sin identificar (RG 5700/2025, control 10015): texto APROBADO tal cual por el dueño el 07/12/2026 (maqueta v2 y brief PR-VFCP-TOPE-CF, §6).
   "error.fiscal_consumidor_final_sobre_el_tope": {
-    porDefecto: "Con este monto hay que identificar a quien compra. Cargá su documento y su nombre.",
+    porDefecto:
+      "Con este monto hay que identificar a quien compra. Cargá su documento y su nombre.",
     largoMaximo: 160,
     usos: "pendiente",
     fuente: { decision: "DEC-FIS-001" },
