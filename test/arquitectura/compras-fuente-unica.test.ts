@@ -12,21 +12,22 @@ import {
   SELLO_DE_NIVEL_DEL_GASTO,
   SELLOS_DE_NIVEL_DEL_COMPROBANTE,
 } from "../../src/modulos/compras/dominio/niveles";
+import { CONDICIONES_DE_IVA_DE_LA_EMPRESA } from "../../src/modulos/compras/dominio/comprobante";
 import {
-  ALICUOTAS_DE_COMPRA,
-  CONDICIONES_DE_IVA_DE_LA_EMPRESA,
+  ALICUOTAS_DE_COMPROBANTE,
   FICHA_DE_TIPO_DE_COMPROBANTE,
-  TIPOS_DE_COMPROBANTE_DE_PROVEEDOR,
-} from "../../src/modulos/compras/dominio/comprobante";
+  TIPOS_DE_COMPROBANTE_FISCAL,
+} from "../../src/primitivas/comprobante-fiscal/tipos-de-comprobante";
 
 /**
- * D-E9-9: compras no importa `fiscal` (la regla de módulos lo prohíbe), así que copia los nueve tipos de comprobante con su código de ARCA y las ocho
- * alícuotas. Esta prueba, que SÍ puede importar los dos lados, falla si la copia y el original difieren: una sola fuente de verdad con un
- * chequeo mecánico (E9 §6, H-9). Previene: una letra o una alícuota nueva en el facturador que compras no reconozca, o un código de ARCA distinto.
+ * D-E9-9: compras no importa `fiscal` (la regla de módulos lo prohíbe), así que los nueve tipos de comprobante con su código de ARCA y las ocho alícuotas viven en la
+ * primitiva `comprobante-fiscal` (CVC-0a: la usan Compras y los comprobantes de venta cargados) y `fiscal` conserva los suyos. Esta prueba, que SÍ puede importar los dos lados,
+ * falla si la primitiva y el original difieren: una sola fuente de verdad con un chequeo mecánico (E9 §6, H-9). Previene: una letra o una alícuota nueva en el facturador que
+ * quien carga comprobantes no reconozca, o un código de ARCA distinto. Lo mismo vale para los medios de pago de caja y las condiciones de IVA, que Compras sigue copiando.
  */
-describe("compras copia de fiscal los tipos de comprobante y las alícuotas, y de caja los medios, y la prueba las compara", () => {
+describe("la primitiva de comprobantes y compras copian de fiscal y de caja los tipos, las alícuotas y los medios, y la prueba los compara", () => {
   it("los nueve tipos, en el mismo orden", () => {
-    expect([...TIPOS_DE_COMPROBANTE_DE_PROVEEDOR]).toEqual([...TIPOS_DE_COMPROBANTE]);
+    expect([...TIPOS_DE_COMPROBANTE_FISCAL]).toEqual([...TIPOS_DE_COMPROBANTE]);
   });
   it("el código de ARCA de cada tipo", () => {
     for (const tipo of TIPOS_DE_COMPROBANTE) {
@@ -41,7 +42,7 @@ describe("compras copia de fiscal los tipos de comprobante y las alícuotas, y d
     }
   });
   it("las ocho alícuotas, en el mismo orden", () => {
-    expect([...ALICUOTAS_DE_COMPRA]).toEqual([...CODIGOS_DE_ALICUOTA]);
+    expect([...ALICUOTAS_DE_COMPROBANTE]).toEqual([...CODIGOS_DE_ALICUOTA]);
   });
   it("los medios de pago son los tipos de medio de caja, en el mismo orden", () => {
     expect([...MEDIOS_DE_PAGO]).toEqual([...TIPOS_DE_MEDIO]);
