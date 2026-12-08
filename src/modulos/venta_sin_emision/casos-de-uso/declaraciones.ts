@@ -1,0 +1,71 @@
+import type { DeclaracionDeCasoDeUso } from "../../../capacidades/permisos/declaracion";
+
+const ARCHIVO_DE_PRUEBAS = "test/integracion/venta-sin-emision-puntos-y-conceptos.test.ts";
+
+/**
+ * Los casos de uso de los puntos de venta externos y los conceptos de «Comprobantes de venta cargados» (CVC-2b) y la acción que cada uno exige al guard (cruce X1 de ADR-003), con
+ * cómo se repite sin duplicar (ADR-015 §4) y la prueba que lo fija. Las altas llevan clave de idempotencia (crean una fila); desactivar y reactivar son idempotentes por estado
+ * (`YA_ESTABA`); corregir un número inicial, por `SIN_CAMBIOS`. El `satisfies` de `casos-de-uso.ts` exige que sean EXACTAMENTE los declarados.
+ */
+export const DECLARACIONES = {
+  crearConceptoDeVentaCargada: {
+    accion: "ventas_cargadas.administrar_conceptos",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: ARCHIVO_DE_PRUEBAS,
+        it: "crear un concepto dos veces con la misma clave deja uno solo y una auditoría y devuelve yaExistia; con otro contenido, CLAVE_REUTILIZADA",
+      },
+    },
+  },
+  desactivarConceptoDeVentaCargada: {
+    accion: "ventas_cargadas.administrar_conceptos",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: ARCHIVO_DE_PRUEBAS,
+        it: "desactivar un concepto dos veces: la segunda devuelve yaEstaba y no escribe ni audita",
+      },
+    },
+  },
+  altaDePuntoDeVentaExterno: {
+    accion: "ventas_cargadas.administrar_puntos_de_venta",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: ARCHIVO_DE_PRUEBAS,
+        it: "dar de alta un punto dos veces con la misma clave deja uno solo y una auditoría y devuelve yaExistia; con otro contenido, CLAVE_REUTILIZADA",
+      },
+    },
+  },
+  desactivarPuntoDeVentaExterno: {
+    accion: "ventas_cargadas.administrar_puntos_de_venta",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: ARCHIVO_DE_PRUEBAS,
+        it: "desactivar un punto dos veces: la segunda devuelve yaEstaba y no escribe ni audita",
+      },
+    },
+  },
+  reactivarPuntoDeVentaExterno: {
+    accion: "ventas_cargadas.administrar_puntos_de_venta",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: ARCHIVO_DE_PRUEBAS,
+        it: "reactivar un punto dos veces: la segunda devuelve yaEstaba y no escribe ni audita",
+      },
+    },
+  },
+  corregirNumeroInicialDelPunto: {
+    accion: "ventas_cargadas.administrar_puntos_de_venta",
+    repeticion: {
+      regla: "SIN_CAMBIOS",
+      prueba: {
+        archivo: ARCHIVO_DE_PRUEBAS,
+        it: "corregir el número inicial al valor que ya tiene devuelve yaEstaba y no escribe ni audita",
+      },
+    },
+  },
+} as const satisfies Record<string, DeclaracionDeCasoDeUso>;
