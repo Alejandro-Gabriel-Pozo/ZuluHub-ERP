@@ -35,6 +35,11 @@ export interface RepositorioDeConceptos {
   porNombreClave(empresa: EmpresaId, nombreClave: string): Promise<Concepto | null>;
   /** El concepto tomado `FOR UPDATE`: desactivarlo y usarlo en un renglón a la vez se serializan. */
   bloquear(empresa: EmpresaId, id: string): Promise<Concepto | null>;
+  /**
+   * Los conceptos que usa un comprobante, tomados `FOR SHARE`: cargar con el mismo concepto a la vez NO se serializa, pero desactivarlo (`FOR UPDATE`) espera a quien lo está usando.
+   * Devuelve solo los que existen en la empresa; el que falta lo detecta quien llama.
+   */
+  tomarParaUsar(empresa: EmpresaId, ids: readonly string[]): Promise<readonly Concepto[]>;
   /** Todos, por nombre; los desactivados solo si se piden. */
   listar(empresa: EmpresaId, incluirDesactivados: boolean): Promise<readonly Concepto[]>;
   /** `null` si la versión ya no es la esperada. */
@@ -125,6 +130,19 @@ export function crearRepositorioDeConceptos(db: Kysely<VentaSinEmisionDb>): Repo
         .forUpdate()
         .executeTakeFirst();
       return fila === undefined ? null : aConcepto(fila);
+    },
+    async tomarParaUsar(empresa, ids) {
+      const validos = [...new Set(ids)].filter((id) => ES_UUID.test(id));
+      if (validos.length === 0) return [];
+      const filas = await db
+        .selectFrom("concepto_de_venta_cargada")
+        .select(COLUMNAS)
+        .where("empresa_id", "=", empresa)
+        .where("id", "in", validos)
+        .orderBy("id")
+        .forShare()
+        .execute();
+      return filas.map(aConcepto);
     },
     async listar(empresa, incluirDesactivados) {
       let consulta = db

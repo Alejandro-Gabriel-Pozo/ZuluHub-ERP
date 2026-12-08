@@ -1,8 +1,9 @@
 import type { Generated } from "kysely";
 
 /**
- * Las tablas de «Comprobantes de venta cargados» que usa CVC-2b (migración 0154): los puntos de venta externos con su número inicial por tipo y los conceptos. Las horas, la
- * versión y el id los fija la base; el estado y el rastro de un punto solo cambian por sus casos de uso (privilegio por columna y disparador de transición).
+ * Las tablas de «Comprobantes de venta cargados» que usan CVC-2b y CVC-2c (migración 0154): los puntos de venta externos con su número inicial por tipo, los conceptos y el comprobante con
+ * sus líneas y su importe por alícuota. Las horas, la versión, el id y la fecha de negocio los fija la base; el estado y el rastro solo cambian por los casos de uso (privilegio por columna y
+ * disparadores de transición). Los importes son `numeric(18,2)`: la base los entrega como texto decimal, nunca como `number` (ADR-006).
  */
 export type VentaSinEmisionDb = {
   punto_de_venta_externo: {
@@ -43,5 +44,69 @@ export type VentaSinEmisionDb = {
     creado_en: Generated<Date>;
     actualizado_en: Generated<Date>;
     version: Generated<number>;
+  };
+  comprobante_de_venta_cargado: {
+    id: Generated<string>;
+    empresa_id: string;
+    punto_de_venta_externo_id: string;
+    sucursal_id: string;
+    clase: string;
+    tipo: string;
+    numero: number;
+    fecha_del_comprobante: string;
+    fecha_de_servicio_desde: string | null;
+    fecha_de_servicio_hasta: string | null;
+    fecha_de_vencimiento_de_pago: string | null;
+    cliente_id: string | null;
+    receptor_documento: string | null;
+    receptor_nombre: string | null;
+    factura_asociada_id: string | null;
+    reemplaza_a: string | null;
+    neto_gravado: string | null;
+    no_gravado: string | null;
+    exento: string | null;
+    iva: string | null;
+    total: string;
+    moneda: Generated<string>;
+    medio_de_pago_id: string | null;
+    a_cuenta: Generated<boolean>;
+    referencia: string | null;
+    cae: string | null;
+    cae_vencimiento: string | null;
+    origen: Generated<"MANUAL" | "ARCA">;
+    importacion_id: string | null;
+    fila_de_importacion: number | null;
+    estado: Generated<"PENDIENTE_DE_COMPLETAR" | "REGISTRADO" | "ANULADO">;
+    fecha_negocio: Generated<string>;
+    registrado_en: Generated<Date>;
+    registrado_por: string;
+    clave_idempotencia: string;
+    huella: string;
+    completado_por: string | null;
+    completado_en: Date | null;
+    anulado_por: string | null;
+    anulado_en: Date | null;
+    motivo_de_anulacion: string | null;
+    actualizado_en: Generated<Date>;
+    version: Generated<number>;
+  };
+  linea_de_venta_cargada: {
+    empresa_id: string;
+    comprobante_id: string;
+    numero: number;
+    concepto_id: string;
+    concepto_nombre: string;
+    alicuota: string;
+    neto: string;
+    iva: string;
+    registrado_en: Generated<Date>;
+  };
+  importe_por_alicuota_de_venta_cargada: {
+    empresa_id: string;
+    comprobante_id: string;
+    alicuota: string;
+    neto: string;
+    iva: string;
+    registrado_en: Generated<Date>;
   };
 };

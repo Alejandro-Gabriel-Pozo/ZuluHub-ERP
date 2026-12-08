@@ -1,6 +1,8 @@
 import type { DeclaracionDeCasoDeUso } from "../../../capacidades/permisos/declaracion";
 
 const ARCHIVO_DE_PRUEBAS = "test/integracion/venta-sin-emision-puntos-y-conceptos.test.ts";
+const ARCHIVO_DE_PRUEBAS_DEL_COMPROBANTE =
+  "test/integracion/venta-sin-emision-comprobantes.test.ts";
 
 /**
  * Los casos de uso de los puntos de venta externos y los conceptos de «Comprobantes de venta cargados» (CVC-2b) y la acción que cada uno exige al guard (cruce X1 de ADR-003), con
@@ -65,6 +67,47 @@ export const DECLARACIONES = {
       prueba: {
         archivo: ARCHIVO_DE_PRUEBAS,
         it: "corregir el número inicial al valor que ya tiene devuelve yaEstaba y no escribe ni audita",
+      },
+    },
+  },
+  // CVC-2c: el comprobante.
+  cargarComprobante: {
+    accion: "ventas_cargadas.cargar",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: ARCHIVO_DE_PRUEBAS_DEL_COMPROBANTE,
+        it: "cargar un comprobante dos veces con la misma clave deja uno solo con sus líneas y una auditoría y devuelve yaExistia; con otro contenido, CLAVE_REUTILIZADA",
+      },
+    },
+  },
+  completarComprobante: {
+    accion: "ventas_cargadas.completar",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: ARCHIVO_DE_PRUEBAS_DEL_COMPROBANTE,
+        it: "completar un pendiente dos veces: la segunda devuelve yaEstaba y no escribe ni audita",
+      },
+    },
+  },
+  anularComprobante: {
+    accion: "ventas_cargadas.anular",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: ARCHIVO_DE_PRUEBAS_DEL_COMPROBANTE,
+        it: "anular un comprobante dos veces: la segunda devuelve yaEstaba y no escribe ni audita",
+      },
+    },
+  },
+  corregirComprobante: {
+    accion: "ventas_cargadas.corregir",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: ARCHIVO_DE_PRUEBAS_DEL_COMPROBANTE,
+        it: "corregir dos veces con la misma clave deja una sola corrección y devuelve yaExistia; con otro contenido, CLAVE_REUTILIZADA",
       },
     },
   },

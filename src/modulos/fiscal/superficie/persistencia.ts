@@ -101,3 +101,9 @@ export {
   crearLecturaDePuntosActivos,
   type LecturaDePuntosActivos,
 } from "../persistencia/lectura-de-puntos-activos";
+
+// CVC-2c: solo lectura de las letras que el emisor puede emitir en una fecha, para validar la letra de un comprobante cargado a mano.
+export {
+  crearLecturaDeLetrasDelEmisor,
+  type LecturaDeLetrasDelEmisor,
+} from "../persistencia/lectura-de-letras-del-emisor";
