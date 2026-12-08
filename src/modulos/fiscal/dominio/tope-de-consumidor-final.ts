@@ -28,7 +28,7 @@ export const LARGO_MAXIMO_DE_LA_NORMA = 200;
 
 /**
  * Con qué se escribe una norma: letras latinas con tilde y ñ, dígitos, espacio, «/», «.» y «-» (lista de permitidos, no de prohibidos: «RG 5700/2025», «Resolución General 5700/2025»).
- * La base la repite en `tope_de_consumidor_final_norma_ck` y una prueba de paridad falla si difieren. SUPUESTO (ingeniero): con tildes y ñ, porque una norma se escribe en castellano.
+ * La base la repite en `tope_de_consumidor_final_norma_ck` y una prueba de paridad falla si difieren. SUPUESTO (DEC-FIS-001) (ingeniero): con tildes y ñ, porque una norma se escribe en castellano.
  */
 export const CARACTERES_PERMITIDOS_DE_LA_NORMA = "A-Za-zÀ-ÖØ-öø-ÿ0-9 /.-";
 const NORMA_PERMITIDA = new RegExp(`^[${CARACTERES_PERMITIDOS_DE_LA_NORMA}]+$`);
@@ -159,7 +159,7 @@ export function decidirCargaDelTope(
 /**
  * Decide la fila espejo que ANULA una versión mal cargada: repite su importe, su moneda, su vigencia y su norma (la base lo exige y así la tabla se lee sola) y
  * nunca se edita ni se borra nada. Se anula una versión que existe, que no es ya una anulación y que no está anulada (la base lo impone con una única).
- * Anulada, la versión anterior vuelve a regir (`topeVigente`).
+ * Anulada, la versión anterior vuelve a regir (`topeVigente`). SUPUESTO (DEC-FIS-001) (ingeniero): el brief pide «una fila espejo» sin fijar su forma; se eligió repetir los datos de lo que anula. Costo de revertir: una migración nueva.
  */
 export function decidirAnulacionDelTope(
   anulaA: number,
