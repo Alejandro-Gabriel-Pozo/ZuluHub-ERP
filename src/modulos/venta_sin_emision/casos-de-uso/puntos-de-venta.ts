@@ -47,7 +47,7 @@ const mismosIniciales = (a: readonly NumeroInicial[], b: readonly NumeroInicial[
 /**
  * Dar de alta un punto de venta externo (CVC-2b; guard `ventas_cargadas.administrar_puntos_de_venta`): número (1 a 99998), emisor, SU sucursal (en el alcance de quien lo da de alta) y el
  * número inicial de cada tipo (1 a 99.999.999, a lo sumo uno por tipo). Un número ya usado por un punto del SISTEMA activo se rechaza (`PUNTO_DEL_SISTEMA_ACTIVO`, DEC-CVC-014, con la lectura que arma la composición); uno ya usado por otro punto externo ACTIVO, `PUNTO_YA_EXISTE`. La letra permitida por la condición del emisor no se controla acá
- * (SUPUESTO: es solo un número; la valida el comprobante, CVC-2c).
+ * (acá es solo un número; la letra la valida el comprobante, CVC-2c).
  * Repetición (`CLAVE_DE_IDEMPOTENCIA`): el MISMO pedido otra vez (misma clave, mismo contenido) devuelve el punto ya creado (`yaExistia`) sin escribir ni auditar, aunque el número ya
  * lo use otro punto del sistema desde entonces; la misma clave con otro contenido es `CLAVE_REUTILIZADA`. Concurrencia: dos altas del mismo número a la vez dejan UN punto ACTIVO (el
  * alta es `INSERT ... ON CONFLICT DO NOTHING` sobre las únicas de la base). Todo (punto, números iniciales y auditoría) entra en UNA transacción: o entra todo o no entra nada.
