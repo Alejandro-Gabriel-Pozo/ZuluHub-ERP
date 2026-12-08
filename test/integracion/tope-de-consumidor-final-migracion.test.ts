@@ -214,7 +214,6 @@ describe.skipIf(base === null)("migración 0153: tope de consumidor final", () =
     await c.connect();
     try {
       const reversion = await readFile(join(CARPETA, REVERSION), "utf8");
-      const migracion = await readFile(join(CARPETA, MIGRACION), "utf8");
       const correr = async (texto: string): Promise<string | null> => {
         try {
           await c.query(`begin; ${texto}; commit;`);

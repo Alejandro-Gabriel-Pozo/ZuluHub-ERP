@@ -99,7 +99,13 @@ export function PantallaDeEmitirFactura({
   // El campo del cliente que el servidor rechazó (dueño, 2026-11-06, Q21): se marca y la pantalla vuelve al paso del cliente.
   // Cualquier edición reinicia el envío (`editado`), y con eso se va el rechazo y vuelve el paso elegido.
   const campoRechazado = estado.tipo === "rechazado" ? (estado.rechazo.campo ?? null) : null;
-  const invalidos = intentoElCliente ? camposDelClienteInvalidos(cliente) : null;
+  // El servidor pidió identificar a quien compra (el total llega al tope): aparecen los campos (tipo «DNI») y el aviso aprobado va debajo, sin perder lo escrito.
+  const avisoDelTope =
+    estado.tipo === "rechazado" && esElAvisoDelTope(estado.rechazo) ? estado.rechazo : null;
+  const clienteElegido = avisoDelTope === null ? cliente : clienteParaIdentificar(cliente);
+  // Lo que la persona identificó por pedido del tope vale para ESE total: si cambia un renglón, se limpia y los campos vuelven a ocultarse hasta que el servidor los pida otra vez.
+  const [identificadoPorElTope, setIdentificadoPorElTope] = useState(false);
+  const invalidos = intentoElCliente ? camposDelClienteInvalidos(clienteElegido) : null;
   const camposConError: CamposConError = {
     numero: campoRechazado === "receptor.documento" || invalidos?.numero === true,
     nombre: campoRechazado === "receptor.nombre" || invalidos?.nombre === true,
@@ -113,17 +119,6 @@ export function PantallaDeEmitirFactura({
     campoRechazado === "receptor.condicionIva",
   ].some(Boolean);
   const paso: 1 | 2 | 3 = rechazoDelCliente ? 1 : pasoElegido;
-  // El servidor pidió identificar a quien compra (el total llega al tope): aparecen los campos (tipo «DNI») y el aviso aprobado va debajo, sin perder lo escrito.
-  const avisoDelTope =
-    estado.tipo === "rechazado" && esElAvisoDelTope(estado.rechazo) ? estado.rechazo : null;
-  const hayAvisoDelTope = avisoDelTope !== null;
-  // Lo que la persona identificó por pedido del tope vale para ESE total: si cambia un renglón, se limpia y los campos vuelven a ocultarse hasta que el servidor los pida otra vez.
-  const [identificadoPorElTope, setIdentificadoPorElTope] = useState(false);
-  useEffect(() => {
-    if (!hayAvisoDelTope) return;
-    setCliente(clienteParaIdentificar);
-    setIdentificadoPorElTope(true);
-  }, [hayAvisoDelTope]);
   function cambioElTotal(): void {
     if (!identificadoPorElTope) return;
     setCliente(clienteInicial);
@@ -169,7 +164,7 @@ export function PantallaDeEmitirFactura({
 
   /** «Siguiente» del paso 1: no sigue si lo escrito no cumple la regla de su dato; marca el campo y se queda. */
   function seguirDelCliente(): void {
-    if (Object.values(camposDelClienteInvalidos(cliente)).some(Boolean)) {
+    if (Object.values(camposDelClienteInvalidos(clienteElegido)).some(Boolean)) {
       setIntentoElCliente(true);
       setBloqueos((n) => n + 1);
       return;
@@ -184,7 +179,7 @@ export function PantallaDeEmitirFactura({
 
   function tocarEmitir(): void {
     if (!editable || elegido === null) return;
-    emitirFactura(armarElPedido(cliente, renglones, elegido.id, discriminaIva));
+    emitirFactura(armarElPedido(clienteElegido, renglones, elegido.id, discriminaIva));
   }
 
   const nombreDelPaso = pasos.pasos[paso - 1]?.nombre;
@@ -212,12 +207,13 @@ export function PantallaDeEmitirFactura({
       >
         {paso === 1 ? (
           <PasoDelCliente
-            vista={vistaDelCliente(diccionario, cliente)}
-            cliente={cliente}
+            vista={vistaDelCliente(diccionario, clienteElegido)}
+            cliente={clienteElegido}
             conError={camposConError}
             alCambiar={(nuevo) => {
               // Al corregir, la persona se queda en el paso del cliente (el rechazo que la trajo acá se va con la edición).
               if (rechazoDelCliente) setPaso(1);
+              if (avisoDelTope !== null) setIdentificadoPorElTope(true);
               setCliente(nuevo);
               editado();
             }}
@@ -253,7 +249,7 @@ export function PantallaDeEmitirFactura({
           <>
             <PasoDeRevisar
               vista={vistaDeLaRevision(diccionario, {
-                cliente,
+                cliente: clienteElegido,
                 renglones,
                 calculo,
                 discriminaIva,

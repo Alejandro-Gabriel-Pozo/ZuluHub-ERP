@@ -91,7 +91,11 @@ export function PantallaDeEmitirDesdeUnTicket({
 
   const { estado } = envio;
   const campoRechazado = estado.tipo === "rechazado" ? (estado.rechazo.campo ?? null) : null;
-  const invalidos = intentoElCliente ? camposDelClienteInvalidos(cliente) : null;
+  // El servidor pidió identificar a quien compra (el total llega al tope): aparecen los campos (tipo «DNI») y el aviso aprobado va debajo, sin perder lo escrito.
+  const avisoDelTope =
+    estado.tipo === "rechazado" && esElAvisoDelTope(estado.rechazo) ? estado.rechazo : null;
+  const clienteElegido = avisoDelTope === null ? cliente : clienteParaIdentificar(cliente);
+  const invalidos = intentoElCliente ? camposDelClienteInvalidos(clienteElegido) : null;
   const camposConError: CamposConError = {
     numero: campoRechazado === "receptor.documento" || invalidos?.numero === true,
     nombre: campoRechazado === "receptor.nombre" || invalidos?.nombre === true,
@@ -105,13 +109,6 @@ export function PantallaDeEmitirDesdeUnTicket({
     campoRechazado === "receptor.condicionIva",
   ].some(Boolean);
   const pasoVisible: 1 | 2 = rechazoDelCliente ? 1 : paso;
-  // El servidor pidió identificar a quien compra (el total llega al tope): aparecen los campos (tipo «DNI») y el aviso aprobado va debajo, sin perder lo escrito.
-  const avisoDelTope =
-    estado.tipo === "rechazado" && esElAvisoDelTope(estado.rechazo) ? estado.rechazo : null;
-  const hayAvisoDelTope = avisoDelTope !== null;
-  useEffect(() => {
-    if (hayAvisoDelTope) setCliente(clienteParaIdentificar);
-  }, [hayAvisoDelTope]);
   const hecho = estado.tipo === "hecho";
   const incierto = estado.tipo === "incierto";
   const editable = !envio.enCurso && !incierto && !hecho;
@@ -146,7 +143,7 @@ export function PantallaDeEmitirDesdeUnTicket({
   }
 
   function seguirDelCliente(): void {
-    if (Object.values(camposDelClienteInvalidos(cliente)).some(Boolean)) {
+    if (Object.values(camposDelClienteInvalidos(clienteElegido)).some(Boolean)) {
       setIntentoElCliente(true);
       setBloqueos((n) => n + 1);
       return;
@@ -157,7 +154,7 @@ export function PantallaDeEmitirDesdeUnTicket({
 
   function tocarEmitir(): void {
     if (!editable || elegido === null) return;
-    emitirFactura(armarElPedidoDelTicket(cliente, ticket.ticketId, elegido.id));
+    emitirFactura(armarElPedidoDelTicket(clienteElegido, ticket.ticketId, elegido.id));
   }
 
   return (
@@ -184,8 +181,8 @@ export function PantallaDeEmitirDesdeUnTicket({
       >
         {pasoVisible === 1 ? (
           <PasoDelCliente
-            vista={vistaDelCliente(diccionario, cliente)}
-            cliente={cliente}
+            vista={vistaDelCliente(diccionario, clienteElegido)}
+            cliente={clienteElegido}
             conError={camposConError}
             alCambiar={(nuevo) => {
               if (rechazoDelCliente) setPaso(1);
@@ -203,7 +200,7 @@ export function PantallaDeEmitirDesdeUnTicket({
             <PasoDeRevisar
               vista={vistaDeLaRevisionDeUnTicket(diccionario, {
                 ticket,
-                cliente,
+                cliente: clienteElegido,
                 discriminaIva,
                 puntos,
                 puntoElegido,

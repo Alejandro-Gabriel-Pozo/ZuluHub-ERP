@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { REGLAS_DE_PLATAFORMA } from "../../src/capacidades/permisos/plataforma";
 import type { TxDelTope } from "../../src/plataforma/casos-de-uso/cargar-tope-de-consumidor-final";
 import {
-  DECLARACIONES_DEL_TOPE,
   crearCasosDeUsoDelTope,
   type CasosDeUsoDelTope,
+  type DECLARACIONES_DEL_TOPE,
 } from "../../src/plataforma/casos-de-uso/casos-del-tope";
 import { comoAdministrador, conRol } from "./apoyo-de-soporte";
 
