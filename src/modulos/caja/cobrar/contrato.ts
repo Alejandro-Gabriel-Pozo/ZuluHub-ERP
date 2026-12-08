@@ -22,7 +22,7 @@ import type { RepositorioDeMediosDePago } from "../persistencia/repositorio-de-m
 import type { RepositorioDeSesiones } from "../persistencia/repositorio-de-sesiones";
 
 /**
- * El puerto «cobrar» de caja para ventas (e3 §3.5; lo consume E4). Corre EN LA TRANSACCIÓN DE QUIEN LLAMA (ventas) y NO autoriza: el
+ * El puerto «cobrar» de caja para ventas (e3 §3.5; lo consumen Ventas y el ingreso de dinero de Caja, cada uno con su guard). Corre EN LA TRANSACCIÓN DE QUIEN LLAMA (ventas) y NO autoriza: el
  * permiso es el de la acción de ventas (`tickets.cobrar`); caja aplica todas sus invariantes y su aislamiento por empresa (RLS). Nunca se
  * expone al cliente: no es una acción de servidor ni una ruta (`test/arquitectura/cobrar-no-expuesto.test.ts`). Los identificadores son
  * texto UUID en minúsculas (`CajaId`, `MedioDePagoId`, `CuentaDeCobroId`, `MovimientoDeCajaId`, `SesionDeCajaId` del spec).

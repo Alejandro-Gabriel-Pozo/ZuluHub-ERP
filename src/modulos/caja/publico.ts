@@ -199,6 +199,7 @@ export {
 } from "./dominio/configuracion";
 export * from "./superficie/persistencia";
 export * from "./superficie/cierre-del-dia";
+export * from "./superficie/devoluciones-e-ingresos";
 export { DECLARACIONES as DECLARACIONES_DE_CAJA } from "./casos-de-uso/declaraciones";
 export { DECLARACIONES_DE_CONSULTAS as DECLARACIONES_DE_CONSULTAS_DE_CAJA } from "./consultas/declaraciones";
 export { crearCasosDeUsoDeCaja, type CasosDeUsoDeCaja } from "./casos-de-uso/casos-de-uso";
@@ -299,16 +300,6 @@ export type {
   ErrorAlAnularMovimientoDeCaja,
   SalidaDeAnularMovimientoDeCaja,
 } from "./casos-de-uso/anular-movimiento";
-export type {
-  EntradaDeDevolverDinero,
-  ErrorAlDevolverDinero,
-  SalidaDeDevolverDinero,
-} from "./casos-de-uso/devolver-dinero";
-export type {
-  EntradaDeAnularDevolucion,
-  ErrorAlAnularDevolucion,
-  SalidaDeAnularDevolucion,
-} from "./casos-de-uso/anular-devolucion";
 export { cajaParaVentas } from "./cobrar/caja-para-ventas";
 export { cajaParaCompras } from "./egreso/caja-para-compras";
 export type {

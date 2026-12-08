@@ -9,6 +9,8 @@ import type { MotivoDeRechazo } from "../capacidades/permisos/guard";
 import type {
   ErrorAlAbrirSesion,
   ErrorAlAnularDevolucion,
+  ErrorAlAnularIngresoDeDinero,
+  ErrorAlRegistrarIngresoDeDinero,
   ErrorAlAnularMovimientoDeCaja,
   ErrorAlCancelarCierre,
   ErrorAlCerrarSesion,
@@ -82,6 +84,8 @@ type ErrorDeCaja =
   | ErrorAlAnularMovimientoDeCaja
   | ErrorAlDevolverDinero
   | ErrorAlAnularDevolucion
+  | ErrorAlRegistrarIngresoDeDinero
+  | ErrorAlAnularIngresoDeDinero
   | ErrorAlConsultarCobrosDevolubles
   | ErrorAlConsultarElEstadoDeLaCaja
   | ErrorAlVerLaUltimaSesion
@@ -167,6 +171,14 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCaja | Codigo
   DEVOLUCION_DE_TICKET_ANULADO: "CAJA_ACCION_NO_PERMITIDA",
   DEVOLUCION_NO_DISPONIBLE: "CAJA_ACCION_NO_PERMITIDA",
   MEDIO_NO_ADMITIDO: "CAJA_ACCION_NO_PERMITIDA",
+  // El ingreso de dinero sin ticket y su anulación (PR-E1): sin texto aprobado propio, todos el genérico.
+  TERCERO_INVALIDO: "CAJA_ACCION_NO_PERMITIDA",
+  CONCEPTO_INVALIDO: "CAJA_ACCION_NO_PERMITIDA",
+  COBROS_INVALIDOS: "CAJA_ACCION_NO_PERMITIDA",
+  ORIGEN_INVALIDO: "CAJA_ACCION_NO_PERMITIDA",
+  INGRESO_NO_ENCONTRADO: "CAJA_ACCION_NO_PERMITIDA",
+  INGRESO_YA_ANULADO: "CAJA_ACCION_NO_PERMITIDA",
+  INGRESO_CON_DEVOLUCION: "CAJA_ACCION_NO_PERMITIDA",
   // El piso de cero del efectivo (DEC-CAJ-100/103): texto aprobado propio, con el motivo corregible (pagar por otro medio o abrir con más fondo).
   CAJA_SIN_EFECTIVO_SUFICIENTE: "CAJA_SIN_EFECTIVO_SUFICIENTE",
   // La imputación de una salida de gasto (GS-CAJA): sin texto propio aprobado, el genérico.

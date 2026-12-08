@@ -93,6 +93,38 @@ describe("anular un movimiento de caja", () => {
     });
   });
 
+  it("la excepción del ingreso de dinero: solo con la marca y solo para el cobro del origen caja.movimiento_de_dinero", () => {
+    const deIngreso: MovimientoAnulable = {
+      ...cobro,
+      origen: { tipo: "caja.movimiento_de_dinero", id: "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d" },
+    };
+    // Sin la marca, el cobro de un ingreso sigue rechazado (la anulación genérica no lo toca).
+    expect(anular({ movimiento: deIngreso })).toMatchObject({
+      ok: false,
+      error: { codigo: "MOVIMIENTO_CON_ORIGEN", origenTipo: "caja.movimiento_de_dinero" },
+    });
+    expect(anular({ movimiento: deIngreso, anulaUnIngresoDeDinero: true }).ok).toBe(true);
+    // Con la marca, el cobro de un ticket sigue rechazado: la excepción es de UN origen.
+    expect(anular({ movimiento: cobro, anulaUnIngresoDeDinero: true })).toMatchObject({
+      ok: false,
+      error: { codigo: "MOVIMIENTO_CON_ORIGEN", origenTipo: "ventas.cobranza_de_ticket" },
+    });
+    // Las demás reglas siguen valiendo: el operador solo anula lo suyo y la sesión tiene que estar abierta.
+    expect(
+      anular({
+        movimiento: deIngreso,
+        anulaUnIngresoDeDinero: true,
+        actor: { personaId: OTRA, puedeAnularDeOtros: false },
+      }),
+    ).toEqual({ ok: false, error: "MOVIMIENTO_DE_OTRA_PERSONA" });
+    expect(
+      anular({ movimiento: deIngreso, anulaUnIngresoDeDinero: true, sesion: "EN_CIERRE" }),
+    ).toEqual({ ok: false, error: "SESION_EN_CIERRE" });
+    expect(
+      anular({ movimiento: deIngreso, anulaUnIngresoDeDinero: true, yaAnulado: true }),
+    ).toEqual({ ok: false, error: "MOVIMIENTO_YA_ANULADO" });
+  });
+
   it("el fondo y una anulación no son anulables", () => {
     for (const clase of ["FONDO_INICIAL", "ANULACION"] as const) {
       expect(anular({ movimiento: { ...egreso, clase } })).toEqual({

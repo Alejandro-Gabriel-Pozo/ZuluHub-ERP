@@ -173,6 +173,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "declaraciones_de_total.registrar"
       | "salidas_de_dinero.registrar"
       | "devoluciones.registrar"
+      | "ingresos_de_dinero.registrar"
       | "jornadas.ver"
       | "jornadas.iniciar_auditoria"
       | "jornadas.cancelar_auditoria"

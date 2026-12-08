@@ -188,6 +188,21 @@ const LLAMADAS: Record<ConAccion, (casos: CasosDeUsoDeCaja) => Promise<unknown>>
       devolucionId: UUID,
       motivo: "Se devolvió por error",
     }),
+  registrarIngresoDeDinero: (c) =>
+    c.registrarIngresoDeDinero(contexto, {
+      claveDeIdempotencia: "clave-de-prueba-0025",
+      cajaId: UUID,
+      tercero: null,
+      cobros: [
+        { medioDePagoId: UUID, cuentaDeCobroId: null, importe: { moneda: "ARS", monto: "10.00" } },
+      ],
+    }),
+  anularIngresoDeDinero: (c) =>
+    c.anularIngresoDeDinero(contexto, {
+      claveDeIdempotencia: "clave-de-prueba-0026",
+      movimientoDeDineroId: UUID,
+      motivo: "Se cargó por error",
+    }),
   registrarAjuste: (c) =>
     c.registrarAjuste(contexto, {
       claveDeIdempotencia: "clave-de-prueba-0003",
@@ -316,7 +331,7 @@ const todos: Entrada[] = [...casos, ...consultas];
 describe("P7: el guard va primero en cada caso de uso y consulta de caja", () => {
   it("hay casos de uso y consultas con acción que probar, uno por cada declarado", () => {
     expect(casos).toHaveLength(Object.keys(DECLARACIONES).length);
-    expect(casos).toHaveLength(28);
+    expect(casos).toHaveLength(30);
     expect(consultas.map((c) => c.nombre).sort()).toEqual([
       "cobradoPorOrigenDeLaJornada",
       "cobrosDeLaJornada",
@@ -422,7 +437,8 @@ describe("cada caso de uso y cada consulta exigen SU acción (no la de otro)", (
         c.nombre !== "darConformeGeneral" &&
         c.nombre !== "registrarSalidaDeDinero" &&
         c.nombre !== "registrarDiferenciaDeJornadaCerrada" &&
-        c.nombre !== "anularDevolucion",
+        c.nombre !== "anularDevolucion" &&
+        c.nombre !== "anularIngresoDeDinero",
     );
     expect(new Set(sinLosCompartidos.map((c) => c.accion)).size).toBe(sinLosCompartidos.length);
     expect(casos.find((c) => c.nombre === "darConformeGeneral")?.accion).toBe(
@@ -457,6 +473,8 @@ describe("cada caso de uso y cada consulta exigen SU acción (no la de otro)", (
       registrarMovimientoManual: "movimientos_caja.registrar_manual",
       registrarSalidaDeDinero: "movimientos_caja.registrar_manual",
       registrarSalidaDeDineroPorOtroMedio: "salidas_de_dinero.registrar",
+      registrarIngresoDeDinero: "ingresos_de_dinero.registrar",
+      anularIngresoDeDinero: "movimientos_caja.anular",
       devolverDinero: "devoluciones.registrar",
       anularDevolucion: "devoluciones.registrar",
       registrarAjuste: "movimientos_caja.ajustar",
@@ -509,6 +527,7 @@ describe("los demás motivos del guard salen tal cual", () => {
       "movimientos_caja.registrar_manual",
       "salidas_de_dinero.registrar",
       "devoluciones.registrar",
+      "ingresos_de_dinero.registrar",
       "movimientos_caja.ajustar",
       "cajas.crear",
       "cajas.editar",
