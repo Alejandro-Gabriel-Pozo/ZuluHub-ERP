@@ -220,11 +220,22 @@ const MATRIZ_CONGELADA: readonly (readonly [string, readonly RolDeEmpresa[]])[] 
   ["cuenta_corriente.cargar_a_cuenta", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
   ["cuenta_corriente.aprobar_exceso", ["GERENTE", "ADMINISTRADOR"]],
   ["cuenta_corriente.consultar_al_vender", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
+  // CVC-2a: comprobantes de venta cargados (módulo `venta_sin_emision`, DEC-CVC-018: supuesto conservador de la tabla del brief §6).
+  ["ventas_cargadas.ver", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
+  ["ventas_cargadas.cargar", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
+  ["ventas_cargadas.completar", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
+  ["ventas_cargadas.vincular_cobros", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
+  ["ventas_cargadas.corregir", ["GERENTE", "ADMINISTRADOR"]],
+  ["ventas_cargadas.anular", ["GERENTE", "ADMINISTRADOR"]],
+  ["ventas_cargadas.importar", ["GERENTE", "ADMINISTRADOR"]],
+  ["ventas_cargadas.exportar", ["GERENTE", "ADMINISTRADOR"]],
+  ["ventas_cargadas.administrar_conceptos", ["GERENTE", "ADMINISTRADOR"]],
+  ["ventas_cargadas.administrar_puntos_de_venta", ["GERENTE", "ADMINISTRADOR"]],
 ];
 
 /** Cifras del congelado: filas, y cuántas acciones puede cada rol. */
-const FILAS = 202;
-const PUEDEN = { GERENTE: 202, ADMINISTRADOR: 177, OPERADOR: 73 } as const satisfies Record<
+const FILAS = 212;
+const PUEDEN = { GERENTE: 212, ADMINISTRADOR: 187, OPERADOR: 77 } as const satisfies Record<
   RolDeEmpresa,
   number
 >;
@@ -274,7 +285,7 @@ describe("la matriz de permisos de la empresa es idéntica a la congelada", () =
       }
     }
     expect(comparadas).toBe(FILAS * ROLES_DE_EMPRESA.length);
-    expect(comparadas).toBe(606);
+    expect(comparadas).toBe(636);
   });
 
   it("la tabla leída por rol es la misma", () => {
@@ -291,6 +302,7 @@ describe("el guard con las reglas reales decide como con la matriz congelada", (
     vidriera: { ...CATALOGO_DE_MODULOS.vidriera, estado: "disponible" },
     produccion: { ...CATALOGO_DE_MODULOS.produccion, estado: "disponible" },
     cuenta_corriente: { ...CATALOGO_DE_MODULOS.cuenta_corriente, estado: "disponible" },
+    venta_sin_emision: { ...CATALOGO_DE_MODULOS.venta_sin_emision, estado: "disponible" },
   };
   const roles: readonly (RolDeEmpresa | null)[] = [...ROLES_DE_EMPRESA, null];
 

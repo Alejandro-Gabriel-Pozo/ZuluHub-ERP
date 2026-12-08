@@ -1,0 +1,50 @@
+{
+  "estado": "en_desarrollo",
+  "obligatorio": false,
+  "requiere": ["administracion", "clientes"],
+  "usaSiExiste": [],
+  "datosRequeridos": [],
+  "implementadoPor": ["modulos/venta_sin_emision"],
+  "acciones": {
+    "ventas_cargadas.ver": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
+    "ventas_cargadas.cargar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "ventas_cargadas.completar": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "ventas_cargadas.vincular_cobros": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "ventas_cargadas.corregir": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "ventas_cargadas.anular": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "ventas_cargadas.importar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "ventas_cargadas.exportar": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
+    "ventas_cargadas.administrar_conceptos": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "ventas_cargadas.administrar_puntos_de_venta": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    }
+  }
+}

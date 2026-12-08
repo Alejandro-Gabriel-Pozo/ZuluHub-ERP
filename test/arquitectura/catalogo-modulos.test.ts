@@ -102,7 +102,7 @@ const carpetaExiste = (carpeta: string): boolean => {
 type AccionesPorCarpeta = Readonly<Record<string, readonly string[]>>;
 
 /** Los módulos declarados en el catálogo cuyas carpetas y casos de uso todavía no existen (T0). */
-const SIN_CONSTRUIR: readonly string[] = [];
+const SIN_CONSTRUIR: readonly string[] = ["venta_sin_emision"];
 
 /**
  * Módulos YA construidos (con su carpeta y sus casos de uso) que siguen `en_desarrollo`, es decir CERRADOS para todos, hasta que su pantalla los declare
@@ -446,7 +446,8 @@ describe("P6: el catálogo REAL cumple los cruces", () => {
   });
 
   it("ningún módulo queda sin construir: producción salió el 25/11/2026 (DEC-1050, PRO-A), vidriera el 20/11/2026 (DEC-0826), stock con E5, clientes con E9-T4, compras con E9-T12, catálogo, caja y ventas el 15/11/2026 (DEC-0463) y comandas y salón con S-0r (17/11/2026, Q-S0-3), y son disponibles", () => {
-    expect([...SIN_CONSTRUIR]).toEqual([]);
+    // CVC-2a: `venta_sin_emision` es el único sin construir (nace con sus permisos; los casos de uso llegan en CVC-2b y CVC-2c y entonces sale de la lista).
+    expect([...SIN_CONSTRUIR]).toEqual(["venta_sin_emision"]);
     for (const clave of [
       "catalogo",
       "caja",

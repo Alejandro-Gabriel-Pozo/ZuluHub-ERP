@@ -12,6 +12,7 @@ import { PERMISOS_DE_COMPRAS } from "./permisos-de-compras";
 import { PERMISOS_DE_CUENTA_CORRIENTE } from "./permisos-de-cuenta_corriente";
 import { PERMISOS_DE_FACTURACION } from "./permisos-de-facturacion";
 import { PERMISOS_DE_PRODUCCION } from "./permisos-de-produccion";
+import { PERMISOS_DE_VENTA_SIN_EMISION } from "./permisos-de-venta_sin_emision";
 import { PERMISOS_DE_SALON } from "./permisos-de-salon";
 import { PERMISOS_DE_STOCK } from "./permisos-de-stock";
 import { PERMISOS_DE_VENTAS } from "./permisos-de-ventas";
@@ -41,6 +42,7 @@ const PARTES = {
   compras: PERMISOS_DE_COMPRAS,
   cuenta_corriente: PERMISOS_DE_CUENTA_CORRIENTE,
   produccion: PERMISOS_DE_PRODUCCION,
+  venta_sin_emision: PERMISOS_DE_VENTA_SIN_EMISION,
 } as const satisfies Record<ClaveModulo, Partes[string]>;
 
 /** El mismo objeto sin una clave. */
@@ -80,7 +82,7 @@ describe("ninguna acción está en dos partes", () => {
     expect(enMasDeUnaParte(PARTES).size).toBe(0);
     const suma = Object.values(PARTES).reduce((n, filas) => n + Object.keys(filas).length, 0);
     expect(suma).toBe(Object.keys(PERMISOS_DE_EMPRESA).length);
-    expect(suma).toBe(202);
+    expect(suma).toBe(212);
   });
 
   it("violación inyectada: una acción en dos partes se detecta (la segunda pisaría a la primera)", () => {

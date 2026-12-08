@@ -715,6 +715,7 @@ describe("verConfiguracion", () => {
       "produccion",
       "salon",
       "stock",
+      "venta_sin_emision",
       "ventas",
       "vidriera",
     ]);

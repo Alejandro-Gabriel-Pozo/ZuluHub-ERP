@@ -10,6 +10,8 @@ import type { FuenteDeTexto, UsosDeTexto } from "./uso-y-fuente-de-texto";
  */
 const FUENTE: FuenteDeTexto = { decision: "DEC-IDE-002" };
 const FUENTE_DE_GASTOS: FuenteDeTexto = { decision: "DEC-COM-026" };
+/** Los nombres de los diez permisos de «Comprobantes de venta cargados» (CVC-2a): DEC-CVC-017 (aceptados por el orquestador, delegación fila 173, con las palabras de la maqueta v14). */
+const FUENTE_DE_VENTAS_CARGADAS: FuenteDeTexto = { decision: "DEC-CVC-017" };
 const FUENTE_DE_RUBROS_PARA_CAJA: FuenteDeTexto = { decision: "DEC-COM-054" };
 /** El permiso de ajustar la imputación de un gasto y su etiqueta: los aprobó el dueño el 04/12/2026 (DEC-COM-035). */
 const FUENTE_DE_AJUSTE_DE_GASTOS: FuenteDeTexto = { decision: "DEC-COM-035" };
@@ -252,6 +254,57 @@ export const TEXTOS_DE_ACCIONES_DE_ROLES = {
   ),
   "roles.accion.compras.corregir": nombre("Corregir una compra ya registrada"),
   "roles.accion.compras.exportar": nombre("Exportar las compras a Excel"),
+  // Comprobantes de venta cargados (CVC-2a): nombres con las palabras de la maqueta v14 (DEC-CVC-012) y de DEC-CVC-013, aceptados por el orquestador por delegación (fila 173).
+  "roles.accion.ventas_cargadas.ver": nombre(
+    "Ver los comprobantes de venta cargados",
+    undefined,
+    FUENTE_DE_VENTAS_CARGADAS,
+  ),
+  "roles.accion.ventas_cargadas.cargar": nombre(
+    "Cargar comprobantes de venta",
+    undefined,
+    FUENTE_DE_VENTAS_CARGADAS,
+  ),
+  "roles.accion.ventas_cargadas.completar": nombre(
+    "Completar los comprobantes pendientes",
+    undefined,
+    FUENTE_DE_VENTAS_CARGADAS,
+  ),
+  "roles.accion.ventas_cargadas.vincular_cobros": nombre(
+    "Vincular cobros a los comprobantes",
+    undefined,
+    FUENTE_DE_VENTAS_CARGADAS,
+  ),
+  "roles.accion.ventas_cargadas.corregir": nombre(
+    "Corregir los comprobantes cargados",
+    undefined,
+    FUENTE_DE_VENTAS_CARGADAS,
+  ),
+  "roles.accion.ventas_cargadas.anular": nombre(
+    "Anular los comprobantes cargados",
+    undefined,
+    FUENTE_DE_VENTAS_CARGADAS,
+  ),
+  "roles.accion.ventas_cargadas.importar": nombre(
+    "Importar comprobantes",
+    undefined,
+    FUENTE_DE_VENTAS_CARGADAS,
+  ),
+  "roles.accion.ventas_cargadas.exportar": nombre(
+    "Exportar los comprobantes cargados a Excel",
+    undefined,
+    FUENTE_DE_VENTAS_CARGADAS,
+  ),
+  "roles.accion.ventas_cargadas.administrar_conceptos": nombre(
+    "Administrar los conceptos",
+    undefined,
+    FUENTE_DE_VENTAS_CARGADAS,
+  ),
+  "roles.accion.ventas_cargadas.administrar_puntos_de_venta": nombre(
+    "Administrar los puntos de venta externos",
+    undefined,
+    FUENTE_DE_VENTAS_CARGADAS,
+  ),
   // Rubros de gasto (GS-1): etiqueta ACEPTADA por el orquestador (delegación del 15/11/2026, fila 173; es el nombre del permiso que el dueño aprobó el 03/12/2026).
   "roles.accion.rubros_de_gasto.administrar": nombre(
     "Administrar los rubros de gasto",
