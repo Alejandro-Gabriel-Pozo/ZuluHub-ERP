@@ -4,12 +4,7 @@ import { decidirControl, registroDeExcepcion } from "../../../capacidades/contro
 import type { ErrorDeControl } from "../../../capacidades/controles/decision";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { EmpresaNoOpera } from "../../../contexto/estados";
-import {
-  importeAJson,
-  importeATexto,
-  type Importe,
-  type ImporteJson,
-} from "../../../primitivas/dinero/importe";
+import { importeAJson, importeATexto, type ImporteJson } from "../../../primitivas/dinero/importe";
 import { esUuidCanonico, sucursalId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
@@ -138,12 +133,16 @@ export function armarRegistrarIngresoDeDinero({ transacciones, reglas }: Depende
 
           const terceroNombre = armado.tercero === null ? null : armado.tercero.nombre;
           // Cada cobro con su importe ya validado (el dominio devuelve uno por cobro, en el mismo orden).
-          const cobros = entrada.cobros.map((c, i) => ({
-            medioDePagoId: c.medioDePagoId,
-            cuentaDeCobroId: c.cuentaDeCobroId,
-            importe: armado.importes[i] as Importe,
-            datos: c.datos ?? {},
-          }));
+          const cobros = entrada.cobros.map((c, i) => {
+            const importe = armado.importes[i];
+            if (importe === undefined) throw new Error("invariante rota: un cobro sin su importe");
+            return {
+              medioDePagoId: c.medioDePagoId,
+              cuentaDeCobroId: c.cuentaDeCobroId,
+              importe,
+              datos: c.datos ?? {},
+            };
+          });
           const huella = huellaDelIngresoDeDinero({
             cajaId: entrada.cajaId,
             concepto: armado.concepto,
