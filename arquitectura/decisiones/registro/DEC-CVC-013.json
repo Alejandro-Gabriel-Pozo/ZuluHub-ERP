@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CVC-013",
+  "fecha": "2026-12-08",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Aprobados los dos textos de Facturación: «Ese número ya es un punto externo de tu empresa; usá otro.» y «Este ticket ya tiene un comprobante cargado: no se puede facturar con el sistema.»",
+  "que_cambia": "Qué dice el rechazo de un número ya usado como punto externo y el de un ticket con comprobante cargado. El primero queda aprobado sin uso (DEC-CVC-014).",
+  "donde": "Respuesta del dueño del 08/12/2026 (vía Padre); brief PR-CVC-comprobantes-de-venta-cargados-DISENO.md (docs a67f4b2) (§9r)"
+}

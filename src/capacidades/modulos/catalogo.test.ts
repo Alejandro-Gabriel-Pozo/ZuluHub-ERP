@@ -16,7 +16,7 @@ describe("el catálogo comercial de módulos", () => {
     expect(conCapacidad).toEqual([]);
   });
 
-  it("tiene catorce módulos (el de cuenta_corriente nació en_desarrollo, CC-1, y es disponible desde el 26/11/2026, CC-5; produccion es disponible desde el 25/11/2026, DEC-1050): administracion (obligatorio y disponible), facturacion (disponible, sin activar para nadie), catalogo, caja y ventas (disponibles desde el 15/11/2026, DEC-0463), compras (disponible desde E9-T12), vidriera (disponible desde el 20/11/2026, DEC-0826), comandas y salon (disponibles desde S-0r, 17/11/2026, Q-S0-3), cierre (disponible desde E3b), stock (disponible desde E5) y clientes (disponible y obligatorio desde E9-T4)", () => {
+  it("tiene quince módulos (el de venta_sin_emision nació en_desarrollo en CVC-2a; el de cuenta_corriente nació en_desarrollo, CC-1, y es disponible desde el 26/11/2026, CC-5; produccion es disponible desde el 25/11/2026, DEC-1050): administracion (obligatorio y disponible), facturacion (disponible, sin activar para nadie), catalogo, caja y ventas (disponibles desde el 15/11/2026, DEC-0463), compras (disponible desde E9-T12), vidriera (disponible desde el 20/11/2026, DEC-0826), comandas y salon (disponibles desde S-0r, 17/11/2026, Q-S0-3), cierre (disponible desde E3b), stock (disponible desde E5) y clientes (disponible y obligatorio desde E9-T4)", () => {
     expect(CATALOGO_DE_MODULOS).toEqual({
       administracion: {
         estado: "disponible",
@@ -359,6 +359,26 @@ describe("el catálogo comercial de módulos", () => {
           "transformaciones.anular": { capacidad: null, efecto: "COMPLETA_CIERRA" },
         },
       },
+      venta_sin_emision: {
+        estado: "en_desarrollo",
+        obligatorio: false,
+        requiere: ["administracion", "clientes"],
+        usaSiExiste: [],
+        datosRequeridos: [],
+        implementadoPor: ["modulos/venta_sin_emision"],
+        acciones: {
+          "ventas_cargadas.ver": { capacidad: null, efecto: "LECTURA" },
+          "ventas_cargadas.cargar": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "ventas_cargadas.completar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+          "ventas_cargadas.vincular_cobros": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "ventas_cargadas.corregir": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "ventas_cargadas.anular": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+          "ventas_cargadas.importar": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "ventas_cargadas.exportar": { capacidad: null, efecto: "LECTURA" },
+          "ventas_cargadas.administrar_conceptos": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "ventas_cargadas.administrar_puntos_de_venta": { capacidad: null, efecto: "CREA_AMPLIA" },
+        },
+      },
     });
   });
 
@@ -381,7 +401,7 @@ describe("el catálogo comercial de módulos", () => {
     // 9 de facturación (2 de H7, 6 de F5 y 1 de F7), 49 de catálogo, carta y stock (54 menos las 6 retiradas por las
     // decisiones 138 y 133 y `depositos.asignar_emisor`, que E5 retiró: el piloto no exige emisor, D156, más `costos.ver`
     // de E5-T10, más `vidrieras.ocultar_en_empresa` de la 22A y `vidrieras.administrar_portal` del portal), 35 de caja, cierre y ventas (E0-T1), 42 de clientes y compras (E9-T1, T11, N3-2b, N3-4, N4-1, N4-3, N4-4, N4-5, la exportación del 25/11/2026, las 3 de notas de débito de NOTAS-1 y la de rubros de gasto de GS-1, y la de tolerancias de las diferencias de DIF-1), 16 de salón y comandas (E7), 6 de lotes de E6-T7, 5 de producción de E6-T8 y 5 de cuenta corriente (CC-1, CC-2 y CC-5): 188 en total.
-    expect(todas).toHaveLength(30 + 9 + 45 + 40 + 51 + 16 + 5 + 5);
+    expect(todas).toHaveLength(30 + 9 + 45 + 40 + 51 + 16 + 5 + 5 + 10);
     expect(new Set(todas).size).toBe(todas.length);
   });
 
@@ -550,6 +570,8 @@ const EFECTOS_DE_EMPRESA = {
     "transformaciones.ver",
     "usuarios.ver",
     "ventas.ver",
+    "ventas_cargadas.exportar",
+    "ventas_cargadas.ver",
     "vidrieras.ver",
   ],
   CREA_AMPLIA: [
@@ -641,6 +663,12 @@ const EFECTOS_DE_EMPRESA = {
     "usuarios.asignar_sucursales",
     "usuarios.invitar",
     "variantes.editar",
+    "ventas_cargadas.administrar_conceptos",
+    "ventas_cargadas.administrar_puntos_de_venta",
+    "ventas_cargadas.cargar",
+    "ventas_cargadas.corregir",
+    "ventas_cargadas.importar",
+    "ventas_cargadas.vincular_cobros",
     "vidrieras.administrar_cuentas_de_imagen",
     "vidrieras.administrar_portal",
     "vidrieras.crear",
@@ -719,6 +747,8 @@ const EFECTOS_DE_EMPRESA = {
     "usuarios.apagar",
     "usuarios.reenviar_invitacion",
     "usuarios.revocar_invitacion",
+    "ventas_cargadas.anular",
+    "ventas_cargadas.completar",
     "vidrieras.retirar",
     "vidrieras.retirar_de_linea",
   ],
