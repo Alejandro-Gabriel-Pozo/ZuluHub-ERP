@@ -109,6 +109,7 @@ import {
 } from "./entorno-de-plataforma";
 import { contextoDePlataforma } from "./contextos";
 import { perezoso } from "./perezoso";
+import { armarCasosDelTope } from "./plataforma-del-tope";
 
 /**
  * La puerta de PLATAFORMA (web-armazon-y-despliegue §6.2): la usan los scripts del dueño y, más adelante, la
@@ -353,6 +354,7 @@ export function armarPlataforma(opciones: OpcionesDePlataforma = {}) {
     casosDeUsoDeListas: perezoso(() =>
       crearCasosDeUsoDeListas({ transacciones: transaccionesDeListas(), reglas }),
     ),
+    casosDeUsoDelTope: perezoso(() => armarCasosDelTope(transaccionesDe, reglas)),
     casosDeUsoDeDominios: perezoso(() =>
       crearCasosDeUsoDeDominios({
         transacciones: transaccionesDeDominiosYSoporte(),

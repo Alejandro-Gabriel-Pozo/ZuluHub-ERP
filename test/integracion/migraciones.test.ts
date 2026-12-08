@@ -153,6 +153,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0150_invitacion_con_sucursal_activa.sql",
         "0151_parte_anonimizada_rechaza_altas.sql",
         "0152_diferencia_de_jornada_cerrada.sql",
+        "0153_tope_de_consumidor_final.sql",
         "0154_venta_sin_emision_base.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
@@ -288,6 +289,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0150_invitacion_con_sucursal_activa.sql",
           "0151_parte_anonimizada_rechaza_altas.sql",
           "0152_diferencia_de_jornada_cerrada.sql",
+          "0153_tope_de_consumidor_final.sql",
           "0154_venta_sin_emision_base.sql",
         ],
       });
@@ -529,6 +531,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0150_invitacion_con_sucursal_activa.sql",
         "0151_parte_anonimizada_rechaza_altas.sql",
         "0152_diferencia_de_jornada_cerrada.sql",
+        "0153_tope_de_consumidor_final.sql",
         "0154_venta_sin_emision_base.sql",
       ]);
     } finally {

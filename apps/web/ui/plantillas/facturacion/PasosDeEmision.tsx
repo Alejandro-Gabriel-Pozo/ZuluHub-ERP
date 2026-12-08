@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Boton } from "../../componentes/Boton.cliente";
 import { Campo } from "../../componentes/Campo";
 import { CampoDeDocumento } from "../../componentes/CampoDeDocumento";
@@ -33,12 +34,15 @@ export function PasoDelCliente({
   cliente,
   alCambiar,
   conError = {},
+  aviso = null,
 }: Readonly<{
   vista: VistaDelCliente;
   cliente: ClienteEscrito;
   alCambiar: (nuevo: ClienteEscrito) => void;
   /** Los campos que el servidor rechazó: se marcan con el aviso genérico de la vista (`campoInvalido`). */
   conError?: CamposConError;
+  /** Lo que se ve DEBAJO de los campos del cliente: el aviso de que hay que identificar a quien compra (el total llega al tope). */
+  aviso?: ReactNode;
 }>) {
   const { identificacion, campoInvalido } = vista;
   const avisoDe = (marcado: boolean | undefined): string | undefined =>
@@ -102,6 +106,7 @@ export function PasoDelCliente({
           />
         </>
       )}
+      {aviso}
     </>
   );
 }

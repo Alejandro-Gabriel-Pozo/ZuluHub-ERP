@@ -440,6 +440,7 @@ describe("H5 P1: los tipos de plataforma salen de su catálogo y no se mezclan c
       | "listas.ver"
       | "listas.editar"
       | "dominios.ver"
+      | "tope_de_consumidor_final.cargar"
     >();
     expectTypeOf<ClaveCapacidadDePlataforma>().toEqualTypeOf<never>();
     expectTypeOf<RolDePlataforma>().toEqualTypeOf<"ADMIN" | "SOPORTE">();
