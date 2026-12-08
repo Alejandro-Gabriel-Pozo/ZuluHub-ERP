@@ -155,6 +155,8 @@ export const TEXTOS_DE_ACCIONES_DE_ROLES = {
   ),
   // «Devolver dinero de un cobro»: nombre aprobado con la maqueta de la devolución con medio (DT-26, dueño 26/11/2026; DEC-VEN-004).
   "roles.accion.devoluciones.registrar": nombre("Devolver dinero de un cobro"),
+  // SUPUESTO (PR-E1, 08/12/2026): redacción propuesta por Caja, pendiente de aprobación del dueño (DEC-IDE-004), igual que la de `salidas_de_dinero.registrar`.
+  "roles.accion.ingresos_de_dinero.registrar": nombre("Registrar ingresos de dinero a la caja"),
   "roles.accion.jornadas.ver": nombre("Ver las jornadas"),
   "roles.accion.jornadas.iniciar_auditoria": nombre("Iniciar la auditoría del día"),
   "roles.accion.jornadas.cancelar_auditoria": nombre("Cancelar la auditoría del día"),

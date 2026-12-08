@@ -309,6 +309,16 @@ export type {
   ErrorAlAnularDevolucion,
   SalidaDeAnularDevolucion,
 } from "./casos-de-uso/anular-devolucion";
+export type {
+  EntradaDeRegistrarIngresoDeDinero,
+  ErrorAlRegistrarIngresoDeDinero,
+  SalidaDeRegistrarIngresoDeDinero,
+} from "./casos-de-uso/registrar-ingreso-de-dinero";
+export type {
+  EntradaDeAnularIngresoDeDinero,
+  ErrorAlAnularIngresoDeDinero,
+  SalidaDeAnularIngresoDeDinero,
+} from "./casos-de-uso/anular-ingreso-de-dinero";
 export { cajaParaVentas } from "./cobrar/caja-para-ventas";
 export { cajaParaCompras } from "./egreso/caja-para-compras";
 export type {

@@ -23,6 +23,8 @@ export type EntradaDeAnularMovimientoEnTx = Readonly<{
   motivo: string | null | undefined;
   /** `movimientos_caja.anular_de_otros` en la anulación genérica; `true` cuando quien llama ya exigió su propia acción (la devolución). */
   puedeAnularDeOtros: boolean;
+  /** `true` solo desde `anularIngresoDeDinero`: ver `EntradaDeAnulacion.anulaUnIngresoDeDinero` (la única excepción a «nunca un cobro»). */
+  anulaUnIngresoDeDinero?: boolean | undefined;
   /** Lo que la constancia `MOVIMIENTO_ANULADO` suma a lo de siempre (por ejemplo, la devolución a la que pertenece el egreso). */
   constanciaExtra?: Readonly<Record<string, Dato>> | undefined;
 }>;
@@ -55,6 +57,7 @@ export async function anularMovimientoEnTx(
     yaAnulado: (await tx.movimientos.anulacionDe(empresaId, original.id)) !== null,
     sesion: estadoDeLaSesion,
     actor: { personaId: persona, puedeAnularDeOtros: entrada.puedeAnularDeOtros },
+    anulaUnIngresoDeDinero: entrada.anulaUnIngresoDeDinero,
     motivo: entrada.motivo,
   });
   if (!espejo.ok) return err(espejo.error);

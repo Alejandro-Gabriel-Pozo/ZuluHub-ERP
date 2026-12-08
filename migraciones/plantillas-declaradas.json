@@ -80,6 +80,7 @@
     "impresoras.desactivar": ["ADMINISTRADOR", "GERENTE"],
     "impresoras.editar": ["ADMINISTRADOR", "GERENTE"],
     "impresoras.ver": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
+    "ingresos_de_dinero.registrar": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "jornadas.cancelar_auditoria": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "jornadas.cerrar": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "jornadas.iniciar_auditoria": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],

@@ -8,6 +8,12 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/ventas/tickets-del-dia/[ticketId]"
     },
+    "caja.anularIngresoDeDinero": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "PR-E1 (08/12/2026): el ingreso de dinero y su anulación son solo servidor; la pantalla es otro encargo de Diseño (E1b) con sus textos y maqueta propios sin aprobar.",
+      "tramo": "E1b: pantalla del ingreso de dinero (registrar, listar y anular).",
+      "vence": "2027-03-05"
+    },
     "caja.anularMovimientoDeCaja": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja"
@@ -178,6 +184,12 @@
       "estado": "SOLO_SERVIDOR",
       "motivo": "La diferencia de jornada cerrada (DEC-CAJ-115) se registra por el servidor; la pantalla del cierre solo la LEE («Corrección posterior», PR-CAJ-8b). La pantalla para registrarla no está construida ni encargada: traería textos y maqueta propios sin aprobar.",
       "tramo": "Por agendar: decidir si se construye la pantalla de alta (con sus textos, permisos y maqueta) o se declara definitivamente solo de servidor.",
+      "vence": "2027-03-05"
+    },
+    "caja.registrarIngresoDeDinero": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "PR-E1 (08/12/2026): el ingreso de dinero sin ticket es solo servidor; la pantalla es otro encargo de Diseño (E1b) con sus textos y maqueta propios sin aprobar.",
+      "tramo": "E1b: pantalla del ingreso de dinero (registrar, listar y anular).",
       "vence": "2027-03-05"
     },
     "caja.registrarMovimientoManual": {

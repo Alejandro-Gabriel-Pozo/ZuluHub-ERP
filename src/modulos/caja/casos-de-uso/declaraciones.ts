@@ -232,6 +232,26 @@ export const DECLARACIONES = {
       },
     },
   },
+  registrarIngresoDeDinero: {
+    accion: "ingresos_de_dinero.registrar",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: "test/integracion/caja-ingreso-de-dinero.test.ts",
+        it: "IDEMPOTENCIA: repetir el pedido (misma clave y mismo contenido) devuelve yaExistia: un solo acto y sus cobros, una sola constancia; con otro contenido da CLAVE_REUTILIZADA, también tras iniciar el cierre",
+      },
+    },
+  },
+  anularIngresoDeDinero: {
+    accion: "movimientos_caja.anular",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: "test/integracion/caja-ingreso-de-dinero.test.ts",
+        it: "ANULAR: anula todos los cobros con un espejo cada uno y deja el acto; anular el mismo ingreso dos veces con la misma clave: la segunda devuelve yaExistia y no escribe ni audita",
+      },
+    },
+  },
   registrarAjuste: {
     accion: "movimientos_caja.ajustar",
     repeticion: {
