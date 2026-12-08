@@ -7,6 +7,7 @@
 --      tenga al menos un cobro vinculado vigente lo verifica un disparador DIFERIDO al confirmar (así el comprobante y sus vínculos entran juntos o no entra nada, y no se puede dejar sin su último cobro sin darle un medio).
 -- Lo que NO hace: no crea ni mueve ningún cobro ni movimiento de caja; no toca ninguna tabla de caja ni de ventas; un cobro que se anula DESPUÉS en caja sigue vinculado (el control lo informa; qué hacer lo decide el dueño: pregunta abierta de DEC-CVC-009).
 -- Reglas (las de 0037/0154): sin SECURITY DEFINER; search_path fijo; nadie recibe DELETE ni TRUNCATE; INSERT y UPDATE por columna; RLS activa y FORZADA; toda única incluye empresa_id; claves foráneas compuestas; dinero numeric(18,2) acotado.
+-- Moneda: todo es ARS. `movimiento_caja_moneda_ck` (0027) solo admite 'ARS' y el comprobante cargado es siempre ARS, así que `importe_cubierto` no lleva moneda ni hay nada que comparar; si caja admitiera otra moneda, este vínculo tendría que compararla (decisión de dinero).
 -- Reversión: migraciones/reversiones/0157_revertir_vinculo_de_cobros_de_venta_cargada.sql (frena si hay vínculos o un registrado sin medio que dependa de ellos).
 -- DEPENDE de 0027 (cobro, movimiento_caja, sesion_caja, caja), 0154 y 0156.
 
