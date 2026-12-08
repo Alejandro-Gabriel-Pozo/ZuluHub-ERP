@@ -559,7 +559,7 @@ describe.skipIf(base === null)("venta sin emisión: puntos de venta externos y c
           ...tx,
           autorizacion: {
             ...tx.autorizacion,
-            sucursalesDelActor: async () => [otraSucursal as never],
+            sucursalesDelActor: () => Promise.resolve([otraSucursal]),
           },
         })),
       );
