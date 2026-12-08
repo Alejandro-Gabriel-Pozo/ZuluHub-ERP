@@ -10,9 +10,11 @@ import {
   ES_UUID,
   type CobroPedido,
   type ComprobanteConDetalle,
+  validarElCobro,
   type R,
 } from "./registrar-comprobante";
 import { traducirErrores } from "./traducir";
+import { ERRORES_DE_VINCULO, vincularEnLaTransaccion } from "./vinculos-en-tx";
 
 export type EntradaDeCompletarComprobante = Readonly<{
   comprobanteId: string;
@@ -37,11 +39,8 @@ export function armarCompletarComprobante(dependencias: DependenciasDeVentaSinEm
   ): Promise<R<SalidaDeCompletarComprobante>> {
     const { empresaId } = contexto;
     if (!ES_UUID.test(entrada.comprobanteId)) return err("IDENTIFICADOR_INVALIDO");
-    if (entrada.cobro.tipo === "MEDIO" && !ES_UUID.test(entrada.cobro.medioDePagoId)) {
-      return err("COBRO_INVALIDO");
-    }
-    if (entrada.cobro.tipo !== "MEDIO" && entrada.cobro.tipo !== "A_CUENTA")
-      return err("COBRO_INVALIDO");
+    const cobro = validarElCobro(entrada.cobro);
+    if (!cobro.ok) return cobro;
     for (const linea of entrada.lineas) {
       if (!ES_UUID.test(linea.conceptoId)) return err("IDENTIFICADOR_INVALIDO");
     }
@@ -67,8 +66,9 @@ export function armarCompletarComprobante(dependencias: DependenciasDeVentaSinEm
           if (importeATextoDeCentavos(desglose.valor.totalEnCentavos) !== actual.total) {
             return err("TOTAL_NO_CUADRA");
           }
-          const aCuenta = entrada.cobro.tipo === "A_CUENTA";
-          const medioDePagoId = entrada.cobro.tipo === "MEDIO" ? entrada.cobro.medioDePagoId : null;
+          const aCuenta = cobro.valor.tipo === "A_CUENTA";
+          const medioDePagoId = cobro.valor.tipo === "MEDIO" ? cobro.valor.medioDePagoId : null;
+          const cobrosPedidos = cobro.valor.tipo === "COBROS" ? cobro.valor.cobros : null;
           const texto = (c: bigint) => importeATextoDeCentavos(c);
           if (actual.estado === "REGISTRADO") {
             if (actual.completadoPor === null) return err("COMPROBANTE_NO_PENDIENTE");
@@ -79,7 +79,17 @@ export function armarCompletarComprobante(dependencias: DependenciasDeVentaSinEm
               actual.iva === texto(desglose.valor.ivaEnCentavos) &&
               actual.aCuenta === aCuenta &&
               actual.medioDePagoId === medioDePagoId;
-            return mismo
+            const vigentes = await tx.vinculosDeCobros.vigentesDelComprobante(empresaId, actual.id);
+            const mismosCobros =
+              cobrosPedidos === null
+                ? vigentes.length === 0
+                : vigentes.length === cobrosPedidos.length &&
+                  cobrosPedidos.every((c) =>
+                    vigentes.some(
+                      (v) => v.cobroId === c.cobroId && v.importeCubierto === c.importeCubierto,
+                    ),
+                  );
+            return mismo && mismosCobros
               ? ok({ ...(await detalleDe(tx, contexto, actual)), yaEstaba: true })
               : err("COMPROBANTE_YA_COMPLETADO");
           }
@@ -125,12 +135,26 @@ export function armarCompletarComprobante(dependencias: DependenciasDeVentaSinEm
           if (completado === null) return err("VERSION_DESACTUALIZADA");
           await tx.comprobantesCargados.insertarLineas(empresaId, actual.id, lineas);
           await tx.comprobantesCargados.insertarImportes(empresaId, actual.id, importes);
+          if (cobrosPedidos !== null) {
+            const vinculados = await vincularEnLaTransaccion(
+              tx,
+              empresaId,
+              previo.valor.persona,
+              actual.id,
+              cobrosPedidos,
+            );
+            if (!vinculados.ok) return vinculados;
+          }
           await dejarConstancia(tx, contexto, previo.valor.persona, {
             accion: "COMPROBANTE_DE_VENTA_CARGADO_COMPLETADO",
             entidad: "comprobante_de_venta_cargado",
             entidadId: actual.id,
             antes: { estado: "PENDIENTE_DE_COMPLETAR" },
-            despues: { estado: "REGISTRADO", cobro: entrada.cobro.tipo },
+            despues: {
+              estado: "REGISTRADO",
+              cobro: cobro.valor.tipo,
+              cobros: cobrosPedidos === null ? [] : cobrosPedidos.map((c) => c.cobroId),
+            },
           });
           return ok({ comprobante: completado, lineas, importes, yaEstaba: false });
         },
@@ -140,6 +164,7 @@ export function armarCompletarComprobante(dependencias: DependenciasDeVentaSinEm
         "CONCEPTO_NO_ENCONTRADO",
         "LINEAS_NO_CIERRAN",
         "TOTAL_FUERA_DE_RANGO",
+        ...ERRORES_DE_VINCULO,
       ],
     );
   };

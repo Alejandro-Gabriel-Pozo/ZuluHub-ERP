@@ -1,6 +1,7 @@
 import type { DeclaracionDeCasoDeUso } from "../../../capacidades/permisos/declaracion";
 
 const ARCHIVO_DE_PRUEBAS = "test/integracion/venta-sin-emision-puntos-y-conceptos.test.ts";
+const ARCHIVO_DE_PRUEBAS_DE_LOS_VINCULOS = "test/integracion/venta-sin-emision-vinculos.test.ts";
 const ARCHIVO_DE_PRUEBAS_DEL_COMPROBANTE =
   "test/integracion/venta-sin-emision-comprobantes.test.ts";
 
@@ -108,6 +109,27 @@ export const DECLARACIONES = {
       prueba: {
         archivo: ARCHIVO_DE_PRUEBAS_DEL_COMPROBANTE,
         it: "corregir dos veces con la misma clave deja una sola corrección y devuelve yaExistia; con otro contenido, CLAVE_REUTILIZADA",
+      },
+    },
+  },
+  // CVC-4a: el vínculo con los cobros de caja.
+  vincularCobrosAlComprobante: {
+    accion: "ventas_cargadas.vincular_cobros",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: ARCHIVO_DE_PRUEBAS_DE_LOS_VINCULOS,
+        it: "vincular dos veces los mismos cobros: la segunda devuelve yaEstaba y no escribe ni audita",
+      },
+    },
+  },
+  desvincularCobroDelComprobante: {
+    accion: "ventas_cargadas.vincular_cobros",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: ARCHIVO_DE_PRUEBAS_DE_LOS_VINCULOS,
+        it: "desvincular dos veces el mismo cobro: la segunda devuelve yaEstaba y no escribe ni audita",
       },
     },
   },

@@ -15,6 +15,7 @@ import {
   type SalidaDeCargarComprobante,
 } from "./registrar-comprobante";
 import { traducirErrores } from "./traducir";
+import { ERRORES_DE_VINCULO } from "./vinculos-en-tx";
 
 export type EntradaDeCorregirComprobante = Readonly<{
   /** La clave del comprobante NUEVO (la genera la pantalla por intento). */
@@ -72,6 +73,9 @@ export function armarCorregirComprobante(dependencias: DependenciasDeVentaSinEmi
           if (repetido !== null) return repetido;
           if (anterior.estado === "ANULADO") return err("COMPROBANTE_ANULADO");
           if (anterior.version !== entrada.versionEsperada) return err("VERSION_DESACTUALIZADA");
+          const liberados = (
+            await tx.vinculosDeCobros.vigentesDelComprobante(empresaId, anterior.id)
+          ).map((v) => v.cobroId);
           const anulado = await tx.comprobantesCargados.anular(
             empresaId,
             anterior.id,
@@ -85,7 +89,7 @@ export function armarCorregirComprobante(dependencias: DependenciasDeVentaSinEmi
             entidad: "comprobante_de_venta_cargado",
             entidadId: anterior.id,
             antes: { estado: anterior.estado },
-            despues: { estado: "ANULADO", motivo: motivo.valor },
+            despues: { estado: "ANULADO", motivo: motivo.valor, cobrosLiberados: liberados },
           });
           return registrarComprobante(
             tx,
@@ -114,6 +118,7 @@ export function armarCorregirComprobante(dependencias: DependenciasDeVentaSinEmi
         "CAE_INVALIDO",
         "MOTIVO_INVALIDO",
         "TOTAL_FUERA_DE_RANGO",
+        ...ERRORES_DE_VINCULO,
       ],
     );
   };

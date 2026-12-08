@@ -11,6 +11,7 @@ import {
   type SalidaDeCargarComprobante,
 } from "./registrar-comprobante";
 import { traducirErrores } from "./traducir";
+import { ERRORES_DE_VINCULO } from "./vinculos-en-tx";
 
 export type EntradaDeCargarComprobante = DatosDelComprobante &
   Readonly<{
@@ -69,6 +70,7 @@ export function armarCargarComprobante(dependencias: DependenciasDeVentaSinEmisi
         "REFERENCIA_INVALIDA",
         "CAE_INVALIDO",
         "TOTAL_FUERA_DE_RANGO",
+        ...ERRORES_DE_VINCULO,
       ],
     );
   };

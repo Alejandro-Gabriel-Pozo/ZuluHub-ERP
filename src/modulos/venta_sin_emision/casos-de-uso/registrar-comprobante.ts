@@ -28,6 +28,7 @@ import type {
   LineaGuardada,
 } from "../persistencia/repositorio-de-comprobantes";
 import { dejarConstancia, exigirLaSucursal, FORMA_DE_LA_CLAVE } from "./comun";
+import { validarCobros, vincularEnLaTransaccion, type CobroAVincular } from "./vinculos-en-tx";
 import type { TxDeVentaSinEmision } from "./contrato";
 import type { ErrorDeVentaSinEmision } from "./errores";
 
@@ -38,7 +39,23 @@ const FORMA_DEL_CAE = /^[0-9]{14}$/;
 
 /** Cómo se cobró lo que dice el papel: con un medio de pago, o «a cuenta» (se muestra «Pendiente de cobro», DEC-CVC-015). Nunca crea ni mueve un cobro (DEC-CVC-001). */
 export type CobroPedido =
-  Readonly<{ tipo: "MEDIO"; medioDePagoId: string }> | Readonly<{ tipo: "A_CUENTA" }>;
+  | Readonly<{ tipo: "MEDIO"; medioDePagoId: string }>
+  | Readonly<{ tipo: "A_CUENTA" }>
+  /** El medio se DERIVA de los cobros de caja vinculados (DEC-CVC-001 y 008): el comprobante y sus vínculos entran en la misma transacción. */
+  | Readonly<{ tipo: "COBROS"; cobros: readonly CobroAVincular[] }>;
+
+/** El cobro del pedido: un medio de pago con identificador válido, «a cuenta», o los cobros de caja que lo derivan (de 1 a 50, con su importe cubierto). Cualquier otra cosa se rechaza. */
+export function validarElCobro(cobro: CobroPedido): Resultado<CobroPedido, ErrorDeVentaSinEmision> {
+  if (cobro.tipo === "A_CUENTA") return ok(cobro);
+  if (cobro.tipo === "MEDIO") {
+    return ES_UUID.test(cobro.medioDePagoId) ? ok(cobro) : err("COBRO_INVALIDO");
+  }
+  if (cobro.tipo === "COBROS") {
+    const cobros = validarCobros(cobro.cobros);
+    return cobros.ok ? ok({ tipo: "COBROS", cobros: cobros.valor }) : cobros;
+  }
+  return err("COBRO_INVALIDO");
+}
 
 /** Lo que dice el papel de un comprobante de venta hecho afuera (CVC-2c). La sucursal es la del punto; la moneda, siempre ARS. */
 export type DatosDelComprobante = Readonly<{
@@ -162,9 +179,8 @@ export function validarPedido(
     if (!nombre.ok) return err("RECEPTOR_INVALIDO");
     receptorNombre = nombre.valor;
   }
-  if (datos.cobro.tipo === "MEDIO" && !ES_UUID.test(datos.cobro.medioDePagoId))
-    return err("COBRO_INVALIDO");
-  if (datos.cobro.tipo !== "MEDIO" && datos.cobro.tipo !== "A_CUENTA") return err("COBRO_INVALIDO");
+  const cobro = validarElCobro(datos.cobro);
+  if (!cobro.ok) return cobro;
   let referencia: string | null = null;
   if (datos.referencia !== null && datos.referencia !== undefined) {
     const texto = textoDeUnaLineaDesdeTexto(datos.referencia, {
@@ -198,7 +214,7 @@ export function validarPedido(
     receptorNombre,
     facturaAsociadaId,
     desglose: desglose.valor,
-    cobro: datos.cobro,
+    cobro: cobro.valor,
     referencia,
     cae,
     caeVencimiento: caeVencimiento.valor,
@@ -224,6 +240,9 @@ export function huellaDeUnPedido(pedido: PedidoValido, reemplazaA: string | null
     importeATextoDeCentavos(pedido.desglose.totalEnCentavos),
     pedido.cobro.tipo,
     pedido.cobro.tipo === "MEDIO" ? pedido.cobro.medioDePagoId : null,
+    pedido.cobro.tipo === "COBROS"
+      ? pedido.cobro.cobros.map((c) => [c.cobroId, c.importeCubierto])
+      : null,
     pedido.referencia,
     pedido.cae,
     pedido.caeVencimiento,
@@ -373,6 +392,16 @@ export async function registrarComprobante(
   }
   await tx.comprobantesCargados.insertarLineas(empresaId, creado.id, lineas);
   await tx.comprobantesCargados.insertarImportes(empresaId, creado.id, importes);
+  if (pedido.cobro.tipo === "COBROS") {
+    const vinculados = await vincularEnLaTransaccion(
+      tx,
+      empresaId,
+      persona,
+      creado.id,
+      pedido.cobro.cobros,
+    );
+    if (!vinculados.ok) return vinculados;
+  }
   await dejarConstancia(tx, contexto, persona, {
     accion: "COMPROBANTE_DE_VENTA_CARGADO_CREADO",
     entidad: "comprobante_de_venta_cargado",
@@ -383,6 +412,7 @@ export async function registrarComprobante(
       puntoId: punto.id,
       total: importeATextoDeCentavos(pedido.desglose.totalEnCentavos),
       cobro: pedido.cobro.tipo,
+      cobros: pedido.cobro.tipo === "COBROS" ? pedido.cobro.cobros.map((c) => c.cobroId) : [],
       reemplazaA,
     },
   });

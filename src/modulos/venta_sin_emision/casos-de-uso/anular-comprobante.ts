@@ -50,6 +50,9 @@ export function armarAnularComprobante(dependencias: DependenciasDeVentaSinEmisi
           if (!alcance.ok) return alcance;
           if (actual.estado === "ANULADO") return ok({ comprobante: actual, yaEstaba: true });
           if (actual.version !== entrada.versionEsperada) return err("VERSION_DESACTUALIZADA");
+          const liberados = (
+            await tx.vinculosDeCobros.vigentesDelComprobante(empresaId, actual.id)
+          ).map((v) => v.cobroId);
           const anulado = await tx.comprobantesCargados.anular(
             empresaId,
             actual.id,
@@ -63,7 +66,7 @@ export function armarAnularComprobante(dependencias: DependenciasDeVentaSinEmisi
             entidad: "comprobante_de_venta_cargado",
             entidadId: actual.id,
             antes: { estado: actual.estado },
-            despues: { estado: "ANULADO", motivo: motivo.valor },
+            despues: { estado: "ANULADO", motivo: motivo.valor, cobrosLiberados: liberados },
           });
           return ok({ comprobante: anulado, yaEstaba: false });
         },

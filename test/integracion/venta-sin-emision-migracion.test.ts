@@ -446,6 +446,16 @@ describe.skipIf(base === null)("migración 0154: base de venta sin emisión (SQL
           join(CARPETA_DE_MIGRACIONES, "reversiones/0154_revertir_venta_sin_emision_base.sql"),
           "utf8",
         );
+        // El vínculo con cobros (0157) cuelga del comprobante: se baja antes que la base.
+        await c.query(
+          await readFile(
+            join(
+              CARPETA_DE_MIGRACIONES,
+              "reversiones/0157_revertir_vinculo_de_cobros_de_venta_cargada.sql",
+            ),
+            "utf8",
+          ),
+        );
         await expect(c.query(texto)).rejects.toThrow(/tiene \d+ filas/);
         // Sin borrado en la aplicación: para esta prueba el dueño de la base vacía las tablas sin disparadores.
         for (const t of [

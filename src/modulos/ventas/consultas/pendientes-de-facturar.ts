@@ -58,6 +58,11 @@ export async function reunirPendientes(
       filas.map((f) => f.ticketId),
     );
     const documentoDe = new Map(documentos.map((d) => [d.ticketId as string, d]));
+    // Un ticket con un cobro vinculado a un comprobante de venta cargado afuera y vigente ya está facturado (DEC-CVC-002): no está pendiente. Una sola consulta por página.
+    const facturadosAfuera = await tx.ticketsConComprobanteCargado.deLosTickets(
+      contexto.empresaId,
+      filas.map((f) => f.ticketId),
+    );
     let vigencia: ReadonlyMap<string, boolean> = new Map();
     if (documentos.length > 0) {
       if (dependencias.facturador === undefined) return err("FACTURACION_NO_DISPONIBLE");
@@ -70,6 +75,7 @@ export async function reunirPendientes(
       vigencia = new Map(respuesta.valor.map((v) => [v.comprobanteId, v.vigente]));
     }
     for (const f of filas) {
+      if (facturadosAfuera.has(f.ticketId)) continue;
       const documento = documentoDe.get(f.ticketId);
       let motivo: "SIN_COMPROBANTE" | "COMPROBANTE_ANULADO";
       if (documento === undefined) {

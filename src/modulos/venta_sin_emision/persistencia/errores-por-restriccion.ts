@@ -128,4 +128,29 @@ export const ERRORES_DE_VENTA_SIN_EMISION_POR_RESTRICCION: Readonly<Record<strin
   ipavc_neto_ck: "NO_TRADUCIDA",
   ipavc_iva_ck: "NO_TRADUCIDA",
   importe_por_alicuota_de_venta_cargada_cabecera_confirmada: "NO_TRADUCIDA",
+  // Vínculo con los cobros de caja (CVC-4a).
+  vinculo_de_cobro_de_venta_cargada_pkey: "NO_TRADUCIDA",
+  vinculo_de_cobro_de_venta_cargada_empresa_id_fkey: "NO_TRADUCIDA",
+  vinculo_de_cobro_de_venta_cargada_vinculado_por_fkey: "NO_TRADUCIDA",
+  vinculo_de_cobro_de_venta_cargada_desvinculado_por_fkey: "NO_TRADUCIDA",
+  vcvc_id_empresa_uk: "NO_TRADUCIDA",
+  vcvc_comprobante_fkey: "NO_TRADUCIDA",
+  vcvc_cobro_fkey: "COBRO_NO_ENCONTRADO",
+  vcvc_importe_ck: "IMPORTE_CUBIERTO_INVALIDO",
+  vcvc_motivo_ck: "MOTIVO_INVALIDO",
+  vcvc_rastro_ck: "NO_TRADUCIDA",
+  // Única parcial (índice único): un cobro en a lo sumo un comprobante vigente.
+  vcvc_cobro_vigente_uk: "COBRO_YA_VINCULADO",
+  // Los lanzan los disparadores del vínculo y del comprobante.
+  vcvc_comprobante_no_vigente: "COMPROBANTE_NO_VIGENTE",
+  vcvc_otra_sucursal: "COBRO_DE_OTRA_SUCURSAL",
+  vcvc_cobro_anulado: "COBRO_ANULADO",
+  vcvc_importe_excede_el_cobro: "COBRO_EXCEDIDO",
+  vcvc_desvinculado_por: "NO_TRADUCIDA",
+  vcvc_desvinculado_inmutable: "NO_TRADUCIDA",
+  vcvc_inmutable: "NO_TRADUCIDA",
+  cvc_c_sin_medio_ni_cobros: "COMPROBANTE_QUEDARIA_SIN_COBROS",
+  // Los disparadores diferidos que se registran como restricciones.
+  comprobante_cargado_cobros: "NO_TRADUCIDA",
+  vcvc_cobros: "NO_TRADUCIDA",
 };
