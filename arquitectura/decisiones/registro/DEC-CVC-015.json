@@ -1,10 +1,10 @@
 {
   "id": "DEC-CVC-015",
   "fecha": "2026-12-08",
-  "quien": "padre",
+  "quien": "dueño",
   "tipo": "DINERO",
-  "estado": "PENDIENTE_DE_OK",
-  "decision": "«Sin cobro todavía (a cuenta)» es un valor propio del comprobante cargado (columna a_cuenta), excluyente con el medio de pago.",
-  "que_cambia": "Una factura cargada sin cobro se marca «a cuenta» en vez de inventar un medio. Revertir: valor de lista en lugar de la columna (cambio aditivo de la base).",
-  "donde": "Respuesta del dueño del 08/12/2026 (vía Padre); brief PR-CVC-comprobantes-de-venta-cargados-DISENO.md (docs a67f4b2); migraciones/0154_venta_sin_emision_base.sql (§5, SUPUESTO de Padre)"
+  "estado": "CONFIRMADA",
+  "decision": "«Sin cobro todavía» es un valor propio del comprobante cargado, excluyente con el medio de pago; se muestra como «Pendiente de cobro».",
+  "que_cambia": "Una factura cargada sin cobro se marca «Pendiente de cobro» en vez de inventar un medio. La columna de la base sigue llamándose a_cuenta (nombre técnico interno). Revertir: valor de lista en lugar de la columna (aditivo).",
+  "donde": "Respuesta del dueño del 08/12/2026 (vía Padre); rótulo visible de la maqueta y el brief de Diseño (commit 196d6d0); migraciones/0154_venta_sin_emision_base.sql"
 }

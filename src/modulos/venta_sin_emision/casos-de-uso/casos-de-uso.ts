@@ -1,0 +1,26 @@
+import { armarCrearConcepto, armarDesactivarConcepto } from "./conceptos";
+import type { DependenciasDeVentaSinEmision } from "./contrato";
+import type { DECLARACIONES } from "./declaraciones";
+import {
+  armarAltaDePuntoDeVentaExterno,
+  armarCorregirNumeroInicialDelPunto,
+  armarDesactivarPuntoDeVentaExterno,
+  armarReactivarPuntoDeVentaExterno,
+} from "./puntos-de-venta";
+
+/**
+ * Los casos de uso de puntos de venta externos y conceptos de «Comprobantes de venta cargados», listos para que la composición los ofrezca. El `satisfies` exige que sean EXACTAMENTE
+ * los que declara `DECLARACIONES` (qué acción exige cada uno y cómo se repite): uno nuevo sin declarar, o una declaración sin caso de uso, no compila.
+ */
+export function crearCasosDeUsoDeVentaSinEmision(dependencias: DependenciasDeVentaSinEmision) {
+  return {
+    crearConceptoDeVentaCargada: armarCrearConcepto(dependencias),
+    desactivarConceptoDeVentaCargada: armarDesactivarConcepto(dependencias),
+    altaDePuntoDeVentaExterno: armarAltaDePuntoDeVentaExterno(dependencias),
+    desactivarPuntoDeVentaExterno: armarDesactivarPuntoDeVentaExterno(dependencias),
+    reactivarPuntoDeVentaExterno: armarReactivarPuntoDeVentaExterno(dependencias),
+    corregirNumeroInicialDelPunto: armarCorregirNumeroInicialDelPunto(dependencias),
+  } satisfies Record<keyof typeof DECLARACIONES, unknown>;
+}
+
+export type CasosDeUsoDeVentaSinEmision = ReturnType<typeof crearCasosDeUsoDeVentaSinEmision>;

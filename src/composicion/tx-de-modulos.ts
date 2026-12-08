@@ -18,7 +18,17 @@ import {
   type AnonimizacionDePartesEnTx,
 } from "../modulos/clientes/publico";
 import { crearRepositoriosDeCompras } from "../modulos/compras/publico";
-import { crearLecturaDelTope, type LecturaDelTope, type TopesDb } from "../modulos/fiscal/publico";
+import {
+  crearLecturaDelTope,
+  crearLecturaDePuntosActivos,
+  type FiscalDb,
+  type LecturaDelTope,
+  type TopesDb,
+} from "../modulos/fiscal/publico";
+import {
+  crearRepositoriosDeVentaSinEmision,
+  type LecturaDePuntosDelSistema,
+} from "../modulos/venta_sin_emision/publico";
 import { crearRepositoriosDeCuentaCorriente } from "../modulos/cuenta_corriente/publico";
 import {
   crearLecturaDeHostsPropios,
@@ -45,6 +55,7 @@ export type PiezasDeModulosEnTx = ReturnType<typeof crearRepositoriosDeCatalogo>
   ReturnType<typeof crearRepositoriosDeCompras> &
   ReturnType<typeof crearRepositoriosDeCuentaCorriente> &
   ReturnType<typeof crearRepositoriosDeProduccion> &
+  ReturnType<typeof crearRepositoriosDeVentaSinEmision> &
   /** Lo que impide anonimizar una parte (saldo distinto de cero) y las copias que se vacían (`clientes`): sobre la misma conexión. */
   Readonly<{ anonimizacionDePartes: AnonimizacionDePartesEnTx }> &
   /** Los roles propios de la empresa (H4b T4): identidad los usa en sus casos de uso y consultas. */
@@ -56,7 +67,9 @@ export type PiezasDeModulosEnTx = ReturnType<typeof crearRepositoriosDeCatalogo>
   /** El portal de la vidriera de la empresa (0078): lo usan su caso de uso de guardar y su consulta, sobre la misma conexión (la cuenta de la imagen se anota en esa misma transacción). */
   Readonly<{ portales: RepositorioDePortales }> &
   /** El tope de consumidor final sin identificar (0153; PR-VFCP-TOPE-CF): un dato global de la plataforma que fiscal solo LEE al emitir una factura sin identificar. */
-  Readonly<{ topeDeConsumidorFinal: LecturaDelTope }>;
+  Readonly<{ topeDeConsumidorFinal: LecturaDelTope }> &
+  /** Los puntos de venta ACTIVOS del sistema (CVC-2b; DEC-CVC-014): «Comprobantes de venta cargados» los consulta para no usar un número que ya emite el facturador, sin importar fiscal. */
+  Readonly<{ puntosDelSistema: LecturaDePuntosDelSistema }>;
 
 export function armarPiezasDeModulosEnTx(
   db: Parameters<ConfiguracionDeTransacciones<unknown>["armar"]>[0],
@@ -72,12 +85,21 @@ export function armarPiezasDeModulosEnTx(
     ...crearRepositoriosDeCompras(db),
     ...crearRepositoriosDeCuentaCorriente(db),
     ...crearRepositoriosDeProduccion(db),
+    ...crearRepositoriosDeVentaSinEmision(db),
     ...armarAnonimizacionDePartesEnTx(db),
     ...piezasDelLibro(db),
     hostsPropios: crearLecturaDeHostsPropios(db.withTables<HostsPropiosDb>()),
     portales: crearRepositorioDePortales(db.withTables<PortalDb>()),
     topeDeConsumidorFinal: crearLecturaDelTope(db.withTables<TopesDb>()),
+    puntosDelSistema: armarLecturaDePuntosDelSistema(db),
   };
+}
+
+/** Un punto del sistema ocupa el número solo mientras está ACTIVO; la lectura es de fiscal (solo lectura) y corre en la misma conexión de la transacción. */
+function armarLecturaDePuntosDelSistema(
+  db: Parameters<ConfiguracionDeTransacciones<unknown>["armar"]>[0],
+): LecturaDePuntosDelSistema {
+  return crearLecturaDePuntosActivos(db.withTables<FiscalDb>());
 }
 
 function piezasDelLibro(

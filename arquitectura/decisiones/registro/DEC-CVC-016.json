@@ -1,10 +1,10 @@
 {
   "id": "DEC-CVC-016",
   "fecha": "2026-12-08",
-  "quien": "padre",
+  "quien": "dueño",
   "tipo": "DATOS",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "El número inicial de un punto externo se corrige solo mientras el punto no tiene comprobantes de ese tipo; después queda congelado, con la corrección en la auditoría.",
   "que_cambia": "Quien se equivoca al dar de alta un punto lo corrige; con comprobantes cargados ya no. Revertir: quitar el UPDATE (queda solo inserción: desactivar y dar de alta otro punto).",
-  "donde": "Respuesta del dueño del 08/12/2026 (vía Padre); brief PR-CVC-comprobantes-de-venta-cargados-DISENO.md (docs a67f4b2); migraciones/0154_venta_sin_emision_base.sql (SUPUESTO de Padre, 08/12/2026)"
+  "donde": "Respuesta del dueño del 08/12/2026 (vía Padre); migraciones/0154_venta_sin_emision_base.sql"
 }

@@ -1,7 +1,18 @@
 /**
  * La entrada al módulo `venta_sin_emision` («Comprobantes de venta cargados»): el registro documental de las facturas y las notas que la empresa hizo AFUERA (en ARCA o en otro
- * sistema). Entre módulos se entra SOLO por acá. Nunca emite, nunca pide un CAE y nunca llama a ARCA ni a su adaptador (DEC-CVC-012, brief §1b). CVC-2a lo deja declarado: el módulo
- * en el catálogo (`en_desarrollo`, sin permisos para nadie hasta que se abra) y sus permisos; los casos de uso de puntos de venta y conceptos (CVC-2b) y del comprobante (CVC-2c)
- * los suman los PR siguientes.
+ * sistema). Entre módulos se entra SOLO por acá. Nunca emite, nunca pide un CAE y nunca llama a ARCA ni a su adaptador (DEC-CVC-012, brief §1b). CVC-2a dejó declarado el módulo
+ * (`en_desarrollo`, sin permisos para nadie hasta que se abra) y sus permisos; CVC-2b suma los casos de uso de puntos de venta externos y conceptos; el comprobante (CVC-2c) lo suma el PR siguiente.
  */
-export {};
+export {
+  crearRepositoriosDeVentaSinEmision,
+  type RepositoriosDeVentaSinEmision,
+} from "./persistencia/repositorios-de-venta-sin-emision";
+export { ERRORES_DE_VENTA_SIN_EMISION_POR_RESTRICCION } from "./persistencia/errores-por-restriccion";
+export type { VentaSinEmisionDb } from "./persistencia/esquema";
+export type { LecturaDePuntosDelSistema, TxDeVentaSinEmision } from "./casos-de-uso/contrato";
+export type { ErrorDeVentaSinEmision } from "./casos-de-uso/errores";
+export {
+  crearCasosDeUsoDeVentaSinEmision,
+  type CasosDeUsoDeVentaSinEmision,
+} from "./casos-de-uso/casos-de-uso";
+export { DECLARACIONES as DECLARACIONES_DE_VENTA_SIN_EMISION } from "./casos-de-uso/declaraciones";

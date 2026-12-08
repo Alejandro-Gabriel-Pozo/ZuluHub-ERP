@@ -2374,6 +2374,42 @@
     "ventas.venderYCobrar": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
+    },
+    "venta_sin_emision.crearConceptoDeVentaCargada": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "CVC-2b entrega el servidor de puntos de venta externos y conceptos; la pantalla de administración es de CVC-3 y el módulo sigue en desarrollo, sin permisos para nadie.",
+      "tramo": "CVC-3: pantalla de puntos de venta y conceptos de «Comprobantes de venta cargados».",
+      "vence": "2027-03-05"
+    },
+    "venta_sin_emision.desactivarConceptoDeVentaCargada": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "CVC-2b entrega el servidor de puntos de venta externos y conceptos; la pantalla de administración es de CVC-3 y el módulo sigue en desarrollo, sin permisos para nadie.",
+      "tramo": "CVC-3: pantalla de puntos de venta y conceptos de «Comprobantes de venta cargados».",
+      "vence": "2027-03-05"
+    },
+    "venta_sin_emision.altaDePuntoDeVentaExterno": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "CVC-2b entrega el servidor de puntos de venta externos y conceptos; la pantalla de administración es de CVC-3 y el módulo sigue en desarrollo, sin permisos para nadie.",
+      "tramo": "CVC-3: pantalla de puntos de venta y conceptos de «Comprobantes de venta cargados».",
+      "vence": "2027-03-05"
+    },
+    "venta_sin_emision.desactivarPuntoDeVentaExterno": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "CVC-2b entrega el servidor de puntos de venta externos y conceptos; la pantalla de administración es de CVC-3 y el módulo sigue en desarrollo, sin permisos para nadie.",
+      "tramo": "CVC-3: pantalla de puntos de venta y conceptos de «Comprobantes de venta cargados».",
+      "vence": "2027-03-05"
+    },
+    "venta_sin_emision.reactivarPuntoDeVentaExterno": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "CVC-2b entrega el servidor de puntos de venta externos y conceptos; la pantalla de administración es de CVC-3 y el módulo sigue en desarrollo, sin permisos para nadie.",
+      "tramo": "CVC-3: pantalla de puntos de venta y conceptos de «Comprobantes de venta cargados».",
+      "vence": "2027-03-05"
+    },
+    "venta_sin_emision.corregirNumeroInicialDelPunto": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "CVC-2b entrega el servidor de puntos de venta externos y conceptos; la pantalla de administración es de CVC-3 y el módulo sigue en desarrollo, sin permisos para nadie.",
+      "tramo": "CVC-3: pantalla de puntos de venta y conceptos de «Comprobantes de venta cargados».",
+      "vence": "2027-03-05"
     }
   }
 }
