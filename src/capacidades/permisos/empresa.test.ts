@@ -149,6 +149,24 @@ const DEL_OPERADOR_DE_CAJA_CIERRE_Y_VENTAS = [
  * Clientes y compras (E9-T1; F1 del directorio y P-3 de compras, decidida por el padre el 10/11/2026): el operador busca, da de
  * alta y edita partes, pide puntos de venta o comprobantes y carga la compra y la factura. Los dos módulos están `en_desarrollo`.
  */
+/** CVC-2a (DEC-CVC-018, supuesto conservador de la tabla del brief §6): lo que el operador puede de «Comprobantes de venta cargados»: mirar, cargar, completar y vincular cobros. */
+const DEL_OPERADOR_DE_VENTAS_CARGADAS = [
+  "ventas_cargadas.cargar",
+  "ventas_cargadas.completar",
+  "ventas_cargadas.ver",
+  "ventas_cargadas.vincular_cobros",
+] as const;
+
+/** Lo que de «Comprobantes de venta cargados» pueden el gerente y el administrador y no el operador: corregir, anular, importar, exportar y administrar conceptos y puntos de venta. */
+const DEL_ADMINISTRADOR_DE_VENTAS_CARGADAS = [
+  "ventas_cargadas.administrar_conceptos",
+  "ventas_cargadas.administrar_puntos_de_venta",
+  "ventas_cargadas.anular",
+  "ventas_cargadas.corregir",
+  "ventas_cargadas.exportar",
+  "ventas_cargadas.importar",
+] as const;
+
 const DEL_OPERADOR_DE_CLIENTES_Y_COMPRAS = [
   "comprobantes_de_proveedor.registrar",
   "comprobantes_de_proveedor.ver",
@@ -269,6 +287,7 @@ const DEL_ADMINISTRADOR_DE_SALON_Y_COMANDAS = [
 const DEL_OPERADOR = [
   ...DEL_OPERADOR_DE_EMPRESA,
   ...DEL_OPERADOR_DE_CLIENTES_Y_COMPRAS,
+  ...DEL_OPERADOR_DE_VENTAS_CARGADAS,
   ...DEL_OPERADOR_DE_CATALOGO_Y_STOCK,
   ...DEL_OPERADOR_DE_LOTES,
   ...DEL_OPERADOR_DE_PRODUCCION,
@@ -335,6 +354,7 @@ const DEL_ADMINISTRADOR = [
   ...DE_LA_ESCALERA_DE_ELECCIONES,
   ...DEL_ADMINISTRADOR_DE_CAJA,
   ...DEL_ADMINISTRADOR_DE_CLIENTES_Y_COMPRAS,
+  ...DEL_ADMINISTRADOR_DE_VENTAS_CARGADAS,
   ...DEL_ADMINISTRADOR_DE_CUENTA_CORRIENTE,
   ...DEL_ADMINISTRADOR_DE_SALON_Y_COMANDAS,
 ].sort();
@@ -357,9 +377,9 @@ describe("la matriz rol → acciones (roles fijos, decisión 18)", () => {
     });
   });
 
-  it("hay 201 acciones: 39 de empresa (5 de roles propios y su asignación), configuración fiscal y facturación, 45 de catálogo, carta y stock (34 de T0, 1 de CE0 y 6 de lotes de E6), 39 de caja, cierre y ventas (una de PR-S2 y tres del servicio), 49 de clientes y compras (una de tolerancias de las diferencias, una de rubros de gasto de GS-1, una de ver los rubros de GS-CAJA, tres de gastos de GS-2 una de GS-3 y una de la cuenta del proveedor de CP-5) y 16 de salón y comandas y 5 de cuenta corriente (2 de CC-1, 2 de CC-2 y 1 de CC-5)", () => {
+  it("hay 211 acciones: 39 de empresa (5 de roles propios y su asignación), configuración fiscal y facturación, 45 de catálogo, carta y stock (34 de T0, 1 de CE0 y 6 de lotes de E6), 39 de caja, cierre y ventas (una de PR-S2 y tres del servicio), 49 de clientes y compras (una de tolerancias de las diferencias, una de rubros de gasto de GS-1, una de ver los rubros de GS-CAJA, tres de gastos de GS-2 una de GS-3 y una de la cuenta del proveedor de CP-5) y 16 de salón y comandas y 5 de cuenta corriente (2 de CC-1, 2 de CC-2 y 1 de CC-5)", () => {
     const todas = Object.keys(PERMISOS_DE_EMPRESA);
-    expect(todas).toHaveLength(201);
+    expect(todas).toHaveLength(211);
     const porPrefijo = (prefijo: string) => todas.filter((a) => a.startsWith(`${prefijo}.`)).length;
     expect([
       porPrefijo("usuarios"),
@@ -766,7 +786,8 @@ describe("el guard con las reglas reales", () => {
   );
 
   it("ningún módulo del catálogo real está en desarrollo: cuenta_corriente se abrió el 26/11/2026 (CC-5; producción el 25/11/2026, DEC-1050; comandas y salon desde S-0r; cierre desde E3b, stock desde E5, clientes desde E9-T4, compras desde E9-T12, catalogo, caja y ventas desde el 15/11/2026, DEC-0463, y vidriera desde el 20/11/2026, DEC-0826)", () => {
-    expect([...ENDESARROLLO]).toEqual([]);
+    // CVC-2a: solo `venta_sin_emision` (nace cerrado: sus casos de uso llegan en CVC-2b y CVC-2c).
+    expect([...ENDESARROLLO]).toEqual(["venta_sin_emision"]);
   });
 
   // La regla de «nadie usa lo que no está construido» se sigue probando, ahora con una COPIA del catálogo donde cuenta_corriente vuelve a estar en desarrollo (violación inyectada: el catálogo real ya no tiene ninguno).

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CVC-018",
+  "fecha": "2026-12-08",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Quién tiene cada permiso de comprobantes de venta cargados: el operador mira, carga, completa y vincula; corregir, anular, importar, exportar y administrar son de gerente y administrador.",
+  "que_cambia": "El operador no puede corregir, anular, importar, exportar ni administrar conceptos y puntos de venta. Supuesto conservador de la tabla del brief; lo resuelve el dueño. Revertir: cambiar la lista de roles de un permiso.",
+  "donde": "Brief PR-CVC-comprobantes-de-venta-cargados-DISENO.md §6 (Q4, Q16, Q17, Q25, Q30); src/capacidades/permisos/permisos-de-venta_sin_emision.ts"
+}

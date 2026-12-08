@@ -56,6 +56,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "compras"
       | "cuenta_corriente"
       | "produccion"
+      | "venta_sin_emision"
     >();
     expectTypeOf<ClaveAccion>().toEqualTypeOf<
       | "usuarios.invitar"
@@ -327,6 +328,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       "compras",
       "cuenta_corriente",
       "produccion",
+      "venta_sin_emision",
     ]);
   });
 });

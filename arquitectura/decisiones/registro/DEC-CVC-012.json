@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CVC-012",
+  "fecha": "2026-12-08",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "Aprobación de la maqueta v14 de «Comprobantes de venta cargados», de todos los textos de su inventario y del menú aparte, separado de Facturación.",
+  "que_cambia": "La empresa que lo tiene habilitado ve un menú propio «Comprobantes de venta cargados», con los textos de la maqueta. Revertir: volver a meterlo bajo Facturación (solo cambia el menú).",
+  "donde": "Respuesta del dueño del 08/12/2026 (vía Padre); brief PR-CVC-comprobantes-de-venta-cargados-DISENO.md (docs a67f4b2) (§9q: «Sí, aprobada la v14 y el menú aparte»)"
+}

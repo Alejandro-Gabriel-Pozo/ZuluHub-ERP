@@ -101,6 +101,7 @@ const MODULOS_DE_NEGOCIO = [
   "salon",
   "stock",
   "tenants",
+  "venta_sin_emision",
   "ventas",
 ];
 const GRUPOS_DE_SRC = [
