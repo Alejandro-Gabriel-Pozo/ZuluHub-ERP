@@ -1,10 +1,10 @@
 {
   "id": "DEC-IDE-009",
   "fecha": "2026-12-08",
-  "quien": "sesión",
+  "quien": "padre",
   "tipo": "CLIENTE",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "Título «Comprobantes de venta cargados» del grupo de permisos de ese módulo en la ficha de un rol de la pantalla Roles.",
-  "que_cambia": "Qué dice el encabezado del grupo en la ficha de un rol (clave roles.modulo.venta_sin_emision, fuente DEC-CVC-012; no cambia permisos). Falta que el orquestador lo acepte por la delegación de la fila 173.",
-  "donde": "Propuesto por la sesión de CVC-2a el 08/12/2026; nombre del módulo aprobado por el dueño en DEC-CVC-012"
+  "que_cambia": "Qué dice el encabezado del grupo en la ficha de un rol (clave roles.modulo.venta_sin_emision, fuente DEC-CVC-012; no cambia permisos).",
+  "donde": "Aceptado por el orquestador por delegación, fila 173 de 11-especificaciones/decisiones-del-dueno-2026-11.md, con el nombre del módulo aprobado en DEC-CVC-012 (mensaje de Padre del 08/12/2026)"
 }
