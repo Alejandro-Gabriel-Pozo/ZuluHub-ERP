@@ -17,7 +17,7 @@ export type EntradaDeDesvincularCobro = Readonly<{
 export type SalidaDeDesvincularCobro = Readonly<{ vinculo: VinculoDeCobro; yaEstaba: boolean }>;
 
 /**
- * Desvincular un cobro de un comprobante cargado (CVC-4a; permiso `ventas_cargadas.corregir` como anular y corregir (SUPUESTO S1: solo gerente y administrador, con motivo; vincular lo siguen teniendo los tres roles) y la sucursal del comprobante en el alcance). No borra nada: el vínculo queda como historia (quién, cuándo —la hora, de la base— y el motivo) y el cobro queda libre para
+ * Desvincular un cobro de un comprobante cargado (CVC-4a; permiso `ventas_cargadas.corregir` como anular y corregir (SUPUESTO S1, DEC-CVC-019: solo gerente y administrador, con motivo; vincular lo siguen teniendo los tres roles) y la sucursal del comprobante en el alcance). No borra nada: el vínculo queda como historia (quién, cuándo —la hora, de la base— y el motivo) y el cobro queda libre para
  * otro comprobante; volver a vincularlo es un vínculo nuevo. Un comprobante cuyo medio se deriva de sus cobros no puede quedarse sin el último (`COMPROBANTE_QUEDARIA_SIN_COBROS`: para cambiar el medio se corrige el
  * comprobante). Repetición (`YA_ESTABA`): desvincular lo que ya está desvinculado devuelve lo hecho sin escribir ni auditar; un cobro que nunca estuvo en el comprobante es `VINCULO_NO_ENCONTRADO`.
  */

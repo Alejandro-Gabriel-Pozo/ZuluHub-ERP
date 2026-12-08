@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CVC-008",
+  "fecha": "2026-12-08",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "El vínculo principal de una factura cargada es contra el COBRO de caja (el de un ticket o de un ingreso de dinero); el ticket es un caso. El medio de pago se deriva de los cobros vinculados.",
+  "que_cambia": "Los controles pasan a «factura sin cobro vinculado» y «total contra la suma de cobros vinculados». Revertir: migración 0157 y su reversión. El modelo concreto es supuesto de Diseño.",
+  "donde": "Corrección del dueño del 08/12/2026 (vía Padre); decisiones-del-dueno-2026-12.md del repositorio de docs; migraciones/0157_vinculo_de_cobros_de_venta_cargada.sql"
+}

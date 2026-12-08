@@ -17,7 +17,7 @@ import {
 } from "./venta-sin-emision-casos-apoyo";
 
 /**
- * Los vínculos cuando el comprobante se corrige, quién puede desvincular y cuándo un ticket sale de «Pendientes de facturar» (CVC-4a-1; SUPUESTOS S1, S2 y S6), con una base real y los roles reales.
+ * Los vínculos cuando el comprobante se corrige, quién puede desvincular y cuándo un ticket sale de «Pendientes de facturar» (CVC-4a-1; SUPUESTO S1 (DEC-CVC-019), S2 (DEC-CVC-020) y S6 (DEC-CVC-021)), con una base real y los roles reales.
  * S1: desvincular exige el permiso de corregir y anular (gerente y administrador), con motivo. S2: corregir TRASLADA los cobros al comprobante nuevo en la misma transacción. S6: un ticket sale de «Pendientes»
  * solo si TODOS sus cobros sin anular están vinculados.
  * Previene: un ticket que reaparece en «Pendientes de facturar» a mitad de una corrección (y se factura dos veces), una corrección que pierde los cobros, un operador que suelta un cobro ya vinculado y un

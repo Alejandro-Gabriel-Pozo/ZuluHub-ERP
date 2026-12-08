@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CVC-019",
+  "fecha": "2026-12-08",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Desvincular un cobro de un comprobante cargado exige el permiso de corregir y anular (gerente y administrador) y un motivo; vincular sigue siendo de los tres roles.",
+  "que_cambia": "El operador no puede soltar un cobro ya vinculado. Supuesto S1 de Padre, pendiente del dueño. Revertir: cambiar la acción del caso de uso a ventas_cargadas.vincular_cobros.",
+  "donde": "Pedido de Padre del 08/12/2026 (revisión de CVC-4a-1, S1); src/modulos/venta_sin_emision/casos-de-uso/desvincular-cobro.ts"
+}

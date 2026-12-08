@@ -30,7 +30,7 @@ export type EntradaDeCorregirComprobante = Readonly<{
   /** Por qué se corrige: queda como el motivo de la anulación del comprobante anterior. */
   motivo: string;
   /**
-   * Lo que dice el papel, ya corregido (punto, tipo, número, fecha, líneas, receptor, cobro...). Con `cobro: { tipo: "CONSERVAR" }` el comprobante nuevo queda con el mismo cobro que el anterior (SUPUESTO S2):
+   * Lo que dice el papel, ya corregido (punto, tipo, número, fecha, líneas, receptor, cobro...). Con `cobro: { tipo: "CONSERVAR" }` el comprobante nuevo queda con el mismo cobro que el anterior (SUPUESTO S2, DEC-CVC-020):
    * sus cobros vinculados pasan al nuevo con los mismos importes en la misma transacción, o su mismo medio, o «a cuenta».
    */
   corregido: DatosDelComprobante;
