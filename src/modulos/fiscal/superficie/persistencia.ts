@@ -95,3 +95,9 @@ export {
   traducirErroresDelTope,
   type ErrorDelTopePorRestriccion,
 } from "../persistencia/errores-del-tope";
+
+// CVC-2b: solo lectura de los puntos de venta del sistema ACTIVOS, para que «Comprobantes de venta cargados» no use un número que ya emite el facturador.
+export {
+  crearLecturaDePuntosActivos,
+  type LecturaDePuntosActivos,
+} from "../persistencia/lectura-de-puntos-activos";

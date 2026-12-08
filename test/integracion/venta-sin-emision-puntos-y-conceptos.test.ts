@@ -38,7 +38,7 @@ async function puntoDelSistema(
   numero: number,
   activo = true,
 ): Promise<string> {
-  const mundo = { empresa: m.empresa, sucursal: m.sucursal, emisor: m.emisor } as Mundo;
+  const mundo = { empresa: m.empresa, sucursal: m.sucursal, emisor: m.emisor } as unknown as Mundo;
   return crearPuntoDeVenta(dueno, mundo, { numero, activo });
 }
 
@@ -481,6 +481,16 @@ describe.skipIf(base === null)("venta sin emisión: puntos de venta externos y c
       const libre = siguiente();
       await puntoDelSistema(dueno, m, libre, false);
       expect(valor(await altaDePunto(m, { numero: libre })).punto.numero).toBe(libre);
+    });
+
+    it("el número activo de un punto del sistema de OTRA empresa no bloquea esta; el de la propia sí", async () => {
+      const numero = siguiente();
+      await puntoDelSistema(dueno, otra, numero, true);
+      expect(valor(await altaDePunto(m, { numero })).punto.numero).toBe(numero);
+      const propio = siguiente();
+      await puntoDelSistema(dueno, m, propio, true);
+      expect(error(await altaDePunto(m, { numero: propio }))).toBe("PUNTO_DEL_SISTEMA_ACTIVO");
+      expect(valor(await altaDePunto(otra, { numero: propio })).punto.numero).toBe(propio);
     });
 
     it("el número de un externo activo no se repite: PUNTO_YA_EXISTE; desactivar el primero libera el número", async () => {

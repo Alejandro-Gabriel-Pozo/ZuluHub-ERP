@@ -17,7 +17,7 @@ import {
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import { PERMISOS_DE_EMPRESA, type ReglasDeEmpresa } from "../../src/capacidades/permisos/empresa";
 import type { ContextoOperativo } from "../../src/contexto/contexto";
-import { crearRepositorioDePuntosDeVenta, type FiscalDb } from "../../src/modulos/fiscal/publico";
+import { crearLecturaDePuntosActivos, type FiscalDb } from "../../src/modulos/fiscal/publico";
 import { crearRepositorioDeEmpresas, type EmpresasDb } from "../../src/modulos/empresas/publico";
 import { crearRepositorioDeTenants, type TenantsDb } from "../../src/modulos/tenants/publico";
 import {
@@ -63,18 +63,12 @@ export function crearEntornoDeVentaSinEmision(
     db: Kysely<SinTablas>,
     autorizacion: TxDeVentaSinEmisionDePrueba["autorizacion"],
   ): TxDeVentaSinEmisionDePrueba => {
-    const puntos = crearRepositorioDePuntosDeVenta(db.withTables<FiscalDb>());
     return ajustar({
       db,
       tenants: crearRepositorioDeTenants(db.withTables<TenantsDb>()),
       empresas: crearRepositorioDeEmpresas(db.withTables<EmpresasDb>()),
       ...crearRepositoriosDeVentaSinEmision(db),
-      puntosDelSistema: {
-        async existeActivo(empresa, emisorId, numero) {
-          const delEmisor = await puntos.listarDelEmisor(empresa, emisorId as never);
-          return delEmisor.some((p) => p.numero === numero && p.estado === "ACTIVO");
-        },
-      },
+      puntosDelSistema: crearLecturaDePuntosActivos(db.withTables<FiscalDb>()),
       auditoria: crearAuditoriaDePostgres(db.withTables<AuditoriaDb>()),
       autorizacion,
     });

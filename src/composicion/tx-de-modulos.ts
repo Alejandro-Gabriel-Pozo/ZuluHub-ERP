@@ -20,7 +20,7 @@ import {
 import { crearRepositoriosDeCompras } from "../modulos/compras/publico";
 import {
   crearLecturaDelTope,
-  crearRepositorioDePuntosDeVenta,
+  crearLecturaDePuntosActivos,
   type FiscalDb,
   type LecturaDelTope,
   type TopesDb,
@@ -95,17 +95,11 @@ export function armarPiezasDeModulosEnTx(
   };
 }
 
-/** Un punto del sistema ocupa el número solo mientras está ACTIVO; se lee con el repositorio de fiscal, en la misma conexión de la transacción. */
+/** Un punto del sistema ocupa el número solo mientras está ACTIVO; la lectura es de fiscal (solo lectura) y corre en la misma conexión de la transacción. */
 function armarLecturaDePuntosDelSistema(
   db: Parameters<ConfiguracionDeTransacciones<unknown>["armar"]>[0],
 ): LecturaDePuntosDelSistema {
-  const puntos = crearRepositorioDePuntosDeVenta(db.withTables<FiscalDb>());
-  return {
-    async existeActivo(empresa, emisorId, numero) {
-      const delEmisor = await puntos.listarDelEmisor(empresa, emisorId as never);
-      return delEmisor.some((p) => p.numero === numero && p.estado === "ACTIVO");
-    },
-  };
+  return crearLecturaDePuntosActivos(db.withTables<FiscalDb>());
 }
 
 function piezasDelLibro(
