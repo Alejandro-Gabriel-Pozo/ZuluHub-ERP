@@ -103,9 +103,32 @@ describe("desglose de un comprobante", () => {
     });
   });
 
-  it("el IVA se redondea por línea: dos líneas de 0,05 al 10,5 % suman 2 centavos, no 1", () => {
-    const r = calcularDesglose("FACTURA_A", [linea("0.05", "10.5"), linea("0.05", "10.5")]);
-    expect(r.ok && r.valor.ivaEnCentavos).toBe(2n);
+  it("el IVA se calcula por alícuota y se reparte entre las líneas por restos mayores: tres líneas de 0,10 al 5 % suman 0,02 (no 0,03) y las partes suman exacto", () => {
+    const r = calcularDesglose("FACTURA_A", [
+      linea("0.10", "5"),
+      linea("0.10", "5"),
+      linea("0.10", "5"),
+    ]);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.valor.ivaEnCentavos).toBe(2n);
+    expect(r.valor.lineas.map((l) => l.ivaEnCentavos)).toEqual([1n, 1n, 0n]);
+    expect(r.valor.porAlicuota).toEqual([
+      { alicuota: "5", netoEnCentavos: 30n, ivaEnCentavos: 2n },
+    ]);
+  });
+
+  it("alícuotas distintas se calculan cada una por su lado; varias líneas de la misma alícuota comparten el redondeo", () => {
+    const r = calcularDesglose("FACTURA_A", [
+      linea("0.05", "10.5"),
+      linea("100.00", "21"),
+      linea("0.05", "10.5"),
+    ]);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    // 10,5 %: 0,10 × 10,5 % = 0,0105 → 0,01 repartido entre dos líneas; 21 %: 100,00 → 21,00.
+    expect(r.valor.lineas.map((l) => l.ivaEnCentavos)).toEqual([1n, 2_100n, 0n]);
+    expect(r.valor.ivaEnCentavos).toBe(2_101n);
   });
 
   it("con letra B el importe es el total con IVA incluido: neto = importe ÷ (1 + alícuota) y IVA = importe − neto, y neto + IVA es siempre el importe", () => {
@@ -154,6 +177,21 @@ describe("desglose de un comprobante", () => {
     expect(r.valor.netoGravadoEnCentavos).toBe(10_000n + 700n);
     expect(r.valor.ivaEnCentavos).toBe(1_050n);
     expect(r.valor.totalEnCentavos).toBe(11_050n + 5_000n + 3_000n + 700n);
+  });
+
+  it("con letra B también por alícuota: tres líneas de 0,05 al 10,5 % tienen neto 0,14 en total (no 0,15) y cada línea suma su importe", () => {
+    const r = calcularDesglose("FACTURA_B", [
+      linea("0.05", "10.5"),
+      linea("0.05", "10.5"),
+      linea("0.05", "10.5"),
+    ]);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.valor.netoGravadoEnCentavos).toBe(14n);
+    expect(r.valor.ivaEnCentavos).toBe(1n);
+    expect(r.valor.lineas.map((l) => l.netoEnCentavos)).toEqual([5n, 5n, 4n]);
+    expect(r.valor.lineas.map((l) => l.netoEnCentavos + l.ivaEnCentavos)).toEqual([5n, 5n, 5n]);
+    expect(r.valor.totalEnCentavos).toBe(15n);
   });
 
   it("la mitad de un centavo del neto sube: 1,05 al 5 % tiene neto 1,00 y 0,21 al 5 %, neto 0,20 con IVA 0,01", () => {

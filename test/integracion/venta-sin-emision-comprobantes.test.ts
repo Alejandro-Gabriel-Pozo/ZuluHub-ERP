@@ -385,6 +385,44 @@ describe.skipIf(base === null)("venta sin emisión: comprobantes cargados", () =
       expect(c).toMatchObject({ netoGravado: "1210.00", iva: "0.00", total: "1210.00" });
     });
 
+    it("el IVA se calcula por alícuota y se reparte entre las líneas sin perder centavos: varias líneas de la misma alícuota y de alícuotas distintas, y la base confirma que cuadra", async () => {
+      // A: tres líneas de 0,10 al 5 % → IVA de la alícuota 0,02 (no 0,03), repartido 0,01 / 0,01 / 0,00; más una línea al 21 %.
+      const a = valor(
+        await cargar({
+          lineas: [
+            { conceptoId, alicuota: "5", importe: "0.10" },
+            { conceptoId, alicuota: "21", importe: "100.00" },
+            { conceptoId, alicuota: "5", importe: "0.10" },
+            { conceptoId, alicuota: "5", importe: "0.10" },
+          ],
+          total: "121.32",
+        }),
+      );
+      expect(a.comprobante).toMatchObject({ netoGravado: "100.30", iva: "21.02", total: "121.32" });
+      expect(a.lineas.map((l) => l.iva)).toEqual(["0.01", "21.00", "0.01", "0.00"]);
+      expect(a.importes.map((i) => `${i.alicuota}:${i.neto}:${i.iva}`).sort()).toEqual([
+        "21:100.00:21.00",
+        "5:0.30:0.02",
+      ]);
+      // B: tres líneas de 0,05 al 10,5 % → neto 0,14 e IVA 0,01 en total (no 0,15 de neto); cada línea suma su importe.
+      const b = valor(
+        await cargar({
+          tipo: "FACTURA_B",
+          receptorDocumento: null,
+          lineas: [
+            { conceptoId, alicuota: "10.5", importe: "0.05" },
+            { conceptoId, alicuota: "10.5", importe: "0.05" },
+            { conceptoId, alicuota: "10.5", importe: "0.05" },
+            { conceptoId, alicuota: "21", importe: "121.00" },
+          ],
+          total: "121.15",
+        }),
+      );
+      expect(b.comprobante).toMatchObject({ netoGravado: "100.14", iva: "21.01", total: "121.15" });
+      expect(b.lineas.map((l) => l.neto)).toEqual(["0.05", "0.05", "0.04", "100.00"]);
+      expect(b.lineas.map((l) => l.iva)).toEqual(["0.00", "0.00", "0.01", "21.00"]);
+    });
+
     it("la A exige el CUIT del receptor y la B puede llevar otro documento", async () => {
       const sinCuitLetraB = valor(
         await cargar({
@@ -958,8 +996,44 @@ describe.skipIf(base === null)("venta sin emisión: comprobantes cargados", () =
       expect((await estadoEnBase(c.id))?.estado).toBe("REGISTRADO");
     });
 
-    // A la espera de la migración 0156 (cvc_c_desglose_ck no admite ANULADO con el desglose en NULL): hoy la base rechaza anular un pendiente.
-    it.todo("también se anula un pendiente (PENDIENTE_DE_COMPLETAR → ANULADO)");
+    it("también se anula un pendiente (0156): queda con quién, cuándo y motivo, conserva el total, anular dos veces es yaEstaba y completar un anulado se rechaza", async () => {
+      const id = await nuevoPendiente();
+      const primero = valor(
+        await casos.anularComprobante(m.ctx(), {
+          comprobanteId: id,
+          versionEsperada: 1,
+          motivo: "No es nuestro",
+        }),
+      );
+      expect(primero.yaEstaba).toBe(false);
+      expect(primero.comprobante).toMatchObject({
+        estado: "ANULADO",
+        netoGravado: null,
+        total: "1210.00",
+        anuladoPor: m.persona,
+        motivoDeAnulacion: "No es nuestro",
+      });
+      expect(primero.comprobante.anuladoEn).not.toBeNull();
+      const segundo = valor(
+        await casos.anularComprobante(m.ctx(), {
+          comprobanteId: id,
+          versionEsperada: 1,
+          motivo: "No es nuestro",
+        }),
+      );
+      expect(segundo.yaEstaba).toBe(true);
+      expect(await auditorias(m, "COMPROBANTE_DE_VENTA_CARGADO_ANULADO", id)).toBe(1);
+      expect(
+        error(
+          await casos.completarComprobante(m.ctx(), {
+            comprobanteId: id,
+            versionEsperada: 2,
+            lineas: [{ conceptoId, alicuota: "21", importe: "1000.00" }],
+            cobro: { tipo: "A_CUENTA" },
+          }),
+        ),
+      ).toBe("COMPROBANTE_ANULADO");
+    });
 
     it("anular a la vez desde dos pestañas deja una sola anulación y una auditoría", async () => {
       const c = valor(await cargar({})).comprobante;

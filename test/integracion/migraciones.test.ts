@@ -156,6 +156,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0153_tope_de_consumidor_final.sql",
         "0154_venta_sin_emision_base.sql",
         "0155_tope_de_consumidor_final_v2.sql",
+        "0156_anulacion_de_pendiente_de_venta_cargada.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
       expect(segunda).toEqual({
@@ -293,6 +294,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0153_tope_de_consumidor_final.sql",
           "0154_venta_sin_emision_base.sql",
           "0155_tope_de_consumidor_final_v2.sql",
+          "0156_anulacion_de_pendiente_de_venta_cargada.sql",
         ],
       });
     } finally {
@@ -536,6 +538,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0153_tope_de_consumidor_final.sql",
         "0154_venta_sin_emision_base.sql",
         "0155_tope_de_consumidor_final_v2.sql",
+        "0156_anulacion_de_pendiente_de_venta_cargada.sql",
       ]);
     } finally {
       await aparte.destruir();
