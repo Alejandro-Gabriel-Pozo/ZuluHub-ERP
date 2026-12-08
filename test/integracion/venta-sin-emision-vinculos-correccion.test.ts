@@ -458,6 +458,17 @@ describe.skipIf(base === null)(
         expect(await salen([ticket, sinVinculos])).toEqual([ticket]);
       });
 
+      it("S6: un ticket sin cobros, o con todos sus cobros anulados, NO sale (no es «verdadero por vacío»)", async () => {
+        const [a] = await cobros("40.00");
+        const ticket = await ticketConLosCobros([a as string]);
+        const sinCobros = await ticketConLosCobros([]);
+        const c = await comprobante();
+        valor(await vincular(c.id, [a as string, "40.00"]));
+        expect(await salen([ticket, sinCobros])).toEqual([ticket]);
+        await anularCobroDePrueba(dueno, m, primerosCobros, a as string, "40.00");
+        expect(await salen([ticket, sinCobros])).toEqual([]);
+      });
+
       it("S2 + S6: mientras se corrige el comprobante, el ticket no reaparece en «Pendientes de facturar» en ningún momento", async () => {
         const [a, b] = await cobros("700.00", "510.00");
         const ticket = await ticketConLosCobros([a as string, b as string]);
