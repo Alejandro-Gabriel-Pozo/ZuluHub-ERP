@@ -247,11 +247,12 @@ describe.skipIf(base === null)("migración 0153: tope de consumidor final", () =
       // Con una carga de una persona, FRENA y no borra nada.
       await c.query(
         `insert into tope_de_consumidor_final (numero, importe_en_centavos, moneda, vigente_desde, norma, cargado_por, motivo)
-         values (2, 100, 'ARS', '2999-01-01', 'RG 1', 'admin', 'Prueba')`,
+         values (3, 100, 'ARS', '2999-01-01', 'RG 1', 'admin', 'Prueba')`,
       );
       expect(await correr(reversion)).toMatch(/cargadas por una persona/);
       expect(await existe()).toBe(true);
-      expect(await filas()).toBe(2);
+      // La 1 y la 2 son las sembradas por las migraciones 0153 y 0155; la 3 es la de la persona.
+      expect(await filas()).toBe(3);
     } finally {
       await c.end();
       await aparte.destruir();

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-002",
+  "fecha": "2026-12-08",
+  "quien": "sesión",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "El tope de consumidor final sigue en $ 10.000.000 y desde el 01/07/2026 cita la RG 5866/2026 art. 1 inc. f: se agrega la versión 2 y la 1 no se toca.",
+  "que_cambia": "Ningún importe ni comprobante cambia: solo la norma que figura junto al tope desde esa fecha. Revertir: anular la versión 2 desde la consola (fila espejo); la versión 1 vuelve a regir.",
+  "donde": "Respuesta del contador, archivo del dueño del 08/12/2026, consulta 6 (vía Padre); migraciones/0155_tope_de_consumidor_final_v2.sql; DEC-FIS-001"
+}

@@ -501,17 +501,20 @@ describe.skipIf(base === null)(
       return { e, reloj, casos };
     }
 
-    it("la fila espejo no rige y la anulada tampoco: cargar la versión 2 la hace regir; anularla devuelve la versión 1; anular la 1 sembrada sin otra CIERRA (no hay tope: falla cerrado y no escribe)", async () => {
+    it("la fila espejo no rige y la anulada tampoco: cargar la versión 3 la hace regir; anularla devuelve la 2; anular la 2 devuelve la 1; anular la 1 sembrada sin otra CIERRA (no hay tope: falla cerrado y no escribe)", async () => {
       const { e, reloj, casos } = await preparar();
       const nueve = () => facturaManual(e, { renglones: por("9000000.00") });
       const emitir = (pedido = nueve()) =>
         casos.emitirComprobanteManual(e.como(reloj.ahora()), pedido);
-      // La versión 1 ($ 10.000.000): $ 9.000.000 pasa.
+      // Rige la versión 2 sembrada ($ 10.000.000, desde el 01/07/2026): $ 9.000.000 pasa.
       expect((await emitir()).ok).toBe(true);
-      // La versión 2 ($ 5.000.000, desde hoy): ahora $ 9.000.000 se frena.
+      // La versión 3 ($ 5.000.000, desde hoy): ahora $ 9.000.000 se frena.
       await cargarHoy("500000000");
       expect(await emitir()).toEqual({ ok: false, error: "CONSUMIDOR_FINAL_SOBRE_EL_TOPE" });
-      // Se anula la versión 2 (fila espejo): la 2 no rige y la espejo tampoco; vuelve la 1.
+      // Se anula la versión 3 (fila espejo): la 3 no rige y la espejo tampoco; vuelve la 2.
+      await anular(3);
+      expect((await emitir()).ok).toBe(true);
+      // Se anula también la 2: vuelve la 1.
       await anular(2);
       expect((await emitir()).ok).toBe(true);
       // Se anula la versión 1 sembrada sin cargar otra: no hay versión vigente, se cierra y NO se escribe nada.
