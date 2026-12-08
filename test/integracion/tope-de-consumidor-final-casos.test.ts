@@ -198,7 +198,7 @@ describe.skipIf(base === null)("tope de consumidor final: la carga de la platafo
       "MOTIVO_INVALIDO",
     ],
     ["norma con un carácter que no está en la lista", { norma: "RG <1>" }, "NORMA_INVALIDA"],
-    ["norma demasiado larga", { norma: "N".repeat(201) }, "NORMA_INVALIDA"],
+    ["norma demasiado larga", { norma: "N".repeat(101) }, "NORMA_INVALIDA"],
   ] as const)("rechaza %s y no escribe", async (_nombre, cambios, error) => {
     const antes = (await versiones()).length;
     expect(falla(await cargar(cambios))).toBe(error);

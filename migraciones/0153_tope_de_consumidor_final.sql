@@ -45,7 +45,7 @@ CREATE TABLE tope_de_consumidor_final (
   -- La norma y el motivo declaran lo que se PERMITE (la regla del repositorio): la norma, letras, dígitos, espacio, «/», «.» y «-» (`LARGO_MAXIMO_DE_LA_NORMA` y `CARACTERES_PERMITIDOS_DE_LA_NORMA` en el código); el
   -- motivo, la MISMA forma que el de `diferencia_de_jornada_cerrada` (0152) y `movimiento_caja` (0027): recortado, de 1 a 500 y solo la lista de permitidos de la explicación del cierre. Una prueba de paridad falla si difieren.
   CONSTRAINT tope_de_consumidor_final_norma_ck CHECK (
-    norma = btrim(norma) AND char_length(norma) BETWEEN 1 AND 200
+    norma = btrim(norma) AND char_length(norma) BETWEEN 1 AND 100
     AND norma ~ '^[A-Za-zÀ-ÖØ-öø-ÿ0-9 /.-]+$'
   ),
   CONSTRAINT tope_de_consumidor_final_motivo_ck CHECK (

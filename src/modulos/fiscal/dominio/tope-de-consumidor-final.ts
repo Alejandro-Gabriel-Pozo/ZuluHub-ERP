@@ -24,7 +24,7 @@ import type { Receptor } from "./receptor";
 export const MONEDA_DEL_TOPE = "ARS";
 
 /** El largo máximo de la norma («RG 5700/2025»): la base lo copia (`tope_de_consumidor_final_norma_ck`) y una prueba falla si difieren. */
-export const LARGO_MAXIMO_DE_LA_NORMA = 200;
+export const LARGO_MAXIMO_DE_LA_NORMA = 100;
 
 /**
  * Con qué se escribe una norma: letras latinas con tilde y ñ, dígitos, espacio, «/», «.» y «-» (lista de permitidos, no de prohibidos: «RG 5700/2025», «Resolución General 5700/2025»).
