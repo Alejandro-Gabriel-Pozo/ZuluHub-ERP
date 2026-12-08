@@ -7,7 +7,7 @@
 --
 -- La versión 1 NO se toca (la tabla es de solo inserción): «vigente a F» es el mayor número con `vigente_desde <= F`, así que una fecha hasta el 30/06/2026 resuelve a la v1 y desde el 01/07/2026 a la v2. Ningún comprobante ya emitido cambia (mismo monto).
 -- Idempotente: solo siembra si existe la versión 1 y todavía no existe la 2; sin versión 1 no hace nada y el emisor sigue FALLANDO CERRADO por falta de tope.
--- Reversible: ver `reversiones/0155_revertir_tope_de_consumidor_final_v2.sql`.
+-- Reversible: ver `reversiones/0155_revertir_tope_de_consumidor_final_v2.sql` (en una base con clientes, la v2 se anula desde la consola con la fila espejo).
 
 ALTER TABLE tope_de_consumidor_final DROP CONSTRAINT tope_de_consumidor_final_origen_ck;
 ALTER TABLE tope_de_consumidor_final ADD CONSTRAINT tope_de_consumidor_final_origen_ck CHECK (
