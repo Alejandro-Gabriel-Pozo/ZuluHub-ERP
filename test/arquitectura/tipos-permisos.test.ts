@@ -260,6 +260,16 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "gastos.anular"
       | "gastos.ajustar_imputacion"
       | "cuenta_de_proveedor.ajustar"
+      | "ventas_cargadas.ver"
+      | "ventas_cargadas.cargar"
+      | "ventas_cargadas.completar"
+      | "ventas_cargadas.vincular_cobros"
+      | "ventas_cargadas.corregir"
+      | "ventas_cargadas.anular"
+      | "ventas_cargadas.importar"
+      | "ventas_cargadas.exportar"
+      | "ventas_cargadas.administrar_conceptos"
+      | "ventas_cargadas.administrar_puntos_de_venta"
     >();
     // Hoy ninguna acción exige una capacidad de sucursal.
     expectTypeOf<ClaveCapacidad>().toEqualTypeOf<never>();
