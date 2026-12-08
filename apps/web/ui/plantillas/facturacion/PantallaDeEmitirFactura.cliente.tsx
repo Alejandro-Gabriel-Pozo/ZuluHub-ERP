@@ -14,7 +14,9 @@ import { ErrorDelDetalle } from "../../patrones/ErrorDelDetalle";
 import {
   calcularLaEmision,
   clienteInicial,
+  clienteParaIdentificar,
   conRenglon,
+  esElAvisoDelTope,
   idSiguiente,
   renglonVacio,
   sinRenglon,
@@ -111,6 +113,22 @@ export function PantallaDeEmitirFactura({
     campoRechazado === "receptor.condicionIva",
   ].some(Boolean);
   const paso: 1 | 2 | 3 = rechazoDelCliente ? 1 : pasoElegido;
+  // El servidor pidió identificar a quien compra (el total llega al tope): aparecen los campos (tipo «DNI») y el aviso aprobado va debajo, sin perder lo escrito.
+  const avisoDelTope =
+    estado.tipo === "rechazado" && esElAvisoDelTope(estado.rechazo) ? estado.rechazo : null;
+  const hayAvisoDelTope = avisoDelTope !== null;
+  // Lo que la persona identificó por pedido del tope vale para ESE total: si cambia un renglón, se limpia y los campos vuelven a ocultarse hasta que el servidor los pida otra vez.
+  const [identificadoPorElTope, setIdentificadoPorElTope] = useState(false);
+  useEffect(() => {
+    if (!hayAvisoDelTope) return;
+    setCliente(clienteParaIdentificar);
+    setIdentificadoPorElTope(true);
+  }, [hayAvisoDelTope]);
+  function cambioElTotal(): void {
+    if (!identificadoPorElTope) return;
+    setCliente(clienteInicial);
+    setIdentificadoPorElTope(false);
+  }
   const hecho = estado.tipo === "hecho";
   const incierto = estado.tipo === "incierto";
   // Mientras se envía, hay un resultado incierto o ya se hizo, nada se edita: lo que se ve es lo que salió.
@@ -203,6 +221,11 @@ export function PantallaDeEmitirFactura({
               setCliente(nuevo);
               editado();
             }}
+            aviso={
+              avisoDelTope === null ? null : (
+                <ErrorDelDetalle error={avisoDelTope} diccionario={diccionario} />
+              )
+            }
           />
         ) : null}
         {paso === 2 ? (
@@ -210,14 +233,17 @@ export function PantallaDeEmitirFactura({
             vista={vistaDeLosRenglones(diccionario, discriminaIva)}
             renglones={renglones}
             alCambiar={(id, cambios) => {
+              cambioElTotal();
               setRenglones(conRenglon(renglones, id, cambios));
               editado();
             }}
             alAgregar={() => {
+              cambioElTotal();
               setRenglones([...renglones, renglonVacio(idSiguiente(renglones))]);
               editado();
             }}
             alQuitar={(id) => {
+              cambioElTotal();
               setRenglones(sinRenglon(renglones, id));
               editado();
             }}

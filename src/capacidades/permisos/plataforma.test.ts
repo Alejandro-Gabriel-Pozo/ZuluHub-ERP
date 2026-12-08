@@ -67,6 +67,7 @@ const SOLO_DE_ADMIN = [
   "planes.editar_borrador",
   "planes.publicar_version",
   "politica_de_plan.definir",
+  "tope_de_consumidor_final.cargar",
 ] as const;
 
 /** Las 2 de listas del sistema (e3 §3.7), declaradas al final del catálogo. */
@@ -74,6 +75,9 @@ const ACCIONES_DE_LISTAS = ["listas.ver", "listas.editar"] as const;
 
 /** La de «Dominios» de la consola (DEC-0914, dueño: plan de dominio propio, P1), declarada al final del catálogo. */
 const ACCIONES_DE_LA_PANTALLA_DE_DOMINIOS = ["dominios.ver"] as const;
+
+/** La del tope de consumidor final sin identificar (PR-VFCP-TOPE-CF, DEC-FIS-001), declarada al final del catálogo. */
+const ACCIONES_DEL_TOPE_DE_CONSUMIDOR_FINAL = ["tope_de_consumidor_final.cargar"] as const;
 
 const TODAS = Object.keys(PERMISOS_DE_PLATAFORMA) as ClaveAccionDePlataforma[];
 
@@ -136,6 +140,7 @@ const ORDEN_DESDE_MARCAS_Y_PLANES = [
   ...ACCIONES_DE_MARCAS_Y_PLANES.slice(7),
   ...ACCIONES_DE_LISTAS,
   ...ACCIONES_DE_LA_PANTALLA_DE_DOMINIOS,
+  ...ACCIONES_DEL_TOPE_DE_CONSUMIDOR_FINAL,
 ] as const;
 
 describe("los roles de plataforma", () => {
@@ -295,6 +300,11 @@ describe("el catálogo de plataforma", () => {
           "listas.ver": { capacidad: null, efecto: "LECTURA", segundoFactorReciente: false },
           "listas.editar": { capacidad: null, efecto: "CREA_AMPLIA", segundoFactorReciente: true },
           "dominios.ver": { capacidad: null, efecto: "LECTURA", segundoFactorReciente: false },
+          "tope_de_consumidor_final.cargar": {
+            capacidad: null,
+            efecto: "CREA_AMPLIA",
+            segundoFactorReciente: true,
+          },
         },
       },
     });
@@ -306,10 +316,10 @@ describe("el catálogo de plataforma", () => {
     ]);
   });
 
-  it("las acciones son las 40: 14 que hacen los dos roles y 26 que solo hace ADMIN", () => {
-    expect(TODAS).toHaveLength(40);
+  it("las acciones son las 41: 14 que hacen los dos roles y 27 que solo hace ADMIN", () => {
+    expect(TODAS).toHaveLength(41);
     expect(DE_SOPORTE).toHaveLength(14);
-    expect(SOLO_DE_ADMIN).toHaveLength(26);
+    expect(SOLO_DE_ADMIN).toHaveLength(27);
   });
 
   it("las 16 de marcas y planes se agregaron juntas tras las 18 de H5, sin reordenarlas, y las 3 de M4a van justo después de dominios.retirar", () => {
@@ -378,13 +388,13 @@ describe("la matriz rol → acciones de plataforma (F3)", () => {
     expect(
       tabla.SOPORTE.filter((a) => (ACCIONES_DE_H5 as readonly string[]).includes(a)),
     ).toHaveLength(10);
-    expect(tabla.ADMIN).toHaveLength(40);
+    expect(tabla.ADMIN).toHaveLength(41);
   });
 
   it("piso jerárquico: lo que puede SOPORTE lo puede ADMIN", () => {
     const tabla = tablaDePermisosDePlataforma(PERMISOS_DE_PLATAFORMA);
     for (const accion of tabla.SOPORTE) expect(tabla.ADMIN).toContain(accion);
-    expect(tabla.ADMIN).toHaveLength(40);
+    expect(tabla.ADMIN).toHaveLength(41);
   });
 
   it("cada acción del catálogo tiene su fila en la matriz, y no hay filas de más", () => {
@@ -539,6 +549,7 @@ const EFECTOS_DE_PLATAFORMA = {
     "planes.publicar_version",
     "politica_de_plan.definir",
     "tenants.reactivar",
+    "tope_de_consumidor_final.cargar",
   ],
   COMPLETA_CIERRA: [
     "altas.cancelar",
@@ -569,7 +580,7 @@ describe("el efecto de cada acción de plataforma", () => {
     }).toEqual(EFECTOS_DE_PLATAFORMA);
   });
 
-  it("las 40 acciones tienen exactamente un efecto, y ninguna queda sin clasificar", () => {
+  it("las 41 acciones tienen exactamente un efecto, y ninguna queda sin clasificar", () => {
     const clasificadas = Object.values(EFECTOS_DE_PLATAFORMA).flat().sort();
     expect(clasificadas).toEqual(TODAS.slice().sort());
   });

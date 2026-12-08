@@ -43,6 +43,9 @@ export const ACCIONES_DE_PLATAFORMA = [
   "VALOR_DE_LISTA_RENOMBRADO",
   "VALOR_DE_LISTA_DESACTIVADO",
   "VALOR_DE_LISTA_REACTIVADO",
+  // El tope de consumidor final sin identificar (PR-VFCP-TOPE-CF): cargar una versión nueva y anular una mal cargada (con otra fila espejo; nada se edita ni se borra).
+  "TOPE_DE_CONSUMIDOR_FINAL_CARGADO",
+  "TOPE_DE_CONSUMIDOR_FINAL_ANULADO",
   // Un administrador de plataforma nuevo: lo siembra el script del primer administrador con la conexión del dueño.
   "ADMIN_PLATAFORMA_ALTA",
   // El segundo factor de un administrador quedó bloqueado por intentos fallidos (P8a): la deja el sistema, sin

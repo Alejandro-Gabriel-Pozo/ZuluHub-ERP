@@ -14,6 +14,8 @@ import { ErrorDelDetalle } from "../../patrones/ErrorDelDetalle";
 import {
   camposDelClienteInvalidos,
   clienteInicial,
+  clienteParaIdentificar,
+  esElAvisoDelTope,
   type ClienteEscrito,
 } from "./eleccion-de-emision";
 import { direccionDelDetalle } from "./filtros-del-listado";
@@ -103,6 +105,13 @@ export function PantallaDeEmitirDesdeUnTicket({
     campoRechazado === "receptor.condicionIva",
   ].some(Boolean);
   const pasoVisible: 1 | 2 = rechazoDelCliente ? 1 : paso;
+  // El servidor pidió identificar a quien compra (el total llega al tope): aparecen los campos (tipo «DNI») y el aviso aprobado va debajo, sin perder lo escrito.
+  const avisoDelTope =
+    estado.tipo === "rechazado" && esElAvisoDelTope(estado.rechazo) ? estado.rechazo : null;
+  const hayAvisoDelTope = avisoDelTope !== null;
+  useEffect(() => {
+    if (hayAvisoDelTope) setCliente(clienteParaIdentificar);
+  }, [hayAvisoDelTope]);
   const hecho = estado.tipo === "hecho";
   const incierto = estado.tipo === "incierto";
   const editable = !envio.enCurso && !incierto && !hecho;
@@ -183,6 +192,11 @@ export function PantallaDeEmitirDesdeUnTicket({
               setCliente(nuevo);
               editado();
             }}
+            aviso={
+              avisoDelTope === null ? null : (
+                <ErrorDelDetalle error={avisoDelTope} diccionario={diccionario} />
+              )
+            }
           />
         ) : (
           <>

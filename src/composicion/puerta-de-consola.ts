@@ -7,6 +7,7 @@ import {
 import type { ContextoDePlataforma } from "../contexto/contexto";
 import { DECLARACIONES_DE_ALTAS } from "../plataforma/casos-de-uso/altas";
 import { DECLARACIONES_DE_DOMINIOS } from "../plataforma/casos-de-uso/dominios";
+import { DECLARACIONES_DEL_TOPE } from "../plataforma/casos-de-uso/casos-del-tope";
 import { DECLARACIONES_DE_LISTAS } from "../plataforma/casos-de-uso/listas-del-sistema";
 import { DECLARACIONES_DE_MARCAS_Y_PLANES } from "../plataforma/casos-de-uso/marcas-y-planes";
 import { DECLARACIONES_DE_SOPORTE } from "../plataforma/casos-de-uso/soporte";
@@ -73,6 +74,7 @@ export type CasosDeConsola = Expuestas<
 > &
   Expuestas<ReturnType<Plataforma["casosDeUsoDeDominios"]>, typeof DECLARACIONES_DE_DOMINIOS> &
   Expuestas<ReturnType<Plataforma["casosDeUsoDeListas"]>, typeof DECLARACIONES_DE_LISTAS> &
+  Expuestas<ReturnType<Plataforma["casosDeUsoDelTope"]>, typeof DECLARACIONES_DEL_TOPE> &
   Expuestas<
     ReturnType<Plataforma["casosDeUsoDeMarcasYPlanes"]>,
     typeof DECLARACIONES_DE_MARCAS_Y_PLANES
@@ -112,6 +114,11 @@ const GRUPOS: readonly Grupo[] = [
     clase: "casos",
     declaraciones: DECLARACIONES_DE_LISTAS,
     armar: (p) => p.casosDeUsoDeListas(),
+  },
+  {
+    clase: "casos",
+    declaraciones: DECLARACIONES_DEL_TOPE,
+    armar: (p) => p.casosDeUsoDelTope(),
   },
   {
     clase: "casos",
@@ -196,6 +203,7 @@ export type PlataformaParaLaConsola = Pick<
   | "casosDeUsoDeAltas"
   | "casosDeUsoDeDominios"
   | "casosDeUsoDeListas"
+  | "casosDeUsoDelTope"
   | "casosDeUsoDeMarcasYPlanes"
   | "casosDeUsoDeSoporte"
   | "consultasDePlataforma"

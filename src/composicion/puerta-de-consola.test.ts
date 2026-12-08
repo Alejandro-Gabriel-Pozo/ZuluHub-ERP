@@ -4,6 +4,7 @@ import { exigeSegundoFactorReciente } from "../capacidades/permisos/segundo-fact
 import type { ContextoDePlataforma } from "../contexto/contexto";
 import { DECLARACIONES_DE_ALTAS } from "../plataforma/casos-de-uso/altas";
 import { DECLARACIONES_DE_DOMINIOS } from "../plataforma/casos-de-uso/dominios";
+import { DECLARACIONES_DEL_TOPE } from "../plataforma/casos-de-uso/casos-del-tope";
 import { DECLARACIONES_DE_LISTAS } from "../plataforma/casos-de-uso/listas-del-sistema";
 import { DECLARACIONES_DE_MARCAS_Y_PLANES } from "../plataforma/casos-de-uso/marcas-y-planes";
 import { DECLARACIONES_DE_SOPORTE } from "../plataforma/casos-de-uso/soporte";
@@ -76,6 +77,7 @@ const CASOS_QUE_LO_EXIGEN = [
   "suspenderEmpresa",
   "suspenderPersona",
   "suspenderTenant",
+  "cargarTopeDeConsumidorFinal",
   "verificarDominio",
 ] as const;
 
@@ -94,6 +96,7 @@ const GRUPOS_DE_CASOS = [
   ["casosDeUsoDeAltas", DECLARACIONES_DE_ALTAS],
   ["casosDeUsoDeDominios", DECLARACIONES_DE_DOMINIOS],
   ["casosDeUsoDeListas", DECLARACIONES_DE_LISTAS],
+  ["casosDeUsoDelTope", DECLARACIONES_DEL_TOPE],
   ["casosDeUsoDeMarcasYPlanes", DECLARACIONES_DE_MARCAS_Y_PLANES],
   ["casosDeUsoDeSoporte", DECLARACIONES_DE_SOPORTE],
 ] as const;
@@ -189,7 +192,7 @@ describe("lo que la consola ofrece", () => {
     expect([...ofrecidas].sort()).toEqual(delCatalogo);
   });
 
-  it("los casos que exigen el segundo factor reciente son los 26 que corresponden a la lista del dueño, a las listas del sistema y a la política de cambio de plan", () => {
+  it("los casos que exigen el segundo factor reciente son los 27 que corresponden a la lista del dueño, a las listas del sistema, a la política de cambio de plan y al tope de consumidor final", () => {
     const quienes = Object.entries(ACCIONES_DE_LA_CONSOLA.casos)
       .filter(([, accion]) => exigeSegundoFactorReciente(accion))
       .map(([nombre]) => nombre)
