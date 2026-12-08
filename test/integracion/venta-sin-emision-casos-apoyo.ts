@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type pg from "pg";
 import type { Kysely } from "kysely";
 import {
@@ -16,8 +17,8 @@ import {
 } from "../../src/adaptadores/postgres/transacciones";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import { PERMISOS_DE_EMPRESA, type ReglasDeEmpresa } from "../../src/capacidades/permisos/empresa";
+import { armarPiezasDeFiscalParaVentaSinEmision } from "../../src/composicion/venta-sin-emision-en-tx";
 import type { ContextoOperativo } from "../../src/contexto/contexto";
-import { crearLecturaDePuntosActivos, type FiscalDb } from "../../src/modulos/fiscal/publico";
 import { crearRepositorioDeEmpresas, type EmpresasDb } from "../../src/modulos/empresas/publico";
 import { crearRepositorioDeTenants, type TenantsDb } from "../../src/modulos/tenants/publico";
 import {
@@ -32,8 +33,14 @@ import {
   type TenantId,
 } from "../../src/primitivas/identificadores/marca";
 import { comoEmpresa, crearEmpresaActiva, type TxDePrueba } from "./entorno";
+import { crearDomicilio } from "./fiscal-apoyo";
 import type { BaseDePruebas } from "./global";
-import { crearMembresiaDeBase, crearPersonaDeBase, type RolDePrueba } from "./fixtures-identidad";
+import {
+  crearAsignacionDeBase,
+  crearMembresiaDeBase,
+  crearPersonaDeBase,
+  type RolDePrueba,
+} from "./fixtures-identidad";
 import { asignarPlan, crearPlanPublicado } from "./marcas-apoyo";
 import { ahoraDeLaCorrida } from "./reloj-de-la-corrida";
 
@@ -68,7 +75,7 @@ export function crearEntornoDeVentaSinEmision(
       tenants: crearRepositorioDeTenants(db.withTables<TenantsDb>()),
       empresas: crearRepositorioDeEmpresas(db.withTables<EmpresasDb>()),
       ...crearRepositoriosDeVentaSinEmision(db),
-      puntosDelSistema: crearLecturaDePuntosActivos(db.withTables<FiscalDb>()),
+      ...armarPiezasDeFiscalParaVentaSinEmision(db),
       auditoria: crearAuditoriaDePostgres(db.withTables<AuditoriaDb>()),
       autorizacion,
     });
@@ -105,6 +112,11 @@ export type OpcionesDeMundoDeVentaSinEmision = Readonly<{
   plan?: readonly string[];
   /** Módulos que la empresa activó. Por defecto, los del plan. */
   activados?: readonly string[];
+  /**
+   * La condición frente al IVA del emisor principal, confirmada y vigente desde 2020 (por defecto, responsable inscripto: letras A y B). `null`: sin datos fiscales confirmados
+   * (la letra no se puede verificar).
+   */
+  condicionDelEmisor?: "RESPONSABLE_INSCRIPTO" | "MONOTRIBUTO" | "EXENTO" | null;
 }>;
 
 export async function crearMundoDeVentaSinEmision(
@@ -136,6 +148,21 @@ export async function crearMundoDeVentaSinEmision(
       [e.empresa],
     )
   ).rows[0]?.id as string;
+  const condicion =
+    opciones.condicionDelEmisor === undefined
+      ? "RESPONSABLE_INSCRIPTO"
+      : opciones.condicionDelEmisor;
+  if (condicion !== null) {
+    await confirmarDatosFiscales(
+      dueno,
+      e.empresa,
+      emisor,
+      persona.id,
+      1,
+      condicion,
+      "2020-01-01T03:00:00Z",
+    );
+  }
   const id = personaId(persona.id);
   return {
     tenant: e.tenant,
@@ -155,6 +182,33 @@ export async function sumarPersonaDeVentaSinEmision(
 ): Promise<() => ContextoOperativo> {
   const persona = await crearPersonaDeBase(dueno);
   await crearMembresiaDeBase(dueno, mundo.empresa, persona.id, rol);
+  // Un operador opera solo en las sucursales que tiene asignadas (gerente y administrador, en todas).
+  if (rol === "OPERADOR")
+    await crearAsignacionDeBase(dueno, mundo.empresa, persona.id, mundo.sucursal);
   const id = personaId(persona.id);
   return () => ({ ...comoEmpresa(mundo.empresa, id), ahora: ahoraDeLaCorrida() });
+}
+
+/** Una versión confirmada de los datos fiscales del emisor (la arma el dueño de la base): su condición frente al IVA rige desde `desde`. */
+export async function confirmarDatosFiscales(
+  dueno: pg.Client,
+  empresa: string,
+  emisor: string,
+  persona: string,
+  numero: number,
+  condicion: string,
+  desde: string,
+): Promise<void> {
+  const domicilio = await crearDomicilio(dueno, empresa);
+  const id = randomUUID();
+  await dueno.query(
+    `insert into datos_fiscales (id, empresa_id, emisor_id, razon_social, condicion_iva, domicilio_fiscal_id, inicio_actividades, iibb_numero, iibb_condicion, creado_por)
+     values ($1, $2, $3, 'Hotel de prueba SA', $4, $5, '2010-01-01', '901-123456-7', 'LOCAL', $6)`,
+    [id, empresa, emisor, condicion, domicilio, persona],
+  );
+  await dueno.query(
+    `update datos_fiscales set estado = 'CONFIRMADA', numero = $3, vigente_desde = $4::timestamptz, confirmada_en = $4::timestamptz - interval '1 day',
+            confirmada_por = $2, motivo = 'alta' where id = $1`,
+    [id, persona, numero, desde],
+  );
 }

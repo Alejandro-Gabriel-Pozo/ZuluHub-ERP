@@ -5,6 +5,10 @@ import {
   type RepositorioDeConceptos,
 } from "./repositorio-de-conceptos";
 import {
+  crearRepositorioDeComprobantesCargados,
+  type RepositorioDeComprobantesCargados,
+} from "./repositorio-de-comprobantes";
+import {
   crearRepositorioDePuntosExternos,
   type RepositorioDePuntosExternos,
 } from "./repositorio-de-puntos";
@@ -12,6 +16,7 @@ import {
 export type RepositoriosDeVentaSinEmision = Readonly<{
   puntosExternos: RepositorioDePuntosExternos;
   conceptosDeVentaCargada: RepositorioDeConceptos;
+  comprobantesCargados: RepositorioDeComprobantesCargados;
 }>;
 
 /** Los repositorios del módulo sobre la conexión de UNA transacción (la composición los suma a `TxDeApp`). */
@@ -22,5 +27,6 @@ export function crearRepositoriosDeVentaSinEmision(db: {
   return {
     puntosExternos: crearRepositorioDePuntosExternos(tablas),
     conceptosDeVentaCargada: crearRepositorioDeConceptos(tablas),
+    comprobantesCargados: crearRepositorioDeComprobantesCargados(tablas),
   };
 }

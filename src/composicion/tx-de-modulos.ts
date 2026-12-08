@@ -18,17 +18,12 @@ import {
   type AnonimizacionDePartesEnTx,
 } from "../modulos/clientes/publico";
 import { crearRepositoriosDeCompras } from "../modulos/compras/publico";
+import { crearLecturaDelTope, type LecturaDelTope, type TopesDb } from "../modulos/fiscal/publico";
+import { crearRepositoriosDeVentaSinEmision } from "../modulos/venta_sin_emision/publico";
 import {
-  crearLecturaDelTope,
-  crearLecturaDePuntosActivos,
-  type FiscalDb,
-  type LecturaDelTope,
-  type TopesDb,
-} from "../modulos/fiscal/publico";
-import {
-  crearRepositoriosDeVentaSinEmision,
-  type LecturaDePuntosDelSistema,
-} from "../modulos/venta_sin_emision/publico";
+  armarPiezasDeFiscalParaVentaSinEmision,
+  type PiezasDeFiscalParaVentaSinEmision,
+} from "./venta-sin-emision-en-tx";
 import { crearRepositoriosDeCuentaCorriente } from "../modulos/cuenta_corriente/publico";
 import {
   crearLecturaDeHostsPropios,
@@ -68,8 +63,8 @@ export type PiezasDeModulosEnTx = ReturnType<typeof crearRepositoriosDeCatalogo>
   Readonly<{ portales: RepositorioDePortales }> &
   /** El tope de consumidor final sin identificar (0153; PR-VFCP-TOPE-CF): un dato global de la plataforma que fiscal solo LEE al emitir una factura sin identificar. */
   Readonly<{ topeDeConsumidorFinal: LecturaDelTope }> &
-  /** Los puntos de venta ACTIVOS del sistema (CVC-2b; DEC-CVC-014): «Comprobantes de venta cargados» los consulta para no usar un número que ya emite el facturador, sin importar fiscal. */
-  Readonly<{ puntosDelSistema: LecturaDePuntosDelSistema }>;
+  /** Lo que «Comprobantes de venta cargados» lee de fiscal (CVC-2b y 2c): los puntos del sistema ACTIVOS (DEC-CVC-014), las letras del emisor en una fecha y el tope de consumidor final. */
+  PiezasDeFiscalParaVentaSinEmision;
 
 export function armarPiezasDeModulosEnTx(
   db: Parameters<ConfiguracionDeTransacciones<unknown>["armar"]>[0],
@@ -91,15 +86,8 @@ export function armarPiezasDeModulosEnTx(
     hostsPropios: crearLecturaDeHostsPropios(db.withTables<HostsPropiosDb>()),
     portales: crearRepositorioDePortales(db.withTables<PortalDb>()),
     topeDeConsumidorFinal: crearLecturaDelTope(db.withTables<TopesDb>()),
-    puntosDelSistema: armarLecturaDePuntosDelSistema(db),
+    ...armarPiezasDeFiscalParaVentaSinEmision(db),
   };
-}
-
-/** Un punto del sistema ocupa el número solo mientras está ACTIVO; la lectura es de fiscal (solo lectura) y corre en la misma conexión de la transacción. */
-function armarLecturaDePuntosDelSistema(
-  db: Parameters<ConfiguracionDeTransacciones<unknown>["armar"]>[0],
-): LecturaDePuntosDelSistema {
-  return crearLecturaDePuntosActivos(db.withTables<FiscalDb>());
 }
 
 function piezasDelLibro(

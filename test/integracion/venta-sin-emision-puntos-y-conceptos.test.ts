@@ -3,7 +3,6 @@ import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import type { ContextoOperativo } from "../../src/contexto/contexto";
 import { sucursalId } from "../../src/primitivas/identificadores/marca";
-import { ERRORES_DE_VENTA_SIN_EMISION_POR_RESTRICCION } from "../../src/modulos/venta_sin_emision/publico";
 import type { Resultado } from "../../src/primitivas/resultado/resultado";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
 import { conAppDe, type Mundo } from "./fiscal-apoyo";
@@ -924,50 +923,5 @@ describe.skipIf(base === null)("venta sin emisión: puntos de venta externos y c
       ).toBe(1);
     });
   });
-
-  describe("el mapa de restricciones", () => {
-    it("tiene exactamente las restricciones de las tres tablas y las que lanzan sus disparadores: no falta ni sobra ninguna", async () => {
-      // Sin los NOT NULL (`contype = 'n'`): Postgres 18 los guarda como restricciones con nombre propio y la aplicación no las traduce.
-      const deLasTablas = await filas<{ nombre: string }>(
-        `select conname as nombre from pg_constraint
-          where conrelid in ('public.punto_de_venta_externo'::regclass, 'public.numero_inicial_de_punto_externo'::regclass, 'public.concepto_de_venta_cargada'::regclass)
-            and contype <> 'n'`,
-      );
-      const delDisparador = [
-        "punto_de_venta_externo_inmutable",
-        "punto_de_venta_externo_rastro",
-        "numero_inicial_de_punto_externo_inmutable",
-        "numero_inicial_de_punto_externo_congelado",
-      ];
-      // La única de «un número activo por emisor» es un índice único parcial, no una restricción de la tabla: la base lo informa como índice.
-      const indices = await filas<{ nombre: string }>(
-        "select indexname as nombre from pg_indexes where schemaname = 'public' and indexname = 'pve_numero_activo_uk'",
-      );
-      const reales = [
-        ...deLasTablas.map((f) => f.nombre),
-        ...indices.map((f) => f.nombre),
-        ...delDisparador,
-      ].sort();
-      expect(Object.keys(ERRORES_DE_VENTA_SIN_EMISION_POR_RESTRICCION).sort()).toEqual(reales);
-    });
-
-    it("cada restricción que lanza un disparador figura en el código de la función de la base", async () => {
-      const fuentes = (
-        await filas<{ src: string }>(
-          `select prosrc as src from pg_proc p join pg_trigger t on t.tgfoid = p.oid
-            where t.tgrelid in ('public.punto_de_venta_externo'::regclass, 'public.numero_inicial_de_punto_externo'::regclass)`,
-        )
-      )
-        .map((f) => f.src)
-        .join("\n");
-      for (const nombre of [
-        "punto_de_venta_externo_inmutable",
-        "punto_de_venta_externo_rastro",
-        "numero_inicial_de_punto_externo_inmutable",
-        "numero_inicial_de_punto_externo_congelado",
-      ]) {
-        expect(fuentes, nombre).toContain(nombre);
-      }
-    });
-  });
+  // El mapa de restricciones se compara entero (las seis tablas del módulo) en venta-sin-emision-comprobantes.test.ts.
 });

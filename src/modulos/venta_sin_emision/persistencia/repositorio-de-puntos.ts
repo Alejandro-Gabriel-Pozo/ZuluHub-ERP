@@ -44,6 +44,8 @@ export interface RepositorioDePuntosExternos {
     emisorId: string,
     numero: number,
   ): Promise<PuntoDeVentaExterno | null>;
+  /** El punto, sin bloquearlo (cargar un comprobante no serializa a todos los que cargan en el mismo punto: la base lo toma `FOR SHARE` al insertar). */
+  porId(empresa: EmpresaId, id: string): Promise<PuntoDeVentaExterno | null>;
   /** El punto tomado `FOR UPDATE`: desactivarlo y cargarle un comprobante a la vez se serializan. */
   bloquear(empresa: EmpresaId, id: string): Promise<PuntoDeVentaExterno | null>;
   /** Todos, por número; los desactivados solo si se piden. */
@@ -178,6 +180,11 @@ export function crearRepositorioDePuntosExternos(
         .where("numero", "=", numero)
         .where("estado", "=", "ACTIVO")
         .executeTakeFirst();
+      return fila === undefined ? null : aPunto(fila);
+    },
+    async porId(empresa, id) {
+      if (!ES_UUID.test(id)) return null;
+      const fila = await base(empresa).where("id", "=", id).executeTakeFirst();
       return fila === undefined ? null : aPunto(fila);
     },
     async bloquear(empresa, id) {

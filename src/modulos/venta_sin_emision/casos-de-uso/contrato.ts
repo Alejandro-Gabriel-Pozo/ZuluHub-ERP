@@ -4,6 +4,7 @@ import type { Auditoria } from "../../../puertos/auditoria";
 import type { CargaDeAutorizacion } from "../../../puertos/autorizacion";
 import type { Transacciones } from "../../../puertos/transacciones";
 import type { LecturaDeEstados } from "../../empresas/publico";
+import type { RepositorioDeComprobantesCargados } from "../persistencia/repositorio-de-comprobantes";
 import type { RepositorioDeConceptos } from "../persistencia/repositorio-de-conceptos";
 import type { RepositorioDePuntosExternos } from "../persistencia/repositorio-de-puntos";
 
@@ -15,7 +16,10 @@ export type TxDeVentaSinEmision = LecturaDeEstados &
   Readonly<{
     puntosExternos: RepositorioDePuntosExternos;
     conceptosDeVentaCargada: RepositorioDeConceptos;
+    comprobantesCargados: RepositorioDeComprobantesCargados;
     puntosDelSistema: LecturaDePuntosDelSistema;
+    letrasDelEmisor: LecturaDeLetrasDelEmisor;
+    controlDelTope: ControlDelTopeDeConsumidorFinal;
     auditoria: Auditoria;
     /** Quién es el actor y qué módulos tiene la empresa, leído dentro de la transacción (sin caché). */
     autorizacion: CargaDeAutorizacion;
@@ -28,6 +32,29 @@ export type TxDeVentaSinEmision = LecturaDeEstados &
  */
 export type LecturaDePuntosDelSistema = Readonly<{
   existeActivo(empresa: EmpresaId, emisorId: string, numero: number): Promise<boolean>;
+}>;
+
+/**
+ * Qué letras puede emitir el emisor en una fecha (su condición frente al IVA confirmada y vigente ese día): responsable inscripto A y B; monotributo y exento, C. La regla vive en fiscal (una
+ * sola vez) y la arma la composición; `null` si el emisor no tiene datos fiscales confirmados vigentes a esa fecha (quien llama FALLA CERRADO: no supone ninguna letra).
+ */
+export type LecturaDeLetrasDelEmisor = Readonly<{
+  letrasPermitidas(
+    empresa: EmpresaId,
+    emisorId: string,
+    fecha: string,
+  ): Promise<readonly ("A" | "B" | "C")[] | null>;
+}>;
+
+/**
+ * El control del tope de la factura a consumidor final sin identificar (RG 5700/2025; versión vigente a la FECHA DEL COMPROBANTE): la regla de comparación vive en fiscal y la arma la
+ * composición. `SIN_TOPE`: ninguna versión rige esa fecha (quien llama FALLA CERRADO: no asume «sin tope»). Solo se consulta para una factura sin cliente ni documento del receptor.
+ */
+export type ControlDelTopeDeConsumidorFinal = Readonly<{
+  evaluar(
+    fecha: string,
+    totalEnCentavos: bigint,
+  ): Promise<"PERMITIDO" | "HAY_QUE_IDENTIFICAR" | "SIN_TOPE">;
 }>;
 
 export type DependenciasDeVentaSinEmision = Readonly<{
