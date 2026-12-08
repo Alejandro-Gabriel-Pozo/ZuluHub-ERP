@@ -124,6 +124,17 @@ describe.skipIf(base === null)("migración 0156: anular un pendiente de venta ca
     });
   });
 
+  it("la restricción nueva rechaza un PENDIENTE con el desglose completo y cuadrado (un pendiente ya completo es incoherente)", async () => {
+    await expect(
+      dueno.query(
+        `insert into comprobante_de_venta_cargado (empresa_id, punto_de_venta_externo_id, sucursal_id, clase, tipo, numero, fecha_del_comprobante, total, estado, neto_gravado,
+            no_gravado, exento, iva, clave_idempotencia, huella, registrado_por)
+         values ($1, $2, $3, 'FACTURA', 'FACTURA_A', $4, $5, 1210.00, 'PENDIENTE_DE_COMPLETAR', 1000, 0, 0, 210, $6, $7, $8)`,
+        [e.m.empresa, e.punto, e.sucursal, numeroNuevo(), HOY, claveNueva(), HUELLA, e.m.persona],
+      ),
+    ).rejects.toMatchObject({ constraint: "cvc_c_desglose_ck" });
+  });
+
   it("la reversión frena si hay un anulado sin desglose; sin él restituye la restricción anterior (anular un pendiente vuelve a fallar) y se puede repetir; reaplicar la migración la relaja", async () => {
     const reversion = await readFile(join(CARPETA_DE_MIGRACIONES, REVERSION), "utf8");
     const migracion = await readFile(join(CARPETA_DE_MIGRACIONES, MIGRACION), "utf8");
@@ -138,6 +149,7 @@ describe.skipIf(base === null)("migración 0156: anular un pendiente de venta ca
     await dueno.query(reversion);
     await dueno.query(reversion);
     const id = await pendienteDelDueno(dueno, e);
+    // Con la restricción restituida tal como la dejó 0154: un pendiente no se puede anular y el tramo «completo» no mira el estado.
     const sinMigracion = await anularConLaApp(id);
     expect(check(sinMigracion, "cvc_c_desglose_ck")).toBeUndefined();
     expect(
