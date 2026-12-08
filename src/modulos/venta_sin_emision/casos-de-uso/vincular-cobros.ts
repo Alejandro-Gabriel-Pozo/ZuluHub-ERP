@@ -2,7 +2,8 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok } from "../../../primitivas/resultado/resultado";
 import { dejarConstancia, exigirLaSucursal, prepararCaso } from "./comun";
 import type { DependenciasDeVentaSinEmision } from "./contrato";
-import { ES_UUID, type R } from "./registrar-comprobante";
+import { ES_UUID } from "./pedido-de-comprobante";
+import type { R } from "./registrar-comprobante";
 import { traducirErrores } from "./traducir";
 import {
   ERRORES_DE_VINCULO,

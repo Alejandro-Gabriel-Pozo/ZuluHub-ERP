@@ -53,7 +53,7 @@ export interface RepositorioDeVinculos {
     persona: string,
     motivo: string,
   ): Promise<VinculoDeCobro | null>;
-  /** De esos tickets, los que tienen algún cobro vinculado a un comprobante cargado vigente (salen de «Pendientes de facturar»). */
+  /** De esos tickets, los que tienen al menos un cobro vinculado a un comprobante cargado vigente Y todos sus cobros sin anular vinculados (salen de «Pendientes de facturar»; S6: si falta uno, el ticket se sigue viendo). */
   ticketsConVinculoVigente(
     empresa: EmpresaId,
     ticketIds: readonly string[],
@@ -178,22 +178,73 @@ export function crearRepositorioDeVinculos(db: Kysely<VentaSinEmisionDb>): Repos
     async ticketsConVinculoVigente(empresa, ticketIds) {
       const validos = [...new Set(ticketIds)].filter((id) => ES_UUID.test(id));
       if (validos.length === 0) return new Set();
+      // Un ticket sale solo si TODOS sus cobros sin anular están en un vínculo vigente (cierra por defecto: si falta alguno, se sigue viendo), en una sola consulta.
       const filas = await db
-        .selectFrom("vinculo_de_cobro_de_venta_cargada as v")
+        .selectFrom("cobranza_de_ticket as ct")
         .innerJoin("cobro as co", (join) =>
-          join
-            .onRef("co.empresa_id", "=", "v.empresa_id")
-            .onRef("co.movimiento_id", "=", "v.cobro_id"),
-        )
-        .innerJoin("cobranza_de_ticket as ct", (join) =>
-          join.onRef("ct.empresa_id", "=", "co.empresa_id").onRef("ct.id", "=", "co.origen_id"),
+          join.onRef("co.empresa_id", "=", "ct.empresa_id").onRef("co.origen_id", "=", "ct.id"),
         )
         .select("ct.ticket_id")
         .distinct()
-        .where("v.empresa_id", "=", empresa)
-        .where("v.vigente", "=", true)
-        .where("co.origen_tipo", "=", ORIGEN_DEL_COBRO_DE_TICKET)
+        .where("ct.empresa_id", "=", empresa)
         .where("ct.ticket_id", "in", validos)
+        .where("co.origen_tipo", "=", ORIGEN_DEL_COBRO_DE_TICKET)
+        .where(({ exists, not, selectFrom }) =>
+          not(
+            exists(
+              selectFrom("movimiento_caja as an")
+                .select("an.id")
+                .whereRef("an.empresa_id", "=", "co.empresa_id")
+                .whereRef("an.anula_a", "=", "co.movimiento_id"),
+            ),
+          ),
+        )
+        .where(({ exists, selectFrom }) =>
+          exists(
+            selectFrom("vinculo_de_cobro_de_venta_cargada as v")
+              .select("v.id")
+              .whereRef("v.empresa_id", "=", "co.empresa_id")
+              .whereRef("v.cobro_id", "=", "co.movimiento_id")
+              .where("v.vigente", "=", true),
+          ),
+        )
+        .where(({ not, exists, selectFrom }) =>
+          not(
+            exists(
+              selectFrom("cobranza_de_ticket as ct2")
+                .innerJoin("cobro as co2", (join) =>
+                  join
+                    .onRef("co2.empresa_id", "=", "ct2.empresa_id")
+                    .onRef("co2.origen_id", "=", "ct2.id"),
+                )
+                .select("co2.movimiento_id")
+                .whereRef("ct2.empresa_id", "=", "ct.empresa_id")
+                .whereRef("ct2.ticket_id", "=", "ct.ticket_id")
+                .where("co2.origen_tipo", "=", ORIGEN_DEL_COBRO_DE_TICKET)
+                .where(({ not: no, exists: hay, selectFrom: de }) =>
+                  no(
+                    hay(
+                      de("movimiento_caja as an2")
+                        .select("an2.id")
+                        .whereRef("an2.empresa_id", "=", "co2.empresa_id")
+                        .whereRef("an2.anula_a", "=", "co2.movimiento_id"),
+                    ),
+                  ),
+                )
+                .where(({ not: no, exists: hay, selectFrom: de }) =>
+                  no(
+                    hay(
+                      de("vinculo_de_cobro_de_venta_cargada as v2")
+                        .select("v2.id")
+                        .whereRef("v2.empresa_id", "=", "co2.empresa_id")
+                        .whereRef("v2.cobro_id", "=", "co2.movimiento_id")
+                        .where("v2.vigente", "=", true),
+                    ),
+                  ),
+                ),
+            ),
+          ),
+        )
         .execute();
       return new Set(filas.map((f) => f.ticket_id));
     },

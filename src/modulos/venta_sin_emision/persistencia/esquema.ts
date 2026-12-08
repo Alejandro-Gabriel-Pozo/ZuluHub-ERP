@@ -131,6 +131,12 @@ export type VentaSinEmisionDb = {
     origen_tipo: string;
     origen_id: string;
   };
+  /** Solo lectura (caja): para saber si un cobro fue anulado (otro movimiento lo nombra en `anula_a`). */
+  movimiento_caja: {
+    empresa_id: string;
+    id: string;
+    anula_a: string | null;
+  };
   /** Solo lectura (ventas): la cobranza de un ticket, de la que sale su cobro. */
   cobranza_de_ticket: {
     empresa_id: string;

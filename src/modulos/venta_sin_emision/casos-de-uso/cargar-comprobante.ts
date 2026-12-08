@@ -2,11 +2,10 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err } from "../../../primitivas/resultado/resultado";
 import { prepararCaso } from "./comun";
 import type { DependenciasDeVentaSinEmision } from "./contrato";
+import { validarPedido, type DatosDelComprobante } from "./pedido-de-comprobante";
 import {
   claveValida,
   registrarComprobante,
-  validarPedido,
-  type DatosDelComprobante,
   type R,
   type SalidaDeCargarComprobante,
 } from "./registrar-comprobante";

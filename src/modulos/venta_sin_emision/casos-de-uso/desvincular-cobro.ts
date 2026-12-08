@@ -4,7 +4,8 @@ import { textoDeUnaLineaDesdeTexto } from "../../../primitivas/texto/texto-de-un
 import type { VinculoDeCobro } from "../persistencia/repositorio-de-vinculos";
 import { dejarConstancia, exigirLaSucursal, prepararCaso } from "./comun";
 import type { DependenciasDeVentaSinEmision } from "./contrato";
-import { ES_UUID, type R } from "./registrar-comprobante";
+import { ES_UUID } from "./pedido-de-comprobante";
+import type { R } from "./registrar-comprobante";
 import { traducirErrores } from "./traducir";
 
 export type EntradaDeDesvincularCobro = Readonly<{
@@ -16,7 +17,7 @@ export type EntradaDeDesvincularCobro = Readonly<{
 export type SalidaDeDesvincularCobro = Readonly<{ vinculo: VinculoDeCobro; yaEstaba: boolean }>;
 
 /**
- * Desvincular un cobro de un comprobante cargado (CVC-4a; mismo permiso y alcance que vincular). No borra nada: el vínculo queda como historia (quién, cuándo —la hora, de la base— y el motivo) y el cobro queda libre para
+ * Desvincular un cobro de un comprobante cargado (CVC-4a; permiso `ventas_cargadas.corregir` como anular y corregir (SUPUESTO S1: solo gerente y administrador, con motivo; vincular lo siguen teniendo los tres roles) y la sucursal del comprobante en el alcance). No borra nada: el vínculo queda como historia (quién, cuándo —la hora, de la base— y el motivo) y el cobro queda libre para
  * otro comprobante; volver a vincularlo es un vínculo nuevo. Un comprobante cuyo medio se deriva de sus cobros no puede quedarse sin el último (`COMPROBANTE_QUEDARIA_SIN_COBROS`: para cambiar el medio se corrige el
  * comprobante). Repetición (`YA_ESTABA`): desvincular lo que ya está desvinculado devuelve lo hecho sin escribir ni auditar; un cobro que nunca estuvo en el comprobante es `VINCULO_NO_ENCONTRADO`.
  */
@@ -39,7 +40,7 @@ export function armarDesvincularCobro(dependencias: DependenciasDeVentaSinEmisio
             tx,
             contexto,
             dependencias.reglas,
-            "ventas_cargadas.vincular_cobros",
+            "ventas_cargadas.corregir",
           );
           if (!previo.ok) return previo;
           const comprobante = await tx.comprobantesCargados.bloquear(

@@ -5,14 +5,8 @@ import { calcularDesglose, importeATextoDeCentavos, type LineaPedida } from "../
 import type { ImporteGuardado, LineaGuardada } from "../persistencia/repositorio-de-comprobantes";
 import { dejarConstancia, exigirLaSucursal, prepararCaso } from "./comun";
 import type { DependenciasDeVentaSinEmision } from "./contrato";
-import {
-  detalleDe,
-  ES_UUID,
-  type CobroPedido,
-  type ComprobanteConDetalle,
-  validarElCobro,
-  type R,
-} from "./registrar-comprobante";
+import { ES_UUID, validarElCobro, type CobroPedido } from "./pedido-de-comprobante";
+import { detalleDe, type ComprobanteConDetalle, type R } from "./registrar-comprobante";
 import { traducirErrores } from "./traducir";
 import { ERRORES_DE_VINCULO, vincularEnLaTransaccion } from "./vinculos-en-tx";
 
@@ -41,6 +35,7 @@ export function armarCompletarComprobante(dependencias: DependenciasDeVentaSinEm
     if (!ES_UUID.test(entrada.comprobanteId)) return err("IDENTIFICADOR_INVALIDO");
     const cobro = validarElCobro(entrada.cobro);
     if (!cobro.ok) return cobro;
+    if (cobro.valor.tipo === "CONSERVAR") return err("COBRO_INVALIDO");
     for (const linea of entrada.lineas) {
       if (!ES_UUID.test(linea.conceptoId)) return err("IDENTIFICADOR_INVALIDO");
     }

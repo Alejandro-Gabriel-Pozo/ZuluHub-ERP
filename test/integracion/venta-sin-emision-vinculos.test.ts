@@ -664,7 +664,7 @@ describe.skipIf(base === null)("venta sin emisión: vínculo con los cobros de c
       expect(anulacion?.despues.cobrosLiberados).toEqual([a]);
     });
 
-    it("corregir un comprobante libera sus cobros y no los traslada al nuevo (se vinculan aparte); también se anula uno con medio derivado", async () => {
+    it("corregir un comprobante con medio derivado y un cobro propio («a cuenta») libera los cobros del anterior y no los traslada (los que se conservan, en el otro archivo)", async () => {
       const [a] = await cobros("1210.00");
       const c = valor(
         await casos.cargarComprobante(m.ctx(), {

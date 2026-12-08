@@ -124,7 +124,7 @@ export const DECLARACIONES = {
     },
   },
   desvincularCobroDelComprobante: {
-    accion: "ventas_cargadas.vincular_cobros",
+    accion: "ventas_cargadas.corregir",
     repeticion: {
       regla: "YA_ESTABA",
       prueba: {
