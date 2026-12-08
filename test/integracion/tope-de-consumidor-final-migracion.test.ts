@@ -112,7 +112,8 @@ describe.skipIf(base === null)("migración 0153: tope de consumidor final", () =
   it("el mapa de restricciones es EXACTAMENTE las de la tabla (las del catálogo más las que lanza el disparador)", async () => {
     const delCatalogo = (
       await dueno.query<{ conname: string }>(
-        "select conname from pg_constraint where conrelid = 'tope_de_consumidor_final'::regclass",
+        // Sin `contype = 'n'`: Postgres 18 guarda los NOT NULL como restricciones en `pg_constraint` (en 16 no están) y no son un motivo de negocio que el código traduzca.
+        "select conname from pg_constraint where conrelid = 'tope_de_consumidor_final'::regclass and contype <> 'n'",
       )
     ).rows.map((f) => f.conname);
     const indices = (
@@ -129,6 +130,14 @@ describe.skipIf(base === null)("migración 0153: tope de consumidor final", () =
     expect(Object.keys(ERRORES_DEL_TOPE_POR_RESTRICCION).sort()).toEqual(
       [...new Set([...delCatalogo, ...indices, ...delDisparador])].sort(),
     );
+  });
+
+  it("las columnas obligatorias lo son (importe, moneda, vigencia y norma): un NULL se rechaza, en cualquier versión de Postgres", async () => {
+    for (const columna of ["importe", "moneda", "desde", "norma"]) {
+      await expect(insertar({ [columna]: null }), columna).rejects.toThrow(
+        /null value|not-null|violates/i,
+      );
+    }
   });
 
   it("el disparador: el número es el siguiente; no es retroactivo; la anulación repite la versión que anula y no anula una anulación", async () => {
