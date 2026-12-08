@@ -227,7 +227,7 @@ describe.skipIf(base === null)(
         const aCuenta = await comprobante({ tipo: "A_CUENTA" });
         const nuevoACuenta = valor(await corregir(aCuenta, { tipo: "CONSERVAR" })).comprobante;
         expect(nuevoACuenta.aCuenta).toBe(true);
-        const medio = primerosCobros.escenario.medios.EFECTIVO as string;
+        const medio = primerosCobros.escenario.medios.EFECTIVO;
         const conMedio = await comprobante({ tipo: "MEDIO", medioDePagoId: medio });
         const nuevoConMedio = valor(await corregir(conMedio, { tipo: "CONSERVAR" })).comprobante;
         expect(nuevoConMedio.medioDePagoId).toBe(medio);
@@ -256,7 +256,7 @@ describe.skipIf(base === null)(
           receptorDocumento: cuitUnico(),
           ...lineasDe1210(),
           cobro: { tipo: "CONSERVAR" },
-        } as Parameters<typeof casos.cargarComprobante>[1]);
+        });
         expect(error(r)).toBe("COBRO_INVALIDO");
         expect(
           await contar("select count(*) as n from comprobante_de_venta_cargado where numero = $1", [
@@ -287,7 +287,7 @@ describe.skipIf(base === null)(
               receptorDocumento: "20111111112",
               ...lineasDe1210(),
               cobro: { tipo: "CONSERVAR" },
-            } as Parameters<typeof casos.corregirComprobante>[1]["corregido"],
+            },
           });
         const primera = valor(await pedir());
         const segunda = valor(await pedir());
