@@ -16,6 +16,7 @@ import {
   type MundoDeVentaSinEmision,
   type TxDeVentaSinEmisionDePrueba,
 } from "./venta-sin-emision-casos-apoyo";
+import { nombreUnico } from "./unicos";
 import { armarEmpresa, cargarCompleta } from "./venta-sin-emision-apoyo";
 
 /**
@@ -104,8 +105,6 @@ describe.skipIf(base === null)("venta sin emisión: puntos de venta externos y c
     return r.valor;
   };
   const error = <T, E>(r: Resultado<T, E>): E | null => (r.ok ? null : r.error);
-  const nombreUnico = (prefijo: string) =>
-    `${prefijo} ${randomUUID().slice(0, 8).replace(/\d/g, "x")}`;
   const altaDePunto = (
     mundo: MundoDeVentaSinEmision,
     parcial: Partial<Parameters<typeof casos.altaDePuntoDeVentaExterno>[1]> = {},
