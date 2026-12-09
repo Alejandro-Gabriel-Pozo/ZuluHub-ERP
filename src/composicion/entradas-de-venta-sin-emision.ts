@@ -39,9 +39,9 @@ export type EntradaWebDeLista = Readonly<{ incluirDesactivados?: boolean | undef
 /** Los tipos de comprobante son pocos (nueve): el límite de la lista acota el pedido; cuáles son válidos lo decide el caso de uso. */
 const MAXIMO_DE_NUMEROS_INICIALES = 9;
 
-const tipo = z.string().max(40);
+const tipo = texto;
 const formaDeAlta = z.strictObject({
-  clave: z.string().max(128),
+  clave: texto,
   emisorId: identificador,
   sucursalId: identificador,
   numero: entero,
@@ -52,9 +52,9 @@ const formaDeAlta = z.strictObject({
 const formaDeCambiarEstado = z.strictObject({ puntoId: identificador, versionEsperada: entero });
 const formaDeCorregirInicial = z.strictObject({ puntoId: identificador, tipo, numero: entero });
 const formaDeCrearConcepto = z.strictObject({
-  clave: z.string().max(128),
+  clave: texto,
   nombre: texto,
-  alicuotaPorDefecto: z.string().max(20),
+  alicuotaPorDefecto: texto,
 });
 const formaDeDesactivarConcepto = z.strictObject({
   conceptoId: identificador,

@@ -14,6 +14,7 @@ import {
   type DependenciasDeVentaSinEmisionWeb,
 } from "../../src/composicion/venta-sin-emision-web";
 import { sucursalId } from "../../src/primitivas/identificadores/marca";
+import { nombreUnico } from "./unicos";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
 import { crearPuntoDeVenta, type Mundo } from "./fiscal-apoyo";
 import {
@@ -237,7 +238,7 @@ describe.skipIf(base === null)("venta sin emisión: frontera web de la configura
     it("crear un concepto; repetir el pedido no duplica; el mismo nombre con otra clave sale con su texto propio", async () => {
       const pedido = {
         clave: clave(),
-        nombre: `Alojamiento ${randomUUID().slice(0, 8)}`,
+        nombre: nombreUnico("Alojamiento"),
         alicuotaPorDefecto: "21",
       };
       const uno = dato(await crearElConceptoDeVentaCargada(d, m.ctx(), pedido));
@@ -259,7 +260,7 @@ describe.skipIf(base === null)("venta sin emisión: frontera web de la configura
       const c = dato(
         await crearElConceptoDeVentaCargada(d, m.ctx(), {
           clave: clave(),
-          nombre: `Lavandería ${randomUUID().slice(0, 8)}`,
+          nombre: nombreUnico("Lavandería"),
           alicuotaPorDefecto: "21",
         }),
       );
