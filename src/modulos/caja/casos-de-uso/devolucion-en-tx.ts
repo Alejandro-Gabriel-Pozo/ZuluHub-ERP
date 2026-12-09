@@ -8,6 +8,7 @@ import { MEDIOS_ADMITIDOS_POR_CATEGORIA } from "../dominio/movimiento-de-dinero"
 import type { ErrorAlEgresar } from "../egreso/contrato";
 import { origenDeSalidaPorClave, registrarEgresoEnTx } from "../egreso/egreso-por-origen";
 import { dejarConstancia } from "./comun";
+import { exigirCobranzaSinVinculo } from "./cobranza-sin-vinculo";
 import type { TxDeCaja } from "./contrato";
 
 /** El origen que se devuelve hoy: la cobranza de un ticket de ventas (`ORIGENES_DEVOLUBLES` es la lista cerrada, igual que la de la base). */
@@ -43,8 +44,11 @@ export async function escribirDevolucionEnTx(
   contexto: ContextoOperativo,
   persona: PersonaId,
   d: DevolucionParaEscribir,
-): Promise<Resultado<DevolucionEscrita, ErrorAlEgresar>> {
+): Promise<Resultado<DevolucionEscrita, ErrorAlEgresar | "COBRO_CON_FACTURA_VINCULADA">> {
   const { empresaId } = contexto;
+  // CCB-2 (DEC-CVC-029): con la cerradura de las sesiones tomada y ANTES de escribir nada, una cobranza con un cobro vinculado a un comprobante cargado no se devuelve.
+  const sinVinculo = await exigirCobranzaSinVinculo(tx, contexto, d.cajaId, d.cobranzaId);
+  if (!sinVinculo.ok) return sinVinculo;
   const actos: { movimientoDeDineroId: string; movimientoId: string }[] = [];
   let orden = 1;
   for (const linea of d.lineas) {
