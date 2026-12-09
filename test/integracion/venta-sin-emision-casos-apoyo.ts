@@ -19,7 +19,11 @@ import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import { PERMISOS_DE_EMPRESA, type ReglasDeEmpresa } from "../../src/capacidades/permisos/empresa";
 import { armarPiezasDeFiscalParaVentaSinEmision } from "../../src/composicion/venta-sin-emision-en-tx";
 import type { ContextoOperativo } from "../../src/contexto/contexto";
-import { crearRepositorioDeEmpresas, type EmpresasDb } from "../../src/modulos/empresas/publico";
+import {
+  crearRepositorioDeEmpresas,
+  crearRepositorioDeSucursales,
+  type EmpresasDb,
+} from "../../src/modulos/empresas/publico";
 import { crearRepositorioDeTenants, type TenantsDb } from "../../src/modulos/tenants/publico";
 import {
   crearCasosDeUsoDeVentaSinEmision,
@@ -76,6 +80,7 @@ export function crearEntornoDeVentaSinEmision(
       db,
       tenants: crearRepositorioDeTenants(db.withTables<TenantsDb>()),
       empresas: crearRepositorioDeEmpresas(db.withTables<EmpresasDb>()),
+      sucursales: crearRepositorioDeSucursales(db.withTables<EmpresasDb>()),
       ...crearRepositoriosDeVentaSinEmision(db),
       ...armarPiezasDeFiscalParaVentaSinEmision(db),
       auditoria: crearAuditoriaDePostgres(db.withTables<AuditoriaDb>()),

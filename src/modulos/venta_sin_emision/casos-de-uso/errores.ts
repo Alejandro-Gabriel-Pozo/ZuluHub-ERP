@@ -9,6 +9,8 @@ export type ErrorDeVentaSinEmision =
   | MotivoDeRechazo
   | EmpresaNoOpera
   | "SUCURSAL_FUERA_DE_ALCANCE"
+  | "SUCURSAL_NO_ELEGIDA"
+  | "COMPROBANTE_ILEGIBLE"
   | "IDENTIFICADOR_INVALIDO"
   | "LIMITE_INVALIDO"
   | "CURSOR_INVALIDO"

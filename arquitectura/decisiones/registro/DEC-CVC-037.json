@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CVC-037",
+  "fecha": "2026-12-09",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Aceptado por delegación el inventario de los 13 textos de CVC-3a-2 («Administrar» y los doce de la maqueta v14) para las pantallas de Puntos de venta externos y Conceptos.",
+  "que_cambia": "Palabras que ve quien configura «Comprobantes de venta cargados»; sin dinero ni permisos. Si el dueño corrige una palabra, se cambia una línea del catálogo (`ventas_cargadas.*`).",
+  "donde": "Delegación fila 173, aceptación de Padre del 09/12/2026 sobre el inventario de la ficha CVC-3a-2; src/capacidades/vocabulario/catalogo-venta_sin_emision.ts"
+}

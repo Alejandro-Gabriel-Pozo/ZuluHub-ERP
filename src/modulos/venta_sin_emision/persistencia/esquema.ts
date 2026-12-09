@@ -131,6 +131,13 @@ export type VentaSinEmisionDb = {
     origen_tipo: string;
     origen_id: string;
   };
+  /** Solo lectura (caja, 0027): el medio de pago guardado en un comprobante cargado, para mostrar su tipo y su nombre. */
+  medio_de_pago: {
+    empresa_id: string;
+    id: string;
+    tipo: string;
+    nombre: string | null;
+  };
   /** Solo lectura (caja): para saber si un cobro fue anulado (otro movimiento lo nombra en `anula_a`). */
   movimiento_caja: {
     empresa_id: string;

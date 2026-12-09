@@ -4,7 +4,7 @@ import type { FuenteDeTexto, UsosDeTexto } from "./uso-y-fuente-de-texto";
  * Los textos del módulo `venta_sin_emision` («Comprobantes de venta cargados»; prefijo `ventas_cargadas.`). Nace con los tres que necesita la frontera del servidor de CVC-3a-1: el genérico y los dos avisos que
  * la maqueta aprobada (v14) redacta para los puntos de venta externos y los conceptos (DEC-CVC-012; los tres de CVC-3a-1, DEC-CVC-027). CVC-3a-2 suma los trece de las pantallas «Administrar», «Puntos de venta externos»
  * y «Conceptos»: «Administrar» por DEC-CVC-034 y los doce de la maqueta v14 por DEC-CVC-012, todos TEXTUALES en la ficha (`FICHA-CVC-3a-2-administrar-puntos-de-venta-y-conceptos.md`), aceptados por delegación
- * (fila 173, DEC-CVC-036). Cada pantalla de CVC-3 suma acá los suyos, cada uno con su fuente verificable.
+ * (fila 173, DEC-CVC-037). Cada pantalla de CVC-3 suma acá los suyos, cada uno con su fuente verificable.
  */
 const ARCHIVO_DE_LA_PAGINA = "apps/web/ui/plantillas/ventas-cargadas/textos-de-ventas-cargadas.ts";
 const usoDe = (nombre: string): UsosDeTexto => [
@@ -23,7 +23,7 @@ export const TEXTOS_DE_VENTA_SIN_EMISION = {
   "ventas_cargadas.error.concepto_ya_existe": {
     porDefecto: "Ya existe un concepto con ese nombre.",
   },
-  // CVC-3a-2: el botón de la página anfitriona y el título de su panel lateral (DEC-CVC-034: la opción C del dueño; el texto lo aceptó el orquestador por delegación, DEC-CVC-036).
+  // CVC-3a-2: el botón de la página anfitriona y el título de su panel lateral (DEC-CVC-034: la opción C del dueño; el texto lo aceptó el orquestador por delegación, DEC-CVC-037).
   "ventas_cargadas.accion.administrar": {
     porDefecto: "Administrar",
     usos: usoDe("textosDeVentasCargadas"),
