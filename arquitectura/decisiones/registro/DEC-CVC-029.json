@@ -4,7 +4,7 @@
   "quien": "dueño",
   "tipo": "DINERO",
   "estado": "CONFIRMADA",
-  "decision": "No se devuelve plata de un ticket (Devolver o anular un ticket cobrado) mientras algún cobro de su cobranza tenga vínculo vigente con un comprobante cargado: primero se desvincula.",
-  "que_cambia": "Caja rechaza la devolución con COBRO_CON_FACTURA_VINCULADA (texto genérico). Reemplaza el supuesto de DEC-CVC-022 de no bloquear la devolución. Revertir: quitar el chequeo en la devolución de Caja.",
-  "donde": "Respuesta del dueño del 09/12/2026 (vía Padre); src/modulos/caja/casos-de-uso/devolucion-en-tx.ts y cobranza-sin-vinculo.ts (devolución de dinero y anular ticket cobrado)"
+  "decision": "Anular un ticket cobrado y devolver dinero se rechaza mientras algún cobro involucrado tenga vínculo vigente con un comprobante de venta cargado: primero hay que desvincular.",
+  "que_cambia": "Caja rechaza esas devoluciones con COBRO_CON_FACTURA_VINCULADA (texto genérico). Extiende DEC-CVC-022. Revertir: quitar el chequeo en las devoluciones.",
+  "donde": "Respuesta del dueño del 09/12/2026 (vía Padre): «1. Si. 2.si.3. aceptado»; docs da608bc (decisiones-del-dueno-2026-12.md, DEC-CVC-029)"
 }
