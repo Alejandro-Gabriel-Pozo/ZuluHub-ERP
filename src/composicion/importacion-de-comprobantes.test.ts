@@ -142,3 +142,57 @@ describe("rechazos del archivo entero", () => {
     });
   });
 });
+
+describe("el dinero del Excel se lee del TEXTO de la celda, nunca como número de punto flotante", () => {
+  const BASE = CASOS_SINTETICOS[0];
+  if (BASE === undefined) throw new Error("falta el caso base");
+  const conTotal = (total: string, numero: number) => ({
+    ...BASE,
+    nombre: `total ${total}`,
+    numeroDesde: numero,
+    netoTotal: "0.00",
+    totalIva: "0.00",
+    neto21: "0.00",
+    iva21: "0.00",
+    total,
+  });
+  const leerTotales = (totales: string[]) => {
+    const casos = totales.map((t, i) => conTotal(t, 100 + i));
+    return leer(armarExcelSintetico(CUIT_DE_LA_EMPRESA_DE_PRUEBA, casos));
+  };
+
+  it("10000000.01 queda exacto (un float de 32 bits o un redondeo lo corre)", () => {
+    const lectura = leerTotales(["10000000.01", "9007199254740.99", "0.10", "0.30"]);
+    expect(lectura.filas.map((f) => f.totalEnCentavos)).toEqual([
+      1_000_000_001n,
+      900_719_925_474_099n,
+      10n,
+      30n,
+    ]);
+  });
+
+  it("un valor guardado como float impreciso (0.1 + 0.2) o con notación científica NO entra: «Con problemas»", () => {
+    const lectura = leerTotales(["0.30000000000000004", "1E-7", "1.0E+3", "1234.567"]);
+    expect(lectura.filas).toHaveLength(0);
+    expect(lectura.conProblemas.map((p) => p.motivo)).toEqual([
+      "IMPORTE_INVALIDO",
+      "IMPORTE_INVALIDO",
+      "IMPORTE_INVALIDO",
+      "IMPORTE_INVALIDO",
+    ]);
+  });
+
+  it("un documento numérico sin ceros a la izquierda (el DNI de 6 dígitos) y una denominación vacía entran", () => {
+    const caso = {
+      ...BASE,
+      numeroDesde: 300,
+      documento: { codigo: 96, numero: "123456" },
+      denominacion: undefined,
+    };
+    const lectura = leer(armarExcelSintetico(CUIT_DE_LA_EMPRESA_DE_PRUEBA, [caso]));
+    expect(lectura.filas[0]).toMatchObject({
+      receptor: { codigoDeTipoDeDocumento: 96, numero: "123456" },
+      denominacion: null,
+    });
+  });
+});
