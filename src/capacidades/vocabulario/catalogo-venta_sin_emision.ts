@@ -1,6 +1,6 @@
 /**
  * Los textos del módulo `venta_sin_emision` («Comprobantes de venta cargados»; prefijo `ventas_cargadas.`). Nace con los tres que necesita la frontera del servidor de CVC-3a-1: el genérico y los dos avisos que
- * la maqueta aprobada (v14) redacta para los puntos de venta externos y los conceptos. Cada pantalla de CVC-3 suma acá los suyos, cada uno con su fuente verificable (DEC-CVC-012: la maqueta v14 y su inventario).
+ * la maqueta aprobada (v14) redacta para los puntos de venta externos y los conceptos. Cada pantalla de CVC-3 suma acá los suyos, cada uno con su fuente verificable (DEC-CVC-012: la maqueta v14 y su inventario; los tres de CVC-3a-1, DEC-CVC-027).
  */
 export const TEXTOS_DE_VENTA_SIN_EMISION = {
   // El genérico aprobado por el dueño el 30/10/2026 («Interfaz sobria»: mensaje genérico antes que uno por acción; `CLAUDE.md`): el mismo texto ya aprobado de `caja.error.accion_no_permitida`. Todo lo que
