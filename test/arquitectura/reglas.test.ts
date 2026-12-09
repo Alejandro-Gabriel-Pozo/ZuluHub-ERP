@@ -1930,6 +1930,20 @@ describe("facturación F8: el adaptador real de ARCA (spec H7 facturación §B.5
     },
   );
 
+  it("el lector de planillas (src/adaptadores/xlsx) puede leer XML, y los módulos y otros adaptadores siguen sin poder (CVC-7a)", async () => {
+    const permitido = await violacionesDe({
+      "src/adaptadores/xlsx/lector-de-xlsx.ts": importa("fast-xml-parser"),
+    });
+    expect(permitido).not.toContain("arca-solo-en-su-adaptador");
+    for (const ruta of [
+      "src/modulos/venta_sin_emision/dominio/d.ts",
+      "src/adaptadores/correo/a.ts",
+    ]) {
+      const v = await violacionesDe({ [ruta]: importa("fast-xml-parser") });
+      expect(v, ruta).toContain("arca-solo-en-su-adaptador");
+    }
+  });
+
   it("también se ve el import de un archivo interno del paquete", async () => {
     const v = await violacionesDe({
       "src/modulos/fiscal/dominio/d.ts": importa("fast-xml-parser/src/fxp"),

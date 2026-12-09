@@ -1,0 +1,11 @@
+{
+  "id": "DEC-CVC-041",
+  "fecha": "2026-12-09",
+  "quien": "sesión",
+  "tipo": "SIN_DECISION",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: el Excel de ARCA escribe el tipo de documento como CUIT, CUIL, CDI, DNI, Pasaporte o Sin identificar; un texto fuera de la lista manda la fila a «Con problemas», sin adivinar.",
+  "que_cambia": "Qué filas del Excel entran: solo «DNI» está confirmado por la muestra real; los otros cinco textos se asumieron del nombre de Fiscal. Revertir o ampliar: una línea de la tabla (`tipos-y-documentos.ts`).",
+  "donde": "Brief PR-CVC-7 §3b y §3b.7 (NV hasta contrastar con la muestra); src/modulos/venta_sin_emision/dominio/importacion/tipos-y-documentos.ts",
+  "motivo": "Es una tabla de lectura de un archivo externo: no cambia ningún importe, permiso ni texto del cliente."
+}

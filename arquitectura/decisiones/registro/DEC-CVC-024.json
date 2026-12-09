@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CVC-024",
+  "fecha": "2026-12-08",
+  "quien": "padre",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: lo importado de ARCA cierra con el total dentro de 0,10 por comprobante; por encima lleva la alarma «Diferencia con ARCA» (informa, no bloquea). La carga manual sigue con cierre exacto.",
+  "que_cambia": "Qué comprobantes importados llevan la marca de diferencia: con 0,10 los centavos de redondeo de ARCA (hasta 0,05 medidos en la muestra) no se marcan. Revertir: una constante (`TOLERANCIA_DE_CIERRE_DE_IMPORTACION`); la base no repite el número.",
+  "donde": "Brief PR-CVC-7 §9 (decisiones del 08/12/2026 vía Padre); confirmado por Padre el 09/12/2026 (informa y no bloquea; IVA de ARCA al libro, criterio P2); src/modulos/venta_sin_emision/dominio/importacion/tolerancia.ts"
+}
