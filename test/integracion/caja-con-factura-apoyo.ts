@@ -30,7 +30,7 @@ export const valorDe = <T, E>(r: Resultado<T, E>): T => {
 };
 
 /** El instante de la prueba: el día 1 a las 10:00 más `minutos`. */
-export const enMinutos = (minutos = 0) =>
+const enMinutos = (minutos = 0) =>
   new Date(instanteLocal(1, "10:00").getTime() + minutos * 60_000);
 
 export function armarApoyoDeFactura(deps: {
