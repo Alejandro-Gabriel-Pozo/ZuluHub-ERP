@@ -390,6 +390,56 @@ describe.skipIf(base === null)("venta sin emisión: lista y detalle", () => {
     });
   });
 
+  describe("orden descendente (el más nuevo primero)", () => {
+    it("es el mismo orden total invertido y la paginación no salta ni repite aunque se cargue otro en el medio", async () => {
+      const aparte = await crearMundoDeVentaSinEmision(entornoBase, dueno);
+      const punto = await nuevoPunto(aparte, aparte.sucursal);
+      const concepto = valor(
+        await casos.crearConceptoDeVentaCargada(aparte.ctx(), {
+          clave: clave(),
+          nombre: "Descendente",
+          alicuotaPorDefecto: "21",
+        }),
+      ).concepto.id;
+      const cargarAparte = (parcial: Record<string, unknown>) =>
+        cargar(
+          {
+            puntoId: punto,
+            lineas: [{ conceptoId: concepto, alicuota: "21", importe: "1000.00" }],
+            ...parcial,
+          },
+          aparte,
+        );
+      const originales: string[] = [];
+      for (let n = 1; n <= 7; n++) originales.push((await cargarAparte({ numero: n })).id);
+      const consulta = (entrada: Record<string, unknown>) =>
+        consultas.listarComprobantesCargados(aparte.ctx(), entrada);
+      const ascendente = valor(await consulta({ limite: 100 })).filas.map((f) => f.id);
+      const descendente = valor(await consulta({ limite: 100, orden: "DESCENDENTE" })).filas.map(
+        (f) => f.id,
+      );
+      expect(descendente).toEqual([...ascendente].reverse());
+      const primera = valor(await consulta({ limite: 3, orden: "DESCENDENTE" }));
+      expect(primera.filas.map((f) => f.id)).toEqual(descendente.slice(0, 3));
+      // Se cargan dos más mientras se mira: uno ANTES (más viejo) y uno DESPUÉS del último visto en este sentido.
+      const masNuevo = await cargarAparte({ numero: 8 });
+      const masViejo = await cargarAparte({ numero: 99, fecha: "2026-01-02" });
+      const segunda = valor(
+        await consulta({ limite: 3, orden: "DESCENDENTE", despuesDe: primera.siguiente }),
+      );
+      const tercera = valor(
+        await consulta({ limite: 3, orden: "DESCENDENTE", despuesDe: segunda.siguiente }),
+      );
+      const vistos = [...primera.filas, ...segunda.filas, ...tercera.filas].map((f) => f.id);
+      expect(new Set(vistos).size).toBe(vistos.length);
+      for (const id of originales) expect(vistos).toContain(id);
+      expect(vistos).toContain(masViejo.id);
+      expect(vistos).not.toContain(masNuevo.id);
+      expect(tercera.siguiente).toBeNull();
+      expect(error(await consulta({ orden: "SUBIENDO" }))).toBe("FILTRO_INVALIDO");
+    });
+  });
+
   describe("volumen", () => {
     it("con 120 comprobantes la tanda por omisión es de 50: tres páginas, todas distintas y en el orden de la lista", async () => {
       const aparte = await crearMundoDeVentaSinEmision(entornoBase, dueno);
@@ -643,6 +693,10 @@ describe.skipIf(base === null)("venta sin emisión: lista y detalle", () => {
       const reemplazo = valor(await consultas.detalleDelComprobanteCargado(m.ctx(), nueva.id));
       expect(reemplazo.reemplazaA?.id).toBe(f.id);
       expect(reemplazo.reemplazaA?.numero).toBe(f.numero);
+      // La corrección que cuenta la historia del nuevo: por qué, quién y cuándo se anuló el anterior.
+      expect(reemplazo.reemplazaA?.motivoDeAnulacion).toBe("Se transcribió mal el importe");
+      expect(reemplazo.reemplazaA?.anuladoPor).toBe(m.persona);
+      expect(reemplazo.reemplazaA?.anuladoEn).toBeInstanceOf(Date);
     });
   });
 

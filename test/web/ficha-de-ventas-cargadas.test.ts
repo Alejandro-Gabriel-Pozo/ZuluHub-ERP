@@ -64,7 +64,8 @@ describe("ficha de las pantallas de «Comprobantes de venta cargados»", () => {
       (c) =>
         c.startsWith("ventas_cargadas.") &&
         !c.startsWith("ventas_cargadas.error.") &&
-        !c.startsWith("ventas_cargadas.accion.administrar"),
+        !c.startsWith("ventas_cargadas.accion.administrar") &&
+        /^ventas_cargadas\.(puntos|conceptos)\./.test(c),
     );
     expect(delInventario.length).toBe(12);
     for (const clave of delInventario) {
@@ -79,6 +80,7 @@ describe("ficha de las pantallas de «Comprobantes de venta cargados»", () => {
       ["administrar", "ventas_cargadas.ver", "AUSENTE"],
       ["opcion-puntos-de-venta-externos", "ventas_cargadas.ver", "AUSENTE"],
       ["opcion-conceptos", "ventas_cargadas.ver", "AUSENTE"],
+      ["tarjeta-de-un-comprobante", "ventas_cargadas.ver", "AUSENTE"],
       ["guardar-punto", "ventas_cargadas.administrar_puntos_de_venta", "AUSENTE"],
       ["guardar-concepto", "ventas_cargadas.administrar_conceptos", "AUSENTE"],
       ["desactivar-concepto", "ventas_cargadas.administrar_conceptos", "AUSENTE"],
@@ -100,16 +102,55 @@ describe("ficha de las pantallas de «Comprobantes de venta cargados»", () => {
     expect(FICHA.estados).toEqual({ ERROR: "GENERICO", SIN_PERMISO: "GENERICO" });
   });
 
-  it("las tres rutas coinciden y la página anfitriona es provisoria hasta CVC-3b", () => {
+  it("las rutas son las del módulo y la página de la lista ya no es provisoria (CVC-3b-2)", () => {
     expect(FICHA.pantallas.map((p) => p.ruta)).toEqual([
       RUTA_DE_VENTAS_CARGADAS,
+      "/ventas-cargadas/{id}",
       RUTA_DE_PUNTOS_DE_VENTA_EXTERNOS,
       RUTA_DE_CONCEPTOS_DE_VENTA_CARGADA,
     ]);
-    expect(FICHA.pantallas.filter((p) => "provisoriaHasta" in p).map((p) => p.id)).toEqual([
-      "ventas-cargadas-administrar",
-    ]);
+    expect(FICHA.pantallas.filter((p) => "provisoriaHasta" in p)).toEqual([]);
     expect(FICHA.estadoDeLaFicha).toBe("EN_CONSTRUCCION");
+  });
+
+  it("los diez textos de la lista y el detalle son los aceptados tal cual (DEC-CVC-038) y los tres tipos nuevos, un SUPUESTO pendiente del dueño (DEC-CVC-039)", () => {
+    const textoDe = (c: string): string =>
+      CATALOGO_DE_TEXTOS[c as keyof typeof CATALOGO_DE_TEXTOS].porDefecto;
+    expect(textoDe("ventas_cargadas.lista.reemplazada_por")).toBe("Reemplazada por la {numero}");
+    expect(textoDe("ventas_cargadas.lista.sobre_la_factura")).toBe("Sobre la factura {numero}");
+    expect(textoDe("ventas_cargadas.filtro.punto_de_venta")).toBe("Punto de venta externo");
+    expect(textoDe("ventas_cargadas.estado.cargado")).toBe("Cargado");
+    expect(textoDe("ventas_cargadas.detalle.notas_sobre_la_factura")).toBe(
+      "Notas sobre esta factura",
+    );
+    expect(textoDe("ventas_cargadas.detalle.historia")).toBe("Historia");
+    expect(textoDe("ventas_cargadas.detalle.reemplaza_a")).toBe("Reemplaza a la {numero}");
+    expect(textoDe("ventas_cargadas.detalle.medio_de_pago")).toBe("Medio de pago");
+    expect(textoDe("ventas_cargadas.detalle.registrado_por")).toBe(
+      "Registrado por {persona} · {fecha}",
+    );
+    expect(textoDe("ventas_cargadas.detalle.corregido_por")).toBe(
+      "Corregido por {persona} · {fecha} · Motivo: {motivo}",
+    );
+    const aceptados = Object.keys(CATALOGO_DE_TEXTOS).filter((c) =>
+      /^ventas_cargadas\.(lista|detalle|filtro|estado)\./.test(c),
+    );
+    expect(aceptados).toHaveLength(10);
+    for (const clave of aceptados) {
+      expect(CATALOGO_DE_TEXTOS[clave as keyof typeof CATALOGO_DE_TEXTOS]).toMatchObject({
+        fuente: { decision: "DEC-CVC-038" },
+      });
+    }
+    expect(textoDe("ventas_cargadas.tipo.tique_factura_a")).toBe("TIQUE FACTURA A");
+    expect(textoDe("ventas_cargadas.tipo.tique")).toBe("TIQUE");
+    expect(textoDe("ventas_cargadas.tipo.factura_t")).toBe("FACTURA T");
+    for (const clave of Object.keys(CATALOGO_DE_TEXTOS).filter((c) =>
+      c.startsWith("ventas_cargadas.tipo."),
+    )) {
+      expect(CATALOGO_DE_TEXTOS[clave as keyof typeof CATALOGO_DE_TEXTOS]).toMatchObject({
+        fuente: { decision: "DEC-CVC-039" },
+      });
+    }
   });
 
   it("la única fila de menú del módulo coincide con la ficha y el módulo sigue en desarrollo (cerrado)", () => {

@@ -38,6 +38,7 @@ export type {
   SucursalDeLaLista,
 } from "./consultas/comprobantes";
 export type {
+  ComprobanteReemplazado,
   ReferenciaAComprobante,
   LineaDelDetalle,
   NotaSobreLaFactura,

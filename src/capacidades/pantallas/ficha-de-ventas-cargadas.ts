@@ -2,16 +2,21 @@ import type { ClaveAccion } from "../modulos/catalogo";
 import type { ClaveDeTexto } from "../vocabulario/catalogo";
 
 /**
- * LA FICHA DE LAS PANTALLAS DE CONFIGURACIÓN DE «COMPROBANTES DE VENTA CARGADOS» (DDD:174: toda pantalla nueva nace con ficha; CVC-3a-2). Tres rutas, aceptadas por delegación (fila 174, DEC-CVC-034 y DEC-CVC-036):
- *  1. `/ventas-cargadas`: página anfitriona PROVISORIA con SOLO el botón «Administrar» y su panel lateral (`Superposicion`, propósito `detalle`), con las opciones «Puntos de venta externos» y «Conceptos»; cada una lleva a
- *     su pantalla y el panel se cierra al navegar. Vence en CVC-3b, que le suma la lista de comprobantes SIN tocar el botón. Es la única entrada del menú del módulo.
+ * LA FICHA DE LAS PANTALLAS DE «COMPROBANTES DE VENTA CARGADOS» (DDD:174: toda pantalla nueva nace con ficha; CVC-3a-2 y CVC-3b-2). Cuatro rutas, aceptadas por delegación (fila 174, DEC-CVC-034, DEC-CVC-036 y la ficha CVC-3b):
+ *  1. `/ventas-cargadas`: LA LISTA de comprobantes cargados (CVC-3b-2; ya no es provisoria: DEC-CVC-036 vencía en 3b) con el botón «Administrar» y su panel lateral (`Superposicion`, propósito `detalle`) de 3a-2 arriba, SIN
+ *     cambios, y los filtros (sucursal solo si la persona tiene más de una, punto de venta externo, desde, hasta y estado) que actúan al cambiar, sin botón «Aplicar». El más nuevo primero. Cada tarjeta lleva al detalle.
+ *     Es la única entrada del menú del módulo.
+ *  1b. `/ventas-cargadas/{id}`: el DETALLE de un comprobante, de solo lectura, sin botones (corregir y anular son de 3d) y sin «Volver».
  *  2. `/ventas-cargadas/puntos-de-venta`: «Puntos de venta externos»: el alta (número, emisor como valor, sucursal y número inicial de cada tipo) y la lista con «Activo» o «Desactivado».
  *  3. `/ventas-cargadas/conceptos`: «Conceptos»: el alta («Nuevo concepto» y «Alícuota por defecto») y la lista «Conceptos de la empresa» con «Desactivar».
  * Sin permiso nuevo: las tres se ven con `ventas_cargadas.ver` (los tres roles, DEC-CVC-034; el operador las ve de SOLO LECTURA); las escrituras y sus formularios solo con `ventas_cargadas.administrar_puntos_de_venta` o
  * `ventas_cargadas.administrar_conceptos` (gerente y administrador; sin ellas no se dibujan). El módulo sigue `en_desarrollo`: hasta que el dueño lo abra el servidor rechaza todo y nadie ve la entrada del menú.
  * La comprueba `test/web/ficha-de-ventas-cargadas.test.ts`. Previene: un botón o un texto que nadie aprobó y una ruta o una fila de menú que se mueve sin que la ficha lo note.
  *
- * SUPUESTOS (DEC-CVC-034; ficha CVC-3a-2, S-1 a S-6, más los del PR): cada opción abre una página completa (S-1); las rutas son las de arriba (S-2); la lista vacía de puntos no lleva texto ni botón «Volver» (S-3); la visibilidad
+ * SUPUESTOS DE 3b-2 (DEC-CVC-038 y DEC-CVC-039): la lista vacía no lleva texto (S-4); los filtros actúan al cambiar (S-2); el detalle muestra el medio de pago guardado, sin cobros vinculados (S-5); los tres tipos nuevos (tique
+ * factura A, tique y factura T) se rotulan con el nombre oficial de ARCA y muestran SOLO el total (S-6, pendiente del dueño); el punto de venta se escribe en cinco dígitos, como Facturación; un comprobante pendiente de
+ * completar no lleva marca de estado (no hay texto aprobado); el detalle no muestra el CAE ni el neto y el IVA (la ficha §3 no los lista) ni «Anulado por…» (sin texto aprobado).
+ * SUPUESTOS DE 3a-2 (DEC-CVC-034; ficha CVC-3a-2, S-1 a S-6, más los del PR): cada opción abre una página completa (S-1); las rutas son las de arriba (S-2); la lista vacía de puntos no lleva texto ni botón «Volver» (S-3); la visibilidad
  * es por `ventas_cargadas.ver` (S-4); tocar afuera NO cierra el panel (S-5); al navegar el panel se cierra (S-6); el emisor del alta es el principal activo de la empresa.
  * NO ESTÁN (no hay texto aprobado): un botón de alta propio, Desactivar, Reactivar y Corregir número inicial de un punto, el texto de la lista vacía de puntos, el rechazo de un número repetido entre externos,
  * Reactivar y renombrar un concepto.
@@ -35,8 +40,6 @@ type PantallaDeFicha = Readonly<{
   titulo: ClaveDeTexto;
   /** La acción que exige la lectura de la pantalla. */
   acceso: ClaveAccion;
-  /** Hasta cuándo vale tal cual (solo la página provisoria): el tramo que la completa. */
-  provisoriaHasta?: "CVC-3b";
 }>;
 
 export type FichaDeVentasCargadas = Readonly<{
@@ -61,22 +64,41 @@ const YA_EXISTENTE: FuenteDeTexto = {
     "Pedernal-docs, catálogo de textos aprobados (`caja.accion.guardar`, `caja.accion.desactivar` y `caja.estado.*` en src/capacidades/vocabulario/catalogo-caja.ts; `sucursal.etiqueta`; `vidriera.producto.cerrar`; `roles.modulo.venta_sin_emision`)",
 };
 const USO = "apps/web/ui/plantillas/ventas-cargadas/textos-de-ventas-cargadas.ts";
+const USO_DE_LA_LISTA = "apps/web/ui/plantillas/ventas-cargadas/textos-de-comprobantes-cargados.ts";
+const DE_LA_LISTA: FuenteDeTexto = {
+  decidio:
+    "el dueño (aprobación de la maqueta v14, 08/12/2026, relayada por el orquestador) y el orquestador por la delegación del 15/11/2026 (fila 173) para los diez textos de la lista y el detalle de CVC-3b-2",
+  donde:
+    "Pedernal-docs 11-especificaciones/briefs/ventas/FICHA-CVC-3b-lista-y-detalle-de-comprobantes-de-venta-cargados.md §6; decisiones-del-dueno-2026-11.md fila 173; arquitectura/decisiones/registro/DEC-CVC-038.json",
+};
+const DEL_TIPO: FuenteDeTexto = {
+  decidio:
+    "SUPUESTO (DEC-CVC-039) del orquestador (S-6 de la ficha CVC-3b), pendiente del dueño: el nombre oficial de ARCA de los códigos 81, 83 y 195; no es una aprobación del dueño todavía",
+  donde:
+    "Pedernal-docs 11-especificaciones/briefs/ventas/FICHA-CVC-3b-lista-y-detalle-de-comprobantes-de-venta-cargados.md §4 y §7; arquitectura/decisiones/registro/DEC-CVC-039.json (PENDIENTE_DE_OK)",
+};
 
 export const FICHA_DE_VENTAS_CARGADAS = {
   archivos: [
     "apps/web/app/s/app/(operacion)/ventas-cargadas/conceptos/page.tsx",
+    "apps/web/app/s/app/(operacion)/ventas-cargadas/[id]/page.tsx",
     "apps/web/app/s/app/(operacion)/ventas-cargadas/page.tsx",
     "apps/web/app/s/app/(operacion)/ventas-cargadas/puntos-de-venta/page.tsx",
     "apps/web/app/s/app/acciones-de-ventas-cargadas.ts",
     "apps/web/servidor/ofertas-de-venta_sin_emision.ts",
     "apps/web/servidor/ventas-cargadas.ts",
+    "apps/web/ui/plantillas/ventas-cargadas/FiltrosDeLaLista.cliente.tsx",
     "apps/web/ui/plantillas/ventas-cargadas/FormularioDeAltaDePunto.cliente.tsx",
     "apps/web/ui/plantillas/ventas-cargadas/FormularioDeNuevoConcepto.cliente.tsx",
+    "apps/web/ui/plantillas/ventas-cargadas/ListaDeComprobantesCargados.tsx",
     "apps/web/ui/plantillas/ventas-cargadas/PantallaDeComprobantesDeVentaCargados.cliente.tsx",
     "apps/web/ui/plantillas/ventas-cargadas/PantallaDeConceptosDeVentaCargada.tsx",
     "apps/web/ui/plantillas/ventas-cargadas/PantallaDePuntosDeVentaExternos.tsx",
+    "apps/web/ui/plantillas/ventas-cargadas/PantallaDelComprobanteCargado.tsx",
+    "apps/web/ui/plantillas/ventas-cargadas/modelo-de-comprobantes-cargados.ts",
     "apps/web/ui/plantillas/ventas-cargadas/modelo-de-ventas-cargadas.ts",
     "apps/web/ui/plantillas/ventas-cargadas/rutas-de-ventas-cargadas.ts",
+    "apps/web/ui/plantillas/ventas-cargadas/textos-de-comprobantes-cargados.ts",
     "apps/web/ui/plantillas/ventas-cargadas/textos-de-ventas-cargadas.ts",
   ],
   pantallas: [
@@ -85,7 +107,12 @@ export const FICHA_DE_VENTAS_CARGADAS = {
       ruta: "/ventas-cargadas",
       titulo: "roles.modulo.venta_sin_emision",
       acceso: "ventas_cargadas.ver",
-      provisoriaHasta: "CVC-3b",
+    },
+    {
+      id: "ventas-cargadas-detalle",
+      ruta: "/ventas-cargadas/{id}",
+      titulo: "roles.modulo.venta_sin_emision",
+      acceso: "ventas_cargadas.ver",
     },
     {
       id: "ventas-cargadas-puntos-de-venta",
@@ -119,6 +146,13 @@ export const FICHA_DE_VENTAS_CARGADAS = {
       id: "opcion-conceptos",
       texto: "ventas_cargadas.conceptos.titulo",
       hace: { navega: "/ventas-cargadas/conceptos" },
+      sinPermiso: "AUSENTE",
+      permiso: "ventas_cargadas.ver",
+    },
+    {
+      id: "tarjeta-de-un-comprobante",
+      texto: "roles.modulo.venta_sin_emision",
+      hace: { navega: "/ventas-cargadas/{id}" },
       sinPermiso: "AUSENTE",
       permiso: "ventas_cargadas.ver",
     },
@@ -231,6 +265,107 @@ export const FICHA_DE_VENTAS_CARGADAS = {
     },
     "selector.elegir_una_opcion": {
       usos: [USO, "opción vacía del selector de sucursal"],
+      fuente: YA_EXISTENTE,
+    },
+    "ventas_cargadas.lista.reemplazada_por": {
+      usos: [USO_DE_LA_LISTA, "tarjeta anulada y detalle: «Reemplazada por la {numero}»"],
+      fuente: DE_LA_LISTA,
+    },
+    "ventas_cargadas.lista.sobre_la_factura": {
+      usos: [USO_DE_LA_LISTA, "tarjeta y detalle de una nota: «Sobre la factura {numero}»"],
+      fuente: DE_LA_LISTA,
+    },
+    "ventas_cargadas.filtro.punto_de_venta": {
+      usos: [USO_DE_LA_LISTA, "rótulo del filtro de punto de venta externo"],
+      fuente: DE_LA_LISTA,
+    },
+    "ventas_cargadas.estado.cargado": {
+      usos: [USO_DE_LA_LISTA, "opción del filtro Estado y marca de la tarjeta"],
+      fuente: DE_LA_LISTA,
+    },
+    "ventas_cargadas.detalle.notas_sobre_la_factura": {
+      usos: [USO_DE_LA_LISTA, "encabezado de las notas en el detalle"],
+      fuente: DE_LA_LISTA,
+    },
+    "ventas_cargadas.detalle.historia": {
+      usos: [USO_DE_LA_LISTA, "encabezado de la historia en el detalle"],
+      fuente: DE_LA_LISTA,
+    },
+    "ventas_cargadas.detalle.reemplaza_a": {
+      usos: [USO_DE_LA_LISTA, "historia: «Reemplaza a la {numero}»"],
+      fuente: DE_LA_LISTA,
+    },
+    "ventas_cargadas.detalle.medio_de_pago": {
+      usos: [USO_DE_LA_LISTA, "rótulo del medio de pago guardado en el detalle"],
+      fuente: DE_LA_LISTA,
+    },
+    "ventas_cargadas.detalle.registrado_por": {
+      usos: [USO_DE_LA_LISTA, "historia: quién y cuándo lo cargó"],
+      fuente: DE_LA_LISTA,
+    },
+    "ventas_cargadas.detalle.corregido_por": {
+      usos: [USO_DE_LA_LISTA, "historia: quién, cuándo y por qué lo corrigió"],
+      fuente: DE_LA_LISTA,
+    },
+    "ventas_cargadas.tipo.tique_factura_a": {
+      usos: [
+        USO_DE_LA_LISTA,
+        "nombre del tipo 81 en la lista y el detalle (DEC-CVC-039, pendiente del dueño)",
+      ],
+      fuente: DEL_TIPO,
+    },
+    "ventas_cargadas.tipo.tique": {
+      usos: [
+        USO_DE_LA_LISTA,
+        "nombre del tipo 83 en la lista y el detalle (DEC-CVC-039, pendiente del dueño)",
+      ],
+      fuente: DEL_TIPO,
+    },
+    "ventas_cargadas.tipo.factura_t": {
+      usos: [
+        USO_DE_LA_LISTA,
+        "nombre del tipo 195 en la lista y el detalle (DEC-CVC-039, pendiente del dueño)",
+      ],
+      fuente: DEL_TIPO,
+    },
+    "fiscal.pantalla.consumidor_final": {
+      usos: [USO_DE_LA_LISTA, "cliente de una tarjeta sin receptor"],
+      fuente: YA_EXISTENTE,
+    },
+    "fiscal.pantalla.rotulo_fecha": {
+      usos: [USO_DE_LA_LISTA, "rótulo de la fecha en el detalle"],
+      fuente: YA_EXISTENTE,
+    },
+    "fiscal.pantalla.rotulo_cliente": {
+      usos: [USO_DE_LA_LISTA, "rótulo del cliente en el detalle"],
+      fuente: YA_EXISTENTE,
+    },
+    "fiscal.pantalla.rotulo_total": {
+      usos: [USO_DE_LA_LISTA, "rótulo del total en el detalle"],
+      fuente: YA_EXISTENTE,
+    },
+    "fiscal.pantalla.listado_rotulo_estado": {
+      usos: [USO_DE_LA_LISTA, "rótulo del filtro Estado"],
+      fuente: YA_EXISTENTE,
+    },
+    "fiscal.pantalla.listado_rotulo_desde": {
+      usos: [USO_DE_LA_LISTA, "rótulo del filtro Desde"],
+      fuente: YA_EXISTENTE,
+    },
+    "fiscal.pantalla.listado_rotulo_hasta": {
+      usos: [USO_DE_LA_LISTA, "rótulo del filtro Hasta"],
+      fuente: YA_EXISTENTE,
+    },
+    "fiscal.pantalla.listado_todos": {
+      usos: [USO_DE_LA_LISTA, "opción «Todos» de los filtros"],
+      fuente: YA_EXISTENTE,
+    },
+    "fiscal.pantalla.listado_pagina_siguiente": {
+      usos: [USO_DE_LA_LISTA, "enlace de la página que sigue"],
+      fuente: YA_EXISTENTE,
+    },
+    "error.fiscal_sucursal_no_elegida": {
+      usos: ["la lista sin sucursal elegida (`VENTA_SIN_EMISION_SUCURSAL_NO_ELEGIDA`)"],
       fuente: YA_EXISTENTE,
     },
     "ventas_cargadas.error.accion_no_permitida": {

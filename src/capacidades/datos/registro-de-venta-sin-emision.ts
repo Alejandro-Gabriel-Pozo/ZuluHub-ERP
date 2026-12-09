@@ -12,6 +12,9 @@ const FORMULARIO_DE_ALTA_DE_PUNTO =
   "apps/web/ui/plantillas/ventas-cargadas/FormularioDeAltaDePunto.cliente.tsx";
 const FORMULARIO_DE_NUEVO_CONCEPTO =
   "apps/web/ui/plantillas/ventas-cargadas/FormularioDeNuevoConcepto.cliente.tsx";
+const FILTROS_DE_LA_LISTA = "apps/web/ui/plantillas/ventas-cargadas/FiltrosDeLaLista.cliente.tsx";
+const FUENTE_DE_LA_LISTA =
+  "Pedernal-docs, `11-especificaciones/briefs/ventas/FICHA-CVC-3b-lista-y-detalle-de-comprobantes-de-venta-cargados.md` §2 (filtros de la lista: campos de lectura que actúan al cambiar); DEC-CVC-038; aceptada por delegación de pantallas (fila 174)";
 const FICHA_DE_COMPROBANTE = "src/primitivas/comprobante-fiscal/tipos-de-comprobante.ts";
 const REQUIERE = { modulo: "venta_sin_emision", estadoDeEmpresa: ["ACTIVE"] } as const;
 const FUENTE =
@@ -76,6 +79,66 @@ export const DATOS_DE_VENTA_SIN_EMISION = {
     ],
     consumidores: [FORMULARIO_DE_NUEVO_CONCEPTO],
     ponerPor: ["ventas_cargadas.administrar_conceptos"],
+    requiere: REQUIERE,
+  },
+  "sucursal-de-la-lista-de-comprobantes-cargados": {
+    ficha: "src/primitivas/identificadores/marca.ts",
+    propositos: [
+      {
+        para: "Sucursal con la que se mira la lista de comprobantes cargados (solo si la persona tiene más de una en su alcance; nunca «todas»): es un filtro de lectura, el servidor la valida contra el alcance.",
+        fuente: FUENTE_DE_LA_LISTA,
+      },
+    ],
+    consumidores: [FILTROS_DE_LA_LISTA],
+    ponerPor: ["ventas_cargadas.ver"],
+    requiere: REQUIERE,
+  },
+  "punto-de-venta-externo-de-la-lista-de-comprobantes-cargados": {
+    ficha: "src/primitivas/identificadores/marca.ts",
+    propositos: [
+      {
+        para: "Punto de venta externo por el que se filtra la lista de comprobantes cargados («Todos» o uno de los de la empresa).",
+        fuente: FUENTE_DE_LA_LISTA,
+      },
+    ],
+    consumidores: [FILTROS_DE_LA_LISTA],
+    ponerPor: ["ventas_cargadas.ver"],
+    requiere: REQUIERE,
+  },
+  "desde-de-la-lista-de-comprobantes-cargados": {
+    ficha: "src/primitivas/tiempo/fecha-civil.ts",
+    propositos: [
+      {
+        para: "Fecha del comprobante desde la cual se filtra la lista de comprobantes cargados (inclusive).",
+        fuente: FUENTE_DE_LA_LISTA,
+      },
+    ],
+    consumidores: [FILTROS_DE_LA_LISTA],
+    ponerPor: ["ventas_cargadas.ver"],
+    requiere: REQUIERE,
+  },
+  "hasta-de-la-lista-de-comprobantes-cargados": {
+    ficha: "src/primitivas/tiempo/fecha-civil.ts",
+    propositos: [
+      {
+        para: "Fecha del comprobante hasta la cual se filtra la lista de comprobantes cargados (inclusive).",
+        fuente: FUENTE_DE_LA_LISTA,
+      },
+    ],
+    consumidores: [FILTROS_DE_LA_LISTA],
+    ponerPor: ["ventas_cargadas.ver"],
+    requiere: REQUIERE,
+  },
+  "estado-de-la-lista-de-comprobantes-cargados": {
+    ficha: "src/modulos/venta_sin_emision/persistencia/fila-de-comprobante.ts",
+    propositos: [
+      {
+        para: "Estado por el que se filtra la lista de comprobantes cargados («Todos», «Cargado» o «Anulado»).",
+        fuente: FUENTE_DE_LA_LISTA,
+      },
+    ],
+    consumidores: [FILTROS_DE_LA_LISTA],
+    ponerPor: ["ventas_cargadas.ver"],
     requiere: REQUIERE,
   },
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;

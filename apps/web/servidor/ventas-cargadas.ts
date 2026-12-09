@@ -13,6 +13,13 @@ import {
   type DependenciasDeVentaSinEmisionWeb,
   type PuntoParaLaPantalla,
 } from "../../../src/composicion/venta-sin-emision-web";
+import {
+  leerElDetalleDelComprobanteCargado,
+  leerLaListaDeComprobantesCargados,
+  type DependenciasDeComprobantesCargadosWeb,
+  type DetalleParaLaPantalla,
+  type ListaParaLaPantalla,
+} from "../../../src/composicion/comprobantes-cargados-web";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import {
   RUTA_DE_CONCEPTOS_DE_VENTA_CARGADA,
@@ -23,6 +30,7 @@ import type { ResultadoDeAccion } from "./acciones";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
 import { textoDe } from "./formularios-de-caja";
+import { sucursalDelPedido } from "./sucursal-elegida";
 import { dependenciasDeSesion } from "./sesion";
 
 /**
@@ -37,6 +45,33 @@ const dependencias: DependenciasDeVentaSinEmisionWeb = {
   consultas: web.consultasDeVentaSinEmision,
   respuesta: dependenciasDeSesion.respuesta,
 };
+
+const dependenciasDeLaLista: DependenciasDeComprobantesCargadosWeb = {
+  consultas: web.consultasDeVentaSinEmision,
+  consultasDeIdentidad: web.consultasDeIdentidad,
+  respuesta: dependenciasDeSesion.respuesta,
+};
+
+/**
+ * La lista de comprobantes cargados (CVC-3b-2; `ventas_cargadas.ver`). La sucursal es la que dice la dirección (el filtro «Sucursal») o, si no trae una, la elegida en el dispositivo (la cookie que valida el
+ * servidor en cada pedido); en los dos casos la consulta la verifica contra el alcance y nunca asume «todas». `pedido` ya viene armado por el modelo: solo trae filtros permitidos, nunca la empresa.
+ */
+export async function cargarLaListaDeComprobantes(
+  contexto: ContextoOperativo,
+  armar: (sucursalDelDispositivo: string | null) => Readonly<Record<string, string>>,
+): Promise<Respuesta<ListaParaLaPantalla>> {
+  const sucursales = await sucursalDelPedido(contexto);
+  const elegida = sucursales.ok ? sucursales.dato.elegida : null;
+  return leerLaListaDeComprobantesCargados(dependenciasDeLaLista, contexto, armar(elegida));
+}
+
+/** El detalle de un comprobante cargado (`ventas_cargadas.ver`): uno que no existe, de otra empresa o de una sucursal fuera del alcance es el mismo error (el genérico). */
+export function cargarElDetalleDelComprobante(
+  contexto: ContextoOperativo,
+  comprobanteId: string,
+): Promise<Respuesta<DetalleParaLaPantalla>> {
+  return leerElDetalleDelComprobanteCargado(dependenciasDeLaLista, contexto, { comprobanteId });
+}
 
 /**
  * El id de UN intento de alta (de un punto o de un concepto): la clave de idempotencia, que fija la página al abrirse. Recargar la página es otro intento (otro id); reenviar el mismo formulario es el mismo.
