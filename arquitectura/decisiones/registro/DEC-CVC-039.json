@@ -5,6 +5,6 @@
   "tipo": "CLIENTE",
   "estado": "CONFIRMADA",
   "decision": "Los tipos 81, 83 y 195 se llaman en pantalla «Tique factura A», «Tique» y «Factura T».",
-  "que_cambia": "Cómo se llaman en pantalla los tres tipos que solo entran por el importador (hoy no pueden llegar a la lista). El catálogo todavía los rotula con el nombre oficial de ARCA en mayúsculas: se cambian en un PR siguiente. Revertir: tres líneas del catálogo (`ventas_cargadas.tipo.*`). Fuente de los códigos: tabla de tipos de ARCA (81, 83 y 195).",
+  "que_cambia": "Cómo se llaman en pantalla los tipos 81, 83 y 195 (solo entran por el importador). El catálogo aún dice TIQUE FACTURA A, TIQUE y FACTURA T: se cambian en un PR siguiente. Revertir: tres líneas del catálogo.",
   "donde": "Respuesta del dueño del 09/12/2026, mensaje directo a Padre («Tique factura A, Tique y Factura T»); ficha CVC-3b, S-6 y pregunta 1; src/capacidades/vocabulario/catalogo-venta_sin_emision.ts (ventas_cargadas.tipo.tique_factura_a, .tique y .factura_t)"
 }
