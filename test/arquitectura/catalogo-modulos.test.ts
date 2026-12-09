@@ -38,6 +38,10 @@ import {
   DECLARACIONES_DE_CUENTA_CORRIENTE,
 } from "../../src/modulos/cuenta_corriente/publico";
 import {
+  DECLARACIONES_DE_CONSULTAS_DE_VENTA_SIN_EMISION,
+  DECLARACIONES_DE_VENTA_SIN_EMISION,
+} from "../../src/modulos/venta_sin_emision/publico";
+import {
   DECLARACIONES_DE_COMPRAS,
   DECLARACIONES_DE_CONSULTAS_DE_COMPRAS,
 } from "../../src/modulos/compras/publico";
@@ -102,7 +106,7 @@ const carpetaExiste = (carpeta: string): boolean => {
 type AccionesPorCarpeta = Readonly<Record<string, readonly string[]>>;
 
 /** Los módulos declarados en el catálogo cuyas carpetas y casos de uso todavía no existen (T0). */
-const SIN_CONSTRUIR: readonly string[] = ["venta_sin_emision"];
+const SIN_CONSTRUIR: readonly string[] = [];
 
 /**
  * Módulos YA construidos (con su carpeta y sus casos de uso) que siguen `en_desarrollo`, es decir CERRADOS para todos, hasta que su pantalla los declare
@@ -345,6 +349,10 @@ describe("P6: el catálogo REAL cumple los cruces", () => {
       DECLARACIONES_DE_CERTIFICADOS,
       DECLARACIONES_DE_CONFIGURACION_FISCAL,
     ),
+    "modulos/venta_sin_emision": accionesDe(
+      DECLARACIONES_DE_VENTA_SIN_EMISION,
+      DECLARACIONES_DE_CONSULTAS_DE_VENTA_SIN_EMISION,
+    ),
   };
 
   it("identidad exige las acciones de usuarios, de gerencia y de roles propios (casos de uso y consultas)", () => {
@@ -446,8 +454,8 @@ describe("P6: el catálogo REAL cumple los cruces", () => {
   });
 
   it("ningún módulo queda sin construir: producción salió el 25/11/2026 (DEC-1050, PRO-A), vidriera el 20/11/2026 (DEC-0826), stock con E5, clientes con E9-T4, compras con E9-T12, catálogo, caja y ventas el 15/11/2026 (DEC-0463) y comandas y salón con S-0r (17/11/2026, Q-S0-3), y son disponibles", () => {
-    // CVC-2a: `venta_sin_emision` es el único sin construir (nace con sus permisos; los casos de uso llegan en CVC-2b y CVC-2c y entonces sale de la lista).
-    expect([...SIN_CONSTRUIR]).toEqual(["venta_sin_emision"]);
+    // `venta_sin_emision` salió de la lista al abrirse el módulo (09/12/2026, DEC-CVC-043): ya tiene sus casos de uso.
+    expect([...SIN_CONSTRUIR]).toEqual([]);
     for (const clave of [
       "catalogo",
       "caja",

@@ -153,7 +153,7 @@ describe("ficha de las pantallas de «Comprobantes de venta cargados»", () => {
     }
   });
 
-  it("la única fila de menú del módulo coincide con la ficha y el módulo sigue en desarrollo (cerrado)", () => {
+  it("la única fila de menú del módulo coincide con la ficha y el módulo está disponible desde el 09/12/2026 (DEC-CVC-043)", () => {
     const filas = FILAS_DEL_MENU.filter(
       (f) => f.tipo === "pantalla" && f.modulo === "venta_sin_emision",
     );
@@ -165,6 +165,6 @@ describe("ficha de las pantallas de «Comprobantes de venta cargados»", () => {
       etiqueta: "roles.modulo.venta_sin_emision",
       href: RUTA_DE_VENTAS_CARGADAS,
     });
-    expect(CATALOGO_DE_MODULOS.venta_sin_emision.estado).toBe("en_desarrollo");
+    expect(CATALOGO_DE_MODULOS.venta_sin_emision.estado).toBe("disponible");
   });
 });

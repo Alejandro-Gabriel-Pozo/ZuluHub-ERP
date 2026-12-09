@@ -10,7 +10,7 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
  *  2. `/ventas-cargadas/puntos-de-venta`: «Puntos de venta externos»: el alta (número, emisor como valor, sucursal y número inicial de cada tipo) y la lista con «Activo» o «Desactivado».
  *  3. `/ventas-cargadas/conceptos`: «Conceptos»: el alta («Nuevo concepto» y «Alícuota por defecto») y la lista «Conceptos de la empresa» con «Desactivar».
  * Sin permiso nuevo: las tres se ven con `ventas_cargadas.ver` (los tres roles, DEC-CVC-034; el operador las ve de SOLO LECTURA); las escrituras y sus formularios solo con `ventas_cargadas.administrar_puntos_de_venta` o
- * `ventas_cargadas.administrar_conceptos` (gerente y administrador; sin ellas no se dibujan). El módulo sigue `en_desarrollo`: hasta que el dueño lo abra el servidor rechaza todo y nadie ve la entrada del menú.
+ * `ventas_cargadas.administrar_conceptos` (gerente y administrador; sin ellas no se dibujan). El módulo es `disponible` desde el 09/12/2026 (DEC-CVC-043): solo lo ve la empresa que lo activa desde la consola; sin eso el servidor lo rechaza y la entrada del menú no se ofrece.
  * La comprueba `test/web/ficha-de-ventas-cargadas.test.ts`. Previene: un botón o un texto que nadie aprobó y una ruta o una fila de menú que se mueve sin que la ficha lo note.
  *
  * SUPUESTOS DE 3b-2 (DEC-CVC-038 y DEC-CVC-039): la lista vacía no lleva texto (S-4); los filtros actúan al cambiar (S-2); el detalle muestra el medio de pago guardado, sin cobros vinculados (S-5); los tres tipos nuevos (tique
