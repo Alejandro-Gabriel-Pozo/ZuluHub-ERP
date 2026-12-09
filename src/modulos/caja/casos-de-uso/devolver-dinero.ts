@@ -60,6 +60,8 @@ type ErrorPropio =
   | "COBRANZA_DE_OTRA_SUCURSAL"
   | "SIN_COBRO_PARA_DEVOLVER"
   | "DEVOLUCION_NO_DISPONIBLE"
+  /** CCB-2 (DEC-CVC-029): un cobro de la cobranza sigue vinculado a un comprobante de venta cargado: primero se desvincula. */
+  | "COBRO_CON_FACTURA_VINCULADA"
   | "CLAVE_REUTILIZADA";
 
 export type ErrorAlDevolverDinero =

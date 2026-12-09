@@ -207,7 +207,9 @@ export type ErrorAlDevolverElResto =
   | ErrorDeResto
   | "CAJA_OBLIGATORIA"
   | "COBRANZA_NO_ENCONTRADA"
-  | "COBRANZA_DE_OTRA_SUCURSAL";
+  | "COBRANZA_DE_OTRA_SUCURSAL"
+  /** CCB-2 (DEC-CVC-029): un cobro de la cobranza sigue vinculado a un comprobante de venta cargado: primero se desvincula. */
+  | "COBRO_CON_FACTURA_VINCULADA";
 
 export interface CajaParaVentas {
   /** 1. Lectura previa: qué mostrar antes de cobrar (decisión 145). No escribe. */
