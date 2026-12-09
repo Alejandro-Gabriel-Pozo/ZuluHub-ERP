@@ -15,6 +15,7 @@ export type {
   LecturaDePuntosDelSistema,
   TxDeVentaSinEmision,
 } from "./casos-de-uso/contrato";
+export { cobrosConVinculoVigente } from "./casos-de-uso/cobros-con-vinculo-vigente";
 export type { ErrorDeVentaSinEmision } from "./casos-de-uso/errores";
 export {
   crearCasosDeUsoDeVentaSinEmision,

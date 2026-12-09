@@ -1551,16 +1551,17 @@ describe.skipIf(base === null)("venta sin emisión: comprobantes cargados", () =
   });
 
   describe("el mapa de restricciones", () => {
-    it("tiene exactamente las restricciones de las seis tablas de CVC-2b y 2c y las que lanzan sus disparadores: no falta ni sobra ninguna", async () => {
+    it("tiene exactamente las restricciones de las siete tablas de CVC-2b, 2c y 4a y las que lanzan sus disparadores: no falta ni sobra ninguna", async () => {
       // Sin los NOT NULL (`contype = 'n'`): Postgres 18 los guarda como restricciones con nombre propio y la aplicación no las traduce.
       const deLasTablas = await filas<{ nombre: string }>(
         `select conname as nombre from pg_constraint
           where conrelid in ('public.punto_de_venta_externo'::regclass, 'public.numero_inicial_de_punto_externo'::regclass, 'public.concepto_de_venta_cargada'::regclass,
-                             'public.comprobante_de_venta_cargado'::regclass, 'public.linea_de_venta_cargada'::regclass, 'public.importe_por_alicuota_de_venta_cargada'::regclass)
+                             'public.comprobante_de_venta_cargado'::regclass, 'public.linea_de_venta_cargada'::regclass, 'public.importe_por_alicuota_de_venta_cargada'::regclass,
+                             'public.vinculo_de_cobro_de_venta_cargada'::regclass)
             and contype <> 'n'`,
       );
       const indices = await filas<{ nombre: string }>(
-        "select indexname as nombre from pg_indexes where schemaname = 'public' and indexname in ('pve_numero_activo_uk', 'cvc_c_duplicado_uk', 'cvc_c_reemplaza_uk')",
+        "select indexname as nombre from pg_indexes where schemaname = 'public' and indexname in ('pve_numero_activo_uk', 'cvc_c_duplicado_uk', 'cvc_c_reemplaza_uk', 'vcvc_cobro_vigente_uk')",
       );
       const delDisparador = [
         "punto_de_venta_externo_inmutable",
@@ -1582,6 +1583,14 @@ describe.skipIf(base === null)("venta sin emisión: comprobantes cargados", () =
         "importe_por_alicuota_de_venta_cargada_cabecera_confirmada",
         "comprobante_de_venta_cargado_medio_inexistente",
         "comprobante_de_venta_cargado_medio_inactivo",
+        "vcvc_comprobante_no_vigente",
+        "vcvc_otra_sucursal",
+        "vcvc_cobro_anulado",
+        "vcvc_importe_excede_el_cobro",
+        "vcvc_desvinculado_por",
+        "vcvc_desvinculado_inmutable",
+        "vcvc_inmutable",
+        "cvc_c_sin_medio_ni_cobros",
       ];
       const reales = [
         ...deLasTablas.map((f) => f.nombre),
@@ -1596,7 +1605,8 @@ describe.skipIf(base === null)("venta sin emisión: comprobantes cargados", () =
         await filas<{ src: string }>(
           `select prosrc as src from pg_proc p join pg_trigger t on t.tgfoid = p.oid
             where t.tgrelid in ('public.comprobante_de_venta_cargado'::regclass, 'public.linea_de_venta_cargada'::regclass,
-                                'public.importe_por_alicuota_de_venta_cargada'::regclass)
+                                'public.importe_por_alicuota_de_venta_cargada'::regclass,
+                             'public.vinculo_de_cobro_de_venta_cargada'::regclass)
            union all select prosrc from pg_proc where proname = 'par_de_cobro_validar'`,
         )
       )
@@ -1617,6 +1627,14 @@ describe.skipIf(base === null)("venta sin emisión: comprobantes cargados", () =
         "_inmutable",
         "_medio_inexistente",
         "_medio_inactivo",
+        "vcvc_comprobante_no_vigente",
+        "vcvc_otra_sucursal",
+        "vcvc_cobro_anulado",
+        "vcvc_importe_excede_el_cobro",
+        "vcvc_desvinculado_por",
+        "vcvc_desvinculado_inmutable",
+        "vcvc_inmutable",
+        "cvc_c_sin_medio_ni_cobros",
       ]) {
         expect(fuentes, parte).toContain(parte);
       }

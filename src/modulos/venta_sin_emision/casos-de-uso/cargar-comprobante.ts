@@ -2,15 +2,15 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err } from "../../../primitivas/resultado/resultado";
 import { prepararCaso } from "./comun";
 import type { DependenciasDeVentaSinEmision } from "./contrato";
+import { validarPedido, type DatosDelComprobante } from "./pedido-de-comprobante";
 import {
   claveValida,
   registrarComprobante,
-  validarPedido,
-  type DatosDelComprobante,
   type R,
   type SalidaDeCargarComprobante,
 } from "./registrar-comprobante";
 import { traducirErrores } from "./traducir";
+import { ERRORES_DE_VINCULO } from "./vinculos-en-tx";
 
 export type EntradaDeCargarComprobante = DatosDelComprobante &
   Readonly<{
@@ -69,6 +69,7 @@ export function armarCargarComprobante(dependencias: DependenciasDeVentaSinEmisi
         "REFERENCIA_INVALIDA",
         "CAE_INVALIDO",
         "TOTAL_FUERA_DE_RANGO",
+        ...ERRORES_DE_VINCULO,
       ],
     );
   };

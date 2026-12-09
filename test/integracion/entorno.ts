@@ -146,6 +146,10 @@ import {
 } from "../../src/modulos/catalogo/publico";
 import { armarPiezasDeCajaEnTx, type PiezasDeCajaEnTx } from "../../src/composicion/tx-de-caja";
 import {
+  armarTicketsConComprobanteCargado,
+  type TicketsConComprobanteCargado,
+} from "../../src/composicion/tickets-con-comprobante-cargado";
+import {
   crearLecturaDeSucursalBloqueada,
   type LecturaDeSucursalBloqueada,
 } from "../../src/modulos/empresas/publico";
@@ -223,6 +227,8 @@ export type TxDePrueba = Readonly<{
   /** Las partes (clientes): ventas valida y muestra el cliente cargado al ticket (R2 mínimo, 0107). */
   RepositoriosDeClientes &
   PiezasDeCajaEnTx &
+  /** Los tickets con un cobro vinculado a un comprobante cargado (CVC-4a): «Pendientes de facturar» de ventas los descarta. */
+  Readonly<{ ticketsConComprobanteCargado: TicketsConComprobanteCargado }> &
   TxDeIdentidad;
 
 /**
@@ -248,6 +254,7 @@ export function crearEntornoDePrueba(
       jornadas: crearRepositorioDeJornadas(db.withTables<CierreDb>()),
       sucursalBloqueada: crearLecturaDeSucursalBloqueada(db.withTables<EmpresasDb>()),
       ...armarPiezasDeCajaEnTx(db),
+      ticketsConComprobanteCargado: armarTicketsConComprobanteCargado(db),
       ...crearRepositoriosDeClientes(db),
       cuentas: crearRepositorioDeCuentas(db.withTables<VentasDb>()),
       servicios: crearRepositorioDeServicios(db.withTables<VentasDb>()),

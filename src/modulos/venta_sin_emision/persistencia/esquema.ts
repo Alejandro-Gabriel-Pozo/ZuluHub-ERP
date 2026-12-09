@@ -109,4 +109,38 @@ export type VentaSinEmisionDb = {
     iva: string;
     registrado_en: Generated<Date>;
   };
+  vinculo_de_cobro_de_venta_cargada: {
+    id: Generated<string>;
+    empresa_id: string;
+    comprobante_id: string;
+    cobro_id: string;
+    importe_cubierto: string;
+    vigente: Generated<boolean>;
+    vinculado_por: string;
+    vinculado_en: Generated<Date>;
+    desvinculado_por: string | null;
+    desvinculado_en: Date | null;
+    motivo_de_desvinculacion: string | null;
+    actualizado_en: Generated<Date>;
+    version: Generated<number>;
+  };
+  /** Solo lectura (caja, 0027): para saber de qué ticket es un cobro. */
+  cobro: {
+    empresa_id: string;
+    movimiento_id: string;
+    origen_tipo: string;
+    origen_id: string;
+  };
+  /** Solo lectura (caja): para saber si un cobro fue anulado (otro movimiento lo nombra en `anula_a`). */
+  movimiento_caja: {
+    empresa_id: string;
+    id: string;
+    anula_a: string | null;
+  };
+  /** Solo lectura (ventas): la cobranza de un ticket, de la que sale su cobro. */
+  cobranza_de_ticket: {
+    empresa_id: string;
+    id: string;
+    ticket_id: string;
+  };
 };

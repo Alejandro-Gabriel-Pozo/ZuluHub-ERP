@@ -1,5 +1,6 @@
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import type { CargaDeAutorizacion } from "../../../puertos/autorizacion";
+import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import type { LecturaDeDerechosDeUso } from "../../../puertos/derechos-de-uso";
 import type { Transacciones } from "../../../puertos/transacciones";
 import type { TxDeLecturaDeCaja } from "../../caja/publico";
@@ -26,6 +27,13 @@ export type TxDeConsultasDeVentas = LecturasDeCatalogo &
     >;
     /** El puntero ticket → comprobante (E1, 0029): qué tickets ya tienen documento. */
     documentos: Pick<RepositorioDeDocumentos, "vigentesDe">;
+    /**
+     * De qué tickets hay un cobro vinculado a un comprobante de venta cargado afuera y vigente (CVC-4a; DEC-CVC-002): esos tickets NO están pendientes de facturar. La arma la composición con el módulo de
+     * comprobantes cargados (ventas no lo importa); al anular el comprobante o desvincular el cobro, el ticket vuelve solo.
+     */
+    ticketsConComprobanteCargado: Readonly<{
+      deLosTickets(empresa: EmpresaId, ticketIds: readonly string[]): Promise<ReadonlySet<string>>;
+    }>;
     /** Solo para mostrar el nombre del cliente cargado al ticket (`nombresParaMostrar`). */
     partes: RepositoriosDeClientes["partes"];
     autorizacion: CargaDeAutorizacion;

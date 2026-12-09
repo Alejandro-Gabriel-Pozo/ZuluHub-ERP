@@ -113,7 +113,7 @@ describe.skipIf(base === null)("migración 0154: comprobante de venta cargado (S
       });
     });
 
-    it("medio: inexistente se rechaza; «a cuenta» excluye medio; registrado exige medio o a cuenta", async () => {
+    it("medio: inexistente se rechaza; «a cuenta» excluye medio; el pendiente no lleva medio", async () => {
       await conAppDe(b(), m, async (s) => {
         const r = await cabecera(s, e, { medio: "00000000-0000-4000-8000-000000000000" });
         expect(check(r, "comprobante_de_venta_cargado_medio_inexistente")).toBeUndefined();
@@ -123,8 +123,12 @@ describe.skipIf(base === null)("migración 0154: comprobante de venta cargado (S
             "cvc_c_medio_exclusivo_ck",
           ),
         ).toBeUndefined();
+        // Un pendiente no lleva medio ni «a cuenta». Un registrado sin ninguno de los dos deriva su medio de los cobros vinculados (0157): la base lo verifica al confirmar (ver venta-sin-emision-vinculos.test.ts).
         expect(
-          check(await cabecera(s, e, { medio: null }), "cvc_c_medio_pendiente_ck"),
+          check(
+            await cabecera(s, e, { estado: "PENDIENTE_DE_COMPLETAR", medio: e.medio }),
+            "cvc_c_medio_pendiente_ck",
+          ),
         ).toBeUndefined();
         acepta(await cabecera(s, e, { aCuenta: true }));
       });

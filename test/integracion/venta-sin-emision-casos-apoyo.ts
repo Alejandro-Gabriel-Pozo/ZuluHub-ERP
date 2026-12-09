@@ -32,8 +32,9 @@ import {
   type PersonaId,
   type TenantId,
 } from "../../src/primitivas/identificadores/marca";
+import { abrirSesion, cobrar, crearEscenario, type Escenario } from "./caja-apoyo";
 import { comoEmpresa, crearEmpresaActiva, type TxDePrueba } from "./entorno";
-import { crearDomicilio } from "./fiscal-apoyo";
+import { conAppDe, crearDomicilio, type Mundo } from "./fiscal-apoyo";
 import type { BaseDePruebas } from "./global";
 import {
   crearAsignacionDeBase,
@@ -211,4 +212,88 @@ export async function confirmarDatosFiscales(
             confirmada_por = $2, motivo = 'alta' where id = $1`,
     [id, persona, numero, desde],
   );
+}
+
+/** El mundo con la forma del de las pruebas de caja (tenant, empresa, sucursal, persona y emisor), con la sucursal a elección. */
+export function comoMundoDeCaja(
+  mundo: MundoDeVentaSinEmision,
+  sucursal: string = mundo.sucursal,
+): Mundo {
+  return {
+    tenant: mundo.tenant,
+    empresa: mundo.empresa,
+    cuit: "",
+    sucursal,
+    persona: mundo.persona,
+    emisor: mundo.emisor,
+  };
+}
+
+export type CobrosDePrueba = Readonly<{
+  escenario: Escenario;
+  sesion: string;
+  /** Los ids de los cobros (los de sus movimientos de caja), en el orden de los importes. */
+  cobros: readonly string[];
+}>;
+
+/**
+ * Cobros en efectivo de una sucursal de la empresa (la de la caja que se abre: por omisión la del mundo), registrados por la aplicación con el contexto firmado de la persona del mundo. El escenario de caja
+ * (medios, cuentas y caja) lo arma el dueño de la base una sola vez por empresa y sucursal; pasar el de una vez anterior evita repetirlo.
+ */
+export async function crearCobrosDePrueba(
+  base: BaseDePruebas,
+  dueno: pg.Client,
+  mundo: MundoDeVentaSinEmision,
+  importes: readonly string[],
+  opciones: Readonly<{
+    escenario?: Escenario;
+    sucursal?: string;
+    sesion?: string;
+  }> = {},
+): Promise<CobrosDePrueba> {
+  const m = comoMundoDeCaja(mundo, opciones.sucursal);
+  const escenario = opciones.escenario ?? (await crearEscenario(dueno, m));
+  return conAppDe(base, m, async (s) => {
+    // Una caja tiene una sola sesión abierta: las demás tandas de cobros de la misma caja usan la que ya está.
+    const abierta =
+      opciones.sesion === undefined ? (await abrirSesion(s, escenario)).sesion : opciones.sesion;
+    const cobros: string[] = [];
+    for (const importe of importes) {
+      cobros.push(await cobrar(s, escenario, abierta, { medio: "EFECTIVO", importe }));
+    }
+    await s.confirmar();
+    return { escenario, sesion: abierta, cobros };
+  });
+}
+
+/**
+ * Anula un cobro en la caja: un movimiento ANULACION del mismo importe con signo contrario, en la misma sesión. Caja solo deja anular desde sus pantallas el cobro de un ingreso de dinero y el de un ticket se anula por su ticket;
+ * para esta prueba, que solo necesita ver el cobro ya anulado, el dueño de la base lo escribe con los disparadores de la tabla apagados (las restricciones y las claves foráneas siguen).
+ */
+export async function anularCobroDePrueba(
+  dueno: pg.Client,
+  mundo: MundoDeVentaSinEmision,
+  cobros: CobrosDePrueba,
+  cobroId: string,
+  importe: string,
+): Promise<void> {
+  await dueno.query("alter table movimiento_caja disable trigger user");
+  try {
+    await dueno.query(
+      `insert into movimiento_caja (empresa_id, sesion_id, clase, medio_de_pago_id, importe, motivo, anula_a, registrado_en, registrado_por, clave_idempotencia, huella)
+       values ($1, $2, 'ANULACION', $3, $4, 'Prueba', $5, now(), $6, $7, $8)`,
+      [
+        mundo.empresa,
+        cobros.sesion,
+        cobros.escenario.medios.EFECTIVO,
+        `-${importe}`,
+        cobroId,
+        mundo.persona,
+        randomUUID(),
+        "a".repeat(64),
+      ],
+    );
+  } finally {
+    await dueno.query("alter table movimiento_caja enable trigger user");
+  }
 }

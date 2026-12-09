@@ -2434,6 +2434,18 @@
       "motivo": "CVC-2c entrega el servidor del comprobante cargado; la pantalla de carga y lista es de CVC-3 y el módulo sigue en desarrollo, sin permisos para nadie.",
       "tramo": "CVC-3: pantalla de carga y lista de «Comprobantes de venta cargados».",
       "vence": "2027-03-05"
+    },
+    "venta_sin_emision.vincularCobrosAlComprobante": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "CVC-4a entrega el servidor del vínculo con los cobros de caja; la pantalla (el selector «Elegir cobros») es de CVC-3 y el módulo sigue en desarrollo, sin permisos para nadie.",
+      "tramo": "CVC-3: pantalla de carga y detalle de «Comprobantes de venta cargados».",
+      "vence": "2027-03-05"
+    },
+    "venta_sin_emision.desvincularCobroDelComprobante": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "CVC-4a entrega el servidor del vínculo con los cobros de caja; la pantalla (el selector «Elegir cobros») es de CVC-3 y el módulo sigue en desarrollo, sin permisos para nadie.",
+      "tramo": "CVC-3: pantalla de carga y detalle de «Comprobantes de venta cargados».",
+      "vence": "2027-03-05"
     }
   }
 }

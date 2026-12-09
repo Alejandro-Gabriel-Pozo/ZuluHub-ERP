@@ -30,6 +30,10 @@ import {
   type HostsPropiosDb,
   type LecturaDeHostsPropios,
 } from "../modulos/marcas/publico";
+import {
+  armarTicketsConComprobanteCargado,
+  type TicketsConComprobanteCargado,
+} from "./tickets-con-comprobante-cargado";
 import { armarTxDeSaldos } from "./libro-de-saldos";
 import { crearRepositoriosDeProduccion } from "../modulos/produccion/publico";
 import { crearRepositoriosDeStock } from "../modulos/stock/publico";
@@ -63,6 +67,8 @@ export type PiezasDeModulosEnTx = ReturnType<typeof crearRepositoriosDeCatalogo>
   Readonly<{ portales: RepositorioDePortales }> &
   /** El tope de consumidor final sin identificar (0153; PR-VFCP-TOPE-CF): un dato global de la plataforma que fiscal solo LEE al emitir una factura sin identificar. */
   Readonly<{ topeDeConsumidorFinal: LecturaDelTope }> &
+  /** Qué tickets tienen un cobro vinculado a un comprobante de venta cargado vigente (CVC-4a): «Pendientes de facturar» de ventas los descarta. */
+  Readonly<{ ticketsConComprobanteCargado: TicketsConComprobanteCargado }> &
   /** Lo que «Comprobantes de venta cargados» lee de fiscal (CVC-2b y 2c): los puntos del sistema ACTIVOS (DEC-CVC-014), las letras del emisor en una fecha y el tope de consumidor final. */
   PiezasDeFiscalParaVentaSinEmision;
 
@@ -87,6 +93,7 @@ export function armarPiezasDeModulosEnTx(
     portales: crearRepositorioDePortales(db.withTables<PortalDb>()),
     topeDeConsumidorFinal: crearLecturaDelTope(db.withTables<TopesDb>()),
     ...armarPiezasDeFiscalParaVentaSinEmision(db),
+    ticketsConComprobanteCargado: armarTicketsConComprobanteCargado(db),
   };
 }
 

@@ -5,6 +5,7 @@ import type { CargaDeAutorizacion } from "../../../puertos/autorizacion";
 import type { Transacciones } from "../../../puertos/transacciones";
 import type { LecturaDeEstados } from "../../empresas/publico";
 import type { RepositorioDeComprobantesCargados } from "../persistencia/repositorio-de-comprobantes";
+import type { RepositorioDeVinculos } from "../persistencia/repositorio-de-vinculos";
 import type { RepositorioDeConceptos } from "../persistencia/repositorio-de-conceptos";
 import type { RepositorioDePuntosExternos } from "../persistencia/repositorio-de-puntos";
 
@@ -17,6 +18,7 @@ export type TxDeVentaSinEmision = LecturaDeEstados &
     puntosExternos: RepositorioDePuntosExternos;
     conceptosDeVentaCargada: RepositorioDeConceptos;
     comprobantesCargados: RepositorioDeComprobantesCargados;
+    vinculosDeCobros: RepositorioDeVinculos;
     puntosDelSistema: LecturaDePuntosDelSistema;
     letrasDelEmisor: LecturaDeLetrasDelEmisor;
     controlDelTope: ControlDelTopeDeConsumidorFinal;
