@@ -23,6 +23,7 @@ import { crearRepositorioDeEmpresas, type EmpresasDb } from "../../src/modulos/e
 import { crearRepositorioDeTenants, type TenantsDb } from "../../src/modulos/tenants/publico";
 import {
   crearCasosDeUsoDeVentaSinEmision,
+  crearConsultasDeVentaSinEmision,
   crearRepositoriosDeVentaSinEmision,
   type TxDeVentaSinEmision,
 } from "../../src/modulos/venta_sin_emision/publico";
@@ -96,6 +97,13 @@ export function armarCasosDeVentaSinEmision(
   reglas: ReglasDeEmpresa = REGLAS_DE_VENTA_SIN_EMISION,
 ) {
   return crearCasosDeUsoDeVentaSinEmision({ transacciones: entorno, reglas });
+}
+
+export function armarConsultasDeVentaSinEmision(
+  entorno: TransaccionesDePostgres<TxDeVentaSinEmisionDePrueba>,
+  reglas: ReglasDeEmpresa = REGLAS_DE_VENTA_SIN_EMISION,
+) {
+  return crearConsultasDeVentaSinEmision({ transacciones: entorno, reglas });
 }
 
 export type MundoDeVentaSinEmision = Readonly<{

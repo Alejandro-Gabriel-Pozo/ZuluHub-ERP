@@ -22,3 +22,16 @@ export {
   type CasosDeUsoDeVentaSinEmision,
 } from "./casos-de-uso/casos-de-uso";
 export { DECLARACIONES as DECLARACIONES_DE_VENTA_SIN_EMISION } from "./casos-de-uso/declaraciones";
+export {
+  crearConsultasDeVentaSinEmision,
+  type ConsultasDeVentaSinEmision,
+} from "./consultas/controles";
+export { DECLARACIONES_DE_CONSULTAS_DE_VENTA_SIN_EMISION } from "./consultas/declaraciones";
+export type {
+  CobroParaVincular,
+  FacturaConDiferencia,
+  FacturaSinCobro,
+  TipoDeCobro,
+  TramoSinNumero,
+  VinculoConCobroAnulado,
+} from "./persistencia/lecturas-de-controles";
