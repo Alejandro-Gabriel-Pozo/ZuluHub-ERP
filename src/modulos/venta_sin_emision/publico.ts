@@ -51,3 +51,21 @@ export type {
   TramoSinNumero,
   VinculoConCobroAnulado,
 } from "./persistencia/lecturas-de-controles";
+
+// CVC-7a: la lectura de los archivos de ARCA (modelo interno, lector del CSV, interpretación estricta y límites). El lector del .xlsx vive en su adaptador y lo cablea la composición.
+export { leerCsv } from "./dominio/importacion/lector-de-csv";
+export { formatoPorContenido, interpretarTabla } from "./dominio/importacion/interpretar-tabla";
+export type { ResultadoDeLaInterpretacion } from "./dominio/importacion/interpretar-tabla";
+export type {
+  FilaConProblema,
+  FilaDeComprobanteImportado,
+  MotivoDeFilaConProblema,
+} from "./dominio/importacion/fila-importada";
+export {
+  BYTES_MAXIMOS_DEL_ARCHIVO,
+  COLUMNAS_MAXIMAS,
+  FILAS_MAXIMAS_DE_DATOS,
+  CARACTERES_MAXIMOS_POR_CELDA,
+} from "./dominio/importacion/limites";
+export type { ErrorDeArchivo, TablaDeCeldas } from "./dominio/importacion/tabla";
+export { TOLERANCIA_DE_CIERRE_DE_IMPORTACION } from "./dominio/importacion/tolerancia";
