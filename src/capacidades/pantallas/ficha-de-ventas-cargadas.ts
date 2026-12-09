@@ -344,6 +344,22 @@ export const FICHA_DE_VENTAS_CARGADAS = {
       usos: [USO_DE_LA_LISTA, "rótulo del total en el detalle"],
       fuente: YA_EXISTENTE,
     },
+    "fiscal.pantalla.emitir_iva": {
+      usos: ["rótulo del IVA en el detalle de un comprobante cargado"],
+      fuente: YA_EXISTENTE,
+    },
+    "fiscal.pantalla.anular_alicuota_no_gravado": {
+      usos: ["rótulo del importe no gravado en el detalle de un comprobante cargado"],
+      fuente: YA_EXISTENTE,
+    },
+    "fiscal.pantalla.anular_alicuota_exento": {
+      usos: ["rótulo del importe exento en el detalle de un comprobante cargado"],
+      fuente: YA_EXISTENTE,
+    },
+    "fiscal.pantalla.rotulo_cae": {
+      usos: ["rótulo del CAE en el detalle de un comprobante cargado"],
+      fuente: YA_EXISTENTE,
+    },
     "fiscal.pantalla.listado_rotulo_estado": {
       usos: [USO_DE_LA_LISTA, "rótulo del filtro Estado"],
       fuente: YA_EXISTENTE,

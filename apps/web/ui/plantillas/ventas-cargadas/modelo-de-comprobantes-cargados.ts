@@ -47,6 +47,11 @@ export type ListaParaLaPantalla = Readonly<{
 export type DetalleParaLaPantalla = FilaDeLaListaParaLaPantalla &
   Readonly<{
     medioDePago: Readonly<{ tipo: string; nombre: string | null }> | null;
+    /** Tal como se cargaron; `null` donde el comprobante no los tiene (el pendiente de completar, el tique y la factura T solo traen el total). */
+    iva: string | null;
+    noGravado: string | null;
+    exento: string | null;
+    cae: string | null;
     lineas: readonly Readonly<{
       numero: number;
       concepto: string;
@@ -305,6 +310,28 @@ export function armarElDetalle(
       { rotulo: texto({}, "fiscal.pantalla.rotulo_cliente"), valor: clienteDeLaFila(d) },
       ...(sucursal === null ? [] : [{ rotulo: texto({}, "sucursal.etiqueta"), valor: sucursal }]),
       { rotulo: texto({}, "fiscal.pantalla.rotulo_total"), valor: formatearImporte(d.importe) },
+      ...(soloElTotal || d.iva === null
+        ? []
+        : [{ rotulo: texto({}, "fiscal.pantalla.emitir_iva"), valor: formatearImporte(d.iva) }]),
+      ...(soloElTotal || d.noGravado === null
+        ? []
+        : [
+            {
+              rotulo: texto({}, "fiscal.pantalla.anular_alicuota_no_gravado"),
+              valor: formatearImporte(d.noGravado),
+            },
+          ]),
+      ...(soloElTotal || d.exento === null
+        ? []
+        : [
+            {
+              rotulo: texto({}, "fiscal.pantalla.anular_alicuota_exento"),
+              valor: formatearImporte(d.exento),
+            },
+          ]),
+      ...(d.cae === null
+        ? []
+        : [{ rotulo: texto({}, "fiscal.pantalla.rotulo_cae"), valor: d.cae }]),
       ...(d.medioDePago === null
         ? []
         : [
