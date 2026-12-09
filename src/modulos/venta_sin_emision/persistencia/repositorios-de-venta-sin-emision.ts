@@ -8,6 +8,10 @@ import {
   crearRepositorioDeComprobantesCargados,
   type RepositorioDeComprobantesCargados,
 } from "./repositorio-de-comprobantes";
+import {
+  crearLecturasDeComprobantes,
+  type LecturasDeComprobantes,
+} from "./lecturas-de-comprobantes";
 import { crearLecturasDeControles, type LecturasDeControles } from "./lecturas-de-controles";
 import { crearRepositorioDeVinculos, type RepositorioDeVinculos } from "./repositorio-de-vinculos";
 import {
@@ -21,6 +25,7 @@ export type RepositoriosDeVentaSinEmision = Readonly<{
   comprobantesCargados: RepositorioDeComprobantesCargados;
   vinculosDeCobros: RepositorioDeVinculos;
   lecturasDeControles: LecturasDeControles;
+  lecturasDeComprobantes: LecturasDeComprobantes;
 }>;
 
 /** Los repositorios del módulo sobre la conexión de UNA transacción (la composición los suma a `TxDeApp`). */
@@ -34,5 +39,6 @@ export function crearRepositoriosDeVentaSinEmision(db: {
     comprobantesCargados: crearRepositorioDeComprobantesCargados(tablas),
     vinculosDeCobros: crearRepositorioDeVinculos(tablas),
     lecturasDeControles: crearLecturasDeControles(tablas),
+    lecturasDeComprobantes: crearLecturasDeComprobantes(tablas),
   };
 }

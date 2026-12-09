@@ -31,6 +31,18 @@ export { DECLARACIONES_DE_CONSULTAS_DE_VENTA_SIN_EMISION } from "./consultas/dec
 export type { Concepto } from "./persistencia/repositorio-de-conceptos";
 export type { EmisorParaElegir, PuntoParaLaLista } from "./consultas/listas";
 export type {
+  ComprobanteDeLaLista,
+  DetalleDelComprobante,
+  EntradaDeLaListaDeComprobantes,
+  ListaDeComprobantes,
+  SucursalDeLaLista,
+} from "./consultas/comprobantes";
+export type {
+  ReferenciaAComprobante,
+  LineaDelDetalle,
+  NotaSobreLaFactura,
+} from "./persistencia/lecturas-de-comprobantes";
+export type {
   CobroParaVincular,
   FacturaConDiferencia,
   FacturaSinCobro,

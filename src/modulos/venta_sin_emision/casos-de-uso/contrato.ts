@@ -1,10 +1,11 @@
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
-import type { EmpresaId } from "../../../primitivas/identificadores/marca";
+import type { EmpresaId, SucursalId } from "../../../primitivas/identificadores/marca";
 import type { Auditoria } from "../../../puertos/auditoria";
 import type { CargaDeAutorizacion } from "../../../puertos/autorizacion";
 import type { Transacciones } from "../../../puertos/transacciones";
 import type { LecturaDeEstados } from "../../empresas/publico";
 import type { RepositorioDeComprobantesCargados } from "../persistencia/repositorio-de-comprobantes";
+import type { LecturasDeComprobantes } from "../persistencia/lecturas-de-comprobantes";
 import type { LecturasDeControles } from "../persistencia/lecturas-de-controles";
 import type { RepositorioDeVinculos } from "../persistencia/repositorio-de-vinculos";
 import type { RepositorioDeConceptos } from "../persistencia/repositorio-de-conceptos";
@@ -22,6 +23,14 @@ export type TxDeVentaSinEmision = LecturaDeEstados &
     vinculosDeCobros: RepositorioDeVinculos;
     /** Solo lectura: los controles de huecos, de facturas sin cobro vinculado, de diferencias contra la caja y de cobros para vincular (CVC-4a-2). */
     lecturasDeControles: LecturasDeControles;
+    /** Solo lectura: la lista y el detalle de los comprobantes cargados (CVC-3b-1). */
+    lecturasDeComprobantes: LecturasDeComprobantes;
+    /** Las sucursales de la empresa, abiertas y cerradas (las del módulo de empresas: la composición pasa su repositorio, que ya cumple esto): de ellas y del alcance sale la UNA sucursal en la que se mira la lista. */
+    sucursales: Readonly<{
+      listar(
+        empresa: EmpresaId,
+      ): Promise<readonly Readonly<{ id: SucursalId; nombre: string; activa: boolean }>[]>;
+    }>;
     puntosDelSistema: LecturaDePuntosDelSistema;
     letrasDelEmisor: LecturaDeLetrasDelEmisor;
     emisoresDeLaEmpresa: LecturaDeEmisores;
