@@ -1,6 +1,17 @@
 import { z } from "zod";
+import {
+  LINEAS_MAXIMAS_POR_COMPROBANTE,
+  MAXIMO_DE_COBROS_POR_COMPROBANTE,
+} from "../modulos/venta_sin_emision/publico";
 import type { Resultado } from "../primitivas/resultado/resultado";
-import { entero, identificador, leer, texto, type ErrorDeEntrada } from "./entradas-de-facturacion";
+import {
+  decimal,
+  entero,
+  identificador,
+  leer,
+  texto,
+  type ErrorDeEntrada,
+} from "./entradas-de-facturacion";
 
 /**
  * La frontera de las pantallas de configuración de «Comprobantes de venta cargados» (CVC-3a): de lo que manda el navegador a lo que reciben los casos de uso de los puntos de venta externos y de los conceptos.
@@ -55,6 +66,34 @@ export type EntradaWebDeLasFacturasParaUnaNota = Readonly<{
   texto?: string | undefined;
 }>;
 export type EntradaWebDelTopeDelComprobante = Readonly<{ fecha: string; total: string }>;
+/** Lo que manda el formulario de la carga manual (CVC-3c). `sucursalElegida` es la sucursal en la que trabaja la persona: el punto tiene que ser de ella. NO hay `CONSERVAR` (solo corregir lo usa) ni campos de auditoría. */
+export type EntradaWebDeCargarComprobante = Readonly<{
+  clave: string;
+  sucursalElegida: string;
+  puntoId: string;
+  tipo: string;
+  numero: number;
+  fecha: string;
+  clienteId?: string | null | undefined;
+  receptorDocumento?: string | null | undefined;
+  receptorNombre?: string | null | undefined;
+  facturaAsociadaId?: string | null | undefined;
+  lineas: readonly Readonly<{ conceptoId: string; alicuota: string; importe: string }>[];
+  total: string;
+  cobro:
+    | Readonly<{ tipo: "MEDIO"; medioDePagoId: string }>
+    | Readonly<{ tipo: "A_CUENTA" }>
+    | Readonly<{
+        tipo: "COBROS";
+        cobros: readonly Readonly<{ cobroId: string; importeCubierto: string }>[];
+      }>;
+  referencia?: string | null | undefined;
+  cae?: string | null | undefined;
+  caeVencimiento?: string | null | undefined;
+  fechaDeServicioDesde?: string | null | undefined;
+  fechaDeServicioHasta?: string | null | undefined;
+  fechaDeVencimientoDePago?: string | null | undefined;
+}>;
 
 /** Los tipos de comprobante de una venta cargada son pocos (doce, con el tique y la factura T): el límite de la lista acota el pedido; cuáles son válidos lo decide el caso de uso. */
 const MAXIMO_DE_NUMEROS_INICIALES = 12;
@@ -104,6 +143,43 @@ const formaDeLasFacturasParaUnaNota = z.strictObject({
   texto: texto.optional(),
 });
 const formaDelTope = z.strictObject({ fecha: fechaDeFiltro, total: texto });
+const formaDeLaLinea = z.strictObject({
+  conceptoId: identificador,
+  alicuota: texto,
+  importe: decimal,
+});
+const formaDelCobro = z.discriminatedUnion("tipo", [
+  z.strictObject({ tipo: z.literal("MEDIO"), medioDePagoId: identificador }),
+  z.strictObject({ tipo: z.literal("A_CUENTA") }),
+  z.strictObject({
+    tipo: z.literal("COBROS"),
+    cobros: z
+      .array(z.strictObject({ cobroId: identificador, importeCubierto: decimal }))
+      .min(1)
+      .max(MAXIMO_DE_COBROS_POR_COMPROBANTE),
+  }),
+]);
+const formaDeCargarComprobante = z.strictObject({
+  clave: texto,
+  sucursalElegida: identificador,
+  puntoId: identificador,
+  tipo: texto,
+  numero: entero,
+  fecha: fechaDeFiltro,
+  clienteId: identificador.nullable().optional(),
+  receptorDocumento: texto.nullable().optional(),
+  receptorNombre: texto.nullable().optional(),
+  facturaAsociadaId: identificador.nullable().optional(),
+  lineas: z.array(formaDeLaLinea).min(1).max(LINEAS_MAXIMAS_POR_COMPROBANTE),
+  total: decimal,
+  cobro: formaDelCobro,
+  referencia: texto.nullable().optional(),
+  cae: texto.nullable().optional(),
+  caeVencimiento: fechaDeFiltro.nullable().optional(),
+  fechaDeServicioDesde: fechaDeFiltro.nullable().optional(),
+  fechaDeServicioHasta: fechaDeFiltro.nullable().optional(),
+  fechaDeVencimientoDePago: fechaDeFiltro.nullable().optional(),
+});
 
 export function entradaDeAltaDePunto(
   crudo: unknown,
@@ -157,4 +233,9 @@ export function entradaDelTopeDelComprobante(
   crudo: unknown,
 ): Resultado<EntradaWebDelTopeDelComprobante, ErrorDeEntrada> {
   return leer(formaDelTope, crudo);
+}
+export function entradaDeCargarComprobante(
+  crudo: unknown,
+): Resultado<EntradaWebDeCargarComprobante, ErrorDeEntrada> {
+  return leer(formaDeCargarComprobante, crudo);
 }

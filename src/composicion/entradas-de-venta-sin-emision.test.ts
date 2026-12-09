@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  LINEAS_MAXIMAS_POR_COMPROBANTE,
+  MAXIMO_DE_COBROS_POR_COMPROBANTE,
+} from "../modulos/venta_sin_emision/publico";
+import {
   entradaDeAltaDePunto,
+  entradaDeCargarComprobante,
   entradaDeCambiarEstadoDePunto,
   entradaDeCorregirNumeroInicial,
   entradaDeCrearConcepto,
@@ -100,5 +105,127 @@ describe("la frontera de «Comprobantes de venta cargados» (CVC-3a)", () => {
     expect(entradaDelTopeDelComprobante({ fecha: "2026-12-01", total: "10.00" }).ok).toBe(true);
     expect(entradaDelTopeDelComprobante({ fecha: "2026-12-01" }).ok).toBe(false);
     expect(entradaDelTopeDelComprobante({ fecha: "2026-12-01", total: 10 }).ok).toBe(false);
+  });
+});
+
+describe("la frontera de la carga manual de un comprobante (CVC-3c)", () => {
+  const CONCEPTO = "33333333-3333-4333-8333-333333333333";
+  const carga = {
+    clave: "clave-del-intento-0001",
+    sucursalElegida: ID,
+    puntoId: OTRO,
+    tipo: "FACTURA_A",
+    numero: 430,
+    fecha: "2026-12-09",
+    receptorDocumento: "30712345678",
+    receptorNombre: "Servicios del Norte SA",
+    lineas: [{ conceptoId: CONCEPTO, alicuota: "21", importe: "1000.00" }],
+    total: "1210.00",
+    cobro: { tipo: "MEDIO", medioDePagoId: ID },
+  };
+
+  it("lleva solo lo permitido y devuelve lo mismo", () => {
+    const r = entradaDeCargarComprobante(carga);
+    expect(r.ok && r.valor).toEqual(carga);
+  });
+
+  it("los campos opcionales entran como texto o nulos, y los cobros de caja vinculados también", () => {
+    expect(
+      entradaDeCargarComprobante({ ...carga, clienteId: null, cae: null, referencia: "Reserva 12" })
+        .ok,
+    ).toBe(true);
+    expect(
+      entradaDeCargarComprobante({
+        ...carga,
+        cobro: { tipo: "COBROS", cobros: [{ cobroId: ID, importeCubierto: "1210.00" }] },
+      }).ok,
+    ).toBe(true);
+    expect(entradaDeCargarComprobante({ ...carga, cobro: { tipo: "A_CUENTA" } }).ok).toBe(true);
+  });
+
+  it.each(["empresaId", "registradoPor", "estado", "huella", "origen", "version", "importacionId"])(
+    "una clave de más (%s) hace inválido el pedido: no llega al caso de uso",
+    (extra) => {
+      expect(entradaDeCargarComprobante({ ...carga, [extra]: ID }).ok).toBe(false);
+    },
+  );
+
+  it("el cobro «conservar» es solo de corregir: la web no lo manda; ni un tipo de cobro inventado", () => {
+    expect(entradaDeCargarComprobante({ ...carga, cobro: { tipo: "CONSERVAR" } }).ok).toBe(false);
+    expect(entradaDeCargarComprobante({ ...carga, cobro: { tipo: "EFECTIVO" } }).ok).toBe(false);
+    expect(
+      entradaDeCargarComprobante({ ...carga, cobro: { tipo: "A_CUENTA", medioDePagoId: ID } }).ok,
+    ).toBe(false);
+    expect(entradaDeCargarComprobante({ ...carga, cobro: { tipo: "MEDIO" } }).ok).toBe(false);
+  });
+
+  it("la sucursal elegida es obligatoria y los identificadores tienen que serlo", () => {
+    const sinSucursal: Record<string, unknown> = { ...carga };
+    delete sinSucursal["sucursalElegida"];
+    expect(entradaDeCargarComprobante(sinSucursal).ok).toBe(false);
+    for (const campo of ["sucursalElegida", "puntoId", "clienteId", "facturaAsociadaId"]) {
+      expect(entradaDeCargarComprobante({ ...carga, [campo]: "no-es-un-uuid" }).ok, campo).toBe(
+        false,
+      );
+    }
+    expect(
+      entradaDeCargarComprobante({ ...carga, lineas: [{ ...carga.lineas[0], conceptoId: "x" }] })
+        .ok,
+    ).toBe(false);
+  });
+
+  it("las líneas: al menos una, con tope, y solo concepto, alícuota e importe", () => {
+    const linea = carga.lineas[0];
+    expect(entradaDeCargarComprobante({ ...carga, lineas: [] }).ok).toBe(false);
+    expect(
+      entradaDeCargarComprobante({
+        ...carga,
+        lineas: Array.from({ length: LINEAS_MAXIMAS_POR_COMPROBANTE }, () => linea),
+      }).ok,
+    ).toBe(true);
+    expect(
+      entradaDeCargarComprobante({
+        ...carga,
+        lineas: Array.from({ length: LINEAS_MAXIMAS_POR_COMPROBANTE + 1 }, () => linea),
+      }).ok,
+    ).toBe(false);
+    expect(entradaDeCargarComprobante({ ...carga, lineas: [{ ...linea, neto: "1" }] }).ok).toBe(
+      false,
+    );
+  });
+
+  it("los cobros vinculados: de 1 al tope", () => {
+    const cobro = { cobroId: ID, importeCubierto: "1.00" };
+    expect(entradaDeCargarComprobante({ ...carga, cobro: { tipo: "COBROS", cobros: [] } }).ok).toBe(
+      false,
+    );
+    expect(
+      entradaDeCargarComprobante({
+        ...carga,
+        cobro: {
+          tipo: "COBROS",
+          cobros: Array.from({ length: MAXIMO_DE_COBROS_POR_COMPROBANTE }, () => cobro),
+        },
+      }).ok,
+    ).toBe(true);
+    expect(
+      entradaDeCargarComprobante({
+        ...carga,
+        cobro: {
+          tipo: "COBROS",
+          cobros: Array.from({ length: MAXIMO_DE_COBROS_POR_COMPROBANTE + 1 }, () => cobro),
+        },
+      }).ok,
+    ).toBe(false);
+  });
+
+  it("las fechas llegan como AAAA-MM-DD (que sean reales las decide el caso de uso), el número entero y los importes acotados", () => {
+    expect(entradaDeCargarComprobante({ ...carga, fecha: "09/12/2026" }).ok).toBe(false);
+    expect(entradaDeCargarComprobante({ ...carga, caeVencimiento: "mañana" }).ok).toBe(false);
+    expect(entradaDeCargarComprobante({ ...carga, numero: "430" }).ok).toBe(true);
+    expect(entradaDeCargarComprobante({ ...carga, numero: "4.5" }).ok).toBe(false);
+    expect(entradaDeCargarComprobante({ ...carga, total: "9".repeat(41) }).ok).toBe(false);
+    expect(entradaDeCargarComprobante(undefined).ok).toBe(false);
+    expect(entradaDeCargarComprobante("texto").ok).toBe(false);
   });
 });

@@ -82,3 +82,7 @@ export {
 } from "./dominio/importacion/limites";
 export type { ErrorDeArchivo, TablaDeCeldas } from "./dominio/importacion/tabla";
 export { TOLERANCIA_DE_CIERRE_DE_IMPORTACION } from "./dominio/importacion/tolerancia";
+
+// CVC-3c: los topes de una carga manual (líneas y cobros por comprobante), para que la frontera web acote el pedido con los mismos números.
+export { LINEAS_MAXIMAS_POR_COMPROBANTE } from "./dominio/desglose";
+export { MAXIMO_DE_COBROS_POR_COMPROBANTE } from "./casos-de-uso/vinculos-en-tx";
