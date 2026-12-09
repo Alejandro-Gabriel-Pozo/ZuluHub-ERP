@@ -38,14 +38,38 @@ export type EntradaDeAnularMovimientoEnTx = Readonly<{
  * de ESA sesión ya bloqueada; una sesión cerrada no se puede bloquear (la base no deja `UPDATE` sobre ella) y se rechaza igual por su estado. Si el espejo SACA efectivo (el original es plata
  * que entró en efectivo sin cuenta: un ingreso manual o un ajuste positivo) y dejaría el efectivo esperado de la sesión por debajo de cero, `CAJA_SIN_EFECTIVO_SUFICIENTE` y no escribe nada. Si el
  * espejo agrega efectivo o es de otro medio, no se mide. Previene: anular un ingreso cuya plata ya se gastó y dejar la caja mostrando plata que no tiene.
+ * VÍNCULO (CCB-1; DEC-CVC-022): con `anulaUnIngresoDeDinero`, ya con la sesión bloqueada y antes de escribir, un cobro con vínculo vigente a un comprobante cargado se rechaza (`COBRO_CON_FACTURA_VINCULADA`):
+ * primero se desvincula. Es la ÚNICA puerta por la que se anula un cobro, así que el chequeo vive acá y ningún camino futuro lo esquiva.
  */
+export async function anularMovimientoEnTx(
+  tx: TxDeCaja,
+  contexto: ContextoOperativo,
+  persona: PersonaId,
+  entrada: EntradaDeAnularMovimientoEnTx & Readonly<{ anulaUnIngresoDeDinero: true }>,
+): Promise<
+  Resultado<
+    Readonly<{ anulacionId: string }>,
+    ErrorDeAnulacion | ErrorDeEgresoDeEfectivo | "COBRO_CON_FACTURA_VINCULADA"
+  >
+>;
+export async function anularMovimientoEnTx(
+  tx: TxDeCaja,
+  contexto: ContextoOperativo,
+  persona: PersonaId,
+  entrada: EntradaDeAnularMovimientoEnTx & Readonly<{ anulaUnIngresoDeDinero?: false | undefined }>,
+): Promise<
+  Resultado<Readonly<{ anulacionId: string }>, ErrorDeAnulacion | ErrorDeEgresoDeEfectivo>
+>;
 export async function anularMovimientoEnTx(
   tx: TxDeCaja,
   contexto: ContextoOperativo,
   persona: PersonaId,
   entrada: EntradaDeAnularMovimientoEnTx,
 ): Promise<
-  Resultado<Readonly<{ anulacionId: string }>, ErrorDeAnulacion | ErrorDeEgresoDeEfectivo>
+  Resultado<
+    Readonly<{ anulacionId: string }>,
+    ErrorDeAnulacion | ErrorDeEgresoDeEfectivo | "COBRO_CON_FACTURA_VINCULADA"
+  >
 > {
   const { empresaId, ahora } = contexto;
   const { original } = entrada;
@@ -61,6 +85,15 @@ export async function anularMovimientoEnTx(
     motivo: entrada.motivo,
   });
   if (!espejo.ok) return err(espejo.error);
+  if (entrada.anulaUnIngresoDeDinero === true) {
+    // CCB-1 (DEC-CVC-022): un cobro vinculado a un comprobante cargado NO se anula; primero se desvincula. Se mira con la sesión YA bloqueada `FOR UPDATE` (el vínculo toma la misma sesión `FOR SHARE`:
+    // o se ve el vínculo acá o el vínculo ve la anulación) y antes de escribir nada. Sin el puerto, falla cerrado.
+    if (tx.cobrosConVinculoVigente === undefined) {
+      throw new Error("invariante rota: falta el puerto cobrosConVinculoVigente");
+    }
+    const vinculados = await tx.cobrosConVinculoVigente(empresaId, [original.id]);
+    if (vinculados.has(original.id.toLowerCase())) return err("COBRO_CON_FACTURA_VINCULADA");
+  }
   if (espejo.valor.importe.unidades < 0n) {
     // El espejo saca plata: se mide solo si sale del EFECTIVO sin cuenta (la regla del piso es del efectivo).
     const efectivo = await tx.mediosDePago.obtenerEfectivo(empresaId);

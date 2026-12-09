@@ -56,6 +56,8 @@ type ErrorPropio =
   | "INGRESO_YA_ANULADO"
   /** El ingreso ya tiene una devolución: primero se anula la devolución (la base también lo impide). */
   | "INGRESO_CON_DEVOLUCION"
+  /** Un cobro del ingreso sigue vinculado a un comprobante de venta cargado: primero se desvincula (DEC-CVC-022). */
+  | "COBRO_CON_FACTURA_VINCULADA"
   | "CLAVE_REUTILIZADA";
 
 export type ErrorAlAnularIngresoDeDinero =

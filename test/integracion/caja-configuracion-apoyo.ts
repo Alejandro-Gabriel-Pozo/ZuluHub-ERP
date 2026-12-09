@@ -88,6 +88,10 @@ import {
   sucursalDe,
   type RolDePrueba,
 } from "./fixtures-identidad";
+import {
+  cobrosConVinculoVigente,
+  crearRepositoriosDeVentaSinEmision,
+} from "../../src/modulos/venta_sin_emision/publico";
 import { asignarPlan, crearPlanPublicado } from "./marcas-apoyo";
 import { ahoraDeLaCorrida } from "./reloj-de-la-corrida";
 
@@ -164,6 +168,9 @@ export function crearEntornoDeCaja(
           cobranza,
         ),
       cobros: crearRepositorioDeCobros(db.withTables<CajaDb>()),
+      // CCB-1: como la composición, con la lectura pública de comprobantes cargados.
+      cobrosConVinculoVigente: (empresa, cobroIds) =>
+        cobrosConVinculoVigente(crearRepositoriosDeVentaSinEmision(db), empresa, cobroIds),
       arqueos: crearRepositorioDeArqueos(db.withTables<CajaDb>()),
       correcciones: crearRepositorioDeCorrecciones(db.withTables<CajaDb>()),
       declaraciones: crearRepositorioDeDeclaraciones(db.withTables<CajaDb>()),
