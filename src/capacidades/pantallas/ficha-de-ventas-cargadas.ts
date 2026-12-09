@@ -71,6 +71,17 @@ const DE_LA_LISTA: FuenteDeTexto = {
   donde:
     "Pedernal-docs 11-especificaciones/briefs/ventas/FICHA-CVC-3b-lista-y-detalle-de-comprobantes-de-venta-cargados.md §6; decisiones-del-dueno-2026-11.md fila 173; arquitectura/decisiones/registro/DEC-CVC-038.json",
 };
+/** Un rótulo del detalle de CVC-3b-3 que ya existía en Facturación (sin texto nuevo). */
+const rotuloDelDetalle = (que: string) => ({
+  usos: [`rótulo de ${que} en el detalle de un comprobante cargado`],
+  fuente: YA_EXISTENTE,
+});
+const DEL_NETO: FuenteDeTexto = {
+  decidio:
+    "el orquestador por la delegación del dueño del 15/11/2026 (fila 173): el texto «Neto gravado» del detalle de CVC-3b-3, que rotula un importe ya guardado",
+  donde:
+    "Pedernal-docs decisiones-del-dueno-2026-11.md fila 173; arquitectura/decisiones/registro/DEC-CVC-042.json",
+};
 const DEL_TIPO: FuenteDeTexto = {
   decidio:
     "SUPUESTO (DEC-CVC-039) del orquestador (S-6 de la ficha CVC-3b), pendiente del dueño: el nombre oficial de ARCA de los códigos 81, 83 y 195; no es una aprobación del dueño todavía",
@@ -295,6 +306,10 @@ export const FICHA_DE_VENTAS_CARGADAS = {
       usos: [USO_DE_LA_LISTA, "historia: «Reemplaza a la {numero}»"],
       fuente: DE_LA_LISTA,
     },
+    "ventas_cargadas.detalle.neto_gravado": {
+      usos: [USO_DE_LA_LISTA, "rótulo del neto gravado en el detalle"],
+      fuente: DEL_NETO,
+    },
     "ventas_cargadas.detalle.medio_de_pago": {
       usos: [USO_DE_LA_LISTA, "rótulo del medio de pago guardado en el detalle"],
       fuente: DE_LA_LISTA,
@@ -344,6 +359,10 @@ export const FICHA_DE_VENTAS_CARGADAS = {
       usos: [USO_DE_LA_LISTA, "rótulo del total en el detalle"],
       fuente: YA_EXISTENTE,
     },
+    "fiscal.pantalla.emitir_iva": rotuloDelDetalle("el IVA"),
+    "fiscal.pantalla.anular_alicuota_no_gravado": rotuloDelDetalle("el importe no gravado"),
+    "fiscal.pantalla.anular_alicuota_exento": rotuloDelDetalle("el importe exento"),
+    "fiscal.pantalla.rotulo_cae": rotuloDelDetalle("el CAE"),
     "fiscal.pantalla.listado_rotulo_estado": {
       usos: [USO_DE_LA_LISTA, "rótulo del filtro Estado"],
       fuente: YA_EXISTENTE,

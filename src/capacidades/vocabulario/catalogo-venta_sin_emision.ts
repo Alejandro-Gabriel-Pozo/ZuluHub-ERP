@@ -18,6 +18,8 @@ const usoDeLaLista = (nombre: string): UsosDeTexto => [
 ];
 /** CVC-3b-2: los diez textos de la lista y el detalle aceptados por delegación (fila 173) con el texto de la maqueta v14. */
 const DE_LA_LISTA: FuenteDeTexto = { decision: "DEC-CVC-038" };
+/** CVC-3b-3: el texto «Neto gravado» del detalle, aceptado por delegación (fila 173). */
+const DEL_DETALLE: FuenteDeTexto = { decision: "DEC-CVC-042" };
 export const TEXTOS_DE_VENTA_SIN_EMISION = {
   // El genérico aprobado por el dueño el 30/10/2026 («Interfaz sobria»: mensaje genérico antes que uno por acción; `CLAUDE.md`): el mismo texto ya aprobado de `caja.error.accion_no_permitida`. Todo lo que
   // el dominio rechaza y la maqueta no redacta sale con este.
@@ -138,6 +140,11 @@ export const TEXTOS_DE_VENTA_SIN_EMISION = {
     marcadores: ["numero"],
     usos: usoDeLaLista("textosDeComprobantesCargados"),
     fuente: DE_LA_LISTA,
+  },
+  "ventas_cargadas.detalle.neto_gravado": {
+    porDefecto: "Neto gravado",
+    usos: usoDeLaLista("textosDeComprobantesCargados"),
+    fuente: DEL_DETALLE,
   },
   "ventas_cargadas.detalle.medio_de_pago": {
     porDefecto: "Medio de pago",
