@@ -124,7 +124,7 @@ describe.skipIf(base === null)("venta sin emisión: controles", () => {
         total: "1210.00",
         cobro: { tipo: "A_CUENTA" },
         ...parcial,
-      } as Parameters<typeof casos.cargarComprobante>[1]),
+      }),
     ).comprobante;
   const vincular = (comprobanteId: string, cobroId: string, importe: string) =>
     casos.vincularCobrosAlComprobante(m.ctx(), {
