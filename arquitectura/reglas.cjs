@@ -409,8 +409,8 @@ const reglas = [
     name: "arca-solo-en-su-adaptador",
     severity: "error",
     comment:
-      "pkijs, asn1js y fast-xml-parser (la firma CMS del pedido de acceso, el pedido y la lectura de certificados, y la lectura de las respuestas de ARCA) solo se importan en los adaptadores de ARCA y de certificados, src/adaptadores/arca y src/adaptadores/certificados (decisión 13 y D5; facturación §B.5.7). Ni el dominio, ni los casos de uso, ni las apps, ni otro adaptador.",
-    from: { path: "^(src|apps|scripts)/", pathNot: "^src/adaptadores/(arca|certificados)/" },
+      "pkijs, asn1js y fast-xml-parser (la firma CMS del pedido de acceso, el pedido y la lectura de certificados, y la lectura de las respuestas de ARCA) solo se importan en los adaptadores de ARCA y de certificados, src/adaptadores/arca y src/adaptadores/certificados (decisión 13 y D5; facturación §B.5.7), y fast-xml-parser además en el de planillas, src/adaptadores/xlsx (CVC-7a: el lector del .xlsx que baja el dueño de «Mis Comprobantes»: lee el XML interno con las mismas defensas, sin entidades). Ni el dominio, ni los casos de uso, ni las apps, ni otro adaptador.",
+    from: { path: "^(src|apps|scripts)/", pathNot: "^src/adaptadores/(arca|certificados|xlsx)/" },
     to: { path: "^(node_modules/)?(pkijs|asn1js|fast-xml-parser)(/|$)" },
   },
   {
