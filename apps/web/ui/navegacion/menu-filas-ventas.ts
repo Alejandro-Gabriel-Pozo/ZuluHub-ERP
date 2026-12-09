@@ -10,6 +10,7 @@ import { RUTA_DEL_SALON } from "../plantillas/salon/rutas-del-salon";
 import { RUTA_DEL_LISTADO } from "../plantillas/facturacion/filtros-del-listado";
 import { RUTA_DE_SERVICIOS } from "../plantillas/servicio/modelo-del-servicio";
 import { RUTA_DE_LA_VENTA, RUTA_DE_TICKETS_DEL_DIA } from "../plantillas/venta/rutas-de-venta";
+import { RUTA_DE_VENTAS_CARGADAS } from "../plantillas/ventas-cargadas/rutas-de-ventas-cargadas";
 
 /**
  * Las filas del área Ventas del menú (mostrador, comprobantes, caja, salón y clientes). Es SOLO una parte de la tabla del menú (`menu.ts`, que las compone en el orden de las áreas y es la única fuente que lee el resto): sumar una pantalla de este
@@ -64,6 +65,20 @@ export const FILAS_DE_VENTAS = [
     perilla: null,
     href: RUTA_DEL_LISTADO,
     etiqueta: "fiscal.pantalla.listado_titulo",
+    departamento: null,
+  },
+  // «Comprobantes de venta cargados» (CVC-3a-2, DEC-CVC-012: menú aparte, separado de Facturación): la única entrada del módulo. Página PROVISORIA con solo «Administrar» (DEC-CVC-036; vence en CVC-3b). Módulo
+  // `venta_sin_emision` (hoy en desarrollo: nadie la ve hasta que el dueño lo abra) y la acción `ventas_cargadas.ver` (los tres roles, DEC-CVC-034); nace cerrada: sin la acción no se ofrece.
+  {
+    tipo: "pantalla",
+    clave: "comprobantes-de-venta-cargados",
+    area: "ventas",
+    grupo: "comprobantes",
+    modulo: "venta_sin_emision",
+    accion: "ventas_cargadas.ver",
+    perilla: null,
+    href: RUTA_DE_VENTAS_CARGADAS,
+    etiqueta: "roles.modulo.venta_sin_emision",
     departamento: null,
   },
   // «Caja» (maqueta `menu-por-areas.html`: grupo «Caja» con «Caja» y «Cierre del día»). El grupo se muestra sin encabezado (`etiqueta: null`). Nace cerrada: cada fila se ofrece solo a quien tiene la acción de su módulo.

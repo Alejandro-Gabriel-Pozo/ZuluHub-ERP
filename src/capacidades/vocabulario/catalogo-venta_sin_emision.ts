@@ -1,7 +1,16 @@
+import type { FuenteDeTexto, UsosDeTexto } from "./uso-y-fuente-de-texto";
+
 /**
  * Los textos del módulo `venta_sin_emision` («Comprobantes de venta cargados»; prefijo `ventas_cargadas.`). Nace con los tres que necesita la frontera del servidor de CVC-3a-1: el genérico y los dos avisos que
- * la maqueta aprobada (v14) redacta para los puntos de venta externos y los conceptos. Cada pantalla de CVC-3 suma acá los suyos, cada uno con su fuente verificable (DEC-CVC-012: la maqueta v14 y su inventario; los tres de CVC-3a-1, DEC-CVC-027).
+ * la maqueta aprobada (v14) redacta para los puntos de venta externos y los conceptos (DEC-CVC-012; los tres de CVC-3a-1, DEC-CVC-027). CVC-3a-2 suma los trece de las pantallas «Administrar», «Puntos de venta externos»
+ * y «Conceptos»: «Administrar» por DEC-CVC-034 y los doce de la maqueta v14 por DEC-CVC-012, todos TEXTUALES en la ficha (`FICHA-CVC-3a-2-administrar-puntos-de-venta-y-conceptos.md`), aceptados por delegación
+ * (fila 173, DEC-CVC-036). Cada pantalla de CVC-3 suma acá los suyos, cada uno con su fuente verificable.
  */
+const ARCHIVO_DE_LA_PAGINA = "apps/web/ui/plantillas/ventas-cargadas/textos-de-ventas-cargadas.ts";
+const usoDe = (nombre: string): UsosDeTexto => [
+  { como: "FUNCION", archivo: ARCHIVO_DE_LA_PAGINA, nombre },
+];
+const DE_LA_MAQUETA: FuenteDeTexto = { decision: "DEC-CVC-012" };
 export const TEXTOS_DE_VENTA_SIN_EMISION = {
   // El genérico aprobado por el dueño el 30/10/2026 («Interfaz sobria»: mensaje genérico antes que uno por acción; `CLAUDE.md`): el mismo texto ya aprobado de `caja.error.accion_no_permitida`. Todo lo que
   // el dominio rechaza y la maqueta no redacta sale con este.
@@ -13,5 +22,75 @@ export const TEXTOS_DE_VENTA_SIN_EMISION = {
   // Alta de un concepto con un nombre que la empresa ya tiene (maqueta v14, fila 33 del inventario; DEC-CVC-012).
   "ventas_cargadas.error.concepto_ya_existe": {
     porDefecto: "Ya existe un concepto con ese nombre.",
+  },
+  // CVC-3a-2: el botón de la página anfitriona y el título de su panel lateral (DEC-CVC-034: la opción C del dueño; el texto lo aceptó el orquestador por delegación, DEC-CVC-036).
+  "ventas_cargadas.accion.administrar": {
+    porDefecto: "Administrar",
+    usos: usoDe("textosDeVentasCargadas"),
+    fuente: { decision: "DEC-CVC-034" },
+  },
+  // Pantalla «Puntos de venta externos» (maqueta v14, filas 21, 47 y 58; DEC-CVC-012). El «Número inicial · {tipo}» lleva el nombre del tipo que ya arma Facturación («Factura A»).
+  "ventas_cargadas.puntos.titulo": {
+    porDefecto: "Puntos de venta externos",
+    usos: usoDe("textosDeVentasCargadas"),
+    fuente: DE_LA_MAQUETA,
+  },
+  "ventas_cargadas.puntos.alta_titulo": {
+    porDefecto: "Alta de punto de venta externo",
+    usos: usoDe("textosDeVentasCargadas"),
+    fuente: DE_LA_MAQUETA,
+  },
+  "ventas_cargadas.puntos.numero": {
+    porDefecto: "Número del punto de venta externo",
+    usos: usoDe("textosDeVentasCargadas"),
+    fuente: DE_LA_MAQUETA,
+  },
+  "ventas_cargadas.puntos.emisor": {
+    porDefecto: "Emisor",
+    usos: usoDe("textosDeVentasCargadas"),
+    fuente: DE_LA_MAQUETA,
+  },
+  "ventas_cargadas.puntos.una_sola_sucursal": {
+    porDefecto: "Cada punto de venta pertenece a una sola sucursal.",
+    usos: usoDe("textosDeVentasCargadas"),
+    fuente: DE_LA_MAQUETA,
+  },
+  "ventas_cargadas.puntos.numero_inicial": {
+    porDefecto: "Número inicial · {tipo}",
+    marcadores: ["tipo"],
+    usos: usoDe("textosDeVentasCargadas"),
+    fuente: DE_LA_MAQUETA,
+  },
+  // Pantalla «Conceptos» (maqueta v14, filas 30 y 32; DEC-CVC-012). La alícuota en la lista lleva el valor que ya trae `catalogo.alicuota.*` (con su «%»): se ve «Alícuota por defecto 10,5 %».
+  "ventas_cargadas.conceptos.titulo": {
+    porDefecto: "Conceptos",
+    usos: usoDe("textosDeVentasCargadas"),
+    fuente: DE_LA_MAQUETA,
+  },
+  "ventas_cargadas.conceptos.nuevo": {
+    porDefecto: "Nuevo concepto",
+    usos: usoDe("textosDeVentasCargadas"),
+    fuente: DE_LA_MAQUETA,
+  },
+  "ventas_cargadas.conceptos.de_la_empresa": {
+    porDefecto: "Conceptos de la empresa",
+    usos: usoDe("textosDeVentasCargadas"),
+    fuente: DE_LA_MAQUETA,
+  },
+  "ventas_cargadas.conceptos.alicuota_por_defecto": {
+    porDefecto: "Alícuota por defecto",
+    usos: usoDe("textosDeVentasCargadas"),
+    fuente: DE_LA_MAQUETA,
+  },
+  "ventas_cargadas.conceptos.alicuota_en_lista": {
+    porDefecto: "Alícuota por defecto {alicuota}",
+    marcadores: ["alicuota"],
+    usos: usoDe("textosDeVentasCargadas"),
+    fuente: DE_LA_MAQUETA,
+  },
+  "ventas_cargadas.conceptos.vacio": {
+    porDefecto: "Todavía no hay conceptos. Creá el primero.",
+    usos: usoDe("textosDeVentasCargadas"),
+    fuente: DE_LA_MAQUETA,
   },
 } as const;

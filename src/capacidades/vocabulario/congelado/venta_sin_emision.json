@@ -7,5 +7,176 @@
   },
   "ventas_cargadas.error.concepto_ya_existe": {
     "porDefecto": "Ya existe un concepto con ese nombre."
+  },
+  "ventas_cargadas.accion.administrar": {
+    "porDefecto": "Administrar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-ventas-cargadas.ts",
+        "nombre": "textosDeVentasCargadas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-034"
+    }
+  },
+  "ventas_cargadas.puntos.titulo": {
+    "porDefecto": "Puntos de venta externos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-ventas-cargadas.ts",
+        "nombre": "textosDeVentasCargadas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.puntos.alta_titulo": {
+    "porDefecto": "Alta de punto de venta externo",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-ventas-cargadas.ts",
+        "nombre": "textosDeVentasCargadas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.puntos.numero": {
+    "porDefecto": "Número del punto de venta externo",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-ventas-cargadas.ts",
+        "nombre": "textosDeVentasCargadas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.puntos.emisor": {
+    "porDefecto": "Emisor",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-ventas-cargadas.ts",
+        "nombre": "textosDeVentasCargadas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.puntos.una_sola_sucursal": {
+    "porDefecto": "Cada punto de venta pertenece a una sola sucursal.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-ventas-cargadas.ts",
+        "nombre": "textosDeVentasCargadas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.puntos.numero_inicial": {
+    "porDefecto": "Número inicial · {tipo}",
+    "marcadores": ["tipo"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-ventas-cargadas.ts",
+        "nombre": "textosDeVentasCargadas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.conceptos.titulo": {
+    "porDefecto": "Conceptos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-ventas-cargadas.ts",
+        "nombre": "textosDeVentasCargadas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.conceptos.nuevo": {
+    "porDefecto": "Nuevo concepto",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-ventas-cargadas.ts",
+        "nombre": "textosDeVentasCargadas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.conceptos.de_la_empresa": {
+    "porDefecto": "Conceptos de la empresa",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-ventas-cargadas.ts",
+        "nombre": "textosDeVentasCargadas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.conceptos.alicuota_por_defecto": {
+    "porDefecto": "Alícuota por defecto",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-ventas-cargadas.ts",
+        "nombre": "textosDeVentasCargadas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.conceptos.alicuota_en_lista": {
+    "porDefecto": "Alícuota por defecto {alicuota}",
+    "marcadores": ["alicuota"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-ventas-cargadas.ts",
+        "nombre": "textosDeVentasCargadas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.conceptos.vacio": {
+    "porDefecto": "Todavía no hay conceptos. Creá el primero.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-ventas-cargadas.ts",
+        "nombre": "textosDeVentasCargadas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
   }
 }
