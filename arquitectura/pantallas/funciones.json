@@ -2446,6 +2446,36 @@
       "motivo": "CVC-4a entrega el servidor del vínculo con los cobros de caja; la pantalla (el selector «Elegir cobros») es de CVC-3 y el módulo sigue en desarrollo, sin permisos para nadie.",
       "tramo": "CVC-3: pantalla de carga y detalle de «Comprobantes de venta cargados».",
       "vence": "2027-03-05"
+    },
+    "venta_sin_emision.huecosDeNumeracion": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Control de huecos de numeración de «Comprobantes de venta cargados» (CVC-4a-2): solo informa. La pantalla de controles es de CVC-3. El módulo sigue en desarrollo, sin permisos para nadie.",
+      "tramo": "CVC-3: pantallas de «Comprobantes de venta cargados» (controles y selector de cobros).",
+      "vence": "2027-03-05"
+    },
+    "venta_sin_emision.facturasSinCobroVinculado": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Control «Facturas sin cobro vinculado» (CVC-4a-2): solo informa. La pantalla de controles es de CVC-3. El módulo sigue en desarrollo, sin permisos para nadie.",
+      "tramo": "CVC-3: pantallas de «Comprobantes de venta cargados» (controles y selector de cobros).",
+      "vence": "2027-03-05"
+    },
+    "venta_sin_emision.diferenciasContraLaCaja": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Control «Diferencia contra la caja» (CVC-4a-2): solo informa. La pantalla de controles es de CVC-3. El módulo sigue en desarrollo, sin permisos para nadie.",
+      "tramo": "CVC-3: pantallas de «Comprobantes de venta cargados» (controles y selector de cobros).",
+      "vence": "2027-03-05"
+    },
+    "venta_sin_emision.vinculosConCobroAnulado": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Red de seguridad: vínculos vigentes cuyo cobro se anuló en caja (CVC-4a-2). La pantalla de controles es de CVC-3. El módulo sigue en desarrollo, sin permisos para nadie.",
+      "tramo": "CVC-3: pantallas de «Comprobantes de venta cargados» (controles y selector de cobros).",
+      "vence": "2027-03-05"
+    },
+    "venta_sin_emision.cobrosParaVincular": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Lista de cobros de caja para elegir qué vincular (CVC-4a-2); el selector «Elegir cobros» es de CVC-3. El módulo sigue en desarrollo, sin permisos para nadie.",
+      "tramo": "CVC-3: pantallas de «Comprobantes de venta cargados» (controles y selector de cobros).",
+      "vence": "2027-03-05"
     }
   }
 }

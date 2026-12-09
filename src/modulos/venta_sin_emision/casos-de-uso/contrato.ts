@@ -5,6 +5,7 @@ import type { CargaDeAutorizacion } from "../../../puertos/autorizacion";
 import type { Transacciones } from "../../../puertos/transacciones";
 import type { LecturaDeEstados } from "../../empresas/publico";
 import type { RepositorioDeComprobantesCargados } from "../persistencia/repositorio-de-comprobantes";
+import type { LecturasDeControles } from "../persistencia/lecturas-de-controles";
 import type { RepositorioDeVinculos } from "../persistencia/repositorio-de-vinculos";
 import type { RepositorioDeConceptos } from "../persistencia/repositorio-de-conceptos";
 import type { RepositorioDePuntosExternos } from "../persistencia/repositorio-de-puntos";
@@ -19,6 +20,8 @@ export type TxDeVentaSinEmision = LecturaDeEstados &
     conceptosDeVentaCargada: RepositorioDeConceptos;
     comprobantesCargados: RepositorioDeComprobantesCargados;
     vinculosDeCobros: RepositorioDeVinculos;
+    /** Solo lectura: los controles de huecos, de facturas sin cobro vinculado, de diferencias contra la caja y de cobros para vincular (CVC-4a-2). */
+    lecturasDeControles: LecturasDeControles;
     puntosDelSistema: LecturaDePuntosDelSistema;
     letrasDelEmisor: LecturaDeLetrasDelEmisor;
     controlDelTope: ControlDelTopeDeConsumidorFinal;
