@@ -7,6 +7,7 @@ import { hoyDeNegocio } from "./reloj-de-la-corrida";
 import { cuitUnico } from "./unicos";
 import {
   armarCasosDeVentaSinEmision,
+  armarConsultasDeVentaSinEmision,
   crearEntornoDeVentaSinEmision,
   crearMundoDeVentaSinEmision,
   type MundoDeVentaSinEmision,
@@ -29,6 +30,7 @@ describe.skipIf(base === null)("venta sin emisión: tiques y factura T", () => {
   let entorno: ReturnType<typeof crearEntornoDeVentaSinEmision>;
   let dueno: pg.Client;
   let casos: ReturnType<typeof armarCasosDeVentaSinEmision>;
+  let consultas: ReturnType<typeof armarConsultasDeVentaSinEmision>;
   let m: MundoDeVentaSinEmision;
   let puntoId: string;
   let conceptoId: string;
@@ -39,6 +41,7 @@ describe.skipIf(base === null)("venta sin emisión: tiques y factura T", () => {
     entornoBase = crearEntornoDePrueba(propia.base, 4);
     entorno = crearEntornoDeVentaSinEmision(propia.base, 4);
     casos = armarCasosDeVentaSinEmision(entorno);
+    consultas = armarConsultasDeVentaSinEmision(entorno);
     dueno = new pg.Client({ connectionString: propia.base.dueno });
     await dueno.connect();
     m = await crearMundoDeVentaSinEmision(entornoBase, dueno);
@@ -152,4 +155,48 @@ describe.skipIf(base === null)("venta sin emisión: tiques y factura T", () => {
       ).toBe(antes);
     },
   );
+
+  it("lo que viene del importador (un tique y una factura T) no rompe los controles: la T es una factura sin cobro vinculado; el tique, que no es una factura, no figura", async () => {
+    // Estas filas las traerá el importador (CVC-7): el dueño de la base las escribe sin disparadores, con su cabecera mínima.
+    await dueno.query("alter table comprobante_de_venta_cargado disable trigger user");
+    const ids: Record<string, string> = {};
+    try {
+      for (const [clase, tipo, numero] of [
+        ["FACTURA", "FACTURA_T", 61],
+        ["TIQUE", "TIQUE", 62],
+        ["TIQUE", "TIQUE_FACTURA_A", 63],
+      ] as const) {
+        const { rows } = await dueno.query<{ id: string }>(
+          `insert into comprobante_de_venta_cargado (empresa_id, punto_de_venta_externo_id, sucursal_id, clase, tipo, numero, fecha_del_comprobante, fecha_negocio,
+              neto_gravado, no_gravado, exento, iva, total, a_cuenta, estado, origen, clave_idempotencia, huella, registrado_por)
+           values ($1, $2, $3, $4, $5, $6, $7, $7, 100, 0, 0, 21, 121, true, 'REGISTRADO', 'MANUAL', $8, $9, $10) returning id`,
+          [
+            m.empresa,
+            puntoId,
+            m.sucursal,
+            clase,
+            tipo,
+            numero,
+            HOY,
+            randomUUID(),
+            "a".repeat(64),
+            m.persona,
+          ],
+        );
+        ids[tipo] = rows[0]?.id as string;
+      }
+    } finally {
+      await dueno.query("alter table comprobante_de_venta_cargado enable trigger user");
+    }
+    const sinCobro = valor(
+      await consultas.facturasSinCobroVinculado(m.ctx(), { limite: 100 }),
+    ).filas.map((f) => f.comprobanteId);
+    expect(sinCobro).toContain(ids["FACTURA_T"]);
+    expect(sinCobro).not.toContain(ids["TIQUE"]);
+    expect(sinCobro).not.toContain(ids["TIQUE_FACTURA_A"]);
+    const diferencias = valor(
+      await consultas.diferenciasContraLaCaja(m.ctx(), { limite: 100 }),
+    ).filas.map((f) => f.comprobanteId);
+    expect(diferencias).not.toContain(ids["TIQUE"]);
+  });
 });

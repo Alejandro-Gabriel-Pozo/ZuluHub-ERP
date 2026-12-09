@@ -4,7 +4,7 @@
   "quien": "dueño",
   "tipo": "DATOS",
   "estado": "CONFIRMADA",
-  "decision": "Sumar el tique factura A (81), el tique (83) y la factura T (195) a los tipos de un comprobante de venta cargado; los 196 y 197 no entran.",
-  "que_cambia": "Quien importa el reporte de ARCA puede traer tiques y facturas T; la carga a mano no los admite y Fiscal no los emite. Revertir: la reversión de la migración 0158 (frena si ya hay filas con esos tipos).",
+  "decision": "81, 83 y 195 se suman a una lista propia de tipos de venta cargada (los 9 actuales quedan intactos y compartidos con Fiscal y Compras); Fiscal no los conoce; 196 y 197 no entran.",
+  "que_cambia": "Quien importa el reporte de ARCA puede traer tiques y facturas T; la carga a mano no los admite y Fiscal no los puede emitir (no los conoce). Revertir: la reversión de la migración 0158 (frena si ya hay filas con esos tipos) y quitar la lista propia.",
   "donde": "Respuesta del dueño del 09/12/2026 (vía Padre): «1. Si. 2.si.3. aceptado» (docs da608bc); src/primitivas/comprobante-fiscal/tipos-de-venta-cargada.ts; migraciones/0158_tiques_y_factura_t_de_venta_cargada.sql"
 }
