@@ -10,4 +10,7 @@ export const DECLARACIONES_DE_CONSULTAS_DE_VENTA_SIN_EMISION = {
   diferenciasContraLaCaja: { accion: "ventas_cargadas.ver" },
   vinculosConCobroAnulado: { accion: "ventas_cargadas.ver" },
   cobrosParaVincular: { accion: "ventas_cargadas.ver" },
+  listarPuntosDeVentaExternos: { accion: "ventas_cargadas.ver" },
+  listarConceptosDeVentaCargada: { accion: "ventas_cargadas.ver" },
+  emisoresParaElegir: { accion: "ventas_cargadas.administrar_puntos_de_venta" },
 } as const satisfies Record<string, DeclaracionDeCaso>;

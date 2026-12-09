@@ -2476,6 +2476,24 @@
       "motivo": "Lista de cobros de caja para elegir qué vincular (CVC-4a-2); el selector «Elegir cobros» es de CVC-3. El módulo sigue en desarrollo, sin permisos para nadie.",
       "tramo": "CVC-3: pantallas de «Comprobantes de venta cargados» (controles y selector de cobros).",
       "vence": "2027-03-05"
+    },
+    "venta_sin_emision.listarPuntosDeVentaExternos": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Lista de puntos de venta externos con su número inicial por tipo (CVC-3a-1): solo su alcance de sucursales. La pantalla es de CVC-3a-2. El módulo sigue en desarrollo, sin permisos para nadie.",
+      "tramo": "CVC-3a-2: pantallas de Puntos de venta externos y Conceptos.",
+      "vence": "2027-03-05"
+    },
+    "venta_sin_emision.listarConceptosDeVentaCargada": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Lista de conceptos de «Comprobantes de venta cargados» (CVC-3a-1). La pantalla es de CVC-3a-2. El módulo sigue en desarrollo, sin permisos para nadie.",
+      "tramo": "CVC-3a-2: pantallas de Puntos de venta externos y Conceptos.",
+      "vence": "2027-03-05"
+    },
+    "venta_sin_emision.emisoresParaElegir": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Los emisores activos de la empresa para elegir en el alta de un punto externo (CVC-3a-1). La pantalla es de CVC-3a-2. El módulo sigue en desarrollo, sin permisos para nadie.",
+      "tramo": "CVC-3a-2: pantallas de Puntos de venta externos y Conceptos.",
+      "vence": "2027-03-05"
     }
   }
 }
