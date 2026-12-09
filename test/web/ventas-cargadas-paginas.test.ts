@@ -7,7 +7,7 @@ import { errorDeCodigo, type Respuesta } from "../../src/capacidades/experiencia
 /// <reference path="../../apps/web/ui/css-modules.d.ts" />
 
 /**
- * Las tres páginas de «Comprobantes de venta cargados» (CVC-3a-2): la anfitriona provisoria con «Administrar», «Puntos de venta externos» y «Conceptos». Cada una pide al servidor con el contexto de la empresa, liga a las
+ * Las dos páginas de configuración de «Comprobantes de venta cargados» (CVC-3a-2): «Puntos de venta externos» y «Conceptos» (la lista y el detalle están en `comprobantes-cargados-paginas.test.ts`). Cada una pide al servidor con el contexto de la empresa, liga a las
  * acciones lo que la persona vio (el id de ESTE intento de alta, el emisor, o el concepto y su versión) y pinta cada situación con textos del catálogo. Los tres roles las ven (`ventas_cargadas.ver`); solo quien administra ve
  * los formularios y los botones (el operador, de solo lectura); sin `ver`, con el módulo cerrado o sin poder leer los permisos, el genérico y nada más. Un solo `h1`.
  */
@@ -168,31 +168,6 @@ beforeEach(() => {
     ]),
     emisores: ok([{ id: E1, cuit: "30712345678", esPrincipal: true, activo: true }]),
     sucursales: ok([{ id: S1, nombre: "Centro", activa: true }]),
-  });
-});
-
-describe("la página anfitriona «Comprobantes de venta cargados»", () => {
-  it("un solo h1; solo el botón «Administrar» (sin lista ni otro texto) con ver; el panel arranca cerrado", async () => {
-    mundo.acciones = VER;
-    const marcado = await html("/page");
-    expect(h1(marcado)).toEqual(["Comprobantes de venta cargados"]);
-    expect(marcado).toContain(">Administrar<");
-    expect(marcado.match(/<button/g)).toHaveLength(1);
-    expect(marcado).not.toContain("<form");
-    expect(marcado).not.toContain("<table");
-  });
-
-  it("sin `ventas_cargadas.ver` (o con el módulo cerrado) sale el «sin permiso» de la plataforma y no hay botón", async () => {
-    mundo.acciones = [];
-    const marcado = await html("/page");
-    expect(marcado).toContain("No tenés permiso para hacer esto.");
-    expect(marcado).not.toContain("Administrar");
-  });
-
-  it("si no se pueden leer los permisos, no se muestra el botón (fail closed)", async () => {
-    mundo.acciones = null;
-    const marcado = await html("/page");
-    expect(marcado).not.toContain("Administrar");
   });
 });
 

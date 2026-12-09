@@ -178,5 +178,179 @@
     "fuente": {
       "decision": "DEC-CVC-012"
     }
+  },
+  "ventas_cargadas.lista.reemplazada_por": {
+    "porDefecto": "Reemplazada por la {numero}",
+    "marcadores": ["numero"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-comprobantes-cargados.ts",
+        "nombre": "textosDeComprobantesCargados"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-038"
+    }
+  },
+  "ventas_cargadas.lista.sobre_la_factura": {
+    "porDefecto": "Sobre la factura {numero}",
+    "marcadores": ["numero"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-comprobantes-cargados.ts",
+        "nombre": "textosDeComprobantesCargados"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-038"
+    }
+  },
+  "ventas_cargadas.filtro.punto_de_venta": {
+    "porDefecto": "Punto de venta externo",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-comprobantes-cargados.ts",
+        "nombre": "textosDeComprobantesCargados"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-038"
+    }
+  },
+  "ventas_cargadas.estado.cargado": {
+    "porDefecto": "Cargado",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-comprobantes-cargados.ts",
+        "nombre": "textosDeComprobantesCargados"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-038"
+    }
+  },
+  "ventas_cargadas.detalle.notas_sobre_la_factura": {
+    "porDefecto": "Notas sobre esta factura",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-comprobantes-cargados.ts",
+        "nombre": "textosDeComprobantesCargados"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-038"
+    }
+  },
+  "ventas_cargadas.detalle.historia": {
+    "porDefecto": "Historia",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-comprobantes-cargados.ts",
+        "nombre": "textosDeComprobantesCargados"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-038"
+    }
+  },
+  "ventas_cargadas.detalle.reemplaza_a": {
+    "porDefecto": "Reemplaza a la {numero}",
+    "marcadores": ["numero"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-comprobantes-cargados.ts",
+        "nombre": "textosDeComprobantesCargados"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-038"
+    }
+  },
+  "ventas_cargadas.detalle.medio_de_pago": {
+    "porDefecto": "Medio de pago",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-comprobantes-cargados.ts",
+        "nombre": "textosDeComprobantesCargados"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-038"
+    }
+  },
+  "ventas_cargadas.detalle.registrado_por": {
+    "porDefecto": "Registrado por {persona} · {fecha}",
+    "marcadores": ["persona", "fecha"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-comprobantes-cargados.ts",
+        "nombre": "textosDeComprobantesCargados"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-038"
+    }
+  },
+  "ventas_cargadas.detalle.corregido_por": {
+    "porDefecto": "Corregido por {persona} · {fecha} · Motivo: {motivo}",
+    "marcadores": ["persona", "fecha", "motivo"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-comprobantes-cargados.ts",
+        "nombre": "textosDeComprobantesCargados"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-038"
+    }
+  },
+  "ventas_cargadas.tipo.tique_factura_a": {
+    "porDefecto": "TIQUE FACTURA A",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-comprobantes-cargados.ts",
+        "nombre": "textosDeComprobantesCargados"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-039"
+    }
+  },
+  "ventas_cargadas.tipo.tique": {
+    "porDefecto": "TIQUE",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-comprobantes-cargados.ts",
+        "nombre": "textosDeComprobantesCargados"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-039"
+    }
+  },
+  "ventas_cargadas.tipo.factura_t": {
+    "porDefecto": "FACTURA T",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-comprobantes-cargados.ts",
+        "nombre": "textosDeComprobantesCargados"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-039"
+    }
   }
 }

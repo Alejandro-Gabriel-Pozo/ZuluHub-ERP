@@ -43,6 +43,8 @@ export type EntradaDeLaListaDeComprobantes = Readonly<{
   /** `YYYY-MM-DD`, inclusive: la fecha del comprobante. */
   desde?: string | undefined;
   hasta?: string | undefined;
+  /** Ascendente (por omisión, el del Excel) o descendente (el más nuevo primero): el mismo orden total, invertido. La página que sigue lleva el mismo sentido. */
+  orden?: "ASCENDENTE" | "DESCENDENTE" | undefined;
   limite?: number | undefined;
   /** El id del último comprobante visto: la página que sigue empieza después de él en el orden de la lista. */
   despuesDe?: string | undefined;
@@ -166,6 +168,9 @@ export function armarConsultasDeComprobantes(dependencias: DependenciasDeVentaSi
       if (entrada.estado !== undefined && !["CARGADO", "ANULADO"].includes(entrada.estado)) {
         return err("FILTRO_INVALIDO");
       }
+      if (entrada.orden !== undefined && !["ASCENDENTE", "DESCENDENTE"].includes(entrada.orden)) {
+        return err("FILTRO_INVALIDO");
+      }
       const desde = fechaDeFiltro(entrada.desde);
       if (!desde.ok) return desde;
       const hasta = fechaDeFiltro(entrada.hasta);
@@ -205,6 +210,7 @@ export function armarConsultasDeComprobantes(dependencias: DependenciasDeVentaSi
             puntoId: entrada.puntoDeVentaExternoId,
             desde: desde.valor,
             hasta: hasta.valor,
+            orden: entrada.orden,
           },
           entrada.despuesDe ?? null,
           limite.valor + 1,

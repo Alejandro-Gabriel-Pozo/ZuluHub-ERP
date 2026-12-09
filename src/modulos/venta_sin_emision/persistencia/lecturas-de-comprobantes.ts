@@ -21,6 +21,8 @@ export type FiltroDeLaLista = Readonly<{
   /** `YYYY-MM-DD`, inclusive; la fecha del comprobante. */
   desde?: string | undefined;
   hasta?: string | undefined;
+  /** El sentido del orden total: ascendente (por omisión, como el Excel) o descendente (el más nuevo primero, el mismo orden invertido). */
+  orden?: "ASCENDENTE" | "DESCENDENTE" | undefined;
 }>;
 
 /** Otro comprobante nombrado desde uno (el que lo reemplazó, el que reemplaza, la factura de una nota). */
@@ -30,6 +32,14 @@ export type ReferenciaAComprobante = Readonly<{
   puntoNumero: number;
   numero: number;
 }>;
+
+/** El comprobante que otro reemplaza (al corregirlo): con por qué, quién y cuándo se lo anuló, que es la corrección que cuenta la historia del nuevo. */
+export type ComprobanteReemplazado = ReferenciaAComprobante &
+  Readonly<{
+    motivoDeAnulacion: string | null;
+    anuladoPor: string | null;
+    anuladoEn: Date | null;
+  }>;
 
 export type FilaDeLaListaDeComprobantes = Readonly<{
   id: string;
@@ -42,6 +52,8 @@ export type FilaDeLaListaDeComprobantes = Readonly<{
   total: string;
   clienteId: string | null;
   receptorNombre: string | null;
+  /** El documento del receptor tal como se cargó (`null` = consumidor final sin identificar). */
+  receptorDocumento: string | null;
   sucursalId: string;
   estado: "PENDIENTE_DE_COMPLETAR" | "REGISTRADO" | "ANULADO";
   /** Solo de un comprobante anulado. */
@@ -73,7 +85,6 @@ export type NotaSobreLaFactura = Readonly<{
 
 export type DetalleDeComprobante = FilaDeLaListaDeComprobantes &
   Readonly<{
-    receptorDocumento: string | null;
     fechaDeServicioDesde: string | null;
     fechaDeServicioHasta: string | null;
     fechaDeVencimientoDePago: string | null;
@@ -98,7 +109,7 @@ export type DetalleDeComprobante = FilaDeLaListaDeComprobantes &
     completadoEn: Date | null;
     anuladoPor: string | null;
     anuladoEn: Date | null;
-    reemplazaA: ReferenciaAComprobante | null;
+    reemplazaA: ComprobanteReemplazado | null;
   }>;
 
 export interface LecturasDeComprobantes {
@@ -132,6 +143,7 @@ type FilaSql = {
   total: string;
   cliente_id: string | null;
   receptor_nombre: string | null;
+  receptor_documento: string | null;
   sucursal_id: string;
   estado: Estado;
   motivo_de_anulacion: string | null;
@@ -165,6 +177,7 @@ const aFila = (f: FilaSql): FilaDeLaListaDeComprobantes => ({
   total: f.total,
   clienteId: f.cliente_id,
   receptorNombre: f.receptor_nombre,
+  receptorDocumento: f.receptor_documento,
   sucursalId: f.sucursal_id,
   estado: f.estado,
   motivoDeAnulacion: f.estado === "ANULADO" ? f.motivo_de_anulacion : null,
@@ -172,18 +185,30 @@ const aFila = (f: FilaSql): FilaDeLaListaDeComprobantes => ({
   sobreLaFactura: referencia(f.fac_id, f.fac_tipo, f.fac_punto, f.fac_numero),
 });
 
-/** El orden de la lista, fila a fila: la clase (factura, nota de débito, nota de crédito, tique) y la letra del tipo (el tique no lleva). `alias` es el del comprobante y `punto` el de su punto de venta. */
-const columnasDeOrden = (alias: string, punto: string) =>
-  sql`${sql.ref(`${alias}.fecha_del_comprobante`)},
-       CASE ${sql.ref(`${alias}.clase`)} WHEN 'FACTURA' THEN 1 WHEN 'NOTA_DE_DEBITO' THEN 2 WHEN 'NOTA_DE_CREDITO' THEN 3 WHEN 'TIQUE' THEN 4 ELSE 9 END,
-       CASE WHEN ${sql.ref(`${alias}.tipo`)} = 'TIQUE' THEN '' ELSE right(${sql.ref(`${alias}.tipo`)}, 1) END COLLATE "C",
-       ${sql.ref(`${punto}.numero`)}, ${sql.ref(`${alias}.numero`)}, ${sql.ref(`${alias}.id`)}`;
+/**
+ * Las columnas del orden de la lista, en orden: la fecha, la clase (factura, nota de débito, nota de crédito, tique), la letra del tipo (el tique no lleva), el punto de venta, el número y el id (único). `alias` es el del
+ * comprobante y `punto` el de su punto de venta.
+ */
+const columnasDelOrden = (alias: string, punto: string) => [
+  sql`${sql.ref(`${alias}.fecha_del_comprobante`)}`,
+  sql`CASE ${sql.ref(`${alias}.clase`)} WHEN 'FACTURA' THEN 1 WHEN 'NOTA_DE_DEBITO' THEN 2 WHEN 'NOTA_DE_CREDITO' THEN 3 WHEN 'TIQUE' THEN 4 ELSE 9 END`,
+  sql`(CASE WHEN ${sql.ref(`${alias}.tipo`)} = 'TIQUE' THEN '' ELSE right(${sql.ref(`${alias}.tipo`)}, 1) END COLLATE "C")`,
+  sql`${sql.ref(`${punto}.numero`)}`,
+  sql`${sql.ref(`${alias}.numero`)}`,
+  sql`${sql.ref(`${alias}.id`)}`,
+];
+const columnasDeOrden = (alias: string, punto: string) => sql.join(columnasDelOrden(alias, punto));
 const claveDeOrden = (alias: string, punto: string) => sql`(${columnasDeOrden(alias, punto)})`;
+/** `ORDER BY` con el mismo orden total en el sentido pedido. */
+const ordenarPor = (alias: string, punto: string, descendente: boolean) =>
+  sql.join(
+    columnasDelOrden(alias, punto).map((c) => (descendente ? sql`${c} DESC` : sql`${c} ASC`)),
+  );
 
 /** Las columnas y los cruces que comparten la lista y el detalle (el comprobante, su punto, el que lo reemplazó y la factura de una nota). */
 const COLUMNAS = sql`
   c.id, c.tipo, c.clase, p.numero AS punto_numero, c.numero, c.fecha_del_comprobante::text AS fecha, c.total::text AS total,
-  c.cliente_id, c.receptor_nombre, c.sucursal_id, c.estado, c.motivo_de_anulacion,
+  c.cliente_id, c.receptor_nombre, c.receptor_documento, c.sucursal_id, c.estado, c.motivo_de_anulacion,
   r.id AS reemp_id, r.tipo AS reemp_tipo, rp.numero AS reemp_punto, r.numero AS reemp_numero,
   f.id AS fac_id, f.tipo AS fac_tipo, fp.numero AS fac_punto, f.numero AS fac_numero`;
 const CRUCES = sql`
@@ -217,13 +242,13 @@ export function crearLecturasDeComprobantes(db: Kysely<VentaSinEmisionDb>): Lect
            ${
              despuesDe === null
                ? sql``
-               : sql`AND ${claveDeOrden("c", "p")} > (
+               : sql`AND ${claveDeOrden("c", "p")} ${filtro.orden === "DESCENDENTE" ? sql`<` : sql`>`} (
                    SELECT ${columnasDeOrden("k", "kp")}
                      FROM comprobante_de_venta_cargado k
                      JOIN punto_de_venta_externo kp ON kp.empresa_id = k.empresa_id AND kp.id = k.punto_de_venta_externo_id
                     WHERE k.empresa_id = ${empresa} AND k.id = ${despuesDe}::uuid)`
            }
-         ORDER BY ${columnasDeOrden("c", "p")}
+         ORDER BY ${ordenarPor("c", "p", filtro.orden === "DESCENDENTE")}
          LIMIT ${limite}`.execute(db);
       return rows.map(aFila);
     },
@@ -232,7 +257,6 @@ export function crearLecturasDeComprobantes(db: Kysely<VentaSinEmisionDb>): Lect
       if (alcance.length === 0) return null;
       const { rows } = await sql<
         FilaSql & {
-          receptor_documento: string | null;
           fecha_de_servicio_desde: string | null;
           fecha_de_servicio_hasta: string | null;
           fecha_de_vencimiento_de_pago: string | null;
@@ -259,17 +283,21 @@ export function crearLecturasDeComprobantes(db: Kysely<VentaSinEmisionDb>): Lect
           rem_tipo: string | null;
           rem_punto: number | null;
           rem_numero: number | null;
+          rem_motivo: string | null;
+          rem_anulado_por: string | null;
+          rem_anulado_en: Date | null;
         }
       >`
         SELECT ${COLUMNAS},
-               c.receptor_documento, c.fecha_de_servicio_desde::text AS fecha_de_servicio_desde,
+               c.fecha_de_servicio_desde::text AS fecha_de_servicio_desde,
                c.fecha_de_servicio_hasta::text AS fecha_de_servicio_hasta,
                c.fecha_de_vencimiento_de_pago::text AS fecha_de_vencimiento_de_pago,
                c.neto_gravado::text AS neto_gravado, c.no_gravado::text AS no_gravado, c.exento::text AS exento, c.iva::text AS iva,
                c.moneda, m.id AS medio_id, m.tipo AS medio_tipo, m.nombre AS medio_nombre,
                c.a_cuenta, c.referencia, c.cae, c.cae_vencimiento::text AS cae_vencimiento, c.origen,
                c.registrado_por, c.registrado_en, c.completado_por, c.completado_en, c.anulado_por, c.anulado_en,
-               e.id AS rem_id, e.tipo AS rem_tipo, ep.numero AS rem_punto, e.numero AS rem_numero
+               e.id AS rem_id, e.tipo AS rem_tipo, ep.numero AS rem_punto, e.numero AS rem_numero,
+               e.motivo_de_anulacion AS rem_motivo, e.anulado_por AS rem_anulado_por, e.anulado_en AS rem_anulado_en
         ${CRUCES}
         LEFT JOIN medio_de_pago m ON m.empresa_id = c.empresa_id AND m.id = c.medio_de_pago_id
         LEFT JOIN comprobante_de_venta_cargado e ON e.empresa_id = c.empresa_id AND e.id = c.reemplaza_a
@@ -304,10 +332,9 @@ export function crearLecturasDeComprobantes(db: Kysely<VentaSinEmisionDb>): Lect
           FROM comprobante_de_venta_cargado n
           JOIN punto_de_venta_externo np ON np.empresa_id = n.empresa_id AND np.id = n.punto_de_venta_externo_id
          WHERE n.empresa_id = ${empresa} AND n.factura_asociada_id = ${comprobanteId}::uuid
-         ORDER BY ${columnasDeOrden("n", "np")}`.execute(db);
+         ORDER BY ${ordenarPor("n", "np", false)}`.execute(db);
       return {
         ...aFila(c),
-        receptorDocumento: c.receptor_documento,
         fechaDeServicioDesde: c.fecha_de_servicio_desde,
         fechaDeServicioHasta: c.fecha_de_servicio_hasta,
         fechaDeVencimientoDePago: c.fecha_de_vencimiento_de_pago,
@@ -348,7 +375,17 @@ export function crearLecturasDeComprobantes(db: Kysely<VentaSinEmisionDb>): Lect
         completadoEn: c.completado_en,
         anuladoPor: c.anulado_por,
         anuladoEn: c.anulado_en,
-        reemplazaA: referencia(c.rem_id, c.rem_tipo, c.rem_punto, c.rem_numero),
+        reemplazaA: (() => {
+          const r = referencia(c.rem_id, c.rem_tipo, c.rem_punto, c.rem_numero);
+          return r === null
+            ? null
+            : {
+                ...r,
+                motivoDeAnulacion: c.rem_motivo,
+                anuladoPor: c.rem_anulado_por,
+                anuladoEn: c.rem_anulado_en,
+              };
+        })(),
       };
     },
   };
