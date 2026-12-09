@@ -4,6 +4,7 @@ import {
   armarCsvSintetico,
   armarExcelSintetico,
   CASOS_SINTETICOS,
+  type CasoSintetico,
   CUIT_DE_LA_EMPRESA_DE_PRUEBA,
   MOTIVO_ESPERADO,
 } from "../../test/utilidades/archivo-sintetico-de-arca";
@@ -183,12 +184,13 @@ describe("el dinero del Excel se lee del TEXTO de la celda, nunca como número d
   });
 
   it("un documento numérico sin ceros a la izquierda (el DNI de 6 dígitos) y una denominación vacía entran", () => {
-    const caso = {
+    const caso: CasoSintetico = {
       ...BASE,
       numeroDesde: 300,
       documento: { codigo: 96, numero: "123456" },
-      denominacion: undefined,
     };
+    // Sin denominación: se omite la clave (el tipo no admite `undefined` explícito).
+    delete (caso as { denominacion?: string }).denominacion;
     const lectura = leer(armarExcelSintetico(CUIT_DE_LA_EMPRESA_DE_PRUEBA, [caso]));
     expect(lectura.filas[0]).toMatchObject({
       receptor: { codigoDeTipoDeDocumento: 96, numero: "123456" },
