@@ -125,6 +125,7 @@ describe("ficha de las pantallas de «Comprobantes de venta cargados»", () => {
     );
     expect(textoDe("ventas_cargadas.detalle.historia")).toBe("Historia");
     expect(textoDe("ventas_cargadas.detalle.reemplaza_a")).toBe("Reemplaza a la {numero}");
+    expect(textoDe("ventas_cargadas.detalle.neto_gravado")).toBe("Neto gravado");
     expect(textoDe("ventas_cargadas.detalle.medio_de_pago")).toBe("Medio de pago");
     expect(textoDe("ventas_cargadas.detalle.registrado_por")).toBe(
       "Registrado por {persona} · {fecha}",
@@ -132,10 +133,15 @@ describe("ficha de las pantallas de «Comprobantes de venta cargados»", () => {
     expect(textoDe("ventas_cargadas.detalle.corregido_por")).toBe(
       "Corregido por {persona} · {fecha} · Motivo: {motivo}",
     );
-    const aceptados = Object.keys(CATALOGO_DE_TEXTOS).filter((c) =>
-      /^ventas_cargadas\.(lista|detalle|filtro|estado)\./.test(c),
+    const aceptados = Object.keys(CATALOGO_DE_TEXTOS).filter(
+      (c) =>
+        /^ventas_cargadas\.(lista|detalle|filtro|estado)\./.test(c) &&
+        c !== "ventas_cargadas.detalle.neto_gravado",
     );
     expect(aceptados).toHaveLength(10);
+    expect(CATALOGO_DE_TEXTOS["ventas_cargadas.detalle.neto_gravado"]).toMatchObject({
+      fuente: { decision: "DEC-CVC-042" },
+    });
     for (const clave of aceptados) {
       expect(CATALOGO_DE_TEXTOS[clave as keyof typeof CATALOGO_DE_TEXTOS]).toMatchObject({
         fuente: { decision: "DEC-CVC-038" },

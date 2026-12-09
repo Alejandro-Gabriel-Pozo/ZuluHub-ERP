@@ -48,6 +48,7 @@ export type DetalleParaLaPantalla = FilaDeLaListaParaLaPantalla &
   Readonly<{
     medioDePago: Readonly<{ tipo: string; nombre: string | null }> | null;
     /** Tal como se cargaron; `null` donde el comprobante no los tiene (el pendiente de completar, el tique y la factura T solo traen el total). */
+    netoGravado: string | null;
     iva: string | null;
     noGravado: string | null;
     exento: string | null;
@@ -310,6 +311,14 @@ export function armarElDetalle(
       { rotulo: texto({}, "fiscal.pantalla.rotulo_cliente"), valor: clienteDeLaFila(d) },
       ...(sucursal === null ? [] : [{ rotulo: texto({}, "sucursal.etiqueta"), valor: sucursal }]),
       { rotulo: texto({}, "fiscal.pantalla.rotulo_total"), valor: formatearImporte(d.importe) },
+      ...(soloElTotal || d.netoGravado === null
+        ? []
+        : [
+            {
+              rotulo: texto({}, "ventas_cargadas.detalle.neto_gravado"),
+              valor: formatearImporte(d.netoGravado),
+            },
+          ]),
       ...(soloElTotal || d.iva === null
         ? []
         : [{ rotulo: texto({}, "fiscal.pantalla.emitir_iva"), valor: formatearImporte(d.iva) }]),
