@@ -223,11 +223,19 @@ describe.skipIf(base === null)(
           const comp = await apoyo.comprobante(w);
           const pedirDevolver = () => devolver(w, c.id);
           const pedirVincular = () => apoyo.vincular(w, comp.id, c.cobros[0] as string, "600.00");
-          const [rd, rv] = devuelvePrimero
-            ? await Promise.all([pedirDevolver(), pedirVincular()])
-            : (await Promise.all([pedirVincular(), pedirDevolver()])).reverse();
+          // Se lanzan en el orden elegido (el primero arranca antes) y se esperan los dos.
+          let pd: ReturnType<typeof pedirDevolver>;
+          let pv: ReturnType<typeof pedirVincular>;
+          if (devuelvePrimero) {
+            pd = pedirDevolver();
+            pv = pedirVincular();
+          } else {
+            pv = pedirVincular();
+            pd = pedirDevolver();
+          }
+          const [rd, rv] = await Promise.all([pd, pv]);
           // Vincular nunca se bloquea por una devolución; devolver sale hecho (si corrió antes del vínculo) o bloqueado (si lo vio).
-          expect((rv as { ok: boolean }).ok, JSON.stringify(rv)).toBe(true);
+          expect(rv.ok, JSON.stringify(rv)).toBe(true);
           expect(await apoyo.vigentes(c.cobros[0] as string)).toBe(1);
           if (rd.ok) {
             expect(await egresosDeDevolucion(w)).toBe(2);
