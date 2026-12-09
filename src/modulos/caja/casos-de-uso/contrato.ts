@@ -87,7 +87,8 @@ export type TxDeCaja = LecturaDeEstados &
      * pública de comprobantes cargados; Caja no importa esas tablas. Sin él (una transacción que no lo trae), anular un ingreso de dinero falla cerrado: no se sabe si el cobro sigue vinculado.
      */
     cobrosConVinculoVigente?:
-      ((empresa: EmpresaId, cobroIds: readonly string[]) => Promise<ReadonlySet<string>>) | undefined;
+      | ((empresa: EmpresaId, cobroIds: readonly string[]) => Promise<ReadonlySet<string>>)
+      | undefined;
   }>;
 
 export type DependenciasDeCaja = Readonly<{
