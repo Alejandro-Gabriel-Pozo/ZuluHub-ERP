@@ -33,6 +33,7 @@ import { DATOS_DE_CUENTA_CORRIENTE } from "./registro-de-cuenta-corriente";
 import { DATOS_DE_STOCK_DEPOSITOS } from "./registro-de-stock-depositos";
 import { DATOS_DE_STOCK_MOVIMIENTOS } from "./registro-de-stock-movimientos";
 import { DATOS_DE_VENTAS } from "./registro-de-ventas";
+import { DATOS_DE_VENTA_SIN_EMISION } from "./registro-de-venta-sin-emision";
 import type { DefinicionDeDato } from "./tipos-de-datos";
 
 export type { DefinicionDeDato } from "./tipos-de-datos";
@@ -98,6 +99,7 @@ export const FRAGMENTOS_DEL_REGISTRO = {
   "stock-depositos": DATOS_DE_STOCK_DEPOSITOS,
   "stock-movimientos": DATOS_DE_STOCK_MOVIMIENTOS,
   ventas: DATOS_DE_VENTAS,
+  "venta-sin-emision": DATOS_DE_VENTA_SIN_EMISION,
 } as const;
 
 export const REGISTRO_DE_DATOS = {
@@ -136,6 +138,7 @@ export const REGISTRO_DE_DATOS = {
   ...DATOS_DE_STOCK_DEPOSITOS,
   ...DATOS_DE_STOCK_MOVIMIENTOS,
   ...DATOS_DE_VENTAS,
+  ...DATOS_DE_VENTA_SIN_EMISION,
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;
 
 export type IdDeDato = keyof typeof REGISTRO_DE_DATOS;

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CVC-036",
+  "fecha": "2026-12-09",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "CVC-3a-2 incluye una página anfitriona provisoria de «Comprobantes de venta cargados» con solo el botón «Administrar» y el panel; vence en CVC-3b, que la completa con la lista sin tocar el botón.",
+  "que_cambia": "Hasta CVC-3b la entrada de menú del módulo lleva a una página con un solo botón. El módulo sigue en desarrollo: nadie la ve hasta que el dueño abra el módulo. Revertir: sacar la página y su fila de menú.",
+  "donde": "Delegación fila 174 (pantallas), decisión de Padre del 09/12/2026 (opción A de la página anfitriona); apps/web/app/s/app/(operacion)/ventas-cargadas/page.tsx"
+}

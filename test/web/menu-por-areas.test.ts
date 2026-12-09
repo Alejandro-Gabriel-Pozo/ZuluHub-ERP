@@ -263,6 +263,15 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "/facturacion/comprobantes",
         "fiscal.pantalla.listado_titulo",
       ],
+      [
+        "comprobantes-de-venta-cargados",
+        "ventas",
+        "comprobantes",
+        "venta_sin_emision",
+        "ventas_cargadas.ver",
+        "/ventas-cargadas",
+        "roles.modulo.venta_sin_emision",
+      ],
       ["caja", "ventas", "caja", "caja", "cajas.ver", "/caja", "caja.pantalla.titulo"],
       [
         "salida-de-dinero",
@@ -795,6 +804,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
     "tickets-del-dia",
     "servicios",
     "comprobantes",
+    "comprobantes-de-venta-cargados",
     "caja",
     "salida-de-dinero",
     "cierre-del-dia",

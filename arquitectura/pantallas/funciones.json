@@ -2376,39 +2376,33 @@
       "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
     },
     "venta_sin_emision.crearConceptoDeVentaCargada": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "CVC-2b entrega el servidor de puntos de venta externos y conceptos; la pantalla de administración es de CVC-3 y el módulo sigue en desarrollo, sin permisos para nadie.",
-      "tramo": "CVC-3: pantalla de puntos de venta y conceptos de «Comprobantes de venta cargados».",
-      "vence": "2027-03-05"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/conceptos"
     },
     "venta_sin_emision.desactivarConceptoDeVentaCargada": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "CVC-2b entrega el servidor de puntos de venta externos y conceptos; la pantalla de administración es de CVC-3 y el módulo sigue en desarrollo, sin permisos para nadie.",
-      "tramo": "CVC-3: pantalla de puntos de venta y conceptos de «Comprobantes de venta cargados».",
-      "vence": "2027-03-05"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/conceptos"
     },
     "venta_sin_emision.altaDePuntoDeVentaExterno": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "CVC-2b entrega el servidor de puntos de venta externos y conceptos; la pantalla de administración es de CVC-3 y el módulo sigue en desarrollo, sin permisos para nadie.",
-      "tramo": "CVC-3: pantalla de puntos de venta y conceptos de «Comprobantes de venta cargados».",
-      "vence": "2027-03-05"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/puntos-de-venta"
     },
     "venta_sin_emision.desactivarPuntoDeVentaExterno": {
       "estado": "SOLO_SERVIDOR",
-      "motivo": "CVC-2b entrega el servidor de puntos de venta externos y conceptos; la pantalla de administración es de CVC-3 y el módulo sigue en desarrollo, sin permisos para nadie.",
-      "tramo": "CVC-3: pantalla de puntos de venta y conceptos de «Comprobantes de venta cargados».",
+      "motivo": "CVC-3a-2 cablea el alta y la lista de puntos de venta externos, pero la maqueta v14 no trae este botón ni su texto (DEC-CVC-028): no se inventa; el servidor sigue entregado y el módulo en desarrollo.",
+      "tramo": "Pendiente de decisión del dueño: texto y botón de «Desactivar», «Reactivar» y «Corregir número inicial» de un punto de venta externo.",
       "vence": "2027-03-05"
     },
     "venta_sin_emision.reactivarPuntoDeVentaExterno": {
       "estado": "SOLO_SERVIDOR",
-      "motivo": "CVC-2b entrega el servidor de puntos de venta externos y conceptos; la pantalla de administración es de CVC-3 y el módulo sigue en desarrollo, sin permisos para nadie.",
-      "tramo": "CVC-3: pantalla de puntos de venta y conceptos de «Comprobantes de venta cargados».",
+      "motivo": "CVC-3a-2 cablea el alta y la lista de puntos de venta externos, pero la maqueta v14 no trae este botón ni su texto (DEC-CVC-028): no se inventa; el servidor sigue entregado y el módulo en desarrollo.",
+      "tramo": "Pendiente de decisión del dueño: texto y botón de «Desactivar», «Reactivar» y «Corregir número inicial» de un punto de venta externo.",
       "vence": "2027-03-05"
     },
     "venta_sin_emision.corregirNumeroInicialDelPunto": {
       "estado": "SOLO_SERVIDOR",
-      "motivo": "CVC-2b entrega el servidor de puntos de venta externos y conceptos; la pantalla de administración es de CVC-3 y el módulo sigue en desarrollo, sin permisos para nadie.",
-      "tramo": "CVC-3: pantalla de puntos de venta y conceptos de «Comprobantes de venta cargados».",
+      "motivo": "CVC-3a-2 cablea el alta y la lista de puntos de venta externos, pero la maqueta v14 no trae este botón ni su texto (DEC-CVC-028): no se inventa; el servidor sigue entregado y el módulo en desarrollo.",
+      "tramo": "Pendiente de decisión del dueño: texto y botón de «Desactivar», «Reactivar» y «Corregir número inicial» de un punto de venta externo.",
       "vence": "2027-03-05"
     },
     "venta_sin_emision.cargarComprobante": {
@@ -2478,22 +2472,16 @@
       "vence": "2027-03-05"
     },
     "venta_sin_emision.listarPuntosDeVentaExternos": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Lista de puntos de venta externos con su número inicial por tipo (CVC-3a-1): solo su alcance de sucursales. La pantalla es de CVC-3a-2. El módulo sigue en desarrollo, sin permisos para nadie.",
-      "tramo": "CVC-3a-2: pantallas de Puntos de venta externos y Conceptos.",
-      "vence": "2027-03-05"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/puntos-de-venta"
     },
     "venta_sin_emision.listarConceptosDeVentaCargada": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Lista de conceptos de «Comprobantes de venta cargados» (CVC-3a-1). La pantalla es de CVC-3a-2. El módulo sigue en desarrollo, sin permisos para nadie.",
-      "tramo": "CVC-3a-2: pantallas de Puntos de venta externos y Conceptos.",
-      "vence": "2027-03-05"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/conceptos"
     },
     "venta_sin_emision.emisoresParaElegir": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Los emisores activos de la empresa para elegir en el alta de un punto externo (CVC-3a-1). La pantalla es de CVC-3a-2. El módulo sigue en desarrollo, sin permisos para nadie.",
-      "tramo": "CVC-3a-2: pantallas de Puntos de venta externos y Conceptos.",
-      "vence": "2027-03-05"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/puntos-de-venta"
     }
   }
 }
