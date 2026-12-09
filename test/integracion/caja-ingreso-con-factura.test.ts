@@ -1,18 +1,13 @@
-import { randomUUID } from "node:crypto";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
-import type { Resultado } from "../../src/primitivas/resultado/resultado";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
 import { armarCaja, crearEntornoDeCaja } from "./caja-configuracion-apoyo";
-import { crearMundoDeCobro, type MundoDeCobro } from "./caja-cobrar-apoyo";
-import { claveNueva, conAhora, instanteLocal, pesos } from "./caja-operacion-apoyo";
-import { hoyDeNegocio } from "./reloj-de-la-corrida";
-import { cuitUnico } from "./unicos";
+import { claveNueva, pesos } from "./caja-operacion-apoyo";
 import {
   armarCasosDeVentaSinEmision,
-  confirmarDatosFiscales,
   crearEntornoDeVentaSinEmision,
 } from "./venta-sin-emision-casos-apoyo";
+import { armarApoyoDeFactura, valorDe, type MundoConFactura } from "./caja-con-factura-apoyo";
 
 /**
  * CCB-1 (DEC-CVC-022; dueño, 08/12/2026): un cobro vinculado a un comprobante de venta cargado NO se anula; primero se desvincula. Con una base real: anular un ingreso de dinero con un cobro
@@ -21,8 +16,6 @@ import {
  */
 const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 120_000 });
-
-const HOY = hoyDeNegocio();
 
 describe.skipIf(base === null)(
   "caja: no se anula un ingreso con un cobro vinculado a una factura",
@@ -34,7 +27,7 @@ describe.skipIf(base === null)(
     let dueno: pg.Client;
     let caja: ReturnType<typeof armarCaja>;
     let comprobantes: ReturnType<typeof armarCasosDeVentaSinEmision>;
-    let numero = 31000;
+    let apoyo: ReturnType<typeof armarApoyoDeFactura>;
 
     beforeAll(async () => {
       if (base === null) return;
@@ -46,6 +39,7 @@ describe.skipIf(base === null)(
       comprobantes = armarCasosDeVentaSinEmision(entornoVinculos);
       dueno = new pg.Client({ connectionString: propia.base.dueno });
       await dueno.connect();
+      apoyo = armarApoyoDeFactura({ entornoBase, dueno, caja, comprobantes });
     });
     afterAll(async () => {
       await dueno.end();
@@ -62,60 +56,17 @@ describe.skipIf(base === null)(
     ) => (await dueno.query<T>(texto, parametros)).rows;
     const contar = async (texto: string, parametros: unknown[] = []) =>
       Number((await filas<{ n: string }>(texto, parametros))[0]?.n);
-    const en = (minutos = 0) => new Date(instanteLocal(1, "10:00").getTime() + minutos * 60_000);
-    const ctxEn = (m: MundoDeCobro, minutos = 5) => conAhora(m.ctx(), en(minutos));
-    const valor = <T, E>(r: Resultado<T, E>): T => {
-      if (!r.ok) throw new Error(`se esperaba ok y fue ${JSON.stringify(r.error)}`);
-      return r.valor;
-    };
+    const valor = valorDe;
+    const ctxEn = (m: MundoConFactura["m"], minutos = 5) => apoyo.ctxEn(m, minutos);
 
-    /** Una empresa con caja abierta, y con lo necesario para cargar comprobantes (datos fiscales, punto de venta y concepto). */
-    const mundo = async () => {
-      const m = await crearMundoDeCobro(entornoBase, dueno, caja, {
-        rol: "GERENTE",
-        plan: ["caja", "cierre", "venta_sin_emision"],
-      });
-      const emisor = (
-        await dueno.query<{ id: string }>(
-          "select id from emisor where empresa_id = $1 and es_principal",
-          [m.empresa],
-        )
-      ).rows[0]?.id as string;
-      await confirmarDatosFiscales(
-        dueno,
-        m.empresa,
-        emisor,
-        m.persona,
-        1,
-        "RESPONSABLE_INSCRIPTO",
-        "2020-01-01T03:00:00Z",
-      );
-      const abrir = await casos().abrirSesion(ctxEn(m, 0), {
-        claveDeIdempotencia: claveNueva(),
-        sucursalId: m.sucursal,
-        cajaId: m.cajaId,
-        fondoInicial: pesos("1000.00"),
-      });
-      if (!abrir.ok) throw new Error(`no se pudo abrir la sesión: ${JSON.stringify(abrir.error)}`);
-      const punto = valor(
-        await comprobantes.altaDePuntoDeVentaExterno(m.ctx(), {
-          clave: randomUUID(),
-          emisorId: emisor,
-          sucursalId: m.sucursal,
-          numero: 3,
-          numerosIniciales: [],
-        }),
-      ).punto.id;
-      const concepto = valor(
-        await comprobantes.crearConceptoDeVentaCargada(m.ctx(), {
-          clave: randomUUID(),
-          nombre: "Alojamiento",
-          alicuotaPorDefecto: "21",
-        }),
-      ).concepto.id;
-      return { m, sesion: abrir.valor.sesionId, punto, concepto };
-    };
-    type Mundo = Awaited<ReturnType<typeof mundo>>;
+    const mundo = () => apoyo.mundo();
+    type Mundo = MundoConFactura;
+    const comprobante = (w: Mundo) => apoyo.comprobante(w);
+    const vincular = (w: Mundo, comprobanteId: string, cobroId: string, importe: string) =>
+      apoyo.vincular(w, comprobanteId, cobroId, importe);
+    const desvincular = (w: Mundo, comprobanteId: string, cobroId: string) =>
+      apoyo.desvincular(w, comprobanteId, cobroId);
+    const vigentes = (cobroId: string) => apoyo.vigentes(cobroId);
 
     const ingresar = async (w: Mundo, importes: readonly [string, ...string[]]) => {
       const r = await casos().registrarIngresoDeDinero(ctxEn(w.m), {
@@ -138,31 +89,6 @@ describe.skipIf(base === null)(
           [acto],
         )
       ).map((f) => f.movimiento_id);
-    const comprobante = async (w: Mundo) =>
-      valor(
-        await comprobantes.cargarComprobante(w.m.ctx(), {
-          clave: randomUUID(),
-          puntoId: w.punto,
-          tipo: "FACTURA_A",
-          numero: numero++,
-          fecha: HOY,
-          receptorDocumento: cuitUnico(),
-          lineas: [{ conceptoId: w.concepto, alicuota: "21", importe: "1000.00" }],
-          total: "1210.00",
-          cobro: { tipo: "A_CUENTA" },
-        }),
-      ).comprobante;
-    const vincular = (w: Mundo, comprobanteId: string, cobroId: string, importe: string) =>
-      comprobantes.vincularCobrosAlComprobante(w.m.ctx(), {
-        comprobanteId,
-        cobros: [{ cobroId, importeCubierto: importe }],
-      });
-    const desvincular = (w: Mundo, comprobanteId: string, cobroId: string) =>
-      comprobantes.desvincularCobroDelComprobante(w.m.ctx(), {
-        comprobanteId,
-        cobroId,
-        motivo: "Se vinculó por error",
-      });
     const anular = (w: Mundo, acto: string, claveDeIdempotencia = claveNueva()) =>
       casos().anularIngresoDeDinero(ctxEn(w.m, 10), {
         claveDeIdempotencia,
@@ -173,11 +99,6 @@ describe.skipIf(base === null)(
       contar(
         "select count(*) as n from movimiento_caja where empresa_id = $1 and clase = 'ANULACION'",
         [w.m.empresa],
-      );
-    const vigentes = (cobroId: string) =>
-      contar(
-        "select count(*) as n from vinculo_de_cobro_de_venta_cargada where cobro_id = $1 and vigente",
-        [cobroId],
       );
     const foto = async (w: Mundo) =>
       JSON.stringify({
