@@ -100,6 +100,7 @@ describe("traducirErrorDeCaja", () => {
     "INGRESO_NO_ENCONTRADO",
     "INGRESO_YA_ANULADO",
     "INGRESO_CON_DEVOLUCION",
+    "COBRO_CON_FACTURA_VINCULADA",
   ])("la devolución, el rubro y el ingreso de dinero: %s sale como el genérico", (error) => {
     expect(traducirErrorDeCaja(error)).toEqual({ codigo: "CAJA_ACCION_NO_PERMITIDA" });
   });
