@@ -11,7 +11,7 @@ import {
  * y sumar un tipo nuevo acá no cambia el tipo de todo el sistema fiscal. Previene: que el facturador emita un tique o una T por el solo hecho de estar en la lista. Chequeo: `tipos-de-venta-cargada.test.ts`
  * (los nueve son el prefijo, cada código de ARCA, y que los tres no son tipos de Fiscal) y `test/arquitectura/compras-fuente-unica.test.ts` (los nueve siguen siendo los de Fiscal).
  *
- * SUPUESTOS (a confirmar con el contador, pregunta P5 y P1): el 83 no lleva letra (`letra: null`); la letra de la factura T es «T»; ninguno de los tres discrimina IVA y el importador toma sus importes TAL COMO VIENEN (no
+ * SUPUESTOS (DEC-CVC-030; a confirmar con el contador, preguntas P5 y P1): el 83 no lleva letra (`letra: null`); la letra de la factura T es «T»; ninguno de los tres discrimina IVA y el importador toma sus importes TAL COMO VIENEN (no
  * pasan por `calcularDesglose`); la carga a mano de los tres se rechaza (los tiques son de controlador fiscal y la T manual no se construye hasta la P1 del contador).
  */
 export const TIPOS_ADICIONALES_DE_VENTA_CARGADA = [
