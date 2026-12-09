@@ -65,7 +65,7 @@ export {
   BYTES_MAXIMOS_DEL_ARCHIVO,
   COLUMNAS_MAXIMAS,
   FILAS_MAXIMAS_DE_DATOS,
-  LARGO_MAXIMO_DE_CELDA,
+  CARACTERES_MAXIMOS_POR_CELDA,
 } from "./dominio/importacion/limites";
 export type { ErrorDeArchivo, TablaDeCeldas } from "./dominio/importacion/tabla";
 export { TOLERANCIA_DE_CIERRE_DE_IMPORTACION } from "./dominio/importacion/tolerancia";

@@ -3,12 +3,12 @@ import {
   BYTES_MAXIMOS_DEL_ARCHIVO,
   COLUMNAS_MAXIMAS,
   FILAS_MAXIMAS_DE_DATOS,
-  LARGO_MAXIMO_DE_CELDA,
+  CARACTERES_MAXIMOS_POR_CELDA,
 } from "./limites";
 import type { ResultadoDeLectura } from "./tabla";
 
 /**
- * El lector del CSV de ARCA («Mis Comprobantes Emitidos» exportado): UTF-8 (con o sin BOM), separador «;», comillas dobles (`""` es una comilla), fin de línea CRLF o LF. Entrega una tabla de texto y NADA más: qué columna es qué, los
+ * El lector del CSV de ARCA («Mis Comprobantes Emitidos» exportado): UTF-8 (con o sin BOM: el decodificador lo descarta), separador «;», comillas dobles (`""` es una comilla), fin de línea CRLF o LF. Entrega una tabla de texto y NADA más: qué columna es qué, los
  * importes y las fechas los decide `interpretar-tabla.ts`. Todo nace cerrado: bytes que no son UTF-8, una comilla sin cerrar, un `"` en medio de una celda sin comillas, o un límite pasado rechazan el archivo ENTERO (no se repara ni se trunca).
  * Las líneas en blanco del final se ignoran; una en el medio es una fila vacía y se conserva (la cuenta de filas del archivo no se corre). Una celda que empieza con `=`, `+`, `-` o `@` no se ejecuta nunca: acá es solo texto.
  * Previene: un CSV mal formado que se lee «a medias» y mezcla columnas. Chequeo: `lector-de-csv.test.ts`.
@@ -19,13 +19,12 @@ export function leerCsv(bytes: Uint8Array): ResultadoDeLectura {
   if (bytes.byteLength === 0) return err({ codigo: "ARCHIVO_VACIO" });
   if (bytes.byteLength > BYTES_MAXIMOS_DEL_ARCHIVO)
     return err({ codigo: "ARCHIVO_DEMASIADO_GRANDE" });
-  let texto: string;
+  let texto: string; // `TextDecoder` ya descarta el BOM inicial (`ignoreBOM: false`)
   try {
     texto = new TextDecoder("utf-8", { fatal: true, ignoreBOM: false }).decode(bytes);
   } catch {
     return err({ codigo: "TEXTO_ILEGIBLE" });
   }
-  if (texto.charCodeAt(0) === 0xfeff) texto = texto.slice(1);
 
   const filas: (string | null)[][] = [];
   let fila: (string | null)[] = [];
@@ -35,7 +34,7 @@ export function leerCsv(bytes: Uint8Array): ResultadoDeLectura {
   let hayAlgoEnLaFila = false;
 
   const cerrarCelda = (): boolean => {
-    if (celda.length > LARGO_MAXIMO_DE_CELDA) return false;
+    if (celda.length > CARACTERES_MAXIMOS_POR_CELDA) return false;
     fila.push(celda === "" && !comillasUsadas ? null : celda);
     celda = "";
     comillasUsadas = false;
@@ -54,7 +53,8 @@ export function leerCsv(bytes: Uint8Array): ResultadoDeLectura {
         }
       } else {
         celda += c;
-        if (celda.length > LARGO_MAXIMO_DE_CELDA) return err({ codigo: "CELDA_DEMASIADO_LARGA" });
+        if (celda.length > CARACTERES_MAXIMOS_POR_CELDA)
+          return err({ codigo: "CELDA_DEMASIADO_LARGA" });
       }
       continue;
     }
@@ -77,7 +77,8 @@ export function leerCsv(bytes: Uint8Array): ResultadoDeLectura {
       if (comillasUsadas) return err({ codigo: "CSV_MAL_FORMADO" });
       celda += c;
       hayAlgoEnLaFila = true;
-      if (celda.length > LARGO_MAXIMO_DE_CELDA) return err({ codigo: "CELDA_DEMASIADO_LARGA" });
+      if (celda.length > CARACTERES_MAXIMOS_POR_CELDA)
+        return err({ codigo: "CELDA_DEMASIADO_LARGA" });
     }
     if (fila.length > COLUMNAS_MAXIMAS) return err({ codigo: "COLUMNAS_DE_MAS" });
   }

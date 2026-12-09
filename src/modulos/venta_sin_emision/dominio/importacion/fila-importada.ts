@@ -6,6 +6,7 @@ import { cuitDesdeTexto } from "../../../../primitivas/identificacion-fiscal/cui
 import { err, ok, type Resultado } from "../../../../primitivas/resultado/resultado";
 import { textoDeUnaLineaDesdeTexto } from "../../../../primitivas/texto/texto-de-una-linea";
 import { ivaDeUnNeto } from "../desglose";
+import { CARACTERES_MAXIMOS_POR_CELDA } from "./limites";
 import type { CampoDelArchivo } from "./encabezados";
 import { superaLaTolerancia, TOLERANCIA_DE_CIERRE_DE_IMPORTACION } from "./tolerancia";
 import {
@@ -118,7 +119,6 @@ export type FilaConProblema = Readonly<{ filaDeOrigen: number; motivo: MotivoDeF
 const MAXIMO_DE_PUNTO_DE_VENTA = 99999;
 const MAXIMO_DE_NUMERO = 99999999;
 const FORMA_DEL_CAE = /^\d{14}$/;
-const LARGO_MAXIMO_DE_DENOMINACION = 200;
 
 type Celdas = ReadonlyMap<CampoDelArchivo, string | null>;
 
@@ -195,7 +195,7 @@ export function interpretarFila(
   const textoDeLaDenominacion = celda("denominacion");
   if (textoDeLaDenominacion !== null) {
     const texto = textoDeUnaLineaDesdeTexto(textoDeLaDenominacion, {
-      maximo: LARGO_MAXIMO_DE_DENOMINACION,
+      maximo: CARACTERES_MAXIMOS_POR_CELDA,
       exigirUnaLetra: false,
     });
     if (!texto.ok) return err("DENOMINACION_INVALIDA");

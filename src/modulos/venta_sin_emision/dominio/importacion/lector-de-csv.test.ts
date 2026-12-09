@@ -3,7 +3,7 @@ import {
   BYTES_MAXIMOS_DEL_ARCHIVO,
   COLUMNAS_MAXIMAS,
   FILAS_MAXIMAS_DE_DATOS,
-  LARGO_MAXIMO_DE_CELDA,
+  CARACTERES_MAXIMOS_POR_CELDA,
 } from "./limites";
 import { leerCsv } from "./lector-de-csv";
 
@@ -59,7 +59,7 @@ describe("el lector del CSV de ARCA", () => {
   });
 
   it("los límites se rechazan justo pasados el borde y no antes", () => {
-    const celdaJusto = "x".repeat(LARGO_MAXIMO_DE_CELDA);
+    const celdaJusto = "x".repeat(CARACTERES_MAXIMOS_POR_CELDA);
     expect(leer(celdaJusto).ok).toBe(true);
     expect(leer(`${celdaJusto}x`)).toEqual({
       ok: false,

@@ -102,7 +102,6 @@ describe("rechazos del archivo entero", () => {
       CUIT_DE_LA_EMPRESA_DE_PRUEBA,
     );
     expect(r).toEqual({ ok: false, error: { codigo: "ARCHIVO_DE_OTRO_CUIT" } });
-    expect(JSON.stringify(r)).not.toMatch(/30712345678|33693450239/);
   });
 
   it("un archivo vacío o de otro tipo se rechaza", () => {

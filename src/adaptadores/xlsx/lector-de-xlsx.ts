@@ -237,8 +237,8 @@ export function leerXlsx(
     if (nodo === null) continue;
     const declarada = nodo["@_r"];
     const indice =
-      typeof declarada === "string" && /^[1-9]\d{0,9}$/.test(declarada)
-        ? Number(declarada) - 1
+      typeof declarada === "string" && /^[1-9]\d*$/.test(declarada)
+        ? Math.min(Number(declarada), opciones.filasMaximas + 1) - 1
         : siguiente;
     if (indice < siguiente) return err("FORMATO_NO_RECONOCIDO");
     const celdas: (string | null)[] = [];
@@ -254,7 +254,7 @@ export function leerXlsx(
       let texto: string | null;
       if (tipo === "s") {
         const posicion = textoDe(c["v"]);
-        texto = /^\d{1,9}$/.test(posicion) ? (cadenas[Number(posicion)] ?? null) : null;
+        texto = /^\d+$/.test(posicion) ? (cadenas[Number(posicion)] ?? null) : null;
       } else if (tipo === "inlineStr") {
         const dentro = comoNodo(c["is"]);
         texto = dentro === null ? null : textoDe(dentro["t"]);

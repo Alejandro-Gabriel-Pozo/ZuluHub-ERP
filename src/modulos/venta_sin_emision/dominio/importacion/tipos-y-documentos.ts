@@ -18,8 +18,8 @@ const TIPO_POR_CODIGO: ReadonlyMap<number, TipoDeVentaCargada> = new Map(
 
 /** El tipo del comprobante según la celda, o `null` si no se entiende o no está soportado. */
 export function tipoDeArca(texto: string, formato: FormatoDeArchivo): TipoDeVentaCargada | null {
-  const m = (formato === "CSV" ? /^(\d{1,3})$/ : /^(\d{1,3}) - \S.*$/).exec(texto);
-  if (m === null) return null;
+  const m = (formato === "CSV" ? /^(\d{1,3})$/ : /^(\d{1,3}) - (.+)$/).exec(texto);
+  if (m === null || (formato === "EXCEL" && (m[2] ?? "").trim() === "")) return null;
   return TIPO_POR_CODIGO.get(Number(m[1])) ?? null;
 }
 

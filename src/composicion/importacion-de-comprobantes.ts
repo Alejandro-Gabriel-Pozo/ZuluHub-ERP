@@ -3,7 +3,7 @@ import {
   BYTES_MAXIMOS_DEL_ARCHIVO,
   COLUMNAS_MAXIMAS,
   FILAS_MAXIMAS_DE_DATOS,
-  LARGO_MAXIMO_DE_CELDA,
+  CARACTERES_MAXIMOS_POR_CELDA,
   formatoPorContenido,
   interpretarTabla,
   leerCsv,
@@ -32,7 +32,7 @@ export function leerArchivoDeComprobantes(
     // La hoja trae además la fila del título y la del encabezado.
     filasMaximas: FILAS_MAXIMAS_DE_DATOS + 2,
     columnasMaximas: COLUMNAS_MAXIMAS,
-    largoMaximoDeCelda: LARGO_MAXIMO_DE_CELDA,
+    largoMaximoDeCelda: CARACTERES_MAXIMOS_POR_CELDA,
   });
   if (!tabla.ok) return err({ codigo: tabla.error });
   return interpretarTabla(tabla.valor, "EXCEL", cuitDeLaEmpresaActiva);

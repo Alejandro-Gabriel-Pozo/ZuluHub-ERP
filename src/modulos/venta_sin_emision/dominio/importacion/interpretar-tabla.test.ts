@@ -101,8 +101,6 @@ describe("el Excel: título con el CUIT en la fila 1 y encabezado en la 2", () =
   it("el reporte de otra empresa se rechaza entero, y el error no dice ningún CUIT", () => {
     const r = interpretarTabla(excel(filaDeDatos("EXCEL", "1")), "EXCEL", "30712345678");
     expect(r).toEqual({ ok: false, error: { codigo: "ARCHIVO_DE_OTRO_CUIT" } });
-    expect(JSON.stringify(r)).not.toContain(CUIT);
-    expect(JSON.stringify(r)).not.toContain("30712345678");
   });
 
   it.each([

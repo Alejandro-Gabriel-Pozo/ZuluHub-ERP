@@ -6,4 +6,4 @@
 export const BYTES_MAXIMOS_DEL_ARCHIVO = 10 * 1024 * 1024;
 export const FILAS_MAXIMAS_DE_DATOS = 50_000;
 export const COLUMNAS_MAXIMAS = 40;
-export const LARGO_MAXIMO_DE_CELDA = 200;
+export const CARACTERES_MAXIMOS_POR_CELDA = 200;
