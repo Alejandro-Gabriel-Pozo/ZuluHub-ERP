@@ -113,7 +113,7 @@ describe("ficha de las pantallas de «Comprobantes de venta cargados»", () => {
     expect(FICHA.estadoDeLaFicha).toBe("EN_CONSTRUCCION");
   });
 
-  it("los diez textos de la lista y el detalle son los aceptados tal cual (DEC-CVC-038) y los tres tipos nuevos, un SUPUESTO pendiente del dueño (DEC-CVC-039)", () => {
+  it("los diez textos de la lista y el detalle son los aceptados tal cual (DEC-CVC-038) y los tres tipos nuevos, confirmados por el dueño (DEC-CVC-039)", () => {
     const textoDe = (c: string): string =>
       CATALOGO_DE_TEXTOS[c as keyof typeof CATALOGO_DE_TEXTOS].porDefecto;
     expect(textoDe("ventas_cargadas.lista.reemplazada_por")).toBe("Reemplazada por la {numero}");
@@ -141,9 +141,9 @@ describe("ficha de las pantallas de «Comprobantes de venta cargados»", () => {
         fuente: { decision: "DEC-CVC-038" },
       });
     }
-    expect(textoDe("ventas_cargadas.tipo.tique_factura_a")).toBe("TIQUE FACTURA A");
-    expect(textoDe("ventas_cargadas.tipo.tique")).toBe("TIQUE");
-    expect(textoDe("ventas_cargadas.tipo.factura_t")).toBe("FACTURA T");
+    expect(textoDe("ventas_cargadas.tipo.tique_factura_a")).toBe("Tique factura A");
+    expect(textoDe("ventas_cargadas.tipo.tique")).toBe("Tique");
+    expect(textoDe("ventas_cargadas.tipo.factura_t")).toBe("Factura T");
     for (const clave of Object.keys(CATALOGO_DE_TEXTOS).filter((c) =>
       c.startsWith("ventas_cargadas.tipo."),
     )) {

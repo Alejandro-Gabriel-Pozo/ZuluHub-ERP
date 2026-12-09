@@ -73,9 +73,9 @@ const DE_LA_LISTA: FuenteDeTexto = {
 };
 const DEL_TIPO: FuenteDeTexto = {
   decidio:
-    "SUPUESTO (DEC-CVC-039) del orquestador (S-6 de la ficha CVC-3b), pendiente del dueño: el nombre oficial de ARCA de los códigos 81, 83 y 195; no es una aprobación del dueño todavía",
+    "el dueño (DEC-CVC-039, 09/12/2026, vía el orquestador): los nombres «Tique factura A», «Tique» y «Factura T» de los códigos 81, 83 y 195, que reemplazan al supuesto del nombre oficial de ARCA (S-6 de la ficha CVC-3b)",
   donde:
-    "Pedernal-docs 11-especificaciones/briefs/ventas/FICHA-CVC-3b-lista-y-detalle-de-comprobantes-de-venta-cargados.md §4 y §7; arquitectura/decisiones/registro/DEC-CVC-039.json (PENDIENTE_DE_OK)",
+    "Pedernal-docs 11-especificaciones/briefs/ventas/FICHA-CVC-3b-lista-y-detalle-de-comprobantes-de-venta-cargados.md §4 y §7; arquitectura/decisiones/registro/DEC-CVC-039.json (CONFIRMADA)",
 };
 
 export const FICHA_DE_VENTAS_CARGADAS = {

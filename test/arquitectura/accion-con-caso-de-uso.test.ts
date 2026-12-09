@@ -20,7 +20,7 @@ import {
 
 const RAIZ = join(import.meta.dirname, "../..");
 /** El tope más alto que se aceptó jamás (estado inicial del 23/11/2026). Subirlo exige cambiar esta línea a propósito, a la vista del PR. */
-const TOPE_MAXIMO = 5; // 3 hasta el 09/12/2026; +2 (importar y exportar de venta_sin_emision) al abrir el módulo; vuelve a 3 con 7b y CVC-5.
+const TOPE_MAXIMO = 5; // 3 hasta el 09/12/2026; +2 (importar y exportar de venta_sin_emision) por única vez para abrir el módulo, hasta el 20/01/2027 (DEC-CVC-044); vuelve a 3 con 7b y CVC-5.
 
 const leerJson = (ruta: string): unknown => JSON.parse(readFileSync(join(RAIZ, ruta), "utf8"));
 

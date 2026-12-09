@@ -117,9 +117,9 @@ describe("el nombre del comprobante", () => {
   });
 
   it("los tres tipos nuevos salen con el nombre del catálogo (DEC-CVC-039); uno que no se conoce, con su propio código", () => {
-    expect(nombreDelComprobante("TIQUE_FACTURA_A", 3, 1)).toBe("TIQUE FACTURA A 00003-00000001");
-    expect(nombreDelComprobante("TIQUE", 3, 1)).toBe("TIQUE 00003-00000001");
-    expect(nombreDelComprobante("FACTURA_T", 3, 1)).toBe("FACTURA T 00003-00000001");
+    expect(nombreDelComprobante("TIQUE_FACTURA_A", 3, 1)).toBe("Tique factura A 00003-00000001");
+    expect(nombreDelComprobante("TIQUE", 3, 1)).toBe("Tique 00003-00000001");
+    expect(nombreDelComprobante("FACTURA_T", 3, 1)).toBe("Factura T 00003-00000001");
     expect(nombreDelComprobante("OTRO_TIPO", 3, 1)).toBe("OTRO_TIPO 00003-00000001");
   });
 });
