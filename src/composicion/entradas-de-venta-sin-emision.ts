@@ -36,8 +36,8 @@ export type EntradaWebDeDesactivarConcepto = Readonly<{
 }>;
 export type EntradaWebDeLista = Readonly<{ incluirDesactivados?: boolean | undefined }>;
 
-/** Los tipos de comprobante son pocos (nueve): el límite de la lista acota el pedido; cuáles son válidos lo decide el caso de uso. */
-const MAXIMO_DE_NUMEROS_INICIALES = 9;
+/** Los tipos de comprobante de una venta cargada son pocos (doce, con el tique y la factura T): el límite de la lista acota el pedido; cuáles son válidos lo decide el caso de uso. */
+const MAXIMO_DE_NUMEROS_INICIALES = 12;
 
 const tipo = texto;
 const formaDeAlta = z.strictObject({

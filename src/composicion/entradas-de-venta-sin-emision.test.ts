@@ -39,10 +39,10 @@ describe("la frontera de «Comprobantes de venta cargados» (CVC-3a)", () => {
     }
   });
 
-  it("los identificadores tienen que ser UUID y los números iniciales no pasan de nueve", () => {
+  it("los identificadores tienen que ser UUID y los números iniciales no pasan de doce", () => {
     expect(entradaDeAltaDePunto({ ...alta, emisorId: "no-es-uuid" }).ok).toBe(false);
-    const diez = Array.from({ length: 10 }, (_, i) => ({ tipo: `T${String(i)}`, numero: 1 }));
-    expect(entradaDeAltaDePunto({ ...alta, numerosIniciales: diez }).ok).toBe(false);
+    const trece = Array.from({ length: 13 }, (_, i) => ({ tipo: `T${String(i)}`, numero: 1 }));
+    expect(entradaDeAltaDePunto({ ...alta, numerosIniciales: trece }).ok).toBe(false);
     expect(
       entradaDeAltaDePunto({ ...alta, numerosIniciales: [{ tipo: "A", numero: 1, extra: 1 }] }).ok,
     ).toBe(false);
