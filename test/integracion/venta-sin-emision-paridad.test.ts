@@ -6,11 +6,14 @@ import {
   NUMERO_DE_COMPROBANTE_MINIMO,
   PUNTO_DE_VENTA_MAXIMO,
   PUNTO_DE_VENTA_MINIMO,
-  TIPOS_DE_COMPROBANTE_FISCAL,
 } from "../../src/primitivas/comprobante-fiscal/tipos-de-comprobante";
+import {
+  FICHA_DE_TIPO_DE_VENTA_CARGADA,
+  TIPOS_DE_VENTA_CARGADA,
+} from "../../src/primitivas/comprobante-fiscal/tipos-de-venta-cargada";
 
 /**
- * Migración 0154: la base copia lo que la primitiva `comprobante-fiscal` (fuente única, CVC-0a) define: los nueve tipos, las ocho alícuotas y los límites del punto de venta y del número.
+ * Migración 0154: la base copia lo que la primitiva `comprobante-fiscal` (fuente única, CVC-0a) define: los doce tipos de una venta cargada (los nueve de siempre y el tique factura A, el tique y la factura T; 0158), las ocho alícuotas y los límites del punto de venta y del número.
  * Lee las restricciones REALES de la base migrada y falla si difieren de la primitiva. Previene: que el código acepte un tipo, una alícuota o un número que la base rechaza (o al revés).
  */
 
@@ -41,13 +44,20 @@ describe.skipIf(base === null)(
     };
 
     it.each(["cvc_c_tipo_ck", "nipe_tipo_ck"])(
-      "%s admite exactamente los nueve tipos de la primitiva",
+      "%s admite exactamente los doce tipos de venta cargada de la primitiva",
       async (restriccion) => {
         expect([...literales(await definicionDe(restriccion))].sort()).toEqual(
-          [...TIPOS_DE_COMPROBANTE_FISCAL].sort(),
+          [...TIPOS_DE_VENTA_CARGADA].sort(),
         );
       },
     );
+
+    it("cvc_c_clase_ck admite exactamente las clases de la ficha de la primitiva", async () => {
+      const clases = new Set(Object.values(FICHA_DE_TIPO_DE_VENTA_CARGADA).map((f) => f.clase));
+      expect([...literales(await definicionDe("cvc_c_clase_ck"))].sort()).toEqual(
+        [...clases].sort(),
+      );
+    });
 
     it.each(["cvc_alicuota_ck", "lvc_alicuota_ck", "ipavc_alicuota_ck"])(
       "%s admite exactamente las ocho alícuotas de la primitiva",
