@@ -24,6 +24,7 @@ export type TxDeVentaSinEmision = LecturaDeEstados &
     lecturasDeControles: LecturasDeControles;
     puntosDelSistema: LecturaDePuntosDelSistema;
     letrasDelEmisor: LecturaDeLetrasDelEmisor;
+    emisoresDeLaEmpresa: LecturaDeEmisores;
     controlDelTope: ControlDelTopeDeConsumidorFinal;
     auditoria: Auditoria;
     /** Quién es el actor y qué módulos tiene la empresa, leído dentro de la transacción (sin caché). */
@@ -60,6 +61,18 @@ export type ControlDelTopeDeConsumidorFinal = Readonly<{
     fecha: string,
     totalEnCentavos: bigint,
   ): Promise<"PERMITIDO" | "HAY_QUE_IDENTIFICAR" | "SIN_TOPE">;
+}>;
+
+/**
+ * Los emisores (CUIT) de la empresa para elegir en el alta de un punto de venta externo: solo lectura de lo que fiscal ya guarda (este módulo NO importa fiscal: lo arma la composición sobre la MISMA transacción).
+ * El primero es el principal. Cada uno trae solo su identificador, su CUIT, si es el principal y si está activo.
+ */
+export type LecturaDeEmisores = Readonly<{
+  listar(
+    empresa: EmpresaId,
+  ): Promise<
+    readonly Readonly<{ id: string; cuit: string; esPrincipal: boolean; activo: boolean }>[]
+  >;
 }>;
 
 export type DependenciasDeVentaSinEmision = Readonly<{

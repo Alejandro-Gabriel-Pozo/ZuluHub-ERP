@@ -11,6 +11,7 @@ export { ERRORES_DE_VENTA_SIN_EMISION_POR_RESTRICCION } from "./persistencia/err
 export type { VentaSinEmisionDb } from "./persistencia/esquema";
 export type {
   ControlDelTopeDeConsumidorFinal,
+  LecturaDeEmisores,
   LecturaDeLetrasDelEmisor,
   LecturaDePuntosDelSistema,
   TxDeVentaSinEmision,
@@ -27,6 +28,8 @@ export {
   type ConsultasDeVentaSinEmision,
 } from "./consultas/controles";
 export { DECLARACIONES_DE_CONSULTAS_DE_VENTA_SIN_EMISION } from "./consultas/declaraciones";
+export type { Concepto } from "./persistencia/repositorio-de-conceptos";
+export type { EmisorParaElegir, PuntoParaLaLista } from "./consultas/listas";
 export type {
   CobroParaVincular,
   FacturaConDiferencia,
