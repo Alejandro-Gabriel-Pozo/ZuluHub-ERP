@@ -102,7 +102,7 @@ export type EntradaDeCobrosParaVincular = Readonly<{
 /**
  * Los controles de «Comprobantes de venta cargados» (CVC-4a-2; DEC-CVC-008): solo informan, nunca bloquean ni escriben, dentro de las sucursales del alcance de quien mira. Importes como texto decimal. Cada página tiene
  * orden total (desempate por id), así dos páginas seguidas no repiten ni saltean filas; lo que cruza tablas se lee en una sola sentencia (un solo snapshot).
- * SUPUESTOS: el inicio del rango de huecos es el número inicial del punto o, si no hay, el menor cargado; solo las FACTURAS entran en los controles de cobro (las notas no); lo pendiente de completar cuenta como cargado en los huecos;
+ * Criterios elegidos, a confirmar (se declaran en el PR): el inicio del rango de huecos es el número inicial del punto o, si no hay, el menor cargado; solo las FACTURAS entran en los controles de cobro (las notas no); lo pendiente de completar cuenta como cargado en los huecos;
  * «quién pagó» no se muestra hasta PR-E1.
  */
 export function crearConsultasDeVentaSinEmision(dependencias: DependenciasDeVentaSinEmision) {
