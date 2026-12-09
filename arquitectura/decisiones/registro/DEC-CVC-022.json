@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CVC-022",
+  "fecha": "2026-12-08",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Un cobro (de ticket o ingreso de dinero) vinculado a un comprobante de venta cargado vigente no se puede anular: primero hay que desvincularlo.",
+  "que_cambia": "Caja rechaza la anulación de un cobro con vínculo vigente (COBRO_CON_FACTURA_VINCULADA). La devolución de dinero no se bloquea (supuesto de Padre, sin decisión del dueño). Revertir: quitar el chequeo en la anulación de cobro; el estado «cobro anulado» del vínculo queda como red de seguridad.",
+  "donde": "Respuesta del dueño del 08/12/2026 (vía Padre): «si quiero bloquear esa anulación así»; docs 6fc8dff (decisiones-del-dueno-2026-12.md, DEC-CVC-022); src/modulos/caja/casos-de-uso/anular-movimiento-en-tx.ts (anulación de cobro en Caja)"
+}

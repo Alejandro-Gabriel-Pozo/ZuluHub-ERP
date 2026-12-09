@@ -82,6 +82,13 @@ export type TxDeCaja = LecturaDeEstados &
      */
     ticketAnuladoDeLaCobranza?:
       ((empresa: EmpresaId, cobranzaId: string) => Promise<boolean | null>) | undefined;
+    /**
+     * CCB-1 (DEC-CVC-022): de esos cobros, los que tienen un vínculo VIGENTE con un comprobante de venta cargado (sus identificadores en minúscula). Solo lectura: lo arma la composición con la lectura
+     * pública de comprobantes cargados; Caja no importa esas tablas. Sin él (una transacción que no lo trae), anular un ingreso de dinero falla cerrado: no se sabe si el cobro sigue vinculado.
+     */
+    cobrosConVinculoVigente?:
+      | ((empresa: EmpresaId, cobroIds: readonly string[]) => Promise<ReadonlySet<string>>)
+      | undefined;
   }>;
 
 export type DependenciasDeCaja = Readonly<{
