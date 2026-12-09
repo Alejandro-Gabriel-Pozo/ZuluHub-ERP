@@ -2484,16 +2484,12 @@
       "ruta": "web:/s/app/ventas-cargadas/puntos-de-venta"
     },
     "venta_sin_emision.listarComprobantesCargados": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "CVC-3b-1 entrega las consultas de la lista y del detalle de los comprobantes cargados (solo lectura); las pantallas son de CVC-3b-2 y el módulo sigue en desarrollo.",
-      "tramo": "CVC-3b-2: la lista (página de «Comprobantes de venta cargados») y el detalle de un comprobante.",
-      "vence": "2027-03-05"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas"
     },
     "venta_sin_emision.detalleDelComprobanteCargado": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "CVC-3b-1 entrega las consultas de la lista y del detalle de los comprobantes cargados (solo lectura); las pantallas son de CVC-3b-2 y el módulo sigue en desarrollo.",
-      "tramo": "CVC-3b-2: la lista (página de «Comprobantes de venta cargados») y el detalle de un comprobante.",
-      "vence": "2027-03-05"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/[id]"
     }
   }
 }

@@ -11,6 +11,13 @@ const usoDe = (nombre: string): UsosDeTexto => [
   { como: "FUNCION", archivo: ARCHIVO_DE_LA_PAGINA, nombre },
 ];
 const DE_LA_MAQUETA: FuenteDeTexto = { decision: "DEC-CVC-012" };
+const ARCHIVO_DE_LA_LISTA =
+  "apps/web/ui/plantillas/ventas-cargadas/textos-de-comprobantes-cargados.ts";
+const usoDeLaLista = (nombre: string): UsosDeTexto => [
+  { como: "FUNCION", archivo: ARCHIVO_DE_LA_LISTA, nombre },
+];
+/** CVC-3b-2: los diez textos de la lista y el detalle aceptados por delegación (fila 173) con el texto de la maqueta v14. */
+const DE_LA_LISTA: FuenteDeTexto = { decision: "DEC-CVC-038" };
 export const TEXTOS_DE_VENTA_SIN_EMISION = {
   // El genérico aprobado por el dueño el 30/10/2026 («Interfaz sobria»: mensaje genérico antes que uno por acción; `CLAUDE.md`): el mismo texto ya aprobado de `caja.error.accion_no_permitida`. Todo lo que
   // el dominio rechaza y la maqueta no redacta sale con este.
@@ -92,5 +99,77 @@ export const TEXTOS_DE_VENTA_SIN_EMISION = {
     porDefecto: "Todavía no hay conceptos. Creá el primero.",
     usos: usoDe("textosDeVentasCargadas"),
     fuente: DE_LA_MAQUETA,
+  },
+  // CVC-3b-2: la lista y el detalle de los comprobantes cargados (maqueta v14, estados 2 y 5; aceptados por delegación, DEC-CVC-038). Los de «{numero}» llevan el número ya armado («00003-00000430»).
+  "ventas_cargadas.lista.reemplazada_por": {
+    porDefecto: "Reemplazada por la {numero}",
+    marcadores: ["numero"],
+    usos: usoDeLaLista("textosDeComprobantesCargados"),
+    fuente: DE_LA_LISTA,
+  },
+  "ventas_cargadas.lista.sobre_la_factura": {
+    porDefecto: "Sobre la factura {numero}",
+    marcadores: ["numero"],
+    usos: usoDeLaLista("textosDeComprobantesCargados"),
+    fuente: DE_LA_LISTA,
+  },
+  "ventas_cargadas.filtro.punto_de_venta": {
+    porDefecto: "Punto de venta externo",
+    usos: usoDeLaLista("textosDeComprobantesCargados"),
+    fuente: DE_LA_LISTA,
+  },
+  "ventas_cargadas.estado.cargado": {
+    porDefecto: "Cargado",
+    usos: usoDeLaLista("textosDeComprobantesCargados"),
+    fuente: DE_LA_LISTA,
+  },
+  "ventas_cargadas.detalle.notas_sobre_la_factura": {
+    porDefecto: "Notas sobre esta factura",
+    usos: usoDeLaLista("textosDeComprobantesCargados"),
+    fuente: DE_LA_LISTA,
+  },
+  "ventas_cargadas.detalle.historia": {
+    porDefecto: "Historia",
+    usos: usoDeLaLista("textosDeComprobantesCargados"),
+    fuente: DE_LA_LISTA,
+  },
+  "ventas_cargadas.detalle.reemplaza_a": {
+    porDefecto: "Reemplaza a la {numero}",
+    marcadores: ["numero"],
+    usos: usoDeLaLista("textosDeComprobantesCargados"),
+    fuente: DE_LA_LISTA,
+  },
+  "ventas_cargadas.detalle.medio_de_pago": {
+    porDefecto: "Medio de pago",
+    usos: usoDeLaLista("textosDeComprobantesCargados"),
+    fuente: DE_LA_LISTA,
+  },
+  "ventas_cargadas.detalle.registrado_por": {
+    porDefecto: "Registrado por {persona} · {fecha}",
+    marcadores: ["persona", "fecha"],
+    usos: usoDeLaLista("textosDeComprobantesCargados"),
+    fuente: DE_LA_LISTA,
+  },
+  "ventas_cargadas.detalle.corregido_por": {
+    porDefecto: "Corregido por {persona} · {fecha} · Motivo: {motivo}",
+    marcadores: ["persona", "fecha", "motivo"],
+    usos: usoDeLaLista("textosDeComprobantesCargados"),
+    fuente: DE_LA_LISTA,
+  },
+  // SUPUESTO (DEC-CVC-039, pendiente del dueño): los tres tipos que solo entran por el importador se rotulan con el nombre oficial de ARCA (códigos 81, 83 y 195). Revertir: estas tres líneas.
+  "ventas_cargadas.tipo.tique_factura_a": {
+    porDefecto: "TIQUE FACTURA A",
+    usos: usoDeLaLista("textosDeComprobantesCargados"),
+    fuente: { decision: "DEC-CVC-039" },
+  },
+  "ventas_cargadas.tipo.tique": {
+    porDefecto: "TIQUE",
+    usos: usoDeLaLista("textosDeComprobantesCargados"),
+    fuente: { decision: "DEC-CVC-039" },
+  },
+  "ventas_cargadas.tipo.factura_t": {
+    porDefecto: "FACTURA T",
+    usos: usoDeLaLista("textosDeComprobantesCargados"),
+    fuente: { decision: "DEC-CVC-039" },
   },
 } as const;

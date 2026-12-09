@@ -35,6 +35,16 @@ export type EntradaWebDeDesactivarConcepto = Readonly<{
   versionEsperada: number;
 }>;
 export type EntradaWebDeLista = Readonly<{ incluirDesactivados?: boolean | undefined }>;
+export type EntradaWebDeLaListaDeComprobantes = Readonly<{
+  sucursalElegida?: string | undefined;
+  estado?: "CARGADO" | "ANULADO" | undefined;
+  puntoDeVentaExternoId?: string | undefined;
+  desde?: string | undefined;
+  hasta?: string | undefined;
+  orden?: "ASCENDENTE" | "DESCENDENTE" | undefined;
+  despuesDe?: string | undefined;
+}>;
+export type EntradaWebDelDetalleDelComprobante = Readonly<{ comprobanteId: string }>;
 
 /** Los tipos de comprobante de una venta cargada son pocos (doce, con el tique y la factura T): el límite de la lista acota el pedido; cuáles son válidos lo decide el caso de uso. */
 const MAXIMO_DE_NUMEROS_INICIALES = 12;
@@ -61,6 +71,18 @@ const formaDeDesactivarConcepto = z.strictObject({
   versionEsperada: entero,
 });
 const formaDeLista = z.strictObject({ incluirDesactivados: z.boolean().optional() });
+/** Una fecha de filtro llega como `AAAA-MM-DD`; que sea un día real del calendario y que `desde` no pase de `hasta` lo decide la consulta. */
+const fechaDeFiltro = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const formaDeLaListaDeComprobantes = z.strictObject({
+  sucursalElegida: identificador.optional(),
+  estado: z.enum(["CARGADO", "ANULADO"]).optional(),
+  puntoDeVentaExternoId: identificador.optional(),
+  desde: fechaDeFiltro.optional(),
+  hasta: fechaDeFiltro.optional(),
+  orden: z.enum(["ASCENDENTE", "DESCENDENTE"]).optional(),
+  despuesDe: identificador.optional(),
+});
+const formaDelDetalle = z.strictObject({ comprobanteId: identificador });
 
 export function entradaDeAltaDePunto(
   crudo: unknown,
@@ -89,4 +111,14 @@ export function entradaDeDesactivarConcepto(
 }
 export function entradaDeLista(crudo: unknown): Resultado<EntradaWebDeLista, ErrorDeEntrada> {
   return leer(formaDeLista, crudo ?? {});
+}
+export function entradaDeLaListaDeComprobantes(
+  crudo: unknown,
+): Resultado<EntradaWebDeLaListaDeComprobantes, ErrorDeEntrada> {
+  return leer(formaDeLaListaDeComprobantes, crudo ?? {});
+}
+export function entradaDelDetalleDelComprobante(
+  crudo: unknown,
+): Resultado<EntradaWebDelDetalleDelComprobante, ErrorDeEntrada> {
+  return leer(formaDelDetalle, crudo);
 }

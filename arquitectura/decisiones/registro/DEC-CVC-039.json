@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CVC-039",
+  "fecha": "2026-12-09",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: tique factura A, tique y factura T se rotulan con el nombre oficial de ARCA (TIQUE FACTURA A, TIQUE, FACTURA T) hasta que el dueño elija; Diseño recomienda Tique factura A, Tique, Factura T.",
+  "que_cambia": "Cómo se llaman en pantalla los tres tipos que solo entran por el importador (hoy no pueden llegar a la lista). Revertir: tres líneas del catálogo (`ventas_cargadas.tipo.*`). Fuente: tabla de tipos de ARCA (códigos 81, 83 y 195).",
+  "donde": "Ficha CVC-3b, S-6 y pregunta 1 al dueño; src/capacidades/vocabulario/catalogo-venta_sin_emision.ts (ventas_cargadas.tipo.tique_factura_a, .tique y .factura_t)"
+}
