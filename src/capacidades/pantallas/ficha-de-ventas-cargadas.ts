@@ -71,6 +71,11 @@ const DE_LA_LISTA: FuenteDeTexto = {
   donde:
     "Pedernal-docs 11-especificaciones/briefs/ventas/FICHA-CVC-3b-lista-y-detalle-de-comprobantes-de-venta-cargados.md §6; decisiones-del-dueno-2026-11.md fila 173; arquitectura/decisiones/registro/DEC-CVC-038.json",
 };
+/** Un rótulo del detalle de CVC-3b-3 que ya existía en Facturación (sin texto nuevo). */
+const rotuloDelDetalle = (que: string) => ({
+  usos: [`rótulo de ${que} en el detalle de un comprobante cargado`],
+  fuente: YA_EXISTENTE,
+});
 const DEL_NETO: FuenteDeTexto = {
   decidio:
     "el orquestador por la delegación del dueño del 15/11/2026 (fila 173): el texto «Neto gravado» del detalle de CVC-3b-3, que rotula un importe ya guardado",
@@ -354,22 +359,10 @@ export const FICHA_DE_VENTAS_CARGADAS = {
       usos: [USO_DE_LA_LISTA, "rótulo del total en el detalle"],
       fuente: YA_EXISTENTE,
     },
-    "fiscal.pantalla.emitir_iva": {
-      usos: ["rótulo del IVA en el detalle de un comprobante cargado"],
-      fuente: YA_EXISTENTE,
-    },
-    "fiscal.pantalla.anular_alicuota_no_gravado": {
-      usos: ["rótulo del importe no gravado en el detalle de un comprobante cargado"],
-      fuente: YA_EXISTENTE,
-    },
-    "fiscal.pantalla.anular_alicuota_exento": {
-      usos: ["rótulo del importe exento en el detalle de un comprobante cargado"],
-      fuente: YA_EXISTENTE,
-    },
-    "fiscal.pantalla.rotulo_cae": {
-      usos: ["rótulo del CAE en el detalle de un comprobante cargado"],
-      fuente: YA_EXISTENTE,
-    },
+    "fiscal.pantalla.emitir_iva": rotuloDelDetalle("el IVA"),
+    "fiscal.pantalla.anular_alicuota_no_gravado": rotuloDelDetalle("el importe no gravado"),
+    "fiscal.pantalla.anular_alicuota_exento": rotuloDelDetalle("el importe exento"),
+    "fiscal.pantalla.rotulo_cae": rotuloDelDetalle("el CAE"),
     "fiscal.pantalla.listado_rotulo_estado": {
       usos: [USO_DE_LA_LISTA, "rótulo del filtro Estado"],
       fuente: YA_EXISTENTE,
