@@ -2439,6 +2439,14 @@ describe.skipIf(base === null)(
             "utf8",
           );
           // Los comprobantes de venta cargados (0154) apuntan a los medios de pago, a las sucursales y a las partes: se bajan antes que todo.
+          const deTiques = await readFile(
+            join(
+              CARPETA_DE_MIGRACIONES,
+              "reversiones",
+              "0158_revertir_tiques_y_factura_t_de_venta_cargada.sql",
+            ),
+            "utf8",
+          );
           const deVinculos = await readFile(
             join(
               CARPETA_DE_MIGRACIONES,
@@ -2452,6 +2460,7 @@ describe.skipIf(base === null)(
             "utf8",
           );
           await c.query("begin");
+          await c.query(deTiques);
           await c.query(deVinculos);
           await c.query(deVentaSinEmision);
           await c.query(deDiferencias);

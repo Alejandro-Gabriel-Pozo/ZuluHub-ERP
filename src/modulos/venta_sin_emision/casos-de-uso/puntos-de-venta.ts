@@ -2,8 +2,8 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import {
   esNumeroDeComprobanteValido,
   esPuntoDeVentaValido,
-  esTipoDeComprobanteFiscal,
 } from "../../../primitivas/comprobante-fiscal/tipos-de-comprobante";
+import { esTipoDeVentaCargada } from "../../../primitivas/comprobante-fiscal/tipos-de-venta-cargada";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import type { NumeroInicial, PuntoDeVentaExterno } from "../persistencia/repositorio-de-puntos";
@@ -67,7 +67,7 @@ export function armarAltaDePuntoDeVentaExterno(dependencias: DependenciasDeVenta
     }
     const tipos = new Set<string>();
     for (const inicial of entrada.numerosIniciales) {
-      if (!esTipoDeComprobanteFiscal(inicial.tipo) || tipos.has(inicial.tipo)) {
+      if (!esTipoDeVentaCargada(inicial.tipo) || tipos.has(inicial.tipo)) {
         return err("TIPO_INVALIDO");
       }
       tipos.add(inicial.tipo);
@@ -269,7 +269,7 @@ export function armarCorregirNumeroInicialDelPunto(dependencias: DependenciasDeV
   ): Promise<R<SalidaDeCorregirNumeroInicial>> {
     const { empresaId } = contexto;
     if (!ES_UUID.test(entrada.puntoId)) return err("IDENTIFICADOR_INVALIDO");
-    if (!esTipoDeComprobanteFiscal(entrada.tipo)) return err("TIPO_INVALIDO");
+    if (!esTipoDeVentaCargada(entrada.tipo)) return err("TIPO_INVALIDO");
     if (!Number.isInteger(entrada.numero) || !esNumeroDeComprobanteValido(entrada.numero)) {
       return err("NUMERO_INICIAL_INVALIDO");
     }

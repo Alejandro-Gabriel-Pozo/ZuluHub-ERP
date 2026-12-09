@@ -446,6 +446,16 @@ describe.skipIf(base === null)("migración 0154: base de venta sin emisión (SQL
           join(CARPETA_DE_MIGRACIONES, "reversiones/0154_revertir_venta_sin_emision_base.sql"),
           "utf8",
         );
+        // Los tiques y la factura T (0158) amplían los controles del comprobante: se bajan antes que el vínculo y la base.
+        await c.query(
+          await readFile(
+            join(
+              CARPETA_DE_MIGRACIONES,
+              "reversiones/0158_revertir_tiques_y_factura_t_de_venta_cargada.sql",
+            ),
+            "utf8",
+          ),
+        );
         // El vínculo con cobros (0157) cuelga del comprobante: se baja antes que la base.
         await c.query(
           await readFile(

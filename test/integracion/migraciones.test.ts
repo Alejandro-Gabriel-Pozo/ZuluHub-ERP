@@ -158,6 +158,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0155_tope_de_consumidor_final_v2.sql",
         "0156_anulacion_de_pendiente_de_venta_cargada.sql",
         "0157_vinculo_de_cobros_de_venta_cargada.sql",
+        "0158_tiques_y_factura_t_de_venta_cargada.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
       expect(segunda).toEqual({
@@ -297,6 +298,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0155_tope_de_consumidor_final_v2.sql",
           "0156_anulacion_de_pendiente_de_venta_cargada.sql",
           "0157_vinculo_de_cobros_de_venta_cargada.sql",
+          "0158_tiques_y_factura_t_de_venta_cargada.sql",
         ],
       });
     } finally {
@@ -542,6 +544,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0155_tope_de_consumidor_final_v2.sql",
         "0156_anulacion_de_pendiente_de_venta_cargada.sql",
         "0157_vinculo_de_cobros_de_venta_cargada.sql",
+        "0158_tiques_y_factura_t_de_venta_cargada.sql",
       ]);
     } finally {
       await aparte.destruir();
