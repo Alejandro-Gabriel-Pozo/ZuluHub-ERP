@@ -260,6 +260,7 @@ const TABLAS_DE_NEGOCIO = [
   "comprobante_de_venta_cargado", // 0154
   "linea_de_venta_cargada", // 0154
   "importe_por_alicuota_de_venta_cargada", // 0154
+  "vinculo_de_cobro_de_venta_cargada", // 0157
   "vinculo_de_diferencia",
   "cobertura_de_documento",
   "devolucion_a_proveedor",
@@ -615,6 +616,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "comprobante_de_venta_cargado:SELECT", // 0154
           "linea_de_venta_cargada:SELECT", // 0154
           "importe_por_alicuota_de_venta_cargada:SELECT", // 0154
+          "vinculo_de_cobro_de_venta_cargada:SELECT", // 0157
           "vinculo_de_diferencia:SELECT",
           "cobertura_de_documento:SELECT",
           "devolucion_a_proveedor:SELECT",
@@ -880,6 +882,10 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "anulado_en",
             "motivo_de_anulacion",
           ].map((c) => `pedernal_app:comprobante_de_venta_cargado.${c}`),
+          // 0157: el vínculo con los cobros de caja solo cambia al desvincularse (quién y por qué; cuándo lo fija la base)
+          ...["vigente", "desvinculado_por", "motivo_de_desvinculacion"].map(
+            (c) => `pedernal_app:vinculo_de_cobro_de_venta_cargada.${c}`,
+          ),
           ...["autor", "tipo"].map((c) => `pedernal_plataforma:piso_de_plataforma.${c}`),
           "pedernal_app:persona.usuario_auth_id", // 0010: solo el vínculo con el usuario, y solo en INVITACION
           // 0026: la jornada del cierre del día cambia de estado y de marcas (la máquina de estados la impone el disparador)
@@ -2073,6 +2079,14 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["empresa_id", "comprobante_id", "alicuota", "neto", "iva"].map(
             (c) => `importe_por_alicuota_de_venta_cargada.${c}`,
           ),
+          ...[
+            "id",
+            "empresa_id",
+            "comprobante_id",
+            "cobro_id",
+            "importe_cubierto",
+            "vinculado_por",
+          ].map((c) => `vinculo_de_cobro_de_venta_cargada.${c}`),
           // 0092: el libro de saldos (la aplicación inserta por columna; `id`, `registrado_en` y `fecha_negocio` los pone la base)
           ...[
             "empresa_id",
