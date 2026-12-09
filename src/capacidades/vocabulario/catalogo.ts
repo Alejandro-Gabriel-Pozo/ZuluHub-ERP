@@ -43,6 +43,7 @@ import { TEXTOS_DE_STOCK } from "./catalogo-stock";
 import { TEXTOS_DE_ADMINISTRACION } from "./catalogo-administracion";
 import { TEXTOS_DE_USUARIOS } from "./catalogo-usuarios";
 import { TEXTOS_DE_VENTAS } from "./catalogo-ventas";
+import { TEXTOS_DE_VENTA_SIN_EMISION } from "./catalogo-venta_sin_emision";
 import { TEXTOS_DE_CARTA_PUBLICA } from "./catalogo-carta-publica";
 import { TEXTOS_DEL_NUCLEO } from "./catalogo-nucleo";
 import { TEXTOS_DE_SESION_Y_EMPRESA } from "./catalogo-sesion-y-empresa";
@@ -77,6 +78,7 @@ export const CATALOGO_DE_TEXTOS = {
   ...TEXTOS_DE_CAJA,
   ...TEXTOS_DE_CIERRE,
   ...TEXTOS_DE_VENTAS,
+  ...TEXTOS_DE_VENTA_SIN_EMISION,
   ...TEXTOS_DE_STOCK,
   ...TEXTOS_DE_PRODUCCION,
   ...TEXTOS_DE_CUENTA_CORRIENTE,

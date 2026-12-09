@@ -1,0 +1,11 @@
+{
+  "ventas_cargadas.error.accion_no_permitida": {
+    "porDefecto": "Esta acción no está permitida"
+  },
+  "ventas_cargadas.error.punto_del_sistema": {
+    "porDefecto": "Ese número ya es un punto de venta del sistema de tu empresa; usá otro."
+  },
+  "ventas_cargadas.error.concepto_ya_existe": {
+    "porDefecto": "Ya existe un concepto con ese nombre."
+  }
+}

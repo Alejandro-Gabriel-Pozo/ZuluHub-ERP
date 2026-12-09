@@ -1,4 +1,8 @@
 import {
+  DECLARACIONES_DE_CONSULTAS_DE_VENTA_SIN_EMISION,
+  DECLARACIONES_DE_VENTA_SIN_EMISION,
+} from "../modulos/venta_sin_emision/publico";
+import {
   DECLARACIONES_DE_CATALOGO,
   DECLARACIONES_DE_CONSULTAS_DE_CATALOGO,
 } from "../modulos/catalogo/publico";
@@ -680,6 +684,9 @@ const DECISIONES_DE_WEB: Record<keyof ReturnType<typeof armarWeb>, Decision> = {
   consultasDeCuentaCorriente: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_CUENTA_CORRIENTE },
   casosDeUsoDeCompras: { conGuard: DECLARACIONES_DE_COMPRAS },
   consultasDeCompras: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_COMPRAS },
+  // CVC-3a-1: los casos de uso y las consultas de «Comprobantes de venta cargados»; cada uno exige su acción `ventas_cargadas.*` dentro de su transacción.
+  casosDeUsoDeVentaSinEmision: { conGuard: DECLARACIONES_DE_VENTA_SIN_EMISION },
+  consultasDeVentaSinEmision: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_VENTA_SIN_EMISION },
   cobroACuenta: { conGuard: DECLARACIONES_DE_COBRO_A_CUENTA },
   cuentaDelProveedor: { conGuard: DECLARACIONES_DE_CUENTA_DEL_PROVEEDOR },
   casosDeUsoDeIdentidad: {

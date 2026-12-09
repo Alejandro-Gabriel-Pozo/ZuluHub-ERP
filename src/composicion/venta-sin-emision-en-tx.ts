@@ -3,6 +3,7 @@ import {
   crearLecturaDeLetrasDelEmisor,
   crearLecturaDelTope,
   crearLecturaDePuntosActivos,
+  crearRepositorioDeEmisores,
   evaluarTopeDeConsumidorFinal,
   topeVigente,
   type FiscalDb,
@@ -10,6 +11,7 @@ import {
 } from "../modulos/fiscal/publico";
 import type {
   ControlDelTopeDeConsumidorFinal,
+  LecturaDeEmisores,
   LecturaDeLetrasDelEmisor,
   LecturaDePuntosDelSistema,
 } from "../modulos/venta_sin_emision/publico";
@@ -23,6 +25,7 @@ import { fechaCivilDesdeTexto } from "../primitivas/tiempo/fecha-civil";
 export type PiezasDeFiscalParaVentaSinEmision = Readonly<{
   puntosDelSistema: LecturaDePuntosDelSistema;
   letrasDelEmisor: LecturaDeLetrasDelEmisor;
+  emisoresDeLaEmpresa: LecturaDeEmisores;
   controlDelTope: ControlDelTopeDeConsumidorFinal;
 }>;
 
@@ -33,6 +36,20 @@ export function armarPiezasDeFiscalParaVentaSinEmision(db: Db): PiezasDeFiscalPa
   return {
     puntosDelSistema: crearLecturaDePuntosActivos(db.withTables<FiscalDb>()),
     letrasDelEmisor: crearLecturaDeLetrasDelEmisor(db.withTables<FiscalDb>()),
+    emisoresDeLaEmpresa: {
+      async listar(empresa) {
+        // Primero el principal, después los secundarios (el orden lo da fiscal). Solo salen el id, el CUIT, si es el principal y si está activo.
+        const emisores = await crearRepositorioDeEmisores(db.withTables<FiscalDb>()).listar(
+          empresa,
+        );
+        return emisores.map((e) => ({
+          id: e.id,
+          cuit: e.cuit,
+          esPrincipal: e.esPrincipal,
+          activo: e.activo,
+        }));
+      },
+    },
     controlDelTope: {
       async evaluar(fecha, totalEnCentavos) {
         const dia = fechaCivilDesdeTexto(fecha);

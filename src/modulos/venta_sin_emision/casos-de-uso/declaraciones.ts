@@ -47,7 +47,7 @@ export const DECLARACIONES = {
       regla: "YA_ESTABA",
       prueba: {
         archivo: ARCHIVO_DE_PRUEBAS,
-        it: "desactivar un punto dos veces: la segunda devuelve yaEstaba y no escribe ni audita",
+        it: "desactivar un punto dos veces: la segunda devuelve yaEstaba y no escribe ni audita; la base fija quién y cuándo",
       },
     },
   },
@@ -57,7 +57,7 @@ export const DECLARACIONES = {
       regla: "YA_ESTABA",
       prueba: {
         archivo: ARCHIVO_DE_PRUEBAS,
-        it: "reactivar un punto dos veces: la segunda devuelve yaEstaba y no escribe ni audita",
+        it: "reactivar un punto dos veces: la segunda devuelve yaEstaba y no escribe ni audita; conserva la desactivación anterior",
       },
     },
   },
@@ -67,7 +67,7 @@ export const DECLARACIONES = {
       regla: "SIN_CAMBIOS",
       prueba: {
         archivo: ARCHIVO_DE_PRUEBAS,
-        it: "corregir el número inicial al valor que ya tiene devuelve yaEstaba y no escribe ni audita",
+        it: "corregir el número inicial al valor que ya tiene devuelve yaEstaba y no escribe ni audita; a otro valor lo cambia y audita antes y después",
       },
     },
   },
@@ -98,7 +98,7 @@ export const DECLARACIONES = {
       regla: "YA_ESTABA",
       prueba: {
         archivo: ARCHIVO_DE_PRUEBAS_DEL_COMPROBANTE,
-        it: "anular un comprobante dos veces: la segunda devuelve yaEstaba y no escribe ni audita",
+        it: "anular un comprobante dos veces: la segunda devuelve yaEstaba y no escribe ni audita; la base fija quién y cuándo",
       },
     },
   },
@@ -129,7 +129,7 @@ export const DECLARACIONES = {
       regla: "YA_ESTABA",
       prueba: {
         archivo: ARCHIVO_DE_PRUEBAS_DE_LOS_VINCULOS,
-        it: "desvincular dos veces el mismo cobro: la segunda devuelve yaEstaba y no escribe ni audita",
+        it: "desvincular dos veces el mismo cobro: la segunda devuelve yaEstaba y no escribe ni audita; quedan quién, cuándo y el motivo",
       },
     },
   },

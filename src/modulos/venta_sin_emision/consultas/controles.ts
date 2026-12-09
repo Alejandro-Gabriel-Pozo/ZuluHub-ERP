@@ -8,6 +8,7 @@ import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
 import { ES_UUID } from "../casos-de-uso/pedido-de-comprobante";
 import type { DependenciasDeVentaSinEmision, TxDeVentaSinEmision } from "../casos-de-uso/contrato";
 import type { ErrorDeVentaSinEmision } from "../casos-de-uso/errores";
+import { armarListas } from "./listas";
 import type { DECLARACIONES_DE_CONSULTAS_DE_VENTA_SIN_EMISION } from "./declaraciones";
 import type {
   Alcance,
@@ -107,6 +108,7 @@ export type EntradaDeCobrosParaVincular = Readonly<{
  */
 export function crearConsultasDeVentaSinEmision(dependencias: DependenciasDeVentaSinEmision) {
   return {
+    ...armarListas(dependencias),
     huecosDeNumeracion: async (
       contexto: ContextoOperativo,
     ): Promise<R<Readonly<{ tramos: readonly TramoSinNumero[]; hayMas: boolean }>>> =>

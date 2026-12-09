@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CVC-027",
+  "fecha": "2026-12-09",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Tres textos de «Comprobantes de venta cargados» para la configuración: el genérico «Esta acción no está permitida», el de F8 y «Ya existe un concepto con ese nombre.».",
+  "que_cambia": "Palabras que ve quien configura puntos de venta externos y conceptos; sin dinero ni permisos nuevos. El genérico es el ya aprobado el 30/10/2026; F8 y el del concepto salen de la maqueta v14 (filas 33 y DEC-CVC-012). Si el dueño corrige una palabra, se cambia una línea del catálogo.",
+  "donde": "Delegación fila 173, aceptación de Padre 09/12/2026 (inventario de CVC-3a y cotejo de Diseño con la maqueta v14, DEC-CVC-012); src/capacidades/vocabulario/catalogo-venta_sin_emision.ts (ventas_cargadas.error.*)"
+}
