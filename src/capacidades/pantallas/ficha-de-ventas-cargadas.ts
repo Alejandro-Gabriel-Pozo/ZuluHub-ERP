@@ -365,7 +365,7 @@ export const FICHA_DE_VENTAS_CARGADAS = {
       fuente: YA_EXISTENTE,
     },
     "error.fiscal_sucursal_no_elegida": {
-      usos: ["la lista sin sucursal elegida (`VENTA_SIN_EMISION_SUCURSAL_NO_ELEGIDA`)"],
+      usos: ["la lista sin sucursal elegida (`FISCAL_SUCURSAL_NO_ELEGIDA`)"],
       fuente: YA_EXISTENTE,
     },
     "ventas_cargadas.error.accion_no_permitida": {

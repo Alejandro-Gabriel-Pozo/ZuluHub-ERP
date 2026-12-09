@@ -251,7 +251,7 @@ describe("la lista de comprobantes cargados", () => {
     ];
     mundo.lista = {
       ok: false,
-      error: errorDeCodigo("VENTA_SIN_EMISION_SUCURSAL_NO_ELEGIDA"),
+      error: errorDeCodigo("FISCAL_SUCURSAL_NO_ELEGIDA"),
     };
     const marcado = await lista();
     expect(marcado).toContain("Elegí una sucursal.");

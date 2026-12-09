@@ -142,7 +142,7 @@ describe.skipIf(base === null)("venta sin emisión: frontera web de la lista y e
     expect(await leerLaListaDeComprobantesCargados(d, m.ctx(), {})).toMatchObject({
       ok: false,
       error: {
-        codigo: "VENTA_SIN_EMISION_SUCURSAL_NO_ELEGIDA",
+        codigo: "FISCAL_SUCURSAL_NO_ELEGIDA",
         clave: "error.fiscal_sucursal_no_elegida",
       },
     });
