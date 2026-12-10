@@ -4,7 +4,6 @@ import { empresaId, sucursalId, tenantId } from "../../../primitivas/identificad
 import { ocultoPor } from "../dominio/carta-publica";
 import type {
   CartaLeida,
-  FamiliaLeida,
   GrupoLeido,
   OpcionLeida,
   PrecioLeido,
@@ -14,6 +13,7 @@ import { productoId } from "../dominio/identificadores";
 import { caraDeCarta, logoDeCarta, modeloDeCarta, portadaDeCarta } from "./filas-de-carta";
 import { FORMA_DE_UUID } from "./filas";
 import type { CatalogoDb } from "./esquema";
+import { leerLasFamiliasDeLaCarta } from "./lector-publico-de-familias";
 import { crearRepositorioDePrecios } from "./repositorio-de-precios";
 
 /** Las tres tablas que la carta pública mira y no son del catálogo (0044: columnas exactas). */
@@ -203,47 +203,7 @@ export function crearLecturaPublicaDeCartas(db: {
         .orderBy("nombre_clave")
         .orderBy("id")
         .execute();
-      // Las familias que agrupan en la carta (FAM-2): activas y con «Agrupar en la carta» encendido, con sus miembros VIGENTES en el orden de la familia. El rol público lee solo lo otorgado por
-      // columna (0079 y 0160: NO `nombre_en_familia_clave`) y la política deja ver solo las de la empresa de esta carta en línea. La sección de cada miembro sale de los productos que el rol público VE:
-      // la base no le deja ver los desactivados ni los ocultos en esta sucursal (0149), así que un miembro que no se ve queda afuera de la regla «misma sección» (que en Catálogo mira a todos): ocultar
-      // una gaseosa en un local no desarma el grupo de las demás.
-      const familiasFilas = await k
-        .selectFrom("familia_de_producto")
-        .select(["id", "nombre", "activa", "agrupar_en_carta"])
-        .where("empresa_id", "=", empresa)
-        .where("activa", "=", true)
-        .where("agrupar_en_carta", "=", true)
-        .orderBy(sql`lower(nombre)`)
-        .orderBy("id")
-        .execute();
-      const miembrosFilas =
-        familiasFilas.length === 0
-          ? []
-          : await k
-              .selectFrom("miembro_de_familia")
-              .select(["familia_id", "producto_id", "posicion", "nombre_en_familia"])
-              .where("empresa_id", "=", empresa)
-              .where("quitado_en", "is", null)
-              .orderBy("familia_id")
-              .orderBy("posicion")
-              .orderBy("producto_id")
-              .execute();
-      const seccionDelProducto = new Map(
-        productosFilas.map((p) => [p.id, p.seccion_de_carta_id] as const),
-      );
-      const familias: FamiliaLeida[] = familiasFilas.map((f) => ({
-        id: f.id,
-        nombre: f.nombre,
-        activa: f.activa,
-        agruparEnCarta: f.agrupar_en_carta,
-        miembros: miembrosFilas
-          .filter((m) => m.familia_id === f.id && seccionDelProducto.has(m.producto_id))
-          .map((m) => ({
-            productoId: m.producto_id,
-            seccionId: seccionDelProducto.get(m.producto_id) ?? null,
-            nombreEnLaFamilia: m.nombre_en_familia,
-          })),
-      }));
+      const familias = await leerLasFamiliasDeLaCarta(k, empresa, productosFilas);
       const disponibilidad = (
         await k
           .selectFrom("disponibilidad_de_producto")
