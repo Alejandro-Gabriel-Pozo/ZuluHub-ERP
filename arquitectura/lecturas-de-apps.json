@@ -341,6 +341,7 @@
     "apps/web/ui/patrones/papel/*"
   ],
   "test/web/legibilidad-de-la-app.test.ts": ["apps/web/**"],
+  "test/web/barra-de-compras.test.ts": ["apps/web/app/s/app/(operacion)/compras/**"],
   "test/web/logo-neutro.test.ts": ["apps/web/public/**"],
   "test/web/max-duration.test.ts": ["apps/web/app/s/app/(operacion)/facturacion/comprobantes/**"],
   "test/web/sucursal-elegida.test.ts": ["apps/web/app/s/app/acciones-de-sucursal.ts"],

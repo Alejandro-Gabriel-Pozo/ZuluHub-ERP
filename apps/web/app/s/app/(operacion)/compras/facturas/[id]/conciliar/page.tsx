@@ -13,26 +13,29 @@ import { conciliarFacturaAccion } from "../../../../../acciones-de-facturas";
 // decidir. Una factura que no existe o es de otra empresa sale igual (el genérico).
 export default async function PaginaDeConciliar({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  return pantallaDeOperacion({ titulo: "compras.conciliacion.conciliar" }, async ({ contexto }) => {
-    const datos = await cargarLosDatosParaConciliar(contexto, id);
-    if (!datos.ok) return <ErrorDelDetalle error={datos.error} />;
-    const textos = textosDeFacturas();
-    return (
-      <PantallaDeConciliar
-        comprobanteId={id}
-        datos={datos.dato}
-        sucursales={await cargarLasSucursalesConNombre(contexto)}
-        conciliar={conciliarFacturaAccion}
-        textos={{
-          recepcion: textos.recepcion,
-          recibido: textos.recibido,
-          facturado: textos.facturado,
-          aConciliar: textos.aConciliar,
-          validarConciliacion: textos.validarConciliacion,
-          enviando: textos.enviando,
-          reintentar: textos.reintentar,
-        }}
-      />
-    );
-  });
+  return pantallaDeOperacion(
+    { titulo: "compras.conciliacion.conciliar", actual: "facturas" },
+    async ({ contexto }) => {
+      const datos = await cargarLosDatosParaConciliar(contexto, id);
+      if (!datos.ok) return <ErrorDelDetalle error={datos.error} />;
+      const textos = textosDeFacturas();
+      return (
+        <PantallaDeConciliar
+          comprobanteId={id}
+          datos={datos.dato}
+          sucursales={await cargarLasSucursalesConNombre(contexto)}
+          conciliar={conciliarFacturaAccion}
+          textos={{
+            recepcion: textos.recepcion,
+            recibido: textos.recibido,
+            facturado: textos.facturado,
+            aConciliar: textos.aConciliar,
+            validarConciliacion: textos.validarConciliacion,
+            enviando: textos.enviando,
+            reintentar: textos.reintentar,
+          }}
+        />
+      );
+    },
+  );
 }

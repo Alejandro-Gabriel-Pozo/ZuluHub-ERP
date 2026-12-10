@@ -46,7 +46,6 @@ export const GRUPOS_DEL_MENU = [
   { clave: "salon", etiqueta: "salon.texto.grupo_salon" },
   { clave: "clientes", etiqueta: null },
   { clave: "compras", etiqueta: null },
-  { clave: "proveedores", etiqueta: null },
   { clave: "carta", etiqueta: "navegacion.grupo.carta" },
   { clave: "stock", etiqueta: null },
   { clave: "produccion", etiqueta: null },
