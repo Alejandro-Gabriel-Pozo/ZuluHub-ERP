@@ -2,7 +2,8 @@
 
 import type { ResultadoDeAccion } from "../../../servidor/acciones";
 import {
-  cargarLaFacturaDeLaPantalla,
+  buscarLasFacturasDeLaPantalla,
+  cargarElComprobanteDeLaPantalla,
   crearElConceptoDeLaPantalla,
   darDeAltaElPuntoDeLaPantalla,
   desactivarElConceptoDeLaPantalla,
@@ -46,13 +47,21 @@ export async function desactivarConceptoAccion(
   return desactivarElConceptoDeLaPantalla(conceptoId, versionEsperada);
 }
 
-/** La carga de una factura (CVC-3c-2): el id del intento (la clave de idempotencia) y la sucursal elegida los liga la página con `.bind`; repetir el envío manda la misma clave y no duplica. */
-export async function cargarFacturaAccion(
+/** La carga de una factura o una nota (CVC-3c-2 y 3c-3): el id del intento (la clave de idempotencia) y la sucursal elegida los liga la página con `.bind`; repetir el envío manda la misma clave y no duplica. */
+export async function cargarComprobanteAccion(
   clave: string,
   sucursalElegida: string,
   previo: ResultadoDeCarga,
   datos: FormData,
 ): Promise<ResultadoDeCarga> {
   void previo;
-  return cargarLaFacturaDeLaPantalla(clave, sucursalElegida, datos);
+  return cargarElComprobanteDeLaPantalla(clave, sucursalElegida, datos);
+}
+
+/** Busca las facturas que una nota puede corregir (CVC-3c-3): la sucursal la liga la página con `.bind`; solo lee. */
+export async function buscarFacturasAccion(
+  sucursalElegida: string,
+  escrito: string,
+): Promise<Awaited<ReturnType<typeof buscarLasFacturasDeLaPantalla>>> {
+  return buscarLasFacturasDeLaPantalla(sucursalElegida, escrito);
 }

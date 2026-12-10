@@ -14,7 +14,9 @@ import {
   type PuntoParaLaPantalla,
 } from "../../../src/composicion/venta-sin-emision-web";
 import {
+  leerLasFacturasParaUnaNota,
   leerLosDatosParaCargar,
+  type FacturaParaLaPantalla,
   type DatosParaCargarParaLaPantalla,
   type DependenciasDeDatosParaCargarWeb,
 } from "../../../src/composicion/datos-para-cargar-web";
@@ -34,6 +36,10 @@ import {
   RUTA_DE_VENTAS_CARGADAS,
 } from "../ui/plantillas/ventas-cargadas/rutas-de-ventas-cargadas";
 import { TIPOS_CON_NUMERO_INICIAL } from "../ui/plantillas/ventas-cargadas/modelo-de-ventas-cargadas";
+import type {
+  FacturaParaLaNota,
+  ResultadoDeLaBusqueda,
+} from "../ui/plantillas/ventas-cargadas/modelo-de-carga-de-comprobante";
 import type { ResultadoDeAccion } from "./acciones";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
@@ -213,10 +219,10 @@ const opcionalDe = (datos: FormData, nombre: string): string | null => {
 };
 
 /**
- * Carga la factura (CVC-3c-2): la empresa, la persona y la sucursal las decide el servidor; la clave es el id del intento que ligó la página (doble clic y reintento son UNA carga). El cobro es un medio de pago
+ * Carga la factura o la nota (CVC-3c-2 y 3c-3; la clase y la letra del formulario arman el tipo y la factura que corrige es opcional: el servidor exige la de la nota de crédito): la empresa, la persona y la sucursal las decide el servidor; la clave es el id del intento que ligó la página (doble clic y reintento son UNA carga). El cobro es un medio de pago
  * o «Pendiente de cobro» (a cuenta). Sale bien con `{ guardado }` (la pantalla ofrece «Cargar otro»); si no, devuelve el error ya traducido y el formulario conserva lo escrito.
  */
-export async function cargarLaFacturaDeLaPantalla(
+export async function cargarElComprobanteDeLaPantalla(
   clave: string,
   sucursalElegida: string,
   datos: FormData,
@@ -227,9 +233,10 @@ export async function cargarLaFacturaDeLaPantalla(
       clave,
       sucursalElegida,
       puntoId: textoDe(datos, "punto"),
-      tipo: `FACTURA_${textoDe(datos, "letra")}`,
+      tipo: `${textoDe(datos, "clase")}_${textoDe(datos, "letra")}`,
       numero: enteroDe(textoDe(datos, "numero")),
       fecha: textoDe(datos, "fecha"),
+      facturaAsociadaId: opcionalDe(datos, "factura"),
       receptorDocumento: opcionalDe(datos, "documento"),
       receptorNombre: opcionalDe(datos, "nombre"),
       lineas: renglonesDe(datos),
@@ -248,3 +255,40 @@ export type ResultadoDeCarga = Readonly<{
   error: ErrorPublico | null;
   guardado: Readonly<{ id: string }> | null;
 }>;
+
+/** Una búsqueda de facturas: solo dígitos es el número de la factura; cualquier otra cosa, un texto (el nombre o el documento de quien compra). */
+const filtroDeLaBusqueda = (escrito: string): Record<string, string | number> => {
+  const texto = escrito.trim();
+  if (texto === "") return {};
+  return /^\d+$/.test(texto) ? { numero: Number(texto) } : { texto };
+};
+
+/**
+ * Las facturas que una nota puede corregir (CVC-3c-3; `ventas_cargadas.cargar`): las vigentes de la sucursal elegida con su saldo acreditable, por número o por nombre, con el tope del servidor. La sucursal la
+ * liga la página con `bind` y la verifica el servidor. Leer NO escribe.
+ */
+export async function buscarLasFacturasDeLaPantalla(
+  sucursalElegida: string,
+  escrito: string,
+): Promise<ResultadoDeLaBusqueda> {
+  const respuesta = await conLaEmpresa((contexto) =>
+    leerLasFacturasParaUnaNota(dependenciasDeLaCarga, contexto, {
+      sucursalElegida,
+      ...filtroDeLaBusqueda(escrito),
+    }),
+  );
+  if (!respuesta.ok) return { error: respuesta.error, facturas: [] };
+  return { error: null, facturas: respuesta.dato.map(aLaFacturaDeLaBusqueda) };
+}
+
+const aLaFacturaDeLaBusqueda = (f: FacturaParaLaPantalla): FacturaParaLaNota => ({
+  id: f.id,
+  tipo: f.tipo,
+  puntoId: f.puntoId,
+  puntoNumero: f.puntoNumero,
+  numero: f.numero,
+  total: f.total,
+  saldo: f.saldo,
+  receptorNombre: f.receptorNombre,
+  receptorDocumento: f.receptorDocumento,
+});

@@ -19,6 +19,8 @@ const FORMULARIO_DE_CARGA =
   "apps/web/ui/plantillas/ventas-cargadas/FormularioDeCargaDeComprobante.cliente.tsx";
 const FUENTE_DE_LA_CARGA =
   "Pedernal-docs, `11-especificaciones/briefs/ventas/FICHA-CVC-3c-cargar-comprobante-a-mano.md` §2 (maqueta v14, DEC-CVC-012; DEC-CVC-046); aceptada por delegación de pantallas (fila 174); quién: los tres roles (ventas_cargadas.cargar), el operador en su sucursal";
+const BUSCADOR_DE_FACTURA =
+  "apps/web/ui/plantillas/ventas-cargadas/BuscadorDeFacturaDeLaNota.cliente.tsx";
 const CARGAR = ["ventas_cargadas.cargar"] as const;
 const FICHA_DE_COMPROBANTE = "src/primitivas/comprobante-fiscal/tipos-de-comprobante.ts";
 const REQUIERE = { modulo: "venta_sin_emision", estadoDeEmpresa: ["ACTIVE"] } as const;
@@ -275,6 +277,42 @@ export const DATOS_DE_VENTA_SIN_EMISION = {
       },
     ],
     consumidores: [FORMULARIO_DE_CARGA],
+    ponerPor: CARGAR,
+    requiere: REQUIERE,
+  },
+  "clase-de-la-carga-de-comprobante": {
+    ficha: FICHA_DE_COMPROBANTE,
+    propositos: [
+      {
+        para: "Qué se carga: una factura, una nota de crédito o una nota de débito; la letra de una nota es la de la factura que corrige.",
+        fuente: FUENTE_DE_LA_CARGA,
+      },
+    ],
+    consumidores: [FORMULARIO_DE_CARGA],
+    ponerPor: CARGAR,
+    requiere: REQUIERE,
+  },
+  "busqueda-de-factura-de-la-carga-de-comprobante": {
+    ficha: "src/modulos/venta_sin_emision/consultas/datos-para-cargar.ts",
+    propositos: [
+      {
+        para: "Número o nombre con el que se busca la factura que corrige una nota (solo las vigentes de la sucursal; el servidor limita los resultados).",
+        fuente: FUENTE_DE_LA_CARGA,
+      },
+    ],
+    consumidores: [BUSCADOR_DE_FACTURA],
+    ponerPor: CARGAR,
+    requiere: REQUIERE,
+  },
+  "factura-que-corrige-de-la-carga-de-comprobante": {
+    ficha: "src/primitivas/identificadores/marca.ts",
+    propositos: [
+      {
+        para: "Factura que corrige la nota que se carga, elegida entre las que encontró la búsqueda; la nota de crédito la exige y no puede acreditar más que el saldo.",
+        fuente: FUENTE_DE_LA_CARGA,
+      },
+    ],
+    consumidores: [BUSCADOR_DE_FACTURA],
     ponerPor: CARGAR,
     requiere: REQUIERE,
   },

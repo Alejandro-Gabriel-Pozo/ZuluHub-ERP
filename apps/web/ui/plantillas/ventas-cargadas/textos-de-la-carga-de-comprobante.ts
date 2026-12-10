@@ -33,6 +33,11 @@ export type TextosDeLaCargaDeComprobante = Readonly<{
   cae: string;
   caeAyuda: string;
   guardar: string;
+  tipoFactura: string;
+  tipoNotaDeCredito: string;
+  tipoNotaDeDebito: string;
+  facturaQueCorrige: string;
+  acreditable: string;
   guardado: string;
   cargarOtro: string;
   sinConceptos: string;
@@ -69,6 +74,11 @@ export function textosDeLaCargaDeComprobante(): TextosDeLaCargaDeComprobante {
     cae: texto({}, "ventas_cargadas.carga.cae"),
     caeAyuda: texto({}, "ventas_cargadas.carga.cae_ayuda"),
     guardar: texto({}, "caja.accion.guardar"),
+    tipoFactura: texto({}, "fiscal.pantalla.tipo_factura"),
+    tipoNotaDeCredito: texto({}, "fiscal.pantalla.tipo_nota_de_credito"),
+    tipoNotaDeDebito: texto({}, "fiscal.pantalla.tipo_nota_de_debito"),
+    facturaQueCorrige: texto({}, "compras.factura.factura_que_corrige"),
+    acreditable: texto({}, "ventas_cargadas.carga.acreditable"),
     guardado: texto({}, "ventas_cargadas.carga.guardado"),
     cargarOtro: texto({}, "ventas_cargadas.carga.cargar_otro"),
     sinConceptos: texto({}, "ventas_cargadas.carga.sin_conceptos"),

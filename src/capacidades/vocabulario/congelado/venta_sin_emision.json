@@ -213,6 +213,19 @@
       "decision": "DEC-CVC-012"
     }
   },
+  "ventas_cargadas.carga.acreditable": {
+    "porDefecto": "Se puede acreditar todavía",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-la-carga-de-comprobante.ts",
+        "nombre": "textosDeLaCargaDeComprobante"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
   "ventas_cargadas.carga.sin_puntos": {
     "porDefecto": "Todavía no hay puntos de venta externos en esta sucursal.",
     "usos": [
