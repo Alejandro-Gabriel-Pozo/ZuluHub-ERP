@@ -5,12 +5,12 @@ import type { Respuesta } from "../../../../../src/capacidades/experiencia/respu
 import { Boton } from "../../componentes/Boton.cliente";
 import { Campo } from "../../componentes/Campo";
 import { Superposicion } from "../../patrones/Superposicion";
+import { RenglonesDeLaSeccion } from "../venta/RenglonesDeLaSeccion.cliente";
 import { HojaDeProducto, type LineaElegida } from "../venta/HojaDeProducto.cliente";
 import estilosDeLaVenta from "../venta/VentaRapida.module.css";
 import {
   formaDeCantidad,
   precioDeLaTarjeta,
-  productosVisibles,
   sePuedeAgregar,
   textoSinResultados,
   tieneOpciones,
@@ -18,6 +18,7 @@ import {
   type SeccionDeLaVenta,
   type TextosDeLaVenta,
 } from "../venta/modelo-de-venta-rapida";
+import { precioDelMiembro, productosVisibles } from "../venta/modelo-de-familias-en-el-pos";
 import type { CotizacionDeLaVenta } from "../venta/modelo-de-la-cuenta";
 
 export type PropsDeCatalogoDeLaMesa = Readonly<{
@@ -63,6 +64,25 @@ export function CatalogoDeLaMesa({
     [productos, secciones, busqueda, seccionId],
   );
   const formaAbierta = abierto === null ? null : formaDeCantidad(abierto);
+  /** La tarjeta de un producto; `etiqueta` es lo que se lee (el nombre en la familia dentro del desplegable). Lo que se agrega a la mesa es siempre el producto, con su nombre completo. */
+  const tarjeta = (p: ProductoDeLaVenta, etiqueta: string, enFamilia: boolean) => (
+    <button
+      type="button"
+      className={estilosDeLaVenta["tarjeta"]}
+      disabled={!sePuedeAgregar(p) || ocupado}
+      onClick={() => {
+        if (productoBloqueado.current !== p.id) setAbierto(p);
+      }}
+    >
+      <span className={estilosDeLaVenta["nombre"]}>{etiqueta}</span>
+      {tieneOpciones(p) ? (
+        <span className={estilosDeLaVenta["subtitulo"]}>{textos.conOpciones}</span>
+      ) : null}
+      <span className={estilosDeLaVenta["precio"]}>
+        {enFamilia ? precioDelMiembro(p, textos) : precioDeLaTarjeta(p, textos)}
+      </span>
+    </button>
+  );
 
   const cerrarHoja = () => {
     productoBloqueado.current = abierto?.id ?? null;
@@ -132,26 +152,7 @@ export function CatalogoDeLaMesa({
           {grupo.seccion === null ? null : (
             <h2 className={estilosDeLaVenta["titulo"]}>{grupo.seccion.nombre}</h2>
           )}
-          <ul className={estilosDeLaVenta["grilla"]}>
-            {grupo.productos.map((p) => (
-              <li key={p.id}>
-                <button
-                  type="button"
-                  className={estilosDeLaVenta["tarjeta"]}
-                  disabled={!sePuedeAgregar(p) || ocupado}
-                  onClick={() => {
-                    if (productoBloqueado.current !== p.id) setAbierto(p);
-                  }}
-                >
-                  <span className={estilosDeLaVenta["nombre"]}>{p.nombre}</span>
-                  {tieneOpciones(p) ? (
-                    <span className={estilosDeLaVenta["subtitulo"]}>{textos.conOpciones}</span>
-                  ) : null}
-                  <span className={estilosDeLaVenta["precio"]}>{precioDeLaTarjeta(p, textos)}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          <RenglonesDeLaSeccion grupo={grupo} textos={textos} tarjeta={tarjeta} />
         </section>
       ))}
       <Superposicion

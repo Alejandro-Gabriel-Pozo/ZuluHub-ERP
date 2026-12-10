@@ -22,7 +22,13 @@ type Pagina = {
   productos: unknown[];
   siguiente: { nombreClave: string; id: string } | null;
 };
-const producto = (n: number) => ({
+const GASEOSAS = { id: "f1", nombre: "Gaseosas" };
+const producto = (
+  n: number,
+  familia: { id: string; nombre: string } | null = null,
+  nombreEnLaFamilia: string | null = null,
+  posicionEnLaFamilia: number | null = familia === null ? null : 1,
+) => ({
   id: `p${n}`,
   nombre: `Producto ${n}`,
   seccionId: null,
@@ -32,6 +38,9 @@ const producto = (n: number) => ({
   precio: { tipo: "BASE", importe: "10.000000" },
   variante: null,
   grupos: [],
+  familia,
+  nombreEnLaFamilia,
+  posicionEnLaFamilia,
   // Un dato interno que la pantalla no debe ver: la lista blanca lo descarta.
   claveInterna: "secreto",
 });
@@ -78,6 +87,32 @@ describe("cargarVentaRapida", () => {
     expect(r.dato.secciones).toEqual([{ id: "s1", nombre: "Bebidas" }]);
     expect(r.dato.productos.map((p) => p.id)).toEqual(["p1", "p2", "p3"]);
     expect(JSON.stringify(r)).not.toContain("secreto");
+  });
+
+  it("FAM-3: la familia queda solo donde hay un grupo, con TODAS las páginas juntas; un producto solo sale suelto y el nombre corto no se filtra a otro", async () => {
+    const { d } = montar((n) =>
+      Promise.resolve(
+        ok({
+          secciones: [],
+          // Un miembro por página (la familia se arma entre páginas) y un tercero solo en otra familia.
+          productos: [
+            n === 1 ? producto(1, GASEOSAS, "Zero") : null,
+            n === 2 ? producto(2, GASEOSAS, null) : null,
+            n === 3 ? producto(3, { id: "f2", nombre: "Cafés" }, "Cortado") : null,
+          ].filter((p) => p !== null),
+          siguiente: n < 3 ? { nombreClave: `p${n}`, id: ID } : null,
+        } satisfies Pagina),
+      ),
+    );
+    const r = await cargarVentaRapida(d, contexto, SUCURSAL);
+    if (!r.ok) throw new Error("se esperaba ok");
+    expect(r.dato.productos.map((p) => [p.id, p.familia?.id ?? null, p.nombreEnLaFamilia])).toEqual(
+      [
+        ["p1", "f1", "Zero"],
+        ["p2", "f1", null],
+        ["p3", null, null],
+      ],
+    );
   });
 
   it("si quedan más páginas que el tope, lo dice (`incompleta`) en vez de mostrar una lista parcial como completa", async () => {
