@@ -1,8 +1,5 @@
 import { ErrorDeValor } from "../cantidad/errores";
-import {
-  formatearDecimalFijo,
-  parsearDecimalFijo,
-} from "../cantidad/decimal-fijo";
+import { formatearDecimalFijo, parsearDecimalFijo } from "../cantidad/decimal-fijo";
 import { exactoDeImporte } from "../dinero/monto-exacto";
 import { importeDesdeTexto } from "../dinero/importe";
 import { prorratear } from "../dinero/prorrateo";
