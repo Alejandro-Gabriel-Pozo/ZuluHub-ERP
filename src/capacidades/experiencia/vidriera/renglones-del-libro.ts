@@ -20,9 +20,6 @@ export function renglonesDelLibro(
   agrupar: boolean = AGRUPAR_FAMILIAS_EN_EL_LIBRO,
 ): readonly RenglonDelLibro[] {
   const familias = agrupar ? (seccion.familias ?? []) : [];
-  if (familias.length === 0) {
-    return seccion.productos.map((producto) => ({ tipo: "producto", producto }));
-  }
   const familiaDe = new Map<string, VistaDeFamilia>();
   for (const familia of familias) {
     for (const miembro of familia.productos) {
