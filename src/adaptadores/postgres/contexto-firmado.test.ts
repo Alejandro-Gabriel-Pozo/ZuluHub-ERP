@@ -17,18 +17,17 @@ import {
   FORMA_DEL_ROL_DE_CARGA,
   VIGENCIA_DEL_CONTEXTO_EN_S,
   PEDERNAL_CLAVE_CONTEXTO,
-  ROLES_DE_SESION_DE_PLATAFORMA,
   actorFirmado,
   firmarCarga,
   firmarAhora,
   firmarContexto,
   leerClaveDeContexto,
   rolDeContexto,
-  rolDeSesionDePlataforma,
   usuarioFirmado,
   type ClaveDeContexto,
 } from "./contexto-firmado";
 import { ErrorDeConfiguracion } from "./errores";
+import { ROLES_DE_SESION_DE_PLATAFORMA } from "./roles-de-sesion";
 
 const EMPRESA = "11111111-1111-4111-8111-111111111111";
 const PERSONA = "22222222-2222-4222-8222-222222222222";
@@ -638,10 +637,6 @@ describe("firmarContexto con el login de plataforma de la consola (H-5a)", () =>
     return JSON.parse(Buffer.from(hex, "hex").toString("utf8")) as Record<string, unknown>;
   };
 
-  it("la lista de lo permitido es exactamente el login de escritura y el de solo lectura", () => {
-    expect([...ROLES_DE_SESION_DE_PLATAFORMA]).toEqual(["pedernal_plataforma", LECTURA]);
-  });
-
   it("con el login de lectura firma u con ese nombre y deja igual el resto de la carga", () => {
     const con = carga(firmarContexto(CLAVE, plataforma, AHORA_EN_S, LECTURA));
     const sin = carga(firmarContexto(CLAVE, plataforma, AHORA_EN_S));
@@ -713,74 +708,5 @@ describe("firmarContexto con el login de plataforma de la consola (H-5a)", () =>
         expect(() => firmarContexto(CLAVE, otro, AHORA_EN_S, rol)).toThrow(RangeError);
       }
     }
-  });
-});
-
-describe("rolDeSesionDePlataforma: el login sale del usuario de la cadena y solo si está permitido", () => {
-  const VARIABLE = "PEDERNAL_DB_PLATAFORMA";
-  const CLAVE_DE_LA_CADENA = "clave-inventada-de-la-cadena";
-
-  it.each(["pedernal_plataforma", "pedernal_plataforma_lectura"])(
-    "devuelve %s cuando es el usuario de la cadena",
-    (usuario) => {
-      expect(
-        rolDeSesionDePlataforma(
-          `postgres://${usuario}:${CLAVE_DE_LA_CADENA}@host.test:5432/base?sslmode=require`,
-          VARIABLE,
-        ),
-      ).toBe(usuario);
-    },
-  );
-
-  it("lee el usuario aunque venga codificado en la URL", () => {
-    expect(
-      rolDeSesionDePlataforma(
-        "postgres://pedernal_plataforma%5Flectura:c@host.test/base",
-        VARIABLE,
-      ),
-    ).toBe("pedernal_plataforma_lectura");
-  });
-
-  it.each([
-    ["otro usuario", "postgres://postgres:c@host.test/base"],
-    ["el de la aplicación", "postgres://pedernal_app:c@host.test/base"],
-    ["con un sufijo", "postgres://pedernal_plataforma_lectura_x:c@host.test/base"],
-    ["con mayúsculas", "postgres://Pedernal_Plataforma:c@host.test/base"],
-    ["sin usuario", "postgres://host.test/base"],
-    ["con usuario vacío", "postgres://:c@host.test/base"],
-    ["no es una URL", "esto no es una cadena"],
-    ["vacía", ""],
-    ["con una codificación rota", "postgres://%E0%A4%A:c@host.test/base"],
-  ])(
-    "falla cerrado con %s: ErrorDeConfiguracion que nombra la variable y nada de la cadena",
-    (_nombre, cadena) => {
-      let error: unknown;
-      try {
-        rolDeSesionDePlataforma(cadena, VARIABLE);
-      } catch (e) {
-        error = e;
-      }
-      expect(error).toBeInstanceOf(ErrorDeConfiguracion);
-      const mensaje = (error as Error).message;
-      expect(mensaje).toContain(VARIABLE);
-      expect(mensaje).not.toContain("host.test");
-      expect(mensaje).not.toContain("postgres");
-      if (cadena !== "") expect(mensaje).not.toContain(cadena);
-    },
-  );
-
-  it("el mensaje de un usuario no permitido no lo repite", () => {
-    let error: unknown;
-    try {
-      rolDeSesionDePlataforma(
-        `postgres://un-usuario-raro:${CLAVE_DE_LA_CADENA}@host.test/base`,
-        VARIABLE,
-      );
-    } catch (e) {
-      error = e;
-    }
-    const mensaje = (error as Error).message;
-    expect(mensaje).not.toContain("un-usuario-raro");
-    expect(mensaje).not.toContain(CLAVE_DE_LA_CADENA);
   });
 });

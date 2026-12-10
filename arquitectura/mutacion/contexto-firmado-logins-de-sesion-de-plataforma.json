@@ -1,7 +1,0 @@
-{
-  "grupo": "contexto firmado: logins de sesión de plataforma",
-  "archivos": "src/adaptadores/postgres/contexto-firmado.ts:78-101,src/adaptadores/postgres/contexto-firmado.ts:246-271",
-  "minutos": 3,
-  "pruebas": "src/adaptadores/postgres/contexto-firmado.test.ts src/composicion/rol-de-sesion-de-plataforma.test.ts",
-  "nivel": "CRITICO"
-}

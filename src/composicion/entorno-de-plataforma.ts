@@ -4,10 +4,8 @@ import {
   PEDERNAL_AUTH_SECRETO_PLATAFORMA,
   PEDERNAL_HOST_DE_LA_CONSOLA,
 } from "../adaptadores/autenticacion/configuracion";
-import {
-  PEDERNAL_CLAVE_CONTEXTO,
-  rolDeSesionDePlataforma,
-} from "../adaptadores/postgres/contexto-firmado";
+import { PEDERNAL_CLAVE_CONTEXTO } from "../adaptadores/postgres/contexto-firmado";
+import { rolDeSesionDePlataforma } from "../adaptadores/postgres/roles-de-sesion";
 import { PEDERNAL_SECRETO_INVITACIONES } from "../adaptadores/tokens/tokens-hmac";
 import {
   FORMA_DE_CADENA_DE_POSTGRES,
