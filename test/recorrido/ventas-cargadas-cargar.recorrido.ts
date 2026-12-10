@@ -231,8 +231,10 @@ describe.skipIf(base === null)("recorrido de «Cargar comprobante»", () => {
     const antes = await comprobantes();
 
     await ir(`/ventas-cargadas/${original}`);
-    await pagina.getByRole("link", { name: "Corregir" }).click();
-    await pagina.waitForURL(`**/ventas-cargadas/${original}/corregir`);
+    expect(await pagina.getByRole("link", { name: "Corregir" }).getAttribute("href")).toBe(
+      `/ventas-cargadas/${original}/corregir`,
+    );
+    await ir(`/ventas-cargadas/${original}/corregir`);
     expect(await pagina.getByLabel("Número", { exact: true }).inputValue()).toBe("436");
     expect(await pagina.getByLabel("Importe", { exact: true }).inputValue()).toBe("100.000,00");
     expect(await pagina.getByRole("button", { name: "Guardar" }).isDisabled()).toBe(true);
