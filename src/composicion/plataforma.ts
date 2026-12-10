@@ -11,7 +11,6 @@ import {
 import {
   PEDERNAL_CLAVE_CONTEXTO,
   leerClaveDeContexto,
-  rolDeSesionDePlataforma,
 } from "../adaptadores/postgres/contexto-firmado";
 import { crearLecturaDeDerechosDeUso } from "../adaptadores/postgres/derechos-de-uso";
 import {
@@ -105,8 +104,8 @@ import type { Tokens } from "../puertos/tokens";
 import { registrandoFallosDeEntorno, entornoDelProceso, type FuenteDeEntorno } from "./entorno";
 import { ErrorDeConfiguracion } from "../adaptadores/postgres/errores";
 import {
-  PEDERNAL_DB_PLATAFORMA,
   PEDERNAL_HOSTS_PROTEGIDOS,
+  conexionDePlataforma,
   valoresDeLaPiezaDePlataforma,
 } from "./entorno-de-plataforma";
 import { contextoDePlataforma } from "./contextos";
@@ -177,11 +176,7 @@ export function armarPlataforma(opciones: OpcionesDePlataforma = {}) {
     registrandoFallosDeEntorno(registrar, () => {
       const valores = valoresDeLaPiezaDePlataforma(fuente(), "transacciones-de-plataforma");
       return {
-        urls: { PLATAFORMA: valores[PEDERNAL_DB_PLATAFORMA] },
-        rolDeSesion: rolDeSesionDePlataforma(
-          valores[PEDERNAL_DB_PLATAFORMA],
-          PEDERNAL_DB_PLATAFORMA,
-        ),
+        ...conexionDePlataforma(valores),
         clave: leerClaveDeContexto(valores[PEDERNAL_CLAVE_CONTEXTO]),
         maximoDeConexiones: CONEXIONES_POR_POOL,
       } as const;
