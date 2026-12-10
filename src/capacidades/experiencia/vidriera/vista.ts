@@ -16,11 +16,13 @@ import { LARGO_MAXIMO_DEL_NOMBRE_DE_ELECCION } from "../../../primitivas/texto/n
 import { guiaDeLaCarta, type VistaDeGuia } from "./guia";
 
 import { unirConO } from "./unir-con-o";
-import { familiasParaLaVista, type VistaDeFamilia } from "./familias-de-la-vista";
+import {
+  familiasParaLaVista,
+  type VistaDeFamilia as FamiliaDeLaVista,
+} from "./familias-de-la-vista";
 import type { PrecioDeMiembro } from "./precio-unico-de-la-familia";
 import { listaDePreciosDelProducto, type GrupoDePrecios, type ListaDePrecios } from "./precios";
 
-export type { VistaDeFamilia } from "./familias-de-la-vista";
 export type { VistaDeGrupoDeGuia, VistaDeGuia, VistaDeOpcionDeGuia } from "./guia";
 
 /**
@@ -70,6 +72,9 @@ export type VistaDeProducto = Readonly<{
   adicionales: readonly VistaDeGrupo[];
   foto: VistaDeFoto | null;
 }>;
+
+/** Una familia de la sección que la carta dibuja agrupada (FAM-2c/2d): su nombre, sus productos con el nombre dentro del grupo y su `forma` ya decidida (`formaDeLaFamilia`). */
+export type VistaDeFamilia = FamiliaDeLaVista<VistaDeProducto>;
 
 export type VistaDeSeccion = Readonly<{
   /** El ancla: `…/<código>#<slug>` lleva a la sección (§3.3). */
