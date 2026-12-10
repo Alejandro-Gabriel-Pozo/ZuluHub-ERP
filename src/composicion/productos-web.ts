@@ -30,7 +30,10 @@ import {
  */
 
 export type DependenciasDeProductosWeb = Readonly<{
-  consultas: () => Pick<ConsultasDeCatalogo, "listarProductos" | "hayProductos">;
+  consultas: () => Pick<
+    ConsultasDeCatalogo,
+    "listarProductos" | "hayProductos" | "hayProductosSinPrecio"
+  >;
   respuesta: DependenciasDeRespuesta;
 }>;
 
@@ -102,6 +105,22 @@ export async function hayProductosCargados(
 ): Promise<Respuesta<boolean>> {
   try {
     return aRespuesta(await d.consultas().hayProductos(contexto), d.respuesta, (hay) => hay);
+  } catch (excepcion) {
+    return aRespuestaDeExcepcion(excepcion, d.respuesta);
+  }
+}
+
+/** ¿Hay un producto activo que se vende y muestra «Sin precio»? Es una LECTURA de una sola sentencia (`productos.ver`): no escribe ni audita. */
+export async function hayProductosSinPrecioCargado(
+  d: DependenciasDeProductosWeb,
+  contexto: ContextoOperativo,
+): Promise<Respuesta<boolean>> {
+  try {
+    return aRespuesta(
+      await d.consultas().hayProductosSinPrecio(contexto),
+      d.respuesta,
+      (hay) => hay,
+    );
   } catch (excepcion) {
     return aRespuestaDeExcepcion(excepcion, d.respuesta);
   }
