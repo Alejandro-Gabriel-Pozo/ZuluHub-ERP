@@ -11,8 +11,6 @@ import estilosDeLaVenta from "../venta/VentaRapida.module.css";
 import {
   formaDeCantidad,
   precioDeLaTarjeta,
-  precioDelMiembro,
-  productosVisibles,
   sePuedeAgregar,
   textoSinResultados,
   tieneOpciones,
@@ -20,6 +18,7 @@ import {
   type SeccionDeLaVenta,
   type TextosDeLaVenta,
 } from "../venta/modelo-de-venta-rapida";
+import { precioDelMiembro, productosVisibles } from "../venta/modelo-de-familias-en-el-pos";
 import type { CotizacionDeLaVenta } from "../venta/modelo-de-la-cuenta";
 
 export type PropsDeCatalogoDeLaMesa = Readonly<{

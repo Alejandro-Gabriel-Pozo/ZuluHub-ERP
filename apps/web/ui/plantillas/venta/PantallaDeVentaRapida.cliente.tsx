@@ -30,8 +30,6 @@ import {
   cantidadParaLeer,
   formaDeCantidad,
   precioDeLaTarjeta,
-  precioDelMiembro,
-  productosVisibles,
   sePuedeAgregar,
   textoSinResultados,
   tieneOpciones,
@@ -39,6 +37,7 @@ import {
   type SeccionDeLaVenta,
   type TextosDeLaVenta,
 } from "./modelo-de-venta-rapida";
+import { precioDelMiembro, productosVisibles } from "./modelo-de-familias-en-el-pos";
 import {
   agregarALaCuenta,
   cambiarCantidad,

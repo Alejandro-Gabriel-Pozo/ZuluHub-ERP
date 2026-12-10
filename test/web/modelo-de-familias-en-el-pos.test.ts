@@ -4,6 +4,8 @@ import {
   precioDelMiembro,
   productosVisibles,
   renglonesDeLaSeccion,
+} from "../../apps/web/ui/plantillas/venta/modelo-de-familias-en-el-pos";
+import {
   textosDeLaVenta,
   type ProductoDeLaVenta,
 } from "../../apps/web/ui/plantillas/venta/modelo-de-venta-rapida";

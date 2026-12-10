@@ -11,7 +11,6 @@ import {
   fraccionesOfrecidas,
   nombreDeLaUnidad,
   precioDeLaTarjeta,
-  productosVisibles,
   rotuloDeFraccion,
   sePuedeAgregar,
   sumarCantidades,
@@ -20,6 +19,7 @@ import {
   tieneOpciones,
   type ProductoDeLaVenta,
 } from "../../apps/web/ui/plantillas/venta/modelo-de-venta-rapida";
+import { productosVisibles } from "../../apps/web/ui/plantillas/venta/modelo-de-familias-en-el-pos";
 import {
   agregarALaCuenta,
   cambiarCantidad,

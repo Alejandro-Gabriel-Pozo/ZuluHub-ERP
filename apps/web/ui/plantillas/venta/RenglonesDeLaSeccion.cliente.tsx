@@ -3,12 +3,8 @@
 import { useState, type ReactNode } from "react";
 import { FamiliaDesplegable } from "./FamiliaDesplegable.cliente";
 import estilos from "./VentaRapida.module.css";
-import {
-  precioDeLaFamilia,
-  type GrupoDeSeccion,
-  type ProductoDeLaVenta,
-  type TextosDeLaVenta,
-} from "./modelo-de-venta-rapida";
+import { type ProductoDeLaVenta, type TextosDeLaVenta } from "./modelo-de-venta-rapida";
+import { precioDeLaFamilia, type GrupoDeSeccion } from "./modelo-de-familias-en-el-pos";
 
 export type PropsDeRenglonesDeLaSeccion = Readonly<{
   grupo: GrupoDeSeccion;
