@@ -26,7 +26,7 @@ import { DECIMALES_DE_CANTIDAD, UNIDADES_POR_ENTERO } from "./movimiento";
  */
 
 /**
- * Parámetros de Diseño (brief §7 ter), una sola vez. La tolerancia de intervalo es de Diseño; los mínimos son SUPUESTOS hasta la fase de
+ * Parámetros de Diseño (brief §7 ter), una sola vez. La tolerancia de intervalo es de Diseño; los mínimos son SUPUESTOS (DEC-STK-022) hasta la fase de
  * observación. Cambiarlos es un cambio de Diseño con fecha y motivo en el brief. Previene: el mismo número escrito en la pantalla y en la consulta.
  */
 export const PARAMETROS_DE_DIFERENCIA_OBSERVADA = {
