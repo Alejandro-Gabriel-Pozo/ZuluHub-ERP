@@ -23,6 +23,7 @@ const agua = producto("Agua 500 cc", "$ 1.000");
 const jugo = producto("Jugo de naranja", "$ 2.500");
 const familia: VistaDeFamilia = {
   nombre: "Gaseosas",
+  precioUnico: null,
   productos: [
     { producto: zero, nombreEnLaFamilia: "Zero" },
     { producto: pomelo, nombreEnLaFamilia: null },
@@ -53,6 +54,21 @@ describe("renglonesDelLibro (FAM-2c)", () => {
       { tipo: "producto", producto: agua },
       { tipo: "familia", familia },
       { tipo: "producto", producto: jugo },
+    ]);
+  });
+
+  it("un producto que figura en dos familias queda en la primera y no se dibuja dos veces", () => {
+    const otra: VistaDeFamilia = {
+      nombre: "Otra",
+      precioUnico: null,
+      productos: [
+        { producto: pomelo, nombreEnLaFamilia: null },
+        { producto: jugo, nombreEnLaFamilia: null },
+      ],
+    };
+    expect(renglonesDelLibro(seccion([pomelo, zero, jugo], [familia, otra]))).toEqual([
+      { tipo: "familia", familia },
+      { tipo: "familia", familia: otra },
     ]);
   });
 

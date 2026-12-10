@@ -816,13 +816,14 @@ describe("las familias de una sección llegan a la vista (FAM-2c)", () => {
     expect(seccion.familias).toEqual([
       {
         nombre: "Bebidas",
+        precioUnico: null,
         productos: [
           { producto: seccion.productos[0], nombreEnLaFamilia: "Uno" },
           { producto: seccion.productos[1], nombreEnLaFamilia: null },
         ],
       },
     ]);
-    expect(Object.keys(seccion.familias![0]!)).toEqual(["nombre", "productos"]);
+    expect(Object.keys(seccion.familias![0]!)).toEqual(["nombre", "precioUnico", "productos"]);
     expect(seccion.productos[0]?.nombre).toBe(a!.nombre);
   });
 
@@ -835,6 +836,94 @@ describe("las familias de una sección llegan a la vista (FAM-2c)", () => {
     ]);
     expect(v.secciones[0]?.familias).toBeUndefined();
     expect(v.secciones[0]?.productos).toHaveLength(4);
+  });
+
+  describe("precio único de la familia (FAM-2d)", () => {
+    const sencillo = (p: NonNullable<typeof a>, id: string, precioBase: string) => ({
+      ...p,
+      id,
+      precioBase,
+      tamanos: [],
+      obligatorios: [],
+      adicionales: [],
+    });
+    const armarCon = (
+      productos: ReturnType<typeof sencillo>[],
+      miembros: { id: string; corto: string | null }[],
+    ) =>
+      armarVistaDeVidriera(
+        {
+          ...base,
+          secciones: [
+            { id: "s", nombre: "Gaseosas", productos, familias: [familia("Gaseosas", miembros)] },
+          ],
+        },
+        "/x",
+      ).secciones[0]!.familias![0]!;
+    const miembros = [
+      { id: "p1", corto: "Zero" },
+      { id: "p2", corto: "Pomelo" },
+      { id: "p3", corto: null },
+    ];
+
+    it("todos al mismo precio: la familia lleva el precio una vez", () => {
+      const f = armarCon(
+        [
+          sencillo(a!, "p1", "2000.00"),
+          sencillo(b!, "p2", "2000"),
+          sencillo(c!, "p3", "2000.000000"),
+        ],
+        miembros,
+      );
+      expect(f.precioUnico).toBe("$ 2.000");
+      expect(f.productos.map((m) => m.producto.precioEnLista)).toEqual([
+        "$ 2.000",
+        "$ 2.000",
+        "$ 2.000",
+      ]);
+    });
+
+    it("uno distinto por un centavo: sin precio único, cada producto con el suyo", () => {
+      const f = armarCon(
+        [
+          sencillo(a!, "p1", "2000.00"),
+          sencillo(b!, "p2", "2000.00"),
+          sencillo(c!, "p3", "2000.01"),
+        ],
+        miembros,
+      );
+      expect(f.precioUnico).toBeNull();
+      expect(f.productos.map((m) => m.producto.precioEnLista)).toEqual([
+        "$ 2.000",
+        "$ 2.000",
+        "$ 2.000,01",
+      ]);
+    });
+
+    it("un miembro con medidas (más de un precio) deja a la familia sin precio único", () => {
+      const conMedidas = {
+        ...sencillo(c!, "p3", "2000.00"),
+        tamanos: [
+          { nombre: "Chico", recargo: "0" },
+          { nombre: "Grande", recargo: "500" },
+        ],
+      };
+      const f = armarCon(
+        [sencillo(a!, "p1", "2000.00"), sencillo(b!, "p2", "2000.00"), conMedidas],
+        miembros,
+      );
+      expect(f.precioUnico).toBeNull();
+    });
+
+    it("el miembro sin precio calculable queda fuera de la cuenta: los demás, al mismo precio, sí lo tienen", () => {
+      const roto = sencillo(c!, "p3", "esto no es un precio");
+      const f = armarCon(
+        [sencillo(a!, "p1", "2000.00"), sencillo(b!, "p2", "2000.00"), roto],
+        miembros,
+      );
+      expect(f.productos).toHaveLength(2);
+      expect(f.precioUnico).toBe("$ 2.000");
+    });
   });
 
   it("un producto en dos familias entra en la primera y no se repite", () => {

@@ -13,6 +13,7 @@ export function ItemDelLibro({
   alAbrir,
   indice,
   nombreVisible,
+  sinPrecio = false,
 }: Readonly<{
   producto: VistaDeProducto;
   textos: TextosDeVidriera;
@@ -20,13 +21,15 @@ export function ItemDelLibro({
   indice: string;
   /** Dentro de una familia, el nombre que se ve en el enlace (el corto); sin él, el nombre completo. La dirección y el producto que se abre son siempre los del producto. */
   nombreVisible?: string;
+  /** El precio ya lo dice el título de la familia (todos cuestan lo mismo): la línea no lo repite. */
+  sinPrecio?: boolean;
 }>) {
   const idPrecio = `${indice}-p`;
   const idAgotado = `${indice}-a`;
   const idDescripcion = `${indice}-d`;
   const idGuarnicion = `${indice}-g`;
   const describe = [
-    idPrecio,
+    ...(sinPrecio ? [] : [idPrecio]),
     ...(producto.agotado ? [idAgotado] : []),
     ...(producto.descripcion === null ? [] : [idDescripcion]),
     ...(producto.guarnicion === null ? [] : [idGuarnicion]),
@@ -74,9 +77,11 @@ export function ItemDelLibro({
           </p>
         ) : null}
       </div>
-      <p id={idPrecio} className={estilos["precio"]}>
-        {producto.precioEnLista}
-      </p>
+      {sinPrecio ? null : (
+        <p id={idPrecio} className={estilos["precio"]}>
+          {producto.precioEnLista}
+        </p>
+      )}
     </li>
   );
 }

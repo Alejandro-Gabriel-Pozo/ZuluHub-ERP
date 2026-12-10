@@ -859,7 +859,10 @@ describe("PlantillaLibro: familias (FAM-2c; SUPUESTO P-2, DEC-CAT-032)", () => {
   const jugo = productoDePrueba("Jugo de naranja", 805, { precioEnLista: "$ 2.500" });
 
   /** Una sola sección «Bebidas»: un suelto, la familia «Gaseosas» (3 productos, precios distintos, uno sin nombre corto) y otro suelto. */
-  function conFamilia(modelo: VistaDeVidriera["modelo"] = "LIBRO"): VistaDeVidriera {
+  function conFamilia(
+    modelo: VistaDeVidriera["modelo"] = "LIBRO",
+    precioUnico: string | null = null,
+  ): VistaDeVidriera {
     const productos = [agua, zero, jugo, pomelo, sprite];
     return {
       ...vidrieraDePrueba({ modelo }),
@@ -871,6 +874,7 @@ describe("PlantillaLibro: familias (FAM-2c; SUPUESTO P-2, DEC-CAT-032)", () => {
           familias: [
             {
               nombre: "Gaseosas",
+              precioUnico,
               productos: [
                 { producto: zero, nombreEnLaFamilia: "Zero" },
                 { producto: pomelo, nombreEnLaFamilia: "Pomelo" },
@@ -941,6 +945,50 @@ describe("PlantillaLibro: familias (FAM-2c; SUPUESTO P-2, DEC-CAT-032)", () => {
     await abrir(conFamilia());
     await irALaSeccion(1);
     expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
+  });
+
+  it("familia de un solo precio: el precio una vez junto al título y los nombres debajo, sin repetirlo", async () => {
+    entorno();
+    await abrir(conFamilia("LIBRO", "$ 1.900"));
+    await irALaSeccion(1);
+    const titulo = hoja().querySelector("h3") as HTMLElement;
+    expect(titulo.textContent).toBe("Gaseosas");
+    expect(titulo.nextElementSibling?.textContent).toBe("$ 1.900");
+    const grupo = hoja().querySelector(`ul[aria-labelledby="${titulo.id}"]`) as HTMLElement;
+    expect(grupo.getAttribute("aria-describedby")).toBe(titulo.nextElementSibling?.id);
+    const filas = Array.from(grupo.querySelectorAll("li")).map((li) => [
+      li.querySelector("a")?.textContent,
+      li.querySelector("[class*='precio']"),
+    ]);
+    expect(filas).toEqual([
+      ["Zero", null],
+      ["Pomelo", null],
+      ["Sprite 500 cc", null],
+    ]);
+    // El precio de los sueltos sigue en cada uno; el de la familia se dice una sola vez.
+    expect(
+      Array.from(hoja().querySelectorAll("[class*='precio']")).map((e) => e.textContent),
+    ).toEqual(["$ 1.000", "$ 1.900", "$ 2.500"]);
+  });
+
+  it("familia de un solo precio: los nombres abren cada producto y la hoja no tiene violaciones de accesibilidad", async () => {
+    entorno();
+    await abrir(conFamilia("LIBRO", "$ 1.900"));
+    await irALaSeccion(1);
+    const enlace = hoja().querySelector(
+      `a[data-segmento="${pomelo.segmento}"]`,
+    ) as HTMLAnchorElement;
+    expect(enlace.textContent).toBe("Pomelo");
+    expect(enlace.getAttribute("href")).toBe(pomelo.href);
+    expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
+  });
+
+  it("con Lista, un precio único de la familia no cambia nada: cada producto sigue con su nombre y su precio", async () => {
+    entorno();
+    await abrir(conFamilia("LISTA", "$ 1.900"));
+    expect(document.querySelector("h3")).toBeNull();
+    expect(document.body.textContent).not.toContain("Gaseosas");
+    expect(document.body.textContent).toContain("$ 2.000");
   });
 
   it("una sección sin familias sale idéntica a antes (sin títulos de grupo)", async () => {

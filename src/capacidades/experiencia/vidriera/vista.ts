@@ -17,6 +17,7 @@ import { LARGO_MAXIMO_DEL_NOMBRE_DE_ELECCION } from "../../../primitivas/texto/n
 import { guiaDeLaCarta, type VistaDeGuia } from "./guia";
 
 import { unirConO } from "./unir-con-o";
+import { laFamiliaTieneUnSoloPrecio, type PrecioDeMiembro } from "./precio-unico-de-la-familia";
 import { listaDePreciosDelProducto, type GrupoDePrecios, type ListaDePrecios } from "./precios";
 
 export type { VistaDeGrupoDeGuia, VistaDeGuia, VistaDeOpcionDeGuia } from "./guia";
@@ -75,6 +76,8 @@ export type VistaDeProducto = Readonly<{
  */
 export type VistaDeFamilia = Readonly<{
   nombre: string;
+  /** «$ 2.000» si todos sus productos cuestan exactamente lo mismo (`laFamiliaTieneUnSoloPrecio`): la familia se dibuja con el precio una vez; `null` si los precios difieren. */
+  precioUnico: string | null;
   productos: readonly Readonly<{ producto: VistaDeProducto; nombreEnLaFamilia: string | null }>[];
 }>;
 
@@ -234,15 +237,20 @@ function anclasDeSecciones(nombres: readonly string[]): readonly string[] {
  */
 function familiasParaLaVista(
   familias: SeccionPublicada["familias"],
-  porId: ReadonlyMap<string, VistaDeProducto>,
+  porId: ReadonlyMap<string, { producto: VistaDeProducto; precio: PrecioDeMiembro }>,
 ): readonly VistaDeFamilia[] {
   const usados = new Set<string>();
   return (familias ?? []).flatMap((familia): VistaDeFamilia[] => {
     const productos = familia.productos.flatMap((miembro) => {
-      const producto = porId.get(miembro.productoId);
-      if (producto === undefined || usados.has(miembro.productoId)) return [];
+      const visto = porId.get(miembro.productoId);
+      if (visto === undefined || usados.has(miembro.productoId)) return [];
       return [
-        { productoId: miembro.productoId, producto, nombreEnLaFamilia: miembro.nombreEnLaFamilia },
+        {
+          productoId: miembro.productoId,
+          producto: visto.producto,
+          precio: visto.precio,
+          nombreEnLaFamilia: miembro.nombreEnLaFamilia,
+        },
       ];
     });
     if (productos.length < 2) return [];
@@ -250,6 +258,10 @@ function familiasParaLaVista(
     return [
       {
         nombre: familia.nombre,
+        // El precio que se dice una vez es el de la lista de cualquiera de ellos: todos son idénticos.
+        precioUnico: laFamiliaTieneUnSoloPrecio(productos.map((m) => m.precio))
+          ? (productos[0] as { producto: VistaDeProducto }).producto.precioEnLista
+          : null,
         productos: productos.map(({ producto, nombreEnLaFamilia }) => ({
           producto,
           nombreEnLaFamilia,
@@ -332,7 +344,7 @@ export function armarVistaDeVidriera(
   let indice = 0;
   const secciones = vidriera.secciones.flatMap((seccion, i): VistaDeSeccion[] => {
     const ancla = anclas[i] as string;
-    const porId = new Map<string, VistaDeProducto>();
+    const porId = new Map<string, { producto: VistaDeProducto; precio: PrecioDeMiembro }>();
     const productos = seccion.productos.flatMap((producto): VistaDeProducto[] => {
       const direccion = direcciones[indice++] as { segmento: string };
       const lista = listaDePreciosDelProducto(producto);
@@ -345,7 +357,14 @@ export function armarVistaDeVidriera(
         ancla,
         plantillaDeAEleccion,
       );
-      porId.set(producto.id, deLaVista);
+      porId.set(producto.id, {
+        producto: deLaVista,
+        precio: {
+          importe: lista.valor.precioDeLista,
+          desde: lista.valor.desde,
+          medida: lista.valor.medidaDeLista,
+        },
+      });
       return [deLaVista];
     });
     if (productos.length === 0) return [];

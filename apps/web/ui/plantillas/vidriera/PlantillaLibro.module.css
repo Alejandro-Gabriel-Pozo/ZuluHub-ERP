@@ -406,6 +406,14 @@
   line-height: 1.2;
 }
 
+/* Familia de un solo precio: el título y el precio en la misma línea, como un ítem. */
+.cabeceraDeLaFamilia {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.375rem;
+}
+
 .familia .item:last-child {
   border-bottom: none;
 }
