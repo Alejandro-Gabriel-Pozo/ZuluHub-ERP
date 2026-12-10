@@ -1,12 +1,9 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { fechaCivilDesdeTexto } from "../../../primitivas/tiempo/fecha-civil";
 import {
-  calcularDiferenciaObservada,
-  ordenarPorValorDelFaltante,
-  type ComparacionConElAnterior,
-  type PeriodoObservado,
-  type RecetaReal,
-} from "../dominio/diferencia-observada";
+  filasDeDiferenciaObservada,
+  type FilaDeDiferenciaObservada,
+} from "../casos-de-uso/lectura-de-diferencia-observada";
 import { esUuid } from "../persistencia/filas";
 import { type Lector, type RDeConsulta } from "./comun";
 import { DECLARACIONES_DE_CONSULTAS } from "./declaraciones";
@@ -25,36 +22,18 @@ export type EntradaDeDiferenciaObservada = Readonly<{
   hasta: string;
 }>;
 
-export type MotivoSinDatoSuficiente = "FALTAN_CONTEOS";
-
-export type FilaDeDiferenciaObservada = Readonly<{
-  sucursalId: string;
-  depositoId: string;
-  articuloId: string;
-  nombre: string;
-  /** La unidad de stock del artículo: todas las cantidades de la fila van en ella. */
-  unidadId: string;
-  estado: "CON_DATO" | "SIN_DATO_SUFICIENTE";
-  motivo: MotivoSinDatoSuficiente | null;
-  periodos: readonly PeriodoObservado[];
-  /** La comparación del último período con el anterior; `null` hasta 2 períodos. */
-  tendencia: ComparacionConElAnterior | null;
-  factorObservado: string | null;
-  recetaReal: RecetaReal | null;
-  /** Lugar en el ranking por valor del faltante del último período (desde 1); `null` si no falta, no tiene valor o no tiene períodos. */
-  posicionEnRanking: number | null;
-}>;
-
 export type DiferenciaObservada =
   | Readonly<{ estado: "LISTA"; moneda: "ARS"; filas: readonly FilaDeDiferenciaObservada[] }>
   | Readonly<{ estado: "RECHAZADA"; motivo: "DEPOSITO_AJENO" | "ENTRADA_INVALIDA" }>;
 
 export type {
   ComparacionConElAnterior,
+  FilaDeDiferenciaObservada,
+  MotivoSinDatoSuficiente,
   PeriodoObservado,
   RecetaReal,
   SentidoDeTendencia,
-} from "../dominio/diferencia-observada";
+} from "../casos-de-uso/lectura-de-diferencia-observada";
 
 function entradaValida(entrada: EntradaDeDiferenciaObservada) {
   if (typeof entrada.sucursalId !== "string" || !esUuid(entrada.sucursalId)) return null;
@@ -104,45 +83,11 @@ export function armarConsultaDeDiferenciaObservada(leer: Lector) {
             desde: fechas.desde,
             hasta: fechas.hasta,
           });
-          const calculadas = leidas.map((f) => ({
-            leida: f,
-            calculo: calcularDiferenciaObservada(f.periodos),
-          }));
-          const { orden, posiciones } = ordenarPorValorDelFaltante(
-            calculadas.map(({ leida, calculo }) => {
-              const ultimo = calculo.periodos[calculo.periodos.length - 1];
-              return {
-                nombreClave: leida.nombreClave,
-                articuloId: leida.articuloId,
-                depositoId: leida.depositoId,
-                ultimo:
-                  ultimo === undefined ? null : { faltante: ultimo.faltante, valor: ultimo.valor },
-              };
-            }),
-          );
-          const filas = orden.flatMap((indice): FilaDeDiferenciaObservada[] => {
-            const fila = calculadas[indice];
-            if (fila === undefined) return [];
-            const { leida, calculo } = fila;
-            const conDato = calculo.periodos.length > 0;
-            return [
-              {
-                sucursalId: entrada.sucursalId,
-                depositoId: leida.depositoId,
-                articuloId: leida.articuloId,
-                nombre: leida.nombre,
-                unidadId: leida.unidadId,
-                estado: conDato ? "CON_DATO" : "SIN_DATO_SUFICIENTE",
-                motivo: conDato ? null : "FALTAN_CONTEOS",
-                periodos: calculo.periodos,
-                tendencia: calculo.tendencia,
-                factorObservado: calculo.factorObservado,
-                recetaReal: calculo.recetaReal,
-                posicionEnRanking: posiciones.get(indice) ?? null,
-              },
-            ];
-          });
-          return { estado: "LISTA", moneda: "ARS", filas };
+          return {
+            estado: "LISTA",
+            moneda: "ARS",
+            filas: filasDeDiferenciaObservada(entrada.sucursalId, leidas),
+          };
         },
       ),
   };
