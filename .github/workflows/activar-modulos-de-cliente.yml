@@ -1,0 +1,197 @@
+name: Activar los módulos de un cliente
+
+# Agrega, en la base PROPIA de un cliente (hoy, `cliente-hdn`), módulos a su plan y a su empresa. La LISTA CERRADA se calcula del catálogo (`listaCerradaDeModulos` de `scripts/ejecutar-activar-modulos-de-cliente.ts`: módulos `disponible` y no obligatorios) y la corrida elige un subconjunto:
+# Actions → «Activar los módulos de un cliente» → Run workflow. Solo a mano, solo desde main, solo para un cliente de la lista cerrada, con la aprobación del dueño (Environment del cliente) y, para «aplicar», «desactivar» o «todo», con su frase.
+#
+#  - Cuatro modos: `ver` (diagnóstico de TODA la lista cerrada: por módulo, si está en el plan vigente, si está activado en la empresa y su estado; NO escribe y no necesita selección), `aplicar` (con la SELECCIÓN de módulos: publica una versión nueva del plan = módulos actuales ∪ los pedidos, se la asigna al tenant y activa cada módulo en la empresa, en el orden de sus `requiere`),
+#    `desactivar` (el espejo: desactiva los elegidos en la empresa y NO toca el plan) y `todo` (sin elegir nada: deja TODO encendido cada vez que corre, completando lo que falta: todos los módulos de la lista cerrada y todas las
+#    perillas INTERRUPTOR del catálogo con `ajustarPerilla`, salvo la lista cerrada de excepciones del código (hoy vacía: `facturar_antes_de_cobrar` entra por decisión del dueño y cambia el flujo de cobro); nunca toca los límites; es de ida: apagar es con `desactivar` o con un ajuste puntual).
+#    `ver` lista EXACTAMENTE lo que haría `todo` y lo que deja afuera. Conviene correr `ver` antes.
+#  - Una suba de plan exige los días de anticipación de la política vigente (hoy 1): el plan nuevo rige DESDE EL DÍA SIGUIENTE y ese día hay que correr «aplicar» (o «todo») de nuevo para activar los módulos; el flujo lo informa. Repetir no duplica ni cambia nada.
+#  - Usa solo casos de plataforma que ya existen (`guardarBorradorDePlan`, `publicarVersionDePlan`, `asignarPlan`, `activarModuloDeEmpresa`, `desactivarModuloDeEmpresa`); deja la constancia de quién y cuándo en la auditoría de plataforma y en la de la empresa.
+#    Solo AGREGA. La selección (`modulos`, nombres separados por comas) es obligatoria para `aplicar` y `desactivar`; el programa la revisa contra la lista cerrada (vacía, repetida o con un módulo de afuera se rechaza). `aplicar` y `desactivar` no tocan perillas; ninguno toca marca ni dominios.
+#  - SIN snapshot ni rama de respaldo de Neon (mismo criterio que las perillas): no usa NEON_API_KEY; no migra; todo es solo inserción y reversible (`desactivar` o un ajuste puntual). Si se quiere un respaldo, se toma a mano en la consola antes de «aplicar».
+#  - Cerraduras de los otros flujos de cliente: grupo de concurrencia `migrar-<ambiente>`, candado de host de la base, base al día, login temporal del rol de plataforma (clave al azar, vence a los 30
+#    minutos, el cierre corre SIEMPRE) que firma con la clave de contexto que ya tiene la base.
+#  - Secretos del Environment del cliente (nunca en el repositorio): PEDERNAL_DB_DUENO_DIRECTA. Variable (no secreta): PEDERNAL_HOST_DE_LA_BASE. Ningún paso imprime un secreto.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ambiente:
+        description: "Qué cliente"
+        type: choice
+        required: true
+        options:
+          # Clientes con base propia (lista cerrada): `- cliente-<codigo>`, la misma de `migrar.yml`.
+          - cliente-hdn
+      modo:
+        description: "ver = diagnóstico (no cambia nada) · aplicar = los módulos elegidos · desactivar = los elegidos · todo = todos los módulos y todas las perillas interruptor"
+        type: choice
+        required: true
+        default: ver
+        options:
+          - ver
+          - aplicar
+          - desactivar
+          - todo
+      modulos:
+        description: "Solo para «aplicar» y «desactivar»: los módulos, separados por comas (ej.: caja,venta_sin_emision). «ver» y «todo» no lo usan"
+        type: string
+        required: false
+        default: ""
+      confirmacion:
+        description: "Para «aplicar»: ACTIVAR MODULOS CLIENTE-HDN · «desactivar»: DESACTIVAR MODULOS CLIENTE-HDN · «todo»: ACTIVAR TODO CLIENTE-HDN"
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  # El MISMO grupo que `migrar.yml`, el alta y el despliegue de ese cliente. Lo que ya corre nunca se cancela: el nuevo espera.
+  group: migrar-${{ inputs.ambiente }}
+  cancel-in-progress: false
+
+jobs:
+  validar:
+    name: Validar la corrida
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    outputs:
+      ambiente: ${{ steps.validar.outputs.ambiente }}
+      modo: ${{ steps.validar.outputs.modo }}
+      modulos: ${{ steps.validar.outputs.modulos }}
+    steps:
+      - id: validar
+        run: |
+          set -eu
+          if [ "$REF" != "refs/heads/main" ]; then
+            echo "::error::Solo se activan módulos desde la rama main (esta corrida es de $REF). Volvé a correrlo eligiendo main en «Use workflow from»."
+            exit 1
+          fi
+          case "$AMBIENTE" in
+            # Un cliente con base propia (lista cerrada), con su sufijo: `cliente-<codigo>) sufijo="MODULOS CLIENTE-<CODIGO>" ;;`
+            cliente-hdn) sufijo="CLIENTE-HDN" ;;
+            *) echo "::error::Ambiente no permitido."; exit 1 ;;
+          esac
+          case "$MODO" in
+            ver) ;;
+            aplicar)
+              if [ "$CONFIRMACION" != "ACTIVAR MODULOS $sufijo" ]; then
+                echo "::error::Para aplicar en $AMBIENTE hay que escribir exactamente «ACTIVAR MODULOS $sufijo» en el campo de confirmación."
+                exit 1
+              fi
+              ;;
+            desactivar)
+              if [ "$CONFIRMACION" != "DESACTIVAR MODULOS $sufijo" ]; then
+                echo "::error::Para desactivar en $AMBIENTE hay que escribir exactamente «DESACTIVAR MODULOS $sufijo» en el campo de confirmación."
+                exit 1
+              fi
+              ;;
+            todo)
+              if [ "$CONFIRMACION" != "ACTIVAR TODO $sufijo" ]; then
+                echo "::error::Para «todo» en $AMBIENTE hay que escribir exactamente «ACTIVAR TODO $sufijo» en el campo de confirmación."
+                exit 1
+              fi
+              if [ -n "$MODULOS" ]; then
+                echo "::error::El modo «todo» no recibe módulos: usa todos los disponibles. Dejá ese campo vacío."
+                exit 1
+              fi
+              ;;
+            *) echo "::error::Modo no permitido (ver, aplicar, desactivar o todo)."; exit 1 ;;
+          esac
+          # La selección: solo claves de módulo separadas por comas (la lista cerrada la revisa el programa; acá solo se evita que llegue otra cosa a la línea de comandos).
+          if { [ "$MODO" = "aplicar" ] || [ "$MODO" = "desactivar" ]; } && ! printf '%s' "$MODULOS" | grep -Eq '^[a-z][a-z0-9_]{1,39}(,[a-z][a-z0-9_]{1,39})*$'; then
+            echo "::error::Para $MODO hay que elegir módulos: nombres separados por comas, sin espacios (ej.: caja,venta_sin_emision)."
+            exit 1
+          fi
+          echo "ambiente=$AMBIENTE" >> "$GITHUB_OUTPUT"
+          echo "modo=$MODO" >> "$GITHUB_OUTPUT"
+          if [ "$MODO" = "aplicar" ] || [ "$MODO" = "desactivar" ]; then echo "modulos=$MODULOS" >> "$GITHUB_OUTPUT"; fi
+        env:
+          REF: ${{ github.ref }}
+          AMBIENTE: ${{ inputs.ambiente }}
+          MODO: ${{ inputs.modo }}
+          MODULOS: ${{ inputs.modulos }}
+          CONFIRMACION: ${{ inputs.confirmacion }}
+
+  modulos:
+    name: Módulos de ${{ needs.validar.outputs.ambiente }} (${{ needs.validar.outputs.modo }})
+    needs: validar
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Los revisores obligatorios (el dueño) aprueban ANTES de que arranque cualquier paso de este job.
+    environment: ${{ needs.validar.outputs.ambiente }}
+    permissions:
+      contents: read
+    steps:
+      - name: Comprobar que el Environment tiene todo lo necesario (solo se nombran las que faltan)
+        run: |
+          set -eu
+          faltan=""
+          [ -n "${PEDERNAL_DB_MIGRACIONES:-}" ] || faltan="$faltan PEDERNAL_DB_DUENO_DIRECTA"
+          [ -n "${PEDERNAL_HOST_DE_LA_BASE:-}" ] || faltan="$faltan PEDERNAL_HOST_DE_LA_BASE"
+          if [ -n "$faltan" ]; then
+            echo "::error::Faltan estos secretos o variables en el Environment del cliente (Settings → Environments → Secrets y Variables):$faltan"
+            exit 1
+          fi
+        env:
+          PEDERNAL_DB_MIGRACIONES: ${{ secrets.PEDERNAL_DB_DUENO_DIRECTA }}
+          PEDERNAL_HOST_DE_LA_BASE: ${{ vars.PEDERNAL_HOST_DE_LA_BASE }}
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          # Sin caché de npm: este job tiene los secretos y no restaura nada que no sea el lockfile.
+      - name: Dependencias (solo las de producción, sin scripts de instalación)
+        run: npm ci --omit=dev --ignore-scripts
+
+      - name: La base tiene que estar al día
+        # Este flujo no migra: eso es de `migrar.yml`. Fail closed (igual que `migrar.yml`): solo pasa con el texto «la base está al día». `shell: bash` activa `pipefail`.
+        shell: bash
+        run: |
+          set -eu
+          npm run migrar -- --ver | tee "$RUNNER_TEMP/estado.txt"
+          if ! grep -q "la base está al día" "$RUNNER_TEMP/estado.txt"; then
+            echo "::error::No se pudo confirmar que la base esté al día (hay migraciones pendientes o la salida de «ver» no tiene un resultado conocido). Corré antes «Migrar» para este cliente y volvé a correr este flujo."
+            exit 1
+          fi
+        env:
+          PEDERNAL_DB_MIGRACIONES: ${{ secrets.PEDERNAL_DB_DUENO_DIRECTA }}
+
+      - name: Ver el estado de los módulos (solo lectura; no cambia nada)
+        run: npm run plataforma:activar-modulos -- "$AMBIENTE" ver
+        env:
+          AMBIENTE: ${{ needs.validar.outputs.ambiente }}
+          PEDERNAL_DB_MIGRACIONES: ${{ secrets.PEDERNAL_DB_DUENO_DIRECTA }}
+          PEDERNAL_HOST_DE_LA_BASE: ${{ vars.PEDERNAL_HOST_DE_LA_BASE }}
+
+      - name: Abrir el login temporal del rol de plataforma (clave al azar de esta corrida)
+        id: abrir
+        if: needs.validar.outputs.modo != 'ver'
+        run: npm run plataforma:login-temporal -- abrir sin-clave-propia
+        env:
+          PEDERNAL_DB_MIGRACIONES: ${{ secrets.PEDERNAL_DB_DUENO_DIRECTA }}
+
+      - name: Aplicar o desactivar (sin mostrar secretos ni datos personales)
+        if: needs.validar.outputs.modo != 'ver'
+        run: npm run plataforma:activar-modulos -- "$AMBIENTE" "$MODO" "$MODULOS"
+        env:
+          AMBIENTE: ${{ needs.validar.outputs.ambiente }}
+          MODO: ${{ needs.validar.outputs.modo }}
+          MODULOS: ${{ needs.validar.outputs.modulos }}
+          PEDERNAL_DB_MIGRACIONES: ${{ secrets.PEDERNAL_DB_DUENO_DIRECTA }}
+          PEDERNAL_HOST_DE_LA_BASE: ${{ vars.PEDERNAL_HOST_DE_LA_BASE }}
+
+      - name: Cerrar el login temporal del rol de plataforma (siempre; falla si no queda cerrado)
+        # Corre aunque un paso anterior haya fallado o la corrida se cancele. Solo se saltea si «Abrir» nunca llegó a correr (modo ver).
+        if: always() && steps.abrir.conclusion != 'skipped'
+        run: npm run plataforma:login-temporal -- cerrar
+        env:
+          PEDERNAL_DB_MIGRACIONES: ${{ secrets.PEDERNAL_DB_DUENO_DIRECTA }}
