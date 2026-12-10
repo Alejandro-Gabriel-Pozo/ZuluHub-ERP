@@ -240,7 +240,7 @@ describe.skipIf(base === null)("activar módulos de un cliente de punta a punta"
       .filter(
         (p) =>
           // El plan del hotel ya trae encendidas las dos de la carta (hdn.json): no se ajustan.
-          !["facturar_antes_de_cobrar", "vidriera_por_qr", "vidriera_modelo_libro"].includes(p),
+          !["vidriera_por_qr", "vidriera_modelo_libro"].includes(p),
       );
     expect(await ajustes()).toBe(0);
     // «todo» con selección se rechaza sin escribir.
@@ -259,8 +259,8 @@ describe.skipIf(base === null)("activar módulos de un cliente de punta a punta"
     ).rows;
     expect(encendidas.map((a) => a.perilla).sort()).toEqual([...interruptores].sort());
     expect(encendidas.every((a) => a.valor === "1")).toBe(true);
-    // Los límites y la perilla de cobro no se tocan.
-    expect(encendidas.some((a) => a.perilla === "facturar_antes_de_cobrar")).toBe(false);
+    // Los límites no se tocan; la perilla de cobro entra (decisión del dueño).
+    expect(encendidas.some((a) => a.perilla === "facturar_antes_de_cobrar")).toBe(true);
     expect(encendidas.some((a) => a.perilla === "cajas_por_sucursal")).toBe(false);
 
     // Llega el día: el plan con todos los módulos rige y la corrida siguiente los activa a todos (sin tocar de nuevo las perillas).

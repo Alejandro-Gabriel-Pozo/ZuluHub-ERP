@@ -572,8 +572,8 @@ describe("todo: módulos y perillas, siempre completando lo que falta", () => {
   const perillasAjustadas = (b: ReturnType<typeof baseFalsa>) =>
     b.llamadas.filter((l) => l.caso === "ajustarPerilla").map((l) => l.json["perilla"]);
 
-  it("la lista de excepciones es exactamente facturar_antes_de_cobrar, que existe y es un interruptor", () => {
-    expect(Object.keys(PERILLAS_QUE_TODO_NO_ENCIENDE)).toEqual(["facturar_antes_de_cobrar"]);
+  it("la lista de excepciones está vacía (decisión del dueño) y facturar_antes_de_cobrar es un interruptor que entra", () => {
+    expect(Object.keys(PERILLAS_QUE_TODO_NO_ENCIENDE)).toEqual([]);
     expect(
       (CATALOGO_DE_PERILLAS as Record<string, { tipo: string }>)["facturar_antes_de_cobrar"]?.tipo,
     ).toBe("INTERRUPTOR");
@@ -585,12 +585,17 @@ describe("todo: módulos y perillas, siempre completando lo que falta", () => {
       salon: { tipo: "INTERRUPTOR", encendida: false },
       facturar_antes_de_cobrar: { tipo: "INTERRUPTOR", encendida: true },
     });
-    expect(r.yaEnElPlan).toEqual(["vidriera_por_qr"]);
+    expect(r.yaEnElPlan).toEqual(["vidriera_por_qr", "facturar_antes_de_cobrar"]);
     expect(r.enciende).toContain("salon");
     expect(r.enciende).toContain("vidriera_modelo_libro");
     expect(r.enciende).not.toContain("vidriera_por_qr");
     expect(r.enciende).not.toContain("facturar_antes_de_cobrar");
-    expect(r.afuera.map(([p]) => p)).toEqual(["facturar_antes_de_cobrar"]);
+    expect(perillasParaTodo({}).enciende).toContain("facturar_antes_de_cobrar");
+    expect(r.afuera).toEqual([]);
+    // Una excepción inyectada sí se respeta.
+    expect(perillasParaTodo({}, undefined, { salon: "motivo de prueba" }).enciende).not.toContain(
+      "salon",
+    );
     expect(r.limites).toEqual([
       "empresas_por_tenant",
       "cajas_por_sucursal",
@@ -598,7 +603,7 @@ describe("todo: módulos y perillas, siempre completando lo que falta", () => {
     ]);
     for (const l of r.limites) expect(r.enciende).not.toContain(l);
     // Ni el prototipo de Object ni un plan sin perillas rompen la cuenta.
-    expect(perillasParaTodo({}).enciende.length).toBe(INTERRUPTORES.length - 1);
+    expect(perillasParaTodo({}).enciende.length).toBe(INTERRUPTORES.length);
   });
 
   it("el primer día publica y asigna el plan, y ya enciende las perillas (requiere primero, sin la excepción ni los límites); el segundo día activa los módulos; repetir no cambia nada", async () => {
@@ -615,15 +620,13 @@ describe("todo: módulos y perillas, siempre completando lo que falta", () => {
     for (const m of listaCerradaDeModulos()) expect(modulosDelPlan).toContain(m);
     const perillas = perillasAjustadas(b);
     expect([...perillas].sort()).toEqual(
-      INTERRUPTORES.filter(
-        (p) => p !== "facturar_antes_de_cobrar" && p !== "vidriera_por_qr",
-      ).sort(),
+      INTERRUPTORES.filter((p) => p !== "vidriera_por_qr").sort(),
     );
     expect(perillas.indexOf("vidriera_por_qr")).toBe(-1);
     expect(perillas.indexOf("recepcion_separada")).toBeLessThan(
       perillas.indexOf("conciliacion_de_tres_vias"),
     );
-    expect(perillas).not.toContain("facturar_antes_de_cobrar");
+    expect(perillas).toContain("facturar_antes_de_cobrar");
     expect(perillas).not.toContain("cajas_por_sucursal");
     expect(b.estado.modulos).toEqual([]);
 
@@ -694,7 +697,7 @@ describe("todo: módulos y perillas, siempre completando lo que falta", () => {
     expect(texto).toContain("TODO encendería:");
     for (const m of listaCerradaDeModulos()) expect(texto).toContain(m);
     expect(texto).toContain("Módulos que deja afuera: administracion (obligatorio: está siempre)");
-    expect(texto).toContain("Perilla que deja afuera: facturar_antes_de_cobrar —");
+    expect(texto).toContain("facturar_antes_de_cobrar [CAMBIA EL FLUJO DE COBRO]");
     expect(texto).toContain(
       "Perillas de tipo límite (no se tocan): empresas_por_tenant, cajas_por_sucursal, roles_propios_por_empresa",
     );

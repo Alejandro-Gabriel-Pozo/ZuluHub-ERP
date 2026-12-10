@@ -51,14 +51,14 @@ export function listaCerradaDeModulos(): readonly string[] {
 export type ModoDeModulos = "ver" | "aplicar" | "desactivar" | "todo";
 
 /**
- * Las perillas de tipo INTERRUPTOR que `todo` NO enciende, cada una con su motivo. LISTA CERRADA: una perilla que cambia CÓMO se opera (en vez de sumar una función) se pone acá. SUPUESTO (dueño, 10/12/2026): hoy solo
- * `facturar_antes_de_cobrar`; revisado el resto del catálogo, ninguna otra cambia el flujo de cobro ni de stock (las demás habilitan funciones, recetas, carta, compras y salón que se usan o no). Costo de revertir: una
- * línea. `ajustarPerillasDeCliente` tiene su propia cerradura (`NUNCA_ENCENDIDAS`) para esta misma perilla: dos barreras. Los LÍMITES nunca se tocan.
+ * Las perillas de tipo INTERRUPTOR que `todo` NO enciende, cada una con su motivo. LISTA CERRADA y hoy VACÍA: una perilla nueva que NO deba encenderse sola se agrega acá, con decisión del dueño. SUPUESTO
+ * (dueño, 10/12/2026: «es un negocio mío, no cobro esas funciones, y se puede facturar antes de cobrar»): `facturar_antes_de_cobrar` ENTRA en `todo`; «se puede» = autorizado a encenderla, y si el dueño la quiere
+ * apagada se revierte con un ajuste. Cambia el flujo de cobro: `ver` la marca (`PERILLAS_QUE_CAMBIAN_EL_COBRO`). Los LÍMITES nunca se tocan.
  */
-export const PERILLAS_QUE_TODO_NO_ENCIENDE: Readonly<Record<string, string>> = {
-  facturar_antes_de_cobrar:
-    "cambia el flujo de cobro (permite facturar un ticket sin cobrarlo); el paquete del hotel la declara apagada a propósito",
-};
+export const PERILLAS_QUE_TODO_NO_ENCIENDE: Readonly<Record<string, string>> = {};
+
+/** Perillas que `ver` marca como «cambia el flujo de cobro» antes de aplicar. */
+export const PERILLAS_QUE_CAMBIAN_EL_COBRO: readonly string[] = ["facturar_antes_de_cobrar"];
 
 type DefinicionDePerilla = Readonly<{ tipo: string }>;
 
@@ -405,6 +405,7 @@ export async function activarModulosDeCliente(entrada: EntradaDeActivarModulos):
         encendidasEnElPlan: perillasDelPlan.yaEnElPlan,
       }),
       ejecutarCaso: entrada.ejecutarCaso,
+      nuncaEncendidas: Object.keys(PERILLAS_QUE_TODO_NO_ENCIENDE),
       ahora: entrada.ahora,
       info: entrada.info,
       error: entrada.error,
@@ -452,7 +453,15 @@ export async function activarModulosDeCliente(entrada: EntradaDeActivarModulos):
       );
     info(`  Módulos que deja afuera: ${sinTocar.length > 0 ? sinTocar.join(", ") : "ninguno"}.`);
     info(
-      `  Perillas (interruptores): ${perillasDelPlan.enciende.length > 0 ? perillasDelPlan.enciende.join(", ") : "ninguna falta"}.`,
+      `  Perillas (interruptores): ${
+        perillasDelPlan.enciende.length > 0
+          ? perillasDelPlan.enciende
+              .map((p) =>
+                PERILLAS_QUE_CAMBIAN_EL_COBRO.includes(p) ? `${p} [CAMBIA EL FLUJO DE COBRO]` : p,
+              )
+              .join(", ")
+          : "ninguna falta"
+      }.`,
     );
     if (perillasDelPlan.yaEnElPlan.length > 0)
       info(`  Perillas que el plan ya trae encendidas: ${perillasDelPlan.yaEnElPlan.join(", ")}.`);
