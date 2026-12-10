@@ -7,6 +7,7 @@ import { firmarCarga } from "../../src/adaptadores/postgres/contexto-firmado";
 import { ADMIN_DE_PRUEBA, SOPORTE_DE_PRUEBA } from "./admins-de-prueba";
 import { crearBaseAparte, crearEmpresaActiva, crearEntornoDePrueba } from "./entorno";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
+import { sufijoUnico } from "./unicos";
 
 /**
  * La migración 0164 (rol de SOLO LECTURA de la consola de plataforma de un cliente con base propia) contra una base real, con el rol real
@@ -232,7 +233,7 @@ describe.skipIf(base === null)("0164 rol de plataforma de lectura contra una bas
     await crearEmpresaActiva(entorno);
     await dueno.query(
       `insert into admin_plataforma (id, email, rol, activo) values ($1, $2, 'ADMIN', false)`,
-      [adminDeBaja, `baja-${randomBytes(4).toString("hex")}@prueba.test`],
+      [adminDeBaja, `baja-${sufijoUnico()}@prueba.test`],
     );
     await dueno.query(
       `insert into auditoria_plataforma (actor, accion, entidad, entidad_id) values ($1, 'PRUEBA', 'tenant', 'x')`,
