@@ -23,7 +23,7 @@ import type {
 } from "../casos-de-uso/contrato";
 import type { SeccionDeCarta } from "../persistencia/repositorio-de-productos";
 import type { UnidadDeMedida } from "../persistencia/repositorio-de-unidades";
-import { precioDeListaDe, type PrecioDeLista } from "../dominio/precio-de-lista";
+import { precioDeListaDe, type PrecioDeLista } from "./precio-de-lista";
 import { DECLARACIONES_DE_CONSULTAS } from "./declaraciones";
 
 type R<S> = Resultado<S, MotivoDeRechazo | ErrorDePersistencia>;
@@ -32,7 +32,7 @@ const TAMANO_DE_PAGINA = 50;
 const MAXIMO_DE_INSUMOS = 100;
 
 export type EstadoDeProducto = "ACTIVO" | "FALTA_COMPLETAR" | "DESACTIVADO";
-export type { PrecioDeLista } from "../dominio/precio-de-lista";
+export type { PrecioDeLista } from "./precio-de-lista";
 
 export type ProductoDeLista = Readonly<{
   id: string;
