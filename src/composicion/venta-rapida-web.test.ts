@@ -27,6 +27,7 @@ const producto = (
   n: number,
   familia: { id: string; nombre: string } | null = null,
   nombreEnLaFamilia: string | null = null,
+  posicionEnLaFamilia: number | null = familia === null ? null : 1,
 ) => ({
   id: `p${n}`,
   nombre: `Producto ${n}`,
@@ -39,6 +40,7 @@ const producto = (
   grupos: [],
   familia,
   nombreEnLaFamilia,
+  posicionEnLaFamilia,
   // Un dato interno que la pantalla no debe ver: la lista blanca lo descarta.
   claveInterna: "secreto",
 });

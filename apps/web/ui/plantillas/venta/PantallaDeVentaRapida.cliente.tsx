@@ -30,6 +30,7 @@ import {
   cantidadParaLeer,
   formaDeCantidad,
   precioDeLaTarjeta,
+  precioDelMiembro,
   productosVisibles,
   sePuedeAgregar,
   textoSinResultados,
@@ -189,7 +190,7 @@ export function PantallaDeVentaRapida({
   const preparado = cobro?.preparado;
   const sinJornada = preparado?.estado === "NO_PERMITIDO" && !preparado.jornadaAbierta;
   /** La tarjeta de un producto; `etiqueta` es lo que se lee (el nombre en la familia dentro del desplegable). Lo que se agrega a la cuenta es siempre el producto, con su nombre completo. */
-  const tarjeta = (p: ProductoDeLaVenta, etiqueta: string) => {
+  const tarjeta = (p: ProductoDeLaVenta, etiqueta: string, enFamilia: boolean) => {
     const enLaCuenta = cantidadDelProductoEnLaCuenta(cuenta, p.id);
     return (
       <button
@@ -205,7 +206,9 @@ export function PantallaDeVentaRapida({
         {tieneOpciones(p) ? (
           <span className={estilos["subtitulo"]}>{textos.conOpciones}</span>
         ) : null}
-        <span className={estilos["precio"]}>{precioDeLaTarjeta(p, textos)}</span>
+        <span className={estilos["precio"]}>
+          {enFamilia ? precioDelMiembro(p, textos) : precioDeLaTarjeta(p, textos)}
+        </span>
         {enLaCuenta > 0 ? (
           <span className={estilos["contador"]}>
             {cantidadParaLeer(enLaCuenta, formaDeCantidad(p))}
@@ -271,7 +274,7 @@ export function PantallaDeVentaRapida({
           {grupo.seccion === null ? null : (
             <h2 className={estilos["titulo"]}>{grupo.seccion.nombre}</h2>
           )}
-          <RenglonesDeLaSeccion grupo={grupo} tarjeta={tarjeta} />
+          <RenglonesDeLaSeccion grupo={grupo} textos={textos} tarjeta={tarjeta} />
         </section>
       ))}
 

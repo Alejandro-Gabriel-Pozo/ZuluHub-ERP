@@ -58,6 +58,8 @@ export type ProductoDeLaVenta = Readonly<{
   familia: Readonly<{ id: string; nombre: string }> | null;
   /** Cómo se llama dentro de la familia (solo para el desplegable); `null`: se ve el nombre completo. La cuenta, el ticket y la comanda llevan siempre el completo. */
   nombreEnLaFamilia: string | null;
+  /** Su lugar en el orden de la familia (el de su ficha); `null` sin familia. */
+  posicionEnLaFamilia: number | null;
 }>;
 
 export type SeccionDeLaVenta = Readonly<{ id: string; nombre: string }>;
@@ -258,6 +260,33 @@ export function precioDeLaTarjeta(producto: ProductoDeLaVenta, textos: TextosDeL
 }
 
 /**
+ * El precio de la tarjeta de una familia cerrada (FAM-3): el de sus productos cuando TODOS valen lo mismo (lo que se ve igual: «$ 1.800,00»); si alguno es según medida, no tiene precio o los
+ * precios difieren, `null` (la tarjeta no dice nada: el precio de cada uno se ve al desplegar). Ningún texto nuevo: es el mismo formato de importe de las tarjetas.
+ */
+export function precioDeLaFamilia(
+  miembros: readonly ProductoDeLaVenta[],
+  textos: TextosDeLaVenta,
+): string | null {
+  const [primero, ...resto] = miembros.map((p) =>
+    p.precio.tipo === "BASE" ? precioDeLaTarjeta(p, textos) : null,
+  );
+  if (primero === undefined || primero === null) return null;
+  return resto.every((precio) => precio === primero) ? primero : null;
+}
+
+/**
+ * El precio de un producto DENTRO del desplegable de una familia (FAM-3, como la maqueta `familias.html`: «con el nombre de cada medida»): con medidas, cada una con su precio («Chico $ 900,00 ·
+ * Grande $ 1.200,00»; los nombres de las medidas son datos del catálogo); sin medidas, el de la tarjeta de siempre.
+ */
+export function precioDelMiembro(producto: ProductoDeLaVenta, textos: TextosDeLaVenta): string {
+  return producto.variante === null
+    ? precioDeLaTarjeta(producto, textos)
+    : producto.variante.opciones
+        .map((o) => `${o.nombre} ${formatearImporte(o.precio)}`)
+        .join(" · ");
+}
+
+/**
  * ¿Se puede agregar a la cuenta? Solo con precio del catálogo (de lista o por medida) y una forma de cantidad legible. Un producto sin precio (precio abierto, decisión 179) todavía no se
  * ofrece en esta pantalla: el campo para escribir el precio no tiene texto aprobado (queda como pregunta), y lo que no se declara no se habilita.
  */
@@ -294,6 +323,11 @@ const claveDelRenglon = (r: RenglonDelCatalogo): string =>
 const idDelRenglon = (r: RenglonDelCatalogo): string =>
   r.tipo === "PRODUCTO" ? r.producto.id : r.familiaId;
 
+/** El orden de los miembros dentro del desplegable: el de la familia (su ficha); a igual lugar, por nombre completo. */
+const porPosicionEnLaFamilia = (a: ProductoDeLaVenta, b: ProductoDeLaVenta): number =>
+  (a.posicionEnLaFamilia ?? 0) - (b.posicionEnLaFamilia ?? 0) ||
+  normalizarParaBuscar(a.nombre).localeCompare(normalizarParaBuscar(b.nombre));
+
 /**
  * Los renglones de UNA sección (FAM-3): los productos de la misma familia que hay en esta sección se juntan en un renglón que se despliega, solo si son dos o más (con uno solo sale suelto
  * con su nombre completo). Una familia con miembros en secciones distintas hace un renglón por sección, con los que viven ahí: nunca esconde un producto de su pestaña. Sin familias en la
@@ -305,26 +339,34 @@ export function renglonesDeLaSeccion(
 ): readonly RenglonDelCatalogo[] {
   const porFamilia = new Map<string, ProductoDeLaVenta[]>();
   for (const p of productos) {
-    if (p.familia !== null)
-      porFamilia.set(p.familia.id, [...(porFamilia.get(p.familia.id) ?? []), p]);
+    if (p.familia === null) continue;
+    const lista = porFamilia.get(p.familia.id);
+    if (lista === undefined) porFamilia.set(p.familia.id, [p]);
+    else lista.push(p);
   }
-  const hayGrupos = [...porFamilia.values()].some((miembros) => miembros.length >= 2);
-  if (!hayGrupos) return productos.map((producto) => ({ tipo: "PRODUCTO", producto }));
+  // Solo una familia con dos o más productos en esta sección es un renglón; con uno solo, sale suelto.
+  const grupos = new Map([...porFamilia].filter(([, miembros]) => miembros.length >= 2));
+  if (grupos.size === 0) return productos.map((producto) => ({ tipo: "PRODUCTO", producto }));
   const renglones: RenglonDelCatalogo[] = [];
   const yaPuestas = new Set<string>();
   for (const producto of productos) {
     const familia = producto.familia;
-    const miembros = familia === null ? undefined : porFamilia.get(familia.id);
-    if (familia === null || miembros === undefined || miembros.length < 2) {
+    const miembros = familia === null ? undefined : grupos.get(familia.id);
+    if (familia === null || miembros === undefined) {
       renglones.push({ tipo: "PRODUCTO", producto });
     } else if (!yaPuestas.has(familia.id)) {
       yaPuestas.add(familia.id);
-      renglones.push({ tipo: "FAMILIA", familiaId: familia.id, nombre: familia.nombre, miembros });
+      renglones.push({
+        tipo: "FAMILIA",
+        familiaId: familia.id,
+        nombre: familia.nombre,
+        miembros: [...miembros].sort(porPosicionEnLaFamilia),
+      });
     }
   }
   return renglones.sort((a, b) => {
-    const clave = claveDelRenglon(a).localeCompare(claveDelRenglon(b));
-    return clave !== 0 ? clave : idDelRenglon(a).localeCompare(idDelRenglon(b));
+    const porNombre = claveDelRenglon(a).localeCompare(claveDelRenglon(b));
+    return porNombre === 0 ? idDelRenglon(a).localeCompare(idDelRenglon(b)) : porNombre;
   });
 }
 

@@ -21,6 +21,7 @@ const base = {
   grupos: [],
   familia: null,
   nombreEnLaFamilia: null,
+  posicionEnLaFamilia: null,
 } as const;
 
 const productos: readonly ProductoDeLaVenta[] = [

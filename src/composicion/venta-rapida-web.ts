@@ -82,6 +82,7 @@ const productoParaLaPantalla = (p: ProductoParaVender): ProductoParaVender => ({
   })),
   familia: p.familia === null ? null : { id: p.familia.id, nombre: p.familia.nombre },
   nombreEnLaFamilia: p.nombreEnLaFamilia,
+  posicionEnLaFamilia: p.posicionEnLaFamilia,
 });
 
 /**

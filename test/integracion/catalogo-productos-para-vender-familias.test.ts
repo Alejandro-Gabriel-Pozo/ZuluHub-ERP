@@ -36,7 +36,11 @@ describe.skipIf(base === null)("catálogo: la familia de cada producto en el POS
   const laDe = async (e: EscenarioDeCatalogo, productoId: string) => {
     const p = (await pedir(e)).find((x) => x.id === productoId);
     if (p === undefined) throw new Error("el producto no se ofrece");
-    return { familia: p.familia, nombreEnLaFamilia: p.nombreEnLaFamilia };
+    return {
+      familia: p.familia,
+      nombreEnLaFamilia: p.nombreEnLaFamilia,
+      posicion: p.posicionEnLaFamilia,
+    };
   };
   /** Una familia con dos productos vendibles; `agruparEnPos` según se pida. */
   async function familiaConDos(e: EscenarioDeCatalogo, agruparEnPos: boolean) {
@@ -77,20 +81,30 @@ describe.skipIf(base === null)("catálogo: la familia de cada producto en el POS
   it("con «Agrupar en el POS» encendido cada miembro trae la familia y su nombre corto (o `null` si no tiene)", async () => {
     const e = await c.escenario();
     const f = await familiaConDos(e, true);
-    expect(await laDe(e, f.a)).toEqual({
+    const a = await laDe(e, f.a);
+    const b = await laDe(e, f.b);
+    expect({ ...a, posicion: typeof a.posicion }).toEqual({
       familia: { id: f.familiaId, nombre: f.nombre },
       nombreEnLaFamilia: "Zero",
+      posicion: "number",
     });
-    expect(await laDe(e, f.b)).toEqual({
+    expect({ ...b, posicion: typeof b.posicion }).toEqual({
       familia: { id: f.familiaId, nombre: f.nombre },
       nombreEnLaFamilia: null,
+      posicion: "number",
     });
+    // El orden de la familia es el que se armó en su ficha: el primero que se agregó va antes.
+    expect(a.posicion ?? 0).toBeLessThan(b.posicion ?? 0);
   });
 
   it("con el interruptor apagado, o con la familia desactivada, los productos salen sueltos (sin familia)", async () => {
     const e = await c.escenario();
     const apagada = await familiaConDos(e, false);
-    expect(await laDe(e, apagada.a)).toEqual({ familia: null, nombreEnLaFamilia: null });
+    expect(await laDe(e, apagada.a)).toEqual({
+      familia: null,
+      nombreEnLaFamilia: null,
+      posicion: null,
+    });
     const desactivada = await familiaConDos(e, true);
     valorDe(
       await c.casos.editarFamilia(e.gerente, {
@@ -99,8 +113,16 @@ describe.skipIf(base === null)("catálogo: la familia de cada producto en el POS
         activa: false,
       }),
     );
-    expect(await laDe(e, desactivada.a)).toEqual({ familia: null, nombreEnLaFamilia: null });
-    expect(await laDe(e, desactivada.b)).toEqual({ familia: null, nombreEnLaFamilia: null });
+    expect(await laDe(e, desactivada.a)).toEqual({
+      familia: null,
+      nombreEnLaFamilia: null,
+      posicion: null,
+    });
+    expect(await laDe(e, desactivada.b)).toEqual({
+      familia: null,
+      nombreEnLaFamilia: null,
+      posicion: null,
+    });
   });
 
   it("un miembro quitado sale suelto; con un solo miembro vigente la familia ni se lee", async () => {
@@ -113,8 +135,8 @@ describe.skipIf(base === null)("catálogo: la familia de cada producto en el POS
         versionEsperada: f.version,
       }),
     );
-    expect(await laDe(e, f.b)).toEqual({ familia: null, nombreEnLaFamilia: null });
-    expect(await laDe(e, f.a)).toEqual({ familia: null, nombreEnLaFamilia: null });
+    expect(await laDe(e, f.b)).toEqual({ familia: null, nombreEnLaFamilia: null, posicion: null });
+    expect(await laDe(e, f.a)).toEqual({ familia: null, nombreEnLaFamilia: null, posicion: null });
   });
 
   it("aislamiento: la familia de una empresa no aparece en la lista de otra (y los de la otra siguen sueltos)", async () => {
@@ -122,7 +144,11 @@ describe.skipIf(base === null)("catálogo: la familia de cada producto en el POS
     const otra = await c.escenario();
     const f = await familiaConDos(e, true);
     const propio = await vendible(otra, nombreUnico("Producto ajeno"));
-    expect(await laDe(otra, propio)).toEqual({ familia: null, nombreEnLaFamilia: null });
+    expect(await laDe(otra, propio)).toEqual({
+      familia: null,
+      nombreEnLaFamilia: null,
+      posicion: null,
+    });
     expect((await pedir(otra)).some((p) => p.id === f.a || p.id === f.b)).toBe(false);
   });
 

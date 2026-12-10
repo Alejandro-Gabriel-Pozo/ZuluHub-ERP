@@ -11,7 +11,13 @@ const prod = (
   familia: typeof F | null,
   nombreEnLaFamilia: string | null,
   tipo: "BASE" | "SIN_PRECIO" | "SEGUN_MEDIDA" = "BASE",
-) => ({ id, precio: { tipo }, familia, nombreEnLaFamilia });
+) => ({
+  id,
+  precio: { tipo },
+  familia,
+  nombreEnLaFamilia,
+  posicionEnLaFamilia: familia === null ? null : 1,
+});
 
 describe("soltarLasFamiliasSinGrupo", () => {
   it("con dos o más productos que se ofrecen la familia se mantiene, con el nombre corto de cada uno", () => {

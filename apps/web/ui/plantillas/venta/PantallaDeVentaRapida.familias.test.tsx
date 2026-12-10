@@ -24,13 +24,21 @@ const base = {
 } as const;
 const GASEOSAS = { id: "f-gaseosas", nombre: "Gaseosas" } as const;
 const productos: readonly ProductoDeLaVenta[] = [
-  { ...base, id: "agua", nombre: "Agua de la casa", familia: null, nombreEnLaFamilia: null },
+  {
+    ...base,
+    id: "agua",
+    nombre: "Agua de la casa",
+    familia: null,
+    nombreEnLaFamilia: null,
+    posicionEnLaFamilia: null,
+  },
   {
     ...base,
     id: "pomelo",
     nombre: "Aquarius Pomelo 500 cc",
     familia: GASEOSAS,
     nombreEnLaFamilia: "Pomelo",
+    posicionEnLaFamilia: 2,
   },
   {
     ...base,
@@ -38,6 +46,7 @@ const productos: readonly ProductoDeLaVenta[] = [
     nombre: "Coca-Cola 500 cc",
     familia: GASEOSAS,
     nombreEnLaFamilia: null,
+    posicionEnLaFamilia: 3,
   },
   {
     ...base,
@@ -45,6 +54,7 @@ const productos: readonly ProductoDeLaVenta[] = [
     nombre: "Coca-Cola Zero 500 cc",
     familia: GASEOSAS,
     nombreEnLaFamilia: "Zero",
+    posicionEnLaFamilia: 1,
     precio: { tipo: "BASE", importe: "2000.00" },
   },
 ];
@@ -151,11 +161,76 @@ describe("VentaRapida: las familias del POS (FAM-3)", () => {
     await expect.element(renglonDeLaFamilia()).toHaveAttribute("aria-expanded", "false");
   });
 
+  it("cerrada es una tarjeta más de la sección (mismo tamaño que un producto suelto) y no dice precio si los de sus productos difieren", async () => {
+    await pantalla();
+    const suelta = page.getByRole("button", { name: /Agua de la casa/ }).element();
+    const familia = renglonDeLaFamilia().element();
+    expect(familia.getBoundingClientRect().width).toBe(suelta.getBoundingClientRect().width);
+    expect(familia.textContent).toBe("Gaseosas\u25BE");
+  });
+
+  it("con el mismo precio en todos sus productos, la tarjeta cerrada lo dice; abierta ocupa el ancho de la sección", async () => {
+    const iguales = productos.map((p) =>
+      p.familia === null ? p : { ...p, precio: { tipo: "BASE", importe: "1800.00" } as const },
+    );
+    await pantalla(iguales);
+    const cerrada = page.getByRole("button", { name: "Gaseosas $ 1.800,00" });
+    await expect.element(cerrada).toBeVisible();
+    const ancho = cerrada.element().getBoundingClientRect().width;
+    await userEvent.click(cerrada);
+    expect(
+      page
+        .getByRole("button", { name: /^Gaseosas/ })
+        .element()
+        .getBoundingClientRect().width,
+    ).toBeGreaterThan(ancho);
+  });
+
+  it("al desplegar los productos salen en el orden de la familia (no el alfabético ni el del servidor)", async () => {
+    await pantalla();
+    await userEvent.click(renglonDeLaFamilia());
+    const nombres = [...document.querySelectorAll("[data-familia] ~ ul button")].map(
+      (b) => b.querySelector("span")?.textContent,
+    );
+    expect(nombres).toEqual(["Zero", "Pomelo", "Coca-Cola 500 cc"]);
+  });
+
+  it("un producto con medidas, dentro del desplegable, dice cada medida con su precio", async () => {
+    const conMedidas = productos.map((p) =>
+      p.id === "pomelo"
+        ? {
+            ...p,
+            precio: { tipo: "SEGUN_MEDIDA" } as const,
+            variante: {
+              grupoId: "v",
+              nombre: "Tamaño",
+              esTamano: true,
+              opciones: [
+                { id: "o1", nombre: "Chico", precio: "900.00" },
+                { id: "o2", nombre: "Grande", precio: "1200.00" },
+              ],
+            },
+          }
+        : p,
+    );
+    await pantalla(conMedidas);
+    await userEvent.click(renglonDeLaFamilia());
+    await expect
+      .element(
+        page.getByRole("button", {
+          name: "Pomelo Con opciones Chico $ 900,00 · Grande $ 1.200,00",
+        }),
+      )
+      .toBeVisible();
+  });
+
   it("un producto solo en su familia sale suelto con el nombre completo (sin renglón)", async () => {
     const soloUno = productos.filter((p) => p.id !== "zero" && p.id !== "coca");
     await pantalla(
       soloUno.map((p) =>
-        p.id === "pomelo" ? { ...p, familia: null, nombreEnLaFamilia: null } : p,
+        p.id === "pomelo"
+          ? { ...p, familia: null, nombreEnLaFamilia: null, posicionEnLaFamilia: null }
+          : p,
       ),
     );
     expect(renglonDeLaFamilia().elements()).toHaveLength(0);

@@ -30,6 +30,7 @@ const productos: readonly ProductoDeLaVenta[] = [
     nombre: "Coca-Cola Zero 500 cc",
     familia: GASEOSAS,
     nombreEnLaFamilia: "Zero",
+    posicionEnLaFamilia: 1,
   },
   {
     ...base,
@@ -37,6 +38,7 @@ const productos: readonly ProductoDeLaVenta[] = [
     nombre: "Aquarius Pomelo 500 cc",
     familia: GASEOSAS,
     nombreEnLaFamilia: null,
+    posicionEnLaFamilia: 2,
   },
 ];
 const secciones = [{ id: "bebidas", nombre: "Bebidas" }] as const;
@@ -68,7 +70,7 @@ async function catalogo(ocupado = false) {
   );
   return alAgregar;
 }
-const renglon = () => page.getByRole("button", { name: "Gaseosas", exact: true });
+const renglon = () => page.getByRole("button", { name: "Gaseosas $ 1.800,00", exact: true });
 const botonAgregar = () => page.getByRole("button", { name: /^Agregar( ·|$)/ });
 
 describe("CatalogoDeLaMesa: las familias del POS (FAM-3)", () => {

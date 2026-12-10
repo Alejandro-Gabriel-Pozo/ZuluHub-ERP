@@ -82,6 +82,7 @@ describe.skipIf(base === null)("venta rápida web: lista y cotización contra la
         "nombreEnLaFamilia",
         "pasoMinimo",
         "porcionesOfrecidas",
+        "posicionEnLaFamilia",
         "precio",
         "seccionId",
         "unidadDeVentaId",

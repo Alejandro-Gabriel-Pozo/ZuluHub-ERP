@@ -93,6 +93,7 @@ const base = {
   grupos: [],
   familia: null,
   nombreEnLaFamilia: null,
+  posicionEnLaFamilia: null,
 } as const;
 const productos: readonly ProductoDeLaVenta[] = [
   { ...base, id: "medialuna", nombre: "Medialuna", precio: { tipo: "BASE", importe: "800.00" } },

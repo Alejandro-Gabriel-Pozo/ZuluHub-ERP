@@ -45,6 +45,7 @@ const producto = (parcial: Partial<ProductoDeLaVenta> = {}): ProductoDeLaVenta =
   grupos: [],
   familia: null,
   nombreEnLaFamilia: null,
+  posicionEnLaFamilia: null,
   ...parcial,
 });
 

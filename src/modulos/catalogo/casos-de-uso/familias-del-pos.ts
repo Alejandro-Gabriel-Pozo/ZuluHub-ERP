@@ -11,6 +11,8 @@ export type PertenenciaAFamilia = Readonly<{
   familia: FamiliaDelProducto;
   /** Cómo se llama dentro de la familia (solo para mostrar en el desplegable), o `null`: se ve el nombre completo. El de la cuenta, el ticket y la comanda es siempre el completo. */
   nombreEnLaFamilia: string | null;
+  /** El lugar del producto en el orden de la familia (el que se arma en su ficha): el desplegable lo respeta. */
+  posicion: number;
 }>;
 
 /**
@@ -30,6 +32,7 @@ export async function familiasDelPosPorProducto(
       porProducto.set(m.productoId, {
         familia: { id: familia.id, nombre: familia.nombre },
         nombreEnLaFamilia: m.nombreEnLaFamilia,
+        posicion: m.posicion,
       });
     }
   }
@@ -40,11 +43,12 @@ type ConFamilia = Readonly<{
   precio: Readonly<{ tipo: string }>;
   familia: FamiliaDelProducto | null;
   nombreEnLaFamilia: string | null;
+  posicionEnLaFamilia: number | null;
 }>;
 
 /**
  * Con TODOS los productos que se ofrecen (todas las páginas juntas), deja la familia solo donde hay un grupo: un miembro sin precio (no se puede agregar) queda fuera de la fila y,
- * si de una familia quedan menos de dos productos, el que queda sale suelto con su nombre completo (`familia` y `nombreEnLaFamilia` en `null`). Es una regla del servidor: la pantalla
+ * si de una familia quedan menos de dos productos, el que queda sale suelto con su nombre completo (`familia`, `nombreEnLaFamilia` y `posicionEnLaFamilia` en `null`). Es una regla del servidor: la pantalla
  * no cuenta ni decide. No cambia el orden ni lo demás de cada producto.
  */
 export function soltarLasFamiliasSinGrupo<P extends ConFamilia>(
@@ -60,6 +64,6 @@ export function soltarLasFamiliasSinGrupo<P extends ConFamilia>(
   return productos.map((p) => {
     if (p.familia === null) return p;
     const sigue = seOfrece(p) && (cuantos.get(p.familia.id) ?? 0) >= 2;
-    return sigue ? p : { ...p, familia: null, nombreEnLaFamilia: null };
+    return sigue ? p : { ...p, familia: null, nombreEnLaFamilia: null, posicionEnLaFamilia: null };
   });
 }

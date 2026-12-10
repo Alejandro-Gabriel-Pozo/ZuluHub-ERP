@@ -11,6 +11,7 @@ import estilosDeLaVenta from "../venta/VentaRapida.module.css";
 import {
   formaDeCantidad,
   precioDeLaTarjeta,
+  precioDelMiembro,
   productosVisibles,
   sePuedeAgregar,
   textoSinResultados,
@@ -65,7 +66,7 @@ export function CatalogoDeLaMesa({
   );
   const formaAbierta = abierto === null ? null : formaDeCantidad(abierto);
   /** La tarjeta de un producto; `etiqueta` es lo que se lee (el nombre en la familia dentro del desplegable). Lo que se agrega a la mesa es siempre el producto, con su nombre completo. */
-  const tarjeta = (p: ProductoDeLaVenta, etiqueta: string) => (
+  const tarjeta = (p: ProductoDeLaVenta, etiqueta: string, enFamilia: boolean) => (
     <button
       type="button"
       className={estilosDeLaVenta["tarjeta"]}
@@ -78,7 +79,9 @@ export function CatalogoDeLaMesa({
       {tieneOpciones(p) ? (
         <span className={estilosDeLaVenta["subtitulo"]}>{textos.conOpciones}</span>
       ) : null}
-      <span className={estilosDeLaVenta["precio"]}>{precioDeLaTarjeta(p, textos)}</span>
+      <span className={estilosDeLaVenta["precio"]}>
+        {enFamilia ? precioDelMiembro(p, textos) : precioDeLaTarjeta(p, textos)}
+      </span>
     </button>
   );
 
@@ -150,7 +153,7 @@ export function CatalogoDeLaMesa({
           {grupo.seccion === null ? null : (
             <h2 className={estilosDeLaVenta["titulo"]}>{grupo.seccion.nombre}</h2>
           )}
-          <RenglonesDeLaSeccion grupo={grupo} tarjeta={tarjeta} />
+          <RenglonesDeLaSeccion grupo={grupo} textos={textos} tarjeta={tarjeta} />
         </section>
       ))}
       <Superposicion

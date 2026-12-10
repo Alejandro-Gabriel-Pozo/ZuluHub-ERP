@@ -70,6 +70,8 @@ export type ProductoParaVender = Readonly<{
   familia: Readonly<{ id: string; nombre: string }> | null;
   /** Cómo se llama dentro de la familia (solo para el desplegable), o `null`: se ve el nombre completo. Nunca va a la cuenta, al ticket ni a la comanda. */
   nombreEnLaFamilia: string | null;
+  /** Su lugar en el orden de la familia (el de su ficha), o `null` sin familia: el desplegable lo respeta. */
+  posicionEnLaFamilia: number | null;
 }>;
 
 export type PaginaParaVender = Readonly<{
@@ -209,6 +211,7 @@ async function productoParaVender(
     grupos: resto,
     familia: deFamilia === undefined ? null : deFamilia.familia,
     nombreEnLaFamilia: deFamilia === undefined ? null : deFamilia.nombreEnLaFamilia,
+    posicionEnLaFamilia: deFamilia === undefined ? null : deFamilia.posicion,
   };
 }
 

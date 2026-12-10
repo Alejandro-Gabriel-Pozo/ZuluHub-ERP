@@ -34,6 +34,7 @@ const producto = (id: string, nombre: string): ProductoDeLaVenta => ({
   grupos: [],
   familia: null,
   nombreEnLaFamilia: null,
+  posicionEnLaFamilia: null,
   precio: { tipo: "BASE", importe: "800.00" },
 });
 const secciones = [{ id: "comer", nombre: "Para comer" }] as const;

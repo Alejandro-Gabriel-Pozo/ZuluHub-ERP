@@ -2,6 +2,6 @@
   "grupo": "web (venta rápida)",
   "archivos": "apps/web/ui/plantillas/venta/modelo-de-venta-rapida.ts,apps/web/ui/plantillas/venta/modelo-de-la-cuenta.ts",
   "minutos": 3.5,
-  "pruebas": "test/web/modelo-de-venta-rapida.test.ts test/web/modelo-de-venta-a-cero.test.ts",
+  "pruebas": "test/web/modelo-de-venta-rapida.test.ts test/web/modelo-de-venta-a-cero.test.ts test/web/modelo-de-familias-en-el-pos.test.ts",
   "nivel": "CRITICO"
 }
