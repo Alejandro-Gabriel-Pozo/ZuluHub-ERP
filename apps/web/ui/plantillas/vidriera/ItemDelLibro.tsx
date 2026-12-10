@@ -12,11 +12,14 @@ export function ItemDelLibro({
   textos,
   alAbrir,
   indice,
+  nombreVisible,
 }: Readonly<{
   producto: VistaDeProducto;
   textos: TextosDeVidriera;
   alAbrir: (producto: VistaDeProducto) => void;
   indice: string;
+  /** Dentro de una familia, el nombre que se ve en el enlace (el corto); sin él, el nombre completo. La dirección y el producto que se abre son siempre los del producto. */
+  nombreVisible?: string;
 }>) {
   const idPrecio = `${indice}-p`;
   const idAgotado = `${indice}-a`;
@@ -53,7 +56,7 @@ export function ItemDelLibro({
           data-segmento={producto.segmento}
           onClick={alTocar}
         >
-          {producto.nombre}
+          {nombreVisible ?? producto.nombre}
         </a>
         {producto.descripcion === null ? null : (
           <p id={idDescripcion} className={estilos["descripcion"]}>

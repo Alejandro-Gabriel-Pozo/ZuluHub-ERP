@@ -120,6 +120,7 @@
     "arquitectura/lecturas-de-datos.json"
   ],
   "test/arquitectura/nombre-del-producto.test.ts": [
+    ".github/workflows/activar-modulos-de-cliente.yml",
     ".github/workflows/ajustar-perillas-de-cliente.yml",
     ".github/workflows/alta-de-cliente.yml",
     ".github/workflows/cargar-carta-de-cliente.yml",
@@ -192,6 +193,9 @@
     "src/capacidades/modulos/congelado/*.json",
     "src/capacidades/vocabulario/congelado/*.json"
   ],
+  "test/arquitectura/workflow-activar-modulos-de-cliente.test.ts": [
+    ".github/workflows/activar-modulos-de-cliente.yml"
+  ],
   "test/arquitectura/workflow-alta-y-despliegue-de-cliente.test.ts": [
     ".github/workflows/ajustar-perillas-de-cliente.yml",
     ".github/workflows/alta-de-cliente.yml",
@@ -215,6 +219,7 @@
     ".github/workflows/preparar-empresa-de-pruebas.yml"
   ],
   "test/arquitectura/workflows-y-neon.test.ts": [
+    ".github/workflows/activar-modulos-de-cliente.yml",
     ".github/workflows/ajustar-perillas-de-cliente.yml",
     ".github/workflows/alta-de-cliente.yml",
     ".github/workflows/cargar-carta-de-cliente.yml",

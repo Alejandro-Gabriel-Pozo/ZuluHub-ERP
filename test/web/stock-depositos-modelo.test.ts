@@ -4,6 +4,7 @@ import { USOS_DE_DEPOSITO } from "../../src/modulos/stock/publico";
 import {
   armarLaListaDeDepositos,
   CLAVE_DE_TEXTO_DEL_USO,
+  deVentaInicialDelAlta,
   opcionesDeUso,
   textoDelUsoDeUnDeposito,
   USO_DE_VENTA,
@@ -94,6 +95,19 @@ describe("las opciones del uso", () => {
 
   it("«De venta» le corresponde solo al uso Normal", () => {
     expect(USO_DE_VENTA).toBe("NORMAL");
+  });
+});
+
+describe("«De venta» al abrir el alta de un depósito", () => {
+  it("viene tildada solo si la sucursal todavía no tiene un depósito de venta", () => {
+    expect(deVentaInicialDelAlta([])).toBe(true);
+    expect(deVentaInicialDelAlta([deposito()])).toBe(true);
+    expect(deVentaInicialDelAlta([deposito({ deVenta: true })])).toBe(false);
+    expect(deVentaInicialDelAlta([deposito(), deposito({ id: "d2", deVenta: true })])).toBe(false);
+  });
+
+  it("un depósito de venta desactivado también cuenta: ante la duda no se ofrece otro", () => {
+    expect(deVentaInicialDelAlta([deposito({ deVenta: true, activo: false })])).toBe(false);
   });
 });
 

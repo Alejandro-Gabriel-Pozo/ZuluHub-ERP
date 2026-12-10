@@ -10,6 +10,7 @@ import {
   paginaVisible,
   type IndicadorDeHoja,
 } from "../../../../../src/capacidades/experiencia/vidriera/capa-de-libro";
+import { renglonesDelLibro } from "../../../../../src/capacidades/experiencia/vidriera/renglones-del-libro";
 import { redesConLink } from "../../../../../src/capacidades/experiencia/vidriera/redes";
 import type { TextosDeVidriera } from "../../../../../src/capacidades/experiencia/vidriera/textos";
 import type {
@@ -17,6 +18,7 @@ import type {
   VistaDeVidriera,
 } from "../../../../../src/capacidades/experiencia/vidriera/vista";
 import { Icono } from "../../iconos/Icono";
+import { FamiliaDelLibro } from "./FamiliaDelLibro";
 import { ItemDelLibro } from "./ItemDelLibro";
 import { GuiaDelLibro } from "./GuiaDelLibro";
 import { IndiceDelLibro } from "./IndiceDelLibro";
@@ -292,15 +294,24 @@ export function PlantillaLibro({
                   {s.nombre}
                 </h2>
                 <ul className={estilos["items"]}>
-                  {s.productos.map((p) => (
-                    <ItemDelLibro
-                      key={p.segmento}
-                      producto={p}
-                      textos={textos}
-                      alAbrir={alAbrir}
-                      indice={`pd-libro-${p.segmento}`}
-                    />
-                  ))}
+                  {renglonesDelLibro(s).map((renglon) =>
+                    renglon.tipo === "producto" ? (
+                      <ItemDelLibro
+                        key={renglon.producto.segmento}
+                        producto={renglon.producto}
+                        textos={textos}
+                        alAbrir={alAbrir}
+                        indice={`pd-libro-${renglon.producto.segmento}`}
+                      />
+                    ) : (
+                      <FamiliaDelLibro
+                        key={`familia-${renglon.familia.productos[0]?.producto.segmento}`}
+                        familia={renglon.familia}
+                        textos={textos}
+                        alAbrir={alAbrir}
+                      />
+                    ),
+                  )}
                 </ul>
                 <p className={estilos["iva"]}>{textos.precioConIva}</p>
               </div>
