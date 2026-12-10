@@ -225,6 +225,8 @@ describe("el detalle", () => {
       { rotulo: "Cliente", valor: "Distribuidora Sur S.R.L." },
       { rotulo: "Sucursal", valor: "Centro" },
       { rotulo: "Total", valor: "$ 217.800,00" },
+      { rotulo: "Neto gravado", valor: "$ 180.000,00" },
+      { rotulo: "IVA", valor: "$ 37.800,00" },
       { rotulo: "Medio de pago", valor: "Efectivo" },
     ]);
     expect(d.conceptos).toEqual([
@@ -277,6 +279,58 @@ describe("el detalle", () => {
 
   it("sin sucursal que nombrar no se dibuja la fila; sin medio de pago tampoco", () => {
     const d = armarElDetalle(detalle({ medioDePago: null }), null, ALICUOTAS);
-    expect(d.filas.map((f) => f.rotulo)).toEqual(["Fecha", "Cliente", "Total"]);
+    expect(d.filas.map((f) => f.rotulo)).toEqual([
+      "Fecha",
+      "Cliente",
+      "Total",
+      "Neto gravado",
+      "IVA",
+    ]);
+  });
+
+  it("muestra IVA, no gravado, exento y CAE tal como se cargaron, con los rótulos que ya existen", () => {
+    const d = armarElDetalle(
+      detalle({ noGravado: "0.00", exento: "1500.50", cae: "70123456789012", medioDePago: null }),
+      null,
+      ALICUOTAS,
+    );
+    expect(d.filas).toEqual([
+      { rotulo: "Fecha", valor: "12/12/2026" },
+      { rotulo: "Cliente", valor: "Distribuidora Sur S.R.L." },
+      { rotulo: "Total", valor: "$ 217.800,00" },
+      { rotulo: "Neto gravado", valor: "$ 180.000,00" },
+      { rotulo: "IVA", valor: "$ 37.800,00" },
+      { rotulo: "No gravado", valor: "$ 0,00" },
+      { rotulo: "Exento", valor: "$ 1.500,50" },
+      { rotulo: "CAE", valor: "70123456789012" },
+    ]);
+  });
+
+  it("el pendiente de completar (sin desglose) y el tique o la T (solo total) no muestran IVA, no gravado ni exento; el CAE sí si lo hay", () => {
+    const pendiente = armarElDetalle(
+      detalle({ netoGravado: null, iva: null, noGravado: null, exento: null, medioDePago: null }),
+      null,
+      ALICUOTAS,
+    );
+    expect(pendiente.filas.map((f) => f.rotulo)).toEqual(["Fecha", "Cliente", "Total"]);
+    const t = armarElDetalle(
+      detalle({
+        tipo: "FACTURA_T",
+        tratamiento: "SOLO_TOTAL",
+        cae: "70123456789012",
+        noGravado: "5.00",
+        exento: "6.00",
+      }),
+      "Centro",
+      ALICUOTAS,
+    );
+    expect(t.filas.map((f) => f.rotulo)).toEqual([
+      "Fecha",
+      "Cliente",
+      "Sucursal",
+      "Total",
+      "CAE",
+      "Medio de pago",
+    ]);
   });
 });

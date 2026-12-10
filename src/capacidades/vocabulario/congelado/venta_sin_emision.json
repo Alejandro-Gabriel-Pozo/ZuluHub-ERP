@@ -273,6 +273,19 @@
       "decision": "DEC-CVC-038"
     }
   },
+  "ventas_cargadas.detalle.neto_gravado": {
+    "porDefecto": "Neto gravado",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-comprobantes-cargados.ts",
+        "nombre": "textosDeComprobantesCargados"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-042"
+    }
+  },
   "ventas_cargadas.detalle.medio_de_pago": {
     "porDefecto": "Medio de pago",
     "usos": [
