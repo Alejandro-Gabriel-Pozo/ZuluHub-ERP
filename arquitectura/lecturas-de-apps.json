@@ -178,6 +178,8 @@
     "apps/web/app/s/app/(operacion)/stock/valorizado/**",
     "apps/web/ui/plantillas/stock/valorizado/*",
     "apps/web/servidor/valorizado-de-stock.ts",
+    "apps/web/app/s/app/(operacion)/stock/diferencias/**",
+    "apps/web/ui/plantillas/stock/diferencias/*",
     "apps/web/app/s/app/acciones-de-lotes.ts",
     "apps/web/servidor/lotes-escritura-de-stock.ts",
     "apps/web/app/s/app/(operacion)/stock/carga-inicial/**",

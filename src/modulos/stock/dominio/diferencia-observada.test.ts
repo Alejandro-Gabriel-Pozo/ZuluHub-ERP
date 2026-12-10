@@ -533,3 +533,185 @@ describe("diferencia observada: comparación con el período anterior", () => {
     ).toEqual({ sentido: "ESTABLE", puntos: null, diferenciaPorDia: null });
   });
 });
+
+describe("diferencia observada: comparación, bordes de cada lado", () => {
+  const conTodo = { faltante: 20000000n, consumo: 300000000n, dias: 7 };
+
+  it("dado que el anterior tiene consumo y el actual no, entonces compara por día y no da puntos", () => {
+    expect(compararConElAnterior(conTodo, { faltante: 40000000n, consumo: 0n, dias: 7 })).toEqual({
+      sentido: "SUBE",
+      puntos: null,
+      diferenciaPorDia: "285.7",
+    });
+  });
+
+  it("dado que el actual tiene días y el anterior no, entonces compara solo por porcentaje", () => {
+    expect(
+      compararConElAnterior(
+        { faltante: 20000000n, consumo: 300000000n, dias: 0 },
+        { faltante: 40000000n, consumo: 300000000n, dias: 7 },
+      ),
+    ).toEqual({ sentido: "SUBE", puntos: "6.7", diferenciaPorDia: null });
+    expect(
+      compararConElAnterior(conTodo, { faltante: 40000000n, consumo: 300000000n, dias: 0 }),
+    ).toEqual({ sentido: "SUBE", puntos: "6.7", diferenciaPorDia: null });
+  });
+
+  it("dado el porcentaje distinto y el faltante por día igual, entonces el sentido sale del porcentaje", () => {
+    // 2.000/30.000 en 7 días y 2.000/60.000 en 7 días: mismo por día, la mitad del porcentaje.
+    expect(
+      compararConElAnterior(conTodo, { faltante: 20000000n, consumo: 600000000n, dias: 7 }),
+    ).toEqual({ sentido: "BAJA", puntos: "-3.3", diferenciaPorDia: "0.0" });
+  });
+
+  it("dado que sube el porcentaje mientras baja el faltante por día, entonces manda el porcentaje: SUBE", () => {
+    // 2.000/30.000 en 7 días y 3.000/30.000 en 21 días.
+    expect(
+      compararConElAnterior(conTodo, { faltante: 30000000n, consumo: 300000000n, dias: 21 }),
+    ).toEqual({ sentido: "SUBE", puntos: "3.3", diferenciaPorDia: "-142.9" });
+  });
+
+  it("dado que no hay porcentaje en ninguno y el por día baja, entonces BAJA sin puntos", () => {
+    expect(
+      compararConElAnterior(
+        { faltante: 20000000n, consumo: 0n, dias: 7 },
+        { faltante: 10000000n, consumo: 0n, dias: 7 },
+      ),
+    ).toEqual({ sentido: "BAJA", puntos: null, diferenciaPorDia: "-142.9" });
+  });
+});
+
+describe("diferencia observada: marcas y receta real, bordes", () => {
+  it("dado dos productos y solo uno con dos versiones, entonces la receta cambió", () => {
+    const papas: RecetaDelPeriodo = {
+      composicionId: "c-papas",
+      productoId: "p-papas",
+      cantidad: "50.0000",
+      unidadId: "GRAMO",
+    };
+    const v2: RecetaDelPeriodo = { ...HAMBURGUESA_V1, composicionId: "c-v2" };
+    const [conCambio] = calcularDiferenciaObservada(
+      periodos({ contada: "18000.0000", recetas: [papas, HAMBURGUESA_V1, v2] }),
+    ).periodos;
+    expect(conCambio?.recetaCambio).toBe(true);
+    const [sinCambio] = calcularDiferenciaObservada(
+      periodos({ contada: "18000.0000", recetas: [papas, HAMBURGUESA_V1] }),
+    ).periodos;
+    expect(sinCambio?.recetaCambio).toBe(false);
+  });
+
+  it("dado un producto con una versión, entonces no afecta a varias recetas ni cambió; con consumo sin receta, sí afecta a varias", () => {
+    const [una] = calcularDiferenciaObservada(periodos({ contada: "18000.0000" })).periodos;
+    expect(una?.afectaVariasRecetas).toBe(false);
+    expect(una?.recetaCambio).toBe(false);
+    expect(una?.libroCambioDespuesDelConteo).toBe(false);
+    expect(una?.unicoConDiferencia).toBe(false);
+  });
+
+  it("dado seis períodos donde el primero tiene otra receta y menos faltante, entonces la receta real usa solo los últimos cinco", () => {
+    const v0: RecetaDelPeriodo = { ...HAMBURGUESA_V1, composicionId: "c-v0" };
+    const fila = calcularDiferenciaObservada(
+      periodos(
+        { contada: "20000.0000", consumo: "-10000.0000", compras: "20000.0000", recetas: [v0] },
+        ...veces(5, { contada: "18000.0000" }),
+      ),
+    );
+    expect(fila.factorObservado).toBe("1.0667");
+    expect(fila.recetaReal).toEqual({
+      cantidad: "213.3333",
+      declarada: "200.0000",
+      unidadId: "GRAMO",
+    });
+  });
+
+  it("dado cinco períodos con la cantidad declarada vacía o la unidad vacía, entonces no hay receta real", () => {
+    const sinCantidad: RecetaDelPeriodo = { ...HAMBURGUESA_V1, cantidad: null };
+    const sinUnidad: RecetaDelPeriodo = { ...HAMBURGUESA_V1, unidadId: null };
+    for (const receta of [sinCantidad, sinUnidad]) {
+      const fila = calcularDiferenciaObservada(
+        periodos(...veces(5, { contada: "18000.0000", recetas: [receta] })),
+      );
+      expect(fila.recetaReal).toBeNull();
+      expect(fila.factorObservado).toBeNull();
+    }
+  });
+
+  it("dado dos períodos y uno solo con diferencia, entonces ese lleva «un solo período con diferencia» y el otro no", () => {
+    const fila = calcularDiferenciaObservada(
+      periodos({ contada: "20000.0000" }, { contada: "18000.0000" }),
+    );
+    expect(fila.periodos.map((p) => p.unicoConDiferencia)).toEqual([false, true]);
+  });
+
+  it("dado un traspaso o producción que el conteo vio, entonces el libro no cambió después del conteo", () => {
+    const fila = calcularDiferenciaObservada(
+      periodos(
+        { traspasos: "-5000.0000", contada: "15000.0000" },
+        { produccion: "500.0000", contada: "20500.0000" },
+        { ajustes: "-100.0000", contada: "19900.0000" },
+        { compras: "40000.0000", contada: "20000.0000" },
+      ),
+    );
+    expect(fila.periodos.map((p) => p.libroCambioDespuesDelConteo)).toEqual([
+      false,
+      false,
+      false,
+      false,
+    ]);
+    expect(fila.periodos.map((p) => p.faltante)).toEqual(["0.0000", "0.0000", "0.0000", "0.0000"]);
+  });
+});
+
+describe("diferencia observada: ranking por valor del faltante, desempates", () => {
+  const fila = (
+    nombreClave: string,
+    articuloId: string,
+    depositoId: string,
+    ultimo: { faltante: string; valor: string | null } | null,
+  ) => ({ nombreClave, articuloId, depositoId, ultimo });
+
+  it("dado tres valores distintos, cuando se ordena, entonces de mayor a menor con posiciones 1, 2 y 3", () => {
+    const r = ordenarPorValorDelFaltante([
+      fila("b", "b", "d", { faltante: "1.0000", valor: "100.00" }),
+      fila("c", "c", "d", { faltante: "1.0000", valor: "300.00" }),
+      fila("a", "a", "d", { faltante: "1.0000", valor: "200.00" }),
+    ]);
+    expect(r.orden).toEqual([1, 2, 0]);
+    expect([...r.posiciones.entries()]).toEqual([
+      [1, 1],
+      [2, 2],
+      [0, 3],
+    ]);
+  });
+
+  it("dado el mismo valor, cuando se ordena, entonces desempata por nombre, después por artículo y después por depósito", () => {
+    const r = ordenarPorValorDelFaltante([
+      fila("zanahoria", "a", "d", { faltante: "1.0000", valor: "50.00" }),
+      fila("ajo", "b", "d2", { faltante: "1.0000", valor: "50.00" }),
+      fila("ajo", "b", "d1", { faltante: "1.0000", valor: "50.00" }),
+      fila("ajo", "a", "d9", { faltante: "1.0000", valor: "50.00" }),
+    ]);
+    expect(r.orden).toEqual([3, 2, 1, 0]);
+  });
+
+  it("dado un sobrante, un faltante sin valor, un cero y sin períodos, entonces ninguno entra al ranking y van después, por nombre", () => {
+    const r = ordenarPorValorDelFaltante([
+      fila("rúcula", "r", "d", { faltante: "-1.0000", valor: "-90.00" }),
+      fila("pan", "p", "d", { faltante: "1.0000", valor: null }),
+      fila("queso", "q", "d", { faltante: "1.0000", valor: "10.00" }),
+      fila("ajo", "a", "d", { faltante: "0.0000", valor: "0.00" }),
+      fila("miel", "m", "d", null),
+    ]);
+    expect(r.orden).toEqual([2, 3, 4, 1, 0]);
+    expect([...r.posiciones.entries()]).toEqual([[2, 1]]);
+  });
+
+  it("dado un texto mal formado, entonces se lanza: es un defecto de la lectura, no un dato", () => {
+    expect(() =>
+      ordenarPorValorDelFaltante([fila("a", "a", "d", { faltante: "uno", valor: "1.00" })]),
+    ).toThrow(/diferencia observada/);
+    expect(() =>
+      ordenarPorValorDelFaltante([fila("a", "a", "d", { faltante: "1.0000", valor: "uno" })]),
+    ).toThrow(/valor/);
+  });
+});

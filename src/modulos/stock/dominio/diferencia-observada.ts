@@ -218,6 +218,8 @@ export function compararConElAnterior(
   };
 }
 
+const sumar = (valores: readonly bigint[]): bigint => valores.reduce((a, b) => a + b, 0n);
+
 function recetaCambio(recetas: readonly RecetaDelPeriodo[]): boolean {
   const porProducto = new Map<string, Set<string>>();
   for (const r of recetas) {
@@ -256,12 +258,8 @@ function recetaRealDe(
       p.recetas[0]?.composicionId === primera.composicionId,
   );
   if (!unaSola) return null;
-  let consumo = 0n;
-  let faltante = 0n;
-  for (let i = desde; i < leidos.length; i += 1) {
-    consumo += consumos[i] ?? 0n;
-    faltante += faltantes[i] ?? 0n;
-  }
+  const consumo = sumar(consumos.slice(desde));
+  const faltante = sumar(faltantes.slice(desde));
   if (consumo <= 0n) return null;
   const real = consumo + faltante;
   const declarada = unidades(primera.cantidad);
@@ -342,10 +340,8 @@ export function calcularDiferenciaObservada(leidos: readonly PeriodoLeido[]): Ca
   const receta = recetaRealDe(leidos, faltantes, consumos);
   return {
     periodos,
-    tendencia:
-      periodos.length >= P.periodosParaTendencia
-        ? (periodos[periodos.length - 1]?.comparacion ?? null)
-        : null,
+    // El primer período no tiene anterior: con menos de `periodosParaTendencia` períodos la comparación del último ya es `null`.
+    tendencia: periodos[periodos.length - 1]?.comparacion ?? null,
     factorObservado: receta?.factor ?? null,
     recetaReal: receta?.receta ?? null,
   };
@@ -368,37 +364,36 @@ export function ordenarPorValorDelFaltante(filas: readonly FilaParaOrdenar[]): {
   orden: readonly number[];
   posiciones: ReadonlyMap<number, number>;
 } {
-  const porNombre = (a: number, b: number): number => {
-    const x = filas[a];
-    const y = filas[b];
-    if (x === undefined || y === undefined) return 0;
-    return (
-      comparar(x.nombreClave, y.nombreClave) ||
-      comparar(x.articuloId, y.articuloId) ||
-      comparar(x.depositoId, y.depositoId)
-    );
-  };
-  const centavos = (i: number): bigint | null => {
-    const ultimo = filas[i]?.ultimo;
-    if (ultimo === null || ultimo === undefined || ultimo.valor === null) return null;
-    return unidades(ultimo.faltante) > 0n ? parsearDecimalFijo(ultimo.valor, 2, "valor") : null;
-  };
-  const indices = filas.map((_, i) => i);
-  const rankeadas = indices
-    .filter((i) => centavos(i) !== null)
-    .sort((a, b) => {
-      const va = centavos(a) ?? 0n;
-      const vb = centavos(b) ?? 0n;
-      return va === vb ? porNombre(a, b) : vb > va ? 1 : -1;
-    });
-  const resto = indices.filter((i) => centavos(i) === null).sort(porNombre);
+  const leidas = filas.map((fila, indice) => ({
+    fila,
+    indice,
+    centavos: centavosDelFaltante(fila),
+  }));
+  type Leida = (typeof leidas)[number];
+  const porNombre = (x: Leida, y: Leida): number =>
+    comparar(x.fila.nombreClave, y.fila.nombreClave) ||
+    comparar(x.fila.articuloId, y.fila.articuloId) ||
+    comparar(x.fila.depositoId, y.fila.depositoId);
+  const rankeadas: { indice: number; centavos: bigint; leida: Leida }[] = [];
+  for (const leida of leidas)
+    if (leida.centavos !== null)
+      rankeadas.push({ indice: leida.indice, centavos: leida.centavos, leida });
+  rankeadas.sort((x, y) => comparar(y.centavos, x.centavos) || porNombre(x.leida, y.leida));
+  const resto = leidas.filter((x) => x.centavos === null).sort(porNombre);
   return {
-    orden: [...rankeadas, ...resto],
-    posiciones: new Map(rankeadas.map((indice, posicion) => [indice, posicion + 1])),
+    orden: [...rankeadas.map((x) => x.indice), ...resto.map((x) => x.indice)],
+    posiciones: new Map(rankeadas.map((x, posicion) => [x.indice, posicion + 1])),
   };
 }
 
-function comparar(a: string, b: string): number {
+/** El valor en centavos del último período si FALTA (F > 0) y tiene valor; si no, `null`: no entra al ranking. */
+function centavosDelFaltante(fila: FilaParaOrdenar): bigint | null {
+  const ultimo = fila.ultimo;
+  if (ultimo === null || ultimo.valor === null || unidades(ultimo.faltante) <= 0n) return null;
+  return parsearDecimalFijo(ultimo.valor, 2, "valor del faltante");
+}
+
+function comparar<T extends string | bigint>(a: T, b: T): number {
   if (a < b) return -1;
   return a > b ? 1 : 0;
 }

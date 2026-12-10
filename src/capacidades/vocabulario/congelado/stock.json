@@ -409,5 +409,147 @@
   },
   "stock.conteo.motivo_venta_no_registrada": {
     "porDefecto": "Venta no registrada"
+  },
+  "stock.observada.pantalla": {
+    "porDefecto": "Diferencias observadas",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-023"
+    }
+  },
+  "stock.observada.falto": {
+    "porDefecto": "Faltó",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-023"
+    }
+  },
+  "stock.observada.sobro": {
+    "porDefecto": "Sobró",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-023"
+    }
+  },
+  "stock.observada.porcentaje": {
+    "porDefecto": "% del consumo",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-023"
+    }
+  },
+  "stock.observada.faltan_conteos": {
+    "porDefecto": "Faltan conteos para mostrar esto",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-023"
+    }
+  },
+  "stock.observada.sin_consumo": {
+    "porDefecto": "Sin consumo para comparar",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-023"
+    }
+  },
+  "stock.observada.aviso": {
+    "porDefecto": "Esto no dice por qué falta. Puede ser merma, porción de más, error de conteo u otra causa.",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-023"
+    }
+  },
+  "stock.observada.limite": {
+    "porDefecto": "Las pruebas demuestran que el cálculo es correcto con datos conocidos. Que detecte robo, porción grande o merma en la vida real solo se sabe con datos reales.",
+    "largoMaximo": 160,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-023"
+    }
+  },
+  "stock.observada.varias_recetas": {
+    "porDefecto": "Afecta a varias recetas",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-023"
+    }
+  },
+  "stock.observada.receta_cambio": {
+    "porDefecto": "La receta cambió en el período",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-023"
+    }
+  },
+  "stock.observada.unico": {
+    "porDefecto": "Un solo período con diferencia: puede ser un error de conteo",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-023"
+    }
+  },
+  "stock.observada.intervalo_distinto": {
+    "porDefecto": "Intervalo distinto ({dias} días)",
+    "marcadores": ["dias"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-023"
+    }
+  },
+  "stock.observada.dias": {
+    "porDefecto": "{dias} días",
+    "marcadores": ["dias"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-023"
+    }
+  },
+  "stock.observada.por_dia": {
+    "porDefecto": "{cantidad} por día",
+    "marcadores": ["cantidad"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-023"
+    }
+  },
+  "stock.observada.estable": {
+    "porDefecto": "Estable",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-023"
+    }
+  },
+  "stock.observada.ajustes": {
+    "porDefecto": "Ajustes manuales del período: {cantidad} (declarados por quien los hizo)",
+    "marcadores": ["cantidad"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-023"
+    }
+  },
+  "stock.observada.traspasos": {
+    "porDefecto": "Traspasos: {cantidad}",
+    "marcadores": ["cantidad"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-023"
+    }
+  },
+  "stock.observada.receta_real": {
+    "porDefecto": "Receta real: {real} (receta: {declarada})",
+    "marcadores": ["real", "declarada"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-023"
+    }
+  },
+  "stock.observada.libro_cambio": {
+    "porDefecto": "Hubo movimientos cargados con hora anterior a un conteo: el detalle puede no cerrar",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-023"
+    }
   }
 }
