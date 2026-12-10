@@ -115,14 +115,23 @@ const tipoDelError = (excepcion: unknown): string =>
   excepcion instanceof Error ? excepcion.name : typeof excepcion;
 
 /**
- * La ranura «lo que falta» del inicio. Hoy un solo pendiente: «Completá la configuración fiscal.», que lleva a la lista, si la
- * persona tiene el permiso de esa pantalla Y alguna fila de la lista lleva cartel (el mismo cálculo que la lista: `armarLaLista`).
- * Dueño, 2026-10-29, cuestionario B (21:11Z), pregunta 1. Si la lectura falla no muestra nada y deja en el registro del servidor el
- * TIPO del error (el código del rechazo o el nombre de la excepción), nunca el mensaje.
+ * La ranura «lo que falta» del inicio, en este orden: lo que falta para poder vender (cajas, depósito de venta; `pendientes-de-puesta-en-marcha.ts`) y al final «Completá la configuración fiscal.», que lleva a la lista, si la
+ * persona tiene el permiso de esa pantalla Y alguna fila de la lista lleva cartel (el mismo cálculo que la lista: `armarLaLista`). Dueño, 2026-10-29, cuestionario B (21:11Z), pregunta 1 (lo fiscal); el orden
+ * (lo fiscal al final, es opcional para quien todavía no factura) es SUPUESTO (DEC-PAN-125), revertir = reordenar. Si una lectura falla no muestra ese pendiente y deja en el registro del servidor el TIPO del error, nunca el mensaje.
  */
 export async function pendientesDeLaEmpresa(
   contexto: ContextoOperativo,
 ): Promise<readonly Pendiente[]> {
+  // Se carga recién acá: solo Inicio la usa, y así las demás pantallas (que pasan por este archivo en la barra) no arrastran la composición de caja, stock y catálogo.
+  const { pendientesDePuestaEnMarcha } = await import("./pendientes-de-puesta-en-marcha");
+  const puesta = await pendientesDePuestaEnMarcha(contexto).catch((excepcion: unknown) => {
+    console.error(`[inicio] no se pudo leer la puesta en marcha: ${tipoDelError(excepcion)}`);
+    return [] as readonly Pendiente[];
+  });
+  return [...puesta, ...(await pendienteFiscal(contexto))];
+}
+
+async function pendienteFiscal(contexto: ContextoOperativo): Promise<readonly Pendiente[]> {
   if (!(await puedeVerLaConfiguracionFiscal(contexto))) return [];
   try {
     // Se carga recién acá: solo Inicio la usa, y así las demás pantallas (que pasan por este archivo en la barra) no arrastran la
