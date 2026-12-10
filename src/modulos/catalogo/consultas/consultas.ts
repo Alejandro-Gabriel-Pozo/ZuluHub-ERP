@@ -198,6 +198,13 @@ export function crearConsultasDeCatalogo(d: DependenciasDeConsultasDeCatalogo) {
     );
 
   return {
+    /** ¿La empresa ya cargó algún producto (activo o no)? Una sola fila de la empresa del contexto: sirve a «Lo que falta» de Inicio sin traer la página de 50. */
+    hayProductos: (contexto: ContextoOperativo): Promise<R<boolean>> =>
+      leer(
+        contexto,
+        DECLARACIONES_DE_CONSULTAS.hayProductos.accion,
+        async (tx) => (await tx.productos.listar(contexto.empresaId, { limite: 1 })).length > 0,
+      ),
     /** Página de 50 por `(nombre_clave, id)`: nombre, clase, estado, unidad y precio de la empresa (o «Según tamaño», «Sin precio»). */
     listarProductos: (
       contexto: ContextoOperativo,
