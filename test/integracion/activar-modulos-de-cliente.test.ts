@@ -232,7 +232,7 @@ describe.skipIf(base === null)("activar módulos de un cliente de punta a punta"
     expect(await correr("aplicar", "administracion")).toBe(2);
     expect(await auditorias()).toBe(antes);
 
-    // todo: lo que falta de módulos y todas las perillas INTERRUPTOR (menos la excepción y lo que el plan ya trae), sin elegir nada; completa lo que falta en cada corrida.
+    // Modo «todo»: lo que falta de módulos y todas las perillas INTERRUPTOR (menos la excepción y lo que el plan ya trae), sin elegir nada; completa lo que falta en cada corrida.
     const ajustes = () => n("select count(*) as n from ajuste_de_perilla");
     const interruptores = Object.entries(CATALOGO_DE_PERILLAS)
       .filter(([, d]) => d.tipo === "INTERRUPTOR")

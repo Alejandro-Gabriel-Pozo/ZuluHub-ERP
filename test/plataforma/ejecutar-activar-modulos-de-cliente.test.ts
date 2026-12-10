@@ -534,7 +534,8 @@ describe("cerraduras de entrada", () => {
 
   it("falta una variable de plataforma en aplicar: la nombra y no hace nada", async () => {
     const b = baseFalsa();
-    const { PEDERNAL_CLAVE_CONTEXTO: _quitada, ...sinClave } = ENTORNO;
+    const sinClave: Record<string, string> = { ...ENTORNO };
+    delete sinClave["PEDERNAL_CLAVE_CONTEXTO"];
     const r = correr(b, "aplicar", AHORA, { entorno: sinClave });
     expect(await r.codigo).toBe(2);
     expect(r.salida.join("\n")).toContain("PEDERNAL_CLAVE_CONTEXTO");

@@ -51,8 +51,8 @@ export function listaCerradaDeModulos(): readonly string[] {
 export type ModoDeModulos = "ver" | "aplicar" | "desactivar" | "todo";
 
 /**
- * Las perillas de tipo INTERRUPTOR que `todo` NO enciende, cada una con su motivo. LISTA CERRADA y hoy VACÍA: una perilla nueva que NO deba encenderse sola se agrega acá, con decisión del dueño. SUPUESTO
- * (dueño, 10/12/2026: «es un negocio mío, no cobro esas funciones, y se puede facturar antes de cobrar»): `facturar_antes_de_cobrar` ENTRA en `todo`; «se puede» = autorizado a encenderla, y si el dueño la quiere
+ * Las perillas de tipo INTERRUPTOR que `todo` NO enciende, cada una con su motivo. LISTA CERRADA y hoy VACÍA: una perilla nueva que NO deba encenderse sola se agrega acá, con decisión del dueño. Decisión asumida
+ * (dueño, 10/12/2026, decisión asumida: «es un negocio mío, no cobro esas funciones, y se puede facturar antes de cobrar»): `facturar_antes_de_cobrar` ENTRA en `todo`; «se puede» = autorizado a encenderla, y si el dueño la quiere
  * apagada se revierte con un ajuste. Cambia el flujo de cobro: `ver` la marca (`PERILLAS_QUE_CAMBIAN_EL_COBRO`). Los LÍMITES nunca se tocan.
  */
 export const PERILLAS_QUE_TODO_NO_ENCIENDE: Readonly<Record<string, string>> = {};
@@ -60,14 +60,20 @@ export const PERILLAS_QUE_TODO_NO_ENCIENDE: Readonly<Record<string, string>> = {
 /** Perillas que `ver` marca como «cambia el flujo de cobro» antes de aplicar. */
 export const PERILLAS_QUE_CAMBIAN_EL_COBRO: readonly string[] = ["facturar_antes_de_cobrar"];
 
+type DefinicionDeModulo = Readonly<{
+  estado: string;
+  obligatorio: boolean;
+  requiere: readonly string[];
+}>;
+
 type DefinicionDePerilla = Readonly<{ tipo: string }>;
 
 /** Qué haría `todo` con las perillas del catálogo vigente, dado lo que el plan que rige ya trae encendido. */
 export function perillasParaTodo(
   perillasDelPlan: Readonly<Record<string, unknown>>,
-  catalogo: Readonly<
+  catalogo: Readonly<Record<string, DefinicionDePerilla>> = CATALOGO_DE_PERILLAS as Readonly<
     Record<string, DefinicionDePerilla>
-  > = CATALOGO_DE_PERILLAS as unknown as Readonly<Record<string, DefinicionDePerilla>>,
+  >,
   excepciones: Readonly<Record<string, string>> = PERILLAS_QUE_TODO_NO_ENCIENDE,
 ): Readonly<{
   enciende: readonly string[];
@@ -406,7 +412,7 @@ export async function activarModulosDeCliente(entrada: EntradaDeActivarModulos):
       }),
       ejecutarCaso: entrada.ejecutarCaso,
       nuncaEncendidas: Object.keys(PERILLAS_QUE_TODO_NO_ENCIENDE),
-      ahora: entrada.ahora,
+      ahora: entrada.ahora ?? (() => new Date()),
       info: entrada.info,
       error: entrada.error,
       comando: () => undefined,
@@ -435,7 +441,7 @@ export async function activarModulosDeCliente(entrada: EntradaDeActivarModulos):
     // Lo que haría «todo», para revisarlo antes de aplicar.
     const queFalta = ordenados.filter((m) => {
       const activo = estadoDe(m)?.activo === true;
-      return !(activo && inicial.version.modulos.includes(m));
+      return !(activo && (inicial.version?.modulos.includes(m) ?? false));
     });
     info("TODO encendería:");
     info(
