@@ -4,7 +4,7 @@ import "server-only";
  * QUÉ ES: el armado del menú para la persona (áreas, destinos de la barra, pantallas de Cuenta) y la lista de reexportaciones de compatibilidad de las ofertas de botones.
  * QUÉ NO ES: el lugar de las funciones «¿puede…?» de cada pantalla: una oferta nueva va en su parte dedicada y no se reexporta acá.
  * EXPORTA: destinosDeAreas, destinosDeModulos, pantallasDeCuenta, ACCION_DE_CONFIGURACION_FISCAL, puedeVerLaConfiguracionFiscal, pendientesDeLaEmpresa, accionesDePuntosDeVenta, puedeEditarElContactoDeLaSucursal, accionesDeLaListaDeCaja, puedeEditarProductos, puedeCrearProductos, puedeCambiarPrecios, puedeEditarOpciones, OfertaDeLaCarta, ofertaDeLaCartaEnLinea, puedeOcultarEnElLocal, puedeOcultarEnLaEmpresa, puedeEmitirNotasDeCredito, puedeEmitirFacturas, puedeAdministrarMesas, puedeCambiarDeMesa, puedeUnirMesas, puedeDividirCuentas, puedeEnviarAComandas, puedeImprimir, puedeReimprimir, puedeAdministrarImpresoras.
- * IMPORTA: server-only, src/contexto/contexto, src/capacidades/vocabulario/vocabulario, src/capacidades/modulos/catalogo, apps/web/ui/navegacion/menu, apps/web/ui/plantillas/configuracion-fiscal/lista-de-lo-que-falta, apps/web/ui/plantillas/sesion/*, apps/web/servidor/permisos-de-la-persona, apps/web/servidor/ofertas-de-*, apps/web/servidor/configuracion-fiscal.
+ * IMPORTA: server-only, src/contexto/contexto, src/capacidades/vocabulario/vocabulario, src/capacidades/modulos/catalogo, apps/web/ui/navegacion/menu, apps/web/ui/plantillas/configuracion-fiscal/lista-de-lo-que-falta, apps/web/ui/plantillas/sesion/*, apps/web/servidor/permisos-de-la-persona, apps/web/servidor/ofertas-de-*, apps/web/servidor/configuracion-fiscal, apps/web/servidor/pendientes-de-puesta-en-marcha.
  * PARTE DEDICADA: apps/web/servidor/ofertas-de-<módulo>.ts (las ofertas de cada módulo) y apps/web/servidor/permisos-de-la-persona.ts (la lectura de permisos).
  */
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
@@ -111,22 +111,21 @@ export async function puedeVerLaConfiguracionFiscal(contexto: ContextoOperativo)
 }
 
 /** De un error, solo su TIPO para el registro: nunca el mensaje ni datos (pueden traer algo de la empresa). */
-const tipoDelError = (excepcion: unknown): string =>
-  excepcion instanceof Error ? excepcion.name : typeof excepcion;
+const tipoDelError = (e: unknown): string => (e instanceof Error ? e.name : typeof e);
 
 /**
- * La ranura «lo que falta» del inicio. Hoy un solo pendiente: «Completá la configuración fiscal.», que lleva a la lista, si la
- * persona tiene el permiso de esa pantalla Y alguna fila de la lista lleva cartel (el mismo cálculo que la lista: `armarLaLista`).
- * Dueño, 2026-10-29, cuestionario B (21:11Z), pregunta 1. Si la lectura falla no muestra nada y deja en el registro del servidor el
- * TIPO del error (el código del rechazo o el nombre de la excepción), nunca el mensaje.
+ * La ranura «lo que falta» del inicio (cada parte se carga recién acá: solo Inicio la usa): primero lo que falta para vender (cajas, depósito de venta, productos; `pendientes-de-puesta-en-marcha.ts`) y al final «Completá la configuración fiscal.» (dueño, 2026-10-29, cuestionario B, pregunta 1), con el permiso de esa pantalla y algún cartel en su lista. Lo fiscal al final es SUPUESTO (DEC-PAN-125; revertir = reordenar). Si una lectura falla no muestra ese pendiente y deja solo el TIPO del error en el registro.
  */
 export async function pendientesDeLaEmpresa(
   contexto: ContextoOperativo,
 ): Promise<readonly Pendiente[]> {
+  const { pendientesDePuestaEnMarcha } = await import("./pendientes-de-puesta-en-marcha");
+  return [...(await pendientesDePuestaEnMarcha(contexto)), ...(await pendienteFiscal(contexto))];
+}
+
+async function pendienteFiscal(contexto: ContextoOperativo): Promise<readonly Pendiente[]> {
   if (!(await puedeVerLaConfiguracionFiscal(contexto))) return [];
   try {
-    // Se carga recién acá: solo Inicio la usa, y así las demás pantallas (que pasan por este archivo en la barra) no arrastran la
-    // composición fiscal entera.
     const { cargarElEstadoDeLaConfiguracion } = await import("./configuracion-fiscal");
     const estado = await cargarElEstadoDeLaConfiguracion(contexto);
     if (!estado.ok) {
