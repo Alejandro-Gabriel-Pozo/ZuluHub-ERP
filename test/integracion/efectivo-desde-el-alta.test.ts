@@ -88,11 +88,14 @@ describe.skipIf(base === null)("0161: el efectivo desde el alta, el permiso y lo
     const { empresa } = await crearEmpresaActiva(entornoBase);
     expect(await efectivos(empresa)).toEqual([]);
     const id = await sembrar(empresa);
+    // El id sale de la empresa, sin azar: UUID válido y distinto para otra empresa.
+    expect(id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-8[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+    expect(await sembrar((await crearEmpresaActiva(entornoBase)).empresa)).not.toBe(id);
     expect(await efectivos(empresa)).toEqual([
       { id, tipo: "EFECTIVO", nombre: null, activo: true },
     ]);
     for (let i = 0; i < 3; i++) {
-      await expect(sembrar(empresa)).rejects.toThrow("medio_de_pago_efectivo_uk");
+      await expect(sembrar(empresa)).rejects.toThrow(/Unicidad/);
     }
     expect(await efectivos(empresa)).toHaveLength(1);
   });
@@ -106,8 +109,7 @@ describe.skipIf(base === null)("0161: el efectivo desde el alta, el permiso y lo
         `vuelta ${vuelta}`,
       ).toHaveLength(1);
       for (const r of rs) {
-        if (r.status === "rejected")
-          expect(String(r.reason)).toContain("medio_de_pago_efectivo_uk");
+        if (r.status === "rejected") expect(String(r.reason)).toContain("Unicidad");
       }
       expect(await efectivos(empresa), `vuelta ${vuelta}`).toHaveLength(1);
     }
