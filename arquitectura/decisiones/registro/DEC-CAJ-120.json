@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-120",
+  "fecha": "2026-12-10",
+  "quien": "sesión",
+  "tipo": "DATOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Una empresa ya tiene Efectivo si tiene un medio de tipo Efectivo o uno llamado «efectivo» (sin mayúsculas ni espacios de borde): a esa no se le agrega otro.",
+  "que_cambia": "Si alguien creó «Efectivo» a mano como «Otro», la migración 0161 lo deja como está y la primera caja igual crea el Efectivo real, porque el arqueo cuenta por tipo. Revertir la regla: una migración nueva con otra condición.",
+  "donde": "migraciones/0161_efectivo_desde_el_alta.sql; pregunta abierta a Padre del 10/12/2026"
+}

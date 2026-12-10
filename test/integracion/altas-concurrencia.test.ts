@@ -138,6 +138,7 @@ describe.skipIf(base === null)("alta de empresa: concurrencia", () => {
             empresa: await cuenta("select count(*)::int as n from auditoria_empresa"),
             modulos: await cuenta("select count(*)::int as n from modulo_de_empresa"),
             claves: await cuenta("select count(*)::int as n from idempotencia_plataforma"),
+            medios: await cuenta("select count(*)::int as n from medio_de_pago"),
           };
           const rs = await Promise.all(
             Array.from({ length: participantes }, () =>
@@ -167,15 +168,19 @@ describe.skipIf(base === null)("alta de empresa: concurrencia", () => {
             claves:
               (await cuenta("select count(*)::int as n from idempotencia_plataforma")) -
               antes.claves,
+            // El Efectivo de la empresa nueva: uno solo, aunque el alta llegue cinco veces a la vez.
+            medios: (await cuenta("select count(*)::int as n from medio_de_pago")) - antes.medios,
           }).toEqual({
             tenants: 1,
             empresas: 1,
             invitaciones: 1,
             trabajos: 1,
             plataforma: 2,
-            empresa: 3,
+            // EMPRESA_ALTA + MEDIO_DE_PAGO_CREADO + PLAN_ASIGNADO + MODULO_ACTIVADO.
+            empresa: 4,
             modulos: 1,
             claves: 1,
+            medios: 1,
           });
         } finally {
           await entorno.cerrar();
