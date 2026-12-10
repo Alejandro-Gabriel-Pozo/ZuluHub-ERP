@@ -360,7 +360,7 @@ describe("el detalle de un comprobante cargado", () => {
       notas: [],
     });
     const marcado = await detalle(C1);
-    expect(h1(marcado)).toEqual(["TIQUE 00003-00000430"]);
+    expect(h1(marcado)).toEqual(["Tique 00003-00000430"]);
     expect(marcado).toContain("$ 217.800,00");
     expect(marcado).not.toContain("Conceptos");
     expect(marcado).not.toContain("Alojamiento");

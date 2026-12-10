@@ -786,9 +786,9 @@ describe("el guard con las reglas reales", () => {
     (m) => (CATALOGO_DE_MODULOS[m].estado as string) === "en_desarrollo",
   );
 
-  it("ningún módulo del catálogo real está en desarrollo: cuenta_corriente se abrió el 26/11/2026 (CC-5; producción el 25/11/2026, DEC-1050; comandas y salon desde S-0r; cierre desde E3b, stock desde E5, clientes desde E9-T4, compras desde E9-T12, catalogo, caja y ventas desde el 15/11/2026, DEC-0463, y vidriera desde el 20/11/2026, DEC-0826)", () => {
-    // CVC-2a: solo `venta_sin_emision` (nace cerrado: sus casos de uso llegan en CVC-2b y CVC-2c).
-    expect([...ENDESARROLLO]).toEqual(["venta_sin_emision"]);
+  it("ningún módulo del catálogo real está en desarrollo: venta_sin_emision se abrió el 09/12/2026 (DEC-CVC-043); cuenta_corriente se abrió el 26/11/2026 (CC-5; producción el 25/11/2026, DEC-1050; comandas y salon desde S-0r; cierre desde E3b, stock desde E5, clientes desde E9-T4, compras desde E9-T12, catalogo, caja y ventas desde el 15/11/2026, DEC-0463, y vidriera desde el 20/11/2026, DEC-0826)", () => {
+    // `venta_sin_emision` se abrió el 09/12/2026 (DEC-CVC-043).
+    expect([...ENDESARROLLO]).toEqual([]);
   });
 
   // La regla de «nadie usa lo que no está construido» se sigue probando, ahora con una COPIA del catálogo donde cuenta_corriente vuelve a estar en desarrollo (violación inyectada: el catálogo real ya no tiene ninguno).

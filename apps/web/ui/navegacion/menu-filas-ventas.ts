@@ -68,7 +68,7 @@ export const FILAS_DE_VENTAS = [
     departamento: null,
   },
   // «Comprobantes de venta cargados» (CVC-3a-2, DEC-CVC-012: menú aparte, separado de Facturación): la única entrada del módulo. Página PROVISORIA con solo «Administrar» (DEC-CVC-036; vence en CVC-3b). Módulo
-  // `venta_sin_emision` (hoy en desarrollo: nadie la ve hasta que el dueño lo abra) y la acción `ventas_cargadas.ver` (los tres roles, DEC-CVC-034); nace cerrada: sin la acción no se ofrece.
+  // `venta_sin_emision` (disponible desde el 09/12/2026, DEC-CVC-043: la ve solo la empresa que lo active desde la consola) y la acción `ventas_cargadas.ver` (los tres roles, DEC-CVC-034); nace cerrada: sin la acción no se ofrece.
   {
     tipo: "pantalla",
     clave: "comprobantes-de-venta-cargados",

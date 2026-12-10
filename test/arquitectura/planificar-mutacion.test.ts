@@ -1228,6 +1228,8 @@ describe("planificador de mutación: el registro de decisiones (arquitectura/dec
       "cita rutas del registro como ejemplos de lo que es un dato; no abre el registro (la medición de lecturas de datos lo comprueba en cada pull request)",
     "test/arquitectura/catalogo-modulos.test.ts":
       "cita un identificador de decisión en un comentario; solo comprueba que existan carpetas (corrida sola y traza strace: 0 lecturas del registro)",
+    "test/arquitectura/accion-con-caso-de-uso.test.ts":
+      "cita un identificador de decisión en un comentario (el tope de reservadas); lee `acciones-reservadas.json` y `tope-reservadas.json`, no el registro de decisiones",
     "test/arquitectura/compras-fuente-unica.test.ts":
       "cita un identificador de decisión en un comentario; no abre el registro (corrida sola y traza strace: 0 lecturas)",
     "test/arquitectura/estabilidad-ajenos.test.ts":
