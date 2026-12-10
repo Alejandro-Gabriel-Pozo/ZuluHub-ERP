@@ -387,6 +387,29 @@
   border-bottom: 1px solid var(--libro-linea);
 }
 
+/* Una familia (FAM-2c): su nombre como título y, debajo, una línea por producto; la línea de arriba y la de abajo son las del grupo, no las de cada ítem. */
+.familia {
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--libro-linea);
+}
+
+.familia:last-child {
+  border-bottom: 1px solid var(--libro-linea);
+}
+
+.tituloDeLaFamilia {
+  margin: 0 0 0.125rem;
+  color: var(--libro-texto);
+  font-family: var(--libro-serif);
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.familia .item:last-child {
+  border-bottom: none;
+}
+
 .itemTexto {
   min-width: 0;
 }
