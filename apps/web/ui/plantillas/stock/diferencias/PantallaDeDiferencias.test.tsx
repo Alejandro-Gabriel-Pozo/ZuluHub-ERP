@@ -77,7 +77,7 @@ const vista = armarLasDiferencias(
       },
     ],
   },
-  textoDe as Parameters<typeof armarLasDiferencias>[1],
+  textoDe,
 );
 
 /** «Diferencias observadas» en Chromium (PR-STK-OBS): el límite a la vista, el período, cada depósito e ingrediente con sus períodos, «Sin costo» en vez de cero; accesible. */
