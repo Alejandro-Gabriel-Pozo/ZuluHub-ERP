@@ -30,6 +30,8 @@ const medialuna: ProductoDeLaVenta = {
   porcionesOfrecidas: [],
   variante: null,
   grupos: [],
+  familia: null,
+  nombreEnLaFamilia: null,
   precio: { tipo: "BASE", importe: "800.00" },
 };
 const secciones = [{ id: "comer", nombre: "Para comer" }] as const;

@@ -11,6 +11,7 @@ import {
 import { leerCantidad } from "../dominio/forma-de-venta";
 import type { FilaDePrecio, Producto } from "../dominio/modelo";
 import type { LecturasDeCatalogo } from "./contrato";
+import { familiasDelPosPorProducto, type PertenenciaAFamilia } from "./familias-del-pos";
 
 /** Tope de productos por página: el de la lista de gestión (50) llevado a 100, que es lo que cabe en una pantalla de venta con sus opciones leídas en la misma transacción. */
 export const TAMANO_DE_PAGINA_PARA_VENDER = 100;
@@ -65,6 +66,10 @@ export type ProductoParaVender = Readonly<{
     opciones: readonly MedidaParaVender[];
   }> | null;
   grupos: readonly GrupoParaVender[];
+  /** La familia con «Agrupar en el POS» a la que pertenece (FAM-3), o `null`: sale suelto. Una familia con menos de dos productos que se ofrecen la resuelve `soltarLasFamiliasSinGrupo` con todas las páginas. */
+  familia: Readonly<{ id: string; nombre: string }> | null;
+  /** Cómo se llama dentro de la familia (solo para el desplegable), o `null`: se ve el nombre completo. Nunca va a la cuenta, al ticket ni a la comanda. */
+  nombreEnLaFamilia: string | null;
 }>;
 
 export type PaginaParaVender = Readonly<{
@@ -144,6 +149,7 @@ async function productoParaVender(
   p: Producto,
   grupos: readonly GrupoConOpciones[],
   seccionesActivas: ReadonlySet<string>,
+  deFamilia: PertenenciaAFamilia | undefined,
 ): Promise<ProductoParaVender | null> {
   const activos = grupos
     .filter((g) => g.grupo.activo)
@@ -201,6 +207,8 @@ async function productoParaVender(
     precio,
     variante,
     grupos: resto,
+    familia: deFamilia === undefined ? null : deFamilia.familia,
+    nombreEnLaFamilia: deFamilia === undefined ? null : deFamilia.nombreEnLaFamilia,
   };
 }
 
@@ -230,12 +238,13 @@ export async function paginaParaVender(
   for (const f of await tx.disponibilidadDeProductos.delLocal(contexto.empresaId, sucursal))
     deLaSucursal.set(f.productoId, [...(deLaSucursal.get(f.productoId) ?? []), f]);
 
+  const deFamilia = await familiasDelPosPorProducto(tx, contexto.empresaId);
   const productos: ProductoParaVender[] = [];
   for (const { producto: p } of pagina) {
     if (!comprobarQueSeVende(p).ok) continue;
     if (ocultoPor(deLaSucursal.get(p.id) ?? [], sucursal) !== null) continue;
     const grupos = await tx.opciones.gruposDelProducto(contexto.empresaId, p.id);
-    const listo = await productoParaVender(a, p, grupos, activas);
+    const listo = await productoParaVender(a, p, grupos, activas, deFamilia.get(p.id));
     if (listo !== null) productos.push(listo);
   }
   const ultima = pagina[pagina.length - 1];

@@ -19,6 +19,8 @@ const base = {
   porcionesOfrecidas: [],
   variante: null,
   grupos: [],
+  familia: null,
+  nombreEnLaFamilia: null,
 } as const;
 
 const productos: readonly ProductoDeLaVenta[] = [

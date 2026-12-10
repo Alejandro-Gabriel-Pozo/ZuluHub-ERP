@@ -43,6 +43,8 @@ const producto = (parcial: Partial<ProductoDeLaVenta> = {}): ProductoDeLaVenta =
   precio: { tipo: "BASE", importe: "800.00" },
   variante: null,
   grupos: [],
+  familia: null,
+  nombreEnLaFamilia: null,
   ...parcial,
 });
 

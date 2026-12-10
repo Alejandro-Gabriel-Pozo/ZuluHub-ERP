@@ -1,9 +1,10 @@
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
-import type {
-  ConsultasDeCatalogo,
-  PaginaParaVender,
-  ProductoParaVender,
+import {
+  soltarLasFamiliasSinGrupo,
+  type ConsultasDeCatalogo,
+  type PaginaParaVender,
+  type ProductoParaVender,
 } from "../modulos/catalogo/publico";
 import type { ImporteJson } from "../primitivas/dinero/importe";
 import { aRespuestaDeExcepcion, errorAPublico } from "./a-respuesta";
@@ -79,6 +80,8 @@ const productoParaLaPantalla = (p: ProductoParaVender): ProductoParaVender => ({
     admiteVarias: g.admiteVarias,
     opciones: g.opciones.map((o) => ({ id: o.id, nombre: o.nombre, recargo: o.recargo })),
   })),
+  familia: p.familia === null ? null : { id: p.familia.id, nombre: p.familia.nombre },
+  nombreEnLaFamilia: p.nombreEnLaFamilia,
 });
 
 /**
@@ -111,7 +114,8 @@ export async function cargarVentaRapida(
       ok: true,
       dato: {
         secciones: secciones.map((s) => ({ id: s.id, nombre: s.nombre })),
-        productos: productos.map(productoParaLaPantalla),
+        // La familia queda solo donde hay un grupo (dos o más que se ofrecen): se resuelve acá, con todas las páginas juntas.
+        productos: soltarLasFamiliasSinGrupo(productos).map(productoParaLaPantalla),
         incompleta: despuesDe !== null,
       },
     };
