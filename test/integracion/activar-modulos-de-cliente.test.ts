@@ -1,0 +1,219 @@
+import pg from "pg";
+import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import {
+  activarModulosDeCliente,
+  MODULOS_DE_ESTE_FLUJO,
+  type ModoDeModulos,
+} from "../../scripts/ejecutar-activar-modulos-de-cliente";
+import { altaDeCliente, modulosDisponibles } from "../../scripts/ejecutar-alta-de-cliente";
+import { armarCasosDeLaLista } from "../../scripts/ejecutar-caso-desde-archivo";
+import { ejecutarCreacionDelPrimerAdmin } from "../../scripts/ejecutar-crear-primer-admin";
+import { ejecutorDeCasos } from "../../scripts/ejecutar-preparar-empresa-de-pruebas";
+import { leerEstadoDeModulos } from "../../src/adaptadores/postgres/estado-de-modulos";
+import { armarPlataforma } from "../../src/composicion/plataforma";
+import { crearBaseAparte, cuitUnico } from "./entorno";
+
+/**
+ * Activar módulos de un cliente contra Postgres REAL y los casos de plataforma REALES (el rol de plataforma de verdad, sin casos falsos): el alta del hotel se hace SIN el módulo (como pasó el 27/11/2026), después
+ * `ver` no escribe, `aplicar` publica y asigna el plan nuevo (rige desde mañana) sin activar, repetir y dos corridas a la vez no duplican nada, al llegar el día `aplicar` activa el módulo en la empresa y
+ * `desactivar` lo vuelve atrás sin tocar el plan. El reloj no se adelanta: la asignación «ya rige» moviendo su vigencia en la base, como hace la prueba del alta con la marca.
+ */
+
+const base = inject("baseDePruebas");
+vi.setConfig({ testTimeout: 240_000 });
+
+const ADMIN = "admin.modulos@ejemplo.test";
+const GERENTE = "gerente.modulos@ejemplo.test";
+const HEX = "cd34".repeat(16);
+const MODULO = MODULOS_DE_ESTE_FLUJO[0] as string;
+
+describe.skipIf(base === null)("activar módulos de un cliente de punta a punta", () => {
+  let propia: Awaited<ReturnType<typeof crearBaseAparte>>;
+  let dueno: pg.Client;
+
+  beforeAll(async () => {
+    if (base === null) return;
+    propia = await crearBaseAparte(base, { sinMarcaDePrueba: true });
+    dueno = new pg.Client({ connectionString: propia.base.dueno });
+    await dueno.connect();
+  });
+  afterAll(async () => {
+    await dueno.end();
+    await propia.destruir();
+  });
+
+  it("alta sin el módulo → ver → aplicar (plan nuevo programado) → repetir y concurrencia → rige → aplicar activa → desactivar", async () => {
+    if (base === null) return;
+    const clave = `${String(propia.base.clave.kid)}:${propia.base.clave.secreto.toString("hex")}`;
+    const entorno = {
+      PEDERNAL_DB_MIGRACIONES: propia.base.dueno,
+      PEDERNAL_DB_PLATAFORMA: propia.base.plataforma,
+      PEDERNAL_CLAVE_CONTEXTO: clave,
+      PEDERNAL_SECRETO_INVITACIONES: HEX,
+      PEDERNAL_HOSTS_PROTEGIDOS: "consola.e2e.test,web.e2e.test",
+      PEDERNAL_HOST_DE_LA_BASE: new URL(propia.base.dueno).hostname,
+      PEDERNAL_ALTA_DE_CLIENTE: JSON.stringify({
+        adminEmail: ADMIN,
+        emailGerente: GERENTE,
+        cuit: cuitUnico(),
+        razonSocial: "Hotel de Prueba SA",
+        nombreDeTenant: "hotel-de-prueba-modulos",
+      }),
+    };
+    const archivoReal = (
+      await import("../../scripts/clientes/hdn.json", { with: { type: "json" } })
+    ).default as { dominios: Array<{ host: string }>; plan: Record<string, unknown> };
+    const archivo = {
+      ...archivoReal,
+      // El alta corre ANTES de que el módulo exista en el plan: todos los disponibles menos el pedido.
+      plan: { ...archivoReal.plan, modulos: modulosDisponibles().filter((m) => m !== MODULO) },
+      dominios: archivoReal.dominios.map((d, i) => ({
+        ...d,
+        host: `${i === 0 ? "app" : "carta"}.e2e-modulos.test`,
+      })),
+    };
+
+    const salida: string[] = [];
+    const conPlataforma = async <T>(
+      trabajo: (p: ReturnType<typeof armarPlataforma>) => Promise<T>,
+    ) => {
+      const plataforma = armarPlataforma({ fuente: () => entorno });
+      try {
+        return await trabajo(plataforma);
+      } finally {
+        await plataforma.cerrar();
+      }
+    };
+    const alta = await conPlataforma((plataforma) =>
+      altaDeCliente({
+        ambiente: "cliente-hdn",
+        entorno,
+        leerDatosDelCliente: () => archivo,
+        sembrarAdmin: (email, s) =>
+          ejecutarCreacionDelPrimerAdmin({
+            argumentos: [email],
+            entorno,
+            info: s.info,
+            error: s.error,
+          }),
+        ejecutarCaso: ejecutorDeCasos({
+          entorno,
+          ahora: () => new Date(),
+          buscarAdmin: plataforma.buscarAdmin,
+          casos: armarCasosDeLaLista(plataforma),
+        }),
+        info: (l) => salida.push(l),
+        error: (l) => salida.push(`ERR ${l}`),
+        comando: () => undefined,
+        esperar: async () => {
+          await dueno.query("set session_replication_role = replica");
+          await dueno.query(
+            "update version_de_marca set vigente_desde = confirmada_en - interval '30 seconds' where estado = 'CONFIRMADA' and vigente_desde > now()",
+          );
+          await dueno.query("set session_replication_role = origin");
+        },
+      }),
+    );
+    expect(alta, salida.join("\n")).toBe(0);
+
+    const n = async (sql: string) => Number(((await dueno.query(sql)).rows[0] as { n: string }).n);
+    const versiones = () => n("select count(*) as n from version_de_plan");
+    const asignaciones = () => n("select count(*) as n from plan_de_tenant");
+    const activos = () =>
+      n(`select count(*) as n from modulo_de_empresa where modulo = '${MODULO}' and activo`);
+    expect(await activos()).toBe(0);
+    expect(await versiones()).toBe(1);
+
+    const correr = (modo: ModoDeModulos) =>
+      conPlataforma((plataforma) =>
+        activarModulosDeCliente({
+          ambiente: "cliente-hdn",
+          modo,
+          entorno,
+          leerEstado: leerEstadoDeModulos,
+          ejecutarCaso: ejecutorDeCasos({
+            entorno,
+            ahora: () => new Date(),
+            buscarAdmin: plataforma.buscarAdmin,
+            casos: armarCasosDeLaLista(plataforma),
+          }),
+          info: (l) => salida.push(l),
+          error: (l) => salida.push(`ERR ${l}`),
+          comando: () => undefined,
+        }),
+      );
+    const auditorias = () =>
+      n(
+        "select count(*) as n from auditoria_plataforma where accion in ('PLAN_BORRADOR_GUARDADO','PLAN_VERSION_PUBLICADA','PLAN_ASIGNADO','MODULO_ACTIVADO','MODULO_DESACTIVADO')",
+      );
+
+    // ver: no escribe nada.
+    const auditoriasAntes = await auditorias();
+    expect(await correr("ver"), salida.join("\n")).toBe(0);
+    expect(await versiones()).toBe(1);
+    expect(await asignaciones()).toBe(1);
+    expect(await auditorias()).toBe(auditoriasAntes);
+
+    // aplicar, dos a la vez: queda UNA versión nueva, UNA asignación programada, y el módulo todavía no se activa (el plan nuevo rige desde mañana).
+    const [uno, otro] = await Promise.all([correr("aplicar"), correr("aplicar")]);
+    expect([uno, otro].includes(0), salida.join("\n")).toBe(true);
+    expect(await correr("aplicar"), salida.join("\n")).toBe(0);
+    expect(await versiones()).toBe(2);
+    expect(await asignaciones()).toBe(2);
+    expect(await activos()).toBe(0);
+    const nueva = (
+      await dueno.query<{ modulos: string[]; estado: string; numero: number }>(
+        "select modulos, estado, numero from version_de_plan where numero = 2",
+      )
+    ).rows[0];
+    expect(nueva?.estado).toBe("PUBLICADA");
+    expect(nueva?.modulos).toContain(MODULO);
+    expect(
+      (
+        await dueno.query<{ futura: boolean }>(
+          "select vigente_desde > now() as futura from plan_de_tenant where numero = 2",
+        )
+      ).rows[0]?.futura,
+    ).toBe(true);
+    // Auditoría de plataforma: quién y cuándo de cada paso.
+    expect(
+      (
+        await dueno.query<{ accion: string }>(
+          "select accion from auditoria_plataforma where accion in ('PLAN_BORRADOR_GUARDADO','PLAN_VERSION_PUBLICADA','PLAN_ASIGNADO') order by accion",
+        )
+      ).rows.map((r) => r.accion),
+    ).toEqual(
+      expect.arrayContaining(["PLAN_BORRADOR_GUARDADO", "PLAN_VERSION_PUBLICADA", "PLAN_ASIGNADO"]),
+    );
+
+    // El día llega: el plan nuevo rige.
+    await dueno.query("set session_replication_role = replica");
+    await dueno.query(
+      "update plan_de_tenant set vigente_desde = creado_en - interval '30 seconds' where numero = 2",
+    );
+    await dueno.query("set session_replication_role = origin");
+
+    // aplicar activa el módulo; dos a la vez y repetir lo dejan activo UNA sola vez y sin duplicados.
+    const [a, b] = await Promise.all([correr("aplicar"), correr("aplicar")]);
+    expect([a, b].includes(0), salida.join("\n")).toBe(true);
+    expect(await correr("aplicar"), salida.join("\n")).toBe(0);
+    expect(await activos()).toBe(1);
+    expect(await n(`select count(*) as n from modulo_de_empresa where modulo = '${MODULO}'`)).toBe(
+      1,
+    );
+    expect(await versiones()).toBe(2);
+    expect(await asignaciones()).toBe(2);
+    const auditoriasActivo = await auditorias();
+    expect(await correr("aplicar")).toBe(0);
+    expect(await auditorias()).toBe(auditoriasActivo);
+
+    // desactivar lo vuelve atrás sin tocar el plan; activar de nuevo funciona (otra clave por su versión).
+    expect(await correr("desactivar"), salida.join("\n")).toBe(0);
+    expect(await activos()).toBe(0);
+    expect(await versiones()).toBe(2);
+    expect(await asignaciones()).toBe(2);
+    expect(await correr("desactivar")).toBe(0);
+    expect(await correr("aplicar"), salida.join("\n")).toBe(0);
+    expect(await activos()).toBe(1);
+  });
+});
