@@ -21,7 +21,7 @@ export type PropsDeFormularioDeAnularComprobante = Readonly<{
 const SIN_ERROR: Readonly<{ error: ErrorPublico | null }> = { error: null };
 
 /** «Anular» se ofrece con un motivo escrito (el servidor exige de 1 a 500 caracteres, una línea, con una letra, y vuelve a validarlo). */
-export const sePuedeAnular = (motivo: string): boolean => motivo.trim() !== "";
+const sePuedeAnular = (motivo: string): boolean => motivo.trim() !== "";
 
 /**
  * El motivo y «Anular» (CVC-3d-2a; maqueta v14, estado 6): el botón está apagado hasta escribir el motivo y mientras envía (el segundo toque no manda otro pedido; aunque llegara, anular uno ya anulado es éxito sin
