@@ -850,3 +850,119 @@ describe("PlantillaLibro: el logo se distingue del arco de la portada (3:1 o má
     },
   );
 });
+
+describe("PlantillaLibro: familias (FAM-2c; SUPUESTO P-2, DEC-CAT-032)", () => {
+  const agua = productoDePrueba("Agua 500 cc", 801, { precioEnLista: "$ 1.000" });
+  const zero = productoDePrueba("Coca-Cola Zero 500 cc", 802, { precioEnLista: "$ 2.000" });
+  const pomelo = productoDePrueba("Aquarius Pomelo 500 cc", 803, { precioEnLista: "$ 1.800" });
+  const sprite = productoDePrueba("Sprite 500 cc", 804, { precioEnLista: "$ 1.900" });
+  const jugo = productoDePrueba("Jugo de naranja", 805, { precioEnLista: "$ 2.500" });
+
+  /** Una sola sección «Bebidas»: un suelto, la familia «Gaseosas» (3 productos, precios distintos, uno sin nombre corto) y otro suelto. */
+  function conFamilia(modelo: VistaDeVidriera["modelo"] = "LIBRO"): VistaDeVidriera {
+    const productos = [agua, zero, jugo, pomelo, sprite];
+    return {
+      ...vidrieraDePrueba({ modelo }),
+      secciones: [
+        {
+          id: "bebidas",
+          nombre: "Bebidas",
+          productos,
+          familias: [
+            {
+              nombre: "Gaseosas",
+              productos: [
+                { producto: zero, nombreEnLaFamilia: "Zero" },
+                { producto: pomelo, nombreEnLaFamilia: "Pomelo" },
+                { producto: sprite, nombreEnLaFamilia: null },
+              ],
+            },
+          ],
+        },
+      ],
+      totalDeProductos: productos.length,
+    };
+  }
+
+  const hoja = () => hojaActiva() as HTMLElement;
+  const lineas = () => Array.from(hoja().querySelectorAll("li[class*='item']"));
+
+  it("dibuja UN grupo: el nombre de la familia como título y una línea por producto con su nombre corto y su precio propio", async () => {
+    entorno();
+    await abrir(conFamilia());
+    await irALaSeccion(1);
+    const titulo = hoja().querySelector("h3") as HTMLElement;
+    expect(titulo.textContent).toBe("Gaseosas");
+    const grupo = hoja().querySelector(`ul[aria-labelledby="${titulo.id}"]`) as HTMLElement;
+    const filas = Array.from(grupo.querySelectorAll("li")).map((li) => [
+      li.querySelector("a")?.textContent,
+      li.querySelector("[class*='precio']")?.textContent,
+    ]);
+    expect(filas).toEqual([
+      ["Zero", "$ 2.000"],
+      ["Pomelo", "$ 1.800"],
+      ["Sprite 500 cc", "$ 1.900"],
+    ]);
+  });
+
+  it("los productos de la familia no se repiten como sueltos; los demás siguen en su lugar", async () => {
+    entorno();
+    await abrir(conFamilia());
+    await irALaSeccion(1);
+    const sueltos = Array.from(hoja().querySelectorAll("ul > li > div a")).filter(
+      (a) => a.closest("ul")?.getAttribute("aria-labelledby") === null,
+    );
+    expect(sueltos.map((a) => a.textContent)).toEqual(["Agua 500 cc", "Jugo de naranja"]);
+    const enOrden = Array.from(hoja().querySelectorAll("h3, a[data-segmento]")).map(
+      (e) => e.textContent,
+    );
+    expect(enOrden).toEqual([
+      "Agua 500 cc",
+      "Gaseosas",
+      "Zero",
+      "Pomelo",
+      "Sprite 500 cc",
+      "Jugo de naranja",
+    ]);
+    expect(lineas()).toHaveLength(5);
+  });
+
+  it("el nombre corto es solo presentación: el enlace sigue yendo a la dirección del producto completo", async () => {
+    entorno();
+    await abrir(conFamilia());
+    await irALaSeccion(1);
+    const enlace = hoja().querySelector(`a[data-segmento="${zero.segmento}"]`) as HTMLAnchorElement;
+    expect(enlace.textContent).toBe("Zero");
+    expect(enlace.getAttribute("href")).toBe(zero.href);
+  });
+
+  it("la hoja con el grupo no tiene violaciones de accesibilidad", async () => {
+    entorno();
+    await abrir(conFamilia());
+    await irALaSeccion(1);
+    expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
+  });
+
+  it("una sección sin familias sale idéntica a antes (sin títulos de grupo)", async () => {
+    entorno();
+    await abrir(conSecciones(2));
+    await irALaSeccion(1);
+    expect(hoja().querySelector("h3")).toBeNull();
+    expect(lineas()).toHaveLength(3);
+  });
+
+  it.each(["LISTA", "CUADRICULA"] as const)(
+    "con el modelo %s los productos siguen sueltos con su nombre completo y sin grupo",
+    async (modelo) => {
+      entorno();
+      await abrir(conFamilia(modelo));
+      for (const p of [agua, zero, jugo, pomelo, sprite]) {
+        expect(document.querySelector(`a[data-segmento="${p.segmento}"]`)?.textContent).toContain(
+          p.nombre,
+        );
+      }
+      expect(document.body.textContent).not.toContain("Gaseosas");
+      expect(document.querySelector("h3")).toBeNull();
+    },
+  );
+});
