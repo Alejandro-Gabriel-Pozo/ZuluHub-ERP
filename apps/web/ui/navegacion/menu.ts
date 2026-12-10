@@ -168,3 +168,22 @@ export function armarElMenu<F extends FilaDelMenu>(
   }
   return areas;
 }
+
+/**
+ * De las pantallas pedidas, las que se le ofrecen hoy a la persona (la MISMA regla del menú: módulo y permiso) con su texto y su dirección. Sirve a «Lo que falta» de Inicio: no se ofrece un enlace a una pantalla que el menú esconde.
+ * Sin permisos leídos, ninguna.
+ */
+export function pantallasOfrecidas(
+  permisos: PermisosParaElMenu | null,
+  claves: readonly ClaveDeFila[],
+): ReadonlyMap<ClaveDeFila, Readonly<{ etiqueta: ClaveDeTexto; href: string }>> {
+  const pedidas = FILAS_DEL_MENU.filter((f) => claves.includes(f.clave));
+  const items = armarElMenu(pedidas, permisos, null).flatMap((a) =>
+    a.grupos.flatMap((g) => g.items),
+  );
+  return new Map(
+    items.flatMap((i) =>
+      i.href === null ? [] : [[i.clave, { etiqueta: i.etiqueta, href: i.href }] as const],
+    ),
+  );
+}

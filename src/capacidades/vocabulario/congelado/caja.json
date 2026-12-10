@@ -436,6 +436,19 @@
       "decision": "DEC-VEN-007"
     }
   },
+  "caja.salida.sin_rubros": {
+    "porDefecto": "Todavía no hay rubros de gasto.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx",
+        "nombre": "FormularioDeSalidaDeDinero"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-119"
+    }
+  },
   "caja.salida.sin_identificar": {
     "porDefecto": "Sin identificar",
     "usos": [

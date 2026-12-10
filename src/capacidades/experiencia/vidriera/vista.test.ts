@@ -771,25 +771,41 @@ describe("la descripción de la opción y la guía llegan de la lectura", () => 
   });
 });
 
-describe("las familias de una sección llegan a la vista (FAM-2c)", () => {
+describe("las familias de una sección llegan a la vista (FAM-2c/2d)", () => {
   const base = publicada(CAFETERIA);
-  const [a, b, c, d] = base.secciones[0]!.productos;
-  const productosDe = (...ps: (typeof a)[]) => ps.filter((p) => p !== undefined);
-  const armar = (familias?: NonNullable<VidrieraPublicada["secciones"][number]["familias"]>) =>
+  const molde = base.secciones[0]!.productos[0]!;
+  const producto = (
+    id: string,
+    nombre: string,
+    precioBase: string,
+    medidas: { nombre: string; recargo: string }[] = [],
+  ) => ({
+    ...molde,
+    id,
+    nombre,
+    precioBase,
+    tamanos: medidas,
+    obligatorios: [],
+    adicionales: [],
+  });
+  const armar = (
+    productos: ReturnType<typeof producto>[],
+    familias?: NonNullable<VidrieraPublicada["secciones"][number]["familias"]>,
+  ) =>
     armarVistaDeVidriera(
       {
         ...base,
         secciones: [
           {
             id: "s",
-            nombre: "Gaseosas",
-            productos: productosDe(a, b, c, d),
+            nombre: "Bebidas",
+            productos,
             ...(familias === undefined ? {} : { familias }),
           },
         ],
       },
       "/x",
-    );
+    ).secciones[0]!;
   const familia = (
     nombre: string,
     miembros: { id: string; corto: string | null }[],
@@ -798,56 +814,161 @@ describe("las familias de una sección llegan a la vista (FAM-2c)", () => {
     nombre,
     productos: miembros.map((m) => ({ productoId: m.id, nombreEnLaFamilia: m.corto })),
   });
+  const MEDIDAS = [
+    { nombre: "Chico", recargo: "0" },
+    { nombre: "Mediano", recargo: "300" },
+    { nombre: "Grande", recargo: "600" },
+  ];
+  const gaseosas = [
+    producto("g1", "Coca-Cola Zero 500 cc", "2000.00"),
+    producto("g2", "Aquarius Pomelo 500 cc", "2000"),
+    producto("g3", "Sprite 500 cc", "2000.000000"),
+  ];
+  const miembrosG = [
+    { id: "g1", corto: "Zero" },
+    { id: "g2", corto: "Pomelo" },
+    { id: "g3", corto: null },
+  ];
 
   it("sin familias la sección sale sin la clave (carta idéntica a la de antes)", () => {
-    const seccion = armar().secciones[0]!;
-    expect(Object.keys(seccion).sort()).toEqual(["id", "nombre", "productos"]);
+    expect(Object.keys(armar(gaseosas)).sort()).toEqual(["id", "nombre", "productos"]);
   });
 
-  it("la familia lleva su nombre, el corto de cada producto y el MISMO producto de la lista (nombre completo, dirección y precio propios)", () => {
-    const v = armar([
-      familia("Bebidas", [
-        { id: a!.id, corto: "Uno" },
-        { id: b!.id, corto: null },
-      ]),
-    ]);
-    const seccion = v.secciones[0]!;
-    expect(seccion.productos).toHaveLength(4);
+  it("todos al mismo precio exacto: LINEA con el precio una vez, y los productos son los mismos de la lista", () => {
+    const seccion = armar(gaseosas, [familia("Gaseosas", miembrosG)]);
+    expect(seccion.productos).toHaveLength(3);
     expect(seccion.familias).toEqual([
       {
-        nombre: "Bebidas",
+        nombre: "Gaseosas",
+        forma: { tipo: "LINEA", precio: "$ 2.000" },
         productos: [
-          { producto: seccion.productos[0], nombreEnLaFamilia: "Uno" },
-          { producto: seccion.productos[1], nombreEnLaFamilia: null },
+          { producto: seccion.productos[0], nombreEnLaFamilia: "Zero" },
+          { producto: seccion.productos[1], nombreEnLaFamilia: "Pomelo" },
+          { producto: seccion.productos[2], nombreEnLaFamilia: null },
         ],
       },
     ]);
-    expect(Object.keys(seccion.familias![0]!)).toEqual(["nombre", "productos"]);
-    expect(seccion.productos[0]?.nombre).toBe(a!.nombre);
+    expect(Object.keys(seccion.familias![0]!)).toEqual(["nombre", "productos", "forma"]);
+    expect(seccion.productos[0]?.nombre).toBe("Coca-Cola Zero 500 cc");
   });
 
-  it("un miembro que no está en la sección o sin precio calculable deja a la familia con menos de dos: no se agrupa", () => {
-    const v = armar([
-      familia("Bebidas", [
-        { id: a!.id, corto: "Uno" },
-        { id: "no-esta", corto: "Dos" },
+  it("uno distinto por un centavo: la familia sale SUELTA (no llega a la vista como grupo)", () => {
+    const seccion = armar(
+      [gaseosas[0]!, gaseosas[1]!, producto("g3", "Sprite 500 cc", "2000.01")],
+      [familia("Gaseosas", miembrosG)],
+    );
+    expect(seccion.familias).toBeUndefined();
+    expect(seccion.productos.map((p) => p.precioEnLista)).toEqual([
+      "$ 2.000",
+      "$ 2.000",
+      "$ 2.000,01",
+    ]);
+  });
+
+  it("con medidas (hasta 3): TABLA con una columna por medida y el precio de cada una; una medida que falta queda en null", () => {
+    const cafes = [
+      producto("c1", "Espresso", "2000", MEDIDAS),
+      producto("c2", "Latte", "2000", [MEDIDAS[0]!, MEDIDAS[2]!]),
+      producto("c3", "Lágrima", "2200", MEDIDAS),
+    ];
+    const seccion = armar(cafes, [
+      familia("Café", [
+        { id: "c1", corto: "Espresso" },
+        { id: "c2", corto: null },
+        { id: "c3", corto: "Lágrima" },
       ]),
     ]);
-    expect(v.secciones[0]?.familias).toBeUndefined();
-    expect(v.secciones[0]?.productos).toHaveLength(4);
+    expect(seccion.familias?.[0]?.forma).toEqual({
+      tipo: "TABLA",
+      medidas: ["Chico", "Mediano", "Grande"],
+      celdas: [
+        ["$ 2.000", "$ 2.300", "$ 2.600"],
+        ["$ 2.000", null, "$ 2.600"],
+        ["$ 2.200", "$ 2.500", "$ 2.800"],
+      ],
+    });
+  });
+
+  it("con más de 3 medidas: LISTA", () => {
+    const cuatro = [...MEDIDAS, { nombre: "Jarra", recargo: "900" }];
+    const seccion = armar(
+      [
+        producto("b1", "Cerveza rubia", "3000", cuatro),
+        producto("b2", "Cerveza negra", "3200", cuatro),
+      ],
+      [
+        familia("Cerveza", [
+          { id: "b1", corto: "Rubia" },
+          { id: "b2", corto: "Negra" },
+        ]),
+      ],
+    );
+    expect(seccion.familias?.[0]?.forma).toEqual({ tipo: "LISTA" });
+  });
+
+  it("algunos con medidas y otros sin: SUELTOS", () => {
+    const seccion = armar(
+      [producto("m1", "Capuchino", "2000", MEDIDAS), producto("m2", "Té", "2000")],
+      [
+        familia("Calientes", [
+          { id: "m1", corto: null },
+          { id: "m2", corto: null },
+        ]),
+      ],
+    );
+    expect(seccion.familias).toBeUndefined();
+  });
+
+  it("un miembro sin precio calculable queda fuera: con dos al mismo precio sigue la LINEA, con uno solo sale suelto", () => {
+    const roto = producto("g3", "Sprite 500 cc", "esto no es un precio");
+    const dos = armar([gaseosas[0]!, gaseosas[1]!, roto], [familia("Gaseosas", miembrosG)]);
+    expect(dos.familias?.[0]?.productos).toHaveLength(2);
+    expect(dos.familias?.[0]?.forma).toEqual({ tipo: "LINEA", precio: "$ 2.000" });
+    const uno = armar([gaseosas[0]!, roto], [familia("Gaseosas", miembrosG)]);
+    expect(uno.familias).toBeUndefined();
+  });
+
+  it("un miembro que no está en la sección no cuenta: queda uno y la familia no se agrupa", () => {
+    const seccion = armar(
+      [gaseosas[0]!],
+      [
+        familia("Gaseosas", [
+          { id: "g1", corto: "Zero" },
+          { id: "otro", corto: "X" },
+        ]),
+      ],
+    );
+    expect(seccion.familias).toBeUndefined();
   });
 
   it("un producto en dos familias entra en la primera y no se repite", () => {
-    const v = armar([
+    const seccion = armar(gaseosas, [
       familia("Primera", [
-        { id: a!.id, corto: "Uno" },
-        { id: b!.id, corto: "Dos" },
+        { id: "g1", corto: "Zero" },
+        { id: "g2", corto: "Pomelo" },
       ]),
       familia("Segunda", [
-        { id: b!.id, corto: "Dos" },
-        { id: c!.id, corto: "Tres" },
+        { id: "g2", corto: "Pomelo" },
+        { id: "g3", corto: "Sprite" },
       ]),
     ]);
-    expect(v.secciones[0]?.familias?.map((f) => f.nombre)).toEqual(["Primera"]);
+    expect(seccion.familias?.map((f) => f.nombre)).toEqual(["Primera"]);
+  });
+
+  it("una familia que sale suelta no gasta a sus productos: pueden entrar en otra", () => {
+    const mixta = armar(
+      [producto("x1", "Uno", "100"), producto("x2", "Dos", "200"), producto("x3", "Tres", "200")],
+      [
+        familia("Primera", [
+          { id: "x1", corto: null },
+          { id: "x2", corto: null },
+        ]),
+        familia("Segunda", [
+          { id: "x2", corto: null },
+          { id: "x3", corto: null },
+        ]),
+      ],
+    );
+    expect(mixta.familias?.map((f) => f.nombre)).toEqual(["Segunda"]);
   });
 });

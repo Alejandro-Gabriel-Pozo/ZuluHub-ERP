@@ -41,7 +41,8 @@
         "apps/web/ui/plantillas/sesion/*",
         "apps/web/servidor/permisos-de-la-persona",
         "apps/web/servidor/ofertas-de-*",
-        "apps/web/servidor/configuracion-fiscal"
+        "apps/web/servidor/configuracion-fiscal",
+        "apps/web/servidor/pendientes-de-puesta-en-marcha"
       ],
       "parteDedicada": "apps/web/servidor/ofertas-de-<módulo>.ts",
       "soloJunta": false,
