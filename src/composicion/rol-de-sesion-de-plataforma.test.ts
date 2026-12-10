@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type * as TransaccionesReales from "../adaptadores/postgres/transacciones";
 import { ErrorDeEntorno, type FuenteDeEntorno } from "./entorno";
 import { armarIngresoDeConsola } from "./ingreso-de-consola";
 import { armarPlataforma } from "./plataforma";
@@ -18,7 +19,7 @@ const capturadas = vi.hoisted(() => ({
 }));
 
 vi.mock("../adaptadores/postgres/transacciones", async (original) => {
-  const real = await original<typeof import("../adaptadores/postgres/transacciones")>();
+  const real = await original<typeof TransaccionesReales>();
   return {
     ...real,
     crearTransacciones: (configuracion: (typeof capturadas.configuraciones)[number]) => {
@@ -47,7 +48,7 @@ const cadenaDe = (usuario: string) =>
   `postgres://${usuario}:${CLAVE_DE_LA_CADENA}@base-de-plataforma.invalid:5432/base`;
 
 /** Arma la conexión de plataforma por cada uno de los dos sitios y devuelve el `rolDeSesion` que cada uno le pasó al pool. */
-async function rolesDeLosDosSitios(fuente: FuenteDeEntorno) {
+function rolesDeLosDosSitios(fuente: FuenteDeEntorno) {
   capturadas.configuraciones.length = 0;
   const plataforma = armarPlataforma({ fuente: () => fuente });
   plataforma.consultasDePlataforma();
@@ -73,8 +74,8 @@ describe("H-5a: los dos sitios de la conexión de plataforma firman con el login
 
   it.each(["pedernal_plataforma", "pedernal_plataforma_lectura"])(
     "con la cadena de %s, la puerta y el ingreso pasan el mismo rolDeSesion",
-    async (usuario) => {
-      expect(await rolesDeLosDosSitios(entorno(cadenaDe(usuario)))).toEqual({
+    (usuario) => {
+      expect(rolesDeLosDosSitios(entorno(cadenaDe(usuario)))).toEqual({
         puerta: usuario,
         ingreso: usuario,
       });
