@@ -246,10 +246,7 @@ describe.skipIf(base === null)("recorrido de «Cargar comprobante»", () => {
     await pagina.getByText("Total: 242000.00").waitFor();
     await sinViolacionesDeAxe();
     await pagina.getByRole("button", { name: "Guardar" }).dblclick();
-    await pagina.waitForFunction(
-      (id) => !window.location.pathname.endsWith(`/${id}/corregir`),
-      original,
-    );
+    await pagina.waitForURL((url) => !url.pathname.endsWith(`/${original}/corregir`));
     await pagina.waitForLoadState("networkidle");
     expect(await comprobantes()).toBe(antes + 1);
     expect(await reemplazos()).toBe(1);
