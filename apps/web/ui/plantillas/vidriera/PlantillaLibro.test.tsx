@@ -1076,22 +1076,22 @@ describe("PlantillaLibro: familias (FAM-2c/2d; maqueta familias.html, estado por
   });
 
   it.each([
-    ["una línea", [agua, zero, jugo, sprite, pomelo], gaseosas],
-    ["tabla", [espresso, lagrima, latte], cafe],
-    ["lista", [rubia, negra], cervezas],
+    ["LISTA", "una línea", [agua, zero, jugo, sprite, pomelo], gaseosas],
+    ["LISTA", "tabla", [espresso, lagrima, latte], cafe],
+    ["LISTA", "lista", [rubia, negra], cervezas],
+    ["CUADRICULA", "una línea", [agua, zero, jugo, sprite, pomelo], gaseosas],
+    ["CUADRICULA", "tabla", [espresso, lagrima, latte], cafe],
+    ["CUADRICULA", "lista", [rubia, negra], cervezas],
   ] as const)(
-    "con Lista y con Cuadrícula (%s) los productos siguen sueltos con su nombre completo y su precio, sin grupo",
-    async (_estado, productos, familia) => {
-      for (const modelo of ["LISTA", "CUADRICULA"] as const) {
-        entorno();
-        await abrir(carta([...productos], [familia], modelo));
-        for (const p of productos) {
-          const enlace = document.querySelector(`a[data-segmento="${p.segmento}"]`);
-          expect(enlace?.textContent).toContain(p.nombre);
-        }
-        expect(document.querySelector("h3, table")).toBeNull();
-        document.body.innerHTML = "";
+    "con %s (familia en %s) los productos siguen sueltos con su nombre completo, sin grupo",
+    async (modelo, _estado, productos, familia) => {
+      entorno();
+      await abrir(carta([...productos], [familia], modelo));
+      for (const p of productos) {
+        const enlace = document.querySelector(`a[data-segmento="${p.segmento}"]`);
+        expect(enlace?.textContent).toContain(p.nombre);
       }
+      expect(document.querySelector("h3, table")).toBeNull();
     },
   );
 
