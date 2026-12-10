@@ -4,7 +4,7 @@
   "quien": "padre",
   "tipo": "CLIENTE",
   "estado": "CONFIRMADA",
-  "decision": "Se aceptan los cuatro textos del nombre dentro de la familia: «Nombre dentro de la familia», su ayuda, «Ya hay un producto con ese nombre en esta familia» y «Nombre completo: {nombre}».",
+  "decision": "Se aceptan los cuatro textos del nombre dentro de la familia: la etiqueta, su ayuda, el aviso de nombre repetido y la línea de nombre completo.",
   "que_cambia": "Cuatro claves nuevas bajo catalogo.familia en la ficha de la familia. No cambian dinero, permisos ni fiscal; el servidor sigue decidiendo quién puede cambiar el nombre.",
   "donde": "Padre, fila 173 (delegación de textos), 10/12/2026, inventario FICHA-FAM seccion 6.B; textos-de-familias.ts y ficha-de-familias.ts."
 }
