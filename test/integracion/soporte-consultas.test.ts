@@ -696,6 +696,7 @@ describe.skipIf(base === null)("soporte de plataforma: consultas de nivel 1", ()
             "vidriera",
             "produccion",
             "cuenta_corriente",
+            "venta_sin_emision",
           ].includes(m.clave),
       )) {
         expect(modulo, modulo.clave).toMatchObject({ estado: "en_desarrollo", obligatorio: false });
