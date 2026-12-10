@@ -10,6 +10,7 @@
   },
   "ventas_cargadas.error.numero_repetido": {
     "porDefecto": "Ese número ya está cargado en este punto de venta. Revisá el número de tu papel.",
+    "largoMaximo": 120,
     "fuente": {
       "decision": "DEC-CVC-012"
     }

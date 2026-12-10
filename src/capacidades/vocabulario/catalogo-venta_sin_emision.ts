@@ -35,6 +35,7 @@ export const TEXTOS_DE_VENTA_SIN_EMISION = {
   // CVC-3c-1: la carga de un número que ya está cargado en ese punto y tipo (maqueta v14, f7; DEC-CVC-012).
   "ventas_cargadas.error.numero_repetido": {
     porDefecto: "Ese número ya está cargado en este punto de venta. Revisá el número de tu papel.",
+    largoMaximo: 120,
     fuente: { decision: "DEC-CVC-012" },
   },
   // CVC-3a-2: el botón de la página anfitriona y el título de su panel lateral (DEC-CVC-034: la opción C del dueño; el texto lo aceptó el orquestador por delegación, DEC-CVC-037).
