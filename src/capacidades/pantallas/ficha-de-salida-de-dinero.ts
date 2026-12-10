@@ -87,7 +87,7 @@ export const FICHA_DE_SALIDA_DE_DINERO = {
       id: "agregar-rubro",
       texto: "compras.gasto.agregar_rubro",
       hace: { navega: "/compras/rubros-de-gasto" },
-      sinPermiso: "OCULTO",
+      sinPermiso: "AUSENTE",
     },
     {
       id: "abrir-caja",
