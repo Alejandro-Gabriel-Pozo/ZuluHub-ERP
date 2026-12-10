@@ -7,7 +7,7 @@ import { PROYECTOS_DE_VERCEL_DE_CLIENTES } from "../../src/adaptadores/vercel/pl
  * `activar-modulos-de-cliente.yml` (6.º flujo de un cliente con base propia; excepción de `CLAUDE.md`, dueño, 10/12/2026): agrega módulos al plan y a la empresa del hotel SOLO a través de los casos de uso de
  * plataforma, con el login temporal del rol de plataforma. Si alguien quita una de estas cerraduras, esta prueba se pone roja. Lee el texto del archivo (no hay un lector de YAML entre las dependencias); `zizmor`
  * (job «flujos» del CI) revisa el resto. Cada propiedad trae su VIOLACIÓN INYECTADA: una versión rota del archivo que `problemasDe` tiene que marcar con ese código. Previene: un cliente fuera de la lista cerrada,
- * un cambio sin la aprobación del dueño o sin su frase (una por modo que escribe), una corrida desde una rama que no es main, una selección de módulos que llegue sin revisar a la línea de comandos,
+ * un cambio sin la aprobación del dueño o sin su frase (una por modo que escribe, incluido «todo», que además no recibe módulos), una corrida desde una rama que no es main, una selección de módulos que llegue sin revisar a la línea de comandos,
  * SQL o DDL escrito en el workflow, otra credencial (Neon, Vercel), una base sin migrar, un candado de host que falta, un login temporal que no se cierra y un secreto o una entrada dentro de un `run:`.
  */
 
@@ -89,7 +89,7 @@ function problemasDeLosModulos(texto: string): string[] {
   exigir(
     "la-seleccion-se-revisa-antes-de-escribir",
     /grep -Eq '\^\[a-z\]\[a-z0-9_\]\{1,39\}\(,\[a-z\]\[a-z0-9_\]\{1,39\}\)\*\$'/.test(texto) &&
-      /\[ "\$MODO" != "ver" \] && ! printf/.test(texto),
+      /\[ "\$MODO" = "aplicar" \] \|\| \[ "\$MODO" = "desactivar" \]; \} && ! printf/.test(texto),
   );
   const clientes = Object.keys(PROYECTOS_DE_VERCEL_DE_CLIENTES);
   exigir(
@@ -97,16 +97,19 @@ function problemasDeLosModulos(texto: string): string[] {
     JSON.stringify(opcionesDe(texto, "ambiente")) === JSON.stringify(clientes),
   );
   exigir(
-    "modo-es-ver-aplicar-o-desactivar",
-    JSON.stringify(opcionesDe(texto, "modo")) === JSON.stringify(["ver", "aplicar", "desactivar"]),
+    "modo-es-ver-aplicar-desactivar-o-todo",
+    JSON.stringify(opcionesDe(texto, "modo")) ===
+      JSON.stringify(["ver", "aplicar", "desactivar", "todo"]),
   );
   exigir("solo-desde-main", /"\$REF" != "refs\/heads\/main"/.test(texto));
   exigir(
-    "aplicar-y-desactivar-exigen-su-frase",
-    /aplicar\)\n\s+if \[ "\$CONFIRMACION" != "ACTIVAR \$sufijo" \]/.test(texto) &&
-      /desactivar\)\n\s+if \[ "\$CONFIRMACION" != "DESACTIVAR \$sufijo" \]/.test(texto) &&
-      clientes.every((c) => texto.includes(`${c}) sufijo="MODULOS ${c.toUpperCase()}"`)),
+    "cada-modo-que-escribe-exige-su-frase",
+    /aplicar\)\n\s+if \[ "\$CONFIRMACION" != "ACTIVAR MODULOS \$sufijo" \]/.test(texto) &&
+      /desactivar\)\n\s+if \[ "\$CONFIRMACION" != "DESACTIVAR MODULOS \$sufijo" \]/.test(texto) &&
+      /todo\)\n\s+if \[ "\$CONFIRMACION" != "ACTIVAR TODO \$sufijo" \]/.test(texto) &&
+      clientes.every((c) => texto.includes(`${c}) sufijo="${c.toUpperCase()}"`)),
   );
+  exigir("todo-no-recibe-modulos", /if \[ -n "\$MODULOS" \]; then/.test(texto));
   exigir(
     "environment-del-cliente-con-revisor",
     /^ {4}environment: \$\{\{ needs\.validar\.outputs\.ambiente \}\}$/m.test(texto),
@@ -227,18 +230,23 @@ const VIOLACIONES: Array<[string, (t: string) => string]> = [
     (t) => t.replace("          - cliente-hdn\n", "          - cliente-hdn\n          - preview\n"),
   ],
   [
-    "modo-es-ver-aplicar-o-desactivar",
-    (t) => t.replace("          - desactivar\n", "          - desactivar\n          - borrar\n"),
+    "modo-es-ver-aplicar-desactivar-o-todo",
+    (t) => t.replace("          - todo\n", "          - todo\n          - borrar\n"),
   ],
   ["solo-desde-main", (t) => t.replace('"$REF" != "refs/heads/main"', '"$REF" != "refs/heads/x"')],
   [
-    "aplicar-y-desactivar-exigen-su-frase",
-    (t) => t.replace('if [ "$CONFIRMACION" != "ACTIVAR $sufijo" ]', "if false"),
+    "cada-modo-que-escribe-exige-su-frase",
+    (t) => t.replace('if [ "$CONFIRMACION" != "ACTIVAR MODULOS $sufijo" ]', "if false"),
   ],
   [
-    "aplicar-y-desactivar-exigen-su-frase",
-    (t) => t.replace('if [ "$CONFIRMACION" != "DESACTIVAR $sufijo" ]', "if false"),
+    "cada-modo-que-escribe-exige-su-frase",
+    (t) => t.replace('if [ "$CONFIRMACION" != "DESACTIVAR MODULOS $sufijo" ]', "if false"),
   ],
+  [
+    "cada-modo-que-escribe-exige-su-frase",
+    (t) => t.replace('if [ "$CONFIRMACION" != "ACTIVAR TODO $sufijo" ]', "if false"),
+  ],
+  ["todo-no-recibe-modulos", (t) => t.replace('if [ -n "$MODULOS" ]; then', "if false; then")],
   [
     "environment-del-cliente-con-revisor",
     (t) =>

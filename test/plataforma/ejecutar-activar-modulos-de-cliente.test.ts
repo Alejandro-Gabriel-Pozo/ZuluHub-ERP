@@ -3,6 +3,8 @@ import {
   activarModulosDeCliente,
   leerLaSeleccion,
   listaCerradaDeModulos,
+  PERILLAS_QUE_TODO_NO_ENCIENDE,
+  perillasParaTodo,
   primerInstanteDeVigencia,
   revisarLaSeleccion,
   type EntradaDeActivarModulos,
@@ -12,7 +14,9 @@ import type {
   EstadoDeModulos,
   VersionDePlanLeida,
 } from "../../src/adaptadores/postgres/estado-de-modulos";
+import type { EstadoDePerillas } from "../../src/adaptadores/postgres/estado-de-perillas";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
+import { CATALOGO_DE_PERILLAS } from "../../src/capacidades/planes/perillas";
 
 /**
  * Activar módulos de un cliente con todo inyectado: la lista cerrada contra el catálogo real, `ver` sin escribir, `aplicar` en dos tiempos (el plan nuevo rige desde el día siguiente), repetir y dos corridas
@@ -70,6 +74,7 @@ function baseFalsa(inicial?: Partial<EstadoDeModulos>) {
     asignaciones: EstadoDeModulos["asignaciones"][number][];
     versiones: VersionDePlanLeida[];
   };
+  const ajustes: Array<EstadoDePerillas["ajustes"][number]> = [];
   const claves = new Map<string, string>();
   const llamadas: Array<{ caso: string; json: Record<string, unknown> }> = [];
   let siguienteId = 100;
@@ -111,6 +116,14 @@ function baseFalsa(inicial?: Partial<EstadoDeModulos>) {
         versionDePlanId: json["versionDePlanId"] as string,
         vigenteDesde: json["vigenteDesde"] as Date,
       });
+    } else if (caso === "ajustarPerilla") {
+      const valor = json["valor"] as { tipo: string; encendida?: boolean };
+      ajustes.push({
+        perilla: json["perilla"] as string,
+        numero: ajustes.filter((a) => a.perilla === json["perilla"]).length + 1,
+        valor: valor.tipo === "INTERRUPTOR" && valor.encendida === true ? "1" : "0",
+        vigenteDesde: json["vigenteDesde"] as Date,
+      });
     } else if (caso === "activarModuloDeEmpresa" || caso === "desactivarModuloDeEmpresa") {
       const activo = caso === "activarModuloDeEmpresa";
       const fila = estado.modulos.find((m) => m.modulo === json["modulo"]);
@@ -130,7 +143,7 @@ function baseFalsa(inicial?: Partial<EstadoDeModulos>) {
     }
     return Promise.resolve({ codigo: 0, datos: new Map() });
   };
-  return { estado, llamadas, ejecutarCaso };
+  return { estado, llamadas, ejecutarCaso, ajustes };
 }
 
 function correr(
@@ -148,6 +161,12 @@ function correr(
       seleccion: MODULO,
       entorno: ENTORNO,
       leerEstado: () => Promise.resolve(structuredClone(base.estado)),
+      leerEstadoDePerillas: () =>
+        Promise.resolve({
+          tenants: base.estado.tenants,
+          ajustes: structuredClone(base.ajustes),
+          administradores: base.estado.administradores,
+        }),
       ejecutarCaso: base.ejecutarCaso,
       ahora: () => ahora,
       info: (l) => salida.push(l),
@@ -543,5 +562,144 @@ describe("cerraduras de entrada", () => {
     });
     expect(await r.codigo).toBe(1);
     expect(r.salida.join("\n")).not.toContain("clave-dueno-centinela");
+  });
+});
+
+describe("todo: módulos y perillas, siempre completando lo que falta", () => {
+  const INTERRUPTORES = Object.entries(CATALOGO_DE_PERILLAS)
+    .filter(([, d]) => d.tipo === "INTERRUPTOR")
+    .map(([k]) => k);
+  const perillasAjustadas = (b: ReturnType<typeof baseFalsa>) =>
+    b.llamadas.filter((l) => l.caso === "ajustarPerilla").map((l) => l.json["perilla"]);
+
+  it("la lista de excepciones es exactamente facturar_antes_de_cobrar, que existe y es un interruptor", () => {
+    expect(Object.keys(PERILLAS_QUE_TODO_NO_ENCIENDE)).toEqual(["facturar_antes_de_cobrar"]);
+    expect(
+      (CATALOGO_DE_PERILLAS as Record<string, { tipo: string }>)["facturar_antes_de_cobrar"]?.tipo,
+    ).toBe("INTERRUPTOR");
+  });
+
+  it("perillasParaTodo: enciende los interruptores menos las excepciones y lo que el plan ya trae; nunca los límites", () => {
+    const r = perillasParaTodo({
+      vidriera_por_qr: { tipo: "INTERRUPTOR", encendida: true },
+      salon: { tipo: "INTERRUPTOR", encendida: false },
+      facturar_antes_de_cobrar: { tipo: "INTERRUPTOR", encendida: true },
+    });
+    expect(r.yaEnElPlan).toEqual(["vidriera_por_qr"]);
+    expect(r.enciende).toContain("salon");
+    expect(r.enciende).toContain("vidriera_modelo_libro");
+    expect(r.enciende).not.toContain("vidriera_por_qr");
+    expect(r.enciende).not.toContain("facturar_antes_de_cobrar");
+    expect(r.afuera.map(([p]) => p)).toEqual(["facturar_antes_de_cobrar"]);
+    expect(r.limites).toEqual([
+      "empresas_por_tenant",
+      "cajas_por_sucursal",
+      "roles_propios_por_empresa",
+    ]);
+    for (const l of r.limites) expect(r.enciende).not.toContain(l);
+    // Ni el prototipo de Object ni un plan sin perillas rompen la cuenta.
+    expect(perillasParaTodo({}).enciende.length).toBe(INTERRUPTORES.length - 1);
+  });
+
+  it("el primer día publica y asigna el plan, y ya enciende las perillas (requiere primero, sin la excepción ni los límites); el segundo día activa los módulos; repetir no cambia nada", async () => {
+    const b = baseFalsa();
+    const primera = correr(b, "todo", AHORA, { seleccion: undefined });
+    expect(await primera.codigo, primera.salida.join("\n")).toBe(0);
+    expect(casos(b).slice(0, 3)).toEqual([
+      "guardarBorradorDePlan",
+      "publicarVersionDePlan",
+      "asignarPlan",
+    ]);
+    // El plan nuevo trae TODOS los módulos de la lista cerrada.
+    const modulosDelPlan = b.llamadas[0]?.json["modulos"] as string[];
+    for (const m of listaCerradaDeModulos()) expect(modulosDelPlan).toContain(m);
+    const perillas = perillasAjustadas(b);
+    expect([...perillas].sort()).toEqual(
+      INTERRUPTORES.filter(
+        (p) => p !== "facturar_antes_de_cobrar" && p !== "vidriera_por_qr",
+      ).sort(),
+    );
+    expect(perillas.indexOf("vidriera_por_qr")).toBe(-1);
+    expect(perillas.indexOf("recepcion_separada")).toBeLessThan(
+      perillas.indexOf("conciliacion_de_tres_vias"),
+    );
+    expect(perillas).not.toContain("facturar_antes_de_cobrar");
+    expect(perillas).not.toContain("cajas_por_sucursal");
+    expect(b.estado.modulos).toEqual([]);
+
+    // Mismo día: no cambia nada.
+    const antes = b.llamadas.length;
+    expect(
+      await correr(b, "todo", new Date("2026-12-10T18:00:00Z"), { seleccion: undefined }).codigo,
+    ).toBe(0);
+    expect(b.llamadas.length).toBe(antes);
+
+    // Al día siguiente: activa los módulos (en el orden de `requiere`) y no vuelve a ajustar ninguna perilla.
+    const dia2 = correr(b, "todo", new Date("2026-12-11T12:00:00Z"), { seleccion: undefined });
+    expect(await dia2.codigo, dia2.salida.join("\n")).toBe(0);
+    const activadas = b.llamadas
+      .filter((l) => l.caso === "activarModuloDeEmpresa")
+      .map((l) => l.json["modulo"] as string);
+    expect([...activadas].sort()).toEqual([...listaCerradaDeModulos()].sort());
+    for (const m of activadas)
+      for (const requerido of (
+        CATALOGO_DE_MODULOS as unknown as Record<string, { requiere: string[] }>
+      )[m]?.requiere ?? [])
+        if (activadas.includes(requerido))
+          expect(activadas.indexOf(requerido)).toBeLessThan(activadas.indexOf(m));
+    expect(perillasAjustadas(b)).toEqual(perillas);
+    const total = b.llamadas.length;
+    expect(
+      await correr(b, "todo", new Date("2026-12-11T13:00:00Z"), { seleccion: undefined }).codigo,
+    ).toBe(0);
+    expect(b.llamadas.length).toBe(total);
+  });
+
+  it("concurrencia: dos corridas de todo a la vez no duplican ajustes ni versiones", async () => {
+    const b = baseFalsa();
+    const [uno, otro] = await Promise.all([
+      correr(b, "todo", AHORA, { seleccion: undefined }).codigo,
+      correr(b, "todo", AHORA, { seleccion: undefined }).codigo,
+    ]);
+    expect([uno, otro]).toEqual([0, 0]);
+    expect(b.estado.versiones.filter((v) => v.numero === 2)).toHaveLength(1);
+    expect(b.estado.asignaciones).toHaveLength(2);
+    const porPerilla = new Map<string, number>();
+    for (const a of b.ajustes) porPerilla.set(a.perilla, (porPerilla.get(a.perilla) ?? 0) + 1);
+    for (const n of porPerilla.values()) expect(n).toBe(1);
+  });
+
+  it("si los módulos fallan no toca las perillas", async () => {
+    const b = baseFalsa();
+    const original = b.ejecutarCaso;
+    b.ejecutarCaso = (caso, json, email, s) =>
+      caso === "guardarBorradorDePlan"
+        ? Promise.resolve({ codigo: 1, datos: new Map() })
+        : original(caso, json, email, s);
+    expect(await correr(b, "todo", AHORA, { seleccion: undefined }).codigo).toBe(1);
+    expect(perillasAjustadas(b)).toEqual([]);
+  });
+
+  it("no recibe selección: una selección en todo se rechaza sin hacer nada", async () => {
+    const b = baseFalsa();
+    expect(await correr(b, "todo", AHORA, { seleccion: MODULO }).codigo).toBe(2);
+    expect(b.llamadas).toEqual([]);
+  });
+
+  it("ver lista EXACTAMENTE lo que encendería todo y lo que deja afuera, sin datos personales ni escribir", async () => {
+    const b = baseFalsa();
+    const r = correr(b, "ver", AHORA, { seleccion: undefined });
+    expect(await r.codigo).toBe(0);
+    const texto = r.salida.join("\n");
+    expect(texto).toContain("TODO encendería:");
+    for (const m of listaCerradaDeModulos()) expect(texto).toContain(m);
+    expect(texto).toContain("Módulos que deja afuera: administracion (obligatorio: está siempre)");
+    expect(texto).toContain("Perilla que deja afuera: facturar_antes_de_cobrar —");
+    expect(texto).toContain(
+      "Perillas de tipo límite (no se tocan): empresas_por_tenant, cajas_por_sucursal, roles_propios_por_empresa",
+    );
+    expect(texto).toContain("salon: falta ajustar");
+    expect(texto).not.toContain(ADMIN);
+    expect(b.llamadas).toEqual([]);
   });
 });

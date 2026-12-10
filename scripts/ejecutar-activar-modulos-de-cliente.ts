@@ -8,7 +8,9 @@ import type {
   EstadoDeModulos,
   VersionDePlanLeida,
 } from "../src/adaptadores/postgres/estado-de-modulos";
+import type { EstadoDePerillas } from "../src/adaptadores/postgres/estado-de-perillas";
 import { CATALOGO_DE_MODULOS } from "../src/capacidades/modulos/catalogo";
+import { CATALOGO_DE_PERILLAS } from "../src/capacidades/planes/perillas";
 import { PEDERNAL_DB_PLATAFORMA } from "../src/composicion/entorno-de-plataforma";
 import {
   codigoDelCliente,
@@ -16,6 +18,7 @@ import {
   modulosParaActivar,
   ordenarPorRequisitos,
 } from "./ejecutar-alta-de-cliente";
+import { ajustarPerillasDeCliente } from "./ejecutar-ajustar-perillas-de-cliente";
 import { VARIABLE_DE_LA_CADENA } from "./ejecutar-crear-primer-admin";
 import type { EjecutorDeCaso, Salida } from "./ejecutar-preparar-empresa-de-pruebas";
 import { VARIABLE_DEL_HOST_DE_LA_BASE, hostDeLaBaseCoincide } from "./host-de-la-base";
@@ -45,7 +48,52 @@ export function listaCerradaDeModulos(): readonly string[] {
   return modulosParaActivar(modulosDisponibles());
 }
 
-export type ModoDeModulos = "ver" | "aplicar" | "desactivar";
+export type ModoDeModulos = "ver" | "aplicar" | "desactivar" | "todo";
+
+/**
+ * Las perillas de tipo INTERRUPTOR que `todo` NO enciende, cada una con su motivo. LISTA CERRADA: una perilla que cambia CÓMO se opera (en vez de sumar una función) se pone acá. SUPUESTO (dueño, 10/12/2026): hoy solo
+ * `facturar_antes_de_cobrar`; revisado el resto del catálogo, ninguna otra cambia el flujo de cobro ni de stock (las demás habilitan funciones, recetas, carta, compras y salón que se usan o no). Costo de revertir: una
+ * línea. `ajustarPerillasDeCliente` tiene su propia cerradura (`NUNCA_ENCENDIDAS`) para esta misma perilla: dos barreras. Los LÍMITES nunca se tocan.
+ */
+export const PERILLAS_QUE_TODO_NO_ENCIENDE: Readonly<Record<string, string>> = {
+  facturar_antes_de_cobrar:
+    "cambia el flujo de cobro (permite facturar un ticket sin cobrarlo); el paquete del hotel la declara apagada a propósito",
+};
+
+type DefinicionDePerilla = Readonly<{ tipo: string }>;
+
+/** Qué haría `todo` con las perillas del catálogo vigente, dado lo que el plan que rige ya trae encendido. */
+export function perillasParaTodo(
+  perillasDelPlan: Readonly<Record<string, unknown>>,
+  catalogo: Readonly<
+    Record<string, DefinicionDePerilla>
+  > = CATALOGO_DE_PERILLAS as unknown as Readonly<Record<string, DefinicionDePerilla>>,
+  excepciones: Readonly<Record<string, string>> = PERILLAS_QUE_TODO_NO_ENCIENDE,
+): Readonly<{
+  enciende: readonly string[];
+  yaEnElPlan: readonly string[];
+  afuera: ReadonlyArray<readonly [string, string]>;
+  limites: readonly string[];
+}> {
+  const enElPlan = (perilla: string): boolean => {
+    const valor = Object.hasOwn(perillasDelPlan, perilla) ? perillasDelPlan[perilla] : undefined;
+    return (
+      typeof valor === "object" &&
+      valor !== null &&
+      (valor as { encendida?: unknown }).encendida === true
+    );
+  };
+  const claves = Object.keys(catalogo);
+  const interruptores = claves.filter((c) => catalogo[c]?.tipo === "INTERRUPTOR");
+  return {
+    enciende: interruptores.filter((c) => !Object.hasOwn(excepciones, c) && !enElPlan(c)),
+    yaEnElPlan: interruptores.filter((c) => !Object.hasOwn(excepciones, c) && enElPlan(c)),
+    afuera: interruptores
+      .filter((c) => Object.hasOwn(excepciones, c))
+      .map((c) => [c, excepciones[c] as string] as const),
+    limites: claves.filter((c) => catalogo[c]?.tipo === "LIMITE"),
+  };
+}
 
 /** La selección que se pidió (texto separado por comas, de la entrada del workflow): solo los nombres con la forma de una clave de módulo; la revisión contra la lista cerrada es aparte. */
 export function leerLaSeleccion(texto: string | undefined): readonly string[] | null {
@@ -116,6 +164,8 @@ export type EntradaDeActivarModulos = Readonly<{
   modo: ModoDeModulos | undefined;
   entorno: Readonly<Record<string, string | undefined>>;
   leerEstado: (cadena: string) => Promise<EstadoDeModulos>;
+  /** El lector de estado de las perillas (el mismo del flujo de perillas): lo usa `todo` y el diagnóstico de `ver`. */
+  leerEstadoDePerillas: (cadena: string) => Promise<EstadoDePerillas>;
   ejecutarCaso: EjecutorDeCaso;
   /** La selección de módulos (texto separado por comas): obligatoria para `aplicar` y `desactivar`; `ver` la ignora y mira toda la lista cerrada. */
   seleccion: string | undefined;
@@ -140,16 +190,25 @@ export async function activarModulosDeCliente(entrada: EntradaDeActivarModulos):
 
   const codigo = codigoDelCliente(entrada.ambiente);
   const modo = entrada.modo;
-  if (codigo === null || (modo !== "ver" && modo !== "aplicar" && modo !== "desactivar")) {
+  if (
+    codigo === null ||
+    (modo !== "ver" && modo !== "aplicar" && modo !== "desactivar" && modo !== "todo")
+  ) {
     error(
-      "ERROR: hace falta un cliente de la lista cerrada y el modo «ver», «aplicar» o «desactivar». No se hizo nada.",
+      "ERROR: hace falta un cliente de la lista cerrada y el modo «ver», «aplicar», «desactivar» o «todo». No se hizo nada.",
     );
     return 2;
   }
   const cerrada = listaCerradaDeModulos();
   // `ver` mira toda la lista cerrada; `aplicar` y `desactivar` actúan solo sobre la selección explícita (un subconjunto de ella).
   let lista: readonly string[] = cerrada;
-  if (modo !== "ver") {
+  if (modo === "todo" && (entrada.seleccion ?? "").trim() !== "") {
+    error(
+      "ERROR: el modo «todo» no recibe selección (usa toda la lista cerrada). No se hizo nada.",
+    );
+    return 2;
+  }
+  if (modo === "aplicar" || modo === "desactivar") {
     const seleccionada = leerLaSeleccion(entrada.seleccion);
     const problemas =
       seleccionada === null
@@ -333,6 +392,31 @@ export async function activarModulosDeCliente(entrada: EntradaDeActivarModulos):
     return 0;
   }
 
+  // ---------------------------------------------------------------- todo: las perillas
+  const perillasDelPlan = perillasParaTodo(inicial.version.perillas);
+  const ajustarPerillas = (modoDeLasPerillas: "ver" | "aplicar") =>
+    ajustarPerillasDeCliente({
+      ambiente: entrada.ambiente,
+      modo: modoDeLasPerillas,
+      entorno,
+      leerEstado: entrada.leerEstadoDePerillas,
+      leerDatosDelCliente: () => ({
+        perillas: { interruptores: perillasDelPlan.enciende, limites: {} },
+        encendidasEnElPlan: perillasDelPlan.yaEnElPlan,
+      }),
+      ejecutarCaso: entrada.ejecutarCaso,
+      ahora: entrada.ahora,
+      info: entrada.info,
+      error: entrada.error,
+      comando: () => undefined,
+    });
+  /** Termina la parte de los módulos: en `todo` sigue con las perillas (solo si los módulos salieron bien). */
+  const alTerminar = async (salidaDeLosModulos: number): Promise<number> => {
+    if (salidaDeLosModulos !== 0 || modo !== "todo") return salidaDeLosModulos;
+    info("Perillas (interruptores):");
+    return ajustarPerillas("aplicar");
+  };
+
   // ---------------------------------------------------------------- ver / aplicar
   const faltan0 = faltanEnElPlan(inicial.version);
   const pendientesDeActivar = ordenados.filter((m) => estadoDe(m)?.activo !== true);
@@ -347,6 +431,37 @@ export async function activarModulosDeCliente(entrada: EntradaDeActivarModulos):
           pendientesDeActivar.length > 0 ? `: ${pendientesDeActivar.join(", ")}` : ""
         }.`,
       );
+    // Lo que haría «todo», para revisarlo antes de aplicar.
+    const queFalta = ordenados.filter((m) => {
+      const activo = estadoDe(m)?.activo === true;
+      return !(activo && inicial.version.modulos.includes(m));
+    });
+    info("TODO encendería:");
+    info(
+      `  Módulos: ${queFalta.length > 0 ? queFalta.join(", ") : "ninguno (ya están todos activos)"}.`,
+    );
+    const catalogoDeModulos = CATALOGO_DE_MODULOS as unknown as Readonly<
+      Record<string, DefinicionDeModulo>
+    >;
+    const sinTocar = Object.keys(catalogoDeModulos)
+      .filter((m) => !cerrada.includes(m))
+      .map((m) =>
+        catalogoDeModulos[m]?.obligatorio === true
+          ? `${m} (obligatorio: está siempre)`
+          : `${m} (no disponible)`,
+      );
+    info(`  Módulos que deja afuera: ${sinTocar.length > 0 ? sinTocar.join(", ") : "ninguno"}.`);
+    info(
+      `  Perillas (interruptores): ${perillasDelPlan.enciende.length > 0 ? perillasDelPlan.enciende.join(", ") : "ninguna falta"}.`,
+    );
+    if (perillasDelPlan.yaEnElPlan.length > 0)
+      info(`  Perillas que el plan ya trae encendidas: ${perillasDelPlan.yaEnElPlan.join(", ")}.`);
+    for (const [perilla, motivo] of perillasDelPlan.afuera)
+      info(`  Perilla que deja afuera: ${perilla} — ${motivo}.`);
+    info(`  Perillas de tipo límite (no se tocan): ${perillasDelPlan.limites.join(", ")}.`);
+    info("Estado actual de esas perillas:");
+    const deLasPerillas = await ajustarPerillas("ver");
+    if (deLasPerillas !== 0) return deLasPerillas;
     info("No se cambió nada.");
     return 0;
   }
@@ -367,9 +482,9 @@ export async function activarModulosDeCliente(entrada: EntradaDeActivarModulos):
         a.asignacion.vigenteDesde.getTime() <= b.asignacion.vigenteDesde.getTime() ? a : b,
       );
       info(
-        `LISTO: el plan con los módulos ya está programado desde ${primera.asignacion.vigenteDesde.toISOString()}. Volvé a correr «aplicar» desde ese día para activarlos.`,
+        `LISTO: el plan con los módulos ya está programado desde ${primera.asignacion.vigenteDesde.toISOString()}. Volvé a correr «${modo}» desde ese día para activarlos.`,
       );
-      return 0;
+      return alTerminar(0);
     }
 
     const base = inicial.version;
@@ -465,9 +580,9 @@ export async function activarModulosDeCliente(entrada: EntradaDeActivarModulos):
       (p) => p.version !== null && faltanEnElPlan(p.version).length === 0,
     );
     info(
-      `LISTO: el plan con los módulos rige desde ${programada?.asignacion.vigenteDesde.toISOString() ?? "una fecha futura"}. Volvé a correr «aplicar» desde ese día para activarlos en la empresa.`,
+      `LISTO: el plan con los módulos rige desde ${programada?.asignacion.vigenteDesde.toISOString() ?? "una fecha futura"}. Volvé a correr «${modo}» desde ese día para activarlos en la empresa.`,
     );
-    return 0;
+    return alTerminar(0);
   }
   let activadas = 0;
   for (const modulo of ordenados) {
@@ -491,5 +606,5 @@ export async function activarModulosDeCliente(entrada: EntradaDeActivarModulos):
   info(
     `LISTO: se activaron ${String(activadas)} módulos; ya estaban ${String(ordenados.length - activadas)}.`,
   );
-  return 0;
+  return alTerminar(0);
 }

@@ -1,14 +1,16 @@
 name: Activar los módulos de un cliente
 
 # Agrega, en la base PROPIA de un cliente (hoy, `cliente-hdn`), módulos a su plan y a su empresa. La LISTA CERRADA se calcula del catálogo (`listaCerradaDeModulos` de `scripts/ejecutar-activar-modulos-de-cliente.ts`: módulos `disponible` y no obligatorios) y la corrida elige un subconjunto:
-# Actions → «Activar los módulos de un cliente» → Run workflow. Solo a mano, solo desde main, solo para un cliente de la lista cerrada, con la aprobación del dueño (Environment del cliente) y, para «aplicar» o «desactivar», con su frase.
+# Actions → «Activar los módulos de un cliente» → Run workflow. Solo a mano, solo desde main, solo para un cliente de la lista cerrada, con la aprobación del dueño (Environment del cliente) y, para «aplicar», «desactivar» o «todo», con su frase.
 #
-#  - Tres modos: `ver` (diagnóstico de TODA la lista cerrada: por módulo, si está en el plan vigente, si está activado en la empresa y su estado; NO escribe y no necesita selección), `aplicar` (con la SELECCIÓN de módulos: publica una versión nueva del plan = módulos actuales ∪ los pedidos, se la asigna al tenant y activa cada módulo en la empresa, en el orden de sus `requiere`) y
-#    `desactivar` (el espejo: desactiva los de la lista en la empresa y NO toca el plan). Conviene correr `ver` antes.
-#  - Una suba de plan exige los días de anticipación de la política vigente (hoy 1): el plan nuevo rige DESDE EL DÍA SIGUIENTE y ese día hay que correr «aplicar» de nuevo para activar los módulos; el flujo lo informa. Repetir no duplica ni cambia nada.
+#  - Cuatro modos: `ver` (diagnóstico de TODA la lista cerrada: por módulo, si está en el plan vigente, si está activado en la empresa y su estado; NO escribe y no necesita selección), `aplicar` (con la SELECCIÓN de módulos: publica una versión nueva del plan = módulos actuales ∪ los pedidos, se la asigna al tenant y activa cada módulo en la empresa, en el orden de sus `requiere`),
+#    `desactivar` (el espejo: desactiva los elegidos en la empresa y NO toca el plan) y `todo` (sin elegir nada: deja TODO encendido cada vez que corre, completando lo que falta: todos los módulos de la lista cerrada y todas las
+#    perillas INTERRUPTOR del catálogo con `ajustarPerilla`, salvo la lista cerrada de excepciones del código, hoy `facturar_antes_de_cobrar`; nunca toca los límites; es de ida: apagar es con `desactivar` o con un ajuste puntual).
+#    `ver` lista EXACTAMENTE lo que haría `todo` y lo que deja afuera. Conviene correr `ver` antes.
+#  - Una suba de plan exige los días de anticipación de la política vigente (hoy 1): el plan nuevo rige DESDE EL DÍA SIGUIENTE y ese día hay que correr «aplicar» (o «todo») de nuevo para activar los módulos; el flujo lo informa. Repetir no duplica ni cambia nada.
 #  - Usa solo casos de plataforma que ya existen (`guardarBorradorDePlan`, `publicarVersionDePlan`, `asignarPlan`, `activarModuloDeEmpresa`, `desactivarModuloDeEmpresa`); deja la constancia de quién y cuándo en la auditoría de plataforma y en la de la empresa.
-#    Solo AGREGA. La selección (`modulos`, nombres separados por comas) es obligatoria para `aplicar` y `desactivar`; el programa la revisa contra la lista cerrada (vacía, repetida o con un módulo de afuera se rechaza). No toca perillas, marca ni dominios.
-#  - SIN snapshot ni rama de respaldo de Neon (mismo criterio que las perillas): no usa NEON_API_KEY; no migra; todo es solo inserción y reversible (`desactivar`). Si se quiere un respaldo, se toma a mano en la consola antes de «aplicar».
+#    Solo AGREGA. La selección (`modulos`, nombres separados por comas) es obligatoria para `aplicar` y `desactivar`; el programa la revisa contra la lista cerrada (vacía, repetida o con un módulo de afuera se rechaza). `aplicar` y `desactivar` no tocan perillas; ninguno toca marca ni dominios.
+#  - SIN snapshot ni rama de respaldo de Neon (mismo criterio que las perillas): no usa NEON_API_KEY; no migra; todo es solo inserción y reversible (`desactivar` o un ajuste puntual). Si se quiere un respaldo, se toma a mano en la consola antes de «aplicar».
 #  - Cerraduras de los otros flujos de cliente: grupo de concurrencia `migrar-<ambiente>`, candado de host de la base, base al día, login temporal del rol de plataforma (clave al azar, vence a los 30
 #    minutos, el cierre corre SIEMPRE) que firma con la clave de contexto que ya tiene la base.
 #  - Secretos del Environment del cliente (nunca en el repositorio): PEDERNAL_DB_DUENO_DIRECTA. Variable (no secreta): PEDERNAL_HOST_DE_LA_BASE. Ningún paso imprime un secreto.
@@ -24,7 +26,7 @@ on:
           # Clientes con base propia (lista cerrada): `- cliente-<codigo>`, la misma de `migrar.yml`.
           - cliente-hdn
       modo:
-        description: "ver = solo mirar (no cambia nada) · aplicar = agregar al plan y activar · desactivar = desactivar en la empresa"
+        description: "ver = diagnóstico (no cambia nada) · aplicar = los módulos elegidos · desactivar = los elegidos · todo = todos los módulos y todas las perillas interruptor"
         type: choice
         required: true
         default: ver
@@ -32,13 +34,14 @@ on:
           - ver
           - aplicar
           - desactivar
+          - todo
       modulos:
-        description: "Para «aplicar» y «desactivar»: los módulos, separados por comas (ej.: caja,venta_sin_emision). «ver» los muestra a todos"
+        description: "Solo para «aplicar» y «desactivar»: los módulos, separados por comas (ej.: caja,venta_sin_emision). «ver» y «todo» no lo usan"
         type: string
         required: false
         default: ""
       confirmacion:
-        description: "Solo para «aplicar» o «desactivar»: escribir ACTIVAR MODULOS CLIENTE-HDN o DESACTIVAR MODULOS CLIENTE-HDN"
+        description: "Para «aplicar»: ACTIVAR MODULOS CLIENTE-HDN · «desactivar»: DESACTIVAR MODULOS CLIENTE-HDN · «todo»: ACTIVAR TODO CLIENTE-HDN"
         type: string
         required: false
         default: ""
@@ -71,33 +74,43 @@ jobs:
           fi
           case "$AMBIENTE" in
             # Un cliente con base propia (lista cerrada), con su sufijo: `cliente-<codigo>) sufijo="MODULOS CLIENTE-<CODIGO>" ;;`
-            cliente-hdn) sufijo="MODULOS CLIENTE-HDN" ;;
+            cliente-hdn) sufijo="CLIENTE-HDN" ;;
             *) echo "::error::Ambiente no permitido."; exit 1 ;;
           esac
           case "$MODO" in
             ver) ;;
             aplicar)
-              if [ "$CONFIRMACION" != "ACTIVAR $sufijo" ]; then
-                echo "::error::Para aplicar en $AMBIENTE hay que escribir exactamente «ACTIVAR $sufijo» en el campo de confirmación."
+              if [ "$CONFIRMACION" != "ACTIVAR MODULOS $sufijo" ]; then
+                echo "::error::Para aplicar en $AMBIENTE hay que escribir exactamente «ACTIVAR MODULOS $sufijo» en el campo de confirmación."
                 exit 1
               fi
               ;;
             desactivar)
-              if [ "$CONFIRMACION" != "DESACTIVAR $sufijo" ]; then
-                echo "::error::Para desactivar en $AMBIENTE hay que escribir exactamente «DESACTIVAR $sufijo» en el campo de confirmación."
+              if [ "$CONFIRMACION" != "DESACTIVAR MODULOS $sufijo" ]; then
+                echo "::error::Para desactivar en $AMBIENTE hay que escribir exactamente «DESACTIVAR MODULOS $sufijo» en el campo de confirmación."
                 exit 1
               fi
               ;;
-            *) echo "::error::Modo no permitido (ver, aplicar o desactivar)."; exit 1 ;;
+            todo)
+              if [ "$CONFIRMACION" != "ACTIVAR TODO $sufijo" ]; then
+                echo "::error::Para «todo» en $AMBIENTE hay que escribir exactamente «ACTIVAR TODO $sufijo» en el campo de confirmación."
+                exit 1
+              fi
+              if [ -n "$MODULOS" ]; then
+                echo "::error::El modo «todo» no recibe módulos: usa todos los disponibles. Dejá ese campo vacío."
+                exit 1
+              fi
+              ;;
+            *) echo "::error::Modo no permitido (ver, aplicar, desactivar o todo)."; exit 1 ;;
           esac
           # La selección: solo claves de módulo separadas por comas (la lista cerrada la revisa el programa; acá solo se evita que llegue otra cosa a la línea de comandos).
-          if [ "$MODO" != "ver" ] && ! printf '%s' "$MODULOS" | grep -Eq '^[a-z][a-z0-9_]{1,39}(,[a-z][a-z0-9_]{1,39})*$'; then
+          if { [ "$MODO" = "aplicar" ] || [ "$MODO" = "desactivar" ]; } && ! printf '%s' "$MODULOS" | grep -Eq '^[a-z][a-z0-9_]{1,39}(,[a-z][a-z0-9_]{1,39})*$'; then
             echo "::error::Para $MODO hay que elegir módulos: nombres separados por comas, sin espacios (ej.: caja,venta_sin_emision)."
             exit 1
           fi
           echo "ambiente=$AMBIENTE" >> "$GITHUB_OUTPUT"
           echo "modo=$MODO" >> "$GITHUB_OUTPUT"
-          if [ "$MODO" != "ver" ]; then echo "modulos=$MODULOS" >> "$GITHUB_OUTPUT"; fi
+          if [ "$MODO" = "aplicar" ] || [ "$MODO" = "desactivar" ]; then echo "modulos=$MODULOS" >> "$GITHUB_OUTPUT"; fi
         env:
           REF: ${{ github.ref }}
           AMBIENTE: ${{ inputs.ambiente }}

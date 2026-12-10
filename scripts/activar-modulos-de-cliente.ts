@@ -3,6 +3,7 @@ import {
   ocultarSecretos,
 } from "../src/adaptadores/postgres/describir-falla-de-base";
 import { leerEstadoDeModulos } from "../src/adaptadores/postgres/estado-de-modulos";
+import { leerEstadoDePerillas } from "../src/adaptadores/postgres/estado-de-perillas";
 import { armarPlataforma } from "../src/composicion/plataforma";
 import { PEDERNAL_DB_PLATAFORMA } from "../src/composicion/entorno-de-plataforma";
 import { activarModulosDeCliente } from "./ejecutar-activar-modulos-de-cliente";
@@ -10,7 +11,7 @@ import { armarCasosDeLaLista } from "./ejecutar-caso-desde-archivo";
 import { ejecutorDeCasos } from "./ejecutar-preparar-empresa-de-pruebas";
 
 /**
- * Activa (o desactiva) los módulos de un cliente: `npm run plataforma:activar-modulos -- <ambiente> <ver|aplicar|desactivar> [<módulos separados por comas>]`. Lo corre `.github/workflows/activar-modulos-de-cliente.yml`; el detalle
+ * Activa (o desactiva) los módulos de un cliente: `npm run plataforma:activar-modulos -- <ambiente> <ver|aplicar|desactivar|todo> [<módulos separados por comas>]`. Lo corre `.github/workflows/activar-modulos-de-cliente.yml`; el detalle
  * está en `ejecutar-activar-modulos-de-cliente.ts`.
  */
 
@@ -26,12 +27,15 @@ process.on("uncaughtException", fallaInesperada);
 process.on("unhandledRejection", fallaInesperada);
 
 const modo =
-  process.argv[3] === "ver" || process.argv[3] === "aplicar" || process.argv[3] === "desactivar"
+  process.argv[3] === "ver" ||
+  process.argv[3] === "aplicar" ||
+  process.argv[3] === "desactivar" ||
+  process.argv[3] === "todo"
     ? process.argv[3]
     : undefined;
 // En `ver` no hay conexión de plataforma: no se arma nada que la necesite.
 const plataforma =
-  modo === "aplicar" || modo === "desactivar"
+  modo === "aplicar" || modo === "desactivar" || modo === "todo"
     ? armarPlataforma({ registrar: (detalle) => console.error(`Entorno: ${detalle}`) })
     : null;
 try {
@@ -41,6 +45,7 @@ try {
     seleccion: process.argv[4],
     entorno: process.env,
     leerEstado: leerEstadoDeModulos,
+    leerEstadoDePerillas,
     ejecutarCaso: async (caso, json, email, salida) => {
       if (plataforma === null) return { codigo: 2, datos: new Map() };
       return ejecutorDeCasos({
