@@ -67,6 +67,9 @@ describe.skipIf(base === null)("recorrido: abrir el servicio desde la mesa", () 
     expect(await pagina.getByRole("button", { name: "Cerrar servicio" }).count()).toBe(0);
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
 
+    // Lo ya escrito en «Comensales» antes de abrir el servicio no se pierde con la recarga que sigue.
+    await pagina.getByLabel("Comensales", { exact: true }).fill("3");
+
     // Doble toque: un solo servicio abierto, y el botón desaparece de la mesa.
     await abrir.dblclick();
     await abrir.waitFor({ state: "detached" });
@@ -79,7 +82,7 @@ describe.skipIf(base === null)("recorrido: abrir el servicio desde la mesa", () 
     expect(await pagina.getByRole("button", { name: "Cerrar servicio" }).count()).toBe(0);
 
     // Con el servicio abierto, tomar el pedido funciona (antes: «No hay un servicio abierto»).
-    await pagina.getByLabel("Comensales", { exact: true }).fill("2");
+    expect(await pagina.getByLabel("Comensales", { exact: true }).inputValue()).toBe("3");
     await pagina.getByRole("button", { name: "Tomar pedido" }).click();
     await pagina.getByText("La mesa no tiene pedido").waitFor();
     expect(
