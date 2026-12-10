@@ -157,6 +157,8 @@ describe("lista de productos", () => {
   });
 
   it("el nombre de cada tarjeta es un enlace a la ficha del producto, tocable (48 px o más)", async () => {
+    // Alto de ventana que no deja tarjetas debajo de la barra fija de abajo: con «Nuevo producto» arriba la segunda tarjeta quedaba tapada y axe la marcaba (target-size).
+    await ventana(390);
     await render(pantalla());
     const enlace = page.getByRole("link", { name: "Milanesa napolitana" }).element();
     expect(enlace.getAttribute("href")).toBe("/catalogo/productos/a1");
