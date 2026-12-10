@@ -49,7 +49,7 @@ export type DiferenciasDeLaComposicion = Readonly<{
   }>[];
 }>;
 
-export type PeriodoDeLaVista = Readonly<{
+type PeriodoDeLaVista = Readonly<{
   id: string;
   /** «DD/MM/AAAA – DD/MM/AAAA» del conteo de apertura al de cierre. */
   fechas: string;
@@ -68,7 +68,7 @@ export type PeriodoDeLaVista = Readonly<{
   marcas: readonly string[];
 }>;
 
-export type FilaDeLaVista = Readonly<{
+type FilaDeLaVista = Readonly<{
   id: string;
   nombre: string;
   deposito: string | null;
