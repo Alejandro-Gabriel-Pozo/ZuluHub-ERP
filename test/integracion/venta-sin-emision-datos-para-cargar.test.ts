@@ -346,7 +346,7 @@ describe.skipIf(base === null)("venta sin emisión: lecturas del formulario de c
         consultas.facturasParaUnaNota(m.ctx(), { sucursalElegida: m.sucursal, ...entrada });
       expect(error(await buscar({ numero: 1, texto: "a" }))).toBe("FILTRO_INVALIDO");
       expect(error(await buscar({ numero: 0 }))).toBe("FILTRO_INVALIDO");
-      expect(error(await buscar({ numero: 100000000 }))).toBe("FILTRO_INVALIDO");
+      expect(error(await buscar({ numero: 2147483648 }))).toBe("FILTRO_INVALIDO");
       expect(error(await buscar({ texto: "x".repeat(81) }))).toBe("FILTRO_INVALIDO");
       expect(error(await buscar({ texto: "   " }))).toBe("FILTRO_INVALIDO");
       expect(valor(await buscar({ texto: "%" }))).toEqual([]);

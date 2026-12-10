@@ -27,9 +27,11 @@ function centavosDelTotal(texto: string): bigint | null {
     throw e;
   }
 }
+/** El mayor entero que la columna del número admite (`integer`): más es un error de la base, no una búsqueda. */
+const MAXIMO_DE_UN_ENTERO_DE_LA_BASE = 2_147_483_647;
 const LECTURA = { aislamiento: "serializable", soloLectura: true } as const;
 /** Una factura se busca por un texto de a lo sumo esto: más largo no es un nombre. */
-const LARGO_MAXIMO_DE_LA_BUSQUEDA = 80;
+const CARACTERES_MAXIMOS_DE_LA_BUSQUEDA = 80;
 
 export type LetraDeLaCarga = "A" | "B" | "C";
 /** El siguiente número que se SUGIERE para un tipo en un punto (`null`: no hay nada que sugerir; el campo queda vacío). Es una sugerencia: se guarda el que confirma la persona. */
@@ -192,13 +194,15 @@ function laBusqueda(
 ): Resultado<BusquedaDeFactura, "FILTRO_INVALIDO"> {
   if (entrada.numero !== undefined && entrada.texto !== undefined) return err("FILTRO_INVALIDO");
   if (entrada.numero !== undefined) {
-    return Number.isInteger(entrada.numero) && entrada.numero >= 1 && entrada.numero <= 99_999_999
+    return Number.isInteger(entrada.numero) &&
+      entrada.numero >= 1 &&
+      entrada.numero <= MAXIMO_DE_UN_ENTERO_DE_LA_BASE
       ? ok({ numero: entrada.numero })
       : err("FILTRO_INVALIDO");
   }
   if (entrada.texto !== undefined) {
     const texto = entrada.texto.trim();
-    return texto.length >= 1 && texto.length <= LARGO_MAXIMO_DE_LA_BUSQUEDA
+    return texto.length >= 1 && texto.length <= CARACTERES_MAXIMOS_DE_LA_BUSQUEDA
       ? ok({ texto })
       : err("FILTRO_INVALIDO");
   }
