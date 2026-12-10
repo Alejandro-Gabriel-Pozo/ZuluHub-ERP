@@ -169,4 +169,43 @@ describe.skipIf(base === null)("recorrido de «Cargar comprobante»", () => {
     expect(await auditorias()).toBe(2);
     expect(vigilante.tomar()).toEqual([]);
   });
+
+  it("anular: la factura con una nota vigente no se anula (dice por qué y no ofrece «Anular»); anulada la nota, sí; tocar «Anular» dos veces deja UNA anulación", async () => {
+    const idDe = async (tipo: string) =>
+      (
+        await dueno().query<{ id: string }>(
+          "select id from comprobante_de_venta_cargado where empresa_id = $1 and tipo = $2 and estado <> 'ANULADO' order by creado_en limit 1",
+          [mundo.empresa, tipo],
+        )
+      ).rows[0]?.id as string;
+    const anulaciones = () =>
+      contar(
+        "select count(*)::text as n from auditoria_empresa where empresa_id = $1 and accion = 'COMPROBANTE_DE_VENTA_CARGADO_ANULADO'",
+        [mundo.empresa],
+      );
+    const factura = await idDe("FACTURA_A");
+    const nota = await idDe("NOTA_CREDITO_A");
+    await ir(`/ventas-cargadas/${factura}`);
+    await pagina.getByRole("link", { name: "Anular" }).click();
+    await pagina.waitForURL(`**/ventas-cargadas/${factura}/anular`);
+    await pagina.getByText("No se puede anular: tiene notas vigentes.").waitFor();
+    await pagina.getByText("Primero se anula la nota.").waitFor();
+    expect(await pagina.getByRole("button", { name: "Anular" }).count()).toBe(0);
+    await sinViolacionesDeAxe();
+    await ir(`/ventas-cargadas/${nota}/anular`);
+    expect(await pagina.getByRole("button", { name: "Anular" }).isDisabled()).toBe(true);
+    await pagina.getByLabel("Motivo").fill("Error de carga");
+    await sinViolacionesDeAxe();
+    await pagina.getByRole("button", { name: "Anular" }).dblclick();
+    await pagina.waitForURL(`**/ventas-cargadas/${nota}`);
+    await pagina.getByText("Anulado").first().waitFor();
+    expect(await anulaciones()).toBe(1);
+    await ir(`/ventas-cargadas/${factura}/anular`);
+    await pagina.getByLabel("Motivo").fill("Error de carga");
+    await pagina.getByRole("button", { name: "Anular" }).click();
+    await pagina.waitForURL(`**/ventas-cargadas/${factura}`);
+    expect(await anulaciones()).toBe(2);
+    expect(await pagina.getByRole("link", { name: "Anular" }).count()).toBe(0);
+    expect(vigilante.tomar()).toEqual([]);
+  });
 });
