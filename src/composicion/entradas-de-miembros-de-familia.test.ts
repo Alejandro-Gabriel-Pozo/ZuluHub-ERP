@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   leerElPedidoDeLosInterruptores,
+  leerElPedidoDelNombreEnLaFamilia,
   leerElPedidoDeUnMiembro,
   leerLaBusquedaDeCandidatosDeFamilia,
 } from "./entradas-de-miembros-de-familia";
@@ -54,6 +55,36 @@ describe("leerElPedidoDeUnMiembro", () => {
     ["una clave de más", { familiaId: F, productoId: P, versionEsperada: 2, sucursalId: F }],
   ])("rechaza: %s", (_caso, crudo) => {
     expect(leerElPedidoDeUnMiembro(crudo)).toEqual({ ok: false, error: "PEDIDO_INVALIDO" });
+  });
+});
+
+describe("leerElPedidoDelNombreEnLaFamilia", () => {
+  it("acepta el nombre escrito o `null` (volver al nombre completo)", () => {
+    for (const nombreEnLaFamilia of ["Zero", null]) {
+      const pedido = { familiaId: F, productoId: P, versionEsperada: 2, nombreEnLaFamilia };
+      expect(leerElPedidoDelNombreEnLaFamilia(pedido)).toEqual({ ok: true, valor: pedido });
+    }
+  });
+
+  it.each([
+    ["sin el nombre", { familiaId: F, productoId: P, versionEsperada: 2 }],
+    [
+      "nombre que no es texto",
+      { familiaId: F, productoId: P, versionEsperada: 2, nombreEnLaFamilia: 5 },
+    ],
+    [
+      "producto que no es un id",
+      { familiaId: F, productoId: "x", versionEsperada: 2, nombreEnLaFamilia: null },
+    ],
+    [
+      "una clave de más",
+      { familiaId: F, productoId: P, versionEsperada: 2, nombreEnLaFamilia: null, empresaId: F },
+    ],
+  ])("rechaza: %s", (_caso, crudo) => {
+    expect(leerElPedidoDelNombreEnLaFamilia(crudo)).toEqual({
+      ok: false,
+      error: "PEDIDO_INVALIDO",
+    });
   });
 });
 

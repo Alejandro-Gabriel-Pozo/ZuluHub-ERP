@@ -12,6 +12,7 @@ import type { FuenteDeTexto, UsoDeTexto } from "./uso-y-fuente-de-texto";
 const FUENTE: FuenteDeTexto = { decision: "DEC-CAT-007" };
 const FUENTE_DE_LA_FICHA: FuenteDeTexto = { decision: "DEC-CAT-009" };
 const FUENTE_DEL_NOMBRE: FuenteDeTexto = { decision: "DEC-CAT-010" };
+const FUENTE_DEL_NOMBRE_EN_LA_FAMILIA: FuenteDeTexto = { decision: "DEC-CAT-030" };
 const MODELO = "apps/web/ui/plantillas/catalogo/modelo-de-familias.ts";
 const MODELO_DE_LA_FICHA = "apps/web/ui/plantillas/catalogo/modelo-de-familia.ts";
 const usoDe = (nombre: string): readonly [UsoDeTexto] => [
@@ -75,6 +76,35 @@ export const TEXTOS_DE_FAMILIAS = {
     porDefecto: "Nueva familia",
     usos: usoDe("armarElEnlaceDeNuevaFamilia"),
     fuente: FUENTE_DEL_NOMBRE,
+  },
+  "catalogo.familia.nombre_en_la_familia": {
+    porDefecto: "Nombre dentro de la familia",
+    usos: usoDe("armarLaFichaDeFamilia"),
+    fuente: FUENTE_DEL_NOMBRE_EN_LA_FAMILIA,
+  },
+  "catalogo.familia.ayuda_nombre_en_la_familia": {
+    porDefecto:
+      "Es lo que se ve dentro de la familia, en la carta y en el POS. Si lo dejás vacío, se ve el nombre completo.",
+    largoMaximo: 120,
+    usos: usoDe("armarLaFichaDeFamilia"),
+    fuente: FUENTE_DEL_NOMBRE_EN_LA_FAMILIA,
+  },
+  "catalogo.familia.nombre_en_la_familia_repetido": {
+    porDefecto: "Ya hay un producto con ese nombre en esta familia",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "src/composicion/errores-de-catalogo.ts",
+        nombre: "traducirErrorDeCatalogo",
+      },
+    ],
+    fuente: FUENTE_DEL_NOMBRE_EN_LA_FAMILIA,
+  },
+  "catalogo.familia.nombre_completo": {
+    porDefecto: "Nombre completo: {nombre}",
+    marcadores: ["nombre"],
+    usos: usoDe("armarLaFichaDeFamilia"),
+    fuente: FUENTE_DEL_NOMBRE_EN_LA_FAMILIA,
   },
   "catalogo.error.familia_repetida": {
     porDefecto: "Ya existe una familia con ese nombre",

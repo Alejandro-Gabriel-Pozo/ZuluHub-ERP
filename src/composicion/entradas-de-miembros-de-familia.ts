@@ -30,6 +30,13 @@ const FORMA_DE_UN_MIEMBRO = z.strictObject({
   productoId: identificador,
   versionEsperada: entero,
 });
+const FORMA_DEL_NOMBRE_EN_LA_FAMILIA = z.strictObject({
+  familiaId: identificador,
+  productoId: identificador,
+  versionEsperada: entero,
+  /** El nombre escrito, o `null` para dejar el nombre completo; su validez (largo, caracteres) la decide la primitiva dentro del caso de uso. */
+  nombreEnLaFamilia: texto.nullable(),
+});
 const FORMA_DE_LA_BUSQUEDA = z.strictObject({
   familiaId: identificador,
   texto: texto,
@@ -42,6 +49,10 @@ export type PedidoDeUnMiembroDeFamilia = z.output<typeof FORMA_DE_UN_MIEMBRO>;
 export const leerElPedidoDeLosInterruptores = (
   crudo: unknown,
 ): Pedido<PedidoDeInterruptoresDeFamilia> => leido(FORMA_DE_LOS_INTERRUPTORES, crudo);
+export type PedidoDelNombreEnLaFamilia = z.output<typeof FORMA_DEL_NOMBRE_EN_LA_FAMILIA>;
+export const leerElPedidoDelNombreEnLaFamilia = (
+  crudo: unknown,
+): Pedido<PedidoDelNombreEnLaFamilia> => leido(FORMA_DEL_NOMBRE_EN_LA_FAMILIA, crudo);
 export const leerElPedidoDeUnMiembro = (crudo: unknown): Pedido<PedidoDeUnMiembroDeFamilia> =>
   leido(FORMA_DE_UN_MIEMBRO, crudo);
 

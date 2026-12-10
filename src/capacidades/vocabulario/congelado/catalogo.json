@@ -122,6 +122,60 @@
       "decision": "DEC-CAT-010"
     }
   },
+  "catalogo.familia.nombre_en_la_familia": {
+    "porDefecto": "Nombre dentro de la familia",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-familia.ts",
+        "nombre": "armarLaFichaDeFamilia"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-030"
+    }
+  },
+  "catalogo.familia.ayuda_nombre_en_la_familia": {
+    "porDefecto": "Es lo que se ve dentro de la familia, en la carta y en el POS. Si lo dejás vacío, se ve el nombre completo.",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-familia.ts",
+        "nombre": "armarLaFichaDeFamilia"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-030"
+    }
+  },
+  "catalogo.familia.nombre_en_la_familia_repetido": {
+    "porDefecto": "Ya hay un producto con ese nombre en esta familia",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/errores-de-catalogo.ts",
+        "nombre": "traducirErrorDeCatalogo"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-030"
+    }
+  },
+  "catalogo.familia.nombre_completo": {
+    "porDefecto": "Nombre completo: {nombre}",
+    "marcadores": ["nombre"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-familia.ts",
+        "nombre": "armarLaFichaDeFamilia"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-030"
+    }
+  },
   "catalogo.error.familia_repetida": {
     "porDefecto": "Ya existe una familia con ese nombre",
     "usos": [

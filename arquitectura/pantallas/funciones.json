@@ -231,10 +231,8 @@
       "ruta": "plataforma:/planes"
     },
     "catalogo.cambiarNombreEnLaFamilia": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "FAM-1 (10/12/2026): el caso de uso entra primero; el campo en la ficha de la familia espera la aceptación de sus textos.",
-      "tramo": "FAM-1b: campo «Nombre dentro de la familia» en la ficha de la familia y en «Agregar producto».",
-      "vence": "2027-03-05"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/familias/[id]"
     },
     "catalogo.cambiarPrecio": {
       "estado": "CON_PANTALLA",

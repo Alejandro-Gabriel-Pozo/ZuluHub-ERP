@@ -1,3 +1,4 @@
+import { armarCambiarNombreEnLaFamilia } from "./nombre-en-la-familia";
 import { armarCambiarFormaDeVenta } from "./cambiar-forma-de-venta";
 import { armarCambiarPrecio } from "./cambiar-precio";
 import type { DependenciasDeCatalogo } from "./contrato";
@@ -23,7 +24,6 @@ import {
   armarCrearFamilia,
   armarEditarFamilia,
   armarQuitarProductoDeFamilia,
-  armarCambiarNombreEnLaFamilia,
 } from "./familias";
 import {
   armarCrearFichaDeOpcion,

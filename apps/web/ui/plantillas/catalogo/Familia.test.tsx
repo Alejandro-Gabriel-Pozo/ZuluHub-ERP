@@ -27,8 +27,8 @@ const FAMILIA: FamiliaParaLaPantalla = {
   agruparEnCarta: true,
   agruparEnPos: false,
   miembros: [
-    { productoId: "p-1", nombre: "Cortado", activo: true },
-    { productoId: "p-2", nombre: "Lágrima", activo: false },
+    { productoId: "p-1", nombre: "Cortado", nombreEnLaFamilia: null, activo: true },
+    { productoId: "p-2", nombre: "Lágrima", nombreEnLaFamilia: "Chico", activo: false },
   ],
 };
 const ok: AccionDeFormulario = () => Promise.resolve({ error: null });
@@ -43,6 +43,7 @@ const ficha = (
   acciones: {
     interruptores?: AccionDeFormulario;
     quitar?: Record<string, AccionDeFormulario>;
+    nombre?: Record<string, AccionDeFormulario>;
   } = {},
 ) => {
   const armada = armarLaFichaDeFamilia(FAMILIA, puede);
@@ -52,6 +53,9 @@ const ficha = (
       accionDeInterruptores={acciones.interruptores ?? ok}
       accionesDeQuitar={Object.fromEntries(
         armada.miembros.map((m) => [m.productoId, acciones.quitar?.[m.productoId] ?? ok]),
+      )}
+      accionesDeNombre={Object.fromEntries(
+        armada.miembros.map((m) => [m.productoId, acciones.nombre?.[m.productoId] ?? ok]),
       )}
     />,
   );
@@ -154,6 +158,40 @@ describe("PantallaDeLaFamilia", () => {
     await expect.element(page.getByRole("button", { name: "Quitar" }).first()).toBeDisabled();
     await expect.element(page.getByLabelText("Agrupar en la carta")).toBeDisabled();
     expect(page.getByRole("link", { name: "Agregar producto" }).elements()).toHaveLength(0);
+  });
+
+  it("el nombre dentro de la familia: el campo trae lo que tiene, manda lo escrito, «Nombre completo» aparece solo con nombre corto y el repetido sale bajo el campo", async () => {
+    const pedidos: string[] = [];
+    const repetido: AccionDeFormulario = (_previo, datos) => {
+      pedidos.push(String(datos.get("nombreEnLaFamilia")));
+      return Promise.resolve({
+        error: {
+          codigo: "CATALOGO_NOMBRE_EN_FAMILIA_REPETIDO",
+          clave: "catalogo.familia.nombre_en_la_familia_repetido",
+          presentacion: "AVISO",
+          campo: "nombreEnLaFamilia",
+        },
+      });
+    };
+    await render(ficha(true, { nombre: { "p-1": repetido } }));
+    await expect.element(page.getByText("Nombre completo: Lágrima")).toBeVisible();
+    expect(page.getByText("Nombre completo: Cortado").elements()).toHaveLength(0);
+    const campos = page.getByLabelText("Nombre dentro de la familia");
+    expect(campos.elements()).toHaveLength(2);
+    await expect.element(campos.nth(1)).toHaveValue("Chico");
+    await campos.first().fill("Chico");
+    tocar(page.getByRole("button", { name: "Guardar", exact: true }).nth(1));
+    await vi.waitFor(() => expect(pedidos).toEqual(["Chico"]));
+    await expect
+      .element(page.getByText("Ya hay un producto con ese nombre en esta familia"))
+      .toBeVisible();
+    expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
+  });
+
+  it("sin permiso el botón «Guardar» del nombre dentro de la familia sale apagado", async () => {
+    await render(ficha(false));
+    const guardar = page.getByRole("button", { name: "Guardar", exact: true });
+    for (const i of [0, 1, 2]) await expect.element(guardar.nth(i)).toBeDisabled();
   });
 
   it("el rechazo del servidor sale debajo con el mensaje genérico", async () => {

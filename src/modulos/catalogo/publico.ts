@@ -70,14 +70,16 @@ export type {
 export type {
   EntradaDeAgregarProductoAFamilia,
   EntradaDeCambiarMiembroDeFamilia,
-  EntradaDeCambiarNombreEnLaFamilia,
   EntradaDeCrearFamilia,
   EntradaDeEditarFamilia,
   SalidaDeCambiarMiembroDeFamilia,
-  SalidaDeCambiarNombreEnLaFamilia,
   SalidaDeCrearFamilia,
   SalidaDeEditarFamilia,
 } from "./casos-de-uso/familias";
+export type {
+  EntradaDeCambiarNombreEnLaFamilia,
+  SalidaDeCambiarNombreEnLaFamilia,
+} from "./casos-de-uso/nombre-en-la-familia";
 export type {
   EntradaDeCrearFichaDeOpcion,
   EntradaDeEditarFichaDeOpcion,

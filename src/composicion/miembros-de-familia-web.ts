@@ -11,6 +11,7 @@ import {
 import { identificador } from "./entradas-de-facturacion";
 import {
   leerElPedidoDeLosInterruptores,
+  leerElPedidoDelNombreEnLaFamilia,
   leerElPedidoDeUnMiembro,
   leerLaBusquedaDeCandidatosDeFamilia,
 } from "./entradas-de-miembros-de-familia";
@@ -38,14 +39,23 @@ import { traducirErrorDeCatalogo } from "./errores-de-catalogo";
 export type DependenciasDeMiembrosDeFamiliaWeb = Readonly<{
   casosDeUso: () => Pick<
     CasosDeUsoDeCatalogo,
-    "editarFamilia" | "agregarProductoAFamilia" | "quitarProductoDeFamilia"
+    | "editarFamilia"
+    | "agregarProductoAFamilia"
+    | "quitarProductoDeFamilia"
+    | "cambiarNombreEnLaFamilia"
   >;
   consultas: () => Pick<ConsultasDeCatalogo, "verFamilia" | "listarProductos">;
   respuesta: DependenciasDeRespuesta;
 }>;
 
 /** Un producto de la familia tal como lo dibuja la ficha. */
-export type MiembroParaLaFicha = Readonly<{ productoId: string; nombre: string; activo: boolean }>;
+export type MiembroParaLaFicha = Readonly<{
+  productoId: string;
+  nombre: string;
+  /** Cómo se llama dentro de la familia (solo para mostrar en la carta y el POS), o `null`: se ve el nombre completo. */
+  nombreEnLaFamilia: string | null;
+  activo: boolean;
+}>;
 
 /** La familia tal como la dibuja la ficha: sus datos, sus interruptores, la versión que se vio y sus productos en el orden de la familia. */
 export type FamiliaParaLaFicha = Readonly<{
@@ -99,6 +109,7 @@ export async function verLaFamilia(
         miembros: ficha.valor.miembros.map((m) => ({
           productoId: m.productoId,
           nombre: m.nombre,
+          nombreEnLaFamilia: m.nombreEnLaFamilia,
           activo: m.activo,
         })),
       },
@@ -148,6 +159,35 @@ async function cambiarUnMiembro(
     const hecho = agregar
       ? await casos.agregarProductoAFamilia(contexto, { familiaId, productoId, versionEsperada })
       : await casos.quitarProductoDeFamilia(contexto, { familiaId, productoId, versionEsperada });
+    return aRespuesta(
+      hecho.ok ? hecho : err(traducirErrorDeCatalogo(hecho.error)),
+      d.respuesta,
+      (salida) => ({ familiaId, yaEstaba: salida.yaEstaba }),
+    );
+  } catch (excepcion) {
+    return aRespuestaDeExcepcion(excepcion, d.respuesta);
+  }
+}
+
+/**
+ * Pone, cambia o quita (`null`) el nombre de un producto DENTRO de la familia: solo cambia cómo se muestra en la carta y el POS. Es el ESTADO que se quiere, no un alternar: repetirlo es `yaEstaba`;
+ * con la versión vieja y otro estado rechaza; un nombre ya usado por otro producto de la familia sale con su texto propio. `crudo`: `{ familiaId, productoId, versionEsperada, nombreEnLaFamilia }`.
+ */
+export async function cambiarElNombreEnLaFamilia(
+  d: DependenciasDeMiembrosDeFamiliaWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<ResultadoDeCambioDeFamilia>> {
+  const pedido = leerElPedidoDelNombreEnLaFamilia(crudo);
+  if (!pedido.ok) return { ok: false, error: GENERICO };
+  const { familiaId, productoId, versionEsperada, nombreEnLaFamilia } = pedido.valor;
+  try {
+    const hecho = await d.casosDeUso().cambiarNombreEnLaFamilia(contexto, {
+      familiaId,
+      productoId,
+      versionEsperada,
+      nombreEnLaFamilia,
+    });
     return aRespuesta(
       hecho.ok ? hecho : err(traducirErrorDeCatalogo(hecho.error)),
       d.respuesta,

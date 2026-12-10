@@ -3,6 +3,7 @@
 import type { ResultadoDeAccion } from "../../../servidor/acciones";
 import {
   agregarElProductoALaFamilia,
+  cambiarElNombreDelProductoEnLaFamilia,
   guardarLosInterruptoresDeLaFamilia,
   quitarElProductoDeLaFamilia,
 } from "../../../servidor/familia";
@@ -33,6 +34,18 @@ export async function quitarProductoDeFamiliaAccion(
   void previo;
   void datos;
   return quitarElProductoDeLaFamilia(familiaId, productoId, versionEsperada);
+}
+
+/** El nombre del producto dentro de la familia: el producto y la versión de la familia que se vio los liga la página con `.bind`; el formulario trae el campo `nombreEnLaFamilia` (vacío = nombre completo). */
+export async function cambiarNombreEnLaFamiliaAccion(
+  familiaId: string,
+  productoId: string,
+  versionEsperada: number,
+  previo: ResultadoDeAccion,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  void previo;
+  return cambiarElNombreDelProductoEnLaFamilia(familiaId, productoId, versionEsperada, datos);
 }
 
 /** «Agregar producto»: el formulario trae el producto tocado en `agregar`. */
