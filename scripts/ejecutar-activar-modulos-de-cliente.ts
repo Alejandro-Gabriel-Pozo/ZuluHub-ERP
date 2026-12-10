@@ -71,9 +71,7 @@ type DefinicionDePerilla = Readonly<{ tipo: string }>;
 /** Qué haría `todo` con las perillas del catálogo vigente, dado lo que el plan que rige ya trae encendido. */
 export function perillasParaTodo(
   perillasDelPlan: Readonly<Record<string, unknown>>,
-  catalogo: Readonly<Record<string, DefinicionDePerilla>> = CATALOGO_DE_PERILLAS as Readonly<
-    Record<string, DefinicionDePerilla>
-  >,
+  catalogo: Readonly<Record<string, DefinicionDePerilla>> = CATALOGO_DE_PERILLAS,
   excepciones: Readonly<Record<string, string>> = PERILLAS_QUE_TODO_NO_ENCIENDE,
 ): Readonly<{
   enciende: readonly string[];
