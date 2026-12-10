@@ -60,6 +60,9 @@ const ficha = (
     />,
   );
 };
+// El primer «Guardar» de la ficha es el de los interruptores; cada producto trae el suyo (nombre dentro de la familia).
+const guardarLosInterruptores = () =>
+  page.getByRole("button", { name: "Guardar", exact: true }).first();
 const boton = (nombre: string) => page.getByRole("button", { name: nombre, exact: true });
 
 afterEach(async () => {
@@ -85,7 +88,7 @@ describe("PantallaDeLaFamilia", () => {
     await expect.element(page.getByLabelText("Agrupar en la carta")).toBeChecked();
     await expect.element(page.getByLabelText("Agrupar en el POS")).not.toBeChecked();
     await expect.element(page.getByText("Cortado")).toBeVisible();
-    await expect.element(page.getByText("Lágrima")).toBeVisible();
+    await expect.element(page.getByText("Chico", { exact: true })).toBeVisible();
     await expect.element(page.getByText("Desactivado", { exact: true })).toBeVisible();
     await expect
       .element(page.getByRole("link", { name: "Agregar producto" }))
@@ -115,7 +118,7 @@ describe("PantallaDeLaFamilia", () => {
     await render(ficha(true, { interruptores }));
     await page.getByLabelText("Agrupar en el POS").click();
     await page.getByLabelText("Agrupar en la carta").click();
-    tocar(boton("Guardar"));
+    tocar(guardarLosInterruptores());
     await vi.waitFor(() => expect(pedidos).toHaveLength(1));
     expect(pedidos[0]).toEqual({ agruparEnPos: ["on"] });
   });
@@ -154,7 +157,7 @@ describe("PantallaDeLaFamilia", () => {
 
   it("sin permiso «Guardar» y «Quitar» salen apagados, las casillas no se pueden cambiar y «Agregar producto» no se ofrece", async () => {
     await render(ficha(false));
-    await expect.element(boton("Guardar")).toBeDisabled();
+    await expect.element(guardarLosInterruptores()).toBeDisabled();
     await expect.element(page.getByRole("button", { name: "Quitar" }).first()).toBeDisabled();
     await expect.element(page.getByLabelText("Agrupar en la carta")).toBeDisabled();
     expect(page.getByRole("link", { name: "Agregar producto" }).elements()).toHaveLength(0);
@@ -199,7 +202,7 @@ describe("PantallaDeLaFamilia", () => {
     const rechazo: AccionDeFormulario = () =>
       Promise.resolve({ error: errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA") });
     await render(ficha(true, { interruptores: rechazo }));
-    tocar(boton("Guardar"));
+    tocar(guardarLosInterruptores());
     await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
     expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
   });
