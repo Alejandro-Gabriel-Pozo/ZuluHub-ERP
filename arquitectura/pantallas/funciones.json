@@ -230,6 +230,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "plataforma:/planes"
     },
+    "catalogo.cambiarNombreEnLaFamilia": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/familias/[id]"
+    },
     "catalogo.cambiarPrecio": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos/[id]/precios"

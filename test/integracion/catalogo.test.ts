@@ -1133,6 +1133,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["actualizado_en", "actualizado_por", "destacado", "orden"].map(
             (c) => `pedernal_app:lugar_en_carta_de_producto.${c}`,
           ), // 0081
+          "pedernal_app:miembro_de_familia.nombre_en_familia", // 0159
+          "pedernal_app:miembro_de_familia.nombre_en_familia_clave", // 0159
           "pedernal_app:miembro_de_familia.quitado_en", // 0079
           "pedernal_app:miembro_de_familia.quitado_por", // 0079
           "pedernal_app:seccion_de_carta.orden_de_renglones", // 0081
@@ -1692,6 +1694,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "empresa_id",
           "familia_id",
           "id",
+          "nombre_en_familia",
+          "nombre_en_familia_clave",
           "posicion",
           "producto_id",
         ].map((c) => `miembro_de_familia.${c}`),

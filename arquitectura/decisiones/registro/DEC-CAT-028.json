@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-028",
+  "fecha": "2026-12-10",
+  "quien": "padre",
+  "tipo": "DATOS",
+  "estado": "CONFIRMADA",
+  "decision": "Cada producto de una familia puede tener un nombre corto dentro de ella, opcional y solo para mostrar en la carta y el POS; el resto del sistema lleva el nombre completo.",
+  "que_cambia": "Dato nuevo en la pertenencia a la familia (migración 0159): único dentro de la familia sin distinguir mayúsculas, con versión y auditoría. Sin nombre corto se ve el nombre completo.",
+  "donde": "Dueño, 10/12/2026: «si», sobre el campo nuevo (mensaje de Padre del 10/12/2026, FAM-1); ficha FICHA-FAM-familias-en-la-carta-publica-y-en-el-pos; nombre-en-la-familia.ts y familias.ts."
+}

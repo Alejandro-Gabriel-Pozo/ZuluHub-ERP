@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import {
   agregarALaFamilia,
+  cambiarElNombreEnLaFamilia,
   guardarLosInterruptores,
   quitarDeLaFamilia,
   verLaFamilia,
@@ -83,6 +84,26 @@ export async function quitarElProductoDeLaFamilia(
 ): Promise<ResultadoDeAccion> {
   const respuesta = await conLaEmpresa((contexto) =>
     quitarDeLaFamilia(dependencias, contexto, { familiaId, productoId, versionEsperada }),
+  );
+  return seQuedaEnLaFicha(respuesta, familiaId);
+}
+
+/** Pone, cambia o quita el nombre del producto dentro de la familia: un campo vacío (o solo espacios) deja el nombre completo; la validez la decide el caso de uso. Se queda en la ficha. */
+export async function cambiarElNombreDelProductoEnLaFamilia(
+  familiaId: string,
+  productoId: string,
+  versionEsperada: number,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  const escrito = datos.get("nombreEnLaFamilia");
+  const nombre = typeof escrito === "string" && escrito.trim() !== "" ? escrito : null;
+  const respuesta = await conLaEmpresa((contexto) =>
+    cambiarElNombreEnLaFamilia(dependencias, contexto, {
+      familiaId,
+      productoId,
+      versionEsperada,
+      nombreEnLaFamilia: nombre,
+    }),
   );
   return seQuedaEnLaFicha(respuesta, familiaId);
 }

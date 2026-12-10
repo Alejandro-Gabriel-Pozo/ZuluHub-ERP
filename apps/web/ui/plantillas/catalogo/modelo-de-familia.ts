@@ -22,7 +22,13 @@ export type FamiliaParaLaPantalla = Readonly<{
   version: number;
   agruparEnCarta: boolean;
   agruparEnPos: boolean;
-  miembros: readonly Readonly<{ productoId: string; nombre: string; activo: boolean }>[];
+  miembros: readonly Readonly<{
+    productoId: string;
+    nombre: string;
+    /** Cómo se llama dentro de la familia (solo para mostrar en la carta y el POS), o `null`: se ve el nombre completo. */
+    nombreEnLaFamilia: string | null;
+    activo: boolean;
+  }>[];
 }>;
 
 export type CandidatosDeFamiliaParaLaPantalla = Readonly<{
@@ -33,7 +39,17 @@ export type CandidatosDeFamiliaParaLaPantalla = Readonly<{
 
 export type FilaDeMiembroArmada = Readonly<{
   productoId: string;
+  /** Lo que se ve de primero: el nombre dentro de la familia si lo tiene, y si no, el nombre completo. */
   nombre: string;
+  /** «Nombre completo: …», solo si el producto tiene nombre dentro de la familia (si no, el nombre ya es el completo). */
+  nombreCompleto: string | null;
+  /** El campo «Nombre dentro de la familia» (con su ayuda y lo que tiene hoy) y su «Guardar». */
+  nombreEnLaFamilia: Readonly<{
+    etiqueta: string;
+    ayuda: string;
+    valorInicial: string;
+    guardar: string;
+  }>;
   /** La marca «Desactivado»; `null` si el producto está activo. */
   marca: string | null;
   quitar: string;
@@ -89,7 +105,17 @@ export function armarLaFichaDeFamilia(
     },
     miembros: familia.miembros.map((m) => ({
       productoId: m.productoId,
-      nombre: m.nombre,
+      nombre: m.nombreEnLaFamilia ?? m.nombre,
+      nombreCompleto:
+        m.nombreEnLaFamilia === null
+          ? null
+          : texto(d, "catalogo.familia.nombre_completo", { nombre: m.nombre }),
+      nombreEnLaFamilia: {
+        etiqueta: texto(d, "catalogo.familia.nombre_en_la_familia"),
+        ayuda: texto(d, "catalogo.familia.ayuda_nombre_en_la_familia"),
+        valorInicial: m.nombreEnLaFamilia ?? "",
+        guardar: texto(d, "caja.accion.guardar"),
+      },
       marca: m.activo ? null : texto(d, "catalogo.estado.desactivado"),
       quitar: texto(d, "catalogo.accion.quitar"),
       confirmar: texto(d, "catalogo.familia.pregunta_quitar"),

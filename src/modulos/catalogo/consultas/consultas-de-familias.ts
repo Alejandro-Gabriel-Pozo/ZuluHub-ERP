@@ -31,6 +31,8 @@ export type MiembroDeLaFicha = Readonly<{
   productoId: string;
   nombre: string;
   posicion: number;
+  /** Cómo se llama dentro de la familia (solo para mostrar en la carta y el POS), o `null`: se ve el nombre completo. */
+  nombreEnLaFamilia: string | null;
   activo: boolean;
   /** Sin medidas: el precio de la empresa (o `null` si no tiene). */
   precio: string | null;
@@ -128,6 +130,7 @@ export function crearConsultasDeFamilias(d: DependenciasDeConsultasDeCatalogo) {
             productoId: producto.id,
             nombre: producto.nombre,
             posicion: vinculo.posicion,
+            nombreEnLaFamilia: vinculo.nombreEnLaFamilia,
             activo: producto.activo,
             precio,
             medidas,

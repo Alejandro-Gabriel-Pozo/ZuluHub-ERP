@@ -68,6 +68,7 @@ export type {
   SalidaDeOrdenarRenglones,
 } from "./casos-de-uso/orden-de-carta";
 export type {
+  EntradaDeAgregarProductoAFamilia,
   EntradaDeCambiarMiembroDeFamilia,
   EntradaDeCrearFamilia,
   EntradaDeEditarFamilia,
@@ -75,6 +76,10 @@ export type {
   SalidaDeCrearFamilia,
   SalidaDeEditarFamilia,
 } from "./casos-de-uso/familias";
+export type {
+  EntradaDeCambiarNombreEnLaFamilia,
+  SalidaDeCambiarNombreEnLaFamilia,
+} from "./casos-de-uso/nombre-en-la-familia";
 export type {
   EntradaDeCrearFichaDeOpcion,
   EntradaDeEditarFichaDeOpcion,

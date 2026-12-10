@@ -6,6 +6,7 @@ import { esUuid } from "../dominio/identificadores";
 import { autorizar, exigirAlcanceTotal, traducir } from "./comun";
 import type { DependenciasDeCatalogo } from "./contrato";
 import type { ErrorDeCatalogo } from "./errores";
+import { nombreEnLaFamiliaConClave } from "./nombre-en-la-familia";
 
 type R<S> = Resultado<S, ErrorDeCatalogo>;
 
@@ -36,6 +37,11 @@ export type EntradaDeCambiarMiembroDeFamilia = Readonly<{
   productoId: string;
   versionEsperada: number;
 }>;
+export type EntradaDeAgregarProductoAFamilia = EntradaDeCambiarMiembroDeFamilia &
+  Readonly<{
+    /** Cómo se llama dentro de la familia (solo para mostrar); sin él, se ve el nombre completo. */
+    nombreEnLaFamilia?: string;
+  }>;
 export type SalidaDeCambiarMiembroDeFamilia = Readonly<{
   version: number;
   yaEstaba: boolean;
@@ -175,7 +181,7 @@ export function armarEditarFamilia(dependencias: DependenciasDeCatalogo) {
 export function armarAgregarProductoAFamilia(dependencias: DependenciasDeCatalogo) {
   return async function agregarProductoAFamilia(
     contexto: ContextoOperativo,
-    entrada: EntradaDeCambiarMiembroDeFamilia,
+    entrada: EntradaDeAgregarProductoAFamilia,
   ): Promise<R<SalidaDeCambiarMiembroDeFamilia>> {
     const { empresaId } = contexto;
     const resultado = await dependencias.transacciones.ejecutar(
@@ -189,6 +195,11 @@ export function armarAgregarProductoAFamilia(dependencias: DependenciasDeCatalog
           return err("IDENTIFICADOR_INVALIDO");
         if (!Number.isInteger(entrada.versionEsperada) || entrada.versionEsperada < 1)
           return err("VERSION_DESACTUALIZADA");
+        const nombreCorto =
+          entrada.nombreEnLaFamilia === undefined
+            ? ok(null)
+            : nombreEnLaFamiliaConClave(entrada.nombreEnLaFamilia);
+        if (!nombreCorto.ok) return nombreCorto;
         const familia = await tx.familias.bloquear(empresaId, entrada.familiaId);
         if (familia === null) return err("FAMILIA_NO_ENCONTRADA");
         const producto = await tx.productos.bloquear(empresaId, entrada.productoId);
@@ -207,6 +218,15 @@ export function armarAgregarProductoAFamilia(dependencias: DependenciasDeCatalog
         }
         if (familia.version !== entrada.versionEsperada) return err("VERSION_DESACTUALIZADA");
         if (!hayLugarEnLaFamilia(vigentes.length)) return err("FAMILIA_LLENA");
+        if (
+          nombreCorto.valor !== null &&
+          (await tx.familias.nombreEnLaFamiliaEnUso(empresaId, {
+            familiaId: familia.id,
+            clave: nombreCorto.valor.clave,
+            exceptoProductoId: producto.id,
+          }))
+        )
+          return err("NOMBRE_EN_FAMILIA_REPETIDO");
         const posicion = vigentes.reduce((mayor, m) => Math.max(mayor, m.posicion), 0) + 1;
         await tx.familias.agregarMiembro(empresaId, {
           familiaId: familia.id,
@@ -214,6 +234,7 @@ export function armarAgregarProductoAFamilia(dependencias: DependenciasDeCatalog
           posicion,
           agregadoPor: contexto.personaId,
           agregadoEn: contexto.ahora,
+          nombreEnLaFamilia: nombreCorto.valor,
         });
         const nueva = await tx.familias.tocar(empresaId, familia.id);
         if (nueva === null) return err("FAMILIA_NO_ENCONTRADA");
@@ -223,7 +244,11 @@ export function armarAgregarProductoAFamilia(dependencias: DependenciasDeCatalog
           accion: "PRODUCTO_AGREGADO_A_FAMILIA",
           entidad: "familia_de_producto",
           entidadId: familia.id,
-          despues: { productoId: producto.id, posicion },
+          despues: {
+            productoId: producto.id,
+            posicion,
+            ...(nombreCorto.valor === null ? {} : { nombreEnLaFamilia: nombreCorto.valor.nombre }),
+          },
         });
         return ok({
           version: nueva.version,

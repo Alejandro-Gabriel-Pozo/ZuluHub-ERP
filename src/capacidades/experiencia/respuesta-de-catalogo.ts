@@ -16,6 +16,8 @@ export const CLAVES_DE_ERRORES_DE_CATALOGO = {
   CATALOGO_NOMBRE_DE_DIRECCION_EN_USO: "catalogo.error.nombre_de_direccion_en_uso",
   CATALOGO_SECCION_REPETIDA: "catalogo.error.seccion_repetida",
   CATALOGO_FAMILIA_REPETIDA: "catalogo.error.familia_repetida",
+  // Nombre dentro de la familia (FAM-1): «Ya hay un producto con ese nombre en esta familia» (fila 173, 10/12/2026). Su clave es de la ficha de la familia, no de `catalogo.error.`.
+  CATALOGO_NOMBRE_EN_FAMILIA_REPETIDO: "catalogo.familia.nombre_en_la_familia_repetido",
   CATALOGO_CODIGO_DE_BARRAS_INVALIDO: "catalogo.error.codigo_de_barras_invalido",
   CATALOGO_ELEGI_LA_ALICUOTA: "catalogo.error.elegi_la_alicuota",
   CATALOGO_FALTA_EL_NOMBRE: "catalogo.error.falta_el_nombre",

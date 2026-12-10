@@ -60,6 +60,14 @@ const DEL_NOMBRE = {
     "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md, fila 173 (delegación de textos); misma forma que `sec.nueva` y `sec.duplicada` de productos-secciones.html (líneas 329 y 333)",
 } as const;
 
+/** Los cuatro textos del nombre dentro de la familia (FAM-1): aceptados por delegación (fila 173, Padre, 10/12/2026; no cambian dinero, permisos ni fiscal); DEC-CAT-030. */
+const DEL_NOMBRE_EN_LA_FAMILIA = {
+  decidio:
+    "el dueño, por la delegación de textos del 15/11/2026 (DDD:173; etiquetas y aviso simples, sin dinero, permisos ni fiscal), aplicada el 10/12/2026; DEC-CAT-030",
+  donde:
+    "Pedernal-docs FICHA-FAM-familias-en-la-carta-publica-y-en-el-pos, sección 6.B (inventario de textos); decisiones-del-dueno-2026-11.md, fila 173",
+} as const;
+
 const USO_DEL_NOMBRE = "modelo-de-nombre-de-familia.ts (armarElFormularioDeNombreDeFamilia)";
 
 export const FICHA_DE_FAMILIAS = {
@@ -76,6 +84,7 @@ export const FICHA_DE_FAMILIAS = {
     "apps/web/ui/plantillas/catalogo/PantallaDeLaFamilia.tsx",
     "apps/web/ui/plantillas/catalogo/FormularioDeInterruptoresDeFamilia.cliente.tsx",
     "apps/web/ui/plantillas/catalogo/ListaDeMiembrosDeFamilia.cliente.tsx",
+    "apps/web/ui/plantillas/catalogo/FormularioDeNombreEnLaFamilia.cliente.tsx",
     "apps/web/ui/plantillas/catalogo/PantallaDeAgregarAFamilia.tsx",
     "apps/web/ui/plantillas/catalogo/modelo-de-familia.ts",
     "src/composicion/familias-web.ts",
@@ -132,6 +141,12 @@ export const FICHA_DE_FAMILIAS = {
       sinPermiso: "AUSENTE",
     },
     {
+      id: "guardar-nombre-en-la-familia",
+      texto: "caja.accion.guardar",
+      hace: { envia: "productos.editar" },
+      sinPermiso: "APAGADO",
+    },
+    {
       id: "nueva-familia",
       texto: "catalogo.familia.nueva",
       hace: { navega: "/catalogo/familias/nueva" },
@@ -180,6 +195,22 @@ export const FICHA_DE_FAMILIAS = {
     "catalogo.estado.falta_completar": {
       usos: ["marca de un candidato que no se puede elegir"],
       fuente: REUSADO,
+    },
+    "catalogo.familia.nombre_en_la_familia": {
+      usos: ["etiqueta del campo de cada producto de la ficha"],
+      fuente: DEL_NOMBRE_EN_LA_FAMILIA,
+    },
+    "catalogo.familia.ayuda_nombre_en_la_familia": {
+      usos: ["ayuda del campo de cada producto de la ficha"],
+      fuente: DEL_NOMBRE_EN_LA_FAMILIA,
+    },
+    "catalogo.familia.nombre_en_la_familia_repetido": {
+      usos: ["error del campo «Nombre dentro de la familia»"],
+      fuente: DEL_NOMBRE_EN_LA_FAMILIA,
+    },
+    "catalogo.familia.nombre_completo": {
+      usos: ["línea bajo el producto que tiene nombre dentro de la familia"],
+      fuente: DEL_NOMBRE_EN_LA_FAMILIA,
     },
     "catalogo.familia.nueva": { usos: ["enlace al final de la lista"], fuente: DEL_NOMBRE },
     "catalogo.error.familia_repetida": {

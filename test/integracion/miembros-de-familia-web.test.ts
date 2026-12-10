@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import {
   agregarALaFamilia,
+  cambiarElNombreEnLaFamilia,
   guardarLosInterruptores,
   quitarDeLaFamilia,
   verLaFamilia,
@@ -100,7 +101,12 @@ describe.skipIf(base === null)("la ficha de una familia desde la web", () => {
       "nombre",
       "version",
     ]);
-    expect(Object.keys(f.miembros[0] ?? {}).sort()).toEqual(["activo", "nombre", "productoId"]);
+    expect(Object.keys(f.miembros[0] ?? {}).sort()).toEqual([
+      "activo",
+      "nombre",
+      "nombreEnLaFamilia",
+      "productoId",
+    ]);
   });
 
   it("los tres roles ven la ficha; el operador no puede cambiar nada (SIN_PERMISO) y no se escribe ni se audita", async () => {
@@ -308,5 +314,54 @@ describe.skipIf(base === null)("la ficha de una familia desde la web", () => {
     ];
     for (const r of respuestas) expect(codigoDe(r)).toBe(GENERICO);
     expect((await ficha(e.gerente, id)).miembros).toEqual([]);
+  });
+
+  it("el nombre dentro de la familia: se ve en la ficha, repetir es yaEstaba, el repetido sale con su texto, el operador no puede y una forma inválida es el genérico", async () => {
+    const e = await c.escenario();
+    const id = await familia(e, "Gaseosas");
+    const a = await producto(e, "Coca-Cola Zero 500 cc");
+    const b = await producto(e, "Coca-Cola Light 500 cc");
+    let { version } = await ficha(e.gerente, id);
+    for (const p of [a, b]) {
+      version = datoDe(await agregar(e.gerente, id, p, version)).yaEstaba ? version : version + 1;
+    }
+    const poner = (
+      productoId: string,
+      nombreEnLaFamilia: string | null,
+      versionEsperada = version,
+    ) =>
+      cambiarElNombreEnLaFamilia(d, e.gerente, {
+        familiaId: id,
+        productoId,
+        versionEsperada,
+        nombreEnLaFamilia,
+      });
+    expect(datoDe(await poner(a, "Zero"))).toEqual({ familiaId: id, yaEstaba: false });
+    version += 1;
+    expect(datoDe(await poner(a, "Zero", 1))).toEqual({ familiaId: id, yaEstaba: true });
+    const r = await poner(b, "ZERO");
+    expect(r.ok ? "OK" : r.error.codigo).toBe("CATALOGO_NOMBRE_EN_FAMILIA_REPETIDO");
+    expect(r.ok ? null : r.error.campo).toBe("nombreEnLaFamilia");
+    expect((await poner(b, "<b>")).ok).toBe(false);
+    const miembros = (await ficha(e.gerente, id)).miembros;
+    expect(miembros.find((m) => m.productoId === a)).toMatchObject({
+      nombre: "Coca-Cola Zero 500 cc",
+      nombreEnLaFamilia: "Zero",
+    });
+    expect(miembros.find((m) => m.productoId === b)?.nombreEnLaFamilia).toBeNull();
+    const operador = await cambiarElNombreEnLaFamilia(d, e.operador, {
+      familiaId: id,
+      productoId: b,
+      versionEsperada: version,
+      nombreEnLaFamilia: "Light",
+    });
+    expect(codigoDe(operador)).toBe("SIN_PERMISO");
+    const mal = await cambiarElNombreEnLaFamilia(d, e.gerente, {
+      familiaId: id,
+      productoId: b,
+      versionEsperada: version,
+    });
+    expect(codigoDe(mal)).toBe(GENERICO);
+    expect(await auditorias(e, "NOMBRE_EN_FAMILIA_CAMBIADO")).toBe(1);
   });
 });

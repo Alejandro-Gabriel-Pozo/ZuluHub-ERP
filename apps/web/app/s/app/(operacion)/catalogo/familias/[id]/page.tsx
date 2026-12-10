@@ -5,6 +5,7 @@ import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetall
 import { armarLaFichaDeFamilia } from "../../../../../../../ui/plantillas/catalogo/modelo-de-familia";
 import { PantallaDeLaFamilia } from "../../../../../../../ui/plantillas/catalogo/PantallaDeLaFamilia";
 import {
+  cambiarNombreEnLaFamiliaAccion,
   guardarInterruptoresDeFamiliaAccion,
   quitarProductoDeFamiliaAccion,
 } from "../../../../acciones-de-familia";
@@ -33,6 +34,12 @@ export default async function PaginaDeLaFamilia({ params }: PropsDePagina) {
           ficha.miembros.map((m) => [
             m.productoId,
             quitarProductoDeFamiliaAccion.bind(null, ficha.id, m.productoId, ficha.version),
+          ]),
+        )}
+        accionesDeNombre={Object.fromEntries(
+          ficha.miembros.map((m) => [
+            m.productoId,
+            cambiarNombreEnLaFamiliaAccion.bind(null, ficha.id, m.productoId, ficha.version),
           ]),
         )}
       />,

@@ -10,6 +10,8 @@ const INTERRUPTORES_DE_FAMILIA =
   "apps/web/ui/plantillas/catalogo/FormularioDeInterruptoresDeFamilia.cliente.tsx";
 const FORMULARIO_DE_NOMBRE_DE_FAMILIA =
   "apps/web/ui/plantillas/catalogo/FormularioDeNombreDeFamilia.cliente.tsx";
+const FORMULARIO_DE_NOMBRE_EN_LA_FAMILIA =
+  "apps/web/ui/plantillas/catalogo/FormularioDeNombreEnLaFamilia.cliente.tsx";
 const FAMILIA_PROPOSITO = (para: string): Proposito => ({
   para,
   fuente:
@@ -26,6 +28,20 @@ export const DATOS_DE_FAMILIAS = {
       ),
     ],
     consumidores: [FORMULARIO_DE_NOMBRE_DE_FAMILIA],
+    ponerPor: ["productos.editar"],
+    requiere: REQUIERE_CATALOGO,
+  },
+  "nombre-en-la-familia": {
+    // FAM-1: el largo (55) y el conjunto permitido viven en la primitiva, una sola vez; la base repite el 55 en su CHECK y una prueba compara las dos cifras. La pantalla no escribe ningún número.
+    ficha: "src/primitivas/texto/nombre-en-la-familia.ts",
+    propositos: [
+      {
+        para: "Cómo se llama un producto DENTRO de su familia en la carta y en el POS («Zero» en vez de «Coca-Cola Zero 500 cc»): opcional, único dentro de la familia sin distinguir mayúsculas y solo para mostrar; ticket, comanda, factura, stock y la página del producto llevan el nombre completo.",
+        fuente:
+          "Pedernal-docs FICHA-FAM-familias-en-la-carta-publica-y-en-el-pos.md (dueño, 10/12/2026: «si»; DEC-CAT-028) y 11-especificaciones/decisiones-del-dueno-2026-11.md (fila 173, textos; DEC-CAT-030)",
+      },
+    ],
+    consumidores: [FORMULARIO_DE_NOMBRE_EN_LA_FAMILIA],
     ponerPor: ["productos.editar"],
     requiere: REQUIERE_CATALOGO,
   },
