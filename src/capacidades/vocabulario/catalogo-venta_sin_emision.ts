@@ -123,6 +123,12 @@ export const TEXTOS_DE_VENTA_SIN_EMISION = {
     usos: usoDeLaCarga("textosDeLaCargaDeComprobante"),
     fuente: DE_LA_MAQUETA,
   },
+  // CVC-3c-3: la nota de crédito muestra lo que todavía se puede acreditar de su factura (maqueta v14, f48; DEC-CVC-012).
+  "ventas_cargadas.carga.acreditable": {
+    porDefecto: "Se puede acreditar todavía",
+    usos: usoDeLaCarga("textosDeLaCargaDeComprobante"),
+    fuente: DE_LA_MAQUETA,
+  },
   "ventas_cargadas.carga.sin_puntos": {
     porDefecto: "Todavía no hay puntos de venta externos en esta sucursal.",
     usos: usoDeLaCarga("textosDeLaCargaDeComprobante"),

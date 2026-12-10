@@ -1,0 +1,11 @@
+{
+  "id": "DEC-CVC-048",
+  "fecha": "2026-12-10",
+  "quien": "sesión",
+  "tipo": "SIN_DECISION",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: la nota de débito se carga sin factura si no se elige una; la de crédito la exige; una nota hereda punto y letra de su factura; la búsqueda no lleva botón.",
+  "que_cambia": "Quien carga una nota elige la factura buscándola por número o nombre; el saldo acreditable sale del servidor. Revertir cada punto: una lista de cambios chica en la pantalla.",
+  "donde": "CVC-3c-3; ficha FICHA-CVC-3c §2 y §9 (S-6); instrucción de Padre del 10/12/2026",
+  "motivo": "El texto «Se puede acreditar todavía» ya está aprobado en la maqueta v14 (f48, DEC-CVC-012); lo demás decide qué ofrece la pantalla, no cambia el servidor ni un importe."
+}

@@ -278,4 +278,40 @@ export const DATOS_DE_VENTA_SIN_EMISION = {
     ponerPor: CARGAR,
     requiere: REQUIERE,
   },
+  "clase-de-la-carga-de-comprobante": {
+    ficha: FICHA_DE_COMPROBANTE,
+    propositos: [
+      {
+        para: "Qué se carga: una factura, una nota de crédito o una nota de débito; la letra de una nota es la de la factura que corrige.",
+        fuente: FUENTE_DE_LA_CARGA,
+      },
+    ],
+    consumidores: [FORMULARIO_DE_CARGA],
+    ponerPor: CARGAR,
+    requiere: REQUIERE,
+  },
+  "busqueda-de-factura-de-la-carga-de-comprobante": {
+    ficha: "src/modulos/venta_sin_emision/consultas/datos-para-cargar.ts",
+    propositos: [
+      {
+        para: "Número o nombre con el que se busca la factura que corrige una nota (solo las vigentes de la sucursal; el servidor limita los resultados).",
+        fuente: FUENTE_DE_LA_CARGA,
+      },
+    ],
+    consumidores: [FORMULARIO_DE_CARGA],
+    ponerPor: CARGAR,
+    requiere: REQUIERE,
+  },
+  "factura-que-corrige-de-la-carga-de-comprobante": {
+    ficha: "src/primitivas/identificadores/marca.ts",
+    propositos: [
+      {
+        para: "Factura que corrige la nota que se carga, elegida entre las que encontró la búsqueda; la nota de crédito la exige y no puede acreditar más que el saldo.",
+        fuente: FUENTE_DE_LA_CARGA,
+      },
+    ],
+    consumidores: [FORMULARIO_DE_CARGA],
+    ponerPor: CARGAR,
+    requiere: REQUIERE,
+  },
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;

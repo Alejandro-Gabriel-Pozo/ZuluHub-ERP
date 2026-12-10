@@ -9,7 +9,10 @@ import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
 import { PantallaDeCargaDeComprobante } from "../../../../../../ui/plantillas/ventas-cargadas/PantallaDeCargaDeComprobante";
 import { RUTA_DE_CARGAR_COMPROBANTE } from "../../../../../../ui/plantillas/ventas-cargadas/rutas-de-ventas-cargadas";
 import { textosDeLaCargaDeComprobante } from "../../../../../../ui/plantillas/ventas-cargadas/textos-de-la-carga-de-comprobante";
-import { cargarFacturaAccion } from "../../../acciones-de-ventas-cargadas";
+import {
+  buscarFacturasAccion,
+  cargarComprobanteAccion,
+} from "../../../acciones-de-ventas-cargadas";
 
 // `/ventas-cargadas/cargar`: «Cargar comprobante» (CVC-3c-2): el formulario para cargar a mano una factura que ya existe afuera. Se ve con `ventas_cargadas.cargar` (gerente, administrador y operador, este
 // último solo en su sucursal); sin ella, o con el módulo apagado, sale «sin permiso». La sucursal es la elegida en el dispositivo (la verifica el servidor). La página fija UN id de intento al abrirse y lo
@@ -24,11 +27,12 @@ export default async function PaginaDeCargarComprobante() {
       <PantallaDeCargaDeComprobante
         datos={datos.dato}
         textos={textosDeLaCargaDeComprobante()}
-        accion={cargarFacturaAccion.bind(
+        accion={cargarComprobanteAccion.bind(
           null,
           nuevoIdDeAltaDeVentaCargada(),
           datos.dato.sucursal.id,
         )}
+        buscar={buscarFacturasAccion.bind(null, datos.dato.sucursal.id)}
         rutaDeCargar={RUTA_DE_CARGAR_COMPROBANTE}
       />
     );

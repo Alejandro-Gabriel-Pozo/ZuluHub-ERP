@@ -5,6 +5,7 @@ import { Boton } from "../../componentes/Boton.cliente";
 import { Campo } from "../../componentes/Campo";
 import { CampoImporte } from "../../componentes/CampoImporte";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
+import { OpcionesExcluyentes } from "../../componentes/OpcionesExcluyentes";
 import { Selector } from "../../componentes/Selector";
 import { BotonDeEnvio } from "../../patrones/BotonDeEnvio.cliente";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
@@ -12,17 +13,23 @@ import { ProveedorDeEnvioDeFormulario } from "../../patrones/EnvioDeFormulario.c
 import { sinReiniciar } from "../../patrones/sin-reinicio";
 import { Pila } from "../../primitivas/Pila";
 import { Texto } from "../../primitivas/Texto";
+import { BuscadorDeFacturaDeLaNota } from "./BuscadorDeFacturaDeLaNota.cliente";
 import {
+  CLASES_DE_LA_CARGA,
   COBRO_PENDIENTE,
+  letraDelTipo,
   letrasDelPunto,
   numeroSugerido,
   renglonNuevo,
   sePuedeAgregarUnRenglon,
   sePuedeGuardarLaCarga,
   totalesDeLaCarga,
+  type ClaseDeLaCarga,
   type DatosDeLaCarga,
+  type FacturaParaLaNota,
   type LetraDeLaCarga,
   type RenglonDeLaCarga,
+  type ResultadoDeLaBusqueda,
   type ResultadoDeLaCarga,
 } from "./modelo-de-carga-de-comprobante";
 import type { TextosDeLaCargaDeComprobante } from "./textos-de-la-carga-de-comprobante";
@@ -30,6 +37,8 @@ import type { TextosDeLaCargaDeComprobante } from "./textos-de-la-carga-de-compr
 export type PropsDeFormularioDeCargaDeComprobante = Readonly<{
   /** `cargarFacturaAccion` con el id del intento y la sucursal ya ligados (`.bind`): el id es la clave de idempotencia y no viaja en un campo. */
   accion: (previo: ResultadoDeLaCarga, datos: FormData) => Promise<ResultadoDeLaCarga>;
+  /** `buscarFacturasAccion` con la sucursal ya ligada: para encontrar la factura que corrige una nota. */
+  buscar: (escrito: string) => Promise<ResultadoDeLaBusqueda>;
   datos: DatosDeLaCarga;
   textos: TextosDeLaCargaDeComprobante;
   /** Adónde lleva «Cargar otro»: la misma pantalla, que abre con otro id de intento. */
@@ -41,12 +50,13 @@ const textoDeLaSugerencia = (plantilla: string, numero: number): string =>
   plantilla.replace("{numero}", String(numero));
 
 /**
- * El formulario de carga de una FACTURA (CVC-3c-2): sucursal (solo lectura), punto, letra (solo las permitidas), fecha, número (el sugerido, editable), conceptos con su alícuota e importe, los totales (vista: el
+ * El formulario de carga de una FACTURA o una NOTA (CVC-3c-2 y 3c-3): qué se carga (factura, nota de crédito o de débito); en una nota, la factura que corrige (punto y letra pasan a ser los suyos y la de crédito muestra lo que todavía se puede acreditar); sucursal (solo lectura), punto, letra (solo las permitidas), fecha, número (el sugerido, editable), conceptos con su alícuota e importe, los totales (vista: el
  * servidor recalcula y manda), el cobro (un medio o «Pendiente de cobro»), documento, nombre y CAE. «Guardar» se apaga mientras envía y la clave del intento viaja ligada a la acción: el clic doble no duplica. Lo
  * escrito se conserva si el servidor rechaza. Mostrar no es autorizar: el servidor valida todo.
  */
 export function FormularioDeCargaDeComprobante({
   accion,
+  buscar,
   datos,
   textos,
   rutaDeCargar,
@@ -64,9 +74,13 @@ export function FormularioDeCargaDeComprobante({
   const [documento, setDocumento] = useState("");
   const [nombre, setNombre] = useState("");
   const [cae, setCae] = useState("");
-  const letras = letrasDelPunto(datos, puntoId);
-  const sugerido = letra === "" ? null : numeroSugerido(datos, puntoId, letra as LetraDeLaCarga);
-  const totales = letra === "" ? null : totalesDeLaCarga(letra as LetraDeLaCarga, renglones);
+  const [clase, setClase] = useState<ClaseDeLaCarga>("FACTURA");
+  const [factura, setFactura] = useState<FacturaParaLaNota | null>(null);
+  // Con la factura elegida, el punto y la letra son los suyos (una nota corrige una factura del mismo punto y letra).
+  const letras = factura === null ? letrasDelPunto(datos, puntoId) : [letraDelTipo(factura.tipo)];
+  const sugerido =
+    letra === "" ? null : numeroSugerido(datos, puntoId, letra as LetraDeLaCarga, clase);
+  const totales = letra === "" ? null : totalesDeLaCarga(letra as LetraDeLaCarga, renglones, clase);
   // El total que se ve es el que viaja (el servidor lo recalcula y rechaza si no cierra); se agrega acá, dentro de la acción, para que el estado del envío siga a la acción de React.
   const [resultado, enviar, enviando] = useActionState(
     (previo: ResultadoDeLaCarga, formData: FormData) => {
@@ -82,12 +96,32 @@ export function FormularioDeCargaDeComprobante({
     const nuevaLetra = permitidas.includes(letra as LetraDeLaCarga) ? letra : (permitidas[0] ?? "");
     setLetra(nuevaLetra);
     const siguiente =
-      nuevaLetra === "" ? null : numeroSugerido(datos, nuevo, nuevaLetra as LetraDeLaCarga);
+      nuevaLetra === "" ? null : numeroSugerido(datos, nuevo, nuevaLetra as LetraDeLaCarga, clase);
     setNumero(siguiente === null ? "" : String(siguiente));
   };
   const elegirLetra = (nueva: string) => {
     setLetra(nueva);
-    const siguiente = numeroSugerido(datos, puntoId, nueva as LetraDeLaCarga);
+    const siguiente = numeroSugerido(datos, puntoId, nueva as LetraDeLaCarga, clase);
+    setNumero(siguiente === null ? "" : String(siguiente));
+  };
+  const elegirClase = (nueva: string) => {
+    const nuevaClase = nueva as ClaseDeLaCarga;
+    setClase(nuevaClase);
+    // Cambiar de clase suelta la factura elegida (una factura no corrige nada) y vuelve a sugerir el número del tipo nuevo.
+    setFactura(null);
+    const siguiente =
+      letra === "" ? null : numeroSugerido(datos, puntoId, letra as LetraDeLaCarga, nuevaClase);
+    setNumero(siguiente === null ? "" : String(siguiente));
+  };
+  const elegirFactura = (elegida: FacturaParaLaNota) => {
+    setFactura(elegida);
+    setPuntoId(elegida.puntoId);
+    const letraDeLaFactura = letraDelTipo(elegida.tipo);
+    setLetra(letraDeLaFactura);
+    const siguiente =
+      letraDeLaFactura === ""
+        ? null
+        : numeroSugerido(datos, elegida.puntoId, letraDeLaFactura, clase);
     setNumero(siguiente === null ? "" : String(siguiente));
   };
   const cambiarRenglon = (clave: number, cambios: Partial<RenglonDeLaCarga>) => {
@@ -120,6 +154,30 @@ export function FormularioDeCargaDeComprobante({
       <ProveedorDeEnvioDeFormulario value={enviando}>
         <Pila separacion={3}>
           <Texto>{`${textos.sucursal}: ${datos.sucursal.nombre}`}</Texto>
+          <OpcionesExcluyentes
+            dato="clase-de-la-carga-de-comprobante"
+            nombre="clase"
+            valor={clase}
+            alCambiar={elegirClase}
+            opciones={CLASES_DE_LA_CARGA.map((valor) => ({
+              valor,
+              etiqueta:
+                valor === "FACTURA"
+                  ? textos.tipoFactura
+                  : valor === "NOTA_CREDITO"
+                    ? textos.tipoNotaDeCredito
+                    : textos.tipoNotaDeDebito,
+            }))}
+          />
+          {clase === "FACTURA" ? null : (
+            <BuscadorDeFacturaDeLaNota
+              buscar={buscar}
+              elegida={factura}
+              alElegir={elegirFactura}
+              mostrarElSaldo={clase === "NOTA_CREDITO"}
+              textos={textos}
+            />
+          )}
           <Selector
             dato="punto-de-venta-externo-de-la-carga-de-comprobante"
             etiqueta={textos.puntoDeVenta}
@@ -127,10 +185,9 @@ export function FormularioDeCargaDeComprobante({
             valor={puntoId}
             alCambiar={elegirPunto}
             textoDeElegir={textos.elegir}
-            opciones={datos.puntos.map((p) => ({
-              valor: p.id,
-              etiqueta: String(p.numero).padStart(5, "0"),
-            }))}
+            opciones={datos.puntos
+              .filter((p) => factura === null || p.id === factura.puntoId)
+              .map((p) => ({ valor: p.id, etiqueta: String(p.numero).padStart(5, "0") }))}
           />
           <Selector
             dato="letra-de-la-carga-de-comprobante"
@@ -260,7 +317,17 @@ export function FormularioDeCargaDeComprobante({
             ayuda={textos.caeAyuda}
           />
           {resultado.error === null ? null : <ErrorDeRespuesta error={resultado.error} />}
-          {sePuedeGuardarLaCarga({ puntoId, letra, fecha, numero, cobro, documento, totales }) ? (
+          {sePuedeGuardarLaCarga({
+            puntoId,
+            letra,
+            fecha,
+            numero,
+            cobro,
+            documento,
+            clase,
+            factura: factura?.id ?? "",
+            totales,
+          }) ? (
             <BotonDeEnvio>{textos.guardar}</BotonDeEnvio>
           ) : (
             <Boton deshabilitado>{textos.guardar}</Boton>

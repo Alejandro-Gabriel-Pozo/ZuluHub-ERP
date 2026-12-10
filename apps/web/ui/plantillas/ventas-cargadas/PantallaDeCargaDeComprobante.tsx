@@ -1,14 +1,20 @@
 import { Pila } from "../../primitivas/Pila";
 import { Texto } from "../../primitivas/Texto";
 import { FormularioDeCargaDeComprobante } from "./FormularioDeCargaDeComprobante.cliente";
-import type { DatosDeLaCarga, ResultadoDeLaCarga } from "./modelo-de-carga-de-comprobante";
+import type {
+  DatosDeLaCarga,
+  ResultadoDeLaBusqueda,
+  ResultadoDeLaCarga,
+} from "./modelo-de-carga-de-comprobante";
 import type { TextosDeLaCargaDeComprobante } from "./textos-de-la-carga-de-comprobante";
 
 export type PropsDePantallaDeCargaDeComprobante = Readonly<{
   datos: DatosDeLaCarga;
   textos: TextosDeLaCargaDeComprobante;
-  /** `cargarFacturaAccion` con el id del intento y la sucursal ya ligados. */
+  /** `cargarComprobanteAccion` con el id del intento y la sucursal ya ligados. */
   accion: (previo: ResultadoDeLaCarga, datos: FormData) => Promise<ResultadoDeLaCarga>;
+  /** `buscarFacturasAccion` con la sucursal ya ligada. */
+  buscar: (escrito: string) => Promise<ResultadoDeLaBusqueda>;
   rutaDeCargar: string;
 }>;
 
@@ -20,6 +26,7 @@ export function PantallaDeCargaDeComprobante({
   datos,
   textos,
   accion,
+  buscar,
   rutaDeCargar,
 }: PropsDePantallaDeCargaDeComprobante) {
   if (datos.puntos.length === 0) return <Texto>{textos.sinPuntos}</Texto>;
@@ -28,6 +35,7 @@ export function PantallaDeCargaDeComprobante({
     <Pila separacion={4}>
       <FormularioDeCargaDeComprobante
         accion={accion}
+        buscar={buscar}
         datos={datos}
         textos={textos}
         rutaDeCargar={rutaDeCargar}
