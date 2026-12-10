@@ -61,7 +61,7 @@ describe.skipIf(base === null)("recorrido de «Cargar comprobante»", () => {
       mundo.empresa,
       emisor,
       persona,
-      90,
+      1,
       "RESPONSABLE_INSCRIPTO",
       "2020-01-01T03:00:00Z",
     );
