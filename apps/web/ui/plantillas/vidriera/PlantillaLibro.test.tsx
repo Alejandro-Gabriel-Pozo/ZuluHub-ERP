@@ -1028,13 +1028,26 @@ describe("PlantillaLibro: familias (FAM-2c/2d; maqueta familias.html, estado por
     expect(
       Array.from(grupo.querySelectorAll("li")).map((li) => [
         li.querySelector("a")?.textContent,
-        li.querySelector("p")?.textContent,
+        li.querySelector("p")?.textContent?.replaceAll("\u00a0", " "),
       ]),
     ).toEqual([
       ["Rubia", "Chico $ 3.000 · Mediano $ 3.800 · Grande $ 4.500 · Jarra $ 9.000"],
       ["Cerveza negra", "Chico $ 3.200 · Mediano $ 4.000 · Grande $ 4.700 · Jarra $ 9.500"],
     ]);
     expect(precios()).toEqual([]);
+  });
+
+  it("Más de 3 medidas, lista: cada medida con su precio no se parte (espacio de no corte) y el renglón solo corta entre medidas", async () => {
+    entorno();
+    await abrir(carta([rubia, negra], [cervezas]));
+    await irALaSeccion(1);
+    const linea = hoja().querySelector("ul li p") as HTMLElement;
+    expect(linea.textContent?.split(" · ")).toEqual([
+      "Chico\u00a0$\u00a03.000",
+      "Mediano\u00a0$\u00a03.800",
+      "Grande\u00a0$\u00a04.500",
+      "Jarra\u00a0$\u00a09.000",
+    ]);
   });
 
   it("sin familias agrupadas (precios distintos, apagada, un miembro…) la sección sale como siempre: cada producto suelto con su nombre completo y su precio", async () => {

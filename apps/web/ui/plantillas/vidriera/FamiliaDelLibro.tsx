@@ -17,6 +17,10 @@ type Props = Readonly<{
 const nombreVisible = (m: VistaDeFamilia["productos"][number]): string =>
   m.nombreEnLaFamilia ?? m.producto.nombre;
 
+/** «Chico $ 3.000 · Mediano $ 3.800»: cada medida con su precio queda junta (espacio de no corte) y el renglón solo se parte entre una medida y otra. */
+const lineaDeMedidas = (p: VistaDeProducto): string =>
+  p.tamanos.map((t) => `${t.nombre} ${t.precio}`.replaceAll(" ", "\u00a0")).join(" · ");
+
 /**
  * Una familia en el Libro (FAM-2c/2d; regla aprobada: maqueta `familias.html` y ficha FAM §2). La forma ya viene decidida por la lectura (`formaDeLaFamilia`); acá solo se dibuja:
  *  - `LINEA` (todos al mismo precio): el nombre de la familia y el precio una vez, y debajo los nombres dentro de la familia en un renglón de texto corrido, con el estilo de la descripción de un producto;
@@ -107,7 +111,7 @@ export function FamiliaDelLibro({ familia, textos, alAbrir }: Props) {
             alAbrir={alAbrir}
             indice={`pd-libro-${m.producto.segmento}`}
             nombreVisible={nombreVisible(m)}
-            lineaDeMedidas={m.producto.tamanos.map((t) => `${t.nombre} ${t.precio}`).join(" · ")}
+            lineaDeMedidas={lineaDeMedidas(m.producto)}
           />
         ))}
       </ul>
