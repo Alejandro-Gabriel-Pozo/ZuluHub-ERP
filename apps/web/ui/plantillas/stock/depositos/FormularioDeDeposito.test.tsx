@@ -76,9 +76,9 @@ describe("FormularioDeDeposito", () => {
   });
 
   it("con la sucursal sin depósito de venta, «De venta» viene tildada, se vuelve a tildar al volver al uso Normal y se manda", async () => {
-    const accion = vi.fn(async (_previo: unknown, datos: FormData) => {
+    const accion = vi.fn((_previo: unknown, datos: FormData) => {
       void datos;
-      return { error: null };
+      return Promise.resolve({ error: null });
     });
     await render(formulario(accion, true, true));
     await expect.element(page.getByLabelText("De venta")).toBeChecked();
