@@ -260,6 +260,7 @@ export type {
   SalidaDeReordenarSecciones,
 } from "./casos-de-uso/reordenar-secciones";
 export type { EntradaDeProductosParaVender } from "./consultas/consultas-para-vender";
+export { soltarLasFamiliasSinGrupo } from "./casos-de-uso/familias-del-pos";
 export type {
   GrupoParaVender,
   MedidaParaVender,
