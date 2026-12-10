@@ -23,6 +23,7 @@ import {
   armarCrearFamilia,
   armarEditarFamilia,
   armarQuitarProductoDeFamilia,
+  armarCambiarNombreEnLaFamilia,
 } from "./familias";
 import {
   armarCrearFichaDeOpcion,
@@ -88,6 +89,7 @@ export function crearCasosDeUsoDeCatalogo(dependencias: DependenciasDeCatalogo) 
     editarFamilia: armarEditarFamilia(dependencias),
     agregarProductoAFamilia: armarAgregarProductoAFamilia(dependencias),
     quitarProductoDeFamilia: armarQuitarProductoDeFamilia(dependencias),
+    cambiarNombreEnLaFamilia: armarCambiarNombreEnLaFamilia(dependencias),
     ordenarRenglonesDeSeccion: armarOrdenarRenglonesDeSeccion(dependencias),
     destacarRenglon: armarDestacarRenglon(dependencias),
   } satisfies Record<keyof typeof DECLARACIONES, unknown>;

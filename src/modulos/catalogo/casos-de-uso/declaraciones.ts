@@ -6,6 +6,7 @@ const ARCHIVO_DE_CARTA = "test/integracion/carta-publica-casos-de-uso.test.ts";
 const ARCHIVO_DE_CLASIFICACION = "test/integracion/clasificacion-casos-de-uso.test.ts";
 const ARCHIVO_DE_FORMA = "test/integracion/catalogo-forma-de-venta.test.ts";
 const ARCHIVO_DE_FAMILIAS = "test/integracion/familias-casos-de-uso.test.ts";
+const ARCHIVO_DE_NOMBRE_EN_LA_FAMILIA = "test/integracion/familias-nombre-en-la-familia.test.ts";
 const ARCHIVO_DE_ORDEN = "test/integracion/familias-orden.test.ts";
 const ARCHIVO_DE_FICHAS = "test/integracion/fichas-de-opcion-casos-de-uso.test.ts";
 const ARCHIVO_DE_GUIA = "test/integracion/grupo-en-la-guia-casos-de-uso.test.ts";
@@ -374,6 +375,16 @@ export const DECLARACIONES = {
       prueba: {
         archivo: ARCHIVO_DE_FAMILIAS,
         it: "quitar: quitar dos veces es yaEstaba, sin escribir ni auditar la segunda",
+      },
+    },
+  },
+  cambiarNombreEnLaFamilia: {
+    accion: "productos.editar",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: ARCHIVO_DE_NOMBRE_EN_LA_FAMILIA,
+        it: "cambiar: repetir el nombre ya puesto es yaEstaba aunque la versión esperada sea vieja, sin escribir ni auditar",
       },
     },
   },

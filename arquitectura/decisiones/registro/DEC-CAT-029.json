@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-029",
+  "fecha": "2026-12-10",
+  "quien": "padre",
+  "tipo": "DATOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: el nombre dentro de la familia tiene entre 1 y 60 caracteres; el del producto llega a 120.",
+  "que_cambia": "Un nombre corto no pasa de 60 y la fila de la carta no se rompe. Cambiar el tope es una migración de un CHECK y una constante; la prueba compara las dos cifras.",
+  "donde": "Propuesta de Diseño en la ficha FAM-1, pendiente del OK del dueño; nombre-en-la-familia.ts (LARGO_MAXIMO_DEL_NOMBRE_EN_LA_FAMILIA) y migración 0159."
+}
