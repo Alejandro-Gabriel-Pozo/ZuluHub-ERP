@@ -40,12 +40,14 @@ export type {
   SalidaDeCerrarServicio,
 } from "./casos-de-uso/cerrar-servicio";
 export {
-  agregarLineaConPeriodoEnTx,
   agregarLineaEnTx,
   type EntradaDeAgregarLinea,
-  type EntradaDeAgregarLineaConPeriodo,
   type SalidaDeAgregarLinea,
 } from "./casos-de-uso/agregar-linea";
+export {
+  agregarLineaConPeriodoEnTx,
+  type EntradaDeAgregarLineaConPeriodo,
+} from "./casos-de-uso/agregar-linea-con-periodo";
 export {
   anularLineaEnTx,
   type EntradaDeAnularLinea,
