@@ -3,16 +3,25 @@ import type { Kysely } from "kysely";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import type { CajaDb } from "./esquema";
 
+/** El formato de un UUID: bytes de cada grupo (8-4-4-4-12 caracteres) y los bytes que llevan la versión (8) y la variante. */
+const BYTES_POR_GRUPO = [4, 2, 2, 2, 6] as const;
+const BYTE_DE_LA_VERSION = 6;
+const BYTE_DE_LA_VARIANTE = 8;
+
 /**
  * El id del Efectivo de una empresa: se DERIVA del id de la empresa (sha256, formato UUID versión 8), sin azar. Sin permiso de lectura no hay `RETURNING`,
  * así que el id se conoce de antemano; derivarlo hace que un reintento de la transacción del alta use el mismo id y que no haga falta una fuente de ids.
  */
 function idDelEfectivoDeLaEmpresa(empresa: EmpresaId): string {
   const bytes = createHash("sha256").update(`medio_de_pago:efectivo:${empresa}`).digest();
-  bytes[6] = ((bytes[6] ?? 0) & 0x0f) | 0x80;
-  bytes[8] = ((bytes[8] ?? 0) & 0x3f) | 0x80;
-  const hex = bytes.subarray(0, 16).toString("hex");
-  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
+  bytes[BYTE_DE_LA_VERSION] = ((bytes[BYTE_DE_LA_VERSION] ?? 0) & 0x0f) | 0x80;
+  bytes[BYTE_DE_LA_VARIANTE] = ((bytes[BYTE_DE_LA_VARIANTE] ?? 0) & 0x3f) | 0x80;
+  let desde = 0;
+  return BYTES_POR_GRUPO.map((largo) => {
+    const grupo = bytes.subarray(desde, desde + largo).toString("hex");
+    desde += largo;
+    return grupo;
+  }).join("-");
 }
 
 /**
