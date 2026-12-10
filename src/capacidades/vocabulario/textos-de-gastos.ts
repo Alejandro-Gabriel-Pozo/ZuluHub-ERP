@@ -54,7 +54,14 @@ export const TEXTOS_DE_GASTOS = {
   },
   "compras.gasto.agregar_rubro": {
     porDefecto: "Agregar rubro",
-    usos: textos,
+    usos: [
+      ...textos,
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx",
+        nombre: "FormularioDeSalidaDeDinero",
+      },
+    ],
     fuente: FUENTE_PENDIENTE,
   },
   "compras.gasto.suma_de_porcentajes": {
