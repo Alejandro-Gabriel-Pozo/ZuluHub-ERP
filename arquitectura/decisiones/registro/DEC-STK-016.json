@@ -4,7 +4,7 @@
   "quien": "padre",
   "tipo": "COMERCIAL",
   "estado": "CONFIRMADA",
-  "decision": "Cobrar un producto que controla stock en una sucursal sin depósito de venta dice «Falta un depósito de venta.» en vez del mensaje genérico; y el primer depósito de una sucursal sin depósito de venta se ofrece con «De venta» tildada.",
+  "decision": "Cobrar sin depósito de venta dice «Falta un depósito de venta.»; el primer depósito de la sucursal viene con «De venta» tildada.",
   "que_cambia": "Un texto nuevo en el cobro (venta rápida y mesa) que explica un rechazo que ya falla cerrado, y el valor inicial de la casilla «De venta» al agregar un depósito. Sin dinero, permisos ni fiscal. Revertir: quitar el código público y la prop deVentaInicial.",
   "donde": "Fila 173 de decisiones-del-dueno-2026-11.md (delegación de textos al orquestador), 10/12/2026, hallazgo H1 del informe de Usuario 0 (el dueño pidió «todos en orden»)"
 }
