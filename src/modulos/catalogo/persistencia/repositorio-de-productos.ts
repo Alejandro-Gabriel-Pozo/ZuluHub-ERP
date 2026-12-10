@@ -74,6 +74,11 @@ export interface RepositorioDeProductos {
   /** Sube la versión del conjunto de opciones (y, por el disparador, la del producto). */
   subirVersionDeOpciones(empresa: EmpresaId, id: ProductoId): Promise<Producto | null>;
   listar(empresa: EmpresaId, filtro: FiltroDeProductos): Promise<ProductoDeLista[]>;
+  /**
+   * ¿Hay un producto ACTIVO que muestra «Sin precio»? La regla es la de `precioDeListaDe` (se vende, sin grupo de variantes activo y sin precio vigente de la empresa en `en`), escrita en SQL para preguntar con una sola sentencia
+   * y parar en el primero. `test/integracion/catalogo-hay-sin-precio.test.ts` comprueba que coincide con la lista.
+   */
+  hayVendiblesSinPrecio(empresa: EmpresaId, en: Date): Promise<boolean>;
   /** Productos activos con opciones para copiar (distintos de `excepto`). */
   conOpciones(empresa: EmpresaId, excepto: ProductoId): Promise<Producto[]>;
   /** Insumos elegibles: materia prima, insumo y reventa, activos. */
@@ -227,6 +232,18 @@ export function crearRepositorioDeProductos(db: Kysely<CatalogoDb>): Repositorio
         .returningAll()
         .executeTakeFirst();
       return fila === undefined ? null : aProducto(fila);
+    },
+    async hayVendiblesSinPrecio(empresa, en) {
+      const r = await sql<{ hay: boolean }>`
+        select exists (
+          select 1 from producto p
+           where p.empresa_id = ${empresa}::uuid and p.activo and p.se_vende
+             and not exists (
+               select 1 from grupo_de_elecciones g
+                where g.empresa_id = p.empresa_id and g.producto_id = p.id and g.clase = 'VARIANTE' and g.activo)
+             and (select v.precio from precio_vigente(p.empresa_id, p.id, null::uuid, null::uuid, ${en}::timestamptz) v limit 1) is null
+        ) as hay`.execute(db);
+      return r.rows[0]?.hay === true;
     },
     async listar(empresa, filtro) {
       let consulta = db.selectFrom("producto").selectAll().where("empresa_id", "=", empresa);
