@@ -66,6 +66,8 @@ export type FilaDeLaListaDeComprobantes = Readonly<{
 
 export type LineaDelDetalle = Readonly<{
   numero: number;
+  /** El concepto de la empresa de la línea (para precargar una corrección); su nombre es `concepto`, tal como quedó al cargar. */
+  conceptoId: string;
   concepto: string;
   alicuota: string;
   neto: string;
@@ -85,6 +87,10 @@ export type NotaSobreLaFactura = Readonly<{
 
 export type DetalleDeComprobante = FilaDeLaListaDeComprobantes &
   Readonly<{
+    /** La `version` de la fila: la que la pantalla de anular y la de corregir mandan de vuelta para detectar que otra persona lo tocó. */
+    version: number;
+    /** El punto de venta externo con el que se cargó (para precargar una corrección; su número es `puntoNumero`). */
+    puntoId: string;
     fechaDeServicioDesde: string | null;
     fechaDeServicioHasta: string | null;
     fechaDeVencimientoDePago: string | null;
@@ -257,6 +263,8 @@ export function crearLecturasDeComprobantes(db: Kysely<VentaSinEmisionDb>): Lect
       if (alcance.length === 0) return null;
       const { rows } = await sql<
         FilaSql & {
+          version: number;
+          punto_id: string;
           fecha_de_servicio_desde: string | null;
           fecha_de_servicio_hasta: string | null;
           fecha_de_vencimiento_de_pago: string | null;
@@ -289,6 +297,7 @@ export function crearLecturasDeComprobantes(db: Kysely<VentaSinEmisionDb>): Lect
         }
       >`
         SELECT ${COLUMNAS},
+               c.version, c.punto_de_venta_externo_id AS punto_id,
                c.fecha_de_servicio_desde::text AS fecha_de_servicio_desde,
                c.fecha_de_servicio_hasta::text AS fecha_de_servicio_hasta,
                c.fecha_de_vencimiento_de_pago::text AS fecha_de_vencimiento_de_pago,
@@ -308,12 +317,13 @@ export function crearLecturasDeComprobantes(db: Kysely<VentaSinEmisionDb>): Lect
       if (c === undefined) return null;
       const lineas = await sql<{
         numero: number;
+        concepto_id: string;
         concepto_nombre: string;
         alicuota: string;
         neto: string;
         iva: string;
       }>`
-        SELECT numero, concepto_nombre, alicuota, neto::text AS neto, iva::text AS iva
+        SELECT numero, concepto_id, concepto_nombre, alicuota, neto::text AS neto, iva::text AS iva
           FROM linea_de_venta_cargada
          WHERE empresa_id = ${empresa} AND comprobante_id = ${comprobanteId}::uuid
          ORDER BY numero`.execute(db);
@@ -335,6 +345,8 @@ export function crearLecturasDeComprobantes(db: Kysely<VentaSinEmisionDb>): Lect
          ORDER BY ${ordenarPor("n", "np", false)}`.execute(db);
       return {
         ...aFila(c),
+        version: c.version,
+        puntoId: c.punto_id,
         fechaDeServicioDesde: c.fecha_de_servicio_desde,
         fechaDeServicioHasta: c.fecha_de_servicio_hasta,
         fechaDeVencimientoDePago: c.fecha_de_vencimiento_de_pago,
@@ -354,6 +366,7 @@ export function crearLecturasDeComprobantes(db: Kysely<VentaSinEmisionDb>): Lect
         origen: c.origen,
         lineas: lineas.rows.map((l) => ({
           numero: l.numero,
+          conceptoId: l.concepto_id,
           concepto: l.concepto_nombre,
           alicuota: l.alicuota,
           neto: l.neto,

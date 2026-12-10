@@ -139,6 +139,15 @@ export const TEXTOS_DE_VENTA_SIN_EMISION = {
     usos: usoDeLaCarga("textosDeLaCargaDeComprobante"),
     fuente: { decision: "DEC-CVC-046" },
   },
+  // CVC-3d-1: anular una factura que tiene notas vigentes (maqueta v14, f50; DEC-CVC-012) y corregir uno que otra persona ya anuló (aceptado por delegación, DEC-CVC-049; calcado de «Ese ticket ya está anulado.»).
+  "ventas_cargadas.error.factura_con_notas": {
+    porDefecto: "No se puede anular: tiene notas vigentes.",
+    fuente: DE_LA_MAQUETA,
+  },
+  "ventas_cargadas.error.ya_anulado": {
+    porDefecto: "Este comprobante ya está anulado.",
+    fuente: { decision: "DEC-CVC-049" },
+  },
   // CVC-3a-2: el botón de la página anfitriona y el título de su panel lateral (DEC-CVC-034: la opción C del dueño; el texto lo aceptó el orquestador por delegación, DEC-CVC-037).
   "ventas_cargadas.accion.administrar": {
     porDefecto: "Administrar",
