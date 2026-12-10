@@ -17,7 +17,8 @@ import { LARGO_MAXIMO_DEL_NOMBRE_DE_ELECCION } from "../../../primitivas/texto/n
 import { guiaDeLaCarta, type VistaDeGuia } from "./guia";
 
 import { unirConO } from "./unir-con-o";
-import { laFamiliaTieneUnSoloPrecio, type PrecioDeMiembro } from "./precio-unico-de-la-familia";
+import { formaDeLaFamilia } from "./forma-de-la-familia";
+import type { PrecioDeMiembro } from "./precio-unico-de-la-familia";
 import { listaDePreciosDelProducto, type GrupoDePrecios, type ListaDePrecios } from "./precios";
 
 export type { VistaDeGrupoDeGuia, VistaDeGuia, VistaDeOpcionDeGuia } from "./guia";
@@ -71,14 +72,21 @@ export type VistaDeProducto = Readonly<{
 }>;
 
 /**
- * Una familia de la sección (FAM-2c): su nombre y, en el orden de la familia, sus productos con el nombre que se ve DENTRO del grupo (`null` = el nombre completo). Cada producto es el MISMO de `VistaDeSeccion.productos`
- * (nombre completo, dirección y precio propios): el nombre corto es solo presentación. No trae ids de la base (C-12).
+ * Una familia de la sección que la carta DIBUJA agrupada (FAM-2c/2d): su nombre, sus productos con el nombre que se ve DENTRO del grupo (`null` = el nombre completo) y la `forma` ya decidida
+ * (`formaDeLaFamilia`): `LINEA` (el precio una vez), `TABLA` (columnas = medidas; `celdas[i][j]` = precio del producto i en la medida j, `null` si no la ofrece) o `LISTA` (más de 3 medidas).
+ * Una familia que sale suelta no llega acá. Cada producto es el MISMO de `VistaDeSeccion.productos` (nombre completo, dirección y precio propios): el nombre corto es solo presentación. Sin ids de la base (C-12).
  */
 export type VistaDeFamilia = Readonly<{
   nombre: string;
-  /** «$ 2.000» si todos sus productos cuestan exactamente lo mismo (`laFamiliaTieneUnSoloPrecio`): la familia se dibuja con el precio una vez; `null` si los precios difieren. */
-  precioUnico: string | null;
   productos: readonly Readonly<{ producto: VistaDeProducto; nombreEnLaFamilia: string | null }>[];
+  forma:
+    | Readonly<{ tipo: "LINEA"; precio: string }>
+    | Readonly<{
+        tipo: "TABLA";
+        medidas: readonly string[];
+        celdas: readonly (readonly (string | null)[])[];
+      }>
+    | Readonly<{ tipo: "LISTA" }>;
 }>;
 
 export type VistaDeSeccion = Readonly<{
@@ -254,18 +262,27 @@ function familiasParaLaVista(
       ];
     });
     if (productos.length < 2) return [];
+    const forma = formaDeLaFamilia(
+      productos.map((m) => ({ precio: m.precio, medidas: m.producto.tamanos })),
+    );
+    // Una familia que sale suelta (precios distintos, mezcla con y sin medidas) no es un renglón de la carta: cada producto va en su línea.
+    if (forma.tipo === "SUELTOS") return [];
     productos.forEach((m) => usados.add(m.productoId));
     return [
       {
         nombre: familia.nombre,
-        // El precio que se dice una vez es el de la lista de cualquiera de ellos: todos son idénticos.
-        precioUnico: laFamiliaTieneUnSoloPrecio(productos.map((m) => m.precio))
-          ? (productos[0] as { producto: VistaDeProducto }).producto.precioEnLista
-          : null,
         productos: productos.map(({ producto, nombreEnLaFamilia }) => ({
           producto,
           nombreEnLaFamilia,
         })),
+        forma:
+          forma.tipo === "LINEA"
+            ? // El precio que se dice una vez es el de la lista de cualquiera de ellos: todos son idénticos.
+              {
+                tipo: "LINEA",
+                precio: (productos[0] as { producto: VistaDeProducto }).producto.precioEnLista,
+              }
+            : forma,
       },
     ];
   });

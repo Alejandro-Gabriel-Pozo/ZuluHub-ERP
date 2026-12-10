@@ -23,7 +23,7 @@ const agua = producto("Agua 500 cc", "$ 1.000");
 const jugo = producto("Jugo de naranja", "$ 2.500");
 const familia: VistaDeFamilia = {
   nombre: "Gaseosas",
-  precioUnico: null,
+  forma: { tipo: "LINEA", precio: "$ 1.000" },
   productos: [
     { producto: zero, nombreEnLaFamilia: "Zero" },
     { producto: pomelo, nombreEnLaFamilia: null },
@@ -60,7 +60,7 @@ describe("renglonesDelLibro (FAM-2c)", () => {
   it("un producto que figura en dos familias queda en la primera y no se dibuja dos veces", () => {
     const otra: VistaDeFamilia = {
       nombre: "Otra",
-      precioUnico: null,
+      forma: { tipo: "LINEA", precio: "$ 1.000" },
       productos: [
         { producto: pomelo, nombreEnLaFamilia: null },
         { producto: jugo, nombreEnLaFamilia: null },
