@@ -370,6 +370,14 @@
       "tramo": "Opciones: receta y ficha, pantallas: maqueta aprobada por el dueño y construcción en el tramo siguiente.",
       "vence": "2027-02-28"
     },
+    "catalogo.hayProductos": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app"
+    },
+    "catalogo.hayProductosSinPrecio": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app"
+    },
     "catalogo.listarProductos": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos"

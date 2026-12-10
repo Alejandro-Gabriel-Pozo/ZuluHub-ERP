@@ -72,6 +72,18 @@ function problemas(texto: string): string[] {
     );
   if (!sinComentarios.includes('[ -z "${pasos}" ]'))
     salida.push("sin pasos fallidos identificados no se reintenta");
+  if (!sinComentarios.includes("set -euo pipefail"))
+    salida.push("sin `set -euo pipefail` un curl caído dejaría el log vacío dentro del pipeline");
+  if (/gh api[^\n]*\/logs/.test(sinComentarios))
+    salida.push("el log del job no se lee con `gh api`: rechaza los escapes de terminal");
+  if (
+    !/curl [^|]*\/actions\/jobs\/\$\{job\}\/logs"[^|]*\| tr -d '\\033'/.test(
+      sinComentarios.replaceAll("\\\n", ""),
+    )
+  )
+    salida.push("el log del job se lee con curl y sin escapes (`tr -d`)");
+  if (!sinComentarios.includes("--jq '.[].message | @json'"))
+    salida.push("las anotaciones se leen escapadas (`@json`)");
   if (!/gh run rerun "\$\{CORRIDA\}" --failed --repo/.test(sinComentarios))
     salida.push("tiene que reintentar solo lo fallido (`gh run rerun --failed`)");
   if ((sinComentarios.match(/gh run rerun/g) ?? []).length !== 1)
@@ -148,6 +160,26 @@ describe("reintento-por-runner-caido.yml", () => {
       (t) => t.replaceAll("The hosted runner lost communication", "otro mensaje"),
       "dos mensajes",
     );
+    caso(
+      "lee el log con gh api (rechaza los escapes de terminal)",
+      (t) =>
+        t.replace(
+          /curl --fail[\s\S]*?\/logs" \| tr -d '\\033'/,
+          'gh api "repos/${REPOSITORIO}/actions/jobs/${job}/logs"',
+        ),
+      "no se lee con `gh api`",
+    );
+    caso(
+      "sin pipefail: un curl caído no corta el script",
+      (t) => t.replace("set -euo pipefail", "set -eu"),
+      "pipefail",
+    );
+    caso(
+      "lee el log con curl pero sin sacar los escapes",
+      (t) => t.replace(" | tr -d '\\033'", ""),
+      "sin escapes",
+    );
+    caso("lee las anotaciones sin escapar", (t) => t.replace(" | @json", ""), "escapadas");
     caso(
       "hace checkout del código del pull request",
       (t) =>

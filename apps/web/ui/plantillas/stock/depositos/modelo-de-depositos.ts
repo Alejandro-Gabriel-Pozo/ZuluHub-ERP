@@ -89,3 +89,13 @@ export function textoDelUsoDeUnDeposito(
     : undefined;
   return clave === undefined ? null : textoDelUso(clave);
 }
+
+/**
+ * Si «De venta» viene tildada al abrir el alta: solo cuando la sucursal todavía no tiene ninguno «de venta» (el primer depósito arranca listo para vender; sin uno, cobrar un producto que controla stock falla,
+ * `STOCK_SIN_DEPOSITO_DE_VENTA`). Con uno «de venta» (activo o no: ante la duda no se ofrece otro) viene destildada. Es solo el valor inicial de la casilla: que haya uno solo lo decide el servidor y lo impone la base.
+ */
+export function deVentaInicialDelAlta(
+  depositos: readonly Pick<DepositoDeLaLista, "deVenta">[],
+): boolean {
+  return !depositos.some((d) => d.deVenta);
+}

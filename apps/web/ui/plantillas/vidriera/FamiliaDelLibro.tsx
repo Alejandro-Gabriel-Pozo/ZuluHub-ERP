@@ -3,37 +3,115 @@ import type {
   VistaDeFamilia,
   VistaDeProducto,
 } from "../../../../../src/capacidades/experiencia/vidriera/vista";
-import { ItemDelLibro } from "./ItemDelLibro";
+import { SoloLector } from "../../primitivas/SoloLector";
+import { ItemDelLibro, alTocarElProducto } from "./ItemDelLibro";
 import estilos from "./PlantillaLibro.module.css";
 
-/**
- * Una familia en el Libro (FAM-2c; SUPUESTO P-2, DEC-CAT-032): el nombre de la familia como título y, debajo, una línea por producto con su nombre dentro de la familia (o el completo si no lo tiene) y SU
- * precio. Cada línea sigue siendo el producto entero: abre su tarjeta y su dirección con el nombre completo. El título nombra la lista, así un nombre corto como «Zero» se lee con su familia.
- */
-export function FamiliaDelLibro({
-  familia,
-  textos,
-  alAbrir,
-}: Readonly<{
+type Props = Readonly<{
   familia: VistaDeFamilia;
   textos: TextosDeVidriera;
   alAbrir: (producto: VistaDeProducto) => void;
-}>) {
-  const idDelTitulo = `pd-libro-familia-${familia.productos[0]?.producto.segmento ?? ""}`;
+}>;
+
+/** El nombre que se ve dentro del grupo: el corto, o el completo si el producto no lo tiene. */
+const nombreVisible = (m: VistaDeFamilia["productos"][number]): string =>
+  m.nombreEnLaFamilia ?? m.producto.nombre;
+
+/** «Chico $ 3.000 · Mediano $ 3.800»: cada medida con su precio queda junta (espacio de no corte) y el renglón solo se parte entre una medida y otra. */
+const lineaDeMedidas = (p: VistaDeProducto): string =>
+  p.tamanos.map((t) => `${t.nombre} ${t.precio}`.replaceAll(" ", "\u00a0")).join(" · ");
+
+/**
+ * Una familia en el Libro (FAM-2c/2d; regla aprobada: maqueta `familias.html` y ficha FAM §2). La forma ya viene decidida por la lectura (`formaDeLaFamilia`); acá solo se dibuja:
+ *  - `LINEA` (todos al mismo precio): el nombre de la familia y el precio una vez, y debajo los nombres dentro de la familia en un renglón de texto corrido, con el estilo de la descripción de un producto;
+ *  - `TABLA` (hasta 3 medidas): filas = productos, columnas = medidas, el precio en cada celda; la celda de una medida que el producto no ofrece queda vacía;
+ *  - `LISTA` (más de 3 medidas): una línea por producto con el precio de cada medida.
+ * El nombre completo sigue siendo la dirección y la tarjeta de cada producto: el corto es solo presentación.
+ */
+export function FamiliaDelLibro({ familia, textos, alAbrir }: Props) {
+  const primero = familia.productos[0]?.producto.segmento ?? "";
+  const idDelTitulo = `pd-libro-familia-${primero}`;
+  const { forma } = familia;
+
+  if (forma.tipo === "LINEA") {
+    return (
+      <li className={`${estilos["familia"]} ${estilos["familiaConCierre"]}`}>
+        <div className={estilos["cabeceraDeLaFamilia"]}>
+          <h3 id={idDelTitulo} className={estilos["tituloDeLaFamilia"]}>
+            {familia.nombre}
+          </h3>
+          <p className={estilos["precio"]}>{forma.precio}</p>
+        </div>
+        <p className={estilos["descripcion"]}>{familia.productos.map(nombreVisible).join(", ")}</p>
+      </li>
+    );
+  }
+
+  if (forma.tipo === "TABLA") {
+    return (
+      <li className={`${estilos["familia"]} ${estilos["familiaConCierre"]}`}>
+        <table className={estilos["tabla"]}>
+          <caption>
+            <SoloLector>{familia.nombre}</SoloLector>
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col" className={estilos["tituloDeLaFamilia"]}>
+                {familia.nombre}
+              </th>
+              {forma.medidas.map((medida) => (
+                <th scope="col" key={medida} className={estilos["medida"]}>
+                  {medida}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {familia.productos.map((m, i) => (
+              <tr key={m.producto.segmento}>
+                <th scope="row" className={estilos["filaDeLaTabla"]}>
+                  <a
+                    href={m.producto.href}
+                    className={estilos["itemEnlace"]}
+                    data-segmento={m.producto.segmento}
+                    onClick={(evento) => {
+                      alTocarElProducto(evento, m.producto, alAbrir);
+                    }}
+                  >
+                    {nombreVisible(m)}
+                  </a>
+                  {m.producto.agotado ? (
+                    <p className={estilos["agotado"]}>{textos.agotado}</p>
+                  ) : null}
+                </th>
+                {(forma.celdas[i] ?? []).map((celda, j) => (
+                  <td key={forma.medidas[j]} className={estilos["celda"]}>
+                    {celda ?? <span aria-hidden="true">—</span>}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </li>
+    );
+  }
+
   return (
     <li className={estilos["familia"]}>
       <h3 id={idDelTitulo} className={estilos["tituloDeLaFamilia"]}>
         {familia.nombre}
       </h3>
       <ul className={estilos["items"]} aria-labelledby={idDelTitulo}>
-        {familia.productos.map(({ producto, nombreEnLaFamilia }) => (
+        {familia.productos.map((m) => (
           <ItemDelLibro
-            key={producto.segmento}
-            producto={producto}
+            key={m.producto.segmento}
+            producto={m.producto}
             textos={textos}
             alAbrir={alAbrir}
-            indice={`pd-libro-${producto.segmento}`}
-            {...(nombreEnLaFamilia === null ? {} : { nombreVisible: nombreEnLaFamilia })}
+            indice={`pd-libro-${m.producto.segmento}`}
+            nombreVisible={nombreVisible(m)}
+            lineaDeMedidas={lineaDeMedidas(m.producto)}
           />
         ))}
       </ul>

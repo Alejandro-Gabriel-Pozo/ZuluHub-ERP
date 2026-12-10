@@ -86,6 +86,14 @@ export function tocar(locator: Locator): void {
 }
 
 /**
+ * Dice si `accion` (el botón o enlace de crear) está en el documento ANTES del primer elemento de la lista: en una lista que crece sin tope, el botón al final queda a miles de
+ * píxeles de la entrada (hallazgo H16 del informe de Usuario 0: Nuevo producto a 4157 de 4354 px en tablet). Compara el orden del documento, no coordenadas, así no depende del ancho.
+ */
+export function estaAntesDeLaLista(accion: Element, primerItem: Element): boolean {
+  return (accion.compareDocumentPosition(primerItem) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+}
+
+/**
  * Corre `correr` y espera el evento `reset` del formulario que React 19 dispara al terminar una acción; dice si quedó cancelado (`defaultPrevented`, visto desde `document`, o sea después de
  * React: lo que cancela `sinReiniciar`). Sirve para comprobar lo que queda en los campos DESPUÉS del reinicio y no antes (el reinicio llega un rato después de que el botón queda libre: una
  * aserción apurada pasa aunque el defecto esté).

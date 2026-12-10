@@ -1,7 +1,6 @@
 import type { ClaveDeTexto } from "../../../../../src/capacidades/vocabulario/catalogo";
 import { CLAVE_DE_TEXTO_DE_UNIDAD } from "../../../../../src/capacidades/vocabulario/unidades-de-medida";
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
-import { normalizarParaBuscar } from "../../../../../src/capacidades/experiencia/vidriera/busqueda";
 import { cantidadDesdeTexto } from "../../../../../src/primitivas/cantidad/cantidad";
 import { ErrorDeValor } from "../../../../../src/primitivas/cantidad/errores";
 import { formatearImporte } from "../../patrones/formato-fiscal";
@@ -54,6 +53,12 @@ export type ProductoDeLaVenta = Readonly<{
     opciones: readonly Readonly<{ id: string; nombre: string; precio: string }>[];
   }> | null;
   grupos: readonly GrupoDeLaVenta[];
+  /** La familia con «Agrupar en el POS» a la que pertenece, ya resuelta por el servidor (FAM-3); `null`: sale suelto con su nombre completo. */
+  familia: Readonly<{ id: string; nombre: string }> | null;
+  /** Cómo se llama dentro de la familia (solo para el desplegable); `null`: se ve el nombre completo. La cuenta, el ticket y la comanda llevan siempre el completo. */
+  nombreEnLaFamilia: string | null;
+  /** Su lugar en el orden de la familia (el de su ficha); `null` sin familia. */
+  posicionEnLaFamilia: number | null;
 }>;
 
 export type SeccionDeLaVenta = Readonly<{ id: string; nombre: string }>;
@@ -264,43 +269,3 @@ export function sePuedeAgregar(producto: ProductoDeLaVenta): boolean {
 /** ¿El producto tiene medidas u opciones? Si sí, la tarjeta dice «Con opciones». */
 export const tieneOpciones = (producto: ProductoDeLaVenta): boolean =>
   producto.variante !== null || producto.grupos.length > 0;
-
-// ─── Búsqueda y secciones ───────────────────────────────────────────────────────────────────────────────
-
-export type GrupoDeSeccion = Readonly<{
-  seccion: SeccionDeLaVenta | null;
-  productos: readonly ProductoDeLaVenta[];
-}>;
-
-/**
- * Los productos que se ven: los que responden a la búsqueda (cada palabra, en cualquier orden y sin importar tildes ni mayúsculas) y a la sección elegida, agrupados por sección en el orden del
- * servidor; los que no tienen sección van al final sin título. Una búsqueda vacía muestra todo. Las secciones sin productos no salen.
- */
-export function productosVisibles(
-  productos: readonly ProductoDeLaVenta[],
-  secciones: readonly SeccionDeLaVenta[],
-  busqueda: string,
-  seccionId: string | null,
-): readonly GrupoDeSeccion[] {
-  const palabras = normalizarParaBuscar(busqueda).split(" ");
-  const responde = (p: ProductoDeLaVenta) => {
-    const donde = normalizarParaBuscar(`${p.nombre} ${p.codigo ?? ""} ${p.codigoDeBarras ?? ""}`);
-    return palabras.every((palabra) => donde.includes(palabra));
-  };
-  const grupos: GrupoDeSeccion[] = secciones.map((seccion) => ({
-    seccion,
-    productos: productos.filter(
-      (p) =>
-        p.seccionId === seccion.id &&
-        (seccionId === null || seccionId === seccion.id) &&
-        responde(p),
-    ),
-  }));
-  const conocidas = new Set<string | null>(secciones.map((s) => s.id));
-  const sinSeccion = productos.filter(
-    (p) => !conocidas.has(p.seccionId) && seccionId === null && responde(p),
-  );
-  return [...grupos, { seccion: null, productos: sinSeccion }].filter(
-    (g) => g.productos.length > 0,
-  );
-}

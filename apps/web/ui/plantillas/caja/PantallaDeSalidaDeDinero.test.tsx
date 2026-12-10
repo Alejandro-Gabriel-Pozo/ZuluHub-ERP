@@ -48,12 +48,14 @@ const pantalla = (
   cajas = [CAJA],
   rubros: typeof RUBROS | null = RUBROS,
   sucursales = SUCURSALES,
+  puedeAdministrarRubros = false,
 ) => (
   <PantallaDeSalidaDeDinero
     cajas={cajas}
     categorias={CATEGORIAS}
     categoriasConRubro={CON_RUBRO}
     rubros={rubros}
+    puedeAdministrarRubros={puedeAdministrarRubros}
     sucursales={sucursales}
     sucursalDeLaCajaId="suc-centro"
     acciones={acciones}
@@ -126,7 +128,7 @@ describe("pantalla «Salida de dinero»", () => {
     await expect.element(page.getByRole("button", { name: "Registrar salida" })).toBeEnabled();
   });
 
-  it("sin rubros cargados el selector queda vacío y el botón apagado, y no se ofrece crear rubros; sin permiso de verlos, el campo no se ofrece", async () => {
+  it("sin rubros cargados el selector queda vacío, el botón apagado y se dice por qué; sin permiso para crearlos no se ofrece «Agregar rubro»", async () => {
     await render(pantalla(armar().acciones, [CAJA], []));
     await userEvent.selectOptions(page.getByLabelText("Categoría"), "GASTO_MENOR");
     await userEvent.fill(page.getByLabelText("Importe"), "10");
@@ -134,7 +136,33 @@ describe("pantalla «Salida de dinero»", () => {
     await expect.element(page.getByLabelText("Rubro")).toBeVisible();
     await expect.element(page.getByLabelText("Rubro")).toHaveValue("");
     await expect.element(page.getByRole("button", { name: "Registrar salida" })).toBeDisabled();
+    await expect.element(page.getByText("Todavía no hay rubros de gasto.")).toBeVisible();
     await expect.element(page.getByRole("link", { name: /rubro/i })).not.toBeInTheDocument();
+  });
+
+  it("sin rubros y con permiso para administrarlos, «Agregar rubro» lleva a Compras → Rubros de gasto (no crea nada desde Caja)", async () => {
+    await render(pantalla(armar().acciones, [CAJA], [], SUCURSALES, true));
+    await userEvent.selectOptions(page.getByLabelText("Categoría"), "OTRO");
+    await expect.element(page.getByText("Todavía no hay rubros de gasto.")).toBeVisible();
+    const enlace = page.getByRole("link", { name: "Agregar rubro" });
+    await expect.element(enlace).toBeVisible();
+    await expect.element(enlace).toHaveAttribute("href", "/compras/rubros-de-gasto");
+    await expect.element(page.getByRole("button", { name: "Registrar salida" })).toBeDisabled();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("con rubros cargados, con otra categoría o sin permiso para verlos no sale ni el aviso ni el enlace (decir «no hay» sería falso)", async () => {
+    await render(pantalla(armar().acciones, [CAJA], RUBROS, SUCURSALES, true));
+    await userEvent.selectOptions(page.getByLabelText("Categoría"), "GASTO_MENOR");
+    await expect.element(page.getByText("Todavía no hay rubros de gasto.")).not.toBeInTheDocument();
+    await expect.element(page.getByRole("link", { name: "Agregar rubro" })).not.toBeInTheDocument();
+  });
+
+  it("sin permiso para ver los rubros (lista nula) no sale el aviso ni el enlace aunque pueda administrarlos", async () => {
+    await render(pantalla(armar().acciones, [CAJA], null, SUCURSALES, true));
+    await userEvent.selectOptions(page.getByLabelText("Categoría"), "GASTO_MENOR");
+    await expect.element(page.getByText("Todavía no hay rubros de gasto.")).not.toBeInTheDocument();
+    await expect.element(page.getByRole("link", { name: "Agregar rubro" })).not.toBeInTheDocument();
   });
 
   it("sin permiso para ver los rubros no se ofrece el campo y una salida de gasto no se puede cargar", async () => {
