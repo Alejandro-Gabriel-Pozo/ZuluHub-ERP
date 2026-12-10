@@ -28,12 +28,12 @@ export function PantallaDeListaDeSecciones({
       {error ?? null}
       {lista === null ? null : (
         <>
-          <ListaDeSecciones lista={lista} accion={accion} />
           {lista.nueva === null ? null : (
             <div>
               <EnlaceDeAccion href={lista.nueva.href}>{lista.nueva.texto}</EnlaceDeAccion>
             </div>
           )}
+          <ListaDeSecciones lista={lista} accion={accion} />
         </>
       )}
     </div>

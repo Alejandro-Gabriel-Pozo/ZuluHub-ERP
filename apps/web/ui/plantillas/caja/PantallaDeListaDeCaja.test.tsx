@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page } from "vitest/browser";
-import { tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
+import { estaAntesDeLaLista, tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import type { AccionesDeLista } from "./lista-de-caja";
 import { armarLaListaDeCajas } from "./modelo-de-cajas";
@@ -76,6 +76,13 @@ describe("PantallaDeListaDeCaja", () => {
       "Caja 1ActivoEditarDesactivar",
     );
     expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("«Agregar medio» está arriba de la lista, antes de «Mercado Pago»", async () => {
+    await render(pantalla(TODO));
+    const accion = page.getByRole("link", { name: "Agregar medio" }).element();
+    const primera = page.getByText("Mercado Pago", { exact: true }).first().element();
+    expect(estaAntesDeLaLista(accion, primera)).toBe(true);
   });
 
   it("«Agregar medio» y «Editar» son enlaces a su pantalla", async () => {

@@ -13,6 +13,10 @@ export {
   type RepositorioDeMediosDePago,
 } from "../persistencia/repositorio-de-medios";
 export {
+  crearSiembraDeEfectivo,
+  type SiembraDeEfectivo,
+} from "../persistencia/siembra-de-efectivo";
+export {
   crearRepositorioDeCuentasDeCobro,
   type CambiosPersistidosDeCuenta,
   type NuevaCuentaDeCobro,

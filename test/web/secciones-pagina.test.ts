@@ -150,7 +150,8 @@ describe("la página de la lista de secciones", () => {
     const marcado = await html("/page");
     expect(h1(marcado)).toEqual(["Secciones"]);
     const nombres = [
-      ...marcado.matchAll(/<a [^>]*href="\/catalogo\/secciones\/[^"]+"[^>]*>(.*?)<\/a>/g),
+      // Solo las filas: «Nueva sección» (que ahora va arriba de la lista) también es un enlace a /catalogo/secciones/…, pero no es una sección.
+      ...marcado.matchAll(/<a [^>]*href="\/catalogo\/secciones\/(?!nueva")[^"]+"[^>]*>(.*?)<\/a>/g),
     ].map((m) =>
       (m[1] ?? "")
         .replace(/<[^>]+>/g, " ")
