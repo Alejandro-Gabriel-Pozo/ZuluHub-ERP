@@ -28,11 +28,13 @@ export type PropsDeFormularioDeDeposito = Readonly<{
   /** Los usos que se ofrecen, ya con su texto. El primero es el que viene elegido. */
   opcionesDeUso: readonly Readonly<{ valor: string; etiqueta: string }>[];
   puedeGuardar: boolean;
+  /** Si «De venta» viene tildada (la sucursal todavía no tiene un depósito de venta). Sin indicar, destildada. */
+  deVentaInicial?: boolean;
 }>;
 
 /**
  * Alta de un depósito (maqueta `stock.html`, 09/11/2026): su nombre y su uso, y al pie «Cancelar» (enlace a la lista) y «Agregar depósito». «De venta» solo se ofrece con el uso Normal (decisión del 15/11/2026, `decisiones-del-dueno-2026-11.md`,
- * «Resueltas por el orquestador… Stock»). La sucursal es la elegida en el dispositivo y la fija el servidor, no el formulario. Un nombre repetido o un segundo «de venta» lo rechaza
+ * «Resueltas por el orquestador… Stock») y viene tildada solo si la sucursal todavía no tiene uno (`deVentaInicial`; SUPUESTO del 10/12/2026, reversible quitando esa prop de la página). La sucursal es la elegida en el dispositivo y la fija el servidor, no el formulario. Un nombre repetido o un segundo «de venta» lo rechaza
  * el servidor al guardar: la pantalla no replica esas reglas.
  */
 export function FormularioDeDeposito({
@@ -41,10 +43,11 @@ export function FormularioDeDeposito({
   hrefDeCancelar,
   opcionesDeUso,
   puedeGuardar,
+  deVentaInicial = false,
 }: PropsDeFormularioDeDeposito) {
   const [nombre, setNombre] = useState("");
   const [uso, setUso] = useState(opcionesDeUso[0]?.valor ?? "");
-  const [deVenta, setDeVenta] = useState(false);
+  const [deVenta, setDeVenta] = useState(deVentaInicial);
   return (
     <FormularioDeAccion accion={accion}>
       <Campo
@@ -62,7 +65,7 @@ export function FormularioDeDeposito({
         valor={uso}
         alCambiar={(nuevo) => {
           setUso(nuevo);
-          if (nuevo !== USO_DE_VENTA) setDeVenta(false);
+          setDeVenta(nuevo === USO_DE_VENTA && deVentaInicial);
         }}
         opciones={opcionesDeUso}
       />

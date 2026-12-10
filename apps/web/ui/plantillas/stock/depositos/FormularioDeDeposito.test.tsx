@@ -23,13 +23,18 @@ const USOS = [
 ] as const;
 const ok: AccionDeFormulario = () => Promise.resolve({ error: null });
 
-const formulario = (accion: AccionDeFormulario = ok, puedeGuardar = true) => (
+const formulario = (
+  accion: AccionDeFormulario = ok,
+  puedeGuardar = true,
+  deVentaInicial?: boolean,
+) => (
   <FormularioDeDeposito
     accion={accion}
     textos={TEXTOS}
     hrefDeCancelar="/stock/depositos"
     opcionesDeUso={USOS}
     puedeGuardar={puedeGuardar}
+    {...(deVentaInicial === undefined ? {} : { deVentaInicial })}
   />
 );
 
@@ -67,6 +72,31 @@ describe("FormularioDeDeposito", () => {
     expect(page.getByLabelText("De venta").elements()).toHaveLength(0);
 
     await userEvent.selectOptions(page.getByLabelText("Uso"), "NORMAL");
+    await expect.element(page.getByLabelText("De venta")).not.toBeChecked();
+  });
+
+  it("con la sucursal sin depósito de venta, «De venta» viene tildada, se vuelve a tildar al volver al uso Normal y se manda", async () => {
+    const accion = vi.fn(async (_previo: unknown, datos: FormData) => {
+      void datos;
+      return { error: null };
+    });
+    await render(formulario(accion, true, true));
+    await expect.element(page.getByLabelText("De venta")).toBeChecked();
+
+    await userEvent.selectOptions(page.getByLabelText("Uso"), "CUARENTENA");
+    expect(page.getByLabelText("De venta").elements()).toHaveLength(0);
+    await userEvent.selectOptions(page.getByLabelText("Uso"), "NORMAL");
+    await expect.element(page.getByLabelText("De venta")).toBeChecked();
+
+    await userEvent.fill(page.getByLabelText("Nombre"), "Salón");
+    tocar(page.getByRole("button", { name: "Agregar depósito" }));
+    await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(1));
+    const datos = accion.mock.calls[0]?.[1] as FormData;
+    expect(datos.get("deVenta")).toBe("on");
+  });
+
+  it("con la sucursal que ya tiene uno de venta, «De venta» viene destildada", async () => {
+    await render(formulario(ok, true, false));
     await expect.element(page.getByLabelText("De venta")).not.toBeChecked();
   });
 
