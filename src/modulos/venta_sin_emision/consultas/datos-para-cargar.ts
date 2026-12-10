@@ -1,4 +1,6 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
+import { parsearDecimalFijo } from "../../../primitivas/cantidad/decimal-fijo";
+import { ErrorDeValor } from "../../../primitivas/cantidad/errores";
 import { TIPOS_DE_COMPROBANTE_FISCAL } from "../../../primitivas/comprobante-fiscal/tipos-de-comprobante";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { fechaCivilDesdeTexto } from "../../../primitivas/tiempo/fecha-civil";
@@ -6,7 +8,6 @@ import { hoyEnArgentina } from "../../../primitivas/tiempo/fecha-civil-hasta-hoy
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import type { DependenciasDeVentaSinEmision } from "../casos-de-uso/contrato";
 import type { ErrorDeVentaSinEmision } from "../casos-de-uso/errores";
-import { centavosDeUnImporte } from "../dominio/desglose";
 import type { Concepto } from "../persistencia/repositorio-de-conceptos";
 import type {
   BusquedaDeFactura,
@@ -16,6 +17,16 @@ import type {
 import { entrar, laSucursalDeLaPersona, type SucursalDeLaLista } from "./comprobantes";
 
 type R<S> = Resultado<S, ErrorDeVentaSinEmision | ErrorDePersistencia>;
+/** Los centavos de un total en pesos escrito como texto (hasta dos decimales, mayor que cero y de a lo sumo 18 cifras, como al guardar); `null` si no lo es. */
+function centavosDelTotal(texto: string): bigint | null {
+  try {
+    const centavos = parsearDecimalFijo(texto, 2, "importe");
+    return centavos > 0n && centavos < 10n ** 18n ? centavos : null;
+  } catch (e) {
+    if (e instanceof ErrorDeValor) return null;
+    throw e;
+  }
+}
 const LECTURA = { aislamiento: "serializable", soloLectura: true } as const;
 /** Una factura se busca por un texto de a lo sumo esto: más largo no es un nombre. */
 const LARGO_MAXIMO_DE_LA_BUSQUEDA = 80;
@@ -164,7 +175,7 @@ export function armarDatosParaCargar(dependencias: DependenciasDeVentaSinEmision
     ): Promise<R<Readonly<{ estado: EstadoDelTope }>>> => {
       const fecha = fechaCivilDesdeTexto(entrada.fecha);
       if (!fecha.ok) return err("FECHA_INVALIDA");
-      const total = centavosDeUnImporte(entrada.total);
+      const total = centavosDelTotal(entrada.total);
       if (total === null) return err("IMPORTE_INVALIDO");
       return dependencias.transacciones.ejecutar({ contexto, ...LECTURA }, async (tx) => {
         const previo = await entrar(tx, contexto, dependencias, "ventas_cargadas.cargar");
