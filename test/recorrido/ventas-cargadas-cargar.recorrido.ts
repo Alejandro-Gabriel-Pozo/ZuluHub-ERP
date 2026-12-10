@@ -174,7 +174,7 @@ describe.skipIf(base === null)("recorrido de «Cargar comprobante»", () => {
     const idDe = async (tipo: string) =>
       (
         await dueno().query<{ id: string }>(
-          "select id from comprobante_de_venta_cargado where empresa_id = $1 and tipo = $2 and estado <> 'ANULADO' order by creado_en limit 1",
+          "select id from comprobante_de_venta_cargado where empresa_id = $1 and tipo = $2 and estado <> 'ANULADO' order by registrado_en limit 1",
           [mundo.empresa, tipo],
         )
       ).rows[0]?.id as string;
