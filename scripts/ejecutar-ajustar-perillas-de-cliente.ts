@@ -37,6 +37,7 @@ const esObjeto = (v: unknown): v is Record<string, unknown> =>
 export function leerArchivoDePerillas(
   crudo: unknown,
   encendidasEnElPlan: readonly string[],
+  nuncaEncendidas: readonly string[] = NUNCA_ENCENDIDAS,
 ):
   | Readonly<{ ok: true; archivo: ArchivoDePerillas }>
   | Readonly<{ ok: false; problemas: readonly string[] }> {
@@ -60,7 +61,7 @@ export function leerArchivoDePerillas(
         problemas.push(`interruptores: «${perilla}» no existe en el catálogo`);
       else if (catalogo[perilla]?.tipo !== "INTERRUPTOR")
         problemas.push(`interruptores: «${perilla}» no es un interruptor`);
-      else if (NUNCA_ENCENDIDAS.includes(perilla))
+      else if (nuncaEncendidas.includes(perilla))
         problemas.push(`interruptores: «${perilla}» no se enciende nunca con este flujo`);
       else if (interruptores.includes(perilla))
         problemas.push(`interruptores: «${perilla}» está repetida`);
@@ -121,6 +122,8 @@ export type EntradaDeAjustePerillas = Readonly<{
     codigo: string,
   ) => Readonly<{ perillas: unknown; encendidasEnElPlan: readonly string[] }>;
   ejecutarCaso: EjecutorDeCaso;
+  /** Perillas que este llamado no enciende nunca (por defecto, `NUNCA_ENCENDIDAS`: el flujo de perillas del cliente). `todo` pasa la suya. */
+  nuncaEncendidas?: readonly string[];
   ahora?: () => Date;
   info: (linea: string) => void;
   error: (linea: string) => void;
@@ -179,7 +182,11 @@ export async function ajustarPerillasDeCliente(entrada: EntradaDeAjustePerillas)
     );
     return 2;
   }
-  const leido = leerArchivoDePerillas(datos.perillas, datos.encendidasEnElPlan);
+  const leido = leerArchivoDePerillas(
+    datos.perillas,
+    datos.encendidasEnElPlan,
+    entrada.nuncaEncendidas,
+  );
   if (!leido.ok) {
     error("ERROR: el archivo de perillas no sirve:");
     for (const problema of leido.problemas) error(`  - ${problema}`);
