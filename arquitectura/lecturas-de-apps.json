@@ -107,6 +107,10 @@
     "apps/web/servidor/ventas-cargadas.ts",
     "apps/web/ui/plantillas/ventas-cargadas/*"
   ],
+  "test/web/ficha-de-carga-de-comprobante.test.ts": [
+    "apps/web/app/s/app/(operacion)/ventas-cargadas/cargar/page.tsx",
+    "apps/web/ui/plantillas/ventas-cargadas/*"
+  ],
   "test/web/ficha-de-salida-de-dinero.test.ts": [
     "apps/web/app/s/app/(operacion)/caja/salida-de-dinero/page.tsx",
     "apps/web/app/s/app/acciones-de-sesion-de-caja.ts",
