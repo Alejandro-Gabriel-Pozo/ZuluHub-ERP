@@ -163,7 +163,8 @@ describe("PantallaDeLaFamilia", () => {
   it("el nombre dentro de la familia: el campo trae lo que tiene, manda lo escrito, «Nombre completo» aparece solo con nombre corto y el repetido sale bajo el campo", async () => {
     const pedidos: string[] = [];
     const repetido: AccionDeFormulario = (_previo, datos) => {
-      pedidos.push(String(datos.get("nombreEnLaFamilia")));
+      const escrito = datos.get("nombreEnLaFamilia");
+      pedidos.push(typeof escrito === "string" ? escrito : "(archivo)");
       return Promise.resolve({
         error: {
           codigo: "CATALOGO_NOMBRE_EN_FAMILIA_REPETIDO",

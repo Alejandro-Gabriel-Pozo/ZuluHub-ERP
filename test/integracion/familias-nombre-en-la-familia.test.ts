@@ -49,7 +49,10 @@ describe.skipIf(base === null)("familias: nombre dentro de la familia (FAM-1)", 
   }
   const nombreGuardado = async (familiaId: string, productoId: string) =>
     (
-      await c.dueno.query(
+      await c.dueno.query<{
+        nombre_en_familia: string | null;
+        nombre_en_familia_clave: string | null;
+      }>(
         "select nombre_en_familia, nombre_en_familia_clave from miembro_de_familia where familia_id = $1 and producto_id = $2 and quitado_en is null",
         [familiaId, productoId],
       )
@@ -300,7 +303,9 @@ describe.skipIf(base === null)("familias: nombre dentro de la familia (FAM-1)", 
     const e = await c.escenario();
     const otra = await c.escenario();
     const { familiaId, a, version } = await familiaConDos(e);
-    const antes = (await c.dueno.query("select nombre from producto where id = $1", [a])).rows[0];
+    const antes = (
+      await c.dueno.query<{ nombre: string }>("select nombre from producto where id = $1", [a])
+    ).rows[0];
     expect(
       await c.casos.cambiarNombreEnLaFamilia(e.operador, {
         familiaId,

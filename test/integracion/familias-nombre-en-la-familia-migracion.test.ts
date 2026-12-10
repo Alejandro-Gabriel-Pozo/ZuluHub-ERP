@@ -186,7 +186,7 @@ describe.skipIf(base === null)("migración 0159: nombre dentro de la familia", (
     } finally {
       await dueno.query("ROLLBACK");
     }
-    const { rows } = await dueno.query(
+    const { rows } = await dueno.query<{ n: number }>(
       "select count(*)::int as n from miembro_de_familia where nombre_en_familia is not null",
     );
     expect(rows[0]?.n).toBeGreaterThanOrEqual(1);
