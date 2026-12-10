@@ -2,7 +2,7 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
 
 /**
  * Los códigos públicos de negocio de «Comprobantes de venta cargados» (ADR-016; CVC-3a): lo ÚNICO que sale hacia la pantalla cuando un caso de uso del módulo no puede completarse por una regla del negocio.
- * Hay tres: el genérico «Esta acción no está permitida» (`ventas_cargadas.error.accion_no_permitida`: interfaz sobria, dueño 30/10/2026), el aviso de un punto cuyo número ya es el de un punto del sistema
+ * Hay cuatro: el genérico «Esta acción no está permitida» (`ventas_cargadas.error.accion_no_permitida`: interfaz sobria, dueño 30/10/2026), el aviso de un punto cuyo número ya es el de un punto del sistema
  * (F8, DEC-CVC-012) y el de un concepto con nombre repetido (maqueta v14, fila 33; DEC-CVC-012). Cómo se llega de un error del módulo a uno de estos lo decide `src/composicion/errores-de-venta-sin-emision.ts`
  * (tabla exhaustiva por tipo: un error nuevo del módulo no compila hasta que se le dé su código).
  *
@@ -13,6 +13,8 @@ export const CLAVES_DE_ERRORES_DE_VENTA_SIN_EMISION = {
   VENTA_SIN_EMISION_ACCION_NO_PERMITIDA: "ventas_cargadas.error.accion_no_permitida",
   VENTA_SIN_EMISION_PUNTO_DEL_SISTEMA: "ventas_cargadas.error.punto_del_sistema",
   VENTA_SIN_EMISION_CONCEPTO_YA_EXISTE: "ventas_cargadas.error.concepto_ya_existe",
+  // CVC-3c-1: la carga de un número que ya está cargado en ese punto y tipo (maqueta v14, f7; DEC-CVC-012): antes salía como el genérico y el texto aprobado no llegaba a la pantalla.
+  VENTA_SIN_EMISION_NUMERO_YA_CARGADO: "ventas_cargadas.error.numero_repetido",
 } as const satisfies Record<string, ClaveDeTexto>;
 
 export type CodigoDeVentaSinEmision = keyof typeof CLAVES_DE_ERRORES_DE_VENTA_SIN_EMISION;

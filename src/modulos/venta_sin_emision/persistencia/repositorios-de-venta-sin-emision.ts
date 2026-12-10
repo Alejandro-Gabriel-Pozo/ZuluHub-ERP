@@ -1,3 +1,4 @@
+import { crearLecturasParaCargar, type LecturasParaCargar } from "./lecturas-para-cargar";
 import type { Kysely } from "kysely";
 import type { VentaSinEmisionDb } from "./esquema";
 import {
@@ -26,6 +27,7 @@ export type RepositoriosDeVentaSinEmision = Readonly<{
   vinculosDeCobros: RepositorioDeVinculos;
   lecturasDeControles: LecturasDeControles;
   lecturasDeComprobantes: LecturasDeComprobantes;
+  lecturasParaCargar: LecturasParaCargar;
 }>;
 
 /** Los repositorios del módulo sobre la conexión de UNA transacción (la composición los suma a `TxDeApp`). */
@@ -40,5 +42,6 @@ export function crearRepositoriosDeVentaSinEmision(db: {
     vinculosDeCobros: crearRepositorioDeVinculos(tablas),
     lecturasDeControles: crearLecturasDeControles(tablas),
     lecturasDeComprobantes: crearLecturasDeComprobantes(tablas),
+    lecturasParaCargar: crearLecturasParaCargar(tablas),
   };
 }

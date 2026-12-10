@@ -9,6 +9,7 @@ import { ES_UUID } from "../casos-de-uso/pedido-de-comprobante";
 import type { DependenciasDeVentaSinEmision, TxDeVentaSinEmision } from "../casos-de-uso/contrato";
 import type { ErrorDeVentaSinEmision } from "../casos-de-uso/errores";
 import { armarConsultasDeComprobantes } from "./comprobantes";
+import { armarDatosParaCargar } from "./datos-para-cargar";
 import { armarListas } from "./listas";
 import type { DECLARACIONES_DE_CONSULTAS_DE_VENTA_SIN_EMISION } from "./declaraciones";
 import type {
@@ -111,6 +112,7 @@ export function crearConsultasDeVentaSinEmision(dependencias: DependenciasDeVent
   return {
     ...armarListas(dependencias),
     ...armarConsultasDeComprobantes(dependencias),
+    ...armarDatosParaCargar(dependencias),
     huecosDeNumeracion: async (
       contexto: ContextoOperativo,
     ): Promise<R<Readonly<{ tramos: readonly TramoSinNumero[]; hayMas: boolean }>>> =>

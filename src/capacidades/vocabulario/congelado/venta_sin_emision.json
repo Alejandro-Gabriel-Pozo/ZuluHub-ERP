@@ -8,6 +8,12 @@
   "ventas_cargadas.error.concepto_ya_existe": {
     "porDefecto": "Ya existe un concepto con ese nombre."
   },
+  "ventas_cargadas.error.numero_repetido": {
+    "porDefecto": "Ese número ya está cargado en este punto de venta. Revisá el número de tu papel.",
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
   "ventas_cargadas.accion.administrar": {
     "porDefecto": "Administrar",
     "usos": [
