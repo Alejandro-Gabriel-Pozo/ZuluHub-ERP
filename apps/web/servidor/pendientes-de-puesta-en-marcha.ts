@@ -7,27 +7,17 @@ import "server-only";
  * Es solo ayuda para llegar: cada pantalla vuelve a pasar por su guard. Orden: cajas, depósitos, productos; la configuración fiscal va después (`pendientesDeLaEmpresa`).
  */
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
-import { CATALOGO_DE_MODULOS } from "../../../src/capacidades/modulos/catalogo";
-import { seOfrece } from "../../../src/capacidades/integracion/ofrecer";
 import { texto } from "../../../src/capacidades/vocabulario/vocabulario";
-import { FILAS_DEL_MENU } from "../ui/navegacion/menu";
+import { pantallasOfrecidas } from "../ui/navegacion/menu";
 import { RUTAS_DE_DEPOSITOS } from "../ui/plantillas/stock/depositos/modelo-de-depositos";
 import type { Pendiente } from "../ui/plantillas/sesion/PantallaDeInicio";
 import { cargarLasCajas } from "./cajas";
 import { cargarLosDepositos } from "./depositos-de-stock";
-import { permisosDeLaPersona, type PermisosLeidos } from "./permisos-de-la-persona";
+import { permisosDeLaPersona } from "./permisos-de-la-persona";
 import { hayProductos } from "./productos";
 
 const tipoDelError = (excepcion: unknown): string =>
   excepcion instanceof Error ? excepcion.name : typeof excepcion;
-
-/** La fila del menú de una pantalla con permisos y módulo a la vista: si la persona la ve, puede llegar. `null` si no se ofrece. */
-function filaOfrecida(permisos: PermisosLeidos, clave: "cajas" | "stock" | "productos") {
-  const fila = FILAS_DEL_MENU.find((f) => f.tipo === "pantalla" && f.clave === clave);
-  if (fila === undefined || fila.tipo !== "pantalla") return null;
-  const { modulo, accion, perilla } = fila;
-  return seOfrece(CATALOGO_DE_MODULOS, permisos, { modulo, accion, perilla }) ? fila : null;
-}
 
 /** Corre una lectura de «¿falta algo?»: `true` solo si salió bien y dice que falta; cualquier falla es `false` y queda en el registro (solo el tipo). */
 async function faltaAlgo(que: string, leer: () => Promise<boolean | null>): Promise<boolean> {
@@ -44,23 +34,24 @@ export async function pendientesDePuestaEnMarcha(
 ): Promise<readonly Pendiente[]> {
   const permisos = await permisosDeLaPersona(contexto);
   if (permisos === null) return [];
-  const caja = filaOfrecida(permisos, "cajas");
-  const stock = filaOfrecida(permisos, "stock");
-  const productos = filaOfrecida(permisos, "productos");
+  const ofrecidas = pantallasOfrecidas(permisos, ["cajas", "stock", "productos"]);
+  const caja = ofrecidas.get("cajas");
+  const stock = ofrecidas.get("stock");
+  const productos = ofrecidas.get("productos");
   const [sinCaja, sinDepositoDeVenta, sinProductos] = await Promise.all([
-    caja === null
+    caja === undefined
       ? false
       : faltaAlgo("las cajas", async () => {
           const cajas = await cargarLasCajas(contexto);
           return cajas.ok ? !cajas.dato.cajas.some((c) => c.activa) : null;
         }),
-    stock === null
+    stock === undefined
       ? false
       : faltaAlgo("los depósitos", async () => {
           const depositos = await cargarLosDepositos(contexto);
           return depositos.ok ? !depositos.dato.depositos.some((d) => d.deVenta && d.activo) : null;
         }),
-    productos === null
+    productos === undefined
       ? false
       : faltaAlgo("los productos", async () => {
           const hay = await hayProductos(contexto);
@@ -68,10 +59,10 @@ export async function pendientesDePuestaEnMarcha(
         }),
   ]);
   return [
-    ...(caja !== null && sinCaja
+    ...(caja !== undefined && sinCaja
       ? [{ id: "cajas", titulo: texto({}, caja.etiqueta), href: caja.href }]
       : []),
-    ...(stock !== null && sinDepositoDeVenta
+    ...(stock !== undefined && sinDepositoDeVenta
       ? [
           {
             id: "depositos",
@@ -80,7 +71,7 @@ export async function pendientesDePuestaEnMarcha(
           },
         ]
       : []),
-    ...(productos !== null && sinProductos
+    ...(productos !== undefined && sinProductos
       ? [{ id: "productos", titulo: texto({}, productos.etiqueta), href: productos.href }]
       : []),
   ];
