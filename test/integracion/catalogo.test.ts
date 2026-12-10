@@ -1678,7 +1678,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "creado_por",
           "destacada",
           "empresa_id",
-          "forma_en_la_carta",
+          // Sin `forma_en_la_carta` (0163): la familia nace sin forma elegida y esa columna solo se cambia con UPDATE (el INSERT no la otorga).
           "id",
           "nombre",
           "nombre_clave",
