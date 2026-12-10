@@ -334,7 +334,7 @@
     }
   },
   "ventas_cargadas.tipo.tique_factura_a": {
-    "porDefecto": "TIQUE FACTURA A",
+    "porDefecto": "Tique factura A",
     "usos": [
       {
         "como": "FUNCION",
@@ -347,7 +347,7 @@
     }
   },
   "ventas_cargadas.tipo.tique": {
-    "porDefecto": "TIQUE",
+    "porDefecto": "Tique",
     "usos": [
       {
         "como": "FUNCION",
@@ -360,7 +360,7 @@
     }
   },
   "ventas_cargadas.tipo.factura_t": {
-    "porDefecto": "FACTURA T",
+    "porDefecto": "Factura T",
     "usos": [
       {
         "como": "FUNCION",

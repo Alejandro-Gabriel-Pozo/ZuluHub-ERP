@@ -197,8 +197,13 @@ describe.skipIf(base === null)("venta sin emisión: lista y detalle", () => {
   describe("permisos y aislamiento", () => {
     it("el módulo en desarrollo o sin activar rechaza la lista y el detalle", async () => {
       const c = await cargar();
+      // El módulo se abrió el 09/12/2026 (DEC-CVC-043): el caso «en desarrollo» se prueba con una COPIA del catálogo donde vuelve a estarlo.
+      const catalogoCerrado = {
+        ...CATALOGO_DE_MODULOS,
+        venta_sin_emision: { ...CATALOGO_DE_MODULOS.venta_sin_emision, estado: "en_desarrollo" },
+      } as unknown as typeof CATALOGO_DE_MODULOS;
       const enDesarrollo = armarConsultasDeVentaSinEmision(entorno, {
-        catalogo: CATALOGO_DE_MODULOS,
+        catalogo: catalogoCerrado,
         permisos: PERMISOS_DE_EMPRESA,
       });
       expect(error(await lista({}, m, enDesarrollo))).toBe("MODULO_EN_DESARROLLO");

@@ -25,6 +25,20 @@
       "ola": 1,
       "referencia": "decisiones-del-dueno-2026-11.md, fila del 21/11/2026 «Regla de arquitectura: tercera pata» (las de vidriera quedan reservadas); cuestionarios/carta-qr.md (P15, roles de renovar_enlace)",
       "vence": "2027-01-20"
+    },
+    {
+      "accion": "ventas_cargadas.importar",
+      "motivo": "Importar desde ARCA: los lectores del archivo están (CVC-7a) pero el servidor de importación (CVC-7b) y su pantalla (CVC-7c) todavía no existen. Se reservó al abrir el módulo (DEC-CVC-043); sale de acá con 7b.",
+      "ola": 1,
+      "referencia": "DEC-CVC-043 (apertura del módulo, 09/12/2026); PR-CVC-7-importador-desde-arca-DISENO.md §16 (cómo se parte)",
+      "vence": "2027-01-20"
+    },
+    {
+      "accion": "ventas_cargadas.exportar",
+      "motivo": "Exportar el subdiario de ventas cargadas (CVC-5): sin caso de uso todavía. Se reservó al abrir el módulo (DEC-CVC-043); sale de acá con CVC-5.",
+      "ola": 1,
+      "referencia": "DEC-CVC-043 (apertura del módulo, 09/12/2026); PR-CVC-7-importador-desde-arca-DISENO.md §16 (cómo se parte)",
+      "vence": "2027-01-20"
     }
   ]
 }

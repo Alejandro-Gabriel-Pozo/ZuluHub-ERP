@@ -1,5 +1,5 @@
 {
-  "estado": "en_desarrollo",
+  "estado": "disponible",
   "obligatorio": false,
   "requiere": ["administracion", "clientes"],
   "usaSiExiste": [],

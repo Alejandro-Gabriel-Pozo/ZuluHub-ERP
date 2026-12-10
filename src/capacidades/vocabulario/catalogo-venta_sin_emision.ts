@@ -170,17 +170,17 @@ export const TEXTOS_DE_VENTA_SIN_EMISION = {
   },
   // SUPUESTO (DEC-CVC-039, pendiente del dueño): los tres tipos que solo entran por el importador se rotulan con el nombre oficial de ARCA (códigos 81, 83 y 195). Revertir: estas tres líneas.
   "ventas_cargadas.tipo.tique_factura_a": {
-    porDefecto: "TIQUE FACTURA A",
+    porDefecto: "Tique factura A",
     usos: usoDeLaLista("textosDeComprobantesCargados"),
     fuente: { decision: "DEC-CVC-039" },
   },
   "ventas_cargadas.tipo.tique": {
-    porDefecto: "TIQUE",
+    porDefecto: "Tique",
     usos: usoDeLaLista("textosDeComprobantesCargados"),
     fuente: { decision: "DEC-CVC-039" },
   },
   "ventas_cargadas.tipo.factura_t": {
-    porDefecto: "FACTURA T",
+    porDefecto: "Factura T",
     usos: usoDeLaLista("textosDeComprobantesCargados"),
     fuente: { decision: "DEC-CVC-039" },
   },

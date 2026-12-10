@@ -868,6 +868,12 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
               "/facturacion/comprobantes",
               "fiscal.pantalla.listado_titulo",
             ],
+            [
+              "pantalla",
+              "comprobantes-de-venta-cargados",
+              "/ventas-cargadas",
+              "roles.modulo.venta_sin_emision",
+            ],
           ],
         ],
         [
