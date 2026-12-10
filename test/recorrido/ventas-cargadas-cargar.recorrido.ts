@@ -141,4 +141,32 @@ describe.skipIf(base === null)("recorrido de «Cargar comprobante»", () => {
     expect(await auditorias()).toBe(1);
     expect(vigilante.tomar()).toEqual([]);
   });
+
+  it("una nota de crédito: busca la factura por su número, la elige, ve cuánto se puede acreditar, hereda su letra y se guarda sobre ella (UNA nota aunque se toque dos veces)", async () => {
+    await ir("/ventas-cargadas/cargar");
+    await pagina.getByRole("radio", { name: "Nota de crédito" }).check();
+    await pagina.getByLabel("Factura que corrige").fill("434");
+    const factura = pagina.getByRole("radio", { name: /Factura A 00007-00000434/ });
+    await factura.waitFor();
+    await factura.check();
+    await pagina.getByText("Se puede acreditar todavía: $ 121.000,00").waitFor();
+    expect(await pagina.getByLabel("Letra").inputValue()).toBe("A");
+    await pagina.getByLabel("Número", { exact: true }).fill("1");
+    await pagina.getByLabel("Importe", { exact: true }).fill("50000");
+    await pagina.getByLabel("Medio de pago").selectOption("PENDIENTE");
+    await pagina.getByLabel("Número de documento").fill(CUIT_DEL_RECEPTOR);
+    await pagina.getByText("Total: 60500.00").waitFor();
+    await sinViolacionesDeAxe();
+    await pagina.getByRole("button", { name: "Guardar" }).dblclick();
+    await pagina.getByText("Comprobante guardado").waitFor();
+    expect(await comprobantes()).toBe(2);
+    expect(
+      await contar(
+        "select count(*)::text as n from comprobante_de_venta_cargado where empresa_id = $1 and tipo = 'NOTA_CREDITO_A' and factura_asociada_id is not null",
+        [mundo.empresa],
+      ),
+    ).toBe(1);
+    expect(await auditorias()).toBe(2);
+    expect(vigilante.tomar()).toEqual([]);
+  });
 });

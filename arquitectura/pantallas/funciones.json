@@ -2498,15 +2498,13 @@
       "ruta": "web:/s/app/ventas-cargadas/cargar"
     },
     "venta_sin_emision.facturasParaUnaNota": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "CVC-3c-1 entrega la lectura del formulario de carga manual; la pantalla de facturas (3c-2) no la usa: la usan las notas (CVC-3c-3).",
-      "tramo": "CVC-3c-3: carga de notas (buscador de factura y aviso del tope).",
-      "vence": "2027-03-05"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/cargar"
     },
     "venta_sin_emision.topeDelComprobante": {
       "estado": "SOLO_SERVIDOR",
-      "motivo": "CVC-3c-1 entrega la lectura del formulario de carga manual; la pantalla de facturas (3c-2) no la usa: la usan las notas (CVC-3c-3).",
-      "tramo": "CVC-3c-3: carga de notas (buscador de factura y aviso del tope).",
+      "motivo": "CVC-3c-1 entrega la lectura del tope de consumidor final; la pantalla de carga no avisa antes de guardar (DEC-CVC-047): el servidor rechaza al guardar.",
+      "tramo": "CVC-3c-3: aviso del tope de consumidor final en la pantalla de carga (hoy sin aviso: DEC-CVC-047).",
       "vence": "2027-03-05"
     }
   }

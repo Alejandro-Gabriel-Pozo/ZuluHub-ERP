@@ -50,7 +50,7 @@ describe("ficha de la pantalla «Cargar comprobante»", () => {
     const propios = Object.keys(CATALOGO_DE_TEXTOS).filter((c) =>
       /^ventas_cargadas\.(carga\.|accion\.cargar)/.test(c),
     );
-    expect(propios).toHaveLength(17);
+    expect(propios).toHaveLength(18);
     for (const clave of propios) {
       const definicion = CATALOGO_DE_TEXTOS[clave as keyof typeof CATALOGO_DE_TEXTOS] as {
         fuente?: { decision?: string };

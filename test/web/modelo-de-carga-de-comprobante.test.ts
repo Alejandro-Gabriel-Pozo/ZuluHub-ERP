@@ -5,7 +5,8 @@ import {
   renglonNuevo,
   sePuedeAgregarUnRenglon,
   sePuedeGuardarLaCarga,
-  tipoDeLaFactura,
+  letraDelTipo,
+  tipoDeLaCarga,
   totalesDeLaCarga,
   type DatosDeLaCarga,
   type RenglonDeLaCarga,
@@ -54,7 +55,9 @@ describe("las letras y el número que se ofrecen", () => {
     expect(numeroSugerido(DATOS, "p1", "B")).toBeNull();
     expect(numeroSugerido(DATOS, "p1", "C")).toBeNull();
     expect(numeroSugerido(DATOS, "otro", "A")).toBeNull();
-    expect(tipoDeLaFactura("B")).toBe("FACTURA_B");
+    expect(tipoDeLaCarga("FACTURA", "B")).toBe("FACTURA_B");
+    expect(tipoDeLaCarga("NOTA_CREDITO", "A")).toBe("NOTA_CREDITO_A");
+    expect(tipoDeLaCarga("NOTA_DEBITO", "C")).toBe("NOTA_DEBITO_C");
   });
 
   it("un renglón nuevo arranca con el primer concepto y su alícuota por defecto; sin conceptos, vacío", () => {
@@ -74,6 +77,47 @@ describe("las letras y el número que se ofrecen", () => {
     const cien = Array.from({ length: 100 }, (_, i) => renglon("1.00", "21", i));
     expect(sePuedeAgregarUnRenglon(cien.slice(0, 99))).toBe(true);
     expect(sePuedeAgregarUnRenglon(cien)).toBe(false);
+  });
+});
+
+describe("las notas", () => {
+  it("la letra de una nota es la de su factura", () => {
+    expect(letraDelTipo("FACTURA_A")).toBe("A");
+    expect(letraDelTipo("FACTURA_B")).toBe("B");
+    expect(letraDelTipo("FACTURA_C")).toBe("C");
+    expect(letraDelTipo("TIQUE")).toBe("");
+    expect(letraDelTipo("FACTURA_T")).toBe("");
+  });
+
+  it("el número sugerido de una nota es el de SU tipo, no el de la factura", () => {
+    const datos: DatosDeLaCarga = {
+      ...DATOS,
+      puntos: [
+        {
+          id: "p1",
+          numero: 7,
+          letrasPermitidas: ["A"],
+          siguientes: [
+            { tipo: "FACTURA_A", numero: 434 },
+            { tipo: "NOTA_CREDITO_A", numero: 12 },
+          ],
+        },
+      ],
+    };
+    expect(numeroSugerido(datos, "p1", "A", "NOTA_CREDITO")).toBe(12);
+    expect(numeroSugerido(datos, "p1", "A", "NOTA_DEBITO")).toBeNull();
+    expect(numeroSugerido(datos, "p1", "A")).toBe(434);
+  });
+
+  it("los totales de una nota se calculan como los de la factura de esa letra", () => {
+    expect(totalesDeLaCarga("A", [renglon("100.00")], "NOTA_CREDITO")).toMatchObject({
+      iva: "21.00",
+      total: "121.00",
+    });
+    expect(totalesDeLaCarga("B", [renglon("121.00")], "NOTA_DEBITO")).toMatchObject({
+      neto: "100.00",
+      iva: "21.00",
+    });
   });
 });
 
@@ -123,7 +167,7 @@ describe("los totales de la vista", () => {
     const renglones = [renglon("1234.56"), renglon("99.99", "10.5", 1), renglon("7.00", "27", 2)];
     for (const letra of ["A", "B", "C"] as const) {
       const servidor = calcularDesglose(
-        tipoDeLaFactura(letra),
+        tipoDeLaCarga("FACTURA", letra),
         renglones.map((r) => ({
           conceptoId: r.conceptoId,
           alicuota: r.alicuota,
@@ -154,6 +198,8 @@ describe("cuándo se ofrece «Guardar»", () => {
     numero: "434",
     cobro: "PENDIENTE",
     documento: "20123456786",
+    clase: "FACTURA" as const,
+    factura: "",
     totales: totalesDeLaCarga("A", [renglon("10.00")]),
   };
 
@@ -170,6 +216,14 @@ describe("cuándo se ofrece «Guardar»", () => {
     expect(sePuedeGuardarLaCarga({ ...completo, documento: "  " })).toBe(false);
     expect(sePuedeGuardarLaCarga({ ...completo, letra: "B", documento: "" })).toBe(true);
     expect(sePuedeGuardarLaCarga({ ...completo, letra: "C", documento: "" })).toBe(true);
+  });
+
+  it("la nota de crédito necesita su factura; la de débito puede ir sin ella", () => {
+    const credito = { ...completo, clase: "NOTA_CREDITO" as const };
+    expect(sePuedeGuardarLaCarga(credito)).toBe(false);
+    expect(sePuedeGuardarLaCarga({ ...credito, factura: "f1" })).toBe(true);
+    const debito = { ...completo, clase: "NOTA_DEBITO" as const };
+    expect(sePuedeGuardarLaCarga(debito)).toBe(true);
   });
 
   it("el número es un entero positivo escrito con dígitos (el rango lo decide el servidor)", () => {

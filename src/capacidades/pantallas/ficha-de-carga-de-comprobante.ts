@@ -2,13 +2,12 @@ import type { FichaDeVentasCargadas } from "./ficha-de-ventas-cargadas";
 
 /**
  * LA FICHA DE LA PANTALLA «CARGAR COMPROBANTE» (DDD:174: toda pantalla nueva nace con ficha; CVC-3c-2; ficha de diseño `FICHA-CVC-3c-cargar-comprobante-a-mano.md`). Una ruta, `/ventas-cargadas/cargar`: el formulario para
- * cargar a mano una FACTURA A, B o C que ya existe afuera (las notas llegan con 3c-3), con el botón «Cargar comprobante» en la lista. Se ve con `ventas_cargadas.cargar` (gerente, administrador y operador, este último
+ * cargar a mano una FACTURA o una NOTA de crédito o de débito (A, B o C) que ya existe afuera (3c-2 las facturas; 3c-3 las notas, con el buscador de la factura que corrigen), con el botón «Cargar comprobante» en la lista. Se ve con `ventas_cargadas.cargar` (gerente, administrador y operador, este último
  * solo en su sucursal); sin ella el botón no se dibuja y la ruta responde «sin permiso». Nunca emite, nunca toca ARCA y nunca crea ni mueve un cobro: el comprobante queda con un medio de pago o «Pendiente de cobro».
  * La comprueba `test/web/ficha-de-carga-de-comprobante.test.ts`. Previene: un botón o un texto que nadie aprobó y una ruta que se mueve sin que la ficha lo note.
  *
- * SUPUESTOS DE 3c-2 (DEC-CVC-047, declarados en el PR): el tope de consumidor final no avisa antes de guardar: si el servidor rechaza, sale lo que devuelve hoy (el genérico); sin selector de cliente (solo documento y nombre del
- * receptor); sin «El siguiente libre es el {número}.» ni «Faltan los números {lista}.» (el servidor no los devuelve todavía); sin selector de sucursal si no hay una elegida (sale «Elegí una sucursal.»); «Tipo» no se
- * ofrece (solo facturas); los campos que la maqueta no dibuja (referencia, vencimiento del CAE, período de servicio, vencimiento de pago) no se piden.
+ * SUPUESTOS DE 3c-2 (DEC-CVC-047, y los de 3c-3, DEC-CVC-048, declarados en el PR): el tope de consumidor final no avisa antes de guardar: si el servidor rechaza, sale lo que devuelve hoy (el genérico); sin selector de cliente (solo documento y nombre del
+ * receptor); sin «El siguiente libre es el {número}.» ni «Faltan los números {lista}.» (el servidor no los devuelve todavía); sin selector de sucursal si no hay una elegida (sale «Elegí una sucursal.»); la nota de débito puede ir sin factura (S-6 de la ficha de diseño); los campos que la maqueta no dibuja (referencia, vencimiento del CAE, período de servicio, vencimiento de pago) no se piden.
  */
 
 const DE_LA_MAQUETA = {
@@ -33,6 +32,7 @@ const USO = "apps/web/ui/plantillas/ventas-cargadas/textos-de-la-carga-de-compro
 export const FICHA_DE_CARGA_DE_COMPROBANTE = {
   archivos: [
     "apps/web/app/s/app/(operacion)/ventas-cargadas/cargar/page.tsx",
+    "apps/web/ui/plantillas/ventas-cargadas/BuscadorDeFacturaDeLaNota.cliente.tsx",
     "apps/web/ui/plantillas/ventas-cargadas/FormularioDeCargaDeComprobante.cliente.tsx",
     "apps/web/ui/plantillas/ventas-cargadas/PantallaDeCargaDeComprobante.tsx",
     "apps/web/ui/plantillas/ventas-cargadas/modelo-de-carga-de-comprobante.ts",
@@ -139,6 +139,10 @@ export const FICHA_DE_CARGA_DE_COMPROBANTE = {
       usos: [USO, "la empresa no tiene conceptos"],
       fuente: DE_LA_MAQUETA,
     },
+    "ventas_cargadas.carga.acreditable": {
+      usos: [USO, "saldo de la factura en la nota de crédito"],
+      fuente: DE_LA_MAQUETA,
+    },
     "ventas_cargadas.carga.sin_puntos": {
       usos: [USO, "la sucursal no tiene puntos activos"],
       fuente: DELEGADO,
@@ -186,6 +190,22 @@ export const FICHA_DE_CARGA_DE_COMPROBANTE = {
       fuente: YA_EXISTENTE,
     },
     "caja.campo.nombre": { usos: [USO, "rótulo del nombre del receptor"], fuente: YA_EXISTENTE },
+    "fiscal.pantalla.tipo_factura": {
+      usos: [USO, "opción «Factura» del tipo"],
+      fuente: YA_EXISTENTE,
+    },
+    "fiscal.pantalla.tipo_nota_de_credito": {
+      usos: [USO, "opción «Nota de crédito» del tipo"],
+      fuente: YA_EXISTENTE,
+    },
+    "fiscal.pantalla.tipo_nota_de_debito": {
+      usos: [USO, "opción «Nota de débito» del tipo"],
+      fuente: YA_EXISTENTE,
+    },
+    "compras.factura.factura_que_corrige": {
+      usos: [USO, "rótulo del buscador de la factura que corrige una nota"],
+      fuente: YA_EXISTENTE,
+    },
     "caja.accion.guardar": { usos: [USO, "botón Guardar"], fuente: YA_EXISTENTE },
     "selector.elegir_una_opcion": {
       usos: [USO, "opción vacía de los desplegables"],

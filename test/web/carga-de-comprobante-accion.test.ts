@@ -29,7 +29,7 @@ vi.mock("../../src/composicion/carga-manual-de-comprobantes-web", () => ({
   },
 }));
 
-import { cargarLaFacturaDeLaPantalla } from "../../apps/web/servidor/ventas-cargadas";
+import { cargarElComprobanteDeLaPantalla } from "../../apps/web/servidor/ventas-cargadas";
 
 const CLAVE = "11111111-1111-4111-8111-111111111111";
 const SUCURSAL = "22222222-2222-4222-8222-222222222222";
@@ -41,6 +41,7 @@ const formulario = (campos: Record<string, string>): FormData => {
   return datos;
 };
 const BASE = {
+  clase: "FACTURA",
   punto: "55555555-5555-4555-8555-555555555555",
   letra: "A",
   numero: "434",
@@ -65,7 +66,7 @@ beforeEach(() => {
 
 describe("la acción «Cargar comprobante»", () => {
   it("arma el pedido: clave y sucursal ligadas, tipo por la letra, cobro por medio, renglones y opcionales vacíos sin mandar", async () => {
-    const r = await cargarLaFacturaDeLaPantalla(CLAVE, SUCURSAL, formulario(BASE));
+    const r = await cargarElComprobanteDeLaPantalla(CLAVE, SUCURSAL, formulario(BASE));
     expect(r).toEqual({ error: null, guardado: { id: "nuevo" } });
     expect(mundo.pedidos).toEqual([
       {
@@ -73,6 +74,7 @@ describe("la acción «Cargar comprobante»", () => {
         sucursalElegida: SUCURSAL,
         puntoId: BASE.punto,
         tipo: "FACTURA_A",
+        facturaAsociadaId: null,
         numero: 434,
         fecha: "2026-12-10",
         receptorDocumento: null,
@@ -86,8 +88,24 @@ describe("la acción «Cargar comprobante»", () => {
     expect(mundo.revalidadas).toEqual(["/ventas-cargadas"]);
   });
 
+  it("una nota de crédito sobre una factura: el tipo sale de la clase y la letra y la factura viaja; la de débito sin factura va con null", async () => {
+    const FACTURA = "66666666-6666-4666-8666-666666666666";
+    await cargarElComprobanteDeLaPantalla(
+      CLAVE,
+      SUCURSAL,
+      formulario({ ...BASE, clase: "NOTA_CREDITO", letra: "B", factura: FACTURA }),
+    );
+    await cargarElComprobanteDeLaPantalla(
+      CLAVE,
+      SUCURSAL,
+      formulario({ ...BASE, clase: "NOTA_DEBITO", letra: "C" }),
+    );
+    expect(mundo.pedidos[0]).toMatchObject({ tipo: "NOTA_CREDITO_B", facturaAsociadaId: FACTURA });
+    expect(mundo.pedidos[1]).toMatchObject({ tipo: "NOTA_DEBITO_C", facturaAsociadaId: null });
+  });
+
   it("«Pendiente de cobro» sale como a cuenta; el documento, el nombre y el CAE escritos viajan", async () => {
-    await cargarLaFacturaDeLaPantalla(
+    await cargarElComprobanteDeLaPantalla(
       CLAVE,
       SUCURSAL,
       formulario({
@@ -109,7 +127,7 @@ describe("la acción «Cargar comprobante»", () => {
   });
 
   it("los renglones se cortan en el primero que falta y un campo de más (empresa, sucursal) no viaja", async () => {
-    await cargarLaFacturaDeLaPantalla(
+    await cargarElComprobanteDeLaPantalla(
       CLAVE,
       SUCURSAL,
       formulario({
@@ -129,14 +147,14 @@ describe("la acción «Cargar comprobante»", () => {
   });
 
   it("un número que no son dígitos va como NaN (el servidor lo rechaza)", async () => {
-    await cargarLaFacturaDeLaPantalla(CLAVE, SUCURSAL, formulario({ ...BASE, numero: "12,5" }));
+    await cargarElComprobanteDeLaPantalla(CLAVE, SUCURSAL, formulario({ ...BASE, numero: "12,5" }));
     expect((mundo.pedidos[0] as { numero: number }).numero).toBeNaN();
   });
 
   it("un rechazo vuelve con su error y sin guardado; no revalida", async () => {
     const error = errorDeCodigo("SIN_PERMISO");
     mundo.respuesta = { ok: false, error };
-    expect(await cargarLaFacturaDeLaPantalla(CLAVE, SUCURSAL, formulario(BASE))).toEqual({
+    expect(await cargarElComprobanteDeLaPantalla(CLAVE, SUCURSAL, formulario(BASE))).toEqual({
       error,
       guardado: null,
     });

@@ -4,7 +4,12 @@ import { page, userEvent } from "vitest/browser";
 import { tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import { PantallaDeComprobantesDeVentaCargados } from "./PantallaDeComprobantesDeVentaCargados.cliente";
 import { PantallaDeCargaDeComprobante } from "./PantallaDeCargaDeComprobante";
-import type { DatosDeLaCarga, ResultadoDeLaCarga } from "./modelo-de-carga-de-comprobante";
+import type {
+  DatosDeLaCarga,
+  FacturaParaLaNota,
+  ResultadoDeLaBusqueda,
+  ResultadoDeLaCarga,
+} from "./modelo-de-carga-de-comprobante";
 import { textosDeLaCargaDeComprobante } from "./textos-de-la-carga-de-comprobante";
 import { textosDeVentasCargadas } from "./textos-de-ventas-cargadas";
 
@@ -41,11 +46,25 @@ const GENERICO = {
   presentacion: "AVISO",
 } as never;
 type Accion = (previo: ResultadoDeLaCarga, datos: FormData) => Promise<ResultadoDeLaCarga>;
-const cargar = (accion: Accion, datos: DatosDeLaCarga = DATOS) => (
+type Busqueda = (escrito: string) => Promise<ResultadoDeLaBusqueda>;
+const FACTURA: FacturaParaLaNota = {
+  id: "77777777-7777-4777-8777-777777777777",
+  tipo: "FACTURA_B",
+  puntoId: PUNTO,
+  puntoNumero: 7,
+  numero: 430,
+  total: "1210.00",
+  saldo: "605.00",
+  receptorNombre: "Ana Pérez",
+  receptorDocumento: null,
+};
+const sinFacturas: Busqueda = () => Promise.resolve({ error: null, facturas: [] });
+const cargar = (accion: Accion, datos: DatosDeLaCarga = DATOS, buscar: Busqueda = sinFacturas) => (
   <PantallaDeCargaDeComprobante
     datos={datos}
     textos={textos}
     accion={accion}
+    buscar={buscar}
     rutaDeCargar="/ventas-cargadas/cargar"
   />
 );
@@ -205,5 +224,58 @@ describe("PantallaDeCargaDeComprobante", () => {
     tocar(page.getByRole("button", { name: "Quitar" }).last());
     await vi.waitFor(() => expect(page.getByLabelText("Importe").elements()).toHaveLength(1));
     await expect.element(page.getByLabelText("Importe")).toHaveValue("100,00");
+  });
+
+  describe("las notas", () => {
+    const conFacturas: Busqueda = () => Promise.resolve({ error: null, facturas: [FACTURA] });
+
+    it("una nota de crédito busca la factura, la elige y hereda punto y letra; muestra lo que se puede acreditar; la factura viaja con el pedido", async () => {
+      const accion = vi.fn<Accion>(guardada);
+      await render(cargar(accion, DATOS, conFacturas));
+      await userEvent.click(page.getByRole("radio", { name: "Nota de crédito" }));
+      await expect.element(page.getByLabelText("Factura que corrige")).toBeVisible();
+      await expect
+        .element(page.getByRole("radio", { name: /Factura B 00007-00000430 · Ana Pérez/ }))
+        .toBeVisible();
+      expect(document.body.textContent).not.toContain("Se puede acreditar todavía");
+      expect(page.getByRole("button", { name: "Guardar" }).element()).toBeDisabled();
+      await userEvent.click(page.getByRole("radio", { name: /Factura B 00007-00000430/ }));
+      await expect.element(page.getByLabelText("Letra")).toHaveValue("B");
+      const letras = page.getByLabelText("Letra").element().querySelectorAll("option");
+      expect([...letras].map((o) => o.textContent)).toEqual(["B"]);
+      expect(document.body.textContent).toContain("Se puede acreditar todavía: $ 605,00");
+      await userEvent.fill(page.getByLabelText("Número"), "12");
+      await userEvent.fill(page.getByLabelText("Importe con IVA"), "605,00");
+      await userEvent.selectOptions(page.getByLabelText("Medio de pago"), "PENDIENTE");
+      tocar(page.getByRole("button", { name: "Guardar" }));
+      await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(1));
+      const datos = accion.mock.calls[0]?.[1] as FormData;
+      expect(datos.get("clase")).toBe("NOTA_CREDITO");
+      expect(datos.get("letra")).toBe("B");
+      expect(datos.get("factura")).toBe(FACTURA.id);
+      expect(datos.get("punto")).toBe(PUNTO);
+      expect(datos.get("total")).toBe("605.00");
+    });
+
+    it("la nota de débito no muestra el saldo y se puede guardar sin factura; volver a «Factura» suelta la elegida", async () => {
+      await render(cargar(guardada, DATOS, conFacturas));
+      await userEvent.click(page.getByRole("radio", { name: "Nota de débito" }));
+      await userEvent.click(page.getByRole("radio", { name: /Factura B 00007-00000430/ }));
+      expect(document.body.textContent).not.toContain("Se puede acreditar todavía");
+      await userEvent.click(page.getByRole("radio", { name: "Factura" }));
+      expect(page.getByLabelText("Factura que corrige").elements()).toHaveLength(0);
+      const letras = page.getByLabelText("Letra").element().querySelectorAll("option");
+      // Sin factura elegida vuelven las letras que el emisor permite; la elegida antes sigue puesta.
+      expect([...letras].map((o) => o.textContent)).toEqual(["A", "B"]);
+    });
+
+    it("un error de la búsqueda sale con el genérico y no ofrece facturas", async () => {
+      await render(
+        cargar(guardada, DATOS, () => Promise.resolve({ error: GENERICO, facturas: [] })),
+      );
+      await userEvent.click(page.getByRole("radio", { name: "Nota de crédito" }));
+      await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
+      expect(page.getByRole("radio", { name: /Factura B/ }).elements()).toHaveLength(0);
+    });
   });
 });

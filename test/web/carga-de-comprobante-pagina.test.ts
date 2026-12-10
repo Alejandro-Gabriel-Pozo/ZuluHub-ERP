@@ -17,8 +17,16 @@ const mundo = vi.hoisted(
     datos: unknown;
     ids: string[];
     ligadas: unknown[][];
+    ligadasDeLaBusqueda: unknown[][];
     llamadasDeDatos: number;
-  } => ({ acciones: [], datos: null, ids: [], ligadas: [], llamadasDeDatos: 0 }),
+  } => ({
+    acciones: [],
+    datos: null,
+    ids: [],
+    ligadas: [],
+    ligadasDeLaBusqueda: [],
+    llamadasDeDatos: 0,
+  }),
 );
 vi.mock("../../apps/web/servidor/sucursal-elegida", async (importOriginal) => ({
   ...(await importOriginal<typeof SucursalElegida>()),
@@ -55,7 +63,13 @@ vi.mock("../../apps/web/servidor/ventas-cargadas", () => ({
   },
 }));
 vi.mock("../../apps/web/app/s/app/acciones-de-ventas-cargadas", () => ({
-  cargarFacturaAccion: {
+  buscarFacturasAccion: {
+    bind: (...ligadas: unknown[]) => {
+      mundo.ligadasDeLaBusqueda.push(ligadas);
+      return () => Promise.resolve({ error: null, facturas: [] });
+    },
+  },
+  cargarComprobanteAccion: {
     bind: (...ligadas: unknown[]) => {
       mundo.ligadas.push(ligadas);
       return () => Promise.resolve({ error: null, guardado: null });
@@ -115,6 +129,7 @@ beforeEach(() => {
     datos: datos(),
     ids: [],
     ligadas: [],
+    ligadasDeLaBusqueda: [],
     llamadasDeDatos: 0,
   });
 });
@@ -127,6 +142,7 @@ describe("la página «Cargar comprobante»", () => {
     expect(marcado).toContain("434");
     expect(mundo.ids).toEqual(["id-1"]);
     expect(mundo.ligadas).toEqual([[null, "id-1", SUCURSAL]]);
+    expect(mundo.ligadasDeLaBusqueda).toEqual([[null, SUCURSAL]]);
   });
 
   it("abrir de nuevo es otro intento (otro id)", async () => {
