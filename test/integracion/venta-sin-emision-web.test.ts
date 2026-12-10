@@ -145,7 +145,7 @@ describe.skipIf(base === null)("venta sin emisión: frontera web de la configura
       expect(dato(await leerLosPuntosDeVentaExternos(d, m.ctx())).length).toBe(antes);
     });
 
-    it("desactivar y reactivar son idempotentes por estado y llevan la versión: una versión vieja con el punto activo es el genérico", async () => {
+    it("desactivar y reactivar son idempotentes por estado y llevan la versión: una versión vieja con el punto activo sale con el aviso de Fiscal (CVC-3d-1: «Los datos cambiaron mientras los mirabas…»)", async () => {
       const punto = dato(await darDeAltaElPuntoDeVentaExterno(d, m.ctx(), alta()));
       const baja = dato(
         await desactivarElPuntoDeVentaExterno(d, m.ctx(), {
@@ -173,7 +173,7 @@ describe.skipIf(base === null)("venta sin emisión: frontera web de la configura
           puntoId: punto.id,
           versionEsperada: 1,
         }),
-      ).toMatchObject(GENERICO);
+      ).toMatchObject({ ok: false, error: { codigo: "FISCAL_VERSION_DESACTUALIZADA" } });
     });
 
     it("corregir el número inicial antes de usarlo; la lista de desactivados solo si se pide", async () => {
