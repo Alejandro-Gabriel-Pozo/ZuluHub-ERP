@@ -4,7 +4,7 @@
   "quien": "sesión",
   "tipo": "COMERCIAL",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "SUPUESTO (P-2): en la carta pública en modelo Libro, una familia con 2 o más productos publicados en la misma sección se dibuja como UN grupo: el nombre de la familia como título y, debajo, una línea por producto con su nombre dentro de la familia (o el completo si no tiene) y su propio precio, aunque los precios sean distintos. Sus productos no se repiten como sueltos. Lista y Cuadrícula no cambian.",
-  "que_cambia": "El cliente ve «Gaseosas» y debajo «Zero $ 2.000», «Pomelo $ 1.800» en vez de los nombres completos repetidos. Revertirlo es poner en false AGRUPAR_FAMILIAS_EN_EL_LIBRO (renglones-del-libro.ts): todo vuelve a salir suelto. Sin migración ni dato nuevo. El nombre completo sigue siendo el título y la dirección de la página del producto.",
+  "decision": "SUPUESTO (P-2): en el Libro, una familia con 2 o más productos en la misma sección es un grupo: su nombre y, debajo, cada producto con nombre corto y su precio, aunque difieran. Lista y Cuadrícula no cambian.",
+  "que_cambia": "Se ve «Gaseosas» y debajo «Zero $ 2.000», «Pomelo $ 1.800». Revertir: AGRUPAR_FAMILIAS_EN_EL_LIBRO en false (renglones-del-libro.ts). Sin migración. El nombre completo sigue siendo la página del producto.",
   "donde": "Padre, 10/12/2026, FAM-2c, en nombre del dueño (P-2 de FICHA-FAM); renglones-del-libro.ts, vista.ts y FamiliaDelLibro.tsx."
 }
