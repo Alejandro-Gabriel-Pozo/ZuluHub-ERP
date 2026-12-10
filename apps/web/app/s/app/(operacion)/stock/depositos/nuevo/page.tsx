@@ -10,6 +10,7 @@ import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetall
 import { FormularioDeDeposito } from "../../../../../../../ui/plantillas/stock/depositos/FormularioDeDeposito.cliente";
 import {
   armarLaListaDeDepositos,
+  deVentaInicialDelAlta,
   opcionesDeUso,
   RUTAS_DE_DEPOSITOS,
 } from "../../../../../../../ui/plantillas/stock/depositos/modelo-de-depositos";
@@ -59,6 +60,7 @@ export default async function PaginaDeAltaDeDeposito() {
               hrefDeCancelar={RUTAS_DE_DEPOSITOS.lista}
               opcionesDeUso={opcionesDeUso(USOS_PARA_ELEGIR, (clave) => texto({}, clave))}
               puedeGuardar={await puedeEnStock(contexto, "depositos.crear")}
+              deVentaInicial={deVentaInicialDelAlta(depositos.dato.depositos)}
             />
           }
         />
