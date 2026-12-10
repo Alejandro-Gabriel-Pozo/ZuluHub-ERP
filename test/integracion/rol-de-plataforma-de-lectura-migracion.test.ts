@@ -678,12 +678,12 @@ describe.skipIf(base === null)("0164 rol de plataforma de lectura contra una bas
       await cliente.query(
         "alter function public.plataforma_actor_vigente() rename to plataforma_actor_vigente_x",
       );
-      const falla = await cliente.query(sql).then(
+      const fallaDeFuncion = await cliente.query(sql).then(
         () => null,
         (error: unknown) => error as { code?: string; message?: string },
       );
-      expect(falla?.code).toBe("55000");
-      expect(falla?.message).toContain("0164 requiere");
+      expect(fallaDeFuncion?.code).toBe("55000");
+      expect(fallaDeFuncion?.message).toContain("0164 requiere");
     } finally {
       await cliente.end();
       await aparte.destruir();
