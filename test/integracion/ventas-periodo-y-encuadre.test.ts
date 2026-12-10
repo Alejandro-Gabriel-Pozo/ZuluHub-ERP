@@ -613,12 +613,12 @@ describe.skipIf(base === null)(
           reglas: m.reglas,
           facturador: {
             largoMaximoDeLaDescripcion: 200,
-            emitirEnTx: async (_tx, _contexto, entrada) => {
+            emitirEnTx: (_tx, _contexto, entrada) => {
               // Solo mira lo que recibe: corta con un error propio, así no se crea ninguna factura y la transacción se revierte entera.
               entradas.push(entrada);
-              return err("CAPTURADO");
+              return Promise.resolve(err("CAPTURADO"));
             },
-            vigenciaEnTx: async () => ok([]),
+            vigenciaEnTx: () => Promise.resolve(ok([])),
           },
         });
       });
