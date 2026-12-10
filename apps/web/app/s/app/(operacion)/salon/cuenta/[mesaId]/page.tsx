@@ -1,4 +1,5 @@
 import { errorDeCodigo } from "../../../../../../../../../src/capacidades/experiencia/respuesta";
+import { FranjaDelServicioDeLaPagina } from "../../../../../../../pantallas/franja-del-servicio";
 import { conTitulo, pantallaDeOperacion } from "../../../../../../../pantallas/operacion";
 import {
   puedeAdministrarImpresoras,
@@ -58,7 +59,7 @@ type PropsDePagina = Readonly<{ params: Promise<{ mesaId: string }> }>;
 // `/salon/cuenta/[mesaId]` (SAL-B; maquetas `salon.html` y `salida.html`): la ficha de una mesa de la sucursal con la que se trabaja. La empresa, la persona y la sucursal las pone el servidor (nunca la dirección: de ella
 // solo se lee el id de la mesa, que el servidor valida contra el mapa de la sucursal; una mesa de otra sucursal o que no existe da el genérico). El permiso (`mesas.ver`), la perilla `salon` y el módulo los decide la
 // consulta. Lo que se ofrece para agregar es lo de la venta rápida (`productos.ver`); si no se puede leer, la mesa se muestra sin «agregar». «Cambiar de mesa» solo se ofrece a quien puede (`salon.cambiar_mesa`).
-// El id de la cuenta de «Tomar pedido» lo fija esta página una vez (recargar es otro intento). SAL-C suma la cocina: enviar, pedir que salga, anular un ítem enviado, imprimir y copiar (cada botón solo a quien puede).
+// Sin servicio abierto, arriba se ofrece «Abrir servicio» (la franja del salón, sin «Cerrar»). El id de la cuenta de «Tomar pedido» lo fija esta página una vez (recargar es otro intento). SAL-C suma la cocina: enviar, pedir que salga, anular un ítem enviado, imprimir y copiar (cada botón solo a quien puede).
 export default async function PaginaDeLaMesa({ params }: PropsDePagina) {
   const { mesaId } = await params;
   return pantallaDeOperacion({ titulo: "salon.texto.grupo_salon" }, async ({ contexto }) => {
@@ -113,6 +114,7 @@ export default async function PaginaDeLaMesa({ params }: PropsDePagina) {
     return conTitulo(
       mesa.titulo,
       <>
+        <FranjaDelServicioDeLaPagina contexto={contexto} soloParaAbrir />
         {venta !== null && catalogo === null ? (
           <ErrorDelDetalle
             error={venta.ok ? errorDeCodigo("VENTAS_ACCION_NO_PERMITIDA") : venta.error}
