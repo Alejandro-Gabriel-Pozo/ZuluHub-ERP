@@ -4,10 +4,6 @@ import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import type { CajaDb } from "./esquema";
 
 /**
- * Lo que el alta de una empresa usa para que nazca con su medio «Efectivo». El rol de plataforma no puede leer `medio_de_pago`: solo insertar
- * ese medio (0161: permiso de columnas y una política que exige tipo EFECTIVO y sin nombre), igual que siembra la sucursal inicial.
- */
-/**
  * El id del Efectivo de una empresa: se DERIVA del id de la empresa (sha256, formato UUID versión 8), sin azar. Sin permiso de lectura no hay `RETURNING`,
  * así que el id se conoce de antemano; derivarlo hace que un reintento de la transacción del alta use el mismo id y que no haga falta una fuente de ids.
  */
@@ -19,6 +15,10 @@ function idDelEfectivoDeLaEmpresa(empresa: EmpresaId): string {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
 }
 
+/**
+ * Lo que el alta de una empresa usa para que nazca con su medio «Efectivo». El rol de plataforma no puede leer `medio_de_pago`: solo insertar
+ * ese medio (0161: permiso de columnas y una política que exige tipo EFECTIVO y sin nombre), igual que siembra la sucursal inicial.
+ */
 export interface SiembraDeEfectivo {
   /**
    * Inserta el Efectivo de la empresa y devuelve su id (derivado de la empresa, sin azar: sin `RETURNING` no se lee la fila). Un segundo Efectivo de la misma empresa lo
