@@ -21,7 +21,7 @@ import { CuentaDeLaVenta } from "./CuentaDeLaVenta.cliente";
 import { useAperturaDelCobro } from "./useAperturaDelCobro.cliente";
 import { DialogoDeVentaACero } from "./DialogoDeVentaACero.cliente";
 import { FranjaDeCaja } from "./FranjaDeCaja.cliente";
-import { FamiliaDesplegable } from "./FamiliaDesplegable.cliente";
+import { RenglonesDeLaSeccion } from "./RenglonesDeLaSeccion.cliente";
 import { HojaDeProducto, type LineaElegida } from "./HojaDeProducto.cliente";
 import estilos from "./VentaRapida.module.css";
 import { useCotizacionDeLaCuenta } from "./useCotizacionDeLaCuenta.cliente";
@@ -99,8 +99,6 @@ export function PantallaDeVentaRapida({
   const [cobrando, setCobrando] = useState(false);
   const [cuenta, setCuenta] = useState<readonly LineaDeLaVenta[]>([]);
   const [aviso, setAviso] = useState("");
-  /** El desplegable de familia abierto (uno a la vez): `<sección>:<familia>`. Solo presentación. */
-  const [familiaAbierta, setFamiliaAbierta] = useState<string | null>(null);
   const hojaBloqueada = useRef(false);
   const { esperaAlAbrirElCobro, envolturaDeCobrar, abrirElCobro } = useAperturaDelCobro(
     cobrando,
@@ -190,9 +188,6 @@ export function PantallaDeVentaRapida({
   // Sin caja abierta, o sin permiso, se avisa en la barra y «Cobrar» queda apagado; con el día en cierre o cerrado tampoco se arma la cuenta (maqueta `franjaCaja` y `bloqueaAgregar`).
   const preparado = cobro?.preparado;
   const sinJornada = preparado?.estado === "NO_PERMITIDO" && !preparado.jornadaAbierta;
-  const alternarFamilia = (clave: string) => {
-    setFamiliaAbierta((actual) => (actual === clave ? null : clave));
-  };
   /** La tarjeta de un producto; `etiqueta` es lo que se lee (el nombre en la familia dentro del desplegable). Lo que se agrega a la cuenta es siempre el producto, con su nombre completo. */
   const tarjeta = (p: ProductoDeLaVenta, etiqueta: string) => {
     const enLaCuenta = cantidadDelProductoEnLaCuenta(cuenta, p.id);
@@ -276,26 +271,7 @@ export function PantallaDeVentaRapida({
           {grupo.seccion === null ? null : (
             <h2 className={estilos["titulo"]}>{grupo.seccion.nombre}</h2>
           )}
-          <ul className={estilos["grilla"]}>
-            {grupo.renglones.map((r) =>
-              r.tipo === "PRODUCTO" ? (
-                <li key={r.producto.id}>{tarjeta(r.producto, r.producto.nombre)}</li>
-              ) : (
-                <FamiliaDesplegable
-                  key={r.familiaId}
-                  nombre={r.nombre}
-                  abierta={familiaAbierta === `${grupo.seccion?.id ?? ""}:${r.familiaId}`}
-                  alAlternar={() => {
-                    alternarFamilia(`${grupo.seccion?.id ?? ""}:${r.familiaId}`);
-                  }}
-                >
-                  {r.miembros.map((p) => (
-                    <li key={p.id}>{tarjeta(p, p.nombreEnLaFamilia ?? p.nombre)}</li>
-                  ))}
-                </FamiliaDesplegable>
-              ),
-            )}
-          </ul>
+          <RenglonesDeLaSeccion grupo={grupo} tarjeta={tarjeta} />
         </section>
       ))}
 
