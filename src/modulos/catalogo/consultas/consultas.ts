@@ -23,6 +23,7 @@ import type {
 } from "../casos-de-uso/contrato";
 import type { SeccionDeCarta } from "../persistencia/repositorio-de-productos";
 import type { UnidadDeMedida } from "../persistencia/repositorio-de-unidades";
+import { precioDeListaDe, type PrecioDeLista } from "../dominio/precio-de-lista";
 import { DECLARACIONES_DE_CONSULTAS } from "./declaraciones";
 
 type R<S> = Resultado<S, MotivoDeRechazo | ErrorDePersistencia>;
@@ -31,12 +32,7 @@ const TAMANO_DE_PAGINA = 50;
 const MAXIMO_DE_INSUMOS = 100;
 
 export type EstadoDeProducto = "ACTIVO" | "FALTA_COMPLETAR" | "DESACTIVADO";
-/** Lo que muestra la lista como precio: el de la empresa, «Según tamaño» (con variante) o «Sin precio» (precio abierto). `null`: no se vende. */
-export type PrecioDeLista =
-  | Readonly<{ tipo: "EMPRESA"; precio: string }>
-  | Readonly<{ tipo: "SEGUN_TAMANO" }>
-  | Readonly<{ tipo: "SIN_PRECIO" }>
-  | null;
+export type { PrecioDeLista } from "../dominio/precio-de-lista";
 
 export type ProductoDeLista = Readonly<{
   id: string;
@@ -169,13 +165,14 @@ async function precioDeLista(
   p: Producto,
   grupos: readonly GrupoConOpciones[],
 ): Promise<PrecioDeLista> {
-  if (!p.seVende) return null;
-  if (grupos.some(({ grupo }) => grupo.clase === "VARIANTE" && grupo.activo))
-    return { tipo: "SEGUN_TAMANO" };
-  const fila = await tx.precios.vigente(contexto.empresaId, p.id, null, null, contexto.ahora);
-  return fila === null || fila.precio === null
-    ? { tipo: "SIN_PRECIO" }
-    : { tipo: "EMPRESA", precio: fila.precio };
+  const tieneVarianteActiva = grupos.some(
+    ({ grupo }) => grupo.clase === "VARIANTE" && grupo.activo,
+  );
+  const fila =
+    p.seVende && !tieneVarianteActiva
+      ? await tx.precios.vigente(contexto.empresaId, p.id, null, null, contexto.ahora)
+      : null;
+  return precioDeListaDe(p, tieneVarianteActiva, fila);
 }
 
 /**
@@ -199,6 +196,11 @@ export function crearConsultasDeCatalogo(d: DependenciasDeConsultasDeCatalogo) {
 
   return {
     /** ¿La empresa ya cargó algún producto (activo o no)? Una sola fila de la empresa del contexto: sirve a «Lo que falta» de Inicio sin traer la página de 50. */
+    /** ¿Hay un producto activo que se vende y muestra «Sin precio» (la regla de `precioDeListaDe`)? Una sola pregunta de existencia de la empresa del contexto, sin traer la página de 50. */
+    hayProductosSinPrecio: (contexto: ContextoOperativo): Promise<R<boolean>> =>
+      leer(contexto, DECLARACIONES_DE_CONSULTAS.hayProductosSinPrecio.accion, (tx) =>
+        tx.productos.hayVendiblesSinPrecio(contexto.empresaId, contexto.ahora),
+      ),
     hayProductos: (contexto: ContextoOperativo): Promise<R<boolean>> =>
       leer(
         contexto,

@@ -33,7 +33,13 @@ export type LecturaDeEstados = Readonly<{
 export type LecturasDeCatalogo = Readonly<{
   productos: Pick<
     RepositorioDeProductos,
-    "obtener" | "listar" | "conOpciones" | "insumosElegibles" | "listarSecciones" | "obtenerSeccion"
+    | "obtener"
+    | "listar"
+    | "hayVendiblesSinPrecio"
+    | "conOpciones"
+    | "insumosElegibles"
+    | "listarSecciones"
+    | "obtenerSeccion"
   >;
   presentacionesDeProducto: Pick<RepositorioDePresentaciones, "delProducto">;
   seccionesDeCarta: Pick<RepositorioDeSecciones, "todas" | "todasConProductos">;
