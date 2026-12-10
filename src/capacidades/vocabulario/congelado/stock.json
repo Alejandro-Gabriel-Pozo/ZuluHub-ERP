@@ -381,6 +381,13 @@
       "decision": "DEC-STK-001"
     }
   },
+  "stock.error.sin_deposito_de_venta": {
+    "porDefecto": "Falta un depósito de venta.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-016"
+    }
+  },
   "stock.error.sin_permiso": {
     "porDefecto": "Esta acción no está permitida"
   },

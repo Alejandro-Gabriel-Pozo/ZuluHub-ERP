@@ -251,6 +251,12 @@ export const TEXTOS_DE_STOCK = {
     fuente: { decision: "DEC-STK-001" },
   },
   // stock.html, nota final de «Textos nuevos» («Esta acción no está permitida» ya estaba aprobado), sin el punto final de esa nota.
+  // Cobrar con un producto que controla stock en una sucursal sin depósito «de venta»: lo acepta el orquestador por la delegación de la fila 173 (DEC-STK-016). Lo consume `STOCK_SIN_DEPOSITO_DE_VENTA` (`respuesta-de-stock.ts`).
+  "stock.error.sin_deposito_de_venta": {
+    porDefecto: "Falta un depósito de venta.",
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-STK-016" },
+  },
   "stock.error.sin_permiso": { porDefecto: "Esta acción no está permitida" },
 
   // Conteo con hora: los seis textos que el dueño aprobó el 14/11/2026 (`decisiones-del-dueno-2026-11.md`, fila del 14/11, punto 2; mensaje del dueño del 14/11/2026). Los pide la
