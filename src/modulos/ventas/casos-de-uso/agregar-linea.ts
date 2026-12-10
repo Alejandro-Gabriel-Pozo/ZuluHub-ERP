@@ -17,6 +17,11 @@ import { cotizarParaVender, type CotizacionParaVender } from "../../catalogo/pub
 import { comprobarCantidadDeLinea } from "../dominio/cantidad-de-linea";
 import { confirmacionesDesdeTexto, decidirAgregarLinea } from "../dominio/decisiones";
 import { decidirPrecioDeLaLinea, importeDePrecioAbierto } from "../dominio/precio-abierto";
+import {
+  exigirSinMezcla,
+  marcaDeServicioDesdeTexto,
+  type MarcaOpcional,
+} from "../dominio/periodo-de-servicio";
 import { cuentaId, lineaId } from "../dominio/identificadores";
 import type { Linea, OpcionDeLinea } from "../persistencia/repositorio-de-cuentas";
 import { aJson, calcularLasLineas } from "./calculo";
@@ -51,6 +56,18 @@ export type EntradaDeAgregarLinea = Readonly<{
   confirmaciones?: readonly string[] | undefined;
 }>;
 
+/**
+ * La entrada de `agregarLineaConPeriodoEnTx` (0165): la de siempre más el período de servicio y el encuadre del renglón. Es una entrada APARTE a propósito:
+ * `EntradaDeAgregarLinea` (la que arma la web, el salón y la venta rápida) no tiene estos campos, así que el navegador nunca puede fijarlos. Fechas civiles
+ * de Argentina `AAAA-MM-DD` tal como las guarda quien reserva; nunca un instante convertido.
+ */
+export type EntradaDeAgregarLineaConPeriodo = EntradaDeAgregarLinea &
+  Readonly<{
+    periodo: Readonly<{ desde: string; hasta: string }>;
+    /** Qué se alquila: texto opaco con la forma `FORMA_DEL_ENCUADRE`; la lista cerrada de valores la declara quien lo decide (reservas), no Ventas. */
+    encuadre: string;
+  }>;
+
 export type SalidaDeAgregarLinea = Readonly<{
   posicion: number;
   precioUnitario: ImporteJson;
@@ -77,6 +94,17 @@ function mismoPrecioAbierto(linea: Linea, precioAbierto: string | undefined): bo
     pedido.ok &&
     precioUnitarioATexto(pedido.valor) ===
       precioUnitarioATexto(precioUnitarioDesdeTexto(linea.precioUnitario))
+  );
+}
+
+/** Una línea ya guardada tiene esta misma marca de servicio (período y encuadre): una de siempre repite solo sin marca. */
+function mismaMarca(linea: Linea, marca: MarcaOpcional): boolean {
+  if (marca === null) return linea.periodo === null && linea.encuadre === null;
+  return (
+    linea.periodo !== null &&
+    linea.periodo.desde === marca.periodo.desde &&
+    linea.periodo.hasta === marca.periodo.hasta &&
+    linea.encuadre === marca.encuadre
   );
 }
 
@@ -127,6 +155,41 @@ export async function agregarLineaEnTx(
   entrada: EntradaDeAgregarLinea,
   ventaOpciones: OpcionesDeLaVenta = {},
 ): Promise<R<SalidaDeAgregarLinea>> {
+  return agregarLineaConMarcaEnTx(tx, contexto, persona, entrada, null, ventaOpciones);
+}
+
+/**
+ * `agregarLineaConPeriodoEnTx` (0165; brief de servicios con período, PR-1): lo mismo que `agregarLineaEnTx` más el período de servicio y el encuadre del
+ * renglón, que se congelan con él (la base los impide editar: `linea_inmutable`). Es la ÚNICA entrada que los escribe y solo la usa quien reserva (la web
+ * y toda otra entrada usan `agregarLineaEnTx`, que no tiene los campos); una regla de arquitectura lo cuida. Quien llama pasa la `persona` ya autorizada
+ * en SU caso de uso, como con `agregarLineaEnTx`. Un período o un encuadre inválido se rechaza ANTES de leer o escribir nada; un renglón que mezcla con los
+ * del ticket (con y sin período, o encuadres distintos) es `TICKET_MIXTO_CON_PERIODO` y revierte todo. Repetir el pedido (mismo `lineaId`, mismo contenido,
+ * mismo período y encuadre) devuelve lo hecho; el mismo id con otro período o encuadre es `LINEA_ID_EN_USO`.
+ */
+export async function agregarLineaConPeriodoEnTx(
+  tx: TxDeVentas,
+  contexto: ContextoOperativo,
+  persona: PersonaId,
+  entrada: EntradaDeAgregarLineaConPeriodo,
+  ventaOpciones: OpcionesDeLaVenta = {},
+): Promise<R<SalidaDeAgregarLinea>> {
+  const marca = marcaDeServicioDesdeTexto({
+    desde: entrada.periodo.desde,
+    hasta: entrada.periodo.hasta,
+    encuadre: entrada.encuadre,
+  });
+  if (!marca.ok) return marca;
+  return agregarLineaConMarcaEnTx(tx, contexto, persona, entrada, marca.valor, ventaOpciones);
+}
+
+async function agregarLineaConMarcaEnTx(
+  tx: TxDeVentas,
+  contexto: ContextoOperativo,
+  persona: PersonaId,
+  entrada: EntradaDeAgregarLinea,
+  marca: MarcaOpcional,
+  ventaOpciones: OpcionesDeLaVenta,
+): Promise<R<SalidaDeAgregarLinea>> {
   const { empresaId } = contexto;
   const ids = exigirUuid(
     entrada.cuentaId,
@@ -172,6 +235,7 @@ export async function agregarLineaEnTx(
   if (existente !== null) {
     const mismoContenido =
       existente.cuentaId === cuenta.id &&
+      mismaMarca(existente, marca) &&
       lineaTieneElContenido(existente, {
         productoId: entrada.productoId,
         cantidad: cantidad.valor,
@@ -235,6 +299,16 @@ export async function agregarLineaEnTx(
 
   const posicion = await tx.cuentas.reservarPosicion(empresaId, cuenta.id);
   if (posicion === null) return err("CUENTA_NO_ABIERTA");
+  // Un renglón CON período no entra a un ticket que ya tiene renglones de otro encuadre o sin período (S4 y E6 del brief). Se mira DESPUÉS de reservar la posición: el UPDATE de la
+  // cuenta toma su fila, así que dos altas simultáneas de la misma cuenta se ordenan y la segunda ve a la primera (sin leer-decidir-escribir sin protección). El camino de siempre
+  // (sin período) no hace esta lectura: es el camino caliente de la venta rápida y el salón; si alguien le agrega un renglón común a una cuenta con período, la barrera es la de la emisión.
+  if (marca !== null) {
+    const mezcla = exigirSinMezcla(
+      (await tx.cuentas.lineasDeCuenta(empresaId, cuenta.id)).filter((l) => l.estado === "VIGENTE"),
+      marca,
+    );
+    if (!mezcla.ok) return mezcla;
+  }
   const opciones: OpcionDeLinea[] = instantanea.opciones.map((o, i) => ({
     orden: i + 1,
     opcionId: o.opcionId,
@@ -274,6 +348,8 @@ export async function agregarLineaEnTx(
     alicuota: instantanea.alicuota,
     // El camino de clasificación del producto AL VENDER (0047): leído por `cotizarParaVender` en esta misma transacción.
     clasificacion: instantanea.clasificacion,
+    periodo: marca === null ? null : marca.periodo,
+    encuadre: marca === null ? null : marca.encuadre,
     controlaStock,
     creadaPor: persona,
     creadaEn: contexto.ahora,
