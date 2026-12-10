@@ -2,7 +2,11 @@ import { afterEach, describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
-import { verificarFoco, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
+import {
+  estaAntesDeLaLista,
+  verificarFoco,
+  violacionesDeAccesibilidad,
+} from "../../pruebas/ayudas";
 import { ArmazonDeOperacion } from "../sesion/ArmazonDeOperacion";
 import {
   FILTROS_POR_DEFECTO,
@@ -244,17 +248,17 @@ describe("lista de productos", () => {
     ]);
   });
 
-  it("el foco por teclado se ve en el buscador, los selectores, el botón, el nombre de cada producto, «Página siguiente» y «Nuevo producto»", async () => {
+  it("el foco por teclado se ve en «Nuevo producto», el buscador, los selectores, el botón, el nombre de cada producto y «Página siguiente»", async () => {
     await render(pantalla());
-    const buscar = page.getByLabelText("Buscar").element() as HTMLElement;
-    buscar.focus();
+    const nuevo = page.getByRole("link", { name: "Nuevo producto" }).element() as HTMLElement;
+    nuevo.focus();
     for (const siguiente of [
+      page.getByLabelText("Buscar").element(),
       page.getByLabelText("¿Qué es?").element(),
       page.getByLabelText("Estado").element(),
       page.getByRole("button", { name: "Aplicar filtros" }).element(),
       ...[...lista().querySelectorAll("li a")],
       page.getByRole("link", { name: "Página siguiente" }).element(),
-      page.getByRole("link", { name: "Nuevo producto" }).element(),
     ]) {
       await verificarFoco(siguiente as HTMLElement);
     }
@@ -284,6 +288,13 @@ describe("lista de productos", () => {
     const el = enlace.element() as HTMLAnchorElement;
     expect(new URL(el.href).pathname).toBe("/catalogo/productos/nuevo");
     expect(el.getBoundingClientRect().height).toBeGreaterThanOrEqual(48);
+  });
+
+  it("«Nuevo producto» está arriba de la lista, antes de «Milanesa napolitana»", async () => {
+    await render(pantalla());
+    const accion = page.getByRole("link", { name: "Nuevo producto" }).element();
+    const primera = page.getByText("Milanesa napolitana", { exact: true }).first().element();
+    expect(estaAntesDeLaLista(accion, primera)).toBe(true);
   });
 
   it("sin permiso no hay «Nuevo producto»", async () => {

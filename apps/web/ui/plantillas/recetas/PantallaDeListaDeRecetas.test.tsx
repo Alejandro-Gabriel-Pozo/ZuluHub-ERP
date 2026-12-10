@@ -2,7 +2,11 @@ import { afterEach, describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
 import { page } from "vitest/browser";
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
-import { verificarFoco, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
+import {
+  estaAntesDeLaLista,
+  verificarFoco,
+  violacionesDeAccesibilidad,
+} from "../../pruebas/ayudas";
 import { ArmazonDeOperacion } from "../sesion/ArmazonDeOperacion";
 import { armarLaListaDeRecetas, type RecetasDeLaLista } from "./modelo-de-recetas";
 import type { FiltroDeRecetas } from "./filtros-de-recetas";
@@ -154,6 +158,13 @@ describe("lista de recetas", () => {
     expect(enlace.getAttribute("href")).toBe("/catalogo/recetas/nueva");
     expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
     legibleYTocable();
+  });
+
+  it("«Nueva receta» está arriba de la lista, antes de «Pizza muzzarella»", async () => {
+    await render(pantalla(recetas, "", true));
+    const accion = page.getByRole("link", { name: "Nueva receta" }).element();
+    const primera = page.getByText("Pizza muzzarella", { exact: true }).first().element();
+    expect(estaAntesDeLaLista(accion, primera)).toBe(true);
   });
 
   it("sin permiso para guardar no hay «Nueva receta»", async () => {
