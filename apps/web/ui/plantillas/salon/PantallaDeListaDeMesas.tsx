@@ -31,6 +31,11 @@ export function PantallaDeListaDeMesas({
       {error ?? null}
       {lista === null ? null : (
         <>
+          {lista.nueva === null ? null : (
+            <div>
+              <EnlaceDeAccion href={lista.nueva.href}>{lista.nueva.texto}</EnlaceDeAccion>
+            </div>
+          )}
           {lista.capacidad === null ? null : (
             <p className={estilos["detalle"]}>
               {lista.capacidad.capacidad} · {lista.capacidad.ocupacion}
@@ -65,11 +70,6 @@ export function PantallaDeListaDeMesas({
               </li>
             ))}
           </ul>
-          {lista.nueva === null ? null : (
-            <div>
-              <EnlaceDeAccion href={lista.nueva.href}>{lista.nueva.texto}</EnlaceDeAccion>
-            </div>
-          )}
         </>
       )}
     </div>

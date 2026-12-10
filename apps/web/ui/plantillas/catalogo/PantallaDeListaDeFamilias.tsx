@@ -9,7 +9,7 @@ export type PropsDePantallaDeListaDeFamilias = Readonly<{
   filas: readonly FilaDeFamiliaArmada[];
   /** Una acción de servidor por familia (`cambiarElEstadoDeLaFamiliaAccion` ya ligada a la familia, la versión que se vio y el estado que se quiere), por el id de la familia. */
   acciones: Readonly<Record<string, AccionDeFormulario>>;
-  /** «Nueva familia» (al final, como el pie de «Secciones»): `null` si quien mira no puede editar productos (no se ofrece). */
+  /** «Nueva familia» (arriba de la lista): `null` si quien mira no puede editar productos (no se ofrece). */
   nueva: Readonly<{ href: string; texto: string }> | null;
 }>;
 
@@ -25,6 +25,11 @@ export function PantallaDeListaDeFamilias({
 }: PropsDePantallaDeListaDeFamilias) {
   return (
     <div className={estilos["raiz"]}>
+      {nueva === null ? null : (
+        <div>
+          <EnlaceDeAccion href={nueva.href}>{nueva.texto}</EnlaceDeAccion>
+        </div>
+      )}
       <ul className={estilos["lista"]}>
         {filas.map((f) => {
           const accion = acciones[f.id];
@@ -44,11 +49,6 @@ export function PantallaDeListaDeFamilias({
           );
         })}
       </ul>
-      {nueva === null ? null : (
-        <div>
-          <EnlaceDeAccion href={nueva.href}>{nueva.texto}</EnlaceDeAccion>
-        </div>
-      )}
     </div>
   );
 }

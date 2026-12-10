@@ -11,6 +11,7 @@ import {
   nuevaInvitacion,
   type RepositorioDeInvitaciones,
 } from "../../modulos/identidad/publico";
+import type { SiembraDeEfectivo } from "../../modulos/caja/publico";
 import type { LecturaDeMarcaParaElAlta } from "../../modulos/marcas/publico";
 import type {
   AsignacionesDePlanDelAlta,
@@ -64,6 +65,8 @@ export type TxDeAlta = TxDeCasoDePlataforma &
     tenants: RepositorioDeTenants;
     empresas: RepositorioDeEmpresas;
     sucursales: RepositorioDeSucursales;
+    /** El medio «Efectivo» con el que nace toda empresa (0161): la plataforma no lee ni escribe `medio_de_pago`, solo siembra ese. */
+    efectivo: SiembraDeEfectivo;
     invitaciones: RepositorioDeInvitaciones;
     /** Encolar el mail del gerente: el envío real es del procesador, nunca de esta transacción. */
     trabajos: Trabajos;
@@ -228,6 +231,7 @@ export async function crearAltaEnTransaccion(
     zonaHoraria: alta.zonaHoraria,
   });
   await tx.sucursales.sembrar(empresa.id, NOMBRE_DE_LA_PRIMERA_SUCURSAL);
+  const efectivoId = await tx.efectivo.sembrar(empresa.id);
 
   // Los módulos iniciales: los de la marca que el plan incluye, con las reglas de la activación manual.
   const modulos = decidirModulosIniciales(catalogoDeModulos, marca.valor.modulosIniciales, [
@@ -266,6 +270,14 @@ export async function crearAltaEnTransaccion(
     entidad: "empresa",
     entidadId: empresa.id,
     despues: { tenantId, marcaId, estado: empresa.estado },
+  });
+  await tx.auditoria.registrar({
+    empresaId: empresa.id,
+    actorPersonaId: null,
+    accion: "MEDIO_DE_PAGO_CREADO",
+    entidad: "medio_de_pago",
+    entidadId: efectivoId,
+    despues: { tipo: "EFECTIVO", nombre: null, activo: true, origen: "alta" },
   });
   if (versionDePlanId !== null) {
     await tx.auditoria.registrar({

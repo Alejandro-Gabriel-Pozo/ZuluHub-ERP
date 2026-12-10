@@ -29,6 +29,7 @@ import { crearTokensHmac } from "../../src/adaptadores/tokens/tokens-hmac";
 import { REGLAS_DE_PLATAFORMA } from "../../src/capacidades/permisos/plataforma";
 import { CATALOGO_DE_PERILLAS } from "../../src/capacidades/planes/perillas";
 import type { ContextoDePlataforma } from "../../src/contexto/contexto";
+import { crearSiembraDeEfectivo, type CajaDb } from "../../src/modulos/caja/publico";
 import {
   crearRepositorioDeEmpresas,
   crearRepositorioDeSucursales,
@@ -105,6 +106,7 @@ export const PASOS_DEL_ALTA = [
   "plan",
   "empresa",
   "sucursal",
+  "efectivo",
   "modulos",
   "invitacion",
   "trabajo",
@@ -149,6 +151,11 @@ function conFallaDespuesDe(paso: PasoDelAlta, tx: TxDeAltaDePrueba): TxDeAltaDeP
       return {
         ...tx,
         sucursales: { ...tx.sucursales, sembrar: (...a) => despues(tx.sucursales.sembrar(...a)) },
+      };
+    case "efectivo":
+      return {
+        ...tx,
+        efectivo: { sembrar: (...a) => despues(tx.efectivo.sembrar(...a)) },
       };
     case "modulos":
       return {
@@ -217,6 +224,7 @@ export function crearEntornoDeAlta(
         tenants: crearRepositorioDeTenants(db.withTables<TenantsDb>()),
         empresas: crearRepositorioDeEmpresas(db.withTables<EmpresasDb>()),
         sucursales: crearRepositorioDeSucursales(db.withTables<EmpresasDb>()),
+        efectivo: crearSiembraDeEfectivo(db.withTables<CajaDb>()),
         invitaciones: crearRepositorioDeInvitaciones(db.withTables<IdentidadDb>()),
         personas: crearRepositorioDePersonas(db.withTables<IdentidadDb>()),
         membresias: crearMembresiasParaPlataforma(db.withTables<MembresiasParaPlataformaDb>()),
@@ -400,6 +408,7 @@ const TABLAS_DEL_ALTA = {
   tenants: "select count(*) from tenant",
   empresas: "select count(*) from empresa",
   sucursales: "select count(*) from sucursal",
+  mediosDePago: "select count(*) from medio_de_pago",
   asignaciones: "select count(*) from plan_de_tenant",
   modulos: "select count(*) from modulo_de_empresa",
   invitaciones: "select count(*) from invitacion",
@@ -423,13 +432,14 @@ export const DELTA_DE_UN_ALTA_CON_TENANT_NUEVO: HuellaDelAlta = {
   tenants: 1,
   empresas: 1,
   sucursales: 1,
+  mediosDePago: 1,
   asignaciones: 1,
   modulos: 0,
   invitaciones: 1,
   invitacionesDeEmpresa: 1,
   trabajos: 1,
-  // EMPRESA_ALTA + PLAN_ASIGNADO (sin módulos activos).
-  auditoriaDeEmpresa: 2,
+  // EMPRESA_ALTA + MEDIO_DE_PAGO_CREADO (el Efectivo) + PLAN_ASIGNADO (sin módulos activos).
+  auditoriaDeEmpresa: 3,
   // TENANT_ALTA + EMPRESA_ALTA.
   auditoriaDePlataforma: 2,
   claves: 1,
