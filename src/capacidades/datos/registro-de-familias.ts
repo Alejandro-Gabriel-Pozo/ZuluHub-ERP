@@ -32,13 +32,13 @@ export const DATOS_DE_FAMILIAS = {
     requiere: REQUIERE_CATALOGO,
   },
   "nombre-en-la-familia": {
-    // FAM-1: el largo (60) y el conjunto permitido viven en la primitiva, una sola vez; la base repite el 60 en su CHECK y una prueba compara las dos cifras. La pantalla no escribe ningún número.
+    // FAM-1: el largo (55) y el conjunto permitido viven en la primitiva, una sola vez; la base repite el 55 en su CHECK y una prueba compara las dos cifras. La pantalla no escribe ningún número.
     ficha: "src/primitivas/texto/nombre-en-la-familia.ts",
     propositos: [
       {
         para: "Cómo se llama un producto DENTRO de su familia en la carta y en el POS («Zero» en vez de «Coca-Cola Zero 500 cc»): opcional, único dentro de la familia sin distinguir mayúsculas y solo para mostrar; ticket, comanda, factura, stock y la página del producto llevan el nombre completo.",
         fuente:
-          "Dueño, 10/12/2026: «si» (DEC-CAT-028); ficha FICHA-FAM-familias-en-la-carta-publica-y-en-el-pos (repo de documentos); textos aceptados por delegación, fila 173 (DEC-CAT-030)",
+          "Pedernal-docs FICHA-FAM-familias-en-la-carta-publica-y-en-el-pos.md (dueño, 10/12/2026: «si»; DEC-CAT-028) y 11-especificaciones/decisiones-del-dueno-2026-11.md (fila 173, textos; DEC-CAT-030)",
       },
     ],
     consumidores: [FORMULARIO_DE_NOMBRE_EN_LA_FAMILIA],

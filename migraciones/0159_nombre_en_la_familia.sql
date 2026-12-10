@@ -3,7 +3,7 @@
 -- QUÉ HACE: agrega a `miembro_de_familia` dos columnas NULLABLE (`nombre_en_familia` y su clave de comparación) con sus CHECK y UNA única parcial por familia entre los miembros vigentes; da a la aplicación el
 -- INSERT y el UPDATE de esas dos columnas. No copia ni cambia ninguna fila: todo lo existente queda en NULL (se ve el nombre completo). El disparador `miembro_de_familia_validar` (0079) NO cambia: ya deja
 -- cambiar cualquier columna que no sea de identidad en un miembro vigente y frena todo cambio en uno quitado (un miembro quitado conserva el nombre que tenía).
--- El largo (60) vive en `src/primitivas/texto/nombre-en-la-familia.ts` (`LARGO_MAXIMO_DEL_NOMBRE_EN_LA_FAMILIA`); el CHECK lo repite y una prueba compara las dos.
+-- El largo (55) vive en `src/primitivas/texto/nombre-en-la-familia.ts` (`LARGO_MAXIMO_DEL_NOMBRE_EN_LA_FAMILIA`); el CHECK lo repite y una prueba compara las dos.
 -- Solo AGREGA (aditiva). Reversión: `migraciones/reversiones/0159_revertir_nombre_en_la_familia.sql` (FRENA si hay algún nombre cargado: se perdería lo que escribió una persona).
 -- DEPENDE de 0079 (`miembro_de_familia`) y 0025 (`texto_de_catalogo_valido`); se comprueba al empezar. Probada por `test/integracion/familias-nombre-en-la-familia-migracion.test.ts`.
 
@@ -24,7 +24,7 @@ ALTER TABLE miembro_de_familia
   ADD COLUMN nombre_en_familia_clave text;
 
 ALTER TABLE miembro_de_familia
-  ADD CONSTRAINT miembro_nombre_en_familia_ck CHECK (nombre_en_familia IS NULL OR texto_de_catalogo_valido(nombre_en_familia, 60)),
+  ADD CONSTRAINT miembro_nombre_en_familia_ck CHECK (nombre_en_familia IS NULL OR texto_de_catalogo_valido(nombre_en_familia, 55)),
   -- La clave existe si y solo si hay nombre; NFC y minúsculas pueden alargar el texto: 3 veces el largo del nombre.
   ADD CONSTRAINT miembro_nombre_en_familia_clave_ck CHECK (
     (nombre_en_familia IS NULL) = (nombre_en_familia_clave IS NULL)

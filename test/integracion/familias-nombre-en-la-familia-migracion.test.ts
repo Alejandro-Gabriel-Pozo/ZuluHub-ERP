@@ -126,7 +126,7 @@ describe.skipIf(base === null)("migración 0159: nombre dentro de la familia", (
     ).rejects.toThrow();
   });
 
-  it("la base rechaza nombre sin clave, clave sin nombre, un nombre de más de 60 y uno con caracteres fuera de la lista", async () => {
+  it("la base rechaza nombre sin clave, clave sin nombre, un nombre de más de 55 y uno con caracteres fuera de la lista", async () => {
     const f = await armar(empresa);
     const cambiar = (texto: string) =>
       intentar(
@@ -141,13 +141,13 @@ describe.skipIf(base === null)("migración 0159: nombre dentro de la familia", (
       /23514:miembro_nombre_en_familia_clave_ck/,
     );
     expect(
-      await cambiar(`nombre_en_familia = '${"a".repeat(61)}', nombre_en_familia_clave = 'a'`),
+      await cambiar(`nombre_en_familia = '${"a".repeat(56)}', nombre_en_familia_clave = 'a'`),
     ).toMatch(/23514:miembro_nombre_en_familia_ck/);
     expect(await cambiar("nombre_en_familia = '<b>', nombre_en_familia_clave = '<b>'")).toMatch(
       /23514:miembro_nombre_en_familia_ck/,
     );
     expect(
-      await cambiar(`nombre_en_familia = '${"a".repeat(60)}', nombre_en_familia_clave = 'a'`),
+      await cambiar(`nombre_en_familia = '${"a".repeat(55)}', nombre_en_familia_clave = 'a'`),
     ).toBe(1);
   });
 
