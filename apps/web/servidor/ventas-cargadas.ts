@@ -1,7 +1,7 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
+import type { ErrorPublico, Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import {
   crearElConceptoDeVentaCargada,
   darDeAltaElPuntoDeVentaExterno,
@@ -14,16 +14,24 @@ import {
   type PuntoParaLaPantalla,
 } from "../../../src/composicion/venta-sin-emision-web";
 import {
+  leerLosDatosParaCargar,
+  type DatosParaCargarParaLaPantalla,
+  type DependenciasDeDatosParaCargarWeb,
+} from "../../../src/composicion/datos-para-cargar-web";
+import { cargarUnComprobante } from "../../../src/composicion/carga-manual-de-comprobantes-web";
+import {
   leerElDetalleDelComprobanteCargado,
   leerLaListaDeComprobantesCargados,
   type DependenciasDeComprobantesCargadosWeb,
   type DetalleParaLaPantalla,
   type ListaParaLaPantalla,
 } from "../../../src/composicion/comprobantes-cargados-web";
+import { LINEAS_MAXIMAS_POR_COMPROBANTE } from "../../../src/primitivas/comprobante-fiscal/desglose";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import {
   RUTA_DE_CONCEPTOS_DE_VENTA_CARGADA,
   RUTA_DE_PUNTOS_DE_VENTA_EXTERNOS,
+  RUTA_DE_VENTAS_CARGADAS,
 } from "../ui/plantillas/ventas-cargadas/rutas-de-ventas-cargadas";
 import { TIPOS_CON_NUMERO_INICIAL } from "../ui/plantillas/ventas-cargadas/modelo-de-ventas-cargadas";
 import type { ResultadoDeAccion } from "./acciones";
@@ -49,6 +57,11 @@ const dependencias: DependenciasDeVentaSinEmisionWeb = {
 const dependenciasDeLaLista: DependenciasDeComprobantesCargadosWeb = {
   consultas: web.consultasDeVentaSinEmision,
   consultasDeIdentidad: web.consultasDeIdentidad,
+  respuesta: dependenciasDeSesion.respuesta,
+};
+
+const dependenciasDeLaCarga: DependenciasDeDatosParaCargarWeb = {
+  consultas: web.consultasDeVentaSinEmision,
   respuesta: dependenciasDeSesion.respuesta,
 };
 
@@ -161,3 +174,77 @@ export async function desactivarElConceptoDeLaPantalla(
   revalidatePath(RUTA_DE_CONCEPTOS_DE_VENTA_CARGADA);
   redirect(RUTA_DE_CONCEPTOS_DE_VENTA_CARGADA);
 }
+
+/**
+ * Lo que el formulario «Cargar comprobante» necesita (CVC-3c-2; `ventas_cargadas.cargar`): los puntos activos de la sucursal con sus letras y el siguiente número, los conceptos y los medios. La sucursal es la
+ * elegida en el dispositivo (la cookie que valida el servidor en cada pedido); con dos abiertas y ninguna elegida vuelve el código de «Elegí una sucursal.». Leer NO escribe.
+ */
+export async function cargarLosDatosParaCargar(
+  contexto: ContextoOperativo,
+): Promise<Respuesta<DatosParaCargarParaLaPantalla>> {
+  const sucursales = await sucursalDelPedido(contexto);
+  const elegida = sucursales.ok ? sucursales.dato.elegida : null;
+  return leerLosDatosParaCargar(
+    dependenciasDeLaCarga,
+    contexto,
+    elegida === null ? {} : { sucursalElegida: elegida },
+  );
+}
+
+/** Los renglones del formulario llegan como `concepto-N`, `alicuota-N` e `importe-N` (N desde 0); se cortan en el primero que falta y no pasan del tope del servidor. */
+const renglonesDe = (datos: FormData): readonly Record<string, string>[] => {
+  const renglones: Record<string, string>[] = [];
+  for (let i = 0; i < LINEAS_MAXIMAS_POR_COMPROBANTE; i += 1) {
+    const concepto = datos.get(`concepto-${i}`);
+    if (concepto === null) break;
+    renglones.push({
+      conceptoId: textoDe(datos, `concepto-${i}`),
+      alicuota: textoDe(datos, `alicuota-${i}`),
+      importe: textoDe(datos, `importe-${i}`),
+    });
+  }
+  return renglones;
+};
+
+/** Un campo opcional vacío no se manda (el servidor lo toma como ausente). */
+const opcionalDe = (datos: FormData, nombre: string): string | null => {
+  const escrito = textoDe(datos, nombre).trim();
+  return escrito === "" ? null : escrito;
+};
+
+/**
+ * Carga la factura (CVC-3c-2): la empresa, la persona y la sucursal las decide el servidor; la clave es el id del intento que ligó la página (doble clic y reintento son UNA carga). El cobro es un medio de pago
+ * o «Pendiente de cobro» (a cuenta). Sale bien con `{ guardado }` (la pantalla ofrece «Cargar otro»); si no, devuelve el error ya traducido y el formulario conserva lo escrito.
+ */
+export async function cargarLaFacturaDeLaPantalla(
+  clave: string,
+  sucursalElegida: string,
+  datos: FormData,
+): Promise<ResultadoDeCarga> {
+  const medio = textoDe(datos, "cobro");
+  const respuesta = await conLaEmpresa((contexto) =>
+    cargarUnComprobante(dependencias, contexto, {
+      clave,
+      sucursalElegida,
+      puntoId: textoDe(datos, "punto"),
+      tipo: `FACTURA_${textoDe(datos, "letra")}`,
+      numero: enteroDe(textoDe(datos, "numero")),
+      fecha: textoDe(datos, "fecha"),
+      receptorDocumento: opcionalDe(datos, "documento"),
+      receptorNombre: opcionalDe(datos, "nombre"),
+      lineas: renglonesDe(datos),
+      total: textoDe(datos, "total"),
+      cobro: medio === "PENDIENTE" ? { tipo: "A_CUENTA" } : { tipo: "MEDIO", medioDePagoId: medio },
+      cae: opcionalDe(datos, "cae"),
+    }),
+  );
+  if (!respuesta.ok) return { error: respuesta.error, guardado: null };
+  revalidatePath(RUTA_DE_VENTAS_CARGADAS);
+  return { error: null, guardado: { id: respuesta.dato.id } };
+}
+
+/** Lo que devuelve la acción de carga: el error ya traducido, o el comprobante guardado. */
+export type ResultadoDeCarga = Readonly<{
+  error: ErrorPublico | null;
+  guardado: Readonly<{ id: string }> | null;
+}>;

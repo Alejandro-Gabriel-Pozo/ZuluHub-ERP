@@ -1,0 +1,139 @@
+import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
+import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
+import { confirmarDatosFiscales } from "../integracion/venta-sin-emision-casos-apoyo";
+import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
+import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
+
+/**
+ * «CARGAR COMPROBANTE» (CVC-3c-2) de punta a punta en la app REAL con un navegador real y un Postgres real. El GERENTE llega por el MENÚ de Ventas a la lista, toca «Cargar comprobante» y, sin puntos de venta externos,
+ * ve por qué no puede cargar; con un punto y un concepto carga una factura A (tocar «Guardar» dos veces seguidas deja UN comprobante y UNA auditoría), ve «Comprobante guardado» y «Cargar otro» abre el formulario con el
+ * número siguiente sugerido; repetir el mismo número dice «Ese número ya está cargado en este punto de venta. Revisá el número de tu papel.» y deja uno solo.
+ */
+const base = inject("baseDePruebas");
+
+describe.skipIf(base === null)("recorrido de «Cargar comprobante»", () => {
+  let mundo: MundoDelRecorrido;
+  let navegador: Browser;
+  let contexto: BrowserContext;
+  let pagina: Page;
+  let vigilante: Vigilante;
+
+  const dueno = () => mundo.mundo.dueno;
+  const ir = async (ruta: string) => {
+    await pagina.goto(`${mundo.url}${ruta}`);
+    await pagina.waitForLoadState("networkidle");
+  };
+  const sinViolacionesDeAxe = async () => expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+  const contar = async (sql: string, parametros: unknown[]) =>
+    Number((await dueno().query<{ n: string }>(sql, parametros)).rows[0]?.n);
+  const comprobantes = () =>
+    contar("select count(*)::text as n from comprobante_de_venta_cargado where empresa_id = $1", [
+      mundo.empresa,
+    ]);
+  const auditorias = () =>
+    contar(
+      "select count(*)::text as n from auditoria_empresa where empresa_id = $1 and accion = 'COMPROBANTE_DE_VENTA_CARGADO_CREADO'",
+      [mundo.empresa],
+    );
+
+  beforeAll(async () => {
+    if (base === null) return;
+    mundo = await armarMundoDelRecorrido(base, {
+      modulosAdicionales: ["clientes", "venta_sin_emision"],
+      activarModulosEnDesarrollo: true,
+    });
+    const c = dueno();
+    const { persona_id: persona } = (
+      await c.query<{ persona_id: string }>(
+        "select persona_id from membresia where empresa_id = $1 limit 1",
+        [mundo.empresa],
+      )
+    ).rows[0] as { persona_id: string };
+    const { id: emisor } = (
+      await c.query<{ id: string }>(
+        "select id from emisor where empresa_id = $1 and es_principal",
+        [mundo.empresa],
+      )
+    ).rows[0] as { id: string };
+    // La empresa del recorrido nace sin datos fiscales: sin la condición del emisor no hay letra que ofrecer (falla cerrado).
+    await confirmarDatosFiscales(
+      c,
+      mundo.empresa,
+      emisor,
+      persona,
+      90,
+      "RESPONSABLE_INSCRIPTO",
+      "2020-01-01T03:00:00Z",
+    );
+    const ejecutable = process.env["PEDERNAL_NAVEGADOR"];
+    navegador = await chromium.launch({
+      ...(ejecutable === undefined || ejecutable === "" ? {} : { executablePath: ejecutable }),
+      args: ["--no-proxy-server"],
+    });
+    contexto = await navegador.newContext({ ignoreHTTPSErrors: true });
+    await contexto.addCookies([...mundo.cookies]);
+    pagina = await contexto.newPage();
+    vigilante = await vigilar(pagina, HOST_DEL_RECORRIDO);
+  });
+  afterAll(async () => {
+    await navegador?.close();
+    await mundo?.cerrar();
+  });
+
+  it("el gerente llega desde el menú de Ventas, toca «Cargar comprobante» y, sin puntos de venta externos, ve por qué no puede cargar", async () => {
+    await ir("/ventas/tickets-del-dia");
+    await pagina
+      .getByRole("navigation", { name: "Navegación principal" })
+      .getByText("Ventas", { exact: true })
+      .first()
+      .click();
+    await pagina
+      .getByRole("navigation", { name: "Navegación principal" })
+      .getByRole("link", { name: "Comprobantes de venta cargados", exact: true })
+      .click();
+    await pagina.waitForURL("**/ventas-cargadas");
+    await pagina.getByRole("link", { name: "Cargar comprobante" }).click();
+    await pagina.waitForURL("**/ventas-cargadas/cargar");
+    await pagina.getByText("Todavía no hay puntos de venta externos en esta sucursal.").waitFor();
+    expect(await pagina.getByRole("button", { name: "Guardar" }).count()).toBe(0);
+    await sinViolacionesDeAxe();
+  });
+
+  it("con un punto y un concepto: carga una factura A; el doble clic deja UN comprobante y UNA auditoría; «Cargar otro» sugiere el número siguiente y repetir el número lo rechaza con su texto", async () => {
+    await ir("/ventas-cargadas/puntos-de-venta");
+    await pagina.getByLabel("Número del punto de venta externo").fill("7");
+    await pagina.getByLabel("Sucursal", { exact: true }).selectOption({ index: 1 });
+    await pagina.getByRole("button", { name: "Guardar" }).click();
+    await pagina.getByText("00007", { exact: true }).waitFor();
+    await ir("/ventas-cargadas/conceptos");
+    await pagina.getByLabel("Nuevo concepto").fill("Alojamiento");
+    await pagina.getByRole("button", { name: "Guardar" }).click();
+    await pagina.getByText("Alojamiento", { exact: true }).waitFor();
+
+    await ir("/ventas-cargadas/cargar");
+    await pagina.getByLabel("Número", { exact: true }).fill("434");
+    await pagina.getByLabel("Importe", { exact: true }).fill("100000");
+    await pagina.getByLabel("Medio de pago").selectOption("PENDIENTE");
+    await pagina.getByText("Total: 121000.00").waitFor();
+    await sinViolacionesDeAxe();
+    await pagina.getByRole("button", { name: "Guardar" }).dblclick();
+    await pagina.getByText("Comprobante guardado").waitFor();
+    expect(await comprobantes()).toBe(1);
+    expect(await auditorias()).toBe(1);
+
+    await pagina.getByRole("link", { name: "Cargar otro" }).click();
+    await pagina.waitForURL("**/ventas-cargadas/cargar");
+    await pagina.getByLabel("Número", { exact: true }).waitFor();
+    expect(await pagina.getByLabel("Número", { exact: true }).inputValue()).toBe("435");
+    await pagina.getByLabel("Número", { exact: true }).fill("434");
+    await pagina.getByLabel("Importe", { exact: true }).fill("100000");
+    await pagina.getByLabel("Medio de pago").selectOption("PENDIENTE");
+    await pagina.getByRole("button", { name: "Guardar" }).click();
+    await pagina
+      .getByText("Ese número ya está cargado en este punto de venta. Revisá el número de tu papel.")
+      .waitFor();
+    expect(await comprobantes()).toBe(1);
+    expect(await auditorias()).toBe(1);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+});

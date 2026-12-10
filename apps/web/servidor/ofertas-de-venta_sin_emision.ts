@@ -21,6 +21,7 @@ export async function ofertasDeVentasCargadas(
     permisos !== null && permisos.acciones.includes(accion);
   return {
     ver: puede("ventas_cargadas.ver"),
+    cargar: puede("ventas_cargadas.cargar"),
     administrarPuntos: puede("ventas_cargadas.administrar_puntos_de_venta"),
     administrarConceptos: puede("ventas_cargadas.administrar_conceptos"),
   };

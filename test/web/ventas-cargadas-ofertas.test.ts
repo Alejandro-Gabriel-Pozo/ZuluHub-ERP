@@ -52,6 +52,17 @@ describe("ofertasDeVentasCargadas", () => {
     permisos(["ventas_cargadas.ver"]);
     expect(await ofertas()).toEqual({
       ver: true,
+      cargar: false,
+      administrarPuntos: false,
+      administrarConceptos: false,
+    });
+  });
+
+  it("cargar un comprobante sale con SU acción, aunque no pueda administrar nada", async () => {
+    permisos(["ventas_cargadas.ver", "ventas_cargadas.cargar"]);
+    expect(await ofertas()).toEqual({
+      ver: true,
+      cargar: true,
       administrarPuntos: false,
       administrarConceptos: false,
     });
@@ -61,12 +72,14 @@ describe("ofertasDeVentasCargadas", () => {
     permisos(["ventas_cargadas.ver", "ventas_cargadas.administrar_puntos_de_venta"]);
     expect(await ofertas()).toEqual({
       ver: true,
+      cargar: false,
       administrarPuntos: true,
       administrarConceptos: false,
     });
     permisos(["ventas_cargadas.ver", "ventas_cargadas.administrar_conceptos"]);
     expect(await ofertas()).toEqual({
       ver: true,
+      cargar: false,
       administrarPuntos: false,
       administrarConceptos: true,
     });
@@ -76,6 +89,7 @@ describe("ofertasDeVentasCargadas", () => {
     permisos(["ventas_cargadas.administrar_conceptos"]);
     expect(await ofertas()).toEqual({
       ver: false,
+      cargar: false,
       administrarPuntos: false,
       administrarConceptos: true,
     });
@@ -85,6 +99,7 @@ describe("ofertasDeVentasCargadas", () => {
     permisos([]);
     expect(await ofertas()).toEqual({
       ver: false,
+      cargar: false,
       administrarPuntos: false,
       administrarConceptos: false,
     });
@@ -94,12 +109,14 @@ describe("ofertasDeVentasCargadas", () => {
     mundo.respuesta = err("SIN_PERMISO");
     expect(await ofertas()).toEqual({
       ver: false,
+      cargar: false,
       administrarPuntos: false,
       administrarConceptos: false,
     });
     mundo.falla = true;
     expect(await ofertas()).toEqual({
       ver: false,
+      cargar: false,
       administrarPuntos: false,
       administrarConceptos: false,
     });

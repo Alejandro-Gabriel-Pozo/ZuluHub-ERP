@@ -8,3 +8,6 @@ export const RUTA_DE_CONCEPTOS_DE_VENTA_CARGADA = `${RUTA_DE_VENTAS_CARGADAS}/co
 /** El detalle de un comprobante cargado (CVC-3b-2, S-7 de la ficha CVC-3b): `/ventas-cargadas/{id}`; las rutas fijas (`conceptos`, `puntos-de-venta`) ganan. El id es un UUID que sale de la consulta del servidor. */
 export const rutaDelComprobanteCargado = (comprobanteId: string): string =>
   `${RUTA_DE_VENTAS_CARGADAS}/${comprobanteId}`;
+
+/** La pantalla «Cargar comprobante» (CVC-3c-2): `/ventas-cargadas/cargar`; las rutas fijas ganan a `/[id]`. */
+export const RUTA_DE_CARGAR_COMPROBANTE = `${RUTA_DE_VENTAS_CARGADAS}/cargar`;

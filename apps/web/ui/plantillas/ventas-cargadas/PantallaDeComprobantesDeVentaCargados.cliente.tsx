@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Boton } from "../../componentes/Boton.cliente";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
+import { Pila } from "../../primitivas/Pila";
 import { Superposicion } from "../../patrones/Superposicion";
 import {
   opcionesDelPanel,
@@ -16,9 +17,9 @@ export type PropsDePantallaDeComprobantesDeVentaCargados = Readonly<{
   ofertas: OfertasDeVentasCargadas;
   textos: Pick<
     TextosDeVentasCargadas,
-    "administrar" | "cerrar" | "puntosTitulo" | "conceptosTitulo"
+    "administrar" | "cargar" | "cerrar" | "puntosTitulo" | "conceptosTitulo"
   >;
-  rutas: Readonly<{ puntos: string; conceptos: string }>;
+  rutas: Readonly<{ puntos: string; conceptos: string; cargar: string }>;
 }>;
 
 /**
@@ -33,38 +34,43 @@ export function PantallaDeComprobantesDeVentaCargados({
   rutas,
 }: PropsDePantallaDeComprobantesDeVentaCargados) {
   const [abierto, setAbierto] = useState(false);
-  if (!seOfreceAdministrar(ofertas)) return null;
   const opciones = opcionesDelPanel(ofertas, textos, rutas);
+  if (!seOfreceAdministrar(ofertas) && !ofertas.cargar) return null;
   return (
-    <div>
-      <Boton
-        variante="secundaria"
-        alTocar={() => {
-          setAbierto(true);
-        }}
-      >
-        {textos.administrar}
-      </Boton>
-      <Superposicion
-        abierta={abierto}
-        titulo={textos.administrar}
-        proposito="detalle"
-        cerrable
-        etiquetaDeCerrar={textos.cerrar}
-        alCerrar={() => {
-          setAbierto(false);
-        }}
-      >
-        <ul className={estilos["opciones"]}>
-          {opciones.map((opcion) => (
-            <li key={opcion.clave}>
-              <EnlaceDeAccion href={opcion.href} variante="secundaria">
-                {opcion.etiqueta}
-              </EnlaceDeAccion>
-            </li>
-          ))}
-        </ul>
-      </Superposicion>
-    </div>
+    <Pila direccion="fila" separacion={2} envolver>
+      {ofertas.cargar ? <EnlaceDeAccion href={rutas.cargar}>{textos.cargar}</EnlaceDeAccion> : null}
+      {seOfreceAdministrar(ofertas) ? (
+        <div>
+          <Boton
+            variante="secundaria"
+            alTocar={() => {
+              setAbierto(true);
+            }}
+          >
+            {textos.administrar}
+          </Boton>
+          <Superposicion
+            abierta={abierto}
+            titulo={textos.administrar}
+            proposito="detalle"
+            cerrable
+            etiquetaDeCerrar={textos.cerrar}
+            alCerrar={() => {
+              setAbierto(false);
+            }}
+          >
+            <ul className={estilos["opciones"]}>
+              {opciones.map((opcion) => (
+                <li key={opcion.clave}>
+                  <EnlaceDeAccion href={opcion.href} variante="secundaria">
+                    {opcion.etiqueta}
+                  </EnlaceDeAccion>
+                </li>
+              ))}
+            </ul>
+          </Superposicion>
+        </div>
+      ) : null}
+    </Pila>
   );
 }

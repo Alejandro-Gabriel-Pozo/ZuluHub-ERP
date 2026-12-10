@@ -2,9 +2,11 @@
 
 import type { ResultadoDeAccion } from "../../../servidor/acciones";
 import {
+  cargarLaFacturaDeLaPantalla,
   crearElConceptoDeLaPantalla,
   darDeAltaElPuntoDeLaPantalla,
   desactivarElConceptoDeLaPantalla,
+  type ResultadoDeCarga,
 } from "../../../servidor/ventas-cargadas";
 
 // Las acciones de servidor de las pantallas de «Comprobantes de venta cargados» (CVC-3a-2), expuestas a Next. Finas a propósito (ADR-015, punto 2): la directiva `"use server"` tiene que ser lo primero de este archivo,
@@ -42,4 +44,15 @@ export async function desactivarConceptoAccion(
   void previo;
   void datos;
   return desactivarElConceptoDeLaPantalla(conceptoId, versionEsperada);
+}
+
+/** La carga de una factura (CVC-3c-2): el id del intento (la clave de idempotencia) y la sucursal elegida los liga la página con `.bind`; repetir el envío manda la misma clave y no duplica. */
+export async function cargarFacturaAccion(
+  clave: string,
+  sucursalElegida: string,
+  previo: ResultadoDeCarga,
+  datos: FormData,
+): Promise<ResultadoDeCarga> {
+  void previo;
+  return cargarLaFacturaDeLaPantalla(clave, sucursalElegida, datos);
 }
