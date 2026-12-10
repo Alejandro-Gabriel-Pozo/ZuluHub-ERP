@@ -188,6 +188,7 @@ describe("PantallaDeCargaDeComprobante", () => {
     await render(cargar(() => Promise.resolve({ error: GENERICO, guardado: null })));
     await userEvent.fill(page.getByLabelText("Importe"), "100,00");
     await userEvent.selectOptions(page.getByLabelText("Medio de pago"), "PENDIENTE");
+    await userEvent.fill(page.getByLabelText("Número de documento"), "20-12345678-6");
     tocar(page.getByRole("button", { name: "Guardar" }));
     await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
     await expect.element(page.getByLabelText("Importe")).toHaveValue("100,00");

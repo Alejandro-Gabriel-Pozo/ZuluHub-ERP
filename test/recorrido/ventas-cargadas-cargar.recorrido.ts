@@ -1,5 +1,6 @@
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
+import { cuitUnico } from "../integracion/unicos";
 import { confirmarDatosFiscales } from "../integracion/venta-sin-emision-casos-apoyo";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
@@ -10,6 +11,8 @@ import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilan
  * número siguiente sugerido; repetir el mismo número dice «Ese número ya está cargado en este punto de venta. Revisá el número de tu papel.» y deja uno solo.
  */
 const base = inject("baseDePruebas");
+/** Un CUIT válido: la letra A exige el del receptor. */
+const CUIT_DEL_RECEPTOR = cuitUnico();
 
 describe.skipIf(base === null)("recorrido de «Cargar comprobante»", () => {
   let mundo: MundoDelRecorrido;
@@ -114,6 +117,7 @@ describe.skipIf(base === null)("recorrido de «Cargar comprobante»", () => {
     await pagina.getByLabel("Número", { exact: true }).fill("434");
     await pagina.getByLabel("Importe", { exact: true }).fill("100000");
     await pagina.getByLabel("Medio de pago").selectOption("PENDIENTE");
+    await pagina.getByLabel("Número de documento").fill(CUIT_DEL_RECEPTOR);
     await pagina.getByText("Total: 121000.00").waitFor();
     await sinViolacionesDeAxe();
     await pagina.getByRole("button", { name: "Guardar" }).dblclick();
@@ -128,6 +132,7 @@ describe.skipIf(base === null)("recorrido de «Cargar comprobante»", () => {
     await pagina.getByLabel("Número", { exact: true }).fill("434");
     await pagina.getByLabel("Importe", { exact: true }).fill("100000");
     await pagina.getByLabel("Medio de pago").selectOption("PENDIENTE");
+    await pagina.getByLabel("Número de documento").fill(CUIT_DEL_RECEPTOR);
     await pagina.getByRole("button", { name: "Guardar" }).click();
     await pagina
       .getByText("Ese número ya está cargado en este punto de venta. Revisá el número de tu papel.")

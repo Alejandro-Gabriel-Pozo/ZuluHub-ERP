@@ -153,6 +153,7 @@ describe("cuándo se ofrece «Guardar»", () => {
     fecha: "2026-12-10",
     numero: "434",
     cobro: "PENDIENTE",
+    documento: "20123456786",
     totales: totalesDeLaCarga("A", [renglon("10.00")]),
   };
 
@@ -163,6 +164,12 @@ describe("cuándo se ofrece «Guardar»", () => {
     expect(sePuedeGuardarLaCarga({ ...completo, fecha: "" })).toBe(false);
     expect(sePuedeGuardarLaCarga({ ...completo, cobro: "" })).toBe(false);
     expect(sePuedeGuardarLaCarga({ ...completo, totales: null })).toBe(false);
+  });
+
+  it("en la letra A hace falta el documento del receptor (el servidor exige el CUIT); en la B y la C es opcional", () => {
+    expect(sePuedeGuardarLaCarga({ ...completo, documento: "  " })).toBe(false);
+    expect(sePuedeGuardarLaCarga({ ...completo, letra: "B", documento: "" })).toBe(true);
+    expect(sePuedeGuardarLaCarga({ ...completo, letra: "C", documento: "" })).toBe(true);
   });
 
   it("el número es un entero positivo escrito con dígitos (el rango lo decide el servidor)", () => {

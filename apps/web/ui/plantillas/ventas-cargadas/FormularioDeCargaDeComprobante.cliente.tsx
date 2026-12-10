@@ -260,7 +260,7 @@ export function FormularioDeCargaDeComprobante({
             ayuda={textos.caeAyuda}
           />
           {resultado.error === null ? null : <ErrorDeRespuesta error={resultado.error} />}
-          {sePuedeGuardarLaCarga({ puntoId, letra, fecha, numero, cobro, totales }) ? (
+          {sePuedeGuardarLaCarga({ puntoId, letra, fecha, numero, cobro, documento, totales }) ? (
             <BotonDeEnvio>{textos.guardar}</BotonDeEnvio>
           ) : (
             <Boton deshabilitado>{textos.guardar}</Boton>
