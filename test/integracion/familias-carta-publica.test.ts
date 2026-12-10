@@ -66,7 +66,7 @@ describe.skipIf(base === null)("la carta pública con familias (FAM-2a, 0160)", 
     }
     const familia = randomUUID();
     await q(
-      "insert into familia_de_producto (id, empresa_id, nombre, nombre_clave, agrupar_en_carta) values ($1, $2, 'Gaseosas 500 cc', 'gaseosas 500 cc', true)",
+      "insert into familia_de_producto (id, empresa_id, nombre, nombre_clave, agrupar_en_carta, forma_en_la_carta) values ($1, $2, 'Gaseosas 500 cc', 'gaseosas 500 cc', true, 'EN_FILA')",
       [familia, e.empresa],
     );
     for (const [i, nombre] of ["Zero", null, "Lima"].entries()) {
@@ -91,8 +91,23 @@ describe.skipIf(base === null)("la carta pública con familias (FAM-2a, 0160)", 
           { productoId: g.ids[1], nombreEnLaFamilia: null },
           { productoId: g.ids[2], nombreEnLaFamilia: "Lima" },
         ],
+        // La forma elegida en la familia (0163) llega ya decidida; los precios son distintos y «En fila» agrupa igual.
+        forma: { tipo: "EN_FILA" },
       },
     ]);
+    // Sin forma elegida (NULL) rige la regla automática: con un precio distinto la familia sale suelta; con todos iguales, en una línea.
+    await q("update familia_de_producto set forma_en_la_carta = null where id = $1", [g.familia]);
+    expect(bebidas(await carta(en.carta1.codigo))?.familias).toBeUndefined();
+    await precioDeBase(c.dueno, {
+      empresa: en.e.empresa,
+      producto: g.ids[2],
+      precio: "2500",
+      desde: "2026-10-02T00:00:00Z",
+    });
+    expect(bebidas(await carta(en.carta1.codigo))?.familias?.[0]?.forma).toEqual({
+      tipo: "LINEA",
+      aparte: [],
+    });
     expect(b?.productos.map((p) => p.nombre).sort()).toEqual([
       "Coca-Cola 500 cc",
       "Coca-Cola Zero 500 cc",
