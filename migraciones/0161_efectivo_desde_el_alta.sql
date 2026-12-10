@@ -4,7 +4,7 @@
 --      `tipo = 'EFECTIVO' AND nombre IS NULL` (como la plataforma ya siembra la sucursal inicial). Un segundo Efectivo de la empresa lo rechaza `medio_de_pago_efectivo_uk` (23505): el alta falla cerrada. No hay función
 --      SECURITY DEFINER (la única es `contexto_firmado`).
 --   2) agrega el Efectivo a las empresas que ya existen y no lo tienen, con su constancia en `auditoria_empresa` (sin actor: lo hizo esta migración) en la misma transacción.
--- REGLA DE RECONOCIMIENTO (SUPUESTO, DEC-CAJ-120): una empresa «ya tiene» Efectivo si tiene un medio de tipo EFECTIVO, o un medio, activo o no, de cualquier otro tipo cuyo nombre sea «efectivo» sin distinguir mayúsculas ni espacios
+-- REGLA DE RECONOCIMIENTO (SUPUESTO, DEC-CAJ-121): una empresa «ya tiene» Efectivo si tiene un medio de tipo EFECTIVO, o un medio, activo o no, de cualquier otro tipo cuyo nombre sea «efectivo» sin distinguir mayúsculas ni espacios
 -- de los bordes (alguien lo creó a mano como «Otro»). A esas empresas NO se les agrega nada y quedan listadas en el aviso de esta migración. Revertir la regla: correr de nuevo el paso 2 con otra condición (una migración nueva).
 -- NO toca: la restricción única del efectivo (ya existe desde 0027), los medios existentes, los movimientos ni los arqueos. Empresas CANCELLED: no se les agrega.
 -- Reversión: `migraciones/reversiones/0161_revertir_efectivo_desde_el_alta.sql` (quita la política y el permiso; los medios agregados quedan: son datos válidos y pueden estar usados).

@@ -30,7 +30,7 @@ import {
  */
 
 export type DependenciasDeProductosWeb = Readonly<{
-  consultas: () => Pick<ConsultasDeCatalogo, "listarProductos">;
+  consultas: () => Pick<ConsultasDeCatalogo, "listarProductos" | "hayProductos">;
   respuesta: DependenciasDeRespuesta;
 }>;
 
@@ -90,6 +90,18 @@ export async function listarLosProductos(
       d.respuesta,
       paraLaPantalla,
     );
+  } catch (excepcion) {
+    return aRespuestaDeExcepcion(excepcion, d.respuesta);
+  }
+}
+
+/** ¿La empresa ya cargó algún producto? Es una LECTURA de una sola fila (`productos.ver`): no escribe ni audita. */
+export async function hayProductosCargados(
+  d: DependenciasDeProductosWeb,
+  contexto: ContextoOperativo,
+): Promise<Respuesta<boolean>> {
+  try {
+    return aRespuesta(await d.consultas().hayProductos(contexto), d.respuesta, (hay) => hay);
   } catch (excepcion) {
     return aRespuestaDeExcepcion(excepcion, d.respuesta);
   }

@@ -15,7 +15,8 @@ import type { FichaDePantalla } from "./ficha-de-mesas";
  *  4. Sin caja abierta: el aviso «Abrí la caja para cobrar» con «Abrir caja» (que lleva a la pantalla «Caja»), como la venta rápida.
  *  5. La lista de salidas del día es la maqueta M3 (`movimientos-de-dinero-de-la-jornada.html`): no está en este tramo.
  *  6. GS-CAJA (DEC-COM-053): con Gasto menor u Otro aparecen «Rubro» (obligatorio, solo con `rubros_de_gasto.ver`) y «Sucursal» (precargada con la de la caja, solo las de su alcance); sin rubros el selector
- *     queda vacío y «Registrar salida» apagado; no se ofrece crear rubros desde acá. Revertir: quitar los dos selectores y las props que los alimentan.
+ *     queda vacío y «Registrar salida» apagado, con el aviso «Todavía no hay rubros de gasto.» (solo con permiso para verlos) y, solo con `rubros_de_gasto.administrar`, el enlace «Agregar rubro» a Compras
+ *     (DEC-CAJ-119); no se crean rubros desde acá. Revertir: quitar los dos selectores y las props que los alimentan.
  * La comprueba `test/web/ficha-de-salida-de-dinero.test.ts`.
  */
 const MAQUETA_M2 = {
@@ -36,6 +37,13 @@ const IMPUTACION_DEL_GASTO = {
     "el dueño, 04/12/2026 (imputación de la salida de dinero por rubro y sucursal; los campos «Rubro» y «Sucursal» solo con Gasto menor u Otro, con textos ya aprobados) y sus permisos (DEC-COM-052)",
   donde:
     "arquitectura/decisiones/registro/DEC-COM-053.json y DEC-COM-052.json; Pedernal-docs 11-especificaciones/compras-gastos-y-servicios-diseno-2026-12-03.md",
+} as const;
+/** Sin rubros cargados (DEC-CAJ-119): el texto «Todavía no hay rubros de gasto.» y el enlace «Agregar rubro» (texto ya aprobado de Gastos) los aceptó el dueño por delegación de textos (fila 173) el 10/12/2026. */
+const SIN_RUBROS = {
+  decidio:
+    "el dueño, por la delegación de textos de la fila 173 (10/12/2026, hallazgo H2 del informe de Usuario 0): el aviso «Todavía no hay rubros de gasto.» y el enlace «Agregar rubro» hacia Compras, con textos ya aprobados de Gastos",
+  donde:
+    "arquitectura/decisiones/registro/DEC-CAJ-119.json; Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md, fila 173",
 } as const;
 const USO_DEL_FORMULARIO = "FormularioDeSalidaDeDinero.cliente.tsx";
 const USO_DEL_MODELO = "modelo-de-salida-de-dinero.ts (categorías)";
@@ -76,6 +84,12 @@ export const FICHA_DE_SALIDA_DE_DINERO = {
       sinPermiso: "APAGADO",
     },
     {
+      id: "agregar-rubro",
+      texto: "compras.gasto.agregar_rubro",
+      hace: { navega: "/compras/rubros-de-gasto" },
+      sinPermiso: "AUSENTE",
+    },
+    {
       id: "abrir-caja",
       texto: "caja.sesion.abrir",
       hace: { navega: "/caja" },
@@ -110,6 +124,8 @@ export const FICHA_DE_SALIDA_DE_DINERO = {
     "ventas.cobro.abri_la_caja": { usos: ["PantallaDeSalidaDeDinero.tsx"], fuente: REUTILIZADO },
     "caja.sesion.abrir": { usos: ["PantallaDeSalidaDeDinero.tsx"], fuente: REUTILIZADO },
     "selector.elegir_una_opcion": { usos: [USO_DEL_FORMULARIO], fuente: REUTILIZADO },
+    "caja.salida.sin_rubros": { usos: [USO_DEL_FORMULARIO], fuente: SIN_RUBROS },
+    "compras.gasto.agregar_rubro": { usos: [USO_DEL_FORMULARIO], fuente: SIN_RUBROS },
     "compras.gasto.rubro": { usos: [USO_DEL_FORMULARIO], fuente: IMPUTACION_DEL_GASTO },
     "sucursal.etiqueta": { usos: [USO_DEL_FORMULARIO], fuente: IMPUTACION_DEL_GASTO },
   },

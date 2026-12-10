@@ -1,10 +1,10 @@
 {
   "id": "DEC-CAJ-119",
   "fecha": "2026-12-10",
-  "quien": "dueño",
-  "tipo": "CLIENTE",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
   "estado": "CONFIRMADA",
-  "decision": "El medio de pago «Efectivo» existe desde que existe la empresa: se crea con el alta y se agrega a las empresas existentes que no lo tienen.",
-  "que_cambia": "Medios de pago nunca arranca vacío ni deja crear un segundo Efectivo a mano; crear la primera caja reutiliza ese medio. Revertir: sacar la llamada del alta y la función de la base (reversión 0161); los Efectivo ya agregados quedan.",
-  "donde": "Respuesta del dueño del 10/12/2026, vía Padre: «sí, efectivo desde el arranque»; migraciones/0161_efectivo_desde_el_alta.sql; src/plataforma/casos-de-uso/alta-nucleo.ts"
+  "decision": "En «Salida de dinero», sin rubros cargados dice «Todavía no hay rubros de gasto.» y quien administra rubros ve «Agregar rubro».",
+  "que_cambia": "Un texto nuevo y un enlace de Caja a Compras → Rubros de gasto, solo para quien tiene rubros_de_gasto.administrar. No crea nada desde Caja (respeta DEC-COM-053). Sin dinero, permisos nuevos ni fiscal. Revertir: quitar la prop puedeAdministrarRubros y el texto.",
+  "donde": "Fila 173 de decisiones-del-dueno-2026-11.md (delegación de textos al orquestador), 10/12/2026, hallazgo H2 del informe de Usuario 0 (el dueño pidió «todos en orden»)"
 }
