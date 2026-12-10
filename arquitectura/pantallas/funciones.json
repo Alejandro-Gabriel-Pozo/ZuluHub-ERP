@@ -374,6 +374,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app"
     },
+    "catalogo.hayProductosSinPrecio": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app"
+    },
     "catalogo.listarProductos": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos"

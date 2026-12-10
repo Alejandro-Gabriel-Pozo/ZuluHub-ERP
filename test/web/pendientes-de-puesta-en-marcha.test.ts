@@ -17,6 +17,7 @@ const mundo = vi.hoisted(
     cajas: unknown;
     depositos: unknown;
     productos: unknown;
+    sinPrecio: unknown;
     fiscal: unknown;
     lecturas: string[];
     lanza: string | null;
@@ -25,6 +26,7 @@ const mundo = vi.hoisted(
     cajas: null,
     depositos: null,
     productos: null,
+    sinPrecio: null,
     fiscal: null,
     lecturas: [],
     lanza: null,
@@ -48,6 +50,7 @@ vi.mock("../../apps/web/servidor/depositos-de-stock", () => ({
 }));
 vi.mock("../../apps/web/servidor/productos", () => ({
   hayProductos: () => leer("productos", mundo.productos),
+  hayProductosSinPrecio: () => leer("precios", mundo.sinPrecio),
 }));
 vi.mock("../../apps/web/servidor/configuracion-fiscal", () => ({
   cargarElEstadoDeLaConfiguracion: () => leer("fiscal", mundo.fiscal),
@@ -89,6 +92,7 @@ beforeEach(() => {
   mundo.cajas = SIN_CAJAS;
   mundo.depositos = SIN_DEPOSITOS;
   mundo.productos = SIN_PRODUCTOS;
+  mundo.sinPrecio = { ok: true, dato: false };
   mundo.fiscal = FISCAL_PENDIENTE;
   conPermisos(TODO);
   registro = vi.spyOn(console, "error").mockImplementation(() => undefined);
@@ -134,7 +138,7 @@ describe("pendientes de puesta en marcha", () => {
   it("sin el permiso de una pantalla no se ofrece ese pendiente ni se hace su lectura", async () => {
     conPermisos(["productos.ver"]);
     expect((await pendientes()).map((p) => p.id)).toEqual(["productos"]);
-    expect(mundo.lecturas).toEqual(["productos"]);
+    expect(mundo.lecturas).toEqual(["productos", "precios"]);
   });
 
   it("con Stock apagado no se ofrece Depósitos ni se lee; el resto sigue", async () => {
@@ -171,5 +175,34 @@ describe("pendientes de puesta en marcha", () => {
     mundo.cajas = { ok: false, error: { codigo: "CAJA_ACCION_NO_PERMITIDA" } };
     mundo.productos = { ok: false, error: { codigo: "CAJA_ACCION_NO_PERMITIDA" } };
     expect((await pendientes()).map((p) => p.id)).toEqual(["depositos", "configuracion-fiscal"]);
+  });
+
+  it("con productos y alguno sin precio sale «Precios» (texto ya aprobado) hacia la lista, entre Productos y lo fiscal; sin productos sale «Productos» y no «Precios»", async () => {
+    mundo.cajas = { ok: true, dato: { cajas: [{ activa: true }] } };
+    mundo.depositos = { ok: true, dato: { depositos: [{ deVenta: true, activo: true }] } };
+    mundo.productos = { ok: true, dato: true };
+    mundo.sinPrecio = { ok: true, dato: true };
+    const lista = await pendientes();
+    expect(lista.map((p) => [p.id, p.titulo, p.href])).toEqual([
+      ["precios", "Precios", "/catalogo/productos"],
+      ["configuracion-fiscal", expect.any(String) as unknown, expect.any(String) as unknown],
+    ]);
+    mundo.productos = SIN_PRODUCTOS;
+    expect((await pendientes()).map((p) => p.id)).toContain("productos");
+    expect((await pendientes()).map((p) => p.id)).not.toContain("precios");
+  });
+
+  it("sin el permiso de Productos no se ofrece «Precios» ni se hace su lectura; con la lectura caída o con error no sale", async () => {
+    mundo.sinPrecio = { ok: true, dato: true };
+    conPermisos(["cajas.editar"]);
+    expect((await pendientes()).map((p) => p.id)).not.toContain("precios");
+    expect(mundo.lecturas).not.toContain("precios");
+    conPermisos(TODO);
+    mundo.productos = { ok: true, dato: true };
+    mundo.lanza = "precios";
+    expect((await pendientes()).map((p) => p.id)).not.toContain("precios");
+    mundo.lanza = null;
+    mundo.sinPrecio = { ok: false, error: { codigo: "CAJA_ACCION_NO_PERMITIDA" } };
+    expect((await pendientes()).map((p) => p.id)).not.toContain("precios");
   });
 });
