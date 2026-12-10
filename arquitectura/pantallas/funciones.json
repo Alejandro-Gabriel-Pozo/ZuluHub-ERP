@@ -2406,10 +2406,8 @@
       "vence": "2027-03-05"
     },
     "venta_sin_emision.cargarComprobante": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "CVC-2c entrega el servidor del comprobante cargado; la pantalla de carga y lista es de CVC-3 y el módulo sigue en desarrollo, sin permisos para nadie.",
-      "tramo": "CVC-3: pantalla de carga y lista de «Comprobantes de venta cargados».",
-      "vence": "2027-03-05"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/cargar"
     },
     "venta_sin_emision.completarComprobante": {
       "estado": "SOLO_SERVIDOR",
@@ -2492,21 +2490,19 @@
       "ruta": "web:/s/app/ventas-cargadas/[id]"
     },
     "venta_sin_emision.datosParaCargarUnComprobante": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "CVC-3c-1 entrega la lectura del formulario de carga manual; la pantalla que la usa es CVC-3c-2.",
-      "tramo": "CVC-3c-2: pantalla «Cargar comprobante».",
-      "vence": "2027-03-05"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/cargar"
     },
     "venta_sin_emision.facturasParaUnaNota": {
       "estado": "SOLO_SERVIDOR",
-      "motivo": "CVC-3c-1 entrega la lectura del formulario de carga manual; la pantalla que la usa es CVC-3c-2.",
-      "tramo": "CVC-3c-2: pantalla «Cargar comprobante».",
+      "motivo": "CVC-3c-1 entrega la lectura del formulario de carga manual; la pantalla de facturas (3c-2) no la usa: la usan las notas (CVC-3c-3).",
+      "tramo": "CVC-3c-3: carga de notas (buscador de factura y aviso del tope).",
       "vence": "2027-03-05"
     },
     "venta_sin_emision.topeDelComprobante": {
       "estado": "SOLO_SERVIDOR",
-      "motivo": "CVC-3c-1 entrega la lectura del formulario de carga manual; la pantalla que la usa es CVC-3c-2.",
-      "tramo": "CVC-3c-2: pantalla «Cargar comprobante».",
+      "motivo": "CVC-3c-1 entrega la lectura del formulario de carga manual; la pantalla de facturas (3c-2) no la usa: la usan las notas (CVC-3c-3).",
+      "tramo": "CVC-3c-3: carga de notas (buscador de factura y aviso del tope).",
       "vence": "2027-03-05"
     }
   }

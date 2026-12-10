@@ -10,6 +10,11 @@ const ARCHIVO_DE_LA_PAGINA = "apps/web/ui/plantillas/ventas-cargadas/textos-de-v
 const usoDe = (nombre: string): UsosDeTexto => [
   { como: "FUNCION", archivo: ARCHIVO_DE_LA_PAGINA, nombre },
 ];
+const ARCHIVO_DE_LA_CARGA =
+  "apps/web/ui/plantillas/ventas-cargadas/textos-de-la-carga-de-comprobante.ts";
+const usoDeLaCarga = (nombre: string): UsosDeTexto => [
+  { como: "FUNCION", archivo: ARCHIVO_DE_LA_CARGA, nombre },
+];
 const DE_LA_MAQUETA: FuenteDeTexto = { decision: "DEC-CVC-012" };
 const ARCHIVO_DE_LA_LISTA =
   "apps/web/ui/plantillas/ventas-cargadas/textos-de-comprobantes-cargados.ts";
@@ -37,6 +42,96 @@ export const TEXTOS_DE_VENTA_SIN_EMISION = {
     porDefecto: "Ese número ya está cargado en este punto de venta. Revisá el número de tu papel.",
     largoMaximo: 120,
     fuente: { decision: "DEC-CVC-012" },
+  },
+  // CVC-3c-2: la pantalla «Cargar comprobante» (maqueta v14, f2 a f16 y f49; DEC-CVC-012). Los dos últimos los aceptó el orquestador por delegación (fila 173, DEC-CVC-046).
+  "ventas_cargadas.accion.cargar": {
+    porDefecto: "Cargar comprobante",
+    usos: usoDeLaCarga("textosDeLaCargaDeComprobante"),
+    fuente: DE_LA_MAQUETA,
+  },
+  "ventas_cargadas.carga.numero": {
+    porDefecto: "Número",
+    usos: usoDeLaCarga("textosDeLaCargaDeComprobante"),
+    fuente: DE_LA_MAQUETA,
+  },
+  "ventas_cargadas.carga.numero_sugerido": {
+    porDefecto:
+      "Precargado con el siguiente al último cargado: {numero}. Es editable: poné el número de tu papel.",
+    marcadores: ["numero"],
+    largoMaximo: 160,
+    usos: usoDeLaCarga("textosDeLaCargaDeComprobante"),
+    fuente: DE_LA_MAQUETA,
+  },
+  "ventas_cargadas.carga.concepto": {
+    porDefecto: "Concepto",
+    usos: usoDeLaCarga("textosDeLaCargaDeComprobante"),
+    fuente: DE_LA_MAQUETA,
+  },
+  "ventas_cargadas.carga.importe": {
+    porDefecto: "Importe",
+    usos: usoDeLaCarga("textosDeLaCargaDeComprobante"),
+    fuente: DE_LA_MAQUETA,
+  },
+  "ventas_cargadas.carga.importe_sin_iva": {
+    porDefecto: "Importe sin IVA.",
+    usos: usoDeLaCarga("textosDeLaCargaDeComprobante"),
+    fuente: DE_LA_MAQUETA,
+  },
+  "ventas_cargadas.carga.importe_con_iva": {
+    porDefecto: "El importe del papel, con IVA incluido: el sistema separa el neto y el IVA.",
+    largoMaximo: 120,
+    usos: usoDeLaCarga("textosDeLaCargaDeComprobante"),
+    fuente: DE_LA_MAQUETA,
+  },
+  "ventas_cargadas.carga.agregar_concepto": {
+    porDefecto: "Agregar concepto",
+    usos: usoDeLaCarga("textosDeLaCargaDeComprobante"),
+    fuente: DE_LA_MAQUETA,
+  },
+  "ventas_cargadas.carga.alicuota": {
+    porDefecto: "Alícuota",
+    usos: usoDeLaCarga("textosDeLaCargaDeComprobante"),
+    fuente: DE_LA_MAQUETA,
+  },
+  "ventas_cargadas.carga.numero_de_documento": {
+    porDefecto: "Número de documento",
+    usos: usoDeLaCarga("textosDeLaCargaDeComprobante"),
+    fuente: DE_LA_MAQUETA,
+  },
+  "ventas_cargadas.carga.cae": {
+    porDefecto: "CAE informado",
+    usos: usoDeLaCarga("textosDeLaCargaDeComprobante"),
+    fuente: DE_LA_MAQUETA,
+  },
+  "ventas_cargadas.carga.cae_ayuda": {
+    porDefecto: "Lo escribís vos (opcional): no se valida contra ARCA.",
+    usos: usoDeLaCarga("textosDeLaCargaDeComprobante"),
+    fuente: DE_LA_MAQUETA,
+  },
+  "ventas_cargadas.carga.pendiente_de_cobro": {
+    porDefecto: "Pendiente de cobro",
+    usos: usoDeLaCarga("textosDeLaCargaDeComprobante"),
+    fuente: DE_LA_MAQUETA,
+  },
+  "ventas_cargadas.carga.guardado": {
+    porDefecto: "Comprobante guardado",
+    usos: usoDeLaCarga("textosDeLaCargaDeComprobante"),
+    fuente: DE_LA_MAQUETA,
+  },
+  "ventas_cargadas.carga.sin_conceptos": {
+    porDefecto: "Pedí a un gerente o administrador que cree el concepto que falta.",
+    usos: usoDeLaCarga("textosDeLaCargaDeComprobante"),
+    fuente: DE_LA_MAQUETA,
+  },
+  "ventas_cargadas.carga.sin_puntos": {
+    porDefecto: "Todavía no hay puntos de venta externos en esta sucursal.",
+    usos: usoDeLaCarga("textosDeLaCargaDeComprobante"),
+    fuente: { decision: "DEC-CVC-046" },
+  },
+  "ventas_cargadas.carga.cargar_otro": {
+    porDefecto: "Cargar otro",
+    usos: usoDeLaCarga("textosDeLaCargaDeComprobante"),
+    fuente: { decision: "DEC-CVC-046" },
   },
   // CVC-3a-2: el botón de la página anfitriona y el título de su panel lateral (DEC-CVC-034: la opción C del dueño; el texto lo aceptó el orquestador por delegación, DEC-CVC-037).
   "ventas_cargadas.accion.administrar": {

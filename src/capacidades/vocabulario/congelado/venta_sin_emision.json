@@ -15,6 +15,230 @@
       "decision": "DEC-CVC-012"
     }
   },
+  "ventas_cargadas.accion.cargar": {
+    "porDefecto": "Cargar comprobante",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-la-carga-de-comprobante.ts",
+        "nombre": "textosDeLaCargaDeComprobante"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.carga.numero": {
+    "porDefecto": "Número",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-la-carga-de-comprobante.ts",
+        "nombre": "textosDeLaCargaDeComprobante"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.carga.numero_sugerido": {
+    "porDefecto": "Precargado con el siguiente al último cargado: {numero}. Es editable: poné el número de tu papel.",
+    "marcadores": ["numero"],
+    "largoMaximo": 160,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-la-carga-de-comprobante.ts",
+        "nombre": "textosDeLaCargaDeComprobante"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.carga.concepto": {
+    "porDefecto": "Concepto",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-la-carga-de-comprobante.ts",
+        "nombre": "textosDeLaCargaDeComprobante"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.carga.importe": {
+    "porDefecto": "Importe",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-la-carga-de-comprobante.ts",
+        "nombre": "textosDeLaCargaDeComprobante"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.carga.importe_sin_iva": {
+    "porDefecto": "Importe sin IVA.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-la-carga-de-comprobante.ts",
+        "nombre": "textosDeLaCargaDeComprobante"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.carga.importe_con_iva": {
+    "porDefecto": "El importe del papel, con IVA incluido: el sistema separa el neto y el IVA.",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-la-carga-de-comprobante.ts",
+        "nombre": "textosDeLaCargaDeComprobante"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.carga.agregar_concepto": {
+    "porDefecto": "Agregar concepto",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-la-carga-de-comprobante.ts",
+        "nombre": "textosDeLaCargaDeComprobante"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.carga.alicuota": {
+    "porDefecto": "Alícuota",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-la-carga-de-comprobante.ts",
+        "nombre": "textosDeLaCargaDeComprobante"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.carga.numero_de_documento": {
+    "porDefecto": "Número de documento",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-la-carga-de-comprobante.ts",
+        "nombre": "textosDeLaCargaDeComprobante"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.carga.cae": {
+    "porDefecto": "CAE informado",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-la-carga-de-comprobante.ts",
+        "nombre": "textosDeLaCargaDeComprobante"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.carga.cae_ayuda": {
+    "porDefecto": "Lo escribís vos (opcional): no se valida contra ARCA.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-la-carga-de-comprobante.ts",
+        "nombre": "textosDeLaCargaDeComprobante"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.carga.pendiente_de_cobro": {
+    "porDefecto": "Pendiente de cobro",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-la-carga-de-comprobante.ts",
+        "nombre": "textosDeLaCargaDeComprobante"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.carga.guardado": {
+    "porDefecto": "Comprobante guardado",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-la-carga-de-comprobante.ts",
+        "nombre": "textosDeLaCargaDeComprobante"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.carga.sin_conceptos": {
+    "porDefecto": "Pedí a un gerente o administrador que cree el concepto que falta.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-la-carga-de-comprobante.ts",
+        "nombre": "textosDeLaCargaDeComprobante"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.carga.sin_puntos": {
+    "porDefecto": "Todavía no hay puntos de venta externos en esta sucursal.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-la-carga-de-comprobante.ts",
+        "nombre": "textosDeLaCargaDeComprobante"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-046"
+    }
+  },
+  "ventas_cargadas.carga.cargar_otro": {
+    "porDefecto": "Cargar otro",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-la-carga-de-comprobante.ts",
+        "nombre": "textosDeLaCargaDeComprobante"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-046"
+    }
+  },
   "ventas_cargadas.accion.administrar": {
     "porDefecto": "Administrar",
     "usos": [

@@ -1,0 +1,11 @@
+{
+  "id": "DEC-CVC-046",
+  "fecha": "2026-12-10",
+  "quien": "padre",
+  "tipo": "SIN_DECISION",
+  "estado": "PENDIENTE_DE_OK",
+  "motivo": "Textos de la pantalla «Cargar comprobante» que la maqueta v14 ya redacta (DEC-CVC-012) y dos que Padre aceptó por delegación (fila 173, 09/12/2026): no cambian dinero ni lo fiscal.",
+  "decision": "La pantalla «Cargar comprobante» usa los textos de la maqueta v14 y los dos aceptados por delegación: «Todavía no hay puntos de venta externos en esta sucursal.» y «Cargar otro».",
+  "que_cambia": "Quien carga ve estos textos. Revertir: quitar las claves del catálogo y de la ficha; sin migración.",
+  "donde": "CVC-3c-2; ficha FICHA-CVC-3c §7.B y §7.E; decisiones-del-dueno-2026-11.md fila 173"
+}

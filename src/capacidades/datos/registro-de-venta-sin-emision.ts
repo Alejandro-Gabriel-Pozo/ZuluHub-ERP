@@ -15,6 +15,11 @@ const FORMULARIO_DE_NUEVO_CONCEPTO =
 const FILTROS_DE_LA_LISTA = "apps/web/ui/plantillas/ventas-cargadas/FiltrosDeLaLista.cliente.tsx";
 const FUENTE_DE_LA_LISTA =
   "Pedernal-docs, `11-especificaciones/briefs/ventas/FICHA-CVC-3b-lista-y-detalle-de-comprobantes-de-venta-cargados.md` §2 (filtros de la lista: campos de lectura que actúan al cambiar); DEC-CVC-038; aceptada por delegación de pantallas (fila 174)";
+const FORMULARIO_DE_CARGA =
+  "apps/web/ui/plantillas/ventas-cargadas/FormularioDeCargaDeComprobante.cliente.tsx";
+const FUENTE_DE_LA_CARGA =
+  "Pedernal-docs, `11-especificaciones/briefs/ventas/FICHA-CVC-3c-cargar-comprobante-a-mano.md` §2 (maqueta v14, DEC-CVC-012; DEC-CVC-046); aceptada por delegación de pantallas (fila 174); quién: los tres roles (ventas_cargadas.cargar), el operador en su sucursal";
+const CARGAR = ["ventas_cargadas.cargar"] as const;
 const FICHA_DE_COMPROBANTE = "src/primitivas/comprobante-fiscal/tipos-de-comprobante.ts";
 const REQUIERE = { modulo: "venta_sin_emision", estadoDeEmpresa: ["ACTIVE"] } as const;
 const FUENTE =
@@ -139,6 +144,138 @@ export const DATOS_DE_VENTA_SIN_EMISION = {
     ],
     consumidores: [FILTROS_DE_LA_LISTA],
     ponerPor: ["ventas_cargadas.ver"],
+    requiere: REQUIERE,
+  },
+  "punto-de-venta-externo-de-la-carga-de-comprobante": {
+    ficha: "src/primitivas/identificadores/marca.ts",
+    propositos: [
+      {
+        para: "Punto de venta externo con el que se cargó la factura o la nota; solo los activos de la sucursal en la que trabaja la persona.",
+        fuente: FUENTE_DE_LA_CARGA,
+      },
+    ],
+    consumidores: [FORMULARIO_DE_CARGA],
+    ponerPor: CARGAR,
+    requiere: REQUIERE,
+  },
+  "letra-de-la-carga-de-comprobante": {
+    ficha: FICHA_DE_COMPROBANTE,
+    propositos: [
+      {
+        para: "Letra (A, B o C) de la factura que se carga; solo las que la condición del emisor permite en la fecha del comprobante.",
+        fuente: FUENTE_DE_LA_CARGA,
+      },
+    ],
+    consumidores: [FORMULARIO_DE_CARGA],
+    ponerPor: CARGAR,
+    requiere: REQUIERE,
+  },
+  "fecha-de-la-carga-de-comprobante": {
+    ficha: "src/primitivas/tiempo/fecha-civil.ts",
+    propositos: [
+      {
+        para: "Fecha del comprobante que se carga (la del papel; no puede ser posterior a hoy en Argentina).",
+        fuente: FUENTE_DE_LA_CARGA,
+      },
+    ],
+    consumidores: [FORMULARIO_DE_CARGA],
+    ponerPor: CARGAR,
+    requiere: REQUIERE,
+  },
+  "numero-de-la-carga-de-comprobante": {
+    ficha: FICHA_DE_COMPROBANTE,
+    propositos: [
+      {
+        para: "Número del comprobante que se carga (el del papel; se sugiere el siguiente al último cargado en ese punto y tipo y no se repite).",
+        fuente: FUENTE_DE_LA_CARGA,
+      },
+    ],
+    consumidores: [FORMULARIO_DE_CARGA],
+    ponerPor: CARGAR,
+    requiere: REQUIERE,
+  },
+  "concepto-de-la-carga-de-comprobante": {
+    ficha: "src/primitivas/identificadores/marca.ts",
+    propositos: [
+      {
+        para: "Concepto de cada renglón del comprobante que se carga: uno de los conceptos activos de la empresa.",
+        fuente: FUENTE_DE_LA_CARGA,
+      },
+    ],
+    consumidores: [FORMULARIO_DE_CARGA],
+    ponerPor: CARGAR,
+    requiere: REQUIERE,
+  },
+  "alicuota-de-la-carga-de-comprobante": {
+    ficha: FICHA_DE_COMPROBANTE,
+    propositos: [
+      {
+        para: "Alícuota de IVA de cada renglón del comprobante que se carga; arranca con la del concepto y se puede cambiar por renglón.",
+        fuente: FUENTE_DE_LA_CARGA,
+      },
+    ],
+    consumidores: [FORMULARIO_DE_CARGA],
+    ponerPor: CARGAR,
+    requiere: REQUIERE,
+  },
+  "importe-de-la-carga-de-comprobante": {
+    ficha: "src/primitivas/dinero/importe.ts",
+    propositos: [
+      {
+        para: "Importe de cada renglón del comprobante que se carga, en pesos y con dos decimales (neto en las letras A y C; con IVA incluido en la B).",
+        fuente: FUENTE_DE_LA_CARGA,
+      },
+    ],
+    consumidores: [FORMULARIO_DE_CARGA],
+    ponerPor: CARGAR,
+    requiere: REQUIERE,
+  },
+  "cobro-de-la-carga-de-comprobante": {
+    ficha: "src/primitivas/identificadores/marca.ts",
+    propositos: [
+      {
+        para: "Medio de pago del comprobante que se carga, o «Pendiente de cobro» (a cuenta); no crea ni mueve ningún cobro de caja.",
+        fuente: FUENTE_DE_LA_CARGA,
+      },
+    ],
+    consumidores: [FORMULARIO_DE_CARGA],
+    ponerPor: CARGAR,
+    requiere: REQUIERE,
+  },
+  "documento-del-receptor-de-la-carga-de-comprobante": {
+    ficha: "src/primitivas/identificacion-fiscal/documento.ts",
+    propositos: [
+      {
+        para: "Documento de quien compra, tal como figura en el papel (CUIT obligatorio en la letra A; sin documento es consumidor final).",
+        fuente: FUENTE_DE_LA_CARGA,
+      },
+    ],
+    consumidores: [FORMULARIO_DE_CARGA],
+    ponerPor: CARGAR,
+    requiere: REQUIERE,
+  },
+  "nombre-del-receptor-de-la-carga-de-comprobante": {
+    ficha: "src/primitivas/texto/nombre-o-razon-social.ts",
+    propositos: [
+      {
+        para: "Nombre o razón social de quien compra, tal como figura en el papel (opcional).",
+        fuente: FUENTE_DE_LA_CARGA,
+      },
+    ],
+    consumidores: [FORMULARIO_DE_CARGA],
+    ponerPor: CARGAR,
+    requiere: REQUIERE,
+  },
+  "cae-de-la-carga-de-comprobante": {
+    ficha: "src/modulos/venta_sin_emision/casos-de-uso/pedido-de-comprobante.ts",
+    propositos: [
+      {
+        para: "CAE del comprobante que se carga, que escribe la persona (opcional; son 14 dígitos y no se valida contra ARCA).",
+        fuente: FUENTE_DE_LA_CARGA,
+      },
+    ],
+    consumidores: [FORMULARIO_DE_CARGA],
+    ponerPor: CARGAR,
     requiere: REQUIERE,
   },
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;

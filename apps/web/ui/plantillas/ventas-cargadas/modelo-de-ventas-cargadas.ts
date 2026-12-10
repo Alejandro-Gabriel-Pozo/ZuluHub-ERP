@@ -9,6 +9,8 @@ import { nombreDe } from "../facturacion/modelo-del-detalle";
 /** Lo que la persona puede hacer HOY según el servidor (`ofertas-de-venta_sin_emision.ts`): mirar es de los tres roles; escribir, solo de quien administra. Todo apagado si no se pudieron leer los permisos. */
 export type OfertasDeVentasCargadas = Readonly<{
   ver: boolean;
+  /** `ventas_cargadas.cargar`: ofrece el botón «Cargar comprobante» (los tres roles; el operador, en su sucursal). */
+  cargar: boolean;
   administrarPuntos: boolean;
   administrarConceptos: boolean;
 }>;
@@ -42,6 +44,8 @@ export type TextosDeVentasCargadas = Readonly<{
   /** El título de la página («Comprobantes de venta cargados»). */
   titulo: string;
   administrar: string;
+  /** El botón «Cargar comprobante» de la lista (CVC-3c-2). */
+  cargar: string;
   cerrar: string;
   /** La opción vacía de los desplegables («Elegí una opción»). */
   elegir: string;
