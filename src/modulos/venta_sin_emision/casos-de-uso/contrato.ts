@@ -7,6 +7,7 @@ import type { LecturaDeEstados } from "../../empresas/publico";
 import type { RepositorioDeComprobantesCargados } from "../persistencia/repositorio-de-comprobantes";
 import type { LecturasDeComprobantes } from "../persistencia/lecturas-de-comprobantes";
 import type { LecturasDeControles } from "../persistencia/lecturas-de-controles";
+import type { LecturasParaCargar } from "../persistencia/lecturas-para-cargar";
 import type { RepositorioDeVinculos } from "../persistencia/repositorio-de-vinculos";
 import type { RepositorioDeConceptos } from "../persistencia/repositorio-de-conceptos";
 import type { RepositorioDePuntosExternos } from "../persistencia/repositorio-de-puntos";
@@ -25,6 +26,8 @@ export type TxDeVentaSinEmision = LecturaDeEstados &
     lecturasDeControles: LecturasDeControles;
     /** Solo lectura: la lista y el detalle de los comprobantes cargados (CVC-3b-1). */
     lecturasDeComprobantes: LecturasDeComprobantes;
+    /** Solo lectura: lo que alimenta el formulario de carga manual (CVC-3c-1). */
+    lecturasParaCargar: LecturasParaCargar;
     /** Las sucursales de la empresa, abiertas y cerradas (las del módulo de empresas: la composición pasa su repositorio, que ya cumple esto): de ellas y del alcance sale la UNA sucursal en la que se mira la lista. */
     sucursales: Readonly<{
       listar(

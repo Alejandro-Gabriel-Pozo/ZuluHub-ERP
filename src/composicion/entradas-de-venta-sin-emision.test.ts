@@ -5,7 +5,10 @@ import {
   entradaDeCorregirNumeroInicial,
   entradaDeCrearConcepto,
   entradaDeDesactivarConcepto,
+  entradaDeLasFacturasParaUnaNota,
   entradaDeLista,
+  entradaDeLosDatosParaCargar,
+  entradaDelTopeDelComprobante,
 } from "./entradas-de-venta-sin-emision";
 
 const ID = "11111111-1111-4111-8111-111111111111";
@@ -82,5 +85,20 @@ describe("la frontera de «Comprobantes de venta cargados» (CVC-3a)", () => {
     expect(entradaDeLista({ incluirDesactivados: true }).ok).toBe(true);
     expect(entradaDeLista({ incluirDesactivados: "si" }).ok).toBe(false);
     expect(entradaDeLista({ empresaId: ID }).ok).toBe(false);
+  });
+
+  it("las lecturas del formulario de carga solo aceptan lo declarado (CVC-3c-1)", () => {
+    expect(entradaDeLosDatosParaCargar(undefined).ok).toBe(true);
+    expect(entradaDeLosDatosParaCargar({ sucursalElegida: ID, fecha: "2026-12-01" }).ok).toBe(true);
+    expect(entradaDeLosDatosParaCargar({ sucursalElegida: "x" }).ok).toBe(false);
+    expect(entradaDeLosDatosParaCargar({ fecha: "1/12/2026" }).ok).toBe(false);
+    expect(entradaDeLosDatosParaCargar({ empresaId: ID }).ok).toBe(false);
+    expect(entradaDeLasFacturasParaUnaNota({ sucursalElegida: ID, numero: "12" }).ok).toBe(true);
+    expect(entradaDeLasFacturasParaUnaNota({ texto: "Pérez" }).ok).toBe(true);
+    expect(entradaDeLasFacturasParaUnaNota({ numero: "1.5" }).ok).toBe(false);
+    expect(entradaDeLasFacturasParaUnaNota({ empresaId: ID }).ok).toBe(false);
+    expect(entradaDelTopeDelComprobante({ fecha: "2026-12-01", total: "10.00" }).ok).toBe(true);
+    expect(entradaDelTopeDelComprobante({ fecha: "2026-12-01" }).ok).toBe(false);
+    expect(entradaDelTopeDelComprobante({ fecha: "2026-12-01", total: 10 }).ok).toBe(false);
   });
 });

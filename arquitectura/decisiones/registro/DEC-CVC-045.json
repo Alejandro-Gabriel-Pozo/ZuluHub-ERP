@@ -1,0 +1,11 @@
+{
+  "id": "DEC-CVC-045",
+  "fecha": "2026-12-10",
+  "quien": "padre",
+  "tipo": "SIN_DECISION",
+  "estado": "PENDIENTE_DE_OK",
+  "motivo": "El texto de «número ya cargado» ya está aprobado en la maqueta v14 (f7, DEC-CVC-012); solo se le da su código público propio en vez del genérico.",
+  "decision": "La carga con un número ya cargado en ese punto y tipo sale con su texto aprobado (maqueta v14, f7) y no con el aviso genérico.",
+  "que_cambia": "Quien carga un comprobante con un número repetido ve «Ese número ya está cargado en este punto de venta. Revisá el número de tu papel.». Revertir: volver el código al genérico.",
+  "donde": "CVC-3c-1; ficha FICHA-CVC-3c; src/composicion/errores-de-venta-sin-emision.ts"
+}

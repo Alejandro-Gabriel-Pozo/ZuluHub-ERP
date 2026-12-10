@@ -108,12 +108,13 @@ function fechaDeFiltro(
  * Lo previo de la lista y del detalle: el guard (`ventas_cargadas.ver`: los tres roles, sin permiso nuevo), que la empresa opere y las sucursales que el alcance deja ELEGIR para mirar (abiertas y cerradas: de una
  * cerrada se ve su historial). Cierra por defecto: sin persona, sin permiso o sin alcance no hay lectura.
  */
-async function entrar(
+export async function entrar(
   tx: TxDeVentaSinEmision,
   contexto: ContextoOperativo,
   dependencias: DependenciasDeVentaSinEmision,
+  accion: "ventas_cargadas.ver" | "ventas_cargadas.cargar" = "ventas_cargadas.ver",
 ): Promise<R<readonly SucursalDeLaLista[]>> {
-  const permiso = await exigirAccion(dependencias.reglas, "ventas_cargadas.ver", () =>
+  const permiso = await exigirAccion(dependencias.reglas, accion, () =>
     tx.autorizacion.delActor(contexto),
   );
   if (!permiso.ok) return permiso;
@@ -133,6 +134,23 @@ async function entrar(
       activa: s.activa,
     })),
   );
+}
+
+/** La UNA sucursal en la que trabaja la persona (`resolverSucursal`): la elegida si es del alcance, la única abierta si no eligió; si no, `SUCURSAL_NO_ELEGIDA` o `SUCURSAL_FUERA_DE_ALCANCE`. Nunca «todas». */
+export function laSucursalDeLaPersona(
+  elegibles: readonly SucursalDeLaLista[],
+  elegidaTexto: string | null | undefined,
+): R<SucursalDeLaLista> {
+  const elegida =
+    elegidaTexto === undefined || elegidaTexto === null ? null : sucursalId(elegidaTexto);
+  const resuelta: Resultado<SucursalId, ErrorDeSucursalElegida> = resolverSucursal(
+    elegida,
+    elegibles,
+  );
+  if (!resuelta.ok) return resuelta;
+  const sucursal = elegibles.find((s) => s.id === resuelta.valor);
+  // Siempre está (`resolverSucursal` devuelve una de las elegibles); si no, cierra: ninguna sucursal.
+  return sucursal === undefined ? err("SUCURSAL_FUERA_DE_ALCANCE") : ok(sucursal);
 }
 
 const aLaLista = (f: FilaDeLaListaDeComprobantes): R<ComprobanteDeLaLista> => {
@@ -189,18 +207,9 @@ export function armarConsultasDeComprobantes(dependencias: DependenciasDeVentaSi
       return dependencias.transacciones.ejecutar({ contexto, ...LECTURA }, async (tx) => {
         const elegibles = await entrar(tx, contexto, dependencias);
         if (!elegibles.ok) return elegibles;
-        const elegida =
-          entrada.sucursalElegida === undefined || entrada.sucursalElegida === null
-            ? null
-            : sucursalId(entrada.sucursalElegida);
-        const resuelta: Resultado<SucursalId, ErrorDeSucursalElegida> = resolverSucursal(
-          elegida,
-          elegibles.valor,
-        );
+        const resuelta = laSucursalDeLaPersona(elegibles.valor, entrada.sucursalElegida);
         if (!resuelta.ok) return resuelta;
-        const sucursal = elegibles.valor.find((s) => s.id === resuelta.valor);
-        // Siempre está (`resolverSucursal` devuelve una de las elegibles); si no, cierra: ninguna sucursal.
-        if (sucursal === undefined) return err("SUCURSAL_FUERA_DE_ALCANCE");
+        const sucursal = resuelta.valor;
         // Se pide una fila de más para saber si sigue algo y de dónde.
         const filas = await tx.lecturasDeComprobantes.lista(
           contexto.empresaId,

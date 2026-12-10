@@ -45,6 +45,16 @@ export type EntradaWebDeLaListaDeComprobantes = Readonly<{
   despuesDe?: string | undefined;
 }>;
 export type EntradaWebDelDetalleDelComprobante = Readonly<{ comprobanteId: string }>;
+export type EntradaWebDeLosDatosParaCargar = Readonly<{
+  sucursalElegida?: string | undefined;
+  fecha?: string | undefined;
+}>;
+export type EntradaWebDeLasFacturasParaUnaNota = Readonly<{
+  sucursalElegida?: string | undefined;
+  numero?: number | undefined;
+  texto?: string | undefined;
+}>;
+export type EntradaWebDelTopeDelComprobante = Readonly<{ fecha: string; total: string }>;
 
 /** Los tipos de comprobante de una venta cargada son pocos (doce, con el tique y la factura T): el límite de la lista acota el pedido; cuáles son válidos lo decide el caso de uso. */
 const MAXIMO_DE_NUMEROS_INICIALES = 12;
@@ -83,6 +93,17 @@ const formaDeLaListaDeComprobantes = z.strictObject({
   despuesDe: identificador.optional(),
 });
 const formaDelDetalle = z.strictObject({ comprobanteId: identificador });
+/** CVC-3c-1: las lecturas del formulario de carga. Solo la forma; la fecha real, el rango del número, el largo de la búsqueda y el importe los decide la consulta. */
+const formaDeLosDatosParaCargar = z.strictObject({
+  sucursalElegida: identificador.optional(),
+  fecha: fechaDeFiltro.optional(),
+});
+const formaDeLasFacturasParaUnaNota = z.strictObject({
+  sucursalElegida: identificador.optional(),
+  numero: entero.optional(),
+  texto: texto.optional(),
+});
+const formaDelTope = z.strictObject({ fecha: fechaDeFiltro, total: texto });
 
 export function entradaDeAltaDePunto(
   crudo: unknown,
@@ -121,4 +142,19 @@ export function entradaDelDetalleDelComprobante(
   crudo: unknown,
 ): Resultado<EntradaWebDelDetalleDelComprobante, ErrorDeEntrada> {
   return leer(formaDelDetalle, crudo);
+}
+export function entradaDeLosDatosParaCargar(
+  crudo: unknown,
+): Resultado<EntradaWebDeLosDatosParaCargar, ErrorDeEntrada> {
+  return leer(formaDeLosDatosParaCargar, crudo ?? {});
+}
+export function entradaDeLasFacturasParaUnaNota(
+  crudo: unknown,
+): Resultado<EntradaWebDeLasFacturasParaUnaNota, ErrorDeEntrada> {
+  return leer(formaDeLasFacturasParaUnaNota, crudo ?? {});
+}
+export function entradaDelTopeDelComprobante(
+  crudo: unknown,
+): Resultado<EntradaWebDelTopeDelComprobante, ErrorDeEntrada> {
+  return leer(formaDelTope, crudo);
 }

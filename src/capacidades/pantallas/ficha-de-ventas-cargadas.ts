@@ -251,9 +251,11 @@ export const FICHA_DE_VENTAS_CARGADAS = {
       fuente: DE_LA_MAQUETA,
     },
     "ventas_cargadas.error.concepto_ya_existe": {
-      usos: [
-        "el alta de un concepto cuyo nombre ya está en uso (`VENTA_SIN_EMISION_CONCEPTO_YA_EXISTE`)",
-      ],
+      usos: ["el alta de un concepto con nombre repetido (`VENTA_SIN_EMISION_CONCEPTO_YA_EXISTE`)"],
+      fuente: DE_LA_MAQUETA,
+    },
+    "ventas_cargadas.error.numero_repetido": {
+      usos: ["la carga con un número ya cargado (`VENTA_SIN_EMISION_NUMERO_YA_CARGADO`)"],
       fuente: DE_LA_MAQUETA,
     },
     "caja.accion.guardar": {

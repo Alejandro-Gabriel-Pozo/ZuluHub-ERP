@@ -17,6 +17,12 @@ describe("traducirErrorDeVentaSinEmision", () => {
     });
   });
 
+  it("un número ya cargado en el punto y tipo sale con su texto propio (f7), no con el genérico", () => {
+    expect(traducirErrorDeVentaSinEmision("NUMERO_YA_CARGADO")).toEqual({
+      codigo: "VENTA_SIN_EMISION_NUMERO_YA_CARGADO",
+    });
+  });
+
   it.each([
     "PUNTO_YA_EXISTE",
     "PUNTO_NUMERO_INVALIDO",
