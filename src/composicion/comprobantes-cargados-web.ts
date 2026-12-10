@@ -71,6 +71,10 @@ export type ListaParaLaPantalla = Readonly<{
 
 export type DetalleParaLaPantalla = FilaDeLaListaParaLaPantalla &
   Readonly<{
+    /** La `version` del comprobante: la que anular y corregir mandan de vuelta para saber que nadie lo tocó mientras se miraba. */
+    version: number;
+    /** El punto de venta externo con el que se cargó (su número es `puntoNumero`): para precargar una corrección. */
+    puntoId: string;
     clase: string;
     fechaDeServicioDesde: string | null;
     fechaDeServicioHasta: string | null;
@@ -80,13 +84,14 @@ export type DetalleParaLaPantalla = FilaDeLaListaParaLaPantalla &
     exento: string | null;
     iva: string | null;
     moneda: string;
-    medioDePago: Readonly<{ tipo: string; nombre: string | null }> | null;
+    medioDePago: Readonly<{ id: string; tipo: string; nombre: string | null }> | null;
     aCuenta: boolean;
     referencia: string | null;
     cae: string | null;
     caeVencimiento: string | null;
     lineas: readonly Readonly<{
       numero: number;
+      conceptoId: string;
       concepto: string;
       alicuota: string;
       neto: string;
@@ -203,6 +208,8 @@ async function correosDe(
 
 const aDetalle = (x: DetalleDelComprobante, correoDe: Correos): DetalleParaLaPantalla => ({
   ...aLaFila(x),
+  version: x.version,
+  puntoId: x.puntoId,
   clase: x.clase,
   fechaDeServicioDesde: x.fechaDeServicioDesde,
   fechaDeServicioHasta: x.fechaDeServicioHasta,
@@ -213,13 +220,16 @@ const aDetalle = (x: DetalleDelComprobante, correoDe: Correos): DetalleParaLaPan
   iva: x.iva,
   moneda: x.moneda,
   medioDePago:
-    x.medioDePago === null ? null : { tipo: x.medioDePago.tipo, nombre: x.medioDePago.nombre },
+    x.medioDePago === null
+      ? null
+      : { id: x.medioDePago.id, tipo: x.medioDePago.tipo, nombre: x.medioDePago.nombre },
   aCuenta: x.aCuenta,
   referencia: x.referencia,
   cae: x.cae,
   caeVencimiento: x.caeVencimiento,
   lineas: x.lineas.map((l) => ({
     numero: l.numero,
+    conceptoId: l.conceptoId,
     concepto: l.concepto,
     alicuota: l.alicuota,
     neto: l.neto,

@@ -56,6 +56,12 @@ export type EntradaWebDeLaListaDeComprobantes = Readonly<{
   despuesDe?: string | undefined;
 }>;
 export type EntradaWebDelDetalleDelComprobante = Readonly<{ comprobanteId: string }>;
+export type EntradaWebDeAnularComprobante = Readonly<{
+  comprobanteId: string;
+  versionEsperada: number;
+  motivo: string;
+}>;
+export type EntradaWebDeCorregirComprobante = Readonly<z.infer<typeof formaDeCorregirComprobante>>;
 export type EntradaWebDeLosDatosParaCargar = Readonly<{
   sucursalElegida?: string | undefined;
   fecha?: string | undefined;
@@ -181,6 +187,43 @@ const formaDeCargarComprobante = z.strictObject({
   fechaDeVencimientoDePago: fechaDeFiltro.nullable().optional(),
 });
 
+/** CVC-3d-1: anular y corregir. La clave del comprobante nuevo la fija la pantalla al abrirse; el comprobante y la versión que se vio los liga la página. Lo corregido es lo que dice el papel, con las mismas formas que una carga y con la opción de conservar el cobro. */
+const formaDeAnularComprobante = z.strictObject({
+  comprobanteId: identificador,
+  versionEsperada: entero,
+  motivo: texto,
+});
+const formaDelCobroDeLaCorreccion = z.discriminatedUnion("tipo", [
+  z.strictObject({ tipo: z.literal("MEDIO"), medioDePagoId: identificador }),
+  z.strictObject({ tipo: z.literal("A_CUENTA") }),
+  z.strictObject({ tipo: z.literal("CONSERVAR") }),
+]);
+const formaDeCorregirComprobante = z.strictObject({
+  clave: texto,
+  comprobanteId: identificador,
+  versionEsperada: entero,
+  motivo: texto,
+  corregido: z.strictObject({
+    puntoId: identificador,
+    tipo: texto,
+    numero: entero,
+    fecha: fechaDeFiltro,
+    clienteId: identificador.nullable().optional(),
+    receptorDocumento: texto.nullable().optional(),
+    receptorNombre: texto.nullable().optional(),
+    facturaAsociadaId: identificador.nullable().optional(),
+    lineas: z.array(formaDeLaLinea).min(1).max(LINEAS_MAXIMAS_POR_COMPROBANTE),
+    total: decimal,
+    cobro: formaDelCobroDeLaCorreccion,
+    referencia: texto.nullable().optional(),
+    cae: texto.nullable().optional(),
+    caeVencimiento: fechaDeFiltro.nullable().optional(),
+    fechaDeServicioDesde: fechaDeFiltro.nullable().optional(),
+    fechaDeServicioHasta: fechaDeFiltro.nullable().optional(),
+    fechaDeVencimientoDePago: fechaDeFiltro.nullable().optional(),
+  }),
+});
+
 export function entradaDeAltaDePunto(
   crudo: unknown,
 ): Resultado<EntradaWebDeAltaDePunto, ErrorDeEntrada> {
@@ -238,4 +281,14 @@ export function entradaDeCargarComprobante(
   crudo: unknown,
 ): Resultado<EntradaWebDeCargarComprobante, ErrorDeEntrada> {
   return leer(formaDeCargarComprobante, crudo);
+}
+export function entradaDeAnularComprobante(
+  crudo: unknown,
+): Resultado<EntradaWebDeAnularComprobante, ErrorDeEntrada> {
+  return leer(formaDeAnularComprobante, crudo);
+}
+export function entradaDeCorregirComprobante(
+  crudo: unknown,
+): Resultado<EntradaWebDeCorregirComprobante, ErrorDeEntrada> {
+  return leer(formaDeCorregirComprobante, crudo);
 }

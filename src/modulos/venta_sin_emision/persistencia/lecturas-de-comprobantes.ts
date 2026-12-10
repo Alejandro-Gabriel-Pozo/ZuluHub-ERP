@@ -3,11 +3,9 @@ import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import type { VentaSinEmisionDb } from "./esquema";
 
 /**
- * Las lecturas de la LISTA y del DETALLE de los comprobantes cargados (CVC-3b-1): solo leen, nunca escriben. Cada una es una sentencia (la lista) o un puñado dentro de UNA transacción de solo lectura (el detalle),
- * así que lo que se ve sale de un solo snapshot. Los importes salen como texto decimal (`numeric(18,2)`), nunca como `number`; las fechas, `YYYY-MM-DD`. NUNCA salen la clave de idempotencia ni la huella (ni de la lista ni
- * del detalle): no están en ninguna columna que se lea. Todo filtra por empresa Y por sucursal: la lista, por la UNA sucursal que resolvió el servidor; el detalle, por las del alcance de la persona.
- * El orden es total y no depende de lo que se cargue después: fecha del comprobante, tipo (clase), letra, punto de venta, número y, al final, el id (único). La página que sigue se pide con la clave del último
- * comprobante visto (no con una posición): cargar un comprobante en el medio no salta ni repite ninguno.
+ * Las lecturas de la LISTA y del DETALLE de los comprobantes cargados (CVC-3b-1): solo leen, nunca escriben. Cada una es una sentencia (la lista) o un puñado dentro de UNA transacción de solo lectura (el detalle), así que lo que se ve sale de un solo snapshot.
+ * Los importes salen como texto decimal (`numeric(18,2)`), nunca como `number`; las fechas, `YYYY-MM-DD`. NUNCA salen la clave de idempotencia ni la huella (ni de la lista ni del detalle): no están en ninguna columna que se lea.
+ * El detalle trae también lo que anular y corregir necesitan: la `version` de la fila (la mandan de vuelta para detectar que otra persona lo tocó), el punto con el que se cargó y el concepto de cada línea. Todo filtra por empresa Y por sucursal: la lista, por la UNA sucursal que resolvió el servidor; el detalle, por las del alcance de la persona. El orden es total y no depende de lo que se cargue después: fecha del comprobante, tipo (clase), letra, punto de venta, número y, al final, el id (único). La página que sigue se pide con la clave del último comprobante visto (no con una posición): cargar un comprobante en el medio no salta ni repite ninguno.
  */
 
 export type EstadoDeFiltro = "CARGADO" | "ANULADO";
@@ -66,6 +64,7 @@ export type FilaDeLaListaDeComprobantes = Readonly<{
 
 export type LineaDelDetalle = Readonly<{
   numero: number;
+  conceptoId: string;
   concepto: string;
   alicuota: string;
   neto: string;
@@ -85,6 +84,8 @@ export type NotaSobreLaFactura = Readonly<{
 
 export type DetalleDeComprobante = FilaDeLaListaDeComprobantes &
   Readonly<{
+    version: number;
+    puntoId: string;
     fechaDeServicioDesde: string | null;
     fechaDeServicioHasta: string | null;
     fechaDeVencimientoDePago: string | null;
@@ -257,6 +258,8 @@ export function crearLecturasDeComprobantes(db: Kysely<VentaSinEmisionDb>): Lect
       if (alcance.length === 0) return null;
       const { rows } = await sql<
         FilaSql & {
+          version: number;
+          punto_id: string;
           fecha_de_servicio_desde: string | null;
           fecha_de_servicio_hasta: string | null;
           fecha_de_vencimiento_de_pago: string | null;
@@ -289,6 +292,7 @@ export function crearLecturasDeComprobantes(db: Kysely<VentaSinEmisionDb>): Lect
         }
       >`
         SELECT ${COLUMNAS},
+               c.version, c.punto_de_venta_externo_id AS punto_id,
                c.fecha_de_servicio_desde::text AS fecha_de_servicio_desde,
                c.fecha_de_servicio_hasta::text AS fecha_de_servicio_hasta,
                c.fecha_de_vencimiento_de_pago::text AS fecha_de_vencimiento_de_pago,
@@ -308,12 +312,13 @@ export function crearLecturasDeComprobantes(db: Kysely<VentaSinEmisionDb>): Lect
       if (c === undefined) return null;
       const lineas = await sql<{
         numero: number;
+        concepto_id: string;
         concepto_nombre: string;
         alicuota: string;
         neto: string;
         iva: string;
       }>`
-        SELECT numero, concepto_nombre, alicuota, neto::text AS neto, iva::text AS iva
+        SELECT numero, concepto_id, concepto_nombre, alicuota, neto::text AS neto, iva::text AS iva
           FROM linea_de_venta_cargada
          WHERE empresa_id = ${empresa} AND comprobante_id = ${comprobanteId}::uuid
          ORDER BY numero`.execute(db);
@@ -335,6 +340,8 @@ export function crearLecturasDeComprobantes(db: Kysely<VentaSinEmisionDb>): Lect
          ORDER BY ${ordenarPor("n", "np", false)}`.execute(db);
       return {
         ...aFila(c),
+        version: c.version,
+        puntoId: c.punto_id,
         fechaDeServicioDesde: c.fecha_de_servicio_desde,
         fechaDeServicioHasta: c.fecha_de_servicio_hasta,
         fechaDeVencimientoDePago: c.fecha_de_vencimiento_de_pago,
@@ -354,6 +361,7 @@ export function crearLecturasDeComprobantes(db: Kysely<VentaSinEmisionDb>): Lect
         origen: c.origen,
         lineas: lineas.rows.map((l) => ({
           numero: l.numero,
+          conceptoId: l.concepto_id,
           concepto: l.concepto_nombre,
           alicuota: l.alicuota,
           neto: l.neto,

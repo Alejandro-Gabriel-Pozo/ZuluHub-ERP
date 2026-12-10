@@ -478,7 +478,7 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
     });
   });
 
-  it("los textos de stock son exactamente los que el dueño aprobó (el 09/11/2026 en stock.html «Textos nuevos», D125, los seis del conteo con hora el 14/11/2026 y los tres errores de gestión de depósitos el 25/11/2026, los cuatro textos del libro de Movimientos de DEC-1022 los tres de los formularios de movimientos de DEC-STK-001 los siete de la pestaña Lotes de DEC-STK-002, el de la pestaña Valorizado de DEC-STK-009 y los siete de la carga inicial de DEC-STK-003), y ninguno más", () => {
+  it("los textos de stock son exactamente los que el dueño aprobó (el 09/11/2026 en stock.html «Textos nuevos», D125, los seis del conteo con hora el 14/11/2026 y los tres errores de gestión de depósitos el 25/11/2026, los cuatro textos del libro de Movimientos de DEC-1022 los tres de los formularios de movimientos de DEC-STK-001 los siete de la pestaña Lotes de DEC-STK-002, el de la pestaña Valorizado de DEC-STK-009 los siete de la carga inicial de DEC-STK-003 y el del cobro sin depósito de venta de DEC-STK-016), y ninguno más", () => {
     expect(
       Object.fromEntries(
         claves
@@ -546,6 +546,7 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
       "stock.error.es_el_de_venta": "No se puede desactivar el depósito de venta",
       "stock.error.deposito_desactualizado":
         "Otra persona modificó este depósito. Actualizá la pantalla",
+      "stock.error.sin_deposito_de_venta": "Falta un depósito de venta.",
       "stock.error.sin_permiso": "Esta acción no está permitida",
       "stock.clase.transferencia": "Transferencia",
       "stock.clase.ajuste": "Ajuste",

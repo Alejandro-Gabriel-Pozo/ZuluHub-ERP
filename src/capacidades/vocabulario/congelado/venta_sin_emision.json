@@ -252,6 +252,18 @@
       "decision": "DEC-CVC-046"
     }
   },
+  "ventas_cargadas.error.factura_con_notas": {
+    "porDefecto": "No se puede anular: tiene notas vigentes.",
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.error.ya_anulado": {
+    "porDefecto": "Este comprobante ya está anulado.",
+    "fuente": {
+      "decision": "DEC-CVC-049"
+    }
+  },
   "ventas_cargadas.accion.administrar": {
     "porDefecto": "Administrar",
     "usos": [

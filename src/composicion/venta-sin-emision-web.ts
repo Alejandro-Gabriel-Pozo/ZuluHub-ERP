@@ -36,6 +36,8 @@ export type DependenciasDeVentaSinEmisionWeb = Readonly<{
     | "crearConceptoDeVentaCargada"
     | "desactivarConceptoDeVentaCargada"
     | "cargarComprobante"
+    | "anularComprobante"
+    | "corregirComprobante"
   >;
   consultas: () => Pick<
     ReturnType<Web["consultasDeVentaSinEmision"]>,
