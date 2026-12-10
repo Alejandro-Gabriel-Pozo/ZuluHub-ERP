@@ -76,6 +76,23 @@
   border: var(--borde-grosor-fuerte) solid var(--color-foco);
 }
 
+/* Una familia cerrada es una tarjeta más de la grilla; abierta ocupa el ancho de la sección y muestra debajo la grilla de sus productos (FAM-3). */
+.renglonDeFamilia {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+.renglonDeFamilia[data-abierta] {
+  grid-column: 1 / -1;
+}
+
+.indicador {
+  position: absolute;
+  inset-inline-end: var(--espacio-3);
+  inset-block-start: var(--espacio-3);
+}
+
 .tarjeta:disabled {
   background: var(--color-deshabilitado);
   color: var(--color-sobre-deshabilitado);

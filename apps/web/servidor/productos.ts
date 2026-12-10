@@ -2,6 +2,7 @@ import "server-only";
 import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import {
   hayProductosCargados,
+  hayProductosSinPrecioCargado,
   listarLosProductos,
   type DependenciasDeProductosWeb,
   type ProductosParaLaPantalla,
@@ -31,4 +32,9 @@ export function cargarLosProductos(
 /** ¿La empresa ya cargó algún producto? Para «Lo que falta» de Inicio. */
 export function hayProductos(contexto: ContextoOperativo): Promise<Respuesta<boolean>> {
   return hayProductosCargados(dependencias, contexto);
+}
+
+/** ¿Hay un producto activo que se vende y muestra «Sin precio»? Para «Lo que falta» de Inicio. */
+export function hayProductosSinPrecio(contexto: ContextoOperativo): Promise<Respuesta<boolean>> {
+  return hayProductosSinPrecioCargado(dependencias, contexto);
 }

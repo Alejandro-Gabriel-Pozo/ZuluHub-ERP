@@ -1,7 +1,7 @@
 import "server-only";
 /**
  * Los pendientes de puesta en marcha de «Lo que falta» en Inicio (hallazgo H3 del informe de Usuario 0, 10/12/2026): lo que una empresa nueva tiene que cargar para poder vender, en el orden real: una caja, un depósito
- * «de venta» (solo con Stock activo) y el primer producto. Cada pendiente es un enlace con el nombre de la pantalla en el menú (textos ya aprobados: cero textos nuevos) y SOLO se ofrece si:
+ * «de venta» (solo con Stock activo) y el primer producto y, con productos, los que faltan de precio (`Precios`). Cada pendiente es un enlace con el nombre de la pantalla en el menú (textos ya aprobados: cero textos nuevos) y SOLO se ofrece si:
  *   - la fila del menú de esa pantalla se ofrece a la persona (`seOfrece`: módulo activo y permiso; la misma regla del menú, una sola), y
  *   - la lectura sale bien y dice que falta. Una lectura que falla (rechazo o excepción) no muestra nada (fail closed) y deja en el registro solo el TIPO del error, nunca el mensaje.
  * Es solo ayuda para llegar: cada pantalla vuelve a pasar por su guard. Orden: cajas, depósitos, productos; la configuración fiscal va después (`pendientesDeLaEmpresa`).
@@ -14,7 +14,7 @@ import type { Pendiente } from "../ui/plantillas/sesion/PantallaDeInicio";
 import { cargarLasCajas } from "./cajas";
 import { cargarLosDepositos } from "./depositos-de-stock";
 import { permisosDeLaPersona } from "./permisos-de-la-persona";
-import { hayProductos } from "./productos";
+import { hayProductos, hayProductosSinPrecio } from "./productos";
 
 const tipoDelError = (excepcion: unknown): string =>
   excepcion instanceof Error ? excepcion.name : typeof excepcion;
@@ -38,7 +38,7 @@ export async function pendientesDePuestaEnMarcha(
   const caja = ofrecidas.get("cajas");
   const stock = ofrecidas.get("stock");
   const productos = ofrecidas.get("productos");
-  const [sinCaja, sinDepositoDeVenta, sinProductos] = await Promise.all([
+  const [sinCaja, sinDepositoDeVenta, sinProductos, sinPrecio] = await Promise.all([
     caja === undefined
       ? false
       : faltaAlgo("las cajas", async () => {
@@ -57,6 +57,12 @@ export async function pendientesDePuestaEnMarcha(
           const hay = await hayProductos(contexto);
           return hay.ok ? !hay.dato : null;
         }),
+    productos === undefined
+      ? false
+      : faltaAlgo("los precios", async () => {
+          const hay = await hayProductosSinPrecio(contexto);
+          return hay.ok ? hay.dato : null;
+        }),
   ]);
   return [
     ...(caja !== undefined && sinCaja
@@ -73,6 +79,10 @@ export async function pendientesDePuestaEnMarcha(
       : []),
     ...(productos !== undefined && sinProductos
       ? [{ id: "productos", titulo: texto({}, productos.etiqueta), href: productos.href }]
+      : []),
+    // Con productos pero alguno sin precio: «Precios» (texto ya aprobado) lleva a la lista, que marca cuáles. Sin productos ya sale «Productos»; no se repite.
+    ...(productos !== undefined && !sinProductos && sinPrecio
+      ? [{ id: "precios", titulo: texto({}, "catalogo.ficha.precios"), href: productos.href }]
       : []),
   ];
 }
