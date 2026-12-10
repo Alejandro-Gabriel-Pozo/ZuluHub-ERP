@@ -24,9 +24,16 @@ describe("traducirErrorDeVentaSinEmision", () => {
   });
 
   it.each([
+    ["VERSION_DESACTUALIZADA", "FISCAL_VERSION_DESACTUALIZADA"],
+    ["FACTURA_CON_NOTAS_VIGENTES", "VENTA_SIN_EMISION_FACTURA_CON_NOTAS"],
+    ["COMPROBANTE_ANULADO", "VENTA_SIN_EMISION_YA_ANULADO"],
+  ])("%s (corregir y anular) sale con su código propio", (error, codigo) => {
+    expect(traducirErrorDeVentaSinEmision(error)).toEqual({ codigo });
+  });
+
+  it.each([
     "PUNTO_YA_EXISTE",
     "PUNTO_NUMERO_INVALIDO",
-    "VERSION_DESACTUALIZADA",
     "SUCURSAL_FUERA_DE_ALCANCE",
     "EMISOR_NO_ENCONTRADO",
     "NUMERO_INICIAL_CONGELADO",
