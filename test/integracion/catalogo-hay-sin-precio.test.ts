@@ -18,12 +18,10 @@ vi.setConfig({ testTimeout: 180_000 });
 describe.skipIf(base === null)("catálogo: hayProductosSinPrecio", () => {
   let c: Awaited<ReturnType<typeof montarCatalogo>>;
   let e: EscenarioDeCatalogo;
-  let otra: EscenarioDeCatalogo;
   beforeAll(async () => {
     if (base === null) return;
     c = await montarCatalogo(base);
     e = await c.escenario();
-    otra = await c.escenario();
   });
   afterAll(async () => {
     if (base !== null) await c.cerrar();
