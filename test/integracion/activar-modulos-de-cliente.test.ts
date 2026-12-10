@@ -2,7 +2,6 @@ import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import {
   activarModulosDeCliente,
-  MODULOS_DE_ESTE_FLUJO,
   type ModoDeModulos,
 } from "../../scripts/ejecutar-activar-modulos-de-cliente";
 import { altaDeCliente, modulosDisponibles } from "../../scripts/ejecutar-alta-de-cliente";
@@ -25,7 +24,10 @@ vi.setConfig({ testTimeout: 240_000 });
 const ADMIN = "admin.modulos@ejemplo.test";
 const GERENTE = "gerente.modulos@ejemplo.test";
 const HEX = "cd34".repeat(16);
-const MODULO = MODULOS_DE_ESTE_FLUJO[0] as string;
+const MODULO = "venta_sin_emision";
+// El hotel quedó sin estos módulos en el alta (y los que dependen de `caja`): la selección pide caja y venta_sin_emision.
+const FUERA_DEL_ALTA = [MODULO, "caja", "ventas", "comandas", "salon"];
+const SELECCION = "caja,venta_sin_emision";
 
 describe.skipIf(base === null)("activar módulos de un cliente de punta a punta", () => {
   let propia: Awaited<ReturnType<typeof crearBaseAparte>>;
@@ -65,8 +67,11 @@ describe.skipIf(base === null)("activar módulos de un cliente de punta a punta"
     ).default as { dominios: Array<{ host: string }>; plan: Record<string, unknown> };
     const archivo = {
       ...archivoReal,
-      // El alta corre ANTES de que el módulo exista en el plan: todos los disponibles menos el pedido.
-      plan: { ...archivoReal.plan, modulos: modulosDisponibles().filter((m) => m !== MODULO) },
+      // El alta corre ANTES de que el módulo exista en el plan: todos los disponibles menos los que se piden (y los que dependen de ellos).
+      plan: {
+        ...archivoReal.plan,
+        modulos: modulosDisponibles().filter((m) => !FUERA_DEL_ALTA.includes(m)),
+      },
       dominios: archivoReal.dominios.map((d, i) => ({
         ...d,
         host: `${i === 0 ? "app" : "carta"}.e2e-modulos.test`,
@@ -119,16 +124,17 @@ describe.skipIf(base === null)("activar módulos de un cliente de punta a punta"
     const n = async (sql: string) => Number(((await dueno.query(sql)).rows[0] as { n: string }).n);
     const versiones = () => n("select count(*) as n from version_de_plan");
     const asignaciones = () => n("select count(*) as n from plan_de_tenant");
-    const activos = () =>
-      n(`select count(*) as n from modulo_de_empresa where modulo = '${MODULO}' and activo`);
+    const activos = (modulo: string = MODULO) =>
+      n(`select count(*) as n from modulo_de_empresa where modulo = '${modulo}' and activo`);
     expect(await activos()).toBe(0);
     expect(await versiones()).toBe(1);
 
-    const correr = (modo: ModoDeModulos) =>
+    const correr = (modo: ModoDeModulos, seleccion: string | undefined = SELECCION) =>
       conPlataforma((plataforma) =>
         activarModulosDeCliente({
           ambiente: "cliente-hdn",
           modo,
+          seleccion,
           entorno,
           leerEstado: leerEstadoDeModulos,
           ejecutarCaso: ejecutorDeCasos({
@@ -149,7 +155,7 @@ describe.skipIf(base === null)("activar módulos de un cliente de punta a punta"
 
     // ver: no escribe nada.
     const auditoriasAntes = await auditorias();
-    expect(await correr("ver"), salida.join("\n")).toBe(0);
+    expect(await correr("ver", undefined), salida.join("\n")).toBe(0);
     expect(await versiones()).toBe(1);
     expect(await asignaciones()).toBe(1);
     expect(await auditorias()).toBe(auditoriasAntes);
@@ -208,12 +214,18 @@ describe.skipIf(base === null)("activar módulos de un cliente de punta a punta"
     expect(await auditorias()).toBe(auditoriasActivo);
 
     // desactivar lo vuelve atrás sin tocar el plan; activar de nuevo funciona (otra clave por su versión).
-    expect(await correr("desactivar"), salida.join("\n")).toBe(0);
+    expect(await correr("desactivar", MODULO), salida.join("\n")).toBe(0);
     expect(await activos()).toBe(0);
+    expect(await activos("caja")).toBe(1);
     expect(await versiones()).toBe(2);
     expect(await asignaciones()).toBe(2);
-    expect(await correr("desactivar")).toBe(0);
+    expect(await correr("desactivar", MODULO)).toBe(0);
     expect(await correr("aplicar"), salida.join("\n")).toBe(0);
     expect(await activos()).toBe(1);
+    // Una selección que no sirve no escribe nada (un módulo de afuera de la lista cerrada).
+    const antes = await auditorias();
+    expect(await correr("aplicar", "no_existe")).toBe(2);
+    expect(await correr("aplicar", "administracion")).toBe(2);
+    expect(await auditorias()).toBe(antes);
   });
 });

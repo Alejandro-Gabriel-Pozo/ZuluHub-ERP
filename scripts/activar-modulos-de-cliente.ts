@@ -10,7 +10,7 @@ import { armarCasosDeLaLista } from "./ejecutar-caso-desde-archivo";
 import { ejecutorDeCasos } from "./ejecutar-preparar-empresa-de-pruebas";
 
 /**
- * Activa (o desactiva) los módulos de un cliente: `npm run plataforma:activar-modulos -- <ambiente> <ver|aplicar|desactivar>`. Lo corre `.github/workflows/activar-modulos-de-cliente.yml`; el detalle
+ * Activa (o desactiva) los módulos de un cliente: `npm run plataforma:activar-modulos -- <ambiente> <ver|aplicar|desactivar> [<módulos separados por comas>]`. Lo corre `.github/workflows/activar-modulos-de-cliente.yml`; el detalle
  * está en `ejecutar-activar-modulos-de-cliente.ts`.
  */
 
@@ -38,6 +38,7 @@ try {
   process.exitCode = await activarModulosDeCliente({
     ambiente: process.argv[2],
     modo,
+    seleccion: process.argv[4],
     entorno: process.env,
     leerEstado: leerEstadoDeModulos,
     ejecutarCaso: async (caso, json, email, salida) => {

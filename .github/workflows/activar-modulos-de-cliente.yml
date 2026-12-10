@@ -1,13 +1,13 @@
 name: Activar los módulos de un cliente
 
-# Agrega, en la base PROPIA de un cliente (hoy, `cliente-hdn`), los módulos de la LISTA CERRADA de `scripts/ejecutar-activar-modulos-de-cliente.ts` (`MODULOS_DE_ESTE_FLUJO`, hoy `venta_sin_emision`) a su plan y a su empresa:
+# Agrega, en la base PROPIA de un cliente (hoy, `cliente-hdn`), módulos a su plan y a su empresa. La LISTA CERRADA se calcula del catálogo (`listaCerradaDeModulos` de `scripts/ejecutar-activar-modulos-de-cliente.ts`: módulos `disponible` y no obligatorios) y la corrida elige un subconjunto:
 # Actions → «Activar los módulos de un cliente» → Run workflow. Solo a mano, solo desde main, solo para un cliente de la lista cerrada, con la aprobación del dueño (Environment del cliente) y, para «aplicar» o «desactivar», con su frase.
 #
-#  - Tres modos: `ver` (muestra el estado y NO escribe), `aplicar` (publica una versión nueva del plan = módulos actuales ∪ los pedidos, se la asigna al tenant y activa cada módulo en la empresa, en el orden de sus `requiere`) y
+#  - Tres modos: `ver` (diagnóstico de TODA la lista cerrada: por módulo, si está en el plan vigente, si está activado en la empresa y su estado; NO escribe y no necesita selección), `aplicar` (con la SELECCIÓN de módulos: publica una versión nueva del plan = módulos actuales ∪ los pedidos, se la asigna al tenant y activa cada módulo en la empresa, en el orden de sus `requiere`) y
 #    `desactivar` (el espejo: desactiva los de la lista en la empresa y NO toca el plan). Conviene correr `ver` antes.
 #  - Una suba de plan exige los días de anticipación de la política vigente (hoy 1): el plan nuevo rige DESDE EL DÍA SIGUIENTE y ese día hay que correr «aplicar» de nuevo para activar los módulos; el flujo lo informa. Repetir no duplica ni cambia nada.
 #  - Usa solo casos de plataforma que ya existen (`guardarBorradorDePlan`, `publicarVersionDePlan`, `asignarPlan`, `activarModuloDeEmpresa`, `desactivarModuloDeEmpresa`); deja la constancia de quién y cuándo en la auditoría de plataforma y en la de la empresa.
-#    Solo AGREGA: los módulos nunca salen de una entrada del workflow. No toca perillas, marca ni dominios.
+#    Solo AGREGA. La selección (`modulos`, nombres separados por comas) es obligatoria para `aplicar` y `desactivar`; el programa la revisa contra la lista cerrada (vacía, repetida o con un módulo de afuera se rechaza). No toca perillas, marca ni dominios.
 #  - SIN snapshot ni rama de respaldo de Neon (mismo criterio que las perillas): no usa NEON_API_KEY; no migra; todo es solo inserción y reversible (`desactivar`). Si se quiere un respaldo, se toma a mano en la consola antes de «aplicar».
 #  - Cerraduras de los otros flujos de cliente: grupo de concurrencia `migrar-<ambiente>`, candado de host de la base, base al día, login temporal del rol de plataforma (clave al azar, vence a los 30
 #    minutos, el cierre corre SIEMPRE) que firma con la clave de contexto que ya tiene la base.
@@ -32,6 +32,11 @@ on:
           - ver
           - aplicar
           - desactivar
+      modulos:
+        description: "Para «aplicar» y «desactivar»: los módulos, separados por comas (ej.: caja,venta_sin_emision). «ver» los muestra a todos"
+        type: string
+        required: false
+        default: ""
       confirmacion:
         description: "Solo para «aplicar» o «desactivar»: escribir ACTIVAR MODULOS CLIENTE-HDN o DESACTIVAR MODULOS CLIENTE-HDN"
         type: string
@@ -55,6 +60,7 @@ jobs:
     outputs:
       ambiente: ${{ steps.validar.outputs.ambiente }}
       modo: ${{ steps.validar.outputs.modo }}
+      modulos: ${{ steps.validar.outputs.modulos }}
     steps:
       - id: validar
         run: |
@@ -84,12 +90,19 @@ jobs:
               ;;
             *) echo "::error::Modo no permitido (ver, aplicar o desactivar)."; exit 1 ;;
           esac
+          # La selección: solo claves de módulo separadas por comas (la lista cerrada la revisa el programa; acá solo se evita que llegue otra cosa a la línea de comandos).
+          if [ "$MODO" != "ver" ] && ! printf '%s' "$MODULOS" | grep -Eq '^[a-z][a-z0-9_]{1,39}(,[a-z][a-z0-9_]{1,39})*$'; then
+            echo "::error::Para $MODO hay que elegir módulos: nombres separados por comas, sin espacios (ej.: caja,venta_sin_emision)."
+            exit 1
+          fi
           echo "ambiente=$AMBIENTE" >> "$GITHUB_OUTPUT"
           echo "modo=$MODO" >> "$GITHUB_OUTPUT"
+          if [ "$MODO" != "ver" ]; then echo "modulos=$MODULOS" >> "$GITHUB_OUTPUT"; fi
         env:
           REF: ${{ github.ref }}
           AMBIENTE: ${{ inputs.ambiente }}
           MODO: ${{ inputs.modo }}
+          MODULOS: ${{ inputs.modulos }}
           CONFIRMACION: ${{ inputs.confirmacion }}
 
   modulos:
@@ -155,10 +168,11 @@ jobs:
 
       - name: Aplicar o desactivar (sin mostrar secretos ni datos personales)
         if: needs.validar.outputs.modo != 'ver'
-        run: npm run plataforma:activar-modulos -- "$AMBIENTE" "$MODO"
+        run: npm run plataforma:activar-modulos -- "$AMBIENTE" "$MODO" "$MODULOS"
         env:
           AMBIENTE: ${{ needs.validar.outputs.ambiente }}
           MODO: ${{ needs.validar.outputs.modo }}
+          MODULOS: ${{ needs.validar.outputs.modulos }}
           PEDERNAL_DB_MIGRACIONES: ${{ secrets.PEDERNAL_DB_DUENO_DIRECTA }}
           PEDERNAL_HOST_DE_LA_BASE: ${{ vars.PEDERNAL_HOST_DE_LA_BASE }}
 

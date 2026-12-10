@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
-  MODULOS_DE_ESTE_FLUJO,
   activarModulosDeCliente,
+  leerLaSeleccion,
+  listaCerradaDeModulos,
   primerInstanteDeVigencia,
-  revisarLaListaDeModulos,
+  revisarLaSeleccion,
   type EntradaDeActivarModulos,
   type ModoDeModulos,
 } from "../../scripts/ejecutar-activar-modulos-de-cliente";
@@ -144,6 +145,7 @@ function correr(
     codigo: activarModulosDeCliente({
       ambiente: "cliente-hdn",
       modo,
+      seleccion: MODULO,
       entorno: ENTORNO,
       leerEstado: () => Promise.resolve(structuredClone(base.estado)),
       ejecutarCaso: base.ejecutarCaso,
@@ -157,37 +159,61 @@ function correr(
 }
 const casos = (b: ReturnType<typeof baseFalsa>) => b.llamadas.map((l) => l.caso);
 
-describe("la lista cerrada de módulos se revisa contra el catálogo real", () => {
-  it("la lista del flujo es exactamente venta_sin_emision y pasa la revisión", () => {
-    expect(MODULOS_DE_ESTE_FLUJO).toEqual(["venta_sin_emision"]);
-    expect(revisarLaListaDeModulos(MODULOS_DE_ESTE_FLUJO)).toEqual([]);
-    expect(CATALOGO_DE_MODULOS.venta_sin_emision.estado).toBe("disponible");
+describe("la lista cerrada sale del catálogo y la selección se revisa contra ella", () => {
+  const catalogo = CATALOGO_DE_MODULOS as unknown as Record<
+    string,
+    { estado: string; obligatorio: boolean; requiere: readonly string[] }
+  >;
+  const cerrada = listaCerradaDeModulos();
+
+  it("es exactamente lo disponible y no obligatorio del catálogo vigente (incluye caja y venta_sin_emision)", () => {
+    const esperada = Object.keys(catalogo).filter(
+      (m) => catalogo[m]?.estado === "disponible" && catalogo[m]?.obligatorio !== true,
+    );
+    expect([...cerrada].sort()).toEqual(esperada.sort());
+    expect(cerrada).toContain(MODULO);
+    expect(cerrada).toContain("caja");
+    expect(cerrada).not.toContain("administracion");
+    expect(cerrada).not.toContain("clientes");
+  });
+
+  it("un módulo en desarrollo, si lo hubiera, no está", () => {
+    for (const m of Object.keys(catalogo)) {
+      if (catalogo[m]?.estado !== "disponible") expect(cerrada).not.toContain(m);
+    }
   });
 
   it.each([
-    ["uno desconocido", ["no_existe"], "no existe en el catálogo"],
-    ["uno heredado del prototipo de Object", ["constructor"], "no existe en el catálogo"],
-    ["uno obligatorio", ["administracion"], "es obligatorio"],
-    ["la lista vacía", [], "vacía"],
+    ["una selección vacía", [], "ningún módulo"],
+    ["un módulo desconocido", ["no_existe"], "no está entre los módulos"],
+    ["uno heredado del prototipo de Object", ["constructor"], "no está entre los módulos"],
+    ["uno obligatorio", ["administracion"], "no está entre los módulos"],
     ["uno repetido", [MODULO, MODULO], "repetido"],
-  ])("rechaza %s", (_nombre, lista, texto) => {
-    expect(revisarLaListaDeModulos(lista).join("\n")).toContain(texto);
+  ])("rechaza %s", (_nombre, seleccion, texto) => {
+    expect(revisarLaSeleccion(seleccion, cerrada).join("\n")).toContain(texto);
   });
 
-  it("rechaza uno que no está disponible (todo nace cerrado)", () => {
-    const catalogo = {
-      cerrado: { estado: "en_desarrollo", obligatorio: false, requiere: [] },
-    };
-    expect(revisarLaListaDeModulos(["cerrado"], catalogo).join("\n")).toContain(
-      "no está disponible",
-    );
+  it("acepta un subconjunto", () => {
+    expect(revisarLaSeleccion([MODULO, "caja"], cerrada)).toEqual([]);
   });
 
-  it("un módulo de una lista inyectada que no sirve corta antes de leer la base", async () => {
-    const b = baseFalsa();
-    const r = correr(b, "aplicar", AHORA, { modulos: ["no_existe"] });
-    expect(await r.codigo).toBe(2);
-    expect(b.llamadas).toEqual([]);
+  it("leer la selección: solo claves separadas por comas; lo demás es null (nunca llega a la base)", () => {
+    expect(leerLaSeleccion("caja,venta_sin_emision")).toEqual(["caja", "venta_sin_emision"]);
+    expect(leerLaSeleccion("")).toEqual([]);
+    expect(leerLaSeleccion(undefined)).toEqual([]);
+    for (const malo of ["caja venta", "caja;rm -rf", "Caja", "caja,", ",caja", "caja,,x", "$(x)"])
+      expect(leerLaSeleccion(malo), malo).toBeNull();
+  });
+
+  it("una selección que no sirve corta antes de leer la base (aplicar y desactivar)", async () => {
+    for (const modo of ["aplicar", "desactivar"] as const) {
+      const b = baseFalsa();
+      for (const seleccion of ["", "no_existe", "administracion", "caja;x"]) {
+        const r = correr(b, modo, AHORA, { seleccion });
+        expect(await r.codigo, `${modo} ${seleccion}`).toBe(2);
+      }
+      expect(b.llamadas).toEqual([]);
+    }
   });
 });
 
@@ -212,6 +238,80 @@ describe("ver no escribe", () => {
     expect(b.llamadas).toEqual([]);
     expect(r.salida.join("\n")).toContain("FUERA del plan");
     expect(r.salida.join("\n")).toContain("No se cambió nada");
+  });
+});
+
+describe("ver diagnostica toda la lista cerrada (sin escribir ni pedir selección)", () => {
+  it("dice, por módulo, si está en el plan vigente, si está activado y el estado: ACTIVO, SOLO LECTURA o NO ACTIVO", async () => {
+    const b = baseFalsa({
+      versiones: [version({ modulos: ["administracion", "clientes", "catalogo", "stock"] })],
+      modulos: [
+        { empresaId: EMPRESA, modulo: "catalogo", activo: true, version: 1 },
+        { empresaId: EMPRESA, modulo: "caja", activo: true, version: 1 },
+        { empresaId: EMPRESA, modulo: "stock", activo: false, version: 2 },
+      ],
+    });
+    const r = correr(b, "ver", AHORA, { seleccion: undefined });
+    expect(await r.codigo).toBe(0);
+    const texto = r.salida.join("\n");
+    expect(texto).toContain(
+      "catalogo: en el plan vigente; activado en la empresa; estado: ACTIVO.",
+    );
+    expect(texto).toContain(
+      "caja: FUERA del plan vigente; activado en la empresa; estado: SOLO LECTURA.",
+    );
+    expect(texto).toContain(
+      "stock: en el plan vigente; no activado en la empresa; estado: NO ACTIVO.",
+    );
+    expect(texto).toContain(
+      `${MODULO}: FUERA del plan vigente; no activado en la empresa; estado: NO ACTIVO.`,
+    );
+    for (const modulo of listaCerradaDeModulos()) expect(texto).toContain(`${modulo}: `);
+    expect(texto).not.toContain(ADMIN);
+    expect(b.llamadas).toEqual([]);
+  });
+});
+
+describe("aplicar con una selección de varios módulos", () => {
+  it("activa en el orden de `requiere` y el plan nuevo trae todos", async () => {
+    const b = baseFalsa();
+    const primera = correr(b, "aplicar", AHORA, { seleccion: "ventas,caja,catalogo" });
+    expect(await primera.codigo, primera.salida.join("\n")).toBe(0);
+    expect(b.llamadas[0]?.json["modulos"]).toEqual([
+      "administracion",
+      "caja",
+      "catalogo",
+      "clientes",
+      "salon",
+      "ventas",
+    ]);
+    const dia2 = correr(b, "aplicar", new Date("2026-12-11T12:00:00Z"), {
+      seleccion: "ventas,caja,catalogo",
+    });
+    expect(await dia2.codigo, dia2.salida.join("\n")).toBe(0);
+    expect(
+      b.llamadas.filter((l) => l.caso === "activarModuloDeEmpresa").map((l) => l.json["modulo"]),
+    ).toEqual(["catalogo", "caja", "ventas"]);
+  });
+
+  it("un módulo que requiere otro que no está en la selección ni activo se rechaza y lo dice, sin escribir", async () => {
+    const b = baseFalsa();
+    const r = correr(b, "aplicar", AHORA, { seleccion: "comandas" });
+    expect(await r.codigo).toBe(1);
+    expect(r.salida.join("\n")).toContain("«comandas» requiere «ventas»");
+    expect(b.llamadas).toEqual([]);
+  });
+
+  it("un módulo activado pero FUERA del plan (solo lectura) pasa a activo con el plan nuevo, sin reactivarlo", async () => {
+    const b = baseFalsa({
+      modulos: [{ empresaId: EMPRESA, modulo: "caja", activo: true, version: 1 }],
+    });
+    const primera = correr(b, "aplicar", AHORA, { seleccion: "caja" });
+    expect(await primera.codigo, primera.salida.join("\n")).toBe(0);
+    expect(casos(b)).toEqual(["guardarBorradorDePlan", "publicarVersionDePlan", "asignarPlan"]);
+    const dia2 = correr(b, "aplicar", new Date("2026-12-11T12:00:00Z"), { seleccion: "caja" });
+    expect(await dia2.codigo).toBe(0);
+    expect(casos(b)).not.toContain("activarModuloDeEmpresa");
   });
 });
 

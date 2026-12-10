@@ -10,7 +10,12 @@ import type {
 } from "../src/adaptadores/postgres/estado-de-modulos";
 import { CATALOGO_DE_MODULOS } from "../src/capacidades/modulos/catalogo";
 import { PEDERNAL_DB_PLATAFORMA } from "../src/composicion/entorno-de-plataforma";
-import { codigoDelCliente, ordenarPorRequisitos } from "./ejecutar-alta-de-cliente";
+import {
+  codigoDelCliente,
+  modulosDisponibles,
+  modulosParaActivar,
+  ordenarPorRequisitos,
+} from "./ejecutar-alta-de-cliente";
 import { VARIABLE_DE_LA_CADENA } from "./ejecutar-crear-primer-admin";
 import type { EjecutorDeCaso, Salida } from "./ejecutar-preparar-empresa-de-pruebas";
 import { VARIABLE_DEL_HOST_DE_LA_BASE, hostDeLaBaseCoincide } from "./host-de-la-base";
@@ -21,46 +26,50 @@ import { VARIABLE_DEL_HOST_DE_LA_BASE, hostDeLaBaseCoincide } from "./host-de-la
  * `pedido-de-caso.ts`: `guardarBorradorDePlan`, `publicarVersionDePlan`, `asignarPlan`, `activarModuloDeEmpresa` y `desactivarModuloDeEmpresa`. No toca perillas, marca ni dominios.
  *
  * Qué hace `aplicar`, en este orden y de manera idempotente (cada paso mira el estado real antes de actuar; repetir no cambia nada):
- *  1. Si el plan que rige NO trae los módulos pedidos: guarda el borrador (módulos del plan que rige ∪ los pedidos, mismo nombre y mismas perillas), lo publica y se lo asigna al tenant. Publicar NO mueve a
+ *  1. Si el plan que rige NO trae los módulos pedidos: guarda el borrador (módulos del plan que rige ∪ la selección, mismo nombre y mismas perillas), lo publica y se lo asigna al tenant. Publicar NO mueve a
  *     nadie: lo que mueve al tenant es `asignarPlan`, y una SUBA de plan exige los días de anticipación de la política vigente (hoy 1). Por eso el plan nuevo rige DESDE EL DÍA SIGUIENTE (00:00, hora de
  *     Argentina) y ese día hay que correr `aplicar` de nuevo: el flujo informa desde cuándo rige y no activa nada hasta entonces (el caso de activar rechaza un módulo fuera del plan que rige).
  *  2. Si el plan que rige ya los trae: activa cada módulo pedido en la empresa, en el orden de sus `requiere`.
- *  `desactivar` es el espejo: desactiva los módulos de la lista en el orden inverso y NO toca el plan (una versión publicada queda congelada; el módulo queda fuera de uso, con sus datos intactos).
- * Cerraduras: los módulos salen de una LISTA CERRADA en el código (`MODULOS_DE_ESTE_FLUJO`), nunca de una entrada; uno desconocido, no `disponible` u obligatorio se rechaza; un solo tenant y una sola
+ *  `desactivar` es el espejo: desactiva los módulos de la selección en el orden inverso y NO toca el plan (una versión publicada queda congelada; el módulo queda fuera de uso, con sus datos intactos).
+ * Cerraduras: los módulos salen de la LISTA CERRADA que se calcula del catálogo (`listaCerradaDeModulos`: disponibles y no obligatorios); `aplicar` y `desactivar` reciben una SELECCIÓN explícita (subconjunto de esa lista; vacía, repetida o con un módulo de afuera se rechaza); `ver` diagnostica toda la lista; un solo tenant y una sola
  * empresa en la base; un borrador del plan DISTINTO al que armaría este flujo no se pisa; un cambio de plan programado que no sirve frena todo; el candado de host de la base. Las claves de
  * idempotencia salen del contenido del plan (hash) y, para cada módulo, de su `version` en la empresa (así activar de nuevo después de desactivar no se confunde con un reintento).
  * Salida: 0 hecho (o «ya estaba», o plan programado), 1 rechazo o falla, 2 datos o uso incorrectos.
  */
 
-/** LA LISTA CERRADA: los únicos módulos que este flujo puede tocar. Sumar uno es un cambio de código revisado, nunca una entrada del workflow. */
-export const MODULOS_DE_ESTE_FLUJO: readonly string[] = ["venta_sin_emision"];
+/**
+ * LA LISTA CERRADA: todos los módulos del catálogo vigente que están `disponible` y NO son obligatorios (los que el alta activa por paso: `modulosDisponibles` y `modulosParaActivar` del alta, una sola regla). Se
+ * calcula del catálogo en cada corrida: lo que se abra o cierre en `main` entra o sale solo, y un módulo `en_desarrollo` u obligatorio nunca está. Es el techo de lo que este flujo puede tocar.
+ */
+export function listaCerradaDeModulos(): readonly string[] {
+  return modulosParaActivar(modulosDisponibles());
+}
 
 export type ModoDeModulos = "ver" | "aplicar" | "desactivar";
 
-type DefinicionDeModulo = Readonly<{
-  estado: string;
-  obligatorio: boolean;
-  requiere: readonly string[];
-}>;
+/** La selección que se pidió (texto separado por comas, de la entrada del workflow): solo los nombres con la forma de una clave de módulo; la revisión contra la lista cerrada es aparte. */
+export function leerLaSeleccion(texto: string | undefined): readonly string[] | null {
+  const limpio = (texto ?? "").trim();
+  if (limpio === "") return [];
+  if (!/^[a-z][a-z0-9_]{1,39}(,[a-z][a-z0-9_]{1,39})*$/.test(limpio)) return null;
+  return limpio.split(",");
+}
 
-/** Revisa la lista contra el catálogo: cada módulo existe, está `disponible` y no es obligatorio; sus `requiere` quedan cubiertos (obligatorios o de la misma lista, o activos en la empresa). */
-export function revisarLaListaDeModulos(
-  lista: readonly string[],
-  catalogo: Readonly<
-    Record<string, DefinicionDeModulo>
-  > = CATALOGO_DE_MODULOS as unknown as Readonly<Record<string, DefinicionDeModulo>>,
+/** Revisa la selección contra la lista cerrada: no vacía, sin repetidos y cada módulo dentro de ella (uno desconocido, `en_desarrollo` u obligatorio no está). Devuelve los problemas, sin valores libres más allá del nombre. */
+export function revisarLaSeleccion(
+  seleccion: readonly string[],
+  cerrada: readonly string[],
 ): readonly string[] {
   const problemas: string[] = [];
-  if (lista.length === 0) problemas.push("la lista de módulos está vacía");
+  if (seleccion.length === 0) problemas.push("no se eligió ningún módulo");
   const vistos = new Set<string>();
-  for (const modulo of lista) {
-    const definicion = Object.hasOwn(catalogo, modulo) ? catalogo[modulo] : undefined;
+  for (const modulo of seleccion) {
     if (vistos.has(modulo)) problemas.push(`«${modulo}» está repetido`);
     vistos.add(modulo);
-    if (definicion === undefined) problemas.push(`«${modulo}» no existe en el catálogo`);
-    else if (definicion.estado !== "disponible")
-      problemas.push(`«${modulo}» no está disponible (todo nace cerrado)`);
-    else if (definicion.obligatorio) problemas.push(`«${modulo}» es obligatorio: no se activa`);
+    if (!cerrada.includes(modulo))
+      problemas.push(
+        `«${modulo}» no está entre los módulos que se pueden activar (disponibles y no obligatorios)`,
+      );
   }
   return problemas;
 }
@@ -108,8 +117,8 @@ export type EntradaDeActivarModulos = Readonly<{
   entorno: Readonly<Record<string, string | undefined>>;
   leerEstado: (cadena: string) => Promise<EstadoDeModulos>;
   ejecutarCaso: EjecutorDeCaso;
-  /** Solo para las pruebas: el flujo real usa `MODULOS_DE_ESTE_FLUJO`. */
-  modulos?: readonly string[];
+  /** La selección de módulos (texto separado por comas): obligatoria para `aplicar` y `desactivar`; `ver` la ignora y mira toda la lista cerrada. */
+  seleccion: string | undefined;
   ahora?: () => Date;
   info: (linea: string) => void;
   error: (linea: string) => void;
@@ -137,13 +146,22 @@ export async function activarModulosDeCliente(entrada: EntradaDeActivarModulos):
     );
     return 2;
   }
-  const lista = entrada.modulos ?? MODULOS_DE_ESTE_FLUJO;
-  const problemasDeLaLista = revisarLaListaDeModulos(lista);
-  if (problemasDeLaLista.length > 0) {
-    error("ERROR: la lista de módulos del flujo no sirve:");
-    for (const problema of problemasDeLaLista) error(`  - ${problema}`);
-    error("No se hizo nada.");
-    return 2;
+  const cerrada = listaCerradaDeModulos();
+  // `ver` mira toda la lista cerrada; `aplicar` y `desactivar` actúan solo sobre la selección explícita (un subconjunto de ella).
+  let lista: readonly string[] = cerrada;
+  if (modo !== "ver") {
+    const seleccionada = leerLaSeleccion(entrada.seleccion);
+    const problemas =
+      seleccionada === null
+        ? ["la selección tiene que ser nombres de módulos separados por comas"]
+        : revisarLaSeleccion(seleccionada, cerrada);
+    if (seleccionada === null || problemas.length > 0) {
+      error("ERROR: la selección de módulos no sirve:");
+      for (const problema of problemas) error(`  - ${problema}`);
+      error("No se hizo nada.");
+      return 2;
+    }
+    lista = seleccionada;
   }
   const exigidas =
     modo === "ver"
@@ -203,10 +221,10 @@ export async function activarModulosDeCliente(entrada: EntradaDeActivarModulos):
 
   const catalogo = CATALOGO_DE_MODULOS as unknown as Readonly<Record<string, DefinicionDeModulo>>;
   const ordenados = ordenarPorRequisitos(lista);
-  // Cada `requiere` queda cubierto: es obligatorio (siempre está), es de esta lista o ya está activo en la empresa.
+  // Cada `requiere` queda cubierto: es obligatorio (siempre está), va en la selección o ya está activo en la empresa.
   const activosAhora = (e: EstadoDeModulos) =>
     new Set(e.modulos.filter((m) => m.empresaId === empresaId && m.activo).map((m) => m.modulo));
-  for (const modulo of ordenados) {
+  for (const modulo of modo === "aplicar" ? ordenados : []) {
     for (const requerido of catalogo[modulo]?.requiere ?? []) {
       if (
         catalogo[requerido]?.obligatorio !== true &&
@@ -214,7 +232,7 @@ export async function activarModulosDeCliente(entrada: EntradaDeActivarModulos):
         !activosAhora(estado).has(requerido)
       ) {
         error(
-          `ERROR: «${modulo}» requiere «${requerido}», que no está activo en la empresa ni va en esta lista. No se hizo nada.`,
+          `ERROR: «${modulo}» requiere «${requerido}», que no está activo en la empresa ni va en la selección. No se hizo nada.`,
         );
         return 1;
       }
@@ -266,11 +284,12 @@ export async function activarModulosDeCliente(entrada: EntradaDeActivarModulos):
   if (inicial.borrador !== null)
     info(`Hay un borrador del plan (${inicial.borrador.modulos.join(", ")}).`);
   for (const modulo of ordenados) {
-    const fila = estadoDe(modulo);
+    const enElPlan = inicial.version.modulos.includes(modulo);
+    const activo = estadoDe(modulo)?.activo === true;
     info(
-      `${modulo}: ${inicial.version.modulos.includes(modulo) ? "en el plan" : "FUERA del plan"}; ${
-        fila?.activo === true ? "activo" : "inactivo"
-      } en la empresa.`,
+      `${modulo}: ${enElPlan ? "en el plan vigente" : "FUERA del plan vigente"}; ${
+        activo ? "activado" : "no activado"
+      } en la empresa; estado: ${activo ? (enElPlan ? "ACTIVO" : "SOLO LECTURA") : "NO ACTIVO"}.`,
     );
   }
 
@@ -320,7 +339,7 @@ export async function activarModulosDeCliente(entrada: EntradaDeActivarModulos):
   if (modo === "ver") {
     if (faltan0.length > 0)
       info(
-        `VER: aplicar publicaría una versión nueva del plan con ${faltan0.join(", ")} y se la asignaría al tenant desde el día siguiente; recién ese día se activan en la empresa.`,
+        `VER: faltan en el plan vigente ${faltan0.join(", ")}. «aplicar» (con la selección que elijas) publica una versión nueva del plan, se la asigna al tenant desde el día siguiente, y recién ese día activa los módulos en la empresa.`,
       );
     else
       info(

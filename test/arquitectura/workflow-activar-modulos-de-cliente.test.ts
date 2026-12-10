@@ -7,7 +7,7 @@ import { PROYECTOS_DE_VERCEL_DE_CLIENTES } from "../../src/adaptadores/vercel/pl
  * `activar-modulos-de-cliente.yml` (6.º flujo de un cliente con base propia; excepción de `CLAUDE.md`, dueño, 10/12/2026): agrega módulos al plan y a la empresa del hotel SOLO a través de los casos de uso de
  * plataforma, con el login temporal del rol de plataforma. Si alguien quita una de estas cerraduras, esta prueba se pone roja. Lee el texto del archivo (no hay un lector de YAML entre las dependencias); `zizmor`
  * (job «flujos» del CI) revisa el resto. Cada propiedad trae su VIOLACIÓN INYECTADA: una versión rota del archivo que `problemasDe` tiene que marcar con ese código. Previene: un cliente fuera de la lista cerrada,
- * un cambio sin la aprobación del dueño o sin su frase (una por modo que escribe), una corrida desde una rama que no es main, módulos que vengan de una entrada del workflow en vez de la lista cerrada del código,
+ * un cambio sin la aprobación del dueño o sin su frase (una por modo que escribe), una corrida desde una rama que no es main, una selección de módulos que llegue sin revisar a la línea de comandos,
  * SQL o DDL escrito en el workflow, otra credencial (Neon, Vercel), una base sin migrar, un candado de host que falta, un login temporal que no se cierra y un secreto o una entrada dentro de un `run:`.
  */
 
@@ -80,11 +80,16 @@ function problemasDeLosModulos(texto: string): string[] {
     "solo-a-mano",
     JSON.stringify(dentroDeOn.match(/^ {2}[a-z_]+:/gm)) === '["  workflow_dispatch:"]',
   );
-  // Los módulos NO son una entrada: salen de la lista cerrada del código.
+  // La selección de módulos es la única entrada nueva: el programa la revisa contra la lista cerrada que sale del catálogo.
   exigir(
-    "tres-entradas-ambiente-modo-y-frase",
+    "cuatro-entradas-ambiente-modo-modulos-y-frase",
     JSON.stringify(dentroDeOn.match(/^ {6}[a-z_]+:$/gm)) ===
-      '["      ambiente:","      modo:","      confirmacion:"]',
+      '["      ambiente:","      modo:","      modulos:","      confirmacion:"]',
+  );
+  exigir(
+    "la-seleccion-se-revisa-antes-de-escribir",
+    /grep -Eq '\^\[a-z\]\[a-z0-9_\]\{1,39\}\(,\[a-z\]\[a-z0-9_\]\{1,39\}\)\*\$'/.test(texto) &&
+      /\[ "\$MODO" != "ver" \] && ! printf/.test(texto),
   );
   const clientes = Object.keys(PROYECTOS_DE_VERCEL_DE_CLIENTES);
   exigir(
@@ -149,10 +154,10 @@ function problemasDeLosModulos(texto: string): string[] {
     .split(/\n {6}- /)
     .filter((p) => /npm run plataforma:activar-modulos/.test(p));
   exigir(
-    "la-herramienta-recibe-solo-ambiente-y-modo",
+    "la-herramienta-recibe-ambiente-modo-y-seleccion",
     conLaHerramienta.length === 2 &&
       conLaHerramienta.every((p) =>
-        /npm run plataforma:activar-modulos -- "\$AMBIENTE" (ver|"\$MODO")\n/.test(p),
+        /npm run plataforma:activar-modulos -- "\$AMBIENTE" (ver|"\$MODO" "\$MODULOS")\n/.test(p),
       ),
   );
   exigir(
@@ -178,7 +183,7 @@ function problemasDeLosModulos(texto: string): string[] {
     "escribir-solo-fuera-del-modo-ver",
     pasos
       .filter((p) =>
-        /activar-modulos -- "\$AMBIENTE" "\$MODO"|abrir sin-clave-propia/.test(p.texto),
+        /activar-modulos -- "\$AMBIENTE" "\$MODO" "\$MODULOS"|abrir sin-clave-propia/.test(p.texto),
       )
       .every((p) => /if: needs\.validar\.outputs\.modo != 'ver'/.test(p.texto)),
   );
@@ -206,12 +211,16 @@ const VIOLACIONES: Array<[string, (t: string) => string]> = [
     (t) => t.replace("on:\n  workflow_dispatch:", "on:\n  push:\n  workflow_dispatch:"),
   ],
   [
-    "tres-entradas-ambiente-modo-y-frase",
+    "cuatro-entradas-ambiente-modo-modulos-y-frase",
     (t) =>
       t.replace(
         "      confirmacion:\n",
-        "      confirmacion:\n        type: string\n      modulos:\n",
+        "      confirmacion:\n        type: string\n      otra:\n",
       ),
+  ],
+  [
+    "la-seleccion-se-revisa-antes-de-escribir",
+    (t) => t.replace("grep -Eq '^[a-z][a-z0-9_]{1,39}(,", "grep -Eq '.*(,"),
   ],
   [
     "ambiente-es-la-lista-cerrada-de-clientes",
@@ -310,11 +319,11 @@ const VIOLACIONES: Array<[string, (t: string) => string]> = [
       ),
   ],
   [
-    "la-herramienta-recibe-solo-ambiente-y-modo",
+    "la-herramienta-recibe-ambiente-modo-y-seleccion",
     (t) =>
       t.replace(
-        'run: npm run plataforma:activar-modulos -- "$AMBIENTE" ver',
-        'run: npm run plataforma:activar-modulos -- "$AMBIENTE" ver "$MODULOS"',
+        'run: npm run plataforma:activar-modulos -- "$AMBIENTE" "$MODO" "$MODULOS"',
+        'run: npm run plataforma:activar-modulos -- "$AMBIENTE" "$MODO"',
       ),
   ],
   [
