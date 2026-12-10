@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-031",
+  "fecha": "2026-12-10",
+  "quien": "sesión",
+  "tipo": "DATOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: en la carta pública, la regla de misma sección de una familia se mira entre los miembros que el rol público ve; un miembro oculto o desactivado queda fuera.",
+  "que_cambia": "Ocultar una gaseosa en un local no desarma el grupo de las demás. Revertirlo exige que la base muestre la sección de los ocultos, y 0149 lo cerró a propósito.",
+  "donde": "Padre, 10/12/2026, FAM-2a; lector-publico-de-carta.ts, carta-publicada.ts y migración 0160."
+}

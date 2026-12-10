@@ -6,6 +6,7 @@ import type {
   OpcionConRecargo,
 } from "../../../capacidades/experiencia/vidriera/precios";
 import type {
+  FamiliaPublicada,
   ProductoPublicado,
   SeccionPublicada,
   VidrieraPublicada,
@@ -24,7 +25,9 @@ import {
   type EstadoDeCarta,
   type RedesDeCarta,
 } from "./carta-publica";
+import { claveDeNombre } from "../../../primitivas/texto/nombre-de-producto";
 import { filaConPrecio } from "./fila-con-precio";
+import { seccionDeLaFamilia } from "./renglones-de-seccion";
 
 /**
  * De lo que lee la puerta pública a lo que el comensal ve (carta real §4.3 y §4.4): una función PURA, sin base ni reloj. El lector (persistencia) solo trae filas y
@@ -69,6 +72,22 @@ export type ProductoLeido = Readonly<{
   grupos: readonly GrupoLeido[];
 }>;
 
+/**
+ * Una familia de la carta con TODOS sus miembros vigentes (también los ocultos o sin precio: la regla «misma sección» es la del orden y mira a todos), cada uno con la sección de su producto y, si lo tiene,
+ * su nombre dentro de la familia. En el orden de la familia.
+ */
+export type FamiliaLeida = Readonly<{
+  id: string;
+  nombre: string;
+  activa: boolean;
+  agruparEnCarta: boolean;
+  miembros: readonly Readonly<{
+    productoId: string;
+    seccionId: string | null;
+    nombreEnLaFamilia: string | null;
+  }>[];
+}>;
+
 export type SeccionLeida = Readonly<{ id: string; nombre: string; activa: boolean }>;
 
 export type CartaLeida = Readonly<{
@@ -108,6 +127,8 @@ export type CartaLeida = Readonly<{
   productos: readonly ProductoLeido[];
   /** Las filas de «Ocultar» de la empresa y de la sucursal de la carta, de todos los productos. */
   disponibilidad: readonly Pick<Disponibilidad, "productoId" | "sucursalId" | "oculto">[];
+  /** Las familias activas que agrupan en la carta (FAM-2), por nombre. Ausente = ninguna. */
+  familias?: readonly FamiliaLeida[];
 }>;
 
 const CERO = "0";
@@ -187,6 +208,39 @@ function productoPublicado(p: ProductoLeido): ProductoPublicado | null {
 }
 
 /**
+ * Las familias que se dibujan agrupadas en una sección: la regla de «es un renglón y de qué sección» es la ÚNICA del orden (`seccionDeLaFamilia`, mirando a todos los miembros vigentes) y, además, quedan
+ * al menos dos miembros PUBLICADOS en la sección (uno oculto, desactivado o sin precio no entra; si queda uno solo no hay grupo y sale suelto). Por nombre de la familia, sin mayúsculas, y por id si empatan.
+ */
+function familiasDeLaSeccion(
+  leida: CartaLeida,
+  seccionId: string,
+  publicados: ReadonlySet<string>,
+): readonly FamiliaPublicada[] {
+  return (leida.familias ?? [])
+    .filter(
+      (f) =>
+        seccionDeLaFamilia({
+          id: f.id,
+          nombre: f.nombre,
+          activa: f.activa,
+          agruparEnCarta: f.agruparEnCarta,
+          miembros: f.miembros.map((m) => ({ productoId: m.productoId, seccionId: m.seccionId })),
+        }) === seccionId,
+    )
+    .flatMap((f): FamiliaPublicada[] => {
+      const productos = f.miembros
+        .filter((m) => publicados.has(m.productoId))
+        .map((m) => ({ productoId: m.productoId, nombreEnLaFamilia: m.nombreEnLaFamilia }));
+      return productos.length < 2 ? [] : [{ id: f.id, nombre: f.nombre, productos }];
+    })
+    .sort((a, b) => {
+      const claveA = `${claveDeNombre(a.nombre)}\u0000${a.id}`;
+      const claveB = `${claveDeNombre(b.nombre)}\u0000${b.id}`;
+      return claveA < claveB ? -1 : 1;
+    });
+}
+
+/**
  * Lista de permitidos (todo nace cerrado): un host de MARCA sirve la carta de cualquiera de sus empresas; uno de EMPRESA, solo la de esa empresa; un dueño que no es
  * ninguno de los dos (un llamador sin tipos) no sirve nada. Previene H-DOM-1: un host dedicado a la empresa A servía la carta de la B de la misma marca.
  */
@@ -219,7 +273,17 @@ export function armarVidrieraPublicada(
         const publicado = productoPublicado(p);
         return publicado === null ? [] : [publicado];
       });
-      return productos.length === 0 ? [] : [{ id: seccion.id, nombre: seccion.nombre, productos }];
+      if (productos.length === 0) return [];
+      const familias = familiasDeLaSeccion(leida, seccion.id, new Set(productos.map((p) => p.id)));
+      // Sin familias agrupadas la sección sale exactamente como antes (sin la clave): nada cambia para una carta que no las usa.
+      return [
+        {
+          id: seccion.id,
+          nombre: seccion.nombre,
+          productos,
+          ...(familias.length === 0 ? {} : { familias }),
+        },
+      ];
     });
   return {
     id: leida.carta.id,

@@ -329,6 +329,7 @@ describe.skipIf(base === null)("lectura pública de la carta (0044) con el rol r
         miembro_de_familia: ordenadas(
           "empresa_id",
           "familia_id",
+          "nombre_en_familia",
           "posicion",
           "producto_id",
           "quitado_en",

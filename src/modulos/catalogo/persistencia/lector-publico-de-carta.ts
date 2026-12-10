@@ -13,6 +13,7 @@ import { productoId } from "../dominio/identificadores";
 import { caraDeCarta, logoDeCarta, modeloDeCarta, portadaDeCarta } from "./filas-de-carta";
 import { FORMA_DE_UUID } from "./filas";
 import type { CatalogoDb } from "./esquema";
+import { leerLasFamiliasDeLaCarta } from "./lector-publico-de-familias";
 import { crearRepositorioDePrecios } from "./repositorio-de-precios";
 
 /** Las tres tablas que la carta pública mira y no son del catálogo (0044: columnas exactas). */
@@ -202,6 +203,7 @@ export function crearLecturaPublicaDeCartas(db: {
         .orderBy("nombre_clave")
         .orderBy("id")
         .execute();
+      const familias = await leerLasFamiliasDeLaCarta(k, empresa, productosFilas);
       const disponibilidad = (
         await k
           .selectFrom("disponibilidad_de_producto")
@@ -365,6 +367,7 @@ export function crearLecturaPublicaDeCartas(db: {
         secciones: secciones.map((s) => ({ id: s.id, nombre: s.nombre, activa: s.activa })),
         productos,
         disponibilidad,
+        familias,
       };
     },
   };

@@ -119,6 +119,7 @@ describe.skipIf(base === null)("migraciones 0079, 0080 y 0081: familias", () => 
       expect(porTabla("miembro_de_familia")).toEqual([
         "empresa_id",
         "familia_id",
+        "nombre_en_familia",
         "posicion",
         "producto_id",
         "quitado_en",
