@@ -686,6 +686,9 @@ describe("firmarContexto con el login de plataforma de la consola (H-5a)", () =>
     "rechaza el rol de sesión %j en la puerta de plataforma (solo valen los dos de la lista)",
     (rol) => {
       expect(() => firmarContexto(CLAVE, plataforma, AHORA_EN_S, rol)).toThrow(RangeError);
+      expect(() => firmarContexto(CLAVE, plataforma, AHORA_EN_S, rol)).toThrow(
+        /^rol de sesión no permitido: .*login de plataforma/,
+      );
     },
   );
 

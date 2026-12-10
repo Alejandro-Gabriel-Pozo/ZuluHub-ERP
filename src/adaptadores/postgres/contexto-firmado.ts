@@ -86,13 +86,13 @@ export const ROLES_DE_SESION_DE_PLATAFORMA: readonly string[] = [
  * Falla cerrado: una cadena ilegible o con otro usuario lanza `ErrorDeConfiguracion` que nombra la VARIABLE y nunca la cadena, el usuario ni la clave.
  */
 export function rolDeSesionDePlataforma(cadena: string, variable: string): string {
-  let usuario: string | null = null;
+  let usuario = "";
   try {
     usuario = decodeURIComponent(new URL(cadena).username);
   } catch {
-    // Sin el error original: su mensaje trae la cadena.
+    // Sin el error original: su mensaje trae la cadena. Queda el texto vacío, que no está en la lista.
   }
-  if (usuario === null || !ROLES_DE_SESION_DE_PLATAFORMA.includes(usuario)) {
+  if (!ROLES_DE_SESION_DE_PLATAFORMA.includes(usuario)) {
     throw new ErrorDeConfiguracion(
       `${variable}: el usuario de la cadena no es un login de plataforma permitido`,
     );
