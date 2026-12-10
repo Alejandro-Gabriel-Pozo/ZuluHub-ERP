@@ -16,6 +16,7 @@ import { Texto } from "../../primitivas/Texto";
 import { BuscadorDeFacturaDeLaNota } from "./BuscadorDeFacturaDeLaNota.cliente";
 import {
   CLASES_DE_LA_CARGA,
+  COBRO_CONSERVADO,
   COBRO_PENDIENTE,
   letraDelTipo,
   letrasDelPunto,
@@ -31,18 +32,22 @@ import {
   type RenglonDeLaCarga,
   type ResultadoDeLaBusqueda,
   type ResultadoDeLaCarga,
+  type TextosDeLaCorreccion,
+  type ValoresInicialesDeLaCarga,
 } from "./modelo-de-carga-de-comprobante";
 import type { TextosDeLaCargaDeComprobante } from "./textos-de-la-carga-de-comprobante";
 
 export type PropsDeFormularioDeCargaDeComprobante = Readonly<{
   /** `cargarFacturaAccion` con el id del intento y la sucursal ya ligados (`.bind`): el id es la clave de idempotencia y no viaja en un campo. */
   accion: (previo: ResultadoDeLaCarga, datos: FormData) => Promise<ResultadoDeLaCarga>;
-  /** `buscarFacturasAccion` con la sucursal ya ligada: para encontrar la factura que corrige una nota. */
-  buscar: (escrito: string) => Promise<ResultadoDeLaBusqueda>;
+  /** `buscarFacturasAccion` con la sucursal ya ligada: para encontrar la factura que corrige una nota (al corregir una factura no hace falta). */
+  buscar?: (escrito: string) => Promise<ResultadoDeLaBusqueda>;
   datos: DatosDeLaCarga;
   textos: TextosDeLaCargaDeComprobante;
   /** Adónde lleva «Cargar otro»: la misma pantalla, que abre con otro id de intento. */
   rutaDeCargar: string;
+  /** Con valores iniciales y textos de corrección el formulario CORRIGE una factura (CVC-3d-2b): precargado, con motivo, sin elegir la clase ni el cobro. */
+  correccion?: Readonly<{ inicial: ValoresInicialesDeLaCarga; textos: TextosDeLaCorreccion }>;
 }>;
 
 const SIN_RESULTADO: ResultadoDeLaCarga = { error: null, guardado: null };
@@ -60,20 +65,30 @@ export function FormularioDeCargaDeComprobante({
   datos,
   textos,
   rutaDeCargar,
+  correccion,
 }: PropsDeFormularioDeCargaDeComprobante) {
-  const puntoInicial = datos.puntos.length === 1 ? (datos.puntos[0]?.id ?? "") : "";
-  const letraInicial = letrasDelPunto(datos, puntoInicial)[0] ?? "";
+  const inicial = correccion?.inicial;
+  const puntoInicial =
+    inicial?.puntoId ?? (datos.puntos.length === 1 ? (datos.puntos[0]?.id ?? "") : "");
+  const letraInicial = inicial?.letra ?? letrasDelPunto(datos, puntoInicial)[0] ?? "";
   const sugeridoInicial =
-    letraInicial === "" ? null : numeroSugerido(datos, puntoInicial, letraInicial);
+    letraInicial === ""
+      ? null
+      : numeroSugerido(datos, puntoInicial, letraInicial as LetraDeLaCarga);
   const [puntoId, setPuntoId] = useState(puntoInicial);
   const [letra, setLetra] = useState<string>(letraInicial);
-  const [fecha, setFecha] = useState(datos.fecha);
-  const [numero, setNumero] = useState(sugeridoInicial === null ? "" : String(sugeridoInicial));
-  const [renglones, setRenglones] = useState<readonly RenglonDeLaCarga[]>([renglonNuevo(datos, 0)]);
-  const [cobro, setCobro] = useState("");
-  const [documento, setDocumento] = useState("");
-  const [nombre, setNombre] = useState("");
-  const [cae, setCae] = useState("");
+  const [fecha, setFecha] = useState(inicial?.fecha ?? datos.fecha);
+  const [numero, setNumero] = useState(
+    inicial?.numero ?? (sugeridoInicial === null ? "" : String(sugeridoInicial)),
+  );
+  const [renglones, setRenglones] = useState<readonly RenglonDeLaCarga[]>(
+    inicial?.renglones ?? [renglonNuevo(datos, 0)],
+  );
+  const [cobro, setCobro] = useState(correccion === undefined ? "" : COBRO_CONSERVADO);
+  const [motivo, setMotivo] = useState("");
+  const [documento, setDocumento] = useState(inicial?.documento ?? "");
+  const [nombre, setNombre] = useState(inicial?.nombre ?? "");
+  const [cae, setCae] = useState(inicial?.cae ?? "");
   const [clase, setClase] = useState<ClaseDeLaCarga>("FACTURA");
   const [factura, setFactura] = useState<FacturaParaLaNota | null>(null);
   // Con la factura elegida, el punto y la letra son los suyos (una nota corrige una factura del mismo punto y letra).
@@ -154,22 +169,35 @@ export function FormularioDeCargaDeComprobante({
       <ProveedorDeEnvioDeFormulario value={enviando}>
         <Pila separacion={3}>
           <Texto>{`${textos.sucursal}: ${datos.sucursal.nombre}`}</Texto>
-          <OpcionesExcluyentes
-            dato="clase-de-la-carga-de-comprobante"
-            nombre="clase"
-            valor={clase}
-            alCambiar={elegirClase}
-            opciones={CLASES_DE_LA_CARGA.map((valor) => ({
-              valor,
-              etiqueta:
-                valor === "FACTURA"
-                  ? textos.tipoFactura
-                  : valor === "NOTA_CREDITO"
-                    ? textos.tipoNotaDeCredito
-                    : textos.tipoNotaDeDebito,
-            }))}
-          />
-          {clase === "FACTURA" ? null : (
+          {correccion === undefined ? null : (
+            <Campo
+              dato="motivo-de-la-correccion-de-un-comprobante-cargado"
+              etiqueta={correccion.textos.motivo}
+              nombre="motivo"
+              autoComplete="off"
+              valor={motivo}
+              alCambiar={setMotivo}
+              ayuda={correccion.textos.ayuda}
+            />
+          )}
+          {correccion !== undefined ? null : (
+            <OpcionesExcluyentes
+              dato="clase-de-la-carga-de-comprobante"
+              nombre="clase"
+              valor={clase}
+              alCambiar={elegirClase}
+              opciones={CLASES_DE_LA_CARGA.map((valor) => ({
+                valor,
+                etiqueta:
+                  valor === "FACTURA"
+                    ? textos.tipoFactura
+                    : valor === "NOTA_CREDITO"
+                      ? textos.tipoNotaDeCredito
+                      : textos.tipoNotaDeDebito,
+              }))}
+            />
+          )}
+          {clase === "FACTURA" || buscar === undefined ? null : (
             <BuscadorDeFacturaDeLaNota
               buscar={buscar}
               elegida={factura}
@@ -215,7 +243,9 @@ export function FormularioDeCargaDeComprobante({
             valor={numero}
             alCambiar={setNumero}
             ayuda={
-              sugerido === null ? undefined : textoDeLaSugerencia(textos.numeroSugerido, sugerido)
+              sugerido === null || correccion !== undefined
+                ? undefined
+                : textoDeLaSugerencia(textos.numeroSugerido, sugerido)
             }
           />
           <Texto>{textos.conceptos}</Texto>
@@ -278,18 +308,20 @@ export function FormularioDeCargaDeComprobante({
               <Texto>{`${textos.total}: ${totales.total}`}</Texto>
             </Pila>
           )}
-          <Selector
-            dato="cobro-de-la-carga-de-comprobante"
-            etiqueta={textos.medioDePago}
-            nombre="cobro"
-            valor={cobro}
-            alCambiar={setCobro}
-            textoDeElegir={textos.elegir}
-            opciones={[
-              ...datos.medios.map((m) => ({ valor: m.id, etiqueta: m.nombre ?? m.tipo })),
-              { valor: COBRO_PENDIENTE, etiqueta: textos.pendienteDeCobro },
-            ]}
-          />
+          {correccion !== undefined ? null : (
+            <Selector
+              dato="cobro-de-la-carga-de-comprobante"
+              etiqueta={textos.medioDePago}
+              nombre="cobro"
+              valor={cobro}
+              alCambiar={setCobro}
+              textoDeElegir={textos.elegir}
+              opciones={[
+                ...datos.medios.map((m) => ({ valor: m.id, etiqueta: m.nombre ?? m.tipo })),
+                { valor: COBRO_PENDIENTE, etiqueta: textos.pendienteDeCobro },
+              ]}
+            />
+          )}
           <Campo
             dato="documento-del-receptor-de-la-carga-de-comprobante"
             etiqueta={textos.numeroDeDocumento}
@@ -327,7 +359,8 @@ export function FormularioDeCargaDeComprobante({
             clase,
             factura: factura?.id ?? "",
             totales,
-          }) ? (
+          }) &&
+          (correccion === undefined || motivo.trim() !== "") ? (
             <BotonDeEnvio>{textos.guardar}</BotonDeEnvio>
           ) : (
             <Boton deshabilitado>{textos.guardar}</Boton>

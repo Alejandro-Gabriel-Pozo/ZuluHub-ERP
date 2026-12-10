@@ -62,6 +62,24 @@ export type RenglonDeLaCarga = Readonly<{
   importe: string;
 }>;
 
+/**
+ * Corregir una factura (CVC-3d-2b) es el mismo formulario precargado con lo que dice el comprobante: el cobro NO se toca (el servidor conserva el del anterior, DEC-CVC-020) y se pide el motivo. `null`: es una carga.
+ */
+export type ValoresInicialesDeLaCarga = Readonly<{
+  puntoId: string;
+  letra: string;
+  fecha: string;
+  numero: string;
+  renglones: readonly RenglonDeLaCarga[];
+  documento: string;
+  nombre: string;
+  cae: string;
+}>;
+/** Los textos que suma corregir: el rótulo del motivo y su ayuda («Queda registrado quién, cuándo y por qué…»). */
+export type TextosDeLaCorreccion = Readonly<{ motivo: string; ayuda: string }>;
+/** El valor del cobro mientras se corrige: no es un medio, no se elige (el servidor lo conserva). */
+export const COBRO_CONSERVADO = "CONSERVAR";
+
 /** La opción de cobro que no es un medio: el comprobante queda «Pendiente de cobro» (a cuenta, DEC-CVC-015). */
 export const COBRO_PENDIENTE = "PENDIENTE";
 

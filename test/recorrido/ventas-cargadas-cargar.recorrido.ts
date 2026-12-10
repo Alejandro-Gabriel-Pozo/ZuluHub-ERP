@@ -208,4 +208,59 @@ describe.skipIf(base === null)("recorrido de «Cargar comprobante»", () => {
     expect(await pagina.getByRole("link", { name: "Anular" }).count()).toBe(0);
     expect(vigilante.tomar()).toEqual([]);
   });
+
+  it("corregir: el gerente abre «Corregir» desde el detalle de una factura, la ve precargada, cambia el importe con su motivo y tocar «Guardar» dos veces deja UNA corrección (la anterior anulada y reemplazada)", async () => {
+    await ir("/ventas-cargadas/cargar");
+    await pagina.getByLabel("Número", { exact: true }).fill("436");
+    await pagina.getByLabel("Importe", { exact: true }).fill("100000");
+    await pagina.getByLabel("Medio de pago").selectOption("PENDIENTE");
+    await pagina.getByLabel("Número de documento").fill(CUIT_DEL_RECEPTOR);
+    await pagina.getByRole("button", { name: "Guardar" }).click();
+    await pagina.getByText("Comprobante guardado").waitFor();
+    const original = (
+      await dueno().query<{ id: string }>(
+        "select id from comprobante_de_venta_cargado where empresa_id = $1 and tipo = 'FACTURA_A' and numero = 436",
+        [mundo.empresa],
+      )
+    ).rows[0]?.id as string;
+    const reemplazos = () =>
+      contar(
+        "select count(*)::text as n from comprobante_de_venta_cargado where empresa_id = $1 and reemplaza_a is not null",
+        [mundo.empresa],
+      );
+    const antes = await comprobantes();
+
+    await ir(`/ventas-cargadas/${original}`);
+    await pagina.getByRole("link", { name: "Corregir" }).click();
+    await pagina.waitForURL(`**/ventas-cargadas/${original}/corregir`);
+    expect(await pagina.getByLabel("Número", { exact: true }).inputValue()).toBe("436");
+    expect(await pagina.getByLabel("Importe", { exact: true }).inputValue()).toBe("100.000,00");
+    expect(await pagina.getByRole("button", { name: "Guardar" }).isDisabled()).toBe(true);
+    await pagina
+      .getByText(
+        "Queda registrado quién, cuándo y por qué. El número anterior queda anulado y libre.",
+      )
+      .waitFor();
+    await pagina.getByLabel("Motivo").fill("Importe mal cargado");
+    await pagina.getByLabel("Importe", { exact: true }).fill("200000");
+    await pagina.getByText("Total: 242000.00").waitFor();
+    await sinViolacionesDeAxe();
+    await pagina.getByRole("button", { name: "Guardar" }).dblclick();
+    await pagina.waitForFunction(
+      (id) => !window.location.pathname.endsWith(`/${id}/corregir`),
+      original,
+    );
+    await pagina.waitForLoadState("networkidle");
+    expect(await comprobantes()).toBe(antes + 1);
+    expect(await reemplazos()).toBe(1);
+    expect(
+      await contar(
+        "select count(*)::text as n from comprobante_de_venta_cargado where id = $1 and estado = 'ANULADO'",
+        [original],
+      ),
+    ).toBe(1);
+    await ir(`/ventas-cargadas/${original}`);
+    expect(await pagina.getByRole("link", { name: "Corregir" }).count()).toBe(0);
+    expect(vigilante.tomar()).toEqual([]);
+  });
 });

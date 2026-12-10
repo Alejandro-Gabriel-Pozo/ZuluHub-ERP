@@ -14,3 +14,6 @@ export const RUTA_DE_CARGAR_COMPROBANTE = `${RUTA_DE_VENTAS_CARGADAS}/cargar`;
 /** La pantalla de anular un comprobante cargado (CVC-3d-2): `/ventas-cargadas/{id}/anular`. */
 export const rutaDeAnularElComprobante = (comprobanteId: string): string =>
   `${RUTA_DE_VENTAS_CARGADAS}/${comprobanteId}/anular`;
+/** La pantalla de corregir una factura cargada (CVC-3d-2b): `/ventas-cargadas/{id}/corregir`. */
+export const rutaDeCorregirElComprobante = (comprobanteId: string): string =>
+  `${RUTA_DE_VENTAS_CARGADAS}/${comprobanteId}/corregir`;

@@ -19,6 +19,11 @@ const ARCHIVO_DE_ANULAR = "apps/web/ui/plantillas/ventas-cargadas/textos-de-anul
 const usoDeAnular = (nombre: string): UsosDeTexto => [
   { como: "FUNCION", archivo: ARCHIVO_DE_ANULAR, nombre },
 ];
+const ARCHIVO_DE_CORREGIR =
+  "apps/web/ui/plantillas/ventas-cargadas/textos-de-corregir-comprobante.ts";
+const usoDeCorregir = (nombre: string): UsosDeTexto => [
+  { como: "FUNCION", archivo: ARCHIVO_DE_CORREGIR, nombre },
+];
 const DE_LA_MAQUETA: FuenteDeTexto = { decision: "DEC-CVC-012" };
 const ARCHIVO_DE_LA_LISTA =
   "apps/web/ui/plantillas/ventas-cargadas/textos-de-comprobantes-cargados.ts";
@@ -157,13 +162,34 @@ export const TEXTOS_DE_VENTA_SIN_EMISION = {
   },
   "ventas_cargadas.anular.motivo": {
     porDefecto: "Motivo",
-    usos: usoDeAnular("textosDeAnularComprobante"),
+    usos: [
+      { como: "FUNCION", archivo: ARCHIVO_DE_ANULAR, nombre: "textosDeAnularComprobante" },
+      { como: "FUNCION", archivo: ARCHIVO_DE_CORREGIR, nombre: "textosDeCorregirComprobante" },
+    ],
     fuente: DE_LA_MAQUETA,
   },
   "ventas_cargadas.anular.primero_la_nota": {
     porDefecto: "Primero se anula la nota.",
     usos: usoDeAnular("textosDeAnularComprobante"),
     fuente: { decision: "DEC-CVC-049" },
+  },
+  // CVC-3d-2b: la pantalla de corregir (maqueta v14, estado 6, f18 y f19; DEC-CVC-012). «Motivo» es el mismo de anular.
+  "ventas_cargadas.accion.corregir": {
+    porDefecto: "Corregir",
+    usos: usoDeCorregir("textosDeCorregirComprobante"),
+    fuente: DE_LA_MAQUETA,
+  },
+  "ventas_cargadas.corregir.titulo": {
+    porDefecto: "Corregir · {comprobante}",
+    marcadores: ["comprobante"],
+    usos: usoDeCorregir("textosDeCorregirComprobante"),
+    fuente: DE_LA_MAQUETA,
+  },
+  "ventas_cargadas.corregir.ayuda": {
+    porDefecto:
+      "Queda registrado quién, cuándo y por qué. El número anterior queda anulado y libre.",
+    usos: usoDeCorregir("textosDeCorregirComprobante"),
+    fuente: DE_LA_MAQUETA,
   },
   // CVC-3d-1: anular una factura que tiene notas vigentes (maqueta v14, f50; DEC-CVC-012) y corregir uno que otra persona ya anuló (aceptado por delegación, DEC-CVC-049; calcado de «Ese ticket ya está anulado.»).
   "ventas_cargadas.error.factura_con_notas": {

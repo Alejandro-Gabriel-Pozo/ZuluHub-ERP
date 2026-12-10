@@ -54,6 +54,7 @@ describe("ofertasDeVentasCargadas", () => {
       ver: true,
       cargar: false,
       anular: false,
+      corregir: false,
       administrarPuntos: false,
       administrarConceptos: false,
     });
@@ -65,6 +66,19 @@ describe("ofertasDeVentasCargadas", () => {
       ver: true,
       cargar: true,
       anular: false,
+      corregir: false,
+      administrarPuntos: false,
+      administrarConceptos: false,
+    });
+  });
+
+  it("corregir sale con SU acción (gerente y administrador), aparte de anular", async () => {
+    permisos(["ventas_cargadas.ver", "ventas_cargadas.corregir"]);
+    expect(await ofertas()).toEqual({
+      ver: true,
+      cargar: false,
+      anular: false,
+      corregir: true,
       administrarPuntos: false,
       administrarConceptos: false,
     });
@@ -76,6 +90,7 @@ describe("ofertasDeVentasCargadas", () => {
       ver: true,
       cargar: false,
       anular: true,
+      corregir: false,
       administrarPuntos: false,
       administrarConceptos: false,
     });
@@ -87,6 +102,7 @@ describe("ofertasDeVentasCargadas", () => {
       ver: true,
       cargar: false,
       anular: false,
+      corregir: false,
       administrarPuntos: true,
       administrarConceptos: false,
     });
@@ -95,6 +111,7 @@ describe("ofertasDeVentasCargadas", () => {
       ver: true,
       cargar: false,
       anular: false,
+      corregir: false,
       administrarPuntos: false,
       administrarConceptos: true,
     });
@@ -106,6 +123,7 @@ describe("ofertasDeVentasCargadas", () => {
       ver: false,
       cargar: false,
       anular: false,
+      corregir: false,
       administrarPuntos: false,
       administrarConceptos: true,
     });
@@ -117,6 +135,7 @@ describe("ofertasDeVentasCargadas", () => {
       ver: false,
       cargar: false,
       anular: false,
+      corregir: false,
       administrarPuntos: false,
       administrarConceptos: false,
     });
@@ -128,6 +147,7 @@ describe("ofertasDeVentasCargadas", () => {
       ver: false,
       cargar: false,
       anular: false,
+      corregir: false,
       administrarPuntos: false,
       administrarConceptos: false,
     });
@@ -136,6 +156,7 @@ describe("ofertasDeVentasCargadas", () => {
       ver: false,
       cargar: false,
       anular: false,
+      corregir: false,
       administrarPuntos: false,
       administrarConceptos: false,
     });

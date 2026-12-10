@@ -11,6 +11,9 @@ export type PropsDePantallaDelComprobanteCargado = Readonly<{
   /** A dónde lleva «Anular» (`null`: no se ofrece: sin permiso, o el comprobante ya está anulado). */
   anular: string | null;
   textoDeAnular: string;
+  /** A dónde lleva «Corregir» (`null`: no se ofrece: sin permiso, anulado o no es una factura A, B o C). Opcional: las pantallas que no lo ofrecen no lo pasan. */
+  corregir?: string | null;
+  textoDeCorregir?: string;
 }>;
 
 /**
@@ -22,9 +25,16 @@ export function PantallaDelComprobanteCargado({
   textos,
   anular,
   textoDeAnular,
+  corregir = null,
+  textoDeCorregir = "",
 }: PropsDePantallaDelComprobanteCargado) {
   return (
     <div className={estilos["detalle"]}>
+      {corregir === null ? null : (
+        <EnlaceDeAccion href={corregir} variante="secundaria">
+          {textoDeCorregir}
+        </EnlaceDeAccion>
+      )}
       {anular === null ? null : (
         <EnlaceDeAccion href={anular} variante="secundaria">
           {textoDeAnular}
