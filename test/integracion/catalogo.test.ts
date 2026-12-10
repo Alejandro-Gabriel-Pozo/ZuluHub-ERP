@@ -1471,6 +1471,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
       );
       const marcasYPlanes = [
         ...["codigo", "marca_padre_id"].map((c) => `marca.${c}`),
+        // 0161: el alta siembra el Efectivo de la empresa (solo insertar, y solo ese medio: lo fija la política).
+        ...["id", "empresa_id", "tipo", "nombre"].map((c) => `medio_de_pago.${c}`),
         ...[
           "host",
           "superficie",
