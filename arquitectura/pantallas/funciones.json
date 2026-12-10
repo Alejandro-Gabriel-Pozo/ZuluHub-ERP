@@ -2046,6 +2046,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/stock/depositos"
     },
+    "stock.diferenciaObservadaPorIngrediente": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/diferencias"
+    },
     "stock.editarDeposito": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/stock/depositos"
