@@ -668,18 +668,22 @@ describe.skipIf(base === null)("0164 rol de plataforma de lectura contra una bas
       await cliente.query(
         `create policy ${largo} on public.empresa as permissive for select to pedernal_plataforma using (true)`,
       );
-      await expect(cliente.query(sql)).rejects.toMatchObject({
-        code: "55000",
-        message: expect.stringContaining("63 caracteres"),
-      });
+      const falla = await cliente.query(sql).then(
+        () => null,
+        (error: unknown) => error as { code?: string; message?: string },
+      );
+      expect(falla?.code).toBe("55000");
+      expect(falla?.message).toContain("63 caracteres");
       await cliente.query(`drop policy ${largo} on public.empresa`);
       await cliente.query(
         "alter function public.plataforma_actor_vigente() rename to plataforma_actor_vigente_x",
       );
-      await expect(cliente.query(sql)).rejects.toMatchObject({
-        code: "55000",
-        message: expect.stringContaining("0164 requiere"),
-      });
+      const falla = await cliente.query(sql).then(
+        () => null,
+        (error: unknown) => error as { code?: string; message?: string },
+      );
+      expect(falla?.code).toBe("55000");
+      expect(falla?.message).toContain("0164 requiere");
     } finally {
       await cliente.end();
       await aparte.destruir();
