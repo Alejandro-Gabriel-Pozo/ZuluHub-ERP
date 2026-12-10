@@ -236,16 +236,14 @@ describe.skipIf(base === null)("familias: nombre dentro de la familia (FAM-1)", 
   it("concurrencia: dos ponen el MISMO nombre a productos distintos de la familia: gana uno, el otro recibe NOMBRE_EN_FAMILIA_REPETIDO", async () => {
     const e = await c.escenario();
     const { familiaId, a, b, version } = await familiaConDos(e);
-    const [x, y] = await Promise.all(
-      [a, b].map((productoId) =>
-        c.casos.cambiarNombreEnLaFamilia(e.gerente, {
-          familiaId,
-          productoId,
-          versionEsperada: version,
-          nombreEnLaFamilia: "Zero",
-        }),
-      ),
-    );
+    const poner = (productoId: string) =>
+      c.casos.cambiarNombreEnLaFamilia(e.gerente, {
+        familiaId,
+        productoId,
+        versionEsperada: version,
+        nombreEnLaFamilia: "Zero",
+      });
+    const [x, y] = await Promise.all([poner(a), poner(b)]);
     const errores = [x, y].map((r) => (r.ok ? "ok" : r.error)).sort();
     expect(errores).toHaveLength(2);
     expect(errores.filter((r) => r === "ok")).toHaveLength(1);
@@ -264,16 +262,14 @@ describe.skipIf(base === null)("familias: nombre dentro de la familia (FAM-1)", 
   it("concurrencia: el mismo cambio dos veces a la vez deja un solo cambio y una auditoría", async () => {
     const e = await c.escenario();
     const { familiaId, a, version } = await familiaConDos(e);
-    const [x, y] = await Promise.all(
-      [0, 1].map(() =>
-        c.casos.cambiarNombreEnLaFamilia(e.gerente, {
-          familiaId,
-          productoId: a,
-          versionEsperada: version,
-          nombreEnLaFamilia: "Zero",
-        }),
-      ),
-    );
+    const poner = () =>
+      c.casos.cambiarNombreEnLaFamilia(e.gerente, {
+        familiaId,
+        productoId: a,
+        versionEsperada: version,
+        nombreEnLaFamilia: "Zero",
+      });
+    const [x, y] = await Promise.all([poner(), poner()]);
     expect([valorDe(x).yaEstaba, valorDe(y).yaEstaba].sort()).toEqual([false, true]);
     expect(await auditorias(e, "NOMBRE_EN_FAMILIA_CAMBIADO")).toBe(1);
   });
