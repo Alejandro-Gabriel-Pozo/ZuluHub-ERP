@@ -72,6 +72,8 @@ function problemas(texto: string): string[] {
     );
   if (!sinComentarios.includes('[ -z "${pasos}" ]'))
     salida.push("sin pasos fallidos identificados no se reintenta");
+  if (!sinComentarios.includes("set -euo pipefail"))
+    salida.push("sin `set -euo pipefail` un curl caído dejaría el log vacío dentro del pipeline");
   if (/gh api[^\n]*\/logs/.test(sinComentarios))
     salida.push("el log del job no se lee con `gh api`: rechaza los escapes de terminal");
   if (
@@ -166,6 +168,11 @@ describe("reintento-por-runner-caido.yml", () => {
           'gh api "repos/${REPOSITORIO}/actions/jobs/${job}/logs"',
         ),
       "no se lee con `gh api`",
+    );
+    caso(
+      "sin pipefail: un curl caído no corta el script",
+      (t) => t.replace("set -euo pipefail", "set -eu"),
+      "pipefail",
     );
     caso(
       "lee el log con curl pero sin sacar los escapes",
