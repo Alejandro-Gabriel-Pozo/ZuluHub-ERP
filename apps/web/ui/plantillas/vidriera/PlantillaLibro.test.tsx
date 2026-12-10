@@ -884,7 +884,7 @@ describe("PlantillaLibro: familias (FAM-2c; SUPUESTO P-2, DEC-CAT-032)", () => {
     };
   }
 
-  const hoja = () => hojaActiva() as HTMLElement;
+  const hoja = () => hojaActiva();
   const lineas = () => Array.from(hoja().querySelectorAll("li[class*='item']"));
 
   it("dibuja UN grupo: el nombre de la familia como título y una línea por producto con su nombre corto y su precio propio", async () => {
