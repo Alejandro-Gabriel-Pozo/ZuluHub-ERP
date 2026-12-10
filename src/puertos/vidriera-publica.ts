@@ -42,11 +42,25 @@ export type ProductoPublicado = Readonly<{
 }> &
   ProductoParaPrecios;
 
+/**
+ * Una familia de productos que la carta DIBUJA agrupada (FAM-2; maqueta `familias.html`): activa, con «Agrupar en la carta» encendido, con dos o más miembros y todos en ESTA sección (la misma regla del
+ * orden, `seccionDeLaFamilia`), y con al menos dos de ellos publicados (activos, no ocultos en la sucursal y con precio). El título es el NOMBRE de la familia (un dato). Sus productos siguen estando en
+ * `SeccionPublicada.productos` con su nombre completo: quien no dibuja grupos los ve sueltos, como siempre.
+ */
+export type FamiliaPublicada = Readonly<{
+  id: string;
+  nombre: string;
+  /** Sus productos publicados, en el orden de la familia (al menos dos). `nombreEnLaFamilia` es solo para mostrar dentro del grupo; `null` = se ve el nombre completo. */
+  productos: readonly Readonly<{ productoId: string; nombreEnLaFamilia: string | null }>[];
+}>;
+
 export type SeccionPublicada = Readonly<{
   id: string;
   nombre: string;
   /** En el orden de la carta. */
   productos: readonly ProductoPublicado[];
+  /** Las familias que se dibujan agrupadas en esta sección (por nombre de la familia). Ausente = ninguna: todo sale suelto. */
+  familias?: readonly FamiliaPublicada[];
 }>;
 
 /**
