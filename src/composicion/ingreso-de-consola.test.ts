@@ -27,7 +27,7 @@ function entornoCompleto(): Record<string, string> {
     GOOGLE_CLIENT_ID_PLATAFORMA: `cliente-${alAzar().slice(0, 12)}`,
     GOOGLE_CLIENT_SECRET_PLATAFORMA: alAzar().slice(0, 24),
     PEDERNAL_DB_AUTENTICACION: "postgres://usuario:clave@base-de-autenticacion.invalid:5432/base",
-    PEDERNAL_DB_PLATAFORMA: "postgres://usuario:clave@base-de-plataforma.invalid:5432/base",
+    PEDERNAL_DB_PLATAFORMA: "postgres://pedernal_plataforma:clave@base-de-plataforma.invalid:5432/base",
     PEDERNAL_CLAVE_CONTEXTO: `1:${alAzar()}`,
     PEDERNAL_SECRETO_INVITACIONES: alAzar(),
   };

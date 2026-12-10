@@ -24,6 +24,7 @@ import { crearConexionDeAutenticacion } from "../adaptadores/postgres/conexion-d
 import {
   PEDERNAL_CLAVE_CONTEXTO,
   leerClaveDeContexto,
+  rolDeSesionDePlataforma,
 } from "../adaptadores/postgres/contexto-firmado";
 import { crearPersonalHabilitadoDePostgres } from "../adaptadores/postgres/personal-habilitado";
 import { crearTransacciones } from "../adaptadores/postgres/transacciones";
@@ -178,6 +179,7 @@ export function armarIngresoDeConsola(
   const transaccionesDelIngreso = armarPieza("transacciones-de-plataforma", (valores) => {
     const transacciones = crearTransacciones<TxDeAuditoriaDeIngreso>({
       urls: { PLATAFORMA: valores[PEDERNAL_DB_PLATAFORMA] },
+      rolDeSesion: rolDeSesionDePlataforma(valores[PEDERNAL_DB_PLATAFORMA], PEDERNAL_DB_PLATAFORMA),
       clave: leerClaveDeContexto(valores[PEDERNAL_CLAVE_CONTEXTO]),
       maximoDeConexiones: CONEXIONES_DEL_PERSONAL,
       armar: (db, contexto) => ({

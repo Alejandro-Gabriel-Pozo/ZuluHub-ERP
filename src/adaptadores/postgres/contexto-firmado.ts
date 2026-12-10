@@ -70,6 +70,36 @@ export type ClaveDeContexto = Readonly<{ kid: number; secreto: Buffer }>;
  */
 export const FORMA_DEL_ROL_DE_CARGA = /^carga_tmp_[0-9a-f]{16}$/;
 
+/**
+ * Los únicos logins con los que la consola de plataforma puede abrir su sesión de base (lista de lo permitido; una sola definición). La base exige `u` = `session_user`:
+ * con el login de SOLO LECTURA de un cliente (`pedernal_plataforma_lectura`, migración 0164) el token tiene que llevar ese nombre, y con el de escritura, el de siempre.
+ * El valor sale del USUARIO de la cadena `PEDERNAL_DB_PLATAFORMA` (`rolDeSesionDePlataforma`), nunca de una variable aparte que pudiera discrepar de la cadena.
+ */
+export const ROLES_DE_SESION_DE_PLATAFORMA: readonly string[] = [
+  "pedernal_plataforma",
+  "pedernal_plataforma_lectura",
+];
+
+/**
+ * El login de plataforma de una cadena de conexión: su usuario, validado contra `ROLES_DE_SESION_DE_PLATAFORMA`. Es la ÚNICA forma de armar el `rolDeSesion` de la
+ * conexión de plataforma: la llaman los dos sitios que la arman (la puerta de la consola y el ingreso), así ninguno puede firmar con otro login que el de su cadena.
+ * Falla cerrado: una cadena ilegible o con otro usuario lanza `ErrorDeConfiguracion` que nombra la VARIABLE y nunca la cadena, el usuario ni la clave.
+ */
+export function rolDeSesionDePlataforma(cadena: string, variable: string): string {
+  let usuario: string | null = null;
+  try {
+    usuario = decodeURIComponent(new URL(cadena).username);
+  } catch {
+    // Sin el error original: su mensaje trae la cadena.
+  }
+  if (usuario === null || !ROLES_DE_SESION_DE_PLATAFORMA.includes(usuario)) {
+    throw new ErrorDeConfiguracion(
+      `${variable}: el usuario de la cadena no es un login de plataforma permitido`,
+    );
+  }
+  return usuario;
+}
+
 export type RolDeContexto =
   "pedernal_app" | "pedernal_grupo" | "pedernal_trabajos" | "pedernal_plataforma";
 
@@ -217,13 +247,19 @@ export function firmarContexto(
   clave: ClaveDeContexto,
   contexto: Contexto,
   ahoraEnSegundos: number,
-  /** Solo para la carga de la carta: el login efímero con el que entra la sesión (ver `FORMA_DEL_ROL_DE_CARGA`). Solo con la puerta operativa. */
+  /**
+   * El login con el que entra la sesión cuando NO es el de la puerta: el efímero de la carga de la carta (`FORMA_DEL_ROL_DE_CARGA`, solo puerta operativa) o uno de
+   * `ROLES_DE_SESION_DE_PLATAFORMA` (solo puerta de plataforma).
+   */
   rolDeSesion?: string,
 ): string {
   if (rolDeSesion !== undefined) {
-    if (!FORMA_DEL_ROL_DE_CARGA.test(rolDeSesion) || contexto.tipo !== "OPERATIVO") {
+    const permitido =
+      (contexto.tipo === "OPERATIVO" && FORMA_DEL_ROL_DE_CARGA.test(rolDeSesion)) ||
+      (contexto.tipo === "PLATAFORMA" && ROLES_DE_SESION_DE_PLATAFORMA.includes(rolDeSesion));
+    if (!permitido) {
       throw new RangeError(
-        "rol de sesión no permitido: solo el login efímero de la carga, en la puerta operativa",
+        "rol de sesión no permitido: solo el login efímero de la carga en la puerta operativa, o un login de plataforma en la de plataforma",
       );
     }
   }
@@ -311,7 +347,7 @@ export async function leerClaveDeContextoVigente(urlDueno: string): Promise<stri
   }
 }
 
-/** Firma con el reloj real del servidor (lo que hace cada transacción); `rolDeSesion` solo para la carga de la carta (ver `firmarContexto`). */
+/** Firma con el reloj real del servidor (lo que hace cada transacción); `rolDeSesion` solo para la carga de la carta y la consola de plataforma (ver `firmarContexto`). */
 export function firmarAhora(
   clave: ClaveDeContexto,
   contexto: Contexto,

@@ -11,6 +11,7 @@ import {
 import {
   PEDERNAL_CLAVE_CONTEXTO,
   leerClaveDeContexto,
+  rolDeSesionDePlataforma,
 } from "../adaptadores/postgres/contexto-firmado";
 import { crearLecturaDeDerechosDeUso } from "../adaptadores/postgres/derechos-de-uso";
 import {
@@ -177,6 +178,10 @@ export function armarPlataforma(opciones: OpcionesDePlataforma = {}) {
       const valores = valoresDeLaPiezaDePlataforma(fuente(), "transacciones-de-plataforma");
       return {
         urls: { PLATAFORMA: valores[PEDERNAL_DB_PLATAFORMA] },
+        rolDeSesion: rolDeSesionDePlataforma(
+          valores[PEDERNAL_DB_PLATAFORMA],
+          PEDERNAL_DB_PLATAFORMA,
+        ),
         clave: leerClaveDeContexto(valores[PEDERNAL_CLAVE_CONTEXTO]),
         maximoDeConexiones: CONEXIONES_POR_POOL,
       } as const;
