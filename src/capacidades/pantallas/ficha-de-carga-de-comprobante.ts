@@ -6,7 +6,7 @@ import type { FichaDeVentasCargadas } from "./ficha-de-ventas-cargadas";
  * solo en su sucursal); sin ella el botón no se dibuja y la ruta responde «sin permiso». Nunca emite, nunca toca ARCA y nunca crea ni mueve un cobro: el comprobante queda con un medio de pago o «Pendiente de cobro».
  * La comprueba `test/web/ficha-de-carga-de-comprobante.test.ts`. Previene: un botón o un texto que nadie aprobó y una ruta que se mueve sin que la ficha lo note.
  *
- * SUPUESTOS DE 3c-2 (declarados en el PR): el tope de consumidor final no avisa antes de guardar: si el servidor rechaza, sale lo que devuelve hoy (el genérico); sin selector de cliente (solo documento y nombre del
+ * SUPUESTOS DE 3c-2 (DEC-CVC-047, declarados en el PR): el tope de consumidor final no avisa antes de guardar: si el servidor rechaza, sale lo que devuelve hoy (el genérico); sin selector de cliente (solo documento y nombre del
  * receptor); sin «El siguiente libre es el {número}.» ni «Faltan los números {lista}.» (el servidor no los devuelve todavía); sin selector de sucursal si no hay una elegida (sale «Elegí una sucursal.»); «Tipo» no se
  * ofrece (solo facturas); los campos que la maqueta no dibuja (referencia, vencimiento del CAE, período de servicio, vencimiento de pago) no se piden.
  */

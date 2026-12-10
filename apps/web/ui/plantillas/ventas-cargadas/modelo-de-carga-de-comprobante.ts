@@ -102,7 +102,7 @@ export function totalesDeLaCarga(
   };
 }
 
-/** Lo mínimo para ofrecer «Guardar»: un punto, una letra permitida, una fecha, un número entero positivo, un cobro elegido, los totales calculables y, en la letra A, el documento del receptor (SUPUESTO P-2 de la ficha: el servidor exige el CUIT). El servidor valida todo lo demás. */
+/** Lo mínimo para ofrecer «Guardar»: un punto, una letra permitida, una fecha, un número entero positivo, un cobro elegido, los totales calculables y, en la letra A, el documento del receptor (SUPUESTO P-2 de la ficha, DEC-CVC-047: el servidor exige el CUIT). El servidor valida todo lo demás. */
 export function sePuedeGuardarLaCarga(
   estado: Readonly<{
     puntoId: string;
