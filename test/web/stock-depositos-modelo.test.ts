@@ -127,6 +127,7 @@ describe("las rutas y las pestañas de Stock", () => {
       "depositos",
       "lotes",
       "valorizado",
+      "diferencias",
     ]);
   });
 
