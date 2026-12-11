@@ -145,7 +145,7 @@ describe("modelo de impresión v5: el bloque de servicio", () => {
   it("con período, la 5 es la 4 más el bloque y nada más (el QR, los totales y los textos no cambian)", () => {
     const v5 = modelo(imprimible(facturaDeServicio, { versionDeRepresentacion: 5 }));
     const v4 = modelo(imprimible(facturaDeServicio, { versionDeRepresentacion: 4 }));
-    const { servicio: _bloque, ...sinBloque } = v5;
+    const sinBloque = Object.fromEntries(Object.entries(v5).filter(([k]) => k !== "servicio"));
     expect({ ...sinBloque, versionDeRepresentacion: 4 }).toEqual(v4);
     expect(v5.qr).toEqual(v4.qr);
     expect(v5.totales).toEqual(v4.totales);
