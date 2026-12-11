@@ -88,16 +88,16 @@ async function guardar(
   entrada: EntradaDeGuardarElPlano,
 ): Promise<R<SalidaDeGuardarElPlano>> {
   const { empresaId } = contexto;
-  if (
-    !Array.isArray(entrada.cambios) ||
-    entrada.cambios.length < 1 ||
-    entrada.cambios.length > MAXIMO_DE_CAMBIOS_DEL_PLANO
-  ) {
+  // Viene de la pantalla: si no es una lista, es un pedido vacío.
+  const cambios = (
+    Array.isArray(entrada.cambios) ? entrada.cambios : []
+  ) as readonly CambioDelPlano[];
+  if (cambios.length < 1 || cambios.length > MAXIMO_DE_CAMBIOS_DEL_PLANO) {
     return err("PLANO_PEDIDO_INVALIDO");
   }
-  const ids = exigirUuid(entrada.sucursalId, ...entrada.cambios.map((c) => c.figuraId));
+  const ids = exigirUuid(entrada.sucursalId, ...cambios.map((c) => c.figuraId));
   if (!ids.ok) return ids;
-  if (new Set(entrada.cambios.map((c) => c.figuraId)).size !== entrada.cambios.length) {
+  if (new Set(cambios.map((c) => c.figuraId)).size !== cambios.length) {
     return err("PLANO_PEDIDO_INVALIDO");
   }
   const sucursal = sucursalId(entrada.sucursalId);
@@ -114,14 +114,14 @@ async function guardar(
     (
       await tx.figuras.obtenerVarias(
         empresaId,
-        entrada.cambios.map((c) => c.figuraId),
+        cambios.map((c) => c.figuraId),
       )
     ).map((f) => [f.id, f] as const),
   );
 
   // 1. Se valida TODO antes de escribir.
   const previstos: Previsto[] = [];
-  for (const cambio of entrada.cambios) {
+  for (const cambio of cambios) {
     const actual = existentes.get(cambio.figuraId) ?? null;
     if (actual !== null && actual.sucursalId !== sucursal) return err("FIGURA_NO_ENCONTRADA");
     switch (cambio.accion) {
