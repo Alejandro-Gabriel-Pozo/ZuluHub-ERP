@@ -87,7 +87,7 @@ export type FamiliaLeida = Readonly<{
   agruparEnCarta: boolean;
   /** La forma que eligió la persona para la carta (0163); `null` o ausente = la regla automática. */
   formaEnLaCarta?: FormaDeLaFamiliaEnLaCarta | null;
-  /** «Mayor precio primero» (0170): sus productos salen de mayor a menor precio; ausente o `false` = el orden de la familia. */
+  /** «Mayor precio primero» (0169): sus productos salen de mayor a menor precio; ausente o `false` = el orden de la familia. */
   mayorPrecioPrimero?: boolean;
   miembros: readonly Readonly<{
     productoId: string;
@@ -243,7 +243,7 @@ function familiasDeLaSeccion(
         const lista = listaDePreciosDelProducto(producto);
         return lista.ok ? [{ m, lista: lista.valor }] : [];
       });
-      // «Mayor precio primero» (0170): la regla única de `ordenarPorMayorPrecio` (la misma del POS); con medidas vale la más cara. Apagado, el orden de alta en la familia.
+      // «Mayor precio primero» (0169): la regla única de `ordenarPorMayorPrecio` (la misma del POS); con medidas vale la más cara. Apagado, el orden de alta en la familia.
       const miembros =
         f.mayorPrecioPrimero === true
           ? ordenarPorMayorPrecio(enElOrdenDeLaFamilia, ({ lista }) =>

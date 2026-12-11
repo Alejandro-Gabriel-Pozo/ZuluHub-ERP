@@ -72,7 +72,7 @@ const porPosicionEnLaFamilia = (a: ProductoDeLaVenta, b: ProductoDeLaVenta): num
   normalizarParaBuscar(a.nombre).localeCompare(normalizarParaBuscar(b.nombre));
 
 /**
- * Los precios de un producto para ordenar «Mayor precio primero» (0170): el de lista; con medidas, el de cada medida (vale la más cara: la regla única es `ordenarPorMayorPrecio`). Sin precio
+ * Los precios de un producto para ordenar «Mayor precio primero» (0169): el de lista; con medidas, el de cada medida (vale la más cara: la regla única es `ordenarPorMayorPrecio`). Sin precio
  * (precio abierto o sin cargar) no aporta ninguno y queda al final. Solo ordena: no calcula ni muestra dinero.
  */
 const preciosParaOrdenar = (p: ProductoDeLaVenta): readonly string[] =>

@@ -149,7 +149,7 @@ describe("renglonesDeLaSeccion", () => {
     ).toEqual(["P:aaa", "F:g[x,y]", "P:zzz"]);
   });
 
-  describe("«Mayor precio primero» (0170)", () => {
+  describe("«Mayor precio primero» (0169)", () => {
     const vino = (id: string, importe: string, posicion: number, familia: Familia = V) =>
       p(id, `Vino ${id}`, "b", familia, null, posicion, { precio: { tipo: "BASE", importe } });
     const copaYBotella = (id: string, copa: string, botella: string, posicion: number) =>

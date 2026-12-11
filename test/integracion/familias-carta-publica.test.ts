@@ -119,7 +119,7 @@ describe.skipIf(base === null)("la carta pública con familias (FAM-2a, 0160)", 
     ]);
   });
 
-  it("«Mayor precio primero» (0170): encendido, los miembros salen de mayor a menor precio con la regla única; apagado, en el orden de alta; otra empresa no se entera", async () => {
+  it("«Mayor precio primero» (0169): encendido, los miembros salen de mayor a menor precio con la regla única; apagado, en el orden de alta; otra empresa no se entera", async () => {
     const mia = await montarEnsayo(c);
     const g = await gaseosas(mia);
     // El tercero pasa a ser el más caro: de 2400 a 2600 (precio nuevo vigente desde después del de alta).

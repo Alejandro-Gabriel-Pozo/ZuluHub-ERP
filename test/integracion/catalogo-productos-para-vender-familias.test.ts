@@ -97,7 +97,7 @@ describe.skipIf(base === null)("catálogo: la familia de cada producto en el POS
     expect(a.posicion ?? 0).toBeLessThan(b.posicion ?? 0);
   });
 
-  it("«Mayor precio primero» (0170): el POS recibe la decisión del servidor en la familia de cada miembro (apagado por defecto, encendido al pedirlo)", async () => {
+  it("«Mayor precio primero» (0169): el POS recibe la decisión del servidor en la familia de cada miembro (apagado por defecto, encendido al pedirlo)", async () => {
     const e = await c.escenario();
     const f = await familiaConDos(e, true);
     expect((await laDe(e, f.a)).familia?.mayorPrecioPrimero).toBe(false);

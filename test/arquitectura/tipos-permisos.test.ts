@@ -57,6 +57,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "cuenta_corriente"
       | "produccion"
       | "venta_sin_emision"
+      | "reservas"
     >();
     expectTypeOf<ClaveAccion>().toEqualTypeOf<
       | "usuarios.invitar"
@@ -271,6 +272,16 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "ventas_cargadas.exportar"
       | "ventas_cargadas.administrar_conceptos"
       | "ventas_cargadas.administrar_puntos_de_venta"
+      | "tipos_de_habitacion.ver"
+      | "tipos_de_habitacion.crear"
+      | "tipos_de_habitacion.editar"
+      | "tipos_de_habitacion.desactivar"
+      | "tipos_de_habitacion.reactivar"
+      | "habitaciones.ver"
+      | "habitaciones.crear"
+      | "habitaciones.editar"
+      | "habitaciones.dar_de_baja"
+      | "habitaciones.reactivar"
     >();
     // Hoy ninguna acción exige una capacidad de sucursal.
     expectTypeOf<ClaveCapacidad>().toEqualTypeOf<never>();
@@ -340,6 +351,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       "cuenta_corriente",
       "produccion",
       "venta_sin_emision",
+      "reservas",
     ]);
   });
 });

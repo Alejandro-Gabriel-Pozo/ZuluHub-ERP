@@ -10,16 +10,16 @@ import { SesionDePrueba } from "./sesiones";
 import { nombreUnico } from "./unicos";
 
 /**
- * 0170 («Mayor precio primero» de una familia) contra una base real, con base PROPIA (la reversión hace DDL). Solo AGREGA una columna booleana NOT NULL con DEFAULT apagado y dos permisos de columna: lo que
+ * 0169 («Mayor precio primero» de una familia) contra una base real, con base PROPIA (la reversión hace DDL). Solo AGREGA una columna booleana NOT NULL con DEFAULT apagado y dos permisos de columna: lo que
  * ya existía queda apagado (el orden de alta de siempre), la aplicación puede cambiarla en una familia de SU empresa, el rol público la lee y no la escribe, la migración no se aplica dos veces y la reversión
  * FRENA si alguna familia la tiene encendida y, sin ellas, deshace todo y se puede volver a aplicar. Previene: perder lo que eligió una persona y que una empresa cambie la familia de otra.
  */
 const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 300_000 });
-const NOMBRE = "0170_familia_con_mayor_precio_primero.sql";
-const REVERSION = "reversiones/0170_revertir_familia_con_mayor_precio_primero.sql";
+const NOMBRE = "0169_familia_con_mayor_precio_primero.sql";
+const REVERSION = "reversiones/0169_revertir_familia_con_mayor_precio_primero.sql";
 
-describe.skipIf(base === null)("migración 0170: mayor precio primero de la familia", () => {
+describe.skipIf(base === null)("migración 0169: mayor precio primero de la familia", () => {
   let propia: Awaited<ReturnType<typeof crearBaseAparte>>;
   let entorno: ReturnType<typeof crearEntornoDePrueba>;
   let dueno: pg.Client;
@@ -158,7 +158,7 @@ describe.skipIf(base === null)("migración 0170: mayor precio primero de la fami
       await otro.query(sql.reversion);
       await otro.query(sql.migracion);
       expect(await columna()).toBe(1);
-      await expect(otro.query(sql.migracion)).rejects.toThrow(/0170 ya está aplicada/);
+      await expect(otro.query(sql.migracion)).rejects.toThrow(/0169 ya está aplicada/);
     } finally {
       await otro.query("ROLLBACK");
       await otro.end();

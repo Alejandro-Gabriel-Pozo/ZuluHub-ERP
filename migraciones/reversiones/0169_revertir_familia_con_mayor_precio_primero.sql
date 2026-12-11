@@ -1,4 +1,4 @@
--- 0170_revertir_familia_con_mayor_precio_primero: deshace 0170_familia_con_mayor_precio_primero (quita los permisos y la columna `mayor_precio_primero` de `familia_de_producto`).
+-- 0169_revertir_familia_con_mayor_precio_primero: deshace 0169_familia_con_mayor_precio_primero (quita los permisos y la columna `mayor_precio_primero` de `familia_de_producto`).
 --
 -- NO se puede deshacer con familias que lo tengan encendido: FRENA si alguna lo tiene (borrar la columna sería perder lo que eligió una persona). Hay que avisar al dueño antes.
 -- Sin ninguna encendida no se pierde nada. No toca ninguna otra columna ni tabla. Revertir junto con el código del orden: sin la columna, la lectura de la carta y del POS dejaría de andar.
@@ -7,7 +7,7 @@
 -- conteo no vería nada):
 --
 --     BEGIN;
---     \i migraciones/reversiones/0170_revertir_familia_con_mayor_precio_primero.sql
+--     \i migraciones/reversiones/0169_revertir_familia_con_mayor_precio_primero.sql
 --     COMMIT;
 --
 -- Solo borra su propia fila del registro `migracion`, para poder volver a aplicarla. Se puede repetir sin que cambie nada.
@@ -26,7 +26,7 @@ BEGIN
     EXECUTE 'SELECT count(*) FROM public.familia_de_producto WHERE mayor_precio_primero' INTO v_encendidas;
   END IF;
   IF v_encendidas > 0 THEN
-    RAISE EXCEPTION 'hay % familias con «Mayor precio primero» encendido: no se revierte 0170 sin avisar al dueño (se perdería lo que eligió una persona)', v_encendidas
+    RAISE EXCEPTION 'hay % familias con «Mayor precio primero» encendido: no se revierte 0169 sin avisar al dueño (se perdería lo que eligió una persona)', v_encendidas
       USING ERRCODE = '55000';
   END IF;
 END
@@ -38,7 +38,7 @@ ALTER TABLE familia_de_producto
 DO $$
 BEGIN
   IF to_regclass('public.migracion') IS NOT NULL THEN
-    DELETE FROM public.migracion WHERE nombre = '0170_familia_con_mayor_precio_primero.sql';
+    DELETE FROM public.migracion WHERE nombre = '0169_familia_con_mayor_precio_primero.sql';
   END IF;
 END
 $$;

@@ -5,6 +5,6 @@
   "tipo": "CLIENTE",
   "estado": "CONFIRMADA",
   "decision": "Cada familia puede pedir «Mayor precio primero»: sus productos salen de mayor a menor precio en la carta pública y en el POS. Apagado (lo que tienen todas las familias hoy) rige el orden de alta en la familia. Con medidas, para ordenar vale el precio de la medida más cara.",
-  "que_cambia": "Una columna aditiva en la familia (0170), un interruptor más en la ficha de la familia y el orden aplicado con una sola regla en la carta y en el POS. Un texto nuevo: «Mayor precio primero». No cambia importes, permisos ni fiscal: solo ordena precios ya calculados. Queda para después (no aprobado): ordenar a mano los renglones de una sección y la estrella.",
+  "que_cambia": "Una columna aditiva en la familia (0169), un interruptor más en la ficha de la familia y el orden aplicado con una sola regla en la carta y en el POS. Un texto nuevo: «Mayor precio primero». No cambia importes, permisos ni fiscal: solo ordena precios ya calculados. Queda para después (no aprobado): ordenar a mano los renglones de una sección y la estrella.",
   "donde": "Dueño, 11/12/2026: «Sí, aprobado, empezá por la 1» (vía el orquestador), sobre el informe de orden de carta (opción 1); supuesto de la medida más cara confirmado por el dueño en la misma respuesta."
 }

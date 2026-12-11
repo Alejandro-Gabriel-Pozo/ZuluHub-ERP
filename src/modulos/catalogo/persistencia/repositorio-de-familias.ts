@@ -21,7 +21,7 @@ export type Familia = Readonly<{
   activa: boolean;
   /** Cómo se muestra en la carta pública; `null` = la regla automática (0163). */
   formaEnLaCarta: FormaDeLaFamiliaEnLaCarta | null;
-  /** «Mayor precio primero» (0170): sus productos salen de mayor a menor precio; `false` = el orden de alta. */
+  /** «Mayor precio primero» (0169): sus productos salen de mayor a menor precio; `false` = el orden de alta. */
   mayorPrecioPrimero: boolean;
   version: number;
 }>;

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-014",
+  "fecha": "2026-12-11",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "Quién administra tipos de habitación y habitaciones: el operador solo los mira; crear, editar, desactivar, dar de baja y reactivar son de gerente y administrador.",
+  "que_cambia": "El operador no puede dar de alta ni cambiar tipos de habitación ni habitaciones. Decisión del PR-1 de Reservas. Revertir: cambiar la lista de roles de un permiso.",
+  "donde": "Confirmada por el dueño en respuesta directa a Padre, 11/12/2026 («Sí, confirmo los dos»); PR-1 de Reservas (11/12/2026); src/capacidades/permisos/permisos-de-reservas.ts"
+}

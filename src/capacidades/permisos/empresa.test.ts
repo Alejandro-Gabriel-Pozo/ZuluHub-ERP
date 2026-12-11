@@ -168,6 +168,21 @@ const DEL_ADMINISTRADOR_DE_VENTAS_CARGADAS = [
   "ventas_cargadas.importar",
 ] as const;
 
+/** PR-1 de Reservas (SUPUESTO DEC-RES-014): el operador solo mira los tipos de habitación y las habitaciones. */
+const DEL_OPERADOR_DE_RESERVAS = ["habitaciones.ver", "tipos_de_habitacion.ver"] as const;
+
+/** Lo que de Reservas pueden el gerente y el administrador y no el operador: dar de alta, editar, desactivar y reactivar tipos y habitaciones. */
+const DEL_ADMINISTRADOR_DE_RESERVAS = [
+  "habitaciones.crear",
+  "habitaciones.dar_de_baja",
+  "habitaciones.editar",
+  "habitaciones.reactivar",
+  "tipos_de_habitacion.crear",
+  "tipos_de_habitacion.desactivar",
+  "tipos_de_habitacion.editar",
+  "tipos_de_habitacion.reactivar",
+] as const;
+
 const DEL_OPERADOR_DE_CLIENTES_Y_COMPRAS = [
   "comprobantes_de_proveedor.registrar",
   "comprobantes_de_proveedor.ver",
@@ -289,6 +304,7 @@ const DEL_OPERADOR = [
   ...DEL_OPERADOR_DE_EMPRESA,
   ...DEL_OPERADOR_DE_CLIENTES_Y_COMPRAS,
   ...DEL_OPERADOR_DE_VENTAS_CARGADAS,
+  ...DEL_OPERADOR_DE_RESERVAS,
   ...DEL_OPERADOR_DE_CATALOGO_Y_STOCK,
   ...DEL_OPERADOR_DE_LOTES,
   ...DEL_OPERADOR_DE_PRODUCCION,
@@ -356,6 +372,7 @@ const DEL_ADMINISTRADOR = [
   ...DEL_ADMINISTRADOR_DE_CAJA,
   ...DEL_ADMINISTRADOR_DE_CLIENTES_Y_COMPRAS,
   ...DEL_ADMINISTRADOR_DE_VENTAS_CARGADAS,
+  ...DEL_ADMINISTRADOR_DE_RESERVAS,
   ...DEL_ADMINISTRADOR_DE_CUENTA_CORRIENTE,
   ...DEL_ADMINISTRADOR_DE_SALON_Y_COMANDAS,
 ].sort();
@@ -378,9 +395,9 @@ describe("la matriz rol → acciones (roles fijos, decisión 18)", () => {
     });
   });
 
-  it("hay 212 acciones: 39 de empresa (5 de roles propios y su asignación), configuración fiscal y facturación, 45 de catálogo, carta y stock (34 de T0, 1 de CE0 y 6 de lotes de E6), 40 de caja, cierre y ventas (una de PR-S2, una de PR-E1 y tres del servicio), 49 de clientes y compras (una de tolerancias de las diferencias, una de rubros de gasto de GS-1, una de ver los rubros de GS-CAJA, tres de gastos de GS-2 una de GS-3 y una de la cuenta del proveedor de CP-5) y 16 de salón y comandas y 5 de cuenta corriente (2 de CC-1, 2 de CC-2 y 1 de CC-5)", () => {
+  it("hay 222 acciones (10 de reservas, PR-1 de Reservas): 39 de empresa (5 de roles propios y su asignación), configuración fiscal y facturación, 45 de catálogo, carta y stock (34 de T0, 1 de CE0 y 6 de lotes de E6), 40 de caja, cierre y ventas (una de PR-S2, una de PR-E1 y tres del servicio), 49 de clientes y compras (una de tolerancias de las diferencias, una de rubros de gasto de GS-1, una de ver los rubros de GS-CAJA, tres de gastos de GS-2 una de GS-3 y una de la cuenta del proveedor de CP-5) y 16 de salón y comandas y 5 de cuenta corriente (2 de CC-1, 2 de CC-2 y 1 de CC-5)", () => {
     const todas = Object.keys(PERMISOS_DE_EMPRESA);
-    expect(todas).toHaveLength(212);
+    expect(todas).toHaveLength(222);
     const porPrefijo = (prefijo: string) => todas.filter((a) => a.startsWith(`${prefijo}.`)).length;
     expect([
       porPrefijo("usuarios"),
@@ -786,9 +803,10 @@ describe("el guard con las reglas reales", () => {
     (m) => (CATALOGO_DE_MODULOS[m].estado as string) === "en_desarrollo",
   );
 
-  it("ningún módulo del catálogo real está en desarrollo: venta_sin_emision se abrió el 09/12/2026 (DEC-CVC-043); cuenta_corriente se abrió el 26/11/2026 (CC-5; producción el 25/11/2026, DEC-1050; comandas y salon desde S-0r; cierre desde E3b, stock desde E5, clientes desde E9-T4, compras desde E9-T12, catalogo, caja y ventas desde el 15/11/2026, DEC-0463, y vidriera desde el 20/11/2026, DEC-0826)", () => {
+  it("el único módulo del catálogo real en desarrollo es reservas (PR-1 de Reservas): venta_sin_emision se abrió el 09/12/2026 (DEC-CVC-043); cuenta_corriente se abrió el 26/11/2026 (CC-5; producción el 25/11/2026, DEC-1050; comandas y salon desde S-0r; cierre desde E3b, stock desde E5, clientes desde E9-T4, compras desde E9-T12, catalogo, caja y ventas desde el 15/11/2026, DEC-0463, y vidriera desde el 20/11/2026, DEC-0826)", () => {
     // `venta_sin_emision` se abrió el 09/12/2026 (DEC-CVC-043).
-    expect([...ENDESARROLLO]).toEqual([]);
+    // PR-1 de Reservas: solo `reservas` (nace cerrado: sus pantallas llegan al final de Reservas).
+    expect([...ENDESARROLLO]).toEqual(["reservas"]);
   });
 
   // La regla de «nadie usa lo que no está construido» se sigue probando, ahora con una COPIA del catálogo donde cuenta_corriente vuelve a estar en desarrollo (violación inyectada: el catálogo real ya no tiene ninguno).

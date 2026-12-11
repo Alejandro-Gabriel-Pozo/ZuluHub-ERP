@@ -8,7 +8,7 @@ import type { LecturasDeCatalogo } from "./contrato";
 export type FamiliaDelProducto = Readonly<{
   id: string;
   nombre: string;
-  /** «Mayor precio primero» (0170): sus productos salen de mayor a menor precio en el desplegable; `false` = el orden de la familia. Lo decide el servidor: la pantalla solo ordena. */
+  /** «Mayor precio primero» (0169): sus productos salen de mayor a menor precio en el desplegable; `false` = el orden de la familia. Lo decide el servidor: la pantalla solo ordena. */
   mayorPrecioPrimero: boolean;
 }>;
 

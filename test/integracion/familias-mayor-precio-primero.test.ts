@@ -4,7 +4,7 @@ import { montarCatalogo, valorDe, type EscenarioDeCatalogo } from "./catalogo-ap
 import { nombreUnico } from "./unicos";
 
 /**
- * «Mayor precio primero» de una familia (0170, DEC-CAT-039), contra una base real y por el caso de uso de verdad (`editarFamilia`). Críticos: repetición (el mismo estado dos veces: sin escribir ni auditar),
+ * «Mayor precio primero» de una familia (0169, DEC-CAT-039), contra una base real y por el caso de uso de verdad (`editarFamilia`). Críticos: repetición (el mismo estado dos veces: sin escribir ni auditar),
  * concurrencia (dos pedidos contrarios con la misma versión: gana uno y el otro recibe el aviso de versión; el mismo estado dos veces a la vez deja un solo cambio), auditoría de quién y qué cambió,
  * permiso y aislamiento por empresa, y que no pise ni sea pisado por los otros interruptores.
  */

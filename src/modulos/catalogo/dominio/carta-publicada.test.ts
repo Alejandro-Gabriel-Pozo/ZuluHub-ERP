@@ -697,7 +697,7 @@ describe("la forma de las familias de la carta: la MISMA regla de la ficha (`for
   });
 });
 
-describe("«Mayor precio primero» (0170): la familia pide salir de mayor a menor precio, con la regla única de `ordenarPorMayorPrecio`", () => {
+describe("«Mayor precio primero» (0169): la familia pide salir de mayor a menor precio, con la regla única de `ordenarPorMayorPrecio`", () => {
   const seccion = [...ensayo().secciones, { id: "bebidas", nombre: "Bebidas", activa: true }];
   const vino = (id: string, precio: string) =>
     producto(id, `Vino ${id}`, "bebidas", { precioBase: empresa(precio) });
