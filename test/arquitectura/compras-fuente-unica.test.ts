@@ -13,6 +13,11 @@ import {
   SELLOS_DE_NIVEL_DEL_COMPROBANTE,
 } from "../../src/modulos/compras/dominio/niveles";
 import { CONDICIONES_DE_IVA_DE_LA_EMPRESA } from "../../src/modulos/compras/dominio/comprobante";
+import { TIPOS_DE_COMPROBANTE_DE_PROVEEDOR } from "../../src/modulos/compras/dominio/comprobante";
+import {
+  FICHA_DE_TIPO_DE_COMPROBANTE_T,
+  TIPOS_DE_COMPROBANTE_T,
+} from "../../src/primitivas/comprobante-fiscal/tipos-de-factura-t";
 import {
   ALICUOTAS_DE_COMPROBANTE,
   FICHA_DE_TIPO_DE_COMPROBANTE,
@@ -28,6 +33,18 @@ import {
 describe("la primitiva de comprobantes y compras copian de fiscal y de caja los tipos, las alícuotas y los medios, y la prueba los compara", () => {
   it("los nueve tipos, en el mismo orden", () => {
     expect([...TIPOS_DE_COMPROBANTE_FISCAL]).toEqual([...TIPOS_DE_COMPROBANTE]);
+  });
+  it("la Factura T y sus notas (DEC-FIS-036) no son de los nueve de Fiscal ni de los de Compras, y su código de ARCA no pisa a ninguno", () => {
+    const codigosDeLosNueve = Object.values(CODIGO_DE_TIPO_DE_COMPROBANTE);
+    for (const tipo of TIPOS_DE_COMPROBANTE_T) {
+      expect((TIPOS_DE_COMPROBANTE as readonly string[]).includes(tipo), tipo).toBe(false);
+      expect((TIPOS_DE_COMPROBANTE_DE_PROVEEDOR as readonly string[]).includes(tipo), tipo).toBe(
+        false,
+      );
+      expect(codigosDeLosNueve).not.toContain(FICHA_DE_TIPO_DE_COMPROBANTE_T[tipo].codigo);
+    }
+    expect(TIPOS_DE_COMPROBANTE).toHaveLength(9);
+    expect(TIPOS_DE_COMPROBANTE_DE_PROVEEDOR).toHaveLength(9);
   });
   it("el código de ARCA de cada tipo", () => {
     for (const tipo of TIPOS_DE_COMPROBANTE) {

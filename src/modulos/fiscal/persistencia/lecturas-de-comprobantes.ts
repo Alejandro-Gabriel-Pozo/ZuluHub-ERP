@@ -26,7 +26,7 @@ import { comprobanteId, type ComprobanteId } from "../dominio/identificadores";
 import { RANGO_DE_NUMERO_DE_PUNTO_DE_VENTA } from "../dominio/punto-de-venta";
 import type { DocumentoDelReceptor } from "../dominio/receptor";
 import { documentoDelReceptorDeLaBase } from "./documento-del-receptor";
-import { deLaLista } from "./ayudas-de-repositorio";
+import { deLaLista, tipoDeComprobanteDeLaBase } from "./ayudas-de-repositorio";
 import { crearLecturaDelOrigen, crearLecturaParaVigencia } from "./lecturas-de-vigencia";
 import type { FiscalDb } from "./tablas";
 
@@ -201,7 +201,7 @@ function fechaDeLaBase(texto: string): FechaCivil {
 function aFila(f: FilaCruda): FilaDeListado {
   return {
     id: comprobanteId(f.id),
-    tipo: deLaLista(TIPOS_DE_COMPROBANTE, f.tipo_comprobante, "tipo de comprobante"),
+    tipo: tipoDeComprobanteDeLaBase(f.tipo_comprobante),
     puntoDeVentaNumero: f.punto_de_venta_numero,
     numero: f.numero === null ? null : BigInt(f.numero),
     fecha: fechaDeLaBase(f.fecha),
@@ -349,7 +349,7 @@ export function crearLecturasDeComprobantes(db: Kysely<FiscalDb>): LecturasDeCom
         .execute();
       return filas.map((f) => ({
         id: comprobanteId(f.id),
-        tipo: deLaLista(TIPOS_DE_COMPROBANTE, f.tipo_comprobante, "tipo de comprobante"),
+        tipo: tipoDeComprobanteDeLaBase(f.tipo_comprobante),
         puntoDeVentaNumero: f.punto_de_venta_numero,
         numero: f.numero === null ? null : BigInt(f.numero),
         fecha: fechaDeLaBase(f.fecha),
@@ -383,7 +383,7 @@ export function crearLecturasDeComprobantes(db: Kysely<FiscalDb>): LecturasDeCom
         porId.set(asociado, [
           ...(porId.get(asociado) ?? []),
           {
-            tipo: deLaLista(TIPOS_DE_COMPROBANTE, f.tipo_comprobante, "tipo de comprobante"),
+            tipo: tipoDeComprobanteDeLaBase(f.tipo_comprobante),
             estado: deLaLista(ESTADOS_DE_COMPROBANTE_ARCA, f.estado, "estado de comprobante"),
             total: importeDesdeTexto(moneda(f.moneda), f.suma),
           },
