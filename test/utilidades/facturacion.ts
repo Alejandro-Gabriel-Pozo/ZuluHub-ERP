@@ -219,5 +219,6 @@ export const imprimibleDe = (
   modoDePrecio: contenido.modoDePrecio,
   contacto: SIN_CONTACTO,
   sucursalNombre: null,
+  servicio: contenido.servicio,
   ...cambios,
 });

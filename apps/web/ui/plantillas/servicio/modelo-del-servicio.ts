@@ -78,6 +78,18 @@ export function cursorDeLaDireccion(
 }
 
 /** El pedido de «Abrir servicio»: solo la clave del intento (es el id del servicio). La sucursal la pone el servidor. */
+/**
+ * Qué dibuja la franja del servicio según la lectura: la franja, el error o nada. Con `soloParaAbrir` (la ficha de la mesa, hallazgo H5) la franja sale únicamente si NO hay servicio abierto y si la lectura falla no sale
+ * nada (esa pantalla ya tiene su propio error): ante la duda cierra, no ofrece el botón.
+ */
+export function quePintaLaFranja(
+  leido: Readonly<{ ok: true; dato: ServicioAbierto | null }> | Readonly<{ ok: false }>,
+  soloParaAbrir: boolean,
+): "FRANJA" | "ERROR" | "NADA" {
+  if (soloParaAbrir) return leido.ok && leido.dato === null ? "FRANJA" : "NADA";
+  return leido.ok ? "FRANJA" : "ERROR";
+}
+
 export const armarElPedidoDeAbrir = (claveDeIdempotencia: string) => ({ claveDeIdempotencia });
 
 /** El pedido de «Cerrar servicio»: el servicio que se está viendo. */

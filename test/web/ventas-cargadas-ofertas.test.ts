@@ -53,6 +53,7 @@ describe("ofertasDeVentasCargadas", () => {
     expect(await ofertas()).toEqual({
       ver: true,
       cargar: false,
+      anular: false,
       administrarPuntos: false,
       administrarConceptos: false,
     });
@@ -63,6 +64,18 @@ describe("ofertasDeVentasCargadas", () => {
     expect(await ofertas()).toEqual({
       ver: true,
       cargar: true,
+      anular: false,
+      administrarPuntos: false,
+      administrarConceptos: false,
+    });
+  });
+
+  it("anular sale con SU acción (gerente y administrador), aparte de mirar y de cargar", async () => {
+    permisos(["ventas_cargadas.ver", "ventas_cargadas.anular"]);
+    expect(await ofertas()).toEqual({
+      ver: true,
+      cargar: false,
+      anular: true,
       administrarPuntos: false,
       administrarConceptos: false,
     });
@@ -73,6 +86,7 @@ describe("ofertasDeVentasCargadas", () => {
     expect(await ofertas()).toEqual({
       ver: true,
       cargar: false,
+      anular: false,
       administrarPuntos: true,
       administrarConceptos: false,
     });
@@ -80,6 +94,7 @@ describe("ofertasDeVentasCargadas", () => {
     expect(await ofertas()).toEqual({
       ver: true,
       cargar: false,
+      anular: false,
       administrarPuntos: false,
       administrarConceptos: true,
     });
@@ -90,6 +105,7 @@ describe("ofertasDeVentasCargadas", () => {
     expect(await ofertas()).toEqual({
       ver: false,
       cargar: false,
+      anular: false,
       administrarPuntos: false,
       administrarConceptos: true,
     });
@@ -100,6 +116,7 @@ describe("ofertasDeVentasCargadas", () => {
     expect(await ofertas()).toEqual({
       ver: false,
       cargar: false,
+      anular: false,
       administrarPuntos: false,
       administrarConceptos: false,
     });
@@ -110,6 +127,7 @@ describe("ofertasDeVentasCargadas", () => {
     expect(await ofertas()).toEqual({
       ver: false,
       cargar: false,
+      anular: false,
       administrarPuntos: false,
       administrarConceptos: false,
     });
@@ -117,6 +135,7 @@ describe("ofertasDeVentasCargadas", () => {
     expect(await ofertas()).toEqual({
       ver: false,
       cargar: false,
+      anular: false,
       administrarPuntos: false,
       administrarConceptos: false,
     });

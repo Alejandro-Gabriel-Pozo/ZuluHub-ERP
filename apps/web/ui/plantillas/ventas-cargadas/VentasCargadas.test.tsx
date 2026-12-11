@@ -25,8 +25,15 @@ const SOLO_VER = {
   cargar: false,
   administrarPuntos: false,
   administrarConceptos: false,
+  anular: false,
 };
-const NADA = { ver: false, cargar: false, administrarPuntos: false, administrarConceptos: false };
+const NADA = {
+  ver: false,
+  cargar: false,
+  anular: false,
+  administrarPuntos: false,
+  administrarConceptos: false,
+};
 const GENERICO = {
   codigo: "VENTA_SIN_EMISION_ACCION_NO_PERMITIDA",
   clave: "ventas_cargadas.error.accion_no_permitida",

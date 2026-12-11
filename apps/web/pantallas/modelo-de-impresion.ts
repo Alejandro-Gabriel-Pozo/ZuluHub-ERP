@@ -113,5 +113,14 @@ export function comprobanteParaLaHoja(m: Modelo): ComprobanteParaLaHoja {
     leyendas: [...m.leyendas],
     ...(m.sucursal === undefined ? {} : { sucursal: { nombre: m.sucursal.nombre } }),
     ...(m.leyendasLegales === undefined ? {} : { leyendasLegales: [...m.leyendasLegales] }),
+    ...(m.servicio === undefined
+      ? {}
+      : {
+          servicio: {
+            desde: m.servicio.desde,
+            hasta: m.servicio.hasta,
+            vencimientoDePago: m.servicio.vencimientoDePago,
+          },
+        }),
   };
 }
