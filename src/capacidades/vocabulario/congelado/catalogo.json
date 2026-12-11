@@ -228,6 +228,19 @@
       "decision": "DEC-CAT-034"
     }
   },
+  "catalogo.familia.mayor_precio_primero": {
+    "porDefecto": "Mayor precio primero",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-familia.ts",
+        "nombre": "armarLaFichaDeFamilia"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-039"
+    }
+  },
   "catalogo.error.familia_repetida": {
     "porDefecto": "Ya existe una familia con ese nombre",
     "usos": [

@@ -1,4 +1,5 @@
 import { normalizarParaBuscar } from "../../../../../src/capacidades/experiencia/vidriera/busqueda";
+import { ordenarPorMayorPrecio } from "../../../../../src/capacidades/experiencia/vidriera/orden-de-miembros-por-precio";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import {
   precioDeLaTarjeta,
@@ -71,9 +72,21 @@ const porPosicionEnLaFamilia = (a: ProductoDeLaVenta, b: ProductoDeLaVenta): num
   normalizarParaBuscar(a.nombre).localeCompare(normalizarParaBuscar(b.nombre));
 
 /**
+ * Los precios de un producto para ordenar «Mayor precio primero» (0169): el de lista; con medidas, el de cada medida (vale la más cara: la regla única es `ordenarPorMayorPrecio`). Sin precio
+ * (precio abierto o sin cargar) no aporta ninguno y queda al final. Solo ordena: no calcula ni muestra dinero.
+ */
+const preciosParaOrdenar = (p: ProductoDeLaVenta): readonly string[] =>
+  p.precio.tipo === "BASE"
+    ? [p.precio.importe]
+    : p.precio.tipo === "SEGUN_MEDIDA" && p.variante !== null
+      ? p.variante.opciones.map((o) => o.precio)
+      : [];
+
+/**
  * Los renglones de UNA sección (FAM-3): los productos de la misma familia que hay en esta sección se juntan en un renglón que se despliega, solo si son dos o más (con uno solo sale suelto
  * con su nombre completo). Una familia con miembros en secciones distintas hace un renglón por sección, con los que viven ahí: nunca esconde un producto de su pestaña. Sin familias en la
- * sección el orden del servidor no se toca; con familias, el renglón de la familia va ordenado por el nombre de la familia entre los sueltos. Es solo presentación: el precio, el stock y el
+ * sección el orden del servidor no se toca; con familias, el renglón de la familia va ordenado por el nombre de la familia entre los sueltos. Dentro del desplegable los miembros salen en el orden de la
+ * familia o, si la familia lo pide (el servidor lo dice en `familia.mayorPrecioPrimero`), de mayor a menor precio con la regla única de la carta pública. Es solo presentación: el precio, el stock y el
  * nombre de la cuenta son los de cada producto.
  */
 export function renglonesDeLaSeccion(
@@ -98,11 +111,14 @@ export function renglonesDeLaSeccion(
       renglones.push({ tipo: "PRODUCTO", producto });
     } else if (!yaPuestas.has(familia.id)) {
       yaPuestas.add(familia.id);
+      const enElOrdenDeLaFamilia = [...miembros].sort(porPosicionEnLaFamilia);
       renglones.push({
         tipo: "FAMILIA",
         familiaId: familia.id,
         nombre: familia.nombre,
-        miembros: [...miembros].sort(porPosicionEnLaFamilia),
+        miembros: familia.mayorPrecioPrimero
+          ? ordenarPorMayorPrecio(enElOrdenDeLaFamilia, preciosParaOrdenar)
+          : enElOrdenDeLaFamilia,
       });
     }
   }

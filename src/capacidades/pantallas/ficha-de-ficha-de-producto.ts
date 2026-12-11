@@ -133,7 +133,7 @@ export const FICHA_DE_FICHA_DE_PRODUCTO = {
         decidio:
           "el dueño, 11/12/2026 («Sí, aprobadas las tres»): el cambio de clase entre vendible y reventa; el texto, por delegación (decisiones-del-dueno-2026-11.md, fila 173), lo aceptó el orquestador",
         donde:
-          "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md fila 173; arquitectura/decisiones/registro/DEC-CAT-039.json y DEC-CAT-040.json",
+          "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md fila 173; arquitectura/decisiones/registro/DEC-CAT-040.json y DEC-CAT-041.json",
       },
     },
     "catalogo.estado.desactivado": {

@@ -27,6 +27,7 @@ const FAMILIA: FamiliaParaLaPantalla = {
   agruparEnCarta: true,
   agruparEnPos: false,
   formaElegida: null,
+  mayorPrecioPrimero: false,
   miembros: [
     { productoId: "p-1", nombre: "Cortado", nombreEnLaFamilia: null, activo: true },
     { productoId: "p-2", nombre: "Lágrima", nombreEnLaFamilia: "Chico", activo: false },
@@ -89,6 +90,7 @@ describe("PantallaDeLaFamilia", () => {
     await render(ficha());
     await expect.element(page.getByLabelText("Agrupar en la carta")).toBeChecked();
     await expect.element(page.getByLabelText("Agrupar en el POS")).not.toBeChecked();
+    await expect.element(page.getByLabelText("Mayor precio primero")).not.toBeChecked();
     await expect.element(page.getByText("Cortado")).toBeVisible();
     await expect.element(page.getByText("Chico", { exact: true })).toBeVisible();
     await expect.element(page.getByText("Desactivado", { exact: true })).toBeVisible();
@@ -123,6 +125,26 @@ describe("PantallaDeLaFamilia", () => {
     tocar(guardarLosInterruptores());
     await vi.waitFor(() => expect(pedidos).toHaveLength(1));
     expect(pedidos[0]).toEqual({ agruparEnPos: ["on"] });
+  });
+
+  it("«Mayor precio primero» viaja como on cuando está marcada y no viaja cuando no; sin permiso la casilla se ve apagada", async () => {
+    const pedidos: Record<string, string[]>[] = [];
+    const interruptores: AccionDeFormulario = (_previo, datos) => {
+      const lectura: Record<string, string[]> = {};
+      for (const [k, v] of datos.entries())
+        (lectura[k] ??= []).push(typeof v === "string" ? v : "(archivo)");
+      pedidos.push(lectura);
+      return Promise.resolve({ error: null });
+    };
+    const { unmount } = await render(ficha(true, { interruptores }));
+    await page.getByLabelText("Mayor precio primero").click();
+    await expect.element(page.getByLabelText("Mayor precio primero")).toBeChecked();
+    tocar(guardarLosInterruptores());
+    await vi.waitFor(() => expect(pedidos).toHaveLength(1));
+    expect(pedidos[0]).toEqual({ agruparEnCarta: ["on"], mayorPrecioPrimero: ["on"] });
+    await unmount();
+    await render(ficha(false));
+    await expect.element(page.getByLabelText("Mayor precio primero")).toBeDisabled();
   });
 
   it("el selector «Cómo se muestra en la carta» tiene tres opciones sin ninguna marcada; elegir una la manda con «Guardar» y sin elegir no manda nada", async () => {

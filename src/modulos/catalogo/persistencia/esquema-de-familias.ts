@@ -31,6 +31,8 @@ export type TablasDeFamilias = {
     activa: Generated<boolean>;
     /** 0163: cómo se muestra en la carta pública (`DESCRIPCION`, `TABLA` o `EN_FILA`); `null` = la regla automática. */
     forma_en_la_carta: string | null;
+    /** 0169: «Mayor precio primero»: los productos de la familia salen de mayor a menor precio en la carta y el POS; apagado = el orden de alta. */
+    mayor_precio_primero: Generated<boolean>;
     /** 0081: el lugar y la estrella del renglón en la carta (por empresa). */
     orden: Generated<number>;
     destacada: Generated<boolean>;
@@ -104,8 +106,9 @@ export const COLUMNAS_DE_FAMILIAS = {
     // 0081 las agrega con ALTER TABLE: quedan al final.
     "orden",
     "destacada",
-    // 0163 la agrega con ALTER TABLE: queda al final.
+    // 0163 y 0169 las agregan con ALTER TABLE: quedan al final.
     "forma_en_la_carta",
+    "mayor_precio_primero",
   ],
   miembro_de_familia: [
     "id",

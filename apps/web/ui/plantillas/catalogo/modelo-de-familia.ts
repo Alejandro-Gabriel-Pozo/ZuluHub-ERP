@@ -24,6 +24,8 @@ export type FamiliaParaLaPantalla = Readonly<{
   agruparEnPos: boolean;
   /** La forma que eligió la persona para la carta; `null` = la regla automática (ninguna opción marcada). */
   formaElegida: string | null;
+  /** «Mayor precio primero»: sus productos salen de mayor a menor precio en la carta y el POS. */
+  mayorPrecioPrimero: boolean;
   miembros: readonly Readonly<{
     productoId: string;
     nombre: string;
@@ -71,6 +73,7 @@ export type FichaDeFamiliaArmada = Readonly<{
   interruptores: Readonly<{
     carta: Readonly<{ etiqueta: string; marcada: boolean }>;
     pos: Readonly<{ etiqueta: string; marcada: boolean }>;
+    mayorPrecio: Readonly<{ etiqueta: string; marcada: boolean }>;
     /** «Cómo se muestra en la carta»: las tres formas y la elegida (`null` mientras nadie eligió: ninguna marcada). */
     forma: Readonly<{
       rotulo: string;
@@ -107,6 +110,10 @@ export function armarLaFichaDeFamilia(
       pos: {
         etiqueta: texto(d, "catalogo.familia.agrupar_en_pos"),
         marcada: familia.agruparEnPos,
+      },
+      mayorPrecio: {
+        etiqueta: texto(d, "catalogo.familia.mayor_precio_primero"),
+        marcada: familia.mayorPrecioPrimero,
       },
       forma: {
         rotulo: texto(d, "catalogo.familia.forma_en_la_carta"),
