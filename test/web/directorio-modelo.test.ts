@@ -211,6 +211,19 @@ describe("la lista", () => {
       armarLaLista(pagina(), filtros, { crear: undefined } as unknown as typeof TODO_ABIERTO).nuevo,
     ).toBeNull();
   });
+
+  it("«Nuevo» conserva el rol del filtro (informe de Usuario 0): desde «Clientes» o «Proveedores» la casilla de ese rol nace tildada; sin filtro de rol, la dirección pelada", () => {
+    const nuevo = (rol: "" | "cliente" | "proveedor") =>
+      armarLaLista(pagina(), { ...filtros, rol }, TODO_ABIERTO).nuevo?.href;
+    expect(nuevo("cliente")).toBe(`${RUTA_DE_LA_PARTE_NUEVA}?rol=cliente`);
+    expect(nuevo("proveedor")).toBe(`${RUTA_DE_LA_PARTE_NUEVA}?rol=proveedor`);
+    expect(nuevo("")).toBe(RUTA_DE_LA_PARTE_NUEVA);
+    // El texto buscado y «desactivados» no viajan al alta: solo el rol.
+    expect(
+      armarLaLista(pagina(), { texto: "ana", rol: "cliente", desactivados: true }, TODO_ABIERTO)
+        .nuevo?.href,
+    ).toBe(`${RUTA_DE_LA_PARTE_NUEVA}?rol=cliente`);
+  });
 });
 
 describe("el formulario", () => {
