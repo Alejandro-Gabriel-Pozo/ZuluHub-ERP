@@ -34,8 +34,7 @@ import { laSucursalDeLaPersona } from "../consultas/comprobantes";
  *  - Confirmar UN lote (las filas de UN punto): vuelve a recibir el archivo, compara su sha256 con el de la importación (distinto: se rechaza sin escribir), revalida contra la base de ese momento y, en UNA transacción, inserta
  *    lo nuevo (pendiente de completar, origen ARCA), deja el lote y la auditoría. «Todo o nada» por lote. La clave primaria del lote es la idempotencia: repetir, o dos personas a la vez, devuelve el resultado ya confirmado
  *    y no escribe de nuevo; lo que ya está cargado por otro camino cuenta como «ya cargado». La auditoría no lleva documentos ni nombres de clientes.
- * SUPUESTO (DEC-CVC-052): la Factura T (195) se rechaza SIEMPRE como «tipo o letra que no corresponde a la condición de la empresa» hasta que exista la propiedad de empresa que dice si emite régimen T (CVC-T);
- * habilitarla es sacar una condición, sin migración.
+ * La Factura T (195) se importa como cualquier otro tipo (DEC-CVC-053: si ARCA emitió el comprobante, existe; el sistema no juzga si la empresa «debía» emitirlo): su reintegro al turista se guarda aparte.
  */
 
 export type EstadoDelPuntoImportado =

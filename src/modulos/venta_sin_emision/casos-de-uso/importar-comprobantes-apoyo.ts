@@ -121,10 +121,6 @@ export async function clasificarLasDelPunto(
   const letrasPorFecha = new Map<string, readonly ("A" | "B" | "C")[] | null>();
   const resultado: Clasificada[] = [];
   for (const fila of filas) {
-    if (fila.tipo === "FACTURA_T") {
-      resultado.push({ fila, estado: "CON_PROBLEMAS", motivo: "TIPO_O_LETRA_NO_CORRESPONDE" });
-      continue;
-    }
     const letra = letraAComparar(fila.tipo);
     if (letra !== null) {
       if (!letrasPorFecha.has(fila.fecha)) {

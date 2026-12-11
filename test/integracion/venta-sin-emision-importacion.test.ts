@@ -17,8 +17,8 @@ import {
 /**
  * Importar comprobantes de ARCA (CVC-7b; brief PR-CVC-7 §8) con una base real: la vista previa agrupa por punto de la UNA sucursal en la que trabaja la persona (otra sucursal, punto no registrado e inactivo no se importan ni se
  * cuentan), subir el mismo archivo devuelve la misma importación, confirmar es UN lote por punto con la clave primaria como idempotencia (repetir y dos a la vez dejan uno), un archivo distinto del visto se rechaza sin escribir,
- * un lote es todo o nada, la Factura T se rechaza siempre hasta que exista la propiedad de empresa (SUPUESTO DEC-CVC-052), el operador no importa y otra empresa no ve nada, y la auditoría no lleva documentos ni nombres.
- * Previene: un archivo importado dos veces que duplica comprobantes, un lote a medias, datos de otra sucursal o empresa en la vista previa, una T que entra sin la propiedad y un cliente en la auditoría.
+ * un lote es todo o nada, la Factura T entra como cualquier tipo (DEC-CVC-053), el operador no importa y otra empresa no ve nada, y la auditoría no lleva documentos ni nombres.
+ * Previene: un archivo importado dos veces que duplica comprobantes, un lote a medias, datos de otra sucursal o empresa en la vista previa, una T rechazada por juzgar la condición de la empresa y un cliente en la auditoría.
  */
 const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 90_000 });
@@ -459,17 +459,35 @@ describe.skipIf(base === null)("venta sin emisión: importación de comprobantes
     expect(await comprobantes(importacionId)).toBe(3);
   });
 
-  it("la Factura T (195) se rechaza SIEMPRE hasta que exista la propiedad de empresa que dice que emite régimen T", async () => {
+  it("la Factura T (195) se importa sin propiedad de empresa y queda cargada con su reintegro (DEC-CVC-053)", async () => {
     const archivo = sha();
-    const t = fila({ tipo: "FACTURA_T" });
+    const t = fila({
+      tipo: "FACTURA_T",
+      totalEnCentavos: 110000n,
+      reintegro: { importeEnCentavos: 11000n, derivado: true },
+    });
     const vista = valor(await previsualizar(archivo, [t]));
     expect(vista.grupos.find((g) => g.puntoDeVenta === 3)).toMatchObject({
-      nuevas: 0,
-      conProblemas: [{ filaDeOrigen: t.filaDeOrigen, motivo: "TIPO_O_LETRA_NO_CORRESPONDE" }],
+      nuevas: 1,
+      conProblemas: [],
     });
     const r = valor(await confirmar(vista.importacionId, archivo, 3, [t]));
-    expect(r).toMatchObject({ nuevas: 0, yaCargadas: 0 });
-    expect(await comprobantes(vista.importacionId)).toBe(0);
+    expect(r).toMatchObject({ nuevas: 1, yaCargadas: 0 });
+    const guardada = (
+      await dueno.query<Record<string, unknown>>(
+        "select tipo, estado, reintegro::text, diferencia_de_cierre::text, diferencia_con_arca from comprobante_de_venta_cargado where empresa_id = $1 and importacion_id = $2",
+        [m.empresa, vista.importacionId],
+      )
+    ).rows;
+    expect(guardada).toEqual([
+      {
+        tipo: "FACTURA_T",
+        estado: "PENDIENTE_DE_COMPLETAR",
+        reintegro: "110.00",
+        diferencia_de_cierre: "0.00",
+        diferencia_con_arca: false,
+      },
+    ]);
   });
 
   it("el operador no importa (SIN_PERMISO) y sin sucursal elegida con dos abiertas no se supone ninguna", async () => {

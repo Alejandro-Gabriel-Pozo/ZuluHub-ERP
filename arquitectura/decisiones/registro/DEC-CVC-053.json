@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CVC-053",
+  "fecha": "2026-12-11",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Lo que ARCA emitió existe y se importa: «Con problemas» es solo para inconsistencias del archivo; el sistema no juzga si la empresa «debía» emitir ese tipo (la Factura T entra normal).",
+  "que_cambia": "Una Factura T importada queda cargada aunque la empresa no tenga propiedad de régimen T; si fue un error, su nota de crédito la neutraliza. Reemplaza el brief §6.4. Revertir: volver a rechazar la T.",
+  "donde": "Decisión del dueño del 11/12/2026, relayada por Padre (cita: «si te deja la factura T, existe»); brief PR-CVC-7 §6.4 (reemplazado). Asentada como pendiente de OK hasta tener el respaldo directo del dueño."
+}
