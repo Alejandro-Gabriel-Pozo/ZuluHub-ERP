@@ -325,6 +325,21 @@ describe("Nueva compra: la fecha del remito", () => {
     await expect.element(page.getByLabelText("Fecha del remito")).toHaveValue("2026-11-05");
   });
 
+  it("H10: con el número escrito y la fecha borrada «Comprar y recibir» queda apagado; con la fecha puesta, se enciende", async () => {
+    const servidor = servidorFalso();
+    await render(pantalla(servidor));
+    await cargarLaCompra();
+    await expect.element(boton("Comprar y recibir")).toBeEnabled();
+    await userEvent.type(page.getByLabelText("Número"), "7842");
+    await expect.element(boton("Comprar y recibir")).toBeDisabled();
+    await userEvent.type(page.getByLabelText("Punto de venta"), "2");
+    await expect.element(boton("Comprar y recibir")).toBeEnabled();
+    await userEvent.clear(page.getByLabelText("Fecha del remito"));
+    await expect.element(boton("Comprar y recibir")).toBeDisabled();
+    await userEvent.fill(page.getByLabelText("Fecha del remito"), "2026-11-05");
+    await expect.element(boton("Comprar y recibir")).toBeEnabled();
+  });
+
   it("sin escribir ningún remito, la compra sale sin remito (ni fecha suelta)", async () => {
     const servidor = servidorFalso();
     await render(pantalla(servidor));
@@ -431,6 +446,7 @@ describe("Nueva compra: el envío", () => {
     await expect.element(page.getByText("Ese remito ya está cargado")).toBeVisible();
     expect(irA).not.toHaveBeenCalled();
     expect(document.body.textContent).not.toContain("COMPRAS_REMITO_REPETIDO");
+    await userEvent.type(page.getByLabelText("Punto de venta"), "2");
     await userEvent.type(page.getByLabelText("Número"), "1");
     tocar(boton("Comprar y recibir"));
     await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(2));
