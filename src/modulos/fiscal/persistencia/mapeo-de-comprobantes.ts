@@ -10,7 +10,6 @@ import { empresaId, personaId } from "../../../primitivas/identificadores/marca"
 import { fechaCivilDesdeTexto, type FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import { CODIGOS_DE_ALICUOTA } from "../dominio/alicuota";
 import {
-  TIPOS_DE_COMPROBANTE,
   TIPOS_DE_ORIGEN,
   claseDeComprobante,
   type ClaseDeComprobante,
@@ -32,7 +31,7 @@ import { importesParaArca } from "../dominio/importes-para-arca";
 import type { Receptor } from "../dominio/receptor";
 import { documentoDelReceptorDeLaBase } from "./documento-del-receptor";
 import { sucursalCongeladaDeLaFila, type FilaDeComprobante } from "./fila-de-comprobante";
-import { deLaLista, exigir } from "./ayudas-de-repositorio";
+import { deLaLista, exigir, tipoDeComprobanteDeLaBase } from "./ayudas-de-repositorio";
 
 import type {
   AltaDeComprobante,
@@ -201,7 +200,7 @@ export function aComprobante(
 ): ComprobanteGuardado {
   const m = moneda(fila.moneda);
   const importe = (texto: string) => importeDesdeTexto(m, texto);
-  const tipo = deLaLista(TIPOS_DE_COMPROBANTE, fila.tipo_comprobante, "tipo de comprobante");
+  const tipo = tipoDeComprobanteDeLaBase(fila.tipo_comprobante);
   const codigo = (texto: string) => deLaLista(CODIGOS_DE_ALICUOTA, texto, "alícuota");
   return {
     id: comprobanteId(fila.id),
