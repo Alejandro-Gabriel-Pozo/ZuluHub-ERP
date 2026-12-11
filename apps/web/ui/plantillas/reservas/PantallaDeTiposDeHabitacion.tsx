@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { Insignia } from "../../componentes/Insignia";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
-import type { ListaDeTiposArmada } from "./modelo-de-reservas";
+import type { ListaDeTiposArmada, PestanasArmadas } from "./modelo-de-reservas";
+import { PestanasDeReservas } from "./PestanasDeReservas";
 import estilos from "./Reservas.module.css";
 import { BotonDeEstadoDelTipo, VentanaDeCapacidad, VentanaDeTipo } from "./VentanasDeTipos.cliente";
 
@@ -18,6 +19,8 @@ export type PropsDePantallaDeTiposDeHabitacion = Readonly<{
   acciones: AccionesDeTipos;
   /** Una clave de creación nueva por cada alta posible de esta vista: un doble clic o un reintento son una sola alta. */
   nuevaClave: () => string;
+  /** Las pestañas de Reservas (`armarLasPestanas`); `null` si no hay adónde cambiar. */
+  pestanas?: PestanasArmadas | null;
   error?: ReactNode;
 }>;
 
@@ -31,13 +34,21 @@ export function PantallaDeTiposDeHabitacion({
   lista,
   acciones,
   nuevaClave,
+  pestanas = null,
   error,
 }: PropsDePantallaDeTiposDeHabitacion) {
-  if (lista === null) return <div className={estilos["raiz"]}>{error ?? null}</div>;
+  if (lista === null)
+    return (
+      <div className={estilos["raiz"]}>
+        <PestanasDeReservas pestanas={pestanas} />
+        {error ?? null}
+      </div>
+    );
   const { textos } = lista;
   const claveDeAlta = nuevaClave();
   return (
     <div className={estilos["raiz"]}>
+      <PestanasDeReservas pestanas={pestanas} />
       {error ?? null}
       {lista.agregar === null ? null : (
         <div>

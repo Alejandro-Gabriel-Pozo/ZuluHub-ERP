@@ -1,10 +1,16 @@
 import { pantallaDeOperacion } from "../../../../../../pantallas/operacion";
-import { ofertasDeReservas } from "../../../../../../servidor/ofertas-de-reservas";
+import {
+  ofertasDeReservas,
+  pantallasVisiblesDeReservas,
+} from "../../../../../../servidor/ofertas-de-reservas";
 import {
   cargarLosTiposDeHabitacion,
   nuevaClaveDeReservas,
 } from "../../../../../../servidor/reservas";
-import { armarLosTipos } from "../../../../../../ui/plantillas/reservas/modelo-de-reservas";
+import {
+  armarLasPestanas,
+  armarLosTipos,
+} from "../../../../../../ui/plantillas/reservas/modelo-de-reservas";
 import { PantallaDeTiposDeHabitacion } from "../../../../../../ui/plantillas/reservas/PantallaDeTiposDeHabitacion";
 import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
 import {
@@ -27,6 +33,7 @@ export default async function PaginaDeTiposDeHabitacion() {
     return (
       <PantallaDeTiposDeHabitacion
         lista={lista}
+        pestanas={armarLasPestanas("tipos", await pantallasVisiblesDeReservas(contexto))}
         nuevaClave={nuevaClaveDeReservas}
         acciones={{
           crear: (clave) => crearTipoAccion.bind(null, clave),

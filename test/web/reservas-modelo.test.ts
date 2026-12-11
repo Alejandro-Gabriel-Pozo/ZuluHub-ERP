@@ -8,6 +8,7 @@ import {
   HORAS_POR_DEFECTO,
 } from "../../apps/web/ui/plantillas/reservas/modelo-de-habitaciones";
 import {
+  armarLasPestanas,
   armarLosTipos,
   diaSiguiente,
   fechaDeReservas,
@@ -241,5 +242,34 @@ describe("«Habitaciones»", () => {
     for (const f of lista.filas) {
       expect([f.editar, f.cambiarTipo, f.darDeBaja, f.reactivar]).toEqual([null, null, null, null]);
     }
+  });
+});
+
+describe("pestañas de Reservas", () => {
+  const AMBAS = { tipos: true, habitaciones: true };
+
+  it("con las dos pantallas a la vista: las dos pestañas, con la actual marcada", () => {
+    const desdeTipos = armarLasPestanas("tipos", AMBAS);
+    expect(desdeTipos).toEqual({
+      etiqueta: "Reservas",
+      items: [
+        { href: "/reservas/tipos-de-habitacion", texto: "Tipos de habitación", actual: true },
+        { href: "/reservas/habitaciones", texto: "Habitaciones", actual: false },
+      ],
+    });
+    expect(armarLasPestanas("habitaciones", AMBAS)?.items.map((i) => i.actual)).toEqual([
+      false,
+      true,
+    ]);
+  });
+
+  it("sin acceso a la otra pantalla no hay adónde cambiar: no se dibuja nada", () => {
+    expect(armarLasPestanas("tipos", { tipos: true, habitaciones: false })).toBeNull();
+    expect(armarLasPestanas("habitaciones", { tipos: false, habitaciones: true })).toBeNull();
+    expect(armarLasPestanas("tipos", { tipos: false, habitaciones: false })).toBeNull();
+  });
+
+  it("la pantalla actual figura aunque el permiso de verla no llegue (la página ya pasó por su guard)", () => {
+    expect(armarLasPestanas("tipos", { tipos: false, habitaciones: true })?.items).toHaveLength(2);
   });
 });

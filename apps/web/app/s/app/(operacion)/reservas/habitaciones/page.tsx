@@ -1,6 +1,10 @@
 import { pantallaDeOperacion } from "../../../../../../pantallas/operacion";
-import { ofertasDeReservas } from "../../../../../../servidor/ofertas-de-reservas";
+import {
+  ofertasDeReservas,
+  pantallasVisiblesDeReservas,
+} from "../../../../../../servidor/ofertas-de-reservas";
 import { cargarLasHabitaciones, nuevaClaveDeReservas } from "../../../../../../servidor/reservas";
+import { armarLasPestanas } from "../../../../../../ui/plantillas/reservas/modelo-de-reservas";
 import { armarLasHabitaciones } from "../../../../../../ui/plantillas/reservas/modelo-de-habitaciones";
 import { PantallaDeHabitaciones } from "../../../../../../ui/plantillas/reservas/PantallaDeHabitaciones";
 import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
@@ -24,6 +28,7 @@ export default async function PaginaDeHabitaciones() {
     return (
       <PantallaDeHabitaciones
         lista={lista}
+        pestanas={armarLasPestanas("habitaciones", await pantallasVisiblesDeReservas(contexto))}
         nuevaClave={nuevaClaveDeReservas}
         acciones={{
           crear: (clave) => crearHabitacionAccion.bind(null, clave),

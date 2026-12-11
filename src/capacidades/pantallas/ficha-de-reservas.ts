@@ -45,8 +45,10 @@ const USO_DEL_MODELO = "modelo de la lista (modelo-de-reservas.ts y modelo-de-ha
 const USO_DE_LAS_VENTANAS = "ventanas de la pantalla";
 const USO_DEL_SERVIDOR = "error del servidor";
 const USO_DEL_MENU = "fila del menú";
+const USO_DE_LAS_PESTANAS = "pestaña de Reservas";
 const COMUNES = [
   "apps/web/ui/plantillas/reservas/modelo-de-reservas.ts",
+  "apps/web/ui/plantillas/reservas/PestanasDeReservas.tsx",
   "apps/web/ui/plantillas/reservas/VentanaDeReservas.cliente.tsx",
   "apps/web/ui/plantillas/reservas/rutas-de-reservas.ts",
 ] as const;
@@ -62,6 +64,12 @@ export const FICHA_DE_TIPOS_DE_HABITACION = {
   titulo: "reservas.tipos.titulo",
   acceso: "tipos_de_habitacion.ver",
   botones: [
+    {
+      id: "pestana-habitaciones",
+      texto: "reservas.habitaciones.titulo",
+      hace: { navega: "/reservas/habitaciones" },
+      sinPermiso: "AUSENTE",
+    },
     {
       id: "agregar",
       texto: "reservas.tipos.agregar",
@@ -99,6 +107,7 @@ export const FICHA_DE_TIPOS_DE_HABITACION = {
       usos: ["título de la pantalla", USO_DEL_MENU, "enlace de «Habitaciones» sin tipos activos"],
       fuente: MAQUETA_APROBADA,
     },
+    "reservas.habitaciones.titulo": { usos: [USO_DE_LAS_PESTANAS], fuente: MAQUETA_APROBADA },
     "reservas.tipos.agregar": {
       usos: [USO_DEL_MODELO, "título del alta"],
       fuente: MAQUETA_APROBADA,
@@ -147,7 +156,7 @@ export const FICHA_DE_TIPOS_DE_HABITACION = {
       fuente: MAQUETA_APROBADA,
     },
     "reservas.menu.area": {
-      usos: ["grupo «Reservas» del menú (área Ventas)"],
+      usos: ["grupo «Reservas» del menú (área Ventas)", "rótulo de las pestañas de Reservas"],
       fuente: MAQUETA_APROBADA,
     },
     "catalogo.dato.nombre": { usos: [USO_DE_LAS_VENTANAS], fuente: MAQUETA_APROBADA },
@@ -180,6 +189,12 @@ export const FICHA_DE_HABITACIONES = {
       id: "agregar",
       texto: "reservas.habitaciones.agregar",
       hace: { envia: "habitaciones.crear" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "pestana-tipos",
+      texto: "reservas.tipos.titulo",
+      hace: { navega: "/reservas/tipos-de-habitacion" },
       sinPermiso: "AUSENTE",
     },
     {
@@ -216,7 +231,7 @@ export const FICHA_DE_HABITACIONES = {
   estados: { ERROR: "GENERICO", SIN_PERMISO: "GENERICO" },
   textos: {
     "reservas.habitaciones.titulo": {
-      usos: ["título de la pantalla", USO_DEL_MENU],
+      usos: ["título de la pantalla", USO_DEL_MENU, USO_DE_LAS_PESTANAS],
       fuente: MAQUETA_APROBADA,
     },
     "reservas.habitaciones.agregar": {
@@ -251,11 +266,11 @@ export const FICHA_DE_HABITACIONES = {
       fuente: MAQUETA_APROBADA,
     },
     "reservas.tipos.titulo": {
-      usos: ["enlace a «Tipos de habitación» sin tipos activos"],
+      usos: ["enlace a «Tipos de habitación» sin tipos activos", USO_DE_LAS_PESTANAS],
       fuente: MAQUETA_APROBADA,
     },
     "reservas.menu.area": {
-      usos: ["grupo «Reservas» del menú (área Ventas)"],
+      usos: ["grupo «Reservas» del menú (área Ventas)", "rótulo de las pestañas de Reservas"],
       fuente: MAQUETA_APROBADA,
     },
     "caja.campo.tipo": { usos: [USO_DE_LAS_VENTANAS], fuente: MAQUETA_APROBADA },

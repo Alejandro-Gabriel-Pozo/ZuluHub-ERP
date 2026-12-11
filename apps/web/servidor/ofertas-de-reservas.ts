@@ -5,6 +5,9 @@ import "server-only";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import { ofertaDe, permisosDeLaPersona } from "./permisos-de-la-persona";
 
+/** Qué pantallas de Reservas puede ver la persona (para las pestañas). */
+export type PantallasVisiblesDeReservas = Readonly<{ tipos: boolean; habitaciones: boolean }>;
+
 /** Qué botones de las pantallas de Reservas se ofrecen. Cambiar la capacidad cuelga de editar el tipo y cambiar de tipo, de editar la habitación (las mismas acciones que exige el caso de uso). */
 export type OfertasDeReservas = Readonly<{
   crearTipo: boolean;
@@ -44,5 +47,20 @@ export async function ofertasDeReservas(contexto: ContextoOperativo): Promise<Of
     editarHabitacion: ofertaDe("habitaciones.editar", permisos).permitida,
     darDeBajaHabitacion: ofertaDe("habitaciones.dar_de_baja", permisos).permitida,
     reactivarHabitacion: ofertaDe("habitaciones.reactivar", permisos).permitida,
+  };
+}
+
+/**
+ * Qué pestañas de Reservas se ofrecen: cada una sale solo si la persona tiene el `ver` de esa pantalla (con el módulo en desarrollo o sin permisos leídos, ninguna). Ayuda de navegación:
+ * cada página vuelve a pasar por el guard de su consulta. Chequeo: `test/web/ofertas-de-reservas.test.ts`.
+ */
+export async function pantallasVisiblesDeReservas(
+  contexto: ContextoOperativo,
+): Promise<PantallasVisiblesDeReservas> {
+  const permisos = await permisosDeLaPersona(contexto);
+  if (permisos === null) return { tipos: false, habitaciones: false };
+  return {
+    tipos: ofertaDe("tipos_de_habitacion.ver", permisos).permitida,
+    habitaciones: ofertaDe("habitaciones.ver", permisos).permitida,
   };
 }

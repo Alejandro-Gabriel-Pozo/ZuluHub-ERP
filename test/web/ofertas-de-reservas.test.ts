@@ -94,3 +94,30 @@ describe("ofertasDeReservas", () => {
     expect(await ofertas()).toEqual(NINGUNA);
   });
 });
+
+describe("pantallasVisiblesDeReservas (las pestañas)", () => {
+  const pantallas = async (): Promise<Record<string, boolean>> => {
+    const modulo = (await import(/* @vite-ignore */ RUTA)) as {
+      pantallasVisiblesDeReservas: (contexto: never) => Promise<Record<string, boolean>>;
+    };
+    return modulo.pantallasVisiblesDeReservas({ empresaId: "e-1" } as never);
+  };
+
+  it("cada pestaña cuelga del «ver» de su pantalla", async () => {
+    conPermisos(["tipos_de_habitacion.ver", "habitaciones.ver"]);
+    expect(await pantallas()).toEqual({ tipos: true, habitaciones: true });
+    conPermisos(["habitaciones.ver"]);
+    expect(await pantallas()).toEqual({ tipos: false, habitaciones: true });
+    conPermisos(["tipos_de_habitacion.editar"]);
+    expect(await pantallas()).toEqual({ tipos: false, habitaciones: false });
+  });
+
+  it("sin permisos leídos, o con el módulo apagado: ninguna (cierra)", async () => {
+    conPermisos([], []);
+    expect(await pantallas()).toEqual({ tipos: false, habitaciones: false });
+    mundo.permisos = err("SIN_PERMISO");
+    expect(await pantallas()).toEqual({ tipos: false, habitaciones: false });
+    mundo.fallan = true;
+    expect(await pantallas()).toEqual({ tipos: false, habitaciones: false });
+  });
+});

@@ -3,6 +3,8 @@ import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { Insignia } from "../../componentes/Insignia";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import type { ListaDeHabitacionesArmada } from "./modelo-de-habitaciones";
+import type { PestanasArmadas } from "./modelo-de-reservas";
+import { PestanasDeReservas } from "./PestanasDeReservas";
 import estilos from "./Reservas.module.css";
 import { RUTA_DE_TIPOS_DE_HABITACION } from "./rutas-de-reservas";
 import {
@@ -24,6 +26,8 @@ export type PropsDePantallaDeHabitaciones = Readonly<{
   lista: ListaDeHabitacionesArmada | null;
   acciones: AccionesDeHabitaciones;
   nuevaClave: () => string;
+  /** Las pestañas de Reservas (`armarLasPestanas`); `null` si no hay adónde cambiar. */
+  pestanas?: PestanasArmadas | null;
   error?: ReactNode;
 }>;
 
@@ -35,13 +39,21 @@ export function PantallaDeHabitaciones({
   lista,
   acciones,
   nuevaClave,
+  pestanas = null,
   error,
 }: PropsDePantallaDeHabitaciones) {
-  if (lista === null) return <div className={estilos["raiz"]}>{error ?? null}</div>;
+  if (lista === null)
+    return (
+      <div className={estilos["raiz"]}>
+        <PestanasDeReservas pestanas={pestanas} />
+        {error ?? null}
+      </div>
+    );
   const { textos } = lista;
   const claveDeAlta = nuevaClave();
   return (
     <div className={estilos["raiz"]}>
+      <PestanasDeReservas pestanas={pestanas} />
       {error ?? null}
       {lista.agregar === null ? null : (
         <div>
