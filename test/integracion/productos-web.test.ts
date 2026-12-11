@@ -163,7 +163,7 @@ describe.skipIf(base === null)("lista de productos de la web", () => {
     expect(typeof (producto?.precio as { importe: unknown }).importe).toBe("string");
   });
 
-  it("buscar por texto: prefijo del nombre sin distinguir mayúsculas; clase y estado se combinan", async () => {
+  it("buscar por texto: cualquier parte del nombre sin distinguir mayúsculas; clase y estado se combinan", async () => {
     const x = await c.escenario();
     await productoDeBase(c.dueno, x.empresa, { nombre: "Pizza muzzarella" });
     await productoDeBase(c.dueno, x.empresa, { nombre: "Pizza especial", activo: false });
@@ -179,6 +179,10 @@ describe.skipIf(base === null)("lista de productos de la web", () => {
       "Pizza muzzarella",
     ]);
     expect(await nombres(con({ texto: "pan" }), x.gerente)).toEqual(["Pan lactal", "Pan rallado"]);
+    expect(await nombres(con({ texto: "IZZA" }), x.gerente)).toEqual([
+      "Pizza especial",
+      "Pizza muzzarella",
+    ]);
     expect(await nombres(con({ clase: "INSUMO" }), x.gerente)).toEqual(["Pan rallado"]);
     expect(await nombres(con({ clase: "MATERIA_PRIMA" }), x.gerente)).toEqual(["Harina"]);
     expect(await nombres(con({ estado: "DESACTIVADO" }), x.gerente)).toEqual(["Pizza especial"]);
