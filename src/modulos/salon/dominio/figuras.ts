@@ -4,7 +4,7 @@ import { COLUMNAS_DEL_SALON, FILAS_DEL_SALON } from "./mesa";
 
 /**
  * LAS FIGURAS DEL PLANO DEL SALÓN que no son mesas (etapa 2 del plano vivo; pedido del dueño del 11/12/2026): barra, pared, puerta, columna, cocina y zonas fuera del salón, cada una un rectángulo de casillas sobre la
- * misma cuadrícula de 14 × 9 que las mesas. Lista cerrada (denegar por defecto): lo que no figura se rechaza con un código estable. La base repite estos rangos en sus CHECK (`figura_*_ck`, 0172) y una prueba
+ * misma cuadrícula de 14 × 9 que las mesas. Lista cerrada (denegar por defecto): lo que no figura se rechaza con un código estable. La base repite estos rangos en sus CHECK (`figura_*_ck`, 0171) y una prueba
  * compara las listas. Puro: sin reloj ni azar. Previene: una figura fuera de la cuadrícula, de un tipo que nadie declaró o una columna que ocupa más de una casilla.
  */
 export const TIPOS_DE_FIGURA = [

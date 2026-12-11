@@ -4,7 +4,7 @@ import { nuevoId, valorDe } from "./ventas-apoyo";
 import { montarSalon, type MundoDeSalon } from "./salon-apoyo";
 
 /**
- * Etapa 2 del plano vivo, PR 1 (0172): las figuras del plano (barra, pared, puerta, columna, cocina, fuera del salón) con los casos de uso reales y el rol de la aplicación. Se guarda TODO O NADA:
+ * Etapa 2 del plano vivo, PR 1 (0171): las figuras del plano (barra, pared, puerta, columna, cocina, fuera del salón) con los casos de uso reales y el rol de la aplicación. Se guarda TODO O NADA:
  * alta idempotente por id, control de versión, quitar (desactivar, nunca borrar), figuras que no se pisan entre sí ni con una mesa (también con dos guardados a la vez), lista de permitidos, aislamiento por
  * empresa, permisos (`mesas.editar` escribe, `mesas.ver` mira) y auditoría en la misma transacción.
  */

@@ -12,13 +12,13 @@ import {
 } from "./figuras";
 
 /**
- * Las figuras del plano (0172): lista cerrada de tipos, rectángulo dentro de 14 × 9, la columna de 1 × 1, las casillas que ocupa y el cruce de dos rectángulos. Previene: una figura de un tipo que nadie declaró,
+ * Las figuras del plano (0171): lista cerrada de tipos, rectángulo dentro de 14 × 9, la columna de 1 × 1, las casillas que ocupa y el cruce de dos rectángulos. Previene: una figura de un tipo que nadie declaró,
  * fuera de la cuadrícula, o una lista del dominio que se desfasa de la de la base.
  */
 describe("figuras del plano", () => {
-  it("los tipos del dominio son exactamente los del CHECK de la migración 0172", () => {
+  it("los tipos del dominio son exactamente los del CHECK de la migración 0171", () => {
     const sql = readFileSync(
-      join(import.meta.dirname, "../../../../migraciones/0172_figuras_del_salon.sql"),
+      join(import.meta.dirname, "../../../../migraciones/0171_figuras_del_salon.sql"),
       "utf8",
     );
     const lista = /figura_tipo_ck CHECK \(tipo IN \(([^)]*)\)\)/.exec(sql)?.[1] ?? "";

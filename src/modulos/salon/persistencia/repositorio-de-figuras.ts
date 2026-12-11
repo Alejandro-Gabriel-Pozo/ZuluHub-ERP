@@ -12,7 +12,7 @@ import type { CasillaDeMesa } from "../dominio/celdas";
 import type { TipoDeFigura } from "../dominio/figuras";
 import type { SalonDb } from "./esquema";
 
-/** Una figura del plano tal como está guardada (0172). */
+/** Una figura del plano tal como está guardada (0171). */
 export type FiguraDeSalon = Readonly<{
   id: string;
   sucursalId: SucursalId;
@@ -47,11 +47,11 @@ export type CambioDeFigura = Readonly<{
 }>;
 
 /**
- * Persistencia de las figuras del plano y sus casillas (0172). Todo corre dentro de la transacción del caso de uso, filtra SIEMPRE por la empresa (y la RLS lo repite) y no usa caché. Un id que no es un uuid
+ * Persistencia de las figuras del plano y sus casillas (0171). Todo corre dentro de la transacción del caso de uso, filtra SIEMPRE por la empresa (y la RLS lo repite) y no usa caché. Un id que no es un uuid
  * no puede ser el de nada: «no existe». Nada se borra: una figura se desactiva y sus casillas quedan inactivas.
  */
 export interface RepositorioDeFiguras {
-  /** Toma el bloqueo de transacción del plano de la sucursal (el MISMO de los disparadores de 0172, `plano_clave_de_bloqueo`): un guardado completo se serializa entero. Espera si otro lo tiene; se suelta al terminar la transacción. */
+  /** Toma el bloqueo de transacción del plano de la sucursal (el MISMO de los disparadores de 0171, `plano_clave_de_bloqueo`): un guardado completo se serializa entero. Espera si otro lo tiene; se suelta al terminar la transacción. */
   bloquearElPlano(empresa: EmpresaId, sucursal: SucursalId): Promise<void>;
   /** `INSERT … ON CONFLICT DO NOTHING` por id; `true` si la insertó. */
   insertar(empresa: EmpresaId, alta: AltaDeFigura): Promise<boolean>;

@@ -1,11 +1,11 @@
--- 0172_figuras_del_salon: las FIGURAS del plano del salón que no son mesas (barra, pared, puerta, columna, cocina y zonas fuera del salón) y las casillas que ocupan (etapa 2 del plano vivo, PR 1).
+-- 0171_figuras_del_salon: las FIGURAS del plano del salón que no son mesas (barra, pared, puerta, columna, cocina y zonas fuera del salón) y las casillas que ocupan (etapa 2 del plano vivo, PR 1).
 -- Pedido del dueño (11/12/2026, «por etapas») y decisiones del padre: el permiso para armar el salón es el de editar mesas (`mesas.editar`), las figuras se DESACTIVAN y no se borran, las mesas conservan sus
 -- tamaños fijos, y una figura nunca se superpone con otra figura ni con una mesa.
 -- Es ADITIVA: dos tablas nuevas, ninguna columna nueva en tablas existentes. Lo único que toca algo existente es UN disparador nuevo sobre `mesa_celda` (el cruce «mesa contra figura»); no cambia ninguna
 -- función, columna, restricción ni política existente.
 --
 -- Reglas de esta migración (las mismas de 0038 y 0168):
---  * Su reversión es un script aparte, revisado y DESTRUCTIVO si hay datos: `migraciones/reversiones/0172_revertir_figuras_del_salon.sql`. El ejecutor no la aplica y frena si alguna tabla tiene filas.
+--  * Su reversión es un script aparte, revisado y DESTRUCTIVO si hay datos: `migraciones/reversiones/0171_revertir_figuras_del_salon.sql`. El ejecutor no la aplica y frena si alguna tabla tiene filas.
 --  * Ninguna función SECURITY DEFINER. Toda función fija `search_path = pg_catalog, public, pg_temp` y califica sus tablas con `public.`.
 --  * Nadie recibe DELETE ni TRUNCATE; los disparadores los frenan aun al dueño de la base. Una figura se desactiva, no se borra. INSERT y UPDATE por columna. RLS activa y FORZADA; una política por comando.
 --    Solo la aplicación recibe privilegios (plataforma, grupo, trabajos, público: nada).
@@ -37,7 +37,7 @@ BEGIN
       USING ERRCODE = '55000';
   END IF;
   IF to_regclass('public.figura_de_salon') IS NOT NULL OR to_regclass('public.figura_celda') IS NOT NULL THEN
-    RAISE EXCEPTION 'las figuras del salón nacen en 0172: alguna de sus tablas ya existe (alguien la creó a mano); hay que revisarla antes de migrar'
+    RAISE EXCEPTION 'las figuras del salón nacen en 0171: alguna de sus tablas ya existe (alguien la creó a mano); hay que revisarla antes de migrar'
       USING ERRCODE = '55000';
   END IF;
 END

@@ -10,7 +10,7 @@ import { COLUMNAS_DEL_SALON, FILAS_DEL_SALON } from "../../src/modulos/salon/dom
 import type { Intento, SesionDePrueba } from "./sesiones";
 
 /**
- * Migración 0172 (figuras del plano del salón, etapa 2 PR 1): SQL directo con el rol de la aplicación sobre una base propia; cada caso corre en una transacción que se deshace (`conAppDe`) y fuerza los
+ * Migración 0171 (figuras del plano del salón, etapa 2 PR 1): SQL directo con el rol de la aplicación sobre una base propia; cada caso corre en una transacción que se deshace (`conAppDe`) y fuerza los
  * disparadores diferidos con `SET CONSTRAINTS ALL IMMEDIATE`. Previene: una figura fuera de la cuadrícula, de un tipo que nadie declaró o una columna de más de una casilla, dos figuras (o una figura y una mesa)
  * en la misma casilla, una figura cuyas casillas no cuadran con su rectángulo, borrar o cambiar de tipo, escribir o ver desde otra empresa, una alta a nombre de otra persona y una reversión que borra datos.
  */
@@ -19,7 +19,7 @@ vi.setConfig({ testTimeout: 180_000 });
 
 const AHORA = "2026-12-11T12:00:00Z";
 
-describe.skipIf(base === null)("migración 0172: figuras del salón (SQL directo)", () => {
+describe.skipIf(base === null)("migración 0171: figuras del salón (SQL directo)", () => {
   let propia: Awaited<ReturnType<typeof crearBaseAparte>>;
   let dueno: pg.Client;
   let m: Mundo;
@@ -329,8 +329,8 @@ describe.skipIf(base === null)("migración 0172: figuras del salón (SQL directo
   });
 
   describe("reversión", () => {
-    const REVERSION = "reversiones/0172_revertir_figuras_del_salon.sql";
-    const MIGRACION = "0172_figuras_del_salon.sql";
+    const REVERSION = "reversiones/0171_revertir_figuras_del_salon.sql";
+    const MIGRACION = "0171_figuras_del_salon.sql";
     const TABLAS = ["figura_de_salon", "figura_celda"];
     const FUNCIONES = [
       "figura_validar_alta",

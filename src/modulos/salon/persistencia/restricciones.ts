@@ -6,7 +6,7 @@
 export const ERRORES_DE_SALON_POR_RESTRICCION: Readonly<Record<string, string>> = {
   mesa_numero_uk: "NUMERO_DE_MESA_EN_USO",
   mesa_celda_ocupada_uk: "MESA_SUPERPUESTA_AL_GUARDAR",
-  // 0172: las figuras del plano; los casos de uso validan antes, esto es la red de seguridad de la carrera entre dos guardados (o una figura y una mesa) a la vez.
+  // 0171: las figuras del plano; los casos de uso validan antes, esto es la red de seguridad de la carrera entre dos guardados (o una figura y una mesa) a la vez.
   figura_celda_ocupada_uk: "FIGURA_SUPERPUESTA_AL_GUARDAR",
   figura_celda_pisa_mesa: "FIGURA_PISA_UNA_MESA_AL_GUARDAR",
   mesa_celda_pisa_figura: "MESA_PISA_UNA_FIGURA_AL_GUARDAR",

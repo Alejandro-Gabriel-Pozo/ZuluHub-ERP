@@ -48,7 +48,7 @@ export type ErrorDeSalon =
   | "MESA_DIVIDIDA"
   /** Dos administradores guardaron mesas con casillas que se pisan a la vez: la única de la base dejó pasar a uno. */
   | "MESA_SUPERPUESTA_AL_GUARDAR"
-  // Las figuras del plano (0172).
+  // Las figuras del plano (0171).
   | "FIGURA_ID_EN_USO"
   | "FIGURA_NO_ENCONTRADA"
   | "FIGURA_INACTIVA"

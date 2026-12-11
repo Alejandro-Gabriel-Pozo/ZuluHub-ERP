@@ -66,9 +66,9 @@ describe.skipIf(base === null)("salón: la persistencia contra el esquema real",
       join(import.meta.dirname, "../../migraciones/0148_ancla_de_la_cuenta_de_mesa.sql"),
       "utf8",
     );
-    // Y los de las figuras del plano (0172), que lanzan sus propios disparadores (también el que cruza `mesa_celda`).
+    // Y los de las figuras del plano (0171), que lanzan sus propios disparadores (también el que cruza `mesa_celda`).
     const figuras = await readFile(
-      join(import.meta.dirname, "../../migraciones/0172_figuras_del_salon.sql"),
+      join(import.meta.dirname, "../../migraciones/0171_figuras_del_salon.sql"),
       "utf8",
     );
     const deDisparadores = [
