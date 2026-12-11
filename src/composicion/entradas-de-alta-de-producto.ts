@@ -34,6 +34,8 @@ const FORMA_DEL_PEDIDO = z.object({
   codigoDeBarras: texto,
   alicuota: texto,
   seccionDeCartaId: texto,
+  /** «Se controla el stock» tildado en el alta (solo la reventa lo ofrece; sin tildar o ausente, no se controla). */
+  seControlaElStock: z.boolean().default(false),
 });
 
 /** Lo que pide la pantalla al crear; un campo vacío es «no tiene». */

@@ -268,4 +268,38 @@ describe("crearElProducto", () => {
     await crearElProducto(v.d, contexto, PEDIDO);
     expect(v.m.llamadas.map((l) => l.que)).toEqual(["crear"]);
   });
+
+  it("H9: una reventa se crea sin controlar; con «Se controla el stock» tildado se pide controlarla UNA vez; en un vendible la marca no hace nada", async () => {
+    const reventa = { ...PEDIDO, claseDeUso: "REVENTA", unidadBaseId: "UNIDAD", alicuota: "21" };
+    const sin = montar();
+    expect(await crearElProducto(sin.d, contexto, reventa)).toEqual({
+      ok: true,
+      dato: { productoId: CLAVE, yaExistia: false, controlado: false, sinControlar: false },
+    });
+    expect(sin.m.llamadas.map((l) => l.que)).toEqual(["crear"]);
+
+    const con = montar();
+    expect(await crearElProducto(con.d, contexto, { ...reventa, seControlaElStock: true })).toEqual(
+      {
+        ok: true,
+        dato: { productoId: CLAVE, yaExistia: false, controlado: true, sinControlar: false },
+      },
+    );
+    expect(con.m.llamadas.map((l) => l.que)).toEqual(["crear", "controlar"]);
+    expect(con.m.llamadas[1]?.entrada).toEqual({ productoId: CLAVE });
+
+    const vendible = montar();
+    await crearElProducto(vendible.d, contexto, { ...PEDIDO, seControlaElStock: true });
+    expect(vendible.m.llamadas.map((l) => l.que)).toEqual(["crear"]);
+
+    // Una marca que no es booleana es un pedido inválido: no crea nada.
+    const rara = montar();
+    const respuesta = await crearElProducto(rara.d, contexto, {
+      ...reventa,
+      seControlaElStock: "on",
+    });
+    expect(respuesta.ok).toBe(false);
+    expect(!respuesta.ok && respuesta.error.codigo).toBe("CATALOGO_ACCION_NO_PERMITIDA");
+    expect(rara.m.llamadas).toEqual([]);
+  });
 });
