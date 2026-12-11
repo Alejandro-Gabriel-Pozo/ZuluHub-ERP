@@ -10,7 +10,7 @@ const VALOR_DE_GUARDADO = "1";
 export const conAvisoDeGuardado = (ruta: string): string =>
   `${ruta}?${PARAMETRO_DE_GUARDADO}=${VALOR_DE_GUARDADO}`;
 
-/** Si la dirección trae la marca de «se guardó»: solo el valor exacto `1`. */
+/** Si la dirección trae la marca de «se guardó»: solo el valor exacto `1`. Sin parámetros (una página llamada sin ellos) no hay aviso: cierra. */
 export const seGuardo = (
-  parametros: Readonly<Record<string, string | readonly string[] | undefined>>,
-): boolean => parametros[PARAMETRO_DE_GUARDADO] === VALOR_DE_GUARDADO;
+  parametros: Readonly<Record<string, string | readonly string[] | undefined>> | undefined,
+): boolean => parametros?.[PARAMETRO_DE_GUARDADO] === VALOR_DE_GUARDADO;

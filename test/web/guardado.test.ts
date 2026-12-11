@@ -30,6 +30,7 @@ describe("la marca de guardado", () => {
       expect(seGuardo({ guardado: valor })).toBe(false);
     }
     expect(seGuardo({})).toBe(false);
+    expect(seGuardo(undefined)).toBe(false);
     expect(seGuardo({ otro: "1" })).toBe(false);
   });
 
