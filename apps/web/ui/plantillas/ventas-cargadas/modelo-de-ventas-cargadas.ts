@@ -11,6 +11,8 @@ export type OfertasDeVentasCargadas = Readonly<{
   ver: boolean;
   /** `ventas_cargadas.cargar`: ofrece el botón «Cargar comprobante» (los tres roles; el operador, en su sucursal). */
   cargar: boolean;
+  /** `ventas_cargadas.anular` (gerente y administrador): ofrece «Anular» en el detalle de un comprobante que no está anulado. */
+  anular: boolean;
   administrarPuntos: boolean;
   administrarConceptos: boolean;
   /** `ventas_cargadas.importar` (gerente y administrador): ofrece «Subir reporte descargado de ARCA» (CVC-7c). */

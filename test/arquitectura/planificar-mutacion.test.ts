@@ -1236,6 +1236,8 @@ describe("planificador de mutación: el registro de decisiones (arquitectura/dec
       "`git ls-files` solo lista nombres (para ver que cada ajeno exista) y recorre test/integracion; no abre el registro (corrida sola y traza strace: 0 lecturas)",
     "test/arquitectura/tipos-de-venta-cargada-aislados.test.ts":
       "cita un identificador de decisión en un comentario; recorre `src/modulos/fiscal`, `src/modulos/compras` y `src/adaptadores/arca`, no abre el registro",
+    "test/arquitectura/tipos-de-factura-t-aislados.test.ts":
+      "cita un identificador de decisión en un comentario; recorre `src/modulos/compras` y `src/adaptadores/arca`, no abre el registro",
     "test/arquitectura/lint.test.ts":
       "su `readdirSync(..., { recursive })` recorre las fixtures del lint, no el repo",
     "test/arquitectura/reglas.test.ts":

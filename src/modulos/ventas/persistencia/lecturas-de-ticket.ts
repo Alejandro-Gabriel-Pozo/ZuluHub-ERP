@@ -1,5 +1,6 @@
 import { sql, type Kysely } from "kysely";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
+import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import type { EstadoDeTicket } from "../dominio/estados";
 import { esUuid } from "../dominio/identificadores";
 import type { VentasDb } from "./esquema";
@@ -26,6 +27,7 @@ export function crearLecturasDeTicket(db: Kysely<VentasDb>): LecturasDeTicket {
     const filas = await sql<Fila>`
       select l.id as linea_cuenta_id, l.descripcion, l.variante_nombre, el.cantidad::text as cantidad, l.unidad_de_venta, um.simbolo as unidad_simbolo,
              l.precio_unitario::text as precio_unitario, l.alicuota, el.importe::text as importe,
+             l.periodo_desde::text as periodo_desde, l.periodo_hasta::text as periodo_hasta, l.encuadre,
              coalesce((select json_agg(json_build_object('grupo', o.nombre_de_grupo, 'nombre', o.nombre, 'recargo', o.recargo::text)
                                        order by o.orden)
                          from linea_cuenta_opcion o where o.empresa_id = l.empresa_id and o.linea_id = l.id), '[]'::json) as opciones
@@ -45,6 +47,14 @@ export function crearLecturasDeTicket(db: Kysely<VentasDb>): LecturasDeTicket {
       precioUnitario: texto(f["precio_unitario"]),
       alicuota: texto(f["alicuota"]),
       importe: texto(f["importe"]),
+      periodo:
+        f["periodo_desde"] === null || f["periodo_hasta"] === null
+          ? null
+          : {
+              desde: texto(f["periodo_desde"]) as FechaCivil,
+              hasta: texto(f["periodo_hasta"]) as FechaCivil,
+            },
+      encuadre: f["encuadre"] === null ? null : texto(f["encuadre"]),
     }));
   }
 

@@ -220,9 +220,9 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: abrir y vender a 
   it("cierra una mesa a cuenta: UN ticket, UN cargo y la mesa libre", async () => {
     await ir("/salon/mesas/nueva");
     await pagina.getByLabel("Número", { exact: true }).fill("1");
-    await pagina.getByLabel("Columna", { exact: true }).fill("1");
-    await pagina.getByLabel("Fila", { exact: true }).fill("2");
-    await pagina.getByLabel("Sillas", { exact: true }).fill("4");
+    await pagina.getByLabel(/^Columna/).fill("1");
+    await pagina.getByLabel(/^Fila/).fill("2");
+    await pagina.getByLabel(/^Sillas/).fill("4");
     await pagina.getByRole("button", { name: "Guardar" }).click();
     await pagina.waitForURL("**/salon/mesas");
     await ir("/salon");

@@ -24,6 +24,8 @@ const BUSCADOR_DE_FACTURA =
 const CARGAR = ["ventas_cargadas.cargar"] as const;
 const FORMULARIO_DEL_IMPORTADOR =
   "apps/web/ui/plantillas/ventas-cargadas/FormularioDelImportador.cliente.tsx";
+const FORMULARIO_DE_ANULAR =
+  "apps/web/ui/plantillas/ventas-cargadas/FormularioDeAnularComprobante.cliente.tsx";
 const FICHA_DE_COMPROBANTE = "src/primitivas/comprobante-fiscal/tipos-de-comprobante.ts";
 const REQUIERE = { modulo: "venta_sin_emision", estadoDeEmpresa: ["ACTIVE"] } as const;
 const FUENTE =
@@ -329,6 +331,19 @@ export const DATOS_DE_VENTA_SIN_EMISION = {
     ],
     consumidores: [FORMULARIO_DEL_IMPORTADOR, "apps/web/ui/componentes/CampoDeArchivo.test.tsx"],
     ponerPor: ["ventas_cargadas.importar"],
+    requiere: REQUIERE,
+  },
+  "motivo-de-la-anulacion-de-un-comprobante-cargado": {
+    ficha: "src/primitivas/texto/texto-de-una-linea.ts",
+    propositos: [
+      {
+        para: "Por qué se anula un comprobante cargado (de 1 a 500 caracteres, una línea, con al menos una letra): queda en el comprobante y en la auditoría junto con quién y cuándo.",
+        fuente:
+          "Pedernal-docs, `11-especificaciones/briefs/ventas/FICHA-CVC-3d-corregir-y-anular-un-comprobante-cargado.md` §2 (maqueta v14, DEC-CVC-012); aceptada por delegación de pantallas (fila 174); quién: gerente y administrador (ventas_cargadas.anular)",
+      },
+    ],
+    consumidores: [FORMULARIO_DE_ANULAR],
+    ponerPor: ["ventas_cargadas.anular"],
     requiere: REQUIERE,
   },
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;

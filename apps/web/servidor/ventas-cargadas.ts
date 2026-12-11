@@ -20,6 +20,7 @@ import {
   type DatosParaCargarParaLaPantalla,
   type DependenciasDeDatosParaCargarWeb,
 } from "../../../src/composicion/datos-para-cargar-web";
+import { anularUnComprobante } from "../../../src/composicion/corregir-y-anular-web";
 import { cargarUnComprobante } from "../../../src/composicion/carga-manual-de-comprobantes-web";
 import {
   leerElDetalleDelComprobanteCargado,
@@ -34,6 +35,7 @@ import {
   RUTA_DE_CONCEPTOS_DE_VENTA_CARGADA,
   RUTA_DE_PUNTOS_DE_VENTA_EXTERNOS,
   RUTA_DE_VENTAS_CARGADAS,
+  rutaDelComprobanteCargado,
 } from "../ui/plantillas/ventas-cargadas/rutas-de-ventas-cargadas";
 import { TIPOS_CON_NUMERO_INICIAL } from "../ui/plantillas/ventas-cargadas/modelo-de-ventas-cargadas";
 import type {
@@ -292,3 +294,24 @@ const aLaFacturaDeLaBusqueda = (f: FacturaParaLaPantalla): FacturaParaLaNota => 
   receptorNombre: f.receptorNombre,
   receptorDocumento: f.receptorDocumento,
 });
+
+/**
+ * Anula el comprobante (CVC-3d-2a; `ventas_cargadas.anular`): el comprobante y la versión que se vio los liga la página con `bind` y no viajan en un campo; el motivo es lo único que escribe la persona. La empresa y quién
+ * anula salen de la sesión; el permiso, el alcance, la versión, las notas vigentes y el motivo los decide el servidor. Repetir es éxito (anular uno ya anulado no escribe ni audita de nuevo). Si sale bien vuelve al detalle.
+ */
+export async function anularElComprobanteDeLaPantalla(
+  comprobanteId: string,
+  versionEsperada: number,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  const respuesta = await conLaEmpresa((contexto) =>
+    anularUnComprobante(dependencias, contexto, {
+      comprobanteId,
+      versionEsperada,
+      motivo: textoDe(datos, "motivo"),
+    }),
+  );
+  if (!respuesta.ok) return { error: respuesta.error };
+  revalidatePath(RUTA_DE_VENTAS_CARGADAS);
+  redirect(rutaDelComprobanteCargado(comprobanteId));
+}

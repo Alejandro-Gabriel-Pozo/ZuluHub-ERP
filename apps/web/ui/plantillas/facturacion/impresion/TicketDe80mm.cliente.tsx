@@ -76,6 +76,13 @@ export function TicketDe80mm({ a, qrSvg, alMedirElAlto }: PropsDelTicket) {
       {a.receptor.map((fila) => (
         <Fila key={fila.rotulo ?? fila.valor} fila={fila} />
       ))}
+      {a.servicio.length === 0 ? null : (
+        <div data-servicio="">
+          {a.servicio.map((fila) => (
+            <Fila key={fila.rotulo ?? fila.valor} fila={fila} />
+          ))}
+        </div>
+      )}
       <hr className={estilos["separador"]} />
       {a.renglones.map((r, i) => (
         // El índice es la clave: los renglones se imprimen en su orden y no se reordenan.

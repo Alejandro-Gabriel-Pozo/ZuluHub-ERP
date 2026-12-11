@@ -51,9 +51,9 @@ describe.skipIf(base === null)("recorrido: abrir el servicio desde la mesa", () 
   it("en la mesa sin servicio abierto sale «Abrir servicio»; un doble toque abre uno solo y después se puede tomar el pedido", async () => {
     await ir("/salon/mesas/nueva");
     await pagina.getByLabel("Número", { exact: true }).fill("5");
-    await pagina.getByLabel("Columna", { exact: true }).fill("1");
-    await pagina.getByLabel("Fila", { exact: true }).fill("1");
-    await pagina.getByLabel("Sillas", { exact: true }).fill("4");
+    await pagina.getByLabel(/^Columna/).fill("1");
+    await pagina.getByLabel(/^Fila/).fill("1");
+    await pagina.getByLabel(/^Sillas/).fill("4");
     await pagina.getByRole("button", { name: "Guardar" }).click();
     await pagina.waitForURL("**/salon/mesas");
 

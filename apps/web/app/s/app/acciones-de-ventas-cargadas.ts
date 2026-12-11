@@ -10,6 +10,7 @@ import type {
   ResultadoDeSubir,
 } from "../../../ui/plantillas/ventas-cargadas/modelo-de-importar-comprobantes";
 import {
+  anularElComprobanteDeLaPantalla,
   buscarLasFacturasDeLaPantalla,
   cargarElComprobanteDeLaPantalla,
   crearElConceptoDeLaPantalla,
@@ -90,4 +91,15 @@ export async function confirmarImportacionAccion(
   datos: FormData,
 ): Promise<ResultadoDeConfirmar> {
   return confirmarLaImportacionDeLaPantalla(sucursalElegida, datos);
+}
+
+/** Anular un comprobante (CVC-3d-2a): el comprobante y la versión que se vio los liga la página con `.bind`; el motivo viaja en el formulario. */
+export async function anularComprobanteAccion(
+  comprobanteId: string,
+  versionEsperada: number,
+  previo: ResultadoDeAccion,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  void previo;
+  return anularElComprobanteDeLaPantalla(comprobanteId, versionEsperada, datos);
 }

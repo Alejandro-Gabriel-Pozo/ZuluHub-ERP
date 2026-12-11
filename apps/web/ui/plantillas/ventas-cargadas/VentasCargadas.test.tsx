@@ -27,10 +27,12 @@ const SOLO_VER = {
   administrarPuntos: false,
   administrarConceptos: false,
   importar: false,
+  anular: false,
 };
 const NADA = {
   ver: false,
   cargar: false,
+  anular: false,
   administrarPuntos: false,
   administrarConceptos: false,
   importar: false,

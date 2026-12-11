@@ -162,7 +162,11 @@ describe.skipIf(base === null)("migraciones", () => {
         "0159_nombre_en_la_familia.sql",
         "0160_nombre_en_la_familia_para_la_carta.sql",
         "0161_efectivo_desde_el_alta.sql",
+        "0163_forma_de_la_familia_en_la_carta.sql",
+        "0164_rol_de_plataforma_de_lectura.sql",
+        "0165_periodo_y_encuadre_en_el_renglon.sql",
         "0166_importacion_de_comprobantes_de_arca.sql",
+        "0167_factura_t_tipos_de_comprobante.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
       expect(segunda).toEqual({
@@ -306,7 +310,11 @@ describe.skipIf(base === null)("migraciones", () => {
           "0159_nombre_en_la_familia.sql",
           "0160_nombre_en_la_familia_para_la_carta.sql",
           "0161_efectivo_desde_el_alta.sql",
+          "0163_forma_de_la_familia_en_la_carta.sql",
+          "0164_rol_de_plataforma_de_lectura.sql",
+          "0165_periodo_y_encuadre_en_el_renglon.sql",
           "0166_importacion_de_comprobantes_de_arca.sql",
+          "0167_factura_t_tipos_de_comprobante.sql",
         ],
       });
     } finally {
@@ -334,6 +342,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "pedernal_captacion",
         "pedernal_grupo",
         "pedernal_plataforma",
+        "pedernal_plataforma_lectura",
         "pedernal_publico",
         "pedernal_respaldo",
         "pedernal_trabajos",
@@ -556,7 +565,11 @@ describe.skipIf(base === null)("migraciones", () => {
         "0159_nombre_en_la_familia.sql",
         "0160_nombre_en_la_familia_para_la_carta.sql",
         "0161_efectivo_desde_el_alta.sql",
+        "0163_forma_de_la_familia_en_la_carta.sql",
+        "0164_rol_de_plataforma_de_lectura.sql",
+        "0165_periodo_y_encuadre_en_el_renglon.sql",
         "0166_importacion_de_comprobantes_de_arca.sql",
+        "0167_factura_t_tipos_de_comprobante.sql",
       ]);
     } finally {
       await aparte.destruir();

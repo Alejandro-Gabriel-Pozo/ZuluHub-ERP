@@ -13,3 +13,7 @@ export const rutaDelComprobanteCargado = (comprobanteId: string): string =>
 export const RUTA_DE_CARGAR_COMPROBANTE = `${RUTA_DE_VENTAS_CARGADAS}/cargar`;
 /** La pantalla del importador de ARCA (CVC-7c): `/ventas-cargadas/importar`; las rutas fijas ganan a `/[id]`. */
 export const RUTA_DE_IMPORTAR_COMPROBANTES = `${RUTA_DE_VENTAS_CARGADAS}/importar`;
+
+/** La pantalla de anular un comprobante cargado (CVC-3d-2): `/ventas-cargadas/{id}/anular`. */
+export const rutaDeAnularElComprobante = (comprobanteId: string): string =>
+  `${RUTA_DE_VENTAS_CARGADAS}/${comprobanteId}/anular`;

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-019",
+  "fecha": "2026-12-10",
+  "quien": "sesión",
+  "tipo": "DATOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "El modelo de impresión sube a la versión 5 y suma el bloque de servicio; las versiones 1 a 4 reimprimen idéntico.",
+  "que_cambia": "Sin migración: la columna de versión ya admite el número y el período ya está en el comprobante. Un comprobante emitido antes del cambio no se reimprime distinto. Revertir: volver la versión actual a 4; lo ya sellado con 5 dejaría de poder imprimirse, así que solo es seguro antes de emitir con la 5.",
+  "donde": "PR-FIS-servicios-con-periodo-DISENO.md §3.9 y §6 (PR-2p); src/modulos/fiscal/dominio/versiones-de-representacion.ts y servicio-impreso.ts"
+}

@@ -134,6 +134,9 @@ describe.skipIf(base === null)("recorrido de la venta rápida: de la lista al to
     expect(await tarjeta("Latte").innerText()).toContain("Según medida");
     expect(await tarjeta("Latte").innerText()).toContain("Con opciones");
     expect(await total().innerText()).toBe("$ 0,00"); // la cuenta vacía suma cero
+    // Sin ninguna caja creada la barra lo dice con su texto aprobado, no con el genérico (H6 de Usuario 0).
+    await pagina.getByText("Todavía no hay una caja en esta sucursal.").waitFor();
+    expect(await pagina.locator("body").innerText()).not.toContain("Esta acción no está permitida");
     await sinViolacionesDeAxe();
     pantallaLimpia();
   });

@@ -19,9 +19,16 @@ const CLAVE = "0b9f6a1e-2c3d-4e5f-8a7b-9c0d1e2f3a4b";
 const NUEVO = "7d2e1f00-1111-4222-8333-944455556666";
 const SECCION = "5c1d2e3f-4a5b-4c6d-8e7f-0a1b2c3d4e5f";
 const mundo = vi.hoisted(
-  (): { contextos: unknown[]; altas: unknown[]; resultado: unknown; secciones: unknown } => ({
+  (): {
+    contextos: unknown[];
+    altas: unknown[];
+    controles: unknown[];
+    resultado: unknown;
+    secciones: unknown;
+  } => ({
     contextos: [],
     altas: [],
+    controles: [],
     resultado: null,
     secciones: null,
   }),
@@ -33,6 +40,12 @@ vi.mock("../../apps/web/servidor/composicion", () => ({
         mundo.contextos.push(contexto);
         mundo.altas.push(entrada);
         return Promise.resolve(mundo.resultado);
+      },
+    }),
+    casosDeUsoDeStock: () => ({
+      controlarArticulo: (_contexto: unknown, entrada: unknown) => {
+        mundo.controles.push(entrada);
+        return Promise.resolve(ok({ articuloId: "a", yaEstaba: false }));
       },
     }),
     consultasDeCatalogo: () => ({
@@ -75,6 +88,7 @@ beforeEach(() => {
   Object.assign(mundo, {
     contextos: [],
     altas: [],
+    controles: [],
     resultado: ok({ productoId: NUEVO, yaExistia: false }),
     secciones: ok([{ id: SECCION, nombre: "Minutas", orden: 1, activa: true, version: 1 }]),
   });
@@ -115,6 +129,25 @@ describe("darDeAltaElProducto", () => {
         seccionDeCartaId: SECCION,
       },
     ]);
+  });
+
+  it("H9: «Se controla el stock» viaja como `on` y solo una reventa tildada pide controlar; sin tildar, o en otra clase, no se controla", async () => {
+    const reventa = { ...COMPLETO, claseDeUso: "REVENTA", unidadBaseId: "UNIDAD" };
+    await expect(
+      darDeAltaElProducto(CLAVE, formulario({ ...reventa, seControlaElStock: "on" })),
+    ).rejects.toThrow(REDIRIGIO);
+    expect(mundo.controles).toEqual([{ productoId: NUEVO }]);
+
+    mundo.controles = [];
+    await expect(darDeAltaElProducto(CLAVE, formulario(reventa))).rejects.toThrow(REDIRIGIO);
+    // Cualquier valor que no sea `on` (una marca inventada) cuenta como sin tildar.
+    await expect(
+      darDeAltaElProducto(CLAVE, formulario({ ...reventa, seControlaElStock: "1" })),
+    ).rejects.toThrow(REDIRIGIO);
+    await expect(
+      darDeAltaElProducto(CLAVE, formulario({ ...COMPLETO, seControlaElStock: "on" })),
+    ).rejects.toThrow(REDIRIGIO);
+    expect(mundo.controles).toEqual([]);
   });
 
   it("del formulario solo se toman los campos declarados: el id, la empresa, la descripción, la unidad de venta y el paso que mande el navegador no pasan", async () => {

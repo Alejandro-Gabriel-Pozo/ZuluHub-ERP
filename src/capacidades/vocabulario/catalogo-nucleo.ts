@@ -74,6 +74,13 @@ export const TEXTOS_DEL_NUCLEO = {
     largoMaximo: 160,
   },
   "sesion.ingresar_de_nuevo": { porDefecto: "Ingresar de nuevo" },
+  // Aviso de la casilla de control de stock de una reventa: no hay receta que falte (H9 del informe de Usuario 0); es la primera frase del texto aprobado de «activar» (DEC-STK-011), aceptado por delegación (fila 173).
+  "catalogo.control_de_stock.activar_sin_receta": {
+    largoMaximo: 160,
+    porDefecto: "Cada venta descuenta stock y avisa si va a quedar en negativo.",
+    usos: [{ como: "DATO", dato: "control-de-stock-de-producto" }],
+    fuente: { decision: "DEC-CAT-038" },
+  },
   "error.inesperado": {
     porDefecto: "No se pudo completar. Podés reintentar: es seguro, no se duplica.",
     largoMaximo: 120,
@@ -81,5 +88,22 @@ export const TEXTOS_DEL_NUCLEO = {
   "error.referencia": {
     porDefecto: "Referencia: {referencia}",
     marcadores: ["referencia"],
+  },
+  // Aviso tras guardar la ficha de un producto o su precio (hallazgo H17 del informe de Usuario 0); aceptado por delegación (fila 173), DEC-CAT-037.
+  "catalogo.ficha.guardada": {
+    porDefecto: "Guardado",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/app/s/app/(operacion)/catalogo/productos/[id]/page.tsx",
+        nombre: "PaginaDeLaFichaDeUnProducto",
+      },
+      {
+        como: "FUNCION",
+        archivo: "apps/web/app/s/app/(operacion)/catalogo/productos/[id]/precios/page.tsx",
+        nombre: "PaginaDeLosPreciosDeUnProducto",
+      },
+    ],
+    fuente: { decision: "DEC-CAT-037" },
   },
 } as const;

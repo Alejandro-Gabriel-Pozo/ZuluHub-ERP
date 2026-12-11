@@ -153,4 +153,35 @@ describe.skipIf(base === null)("recorrido: materia prima nueva, compra y stock (
     expect(await pagina.getByText(/Entra a tu stock/).count()).toBe(0);
     expect(vigilante.tomar()).toEqual([]);
   });
+
+  it("una Reventa nace SIN controlar stock y con la casilla «Se controla el stock» tildada nace con su artículo de stock activo", async () => {
+    const articulos = async (nombre: string) =>
+      Number(
+        (
+          await dueno().query<{ n: string }>(
+            `select count(*) as n
+               from articulo_de_stock a
+               join producto p on p.id = a.producto_id and p.empresa_id = a.empresa_id
+              where p.empresa_id = $1 and p.nombre = $2 and a.activo`,
+            [mundo.empresa, nombre],
+          )
+        ).rows[0]?.n,
+      );
+    const alta = async (nombre: string, controla: boolean) => {
+      await ir("/catalogo/productos/nuevo");
+      await pagina.getByLabel("Qué es").selectOption("REVENTA");
+      await pagina.getByLabel("Nombre", { exact: true }).pressSequentially(nombre);
+      await pagina.getByLabel("Alícuota de IVA").selectOption({ index: 1 });
+      const casilla = pagina.getByLabel("Se controla el stock");
+      expect(await casilla.isChecked()).toBe(false);
+      if (controla) await casilla.check();
+      await pagina.getByRole("button", { name: "Guardar" }).click();
+      await pagina.waitForURL(/\/catalogo\/productos\/[0-9a-f-]{36}/);
+    };
+    await alta("Gaseosa sin control", false);
+    expect(await articulos("Gaseosa sin control")).toBe(0);
+    await alta("Gaseosa con control", true);
+    expect(await articulos("Gaseosa con control")).toBe(1);
+    expect(vigilante.tomar()).toEqual([]);
+  });
 });

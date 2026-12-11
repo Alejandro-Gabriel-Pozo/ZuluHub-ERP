@@ -121,6 +121,10 @@ export type VentasDb = ServicioDb & {
     /** 0047: el camino de clasificación sellado al vender (el departamento y el arreglo `[{id, nombre}]`); nulos juntos en una línea sin clasificar o anterior. */
     departamento_id: string | null;
     camino_de_clasificacion: unknown;
+    /** 0165: el período de servicio (fechas civiles) y el encuadre del renglón; los tres nulos o los tres presentes (`linea_periodo_ck`). */
+    periodo_desde: string | null;
+    periodo_hasta: string | null;
+    encuadre: string | null;
   };
   /** 0038 (E7): de qué línea viene cada copia (unir, dividir, anular una parte de un ítem enviado). Solo inserción. */
   linea_copiada: {
@@ -307,6 +311,9 @@ export const COLUMNAS_DE_VENTAS = {
     "departamento_id",
     "camino_de_clasificacion",
     "nombre_de_cocina",
+    "periodo_desde",
+    "periodo_hasta",
+    "encuadre",
   ],
   linea_copiada: ["empresa_id", "linea_nueva_id", "linea_origen_id", "modo", "creado_en"],
   linea_cuenta_opcion: [

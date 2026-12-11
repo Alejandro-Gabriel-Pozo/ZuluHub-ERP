@@ -41,13 +41,25 @@ describe("leerElPedidoDeAlta", () => {
         faltaCompletar: true,
         id: "otro",
       }),
-    ).toEqual({ ok: true, valor: COMPLETO });
+    ).toEqual({ ok: true, valor: { ...COMPLETO, seControlaElStock: false } });
   });
 
   it.each(Object.keys(COMPLETO))("sin %s no tiene la forma pedida", (campo) => {
     const { [campo]: _quitado, ...resto } = COMPLETO as Record<string, string>;
     void _quitado;
     expect(leerElPedidoDeAlta(resto)).toEqual({ ok: false, error: "PEDIDO_INVALIDO" });
+  });
+
+  it("«Se controla el stock» del alta: ausente es «no»; solo un booleano tiene la forma pedida (H9 de Usuario 0)", () => {
+    expect(leido(COMPLETO).seControlaElStock).toBe(false);
+    expect(leido({ ...COMPLETO, seControlaElStock: true }).seControlaElStock).toBe(true);
+    expect(leido({ ...COMPLETO, seControlaElStock: false }).seControlaElStock).toBe(false);
+    for (const malo of ["on", "true", 1, null]) {
+      expect(leerElPedidoDeAlta({ ...COMPLETO, seControlaElStock: malo })).toEqual({
+        ok: false,
+        error: "PEDIDO_INVALIDO",
+      });
+    }
   });
 
   it("la clave de creación tiene que tener forma de uuid", () => {
