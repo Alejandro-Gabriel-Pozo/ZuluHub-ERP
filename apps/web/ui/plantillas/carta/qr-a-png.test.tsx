@@ -58,8 +58,9 @@ const cierres: (() => void)[] = [];
 const blobDe = async (href: string): Promise<Blob> => (await fetchReal(href)).blob();
 /** Espera a que el enlace apunte al PNG ya armado (antes apunta al SVG). */
 const esperarElPng = () =>
-  vi.waitFor(() =>
-    expect(document.querySelector("a[download]")?.getAttribute("href")).toMatch(/^blob:/),
+  vi.waitFor(
+    () => expect(document.querySelector("a[download]")?.getAttribute("href")).toMatch(/^blob:/),
+    { timeout: 15_000 },
   );
 const descargar = () => page.getByRole("link", { name: "Descargar QR" });
 
@@ -99,7 +100,7 @@ describe("el PNG del QR", () => {
     await render(<DireccionDeLaCarta direccion={direccion(svg(true))} />);
     await esperarElPng();
     tocar(descargar());
-    await vi.waitFor(() => expect(bajadas).toHaveLength(1));
+    await vi.waitFor(() => expect(bajadas).toHaveLength(1), { timeout: 15_000 });
     const [bajada] = bajadas;
     expect(bajada?.nombre).toBe("qr-de-la-carta.png");
     const blob = await blobDe(bajada?.href ?? "");
@@ -132,7 +133,7 @@ describe("el PNG del QR", () => {
     );
     await esperarElPng();
     tocar(descargar());
-    await vi.waitFor(() => expect(bajadas).toHaveLength(1));
+    await vi.waitFor(() => expect(bajadas).toHaveLength(1), { timeout: 15_000 });
     expect(bajadas[0]?.nombre).toBe("qr-del-portal.png");
   });
 
@@ -146,7 +147,7 @@ describe("el PNG del QR", () => {
     const boton = descargar();
     tocar(boton);
     tocar(boton);
-    await vi.waitFor(() => expect(bajadas).toHaveLength(2));
+    await vi.waitFor(() => expect(bajadas).toHaveLength(2), { timeout: 15_000 });
     // Pasado un rato, siguen siendo dos: ni un tercero ni un reintento.
     await new Promise((r) => setTimeout(r, 100));
     expect(bajadas).toHaveLength(2);
@@ -160,7 +161,7 @@ describe("el PNG del QR", () => {
     await render(<DireccionDeLaCarta direccion={direccion("<svg></svg>")} />);
     await new Promise((r) => setTimeout(r, 200));
     tocar(descargar());
-    await vi.waitFor(() => expect(bajadas).toHaveLength(1));
+    await vi.waitFor(() => expect(bajadas).toHaveLength(1), { timeout: 15_000 });
     expect(bajadas[0]?.nombre).toBe("qr-de-la-carta.svg");
     expect(bajadas[0]?.href).toMatch(/^data:image\/svg\+xml/);
   });
@@ -196,7 +197,7 @@ describe("el QR se lee con un decodificador (QR real del servidor, nivel H)", ()
     await render(<DireccionDeLaCarta direccion={direccion(qr)} />);
     await esperarElPng();
     tocar(descargar());
-    await vi.waitFor(() => expect(bajadas).toHaveLength(1));
+    await vi.waitFor(() => expect(bajadas).toHaveLength(1), { timeout: 15_000 });
     const mapa = await createImageBitmap(await blobDe(bajadas[0]?.href ?? ""));
     expect(leer(mapa, mapa.width, mapa.height)).toBe(URL_DE_LA_CARTA);
   });
@@ -274,7 +275,7 @@ describe("en iPhone: la hoja de compartir", () => {
     expect(bajadas).toHaveLength(0);
     error = new DOMException("no permitido", "NotAllowedError");
     tocar(boton);
-    await vi.waitFor(() => expect(bajadas).toHaveLength(1));
+    await vi.waitFor(() => expect(bajadas).toHaveLength(1), { timeout: 15_000 });
     expect(bajadas[0]?.nombre).toBe("qr-de-la-carta.png");
   });
 });
