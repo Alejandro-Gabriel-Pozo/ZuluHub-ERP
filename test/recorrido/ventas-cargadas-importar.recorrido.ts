@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { armarCsvSintetico, type CasoSintetico } from "../utilidades/archivo-sintetico-de-arca";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
+import { abrirAreaDelMenu } from "./apoyo/menu";
 
 /**
  * «IMPORTAR DESDE ARCA» (CVC-7c) de punta a punta en la app REAL con un navegador real y un Postgres real. El GERENTE llega por el MENÚ de Ventas a la lista, toca «Subir reporte descargado de ARCA», elige un CSV
@@ -88,11 +89,7 @@ describe.skipIf(base === null)("recorrido de «Importar desde ARCA»", () => {
     await pagina.getByText("00003", { exact: true }).waitFor();
 
     await ir("/ventas/tickets-del-dia");
-    await pagina
-      .getByRole("navigation", { name: "Navegación principal" })
-      .getByText("Ventas", { exact: true })
-      .first()
-      .click();
+    await abrirAreaDelMenu(pagina, "Ventas");
     await pagina
       .getByRole("navigation", { name: "Navegación principal" })
       .getByRole("link", { name: "Comprobantes de venta cargados", exact: true })

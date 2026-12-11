@@ -14,6 +14,7 @@ const FAMILIA: FamiliaParaLaPantalla = {
   agruparEnCarta: true,
   agruparEnPos: false,
   formaElegida: null,
+  mayorPrecioPrimero: false,
   miembros: [
     { productoId: "p-1", nombre: "Cortado", nombreEnLaFamilia: null, activo: true },
     { productoId: "p-2", nombre: "Lágrima", nombreEnLaFamilia: "Chico", activo: false },
@@ -54,6 +55,7 @@ describe("armarLaFichaDeFamilia", () => {
       interruptores: {
         carta: { etiqueta: "Agrupar en la carta", marcada: true },
         pos: { etiqueta: "Agrupar en el POS", marcada: false },
+        mayorPrecio: { etiqueta: "Mayor precio primero", marcada: false },
         guardar: "Guardar",
         puede: true,
       },
@@ -86,6 +88,14 @@ describe("armarLaFichaDeFamilia", () => {
       armarLaFichaDeFamilia({ ...FAMILIA, formaElegida: "TABLA" }, true).interruptores.forma
         .elegida,
     ).toBe("TABLA");
+  });
+
+  it("«Mayor precio primero» refleja el estado de la familia: apagado por defecto, marcado cuando está encendido", () => {
+    expect(armarLaFichaDeFamilia(FAMILIA, true).interruptores.mayorPrecio.marcada).toBe(false);
+    expect(
+      armarLaFichaDeFamilia({ ...FAMILIA, mayorPrecioPrimero: true }, true).interruptores
+        .mayorPrecio,
+    ).toEqual({ etiqueta: "Mayor precio primero", marcada: true });
   });
 
   it("una familia desactivada lleva su marca", () => {

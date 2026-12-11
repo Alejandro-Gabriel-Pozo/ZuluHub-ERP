@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as SucursalElegida from "../../apps/web/servidor/sucursal-elegida";
 import { errorDeCodigo, type Respuesta } from "../../src/capacidades/experiencia/respuesta";
+import { delContenido } from "./contenido-de-la-pagina";
 
 /// <reference path="../../apps/web/ui/css-modules.d.ts" />
 
@@ -131,6 +132,7 @@ const FICHA = {
   seCompra: false,
   admiteControlDeStock: false,
   admiteStockPropio: false,
+  claseAlCambiar: "REVENTA",
   nombreDeCocina: "MILA",
   codigo: "MIL-1",
   codigoDeBarras: "12345678",
@@ -255,6 +257,27 @@ describe("la página de la ficha de datos de un producto", () => {
     });
   });
 
+  describe("«Cambiar clase» (vendible <-> reventa)", () => {
+    const botonesDeClase = (marcado: string) =>
+      [...marcado.matchAll(/<button\b([^>]*)>([^<]*)<\/button>/g)]
+        .filter((m) => m[2] === "Cambiar clase")
+        .map((m) => ({ apagado: /disabled/.test(m[1] ?? "") }));
+
+    it("un producto activo que se vende lo ofrece, una sola vez, activo con permiso de editar", async () => {
+      expect(botonesDeClase(await html())).toEqual([{ apagado: false }]);
+    });
+
+    it("sin permiso de editar el botón sale apagado, no desaparece (el servidor igual decide)", async () => {
+      puede(["productos.ver"]);
+      expect(botonesDeClase(await html())).toEqual([{ apagado: true }]);
+    });
+
+    it("una clase que no se cambia (o un producto desactivado) no dibuja nada", async () => {
+      responde({ ok: true, dato: { ...FICHA, claseAlCambiar: null } });
+      expect(botonesDeClase(await html())).toEqual([]);
+    });
+  });
+
   it("la ficha: con ?guardado=1 se ve «Guardado» UNA vez, como aviso de estado; sin la marca o con cualquier otro valor no se ve nada", async () => {
     const con = await html(ID, { guardado: "1" });
     expect(con.match(/Guardado/g)).toHaveLength(1);
@@ -279,7 +302,7 @@ describe("la página de la ficha de datos de un producto", () => {
         .replace(/\s+/g, " ")
         .trim(),
     );
-    expect(rotulos.filter((r) => r !== "" && !/^(Inicio|Cuenta)/.test(r)).slice(-14)).toEqual([
+    expect(rotulos.filter((r) => r !== "" && !/^(Inicio|Cuenta)/.test(r)).slice(-15)).toEqual([
       "¿Qué es?",
       "Nombre",
       "Nombre de cocina",
@@ -294,6 +317,8 @@ describe("la página de la ficha de datos de un producto", () => {
       "Categoría",
       "Vigente desde",
       "Cambiar",
+      // «Cambiar clase» (vendible <-> reventa; DEC-CAT-040 y DEC-CAT-041): solo en un producto activo que se vende, justo antes del estado.
+      "Cambiar clase",
       // El estado (Desactivar / Reactivar) va al final de la ficha, debajo de la clasificación.
       "Desactivar",
     ]);
@@ -372,8 +397,8 @@ describe("la página de la ficha de datos de un producto", () => {
   it("«Secciones» es un enlace a la lista de secciones, después del campo de la sección", async () => {
     const marcado = await html();
     expect(marcado).toMatch(/<a [^>]*href="\/catalogo\/secciones"[^>]*>Secciones<\/a>/);
-    expect(marcado.indexOf('name="seccionDeCartaId"')).toBeLessThan(
-      marcado.indexOf('href="/catalogo/secciones"'),
+    expect(delContenido(marcado).indexOf('name="seccionDeCartaId"')).toBeLessThan(
+      delContenido(marcado).indexOf('href="/catalogo/secciones"'),
     );
   });
 
@@ -603,6 +628,7 @@ describe("«Se produce en tanda» y la franja de stock propio en la página de l
     seVende: false,
     admiteControlDeStock: false,
     admiteStockPropio: true,
+    claseAlCambiar: null,
   };
   const conPlan = (
     perillas: string[],

@@ -1,4 +1,5 @@
 import { armarCambiarNombreEnLaFamilia } from "./nombre-en-la-familia";
+import { armarCambiarClaseDeProducto } from "./cambiar-clase-de-producto";
 import { armarCambiarFormaDeVenta } from "./cambiar-forma-de-venta";
 import { armarCambiarPrecio } from "./cambiar-precio";
 import type { DependenciasDeCatalogo } from "./contrato";
@@ -58,6 +59,7 @@ export function crearCasosDeUsoDeCatalogo(dependencias: DependenciasDeCatalogo) 
     editarProducto: armarEditarProducto(dependencias),
     desactivarProducto: armarDesactivarProducto(dependencias),
     reactivarProducto: armarReactivarProducto(dependencias),
+    cambiarClaseDeProducto: armarCambiarClaseDeProducto(dependencias),
     cambiarFormaDeVenta: armarCambiarFormaDeVenta(dependencias),
     cambiarPrecio: armarCambiarPrecio(dependencias),
     editarOpciones: armarEditarOpciones(dependencias),

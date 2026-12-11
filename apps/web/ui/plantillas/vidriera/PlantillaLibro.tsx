@@ -155,6 +155,11 @@ export function PlantillaLibro({
         if (soltarElRumbo.current !== null) clearTimeout(soltarElRumbo.current);
         soltarElRumbo.current = setTimeout(() => {
           rumbo.current = null;
+          // Si el deslizamiento terminó en otra página que la pedida (el navegador lo frenó o lo ajustó al encaje) y no llegó otro aviso de desplazamiento, la página activa se alinea con la que se ve: una página
+          // visible pero «inerte» no recibe toques (en iPhone, tocar un plato no hacía nada).
+          const elemento = pista.current;
+          if (elemento === null) return;
+          fijarPagina(paginaVisible(elemento.scrollLeft, elemento.clientWidth, total));
         }, 800);
       }
       // Sin `scrollTo` (entornos sin layout) no hay a dónde deslizar: queda la página elegida.
@@ -165,7 +170,7 @@ export function PlantillaLibro({
       if (opciones.enfocarElTitulo !== true) return;
       tituloPorEnfocar.current = secciones[destino - PAGINA_INDICE - 1]?.id ?? null;
     },
-    [secciones, fijarPagina],
+    [secciones, fijarPagina, total],
   );
 
   // `#<slug>` abre esa sección y deja el foco en su título.

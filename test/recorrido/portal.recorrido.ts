@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { qrComoSvg } from "../../src/adaptadores/qr/qr-svg";
@@ -5,6 +6,7 @@ import { leerElQrDelSvg } from "../utilidades/qr-svg";
 import { cartaDeBase } from "../integracion/carta-publica-apoyo";
 import { crearDominio } from "../integracion/marcas-apoyo";
 import { armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
+import { abrirElMenuLateral } from "./apoyo/menu";
 
 /**
  * EL «PORTAL» DE LA EMPRESA, de punta a punta en la app REAL construida y como lo haría el gerente: entra por el menú (Catálogo, «Portal»), escribe la línea y el título, elige un color de paleta, quita el logo,
@@ -56,6 +58,7 @@ describe.skipIf(base === null)("recorrido del portal de la empresa", () => {
         canonico: true,
       });
       const pagina = await abrir(mundo);
+      await abrirElMenuLateral(pagina);
       const entrada = menu(pagina).locator('a[href="/catalogo/portal"]');
       await entrada.waitFor({ state: "attached" });
       expect((await entrada.textContent())?.trim()).toBe("Portal");
@@ -106,8 +109,20 @@ describe.skipIf(base === null)("recorrido del portal de la empresa", () => {
         )?.trim() ?? "";
       expect(direccion).toBe(`https://${HOST_DE_CARTA}`);
       const descarga = pagina.getByRole("link", { name: "Descargar QR" });
-      expect(await descarga.getAttribute("download")).toBe("qr-del-portal.svg");
-      const href = (await descarga.getAttribute("href")) ?? "";
+      // El navegador arma el PNG al hidratar: el enlace pasa del SVG al PNG (nombre `.png`, dirección `blob:`).
+      await pagina.locator('a[download="qr-del-portal.png"][href^="blob:"]').waitFor();
+      expect(await descarga.getAttribute("download")).toBe("qr-del-portal.png");
+      // La descarga REAL del navegador (la política de contenido de la web no deja `blob:` en `connect-src`, pero bajar un enlace no pasa por ahí).
+      const [bajada] = await Promise.all([pagina.waitForEvent("download"), descarga.click()]);
+      expect(bajada.suggestedFilename()).toBe("qr-del-portal.png");
+      const bytes = readFileSync(await bajada.path());
+      expect([...bytes.subarray(0, 8)]).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+      // IHDR: ancho y alto (4 bytes cada uno, desde el byte 16).
+      const ancho = bytes.readUInt32BE(16);
+      expect(bytes.readUInt32BE(20)).toBe(ancho);
+      expect(ancho).toBeGreaterThanOrEqual(1024);
+      // El SVG que se ve (el mismo del que sale el PNG).
+      const href = (await pagina.locator("img[data-qr]").getAttribute("src")) ?? "";
       const svgBajado = decodeURIComponent(href.replace("data:image/svg+xml;charset=utf-8,", ""));
       // Lo que baja se lee y dice la dirección que se ve; con el logo (si el traedor llegó a traerlo) o sin él, nunca otra cosa.
       expect(leerElQrDelSvg(svgBajado)).toBe(direccion);
@@ -232,6 +247,7 @@ describe.skipIf(base === null)("recorrido del portal de la empresa", () => {
     try {
       const pagina = await abrir(mundo);
       await pagina.waitForLoadState("networkidle");
+      await abrirElMenuLateral(pagina);
       expect(await menu(pagina).locator('a[href="/catalogo/portal"]').count()).toBe(0);
     } finally {
       await mundo.cerrar();

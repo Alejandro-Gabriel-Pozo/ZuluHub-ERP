@@ -6,7 +6,7 @@ import { errorDeCodigo } from "../../../../../src/capacidades/experiencia/respue
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
-import { violacionesDeAccesibilidad } from "../../pruebas/ayudas";
+import { abrirElMenu, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import { ArmazonDeOperacion } from "./ArmazonDeOperacion";
 import { EsqueletoDePantalla } from "./EsqueletoDePantalla";
 import { PantallaDeCuenta } from "./PantallaDeCuenta";
@@ -350,24 +350,13 @@ describe("armazón de operación", () => {
         - link "Cambiar de empresa":
           - /url: /empresa
         - text: Sesión activa
+        - button "Navegación principal"
         - heading "Inicio" [level=1]
       - main:
         - paragraph: Estás en Café del Puerto.
         - region "Lo que falta":
           - heading "Lo que falta" [level=2]
           - paragraph: No hay nada pendiente por ahora.
-      - contentinfo:
-        - navigation "Navegación principal":
-          - list:
-            - listitem:
-              - link "Inicio":
-                - /url: /
-            - listitem:
-              - link "Empresa":
-                - /url: /empresa
-            - listitem:
-              - link "Cuenta":
-                - /url: /cuenta
     `);
   });
 
@@ -408,9 +397,10 @@ describe("armazón de operación", () => {
     expect(page.getByRole("banner").elements()).toHaveLength(1);
   });
 
-  it("la barra inferior: sin módulos, inicio, empresa y cuenta; con módulos, hasta cinco destinos", async () => {
+  it("el menú: sin módulos, inicio, empresa y cuenta; con módulos, hasta cinco destinos", async () => {
     const { unmount } = await render(armazon(<p>Contenido</p>));
     const nav = () => page.getByRole("navigation", { name: "Navegación principal" });
+    await abrirElMenu();
     expect(
       nav()
         .getByRole("link")
@@ -433,6 +423,7 @@ describe("armazón de operación", () => {
       [[modulo("Ventas"), modulo("Caja"), modulo("Stock"), modulo("Agenda")], 5],
     ] as const) {
       const r = await render(armazon(<p>Contenido</p>, modulos));
+      await abrirElMenu();
       expect(nav().getByRole("link").elements()).toHaveLength(esperados);
       legibleYTocable();
       await r.unmount();
@@ -459,6 +450,7 @@ describe("armazón de operación", () => {
     );
     const nav = () => page.getByRole("navigation", { name: "Navegación principal" });
     const enElModulo = await render(conActual("comprobantes"));
+    await abrirElMenu();
     await expect
       .element(nav().getByRole("link", { name: "Comprobantes" }))
       .toHaveAttribute("aria-current", "page");
@@ -467,12 +459,13 @@ describe("armazón de operación", () => {
       .not.toHaveAttribute("aria-current");
     await enElModulo.unmount();
     await render(conActual("inicio"));
+    await abrirElMenu();
     await expect
       .element(nav().getByRole("link", { name: "Comprobantes" }))
       .not.toHaveAttribute("aria-current");
   });
 
-  it("un área con varias pantallas abre una hoja con sus grupos y marca como actual el área y la pantalla", async () => {
+  it("un área con varias pantallas abre sola con sus grupos y marca la pantalla actual", async () => {
     const area = {
       clave: "ventas" as const,
       href: "/facturacion/comprobantes",
@@ -514,14 +507,15 @@ describe("armazón de operación", () => {
         <p>Contenido</p>
       </ArmazonDeOperacion>,
     );
-    // Cerrada: se ve el área; las pantallas no son tocables hasta abrirla.
-    await expect.element(nav().getByText("Ventas")).toBeVisible();
-    await expect.element(nav().getByRole("link", { name: "Comprobantes" })).not.toBeInTheDocument();
-    await nav().getByText("Ventas").click();
+    // Con el menú cerrado no hay nada tocable; abierto, el área de la pantalla actual ya viene abierta, con sus grupos y su pantalla marcada.
+    expect(nav().elements()).toHaveLength(0);
+    await abrirElMenu();
+    await expect
+      .element(nav().getByRole("button", { name: "Ventas" }))
+      .toHaveAttribute("aria-expanded", "true");
     await expect.element(nav().getByText("Empresa")).toBeVisible();
     await expect.element(nav().getByRole("link", { name: "Contacto" })).toBeVisible();
     await expect.element(nav().getByRole("link", { name: "Productos" })).toBeVisible();
-    // La pantalla actual está marcada en la hoja y el área en la barra; las demás no.
     await expect
       .element(nav().getByRole("link", { name: "Comprobantes" }))
       .toHaveAttribute("aria-current", "page");

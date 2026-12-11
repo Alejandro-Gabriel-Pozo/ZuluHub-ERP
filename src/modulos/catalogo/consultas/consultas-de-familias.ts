@@ -26,6 +26,8 @@ export type FamiliaParaGestionar = Readonly<{
   activa: boolean;
   /** La forma que eligió la persona para la carta; `null` = la regla automática (nadie la tocó). */
   formaElegida: FormaDeLaFamiliaEnLaCarta | null;
+  /** «Mayor precio primero»: sus productos salen de mayor a menor precio en la carta y el POS; apagado = el orden de alta. */
+  mayorPrecioPrimero: boolean;
   version: number;
   miembros: number;
 }>;
@@ -86,6 +88,7 @@ export function crearConsultasDeFamilias(d: DependenciasDeConsultasDeCatalogo) {
             agruparEnPos: familia.agruparEnPos,
             activa: familia.activa,
             formaElegida: familia.formaEnLaCarta,
+            mayorPrecioPrimero: familia.mayorPrecioPrimero,
             version: familia.version,
             miembros,
           })),
@@ -156,6 +159,7 @@ export function crearConsultasDeFamilias(d: DependenciasDeConsultasDeCatalogo) {
             agruparEnPos: familia.agruparEnPos,
             activa: familia.activa,
             formaElegida: familia.formaEnLaCarta,
+            mayorPrecioPrimero: familia.mayorPrecioPrimero,
             version: familia.version,
             miembros: vigentes.length,
           },

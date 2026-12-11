@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { precioDeBase, productoDeBase } from "../integracion/catalogo-apoyo";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
+import { abrirAreaDelMenu } from "./apoyo/menu";
 
 /**
  * «TICKETS DEL DÍA» de punta a punta en la app REAL con un navegador real: se cobra una venta, la lista de la jornada muestra el ticket arriba con «Cobrado», la hora y el total; la ficha trae renglones y
@@ -125,10 +126,7 @@ describe.skipIf(base === null)(
       });
       await fila.waitFor();
       // En el celular el menú de cada área es un desplegable: «Tickets del día» está adentro de «Ventas», debajo de «Venta rápida».
-      await pagina
-        .getByRole("navigation", { name: "Navegación principal" })
-        .getByText("Ventas", { exact: true })
-        .click();
+      await abrirAreaDelMenu(pagina, "Ventas");
       const entrada = pagina.getByRole("link", { name: "Tickets del día", exact: true });
       await entrada.waitFor();
       expect(await entrada.getAttribute("href")).toBe("/ventas/tickets-del-dia");

@@ -141,7 +141,11 @@ describe("lista de recetas", () => {
       ["Sin receta", "/catalogo/recetas?receta=sin"],
     ]);
     expect(filtros.map((f) => f.getAttribute("aria-current"))).toEqual(["page", null]);
-    expect(document.body.querySelectorAll("input, select, textarea, form, button")).toHaveLength(0);
+    expect(
+      document.body.querySelectorAll(
+        "main input, main select, main textarea, main form, main button",
+      ),
+    ).toHaveLength(0);
   });
 
   it("con el filtro «Sin receta» el actual es el segundo y «Página siguiente» lo conserva", async () => {

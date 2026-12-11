@@ -11,7 +11,11 @@ import {
 import { leerCantidad } from "../dominio/forma-de-venta";
 import type { FilaDePrecio, Producto } from "../dominio/modelo";
 import type { LecturasDeCatalogo } from "./contrato";
-import { familiasDelPosPorProducto, type PertenenciaAFamilia } from "./familias-del-pos";
+import {
+  familiasDelPosPorProducto,
+  type FamiliaDelProducto,
+  type PertenenciaAFamilia,
+} from "./familias-del-pos";
 
 /** Tope de productos por página: el de la lista de gestión (50) llevado a 100, que es lo que cabe en una pantalla de venta con sus opciones leídas en la misma transacción. */
 export const TAMANO_DE_PAGINA_PARA_VENDER = 100;
@@ -67,7 +71,7 @@ export type ProductoParaVender = Readonly<{
   }> | null;
   grupos: readonly GrupoParaVender[];
   /** La familia con «Agrupar en el POS» a la que pertenece (FAM-3), o `null`: sale suelto. Una familia con menos de dos productos que se ofrecen la resuelve `soltarLasFamiliasSinGrupo` con todas las páginas. */
-  familia: Readonly<{ id: string; nombre: string }> | null;
+  familia: FamiliaDelProducto | null;
   /** Cómo se llama dentro de la familia (solo para el desplegable), o `null`: se ve el nombre completo. Nunca va a la cuenta, al ticket ni a la comanda. */
   nombreEnLaFamilia: string | null;
   /** Su lugar en el orden de la familia (el de su ficha), o `null` sin familia: el desplegable lo respeta. */
