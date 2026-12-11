@@ -56,6 +56,18 @@ export const DATOS_DE_FAMILIAS = {
     ponerPor: ["productos.editar"],
     requiere: REQUIERE_CATALOGO,
   },
+  "forma-de-familia-en-la-carta": {
+    // La lista de formas (`DESCRIPCION`, `TABLA`, `EN_FILA`) vive una sola vez en `formas-de-familia.ts`; la base repite la lista en su CHECK y una prueba compara las dos.
+    ficha: "src/capacidades/experiencia/vidriera/formas-de-familia.ts",
+    propositos: [
+      FAMILIA_PROPOSITO(
+        "Cómo se muestra la familia en la carta pública: Descripción (el precio una vez y los productos debajo), Tabla (tipos por medidas) o En fila (cada producto con su precio). Opcional: sin elegir rige la regla automática (DEC-CAT-034 y 035).",
+      ),
+    ],
+    consumidores: [INTERRUPTORES_DE_FAMILIA],
+    ponerPor: ["productos.editar"],
+    requiere: REQUIERE_CATALOGO,
+  },
   "agrupar-familia-en-pos": {
     ficha: "src/modulos/catalogo/casos-de-uso/familias.ts",
     propositos: [

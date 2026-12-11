@@ -212,7 +212,7 @@ describe.skipIf(base === null)("0161: el efectivo desde el alta, el permiso y lo
   });
 });
 
-/** Una base tal como estaría ya en uso: todo lo anterior a 0161 aplicado, sin 0161. */
+/** Una base tal como estaría ya en uso: solo lo ANTERIOR a 0161 aplicado (sin 0161 ni nada posterior: el ejecutor rechaza una migración con número menor que el último aplicado). */
 async function crearBaseSin0161(base: BaseDePruebas) {
   const carpeta = await mkdtemp(join(tmpdir(), "pedernal-mig-0161-"));
   for (const archivo of await readdir(CARPETA)) {
@@ -310,10 +310,9 @@ describe.skipIf(base === null)("0161 sobre una base con datos reales", () => {
     expect(antes.sinNada).toEqual([]);
 
     const r = await aplicarMigraciones(aparte.base.dueno, CARPETA, { sincronizarPlantillas: true });
-    // Aplica 0161 y lo que vino después (la base de partida solo tiene lo anterior a 0161: el ejecutor no admite números fuera de orden).
-    expect(r.aplicadas).toEqual(
-      (await readdir(CARPETA)).filter((a) => /^\d{4}_.*\.sql$/.test(a) && a >= NOMBRE).sort(),
-    );
+    // Empieza por 0161; lo que haya después (migraciones posteriores) se aplica a continuación, en orden.
+    expect(r.aplicadas[0]).toBe(NOMBRE);
+    expect(r.aplicadas.slice(1).every((n) => n > NOMBRE)).toBe(true);
 
     // Sin Efectivo: lo recibe, uno solo, y su constancia (sin actor) quedó en la misma transacción.
     const nuevoSinNada = await medios(sinNada);

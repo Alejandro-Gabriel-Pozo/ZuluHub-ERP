@@ -162,6 +162,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0159_nombre_en_la_familia.sql",
         "0160_nombre_en_la_familia_para_la_carta.sql",
         "0161_efectivo_desde_el_alta.sql",
+        "0163_forma_de_la_familia_en_la_carta.sql",
         "0164_rol_de_plataforma_de_lectura.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
@@ -306,6 +307,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0159_nombre_en_la_familia.sql",
           "0160_nombre_en_la_familia_para_la_carta.sql",
           "0161_efectivo_desde_el_alta.sql",
+          "0163_forma_de_la_familia_en_la_carta.sql",
           "0164_rol_de_plataforma_de_lectura.sql",
         ],
       });
@@ -557,6 +559,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0159_nombre_en_la_familia.sql",
         "0160_nombre_en_la_familia_para_la_carta.sql",
         "0161_efectivo_desde_el_alta.sql",
+        "0163_forma_de_la_familia_en_la_carta.sql",
         "0164_rol_de_plataforma_de_lectura.sql",
       ]);
     } finally {

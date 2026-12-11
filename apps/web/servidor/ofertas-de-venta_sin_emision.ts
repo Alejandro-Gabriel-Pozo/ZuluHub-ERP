@@ -22,6 +22,7 @@ export async function ofertasDeVentasCargadas(
   return {
     ver: puede("ventas_cargadas.ver"),
     cargar: puede("ventas_cargadas.cargar"),
+    anular: puede("ventas_cargadas.anular"),
     administrarPuntos: puede("ventas_cargadas.administrar_puntos_de_venta"),
     administrarConceptos: puede("ventas_cargadas.administrar_conceptos"),
   };
