@@ -280,8 +280,13 @@ describe("comprobanteParaLaHoja: cada comprobante", () => {
     const m = modelo(imprimibleDe(facturaB));
     expect("servicio" in comprobanteParaLaHoja(m)).toBe(false);
     expect(hoja(m).servicio).toEqual([]);
-    const periodo = { desde: "2026-12-10", hasta: "2026-12-13", vencimientoDePago: "2026-12-14" };
-    const conServicio = { ...m, servicio: { ...periodo, claveAjena: "x" } };
+    const periodo = {
+      desde: fecha("2026-12-10"),
+      hasta: fecha("2026-12-13"),
+      vencimientoDePago: fecha("2026-12-14"),
+    };
+    const servicio = { ...periodo, claveAjena: "x" };
+    const conServicio = { ...m, servicio };
     const c = comprobanteParaLaHoja(conServicio);
     expect(c.servicio).toEqual(periodo);
     expect(Object.keys(c.servicio ?? {})).toEqual(["desde", "hasta", "vencimientoDePago"]);
