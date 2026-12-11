@@ -148,6 +148,9 @@ export function FormularioDeSalidaDeDinero({
           ) : null}
         </>
       ) : null}
+      {categoriasConRubro.includes(valores.categoria) && rubros === null ? (
+        <Texto variante="suave">{texto({}, "caja.error.accion_no_permitida")}</Texto>
+      ) : null}
       {categoriasConRubro.includes(valores.categoria) ? (
         <Selector
           dato="sucursal-de-salida-de-dinero"
