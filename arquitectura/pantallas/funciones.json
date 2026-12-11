@@ -2439,6 +2439,12 @@
       "tramo": "CVC-3: pantalla de carga y lista de «Comprobantes de venta cargados».",
       "vence": "2027-03-05"
     },
+    "venta_sin_emision.cuitsParaImportar": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "CVC-7b-3 entrega la frontera web de la importación de ARCA; los CUIT se piden desde esa frontera para leer el título del Excel. La pantalla del importador es CVC-7c.",
+      "tramo": "CVC-7c: pantalla del importador desde ARCA.",
+      "vence": "2027-03-05"
+    },
     "venta_sin_emision.previsualizarImportacion": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "CVC-7b-2 entrega el servidor de la importación de ARCA (vista previa y confirmar por lote); la pantalla del importador es CVC-7c.",
