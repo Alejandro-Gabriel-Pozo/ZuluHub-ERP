@@ -56,10 +56,14 @@ export const FICHA_DE_FICHA_DE_PRODUCTO = {
     "apps/web/servidor/control-de-stock.ts",
     "apps/web/servidor/estado-de-producto.ts",
     "apps/web/app/s/app/acciones-de-estado-de-producto.ts",
+    "apps/web/servidor/clase-de-producto.ts",
+    "apps/web/app/s/app/acciones-de-clase-de-producto.ts",
     "apps/web/ui/componentes/Casilla.tsx",
     `${USO}FormularioDeFichaDeProducto.cliente.tsx`,
     `${USO}EstadoDeLaFichaDeProducto.cliente.tsx`,
     `${USO}modelo-de-estado-de-producto.ts`,
+    `${USO}ClaseDeLaFichaDeProducto.cliente.tsx`,
+    `${USO}modelo-de-clase-de-producto.ts`,
     `${USO}modelo-de-ficha-de-producto.ts`,
   ],
   rutas: ["/catalogo/productos/[id]"],
@@ -80,6 +84,12 @@ export const FICHA_DE_FICHA_DE_PRODUCTO = {
       id: "reactivar",
       texto: "catalogo.accion.reactivar",
       hace: { envia: "productos.reactivar" },
+      sinPermiso: "APAGADO",
+    },
+    {
+      id: "cambiar_clase",
+      texto: "catalogo.accion.cambiar_clase",
+      hace: { envia: "productos.editar" },
       sinPermiso: "APAGADO",
     },
   ],
@@ -114,6 +124,17 @@ export const FICHA_DE_FICHA_DE_PRODUCTO = {
     "catalogo.accion.reactivar": {
       usos: ["botón del estado, con el producto desactivado"],
       fuente: DEL_DUENO,
+    },
+    "catalogo.accion.cambiar_clase": {
+      usos: [
+        "botón junto a la clase, solo en un producto que se vende (vendible o reventa): pasa de una a la otra si nada lo ata; el servidor decide y rechaza con el genérico",
+      ],
+      fuente: {
+        decidio:
+          "el dueño, 11/12/2026 («Sí, aprobadas las tres»): el cambio de clase entre vendible y reventa; el texto, por delegación (decisiones-del-dueno-2026-11.md, fila 173), lo aceptó el orquestador",
+        donde:
+          "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md fila 173; arquitectura/decisiones/registro/DEC-CAT-039.json y DEC-CAT-040.json",
+      },
     },
     "catalogo.estado.desactivado": {
       usos: ["marca del estado, junto al botón, con el producto desactivado"],

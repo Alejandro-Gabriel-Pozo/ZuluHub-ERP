@@ -27,6 +27,7 @@ export const TEXTOS_DE_CATALOGO = {
   "catalogo.accion.guardar": { porDefecto: "Guardar" },
   "catalogo.accion.desactivar": { porDefecto: "Desactivar" },
   "catalogo.accion.reactivar": { porDefecto: "Reactivar" },
+  "catalogo.accion.cambiar_clase": { porDefecto: "Cambiar clase" }, // DEC-CAT-040
   "catalogo.estado.desactivado": { porDefecto: "Desactivado" },
   "catalogo.estado.falta_completar": { porDefecto: "Falta completar" },
 

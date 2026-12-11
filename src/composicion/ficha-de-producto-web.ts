@@ -1,7 +1,9 @@
 import { errorDeCodigo, type Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import {
+  claseAlQueSeCambia,
   esClaseComprable,
+  esClaseDeUso,
   seControlaStockLaClase,
   seProduceLaClase,
   vendeLaClase,
@@ -21,7 +23,7 @@ import type { Web } from "./web";
 
 /**
  * La ficha de datos de un producto (A1, T2a; maqueta aprobada `productos.html`, solapa «Datos»): ver y guardar nombre, nombre de cocina, código, código de barras, alícuota de
- * IVA y sección de la carta. La clase y la unidad se ven pero no se cambian (`editarProducto` no las acepta). Vive acá, y no en `apps/web`, para probarse con la base real sin
+ * IVA y sección de la carta. La clase y la unidad se ven pero `editarProducto` no las acepta (la clase se cambia entre vendible y reventa con `cambiarClaseDeProducto`). Vive acá, y no en `apps/web`, para probarse con la base real sin
  * levantar Next (igual que `medios-de-pago-web.ts`).
  *
  * Reglas que cumple (cada una con su prueba en `test/integracion/ficha-de-producto-web.test.ts`):
@@ -63,6 +65,8 @@ export type FichaParaLaPantalla = Readonly<{
   seCompra: boolean;
   /** Si la ficha puede ofrecer el tilde «Se controla el stock»: la clase se controla y el producto está activo (una sola regla: `seControlaStockLaClase`). */
   admiteControlDeStock: boolean;
+  /** La clase a la que pasa el botón «Cambiar clase» (vendible <-> reventa); `null` si la clase del producto no se cambia: ahí la ficha no ofrece el botón (una sola regla: `claseAlQueSeCambia`). */
+  claseAlCambiar: "VENDIBLE" | "REVENTA" | null;
   /** Si la clase puede tener STOCK PROPIO (elaborado o vendible, y activo): la pantalla lo ofrece solo con la perilla `produccion` encendida (una sola regla: `seProduceLaClase`). */
   admiteStockPropio: boolean;
   nombreDeCocina: string | null;
@@ -76,6 +80,13 @@ export type FichaParaLaPantalla = Readonly<{
 }>;
 
 const GENERICO = errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA");
+
+/** La clase a la que pasaría el botón «Cambiar clase», o `null` si la clase del producto no se cambia (la regla es del dominio: `claseAlQueSeCambia`). */
+function claseParaElBoton(clase: string): "VENDIBLE" | "REVENTA" | null {
+  if (!esClaseDeUso(clase)) return null;
+  const otra = claseAlQueSeCambia(clase);
+  return otra === "VENDIBLE" || otra === "REVENTA" ? otra : null;
+}
 
 /** Los datos de un producto de la empresa, con las secciones de la carta que se pueden elegir. Es una LECTURA: no escribe ni audita. */
 export async function verLaFichaDeProducto(
@@ -105,6 +116,7 @@ export async function verLaFichaDeProducto(
         seCompra: esClaseComprable(p.claseDeUso),
         admiteControlDeStock: p.activo && seControlaStockLaClase(p.claseDeUso),
         admiteStockPropio: p.activo && seProduceLaClase(p.claseDeUso),
+        claseAlCambiar: p.activo ? claseParaElBoton(p.claseDeUso) : null,
         nombreDeCocina: p.nombreDeCocina,
         codigo: p.codigo,
         codigoDeBarras: p.codigoDeBarras,

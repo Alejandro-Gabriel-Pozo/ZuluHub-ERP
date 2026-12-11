@@ -126,6 +126,7 @@ export type {
 export type { ClaseDeUso } from "./dominio/clases";
 export {
   CLASES_DE_USO,
+  claseAlQueSeCambia,
   esClaseDeUso,
   puedeCambiarDeClase,
   seConsumeLaClase,

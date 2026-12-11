@@ -52,5 +52,8 @@ export const seControlaStockLaClase = (clase: ClaseDeUso): boolean =>
  * (`producto_validar`); esto es el mismo cuadro para decidir antes de escribir.
  */
 const CLASES_QUE_SE_CAMBIAN_ENTRE_SI: readonly ClaseDeUso[] = ["VENDIBLE", "REVENTA"];
+/** La clase a la que pasa un producto con el botón «Cambiar clase»: la otra de la pareja, o `null` si su clase no se cambia (materia prima, insumo, elaborado). */
+export const claseAlQueSeCambia = (de: ClaseDeUso): ClaseDeUso | null =>
+  de === "VENDIBLE" ? "REVENTA" : de === "REVENTA" ? "VENDIBLE" : null;
 export const puedeCambiarDeClase = (de: ClaseDeUso, a: ClaseDeUso): boolean =>
   CLASES_QUE_SE_CAMBIAN_ENTRE_SI.includes(de) && CLASES_QUE_SE_CAMBIAN_ENTRE_SI.includes(a);
