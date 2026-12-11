@@ -614,6 +614,7 @@ describe.skipIf(base === null)("plataforma: la migración 0004 contra una base r
         `select format('%s.%s:%s:%s:%s', tablename, policyname, cmd, permissive, array_to_string(roles, '+')) as p
          from pg_policies
          where schemaname = 'public' and tablename = any($1) and not ('pedernal_plataforma' = any (roles))
+           and 'pedernal_plataforma_lectura' <> all (roles)
          order by 1`,
         [[...TABLAS_NUEVAS]],
       );
