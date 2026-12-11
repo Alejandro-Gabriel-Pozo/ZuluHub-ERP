@@ -39,7 +39,10 @@ async function entrar(
   tx: TxDeVentaSinEmision,
   contexto: ContextoOperativo,
   dependencias: DependenciasDeVentaSinEmision,
-  accion: "ventas_cargadas.ver" | "ventas_cargadas.administrar_puntos_de_venta",
+  accion:
+    | "ventas_cargadas.ver"
+    | "ventas_cargadas.administrar_puntos_de_venta"
+    | "ventas_cargadas.importar",
 ): Promise<R<readonly string[] | null>> {
   const permiso = await exigirAccion(dependencias.reglas, accion, () =>
     tx.autorizacion.delActor(contexto),
@@ -113,6 +116,19 @@ export function armarListas(dependencias: DependenciasDeVentaSinEmision) {
         if (!alcance.ok) return alcance;
         return ok(
           (await tx.emisoresDeLaEmpresa.listar(contexto.empresaId)).filter((e) => e.activo),
+        );
+      }),
+
+    /** Los CUIT de los emisores activos de la empresa, para leer el archivo de ARCA que se sube (el título del Excel dice de qué CUIT es): solo quien importa. */
+    cuitsParaImportar: async (contexto: ContextoOperativo): Promise<R<readonly string[]>> =>
+      dependencias.transacciones.ejecutar({ contexto, ...LECTURA }, async (tx) => {
+        const alcance = await entrar(tx, contexto, dependencias, "ventas_cargadas.importar");
+        if (!alcance.ok) return alcance;
+        return ok(
+          (await tx.emisoresDeLaEmpresa.listar(contexto.empresaId))
+            // Un emisor sin CUIT cargado no sirve para reconocer un archivo: no se supone ninguno (cierra).
+            .filter((e) => e.activo && typeof e.cuit === "string" && e.cuit !== "")
+            .map((e) => e.cuit),
         );
       }),
   };
