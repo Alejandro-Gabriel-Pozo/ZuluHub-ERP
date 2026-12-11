@@ -31,7 +31,7 @@ export function DireccionDeLaCarta({
       .then(() => setCopiado(true))
       .catch(() => setCopiado(false));
   };
-  const png = usePngDelQr(direccion.qrSvg, archivo);
+  const png = usePngDelQr(direccion.qrSvg ?? "", archivo);
   return (
     <Pila separacion={3}>
       <h2 className={estilos["subtitulo"]}>{direccion.titulo}</h2>
