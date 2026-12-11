@@ -119,4 +119,22 @@ describe.skipIf(base === null)("recorrido de Desactivar y Reactivar un producto"
     expect(await auditorias("PRODUCTO_DESACTIVADO")).toBe(1);
     expect(vigilante.tomar()).toEqual([]);
   });
+  const claseDelProducto = async () =>
+    (
+      await mundo.mundo.dueno.query<{ clase_de_uso: string }>(
+        "select clase_de_uso from producto where empresa_id = $1 and id = $2",
+        [mundo.empresa, producto],
+      )
+    ).rows[0]?.clase_de_uso;
+
+  it("«Cambiar clase» con DOBLE TOQUE: el producto vendible pasa a reventa, una sola entrada de auditoría y la ficha ya no muestra el estado viejo", async () => {
+    await boton("Cambiar clase").waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await boton("Cambiar clase").dblclick();
+    await pagina.getByText("Reventa", { exact: true }).first().waitFor();
+    expect(await claseDelProducto()).toBe("REVENTA");
+    expect(await auditorias("PRODUCTO_CLASE_CAMBIADA")).toBe(1);
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    expect(vigilante.tomar()).toEqual([]);
+  });
 });

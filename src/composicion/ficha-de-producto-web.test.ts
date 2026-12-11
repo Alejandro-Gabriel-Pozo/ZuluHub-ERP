@@ -101,6 +101,7 @@ describe("verLaFichaDeProducto", () => {
         seCompra: false,
         admiteControlDeStock: false,
         admiteStockPropio: true,
+        claseAlCambiar: "REVENTA",
         nombreDeCocina: "MILA",
         codigo: "MIL-1",
         codigoDeBarras: null,
@@ -203,6 +204,29 @@ describe("verLaFichaDeProducto", () => {
     }
     for (const claseDeUso of ["MATERIA_PRIMA", "INSUMO", "REVENTA"]) {
       expect(await caso({ claseDeUso })).toBe(false);
+    }
+  });
+
+  it("claseAlCambiar: vendible y reventa activos se ofrecen la otra; las demás clases y el desactivado, ninguna (una sola regla: claseAlQueSeCambia)", async () => {
+    const caso = async (cambios: Record<string, unknown>) => {
+      const { d } = montar({
+        ver: () =>
+          ok({
+            producto: { ...PRODUCTO, alicuota: null, ...cambios },
+            seccion: null,
+            grupos: [],
+            preciosVigentes: [],
+            historial: [],
+          }),
+      });
+      const r = await verLaFichaDeProducto(d, contexto, ID);
+      return r.ok ? r.dato.claseAlCambiar : "ERROR";
+    };
+    expect(await caso({ claseDeUso: "VENDIBLE" })).toBe("REVENTA");
+    expect(await caso({ claseDeUso: "REVENTA" })).toBe("VENDIBLE");
+    expect(await caso({ claseDeUso: "VENDIBLE", activo: false })).toBeNull();
+    for (const claseDeUso of ["MATERIA_PRIMA", "INSUMO", "ELABORADO"]) {
+      expect(await caso({ claseDeUso })).toBeNull();
     }
   });
 

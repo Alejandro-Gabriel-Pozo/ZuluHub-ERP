@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-041",
+  "fecha": "2026-12-11",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Se acepta el texto «Cambiar clase» del botón de la ficha de un producto que se vende. El rechazo sale como el genérico ya aprobado «Esta acción no está permitida».",
+  "que_cambia": "Una clave nueva, catalogo.accion.cambiar_clase. No cambia dinero ni fiscal; el servidor decide el permiso (productos.editar) y las condiciones. Depende de DEC-CAT-040.",
+  "donde": "Pedernal-docs, decisiones-del-dueno-2026-11.md fila 173 (textos por delegación); DEC-CAT-040."
+}

@@ -250,7 +250,6 @@ export const COLUMNAS_DE_CATALOGO = {
     "creado_en",
   ],
 } as const;
-
 /**
  * Restricción de la base → error de negocio (ADR-004). Un test exige que no falte ninguna ni sobre una que no existe. `NO_TRADUCIDA`: una
  * restricción que ningún caso de uso puede provocar por una razón de negocio (clave, apoyo de una clave foránea): sale como error de
@@ -310,6 +309,7 @@ export const ERRORES_DE_CATALOGO_POR_RESTRICCION: Readonly<Record<string, string
   producto_codigo_uk: "CODIGO_DUPLICADO",
   producto_codigo_de_barras_uk: "CODIGO_DE_BARRAS_DUPLICADO",
   producto_clase_de_uso_inmutable: "NO_TRADUCIDA",
+  producto_clase_con_dependencias: "CLASE_CON_DEPENDENCIAS", // 0170: la clase solo cambia entre vendible y reventa y sin nada atado
   producto_unidad_inmutable: "NO_TRADUCIDA",
   producto_identidad_inmutable: "NO_TRADUCIDA",
   // grupo_de_elecciones
