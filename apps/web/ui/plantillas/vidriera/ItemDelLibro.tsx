@@ -4,6 +4,13 @@ import type { VistaDeProducto } from "../../../../../src/capacidades/experiencia
 import estilos from "./PlantillaLibro.module.css";
 
 /**
+ * La tarjeta es un `<dialog>` modal (`showModal`): sin eso (un navegador viejo) el toque no puede abrirla y el enlace sigue a la página del producto, que existe y anda. Se detecta la capacidad, no la versión.
+ */
+export const tarjetaSePuedeAbrir = (): boolean =>
+  typeof HTMLDialogElement !== "undefined" &&
+  typeof HTMLDialogElement.prototype.showModal === "function";
+
+/**
  * Un toque común en el enlace de un producto abre su tarjeta sin perder el lugar; Ctrl, Mayús, Alt, Cmd o el botón del medio dejan que el enlace siga a la página (una sola regla para el ítem y la tabla de la familia).
  */
 export function alTocarElProducto(
@@ -13,7 +20,7 @@ export function alTocarElProducto(
 ) {
   const comun =
     evento.button === 0 && !evento.metaKey && !evento.ctrlKey && !evento.shiftKey && !evento.altKey;
-  if (evento.defaultPrevented || !comun) return;
+  if (evento.defaultPrevented || !comun || !tarjetaSePuedeAbrir()) return;
   evento.preventDefault();
   // Safari no enfoca un enlace al tocarlo: se enfoca acá para que el foco vuelva a este ítem al cerrar.
   evento.currentTarget.focus();

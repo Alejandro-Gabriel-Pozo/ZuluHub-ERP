@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as SucursalElegida from "../../apps/web/servidor/sucursal-elegida";
 import { errorDeCodigo, type Respuesta } from "../../src/capacidades/experiencia/respuesta";
+import { delContenido } from "./contenido-de-la-pagina";
 
 /// <reference path="../../apps/web/ui/css-modules.d.ts" />
 
@@ -169,7 +170,9 @@ describe("la página de la lista de secciones", () => {
 
   it("las flechas de las activas llevan el nombre accesible con la sección; la primera no sube y la última no baja; la desactivada no tiene", async () => {
     const marcado = await html("/page");
-    const flechas = [...marcado.matchAll(/<button\b([^>]*)>/g)].map((m) => m[1] ?? "");
+    const flechas = [...delContenido(marcado).matchAll(/<button\b([^>]*)>/g)].map(
+      (m) => m[1] ?? "",
+    );
     const nombre = (a: string) => /aria-label="([^"]*)"/.exec(a)?.[1];
     expect(flechas.map(nombre)).toEqual([
       "Subir Cafés",
@@ -212,7 +215,9 @@ describe("la página de la lista de secciones", () => {
     puede(["productos.ver"]);
     const marcado = await html("/page");
     expect(marcado).not.toContain("Nueva sección");
-    const flechas = [...marcado.matchAll(/<button\b([^>]*)>/g)].map((m) => m[1] ?? "");
+    const flechas = [...delContenido(marcado).matchAll(/<button\b([^>]*)>/g)].map(
+      (m) => m[1] ?? "",
+    );
     expect(flechas).toHaveLength(4);
     expect(flechas.every((a) => /\bdisabled\b/.test(a))).toBe(true);
     expect(await texto("/page")).toContain("Cafés");

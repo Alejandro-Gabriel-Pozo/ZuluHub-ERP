@@ -71,7 +71,7 @@ describe.skipIf(base === null)(
       await pagina.getByText(`Jornada ${fechaEnPantalla()}`).waitFor();
       await pagina.getByText("Abierta", { exact: true }).waitFor();
       expect(await boton("Empezar el cierre").count()).toBe(1);
-      expect(await pagina.getByRole("button").count()).toBeGreaterThanOrEqual(1);
+      expect(await pagina.getByRole("main").getByRole("button").count()).toBeGreaterThanOrEqual(1);
       await sinViolacionesDeAxe();
       pantallaLimpia();
     });
@@ -215,7 +215,7 @@ describe.skipIf(base === null)(
       await pagina.getByText(dia.correo, { exact: false }).first().waitFor();
       await pagina.getByText(`Reconocido por ${dia.correo}`, { exact: false }).waitFor();
       await pagina.getByText("Se corrigió el medio del cobro").waitFor();
-      expect(await pagina.getByRole("button").count()).toBe(0);
+      expect(await pagina.getByRole("main").getByRole("button").count()).toBe(0);
       expect(await pagina.getByLabel("Declarado").count()).toBe(0);
       // Sin correcciones registradas después, no hay ninguna sección «Corrección posterior».
       expect(await titulo("Corrección posterior").count()).toBe(0);
@@ -230,7 +230,7 @@ describe.skipIf(base === null)(
       await ir("/caja/cierre-del-dia");
       await pagina.getByText(`Jornada ${fechaEnPantalla()}`).waitFor();
       await pagina.getByText("Cerrada", { exact: true }).waitFor();
-      expect(await pagina.getByRole("button").count()).toBe(0);
+      expect(await pagina.getByRole("main").getByRole("button").count()).toBe(0);
       pantallaLimpia();
     });
 
@@ -249,7 +249,7 @@ describe.skipIf(base === null)(
       expect(texto).toContain(`Registrado por ${dia.correo}`);
       // La jornada original, intacta: sigue cerrada, con sus cobros y su conciliación, y solo se mira.
       await pagina.getByText("Cerrada", { exact: true }).waitFor();
-      expect(await pagina.getByRole("button").count()).toBe(0);
+      expect(await pagina.getByRole("main").getByRole("button").count()).toBe(0);
       await pagina.getByText("Cobros", { exact: true }).click();
       await pagina.getByRole("group", { name: "$ 600,00" }).waitFor();
       expect(

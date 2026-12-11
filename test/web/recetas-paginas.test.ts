@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as SucursalElegida from "../../apps/web/servidor/sucursal-elegida";
 import { errorDeCodigo, type Respuesta } from "../../src/capacidades/experiencia/respuesta";
+import { delContenido } from "./contenido-de-la-pagina";
 
 /// <reference path="../../apps/web/ui/css-modules.d.ts" />
 
@@ -267,9 +268,9 @@ describe("la página de la lista de recetas", () => {
     expect(t).toContain("Flan");
     expect(html).toContain(`href="/catalogo/recetas/${ID}"`);
     expect(html).toContain('href="/catalogo/recetas?receta=sin"');
-    expect(html).not.toContain("<form");
-    expect(html).not.toContain("<input");
-    expect(html).not.toContain("<button");
+    expect(delContenido(html)).not.toContain("<form");
+    expect(delContenido(html)).not.toContain("<input");
+    expect(delContenido(html)).not.toContain("<button");
     expect(t).not.toContain("Nueva receta");
   });
 

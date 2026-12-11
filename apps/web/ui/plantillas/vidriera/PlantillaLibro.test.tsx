@@ -403,6 +403,24 @@ describe("PlantillaLibro: índice, secciones y barra de abajo", () => {
     expect(paginaActual()).toBe("portada");
   });
 
+  it("si el deslizamiento por mando propio termina en otra página que la pedida, la página activa pasa a ser la que se ve (una página visible e inerte no recibe toques)", async () => {
+    entorno();
+    await abrir();
+    const pista = raiz().querySelector("[data-pagina]")?.parentElement as HTMLElement;
+    await userEvent.click(page.getByRole("button", { name: "Siguiente" }));
+    // El navegador frena el deslizamiento y la pista vuelve a la portada, sin otro aviso que el ignorado durante el rumbo.
+    pista.scrollTo({ left: 0, behavior: "instant" });
+    await vi.waitFor(
+      () => {
+        expect(paginaActual()).toBe("portada");
+        expect(
+          [...raiz().querySelectorAll("[data-pagina]")].map((p) => p.hasAttribute("inert")),
+        ).toEqual([false, true, true, true, true, true, true, true]);
+      },
+      { timeout: 3000 },
+    );
+  });
+
   it("las páginas que no se ven son inertes (no se enfocan ni se tocan)", async () => {
     entorno();
     await abrir();
