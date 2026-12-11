@@ -1,0 +1,102 @@
+import type { DefinicionDeDato, Proposito } from "./tipos-de-datos";
+
+/**
+ * Los datos de Reservas del registro de datos (ver `registro.ts`), en su propio archivo: los campos de «Tipos de habitación» y «Habitaciones» (PR-RES-1). Los largos, los rangos y las listas
+ * cerradas viven UNA vez, en las primitivas de los nombres y en `src/modulos/reservas/dominio/habitaciones.ts` (la ficha del dato); la pantalla no escribe ningún número.
+ */
+
+const VENTANAS_DE_TIPOS = "apps/web/ui/plantillas/reservas/VentanasDeTipos.cliente.tsx";
+const VENTANAS_DE_HABITACIONES =
+  "apps/web/ui/plantillas/reservas/VentanasDeHabitaciones.cliente.tsx";
+const DOMINIO = "src/modulos/reservas/dominio/habitaciones.ts";
+const REQUIERE_RESERVAS = { modulo: "reservas", estadoDeEmpresa: ["ACTIVE"] } as const;
+const PONER_TIPOS = ["tipos_de_habitacion.crear", "tipos_de_habitacion.editar"] as const;
+const PONER_HABITACIONES = ["habitaciones.crear", "habitaciones.editar"] as const;
+
+const DE_RESERVAS = (para: string): Proposito => ({
+  para,
+  fuente:
+    "Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-12.md (Reservas, DEC-RES-001 a 013) y la maqueta maqueta-pr-res-1.html que el dueño aprobó el 11/12/2026 (DEC-RES-030); quién: Gerente y Administrador",
+});
+
+const DE_LA_CAPACIDAD = (para: string): DefinicionDeDato => ({
+  ficha: DOMINIO,
+  propositos: [DE_RESERVAS(para)],
+  consumidores: [VENTANAS_DE_TIPOS],
+  ponerPor: PONER_TIPOS,
+  requiere: REQUIERE_RESERVAS,
+});
+
+export const DATOS_DE_RESERVAS = {
+  "nombre-de-tipo-de-habitacion": {
+    ficha: "src/primitivas/texto/nombre-de-tipo-de-habitacion.ts",
+    propositos: [
+      DE_RESERVAS("Nombre del tipo de habitación al crearlo y editarlo: único por sucursal."),
+    ],
+    consumidores: [VENTANAS_DE_TIPOS],
+    ponerPor: PONER_TIPOS,
+    requiere: REQUIERE_RESERVAS,
+  },
+  "encuadre-de-tipo-de-habitacion": {
+    ficha: DOMINIO,
+    propositos: [DE_RESERVAS("«Cómo se vende» el tipo: hospedaje o locación.")],
+    consumidores: [VENTANAS_DE_TIPOS],
+    ponerPor: PONER_TIPOS,
+    requiere: REQUIERE_RESERVAS,
+  },
+  "maximo-de-adultos": DE_LA_CAPACIDAD("Cuántos adultos entran como máximo en el tipo."),
+  "maximo-de-menores": DE_LA_CAPACIDAD("Cuántos menores entran como máximo en el tipo."),
+  "plazas-del-tipo": DE_LA_CAPACIDAD("Cuántas plazas (lugares para dormir) tiene el tipo."),
+  "plazas-en-cama-compartida": DE_LA_CAPACIDAD("Cuántas de las plazas son en cama compartida."),
+  "maximo-de-camas-extra": DE_LA_CAPACIDAD("Cuántas camas extra se pueden sumar."),
+  "maximo-de-cunas": DE_LA_CAPACIDAD("Cuántas cunas se pueden sumar."),
+  "vigencia-de-la-capacidad": DE_LA_CAPACIDAD(
+    "Desde qué día rige una capacidad nueva del tipo (desde mañana): las reservas ya tomadas no cambian.",
+  ),
+  "nombre-de-habitacion": {
+    ficha: "src/primitivas/texto/nombre-de-habitacion.ts",
+    propositos: [DE_RESERVAS("Nombre de la habitación al crearla y editarla: único por sucursal.")],
+    consumidores: [VENTANAS_DE_HABITACIONES],
+    ponerPor: PONER_HABITACIONES,
+    requiere: REQUIERE_RESERVAS,
+  },
+  "tipo-de-la-habitacion": {
+    ficha: DOMINIO,
+    propositos: [
+      DE_RESERVAS(
+        "El tipo de la habitación al crearla y el tipo nuevo al cambiarla de tipo (solo tipos activos).",
+      ),
+    ],
+    consumidores: [VENTANAS_DE_HABITACIONES],
+    ponerPor: PONER_HABITACIONES,
+    requiere: REQUIERE_RESERVAS,
+  },
+  "hora-de-entrada-de-la-habitacion": {
+    ficha: DOMINIO,
+    propositos: [DE_RESERVAS("La hora de entrada de la habitación (14:00 si no se cambia).")],
+    consumidores: [VENTANAS_DE_HABITACIONES],
+    ponerPor: PONER_HABITACIONES,
+    requiere: REQUIERE_RESERVAS,
+  },
+  "hora-de-salida-de-la-habitacion": {
+    ficha: DOMINIO,
+    propositos: [DE_RESERVAS("La hora de salida de la habitación (10:00 si no se cambia).")],
+    consumidores: [VENTANAS_DE_HABITACIONES],
+    ponerPor: PONER_HABITACIONES,
+    requiere: REQUIERE_RESERVAS,
+  },
+  "vigencia-del-cambio-de-tipo": {
+    ficha: DOMINIO,
+    propositos: [DE_RESERVAS("Desde qué día la habitación pasa al tipo nuevo (desde hoy).")],
+    consumidores: [VENTANAS_DE_HABITACIONES],
+    ponerPor: ["habitaciones.editar"],
+    requiere: REQUIERE_RESERVAS,
+  },
+  "fecha-de-baja-de-la-habitacion": {
+    ficha: DOMINIO,
+    propositos: [DE_RESERVAS("Desde qué día la habitación deja de ofrecerse (desde mañana).")],
+    consumidores: [VENTANAS_DE_HABITACIONES],
+    ponerPor: ["habitaciones.dar_de_baja"],
+    requiere: REQUIERE_RESERVAS,
+  },
+} as const satisfies Readonly<Record<string, DefinicionDeDato>>;

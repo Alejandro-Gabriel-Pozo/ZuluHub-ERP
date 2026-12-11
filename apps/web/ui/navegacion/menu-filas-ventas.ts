@@ -6,6 +6,10 @@ import { RUTA_DEL_CIERRE } from "../plantillas/cierre/ruta-del-cierre";
 import { RUTA_DE_IMPRESORAS } from "../plantillas/salon/modelo-de-impresoras";
 import { RUTA_DE_LA_COCINA } from "../plantillas/salon/modelo-de-la-cocina";
 import { RUTA_DE_MESAS } from "../plantillas/salon/modelo-de-mesas";
+import {
+  RUTA_DE_HABITACIONES,
+  RUTA_DE_TIPOS_DE_HABITACION,
+} from "../plantillas/reservas/rutas-de-reservas";
 import { RUTA_DEL_SALON } from "../plantillas/salon/rutas-del-salon";
 import { RUTA_DEL_LISTADO } from "../plantillas/facturacion/filtros-del-listado";
 import { RUTA_DE_SERVICIOS } from "../plantillas/servicio/modelo-del-servicio";
@@ -183,6 +187,32 @@ export const FILAS_DE_VENTAS = [
     perilla: null,
     href: RUTA_DE_LA_COCINA,
     etiqueta: "comandas.texto.cocina_comandas",
+    departamento: null,
+  },
+  // «Habitaciones» y «Tipos de habitación» (PR-RES-1; maqueta aprobada por el dueño el 11/12/2026, DEC-RES-030): grupo Reservas del área Ventas. Módulo `reservas` (hoy en desarrollo: no se
+  // muestran) y la acción de lectura de cada lista; sin perilla.
+  {
+    tipo: "pantalla",
+    clave: "habitaciones",
+    area: "ventas",
+    grupo: "reservas",
+    modulo: "reservas",
+    accion: "habitaciones.ver",
+    perilla: null,
+    href: RUTA_DE_HABITACIONES,
+    etiqueta: "reservas.habitaciones.titulo",
+    departamento: null,
+  },
+  {
+    tipo: "pantalla",
+    clave: "tipos-de-habitacion",
+    area: "ventas",
+    grupo: "reservas",
+    modulo: "reservas",
+    accion: "tipos_de_habitacion.ver",
+    perilla: null,
+    href: RUTA_DE_TIPOS_DE_HABITACION,
+    etiqueta: "reservas.tipos.titulo",
     departamento: null,
   },
   {

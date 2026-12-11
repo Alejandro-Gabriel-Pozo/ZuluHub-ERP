@@ -44,6 +44,8 @@ export const GRUPOS_DEL_MENU = [
   { clave: "caja", etiqueta: null },
   { clave: "productos", etiqueta: null },
   { clave: "salon", etiqueta: "salon.texto.grupo_salon" },
+  // Reservas (PR-RES-1, maqueta aprobada: DEC-RES-030): grupo propio en Ventas, debajo de Salón.
+  { clave: "reservas", etiqueta: "reservas.menu.area" },
   { clave: "clientes", etiqueta: null },
   { clave: "compras", etiqueta: null },
   { clave: "proveedores", etiqueta: null },
