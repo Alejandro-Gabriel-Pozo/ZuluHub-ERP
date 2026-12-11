@@ -69,6 +69,8 @@ export type EntradaDeListarProductos = Readonly<{
   claseDeUso?: ClaseDeUso | readonly ClaseDeUso[] | undefined;
   faltaCompletar?: boolean | undefined;
   activo?: boolean | undefined;
+  /** `true`: solo los que no están en ninguna familia vigente de la empresa. */
+  sinFamilia?: boolean | undefined;
   /** Solo los productos de esa sección de la carta (otra empresa, inexistente o que no es un uuid: lista vacía). */
   seccionId?: string | undefined;
   despuesDe?: Readonly<{ nombreClave: string; id: string }> | undefined;

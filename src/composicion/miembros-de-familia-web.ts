@@ -221,8 +221,8 @@ export const quitarDeLaFamilia = (
 ): Promise<Respuesta<ResultadoDeCambioDeFamilia>> => cambiarUnMiembro(d, contexto, crudo, false);
 
 /**
- * Una página de los productos que se le pueden agregar a la familia: activos, de las clases que se venden (VENDIBLE y REVENTA), por nombre, filtrados por el texto buscado, sin los que ya están en
- * la familia. Una página puede quedar con menos de 50 (o vacía) y aun así traer `siguiente`: los de la familia se descartan después de la consulta. Es una LECTURA: no escribe ni audita.
+ * Una página de los productos que se le pueden agregar a la familia: activos, de las clases que se venden (VENDIBLE y REVENTA), por nombre, filtrados por el texto buscado (en cualquier parte del nombre), sin los que ya están en
+ * CUALQUIER familia de la empresa (un producto está en una sola: se descartan en la consulta, así la página viene completa). Es una LECTURA: no escribe ni audita.
  */
 export async function verLosCandidatosDeFamilia(
   d: DependenciasDeMiembrosDeFamiliaWeb,
@@ -248,22 +248,20 @@ export async function verLosCandidatosDeFamilia(
     const productos = await d.consultas().listarProductos(contexto, {
       claseDeUso: ["VENDIBLE", "REVENTA"],
       activo: true,
+      sinFamilia: true,
       ...(consulta.texto === undefined ? {} : { texto: consulta.texto }),
       ...(pagina === undefined ? {} : { despuesDe: pagina }),
     });
     if (!productos.ok) return conError(productos.error, d);
-    const yaEstan = new Set(familia.dato.miembros.map((m) => m.productoId));
     return {
       ok: true,
       dato: {
         familia: resumen,
-        candidatos: productos.valor.productos
-          .filter((p) => !yaEstan.has(p.id))
-          .map((p) => ({
-            id: p.id,
-            nombre: p.nombre,
-            faltaCompletar: p.estado === "FALTA_COMPLETAR",
-          })),
+        candidatos: productos.valor.productos.map((p) => ({
+          id: p.id,
+          nombre: p.nombre,
+          faltaCompletar: p.estado === "FALTA_COMPLETAR",
+        })),
         siguiente:
           productos.valor.siguiente === null ? null : codificarLaPagina(productos.valor.siguiente),
       },
