@@ -339,6 +339,7 @@
   },
   "ventas_cargadas.corregir.ayuda": {
     "porDefecto": "Queda registrado quién, cuándo y por qué. El número anterior queda anulado y libre.",
+    "largoMaximo": 120,
     "usos": [
       {
         "como": "FUNCION",

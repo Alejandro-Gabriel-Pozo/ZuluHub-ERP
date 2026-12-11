@@ -188,6 +188,7 @@ export const TEXTOS_DE_VENTA_SIN_EMISION = {
   "ventas_cargadas.corregir.ayuda": {
     porDefecto:
       "Queda registrado quién, cuándo y por qué. El número anterior queda anulado y libre.",
+    largoMaximo: 120,
     usos: usoDeCorregir("textosDeCorregirComprobante"),
     fuente: DE_LA_MAQUETA,
   },
