@@ -26,6 +26,9 @@ import {
   type RedesDeCarta,
 } from "./carta-publica";
 import { claveDeNombre } from "../../../primitivas/texto/nombre-de-producto";
+import type { FormaDeLaFamiliaEnLaCarta } from "../../../capacidades/experiencia/vidriera/formas-de-familia";
+import { listaDePreciosDelProducto } from "../../../capacidades/experiencia/vidriera/precios";
+import { formaDeFamilia } from "./forma-de-familia";
 import { filaConPrecio } from "./fila-con-precio";
 import { seccionDeLaFamilia } from "./renglones-de-seccion";
 
@@ -81,6 +84,8 @@ export type FamiliaLeida = Readonly<{
   nombre: string;
   activa: boolean;
   agruparEnCarta: boolean;
+  /** La forma que eligió la persona para la carta (0163); `null` o ausente = la regla automática. */
+  formaEnLaCarta?: FormaDeLaFamiliaEnLaCarta | null;
   miembros: readonly Readonly<{
     productoId: string;
     seccionId: string | null;
@@ -208,13 +213,14 @@ function productoPublicado(p: ProductoLeido): ProductoPublicado | null {
 }
 
 /**
- * Las familias que se dibujan agrupadas en una sección: la regla de «es un renglón y de qué sección» es la ÚNICA del orden (`seccionDeLaFamilia`, mirando a todos los miembros vigentes) y, además, quedan
- * al menos dos miembros PUBLICADOS en la sección (uno oculto, desactivado o sin precio no entra; si queda uno solo no hay grupo y sale suelto). Por nombre de la familia, sin mayúsculas, y por id si empatan.
+ * Las familias que se dibujan agrupadas en una sección: la regla de «es un renglón y de qué sección» es la ÚNICA del orden (`seccionDeLaFamilia`, mirando a todos los miembros vigentes) y la de CÓMO se dibuja es
+ * la ÚNICA de la ficha (`formaDeFamilia`, con la forma que eligió la persona o la automática), sobre los miembros PUBLICADOS en la sección (uno oculto, desactivado o sin precio no entra). Una familia que
+ * queda suelta (menos de dos, precios distintos sin forma elegida…) no figura: sus productos salen sueltos, como siempre. Por nombre de la familia, sin mayúsculas, y por id si empatan.
  */
 function familiasDeLaSeccion(
   leida: CartaLeida,
   seccionId: string,
-  publicados: ReadonlySet<string>,
+  publicados: ReadonlyMap<string, ProductoPublicado>,
 ): readonly FamiliaPublicada[] {
   return (leida.familias ?? [])
     .filter(
@@ -228,10 +234,49 @@ function familiasDeLaSeccion(
         }) === seccionId,
     )
     .flatMap((f): FamiliaPublicada[] => {
-      const productos = f.miembros
-        .filter((m) => publicados.has(m.productoId))
-        .map((m) => ({ productoId: m.productoId, nombreEnLaFamilia: m.nombreEnLaFamilia }));
-      return productos.length < 2 ? [] : [{ id: f.id, nombre: f.nombre, productos }];
+      const miembros = f.miembros.flatMap((m) => {
+        const producto = publicados.get(m.productoId);
+        if (producto === undefined) return [];
+        const lista = listaDePreciosDelProducto(producto);
+        return lista.ok ? [{ m, lista: lista.valor }] : [];
+      });
+      const forma = formaDeFamilia({
+        familiaActiva: f.activa,
+        agruparEnCarta: f.agruparEnCarta,
+        formaElegida: f.formaEnLaCarta ?? null,
+        miembros: miembros.map(({ m, lista }) => ({
+          productoId: m.productoId,
+          seccionId,
+          activo: true,
+          oculto: false,
+          // El orden de la medida es su lugar en el producto; el precio, el final de esa medida (base + recargo), como texto exacto.
+          medidas: lista.tamanos.map((t, orden) => ({
+            nombre: t.nombre,
+            orden,
+            precio: t.precio.monto,
+          })),
+          precio: lista.tamanos.length === 0 ? lista.precioDeLista.monto : null,
+        })),
+      });
+      if (forma.forma === "SUELTOS") return [];
+      return [
+        {
+          id: f.id,
+          nombre: f.nombre,
+          productos: miembros.map(({ m }) => ({
+            productoId: m.productoId,
+            nombreEnLaFamilia: m.nombreEnLaFamilia,
+          })),
+          forma:
+            forma.forma === "LINEA"
+              ? { tipo: "LINEA", aparte: forma.aparte ?? [] }
+              : forma.forma === "TABLA"
+                ? { tipo: "TABLA", medidas: forma.medidas }
+                : forma.forma === "LISTA"
+                  ? { tipo: "LISTA" }
+                  : { tipo: "EN_FILA" },
+        },
+      ];
     })
     .sort((a, b) => {
       const claveA = `${claveDeNombre(a.nombre)}\u0000${a.id}`;
@@ -274,7 +319,11 @@ export function armarVidrieraPublicada(
         return publicado === null ? [] : [publicado];
       });
       if (productos.length === 0) return [];
-      const familias = familiasDeLaSeccion(leida, seccion.id, new Set(productos.map((p) => p.id)));
+      const familias = familiasDeLaSeccion(
+        leida,
+        seccion.id,
+        new Map(productos.map((p) => [p.id, p] as const)),
+      );
       // Sin familias agrupadas la sección sale exactamente como antes (sin la clave): nada cambia para una carta que no las usa.
       return [
         {
