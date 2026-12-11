@@ -64,7 +64,7 @@ describe("PantallaDeCartaEnLinea", () => {
     }
   });
 
-  it("muestra el estado, «Poner en línea», los campos con sus valores, la dirección, «Descargar QR» (un SVG), el contador y los motivos", async () => {
+  it("muestra el estado, «Poner en línea», los campos con sus valores, la dirección, «Descargar QR» (un botón que baja un PNG), el contador y los motivos", async () => {
     await render(pantalla());
     await expect.element(page.getByText("Fuera de línea")).toBeVisible();
     await expect.element(page.getByRole("button", { name: "Poner en línea" })).toBeEnabled();
@@ -72,9 +72,8 @@ describe("PantallaDeCartaEnLinea", () => {
     await expect.element(page.getByLabelText("Rubro")).toHaveValue("Parrilla");
     await expect.element(page.getByLabelText("Lugar")).toHaveValue("Huinganco");
     await expect.element(page.getByText("https://app.ejemplo.test/CODIGO")).toBeVisible();
-    const descargar = page.getByRole("link", { name: "Descargar QR" });
-    await expect.element(descargar).toHaveAttribute("download", "qr-de-la-carta.svg");
-    expect(descargar.element().getAttribute("href")).toMatch(/^data:image\/svg\+xml/);
+    await expect.element(page.getByRole("button", { name: "Descargar QR" })).toBeVisible();
+    expect(document.querySelector("a[download]")).toBeNull();
     await expect.element(page.getByText("Salen 12 productos")).toBeVisible();
     expect(document.body.textContent).toContain("Sin precio · 2");
     expect(document.body.textContent).toContain("No disponible");

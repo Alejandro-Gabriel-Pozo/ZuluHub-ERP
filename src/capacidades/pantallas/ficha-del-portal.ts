@@ -136,7 +136,7 @@ export const FICHA_DEL_PORTAL = {
     },
     "catalogo.accion.copiar": { usos: ["botón que copia la dirección"], fuente: YA_APROBADO },
     "vidriera.producto.enlace_copiado": { usos: ["aviso al copiar"], fuente: YA_APROBADO },
-    "catalogo.carta.descargar_qr": { usos: ["enlace que descarga el QR"], fuente: YA_APROBADO },
+    "catalogo.carta.descargar_qr": { usos: ["botón que descarga el QR"], fuente: YA_APROBADO },
     "catalogo.accion.guardar": { usos: ["botón de guardar"], fuente: YA_APROBADO },
     "catalogo.carta.quitar": { usos: ["botón de quitar el logo y la imagen"], fuente: YA_APROBADO },
     "catalogo.carta.colores": { usos: [USO], fuente: YA_APROBADO },

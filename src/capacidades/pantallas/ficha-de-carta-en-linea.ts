@@ -136,7 +136,7 @@ export const FICHA_DE_CARTA_EN_LINEA = {
     "catalogo.carta.direccion": { usos: ["título de la dirección pública"], fuente: DE_LA_CARTA },
     "catalogo.accion.copiar": { usos: ["botón que copia la dirección"], fuente: DE_LA_CARTA },
     "vidriera.producto.enlace_copiado": { usos: ["aviso al copiar"], fuente: DE_LA_CARTA },
-    "catalogo.carta.descargar_qr": { usos: ["enlace que descarga el QR"], fuente: DE_LA_CARTA },
+    "catalogo.carta.descargar_qr": { usos: ["botón que descarga el QR"], fuente: DE_LA_CARTA },
     "catalogo.carta.no_disponible": {
       usos: ["bajo la dirección mientras la carta está fuera de línea"],
       fuente: DE_LA_CARTA,
