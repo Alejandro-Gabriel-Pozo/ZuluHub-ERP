@@ -58,7 +58,12 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     expect(r?.status()).toBe(200);
     const principal = pagina.getByRole("main");
     expect(await principal.getByRole("button", { name: "Agregar habitación" }).count()).toBe(0);
-    await principal.getByRole("link", { name: "Tipos de habitación" }).click();
+    // «Tipos de habitación» figura dos veces: como pestaña (en la navegación de Reservas) y como el enlace que reemplaza a «Agregar habitación». Se distinguen por región y por el aspecto de acción.
+    const pestanas = principal.getByRole("navigation", { name: "Reservas" });
+    expect(await pestanas.getByRole("link", { name: "Tipos de habitación" }).count()).toBe(1);
+    await principal
+      .locator("a[data-variante='primaria']", { hasText: "Tipos de habitación" })
+      .click();
     await pagina.waitForURL("**/reservas/tipos-de-habitacion");
     expect(pagina.url()).toBe(`${mundo.url}/reservas/tipos-de-habitacion`);
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
