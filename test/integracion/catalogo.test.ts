@@ -1128,10 +1128,11 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "agrupar_en_carta",
             "agrupar_en_pos",
             "destacada",
+            "forma_en_la_carta",
             "nombre",
             "nombre_clave",
             "orden",
-          ].map((c) => `pedernal_app:familia_de_producto.${c}`), // 0079 y 0081
+          ].map((c) => `pedernal_app:familia_de_producto.${c}`), // 0079, 0081 y 0163
           ...["actualizado_en", "actualizado_por", "destacado", "orden"].map(
             (c) => `pedernal_app:lugar_en_carta_de_producto.${c}`,
           ), // 0081
@@ -1679,6 +1680,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "creado_por",
           "destacada",
           "empresa_id",
+          // Sin `forma_en_la_carta` (0163): la familia nace sin forma elegida y esa columna solo se cambia con UPDATE (el INSERT no la otorga).
           "id",
           "nombre",
           "nombre_clave",
@@ -2336,6 +2338,10 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           // 0038: salón y comandas nacen sin valores a mano (los contadores y `creado_en` de lo que se mueve los pone la base)
           "linea_cuenta.importe_fijo",
           "linea_cuenta.nombre_de_cocina",
+          // 0165: el período de servicio y el encuadre los escribe solo el caso de uso de reservas, al agregar el renglón.
+          "linea_cuenta.encuadre",
+          "linea_cuenta.periodo_desde",
+          "linea_cuenta.periodo_hasta",
           ...[
             "anulado_en",
             "anulado_por",

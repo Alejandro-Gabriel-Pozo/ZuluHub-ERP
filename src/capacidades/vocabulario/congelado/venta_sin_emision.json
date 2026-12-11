@@ -252,6 +252,59 @@
       "decision": "DEC-CVC-046"
     }
   },
+  "ventas_cargadas.accion.anular": {
+    "porDefecto": "Anular",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-anular-comprobante.ts",
+        "nombre": "textosDeAnularComprobante"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.anular.titulo": {
+    "porDefecto": "Anular · {comprobante}",
+    "marcadores": ["comprobante"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-anular-comprobante.ts",
+        "nombre": "textosDeAnularComprobante"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.anular.motivo": {
+    "porDefecto": "Motivo",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-anular-comprobante.ts",
+        "nombre": "textosDeAnularComprobante"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.anular.primero_la_nota": {
+    "porDefecto": "Primero se anula la nota.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-anular-comprobante.ts",
+        "nombre": "textosDeAnularComprobante"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-049"
+    }
+  },
   "ventas_cargadas.error.factura_con_notas": {
     "porDefecto": "No se puede anular: tiene notas vigentes.",
     "fuente": {

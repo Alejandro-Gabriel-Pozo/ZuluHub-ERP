@@ -414,9 +414,10 @@ describe.skipIf(base === null)("captación: lo que la migración declara", () =>
     });
 
     it("sobre las dos tablas nuevas hay solo estas políticas: las de la landing y las cuatro de la plataforma", async () => {
+      // Sin las `lectura_*` de 0164: su copia exacta la prueba rol-de-plataforma-de-lectura-migracion.test.ts.
       const r = await filas<{ p: string }>(
         `select format('%s.%s:%s:%s:%s', tablename, policyname, cmd, permissive, array_to_string(roles, '+')) as p
-         from pg_policies where schemaname = 'public' and tablename = any($1) order by 1`,
+         from pg_policies where schemaname = 'public' and tablename = any($1) and 'pedernal_plataforma_lectura' <> all (roles) order by 1`,
         [[...TABLAS]],
       );
       expect(r.map((f) => f.p).sort()).toEqual(

@@ -8,6 +8,7 @@ import {
   unidadDelRenglon,
 } from "../dominio/factura-de-ticket";
 import { ticketId, type TicketId } from "../dominio/identificadores";
+import { periodoDeLaFactura } from "../dominio/periodo-de-servicio";
 import { consultarComprobanteDelTicket } from "./comprobante-vigente-del-ticket";
 import { exigirAlcance, exigirUuid, prepararComando, traducir } from "./comun";
 import type { DependenciasDeVentas, TxDeVentas } from "./contrato";
@@ -110,6 +111,12 @@ async function emitir(
   const intento = documentos.reduce((mayor, d) => Math.max(mayor, d.intento), 0) + 1;
   const datos = await tx.lecturasDeVentas.ticketParaFacturar(empresaId, ticket.id);
   if (datos === null) return err("TICKET_NO_ENCONTRADO");
+  // El período de la factura sale de los renglones congelados del ejemplar vigente. Un ticket mixto (con y sin período, o de encuadres distintos) NO se emite: falla
+  // antes de llamar a fiscal y revierte todo, y jamás cae a «productos» por las dudas.
+  const periodo = periodoDeLaFactura(datos.renglones);
+  if (!periodo.ok) return periodo;
+  // Hasta el PR-2 fiscal no emite servicios con período: un ticket con período no se factura (nunca como «productos»). El PR-2 saca esta línea.
+  if (periodo.valor !== null) return err("PERIODO_NO_SOPORTADO");
   const origen = origenDeLaFactura(ticket.id, intento, datos.ejemplarVigenteId);
   const comprobanteId = comprobanteIdDeLaFactura(ticket.id, intento);
   const salida = await facturador.emitirEnTx(tx, contexto, {
@@ -126,6 +133,7 @@ async function emitir(
       alicuota: r.alicuota,
     })),
     totalEsperado: datos.total,
+    periodoDeServicio: periodo.valor,
   });
   if (!salida.ok) return err({ error: "FACTURACION_FALLIDA", causa: salida.error });
 

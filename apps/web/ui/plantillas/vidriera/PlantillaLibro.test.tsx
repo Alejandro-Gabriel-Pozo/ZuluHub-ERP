@@ -863,27 +863,27 @@ describe("PlantillaLibro: familias (FAM-2c/2d; maqueta familias.html, estado por
   const zero = producto("Coca-Cola Zero 500 cc", 3, "$ 2.200");
   const pomelo = producto("Aquarius Pomelo 500 cc", 4, "$ 2.200");
   const sprite = producto("Sprite 500 cc", 5, "$ 2.200");
-  const espresso = producto("Espresso", 6, "desde Chico $ 2.000", [
+  const espresso = producto("Espresso", 6, "desde $ 2.000", [
     ["Chico", "$ 2.000"],
     ["Mediano", "$ 2.300"],
     ["Grande", "$ 2.600"],
   ]);
-  const lagrima = producto("Lágrima", 7, "desde Chico $ 2.200", [
+  const lagrima = producto("Lágrima", 7, "desde $ 2.200", [
     ["Chico", "$ 2.200"],
     ["Mediano", "$ 2.500"],
     ["Grande", "$ 2.800"],
   ]);
-  const latte = producto("Latte", 8, "desde Chico $ 2.600", [
+  const latte = producto("Latte", 8, "desde $ 2.600", [
     ["Chico", "$ 2.600"],
     ["Grande", "$ 3.200"],
   ]);
-  const rubia = producto("Cerveza rubia", 9, "desde Chico $ 3.000", [
+  const rubia = producto("Cerveza rubia", 9, "desde $ 3.000", [
     ["Chico", "$ 3.000"],
     ["Mediano", "$ 3.800"],
     ["Grande", "$ 4.500"],
     ["Jarra", "$ 9.000"],
   ]);
-  const negra = producto("Cerveza negra", 10, "desde Chico $ 3.200", [
+  const negra = producto("Cerveza negra", 10, "desde $ 3.200", [
     ["Chico", "$ 3.200"],
     ["Mediano", "$ 4.000"],
     ["Grande", "$ 4.700"],
@@ -906,7 +906,7 @@ describe("PlantillaLibro: familias (FAM-2c/2d; maqueta familias.html, estado por
   }
   const gaseosas: Familia = {
     nombre: "Gaseosa 500 cc",
-    forma: { tipo: "LINEA", precio: "$ 2.200" },
+    forma: { tipo: "LINEA", precio: "$ 2.200", aparte: [] },
     productos: miembros([zero, "Coca-Cola"], [sprite, "Sprite"], [pomelo, null]),
   };
   const cafe: Familia = {
@@ -977,6 +977,54 @@ describe("PlantillaLibro: familias (FAM-2c/2d; maqueta familias.html, estado por
     expect(nombres.getBoundingClientRect().height).toBeGreaterThan(
       parseFloat(estilo.lineHeight) * 1.5,
     );
+  });
+
+  it("Descripción con precios distintos: el producto con otro precio va aparte debajo de la línea, con su nombre y su precio", async () => {
+    entorno();
+    const fanta = producto("Fanta 500 cc", 11, "$ 2.400");
+    const f: Familia = {
+      nombre: "Gaseosa 500 cc",
+      forma: {
+        tipo: "LINEA",
+        precio: "$ 2.200",
+        aparte: [{ producto: fanta, nombreEnLaFamilia: "Fanta" }],
+      },
+      productos: miembros([zero, "Coca-Cola"], [sprite, "Sprite"], [fanta, "Fanta"]),
+    };
+    await abrir(carta([zero, sprite, fanta], [f]));
+    await irALaSeccion(1);
+    const titulo = hoja().querySelector("h3") as HTMLElement;
+    expect(titulo.nextElementSibling?.textContent).toBe("$ 2.200");
+    const nombres = titulo.parentElement?.nextElementSibling as HTMLElement;
+    expect(nombres.textContent).toBe("Coca-Cola, Sprite");
+    const aparte = hoja().querySelector("li li") as HTMLElement;
+    expect(aparte.querySelector("a")?.textContent).toBe("Fanta");
+    expect(aparte.querySelector("[class*='precio']")?.textContent).toBe("$ 2.400");
+    expect(hoja().querySelectorAll("a[data-segmento]")).toHaveLength(1);
+    expect(precios()).toEqual(["$ 2.200", "$ 2.400"]);
+  });
+
+  it("En fila: el título y una línea por producto con su nombre dentro de la familia y su precio", async () => {
+    entorno();
+    const f: Familia = {
+      nombre: "Gaseosa 500 cc",
+      forma: { tipo: "EN_FILA" },
+      productos: miembros([zero, "Coca-Cola"], [sprite, null]),
+    };
+    await abrir(carta([zero, sprite], [f]));
+    await irALaSeccion(1);
+    const titulo = hoja().querySelector("h3") as HTMLElement;
+    expect(titulo.textContent).toBe("Gaseosa 500 cc");
+    const grupo = hoja().querySelector(`ul[aria-labelledby="${titulo.id}"]`) as HTMLElement;
+    expect(
+      Array.from(grupo.querySelectorAll("li")).map((li) => [
+        li.querySelector("a")?.textContent,
+        li.querySelector("[class*='precio']")?.textContent,
+      ]),
+    ).toEqual([
+      ["Coca-Cola", "$ 2.200"],
+      ["Sprite 500 cc", "$ 2.200"],
+    ]);
   });
 
   it("Café, tabla: el encabezado lleva el nombre de la familia y las medidas; cada fila, el producto con su precio por medida; la medida que falta queda vacía", async () => {
