@@ -98,6 +98,7 @@ describe.skipIf(base === null)("la ficha de una familia desde la web", () => {
       "agruparEnPos",
       "formaElegida",
       "id",
+      "mayorPrecioPrimero",
       "miembros",
       "nombre",
       "version",
@@ -173,6 +174,34 @@ describe.skipIf(base === null)("la ficha de una familia desde la web", () => {
     expect([primera.yaEstaba, segunda.yaEstaba]).toEqual([false, true]);
     expect(await ficha(e.gerente, id)).toMatchObject({ agruparEnCarta: true, agruparEnPos: false });
     expect(await auditorias(e, "FAMILIA_EDITADA")).toBe(1);
+  });
+
+  it("«Mayor precio primero» viaja con los interruptores como estado: se enciende, repetirlo no escribe ni audita, y un valor que no es sí o no es el genérico", async () => {
+    const e = await c.escenario();
+    const id = await familia(e, "Vinos");
+    const { version } = await ficha(e.gerente, id);
+    const pedido = {
+      familiaId: id,
+      versionEsperada: version,
+      agruparEnCarta: true,
+      agruparEnPos: true,
+      mayorPrecioPrimero: true,
+    };
+    const primera = datoDe(await guardarLosInterruptores(d, e.gerente, pedido));
+    const segunda = datoDe(await guardarLosInterruptores(d, e.gerente, pedido));
+    expect([primera.yaEstaba, segunda.yaEstaba]).toEqual([false, true]);
+    expect(await ficha(e.gerente, id)).toMatchObject({ mayorPrecioPrimero: true });
+    expect(await auditorias(e, "FAMILIA_EDITADA")).toBe(1);
+    // Sin la clave no cambia lo que ya estaba.
+    const sinClave = { ...pedido, versionEsperada: (await ficha(e.gerente, id)).version };
+    delete (sinClave as { mayorPrecioPrimero?: boolean }).mayorPrecioPrimero;
+    expect(datoDe(await guardarLosInterruptores(d, e.gerente, sinClave)).yaEstaba).toBe(true);
+    expect(await ficha(e.gerente, id)).toMatchObject({ mayorPrecioPrimero: true });
+    expect(
+      codigoDe(
+        await guardarLosInterruptores(d, e.gerente, { ...pedido, mayorPrecioPrimero: "si" }),
+      ),
+    ).toBe(GENERICO);
   });
 
   it("idempotencia: agregar lo que ya está y quitar lo que ya no está son yaEstaba y no escriben", async () => {

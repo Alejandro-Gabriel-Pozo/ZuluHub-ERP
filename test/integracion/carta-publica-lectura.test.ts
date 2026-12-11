@@ -324,6 +324,7 @@ describe.skipIf(base === null)("lectura pública de la carta (0044) con el rol r
           "empresa_id",
           "forma_en_la_carta",
           "id",
+          "mayor_precio_primero",
           "nombre",
           "orden",
         ),

@@ -5,7 +5,12 @@ import type { LecturasDeCatalogo } from "./contrato";
  * La familia a la que pertenece un producto en el POS (FAM-3): lo que la pantalla necesita para dibujar UN renglón que se despliega. La pantalla no decide nada de la familia:
  * recibe esto ya resuelto (la familia está activa, agrupa en el POS y el producto es miembro vigente).
  */
-export type FamiliaDelProducto = Readonly<{ id: string; nombre: string }>;
+export type FamiliaDelProducto = Readonly<{
+  id: string;
+  nombre: string;
+  /** «Mayor precio primero» (0169): sus productos salen de mayor a menor precio en el desplegable; `false` = el orden de la familia. Lo decide el servidor: la pantalla solo ordena. */
+  mayorPrecioPrimero: boolean;
+}>;
 
 export type PertenenciaAFamilia = Readonly<{
   familia: FamiliaDelProducto;
@@ -30,7 +35,11 @@ export async function familiasDelPosPorProducto(
   for (const { familia } of candidatas) {
     for (const m of await tx.familias.miembrosVigentes(empresa, familia.id)) {
       porProducto.set(m.productoId, {
-        familia: { id: familia.id, nombre: familia.nombre },
+        familia: {
+          id: familia.id,
+          nombre: familia.nombre,
+          mayorPrecioPrimero: familia.mayorPrecioPrimero,
+        },
         nombreEnLaFamilia: m.nombreEnLaFamilia,
         posicion: m.posicion,
       });
