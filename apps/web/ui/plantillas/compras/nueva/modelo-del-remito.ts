@@ -19,3 +19,12 @@ export function alEscribirElRemito(
   }
   return { remito: nuevo, fechaSugerida };
 }
+
+/**
+ * El remito a medio llenar (H10 de Usuario 0): alguno de sus tres datos escrito y otro vacío. El servidor lo rechaza («La fecha no es válida» al apretar), así que «Comprar» no se enciende hasta completarlo o dejarlo
+ * en blanco («sin remito»). Solo mira que estén o no estén escritos: el formato y la validez de cada dato los decide el servidor.
+ */
+export const remitoAMedias = (r: RemitoEscrito): boolean => {
+  const escritos = [r.puntoDeVenta, r.numero, r.fecha].filter((v) => v.trim() !== "").length;
+  return escritos > 0 && escritos < 3;
+};
