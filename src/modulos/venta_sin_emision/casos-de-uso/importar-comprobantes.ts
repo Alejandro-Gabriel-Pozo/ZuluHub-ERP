@@ -3,7 +3,6 @@ import { err, ok } from "../../../primitivas/resultado/resultado";
 import type {
   FilaConProblema,
   FilaDeComprobanteImportado,
-  MotivoDeFilaConProblema,
 } from "../dominio/importacion/fila-importada";
 import type { PuntoDeVentaExterno } from "../persistencia/repositorio-de-puntos";
 import { dejarConstancia, prepararCaso } from "./comun";
