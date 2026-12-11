@@ -58,6 +58,11 @@
   color: var(--color-texto-suave);
 }
 
+/* El detalle de lo que lleva cada cuenta de una mesa dividida: ocupa el renglón entero, bajo «Cuenta N · importe · estado». */
+.detalle {
+  flex: 1 1 100%;
+}
+
 .importe {
   font-weight: var(--tipo-peso-fuerte);
 }

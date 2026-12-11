@@ -155,6 +155,32 @@ describe("armarLaMesa", () => {
     expect(m.cuentasHijas[3]?.totalACobrar).toBeNull();
   });
 
+  it("cada cuenta hija trae lo que lleva (H11): el plato con su cantidad, su nota y su importe, sin tocar el reparto", () => {
+    const compartida = linea({ lineaId: "c", comanda: "ENVIADA", compartida: true });
+    const propia = linea({ lineaId: "p", comanda: "ENVIADA", numeroDeEnvio: 1 });
+    const m = armarLaMesa(
+      {},
+      ficha({
+        estado: "OCUPADA",
+        cuentas: [
+          {
+            cuentaId: "h1",
+            parte: 1,
+            cobrada: false,
+            total: ARS("9.00"),
+            lineas: [propia, compartida],
+          },
+          { cuentaId: "h2", parte: 2, cobrada: false, total: ARS("1.00"), lineas: [] },
+        ],
+      }),
+    );
+    expect(m.cuentasHijas[0]?.platos.map((p) => [p.id, p.nota, p.importe === null])).toEqual([
+      ["p", "Envío 1", false],
+      ["c", "Compartido", true],
+    ]);
+    expect(m.cuentasHijas[1]?.platos).toEqual([]);
+  });
+
   it("«Dividir la cuenta» solo se ofrece con platos y TODOS enviados y el total en pesos", () => {
     const f = ficha();
     const unica = f.cuentas[0];
