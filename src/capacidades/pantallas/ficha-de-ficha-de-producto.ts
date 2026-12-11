@@ -124,6 +124,10 @@ export const FICHA_DE_FICHA_DE_PRODUCTO = {
       usos: ["cuerpo del diálogo que confirma al tildar «Se controla el stock»"],
       fuente: DEL_DUENO,
     },
+    "catalogo.control_de_stock.activar_sin_receta": {
+      usos: ["cuerpo del diálogo que confirma al tildar «Se controla el stock» en una reventa"],
+      fuente: DEL_DUENO,
+    },
     "catalogo.control_de_stock.apagar": {
       usos: ["cuerpo del diálogo que confirma al destildar «Se controla el stock»"],
       fuente: DEL_DUENO,

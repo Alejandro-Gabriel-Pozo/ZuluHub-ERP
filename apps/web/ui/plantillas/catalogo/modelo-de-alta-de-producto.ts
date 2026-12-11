@@ -56,7 +56,7 @@ export type AltaArmada = Readonly<{
 }>;
 
 /** La clase que ofrece la casilla al crear: la reventa. Una sola fuente: la usan este modelo y el formulario. */
-export const CLASE_QUE_OFRECE_EL_CONTROL = "REVENTA";
+const CLASE_QUE_OFRECE_EL_CONTROL = "REVENTA";
 
 export function armarElAlta(
   o: OpcionesDelAltaDeLaPantalla,
