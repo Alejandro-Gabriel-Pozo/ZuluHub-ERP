@@ -89,5 +89,23 @@
   "error.referencia": {
     "porDefecto": "Referencia: {referencia}",
     "marcadores": ["referencia"]
+  },
+  "catalogo.ficha.guardada": {
+    "porDefecto": "Guardado",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/app/s/app/(operacion)/catalogo/productos/[id]/page.tsx",
+        "nombre": "PaginaDeLaFichaDeUnProducto"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/app/s/app/(operacion)/catalogo/productos/[id]/precios/page.tsx",
+        "nombre": "PaginaDeLosPreciosDeUnProducto"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-037"
+    }
   }
 }

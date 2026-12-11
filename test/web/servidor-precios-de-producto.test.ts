@@ -109,7 +109,7 @@ describe("cambiarElPrecio", () => {
   it("si sale bien, vuelve a los precios del producto tras escribir una vez con el contexto del servidor", async () => {
     await expect(
       cambiarElPrecio(ID, CLAVE, VISTO, formulario({ precio: "14000.00" })),
-    ).rejects.toThrow(`${REDIRIGIO} /catalogo/productos/${ID}/precios`);
+    ).rejects.toThrow(`${REDIRIGIO} /catalogo/productos/${ID}/precios?guardado=1`);
     expect(mundo.contextos).toEqual([CONTEXTO]);
     expect(mundo.cambios).toEqual([
       {
