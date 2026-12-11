@@ -40,9 +40,10 @@ $$;
 -- ---------------------------------------------------------------------------------------------
 -- 1. Qué ata a un producto a su clase. NULL = nada lo ata.
 -- ---------------------------------------------------------------------------------------------
--- VOLATILE a propósito (no STABLE ni IMMUTABLE): una función STABLE usa la foto (snapshot) del UPDATE que la dispara, tomada ANTES de esperar el `FOR UPDATE` de `producto_validar`;
--- una fila atada que otra transacción confirmó mientras esperábamos el bloqueo no se vería y el cambio de clase pasaría igual. Con VOLATILE (el valor por omisión) cada consulta interna
--- toma una foto nueva en READ COMMITTED y ve lo confirmado hasta ese instante. Lo prueba `test/integracion/producto-cambio-de-clase-concurrencia.test.ts`.
+-- VOLATILE a propósito (no STABLE ni IMMUTABLE), por defensa: una función STABLE usa la foto (snapshot) de la sentencia que la llama; VOLATILE toma una foto nueva en cada consulta interna
+-- (READ COMMITTED) y ve siempre lo confirmado hasta ese instante, sin depender de DESDE DÓNDE la llamen. Hoy la llama `producto_validar` DESPUÉS de esperar su `FOR UPDATE`, en una sentencia
+-- propia con foto nueva, así que con STABLE también andaría (medido: la prueba de concurrencia pasa igual); VOLATILE evita que un cambio futuro (llamarla dentro de la misma sentencia del
+-- UPDATE, por ejemplo) reabra la carrera sin que nadie lo note. Lo prueba `test/integracion/producto-cambio-de-clase-migracion.test.ts` (la carrera en los dos órdenes).
 CREATE FUNCTION producto_clase_atada(p_empresa uuid, p_producto uuid) RETURNS text LANGUAGE plpgsql VOLATILE
   SET search_path = pg_catalog, public, pg_temp AS
 $$
