@@ -107,6 +107,10 @@
     "apps/web/servidor/ventas-cargadas.ts",
     "apps/web/ui/plantillas/ventas-cargadas/*"
   ],
+  "test/web/ficha-de-anular-comprobante.test.ts": [
+    "apps/web/app/s/app/(operacion)/ventas-cargadas/**",
+    "apps/web/ui/plantillas/ventas-cargadas/*"
+  ],
   "test/web/ficha-de-carga-de-comprobante.test.ts": [
     "apps/web/app/s/app/(operacion)/ventas-cargadas/cargar/page.tsx",
     "apps/web/ui/plantillas/ventas-cargadas/*"

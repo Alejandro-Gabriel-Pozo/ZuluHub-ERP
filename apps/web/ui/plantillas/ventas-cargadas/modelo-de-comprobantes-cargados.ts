@@ -256,7 +256,14 @@ export type DetalleArmado = Readonly<{
   /** Los conceptos con su importe; `null` en un tipo sin tratamiento de libro IVA (solo el total). */
   conceptos:
     readonly Readonly<{ nombre: string; alicuota: string | null; importe: string }>[] | null;
-  notas: readonly Readonly<{ id: string; href: string; titulo: string; importe: string }>[];
+  /** `vigente`: la nota no está anulada (una factura con notas vigentes no se anula ni se corrige). */
+  notas: readonly Readonly<{
+    id: string;
+    href: string;
+    titulo: string;
+    importe: string;
+    vigente: boolean;
+  }>[];
   historia: readonly string[];
 }>;
 
@@ -362,6 +369,7 @@ export function armarElDetalle(
       href: rutaDelComprobanteCargado(n.id),
       titulo: nombreDelComprobante(n.tipo, n.puntoNumero, n.numero),
       importe: formatearImporte(n.importe),
+      vigente: n.estado !== "ANULADO",
     })),
     historia,
   };
