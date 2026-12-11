@@ -473,3 +473,47 @@ describe("listaDePreciosDelProducto: errores tipados, nunca excepciones", () => 
     ).toThrow(TypeError);
   });
 });
+
+describe("listaDePreciosDelProducto: la descripción de una opción", () => {
+  const conGrupos = producto({
+    precioBase: "1000",
+    obligatorios: [
+      {
+        titulo: "Guarnición",
+        opciones: [
+          { nombre: "Puré", recargo: "0", descripcion: "Casero" },
+          { nombre: "Ensalada", recargo: "0" },
+        ],
+      },
+    ],
+    adicionales: [
+      {
+        titulo: "Extras",
+        opciones: [
+          { nombre: "Huevo", recargo: "400", descripcion: "Frito" },
+          { nombre: "Queso", recargo: "300" },
+        ],
+      },
+    ],
+  });
+
+  it("sale con la opción que la tiene, en obligatorios y en adicionales", () => {
+    const l = lista(conGrupos);
+    expect(l.obligatorios[0]?.opciones[0]).toEqual({
+      nombre: "Puré",
+      recargo: null,
+      descripcion: "Casero",
+    });
+    expect(l.adicionales[0]?.opciones[0]).toEqual({
+      nombre: "Huevo",
+      recargo: ARS("400.00"),
+      descripcion: "Frito",
+    });
+  });
+
+  it("la opción que no la tiene no lleva la clave (ni vacía ni indefinida)", () => {
+    const l = lista(conGrupos);
+    expect(Object.keys(l.obligatorios[0]?.opciones[1] ?? {})).toEqual(["nombre", "recargo"]);
+    expect(Object.keys(l.adicionales[0]?.opciones[1] ?? {})).toEqual(["nombre", "recargo"]);
+  });
+});
