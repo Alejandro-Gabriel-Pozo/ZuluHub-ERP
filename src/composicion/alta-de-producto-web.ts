@@ -33,7 +33,7 @@ import type { Web } from "./web";
  *  - **La materia prima nueva nace controlando stock** (E1-01, dueño): sin esto una compra de la materia prima mostraba «Entra a tu stock» y no movía nada. Después de crear, `controlarArticulo` (su propio
  *    permiso: `articulos.controlar`, con alcance sobre toda la empresa). Son dos transacciones (catálogo y stock son módulos distintos): si se corta entre las dos queda el producto creado y sin controlar
  *    (consistente), y repetir el mismo pedido termina el control sin duplicar nada (`yaEstaba`). Sin el permiso de controlar el producto SE CREA igual y la respuesta dice `sinControlar: true`. Las
- *    otras clases no cambian.
+ *    La reventa nace sin controlar, igual que antes, salvo que la persona tilde «Se controla el stock» en el alta (H9): entonces sigue el mismo camino que la materia prima. Las otras clases no cambian.
  *  - **Nada de más sale.** Lo ofrecido sale por lista blanca campo por campo.
  *  - **Todo resultado sale por el camino común** (`aRespuesta`, ADR-016, con `traducirErrorDeCatalogo`): un fallo inesperado sale sin detalle y con referencia.
  */
@@ -100,8 +100,9 @@ const SIN_CONTROL: ReadonlySet<unknown> = new Set([
   "SUCURSAL_FUERA_DE_ALCANCE",
 ]);
 
-/** Las clases que nacen controlando stock: hoy solo la materia prima (decisión del dueño, E1-01). */
-const NACE_CONTROLANDO_STOCK = "MATERIA_PRIMA";
+/** Las que nacen controlando stock: la materia prima siempre (dueño, E1-01) y la reventa solo si la persona tildó «Se controla el stock» al crearla (H9 de Usuario 0; sin tildar nace como siempre, sin controlar). */
+const naceControlandoStock = (p: Readonly<{ claseDeUso: string; seControlaElStock: boolean }>) =>
+  p.claseDeUso === "MATERIA_PRIMA" || (p.claseDeUso === "REVENTA" && p.seControlaElStock);
 
 function errorDelControl(error: unknown, d: DependenciasDeAltaDeProductoWeb): ErrorPublico {
   return typeof error === "string" && error !== "ERROR_DE_LA_BASE_NO_TRADUCIDO"
@@ -135,7 +136,7 @@ export async function crearElProducto(
     );
     if (!respuesta.ok) return respuesta;
     const { productoId, yaExistia } = respuesta.dato;
-    if (pedido.valor.claseDeUso !== NACE_CONTROLANDO_STOCK) {
+    if (!naceControlandoStock(pedido.valor)) {
       return { ok: true, dato: { productoId, yaExistia, controlado: false, sinControlar: false } };
     }
     const control = await d.casosDeUsoDeStock().controlarArticulo(contexto, { productoId });

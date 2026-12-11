@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-036",
+  "fecha": "2026-12-11",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "El precio de lista con más de un precio dice «desde $ 2.000», sin el nombre de la medida. Es una prueba y se puede revertir. Reemplaza «desde Chico $ 2.000» (12/11) en la carta pública.",
+  "que_cambia": "Libro, Lista y tarjeta dicen «desde $ 2.000» en vez de «desde Chico $ 2.000»; con una sola medida, «$ 3.000». El importe es el mínimo de siempre. Revertir: agregar la medida en textoDelPrecioDeLista.",
+  "donde": "Dueño vía Padre, 11/12/2026 («sí, pruebo de desde sin chico»); vista.ts, función textoDelPrecioDeLista."
+}

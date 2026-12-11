@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CVC-032",
+  "fecha": "2026-12-09",
+  "quien": "padre",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Lo importado guarda DOS IVA: el que informa ARCA (el principal) y el que calcula el sistema al importar (control, calculado por alícuota con la regla de redondeo vigente); la diferencia no bloquea.",
+  "que_cambia": "El contador podrá elegir cuál IVA entra al libro sin reimportar. Revertir: sacar `iva_calculado` (comprobante e importe por alícuota), que la 0166 agrega nulas.",
+  "donde": "Brief PR-CVC-7 §9b (Pedernal-docs, 11-especificaciones/briefs/ventas/PR-CVC-7-importador-desde-arca-DISENO.md); relayado por Padre el 09/12/2026; migraciones/0166_importacion_de_comprobantes_de_arca.sql"
+}

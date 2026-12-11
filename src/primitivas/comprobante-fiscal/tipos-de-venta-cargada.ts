@@ -1,3 +1,4 @@
+import { FICHA_DE_TIPO_DE_COMPROBANTE_T } from "./tipos-de-factura-t";
 import {
   FICHA_DE_TIPO_DE_COMPROBANTE,
   TIPOS_DE_COMPROBANTE_FISCAL,
@@ -53,7 +54,8 @@ export const FICHA_DE_TIPO_DE_VENTA_CARGADA: Readonly<
   ...DE_LOS_NUEVE,
   TIQUE_FACTURA_A: { letra: "A", clase: "TIQUE", codigo: 81, cargaManual: false },
   TIQUE: { letra: null, clase: "TIQUE", codigo: 83, cargaManual: false },
-  FACTURA_T: { letra: "T", clase: "FACTURA", codigo: 195, cargaManual: false },
+  // La ficha de la T es UNA sola (`tipos-de-factura-t.ts`, DEC-FIS-036): el importador y `fiscal` leen de la misma.
+  FACTURA_T: { ...FICHA_DE_TIPO_DE_COMPROBANTE_T.FACTURA_T, cargaManual: false },
 };
 
 export function esTipoDeVentaCargada(texto: string): texto is TipoDeVentaCargada {

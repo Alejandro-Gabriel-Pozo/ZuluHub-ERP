@@ -1,6 +1,6 @@
 import { sql, type Kysely } from "kysely";
 import { empresaId, type EmpresaId } from "../../../primitivas/identificadores/marca";
-import { TIPOS_DE_COMPROBANTE, type TipoDeComprobante } from "../dominio/comprobante-emitido";
+import { type TipoDeComprobante } from "../dominio/comprobante-emitido";
 import { AMBIENTES, type Ambiente } from "../dominio/comprobante-nuevo";
 import {
   emisorId,
@@ -10,7 +10,12 @@ import {
   type PuntoDeVentaId,
 } from "../dominio/identificadores";
 import type { Serie, SerieLibre } from "../dominio/numeracion";
-import { exigir, deLaLista, type ResultadoDeAlta } from "./ayudas-de-repositorio";
+import {
+  exigir,
+  deLaLista,
+  tipoDeComprobanteDeLaBase,
+  type ResultadoDeAlta,
+} from "./ayudas-de-repositorio";
 import type { FiscalDb } from "./tablas";
 
 /** Repositorio de las series de comprobantes. Salió de `repositorios.ts` al partirlo (sin cambiar una línea de lógica); las reglas comunes de los repositorios fiscales están en `repositorios.ts`. */
@@ -55,7 +60,7 @@ function aSerie(fila: FilaDeSerie): Serie {
     empresaId: empresaId(fila.empresa_id),
     puntoDeVentaId: puntoDeVentaId(fila.punto_de_venta_id),
     emisorId: emisorId(fila.emisor_id),
-    tipo: deLaLista(TIPOS_DE_COMPROBANTE, fila.tipo_comprobante, "tipo de comprobante"),
+    tipo: tipoDeComprobanteDeLaBase(fila.tipo_comprobante),
     version: fila.version,
   };
   // `bigint` llega como texto desde `pg`.

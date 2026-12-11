@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-035",
+  "fecha": "2026-12-10",
+  "quien": "sesión",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: con Descripción y precios distintos, la línea lleva el precio más frecuente (empate: el más bajo) y los otros van aparte con el suyo. Sin forma elegida rige la regla automática.",
+  "que_cambia": "Una familia que nadie toca sale como hasta hoy (precios distintos, sueltos). Revertir el criterio del precio de la línea es cambiar la función descripcion de forma-de-familia.ts. No hay opción Automático.",
+  "donde": "Padre, 10/12/2026, selector de forma; forma-de-familia.ts y migración 0163."
+}

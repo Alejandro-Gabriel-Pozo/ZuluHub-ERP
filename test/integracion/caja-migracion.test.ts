@@ -2439,6 +2439,15 @@ describe.skipIf(base === null)(
             "utf8",
           );
           // Los comprobantes de venta cargados (0154) apuntan a los medios de pago, a las sucursales y a las partes: se bajan antes que todo.
+          // La importación de ARCA (0166) agrega columnas y un lote que cuelgan del comprobante y de la importación: se baja antes que los tiques.
+          const deImportacion = await readFile(
+            join(
+              CARPETA_DE_MIGRACIONES,
+              "reversiones",
+              "0166_revertir_importacion_de_comprobantes_de_arca.sql",
+            ),
+            "utf8",
+          );
           const deTiques = await readFile(
             join(
               CARPETA_DE_MIGRACIONES,
@@ -2460,6 +2469,7 @@ describe.skipIf(base === null)(
             "utf8",
           );
           await c.query("begin");
+          await c.query(deImportacion);
           await c.query(deTiques);
           await c.query(deVinculos);
           await c.query(deVentaSinEmision);

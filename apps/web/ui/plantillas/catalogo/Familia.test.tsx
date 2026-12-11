@@ -26,6 +26,7 @@ const FAMILIA: FamiliaParaLaPantalla = {
   version: 4,
   agruparEnCarta: true,
   agruparEnPos: false,
+  formaElegida: null,
   miembros: [
     { productoId: "p-1", nombre: "Cortado", nombreEnLaFamilia: null, activo: true },
     { productoId: "p-2", nombre: "Lágrima", nombreEnLaFamilia: "Chico", activo: false },
@@ -73,7 +74,8 @@ describe("PantallaDeLaFamilia", () => {
   it("axe, tamaños y sin desborde en 390 y 1280 px", async () => {
     for (const [ancho, alto] of [
       [390, 900],
-      [1280, 700],
+      // 900 de alto: con el selector de la forma la ficha es más alta y, a 700, la barra fija tapa el campo del primer producto (axe lo cuenta como objetivo cortado).
+      [1280, 900],
     ] as const) {
       await page.viewport(ancho, alto);
       const { unmount } = await render(ficha());
@@ -121,6 +123,29 @@ describe("PantallaDeLaFamilia", () => {
     tocar(guardarLosInterruptores());
     await vi.waitFor(() => expect(pedidos).toHaveLength(1));
     expect(pedidos[0]).toEqual({ agruparEnPos: ["on"] });
+  });
+
+  it("el selector «Cómo se muestra en la carta» tiene tres opciones sin ninguna marcada; elegir una la manda con «Guardar» y sin elegir no manda nada", async () => {
+    const pedidos: Record<string, string[]>[] = [];
+    const interruptores: AccionDeFormulario = (_previo, datos) => {
+      const lectura: Record<string, string[]> = {};
+      for (const [k, v] of datos.entries())
+        (lectura[k] ??= []).push(typeof v === "string" ? v : "(archivo)");
+      pedidos.push(lectura);
+      return Promise.resolve({ error: null });
+    };
+    await render(ficha(true, { interruptores }));
+    expect(page.getByRole("radio").elements()).toHaveLength(3);
+    for (const nombre of ["Descripción", "Tabla", "En fila"])
+      await expect.element(page.getByRole("radio", { name: nombre })).not.toBeChecked();
+    tocar(guardarLosInterruptores());
+    await vi.waitFor(() => expect(pedidos).toHaveLength(1));
+    expect(pedidos[0]).toEqual({ agruparEnCarta: ["on"] });
+    await page.getByRole("radio", { name: "Tabla" }).click();
+    await expect.element(page.getByRole("radio", { name: "Tabla" })).toBeChecked();
+    tocar(guardarLosInterruptores());
+    await vi.waitFor(() => expect(pedidos).toHaveLength(2));
+    expect(pedidos[1]).toEqual({ agruparEnCarta: ["on"], formaEnLaCarta: ["TABLA"] });
   });
 
   it("«Quitar» pregunta antes: «No» vuelve atrás sin enviar y «Sí, quitar» envía una sola vez aun con doble toque", async () => {

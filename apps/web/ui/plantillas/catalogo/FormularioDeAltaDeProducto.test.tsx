@@ -126,7 +126,7 @@ describe("FormularioDeAltaDeProducto", () => {
     ).toEqual(["UNIDAD", "GRAMO", "KILOGRAMO"]);
   });
 
-  it("no hay «Se controla el stock» ni ningún campo de más: cada campo es uno de los declarados", async () => {
+  it("sin permiso para controlar stock no hay «Se controla el stock» ni ningún campo de más: cada campo es uno de los declarados", async () => {
     await render(formulario());
     const nombres = [...document.querySelectorAll("input, select, textarea")].map((e) =>
       e.getAttribute("name"),
@@ -142,6 +142,44 @@ describe("FormularioDeAltaDeProducto", () => {
       "seccionDeCartaId",
     ]);
     expect(document.querySelector("input[type=checkbox]")).toBeNull();
+  });
+
+  it("H9: con permiso para controlar stock, «Se controla el stock» aparece solo para la reventa, sin tildar, y es accesible", async () => {
+    await render(formulario(armarElAlta(OPCIONES, {}, true)));
+    const casilla = () => page.getByRole("checkbox", { name: "Se controla el stock" });
+    // Abre en «Producto vendible»: no se ofrece.
+    expect(casilla().elements()).toHaveLength(0);
+    for (const clase of ["MATERIA_PRIMA", "INSUMO", "ELABORADO", "VENDIBLE"]) {
+      await userEvent.selectOptions(campo("¿Qué es?"), clase);
+      expect(casilla().elements()).toHaveLength(0);
+    }
+    await userEvent.selectOptions(campo("¿Qué es?"), "REVENTA");
+    await expect.element(casilla()).toBeVisible();
+    await expect.element(casilla()).not.toBeChecked();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("H9: tildada, manda `seControlaElStock=on`; sin tildar no manda nada de stock; al cambiar de clase la casilla se va y no viaja", async () => {
+    const accion = vi.fn(ok);
+    await render(formulario(armarElAlta(OPCIONES, {}, true), accion));
+    await userEvent.fill(campo("Nombre"), "Cerveza");
+    await userEvent.selectOptions(campo("¿Qué es?"), "REVENTA");
+    await userEvent.selectOptions(campo("Alícuota de IVA"), "21");
+    tocar(guardar());
+    await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(1));
+    expect((accion.mock.calls[0]?.[1] as FormData).has("seControlaElStock")).toBe(false);
+
+    await userEvent.click(page.getByRole("checkbox", { name: "Se controla el stock" }));
+    tocar(guardar());
+    await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(2));
+    expect((accion.mock.calls[1]?.[1] as FormData).get("seControlaElStock")).toBe("on");
+    expect((accion.mock.calls[1]?.[1] as FormData).get("claseDeUso")).toBe("REVENTA");
+
+    // Tildada y cambio de clase: la casilla desaparece y no viaja.
+    await userEvent.selectOptions(campo("¿Qué es?"), "VENDIBLE");
+    tocar(guardar());
+    await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(3));
+    expect((accion.mock.calls[2]?.[1] as FormData).has("seControlaElStock")).toBe(false);
   });
 
   it("el teclado recorre los campos en el orden de la maqueta y llega a «Guardar»", async () => {

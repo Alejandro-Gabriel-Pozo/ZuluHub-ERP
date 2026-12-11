@@ -15,6 +15,7 @@
   "test/arquitectura/cobrar-no-expuesto.test.ts": ["apps/**"],
   "test/arquitectura/cuenta-de-documento.test.ts": ["apps/**"],
   "test/arquitectura/declaracion-de-pantallas.test.ts": ["apps/**"],
+  "test/arquitectura/periodo-de-servicio-solo-de-reservas.test.ts": ["apps/**"],
   "test/arquitectura/ficha-obligatoria-apoyo.ts": [
     "apps/web/app/**/page.tsx",
     "apps/plataforma/app/**/page.tsx"
@@ -105,6 +106,10 @@
     "apps/web/app/s/app/acciones-de-ventas-cargadas.ts",
     "apps/web/servidor/ofertas-de-venta_sin_emision.ts",
     "apps/web/servidor/ventas-cargadas.ts",
+    "apps/web/ui/plantillas/ventas-cargadas/*"
+  ],
+  "test/web/ficha-de-anular-comprobante.test.ts": [
+    "apps/web/app/s/app/(operacion)/ventas-cargadas/**",
     "apps/web/ui/plantillas/ventas-cargadas/*"
   ],
   "test/web/ficha-de-carga-de-comprobante.test.ts": [

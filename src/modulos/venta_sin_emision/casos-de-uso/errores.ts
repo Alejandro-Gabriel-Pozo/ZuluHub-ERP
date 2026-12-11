@@ -67,6 +67,10 @@ export type ErrorDeVentaSinEmision =
   | "NOTA_DE_CREDITO_SUPERA_EL_SALDO"
   | "FACTURA_CON_NOTAS_VIGENTES"
   | "LINEAS_NO_CIERRAN"
+  // CVC-7b: la importación de comprobantes de ARCA.
+  | "ARCHIVO_INVALIDO"
+  | "ARCHIVO_DISTINTO"
+  | "IMPORTACION_NO_ENCONTRADA"
   // CVC-4a: el vínculo con los cobros de caja.
   | "COBROS_INVALIDOS"
   | "IMPORTE_CUBIERTO_INVALIDO"

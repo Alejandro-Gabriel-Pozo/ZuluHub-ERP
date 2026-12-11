@@ -15,14 +15,16 @@
  *   reimprime idéntica.
  * - 4: suma la unidad del renglón («1,250 kg»): el símbolo congelado al emitir (`comprobante_linea.unidad`) se imprime junto a la cantidad
  *   cuando hay (ventas pasa `null` para la unidad base, que no se imprime). Las versiones 1 a 3 no la llevan y reimprimen idéntico.
+ * - 5: suma el bloque de servicio (período facturado desde/hasta y fecha de vencimiento del pago) a la factura, la nota de crédito y la
+ *   de débito que lo tienen (DEC-FIS-018 a 020). Sin período, la 5 imprime igual que la 4; las versiones 1 a 4 no lo llevan y reimprimen idéntico.
  * Previene que reimprimir un AUTORIZADO muestre textos que su original no tenía. Sin migración: la columna es
  * `smallint` con `CHECK (>= 1)` (0009) y `emitir-comprobante` sella `VERSION_DE_REPRESENTACION_ACTUAL`. Chequeo:
- * los golden de la 1, la 2, la 3 y la 4 y la prueba de versiones desconocidas de `modelo-de-impresion.test.ts`.
+ * los golden de la 1, la 2, la 3, la 4 y la 5 y la prueba de versiones desconocidas de `modelo-de-impresion.test.ts`.
  */
-export const VERSIONES_SOPORTADAS: readonly number[] = [1, 2, 3, 4];
+export const VERSIONES_SOPORTADAS: readonly number[] = [1, 2, 3, 4, 5];
 
 /** La que sellan los comprobantes nuevos. */
-export const VERSION_DE_REPRESENTACION_ACTUAL = 4;
+export const VERSION_DE_REPRESENTACION_ACTUAL = 5;
 
 /** Primera versión que lleva los textos legales de la norma; las anteriores no los llevan. */
 export const PRIMERA_VERSION_CON_TEXTOS_LEGALES = 2;
@@ -54,6 +56,12 @@ export const PRIMERA_VERSION_CON_LEYENDA_DE_CONDICION = 3;
  * futura puede cambiar una sin tocar las demás. Las versiones 1 a 3 reimprimen idéntico, aunque el renglón guardado tenga unidad.
  */
 export const PRIMERA_VERSION_CON_UNIDAD = 4;
+
+/**
+ * Primera versión que lleva el bloque de servicio (el período y el vencimiento de pago que el comprobante ya guarda). Constante propia por la
+ * misma razón que el contacto. Las versiones 1 a 4 reimprimen idéntico aunque el comprobante guardado tenga período.
+ */
+export const PRIMERA_VERSION_CON_SERVICIO = 5;
 
 /** La unidad que se imprime en un renglón de un comprobante de esa versión: nada si la versión no la lleva o el renglón no tiene. */
 export const unidadSegunLaVersion = (

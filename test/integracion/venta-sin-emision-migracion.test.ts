@@ -446,6 +446,16 @@ describe.skipIf(base === null)("migración 0154: base de venta sin emisión (SQL
           join(CARPETA_DE_MIGRACIONES, "reversiones/0154_revertir_venta_sin_emision_base.sql"),
           "utf8",
         );
+        // La importación de ARCA (0166) cuelga del comprobante y de la importación: se baja antes que los tiques.
+        await c.query(
+          await readFile(
+            join(
+              CARPETA_DE_MIGRACIONES,
+              "reversiones/0166_revertir_importacion_de_comprobantes_de_arca.sql",
+            ),
+            "utf8",
+          ),
+        );
         // Los tiques y la factura T (0158) amplían los controles del comprobante: se bajan antes que el vínculo y la base.
         await c.query(
           await readFile(

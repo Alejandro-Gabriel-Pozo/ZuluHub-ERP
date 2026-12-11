@@ -312,7 +312,7 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
     ]);
   });
 
-  it("los textos de la vista imprimible son exactamente los que el dueño aprobó el 2026-11-04 (D-111)", () => {
+  it("los textos de la vista imprimible son exactamente los que el dueño aprobó: el 2026-11-04 (D-111) y, del bloque de servicio, el 2026-12-10 (DEC-FIS-018)", () => {
     expect(
       Object.fromEntries(
         claves
@@ -331,7 +331,11 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
       "fiscal.pantalla.imprimir_hoja": "Hoja {k} de {n}",
       "fiscal.pantalla.imprimir_ingresos_brutos": "Ingresos Brutos",
       "fiscal.pantalla.imprimir_descargar_pdf": "Descargar PDF",
+      "fiscal.pantalla.imprimir_periodo_desde": "Período Facturado Desde",
+      "fiscal.pantalla.imprimir_vencimiento_del_pago": "Fecha de Vto. para el pago",
     });
+    // «Hasta» es el rótulo ya aprobado del listado: el bloque de servicio lo reutiliza, sin clave nueva (una regla, un lugar).
+    expect(CATALOGO_DE_TEXTOS["fiscal.pantalla.listado_rotulo_hasta"].porDefecto).toBe("Hasta");
     expect(CATALOGO_DE_TEXTOS["fiscal.pantalla.imprimir_hoja"].marcadores).toEqual(["k", "n"]);
   });
 
