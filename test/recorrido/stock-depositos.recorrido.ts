@@ -52,15 +52,19 @@ describe.skipIf(base === null || !stockAbierto)("recorrido de depósitos de stoc
     expect(respuesta?.status()).toBe(200);
     await pagina.getByRole("link", { name: "Agregar depósito" }).waitFor();
     // En el celular el menú de Catálogo es un desplegable: «Stock» está adentro y lleva a Depósitos.
-    await pagina
+    const catalogo = pagina
       .getByRole("navigation", { name: "Navegación principal" })
-      .getByText("Catálogo")
-      .click();
+      .getByText("Catálogo");
+    await catalogo.click();
     const filaStock = pagina.getByRole("link", { name: "Stock", exact: true });
     await filaStock.waitFor();
     expect(await filaStock.getAttribute("href")).toBe("/stock/existencias");
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     expect(vigilante.tomar()).toEqual([]);
+
+    // Como la persona: vuelve a tocar «Catálogo» para cerrar el desplegable, que de lo contrario tapa el contenido de abajo.
+    await catalogo.click();
+    await filaStock.waitFor({ state: "hidden" });
 
     await pagina.getByRole("link", { name: "Agregar depósito" }).click();
     await pagina.waitForURL("**/stock/depositos/nuevo");
