@@ -1,6 +1,5 @@
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
-import { sumarDiasCiviles } from "../../src/primitivas/tiempo/fecha-civil";
 import { hoyEnArgentina } from "../../src/primitivas/tiempo/fecha-civil-hasta-hoy";
 import { EmisionFalsa } from "../utilidades/emision-falsa";
 import { receptorInscripto, renglon } from "../utilidades/facturacion";
@@ -359,11 +358,11 @@ describe.skipIf(base === null)(
       (await dueno.query<T>(texto, p)).rows;
 
     /** Carga una versión nueva como lo haría la plataforma (por el dueño de la base: la política de la plataforma se prueba en su propio archivo). */
-    const cargarTope = (importeEnCentavos: string, vigenteDesde: string) =>
+    const cargarTope = (importeEnCentavos: string, vigenteDesde: string, cargadoEn?: Date) =>
       filas(
-        `insert into tope_de_consumidor_final (numero, importe_en_centavos, moneda, vigente_desde, norma, cargado_por, motivo)
-       select coalesce(max(numero), 0) + 1, $1::bigint, 'ARS', $2::date, 'RG de prueba', 'admin-de-prueba', 'prueba' from tope_de_consumidor_final`,
-        [importeEnCentavos, vigenteDesde],
+        `insert into tope_de_consumidor_final (numero, importe_en_centavos, moneda, vigente_desde, norma, cargado_por, motivo, cargado_en)
+       select coalesce(max(numero), 0) + 1, $1::bigint, 'ARS', $2::date, 'RG de prueba', 'admin-de-prueba', 'prueba', coalesce($3::timestamptz, now()) from tope_de_consumidor_final`,
+        [importeEnCentavos, vigenteDesde, cargadoEn ?? null],
       );
 
     const hoy = () => {
@@ -399,27 +398,34 @@ describe.skipIf(base === null)(
     });
 
     it("el día que manda es el de Argentina (UTC-3): una versión que arranca mañana rige a partir de las 00:00 de allá, no de las 00:00 UTC", async () => {
-      const e = await crearEscenarioDeCasos(dueno, propia.base, { rol: "GERENTE" });
-      const manana = sumarDiasCiviles(hoy(), 1);
-      if (!manana.ok) throw new Error("no se pudo calcular mañana");
-      // La vigente hoy puede ser la del otro test (cargada hoy, $ 5.000.000): mañana arranca una de $ 1.000.000.
-      await cargarTope("100000000", manana.valor);
-      const reloj = new RelojDePrueba(new Date());
+      // Todo con fechas FIJAS (ninguna depende del reloj de la máquina ni de la hora a la que corra el CI): el día de Argentina es DIA y «mañana» es el siguiente.
+      const DIA = "2026-08-14";
+      const MANANA = "2026-08-15";
+      // Los datos fiscales nacen vigentes desde una fecha fija anterior a DIA (por omisión nacen «ahora», con el reloj de la base, y una hora cercana a la medianoche UTC los dejaría en el futuro).
+      const e = await crearEscenarioDeCasos(dueno, propia.base, {
+        rol: "GERENTE",
+        vigenteDesde: new Date("2026-01-01T00:00:00.000Z"),
+      });
+      // La vigente en DIA es la sembrada ($ 10.000.000, desde 01/07/2026): mañana arranca una de $ 1.000.000.
+      // Se la carga «el 01/08/2026» (cargado_en fijo): la base no admite cargar un tope con vigencia anterior al día de la carga, y así la prueba no depende del día real.
+      await cargarTope("100000000", MANANA, new Date("2026-08-01T12:00:00.000Z"));
+      const reloj = new RelojDePrueba(new Date(`${MANANA}T02:30:00.000Z`));
       const casos = casosDeFacturacion(
         entorno,
         { HOMOLOGACION: new EmisionFalsa(), PRODUCCION: new EmisionFalsa() },
         reloj,
       );
       const pedido = () => facturaManual(e, { renglones: por("2000000.00") });
-      // Las 23:30 de Argentina de hoy son las 02:30 UTC de mañana: todavía rige el tope de hoy ($ 2.000.000 pasa).
-      reloj.actual = new Date(`${manana.valor}T02:30:00.000Z`);
+      // Las 23:30 de Argentina de DIA son las 02:30 UTC de MANANA: el día UTC ya es MANANA, el de Argentina todavía es DIA.
+      expect(hoyEnArgentina(reloj.ahora())).toEqual({ ok: true, valor: DIA });
       const antesDeMedianoche = await casos.emitirComprobanteManual(
         e.como(reloj.ahora()),
         pedido(),
       );
       expect(antesDeMedianoche.ok, JSON.stringify(antesDeMedianoche)).toBe(true);
-      // A las 00:30 de Argentina de mañana (03:30 UTC) ya rige el de $ 1.000.000: el mismo pedido se frena.
-      reloj.actual = new Date(`${manana.valor}T03:30:00.000Z`);
+      // A las 00:30 de Argentina de MANANA (03:30 UTC) ya rige el de $ 1.000.000: el mismo pedido se frena.
+      reloj.actual = new Date(`${MANANA}T03:30:00.000Z`);
+      expect(hoyEnArgentina(reloj.ahora())).toEqual({ ok: true, valor: MANANA });
       const despues = await casos.emitirComprobanteManual(e.como(reloj.ahora()), pedido());
       expect(despues).toEqual({ ok: false, error: "CONSUMIDOR_FINAL_SOBRE_EL_TOPE" });
     });
