@@ -153,11 +153,11 @@ describe.skipIf(base === null)("corrida de la carga de la carta, de punta a punt
     expect(texto).toContain("1 sucursal(es)");
   });
 
-  it("`aplicar` carga la carta REAL del hotel (102 productos) y repetirla no cambia nada; el login efímero se borra siempre", async () => {
+  it("`aplicar` carga la carta REAL del hotel (135 productos) y repetirla no cambia nada; el login efímero se borra siempre", async () => {
     const m = await montar();
     const codigo = await m.correr("aplicar");
     expect(codigo).toBe(0);
-    expect(await m.contar("producto")).toBe(102);
+    expect(await m.contar("producto")).toBe(135);
     expect(await m.contar("seccion_de_carta")).toBe(14);
     expect(m.aperturas()).toBe(1);
     expect(await m.rolesTemporales()).toBe("0");
@@ -190,7 +190,7 @@ describe.skipIf(base === null)("corrida de la carga de la carta, de punta a punt
     const [a, b] = await Promise.all([m.correr("aplicar"), m.correr("aplicar")]);
     expect([a, b].every((x) => x === 0 || x === 1)).toBe(true);
     expect(await m.correr("aplicar")).toBe(0);
-    expect(await m.contar("producto")).toBe(102);
+    expect(await m.contar("producto")).toBe(135);
     expect(await m.rolesTemporales()).toBe("0");
   });
 
@@ -236,7 +236,7 @@ describe.skipIf(base === null)("corrida de la carga de la carta, de punta a punt
     expect(await m.correr("aplicar", { puertos: cortados })).toBe(1);
     expect(m.aperturas()).toBe(1);
     expect(await m.rolesTemporales()).toBe("0");
-    expect(await m.contar("producto")).toBe(102);
+    expect(await m.contar("producto")).toBe(135);
     // Ningún producto quedó visible a medias: ninguno tiene sección todavía.
     expect(
       Number(
@@ -249,7 +249,7 @@ describe.skipIf(base === null)("corrida de la carga de la carta, de punta a punt
       ),
     ).toBe(0);
     expect(await m.correr("aplicar")).toBe(0);
-    expect(await m.contar("producto")).toBe(102);
+    expect(await m.contar("producto")).toBe(135);
   });
 
   it.each([

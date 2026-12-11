@@ -384,13 +384,13 @@ describe.skipIf(base === null)("carga de la carta contra una base real", () => {
     const primera = await cargar(e, "aplicar", { carta: real.carta });
     expect(acciones(primera, "FALLA")).toEqual([]);
     expect(primera.ok).toBe(true);
-    expect(await filasDeEmpresa("producto", e.empresa)).toBe(102);
+    expect(await filasDeEmpresa("producto", e.empresa)).toBe(135);
     expect(
       await c.contar(
         "select count(*) as n from producto where empresa_id = $1 and clase_de_uso = 'REVENTA'",
         [e.empresa],
       ),
-    ).toBe(33);
+    ).toBe(66);
     expect(
       await c.contar(
         "select count(*) as n from producto where empresa_id = $1 and seccion_de_carta_id is null",

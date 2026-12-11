@@ -342,13 +342,13 @@ describe("la carta real del hotel (scripts/clientes/hdn-carta.json)", () => {
     expect(problemasDe(crudo)).toEqual([]);
   });
 
-  it("tiene 102 productos (69 VENDIBLE y 33 REVENTA) y todo en ARS con IVA 21", () => {
+  it("tiene 135 productos (69 VENDIBLE y 66 REVENTA) y todo en ARS con IVA 21", () => {
     const leida = leerCarta(crudo);
     if (!leida.ok) throw new Error(leida.problemas.join(" | "));
     const clases = leida.carta.productos.map((p) => p.claseDeUso);
-    expect(leida.carta.productos).toHaveLength(102);
+    expect(leida.carta.productos).toHaveLength(135);
     expect(clases.filter((c) => c === "VENDIBLE")).toHaveLength(69);
-    expect(clases.filter((c) => c === "REVENTA")).toHaveLength(33);
+    expect(clases.filter((c) => c === "REVENTA")).toHaveLength(66);
     expect(new Set(leida.carta.productos.map((p) => p.alicuota))).toEqual(new Set(["21"]));
   });
 });
