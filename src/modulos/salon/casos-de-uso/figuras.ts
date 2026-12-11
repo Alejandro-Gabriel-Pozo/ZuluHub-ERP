@@ -10,6 +10,8 @@ import {
   type TipoDeFigura,
 } from "../dominio/figuras";
 import type { FiguraDeSalon } from "../persistencia/repositorio-de-figuras";
+import { celdasDeMesa, type CasillaDeMesa } from "../dominio/celdas";
+import { validarMesasDelPlano, type CambioDeMesaDelPlano } from "./mesas-en-el-plano";
 import { exigirAlcance, exigirUuid, prepararComando, traducir } from "./comun";
 import type { DependenciasDeSalon, TxDeSalon } from "./contrato";
 import type { ErrorDeSalon } from "./errores";
@@ -29,11 +31,12 @@ export type CambioDelPlano =
 
 export type EntradaDeGuardarElPlano = Readonly<{
   sucursalId: string;
-  cambios: readonly CambioDelPlano[];
+  cambios: readonly (CambioDelPlano | CambioDeMesaDelPlano)[];
 }>;
 
 export type SalidaDeGuardarElPlano = Readonly<{
   figuras: readonly Readonly<{ figuraId: string; version: number; yaExistia: boolean }>[];
+  mesas: readonly Readonly<{ mesaId: string; version: number; yaExistia: boolean }>[];
 }>;
 
 type Previsto =
@@ -89,17 +92,20 @@ async function guardar(
 ): Promise<R<SalidaDeGuardarElPlano>> {
   const { empresaId } = contexto;
   // Viene de la pantalla: si no es una lista, es un pedido vacío.
-  const cambios = (
-    Array.isArray(entrada.cambios) ? entrada.cambios : []
-  ) as readonly CambioDelPlano[];
-  if (cambios.length < 1 || cambios.length > MAXIMO_DE_CAMBIOS_DEL_PLANO) {
+  const todos = (Array.isArray(entrada.cambios) ? entrada.cambios : []) as readonly (
+    CambioDelPlano | CambioDeMesaDelPlano
+  )[];
+  if (todos.length < 1 || todos.length > MAXIMO_DE_CAMBIOS_DEL_PLANO) {
     return err("PLANO_PEDIDO_INVALIDO");
   }
-  const ids = exigirUuid(entrada.sucursalId, ...cambios.map((c) => c.figuraId));
+  const cambiosDeMesas = todos.filter(
+    (c): c is CambioDeMesaDelPlano => c.accion === "MOVER_MESA" || c.accion === "QUITAR_MESA",
+  );
+  const cambios = todos.filter((c): c is CambioDelPlano => !cambiosDeMesas.includes(c as never));
+  const idsDelPedido = [...cambios.map((c) => c.figuraId), ...cambiosDeMesas.map((c) => c.mesaId)];
+  const ids = exigirUuid(entrada.sucursalId, ...idsDelPedido);
   if (!ids.ok) return ids;
-  if (new Set(cambios.map((c) => c.figuraId)).size !== cambios.length) {
-    return err("PLANO_PEDIDO_INVALIDO");
-  }
+  if (new Set(idsDelPedido).size !== todos.length) return err("PLANO_PEDIDO_INVALIDO");
   const sucursal = sucursalId(entrada.sucursalId);
   const alcance = await exigirAlcance(tx, contexto, sucursal);
   if (!alcance.ok) return alcance;
@@ -118,6 +124,9 @@ async function guardar(
       )
     ).map((f) => [f.id, f] as const),
   );
+
+  const deMesas = await validarMesasDelPlano(tx, contexto, sucursal, cambiosDeMesas);
+  if (!deMesas.ok) return deMesas;
 
   // 1. Se valida TODO antes de escribir.
   const previstos: Previsto[] = [];
@@ -217,13 +226,26 @@ async function guardar(
       trabajos.push({ tipo: "QUITAR", id: p.id, actual: p.actual, version: p.version });
     }
   }
-  if (trabajos.length === 0) {
+  const salidaDeMesas = (trabajosEscritos: boolean) => [
+    ...deMesas.valor.trabajos.map((t) => ({
+      mesaId: t.mesa.id,
+      version: trabajosEscritos ? t.mesa.version + 1 : t.mesa.version,
+      yaExistia: false,
+    })),
+    ...[...deMesas.valor.yaEstaban.values()].map((m) => ({
+      mesaId: m.id,
+      version: m.version,
+      yaExistia: true,
+    })),
+  ];
+  if (trabajos.length === 0 && deMesas.valor.trabajos.length === 0) {
     return ok({
       figuras: previstos.map((p) => ({
         figuraId: p.id,
         version: salida.get(p.id)?.version ?? 0,
         yaExistia: true,
       })),
+      mesas: salidaDeMesas(false),
     });
   }
 
@@ -236,16 +258,64 @@ async function guardar(
     else quedan.set(t.id, t.rect);
   }
   const final = [...quedan.entries()];
+  // Las mesas que quedarían: las de hoy, con las movidas en su lugar nuevo y sin las quitadas.
+  const casillasDeMesas = new Map<string, { numero: number; casillas: readonly CasillaDeMesa[] }>();
+  for (const mesa of await tx.mesas.listar(empresaId, sucursal, false)) {
+    const casillas = celdasDeMesa(mesa);
+    if (casillas.ok)
+      casillasDeMesas.set(mesa.id, { numero: mesa.numero, casillas: casillas.valor });
+  }
+  for (const t of deMesas.valor.trabajos) {
+    if (t.tipo === "QUITAR") casillasDeMesas.delete(t.mesa.id);
+    else casillasDeMesas.set(t.mesa.id, { numero: t.mesa.numero, casillas: t.casillas });
+  }
+  const clave = (c: CasillaDeMesa) => `${String(c.columna)},${String(c.fila)}`;
   for (const t of trabajos) {
     if (t.tipo === "QUITAR") continue;
     for (const [id, r] of final) {
       if (id !== t.id && seCruzan(t.rect, r)) return err("FIGURA_SUPERPUESTA");
     }
-    const pisan = await tx.mesas.mesasQuePisan(empresaId, sucursal, null, celdasDeFigura(t.rect));
+    const propias = new Set(celdasDeFigura(t.rect).map(clave));
+    const pisan = [...casillasDeMesas.values()]
+      .filter((m) => m.casillas.some((c) => propias.has(clave(c))))
+      .map((m) => m.numero)
+      .sort((a, b) => a - b);
     if (pisan.length > 0) return err({ error: "FIGURA_PISA_UNA_MESA", numeros: pisan });
+  }
+  for (const t of deMesas.valor.trabajos) {
+    if (t.tipo === "QUITAR") continue;
+    const propias = new Set(t.casillas.map(clave));
+    const otras = [...casillasDeMesas.entries()]
+      .filter(([id, m]) => id !== t.mesa.id && m.casillas.some((c) => propias.has(clave(c))))
+      .map(([, m]) => m.numero)
+      .sort((a, b) => a - b);
+    if (otras.length > 0) return err({ error: "MESA_SUPERPUESTA", numeros: otras });
+    for (const [, r] of final) {
+      if (celdasDeFigura(r).some((c) => propias.has(clave(c)))) return err("MESA_PISA_UNA_FIGURA");
+    }
   }
 
   // 4. Se escribe: primero se libera lo que se quita o se mueve, después se ocupa lo nuevo.
+  for (const t of deMesas.valor.trabajos) {
+    const hecho =
+      t.tipo === "QUITAR"
+        ? await tx.mesas.fijarActiva(empresaId, t.mesa.id, false, t.mesa.version)
+        : await tx.mesas.cambiar(
+            empresaId,
+            t.mesa.id,
+            {
+              numero: t.mesa.numero,
+              forma: t.mesa.forma,
+              tamano: t.mesa.tamano,
+              columna: t.columna,
+              fila: t.fila,
+              sillas: t.mesa.sillas,
+            },
+            t.mesa.version,
+          );
+    if (!hecho) return err("VERSION_DESACTUALIZADA");
+    await tx.mesas.liberarCasillas(empresaId, sucursal, t.mesa.id);
+  }
   for (const t of trabajos) {
     if (t.tipo === "CREAR") continue;
     if (t.tipo === "QUITAR") {
@@ -304,12 +374,37 @@ async function guardar(
       });
     }
   }
+  for (const t of deMesas.valor.trabajos) {
+    if (t.tipo === "QUITAR") {
+      await tx.auditoria.registrar({
+        empresaId,
+        actorPersonaId: persona,
+        accion: "MESA_DESACTIVADA",
+        entidad: "mesa",
+        entidadId: t.mesa.id,
+        antes: { activa: true },
+        despues: { activa: false },
+      });
+    } else {
+      await tx.mesas.ocuparCasillas(empresaId, sucursal, t.mesa.id, t.casillas);
+      await tx.auditoria.registrar({
+        empresaId,
+        actorPersonaId: persona,
+        accion: "MESA_EDITADA",
+        entidad: "mesa",
+        entidadId: t.mesa.id,
+        antes: { columna: t.mesa.columna, fila: t.mesa.fila },
+        despues: { columna: t.columna, fila: t.fila },
+      });
+    }
+  }
   return ok({
     figuras: previstos.map((p) => ({
       figuraId: p.id,
       version: salida.get(p.id)?.version ?? 0,
       yaExistia: salida.get(p.id)?.yaExistia ?? false,
     })),
+    mesas: salidaDeMesas(true),
   });
 }
 
