@@ -1,0 +1,10 @@
+{
+  "id": "DEC-SAL-014",
+  "fecha": "2026-12-11",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "Armar el salón con figuras usa el permiso de editar mesas (gerente y administrador), sin permiso nuevo; las figuras se desactivan y no se borran; guardar el plano es todo o nada.",
+  "que_cambia": "El gerente y el administrador podrán agregar, mover y quitar figuras del plano; el operador solo mira. Una figura nunca se superpone con otra figura ni con una mesa, y quitarla deja el rastro. Revertir: quitar los casos de uso y la migración 0172 (sin datos).",
+  "donde": "dueño 11/12/2026 vía el orquestador (permiso de editar mesas) y decisiones del plano vivo etapa 2; src/modulos/salon/casos-de-uso/figuras.ts y migraciones/0172_figuras_del_salon.sql"
+}

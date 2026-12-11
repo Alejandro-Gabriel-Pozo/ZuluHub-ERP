@@ -12,6 +12,7 @@ import { importeAJson, type ImporteJson } from "../../../primitivas/dinero/impor
 import { ANCLA_DE_MESA } from "../casos-de-uso/cuenta-de-mesa";
 import { estadoDeMesa, type EstadoDeMesa } from "../dominio/estado-de-mesa";
 import type { CuentaDeLaFicha, FichaDeMesa, LineaDeLaFicha } from "./ficha-de-mesa";
+import type { FiguraDeSalon } from "../persistencia/repositorio-de-figuras";
 import type { Mesa } from "../persistencia/repositorio-de-mesas";
 import { crearConsultaDeCapacidad } from "./capacidad";
 import { previo, type ErrorDeConsultaDeSalon } from "./previo";
@@ -58,6 +59,8 @@ export type EntradaDeFichaDeMesa = Readonly<{ mesaId: string }>;
 
 export type { CuentaDeLaFicha, FichaDeMesa, LineaDeLaFicha } from "./ficha-de-mesa";
 
+export type EntradaDeFigurasDelPlano = Readonly<{ sucursalId: string }>;
+
 export type EntradaDeListarMesas = Readonly<{
   sucursalId: string;
   incluirInactivas?: boolean | undefined;
@@ -82,6 +85,25 @@ export function crearConsultasDeSalon(dependencias: DependenciasDeConsultasDeSal
               sucursalId(entrada.sucursalId),
               entrada.incluirInactivas === true,
             ),
+          );
+        },
+      ),
+
+    /** Las figuras ACTIVAS del plano de la sucursal (barra, pared, puerta, columna, cocina, fuera del salón), con su versión; de solo lectura. */
+    figurasDelPlano: (
+      contexto: ContextoOperativo,
+      entrada: EntradaDeFigurasDelPlano,
+    ): Promise<R<FiguraDeSalon[]>> =>
+      dependencias.transacciones.ejecutar<FiguraDeSalon[], ErrorDeConsultaDeSalon>(
+        { contexto, aislamiento: "read committed", soloLectura: true },
+        async (tx) => {
+          const alcance = await previo(tx, contexto, dependencias);
+          if (!alcance.ok) return alcance;
+          if (!esUuid(entrada.sucursalId)) return err("IDENTIFICADOR_INVALIDO");
+          const permitida = exigirSucursal(alcance.valor, sucursalId(entrada.sucursalId));
+          if (!permitida.ok) return permitida;
+          return ok(
+            await tx.figuras.listarActivas(contexto.empresaId, sucursalId(entrada.sucursalId)),
           );
         },
       ),
