@@ -294,12 +294,12 @@ describe("crearElProducto", () => {
 
     // Una marca que no es booleana es un pedido inválido: no crea nada.
     const rara = montar();
-    expect(
-      await crearElProducto(rara.d, contexto, { ...reventa, seControlaElStock: "on" }),
-    ).toEqual({
-      ok: false,
-      error: expect.objectContaining({ codigo: "CATALOGO_ACCION_NO_PERMITIDA" }),
+    const respuesta = await crearElProducto(rara.d, contexto, {
+      ...reventa,
+      seControlaElStock: "on",
     });
+    expect(respuesta.ok).toBe(false);
+    expect(!respuesta.ok && respuesta.error.codigo).toBe("CATALOGO_ACCION_NO_PERMITIDA");
     expect(rara.m.llamadas).toEqual([]);
   });
 });
