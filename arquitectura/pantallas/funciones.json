@@ -2446,16 +2446,12 @@
       "vence": "2027-03-05"
     },
     "venta_sin_emision.previsualizarImportacion": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "CVC-7b-2 entrega el servidor de la importación de ARCA (vista previa y confirmar por lote); la pantalla del importador es CVC-7c.",
-      "tramo": "CVC-7c: pantalla del importador desde ARCA.",
-      "vence": "2027-03-05"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/importar"
     },
     "venta_sin_emision.confirmarUnLoteDeImportacion": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "CVC-7b-2 entrega el servidor de la importación de ARCA (vista previa y confirmar por lote); la pantalla del importador es CVC-7c.",
-      "tramo": "CVC-7c: pantalla del importador desde ARCA.",
-      "vence": "2027-03-05"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/importar"
     },
     "venta_sin_emision.vincularCobrosAlComprobante": {
       "estado": "SOLO_SERVIDOR",

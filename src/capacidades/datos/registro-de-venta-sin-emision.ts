@@ -22,6 +22,8 @@ const FUENTE_DE_LA_CARGA =
 const BUSCADOR_DE_FACTURA =
   "apps/web/ui/plantillas/ventas-cargadas/BuscadorDeFacturaDeLaNota.cliente.tsx";
 const CARGAR = ["ventas_cargadas.cargar"] as const;
+const FORMULARIO_DEL_IMPORTADOR =
+  "apps/web/ui/plantillas/ventas-cargadas/FormularioDelImportador.cliente.tsx";
 const FICHA_DE_COMPROBANTE = "src/primitivas/comprobante-fiscal/tipos-de-comprobante.ts";
 const REQUIERE = { modulo: "venta_sin_emision", estadoDeEmpresa: ["ACTIVE"] } as const;
 const FUENTE =
@@ -325,7 +327,7 @@ export const DATOS_DE_VENTA_SIN_EMISION = {
           "Pedernal-docs, `11-especificaciones/briefs/ventas/FICHA-CVC-7c-importador-desde-arca.md` §1 (maqueta v14, DEC-CVC-012; PR-CVC-7 §8); aceptada por delegación de pantallas (fila 174); quién: gerente y administrador (ventas_cargadas.importar)",
       },
     ],
-    consumidores: ["apps/web/ui/componentes/CampoDeArchivo.test.tsx"],
+    consumidores: [FORMULARIO_DEL_IMPORTADOR, "apps/web/ui/componentes/CampoDeArchivo.test.tsx"],
     ponerPor: ["ventas_cargadas.importar"],
     requiere: REQUIERE,
   },
