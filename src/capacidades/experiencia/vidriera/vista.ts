@@ -20,7 +20,6 @@ import {
   familiasParaLaVista,
   type VistaDeFamilia as FamiliaDeLaVista,
 } from "./familias-de-la-vista";
-import type { PrecioDeMiembro } from "./precio-unico-de-la-familia";
 import { listaDePreciosDelProducto, type GrupoDePrecios, type ListaDePrecios } from "./precios";
 
 export type { VistaDeGrupoDeGuia, VistaDeGuia, VistaDeOpcionDeGuia } from "./guia";
@@ -299,7 +298,7 @@ export function armarVistaDeVidriera(
   let indice = 0;
   const secciones = vidriera.secciones.flatMap((seccion, i): VistaDeSeccion[] => {
     const ancla = anclas[i] as string;
-    const porId = new Map<string, { producto: VistaDeProducto; precio: PrecioDeMiembro }>();
+    const porId = new Map<string, VistaDeProducto>();
     const productos = seccion.productos.flatMap((producto): VistaDeProducto[] => {
       const direccion = direcciones[indice++] as { segmento: string };
       const lista = listaDePreciosDelProducto(producto);
@@ -312,14 +311,7 @@ export function armarVistaDeVidriera(
         ancla,
         plantillaDeAEleccion,
       );
-      porId.set(producto.id, {
-        producto: deLaVista,
-        precio: {
-          importe: lista.valor.precioDeLista,
-          desde: lista.valor.desde,
-          medida: lista.valor.medidaDeLista,
-        },
-      });
+      porId.set(producto.id, deLaVista);
       return [deLaVista];
     });
     if (productos.length === 0) return [];

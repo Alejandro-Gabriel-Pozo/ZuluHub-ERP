@@ -1,6 +1,10 @@
 import { sql, type Kysely, type Selectable } from "kysely";
 import type { EmpresaId, PersonaId } from "../../../primitivas/identificadores/marca";
 import type { CatalogoDb } from "./esquema";
+import {
+  esFormaDeLaFamiliaEnLaCarta,
+  type FormaDeLaFamiliaEnLaCarta,
+} from "../../../capacidades/experiencia/vidriera/formas-de-familia";
 import { FORMA_DE_UUID } from "./filas";
 import {
   crearRepositorioDeOrdenDeCarta,
@@ -15,6 +19,8 @@ export type Familia = Readonly<{
   agruparEnCarta: boolean;
   agruparEnPos: boolean;
   activa: boolean;
+  /** Cómo se muestra en la carta pública; `null` = la regla automática (0163). */
+  formaEnLaCarta: FormaDeLaFamiliaEnLaCarta | null;
   version: number;
 }>;
 
@@ -41,6 +47,7 @@ export type CambiosDeFamilia = Readonly<{
   agruparEnCarta: boolean;
   agruparEnPos: boolean;
   activa: boolean;
+  formaEnLaCarta: FormaDeLaFamiliaEnLaCarta | null;
 }>;
 
 export type FamiliaConMiembros = Readonly<{ familia: Familia; miembros: number }>;
@@ -121,6 +128,8 @@ const aFamilia = (f: FilaDeFamilia): Familia => ({
   agruparEnCarta: f.agrupar_en_carta,
   agruparEnPos: f.agrupar_en_pos,
   activa: f.activa,
+  // Un valor que no es de la lista (no debería llegar: lo impide el CHECK) se lee como «sin elegir»: la carta no se rompe.
+  formaEnLaCarta: esFormaDeLaFamiliaEnLaCarta(f.forma_en_la_carta) ? f.forma_en_la_carta : null,
   version: f.version,
 });
 
@@ -187,6 +196,7 @@ export function crearRepositorioDeFamilias(db: Kysely<CatalogoDb>): RepositorioD
           agrupar_en_carta: cambios.agruparEnCarta,
           agrupar_en_pos: cambios.agruparEnPos,
           activa: cambios.activa,
+          forma_en_la_carta: cambios.formaEnLaCarta,
         })
         .where("empresa_id", "=", empresa)
         .where("id", "=", id)

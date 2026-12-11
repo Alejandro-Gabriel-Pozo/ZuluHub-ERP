@@ -33,6 +33,8 @@ export type OpcionesDelComprobante = Readonly<{
   leyendaDeCondicion?: string;
   /** El nombre de la sucursal del modelo, tal cual; sin esto, el comprobante no trae la clave. */
   sucursal?: string;
+  /** El bloque de servicio del modelo (versión 5): 10/12/2026 a 13/12/2026 con vencimiento del pago el 13/12/2026; sin esto, no trae la clave. */
+  servicio?: boolean;
 }>;
 
 /** Un comprobante de prueba con importes que suman el total (como los de fiscal): se arma a mano, sin pasar por el dominio. */
@@ -139,6 +141,15 @@ export function comprobanteDePrueba(o: OpcionesDelComprobante = {}): Comprobante
     leyendas: o.leyendas ?? [],
     ...(o.leyendasLegales === undefined ? {} : { leyendasLegales: o.leyendasLegales }),
     ...(o.sucursal === undefined ? {} : { sucursal: { nombre: o.sucursal } }),
+    ...(o.servicio === true
+      ? {
+          servicio: {
+            desde: "2026-12-10",
+            hasta: "2026-12-13",
+            vencimientoDePago: "2026-12-13",
+          },
+        }
+      : {}),
   };
 }
 
