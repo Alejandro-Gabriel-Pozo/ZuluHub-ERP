@@ -1,10 +1,10 @@
 {
   "id": "DEC-RES-015",
   "fecha": "2026-12-11",
-  "quien": "sesión",
+  "quien": "padre",
   "tipo": "CLIENTE",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "El módulo se llama «Reservas»: rótulo del plan en la consola de plataforma y título del grupo de permisos en la ficha de un rol.",
   "que_cambia": "Qué dice el nombre del módulo en el plan y en la pantalla Roles (clave roles.modulo.reservas); no cambia permisos. Es la palabra del dueño en sus decisiones de reservas.",
-  "donde": "Palabra del dueño en decisiones-del-dueno-2026-12.md del repositorio de documentos (DEC-RES-001 a 013); apps/plataforma/logica/plan.ts y textos-de-roles.ts"
+  "donde": "aceptada por el orquestador, 11/12/2026 (fila 173); Palabra del dueño en decisiones-del-dueno-2026-12.md del repositorio de documentos (DEC-RES-001 a 013); apps/plataforma/logica/plan.ts y textos-de-roles.ts"
 }

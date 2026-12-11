@@ -13,7 +13,7 @@ const FUENTE_DE_GASTOS: FuenteDeTexto = { decision: "DEC-COM-026" };
 /** Los nombres de los diez permisos de «Comprobantes de venta cargados» (CVC-2a): DEC-CVC-017 (aceptados por el orquestador, delegación fila 173, con las palabras de la maqueta v14). */
 const FUENTE_DE_VENTAS_CARGADAS: FuenteDeTexto = { decision: "DEC-CVC-017" };
 const FUENTE_DE_RUBROS_PARA_CAJA: FuenteDeTexto = { decision: "DEC-COM-054" };
-/** Los nombres de los diez permisos de Reservas (PR-1: tipos de habitación y habitaciones), con el patrón de mesas e impresoras: DEC-RES-016, pendiente de la aceptación del orquestador (fila 173). */
+/** Los nombres de los diez permisos de Reservas (PR-1: tipos de habitación y habitaciones), con el patrón de mesas e impresoras: DEC-RES-016, aceptada por el orquestador (fila 173). */
 const FUENTE_DE_RESERVAS: FuenteDeTexto = { decision: "DEC-RES-016" };
 /** El permiso de ajustar la imputación de un gasto y su etiqueta: los aprobó el dueño el 04/12/2026 (DEC-COM-035). */
 const FUENTE_DE_AJUSTE_DE_GASTOS: FuenteDeTexto = { decision: "DEC-COM-035" };
