@@ -59,8 +59,8 @@ export type VistaDeProducto = Readonly<{
   descripcion: string | null;
   agotado: boolean;
   /**
-   * «$ 3.300», o «desde $ 3.300» cuando hay más de un precio posible; con medidas lleva el nombre de la medida de ese precio («Grande $ 3.000», «desde Chico $ 2.000»)
-   * (regla del dueño, 12/11/2026). Siempre está en la lista (D3).
+   * «$ 3.300», o «desde $ 3.300» cuando hay más de un precio posible, sin el nombre de la medida (`textoDelPrecioDeLista`; el dueño, 11/12/2026, DEC-CAT-036: antes «desde Chico $ 3.300», regla del 12/11).
+   * Siempre está en la lista (D3).
    */
   precioEnLista: string;
   /** «Con papas fritas, puré o ensalada», o «Con guarnición a elección» si no entra (§3.1). */
@@ -225,6 +225,16 @@ function anclasDeSecciones(nombres: readonly string[]): readonly string[] {
   });
 }
 
+/**
+ * LA función que arma el precio que dice la carta de un producto: «$ 3.300», o «desde $ 3.300» cuando hay más de un precio posible (el mínimo exacto, sin `number`). SIN el nombre de la medida: el dueño lo
+ * decidió el 11/12/2026 («pruebo de desde sin “chico”», DEC-CAT-036); volver a «desde Chico $ 3.300» es agregar `lista.medidaDeLista` acá, el único lugar (el dato sigue en `ListaDePrecios`).
+ */
+export function textoDelPrecioDeLista(
+  lista: Pick<ListaDePrecios, "desde" | "precioDeLista">,
+): string {
+  return `${lista.desde ? "desde " : ""}${formatearImporte(lista.precioDeLista)}`;
+}
+
 function productoParaLaVista(
   producto: ProductoPublicado,
   lista: ListaDePrecios,
@@ -233,8 +243,6 @@ function productoParaLaVista(
   seccion: string,
   plantillaDeAEleccion: string | null,
 ): VistaDeProducto {
-  const desde = lista.desde ? "desde " : "";
-  const medida = lista.medidaDeLista === null ? "" : `${lista.medidaDeLista} `;
   return {
     segmento,
     href: `${rutaPublica}/${segmento}`,
@@ -242,7 +250,7 @@ function productoParaLaVista(
     nombre: producto.nombre,
     descripcion: producto.descripcion,
     agotado: producto.agotado,
-    precioEnLista: `${desde}${medida}${formatearImporte(lista.precioDeLista)}`,
+    precioEnLista: textoDelPrecioDeLista(lista),
     guarnicion: guarnicionDe(lista, plantillaDeAEleccion),
     tamanos: lista.tamanos.map((t) => ({ nombre: t.nombre, precio: formatearImporte(t.precio) })),
     obligatorios: lista.obligatorios.map(grupoParaLaVista),
