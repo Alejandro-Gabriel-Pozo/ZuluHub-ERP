@@ -29,6 +29,8 @@ export type TablasDeFamilias = {
     agrupar_en_carta: Generated<boolean>;
     agrupar_en_pos: Generated<boolean>;
     activa: Generated<boolean>;
+    /** 0163: cómo se muestra en la carta pública (`DESCRIPCION`, `TABLA` o `EN_FILA`); `null` = la regla automática. */
+    forma_en_la_carta: string | null;
     /** 0081: el lugar y la estrella del renglón en la carta (por empresa). */
     orden: Generated<number>;
     destacada: Generated<boolean>;
@@ -102,6 +104,8 @@ export const COLUMNAS_DE_FAMILIAS = {
     // 0081 las agrega con ALTER TABLE: quedan al final.
     "orden",
     "destacada",
+    // 0163 la agrega con ALTER TABLE: queda al final.
+    "forma_en_la_carta",
   ],
   miembro_de_familia: [
     "id",
@@ -148,6 +152,7 @@ export const ERRORES_DE_FAMILIAS_POR_RESTRICCION: Readonly<Record<string, string
   familia_nombre_uk: "FAMILIA_DUPLICADA",
   familia_nombre_ck: "NOMBRE_DE_FAMILIA_INVALIDO",
   familia_nombre_clave_ck: "NOMBRE_DE_FAMILIA_INVALIDO",
+  familia_forma_en_la_carta_ck: "FORMA_DE_FAMILIA_INVALIDA",
   familia_orden_ck: "ORDEN_INVALIDO",
   familia_identidad_inmutable: "NO_TRADUCIDA",
   // miembro_de_familia
