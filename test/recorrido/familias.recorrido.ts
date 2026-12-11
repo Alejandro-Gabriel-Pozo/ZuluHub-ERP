@@ -131,13 +131,14 @@ describe.skipIf(base === null)("recorrido de Familias: Desactivar y Reactivar", 
     expect(vigilante.tomar()).toEqual([]);
   });
 
-  it("la ficha (por el menú y el nombre de la familia): «Agrupar en la carta» y «Guardar» con DOBLE TOQUE dejan un solo cambio y una sola auditoría", async () => {
+  it("la ficha (por el menú y el nombre de la familia): «Agrupar en la carta», «Mayor precio primero» y «Guardar» con DOBLE TOQUE dejan un solo cambio y una sola auditoría", async () => {
     await iraLaListaPorElMenu();
     await pagina.getByRole("link", { name: "Cafés" }).click();
     await pagina.waitForURL(new RegExp(`/catalogo/familias/${FAMILIA}$`));
     await pagina.waitForLoadState("networkidle");
     await pagina.getByRole("heading", { name: "Cafés" }).waitFor();
     await pagina.getByLabel("Agrupar en la carta").check();
+    await pagina.getByLabel("Mayor precio primero").check();
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
 
     await pagina.getByRole("button", { name: "Guardar", exact: true }).dblclick();
@@ -145,15 +146,19 @@ describe.skipIf(base === null)("recorrido de Familias: Desactivar y Reactivar", 
       .poll(
         async () =>
           (
-            await mundo.mundo.dueno.query<{ agrupar_en_carta: boolean }>(
-              "select agrupar_en_carta from familia_de_producto where id = $1",
+            await mundo.mundo.dueno.query<{
+              agrupar_en_carta: boolean;
+              mayor_precio_primero: boolean;
+            }>(
+              "select agrupar_en_carta, mayor_precio_primero from familia_de_producto where id = $1",
               [FAMILIA],
             )
-          ).rows[0]?.agrupar_en_carta,
+          ).rows[0],
       )
-      .toBe(true);
+      .toEqual({ agrupar_en_carta: true, mayor_precio_primero: true });
     await pagina.waitForLoadState("networkidle");
     expect(await pagina.getByLabel("Agrupar en la carta").isChecked()).toBe(true);
+    expect(await pagina.getByLabel("Mayor precio primero").isChecked()).toBe(true);
     expect(await auditorias()).toBe(3);
     expect(vigilante.tomar()).toEqual([]);
   });

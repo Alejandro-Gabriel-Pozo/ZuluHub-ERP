@@ -16,7 +16,14 @@ export async function leerLasFamiliasDeLaCarta(
 ): Promise<readonly FamiliaLeida[]> {
   const familiasFilas = await k
     .selectFrom("familia_de_producto")
-    .select(["id", "nombre", "activa", "agrupar_en_carta", "forma_en_la_carta"])
+    .select([
+      "id",
+      "nombre",
+      "activa",
+      "agrupar_en_carta",
+      "forma_en_la_carta",
+      "mayor_precio_primero",
+    ])
     .where("empresa_id", "=", empresa)
     .where("activa", "=", true)
     .where("agrupar_en_carta", "=", true)
@@ -41,6 +48,7 @@ export async function leerLasFamiliasDeLaCarta(
     agruparEnCarta: f.agrupar_en_carta,
     // Un valor que no es de la lista (no debería llegar: lo impide el CHECK) se lee como «sin elegir»: rige la regla automática.
     formaEnLaCarta: esFormaDeLaFamiliaEnLaCarta(f.forma_en_la_carta) ? f.forma_en_la_carta : null,
+    mayorPrecioPrimero: f.mayor_precio_primero,
     miembros: miembrosFilas
       .filter((m) => m.familia_id === f.id && seccionDelProducto.has(m.producto_id))
       .map((m) => ({

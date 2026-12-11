@@ -17,6 +17,21 @@
   "salon.texto.estado_mesas": {
     "porDefecto": "Mesas"
   },
+  "salon.texto.plano_orientacion": {
+    "porDefecto": "Orientación"
+  },
+  "salon.texto.plano_orientacion_abajo": {
+    "porDefecto": "Desde abajo"
+  },
+  "salon.texto.plano_orientacion_izquierda": {
+    "porDefecto": "Desde la izquierda"
+  },
+  "salon.texto.plano_orientacion_arriba": {
+    "porDefecto": "Desde arriba"
+  },
+  "salon.texto.plano_orientacion_derecha": {
+    "porDefecto": "Desde la derecha"
+  },
   "salon.texto.mesa_tomar_pedido": {
     "porDefecto": "Tomar pedido"
   },

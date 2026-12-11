@@ -54,7 +54,7 @@ export type ProductoDeLaVenta = Readonly<{
   }> | null;
   grupos: readonly GrupoDeLaVenta[];
   /** La familia con «Agrupar en el POS» a la que pertenece, ya resuelta por el servidor (FAM-3); `null`: sale suelto con su nombre completo. */
-  familia: Readonly<{ id: string; nombre: string }> | null;
+  familia: Readonly<{ id: string; nombre: string; mayorPrecioPrimero: boolean }> | null;
   /** Cómo se llama dentro de la familia (solo para el desplegable); `null`: se ve el nombre completo. La cuenta, el ticket y la comanda llevan siempre el completo. */
   nombreEnLaFamilia: string | null;
   /** Su lugar en el orden de la familia (el de su ficha); `null` sin familia. */

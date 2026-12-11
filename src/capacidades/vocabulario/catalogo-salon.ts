@@ -14,6 +14,13 @@ export const TEXTOS_DE_SALON = {
   "salon.texto.estado_ocupadas": { porDefecto: "Ocupadas" },
   "salon.texto.estado_mesas": { porDefecto: "Mesas" },
 
+  // Plano del salón con orientación por mozo (etapa 1 del plano vivo; pedido del dueño del 11/12/2026, maqueta «Armar el salón», vista del mozo). Textos aceptados por delegación (fila 173; DEC-SAL-013): «Desde…» y no «Puerta…» porque la puerta todavía no se dibuja.
+  "salon.texto.plano_orientacion": { porDefecto: "Orientación" },
+  "salon.texto.plano_orientacion_abajo": { porDefecto: "Desde abajo" },
+  "salon.texto.plano_orientacion_izquierda": { porDefecto: "Desde la izquierda" },
+  "salon.texto.plano_orientacion_arriba": { porDefecto: "Desde arriba" },
+  "salon.texto.plano_orientacion_derecha": { porDefecto: "Desde la derecha" },
+
   // salon.html:312-337; D59: grupo «Mesa y pedido».
   "salon.texto.mesa_tomar_pedido": { porDefecto: "Tomar pedido" },
   "salon.texto.mesa_mesa_libre": { porDefecto: "Mesa libre" },

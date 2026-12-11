@@ -14,6 +14,7 @@ const FUENTE_DE_LA_FICHA: FuenteDeTexto = { decision: "DEC-CAT-009" };
 const FUENTE_DEL_NOMBRE: FuenteDeTexto = { decision: "DEC-CAT-010" };
 const FUENTE_DEL_NOMBRE_EN_LA_FAMILIA: FuenteDeTexto = { decision: "DEC-CAT-030" };
 const FUENTE_DEL_SELECTOR: FuenteDeTexto = { decision: "DEC-CAT-034" };
+const FUENTE_DEL_ORDEN_POR_PRECIO: FuenteDeTexto = { decision: "DEC-CAT-039" };
 const MODELO = "apps/web/ui/plantillas/catalogo/modelo-de-familias.ts";
 const MODELO_DE_LA_FICHA = "apps/web/ui/plantillas/catalogo/modelo-de-familia.ts";
 const usoDe = (nombre: string): readonly [UsoDeTexto] => [
@@ -126,6 +127,11 @@ export const TEXTOS_DE_FAMILIAS = {
     porDefecto: "En fila",
     usos: usoDe("armarLaFichaDeFamilia"),
     fuente: FUENTE_DEL_SELECTOR,
+  },
+  "catalogo.familia.mayor_precio_primero": {
+    porDefecto: "Mayor precio primero",
+    usos: usoDe("armarLaFichaDeFamilia"),
+    fuente: FUENTE_DEL_ORDEN_POR_PRECIO,
   },
   "catalogo.error.familia_repetida": {
     porDefecto: "Ya existe una familia con ese nombre",

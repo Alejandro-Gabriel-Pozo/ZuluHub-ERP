@@ -14,9 +14,11 @@ import {
  * FAM-3: cómo se juntan en renglones los productos de una familia del POS y qué precio dice cada tarjeta. Solo presentación: el servidor ya dijo quién es miembro; acá se decide qué se dibuja
  * como un renglón que se despliega. Cada rama tiene su caso, con la salida exacta (no «algo parecido»), porque este archivo está en el grupo de mutación «web (venta rápida)».
  */
-const G = { id: "g", nombre: "Gaseosas" } as const;
-const C = { id: "c", nombre: "Cafés" } as const;
-type Familia = typeof G | typeof C | null;
+const G = { id: "g", nombre: "Gaseosas", mayorPrecioPrimero: false } as const;
+const C = { id: "c", nombre: "Cafés", mayorPrecioPrimero: false } as const;
+const V = { id: "v", nombre: "Bodega", mayorPrecioPrimero: true } as const;
+const VAPAGADA = { id: "v", nombre: "Bodega", mayorPrecioPrimero: false } as const;
+type Familia = typeof G | typeof C | typeof V | typeof VAPAGADA | null;
 const textos = textosDeLaVenta();
 
 const p = (
@@ -145,6 +147,64 @@ describe("renglonesDeLaSeccion", () => {
         p("aaa", "gaseosas", "b"),
       ]),
     ).toEqual(["P:aaa", "F:g[x,y]", "P:zzz"]);
+  });
+
+  describe("«Mayor precio primero» (0169)", () => {
+    const vino = (id: string, importe: string, posicion: number, familia: Familia = V) =>
+      p(id, `Vino ${id}`, "b", familia, null, posicion, { precio: { tipo: "BASE", importe } });
+    const copaYBotella = (id: string, copa: string, botella: string, posicion: number) =>
+      p(id, `Vino ${id}`, "b", V, null, posicion, {
+        precio: { tipo: "SEGUN_MEDIDA" },
+        variante: {
+          grupoId: "g",
+          nombre: "Medida",
+          esTamano: true,
+          opciones: [
+            { id: "o1", nombre: "Copa", precio: copa },
+            { id: "o2", nombre: "Botella", precio: botella },
+          ],
+        },
+      });
+
+    it("encendido, el desplegable va de mayor a menor precio; apagado, en el orden de la familia", () => {
+      const lista = (f: Familia) => [
+        vino("a", "9000.00", 1, f),
+        vino("b", "15000.00", 2, f),
+        vino("c", "12000.00", 3, f),
+      ];
+      expect(leer(lista(V))).toEqual(["F:v[b,c,a]"]);
+      expect(leer(lista(VAPAGADA))).toEqual(["F:v[a,b,c]"]);
+    });
+
+    it("con medidas vale la más cara (la botella), un sin precio va al final y a igual precio queda el orden de la familia", () => {
+      expect(
+        leer([
+          copaYBotella("reserva", "1800.00", "9000.00", 1),
+          copaYBotella("corte", "1500.00", "12000.00", 2),
+          p("abierto", "Vino abierto", "b", V, null, 3, { precio: { tipo: "SIN_PRECIO" } }),
+          vino("igual-1", "7000.00", 4),
+          vino("igual-2", "7000.00", 5),
+        ]),
+      ).toEqual(["F:v[corte,reserva,igual-1,igual-2,abierto]"]);
+    });
+
+    it("la posición de la familia entre los sueltos no cambia: sigue por el nombre de la familia", () => {
+      expect(
+        leer([
+          vino("a", "100.00", 1),
+          vino("b", "200.00", 2),
+          p("s", "Agua", "b"),
+          p("t", "Zumo", "b"),
+        ]),
+      ).toEqual(["P:s", "F:v[b,a]", "P:t"]);
+    });
+
+    it("no muta lo que recibe", () => {
+      const entrada = [vino("a", "100.00", 1), vino("b", "200.00", 2)];
+      const copia = JSON.stringify(entrada);
+      leer(entrada);
+      expect(JSON.stringify(entrada)).toBe(copia);
+    });
   });
 });
 

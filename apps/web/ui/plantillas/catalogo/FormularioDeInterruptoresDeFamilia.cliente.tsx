@@ -18,7 +18,7 @@ export type PropsDeFormularioDeInterruptoresDeFamilia = Readonly<{
 }>;
 
 /**
- * Los interruptores «Agrupar en la carta» y «Agrupar en el POS» de la ficha de una familia (maqueta `familias.html`), la forma de mostrarla en la carta (tres opciones; ninguna marcada hasta que alguien
+ * Los interruptores «Agrupar en la carta», «Agrupar en el POS» y «Mayor precio primero» de la ficha de una familia (maqueta `familias.html`), la forma de mostrarla en la carta (tres opciones; ninguna marcada hasta que alguien
  * elige y sin volver a «sin elegir») y «Guardar». La marcada viaja como `on` y la desmarcada no
  * viaja: el servidor lo lee como el ESTADO que se quiere (no un alternar), así repetir el envío es inocuo. Mientras envía el botón no se puede volver a tocar. Sin permiso «Guardar» sale
  * apagado y las casillas se ven con su estado real, sin cambiar (solo una ayuda: el guard decide; DEC-0346). Un rechazo (versión vieja, sin permiso) sale debajo con el patrón común.
@@ -29,12 +29,13 @@ export function FormularioDeInterruptoresDeFamilia({
 }: PropsDeFormularioDeInterruptoresDeFamilia) {
   const [carta, setCarta] = useState(interruptores.carta.marcada);
   const [pos, setPos] = useState(interruptores.pos.marcada);
+  const [mayorPrecio, setMayorPrecio] = useState(interruptores.mayorPrecio.marcada);
   const [forma, setForma] = useState<string | null>(interruptores.forma.elegida);
   // La forma elegida viaja solo si hay una (sin elegir no se manda nada y rige la regla automática); lo demás lo arma el navegador desde las casillas.
   const enviar: AccionDeFormulario = (previo, datos) => {
     // Se arma de nuevo: las opciones del grupo también viajan con un nombre propio del navegador que el servidor no espera.
     const pedido = new FormData();
-    for (const nombre of ["agruparEnCarta", "agruparEnPos"]) {
+    for (const nombre of ["agruparEnCarta", "agruparEnPos", "mayorPrecioPrimero"]) {
       const valor = datos.get(nombre);
       if (valor !== null) pedido.set(nombre, valor);
     }
@@ -57,6 +58,14 @@ export function FormularioDeInterruptoresDeFamilia({
         nombre="agruparEnPos"
         marcada={pos}
         alCambiar={setPos}
+        apagada={!interruptores.puede}
+      />
+      <Casilla
+        dato="mayor-precio-primero-de-la-familia"
+        etiqueta={interruptores.mayorPrecio.etiqueta}
+        nombre="mayorPrecioPrimero"
+        marcada={mayorPrecio}
+        alCambiar={setMayorPrecio}
         apagada={!interruptores.puede}
       />
       <GrupoDeOpciones

@@ -115,3 +115,34 @@ a.contenido:focus-visible {
   fill: var(--color-superficie);
   stroke-dasharray: 6 4;
 }
+
+/* El estado de la mesa en el salón (plano vivo): libre = fondo claro y trazo liso; en pedido = trazo punteado; ocupada = fondo de color y trazo grueso; unida = fondo de color y trazo punteado. Se distinguen por el trazo y no solo por el color, y el nombre para el lector de pantalla lleva el estado. */
+.mesa[data-estado="EN_PEDIDO"] .contenido {
+  border-style: dashed;
+  background: var(--color-aviso-suave);
+}
+
+.mesa[data-estado="EN_PEDIDO"] .elipse {
+  fill: var(--color-aviso-suave);
+  stroke-dasharray: 6 4;
+}
+
+.mesa[data-estado="OCUPADA"] .contenido {
+  border-width: 4px;
+  background: var(--color-info-suave);
+}
+
+.mesa[data-estado="OCUPADA"] .elipse {
+  fill: var(--color-info-suave);
+  stroke-width: 4px;
+}
+
+.mesa[data-estado="UNIDA"] .contenido {
+  border-style: dotted;
+  background: var(--color-info-suave);
+}
+
+.mesa[data-estado="UNIDA"] .elipse {
+  fill: var(--color-info-suave);
+  stroke-dasharray: 2 4;
+}

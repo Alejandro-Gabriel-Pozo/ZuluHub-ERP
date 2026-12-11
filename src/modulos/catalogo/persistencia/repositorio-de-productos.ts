@@ -4,7 +4,7 @@ import { CLASES_DE_USO, seConsumeLaClase, type ClaseDeUso } from "../dominio/cla
 import type { ProductoId, SeccionDeCartaId } from "../dominio/identificadores";
 import type { Producto } from "../dominio/modelo";
 import type { FichaValida } from "../dominio/producto";
-import { comoPrefijo } from "./como-prefijo";
+import { nombreContiene } from "./como-prefijo";
 import type { CatalogoDb } from "./esquema";
 import { aProducto, FORMA_DE_UUID } from "./filas";
 import { insertarIdempotente } from "./insertar-idempotente";
@@ -35,6 +35,8 @@ export type FiltroDeProductos = Readonly<{
   claseDeUso?: ClaseDeUso | readonly ClaseDeUso[] | undefined;
   faltaCompletar?: boolean | undefined;
   activo?: boolean | undefined;
+  /** `true`: solo los que no son miembros vigentes de NINGUNA familia de la empresa. */
+  sinFamilia?: boolean | undefined;
   /** Solo los productos de esa sección de la carta (de la empresa: otra empresa, un id inexistente o que no es un uuid dan una lista vacía). */
   seccionId?: string | undefined;
   /** Paginación por `(nombre_clave, id)`: lo que viene después de este par. */
@@ -248,8 +250,12 @@ export function crearRepositorioDeProductos(db: Kysely<CatalogoDb>): Repositorio
     async listar(empresa, filtro) {
       let consulta = db.selectFrom("producto").selectAll().where("empresa_id", "=", empresa);
       if (filtro.texto !== undefined && filtro.texto !== "") {
+        consulta = consulta.where(nombreContiene("nombre_clave", filtro.texto));
+      }
+      if (filtro.sinFamilia === true) {
+        // Sin familia vigente (el índice `miembro_vigente_producto_uk` lo cubre): se resuelve en la consulta para que la página venga completa.
         consulta = consulta.where(
-          sql<boolean>`nombre_clave like ${comoPrefijo(filtro.texto.toLowerCase())} escape '\\'`,
+          sql<boolean>`not exists (select 1 from miembro_de_familia m where m.empresa_id = producto.empresa_id and m.producto_id = producto.id and m.quitado_en is null)`,
         );
       }
       if (filtro.claseDeUso !== undefined) {
@@ -306,9 +312,7 @@ export function crearRepositorioDeProductos(db: Kysely<CatalogoDb>): Repositorio
         .where("activo", "=", true)
         .where("clase_de_uso", "in", CLASES_DE_USO.filter(seConsumeLaClase));
       if (texto !== undefined && texto !== "") {
-        consulta = consulta.where(
-          sql<boolean>`nombre_clave like ${comoPrefijo(texto.toLowerCase())} escape '\\'`,
-        );
+        consulta = consulta.where(nombreContiene("nombre_clave", texto));
       }
       const filas = await consulta.orderBy("nombre_clave").orderBy("id").limit(limite).execute();
       return filas.map(aProducto);
