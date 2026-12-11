@@ -1,4 +1,5 @@
 import { errorDeCodigo, type Respuesta } from "../capacidades/experiencia/respuesta";
+import type { FormaDeLaFamiliaEnLaCarta } from "../capacidades/experiencia/vidriera/formas-de-familia";
 import type { ContextoOperativo } from "../contexto/contexto";
 import type { CasosDeUsoDeCatalogo, ConsultasDeCatalogo } from "../modulos/catalogo/publico";
 import { err } from "../primitivas/resultado/resultado";
@@ -65,6 +66,8 @@ export type FamiliaParaLaFicha = Readonly<{
   version: number;
   agruparEnCarta: boolean;
   agruparEnPos: boolean;
+  /** La forma que eligió la persona para la carta; `null` = la regla automática (nadie la tocó). */
+  formaElegida: FormaDeLaFamiliaEnLaCarta | null;
   miembros: readonly MiembroParaLaFicha[];
 }>;
 
@@ -106,6 +109,7 @@ export async function verLaFamilia(
         version: f.version,
         agruparEnCarta: f.agruparEnCarta,
         agruparEnPos: f.agruparEnPos,
+        formaElegida: f.formaElegida,
         miembros: ficha.valor.miembros.map((m) => ({
           productoId: m.productoId,
           nombre: m.nombre,
@@ -122,7 +126,7 @@ export async function verLaFamilia(
 /** Lo que devuelve un cambio: la familia y si ya estaba así (no se escribió nada). */
 export type ResultadoDeCambioDeFamilia = Readonly<{ familiaId: string; yaEstaba: boolean }>;
 
-/** Fija los dos interruptores de la familia (el estado que se quiere, no un alternar). `crudo`: `{ familiaId, versionEsperada, agruparEnCarta, agruparEnPos }`. */
+/** Fija los dos interruptores de la familia y, si viene, la forma de mostrarla en la carta (el estado que se quiere, no un alternar). `crudo`: `{ familiaId, versionEsperada, agruparEnCarta, agruparEnPos, formaEnLaCarta? }`. */
 export async function guardarLosInterruptores(
   d: DependenciasDeMiembrosDeFamiliaWeb,
   contexto: ContextoOperativo,
@@ -130,11 +134,15 @@ export async function guardarLosInterruptores(
 ): Promise<Respuesta<ResultadoDeCambioDeFamilia>> {
   const pedido = leerElPedidoDeLosInterruptores(crudo);
   if (!pedido.ok) return { ok: false, error: GENERICO };
-  const { familiaId, versionEsperada, agruparEnCarta, agruparEnPos } = pedido.valor;
+  const { familiaId, versionEsperada, agruparEnCarta, agruparEnPos, formaEnLaCarta } = pedido.valor;
   try {
-    const hecho = await d
-      .casosDeUso()
-      .editarFamilia(contexto, { familiaId, versionEsperada, agruparEnCarta, agruparEnPos });
+    const hecho = await d.casosDeUso().editarFamilia(contexto, {
+      familiaId,
+      versionEsperada,
+      agruparEnCarta,
+      agruparEnPos,
+      ...(formaEnLaCarta === undefined ? {} : { formaEnLaCarta }),
+    });
     return aRespuesta(
       hecho.ok ? hecho : err(traducirErrorDeCatalogo(hecho.error)),
       d.respuesta,

@@ -52,6 +52,15 @@ export type FamiliaPublicada = Readonly<{
   nombre: string;
   /** Sus productos publicados, en el orden de la familia (al menos dos). `nombreEnLaFamilia` es solo para mostrar dentro del grupo; `null` = se ve el nombre completo. */
   productos: readonly Readonly<{ productoId: string; nombreEnLaFamilia: string | null }>[];
+  /**
+   * CÓMO se dibuja, ya decidido por el servidor (`formaDeFamilia`, la única regla; con la forma que eligió la persona en la familia, o la automática): `LINEA` (el precio una vez; `aparte` son los productos que
+   * llevan otro precio, cada uno con el suyo), `TABLA` (columnas = `medidas`), `LISTA` (más de 3 medidas) o `EN_FILA` (cada producto con su precio). Una familia que sale suelta no figura en la lista.
+   */
+  forma:
+    | Readonly<{ tipo: "LINEA"; aparte: readonly string[] }>
+    | Readonly<{ tipo: "TABLA"; medidas: readonly string[] }>
+    | Readonly<{ tipo: "LISTA" }>
+    | Readonly<{ tipo: "EN_FILA" }>;
 }>;
 
 export type SeccionPublicada = Readonly<{

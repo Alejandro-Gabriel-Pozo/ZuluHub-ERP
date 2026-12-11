@@ -96,6 +96,7 @@ describe.skipIf(base === null)("la ficha de una familia desde la web", () => {
       "activa",
       "agruparEnCarta",
       "agruparEnPos",
+      "formaElegida",
       "id",
       "miembros",
       "nombre",

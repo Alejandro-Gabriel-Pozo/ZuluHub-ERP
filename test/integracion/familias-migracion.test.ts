@@ -112,6 +112,7 @@ describe.skipIf(base === null)("migraciones 0079, 0080 y 0081: familias", () => 
         "agrupar_en_carta",
         "destacada",
         "empresa_id",
+        "forma_en_la_carta",
         "id",
         "nombre",
         "orden",

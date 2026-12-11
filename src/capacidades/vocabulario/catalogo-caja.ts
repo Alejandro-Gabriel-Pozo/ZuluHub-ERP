@@ -140,6 +140,11 @@ export const TEXTOS_DE_CAJA = {
         archivo: "apps/web/ui/plantillas/caja/PantallaDeCaja.tsx",
         nombre: "PantallaDeCaja",
       },
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/cobrar/textos-de-cobrar.ts",
+        nombre: "textosDeCobrar",
+      },
     ],
     fuente: { decision: "DEC-CAJ-105" },
   },
