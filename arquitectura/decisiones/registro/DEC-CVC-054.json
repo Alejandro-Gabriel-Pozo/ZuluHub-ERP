@@ -4,8 +4,8 @@
   "quien": "padre",
   "tipo": "SIN_DECISION",
   "estado": "CONFIRMADA",
-  "decision": "Inventario de textos de la pantalla del importador de ARCA (CVC-7c) aceptado por delegación (fila 173); falta solo «Tipo de comprobante no soportado» (texto fiscal, va al dueño).",
+  "decision": "Inventario de textos de la pantalla del importador de ARCA (CVC-7c) aceptado por delegación (fila 173); el texto fiscal «Tipo de comprobante no soportado» lo aprobó el dueño el 11/12/2026.",
   "que_cambia": "Entran al catálogo 23 textos de la maqueta v14 (DEC-CVC-012: f41, f42, f43, f54) y 13 nuevos (brief PR-CVC-7 §15, ficha 7c), prefijo ventas_cargadas.importar. Sin marca «Diferencia con ARCA» por fila (hallazgo aparte).",
-  "donde": "Delegación fila 173 (decisiones-del-dueno-2026-11.md); aceptado por Padre el 11/12/2026; claves ventas_cargadas.importar.* (listadas en el motivo).",
-  "motivo": "Delegación del orquestador (no cambia dinero, permisos ni lo fiscal). Nuevas: error formato, faltan, sobran, otro_cuit, no_se_pudo_leer, demasiado_grande; problema rango, signo, dato_invalido, fila_mal_formada, otra_sucursal, cambiar_sucursal; lote no_se_pudo."
+  "donde": "Delegación fila 173 (decisiones-del-dueno-2026-11.md), Padre 11/12/2026; texto fiscal: dueño, 11/12/2026, «Sí, aprobado el texto» (relayado por Padre); claves ventas_cargadas.importar.*",
+  "motivo": "Delegación del orquestador para los textos que no cambian dinero, permisos ni lo fiscal; el texto fiscal problema.tipo_no_soportado lleva la aprobación del dueño citada en donde. Quien: padre (relevo)."
 }
