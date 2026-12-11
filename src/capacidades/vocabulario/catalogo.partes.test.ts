@@ -114,7 +114,7 @@ describe("el catálogo de textos partido en archivos", () => {
 
   it("ninguna clave vive en dos archivos y las partes suman todo el catálogo", () => {
     const objetos = PARTES.map(([, parte]) => parte);
-    expect(PARTES).toHaveLength(25);
+    expect(PARTES).toHaveLength(26);
     expect(clavesRepetidas(objetos)).toEqual([]);
     const suma = objetos.reduce<number>((n, parte) => n + Object.keys(parte).length, 0);
     expect(suma).toBe(Object.keys(CATALOGO_DE_TEXTOS).length);
