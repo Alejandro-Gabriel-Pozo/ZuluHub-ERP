@@ -11,6 +11,8 @@ export type OfertasDeVentasCargadas = Readonly<{
   ver: boolean;
   /** `ventas_cargadas.cargar`: ofrece el botón «Cargar comprobante» (los tres roles; el operador, en su sucursal). */
   cargar: boolean;
+  /** `ventas_cargadas.corregir` (gerente y administrador): ofrece «Corregir» en el detalle de una factura que no está anulada. */
+  corregir: boolean;
   /** `ventas_cargadas.anular` (gerente y administrador): ofrece «Anular» en el detalle de un comprobante que no está anulado. */
   anular: boolean;
   administrarPuntos: boolean;

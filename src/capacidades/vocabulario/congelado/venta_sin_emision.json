@@ -286,6 +286,11 @@
         "como": "FUNCION",
         "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-anular-comprobante.ts",
         "nombre": "textosDeAnularComprobante"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-corregir-comprobante.ts",
+        "nombre": "textosDeCorregirComprobante"
       }
     ],
     "fuente": {
@@ -303,6 +308,47 @@
     ],
     "fuente": {
       "decision": "DEC-CVC-049"
+    }
+  },
+  "ventas_cargadas.accion.corregir": {
+    "porDefecto": "Corregir",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-corregir-comprobante.ts",
+        "nombre": "textosDeCorregirComprobante"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.corregir.titulo": {
+    "porDefecto": "Corregir · {comprobante}",
+    "marcadores": ["comprobante"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-corregir-comprobante.ts",
+        "nombre": "textosDeCorregirComprobante"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.corregir.ayuda": {
+    "porDefecto": "Queda registrado quién, cuándo y por qué. El número anterior queda anulado y libre.",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-corregir-comprobante.ts",
+        "nombre": "textosDeCorregirComprobante"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
     }
   },
   "ventas_cargadas.error.factura_con_notas": {

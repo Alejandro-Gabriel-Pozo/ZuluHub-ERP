@@ -346,4 +346,17 @@ export const DATOS_DE_VENTA_SIN_EMISION = {
     ponerPor: ["ventas_cargadas.anular"],
     requiere: REQUIERE,
   },
+  "motivo-de-la-correccion-de-un-comprobante-cargado": {
+    ficha: "src/primitivas/texto/texto-de-una-linea.ts",
+    propositos: [
+      {
+        para: "Por qué se corrige una factura cargada (de 1 a 500 caracteres, una línea, con al menos una letra): queda en la factura anulada y en la auditoría junto con quién y cuándo.",
+        fuente:
+          "Pedernal-docs, `11-especificaciones/briefs/ventas/FICHA-CVC-3d-corregir-y-anular-un-comprobante-cargado.md` §3 (maqueta v14, DEC-CVC-012); aceptada por delegación de pantallas (fila 174); quién: gerente y administrador (ventas_cargadas.corregir)",
+      },
+    ],
+    consumidores: [FORMULARIO_DE_CARGA],
+    ponerPor: ["ventas_cargadas.corregir"],
+    requiere: REQUIERE,
+  },
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;
