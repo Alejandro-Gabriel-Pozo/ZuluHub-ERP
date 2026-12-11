@@ -300,6 +300,12 @@ describe.skipIf(base === null)(
       await hoja.getByRole("button", { name: "Confirmar división" }).dblclick();
       await pagina.getByText("Cuenta 1 · $ 800,00 · Pendiente").waitFor();
       await pagina.getByText("Cuenta 2 · $ 500,00 · Pendiente").waitFor();
+      // H11: cada cuenta dice qué lleva (la mesa dividida ocultaba el detalle).
+      await pagina
+        .getByText(/Medialuna/)
+        .first()
+        .waitFor();
+      await pagina.getByText(/Café/).first().waitFor();
       expect(await contar("division_de_cuenta")).toBe(1);
       expect(await contar("parte_de_division")).toBe(2);
       expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
