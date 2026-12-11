@@ -168,6 +168,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0166_importacion_de_comprobantes_de_arca.sql",
         "0167_factura_t_tipos_de_comprobante.sql",
         "0168_tipos_de_habitacion_y_habitaciones.sql",
+        "0169_familia_con_mayor_precio_primero.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
       expect(segunda).toEqual({
@@ -317,6 +318,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0166_importacion_de_comprobantes_de_arca.sql",
           "0167_factura_t_tipos_de_comprobante.sql",
           "0168_tipos_de_habitacion_y_habitaciones.sql",
+          "0169_familia_con_mayor_precio_primero.sql",
         ],
       });
     } finally {
@@ -573,6 +575,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0166_importacion_de_comprobantes_de_arca.sql",
         "0167_factura_t_tipos_de_comprobante.sql",
         "0168_tipos_de_habitacion_y_habitaciones.sql",
+        "0169_familia_con_mayor_precio_primero.sql",
       ]);
     } finally {
       await aparte.destruir();
