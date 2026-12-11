@@ -54,7 +54,7 @@ export type ResultadoDeConfirmar = Readonly<{
   lotes: readonly LoteDelResultado[];
 }>;
 
-/** Cuántas filas con problema se ven por grupo antes de «Ver las {n} restantes» (SUPUESTO S-3 de la ficha 7c: la maqueta muestra cuatro). */
+/** Cuántas filas con problema se ven por grupo antes de «Ver las {n} restantes» (SUPUESTO S-3 de la ficha 7c, DEC-CVC-055: la maqueta muestra cuatro). */
 const FILAS_CON_PROBLEMA_VISIBLES = 4;
 
 /** Los grupos de los puntos de la sucursal: lo único que se confirma. */
