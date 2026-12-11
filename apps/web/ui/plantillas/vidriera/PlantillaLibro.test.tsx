@@ -863,27 +863,27 @@ describe("PlantillaLibro: familias (FAM-2c/2d; maqueta familias.html, estado por
   const zero = producto("Coca-Cola Zero 500 cc", 3, "$ 2.200");
   const pomelo = producto("Aquarius Pomelo 500 cc", 4, "$ 2.200");
   const sprite = producto("Sprite 500 cc", 5, "$ 2.200");
-  const espresso = producto("Espresso", 6, "desde Chico $ 2.000", [
+  const espresso = producto("Espresso", 6, "desde $ 2.000", [
     ["Chico", "$ 2.000"],
     ["Mediano", "$ 2.300"],
     ["Grande", "$ 2.600"],
   ]);
-  const lagrima = producto("Lágrima", 7, "desde Chico $ 2.200", [
+  const lagrima = producto("Lágrima", 7, "desde $ 2.200", [
     ["Chico", "$ 2.200"],
     ["Mediano", "$ 2.500"],
     ["Grande", "$ 2.800"],
   ]);
-  const latte = producto("Latte", 8, "desde Chico $ 2.600", [
+  const latte = producto("Latte", 8, "desde $ 2.600", [
     ["Chico", "$ 2.600"],
     ["Grande", "$ 3.200"],
   ]);
-  const rubia = producto("Cerveza rubia", 9, "desde Chico $ 3.000", [
+  const rubia = producto("Cerveza rubia", 9, "desde $ 3.000", [
     ["Chico", "$ 3.000"],
     ["Mediano", "$ 3.800"],
     ["Grande", "$ 4.500"],
     ["Jarra", "$ 9.000"],
   ]);
-  const negra = producto("Cerveza negra", 10, "desde Chico $ 3.200", [
+  const negra = producto("Cerveza negra", 10, "desde $ 3.200", [
     ["Chico", "$ 3.200"],
     ["Mediano", "$ 4.000"],
     ["Grande", "$ 4.700"],

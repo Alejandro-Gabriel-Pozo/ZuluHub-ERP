@@ -144,22 +144,30 @@ describe("jornada abierta", () => {
     expect(servidor.empezar).toHaveBeenCalledWith({ fechaDeNegocio: "2026-11-09" });
   });
 
-  it("si el servidor rechaza, muestra el genérico y, ahora sí, lo que impide cerrar (arriba, «Impide cerrar»)", async () => {
+  it("si el servidor rechaza con controles que impiden cerrar, muestra el motivo real («Impide cerrar») y NO el genérico encima (H6 de Usuario 0)", async () => {
     servidor.empezar.mockResolvedValue(generico());
     await render(pantalla(abierta()));
     expect(document.body.textContent).not.toContain("Impide cerrar");
     await boton("Empezar el cierre").click();
-    await expect.element(page.getByText(GENERICO)).toBeVisible();
     await expect.element(page.getByRole("heading", { name: "Impide cerrar" })).toBeVisible();
+    expect(document.body.textContent).not.toContain(GENERICO);
     await expect.element(page.getByText("Cuentas abiertas sin cobrar · 2")).toBeVisible();
     await vi.waitFor(() => expect(router.refresh).toHaveBeenCalled());
     // Lo que impide va solo, sin los que hay que reconocer ni los que informan.
     expect(document.body.textContent).not.toContain("Hay que reconocer");
   });
 
+  it("si el servidor rechaza y ningún control lo explica, sale el genérico (no se calla un rechazo sin motivo a la vista)", async () => {
+    servidor.empezar.mockResolvedValue(generico());
+    await render(pantalla(abierta({ controles: [] })));
+    await boton("Empezar el cierre").click();
+    await expect.element(page.getByText(GENERICO)).toBeVisible();
+    expect(document.body.textContent).not.toContain("Impide cerrar");
+  });
+
   it("si el que rechaza lo deja pasar de nuevo, el aviso se va", async () => {
     servidor.empezar.mockResolvedValueOnce(generico());
-    await render(pantalla(abierta()));
+    await render(pantalla(abierta({ controles: [] })));
     await boton("Empezar el cierre").click();
     await expect.element(page.getByText(GENERICO)).toBeVisible();
     await boton("Empezar el cierre").click();
