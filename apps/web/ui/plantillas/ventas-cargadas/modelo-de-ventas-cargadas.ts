@@ -13,6 +13,8 @@ export type OfertasDeVentasCargadas = Readonly<{
   cargar: boolean;
   administrarPuntos: boolean;
   administrarConceptos: boolean;
+  /** `ventas_cargadas.importar` (gerente y administrador): ofrece «Subir reporte descargado de ARCA» (CVC-7c). */
+  importar: boolean;
 }>;
 
 /** Los cuatro tipos con número inicial que muestra la maqueta v14 (Factura A y B, Nota de crédito A y Nota de débito A): los demás no se ofrecen en pantalla (la ficha CVC-3a-2, §2). */
@@ -46,6 +48,7 @@ export type TextosDeVentasCargadas = Readonly<{
   administrar: string;
   /** El botón «Cargar comprobante» de la lista (CVC-3c-2). */
   cargar: string;
+  importar: string;
   cerrar: string;
   /** La opción vacía de los desplegables («Elegí una opción»). */
   elegir: string;

@@ -2,6 +2,14 @@
 
 import type { ResultadoDeAccion } from "../../../servidor/acciones";
 import {
+  confirmarLaImportacionDeLaPantalla,
+  subirElReporteDeLaPantalla,
+} from "../../../servidor/importacion-de-comprobantes";
+import type {
+  ResultadoDeConfirmar,
+  ResultadoDeSubir,
+} from "../../../ui/plantillas/ventas-cargadas/modelo-de-importar-comprobantes";
+import {
   buscarLasFacturasDeLaPantalla,
   cargarElComprobanteDeLaPantalla,
   crearElConceptoDeLaPantalla,
@@ -64,4 +72,22 @@ export async function buscarFacturasAccion(
   escrito: string,
 ): Promise<Awaited<ReturnType<typeof buscarLasFacturasDeLaPantalla>>> {
   return buscarLasFacturasDeLaPantalla(sucursalElegida, escrito);
+}
+
+/** «Ver vista previa» del importador (CVC-7c): la sucursal de trabajo la liga la página con `.bind`; el archivo es lo único que viaja en el formulario. No escribe comprobantes. */
+export async function subirReporteAccion(
+  sucursalElegida: string | null,
+  previo: ResultadoDeSubir,
+  datos: FormData,
+): Promise<ResultadoDeSubir> {
+  void previo;
+  return subirElReporteDeLaPantalla(sucursalElegida, datos);
+}
+
+/** «Confirmar importación» (CVC-7c): vuelve a recibir el archivo y confirma un lote por punto; la sucursal de trabajo la liga la página con `.bind`. */
+export async function confirmarImportacionAccion(
+  sucursalElegida: string | null,
+  datos: FormData,
+): Promise<ResultadoDeConfirmar> {
+  return confirmarLaImportacionDeLaPantalla(sucursalElegida, datos);
 }

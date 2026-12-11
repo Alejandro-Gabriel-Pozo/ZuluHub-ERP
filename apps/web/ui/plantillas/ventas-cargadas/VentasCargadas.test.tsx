@@ -19,14 +19,22 @@ const RUTAS = {
   puntos: "/ventas-cargadas/puntos-de-venta",
   conceptos: "/ventas-cargadas/conceptos",
   cargar: "/ventas-cargadas/cargar",
+  importar: "/ventas-cargadas/importar",
 };
 const SOLO_VER = {
   ver: true,
   cargar: false,
   administrarPuntos: false,
   administrarConceptos: false,
+  importar: false,
 };
-const NADA = { ver: false, cargar: false, administrarPuntos: false, administrarConceptos: false };
+const NADA = {
+  ver: false,
+  cargar: false,
+  administrarPuntos: false,
+  administrarConceptos: false,
+  importar: false,
+};
 const GENERICO = {
   codigo: "VENTA_SIN_EMISION_ACCION_NO_PERMITIDA",
   clave: "ventas_cargadas.error.accion_no_permitida",
