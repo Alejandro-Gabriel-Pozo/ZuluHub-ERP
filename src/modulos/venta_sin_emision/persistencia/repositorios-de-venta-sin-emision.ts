@@ -16,6 +16,10 @@ import {
 import { crearLecturasDeControles, type LecturasDeControles } from "./lecturas-de-controles";
 import { crearRepositorioDeVinculos, type RepositorioDeVinculos } from "./repositorio-de-vinculos";
 import {
+  crearRepositorioDeImportaciones,
+  type RepositorioDeImportaciones,
+} from "./repositorio-de-importaciones";
+import {
   crearRepositorioDePuntosExternos,
   type RepositorioDePuntosExternos,
 } from "./repositorio-de-puntos";
@@ -25,6 +29,7 @@ export type RepositoriosDeVentaSinEmision = Readonly<{
   conceptosDeVentaCargada: RepositorioDeConceptos;
   comprobantesCargados: RepositorioDeComprobantesCargados;
   vinculosDeCobros: RepositorioDeVinculos;
+  importaciones: RepositorioDeImportaciones;
   lecturasDeControles: LecturasDeControles;
   lecturasDeComprobantes: LecturasDeComprobantes;
   lecturasParaCargar: LecturasParaCargar;
@@ -40,6 +45,7 @@ export function crearRepositoriosDeVentaSinEmision(db: {
     conceptosDeVentaCargada: crearRepositorioDeConceptos(tablas),
     comprobantesCargados: crearRepositorioDeComprobantesCargados(tablas),
     vinculosDeCobros: crearRepositorioDeVinculos(tablas),
+    importaciones: crearRepositorioDeImportaciones(tablas),
     lecturasDeControles: crearLecturasDeControles(tablas),
     lecturasDeComprobantes: crearLecturasDeComprobantes(tablas),
     lecturasParaCargar: crearLecturasParaCargar(tablas),
