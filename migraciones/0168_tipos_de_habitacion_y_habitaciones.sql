@@ -1,6 +1,6 @@
 -- 0168_tipos_de_habitacion_y_habitaciones: los TIPOS de habitación y las HABITACIONES de una sucursal (primer tramo de Reservas; brief PR-RES-1 en el repositorio de documentos,
 -- con el diseño de PR-RES-hotel-DISENO §3.1 y las respuestas T9, T11, T12, T13 y T14 de PR-RES-escenarios-operativos-tarifa-y-reserva; el encuadre, del brief fiscal §3.10).
--- Es ADITIVA: cuatro tablas nuevas, ninguna columna en tablas existentes y ninguna función existente se reemplaza. NÚMERO PROVISORIO (0167 es de Factura T).
+-- Es ADITIVA: cuatro tablas nuevas, ninguna columna en tablas existentes y ninguna función existente se reemplaza.
 --
 -- Nombres: el tipo de habitación es `categoria_de_recurso` y la habitación es `recurso` (con `modelo` NOCHE), porque el mismo módulo alquilará otras cosas por noche o por tramo más adelante.
 --
@@ -163,7 +163,7 @@ CREATE TABLE categoria_del_recurso (
   CONSTRAINT categoria_del_recurso_asignada_por_fkey FOREIGN KEY (asignada_por) REFERENCES persona (id),
   CONSTRAINT categoria_del_recurso_fecha_ck CHECK (vigente_desde BETWEEN date '2000-01-01' AND date '2200-12-31')
 );
--- Las habitaciones de un tipo (para la ocupación por tipo y para no desactivar un tipo con habitaciones).
+-- Las habitaciones de un tipo (para la ocupación y el cupo por tipo de los tramos de reservas).
 CREATE INDEX categoria_del_recurso_por_tipo_idx ON categoria_del_recurso (empresa_id, categoria_id, vigente_desde);
 
 -- ---------------------------------------------------------------------------------------------

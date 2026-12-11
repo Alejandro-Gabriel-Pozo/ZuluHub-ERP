@@ -1,4 +1,4 @@
--- 0168_revertir_tipos_de_habitacion_y_habitaciones: quita los tipos de habitación, su capacidad, las habitaciones y la asignación de tipo, como estaban en 0167. FRENA (55000) si alguna de las cuatro
+-- 0168_revertir_tipos_de_habitacion_y_habitaciones: quita los tipos de habitación, su capacidad, las habitaciones y la asignación de tipo; la base vuelve a como estaba con 0167, la migración anterior. FRENA (55000) si alguna de las cuatro
 -- tablas tiene filas: dos son de solo inserción (son el rastro de la capacidad y del tipo de cada habitación) y su historial no se descarta sin decisión del dueño (avisarle antes de correrla).
 -- Se corre en UNA sola transacción, con el dueño de la base (evade RLS: sin eso el conteo no vería las filas de las empresas y la reversión pasaría con datos). Repetirla con la migración ya
 -- revertida avisa (55000) y no cambia nada.

@@ -1,7 +1,7 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
-import { dejarConstancia, ES_UUID, hoyDelPedido, prepararCaso } from "./comun";
+import { dejarConstancia, ES_UUID, prepararCaso } from "./comun";
 import type { DependenciasDeReservas } from "./contrato";
 import type { ErrorDeReservas } from "./errores";
 import { tipoBloqueado, type SalidaDeCambioDeTipo } from "./tipos-de-habitacion";
@@ -12,9 +12,9 @@ type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;
 export type EntradaDeCambiarEstadoDeTipo = Readonly<{ tipoId: string; versionEsperada: number }>;
 
 /**
- * Desactivar un tipo (guard `tipos_de_habitacion.desactivar`; la sucursal del tipo en el alcance): no se borra; deja de poder asignarse a habitaciones. No se desactiva mientras
- * alguna habitación sin baja lo tenga hoy o lo vaya a tener (`TIPO_CON_HABITACIONES`): primero se las cambia de tipo o se las da de baja. El tipo se toma `FOR UPDATE` y la base
- * lo toma `FOR SHARE` al asignarlo: desactivar y asignar a la vez se serializan. Repetición (`YA_ESTABA`): desactivar uno ya inactivo devuelve lo vigente, sin escribir ni auditar.
+ * Desactivar un tipo (guard `tipos_de_habitacion.desactivar`; la sucursal del tipo en el alcance): no se borra; deja de ofrecerse y de poder asignarse a habitaciones. Se
+ * desactiva aunque tenga habitaciones (dueño, 11/12/2026): esas habitaciones siguen con su tipo y se las puede pasar a otro con una vigencia nueva. El tipo se toma `FOR UPDATE`
+ * y la base lo toma `FOR SHARE` al asignarlo: desactivar y asignar a la vez se serializan y nunca nace una asignación a un tipo ya inactivo. Repetición (`YA_ESTABA`): desactivar uno ya inactivo devuelve lo vigente, sin escribir ni auditar.
  */
 export function armarDesactivarTipoDeHabitacion(dependencias: DependenciasDeReservas) {
   return async function desactivarTipoDeHabitacion(
@@ -22,8 +22,6 @@ export function armarDesactivarTipoDeHabitacion(dependencias: DependenciasDeRese
     entrada: EntradaDeCambiarEstadoDeTipo,
   ): Promise<R<SalidaDeCambioDeTipo>> {
     if (!ES_UUID.test(entrada.tipoId)) return err("IDENTIFICADOR_INVALIDO");
-    const hoy = hoyDelPedido(contexto);
-    if (!hoy.ok) return hoy;
     return dependencias.transacciones.ejecutar(
       { contexto },
       async (tx): Promise<R<SalidaDeCambioDeTipo>> => {
@@ -39,15 +37,6 @@ export function armarDesactivarTipoDeHabitacion(dependencias: DependenciasDeRese
         const tipo = actual.valor;
         if (!tipo.activa) return ok({ tipo, yaEstaba: true });
         if (tipo.version !== entrada.versionEsperada) return err("VERSION_DESACTUALIZADA");
-        if (
-          await tx.tiposDeHabitacion.tieneHabitacionesVigentes(
-            contexto.empresaId,
-            tipo.id,
-            hoy.valor,
-          )
-        ) {
-          return err("TIPO_CON_HABITACIONES");
-        }
         const cambiado = await tx.tiposDeHabitacion.cambiarActiva(
           contexto.empresaId,
           tipo.id,

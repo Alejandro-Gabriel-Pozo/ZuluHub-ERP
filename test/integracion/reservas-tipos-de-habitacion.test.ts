@@ -309,6 +309,21 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       ).toBe(1);
     });
 
+    it("«CABAÑA» y «cabaña» a la vez: un solo tipo; la otra alta recibe TIPO_YA_EXISTE", async () => {
+      const nombre = nombreUnico("Cabaña");
+      const [a, b] = await Promise.all([
+        crearTipo(m, { nombre: nombre.toLocaleUpperCase("es-AR") }),
+        crearTipo(m, { nombre: nombre.toLocaleLowerCase("es-AR") }),
+      ]);
+      expect([error(a), error(b)].sort()).toEqual(["TIPO_YA_EXISTE", null].sort());
+      expect(
+        await contar(
+          "select count(*) as n from categoria_de_recurso where empresa_id = $1 and nombre COLLATE sucursal_nombre_ci = $2",
+          [m.empresa, nombre],
+        ),
+      ).toBe(1);
+    });
+
     it("el mismo pedido dos veces a la vez deja un tipo y una auditoría", async () => {
       const pedido = {
         id: id(),
@@ -493,42 +508,53 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       expect(await auditorias(m, "TIPO_DE_HABITACION_REACTIVADO", t.id)).toBe(1);
     });
 
-    it("no se desactiva un tipo con habitaciones; un tipo inactivo no se asigna", async () => {
+    it("un tipo con habitaciones se desactiva: sus habitaciones siguen con él y se pueden pasar a otro; a un tipo inactivo no se asigna ninguna", async () => {
       const t = valor(await crearTipo()).tipo;
-      valor(await crearHabitacion(t.id));
-      expect(
-        error(
-          await casos.desactivarTipoDeHabitacion(m.ctx(), {
-            tipoId: t.id,
-            versionEsperada: t.version,
-          }),
-        ),
-      ).toBe("TIPO_CON_HABITACIONES");
-      const libre = valor(await crearTipo()).tipo;
-      valor(
+      const h = valor(await crearHabitacion(t.id)).habitacion;
+      const desactivado = valor(
         await casos.desactivarTipoDeHabitacion(m.ctx(), {
-          tipoId: libre.id,
-          versionEsperada: libre.version,
+          tipoId: t.id,
+          versionEsperada: t.version,
         }),
       );
-      expect(error(await crearHabitacion(libre.id))).toBe("TIPO_INACTIVO");
+      expect(desactivado.tipo.activa).toBe(false);
+      const lista = valor(await consultas.listarHabitaciones(m.ctx(), {}));
+      expect(lista.find((x) => x.habitacion.id === h.id)?.tipo?.tipoId).toBe(t.id);
+      expect(error(await crearHabitacion(t.id))).toBe("TIPO_INACTIVO");
+      const otro = valor(await crearTipo()).tipo;
+      valor(
+        await casos.moverHabitacionDeTipo(m.ctx(), {
+          id: id(),
+          habitacionId: h.id,
+          tipoId: otro.id,
+          vigenteDesde: dia(1),
+        }),
+      );
     });
 
-    it("desactivar el tipo y crearle una habitación a la vez: nunca queda una habitación con un tipo inactivo", async () => {
+    it("desactivar el tipo y crearle una habitación a la vez: o la habitación entró antes o recibe TIPO_INACTIVO; nunca nace una asignación a un tipo inactivo", async () => {
       for (let vuelta = 0; vuelta < 3; vuelta++) {
         const t = valor(await crearTipo()).tipo;
         const [baja, alta] = await Promise.all([
           casos.desactivarTipoDeHabitacion(m.ctx(), { tipoId: t.id, versionEsperada: t.version }),
           crearHabitacion(t.id),
         ]);
-        expect(baja.ok && alta.ok).toBe(false);
-        expect(
-          await contar(
-            `select count(*) as n from categoria_del_recurso cr join categoria_de_recurso c on c.id = cr.categoria_id
-              where cr.categoria_id = $1 and not c.activa`,
-            [t.id],
-          ),
-        ).toBe(0);
+        expect(baja.ok).toBe(true);
+        if (!alta.ok) {
+          expect(error(alta)).toBe("TIPO_INACTIVO");
+          continue;
+        }
+        // La alta tomó el tipo FOR SHARE: quien desactiva esperó a que confirme, así que su constancia es posterior.
+        const orden = await filas<{ accion: string }>(
+          `select accion from auditoria_empresa
+            where empresa_id = $1 and ((accion = 'HABITACION_CREADA' and entidad_id = $2) or (accion = 'TIPO_DE_HABITACION_DESACTIVADO' and entidad_id = $3))
+            order by id`,
+          [m.empresa, alta.valor.habitacion.id, t.id],
+        );
+        expect(orden.map((f) => f.accion)).toEqual([
+          "HABITACION_CREADA",
+          "TIPO_DE_HABITACION_DESACTIVADO",
+        ]);
       }
     });
 

@@ -72,11 +72,6 @@ export interface RepositorioDeTiposDeHabitacion {
     versionEsperada: number,
     activa: boolean,
   ): Promise<TipoDeHabitacion | null>;
-  /**
-   * Si alguna habitación que no está dada de baja a `hoy` (sin baja, o con la baja después de `hoy`) tiene este tipo hoy o lo va a tener (un cambio programado). Es lo que impide
-   * desactivar el tipo.
-   */
-  tieneHabitacionesVigentes(empresa: EmpresaId, tipoId: string, hoy: string): Promise<boolean>;
   /** Los tipos de las sucursales dadas (`null` = todas), por sucursal y nombre; los inactivos solo si se piden. */
   listar(
     empresa: EmpresaId,
@@ -255,26 +250,6 @@ export function crearRepositorioDeTiposDeHabitacion(
       }),
     cambiarActiva: (empresa, id, versionEsperada, activa) =>
       actualizar(empresa, id, versionEsperada, { activa }),
-    async tieneHabitacionesVigentes(empresa, tipoId, hoy) {
-      // El tipo de cada habitación hoy (la última asignación que empezó) y los cambios programados; solo de habitaciones sin baja a hoy.
-      const fila = await sql<{ hay: boolean }>`
-        SELECT EXISTS (
-          SELECT 1
-            FROM recurso r
-           WHERE r.empresa_id = ${empresa}
-             AND (r.inactivo_desde IS NULL OR r.inactivo_desde > ${hoy}::date)
-             AND (
-               EXISTS (SELECT 1 FROM categoria_del_recurso f
-                        WHERE f.empresa_id = r.empresa_id AND f.recurso_id = r.id
-                          AND f.categoria_id = ${tipoId} AND f.vigente_desde > ${hoy}::date)
-               OR ${tipoId}::uuid = (
-                 SELECT a.categoria_id FROM categoria_del_recurso a
-                  WHERE a.empresa_id = r.empresa_id AND a.recurso_id = r.id AND a.vigente_desde <= ${hoy}::date
-                  ORDER BY a.vigente_desde DESC LIMIT 1)
-             )
-        ) AS hay`.execute(db);
-      return fila.rows[0]?.hay === true;
-    },
     async listar(empresa, sucursales, incluirInactivos) {
       if (sucursales !== null && sucursales.length === 0) return [];
       let consulta = base(empresa);

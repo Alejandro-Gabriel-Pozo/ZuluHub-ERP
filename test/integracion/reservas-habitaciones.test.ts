@@ -277,6 +277,42 @@ describe.skipIf(base === null)("reservas: habitaciones", () => {
         ),
       ).toBe(1);
     });
+    it("«CABAÑA 1» y «cabaña 1» a la vez: una sola habitación; la otra alta recibe HABITACION_YA_EXISTE", async () => {
+      const t = await tipo();
+      const nombre = nombreUnico("Cabaña");
+      const [a, b] = await Promise.all([
+        crear(t, { nombre: nombre.toLocaleUpperCase("es-AR") }),
+        crear(t, { nombre: nombre.toLocaleLowerCase("es-AR") }),
+      ]);
+      expect([error(a), error(b)].sort()).toEqual(["HABITACION_YA_EXISTE", null].sort());
+      expect(
+        await contar(
+          "select count(*) as n from recurso where empresa_id = $1 and nombre COLLATE sucursal_nombre_ci = $2",
+          [m.empresa, nombre],
+        ),
+      ).toBe(1);
+    });
+
+    it("el mismo pedido dos veces a la vez deja una habitación, con un tipo y una auditoría", async () => {
+      const pedido = {
+        id: id(),
+        sucursalId: m.sucursal,
+        nombre: nombreUnico("Doble clic"),
+        tipoId: await tipo(),
+      };
+      const [a, b] = await Promise.all([
+        casos.crearHabitacion(m.ctx(), pedido),
+        casos.crearHabitacion(m.ctx(), pedido),
+      ]);
+      expect(a.ok || b.ok).toBe(true);
+      expect(await contar("select count(*) as n from recurso where id = $1", [pedido.id])).toBe(1);
+      expect(
+        await contar("select count(*) as n from categoria_del_recurso where recurso_id = $1", [
+          pedido.id,
+        ]),
+      ).toBe(1);
+      expect(await auditorias(m, "HABITACION_CREADA", pedido.id)).toBe(1);
+    });
   });
 
   describe("editar", () => {
@@ -530,6 +566,31 @@ describe.skipIf(base === null)("reservas: habitaciones", () => {
         await consultas.listarHabitaciones(otra.ctx(), { incluirDadasDeBaja: true }),
       );
       expect(lista.some((x) => x.habitacion.id === h.id)).toBe(false);
+    });
+
+    it("otra empresa no asigna los tipos de esta ni esta los de otra: para cada una el tipo ajeno no existe", async () => {
+      const deAca = await tipo();
+      const deAlla = await tipo(otra);
+      expect(error(await crear(deAca, { sucursalId: otra.sucursal }, otra.ctx))).toBe(
+        "TIPO_NO_ENCONTRADO",
+      );
+      expect(error(await crear(deAlla))).toBe("TIPO_NO_ENCONTRADO");
+      const h = valor(await crear(deAca)).habitacion;
+      expect(
+        error(
+          await casos.moverHabitacionDeTipo(m.ctx(), {
+            id: id(),
+            habitacionId: h.id,
+            tipoId: deAlla,
+            vigenteDesde: dia(2),
+          }),
+        ),
+      ).toBe("TIPO_NO_ENCONTRADO");
+      expect(
+        await contar("select count(*) as n from categoria_del_recurso where categoria_id = $1", [
+          deAlla,
+        ]),
+      ).toBe(0);
     });
 
     it("un operador de una sucursal solo ve las habitaciones de su sucursal", async () => {
