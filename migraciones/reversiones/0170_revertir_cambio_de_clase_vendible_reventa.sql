@@ -59,7 +59,7 @@ BEGIN
 END
 $$;
 
-DROP FUNCTION IF EXISTS producto_clase_atada(uuid, uuid);
+DROP FUNCTION IF EXISTS producto_clase_atada(uuid, uuid);   -- (lleva su REVOKE y su GRANT)
 
 DO $$
 BEGIN

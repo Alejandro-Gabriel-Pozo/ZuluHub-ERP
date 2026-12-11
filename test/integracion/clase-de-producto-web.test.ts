@@ -69,9 +69,9 @@ describe.skipIf(base === null)("cambiar la clase de un producto desde la web", (
     const otra = await c.escenario();
     const ajeno = await producto(otra);
     expect(codigoDe(await cambiar(e.gerente, ajeno, "REVENTA"))).toBe(GENERICO);
-    expect(codigoDe(await cambiar(e.gerente, "00000000-0000-4000-8000-000000000000", "REVENTA"))).toBe(
-      GENERICO,
-    );
+    expect(
+      codigoDe(await cambiar(e.gerente, "00000000-0000-4000-8000-000000000000", "REVENTA")),
+    ).toBe(GENERICO);
     expect(codigoDe(await cambiar(e.gerente, ajeno, "INSUMO"))).toBe(GENERICO);
     expect(
       codigoDe(

@@ -48,7 +48,10 @@ export function armarCambiarClaseDeProducto(dependencias: DependenciasDeCatalogo
         if (!esUuid(entrada.productoId)) return err("PRODUCTO_NO_ENCONTRADO");
         const actual = await tx.productos.bloquear(empresaId, entrada.productoId);
         if (actual === null) return err("PRODUCTO_NO_ENCONTRADO");
-        if (!esClaseDeUso(entrada.claseNueva) || !puedeCambiarDeClase(actual.claseDeUso, entrada.claseNueva)) {
+        if (
+          !esClaseDeUso(entrada.claseNueva) ||
+          !puedeCambiarDeClase(actual.claseDeUso, entrada.claseNueva)
+        ) {
           return err("CLASE_INVALIDA");
         }
         if (actual.claseDeUso === entrada.claseNueva) {

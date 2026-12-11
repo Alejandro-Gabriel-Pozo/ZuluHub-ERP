@@ -10,6 +10,10 @@
 --     `FOR UPDATE`: quien inserte algo atado (una oferta, un artículo, una línea de cuenta, un consumo) lo hace con una clave foránea que toma `FOR KEY SHARE` sobre este mismo producto, y
 --     ese bloqueo y el `FOR UPDATE` se excluyen: o la fila atada entra antes y este cambio la ve, o entra después y ve la clase nueva. Sin esto, dos transacciones a la vez dejarían un producto
 --     cambiado con algo atado que ninguna de las dos vio. Falla con `producto_clase_con_dependencias` (23514) y el motivo en DETAIL.
+--     Quién entra en esa exclusión: las INSERCIONES con clave foránea al producto (oferta, presentación, líneas de compra, orden de producción, composición, consumo de una opción) y los casos de uso
+--     de stock que activan un artículo o guardan una receta, que leen el producto con `FOR SHARE` (`bloquearCompartido`, que también choca con el `FOR UPDATE`). NO entra la línea de una cuenta de ventas:
+--     `linea_cuenta.producto_id` es opaco (sin clave foránea) y `agregarLinea` cotiza sin bloquear el producto. Es un riesgo RESIDUAL declarado: una línea agregada en el mismo instante en que alguien
+--     cambia la clase puede quedar en una cuenta abierta con el `controla_stock` congelado bajo la clase anterior (la venta vale igual: las dos clases venden y la línea guarda su alícuota y su precio).
 --  3. `GRANT UPDATE (clase_de_uso) ON producto TO pedernal_app` (0025 no lo daba). El trigger es la cerradura: sin él, cualquier UPDATE de la clase fallaría igual que antes.
 --
 -- NO migra datos ni agrega tablas o columnas: es compatible hacia atrás (aplicarla no cambia ningún producto) y reversible sin pérdida:
@@ -97,7 +101,8 @@ BEGIN
   RETURN NULL;
 END
 $$;
-GRANT EXECUTE ON FUNCTION producto_clase_atada(uuid, uuid) TO pedernal_app;
+REVOKE ALL ON FUNCTION producto_clase_atada(uuid, uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION producto_clase_atada(uuid, uuid) TO pedernal_app;   -- nadie más (el rol público no la ejecuta)
 
 -- ---------------------------------------------------------------------------------------------
 -- 2. Producto: lo que no cambia (unidad base, dimensión, tipo, empresa, id) y la clase, que solo cambia entre VENDIBLE y REVENTA y sin nada atado.
