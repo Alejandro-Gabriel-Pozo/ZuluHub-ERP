@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import "../propiedades/configuracion";
 import { medidasDelSalon } from "../../src/composicion/mesas-web";
 import { huellaDeMesa } from "../../src/modulos/salon/dominio/celdas";
+import type { FormaDeMesa, TamanoDeMesa } from "../../src/modulos/salon/dominio/mesa";
 import {
   GIROS,
   girarLaCasilla,
@@ -17,7 +18,7 @@ import {
 } from "../../apps/web/ui/plantillas/salon/modelo-del-mapa";
 import {
   guardarLaOrientacion,
-  leerLaOrientacionGuardada,
+  leerLaOrientacion,
 } from "../../apps/web/ui/plantillas/salon/orientacion-guardada";
 
 /**
@@ -30,13 +31,13 @@ const { columnas, filas } = medidas;
 /** Una mesa válida cualquiera: su forma, su tamaño y una esquina tal que entra entera en la cuadrícula. */
 const casillaEnLaCuadricula = fc
   .record({
-    forma: fc.constantFrom("REDONDA", "CUADRADA", "LARGA"),
-    tamano: fc.constantFrom("CHICA", "MEDIANA", "GRANDE"),
+    forma: fc.constantFrom<FormaDeMesa>("REDONDA", "CUADRADA", "LARGA"),
+    tamano: fc.constantFrom<TamanoDeMesa>("CHICA", "MEDIANA", "GRANDE"),
     x: fc.nat(),
     y: fc.nat(),
   })
   .map(({ forma, tamano, x, y }): Casilla => {
-    const { ancho, alto } = huellaDeMesa(forma as never, tamano as never);
+    const { ancho, alto } = huellaDeMesa(forma, tamano);
     return {
       columna: 1 + (x % (columnas - ancho + 1)),
       fila: 1 + (y % (filas - alto + 1)),
@@ -244,7 +245,7 @@ describe("el plano del salón", () => {
 
 describe("la orientación guardada en el dispositivo", () => {
   it("sin almacenamiento (como en Node o en una ventana privada) anda igual: se lee 0 y guardar no rompe", () => {
-    expect(leerLaOrientacionGuardada()).toBe(0);
+    expect(leerLaOrientacion()).toBe(0);
     expect(() => {
       guardarLaOrientacion(90 satisfies Giro);
     }).not.toThrow();

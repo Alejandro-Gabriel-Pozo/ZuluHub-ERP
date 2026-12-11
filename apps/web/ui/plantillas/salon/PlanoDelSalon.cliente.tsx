@@ -1,14 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { Boton } from "../../componentes/Boton.cliente";
 import { Insignia } from "../../componentes/Insignia";
 import estilos from "./PlanoDelSalon.module.css";
 import { PlanoDeMesas } from "./PlanoDeMesas.cliente";
-import type { Giro } from "./modelo-de-orientacion";
 import type { PlanoDelSalonArmado } from "./modelo-del-mapa";
 import { girarElPlano } from "./modelo-del-plano";
-import { guardarLaOrientacion, leerLaOrientacionGuardada } from "./orientacion-guardada";
+import {
+  guardarLaOrientacion,
+  leerLaOrientacion,
+  orientacionDelServidor,
+  suscribirseALaOrientacion,
+} from "./orientacion-guardada";
 
 export type PropsDePlanoDelSalon = Readonly<{ vivo: PlanoDelSalonArmado }>;
 
@@ -18,10 +22,11 @@ export type PropsDePlanoDelSalon = Readonly<{ vivo: PlanoDelSalonArmado }>;
  * Tocar una mesa lleva a su ficha, como la tarjeta; para el lector de pantalla y el teclado el plano es solo visual (`soloVisual`): las tarjetas de abajo dicen lo mismo y ya son accesibles, y así no hay dos enlaces a la misma mesa. Los textos llegan resueltos; el estado nunca se dice solo con color (forma del trazo, texto para el lector de pantalla y leyenda con texto).
  */
 export function PlanoDelSalon({ vivo }: PropsDePlanoDelSalon) {
-  const [giro, setGiro] = useState<Giro>(0);
-  useEffect(() => {
-    setGiro(leerLaOrientacionGuardada());
-  }, []);
+  const giro = useSyncExternalStore(
+    suscribirseALaOrientacion,
+    leerLaOrientacion,
+    orientacionDelServidor,
+  );
   return (
     <div className={estilos["raiz"]}>
       <div className={estilos["orientacion"]} role="group" aria-label={vivo.rotuloDeOrientacion}>
@@ -31,7 +36,6 @@ export function PlanoDelSalon({ vivo }: PropsDePlanoDelSalon) {
             variante="secundaria"
             presionado={o.giro === giro}
             alTocar={() => {
-              setGiro(o.giro);
               guardarLaOrientacion(o.giro);
             }}
           >

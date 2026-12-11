@@ -5,6 +5,7 @@ import { legibleYTocable } from "../../pruebas/ayudas-de-emision";
 import { MEDIDAS_DE_PRUEBA } from "../../pruebas/ayudas-de-mesas";
 import { violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import { PlanoDelSalon } from "./PlanoDelSalon.cliente";
+import { olvidarLaOrientacionDeEstaVisita } from "./orientacion-guardada";
 import { armarElMapa, type MesaDelMapaDeLaPantalla } from "./modelo-del-mapa";
 
 /**
@@ -70,6 +71,7 @@ const izquierdaDe = (numero: number): string =>
   ).style.getPropertyValue("--izquierda");
 
 beforeEach(() => {
+  olvidarLaOrientacionDeEstaVisita();
   localStorage.clear();
 });
 afterEach(async () => {
