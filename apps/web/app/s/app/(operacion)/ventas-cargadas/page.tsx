@@ -23,6 +23,7 @@ import {
 import { PantallaDeComprobantesDeVentaCargados } from "../../../../../ui/plantillas/ventas-cargadas/PantallaDeComprobantesDeVentaCargados.cliente";
 import {
   RUTA_DE_CARGAR_COMPROBANTE,
+  RUTA_DE_IMPORTAR_COMPROBANTES,
   RUTA_DE_CONCEPTOS_DE_VENTA_CARGADA,
   RUTA_DE_PUNTOS_DE_VENTA_EXTERNOS,
 } from "../../../../../ui/plantillas/ventas-cargadas/rutas-de-ventas-cargadas";
@@ -60,6 +61,7 @@ export default async function PaginaDeComprobantesDeVentaCargados({ searchParams
             puntos: RUTA_DE_PUNTOS_DE_VENTA_EXTERNOS,
             conceptos: RUTA_DE_CONCEPTOS_DE_VENTA_CARGADA,
             cargar: RUTA_DE_CARGAR_COMPROBANTE,
+            importar: RUTA_DE_IMPORTAR_COMPROBANTES,
           }}
         />
         <FiltrosDeLaLista
