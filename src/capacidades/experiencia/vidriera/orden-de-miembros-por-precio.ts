@@ -16,6 +16,7 @@ export function precioMasAltoDe(precios: readonly string[]): bigint | null {
   for (const texto of precios) {
     let unidades: bigint;
     try {
+      // Stryker disable next-line StringLiteral: el nombre solo va en el mensaje del error, que acá se descarta (un texto que no es un importe cuenta como «sin precio»).
       unidades = parsearDecimalFijo(texto, DECIMALES_DE_PRECIO_UNITARIO, "precio");
     } catch (error) {
       if (error instanceof ErrorDeValor) continue;
@@ -23,6 +24,7 @@ export function precioMasAltoDe(precios: readonly string[]): bigint | null {
     }
     // Un importe negativo no es un precio de venta: cuenta como «sin precio».
     if (unidades < 0n) continue;
+    // Stryker disable next-line EqualityOperator: con dos precios iguales da lo mismo cuál se guarda (el mismo valor).
     if (mayor === null || unidades > mayor) mayor = unidades;
   }
   return mayor;
@@ -33,14 +35,23 @@ export function ordenarPorMayorPrecio<M>(
   miembros: readonly M[],
   preciosDe: (miembro: M) => readonly string[],
 ): readonly M[] {
-  return miembros
-    .map((miembro, lugar) => ({ miembro, lugar, precio: precioMasAltoDe(preciosDe(miembro)) }))
-    .sort((a, b) => {
-      if (a.precio === null && b.precio === null) return a.lugar - b.lugar;
-      if (a.precio === null) return 1;
-      if (b.precio === null) return -1;
-      if (a.precio === b.precio) return a.lugar - b.lugar;
-      return a.precio > b.precio ? -1 : 1;
-    })
-    .map((x) => x.miembro);
+  return (
+    miembros
+      .map((miembro, lugar) => ({ miembro, lugar, precio: precioMasAltoDe(preciosDe(miembro)) }))
+      // `Array.prototype.sort` es ESTABLE (ES2019): el desempate por `lugar` (empates y sin precio entre sí), la rama «a sin precio» (si `a` no tiene precio y `b` sí, ya cae en `1` por la
+      // comparación de abajo) y el `>=` del último renglón (los iguales ya salieron antes) no cambian el resultado. Se dejan explícitos para no depender de ello sin decirlo; el efecto observable
+      // lo cubren las pruebas de empates, de sin precio, de cero y de listas largas contra una referencia.
+      .sort((a, b) => {
+        // Stryker disable next-line ConditionalExpression,EqualityOperator,ArithmeticOperator: ver arriba (desempate redundante con el orden estable).
+        if (a.precio === null && b.precio === null) return a.lugar - b.lugar;
+        // Stryker disable next-line ConditionalExpression: ver arriba (con `a` sin precio y `b` con precio, la comparación final también da 1).
+        if (a.precio === null) return 1;
+        if (b.precio === null) return -1;
+        // Stryker disable next-line ConditionalExpression,ArithmeticOperator: ver arriba (desempate redundante con el orden estable).
+        if (a.precio === b.precio) return a.lugar - b.lugar;
+        // Stryker disable next-line EqualityOperator: ver arriba (los iguales ya salieron en el renglón anterior).
+        return a.precio > b.precio ? -1 : 1;
+      })
+      .map((x) => x.miembro)
+  );
 }

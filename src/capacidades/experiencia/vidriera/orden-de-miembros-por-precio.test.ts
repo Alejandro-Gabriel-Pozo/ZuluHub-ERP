@@ -15,6 +15,23 @@ describe("precioMasAltoDe", () => {
     expect(precioMasAltoDe([])).toBeNull();
     expect(precioMasAltoDe(["", "abc", "-5", "1,50", "1.2345678"])).toBeNull();
   });
+  it("el cero es un precio (no «sin precio»): gana contra lo inválido y contra la lista vacía de valores válidos", () => {
+    expect(precioMasAltoDe(["0"])).toBe(0n);
+    expect(precioMasAltoDe(["0.00", "abc"])).toBe(0n);
+    expect(precioMasAltoDe(["abc", "0", "0.000000"])).toBe(0n);
+  });
+  it("un precio negativo no es un precio de venta", () => {
+    expect(precioMasAltoDe(["-1"])).toBeNull();
+    expect(precioMasAltoDe(["-1", "2"])).toBe(2000000n);
+  });
+  it("a igual valor con distinta escritura es el mismo precio, y gana el mayor aunque venga primero o último", () => {
+    expect(precioMasAltoDe(["5", "5.0", "5.000000"])).toBe(5000000n);
+    expect(precioMasAltoDe(["9", "1", "3"])).toBe(9000000n);
+    expect(precioMasAltoDe(["1", "3", "9"])).toBe(9000000n);
+  });
+  it("un error que no es de valor no se traga (es un defecto, no un dato malo)", () => {
+    expect(() => precioMasAltoDe([null as unknown as string])).toThrow(TypeError);
+  });
   it("ignora lo inválido y se queda con lo válido", () => {
     expect(precioMasAltoDe(["abc", "10"])).toBe(10000000n);
   });
@@ -58,6 +75,83 @@ describe("ordenarPorMayorPrecio", () => {
         { id: "caro", precios: ["5"] },
       ]),
     ).toEqual(["caro", "barato", "sin-1", "sin-2"]);
+  });
+  it("el cero ordena como un precio: antes que lo que no tiene precio, después de cualquier precio positivo", () => {
+    expect(
+      ordenar([
+        { id: "sin", precios: [] },
+        { id: "cero", precios: ["0"] },
+        { id: "uno", precios: ["1"] },
+      ]),
+    ).toEqual(["uno", "cero", "sin"]);
+    expect(
+      ordenar([
+        { id: "cero", precios: ["0"] },
+        { id: "sin", precios: [] },
+      ]),
+    ).toEqual(["cero", "sin"]);
+    expect(
+      ordenar([
+        { id: "uno", precios: ["1"] },
+        { id: "sin", precios: [] },
+        { id: "cero", precios: ["0.00"] },
+      ]),
+    ).toEqual(["uno", "cero", "sin"]);
+  });
+  it("con dos elementos, en cualquier orden de llegada: el más caro primero y los empates y los sin precio en el orden de llegada", () => {
+    const a: V = { id: "a", precios: ["10"] };
+    const b: V = { id: "b", precios: ["20"] };
+    const c: V = { id: "c", precios: ["10.0"] };
+    const x: V = { id: "x", precios: [] };
+    const y: V = { id: "y", precios: ["no"] };
+    expect(ordenar([a, b])).toEqual(["b", "a"]);
+    expect(ordenar([b, a])).toEqual(["b", "a"]);
+    expect(ordenar([a, c])).toEqual(["a", "c"]);
+    expect(ordenar([c, a])).toEqual(["c", "a"]);
+    expect(ordenar([x, y])).toEqual(["x", "y"]);
+    expect(ordenar([y, x])).toEqual(["y", "x"]);
+    expect(ordenar([x, a])).toEqual(["a", "x"]);
+    expect(ordenar([a, x])).toEqual(["a", "x"]);
+  });
+  it("contra una referencia independiente, con listas largas (varias pasadas del algoritmo de ordenamiento), muchos empates y muchos sin precio", () => {
+    let semilla = 12345;
+    const siguiente = (tope: number): number => {
+      semilla = (semilla * 1103515245 + 12345) % 2147483648;
+      return semilla % tope;
+    };
+    const escrituras = ["0", "5", "5.00", "10", "10.0", "10.000000", "20", "1999.99", "x", ""];
+    for (const largo of [3, 7, 33, 100, 257]) {
+      const lista: V[] = Array.from({ length: largo }, (_, i) => {
+        const cuantos = siguiente(3);
+        return {
+          id: `m${i}`,
+          precios: Array.from(
+            { length: cuantos },
+            () => escrituras[siguiente(escrituras.length)] as string,
+          ),
+        };
+      });
+      // Referencia: se agrupa por valor exacto (sin ordenar con el mismo comparador) y se recorre de mayor a menor.
+      const valor = (v: V): bigint | null => precioMasAltoDe(v.precios);
+      const grupos = new Map<string, V[]>();
+      for (const v of lista) {
+        const k = valor(v);
+        const clave = k === null ? "sin" : k.toString();
+        grupos.set(clave, [...(grupos.get(clave) ?? []), v]);
+      }
+      const claves = [...grupos.keys()].filter((k) => k !== "sin");
+      const esperada: string[] = [];
+      while (claves.length > 0) {
+        let mayor = 0;
+        for (let i = 1; i < claves.length; i += 1) {
+          if (BigInt(claves[i] as string) > BigInt(claves[mayor] as string)) mayor = i;
+        }
+        const [clave] = claves.splice(mayor, 1);
+        esperada.push(...(grupos.get(clave as string) ?? []).map((v) => v.id));
+      }
+      esperada.push(...(grupos.get("sin") ?? []).map((v) => v.id));
+      expect(ordenar(lista), `largo ${largo}`).toEqual(esperada);
+    }
   });
   it("no muta lo que recibe y es idempotente", () => {
     const entrada: V[] = [
