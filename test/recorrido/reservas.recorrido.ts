@@ -60,6 +60,7 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     expect(await principal.getByRole("button", { name: "Agregar habitación" }).count()).toBe(0);
     await principal.getByRole("link", { name: "Tipos de habitación" }).click();
     await pagina.waitForURL("**/reservas/tipos-de-habitacion");
+    expect(pagina.url()).toBe(`${mundo.url}/reservas/tipos-de-habitacion`);
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     expect(vigilante.tomar()).toEqual([]);
   });
