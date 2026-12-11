@@ -52,6 +52,12 @@ const DE_LA_MAQUETA: FuenteDeTexto = {
   donde:
     "Pedernal-docs 10-ux-ui, maqueta venta-rapida-v4.html (vCobro, vResultado, vDlg, franjaCaja); DEC-0500 y DEC-0769",
 };
+const DE_CAJA_SIN_CAJA: FuenteDeTexto = {
+  decidio:
+    "el dueño, 05/12/2026 (aprobó «Todavía no hay una caja en esta sucursal.»; DEC-CAJ-105); aquí se reusa para el mismo hecho en la barra de la venta (hallazgo H6 del informe de Usuario 0)",
+  donde:
+    "Pedernal-docs, brief PR-CAJ-2 §6 (Diseño, 05/12/2026); arquitectura/decisiones/registro/DEC-CAJ-105.json",
+};
 const DE_ANULAR_COBRADO: FuenteDeTexto = {
   decidio:
     "el dueño, 05/12/2026: aprobó la maqueta anular-ticket-cobrado.html y los cuatro textos nuevos (decisiones-del-dueno-2026-12.md, punto C); asentado en DEC-VEN-100",
@@ -211,6 +217,10 @@ export const FICHA_DE_COBRAR = {
       fuente: DE_LA_EXISTENCIA_NEGATIVA,
     },
     "ventas.cobro.abri_la_caja": { usos: ["aviso de la barra de la venta"], fuente: DE_LA_MAQUETA },
+    "caja.configuracion.falta_caja": {
+      usos: [`${USO}textos-de-cobrar.ts`, "aviso de la barra de la venta sin ninguna caja creada"],
+      fuente: DE_CAJA_SIN_CAJA,
+    },
     "ventas.cobro.agregar_otro_medio": { usos: ["botón de la vista"], fuente: DE_LA_MAQUETA },
     "ventas.ticket.imprimir_ticket": {
       usos: ["botón del resultado, solo con la venta cobrada, antes de «Anular»"],

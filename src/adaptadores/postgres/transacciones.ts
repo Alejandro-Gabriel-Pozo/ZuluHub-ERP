@@ -58,7 +58,7 @@ export type ConfiguracionDeTransacciones<Tx> = Readonly<{
    */
   armarDeLectura?: (db: Kysely<SinTablas>, contexto: Contexto) => Tx;
   maximoDeConexiones?: number;
-  /** Solo la carga de la carta: el login efímero `carga_tmp_<hex>` con el que se firma el contexto (`firmarContexto` rechaza cualquier otro). */
+  /** El login con el que se firma el contexto cuando no es el de la puerta: el efímero `carga_tmp_<hex>` de la carga de la carta o un login de plataforma (`firmarContexto` rechaza cualquier otro). */
   rolDeSesion?: string | undefined;
   /** Cuánto espera un pedido por una conexión libre (por omisión, `PLAZO_PARA_CONSEGUIR_CONEXION_EN_MS`). Lo fija el primero que arma el pozo. */
   plazoParaConseguirConexionEnMs?: number;

@@ -5,6 +5,7 @@ import {
   PEDERNAL_HOST_DE_LA_CONSOLA,
 } from "../adaptadores/autenticacion/configuracion";
 import { PEDERNAL_CLAVE_CONTEXTO } from "../adaptadores/postgres/contexto-firmado";
+import { rolDeSesionDePlataforma } from "../adaptadores/postgres/roles-de-sesion";
 import { PEDERNAL_SECRETO_INVITACIONES } from "../adaptadores/tokens/tokens-hmac";
 import {
   FORMA_DE_CADENA_DE_POSTGRES,
@@ -122,4 +123,20 @@ export function valoresDeLaPiezaDePlataforma<P extends PiezaDePlataforma>(
     fuente,
     pieza,
   ) as ValoresDeLaPiezaDePlataforma<P>;
+}
+
+/**
+ * La conexión de plataforma de la consola: la cadena de `PEDERNAL_DB_PLATAFORMA` y el login con el que se firma el contexto, que sale del USUARIO de esa misma cadena y solo si está en la
+ * lista cerrada (`rolDeSesionDePlataforma`: el de escritura o el de solo lectura de un cliente). Los DOS sitios que arman esa conexión (la puerta, en `plataforma.ts`, y el ingreso, en
+ * `ingreso-de-consola.ts`) la toman de acá: ninguno puede firmar con otro login que el de su cadena (si no, la base daría cero filas sin explicación). Un usuario fuera de la lista no
+ * arma nada: el error nombra la variable y nunca la cadena, el usuario ni la clave.
+ */
+export function conexionDePlataforma(
+  valores: ValoresDeLaPiezaDePlataforma<"transacciones-de-plataforma">,
+) {
+  const cadena = valores[PEDERNAL_DB_PLATAFORMA];
+  return {
+    urls: { PLATAFORMA: cadena },
+    rolDeSesion: rolDeSesionDePlataforma(cadena, PEDERNAL_DB_PLATAFORMA),
+  } as const;
 }

@@ -111,6 +111,14 @@ export type ErrorDeVentas =
   | "CUENTA_NO_ABIERTA"
   | "CUENTA_CERRADA"
   | "LINEA_ID_EN_USO"
+  /** 0165: el período del renglón no es válido (fechas que no existen, `desde` después de `hasta`, fuera del rango de la base). */
+  | "PERIODO_INVALIDO"
+  /** 0165: el encuadre del renglón no tiene la forma permitida (`FORMA_DEL_ENCUADRE`). */
+  | "ENCUADRE_INVALIDO"
+  /** 0165 (S4 y E6 del brief de servicios con período): un ticket no mezcla renglones con y sin período, ni de encuadres distintos. No se escribió nada. */
+  | "TICKET_MIXTO_CON_PERIODO"
+  /** 0165, hasta el PR-2 del brief de servicios con período: fiscal todavía no emite servicios con período, así que un ticket con período NO se factura (jamás cae a «productos»). No se escribió nada. */
+  | "PERIODO_NO_SOPORTADO"
   | "LINEA_NO_ENCONTRADA"
   | "EJEMPLAR_ID_EN_USO"
   | "PRODUCTO_SIN_PRECIO"

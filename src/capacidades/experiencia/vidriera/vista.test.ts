@@ -16,6 +16,7 @@ import {
   LARGO_MAXIMO_DE_LA_GUARNICION,
   armarVistaDeVidriera,
   formatearImporte,
+  textoDelPrecioDeLista,
   type VistaDeVidriera,
 } from "./vista";
 
@@ -140,13 +141,13 @@ describe("armarVistaDeVidriera: la cafetería", () => {
       ).secciones[0]?.productos[0];
     const una = con([{ nombre: "Grande", recargo: "3000" }]);
     expect(una?.tamanos).toEqual([{ nombre: "Grande", precio: "$ 3.000" }]);
-    expect(una?.precioEnLista).toBe("Grande $ 3.000");
+    expect(una?.precioEnLista).toBe("$ 3.000");
     const varias = con([
       { nombre: "Chico", recargo: "2000" },
       { nombre: "Grande", recargo: "3000" },
     ]);
     expect(varias?.tamanos.map((t) => t.nombre)).toEqual(["Chico", "Grande"]);
-    expect(varias?.precioEnLista).toBe("desde Chico $ 2.000");
+    expect(varias?.precioEnLista).toBe("desde $ 2.000");
   });
 
   it("la vista ya no lleva la letra base de la carta (decisión del dueño, 01/12/2026: sin control de letra)", () => {
@@ -224,7 +225,7 @@ describe("armarVistaDeVidriera: la cafetería", () => {
 
   it("con tamaños el precio de la lista es «desde» el menor", () => {
     const p = producto(v, "Capuchino");
-    expect(p.precioEnLista).toBe("desde Chico $ 3.300");
+    expect(p.precioEnLista).toBe("desde $ 3.300");
     expect(p.tamanos).toEqual([
       { nombre: "Chico", precio: "$ 3.300" },
       { nombre: "Mediano", precio: "$ 3.700" },
@@ -573,7 +574,7 @@ describe("las otras cartas de ejemplo", () => {
     const v = vista(HOSTERIA);
     const malbec = producto(v, "Malbec reserva");
     expect(malbec.tamanos.map((t) => t.precio)).toEqual(["$ 6.800", "$ 24.133,34"]);
-    expect(malbec.precioEnLista).toBe("desde Copa $ 6.800");
+    expect(malbec.precioEnLista).toBe("desde $ 6.800");
   });
 
   it("la barbería arma todos sus servicios", () => {
@@ -952,5 +953,30 @@ describe("las familias de una sección llegan a la vista (la forma ya viene deci
       ),
     ]);
     expect(seccion.familias?.map((f) => f.nombre)).toEqual(["Primera"]);
+  });
+});
+
+describe("textoDelPrecioDeLista: el precio que dice la carta, sin el nombre de la medida (DEC-CAT-036)", () => {
+  const precio = (monto: string, moneda = "ARS") => ({ moneda, monto });
+
+  it("un solo precio posible: sin «desde»", () => {
+    expect(textoDelPrecioDeLista({ desde: false, precioDeLista: precio("3300.00") })).toBe(
+      "$ 3.300",
+    );
+  });
+
+  it("más de un precio posible: «desde» y el mínimo exacto, con centavos solo si no son cero", () => {
+    expect(textoDelPrecioDeLista({ desde: true, precioDeLista: precio("2000.00") })).toBe(
+      "desde $ 2.000",
+    );
+    expect(textoDelPrecioDeLista({ desde: true, precioDeLista: precio("2500.50") })).toBe(
+      "desde $ 2.500,50",
+    );
+  });
+
+  it("nunca lleva el nombre de una medida y la moneda sale explícita si no es pesos", () => {
+    const texto = textoDelPrecioDeLista({ desde: true, precioDeLista: precio("10.00", "USD") });
+    expect(texto).toBe("desde USD 10");
+    expect(texto).not.toMatch(/Chico|Mediano|Grande/);
   });
 });
