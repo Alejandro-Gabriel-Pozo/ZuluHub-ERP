@@ -1,0 +1,7 @@
+{
+  "grupo": "postgres: roles de sesión",
+  "archivos": "src/adaptadores/postgres/roles-de-sesion.ts",
+  "minutos": 2,
+  "pruebas": "src/adaptadores/postgres/roles-de-sesion.test.ts src/composicion/rol-de-sesion-de-plataforma.test.ts",
+  "nivel": "CRITICO"
+}

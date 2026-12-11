@@ -15,6 +15,10 @@ const ARCHIVO_DE_LA_CARGA =
 const usoDeLaCarga = (nombre: string): UsosDeTexto => [
   { como: "FUNCION", archivo: ARCHIVO_DE_LA_CARGA, nombre },
 ];
+const ARCHIVO_DE_ANULAR = "apps/web/ui/plantillas/ventas-cargadas/textos-de-anular-comprobante.ts";
+const usoDeAnular = (nombre: string): UsosDeTexto => [
+  { como: "FUNCION", archivo: ARCHIVO_DE_ANULAR, nombre },
+];
 const DE_LA_MAQUETA: FuenteDeTexto = { decision: "DEC-CVC-012" };
 const ARCHIVO_DE_LA_LISTA =
   "apps/web/ui/plantillas/ventas-cargadas/textos-de-comprobantes-cargados.ts";
@@ -138,6 +142,28 @@ export const TEXTOS_DE_VENTA_SIN_EMISION = {
     porDefecto: "Cargar otro",
     usos: usoDeLaCarga("textosDeLaCargaDeComprobante"),
     fuente: { decision: "DEC-CVC-046" },
+  },
+  // CVC-3d-2a: la pantalla de anular (maqueta v14, estados 6 y 6b, f18; DEC-CVC-012) y la orientación que aceptó el orquestador por delegación (DEC-CVC-049).
+  "ventas_cargadas.accion.anular": {
+    porDefecto: "Anular",
+    usos: usoDeAnular("textosDeAnularComprobante"),
+    fuente: DE_LA_MAQUETA,
+  },
+  "ventas_cargadas.anular.titulo": {
+    porDefecto: "Anular · {comprobante}",
+    marcadores: ["comprobante"],
+    usos: usoDeAnular("textosDeAnularComprobante"),
+    fuente: DE_LA_MAQUETA,
+  },
+  "ventas_cargadas.anular.motivo": {
+    porDefecto: "Motivo",
+    usos: usoDeAnular("textosDeAnularComprobante"),
+    fuente: DE_LA_MAQUETA,
+  },
+  "ventas_cargadas.anular.primero_la_nota": {
+    porDefecto: "Primero se anula la nota.",
+    usos: usoDeAnular("textosDeAnularComprobante"),
+    fuente: { decision: "DEC-CVC-049" },
   },
   // CVC-3d-1: anular una factura que tiene notas vigentes (maqueta v14, f50; DEC-CVC-012) y corregir uno que otra persona ya anuló (aceptado por delegación, DEC-CVC-049; calcado de «Ese ticket ya está anulado.»).
   "ventas_cargadas.error.factura_con_notas": {

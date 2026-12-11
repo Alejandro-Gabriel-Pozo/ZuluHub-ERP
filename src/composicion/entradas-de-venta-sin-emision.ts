@@ -1,5 +1,6 @@
 import { z } from "zod";
 import {
+  BYTES_MAXIMOS_DEL_ARCHIVO,
   LINEAS_MAXIMAS_POR_COMPROBANTE,
   MAXIMO_DE_COBROS_POR_COMPROBANTE,
 } from "../modulos/venta_sin_emision/publico";
@@ -223,6 +224,35 @@ const formaDeCorregirComprobante = z.strictObject({
     fechaDeVencimientoDePago: fechaDeFiltro.nullable().optional(),
   }),
 });
+
+/** CVC-7b: el archivo que sube la persona (bytes, con tope de tamaño) y, al confirmar, la importación vista y el punto del lote. Nada más: ni empresa, ni quién, ni el sha256 (lo calcula el servidor del archivo que llega). */
+const archivoDeArca = z
+  .instanceof(Uint8Array)
+  .refine((b) => b.length > 0 && b.length <= BYTES_MAXIMOS_DEL_ARCHIVO);
+const formaDeImportarArchivo = z.strictObject({
+  sucursalElegida: identificador.optional(),
+  archivo: archivoDeArca,
+});
+const formaDeConfirmarLoteDelArchivo = z.strictObject({
+  sucursalElegida: identificador.optional(),
+  importacionId: identificador,
+  puntoDeVenta: entero,
+  archivo: archivoDeArca,
+});
+export type EntradaWebDeImportarArchivo = Readonly<z.infer<typeof formaDeImportarArchivo>>;
+export type EntradaWebDeConfirmarLoteDelArchivo = Readonly<
+  z.infer<typeof formaDeConfirmarLoteDelArchivo>
+>;
+export function entradaDeImportarArchivo(
+  crudo: unknown,
+): Resultado<EntradaWebDeImportarArchivo, ErrorDeEntrada> {
+  return leer(formaDeImportarArchivo, crudo);
+}
+export function entradaDeConfirmarLoteDelArchivo(
+  crudo: unknown,
+): Resultado<EntradaWebDeConfirmarLoteDelArchivo, ErrorDeEntrada> {
+  return leer(formaDeConfirmarLoteDelArchivo, crudo);
+}
 
 export function entradaDeAltaDePunto(
   crudo: unknown,

@@ -15,6 +15,8 @@ export const DECLARACIONES_DE_CONSULTAS_DE_VENTA_SIN_EMISION = {
   listarPuntosDeVentaExternos: { accion: "ventas_cargadas.ver" },
   listarConceptosDeVentaCargada: { accion: "ventas_cargadas.ver" },
   emisoresParaElegir: { accion: "ventas_cargadas.administrar_puntos_de_venta" },
+  // CVC-7b: los CUIT para leer el archivo que se sube (solo quien importa).
+  cuitsParaImportar: { accion: "ventas_cargadas.importar" },
   // CVC-3c-1: lo que alimenta el formulario de carga manual (solo lectura; quien carga).
   datosParaCargarUnComprobante: { accion: "ventas_cargadas.cargar" },
   facturasParaUnaNota: { accion: "ventas_cargadas.cargar" },

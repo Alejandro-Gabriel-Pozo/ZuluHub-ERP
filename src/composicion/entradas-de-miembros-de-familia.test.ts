@@ -18,6 +18,32 @@ describe("leerElPedidoDeLosInterruptores", () => {
     expect(leerElPedidoDeLosInterruptores(pedido)).toEqual({ ok: true, valor: pedido });
   });
 
+  it.each(["DESCRIPCION", "TABLA", "EN_FILA"])("acepta la forma elegida %s", (formaEnLaCarta) => {
+    const pedido = {
+      familiaId: F,
+      versionEsperada: 4,
+      agruparEnCarta: true,
+      agruparEnPos: false,
+      formaEnLaCarta,
+    };
+    expect(leerElPedidoDeLosInterruptores(pedido)).toEqual({ ok: true, valor: pedido });
+  });
+
+  it.each(["AUTOMATICO", "tabla", "", null, 3])(
+    "rechaza la forma %j (lista de permitidos: solo las tres que existen)",
+    (formaEnLaCarta) => {
+      expect(
+        leerElPedidoDeLosInterruptores({
+          familiaId: F,
+          versionEsperada: 4,
+          agruparEnCarta: true,
+          agruparEnPos: false,
+          formaEnLaCarta,
+        }),
+      ).toEqual({ ok: false, error: "PEDIDO_INVALIDO" });
+    },
+  );
+
   it.each([
     [
       "sin un interruptor (no se alterna)",

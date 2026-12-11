@@ -238,9 +238,20 @@ describe("el detalle", () => {
         href: `/ventas-cargadas/${U2}`,
         titulo: "Nota de crédito A 00003-00000012",
         importe: "-$ 21.780,00",
+        vigente: true,
       },
     ]);
     expect(d.historia).toEqual(["Registrado por ana@ejemplo.com · 12/12/2026 11:02"]);
+  });
+
+  it("una nota anulada no cuenta como vigente", () => {
+    const base = detalle();
+    const d = armarElDetalle(
+      { ...base, notas: base.notas.map((n) => ({ ...n, estado: "ANULADO" })) },
+      "Centro",
+      ALICUOTAS,
+    );
+    expect(d.notas.map((n) => n.vigente)).toEqual([false]);
   });
 
   it("la corrección cuenta «Reemplaza a la…» y «Corregido por … · Motivo: …»; sin poder mostrar al corrector, solo lo primero", () => {

@@ -38,10 +38,15 @@ export type DependenciasDeVentaSinEmisionWeb = Readonly<{
     | "cargarComprobante"
     | "anularComprobante"
     | "corregirComprobante"
+    | "previsualizarImportacion"
+    | "confirmarUnLoteDeImportacion"
   >;
   consultas: () => Pick<
     ReturnType<Web["consultasDeVentaSinEmision"]>,
-    "listarPuntosDeVentaExternos" | "listarConceptosDeVentaCargada" | "emisoresParaElegir"
+    | "listarPuntosDeVentaExternos"
+    | "listarConceptosDeVentaCargada"
+    | "emisoresParaElegir"
+    | "cuitsParaImportar"
   >;
   respuesta: DependenciasDeRespuesta;
 }>;
