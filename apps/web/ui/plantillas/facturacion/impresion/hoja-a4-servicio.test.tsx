@@ -53,7 +53,8 @@ async function dibujarTicket(opciones: OpcionesDelComprobante) {
 }
 
 /** Los pares «rótulo + valor» de un bloque de servicio, en orden: lo que ve quien imprime. */
-const textoDelBloque = (bloque: Element): string => (bloque.textContent ?? "").replace(/\s+/g, " ");
+const textoDelBloque = (bloque: HTMLElement): string =>
+  bloque.innerText.replace(/\s+/g, " ").trim();
 
 const esperado = ROTULOS.map((r, i) => `${r} ${FECHAS[i]}`).join(" ");
 
