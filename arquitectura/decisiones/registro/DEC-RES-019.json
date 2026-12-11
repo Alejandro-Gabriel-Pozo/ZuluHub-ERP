@@ -4,7 +4,7 @@
   "quien": "dueño",
   "tipo": "DATOS",
   "estado": "CONFIRMADA",
-  "decision": "Un tipo de habitación se puede desactivar aunque tenga habitaciones: deja de ofrecerse en reservas nuevas y de poder asignarse; sus habitaciones siguen con ese tipo y se las puede pasar a otro con una vigencia nueva.",
-  "que_cambia": "Desactivar un tipo ya no pide pasar antes sus habitaciones a otro tipo. Sigue sin poder asignarse una habitación a un tipo inactivo (la base lo frena). Revertir: volver a contar las habitaciones del tipo en el caso de uso de desactivar (costo bajo).",
+  "decision": "Un tipo de habitación se puede desactivar aunque tenga habitaciones: deja de ofrecerse y de poder asignarse; sus habitaciones lo conservan y se pueden pasar a otro tipo.",
+  "que_cambia": "Desactivar un tipo ya no pide pasar antes sus habitaciones a otro tipo; se las pasa con una vigencia nueva. Sigue sin poder asignarse una habitación a un tipo inactivo (la base lo frena). Revertir: volver a contar las habitaciones del tipo en el caso de uso de desactivar (costo bajo).",
   "donde": "Canal «pedernal» de Claude, 11/12/2026 05:54 (hora Argentina): Alejandro, «Si, razonalo, si tenes 10 estandar y 10 adaptas que te complica si tiene reservas»; src/modulos/reservas/casos-de-uso/estado-del-tipo.ts"
 }
