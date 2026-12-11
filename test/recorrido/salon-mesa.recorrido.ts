@@ -115,7 +115,7 @@ describe.skipIf(base === null)("recorrido del salón: del mapa a la mesa", () =>
     const variable = (estilo: string | null, nombre: string): string =>
       new RegExp(`${nombre}:\\s*([0-9.]+)`).exec(estilo ?? "")?.[1] ?? "";
     const columnas = async () => variable(await plano.getAttribute("style"), "--columnas");
-    const casilla = plano.locator("li").filter({ has: enElPlano });
+    const casilla = plano.locator("li", { hasText: "Mesa 7, Libre" });
     const izquierda = async () => variable(await casilla.getAttribute("style"), "--izquierda");
     expect(await columnas()).toBe("14");
     const antes = await izquierda();
