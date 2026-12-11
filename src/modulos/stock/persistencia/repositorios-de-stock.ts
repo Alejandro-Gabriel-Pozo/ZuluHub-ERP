@@ -16,6 +16,10 @@ import {
   crearRepositorioDeDepositos,
   type RepositorioDeDepositos,
 } from "./repositorio-de-depositos";
+import {
+  crearLecturasDeDiferenciaObservada,
+  type LecturasDeDiferenciaObservada,
+} from "./lecturas-de-diferencia-observada";
 import { crearLecturasDeLotes, type LecturasDeLotes } from "./lecturas-de-lotes";
 import { crearLecturasDeRecetas, type LecturasDeRecetas } from "./lecturas-de-recetas";
 import {
@@ -45,6 +49,8 @@ export type RepositoriosDeStock = Readonly<{
   productosParaStock: ProductosParaStock;
   /** Las listas de la pantalla de Recetas: productos con o sin receta e ingredientes que se ofrecen (solo lectura). */
   listasDeRecetas: LecturasDeRecetas;
+  /** La diferencia observada por ingrediente y período (PR-STK-OBS): solo lectura. */
+  diferenciasObservadasDeStock: LecturasDeDiferenciaObservada;
 }>;
 
 export function crearRepositoriosDeStock(db: {
@@ -65,5 +71,6 @@ export function crearRepositoriosDeStock(db: {
     },
     productosParaStock: crearProductosParaStock(conexion),
     listasDeRecetas: crearLecturasDeRecetas(conexion),
+    diferenciasObservadasDeStock: crearLecturasDeDiferenciaObservada(conexion),
   };
 }

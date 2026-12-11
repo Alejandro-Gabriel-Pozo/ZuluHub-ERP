@@ -19,6 +19,7 @@ import {
 } from "../../src/capacidades/pantallas/ficha-de-corregir-y-reasignar-lote";
 import { FICHA_DE_LOTES_DE_STOCK } from "../../src/capacidades/pantallas/ficha-de-lotes-de-stock";
 import { FICHA_DE_VALORIZADO_DE_STOCK } from "../../src/capacidades/pantallas/ficha-de-valorizado-de-stock";
+import { FICHA_DE_DIFERENCIAS_OBSERVADAS } from "../../src/capacidades/pantallas/ficha-de-diferencias-observadas";
 import { FICHA_DE_MOVIMIENTOS } from "../../src/capacidades/pantallas/ficha-de-movimientos";
 import {
   FICHA_DE_AJUSTAR,
@@ -62,6 +63,13 @@ const FICHAS: readonly {
     nombre: "Valorizado",
     ficha: FICHA_DE_VALORIZADO_DE_STOCK,
     pagina: "valorizado",
+    citas: true,
+    accesoDelMenu: false,
+  },
+  {
+    nombre: "Diferencias observadas",
+    ficha: FICHA_DE_DIFERENCIAS_OBSERVADAS,
+    pagina: "diferencias",
     citas: true,
     accesoDelMenu: false,
   },

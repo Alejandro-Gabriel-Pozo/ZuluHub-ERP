@@ -48,4 +48,6 @@ export const DECLARACIONES_DE_CONSULTAS = {
   existenciasValorizadas: { accion: "costos.ver" },
   costoDeRenglon: { accion: "costos.ver" },
   ultimoCostoDeCompra: { accion: "costos.ver" },
+  // La pantalla «Diferencias observadas» (PR-STK-OBS, DEC-STK-022): cantidades y valores, todo detrás de `costos.ver` (el faltante ya es dato sensible).
+  diferenciaObservadaPorIngrediente: { accion: "costos.ver" },
 } as const satisfies Record<string, DeclaracionDeCaso>;
