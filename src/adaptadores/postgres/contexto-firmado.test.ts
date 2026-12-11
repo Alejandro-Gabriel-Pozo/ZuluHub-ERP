@@ -27,6 +27,7 @@ import {
   type ClaveDeContexto,
 } from "./contexto-firmado";
 import { ErrorDeConfiguracion } from "./errores";
+import { ROLES_DE_SESION_DE_PLATAFORMA } from "./roles-de-sesion";
 
 const EMPRESA = "11111111-1111-4111-8111-111111111111";
 const PERSONA = "22222222-2222-4222-8222-222222222222";
@@ -620,5 +621,92 @@ describe("firmarContexto con el rol de sesión de la carga de la carta", () => {
   it("la forma permitida es exactamente el prefijo y 16 dígitos hexadecimales", () => {
     expect(FORMA_DEL_ROL_DE_CARGA.test(ROL)).toBe(true);
     expect(FORMA_DEL_ROL_DE_CARGA.test(`${ROL}x`)).toBe(false);
+  });
+});
+
+describe("firmarContexto con el login de plataforma de la consola (H-5a)", () => {
+  const AHORA_EN_S = 1_000_000_000;
+  const LECTURA = "pedernal_plataforma_lectura";
+  const plataforma: Contexto = {
+    tipo: "PLATAFORMA",
+    actor: { tipo: "ADMIN", id: adminPlataformaId(ADMIN) },
+    ahora: AHORA,
+  };
+  const carga = (token: string): Record<string, unknown> => {
+    const hex = token.split(".")[2] ?? "";
+    return JSON.parse(Buffer.from(hex, "hex").toString("utf8")) as Record<string, unknown>;
+  };
+
+  it("con el login de lectura firma u con ese nombre y deja igual el resto de la carga", () => {
+    const con = carga(firmarContexto(CLAVE, plataforma, AHORA_EN_S, LECTURA));
+    const sin = carga(firmarContexto(CLAVE, plataforma, AHORA_EN_S));
+    expect(con["u"]).toBe(LECTURA);
+    expect(sin["u"]).toBe("pedernal_plataforma");
+    expect({ ...con, u: "pedernal_plataforma" }).toEqual(sin);
+    expect(con["a"]).toBe(ADMIN);
+  });
+
+  it("con el login de escritura firma lo mismo que sin rol de sesión (la etapa 2 vuelve sola al valor de siempre)", () => {
+    expect(firmarContexto(CLAVE, plataforma, AHORA_EN_S, "pedernal_plataforma")).toBe(
+      firmarContexto(CLAVE, plataforma, AHORA_EN_S),
+    );
+  });
+
+  it("firmarAhora pasa el rol de sesión de plataforma", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-10T12:00:00Z"));
+    try {
+      const ahora = Math.floor(Date.now() / 1000);
+      expect(firmarAhora(CLAVE, plataforma, LECTURA)).toBe(
+        firmarContexto(CLAVE, plataforma, ahora, LECTURA),
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it.each([
+    "pedernal_app",
+    "pedernal_grupo",
+    "pedernal_trabajos",
+    "pedernal_autenticacion_plataforma",
+    "carga_tmp_0123456789abcdef",
+    "PEDERNAL_PLATAFORMA_LECTURA",
+    "pedernal_plataforma_lectura2",
+    "xpedernal_plataforma",
+    "pedernal_plataforma\n",
+    " pedernal_plataforma",
+    "",
+  ])(
+    "rechaza el rol de sesión %j en la puerta de plataforma (solo valen los dos de la lista)",
+    (rol) => {
+      expect(() => firmarContexto(CLAVE, plataforma, AHORA_EN_S, rol)).toThrow(RangeError);
+      expect(() => firmarContexto(CLAVE, plataforma, AHORA_EN_S, rol)).toThrow(
+        /^rol de sesión no permitido: .*login de plataforma/,
+      );
+    },
+  );
+
+  it("el login de lectura no se firma en ninguna otra puerta", () => {
+    const operativo: Contexto = {
+      tipo: "OPERATIVO",
+      empresaId: empresaId(EMPRESA),
+      personaId: personaId(PERSONA),
+      marcaDeEntrada: MARCA_PRINCIPAL_DE_PRUEBA,
+      ahora: AHORA,
+    };
+    const trabajos: Contexto = { tipo: "TRABAJOS", ahora: AHORA };
+    const grupo: Contexto = {
+      tipo: "GRUPO",
+      tenantId: tenantId(TENANT),
+      personaId: personaId(PERSONA),
+      ahora: AHORA,
+    };
+    const sesion: Contexto = { tipo: "SESION", usuarioAuth: usuarioAuthId(USUARIO), ahora: AHORA };
+    for (const otro of [operativo, trabajos, grupo, sesion]) {
+      for (const rol of ROLES_DE_SESION_DE_PLATAFORMA) {
+        expect(() => firmarContexto(CLAVE, otro, AHORA_EN_S, rol)).toThrow(RangeError);
+      }
+    }
   });
 });

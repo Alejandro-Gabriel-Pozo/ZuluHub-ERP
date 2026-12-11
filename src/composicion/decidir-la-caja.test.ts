@@ -68,8 +68,17 @@ describe("decidirLaCaja (DEC-0502: nace cerrado, nunca se asume una caja)", () =
     });
   });
 
-  it("sin ninguna caja no se permite", () => {
-    expect(decidirLaCaja(estado([]))).toEqual({ tipo: "NO_PERMITIDO", jornadaAbierta: true });
+  it("sin ninguna caja creada (con el día abierto) lo dice: no es el genérico (H6 de Usuario 0)", () => {
+    expect(decidirLaCaja(estado([]))).toEqual({ tipo: "SIN_CAJA_CREADA" });
+  });
+
+  it("sin ninguna caja y con el día en auditoría o cerrado sigue el genérico: el día manda", () => {
+    for (const jornada of ["EN_AUDITORIA", "CERRADA"] as const) {
+      expect(decidirLaCaja(estado([], jornada))).toEqual({
+        tipo: "NO_PERMITIDO",
+        jornadaAbierta: false,
+      });
+    }
   });
 
   it("con el día en auditoría o cerrado no se permite, aunque haya una caja abierta o sin sesión", () => {

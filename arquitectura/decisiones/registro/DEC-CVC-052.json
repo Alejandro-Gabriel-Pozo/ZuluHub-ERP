@@ -1,0 +1,11 @@
+{
+  "id": "DEC-CVC-052",
+  "fecha": "2026-12-11",
+  "quien": "sesión",
+  "tipo": "SIN_DECISION",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: la vista previa de la importación no guarda filas y confirmar un lote vuelve a recibir el archivo (se compara su sha256); el archivo nunca se guarda.",
+  "que_cambia": "Confirmar un lote exige subir otra vez el mismo archivo. Revertir: guardar las filas de la vista previa en una tabla (migración posterior).",
+  "donde": "CVC-7b-2; brief PR-CVC-7 §8; Padre fijó el 11/12/2026 que el archivo no se guarda y que sha256 distinto al confirmar se rechaza",
+  "motivo": "No cambia dinero ya guardado ni permisos: acota qué entra por el importador y evita guardar el archivo o sus filas (datos de clientes) en el servidor."
+}

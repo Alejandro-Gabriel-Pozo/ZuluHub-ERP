@@ -53,9 +53,9 @@ describe.skipIf(base === null)(
     const mesaConPedido = async (numero: number, columna: number) => {
       await ir(pagina, "/salon/mesas/nueva");
       await pagina.getByLabel("Número", { exact: true }).fill(String(numero));
-      await pagina.getByLabel("Columna", { exact: true }).fill(String(columna));
-      await pagina.getByLabel("Fila", { exact: true }).fill("2");
-      await pagina.getByLabel("Sillas", { exact: true }).fill("4");
+      await pagina.getByLabel(/^Columna/).fill(String(columna));
+      await pagina.getByLabel(/^Fila/).fill("2");
+      await pagina.getByLabel(/^Sillas/).fill("4");
       await pagina.getByRole("button", { name: "Guardar" }).click();
       await pagina.waitForURL("**/salon/mesas");
       await ir(pagina, "/salon");
@@ -300,6 +300,12 @@ describe.skipIf(base === null)(
       await hoja.getByRole("button", { name: "Confirmar división" }).dblclick();
       await pagina.getByText("Cuenta 1 · $ 800,00 · Pendiente").waitFor();
       await pagina.getByText("Cuenta 2 · $ 500,00 · Pendiente").waitFor();
+      // H11: cada cuenta dice qué lleva (la mesa dividida ocultaba el detalle).
+      await pagina
+        .getByText(/Medialuna/)
+        .first()
+        .waitFor();
+      await pagina.getByText(/Café/).first().waitFor();
       expect(await contar("division_de_cuenta")).toBe(1);
       expect(await contar("parte_de_division")).toBe(2);
       expect(await violacionesGravesDeAxe(pagina)).toEqual([]);

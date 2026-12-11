@@ -31,7 +31,7 @@ import type { AutenticacionDePlataforma, BarridoDeAutenticacion } from "../puert
 import { entornoDelProceso, registrandoFallosDeEntorno, type FuenteDeEntorno } from "./entorno";
 import {
   PEDERNAL_DB_AUTENTICACION,
-  PEDERNAL_DB_PLATAFORMA,
+  conexionDePlataforma,
   valoresDeLaPiezaDePlataforma,
   type PiezaDePlataforma,
   type ValoresDeLaPiezaDePlataforma,
@@ -177,7 +177,7 @@ export function armarIngresoDeConsola(
    */
   const transaccionesDelIngreso = armarPieza("transacciones-de-plataforma", (valores) => {
     const transacciones = crearTransacciones<TxDeAuditoriaDeIngreso>({
-      urls: { PLATAFORMA: valores[PEDERNAL_DB_PLATAFORMA] },
+      ...conexionDePlataforma(valores),
       clave: leerClaveDeContexto(valores[PEDERNAL_CLAVE_CONTEXTO]),
       maximoDeConexiones: CONEXIONES_DEL_PERSONAL,
       armar: (db, contexto) => ({

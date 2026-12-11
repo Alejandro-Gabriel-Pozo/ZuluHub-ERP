@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-013",
+  "fecha": "2026-12-10",
+  "quien": "sesión",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Sin encuadre no hay período, y sin período no hay encuadre: van juntos o ninguno. Un renglón de estadía siempre dice qué se alquila (encuadre).",
+  "que_cambia": "La base lo impone (un período sin encuadre no puede existir) y quien reserva no crea el ticket sin encuadre. Los renglones de siempre quedan sin ninguno de los dos. Revertir: reversión 0165.",
+  "donde": "Brief PR-FIS-servicios-con-periodo-DISENO v1.1, §3.10.1 (E1) y §3.6; agregado del dueño del 10/12/2026 vía Padre («qué se está alquilando»); migraciones/0165_periodo_y_encuadre_en_el_renglon.sql"
+}
