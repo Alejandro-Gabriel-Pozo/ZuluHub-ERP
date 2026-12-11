@@ -4,7 +4,7 @@
   "quien": "padre",
   "tipo": "CLIENTE",
   "estado": "CONFIRMADA",
-  "decision": "Se acepta el texto «Cambiar clase» del botón de la ficha de un producto que se vende (vendible o reventa). El rechazo de un cambio que no corresponde sale como el genérico ya aprobado «Esta acción no está permitida»; no hay otro texto.",
-  "que_cambia": "Una clave nueva, catalogo.accion.cambiar_clase, en la ficha de un producto. No cambia dinero ni fiscal; el permiso (productos.editar) y las condiciones los decide el servidor. Depende de DEC-CAT-039.",
+  "decision": "Se acepta el texto «Cambiar clase» del botón de la ficha de un producto que se vende. El rechazo sale como el genérico ya aprobado «Esta acción no está permitida».",
+  "que_cambia": "Una clave nueva, catalogo.accion.cambiar_clase. No cambia dinero ni fiscal; el servidor decide el permiso (productos.editar) y las condiciones. Depende de DEC-CAT-039.",
   "donde": "Pedernal-docs, decisiones-del-dueno-2026-11.md fila 173 (textos por delegación); DEC-CAT-039."
 }

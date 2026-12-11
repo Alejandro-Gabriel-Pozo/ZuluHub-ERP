@@ -4,7 +4,7 @@
   "quien": "dueño",
   "tipo": "PERMISOS",
   "estado": "CONFIRMADA",
-  "decision": "La clase de un producto puede pasar de vendible a reventa y de reventa a vendible, y solo eso, y solo si nada está atado al producto (stock o movimientos, compras u ofertas, receta, consumo de una opción, orden de producción abierta, cuenta abierta). Lo hace quien ya puede editar productos, con alcance sobre todas las sucursales, sin permiso nuevo. Al pasar a reventa el control de stock NO se activa solo.",
-  "que_cambia": "Reemplaza «la clase no cambia después del alta» (K1 de la migración 0025, sellada: la regla vigente es la de 0170). Migración 0170 (disparador producto_validar con producto_clase_atada y permiso de UPDATE de la columna clase_de_uso a la aplicación), caso de uso catalogo.cambiarClaseDeProducto y el botón «Cambiar clase» en la ficha del producto. Materia prima, insumo y elaborado siguen sin cambiar de clase. Revertir: migraciones/reversiones/0170_revertir_cambio_de_clase_vendible_reventa.sql (no deshace los cambios ya hechos).",
-  "donde": "Mensaje del dueño en el chat del orquestador, 11/12/2026: «Sí, aprobadas las tres» (pedido del 11/12/2026: «el cambio de vendible a reventa y viceversa también está pendiente»); informe de la sesión de análisis de la clase del producto."
+  "decision": "La clase pasa de vendible a reventa y al revés solo si nada lo ata (stock, compras, receta, opciones, producción, cuenta abierta). Lo hace quien edita productos; a reventa no activa el stock.",
+  "que_cambia": "Reemplaza «la clase no cambia» (K1 de 0025, sellada). Migración 0170, caso de uso cambiarClaseDeProducto y botón «Cambiar clase». Revertir: reversiones/0170 (no deshace cambios hechos).",
+  "donde": "Mensaje del dueño en el chat del orquestador, 11/12/2026: «Sí, aprobadas las tres» (pedido del 11/12/2026: «el cambio de vendible a reventa y viceversa también está pendiente»)."
 }
