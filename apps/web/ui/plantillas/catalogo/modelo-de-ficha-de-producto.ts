@@ -181,7 +181,9 @@ export function armarLaFicha(f: FichaDeLaPantalla, d: DiccionarioResuelto = {}):
             d,
             f.admiteStockPropio
               ? "produccion.elaborado.aviso_al_encender"
-              : "catalogo.control_de_stock.activar",
+              : f.claseDeUso === "REVENTA"
+                ? "catalogo.control_de_stock.activar_sin_receta"
+                : "catalogo.control_de_stock.activar",
           ),
           apagar: texto(d, "catalogo.control_de_stock.apagar"),
           confirmar: texto(d, "ventas.venta.validar"),

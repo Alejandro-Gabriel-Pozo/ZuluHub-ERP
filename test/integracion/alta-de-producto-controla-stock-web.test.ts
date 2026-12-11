@@ -96,6 +96,75 @@ describe.skipIf(base === null)(
       }
     });
 
+    const reventa = (cambio: Record<string, unknown> = {}) =>
+      pedido({ claseDeUso: "REVENTA", unidadBaseId: "UNIDAD", alicuota: "21", ...cambio });
+
+    it("H9: una reventa tildada con «Se controla el stock» queda con su artículo y su auditoría de control; sin tildar, sin artículo", async () => {
+      const controlesAntes = await auditorias("ARTICULO_CONTROLADO");
+      const sin = reventa();
+      expect(await crearElProducto(d, e.gerente, sin)).toMatchObject({
+        ok: true,
+        dato: { controlado: false, sinControlar: false },
+      });
+      expect(await articulos(sin.claveDeCreacion)).toBe(0);
+      expect(await auditorias("ARTICULO_CONTROLADO")).toBe(controlesAntes);
+
+      const con = reventa({ seControlaElStock: true });
+      expect(await crearElProducto(d, e.gerente, con)).toEqual({
+        ok: true,
+        dato: {
+          productoId: con.claveDeCreacion,
+          yaExistia: false,
+          controlado: true,
+          sinControlar: false,
+        },
+      });
+      expect(await articulos(con.claveDeCreacion)).toBe(1);
+      expect(await auditorias("ARTICULO_CONTROLADO")).toBe(controlesAntes + 1);
+    });
+
+    it("H9 IDEMPOTENCIA Y CONCURRENCIA: la reventa tildada repetida o creada a la vez deja un solo producto y un solo artículo", async () => {
+      for (let ronda = 0; ronda < RONDAS; ronda++) {
+        const p = reventa({ seControlaElStock: true });
+        await Promise.all([
+          crearElProducto(d, e.gerente, p),
+          crearElProducto(d, e.gerente, p),
+          crearElProducto(d, e.administrador, p),
+        ]);
+        expect(await crearElProducto(d, e.gerente, p)).toEqual({
+          ok: true,
+          dato: {
+            productoId: p.claveDeCreacion,
+            yaExistia: true,
+            controlado: true,
+            sinControlar: false,
+          },
+        });
+        expect(
+          await c.contar("select count(*) as n from producto where id = $1", [p.claveDeCreacion]),
+        ).toBe(1);
+        expect(await articulos(p.claveDeCreacion)).toBe(1);
+      }
+    });
+
+    it("H9: una reventa tildada SIN permiso de controlar se crea igual, sin artículo, y la respuesta lo dice", async () => {
+      const sinControl: DependenciasDeAltaDeProductoWeb = {
+        ...d,
+        casosDeUsoDeStock: () => ({ controlarArticulo: () => Promise.resolve(err("SIN_PERMISO")) }),
+      };
+      const p = reventa({ seControlaElStock: true });
+      expect(await crearElProducto(sinControl, e.gerente, p)).toEqual({
+        ok: true,
+        dato: {
+          productoId: p.claveDeCreacion,
+          yaExistia: false,
+          controlado: false,
+          sinControlar: true,
+        },
+      });
+      expect(await articulos(p.claveDeCreacion)).toBe(0);
+    });
+
     it("IDEMPOTENCIA: repetir el mismo pedido devuelve el producto ya creado y controlado, sin otro artículo ni otra auditoría", async () => {
       const p = pedido();
       await crearElProducto(d, e.gerente, p);

@@ -82,6 +82,19 @@
   "sesion.ingresar_de_nuevo": {
     "porDefecto": "Ingresar de nuevo"
   },
+  "catalogo.control_de_stock.activar_sin_receta": {
+    "largoMaximo": 160,
+    "porDefecto": "Cada venta descuenta stock y avisa si va a quedar en negativo.",
+    "usos": [
+      {
+        "como": "DATO",
+        "dato": "control-de-stock-de-producto"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-038"
+    }
+  },
   "error.inesperado": {
     "porDefecto": "No se pudo completar. Podés reintentar: es seguro, no se duplica.",
     "largoMaximo": 120
