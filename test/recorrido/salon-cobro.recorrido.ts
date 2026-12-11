@@ -235,7 +235,7 @@ describe.skipIf(base === null)(
       expect(await contar("union_de_mesas")).toBe(1);
 
       await ir(pagina, "/salon");
-      await pagina.getByText("Unida a la mesa 9").waitFor();
+      await pagina.getByRole("list", { name: "Mesas" }).getByText("Unida a la mesa 9").waitFor();
       await ir(pagina, "/salon");
       await pagina.getByRole("link", { name: "Mesa 9" }).click();
       await pagina.waitForURL(/\/salon\/cuenta\/[0-9a-f-]{36}$/);
