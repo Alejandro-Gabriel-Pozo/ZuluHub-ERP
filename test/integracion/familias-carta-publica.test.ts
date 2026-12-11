@@ -119,6 +119,37 @@ describe.skipIf(base === null)("la carta pública con familias (FAM-2a, 0160)", 
     ]);
   });
 
+  it("«Mayor precio primero» (0170): encendido, los miembros salen de mayor a menor precio con la regla única; apagado, en el orden de alta; otra empresa no se entera", async () => {
+    const mia = await montarEnsayo(c);
+    const g = await gaseosas(mia);
+    // El tercero pasa a ser el más caro: de 2400 a 2600 (precio nuevo vigente desde después del de alta).
+    await precioDeBase(c.dueno, {
+      empresa: mia.e.empresa,
+      producto: g.ids[2],
+      precio: "2600",
+      desde: "2026-10-02T00:00:00Z",
+    });
+    const orden = async () =>
+      bebidas(await carta(mia.carta1.codigo))?.familias?.[0]?.productos.map((p) => p.productoId);
+    expect(await orden()).toEqual([g.ids[0], g.ids[1], g.ids[2]]);
+    await q("update familia_de_producto set mayor_precio_primero = true where id = $1", [
+      g.familia,
+    ]);
+    // 2600 primero; los dos de 2500 empatan y quedan en el orden de alta de la familia.
+    expect(await orden()).toEqual([g.ids[2], g.ids[0], g.ids[1]]);
+    await q("update familia_de_producto set mayor_precio_primero = false where id = $1", [
+      g.familia,
+    ]);
+    expect(await orden()).toEqual([g.ids[0], g.ids[1], g.ids[2]]);
+    // Una familia de otra empresa, aunque la tenga encendida, no cambia nada de la mía.
+    const ajena = await montarEnsayo(c);
+    const deAjena = await gaseosas(ajena);
+    await q("update familia_de_producto set mayor_precio_primero = true where id = $1", [
+      deAjena.familia,
+    ]);
+    expect(await orden()).toEqual([g.ids[0], g.ids[1], g.ids[2]]);
+  });
+
   it("un miembro oculto en la sucursal de la carta sale del grupo, pero sigue en el de la OTRA sucursal (aislamiento por sucursal); una familia de otra empresa no aparece", async () => {
     const mia = await montarEnsayo(c);
     const g = await gaseosas(mia);

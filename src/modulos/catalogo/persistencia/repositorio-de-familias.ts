@@ -21,6 +21,8 @@ export type Familia = Readonly<{
   activa: boolean;
   /** Cómo se muestra en la carta pública; `null` = la regla automática (0163). */
   formaEnLaCarta: FormaDeLaFamiliaEnLaCarta | null;
+  /** «Mayor precio primero» (0170): sus productos salen de mayor a menor precio; `false` = el orden de alta. */
+  mayorPrecioPrimero: boolean;
   version: number;
 }>;
 
@@ -48,6 +50,7 @@ export type CambiosDeFamilia = Readonly<{
   agruparEnPos: boolean;
   activa: boolean;
   formaEnLaCarta: FormaDeLaFamiliaEnLaCarta | null;
+  mayorPrecioPrimero: boolean;
 }>;
 
 export type FamiliaConMiembros = Readonly<{ familia: Familia; miembros: number }>;
@@ -130,6 +133,7 @@ const aFamilia = (f: FilaDeFamilia): Familia => ({
   activa: f.activa,
   // Un valor que no es de la lista (no debería llegar: lo impide el CHECK) se lee como «sin elegir»: la carta no se rompe.
   formaEnLaCarta: esFormaDeLaFamiliaEnLaCarta(f.forma_en_la_carta) ? f.forma_en_la_carta : null,
+  mayorPrecioPrimero: f.mayor_precio_primero,
   version: f.version,
 });
 
@@ -197,6 +201,7 @@ export function crearRepositorioDeFamilias(db: Kysely<CatalogoDb>): RepositorioD
           agrupar_en_pos: cambios.agruparEnPos,
           activa: cambios.activa,
           forma_en_la_carta: cambios.formaEnLaCarta,
+          mayor_precio_primero: cambios.mayorPrecioPrimero,
         })
         .where("empresa_id", "=", empresa)
         .where("id", "=", id)

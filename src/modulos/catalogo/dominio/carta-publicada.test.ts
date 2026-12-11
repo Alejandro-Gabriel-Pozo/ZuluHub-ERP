@@ -697,6 +697,96 @@ describe("la forma de las familias de la carta: la MISMA regla de la ficha (`for
   });
 });
 
+describe("«Mayor precio primero» (0170): la familia pide salir de mayor a menor precio, con la regla única de `ordenarPorMayorPrecio`", () => {
+  const seccion = [...ensayo().secciones, { id: "bebidas", nombre: "Bebidas", activa: true }];
+  const vino = (id: string, precio: string) =>
+    producto(id, `Vino ${id}`, "bebidas", { precioBase: empresa(precio) });
+  const armar = (
+    productos: ProductoLeido[],
+    cambios: Partial<FamiliaLeida> = {},
+    cartaCambios: Partial<CartaLeida> = {},
+  ) => {
+    const familias: FamiliaLeida[] = [
+      {
+        id: "f-bodega",
+        nombre: "Bodega",
+        activa: true,
+        agruparEnCarta: true,
+        formaEnLaCarta: "EN_FILA",
+        miembros: productos.map((p) => ({
+          productoId: p.id,
+          seccionId: "bebidas",
+          nombreEnLaFamilia: null,
+        })),
+        ...cambios,
+      },
+    ];
+    return armarVidrieraPublicada(
+      ensayo({
+        secciones: seccion,
+        productos: [...ensayo().productos, ...productos],
+        familias,
+        ...cartaCambios,
+      }),
+      deLaMarca(MARCA),
+    )?.secciones.find((x) => x.id === "bebidas");
+  };
+  const ids = (b: ReturnType<typeof armar>) => b?.familias?.[0]?.productos.map((p) => p.productoId);
+
+  it("encendido: de mayor a menor precio; apagado o sin la clave: el orden de la familia, como siempre", () => {
+    const ps = [vino("a", "9000"), vino("b", "15000"), vino("c", "12000")];
+    expect(ids(armar(ps, { mayorPrecioPrimero: true }))).toEqual(["b", "c", "a"]);
+    expect(ids(armar(ps, { mayorPrecioPrimero: false }))).toEqual(["a", "b", "c"]);
+    expect(ids(armar(ps))).toEqual(["a", "b", "c"]);
+  });
+
+  it("comparación exacta de decimales y desempate estable por el orden de la familia", () => {
+    const ps = [vino("a", "10.5"), vino("b", "10.50"), vino("c", "10.51"), vino("d", "9999.99")];
+    expect(ids(armar(ps, { mayorPrecioPrimero: true }))).toEqual(["d", "c", "a", "b"]);
+  });
+
+  it("con medidas vale la más cara: un vino por copa y botella se ordena por la botella", () => {
+    const copaYBotella = (id: string, copa: string, botella: string) =>
+      producto(id, `Vino ${id}`, "bebidas", {
+        precioBase: null,
+        grupos: [
+          {
+            ...TAMANO,
+            opciones: [
+              { nombre: "Copa", recargoDeLaVersion: "0", precio: empresa(copa) },
+              { nombre: "Botella", recargoDeLaVersion: "0", precio: empresa(botella) },
+            ],
+          },
+        ],
+      });
+    const ps = [
+      copaYBotella("reserva", "1800", "9000"),
+      copaYBotella("corte", "1500", "12000"),
+      vino("rosado", "7000"),
+    ];
+    expect(ids(armar(ps, { mayorPrecioPrimero: true }))).toEqual(["corte", "reserva", "rosado"]);
+  });
+
+  it("el orden vale también para lo que dibuja la forma (la tabla de medidas sigue el mismo orden) y no cambia qué miembros salen", () => {
+    const ps = [vino("a", "1000"), vino("b", "3000")];
+    const b = armar(ps, { mayorPrecioPrimero: true, formaEnLaCarta: "EN_FILA" });
+    expect(ids(b)).toEqual(["b", "a"]);
+    expect(b?.productos.map((p) => p.id)).toEqual(["a", "b"]);
+  });
+
+  it("un miembro oculto en la sucursal no entra ni mueve a los demás", () => {
+    const ps = [vino("a", "1000"), vino("b", "3000"), vino("c", "2000")];
+    const b = armar(
+      ps,
+      { mayorPrecioPrimero: true },
+      {
+        disponibilidad: [{ productoId: "b" as never, sucursalId: S1, oculto: true }],
+      },
+    );
+    expect(ids(b)).toEqual(["c", "a"]);
+  });
+});
+
 describe("coherencia: la ficha y la carta dicen lo mismo para los mismos datos (una sola función, `formaDeFamilia`)", () => {
   const seccion = [...ensayo().secciones, { id: "bebidas", nombre: "Bebidas", activa: true }];
   const jarra = { nombre: "Jarra", recargoDeLaVersion: "0", precio: empresa("9000") };

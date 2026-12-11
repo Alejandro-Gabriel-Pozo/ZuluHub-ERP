@@ -1129,10 +1129,11 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "agrupar_en_pos",
             "destacada",
             "forma_en_la_carta",
+            "mayor_precio_primero",
             "nombre",
             "nombre_clave",
             "orden",
-          ].map((c) => `pedernal_app:familia_de_producto.${c}`), // 0079, 0081 y 0163
+          ].map((c) => `pedernal_app:familia_de_producto.${c}`), // 0079, 0081, 0163 y 0170
           ...["actualizado_en", "actualizado_por", "destacado", "orden"].map(
             (c) => `pedernal_app:lugar_en_carta_de_producto.${c}`,
           ), // 0081

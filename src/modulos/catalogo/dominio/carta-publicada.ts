@@ -28,6 +28,7 @@ import {
 import { claveDeNombre } from "../../../primitivas/texto/nombre-de-producto";
 import type { FormaDeLaFamiliaEnLaCarta } from "../../../capacidades/experiencia/vidriera/formas-de-familia";
 import { listaDePreciosDelProducto } from "../../../capacidades/experiencia/vidriera/precios";
+import { ordenarPorMayorPrecio } from "../../../capacidades/experiencia/vidriera/orden-de-miembros-por-precio";
 import { formaDeFamilia } from "./forma-de-familia";
 import { filaConPrecio } from "./fila-con-precio";
 import { seccionDeLaFamilia } from "./renglones-de-seccion";
@@ -86,6 +87,8 @@ export type FamiliaLeida = Readonly<{
   agruparEnCarta: boolean;
   /** La forma que eligió la persona para la carta (0163); `null` o ausente = la regla automática. */
   formaEnLaCarta?: FormaDeLaFamiliaEnLaCarta | null;
+  /** «Mayor precio primero» (0170): sus productos salen de mayor a menor precio; ausente o `false` = el orden de la familia. */
+  mayorPrecioPrimero?: boolean;
   miembros: readonly Readonly<{
     productoId: string;
     seccionId: string | null;
@@ -234,12 +237,21 @@ function familiasDeLaSeccion(
         }) === seccionId,
     )
     .flatMap((f): FamiliaPublicada[] => {
-      const miembros = f.miembros.flatMap((m) => {
+      const enElOrdenDeLaFamilia = f.miembros.flatMap((m) => {
         const producto = publicados.get(m.productoId);
         if (producto === undefined) return [];
         const lista = listaDePreciosDelProducto(producto);
         return lista.ok ? [{ m, lista: lista.valor }] : [];
       });
+      // «Mayor precio primero» (0170): la regla única de `ordenarPorMayorPrecio` (la misma del POS); con medidas vale la más cara. Apagado, el orden de alta en la familia.
+      const miembros =
+        f.mayorPrecioPrimero === true
+          ? ordenarPorMayorPrecio(enElOrdenDeLaFamilia, ({ lista }) =>
+              lista.tamanos.length === 0
+                ? [lista.precioDeLista.monto]
+                : lista.tamanos.map((t) => t.precio.monto),
+            )
+          : enElOrdenDeLaFamilia;
       const forma = formaDeFamilia({
         familiaActiva: f.activa,
         agruparEnCarta: f.agruparEnCarta,
