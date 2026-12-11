@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-020",
+  "fecha": "2026-12-10",
+  "quien": "sesión",
+  "tipo": "DATOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: el bloque de servicio sale solo si el comprobante tiene período (factura o nota); rótulos sin dos puntos, como los demás.",
+  "que_cambia": "La regla depende del dato guardado y no de la clase del comprobante. Sin período no hay bloque ni espacio reservado. Revertir: bajo, es una función pura y una fila de la hoja.",
+  "donde": "PR-FIS-servicios-con-periodo-DISENO.md §3.9; src/modulos/fiscal/dominio/servicio-impreso.ts; apps/web/ui/plantillas/facturacion/impresion/filas-de-servicio.ts"
+}

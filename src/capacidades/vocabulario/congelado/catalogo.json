@@ -176,6 +176,58 @@
       "decision": "DEC-CAT-030"
     }
   },
+  "catalogo.familia.forma_en_la_carta": {
+    "porDefecto": "Cómo se muestra en la carta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-familia.ts",
+        "nombre": "armarLaFichaDeFamilia"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-034"
+    }
+  },
+  "catalogo.familia.forma_descripcion": {
+    "porDefecto": "Descripción",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-familia.ts",
+        "nombre": "armarLaFichaDeFamilia"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-034"
+    }
+  },
+  "catalogo.familia.forma_tabla": {
+    "porDefecto": "Tabla",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-familia.ts",
+        "nombre": "armarLaFichaDeFamilia"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-034"
+    }
+  },
+  "catalogo.familia.forma_en_fila": {
+    "porDefecto": "En fila",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-familia.ts",
+        "nombre": "armarLaFichaDeFamilia"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-034"
+    }
+  },
   "catalogo.error.familia_repetida": {
     "porDefecto": "Ya existe una familia con ese nombre",
     "usos": [

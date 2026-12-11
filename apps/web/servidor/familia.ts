@@ -71,6 +71,10 @@ export async function guardarLosInterruptoresDeLaFamilia(
       versionEsperada,
       agruparEnCarta: datos.get("agruparEnCarta") === "on",
       agruparEnPos: datos.get("agruparEnPos") === "on",
+      // La forma elegida viaja solo si se eligió una; lo que no sea una de las tres lo rechaza el servidor (pedido inválido).
+      ...(typeof datos.get("formaEnLaCarta") === "string" && datos.get("formaEnLaCarta") !== ""
+        ? { formaEnLaCarta: datos.get("formaEnLaCarta") }
+        : {}),
     }),
   );
   return seQuedaEnLaFicha(respuesta, familiaId);

@@ -25,7 +25,9 @@ const lineaDeMedidas = (p: VistaDeProducto): string =>
  * Una familia en el Libro (FAM-2c/2d; regla aprobada: maqueta `familias.html` y ficha FAM §2). La forma ya viene decidida por la lectura (`formaDeLaFamilia`); acá solo se dibuja:
  *  - `LINEA` (todos al mismo precio): el nombre de la familia y el precio una vez, y debajo los nombres dentro de la familia en un renglón de texto corrido, con el estilo de la descripción de un producto;
  *  - `TABLA` (hasta 3 medidas): filas = productos, columnas = medidas, el precio en cada celda; la celda de una medida que el producto no ofrece queda vacía;
- *  - `LISTA` (más de 3 medidas): una línea por producto con el precio de cada medida.
+ *  - `LISTA` (más de 3 medidas): una línea por producto con el precio de cada medida;
+ *  - `EN_FILA` (la eligió la persona): el título y una línea por producto con su nombre y su precio.
+ * Con `LINEA` y precios distintos («Descripción» elegida), los productos con otro precio van aparte, cada uno con su nombre y su precio, debajo de la línea.
  * El nombre completo sigue siendo la dirección y la tarjeta de cada producto: el corto es solo presentación.
  */
 export function FamiliaDelLibro({ familia, textos, alAbrir }: Props) {
@@ -34,15 +36,37 @@ export function FamiliaDelLibro({ familia, textos, alAbrir }: Props) {
   const { forma } = familia;
 
   if (forma.tipo === "LINEA") {
+    const aparte = new Set(forma.aparte.map((m) => m.producto.segmento));
+    const enLaLinea = familia.productos.filter((m) => !aparte.has(m.producto.segmento));
     return (
-      <li className={`${estilos["familia"]} ${estilos["familiaConCierre"]}`}>
+      <li
+        className={
+          forma.aparte.length === 0
+            ? `${estilos["familia"]} ${estilos["familiaConCierre"]}`
+            : estilos["familia"]
+        }
+      >
         <div className={estilos["cabeceraDeLaFamilia"]}>
           <h3 id={idDelTitulo} className={estilos["tituloDeLaFamilia"]}>
             {familia.nombre}
           </h3>
           <p className={estilos["precio"]}>{forma.precio}</p>
         </div>
-        <p className={estilos["descripcion"]}>{familia.productos.map(nombreVisible).join(", ")}</p>
+        <p className={estilos["descripcion"]}>{enLaLinea.map(nombreVisible).join(", ")}</p>
+        {forma.aparte.length === 0 ? null : (
+          <ul className={estilos["items"]}>
+            {forma.aparte.map((m) => (
+              <ItemDelLibro
+                key={m.producto.segmento}
+                producto={m.producto}
+                textos={textos}
+                alAbrir={alAbrir}
+                indice={`pd-libro-${m.producto.segmento}`}
+                nombreVisible={nombreVisible(m)}
+              />
+            ))}
+          </ul>
+        )}
       </li>
     );
   }
@@ -97,6 +121,7 @@ export function FamiliaDelLibro({ familia, textos, alAbrir }: Props) {
     );
   }
 
+  // `LISTA` (más de 3 medidas) y `EN_FILA`: el título y una línea por producto; la lista lleva las medidas con su precio, la fila el precio de lista.
   return (
     <li className={estilos["familia"]}>
       <h3 id={idDelTitulo} className={estilos["tituloDeLaFamilia"]}>
@@ -111,7 +136,7 @@ export function FamiliaDelLibro({ familia, textos, alAbrir }: Props) {
             alAbrir={alAbrir}
             indice={`pd-libro-${m.producto.segmento}`}
             nombreVisible={nombreVisible(m)}
-            lineaDeMedidas={lineaDeMedidas(m.producto)}
+            {...(forma.tipo === "LISTA" ? { lineaDeMedidas: lineaDeMedidas(m.producto) } : {})}
           />
         ))}
       </ul>

@@ -15,7 +15,7 @@ import {
   type TipoDeComprobante,
 } from "./comprobante-emitido";
 import type { ModoDePrecio } from "./calculo-de-renglones";
-import type { Ambiente, RenglonCalculado } from "./comprobante-nuevo";
+import type { Ambiente, PeriodoDeServicio, RenglonCalculado } from "./comprobante-nuevo";
 import { contactoImpreso, type ContactoCongelado, type ContactoImpreso } from "./contacto-impreso";
 import {
   sucursalImpresa,
@@ -33,6 +33,7 @@ import {
 import { urlDelQr, type ErrorDeQr } from "./qr-de-arca";
 import type { CondicionIva } from "./emisor";
 import type { DocumentoDelReceptor, Receptor } from "./receptor";
+import { servicioSegunLaVersion, type ServicioImpreso } from "./servicio-impreso";
 import { transparenciaFiscal, type TransparenciaFiscalImpresa } from "./transparencia-fiscal";
 import {
   PRIMERA_VERSION_CON_CONTACTO,
@@ -55,7 +56,7 @@ import {
  * - Totales según la letra: A discrimina neto e IVA por alícuota; B muestra el total y el IVA
  *   CONTENIDO por alícuota (decisión 9 del dueño); C muestra solo el total.
  * - `versionDeRepresentacion` la sella el comprobante al nacer: reimprimir da lo mismo aunque el
- *   formato cambie después. Existen las versiones 1, 2 y 3 (ver `VERSIONES_SOPORTADAS`).
+ *   formato cambie después. Las versiones que existen son `VERSIONES_SOPORTADAS`.
  * - Todo importe, cantidad y precio sale como texto decimal.
  *
  * NO VERIFICADO (preguntas C8 y C23 al contador): qué otras leyendas legales deben figurar. `leyendas`
@@ -123,6 +124,8 @@ export type ComprobanteParaImprimir = Readonly<{
   contacto: ContactoCongelado;
   /** El nombre de la sucursal congelado al nacer el comprobante, NUNCA el de hoy (D-114); nulo si es anterior a 0022. */
   sucursalNombre: NombreDeSucursalCongelado;
+  /** El período y el vencimiento de pago guardados; `null` en un comprobante de productos. Se imprime desde la versión 5. */
+  servicio: PeriodoDeServicio | null;
 }>;
 
 /**
@@ -206,17 +209,12 @@ export type ModeloImpreso = Readonly<{
     descuento: string | null;
     alicuota: string | null;
     importe: string;
-    /**
-     * SIEMPRE vacío hoy: la fuente real (las referencias que el módulo de origen copia al emitir) llega con el
-     * tramo F12 (§B.10). Existe desde ya para que las plantillas reserven la línea sin que el formato cambie
-     * después; no entra en ningún cálculo ni en el QR.
-     */
+    /** SIEMPRE vacío hoy: la fuente real llega con el tramo F12 (§B.10); sin cálculo ni QR. */
     referencias: readonly ReferenciaImpresa[];
   }>[];
   totales: TotalesImpresos;
   /**
-   * Versión 2 en adelante y solo en la letra B con receptor consumidor final (factura, nota de crédito y de
-   * débito B). Ausente en la versión 1 y en todo lo demás.
+   * Versión 2 en adelante y solo en la letra B con receptor consumidor final. Ausente en la versión 1 y en todo lo demás.
    */
   transparenciaFiscal?: TransparenciaFiscalImpresa;
   /**
@@ -226,6 +224,8 @@ export type ModeloImpreso = Readonly<{
   contacto?: ContactoImpreso;
   /** Versión 2 en adelante y solo si el comprobante congeló el nombre de su sucursal (D-114), no el vigente. Sin rótulo. */
   sucursal?: SucursalImpresa;
+  /** Versión 5 en adelante y solo si el comprobante tiene período (factura o nota): el bloque de servicio, sin rótulos. */
+  servicio?: ServicioImpreso;
   /** Solo en notas: el comprobante que corrigen. */
   asociado: Readonly<{
     rotulo: string;
@@ -240,9 +240,8 @@ export type ModeloImpreso = Readonly<{
    */
   leyendas: readonly string[];
   /**
-   * Versión 2 en adelante: textos legales de la norma, tal cual, para dibujarlos como texto del comprobante y no como aviso.
-   * Hoy 0 o 1: la de crédito fiscal de la A a monotributista (`LEYENDA_DE_CREDITO_FISCAL_A_MONOTRIBUTISTA`). Ausente si no hay
-   * y en la versión 1. Separada de `leyendas` para que un texto legal no se muestre como aviso de pruebas.
+   * Versión 2 en adelante: textos legales de la norma, tal cual (hoy 0 o 1: la de crédito fiscal de la A a monotributista). Ausente
+   * si no hay y en la versión 1. Separada de `leyendas` para que un texto legal no se muestre como aviso de pruebas.
    */
   leyendasLegales?: readonly string[];
 }>;
@@ -384,6 +383,7 @@ export function modeloDeImpresion(
     ...(bloqueDeTransparencia === null ? {} : { transparenciaFiscal: bloqueDeTransparencia }),
     ...(contacto === null ? {} : { contacto }),
     ...(sucursal === null ? {} : { sucursal }),
+    ...servicioSegunLaVersion(comprobante.versionDeRepresentacion, comprobante.servicio),
     asociado:
       asociado === null
         ? null
