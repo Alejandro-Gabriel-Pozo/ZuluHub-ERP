@@ -124,6 +124,7 @@ export const FICHA_DE_SALIDA_DE_DINERO = {
     "ventas.cobro.abri_la_caja": { usos: ["PantallaDeSalidaDeDinero.tsx"], fuente: REUTILIZADO },
     "caja.sesion.abrir": { usos: ["PantallaDeSalidaDeDinero.tsx"], fuente: REUTILIZADO },
     "selector.elegir_una_opcion": { usos: [USO_DEL_FORMULARIO], fuente: REUTILIZADO },
+    "caja.error.accion_no_permitida": { usos: [USO_DEL_FORMULARIO], fuente: REUTILIZADO },
     "caja.salida.sin_rubros": { usos: [USO_DEL_FORMULARIO], fuente: SIN_RUBROS },
     "compras.gasto.agregar_rubro": { usos: [USO_DEL_FORMULARIO], fuente: SIN_RUBROS },
     "compras.gasto.rubro": { usos: [USO_DEL_FORMULARIO], fuente: IMPUTACION_DEL_GASTO },

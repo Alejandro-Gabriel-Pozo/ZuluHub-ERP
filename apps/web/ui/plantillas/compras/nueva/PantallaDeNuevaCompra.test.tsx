@@ -303,6 +303,40 @@ describe("Nueva compra: lo que se ve y lo que calcula el servidor", () => {
   });
 });
 
+describe("Nueva compra: la fecha del remito", () => {
+  it("nace en blanco (sin remito); al escribir el número propone hoy, y al borrarlo vuelve a quedar en blanco", async () => {
+    const servidor = servidorFalso();
+    await render(pantalla(servidor));
+    const fecha = page.getByLabelText("Fecha del remito");
+    await expect.element(fecha).toHaveValue("");
+    await userEvent.type(page.getByLabelText("Número"), "7842");
+    await expect.element(fecha).toHaveValue("2026-10-11");
+    await userEvent.clear(page.getByLabelText("Número"));
+    await expect.element(fecha).toHaveValue("");
+  });
+
+  it("una fecha escrita por la persona no se pisa ni se borra", async () => {
+    const servidor = servidorFalso();
+    await render(pantalla(servidor));
+    await userEvent.fill(page.getByLabelText("Fecha del remito"), "2026-11-05");
+    await userEvent.type(page.getByLabelText("Número"), "7842");
+    await expect.element(page.getByLabelText("Fecha del remito")).toHaveValue("2026-11-05");
+    await userEvent.clear(page.getByLabelText("Número"));
+    await expect.element(page.getByLabelText("Fecha del remito")).toHaveValue("2026-11-05");
+  });
+
+  it("sin escribir ningún remito, la compra sale sin remito (ni fecha suelta)", async () => {
+    const servidor = servidorFalso();
+    await render(pantalla(servidor));
+    await cargarLaCompra();
+    tocar(boton("Comprar y recibir"));
+    await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
+    expect(servidor.pedidos[0]).toMatchObject({
+      remito: { puntoDeVenta: "", numero: "", fecha: "" },
+    });
+  });
+});
+
 describe("Nueva compra: el envío", () => {
   it("manda UNA clave, el proveedor, los renglones y el remito como texto, y abre la ficha de la compra; sin empresa, persona ni sucursal", async () => {
     const servidor = servidorFalso();

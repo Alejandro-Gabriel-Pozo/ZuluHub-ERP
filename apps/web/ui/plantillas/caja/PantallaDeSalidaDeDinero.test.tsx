@@ -171,7 +171,24 @@ describe("pantalla «Salida de dinero»", () => {
     await userEvent.fill(page.getByLabelText("Importe"), "10");
     await userEvent.fill(page.getByLabelText("Motivo"), "Hielo");
     await expect.element(page.getByLabelText("Rubro")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
     await expect.element(page.getByRole("button", { name: "Registrar salida" })).toBeDisabled();
+  });
+
+  it("el aviso genérico solo sale con una categoría de gasto y la lista de rubros nula: con rubros, con lista vacía o con otra categoría no sale", async () => {
+    await render(pantalla(armar().acciones, [CAJA], null));
+    await expect.element(page.getByText("Esta acción no está permitida")).not.toBeInTheDocument();
+    await userEvent.selectOptions(page.getByLabelText("Categoría"), "RETIRO_DEL_DUENO");
+    await expect.element(page.getByText("Esta acción no está permitida")).not.toBeInTheDocument();
+  });
+
+  it("con rubros cargados o con la lista vacía no sale el aviso genérico", async () => {
+    for (const rubros of [RUBROS, [] as typeof RUBROS]) {
+      const { unmount } = await render(pantalla(armar().acciones, [CAJA], rubros));
+      await userEvent.selectOptions(page.getByLabelText("Categoría"), "GASTO_MENOR");
+      await expect.element(page.getByText("Esta acción no está permitida")).not.toBeInTheDocument();
+      await unmount();
+    }
   });
 
   it("el rubro y la sucursal elegidos con Gasto menor NO viajan si se cambia a una categoría sin rubro", async () => {

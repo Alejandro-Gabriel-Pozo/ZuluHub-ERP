@@ -34,61 +34,64 @@ export default async function PaginaDeUnGasto({
 }) {
   const { id } = await params;
   const { repetido } = await searchParams;
-  return pantallaDeOperacion({ titulo: "compras.gasto.titulo_lista" }, async ({ contexto }) => {
-    const ficha = await cargarLaFichaDelGasto(contexto, id);
-    if (!ficha.ok) return <ErrorDelDetalle error={ficha.error} />;
-    // «Esa salida ya tiene factura» (GS-MARCA): solo se lee con alguno de sus dos permisos (el operador no ve nada). Si la lectura se rechaza la ficha sigue sin ese bloque; el servidor vuelve a decidir al actuar.
-    // Cada acción lleva su propia clave de idempotencia: nace con la lectura, así que un doble toque es UN envío y un rechazo (que vuelve a leer la ficha) trae otra.
-    const puedeMarcar = await puedeMarcarUnaSalida(contexto);
-    const puedeAnularMarca = await puedeAnularUnGasto(contexto);
-    const salidas =
-      puedeMarcar || puedeAnularMarca ? await cargarLasSalidasDelGasto(contexto, id) : null;
-    return (
-      <PantallaDeFichaDeGasto
-        ficha={ficha.dato}
-        textos={textosDeGastos()}
-        deLaFactura={textosDeNuevaCompra()}
-        sucursales={await cargarLasSucursalesDelGasto(contexto)}
-        repetidoDe={typeof repetido === "string" && UUID.test(repetido) ? repetido : null}
-        acciones={{
-          puedeAjustar: await puedeAjustarLaImputacion(contexto),
-          puedeAnular: await puedeAnularUnGasto(contexto),
-        }}
-        accionDeAnular={anularGastoAccion.bind(null, ficha.dato.comprobanteId)}
-        {...(salidas?.ok === true
-          ? {
-              salidas: {
-                candidatas: salidas.dato.candidatas.map((c) => ({
-                  ...c,
-                  accion: puedeMarcar
-                    ? marcarSalidaAccion.bind(
-                        null,
-                        ficha.dato.comprobanteId,
-                        c.salidaId,
-                        randomUUID(),
-                      )
-                    : null,
-                })),
-                marcadas: salidas.dato.marcadas.map((m) => ({
-                  ...m,
-                  accion: puedeAnularMarca
-                    ? anularMarcaAccion.bind(
-                        null,
-                        ficha.dato.comprobanteId,
-                        m.marcaId,
-                        randomUUID(),
-                      )
-                    : null,
-                })),
-              },
-            }
-          : {})}
-        anticipos={await anticiposDelComprobante(
-          contexto,
-          ficha.dato.comprobanteId,
-          rutaDelGasto(ficha.dato.comprobanteId),
-        )}
-      />
-    );
-  });
+  return pantallaDeOperacion(
+    { titulo: "compras.gasto.titulo_lista", actual: "gastos" },
+    async ({ contexto }) => {
+      const ficha = await cargarLaFichaDelGasto(contexto, id);
+      if (!ficha.ok) return <ErrorDelDetalle error={ficha.error} />;
+      // «Esa salida ya tiene factura» (GS-MARCA): solo se lee con alguno de sus dos permisos (el operador no ve nada). Si la lectura se rechaza la ficha sigue sin ese bloque; el servidor vuelve a decidir al actuar.
+      // Cada acción lleva su propia clave de idempotencia: nace con la lectura, así que un doble toque es UN envío y un rechazo (que vuelve a leer la ficha) trae otra.
+      const puedeMarcar = await puedeMarcarUnaSalida(contexto);
+      const puedeAnularMarca = await puedeAnularUnGasto(contexto);
+      const salidas =
+        puedeMarcar || puedeAnularMarca ? await cargarLasSalidasDelGasto(contexto, id) : null;
+      return (
+        <PantallaDeFichaDeGasto
+          ficha={ficha.dato}
+          textos={textosDeGastos()}
+          deLaFactura={textosDeNuevaCompra()}
+          sucursales={await cargarLasSucursalesDelGasto(contexto)}
+          repetidoDe={typeof repetido === "string" && UUID.test(repetido) ? repetido : null}
+          acciones={{
+            puedeAjustar: await puedeAjustarLaImputacion(contexto),
+            puedeAnular: await puedeAnularUnGasto(contexto),
+          }}
+          accionDeAnular={anularGastoAccion.bind(null, ficha.dato.comprobanteId)}
+          {...(salidas?.ok === true
+            ? {
+                salidas: {
+                  candidatas: salidas.dato.candidatas.map((c) => ({
+                    ...c,
+                    accion: puedeMarcar
+                      ? marcarSalidaAccion.bind(
+                          null,
+                          ficha.dato.comprobanteId,
+                          c.salidaId,
+                          randomUUID(),
+                        )
+                      : null,
+                  })),
+                  marcadas: salidas.dato.marcadas.map((m) => ({
+                    ...m,
+                    accion: puedeAnularMarca
+                      ? anularMarcaAccion.bind(
+                          null,
+                          ficha.dato.comprobanteId,
+                          m.marcaId,
+                          randomUUID(),
+                        )
+                      : null,
+                  })),
+                },
+              }
+            : {})}
+          anticipos={await anticiposDelComprobante(
+            contexto,
+            ficha.dato.comprobanteId,
+            rutaDelGasto(ficha.dato.comprobanteId),
+          )}
+        />
+      );
+    },
+  );
 }
