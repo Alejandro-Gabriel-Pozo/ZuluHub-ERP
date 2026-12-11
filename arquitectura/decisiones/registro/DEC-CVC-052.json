@@ -1,0 +1,11 @@
+{
+  "id": "DEC-CVC-052",
+  "fecha": "2026-12-11",
+  "quien": "sesión",
+  "tipo": "SIN_DECISION",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: la Factura T (195) se rechaza siempre al importar hasta que exista la propiedad de empresa del régimen T; la vista previa no guarda filas y confirmar vuelve a recibir el archivo.",
+  "que_cambia": "Una 195 va a «Con problemas» y no entra. Confirmar un lote exige subir otra vez el mismo archivo (se compara su sha256). Revertir: sacar la condición de la T, o guardar las filas en una tabla (migración).",
+  "donde": "CVC-7b-2; brief PR-CVC-7 §6.4 y §8; Padre aprobó la T el 11/12/2026 (mensaje de la sesión padre)",
+  "motivo": "No cambia dinero ya guardado ni permisos: acota qué entra por el importador y evita guardar el archivo o sus filas (datos de clientes) en el servidor."
+}
