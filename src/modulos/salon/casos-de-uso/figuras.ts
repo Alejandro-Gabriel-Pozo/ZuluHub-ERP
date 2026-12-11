@@ -107,6 +107,9 @@ async function guardar(
   if (fila === null) return err("SUCURSAL_NO_ENCONTRADA");
   if (!fila.activa) return err("SUCURSAL_INACTIVA");
 
+  // El mismo bloqueo que toman los disparadores de la base: un guardado completo se serializa entero y dos guardados no se traban por el orden en que piden las casillas.
+  await tx.figuras.bloquearElPlano(empresaId, sucursal);
+
   const existentes = new Map(
     (
       await tx.figuras.obtenerVarias(

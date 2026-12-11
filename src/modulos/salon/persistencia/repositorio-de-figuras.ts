@@ -1,4 +1,4 @@
-import { type Kysely } from "kysely";
+import { sql, type Kysely } from "kysely";
 import {
   personaId,
   sucursalId,
@@ -51,6 +51,8 @@ export type CambioDeFigura = Readonly<{
  * no puede ser el de nada: «no existe». Nada se borra: una figura se desactiva y sus casillas quedan inactivas.
  */
 export interface RepositorioDeFiguras {
+  /** Toma el bloqueo de transacción del plano de la sucursal (el MISMO de los disparadores de 0172, `plano_clave_de_bloqueo`): un guardado completo se serializa entero. Espera si otro lo tiene; se suelta al terminar la transacción. */
+  bloquearElPlano(empresa: EmpresaId, sucursal: SucursalId): Promise<void>;
   /** `INSERT … ON CONFLICT DO NOTHING` por id; `true` si la insertó. */
   insertar(empresa: EmpresaId, alta: AltaDeFigura): Promise<boolean>;
   obtenerVarias(empresa: EmpresaId, ids: readonly string[]): Promise<FiguraDeSalon[]>;
@@ -122,6 +124,12 @@ export function crearRepositorioDeFiguras(db: Kysely<SalonDb>): RepositorioDeFig
         "version",
       ]);
   return {
+    async bloquearElPlano(empresa, sucursal) {
+      await sql`select pg_advisory_xact_lock(public.plano_clave_de_bloqueo(${empresa}::uuid, ${sucursal}::uuid))`.execute(
+        db,
+      );
+    },
+
     async insertar(empresa, alta) {
       const armar = () =>
         db.insertInto("figura_de_salon").values({

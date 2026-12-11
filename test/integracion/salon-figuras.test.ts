@@ -392,34 +392,79 @@ describe.skipIf(base === null)("salón: figuras del plano", () => {
     ).toBe(6);
   });
 
-  it("P15: una figura y una mesa piden la misma casilla a la vez: pasa una sola", async () => {
-    const e5 = await m.escenario();
-    const [f, ms] = await Promise.all([
-      m.salon.guardarElPlano(e5.gerente, {
-        sucursalId: e5.sucursal,
-        cambios: [alta(nuevoId(), "BARRA", 4, 4, 2, 2)],
-      }),
-      m.salon.crearMesa(e5.administrador, {
-        mesaId: nuevoId(),
-        sucursalId: e5.sucursal,
-        numero: 70,
-        forma: "CUADRADA",
-        tamano: "CHICA",
-        sillas: 4,
-        columna: 4,
-        fila: 4,
-      }),
-    ]);
-    expect([f.ok, ms.ok].filter(Boolean)).toHaveLength(1);
-    const figuras4 = await m.contar(
-      "select count(*) as n from figura_celda where empresa_id = $1 and activa and columna = 4 and fila = 4",
-      [e5.empresa],
-    );
-    const mesas4 = await m.contar(
-      "select count(*) as n from mesa_celda where empresa_id = $1 and activa and columna = 4 and fila = 4",
-      [e5.empresa],
-    );
-    expect(figuras4 + mesas4).toBe(1);
+  it("P15: una figura y una mesa piden la misma casilla a la vez, en los dos órdenes: pasa una sola y la otra recibe el error de negocio", async () => {
+    for (const mesaPrimero of [true, false]) {
+      const e5 = await m.escenario();
+      const pedirFigura = () =>
+        m.salon.guardarElPlano(e5.gerente, {
+          sucursalId: e5.sucursal,
+          cambios: [alta(nuevoId(), "BARRA", 4, 4, 2, 2)],
+        });
+      const pedirMesa = () =>
+        m.salon.crearMesa(e5.administrador, {
+          mesaId: nuevoId(),
+          sucursalId: e5.sucursal,
+          numero: 70,
+          forma: "CUADRADA",
+          tamano: "CHICA",
+          sillas: 4,
+          columna: 4,
+          fila: 4,
+        });
+      const [f, ms] = mesaPrimero
+        ? (([mesa, figura]) => [figura, mesa] as const)(
+            await Promise.all([pedirMesa(), pedirFigura()]),
+          )
+        : await Promise.all([pedirFigura(), pedirMesa()]);
+      expect([f.ok, ms.ok].filter(Boolean)).toHaveLength(1);
+      // La que pierde recibe un error de negocio, no uno de la base: el ejecutor repite el trabajo (40001) y la segunda vuelta ve a la primera.
+      const perdedora = f.ok ? ms : f;
+      expect(perdedora).toMatchObject({ ok: false });
+      expect(JSON.stringify(perdedora)).toMatch(/FIGURA_PISA_UNA_MESA|MESA_SUPERPUESTA|PISA_UNA/);
+      const figuras4 = await m.contar(
+        "select count(*) as n from figura_celda where empresa_id = $1 and activa and columna = 4 and fila = 4",
+        [e5.empresa],
+      );
+      const mesas4 = await m.contar(
+        "select count(*) as n from mesa_celda where empresa_id = $1 and activa and columna = 4 and fila = 4",
+        [e5.empresa],
+      );
+      expect(figuras4 + mesas4).toBe(1);
+    }
+  });
+
+  it("mover una figura A → B → A reactiva las casillas que ya usó (la fila existente) y no inserta otra: nunca hay más casillas guardadas que las de los dos lugares", async () => {
+    const e6 = await m.escenario();
+    const id = nuevoId();
+    const pedir = (cambios: readonly object[]) =>
+      m.salon.guardarElPlano(e6.gerente, { sucursalId: e6.sucursal, cambios: cambios as never });
+    const mover = (version: number, columna: number) => ({
+      accion: "CAMBIAR",
+      figuraId: id,
+      versionEsperada: version,
+      columna,
+      fila: 3,
+      ancho: 2,
+      alto: 1,
+    });
+    valorDe(await pedir([alta(id, "BARRA", 1, 3, 2, 1)]));
+    valorDe(await pedir([mover(1, 6)]));
+    valorDe(await pedir([mover(2, 1)]));
+    valorDe(await pedir([mover(3, 6)]));
+    expect(
+      await m.contar("select count(*) as n from figura_celda where figura_id = $1", [id]),
+    ).toBe(4);
+    expect(
+      await m.contar("select count(*) as n from figura_celda where figura_id = $1 and activa", [
+        id,
+      ]),
+    ).toBe(2);
+    expect(
+      await m.contar(
+        "select count(*) as n from figura_celda where figura_id = $1 and activa and columna in (6, 7)",
+        [id],
+      ),
+    ).toBe(2);
   });
 
   it("P13: otra empresa, sucursal fuera de alcance y permisos: el operador mira pero no arma; denegado por defecto", async () => {

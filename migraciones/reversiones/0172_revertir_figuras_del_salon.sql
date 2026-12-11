@@ -37,6 +37,7 @@ DROP TRIGGER IF EXISTS figura_sin_borrado ON public.figura_de_salon;
 DROP TRIGGER IF EXISTS figura_sin_truncate ON public.figura_de_salon;
 DROP TABLE public.figura_de_salon;
 DROP FUNCTION IF EXISTS public.mesa_celda_no_pisa_figura();
+DROP FUNCTION IF EXISTS public.plano_clave_de_bloqueo(uuid, uuid);
 DROP FUNCTION IF EXISTS public.figura_celda_validar();
 DROP FUNCTION IF EXISTS public.figura_celdas_cuadran();
 DROP FUNCTION IF EXISTS public.figura_validar_alta();

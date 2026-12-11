@@ -21,6 +21,7 @@
 --      guarden a la vez. Al confirmar (diferido), una figura activa ocupa EXACTAMENTE las casillas de su rectángulo y una desactivada ninguna.
 --  F4. Figura contra mesa: un disparador en `figura_celda` y otro en `mesa_celda` toman el MISMO bloqueo de transacción por (empresa, sucursal) y miran la otra tabla antes de ocupar una casilla: una
 --      figura y una mesa que piden la misma casilla a la vez no pasan las dos (la segunda espera al bloqueo y después ve a la primera, o cae por conflicto de serialización).
+--      El bloqueo es el de `plano_clave_de_bloqueo(empresa, sucursal)`, la única fuente de la clave; `guardarElPlano` lo toma al empezar.
 --  F5. `version` para el control optimista (la fija `fijar_version_y_fecha()` en cada cambio); lo que cambia es posición, tamaño y `activa`.
 
 DO $$
@@ -128,6 +129,14 @@ BEGIN
 END
 $$;
 
+-- F4: la UNICA fuente de la clave del bloqueo del plano de una sucursal. La toman los dos disparadores de abajo y el caso de uso `guardarElPlano` (al empezar su transacción, vía el repositorio): un guardado completo se
+-- serializa entero y dos transacciones piden las casillas siempre bajo el mismo bloqueo. Una prueba falla si algún disparador arma la clave por su cuenta.
+CREATE FUNCTION plano_clave_de_bloqueo(p_empresa uuid, p_sucursal uuid) RETURNS bigint LANGUAGE sql IMMUTABLE
+  SET search_path = pg_catalog, public, pg_temp AS
+$$
+  SELECT pg_catalog.hashtextextended('pedernal.salon.plano:' || p_empresa::text || ':' || p_sucursal::text, 0)
+$$;
+
 -- F3 y F4: la casilla es de la sucursal de su figura, solo se activa o se desactiva, y al ocuparla (alta o reactivación) no hay una mesa activa en esa casilla. El bloqueo es el mismo que toma el
 -- disparador de `mesa_celda`: dos pedidos de la misma casilla, uno de figura y otro de mesa, se ordenan acá.
 CREATE FUNCTION figura_celda_validar() RETURNS trigger LANGUAGE plpgsql
@@ -147,7 +156,7 @@ BEGIN
       USING ERRCODE = '23514', CONSTRAINT = 'figura_celda_inmutable';
   END IF;
   IF NEW.activa THEN
-    PERFORM pg_advisory_xact_lock(hashtextextended('pedernal.salon.plano:' || NEW.empresa_id::text || ':' || NEW.sucursal_id::text, 0));
+    PERFORM pg_advisory_xact_lock(public.plano_clave_de_bloqueo(NEW.empresa_id, NEW.sucursal_id));
     IF EXISTS (
       SELECT 1 FROM public.mesa_celda m
        WHERE m.empresa_id = NEW.empresa_id AND m.sucursal_id = NEW.sucursal_id AND m.columna = NEW.columna AND m.fila = NEW.fila AND m.activa
@@ -166,7 +175,7 @@ CREATE FUNCTION mesa_celda_no_pisa_figura() RETURNS trigger LANGUAGE plpgsql
 $$
 BEGIN
   IF NEW.activa THEN
-    PERFORM pg_advisory_xact_lock(hashtextextended('pedernal.salon.plano:' || NEW.empresa_id::text || ':' || NEW.sucursal_id::text, 0));
+    PERFORM pg_advisory_xact_lock(public.plano_clave_de_bloqueo(NEW.empresa_id, NEW.sucursal_id));
     IF EXISTS (
       SELECT 1 FROM public.figura_celda f
        WHERE f.empresa_id = NEW.empresa_id AND f.sucursal_id = NEW.sucursal_id AND f.columna = NEW.columna AND f.fila = NEW.fila AND f.activa
@@ -229,6 +238,7 @@ CREATE TRIGGER mesa_celda_no_pisa_figura BEFORE INSERT OR UPDATE OF activa ON me
 -- Privilegios: por columna, y nadie recibe DELETE. Solo la aplicación.
 -- ---------------------------------------------------------------------------------------------
 REVOKE ALL ON figura_de_salon, figura_celda FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION plano_clave_de_bloqueo(uuid, uuid) TO pedernal_app;
 GRANT SELECT ON figura_de_salon, figura_celda TO pedernal_app;
 GRANT INSERT (id, empresa_id, sucursal_id, tipo, columna, fila, ancho, alto, creada_en, creada_por) ON figura_de_salon TO pedernal_app;
 GRANT UPDATE (columna, fila, ancho, alto, activa) ON figura_de_salon TO pedernal_app;

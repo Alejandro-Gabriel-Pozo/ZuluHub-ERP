@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { crearBaseAparte } from "./entorno";
 import { acepta, conAppDe, crearMundo, type Mundo } from "./fiscal-apoyo";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
+import { COLUMNAS_DEL_SALON, FILAS_DEL_SALON } from "../../src/modulos/salon/dominio/mesa";
 import type { Intento, SesionDePrueba } from "./sesiones";
 
 /**
@@ -208,6 +209,65 @@ describe.skipIf(base === null)("migración 0172: figuras del salón (SQL directo
     });
   });
 
+  it("F3 (diferido): desactivar una figura exige desactivar TODAS sus casillas en la misma transacción; con todas, confirma", async () => {
+    await conAppDe(b(), m, async (s) => {
+      const id = await figuraCompleta(s, { columna: 12, fila: 5, ancho: 2, alto: 1 });
+      acepta(await s.intentar("update figura_de_salon set activa = false where id = $1", [id]));
+      const r = await diferidos(s);
+      expect(!r.ok && r.restriccion).toBe("figura_celdas_cuadran");
+    });
+    await conAppDe(b(), m, async (s) => {
+      const id = await figuraCompleta(s, { columna: 12, fila: 5, ancho: 2, alto: 1 });
+      acepta(await s.intentar("update figura_de_salon set activa = false where id = $1", [id]));
+      acepta(await s.intentar("update figura_celda set activa = false where figura_id = $1", [id]));
+      acepta(await diferidos(s));
+    });
+  });
+
+  it("F4: la clave del bloqueo tiene UNA sola fuente: los dos disparadores usan `plano_clave_de_bloqueo` y ninguno arma la clave por su cuenta", async () => {
+    const r = await dueno.query<{ proname: string; prosrc: string }>(
+      "select proname, prosrc from pg_proc where proname = any($1) and pronamespace = 'public'::regnamespace",
+      [["figura_celda_validar", "mesa_celda_no_pisa_figura"]],
+    );
+    expect(r.rows).toHaveLength(2);
+    for (const f of r.rows) {
+      expect(f.prosrc, f.proname).toContain("plano_clave_de_bloqueo");
+      expect(f.prosrc, f.proname).not.toContain("hashtextextended");
+    }
+    const a = randomUUID();
+    const c = randomUUID();
+    const clave = async (x: string, y: string) =>
+      (
+        await dueno.query<{ k: string }>(
+          "select public.plano_clave_de_bloqueo($1, $2)::text as k",
+          [x, y],
+        )
+      ).rows[0]?.k;
+    expect(await clave(a, c)).toBe(await clave(a, c));
+    expect(await clave(a, c)).not.toBe(await clave(c, a));
+  });
+
+  it("la cuadrícula de los CHECK es la del dominio (`COLUMNAS_DEL_SALON` × `FILAS_DEL_SALON`): una prueba falla si difieren", async () => {
+    const def = async (nombre: string): Promise<string> =>
+      (
+        await dueno.query<{ d: string }>(
+          "select pg_get_constraintdef(oid) as d from pg_constraint where conname = $1 and connamespace = 'public'::regnamespace",
+          [nombre],
+        )
+      ).rows[0]?.d ?? "";
+    const columnas = String(COLUMNAS_DEL_SALON);
+    const filas = String(FILAS_DEL_SALON);
+    for (const n of ["figura_columna_ck", "figura_ancho_ck", "figura_celda_columna_ck"]) {
+      expect(await def(n), n).toContain(`<= ${columnas})`);
+    }
+    for (const n of ["figura_fila_ck", "figura_alto_ck", "figura_celda_fila_ck"]) {
+      expect(await def(n), n).toContain(`<= ${filas})`);
+    }
+    const dentro = await def("figura_dentro_del_salon_ck");
+    expect(dentro).toContain(`<= ${columnas})`);
+    expect(dentro).toContain(`<= ${filas})`);
+  });
+
   it("F5 y la identidad: tipo, sucursal y alta no cambian; posición, tamaño y estado sí (la versión sube); nadie borra ni trunca", async () => {
     await conAppDe(b(), m, async (s) => {
       const id = await figuraCompleta(s, { columna: 2, fila: 7, ancho: 2, alto: 1 });
@@ -278,6 +338,7 @@ describe.skipIf(base === null)("migración 0172: figuras del salón (SQL directo
       "figura_celda_validar",
       "figura_celdas_cuadran",
       "mesa_celda_no_pisa_figura",
+      "plano_clave_de_bloqueo",
     ];
     const foto = async (c: pg.Client): Promise<string> => {
       const tablas = await c.query(
