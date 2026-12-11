@@ -1,10 +1,10 @@
 {
   "id": "DEC-VEN-109",
   "fecha": "2026-12-11",
-  "quien": "sesión",
+  "quien": "padre",
   "tipo": "CLIENTE",
-  "estado": "PENDIENTE_DE_OK",
-  "decision": "Venta rápida sin ninguna caja creada dice «Todavía no hay una caja en esta sucursal.» (texto de DEC-CAJ-105) y no el genérico. SUPUESTO: mismo texto para el mismo hecho.",
+  "estado": "CONFIRMADA",
+  "decision": "Venta rápida sin ninguna caja creada dice «Todavía no hay una caja en esta sucursal.» (texto de DEC-CAJ-105) y no el genérico. Reuso del mismo texto para el mismo hecho, aceptado por delegación.",
   "que_cambia": "La barra de la venta distingue «no hay ninguna caja» del resto, que sigue siendo el genérico. «Cobrar» sigue apagado. Sin migración; revertir: quitar el estado SIN_CAJA_CREADA y el uso agregado al texto.",
-  "donde": "Informe de Usuario 0 del 10/12/2026, hallazgo H6; catalogo-caja.ts (caja.configuracion.falta_caja); ficha-de-cobrar.ts; FranjaDeCaja.cliente.tsx"
+  "donde": "Delegación fila 173 (decisiones-del-dueno-2026-11.md), aceptación del orquestador 11/12/2026, y DEC-CAJ-105 (texto aprobado por el dueño el 05/12/2026); catalogo-caja.ts (caja.configuracion.falta_caja); ficha-de-cobrar.ts; FranjaDeCaja.cliente.tsx"
 }
