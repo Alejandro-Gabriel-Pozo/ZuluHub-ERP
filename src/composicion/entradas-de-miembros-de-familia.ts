@@ -27,6 +27,8 @@ const FORMA_DE_LOS_INTERRUPTORES = z.strictObject({
   agruparEnPos: z.boolean(),
   /** La forma de mostrarla en la carta (una de las tres); sin ella no cambia. */
   formaEnLaCarta: z.enum(FORMAS_DE_LA_FAMILIA_EN_LA_CARTA).optional(),
+  /** «Mayor precio primero» (el estado que se quiere, no un alternar); sin él no cambia. */
+  mayorPrecioPrimero: z.boolean().optional(),
 });
 const FORMA_DE_UN_MIEMBRO = z.strictObject({
   familiaId: identificador,

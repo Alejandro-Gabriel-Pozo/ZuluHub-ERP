@@ -20,7 +20,10 @@ import {
   type DatosParaCargarParaLaPantalla,
   type DependenciasDeDatosParaCargarWeb,
 } from "../../../src/composicion/datos-para-cargar-web";
-import { anularUnComprobante } from "../../../src/composicion/corregir-y-anular-web";
+import {
+  anularUnComprobante,
+  corregirUnComprobante,
+} from "../../../src/composicion/corregir-y-anular-web";
 import { cargarUnComprobante } from "../../../src/composicion/carga-manual-de-comprobantes-web";
 import {
   leerElDetalleDelComprobanteCargado,
@@ -250,6 +253,64 @@ export async function cargarElComprobanteDeLaPantalla(
   if (!respuesta.ok) return { error: respuesta.error, guardado: null };
   revalidatePath(RUTA_DE_VENTAS_CARGADAS);
   return { error: null, guardado: { id: respuesta.dato.id } };
+}
+
+/**
+ * Los datos de la factura que el papel tenía y el formulario no edita (referencia, vencimiento del CAE, período del servicio y vencimiento de pago): los liga la página con `bind` desde el detalle que leyó, así la corrección no los pierde.
+ * Cliente (el que se eligió de la lista) NO viaja: el detalle no lo trae todavía (pendiente anotado en el PR).
+ */
+export type ConservadosDeLaCorreccion = Readonly<{
+  referencia: string | null;
+  caeVencimiento: string | null;
+  fechaDeServicioDesde: string | null;
+  fechaDeServicioHasta: string | null;
+  fechaDeVencimientoDePago: string | null;
+}>;
+
+/** Los datos del formulario para corregir un comprobante: los de SU sucursal (no la elegida en el dispositivo; el servidor valida que esté en el alcance de la persona). Leer NO escribe. */
+export function cargarLosDatosParaCorregir(
+  contexto: ContextoOperativo,
+  sucursalId: string,
+): Promise<Respuesta<DatosParaCargarParaLaPantalla>> {
+  return leerLosDatosParaCargar(dependenciasDeLaCarga, contexto, { sucursalElegida: sucursalId });
+}
+
+/**
+ * Corrige una factura (CVC-3d-2b; `ventas_cargadas.corregir`): anula la errónea y crea la correcta en una sola transacción. El comprobante, la versión que se vio, la clave del comprobante nuevo (el id del intento) y lo que el
+ * formulario no edita los liga la página con `bind`; la persona escribe el motivo y los datos. El cobro NO viaja: el servidor conserva el del anterior (DEC-CVC-020). Repetir con la misma clave devuelve lo ya corregido (no duplica).
+ * Si sale bien vuelve al detalle del comprobante nuevo; si no, devuelve el error ya traducido y el formulario conserva lo escrito.
+ */
+export async function corregirElComprobanteDeLaPantalla(
+  comprobanteId: string,
+  versionEsperada: number,
+  clave: string,
+  conservados: ConservadosDeLaCorreccion,
+  datos: FormData,
+): Promise<ResultadoDeCarga> {
+  const respuesta = await conLaEmpresa((contexto) =>
+    corregirUnComprobante(dependencias, contexto, {
+      clave,
+      comprobanteId,
+      versionEsperada,
+      motivo: textoDe(datos, "motivo"),
+      corregido: {
+        puntoId: textoDe(datos, "punto"),
+        tipo: `FACTURA_${textoDe(datos, "letra")}`,
+        numero: enteroDe(textoDe(datos, "numero")),
+        fecha: textoDe(datos, "fecha"),
+        receptorDocumento: opcionalDe(datos, "documento"),
+        receptorNombre: opcionalDe(datos, "nombre"),
+        lineas: renglonesDe(datos),
+        total: textoDe(datos, "total"),
+        cobro: { tipo: "CONSERVAR" },
+        cae: opcionalDe(datos, "cae"),
+        ...conservados,
+      },
+    }),
+  );
+  if (!respuesta.ok) return { error: respuesta.error, guardado: null };
+  revalidatePath(RUTA_DE_VENTAS_CARGADAS);
+  redirect(rutaDelComprobanteCargado(respuesta.dato.id));
 }
 
 /** Lo que devuelve la acción de carga: el error ya traducido, o el comprobante guardado. */

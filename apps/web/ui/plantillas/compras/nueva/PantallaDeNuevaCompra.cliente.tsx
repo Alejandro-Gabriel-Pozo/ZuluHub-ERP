@@ -110,7 +110,7 @@ export function PantallaDeNuevaCompra({
   const [renglones, setRenglones] = useState<readonly RenglonEscrito[]>(
     contraOrden?.renglones ?? [],
   );
-  const { remito, escribir, escribirLaFecha } = useRemitoEscrito(hoy);
+  const { remito, escribir, escribirLaFecha, aMedias } = useRemitoEscrito(hoy);
   const [depositoId, setDepositoId] = useState("");
   const [factura, setFactura] = useState<FacturaEscrita>(FACTURA_VACIA);
   const { envio, comprar, inesperado } = useEnvioDeLaCompra({
@@ -185,7 +185,8 @@ export function PantallaDeNuevaCompra({
     renglones.length > 0 &&
     renglones.every((r) => r.cantidad !== "") &&
     (!hayDepositoAElegir || depositoId !== "") &&
-    (!conFactura || facturaParaGuardar !== null);
+    (!conFactura || facturaParaGuardar !== null) &&
+    !aMedias;
 
   const tocarComprar = () => {
     if (!editable || !listo) return;

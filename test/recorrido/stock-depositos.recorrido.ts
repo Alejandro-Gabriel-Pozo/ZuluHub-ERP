@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import { articuloDeBase } from "../integracion/stock-apoyo";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
+import { abrirAreaDelMenu } from "./apoyo/menu";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
 
 /**
@@ -51,16 +52,17 @@ describe.skipIf(base === null || !stockAbierto)("recorrido de depósitos de stoc
     await pagina.waitForLoadState("networkidle");
     expect(respuesta?.status()).toBe(200);
     await pagina.getByRole("link", { name: "Agregar depósito" }).waitFor();
-    // En el celular el menú de Catálogo es un desplegable: «Stock» está adentro y lleva a Depósitos.
-    await pagina
-      .getByRole("navigation", { name: "Navegación principal" })
-      .getByText("Catálogo")
-      .click();
+    // El menú lateral abre solo el área de la pantalla (Catálogo): «Stock» está adentro y lleva a Depósitos.
+    await abrirAreaDelMenu(pagina, "Catálogo");
     const filaStock = pagina.getByRole("link", { name: "Stock", exact: true });
     await filaStock.waitFor();
     expect(await filaStock.getAttribute("href")).toBe("/stock/existencias");
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     expect(vigilante.tomar()).toEqual([]);
+
+    // Como la persona: vuelve a tocar el botón del menú para cerrarlo, que de lo contrario tapa el contenido.
+    await pagina.getByRole("button", { name: "Navegación principal" }).click();
+    await filaStock.waitFor({ state: "hidden" });
 
     await pagina.getByRole("link", { name: "Agregar depósito" }).click();
     await pagina.waitForURL("**/stock/depositos/nuevo");

@@ -7,6 +7,7 @@ import { gastoDeBase, rubroDeBase } from "../integracion/compras-gastos-apoyo";
 import { crearAsignacionDeBase } from "../integracion/fixtures-identidad";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
+import { abrirAreaDelMenu } from "./apoyo/menu";
 
 /**
  * «GASTO POR RUBRO Y SUCURSAL» (Compras GS-4) de punta a punta en la app REAL con un navegador real y un Postgres real, con la persona como GERENTE: llega desde el menú de Compras, elige el período y ve el gasto de octubre por
@@ -80,11 +81,7 @@ describe.skipIf(base === null)("recorrido de compras: Gasto por rubro y sucursal
 
   it("el gerente llega desde el menú, elige octubre y ve el gasto por rubro y sucursal con la nota del IVA; baja el Excel con dos hojas, la nota y el importe exacto, sin fórmulas", async () => {
     await ir("/compras");
-    await pagina
-      .getByRole("navigation", { name: "Navegación principal" })
-      .getByText("Compras", { exact: true })
-      .first()
-      .click();
+    await abrirAreaDelMenu(pagina, "Compras");
     await entrada().waitFor();
     expect(await entrada().getAttribute("href")).toBe("/compras/gasto-por-rubro");
     await entrada().click();
@@ -164,11 +161,7 @@ describe.skipIf(base === null)("recorrido de compras: Gasto por rubro y sucursal
     }
     await crearAsignacionDeBase(c, mundo.empresa, persona, sucursal);
     await ir("/compras");
-    await pagina
-      .getByRole("navigation", { name: "Navegación principal" })
-      .getByText("Compras", { exact: true })
-      .first()
-      .click();
+    await abrirAreaDelMenu(pagina, "Compras");
     expect(await entrada().count()).toBe(0);
     const respuesta = await ir(
       "/compras/gasto-por-rubro/exportar?desde=2026-10-01&hasta=2026-10-31",

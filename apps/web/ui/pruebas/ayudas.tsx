@@ -1,6 +1,6 @@
 import axe from "axe-core";
 import { describe, expect, it, vi } from "vitest";
-import { userEvent, type Locator } from "vitest/browser";
+import { page, userEvent, type Locator } from "vitest/browser";
 import "../tokens.css";
 
 /**
@@ -74,6 +74,13 @@ export function simularConexion(enLinea: boolean): void {
 
 export function restaurarConexion(): void {
   Reflect.deleteProperty(navigator, "onLine");
+}
+
+/** Abre el menú lateral (el botón de la cabecera) si está cerrado y devuelve su navegación: el menú ya no está siempre a la vista, hay que abrirlo para tocar un destino. */
+export async function abrirElMenu(nombre = "Navegación principal"): Promise<Locator> {
+  const boton = page.getByRole("button", { name: nombre, expanded: false });
+  if (boton.elements().length > 0) await boton.click();
+  return page.getByRole("navigation", { name: nombre });
 }
 
 /**

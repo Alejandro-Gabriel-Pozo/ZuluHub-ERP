@@ -35,6 +35,8 @@ export type EntradaDeEditarFamilia = Readonly<{
   activa?: boolean;
   /** Cómo se muestra en la carta pública (una de las tres formas); sin ella no cambia. No hay valor para «volver al automático»: lo que nadie tocó queda en la regla automática. */
   formaEnLaCarta?: FormaDeLaFamiliaEnLaCarta;
+  /** «Mayor precio primero» (el estado que se quiere, no alterna): sus productos salen de mayor a menor precio en la carta y el POS. Sin él no cambia. */
+  mayorPrecioPrimero?: boolean;
 }>;
 export type SalidaDeEditarFamilia = Readonly<{ version: number; yaEstaba: boolean }>;
 
@@ -143,13 +145,15 @@ export function armarEditarFamilia(dependencias: DependenciasDeCatalogo) {
           agruparEnPos: entrada.agruparEnPos ?? actual.agruparEnPos,
           activa: entrada.activa ?? actual.activa,
           formaEnLaCarta: entrada.formaEnLaCarta ?? actual.formaEnLaCarta,
+          mayorPrecioPrimero: entrada.mayorPrecioPrimero ?? actual.mayorPrecioPrimero,
         };
         const igual =
           deseada.nombre === actual.nombre &&
           deseada.agruparEnCarta === actual.agruparEnCarta &&
           deseada.agruparEnPos === actual.agruparEnPos &&
           deseada.activa === actual.activa &&
-          deseada.formaEnLaCarta === actual.formaEnLaCarta;
+          deseada.formaEnLaCarta === actual.formaEnLaCarta &&
+          deseada.mayorPrecioPrimero === actual.mayorPrecioPrimero;
         if (igual) return ok({ version: actual.version, yaEstaba: true });
         if (actual.version !== entrada.versionEsperada) return err("VERSION_DESACTUALIZADA");
         const nueva = await tx.familias.actualizar(
@@ -171,6 +175,7 @@ export function armarEditarFamilia(dependencias: DependenciasDeCatalogo) {
             agruparEnPos: actual.agruparEnPos,
             activa: actual.activa,
             formaEnLaCarta: actual.formaEnLaCarta,
+            mayorPrecioPrimero: actual.mayorPrecioPrimero,
           },
           despues: {
             nombre: nueva.nombre,
@@ -178,6 +183,7 @@ export function armarEditarFamilia(dependencias: DependenciasDeCatalogo) {
             agruparEnPos: nueva.agruparEnPos,
             activa: nueva.activa,
             formaEnLaCarta: nueva.formaEnLaCarta,
+            mayorPrecioPrimero: nueva.mayorPrecioPrimero,
           },
         });
         return ok({ version: nueva.version, yaEstaba: false });

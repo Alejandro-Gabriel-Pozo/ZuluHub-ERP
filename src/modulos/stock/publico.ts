@@ -209,6 +209,16 @@ export type {
   UltimoCostoDeCompra,
 } from "./consultas/costos";
 export type {
+  ComparacionConElAnterior,
+  DiferenciaObservada,
+  EntradaDeDiferenciaObservada,
+  FilaDeDiferenciaObservada,
+  MotivoSinDatoSuficiente,
+  PeriodoObservado,
+  RecetaReal,
+  SentidoDeTendencia,
+} from "./consultas/diferencia-observada";
+export type {
   CambioDeComponente,
   ComparacionDeVersiones,
   FichaDeCocina,

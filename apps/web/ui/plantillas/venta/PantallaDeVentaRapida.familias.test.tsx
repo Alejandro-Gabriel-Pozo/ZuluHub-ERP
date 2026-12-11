@@ -22,7 +22,7 @@ const base = {
   grupos: [],
   precio: { tipo: "BASE", importe: "1800.00" },
 } as const;
-const GASEOSAS = { id: "f-gaseosas", nombre: "Gaseosas" } as const;
+const GASEOSAS = { id: "f-gaseosas", nombre: "Gaseosas", mayorPrecioPrimero: false } as const;
 const productos: readonly ProductoDeLaVenta[] = [
   {
     ...base,

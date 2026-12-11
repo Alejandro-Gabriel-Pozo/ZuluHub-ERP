@@ -1,6 +1,6 @@
 import { FranjaDelServicioDeLaPagina } from "../../../../../pantallas/franja-del-servicio";
 import { pantallaDeOperacion } from "../../../../../pantallas/operacion";
-import { cargarElMapaDeMesas } from "../../../../../servidor/salon";
+import { cargarElMapaDeMesas, medidasDelSalon } from "../../../../../servidor/salon";
 import {
   armarElMapa,
   filtroDeLaDireccion,
@@ -23,7 +23,9 @@ export default async function PaginaDelSalon({ searchParams }: PropsDePagina) {
       <>
         <FranjaDelServicioDeLaPagina contexto={contexto} />
         {respuesta.ok ? (
-          <PantallaDelSalon mapa={armarElMapa({}, respuesta.dato.mesas, filtro)} />
+          <PantallaDelSalon
+            mapa={armarElMapa({}, respuesta.dato.mesas, filtro, medidasDelSalon())}
+          />
         ) : (
           <PantallaDelSalon mapa={null} error={<ErrorDelDetalle error={respuesta.error} />} />
         )}

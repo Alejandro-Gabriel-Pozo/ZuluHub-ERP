@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-039",
+  "fecha": "2026-12-11",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Cada familia puede pedir «Mayor precio primero»: sus productos salen de mayor a menor precio en la carta y el POS; con medidas vale la más cara. Apagado, rige el orden de alta.",
+  "que_cambia": "Una columna aditiva (0169), un interruptor en la ficha de la familia y una regla única de orden en carta y POS. Texto nuevo: «Mayor precio primero». Sin cambio de importes ni permisos.",
+  "donde": "Dueño, 11/12/2026: «Sí, aprobado, empezá por la 1» (vía el orquestador), sobre el informe de orden de carta (opción 1); supuesto de la medida más cara confirmado por el dueño en la misma respuesta."
+}

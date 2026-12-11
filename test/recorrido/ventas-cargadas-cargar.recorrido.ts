@@ -4,6 +4,7 @@ import { cuitUnico } from "../integracion/unicos";
 import { confirmarDatosFiscales } from "../integracion/venta-sin-emision-casos-apoyo";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
+import { abrirAreaDelMenu } from "./apoyo/menu";
 
 /**
  * «CARGAR COMPROBANTE» (CVC-3c-2) de punta a punta en la app REAL con un navegador real y un Postgres real. El GERENTE llega por el MENÚ de Ventas a la lista, toca «Cargar comprobante» y, sin puntos de venta externos,
@@ -85,11 +86,7 @@ describe.skipIf(base === null)("recorrido de «Cargar comprobante»", () => {
 
   it("el gerente llega desde el menú de Ventas, toca «Cargar comprobante» y, sin puntos de venta externos, ve por qué no puede cargar", async () => {
     await ir("/ventas/tickets-del-dia");
-    await pagina
-      .getByRole("navigation", { name: "Navegación principal" })
-      .getByText("Ventas", { exact: true })
-      .first()
-      .click();
+    await abrirAreaDelMenu(pagina, "Ventas");
     await pagina
       .getByRole("navigation", { name: "Navegación principal" })
       .getByRole("link", { name: "Comprobantes de venta cargados", exact: true })
@@ -206,6 +203,60 @@ describe.skipIf(base === null)("recorrido de «Cargar comprobante»", () => {
     await pagina.waitForURL(`**/ventas-cargadas/${factura}`);
     expect(await anulaciones()).toBe(2);
     expect(await pagina.getByRole("link", { name: "Anular" }).count()).toBe(0);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("corregir: el gerente abre «Corregir» desde el detalle de una factura, la ve precargada, cambia el importe con su motivo y tocar «Guardar» dos veces deja UNA corrección (la anterior anulada y reemplazada)", async () => {
+    await ir("/ventas-cargadas/cargar");
+    await pagina.getByLabel("Número", { exact: true }).fill("436");
+    await pagina.getByLabel("Importe", { exact: true }).fill("100000");
+    await pagina.getByLabel("Medio de pago").selectOption("PENDIENTE");
+    await pagina.getByLabel("Número de documento").fill(CUIT_DEL_RECEPTOR);
+    await pagina.getByRole("button", { name: "Guardar" }).click();
+    await pagina.getByText("Comprobante guardado").waitFor();
+    const original = (
+      await dueno().query<{ id: string }>(
+        "select id from comprobante_de_venta_cargado where empresa_id = $1 and tipo = 'FACTURA_A' and numero = 436",
+        [mundo.empresa],
+      )
+    ).rows[0]?.id as string;
+    const reemplazos = () =>
+      contar(
+        "select count(*)::text as n from comprobante_de_venta_cargado where empresa_id = $1 and reemplaza_a is not null",
+        [mundo.empresa],
+      );
+    const antes = await comprobantes();
+
+    await ir(`/ventas-cargadas/${original}`);
+    expect(await pagina.getByRole("link", { name: "Corregir" }).getAttribute("href")).toBe(
+      `/ventas-cargadas/${original}/corregir`,
+    );
+    await ir(`/ventas-cargadas/${original}/corregir`);
+    expect(await pagina.getByLabel("Número", { exact: true }).inputValue()).toBe("436");
+    expect(await pagina.getByLabel("Importe", { exact: true }).inputValue()).toBe("100.000,00");
+    expect(await pagina.getByRole("button", { name: "Guardar" }).isDisabled()).toBe(true);
+    await pagina
+      .getByText(
+        "Queda registrado quién, cuándo y por qué. El número anterior queda anulado y libre.",
+      )
+      .waitFor();
+    await pagina.getByLabel("Motivo").fill("Importe mal cargado");
+    await pagina.getByLabel("Importe", { exact: true }).fill("200000");
+    await pagina.getByText("Total: 242000.00").waitFor();
+    await sinViolacionesDeAxe();
+    await pagina.getByRole("button", { name: "Guardar" }).dblclick();
+    await pagina.waitForURL((url) => !url.pathname.endsWith(`/${original}/corregir`));
+    await pagina.waitForLoadState("networkidle");
+    expect(await comprobantes()).toBe(antes + 1);
+    expect(await reemplazos()).toBe(1);
+    expect(
+      await contar(
+        "select count(*)::text as n from comprobante_de_venta_cargado where id = $1 and estado = 'ANULADO'",
+        [original],
+      ),
+    ).toBe(1);
+    await ir(`/ventas-cargadas/${original}`);
+    expect(await pagina.getByRole("link", { name: "Corregir" }).count()).toBe(0);
     expect(vigilante.tomar()).toEqual([]);
   });
 });

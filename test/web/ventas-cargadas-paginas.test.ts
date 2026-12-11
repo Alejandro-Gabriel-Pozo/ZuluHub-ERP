@@ -107,6 +107,7 @@ vi.mock("../../apps/web/servidor/sesion", () => ({
 }));
 
 import { textosDeVentasCargadas } from "../../apps/web/ui/plantillas/ventas-cargadas/textos-de-ventas-cargadas";
+import { delContenido } from "./contenido-de-la-pagina";
 
 const P1 = "0b9f6a1e-2c3d-4e5f-8a7b-9c0d1e2f3a4b";
 const P2 = "7d2e1f00-1111-4222-8333-944455556666";
@@ -222,8 +223,8 @@ describe("la página «Puntos de venta externos»", () => {
     mundo.acciones = VER;
     const marcado = await html("/puntos-de-venta/page");
     expect(marcado).toContain("00003");
-    expect(marcado).not.toContain("<form");
-    expect(marcado).not.toContain("<button");
+    expect(delContenido(marcado)).not.toContain("<form");
+    expect(delContenido(marcado)).not.toContain("<button");
     expect(marcado).not.toContain("Alta de punto de venta externo");
     expect(mundo.llamadas.map((l) => l.que)).toEqual(["puntos"]);
     expect(mundo.ligadas).toEqual([]);
@@ -304,8 +305,8 @@ describe("la página «Conceptos»", () => {
     mundo.acciones = VER;
     const marcado = await html("/conceptos/page");
     expect(marcado).toContain("Alquiler de salón");
-    expect(marcado).not.toContain("<form");
-    expect(marcado).not.toContain("<button");
+    expect(delContenido(marcado)).not.toContain("<form");
+    expect(delContenido(marcado)).not.toContain("<button");
     expect(mundo.ligadas).toEqual([]);
   });
 

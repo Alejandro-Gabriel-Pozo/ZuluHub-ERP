@@ -482,7 +482,7 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
     });
   });
 
-  it("los textos de stock son exactamente los que el dueño aprobó (el 09/11/2026 en stock.html «Textos nuevos», D125, los seis del conteo con hora el 14/11/2026 y los tres errores de gestión de depósitos el 25/11/2026, los cuatro textos del libro de Movimientos de DEC-1022 los tres de los formularios de movimientos de DEC-STK-001 los siete de la pestaña Lotes de DEC-STK-002, el de la pestaña Valorizado de DEC-STK-009 los siete de la carga inicial de DEC-STK-003 y el del cobro sin depósito de venta de DEC-STK-016), y ninguno más", () => {
+  it("los textos de stock son exactamente los que el dueño aprobó (el 09/11/2026 en stock.html «Textos nuevos», D125, los seis del conteo con hora el 14/11/2026 y los tres errores de gestión de depósitos el 25/11/2026, los cuatro textos del libro de Movimientos de DEC-1022 los tres de los formularios de movimientos de DEC-STK-001 los siete de la pestaña Lotes de DEC-STK-002, el de la pestaña Valorizado de DEC-STK-009 los siete de la carga inicial de DEC-STK-003 el del cobro sin depósito de venta de DEC-STK-016 y los diecinueve de Diferencias observadas de DEC-STK-023), y ninguno más", () => {
     expect(
       Object.fromEntries(
         claves
@@ -519,6 +519,30 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
       "stock.motivo.merma": "Merma",
       "stock.motivo.rotura": "Rotura",
       "stock.motivo.vencimiento": "Vencimiento",
+      // Los diecinueve de la pestaña Diferencias observadas (PR-STK-OBS; DEC-STK-023).
+      "stock.observada.ajustes":
+        "Ajustes manuales del período: {cantidad} (declarados por quien los hizo)",
+      "stock.observada.aviso":
+        "Esto no dice por qué falta. Puede ser merma, porción de más, error de conteo u otra causa.",
+      "stock.observada.dias": "{dias} días",
+      "stock.observada.estable": "Estable",
+      "stock.observada.faltan_conteos": "Faltan conteos para mostrar esto",
+      "stock.observada.falto": "Faltó",
+      "stock.observada.intervalo_distinto": "Intervalo distinto ({dias} días)",
+      "stock.observada.libro_cambio":
+        "Hubo movimientos cargados con hora anterior a un conteo: el detalle puede no cerrar",
+      "stock.observada.limite":
+        "Las pruebas demuestran que el cálculo es correcto con datos conocidos. Que detecte robo, porción grande o merma en la vida real solo se sabe con datos reales.",
+      "stock.observada.pantalla": "Diferencias observadas",
+      "stock.observada.por_dia": "{cantidad} por día",
+      "stock.observada.porcentaje": "% del consumo",
+      "stock.observada.receta_cambio": "La receta cambió en el período",
+      "stock.observada.receta_real": "Receta real: {real} (receta: {declarada})",
+      "stock.observada.sin_consumo": "Sin consumo para comparar",
+      "stock.observada.sobro": "Sobró",
+      "stock.observada.traspasos": "Traspasos: {cantidad}",
+      "stock.observada.unico": "Un solo período con diferencia: puede ser un error de conteo",
+      "stock.observada.varias_recetas": "Afecta a varias recetas",
       "stock.motivo.otra_salida": "Otra salida",
       "stock.motivo.correccion": "Corrección",
       "stock.conteo.abrir": "Abrir conteo",

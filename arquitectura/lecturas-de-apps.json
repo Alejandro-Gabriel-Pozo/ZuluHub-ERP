@@ -120,6 +120,10 @@
     "apps/web/app/s/app/(operacion)/ventas-cargadas/**",
     "apps/web/ui/plantillas/ventas-cargadas/*"
   ],
+  "test/web/ficha-de-corregir-comprobante.test.ts": [
+    "apps/web/app/s/app/(operacion)/ventas-cargadas/**",
+    "apps/web/ui/plantillas/ventas-cargadas/*"
+  ],
   "test/web/ficha-de-carga-de-comprobante.test.ts": [
     "apps/web/app/s/app/(operacion)/ventas-cargadas/cargar/page.tsx",
     "apps/web/ui/plantillas/ventas-cargadas/*"
@@ -191,6 +195,8 @@
     "apps/web/app/s/app/(operacion)/stock/valorizado/**",
     "apps/web/ui/plantillas/stock/valorizado/*",
     "apps/web/servidor/valorizado-de-stock.ts",
+    "apps/web/app/s/app/(operacion)/stock/diferencias/**",
+    "apps/web/ui/plantillas/stock/diferencias/*",
     "apps/web/app/s/app/acciones-de-lotes.ts",
     "apps/web/servidor/lotes-escritura-de-stock.ts",
     "apps/web/app/s/app/(operacion)/stock/carga-inicial/**",

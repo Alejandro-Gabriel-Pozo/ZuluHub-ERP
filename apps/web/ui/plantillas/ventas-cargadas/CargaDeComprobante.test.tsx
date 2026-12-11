@@ -79,6 +79,7 @@ describe("el botón «Cargar comprobante» de la lista", () => {
     administrarConceptos: false,
     importar: false,
     anular: false,
+    corregir: false,
   };
   const textosDeLaLista = textosDeVentasCargadas();
   const rutas = {

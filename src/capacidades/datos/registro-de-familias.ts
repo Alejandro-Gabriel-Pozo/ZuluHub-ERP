@@ -68,6 +68,17 @@ export const DATOS_DE_FAMILIAS = {
     ponerPor: ["productos.editar"],
     requiere: REQUIERE_CATALOGO,
   },
+  "mayor-precio-primero-de-la-familia": {
+    ficha: "src/capacidades/experiencia/vidriera/orden-de-miembros-por-precio.ts",
+    propositos: [
+      FAMILIA_PROPOSITO(
+        "Si los productos de la familia salen de mayor a menor precio en la carta y en el POS (con medidas, vale la más cara) o en el orden en que se agregaron: un sí o un no que se guarda con la familia (nace en no; DEC-CAT-039).",
+      ),
+    ],
+    consumidores: [INTERRUPTORES_DE_FAMILIA],
+    ponerPor: ["productos.editar"],
+    requiere: REQUIERE_CATALOGO,
+  },
   "agrupar-familia-en-pos": {
     ficha: "src/modulos/catalogo/casos-de-uso/familias.ts",
     propositos: [

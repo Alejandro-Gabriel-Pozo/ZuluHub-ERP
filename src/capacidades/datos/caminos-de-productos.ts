@@ -98,6 +98,7 @@ export const CAMINOS_DE_PRODUCTOS = {
           agruparEnCarta: "agrupar-familia-en-carta",
           agruparEnPos: "agrupar-familia-en-pos",
           formaEnLaCarta: "forma-de-familia-en-la-carta",
+          mayorPrecioPrimero: "mayor-precio-primero-de-la-familia",
         },
       },
     ],
@@ -105,7 +106,7 @@ export const CAMINOS_DE_PRODUCTOS = {
     accion: {
       clave: "productos.editar",
       requiere: ["agrupar-familia-en-carta", "agrupar-familia-en-pos"],
-      admite: ["forma-de-familia-en-la-carta"],
+      admite: ["forma-de-familia-en-la-carta", "mayor-precio-primero-de-la-familia"],
     },
     camposDeError: [],
   },

@@ -32,6 +32,7 @@ import { DATOS_DE_STOCK_CONTEO } from "./registro-de-stock-conteo";
 import { DATOS_DE_STOCK_LOTES } from "./registro-de-stock-lotes";
 import { DATOS_DE_CUENTA_CORRIENTE } from "./registro-de-cuenta-corriente";
 import { DATOS_DE_STOCK_DEPOSITOS } from "./registro-de-stock-depositos";
+import { DATOS_DE_STOCK_DIFERENCIAS } from "./registro-de-stock-diferencias";
 import { DATOS_DE_STOCK_MOVIMIENTOS } from "./registro-de-stock-movimientos";
 import { DATOS_DE_VENTAS } from "./registro-de-ventas";
 import { DATOS_DE_VENTA_SIN_EMISION } from "./registro-de-venta-sin-emision";
@@ -99,6 +100,7 @@ export const FRAGMENTOS_DEL_REGISTRO = {
   "stock-conteo": DATOS_DE_STOCK_CONTEO,
   "stock-lotes": DATOS_DE_STOCK_LOTES,
   "stock-depositos": DATOS_DE_STOCK_DEPOSITOS,
+  "stock-diferencias": DATOS_DE_STOCK_DIFERENCIAS,
   "stock-movimientos": DATOS_DE_STOCK_MOVIMIENTOS,
   ventas: DATOS_DE_VENTAS,
   "venta-sin-emision": DATOS_DE_VENTA_SIN_EMISION,
@@ -139,6 +141,7 @@ export const REGISTRO_DE_DATOS = {
   ...DATOS_DE_STOCK_CONTEO,
   ...DATOS_DE_STOCK_LOTES,
   ...DATOS_DE_STOCK_DEPOSITOS,
+  ...DATOS_DE_STOCK_DIFERENCIAS,
   ...DATOS_DE_STOCK_MOVIMIENTOS,
   ...DATOS_DE_VENTAS,
   ...DATOS_DE_VENTA_SIN_EMISION,

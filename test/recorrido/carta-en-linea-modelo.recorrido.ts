@@ -4,6 +4,7 @@ import { precioDeBase, productoDeBase } from "../integracion/catalogo-apoyo";
 import { crearDominio } from "../integracion/marcas-apoyo";
 import { levantarFachadaHttps, type FachadaHttps } from "./apoyo/fachada-https";
 import { armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
+import { abrirElMenuLateral } from "./apoyo/menu";
 
 /**
  * EL MODELO Y EL MENSAJE DE PORTADA DE «CARTA EN LÍNEA» (DEC-CAT-004), de punta a punta en la app REAL construida y como lo haría el gerente: entra por el menú a
@@ -36,9 +37,9 @@ describe.skipIf(base === null)("recorrido del modelo y el mensaje de portada de 
     await contexto.addCookies([...mundo.cookies]);
     const pagina = await contexto.newPage();
     await pagina.goto(`${mundo.url}/`);
-    const entrada = pagina
-      .getByRole("navigation", { name: "Navegación principal" })
-      .locator('a[href="/catalogo/carta-en-linea"]');
+    const entrada = (await abrirElMenuLateral(pagina)).locator(
+      'a[href="/catalogo/carta-en-linea"]',
+    );
     await entrada.waitFor({ state: "attached" });
     await entrada.dispatchEvent("click");
     await pagina.waitForURL(/\/catalogo\/carta-en-linea$/);
