@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-018",
+  "fecha": "2026-12-11",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Pantallas y textos de Habitaciones y Tipos de habitación de Reservas, incluido el texto fiscal «Cómo se vende» con sus opciones «Hospedaje» y «Locación» (el encuadre del tipo).",
+  "que_cambia": "Lo que muestran las pantallas de tipos de habitación y habitaciones cuando se construyan (el PR-1 deja el servidor; las pantallas van después) y cómo se nombra el encuadre del tipo. No cambia permisos ni dinero.",
+  "donde": "Canal «pedernal» de Claude, 11/12/2026 05:46 (hora Argentina): pregunta «¿aprobás las de habitaciones y tipos, con el texto fiscal «Cómo se vende» y sus opciones «Hospedaje» y «Locación»?» y respuesta de Alejandro «Sí a las dos»; maqueta «Habitaciones y tipos»"
+}

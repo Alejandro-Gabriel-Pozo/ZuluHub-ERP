@@ -1,0 +1,50 @@
+{
+  "estado": "en_desarrollo",
+  "obligatorio": false,
+  "requiere": ["administracion"],
+  "usaSiExiste": [],
+  "datosRequeridos": [],
+  "implementadoPor": ["modulos/reservas"],
+  "acciones": {
+    "tipos_de_habitacion.ver": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
+    "tipos_de_habitacion.crear": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "tipos_de_habitacion.editar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "tipos_de_habitacion.desactivar": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "tipos_de_habitacion.reactivar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "habitaciones.ver": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
+    "habitaciones.crear": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "habitaciones.editar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "habitaciones.dar_de_baja": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "habitaciones.reactivar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    }
+  }
+}
