@@ -4,6 +4,7 @@ import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import { articuloDeBase } from "../integracion/stock-apoyo";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
+import { abrirAreaDelMenu } from "./apoyo/menu";
 
 /**
  * «Diferencias observadas» de Stock (PR-STK-OBS, DEC-STK-022) con la app REAL construida, un navegador real y una base real, entrando desde el menú. Previene lo que ninguna prueba de unidad ve: la
@@ -75,10 +76,7 @@ describe.skipIf(base === null || !stockAbierto)(
       // Por el menú: en el celular «Stock» está dentro del desplegable de Catálogo y entra por Existencias.
       await pagina.goto(`${mundo.url}/stock/depositos`);
       await pagina.waitForLoadState("networkidle");
-      await pagina
-        .getByRole("navigation", { name: "Navegación principal" })
-        .getByText("Catálogo")
-        .click();
+      await abrirAreaDelMenu(pagina, "Catálogo");
       await pagina.getByRole("link", { name: "Stock", exact: true }).click();
       await pagina.waitForURL("**/stock/existencias");
       const pestana = pagina

@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { productoDeBase } from "../integracion/catalogo-apoyo";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
+import { abrirAreaDelMenu, abrirElMenuLateral } from "./apoyo/menu";
 
 /**
  * «FAMILIAS» de punta a punta en la app REAL construida y con un navegador real, entrando POR EL MENÚ como lo hace la persona: Catálogo → Familias → la fila de la familia → «Desactivar» (con un
@@ -66,7 +67,7 @@ describe.skipIf(base === null)("recorrido de Familias: Desactivar y Reactivar", 
   const fila = () => pagina.locator("li").filter({ hasText: "Cafés" });
   /** Catálogo → Familias desde el menú, como lo hace la persona (la entrada cuelga de un desplegable: el clic va directo al enlace). */
   const iraLaListaPorElMenu = async () => {
-    await menu().getByText("Catálogo", { exact: true }).first().click();
+    await abrirAreaDelMenu(pagina, "Catálogo");
     await menu().locator('a[href="/catalogo/familias"]').dispatchEvent("click");
     await pagina.waitForURL(/\/catalogo\/familias$/);
     await pagina.waitForLoadState("networkidle");
@@ -197,6 +198,7 @@ describe.skipIf(base === null)("recorrido de Familias: Desactivar y Reactivar", 
   it("la entrada «Familias» figura en el menú de Catálogo", async () => {
     await pagina.goto(`${mundo.url}/cuenta`);
     await pagina.waitForLoadState("networkidle");
+    await abrirElMenuLateral(pagina);
     await menu().locator('a[href="/catalogo/familias"]').waitFor({ state: "attached" });
   });
 });

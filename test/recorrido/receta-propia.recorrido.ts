@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { productoDeBase } from "../integracion/catalogo-apoyo";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
+import { abrirAreaDelMenu } from "./apoyo/menu";
 
 /**
  * RECETA PROPIA POR SUCURSAL, T5.1: la ficha de una receta dice cuál rige en la sucursal, de punta a punta en la app REAL construida y con un navegador real, entrando POR EL MENÚ como lo hace la persona:
@@ -79,7 +80,7 @@ describe.skipIf(base === null)("recorrido de la receta propia por sucursal (ver 
   const abrirLaRecetaPorElMenu = async (nombre: RegExp = /Pizza/, id: string = plato) => {
     await pagina.goto(`${mundo.url}/cuenta`);
     await pagina.waitForLoadState("networkidle");
-    await menu().getByText("Catálogo", { exact: true }).first().click();
+    await abrirAreaDelMenu(pagina, "Catálogo");
     await menu().locator('a[href="/catalogo/recetas"]').dispatchEvent("click");
     await pagina.waitForURL(/\/catalogo\/recetas$/);
     await pagina.waitForLoadState("networkidle");

@@ -12,6 +12,7 @@ import {
 } from "../integracion/compras-apoyo";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
+import { abrirAreaDelMenu, abrirElMenuLateral } from "./apoyo/menu";
 
 /**
  * «COMPRAS» de punta a punta en la app REAL con un navegador real (Compras PR 3, solo lectura): la lista de la sucursal muestra las compras cargadas (la más nueva arriba, con su proveedor, «Recibida sin
@@ -154,11 +155,7 @@ describe.skipIf(base === null)("recorrido de compras: de la lista a la ficha", (
       "Compra 1 · Carnes del Sur, Recibida sin facturar, Sin precio",
     ]);
     expect(await pagina.locator("body").innerText()).not.toContain("$ 0,00");
-    await pagina
-      .getByRole("navigation", { name: "Navegación principal" })
-      .getByText("Compras", { exact: true })
-      .first()
-      .click();
+    await abrirAreaDelMenu(pagina, "Compras");
     const entrada = pagina
       .getByRole("navigation", { name: "Navegación principal" })
       .getByRole("link", { name: "Compras", exact: true });
@@ -168,17 +165,19 @@ describe.skipIf(base === null)("recorrido de compras: de la lista a la ficha", (
     pantallaLimpia();
   });
 
-  it("la barra inferior marca «Compras» dentro del área (y la pantalla en su hoja) y la hoja ofrece las entradas en el orden de uso (H7)", async () => {
-    const barra = pagina.getByRole("navigation", { name: "Navegación principal" });
+  it("el menú abre sola el área «Compras» en sus pantallas (con la pantalla actual marcada) y ofrece las entradas en el orden de uso (H7)", async () => {
+    let barra = await abrirElMenuLateral(pagina);
     for (const [ruta, enlaceActual] of [
       ["/compras", "/compras"],
       ["/compras/notas", "/compras/notas"],
     ] as const) {
       await ir(ruta);
-      const area = barra.locator('summary[aria-current="page"]');
+      barra = await abrirElMenuLateral(pagina);
+      const area = barra.getByRole("button", { name: "Compras", exact: true });
       await area.waitFor();
-      expect(await area.innerText()).toContain("Compras");
-      // En la hoja, la pantalla de la ruta es la marcada.
+      // El área de la pantalla viene abierta y marcada; en ella, la pantalla de la ruta es la marcada.
+      expect(await area.getAttribute("aria-expanded")).toBe("true");
+      expect(await area.getAttribute("data-actual")).toBe("true");
       expect(await barra.locator('a[aria-current="page"]').getAttribute("href")).toBe(enlaceActual);
     }
     // Lo cotidiano primero, la configuración y los reportes al final (solo las entradas que esta persona ve, en este orden).
@@ -199,9 +198,10 @@ describe.skipIf(base === null)("recorrido de compras: de la lista a la ficha", (
       "/compras/gasto-por-rubro",
     ];
     const hrefs: string[] = [];
-    const hoja = barra
-      .locator("details")
-      .filter({ has: pagina.locator('summary[aria-current="page"]') });
+    const idDelPanel = await barra
+      .getByRole("button", { name: "Compras", exact: true })
+      .getAttribute("aria-controls");
+    const hoja = barra.locator(`[id="${idDelPanel ?? ""}"]`);
     for (const enlace of await hoja.locator("a").all()) {
       hrefs.push((await enlace.getAttribute("href")) ?? "");
     }

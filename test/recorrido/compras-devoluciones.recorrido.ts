@@ -14,6 +14,7 @@ import {
 } from "../integracion/stock-apoyo";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
+import { abrirElMenuLateral } from "./apoyo/menu";
 
 /**
  * «DEVOLUCIONES AL PROVEEDOR» de punta a punta en la app REAL con un navegador real y un Postgres real (Compras N4): el gerente entra por el MENÚ de Compras, abre «Devolver al proveedor», elige el proveedor, la
@@ -165,7 +166,7 @@ describe.skipIf(base === null)(
 
     it("el gerente entra por el menú de Compras a «Devoluciones al proveedor» y la lista vacía dice «Sin resultados»", async () => {
       await ir(pagina, "/");
-      const menu = pagina.getByRole("navigation", { name: "Navegación principal" });
+      const menu = await abrirElMenuLateral(pagina);
       const entradaDelMenu = menu.locator('a[href="/compras/devoluciones"]');
       await entradaDelMenu.waitFor({ state: "attached" });
       // El clic va directo al enlace (cuelga del desplegable del área), como el toque.
