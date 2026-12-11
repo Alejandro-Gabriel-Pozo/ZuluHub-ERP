@@ -9,6 +9,7 @@ import {
   contextoDeEmision,
   emisorInstantaneo,
   facturaArmada,
+  fecha,
   imprimibleDe,
   receptorInscripto,
   renglon,
@@ -273,5 +274,49 @@ describe("comprobanteParaLaHoja: cada comprobante", () => {
     const m = modelo(imprimibleDe(facturaB, { sucursalNombre: "Sucursal Centro" }));
     expect(m.sucursal).toEqual({ nombre: "Sucursal Centro" });
     expect(hoja(m).nombreDeLaSucursal).toBe("Sucursal Centro");
+  });
+
+  it("el servicio: sin la clave si el modelo no la trae; con ella, copia campo por campo y llega a la hoja con los rótulos aprobados", () => {
+    const m = modelo(imprimibleDe(facturaB));
+    expect("servicio" in comprobanteParaLaHoja(m)).toBe(false);
+    expect(hoja(m).servicio).toEqual([]);
+    const periodo = {
+      desde: fecha("2026-12-10"),
+      hasta: fecha("2026-12-13"),
+      vencimientoDePago: fecha("2026-12-14"),
+    };
+    const servicio = { ...periodo, claveAjena: "x" };
+    const conServicio = { ...m, servicio };
+    const c = comprobanteParaLaHoja(conServicio);
+    expect(c.servicio).toEqual(periodo);
+    expect(Object.keys(c.servicio ?? {})).toEqual(["desde", "hasta", "vencimientoDePago"]);
+    expect(JSON.stringify(c)).not.toContain("claveAjena");
+    expect(hoja(conServicio).servicio).toEqual([
+      { rotulo: "Período Facturado Desde", valor: "10/12/2026" },
+      { rotulo: "Hasta", valor: "13/12/2026" },
+      { rotulo: "Fecha de Vto. para el pago", valor: "14/12/2026" },
+    ]);
+  });
+
+  it("con el modelo real, el período que guardó el comprobante llega a la hoja; un comprobante de productos no lleva bloque", () => {
+    const factura = facturaArmada(
+      consumidorFinal,
+      [renglon("1210.00", "1", "21", null, "Alojamiento")],
+      {
+        concepto: "SERVICIOS",
+        servicio: {
+          desde: fecha("2026-12-10"),
+          hasta: fecha("2026-12-13"),
+          vencimientoDePago: fecha("2026-12-13"),
+        },
+      },
+    );
+    const m = modelo(imprimibleDe(factura));
+    expect(hoja(m).servicio.map((f) => f.valor)).toEqual([
+      "10/12/2026",
+      "13/12/2026",
+      "13/12/2026",
+    ]);
+    expect(hoja(modelo(imprimibleDe(facturaB))).servicio).toEqual([]);
   });
 });

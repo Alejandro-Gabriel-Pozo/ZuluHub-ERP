@@ -11,13 +11,15 @@ export type EstadoDeLasCajas = Readonly<{
 export type DecisionDeLaCaja =
   | Readonly<{ tipo: "LISTA"; cajaId: string }>
   | Readonly<{ tipo: "ABRIR_LA_CAJA" }>
+  /** La sucursal no tiene ninguna caja creada (con la jornada abierta): la pantalla lo dice con el texto aprobado de «Todavía no hay una caja en esta sucursal». */
+  | Readonly<{ tipo: "SIN_CAJA_CREADA" }>
   /** `jornadaAbierta`: si el día de hoy sigue abierto (con el día en cierre o cerrado la venta ni arma la cuenta; maqueta `venta-rapida-v4.html`, `bloqueaAgregar`). */
   | Readonly<{ tipo: "NO_PERMITIDO"; jornadaAbierta: boolean }>;
 
 /**
  * En qué caja se cobra, a partir de las cajas de la sucursal y la jornada de hoy. Nace cerrado (DEC-0502): se cobra solo con UNA caja abierta, de la jornada de hoy, con la jornada abierta. Sin ninguna
- * sesión abierta (todas sin sesión) la pantalla pide abrir la caja; con el día en cierre o cerrado, la caja en cierre, una sesión vencida, ninguna caja o más de una abierta (no se elige una por la persona)
- * es el genérico. Ante la duda cierra: nunca se asume una caja.
+ * sesión abierta (todas sin sesión) la pantalla pide abrir la caja; con ninguna caja creada (y el día abierto) lo dice con su texto aprobado; con el día en cierre o cerrado, la caja en cierre, una sesión
+ * vencida o más de una abierta (no se elige una por la persona) es el genérico. Ante la duda cierra: nunca se asume una caja.
  */
 export function decidirLaCaja(estado: EstadoDeLasCajas): DecisionDeLaCaja {
   const jornadaAbierta = estado.jornadaActual.estado === "ABIERTA";
@@ -29,8 +31,7 @@ export function decidirLaCaja(estado: EstadoDeLasCajas): DecisionDeLaCaja {
   if (unica !== undefined) {
     return unica.jornadaVencida ? noPermitido : { tipo: "LISTA", cajaId: unica.cajaId };
   }
-  if (estado.cajas.length === 0 || estado.cajas.some((c) => c.estado === "EN_CIERRE")) {
-    return noPermitido;
-  }
+  if (estado.cajas.length === 0) return { tipo: "SIN_CAJA_CREADA" };
+  if (estado.cajas.some((c) => c.estado === "EN_CIERRE")) return noPermitido;
   return { tipo: "ABRIR_LA_CAJA" };
 }

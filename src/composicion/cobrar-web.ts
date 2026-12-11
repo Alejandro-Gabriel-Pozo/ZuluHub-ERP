@@ -180,7 +180,7 @@ export function opcionesDeCobroDeLaCaja(
 
 export type CobroPreparadoParaLaPantalla =
   | Readonly<{ estado: "LISTO"; cajaId: string; opciones: OpcionesDeCobroParaLaPantalla }>
-  | Readonly<{ estado: "ABRIR_LA_CAJA" }>
+  | Readonly<{ estado: "ABRIR_LA_CAJA" | "SIN_CAJA_CREADA" }>
   | Readonly<{ estado: "NO_PERMITIDO"; jornadaAbierta: boolean }>;
 
 /**
@@ -201,7 +201,7 @@ export async function cobroParaLaPantalla(
       dato: { estado: "NO_PERMITIDO", jornadaAbierta: decision.jornadaAbierta },
     };
   }
-  if (decision.tipo === "ABRIR_LA_CAJA") return { ok: true, dato: { estado: "ABRIR_LA_CAJA" } };
+  if (decision.tipo !== "LISTA") return { ok: true, dato: { estado: decision.tipo } };
   const opciones = await opcionesDeCobroDeLaCaja(d, contexto, { cajaId: decision.cajaId });
   if (!opciones.ok) return { ok: false, error: opciones.error };
   return { ok: true, dato: { estado: "LISTO", cajaId: decision.cajaId, opciones: opciones.dato } };
