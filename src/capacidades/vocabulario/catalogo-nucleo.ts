@@ -82,7 +82,7 @@ export const TEXTOS_DEL_NUCLEO = {
     porDefecto: "Referencia: {referencia}",
     marcadores: ["referencia"],
   },
-  // Aviso tras guardar la ficha de un producto o su precio (hallazgo H17 del informe de Usuario 0); aceptado por delegación (fila 173), DEC-CAT-034.
+  // Aviso tras guardar la ficha de un producto o su precio (hallazgo H17 del informe de Usuario 0); aceptado por delegación (fila 173), DEC-CAT-036.
   "catalogo.ficha.guardada": {
     porDefecto: "Guardado",
     usos: [
@@ -97,6 +97,6 @@ export const TEXTOS_DEL_NUCLEO = {
         nombre: "PaginaDeLosPreciosDeUnProducto",
       },
     ],
-    fuente: { decision: "DEC-CAT-034" },
+    fuente: { decision: "DEC-CAT-036" },
   },
 } as const;
