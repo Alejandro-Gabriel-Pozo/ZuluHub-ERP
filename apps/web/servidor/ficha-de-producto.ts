@@ -8,6 +8,7 @@ import {
   type FichaParaLaPantalla,
 } from "../../../src/composicion/ficha-de-producto-web";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
+import { conAvisoDeGuardado } from "../ui/patrones/guardado";
 import { rutaDeLaFicha } from "../ui/plantillas/catalogo/modelo-de-ficha-de-producto";
 import type { ResultadoDeAccion } from "./acciones";
 import { web } from "./composicion";
@@ -81,5 +82,5 @@ export async function guardarLaFicha(
     });
   });
   if (!respuesta.ok) return { error: respuesta.error };
-  redirect(rutaDeLaFicha(respuesta.dato.productoId));
+  redirect(conAvisoDeGuardado(rutaDeLaFicha(respuesta.dato.productoId)));
 }
