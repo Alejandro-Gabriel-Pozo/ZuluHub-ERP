@@ -97,6 +97,7 @@ export const CAMINOS_DE_PRODUCTOS = {
         campos: {
           agruparEnCarta: "agrupar-familia-en-carta",
           agruparEnPos: "agrupar-familia-en-pos",
+          formaEnLaCarta: "forma-de-familia-en-la-carta",
         },
       },
     ],
@@ -104,7 +105,7 @@ export const CAMINOS_DE_PRODUCTOS = {
     accion: {
       clave: "productos.editar",
       requiere: ["agrupar-familia-en-carta", "agrupar-familia-en-pos"],
-      admite: [],
+      admite: ["forma-de-familia-en-la-carta"],
     },
     camposDeError: [],
   },

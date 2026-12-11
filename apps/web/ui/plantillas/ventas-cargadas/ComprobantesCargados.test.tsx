@@ -219,6 +219,7 @@ const detalle = (parcial: Partial<DetalleArmado> = {}): DetalleArmado => ({
       href: `/ventas-cargadas/${S2}`,
       titulo: "Nota de crédito A 00003-00000012",
       importe: "-$ 21.780,00",
+      vigente: true,
     },
   ],
   historia: ["Registrado por ana@ejemplo.com · 12/12/2026 11:02", "Reemplaza a la 00003-00000429"],
@@ -227,7 +228,14 @@ const detalle = (parcial: Partial<DetalleArmado> = {}): DetalleArmado => ({
 
 describe("PantallaDelComprobanteCargado", () => {
   it("fecha, cliente, sucursal, total y medio de pago; conceptos, notas con enlace e historia; sin botones; sin violaciones de accesibilidad", async () => {
-    await render(<PantallaDelComprobanteCargado detalle={detalle()} textos={textos} />);
+    await render(
+      <PantallaDelComprobanteCargado
+        detalle={detalle()}
+        textos={textos}
+        anular={null}
+        textoDeAnular="Anular"
+      />,
+    );
     for (const t of [
       "Distribuidora Sur S.R.L.",
       "$ 217.800,00",
@@ -256,6 +264,8 @@ describe("PantallaDelComprobanteCargado", () => {
       <PantallaDelComprobanteCargado
         detalle={detalle({ conceptos: null, notas: [], historia: [] })}
         textos={textos}
+        anular={null}
+        textoDeAnular="Anular"
       />,
     );
     expect(page.getByText("Conceptos").elements()).toHaveLength(0);
@@ -268,6 +278,8 @@ describe("PantallaDelComprobanteCargado", () => {
       <PantallaDelComprobanteCargado
         detalle={detalle({ estado: "Anulado", anulacion: "Error de carga" })}
         textos={textos}
+        anular={null}
+        textoDeAnular="Anular"
       />,
     );
     await expect.element(page.getByText("Anulado")).toBeVisible();

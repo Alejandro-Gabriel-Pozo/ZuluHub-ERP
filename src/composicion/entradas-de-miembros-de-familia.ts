@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { FORMAS_DE_LA_FAMILIA_EN_LA_CARTA } from "../capacidades/experiencia/vidriera/formas-de-familia";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import { textoDeBusquedaDeProductoDesdeTexto } from "../primitivas/texto/termino-de-busqueda-de-producto";
 import { entero, identificador, leer, texto } from "./entradas-de-facturacion";
@@ -24,6 +25,8 @@ const FORMA_DE_LOS_INTERRUPTORES = z.strictObject({
   versionEsperada: entero,
   agruparEnCarta: z.boolean(),
   agruparEnPos: z.boolean(),
+  /** La forma de mostrarla en la carta (una de las tres); sin ella no cambia. */
+  formaEnLaCarta: z.enum(FORMAS_DE_LA_FAMILIA_EN_LA_CARTA).optional(),
 });
 const FORMA_DE_UN_MIEMBRO = z.strictObject({
   familiaId: identificador,

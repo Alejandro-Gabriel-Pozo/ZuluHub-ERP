@@ -1,11 +1,22 @@
 import { precioDeVentaDesdeTexto } from "../../../primitivas/dinero/precio-de-venta";
-import { precioUnitarioATexto } from "../../../primitivas/dinero/precio-unitario";
+import {
+  precioUnitarioATexto,
+  precioUnitarioDesdeTexto,
+} from "../../../primitivas/dinero/precio-unitario";
+import type { FormaDeLaFamiliaEnLaCarta } from "../../../capacidades/experiencia/vidriera/formas-de-familia";
 import { claveDeNombre } from "../../../primitivas/texto/nombre-de-producto";
 
 /**
  * FORMA DE SALIR DE UNA FAMILIA EN LA CARTA (A8, `familias-especificacion.md` §6; maqueta aprobada `familias.html`, DDD 70): una función PURA, sin base ni reloj. La carta
  * pública y la ficha de la familia la IMPORTAN: la regla vive una sola vez. Decide solo la forma (tabla, lista, una línea o sueltos); qué miembros están vigentes en una
  * sucursal (activo, no oculto, con precio) lo informa quien llama con los mismos datos que usa la carta. Todo nace cerrado: ante lo que no se pueda leer, sale SUELTO.
+ *
+ * Con la forma ELEGIDA en la familia (`formaElegida`, 0163; dueño, 10/12/2026) la regla manda lo que la persona eligió y, si esa forma no puede dibujar a la familia, cae a «En fila» (nunca falla):
+ *  - `EN_FILA`: cada producto con su precio, siempre;
+ *  - `TABLA`: tabla (o lista, con más de 3 medidas) si TODOS tienen medidas; si no, «En fila»;
+ *  - `DESCRIPCION`: la línea con el precio y los nombres debajo si NINGUNO tiene medidas; el precio de la línea es el MÁS FRECUENTE (empate: el más bajo) y los productos con otro precio van `aparte`, cada uno
+ *    con el suyo (SUPUESTO de Padre, 10/12/2026, DEC-CAT-035); con medidas, «En fila».
+ * Sin forma elegida (`null`) rige la regla automática de siempre. Las condiciones de arriba (familia activa, «Agrupar en la carta», dos o más, misma sección) valen con cualquier forma elegida.
  */
 
 /** Hasta cuántas medidas distintas caben como columnas de una tabla; con más, lista (MIG §12.23.A2, `vidriera-lectura-de-productos.md` reglas 3 y 4). */
@@ -35,6 +46,8 @@ export type MiembroParaForma = Readonly<{
 export type EntradaDeForma = Readonly<{
   familiaActiva: boolean;
   agruparEnCarta: boolean;
+  /** La forma que eligió la persona para la carta; `null` o ausente = la regla automática. */
+  formaElegida?: FormaDeLaFamiliaEnLaCarta | null;
   /** En el orden de la familia (el de alta). El resultado conserva ese orden. */
   miembros: readonly MiembroParaForma[];
 }>;
@@ -49,7 +62,14 @@ export type MotivoDeSueltos =
 
 export type FormaDeFamilia =
   | Readonly<{ forma: "SUELTOS"; motivo: MotivoDeSueltos; productos: readonly string[] }>
-  | Readonly<{ forma: "LINEA"; precio: string; productos: readonly string[] }>
+  | Readonly<{
+      forma: "LINEA";
+      precio: string;
+      productos: readonly string[];
+      /** Solo con «Descripción» elegida y precios distintos: los productos que NO llevan el precio de la línea (cada uno se muestra con el suyo). Ausente = no hay. */
+      aparte?: readonly string[];
+    }>
+  | Readonly<{ forma: "EN_FILA"; productos: readonly string[] }>
   | Readonly<{
       forma: "TABLA" | "LISTA";
       /** Las medidas de todos los miembros vigentes, por orden y sin repetir (por clave). */
@@ -127,6 +147,22 @@ export function formaDeFamilia(entrada: EntradaDeForma): FormaDeFamilia {
   if (secciones.size > 1) return sueltos("SECCIONES_DISTINTAS");
 
   const conMedidas = vigentes.filter((v) => v.medidas.length > 0).length;
+  const elegida = entrada.formaElegida ?? null;
+  const enFila = (): FormaDeFamilia => ({ forma: "EN_FILA", productos });
+  const tablaOLista = (): FormaDeFamilia => {
+    const medidas = columnas(vigentes);
+    return {
+      forma: medidas.length > MAXIMO_DE_COLUMNAS_DE_TABLA ? "LISTA" : "TABLA",
+      medidas,
+      productos,
+    };
+  };
+
+  if (elegida === "EN_FILA") return enFila();
+  if (elegida === "TABLA") return conMedidas === vigentes.length ? tablaOLista() : enFila();
+  if (elegida === "DESCRIPCION")
+    return conMedidas === 0 ? descripcion(vigentes, productos) : enFila();
+
   if (conMedidas === 0) {
     const precios = new Set(vigentes.map((v) => v.precio));
     // Stryker disable next-line OptionalChaining: con 2 o más vigentes hay un primero; el `?.` solo satisface al compilador.
@@ -137,10 +173,32 @@ export function formaDeFamilia(entrada: EntradaDeForma): FormaDeFamilia {
       : sueltos("PRECIOS_DISTINTOS");
   }
   if (conMedidas !== vigentes.length) return sueltos("ALGUNO_SIN_MEDIDAS");
-  const medidas = columnas(vigentes);
+  return tablaOLista();
+}
+
+/**
+ * «Descripción» sobre productos sin medidas: el precio de la línea es el más frecuente (empate: el más bajo, comparado como decimal exacto) y los que tienen otro van aparte, en el orden de la familia.
+ * Todos iguales es la línea de siempre, sin `aparte`.
+ */
+function descripcion(vigentes: readonly Vigente[], productos: readonly string[]): FormaDeFamilia {
+  // Sin medidas, un vigente siempre tiene precio (`vigente`): la guarda solo acota el tipo.
+  const conPrecio = vigentes.flatMap((v) =>
+    v.precio === null ? [] : [{ id: v.productoId, precio: v.precio }],
+  );
+  const cuenta = new Map<string, number>();
+  for (const { precio } of conPrecio) cuenta.set(precio, (cuenta.get(precio) ?? 0) + 1);
+  const ordenado = [...cuenta.entries()].sort(([pa, na], [pb, nb]) => {
+    if (na !== nb) return nb - na;
+    const a = precioUnitarioDesdeTexto(pa).unidades;
+    const b = precioUnitarioDesdeTexto(pb).unidades;
+    return a < b ? -1 : a > b ? 1 : 0;
+  });
+  const precio = (ordenado[0] as [string, number])[0];
+  const aparte = conPrecio.filter((v) => v.precio !== precio).map((v) => v.id);
   return {
-    forma: medidas.length > MAXIMO_DE_COLUMNAS_DE_TABLA ? "LISTA" : "TABLA",
-    medidas,
-    productos,
+    forma: "LINEA",
+    precio,
+    productos: productos.filter((id) => !aparte.includes(id)),
+    ...(aparte.length === 0 ? {} : { aparte }),
   };
 }

@@ -65,6 +65,9 @@ export type OpcionesDePlataformaDePrueba = Readonly<{
   url?: string;
   capacidadDeLaCache?: number;
   ajustes?: Partial<ConfiguracionDeAutenticacionDePlataforma>;
+  /** H-5a: la cadena de plataforma de la consola (por omisión, la del rol de escritura) y el login con el que firma el contexto (por omisión, el de la puerta). */
+  urlDePlataforma?: string;
+  rolDeSesion?: string;
 }>;
 
 export function armarPlataformaDePrueba(
@@ -77,7 +80,8 @@ export function armarPlataformaDePrueba(
     maximoDeConexiones: 8,
   });
   const transacciones = crearTransacciones<TxDeAuditoriaDeIngreso>({
-    urls: { PLATAFORMA: base.plataforma },
+    urls: { PLATAFORMA: opciones.urlDePlataforma ?? base.plataforma },
+    ...(opciones.rolDeSesion === undefined ? {} : { rolDeSesion: opciones.rolDeSesion }),
     clave: base.clave,
     maximoDeConexiones: 3,
     armar: (db, contexto) => ({

@@ -1,3 +1,4 @@
+import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { Insignia } from "../../componentes/Insignia";
 import { Pila } from "../../primitivas/Pila";
 import estilos from "./ComprobantesCargados.module.css";
@@ -7,19 +8,28 @@ import type { TextosDeComprobantesCargados } from "./textos-de-comprobantes-carg
 export type PropsDePantallaDelComprobanteCargado = Readonly<{
   detalle: DetalleArmado;
   textos: Pick<TextosDeComprobantesCargados, "conceptos" | "notasSobreLaFactura" | "historia">;
+  /** A dónde lleva «Anular» (`null`: no se ofrece: sin permiso, o el comprobante ya está anulado). */
+  anular: string | null;
+  textoDeAnular: string;
 }>;
 
 /**
  * El detalle de un comprobante cargado, de solo lectura (CVC-3b-2; maqueta v14, estado 5 recortado a lo que 3b ya lee): fecha, cliente, sucursal, total y medio de pago guardado; los conceptos con su importe (no en un
- * tique ni en una factura T: de ellos solo sale el total); «Notas sobre esta factura»; y la «Historia». El anulado muestra «Anulado» y su motivo o por cuál se reemplazó. Sin botones (corregir y anular son de 3d) y
- * sin «Volver» (S-4 de la ficha). El título lo pone el armazón (el único `h1`). Sin ningún texto propio: todo llega resuelto.
+ * tique ni en una factura T: de ellos solo sale el total); «Notas sobre esta factura»; y la «Historia». El anulado muestra «Anulado» y su motivo o por cuál se reemplazó. «Anular» (CVC-3d-2a) solo con permiso y en un comprobante que no está anulado; sin «Volver» (S-4 de la ficha). El título lo pone el armazón (el único `h1`). Sin ningún texto propio: todo llega resuelto.
  */
 export function PantallaDelComprobanteCargado({
   detalle,
   textos,
+  anular,
+  textoDeAnular,
 }: PropsDePantallaDelComprobanteCargado) {
   return (
     <div className={estilos["detalle"]}>
+      {anular === null ? null : (
+        <EnlaceDeAccion href={anular} variante="secundaria">
+          {textoDeAnular}
+        </EnlaceDeAccion>
+      )}
       {detalle.estado === null && detalle.anulacion === null && detalle.sobre === null ? null : (
         <p className={estilos["suave"]}>
           {detalle.estado === null ? null : (

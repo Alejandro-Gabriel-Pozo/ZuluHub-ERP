@@ -33,6 +33,11 @@ export type EntradaDeFacturaDeTicket = Readonly<{
   renglones: readonly RenglonDeFactura[];
   /** El total del ejemplar vigente del ticket, es decir lo vendido (texto decimal; no lo cobrado: R-05 permite facturar antes de cobrar); el cálculo de fiscal tiene que igualarlo al centavo. */
   totalEsperado: string;
+  /**
+   * El período de servicio de TODO el ticket (0165; `periodoDeLaFactura`: el menor `desde`, el mayor `hasta` y el encuadre único de sus renglones), con las fechas como texto
+   * civil `AAAA-MM-DD`; `null` si ningún renglón lo trae (el ticket de siempre). Ventas no sabe qué hace fiscal con él: es un dato opaco que la composición traduce.
+   */
+  periodoDeServicio: Readonly<{ desde: string; hasta: string; encuadre: string }> | null;
 }>;
 
 export type SalidaDeFactura = Readonly<{

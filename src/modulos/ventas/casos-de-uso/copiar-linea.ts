@@ -140,6 +140,9 @@ export async function copiarLineaEnTx(
     alicuota: origen.alicuota,
     // Una copia conserva lo congelado de la línea de origen (precio, alícuota y también el camino de clasificación): no se vuelve a leer del producto.
     clasificacion: origen.clasificacion,
+    // La copia también conserva el período y el encuadre de la origen (0165): son parte de lo congelado y no se pierden al trasladar o dividir.
+    periodo: origen.periodo,
+    encuadre: origen.encuadre,
     controlaStock: entrada.controlaStock ?? origen.controlaStock,
     importeFijo: entrada.importeFijo ?? null,
     creadaPor: persona,
