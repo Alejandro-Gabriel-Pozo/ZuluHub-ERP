@@ -208,8 +208,9 @@ describe("en iPhone: la hoja de compartir", () => {
       "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1",
     );
     Object.defineProperty(navigator, "canShare", { value: () => true, configurable: true });
-    Object.defineProperty(navigator, "share", { value: vi.fn(compartir), configurable: true });
-    return navigator.share as unknown as ReturnType<typeof vi.fn>;
+    const espia = vi.fn(compartir);
+    Object.defineProperty(navigator, "share", { value: espia, configurable: true });
+    return espia;
   }
   afterEach(() => {
     Reflect.deleteProperty(navigator, "canShare");
