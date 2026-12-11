@@ -13,15 +13,18 @@ export default async function PaginaDeGastos({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const parametros = await searchParams;
-  return pantallaDeOperacion({ titulo: "compras.gasto.titulo_lista" }, async ({ contexto }) => {
-    const lista = await cargarLosGastos(contexto, parametros);
-    if (!lista.ok) return <ErrorDelDetalle error={lista.error} />;
-    return (
-      <PantallaDeListaDeGastos
-        lista={lista.dato}
-        textos={textosDeGastos()}
-        puedeRegistrar={await puedeRegistrarUnGasto(contexto)}
-      />
-    );
-  });
+  return pantallaDeOperacion(
+    { titulo: "compras.gasto.titulo_lista", actual: "gastos" },
+    async ({ contexto }) => {
+      const lista = await cargarLosGastos(contexto, parametros);
+      if (!lista.ok) return <ErrorDelDetalle error={lista.error} />;
+      return (
+        <PantallaDeListaDeGastos
+          lista={lista.dato}
+          textos={textosDeGastos()}
+          puedeRegistrar={await puedeRegistrarUnGasto(contexto)}
+        />
+      );
+    },
+  );
 }

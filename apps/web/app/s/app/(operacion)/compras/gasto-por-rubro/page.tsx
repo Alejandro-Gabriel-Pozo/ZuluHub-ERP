@@ -18,20 +18,23 @@ export default async function PaginaDelGastoPorRubro({
   const parametros = await searchParams;
   const desde = primero(parametros["desde"]);
   const hasta = primero(parametros["hasta"]);
-  return pantallaDeOperacion({ titulo: "compras.gasto_por_rubro.titulo" }, async ({ contexto }) => {
-    const informe =
-      desde === null || hasta === null
-        ? null
-        : await cargarElGastoPorRubroDeLaPantalla(contexto, { desde, hasta });
-    if (informe !== null && !informe.ok) return <ErrorDelDetalle error={informe.error} />;
-    return (
-      <PantallaDelGastoPorRubro
-        informe={informe === null ? null : informe.dato}
-        textos={textosDeCompras()}
-        tituloDeLasSalidasConFactura={texto({}, "compras.gasto_por_rubro.salidas_con_factura")}
-        desde={desde}
-        hasta={hasta}
-      />
-    );
-  });
+  return pantallaDeOperacion(
+    { titulo: "compras.gasto_por_rubro.titulo", actual: "gasto-por-rubro" },
+    async ({ contexto }) => {
+      const informe =
+        desde === null || hasta === null
+          ? null
+          : await cargarElGastoPorRubroDeLaPantalla(contexto, { desde, hasta });
+      if (informe !== null && !informe.ok) return <ErrorDelDetalle error={informe.error} />;
+      return (
+        <PantallaDelGastoPorRubro
+          informe={informe === null ? null : informe.dato}
+          textos={textosDeCompras()}
+          tituloDeLasSalidasConFactura={texto({}, "compras.gasto_por_rubro.salidas_con_factura")}
+          desde={desde}
+          hasta={hasta}
+        />
+      );
+    },
+  );
 }
