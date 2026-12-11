@@ -1,8 +1,4 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
-import {
-  FICHA_DE_TIPO_DE_VENTA_CARGADA,
-  type TipoDeVentaCargada,
-} from "../../../primitivas/comprobante-fiscal/tipos-de-venta-cargada";
 import { err, ok } from "../../../primitivas/resultado/resultado";
 import type {
   FilaConProblema,

@@ -203,16 +203,14 @@ describe.skipIf(base === null)("venta sin emisión: importación de comprobantes
     ];
     const r = valor(await previsualizar(archivo, filas));
     const por = (n: number) => r.grupos.find((g) => g.puntoDeVenta === n);
+    // Lo que ARCA emitió existe: una C en una empresa que hoy emite A y B no se juzga, entra (DEC-CVC-053).
     expect(por(3)).toMatchObject({
       estado: "DE_LA_SUCURSAL",
-      nuevas: 2,
+      nuevas: 3,
       yaCargadas: 0,
       filasDelArchivo: 3,
+      conProblemas: [],
     });
-    // La C no corresponde al emisor responsable inscripto: queda con problemas y no se cuenta como nueva.
-    expect(por(3)?.conProblemas).toEqual([
-      { filaDeOrigen: filas[6]?.filaDeOrigen, motivo: "TIPO_O_LETRA_NO_CORRESPONDE" },
-    ]);
     expect(por(4)).toMatchObject({ estado: "DE_LA_SUCURSAL", nuevas: 1 });
     expect(por(5)).toMatchObject({
       estado: "DE_OTRA_SUCURSAL",
@@ -488,6 +486,50 @@ describe.skipIf(base === null)("venta sin emisión: importación de comprobantes
         diferencia_con_arca: false,
       },
     ]);
+  });
+
+  it("no se juzga la condición de la empresa: una factura B de una empresa que figura como monotributo, o sin condición confirmada, se importa (DEC-CVC-053)", async () => {
+    for (const condicion of ["MONOTRIBUTO", null] as const) {
+      const mundo = await crearMundoDeVentaSinEmision(entornoBase, dueno, {
+        condicionDelEmisor: condicion,
+      });
+      const punto = valor(
+        await casos.altaDePuntoDeVentaExterno(mundo.ctx(), {
+          clave: randomUUID(),
+          emisorId: mundo.emisor,
+          sucursalId: mundo.sucursal,
+          numero: 8,
+          numerosIniciales: [],
+        }),
+      ).punto.id;
+      const archivo = sha();
+      const b = fila({ puntoDeVenta: 8, tipo: "FACTURA_B" });
+      const vista = valor(
+        await casos.previsualizarImportacion(mundo.ctx(), {
+          sucursalElegida: mundo.sucursal,
+          sha256: archivo,
+          filas: [b],
+          filasConProblemas: [],
+        }),
+      );
+      expect(vista.grupos[0]).toMatchObject({ nuevas: 1, conProblemas: [] });
+      const r = valor(
+        await casos.confirmarUnLoteDeImportacion(mundo.ctx(), {
+          sucursalElegida: mundo.sucursal,
+          importacionId: vista.importacionId,
+          sha256: archivo,
+          puntoDeVenta: 8,
+          filas: [b],
+        }),
+      );
+      expect(r).toMatchObject({ nuevas: 1, yaCargadas: 0 });
+      expect(
+        await contar(
+          "select count(*) as n from comprobante_de_venta_cargado where empresa_id = $1 and punto_de_venta_externo_id = $2 and tipo = 'FACTURA_B'",
+          [mundo.empresa, punto],
+        ),
+      ).toBe(1);
+    }
   });
 
   it("el operador no importa (SIN_PERMISO) y sin sucursal elegida con dos abiertas no se supone ninguna", async () => {
