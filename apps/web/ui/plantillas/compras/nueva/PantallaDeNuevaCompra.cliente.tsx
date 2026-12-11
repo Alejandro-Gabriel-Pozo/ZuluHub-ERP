@@ -22,11 +22,9 @@ import {
   renglonNuevo,
   renglonesParaCotizar,
   resumenDeRenglon,
-  REMITO_VACIO,
   totalDelPie,
   type ProductosParaElegir,
   type ProveedorParaElegir,
-  type RemitoEscrito,
   type RenglonEscrito,
 } from "./modelo-de-nueva-compra";
 import {
@@ -42,6 +40,7 @@ import { anuncioDeResultados, type TextosDeNuevaCompra } from "./textos-de-nueva
 import { esPedidoDelMotivo } from "../modelo-del-motivo-de-la-diferencia";
 import { useEnvioDeLaCompra, type RegistrarLaCompra } from "./useEnvioDeLaCompra.cliente";
 import { useLecturaDemorada } from "./useLecturaDemorada";
+import { useRemitoEscrito } from "./useRemitoEscrito";
 import estilos from "./NuevaCompra.module.css";
 
 export type PropsDePantallaDeNuevaCompra = Readonly<{
@@ -111,7 +110,7 @@ export function PantallaDeNuevaCompra({
   const [renglones, setRenglones] = useState<readonly RenglonEscrito[]>(
     contraOrden?.renglones ?? [],
   );
-  const [remito, setRemito] = useState<RemitoEscrito>(REMITO_VACIO);
+  const { remito, escribir, escribirLaFecha, aMedias } = useRemitoEscrito(hoy);
   const [depositoId, setDepositoId] = useState("");
   const [factura, setFactura] = useState<FacturaEscrita>(FACTURA_VACIA);
   const { envio, comprar, inesperado } = useEnvioDeLaCompra({
@@ -186,7 +185,8 @@ export function PantallaDeNuevaCompra({
     renglones.length > 0 &&
     renglones.every((r) => r.cantidad !== "") &&
     (!hayDepositoAElegir || depositoId !== "") &&
-    (!conFactura || facturaParaGuardar !== null);
+    (!conFactura || facturaParaGuardar !== null) &&
+    !aMedias;
 
   const tocarComprar = () => {
     if (!editable || !listo) return;
@@ -292,7 +292,7 @@ export function PantallaDeNuevaCompra({
             autoComplete="off"
             valor={remito.puntoDeVenta}
             alCambiar={(puntoDeVenta) => {
-              setRemito({ ...remito, puntoDeVenta });
+              escribir({ ...remito, puntoDeVenta });
               editado();
             }}
           />
@@ -303,7 +303,7 @@ export function PantallaDeNuevaCompra({
             autoComplete="off"
             valor={remito.numero}
             alCambiar={(numero) => {
-              setRemito({ ...remito, numero });
+              escribir({ ...remito, numero });
               editado();
             }}
           />
@@ -314,7 +314,7 @@ export function PantallaDeNuevaCompra({
           tipo="date"
           valor={remito.fecha}
           alCambiar={(fecha) => {
-            setRemito({ ...remito, fecha });
+            escribirLaFecha(fecha);
             editado();
           }}
         />

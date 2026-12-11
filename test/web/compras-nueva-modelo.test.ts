@@ -1,4 +1,9 @@
 import { describe, expect, it } from "vitest";
+import {
+  alEscribirElRemito,
+  remitoAMedias,
+} from "../../apps/web/ui/plantillas/compras/nueva/modelo-del-remito";
+import { hoyEnArgentina } from "../../apps/web/pantallas/entrada-del-listado";
 import { UNIDADES } from "../../src/primitivas/unidades/unidades";
 import {
   armarElPedido,
@@ -325,5 +330,75 @@ describe("modelo de «Nueva compra»: presentaciones (T0b)", () => {
       pesoReal: "5",
     };
     expect(renglonesParaCotizar([r])[0]).toMatchObject({ pesoReal: null });
+  });
+});
+
+describe("la fecha del remito propone el día de hoy al empezar a escribirlo", () => {
+  const HOY = "2026-12-10";
+  const remito = (puntoDeVenta: string, numero: string, fecha = "") => ({
+    puntoDeVenta,
+    numero,
+    fecha,
+  });
+
+  it("en blanco sigue en blanco: sin remito no se manda ninguna fecha (el servidor rechaza un remito a medio llenar)", () => {
+    expect(alEscribirElRemito(REMITO_VACIO, false, HOY)).toEqual({
+      remito: REMITO_VACIO,
+      fechaSugerida: false,
+    });
+  });
+
+  it("al escribir el número o el punto de venta, la fecha propone hoy", () => {
+    expect(alEscribirElRemito(remito("", "7"), false, HOY)).toEqual({
+      remito: remito("", "7", HOY),
+      fechaSugerida: true,
+    });
+    expect(alEscribirElRemito(remito("2", ""), false, HOY)).toEqual({
+      remito: remito("2", "", HOY),
+      fechaSugerida: true,
+    });
+  });
+
+  it("una fecha escrita a mano nunca se pisa", () => {
+    expect(alEscribirElRemito(remito("2", "7", "2026-11-05"), false, HOY)).toEqual({
+      remito: remito("2", "7", "2026-11-05"),
+      fechaSugerida: false,
+    });
+  });
+
+  it("si se borran el punto de venta y el número y la fecha era la propuesta, vuelve a «sin remito»; si la escribió la persona, queda (y el servidor la rechaza: no se descarta en silencio)", () => {
+    expect(alEscribirElRemito(remito("", "", HOY), true, HOY)).toEqual({
+      remito: REMITO_VACIO,
+      fechaSugerida: false,
+    });
+    expect(alEscribirElRemito(remito("", "", "2026-11-05"), false, HOY)).toEqual({
+      remito: remito("", "", "2026-11-05"),
+      fechaSugerida: false,
+    });
+    // Con uno de los dos todavía escrito, la propuesta se mantiene.
+    expect(alEscribirElRemito(remito("2", "", HOY), true, HOY)).toEqual({
+      remito: remito("2", "", HOY),
+      fechaSugerida: true,
+    });
+  });
+
+  it("medianoche en Argentina (UTC-3): hoy es el día de Argentina, no el del servidor en UTC", () => {
+    // 23:59:59 del 10/12 en Argentina ya es 11/12 en UTC (02:59:59Z): el remito propone el 10.
+    const antes = hoyEnArgentina(new Date("2026-12-11T02:59:59Z"));
+    expect(antes).toBe("2026-12-10");
+    expect(alEscribirElRemito(remito("", "7"), false, antes).remito.fecha).toBe("2026-12-10");
+    // 00:00:00 del 11/12 en Argentina son las 03:00:00Z: ahí recién cambia el día.
+    const despues = hoyEnArgentina(new Date("2026-12-11T03:00:00Z"));
+    expect(despues).toBe("2026-12-11");
+    expect(alEscribirElRemito(remito("", "7"), false, despues).remito.fecha).toBe("2026-12-11");
+  });
+
+  it("remito a medias (H10): con algo escrito y algo vacío «Comprar» no se enciende; completo o en blanco, sí", () => {
+    expect(remitoAMedias(REMITO_VACIO)).toBe(false);
+    expect(remitoAMedias(remito("1", "7", HOY))).toBe(false);
+    expect(remitoAMedias(remito("1", "7", ""))).toBe(true);
+    expect(remitoAMedias(remito("", "7", HOY))).toBe(true);
+    expect(remitoAMedias(remito("1", "", HOY))).toBe(true);
+    expect(remitoAMedias(remito(" ", "", ""))).toBe(false);
   });
 });

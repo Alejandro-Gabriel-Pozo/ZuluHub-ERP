@@ -15,7 +15,7 @@ export default async function PaginaDeProveedoresConSaldo({
   const orden = ordenDeLaDireccion((await searchParams)["orden"]);
   const textos = textosDeSaldos();
   return pantallaDeOperacion(
-    { titulo: "compras.cuenta.proveedores_con_saldo" },
+    { titulo: "compras.cuenta.proveedores_con_saldo", actual: "proveedores-con-saldo" },
     async ({ contexto }) => {
       const lista = await cargarLaListaDeProveedoresConSaldo(contexto);
       if (!lista.ok) return <ErrorDelDetalle error={lista.error} />;

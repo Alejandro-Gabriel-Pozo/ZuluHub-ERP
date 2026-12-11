@@ -22,7 +22,7 @@ export default async function PaginaDeRetencionesIncompletas({
   const parametros = await searchParams;
   const textos = textosDeCuenta();
   return pantallaDeOperacion(
-    { titulo: "compras.cuenta.retenciones_incompletas" },
+    { titulo: "compras.cuenta.retenciones_incompletas", actual: "retenciones-incompletas" },
     async ({ contexto }) => {
       const hoy = hoyDeLaCuenta();
       if (hoy === null)

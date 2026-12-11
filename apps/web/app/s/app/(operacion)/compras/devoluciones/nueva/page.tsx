@@ -11,7 +11,7 @@ import { registrarDevolucionAccion } from "../../../../acciones-de-devoluciones-
 // el guard de la acción vuelve a decidir.
 export default async function PaginaDeDevolver() {
   return pantallaDeOperacion(
-    { titulo: "compras.control.devolver_al_proveedor" },
+    { titulo: "compras.control.devolver_al_proveedor", actual: "devoluciones-al-proveedor" },
     async ({ contexto }) => {
       const hoja = await cargarLaHojaDeDevolver(contexto);
       if (!hoja.ok) return <ErrorDelDetalle error={hoja.error} />;
