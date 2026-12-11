@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Boton } from "../../componentes/Boton.cliente";
 import { Casilla } from "../../componentes/Casilla";
+import { GrupoDeOpciones } from "../../componentes/GrupoDeOpciones";
 import { BotonDeEnvio } from "../../patrones/BotonDeEnvio.cliente";
 import {
   FormularioDeAccion,
@@ -17,7 +18,8 @@ export type PropsDeFormularioDeInterruptoresDeFamilia = Readonly<{
 }>;
 
 /**
- * Los interruptores «Agrupar en la carta» y «Agrupar en el POS» de la ficha de una familia (maqueta `familias.html`): dos casillas y «Guardar». La marcada viaja como `on` y la desmarcada no
+ * Los interruptores «Agrupar en la carta» y «Agrupar en el POS» de la ficha de una familia (maqueta `familias.html`), la forma de mostrarla en la carta (tres opciones; ninguna marcada hasta que alguien
+ * elige y sin volver a «sin elegir») y «Guardar». La marcada viaja como `on` y la desmarcada no
  * viaja: el servidor lo lee como el ESTADO que se quiere (no un alternar), así repetir el envío es inocuo. Mientras envía el botón no se puede volver a tocar. Sin permiso «Guardar» sale
  * apagado y las casillas se ven con su estado real, sin cambiar (solo una ayuda: el guard decide; DEC-0346). Un rechazo (versión vieja, sin permiso) sale debajo con el patrón común.
  */
@@ -27,8 +29,20 @@ export function FormularioDeInterruptoresDeFamilia({
 }: PropsDeFormularioDeInterruptoresDeFamilia) {
   const [carta, setCarta] = useState(interruptores.carta.marcada);
   const [pos, setPos] = useState(interruptores.pos.marcada);
+  const [forma, setForma] = useState<string | null>(interruptores.forma.elegida);
+  // La forma elegida viaja solo si hay una (sin elegir no se manda nada y rige la regla automática); lo demás lo arma el navegador desde las casillas.
+  const enviar: AccionDeFormulario = (previo, datos) => {
+    // Se arma de nuevo: las opciones del grupo también viajan con un nombre propio del navegador que el servidor no espera.
+    const pedido = new FormData();
+    for (const nombre of ["agruparEnCarta", "agruparEnPos"]) {
+      const valor = datos.get(nombre);
+      if (valor !== null) pedido.set(nombre, valor);
+    }
+    if (forma !== null) pedido.set("formaEnLaCarta", forma);
+    return accion(previo, pedido);
+  };
   return (
-    <FormularioDeAccion accion={accion}>
+    <FormularioDeAccion accion={enviar}>
       <Casilla
         dato="agrupar-familia-en-carta"
         etiqueta={interruptores.carta.etiqueta}
@@ -44,6 +58,17 @@ export function FormularioDeInterruptoresDeFamilia({
         marcada={pos}
         alCambiar={setPos}
         apagada={!interruptores.puede}
+      />
+      <GrupoDeOpciones
+        dato="forma-de-familia-en-la-carta"
+        nombre={interruptores.forma.rotulo}
+        varias={false}
+        opciones={interruptores.forma.opciones}
+        valor={forma === null ? [] : [forma]}
+        alCambiar={(v) => {
+          setForma(v[0] ?? null);
+        }}
+        deshabilitado={!interruptores.puede}
       />
       {interruptores.puede ? (
         <BotonDeEnvio>{interruptores.guardar}</BotonDeEnvio>

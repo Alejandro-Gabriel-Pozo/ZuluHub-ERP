@@ -13,6 +13,7 @@ const FAMILIA: FamiliaParaLaPantalla = {
   version: 4,
   agruparEnCarta: true,
   agruparEnPos: false,
+  formaElegida: null,
   miembros: [
     { productoId: "p-1", nombre: "Cortado", nombreEnLaFamilia: null, activo: true },
     { productoId: "p-2", nombre: "Lágrima", nombreEnLaFamilia: "Chico", activo: false },
@@ -68,6 +69,23 @@ describe("armarLaFichaDeFamilia", () => {
       siQuitar: "Sí, quitar",
       noQuitar: "No",
     });
+  });
+
+  it("el selector de forma trae las tres opciones con los nombres del dueño y ninguna marcada mientras nadie eligió", () => {
+    const { forma } = armarLaFichaDeFamilia(FAMILIA, true).interruptores;
+    expect(forma).toEqual({
+      rotulo: "Cómo se muestra en la carta",
+      opciones: [
+        { id: "DESCRIPCION", etiqueta: "Descripción" },
+        { id: "TABLA", etiqueta: "Tabla" },
+        { id: "EN_FILA", etiqueta: "En fila" },
+      ],
+      elegida: null,
+    });
+    expect(
+      armarLaFichaDeFamilia({ ...FAMILIA, formaElegida: "TABLA" }, true).interruptores.forma
+        .elegida,
+    ).toBe("TABLA");
   });
 
   it("una familia desactivada lleva su marca", () => {

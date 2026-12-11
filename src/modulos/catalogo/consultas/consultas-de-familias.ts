@@ -12,6 +12,7 @@ import {
   type MiembroParaForma,
 } from "../casos-de-uso/forma-de-la-familia";
 import { FORMA_DE_UUID } from "../persistencia/filas";
+import type { FormaDeLaFamiliaEnLaCarta } from "../../../capacidades/experiencia/vidriera/formas-de-familia";
 import { DECLARACIONES_DE_CONSULTAS } from "./declaraciones";
 
 type R<S> = Resultado<S, ErrorDeCatalogo>;
@@ -23,6 +24,8 @@ export type FamiliaParaGestionar = Readonly<{
   agruparEnCarta: boolean;
   agruparEnPos: boolean;
   activa: boolean;
+  /** La forma que eligió la persona para la carta; `null` = la regla automática (nadie la tocó). */
+  formaElegida: FormaDeLaFamiliaEnLaCarta | null;
   version: number;
   miembros: number;
 }>;
@@ -82,6 +85,7 @@ export function crearConsultasDeFamilias(d: DependenciasDeConsultasDeCatalogo) {
             agruparEnCarta: familia.agruparEnCarta,
             agruparEnPos: familia.agruparEnPos,
             activa: familia.activa,
+            formaElegida: familia.formaEnLaCarta,
             version: familia.version,
             miembros,
           })),
@@ -151,6 +155,7 @@ export function crearConsultasDeFamilias(d: DependenciasDeConsultasDeCatalogo) {
             agruparEnCarta: familia.agruparEnCarta,
             agruparEnPos: familia.agruparEnPos,
             activa: familia.activa,
+            formaElegida: familia.formaEnLaCarta,
             version: familia.version,
             miembros: vigentes.length,
           },
@@ -158,6 +163,7 @@ export function crearConsultasDeFamilias(d: DependenciasDeConsultasDeCatalogo) {
           formaEnLaCarta: formaDeFamilia({
             familiaActiva: familia.activa,
             agruparEnCarta: familia.agruparEnCarta,
+            formaElegida: familia.formaEnLaCarta,
             miembros: paraForma,
           }),
         });
