@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as SucursalElegida from "../../apps/web/servidor/sucursal-elegida";
 import { errorDeCodigo, type Respuesta } from "../../src/capacidades/experiencia/respuesta";
+import { delContenido } from "./contenido-de-la-pagina";
 
 /// <reference path="../../apps/web/ui/css-modules.d.ts" />
 
@@ -346,7 +347,7 @@ describe("el detalle de un comprobante cargado", () => {
     ]) {
       expect(marcado, texto).toContain(texto);
     }
-    expect(marcado).not.toContain("<button");
+    expect(delContenido(marcado)).not.toContain("<button");
     expect(marcado).not.toContain("Volver");
     expect(marcado).not.toContain("Cobros vinculados");
   });

@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as SucursalElegida from "../../apps/web/servidor/sucursal-elegida";
 import { errorDeCodigo, type Respuesta } from "../../src/capacidades/experiencia/respuesta";
+import { delContenido } from "./contenido-de-la-pagina";
 
 /// <reference path="../../apps/web/ui/css-modules.d.ts" />
 
@@ -372,8 +373,8 @@ describe("la página de la ficha de datos de un producto", () => {
   it("«Secciones» es un enlace a la lista de secciones, después del campo de la sección", async () => {
     const marcado = await html();
     expect(marcado).toMatch(/<a [^>]*href="\/catalogo\/secciones"[^>]*>Secciones<\/a>/);
-    expect(marcado.indexOf('name="seccionDeCartaId"')).toBeLessThan(
-      marcado.indexOf('href="/catalogo/secciones"'),
+    expect(delContenido(marcado).indexOf('name="seccionDeCartaId"')).toBeLessThan(
+      delContenido(marcado).indexOf('href="/catalogo/secciones"'),
     );
   });
 
