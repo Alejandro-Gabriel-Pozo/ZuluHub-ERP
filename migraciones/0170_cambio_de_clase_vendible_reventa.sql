@@ -40,7 +40,10 @@ $$;
 -- ---------------------------------------------------------------------------------------------
 -- 1. Qué ata a un producto a su clase. NULL = nada lo ata.
 -- ---------------------------------------------------------------------------------------------
-CREATE FUNCTION producto_clase_atada(p_empresa uuid, p_producto uuid) RETURNS text LANGUAGE plpgsql STABLE
+-- VOLATILE a propósito (no STABLE ni IMMUTABLE): una función STABLE usa la foto (snapshot) del UPDATE que la dispara, tomada ANTES de esperar el `FOR UPDATE` de `producto_validar`;
+-- una fila atada que otra transacción confirmó mientras esperábamos el bloqueo no se vería y el cambio de clase pasaría igual. Con VOLATILE (el valor por omisión) cada consulta interna
+-- toma una foto nueva en READ COMMITTED y ve lo confirmado hasta ese instante. Lo prueba `test/integracion/producto-cambio-de-clase-concurrencia.test.ts`.
+CREATE FUNCTION producto_clase_atada(p_empresa uuid, p_producto uuid) RETURNS text LANGUAGE plpgsql VOLATILE
   SET search_path = pg_catalog, public, pg_temp AS
 $$
 BEGIN
