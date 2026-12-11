@@ -41,7 +41,7 @@ const SINGULAR: FuenteDeTexto = {
   donde:
     "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md (fila 173) y arquitectura/decisiones/registro/DEC-RES-031.json del repositorio de código",
 };
-const USO_DEL_MODELO = "modelo-de-reservas.ts (lista)";
+const USO_DEL_MODELO = "modelo de la lista (modelo-de-reservas.ts y modelo-de-habitaciones.ts)";
 const USO_DE_LAS_VENTANAS = "ventanas de la pantalla";
 const USO_DEL_SERVIDOR = "error del servidor";
 const USO_DEL_MENU = "fila del menú";
@@ -166,6 +166,7 @@ export const FICHA_DE_TIPOS_DE_HABITACION = {
 
 export const FICHA_DE_HABITACIONES = {
   archivos: [
+    "apps/web/ui/plantillas/reservas/modelo-de-habitaciones.ts",
     "apps/web/app/s/app/(operacion)/reservas/habitaciones/page.tsx",
     "apps/web/ui/plantillas/reservas/PantallaDeHabitaciones.tsx",
     "apps/web/ui/plantillas/reservas/VentanasDeHabitaciones.cliente.tsx",

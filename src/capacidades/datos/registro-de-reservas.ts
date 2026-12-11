@@ -16,7 +16,7 @@ const PONER_HABITACIONES = ["habitaciones.crear", "habitaciones.editar"] as cons
 const DE_RESERVAS = (para: string): Proposito => ({
   para,
   fuente:
-    "Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-12.md (Reservas, DEC-RES-001 a 013) y la maqueta maqueta-pr-res-1.html que el dueño aprobó el 11/12/2026 (DEC-RES-030); quién: Gerente y Administrador",
+    "Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-12.md (decisiones de Reservas del 10 y 11/12/2026) y la maqueta maqueta-pr-res-1.html que el dueño aprobó el 11/12/2026 (DEC-RES-030); quién: Gerente y Administrador",
 });
 
 const DE_LA_CAPACIDAD = (para: string): DefinicionDeDato => ({

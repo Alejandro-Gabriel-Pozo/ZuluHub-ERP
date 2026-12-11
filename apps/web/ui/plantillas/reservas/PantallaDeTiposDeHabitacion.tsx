@@ -5,7 +5,7 @@ import type { ListaDeTiposArmada } from "./modelo-de-reservas";
 import estilos from "./Reservas.module.css";
 import { BotonDeEstadoDelTipo, VentanaDeCapacidad, VentanaDeTipo } from "./VentanasDeTipos.cliente";
 
-export type AccionesDeTipos = Readonly<{
+type AccionesDeTipos = Readonly<{
   crear: (clave: string) => AccionDeFormulario;
   editar: (tipoId: string, version: number) => AccionDeFormulario;
   capacidad: (clave: string, tipoId: string) => AccionDeFormulario;

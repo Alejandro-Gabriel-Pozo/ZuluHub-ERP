@@ -5,10 +5,12 @@ import {
 } from "../../src/modulos/reservas/dominio/habitaciones";
 import {
   armarLasHabitaciones,
+  HORAS_POR_DEFECTO,
+} from "../../apps/web/ui/plantillas/reservas/modelo-de-habitaciones";
+import {
   armarLosTipos,
   diaSiguiente,
   fechaDeReservas,
-  HORAS_POR_DEFECTO,
   resumenDeCapacidad,
   type CapacidadDeLaLista,
   type HabitacionDeLaLista,

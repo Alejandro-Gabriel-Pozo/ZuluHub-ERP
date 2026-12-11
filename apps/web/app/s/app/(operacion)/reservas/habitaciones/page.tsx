@@ -1,7 +1,7 @@
 import { pantallaDeOperacion } from "../../../../../../pantallas/operacion";
 import { ofertasDeReservas } from "../../../../../../servidor/ofertas-de-reservas";
 import { cargarLasHabitaciones, nuevaClaveDeReservas } from "../../../../../../servidor/reservas";
-import { armarLasHabitaciones } from "../../../../../../ui/plantillas/reservas/modelo-de-reservas";
+import { armarLasHabitaciones } from "../../../../../../ui/plantillas/reservas/modelo-de-habitaciones";
 import { PantallaDeHabitaciones } from "../../../../../../ui/plantillas/reservas/PantallaDeHabitaciones";
 import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
 import {

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { Insignia } from "../../componentes/Insignia";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
-import type { ListaDeHabitacionesArmada } from "./modelo-de-reservas";
+import type { ListaDeHabitacionesArmada } from "./modelo-de-habitaciones";
 import estilos from "./Reservas.module.css";
 import { RUTA_DE_TIPOS_DE_HABITACION } from "./rutas-de-reservas";
 import {
@@ -12,7 +12,7 @@ import {
   VentanaDeReactivar,
 } from "./VentanasDeHabitaciones.cliente";
 
-export type AccionesDeHabitaciones = Readonly<{
+type AccionesDeHabitaciones = Readonly<{
   crear: (clave: string) => AccionDeFormulario;
   editar: (habitacionId: string, version: number) => AccionDeFormulario;
   cambiarTipo: (clave: string, habitacionId: string) => AccionDeFormulario;
