@@ -51,6 +51,8 @@ export const FICHA_DE_FICHA_DE_PRODUCTO = {
     "apps/web/app/s/app/(operacion)/catalogo/productos/[id]/page.tsx",
     "apps/web/app/s/app/acciones-de-productos.ts",
     "apps/web/servidor/ficha-de-producto.ts",
+    "apps/web/ui/patrones/AvisoDeGuardado.cliente.tsx",
+    "apps/web/ui/patrones/guardado.ts",
     "apps/web/servidor/control-de-stock.ts",
     "apps/web/servidor/estado-de-producto.ts",
     "apps/web/app/s/app/acciones-de-estado-de-producto.ts",
@@ -94,6 +96,15 @@ export const FICHA_DE_FICHA_DE_PRODUCTO = {
   estados: { ERROR: "catalogo.error.accion_no_permitida" },
   textos: {
     "catalogo.accion.guardar": { usos: ["botón único de la ficha"], fuente: DEL_DUENO },
+    "catalogo.ficha.guardada": {
+      usos: ["aviso arriba de la ficha y de los precios del producto, una vez, tras guardar"],
+      fuente: {
+        decidio:
+          "el dueño, por delegación (decisiones-del-dueno-2026-11.md, filas 173 y 174): el orquestador aceptó el texto y el patrón de aviso tras guardar el 11/12/2026; DEC-CAT-034 (hallazgo H17 del informe de Usuario 0)",
+        donde:
+          "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md filas 173 y 174; arquitectura/decisiones/registro/DEC-CAT-034.json",
+      },
+    },
     "catalogo.accion.desactivar": {
       usos: [
         "botón del estado, con el producto activo (con existencia o conteo abierto el servidor lo frena)",

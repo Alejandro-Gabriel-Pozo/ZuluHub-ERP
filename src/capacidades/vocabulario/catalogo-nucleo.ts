@@ -82,4 +82,21 @@ export const TEXTOS_DEL_NUCLEO = {
     porDefecto: "Referencia: {referencia}",
     marcadores: ["referencia"],
   },
+  // Aviso tras guardar la ficha de un producto o su precio (hallazgo H17 del informe de Usuario 0); aceptado por delegación (fila 173), DEC-CAT-034.
+  "catalogo.ficha.guardada": {
+    porDefecto: "Guardado",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/app/s/app/(operacion)/catalogo/productos/[id]/page.tsx",
+        nombre: "PaginaDeLaFichaDeUnProducto",
+      },
+      {
+        como: "FUNCION",
+        archivo: "apps/web/app/s/app/(operacion)/catalogo/productos/[id]/precios/page.tsx",
+        nombre: "PaginaDeLosPreciosDeUnProducto",
+      },
+    ],
+    fuente: { decision: "DEC-CAT-034" },
+  },
 } as const;
