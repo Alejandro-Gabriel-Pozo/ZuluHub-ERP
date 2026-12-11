@@ -13,6 +13,7 @@ import {
 import { CLAVE_DE_CONDICION } from "../modelo-de-emision";
 import { documentoDe, type TipoDeDocumentoVisible } from "../modelo-del-detalle";
 import { filaDeLeyenda } from "./fila-de-leyenda";
+import { filasDeServicio, type ServicioParaLaHoja } from "./filas-de-servicio";
 
 /**
  * El modelo de vista de la hoja imprimible: de lo que trae el modelo de impresión (`ModeloImpreso` de fiscal, ya armado por el servidor),
@@ -93,24 +94,20 @@ export type ComprobanteParaLaHoja = Readonly<{
   }>;
   asociado: Readonly<{ rotulo: string; letra: string; numero: string; fecha: string }> | null;
   /**
-   * Cómo se cargaron los precios unitarios (`ModeloImpreso.modoDePrecio`; la vista solo imprime la versión 2 en adelante, ver `verElModeloDeImpresion`). Solo decide el
-   * encabezado de la columna de precio de la factura A: «Precio con IVA» si `IVA_INCLUIDO`, «Precio» si `IVA_DISCRIMINADO`.
-   * Previene: rotular con IVA un precio que va sin IVA (o al revés). Chequeo: `test/web/impresion-modelo.test.ts`.
+   * Cómo se cargaron los precios (`ModeloImpreso.modoDePrecio`, versión 2 en adelante). Solo decide el encabezado de la columna de precio
+   * de la factura A: «Precio con IVA» si `IVA_INCLUIDO`, «Precio» si `IVA_DISCRIMINADO`. Chequeo: `test/web/impresion-modelo.test.ts`.
    */
   modoDePrecio?: "IVA_INCLUIDO" | "IVA_DISCRIMINADO";
-  /**
-   * Las leyendas del modelo (`ModeloImpreso.leyendas`), con su texto tal cual: la fuente única es fiscal (`LEYENDA_DE_HOMOLOGACION`);
-   * la vista no tiene clave propia. Previene: que el texto de la leyenda diverja entre el modelo y la hoja.
-   */
+  /** Las leyendas del modelo (`ModeloImpreso.leyendas`), tal cual: la fuente única es fiscal (`LEYENDA_DE_HOMOLOGACION`). */
   leyendas: readonly string[];
   /**
-   * Los textos legales de la norma (`ModeloImpreso.leyendasLegales`, versión 2 en adelante; ausente si no aplica), tal cual: se dibujan
-   * como texto normal del comprobante, sin recuadro de aviso. La fuente única es fiscal; la vista no tiene clave de catálogo.
-   * Previene: que un texto legal se dibuje como aviso de pruebas, o que su texto diverja entre el modelo y la hoja.
+   * Los textos legales de la norma (`ModeloImpreso.leyendasLegales`, versión 2 en adelante), tal cual y sin recuadro de aviso; la fuente
+   * única es fiscal. Previene: un texto legal dibujado como aviso de pruebas, o que diverja entre el modelo y la hoja.
    */
   leyendasLegales?: readonly string[];
   /** La sucursal congelada al emitir (`ModeloImpreso.sucursal`; ausente si no la congeló): tal cual, sin rótulo, arriba de la razón social (D-114). */
   sucursal?: Readonly<{ nombre: string }>;
+  servicio?: ServicioParaLaHoja; // versión 5 del modelo: el período y el vencimiento del pago
 }>;
 
 export type FilaArmada = Readonly<{ rotulo: string | null; valor: string }>;
@@ -152,6 +149,8 @@ export type HojaArmada = Readonly<{
   datos: readonly FilaArmada[];
   corresponde: string | null;
   receptor: readonly FilaArmada[];
+  /** Período y vencimiento del pago, tres filas: la A4 las dibuja en una línea y el ticket, en tres. Vacío sin período. */
+  servicio: readonly FilaArmada[];
   columnas: readonly ColumnaArmada[];
   renglones: readonly RenglonArmado[];
   rotuloDeTransporte: string;
@@ -382,6 +381,7 @@ export function armarLaHoja(
             fecha: formatearFecha(asociado.fecha),
           }),
     receptor: receptorDe(d, c),
+    servicio: filasDeServicio(d, c.servicio),
     columnas: columnasDe(d, c),
     renglones: c.renglones.map((r) => renglonDe(d, r)),
     rotuloDeTransporte: texto(d, "fiscal.pantalla.imprimir_transporte"),
