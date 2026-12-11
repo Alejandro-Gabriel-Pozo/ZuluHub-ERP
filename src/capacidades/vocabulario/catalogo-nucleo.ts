@@ -79,7 +79,7 @@ export const TEXTOS_DEL_NUCLEO = {
     largoMaximo: 160,
     porDefecto: "Cada venta descuenta stock y avisa si va a quedar en negativo.",
     usos: [{ como: "DATO", dato: "control-de-stock-de-producto" }],
-    fuente: { decision: "DEC-CAT-037" },
+    fuente: { decision: "DEC-CAT-038" },
   },
   "error.inesperado": {
     porDefecto: "No se pudo completar. Podés reintentar: es seguro, no se duplica.",
