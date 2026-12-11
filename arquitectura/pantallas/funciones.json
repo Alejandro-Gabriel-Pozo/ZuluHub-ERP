@@ -2435,6 +2435,24 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/ventas-cargadas/[id]/corregir"
     },
+    "venta_sin_emision.cuitsParaImportar": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "CVC-7b-3 entrega la frontera web de la importación de ARCA; los CUIT se piden desde esa frontera para leer el título del Excel. La pantalla del importador es CVC-7c.",
+      "tramo": "CVC-7c: pantalla del importador desde ARCA.",
+      "vence": "2027-03-05"
+    },
+    "venta_sin_emision.previsualizarImportacion": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "CVC-7b-2 entrega el servidor de la importación de ARCA (vista previa y confirmar por lote); la pantalla del importador es CVC-7c.",
+      "tramo": "CVC-7c: pantalla del importador desde ARCA.",
+      "vence": "2027-03-05"
+    },
+    "venta_sin_emision.confirmarUnLoteDeImportacion": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "CVC-7b-2 entrega el servidor de la importación de ARCA (vista previa y confirmar por lote); la pantalla del importador es CVC-7c.",
+      "tramo": "CVC-7c: pantalla del importador desde ARCA.",
+      "vence": "2027-03-05"
+    },
     "venta_sin_emision.vincularCobrosAlComprobante": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "CVC-4a entrega el servidor del vínculo con los cobros de caja; la pantalla (el selector «Elegir cobros») es de CVC-3 y el módulo sigue en desarrollo, sin permisos para nadie.",

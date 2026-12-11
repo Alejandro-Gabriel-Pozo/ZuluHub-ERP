@@ -407,9 +407,10 @@ describe.skipIf(base === null)("administración: la migración 0005 contra una b
     });
 
     it("las políticas de traspaso_gerencia son exactamente estas (una abierta de más sumaría acceso)", async () => {
+      // Sin las `lectura_*` de 0164: su copia exacta la prueba rol-de-plataforma-de-lectura-migracion.test.ts.
       const politicas = await consultar<{ p: string }>(
         `select format('%s:%s:%s:%s', policyname, cmd, permissive, array_to_string(roles, '+')) as p
-         from pg_policies where schemaname = 'public' and tablename = 'traspaso_gerencia' order by 1`,
+         from pg_policies where schemaname = 'public' and tablename = 'traspaso_gerencia' and 'pedernal_plataforma_lectura' <> all (roles) order by 1`,
       );
       expect(politicas.map((f) => f.p)).toEqual(
         [

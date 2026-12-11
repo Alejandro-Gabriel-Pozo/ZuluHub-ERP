@@ -173,7 +173,37 @@
     "porDefecto": "Desde"
   },
   "fiscal.pantalla.listado_rotulo_hasta": {
-    "porDefecto": "Hasta"
+    "porDefecto": "Hasta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/facturacion/filtros-del-listado.ts",
+        "nombre": "armarLosFiltros"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/facturacion/impresion/filas-de-servicio.ts",
+        "nombre": "filasDeServicio"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-comprobantes-cargados.ts",
+        "nombre": "textosDeComprobantesCargados"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+        "nombre": "textosDeCuenta"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/textos-de-compras.ts",
+        "nombre": "textosDeCompras"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-FIS-018"
+    }
   },
   "fiscal.pantalla.listado_todos": {
     "porDefecto": "Todos"

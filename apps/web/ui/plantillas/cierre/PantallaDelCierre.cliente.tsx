@@ -59,7 +59,7 @@ function Plegable({ rotulo, children }: Readonly<{ rotulo: string; children: Rea
  *
  * Las marcas de «Reconocer» viven en la pantalla (nada se manda hasta cerrar, DDD:172 2 A): valen mientras el control mantenga su clave y su cantidad, y se pierden al cancelar el cierre. Cada
  * respuesta definitiva vuelve a leer el día (`router.refresh`): la pantalla nunca decide qué es verdad. Un rechazo muestra el aviso del servidor (el genérico, salvo «Cambió algo mientras
- * mirabas»); no se replica ninguna regla ni se apaga un botón por lo que el servidor rechazará (interfaz sobria).
+ * mirabas»; y si «Empezar el cierre» se rechaza con controles que impiden cerrar, el motivo real es «Impide cerrar» y el genérico no va encima); no se replica ninguna regla ni se apaga un botón por lo que el servidor rechazará (interfaz sobria).
  */
 export function PantallaDelCierre({ modelo, servidor }: Props) {
   const router = useRouter();
@@ -104,6 +104,10 @@ export function PantallaDelCierre({ modelo, servidor }: Props) {
     }
   };
 
+  // «Empezar el cierre» rechazado con controles que impiden cerrar: el genérico no va encima del motivo real, que ya está a la vista en «Impide cerrar». Sin controles que lo expliquen, o con otro rechazo, el aviso sale igual.
+  const elMotivoYaEstaALaVista =
+    fallo && modelo.bloquean.length > 0 && mensaje?.codigo === "CIERRE_ACCION_NO_PERMITIDA";
+
   const cabecera = (
     <div className={estilos["cabecera"]}>
       <div className={estilos["fila"]}>
@@ -119,7 +123,7 @@ export function PantallaDelCierre({ modelo, servidor }: Props) {
           {modelo.cerradaPor === null ? null : <p>{modelo.cerradaPor}</p>}
         </Aviso>
       ) : null}
-      {mensaje === null ? null : <ErrorDelDetalle error={mensaje} />}
+      {mensaje === null || elMotivoYaEstaALaVista ? null : <ErrorDelDetalle error={mensaje} />}
     </div>
   );
 

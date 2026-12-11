@@ -15,11 +15,17 @@ const hija = (n: number, extra: Partial<CuentaHijaArmada> = {}): CuentaHijaArmad
   totalACobrar: ARS("100.00"),
   cobrada: false,
   cobrable: true,
+  platos: [],
   ...extra,
 });
 const cuentas = [
   hija(1, { cobrada: true, cobrable: false }),
-  hija(2),
+  hija(2, {
+    platos: [
+      { id: "l1", nombre: "2 × Hamburguesa", nota: "", importe: "$ 60,00" },
+      { id: "l2", nombre: "1 × Cerveza", nota: "Compartido", importe: null },
+    ],
+  }),
   hija(3, { cobrable: false }),
 ];
 
@@ -48,6 +54,15 @@ describe("CuentasDeLaMesaDividida", () => {
     await expect.element(page.getByText("Cuenta 3 · $ 100,00 · Pendiente")).toBeVisible();
     expect(page.getByRole("button", { name: "Cobrar" }).elements()).toHaveLength(1);
     expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("cada cuenta muestra lo que lleva (H11): cantidad, plato, importe y su nota; una sin platos no muestra lista", async () => {
+    const m = montar();
+    await render(m.vista);
+    await expect.element(page.getByText("2 × Hamburguesa · $ 60,00")).toBeVisible();
+    await expect.element(page.getByText("1 × Cerveza")).toBeVisible();
+    await expect.element(page.getByText("Compartido")).toBeVisible();
+    expect(page.getByRole("list").elements()).toHaveLength(2);
   });
 
   it("«Cobrar» lleva a cobrar ESA cuenta", async () => {

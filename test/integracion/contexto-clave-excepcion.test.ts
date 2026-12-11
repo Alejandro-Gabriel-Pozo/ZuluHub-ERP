@@ -24,6 +24,7 @@ const ROLES_DE_LA_APLICACION = [
   "pedernal_captacion",
   "pedernal_grupo",
   "pedernal_plataforma",
+  "pedernal_plataforma_lectura",
   "pedernal_publico",
   "pedernal_trabajos",
 ] as const;
