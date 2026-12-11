@@ -1,6 +1,6 @@
 import { ErrorDeValor } from "../../../primitivas/cantidad/errores";
 import { parsearDecimalFijo } from "../../../primitivas/cantidad/decimal-fijo";
-import { ESCALA_DE_PRECIO } from "../../../primitivas/dinero/interno";
+import { DECIMALES_DE_PRECIO_UNITARIO } from "../../../primitivas/dinero/precio-unitario";
 
 /**
  * «Mayor precio primero» (dueño, 11/12/2026, «Sí, aprobado, empezá por la 1»): la ÚNICA regla de cómo se ordenan los miembros de una familia cuando la familia lo pide. La usan la carta
@@ -16,7 +16,7 @@ export function precioMasAltoDe(precios: readonly string[]): bigint | null {
   for (const texto of precios) {
     let unidades: bigint;
     try {
-      unidades = parsearDecimalFijo(texto, ESCALA_DE_PRECIO, "precio");
+      unidades = parsearDecimalFijo(texto, DECIMALES_DE_PRECIO_UNITARIO, "precio");
     } catch (error) {
       if (error instanceof ErrorDeValor) continue;
       throw error;
