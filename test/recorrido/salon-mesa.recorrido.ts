@@ -82,7 +82,7 @@ describe.skipIf(base === null)("recorrido del salón: del mapa a la mesa", () =>
     expect(await pagina.locator('a[href="/salon"]').count()).toBeGreaterThan(0);
     const mesa = pagina.getByRole("link", { name: "Mesa 7" });
     await mesa.waitFor();
-    await pagina.getByText("Libre", { exact: true }).waitFor();
+    await pagina.getByRole("list", { name: "Mesas" }).getByText("Libre", { exact: true }).waitFor();
     await pagina.getByRole("link", { name: "Ocupadas" }).click();
     await pagina.waitForURL("**/salon?filtro=OCUPADAS");
     expect(await pagina.getByRole("link", { name: "Mesa 7" }).count()).toBe(0);
@@ -91,6 +91,56 @@ describe.skipIf(base === null)("recorrido del salón: del mapa a la mesa", () =>
     await pagina.getByRole("link", { name: "Mesa 7" }).waitFor();
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("desde el menú se llega al salón; el plano muestra la mesa en su lugar, gira con «Orientación», se recuerda al recargar y tocar la mesa lleva a su ficha", async () => {
+    await ir("/ventas/venta-rapida");
+    const entrada = pagina
+      .getByRole("navigation", { name: "Navegación principal" })
+      .locator('a[href="/salon"]');
+    await entrada.waitFor({ state: "attached" });
+    // Las entradas del área cuelgan de un desplegable: el clic va directo al enlace, que es lo que haría el toque.
+    await entrada.dispatchEvent("click");
+    await pagina.waitForURL(/\/salon$/);
+    await pagina.waitForLoadState("networkidle");
+
+    const plano = pagina.getByRole("list", { name: "Plano", includeHidden: true });
+    await plano.waitFor();
+    const enElPlano = plano.getByRole("link", { name: "Mesa 7, Libre", includeHidden: true });
+    await enElPlano.waitFor();
+    // Para el lector de pantalla y el teclado el plano es solo visual: la tarjeta de la mesa es el único enlace con ese nombre.
+    expect(await pagina.getByRole("link", { name: "Mesa 7" }).count()).toBe(1);
+    expect(await enElPlano.getAttribute("tabindex")).toBe("-1");
+    // Las medidas y el lugar del plano viajan como variables CSS en el atributo `style` (se leen del DOM, sin código en la página).
+    const variable = (estilo: string | null, nombre: string): string =>
+      new RegExp(`${nombre}:\\s*([0-9.]+)`).exec(estilo ?? "")?.[1] ?? "";
+    const columnas = async () => variable(await plano.getAttribute("style"), "--columnas");
+    const casilla = plano.locator("li", { hasText: "Mesa 7, Libre" });
+    const izquierda = async () => variable(await casilla.getAttribute("style"), "--izquierda");
+    expect(await columnas()).toBe("14");
+    const antes = await izquierda();
+
+    await pagina.getByRole("button", { name: "Desde la izquierda" }).click();
+    await pagina.getByRole("button", { name: "Desde la izquierda", pressed: true }).waitFor();
+    expect(await columnas()).toBe("9");
+    expect(await izquierda()).not.toBe(antes);
+
+    // Se recuerda en este dispositivo: al recargar sigue mirando desde la izquierda.
+    await pagina.reload();
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("button", { name: "Desde la izquierda", pressed: true }).waitFor();
+    expect(await columnas()).toBe("9");
+
+    // Tocar la mesa en el plano hace lo mismo que tocar su tarjeta: lleva a su ficha.
+    await enElPlano.click();
+    await pagina.waitForURL(/\/salon\/cuenta\/[0-9a-f-]{36}$/);
+    await pagina.getByText("Mesa libre").waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    expect(vigilante.tomar()).toEqual([]);
+    // Deja el dispositivo como estaba para lo que sigue.
+    await ir("/salon");
+    await pagina.getByRole("button", { name: "Desde abajo" }).click();
+    await pagina.getByRole("button", { name: "Desde abajo", pressed: true }).waitFor();
   });
 
   it("«Tomar pedido» con un doble toque deja una sola cuenta; se agrega, se pasa a «Sale después», se quita y se libera", async () => {

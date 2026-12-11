@@ -4,8 +4,8 @@ import { soltarLasFamiliasSinGrupo } from "./familias-del-pos";
 /**
  * FAM-3: la regla de servidor «una familia es un grupo solo con dos o más productos que se ofrecen; un miembro sin precio queda fuera de la fila; el que queda solo sale suelto».
  */
-const F = { id: "f1", nombre: "Gaseosas" };
-const G = { id: "f2", nombre: "Cafés" };
+const F = { id: "f1", nombre: "Gaseosas", mayorPrecioPrimero: false };
+const G = { id: "f2", nombre: "Cafés", mayorPrecioPrimero: false };
 const prod = (
   id: string,
   familia: typeof F | null,

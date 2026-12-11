@@ -22,10 +22,10 @@ type Pagina = {
   productos: unknown[];
   siguiente: { nombreClave: string; id: string } | null;
 };
-const GASEOSAS = { id: "f1", nombre: "Gaseosas" };
+const GASEOSAS = { id: "f1", nombre: "Gaseosas", mayorPrecioPrimero: false };
 const producto = (
   n: number,
-  familia: { id: string; nombre: string } | null = null,
+  familia: { id: string; nombre: string; mayorPrecioPrimero: boolean } | null = null,
   nombreEnLaFamilia: string | null = null,
   posicionEnLaFamilia: number | null = familia === null ? null : 1,
 ) => ({
@@ -98,7 +98,9 @@ describe("cargarVentaRapida", () => {
           productos: [
             n === 1 ? producto(1, GASEOSAS, "Zero") : null,
             n === 2 ? producto(2, GASEOSAS, null) : null,
-            n === 3 ? producto(3, { id: "f2", nombre: "Cafés" }, "Cortado") : null,
+            n === 3
+              ? producto(3, { id: "f2", nombre: "Cafés", mayorPrecioPrimero: false }, "Cortado")
+              : null,
           ].filter((p) => p !== null),
           siguiente: n < 3 ? { nombreClave: `p${n}`, id: ID } : null,
         } satisfies Pagina),

@@ -76,6 +76,14 @@ const DEL_SELECTOR = {
     "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md, fila 173; mensaje del dueño del 10/12/2026 («Descripción», «Tabla» y «En fila» son sus nombres de las tres formas)",
 } as const;
 
+/** El texto del orden por precio lo aprobó el dueño con sus palabras (11/12/2026, «Sí, aprobado, empezá por la 1»); DEC-CAT-039. */
+const DEL_ORDEN_POR_PRECIO = {
+  decidio:
+    "el dueño, 11/12/2026 («Sí, aprobado, empezá por la 1»): el texto «Mayor precio primero»; DEC-CAT-039",
+  donde:
+    "Pedernal-docs, informe de orden de carta (opción 1) y mensaje del dueño del 11/12/2026, vía el orquestador",
+} as const;
+
 const USO_DEL_NOMBRE = "modelo-de-nombre-de-familia.ts (armarElFormularioDeNombreDeFamilia)";
 
 export const FICHA_DE_FAMILIAS = {
@@ -235,6 +243,10 @@ export const FICHA_DE_FAMILIAS = {
     "catalogo.familia.forma_en_fila": {
       usos: ["opción «En fila» del grupo de la ficha"],
       fuente: DEL_SELECTOR,
+    },
+    "catalogo.familia.mayor_precio_primero": {
+      usos: ["casilla de la ficha: los productos de la familia salen de mayor a menor precio"],
+      fuente: DEL_ORDEN_POR_PRECIO,
     },
     "catalogo.familia.nueva": { usos: ["enlace al final de la lista"], fuente: DEL_NOMBRE },
     "catalogo.error.familia_repetida": {

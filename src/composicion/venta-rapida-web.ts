@@ -80,7 +80,14 @@ const productoParaLaPantalla = (p: ProductoParaVender): ProductoParaVender => ({
     admiteVarias: g.admiteVarias,
     opciones: g.opciones.map((o) => ({ id: o.id, nombre: o.nombre, recargo: o.recargo })),
   })),
-  familia: p.familia === null ? null : { id: p.familia.id, nombre: p.familia.nombre },
+  familia:
+    p.familia === null
+      ? null
+      : {
+          id: p.familia.id,
+          nombre: p.familia.nombre,
+          mayorPrecioPrimero: p.familia.mayorPrecioPrimero,
+        },
   nombreEnLaFamilia: p.nombreEnLaFamilia,
   posicionEnLaFamilia: p.posicionEnLaFamilia,
 });
