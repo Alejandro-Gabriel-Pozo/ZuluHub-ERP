@@ -1,0 +1,48 @@
+import "server-only";
+/**
+ * Las ofertas de botones de Reservas: «Tipos de habitación» y «Habitaciones» (PR-RES-1).
+ */
+import type { ContextoOperativo } from "../../../src/contexto/contexto";
+import { ofertaDe, permisosDeLaPersona } from "./permisos-de-la-persona";
+
+/** Qué botones de las pantallas de Reservas se ofrecen. Cambiar la capacidad cuelga de editar el tipo y cambiar de tipo, de editar la habitación (las mismas acciones que exige el caso de uso). */
+export type OfertasDeReservas = Readonly<{
+  crearTipo: boolean;
+  editarTipo: boolean;
+  desactivarTipo: boolean;
+  reactivarTipo: boolean;
+  crearHabitacion: boolean;
+  editarHabitacion: boolean;
+  darDeBajaHabitacion: boolean;
+  reactivarHabitacion: boolean;
+}>;
+
+const NINGUNA: OfertasDeReservas = {
+  crearTipo: false,
+  editarTipo: false,
+  desactivarTipo: false,
+  reactivarTipo: false,
+  crearHabitacion: false,
+  editarHabitacion: false,
+  darDeBajaHabitacion: false,
+  reactivarHabitacion: false,
+};
+
+/**
+ * Cada botón es la oferta de SU acción (`tipos_de_habitacion.*`, `habitaciones.*`) que el servidor calcula con `ofertaDe`: con el módulo en desarrollo (hoy), no activo, en solo lectura o
+ * sin el rol, no. Si no se pudieron leer los permisos, todos `false` (cierra, no abre). Ocultar no es autorizar: la acción vuelve a pasar por el guard. Chequeo: `test/web/ofertas-de-reservas.test.ts`.
+ */
+export async function ofertasDeReservas(contexto: ContextoOperativo): Promise<OfertasDeReservas> {
+  const permisos = await permisosDeLaPersona(contexto);
+  if (permisos === null) return NINGUNA;
+  return {
+    crearTipo: ofertaDe("tipos_de_habitacion.crear", permisos).permitida,
+    editarTipo: ofertaDe("tipos_de_habitacion.editar", permisos).permitida,
+    desactivarTipo: ofertaDe("tipos_de_habitacion.desactivar", permisos).permitida,
+    reactivarTipo: ofertaDe("tipos_de_habitacion.reactivar", permisos).permitida,
+    crearHabitacion: ofertaDe("habitaciones.crear", permisos).permitida,
+    editarHabitacion: ofertaDe("habitaciones.editar", permisos).permitida,
+    darDeBajaHabitacion: ofertaDe("habitaciones.dar_de_baja", permisos).permitida,
+    reactivarHabitacion: ofertaDe("habitaciones.reactivar", permisos).permitida,
+  };
+}

@@ -262,4 +262,59 @@ describe.skipIf(base === null)("reservas: alcance entre sucursales de la misma e
       ]),
     ).toBe(0);
   });
+
+  it("FILTRO POR SUCURSAL: pedir la propia trae solo lo de ella; pedir la otra es SUCURSAL_FUERA_DE_ALCANCE y no trae nada", async () => {
+    const propio = valor(await crearTipo(deNorte, norte)).tipo;
+    valor(await crearHabitacion(deNorte, norte, propio.id));
+    const tipos = valor(
+      await consultas.listarTiposDeHabitacion(deNorte(), {
+        sucursalId: norte,
+        incluirInactivos: true,
+      }),
+    );
+    const habitaciones = valor(
+      await consultas.listarHabitaciones(deNorte(), {
+        sucursalId: norte,
+        incluirDadasDeBaja: true,
+      }),
+    );
+    expect(tipos.some((x) => x.tipo.id === propio.id)).toBe(true);
+    expect(tipos.every((x) => x.tipo.sucursalId === norte)).toBe(true);
+    expect(habitaciones.length).toBeGreaterThan(0);
+    expect(habitaciones.every((x) => x.habitacion.sucursalId === norte)).toBe(true);
+    expect(
+      error(await consultas.listarTiposDeHabitacion(deNorte(), { sucursalId: m.sucursal })),
+    ).toBe("SUCURSAL_FUERA_DE_ALCANCE");
+    expect(error(await consultas.listarHabitaciones(deNorte(), { sucursalId: m.sucursal }))).toBe(
+      "SUCURSAL_FUERA_DE_ALCANCE",
+    );
+  });
+
+  it("FILTRO POR SUCURSAL: quien opera en todas (el gerente) pide una y no ve las de la otra; una sucursal que no es un id es IDENTIFICADOR_INVALIDO", async () => {
+    const deLaPrimera = valor(await crearTipo(m.ctx, m.sucursal)).tipo;
+    const deNorteTipo = valor(await crearTipo(deNorte, norte)).tipo;
+    const soloNorte = valor(
+      await consultas.listarTiposDeHabitacion(m.ctx(), {
+        sucursalId: norte,
+        incluirInactivos: true,
+      }),
+    );
+    expect(soloNorte.some((x) => x.tipo.id === deNorteTipo.id)).toBe(true);
+    expect(soloNorte.some((x) => x.tipo.id === deLaPrimera.id)).toBe(false);
+    const soloLaPrimera = valor(
+      await consultas.listarHabitaciones(m.ctx(), {
+        sucursalId: m.sucursal,
+        incluirDadasDeBaja: true,
+      }),
+    );
+    expect(soloLaPrimera.every((x) => x.habitacion.sucursalId === m.sucursal)).toBe(true);
+    for (const malo of ["", "todas", "1"]) {
+      expect(error(await consultas.listarTiposDeHabitacion(m.ctx(), { sucursalId: malo }))).toBe(
+        "IDENTIFICADOR_INVALIDO",
+      );
+      expect(error(await consultas.listarHabitaciones(m.ctx(), { sucursalId: malo }))).toBe(
+        "IDENTIFICADOR_INVALIDO",
+      );
+    }
+  });
 });
