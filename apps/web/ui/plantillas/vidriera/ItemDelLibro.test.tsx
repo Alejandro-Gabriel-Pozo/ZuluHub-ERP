@@ -40,7 +40,7 @@ const COMPONENTES = [
     "ItemDeVidriera",
     (alAbrir: () => void) => (
       <ul>
-        <ItemDeVidriera producto={producto} textos={TEXTOS} alAbrir={alAbrir} />
+        <ItemDeVidriera producto={producto} textos={TEXTOS} alAbrir={alAbrir} prioridad={false} />
       </ul>
     ),
   ],
@@ -57,7 +57,15 @@ describe.each(COMPONENTES)("%s al tocar el plato", (_nombre, dibujar) => {
   });
 
   it("sin `showModal` no abre nada y deja seguir al enlace (la página del producto)", async () => {
-    vi.spyOn(HTMLDialogElement.prototype, "showModal", "get").mockReturnValue(undefined as never);
+    const original = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "showModal");
+    Object.defineProperty(HTMLDialogElement.prototype, "showModal", {
+      value: undefined,
+      configurable: true,
+    });
+    cierres.push(() => {
+      if (original !== undefined)
+        Object.defineProperty(HTMLDialogElement.prototype, "showModal", original);
+    });
     const alAbrir = vi.fn();
     const { navego } = anotarSiNavega();
     await render(dibujar(alAbrir));
