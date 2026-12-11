@@ -53,9 +53,9 @@ describe.skipIf(base === null)(
     const mesaConPedido = async (numero: number, columna: number) => {
       await ir(pagina, "/salon/mesas/nueva");
       await pagina.getByLabel("Número", { exact: true }).fill(String(numero));
-      await pagina.getByLabel("Columna", { exact: true }).fill(String(columna));
-      await pagina.getByLabel("Fila", { exact: true }).fill("2");
-      await pagina.getByLabel("Sillas", { exact: true }).fill("4");
+      await pagina.getByLabel(/^Columna/).fill(String(columna));
+      await pagina.getByLabel(/^Fila/).fill("2");
+      await pagina.getByLabel(/^Sillas/).fill("4");
       await pagina.getByRole("button", { name: "Guardar" }).click();
       await pagina.waitForURL("**/salon/mesas");
       await ir(pagina, "/salon");
