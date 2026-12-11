@@ -3,7 +3,7 @@
 import { useActionState, useState, useTransition } from "react";
 import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
-import { CampoDeArchivo } from "../../componentes/CampoDeArchivo.cliente";
+import { CampoDeArchivo } from "../../componentes/CampoDeArchivo";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { ProveedorDeEnvioDeFormulario } from "../../patrones/EnvioDeFormulario.cliente";

@@ -327,7 +327,7 @@ export const DATOS_DE_VENTA_SIN_EMISION = {
           "Pedernal-docs, `11-especificaciones/briefs/ventas/FICHA-CVC-7c-importador-desde-arca.md` §1 (maqueta v14, DEC-CVC-012; PR-CVC-7 §8); aceptada por delegación de pantallas (fila 174); quién: gerente y administrador (ventas_cargadas.importar)",
       },
     ],
-    consumidores: [FORMULARIO_DEL_IMPORTADOR],
+    consumidores: [FORMULARIO_DEL_IMPORTADOR, "apps/web/ui/componentes/CampoDeArchivo.test.tsx"],
     ponerPor: ["ventas_cargadas.importar"],
     requiere: REQUIERE,
   },

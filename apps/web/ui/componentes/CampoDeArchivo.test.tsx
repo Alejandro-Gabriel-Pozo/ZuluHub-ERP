@@ -2,14 +2,14 @@ import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import { violacionesDeAccesibilidad } from "../pruebas/ayudas";
-import { CampoDeArchivo } from "./CampoDeArchivo.cliente";
+import { CampoDeArchivo } from "./CampoDeArchivo";
 
 describe("CampoDeArchivo", () => {
   it("la etiqueta es visible y nombra al selector; elegir un archivo lo entrega, sin leerlo", async () => {
     const alElegir = vi.fn<(archivo: File | null) => void>();
     await render(
       <CampoDeArchivo
-        dato="pendiente"
+        dato="archivo-del-reporte-de-arca"
         etiqueta="Reporte"
         nombre="archivo"
         aceptar=".csv,.xlsx"
@@ -29,7 +29,7 @@ describe("CampoDeArchivo", () => {
   it("el error y la ayuda se asocian por ARIA y el campo se marca inválido", async () => {
     await render(
       <CampoDeArchivo
-        dato="pendiente"
+        dato="archivo-del-reporte-de-arca"
         etiqueta="Reporte"
         nombre="archivo"
         ayuda="Excel o CSV."
@@ -47,7 +47,7 @@ describe("CampoDeArchivo", () => {
   it("deshabilitado no se puede usar y lo obligatorio se marca con texto", async () => {
     await render(
       <CampoDeArchivo
-        dato="pendiente"
+        dato="archivo-del-reporte-de-arca"
         etiqueta="Reporte"
         nombre="archivo"
         deshabilitado

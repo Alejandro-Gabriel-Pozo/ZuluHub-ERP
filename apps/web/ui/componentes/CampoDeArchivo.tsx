@@ -1,5 +1,3 @@
-"use client";
-
 import type { DatoDeCampo } from "../../../../src/capacidades/datos/registro";
 import { CajaDeCampo } from "./CajaDeCampo";
 import estilos from "./CampoDeArchivo.module.css";
