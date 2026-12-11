@@ -100,9 +100,9 @@ export const FICHA_DE_FICHA_DE_PRODUCTO = {
       usos: ["aviso arriba de la ficha y de los precios del producto, una vez, tras guardar"],
       fuente: {
         decidio:
-          "el dueño, por delegación (decisiones-del-dueno-2026-11.md, filas 173 y 174): el orquestador aceptó el texto y el patrón de aviso tras guardar el 11/12/2026; DEC-CAT-036 (hallazgo H17 del informe de Usuario 0)",
+          "el dueño, por delegación (decisiones-del-dueno-2026-11.md, filas 173 y 174): el orquestador aceptó el texto y el patrón de aviso tras guardar el 11/12/2026; DEC-CAT-037 (hallazgo H17 del informe de Usuario 0)",
         donde:
-          "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md filas 173 y 174; arquitectura/decisiones/registro/DEC-CAT-036.json",
+          "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md filas 173 y 174; arquitectura/decisiones/registro/DEC-CAT-037.json",
       },
     },
     "catalogo.accion.desactivar": {
