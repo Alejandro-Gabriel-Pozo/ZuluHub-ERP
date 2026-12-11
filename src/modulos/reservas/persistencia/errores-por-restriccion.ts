@@ -18,6 +18,7 @@ export const ERRORES_DE_RESERVAS_POR_RESTRICCION: Readonly<Record<string, string
   // Su capacidad, con vigencia.
   capacidad_de_categoria_pkey: "NO_TRADUCIDA",
   capacidad_vigencia_uk: "CAPACIDAD_YA_CARGADA",
+  capacidad_empresa_fkey: "NO_TRADUCIDA",
   capacidad_categoria_fkey: "TIPO_NO_ENCONTRADO",
   capacidad_cargada_por_fkey: "NO_TRADUCIDA",
   capacidad_fecha_ck: "FECHA_INVALIDA",
@@ -38,6 +39,7 @@ export const ERRORES_DE_RESERVAS_POR_RESTRICCION: Readonly<Record<string, string
   // El tipo de cada habitación, con vigencia.
   categoria_del_recurso_pkey: "NO_TRADUCIDA",
   categoria_del_recurso_vigencia_uk: "TIPO_YA_ASIGNADO",
+  categoria_del_recurso_empresa_fkey: "NO_TRADUCIDA",
   categoria_del_recurso_recurso_fkey: "HABITACION_NO_ENCONTRADA",
   categoria_del_recurso_categoria_fkey: "TIPO_NO_ENCONTRADO",
   categoria_del_recurso_asignada_por_fkey: "NO_TRADUCIDA",
