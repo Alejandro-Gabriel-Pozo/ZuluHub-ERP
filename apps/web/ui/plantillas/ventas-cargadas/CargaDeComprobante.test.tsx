@@ -77,9 +77,16 @@ describe("el botón «Cargar comprobante» de la lista", () => {
     cargar: true,
     administrarPuntos: false,
     administrarConceptos: false,
+    importar: false,
+    anular: false,
   };
   const textosDeLaLista = textosDeVentasCargadas();
-  const rutas = { puntos: "/p", conceptos: "/c", cargar: "/ventas-cargadas/cargar" };
+  const rutas = {
+    puntos: "/p",
+    conceptos: "/c",
+    cargar: "/ventas-cargadas/cargar",
+    importar: "/ventas-cargadas/importar",
+  };
 
   it("con `cargar` es un enlace a la pantalla, aunque no pueda administrar nada", async () => {
     await render(

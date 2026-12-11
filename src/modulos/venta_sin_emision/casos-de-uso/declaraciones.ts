@@ -2,6 +2,8 @@ import type { DeclaracionDeCasoDeUso } from "../../../capacidades/permisos/decla
 
 const ARCHIVO_DE_PRUEBAS = "test/integracion/venta-sin-emision-puntos-y-conceptos.test.ts";
 const ARCHIVO_DE_PRUEBAS_DE_LOS_VINCULOS = "test/integracion/venta-sin-emision-vinculos.test.ts";
+const ARCHIVO_DE_PRUEBAS_DE_LA_IMPORTACION =
+  "test/integracion/venta-sin-emision-importacion.test.ts";
 const ARCHIVO_DE_PRUEBAS_DEL_COMPROBANTE =
   "test/integracion/venta-sin-emision-comprobantes.test.ts";
 
@@ -130,6 +132,27 @@ export const DECLARACIONES = {
       prueba: {
         archivo: ARCHIVO_DE_PRUEBAS_DE_LOS_VINCULOS,
         it: "desvincular dos veces el mismo cobro: la segunda devuelve yaEstaba y no escribe ni audita; quedan quién, cuándo y el motivo",
+      },
+    },
+  },
+  // CVC-7b: importar comprobantes de ARCA. Subir el mismo archivo devuelve la misma importación; el lote tiene la clave primaria como idempotencia.
+  previsualizarImportacion: {
+    accion: "ventas_cargadas.importar",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: ARCHIVO_DE_PRUEBAS_DE_LA_IMPORTACION,
+        it: "subir dos veces el mismo archivo devuelve la misma importación y una sola auditoría",
+      },
+    },
+  },
+  confirmarUnLoteDeImportacion: {
+    accion: "ventas_cargadas.importar",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: ARCHIVO_DE_PRUEBAS_DE_LA_IMPORTACION,
+        it: "confirmar dos veces el mismo lote deja uno solo: la segunda devuelve yaEstaba y no escribe ni audita",
       },
     },
   },

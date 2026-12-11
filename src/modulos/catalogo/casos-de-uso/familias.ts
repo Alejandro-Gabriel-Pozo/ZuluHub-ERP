@@ -2,6 +2,10 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { vendeLaClase } from "../dominio/clases";
 import { hayLugarEnLaFamilia, nombreDeFamiliaDesdeTexto } from "../dominio/familia";
+import {
+  esFormaDeLaFamiliaEnLaCarta,
+  type FormaDeLaFamiliaEnLaCarta,
+} from "../../../capacidades/experiencia/vidriera/formas-de-familia";
 import { esUuid } from "../dominio/identificadores";
 import { autorizar, exigirAlcanceTotal, traducir } from "./comun";
 import type { DependenciasDeCatalogo } from "./contrato";
@@ -29,6 +33,8 @@ export type EntradaDeEditarFamilia = Readonly<{
   agruparEnCarta?: boolean;
   agruparEnPos?: boolean;
   activa?: boolean;
+  /** Cómo se muestra en la carta pública (una de las tres formas); sin ella no cambia. No hay valor para «volver al automático»: lo que nadie tocó queda en la regla automática. */
+  formaEnLaCarta?: FormaDeLaFamiliaEnLaCarta;
 }>;
 export type SalidaDeEditarFamilia = Readonly<{ version: number; yaEstaba: boolean }>;
 
@@ -123,6 +129,11 @@ export function armarEditarFamilia(dependencias: DependenciasDeCatalogo) {
         const nombre =
           entrada.nombre === undefined ? null : nombreDeFamiliaDesdeTexto(entrada.nombre);
         if (nombre !== null && !nombre.ok) return nombre;
+        if (
+          entrada.formaEnLaCarta !== undefined &&
+          !esFormaDeLaFamiliaEnLaCarta(entrada.formaEnLaCarta)
+        )
+          return err("FORMA_DE_FAMILIA_INVALIDA");
         const actual = await tx.familias.bloquear(empresaId, entrada.familiaId);
         if (actual === null) return err("FAMILIA_NO_ENCONTRADA");
         const deseada = {
@@ -131,12 +142,14 @@ export function armarEditarFamilia(dependencias: DependenciasDeCatalogo) {
           agruparEnCarta: entrada.agruparEnCarta ?? actual.agruparEnCarta,
           agruparEnPos: entrada.agruparEnPos ?? actual.agruparEnPos,
           activa: entrada.activa ?? actual.activa,
+          formaEnLaCarta: entrada.formaEnLaCarta ?? actual.formaEnLaCarta,
         };
         const igual =
           deseada.nombre === actual.nombre &&
           deseada.agruparEnCarta === actual.agruparEnCarta &&
           deseada.agruparEnPos === actual.agruparEnPos &&
-          deseada.activa === actual.activa;
+          deseada.activa === actual.activa &&
+          deseada.formaEnLaCarta === actual.formaEnLaCarta;
         if (igual) return ok({ version: actual.version, yaEstaba: true });
         if (actual.version !== entrada.versionEsperada) return err("VERSION_DESACTUALIZADA");
         const nueva = await tx.familias.actualizar(
@@ -157,12 +170,14 @@ export function armarEditarFamilia(dependencias: DependenciasDeCatalogo) {
             agruparEnCarta: actual.agruparEnCarta,
             agruparEnPos: actual.agruparEnPos,
             activa: actual.activa,
+            formaEnLaCarta: actual.formaEnLaCarta,
           },
           despues: {
             nombre: nueva.nombre,
             agruparEnCarta: nueva.agruparEnCarta,
             agruparEnPos: nueva.agruparEnPos,
             activa: nueva.activa,
+            formaEnLaCarta: nueva.formaEnLaCarta,
           },
         });
         return ok({ version: nueva.version, yaEstaba: false });

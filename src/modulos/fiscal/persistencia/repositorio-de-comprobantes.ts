@@ -6,10 +6,10 @@ import { precioUnitarioATexto } from "../../../primitivas/dinero/precio-unitario
 import type { Cuit } from "../../../primitivas/identificacion-fiscal/cuit";
 import { type EmpresaId } from "../../../primitivas/identificadores/marca";
 import { err, ok } from "../../../primitivas/resultado/resultado";
-import { TIPOS_DE_COMPROBANTE, claseDeComprobante } from "../dominio/comprobante-emitido";
+import { claseDeComprobante } from "../dominio/comprobante-emitido";
 import { comprobanteId, type ComprobanteId } from "../dominio/identificadores";
 import { type FilaDeComprobante } from "./fila-de-comprobante";
-import { deLaLista, exigir } from "./ayudas-de-repositorio";
+import { exigir, tipoDeComprobanteDeLaBase } from "./ayudas-de-repositorio";
 import type { FiscalDb } from "./tablas";
 
 import {
@@ -113,7 +113,7 @@ export function crearRepositorioDeComprobantes(db: Kysely<FiscalDb>): Repositori
       }
       aso = {
         id: comprobanteId(asociado.id),
-        tipo: deLaLista(TIPOS_DE_COMPROBANTE, asociado.tipo_comprobante, "tipo de comprobante"),
+        tipo: tipoDeComprobanteDeLaBase(asociado.tipo_comprobante),
         puntoDeVenta: asociado.punto_de_venta_numero,
         numero: BigInt(exigir(asociado.numero, "numero del asociado")),
         cuit: asociado.emisor_cuit as Cuit,

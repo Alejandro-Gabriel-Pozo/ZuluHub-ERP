@@ -26,6 +26,7 @@ export function textosDeVentasCargadas(): TextosDeVentasCargadas {
     titulo: texto({}, "roles.modulo.venta_sin_emision"),
     administrar: texto({}, "ventas_cargadas.accion.administrar"),
     cargar: texto({}, "ventas_cargadas.accion.cargar"),
+    importar: texto({}, "ventas_cargadas.importar.titulo"),
     cerrar: texto({}, "vidriera.producto.cerrar"),
     elegir: texto({}, "selector.elegir_una_opcion"),
     puntosTitulo: texto({}, "ventas_cargadas.puntos.titulo"),

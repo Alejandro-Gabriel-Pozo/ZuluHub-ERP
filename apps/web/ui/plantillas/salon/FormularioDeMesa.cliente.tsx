@@ -92,6 +92,7 @@ export function FormularioDeMesa({ formulario, accion }: PropsDeFormularioDeMesa
               alCambiar={setSillas}
               inputMode="numeric"
               autoComplete="off"
+              obligatorio={formulario.obligatorio}
             />
             <Campo
               dato="columna-de-mesa"
@@ -101,6 +102,7 @@ export function FormularioDeMesa({ formulario, accion }: PropsDeFormularioDeMesa
               alCambiar={setColumna}
               inputMode="numeric"
               autoComplete="off"
+              obligatorio={formulario.obligatorio}
             />
             <Campo
               dato="fila-de-mesa"
@@ -110,6 +112,7 @@ export function FormularioDeMesa({ formulario, accion }: PropsDeFormularioDeMesa
               alCambiar={setFila}
               inputMode="numeric"
               autoComplete="off"
+              obligatorio={formulario.obligatorio}
             />
             {resultado.error === null ? null : <ErrorDeRespuesta error={resultado.error} />}
             <div className={estilos["acciones"]}>

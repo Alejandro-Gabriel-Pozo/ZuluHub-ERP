@@ -5,6 +5,7 @@ import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/re
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { Boton } from "../../componentes/Boton.cliente";
 import { Campo } from "../../componentes/Campo";
+import { Casilla } from "../../componentes/Casilla";
 import { Selector } from "../../componentes/Selector";
 import { BotonDeEnvio } from "../../patrones/BotonDeEnvio.cliente";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
@@ -29,7 +30,7 @@ const SIN_ERROR: Readonly<{ error: ErrorPublico | null }> = { error: null };
 
 /**
  * El alta de un producto (maqueta `productos.html`, «Nuevo producto»): la clase, el nombre, el nombre de cocina, los códigos, la unidad, la alícuota y la sección, en ese orden
- * (cocina, alícuota y sección solo si la clase se vende). La validez la decide el servidor: acá no se valida nada. Un error que apunta a un campo se asocia a ese campo
+ * (cocina, alícuota y sección solo si la clase se vende) y, para la reventa y a quien puede controlar stock, «Se controla el stock» (sin tildar; sin diálogo: un producto nuevo no tiene existencia ni cuentas). La validez la decide el servidor: acá no se valida nada. Un error que apunta a un campo se asocia a ese campo
  * (`aria-describedby`); el resto sale debajo con el patrón común. Repetir el envío no duplica: la clave de creación va ligada a la acción (la fijó la página) y el botón solo ignora el
  * segundo toque. Lo que una clase que no se vende no lleva no se muestra, y por eso no se manda.
  */
@@ -47,6 +48,7 @@ export function FormularioDeAltaDeProducto({
   const [unidad, setUnidad] = useState(alta.unidad.valorInicial);
   const [alicuota, setAlicuota] = useState("");
   const [seccion, setSeccion] = useState("");
+  const [controlado, setControlado] = useState(false);
 
   const seVende = alta.clase.queSeVenden.includes(clase);
   const error = resultado.error;
@@ -137,6 +139,15 @@ export function FormularioDeAltaDeProducto({
               alCambiar={setSeccion}
               opciones={alta.seccion.opciones}
               textoDeElegir={alta.textoDeElegir}
+            />
+          ) : null}
+          {alta.controlDeStock !== null && clase === alta.controlDeStock.clase ? (
+            <Casilla
+              dato="control-de-stock-de-producto"
+              etiqueta={alta.controlDeStock.etiqueta}
+              nombre="seControlaElStock"
+              marcada={controlado}
+              alCambiar={setControlado}
             />
           ) : null}
           {sinCampo ? <ErrorDeRespuesta error={error} /> : null}

@@ -103,12 +103,20 @@ const ID = "0b9f6a1e-2c3d-4e5f-8a7b-9c0d1e2f3a4b";
 const SECCION = "5c1d2e3f-4a5b-4c6d-8e7f-0a1b2c3d4e5f";
 const RUTA = "../../apps/web/app/s/app/(operacion)/catalogo/productos/[id]/page";
 const cargar = (): Promise<{
-  default: (p: { params: Promise<{ id: string }> }) => Promise<unknown>;
+  default: (p: {
+    params: Promise<{ id: string }>;
+    searchParams: Promise<Record<string, string | string[] | undefined>>;
+  }) => Promise<unknown>;
 }> => import(/* @vite-ignore */ RUTA);
 
-const html = async (id = ID) => {
+const html = async (id = ID, direccion: Record<string, string | string[] | undefined> = {}) => {
   const { default: Pagina } = await cargar();
-  return renderToStaticMarkup((await Pagina({ params: Promise.resolve({ id }) })) as ReactNode);
+  return renderToStaticMarkup(
+    (await Pagina({
+      params: Promise.resolve({ id }),
+      searchParams: Promise.resolve(direccion),
+    })) as ReactNode,
+  );
 };
 const texto = async (id?: string) => (await html(id)).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
 
@@ -245,6 +253,19 @@ describe("la página de la ficha de datos de un producto", () => {
         { texto: "Ocultar en toda la empresa", apagado: true },
       ]);
     });
+  });
+
+  it("la ficha: con ?guardado=1 se ve «Guardado» UNA vez, como aviso de estado; sin la marca o con cualquier otro valor no se ve nada", async () => {
+    const con = await html(ID, { guardado: "1" });
+    expect(con.match(/Guardado/g)).toHaveLength(1);
+    expect(con).toMatch(/role="status"[^>]*>(?:(?!<\/div>).)*Guardado/s);
+    for (const valor of [undefined, "", "0", "2", "true", "uno", ["1", "1"], ["1"]]) {
+      const sin = await html(ID, { guardado: valor });
+      expect(sin).not.toContain("Guardado");
+    }
+    expect(await html(ID, {})).not.toContain("Guardado");
+    // El resto de la pantalla no cambia por la marca (el botón «Guardar» sigue, una vez).
+    expect((con.match(/>Guardar</g) ?? []).length).toBe(1);
   });
 
   it("un solo h1, el nombre del producto, y los campos en el orden de la maqueta", async () => {

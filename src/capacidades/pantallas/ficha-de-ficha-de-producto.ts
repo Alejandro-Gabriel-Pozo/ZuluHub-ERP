@@ -13,7 +13,7 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
  *  2. La casilla no se dibuja para el elaborado ni el vendible (la maqueta la dibuja para toda clase salvo vendible): hasta que exista producción rige E5 S-6 / E6 S-5 (DDD fila 91, resuelto por el
  *     ingeniero el 12/11/2026, a corregir por el dueño). Revertirlo cuesta cambiar `seControlaStockLaClase`.
  *  3. Sin permiso (`articulos.controlar`) la casilla se ve apagada con su estado real, sin texto extra (Interfaz sobria): decide el servidor al guardar.
- *  4. La casilla nace sin tildar y el alta no la ofrece (DDD filas 100 y 104).
+ *  4. La casilla nace sin tildar; el alta la ofrece solo para la reventa y a quien puede controlar stock (H9 de Usuario 0; DDD filas 100 y 104 decían que no).
  *  5. Cambiar la casilla abre un diálogo de confirmación (pedido del dueño, 20/11/2026; DEC-0813): título «Se controla el stock», una frase por sentido, «Confirmar» y «Cancelar». Aplica el valor a la
  *     casilla; no guarda (el guardado es «Guardar»). Cancelar la deja como estaba.
  */
@@ -51,6 +51,8 @@ export const FICHA_DE_FICHA_DE_PRODUCTO = {
     "apps/web/app/s/app/(operacion)/catalogo/productos/[id]/page.tsx",
     "apps/web/app/s/app/acciones-de-productos.ts",
     "apps/web/servidor/ficha-de-producto.ts",
+    "apps/web/ui/patrones/AvisoDeGuardado.cliente.tsx",
+    "apps/web/ui/patrones/guardado.ts",
     "apps/web/servidor/control-de-stock.ts",
     "apps/web/servidor/estado-de-producto.ts",
     "apps/web/app/s/app/acciones-de-estado-de-producto.ts",
@@ -94,6 +96,15 @@ export const FICHA_DE_FICHA_DE_PRODUCTO = {
   estados: { ERROR: "catalogo.error.accion_no_permitida" },
   textos: {
     "catalogo.accion.guardar": { usos: ["botón único de la ficha"], fuente: DEL_DUENO },
+    "catalogo.ficha.guardada": {
+      usos: ["aviso arriba de la ficha y de los precios del producto, una vez, tras guardar"],
+      fuente: {
+        decidio:
+          "el dueño, por delegación (decisiones-del-dueno-2026-11.md, filas 173 y 174): el orquestador aceptó el texto y el patrón de aviso tras guardar el 11/12/2026; DEC-CAT-037 (hallazgo H17 del informe de Usuario 0)",
+        donde:
+          "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md filas 173 y 174; arquitectura/decisiones/registro/DEC-CAT-037.json",
+      },
+    },
     "catalogo.accion.desactivar": {
       usos: [
         "botón del estado, con el producto activo (con existencia o conteo abierto el servidor lo frena)",
@@ -122,6 +133,10 @@ export const FICHA_DE_FICHA_DE_PRODUCTO = {
     },
     "catalogo.control_de_stock.activar": {
       usos: ["cuerpo del diálogo que confirma al tildar «Se controla el stock»"],
+      fuente: DEL_DUENO,
+    },
+    "catalogo.control_de_stock.activar_sin_receta": {
+      usos: ["cuerpo del diálogo que confirma al tildar «Se controla el stock» en una reventa"],
       fuente: DEL_DUENO,
     },
     "catalogo.control_de_stock.apagar": {

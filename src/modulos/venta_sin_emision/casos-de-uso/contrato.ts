@@ -8,6 +8,7 @@ import type { RepositorioDeComprobantesCargados } from "../persistencia/reposito
 import type { LecturasDeComprobantes } from "../persistencia/lecturas-de-comprobantes";
 import type { LecturasDeControles } from "../persistencia/lecturas-de-controles";
 import type { LecturasParaCargar } from "../persistencia/lecturas-para-cargar";
+import type { RepositorioDeImportaciones } from "../persistencia/repositorio-de-importaciones";
 import type { RepositorioDeVinculos } from "../persistencia/repositorio-de-vinculos";
 import type { RepositorioDeConceptos } from "../persistencia/repositorio-de-conceptos";
 import type { RepositorioDePuntosExternos } from "../persistencia/repositorio-de-puntos";
@@ -22,6 +23,8 @@ export type TxDeVentaSinEmision = LecturaDeEstados &
     conceptosDeVentaCargada: RepositorioDeConceptos;
     comprobantesCargados: RepositorioDeComprobantesCargados;
     vinculosDeCobros: RepositorioDeVinculos;
+    /** Las importaciones de comprobantes de ARCA y sus lotes (CVC-7b). */
+    importaciones: RepositorioDeImportaciones;
     /** Solo lectura: los controles de huecos, de facturas sin cobro vinculado, de diferencias contra la caja y de cobros para vincular (CVC-4a-2). */
     lecturasDeControles: LecturasDeControles;
     /** Solo lectura: la lista y el detalle de los comprobantes cargados (CVC-3b-1). */

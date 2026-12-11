@@ -1,0 +1,492 @@
+{
+  "ventas_cargadas.importar.titulo": {
+    "porDefecto": "Subir reporte descargado de ARCA",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-importar-comprobantes.ts",
+        "nombre": "textosDeImportarComprobantes"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-ventas-cargadas.ts",
+        "nombre": "textosDeVentasCargadas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.importar.archivo": {
+    "porDefecto": "Reporte descargado de ARCA",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-importar-comprobantes.ts",
+        "nombre": "textosDeImportarComprobantes"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.importar.elegir": {
+    "porDefecto": "Elegí el archivo",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-importar-comprobantes.ts",
+        "nombre": "textosDeImportarComprobantes"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.importar.ver_vista_previa": {
+    "porDefecto": "Ver vista previa",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-importar-comprobantes.ts",
+        "nombre": "textosDeImportarComprobantes"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.importar.validar": {
+    "porDefecto": "Confirmar importación",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-importar-comprobantes.ts",
+        "nombre": "textosDeImportarComprobantes"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.importar.validada": {
+    "porDefecto": "Importación confirmada",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-importar-comprobantes.ts",
+        "nombre": "textosDeImportarComprobantes"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.importar.importadas": {
+    "porDefecto": "Importadas",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-importar-comprobantes.ts",
+        "nombre": "textosDeImportarComprobantes"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.importar.con_problemas_no_se_importan": {
+    "porDefecto": "Las que tienen problemas no se importan.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-importar-comprobantes.ts",
+        "nombre": "textosDeImportarComprobantes"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.importar.mismo_archivo": {
+    "porDefecto": "Subir el mismo archivo otra vez no duplica ni pisa lo ya completado.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-importar-comprobantes.ts",
+        "nombre": "textosDeImportarComprobantes"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.importar.nuevas": {
+    "porDefecto": "Nuevas",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-importar-comprobantes.ts",
+        "nombre": "textosDeImportarComprobantes"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.importar.ya_cargadas": {
+    "porDefecto": "Ya cargadas",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-importar-comprobantes.ts",
+        "nombre": "textosDeImportarComprobantes"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.importar.con_problemas": {
+    "porDefecto": "Con problemas",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-importar-comprobantes.ts",
+        "nombre": "textosDeImportarComprobantes"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.importar.no_se_modifica": {
+    "porDefecto": "No se modifica lo que ya está cargado.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-importar-comprobantes.ts",
+        "nombre": "textosDeImportarComprobantes"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.importar.punto_no_registrado": {
+    "porDefecto": "Punto de venta no registrado",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-importar-comprobantes.ts",
+        "nombre": "textosDeImportarComprobantes"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.importar.importe_invalido": {
+    "porDefecto": "Importe inválido",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-importar-comprobantes.ts",
+        "nombre": "textosDeImportarComprobantes"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.importar.fecha_invalida": {
+    "porDefecto": "Fecha inválida",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-importar-comprobantes.ts",
+        "nombre": "textosDeImportarComprobantes"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.importar.moneda_distinta": {
+    "porDefecto": "Moneda distinta de pesos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-importar-comprobantes.ts",
+        "nombre": "textosDeImportarComprobantes"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.importar.documento_invalido": {
+    "porDefecto": "Documento inválido",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-importar-comprobantes.ts",
+        "nombre": "textosDeImportarComprobantes"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.importar.repetido_en_archivo": {
+    "porDefecto": "Número repetido en el archivo",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-importar-comprobantes.ts",
+        "nombre": "textosDeImportarComprobantes"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.importar.ver_restantes": {
+    "porDefecto": "Ver las {n} restantes",
+    "marcadores": ["n"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-importar-comprobantes.ts",
+        "nombre": "textosDeImportarComprobantes"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.importar.descartar": {
+    "porDefecto": "Descartar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-importar-comprobantes.ts",
+        "nombre": "textosDeImportarComprobantes"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.importar.ir_a_puntos": {
+    "porDefecto": "Ir a Puntos de venta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-importar-comprobantes.ts",
+        "nombre": "textosDeImportarComprobantes"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.importar.nada_nuevo": {
+    "porDefecto": "No hay nada nuevo para importar.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-importar-comprobantes.ts",
+        "nombre": "textosDeImportarComprobantes"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.importar.error.formato": {
+    "porDefecto": "El archivo no tiene el formato esperado",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-importar-comprobantes.ts",
+        "nombre": "textosDeImportarComprobantes"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-054"
+    }
+  },
+  "ventas_cargadas.importar.error.faltan": {
+    "porDefecto": "Faltan las columnas {lista}",
+    "marcadores": ["lista"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-importar-comprobantes.ts",
+        "nombre": "textosDeImportarComprobantes"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-054"
+    }
+  },
+  "ventas_cargadas.importar.error.sobran": {
+    "porDefecto": "Sobran las columnas {lista}",
+    "marcadores": ["lista"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-importar-comprobantes.ts",
+        "nombre": "textosDeImportarComprobantes"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-054"
+    }
+  },
+  "ventas_cargadas.importar.error.otro_cuit": {
+    "porDefecto": "El archivo es de otro CUIT",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-importar-comprobantes.ts",
+        "nombre": "textosDeImportarComprobantes"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-054"
+    }
+  },
+  "ventas_cargadas.importar.error.no_se_pudo_leer": {
+    "porDefecto": "No se pudo leer el archivo",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-importar-comprobantes.ts",
+        "nombre": "textosDeImportarComprobantes"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-054"
+    }
+  },
+  "ventas_cargadas.importar.error.demasiado_grande": {
+    "porDefecto": "El archivo es demasiado grande",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-importar-comprobantes.ts",
+        "nombre": "textosDeImportarComprobantes"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-054"
+    }
+  },
+  "ventas_cargadas.importar.problema.tipo_no_soportado": {
+    "porDefecto": "Tipo de comprobante no soportado",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-importar-comprobantes.ts",
+        "nombre": "textosDeImportarComprobantes"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-054"
+    }
+  },
+  "ventas_cargadas.importar.problema.rango": {
+    "porDefecto": "Rango de números",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-importar-comprobantes.ts",
+        "nombre": "textosDeImportarComprobantes"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-054"
+    }
+  },
+  "ventas_cargadas.importar.problema.signo": {
+    "porDefecto": "Signo no esperado en una nota",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-importar-comprobantes.ts",
+        "nombre": "textosDeImportarComprobantes"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-054"
+    }
+  },
+  "ventas_cargadas.importar.problema.dato_invalido": {
+    "porDefecto": "Dato inválido",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-importar-comprobantes.ts",
+        "nombre": "textosDeImportarComprobantes"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-054"
+    }
+  },
+  "ventas_cargadas.importar.problema.fila_mal_formada": {
+    "porDefecto": "Fila mal formada",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-importar-comprobantes.ts",
+        "nombre": "textosDeImportarComprobantes"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-054"
+    }
+  },
+  "ventas_cargadas.importar.problema.otra_sucursal": {
+    "porDefecto": "Punto de venta de otra sucursal",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-importar-comprobantes.ts",
+        "nombre": "textosDeImportarComprobantes"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-054"
+    }
+  },
+  "ventas_cargadas.importar.problema.cambiar_sucursal": {
+    "porDefecto": "Cambiá a esa sucursal y volvé a subir el archivo.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-importar-comprobantes.ts",
+        "nombre": "textosDeImportarComprobantes"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-054"
+    }
+  },
+  "ventas_cargadas.importar.lote.no_se_pudo": {
+    "porDefecto": "No se pudo importar este punto de venta. Volvé a confirmar: lo ya importado no se repite.",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-importar-comprobantes.ts",
+        "nombre": "textosDeImportarComprobantes"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-054"
+    }
+  }
+}
