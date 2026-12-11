@@ -491,13 +491,13 @@ describe.skipIf(base === null)("salón: figuras del plano", () => {
         }),
       ).toEqual({ ok: false, error: "FIGURA_NO_ENCONTRADA" });
     }
-    // El id de una figura de otra empresa no se reusa: no se escribe nada y no se toca la figura de la otra.
+    // El id de una figura de otra empresa no se reusa: no se escribe nada, no se toca la de la otra y NO se revela que existe (el mismo error de un pedido inválido, sin «en uso»).
     expect(
       await m.salon.guardarElPlano(otra.gerente, {
         sucursalId: otra.sucursal,
         cambios: [alta(id, "PARED", 14, 8, 1, 2)],
       }),
-    ).toEqual({ ok: false, error: "FIGURA_ID_EN_USO" });
+    ).toEqual({ ok: false, error: "PLANO_PEDIDO_INVALIDO" });
     expect(await m.contar("select count(*) as n from figura_de_salon where id = $1", [id])).toBe(1);
     expect(
       await m.contar(

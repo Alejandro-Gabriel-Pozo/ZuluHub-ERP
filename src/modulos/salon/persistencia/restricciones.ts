@@ -10,8 +10,8 @@ export const ERRORES_DE_SALON_POR_RESTRICCION: Readonly<Record<string, string>> 
   figura_celda_ocupada_uk: "FIGURA_SUPERPUESTA_AL_GUARDAR",
   figura_celda_pisa_mesa: "FIGURA_PISA_UNA_MESA_AL_GUARDAR",
   mesa_celda_pisa_figura: "MESA_PISA_UNA_FIGURA_AL_GUARDAR",
-  // Un id de otra empresa (la clave es global): no se reusa ni se dice de quién es.
-  figura_de_salon_pkey: "FIGURA_ID_EN_USO",
+  // Un id de otra empresa (la clave es global): no se reusa y NO se dice que existe; sale el pedido inválido de siempre.
+  figura_de_salon_pkey: "PLANO_PEDIDO_INVALIDO",
   figura_id_empresa_uk: "NO_TRADUCIDA",
   figura_empresa_fkey: "NO_TRADUCIDA",
   figura_sucursal_fkey: "NO_TRADUCIDA",

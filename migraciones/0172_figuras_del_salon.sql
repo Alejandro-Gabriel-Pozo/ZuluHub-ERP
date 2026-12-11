@@ -21,7 +21,9 @@
 --      guarden a la vez. Al confirmar (diferido), una figura activa ocupa EXACTAMENTE las casillas de su rectángulo y una desactivada ninguna.
 --  F4. Figura contra mesa: un disparador en `figura_celda` y otro en `mesa_celda` toman el MISMO bloqueo de transacción por (empresa, sucursal) y miran la otra tabla antes de ocupar una casilla: una
 --      figura y una mesa que piden la misma casilla a la vez no pasan las dos (la segunda espera al bloqueo y después ve a la primera, o cae por conflicto de serialización).
---      El bloqueo es el de `plano_clave_de_bloqueo(empresa, sucursal)`, la única fuente de la clave; `guardarElPlano` lo toma al empezar.
+--      El bloqueo es el de `plano_clave_de_bloqueo(empresa, sucursal)`, la única fuente de la clave; `guardarElPlano` lo toma al empezar. El bloqueo ORDENA a los que piden la misma casilla; la exclusión final la
+--      garantizan SERIALIZABLE (el ejecutor corre así y, ante el conflicto de lectura y escritura, 40001, repite el trabajo completo y la segunda vuelta ve lo que dejó la primera) y los índices únicos. Si algún día corre
+--      en READ COMMITTED, el bloqueo sí alcanza solo: cada sentencia toma una foto nueva y ve lo confirmado.
 --  F5. `version` para el control optimista (la fija `fijar_version_y_fecha()` en cada cambio); lo que cambia es posición, tamaño y `activa`.
 
 DO $$

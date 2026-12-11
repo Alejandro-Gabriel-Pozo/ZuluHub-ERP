@@ -267,8 +267,8 @@ async function guardar(
         creadaPor: persona,
         creadaEn: contexto.ahora,
       });
-      // Sin insertar y sin existir en esta empresa: el id es de otra (la clave es global). No se toca nada y no se dice de quién es.
-      if (!insertada) return err("FIGURA_ID_EN_USO");
+      // Sin insertar y sin existir en esta empresa: el id es de otra (la clave es global). No se toca nada y no se revela que existe: el mismo error de un pedido inválido.
+      if (!insertada) return err("PLANO_PEDIDO_INVALIDO");
       await tx.figuras.ocuparCasillas(empresaId, sucursal, t.id, celdasDeFigura(t.rect));
       salida.set(t.id, { version: 1, yaExistia: false });
       await tx.auditoria.registrar({
