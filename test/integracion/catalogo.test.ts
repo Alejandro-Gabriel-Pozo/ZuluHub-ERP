@@ -2316,6 +2316,10 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           // 0038: salón y comandas nacen sin valores a mano (los contadores y `creado_en` de lo que se mueve los pone la base)
           "linea_cuenta.importe_fijo",
           "linea_cuenta.nombre_de_cocina",
+          // 0165: el período de servicio y el encuadre los escribe solo el caso de uso de reservas, al agregar el renglón.
+          "linea_cuenta.encuadre",
+          "linea_cuenta.periodo_desde",
+          "linea_cuenta.periodo_hasta",
           ...[
             "anulado_en",
             "anulado_por",
