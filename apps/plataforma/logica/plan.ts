@@ -64,6 +64,8 @@ export const ROTULO_DE_MODULO: Readonly<Record<string, string>> = {
   cuenta_corriente: "Cuenta corriente",
   // «Comprobantes de venta cargados» (CVC-2a): el nombre aprobado por el dueño el 08/12/2026 (DEC-CVC-012); el brief propone «Venta sin emisión» para el catálogo de planes y queda como pregunta al dueño.
   venta_sin_emision: "Comprobantes de venta cargados",
+  // SUPUESTO (DEC-RES-015): «Reservas», la palabra del dueño para el módulo (PR-1 de Reservas).
+  reservas: "Reservas",
 };
 
 const buscar = (tabla: Readonly<Record<string, string>>, clave: string): string =>

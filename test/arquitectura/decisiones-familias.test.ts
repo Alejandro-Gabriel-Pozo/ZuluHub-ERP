@@ -182,6 +182,7 @@ describe("familias.json", () => {
         "IDE",
         "PAN",
         "PRO",
+        "RES",
         "SAL",
         "STK",
         "VEN",

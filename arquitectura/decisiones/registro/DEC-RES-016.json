@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-016",
+  "fecha": "2026-12-11",
+  "quien": "sesión",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Nombres de los diez permisos de Reservas en la pantalla Roles: Ver los tipos de habitación, Crear, Editar, Desactivar y Reactivar tipos de habitación; lo mismo para habitaciones, con Dar de baja.",
+  "que_cambia": "Qué dicen las casillas de permisos de Reservas en la ficha de un rol (claves roles.accion.tipos_de_habitacion.* y roles.accion.habitaciones.*); no cambia permisos. Mismo patrón que mesas e impresoras.",
+  "donde": "PR-1 de Reservas (11/12/2026); src/capacidades/vocabulario/textos-de-acciones-de-roles.ts; a aceptar por el orquestador por delegación, fila 173"
+}

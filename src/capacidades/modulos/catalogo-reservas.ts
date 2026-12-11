@@ -1,0 +1,27 @@
+/**
+ * Reservas (hotel; brief PR-RES-1 «tipos de habitación y habitaciones» y PR-RES-hotel-DISENO §3.1 del repositorio de documentos). Este primer tramo trae solo la configuración: los tipos de
+ * habitación (nombre, encuadre fiscal y capacidad con vigencia) y las habitaciones (nombre, horas de entrada y salida, alta y baja, y su tipo con vigencia). Las tarifas, las reservas, el folio
+ * y los informes son tramos siguientes. Nace `en_desarrollo` y SIN plan (todo nace cerrado: el guard rechaza todo con `MODULO_EN_DESARROLLO`) hasta que el dueño apruebe sus pantallas.
+ * `requiere`: `administracion` (las sucursales). Efectos: mirar es `LECTURA`; dar de alta, editar, mover y reactivar crean o amplían; desactivar un tipo y dar de baja una habitación cierran.
+ * Quién tiene cada permiso: `permisos-de-reservas.ts`.
+ */
+export const MODULO_DE_RESERVAS = {
+  estado: "en_desarrollo",
+  obligatorio: false,
+  requiere: ["administracion"],
+  usaSiExiste: [],
+  datosRequeridos: [],
+  implementadoPor: ["modulos/reservas"],
+  acciones: {
+    "tipos_de_habitacion.ver": { capacidad: null, efecto: "LECTURA" },
+    "tipos_de_habitacion.crear": { capacidad: null, efecto: "CREA_AMPLIA" },
+    "tipos_de_habitacion.editar": { capacidad: null, efecto: "CREA_AMPLIA" },
+    "tipos_de_habitacion.desactivar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+    "tipos_de_habitacion.reactivar": { capacidad: null, efecto: "CREA_AMPLIA" },
+    "habitaciones.ver": { capacidad: null, efecto: "LECTURA" },
+    "habitaciones.crear": { capacidad: null, efecto: "CREA_AMPLIA" },
+    "habitaciones.editar": { capacidad: null, efecto: "CREA_AMPLIA" },
+    "habitaciones.dar_de_baja": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+    "habitaciones.reactivar": { capacidad: null, efecto: "CREA_AMPLIA" },
+  },
+} as const;

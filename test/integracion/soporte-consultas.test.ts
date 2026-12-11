@@ -628,6 +628,7 @@ describe.skipIf(base === null)("soporte de plataforma: consultas de nivel 1", ()
         "cuenta_corriente",
         "facturacion",
         "produccion",
+        "reservas",
         "salon",
         "stock",
         "venta_sin_emision",

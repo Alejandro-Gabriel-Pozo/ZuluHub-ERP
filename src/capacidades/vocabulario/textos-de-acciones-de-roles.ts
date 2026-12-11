@@ -13,6 +13,8 @@ const FUENTE_DE_GASTOS: FuenteDeTexto = { decision: "DEC-COM-026" };
 /** Los nombres de los diez permisos de «Comprobantes de venta cargados» (CVC-2a): DEC-CVC-017 (aceptados por el orquestador, delegación fila 173, con las palabras de la maqueta v14). */
 const FUENTE_DE_VENTAS_CARGADAS: FuenteDeTexto = { decision: "DEC-CVC-017" };
 const FUENTE_DE_RUBROS_PARA_CAJA: FuenteDeTexto = { decision: "DEC-COM-054" };
+/** Los nombres de los diez permisos de Reservas (PR-1: tipos de habitación y habitaciones), con el patrón de mesas e impresoras: DEC-RES-016, pendiente de la aceptación del orquestador (fila 173). */
+const FUENTE_DE_RESERVAS: FuenteDeTexto = { decision: "DEC-RES-016" };
 /** El permiso de ajustar la imputación de un gasto y su etiqueta: los aprobó el dueño el 04/12/2026 (DEC-COM-035). */
 const FUENTE_DE_AJUSTE_DE_GASTOS: FuenteDeTexto = { decision: "DEC-COM-035" };
 /** El permiso de ajustar el saldo de un proveedor y su etiqueta (el texto «Ajustar saldo» ya lo aprobó el dueño el 04/12/2026): DEC-COM-075. */
@@ -304,6 +306,45 @@ export const TEXTOS_DE_ACCIONES_DE_ROLES = {
     "Administrar los puntos de venta externos",
     undefined,
     FUENTE_DE_VENTAS_CARGADAS,
+  ),
+  // Reservas (PR-1): tipos de habitación y habitaciones, con el patrón de los nombres de mesas e impresoras (DEC-RES-016).
+  "roles.accion.tipos_de_habitacion.ver": nombre(
+    "Ver los tipos de habitación",
+    undefined,
+    FUENTE_DE_RESERVAS,
+  ),
+  "roles.accion.tipos_de_habitacion.crear": nombre(
+    "Crear tipos de habitación",
+    undefined,
+    FUENTE_DE_RESERVAS,
+  ),
+  "roles.accion.tipos_de_habitacion.editar": nombre(
+    "Editar tipos de habitación",
+    undefined,
+    FUENTE_DE_RESERVAS,
+  ),
+  "roles.accion.tipos_de_habitacion.desactivar": nombre(
+    "Desactivar tipos de habitación",
+    undefined,
+    FUENTE_DE_RESERVAS,
+  ),
+  "roles.accion.tipos_de_habitacion.reactivar": nombre(
+    "Reactivar tipos de habitación",
+    undefined,
+    FUENTE_DE_RESERVAS,
+  ),
+  "roles.accion.habitaciones.ver": nombre("Ver las habitaciones", undefined, FUENTE_DE_RESERVAS),
+  "roles.accion.habitaciones.crear": nombre("Crear habitaciones", undefined, FUENTE_DE_RESERVAS),
+  "roles.accion.habitaciones.editar": nombre("Editar habitaciones", undefined, FUENTE_DE_RESERVAS),
+  "roles.accion.habitaciones.dar_de_baja": nombre(
+    "Dar de baja habitaciones",
+    undefined,
+    FUENTE_DE_RESERVAS,
+  ),
+  "roles.accion.habitaciones.reactivar": nombre(
+    "Reactivar habitaciones",
+    undefined,
+    FUENTE_DE_RESERVAS,
   ),
   // Rubros de gasto (GS-1): etiqueta ACEPTADA por el orquestador (delegación del 15/11/2026, fila 173; es el nombre del permiso que el dueño aprobó el 03/12/2026).
   "roles.accion.rubros_de_gasto.administrar": nombre(

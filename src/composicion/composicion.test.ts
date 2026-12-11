@@ -3,6 +3,10 @@ import {
   DECLARACIONES_DE_VENTA_SIN_EMISION,
 } from "../modulos/venta_sin_emision/publico";
 import {
+  DECLARACIONES_DE_CONSULTAS_DE_RESERVAS,
+  DECLARACIONES_DE_RESERVAS,
+} from "../modulos/reservas/publico";
+import {
   DECLARACIONES_DE_CATALOGO,
   DECLARACIONES_DE_CONSULTAS_DE_CATALOGO,
 } from "../modulos/catalogo/publico";
@@ -687,6 +691,9 @@ const DECISIONES_DE_WEB: Record<keyof ReturnType<typeof armarWeb>, Decision> = {
   // CVC-3a-1: los casos de uso y las consultas de «Comprobantes de venta cargados»; cada uno exige su acción `ventas_cargadas.*` dentro de su transacción.
   casosDeUsoDeVentaSinEmision: { conGuard: DECLARACIONES_DE_VENTA_SIN_EMISION },
   consultasDeVentaSinEmision: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_VENTA_SIN_EMISION },
+  // PR-RES-1: tipos de habitación y habitaciones; cada caso y consulta exige su acción de `reservas` dentro de su transacción.
+  casosDeUsoDeReservas: { conGuard: DECLARACIONES_DE_RESERVAS },
+  consultasDeReservas: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_RESERVAS },
   cobroACuenta: { conGuard: DECLARACIONES_DE_COBRO_A_CUENTA },
   cuentaDelProveedor: { conGuard: DECLARACIONES_DE_CUENTA_DEL_PROVEEDOR },
   casosDeUsoDeIdentidad: {

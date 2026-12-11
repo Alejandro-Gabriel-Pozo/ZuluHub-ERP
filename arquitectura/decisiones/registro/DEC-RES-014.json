@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-014",
+  "fecha": "2026-12-11",
+  "quien": "sesión",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Quién administra tipos de habitación y habitaciones: el operador solo los mira; crear, editar, desactivar, dar de baja y reactivar son de gerente y administrador.",
+  "que_cambia": "El operador no puede dar de alta ni cambiar tipos de habitación ni habitaciones. Supuesto conservador del PR-1 de Reservas, pendiente del dueño. Revertir: cambiar la lista de roles de un permiso.",
+  "donde": "PR-1 de Reservas (11/12/2026); src/capacidades/permisos/permisos-de-reservas.ts"
+}

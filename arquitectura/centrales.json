@@ -64,7 +64,7 @@
       ],
       "parteDedicada": "src/composicion/web-de-<módulo>.ts",
       "soloJunta": false,
-      "lineas": 95,
+      "lineas": 97,
       "excepciones": ["empresas", "fiscal", "identidad"]
     },
     {
@@ -139,7 +139,7 @@
       "importaDe": ["src/capacidades/modulos/catalogo-*"],
       "parteDedicada": "src/capacidades/modulos/catalogo-<módulo>.ts",
       "soloJunta": true,
-      "lineas": 102,
+      "lineas": 104,
       "excepciones": ["lotes-y-produccion", "salon-y-comandas"]
     },
     {
@@ -154,7 +154,7 @@
       ],
       "parteDedicada": "src/capacidades/permisos/permisos-de-<módulo>.ts",
       "soloJunta": false,
-      "lineas": 84
+      "lineas": 86
     }
   ]
 }
