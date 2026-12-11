@@ -204,6 +204,13 @@ export type ListaDelDirectorioArmada = Readonly<{
   nuevo: Readonly<{ href: string; texto: string }> | null;
 }>;
 
+/** El alta desde la lista: con un rol filtrado («Clientes» o «Proveedores» del menú) la casilla de ese rol nace tildada. `rol` ya salió de la lista cerrada de `leerLosFiltros`. */
+function direccionDeLaParteNueva(filtros: FiltrosDelDirectorio): string {
+  return filtros.rol === ""
+    ? RUTA_DE_LA_PARTE_NUEVA
+    : `${RUTA_DE_LA_PARTE_NUEVA}?rol=${filtros.rol}`;
+}
+
 export function armarLaLista(
   pagina: PaginaDePartes,
   filtros: FiltrosDelDirectorio,
@@ -228,7 +235,7 @@ export function armarLaLista(
             texto: texto(d, "fiscal.pantalla.listado_pagina_siguiente"),
           },
     nuevo: puede(puedeEnLaPantalla.crear)
-      ? { href: RUTA_DE_LA_PARTE_NUEVA, texto: texto(d, "clientes.lista.nuevo") }
+      ? { href: direccionDeLaParteNueva(filtros), texto: texto(d, "clientes.lista.nuevo") }
       : null,
   };
 }
