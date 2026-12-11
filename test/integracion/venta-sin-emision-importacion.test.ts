@@ -77,7 +77,7 @@ describe.skipIf(base === null)("venta sin emisión: importación de comprobantes
     puntos[6] = await nuevoPunto(m, m.sucursal, 6);
     valor(
       await casos.desactivarPuntoDeVentaExterno(m.ctx(), {
-        puntoId: puntos[6] as string,
+        puntoId: puntos[6],
         versionEsperada: 1,
       }),
     );
