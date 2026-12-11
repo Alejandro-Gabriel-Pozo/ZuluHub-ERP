@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState, type ReactNode } from "react";
+import { useActionState, useState, type ReactNode } from "react";
 import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
 import { Boton } from "../../componentes/Boton.cliente";
 import { BotonDeEnvio } from "../../patrones/BotonDeEnvio.cliente";
@@ -51,11 +51,11 @@ export function VentanaDeReservas({
   completo,
   children,
 }: PropsDeVentanaDeReservas) {
-  const [abierta, setAbierta] = useState(false);
   const [resultado, enviar, enviando] = useActionState(accion, SIN_ERROR);
-  useEffect(() => {
-    if (resultado !== SIN_ERROR && resultado.error === null) setAbierta(false);
-  }, [resultado]);
+  // El resultado que había al abrir: la ventana queda abierta hasta que llega OTRO resultado sin error (el envío salió bien). Se deriva en vez de cerrarla desde un efecto.
+  const [abiertaCon, setAbiertaCon] = useState<Resultado | null>(null);
+  const abierta = abiertaCon !== null && (resultado === abiertaCon || resultado.error !== null);
+  const setAbierta = (abrirla: boolean): void => setAbiertaCon(abrirla ? resultado : null);
   return (
     <>
       <Boton variante={varianteDeAbrir} alTocar={() => setAbierta(true)}>
