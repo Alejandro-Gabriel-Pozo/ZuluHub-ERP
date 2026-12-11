@@ -316,4 +316,17 @@ export const DATOS_DE_VENTA_SIN_EMISION = {
     ponerPor: CARGAR,
     requiere: REQUIERE,
   },
+  "archivo-del-reporte-de-arca": {
+    ficha: "src/modulos/venta_sin_emision/dominio/importacion/limites.ts",
+    propositos: [
+      {
+        para: "El reporte «Mis Comprobantes Emitidos» descargado de ARCA (Excel o CSV) que se sube para importar: se lee por su CONTENIDO, no por su nombre; no se guarda (solo su sha256, las cantidades, quién y cuándo) y su tamaño tiene un tope.",
+        fuente:
+          "Pedernal-docs, `11-especificaciones/briefs/ventas/FICHA-CVC-7c-importador-desde-arca.md` §1 (maqueta v14, DEC-CVC-012; PR-CVC-7 §8); aceptada por delegación de pantallas (fila 174); quién: gerente y administrador (ventas_cargadas.importar)",
+      },
+    ],
+    consumidores: ["apps/web/ui/componentes/CampoDeArchivo.test.tsx"],
+    ponerPor: ["ventas_cargadas.importar"],
+    requiere: REQUIERE,
+  },
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;
