@@ -63,4 +63,38 @@ describe.skipIf(base === null)("recorrido de la navegación de productos", () =>
     await pagina.goBack();
     await pagina.getByRole("link", { name: "Opciones", exact: true }).waitFor();
   });
+  it("guardar la ficha y el precio avisa «Guardado» una vez: no al entrar, no al recargar", async () => {
+    await pagina.goto(`${mundo.url}/catalogo/productos/${productoId}`);
+    await pagina.getByLabel("Nombre", { exact: true }).waitFor();
+    expect(await pagina.getByText("Guardado", { exact: true }).count()).toBe(0);
+    await pagina.getByLabel("Nombre", { exact: true }).fill("Milanesa napolitana especial");
+    await pagina.getByRole("button", { name: "Guardar", exact: true }).click();
+    // Vuelve a la misma ficha y avisa; la marca sale de la dirección.
+    await pagina.getByText("Guardado", { exact: true }).waitFor();
+    await pagina.waitForURL(new RegExp(`/catalogo/productos/${productoId}$`));
+    expect(await pagina.getByRole("status").filter({ hasText: "Guardado" }).count()).toBe(1);
+    expect(await pagina.getByLabel("Nombre", { exact: true }).inputValue()).toBe(
+      "Milanesa napolitana especial",
+    );
+    // Recargar no lo repite.
+    await pagina.reload();
+    await pagina.getByLabel("Nombre", { exact: true }).waitFor();
+    expect(await pagina.getByText("Guardado", { exact: true }).count()).toBe(0);
+    // Una marca inventada en la dirección no muestra nada.
+    await pagina.goto(`${mundo.url}/catalogo/productos/${productoId}?guardado=2`);
+    await pagina.getByLabel("Nombre", { exact: true }).waitFor();
+    expect(await pagina.getByText("Guardado", { exact: true }).count()).toBe(0);
+
+    // El precio: lo mismo.
+    await pagina.goto(`${mundo.url}/catalogo/productos/${productoId}/precios`);
+    const precio = pagina.getByRole("textbox", { name: /Precio/ }).first();
+    await precio.waitFor();
+    expect(await pagina.getByText("Guardado", { exact: true }).count()).toBe(0);
+    await precio.fill("9800");
+    await pagina.getByRole("button", { name: "Guardar", exact: true }).click();
+    await pagina.getByText("Guardado", { exact: true }).waitFor();
+    await pagina.reload();
+    await precio.waitFor();
+    expect(await pagina.getByText("Guardado", { exact: true }).count()).toBe(0);
+  });
 });

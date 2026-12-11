@@ -50,9 +50,9 @@ describe.skipIf(base === null)("0164 rol de plataforma de lectura contra una bas
   let dueno: pg.Client;
   let sql: string;
   let reversion: string;
-  let loginAlNacer: boolean;
   const adminDeBaja = randomUUID();
-  const claveDeLectura = randomBytes(24).toString("hex");
+  /** La clave del login del rol de lectura en esta corrida (la da la preparación global: el rol es del clúster). */
+  const claveDeLectura = inject("claveDeLectura") ?? "";
 
   const urlDe = (rol: string, clave: string) => {
     const u = new URL(propia.base.dueno);
@@ -99,12 +99,6 @@ describe.skipIf(base === null)("0164 rol de plataforma de lectura contra una bas
     uso: (q: pg.Client) => Promise<T>,
     leerYEscribir = false,
   ) => conSesion(urlDe(LECTURA, claveDeLectura), ctx, uso, leerYEscribir);
-
-  /** El login temporal del rol de lectura (el rol es del clúster: las pruebas que lo sacan lo restauran al terminar). */
-  const darLogin = () =>
-    dueno.query(
-      `alter role ${pg.escapeIdentifier(LECTURA)} login password ${pg.escapeLiteral(claveDeLectura)}`,
-    );
 
   /** Corre una sentencia dentro de un savepoint y devuelve el código de error (o `null` si anduvo). */
   async function codigoDe(q: pg.Client, texto: string, parametros: unknown[] = []) {
@@ -220,14 +214,6 @@ describe.skipIf(base === null)("0164 rol de plataforma de lectura contra una bas
     await dueno.connect();
     sql = await readFile(join(CARPETA_DE_MIGRACIONES, MIGRACION), "utf8");
     reversion = await readFile(join(CARPETA_DE_MIGRACIONES, REVERSION), "utf8");
-    // El rol nace sin login: se lo mira ANTES de darle el login temporal que usan las demás pruebas (lo da el workflow en la realidad).
-    loginAlNacer = (
-      await dueno.query<{ l: boolean }>(
-        "select rolcanlogin as l from pg_roles where rolname = $1",
-        [LECTURA],
-      )
-    ).rows[0]!.l;
-    await darLogin();
     // Datos en las tablas que la plataforma lee: así «el mismo conteo» y «cero filas sin actor» no se cumplen por vacío.
     const entorno = crearEntornoDePrueba(propia.base);
     await crearEmpresaActiva(entorno);
@@ -242,16 +228,42 @@ describe.skipIf(base === null)("0164 rol de plataforma de lectura contra una bas
   });
   afterAll(async () => {
     if (base === null) return;
-    // El rol es del clúster: se lo deja sin login ni clave para no afectar a otros archivos de pruebas.
-    await dueno
-      .query(`alter role ${pg.escapeIdentifier(LECTURA)} nologin password null`)
-      .catch(() => undefined);
     await dueno.end();
     await propia.destruir();
   });
 
-  it("5. el rol nace sin login, sin poderes y con los topes de plataforma más «solo lectura» por defecto", async () => {
-    expect(loginAlNacer).toBe(false);
+  it("5. el rol nace sin login (la migración nunca lo da), sin poderes y con los topes de plataforma más «solo lectura» por defecto", async () => {
+    // El rol del clúster ya tiene el login de la corrida: se corre el bloque de creación de la migración con OTRO nombre y se mira cómo nace.
+    const pieza = sql.split("DO $$").find((b) => b.includes("CREATE ROLE %I NOLOGIN")) ?? "";
+    expect(pieza).not.toBe("");
+    const bloque = `DO $$${pieza.slice(0, pieza.indexOf("\n$$;"))}\n$$;`;
+    const temporal = `pedernal_pl_prueba_${randomBytes(8).toString("hex")}`;
+    const topesDe = (rol: string) =>
+      dueno
+        .query<{ topes: string[] | null }>(
+          `select array_agg(c order by c) as topes from pg_db_role_setting s, unnest(s.setconfig) c, pg_roles r
+            where s.setrole = r.oid and r.rolname = $1 and s.setdatabase = 0`,
+          [rol],
+        )
+        .then((r) => r.rows[0]?.topes);
+    try {
+      await dueno.query(bloque.replaceAll(LECTURA, temporal));
+      const { rows: nacido } = await dueno.query<{ rolcanlogin: boolean }>(
+        "select rolcanlogin from pg_roles where rolname = $1",
+        [temporal],
+      );
+      expect(nacido[0]?.rolcanlogin).toBe(false);
+      expect(await topesDe(temporal)).toEqual(await topesDe(LECTURA));
+    } finally {
+      await dueno.query(`drop owned by ${pg.escapeIdentifier(temporal)}`).catch(() => undefined);
+      await dueno.query(`drop role if exists ${pg.escapeIdentifier(temporal)}`);
+    }
+    // Y el SQL (sin sus comentarios) no contiene ningún LOGIN que no sea el de «NOLOGIN».
+    const sinComentarios = sql
+      .split("\n")
+      .filter((l) => !l.trim().startsWith("--"))
+      .join("\n");
+    expect(sinComentarios.replaceAll("NOLOGIN", "").toUpperCase()).not.toMatch(/\bLOGIN\b/);
     const { rows } = await dueno.query<{ rolname: string; topes: string[] | null }>(
       `select rolname, rolsuper, rolbypassrls, rolcreatedb, rolcreaterole, rolreplication, rolinherit,
               (select array_agg(c order by c) from pg_db_role_setting s, unnest(s.setconfig) c where s.setrole = r.oid and s.setdatabase = 0) as topes
@@ -577,14 +589,8 @@ describe.skipIf(base === null)("0164 rol de plataforma de lectura contra una bas
     const antes = await fotoDeLectura();
     const escrituraAntes = await fotoDeEscritura(dueno);
     expect(antes.politicas.length).toBeGreaterThan(40);
-    // Se saca el login temporal: la comprobación final de la migración exige que NO nazca con login (lo da el workflow, no la migración).
-    await dueno.query(`alter role ${pg.escapeIdentifier(LECTURA)} nologin`);
-    try {
-      await dueno.query(sql);
-      await dueno.query(sql);
-    } finally {
-      await darLogin();
-    }
+    await dueno.query(sql);
+    await dueno.query(sql);
     const despues = await fotoDeLectura();
     expect(despues.politicas).toEqual(antes.politicas);
     expect(despues.columnas).toEqual(antes.columnas);
@@ -601,7 +607,6 @@ describe.skipIf(base === null)("0164 rol de plataforma de lectura contra una bas
     const cliente = new pg.Client({ connectionString: aparte.base.dueno });
     await cliente.connect();
     // La migración exige que el rol no tenga login: se mira cada caso con el rol como nace.
-    await cliente.query(`alter role ${pg.escapeIdentifier(LECTURA)} nologin`);
     try {
       const casos: [string, string, string][] = [
         [
@@ -655,7 +660,6 @@ describe.skipIf(base === null)("0164 rol de plataforma de lectura contra una bas
     } finally {
       await cliente.end();
       await aparte.destruir();
-      await darLogin();
     }
   });
 
@@ -663,7 +667,6 @@ describe.skipIf(base === null)("0164 rol de plataforma de lectura contra una bas
     const aparte = await crearBaseAparte(base!);
     const cliente = new pg.Client({ connectionString: aparte.base.dueno });
     await cliente.connect();
-    await cliente.query(`alter role ${pg.escapeIdentifier(LECTURA)} nologin`);
     try {
       const largo = `politica_de_prueba_${"x".repeat(40)}`;
       await cliente.query(
@@ -688,7 +691,6 @@ describe.skipIf(base === null)("0164 rol de plataforma de lectura contra una bas
     } finally {
       await cliente.end();
       await aparte.destruir();
-      await darLogin();
     }
   });
 
@@ -696,7 +698,6 @@ describe.skipIf(base === null)("0164 rol de plataforma de lectura contra una bas
     const aparte = await crearBaseAparte(base!);
     const cliente = new pg.Client({ connectionString: aparte.base.dueno });
     await cliente.connect();
-    await cliente.query(`alter role ${pg.escapeIdentifier(LECTURA)} nologin`);
     const revertir = async () => {
       await cliente.query("begin");
       await cliente.query(reversion);
@@ -724,7 +725,6 @@ describe.skipIf(base === null)("0164 rol de plataforma de lectura contra una bas
     } finally {
       await cliente.end();
       await aparte.destruir();
-      await darLogin();
     }
   });
 });

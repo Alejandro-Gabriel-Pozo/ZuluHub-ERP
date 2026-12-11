@@ -261,6 +261,7 @@ const TABLAS_DE_NEGOCIO = [
   "linea_de_venta_cargada", // 0154
   "importe_por_alicuota_de_venta_cargada", // 0154
   "vinculo_de_cobro_de_venta_cargada", // 0157
+  "lote_de_importacion", // 0166
   "vinculo_de_diferencia",
   "cobertura_de_documento",
   "devolucion_a_proveedor",
@@ -616,6 +617,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "comprobante_de_venta_cargado:SELECT", // 0154
           "linea_de_venta_cargada:SELECT", // 0154
           "importe_por_alicuota_de_venta_cargada:SELECT", // 0154
+          "lote_de_importacion:SELECT", // 0166
           "vinculo_de_cobro_de_venta_cargada:SELECT", // 0157
           "vinculo_de_diferencia:SELECT",
           "cobertura_de_documento:SELECT",
@@ -2073,6 +2075,14 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "clave_idempotencia",
             "huella",
             "registrado_por",
+            // 0166: lo importado de ARCA (nulo en lo cargado a mano)
+            "otros_tributos",
+            "iva_calculado",
+            "diferencia_de_cierre",
+            "diferencia_de_iva",
+            "diferencia_con_arca",
+            "reintegro",
+            "receptor_tipo_documento",
           ].map((c) => `comprobante_de_venta_cargado.${c}`),
           ...[
             "empresa_id",
@@ -2084,9 +2094,19 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "neto",
             "iva",
           ].map((c) => `linea_de_venta_cargada.${c}`),
-          ...["empresa_id", "comprobante_id", "alicuota", "neto", "iva"].map(
+          ...["empresa_id", "comprobante_id", "alicuota", "neto", "iva", "iva_calculado"].map(
             (c) => `importe_por_alicuota_de_venta_cargada.${c}`,
           ),
+          // 0166: el lote de una importación (solo inserción)
+          ...[
+            "empresa_id",
+            "importacion_id",
+            "punto_de_venta_externo_id",
+            "sucursal_id",
+            "cantidad_nuevas",
+            "cantidad_ya_cargadas",
+            "confirmado_por",
+          ].map((c) => `lote_de_importacion.${c}`),
           ...[
             "id",
             "empresa_id",
@@ -2318,6 +2338,10 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           // 0038: salón y comandas nacen sin valores a mano (los contadores y `creado_en` de lo que se mueve los pone la base)
           "linea_cuenta.importe_fijo",
           "linea_cuenta.nombre_de_cocina",
+          // 0165: el período de servicio y el encuadre los escribe solo el caso de uso de reservas, al agregar el renglón.
+          "linea_cuenta.encuadre",
+          "linea_cuenta.periodo_desde",
+          "linea_cuenta.periodo_hasta",
           ...[
             "anulado_en",
             "anulado_por",

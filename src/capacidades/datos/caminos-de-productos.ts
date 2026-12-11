@@ -144,7 +144,7 @@ export const CAMINOS_DE_PRODUCTOS = {
   },
   // Productos, alta: la clase, la unidad y el nombre son obligatorios para todas las clases; el nombre de cocina, la alícuota (obligatoria si se vende, lo decide el servidor) y la sección
   // son de las clases que se venden. La clase y la unidad no se cambian después (dueño, 12/11 y 13/11/2026). Los errores con campo son los que la maqueta `productos.html` redacta: nombre
-  // repetido o vacío, código repetido, código de barras inválido y alícuota sin elegir. «Se controla el stock» no se pide: nace sin tildar y el catálogo no lo guarda.
+  // repetido o vacío, código repetido, código de barras inválido y alícuota sin elegir. «Se controla el stock» solo lo ofrece la reventa (H9), sin tildar: es del artículo de stock, no del catálogo.
   "crear-producto": {
     funcion: "Crear un producto de la empresa",
     pantallas: [FORMULARIO_DE_ALTA_DE_PRODUCTO],
@@ -376,7 +376,7 @@ export const CAMINOS_DE_PRODUCTOS = {
   // Productos, ficha: el tilde «Se controla el stock» (PR-3 de Catálogo). Viaja en el mismo formulario y con el mismo «Guardar»; el servidor lo guarda primero (stock) y después la ficha (catálogo).
   "controlar-el-stock-de-un-producto": {
     funcion: "Marcar si se controla el stock de un producto",
-    pantallas: [FORMULARIO_DE_FICHA_DE_PRODUCTO],
+    pantallas: [FORMULARIO_DE_FICHA_DE_PRODUCTO, FORMULARIO_DE_ALTA_DE_PRODUCTO],
     pasos: [
       {
         id: "control-de-stock",

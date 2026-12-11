@@ -186,7 +186,7 @@ export const DATOS_DE_PRODUCTOS = {
           "Pedernal-docs/10-ux-ui productos.html (carpeta de prototipos) (tabla «Textos nuevos», aprobada el 09/11/2026: «Se controla el stock») y 11-especificaciones/decisiones-del-dueno-2026-11.md (filas del 13/11/2026: nace sin tildar; el alta no lo ofrece)",
       },
     ],
-    consumidores: [FICHA_DE_PRODUCTO],
+    consumidores: [FICHA_DE_PRODUCTO, ALTA_DE_PRODUCTO],
     ponerPor: ["articulos.controlar", "articulos.dejar_de_controlar"],
     requiere: { modulo: "stock", estadoDeEmpresa: ["ACTIVE"] },
   },

@@ -126,9 +126,9 @@ describe("la lectura de la ficha", () => {
 });
 
 describe("guardarLaFicha", () => {
-  it("si sale bien, vuelve a la ficha del producto (con la versión nueva) tras escribir una vez con el contexto del servidor", async () => {
+  it("si sale bien, vuelve a la ficha del producto (con la versión nueva) y con la marca de «guardado» tras escribir una vez con el contexto del servidor", async () => {
     await expect(guardarLaFicha(ID, 4, null, formulario(COMPLETO))).rejects.toThrow(
-      `${REDIRIGIO} /catalogo/productos/${ID}`,
+      `${REDIRIGIO} /catalogo/productos/${ID}?guardado=1`,
     );
     expect(mundo.contextos).toEqual([CONTEXTO]);
     expect(mundo.ediciones).toEqual([
