@@ -21,6 +21,13 @@ vi.setConfig({ testTimeout: 180_000 });
 
 const CARPETA = join(import.meta.dirname, "../../migraciones");
 const NOMBRE = "0165_periodo_y_encuadre_en_el_renglon.sql";
+/** Migraciones posteriores aplicadas encima: el ejecutor rechaza volver a aplicar 0165 con una posterior ya registrada, así que se bajan antes (en orden inverso) y se vuelven a subir después. */
+const POSTERIORES = [
+  {
+    nombre: "0166_importacion_de_comprobantes_de_arca.sql",
+    reversion: "0166_revertir_importacion_de_comprobantes_de_arca.sql",
+  },
+] as const;
 
 describe.skipIf(base === null)(
   "0165: período y encuadre del renglón, migración y reversión",
@@ -121,13 +128,20 @@ describe.skipIf(base === null)(
       });
       await m.dueno.query("rollback");
 
+      // Las posteriores se bajan primero (sin datos de importación, pasan solas).
+      for (const x of POSTERIORES) {
+        await m.dueno.query("begin");
+        await m.dueno.query(await readFile(join(CARPETA, "reversiones", x.reversion), "utf8"));
+        await m.dueno.query("commit");
+      }
+
       // Sin datos con período la reversión pasa sola y repetirla no cambia nada.
       expect(await revertir(false)).toEqual({ ok: true });
       expect(await revertir(false)).toEqual({ ok: true });
 
-      // Y la migración vuelve a aplicarse (la reversión borró su fila del registro).
+      // Y la migración vuelve a aplicarse (la reversión borró su fila del registro), seguida de las posteriores.
       const vuelta = await aplicarMigraciones(m.propia.base.dueno, CARPETA);
-      expect(vuelta.aplicadas).toEqual([NOMBRE]);
+      expect(vuelta.aplicadas).toEqual([NOMBRE, ...POSTERIORES.map((x) => x.nombre)]);
       expect(await columnas()).toEqual(["encuadre", "periodo_desde", "periodo_hasta"]);
     });
   },
