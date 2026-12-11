@@ -2432,10 +2432,8 @@
       "ruta": "web:/s/app/ventas-cargadas/[id]/anular"
     },
     "venta_sin_emision.corregirComprobante": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "CVC-2c entrega el servidor del comprobante cargado; la pantalla de carga y lista es de CVC-3 y el módulo sigue en desarrollo, sin permisos para nadie.",
-      "tramo": "CVC-3: pantalla de carga y lista de «Comprobantes de venta cargados».",
-      "vence": "2027-03-05"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/[id]/corregir"
     },
     "venta_sin_emision.cuitsParaImportar": {
       "estado": "SOLO_SERVIDOR",

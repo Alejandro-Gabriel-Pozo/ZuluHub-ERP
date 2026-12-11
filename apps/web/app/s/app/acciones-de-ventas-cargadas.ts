@@ -13,6 +13,8 @@ import {
   anularElComprobanteDeLaPantalla,
   buscarLasFacturasDeLaPantalla,
   cargarElComprobanteDeLaPantalla,
+  corregirElComprobanteDeLaPantalla,
+  type ConservadosDeLaCorreccion,
   crearElConceptoDeLaPantalla,
   darDeAltaElPuntoDeLaPantalla,
   desactivarElConceptoDeLaPantalla,
@@ -102,4 +104,23 @@ export async function anularComprobanteAccion(
 ): Promise<ResultadoDeAccion> {
   void previo;
   return anularElComprobanteDeLaPantalla(comprobanteId, versionEsperada, datos);
+}
+
+/** Corregir una factura (CVC-3d-2b): el comprobante, la versión que se vio, el id del intento (la clave del comprobante nuevo) y lo que el formulario no edita los liga la página con `.bind`; el motivo y los datos viajan en el formulario. */
+export async function corregirComprobanteAccion(
+  comprobanteId: string,
+  versionEsperada: number,
+  clave: string,
+  conservados: ConservadosDeLaCorreccion,
+  previo: ResultadoDeCarga,
+  datos: FormData,
+): Promise<ResultadoDeCarga> {
+  void previo;
+  return corregirElComprobanteDeLaPantalla(
+    comprobanteId,
+    versionEsperada,
+    clave,
+    conservados,
+    datos,
+  );
 }

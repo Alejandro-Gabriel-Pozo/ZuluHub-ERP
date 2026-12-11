@@ -28,11 +28,13 @@ const SOLO_VER = {
   administrarConceptos: false,
   importar: false,
   anular: false,
+  corregir: false,
 };
 const NADA = {
   ver: false,
   cargar: false,
   anular: false,
+  corregir: false,
   administrarPuntos: false,
   administrarConceptos: false,
   importar: false,
