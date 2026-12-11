@@ -1881,54 +1881,98 @@
       "clave": "fin-del-mundo",
       "nombre": "Fin del Mundo",
       "productos": [
-        "malbec-la-poderosa-700-cc",
+        "ventus-malbec-750-cc",
         "chardonnay-postales-roble",
         "postales-malbec",
-        "ventus-malbec-750-cc",
         "newen-reservado-malbec-750-cc",
-        "fin",
+        "malbec-la-poderosa-700-cc",
         "organic-vineyard-malbec",
-        "organic-vineyard-pinot-noir"
+        "organic-vineyard-pinot-noir",
+        "fin",
+        "fin-del-mundo-reserva-malbec",
+        "fin-del-mundo-gran-reserva",
+        "fin-del-mundo-special-blend",
+        "ventus-blanco-750-cc",
+        "organic-vineyard-merlot",
+        "organic-vineyard-cabernet",
+        "sauvignon-blanc-la-poderosa-700-cc"
       ],
       "agruparEnCarta": false,
-      "propuesta": true
-    },
-    {
-      "clave": "schroeder",
-      "nombre": "Schroeder",
-      "productos": [
-        "saurus-estate-malbec-750-cc",
-        "saurus-estate-chardonnay-750-cc",
-        "saurus-select-pinot-noir-750-cc",
-        "saurus-sauvignon-blanc-750-cc",
-        "espumante-deseado"
-      ],
-      "agruparEnCarta": false,
-      "propuesta": true
-    },
-    {
-      "clave": "huellas-del-limay",
-      "nombre": "Huellas del Limay",
-      "productos": [
-        "zorro-y-arena-malbec",
-        "zorro-y-arena-merlot",
-        "huellas-del-limay-malbec",
-        "huellas-del-limay-pinot-noir"
-      ],
-      "agruparEnCarta": false,
-      "propuesta": true
+      "propuesta": false
     },
     {
       "clave": "mabellini",
       "nombre": "Mabellini",
       "productos": [
         "mabellini-malbec",
-        "mabellini-cabernet-franc",
         "mabellini-merlot",
-        "mabellini-pinot-pinot"
+        "mabellini-pinot-pinot",
+        "mabellini-cabernet-franc",
+        "mabellini-chardonnay",
+        "mabellini-rose-de-merlot",
+        "mabellini-blend-de-blancas",
+        "mabellini-gran-merlot",
+        "mabellini-gran-chardonnay",
+        "mabellini-gran-pinot-noir",
+        "mabellini-pinot-magnum",
+        "mabellini-gran-merlot-magnum"
       ],
       "agruparEnCarta": false,
-      "propuesta": true
+      "propuesta": false
+    },
+    {
+      "clave": "schroeder",
+      "nombre": "Familia Schroeder",
+      "productos": [
+        "saurus-estate-malbec-750-cc",
+        "saurus-estate-chardonnay-750-cc",
+        "espumante-deseado",
+        "saurus-select-pinot-noir-750-cc",
+        "deseado-extra-brut",
+        "espumante-rosa-de-los-vientos",
+        "espumante-brut-nature-schroeder",
+        "saurus-pinot-tardio",
+        "barrel-fermented",
+        "familia-schroeder"
+      ],
+      "agruparEnCarta": false,
+      "propuesta": false
+    },
+    {
+      "clave": "fincas-del-limay",
+      "nombre": "Fincas del Limay",
+      "productos": ["zorro-y-arena-malbec", "zorro-y-arena-merlot", "zorro-y-arena-pinot-noir"],
+      "agruparEnCarta": false,
+      "propuesta": false
+    },
+    {
+      "clave": "aicardi",
+      "nombre": "Aicardi",
+      "productos": ["contraflor-chardonnay-malbec", "aicardi-cabernet-franc-cabernet-sauvignon"],
+      "agruparEnCarta": false,
+      "propuesta": false
+    },
+    {
+      "clave": "bodega-cutral-co",
+      "nombre": "Bodega Cutral Có",
+      "productos": ["cutral-co-chardonnay-estate-2023", "cutral-co-sauvignon-blanc-estate-2023"],
+      "agruparEnCarta": false,
+      "propuesta": false
+    },
+    {
+      "clave": "malma",
+      "nombre": "Malma",
+      "productos": [
+        "malma-malbec-375",
+        "malma-sauvignon-blanc",
+        "malma-pinot-noir-375",
+        "malma-malbec",
+        "malma-rosado-pinot-noir",
+        "malma-pinot-noir",
+        "espumante-brut-nature-malma"
+      ],
+      "agruparEnCarta": false,
+      "propuesta": false
     }
   ]
 }

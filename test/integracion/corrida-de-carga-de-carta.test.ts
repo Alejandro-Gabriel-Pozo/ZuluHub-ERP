@@ -149,7 +149,7 @@ describe.skipIf(base === null)("corrida de la carga de la carta, de punta a punt
     expect(texto).toMatch(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}-03:00 \(hora de Argentina\)/);
     expect(texto).toContain("Login efímero borrado y verificado");
     expect(texto).toContain("«ver» también crea y borra este login (un rol de la base)");
-    expect(texto).toContain("NO_CARGADA");
+    expect(texto).not.toContain("NO_CARGADA");
     expect(texto).toContain("1 sucursal(es)");
   });
 
@@ -159,6 +159,7 @@ describe.skipIf(base === null)("corrida de la carga de la carta, de punta a punt
     expect(codigo).toBe(0);
     expect(await m.contar("producto")).toBe(135);
     expect(await m.contar("seccion_de_carta")).toBe(14);
+    expect(await m.contar("familia_de_producto")).toBe(9);
     expect(m.aperturas()).toBe(1);
     expect(await m.rolesTemporales()).toBe("0");
     const despues = [

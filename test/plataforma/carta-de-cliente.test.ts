@@ -351,6 +351,25 @@ describe("la carta real del hotel (scripts/clientes/hdn-carta.json)", () => {
     expect(clases.filter((c) => c === "REVENTA")).toHaveLength(66);
     expect(new Set(leida.carta.productos.map((p) => p.alicuota))).toEqual(new Set(["21"]));
   });
+
+  it("tiene 7 familias de vinos confirmadas (una por bodega, 51 miembros) y ningún vino en dos familias", () => {
+    const leida = leerCarta(crudo);
+    if (!leida.ok) throw new Error(leida.problemas.join(" | "));
+    const vinos = leida.carta.familias.filter((f) => !["milanesas", "cafe"].includes(f.clave));
+    expect(vinos.map((f) => f.nombre)).toEqual([
+      "Fin del Mundo",
+      "Mabellini",
+      "Familia Schroeder",
+      "Fincas del Limay",
+      "Aicardi",
+      "Bodega Cutral Có",
+      "Malma",
+    ]);
+    expect(vinos.every((f) => !f.propuesta)).toBe(true);
+    const miembros = vinos.flatMap((f) => f.productos);
+    expect(miembros).toHaveLength(51);
+    expect(new Set(miembros).size).toBe(51);
+  });
 });
 
 describe("guía y descripciones de opciones", () => {
