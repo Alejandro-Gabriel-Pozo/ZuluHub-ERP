@@ -28,9 +28,9 @@ const formulario = (accion: AccionDeFormulario = ok, puede = true) => (
 const guardar = () => page.getByRole("button", { name: "Guardar" });
 const llenar = async () => {
   await userEvent.fill(page.getByLabelText("Número", { exact: true }), "7");
-  await userEvent.fill(page.getByLabelText("Sillas", { exact: true }), "4");
-  await userEvent.fill(page.getByLabelText("Columna", { exact: true }), "3");
-  await userEvent.fill(page.getByLabelText("Fila", { exact: true }), "2");
+  await userEvent.fill(page.getByLabelText(/^Sillas/), "4");
+  await userEvent.fill(page.getByLabelText(/^Columna/), "3");
+  await userEvent.fill(page.getByLabelText(/^Fila/), "2");
 };
 
 describe("FormularioDeMesa", () => {
@@ -45,6 +45,17 @@ describe("FormularioDeMesa", () => {
       legibleYTocable();
       await unmount();
     }
+  });
+
+  it("marca «(obligatorio)» en sillas, columna y fila, que nacen vacíos y el servidor exige (H10)", async () => {
+    await render(formulario());
+    for (const campo of ["Sillas", "Columna", "Fila"]) {
+      await expect.element(page.getByLabelText(new RegExp(`^${campo}`))).toBeRequired();
+      await expect.element(page.getByText("(obligatorio)", { exact: true }).first()).toBeVisible();
+    }
+    await expect
+      .element(page.getByLabelText("Número", { exact: true }))
+      .not.toHaveAttribute("aria-required");
   });
 
   it("abre con «Guardar» apagado hasta tener número, sillas, columna y fila", async () => {
@@ -101,11 +112,11 @@ describe("FormularioDeMesa", () => {
     await vi.waitFor(() =>
       expect(borrador()?.style.getPropertyValue("--izquierda")).toBe(`${String((2 / 14) * 100)}%`),
     );
-    await userEvent.fill(page.getByLabelText("Columna", { exact: true }), "5");
+    await userEvent.fill(page.getByLabelText(/^Columna/), "5");
     await vi.waitFor(() =>
       expect(borrador()?.style.getPropertyValue("--izquierda")).toBe(`${String((4 / 14) * 100)}%`),
     );
-    await userEvent.fill(page.getByLabelText("Columna", { exact: true }), "");
+    await userEvent.fill(page.getByLabelText(/^Columna/), "");
     await vi.waitFor(() => expect(borrador()).toBeNull());
   });
 
