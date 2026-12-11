@@ -23,27 +23,30 @@ export default async function PaginaDelDetalleDeRecepcion({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  return pantallaDeOperacion({ titulo: "compras.recepcion.titulo_lista" }, async ({ contexto }) => {
-    const ficha = await cargarLaFichaDeRecepcion(contexto, id);
-    if (!ficha.ok) return <ErrorDelDetalle error={ficha.error} />;
-    const textos = textosDeRecepciones();
-    const acciones = await accionesDeLaRecepcion(contexto);
-    return conTitulo(
-      `${textos.recepcion} ${String(ficha.dato.numero)}`,
-      <PantallaDeDetalleDeRecepcion
-        ficha={ficha.dato}
-        textos={textos}
-        acciones={acciones}
-        accionDeConfirmar={confirmarRecepcionAccion.bind(null, ficha.dato.recepcionId)}
-        accionDeAnular={anularRecepcionAccion.bind(null, ficha.dato.recepcionId)}
-        accionDeCorregir={corregirLoRecibidoAccion}
-        causas={CAUSAS_DE_CORRECCION}
-        depositos={
-          acciones.confirmar && ficha.dato.estado === "PENDIENTE_DE_CONFIRMAR"
-            ? await cargarLosDepositosParaConfirmar(contexto)
-            : []
-        }
-      />,
-    );
-  });
+  return pantallaDeOperacion(
+    { titulo: "compras.recepcion.titulo_lista", actual: "recepciones" },
+    async ({ contexto }) => {
+      const ficha = await cargarLaFichaDeRecepcion(contexto, id);
+      if (!ficha.ok) return <ErrorDelDetalle error={ficha.error} />;
+      const textos = textosDeRecepciones();
+      const acciones = await accionesDeLaRecepcion(contexto);
+      return conTitulo(
+        `${textos.recepcion} ${String(ficha.dato.numero)}`,
+        <PantallaDeDetalleDeRecepcion
+          ficha={ficha.dato}
+          textos={textos}
+          acciones={acciones}
+          accionDeConfirmar={confirmarRecepcionAccion.bind(null, ficha.dato.recepcionId)}
+          accionDeAnular={anularRecepcionAccion.bind(null, ficha.dato.recepcionId)}
+          accionDeCorregir={corregirLoRecibidoAccion}
+          causas={CAUSAS_DE_CORRECCION}
+          depositos={
+            acciones.confirmar && ficha.dato.estado === "PENDIENTE_DE_CONFIRMAR"
+              ? await cargarLosDepositosParaConfirmar(contexto)
+              : []
+          }
+        />,
+      );
+    },
+  );
 }

@@ -18,7 +18,7 @@ export default async function PaginaDelDetalleDeDevolucion({
 }) {
   const { id } = await params;
   return pantallaDeOperacion(
-    { titulo: "compras.devolucion_proveedor.titulo_lista" },
+    { titulo: "compras.devolucion_proveedor.titulo_lista", actual: "devoluciones-al-proveedor" },
     async ({ contexto }) => {
       const ficha = await cargarLaFichaDeDevolucion(contexto, id);
       if (!ficha.ok) return <ErrorDelDetalle error={ficha.error} />;
