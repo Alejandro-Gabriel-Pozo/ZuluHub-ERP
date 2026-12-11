@@ -48,7 +48,6 @@ export const GRUPOS_DEL_MENU = [
   { clave: "reservas", etiqueta: "reservas.menu.area" },
   { clave: "clientes", etiqueta: null },
   { clave: "compras", etiqueta: null },
-  { clave: "proveedores", etiqueta: null },
   { clave: "carta", etiqueta: "navegacion.grupo.carta" },
   { clave: "stock", etiqueta: null },
   { clave: "produccion", etiqueta: null },

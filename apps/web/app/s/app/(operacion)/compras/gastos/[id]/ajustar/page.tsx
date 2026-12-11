@@ -16,7 +16,7 @@ export default async function PaginaDeAjustarLaImputacion({
 }) {
   const { id } = await params;
   return pantallaDeOperacion(
-    { titulo: "compras.gasto.ajustar_imputacion" },
+    { titulo: "compras.gasto.ajustar_imputacion", actual: "gastos" },
     async ({ contexto }) => {
       const previo = await cargarLoDeAjustarLaImputacion(contexto, id);
       if (!previo.ok) return <ErrorDelDetalle error={previo.error} />;
