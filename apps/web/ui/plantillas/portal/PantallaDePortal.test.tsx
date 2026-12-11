@@ -194,7 +194,7 @@ describe("PantallaDePortal", () => {
       const { unmount } = await render(pantalla());
       await expect.element(page.getByText("https://marca.test/portal/CODIGO")).toBeVisible();
       await expect.element(page.getByRole("button", { name: "Copiar" })).toBeVisible();
-      await expect.element(page.getByRole("button", { name: "Descargar QR" })).toBeVisible();
+      await expect.element(page.getByRole("link", { name: "Descargar QR" })).toBeVisible();
       await unmount();
       await render(pantalla(null));
       expect(document.body.textContent).not.toContain("Descargar QR");

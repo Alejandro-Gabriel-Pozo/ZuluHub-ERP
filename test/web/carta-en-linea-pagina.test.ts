@@ -187,8 +187,8 @@ describe("la página «Carta en línea»", () => {
     expect(marcado).toContain(
       'value="https://res.cloudinary.com/demo/image/upload/v1700000000/logos/parador.png"',
     );
-    expect(marcado).toMatch(/<button[^>]*>Descargar QR<\/button>/);
-    expect(marcado).not.toContain("download=");
+    // Sin script, el enlace baja el SVG (el PNG lo arma el navegador al hidratar).
+    expect(marcado).toMatch(/<a[^>]*download="qr-de-la-carta\.svg"[^>]*>Descargar QR<\/a>/);
   });
 
   it("liga a «Guardar» la carta, la sucursal mostrada y la versión vista, y a «Poner en línea» el ESTADO que pide (no alterna)", async () => {

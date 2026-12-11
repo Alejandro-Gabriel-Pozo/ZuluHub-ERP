@@ -72,8 +72,10 @@ describe("PantallaDeCartaEnLinea", () => {
     await expect.element(page.getByLabelText("Rubro")).toHaveValue("Parrilla");
     await expect.element(page.getByLabelText("Lugar")).toHaveValue("Huinganco");
     await expect.element(page.getByText("https://app.ejemplo.test/CODIGO")).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Descargar QR" })).toBeVisible();
-    expect(document.querySelector("a[download]")).toBeNull();
+    await expect.element(page.getByRole("link", { name: "Descargar QR" })).toBeVisible();
+    expect(document.querySelector("a[download]")?.getAttribute("download")).toBe(
+      "qr-de-la-carta.svg",
+    );
     await expect.element(page.getByText("Salen 12 productos")).toBeVisible();
     expect(document.body.textContent).toContain("Sin precio · 2");
     expect(document.body.textContent).toContain("No disponible");

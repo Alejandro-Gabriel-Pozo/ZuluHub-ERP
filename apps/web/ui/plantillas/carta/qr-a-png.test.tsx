@@ -35,24 +35,33 @@ const direccion = (qrSvg: string | null) => ({
   noDisponible: null,
 });
 
-type Bajada = { nombre: string; blob: Blob };
-/** Intercepta la descarga común: guarda el archivo y su nombre en vez de bajarlo de verdad. */
+const fetchReal = globalThis.fetch.bind(globalThis);
+type Bajada = { nombre: string; href: string };
+/** Intercepta lo que baja el navegador al tocar un enlace con `download`: anota el nombre y la dirección y cancela la descarga real. */
 function interceptarDescargas(): Bajada[] {
   const bajadas: Bajada[] = [];
-  const blobs = new Map<string, Blob>();
-  const crear = URL.createObjectURL.bind(URL);
-  vi.spyOn(URL, "createObjectURL").mockImplementation((objeto) => {
-    const url = crear(objeto);
-    blobs.set(url, objeto as Blob);
-    return url;
-  });
-  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
-    this: HTMLAnchorElement,
-  ) {
-    bajadas.push({ nombre: this.download, blob: blobs.get(this.href) as Blob });
-  });
+  const alTocar = (evento: Event) => {
+    const enlace = (evento.target as Element).closest("a[download]");
+    // Si la pantalla ya lo atendió (la hoja de compartir), no es una descarga.
+    if (enlace === null || evento.defaultPrevented) return;
+    evento.preventDefault();
+    bajadas.push({
+      nombre: enlace.getAttribute("download") ?? "",
+      href: enlace.getAttribute("href") ?? "",
+    });
+  };
+  document.addEventListener("click", alTocar);
+  cierres.push(() => document.removeEventListener("click", alTocar));
   return bajadas;
 }
+const cierres: (() => void)[] = [];
+const blobDe = async (href: string): Promise<Blob> => (await fetchReal(href)).blob();
+/** Espera a que el enlace apunte al PNG ya armado (antes apunta al SVG). */
+const esperarElPng = () =>
+  vi.waitFor(() =>
+    expect(document.querySelector("a[download]")?.getAttribute("href")).toMatch(/^blob:/),
+  );
+const descargar = () => page.getByRole("link", { name: "Descargar QR" });
 
 async function pixeles(blob: Blob) {
   const mapa = await createImageBitmap(blob);
@@ -68,6 +77,7 @@ async function pixeles(blob: Blob) {
 }
 
 afterEach(() => {
+  for (const cerrar of cierres.splice(0)) cerrar();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
@@ -87,11 +97,12 @@ describe("el PNG del QR", () => {
   it("baja un PNG válido, cuadrado, grande, con fondo blanco, módulos negros y el logo WebP", async () => {
     const bajadas = interceptarDescargas();
     await render(<DireccionDeLaCarta direccion={direccion(svg(true))} />);
-    tocar(page.getByRole("button", { name: "Descargar QR" }));
+    await esperarElPng();
+    tocar(descargar());
     await vi.waitFor(() => expect(bajadas).toHaveLength(1));
     const [bajada] = bajadas;
     expect(bajada?.nombre).toBe("qr-de-la-carta.png");
-    const blob = bajada?.blob as Blob;
+    const blob = await blobDe(bajada?.href ?? "");
     expect(blob.type).toBe("image/png");
     // Firma de un PNG: 89 50 4E 47 0D 0A 1A 0A.
     const cabecera = [...new Uint8Array(await blob.slice(0, 8).arrayBuffer())];
@@ -119,18 +130,20 @@ describe("el PNG del QR", () => {
     await render(
       <DireccionDeLaCarta direccion={direccion(svg(false))} archivo="qr-del-portal.png" />,
     );
-    tocar(page.getByRole("button", { name: "Descargar QR" }));
+    await esperarElPng();
+    tocar(descargar());
     await vi.waitFor(() => expect(bajadas).toHaveLength(1));
     expect(bajadas[0]?.nombre).toBe("qr-del-portal.png");
   });
 
   it("dos toques seguidos bajan dos archivos (uno por toque) y no escriben nada en el servidor", async () => {
     const bajadas = interceptarDescargas();
+    await render(<DireccionDeLaCarta direccion={direccion(svg(false))} />);
+    await esperarElPng();
     const red = vi.fn(() => Promise.reject(new Error("no debe salir nada")));
     vi.stubGlobal("fetch", red);
     const abrir = vi.spyOn(XMLHttpRequest.prototype, "open");
-    await render(<DireccionDeLaCarta direccion={direccion(svg(false))} />);
-    const boton = page.getByRole("button", { name: "Descargar QR" });
+    const boton = descargar();
     tocar(boton);
     tocar(boton);
     await vi.waitFor(() => expect(bajadas).toHaveLength(2));
@@ -145,9 +158,11 @@ describe("el PNG del QR", () => {
   it("si el SVG no tiene la forma esperada baja el SVG (un archivo antes que ninguno)", async () => {
     const bajadas = interceptarDescargas();
     await render(<DireccionDeLaCarta direccion={direccion("<svg></svg>")} />);
-    tocar(page.getByRole("button", { name: "Descargar QR" }));
+    await new Promise((r) => setTimeout(r, 200));
+    tocar(descargar());
     await vi.waitFor(() => expect(bajadas).toHaveLength(1));
     expect(bajadas[0]?.nombre).toBe("qr-de-la-carta.svg");
+    expect(bajadas[0]?.href).toMatch(/^data:image\/svg\+xml/);
   });
 
   it("sin QR no hay botón", async () => {
@@ -179,9 +194,10 @@ describe("el QR se lee con un decodificador (QR real del servidor, nivel H)", ()
   ])("el PNG que se baja, %s, se lee", async (_nombre, qr) => {
     const bajadas = interceptarDescargas();
     await render(<DireccionDeLaCarta direccion={direccion(qr)} />);
-    tocar(page.getByRole("button", { name: "Descargar QR" }));
+    await esperarElPng();
+    tocar(descargar());
     await vi.waitFor(() => expect(bajadas).toHaveLength(1));
-    const mapa = await createImageBitmap(bajadas[0]?.blob as Blob);
+    const mapa = await createImageBitmap(await blobDe(bajadas[0]?.href ?? ""));
     expect(leer(mapa, mapa.width, mapa.height)).toBe(URL_DE_LA_CARTA);
   });
 
@@ -221,9 +237,9 @@ describe("en iPhone: la hoja de compartir", () => {
     const bajadas = interceptarDescargas();
     const compartir = comoIphone(() => Promise.resolve());
     await render(<DireccionDeLaCarta direccion={direccion(svg(false))} />);
-    const boton = page.getByRole("button", { name: "Descargar QR" });
-    // Esperar a que el PNG esté armado: el toque debe compartir en el mismo turno (Safari lo exige).
-    await new Promise((r) => setTimeout(r, 300));
+    const boton = descargar();
+    // Con el PNG ya armado, el toque comparte en el mismo turno (Safari lo exige).
+    await esperarElPng();
     tocar(boton);
     expect(compartir).toHaveBeenCalledTimes(1);
     const archivo = (compartir.mock.calls[0]?.[0] as ShareData).files?.[0];
@@ -238,8 +254,8 @@ describe("en iPhone: la hoja de compartir", () => {
     let cerrar: () => void = () => undefined;
     const compartir = comoIphone(() => new Promise<void>((r) => (cerrar = r)));
     await render(<DireccionDeLaCarta direccion={direccion(svg(false))} />);
-    const boton = page.getByRole("button", { name: "Descargar QR" });
-    await new Promise((r) => setTimeout(r, 300));
+    const boton = descargar();
+    await esperarElPng();
     tocar(boton);
     tocar(boton);
     expect(compartir).toHaveBeenCalledTimes(1);
@@ -251,8 +267,8 @@ describe("en iPhone: la hoja de compartir", () => {
     let error: Error = new DOMException("cerrada", "AbortError");
     comoIphone(() => Promise.reject(error));
     await render(<DireccionDeLaCarta direccion={direccion(svg(false))} />);
-    const boton = page.getByRole("button", { name: "Descargar QR" });
-    await new Promise((r) => setTimeout(r, 300));
+    const boton = descargar();
+    await esperarElPng();
     tocar(boton);
     await new Promise((r) => setTimeout(r, 100));
     expect(bajadas).toHaveLength(0);

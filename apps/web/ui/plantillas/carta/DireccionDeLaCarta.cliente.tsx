@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Boton } from "../../componentes/Boton.cliente";
 import { Pila } from "../../primitivas/Pila";
 import { Qr } from "../facturacion/impresion/PiezasDeLaHoja";
-import { entregarArchivo, qrComoPng } from "./qr-a-png";
+import { compartirArchivo, qrComoPng, sePuedeCompartir } from "./qr-a-png";
 import estilos from "./PantallaDeCartaEnLinea.module.css";
 import type { CartaEnLineaArmada } from "./modelo-de-carta-en-linea";
 
@@ -47,11 +47,14 @@ export function DireccionDeLaCarta({
       {direccion.qrSvg === null ? null : (
         <>
           <Qr qrSvg={direccion.qrSvg} clase={estilos["qr"] ?? ""} />
-          <div className={estilos["acciones"]}>
-            <Boton variante="secundaria" alTocar={png.descargar}>
-              {direccion.descargar}
-            </Boton>
-          </div>
+          <a
+            className={estilos["secundario"]}
+            href={png.href}
+            download={png.nombre}
+            onClick={png.alTocar}
+          >
+            {direccion.descargar}
+          </a>
         </>
       )}
       {direccion.noDisponible === null ? null : <p>{direccion.noDisponible}</p>}
@@ -59,35 +62,59 @@ export function DireccionDeLaCarta({
   );
 }
 
+/** El enlace de «Descargar QR» mientras el PNG no está listo (y si no se puede armar): el SVG tal cual, que es lo que ya se tenía. */
+const comoEnlaceDeSvg = (qrSvg: string, archivo: string) => ({
+  href: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(qrSvg)}`,
+  nombre: archivo.replace(/\.png$/, ".svg"),
+});
+
 /**
- * El PNG del QR, armado ni bien se muestra (y al cambiar el SVG) para que el toque lo entregue en el acto: la hoja de compartir de Safari exige empezar dentro del toque, sin esperas.
- * Si el navegador no puede armar el PNG, el toque baja el SVG (mismo nombre con `.svg`): mejor un archivo que ninguno.
+ * El PNG del QR, armado ni bien se muestra (y al cambiar el SVG): el enlace pasa a apuntar a ese PNG, así que cada toque baja un archivo con la descarga nativa del navegador. En iPhone el toque abre la hoja de
+ * compartir con el PNG ya armado (Safari exige empezar dentro del toque, sin esperas) para «Guardar imagen»; si la hoja falla por otra razón que cerrarla, se baja con el enlace. Si el PNG no se puede armar, el enlace
+ * sigue siendo el del SVG: mejor un archivo que ninguno.
  */
-function usePngDelQr(qrSvg: string | null, archivo: string) {
-  const listo = useRef<File | null>(null);
-  const pendiente = useRef<Promise<File> | null>(null);
+function usePngDelQr(qrSvg: string, archivo: string) {
+  // El PNG listo lleva el SVG y el nombre de los que salió: si cambian, deja de valer y se vuelve al enlace del SVG hasta armar el nuevo.
+  const [listo, setListo] = useState<{
+    qrSvg: string;
+    archivo: string;
+    href: string;
+    png: File;
+  } | null>(null);
+  const sinHoja = useRef(false);
   useEffect(() => {
-    if (qrSvg === null) return;
     let vigente = true;
-    const nombreSvg = archivo.replace(/\.png$/, ".svg");
-    const armado = qrComoPng(qrSvg).then(
-      (blob) => new File([blob], archivo, { type: "image/png" }),
-      () => new File([qrSvg], nombreSvg, { type: "image/svg+xml" }),
+    let direccion: string | null = null;
+    qrComoPng(qrSvg).then(
+      (blob) => {
+        if (!vigente) return;
+        const png = new File([blob], archivo, { type: "image/png" });
+        direccion = URL.createObjectURL(png);
+        setListo({ qrSvg, archivo, href: direccion, png });
+      },
+      () => undefined,
     );
-    pendiente.current = armado;
-    void armado.then((file) => {
-      if (vigente) listo.current = file;
-    });
     return () => {
       vigente = false;
-      listo.current = null;
-      pendiente.current = null;
+      if (direccion !== null) URL.revokeObjectURL(direccion);
     };
   }, [qrSvg, archivo]);
-  const descargar = () => {
-    // Con el PNG ya armado se entrega en el mismo turno del toque (lo que pide Safari para compartir); si todavía se está armando, se espera.
-    if (listo.current !== null) void entregarArchivo(listo.current);
-    else void pendiente.current?.then(entregarArchivo);
+  const vigente = listo?.qrSvg === qrSvg && listo.archivo === archivo ? listo : null;
+  const enlace =
+    vigente === null
+      ? { ...comoEnlaceDeSvg(qrSvg, archivo), png: null }
+      : { href: vigente.href, nombre: archivo, png: vigente.png };
+  const alTocar = (evento: MouseEvent<HTMLAnchorElement>) => {
+    const { png } = enlace;
+    if (png === null || sinHoja.current || !sePuedeCompartir(png)) return;
+    evento.preventDefault();
+    const a = evento.currentTarget;
+    void compartirArchivo(png).then((resultado) => {
+      if (resultado !== "fallo") return;
+      sinHoja.current = true;
+      a.click();
+      sinHoja.current = false;
+    });
   };
-  return { descargar };
+  return { href: enlace.href, nombre: enlace.nombre, alTocar };
 }
