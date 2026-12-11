@@ -27,6 +27,7 @@ import { TEXTOS_DE_ADMINISTRACION } from "./catalogo-administracion";
 import { TEXTOS_DE_USUARIOS } from "./catalogo-usuarios";
 import { TEXTOS_DE_VENTAS } from "./catalogo-ventas";
 import { TEXTOS_DE_VENTA_SIN_EMISION } from "./catalogo-venta_sin_emision";
+import { TEXTOS_DE_VENTA_SIN_EMISION_IMPORTAR } from "./catalogo-venta_sin_emision-importar";
 
 /**
  * Datos congelados, UNO POR PARTE: cada archivo de `congelado/` es la parte del catálogo (`catalogo-<nombre>.ts`) serializada tal como se mudó a su archivo (E-3b; antes era una sola línea de 210 KB con todo el
@@ -52,6 +53,7 @@ const PARTES: ReadonlyArray<readonly [string, object]> = [
   ["cierre", TEXTOS_DE_CIERRE],
   ["ventas", TEXTOS_DE_VENTAS],
   ["venta_sin_emision", TEXTOS_DE_VENTA_SIN_EMISION],
+  ["venta_sin_emision-importar", TEXTOS_DE_VENTA_SIN_EMISION_IMPORTAR],
   ["stock", TEXTOS_DE_STOCK],
   ["produccion", TEXTOS_DE_PRODUCCION],
   ["cuenta_corriente", TEXTOS_DE_CUENTA_CORRIENTE],

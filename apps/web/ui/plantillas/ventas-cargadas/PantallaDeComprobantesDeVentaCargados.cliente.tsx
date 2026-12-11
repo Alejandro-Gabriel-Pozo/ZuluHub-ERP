@@ -17,9 +17,9 @@ export type PropsDePantallaDeComprobantesDeVentaCargados = Readonly<{
   ofertas: OfertasDeVentasCargadas;
   textos: Pick<
     TextosDeVentasCargadas,
-    "administrar" | "cargar" | "cerrar" | "puntosTitulo" | "conceptosTitulo"
+    "administrar" | "cargar" | "importar" | "cerrar" | "puntosTitulo" | "conceptosTitulo"
   >;
-  rutas: Readonly<{ puntos: string; conceptos: string; cargar: string }>;
+  rutas: Readonly<{ puntos: string; conceptos: string; cargar: string; importar: string }>;
 }>;
 
 /**
@@ -35,10 +35,15 @@ export function PantallaDeComprobantesDeVentaCargados({
 }: PropsDePantallaDeComprobantesDeVentaCargados) {
   const [abierto, setAbierto] = useState(false);
   const opciones = opcionesDelPanel(ofertas, textos, rutas);
-  if (!seOfreceAdministrar(ofertas) && !ofertas.cargar) return null;
+  if (!seOfreceAdministrar(ofertas) && !ofertas.cargar && !ofertas.importar) return null;
   return (
     <Pila direccion="fila" separacion={2} envolver>
       {ofertas.cargar ? <EnlaceDeAccion href={rutas.cargar}>{textos.cargar}</EnlaceDeAccion> : null}
+      {ofertas.importar ? (
+        <EnlaceDeAccion href={rutas.importar} variante="secundaria">
+          {textos.importar}
+        </EnlaceDeAccion>
+      ) : null}
       {seOfreceAdministrar(ofertas) ? (
         <div>
           <Boton
