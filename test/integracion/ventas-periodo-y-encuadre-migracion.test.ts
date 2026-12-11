@@ -1,3 +1,4 @@
+import { readdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
@@ -21,13 +22,15 @@ vi.setConfig({ testTimeout: 180_000 });
 
 const CARPETA = join(import.meta.dirname, "../../migraciones");
 const NOMBRE = "0165_periodo_y_encuadre_en_el_renglon.sql";
-/** Migraciones posteriores aplicadas encima: el ejecutor rechaza volver a aplicar 0165 con una posterior ya registrada, así que se bajan antes (en orden inverso) y se vuelven a subir después. */
-const POSTERIORES = [
-  {
-    nombre: "0166_importacion_de_comprobantes_de_arca.sql",
-    reversion: "0166_revertir_importacion_de_comprobantes_de_arca.sql",
-  },
-] as const;
+/**
+ * Migraciones posteriores a 0165 que están aplicadas encima: el ejecutor rechaza volver a aplicar 0165 con una posterior ya registrada, así que se bajan antes (en orden inverso) y se vuelven a subir después. Se toman de la carpeta
+ * (todas las de número mayor, con su reversión `NNNN_revertir_...`) y no una por una: la próxima migración no rompe esta prueba.
+ */
+const POSTERIORES = readdirSync(CARPETA)
+  .filter((nombre) => /^\d{4}_[a-z0-9_]+\.sql$/.test(nombre) && Number(nombre.slice(0, 4)) > 165)
+  .sort()
+  .reverse()
+  .map((nombre) => ({ nombre, reversion: nombre.replace(/^(\d{4})_/, "$1_revertir_") }));
 
 describe.skipIf(base === null)(
   "0165: período y encuadre del renglón, migración y reversión",
@@ -141,7 +144,7 @@ describe.skipIf(base === null)(
 
       // Y la migración vuelve a aplicarse (la reversión borró su fila del registro), seguida de las posteriores.
       const vuelta = await aplicarMigraciones(m.propia.base.dueno, CARPETA);
-      expect(vuelta.aplicadas).toEqual([NOMBRE, ...POSTERIORES.map((x) => x.nombre)]);
+      expect(vuelta.aplicadas).toEqual([NOMBRE, ...POSTERIORES.map((x) => x.nombre).reverse()]);
       expect(await columnas()).toEqual(["encuadre", "periodo_desde", "periodo_hasta"]);
     });
   },
