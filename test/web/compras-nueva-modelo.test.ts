@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { alEscribirElRemito } from "../../apps/web/ui/plantillas/compras/nueva/modelo-del-remito";
+import {
+  alEscribirElRemito,
+  remitoAMedias,
+} from "../../apps/web/ui/plantillas/compras/nueva/modelo-del-remito";
 import { hoyEnArgentina } from "../../apps/web/pantallas/entrada-del-listado";
 import { UNIDADES } from "../../src/primitivas/unidades/unidades";
 import {
@@ -388,5 +391,14 @@ describe("la fecha del remito propone el día de hoy al empezar a escribirlo", (
     const despues = hoyEnArgentina(new Date("2026-12-11T03:00:00Z"));
     expect(despues).toBe("2026-12-11");
     expect(alEscribirElRemito(remito("", "7"), false, despues).remito.fecha).toBe("2026-12-11");
+  });
+
+  it("remito a medias (H10): con algo escrito y algo vacío «Comprar» no se enciende; completo o en blanco, sí", () => {
+    expect(remitoAMedias(REMITO_VACIO)).toBe(false);
+    expect(remitoAMedias(remito("1", "7", HOY))).toBe(false);
+    expect(remitoAMedias(remito("1", "7", ""))).toBe(true);
+    expect(remitoAMedias(remito("", "7", HOY))).toBe(true);
+    expect(remitoAMedias(remito("1", "", HOY))).toBe(true);
+    expect(remitoAMedias(remito(" ", "", ""))).toBe(false);
   });
 });
