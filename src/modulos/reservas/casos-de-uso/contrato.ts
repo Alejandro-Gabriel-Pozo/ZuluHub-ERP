@@ -1,0 +1,26 @@
+import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
+import type { Auditoria } from "../../../puertos/auditoria";
+import type { CargaDeAutorizacion } from "../../../puertos/autorizacion";
+import type { Transacciones } from "../../../puertos/transacciones";
+import type { LecturaDeEstados } from "../../empresas/publico";
+import type { RepositorioDeHabitaciones } from "../persistencia/repositorio-de-habitaciones";
+import type { RepositorioDeTiposDeHabitacion } from "../persistencia/repositorio-de-tipos";
+
+/**
+ * Lo que recibe el trabajo de una transacción de Reservas (ADR-004, G5): los repositorios de los tipos de habitación y de las habitaciones, la lectura de estados (la empresa opera),
+ * la auditoría y la autorización. La composición lo arma a partir de la conexión de la transacción; los casos de uso solo ven estas interfaces.
+ */
+export type TxDeReservas = LecturaDeEstados &
+  Readonly<{
+    tiposDeHabitacion: RepositorioDeTiposDeHabitacion;
+    habitaciones: RepositorioDeHabitaciones;
+    auditoria: Auditoria;
+    /** Quién es el actor y qué módulos tiene la empresa, leído dentro de la transacción (sin caché). */
+    autorizacion: CargaDeAutorizacion;
+  }>;
+
+export type DependenciasDeReservas = Readonly<{
+  transacciones: Transacciones<TxDeReservas>;
+  /** El catálogo y la matriz rol → acciones con los que el guard autoriza (los pasa la composición). */
+  reglas: ReglasDeEmpresa;
+}>;

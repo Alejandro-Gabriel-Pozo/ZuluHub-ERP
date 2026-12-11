@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-017",
+  "fecha": "2026-12-11",
+  "quien": "dueño",
+  "tipo": "DATOS",
+  "estado": "CONFIRMADA",
+  "decision": "Los cambios con día de vigencia de Reservas (capacidad de un tipo, tipo de una habitación y su baja) rigen desde hoy o después; nunca reescriben días pasados.",
+  "que_cambia": "Un cambio con un día anterior a hoy se rechaza (FECHA_EN_EL_PASADO): lo que ya se ofreció o se vendió no cambia por detrás. Decisión del PR-1 de Reservas. Revertir: quitar la comparación con hoy en los casos de uso.",
+  "donde": "Confirmada por el dueño en respuesta directa a Padre, 11/12/2026 («Sí, confirmo los dos»); PR-1 de Reservas (11/12/2026); src/modulos/reservas/casos-de-uso/tipos-de-habitacion.ts, habitaciones.ts y habitaciones-con-fecha.ts"
+}

@@ -166,6 +166,12 @@ export const TEXTOS_DE_ROLES = {
     usos: usoDe("armarElFormularioDeRol"),
     fuente: { decision: "DEC-IDE-009" },
   },
+  // PR-1 de Reservas: el título del grupo de los diez permisos de Reservas en la ficha de un rol, el nombre del módulo (DEC-RES-015), aceptado para esta pantalla en DEC-IDE-010.
+  "roles.modulo.reservas": {
+    porDefecto: "Reservas",
+    usos: usoDe("armarElFormularioDeRol"),
+    fuente: { decision: "DEC-IDE-010" },
+  },
   "roles.historial.titulo": {
     porDefecto: "Historial",
     usos: usoDe("armarElHistorialDelRol"),

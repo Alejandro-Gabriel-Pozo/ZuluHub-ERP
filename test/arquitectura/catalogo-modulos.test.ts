@@ -42,6 +42,10 @@ import {
   DECLARACIONES_DE_VENTA_SIN_EMISION,
 } from "../../src/modulos/venta_sin_emision/publico";
 import {
+  DECLARACIONES_DE_CONSULTAS_DE_RESERVAS,
+  DECLARACIONES_DE_RESERVAS,
+} from "../../src/modulos/reservas/publico";
+import {
   DECLARACIONES_DE_COMPRAS,
   DECLARACIONES_DE_CONSULTAS_DE_COMPRAS,
 } from "../../src/modulos/compras/publico";
@@ -111,10 +115,11 @@ const SIN_CONSTRUIR: readonly string[] = [];
 /**
  * Módulos YA construidos (con su carpeta y sus casos de uso) que siguen `en_desarrollo`, es decir CERRADOS para todos, hasta que su pantalla los declare
  * disponibles (todo nace cerrado; un módulo `disponible` entra al editor de planes de la plataforma). A diferencia de `SIN_CONSTRUIR`, a estos NO se les perdona nada: X1 y X4 rigen completos.
- * Hoy ninguno: `cuenta_corriente` (CC-1, 25/11/2026) se abrió el 26/11/2026 con CC-5 y ya cumple X1 y X4 como cualquier módulo disponible. Un módulo construido y cerrado nuevo se agrega acá.
+ * `cuenta_corriente` (CC-1, 25/11/2026) se abrió el 26/11/2026 con CC-5 y ya cumple X1 y X4 como cualquier módulo disponible. `reservas` (PR-RES-1, 11/12/2026: tipos de habitación y
+ * habitaciones, sin pantalla todavía) sigue cerrado. Un módulo construido y cerrado nuevo se agrega acá.
  * Previene: dejar un módulo abierto por error, o perdonarle a un módulo construido lo que solo se le perdona a uno sin construir.
  */
-const CERRADOS_HASTA_LA_PANTALLA: readonly string[] = [];
+const CERRADOS_HASTA_LA_PANTALLA: readonly string[] = ["reservas"];
 
 /**
  * Acciones de un módulo YA disponible que ninguna declaración de caso de uso nombra (X1 inverso), con lista exacta. Nació con DEC-0463
@@ -352,6 +357,10 @@ describe("P6: el catálogo REAL cumple los cruces", () => {
     "modulos/venta_sin_emision": accionesDe(
       DECLARACIONES_DE_VENTA_SIN_EMISION,
       DECLARACIONES_DE_CONSULTAS_DE_VENTA_SIN_EMISION,
+    ),
+    "modulos/reservas": accionesDe(
+      DECLARACIONES_DE_RESERVAS,
+      DECLARACIONES_DE_CONSULTAS_DE_RESERVAS,
     ),
   };
 

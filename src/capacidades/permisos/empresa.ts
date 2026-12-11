@@ -25,6 +25,7 @@ import { PERMISOS_DE_CUENTA_CORRIENTE } from "./permisos-de-cuenta_corriente";
 import { PERMISOS_DE_VENTA_SIN_EMISION } from "./permisos-de-venta_sin_emision";
 import { PERMISOS_DE_FACTURACION } from "./permisos-de-facturacion";
 import { PERMISOS_DE_PRODUCCION } from "./permisos-de-produccion";
+import { PERMISOS_DE_RESERVAS } from "./permisos-de-reservas";
 import { PERMISOS_DE_SALON } from "./permisos-de-salon";
 import { PERMISOS_DE_STOCK } from "./permisos-de-stock";
 import { PERMISOS_DE_VENTAS } from "./permisos-de-ventas";
@@ -62,6 +63,7 @@ export const PERMISOS_DE_EMPRESA = {
   ...PERMISOS_DE_CUENTA_CORRIENTE,
   ...PERMISOS_DE_VENTA_SIN_EMISION,
   ...PERMISOS_DE_PRODUCCION,
+  ...PERMISOS_DE_RESERVAS,
 } as const satisfies Record<ClaveAccion, readonly RolDeEmpresa[]>;
 
 export type ReglasDeEmpresa = ReglasDelGuard<ClaveModulo, ClaveAccion, ClaveCapacidad, Rol>;

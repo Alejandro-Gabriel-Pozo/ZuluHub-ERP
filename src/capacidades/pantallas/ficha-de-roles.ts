@@ -55,6 +55,14 @@ const NOMBRE_APROBADO_DEL_MODULO = {
     "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-12.md (respuesta del 08/12/2026, aprobación de la maqueta v14 y del menú aparte)",
 } as const;
 
+/** El nombre del módulo «Reservas»: la palabra del dueño en sus decisiones de reservas; su uso como título del grupo en la ficha lo acepta DEC-IDE-010 (a partir de DEC-RES-015). */
+const NOMBRE_DEL_MODULO_DE_RESERVAS = {
+  decidio:
+    "SUPUESTO de la sesión de Reservas (PR-1, 11/12/2026): la palabra del dueño «Reservas»; DEC-RES-015 y DEC-IDE-010",
+  donde:
+    "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-12.md (decisiones de reservas del 10 y 11/12/2026)",
+} as const;
+
 const USO_DEL_ALTA = "modelo-de-roles.ts (armarElFormularioDeAlta)";
 const USO_DE_LA_FICHA = "modelo-de-roles.ts (armarLaFichaDeRol)";
 const USO_DEL_HISTORIAL = "modelo-de-roles.ts (armarElHistorialDelRol)";
@@ -75,6 +83,7 @@ const MODULOS = {
   "roles.modulo.ventas": { usos: [USO_DE_LA_FICHA], fuente: APROBADO_POR_EL_DUENO },
   "roles.modulo.vidriera": { usos: [USO_DE_LA_FICHA], fuente: APROBADO_POR_EL_DUENO },
   "roles.modulo.venta_sin_emision": { usos: [USO_DE_LA_FICHA], fuente: NOMBRE_APROBADO_DEL_MODULO },
+  "roles.modulo.reservas": { usos: [USO_DE_LA_FICHA], fuente: NOMBRE_DEL_MODULO_DE_RESERVAS },
 } as const;
 
 export const FICHA_DE_ROLES = {

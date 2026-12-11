@@ -16,7 +16,7 @@ describe("el catálogo comercial de módulos", () => {
     expect(conCapacidad).toEqual([]);
   });
 
-  it("tiene quince módulos (el de venta_sin_emision nació en_desarrollo en CVC-2a y es disponible desde el 09/12/2026, DEC-CVC-043; el de cuenta_corriente nació en_desarrollo, CC-1, y es disponible desde el 26/11/2026, CC-5; produccion es disponible desde el 25/11/2026, DEC-1050): administracion (obligatorio y disponible), facturacion (disponible, sin activar para nadie), catalogo, caja y ventas (disponibles desde el 15/11/2026, DEC-0463), compras (disponible desde E9-T12), vidriera (disponible desde el 20/11/2026, DEC-0826), comandas y salon (disponibles desde S-0r, 17/11/2026, Q-S0-3), cierre (disponible desde E3b), stock (disponible desde E5) y clientes (disponible y obligatorio desde E9-T4)", () => {
+  it("tiene dieciséis módulos (reservas nació en_desarrollo en el PR-1 de Reservas; el de venta_sin_emision nació en_desarrollo en CVC-2a y es disponible desde el 09/12/2026, DEC-CVC-043; el de cuenta_corriente nació en_desarrollo, CC-1, y es disponible desde el 26/11/2026, CC-5; produccion es disponible desde el 25/11/2026, DEC-1050): administracion (obligatorio y disponible), facturacion (disponible, sin activar para nadie), catalogo, caja y ventas (disponibles desde el 15/11/2026, DEC-0463), compras (disponible desde E9-T12), vidriera (disponible desde el 20/11/2026, DEC-0826), comandas y salon (disponibles desde S-0r, 17/11/2026, Q-S0-3), cierre (disponible desde E3b), stock (disponible desde E5) y clientes (disponible y obligatorio desde E9-T4)", () => {
     expect(CATALOGO_DE_MODULOS).toEqual({
       administracion: {
         estado: "disponible",
@@ -380,6 +380,26 @@ describe("el catálogo comercial de módulos", () => {
           "ventas_cargadas.administrar_puntos_de_venta": { capacidad: null, efecto: "CREA_AMPLIA" },
         },
       },
+      reservas: {
+        estado: "en_desarrollo",
+        obligatorio: false,
+        requiere: ["administracion"],
+        usaSiExiste: [],
+        datosRequeridos: [],
+        implementadoPor: ["modulos/reservas"],
+        acciones: {
+          "tipos_de_habitacion.ver": { capacidad: null, efecto: "LECTURA" },
+          "tipos_de_habitacion.crear": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "tipos_de_habitacion.editar": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "tipos_de_habitacion.desactivar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+          "tipos_de_habitacion.reactivar": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "habitaciones.ver": { capacidad: null, efecto: "LECTURA" },
+          "habitaciones.crear": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "habitaciones.editar": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "habitaciones.dar_de_baja": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+          "habitaciones.reactivar": { capacidad: null, efecto: "CREA_AMPLIA" },
+        },
+      },
     });
   });
 
@@ -401,8 +421,8 @@ describe("el catálogo comercial de módulos", () => {
     // 30 de administración (18 de usuarios, sucursales, gerencia y permisos, 5 de roles propios y su asignación de H4b T4, y 7 de la configuración fiscal de H7 T5),
     // 9 de facturación (2 de H7, 6 de F5 y 1 de F7), 49 de catálogo, carta y stock (54 menos las 6 retiradas por las
     // decisiones 138 y 133 y `depositos.asignar_emisor`, que E5 retiró: el piloto no exige emisor, D156, más `costos.ver`
-    // de E5-T10, más `vidrieras.ocultar_en_empresa` de la 22A y `vidrieras.administrar_portal` del portal), 35 de caja, cierre y ventas (E0-T1; una más del ingreso de dinero, PR-E1), 42 de clientes y compras (E9-T1, T11, N3-2b, N3-4, N4-1, N4-3, N4-4, N4-5, la exportación del 25/11/2026, las 3 de notas de débito de NOTAS-1 y la de rubros de gasto de GS-1, y la de tolerancias de las diferencias de DIF-1), 16 de salón y comandas (E7), 6 de lotes de E6-T7, 5 de producción de E6-T8 y 5 de cuenta corriente (CC-1, CC-2 y CC-5): 188 en total.
-    expect(todas).toHaveLength(30 + 9 + 45 + 41 + 51 + 16 + 5 + 5 + 10);
+    // de E5-T10, más `vidrieras.ocultar_en_empresa` de la 22A y `vidrieras.administrar_portal` del portal), 35 de caja, cierre y ventas (E0-T1; una más del ingreso de dinero, PR-E1), 42 de clientes y compras (E9-T1, T11, N3-2b, N3-4, N4-1, N4-3, N4-4, N4-5, la exportación del 25/11/2026, las 3 de notas de débito de NOTAS-1 y la de rubros de gasto de GS-1, y la de tolerancias de las diferencias de DIF-1), 16 de salón y comandas (E7), 6 de lotes de E6-T7, 5 de producción de E6-T8 y 5 de cuenta corriente (CC-1, CC-2 y CC-5) y 10 de reservas (tipos de habitación y habitaciones, PR-1 de Reservas).
+    expect(todas).toHaveLength(30 + 9 + 45 + 41 + 51 + 16 + 5 + 5 + 10 + 10);
     expect(new Set(todas).size).toBe(todas.length);
   });
 
@@ -550,6 +570,7 @@ const EFECTOS_DE_EMPRESA = {
     "diferencias_de_compra.ver",
     "gastos.ver",
     "gerencia.ver_traspaso",
+    "habitaciones.ver",
     "impresoras.ver",
     "jornadas.ver",
     "lotes.ver",
@@ -568,6 +589,7 @@ const EFECTOS_DE_EMPRESA = {
     "stock.ver",
     "stock.verificar_saldos",
     "sucursales.ver",
+    "tipos_de_habitacion.ver",
     "transformaciones.ver",
     "usuarios.ver",
     "ventas.ver",
@@ -609,6 +631,9 @@ const EFECTOS_DE_EMPRESA = {
     "gastos.ajustar_imputacion",
     "gastos.registrar",
     "gerencia.proponer_traspaso",
+    "habitaciones.crear",
+    "habitaciones.editar",
+    "habitaciones.reactivar",
     "impresiones.imprimir",
     "impresiones.reimprimir",
     "impresoras.crear",
@@ -660,6 +685,9 @@ const EFECTOS_DE_EMPRESA = {
     "sucursales.crear",
     "sucursales.editar",
     "sucursales.reactivar",
+    "tipos_de_habitacion.crear",
+    "tipos_de_habitacion.editar",
+    "tipos_de_habitacion.reactivar",
     "transformaciones.abrir",
     "usuarios.asignar_rol",
     "usuarios.asignar_sucursales",
@@ -709,6 +737,7 @@ const EFECTOS_DE_EMPRESA = {
     "gerencia.aceptar_traspaso",
     "gerencia.cancelar_traspaso",
     "gerencia.rechazar_traspaso",
+    "habitaciones.dar_de_baja",
     "impresoras.desactivar",
     "jornadas.cancelar_auditoria",
     "jornadas.cerrar",
@@ -743,6 +772,7 @@ const EFECTOS_DE_EMPRESA = {
     "sucursales.desactivar",
     "tickets.cobrar",
     "tickets.corregir",
+    "tipos_de_habitacion.desactivar",
     "transformaciones.anular",
     "transformaciones.cancelar",
     "transformaciones.cerrar",
