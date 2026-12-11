@@ -108,6 +108,10 @@
     "apps/web/servidor/ventas-cargadas.ts",
     "apps/web/ui/plantillas/ventas-cargadas/*"
   ],
+  "test/web/ficha-de-importar-comprobantes.test.ts": [
+    "apps/web/app/s/app/(operacion)/ventas-cargadas/**",
+    "apps/web/ui/plantillas/ventas-cargadas/*"
+  ],
   "test/web/ficha-de-anular-comprobante.test.ts": [
     "apps/web/app/s/app/(operacion)/ventas-cargadas/**",
     "apps/web/ui/plantillas/ventas-cargadas/*"
@@ -350,6 +354,7 @@
     "apps/web/ui/patrones/papel/*"
   ],
   "test/web/legibilidad-de-la-app.test.ts": ["apps/web/**"],
+  "test/web/barra-de-compras.test.ts": ["apps/web/app/s/app/(operacion)/compras/**"],
   "test/web/logo-neutro.test.ts": ["apps/web/public/**"],
   "test/web/max-duration.test.ts": ["apps/web/app/s/app/(operacion)/facturacion/comprobantes/**"],
   "test/web/sucursal-elegida.test.ts": ["apps/web/app/s/app/acciones-de-sucursal.ts"],

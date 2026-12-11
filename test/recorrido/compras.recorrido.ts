@@ -168,6 +168,48 @@ describe.skipIf(base === null)("recorrido de compras: de la lista a la ficha", (
     pantallaLimpia();
   });
 
+  it("la barra inferior marca «Compras» dentro del área (y la pantalla en su hoja) y la hoja ofrece las entradas en el orden de uso (H7)", async () => {
+    const barra = pagina.getByRole("navigation", { name: "Navegación principal" });
+    for (const [ruta, enlaceActual] of [
+      ["/compras", "/compras"],
+      ["/compras/notas", "/compras/notas"],
+    ] as const) {
+      await ir(ruta);
+      const area = barra.locator('summary[aria-current="page"]');
+      await area.waitFor();
+      expect(await area.innerText()).toContain("Compras");
+      // En la hoja, la pantalla de la ruta es la marcada.
+      expect(await barra.locator('a[aria-current="page"]').getAttribute("href")).toBe(enlaceActual);
+    }
+    // Lo cotidiano primero, la configuración y los reportes al final (solo las entradas que esta persona ve, en este orden).
+    const orden = [
+      "/compras",
+      "/clientes?rol=proveedor",
+      "/compras/recepciones",
+      "/compras/ordenes",
+      "/compras/facturas",
+      "/compras/devoluciones",
+      "/compras/notas",
+      "/compras/gastos",
+      "/compras/proveedores-con-saldo",
+      "/compras/retenciones-incompletas",
+      "/compras/rubros-de-gasto",
+      "/compras/nivel",
+      "/compras/libro-iva",
+      "/compras/gasto-por-rubro",
+    ];
+    const hrefs: string[] = [];
+    const hoja = barra
+      .locator("details")
+      .filter({ has: pagina.locator('summary[aria-current="page"]') });
+    for (const enlace of await hoja.locator("a").all()) {
+      hrefs.push((await enlace.getAttribute("href")) ?? "");
+    }
+    expect(hrefs.length).toBeGreaterThanOrEqual(3);
+    expect(hrefs).toEqual(orden.filter((o) => hrefs.includes(o)));
+    pantallaLimpia();
+  });
+
   it("el filtro por fechas es un formulario GET: sin resultados dice «Sin resultados» y «Ver todas» vuelve a la lista; «Sin facturar» se aplica", async () => {
     await ir("/compras");
     await pagina.getByLabel("Desde").fill("2030-01-01");

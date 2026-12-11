@@ -23,33 +23,36 @@ export default async function PaginaDeReemplazarUnaFactura({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  return pantallaDeOperacion({ titulo: "compras.reemplazo.titulo" }, async ({ contexto }) => {
-    const previo = await cargarLoQueHayQueDeshacerAntesDeReemplazar(contexto, id);
-    if (!previo.ok) return <ErrorDelDetalle error={previo.error} />;
-    if (previo.dato.anulada) {
-      return <ErrorDelDetalle error={errorDeCodigo("COMPRAS_ACCION_NO_PERMITIDA")} />;
-    }
-    const ficha = await cargarLaFichaDeFactura(contexto, id);
-    if (!ficha.ok) return <ErrorDelDetalle error={ficha.error} />;
-    const textos = textosDeReemplazo();
-    const pasos = pasosPrevios(
-      previo.dato.frenos,
-      { facturaId: id, recepcionId: null },
-      await accionesDelReemplazo(contexto),
-    );
-    return (
-      <PantallaDeReemplazo pasos={pasos} textos={textos}>
-        <FormularioDeReemplazar
-          hoy={hoyEnArgentina(new Date())}
-          textos={textos}
-          que={{ tipo: "FACTURA", comprobanteId: id }}
-          importeOriginal={ficha.dato.totalSegunFactura}
-          conPasosPendientes={pasos.length > 0}
-          buscarProductos={buscarProductosAccion}
-          cotizarFactura={cotizarFacturaAccion}
-          enviar={reemplazarFacturaAccion}
-        />
-      </PantallaDeReemplazo>
-    );
-  });
+  return pantallaDeOperacion(
+    { titulo: "compras.reemplazo.titulo", actual: "facturas" },
+    async ({ contexto }) => {
+      const previo = await cargarLoQueHayQueDeshacerAntesDeReemplazar(contexto, id);
+      if (!previo.ok) return <ErrorDelDetalle error={previo.error} />;
+      if (previo.dato.anulada) {
+        return <ErrorDelDetalle error={errorDeCodigo("COMPRAS_ACCION_NO_PERMITIDA")} />;
+      }
+      const ficha = await cargarLaFichaDeFactura(contexto, id);
+      if (!ficha.ok) return <ErrorDelDetalle error={ficha.error} />;
+      const textos = textosDeReemplazo();
+      const pasos = pasosPrevios(
+        previo.dato.frenos,
+        { facturaId: id, recepcionId: null },
+        await accionesDelReemplazo(contexto),
+      );
+      return (
+        <PantallaDeReemplazo pasos={pasos} textos={textos}>
+          <FormularioDeReemplazar
+            hoy={hoyEnArgentina(new Date())}
+            textos={textos}
+            que={{ tipo: "FACTURA", comprobanteId: id }}
+            importeOriginal={ficha.dato.totalSegunFactura}
+            conPasosPendientes={pasos.length > 0}
+            buscarProductos={buscarProductosAccion}
+            cotizarFactura={cotizarFacturaAccion}
+            enviar={reemplazarFacturaAccion}
+          />
+        </PantallaDeReemplazo>
+      );
+    },
+  );
 }

@@ -59,7 +59,7 @@ import { dependenciasDeSesion } from "./sesion";
  * liga la página con `bind`: lo único que viaja en un formulario es lo que la persona escribe.
  */
 
-const dependencias: DependenciasDeVentaSinEmisionWeb = {
+export const dependencias: DependenciasDeVentaSinEmisionWeb = {
   casosDeUso: web.casosDeUsoDeVentaSinEmision,
   consultas: web.consultasDeVentaSinEmision,
   respuesta: dependenciasDeSesion.respuesta,

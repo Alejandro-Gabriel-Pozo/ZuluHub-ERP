@@ -54,6 +54,7 @@ describe("ofertasDeVentasCargadas", () => {
       ver: true,
       cargar: false,
       anular: false,
+      importar: false,
       corregir: false,
       administrarPuntos: false,
       administrarConceptos: false,
@@ -66,6 +67,20 @@ describe("ofertasDeVentasCargadas", () => {
       ver: true,
       cargar: true,
       anular: false,
+      importar: false,
+      corregir: false,
+      administrarPuntos: false,
+      administrarConceptos: false,
+    });
+  });
+
+  it("anular sale con SU acción (gerente y administrador), aparte de mirar y de cargar", async () => {
+    permisos(["ventas_cargadas.ver", "ventas_cargadas.anular"]);
+    expect(await ofertas()).toEqual({
+      ver: true,
+      cargar: false,
+      anular: true,
+      importar: false,
       corregir: false,
       administrarPuntos: false,
       administrarConceptos: false,
@@ -78,18 +93,20 @@ describe("ofertasDeVentasCargadas", () => {
       ver: true,
       cargar: false,
       anular: false,
+      importar: false,
       corregir: true,
       administrarPuntos: false,
       administrarConceptos: false,
     });
   });
 
-  it("anular sale con SU acción (gerente y administrador), aparte de mirar y de cargar", async () => {
-    permisos(["ventas_cargadas.ver", "ventas_cargadas.anular"]);
+  it("importar desde ARCA sale con SU acción (gerente y administrador), aparte de mirar y de cargar", async () => {
+    permisos(["ventas_cargadas.ver", "ventas_cargadas.importar"]);
     expect(await ofertas()).toEqual({
       ver: true,
       cargar: false,
-      anular: true,
+      anular: false,
+      importar: true,
       corregir: false,
       administrarPuntos: false,
       administrarConceptos: false,
@@ -102,6 +119,7 @@ describe("ofertasDeVentasCargadas", () => {
       ver: true,
       cargar: false,
       anular: false,
+      importar: false,
       corregir: false,
       administrarPuntos: true,
       administrarConceptos: false,
@@ -111,6 +129,7 @@ describe("ofertasDeVentasCargadas", () => {
       ver: true,
       cargar: false,
       anular: false,
+      importar: false,
       corregir: false,
       administrarPuntos: false,
       administrarConceptos: true,
@@ -123,6 +142,7 @@ describe("ofertasDeVentasCargadas", () => {
       ver: false,
       cargar: false,
       anular: false,
+      importar: false,
       corregir: false,
       administrarPuntos: false,
       administrarConceptos: true,
@@ -135,6 +155,7 @@ describe("ofertasDeVentasCargadas", () => {
       ver: false,
       cargar: false,
       anular: false,
+      importar: false,
       corregir: false,
       administrarPuntos: false,
       administrarConceptos: false,
@@ -147,6 +168,7 @@ describe("ofertasDeVentasCargadas", () => {
       ver: false,
       cargar: false,
       anular: false,
+      importar: false,
       corregir: false,
       administrarPuntos: false,
       administrarConceptos: false,
@@ -156,6 +178,7 @@ describe("ofertasDeVentasCargadas", () => {
       ver: false,
       cargar: false,
       anular: false,
+      importar: false,
       corregir: false,
       administrarPuntos: false,
       administrarConceptos: false,

@@ -104,7 +104,7 @@
       ],
       "parteDedicada": "src/capacidades/vocabulario/catalogo-<módulo>.ts",
       "soloJunta": true,
-      "lineas": 95,
+      "lineas": 97,
       "excepciones": [
         "nucleo",
         "carta-publica",
@@ -114,6 +114,7 @@
         "fiscal-emitir",
         "fiscal-imprimir",
         "fiscal-pantallas",
+        "venta_sin_emision-importar",
         "compras-costo",
         "lotes",
         "usuarios",

@@ -13,7 +13,7 @@ export default async function PaginaDeOrdenes({
 }) {
   const parametros = await searchParams;
   return pantallaDeOperacion(
-    { titulo: "compras.orden.ordenes_de_compra" },
+    { titulo: "compras.orden.ordenes_de_compra", actual: "ordenes-de-compra" },
     async ({ contexto }) => {
       const lista = await cargarLasOrdenes(contexto, parametros);
       if (!lista.ok) return <ErrorDelDetalle error={lista.error} />;

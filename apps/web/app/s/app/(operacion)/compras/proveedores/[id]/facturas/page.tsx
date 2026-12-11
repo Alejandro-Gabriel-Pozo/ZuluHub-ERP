@@ -12,9 +12,12 @@ export default async function PaginaDeLasFacturasDelProveedor({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  return pantallaDeOperacion({ titulo: "compras.ficha.facturas_y_notas" }, async ({ contexto }) => {
-    const respuesta = await cargarLaFichaDelProveedor(contexto, id);
-    if (!respuesta.ok) return <ErrorDelDetalle error={respuesta.error} />;
-    return <PantallaDeFacturasDelProveedor ficha={respuesta.dato} textos={textosDeProveedor()} />;
-  });
+  return pantallaDeOperacion(
+    { titulo: "compras.ficha.facturas_y_notas", actual: "proveedores" },
+    async ({ contexto }) => {
+      const respuesta = await cargarLaFichaDelProveedor(contexto, id);
+      if (!respuesta.ok) return <ErrorDelDetalle error={respuesta.error} />;
+      return <PantallaDeFacturasDelProveedor ficha={respuesta.dato} textos={textosDeProveedor()} />;
+    },
+  );
 }
