@@ -226,6 +226,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/familias/[id]/agregar"
     },
+    "catalogo.cambiarClaseDeProducto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/productos/[id]"
+    },
     "catalogo.cambiarFormaDeVenta": {
       "estado": "CON_PANTALLA",
       "ruta": "plataforma:/planes"

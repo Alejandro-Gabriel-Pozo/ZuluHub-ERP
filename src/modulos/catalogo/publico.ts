@@ -46,6 +46,10 @@ export type {
 } from "./casos-de-uso/editar-producto";
 export type { EntradaDeCambiarPrecio, SalidaDeCambiarPrecio } from "./casos-de-uso/cambiar-precio";
 export type {
+  EntradaDeCambiarClaseDeProducto,
+  SalidaDeCambiarClaseDeProducto,
+} from "./casos-de-uso/cambiar-clase-de-producto";
+export type {
   EntradaDeCambiarFormaDeVenta,
   SalidaDeCambiarFormaDeVenta,
 } from "./casos-de-uso/cambiar-forma-de-venta";
@@ -122,7 +126,9 @@ export type {
 export type { ClaseDeUso } from "./dominio/clases";
 export {
   CLASES_DE_USO,
+  claseAlQueSeCambia,
   esClaseDeUso,
+  puedeCambiarDeClase,
   seConsumeLaClase,
   seControlaStockLaClase,
   seProduceLaClase,

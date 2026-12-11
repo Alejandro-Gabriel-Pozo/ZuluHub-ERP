@@ -134,6 +134,7 @@ describe.skipIf(base === null)("ficha de datos de un producto de la web", () => 
       seCompra: false,
       admiteControlDeStock: false,
       admiteStockPropio: true,
+      claseAlCambiar: "REVENTA",
       nombreDeCocina: "MILA",
       codigo: "MIL-1",
       codigoDeBarras: null,

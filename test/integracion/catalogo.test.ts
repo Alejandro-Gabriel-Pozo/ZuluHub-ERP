@@ -832,6 +832,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...[
             "activo",
             "alicuota_iva",
+            "clase_de_uso", // 0170: solo VENDIBLE <-> REVENTA y sin nada atado (lo decide el disparador)
             "codigo",
             "codigo_de_barras",
             "descripcion_en_carta",

@@ -5,6 +5,7 @@ const ARCHIVO = "test/integracion/catalogo-casos-de-uso.test.ts";
 const ARCHIVO_DE_PRESENTACIONES = "test/integracion/catalogo-presentaciones.test.ts";
 const ARCHIVO_DE_CARTA = "test/integracion/carta-publica-casos-de-uso.test.ts";
 const ARCHIVO_DE_CLASIFICACION = "test/integracion/clasificacion-casos-de-uso.test.ts";
+const ARCHIVO_DE_CLASE = "test/integracion/catalogo-cambio-de-clase.test.ts";
 const ARCHIVO_DE_FORMA = "test/integracion/catalogo-forma-de-venta.test.ts";
 const ARCHIVO_DE_ORDEN = "test/integracion/familias-orden.test.ts";
 const ARCHIVO_DE_FICHAS = "test/integracion/fichas-de-opcion-casos-de-uso.test.ts";
@@ -64,6 +65,16 @@ export const DECLARACIONES = {
       prueba: {
         archivo: ARCHIVO,
         it: "I5: reactivar dos veces es ok, no escribe ni audita la segunda",
+      },
+    },
+  },
+  cambiarClaseDeProducto: {
+    accion: "productos.editar",
+    repeticion: {
+      regla: "SIN_CAMBIOS",
+      prueba: {
+        archivo: ARCHIVO_DE_CLASE,
+        it: "I1: repetir cambiarClaseDeProducto con la clase ya aplicada es yaEstaba y no escribe ni audita",
       },
     },
   },

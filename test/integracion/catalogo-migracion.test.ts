@@ -439,15 +439,10 @@ describe.skipIf(base === null)("0025 catálogo: la migración contra una base re
       });
     });
 
-    it("la aplicación ni siquiera tiene permiso para escribir esas columnas", async () => {
+    it("la aplicación ni siquiera tiene permiso para escribir esas columnas (la clase, desde 0170, la puede escribir y la decide el disparador: producto-cambio-de-clase-migracion.test.ts)", async () => {
       const id = await productoDeBase(dueno, m.empresa, { clase: "REVENTA" });
       await conAppDe(b(), m, async (s) => {
-        for (const columna of [
-          "clase_de_uso = 'INSUMO'",
-          "unidad_base_id = 'GRAMO'",
-          "tipo = 'BIEN'",
-          "dimension = 'MASA'",
-        ]) {
+        for (const columna of ["unidad_base_id = 'GRAMO'", "tipo = 'BIEN'", "dimension = 'MASA'"]) {
           denegado(await s.intentar(`update producto set ${columna} where id = $1`, [id]));
         }
       });

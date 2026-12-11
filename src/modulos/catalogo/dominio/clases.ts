@@ -1,6 +1,7 @@
 /**
- * Las cinco clases de uso de un producto (decisión 131) y lo que cada una pide y prohíbe (§3.3). La clase se elige al crear y no cambia.
- * Lo hace cumplir también la base (CHECK y disparadores de 0025): esto es el mismo cuadro, para decidir antes de escribir.
+ * Las cinco clases de uso de un producto (decisión 131) y lo que cada una pide y prohíbe (§3.3). La clase se elige al crear y NO cambia, salvo VENDIBLE <-> REVENTA y solo si nada está
+ * atado al producto (decisión del dueño, 11/12/2026, «Sí, aprobadas las tres»; migración 0170, que reemplaza el «no cambia» de K1 de 0025: la regla vigente es esa). Lo hace cumplir también la
+ * base (CHECK y disparadores de 0025 y 0170): esto es el mismo cuadro, para decidir antes de escribir.
  */
 export const CLASES_DE_USO = [
   "MATERIA_PRIMA",
@@ -45,3 +46,14 @@ export const seConsumeLaClase = (clase: ClaseDeUso): boolean =>
   CLASES_QUE_SE_CONSUMEN.includes(clase);
 export const seControlaStockLaClase = (clase: ClaseDeUso): boolean =>
   CLASES_QUE_CONTROLAN_STOCK.includes(clase);
+
+/**
+ * La única pareja de clases que se cambia una por otra (0170): vendible y reventa. Las dos venden, así que todos los CHECK de la ficha siguen valiendo. La base lo impone aun contra el dueño de la base
+ * (`producto_validar`); esto es el mismo cuadro para decidir antes de escribir.
+ */
+const CLASES_QUE_SE_CAMBIAN_ENTRE_SI: readonly ClaseDeUso[] = ["VENDIBLE", "REVENTA"];
+/** La clase a la que pasa un producto con el botón «Cambiar clase»: la otra de la pareja, o `null` si su clase no se cambia (materia prima, insumo, elaborado). */
+export const claseAlQueSeCambia = (de: ClaseDeUso): ClaseDeUso | null =>
+  de === "VENDIBLE" ? "REVENTA" : de === "REVENTA" ? "VENDIBLE" : null;
+export const puedeCambiarDeClase = (de: ClaseDeUso, a: ClaseDeUso): boolean =>
+  CLASES_QUE_SE_CAMBIAN_ENTRE_SI.includes(de) && CLASES_QUE_SE_CAMBIAN_ENTRE_SI.includes(a);
