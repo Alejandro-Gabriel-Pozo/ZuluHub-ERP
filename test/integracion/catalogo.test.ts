@@ -262,6 +262,10 @@ const TABLAS_DE_NEGOCIO = [
   "importe_por_alicuota_de_venta_cargada", // 0154
   "vinculo_de_cobro_de_venta_cargada", // 0157
   "lote_de_importacion", // 0166
+  "categoria_de_recurso", // 0168
+  "capacidad_de_categoria", // 0168
+  "recurso", // 0168
+  "categoria_del_recurso", // 0168
   "vinculo_de_diferencia",
   "cobertura_de_documento",
   "devolucion_a_proveedor",
@@ -618,6 +622,10 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "linea_de_venta_cargada:SELECT", // 0154
           "importe_por_alicuota_de_venta_cargada:SELECT", // 0154
           "lote_de_importacion:SELECT", // 0166
+          "categoria_de_recurso:SELECT", // 0168
+          "capacidad_de_categoria:SELECT", // 0168
+          "recurso:SELECT", // 0168
+          "categoria_del_recurso:SELECT", // 0168
           "vinculo_de_cobro_de_venta_cargada:SELECT", // 0157
           "vinculo_de_diferencia:SELECT",
           "cobertura_de_documento:SELECT",
@@ -867,6 +875,11 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ),
           "pedernal_app:numero_inicial_de_punto_externo.numero",
           "pedernal_app:concepto_de_venta_cargada.activo",
+          // 0168: Reservas (tipos de habitación y habitaciones); capacidad y asignación no se cambian, se agrega una vigencia nueva
+          ...["nombre", "encuadre", "activa"].map((c) => `pedernal_app:categoria_de_recurso.${c}`),
+          ...["nombre", "hora_entrada", "hora_salida", "inactivo_desde"].map(
+            (c) => `pedernal_app:recurso.${c}`,
+          ),
           ...["estado", "clave_de_confirmacion"].map(
             (c) => `pedernal_app:importacion_de_comprobantes.${c}`,
           ),
@@ -2107,6 +2120,51 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "cantidad_ya_cargadas",
             "confirmado_por",
           ].map((c) => `lote_de_importacion.${c}`),
+          // 0168: Reservas (tipos de habitación y habitaciones)
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "nombre",
+            "encuadre",
+            "creada_en",
+            "creada_por",
+          ].map((c) => `categoria_de_recurso.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "categoria_id",
+            "vigente_desde",
+            "maximo_adultos",
+            "maximo_menores",
+            "plazas",
+            "plazas_en_cama_compartida",
+            "maximo_camas_extra",
+            "maximo_cunas",
+            "cargada_en",
+            "cargada_por",
+          ].map((c) => `capacidad_de_categoria.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "nombre",
+            "hora_entrada",
+            "hora_salida",
+            "activo_desde",
+            "creado_por",
+            "dado_de_alta_en",
+          ].map((c) => `recurso.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "recurso_id",
+            "categoria_id",
+            "vigente_desde",
+            "asignada_en",
+            "asignada_por",
+          ].map((c) => `categoria_del_recurso.${c}`),
           ...[
             "id",
             "empresa_id",
