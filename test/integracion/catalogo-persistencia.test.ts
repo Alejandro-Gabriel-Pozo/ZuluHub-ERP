@@ -61,6 +61,7 @@ describe.skipIf(base === null)("catálogo: la persistencia contra el esquema rea
         "0102_cuentas_de_imagen_declaradas.sql",
         "0124_portada_de_la_carta.sql",
         "0126_ficha_de_opcion.sql",
+        "0170_cambio_de_clase_vendible_reventa.sql",
       ].map((archivo) => readFile(join(import.meta.dirname, "../../migraciones", archivo), "utf8")),
     );
     const deDisparadores = migraciones.flatMap((sql) =>

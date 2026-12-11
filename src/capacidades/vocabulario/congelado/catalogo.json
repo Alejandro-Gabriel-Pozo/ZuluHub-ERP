@@ -389,6 +389,9 @@
   "catalogo.accion.reactivar": {
     "porDefecto": "Reactivar"
   },
+  "catalogo.accion.cambiar_clase": {
+    "porDefecto": "Cambiar clase"
+  },
   "catalogo.estado.desactivado": {
     "porDefecto": "Desactivado"
   },
