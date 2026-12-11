@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-036",
+  "fecha": "2026-12-11",
+  "quien": "sesión",
+  "tipo": "DATOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: una sola ficha de los tres tipos de la Factura T (FACTURA_T 195, NOTA_DEBITO_T 196, NOTA_CREDITO_T 197, letra T) en la primitiva comprobante-fiscal; el importador de ventas cargadas y Fiscal leen de ahí; no se suman a los nueve que comparten Fiscal y Compras; Compras no los recibe; la base los admite (migración 0167) pero Fiscal no emite ninguno todavía (falla cerrado con TIPO_T_NO_EMITIBLE_AUN).",
+  "que_cambia": "Fiscal pasa a conocer la T solo para rechazarla con nombre: ningún camino la emite hasta el adaptador de WSCT. La ficha del 195 que usa el importador se toma de la ficha única (mismo valor, DEC-CVC-030 sigue vigente: 196 y 197 no entran al importador hasta que el dueño resuelva P-2). Revertir: la reversión de la migración 0167 (frena si ya hay series o comprobantes con esos tipos) y quitar la ficha.",
+  "donde": "PR-FIS-factura-t-emision-DISENO.md §2.6 y §6 (PR-T1), rama diseno/factura-t-emision del repo de documentos; src/primitivas/comprobante-fiscal/tipos-de-factura-t.ts; src/modulos/fiscal/dominio/tipo-emitible.ts; migraciones/0167_factura_t_tipos_de_comprobante.sql"
+}

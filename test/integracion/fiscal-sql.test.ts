@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import fc from "fast-check";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { TIPOS_DE_COMPROBANTE_T } from "../../src/primitivas/comprobante-fiscal/tipos-de-factura-t";
 import { domicilioDesdeDatos } from "../../src/primitivas/domicilio/domicilio";
 import { PROVINCIAS } from "../../src/primitivas/domicilio/provincias";
 import {
@@ -710,12 +711,17 @@ describe.skipIf(base === null)("fiscal: la migración 0006 contra una base real"
       );
     });
 
-    it("los nueve tipos de comprobante de la serie son exactamente los del dominio", async () => {
-      const { rows } = await dueno.query<{ def: string }>(
-        "select pg_get_constraintdef(oid) as def from pg_constraint where conname = 'serie_tipo_ck'",
-      );
-      const tipos = [...(rows[0]?.def.matchAll(/'([A-Z_]+)'::text/g) ?? [])].map((m) => m[1]);
-      expect([...new Set(tipos)].sort()).toEqual([...TIPOS_DE_COMPROBANTE].sort());
+    it("los tipos de la serie y del comprobante son los nueve del dominio más los tres de la Factura T (0167)", async () => {
+      for (const control of ["serie_tipo_ck", "comprobante_tipo_ck"]) {
+        const { rows } = await dueno.query<{ def: string }>(
+          "select pg_get_constraintdef(oid) as def from pg_constraint where conname = $1",
+          [control],
+        );
+        const tipos = [...(rows[0]?.def.matchAll(/'([A-Z_]+)'::text/g) ?? [])].map((m) => m[1]);
+        expect([...new Set(tipos)].sort(), control).toEqual(
+          [...TIPOS_DE_COMPROBANTE, ...TIPOS_DE_COMPROBANTE_T].sort(),
+        );
+      }
       expect(TIPOS_DE_COMPROBANTE).toHaveLength(9);
     });
   });
