@@ -3,6 +3,13 @@ import {
   type DiccionarioResuelto,
 } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { formatearImporte } from "../../patrones/formato-fiscal";
+import { GIROS, type Giro } from "./modelo-de-orientacion";
+import {
+  rectangulo,
+  type MedidasDelSalon,
+  type MesaDelPlano,
+  type PlanoArmado,
+} from "./modelo-del-plano";
 import { RUTA_DEL_SALON, rutaDeLaCuentaDeMesa } from "./rutas-del-salon";
 
 /**
@@ -15,6 +22,9 @@ import { RUTA_DEL_SALON, rutaDeLaCuentaDeMesa } from "./rutas-del-salon";
  *  - **El dinero llega como texto decimal con su moneda** y se muestra con `formatearImporte`; nunca pasa por `number`. Una moneda distinta de ARS no se muestra como pesos: la mesa sale sin total.
  *  - **Una mesa unida dice a qué mesa** («Unida a la mesa 5») y **una dividida lista sus cuentas** («Cuenta 1 · $ 100,00»); ninguna se oculta ni se suma.
  *  - **Cada mesa lleva a su ficha** (SAL-B, `/salon/cuenta/<id>`; el id viaja codificado): también la unida y la dividida (la ficha las muestra de solo lectura).
+ *  - **El plano (etapa 1 del plano vivo) dibuja las mesas del mapa en su casilla con su estado**, el mismo de las tarjetas; no inventa estados (no existe «pidió la cuenta») ni decide nada: tocar una mesa lleva a su ficha como
+ *    la tarjeta. Una mesa que no se puede ubicar (sin posición, forma o tamaño desconocidos, o que no entra en la cuadrícula) no se dibuja pero NUNCA se pierde: sigue en las tarjetas de abajo. El estado que el plano no conoce se dibuja
+ *    neutro y sin rótulo. La orientación (desde qué lado se mira) es de pantalla y vive en `modelo-de-orientacion.ts`.
  *  - Sin el nombre del mozo ni los minutos abiertos: el mapa solo trae el id del mozo y esos rótulos no tienen texto aprobado (inventario `TX-S2-01`, pendiente). Se agregan cuando se acepten.
  */
 
@@ -42,6 +52,11 @@ type Importe = Readonly<{ moneda: string; monto: string }>;
 export type MesaDelMapaDeLaPantalla = Readonly<{
   mesaId: string;
   numero: number;
+  /** Dónde está en el plano; sin alguno de los cuatro, la mesa no se dibuja en el plano (sigue en las tarjetas). */
+  forma?: string;
+  tamano?: string;
+  columna?: number;
+  fila?: number;
   estado: string;
   total?: Importe;
   unidaAMesa?: number;
@@ -77,7 +92,20 @@ type FilaDelMapa = Readonly<{
   cuentas: readonly string[];
 }>;
 
+/** El plano vivo del salón: las mesas en su casilla (sin girar; la orientación la aplica la pantalla) con su estado, y los textos del control y de la leyenda ya resueltos. */
+export type PlanoDelSalonArmado = Readonly<{
+  plano: PlanoArmado;
+  /** «Orientación». */
+  rotuloDeOrientacion: string;
+  /** Los cuatro lados desde donde se puede mirar el salón, en el orden de la lista cerrada. */
+  orientaciones: readonly Readonly<{ giro: Giro; texto: string }>[];
+  /** Libre, En pedido y Ocupada: los estados que el plano distingue, con su texto (la leyenda; ningún estado se dice solo con color). */
+  leyenda: readonly Readonly<{ estado: string; texto: string; tono: TonoDelMapa }>[];
+}>;
+
 export type MapaArmado = Readonly<{
+  /** El plano del salón; `null` si no llegaron las medidas del salón. */
+  plano: PlanoDelSalonArmado | null;
   /** El rótulo del mapa («Mesas»). */
   etiqueta: string;
   filtros: readonly Readonly<{
@@ -128,13 +156,96 @@ function armarLaFila(d: DiccionarioResuelto, mesa: MesaDelMapaDeLaPantalla): Fil
   };
 }
 
-/** Arma la pantalla con las mesas que devolvió el servidor (ya filtradas por él) y el filtro que se pidió. El orden es el del servidor. */
+const CLAVES_DE_ORIENTACION: Readonly<
+  Record<
+    Giro,
+    | "salon.texto.plano_orientacion_abajo"
+    | "salon.texto.plano_orientacion_izquierda"
+    | "salon.texto.plano_orientacion_arriba"
+    | "salon.texto.plano_orientacion_derecha"
+  >
+> = {
+  0: "salon.texto.plano_orientacion_abajo",
+  90: "salon.texto.plano_orientacion_izquierda",
+  180: "salon.texto.plano_orientacion_arriba",
+  270: "salon.texto.plano_orientacion_derecha",
+};
+
+/** Un entero positivo (casillas desde 1). */
+const casillaValida = (n: number | undefined): n is number =>
+  n !== undefined && Number.isInteger(n) && n >= 1;
+
+/** La mesa en el plano, o `null` si no se puede ubicar: sin posición, forma o tamaño que las medidas no conocen, o que no entra entera en la cuadrícula (cierra ante la duda; la mesa sigue en las tarjetas). */
+function mesaDelPlano(
+  medidas: MedidasDelSalon,
+  mesa: MesaDelMapaDeLaPantalla,
+  fila: FilaDelMapa,
+): MesaDelPlano | null {
+  const { forma, tamano, columna, fila: filaDeLaMesa } = mesa;
+  if (forma === undefined || tamano === undefined) return null;
+  if (!casillaValida(columna) || !casillaValida(filaDeLaMesa)) return null;
+  const r = rectangulo(medidas, forma, tamano, columna, filaDeLaMesa);
+  if (r === null) return null;
+  const { casilla } = r;
+  if (
+    casilla.columna + casilla.ancho - 1 > medidas.columnas ||
+    casilla.fila + casilla.alto - 1 > medidas.filas
+  ) {
+    return null;
+  }
+  return {
+    ...r,
+    clave: mesa.mesaId,
+    estado: fila.estado === null ? null : mesa.estado,
+    numero: String(mesa.numero),
+    nombre: fila.estado === null ? fila.titulo : `${fila.titulo}, ${fila.estado.texto}`,
+    forma,
+    href: fila.href,
+    borrador: false,
+    desactivada: false,
+  };
+}
+
+function armarElPlanoDelSalon(
+  d: DiccionarioResuelto,
+  medidas: MedidasDelSalon,
+  mesas: readonly MesaDelMapaDeLaPantalla[],
+  filas: readonly FilaDelMapa[],
+): PlanoDelSalonArmado {
+  return {
+    plano: {
+      etiqueta: texto(d, "salon.texto.admin_plano"),
+      columnas: medidas.columnas,
+      filas: medidas.filas,
+      mesas: mesas.flatMap((m, i) => {
+        const fila = filas[i];
+        const dibujada = fila === undefined ? null : mesaDelPlano(medidas, m, fila);
+        return dibujada === null ? [] : [dibujada];
+      }),
+    },
+    rotuloDeOrientacion: texto(d, "salon.texto.plano_orientacion"),
+    orientaciones: GIROS.map((giro) => ({ giro, texto: texto(d, CLAVES_DE_ORIENTACION[giro]) })),
+    leyenda: (["LIBRE", "EN_PEDIDO", "OCUPADA"] as const).map((estado) => ({
+      estado,
+      texto: texto(d, ESTADOS[estado].clave),
+      tono: ESTADOS[estado].tono,
+    })),
+  };
+}
+
+/**
+ * Arma la pantalla con las mesas que devolvió el servidor (ya filtradas por él) y el filtro que se pidió. El orden es el del servidor. Con las medidas del salón (que entrega el servidor) arma también
+ * el plano; sin ellas, la pantalla es la de siempre (solo las tarjetas).
+ */
 export function armarElMapa(
   d: DiccionarioResuelto,
   mesas: readonly MesaDelMapaDeLaPantalla[],
   filtro: FiltroOfrecido | null,
+  medidas?: MedidasDelSalon,
 ): MapaArmado {
+  const filas = mesas.map((m) => armarLaFila(d, m));
   return {
+    plano: medidas === undefined ? null : armarElPlanoDelSalon(d, medidas, mesas, filas),
     etiqueta: texto(d, "salon.texto.estado_mesas"),
     filtros: FILTROS_DEL_MAPA.map((f) => ({
       valor: f.valor,
@@ -142,6 +253,6 @@ export function armarElMapa(
       activo: f.valor === filtro,
       href: hrefDelFiltro(f.valor === filtro ? null : f.valor),
     })),
-    filas: mesas.map((m) => armarLaFila(d, m)),
+    filas,
   };
 }

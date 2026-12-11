@@ -6,11 +6,15 @@ import { aplicarEstilos } from "../../primitivas/aplicar-estilos";
 import estilos from "./PlanoDeMesas.module.css";
 import type { MesaDelPlano, PlanoArmado } from "./modelo-del-plano";
 
-export type PropsDePlanoDeMesas = Readonly<{ plano: PlanoArmado }>;
+export type PropsDePlanoDeMesas = Readonly<{
+  plano: PlanoArmado;
+  /** El plano es una ayuda visual que repite una lista que ya está en la pantalla (el salón): se oculta para el lector de pantalla y sus enlaces quedan fuera del orden del teclado (la lista los ofrece). */
+  soloVisual?: boolean;
+}>;
 
 const porcentaje = (n: number): string => `${String(n)}%`;
 
-function Mesa({ mesa }: Readonly<{ mesa: MesaDelPlano }>) {
+function Mesa({ mesa, soloVisual }: Readonly<{ mesa: MesaDelPlano; soloVisual: boolean }>) {
   const contenido = (
     <>
       <SoloLector>{mesa.nombre}</SoloLector>
@@ -36,6 +40,7 @@ function Mesa({ mesa }: Readonly<{ mesa: MesaDelPlano }>) {
       data-forma={mesa.forma}
       data-borrador={mesa.borrador ? "si" : "no"}
       data-desactivada={mesa.desactivada ? "si" : "no"}
+      data-estado={mesa.estado ?? undefined}
       ref={(elemento) => {
         aplicarEstilos(elemento, {
           "--izquierda": porcentaje(mesa.izquierda),
@@ -48,7 +53,7 @@ function Mesa({ mesa }: Readonly<{ mesa: MesaDelPlano }>) {
       {mesa.href === null ? (
         <span className={estilos["contenido"]}>{contenido}</span>
       ) : (
-        <a className={estilos["contenido"]} href={mesa.href}>
+        <a className={estilos["contenido"]} href={mesa.href} tabIndex={soloVisual ? -1 : undefined}>
           {contenido}
         </a>
       )}
@@ -62,10 +67,10 @@ function Mesa({ mesa }: Readonly<{ mesa: MesaDelPlano }>) {
  * mesa dice su nombre («Mesa 7») al lector de pantalla y su número a la vista, y el borrador del formulario se distingue por el trazo punteado y no solo por el color. Si la mesa tiene
  * `href` es un enlace (teclado y toque); si no, texto. Las medidas se aplican por CSSOM (`aplicarEstilos`), nunca con `style=`.
  */
-export function PlanoDeMesas({ plano }: PropsDePlanoDeMesas) {
+export function PlanoDeMesas({ plano, soloVisual = false }: PropsDePlanoDeMesas) {
   const idDeLaEtiqueta = useId();
   return (
-    <div className={estilos["raiz"]}>
+    <div className={estilos["raiz"]} aria-hidden={soloVisual ? "true" : undefined}>
       <span id={idDeLaEtiqueta} className={estilos["etiqueta"]}>
         {plano.etiqueta}
       </span>
@@ -80,7 +85,7 @@ export function PlanoDeMesas({ plano }: PropsDePlanoDeMesas) {
         }}
       >
         {plano.mesas.map((mesa) => (
-          <Mesa key={mesa.clave} mesa={mesa} />
+          <Mesa key={mesa.clave} mesa={mesa} soloVisual={soloVisual} />
         ))}
       </ul>
     </div>
