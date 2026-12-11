@@ -11,8 +11,7 @@ export type ErrorDeArchivoDeLaPantalla = Readonly<{
   sobran?: readonly string[] | undefined;
 }>;
 
-export type EstadoDelPuntoImportado =
-  "DE_LA_SUCURSAL" | "DE_OTRA_SUCURSAL" | "NO_REGISTRADO" | "INACTIVO";
+type EstadoDelPuntoImportado = "DE_LA_SUCURSAL" | "DE_OTRA_SUCURSAL" | "NO_REGISTRADO" | "INACTIVO";
 
 export type FilaConProblemaDeLaPantalla = Readonly<{ filaDeOrigen: number; motivo: string }>;
 
@@ -56,10 +55,10 @@ export type ResultadoDeConfirmar = Readonly<{
 }>;
 
 /** Cuántas filas con problema se ven por grupo antes de «Ver las {n} restantes» (SUPUESTO S-3 de la ficha 7c: la maqueta muestra cuatro). */
-export const FILAS_CON_PROBLEMA_VISIBLES = 4;
+const FILAS_CON_PROBLEMA_VISIBLES = 4;
 
 /** Los grupos de los puntos de la sucursal: lo único que se confirma. */
-export const gruposDeLaSucursal = (
+const gruposDeLaSucursal = (
   grupos: readonly GrupoDeLaVistaPrevia[],
 ): readonly GrupoDeLaVistaPrevia[] => grupos.filter((g) => g.estado === "DE_LA_SUCURSAL");
 
