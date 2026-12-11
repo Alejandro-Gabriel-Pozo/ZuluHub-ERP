@@ -77,6 +77,14 @@ export type VentaSinEmisionDb = {
     importacion_id: string | null;
     fila_de_importacion: number | null;
     estado: Generated<"PENDIENTE_DE_COMPLETAR" | "REGISTRADO" | "ANULADO">;
+    /** Solo lo importado de ARCA (migración 0166): vacío en lo cargado a mano. */
+    otros_tributos: string | null;
+    iva_calculado: string | null;
+    diferencia_de_cierre: string | null;
+    diferencia_de_iva: string | null;
+    diferencia_con_arca: Generated<boolean>;
+    reintegro: string | null;
+    receptor_tipo_documento: number | null;
     fecha_negocio: Generated<string>;
     registrado_en: Generated<Date>;
     registrado_por: string;
@@ -107,7 +115,34 @@ export type VentaSinEmisionDb = {
     alicuota: string;
     neto: string;
     iva: string;
+    /** El IVA que calculó el sistema al importar (0166); vacío en lo cargado a mano. */
+    iva_calculado: string | null;
     registrado_en: Generated<Date>;
+  };
+  importacion_de_comprobantes: {
+    id: Generated<string>;
+    empresa_id: string;
+    sha256: string;
+    cantidad_nuevas: number;
+    cantidad_ya_cargadas: number;
+    cantidad_con_problemas: number;
+    estado: Generated<"VISTA_PREVIA" | "CONFIRMADA" | "DESCARTADA">;
+    clave_de_confirmacion: string | null;
+    subida_por: string;
+    subida_en: Generated<Date>;
+    actualizado_en: Generated<Date>;
+    version: Generated<number>;
+  };
+  /** Un lote = las filas de UN punto de venta de una importación (0166); solo inserción. */
+  lote_de_importacion: {
+    empresa_id: string;
+    importacion_id: string;
+    punto_de_venta_externo_id: string;
+    sucursal_id: string;
+    cantidad_nuevas: number;
+    cantidad_ya_cargadas: number;
+    confirmado_por: string;
+    confirmado_en: Generated<Date>;
   };
   vinculo_de_cobro_de_venta_cargada: {
     id: Generated<string>;

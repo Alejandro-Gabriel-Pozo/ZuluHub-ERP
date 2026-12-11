@@ -3,6 +3,7 @@ import { armarCargarComprobante } from "./cargar-comprobante";
 import { armarCompletarComprobante } from "./completar-comprobante";
 import { armarCorregirComprobante } from "./corregir-comprobante";
 import { armarDesvincularCobro } from "./desvincular-cobro";
+import { armarImportarComprobantes } from "./importar-comprobantes";
 import { armarVincularCobros } from "./vincular-cobros";
 import { armarCrearConcepto, armarDesactivarConcepto } from "./conceptos";
 import type { DependenciasDeVentaSinEmision } from "./contrato";
@@ -32,6 +33,7 @@ export function crearCasosDeUsoDeVentaSinEmision(dependencias: DependenciasDeVen
     corregirComprobante: armarCorregirComprobante(dependencias),
     vincularCobrosAlComprobante: armarVincularCobros(dependencias),
     desvincularCobroDelComprobante: armarDesvincularCobro(dependencias),
+    ...armarImportarComprobantes(dependencias),
   } satisfies Record<keyof typeof DECLARACIONES, unknown>;
 }
 
