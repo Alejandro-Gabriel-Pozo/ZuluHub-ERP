@@ -63,6 +63,10 @@ export interface RepositorioDeProductos {
     ficha: FichaValida,
   ): Promise<Producto | null>;
   cambiarActivo(empresa: EmpresaId, id: ProductoId, activo: boolean): Promise<Producto | null>;
+  /**
+   * Fija la clase (solo VENDIBLE <-> REVENTA y sin nada atado: lo decide el disparador de 0170, no este método). Si algo lo ata, la base rechaza con `producto_clase_con_dependencias` y no queda nada a medias.
+   */
+  cambiarClase(empresa: EmpresaId, id: ProductoId, clase: ClaseDeUso): Promise<Producto | null>;
   cambiarFormaDeVenta(
     empresa: EmpresaId,
     id: ProductoId,
@@ -203,6 +207,16 @@ export function crearRepositorioDeProductos(db: Kysely<CatalogoDb>): Repositorio
       const fila = await db
         .updateTable("producto")
         .set({ activo })
+        .where("empresa_id", "=", empresa)
+        .where("id", "=", id)
+        .returningAll()
+        .executeTakeFirst();
+      return fila === undefined ? null : aProducto(fila);
+    },
+    async cambiarClase(empresa, id, clase) {
+      const fila = await db
+        .updateTable("producto")
+        .set({ clase_de_uso: clase })
         .where("empresa_id", "=", empresa)
         .where("id", "=", id)
         .returningAll()

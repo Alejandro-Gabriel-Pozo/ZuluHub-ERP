@@ -310,6 +310,8 @@ export const ERRORES_DE_CATALOGO_POR_RESTRICCION: Readonly<Record<string, string
   producto_codigo_uk: "CODIGO_DUPLICADO",
   producto_codigo_de_barras_uk: "CODIGO_DE_BARRAS_DUPLICADO",
   producto_clase_de_uso_inmutable: "NO_TRADUCIDA",
+  // 0170: la clase solo cambia entre vendible y reventa y sin nada atado (stock, receta, consumo de una opción, compras, producción abierta, cuenta abierta).
+  producto_clase_con_dependencias: "CLASE_CON_DEPENDENCIAS",
   producto_unidad_inmutable: "NO_TRADUCIDA",
   producto_identidad_inmutable: "NO_TRADUCIDA",
   // grupo_de_elecciones
