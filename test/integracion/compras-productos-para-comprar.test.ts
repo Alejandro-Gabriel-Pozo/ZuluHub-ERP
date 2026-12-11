@@ -10,7 +10,7 @@ import { nombreDeLetrasUnico } from "./unicos";
 import { TOPE_DE_PRODUCTOS_PARA_COMPRAR } from "../../src/modulos/compras/casos-de-uso/lectura-para-comprar";
 
 /**
- * Compras PR 5: «productos para comprar» contra la base real. Qué se compra (clase y estado), presentaciones activas con su peso variable, búsqueda por prefijo con la regla del catálogo,
+ * Compras PR 5: «productos para comprar» contra la base real. Qué se compra (clase y estado), presentaciones activas con su peso variable, búsqueda por cualquier parte del nombre con la regla del catálogo,
  * tope y orden fijos, permisos por rol y módulo apagado, aislamiento entre empresas, y que mirar no escribe nada ni se pisa con una compra que se está registrando a la vez.
  */
 
@@ -103,17 +103,23 @@ describe.skipIf(base === null)("compras: productos para comprar", () => {
     expect(lista.find((p) => p.productoId === sinPresentaciones)?.presentaciones).toEqual([]);
   });
 
-  it("busca por el prefijo del nombre sin distinguir mayúsculas; `%` y `_` se buscan como letras, no como comodines", async () => {
+  it("busca en cualquier parte del nombre sin distinguir mayúsculas ni tildes de vocal; `%` y `_` se buscan como letras, no como comodines", async () => {
     const e = await c.escenario();
     const prefijo = nombreDeLetrasUnico("Zeta");
     const a = await nuevo(e, "MATERIA_PRIMA", { nombre: `${prefijo} harina` });
     await nuevo(e, "MATERIA_PRIMA", { nombre: nombreDeLetrasUnico("Otro") });
     expect(ids(await ver(e.operador, prefijo.toUpperCase()))).toEqual([a]);
     expect(ids(await ver(e.operador, `${prefijo} har`))).toEqual([a]);
-    // el medio del nombre no cuenta: es prefijo
-    expect(await ver(e.operador, "harina")).toEqual([]);
+    // el medio del nombre cuenta (antes era solo prefijo): «harina» y «HARINA» encuentran el producto y no el otro
+    expect(ids(await ver(e.operador, "harina"))).toEqual([a]);
+    expect(ids(await ver(e.operador, "HARINA"))).toEqual([a]);
+    expect(ids(await ver(e.operador, "rin"))).toEqual([a]);
+    expect(ids(await ver(e.operador, prefijo.toLowerCase()))).toEqual([a]);
+    // `%` y `_` son letras: ningún nombre los tiene, así que no encuentran nada (un comodín los encontraría a todos)
     expect(await ver(e.operador, "%")).toEqual([]);
     expect(await ver(e.operador, "_")).toEqual([]);
+    expect(await ver(e.operador, `${prefijo}%harina`)).toEqual([]);
+    expect(await ver(e.operador, `${prefijo}_harina`)).toEqual([]);
   });
 
   it("el orden es por nombre y el tope lo fija el servidor", async () => {

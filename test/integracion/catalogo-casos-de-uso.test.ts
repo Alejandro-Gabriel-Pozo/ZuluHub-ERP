@@ -1966,8 +1966,26 @@ describe.skipIf(base === null)(
             despuesDe: primera.siguiente as NonNullable<typeof primera.siguiente>,
           }),
         );
-        expect(segunda.productos).toHaveLength(2);
+        // «pan» se busca en cualquier parte del nombre: además de los 52 «Pan xx» entra «Empanada» (que ordena primero por nombre): 53 en total, 50 + 3.
+        expect(segunda.productos).toHaveLength(3);
         expect(segunda.siguiente).toBeNull();
+        const nombresDePan = [...primera.productos, ...segunda.productos].map((p) => p.nombre);
+        expect(nombresDePan[0]).toBe("Empanada");
+        expect(nombresDePan.slice(1)).toEqual(
+          Array.from(
+            { length: 52 },
+            (_, i) =>
+              `Pan ${String.fromCharCode(97 + (i % 26))}${String.fromCharCode(97 + ((i / 26) | 0))}`,
+          ).sort((a, b) => (a < b ? -1 : 1)),
+        );
+        // Un prefijo y una palabra del medio dan el mismo conjunto cuando corresponde: «emp» y «panada» encuentran solo «Empanada».
+        for (const texto of ["emp", "panada", "EMPANADA"]) {
+          expect(
+            valorDe(await c.consultas.listarProductos(x.gerente, { texto })).productos.map(
+              (p) => p.nombre,
+            ),
+          ).toEqual(["Empanada"]);
+        }
         const ficha = valorDe(await c.consultas.verProducto(x.gerente, { productoId: conTamanos }));
         expect(ficha?.grupos).toHaveLength(1);
         expect(ficha?.grupos[0]?.opciones.map((o) => o.nombre)).toEqual(["Chico", "Grande"]);
