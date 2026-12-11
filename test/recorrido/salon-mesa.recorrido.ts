@@ -2,6 +2,7 @@ import { chromium, type Browser, type BrowserContext, type Page } from "playwrig
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { precioDeBase, productoDeBase } from "../integracion/catalogo-apoyo";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
+import { abrirElMenuLateral } from "./apoyo/menu";
 import { abrirElServicioDelSalon } from "./apoyo/servicio-abierto";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
 
@@ -95,9 +96,7 @@ describe.skipIf(base === null)("recorrido del salón: del mapa a la mesa", () =>
 
   it("desde el menú se llega al salón; el plano muestra la mesa en su lugar, gira con «Orientación», se recuerda al recargar y tocar la mesa lleva a su ficha", async () => {
     await ir("/ventas/venta-rapida");
-    const entrada = pagina
-      .getByRole("navigation", { name: "Navegación principal" })
-      .locator('a[href="/salon"]');
+    const entrada = (await abrirElMenuLateral(pagina)).locator('a[href="/salon"]');
     await entrada.waitFor({ state: "attached" });
     // Las entradas del área cuelgan de un desplegable: el clic va directo al enlace, que es lo que haría el toque.
     await entrada.dispatchEvent("click");

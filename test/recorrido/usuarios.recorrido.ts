@@ -134,7 +134,7 @@ describe.skipIf(base === null)("recorrido de la lista de usuarios", () => {
     await ir(`/cuenta/usuarios/${diego}`);
     await pagina.getByRole("heading", { name: "diego@lacteos.test" }).waitFor();
     await pagina.getByText("Administrador").first().waitFor();
-    expect(await pagina.getByRole("button").count()).toBe(2);
+    expect(await pagina.getByRole("main").getByRole("button").count()).toBe(2);
     expect(await pagina.getByRole("button", { name: "Desactivar" }).count()).toBe(1);
     expect(await pagina.getByRole("button", { name: "Guardar" }).count()).toBe(1);
     expect(await pagina.getByText("Sucursales").count()).toBe(0);

@@ -5,6 +5,7 @@ import { leerElQrDelSvg } from "../utilidades/qr-svg";
 import { cartaDeBase } from "../integracion/carta-publica-apoyo";
 import { crearDominio } from "../integracion/marcas-apoyo";
 import { armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
+import { abrirElMenuLateral } from "./apoyo/menu";
 
 /**
  * EL «PORTAL» DE LA EMPRESA, de punta a punta en la app REAL construida y como lo haría el gerente: entra por el menú (Catálogo, «Portal»), escribe la línea y el título, elige un color de paleta, quita el logo,
@@ -56,6 +57,7 @@ describe.skipIf(base === null)("recorrido del portal de la empresa", () => {
         canonico: true,
       });
       const pagina = await abrir(mundo);
+      await abrirElMenuLateral(pagina);
       const entrada = menu(pagina).locator('a[href="/catalogo/portal"]');
       await entrada.waitFor({ state: "attached" });
       expect((await entrada.textContent())?.trim()).toBe("Portal");
@@ -232,6 +234,7 @@ describe.skipIf(base === null)("recorrido del portal de la empresa", () => {
     try {
       const pagina = await abrir(mundo);
       await pagina.waitForLoadState("networkidle");
+      await abrirElMenuLateral(pagina);
       expect(await menu(pagina).locator('a[href="/catalogo/portal"]').count()).toBe(0);
     } finally {
       await mundo.cerrar();

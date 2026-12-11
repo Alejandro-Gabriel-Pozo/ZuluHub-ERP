@@ -4,6 +4,7 @@ import { cuitUnico } from "../integracion/unicos";
 import { confirmarDatosFiscales } from "../integracion/venta-sin-emision-casos-apoyo";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
+import { abrirAreaDelMenu } from "./apoyo/menu";
 
 /**
  * «CARGAR COMPROBANTE» (CVC-3c-2) de punta a punta en la app REAL con un navegador real y un Postgres real. El GERENTE llega por el MENÚ de Ventas a la lista, toca «Cargar comprobante» y, sin puntos de venta externos,
@@ -85,11 +86,7 @@ describe.skipIf(base === null)("recorrido de «Cargar comprobante»", () => {
 
   it("el gerente llega desde el menú de Ventas, toca «Cargar comprobante» y, sin puntos de venta externos, ve por qué no puede cargar", async () => {
     await ir("/ventas/tickets-del-dia");
-    await pagina
-      .getByRole("navigation", { name: "Navegación principal" })
-      .getByText("Ventas", { exact: true })
-      .first()
-      .click();
+    await abrirAreaDelMenu(pagina, "Ventas");
     await pagina
       .getByRole("navigation", { name: "Navegación principal" })
       .getByRole("link", { name: "Comprobantes de venta cargados", exact: true })

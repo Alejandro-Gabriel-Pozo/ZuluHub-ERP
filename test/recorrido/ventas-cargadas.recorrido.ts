@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { crearAsignacionDeBase } from "../integracion/fixtures-identidad";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
+import { abrirAreaDelMenu } from "./apoyo/menu";
 
 /**
  * «COMPROBANTES DE VENTA CARGADOS»: «Administrar», «Puntos de venta externos» y «Conceptos» (CVC-3a-2) de punta a punta en la app REAL con un navegador real y un Postgres real. El GERENTE llega por el MENÚ de Ventas a
@@ -104,11 +105,7 @@ describe.skipIf(base === null)(
 
     it("el gerente llega por el menú de Ventas a la página con SOLO «Administrar»; el panel abre, Escape lo cierra y el foco vuelve al botón", async () => {
       await ir("/ventas/tickets-del-dia");
-      await pagina
-        .getByRole("navigation", { name: "Navegación principal" })
-        .getByText("Ventas", { exact: true })
-        .first()
-        .click();
+      await abrirAreaDelMenu(pagina, "Ventas");
       const entrada = pagina
         .getByRole("navigation", { name: "Navegación principal" })
         .getByRole("link", { name: "Comprobantes de venta cargados", exact: true });
@@ -251,11 +248,11 @@ describe.skipIf(base === null)(
         .click();
       await pagina.waitForURL("**/ventas-cargadas/puntos-de-venta");
       await pagina.getByText("00007", { exact: true }).waitFor();
-      expect(await pagina.getByRole("button").count()).toBe(0);
+      expect(await pagina.getByRole("main").getByRole("button").count()).toBe(0);
       expect(await pagina.locator("form").count()).toBe(0);
       await ir("/ventas-cargadas/conceptos");
       await pagina.getByText("Desayuno", { exact: true }).waitFor();
-      expect(await pagina.getByRole("button").count()).toBe(0);
+      expect(await pagina.getByRole("main").getByRole("button").count()).toBe(0);
       expect(await pagina.locator("form").count()).toBe(0);
       await sinViolacionesDeAxe();
       expect(await puntos()).toBe(2);
@@ -454,7 +451,7 @@ describe.skipIf(base === null)(
       }
       await pagina.getByText("Corregido por", { exact: false }).first().waitFor();
       await pagina.getByText("Motivo: El número del papel es el 430", { exact: false }).waitFor();
-      expect(await pagina.getByRole("button").count()).toBe(0);
+      expect(await pagina.getByRole("main").getByRole("button").count()).toBe(0);
       await sinViolacionesDeAxe();
       // Desde la lista se llega a este mismo detalle con un toque.
       await ir("/ventas-cargadas");
