@@ -2,9 +2,13 @@ import jsQR from "jsqr";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page } from "vitest/browser";
-import { qrComoSvg, qrConLogoComoSvg } from "../../../../../src/adaptadores/qr/qr-svg";
 import { tocar } from "../../pruebas/ayudas";
 import { DireccionDeLaCarta } from "./DireccionDeLaCarta.cliente";
+import {
+  DIRECCION_DEL_QR_DE_PRUEBA,
+  QR_DE_PRUEBA_CON_LOGO,
+  QR_DE_PRUEBA_SIN_LOGO,
+} from "./qr-de-prueba";
 import { ladoDelDibujo, ladoDelPng, LADO_MINIMO_DEL_PNG } from "./qr-a-png";
 
 /**
@@ -165,9 +169,9 @@ function leer(origen: CanvasImageSource, ancho: number, alto: number): string | 
 }
 
 describe("el QR se lee con un decodificador (QR real del servidor, nivel H)", () => {
-  const URL_DE_LA_CARTA = "https://hoteles-del-neuquen.vercel.app/parador-huinganco-carta";
-  const conLogo = qrConLogoComoSvg(URL_DE_LA_CARTA, `data:image/webp;base64,${WEBP_ROJO}`);
-  const sinLogo = qrComoSvg(URL_DE_LA_CARTA, "H");
+  const URL_DE_LA_CARTA = DIRECCION_DEL_QR_DE_PRUEBA;
+  const conLogo = QR_DE_PRUEBA_CON_LOGO;
+  const sinLogo = QR_DE_PRUEBA_SIN_LOGO;
 
   it.each([
     ["con logo", conLogo],
