@@ -145,8 +145,13 @@ export type UnaSeccionArmada = Readonly<{
   estado: Readonly<{ reactivar: boolean; texto: string; apagado: boolean }>;
   /** «Agregar producto»: lleva a elegir; sin `href` (la persona no puede editar) sale apagado. */
   agregar: Readonly<{ texto: string; href: string | null }>;
-  /** De cada producto, su id, su nombre y el nombre accesible de su «Quitar» («Quitar {nombre}», DEC-0522). */
-  productos: readonly Readonly<{ id: string; nombre: string; etiquetaDeQuitar: string }>[];
+  /** De cada producto, su id, su nombre, el nombre accesible de su «Quitar» («Quitar {nombre}», DEC-0522) y su «No ofrecer hoy» (`null` si no se pudo leer qué está fuera de la carta: sin botón). */
+  productos: readonly Readonly<{
+    id: string;
+    nombre: string;
+    etiquetaDeQuitar: string;
+    oferta: OfertaDeLaFila | null;
+  }>[];
   /** «Quitar», el mismo texto en cada producto; apagado si la persona no puede editar. */
   quitar: Readonly<{ texto: string; apagado: boolean }>;
   /** Los productos como se ven, con su versión: la página los liga a la acción de «Quitar». */
@@ -159,10 +164,45 @@ const volverALaLista = (d: DiccionarioResuelto) => ({
   etiqueta: texto(d, "catalogo.seccion.volver_a_la_lista"),
 });
 
+/** Lo que la pantalla de la sección sabe de «No ofrecer hoy» (0174): qué productos están fuera de la carta en el local, si hay un local con el que se trabaja y lo que la persona puede. */
+export type FueraDeLaCartaDeLaSeccion = Readonly<{
+  productoIds: ReadonlySet<string>;
+  hayLocal: boolean;
+  /** `vidrieras.marcar_disponibilidad` (los tres roles): solo una ayuda, el servidor decide. */
+  puede: boolean;
+}>;
+
+/** «No ofrecer hoy» / «Volver a ofrecer» de un producto: el estado que tiene hoy (`fuera`; el botón pide el contrario), el aviso («No se ofrece hoy»), el botón y si está apagado (sin permiso o sin local). */
+export type OfertaDeLaFila = Readonly<{
+  fuera: boolean;
+  aviso: string | null;
+  boton: string;
+  apagado: boolean;
+}>;
+
+/**
+ * El botón de «No ofrecer hoy» de un producto (maqueta aprobada `maqueta-ocultar-orden` v6): el mismo para todos los roles; apagado, no oculto, si la persona no puede o no hay un local con el que se trabaja (nunca
+ * se asume «todas»). Un producto fuera de la carta sigue en su lugar y dice «No se ofrece hoy»; su botón pide el estado contrario. Todo lo que no sea exactamente `true` cierra.
+ */
+export function armarLaOfertaDeLaFila(
+  productoId: string,
+  fuera: FueraDeLaCartaDeLaSeccion,
+  d: DiccionarioResuelto = {},
+): OfertaDeLaFila {
+  const estaFuera = fuera.productoIds.has(productoId);
+  return {
+    fuera: estaFuera,
+    aviso: estaFuera ? texto(d, "catalogo.carta.no_se_ofrece") : null,
+    boton: texto(d, estaFuera ? "catalogo.carta.volver_a_ofrecer" : "catalogo.carta.no_ofrecer"),
+    apagado: fuera.puede !== true || fuera.hayLocal !== true,
+  };
+}
+
 export function armarUnaSeccion(
   dato: UnaSeccionDeLaPantalla,
   puedeEditar: boolean | undefined,
   d: DiccionarioResuelto = {},
+  fuera: FueraDeLaCartaDeLaSeccion | null = null,
 ): UnaSeccionArmada {
   const { seccion } = dato;
   const edita = puede(puedeEditar);
@@ -188,6 +228,7 @@ export function armarUnaSeccion(
       id: p.id,
       nombre: p.nombre,
       etiquetaDeQuitar: texto(d, "catalogo.seccion.quitar_producto", { nombre: p.nombre }),
+      oferta: fuera === null ? null : armarLaOfertaDeLaFila(p.id, fuera, d),
     })),
     quitar: { texto: texto(d, "catalogo.accion.quitar"), apagado: !edita },
     vistas: dato.productos.map((p) => ({ productoId: p.id, versionEsperada: p.version })),

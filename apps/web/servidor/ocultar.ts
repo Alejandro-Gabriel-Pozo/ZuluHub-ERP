@@ -33,7 +33,7 @@ const dependencias: DependenciasDeOcultarWeb = {
 };
 
 /** El local con el que trabaja la persona, o `null` si no hay ninguno (nunca se asume «todas»). */
-async function elLocal(contexto: ContextoOperativo): Promise<string | null> {
+export async function elLocal(contexto: ContextoOperativo): Promise<string | null> {
   const sucursal = await sucursalDelPedido(contexto);
   if (!sucursal.ok || sucursal.dato.efectiva === "") return null;
   return sucursal.dato.efectiva;

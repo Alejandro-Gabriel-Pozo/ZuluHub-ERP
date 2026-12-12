@@ -1,3 +1,4 @@
+import { TEXTOS_DE_NO_OFRECER } from "./textos-de-no-ofrecer";
 import { TEXTOS_DEL_PORTAL } from "./textos-del-portal";
 import type { UsoDeTexto } from "./uso-y-fuente-de-texto";
 
@@ -13,6 +14,8 @@ const USO_EN_EL_LIBRO: UsoDeTexto = {
 export const TEXTOS_DE_CARTA_PUBLICA = {
   // La pantalla «Portal» de la empresa (DEC-CAT-008): sus textos nuevos viven en `textos-del-portal.ts`.
   ...TEXTOS_DEL_PORTAL,
+  // «No ofrecer hoy» de la pantalla de una sección (0174, DEC-CAT-043): sus textos viven en `textos-de-no-ofrecer.ts`.
+  ...TEXTOS_DE_NO_OFRECER,
   // Carta pública (C-2): lo que lee el comensal. La interfaz recibe estos textos ya resueltos.
   "vidriera.buscar.etiqueta": { porDefecto: "Buscar en la carta" },
   "vidriera.buscar.un_resultado": { porDefecto: "1 resultado" },

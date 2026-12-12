@@ -483,6 +483,7 @@ describe("D-1 a D-3: lo oculto, activo y desactivado", () => {
     productoId: productoId as never,
     sucursalId: s,
     oculto,
+    fueraDeCarta: false,
   });
 
   it("oculto en el local o en toda la empresa no sale; oculto en OTRO local sí; la empresa vuelta a mostrar tampoco oculta", () => {
@@ -499,6 +500,40 @@ describe("D-1 a D-3: lo oculto, activo y desactivado", () => {
     ).toBe(false);
     // Lo oculto de un producto no afecta a otro.
     expect(sale("Flan", { disponibilidad: [fila("p-empanada", S1, true)] })).toBe(true);
+  });
+
+  it("«No ofrecer hoy» (0174): fuera de la carta en el local o en la empresa no sale; en OTRO local sí; volver a ofrecer en el local no tapa a la empresa; independiente de «Ocultar»", () => {
+    const fuera = (
+      productoId: string,
+      s: typeof S1 | null,
+      fueraDeCarta: boolean,
+      oculto = false,
+    ) => ({
+      productoId: productoId as never,
+      sucursalId: s,
+      oculto,
+      fueraDeCarta,
+    });
+    expect(sale("Flan", { disponibilidad: [fuera("p-flan", S1, true)] })).toBe(false);
+    expect(sale("Flan", { disponibilidad: [fuera("p-flan", null, true)] })).toBe(false);
+    expect(sale("Flan", { disponibilidad: [fuera("p-flan", S2, true)] })).toBe(true);
+    expect(sale("Flan", { disponibilidad: [fuera("p-flan", S1, false)] })).toBe(true);
+    expect(
+      sale("Flan", { disponibilidad: [fuera("p-flan", null, true), fuera("p-flan", S1, false)] }),
+    ).toBe(false);
+    // Fuera de la carta Y oculto a la vez, o cada marca en su fila: no sale.
+    expect(sale("Flan", { disponibilidad: [fuera("p-flan", S1, true, true)] })).toBe(false);
+    expect(
+      sale("Flan", {
+        disponibilidad: [fuera("p-flan", S1, true), fuera("p-flan", null, false, true)],
+      }),
+    ).toBe(false);
+    // Lo que está fuera de la carta en un producto no afecta a otro.
+    expect(sale("Flan", { disponibilidad: [fuera("p-empanada", S1, true)] })).toBe(true);
+    expect(sale("Empanada de carne", { disponibilidad: [fuera("p-empanada", S1, true)] })).toBe(
+      false,
+    );
+    expect(sale("Empanada de carne", { disponibilidad: [fuera("p-flan", S1, true)] })).toBe(true);
   });
 
   it("una sección que se queda sin productos no sale; el producto desactivado no sale aunque no esté oculto", () => {
@@ -556,7 +591,9 @@ describe("FAM-2a: las familias que la carta dibuja agrupadas", () => {
   it("la familia sale con su nombre y SOLO los miembros publicados (sin precio, desactivados u ocultos quedan afuera), en el orden de la familia, con su nombre dentro de la familia", () => {
     const b = bebidas({
       familias: [familia()],
-      disponibilidad: [{ productoId: "g-lima" as never, sucursalId: S1, oculto: true }],
+      disponibilidad: [
+        { productoId: "g-lima" as never, sucursalId: S1, oculto: true, fueraDeCarta: false },
+      ],
     });
     expect(b?.familias).toEqual([
       {
@@ -584,8 +621,8 @@ describe("FAM-2a: las familias que la carta dibuja agrupadas", () => {
     const b = bebidas({
       familias: [familia()],
       disponibilidad: [
-        { productoId: "g-comun" as never, sucursalId: S1, oculto: true },
-        { productoId: "g-lima" as never, sucursalId: null, oculto: true },
+        { productoId: "g-comun" as never, sucursalId: S1, oculto: true, fueraDeCarta: false },
+        { productoId: "g-lima" as never, sucursalId: null, oculto: true, fueraDeCarta: false },
       ],
     });
     expect(b?.productos.map((p) => p.id)).toEqual(["g-zero"]);
@@ -780,7 +817,9 @@ describe("«Mayor precio primero» (0169): la familia pide salir de mayor a meno
       ps,
       { mayorPrecioPrimero: true },
       {
-        disponibilidad: [{ productoId: "b" as never, sucursalId: S1, oculto: true }],
+        disponibilidad: [
+          { productoId: "b" as never, sucursalId: S1, oculto: true, fueraDeCarta: false },
+        ],
       },
     );
     expect(ids(b)).toEqual(["c", "a"]);

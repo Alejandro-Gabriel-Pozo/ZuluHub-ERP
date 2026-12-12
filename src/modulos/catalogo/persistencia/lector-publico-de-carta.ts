@@ -1,7 +1,7 @@
 import { sql, type Kysely } from "kysely";
 import type { EstadoDeEmpresa, EstadoDeTenant } from "../../../contexto/estados";
 import { empresaId, sucursalId, tenantId } from "../../../primitivas/identificadores/marca";
-import { ocultoPor } from "../dominio/carta-publica";
+import { fueraDeLaCartaPor } from "../dominio/carta-publica";
 import type {
   CartaLeida,
   GrupoLeido,
@@ -207,20 +207,21 @@ export function crearLecturaPublicaDeCartas(db: {
       const disponibilidad = (
         await k
           .selectFrom("disponibilidad_de_producto")
-          .select(["producto_id", "sucursal_id", "oculto"])
+          .select(["producto_id", "sucursal_id", "oculto", "fuera_de_carta"])
           .where("empresa_id", "=", empresa)
           .execute()
       ).map((d) => ({
         productoId: productoId(d.producto_id),
         sucursalId: d.sucursal_id === null ? null : sucursalId(d.sucursal_id),
         oculto: d.oculto,
+        fueraDeCarta: d.fuera_de_carta,
       }));
 
-      // Lo oculto en esta sucursal no se mira más (ni sus grupos ni sus precios): la regla es la única de `ocultoPor`.
+      // Lo oculto o fuera de la carta en esta sucursal no se mira más (ni sus grupos ni sus precios): la regla es la única de `fueraDeLaCartaPor` (que incluye a `ocultoPor`).
       const sucursalDeLaCarta = sucursalId(cartaFila.sucursal_id);
       const visibles = productosFilas.filter(
         (p) =>
-          ocultoPor(
+          fueraDeLaCartaPor(
             disponibilidad.filter((d) => d.productoId === p.id),
             sucursalDeLaCarta,
           ) === null,

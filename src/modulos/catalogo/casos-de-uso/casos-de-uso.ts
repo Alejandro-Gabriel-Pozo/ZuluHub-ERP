@@ -38,6 +38,7 @@ import { armarGuardarCartaPublica } from "./guardar-carta-publica";
 import { armarRetirarCuentaDeImagen } from "./retirar-cuenta-de-imagen";
 import { armarGuardarConsumoDeGrupo } from "./guardar-consumo";
 import { armarDestacarRenglon, armarOrdenarRenglonesDeSeccion } from "./orden-de-carta";
+import { armarNoOfrecerHoy } from "./no-ofrecer-hoy";
 import { armarOcultarProducto } from "./ocultar-producto";
 import { armarReordenarSeccionesDeCarta } from "./reordenar-secciones";
 import { armarCrearPresentacion, armarEditarPresentacion } from "./presentaciones";
@@ -87,6 +88,7 @@ export function crearCasosDeUsoDeCatalogo(dependencias: DependenciasDeCatalogo) 
     declararCuentaDeImagen: armarDeclararCuentaDeImagen(dependencias),
     retirarCuentaDeImagen: armarRetirarCuentaDeImagen(dependencias),
     ocultarProducto: armarOcultarProducto(dependencias),
+    noOfrecerHoy: armarNoOfrecerHoy(dependencias),
     crearFamilia: armarCrearFamilia(dependencias),
     editarFamilia: armarEditarFamilia(dependencias),
     agregarProductoAFamilia: armarAgregarProductoAFamilia(dependencias),

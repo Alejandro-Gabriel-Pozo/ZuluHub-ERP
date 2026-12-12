@@ -1154,9 +1154,9 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "portal_zona.x",
             "portal_zona.y",
           ].map((c) => `pedernal_app:${c}`), // 0078
-          ...["actualizado_en", "actualizado_por", "oculto"].map(
+          ...["actualizado_en", "actualizado_por", "fuera_de_carta", "oculto"].map(
             (c) => `pedernal_app:disponibilidad_de_producto.${c}`,
-          ), // 0043
+          ), // 0043 y 0174
           ...[
             "activa",
             "agrupar_en_carta",
@@ -1694,6 +1694,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "actualizado_en",
           "actualizado_por",
           "empresa_id",
+          "fuera_de_carta",
           "oculto",
           "producto_id",
           "sucursal_id",

@@ -1,5 +1,6 @@
 import { conTitulo, pantallaDeOperacion } from "../../../../../../../pantallas/operacion";
-import { puedeEditarProductos } from "../../../../../../../servidor/modulos";
+import { puedeEditarProductos, puedeOcultarEnElLocal } from "../../../../../../../servidor/modulos";
+import { cargarLosFueraDeLaCarta } from "../../../../../../../servidor/no-ofrecer";
 import { cargarUnaSeccion } from "../../../../../../../servidor/secciones";
 import { leerLaPagina } from "../../../../../../../ui/plantillas/catalogo/filtros-de-productos";
 import { armarUnaSeccion } from "../../../../../../../ui/plantillas/catalogo/modelo-de-secciones";
@@ -10,6 +11,7 @@ import {
   quitarProductoDeSeccionAccion,
   reactivarSeccionAccion,
 } from "../../../../acciones-de-secciones";
+import { noOfrecerHoyAccion } from "../../../../acciones-de-no-ofrecer";
 
 type PropsDePagina = Readonly<{
   params: Promise<{ id: string }>;
@@ -26,7 +28,20 @@ export default async function PaginaDeUnaSeccion({ params, searchParams }: Props
   return pantallaDeOperacion({ titulo: "catalogo.seccion.titulo" }, async ({ contexto }) => {
     const respuesta = await cargarUnaSeccion(contexto, id, leerLaPagina(direccion));
     if (!respuesta.ok) return <ErrorDelDetalle error={respuesta.error} />;
-    const seccion = armarUnaSeccion(respuesta.dato, await puedeEditarProductos(contexto));
+    // «No ofrecer hoy» (0174): solo si se pudo leer qué está fuera de la carta en el local; si no, la sección sigue sin ese botón (cierra ante la duda).
+    const fueraDeLaCarta = await cargarLosFueraDeLaCarta(contexto);
+    const seccion = armarUnaSeccion(
+      respuesta.dato,
+      await puedeEditarProductos(contexto),
+      {},
+      fueraDeLaCarta.ok
+        ? {
+            productoIds: fueraDeLaCarta.dato.productoIds,
+            hayLocal: fueraDeLaCarta.dato.hayLocal,
+            puede: await puedeOcultarEnElLocal(contexto),
+          }
+        : null,
+    );
     return conTitulo(
       seccion.titulo,
       <PantallaDeUnaSeccion
@@ -36,6 +51,9 @@ export default async function PaginaDeUnaSeccion({ params, searchParams }: Props
           : desactivarSeccionAccion
         ).bind(null, seccion.id)}
         accionDeQuitar={quitarProductoDeSeccionAccion.bind(null, seccion.id, seccion.vistas)}
+        {...(fueraDeLaCarta.ok
+          ? { accionDeOferta: noOfrecerHoyAccion.bind(null, seccion.id) }
+          : {})}
       />,
     );
   });
