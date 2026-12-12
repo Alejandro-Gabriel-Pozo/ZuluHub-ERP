@@ -21,6 +21,32 @@ export const TEXTOS_DE_SALON = {
   "salon.texto.plano_orientacion_arriba": { porDefecto: "Desde arriba" },
   "salon.texto.plano_orientacion_derecha": { porDefecto: "Desde la derecha" },
 
+  // «Armar el salón» (etapa 2 del plano vivo): el editor del gerente. Todos los textos son los de la maqueta v2 aprobada por el dueño (11 y 12/12/2026), aceptados por delegación (fila 173; DEC-SAL-015). Los cuatro lados de la
+  // vista del mozo y su rótulo reusan los de la etapa 1 (`plano_orientacion*`); «Número» y «Guardar» reusan los de la pantalla de mesas; los estados, los de la pantalla del salón.
+  "salon.texto.plano_editor_titulo": { porDefecto: "Armar el salón" },
+  "salon.texto.plano_figura_mesa_redonda": { porDefecto: "Mesa redonda" },
+  "salon.texto.plano_figura_mesa_cuadrada": { porDefecto: "Mesa cuadrada" },
+  "salon.texto.plano_figura_mesa_larga": { porDefecto: "Mesa larga" },
+  "salon.texto.plano_figura_barra": { porDefecto: "Barra" },
+  "salon.texto.plano_figura_pared": { porDefecto: "Pared" },
+  "salon.texto.plano_figura_puerta": { porDefecto: "Puerta" },
+  "salon.texto.plano_figura_columna": { porDefecto: "Columna" },
+  "salon.texto.plano_figura_cocina": { porDefecto: "Cocina" },
+  "salon.texto.plano_editor_girar": { porDefecto: "Girar" },
+  "salon.texto.plano_editor_mas_largo": { porDefecto: "Más largo" },
+  "salon.texto.plano_editor_mas_corto": { porDefecto: "Más corto" },
+  "salon.texto.plano_editor_quitar": { porDefecto: "Quitar" },
+  "salon.texto.plano_editor_descartar": { porDefecto: "Descartar" },
+  "salon.texto.plano_editor_mozo": { porDefecto: "Así lo ve el mozo" },
+  "salon.texto.plano_editor_aviso_superpuestas": { porDefecto: "Hay figuras superpuestas." },
+  "salon.texto.plano_editor_aviso_numeros": { porDefecto: "Hay dos mesas con el mismo número." },
+  "salon.texto.plano_editor_aviso_sin_guardar": { porDefecto: "Hay cambios sin guardar" },
+  "salon.texto.plano_editor_guardado": { porDefecto: "Guardado" },
+  "salon.texto.plano_editor_aviso_cuenta_abierta": {
+    porDefecto: "La mesa {numero} tiene una cuenta abierta: no se puede mover ni quitar.",
+    marcadores: ["numero"],
+  },
+
   // salon.html:312-337; D59: grupo «Mesa y pedido».
   "salon.texto.mesa_tomar_pedido": { porDefecto: "Tomar pedido" },
   "salon.texto.mesa_mesa_libre": { porDefecto: "Mesa libre" },

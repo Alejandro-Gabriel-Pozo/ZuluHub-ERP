@@ -6,6 +6,7 @@ import type { DefinicionDeDato, Proposito } from "./tipos-de-datos";
  */
 
 const FORMULARIO_DE_MESA = "apps/web/ui/plantillas/salon/FormularioDeMesa.cliente.tsx";
+const EDITOR_DEL_SALON = "apps/web/ui/plantillas/salon/EditorDelSalon.cliente.tsx";
 const FICHA_DE_LA_MESA = "src/modulos/salon/dominio/mesa.ts";
 const FICHA_DE_LA_CAPACIDAD = "src/modulos/salon/dominio/capacidad.ts";
 const PANTALLAS_DE_COMENSALES = [
@@ -33,8 +34,11 @@ export const DATOS_DE_SALON = {
     ficha: FICHA_DE_LA_MESA,
     propositos: [
       DE_LA_MESA("Número de la mesa al crearla y editarla: de 1 a 99, único por sucursal."),
+      DE_LA_MESA(
+        "Número de la mesa elegida en «Armar el salón» (el editor del plano del gerente): de 1 a 99, único por sucursal.",
+      ),
     ],
-    consumidores: [FORMULARIO_DE_MESA],
+    consumidores: [FORMULARIO_DE_MESA, EDITOR_DEL_SALON],
     ponerPor: PONER_MESAS,
     requiere: REQUIERE_SALON,
   },

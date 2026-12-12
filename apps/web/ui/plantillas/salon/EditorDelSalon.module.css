@@ -1,0 +1,350 @@
+/* «Armar el salón» (etapa 2 del plano vivo): el plano como un plano de arquitecto, con los tokens del sistema; letra de 16 px como mínimo (el rótulo del plano escala con él) y objetivos de 3rem. */
+.raiz {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: var(--espacio-5);
+  align-items: start;
+  padding-bottom: 7rem;
+}
+
+@media (max-width: 56rem) {
+  .raiz {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.panel {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--tipo-tamano-medio);
+  font-weight: var(--tipo-peso-fuerte);
+}
+
+.paleta {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--espacio-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 56rem) {
+  .paleta {
+    display: flex;
+    overflow-x: auto;
+  }
+
+  .paleta li {
+    flex: none;
+    width: 7rem;
+  }
+}
+
+.opcion {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espacio-1);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 5.5rem;
+  padding: var(--espacio-2) var(--espacio-1);
+  border: var(--borde-grosor) solid var(--color-borde);
+  border-radius: var(--radio-base);
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.opcion svg {
+  width: 100%;
+  max-width: 4.25rem;
+  height: 2.5rem;
+}
+
+.opcion:focus-visible {
+  outline: 3px solid var(--color-foco);
+  outline-offset: 2px;
+}
+
+.elegida {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-3);
+  min-height: 4.5rem;
+  padding: var(--espacio-3);
+  border: var(--borde-grosor) solid var(--color-borde);
+  border-radius: var(--radio-base);
+  background: var(--color-superficie);
+}
+
+.nombre {
+  font-weight: var(--tipo-peso-fuerte);
+}
+
+/* El lienzo: papel de plano. */
+.lienzo {
+  padding: var(--espacio-2);
+  border: var(--borde-grosor) solid var(--color-borde);
+  border-radius: var(--radio-base);
+  background: var(--color-fondo);
+  touch-action: none;
+}
+
+.plano {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  --rotulo: 22;
+}
+
+.papel {
+  fill: var(--color-fondo);
+}
+
+.grilla {
+  stroke: var(--color-superficie);
+  stroke-width: 1;
+}
+
+.marco-del-salon {
+  fill: none;
+  stroke: var(--color-texto);
+  stroke-width: 6;
+}
+
+.figura {
+  cursor: grab;
+}
+
+.figura[data-bloqueada="si"] {
+  cursor: not-allowed;
+}
+
+.figura[data-arrastrando="si"] {
+  cursor: grabbing;
+}
+
+.figura:focus {
+  outline: none;
+}
+
+.marco {
+  fill: none;
+  stroke: none;
+}
+
+.figura[data-elegida="si"] .marco {
+  fill: color-mix(in srgb, var(--brand-primary) 10%, transparent);
+  stroke: var(--brand-primary);
+  stroke-width: 3;
+}
+
+.figura[data-mal="si"] .marco {
+  fill: color-mix(in srgb, var(--color-peligro) 18%, transparent);
+  stroke: var(--color-peligro);
+  stroke-width: 3;
+  stroke-dasharray: 8 5;
+}
+
+.figura:focus-visible .marco {
+  fill: none;
+  stroke: var(--color-foco);
+  stroke-width: 3;
+  stroke-dasharray: none;
+}
+
+.silla {
+  fill: var(--color-borde);
+  opacity: 0.45;
+}
+
+/* Las mesas: el estado se dice con el trazo y con el relleno, nunca solo con el color. */
+.mesa {
+  fill: var(--color-superficie-elevada);
+  stroke: var(--color-texto);
+  stroke-width: 2;
+}
+
+.mesa[data-estado="EN_PEDIDO"] {
+  fill: var(--color-aviso-suave);
+  stroke: var(--color-aviso);
+  stroke-width: 3;
+  stroke-dasharray: 6 4;
+}
+
+.mesa[data-estado="OCUPADA"] {
+  fill: var(--brand-primary);
+  stroke: var(--color-texto);
+}
+
+.mesa[data-estado="UNIDA"] {
+  fill: var(--color-info-suave);
+  stroke: var(--color-info);
+  stroke-width: 3;
+  stroke-dasharray: 2 4;
+}
+
+.numero {
+  fill: var(--color-texto);
+  font-weight: 700;
+  font-size: calc(var(--rotulo) * 1px);
+  pointer-events: none;
+}
+
+.numero[data-sobre="si"] {
+  fill: var(--brand-on-primary);
+}
+
+.rotulo {
+  fill: var(--color-texto);
+  font-weight: 600;
+  font-size: calc(var(--rotulo) * 1px);
+  pointer-events: none;
+}
+
+.rotulo-fondo {
+  fill: var(--color-fondo);
+}
+
+.barra {
+  fill: var(--color-aviso-suave);
+  stroke: var(--color-aviso);
+  stroke-width: 3;
+}
+
+.banqueta {
+  fill: var(--color-borde);
+  opacity: 0.45;
+  stroke: var(--color-texto);
+  stroke-width: 1.5;
+}
+
+.pared {
+  fill: var(--color-texto);
+}
+
+.arco {
+  fill: none;
+  stroke: var(--color-texto);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+
+.hoja {
+  stroke: var(--color-texto);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.columna {
+  fill: var(--color-texto);
+}
+
+.rayada {
+  stroke: var(--color-texto);
+  stroke-width: 2;
+}
+
+.raya {
+  stroke: var(--color-borde);
+  stroke-width: 3;
+}
+
+.candado {
+  fill: var(--color-texto);
+  stroke: var(--color-texto);
+}
+
+.candado-arco {
+  fill: none;
+  stroke: var(--color-texto);
+  stroke-width: 2.5;
+}
+
+/* La vista del mozo. */
+.lados {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espacio-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.lados legend {
+  padding: 0;
+  margin-bottom: var(--espacio-2);
+  font-weight: var(--tipo-peso-fuerte);
+}
+
+.leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2) var(--espacio-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.leyenda li {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+.leyenda svg {
+  width: 2rem;
+  height: 2rem;
+}
+
+/* La barra fija de abajo: lo que pasa y «Descartar» y «Guardar». */
+.barra-de-guardado {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: var(--capa-franja-de-aviso);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--espacio-3);
+  padding: var(--espacio-3) var(--espacio-4);
+  border-top: var(--borde-grosor) solid var(--color-borde);
+  background: var(--color-fondo);
+}
+
+.estado {
+  flex: 1 1 14rem;
+  min-width: 0;
+  margin: 0;
+  color: var(--color-texto-suave);
+}
+
+.estado[data-tono="mal"] {
+  color: var(--color-peligro);
+  font-weight: var(--tipo-peso-fuerte);
+}
+
+.estado[data-tono="aviso"] {
+  color: var(--color-aviso);
+  font-weight: var(--tipo-peso-fuerte);
+}
+
+.estado[data-tono="ok"] {
+  color: var(--color-exito);
+  font-weight: var(--tipo-peso-fuerte);
+}
