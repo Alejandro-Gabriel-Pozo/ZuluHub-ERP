@@ -398,6 +398,9 @@ describe("el catálogo comercial de módulos", () => {
           "habitaciones.editar": { capacidad: null, efecto: "CREA_AMPLIA" },
           "habitaciones.dar_de_baja": { capacidad: null, efecto: "COMPLETA_CIERRA" },
           "habitaciones.reactivar": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "bloqueos.ver": { capacidad: null, efecto: "LECTURA" },
+          "bloqueos.crear": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "bloqueos.levantar": { capacidad: null, efecto: "CREA_AMPLIA" },
         },
       },
     });
@@ -421,8 +424,8 @@ describe("el catálogo comercial de módulos", () => {
     // 30 de administración (18 de usuarios, sucursales, gerencia y permisos, 5 de roles propios y su asignación de H4b T4, y 7 de la configuración fiscal de H7 T5),
     // 9 de facturación (2 de H7, 6 de F5 y 1 de F7), 49 de catálogo, carta y stock (54 menos las 6 retiradas por las
     // decisiones 138 y 133 y `depositos.asignar_emisor`, que E5 retiró: el piloto no exige emisor, D156, más `costos.ver`
-    // de E5-T10, más `vidrieras.ocultar_en_empresa` de la 22A y `vidrieras.administrar_portal` del portal), 35 de caja, cierre y ventas (E0-T1; una más del ingreso de dinero, PR-E1), 42 de clientes y compras (E9-T1, T11, N3-2b, N3-4, N4-1, N4-3, N4-4, N4-5, la exportación del 25/11/2026, las 3 de notas de débito de NOTAS-1 y la de rubros de gasto de GS-1, y la de tolerancias de las diferencias de DIF-1), 16 de salón y comandas (E7), 6 de lotes de E6-T7, 5 de producción de E6-T8 y 5 de cuenta corriente (CC-1, CC-2 y CC-5) y 10 de reservas (tipos de habitación y habitaciones, PR-1 de Reservas).
-    expect(todas).toHaveLength(30 + 9 + 45 + 41 + 51 + 16 + 5 + 5 + 10 + 10);
+    // de E5-T10, más `vidrieras.ocultar_en_empresa` de la 22A y `vidrieras.administrar_portal` del portal), 35 de caja, cierre y ventas (E0-T1; una más del ingreso de dinero, PR-E1), 42 de clientes y compras (E9-T1, T11, N3-2b, N3-4, N4-1, N4-3, N4-4, N4-5, la exportación del 25/11/2026, las 3 de notas de débito de NOTAS-1 y la de rubros de gasto de GS-1, y la de tolerancias de las diferencias de DIF-1), 16 de salón y comandas (E7), 6 de lotes de E6-T7, 5 de producción de E6-T8 y 5 de cuenta corriente (CC-1, CC-2 y CC-5) y 13 de reservas (tipos de habitación y habitaciones, PR-1 de Reservas, y 3 de bloqueos).
+    expect(todas).toHaveLength(30 + 9 + 45 + 41 + 51 + 16 + 5 + 5 + 10 + 13);
     expect(new Set(todas).size).toBe(todas.length);
   });
 
@@ -557,6 +560,7 @@ function accionesPorEfecto(
  */
 const EFECTOS_DE_EMPRESA = {
   LECTURA: [
+    "bloqueos.ver",
     "cajas.ver",
     "comandas.ver",
     "compras.exportar",
@@ -599,6 +603,8 @@ const EFECTOS_DE_EMPRESA = {
   ],
   CREA_AMPLIA: [
     "articulos.controlar",
+    "bloqueos.crear",
+    "bloqueos.levantar",
     "cajas.crear",
     "cajas.editar",
     "cajas.reactivar",

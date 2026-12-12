@@ -3,6 +3,9 @@
   "acciones": {
     "articulos.controlar": ["ADMINISTRADOR", "GERENTE"],
     "articulos.dejar_de_controlar": ["ADMINISTRADOR", "GERENTE"],
+    "bloqueos.crear": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
+    "bloqueos.levantar": ["ADMINISTRADOR", "GERENTE"],
+    "bloqueos.ver": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "cajas.crear": ["GERENTE"],
     "cajas.desactivar": ["GERENTE"],
     "cajas.editar": ["ADMINISTRADOR", "GERENTE"],
