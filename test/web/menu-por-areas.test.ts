@@ -339,6 +339,15 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "reservas.tipos.titulo",
       ],
       [
+        "bloqueos",
+        "ventas",
+        "reservas",
+        "reservas",
+        "bloqueos.ver",
+        "/reservas/bloqueos",
+        "reservas.bloqueos.titulo",
+      ],
+      [
         "clientes",
         "ventas",
         "clientes",
@@ -833,6 +842,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
     "comandas",
     "habitaciones",
     "tipos-de-habitacion",
+    "bloqueos",
     "clientes",
     "productos",
     "clasificacion",

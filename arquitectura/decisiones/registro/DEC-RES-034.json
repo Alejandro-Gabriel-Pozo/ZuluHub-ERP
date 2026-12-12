@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-034",
+  "fecha": "2026-12-12",
+  "quien": "sesión",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Textos de la pantalla «Bloqueos» de Reservas, de la maqueta v6/v7 del dueño: título, «Bloquear habitación», «Levantar», avisos, estado vacío y el error de habitación ocupada.",
+  "que_cambia": "Trece claves reservas.bloqueos.* y reservas.error.habitacion_ocupada; sin ellas la pantalla no tiene rótulos. Revertir: cambiar el texto. Sin día de la semana en las fechas (SUPUESTO: sumarlo pide siete textos más).",
+  "donde": "Propuesta de la sesión de Reservas, 12/12/2026, para aceptar por delegación (fila 173); src/capacidades/vocabulario/catalogo-reservas.ts y ficha de la pantalla en ficha-de-reservas.ts"
+}

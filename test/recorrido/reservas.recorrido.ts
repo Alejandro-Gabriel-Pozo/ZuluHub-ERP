@@ -4,7 +4,7 @@ import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } fr
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
 
 /**
- * PR-RES-1: «Habitaciones» y «Tipos de habitación» de punta a punta, con la app REAL construida, un navegador real y una base real. El módulo `reservas` sigue «en desarrollo» en el catálogo:
+ * PR-RES-1 y «Bloqueos»: «Habitaciones», «Tipos de habitación» y «Bloqueos» de punta a punta, con la app REAL construida, un navegador real y una base real. El módulo `reservas` sigue «en desarrollo» en el catálogo:
  * acá se lee como disponible SOLO en el proceso de esta app (`activarModulosEnDesarrollo`). El gerente entra a «Habitaciones» sin ningún tipo y la pantalla lo manda a «Tipos de habitación»;
  * agrega «Doble» con un DOBLE toque en «Guardar» (queda UN tipo), vuelve, agrega la habitación «101» (queda con el tipo y las horas de siempre) y la da de baja desde mañana. Lo que esta prueba
  * ve y las de componentes no: la página en el servidor (permisos, módulo, sucursal), las acciones de servidor, la revalidación y las cabeceras de la app. Lo escrito lo comprueba contra la base.
@@ -106,6 +106,57 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     await desde.fill((await desde.getAttribute("min")) ?? "");
     await baja.getByRole("button", { name: "Dar de baja" }).click();
     await pagina.getByText(/^Se da de baja el \d{2}\/\d{2}\/\d{4}$/).waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("bloquea la habitación «101» con DOBLE toque en «Guardar»: queda UN bloqueo con su ocupación; después lo levanta", async () => {
+    // El día de hoy en Argentina y tres noches desde hoy (la «101» está dada de baja desde mañana, pero esa baja no impide bloquear hoy).
+    const dia = (desplazamiento: number): string => {
+      const ahora = new Date(Date.now() - 3 * 3_600_000 + desplazamiento * 86_400_000);
+      return ahora.toISOString().slice(0, 10);
+    };
+    await pagina.goto(`${mundo.url}/reservas/bloqueos`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByText("No hay bloqueos vigentes.").waitFor();
+    await pagina.getByRole("button", { name: "Bloquear habitación" }).click();
+    const alta = pagina.getByRole("dialog");
+    await alta.getByLabel("Desde", { exact: true }).fill(dia(0));
+    await alta.getByLabel("Hasta", { exact: true }).fill(dia(3));
+    await alta
+      .getByText(/^3 noches\. La habitación vuelve a estar libre el \d{2}\/\d{2}\/\d{4}\.$/)
+      .waitFor();
+    await alta.getByLabel("Motivo", { exact: true }).fill("Pintura");
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    const respuesta = pagina.waitForResponse((r) => r.request().method() === "POST");
+    await alta.getByRole("button", { name: "Guardar" }).dblclick();
+    await respuesta;
+    await pagina.getByText("Pintura", { exact: true }).waitFor();
+    expect(
+      await contar(
+        `select count(*)::text as n from bloqueo b join recurso r on r.id = b.recurso_id
+          where b.empresa_id = $1 and r.nombre = '101' and b.motivo = 'Pintura'`,
+        [mundo.empresa],
+      ),
+    ).toBe(1);
+    expect(
+      await contar(
+        "select count(*)::text as n from ocupacion_de_agenda where empresa_id = $1 and vigente",
+        [mundo.empresa],
+      ),
+    ).toBe(1);
+
+    await pagina.getByRole("button", { name: "Levantar" }).click();
+    const levantar = pagina.getByRole("dialog");
+    await levantar.getByText("El bloqueo está en curso: se levanta desde hoy.").waitFor();
+    await levantar.getByRole("button", { name: "Levantar" }).click();
+    await pagina.getByText("No hay bloqueos vigentes.").waitFor();
+    expect(
+      await contar(
+        `select count(*)::text as n from bloqueo where empresa_id = $1 and motivo = 'Pintura' and levantado_desde is not null`,
+        [mundo.empresa],
+      ),
+    ).toBe(1);
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     expect(vigilante.tomar()).toEqual([]);
   });

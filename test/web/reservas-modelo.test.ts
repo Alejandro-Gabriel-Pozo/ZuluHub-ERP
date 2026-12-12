@@ -33,6 +33,8 @@ const TODAS: OfertasDeLaPantalla = {
   editarHabitacion: true,
   darDeBajaHabitacion: true,
   reactivarHabitacion: true,
+  crearBloqueo: true,
+  levantarBloqueo: true,
 };
 const DOBLE: CapacidadDeLaLista = {
   maximoAdultos: 2,

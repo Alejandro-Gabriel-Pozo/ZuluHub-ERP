@@ -41,6 +41,13 @@ const SINGULAR: FuenteDeTexto = {
   donde:
     "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md (fila 173) y arquitectura/decisiones/registro/DEC-RES-031.json del repositorio de código",
 };
+/** Los textos de «Bloqueos» salen de la maqueta v6 del dueño (12/12/2026); los dos de la v7 (la línea de las noches y el estado vacío) los aceptó el orquestador (DEC-RES-034). */
+const MAQUETA_DE_BLOQUEOS: FuenteDeTexto = {
+  decidio:
+    "el dueño, 12/12/2026: la maqueta v6 de Reservas con la pantalla «Bloqueos» y sus textos (DEC-RES-032 y DEC-RES-034)",
+  donde:
+    "Pedernal-docs: maqueta «Reservas del hotel v6» y su revisión v7 (12/12/2026) y arquitectura/decisiones/registro/DEC-RES-032.json y DEC-RES-034.json del repositorio de código",
+};
 const USO_DEL_MODELO = "modelo de la lista (modelo-de-reservas.ts y modelo-de-habitaciones.ts)";
 const USO_DE_LAS_VENTANAS = "ventanas de la pantalla";
 const USO_DEL_SERVIDOR = "error del servidor";
@@ -283,6 +290,87 @@ export const FICHA_DE_HABITACIONES = {
       usos: [USO_DEL_MODELO, USO_DE_LAS_VENTANAS],
       fuente: MAQUETA_APROBADA,
     },
+  },
+  estadoDeLaFicha: "EN_CONSTRUCCION",
+} as const satisfies FichaDePantalla;
+
+export const FICHA_DE_BLOQUEOS = {
+  archivos: [
+    "apps/web/app/s/app/(operacion)/reservas/bloqueos/page.tsx",
+    "apps/web/ui/plantillas/reservas/PantallaDeBloqueos.tsx",
+    "apps/web/ui/plantillas/reservas/VentanasDeBloqueos.cliente.tsx",
+    "apps/web/ui/plantillas/reservas/FiltroDeLevantados.cliente.tsx",
+    "apps/web/ui/plantillas/reservas/modelo-de-bloqueos.ts",
+    ...COMUNES,
+  ],
+  rutas: ["/reservas/bloqueos"],
+  titulo: "reservas.bloqueos.titulo",
+  acceso: "bloqueos.ver",
+  botones: [
+    {
+      id: "bloquear",
+      texto: "reservas.bloqueos.bloquear",
+      hace: { envia: "bloqueos.crear" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "levantar",
+      texto: "reservas.bloqueos.levantar",
+      hace: { envia: "bloqueos.levantar" },
+      sinPermiso: "AUSENTE",
+    },
+  ],
+  estados: { ERROR: "GENERICO", SIN_PERMISO: "GENERICO" },
+  textos: {
+    "reservas.bloqueos.titulo": {
+      usos: ["título de la pantalla", USO_DEL_MENU],
+      fuente: MAQUETA_DE_BLOQUEOS,
+    },
+    "reservas.bloqueos.bloquear": {
+      usos: [USO_DEL_MODELO, "título de la ventana de alta"],
+      fuente: MAQUETA_DE_BLOQUEOS,
+    },
+    "reservas.bloqueos.levantar": {
+      usos: [USO_DEL_MODELO, "título y botón de la ventana de levantar"],
+      fuente: MAQUETA_DE_BLOQUEOS,
+    },
+    "reservas.bloqueos.ver_levantados": {
+      usos: [USO_DEL_MODELO, "botón que muestra u oculta los levantados"],
+      fuente: MAQUETA_DE_BLOQUEOS,
+    },
+    "reservas.bloqueos.habitacion": {
+      usos: [USO_DE_LAS_VENTANAS],
+      fuente: MAQUETA_DE_BLOQUEOS,
+    },
+    "reservas.bloqueos.fechas": { usos: [USO_DEL_MODELO], fuente: MAQUETA_DE_BLOQUEOS },
+    "reservas.bloqueos.fechas_una": { usos: [USO_DEL_MODELO], fuente: MAQUETA_DE_BLOQUEOS },
+    "reservas.bloqueos.levantado_desde": { usos: [USO_DEL_MODELO], fuente: MAQUETA_DE_BLOQUEOS },
+    "reservas.bloqueos.vacio": { usos: [USO_DEL_MODELO], fuente: MAQUETA_DE_BLOQUEOS },
+    "reservas.bloqueos.noches": {
+      usos: ["línea de las noches de la ventana de alta"],
+      fuente: MAQUETA_DE_BLOQUEOS,
+    },
+    "reservas.bloqueos.noche": {
+      usos: ["línea de las noches de la ventana de alta (una noche)"],
+      fuente: MAQUETA_DE_BLOQUEOS,
+    },
+    "reservas.bloqueos.en_curso": { usos: [USO_DEL_MODELO], fuente: MAQUETA_DE_BLOQUEOS },
+    "reservas.error.habitacion_ocupada": {
+      usos: [`${USO_DEL_SERVIDOR} (habitación ocupada esas noches)`],
+      fuente: MAQUETA_DE_BLOQUEOS,
+    },
+    "fiscal.pantalla.listado_rotulo_desde": {
+      usos: [USO_DE_LAS_VENTANAS],
+      fuente: MAQUETA_DE_BLOQUEOS,
+    },
+    "fiscal.pantalla.listado_rotulo_hasta": {
+      usos: [USO_DE_LAS_VENTANAS],
+      fuente: MAQUETA_DE_BLOQUEOS,
+    },
+    "stock.accion.motivo": { usos: [USO_DE_LAS_VENTANAS], fuente: MAQUETA_DE_BLOQUEOS },
+    "catalogo.accion.guardar": { usos: [USO_DE_LAS_VENTANAS], fuente: MAQUETA_DE_BLOQUEOS },
+    "catalogo.accion.cancelar": { usos: [USO_DE_LAS_VENTANAS], fuente: MAQUETA_DE_BLOQUEOS },
+    "salon.texto.escritorio_cerrar": { usos: [USO_DE_LAS_VENTANAS], fuente: MAQUETA_DE_BLOQUEOS },
   },
   estadoDeLaFicha: "EN_CONSTRUCCION",
 } as const satisfies FichaDePantalla;
