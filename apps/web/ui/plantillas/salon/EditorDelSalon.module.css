@@ -35,15 +35,10 @@
   list-style: none;
 }
 
+/* En el celular la paleta se acomoda en tres columnas: las ocho figuras a la vista, sin una tira que se desliza a los costados (lo que no se ve no se descubre). */
 @media (max-width: 56rem) {
   .paleta {
-    display: flex;
-    overflow-x: auto;
-  }
-
-  .paleta li {
-    flex: none;
-    width: 7rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
