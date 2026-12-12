@@ -56,6 +56,7 @@ export type {
 export type { Habitacion, TipoDeLaHabitacion } from "./persistencia/repositorio-de-habitaciones";
 export type { CapacidadVigente, TipoDeHabitacion } from "./persistencia/repositorio-de-tipos";
 export { ESTADOS_DE_ESTADIA, type EstadoDeEstadia } from "./dominio/estadias";
+export { HABITACIONES_DE_UNA_RESERVA } from "./dominio/reservas";
 export {
   ENCUADRES_DE_TIPO,
   HORA_DE_ENTRADA_POR_DEFECTO,

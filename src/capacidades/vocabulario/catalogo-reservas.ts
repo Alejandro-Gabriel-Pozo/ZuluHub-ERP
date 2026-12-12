@@ -1,3 +1,4 @@
+import { TEXTOS_DE_CARGAR_RESERVA } from "./textos-de-cargar-reserva";
 import { TEXTOS_DEL_CALENDARIO } from "./textos-del-calendario";
 import type { FuenteDeTexto } from "./uso-y-fuente-de-texto";
 
@@ -397,4 +398,5 @@ export const TEXTOS_DE_RESERVAS = {
     fuente: DE_ARMADOS,
   },
   ...TEXTOS_DEL_CALENDARIO,
+  ...TEXTOS_DE_CARGAR_RESERVA,
 } as const;
