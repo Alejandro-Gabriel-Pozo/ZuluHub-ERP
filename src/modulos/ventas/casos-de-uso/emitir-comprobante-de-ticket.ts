@@ -2,13 +2,12 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import {
   comprobanteIdDeLaFactura,
-  descripcionDelRenglon,
   documentoIdDeLaFactura,
   origenDeLaFactura,
-  unidadDelRenglon,
 } from "../dominio/factura-de-ticket";
 import { ticketId, type TicketId } from "../dominio/identificadores";
 import { periodoDeLaFactura } from "../dominio/periodo-de-servicio";
+import { renglonesDeLaFactura } from "../dominio/renglones-de-la-factura";
 import { consultarComprobanteDelTicket } from "./comprobante-vigente-del-ticket";
 import { exigirAlcance, exigirUuid, prepararComando, traducir } from "./comun";
 import type { DependenciasDeVentas, TxDeVentas } from "./contrato";
@@ -125,13 +124,8 @@ async function emitir(
     puntoDeVentaId: entrada.puntoDeVentaId,
     sucursalId: ticket.sucursalId,
     receptor: entrada.receptor,
-    renglones: datos.renglones.map((r) => ({
-      descripcion: descripcionDelRenglon(r, facturador.largoMaximoDeLaDescripcion),
-      cantidad: r.cantidad,
-      unidad: unidadDelRenglon(r),
-      precioUnitario: r.precioUnitario,
-      alicuota: r.alicuota,
-    })),
+    // Una estadía sale con una línea por cada precio (cantidad = noches); lo demás, renglón por renglón (Q-PF-4, `renglones-de-la-factura.ts`).
+    renglones: renglonesDeLaFactura(datos.renglones, facturador.largoMaximoDeLaDescripcion),
     totalEsperado: datos.total,
     periodoDeServicio: periodo.valor,
   });
