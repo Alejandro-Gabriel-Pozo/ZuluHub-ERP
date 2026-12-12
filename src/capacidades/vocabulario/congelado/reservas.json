@@ -554,7 +554,7 @@
     }
   },
   "reservas.calendario.buscar": {
-    "porDefecto": "Buscar huésped, reserva o habitación",
+    "porDefecto": "Buscar huésped o habitación",
     "usos": ["DE_FICHA"],
     "fuente": {
       "decision": "DEC-RES-041"
