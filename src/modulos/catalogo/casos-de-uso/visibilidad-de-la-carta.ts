@@ -1,5 +1,5 @@
 import type { EmpresaId, SucursalId } from "../../../primitivas/identificadores/marca";
-import { ocultoPor } from "../dominio/carta-publica";
+import { fueraDeLaCartaPor } from "../dominio/carta-publica";
 import type { LecturasDeCatalogo } from "./contrato";
 import { tienePrecioParaLaCartaEnSucursal } from "./cotizar-para-vender";
 
@@ -21,7 +21,7 @@ export type VisibilidadDeLaCarta = Readonly<{
 
 /**
  * Qué productos saldrían en la carta de una sucursal, con las reglas de la carta real §4.3: activo, con sección activa, no oculto en la sucursal (la regla única
- * `ocultoPor`) y con precio para la carta (el MISMO `precio_vigente` que la caja). Con `hastaElPrimero` corta cuando encuentra uno que sale (alcanza para
+ * `fueraDeLaCartaPor`, que incluye a `ocultoPor`) y con precio para la carta (el MISMO `precio_vigente` que la caja). Con `hastaElPrimero` corta cuando encuentra uno que sale (alcanza para
  * saber si la carta tendría algo): `salen` es 1 y el resto de la cuenta queda incompleto. No mira si la sucursal o la empresa operan: eso lo decide quien llama.
  */
 export async function visibilidadDeLaCarta(
@@ -43,7 +43,8 @@ export async function visibilidadDeLaCarta(
   const faltan = { desactivados: 0, ocultos: 0, sinSeccion: 0, sinPrecio: 0 };
   for (const p of productos) {
     if (!p.activo) faltan.desactivados += 1;
-    else if (ocultoPor(porProducto.get(p.id) ?? [], sucursalId) !== null) faltan.ocultos += 1;
+    else if (fueraDeLaCartaPor(porProducto.get(p.id) ?? [], sucursalId) !== null)
+      faltan.ocultos += 1;
     else if (p.seccionActiva !== true) faltan.sinSeccion += 1;
     else if (
       !(await tienePrecioParaLaCartaEnSucursal(tx, {

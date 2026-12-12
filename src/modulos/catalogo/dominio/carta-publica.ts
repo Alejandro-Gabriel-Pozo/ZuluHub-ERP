@@ -55,6 +55,8 @@ export type Disponibilidad = Readonly<{
   productoId: ProductoId;
   sucursalId: SucursalId | null;
   oculto: boolean;
+  /** 0174: «hoy no ofrecemos esto»: afecta SOLO la carta pública y el QR (no la venta, los conteos ni las compras). Independiente de `oculto`. */
+  fueraDeCarta: boolean;
   actualizadoPor: PersonaId | null;
   actualizadoEn: Date;
   version: number;
@@ -71,5 +73,22 @@ export function ocultoPor(
 ): "EMPRESA" | "SUCURSAL" | null {
   if (filas.some((f) => f.oculto && f.sucursalId === null)) return "EMPRESA";
   if (filas.some((f) => f.oculto && f.sucursalId === sucursal)) return "SUCURSAL";
+  return null;
+}
+
+/**
+ * LA regla de lectura de la CARTA PÚBLICA y el QR (0174), una sola vez: un producto no sale en la carta del local S si está OCULTO en S (la regla de `ocultoPor`: la empresa gana sobre el local) o
+ * si está FUERA DE LA CARTA en S («hoy no ofrecemos esto»: una fila de la empresa o de S con `fueraDeCarta`). Devuelve el alcance que lo saca de la carta (`EMPRESA` gana sobre `SUCURSAL`) o
+ * `null` si sale. SOLO la leen la carta pública y el QR: la venta, los conteos y la recepción de mercadería siguen leyendo `ocultoPor` y no se enteran de esta marca.
+ */
+export function fueraDeLaCartaPor(
+  filas: readonly Pick<Disponibilidad, "sucursalId" | "oculto" | "fueraDeCarta">[],
+  sucursal: SucursalId,
+): "EMPRESA" | "SUCURSAL" | null {
+  const porOculto = ocultoPor(filas, sucursal);
+  if (porOculto === "EMPRESA") return "EMPRESA";
+  if (filas.some((f) => f.fueraDeCarta && f.sucursalId === null)) return "EMPRESA";
+  if (porOculto === "SUCURSAL") return "SUCURSAL";
+  if (filas.some((f) => f.fueraDeCarta && f.sucursalId === sucursal)) return "SUCURSAL";
   return null;
 }

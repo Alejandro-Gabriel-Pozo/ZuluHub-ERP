@@ -33,6 +33,8 @@ describe("traducirErrorDeCatalogo", () => {
     "SECCION_NO_ENCONTRADA",
     "CODIGO_DE_BARRAS_DUPLICADO",
     "SUCURSAL_FUERA_DE_ALCANCE",
+    // «No ofrecer hoy» (0174): el alcance de toda la empresa lo soporta la base, no el caso de uso: sale como el genérico.
+    "ALCANCE_NO_SOPORTADO",
     "cualquier otro texto del módulo",
   ])("%s, y todo otro error de negocio del módulo, sale como el genérico", (error) => {
     expect(traducirErrorDeCatalogo(error)).toEqual({ codigo: "CATALOGO_ACCION_NO_PERMITIDA" });

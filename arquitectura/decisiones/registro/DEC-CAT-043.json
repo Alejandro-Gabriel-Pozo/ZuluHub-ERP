@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-043",
+  "fecha": "2026-12-12",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Se aceptan «No ofrecer hoy», «Volver a ofrecer» y «No se ofrece hoy» en la sección de la carta; el rechazo es el genérico ya aprobado.",
+  "que_cambia": "Tres claves nuevas. La marca fuera_de_carta (0174) saca el producto de la carta pública y el QR de UNA sucursal, sin tocar venta, conteos ni compras, y sin regla de stock. Permiso: vidrieras.marcar_disponibilidad.",
+  "donde": "Pedernal-docs, decisiones-del-dueno-2026-11.md fila 173; maqueta v6 aprobada por el dueño el 12/12/2026 («Si»): palabras suyas, «hoy no ofrecemos esto»."
+}

@@ -139,6 +139,42 @@ describe.skipIf(base === null)("stock: producto oculto (carta real T9)", () => {
     expect(await c.existencia(alla, a.articulo)).toBe("1.0000");
   });
 
+  it("«No ofrecer hoy» (0174, `fuera_de_carta`) NO toca el stock: entradas, transferencias, ajustes y conteos siguen, en el local y en toda la empresa", async () => {
+    const a = await c.articulo(e);
+    const dep = await c.deposito(e);
+    const otro = await c.deposito(e);
+    for (const sucursal of [e.sucursal, null]) {
+      await c.dueno.query(
+        "insert into disponibilidad_de_producto (empresa_id, producto_id, sucursal_id, oculto, fuera_de_carta, actualizado_en) values ($1, $2, $3, false, true, now())",
+        [e.empresa, a.producto, sucursal],
+      );
+    }
+    valorDe(await entrar(a.producto, dep, "5"));
+    valorDe(await ajustar(a.producto, dep, "1", "SUMA"));
+    valorDe(
+      await c.casos.transferir(e.gerente, {
+        clave: nuevoId(),
+        origenId: dep,
+        destinoId: otro,
+        renglones: [pedido(a.producto, "2")],
+      }),
+    );
+    expect(await c.existencia(dep, a.articulo)).toBe("4.0000");
+    expect(await c.existencia(otro, a.articulo)).toBe("2.0000");
+    const conteoId = valorDe(
+      await c.casos.abrirConteo(e.gerente, { id: nuevoId(), depositoId: dep }),
+    ).conteoId;
+    valorDe(
+      await c.casos.registrarConteo(e.gerente, {
+        id: nuevoId(),
+        conteoId,
+        productoId: a.producto,
+        cantidadContada: "3",
+        unidadId: "UNIDAD",
+      }),
+    );
+  });
+
   it("un producto oculto no se cuenta; uno visible sí", async () => {
     const oculto = await c.articulo(e);
     const visible = await c.articulo(e);

@@ -3,7 +3,10 @@ import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { Insignia } from "../../componentes/Insignia";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import { FormularioDeEstadoDeSeccion } from "./FormularioDeEstadoDeSeccion.cliente";
-import { ListaDeProductosDeSeccion } from "./ListaDeProductosDeSeccion.cliente";
+import {
+  ListaDeProductosDeSeccion,
+  type AccionDeOferta,
+} from "./ListaDeProductosDeSeccion.cliente";
 import estilos from "./PantallasDeSecciones.module.css";
 import type { UnaSeccionArmada } from "./modelo-de-secciones";
 
@@ -13,6 +16,8 @@ export type PropsDePantallaDeUnaSeccion = Readonly<{
   accionDeEstado: AccionDeFormulario;
   /** La acción de «Quitar», ya ligada a la sección y a los productos como la persona los ve. */
   accionDeQuitar: AccionDeFormulario;
+  /** La acción de «No ofrecer hoy» / «Volver a ofrecer», ya ligada a la sección; sin ella (o sin lectura de lo que está fuera de la carta) los productos no llevan ese botón. */
+  accionDeOferta?: AccionDeOferta;
 }>;
 
 /**
@@ -24,6 +29,7 @@ export function PantallaDeUnaSeccion({
   seccion,
   accionDeEstado,
   accionDeQuitar,
+  accionDeOferta,
 }: PropsDePantallaDeUnaSeccion) {
   return (
     <div className={estilos["raiz"]}>
@@ -55,6 +61,7 @@ export function PantallaDeUnaSeccion({
         productos={seccion.productos}
         quitar={seccion.quitar}
         accion={accionDeQuitar}
+        {...(accionDeOferta === undefined ? {} : { accionDeOferta })}
       />
       {seccion.siguiente === null ? null : (
         <a className={estilos["secundario"]} href={seccion.siguiente.href}>
