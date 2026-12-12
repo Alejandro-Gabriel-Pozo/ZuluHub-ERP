@@ -27,6 +27,7 @@ export function textosDeVentasCargadas(): TextosDeVentasCargadas {
     administrar: texto({}, "ventas_cargadas.accion.administrar"),
     cargar: texto({}, "ventas_cargadas.accion.cargar"),
     importar: texto({}, "ventas_cargadas.importar.titulo"),
+    exportar: texto({}, "compras.exportacion.exportar"),
     cerrar: texto({}, "vidriera.producto.cerrar"),
     elegir: texto({}, "selector.elegir_una_opcion"),
     puntosTitulo: texto({}, "ventas_cargadas.puntos.titulo"),

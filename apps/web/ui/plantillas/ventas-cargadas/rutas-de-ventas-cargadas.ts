@@ -20,3 +20,19 @@ export const rutaDeAnularElComprobante = (comprobanteId: string): string =>
 /** La pantalla de corregir una factura cargada (CVC-3d-2b): `/ventas-cargadas/{id}/corregir`. */
 export const rutaDeCorregirElComprobante = (comprobanteId: string): string =>
   `${RUTA_DE_VENTAS_CARGADAS}/${comprobanteId}/corregir`;
+
+/** La descarga del subdiario (CVC-5): `/ventas-cargadas/exportar`, una ruta de descarga y no una página; las rutas fijas ganan a `/[id]`. */
+const RUTA_DE_EXPORTAR_COMPROBANTES = `${RUTA_DE_VENTAS_CARGADAS}/exportar`;
+/** La dirección de la descarga del período y la sucursal que la lista tiene aplicados (`AAAA-MM-DD`; el servidor vuelve a validar todo). `null` si falta alguna fecha: el período es obligatorio y no se supone. */
+export function direccionDeExportar(
+  filtros: Readonly<{ desde: string; hasta: string }>,
+  sucursalId: string,
+): string | null {
+  if (filtros.desde === "" || filtros.hasta === "") return null;
+  const parametros = new URLSearchParams({
+    desde: filtros.desde,
+    hasta: filtros.hasta,
+    sucursal: sucursalId,
+  });
+  return `${RUTA_DE_EXPORTAR_COMPROBANTES}?${parametros.toString()}`;
+}
