@@ -104,54 +104,6 @@
       "decision": "DEC-CAT-008"
     }
   },
-  "portal.izquierda": {
-    "porDefecto": "Izquierda",
-    "usos": [
-      {
-        "como": "DATO",
-        "dato": "izquierda-de-la-zona-del-portal"
-      }
-    ],
-    "fuente": {
-      "decision": "DEC-CAT-008"
-    }
-  },
-  "portal.arriba": {
-    "porDefecto": "Arriba",
-    "usos": [
-      {
-        "como": "DATO",
-        "dato": "arriba-de-la-zona-del-portal"
-      }
-    ],
-    "fuente": {
-      "decision": "DEC-CAT-008"
-    }
-  },
-  "portal.ancho": {
-    "porDefecto": "Ancho",
-    "usos": [
-      {
-        "como": "DATO",
-        "dato": "ancho-de-la-zona-del-portal"
-      }
-    ],
-    "fuente": {
-      "decision": "DEC-CAT-008"
-    }
-  },
-  "portal.alto": {
-    "porDefecto": "Alto",
-    "usos": [
-      {
-        "como": "DATO",
-        "dato": "alto-de-la-zona-del-portal"
-      }
-    ],
-    "fuente": {
-      "decision": "DEC-CAT-008"
-    }
-  },
   "portal.logo_direccion": {
     "porDefecto": "Dirección del logo",
     "usos": [
