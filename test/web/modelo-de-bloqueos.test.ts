@@ -22,6 +22,14 @@ const SIN: OfertasDeLaPantalla = {
   reactivarHabitacion: false,
   crearBloqueo: false,
   levantarBloqueo: false,
+  crearArmado: false,
+  editarArmado: false,
+  desactivarArmado: false,
+  reactivarArmado: false,
+  crearCama: false,
+  editarCama: false,
+  desactivarCama: false,
+  reactivarCama: false,
 };
 const BLOQUEAR_Y_LEVANTAR = { ...SIN, crearBloqueo: true, levantarBloqueo: true };
 

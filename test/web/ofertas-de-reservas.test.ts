@@ -46,6 +46,14 @@ const NINGUNA = {
   reactivarHabitacion: false,
   crearBloqueo: false,
   levantarBloqueo: false,
+  crearArmado: false,
+  editarArmado: false,
+  desactivarArmado: false,
+  reactivarArmado: false,
+  crearCama: false,
+  editarCama: false,
+  desactivarCama: false,
+  reactivarCama: false,
 };
 beforeEach(() => {
   mundo.fallan = false;
@@ -68,6 +76,16 @@ describe("ofertasDeReservas", () => {
       "bloqueos.ver",
       "bloqueos.crear",
       "bloqueos.levantar",
+      "armados.ver",
+      "armados.crear",
+      "armados.editar",
+      "armados.desactivar",
+      "armados.reactivar",
+      "camas.ver",
+      "camas.crear",
+      "camas.editar",
+      "camas.desactivar",
+      "camas.reactivar",
     ]);
     expect(await ofertas()).toEqual({
       crearTipo: true,
@@ -80,6 +98,14 @@ describe("ofertasDeReservas", () => {
       reactivarHabitacion: true,
       crearBloqueo: true,
       levantarBloqueo: true,
+      crearArmado: true,
+      editarArmado: true,
+      desactivarArmado: true,
+      reactivarArmado: true,
+      crearCama: true,
+      editarCama: true,
+      desactivarCama: true,
+      reactivarCama: true,
     });
   });
 
@@ -88,6 +114,8 @@ describe("ofertasDeReservas", () => {
     expect(await ofertas()).toEqual({ ...NINGUNA, darDeBajaHabitacion: true });
     conPermisos(["tipos_de_habitacion.editar"]);
     expect(await ofertas()).toEqual({ ...NINGUNA, editarTipo: true });
+    conPermisos(["armados.ver", "armados.desactivar", "camas.reactivar"]);
+    expect(await ofertas()).toEqual({ ...NINGUNA, desactivarArmado: true, reactivarCama: true });
   });
 
   it("solo con ver (un operador), con el módulo en desarrollo o sin permisos leídos: ninguno", async () => {
@@ -103,6 +131,7 @@ describe("ofertasDeReservas", () => {
 });
 
 describe("pantallasVisiblesDeReservas (las pestañas)", () => {
+  const NINGUNA_PANTALLA = { tipos: false, habitaciones: false, armados: false, camas: false };
   const pantallas = async (): Promise<Record<string, boolean>> => {
     const modulo = (await import(/* @vite-ignore */ RUTA)) as {
       pantallasVisiblesDeReservas: (contexto: never) => Promise<Record<string, boolean>>;
@@ -111,20 +140,28 @@ describe("pantallasVisiblesDeReservas (las pestañas)", () => {
   };
 
   it("cada pestaña cuelga del «ver» de su pantalla", async () => {
-    conPermisos(["tipos_de_habitacion.ver", "habitaciones.ver"]);
-    expect(await pantallas()).toEqual({ tipos: true, habitaciones: true });
+    conPermisos(["tipos_de_habitacion.ver", "habitaciones.ver", "armados.ver", "camas.ver"]);
+    expect(await pantallas()).toEqual({
+      ...NINGUNA_PANTALLA,
+      tipos: true,
+      habitaciones: true,
+      armados: true,
+      camas: true,
+    });
     conPermisos(["habitaciones.ver"]);
-    expect(await pantallas()).toEqual({ tipos: false, habitaciones: true });
-    conPermisos(["tipos_de_habitacion.editar"]);
-    expect(await pantallas()).toEqual({ tipos: false, habitaciones: false });
+    expect(await pantallas()).toEqual({ ...NINGUNA_PANTALLA, habitaciones: true });
+    conPermisos(["camas.ver"]);
+    expect(await pantallas()).toEqual({ ...NINGUNA_PANTALLA, camas: true });
+    conPermisos(["tipos_de_habitacion.editar", "armados.crear"]);
+    expect(await pantallas()).toEqual(NINGUNA_PANTALLA);
   });
 
   it("sin permisos leídos, o con el módulo apagado: ninguna (cierra)", async () => {
     conPermisos([], []);
-    expect(await pantallas()).toEqual({ tipos: false, habitaciones: false });
+    expect(await pantallas()).toEqual(NINGUNA_PANTALLA);
     mundo.permisos = err("SIN_PERMISO");
-    expect(await pantallas()).toEqual({ tipos: false, habitaciones: false });
+    expect(await pantallas()).toEqual(NINGUNA_PANTALLA);
     mundo.fallan = true;
-    expect(await pantallas()).toEqual({ tipos: false, habitaciones: false });
+    expect(await pantallas()).toEqual(NINGUNA_PANTALLA);
   });
 });

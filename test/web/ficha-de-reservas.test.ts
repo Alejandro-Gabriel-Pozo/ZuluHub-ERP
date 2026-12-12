@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { FILAS_DEL_MENU } from "../../apps/web/ui/navegacion/menu";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
+import { FICHA_DE_ARMADOS, FICHA_DE_CAMAS } from "../../src/capacidades/pantallas/ficha-de-armados";
 import {
   FICHA_DE_BLOQUEOS,
   FICHA_DE_HABITACIONES,
@@ -11,7 +12,7 @@ import { CATALOGO_DE_TEXTOS } from "../../src/capacidades/vocabulario/catalogo";
 import { TEXTOS_DE_RESERVAS } from "../../src/capacidades/vocabulario/catalogo-reservas";
 
 /**
- * Las fichas de «Tipos de habitación» y «Habitaciones» no se desfasan de la realidad: sus archivos existen, sus textos están en el catálogo con usos y fuente del dueño, sus acciones están
+ * Las fichas de «Tipos de habitación», «Habitaciones», «Bloqueos», «Armados» y «Camas» no se desfasan de la realidad: sus archivos existen, sus textos están en el catálogo con usos y fuente del dueño, sus acciones están
  * declaradas en el módulo `reservas` y la fila del menú coincide (acceso, rótulo y ruta). Además, toda clave `reservas.` del catálogo la cita alguna de las fichas (su uso es `DE_FICHA`).
  * Previene: un botón con una acción que no existe, un texto sin fuente o sin consumidor, o una ruta que se mueve sin que la ficha lo note.
  */
@@ -19,6 +20,8 @@ const FICHAS = [
   ["tipos-de-habitacion", FICHA_DE_TIPOS_DE_HABITACION],
   ["habitaciones", FICHA_DE_HABITACIONES],
   ["bloqueos", FICHA_DE_BLOQUEOS],
+  ["armados", FICHA_DE_ARMADOS],
+  ["camas", FICHA_DE_CAMAS],
 ] as const;
 
 describe.each(FICHAS)("ficha de la pantalla «%s»", (claveDeFila, ficha) => {

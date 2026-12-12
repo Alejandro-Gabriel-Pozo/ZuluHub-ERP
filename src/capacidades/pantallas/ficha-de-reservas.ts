@@ -1,5 +1,9 @@
-import type { ClaveAccion } from "../modulos/catalogo";
-import type { ClaveDeTexto } from "../vocabulario/catalogo";
+import {
+  ARCHIVOS_DEL_BOTON_ARMADOS,
+  BOTON_ARMADOS_DE_LA_HABITACION,
+  TEXTOS_DEL_BOTON_ARMADOS,
+} from "./ficha-de-armados";
+import type { FichaDePantalla, FuenteDeTexto } from "./tipos-de-ficha-de-reservas";
 
 /**
  * LAS FICHAS DE «TIPOS DE HABITACIÓN» Y «HABITACIONES» (PR-RES-1; DDD:174: toda pantalla nueva nace con ficha). Declaran rutas y archivos, el acceso, los botones con la acción de permiso que
@@ -7,27 +11,6 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
  * `test/web/ficha-de-reservas.test.ts` contra el catálogo de textos, el de módulos y la tabla del menú. No crean acciones ni permisos. Previene: un botón o un texto que nadie aprobó, y una ruta
  * o una fila de menú que se mueve sin que la ficha lo note.
  */
-
-type FuenteDeTexto = Readonly<{ decidio: string; donde: string }>;
-type TextoDeFicha = Readonly<{ usos: readonly string[]; fuente: FuenteDeTexto }>;
-type BotonDeFicha = Readonly<{
-  id: string;
-  texto: ClaveDeTexto;
-  hace: Readonly<{ navega: string }> | Readonly<{ envia: ClaveAccion }>;
-  /** Sin la acción el botón no se muestra: es solo una ayuda, decide el servidor. */
-  sinPermiso: "AUSENTE";
-}>;
-
-export type FichaDePantalla = Readonly<{
-  archivos: readonly string[];
-  rutas: readonly string[];
-  titulo: ClaveDeTexto;
-  acceso: ClaveAccion;
-  botones: readonly BotonDeFicha[];
-  estados: Readonly<Record<"ERROR" | "SIN_PERMISO", "GENERICO">>;
-  textos: Readonly<Partial<Record<ClaveDeTexto, TextoDeFicha>>>;
-  estadoDeLaFicha: "EN_CONSTRUCCION" | "TERMINADA";
-}>;
 
 const MAQUETA_APROBADA: FuenteDeTexto = {
   decidio:
@@ -186,6 +169,7 @@ export const FICHA_DE_HABITACIONES = {
     "apps/web/app/s/app/(operacion)/reservas/habitaciones/page.tsx",
     "apps/web/ui/plantillas/reservas/PantallaDeHabitaciones.tsx",
     "apps/web/ui/plantillas/reservas/VentanasDeHabitaciones.cliente.tsx",
+    ...ARCHIVOS_DEL_BOTON_ARMADOS,
     ...COMUNES,
   ],
   rutas: ["/reservas/habitaciones"],
@@ -216,6 +200,7 @@ export const FICHA_DE_HABITACIONES = {
       hace: { envia: "habitaciones.editar" },
       sinPermiso: "AUSENTE",
     },
+    BOTON_ARMADOS_DE_LA_HABITACION,
     {
       id: "cambiar-tipo",
       texto: "reservas.habitaciones.cambiar_tipo",
@@ -237,6 +222,7 @@ export const FICHA_DE_HABITACIONES = {
   ],
   estados: { ERROR: "GENERICO", SIN_PERMISO: "GENERICO" },
   textos: {
+    ...TEXTOS_DEL_BOTON_ARMADOS,
     "reservas.habitaciones.titulo": {
       usos: ["título de la pantalla", USO_DEL_MENU, USO_DE_LAS_PESTANAS],
       fuente: MAQUETA_APROBADA,

@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   leerElPedidoDeCambiarCapacidad,
+  leerElPedidoDeCrearArmado,
+  leerElPedidoDeCrearCama,
+  leerElPedidoDeEditarArmado,
+  leerElPedidoDeEditarCama,
+  leerElPedidoDeLosArmadosDeLaHabitacion,
+  leerElPedidoDeUnaCama,
+  leerElPedidoDeUnArmado,
   leerElPedidoDeCrearBloqueo,
   leerElPedidoDeUnBloqueo,
   leerElPedidoDeCrearHabitacion,
@@ -243,5 +250,127 @@ describe("entradas de reservas", () => {
       ok: false,
       error: "PEDIDO_INVALIDO",
     });
+  });
+
+  it("armados: crear lee la clave, el nombre, las plazas (de uno o dos dígitos, como número) y las camas; nada más", () => {
+    expect(
+      leerElPedidoDeCrearArmado({
+        claveDeCreacion: UNO,
+        nombre: "Doble twin",
+        plazas: "2",
+        camaIds: [DOS],
+        empresaId: "ajena",
+        activo: "no",
+      }),
+    ).toEqual({
+      ok: true,
+      valor: { claveDeCreacion: UNO, nombre: "Doble twin", plazas: 2, camaIds: [DOS] },
+    });
+    for (const malo of [
+      { plazas: "" },
+      { plazas: "100" },
+      { plazas: "-1" },
+      { plazas: "2.5" },
+      { camaIds: ["no"] },
+      { camaIds: DOS },
+      { camaIds: undefined },
+      { claveDeCreacion: "x" },
+      { nombre: undefined },
+    ]) {
+      expect(
+        leerElPedidoDeCrearArmado({
+          claveDeCreacion: UNO,
+          nombre: "Doble twin",
+          plazas: "2",
+          camaIds: [],
+          ...malo,
+        }),
+        JSON.stringify(malo),
+      ).toEqual({ ok: false, error: "PEDIDO_INVALIDO" });
+    }
+  });
+
+  it("armados: editar lee el id, la versión que se vio, el nombre y las camas; activar o desactivar, solo el id y la versión", () => {
+    expect(
+      leerElPedidoDeEditarArmado({
+        armadoId: UNO,
+        versionEsperada: 3,
+        nombre: "Single",
+        camaIds: [],
+        plazas: "9",
+      }),
+    ).toEqual({
+      ok: true,
+      valor: { armadoId: UNO, versionEsperada: 3, nombre: "Single", camaIds: [] },
+    });
+    expect(leerElPedidoDeEditarArmado({ armadoId: UNO, nombre: "Single", camaIds: [] })).toEqual({
+      ok: false,
+      error: "PEDIDO_INVALIDO",
+    });
+    expect(leerElPedidoDeUnArmado({ armadoId: UNO, versionEsperada: 2, nombre: "x" })).toEqual({
+      ok: true,
+      valor: { armadoId: UNO, versionEsperada: 2 },
+    });
+    expect(leerElPedidoDeUnArmado({ armadoId: "no", versionEsperada: 2 })).toEqual({
+      ok: false,
+      error: "PEDIDO_INVALIDO",
+    });
+  });
+
+  it("camas: crear, editar y cambiar de estado leen solo sus claves", () => {
+    expect(
+      leerElPedidoDeCrearCama({
+        claveDeCreacion: UNO,
+        nombre: "Twin",
+        descripcion: "2 camas individuales",
+        empresaId: "ajena",
+      }),
+    ).toEqual({
+      ok: true,
+      valor: { claveDeCreacion: UNO, nombre: "Twin", descripcion: "2 camas individuales" },
+    });
+    expect(leerElPedidoDeCrearCama({ claveDeCreacion: UNO, nombre: "Twin" })).toEqual({
+      ok: false,
+      error: "PEDIDO_INVALIDO",
+    });
+    expect(
+      leerElPedidoDeEditarCama({
+        camaId: UNO,
+        versionEsperada: 5,
+        nombre: "Twin",
+        descripcion: "x",
+      }),
+    ).toEqual({
+      ok: true,
+      valor: { camaId: UNO, versionEsperada: 5, nombre: "Twin", descripcion: "x" },
+    });
+    expect(leerElPedidoDeUnaCama({ camaId: UNO, versionEsperada: 1, otro: 1 })).toEqual({
+      ok: true,
+      valor: { camaId: UNO, versionEsperada: 1 },
+    });
+    expect(leerElPedidoDeUnaCama({ camaId: UNO })).toEqual({
+      ok: false,
+      error: "PEDIDO_INVALIDO",
+    });
+  });
+
+  it("armados de una habitación: la habitación y el conjunto final de armados (puede ser vacío); nada más", () => {
+    expect(
+      leerElPedidoDeLosArmadosDeLaHabitacion({
+        habitacionId: UNO,
+        armadoIds: [DOS],
+        sucursalId: "ajena",
+      }),
+    ).toEqual({ ok: true, valor: { habitacionId: UNO, armadoIds: [DOS] } });
+    expect(leerElPedidoDeLosArmadosDeLaHabitacion({ habitacionId: UNO, armadoIds: [] })).toEqual({
+      ok: true,
+      valor: { habitacionId: UNO, armadoIds: [] },
+    });
+    for (const malo of [{ armadoIds: ["no"] }, { armadoIds: undefined }, { habitacionId: "x" }]) {
+      expect(
+        leerElPedidoDeLosArmadosDeLaHabitacion({ habitacionId: UNO, armadoIds: [], ...malo }),
+        JSON.stringify(malo),
+      ).toEqual({ ok: false, error: "PEDIDO_INVALIDO" });
+    }
   });
 });

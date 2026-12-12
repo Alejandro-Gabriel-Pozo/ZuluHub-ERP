@@ -389,5 +389,154 @@
     "fuente": {
       "decision": "DEC-RES-034"
     }
+  },
+  "reservas.armados.titulo": {
+    "porDefecto": "Armados",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-040"
+    }
+  },
+  "reservas.armados.agregar": {
+    "porDefecto": "Agregar armado",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-040"
+    }
+  },
+  "reservas.armados.editar": {
+    "porDefecto": "Editar",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-040"
+    }
+  },
+  "reservas.armados.activo": {
+    "porDefecto": "Activo",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-040"
+    }
+  },
+  "reservas.armados.resumen": {
+    "porDefecto": "{plazas} · {camas} · {habitaciones} lo admiten",
+    "marcadores": ["plazas", "camas", "habitaciones"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-040"
+    }
+  },
+  "reservas.armados.resumen_una": {
+    "porDefecto": "{plazas} · {camas} · 1 habitación lo admite",
+    "marcadores": ["plazas", "camas"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-040"
+    }
+  },
+  "reservas.armados.ventana.titulo": {
+    "porDefecto": "Armado",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-040"
+    }
+  },
+  "reservas.armados.nombre": {
+    "porDefecto": "Nombre",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-040"
+    }
+  },
+  "reservas.armados.plazas": {
+    "porDefecto": "Plazas",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-040"
+    }
+  },
+  "reservas.armados.camas_que_ofrece": {
+    "porDefecto": "Camas que ofrece",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-040"
+    }
+  },
+  "reservas.camas.titulo": {
+    "porDefecto": "Camas",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-040"
+    }
+  },
+  "reservas.camas.agregar": {
+    "porDefecto": "Agregar cama",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-040"
+    }
+  },
+  "reservas.camas.editar": {
+    "porDefecto": "Editar",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-040"
+    }
+  },
+  "reservas.camas.activa": {
+    "porDefecto": "Activa",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-040"
+    }
+  },
+  "reservas.camas.ventana.titulo": {
+    "porDefecto": "Cama",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-040"
+    }
+  },
+  "reservas.camas.nombre": {
+    "porDefecto": "Nombre",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-040"
+    }
+  },
+  "reservas.camas.descripcion": {
+    "porDefecto": "Descripción",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-040"
+    }
+  },
+  "reservas.habitaciones.armados": {
+    "porDefecto": "Armados",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-040"
+    }
+  },
+  "reservas.habitaciones.sin_armados": {
+    "porDefecto": "Sin armados",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-040"
+    }
+  },
+  "reservas.habitaciones.armados.titulo": {
+    "porDefecto": "Armados de la habitación",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-040"
+    }
+  },
+  "reservas.habitaciones.armados.admite": {
+    "porDefecto": "Armados que admite",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-040"
+    }
   }
 }

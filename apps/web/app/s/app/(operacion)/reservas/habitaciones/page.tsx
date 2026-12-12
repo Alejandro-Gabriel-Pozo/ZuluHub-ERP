@@ -3,7 +3,11 @@ import {
   ofertasDeReservas,
   pantallasVisiblesDeReservas,
 } from "../../../../../../servidor/ofertas-de-reservas";
-import { cargarLasHabitaciones, nuevaClaveDeReservas } from "../../../../../../servidor/reservas";
+import {
+  cargarLasHabitaciones,
+  cargarLosArmadosDeLasHabitaciones,
+  nuevaClaveDeReservas,
+} from "../../../../../../servidor/reservas";
 import { armarLasPestanas } from "../../../../../../ui/plantillas/reservas/modelo-de-reservas";
 import { armarLasHabitaciones } from "../../../../../../ui/plantillas/reservas/modelo-de-habitaciones";
 import { PantallaDeHabitaciones } from "../../../../../../ui/plantillas/reservas/PantallaDeHabitaciones";
@@ -12,6 +16,7 @@ import {
   cambiarTipoDeHabitacionAccion,
   crearHabitacionAccion,
   darDeBajaHabitacionAccion,
+  definirArmadosDeLaHabitacionAccion,
   editarHabitacionAccion,
   reactivarHabitacionAccion,
 } from "../../../acciones-de-reservas";
@@ -22,8 +27,13 @@ import {
 export default async function PaginaDeHabitaciones() {
   return pantallaDeOperacion({ titulo: "reservas.habitaciones.titulo" }, async ({ contexto }) => {
     const respuesta = await cargarLasHabitaciones(contexto);
+    // Los armados que admite cada habitación son de otro permiso (`armados.ver`): si no se pueden leer, la lista se ve igual, sin ellos y sin el botón «Armados».
+    const armados = respuesta.ok ? await cargarLosArmadosDeLasHabitaciones(contexto) : null;
     const lista = respuesta.ok
-      ? armarLasHabitaciones(respuesta.dato, await ofertasDeReservas(contexto))
+      ? armarLasHabitaciones(
+          { ...respuesta.dato, armados: armados?.ok === true ? armados.dato : null },
+          await ofertasDeReservas(contexto),
+        )
       : null;
     return (
       <PantallaDeHabitaciones
@@ -36,6 +46,7 @@ export default async function PaginaDeHabitaciones() {
           cambiarTipo: (clave, id) => cambiarTipoDeHabitacionAccion.bind(null, clave, id),
           darDeBaja: (id, version) => darDeBajaHabitacionAccion.bind(null, id, version),
           reactivar: (id, version) => reactivarHabitacionAccion.bind(null, id, version),
+          definirArmados: (id) => definirArmadosDeLaHabitacionAccion.bind(null, id),
         }}
         error={respuesta.ok ? null : <ErrorDelDetalle error={respuesta.error} />}
       />

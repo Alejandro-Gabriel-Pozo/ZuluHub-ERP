@@ -9,7 +9,12 @@ const VENTANAS_DE_TIPOS = "apps/web/ui/plantillas/reservas/VentanasDeTipos.clien
 const VENTANAS_DE_HABITACIONES =
   "apps/web/ui/plantillas/reservas/VentanasDeHabitaciones.cliente.tsx";
 const VENTANAS_DE_BLOQUEOS = "apps/web/ui/plantillas/reservas/VentanasDeBloqueos.cliente.tsx";
+const VENTANAS_DE_ARMADOS = "apps/web/ui/plantillas/reservas/VentanasDeArmados.cliente.tsx";
+const VENTANAS_DE_CAMAS = "apps/web/ui/plantillas/reservas/VentanasDeCamas.cliente.tsx";
+const VENTANA_DE_ARMADOS_DE_LA_HABITACION =
+  "apps/web/ui/plantillas/reservas/VentanaDeArmadosDeLaHabitacion.cliente.tsx";
 const DOMINIO = "src/modulos/reservas/dominio/habitaciones.ts";
+const DOMINIO_DE_ARMADOS = "src/modulos/reservas/dominio/armados.ts";
 const DOMINIO_DE_BLOQUEOS = "src/modulos/reservas/dominio/bloqueos.ts";
 const REQUIERE_RESERVAS = { modulo: "reservas", estadoDeEmpresa: ["ACTIVE"] } as const;
 const PONER_TIPOS = ["tipos_de_habitacion.crear", "tipos_de_habitacion.editar"] as const;
@@ -27,6 +32,14 @@ const DE_BLOQUEOS = (para: string): Proposito => ({
     "Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-12.md (decisión del dueño del 12/12/2026 sobre los bloqueos de habitación, DEC-RES-032) y la maqueta «Reservas del hotel v6»; quién: Gerente, Administrador y Operador (o el rol al que el gerente delegue)",
 });
 const PONER_BLOQUEOS = ["bloqueos.crear"] as const;
+
+const DE_ARMADOS = (para: string): Proposito => ({
+  para,
+  fuente:
+    "Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-12.md (decisión del dueño del 12/12/2026 sobre armados y camas, DEC-RES-040) y la maqueta «Reservas del hotel v3»; quién: Gerente y Administrador",
+});
+const PONER_ARMADOS = ["armados.crear", "armados.editar"] as const;
+const PONER_CAMAS = ["camas.crear", "camas.editar"] as const;
 
 const DE_LA_CAPACIDAD = (para: string): DefinicionDeDato => ({
   ficha: DOMINIO,
@@ -138,6 +151,82 @@ export const DATOS_DE_RESERVAS = {
     propositos: [DE_BLOQUEOS("Por qué se bloquea la habitación: obligatorio, de 1 a 200 letras.")],
     consumidores: [VENTANAS_DE_BLOQUEOS],
     ponerPor: PONER_BLOQUEOS,
+    requiere: REQUIERE_RESERVAS,
+  },
+  "nombre-del-armado": {
+    ficha: "src/primitivas/texto/nombre-de-armado.ts",
+    propositos: [
+      DE_ARMADOS(
+        "Nombre del armado al crearlo y editarlo: único por empresa, de 1 a 60 caracteres.",
+      ),
+    ],
+    consumidores: [VENTANAS_DE_ARMADOS],
+    ponerPor: PONER_ARMADOS,
+    requiere: REQUIERE_RESERVAS,
+  },
+  "plazas-del-armado": {
+    ficha: DOMINIO_DE_ARMADOS,
+    propositos: [
+      DE_ARMADOS("Cuántas plazas tiene el armado al crearlo (de 1 a 99): no cambian nunca."),
+    ],
+    consumidores: [VENTANAS_DE_ARMADOS],
+    ponerPor: ["armados.crear"],
+    requiere: REQUIERE_RESERVAS,
+  },
+  "camas-del-armado": {
+    ficha: DOMINIO_DE_ARMADOS,
+    propositos: [DE_ARMADOS("Qué camas del catálogo ofrece el armado (el conjunto final).")],
+    consumidores: [VENTANAS_DE_ARMADOS],
+    ponerPor: ["armados.editar"],
+    requiere: REQUIERE_RESERVAS,
+  },
+  "armado-activo": {
+    ficha: DOMINIO_DE_ARMADOS,
+    propositos: [
+      DE_ARMADOS("Si el armado está activo: desactivarlo lo deja de ofrecer, no lo borra."),
+    ],
+    consumidores: [VENTANAS_DE_ARMADOS],
+    ponerPor: ["armados.desactivar", "armados.reactivar"],
+    requiere: REQUIERE_RESERVAS,
+  },
+  "nombre-de-la-cama": {
+    ficha: "src/primitivas/texto/nombre-de-cama.ts",
+    propositos: [
+      DE_ARMADOS(
+        "Nombre de la cama al crearla y editarla: único por empresa, de 1 a 60 caracteres.",
+      ),
+    ],
+    consumidores: [VENTANAS_DE_CAMAS],
+    ponerPor: PONER_CAMAS,
+    requiere: REQUIERE_RESERVAS,
+  },
+  "descripcion-de-la-cama": {
+    ficha: "src/primitivas/texto/nombre-de-cama.ts",
+    propositos: [
+      DE_ARMADOS("Descripción corta de la cama («2 camas individuales»), de 1 a 80 caracteres."),
+    ],
+    consumidores: [VENTANAS_DE_CAMAS],
+    ponerPor: PONER_CAMAS,
+    requiere: REQUIERE_RESERVAS,
+  },
+  "cama-activa": {
+    ficha: "src/primitivas/texto/nombre-de-cama.ts",
+    propositos: [
+      DE_ARMADOS("Si la cama está activa: desactivarla deja de ofrecerla, no la borra."),
+    ],
+    consumidores: [VENTANAS_DE_CAMAS],
+    ponerPor: ["camas.desactivar", "camas.reactivar"],
+    requiere: REQUIERE_RESERVAS,
+  },
+  "armados-de-la-habitacion": {
+    ficha: DOMINIO_DE_ARMADOS,
+    propositos: [
+      DE_ARMADOS(
+        "Qué armados admite la habitación (el conjunto final); un armado no puede tener más plazas que el tipo.",
+      ),
+    ],
+    consumidores: [VENTANA_DE_ARMADOS_DE_LA_HABITACION],
+    ponerPor: ["habitaciones.editar"],
     requiere: REQUIERE_RESERVAS,
   },
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;

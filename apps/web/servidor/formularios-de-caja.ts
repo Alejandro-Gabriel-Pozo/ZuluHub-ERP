@@ -14,6 +14,10 @@ export const textoDe = (datos: FormData, nombre: string): string => {
   return typeof valor === "string" ? valor : "";
 };
 
+/** Todos los valores de texto de un campo repetido (casillas con el mismo nombre); los que no son texto no cuentan. */
+export const textosDe = (datos: FormData, nombre: string): string[] =>
+  datos.getAll(nombre).filter((valor): valor is string => typeof valor === "string");
+
 /** Termina una acción de formulario: el error ya traducido, o vuelve a la lista (`redirect` corta la ejecución). */
 export function aLaLista(respuesta: Respuesta<unknown>, lista: string): ResultadoDeAccion {
   if (!respuesta.ok) return { error: respuesta.error };

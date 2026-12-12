@@ -2,6 +2,7 @@ import {
   texto,
   type DiccionarioResuelto,
 } from "../../../../../src/capacidades/vocabulario/vocabulario";
+import { plazasDe, type OpcionDeGrupo } from "./modelo-de-armados";
 import {
   diaSiguiente,
   fechaDeReservas,
@@ -43,6 +44,16 @@ type FilaDeHabitacion = Readonly<{
     opciones: readonly Readonly<{ valor: string; etiqueta: string }>[];
   }> | null;
   darDeBaja: Readonly<{ texto: string; titulo: string }> | null;
+  /** Los armados que admite, por nombre («Matrimonial, Single») o «Sin armados»; `null` si no se pudieron leer los armados. */
+  armadosAdmitidos: string | null;
+  /** «Armados» con su ventana y lo que admite hoy; `null` sin la oferta, sin poder leer los armados o si está dada de baja. */
+  armados: Readonly<{
+    texto: string;
+    titulo: string;
+    grupo: string;
+    opciones: readonly OpcionDeGrupo[];
+    elegidos: readonly string[];
+  }> | null;
   /** «Reactivar · Doble 6» y lo que se reactiva («Doble 6 · Doble»); `null` sin la oferta o si no está dada de baja. */
   reactivar: Readonly<{ texto: string; titulo: string; detalle: string }> | null;
 }>;
@@ -68,11 +79,28 @@ export type ListaDeHabitacionesArmada = Readonly<{
 /** Las horas que trae una habitación nueva (las del dominio de reservas, `HORA_DE_ENTRADA_POR_DEFECTO` y `HORA_DE_SALIDA_POR_DEFECTO`): las repite la prueba contra el dominio. */
 export const HORAS_POR_DEFECTO = { entrada: "14:00", salida: "10:00" } as const;
 
+/** Los armados del catálogo y cuáles admite cada habitación (lo que entrega la composición); sin ellos (`null`) no hay botón «Armados». */
+export type DatosDeLosArmadosDeLasHabitaciones = Readonly<{
+  armados: readonly Readonly<{ id: string; nombre: string; plazas: number; activo: boolean }>[];
+  admitidos: readonly Readonly<{ habitacionId: string; armadoId: string }>[];
+}>;
+
+/** Los armados del catálogo que admite la habitación, en el orden del catálogo. */
+const admitidosDe = (
+  habitacionId: string,
+  datos: DatosDeLosArmadosDeLasHabitaciones,
+): DatosDeLosArmadosDeLasHabitaciones["armados"] =>
+  datos.armados.filter((a) =>
+    datos.admitidos.some((x) => x.habitacionId === habitacionId && x.armadoId === a.id),
+  );
+
 export function armarLasHabitaciones(
   datos: Readonly<{
     hoy: string;
     habitaciones: readonly HabitacionDeLaLista[];
     tipos: readonly Readonly<{ id: string; nombre: string; activo: boolean }>[];
+    /** Los armados que se leyeron; `null` o ausente si no se pudieron leer (sin permiso, por ejemplo). */
+    armados?: DatosDeLosArmadosDeLasHabitaciones | null | undefined;
   }>,
   ofertas: Partial<OfertasDeLaPantalla>,
   d: DiccionarioResuelto = {},
@@ -85,6 +113,8 @@ export function armarLasHabitaciones(
   const textoCambiar = texto(d, "reservas.habitaciones.cambiar_tipo");
   const textoBaja = texto(d, "reservas.habitaciones.dar_de_baja");
   const textoReactivar = texto(d, "salon.texto.admin_reactivar");
+  const textoArmados = texto(d, "reservas.habitaciones.armados");
+  const armadosLeidos = datos.armados ?? null;
   return {
     agregar:
       agrega && tiposActivos.length > 0
@@ -102,6 +132,7 @@ export function armarLasHabitaciones(
     textos: textosDeLasVentanas(d),
     filas: datos.habitaciones.map((h) => {
       const tipo = h.tipo?.nombre ?? "";
+      const admitidos = armadosLeidos === null ? [] : admitidosDe(h.id, armadosLeidos);
       return {
         id: h.id,
         version: h.version,
@@ -145,6 +176,24 @@ export function armarLasHabitaciones(
         darDeBaja:
           !h.dadaDeBaja && puede(ofertas.darDeBajaHabitacion)
             ? { texto: textoBaja, titulo: `${textoBaja} · ${h.nombre}` }
+            : null,
+        armadosAdmitidos:
+          armadosLeidos === null
+            ? null
+            : admitidos.length === 0
+              ? texto(d, "reservas.habitaciones.sin_armados")
+              : admitidos.map((a) => a.nombre).join(", "),
+        armados:
+          armadosLeidos !== null && !h.dadaDeBaja && puede(ofertas.editarHabitacion)
+            ? {
+                texto: textoArmados,
+                titulo: `${texto(d, "reservas.habitaciones.armados.titulo")} · ${h.nombre}`,
+                grupo: texto(d, "reservas.habitaciones.armados.admite"),
+                opciones: armadosLeidos.armados
+                  .filter((a) => a.activo || admitidos.some((x) => x.id === a.id))
+                  .map((a) => ({ id: a.id, etiqueta: `${a.nombre} · ${plazasDe(a.plazas, d)}` })),
+                elegidos: admitidos.map((a) => a.id),
+              }
             : null,
         reactivar:
           h.dadaDeBaja && puede(ofertas.reactivarHabitacion)
