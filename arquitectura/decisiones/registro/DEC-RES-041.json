@@ -1,9 +1,9 @@
 {
   "id": "DEC-RES-041",
   "fecha": "2026-12-12",
-  "quien": "sesión",
+  "quien": "padre",
   "tipo": "CLIENTE",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "Calendario de habitaciones con los textos de la maqueta v8 aprobada, sin tarifa por día, sin opciones abiertas y sin acciones en la ventanita de la reserva (recortes R1 a R5).",
   "que_cambia": "Cuando existan tarifas, opciones, la ficha y el cobro, se suman el precio, el quinto cuadro y las acciones. Es solo de pantalla; sin dato ni migración.",
   "donde": "Maqueta v8 aprobada por el dueño (artifact YC8t9Nnvc1spQSR1Yfs3e4); inventario y recortes propuestos por Reservas y aceptados por la orquestadora el 12/12/2026 (filas 173/174 del DDD)."
