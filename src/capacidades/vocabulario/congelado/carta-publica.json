@@ -234,7 +234,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-CAT-042"
+      "decision": "DEC-CAT-043"
     }
   },
   "catalogo.carta.volver_a_ofrecer": {
@@ -247,7 +247,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-CAT-042"
+      "decision": "DEC-CAT-043"
     }
   },
   "catalogo.carta.no_se_ofrece": {
@@ -260,7 +260,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-CAT-042"
+      "decision": "DEC-CAT-043"
     }
   },
   "vidriera.buscar.etiqueta": {
