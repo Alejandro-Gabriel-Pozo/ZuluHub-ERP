@@ -2571,6 +2571,12 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/tipos-de-habitacion"
     },
+    "reservas.disponibilidad": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Disponibilidad de habitaciones por noche y por tipo (12/12/2026, R4-lite): el servidor nace primero (solo lectura); la pantalla «Qué hay libre» sale de una maqueta que el dueño aprueba antes de construirla.",
+      "tramo": "Pantalla «Qué hay libre» de Reservas (maqueta first, 12/12/2026).",
+      "vence": "2027-03-10"
+    },
     "reservas.editarHabitacion": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/habitaciones"
