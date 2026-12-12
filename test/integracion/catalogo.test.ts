@@ -269,6 +269,12 @@ const TABLAS_DE_NEGOCIO = [
   "bloqueo", // 0172
   "ocupacion_de_agenda", // 0172
   "estadia", // 0173
+  "armado", // 0175
+  "cama", // 0175
+  "armado_cama", // 0175
+  "habitacion_armado", // 0175
+  "reserva", // 0176
+  "contador_de_reserva", // 0176
   "figura_de_salon", // 0171
   "figura_celda", // 0171
   "vinculo_de_diferencia",
@@ -634,6 +640,12 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "bloqueo:SELECT", // 0172
           "ocupacion_de_agenda:SELECT", // 0172
           "estadia:SELECT", // 0173
+          "armado:SELECT", // 0175
+          "cama:SELECT", // 0175
+          "armado_cama:SELECT", // 0175
+          "habitacion_armado:SELECT", // 0175
+          "reserva:SELECT", // 0176
+          "contador_de_reserva:SELECT", // 0176
           "figura_de_salon:SELECT", // 0171
           "figura_celda:SELECT", // 0171
           "vinculo_de_cobro_de_venta_cargada:SELECT", // 0157
@@ -923,6 +935,13 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "no_show_por",
             "no_show_en",
           ].map((c) => `pedernal_app:estadia.${c}`),
+          // 0175: armados y camas; el nombre y el estado se editan, las plazas no; la estadía cambia de armado y de cama
+          ...["nombre", "orden", "activo"].map((c) => `pedernal_app:armado.${c}`),
+          ...["nombre", "descripcion", "orden", "activa"].map((c) => `pedernal_app:cama.${c}`),
+          ...["orden", "activa"].map((c) => `pedernal_app:armado_cama.${c}`),
+          ...["activa"].map((c) => `pedernal_app:habitacion_armado.${c}`),
+          ...["ultimo"].map((c) => `pedernal_app:contador_de_reserva.${c}`),
+          ...["armado_id", "cama_id"].map((c) => `pedernal_app:estadia.${c}`),
           // 0171: figuras del salón; la figura cambia de lugar, de tamaño y de estado (nunca de tipo ni de sucursal); su casilla solo se activa o se desactiva
           ...["columna", "fila", "ancho", "alto", "activa"].map(
             (c) => `pedernal_app:figura_de_salon.${c}`,
@@ -2256,6 +2275,48 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "creada_por",
             "dado_de_alta_en",
           ].map((c) => `estadia.${c}`),
+          ...["id", "empresa_id", "nombre", "plazas", "orden", "creado_por", "dado_de_alta_en"].map(
+            (c) => `armado.${c}`,
+          ),
+          ...[
+            "id",
+            "empresa_id",
+            "nombre",
+            "descripcion",
+            "orden",
+            "creada_por",
+            "dada_de_alta_en",
+          ].map((c) => `cama.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "armado_id",
+            "cama_id",
+            "orden",
+            "creada_por",
+            "dada_de_alta_en",
+          ].map((c) => `armado_cama.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "recurso_id",
+            "armado_id",
+            "creada_por",
+            "dada_de_alta_en",
+          ].map((c) => `habitacion_armado.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "numero",
+            "nota",
+            "creada_por",
+            "dada_de_alta_en",
+          ].map((c) => `reserva.${c}`),
+          ...["empresa_id", "sucursal_id", "ultimo"].map((c) => `contador_de_reserva.${c}`),
+          "estadia.reserva_id",
+          ...["armado_id", "cama_id"].map((c) => `estadia.${c}`),
           ...[
             "id",
             "empresa_id",
