@@ -240,7 +240,7 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
 
     await pagina.goto(`${mundo.url}/reservas/armados`);
     await pagina.waitForLoadState("networkidle");
-    await pagina.getByText("2 plazas · Twin · 1 habitación lo admiten").waitFor();
+    await pagina.getByText("2 plazas · Twin · 1 habitación lo admite").waitFor();
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     expect(vigilante.tomar()).toEqual([]);
   });
