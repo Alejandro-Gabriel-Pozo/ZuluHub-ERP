@@ -102,7 +102,6 @@
   width: 100%;
   height: auto;
   user-select: none;
-  --rotulo: 22;
 }
 
 .papel {
@@ -195,7 +194,6 @@
 .numero {
   fill: var(--color-texto);
   font-weight: 700;
-  font-size: calc(var(--rotulo) * 1px);
   pointer-events: none;
 }
 
@@ -206,7 +204,6 @@
 .rotulo {
   fill: var(--color-texto);
   font-weight: 600;
-  font-size: calc(var(--rotulo) * 1px);
   pointer-events: none;
 }
 

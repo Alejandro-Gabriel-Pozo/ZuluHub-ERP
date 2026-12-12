@@ -2,10 +2,10 @@ import {
   useEffect,
   useId,
   useRef,
+  useState,
   type PointerEvent as EventoDePuntero,
   type KeyboardEvent as EventoDeTecla,
 } from "react";
-import { aplicarEstilos } from "../../primitivas/aplicar-estilos";
 import { CuerpoDeLaFigura, PatronDeRayas, UNIDAD } from "./DibujoDelPlano";
 import estilos from "./EditorDelSalon.module.css";
 import type { Analisis, Elemento } from "./modelo-del-editor";
@@ -62,20 +62,15 @@ export function LienzoDelPlano({
   const vw = (alLado ? alto : ancho) + 2 * MARGEN;
   const vh = (alLado ? ancho : alto) + 2 * MARGEN;
 
-  // El rótulo se escala para que se lea a 16 px o más en pantalla.
+  // El rótulo se dibuja en unidades del plano (atributo `fontSize` del texto, sin px en la hoja de estilos) y se escala para que se lea a 16 px o más en pantalla.
+  const [rotulo, setRotulo] = useState(22);
   useEffect(() => {
     const elemento = svg.current;
     if (elemento === null || typeof ResizeObserver === "undefined") return;
-    const medir = () => {
+    const observador = new ResizeObserver(() => {
       const escala = elemento.getBoundingClientRect().width / vw;
-      if (escala > 0) {
-        aplicarEstilos(elemento as unknown as HTMLElement, {
-          "--rotulo": String(Math.round(Math.min(Math.max(16 / escala, 22), 32))),
-        });
-      }
-    };
-    medir();
-    const observador = new ResizeObserver(medir);
+      if (escala > 0) setRotulo(Math.round(Math.min(Math.max(16 / escala, 22), 32)));
+    });
     observador.observe(elemento);
     return () => {
       observador.disconnect();
@@ -213,6 +208,7 @@ export function LienzoDelPlano({
                 {e.clase === "MESA" ? (
                   <text
                     className={estilos["numero"]}
+                    fontSize={rotulo}
                     data-sobre={sobre ? "si" : undefined}
                     x={x + w / 2}
                     y={y + h / 2}
@@ -237,6 +233,7 @@ export function LienzoDelPlano({
                     />
                     <text
                       className={estilos["rotulo"]}
+                      fontSize={rotulo}
                       x={x + w / 2}
                       y={y + h / 2}
                       textAnchor="middle"
