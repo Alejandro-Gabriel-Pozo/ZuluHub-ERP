@@ -1,3 +1,4 @@
+import { TEXTOS_DEL_CALENDARIO } from "./textos-del-calendario";
 import type { FuenteDeTexto } from "./uso-y-fuente-de-texto";
 
 /**
@@ -395,4 +396,5 @@ export const TEXTOS_DE_RESERVAS = {
     usos: ["DE_FICHA"],
     fuente: DE_ARMADOS,
   },
+  ...TEXTOS_DEL_CALENDARIO,
 } as const;

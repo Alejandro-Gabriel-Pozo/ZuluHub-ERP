@@ -36,6 +36,7 @@ export type {
 } from "./consultas/disponibilidad";
 export {
   MAXIMO_DE_NOCHES_DE_LA_DISPONIBILIDAD,
+  ocupacionEnPorcentaje,
   type CupoDeLaNoche,
   type EstadoDeLaNoche,
 } from "./dominio/disponibilidad";

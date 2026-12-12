@@ -40,6 +40,20 @@
   --color-info: #0b5cad;
   --color-info-suave: #e8f1fb;
 
+  /* Estadías en el calendario de Reservas: fondo y texto encima de cada estado (DEC-RES-041), más el día de hoy y el divisor de la grilla. */
+  --color-estadia-confirmada: #d9e6f7;
+  --color-sobre-estadia-confirmada: #0c3668;
+  --color-estadia-en-casa: #cde7d5;
+  --color-sobre-estadia-en-casa: #0c3b1f;
+  --color-estadia-finalizada: #e5ebe6;
+  --color-sobre-estadia-finalizada: #4a5750;
+  --color-estadia-grupo: #e3dcf5;
+  --color-sobre-estadia-grupo: #3b2370;
+  --color-estadia-bloqueo: #f6d6d2;
+  --color-sobre-estadia-bloqueo: #741711;
+  --color-hoy: #e9f3ec;
+  --color-divisor: #d9dee5;
+
   /* Acción y acento: lo único que sale de la marca. */
   --accion-primaria-fondo: var(--brand-primary);
   --accion-primaria-texto: var(--brand-on-primary);
@@ -103,6 +117,9 @@
 
   /* Capas (z-index): una escala corta con nombre por función; ningún `z-index` suelto en los componentes. */
   --capa-sobre-contenido: 1;
+  /* Grilla del calendario de Reservas: rótulos fijos de fila y cabecera fija, en ese orden sobre las barras. */
+  --capa-grilla-fija: 2;
+  --capa-grilla-cabecera: 3;
   --capa-franja-de-aviso: 10;
   --capa-salto-de-teclado: 30;
 

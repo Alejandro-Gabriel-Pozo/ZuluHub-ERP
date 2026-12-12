@@ -538,5 +538,188 @@
     "fuente": {
       "decision": "DEC-RES-040"
     }
+  },
+  "reservas.calendario.titulo": {
+    "porDefecto": "Calendario",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.habitacion": {
+    "porDefecto": "Habitación",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.buscar": {
+    "porDefecto": "Buscar huésped o habitación",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.semana_anterior": {
+    "porDefecto": "Semana anterior",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.semana_siguiente": {
+    "porDefecto": "Semana siguiente",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.mes_anterior": {
+    "porDefecto": "Mes anterior",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.mes_siguiente": {
+    "porDefecto": "Mes siguiente",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.semana": {
+    "porDefecto": "Semana",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.mes": {
+    "porDefecto": "Mes",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.bloquear": {
+    "porDefecto": "Bloquear una habitación",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.ocupacion_de_hoy": {
+    "porDefecto": "Ocupación de hoy",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.llegadas_hoy": {
+    "porDefecto": "Llegadas hoy",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.salidas_hoy": {
+    "porDefecto": "Salidas hoy",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.en_la_casa": {
+    "porDefecto": "En la casa",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.noche": {
+    "porDefecto": "1 noche",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.noches": {
+    "porDefecto": "{n} noches",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    },
+    "marcadores": ["n"]
+  },
+  "reservas.calendario.estado_a_llegar": {
+    "porDefecto": "Confirmada",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.finalizada": {
+    "porDefecto": "Finalizada",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.bloqueo": {
+    "porDefecto": "Bloqueo",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.grupo": {
+    "porDefecto": "Grupo",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.referencias": {
+    "porDefecto": "Referencias",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.resumen_del_dia": {
+    "porDefecto": "Resumen del día",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.todo_el_hotel": {
+    "porDefecto": "Todo el hotel",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.no_habilitadas": {
+    "porDefecto": "No habilitadas",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.reservadas": {
+    "porDefecto": "Reservadas",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
+  "reservas.calendario.vacio": {
+    "porDefecto": "No hay habitaciones cargadas.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
   }
 }

@@ -9,6 +9,7 @@ import { RUTA_DE_MESAS } from "../plantillas/salon/modelo-de-mesas";
 import {
   RUTA_DE_ARMADOS,
   RUTA_DE_BLOQUEOS,
+  RUTA_DE_CALENDARIO,
   RUTA_DE_CAMAS,
   RUTA_DE_HABITACIONES,
   RUTA_DE_TIPOS_DE_HABITACION,
@@ -190,6 +191,20 @@ export const FILAS_DE_VENTAS = [
     perilla: null,
     href: RUTA_DE_LA_COCINA,
     etiqueta: "comandas.texto.cocina_comandas",
+    departamento: null,
+  },
+  // «Calendario» (maqueta v8 del dueño, 12/12/2026; DEC-RES-041): el calendario de habitaciones, primero del grupo Reservas del área Ventas. Lo que lee es la disponibilidad, así que su acción es la de ver
+  // habitaciones; cada parte (estadías, bloqueos) vuelve a exigir la suya.
+  {
+    tipo: "pantalla",
+    clave: "calendario",
+    area: "ventas",
+    grupo: "reservas",
+    modulo: "reservas",
+    accion: "habitaciones.ver",
+    perilla: null,
+    href: RUTA_DE_CALENDARIO,
+    etiqueta: "reservas.calendario.titulo",
     departamento: null,
   },
   // «Habitaciones» y «Tipos de habitación» (PR-RES-1; maqueta aprobada por el dueño el 11/12/2026, DEC-RES-030): grupo Reservas del área Ventas. Módulo `reservas` (hoy en desarrollo: no se
