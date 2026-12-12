@@ -196,6 +196,31 @@ describe.skipIf(base === null)("catálogo: productos para vender (mostrador)", (
     expect(ids(await ofrecidos(e))).toContain(p);
   });
 
+  it("P3b: «No ofrecer hoy» (0174, solo la carta pública y el QR) NO saca el producto del mostrador: se sigue ofreciendo y cotizando, en el local, en el otro y al volver a ofrecer", async () => {
+    const p = await vendible(e, "900");
+    valorDe(
+      await c.casos.noOfrecerHoy(e.gerente, {
+        renglon: { tipo: "PRODUCTO", id: p },
+        alcance: { tipo: "SUCURSAL", sucursalId: e.sucursal },
+        fuera: true,
+      }),
+    );
+    expect(ids(await ofrecidos(e))).toContain(p);
+    expect(ids(await ofrecidos(e, e.otraSucursal))).toContain(p);
+    // El «fuera de la carta» de toda la empresa (la base lo soporta) tampoco: lo escribe el dueño de la base, como lo haría un caso de uso futuro.
+    await c.dueno.query(
+      "insert into disponibilidad_de_producto (empresa_id, producto_id, sucursal_id, oculto, fuera_de_carta, actualizado_en) values ($1, $2, null, false, true, now())",
+      [e.empresa, p],
+    );
+    expect(ids(await ofrecidos(e))).toContain(p);
+    expect(ids(await ofrecidos(e, e.otraSucursal))).toContain(p);
+    // «Ocultar» sobre la misma fila sí lo saca de la venta, y volver a mostrar lo devuelve (la marca de la carta no cambia nada).
+    valorDe(await ocultar(e, p, { tipo: "SUCURSAL", sucursalId: e.sucursal }));
+    expect(ids(await ofrecidos(e))).not.toContain(p);
+    valorDe(await ocultar(e, p, { tipo: "SUCURSAL", sucursalId: e.sucursal }, false));
+    expect(ids(await ofrecidos(e))).toContain(p);
+  });
+
   it("P4: no se ofrece lo que la venta rechazaría: inactivo, materia prima, sin completar, medida sin precio, grupo obligatorio sin opciones; y a la inversa, nada ofrecido es rechazado al cotizar", async () => {
     const inactivo = await vendible(e, "10", { activo: false });
     const materia = await vendible(e, null, { clase: "MATERIA_PRIMA", alicuota: null });

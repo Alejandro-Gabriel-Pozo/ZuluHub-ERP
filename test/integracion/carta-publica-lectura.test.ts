@@ -187,6 +187,24 @@ describe.skipIf(base === null)("lectura pública de la carta (0044) con el rol r
     expect(productosDe(b).flat()).toContain("Flan");
   });
 
+  it("A-3b: «No ofrecer hoy» (fuera de la carta) saca el producto de la carta de esa sucursal y no de la otra, igual que ocultarlo; al volver a ofrecer, vuelve", async () => {
+    const leer = async (codigo: string) =>
+      productosDe(
+        (await vidriera.porCodigo(deLaMarca(MARCA_DEL_HOST), codigo)) as VidrieraPublicada,
+      ).flat();
+    await c.dueno.query(
+      `insert into disponibilidad_de_producto (empresa_id, producto_id, sucursal_id, oculto, fuera_de_carta, actualizado_en) values ($1, $2, $3, false, true, now())`,
+      [en.e.empresa, en.p.milanesa, en.e.sucursal],
+    );
+    expect(await leer(en.carta1.codigo)).not.toContain("Milanesa napolitana");
+    expect(await leer(en.carta2.codigo)).toContain("Milanesa napolitana");
+    await c.dueno.query(
+      `update disponibilidad_de_producto set fuera_de_carta = false where empresa_id = $1 and producto_id = $2`,
+      [en.e.empresa, en.p.milanesa],
+    );
+    expect(await leer(en.carta1.codigo)).toContain("Milanesa napolitana");
+  });
+
   describe("el rol público real", () => {
     const publico = () => c.propia.base.publico;
     const tablas = [
@@ -305,7 +323,13 @@ describe.skipIf(base === null)("lectura pública de la carta (0044) con el rol r
         cuenta_de_imagen_declarada: ordenadas("cuenta", "empresa_id", "estado", "proveedor"),
         // La identidad de la carta (0077): solo el color y la empresa; ni quién la creó, ni cuándo, ni la versión.
         identidad_de_carta_empresa: ordenadas("color_principal", "empresa_id"),
-        disponibilidad_de_producto: ordenadas("empresa_id", "oculto", "producto_id", "sucursal_id"),
+        disponibilidad_de_producto: ordenadas(
+          "empresa_id",
+          "fuera_de_carta",
+          "oculto",
+          "producto_id",
+          "sucursal_id",
+        ),
         empresa: ordenadas("estado", "id", "tenant_id"),
         tenant: ordenadas("estado", "id", "marca_id"),
         sucursal: ordenadas("activa", "empresa_id", "id"),
