@@ -1,9 +1,9 @@
 {
   "id": "DEC-FIS-038",
   "fecha": "2026-12-12",
-  "quien": "sesión",
+  "quien": "padre",
   "tipo": "DATOS",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "Agrupar es una función pura de Ventas, sin campo nuevo ni migración: solo líneas con período e igual descripción, unidad, precio y alícuota; si la suma se sale del rango, no se juntan.",
   "que_cambia": "Los renglones que Ventas le manda a Fiscal; Fiscal y el papel no cambian y no hay versión nueva. Hasta que entre el PR-2 un ticket con período no se factura, así que hoy no tiene efecto en producción. Revertir: volver al renglón por línea.",
   "donde": "PR-FIS-precio-en-factura-y-formato-configurable-DISENO.md §3.3 (alternativa B) y §7 (PF-3); src/modulos/ventas/dominio/renglones-de-la-factura.ts y casos-de-uso/emitir-comprobante-de-ticket.ts"
