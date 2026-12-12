@@ -262,6 +262,11 @@ export type {
   SalidaDeOcultarProducto,
 } from "./casos-de-uso/ocultar-producto";
 export type {
+  AlcanceDeNoOfrecer,
+  EntradaDeNoOfrecerHoy,
+  SalidaDeNoOfrecerHoy,
+} from "./casos-de-uso/no-ofrecer-hoy";
+export type {
   EntradaDeReordenarSecciones,
   SalidaDeReordenarSecciones,
 } from "./casos-de-uso/reordenar-secciones";
@@ -278,6 +283,7 @@ export type {
 export type { CuentaDeImagenParaAdministrar } from "./consultas/consultas-de-cuentas-de-imagen";
 export type {
   CartaParaAdministrar,
+  ProductoFueraDeLaCarta,
   ProductoOcultoParaAdministrar,
   VistaDeCartaPublica,
 } from "./consultas/consultas-de-carta";

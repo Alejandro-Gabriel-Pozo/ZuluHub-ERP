@@ -135,6 +135,7 @@ export function aDisponibilidad(
     productoId: productoId(fila.producto_id),
     sucursalId: fila.sucursal_id === null ? null : sucursalId(fila.sucursal_id),
     oculto: fila.oculto,
+    fueraDeCarta: fila.fuera_de_carta,
     actualizadoPor: fila.actualizado_por === null ? null : personaId(fila.actualizado_por),
     actualizadoEn: fila.actualizado_en,
     version: fila.version,

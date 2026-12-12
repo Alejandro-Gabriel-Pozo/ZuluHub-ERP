@@ -4,6 +4,7 @@ import { DECLARACIONES_DE_FAMILIAS } from "./declaraciones-de-familias";
 const ARCHIVO = "test/integracion/catalogo-casos-de-uso.test.ts";
 const ARCHIVO_DE_PRESENTACIONES = "test/integracion/catalogo-presentaciones.test.ts";
 const ARCHIVO_DE_CARTA = "test/integracion/carta-publica-casos-de-uso.test.ts";
+const ARCHIVO_DE_NO_OFRECER = "test/integracion/no-ofrecer-hoy-casos-de-uso.test.ts";
 const ARCHIVO_DE_CLASIFICACION = "test/integracion/clasificacion-casos-de-uso.test.ts";
 const ARCHIVO_DE_CLASE = "test/integracion/catalogo-cambio-de-clase.test.ts";
 const ARCHIVO_DE_FORMA = "test/integracion/catalogo-forma-de-venta.test.ts";
@@ -275,6 +276,16 @@ export const DECLARACIONES = {
       prueba: {
         archivo: ARCHIVO_DE_CARTA,
         it: "D-4: ocultar dos veces deja una fila y la segunda es yaEstaba sin auditar; true, false, false deja el producto visible",
+      },
+    },
+  },
+  noOfrecerHoy: {
+    accion: "vidrieras.marcar_disponibilidad",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: ARCHIVO_DE_NO_OFRECER,
+        it: "idempotencia: no ofrecer dos veces deja una fila y una auditoría; la segunda es yaEstaba sin escribir ni auditar; volver a ofrecer también",
       },
     },
   },

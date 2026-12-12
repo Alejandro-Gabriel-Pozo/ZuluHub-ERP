@@ -65,6 +65,9 @@ export type ProductoOcultoParaAdministrar = Readonly<{
   actualizadoEn: Date;
 }>;
 
+/** Un producto que hoy NO se ofrece en un local («hoy no ofrecemos esto», 0174). Lista blanca: sin quién ni cuándo. */
+export type ProductoFueraDeLaCarta = Readonly<{ productoId: string }>;
+
 /**
  * Las consultas de la carta (carta real §6.2), de solo lectura: cada una pide `vidrieras.ver` (los tres roles). El operador solo mira SUS locales (alcance):
  * una sucursal fuera de su alcance es indistinguible de una inexistente en el error (`SUCURSAL_FUERA_DE_ALCANCE`). Lo de otra empresa no se ve nunca.
@@ -169,6 +172,29 @@ export function crearConsultasDeCarta(d: DependenciasDeConsultasDeCatalogo) {
             actualizadoEn: f.disponibilidad.actualizadoEn,
           })),
         );
+      }),
+    /**
+     * Los productos hoy FUERA DE LA CARTA («No ofrecer hoy», 0174) en UN local (obligatorio: nunca se asume «todas»): para marcar los renglones de la pantalla de la sección. El local tiene que estar en el
+     * alcance de quien pide (el operador, solo el suyo) y existir en la empresa. Solo la fila del local; la marca de toda la empresa no se lee acá (ningún caso de uso la escribe).
+     */
+    productosFueraDeLaCarta: (
+      contexto: ContextoOperativo,
+      entrada: Readonly<{ sucursalId: string }>,
+    ): Promise<R<readonly ProductoFueraDeLaCarta[]>> =>
+      leer(contexto, async (tx) => {
+        if (!FORMA_DE_UUID.test(entrada.sucursalId)) return err("SUCURSAL_NO_ENCONTRADA");
+        const alcance = await tx.autorizacion.sucursalesDelActor(contexto);
+        const dentro = exigirSucursal(alcance, sucursalId(entrada.sucursalId));
+        if (!dentro.ok) return dentro;
+        if (
+          (await tx.sucursales.obtener(contexto.empresaId, sucursalId(entrada.sucursalId))) === null
+        )
+          return err("SUCURSAL_NO_ENCONTRADA");
+        const filas = await tx.disponibilidadDeProductos.fueraDeLaCartaDelLocal(
+          contexto.empresaId,
+          entrada.sucursalId,
+        );
+        return ok(filas.map((f) => ({ productoId: f.productoId })));
       }),
   };
 }

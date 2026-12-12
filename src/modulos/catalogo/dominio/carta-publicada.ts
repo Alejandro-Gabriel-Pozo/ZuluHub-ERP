@@ -20,7 +20,7 @@ import {
 import type { CaraDeVidriera } from "../../../capacidades/experiencia/vidriera/caras";
 import type { ModeloDeVidriera } from "../../../capacidades/experiencia/vidriera/modelos";
 import {
-  ocultoPor,
+  fueraDeLaCartaPor,
   type Disponibilidad,
   type EstadoDeCarta,
   type RedesDeCarta,
@@ -134,7 +134,10 @@ export type CartaLeida = Readonly<{
   /** En el orden alfabético de la carta (`nombre_clave`, `id`). */
   productos: readonly ProductoLeido[];
   /** Las filas de «Ocultar» de la empresa y de la sucursal de la carta, de todos los productos. */
-  disponibilidad: readonly Pick<Disponibilidad, "productoId" | "sucursalId" | "oculto">[];
+  disponibilidad: readonly Pick<
+    Disponibilidad,
+    "productoId" | "sucursalId" | "oculto" | "fueraDeCarta"
+  >[];
   /** Las familias activas que agrupan en la carta (FAM-2), por nombre. Ausente = ninguna. */
   familias?: readonly FamiliaLeida[];
 }>;
@@ -326,7 +329,7 @@ export function armarVidrieraPublicada(
       const productos = leida.productos.flatMap((p): ProductoPublicado[] => {
         if (!p.activo || p.seccionId !== seccion.id) return [];
         const filas = leida.disponibilidad.filter((d) => d.productoId === p.id);
-        if (ocultoPor(filas, leida.carta.sucursalId) !== null) return [];
+        if (fueraDeLaCartaPor(filas, leida.carta.sucursalId) !== null) return [];
         const publicado = productoPublicado(p);
         return publicado === null ? [] : [publicado];
       });

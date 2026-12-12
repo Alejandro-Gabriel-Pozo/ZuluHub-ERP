@@ -483,6 +483,7 @@ describe("D-1 a D-3: lo oculto, activo y desactivado", () => {
     productoId: productoId as never,
     sucursalId: s,
     oculto,
+    fueraDeCarta: false,
   });
 
   it("oculto en el local o en toda la empresa no sale; oculto en OTRO local sí; la empresa vuelta a mostrar tampoco oculta", () => {
@@ -556,7 +557,7 @@ describe("FAM-2a: las familias que la carta dibuja agrupadas", () => {
   it("la familia sale con su nombre y SOLO los miembros publicados (sin precio, desactivados u ocultos quedan afuera), en el orden de la familia, con su nombre dentro de la familia", () => {
     const b = bebidas({
       familias: [familia()],
-      disponibilidad: [{ productoId: "g-lima" as never, sucursalId: S1, oculto: true }],
+      disponibilidad: [{ productoId: "g-lima" as never, sucursalId: S1, oculto: true, fueraDeCarta: false }],
     });
     expect(b?.familias).toEqual([
       {
@@ -584,8 +585,8 @@ describe("FAM-2a: las familias que la carta dibuja agrupadas", () => {
     const b = bebidas({
       familias: [familia()],
       disponibilidad: [
-        { productoId: "g-comun" as never, sucursalId: S1, oculto: true },
-        { productoId: "g-lima" as never, sucursalId: null, oculto: true },
+        { productoId: "g-comun" as never, sucursalId: S1, oculto: true, fueraDeCarta: false },
+        { productoId: "g-lima" as never, sucursalId: null, oculto: true, fueraDeCarta: false },
       ],
     });
     expect(b?.productos.map((p) => p.id)).toEqual(["g-zero"]);
@@ -780,7 +781,7 @@ describe("«Mayor precio primero» (0169): la familia pide salir de mayor a meno
       ps,
       { mayorPrecioPrimero: true },
       {
-        disponibilidad: [{ productoId: "b" as never, sucursalId: S1, oculto: true }],
+        disponibilidad: [{ productoId: "b" as never, sucursalId: S1, oculto: true, fueraDeCarta: false }],
       },
     );
     expect(ids(b)).toEqual(["c", "a"]);

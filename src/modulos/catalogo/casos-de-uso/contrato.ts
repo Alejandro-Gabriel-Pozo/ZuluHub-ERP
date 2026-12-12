@@ -51,7 +51,7 @@ export type LecturasDeCatalogo = Readonly<{
   cuentasDeImagen: Pick<RepositorioDeCuentasDeImagen, "activas">;
   disponibilidadDeProductos: Pick<
     RepositorioDeDisponibilidad,
-    "ocultas" | "delLocal" | "queAlcanzanAlLocal"
+    "ocultas" | "delLocal" | "queAlcanzanAlLocal" | "fueraDeLaCartaDelLocal"
   >;
   lectorDeCarta: LectorDeCarta;
   opciones: Pick<RepositorioDeOpciones, "gruposDelProducto" | "consumoDeVersiones">;
