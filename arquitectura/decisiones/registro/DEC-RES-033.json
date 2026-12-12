@@ -1,10 +1,10 @@
 {
   "id": "DEC-RES-033",
   "fecha": "2026-12-12",
-  "quien": "sesión",
+  "quien": "padre",
   "tipo": "CLIENTE",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "Nombres de los tres permisos de bloqueos en la pantalla Roles: «Ver los bloqueos», «Bloquear habitaciones» y «Levantar bloqueos».",
   "que_cambia": "Qué dicen las casillas de permisos de bloqueos en la ficha de un rol (claves roles.accion.bloqueos.*); no cambia permisos. Mismo patrón que los de tipos de habitación y habitaciones (DEC-RES-016). Revertir: cambiar el texto.",
-  "donde": "Propuesta de la sesión de Reservas, 12/12/2026, para aceptar por delegación (fila 173); src/capacidades/vocabulario/textos-de-acciones-de-roles.ts"
+  "donde": "Aceptada por el orquestador, 12/12/2026 (fila 173): son rótulos; los permisos los decidió el dueño (DEC-RES-032). src/capacidades/vocabulario/textos-de-acciones-de-roles.ts"
 }
