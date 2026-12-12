@@ -408,6 +408,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/clasificacion"
     },
+    "catalogo.noOfrecerHoy": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/secciones/[id]"
+    },
     "catalogo.ocultarProducto": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos"
@@ -431,6 +435,10 @@
       "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
       "vence": "2027-02-26",
       "legada": true
+    },
+    "catalogo.productosFueraDeLaCarta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/catalogo/secciones/[id]"
     },
     "catalogo.productosOcultos": {
       "estado": "CON_PANTALLA",

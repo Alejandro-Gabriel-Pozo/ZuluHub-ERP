@@ -224,6 +224,45 @@
       "decision": "DEC-CAT-008"
     }
   },
+  "catalogo.carta.no_ofrecer": {
+    "porDefecto": "No ofrecer hoy",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-secciones.ts",
+        "nombre": "armarLaOfertaDeLaFila"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-042"
+    }
+  },
+  "catalogo.carta.volver_a_ofrecer": {
+    "porDefecto": "Volver a ofrecer",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-secciones.ts",
+        "nombre": "armarLaOfertaDeLaFila"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-042"
+    }
+  },
+  "catalogo.carta.no_se_ofrece": {
+    "porDefecto": "No se ofrece hoy",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/catalogo/modelo-de-secciones.ts",
+        "nombre": "armarLaOfertaDeLaFila"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAT-042"
+    }
+  },
   "vidriera.buscar.etiqueta": {
     "porDefecto": "Buscar en la carta"
   },
