@@ -1,5 +1,3 @@
-"use client";
-
 import {
   useEffect,
   useId,
@@ -103,7 +101,7 @@ export function LienzoDelPlano({
       className={estilos["plano"]}
       data-modo={modo}
       viewBox={`0 0 ${String(vw)} ${String(vh)}`}
-      role={editor ? "group" : undefined}
+      role={editor ? "group" : "img"}
       aria-label={editor ? textos.plano : undefined}
       aria-hidden={editor ? undefined : "true"}
       onPointerDown={
@@ -192,7 +190,7 @@ export function LienzoDelPlano({
                 data-mal={editor && mal ? "si" : undefined}
                 data-bloqueada={editor && e.conCuenta ? "si" : undefined}
                 tabIndex={editor ? 0 : undefined}
-                role={editor ? "button" : undefined}
+                role={editor ? "button" : "presentation"}
                 aria-pressed={editor ? elegida === e.clave : undefined}
                 aria-label={
                   editor

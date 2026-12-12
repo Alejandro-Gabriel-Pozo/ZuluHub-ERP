@@ -6,7 +6,7 @@ import type { DefinicionDeDato, Proposito } from "./tipos-de-datos";
  */
 
 const FORMULARIO_DE_MESA = "apps/web/ui/plantillas/salon/FormularioDeMesa.cliente.tsx";
-const EDITOR_DEL_SALON = "apps/web/ui/plantillas/salon/EditorDelSalon.cliente.tsx";
+const EDITOR_DEL_SALON = "apps/web/ui/plantillas/salon/PiezasDelEditor.cliente.tsx";
 const FICHA_DE_LA_MESA = "src/modulos/salon/dominio/mesa.ts";
 const FICHA_DE_LA_CAPACIDAD = "src/modulos/salon/dominio/capacidad.ts";
 const PANTALLAS_DE_COMENSALES = [

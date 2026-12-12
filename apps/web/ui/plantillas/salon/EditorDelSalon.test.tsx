@@ -181,7 +181,7 @@ describe("EditorDelSalon", () => {
       .element(page.getByText("La mesa 2 tiene una cuenta abierta: no se puede mover ni quitar."))
       .toBeVisible();
     await expect.element(page.getByRole("button", { name: "Quitar", exact: true })).toBeDisabled();
-    await expect.element(page.getByRole("textbox", { name: "Número" })).toBeDisabled();
+    await expect.element(page.getByLabelText("Número")).toBeDisabled();
     (mesa.element() as HTMLElement).focus();
     await userEvent.keyboard("{ArrowRight}{ArrowRight}{Delete}");
     await expect.element(guardarBoton()).toBeDisabled();
@@ -200,7 +200,7 @@ describe("EditorDelSalon", () => {
     await expect.element(guardarBoton()).toBeDisabled();
 
     tocar("Mesa 1");
-    const numero = page.getByRole("textbox", { name: "Número" });
+    const numero = page.getByLabelText("Número");
     await userEvent.fill(numero, "3");
     await expect.element(page.getByText("Hay dos mesas con el mismo número.")).toBeVisible();
     await expect.element(guardarBoton()).toBeDisabled();
@@ -242,7 +242,7 @@ describe("EditorDelSalon", () => {
     expect([vw1, vh1]).toEqual([vh0, vw0]);
     expect(localStorage.getItem("pd:salon:orientacion")).toBe("90");
     const numero = vista().querySelector('text[class*="numero"]');
-    expect(numero?.outerHTML).toMatch(/rotate\(-90 /);
+    expect(numero?.getAttribute("transform") ?? "").toMatch(/rotate\(-90 /);
     for (const n of ["Desde arriba", "Desde la derecha", "Desde abajo"]) {
       await userEvent.click(lado(n));
       await expect.element(lado(n)).toHaveAttribute("aria-pressed", "true");

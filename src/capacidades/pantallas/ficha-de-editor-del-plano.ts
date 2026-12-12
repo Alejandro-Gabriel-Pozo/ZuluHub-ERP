@@ -2,7 +2,7 @@ import type { FichaDePantalla } from "./ficha-de-mesas";
 
 /**
  * LA FICHA DE LA PANTALLA «ARMAR EL SALÓN» (etapa 2 del plano vivo; DDD:174: toda pantalla nueva nace con ficha). Declara lo que la pantalla ofrece: ruta y archivos, el acceso, los botones con la acción de permiso que cada uno
- * envía, los estados y cada texto con SU uso y SU fuente. Misma forma que `ficha-de-mesas.ts` (el tipo se importa de ahí: una regla, un lugar) y la comprueba `ficha-del-editor-del-plano.test.ts` contra el catálogo de textos
+ * envía, los estados y cada texto con SU uso y SU fuente. Misma forma que `ficha-de-mesas.ts` (el tipo se importa de ahí: una regla, un lugar) y la comprueba `ficha-de-editor-del-plano.test.ts` contra el catálogo de textos
  * y el de permisos. No crea acciones ni permisos: declara los que ya existen (`mesas.ver` para leer, `mesas.editar` para guardar: el mismo permiso de armar mesas, decisión del dueño del 11/12/2026). Sin fila de menú: se llega
  * desde la lista de mesas (`/salon/mesas`). Previene: un botón o un texto que nadie aprobó, y una ruta o un archivo que se mueve sin que la ficha lo note.
  */
@@ -28,10 +28,12 @@ const DE_LA_PANTALLA_DE_MESAS = {
 const EDITOR = "EditorDelSalon.cliente.tsx";
 const LIENZO = "LienzoDelPlano.tsx";
 
-export const FICHA_DEL_EDITOR_DEL_PLANO = {
+export const FICHA_DE_EDITOR_DEL_PLANO = {
   archivos: [
     "apps/web/app/s/app/(operacion)/salon/plano/page.tsx",
     "apps/web/ui/plantillas/salon/EditorDelSalon.cliente.tsx",
+    "apps/web/ui/plantillas/salon/PiezasDelEditor.cliente.tsx",
+    "apps/web/ui/plantillas/salon/opciones-del-editor.ts",
     "apps/web/ui/plantillas/salon/LienzoDelPlano.tsx",
     "apps/web/ui/plantillas/salon/DibujoDelPlano.tsx",
     "apps/web/ui/plantillas/salon/modelo-del-editor.ts",

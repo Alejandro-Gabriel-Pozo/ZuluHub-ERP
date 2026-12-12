@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { OPCIONES } from "../../apps/web/ui/plantillas/salon/opciones-del-editor";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
-import { FICHA_DEL_EDITOR_DEL_PLANO } from "../../src/capacidades/pantallas/ficha-del-editor-del-plano";
+import { FICHA_DE_EDITOR_DEL_PLANO } from "../../src/capacidades/pantallas/ficha-de-editor-del-plano";
 import { CATALOGO_DE_TEXTOS } from "../../src/capacidades/vocabulario/catalogo";
 
 /**
@@ -11,21 +11,21 @@ import { CATALOGO_DE_TEXTOS } from "../../src/capacidades/vocabulario/catalogo";
  */
 describe("ficha de la pantalla «Armar el salón»", () => {
   it("sus archivos existen", () => {
-    for (const archivo of FICHA_DEL_EDITOR_DEL_PLANO.archivos) {
+    for (const archivo of FICHA_DE_EDITOR_DEL_PLANO.archivos) {
       expect(() => readFileSync(archivo)).not.toThrow();
     }
   });
 
   it("todo texto que usa está declarado con usos y fuente del dueño, y cada clave existe en el catálogo", () => {
     const claves = [
-      FICHA_DEL_EDITOR_DEL_PLANO.titulo,
-      ...FICHA_DEL_EDITOR_DEL_PLANO.botones.map((b) => b.texto),
+      FICHA_DE_EDITOR_DEL_PLANO.titulo,
+      ...FICHA_DE_EDITOR_DEL_PLANO.botones.map((b) => b.texto),
       ...OPCIONES.map((o) => o.clave),
     ];
     for (const clave of claves) {
-      expect(Object.keys(FICHA_DEL_EDITOR_DEL_PLANO.textos)).toContain(clave);
+      expect(Object.keys(FICHA_DE_EDITOR_DEL_PLANO.textos)).toContain(clave);
     }
-    for (const [clave, t] of Object.entries(FICHA_DEL_EDITOR_DEL_PLANO.textos)) {
+    for (const [clave, t] of Object.entries(FICHA_DE_EDITOR_DEL_PLANO.textos)) {
       expect(Object.keys(CATALOGO_DE_TEXTOS)).toContain(clave);
       expect(t.usos.length).toBeGreaterThan(0);
       expect(t.fuente.decidio).toMatch(/dueño/);
@@ -36,8 +36,8 @@ describe("ficha de la pantalla «Armar el salón»", () => {
 
   it("su acceso existe en el módulo salon y cada botón envía una acción que existe", () => {
     const acciones = Object.keys(CATALOGO_DE_MODULOS.salon.acciones);
-    expect(acciones).toContain(FICHA_DEL_EDITOR_DEL_PLANO.acceso);
-    for (const b of FICHA_DEL_EDITOR_DEL_PLANO.botones) {
+    expect(acciones).toContain(FICHA_DE_EDITOR_DEL_PLANO.acceso);
+    for (const b of FICHA_DE_EDITOR_DEL_PLANO.botones) {
       if ("envia" in b.hace) expect(acciones).toContain(b.hace.envia);
     }
   });

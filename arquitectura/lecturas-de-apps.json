@@ -77,6 +77,10 @@
     "apps/plataforma/pantallas/*",
     "apps/plataforma/logica/*"
   ],
+  "test/web/ficha-de-editor-del-plano.test.ts": [
+    "apps/web/app/s/app/(operacion)/salon/plano/page.tsx",
+    "apps/web/ui/plantillas/salon/*"
+  ],
   "test/web/ficha-de-gastos.test.ts": [
     "apps/web/app/s/app/(operacion)/compras/gastos/**",
     "apps/web/app/s/app/acciones-de-gastos.ts",
