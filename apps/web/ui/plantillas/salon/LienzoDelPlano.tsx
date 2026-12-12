@@ -101,6 +101,7 @@ export function LienzoDelPlano({
     <svg
       ref={svg}
       className={estilos["plano"]}
+      data-modo={modo}
       viewBox={`0 0 ${String(vw)} ${String(vh)}`}
       role={editor ? "group" : undefined}
       aria-label={editor ? textos.plano : undefined}

@@ -15,6 +15,7 @@ import {
   alargar,
   analizar,
   armarElEditor,
+  firmaDelPlano,
   cambiosParaGuardar,
   girar,
   mover,
@@ -122,13 +123,20 @@ function CampoDeNumero({
  */
 export function EditorDelSalon({ plano, medidas, textos, guardar }: PropsDelEditorDelSalon) {
   const router = useRouter();
-  const inicial = useRef<EstadoDelEditor>(armarElEditor(plano, medidas));
-  const [estado, setEstado] = useState<EstadoDelEditor>(inicial.current);
+  // Lo guardado: se rearma cuando el servidor trae otra cosa (tras «Guardar» la página se recarga y llegan los ids y las versiones nuevos), sin perder el aviso «Guardado».
+  const firma = firmaDelPlano(plano);
+  const [firmaVista, setFirmaVista] = useState(firma);
+  const [inicial, setInicial] = useState<EstadoDelEditor>(() => armarElEditor(plano, medidas));
+  const [estado, setEstado] = useState<EstadoDelEditor>(inicial);
   const [elegida, setElegida] = useState<string | null>(null);
   const [avisoDeCuenta, setAvisoDeCuenta] = useState<number | null>(null);
   const [error, setError] = useState<ErrorPublico | null>(null);
   const [guardando, setGuardando] = useState(false);
   const [guardado, setGuardado] = useState(false);
+  /** Un guardado a la vez: el segundo toque de un doble toque llega antes de que el estado se actualice. */
+  const enCurso = useRef(false);
+  /** Lo último que el servidor aceptó: el mismo pedido no se manda dos veces (el segundo toque llega antes de que la página se recargue). */
+  const aceptado = useRef<string | null>(null);
   const arrastre = useRef<{ clave: string; dx: number; dy: number } | null>(null);
   const giro = useSyncExternalStore(
     suscribirseALaOrientacion,
@@ -136,8 +144,17 @@ export function EditorDelSalon({ plano, medidas, textos, guardar }: PropsDelEdit
     orientacionDelServidor,
   );
 
+  if (firma !== firmaVista) {
+    const nuevo = armarElEditor(plano, medidas);
+    setFirmaVista(firma);
+    setInicial(nuevo);
+    setEstado(nuevo);
+    setElegida(null);
+    setAvisoDeCuenta(null);
+  }
+
   const analisis = analizar(estado);
-  const cambios = cambiosParaGuardar(inicial.current, estado);
+  const cambios = cambiosParaGuardar(inicial, estado);
   const hayCambios = cambios.length > 0;
   const hayErrores = analisis.superpuestos.size > 0 || analisis.repetidos.size > 0;
   const elemento = estado.elementos.find((e) => e.clave === elegida) ?? null;
@@ -192,22 +209,26 @@ export function EditorDelSalon({ plano, medidas, textos, guardar }: PropsDelEdit
     setElegida(r.clave);
   };
   const guardarTodo = async () => {
-    if (guardando || !hayCambios || hayErrores) return;
+    if (enCurso.current || !hayCambios || hayErrores) return;
+    if (aceptado.current === JSON.stringify(cambios)) return;
+    enCurso.current = true;
     setGuardando(true);
     setError(null);
     try {
       // Los ids de lo nuevo ya están fijados en el estado: repetir el guardado (corte de red, doble toque) no duplica nada.
       const r = await guardar({ cambios });
       if (r.ok) {
+        aceptado.current = JSON.stringify(cambios);
         setGuardado(true);
         router.refresh();
       } else setError(r.error);
     } finally {
+      enCurso.current = false;
       setGuardando(false);
     }
   };
   const descartar = () => {
-    setEstado(inicial.current);
+    setEstado(inicial);
     setElegida(null);
     setAvisoDeCuenta(null);
     setError(null);
