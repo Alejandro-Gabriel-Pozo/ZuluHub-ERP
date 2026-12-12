@@ -289,5 +289,105 @@
     "fuente": {
       "decision": "DEC-RES-030"
     }
+  },
+  "reservas.bloqueos.titulo": {
+    "porDefecto": "Bloqueos",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-034"
+    }
+  },
+  "reservas.bloqueos.habitacion": {
+    "porDefecto": "Habitación",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-034"
+    }
+  },
+  "reservas.bloqueos.bloquear": {
+    "porDefecto": "Bloquear habitación",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-034"
+    }
+  },
+  "reservas.bloqueos.levantar": {
+    "porDefecto": "Levantar",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-034"
+    }
+  },
+  "reservas.bloqueos.ver_levantados": {
+    "porDefecto": "Ver también los levantados",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-034"
+    }
+  },
+  "reservas.bloqueos.fechas": {
+    "porDefecto": "Del {desde} al {hasta} · {n} noches",
+    "marcadores": ["desde", "hasta", "n"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-034"
+    }
+  },
+  "reservas.bloqueos.fechas_una": {
+    "porDefecto": "Del {desde} al {hasta} · 1 noche",
+    "marcadores": ["desde", "hasta"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-034"
+    }
+  },
+  "reservas.bloqueos.levantado_desde": {
+    "porDefecto": "Levantado desde el {fecha}",
+    "marcadores": ["fecha"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-034"
+    }
+  },
+  "reservas.bloqueos.vacio": {
+    "porDefecto": "No hay bloqueos vigentes.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-034"
+    }
+  },
+  "reservas.bloqueos.noches": {
+    "porDefecto": "{n} noches. La habitación vuelve a estar libre el {fecha}.",
+    "marcadores": ["n", "fecha"],
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-034"
+    }
+  },
+  "reservas.bloqueos.noche": {
+    "porDefecto": "1 noche. La habitación vuelve a estar libre el {fecha}.",
+    "marcadores": ["fecha"],
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-034"
+    }
+  },
+  "reservas.bloqueos.en_curso": {
+    "porDefecto": "El bloqueo está en curso: se levanta desde hoy.",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-034"
+    }
+  },
+  "reservas.error.habitacion_ocupada": {
+    "porDefecto": "La habitación ya está ocupada o bloqueada en esas noches",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-034"
+    }
   }
 }
