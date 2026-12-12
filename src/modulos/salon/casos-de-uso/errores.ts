@@ -7,6 +7,7 @@ import type { ErrorDeComandas } from "../../comandas/publico";
 import type { ErrorDeVentas } from "../../ventas/publico";
 import type { ErrorDeDivision } from "../../../primitivas/cuentas/division";
 import type { ErrorDeCapacidad } from "../dominio/capacidad";
+import type { ErrorDeFigura } from "../dominio/figuras";
 import type { ErrorDeMesa } from "../dominio/mesa";
 import type { ErrorDeUnion } from "../dominio/union";
 
@@ -21,6 +22,7 @@ export type ErrorDeSalon =
   | ErrorDePerilla
   | ErrorDePersistencia
   | ErrorDeMesa
+  | ErrorDeFigura
   | ErrorDeCapacidad
   | ErrorDeUnion
   | ErrorDeDivision
@@ -45,4 +47,16 @@ export type ErrorDeSalon =
   | "HAY_PLATOS_SIN_ENVIAR"
   | "MESA_DIVIDIDA"
   /** Dos administradores guardaron mesas con casillas que se pisan a la vez: la única de la base dejó pasar a uno. */
-  | "MESA_SUPERPUESTA_AL_GUARDAR";
+  | "MESA_SUPERPUESTA_AL_GUARDAR"
+  // Las figuras del plano (0171).
+  | "FIGURA_ID_EN_USO"
+  | "FIGURA_NO_ENCONTRADA"
+  | "FIGURA_INACTIVA"
+  | "FIGURA_SUPERPUESTA"
+  | Readonly<{ error: "FIGURA_PISA_UNA_MESA"; numeros: readonly number[] }>
+  | "PLANO_PEDIDO_INVALIDO"
+  /** Dos guardados a la vez pidieron la misma casilla: la única de la base dejó pasar a uno. */
+  | "FIGURA_SUPERPUESTA_AL_GUARDAR"
+  /** Una figura y una mesa pidieron la misma casilla a la vez: el cruce de la base dejó pasar a una. */
+  | "FIGURA_PISA_UNA_MESA_AL_GUARDAR"
+  | "MESA_PISA_UNA_FIGURA_AL_GUARDAR";

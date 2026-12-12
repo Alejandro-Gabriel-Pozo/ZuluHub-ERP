@@ -1934,6 +1934,18 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/salon"
     },
+    "salon.figurasDelPlano": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Plano vivo, etapa 2, PR 1 (11/12/2026): las figuras del plano nacen solo de servidor; el editor del gerente es el último PR de la etapa y sus textos se aceptan antes de construirlo.",
+      "tramo": "Etapa 2 del plano vivo, PR 5: pantalla «Armar el salón» del gerente.",
+      "vence": "2027-03-10"
+    },
+    "salon.guardarElPlano": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Plano vivo, etapa 2, PR 1 (11/12/2026): las figuras del plano nacen solo de servidor; el editor del gerente es el último PR de la etapa y sus textos se aceptan antes de construirlo.",
+      "tramo": "Etapa 2 del plano vivo, PR 5: pantalla «Armar el salón» del gerente.",
+      "vence": "2027-03-10"
+    },
     "salon.liberarMesa": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/salon"

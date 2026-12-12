@@ -5,6 +5,7 @@ import { armarCerrarMesaACuenta } from "./cerrar-mesa-a-cuenta";
 import { armarCobro } from "./cobro";
 import { armarDivision } from "./dividir";
 import { armarEnvios } from "./envios";
+import { armarFiguras } from "./figuras";
 import { armarMesas } from "./mesas";
 import { armarOcupacion } from "./ocupacion";
 import { armarPedido } from "./pedido";
@@ -17,6 +18,7 @@ import { armarUnion } from "./unir";
 export function crearCasosDeUsoDeSalon(dependencias: DependenciasDeSalon) {
   return {
     ...armarMesas(dependencias),
+    ...armarFiguras(dependencias),
     ...armarPedido(dependencias),
     ...armarOcupacion(dependencias),
     ...armarCambioDeMesa(dependencias),

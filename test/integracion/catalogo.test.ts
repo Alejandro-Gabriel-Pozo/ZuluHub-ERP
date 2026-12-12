@@ -266,6 +266,8 @@ const TABLAS_DE_NEGOCIO = [
   "capacidad_de_categoria", // 0168
   "recurso", // 0168
   "categoria_del_recurso", // 0168
+  "figura_de_salon", // 0171
+  "figura_celda", // 0171
   "vinculo_de_diferencia",
   "cobertura_de_documento",
   "devolucion_a_proveedor",
@@ -626,6 +628,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "capacidad_de_categoria:SELECT", // 0168
           "recurso:SELECT", // 0168
           "categoria_del_recurso:SELECT", // 0168
+          "figura_de_salon:SELECT", // 0171
+          "figura_celda:SELECT", // 0171
           "vinculo_de_cobro_de_venta_cargada:SELECT", // 0157
           "vinculo_de_diferencia:SELECT",
           "cobertura_de_documento:SELECT",
@@ -881,6 +885,11 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["nombre", "hora_entrada", "hora_salida", "inactivo_desde"].map(
             (c) => `pedernal_app:recurso.${c}`,
           ),
+          // 0171: figuras del salón; la figura cambia de lugar, de tamaño y de estado (nunca de tipo ni de sucursal); su casilla solo se activa o se desactiva
+          ...["columna", "fila", "ancho", "alto", "activa"].map(
+            (c) => `pedernal_app:figura_de_salon.${c}`,
+          ),
+          ...["activa"].map((c) => `pedernal_app:figura_celda.${c}`),
           ...["estado", "clave_de_confirmacion"].map(
             (c) => `pedernal_app:importacion_de_comprobantes.${c}`,
           ),
@@ -2167,6 +2176,21 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "asignada_en",
             "asignada_por",
           ].map((c) => `categoria_del_recurso.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "tipo",
+            "columna",
+            "fila",
+            "ancho",
+            "alto",
+            "creada_en",
+            "creada_por",
+          ].map((c) => `figura_de_salon.${c}`),
+          ...["empresa_id", "sucursal_id", "figura_id", "columna", "fila"].map(
+            (c) => `figura_celda.${c}`,
+          ),
           ...[
             "id",
             "empresa_id",

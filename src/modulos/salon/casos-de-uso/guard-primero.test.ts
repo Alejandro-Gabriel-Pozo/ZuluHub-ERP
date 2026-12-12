@@ -21,6 +21,7 @@ const ENTRADA = {} as never; // el guard va primero: ninguna entrada se lee ante
 type Casos = ReturnType<typeof crearCasosDeUsoDeSalon>;
 const LLAMADAS: Record<keyof typeof DECLARACIONES, (c: Casos) => Promise<unknown>> = {
   crearMesa: (c) => c.crearMesa(contextoDeParidad, ENTRADA),
+  guardarElPlano: (c) => c.guardarElPlano(contextoDeParidad, ENTRADA),
   editarMesa: (c) => c.editarMesa(contextoDeParidad, ENTRADA),
   desactivarMesa: (c) => c.desactivarMesa(contextoDeParidad, ENTRADA),
   reactivarMesa: (c) => c.reactivarMesa(contextoDeParidad, ENTRADA),
