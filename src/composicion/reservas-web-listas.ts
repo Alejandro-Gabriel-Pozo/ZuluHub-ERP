@@ -49,6 +49,7 @@ export type DependenciasDeReservasWeb = Readonly<{
     | "reactivarCama"
     | "definirCamasDelArmado"
     | "definirArmadosDeLaHabitacion"
+    | "crearReserva"
   >;
   consultas: () => Pick<
     ConsultasDeReservas,
