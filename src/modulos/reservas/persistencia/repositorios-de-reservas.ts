@@ -1,6 +1,7 @@
 import type { Kysely } from "kysely";
 import type { ReservasDb } from "./esquema";
 import { crearRepositorioDeBloqueos, type RepositorioDeBloqueos } from "./repositorio-de-bloqueos";
+import { crearRepositorioDeEstadias, type RepositorioDeEstadias } from "./repositorio-de-estadias";
 import {
   crearRepositorioDeDisponibilidad,
   type RepositorioDeDisponibilidad,
@@ -18,6 +19,7 @@ export type RepositoriosDeReservas = Readonly<{
   tiposDeHabitacion: RepositorioDeTiposDeHabitacion;
   habitaciones: RepositorioDeHabitaciones;
   bloqueos: RepositorioDeBloqueos;
+  estadias: RepositorioDeEstadias;
   disponibilidad: RepositorioDeDisponibilidad;
 }>;
 
@@ -30,6 +32,7 @@ export function crearRepositoriosDeReservas(db: {
     tiposDeHabitacion: crearRepositorioDeTiposDeHabitacion(tablas),
     habitaciones: crearRepositorioDeHabitaciones(tablas),
     bloqueos: crearRepositorioDeBloqueos(tablas),
+    estadias: crearRepositorioDeEstadias(tablas),
     disponibilidad: crearRepositorioDeDisponibilidad(tablas),
   };
 }

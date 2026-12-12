@@ -268,6 +268,7 @@ const TABLAS_DE_NEGOCIO = [
   "categoria_del_recurso", // 0168
   "bloqueo", // 0172
   "ocupacion_de_agenda", // 0172
+  "estadia", // 0173
   "figura_de_salon", // 0171
   "figura_celda", // 0171
   "vinculo_de_diferencia",
@@ -632,6 +633,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "categoria_del_recurso:SELECT", // 0168
           "bloqueo:SELECT", // 0172
           "ocupacion_de_agenda:SELECT", // 0172
+          "estadia:SELECT", // 0173
           "figura_de_salon:SELECT", // 0171
           "figura_celda:SELECT", // 0171
           "vinculo_de_cobro_de_venta_cargada:SELECT", // 0157
@@ -896,6 +898,31 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["vigente", "liberada_en", "motivo_de_liberacion"].map(
             (c) => `pedernal_app:ocupacion_de_agenda.${c}`,
           ),
+          // 0173: la estadía cambia de estado con su rastro, se corrige y se reprograma; nunca su identidad (empresa, sucursal, quién la cargó, moneda)
+          ...[
+            "recurso_id",
+            "entrada",
+            "salida",
+            "titular",
+            "telefono",
+            "email",
+            "documento_tipo",
+            "documento_numero",
+            "adultos",
+            "menores",
+            "importe_pactado",
+            "nota",
+            "estado",
+            "entrada_registrada_por",
+            "entrada_registrada_en",
+            "salida_registrada_por",
+            "salida_registrada_en",
+            "cancelada_por",
+            "cancelada_en",
+            "motivo_de_cancelacion",
+            "no_show_por",
+            "no_show_en",
+          ].map((c) => `pedernal_app:estadia.${c}`),
           // 0171: figuras del salón; la figura cambia de lugar, de tamaño y de estado (nunca de tipo ni de sucursal); su casilla solo se activa o se desactiva
           ...["columna", "fila", "ancho", "alto", "activa"].map(
             (c) => `pedernal_app:figura_de_salon.${c}`,
@@ -2207,8 +2234,28 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "recurso_id",
             "noches",
             "bloqueo_id",
+            "estadia_id",
             "creada_en",
           ].map((c) => `ocupacion_de_agenda.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "recurso_id",
+            "entrada",
+            "salida",
+            "titular",
+            "telefono",
+            "email",
+            "documento_tipo",
+            "documento_numero",
+            "adultos",
+            "menores",
+            "importe_pactado",
+            "nota",
+            "creada_por",
+            "dado_de_alta_en",
+          ].map((c) => `estadia.${c}`),
           ...[
             "id",
             "empresa_id",

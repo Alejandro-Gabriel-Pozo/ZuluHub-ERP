@@ -2557,6 +2557,60 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/tipos-de-habitacion"
     },
+    "reservas.crearEstadia": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Estadías de Reservas (12/12/2026): el servidor nace primero (R2 y R3); las pantallas de estadías (cargar, ficha, ciclo) se construyen en el tramo siguiente, con su ficha y su recorrido.",
+      "tramo": "Pantallas de estadías de Reservas (tras R2 y R3).",
+      "vence": "2027-03-10"
+    },
+    "reservas.editarEstadia": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Estadías de Reservas (12/12/2026): el servidor nace primero (R2 y R3); las pantallas de estadías (cargar, ficha, ciclo) se construyen en el tramo siguiente, con su ficha y su recorrido.",
+      "tramo": "Pantallas de estadías de Reservas (tras R2 y R3).",
+      "vence": "2027-03-10"
+    },
+    "reservas.reprogramarEstadia": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Estadías de Reservas (12/12/2026): el servidor nace primero (R2 y R3); las pantallas de estadías (cargar, ficha, ciclo) se construyen en el tramo siguiente, con su ficha y su recorrido.",
+      "tramo": "Pantallas de estadías de Reservas (tras R2 y R3).",
+      "vence": "2027-03-10"
+    },
+    "reservas.registrarEntrada": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Estadías de Reservas (12/12/2026): el servidor nace primero (R2 y R3); las pantallas de estadías (cargar, ficha, ciclo) se construyen en el tramo siguiente, con su ficha y su recorrido.",
+      "tramo": "Pantallas de estadías de Reservas (tras R2 y R3).",
+      "vence": "2027-03-10"
+    },
+    "reservas.registrarSalida": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Estadías de Reservas (12/12/2026): el servidor nace primero (R2 y R3); las pantallas de estadías (cargar, ficha, ciclo) se construyen en el tramo siguiente, con su ficha y su recorrido.",
+      "tramo": "Pantallas de estadías de Reservas (tras R2 y R3).",
+      "vence": "2027-03-10"
+    },
+    "reservas.cancelarEstadia": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Estadías de Reservas (12/12/2026): el servidor nace primero (R2 y R3); las pantallas de estadías (cargar, ficha, ciclo) se construyen en el tramo siguiente, con su ficha y su recorrido.",
+      "tramo": "Pantallas de estadías de Reservas (tras R2 y R3).",
+      "vence": "2027-03-10"
+    },
+    "reservas.marcarNoShow": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Estadías de Reservas (12/12/2026): el servidor nace primero (R2 y R3); las pantallas de estadías (cargar, ficha, ciclo) se construyen en el tramo siguiente, con su ficha y su recorrido.",
+      "tramo": "Pantallas de estadías de Reservas (tras R2 y R3).",
+      "vence": "2027-03-10"
+    },
+    "reservas.listarEstadias": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Estadías de Reservas (12/12/2026): el servidor nace primero (R2 y R3); las pantallas de estadías (cargar, ficha, ciclo) se construyen en el tramo siguiente, con su ficha y su recorrido.",
+      "tramo": "Pantallas de estadías de Reservas (tras R2 y R3).",
+      "vence": "2027-03-10"
+    },
+    "reservas.verEstadia": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Estadías de Reservas (12/12/2026): el servidor nace primero (R2 y R3); las pantallas de estadías (cargar, ficha, ciclo) se construyen en el tramo siguiente, con su ficha y su recorrido.",
+      "tramo": "Pantallas de estadías de Reservas (tras R2 y R3).",
+      "vence": "2027-03-10"
+    },
     "reservas.crearBloqueo": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/bloqueos"

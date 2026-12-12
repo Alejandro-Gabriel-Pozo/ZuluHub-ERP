@@ -1,5 +1,5 @@
 /**
- * Restricción de la base → error de negocio (ADR-004) de los tipos de habitación y las habitaciones (0168 y 0172). Una prueba compara este mapa con las restricciones reales de las seis
+ * Restricción de la base → error de negocio (ADR-004) de los tipos de habitación y las habitaciones (0168, 0172 y 0173). Una prueba compara este mapa con las restricciones reales de las siete
  * tablas y con las que lanzan sus disparadores: no puede faltar ni sobrar ninguna. `NO_TRADUCIDA`: red de seguridad sin error de negocio (la decide antes el dominio o el caso de uso);
  * sale como el `ErrorDePersistencia` tipado que ya es, nunca disfrazada.
  */
@@ -71,6 +71,8 @@ export const ERRORES_DE_RESERVAS_POR_RESTRICCION: Readonly<Record<string, string
   ocupacion_empresa_fkey: "NO_TRADUCIDA",
   ocupacion_recurso_fkey: "NO_TRADUCIDA",
   ocupacion_bloqueo_fkey: "NO_TRADUCIDA",
+  ocupacion_estadia_fkey: "NO_TRADUCIDA",
+  ocupacion_de_un_solo_origen_ck: "NO_TRADUCIDA",
   ocupacion_noches_ck: "NO_TRADUCIDA",
   ocupacion_liberacion_ck: "NO_TRADUCIDA",
   ocupacion_de_agenda_sin_superposicion: "RECURSO_OCUPADO",
@@ -88,4 +90,40 @@ export const ERRORES_DE_RESERVAS_POR_RESTRICCION: Readonly<Record<string, string
   recurso_con_tipo: "NO_TRADUCIDA",
   bloqueo_con_ocupacion: "NO_TRADUCIDA",
   ocupacion_con_bloqueo: "NO_TRADUCIDA",
+  // La estadía (0173).
+  estadia_pkey: "NO_TRADUCIDA",
+  estadia_id_empresa_uk: "NO_TRADUCIDA",
+  estadia_id_empresa_sucursal_uk: "NO_TRADUCIDA",
+  estadia_empresa_fkey: "NO_TRADUCIDA",
+  estadia_recurso_fkey: "HABITACION_NO_ENCONTRADA",
+  estadia_creada_por_fkey: "NO_TRADUCIDA",
+  estadia_entrada_registrada_por_fkey: "NO_TRADUCIDA",
+  estadia_salida_registrada_por_fkey: "NO_TRADUCIDA",
+  estadia_cancelada_por_fkey: "NO_TRADUCIDA",
+  estadia_no_show_por_fkey: "NO_TRADUCIDA",
+  estadia_fechas_ck: "RANGO_DE_NOCHES_INVALIDO",
+  estadia_titular_ck: "TITULAR_INVALIDO",
+  estadia_telefono_ck: "CONTACTO_INVALIDO",
+  estadia_email_ck: "CONTACTO_INVALIDO",
+  estadia_nota_ck: "NOTA_INVALIDA",
+  estadia_documento_ck: "DOCUMENTO_INVALIDO",
+  estadia_personas_ck: "PERSONAS_INVALIDAS",
+  estadia_importe_ck: "IMPORTE_INVALIDO",
+  estadia_moneda_ck: "NO_TRADUCIDA",
+  estadia_estado_ck: "NO_TRADUCIDA",
+  estadia_motivo_ck: "MOTIVO_INVALIDO",
+  estadia_estado_columnas_ck: "NO_TRADUCIDA",
+  // Los lanzan los disparadores de la estadía y de su ocupación.
+  estadia_persona_del_contexto: "NO_TRADUCIDA",
+  estadia_nace_confirmada: "NO_TRADUCIDA",
+  estadia_inmutable: "NO_TRADUCIDA",
+  estadia_cerrada: "ESTADIA_CERRADA",
+  estadia_rastro_inmutable: "NO_TRADUCIDA",
+  estadia_entrada_ya_registrada: "ENTRADA_YA_REGISTRADA",
+  estadia_transicion: "TRANSICION_NO_PERMITIDA",
+  estadia_transicion_pura: "NO_TRADUCIDA",
+  ocupacion_de_la_estadia: "NO_TRADUCIDA",
+  // Los disparadores diferidos de la estadía que se registran como restricciones.
+  estadia_con_ocupacion: "NO_TRADUCIDA",
+  ocupacion_con_estadia: "NO_TRADUCIDA",
 };

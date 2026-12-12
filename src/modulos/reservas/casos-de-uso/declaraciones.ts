@@ -3,11 +3,12 @@ import type { DeclaracionDeCasoDeUso } from "../../../capacidades/permisos/decla
 const DE_LOS_TIPOS = "test/integracion/reservas-tipos-de-habitacion.test.ts";
 const DE_LAS_HABITACIONES = "test/integracion/reservas-habitaciones.test.ts";
 const DE_LOS_BLOQUEOS = "test/integracion/reservas-bloqueos.test.ts";
+const DE_LAS_ESTADIAS = "test/integracion/reservas-estadias.test.ts";
 
 /**
- * Los casos de uso de los tipos de habitación, las habitaciones (Reservas, PR-1) y los bloqueos y la acción que cada uno exige al guard (cruce X1 de ADR-003), con cómo se repite sin duplicar
+ * Los casos de uso de los tipos de habitación, las habitaciones (Reservas, PR-1), los bloqueos y las estadías y la acción que cada uno exige al guard (cruce X1 de ADR-003), con cómo se repite sin duplicar
  * (ADR-015 §4) y la prueba que lo fija. Las altas y los cambios con vigencia llevan el id que manda la pantalla (`CLAVE_DE_IDEMPOTENCIA`); editar, por `SIN_CAMBIOS`; desactivar,
- * reactivar, dar de baja y levantar un bloqueo, por estado (`YA_ESTABA`). El `satisfies` de `casos-de-uso.ts` exige que sean EXACTAMENTE los declarados.
+ * reactivar, dar de baja, levantar un bloqueo y los cambios de estado de una estadía, por estado (`YA_ESTABA`). El `satisfies` de `casos-de-uso.ts` exige que sean EXACTAMENTE los declarados.
  */
 export const DECLARACIONES = {
   crearTipoDeHabitacion: {
@@ -127,6 +128,76 @@ export const DECLARACIONES = {
       prueba: {
         archivo: DE_LOS_BLOQUEOS,
         it: "levantar un bloqueo dos veces: la segunda devuelve yaEstaba y no escribe ni audita",
+      },
+    },
+  },
+  crearEstadia: {
+    accion: "estadias.crear",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: DE_LAS_ESTADIAS,
+        it: "crear una estadía dos veces con el mismo id deja una sola, una ocupación y una auditoría y devuelve yaExistia; con otro contenido, CLAVE_REUTILIZADA",
+      },
+    },
+  },
+  editarEstadia: {
+    accion: "estadias.editar",
+    repeticion: {
+      regla: "SIN_CAMBIOS",
+      prueba: {
+        archivo: DE_LAS_ESTADIAS,
+        it: "corrige los datos con control de versión; lo mismo que ya tiene es yaEstaba aunque la versión sea vieja; una estadía cerrada no se edita",
+      },
+    },
+  },
+  reprogramarEstadia: {
+    accion: "estadias.reprogramar",
+    repeticion: {
+      regla: "SIN_CAMBIOS",
+      prueba: {
+        archivo: DE_LAS_ESTADIAS,
+        it: "confirmada: cambia fechas y habitación, libera lo anterior y ocupa lo nuevo; pedir lo mismo es yaEstaba aunque la versión sea vieja",
+      },
+    },
+  },
+  registrarEntrada: {
+    accion: "estadias.registrar_entrada",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: DE_LAS_ESTADIAS,
+        it: "la entrada rige desde el día de la entrada hasta la noche anterior a la salida; registrarla dos veces es yaEstaba (una sola auditoría, también a la vez)",
+      },
+    },
+  },
+  registrarSalida: {
+    accion: "estadias.registrar_salida",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: DE_LAS_ESTADIAS,
+        it: "registrar la salida dos veces: la segunda devuelve yaEstaba y no escribe ni audita; sin haber entrado no se puede",
+      },
+    },
+  },
+  cancelarEstadia: {
+    accion: "estadias.cancelar",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: DE_LAS_ESTADIAS,
+        it: "cancelar libera todas las noches (se pueden volver a vender), exige motivo y repetirlo es yaEstaba",
+      },
+    },
+  },
+  marcarNoShow: {
+    accion: "estadias.marcar_no_show",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: DE_LAS_ESTADIAS,
+        it: "«no se presentó» recién desde el día de la entrada; libera todas las noches; repetirlo es yaEstaba",
       },
     },
   },

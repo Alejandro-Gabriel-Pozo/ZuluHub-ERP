@@ -1,12 +1,14 @@
 import type { DeclaracionDeCaso } from "../../../capacidades/permisos/declaracion";
 
 /**
- * Las consultas de Reservas (PR-1) y la acción que cada una exige al guard (cruce X1): mirar los tipos, las habitaciones y los bloqueos es de los tres roles, dentro de las sucursales de su
+ * Las consultas de Reservas (PR-1) y la acción que cada una exige al guard (cruce X1): mirar los tipos, las habitaciones, los bloqueos y las estadías es de los tres roles, dentro de las sucursales de su
  * alcance (SUPUESTO DEC-RES-014). Solo leen.
  */
 export const DECLARACIONES_DE_CONSULTAS_DE_RESERVAS = {
   listarTiposDeHabitacion: { accion: "tipos_de_habitacion.ver" },
   listarHabitaciones: { accion: "habitaciones.ver" },
   listarBloqueos: { accion: "bloqueos.ver" },
+  listarEstadias: { accion: "estadias.ver" },
+  verEstadia: { accion: "estadias.ver" },
   disponibilidad: { accion: "habitaciones.ver" },
 } as const satisfies Record<string, DeclaracionDeCaso>;

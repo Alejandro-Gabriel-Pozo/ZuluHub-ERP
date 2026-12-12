@@ -1,5 +1,5 @@
 /**
- * La entrada al módulo `reservas`: los tipos de habitación y las habitaciones de cada sucursal (PR-1) y sus bloqueos; las tarifas, la disponibilidad y las estadías llegan en tramos siguientes.
+ * La entrada al módulo `reservas`: los tipos de habitación y las habitaciones de cada sucursal (PR-1) sus bloqueos y sus estadías (reserva por noches y su ciclo: entrada, salida, cancelación, no se presentó y reprogramación); las tarifas y la disponibilidad llegan en tramos siguientes.
  * Entre módulos se entra SOLO por acá. El módulo nace `en_desarrollo` (sin permisos para nadie hasta que se abra). No escribe lógica de dinero: el cobro y la facturación son de sus
  * módulos (regla del dueño, «cada proceso llama a su módulo»).
  */
@@ -16,6 +16,12 @@ export { DECLARACIONES as DECLARACIONES_DE_RESERVAS } from "./casos-de-uso/decla
 export { crearConsultasDeReservas, type ConsultasDeReservas } from "./consultas/listas";
 export { DECLARACIONES_DE_CONSULTAS_DE_RESERVAS } from "./consultas/declaraciones";
 export type { BloqueoParaLaLista, EntradaDeLaListaDeBloqueos } from "./consultas/bloqueos";
+export type {
+  EntradaDeLaFichaDeEstadia,
+  EntradaDeLaListaDeEstadias,
+  EstadiaParaLaLista,
+  FichaDeEstadia,
+} from "./consultas/estadias";
 export type {
   EntradaDeLaListaDeHabitaciones,
   EntradaDeLaListaDeTipos,
@@ -34,8 +40,14 @@ export {
   type EstadoDeLaNoche,
 } from "./dominio/disponibilidad";
 export type { Bloqueo, BloqueoDeLaLista } from "./persistencia/repositorio-de-bloqueos";
+export type {
+  Estadia,
+  EstadiaDeLaLista,
+  OcupacionDeEstadia,
+} from "./persistencia/repositorio-de-estadias";
 export type { Habitacion, TipoDeLaHabitacion } from "./persistencia/repositorio-de-habitaciones";
 export type { CapacidadVigente, TipoDeHabitacion } from "./persistencia/repositorio-de-tipos";
+export { ESTADOS_DE_ESTADIA, type EstadoDeEstadia } from "./dominio/estadias";
 export {
   ENCUADRES_DE_TIPO,
   HORA_DE_ENTRADA_POR_DEFECTO,

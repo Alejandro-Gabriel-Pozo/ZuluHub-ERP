@@ -565,7 +565,7 @@ describe.skipIf(base === null)(
           const con = await foto(c);
           const reversion = await readFile(join(CARPETA_DE_MIGRACIONES, REVERSION), "utf8");
           const migracion = await readFile(join(CARPETA_DE_MIGRACIONES, MIGRACION), "utf8");
-          // Los bloqueos (0172) cuelgan de las habitaciones: se revierten primero y se vuelven a aplicar al final.
+          // Los bloqueos (0172) cuelgan de las habitaciones: se revierten antes y se vuelven a aplicar al final.
           const reversionDeBloqueos = await readFile(
             join(CARPETA_DE_MIGRACIONES, "reversiones/0172_revertir_bloqueos_de_habitacion.sql"),
             "utf8",
@@ -574,6 +574,16 @@ describe.skipIf(base === null)(
             join(CARPETA_DE_MIGRACIONES, "0172_bloqueos_de_habitacion.sql"),
             "utf8",
           );
+          // Las estadías (0173) cuelgan de los bloqueos y de las habitaciones: se revierten antes de todo.
+          const reversionDeEstadias = await readFile(
+            join(CARPETA_DE_MIGRACIONES, "reversiones/0173_revertir_estadias.sql"),
+            "utf8",
+          );
+          const estadias = await readFile(
+            join(CARPETA_DE_MIGRACIONES, "0173_estadias.sql"),
+            "utf8",
+          );
+          await c.query(reversionDeEstadias);
           await c.query(reversionDeBloqueos);
           await c.query(reversion);
           expect(await foto(c)).toBe("[[],[]]");
@@ -588,6 +598,7 @@ describe.skipIf(base === null)(
           await c.query(migracion);
           expect(await foto(c)).toBe(con);
           await c.query(bloqueos);
+          await c.query(estadias);
         } finally {
           await c.end();
           await aparte.destruir();

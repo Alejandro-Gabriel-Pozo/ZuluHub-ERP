@@ -1,4 +1,6 @@
-import type { FuenteDeTexto, UsosDeTexto } from "./uso-y-fuente-de-texto";
+import { nombreDeAccionDeRol } from "./nombre-de-accion-de-rol";
+import { TEXTOS_DE_ACCIONES_DE_ESTADIAS } from "./textos-de-acciones-de-estadias";
+import type { FuenteDeTexto } from "./uso-y-fuente-de-texto";
 
 /**
  * Los nombres que ve el gerente para cada acción del catálogo de módulos, en las casillas de la pantalla «Roles» (prefijo `roles.accion.<id de la acción>`). Una acción, un nombre: el id es el de
@@ -21,24 +23,12 @@ const FUENTE_DE_BLOQUEOS: FuenteDeTexto = { decision: "DEC-RES-033" };
 const FUENTE_DE_AJUSTE_DE_GASTOS: FuenteDeTexto = { decision: "DEC-COM-035" };
 /** El permiso de ajustar el saldo de un proveedor y su etiqueta (el texto «Ajustar saldo» ya lo aprobó el dueño el 04/12/2026): DEC-COM-075. */
 const FUENTE_DE_AJUSTE_DE_SALDO: FuenteDeTexto = { decision: "DEC-COM-075" };
-const USO: UsosDeTexto = [
-  {
-    como: "FUNCION",
-    archivo: "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
-    nombre: "textoDeLaAccion",
-  },
-];
-
 /** Un nombre de acción con su uso y su fuente (los mismos para las 188; los de gastos traen la suya). */
 const nombre = (porDefecto: string, largoMaximo?: number, fuente: FuenteDeTexto = FUENTE) =>
-  ({
-    porDefecto,
-    usos: USO,
-    fuente,
-    ...(largoMaximo === undefined ? {} : { largoMaximo }),
-  }) as const;
+  nombreDeAccionDeRol(porDefecto, largoMaximo, fuente);
 
 export const TEXTOS_DE_ACCIONES_DE_ROLES = {
+  ...TEXTOS_DE_ACCIONES_DE_ESTADIAS,
   "roles.accion.usuarios.invitar": nombre("Invitar usuarios"),
   "roles.accion.usuarios.reenviar_invitacion": nombre("Reenviar una invitación"),
   "roles.accion.usuarios.apagar": nombre("Dar de baja a un usuario"),

@@ -1,4 +1,12 @@
 import { armarCrearBloqueo, armarLevantarBloqueo } from "./bloqueos";
+import {
+  armarCancelarEstadia,
+  armarMarcarNoShow,
+  armarRegistrarEntrada,
+  armarRegistrarSalida,
+  armarReprogramarEstadia,
+} from "./estadias-ciclo";
+import { armarCrearEstadia, armarEditarEstadia } from "./estadias";
 import type { DependenciasDeReservas } from "./contrato";
 import type { DECLARACIONES } from "./declaraciones";
 import { armarCrearHabitacion, armarEditarHabitacion } from "./habitaciones";
@@ -15,7 +23,7 @@ import {
 } from "./tipos-de-habitacion";
 
 /**
- * Los casos de uso de los tipos de habitación y las habitaciones, listos para que la composición los ofrezca. El `satisfies` exige que sean EXACTAMENTE los que declara
+ * Los casos de uso de los tipos de habitación, las habitaciones, los bloqueos y las estadías, listos para que la composición los ofrezca. El `satisfies` exige que sean EXACTAMENTE los que declara
  * `DECLARACIONES` (qué acción exige cada uno y cómo se repite): uno nuevo sin declarar, o una declaración sin caso de uso, no compila.
  */
 export function crearCasosDeUsoDeReservas(dependencias: DependenciasDeReservas) {
@@ -32,6 +40,13 @@ export function crearCasosDeUsoDeReservas(dependencias: DependenciasDeReservas) 
     reactivarHabitacion: armarReactivarHabitacion(dependencias),
     crearBloqueo: armarCrearBloqueo(dependencias),
     levantarBloqueo: armarLevantarBloqueo(dependencias),
+    crearEstadia: armarCrearEstadia(dependencias),
+    editarEstadia: armarEditarEstadia(dependencias),
+    reprogramarEstadia: armarReprogramarEstadia(dependencias),
+    registrarEntrada: armarRegistrarEntrada(dependencias),
+    registrarSalida: armarRegistrarSalida(dependencias),
+    cancelarEstadia: armarCancelarEstadia(dependencias),
+    marcarNoShow: armarMarcarNoShow(dependencias),
   } satisfies Record<keyof typeof DECLARACIONES, unknown>;
 }
 
