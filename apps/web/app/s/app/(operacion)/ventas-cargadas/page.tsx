@@ -24,6 +24,7 @@ import { PantallaDeComprobantesDeVentaCargados } from "../../../../../ui/plantil
 import {
   RUTA_DE_CARGAR_COMPROBANTE,
   RUTA_DE_IMPORTAR_COMPROBANTES,
+  direccionDeExportar,
   RUTA_DE_CONCEPTOS_DE_VENTA_CARGADA,
   RUTA_DE_PUNTOS_DE_VENTA_EXTERNOS,
 } from "../../../../../ui/plantillas/ventas-cargadas/rutas-de-ventas-cargadas";
@@ -62,6 +63,7 @@ export default async function PaginaDeComprobantesDeVentaCargados({ searchParams
             conceptos: RUTA_DE_CONCEPTOS_DE_VENTA_CARGADA,
             cargar: RUTA_DE_CARGAR_COMPROBANTE,
             importar: RUTA_DE_IMPORTAR_COMPROBANTES,
+            exportar: lista.ok ? direccionDeExportar(filtros, lista.dato.sucursal.id) : null,
           }}
         />
         <FiltrosDeLaLista

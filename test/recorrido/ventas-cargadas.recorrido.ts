@@ -433,6 +433,47 @@ describe.skipIf(base === null)(
       await sinViolacionesDeAxe();
     });
 
+    it("«Exportar»: sin período en la lista no se ofrece; con el período aplicado es un enlace que baja el Excel de esa sucursal; el operador no lo ve", async () => {
+      await ir("/ventas-cargadas");
+      await pagina.getByRole("button", { name: "Administrar" }).waitFor();
+      expect(await pagina.getByRole("link", { name: "Exportar", exact: true }).count()).toBe(0);
+      await ir("/ventas-cargadas?desde=2026-12-01&hasta=2026-12-31");
+      const enlace = pagina.getByRole("link", { name: "Exportar", exact: true });
+      await enlace.waitFor();
+      const href = (await enlace.getAttribute("href")) ?? "";
+      expect(
+        href.startsWith("/ventas-cargadas/exportar?desde=2026-12-01&hasta=2026-12-31&sucursal="),
+      ).toBe(true);
+      // El navegador pide la descarga desde esta misma aplicación (`Sec-Fetch-Site: same-origin`).
+      const descarga = await pagina.evaluate(async (direccion) => {
+        const r = await fetch(direccion);
+        return {
+          estado: r.status,
+          tipo: r.headers.get("content-type"),
+          adjunto: r.headers.get("content-disposition"),
+          bytes: (await r.arrayBuffer()).byteLength,
+        };
+      }, href);
+      expect(descarga.estado).toBe(200);
+      expect(descarga.tipo).toBe(
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      );
+      expect(descarga.adjunto).toBe(
+        'attachment; filename="comprobantes-de-venta-cargados_2026-12-01_2026-12-31.xlsx"',
+      );
+      expect(descarga.bytes).toBeGreaterThan(1000);
+      // Cada descarga deja su registro de auditoría.
+      expect(await auditorias("COMPROBANTES_DE_VENTA_CARGADOS_EXPORTADOS")).toBe(1);
+      await sinViolacionesDeAxe();
+      // El operador no la ve (que el servidor la rechaza por la dirección lo prueba `venta-sin-emision-exportacion.test.ts`: un pedido rechazado ensuciaría el vigilante de la red).
+      await conRol("OPERADOR");
+      await ir("/ventas-cargadas?desde=2026-12-01&hasta=2026-12-31");
+      await pagina.getByRole("button", { name: "Administrar" }).waitFor();
+      expect(await pagina.getByRole("link", { name: "Exportar", exact: true }).count()).toBe(0);
+      expect(await auditorias("COMPROBANTES_DE_VENTA_CARGADOS_EXPORTADOS")).toBe(1);
+      await conRol("GERENTE");
+    });
+
     it("el detalle: tipo y número, fecha, cliente, sucursal, total, conceptos, notas e historia con el correo; el anulado dice por cuál se reemplazó; sin botones", async () => {
       await ir(`/ventas-cargadas/${facturaNueva}`);
       expect(await pagina.getByRole("heading", { level: 1 }).allTextContents()).toEqual([

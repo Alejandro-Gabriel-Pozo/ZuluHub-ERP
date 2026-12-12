@@ -78,6 +78,7 @@ describe("el botón «Cargar comprobante» de la lista", () => {
     administrarPuntos: false,
     administrarConceptos: false,
     importar: false,
+    exportar: false,
     anular: false,
     corregir: false,
   };
@@ -87,6 +88,7 @@ describe("el botón «Cargar comprobante» de la lista", () => {
     conceptos: "/c",
     cargar: "/ventas-cargadas/cargar",
     importar: "/ventas-cargadas/importar",
+    exportar: null,
   };
 
   it("con `cargar` es un enlace a la pantalla, aunque no pueda administrar nada", async () => {
