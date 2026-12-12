@@ -3,8 +3,8 @@
   "fecha": "2026-12-11",
   "quien": "padre",
   "tipo": "PERMISOS",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "Lo que ARCA emitió existe y se importa: «Con problemas» es solo para inconsistencias del archivo y del punto; no se juzga tipo ni letra contra la condición de la empresa (la Factura T entra normal).",
   "que_cambia": "Una factura T o B de una empresa que figura como monotributo queda cargada; si fue un error, su nota de crédito lo corrige. Reemplaza el brief §6.4. Revertir: volver a comparar la letra con la condición del emisor.",
-  "donde": "Mensaje directo del dueño vía Padre, 11/12/2026: «si te deja la factura T, existe» (cita relayada por la sesión padre); reemplaza PR-CVC-7 §6.4. PENDIENTE_DE_OK hasta el respaldo directo del dueño."
+  "donde": "Dueño, 11/12/2026: «lo que ARCA emitió existe y se carga»; la Factura T 195 se importa normal. Respuesta directa del dueño al orquestador, 11/12/2026, confirmada por Padre (session_01SLFkNzRjhAKxV2pEYrNo9P); reemplaza PR-CVC-7 §6.4."
 }
