@@ -72,7 +72,7 @@ const ETIQUETAS_PERMITIDAS = new Set(
     "table caption colgroup col thead tbody tfoot tr th td strong em b i u s small mark code pre kbd samp var sub sup abbr " +
     "time q blockquote cite br hr wbr img picture source figure figcaption address data a button form label fieldset legend " +
     "details summary dialog output option optgroup style svg g path rect circle ellipse line polyline polygon defs use title desc " +
-    "text tspan lineargradient radialgradient stop clippath mask"
+    "text tspan lineargradient radialgradient stop clippath mask pattern"
   ).split(" "),
 );
 /** Las extensiones de código que se analizan en las aplicaciones (los tests entran si el tsconfig los compila). */

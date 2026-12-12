@@ -56,7 +56,7 @@ import { ahoraDeLaCorrida } from "./reloj-de-la-corrida";
  * módulo, la lectura de los puntos del sistema sobre el repositorio real de fiscal, la auditoría y la autorización) sobre los roles REALES. El escenario lo arma el DUEÑO de la base.
  */
 
-const REGLAS_DE_VENTA_SIN_EMISION: ReglasDeEmpresa = {
+export const REGLAS_DE_VENTA_SIN_EMISION: ReglasDeEmpresa = {
   catalogo: {
     ...CATALOGO_DE_MODULOS,
     venta_sin_emision: { ...CATALOGO_DE_MODULOS.venta_sin_emision, estado: "disponible" },

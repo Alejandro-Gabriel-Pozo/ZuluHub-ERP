@@ -19,6 +19,13 @@ import {
   type DependenciasDeDividirCuentaWeb,
 } from "../../../src/composicion/dividir-cuenta-web";
 import {
+  guardarElPlano,
+  verElPlano,
+  type DependenciasDePlanoWeb,
+  type PlanoGuardado,
+  type PlanoParaLaPantalla,
+} from "../../../src/composicion/plano-web";
+import {
   unirLasMesas,
   type DependenciasDeUnirMesasWeb,
 } from "../../../src/composicion/unir-mesas-web";
@@ -37,6 +44,7 @@ import {
 } from "../../../src/composicion/mesas-web";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import { RUTA_DE_MESAS } from "../ui/plantillas/salon/modelo-de-mesas";
+import { RUTA_DEL_PLANO } from "../ui/plantillas/salon/rutas-del-salon";
 import type { ResultadoDeAccion } from "./acciones";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
@@ -61,6 +69,12 @@ const dependencias: DependenciasDeMesasWeb = {
 };
 
 const dependenciasDeLaCuenta: DependenciasDeCuentaDeMesaWeb = {
+  casosDeUso: web.casosDeUsoDeSalon,
+  consultas: web.consultasDeSalon,
+  respuesta: dependenciasDeSesion.respuesta,
+};
+
+const dependenciasDelPlano: DependenciasDePlanoWeb = {
   casosDeUso: web.casosDeUsoDeSalon,
   consultas: web.consultasDeSalon,
   respuesta: dependenciasDeSesion.respuesta,
@@ -165,6 +179,29 @@ export async function cambiarElEstadoDeLaMesaDelSalon(
   revalidatePath(RUTA_DE_MESAS);
   return respuesta.ok ? { error: null } : { error: respuesta.error };
 }
+
+/** El plano de la sucursal de trabajo (mesas con su lugar y su versión, y figuras) para «Armar el salón»; es una lectura. */
+export async function cargarElPlano(
+  contexto: ContextoOperativo,
+): Promise<Respuesta<PlanoParaLaPantalla>> {
+  const sucursal = await sucursalDeTrabajo(contexto);
+  return sucursal.ok ? verElPlano(dependenciasDelPlano, contexto, sucursal.dato) : sucursal;
+}
+
+/**
+ * Guarda el plano de la sucursal de trabajo (`{ cambios }`): todo lo que cambió o nada, con la empresa, la persona y la sucursal que fija el servidor (nunca el pedido). Los ids de lo nuevo los manda la pantalla (repetir
+ * el mismo guardado no duplica) y cada cambio de lo ya guardado lleva la versión que se vio.
+ */
+export const guardarElPlanoDelSalon = async (crudo: unknown): Promise<Respuesta<PlanoGuardado>> => {
+  const respuesta = await conLaEmpresa(async (contexto) => {
+    const sucursal = await sucursalDeTrabajo(contexto);
+    return sucursal.ok
+      ? guardarElPlano(dependenciasDelPlano, contexto, sucursal.dato, crudo)
+      : sucursal;
+  });
+  if (respuesta.ok) revalidatePath(RUTA_DEL_PLANO);
+  return respuesta;
+};
 
 /** El id de la cuenta de UN intento de «Tomar pedido»: lo fija la página al abrirse. Previene: que un doble toque, un reintento por red cortada o dos pestañas sobre la misma mesa abran dos cuentas. */
 export const nuevoIdDeCuentaDeMesa = (): string => crypto.randomUUID();

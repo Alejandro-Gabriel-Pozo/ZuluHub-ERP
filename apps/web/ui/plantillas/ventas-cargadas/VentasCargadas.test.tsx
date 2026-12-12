@@ -20,6 +20,7 @@ const RUTAS = {
   conceptos: "/ventas-cargadas/conceptos",
   cargar: "/ventas-cargadas/cargar",
   importar: "/ventas-cargadas/importar",
+  exportar: null,
 };
 const SOLO_VER = {
   ver: true,
@@ -27,6 +28,7 @@ const SOLO_VER = {
   administrarPuntos: false,
   administrarConceptos: false,
   importar: false,
+  exportar: false,
   anular: false,
   corregir: false,
 };
@@ -38,6 +40,7 @@ const NADA = {
   administrarPuntos: false,
   administrarConceptos: false,
   importar: false,
+  exportar: false,
 };
 const GENERICO = {
   codigo: "VENTA_SIN_EMISION_ACCION_NO_PERMITIDA",
@@ -51,6 +54,58 @@ const YA_EXISTE = {
 } as never;
 type Accion = AccionDeFormulario;
 const ninguna: Accion = () => Promise.resolve({ error: null });
+
+describe("PantallaDeComprobantesDeVentaCargados (el enlace «Exportar»)", () => {
+  const DIRECCION = "/ventas-cargadas/exportar?desde=2026-12-01&hasta=2026-12-31&sucursal=s1";
+
+  it("con `exportar` y un período aplicado es un enlace a la descarga con ese período y esa sucursal; sin violaciones de accesibilidad", async () => {
+    await render(
+      <PantallaDeComprobantesDeVentaCargados
+        ofertas={{ ...SOLO_VER, exportar: true }}
+        textos={textos}
+        rutas={{ ...RUTAS, exportar: DIRECCION }}
+      />,
+    );
+    await expect
+      .element(page.getByRole("link", { name: "Exportar" }))
+      .toHaveAttribute("href", DIRECCION);
+    expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+  });
+
+  it("sin período aplicado (dirección nula) no se ofrece, aunque tenga el permiso", async () => {
+    await render(
+      <PantallaDeComprobantesDeVentaCargados
+        ofertas={{ ...SOLO_VER, exportar: true }}
+        textos={textos}
+        rutas={{ ...RUTAS, exportar: null }}
+      />,
+    );
+    expect(page.getByRole("link", { name: "Exportar" }).elements()).toHaveLength(0);
+  });
+
+  it("sin el permiso (el operador) no se dibuja, aunque haya una dirección", async () => {
+    await render(
+      <PantallaDeComprobantesDeVentaCargados
+        ofertas={SOLO_VER}
+        textos={textos}
+        rutas={{ ...RUTAS, exportar: DIRECCION }}
+      />,
+    );
+    expect(page.getByRole("link", { name: "Exportar" }).elements()).toHaveLength(0);
+  });
+
+  it("es el único control cuando es lo único que se ofrece (sin `ver`)", async () => {
+    await render(
+      <PantallaDeComprobantesDeVentaCargados
+        ofertas={{ ...NADA, exportar: true }}
+        textos={textos}
+        rutas={{ ...RUTAS, exportar: DIRECCION }}
+      />,
+    );
+    await expect.element(page.getByRole("link", { name: "Exportar" })).toBeVisible();
+    expect(page.getByRole("button").elements()).toHaveLength(0);
+  });
+});
 
 describe("PantallaDeComprobantesDeVentaCargados (el botón «Administrar» y su panel)", () => {
   it("con `ver` se dibuja solo «Administrar»; el panel arranca cerrado y no hay otro botón; sin violaciones de accesibilidad", async () => {

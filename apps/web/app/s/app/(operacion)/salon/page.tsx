@@ -1,6 +1,6 @@
 import { FranjaDelServicioDeLaPagina } from "../../../../../pantallas/franja-del-servicio";
 import { pantallaDeOperacion } from "../../../../../pantallas/operacion";
-import { cargarElMapaDeMesas, medidasDelSalon } from "../../../../../servidor/salon";
+import { cargarElMapaDeMesas, cargarElPlano, medidasDelSalon } from "../../../../../servidor/salon";
 import {
   armarElMapa,
   filtroDeLaDireccion,
@@ -19,12 +19,15 @@ export default async function PaginaDelSalon({ searchParams }: PropsDePagina) {
   const filtro = filtroDeLaDireccion(params["filtro"]);
   return pantallaDeOperacion({ titulo: "salon.texto.grupo_salon" }, async ({ contexto }) => {
     const respuesta = await cargarElMapaDeMesas(filtro === null ? undefined : { filtro });
+    // Las figuras (barra, paredes, puerta…) solo adornan el plano: si no se pueden leer, el plano se dibuja sin ellas y las mesas no dependen de eso.
+    const plano = await cargarElPlano(contexto);
+    const figuras = plano.ok ? plano.dato.figuras : [];
     return (
       <>
         <FranjaDelServicioDeLaPagina contexto={contexto} />
         {respuesta.ok ? (
           <PantallaDelSalon
-            mapa={armarElMapa({}, respuesta.dato.mesas, filtro, medidasDelSalon())}
+            mapa={armarElMapa({}, respuesta.dato.mesas, filtro, medidasDelSalon(), figuras)}
           />
         ) : (
           <PantallaDelSalon mapa={null} error={<ErrorDelDetalle error={respuesta.error} />} />

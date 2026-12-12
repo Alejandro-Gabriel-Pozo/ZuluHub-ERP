@@ -4,6 +4,8 @@ const ARCHIVO_DE_PRUEBAS = "test/integracion/venta-sin-emision-puntos-y-concepto
 const ARCHIVO_DE_PRUEBAS_DE_LOS_VINCULOS = "test/integracion/venta-sin-emision-vinculos.test.ts";
 const ARCHIVO_DE_PRUEBAS_DE_LA_IMPORTACION =
   "test/integracion/venta-sin-emision-importacion.test.ts";
+const ARCHIVO_DE_PRUEBAS_DE_LA_EXPORTACION =
+  "test/integracion/venta-sin-emision-exportacion.test.ts";
 const ARCHIVO_DE_PRUEBAS_DEL_COMPROBANTE =
   "test/integracion/venta-sin-emision-comprobantes.test.ts";
 
@@ -153,6 +155,19 @@ export const DECLARACIONES = {
       prueba: {
         archivo: ARCHIVO_DE_PRUEBAS_DE_LA_IMPORTACION,
         it: "confirmar dos veces el mismo lote deja uno solo: la segunda devuelve yaEstaba y no escribe ni audita",
+      },
+    },
+  },
+  // CVC-5: lee y deja su registro de auditoría; no cambia ningún comprobante. Sin acción nueva: `ventas_cargadas.exportar` (gerente y administrador; DEC-CVC-043).
+  exportarComprobantesCargados: {
+    accion: "ventas_cargadas.exportar",
+    repeticion: {
+      regla: "NO_APLICA",
+      motivo:
+        "Es una lectura: repetirla devuelve las mismas filas y no cambia ningún comprobante; cada exportación deja su propio registro de auditoría (quién, cuándo, la sucursal, el período y cuántas filas, sin los datos).",
+      prueba: {
+        archivo: ARCHIVO_DE_PRUEBAS_DE_LA_EXPORTACION,
+        it: "exportar dos veces el mismo período da las mismas filas, deja dos registros de auditoría sin los datos y no cambia ningún comprobante",
       },
     },
   },
