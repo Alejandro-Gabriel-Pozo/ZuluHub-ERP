@@ -721,5 +721,49 @@
     "fuente": {
       "decision": "DEC-RES-041"
     }
+  },
+  "reservas.cargar_reserva.titulo": {
+    "porDefecto": "Cargar reserva",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-043"
+    }
+  },
+  "reservas.cargar_reserva.huesped": {
+    "porDefecto": "Huésped",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-043"
+    }
+  },
+  "reservas.cargar_reserva.habitacion_n": {
+    "porDefecto": "Habitación {n}",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-043"
+    },
+    "marcadores": ["n"]
+  },
+  "reservas.cargar_reserva.adultos": {
+    "porDefecto": "Adultos",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-043"
+    }
+  },
+  "reservas.cargar_reserva.menores": {
+    "porDefecto": "Menores",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-043"
+    }
+  },
+  "reservas.cargar_reserva.ocupantes": {
+    "porDefecto": "Ocupantes: {n}. Plazas: {m}.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-043"
+    },
+    "marcadores": ["n", "m"]
   }
 }

@@ -2,6 +2,7 @@ import { DATOS_DE_ADMINISTRACION } from "./registro-de-administracion";
 import { DATOS_DE_CAJA } from "./registro-de-caja";
 import { DATOS_DE_CIERRE } from "./registro-de-cierre";
 import { DATOS_DE_CLIENTES } from "./registro-de-clientes";
+import { DATOS_DE_CARGAR_RESERVA } from "./registro-de-cargar-reserva";
 import { DATOS_DE_CARTA } from "./registro-de-carta";
 import { DATOS_DE_PORTAL } from "./registro-de-portal";
 import { DATOS_DE_COMANDAS } from "./registro-de-comandas";
@@ -96,6 +97,7 @@ export const FRAGMENTOS_DEL_REGISTRO = {
   productos: DATOS_DE_PRODUCTOS,
   recetas: DATOS_DE_RECETAS,
   reservas: DATOS_DE_RESERVAS,
+  "cargar-reserva": DATOS_DE_CARGAR_RESERVA,
   salon: DATOS_DE_SALON,
   "stock-conteo": DATOS_DE_STOCK_CONTEO,
   "stock-lotes": DATOS_DE_STOCK_LOTES,
@@ -137,6 +139,7 @@ export const REGISTRO_DE_DATOS = {
   ...DATOS_DE_PRODUCTOS,
   ...DATOS_DE_RECETAS,
   ...DATOS_DE_RESERVAS,
+  ...DATOS_DE_CARGAR_RESERVA,
   ...DATOS_DE_SALON,
   ...DATOS_DE_STOCK_CONTEO,
   ...DATOS_DE_STOCK_LOTES,

@@ -7,3 +7,4 @@ export const RUTA_DE_BLOQUEOS = "/reservas/bloqueos";
 export const RUTA_DE_ARMADOS = "/reservas/armados";
 export const RUTA_DE_CAMAS = "/reservas/camas";
 export const RUTA_DE_CALENDARIO = "/reservas/calendario";
+export const RUTA_DE_CARGAR_RESERVA = "/reservas/cargar-reserva";

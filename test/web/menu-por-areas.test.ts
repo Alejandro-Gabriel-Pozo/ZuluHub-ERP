@@ -330,6 +330,15 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "reservas.calendario.titulo",
       ],
       [
+        "cargar-reserva",
+        "ventas",
+        "reservas",
+        "reservas",
+        "estadias.crear",
+        "/reservas/cargar-reserva",
+        "reservas.cargar_reserva.titulo",
+      ],
+      [
         "habitaciones",
         "ventas",
         "reservas",
@@ -868,6 +877,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
     "impresoras",
     "comandas",
     "calendario",
+    "cargar-reserva",
     "habitaciones",
     "tipos-de-habitacion",
     "bloqueos",

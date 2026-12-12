@@ -57,3 +57,16 @@ export async function esBloqueoDeLaSucursal(
   const bloqueos = await bloqueosDeLaSucursal(d, contexto, sucursalId);
   return bloqueos.ok ? ok(bloqueos.valor.some((b) => b.bloqueo.id === bloqueoId)) : bloqueos;
 }
+
+/** ¿Cada habitación pedida es de la sucursal? Se lee la lista UNA vez (una reserva lleva hasta veinte). Si la lista no se puede leer, sale el error de la lectura. */
+export async function sonHabitacionesDeLaSucursal(
+  d: DependenciasDeReservasWeb,
+  contexto: ContextoOperativo,
+  sucursalId: string,
+  habitacionIds: readonly string[],
+): Promise<Resultado<boolean, unknown>> {
+  const habitaciones = await habitacionesDeLaSucursal(d, contexto, sucursalId);
+  if (!habitaciones.ok) return habitaciones;
+  const propias = new Set(habitaciones.valor.map((h) => h.habitacion.id));
+  return ok(habitacionIds.every((id) => propias.has(id)));
+}
