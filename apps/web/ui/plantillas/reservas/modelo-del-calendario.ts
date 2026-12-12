@@ -17,7 +17,7 @@ import {
   posicionDeLaBarra,
 } from "./fechas-del-calendario";
 import { puede, type OfertasDeLaPantalla } from "./modelo-de-reservas";
-import { RUTA_DE_BLOQUEOS, RUTA_DE_CALENDARIO } from "./rutas-de-reservas";
+import { RUTA_DE_BLOQUEOS, RUTA_DE_CALENDARIO, RUTA_DE_CARGAR_RESERVA } from "./rutas-de-reservas";
 import {
   paraBuscar,
   type BarraDelCalendario,
@@ -347,6 +347,9 @@ export function armarElCalendario(
     mes: enlace("reservas.calendario.mes", direccion("mes", ancla)),
     bloquear: puede(ofertas.crearBloqueo)
       ? enlace("reservas.calendario.bloquear", RUTA_DE_BLOQUEOS)
+      : null,
+    nuevaReserva: puede(ofertas.crearReserva)
+      ? enlace("reservas.calendario.nueva_reserva", RUTA_DE_CARGAR_RESERVA)
       : null,
     cuadros: cuadrosDeHoy(datos, d),
     dias: datos.noches.map((fecha, i) => {

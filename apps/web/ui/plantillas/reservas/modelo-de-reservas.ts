@@ -81,6 +81,7 @@ export type OfertasDeLaPantalla = Readonly<{
   editarCama: boolean;
   desactivarCama: boolean;
   reactivarCama: boolean;
+  crearReserva: boolean;
 }>;
 
 /** Los campos de la capacidad, en el orden de la maqueta: el nombre con el que viajan en el formulario y su texto. */

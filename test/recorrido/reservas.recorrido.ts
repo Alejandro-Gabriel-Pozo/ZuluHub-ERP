@@ -271,7 +271,9 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     // Los cuadros de hoy no traen «Opciones abiertas» y el único que no filtra es el de la ocupación.
     expect(await principal.getByRole("button", { name: /^Ocupación de hoy/ }).count()).toBe(1);
     expect(await principal.getByText("Opciones abiertas").count()).toBe(0);
-    expect(await principal.getByRole("button", { name: "Nueva reserva" }).count()).toBe(0);
+    expect(await principal.getByRole("link", { name: "Nueva reserva" }).getAttribute("href")).toBe(
+      "/reservas/cargar-reserva",
+    );
     // El bloqueo se dibuja en la «101» y su ventana lleva el motivo y el enlace a «Bloqueos», sin acciones.
     await grilla.getByRole("button", { name: /^Bloqueo.*Arreglo.*101/ }).click();
     const bloqueo = pagina.getByRole("dialog", { name: "Bloqueo · 101" });

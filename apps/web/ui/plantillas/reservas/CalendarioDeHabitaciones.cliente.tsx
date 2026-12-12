@@ -234,6 +234,11 @@ export function CalendarioDeHabitaciones({
             {c.bloquear.texto}
           </a>
         )}
+        {c.nuevaReserva === null ? null : (
+          <a className={estilos["enlace"]} href={c.nuevaReserva.href}>
+            {c.nuevaReserva.texto}
+          </a>
+        )}
       </div>
       <div className={estilos["filtros"]}>
         <div className={estilos["buscador"]}>

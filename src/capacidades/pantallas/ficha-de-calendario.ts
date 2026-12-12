@@ -82,6 +82,12 @@ export const FICHA_DE_CALENDARIO = {
       hace: { navega: "/reservas/bloqueos" },
       sinPermiso: "AUSENTE",
     },
+    {
+      id: "nueva_reserva",
+      texto: "reservas.calendario.nueva_reserva",
+      hace: { navega: "/reservas/cargar-reserva" },
+      sinPermiso: "AUSENTE",
+    },
   ],
   estados: { ERROR: "GENERICO", SIN_PERMISO: "GENERICO" },
   textos: {
@@ -98,6 +104,7 @@ export const FICHA_DE_CALENDARIO = {
     "reservas.calendario.semana": de("enlace de la vista"),
     "reservas.calendario.mes": de("enlace de la vista"),
     "reservas.calendario.bloquear": de("enlace a la pantalla «Bloqueos»"),
+    "reservas.calendario.nueva_reserva": de("enlace a la pantalla «Cargar reserva»"),
     "reservas.calendario.ocupacion_de_hoy": de(USO_DEL_MODELO, "cuadro de arriba"),
     "reservas.calendario.llegadas_hoy": de(USO_DEL_MODELO, "cuadro de arriba"),
     "reservas.calendario.salidas_hoy": de(USO_DEL_MODELO, "cuadro de arriba"),

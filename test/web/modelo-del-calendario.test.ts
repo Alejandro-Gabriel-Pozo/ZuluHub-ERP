@@ -158,7 +158,7 @@ const DATOS: DatosDelCalendario = {
     { id: "b1", habitacionId: "h101", desde: "2026-12-08", hasta: "2026-12-10", motivo: "Pintura" },
   ],
 };
-const OFERTAS = { crearBloqueo: true };
+const OFERTAS = { crearBloqueo: true, crearReserva: true };
 const armar = (
   datos: Partial<DatosDelCalendario> = {},
   ofertas: Parameters<typeof armarElCalendario>[1] = OFERTAS,
@@ -434,6 +434,15 @@ describe("el calendario armado", () => {
     });
     expect(armar({}, { crearBloqueo: false }).bloquear).toBeNull();
     expect(armar({}, {}).bloquear).toBeNull();
+  });
+
+  it("«Nueva reserva» es un enlace a «Cargar reserva» y sale solo con la oferta de cargar reservas", () => {
+    expect(armar().nuevaReserva).toEqual({
+      texto: "Nueva reserva",
+      href: "/reservas/cargar-reserva",
+    });
+    expect(armar({}, { crearReserva: false }).nuevaReserva).toBeNull();
+    expect(armar({}, {}).nuevaReserva).toBeNull();
   });
 
   it("la leyenda trae los estados que se dibujan, el grupo y el bloqueo", () => {
