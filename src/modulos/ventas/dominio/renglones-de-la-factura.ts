@@ -27,6 +27,11 @@ import type { PeriodoDeServicio } from "./periodo-de-servicio";
  * - **La promoción no se desglosa ni se agrupa**: sale como lo armó quien la creó (un renglón, cantidad 1, total del paquete). No se la reconoce por
  *   su forma sino por su descripción: la de la promoción lleva habitación, nombre y fechas, así que dos renglones de promoción nunca son iguales y
  *   nunca se juntan.
+ * - **Una noche sin cargo no sale en la factura** (PF-4, decisión del dueño, Q-PF-6): el renglón de una estadía con precio unitario EXACTAMENTE cero
+ *   no se manda a fiscal. Se omite solo de lo que se factura e imprime: la línea y el ejemplar del ticket y la auditoría de la cortesía siguen
+ *   existiendo, nada se borra. Como aporta cero al total y al IVA, el total que fiscal recalcula es el mismo. Se mira el precio y no el importe ya
+ *   redondeado: un renglón de precio mínimo cuyo importe redondea a cero SÍ se manda, para no cambiar el total exacto. Solo estadías: un ticket
+ *   sin período no se toca (perfil `GENERAL` del brief).
  * - **Falla cerrado**: si la suma de cantidades se saliera del rango, esas líneas quedan separadas; jamás se pierde ni se trunca una línea.
  * - El precio se compara en su forma canónica (`100` y `100.000000` son el mismo precio) y los renglones que no se juntan conservan sus textos tal
  *   como llegaron de la base.
@@ -55,18 +60,18 @@ export type RenglonDeLaFactura = Readonly<{
 }>;
 
 /**
- * La clave que dice «es el mismo renglón de la estadía»: lo que se imprime y lo que multiplica. El precio se pasa por su forma canónica; si no se
- * pudiera leer (no debería pasar: viene de la base) la clave usa el texto tal cual y no junta nada con otro precio distinto.
+ * El precio leído una sola vez: su forma canónica (`100` y `100.000000` son el mismo precio) y si es exactamente cero. `null` si no se puede leer
+ * (no debería pasar: viene de la base): un precio ilegible no se pierde ni se oculta, no se omite ni se junta con otro, y fiscal lo rechazará con
+ * `DATO_DE_FACTURA_INVALIDO`. Cualquier otro fallo es un defecto y se propaga.
  */
-function claveDelRenglon(r: RenglonDeLaFactura): string {
-  let precio = r.precioUnitario;
+function leerElPrecio(texto: string): Readonly<{ canonico: string; esCero: boolean }> | null {
   try {
-    precio = precioUnitarioATexto(precioUnitarioDesdeTexto(r.precioUnitario));
+    const precio = precioUnitarioDesdeTexto(texto);
+    return { canonico: precioUnitarioATexto(precio), esCero: precio.unidades === 0n };
   } catch (error) {
-    // Un precio ilegible no se pierde ni se oculta: la clave usa su texto y fiscal lo rechazará con `DATO_DE_FACTURA_INVALIDO`. Cualquier otro fallo es un defecto.
     if (!(error instanceof ErrorDeValor)) throw error;
+    return null;
   }
-  return JSON.stringify([r.descripcion, r.unidad, precio, r.alicuota]);
 }
 
 /** La suma de dos cantidades en texto; `null` si alguna no se puede leer o la suma se sale del rango (entonces no se juntan). */
@@ -97,7 +102,14 @@ export function renglonesDeLaFactura(
       salida.push(renglon);
       continue;
     }
-    const clave = claveDelRenglon(renglon);
+    const precio = leerElPrecio(r.precioUnitario);
+    if (precio?.esCero === true) continue;
+    const clave = JSON.stringify([
+      renglon.descripcion,
+      renglon.unidad,
+      precio?.canonico ?? r.precioUnitario,
+      renglon.alicuota,
+    ]);
     const posicion = dondeQuedo.get(clave);
     if (posicion !== undefined) {
       const anterior = salida[posicion] as RenglonDeLaFactura;

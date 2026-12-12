@@ -200,6 +200,69 @@ describe("renglonesDeLaFactura: una estadía sale con una línea por cada precio
   });
 });
 
+describe("renglonesDeLaFactura: una noche sin cargo no sale en la factura (PF-4, Q-PF-6)", () => {
+  it("el renglón de precio cero de una estadía se omite y las noches pagas quedan agrupadas", () => {
+    const r = renglonesDeLaFactura(
+      [noche(), noche({ precioUnitario: "0.000000" }), noche()],
+      MAXIMO,
+    );
+    expect(r.map((x) => [x.cantidad, x.precioUnitario])).toEqual([["2.0000", "100.000000"]]);
+  });
+
+  it("cero escrito de cualquier forma es cero; un precio mínimo NO es cero y se manda (no cambia el total exacto)", () => {
+    const r = renglonesDeLaFactura(
+      [
+        noche({ precioUnitario: "0" }),
+        noche({ precioUnitario: "0.00" }),
+        noche({ precioUnitario: "0.000001" }),
+      ],
+      MAXIMO,
+    );
+    expect(r.map((x) => x.precioUnitario)).toEqual(["0.000001"]);
+  });
+
+  it("un precio ilegible no se omite (no se oculta lo que no se puede leer)", () => {
+    const r = renglonesDeLaFactura([noche({ precioUnitario: "abc" })], MAXIMO);
+    expect(r.map((x) => x.precioUnitario)).toEqual(["abc"]);
+  });
+
+  it("un defecto al leer el precio no se traga: se propaga", () => {
+    const sinTexto = noche({ precioUnitario: undefined as unknown as string });
+    expect(() => renglonesDeLaFactura([sinTexto], MAXIMO)).toThrow();
+  });
+
+  it("solo estadías: la línea de precio cero de un ticket sin período se manda como siempre", () => {
+    const r = renglonesDeLaFactura(
+      [producto(), producto({ descripcion: "Postre de la casa", precioUnitario: "0.000000" })],
+      MAXIMO,
+    );
+    expect(r.map((x) => x.descripcion)).toEqual(["Pan de campo", "Postre de la casa"]);
+  });
+
+  it("si todas las noches son sin cargo no queda ningún renglón (ese ticket es una cortesía total y no se factura)", () => {
+    expect(
+      renglonesDeLaFactura(
+        [noche({ precioUnitario: "0.000000" }), noche({ precioUnitario: "0.000000" })],
+        MAXIMO,
+      ),
+    ).toEqual([]);
+  });
+
+  it("una promoción nunca genera renglón en cero: su renglón de cantidad 1 con el total del paquete sale", () => {
+    const r = renglonesDeLaFactura(
+      [
+        noche({
+          descripcion: "Alojamiento Hab. 12 · Promo 3x1 · 3 noches (10/12 al 13/12)",
+          precioUnitario: "200.000000",
+          periodo: periodo("2026-12-10", "2026-12-13"),
+        }),
+      ],
+      MAXIMO,
+    );
+    expect(r).toHaveLength(1);
+  });
+});
+
 describe("renglonesDeLaFactura: un ticket sin período sale renglón por renglón, como siempre", () => {
   it("dos líneas iguales de pan NO se juntan y conservan sus textos tal como llegaron", () => {
     const entrada = [producto({ cantidad: "2.0000" }), producto({ cantidad: "2.0000" })];
@@ -279,8 +342,10 @@ describe("renglonesDeLaFactura: el total no cambia (propiedad)", () => {
           totalDe(datos.map((d) => ({ precioUnitario: d.precio, cantidad: d.cantidad }))),
         );
         expect(salida.length).toBeLessThanOrEqual(entrada.length);
-        // Un renglón por cada precio distinto: ni uno más, ni uno menos.
-        expect(salida.length).toBe(new Set(datos.map((d) => d.precio)).size);
+        // Un renglón por cada precio distinto: ni uno más, ni uno menos. El precio cero no sale (noche sin cargo) y aporta cero al total.
+        const preciosPagos = new Set(datos.map((d) => d.precio).filter((p) => p !== "0.000000"));
+        expect(salida.length).toBe(preciosPagos.size);
+        expect(salida.some((x) => x.precioUnitario === "0.000000")).toBe(false);
       }),
     );
   });
