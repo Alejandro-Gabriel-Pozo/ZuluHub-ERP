@@ -72,7 +72,8 @@ export function armarCrearReserva(dependencias: DependenciasDeReservas) {
       nota = n.valor;
     }
     const pedidas: Pedida[] = [];
-    for (const h of entrada.habitaciones) {
+    const lista: readonly EntradaDeCrearEstadia[] = entrada.habitaciones;
+    for (const h of lista) {
       if (!ES_UUID.test(h.id) || !ES_UUID.test(h.habitacionId))
         return err("IDENTIFICADOR_INVALIDO");
       const noches = nochesDeLaEstadia(h.entrada, h.salida);
