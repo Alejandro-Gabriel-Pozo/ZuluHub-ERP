@@ -147,7 +147,7 @@ export const DECLARACIONES = {
       regla: "SIN_CAMBIOS",
       prueba: {
         archivo: DE_LAS_ESTADIAS,
-        it: "editar una estadía con lo que ya tiene devuelve yaEstaba sin escribir ni auditar, aunque la versión sea vieja",
+        it: "corrige los datos con control de versión; lo mismo que ya tiene es yaEstaba aunque la versión sea vieja; una estadía cerrada no se edita",
       },
     },
   },
@@ -157,7 +157,7 @@ export const DECLARACIONES = {
       regla: "SIN_CAMBIOS",
       prueba: {
         archivo: DE_LAS_ESTADIAS,
-        it: "reprogramar una estadía a lo que ya tiene devuelve yaEstaba sin escribir ni auditar, aunque la versión sea vieja",
+        it: "confirmada: cambia fechas y habitación, libera lo anterior y ocupa lo nuevo; pedir lo mismo es yaEstaba aunque la versión sea vieja",
       },
     },
   },
@@ -167,7 +167,7 @@ export const DECLARACIONES = {
       regla: "YA_ESTABA",
       prueba: {
         archivo: DE_LAS_ESTADIAS,
-        it: "registrar la entrada dos veces: la segunda devuelve yaEstaba y no escribe ni audita",
+        it: "la entrada rige desde el día de la entrada hasta la noche anterior a la salida; registrarla dos veces es yaEstaba (una sola auditoría, también a la vez)",
       },
     },
   },
@@ -177,7 +177,7 @@ export const DECLARACIONES = {
       regla: "YA_ESTABA",
       prueba: {
         archivo: DE_LAS_ESTADIAS,
-        it: "registrar la salida dos veces: la segunda devuelve yaEstaba y no escribe ni audita",
+        it: "registrar la salida dos veces: la segunda devuelve yaEstaba y no escribe ni audita; sin haber entrado no se puede",
       },
     },
   },
@@ -187,7 +187,7 @@ export const DECLARACIONES = {
       regla: "YA_ESTABA",
       prueba: {
         archivo: DE_LAS_ESTADIAS,
-        it: "cancelar una estadía dos veces: la segunda devuelve yaEstaba y no escribe ni audita",
+        it: "cancelar libera todas las noches (se pueden volver a vender), exige motivo y repetirlo es yaEstaba",
       },
     },
   },
@@ -197,7 +197,7 @@ export const DECLARACIONES = {
       regla: "YA_ESTABA",
       prueba: {
         archivo: DE_LAS_ESTADIAS,
-        it: "marcar que no se presentó dos veces: la segunda devuelve yaEstaba y no escribe ni audita",
+        it: "«no se presentó» recién desde el día de la entrada; libera todas las noches; repetirlo es yaEstaba",
       },
     },
   },
