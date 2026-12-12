@@ -2481,6 +2481,12 @@
       "tramo": "CVC-3: pantalla de carga y detalle de «Comprobantes de venta cargados».",
       "vence": "2027-03-05"
     },
+    "venta_sin_emision.exportarComprobantesCargados": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "CVC-5-1 entrega el servidor de la exportación del subdiario (consulta, armado del archivo y ruta de descarga); el botón «Exportar» de la lista es CVC-5-2.",
+      "tramo": "CVC-5-2: botón «Exportar» en la lista de comprobantes cargados.",
+      "vence": "2027-02-26"
+    },
     "venta_sin_emision.huecosDeNumeracion": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "Control de huecos de numeración de «Comprobantes de venta cargados» (CVC-4a-2): solo informa. La pantalla de controles es de CVC-3. El módulo sigue en desarrollo, sin permisos para nadie.",
