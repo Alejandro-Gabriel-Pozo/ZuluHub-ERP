@@ -4,7 +4,7 @@
   "quien": "dueño",
   "tipo": "PERMISOS",
   "estado": "CONFIRMADA",
-  "decision": "Bloqueos de habitación: un solo tipo de bloqueo con motivo obligatorio; permisos separados para bloquear (gerente, administrador y operador) y para levantar (gerente y administrador), los dos delegables (sin piso «solo gerente») para que el gerente pueda dárselos al operador o a un rol propio; levantar un bloqueo en curso lo levanta desde hoy y las noches ya pasadas quedan bloqueadas («Levantado desde el …»). Condición del dueño: «mientras se le pueda delegar todo al operador».",
-  "que_cambia": "Acciones nuevas bloqueos.ver, bloqueos.crear y bloqueos.levantar en el módulo reservas; tablas bloqueo y ocupacion_de_agenda (migración 0172). Revertir: sacar las tres acciones y la migración (sin datos que migrar mientras el módulo esté en desarrollo).",
-  "donde": "Decisión del dueño del 12/12/2026 sobre la maqueta v6 de Reservas, trasladada por el orquestador a la sesión de Reservas; bloqueos.ver es SUPUESTO de la sesión (toda consulta pide su acción) para los tres roles."
+  "decision": "Bloqueos de habitación: un solo tipo, con motivo; bloquear (los tres roles) y levantar (gerente y administrador) son permisos separados y delegables; levantar en curso rige desde hoy.",
+  "que_cambia": "Acciones nuevas bloqueos.ver, bloqueos.crear y bloqueos.levantar en el módulo reservas; tablas bloqueo y ocupacion_de_agenda (migración 0172). Revertir: sacar las tres acciones y la migración (sin datos mientras el módulo esté en desarrollo).",
+  "donde": "Decisión del dueño del 12/12/2026 sobre la maqueta v6 de Reservas («mientras se le pueda delegar todo al operador»), trasladada por el orquestador. bloqueos.ver es SUPUESTO de la sesión (toda consulta pide su acción)."
 }

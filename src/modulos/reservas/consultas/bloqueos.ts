@@ -4,13 +4,11 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { comprobarQueOpera } from "../../../contexto/estados";
 import { sucursalId as aSucursalId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
-import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
 import { ES_UUID, hoyDelPedido } from "../casos-de-uso/comun";
 import type { DependenciasDeReservas } from "../casos-de-uso/contrato";
 import type { ErrorDeReservas } from "../casos-de-uso/errores";
-import { diasEntre } from "../dominio/bloqueos";
 import type { BloqueoDeLaLista } from "../persistencia/repositorio-de-bloqueos";
 import { DECLARACIONES_DE_CONSULTAS_DE_RESERVAS as D } from "./declaraciones";
 
@@ -90,7 +88,7 @@ export function crearConsultasDeBloqueos(dependencias: DependenciasDeReservas) {
               bloqueo,
               estado:
                 bloqueo.levantadoDesde === null ? ("VIGENTE" as const) : ("LEVANTADO" as const),
-              noches: diasEntre(bloqueo.desde as FechaCivil, bloqueo.hasta as FechaCivil),
+              noches: bloqueo.noches,
             })),
           );
         },

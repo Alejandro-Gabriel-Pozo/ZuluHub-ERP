@@ -280,12 +280,13 @@ describe.skipIf(base === null)("reservas: bloqueos", () => {
       const hab = await habitacion();
       valor(await bloquear(hab, { desde: dia(5), hasta: dia(8) }));
       const antes = await contar("select count(*) as n from bloqueo where recurso_id = $1", [hab]);
-      for (const [desde, hasta] of [
+      const choques: [string, string][] = [
         [dia(5), dia(8)],
         [dia(7), dia(9)],
         [dia(4), dia(6)],
         [dia(1), dia(30)],
-      ]) {
+      ];
+      for (const [desde, hasta] of choques) {
         const pedido = id();
         expect(error(await bloquear(hab, { id: pedido, desde, hasta })), `${desde} ${hasta}`).toBe(
           "RECURSO_OCUPADO",

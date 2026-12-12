@@ -42,6 +42,8 @@ export type BloqueoDeLaLista = Bloqueo &
   Readonly<{
     /** El nombre de la habitación bloqueada. */
     habitacion: string;
+    /** Las noches que cubre el bloqueo cargado (`hasta` − `desde`; la base las cuenta). */
+    noches: number;
   }>;
 
 /**
@@ -205,6 +207,7 @@ export function crearRepositorioDeBloqueos(db: Kysely<ReservasDb>): RepositorioD
           "b.levantado_por as levantado_por",
           "b.version as version",
           "r.nombre as habitacion",
+          sql<number>`(b.hasta - b.desde)::int`.as("noches"),
         ])
         .where("b.empresa_id", "=", empresa);
       if (sucursales !== null) consulta = consulta.where("b.sucursal_id", "in", sucursales);
@@ -224,7 +227,7 @@ export function crearRepositorioDeBloqueos(db: Kysely<ReservasDb>): RepositorioD
         .orderBy(sql`lower(r.nombre)`)
         .orderBy("b.id")
         .execute();
-      return filas.map((f) => ({ ...aBloqueo(f), habitacion: f.habitacion }));
+      return filas.map((f) => ({ ...aBloqueo(f), habitacion: f.habitacion, noches: f.noches }));
     },
   };
 }
