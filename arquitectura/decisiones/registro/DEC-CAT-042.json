@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-042",
+  "fecha": "2026-12-12",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "En «Portal», con la variante B desaparecen los cuatro campos Izquierda, Arriba, Ancho y Alto de cada sucursal: la zona nace con una caja por defecto (30 % × 22 % en el primer lugar libre de una grilla de 3 × 4, solo con la B) y se acomoda arrastrándola en la vista previa, que pasa a la derecha y fija en pantalla ancha y antes de las sucursales en celular.",
+  "que_cambia": "Cada sucursal en la B es una fila corta (nombre y «Ocultar» o «Volver a mostrar»). Sin la imagen guardada las cajas se ven pero no se arrastran: hay que guardar la dirección de la imagen una vez. El servidor y la base no cambian: siguen validando rango, que la zona quepa en la imagen y una zona por sucursal.",
+  "donde": "src/capacidades/vocabulario/textos-del-portal.ts (se van portal.izquierda, portal.arriba, portal.ancho y portal.alto); maqueta aprobada por el dueño el 12/12/2026 («Portal sí», vía Padre)"
+}
