@@ -1,11 +1,9 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { sucursalId, type PersonaId } from "../../../primitivas/identificadores/marca";
-import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
+import { err, ok } from "../../../primitivas/resultado/resultado";
 import {
   celdasDeFigura,
-  rectanguloDeFigura,
   seCruzan,
-  tipoDeFigura,
   type RectanguloDeFigura,
   type TipoDeFigura,
 } from "../dominio/figuras";
@@ -18,67 +16,17 @@ import {
 } from "./mesas-en-el-plano";
 import { exigirAlcance, exigirUuid, prepararComando, traducir } from "./comun";
 import type { DependenciasDeSalon, TxDeSalon } from "./contrato";
-import type { ErrorDeSalon } from "./errores";
-
-type R<S> = Resultado<S, ErrorDeSalon>;
-
-/** Lo más que se guarda de una vez (lista de permitidos del tamaño del pedido): el plano tiene 14 × 9 casillas, no hay más figuras que eso. */
-export const MAXIMO_DE_CAMBIOS_DEL_PLANO = 100;
-
-type Medidas = Readonly<{ columna: number; fila: number; ancho: number; alto: number }>;
-
-/** Un cambio del plano, tal como lo manda la pantalla. El `figuraId` de una figura nueva lo elige la pantalla: es la idempotencia del alta. */
-export type CambioDelPlano =
-  | (Medidas & Readonly<{ accion: "CREAR"; figuraId: string; tipo: string }>)
-  | (Medidas & Readonly<{ accion: "CAMBIAR"; figuraId: string; versionEsperada: number }>)
-  | Readonly<{ accion: "QUITAR"; figuraId: string; versionEsperada: number }>;
-
-export type EntradaDeGuardarElPlano = Readonly<{
-  sucursalId: string;
-  cambios: readonly (CambioDelPlano | CambioDeMesaDelPlano)[];
-}>;
-
-export type SalidaDeGuardarElPlano = Readonly<{
-  figuras: readonly Readonly<{ figuraId: string; version: number; yaExistia: boolean }>[];
-  mesas: readonly Readonly<{ mesaId: string; version: number; yaExistia: boolean }>[];
-}>;
-
-type Previsto =
-  | Readonly<{
-      tipo: "CREAR";
-      id: string;
-      figura: TipoDeFigura;
-      rect: RectanguloDeFigura;
-      existente: FiguraDeSalon | null;
-    }>
-  | Readonly<{
-      tipo: "CAMBIAR";
-      id: string;
-      rect: RectanguloDeFigura;
-      actual: FiguraDeSalon;
-      version: number;
-    }>
-  | Readonly<{ tipo: "QUITAR"; id: string; actual: FiguraDeSalon; version: number }>;
-
-const mismoRectangulo = (a: RectanguloDeFigura, b: RectanguloDeFigura): boolean =>
-  a.columna === b.columna && a.fila === b.fila && a.ancho === b.ancho && a.alto === b.alto;
-
-const rectDe = (f: FiguraDeSalon): RectanguloDeFigura => ({
-  columna: f.columna,
-  fila: f.fila,
-  ancho: f.ancho,
-  alto: f.alto,
-});
-
-const paraAuditar = (tipo: string, r: RectanguloDeFigura) => ({
-  tipo,
-  columna: r.columna,
-  fila: r.fila,
-  ancho: r.ancho,
-  alto: r.alto,
-});
-
-const esEntero = (n: unknown): n is number => Number.isSafeInteger(n);
+import {
+  MAXIMO_DE_CAMBIOS_DEL_PLANO,
+  mismoRectangulo,
+  paraAuditar,
+  preverLasFiguras,
+  rectDe,
+  type CambioDelPlano,
+  type EntradaDeGuardarElPlano,
+  type R,
+  type SalidaDeGuardarElPlano,
+} from "./previsto-de-figuras";
 
 /**
  * `guardarElPlano` (etapa 2 del plano vivo; PR 1: las figuras): crea, cambia de lugar o de tamaño y quita figuras del plano de la sucursal, TODO O NADA en una transacción: si un cambio no entra, no se guarda ninguno
@@ -134,54 +82,9 @@ async function guardar(
   if (!deMesas.ok) return deMesas;
 
   // 1. Se valida TODO antes de escribir.
-  const previstos: Previsto[] = [];
-  for (const cambio of cambios) {
-    const actual = existentes.get(cambio.figuraId) ?? null;
-    if (actual !== null && actual.sucursalId !== sucursal) return err("FIGURA_NO_ENCONTRADA");
-    switch (cambio.accion) {
-      case "CREAR": {
-        const tipo = tipoDeFigura(cambio.tipo);
-        if (!tipo.ok) return tipo;
-        const rect = rectanguloDeFigura(tipo.valor, cambio);
-        if (!rect.ok) return rect;
-        previstos.push({
-          tipo: "CREAR",
-          id: cambio.figuraId,
-          figura: tipo.valor,
-          rect: rect.valor,
-          existente: actual,
-        });
-        break;
-      }
-      case "CAMBIAR": {
-        if (actual === null) return err("FIGURA_NO_ENCONTRADA");
-        if (!esEntero(cambio.versionEsperada)) return err("PLANO_PEDIDO_INVALIDO");
-        const rect = rectanguloDeFigura(actual.tipo, cambio);
-        if (!rect.ok) return rect;
-        previstos.push({
-          tipo: "CAMBIAR",
-          id: cambio.figuraId,
-          rect: rect.valor,
-          actual,
-          version: cambio.versionEsperada,
-        });
-        break;
-      }
-      case "QUITAR": {
-        if (actual === null) return err("FIGURA_NO_ENCONTRADA");
-        if (!esEntero(cambio.versionEsperada)) return err("PLANO_PEDIDO_INVALIDO");
-        previstos.push({
-          tipo: "QUITAR",
-          id: cambio.figuraId,
-          actual,
-          version: cambio.versionEsperada,
-        });
-        break;
-      }
-      default:
-        return err("PLANO_PEDIDO_INVALIDO");
-    }
-  }
+  const prevision = preverLasFiguras(cambios, existentes, sucursal);
+  if (!prevision.ok) return prevision;
+  const previstos = prevision.valor;
 
   // 2. Qué hay que escribir de verdad (lo que ya está igual no se escribe ni se audita).
   type Trabajo =

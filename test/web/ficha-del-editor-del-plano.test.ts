@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { OPCIONES } from "../../apps/web/ui/plantillas/salon/modelo-del-editor";
+import { OPCIONES } from "../../apps/web/ui/plantillas/salon/opciones-del-editor";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import { FICHA_DEL_EDITOR_DEL_PLANO } from "../../src/capacidades/pantallas/ficha-del-editor-del-plano";
 import { CATALOGO_DE_TEXTOS } from "../../src/capacidades/vocabulario/catalogo";

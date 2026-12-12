@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import "../propiedades/configuracion";
 import { medidasDelSalon } from "../../src/composicion/mesas-web";
 import {
-  OPCIONES,
   agregar,
   alargar,
   analizar,
@@ -18,9 +17,9 @@ import {
   renumerar,
   sePuedeGirar,
   type EstadoDelEditor,
-  type Opcion,
   type PlanoParaElEditor,
 } from "../../apps/web/ui/plantillas/salon/modelo-del-editor";
+import { OPCIONES, type Opcion } from "../../apps/web/ui/plantillas/salon/opciones-del-editor";
 
 /**
  * El modelo del editor «Armar el salón»: lo nuevo lleva su id, lo guardado su versión, nada sale de la cuadrícula de 14 × 9, las mesas no se giran ni cambian de tamaño, la mesa con cuenta abierta no se toca, lo que se pisa o se
@@ -217,15 +216,15 @@ describe("cambiosParaGuardar", () => {
         numero: 4,
         forma: "REDONDA",
         tamano: "CHICA",
-        columna: expect.any(Number),
-        fila: expect.any(Number),
+        columna: expect.any(Number) as number,
+        fila: expect.any(Number) as number,
       },
       {
         accion: "CREAR",
         figuraId: ID(51),
         tipo: "BARRA",
-        columna: expect.any(Number),
-        fila: expect.any(Number),
+        columna: expect.any(Number) as number,
+        fila: expect.any(Number) as number,
         ancho: 5,
         alto: 2,
       },

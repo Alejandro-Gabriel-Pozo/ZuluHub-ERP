@@ -1,5 +1,5 @@
-import type { ClaveDeTexto } from "../../../../../src/capacidades/vocabulario/catalogo";
 import type { MedidasDelSalon } from "./modelo-del-plano";
+import { opcionDe, type ClaseDeElemento, type Opcion } from "./opciones-del-editor";
 
 /**
  * El modelo del editor «Armar el salón» (etapa 2 del plano vivo; maqueta aprobada «Armar el salón», 11 y 12/12/2026): lo que el gerente arma sobre la cuadrícula y lo que se manda al guardar, y NADA más. Puro: sin React ni
@@ -14,8 +14,6 @@ import type { MedidasDelSalon } from "./modelo-del-plano";
  *  - **Lo nuevo lleva su id desde que se crea** (lo elige el editor una vez): guardar dos veces el mismo plano no duplica nada. Lo ya guardado lleva la versión que se vio.
  *  - **Los números de mesa son de 1 a 99** y el editor propone el menor libre; dos mesas con el mismo número marcan el error.
  */
-
-type ClaseDeElemento = "MESA" | "FIGURA";
 
 export type Elemento = Readonly<{
   /** El id: el del servidor si ya estaba guardado, el que eligió el editor si es nuevo. */
@@ -71,108 +69,7 @@ export type PlanoParaElEditor = Readonly<{
   }>[];
 }>;
 
-/** Una figura de la paleta: lo que se agrega (las mesas toman su tamaño de las medidas del servidor). */
-export type Opcion = Readonly<{
-  id: string;
-  clase: ClaseDeElemento;
-  tipo: string;
-  tamano: string | null;
-  /** Medidas de una figura; las mesas no las llevan. */
-  ancho: number;
-  alto: number;
-  /** Largo mínimo y máximo (en casillas) si se puede alargar y acortar. */
-  largo: Readonly<{ min: number; max: number }> | null;
-  clave: ClaveDeTexto;
-}>;
-
-export const OPCIONES: readonly Opcion[] = [
-  {
-    id: "MESA_REDONDA",
-    clase: "MESA",
-    tipo: "REDONDA",
-    tamano: "CHICA",
-    ancho: 2,
-    alto: 2,
-    largo: null,
-    clave: "salon.texto.plano_figura_mesa_redonda",
-  },
-  {
-    id: "MESA_CUADRADA",
-    clase: "MESA",
-    tipo: "CUADRADA",
-    tamano: "CHICA",
-    ancho: 2,
-    alto: 2,
-    largo: null,
-    clave: "salon.texto.plano_figura_mesa_cuadrada",
-  },
-  {
-    id: "MESA_LARGA",
-    clase: "MESA",
-    tipo: "LARGA",
-    tamano: "MEDIANA",
-    ancho: 4,
-    alto: 2,
-    largo: null,
-    clave: "salon.texto.plano_figura_mesa_larga",
-  },
-  {
-    id: "BARRA",
-    clase: "FIGURA",
-    tipo: "BARRA",
-    tamano: null,
-    ancho: 5,
-    alto: 2,
-    largo: { min: 2, max: 12 },
-    clave: "salon.texto.plano_figura_barra",
-  },
-  {
-    id: "PARED",
-    clase: "FIGURA",
-    tipo: "PARED",
-    tamano: null,
-    ancho: 4,
-    alto: 1,
-    largo: { min: 1, max: 14 },
-    clave: "salon.texto.plano_figura_pared",
-  },
-  {
-    id: "PUERTA",
-    clase: "FIGURA",
-    tipo: "PUERTA",
-    tamano: null,
-    ancho: 2,
-    alto: 2,
-    largo: null,
-    clave: "salon.texto.plano_figura_puerta",
-  },
-  {
-    id: "COLUMNA",
-    clase: "FIGURA",
-    tipo: "COLUMNA",
-    tamano: null,
-    ancho: 1,
-    alto: 1,
-    largo: null,
-    clave: "salon.texto.plano_figura_columna",
-  },
-  {
-    id: "COCINA",
-    clase: "FIGURA",
-    tipo: "COCINA",
-    tamano: null,
-    ancho: 4,
-    alto: 3,
-    largo: null,
-    clave: "salon.texto.plano_figura_cocina",
-  },
-];
-
 const NUMERO_MAXIMO = 99;
-
-/** La opción de la paleta de un elemento (las mesas por su forma; las figuras por su tipo). */
-export const opcionDe = (e: Pick<Elemento, "clase" | "tipo">): Opcion | undefined =>
-  OPCIONES.find((o) => o.clase === e.clase && o.tipo === e.tipo);
 
 /** Las medidas de una mesa por su forma y su tamaño, tal como las entrega el servidor; `null` si no están. */
 const huellaDe = (m: MedidasDelSalon, forma: string, tamano: string) =>

@@ -18,7 +18,7 @@ import { ANCLA_DE_MESA } from "./cuenta-de-mesa";
 type R<S> = Resultado<S, ErrorDeSalon>;
 
 /**
- * Las sillas de una mesa NUEVA que se crea desde el plano: el dominio de capacidad no calcula un valor por defecto, así que son 4 (SUPUESTO declarado en el PR; se corrigen en la pantalla de la mesa). Las mesas existentes
+ * Las sillas de una mesa NUEVA que se crea desde el plano: el dominio de capacidad no calcula un valor por defecto, así que son 4 (SUPUESTO declarado en el PR, DEC-SAL-015; se corrigen en la pantalla de la mesa). Las mesas existentes
  * conservan las suyas.
  */
 export const SILLAS_DE_UNA_MESA_NUEVA_DEL_PLANO = 4;

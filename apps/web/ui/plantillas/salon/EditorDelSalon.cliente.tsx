@@ -4,13 +4,10 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import type { ErrorPublico, Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { Boton } from "../../componentes/Boton.cliente";
-import { Campo } from "../../componentes/Campo";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { LienzoDelPlano } from "./LienzoDelPlano";
 import estilos from "./EditorDelSalon.module.css";
-import { CuerpoDeLaFigura, PatronDeRayas, UNIDAD } from "./DibujoDelPlano";
 import {
-  OPCIONES,
   agregar,
   alargar,
   analizar,
@@ -19,14 +16,14 @@ import {
   cambiosParaGuardar,
   girar,
   mover,
-  opcionDe,
   quitar,
   renumerar,
   sePuedeGirar,
   type EstadoDelEditor,
-  type Opcion,
   type PlanoParaElEditor,
 } from "./modelo-del-editor";
+import { OPCIONES, opcionDe, type Opcion } from "./opciones-del-editor";
+import { CampoDeNumero, Miniatura } from "./PiezasDelEditor.cliente";
 import type { MedidasDelSalon } from "./modelo-del-plano";
 import {
   guardarLaOrientacion,
@@ -47,73 +44,6 @@ export type PropsDelEditorDelSalon = Readonly<{
 const nuevoId = (): string => crypto.randomUUID();
 const conNumero = (plantilla: string, numero: number | null): string =>
   plantilla.replace("{numero}", String(numero ?? ""));
-
-/** La miniatura de una figura de la paleta, dibujada como en el plano. */
-function Miniatura({ opcion, medidas }: Readonly<{ opcion: Opcion; medidas: MedidasDelSalon }>) {
-  const huella =
-    opcion.clase === "MESA"
-      ? medidas.huellas.find((h) => h.forma === opcion.tipo && h.tamano === opcion.tamano)
-      : undefined;
-  const ancho = huella?.ancho ?? opcion.ancho;
-  const alto = huella?.alto ?? opcion.alto;
-  const w = ancho * UNIDAD + 16;
-  const h = alto * UNIDAD + 16;
-  const id = `mini-${opcion.id}`;
-  return (
-    <svg
-      viewBox={`${String(-8)} ${String(-8)} ${String(w)} ${String(h)}`}
-      aria-hidden="true"
-      focusable="false"
-    >
-      <PatronDeRayas id={id} />
-      <CuerpoDeLaFigura
-        idDeRayas={id}
-        e={{
-          clave: opcion.id,
-          clase: opcion.clase,
-          tipo: opcion.tipo,
-          tamano: opcion.tamano,
-          columna: 1,
-          fila: 1,
-          ancho,
-          alto,
-          numero: null,
-          version: null,
-          estado: null,
-          conCuenta: false,
-        }}
-      />
-    </svg>
-  );
-}
-
-/** El número de la mesa elegida: se escribe y, si es de 1 a 99, se aplica (lo que el servidor valida de nuevo al guardar). */
-function CampoDeNumero({
-  valor,
-  etiqueta,
-  deshabilitado,
-  alCambiar,
-}: Readonly<{
-  valor: number;
-  etiqueta: string;
-  deshabilitado: boolean;
-  alCambiar: (n: number) => void;
-}>) {
-  const [escrito, setEscrito] = useState(String(valor));
-  return (
-    <Campo
-      dato="numero-de-mesa"
-      etiqueta={etiqueta}
-      valor={escrito}
-      inputMode="numeric"
-      deshabilitado={deshabilitado}
-      alCambiar={(v) => {
-        setEscrito(v);
-        if (/^[0-9]{1,2}$/.test(v)) alCambiar(Number(v));
-      }}
-    />
-  );
-}
 
 /**
  * «Armar el salón» (etapa 2 del plano vivo; maqueta aprobada «Armar el salón», 11 y 12/12/2026): el gerente arma el plano con figuras sobre una cuadrícula de 14 × 9 y a la derecha ve cómo lo ve el mozo, con la orientación que

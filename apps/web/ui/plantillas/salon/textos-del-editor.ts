@@ -3,7 +3,7 @@ import {
   type DiccionarioResuelto,
 } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { GIROS, type Giro } from "./modelo-de-orientacion";
-import { OPCIONES } from "./modelo-del-editor";
+import { OPCIONES } from "./opciones-del-editor";
 
 /**
  * Los textos de «Armar el salón» (etapa 2 del plano vivo), resueltos en el servidor con el diccionario de la empresa (`salon.texto.plano_*`, con su fuente en `catalogo-salon.ts` y en la ficha del editor). Lo que lleva un
