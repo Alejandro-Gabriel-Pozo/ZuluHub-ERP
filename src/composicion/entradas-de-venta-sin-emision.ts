@@ -138,6 +138,13 @@ const formaDeLaListaDeComprobantes = z.strictObject({
   orden: z.enum(["ASCENDENTE", "DESCENDENTE"]).optional(),
   despuesDe: identificador.optional(),
 });
+/** CVC-5: la exportación. Solo la forma: el período es obligatorio (sin él no hay archivo) y el formato es de una lista cerrada; la fecha real y que `desde` no pase de `hasta` lo decide el caso de uso. */
+const formaDeExportarComprobantes = z.strictObject({
+  sucursalElegida: identificador.optional(),
+  desde: fechaDeFiltro,
+  hasta: fechaDeFiltro,
+  formato: z.enum(["xlsx", "csv"]).optional(),
+});
 const formaDelDetalle = z.strictObject({ comprobanteId: identificador });
 /** CVC-3c-1: las lecturas del formulario de carga. Solo la forma; la fecha real, el rango del número, el largo de la búsqueda y el importe los decide la consulta. */
 const formaDeLosDatosParaCargar = z.strictObject({
@@ -286,6 +293,17 @@ export function entradaDeLaListaDeComprobantes(
   crudo: unknown,
 ): Resultado<EntradaWebDeLaListaDeComprobantes, ErrorDeEntrada> {
   return leer(formaDeLaListaDeComprobantes, crudo ?? {});
+}
+export type EntradaWebDeExportarComprobantes = Readonly<{
+  sucursalElegida?: string | undefined;
+  desde: string;
+  hasta: string;
+  formato?: "xlsx" | "csv" | undefined;
+}>;
+export function entradaDeExportarComprobantes(
+  crudo: unknown,
+): Resultado<EntradaWebDeExportarComprobantes, ErrorDeEntrada> {
+  return leer(formaDeExportarComprobantes, crudo);
 }
 export function entradaDelDetalleDelComprobante(
   crudo: unknown,

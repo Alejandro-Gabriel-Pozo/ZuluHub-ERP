@@ -44,6 +44,10 @@ export type {
   MedioParaElegir,
 } from "./persistencia/lecturas-para-cargar";
 export type {
+  EntradaDeExportarComprobantes,
+  SalidaDeExportarComprobantes,
+} from "./casos-de-uso/exportar-comprobantes";
+export type {
   ComprobanteDeLaLista,
   DetalleDelComprobante,
   EntradaDeLaListaDeComprobantes,

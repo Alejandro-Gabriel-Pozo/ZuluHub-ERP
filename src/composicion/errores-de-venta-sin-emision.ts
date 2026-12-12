@@ -32,6 +32,8 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<
   CAE_INVALIDO: "VENTA_SIN_EMISION_ACCION_NO_PERMITIDA",
   CLAVE_INVALIDA: "VENTA_SIN_EMISION_ACCION_NO_PERMITIDA",
   COMPROBANTE_ILEGIBLE: "VENTA_SIN_EMISION_ACCION_NO_PERMITIDA",
+  // CVC-5: la exportación con más filas que el tope sale con el genérico (sin texto aprobado para «demasiado grande»).
+  EXPORTACION_DEMASIADO_GRANDE: "VENTA_SIN_EMISION_ACCION_NO_PERMITIDA",
   CLAVE_REUTILIZADA: "VENTA_SIN_EMISION_ACCION_NO_PERMITIDA",
   // CVC-7b: sin texto aprobado todavía (los textos de la importación son de 7c): salen con el genérico.
   ARCHIVO_INVALIDO: "VENTA_SIN_EMISION_ACCION_NO_PERMITIDA",

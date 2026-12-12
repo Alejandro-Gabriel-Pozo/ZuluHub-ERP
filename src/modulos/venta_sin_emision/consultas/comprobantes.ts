@@ -112,7 +112,10 @@ export async function entrar(
   tx: TxDeVentaSinEmision,
   contexto: ContextoOperativo,
   dependencias: DependenciasDeVentaSinEmision,
-  accion: "ventas_cargadas.ver" | "ventas_cargadas.cargar" = "ventas_cargadas.ver",
+  accion:
+    | "ventas_cargadas.ver"
+    | "ventas_cargadas.cargar"
+    | "ventas_cargadas.exportar" = "ventas_cargadas.ver",
 ): Promise<R<readonly SucursalDeLaLista[]>> {
   const permiso = await exigirAccion(dependencias.reglas, accion, () =>
     tx.autorizacion.delActor(contexto),
@@ -153,7 +156,7 @@ export function laSucursalDeLaPersona(
   return sucursal === undefined ? err("SUCURSAL_FUERA_DE_ALCANCE") : ok(sucursal);
 }
 
-const aLaLista = (f: FilaDeLaListaDeComprobantes): R<ComprobanteDeLaLista> => {
+export const aLaLista = (f: FilaDeLaListaDeComprobantes): R<ComprobanteDeLaLista> => {
   const tratamiento = tratamientoDelTipo(f.tipo);
   const letra = letraDelTipo(f.tipo);
   const importe = importeConSigno(f.clase, f.total);
