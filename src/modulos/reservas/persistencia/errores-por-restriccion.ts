@@ -1,5 +1,5 @@
 /**
- * Restricción de la base → error de negocio (ADR-004) de los tipos de habitación y las habitaciones (0168). Una prueba compara este mapa con las restricciones reales de las cuatro
+ * Restricción de la base → error de negocio (ADR-004) de los tipos de habitación y las habitaciones (0168 y 0172). Una prueba compara este mapa con las restricciones reales de las seis
  * tablas y con las que lanzan sus disparadores: no puede faltar ni sobrar ninguna. `NO_TRADUCIDA`: red de seguridad sin error de negocio (la decide antes el dominio o el caso de uso);
  * sale como el `ErrorDePersistencia` tipado que ya es, nunca disfrazada.
  */
@@ -54,7 +54,37 @@ export const ERRORES_DE_RESERVAS_POR_RESTRICCION: Readonly<Record<string, string
   categoria_del_recurso_tipo_activo: "TIPO_INACTIVO",
   categoria_inmutable: "NO_TRADUCIDA",
   recurso_inmutable: "NO_TRADUCIDA",
+  // El bloqueo (0172).
+  bloqueo_pkey: "NO_TRADUCIDA",
+  bloqueo_id_empresa_uk: "NO_TRADUCIDA",
+  bloqueo_id_empresa_sucursal_uk: "NO_TRADUCIDA",
+  bloqueo_empresa_fkey: "NO_TRADUCIDA",
+  bloqueo_recurso_fkey: "HABITACION_NO_ENCONTRADA",
+  bloqueo_creado_por_fkey: "NO_TRADUCIDA",
+  bloqueo_levantado_por_fkey: "NO_TRADUCIDA",
+  bloqueo_fechas_ck: "RANGO_DE_NOCHES_INVALIDO",
+  bloqueo_motivo_ck: "MOTIVO_INVALIDO",
+  bloqueo_levantado_ck: "NO_TRADUCIDA",
+  // Su ocupación de agenda: la exclusión es la que impide dos cosas en la misma habitación la misma noche.
+  ocupacion_de_agenda_pkey: "NO_TRADUCIDA",
+  ocupacion_id_empresa_uk: "NO_TRADUCIDA",
+  ocupacion_empresa_fkey: "NO_TRADUCIDA",
+  ocupacion_recurso_fkey: "NO_TRADUCIDA",
+  ocupacion_bloqueo_fkey: "NO_TRADUCIDA",
+  ocupacion_noches_ck: "NO_TRADUCIDA",
+  ocupacion_liberacion_ck: "NO_TRADUCIDA",
+  ocupacion_de_agenda_sin_superposicion: "RECURSO_OCUPADO",
+  // Los lanzan los disparadores del bloqueo y de la ocupación.
+  bloqueo_persona_del_contexto: "NO_TRADUCIDA",
+  bloqueo_nace_vigente: "NO_TRADUCIDA",
+  bloqueo_inmutable: "NO_TRADUCIDA",
+  bloqueo_ya_levantado: "NO_TRADUCIDA",
+  ocupacion_nace_vigente: "NO_TRADUCIDA",
+  ocupacion_del_bloqueo: "NO_TRADUCIDA",
+  ocupacion_inmutable: "NO_TRADUCIDA",
+  ocupacion_una_sola_liberacion: "NO_TRADUCIDA",
   // Los disparadores diferidos que se registran como restricciones.
   categoria_con_capacidad: "NO_TRADUCIDA",
   recurso_con_tipo: "NO_TRADUCIDA",
+  bloqueo_con_ocupacion: "NO_TRADUCIDA",
 };

@@ -2,11 +2,12 @@ import type { DeclaracionDeCasoDeUso } from "../../../capacidades/permisos/decla
 
 const DE_LOS_TIPOS = "test/integracion/reservas-tipos-de-habitacion.test.ts";
 const DE_LAS_HABITACIONES = "test/integracion/reservas-habitaciones.test.ts";
+const DE_LOS_BLOQUEOS = "test/integracion/reservas-bloqueos.test.ts";
 
 /**
- * Los casos de uso de los tipos de habitación y las habitaciones (Reservas, PR-1) y la acción que cada uno exige al guard (cruce X1 de ADR-003), con cómo se repite sin duplicar
+ * Los casos de uso de los tipos de habitación, las habitaciones (Reservas, PR-1) y los bloqueos y la acción que cada uno exige al guard (cruce X1 de ADR-003), con cómo se repite sin duplicar
  * (ADR-015 §4) y la prueba que lo fija. Las altas y los cambios con vigencia llevan el id que manda la pantalla (`CLAVE_DE_IDEMPOTENCIA`); editar, por `SIN_CAMBIOS`; desactivar,
- * reactivar y dar de baja, por estado (`YA_ESTABA`). El `satisfies` de `casos-de-uso.ts` exige que sean EXACTAMENTE los declarados.
+ * reactivar, dar de baja y levantar un bloqueo, por estado (`YA_ESTABA`). El `satisfies` de `casos-de-uso.ts` exige que sean EXACTAMENTE los declarados.
  */
 export const DECLARACIONES = {
   crearTipoDeHabitacion: {
@@ -106,6 +107,26 @@ export const DECLARACIONES = {
       prueba: {
         archivo: DE_LAS_HABITACIONES,
         it: "reactivar una habitación dos veces: la segunda devuelve yaEstaba y no escribe ni audita",
+      },
+    },
+  },
+  crearBloqueo: {
+    accion: "bloqueos.crear",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: DE_LOS_BLOQUEOS,
+        it: "bloquear dos veces con el mismo id deja un solo bloqueo, una ocupación y una auditoría y devuelve yaExistia; con otro contenido, CLAVE_REUTILIZADA",
+      },
+    },
+  },
+  levantarBloqueo: {
+    accion: "bloqueos.levantar",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: DE_LOS_BLOQUEOS,
+        it: "levantar un bloqueo dos veces: la segunda devuelve yaEstaba y no escribe ni audita",
       },
     },
   },

@@ -2665,6 +2665,45 @@
       "decision": "DEC-RES-016"
     }
   },
+  "roles.accion.bloqueos.ver": {
+    "porDefecto": "Ver los bloqueos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-033"
+    }
+  },
+  "roles.accion.bloqueos.crear": {
+    "porDefecto": "Bloquear habitaciones",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-033"
+    }
+  },
+  "roles.accion.bloqueos.levantar": {
+    "porDefecto": "Levantar bloqueos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-033"
+    }
+  },
   "roles.accion.rubros_de_gasto.administrar": {
     "porDefecto": "Administrar los rubros de gasto",
     "usos": [
