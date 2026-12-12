@@ -296,7 +296,7 @@ describe.skipIf(base === null)("calendario de la web", () => {
     const delEstandar = c.tipos.find((t) => t.id === estandar);
     const delAdaptada = c.tipos.find((t) => t.id === adaptada);
     // Estándar: lunes libre; martes a jueves, h1 y h2 reservadas; de viernes a domingo, h3.
-    expect(delEstandar?.cupos.map((q) => [q.total, q.ocupadas, q.libres])).toEqual([
+    expect(delEstandar?.cupos.map((q) => [q.habitaciones, q.ocupadas, q.libres])).toEqual([
       [3, 0, 3],
       [3, 2, 1],
       [3, 2, 1],
@@ -306,20 +306,20 @@ describe.skipIf(base === null)("calendario de la web", () => {
       [3, 1, 2],
     ]);
     // Adaptada: la única habitación bloqueada miércoles y jueves (no habilitada).
-    expect(delAdaptada?.cupos.map((q) => [q.total, q.bloqueadas, q.habilitadas, q.libres])).toEqual(
-      [
-        [1, 0, 1, 1],
-        [1, 0, 1, 1],
-        [1, 1, 0, 0],
-        [1, 1, 0, 0],
-        [1, 0, 1, 1],
-        [1, 0, 1, 1],
-        [1, 0, 1, 1],
-      ],
-    );
+    expect(
+      delAdaptada?.cupos.map((q) => [q.habitaciones, q.bloqueadas, q.habilitadas, q.libres]),
+    ).toEqual([
+      [1, 0, 1, 1],
+      [1, 0, 1, 1],
+      [1, 1, 0, 0],
+      [1, 1, 0, 0],
+      [1, 0, 1, 1],
+      [1, 0, 1, 1],
+      [1, 0, 1, 1],
+    ]);
     // Todo el hotel, noche por noche: las cuatro habitaciones, con la ocupación sobre las habilitadas.
     expect(
-      c.totales.map((q) => [q.total, q.habilitadas, q.ocupadas, q.ocupacionPorcentaje]),
+      c.totales.map((q) => [q.habitaciones, q.habilitadas, q.ocupadas, q.ocupacionPorcentaje]),
     ).toEqual([
       [4, 4, 0, 0],
       [4, 4, 2, 50],
@@ -384,7 +384,7 @@ describe.skipIf(base === null)("calendario de la web", () => {
     // Hoy no está a la vista: los cuadros salen igual de una lectura aparte (sin nada hoy).
     expect(c.deHoy).toMatchObject({ llegadas: 0, salidas: 0, enLaCasa: 0 });
     expect(c.deHoy.totales).toMatchObject({
-      total: 4,
+      habitaciones: 4,
       ocupadas: 0,
       libres: 4,
       ocupacionPorcentaje: 0,

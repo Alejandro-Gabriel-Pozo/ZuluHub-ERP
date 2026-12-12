@@ -48,7 +48,7 @@ import {
 
 /** Lo que entrega la composición (`src/composicion/calendario-web.ts`, que la interfaz no importa). */
 export type CupoDeLaNocheDelCalendario = Readonly<{
-  total: number;
+  habitaciones: number;
   bloqueadas: number;
   habilitadas: number;
   ocupadas: number;
@@ -136,7 +136,7 @@ function tarjeta(
     nombre,
     porcentaje: porcentaje(c.ocupacionPorcentaje),
     cifras: [
-      { rotulo: texto(d, "reservas.habitaciones.titulo"), valor: c.total },
+      { rotulo: texto(d, "reservas.habitaciones.titulo"), valor: c.habitaciones },
       { rotulo: texto(d, "reservas.calendario.no_habilitadas"), valor: c.bloqueadas },
       { rotulo: texto(d, "reservas.calendario.reservadas"), valor: c.ocupadas },
       { rotulo: texto(d, "salon.texto.estado_libres"), valor: c.libres },
@@ -192,7 +192,7 @@ function barraDeEstadia(
     grupo: esGrupo,
     huesped: e.huesped,
     segundaLinea: [noches, ...(e.armado === null ? [] : [e.armado])].join(" · "),
-    etiqueta: [e.huesped, textoDelEstado, nombreDeLaHabitacion, ...armadoYCama, fechas].join(", "),
+    descripcion: [textoDelEstado, nombreDeLaHabitacion, ...armadoYCama, fechas].join(", "),
     ...posicion,
     mini: esMini(posicion.largo),
     buscable: paraBuscar(`${e.huesped} ${nombreDeLaHabitacion}`),
@@ -221,7 +221,7 @@ function barraDeBloqueo(
   const nombre = texto(d, "reservas.calendario.bloqueo");
   return {
     id: b.id,
-    etiqueta: `${nombre}, ${b.motivo}, ${nombreDeLaHabitacion}`,
+    descripcion: nombreDeLaHabitacion,
     ...posicion,
     mini: esMini(posicion.largo),
     motivo: b.motivo,
@@ -359,7 +359,7 @@ export function armarElCalendario(
         textoDelPorcentaje: porcentaje(pct),
         esHoy: fecha === datos.hoy,
         esFinDeSemana: esFinDeSemana(fecha),
-        etiqueta: `${tituloDelResumen(fecha, d)} · ${porcentaje(pct)}`,
+        descripcion: `${texto(d, "reservas.calendario.resumen_del_dia")} · ${diaYMesNumericos(fecha)} · ${porcentaje(pct)}`,
       };
     }),
     resumenes,

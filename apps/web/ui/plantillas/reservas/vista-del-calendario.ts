@@ -29,8 +29,8 @@ export type BarraDelCalendario = Readonly<{
   huesped: string;
   /** «3 noches · Doble matrimonial». */
   segundaLinea: string;
-  /** El nombre accesible: quién, estado, habitación, armado y cama, y las fechas. */
-  etiqueta: string;
+  /** Lo que el lector de pantalla lee además de lo que se ve: estado, habitación, armado, cama y fechas. Se suma al texto visible (así el nombre accesible empieza por lo que se ve). */
+  descripcion: string;
   /** Desde dónde empieza, en días desde el comienzo de la vista (la tarde de la entrada: medio día de más), y cuánto dura. */
   inicio: number;
   largo: number;
@@ -48,7 +48,8 @@ export type BarraDelCalendario = Readonly<{
 
 export type BloqueoDelCalendarioArmado = Readonly<{
   id: string;
-  etiqueta: string;
+  /** El nombre de la habitación: se suma al texto visible («Bloqueo», el motivo). */
+  descripcion: string;
   inicio: number;
   largo: number;
   cortadaALaIzquierda: boolean;
@@ -85,12 +86,13 @@ export type DiaDelCalendario = Readonly<{
   /** «lun». */
   diaDeLaSemana: string;
   numero: number;
+  /** Lo que el lector de pantalla lee además de lo que se ve («Resumen del día · 12/12 · 100 %»). */
+  descripcion: string;
   /** El porcentaje de ocupación de todo el hotel, 0 a 100. */
   porcentaje: number;
   textoDelPorcentaje: string;
   esHoy: boolean;
   esFinDeSemana: boolean;
-  etiqueta: string;
 }>;
 
 export type TarjetaDeCifras = Readonly<{

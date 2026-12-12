@@ -23,7 +23,7 @@ import {
  * Previene: una estadía dibujada en una noche que no ocupa, un cuadro con un número que el servidor no dio y una acción en la ventana de una reserva.
  */
 const cupo = (c: Partial<CupoDeLaNocheDelCalendario>): CupoDeLaNocheDelCalendario => ({
-  total: 4,
+  habitaciones: 4,
   bloqueadas: 0,
   habilitadas: 4,
   ocupadas: 0,
@@ -42,18 +42,18 @@ const NOCHES = [
   "2026-12-13",
 ];
 const ESTANDAR = [
-  cupo({ total: 3, habilitadas: 3, libres: 3 }),
-  cupo({ total: 3, bloqueadas: 1, habilitadas: 2, libres: 2 }),
-  cupo({ total: 3, bloqueadas: 1, habilitadas: 2, libres: 2 }),
-  cupo({ total: 3, habilitadas: 3, ocupadas: 1, libres: 2, ocupacionPorcentaje: 33 }),
-  cupo({ total: 3, habilitadas: 3, ocupadas: 2, libres: 1, ocupacionPorcentaje: 67 }),
-  cupo({ total: 3, habilitadas: 3, ocupadas: 3, libres: 0, ocupacionPorcentaje: 100 }),
-  cupo({ total: 3, habilitadas: 3, ocupadas: 1, libres: 2, ocupacionPorcentaje: 33 }),
+  cupo({ habitaciones: 3, habilitadas: 3, libres: 3 }),
+  cupo({ habitaciones: 3, bloqueadas: 1, habilitadas: 2, libres: 2 }),
+  cupo({ habitaciones: 3, bloqueadas: 1, habilitadas: 2, libres: 2 }),
+  cupo({ habitaciones: 3, habilitadas: 3, ocupadas: 1, libres: 2, ocupacionPorcentaje: 33 }),
+  cupo({ habitaciones: 3, habilitadas: 3, ocupadas: 2, libres: 1, ocupacionPorcentaje: 67 }),
+  cupo({ habitaciones: 3, habilitadas: 3, ocupadas: 3, libres: 0, ocupacionPorcentaje: 100 }),
+  cupo({ habitaciones: 3, habilitadas: 3, ocupadas: 1, libres: 2, ocupacionPorcentaje: 33 }),
 ];
-const ADAPTADA = NOCHES.map(() => cupo({ total: 1, habilitadas: 1, libres: 1 }));
+const ADAPTADA = NOCHES.map(() => cupo({ habitaciones: 1, habilitadas: 1, libres: 1 }));
 const TOTALES = NOCHES.map((_, i) =>
   cupo({
-    total: 4,
+    habitaciones: 4,
     ocupadas: ESTANDAR[i]?.ocupadas ?? 0,
     libres: (ESTANDAR[i]?.libres ?? 0) + 1,
     ocupacionPorcentaje: ESTANDAR[i]?.ocupacionPorcentaje ?? 0,
@@ -288,7 +288,7 @@ describe("el calendario armado", () => {
       "2026-12-12",
       "2026-12-13",
     ]);
-    expect(c.dias[5]?.etiqueta).toBe("Resumen del día · sáb 12/12 · 100 %");
+    expect(c.dias[5]?.descripcion).toBe("Resumen del día · 12/12 · 100 %");
     expect(c.dias[5]?.textoDelPorcentaje).toBe("100 %");
   });
 
@@ -364,8 +364,8 @@ describe("el calendario armado", () => {
       llegaHoy: false,
       enLaCasa: true,
     });
-    expect(h101?.barras[0]?.etiqueta).toBe(
-      "García, Marta, En la casa, 101, Doble matrimonial, Matrimonial, 10/12/2026 – 13/12/2026",
+    expect(h101?.barras[0]?.descripcion).toBe(
+      "En la casa, 101, Doble matrimonial, Matrimonial, 10/12/2026 – 13/12/2026",
     );
     // La que se fue el lunes por la mañana: medio día, mini y cortada a la izquierda.
     expect(

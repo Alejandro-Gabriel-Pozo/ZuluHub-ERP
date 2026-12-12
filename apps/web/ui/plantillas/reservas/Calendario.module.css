@@ -38,8 +38,13 @@
     --columna-de-dia: 3rem;
   }
 
+  /* En el celular el subtítulo no se ve (la columna es angosta) pero se sigue leyendo. */
   .subtitulo {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 
@@ -172,6 +177,7 @@
 /* La grilla */
 .caja {
   position: relative;
+  scroll-padding: 5.5rem 0 0 var(--columna-de-habitacion);
   max-height: min(76vh, 780px);
   overflow: auto;
   border: var(--borde-grosor) solid var(--divisor);
@@ -215,14 +221,21 @@
 
 .subtitulo {
   overflow: hidden;
+  font-weight: var(--tipo-peso-normal);
   color: var(--color-texto-suave);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+/* `--n` (las noches visibles) lo pone la grilla por CSSOM; la CSP de la app no admite `style=`. */
+.cuadricula {
+  min-width: calc(var(--columna-de-habitacion) + var(--n) * var(--columna-de-dia));
+}
+
 .dias,
 .cupos {
   display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
 }
 
 .dia {
@@ -274,6 +287,7 @@
 
 .dia .medidor i {
   display: block;
+  width: calc(var(--p) * 1%);
   height: 100%;
   background: var(--accion-primaria-fondo);
 }
@@ -291,8 +305,8 @@
 
 .pliegue {
   display: flex;
-  align-items: center;
-  gap: 6px;
+  flex-direction: column;
+  justify-content: center;
   width: 100%;
   min-height: var(--objetivo-minimo);
   padding: 0;
@@ -303,6 +317,12 @@
   font-weight: var(--tipo-peso-fuerte);
   text-align: left;
   cursor: pointer;
+}
+
+.pliegue-fila {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .pliegue[aria-expanded="false"] svg {
@@ -340,12 +360,15 @@
   position: relative;
   min-width: 0;
   background-image: linear-gradient(to right, var(--divisor) 1px, transparent 1px);
+  background-size: calc(100% / var(--n)) 100%;
 }
 
 .sombra {
   position: absolute;
   top: 0;
   bottom: 0;
+  left: calc(var(--i) / var(--n) * 100%);
+  width: calc(100% / var(--n));
   z-index: 0;
   background: var(--fin-de-semana);
   pointer-events: none;
@@ -364,8 +387,10 @@
 
   position: absolute;
   top: 8px;
+  left: calc(var(--i) / var(--n) * 100% - var(--aiz));
   z-index: 2;
   display: block;
+  width: calc(var(--l) / var(--n) * 100% + var(--aiz) + var(--ade));
   height: calc(var(--fila) - 16px);
   min-height: 0;
   padding: 0 calc(var(--br) + 8px) 0 calc(var(--bl) + 6px);
@@ -396,7 +421,11 @@
 
 .barra[data-mini="si"] .linea-dos,
 .barra[data-mini="si"] .huesped {
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .barra[data-estado="confirmada"] {

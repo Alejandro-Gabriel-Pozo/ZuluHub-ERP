@@ -45,6 +45,25 @@ type EstadoQueSeDibuja = (typeof ESTADOS_QUE_SE_DIBUJAN)[number];
 const seDibuja = (estado: EstadoDeEstadia): estado is EstadoQueSeDibuja =>
   (ESTADOS_QUE_SE_DIBUJAN as readonly string[]).includes(estado);
 
+/** El cupo de una noche con los nombres de la pantalla: `habitaciones` son las que se ofrecen esa noche. */
+export type CupoDelDia = Readonly<{
+  habitaciones: number;
+  bloqueadas: number;
+  habilitadas: number;
+  ocupadas: number;
+  libres: number;
+  ocupacionPorcentaje: number;
+}>;
+
+const aCupoDelDia = (c: CupoDeLaNoche): CupoDelDia => ({
+  habitaciones: c.total,
+  bloqueadas: c.bloqueadas,
+  habilitadas: c.habilitadas,
+  ocupadas: c.ocupadas,
+  libres: c.libres,
+  ocupacionPorcentaje: c.ocupacionPorcentaje,
+});
+
 export type HabitacionDelCalendario = Readonly<{
   id: string;
   nombre: string;
@@ -56,7 +75,7 @@ export type TipoDelCalendario = Readonly<{
   id: string;
   nombre: string;
   /** Una entrada por noche visible. */
-  cupos: readonly CupoDeLaNoche[];
+  cupos: readonly CupoDelDia[];
   habitaciones: readonly HabitacionDelCalendario[];
 }>;
 
@@ -88,8 +107,8 @@ export type BloqueoDelCalendario = Readonly<{
 
 /** Lo que pasa hoy, con independencia del rango visible: el cupo de la noche de hoy y cuántas estadías llegan, salen o están en la casa. */
 export type DeHoyParaLaPantalla = Readonly<{
-  totales: CupoDeLaNoche;
-  tipos: readonly Readonly<{ id: string; nombre: string; cupo: CupoDeLaNoche }>[];
+  totales: CupoDelDia;
+  tipos: readonly Readonly<{ id: string; nombre: string; cupo: CupoDelDia }>[];
   /** `null` si no se pudieron leer las estadías. */
   llegadas: number | null;
   salidas: number | null;
@@ -107,7 +126,7 @@ export type CalendarioParaLaPantalla = Readonly<{
   siguiente: string;
   noches: readonly string[];
   /** Todo el hotel, noche por noche. */
-  totales: readonly CupoDeLaNoche[];
+  totales: readonly CupoDelDia[];
   tipos: readonly TipoDelCalendario[];
   deHoy: DeHoyParaLaPantalla;
   /** `null` si la persona no puede ver las estadías. */
@@ -117,16 +136,16 @@ export type CalendarioParaLaPantalla = Readonly<{
 }>;
 
 /** La suma de los cupos de varios tipos en una noche (todo el hotel). */
-function sumarCupos(cupos: readonly CupoDeLaNoche[]): CupoDeLaNoche {
+function sumarCupos(cupos: readonly CupoDelDia[]): CupoDelDia {
   const suma = cupos.reduce(
     (a, c) => ({
-      total: a.total + c.total,
+      habitaciones: a.habitaciones + c.habitaciones,
       bloqueadas: a.bloqueadas + c.bloqueadas,
       habilitadas: a.habilitadas + c.habilitadas,
       ocupadas: a.ocupadas + c.ocupadas,
       libres: a.libres + c.libres,
     }),
-    { total: 0, bloqueadas: 0, habilitadas: 0, ocupadas: 0, libres: 0 },
+    { habitaciones: 0, bloqueadas: 0, habilitadas: 0, ocupadas: 0, libres: 0 },
   );
   return { ...suma, ocupacionPorcentaje: ocupacionEnPorcentaje(suma.ocupadas, suma.habilitadas) };
 }
@@ -235,7 +254,7 @@ export async function verElCalendario(
       tipos.push({
         id: t.tipo.id,
         nombre: t.tipo.nombre,
-        cupos: t.porNoche,
+        cupos: t.porNoche.map(aCupoDelDia),
         habitaciones: (filas.valor.habitaciones ?? []).map((h) => ({
           id: h.id,
           nombre: h.nombre,
@@ -292,7 +311,7 @@ export async function verElCalendario(
           ? estadias
           : ((await pedirEstadias(ayer.valor, manana))?.flatMap(aEstadia) ?? null);
     const indiceDeHoy = noches.indexOf(hoy.valor);
-    let cuposDeHoy: readonly Readonly<{ id: string; nombre: string; cupo: CupoDeLaNoche }>[];
+    let cuposDeHoy: readonly Readonly<{ id: string; nombre: string; cupo: CupoDelDia }>[];
     if (indiceDeHoy >= 0) {
       cuposDeHoy = tipos.flatMap((t) => {
         const cupo = t.cupos[indiceDeHoy];
@@ -307,7 +326,9 @@ export async function verElCalendario(
       if (!soloHoy.ok) return conError(soloHoy.error, d);
       cuposDeHoy = soloHoy.valor.tipos.flatMap((t) => {
         const cupo = t.porNoche[0];
-        return cupo === undefined ? [] : [{ id: t.tipo.id, nombre: t.tipo.nombre, cupo }];
+        return cupo === undefined
+          ? []
+          : [{ id: t.tipo.id, nombre: t.tipo.nombre, cupo: aCupoDelDia(cupo) }];
       });
     }
     const bloqueos = await parte(d, () =>

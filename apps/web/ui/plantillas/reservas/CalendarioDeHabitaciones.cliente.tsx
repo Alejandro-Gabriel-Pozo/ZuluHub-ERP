@@ -5,6 +5,7 @@ import { Boton } from "../../componentes/Boton.cliente";
 import { Campo } from "../../componentes/Campo";
 import { Icono } from "../../iconos/Icono";
 import { Superposicion } from "../../patrones/Superposicion";
+import { aplicarEstilos } from "../../primitivas/aplicar-estilos";
 import estilos from "./Calendario.module.css";
 import {
   coincideLaBarra,
@@ -43,15 +44,21 @@ const alternar = (conjunto: ReadonlySet<string>, id: string): ReadonlySet<string
   return nuevo;
 };
 
-const porcentajeDe = (n: number, total: number): string => `${(n / total) * 100}%`;
+/** Las medidas de la grilla van por CSSOM, no con `style=` (la CSP real de la app los bloquea): cada elemento recibe sus variables (`--n`, `--i`, `--l`, `--p`) y la hoja de estilos hace la cuenta. */
+const con =
+  (variables: Readonly<Record<string, number>>) =>
+  (elemento: HTMLElement | null): void =>
+    aplicarEstilos(
+      elemento,
+      Object.fromEntries(Object.entries(variables).map(([k, v]) => [k, String(v)])),
+    );
 const si = (valor: boolean): "si" | "no" => (valor ? "si" : "no");
 
 function BarraDeEstadia({
   barra,
-  noches,
   apagada,
   alTocar,
-}: Readonly<{ barra: BarraDelCalendario; noches: number; apagada: boolean; alTocar: () => void }>) {
+}: Readonly<{ barra: BarraDelCalendario; apagada: boolean; alTocar: () => void }>) {
   return (
     <button
       type="button"
@@ -62,11 +69,7 @@ function BarraDeEstadia({
       data-apagada={si(apagada)}
       data-cortada-izquierda={si(barra.cortadaALaIzquierda)}
       data-cortada-derecha={si(barra.cortadaALaDerecha)}
-      aria-label={barra.etiqueta}
-      style={{
-        left: `calc(${porcentajeDe(barra.inicio, noches)} - var(--aiz))`,
-        width: `calc(${porcentajeDe(barra.largo, noches)} + var(--aiz) + var(--ade))`,
-      }}
+      ref={con({ "--i": barra.inicio, "--l": barra.largo })}
       onClick={alTocar}
     >
       <span className={estilos["linea-uno"]}>
@@ -75,18 +78,17 @@ function BarraDeEstadia({
         <span className={estilos["huesped"]}>{barra.huesped}</span>
       </span>
       <span className={estilos["linea-dos"]}>{barra.segundaLinea}</span>
+      <span className={estilos["solo-lector"]}>{barra.descripcion}</span>
     </button>
   );
 }
 
 function BarraDeBloqueo({
   bloqueo,
-  noches,
   etiqueta,
   alTocar,
 }: Readonly<{
   bloqueo: BloqueoDelCalendarioArmado;
-  noches: number;
   etiqueta: string;
   alTocar: () => void;
 }>) {
@@ -98,11 +100,7 @@ function BarraDeBloqueo({
       data-mini={si(bloqueo.mini)}
       data-cortada-izquierda={si(bloqueo.cortadaALaIzquierda)}
       data-cortada-derecha={si(bloqueo.cortadaALaDerecha)}
-      aria-label={bloqueo.etiqueta}
-      style={{
-        left: `calc(${porcentajeDe(bloqueo.inicio, noches)} - var(--aiz))`,
-        width: `calc(${porcentajeDe(bloqueo.largo, noches)} + var(--aiz) + var(--ade))`,
-      }}
+      ref={con({ "--i": bloqueo.inicio, "--l": bloqueo.largo })}
       onClick={alTocar}
     >
       <span className={estilos["linea-uno"]}>
@@ -110,6 +108,7 @@ function BarraDeBloqueo({
         <span className={estilos["huesped"]}>{etiqueta}</span>
       </span>
       <span className={estilos["linea-dos"]}>{bloqueo.motivo}</span>
+      <span className={estilos["solo-lector"]}>{bloqueo.descripcion}</span>
     </button>
   );
 }
@@ -132,7 +131,7 @@ export function CalendarioDeHabitaciones({
           <span className={estilos["subtitulo"]}>{fila.subtitulo}</span>
         )}
       </div>
-      <div className={estilos["pista"]} style={{ backgroundSize: `${100 / n}% 100%` }}>
+      <div className={estilos["pista"]}>
         {c.dias.map((dia, i) =>
           dia.esFinDeSemana || dia.esHoy ? (
             <span
@@ -140,7 +139,7 @@ export function CalendarioDeHabitaciones({
               aria-hidden="true"
               className={estilos["sombra"]}
               data-hoy={si(dia.esHoy)}
-              style={{ left: porcentajeDe(i, n), width: `${100 / n}%` }}
+              ref={con({ "--i": i })}
             />
           ) : null,
         )}
@@ -148,7 +147,6 @@ export function CalendarioDeHabitaciones({
           <BarraDeEstadia
             key={barra.id}
             barra={barra}
-            noches={n}
             apagada={!coincideLaBarra(barra, consulta, filtro)}
             alTocar={() => setVentana({ tipo: "reserva", barra })}
           />
@@ -157,7 +155,6 @@ export function CalendarioDeHabitaciones({
           <BarraDeBloqueo
             key={bloqueo.id}
             bloqueo={bloqueo}
-            noches={n}
             etiqueta={c.textos.bloqueo}
             alTocar={() => setVentana({ tipo: "bloqueo", bloqueo })}
           />
@@ -261,18 +258,11 @@ export function CalendarioDeHabitaciones({
         ))}
       </div>
       {c.vacio === null ? (
-        <div className={estilos["caja"]} tabIndex={0} role="region" aria-label={c.textos.titulo}>
-          <div
-            style={{
-              minWidth: `calc(var(--columna-de-habitacion) + ${n} * var(--columna-de-dia))`,
-            }}
-          >
+        <div className={estilos["caja"]} role="region" aria-label={c.textos.titulo}>
+          <div className={estilos["cuadricula"]} ref={con({ "--n": n })}>
             <div className={`${estilos["fila"]} ${estilos["cabecera"]}`}>
               <div className={estilos["rotulo"]}>{c.textos.habitacion}</div>
-              <div
-                className={estilos["dias"]}
-                style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}
-              >
+              <div className={estilos["dias"]}>
                 {c.dias.map((dia, i) => (
                   <button
                     key={dia.fecha}
@@ -280,7 +270,6 @@ export function CalendarioDeHabitaciones({
                     className={estilos["dia"]}
                     data-hoy={si(dia.esHoy)}
                     data-fin-de-semana={si(dia.esFinDeSemana)}
-                    aria-label={dia.etiqueta}
                     onClick={() => {
                       const resumen = c.resumenes[i];
                       if (resumen !== undefined) setVentana({ tipo: "resumen", resumen });
@@ -289,11 +278,12 @@ export function CalendarioDeHabitaciones({
                     <span className={estilos["dow"]}>{dia.diaDeLaSemana}</span>
                     <b>{dia.numero}</b>
                     <span className={estilos["medidor"]} aria-hidden="true">
-                      <i style={{ width: `${dia.porcentaje}%` }} />
+                      <i ref={con({ "--p": dia.porcentaje })} />
                     </span>
                     <span className={estilos["porcentaje"]} aria-hidden="true">
                       {dia.textoDelPorcentaje}
                     </span>
+                    <span className={estilos["solo-lector"]}>{dia.descripcion}</span>
                   </button>
                 ))}
               </div>
@@ -310,15 +300,14 @@ export function CalendarioDeHabitaciones({
                         aria-expanded={!plegado}
                         onClick={() => setPlegados(alternar(plegados, t.id))}
                       >
-                        <Icono clave="desplegar" decorativo tamano="chico" />
-                        <span>{t.nombre}</span>
+                        <span className={estilos["pliegue-fila"]}>
+                          <Icono clave="desplegar" decorativo tamano="chico" />
+                          <span>{t.nombre}</span>
+                        </span>
+                        <span className={estilos["subtitulo"]}>{t.subtitulo}</span>
                       </button>
-                      <span className={estilos["subtitulo"]}>{t.subtitulo}</span>
                     </div>
-                    <div
-                      className={estilos["cupos"]}
-                      style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}
-                    >
+                    <div className={estilos["cupos"]}>
                       {t.cupos.map((cupo, i) => (
                         <div
                           key={c.dias[i]?.fecha ?? i}
