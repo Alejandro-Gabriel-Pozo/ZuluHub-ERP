@@ -195,7 +195,9 @@ describe("FormularioDeCargarReserva", () => {
     await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(1));
     const datos = accion.mock.calls[0]?.[1];
     if (datos === undefined) throw new Error("la acción no recibió el formulario");
-    const enviados = Object.fromEntries([...datos.entries()].map(([k, v]) => [k, String(v)]));
+    const enviados = Object.fromEntries(
+      [...datos.entries()].map(([k, v]) => [k, typeof v === "string" ? v : ""]),
+    );
     expect(enviados).toMatchObject({
       titular: "Pérez, Ana",
       telefono: "+54 299 4001234",
