@@ -1,9 +1,9 @@
 {
   "id": "DEC-RES-040",
   "fecha": "2026-12-12",
-  "quien": "sesión",
+  "quien": "padre",
   "tipo": "CLIENTE",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "Pantallas Armados, Camas y botón Armados por fila de Habitaciones, con los textos y campos de la maqueta v3 aprobada por el dueño (sin textos nuevos).",
   "que_cambia": "Reservas construye B2 con estas claves de vocabulario y esta ficha; revertir es cambiar el rótulo o el campo en el catálogo y la ficha; no hay dato ni migración",
   "donde": "Maqueta v3 aprobada por el dueño (artifact CYrKVgGjsNNntohBsfRf3U); inventario propuesto por Reservas y aceptado por la orquestadora el 12/12/2026 (filas 173/174 del DDD). Plazas usa el rango de la primitiva (1 a 99), no el 1-9 de la maqueta."
