@@ -54,6 +54,7 @@ const NINGUNA = {
   editarCama: false,
   desactivarCama: false,
   reactivarCama: false,
+  crearReserva: false,
 };
 beforeEach(() => {
   mundo.fallan = false;
@@ -86,6 +87,7 @@ describe("ofertasDeReservas", () => {
       "camas.editar",
       "camas.desactivar",
       "camas.reactivar",
+      "estadias.crear",
     ]);
     expect(await ofertas()).toEqual({
       crearTipo: true,
@@ -106,6 +108,7 @@ describe("ofertasDeReservas", () => {
       editarCama: true,
       desactivarCama: true,
       reactivarCama: true,
+      crearReserva: true,
     });
   });
 
@@ -116,6 +119,8 @@ describe("ofertasDeReservas", () => {
     expect(await ofertas()).toEqual({ ...NINGUNA, editarTipo: true });
     conPermisos(["armados.ver", "armados.desactivar", "camas.reactivar"]);
     expect(await ofertas()).toEqual({ ...NINGUNA, desactivarArmado: true, reactivarCama: true });
+    conPermisos(["estadias.crear"]);
+    expect(await ofertas()).toEqual({ ...NINGUNA, crearReserva: true });
   });
 
   it("solo con ver (un operador), con el módulo en desarrollo o sin permisos leídos: ninguno", async () => {

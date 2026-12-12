@@ -4,7 +4,7 @@ import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } fr
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
 
 /**
- * PR-RES-1, «Bloqueos», «Armados», «Camas» y «Calendario»: «Habitaciones», «Tipos de habitación», «Bloqueos», «Armados», «Camas» y «Calendario» de punta a punta, con la app REAL construida, un navegador real y una base real. El módulo `reservas` sigue «en desarrollo» en el catálogo:
+ * PR-RES-1, «Bloqueos», «Armados», «Camas», «Calendario» y «Cargar reserva»: «Habitaciones», «Tipos de habitación», «Bloqueos», «Armados», «Camas», «Calendario» y «Cargar reserva» de punta a punta, con la app REAL construida, un navegador real y una base real. El módulo `reservas` sigue «en desarrollo» en el catálogo:
  * acá se lee como disponible SOLO en el proceso de esta app (`activarModulosEnDesarrollo`). El gerente entra a «Habitaciones» sin ningún tipo y la pantalla lo manda a «Tipos de habitación»;
  * agrega «Doble» con un DOBLE toque en «Guardar» (queda UN tipo), vuelve, agrega la habitación «101» (queda con el tipo y las horas de siempre) y la da de baja desde mañana. Lo que esta prueba
  * ve y las de componentes no: la página en el servidor (permisos, módulo, sucursal), las acciones de servidor, la revalidación y las cabeceras de la app. Lo escrito lo comprueba contra la base.
@@ -315,6 +315,110 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     // «Bloquear una habitación» es un enlace a la pantalla «Bloqueos».
     await principal.getByRole("link", { name: "Bloquear una habitación" }).click();
     await pagina.waitForURL("**/reservas/bloqueos");
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("carga una reserva de DOS habitaciones desde «Cargar reserva» con DOBLE toque en «Guardar»: queda UNA reserva con dos estadías, vuelve al Calendario y las dos barras figuran; repetir las noches da el texto de «ocupada» y no guarda nada", async () => {
+    // Dos habitaciones nuevas que admiten el armado «Doble twin», desde «Habitaciones».
+    for (const nombre of ["102", "103"]) {
+      await pagina.goto(`${mundo.url}/reservas/habitaciones`);
+      await pagina.waitForLoadState("networkidle");
+      await pagina.getByRole("button", { name: "Agregar habitación" }).click();
+      const alta = pagina.getByRole("dialog");
+      await alta.getByLabel("Nombre", { exact: true }).fill(nombre);
+      await alta.getByRole("button", { name: "Guardar" }).click();
+      await pagina.getByText(nombre, { exact: true }).waitFor();
+      await pagina
+        .getByRole("listitem")
+        .filter({ hasText: nombre })
+        .getByRole("button", { name: "Armados" })
+        .click();
+      const armados = pagina.getByRole("dialog");
+      await armados.getByLabel("Doble twin · 2 plazas").check();
+      const admitido = pagina.waitForResponse((r) => r.request().method() === "POST");
+      await armados.getByRole("button", { name: "Guardar" }).click();
+      await admitido;
+      await armados.waitFor({ state: "hidden" });
+    }
+
+    const r = await pagina.goto(`${mundo.url}/reservas/cargar-reserva`);
+    await pagina.waitForLoadState("networkidle");
+    expect(r?.status()).toBe(200);
+    const principal = pagina.getByRole("main");
+    const guardar = principal.getByRole("button", { name: "Guardar" });
+    // Sin titular no se ofrece «Guardar».
+    expect(await guardar.isDisabled()).toBe(true);
+    await principal.getByLabel("Titular", { exact: true }).fill("Pérez, Ana");
+    await principal.getByLabel("Tipo de documento").selectOption({ label: "DNI" });
+    await principal.getByLabel("Número de documento").fill("12345678");
+    await principal.getByLabel("Nota", { exact: true }).fill("Llega tarde");
+    const primera = principal.getByRole("group", { name: "Habitación 1" });
+    await primera.getByLabel("Habitación", { exact: true }).selectOption({ label: "102 · Doble" });
+    await primera.getByText("2 noches").waitFor();
+    await primera.getByLabel("Importe").fill("150000");
+    await principal.getByRole("button", { name: "Agregar habitación" }).click();
+    const segunda = principal.getByRole("group", { name: "Habitación 2" });
+    await segunda.getByLabel("Habitación", { exact: true }).selectOption({ label: "103 · Doble" });
+    // El producto es el de SU habitación; la cama es la única del armado y viene completa.
+    expect(await primera.getByLabel("Producto").locator("option:checked").textContent()).toBe(
+      "Habitación Doble Doble twin",
+    );
+    expect(await segunda.getByLabel("Cama").isDisabled()).toBe(true);
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    expect(await guardar.isDisabled()).toBe(false);
+    const respuesta = pagina.waitForResponse((r) => r.request().method() === "POST");
+    await guardar.dblclick();
+    await respuesta;
+    await pagina.waitForURL("**/reservas/calendario");
+    expect(
+      await contar("select count(*)::text as n from reserva where empresa_id = $1", [
+        mundo.empresa,
+      ]),
+    ).toBe(1);
+    expect(
+      await contar(
+        `select count(*)::text as n from estadia e join recurso r on r.id = e.recurso_id
+          where e.empresa_id = $1 and e.titular = 'Pérez, Ana' and r.nombre in ('102', '103')
+            and e.armado_id is not null and e.cama_id is not null and e.reserva_id is not null`,
+        [mundo.empresa],
+      ),
+    ).toBe(2);
+    expect(
+      await contar(
+        "select count(*)::text as n from estadia where empresa_id = $1 and importe_pactado = 150000",
+        [mundo.empresa],
+      ),
+    ).toBe(1);
+    // El Calendario las muestra: una barra por habitación con el titular.
+    await pagina.waitForLoadState("networkidle");
+    const grilla = pagina.getByRole("main").getByRole("region", { name: "Calendario" });
+    await grilla
+      .getByRole("button", { name: /^Pérez, Ana/ })
+      .first()
+      .waitFor();
+    expect(await grilla.getByRole("button", { name: /^Pérez, Ana/ }).count()).toBe(2);
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+
+    // Las mismas noches otra vez: sale el texto de «ocupada» y no queda nada más.
+    await pagina.goto(`${mundo.url}/reservas/cargar-reserva`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("main").getByLabel("Titular", { exact: true }).fill("Gómez, Luis");
+    await pagina
+      .getByRole("main")
+      .getByRole("group", { name: "Habitación 1" })
+      .getByLabel("Habitación", { exact: true })
+      .selectOption({ label: "102 · Doble" });
+    const rechazo = pagina.waitForResponse((r) => r.request().method() === "POST");
+    await pagina.getByRole("main").getByRole("button", { name: "Guardar" }).click();
+    await rechazo;
+    await pagina.getByText("La habitación ya está ocupada o bloqueada en esas noches").waitFor();
+    expect(
+      await contar("select count(*)::text as n from reserva where empresa_id = $1", [
+        mundo.empresa,
+      ]),
+    ).toBe(1);
+    expect(pagina.url()).toBe(`${mundo.url}/reservas/cargar-reserva`);
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     expect(vigilante.tomar()).toEqual([]);
   });

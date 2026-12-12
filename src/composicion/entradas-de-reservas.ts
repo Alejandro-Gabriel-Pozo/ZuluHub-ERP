@@ -18,10 +18,10 @@ import { entero, identificador, leer, texto } from "./entradas-de-facturacion";
  * Chequeo: `entradas-de-reservas.test.ts`.
  */
 
-const DIGITOS = z.string().regex(/^[0-9]{1,2}$/);
+export const DIGITOS = z.string().regex(/^[0-9]{1,2}$/);
 const PALABRA = z.string().regex(/^[A-Z]{1,20}$/);
 const HORA = z.string().regex(/^[0-9]{2}:[0-9]{2}$/);
-const FECHA = z.string().regex(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/);
+export const FECHA = z.string().regex(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/);
 
 const CAMPOS_DE_CAPACIDAD = [
   "maximoAdultos",

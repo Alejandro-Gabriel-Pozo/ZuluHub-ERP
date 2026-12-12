@@ -11,6 +11,7 @@ import {
   RUTA_DE_BLOQUEOS,
   RUTA_DE_CALENDARIO,
   RUTA_DE_CAMAS,
+  RUTA_DE_CARGAR_RESERVA,
   RUTA_DE_HABITACIONES,
   RUTA_DE_TIPOS_DE_HABITACION,
 } from "../plantillas/reservas/rutas-de-reservas";
@@ -205,6 +206,20 @@ export const FILAS_DE_VENTAS = [
     perilla: null,
     href: RUTA_DE_CALENDARIO,
     etiqueta: "reservas.calendario.titulo",
+    departamento: null,
+  },
+  // «Cargar reserva» (maqueta v1, DEC-RES-043): carga una reserva con varias habitaciones. Su acción es la del caso de uso (`estadias.crear`; DEC-RES-039: sin permiso nuevo); las lecturas que arman el
+  // formulario (habitaciones, tipos, armados) vuelven a exigir las suyas.
+  {
+    tipo: "pantalla",
+    clave: "cargar-reserva",
+    area: "ventas",
+    grupo: "reservas",
+    modulo: "reservas",
+    accion: "estadias.crear",
+    perilla: null,
+    href: RUTA_DE_CARGAR_RESERVA,
+    etiqueta: "reservas.cargar_reserva.titulo",
     departamento: null,
   },
   // «Habitaciones» y «Tipos de habitación» (PR-RES-1; maqueta aprobada por el dueño el 11/12/2026, DEC-RES-030): grupo Reservas del área Ventas. Módulo `reservas` (hoy en desarrollo: no se
