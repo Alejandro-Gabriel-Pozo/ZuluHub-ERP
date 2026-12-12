@@ -17,14 +17,16 @@
  *   cuando hay (ventas pasa `null` para la unidad base, que no se imprime). Las versiones 1 a 3 no la llevan y reimprimen idéntico.
  * - 5: suma el bloque de servicio (período facturado desde/hasta y fecha de vencimiento del pago) a la factura, la nota de crédito y la
  *   de débito que lo tienen (DEC-FIS-018 a 020). Sin período, la 5 imprime igual que la 4; las versiones 1 a 4 no lo llevan y reimprimen idéntico.
+ * - 6: la Factura A cuyo precio se cargó con IVA incluido imprime el precio unitario SIN IVA (4 decimales); el importe de la línea sigue con IVA
+ *   (DEC-FIS-041 a 043). La B, la C y la A cargada sin IVA no cambian; las versiones 1 a 5 reimprimen idéntico.
  * Previene que reimprimir un AUTORIZADO muestre textos que su original no tenía. Sin migración: la columna es
  * `smallint` con `CHECK (>= 1)` (0009) y `emitir-comprobante` sella `VERSION_DE_REPRESENTACION_ACTUAL`. Chequeo:
- * los golden de la 1, la 2, la 3, la 4 y la 5 y la prueba de versiones desconocidas de `modelo-de-impresion.test.ts`.
+ * los golden de la 1, la 2, la 3, la 4, la 5 y la 6 y la prueba de versiones desconocidas de `modelo-de-impresion.test.ts`.
  */
-export const VERSIONES_SOPORTADAS: readonly number[] = [1, 2, 3, 4, 5];
+export const VERSIONES_SOPORTADAS: readonly number[] = [1, 2, 3, 4, 5, 6];
 
 /** La que sellan los comprobantes nuevos. */
-export const VERSION_DE_REPRESENTACION_ACTUAL = 5;
+export const VERSION_DE_REPRESENTACION_ACTUAL = 6;
 
 /** Primera versión que lleva los textos legales de la norma; las anteriores no los llevan. */
 export const PRIMERA_VERSION_CON_TEXTOS_LEGALES = 2;
@@ -62,6 +64,12 @@ export const PRIMERA_VERSION_CON_UNIDAD = 4;
  * misma razón que el contacto. Las versiones 1 a 4 reimprimen idéntico aunque el comprobante guardado tenga período.
  */
 export const PRIMERA_VERSION_CON_SERVICIO = 5;
+
+/**
+ * Primera versión que imprime el precio unitario sin IVA en la Factura A cargada con IVA incluido. Constante propia por la misma razón que
+ * el contacto. Las versiones 1 a 5 reimprimen idéntico aunque el comprobante sea una A.
+ */
+export const PRIMERA_VERSION_CON_NETO_EN_LA_A = 6;
 
 /** La unidad que se imprime en un renglón de un comprobante de esa versión: nada si la versión no la lleva o el renglón no tiene. */
 export const unidadSegunLaVersion = (

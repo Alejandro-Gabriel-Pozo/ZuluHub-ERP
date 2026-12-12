@@ -75,14 +75,14 @@ function notaSobreFactura(
     contextoDeEmision({ ambiente: "PRODUCCION" }),
   );
   if (!nota.ok) throw new Error("nota de prueba inválida");
-  return imprimible(nota.valor, { numero: 12n });
+  return imprimible(nota.valor, { numero: 12n, versionDeRepresentacion: 5 });
 }
 
 describe("modelo de impresión v5: el bloque de servicio", () => {
-  it("la 5 es la versión actual y la primera con servicio", () => {
+  it("la versión actual incluye el servicio y la 5 es la primera con servicio", () => {
     expect(PRIMERA_VERSION_CON_SERVICIO).toBe(5);
-    expect(VERSION_DE_REPRESENTACION_ACTUAL).toBe(PRIMERA_VERSION_CON_SERVICIO);
-    expect(VERSIONES_SOPORTADAS).toEqual([1, 2, 3, 4, 5]);
+    expect(VERSION_DE_REPRESENTACION_ACTUAL).toBeGreaterThanOrEqual(PRIMERA_VERSION_CON_SERVICIO);
+    expect(VERSIONES_SOPORTADAS.slice(0, 5)).toEqual([1, 2, 3, 4, 5]);
   });
 
   it("golden: factura con período lleva desde, hasta y vencimiento del pago, como fechas civiles tal cual", async () => {
@@ -166,7 +166,7 @@ describe("modelo de impresión v5: el bloque de servicio", () => {
 
   it("una versión desconocida se rechaza como siempre, también con período", () => {
     expect(
-      modeloDeImpresion(imprimible(facturaDeServicio, { versionDeRepresentacion: 6 }), MARCA),
+      modeloDeImpresion(imprimible(facturaDeServicio, { versionDeRepresentacion: 7 }), MARCA),
     ).toEqual({ ok: false, error: "VERSION_DE_REPRESENTACION_DESCONOCIDA" });
   });
 });

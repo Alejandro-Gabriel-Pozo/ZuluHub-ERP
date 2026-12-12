@@ -194,8 +194,20 @@ describe("comprobanteParaLaHoja: cada comprobante", () => {
     const discriminado = modelo(imprimibleDe(facturaA("IVA_DISCRIMINADO")));
     expect(comprobanteParaLaHoja(incluido).modoDePrecio).toBe("IVA_INCLUIDO");
     expect(comprobanteParaLaHoja(discriminado).modoDePrecio).toBe("IVA_DISCRIMINADO");
-    expect(precio(incluido)).toBe("Precio con IVA");
+    expect(precio(incluido)).toBe("Precio");
     expect(precio(discriminado)).toBe("Precio");
+  });
+
+  it("A con precio final: la marca de neto pasa tal cual (versión 6) y no existe en la 5 ni en la B", () => {
+    const v6 = modelo(imprimibleDe(facturaA("IVA_INCLUIDO")));
+    expect(comprobanteParaLaHoja(v6).precioUnitarioSinIva).toBe(true);
+    expect(hoja(v6).renglones[0]?.precio).toBe("$ 826,4463");
+    const v5 = modelo({ ...imprimibleDe(facturaA("IVA_INCLUIDO")), versionDeRepresentacion: 5 });
+    expect(Object.hasOwn(comprobanteParaLaHoja(v5), "precioUnitarioSinIva")).toBe(false);
+    expect(precio(v5)).toBe("Precio con IVA");
+    expect(hoja(v5).renglones[0]?.precio).toBe("$ 1.000,00");
+    const b = modelo(imprimibleDe(facturaB, { contacto: SIN_CONTACTO }));
+    expect(Object.hasOwn(comprobanteParaLaHoja(b), "precioUnitarioSinIva")).toBe(false);
   });
 
   it("C: sin bloque de transparencia, sin columna de IVA y «Precio»", () => {
