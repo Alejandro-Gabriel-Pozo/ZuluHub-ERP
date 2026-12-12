@@ -19,7 +19,7 @@ const USO_DE_LAS_VENTANAS = "ventanas del calendario (VentanasDelCalendario.tsx)
 const USO_DEL_MENU = "fila del menú";
 const de = (...usos: string[]) => ({ usos, fuente: MAQUETA_V8 }) as const;
 
-export const FICHA_DEL_CALENDARIO = {
+export const FICHA_DE_CALENDARIO = {
   archivos: [
     "apps/web/app/s/app/(operacion)/reservas/calendario/page.tsx",
     "apps/web/ui/plantillas/reservas/PantallaDelCalendario.tsx",

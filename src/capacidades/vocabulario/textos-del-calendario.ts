@@ -3,7 +3,7 @@ import type { FuenteDeTexto } from "./uso-y-fuente-de-texto";
 /**
  * Los textos de la pantalla «Calendario» de Reservas (prefijo `reservas.calendario.`): todos salen de la maqueta v8 que el dueño aprobó el 12/12/2026 (artifact YC8t9Nnvc1spQSR1Yfs3e4), con el
  * inventario y los recortes R1 a R5 que aceptó la orquestadora (DEC-RES-041, por confirmar). Lo que la maqueta repite de otras pantallas se reusa de su clave («Habitaciones», «Libres», «Hoy»,
- * «Cerrar», «{n} habitaciones», «Bloqueos»): acá solo está lo propio del calendario. Quién los consume lo declara la ficha (`ficha-del-calendario.ts`): `usos: ["DE_FICHA"]`.
+ * «Cerrar», «{n} habitaciones», «Bloqueos»): acá solo está lo propio del calendario. Quién los consume lo declara la ficha (`ficha-de-calendario.ts`): `usos: ["DE_FICHA"]`.
  * «{n} noches» y «1 noche» van sin el armado: el modelo los une con « · » al nombre del armado cuando la estadía lo tiene.
  */
 const DE_LA_MAQUETA_V8: FuenteDeTexto = { decision: "DEC-RES-041" };

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { FILAS_DEL_MENU } from "../../apps/web/ui/navegacion/menu";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import { FICHA_DE_ARMADOS, FICHA_DE_CAMAS } from "../../src/capacidades/pantallas/ficha-de-armados";
-import { FICHA_DEL_CALENDARIO } from "../../src/capacidades/pantallas/ficha-del-calendario";
+import { FICHA_DE_CALENDARIO } from "../../src/capacidades/pantallas/ficha-de-calendario";
 import {
   FICHA_DE_BLOQUEOS,
   FICHA_DE_HABITACIONES,
@@ -23,7 +23,7 @@ const FICHAS = [
   ["bloqueos", FICHA_DE_BLOQUEOS],
   ["armados", FICHA_DE_ARMADOS],
   ["camas", FICHA_DE_CAMAS],
-  ["calendario", FICHA_DEL_CALENDARIO],
+  ["calendario", FICHA_DE_CALENDARIO],
 ] as const;
 
 describe.each(FICHAS)("ficha de la pantalla «%s»", (claveDeFila, ficha) => {
