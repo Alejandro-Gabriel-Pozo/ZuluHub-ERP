@@ -13,6 +13,8 @@ const VENTANAS_DE_ARMADOS = "apps/web/ui/plantillas/reservas/VentanasDeArmados.c
 const VENTANAS_DE_CAMAS = "apps/web/ui/plantillas/reservas/VentanasDeCamas.cliente.tsx";
 const VENTANA_DE_ARMADOS_DE_LA_HABITACION =
   "apps/web/ui/plantillas/reservas/VentanaDeArmadosDeLaHabitacion.cliente.tsx";
+const CALENDARIO_DE_HABITACIONES =
+  "apps/web/ui/plantillas/reservas/CalendarioDeHabitaciones.cliente.tsx";
 const DOMINIO = "src/modulos/reservas/dominio/habitaciones.ts";
 const DOMINIO_DE_ARMADOS = "src/modulos/reservas/dominio/armados.ts";
 const DOMINIO_DE_BLOQUEOS = "src/modulos/reservas/dominio/bloqueos.ts";
@@ -41,6 +43,12 @@ const DE_ARMADOS = (para: string): Proposito => ({
 const PONER_ARMADOS = ["armados.crear", "armados.editar"] as const;
 const PONER_CAMAS = ["camas.crear", "camas.editar"] as const;
 
+const DEL_CALENDARIO = (para: string): Proposito => ({
+  para,
+  fuente:
+    "Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-12.md (decisión del dueño del 12/12/2026 sobre el calendario de habitaciones, DEC-RES-041) y la maqueta «Calendario de habitaciones v8»; quién: Gerente, Administrador y Operador",
+});
+
 const DE_LA_CAPACIDAD = (para: string): DefinicionDeDato => ({
   ficha: DOMINIO,
   propositos: [DE_RESERVAS(para)],
@@ -50,6 +58,17 @@ const DE_LA_CAPACIDAD = (para: string): DefinicionDeDato => ({
 });
 
 export const DATOS_DE_RESERVAS = {
+  "buscar-en-el-calendario": {
+    ficha: "apps/web/ui/plantillas/reservas/vista-del-calendario.ts",
+    propositos: [
+      DEL_CALENDARIO(
+        "Texto con el que se busca, en la pantalla y sin consultar al servidor, entre las reservas del calendario: el huésped o la habitación.",
+      ),
+    ],
+    consumidores: [CALENDARIO_DE_HABITACIONES],
+    ponerPor: ["habitaciones.ver"],
+    requiere: REQUIERE_RESERVAS,
+  },
   "nombre-de-tipo-de-habitacion": {
     ficha: "src/primitivas/texto/nombre-de-tipo-de-habitacion.ts",
     propositos: [
