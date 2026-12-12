@@ -2674,64 +2674,44 @@
       "ruta": "web:/s/app/reservas/tipos-de-habitacion"
     },
     "reservas.crearArmado": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Armados y camas de Reservas (12/12/2026): el servidor nace primero (migración 0175); las pantallas de armados, camas y su elección al cargar la reserva se construyen en el tramo siguiente, con su ficha y su recorrido.",
-      "tramo": "Pantallas de armados y camas de Reservas (tras 0175).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/armados"
     },
     "reservas.editarArmado": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Armados y camas de Reservas (12/12/2026): el servidor nace primero (migración 0175); las pantallas de armados, camas y su elección al cargar la reserva se construyen en el tramo siguiente, con su ficha y su recorrido.",
-      "tramo": "Pantallas de armados y camas de Reservas (tras 0175).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/armados"
     },
     "reservas.desactivarArmado": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Armados y camas de Reservas (12/12/2026): el servidor nace primero (migración 0175); las pantallas de armados, camas y su elección al cargar la reserva se construyen en el tramo siguiente, con su ficha y su recorrido.",
-      "tramo": "Pantallas de armados y camas de Reservas (tras 0175).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/armados"
     },
     "reservas.reactivarArmado": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Armados y camas de Reservas (12/12/2026): el servidor nace primero (migración 0175); las pantallas de armados, camas y su elección al cargar la reserva se construyen en el tramo siguiente, con su ficha y su recorrido.",
-      "tramo": "Pantallas de armados y camas de Reservas (tras 0175).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/armados"
     },
     "reservas.crearCama": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Armados y camas de Reservas (12/12/2026): el servidor nace primero (migración 0175); las pantallas de armados, camas y su elección al cargar la reserva se construyen en el tramo siguiente, con su ficha y su recorrido.",
-      "tramo": "Pantallas de armados y camas de Reservas (tras 0175).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/camas"
     },
     "reservas.editarCama": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Armados y camas de Reservas (12/12/2026): el servidor nace primero (migración 0175); las pantallas de armados, camas y su elección al cargar la reserva se construyen en el tramo siguiente, con su ficha y su recorrido.",
-      "tramo": "Pantallas de armados y camas de Reservas (tras 0175).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/camas"
     },
     "reservas.desactivarCama": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Armados y camas de Reservas (12/12/2026): el servidor nace primero (migración 0175); las pantallas de armados, camas y su elección al cargar la reserva se construyen en el tramo siguiente, con su ficha y su recorrido.",
-      "tramo": "Pantallas de armados y camas de Reservas (tras 0175).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/camas"
     },
     "reservas.reactivarCama": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Armados y camas de Reservas (12/12/2026): el servidor nace primero (migración 0175); las pantallas de armados, camas y su elección al cargar la reserva se construyen en el tramo siguiente, con su ficha y su recorrido.",
-      "tramo": "Pantallas de armados y camas de Reservas (tras 0175).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/camas"
     },
     "reservas.definirCamasDelArmado": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Armados y camas de Reservas (12/12/2026): el servidor nace primero (migración 0175); las pantallas de armados, camas y su elección al cargar la reserva se construyen en el tramo siguiente, con su ficha y su recorrido.",
-      "tramo": "Pantallas de armados y camas de Reservas (tras 0175).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/armados"
     },
     "reservas.definirArmadosDeLaHabitacion": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Armados y camas de Reservas (12/12/2026): el servidor nace primero (migración 0175); las pantallas de armados, camas y su elección al cargar la reserva se construyen en el tramo siguiente, con su ficha y su recorrido.",
-      "tramo": "Pantallas de armados y camas de Reservas (tras 0175).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/habitaciones"
     },
     "reservas.cambiarArmadoDeLaEstadia": {
       "estado": "SOLO_SERVIDOR",
@@ -2740,22 +2720,16 @@
       "vence": "2027-03-10"
     },
     "reservas.listarArmados": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Armados y camas de Reservas (12/12/2026): el servidor nace primero (migración 0175); las pantallas de armados, camas y su elección al cargar la reserva se construyen en el tramo siguiente, con su ficha y su recorrido.",
-      "tramo": "Pantallas de armados y camas de Reservas (tras 0175).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/armados"
     },
     "reservas.listarCamas": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Armados y camas de Reservas (12/12/2026): el servidor nace primero (migración 0175); las pantallas de armados, camas y su elección al cargar la reserva se construyen en el tramo siguiente, con su ficha y su recorrido.",
-      "tramo": "Pantallas de armados y camas de Reservas (tras 0175).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/camas"
     },
     "reservas.armadosDeLasHabitaciones": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Armados y camas de Reservas (12/12/2026): el servidor nace primero (migración 0175); las pantallas de armados, camas y su elección al cargar la reserva se construyen en el tramo siguiente, con su ficha y su recorrido.",
-      "tramo": "Pantallas de armados y camas de Reservas (tras 0175).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/habitaciones"
     },
     "reservas.crearReserva": {
       "estado": "SOLO_SERVIDOR",

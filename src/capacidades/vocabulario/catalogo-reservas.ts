@@ -9,6 +9,8 @@ const DE_LA_MAQUETA: FuenteDeTexto = { decision: "DEC-RES-030" };
 const SINGULARES: FuenteDeTexto = { decision: "DEC-RES-031" };
 /** Los textos de la pantalla «Bloqueos» (maqueta v6/v7 del dueño, 12/12/2026): DEC-RES-034, por aceptar por el orquestador (fila 173). */
 const DE_BLOQUEOS: FuenteDeTexto = { decision: "DEC-RES-034" };
+/** Los textos de «Armados», «Camas» y del botón «Armados» de «Habitaciones» (maqueta v3 del dueño, 12/12/2026): DEC-RES-040, por aceptar por el orquestador (fila 173). */
+const DE_ARMADOS: FuenteDeTexto = { decision: "DEC-RES-040" };
 
 export const TEXTOS_DE_RESERVAS = {
   "reservas.menu.area": { porDefecto: "Reservas", usos: ["DE_FICHA"], fuente: DE_LA_MAQUETA },
@@ -285,5 +287,106 @@ export const TEXTOS_DE_RESERVAS = {
     largoMaximo: 120,
     usos: ["DE_FICHA"],
     fuente: DE_BLOQUEOS,
+  },
+  "reservas.armados.titulo": {
+    porDefecto: "Armados",
+    usos: ["DE_FICHA"],
+    fuente: DE_ARMADOS,
+  },
+  "reservas.armados.agregar": {
+    porDefecto: "Agregar armado",
+    usos: ["DE_FICHA"],
+    fuente: DE_ARMADOS,
+  },
+  "reservas.armados.editar": {
+    porDefecto: "Editar",
+    usos: ["DE_FICHA"],
+    fuente: DE_ARMADOS,
+  },
+  "reservas.armados.activo": {
+    porDefecto: "Activo",
+    usos: ["DE_FICHA"],
+    fuente: DE_ARMADOS,
+  },
+  "reservas.armados.resumen": {
+    porDefecto: "{plazas} · {camas} · {habitaciones} lo admiten",
+    marcadores: ["plazas", "camas", "habitaciones"],
+    usos: ["DE_FICHA"],
+    fuente: DE_ARMADOS,
+  },
+  "reservas.armados.ventana.titulo": {
+    porDefecto: "Armado",
+    usos: ["DE_FICHA"],
+    fuente: DE_ARMADOS,
+  },
+  "reservas.armados.nombre": {
+    porDefecto: "Nombre",
+    usos: ["DE_FICHA"],
+    fuente: DE_ARMADOS,
+  },
+  "reservas.armados.plazas": {
+    porDefecto: "Plazas",
+    usos: ["DE_FICHA"],
+    fuente: DE_ARMADOS,
+  },
+  "reservas.armados.camas_que_ofrece": {
+    porDefecto: "Camas que ofrece",
+    usos: ["DE_FICHA"],
+    fuente: DE_ARMADOS,
+  },
+  "reservas.camas.titulo": {
+    porDefecto: "Camas",
+    usos: ["DE_FICHA"],
+    fuente: DE_ARMADOS,
+  },
+  "reservas.camas.agregar": {
+    porDefecto: "Agregar cama",
+    usos: ["DE_FICHA"],
+    fuente: DE_ARMADOS,
+  },
+  "reservas.camas.editar": {
+    porDefecto: "Editar",
+    usos: ["DE_FICHA"],
+    fuente: DE_ARMADOS,
+  },
+  "reservas.camas.activa": {
+    porDefecto: "Activa",
+    usos: ["DE_FICHA"],
+    fuente: DE_ARMADOS,
+  },
+  "reservas.camas.ventana.titulo": {
+    porDefecto: "Cama",
+    usos: ["DE_FICHA"],
+    fuente: DE_ARMADOS,
+  },
+  "reservas.camas.nombre": {
+    porDefecto: "Nombre",
+    usos: ["DE_FICHA"],
+    fuente: DE_ARMADOS,
+  },
+  "reservas.camas.descripcion": {
+    porDefecto: "Descripción",
+    usos: ["DE_FICHA"],
+    fuente: DE_ARMADOS,
+  },
+  "reservas.habitaciones.armados": {
+    porDefecto: "Armados",
+    usos: ["DE_FICHA"],
+    fuente: DE_ARMADOS,
+  },
+  "reservas.habitaciones.sin_armados": {
+    porDefecto: "Sin armados",
+    usos: ["DE_FICHA"],
+    fuente: DE_ARMADOS,
+  },
+  "reservas.habitaciones.armados.titulo": {
+    porDefecto: "Armados de la habitación",
+    usos: ["DE_FICHA"],
+    fuente: DE_ARMADOS,
+  },
+  "reservas.habitaciones.armados.admite": {
+    porDefecto: "Armados que admite",
+    usos: ["DE_FICHA"],
+    fuente: DE_ARMADOS,
   },
 } as const;
