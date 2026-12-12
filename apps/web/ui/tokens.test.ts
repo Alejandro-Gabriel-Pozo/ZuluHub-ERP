@@ -278,6 +278,10 @@ describe("tokens: contraste de cada combinación (cada superficie del aspecto)",
     ["--brand-on-primary", "--brand-primary"],
     ["--brand-secondary", "--color-fondo"],
     ["--brand-secondary", "--color-superficie"],
+    ...["confirmada", "en-casa", "finalizada", "grupo", "bloqueo"].map((e): [string, string] => [
+      `--color-sobre-estadia-${e}`,
+      `--color-estadia-${e}`,
+    ]),
     ...ESTADOS_CON_FONDO_SOLIDO.map((e): [string, string] => [
       `--color-sobre-${e}`,
       `--color-${e}`,

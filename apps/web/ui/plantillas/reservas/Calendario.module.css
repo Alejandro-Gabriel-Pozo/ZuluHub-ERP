@@ -1,22 +1,9 @@
-/* «Calendario» de Reservas (maqueta v8 del dueño; DEC-RES-041). Los colores de estado son de esta pantalla: el sistema de diseño no tiene tonos por estado de estadía ni modo oscuro todavía. */
+/* «Calendario» de Reservas (maqueta v8 del dueño; DEC-RES-041). Los colores de estado de estadía viven en tokens.css. */
 .calendario {
   --borde-de-barra: 16px;
   --fila: 4rem;
   --columna-de-habitacion: 13.5rem;
   --columna-de-dia: 6.5rem;
-  --estado-confirmada-fondo: #d9e6f7;
-  --estado-confirmada-texto: #0c3668;
-  --estado-en-casa-fondo: #cde7d5;
-  --estado-en-casa-texto: #0c3b1f;
-  --estado-finalizada-fondo: #e5ebe6;
-  --estado-finalizada-texto: #4a5750;
-  --estado-grupo-fondo: #e3dcf5;
-  --estado-grupo-texto: #3b2370;
-  --estado-bloqueo-fondo: #f6d6d2;
-  --estado-bloqueo-texto: #741711;
-  --dia-de-hoy: #e9f3ec;
-  --fin-de-semana: #eceff3;
-  --divisor: #d9dee5;
 
   display: flex;
   flex-direction: column;
@@ -83,7 +70,7 @@
   gap: 2px;
   min-height: 4rem;
   padding: var(--espacio-2) var(--espacio-3);
-  border: var(--borde-grosor) solid var(--divisor);
+  border: var(--borde-grosor) solid var(--color-divisor);
   border-radius: var(--radio-base);
   background: var(--color-fondo);
   color: var(--color-texto);
@@ -180,7 +167,7 @@
   scroll-padding: 5.5rem 0 0 var(--columna-de-habitacion);
   max-height: min(76vh, 780px);
   overflow: auto;
-  border: var(--borde-grosor) solid var(--divisor);
+  border: var(--borde-grosor) solid var(--color-divisor);
   border-radius: var(--radio-base);
   background: var(--color-fondo);
 }
@@ -188,13 +175,13 @@
 .fila {
   display: grid;
   grid-template-columns: var(--columna-de-habitacion) minmax(0, 1fr);
-  border-bottom: var(--borde-grosor) solid var(--divisor);
+  border-bottom: var(--borde-grosor) solid var(--color-divisor);
 }
 
 .cabecera {
   position: sticky;
   top: 0;
-  z-index: 6;
+  z-index: var(--capa-grilla-cabecera);
   background: var(--color-fondo);
   border-bottom: var(--borde-grosor-fuerte) solid var(--color-borde);
 }
@@ -202,18 +189,18 @@
 .rotulo {
   position: sticky;
   left: 0;
-  z-index: 4;
+  z-index: var(--capa-grilla-fija);
   display: flex;
   flex-direction: column;
   justify-content: center;
   min-width: 0;
   padding: var(--espacio-1) var(--espacio-3);
-  border-right: var(--borde-grosor) solid var(--divisor);
+  border-right: var(--borde-grosor) solid var(--color-divisor);
   background: var(--color-fondo);
 }
 
 .cabecera .rotulo {
-  z-index: 7;
+  z-index: var(--capa-sobre-contenido);
   justify-content: flex-end;
   color: var(--color-texto-suave);
   font-weight: var(--tipo-peso-fuerte);
@@ -247,7 +234,7 @@
   min-height: 5.25rem;
   padding: 6px 2px;
   border: 0;
-  border-left: var(--borde-grosor) solid var(--divisor);
+  border-left: var(--borde-grosor) solid var(--color-divisor);
   background: var(--color-fondo);
   color: var(--color-texto);
   font: inherit;
@@ -256,11 +243,11 @@
 }
 
 .dia[data-fin-de-semana="si"] {
-  background: var(--fin-de-semana);
+  background: var(--color-superficie);
 }
 
 .dia[data-hoy="si"] {
-  background: var(--dia-de-hoy);
+  background: var(--color-hoy);
   box-shadow: inset 0 -4px 0 var(--accion-primaria-fondo);
 }
 
@@ -281,8 +268,8 @@
   width: 70%;
   height: 6px;
   overflow: hidden;
-  border-radius: 3px;
-  background: var(--divisor);
+  border-radius: var(--radio-chico);
+  background: var(--color-divisor);
 }
 
 .dia .medidor i {
@@ -334,17 +321,17 @@
   align-items: center;
   justify-content: center;
   min-height: var(--fila);
-  border-left: var(--borde-grosor) solid var(--divisor);
+  border-left: var(--borde-grosor) solid var(--color-divisor);
   font-size: var(--tipo-tamano-medio);
   font-variant-numeric: tabular-nums;
 }
 
 .cupo[data-fin-de-semana="si"] {
-  background: var(--fin-de-semana);
+  background: var(--color-superficie);
 }
 
 .cupo[data-hoy="si"] {
-  background: var(--dia-de-hoy);
+  background: var(--color-hoy);
 }
 
 .cupo[data-sin-libres="si"] {
@@ -359,7 +346,7 @@
 .pista {
   position: relative;
   min-width: 0;
-  background-image: linear-gradient(to right, var(--divisor) 1px, transparent 1px);
+  background-image: linear-gradient(to right, var(--color-divisor) 1px, transparent 1px);
   background-size: calc(100% / var(--n)) 100%;
 }
 
@@ -369,13 +356,12 @@
   bottom: 0;
   left: calc(var(--i) / var(--n) * 100%);
   width: calc(100% / var(--n));
-  z-index: 0;
-  background: var(--fin-de-semana);
+  background: var(--color-superficie);
   pointer-events: none;
 }
 
 .sombra[data-hoy="si"] {
-  background: var(--dia-de-hoy);
+  background: var(--color-hoy);
 }
 
 /* Las barras inclinadas: empiezan a la tarde de la entrada y terminan a la mañana de la salida. */
@@ -388,7 +374,7 @@
   position: absolute;
   top: 8px;
   left: calc(var(--i) / var(--n) * 100% - var(--aiz));
-  z-index: 2;
+  z-index: var(--capa-sobre-contenido);
   display: block;
   width: calc(var(--l) / var(--n) * 100% + var(--aiz) + var(--ade));
   height: calc(var(--fila) - 16px);
@@ -429,32 +415,33 @@
 }
 
 .barra[data-estado="confirmada"] {
-  --fondo-de-estado: var(--estado-confirmada-fondo);
-  --texto-de-estado: var(--estado-confirmada-texto);
+  --fondo-de-estado: var(--color-estadia-confirmada);
+  --texto-de-estado: var(--color-sobre-estadia-confirmada);
 }
 
 .barra[data-estado="en_casa"] {
-  --fondo-de-estado: var(--estado-en-casa-fondo);
-  --texto-de-estado: var(--estado-en-casa-texto);
+  --fondo-de-estado: var(--color-estadia-en-casa);
+  --texto-de-estado: var(--color-sobre-estadia-en-casa);
 }
 
 .barra[data-estado="finalizada"] {
-  --fondo-de-estado: var(--estado-finalizada-fondo);
-  --texto-de-estado: var(--estado-finalizada-texto);
+  --fondo-de-estado: var(--color-estadia-finalizada);
+  --texto-de-estado: var(--color-sobre-estadia-finalizada);
 }
 
 .barra[data-grupo="si"] {
-  --fondo-de-estado: var(--estado-grupo-fondo);
-  --texto-de-estado: var(--estado-grupo-texto);
+  --fondo-de-estado: var(--color-estadia-grupo);
+  --texto-de-estado: var(--color-sobre-estadia-grupo);
 }
 
 .barra[data-bloqueo="si"] {
   --fondo-de-estado: repeating-linear-gradient(
     135deg,
-    var(--estado-bloqueo-fondo) 0 8px,
-    color-mix(in srgb, var(--estado-bloqueo-fondo), var(--estado-bloqueo-texto) 14%) 8px 10px
+    var(--color-estadia-bloqueo) 0 8px,
+    color-mix(in srgb, var(--color-estadia-bloqueo), var(--color-sobre-estadia-bloqueo) 14%) 8px
+      10px
   );
-  --texto-de-estado: var(--estado-bloqueo-texto);
+  --texto-de-estado: var(--color-sobre-estadia-bloqueo);
 }
 
 .barra[data-apagada="si"] {
@@ -465,7 +452,7 @@
   outline: none;
   box-shadow:
     inset 0 0 0 3px var(--color-foco),
-    inset 0 0 0 5px #fff;
+    inset 0 0 0 5px var(--color-fondo);
 }
 
 .linea-uno,
@@ -523,28 +510,28 @@
 }
 
 .leyenda i[data-estado="confirmada"] {
-  --fondo-de-estado: var(--estado-confirmada-fondo);
-  --texto-de-estado: var(--estado-confirmada-texto);
+  --fondo-de-estado: var(--color-estadia-confirmada);
+  --texto-de-estado: var(--color-sobre-estadia-confirmada);
 }
 
 .leyenda i[data-estado="en_casa"] {
-  --fondo-de-estado: var(--estado-en-casa-fondo);
-  --texto-de-estado: var(--estado-en-casa-texto);
+  --fondo-de-estado: var(--color-estadia-en-casa);
+  --texto-de-estado: var(--color-sobre-estadia-en-casa);
 }
 
 .leyenda i[data-estado="finalizada"] {
-  --fondo-de-estado: var(--estado-finalizada-fondo);
-  --texto-de-estado: var(--estado-finalizada-texto);
+  --fondo-de-estado: var(--color-estadia-finalizada);
+  --texto-de-estado: var(--color-sobre-estadia-finalizada);
 }
 
 .leyenda i[data-estado="grupo"] {
-  --fondo-de-estado: var(--estado-grupo-fondo);
-  --texto-de-estado: var(--estado-grupo-texto);
+  --fondo-de-estado: var(--color-estadia-grupo);
+  --texto-de-estado: var(--color-sobre-estadia-grupo);
 }
 
 .leyenda i[data-estado="bloqueo"] {
-  --fondo-de-estado: var(--estado-bloqueo-fondo);
-  --texto-de-estado: var(--estado-bloqueo-texto);
+  --fondo-de-estado: var(--color-estadia-bloqueo);
+  --texto-de-estado: var(--color-sobre-estadia-bloqueo);
 }
 
 /* Las ventanas */
@@ -564,8 +551,8 @@
   align-self: flex-start;
   gap: 4px;
   padding: 2px 10px;
-  border: var(--borde-grosor) solid var(--divisor);
-  border-radius: 999px;
+  border: var(--borde-grosor) solid var(--color-divisor);
+  border-radius: var(--radio-grande);
   background: var(--color-superficie);
   font-weight: var(--tipo-peso-fuerte);
 }
@@ -575,7 +562,7 @@
   flex-direction: column;
   gap: var(--espacio-1);
   padding: var(--espacio-2) var(--espacio-3);
-  border: var(--borde-grosor) solid var(--divisor);
+  border: var(--borde-grosor) solid var(--color-divisor);
   border-radius: var(--radio-base);
 }
 
@@ -625,4 +612,8 @@
   padding: var(--espacio-6) var(--espacio-4);
   color: var(--color-texto-suave);
   text-align: center;
+}
+
+.fecha {
+  max-inline-size: 11rem;
 }
