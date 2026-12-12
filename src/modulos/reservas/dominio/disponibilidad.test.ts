@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   MAXIMO_DE_NOCHES_DE_LA_DISPONIBILIDAD,
   cuposPorTipo,
+  ocupacionEnPorcentaje,
   habitacionesPorNoche,
   nochesDeLaDisponibilidad,
   type HabitacionParaLaDisponibilidad,
@@ -196,13 +197,20 @@ describe("cuposPorTipo", () => {
     const cupos = cuposPorTipo(NOCHES.length, filas);
     expect([...cupos.keys()].sort()).toEqual(["T1", "T2"]);
     expect(cupos.get("T1")).toEqual([
-      { total: 2, libres: 2, ocupadas: 0, bloqueadas: 0 },
-      { total: 2, libres: 1, ocupadas: 0, bloqueadas: 1 },
-      { total: 2, libres: 0, ocupadas: 1, bloqueadas: 1 },
-      { total: 2, libres: 1, ocupadas: 1, bloqueadas: 0 },
+      { total: 2, bloqueadas: 0, habilitadas: 2, ocupadas: 0, libres: 2, ocupacionPorcentaje: 0 },
+      { total: 2, bloqueadas: 1, habilitadas: 1, ocupadas: 0, libres: 1, ocupacionPorcentaje: 0 },
+      { total: 2, bloqueadas: 1, habilitadas: 1, ocupadas: 1, libres: 0, ocupacionPorcentaje: 100 },
+      { total: 2, bloqueadas: 0, habilitadas: 2, ocupadas: 1, libres: 1, ocupacionPorcentaje: 50 },
     ]);
     expect(cupos.get("T2")).toEqual(
-      NOCHES.map(() => ({ total: 1, libres: 1, ocupadas: 0, bloqueadas: 0 })),
+      NOCHES.map(() => ({
+        total: 1,
+        bloqueadas: 0,
+        habilitadas: 1,
+        ocupadas: 0,
+        libres: 1,
+        ocupacionPorcentaje: 0,
+      })),
     );
   });
 
@@ -226,5 +234,36 @@ describe("cuposPorTipo", () => {
 
   it("sin habitaciones no hay tipos", () => {
     expect(cuposPorTipo(4, []).size).toBe(0);
+  });
+});
+
+describe("ocupacionEnPorcentaje", () => {
+  it("es ocupadas ÷ habilitadas redondeado al entero más cercano, la mitad hacia arriba", () => {
+    expect(ocupacionEnPorcentaje(0, 4)).toBe(0);
+    expect(ocupacionEnPorcentaje(1, 3)).toBe(33);
+    expect(ocupacionEnPorcentaje(2, 3)).toBe(67);
+    expect(ocupacionEnPorcentaje(1, 8)).toBe(13); // 12,5 → 13
+    expect(ocupacionEnPorcentaje(3, 8)).toBe(38); // 37,5 → 38
+    expect(ocupacionEnPorcentaje(1, 200)).toBe(1); // 0,5 → 1
+    expect(ocupacionEnPorcentaje(199, 200)).toBe(100); // 99,5 → 100
+    expect(ocupacionEnPorcentaje(4, 4)).toBe(100);
+  });
+
+  it("sin habitaciones habilitadas no divide: 0 %", () => {
+    expect(ocupacionEnPorcentaje(0, 0)).toBe(0);
+    const filas = habitacionesPorNoche(
+      NOCHES,
+      [hab("h1")],
+      [ocup("h1", "2027-01-10", "2027-01-14")],
+    );
+    const cupo = cuposPorTipo(NOCHES.length, filas).get("T1")?.[0];
+    expect(cupo).toEqual({
+      total: 1,
+      bloqueadas: 1,
+      habilitadas: 0,
+      ocupadas: 0,
+      libres: 0,
+      ocupacionPorcentaje: 0,
+    });
   });
 });

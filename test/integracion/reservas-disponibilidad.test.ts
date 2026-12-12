@@ -219,6 +219,9 @@ describe.skipIf(base === null)("reservas: disponibilidad", () => {
       const tipoConCupo = valor(r).tipos.find((x) => x.tipo.id === t);
       expect(tipoConCupo?.porNoche.map((c) => c.bloqueadas)).toEqual([0, 1, 1, 1, 0, 0]);
       expect(tipoConCupo?.porNoche.map((c) => c.total)).toEqual([3, 3, 3, 3, 3, 3]);
+      expect(tipoConCupo?.porNoche.map((c) => c.habilitadas)).toEqual([3, 2, 2, 2, 3, 3]);
+      expect(tipoConCupo?.porNoche.map((c) => c.ocupadas)).toEqual([0, 0, 0, 0, 0, 0]);
+      expect(tipoConCupo?.porNoche.map((c) => c.ocupacionPorcentaje)).toEqual([0, 0, 0, 0, 0, 0]);
       expect(valor(r).habitaciones).toBeNull();
     });
 

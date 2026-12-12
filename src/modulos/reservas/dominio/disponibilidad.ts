@@ -128,14 +128,33 @@ export function habitacionesPorNoche(
 }
 
 export type CupoDeLaNoche = Readonly<{
-  /** Las habitaciones del tipo que se ofrecen esa noche. */
+  /** Las habitaciones del tipo que se ofrecen esa noche (activas: ya empezaron y no se dieron de baja). */
   total: number;
-  libres: number;
-  ocupadas: number;
+  /** No habilitadas: sacadas de la venta esa noche por un bloqueo. */
   bloqueadas: number;
+  /** `total` − `bloqueadas`: las que se pueden vender esa noche. */
+  habilitadas: number;
+  /** Reservadas u ocupadas por una estadía. */
+  ocupadas: number;
+  /** Habilitadas y sin reserva: `habilitadas` − `ocupadas`. */
+  libres: number;
+  /** `ocupadas` ÷ `habilitadas`, entero de 0 a 100; 0 si no hay habilitadas. */
+  ocupacionPorcentaje: number;
 }>;
 
-/** El cupo de cada tipo, noche por noche (el orden de las noches). Solo los tipos que tienen alguna habitación en el rango. */
+/**
+ * La ocupación en por ciento entero: `ocupadas` ÷ `habilitadas` × 100 redondeado al entero más cercano, con la mitad hacia arriba (12,5 % → 13 %). Cuenta de enteros (sin decimales
+ * flotantes). Sin habilitadas no se divide: 0 %.
+ */
+export function ocupacionEnPorcentaje(ocupadas: number, habilitadas: number): number {
+  if (habilitadas <= 0) return 0;
+  return Math.floor((200 * ocupadas + habilitadas) / (2 * habilitadas));
+}
+
+/**
+ * El cupo de cada tipo, noche por noche (el orden de las noches). Solo los tipos que tienen alguna habitación en el rango. Todo se cuenta por HABITACIÓN, nunca por cómo se arma (single o
+ * doble a demanda): el armado que admite una habitación se sumará después como un filtro sobre `filas`, antes de contar.
+ */
 export function cuposPorTipo(
   cantidadDeNoches: number,
   filas: readonly HabitacionPorNoche[],
@@ -164,7 +183,17 @@ export function cuposPorTipo(
   for (const [tipoId, cupos] of cuentas) {
     resultado.set(
       tipoId,
-      cupos.map((c) => ({ ...c, total: c.libres + c.ocupadas + c.bloqueadas })),
+      cupos.map((c) => {
+        const habilitadas = c.libres + c.ocupadas;
+        return {
+          total: habilitadas + c.bloqueadas,
+          bloqueadas: c.bloqueadas,
+          habilitadas,
+          ocupadas: c.ocupadas,
+          libres: c.libres,
+          ocupacionPorcentaje: ocupacionEnPorcentaje(c.ocupadas, habilitadas),
+        };
+      }),
     );
   }
   return resultado;
