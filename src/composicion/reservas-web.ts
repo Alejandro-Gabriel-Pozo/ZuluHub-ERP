@@ -1,6 +1,5 @@
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
-import { ok, type Resultado } from "../primitivas/resultado/resultado";
 import {
   leerElPedidoDeCambiarCapacidad,
   leerElPedidoDeCrearHabitacion,
@@ -13,11 +12,12 @@ import {
   leerElPedidoDeUnTipo,
 } from "./entradas-de-reservas";
 import { accionDeReservas } from "./errores-de-reservas";
+import type { DependenciasDeReservasWeb } from "./reservas-web-listas";
 import {
-  habitacionesDeLaSucursal,
-  tiposDeLaSucursal,
-  type DependenciasDeReservasWeb,
-} from "./reservas-web-listas";
+  esHabitacionDeLaSucursal,
+  esTipoDeLaSucursal,
+  siEsDeLaSucursal,
+} from "./reservas-web-pertenencia";
 
 export {
   verLasHabitaciones,
@@ -47,42 +47,6 @@ export {
  *  - **Nada de más sale.** Lista blanca campo por campo.
  *  - **Todo resultado sale por el camino común** (`aRespuesta`, ADR-016, con `traducirErrorDeReservas`).
  */
-
-/** ¿El tipo es de la sucursal? Si la lista no se puede leer, sale el error de la lectura (el motivo del guard, por ejemplo). */
-async function esTipoDeLaSucursal(
-  d: DependenciasDeReservasWeb,
-  contexto: ContextoOperativo,
-  sucursalId: string,
-  tipoId: string,
-): Promise<Resultado<boolean, unknown>> {
-  const tipos = await tiposDeLaSucursal(d, contexto, sucursalId);
-  return tipos.ok ? ok(tipos.valor.some((t) => t.tipo.id === tipoId)) : tipos;
-}
-
-async function esHabitacionDeLaSucursal(
-  d: DependenciasDeReservasWeb,
-  contexto: ContextoOperativo,
-  sucursalId: string,
-  habitacionId: string,
-): Promise<Resultado<boolean, unknown>> {
-  const habitaciones = await habitacionesDeLaSucursal(d, contexto, sucursalId);
-  return habitaciones.ok
-    ? ok(habitaciones.valor.some((h) => h.habitacion.id === habitacionId))
-    : habitaciones;
-}
-
-/** Corre `hacer` solo si cada comprobación de pertenencia dio «sí»; una que no se pudo leer devuelve su error (el motivo del guard, por ejemplo); un «no», `null` (el genérico). */
-async function siEsDeLaSucursal<S>(
-  comprobaciones: readonly (() => Promise<Resultado<boolean, unknown>>)[],
-  hacer: () => Promise<Resultado<S, unknown>>,
-): Promise<Resultado<S, unknown> | null> {
-  for (const comprobacion of comprobaciones) {
-    const es = await comprobacion();
-    if (!es.ok) return es;
-    if (!es.valor) return null;
-  }
-  return hacer();
-}
 
 /** Crea un tipo en la sucursal, con su capacidad desde hoy; devuelve su id y si ya existía (la misma clave de creación otra vez). */
 export function crearElTipo(

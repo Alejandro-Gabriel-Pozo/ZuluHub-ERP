@@ -102,3 +102,15 @@
   color: var(--color-texto);
   font-weight: var(--tipo-peso-fuerte);
 }
+
+/* «Bloqueos»: los levantados nacen ocultos hasta que se enciende «Ver también los levantados». */
+.con-filtro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+  min-width: 0;
+}
+
+.con-filtro[data-ver-levantados="no"] [data-estado="LEVANTADO"] {
+  display: none;
+}

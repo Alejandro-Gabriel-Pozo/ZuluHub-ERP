@@ -2,7 +2,7 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
 
 /**
  * Los códigos públicos de las pantallas «Habitaciones» y «Tipos de habitación» de Reservas (ADR-016; PR-RES-1): lo ÚNICO que sale hacia la pantalla cuando guardar no se puede por una
- * regla del negocio. Lista de permitidos: son los cuatro textos de error que el dueño aprobó con la maqueta del 11/12/2026 (DEC-RES-030). Cualquier otro error del módulo (versión vieja,
+ * regla del negocio. Lista de permitidos: son los cuatro textos de error que el dueño aprobó con la maqueta del 11/12/2026 (DEC-RES-030) y, para «Bloqueos», el de la habitación que ya está ocupada esas noches (DEC-RES-034). Cualquier otro error del módulo (versión vieja,
  * tipo inactivo, fecha pasada, sucursal fuera de alcance…) sale con el genérico «Esta acción no está permitida» (`CATALOGO_ACCION_NO_PERMITIDA`). Cómo se llega de un error del módulo a uno
  * de estos lo decide `src/composicion/errores-de-reservas.ts`.
  * Previene: que un error de Reservas salga como «inesperado» (con referencia, como un defecto) o que se invente un texto por cada regla del dominio. Chequeo: `respuesta-de-reservas.test.ts`.
@@ -12,6 +12,7 @@ export const CLAVES_DE_ERRORES_DE_RESERVAS = {
   RESERVAS_HABITACION_YA_EXISTE: "reservas.error.habitacion_ya_existe",
   RESERVAS_CAPACIDAD_INVALIDA: "reservas.error.capacidad",
   RESERVAS_YA_CARGADO: "reservas.error.ya_cargado",
+  RESERVAS_HABITACION_OCUPADA: "reservas.error.habitacion_ocupada",
 } as const satisfies Record<string, ClaveDeTexto>;
 
 export type CodigoDeReservas = keyof typeof CLAVES_DE_ERRORES_DE_RESERVAS;

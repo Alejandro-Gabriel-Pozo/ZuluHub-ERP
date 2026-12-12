@@ -1,0 +1,144 @@
+import type { Respuesta } from "../capacidades/experiencia/respuesta";
+import type { ContextoOperativo } from "../contexto/contexto";
+import type { BloqueoParaLaLista } from "../modulos/reservas/publico";
+import { aRespuestaDeExcepcion } from "./a-respuesta";
+import { leerElPedidoDeCrearBloqueo, leerElPedidoDeUnBloqueo } from "./entradas-de-reservas";
+import { accionDeReservas, respuestaGenericaDeReservas } from "./errores-de-reservas";
+import {
+  bloqueosDeLaSucursal,
+  conError,
+  hoyDe,
+  type DependenciasDeReservasWeb,
+} from "./reservas-web-listas";
+import {
+  esBloqueoDeLaSucursal,
+  esHabitacionDeLaSucursal,
+  siEsDeLaSucursal,
+} from "./reservas-web-pertenencia";
+
+/**
+ * La pantalla «Bloqueos» de Reservas (maqueta v6/v7 del dueño, 12/12/2026; DEC-RES-032): los bloqueos de la sucursal de trabajo (vigentes y levantados), bloquear una habitación por noches y
+ * levantar un bloqueo desde hoy. Vive acá, y no en `apps/web`, para probarse con la base real sin levantar Next (igual que `reservas-web.ts`).
+ *
+ * Reglas que cumple (cada una con su prueba en `test/integracion/bloqueos-web.test.ts`):
+ *  - **El permiso es del caso de uso y de la consulta** (`bloqueos.*`). Acá no se decide ningún permiso: con el módulo en desarrollo, sin el permiso o sin el módulo sale el motivo del guard.
+ *  - **La sucursal la pone el servidor** (`sucursalId` llega ya resuelta, nunca del pedido): vacía cierra con el genérico, nunca se asume «todas». Una habitación o un bloqueo que no es de esa
+ *    sucursal es indistinguible de uno que no existe: el genérico.
+ *  - **Repetir no duplica.** Bloquear lleva la clave de creación que fijó la página (la misma otra vez devuelve lo ya cargado); levantar uno ya levantado devuelve `yaEstaba`.
+ *  - **Nada de más sale.** Lista blanca campo por campo. Todo resultado sale por el camino común (`aRespuesta`, ADR-016, con `traducirErrorDeReservas`).
+ */
+
+export type BloqueoParaLaPantalla = Readonly<{
+  id: string;
+  habitacionId: string;
+  /** El nombre de la habitación bloqueada. */
+  habitacion: string;
+  /** La primera noche bloqueada (`aaaa-mm-dd`). */
+  desde: string;
+  /** El primer día libre otra vez (`aaaa-mm-dd`). */
+  hasta: string;
+  noches: number;
+  motivo: string;
+  estado: "VIGENTE" | "LEVANTADO";
+  /** Desde cuándo quedó libre (`aaaa-mm-dd`); `null` si no se levantó. */
+  levantadoDesde: string | null;
+}>;
+
+/** `hoy`: el día de negocio de Argentina; `habitaciones`: las que hoy se ofrecen, para elegir al bloquear. */
+export type BloqueosParaLaPantalla = Readonly<{
+  hoy: string;
+  bloqueos: readonly BloqueoParaLaPantalla[];
+  habitaciones: readonly Readonly<{ id: string; nombre: string }>[];
+}>;
+
+const aBloqueo = (f: BloqueoParaLaLista): BloqueoParaLaPantalla => ({
+  id: f.bloqueo.id,
+  habitacionId: f.bloqueo.habitacionId,
+  habitacion: f.bloqueo.habitacion,
+  desde: f.bloqueo.desde,
+  hasta: f.bloqueo.hasta,
+  noches: f.bloqueo.noches,
+  motivo: f.bloqueo.motivo,
+  estado: f.estado,
+  levantadoDesde: f.bloqueo.levantadoDesde,
+});
+
+/** Los bloqueos de la sucursal (vigentes y levantados, en orden) y las habitaciones que hoy se ofrecen. Es una LECTURA: no escribe ni audita. Sin sucursal, el genérico. */
+export async function verLosBloqueos(
+  d: DependenciasDeReservasWeb,
+  contexto: ContextoOperativo,
+  sucursalId: string,
+): Promise<Respuesta<BloqueosParaLaPantalla>> {
+  if (sucursalId === "") return respuestaGenericaDeReservas();
+  const hoy = hoyDe(contexto);
+  if (!hoy.ok) return conError(hoy.error, d);
+  try {
+    const bloqueos = await bloqueosDeLaSucursal(d, contexto, sucursalId);
+    if (!bloqueos.ok) return conError(bloqueos.error, d);
+    const habitaciones = await d
+      .consultas()
+      .listarHabitaciones(contexto, { sucursalId, incluirDadasDeBaja: false });
+    if (!habitaciones.ok) return conError(habitaciones.error, d);
+    return {
+      ok: true,
+      dato: {
+        hoy: hoy.valor,
+        bloqueos: bloqueos.valor.map(aBloqueo),
+        habitaciones: habitaciones.valor.map((h) => ({
+          id: h.habitacion.id,
+          nombre: h.habitacion.nombre,
+        })),
+      },
+    };
+  } catch (excepcion) {
+    return aRespuestaDeExcepcion(excepcion, d.respuesta);
+  }
+}
+
+/** Bloquea una habitación de la sucursal por noches; devuelve el id del bloqueo y si ya existía (la misma clave de creación otra vez). */
+export function bloquearLaHabitacion(
+  d: DependenciasDeReservasWeb,
+  contexto: ContextoOperativo,
+  sucursalId: string,
+  crudo: unknown,
+): Promise<Respuesta<Readonly<{ bloqueoId: string; yaExistia: boolean }>>> {
+  return accionDeReservas(
+    d.respuesta,
+    sucursalId,
+    crudo,
+    leerElPedidoDeCrearBloqueo,
+    (p) =>
+      siEsDeLaSucursal(
+        [() => esHabitacionDeLaSucursal(d, contexto, sucursalId, p.habitacionId)],
+        () =>
+          d.casosDeUso().crearBloqueo(contexto, {
+            id: p.claveDeCreacion,
+            habitacionId: p.habitacionId,
+            desde: p.desde,
+            hasta: p.hasta,
+            motivo: p.motivo,
+          }),
+      ),
+    (s) => ({ bloqueoId: s.bloqueo.id, yaExistia: s.yaExistia }),
+  );
+}
+
+/** Levanta un bloqueo de la sucursal desde hoy; repetirlo es éxito sin escribir (`yaEstaba`). */
+export function levantarElBloqueo(
+  d: DependenciasDeReservasWeb,
+  contexto: ContextoOperativo,
+  sucursalId: string,
+  crudo: unknown,
+): Promise<Respuesta<Readonly<{ bloqueoId: string; yaEstaba: boolean }>>> {
+  return accionDeReservas(
+    d.respuesta,
+    sucursalId,
+    crudo,
+    leerElPedidoDeUnBloqueo,
+    (p) =>
+      siEsDeLaSucursal([() => esBloqueoDeLaSucursal(d, contexto, sucursalId, p.bloqueoId)], () =>
+        d.casosDeUso().levantarBloqueo(contexto, p),
+      ),
+    (s) => ({ bloqueoId: s.bloqueo.id, yaEstaba: s.yaEstaba }),
+  );
+}

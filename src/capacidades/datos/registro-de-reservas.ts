@@ -8,7 +8,9 @@ import type { DefinicionDeDato, Proposito } from "./tipos-de-datos";
 const VENTANAS_DE_TIPOS = "apps/web/ui/plantillas/reservas/VentanasDeTipos.cliente.tsx";
 const VENTANAS_DE_HABITACIONES =
   "apps/web/ui/plantillas/reservas/VentanasDeHabitaciones.cliente.tsx";
+const VENTANAS_DE_BLOQUEOS = "apps/web/ui/plantillas/reservas/VentanasDeBloqueos.cliente.tsx";
 const DOMINIO = "src/modulos/reservas/dominio/habitaciones.ts";
+const DOMINIO_DE_BLOQUEOS = "src/modulos/reservas/dominio/bloqueos.ts";
 const REQUIERE_RESERVAS = { modulo: "reservas", estadoDeEmpresa: ["ACTIVE"] } as const;
 const PONER_TIPOS = ["tipos_de_habitacion.crear", "tipos_de_habitacion.editar"] as const;
 const PONER_HABITACIONES = ["habitaciones.crear", "habitaciones.editar"] as const;
@@ -18,6 +20,13 @@ const DE_RESERVAS = (para: string): Proposito => ({
   fuente:
     "Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-12.md (decisiones de Reservas del 10 y 11/12/2026) y la maqueta maqueta-pr-res-1.html que el dueño aprobó el 11/12/2026 (DEC-RES-030); quién: Gerente y Administrador",
 });
+
+const DE_BLOQUEOS = (para: string): Proposito => ({
+  para,
+  fuente:
+    "Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-12.md (decisión del dueño del 12/12/2026 sobre los bloqueos de habitación, DEC-RES-032) y la maqueta «Reservas del hotel v6»; quién: Gerente, Administrador y Operador (o el rol al que el gerente delegue)",
+});
+const PONER_BLOQUEOS = ["bloqueos.crear"] as const;
 
 const DE_LA_CAPACIDAD = (para: string): DefinicionDeDato => ({
   ficha: DOMINIO,
@@ -97,6 +106,38 @@ export const DATOS_DE_RESERVAS = {
     propositos: [DE_RESERVAS("Desde qué día la habitación deja de ofrecerse (desde mañana).")],
     consumidores: [VENTANAS_DE_HABITACIONES],
     ponerPor: ["habitaciones.dar_de_baja"],
+    requiere: REQUIERE_RESERVAS,
+  },
+  "habitacion-del-bloqueo": {
+    ficha: DOMINIO_DE_BLOQUEOS,
+    propositos: [DE_BLOQUEOS("La habitación que se bloquea (de las que hoy se ofrecen).")],
+    consumidores: [VENTANAS_DE_BLOQUEOS],
+    ponerPor: PONER_BLOQUEOS,
+    requiere: REQUIERE_RESERVAS,
+  },
+  "fecha-desde-del-bloqueo": {
+    ficha: DOMINIO_DE_BLOQUEOS,
+    propositos: [DE_BLOQUEOS("La primera noche bloqueada (desde hoy).")],
+    consumidores: [VENTANAS_DE_BLOQUEOS],
+    ponerPor: PONER_BLOQUEOS,
+    requiere: REQUIERE_RESERVAS,
+  },
+  "fecha-hasta-del-bloqueo": {
+    ficha: DOMINIO_DE_BLOQUEOS,
+    propositos: [
+      DE_BLOQUEOS(
+        "El día en que la habitación vuelve a estar libre (el de salida): la noche de ese día no se bloquea.",
+      ),
+    ],
+    consumidores: [VENTANAS_DE_BLOQUEOS],
+    ponerPor: PONER_BLOQUEOS,
+    requiere: REQUIERE_RESERVAS,
+  },
+  "motivo-del-bloqueo": {
+    ficha: "src/primitivas/texto/motivo-de-bloqueo.ts",
+    propositos: [DE_BLOQUEOS("Por qué se bloquea la habitación: obligatorio, de 1 a 200 letras.")],
+    consumidores: [VENTANAS_DE_BLOQUEOS],
+    ponerPor: PONER_BLOQUEOS,
     requiere: REQUIERE_RESERVAS,
   },
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;

@@ -18,6 +18,8 @@ export type OfertasDeReservas = Readonly<{
   editarHabitacion: boolean;
   darDeBajaHabitacion: boolean;
   reactivarHabitacion: boolean;
+  crearBloqueo: boolean;
+  levantarBloqueo: boolean;
 }>;
 
 const NINGUNA: OfertasDeReservas = {
@@ -29,6 +31,8 @@ const NINGUNA: OfertasDeReservas = {
   editarHabitacion: false,
   darDeBajaHabitacion: false,
   reactivarHabitacion: false,
+  crearBloqueo: false,
+  levantarBloqueo: false,
 };
 
 /**
@@ -47,6 +51,8 @@ export async function ofertasDeReservas(contexto: ContextoOperativo): Promise<Of
     editarHabitacion: ofertaDe("habitaciones.editar", permisos).permitida,
     darDeBajaHabitacion: ofertaDe("habitaciones.dar_de_baja", permisos).permitida,
     reactivarHabitacion: ofertaDe("habitaciones.reactivar", permisos).permitida,
+    crearBloqueo: ofertaDe("bloqueos.crear", permisos).permitida,
+    levantarBloqueo: ofertaDe("bloqueos.levantar", permisos).permitida,
   };
 }
 

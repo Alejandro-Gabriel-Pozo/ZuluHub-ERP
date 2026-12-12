@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   leerElPedidoDeCambiarCapacidad,
+  leerElPedidoDeCrearBloqueo,
+  leerElPedidoDeUnBloqueo,
   leerElPedidoDeCrearHabitacion,
   leerElPedidoDeCrearTipo,
   leerElPedidoDeDarDeBaja,
@@ -190,6 +192,56 @@ describe("entradas de reservas", () => {
     expect(leerElPedidoDeUnaHabitacion({ habitacionId: UNO, versionEsperada: 4 })).toEqual({
       ok: true,
       valor: { habitacionId: UNO, versionEsperada: 4 },
+    });
+  });
+
+  it("bloqueos: crear lee la clave, la habitación, las dos fechas aaaa-mm-dd y el motivo; levantar, solo el id", () => {
+    expect(
+      leerElPedidoDeCrearBloqueo({
+        claveDeCreacion: UNO,
+        habitacionId: DOS,
+        desde: "2026-12-20",
+        hasta: "2026-12-23",
+        motivo: "Pintura",
+        sucursalId: "ajena",
+        empresaId: "ajena",
+      }),
+    ).toEqual({
+      ok: true,
+      valor: {
+        claveDeCreacion: UNO,
+        habitacionId: DOS,
+        desde: "2026-12-20",
+        hasta: "2026-12-23",
+        motivo: "Pintura",
+      },
+    });
+    for (const malo of [
+      { desde: "20/12/2026" },
+      { hasta: "" },
+      { habitacionId: "x" },
+      { claveDeCreacion: undefined },
+      { motivo: undefined },
+    ]) {
+      expect(
+        leerElPedidoDeCrearBloqueo({
+          claveDeCreacion: UNO,
+          habitacionId: DOS,
+          desde: "2026-12-20",
+          hasta: "2026-12-23",
+          motivo: "Pintura",
+          ...malo,
+        }),
+        JSON.stringify(malo),
+      ).toEqual({ ok: false, error: "PEDIDO_INVALIDO" });
+    }
+    expect(leerElPedidoDeUnBloqueo({ bloqueoId: UNO, versionEsperada: 3 })).toEqual({
+      ok: true,
+      valor: { bloqueoId: UNO },
+    });
+    expect(leerElPedidoDeUnBloqueo({ bloqueoId: "no" })).toEqual({
+      ok: false,
+      error: "PEDIDO_INVALIDO",
     });
   });
 });
