@@ -4,7 +4,7 @@ import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import { entero, identificador, leer, texto } from "./entradas-de-facturacion";
 
 /**
- * La entrada de las pantallas «Habitaciones», «Tipos de habitación» y «Bloqueos» (Reservas): de lo que mandan los formularios a lo que aceptan los casos de uso de Reservas. Pura: sin base ni servidor.
+ * La entrada de las pantallas «Habitaciones», «Tipos de habitación», «Bloqueos», «Armados» y «Camas» (Reservas): de lo que mandan los formularios a lo que aceptan los casos de uso de Reservas. Pura: sin base ni servidor.
  *
  * Lista de permitidos: de cada pedido solo se leen las claves que declara su esquema (`z.object` descarta el resto: no se puede mandar la empresa, la persona ni la sucursal; la sucursal la
  * fija el servidor). Esta capa dice si el dato tiene la FORMA pedida: los números de la capacidad son uno o dos dígitos, las horas `HH:MM`, las fechas `aaaa-mm-dd`, el cómo se vende una
@@ -92,6 +92,35 @@ const FORMA_DE_CREAR_BLOQUEO = z.object({
   motivo: texto,
 });
 const FORMA_DE_UN_BLOQUEO = z.object({ bloqueoId: identificador });
+const FORMA_DE_CREAR_ARMADO = z.object({
+  claveDeCreacion: identificador,
+  nombre: texto,
+  plazas: DIGITOS,
+  camaIds: z.array(identificador),
+});
+const FORMA_DE_EDITAR_ARMADO = z.object({
+  armadoId: identificador,
+  versionEsperada: entero,
+  nombre: texto,
+  camaIds: z.array(identificador),
+});
+const FORMA_DE_UN_ARMADO = z.object({ armadoId: identificador, versionEsperada: entero });
+const FORMA_DE_CREAR_CAMA = z.object({
+  claveDeCreacion: identificador,
+  nombre: texto,
+  descripcion: texto,
+});
+const FORMA_DE_EDITAR_CAMA = z.object({
+  camaId: identificador,
+  versionEsperada: entero,
+  nombre: texto,
+  descripcion: texto,
+});
+const FORMA_DE_UNA_CAMA = z.object({ camaId: identificador, versionEsperada: entero });
+const FORMA_DE_LOS_ARMADOS_DE_LA_HABITACION = z.object({
+  habitacionId: identificador,
+  armadoIds: z.array(identificador),
+});
 
 export type ErrorDeEntradaDeReservas = "PEDIDO_INVALIDO" | "CAPACIDAD_INVALIDA";
 type Pedido<T> = Resultado<T, ErrorDeEntradaDeReservas>;
@@ -244,4 +273,84 @@ export function leerElPedidoDeUnBloqueo(crudo: unknown): Pedido<PedidoDeUnBloque
   const forma = conForma(FORMA_DE_UN_BLOQUEO, crudo);
   if (!forma.ok) return forma;
   return ok({ bloqueoId: forma.valor.bloqueoId });
+}
+
+export type PedidoDeCrearArmado = Readonly<{
+  claveDeCreacion: string;
+  nombre: string;
+  plazas: number;
+  /** Las camas que ofrece; vacío si no se pidió ninguna (entonces no se define nada). */
+  camaIds: readonly string[];
+}>;
+export type PedidoDeEditarArmado = Readonly<{
+  armadoId: string;
+  versionEsperada: number;
+  nombre: string;
+  /** El conjunto final de camas que ofrece (vacío: ninguna). */
+  camaIds: readonly string[];
+}>;
+export type PedidoDeUnArmado = Readonly<{ armadoId: string; versionEsperada: number }>;
+export type PedidoDeCrearCama = Readonly<{
+  claveDeCreacion: string;
+  nombre: string;
+  descripcion: string;
+}>;
+export type PedidoDeEditarCama = Readonly<{
+  camaId: string;
+  versionEsperada: number;
+  nombre: string;
+  descripcion: string;
+}>;
+export type PedidoDeUnaCama = Readonly<{ camaId: string; versionEsperada: number }>;
+export type PedidoDeLosArmadosDeLaHabitacion = Readonly<{
+  habitacionId: string;
+  armadoIds: readonly string[];
+}>;
+
+export function leerElPedidoDeCrearArmado(crudo: unknown): Pedido<PedidoDeCrearArmado> {
+  const forma = conForma(FORMA_DE_CREAR_ARMADO, crudo);
+  if (!forma.ok) return forma;
+  const { claveDeCreacion, nombre, plazas, camaIds } = forma.valor;
+  return ok({ claveDeCreacion, nombre, plazas: Number(plazas), camaIds });
+}
+
+export function leerElPedidoDeEditarArmado(crudo: unknown): Pedido<PedidoDeEditarArmado> {
+  const forma = conForma(FORMA_DE_EDITAR_ARMADO, crudo);
+  if (!forma.ok) return forma;
+  const { armadoId, versionEsperada, nombre, camaIds } = forma.valor;
+  return ok({ armadoId, versionEsperada, nombre, camaIds });
+}
+
+export function leerElPedidoDeUnArmado(crudo: unknown): Pedido<PedidoDeUnArmado> {
+  const forma = conForma(FORMA_DE_UN_ARMADO, crudo);
+  if (!forma.ok) return forma;
+  return ok({ armadoId: forma.valor.armadoId, versionEsperada: forma.valor.versionEsperada });
+}
+
+export function leerElPedidoDeCrearCama(crudo: unknown): Pedido<PedidoDeCrearCama> {
+  const forma = conForma(FORMA_DE_CREAR_CAMA, crudo);
+  if (!forma.ok) return forma;
+  const { claveDeCreacion, nombre, descripcion } = forma.valor;
+  return ok({ claveDeCreacion, nombre, descripcion });
+}
+
+export function leerElPedidoDeEditarCama(crudo: unknown): Pedido<PedidoDeEditarCama> {
+  const forma = conForma(FORMA_DE_EDITAR_CAMA, crudo);
+  if (!forma.ok) return forma;
+  const { camaId, versionEsperada, nombre, descripcion } = forma.valor;
+  return ok({ camaId, versionEsperada, nombre, descripcion });
+}
+
+export function leerElPedidoDeUnaCama(crudo: unknown): Pedido<PedidoDeUnaCama> {
+  const forma = conForma(FORMA_DE_UNA_CAMA, crudo);
+  if (!forma.ok) return forma;
+  return ok({ camaId: forma.valor.camaId, versionEsperada: forma.valor.versionEsperada });
+}
+
+export function leerElPedidoDeLosArmadosDeLaHabitacion(
+  crudo: unknown,
+): Pedido<PedidoDeLosArmadosDeLaHabitacion> {
+  const forma = conForma(FORMA_DE_LOS_ARMADOS_DE_LA_HABITACION, crudo);
+  if (!forma.ok) return forma;
+  return ok({ habitacionId: forma.valor.habitacionId, armadoIds: forma.valor.armadoIds });
 }

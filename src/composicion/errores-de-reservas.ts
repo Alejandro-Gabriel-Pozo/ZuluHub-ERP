@@ -48,19 +48,16 @@ export const respuestaGenericaDeReservas = (): Respuesta<never> => ({
 });
 
 /**
- * Lo común a las acciones web de Reservas: sin sucursal de trabajo (`""`) cierra (nunca «todas»), un pedido sin la forma pedida sale con lo que diga `rechazoDelPedido` (el genérico, o
- * el código de la capacidad), `hacer` corre el caso de uso (o devuelve `null` si lo pedido no es de la sucursal: el genérico, igual que si no existiera) y el resultado se traduce con
- * `traducirErrorDeReservas`. Una excepción sale sin detalle y con referencia.
+ * Lo común a las acciones web de Reservas: un pedido sin la forma pedida sale con lo que diga `rechazoDelPedido` (el genérico, o el código de la capacidad), `hacer` corre el caso de uso (o
+ * devuelve `null` si lo pedido no es de la sucursal: el genérico, igual que si no existiera) y el resultado se traduce con `traducirErrorDeReservas`. Una excepción sale sin detalle y con referencia.
  */
-export async function accionDeReservas<E, S, D>(
+async function correrLaAccion<E, S, D>(
   respuesta: DependenciasDeRespuesta,
-  sucursalId: string,
   crudo: unknown,
   leerElPedido: (crudo: unknown) => Resultado<E, unknown>,
   hacer: (pedido: E) => Promise<Resultado<S, unknown> | null>,
   presentar: (salida: S) => D,
 ): Promise<Respuesta<D>> {
-  if (sucursalId === "") return respuestaGenericaDeReservas();
   const pedido = leerElPedido(crudo);
   if (!pedido.ok) {
     return pedido.error === "CAPACIDAD_INVALIDA"
@@ -78,4 +75,28 @@ export async function accionDeReservas<E, S, D>(
   } catch (excepcion) {
     return aRespuestaDeExcepcion(excepcion, respuesta);
   }
+}
+
+/** Una acción de una pantalla de la sucursal: sin sucursal de trabajo (`""`) cierra (nunca «todas»); lo demás, como `correrLaAccion`. */
+export function accionDeReservas<E, S, D>(
+  respuesta: DependenciasDeRespuesta,
+  sucursalId: string,
+  crudo: unknown,
+  leerElPedido: (crudo: unknown) => Resultado<E, unknown>,
+  hacer: (pedido: E) => Promise<Resultado<S, unknown> | null>,
+  presentar: (salida: S) => D,
+): Promise<Respuesta<D>> {
+  if (sucursalId === "") return Promise.resolve(respuestaGenericaDeReservas());
+  return correrLaAccion(respuesta, crudo, leerElPedido, hacer, presentar);
+}
+
+/** Una acción del catálogo de la EMPRESA (armados y camas: no son de una sucursal), sin sucursal que exigir; lo demás, como `correrLaAccion`. */
+export function accionDeReservasDeLaEmpresa<E, S, D>(
+  respuesta: DependenciasDeRespuesta,
+  crudo: unknown,
+  leerElPedido: (crudo: unknown) => Resultado<E, unknown>,
+  hacer: (pedido: E) => Promise<Resultado<S, unknown>>,
+  presentar: (salida: S) => D,
+): Promise<Respuesta<D>> {
+  return correrLaAccion(respuesta, crudo, leerElPedido, hacer, presentar);
 }

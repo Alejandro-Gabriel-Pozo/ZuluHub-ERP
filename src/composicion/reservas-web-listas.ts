@@ -39,10 +39,25 @@ export type DependenciasDeReservasWeb = Readonly<{
     | "reactivarHabitacion"
     | "crearBloqueo"
     | "levantarBloqueo"
+    | "crearArmado"
+    | "editarArmado"
+    | "desactivarArmado"
+    | "reactivarArmado"
+    | "crearCama"
+    | "editarCama"
+    | "desactivarCama"
+    | "reactivarCama"
+    | "definirCamasDelArmado"
+    | "definirArmadosDeLaHabitacion"
   >;
   consultas: () => Pick<
     ConsultasDeReservas,
-    "listarTiposDeHabitacion" | "listarHabitaciones" | "listarBloqueos"
+    | "listarTiposDeHabitacion"
+    | "listarHabitaciones"
+    | "listarBloqueos"
+    | "listarArmados"
+    | "listarCamas"
+    | "armadosDeLasHabitaciones"
   >;
   respuesta: DependenciasDeRespuesta;
 }>;

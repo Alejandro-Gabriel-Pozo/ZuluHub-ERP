@@ -3,6 +3,7 @@ import { errorDeCodigo } from "../capacidades/experiencia/respuesta";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import {
   accionDeReservas,
+  accionDeReservasDeLaEmpresa,
   respuestaGenericaDeReservas,
   traducirErrorDeReservas,
 } from "./errores-de-reservas";
@@ -36,6 +37,17 @@ describe("traducirErrorDeReservas", () => {
       "HABITACION_NO_ENCONTRADA",
       "FECHA_EN_EL_PASADO",
       "CLAVE_REUTILIZADA",
+      // Armados y camas (DEC-RES-040): ningún texto propio, todo lo suyo es el genérico.
+      "ARMADO_YA_EXISTE",
+      "CAMA_YA_EXISTE",
+      "ARMADO_NO_ENCONTRADO",
+      "CAMA_NO_ENCONTRADA",
+      "ARMADO_INACTIVO",
+      "CAMA_INACTIVA",
+      "PLAZAS_INVALIDAS",
+      "DESCRIPCION_INVALIDA",
+      "ARMADO_EXCEDE_EL_TIPO",
+      "ARMADO_EN_USO_EN_LA_HABITACION",
       "toString",
       "constructor",
     ]) {
@@ -112,5 +124,41 @@ describe("accionDeReservas", () => {
     if (r.ok) return;
     expect(Object.values(r.error)).not.toContain("la base cayó");
     expect(r.error.codigo).not.toBe("RESERVAS_TIPO_YA_EXISTE");
+  });
+});
+
+describe("accionDeReservasDeLaEmpresa", () => {
+  const respuesta = { registrar: () => undefined, azar: () => new Uint8Array(4) };
+  const leer = (crudo: unknown) =>
+    typeof crudo === "object" && crudo !== null && "n" in crudo
+      ? ok((crudo as { n: number }).n)
+      : err("PEDIDO_INVALIDO");
+
+  it("no pide sucursal (el catálogo es de la empresa): corre y presenta; un pedido sin forma es el genérico y no corre", async () => {
+    let corridas = 0;
+    const hacer = () => {
+      corridas += 1;
+      return Promise.resolve(ok(7));
+    };
+    const presentar = (n: number) => ({ n });
+    expect(await accionDeReservasDeLaEmpresa(respuesta, { n: 1 }, leer, hacer, presentar)).toEqual({
+      ok: true,
+      dato: { n: 7 },
+    });
+    expect(await accionDeReservasDeLaEmpresa(respuesta, { x: 1 }, leer, hacer, presentar)).toEqual(
+      respuestaGenericaDeReservas(),
+    );
+    expect(corridas).toBe(1);
+  });
+
+  it("un rechazo del módulo sale como el genérico", async () => {
+    const r = await accionDeReservasDeLaEmpresa(
+      respuesta,
+      { n: 1 },
+      leer,
+      () => Promise.resolve(err("ARMADO_YA_EXISTE")),
+      (n: number) => ({ n }),
+    );
+    expect(r).toEqual({ ok: false, error: errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA") });
   });
 });
