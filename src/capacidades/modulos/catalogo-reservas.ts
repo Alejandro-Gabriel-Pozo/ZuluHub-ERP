@@ -26,5 +26,13 @@ export const MODULO_DE_RESERVAS = {
     "bloqueos.ver": { capacidad: null, efecto: "LECTURA" },
     "bloqueos.crear": { capacidad: null, efecto: "CREA_AMPLIA" },
     "bloqueos.levantar": { capacidad: null, efecto: "CREA_AMPLIA" },
+    "estadias.ver": { capacidad: null, efecto: "LECTURA" },
+    "estadias.crear": { capacidad: null, efecto: "CREA_AMPLIA" },
+    "estadias.editar": { capacidad: null, efecto: "CREA_AMPLIA" },
+    "estadias.reprogramar": { capacidad: null, efecto: "CREA_AMPLIA" },
+    "estadias.registrar_entrada": { capacidad: null, efecto: "CREA_AMPLIA" },
+    "estadias.cancelar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+    "estadias.registrar_salida": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+    "estadias.marcar_no_show": { capacidad: null, efecto: "COMPLETA_CIERRA" },
   },
 } as const;

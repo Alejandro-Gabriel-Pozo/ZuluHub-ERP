@@ -1,6 +1,7 @@
 import type { Kysely } from "kysely";
 import type { ReservasDb } from "./esquema";
 import { crearRepositorioDeBloqueos, type RepositorioDeBloqueos } from "./repositorio-de-bloqueos";
+import { crearRepositorioDeEstadias, type RepositorioDeEstadias } from "./repositorio-de-estadias";
 import {
   crearRepositorioDeHabitaciones,
   type RepositorioDeHabitaciones,
@@ -14,6 +15,7 @@ export type RepositoriosDeReservas = Readonly<{
   tiposDeHabitacion: RepositorioDeTiposDeHabitacion;
   habitaciones: RepositorioDeHabitaciones;
   bloqueos: RepositorioDeBloqueos;
+  estadias: RepositorioDeEstadias;
 }>;
 
 /** Los repositorios del módulo sobre la conexión de UNA transacción (la composición los suma a `TxDeApp`). */
@@ -25,5 +27,6 @@ export function crearRepositoriosDeReservas(db: {
     tiposDeHabitacion: crearRepositorioDeTiposDeHabitacion(tablas),
     habitaciones: crearRepositorioDeHabitaciones(tablas),
     bloqueos: crearRepositorioDeBloqueos(tablas),
+    estadias: crearRepositorioDeEstadias(tablas),
   };
 }

@@ -2,7 +2,7 @@ import type { EmpresaNoOpera } from "../../../contexto/estados";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 
 /**
- * Los errores de negocio de Reservas (PR-1: tipos de habitación y habitaciones; bloqueos). Cada uno es un código estable (no un texto): la pantalla lo traduce con los textos aprobados; los
+ * Los errores de negocio de Reservas (PR-1: tipos de habitación y habitaciones; bloqueos; estadías). Cada uno es un código estable (no un texto): la pantalla lo traduce con los textos aprobados; los
  * que no tienen texto aprobado salen con el genérico. Una restricción de la base que un caso no declara sale como el error de persistencia tipado.
  */
 export type ErrorDeReservas =
@@ -32,4 +32,19 @@ export type ErrorDeReservas =
   | "RANGO_DE_NOCHES_INVALIDO"
   | "RECURSO_OCUPADO"
   | "BLOQUEO_NO_ENCONTRADO"
-  | "BLOQUEO_TERMINADO";
+  | "BLOQUEO_TERMINADO"
+  | "ESTADIA_NO_ENCONTRADA"
+  | "TITULAR_INVALIDO"
+  | "CONTACTO_INVALIDO"
+  | "NOTA_INVALIDA"
+  | "PERSONAS_INVALIDAS"
+  | "DOCUMENTO_INVALIDO"
+  | "IMPORTE_INVALIDO"
+  | "ESTADIA_CERRADA"
+  | "TRANSICION_NO_PERMITIDA"
+  | "ENTRADA_ANTES_DE_FECHA"
+  | "ESTADIA_VENCIDA"
+  | "NO_SHOW_ANTICIPADO"
+  | "ENTRADA_YA_REGISTRADA"
+  | "HABITACION_AUN_NO_ACTIVA"
+  | "HABITACION_DE_OTRA_SUCURSAL";

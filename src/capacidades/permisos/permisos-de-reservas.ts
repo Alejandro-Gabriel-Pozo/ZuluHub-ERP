@@ -20,6 +20,14 @@ export const PERMISOS_DE_RESERVAS = {
   "bloqueos.ver": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "bloqueos.crear": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "bloqueos.levantar": ["GERENTE", "ADMINISTRADOR"],
+  "estadias.ver": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
+  "estadias.crear": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
+  "estadias.editar": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
+  "estadias.reprogramar": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
+  "estadias.registrar_entrada": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
+  "estadias.cancelar": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
+  "estadias.registrar_salida": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
+  "estadias.marcar_no_show": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
 } as const satisfies Record<
   keyof (typeof CATALOGO_DE_MODULOS)["reservas"]["acciones"],
   readonly RolDeEmpresa[]

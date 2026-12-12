@@ -1,7 +1,7 @@
 import type { Generated } from "kysely";
 
 /**
- * Las tablas de los tipos de habitación y las habitaciones (Reservas, PR-1; migración 0168) y de los bloqueos con su ocupación de agenda (migración 0172). En la base se llaman por su forma general (`categoria_de_recurso`, `recurso`) porque
+ * Las tablas de los tipos de habitación y las habitaciones (Reservas, PR-1; migración 0168), de los bloqueos con su ocupación de agenda (migración 0172) y de las estadías (migración 0173). En la base se llaman por su forma general (`categoria_de_recurso`, `recurso`) porque
  * la reserva de otros recursos (una cabaña, una sala) va a reusarlas; acá el módulo las nombra como las ve el hotel. Las fechas (`date`) y las horas (`time`) se leen como texto
  * (`::text`): la conexión no tiene intérprete para esos tipos y una fecha civil nunca pasa por `Date`. La versión, la hora de cambio y la identidad las cuidan los disparadores.
  */
@@ -85,11 +85,46 @@ export type ReservasDb = {
     recurso_id: string;
     /** Un `daterange` `[desde, hasta)`: se escribe y se lee con SQL (la conexión no tiene intérprete para ese tipo). */
     noches: string;
-    bloqueo_id: string;
+    bloqueo_id: string | null;
+    estadia_id: string | null;
     vigente: Generated<boolean>;
     liberada_en: Date | null;
     motivo_de_liberacion: string | null;
     creada_en: Date;
     creado_en: Generated<Date>;
+  };
+  estadia: {
+    id: string;
+    empresa_id: string;
+    sucursal_id: string;
+    recurso_id: string;
+    entrada: string;
+    salida: string;
+    titular: string;
+    telefono: string | null;
+    email: string | null;
+    documento_tipo: string | null;
+    documento_numero: string | null;
+    adultos: number;
+    menores: number;
+    /** `numeric(18,2)`: se lee como texto (`::text`); nunca pasa por un número de JavaScript. */
+    importe_pactado: string | null;
+    moneda: Generated<string>;
+    nota: string | null;
+    estado: Generated<string>;
+    creada_por: string;
+    dado_de_alta_en: Date;
+    entrada_registrada_por: string | null;
+    entrada_registrada_en: Date | null;
+    salida_registrada_por: string | null;
+    salida_registrada_en: Date | null;
+    cancelada_por: string | null;
+    cancelada_en: Date | null;
+    motivo_de_cancelacion: string | null;
+    no_show_por: string | null;
+    no_show_en: Date | null;
+    creado_en: Generated<Date>;
+    actualizado_en: Generated<Date>;
+    version: Generated<number>;
   };
 };

@@ -285,6 +285,14 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "bloqueos.ver"
       | "bloqueos.crear"
       | "bloqueos.levantar"
+      | "estadias.ver"
+      | "estadias.crear"
+      | "estadias.editar"
+      | "estadias.reprogramar"
+      | "estadias.registrar_entrada"
+      | "estadias.cancelar"
+      | "estadias.registrar_salida"
+      | "estadias.marcar_no_show"
     >();
     // Hoy ninguna acción exige una capacidad de sucursal.
     expectTypeOf<ClaveCapacidad>().toEqualTypeOf<never>();
