@@ -1,7 +1,9 @@
-import { describe, expect, it, vi } from "vitest";
+import { errorDeCodigo } from "../../../../../src/capacidades/experiencia/respuesta";
+import { describe, expect, it, vi, type Mock } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import { violacionesDeAccesibilidad } from "../../pruebas/ayudas";
+import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import { FormularioDeCargarReserva } from "./FormularioDeCargarReserva.cliente";
 import { armarElFormularioDeReserva, type DatosDeCargarReserva } from "./modelo-de-cargar-reserva";
 
@@ -58,22 +60,17 @@ const DATOS: DatosDeCargarReserva = {
     },
   ],
 };
-const GENERICO = {
-  codigo: "CATALOGO_ACCION_NO_PERMITIDA",
-  clave: "catalogo.error.accion_no_permitida",
-  presentacion: "ERROR",
-} as const;
+const GENERICO = errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA");
 
 const formulario = (
-  accion = vi.fn<Parameters<typeof accionVacia>, ReturnType<typeof accionVacia>>(accionVacia),
+  accion: Mock<AccionDeFormulario> = vi.fn<AccionDeFormulario>(() =>
+    Promise.resolve({ error: null }),
+  ),
 ) => {
   const armado = armarElFormularioDeReserva(DATOS, { crearReserva: true });
   if (armado === null) throw new Error("el formulario tenía que salir");
   return { accion, vista: <FormularioDeCargarReserva formulario={armado} accion={accion} /> };
 };
-function accionVacia(_previo: { error: unknown }, _datos: FormData): Promise<{ error: null }> {
-  return Promise.resolve({ error: null });
-}
 const tarjeta = (n: number) => page.getByRole("group", { name: `Habitación ${n}` });
 const guardar = () => page.getByRole("button", { name: "Guardar" });
 const completarElTitular = () => userEvent.fill(page.getByLabelText("Titular"), "Pérez, Ana");
@@ -196,7 +193,8 @@ describe("FormularioDeCargarReserva", () => {
     );
     await userEvent.click(guardar());
     await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(1));
-    const datos = accion.mock.calls[0]?.[1] as FormData;
+    const datos = accion.mock.calls[0]?.[1];
+    if (datos === undefined) throw new Error("la acción no recibió el formulario");
     const enviados = Object.fromEntries([...datos.entries()].map(([k, v]) => [k, String(v)]));
     expect(enviados).toMatchObject({
       titular: "Pérez, Ana",
@@ -224,7 +222,7 @@ describe("FormularioDeCargarReserva", () => {
   it("un envío rechazado deja el error arriba y todo lo escrito; no navega", async () => {
     router.push.mockClear();
     const { accion, vista } = formulario(
-      vi.fn(() => Promise.resolve({ error: GENERICO })) as never,
+      vi.fn<AccionDeFormulario>(() => Promise.resolve({ error: GENERICO })),
     );
     await render(vista);
     await completarElTitular();
