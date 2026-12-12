@@ -118,7 +118,7 @@ describe("PantallaDeUnaSeccion: «No ofrecer hoy»", () => {
 
   it("el segundo toque no manda un segundo envío (y mientras corre, tampoco «Quitar»)", async () => {
     let liberar: () => void = () => undefined;
-    const oferta = vi.fn(async (_id: string, _fuera: boolean) => {
+    const oferta = vi.fn<AccionDeOferta>(async () => {
       await new Promise<void>((r) => {
         liberar = r;
       });

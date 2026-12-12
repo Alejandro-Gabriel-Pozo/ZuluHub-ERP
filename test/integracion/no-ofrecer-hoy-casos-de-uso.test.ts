@@ -211,7 +211,7 @@ describe.skipIf(base === null)("«No ofrecer hoy»: caso de uso", () => {
     ).toEqual([{ orden: 3, destacado: true }]);
     expect(
       (
-        await c.dueno.query(
+        await c.dueno.query<{ n: number }>(
           "select count(*)::int as n from miembro_de_familia where familia_id = $1 and quitado_en is null",
           [familia],
         )
