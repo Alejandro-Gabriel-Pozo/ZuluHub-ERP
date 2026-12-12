@@ -583,6 +583,24 @@ describe.skipIf(base === null)(
             join(CARPETA_DE_MIGRACIONES, "0173_estadias.sql"),
             "utf8",
           );
+          const reversionDeArmados = await readFile(
+            join(CARPETA_DE_MIGRACIONES, "reversiones/0175_revertir_armados_y_camas.sql"),
+            "utf8",
+          );
+          const armados = await readFile(
+            join(CARPETA_DE_MIGRACIONES, "0175_armados_y_camas.sql"),
+            "utf8",
+          );
+          const reversionDeCabecera = await readFile(
+            join(CARPETA_DE_MIGRACIONES, "reversiones/0176_revertir_reserva_cabecera.sql"),
+            "utf8",
+          );
+          const cabecera = await readFile(
+            join(CARPETA_DE_MIGRACIONES, "0176_reserva_cabecera.sql"),
+            "utf8",
+          );
+          await c.query(reversionDeCabecera);
+          await c.query(reversionDeArmados);
           await c.query(reversionDeEstadias);
           await c.query(reversionDeBloqueos);
           await c.query(reversion);
@@ -599,6 +617,8 @@ describe.skipIf(base === null)(
           expect(await foto(c)).toBe(con);
           await c.query(bloqueos);
           await c.query(estadias);
+          await c.query(armados);
+          await c.query(cabecera);
         } finally {
           await c.end();
           await aparte.destruir();

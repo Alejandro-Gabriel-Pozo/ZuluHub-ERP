@@ -574,9 +574,28 @@ describe.skipIf(base === null)("migración 0173: estadías (SQL directo)", () =>
       const c = new pg.Client({ connectionString: aparte.base.dueno });
       await c.connect();
       try {
-        const con = await foto(c);
         const reversion = await readFile(join(CARPETA_DE_MIGRACIONES, REVERSION), "utf8");
         const migracion = await readFile(join(CARPETA_DE_MIGRACIONES, MIGRACION), "utf8");
+        // Los armados y las camas (0175) cuelgan de la estadía: se revierten antes y se vuelven a aplicar al final.
+        const reversionDeArmados = await readFile(
+          join(CARPETA_DE_MIGRACIONES, "reversiones/0175_revertir_armados_y_camas.sql"),
+          "utf8",
+        );
+        const armados = await readFile(
+          join(CARPETA_DE_MIGRACIONES, "0175_armados_y_camas.sql"),
+          "utf8",
+        );
+        const reversionDeCabecera = await readFile(
+          join(CARPETA_DE_MIGRACIONES, "reversiones/0176_revertir_reserva_cabecera.sql"),
+          "utf8",
+        );
+        const cabecera = await readFile(
+          join(CARPETA_DE_MIGRACIONES, "0176_reserva_cabecera.sql"),
+          "utf8",
+        );
+        await c.query(reversionDeCabecera);
+        await c.query(reversionDeArmados);
+        const con = await foto(c);
         await c.query(reversion);
         const sin = JSON.parse(await foto(c)) as unknown[][];
         expect(sin[0]).toEqual([]);
@@ -590,6 +609,8 @@ describe.skipIf(base === null)("migración 0173: estadías (SQL directo)", () =>
         );
         await c.query(migracion);
         expect(await foto(c)).toBe(con);
+        await c.query(armados);
+        await c.query(cabecera);
       } finally {
         await c.end();
         await aparte.destruir();

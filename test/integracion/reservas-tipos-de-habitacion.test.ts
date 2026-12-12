@@ -641,6 +641,12 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       "bloqueo",
       "ocupacion_de_agenda",
       "estadia",
+      "armado",
+      "cama",
+      "armado_cama",
+      "habitacion_armado",
+      "reserva",
+      "contador_de_reserva",
     ];
     const DE_LOS_DISPARADORES = [
       // Los de los bloqueos y su ocupación (0172).
@@ -661,6 +667,31 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       "estadia_entrada_ya_registrada",
       "estadia_transicion",
       "estadia_transicion_pura",
+      // Los de los armados y las camas (0175).
+      "armado_persona_del_contexto",
+      "armado_nace_activo",
+      "armado_inmutable",
+      "cama_persona_del_contexto",
+      "cama_nace_activa",
+      "cama_inmutable",
+      "armado_cama_persona_del_contexto",
+      "armado_cama_nace_activa",
+      "armado_cama_inmutable",
+      "habitacion_armado_persona_del_contexto",
+      "habitacion_armado_inmutable",
+      "habitacion_armado_plazas",
+      "habitacion_armado_armado_activo",
+      "habitacion_armado_en_uso",
+      "armado_cama_armado_activo",
+      "armado_cama_cama_activa",
+      "estadia_armado_activo",
+      "estadia_cama_activa",
+      "capacidad_bajo_armados",
+      // Los de la cabecera de la reserva (0176).
+      "contador_de_reserva_nace_en_cero",
+      "contador_de_reserva_sube_de_a_uno",
+      "reserva_persona_del_contexto",
+      "reserva_numero_correlativo",
       "ocupacion_de_la_estadia",
       "categoria_persona_del_contexto",
       "categoria_nace_activa",
@@ -673,7 +704,7 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       "recurso_inmutable",
     ];
 
-    it("el mapa tiene exactamente las restricciones, índices únicos y nombres de los disparadores de las siete tablas", async () => {
+    it("el mapa tiene exactamente las restricciones, índices únicos y nombres de los disparadores de las once tablas", async () => {
       const restricciones = (
         await filas<{ conname: string }>(
           `select conname from pg_constraint where conrelid = any($1::regclass[]) and contype <> 'n'`,
