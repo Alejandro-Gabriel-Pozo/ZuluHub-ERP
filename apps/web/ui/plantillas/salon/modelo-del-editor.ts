@@ -15,7 +15,7 @@ import type { MedidasDelSalon } from "./modelo-del-plano";
  *  - **Los números de mesa son de 1 a 99** y el editor propone el menor libre; dos mesas con el mismo número marcan el error.
  */
 
-export type ClaseDeElemento = "MESA" | "FIGURA";
+type ClaseDeElemento = "MESA" | "FIGURA";
 
 export type Elemento = Readonly<{
   /** El id: el del servidor si ya estaba guardado, el que eligió el editor si es nuevo. */
@@ -38,7 +38,7 @@ export type Elemento = Readonly<{
   conCuenta: boolean;
 }>;
 
-export type Quitado = Readonly<{ clase: ClaseDeElemento; id: string; version: number }>;
+type Quitado = Readonly<{ clase: ClaseDeElemento; id: string; version: number }>;
 
 export type EstadoDelEditor = Readonly<{
   elementos: readonly Elemento[];
@@ -342,7 +342,7 @@ export function girar(
 }
 
 /** El largo de una figura alargable: su lado mayor (en horizontal, su ancho). */
-export const largoDe = (e: Elemento): number => Math.max(e.ancho, e.alto);
+const largoDe = (e: Elemento): number => Math.max(e.ancho, e.alto);
 
 /** Cambia el largo de la barra o la pared en `delta` casillas, dentro de su mínimo y su máximo y de la cuadrícula. */
 export function alargar(
