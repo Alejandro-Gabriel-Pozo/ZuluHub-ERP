@@ -8,7 +8,7 @@ export type EnlaceDelCalendario = Readonly<{ href: string; texto: string }>;
 
 export type EstadoDeLaBarra = "confirmada" | "en_casa" | "finalizada";
 
-export type VentanaDeUnaBarra = Readonly<{
+type VentanaDeUnaBarra = Readonly<{
   titulo: string;
   /** «Confirmada», «En la casa» o «Finalizada». */
   estado: string;
@@ -70,7 +70,7 @@ export type FilaDeHabitacion = Readonly<{
   bloqueos: readonly BloqueoDelCalendarioArmado[];
 }>;
 
-export type CupoDelTipo = Readonly<{ libres: number; sinLibres: boolean; etiqueta: string }>;
+type CupoDelTipo = Readonly<{ libres: number; sinLibres: boolean; etiqueta: string }>;
 
 export type TipoDelCalendarioArmado = Readonly<{
   id: string;
@@ -81,7 +81,7 @@ export type TipoDelCalendarioArmado = Readonly<{
   filas: readonly FilaDeHabitacion[];
 }>;
 
-export type DiaDelCalendario = Readonly<{
+type DiaDelCalendario = Readonly<{
   fecha: string;
   /** «lun». */
   diaDeLaSemana: string;
@@ -113,7 +113,7 @@ export type CuadroDelCalendario = Readonly<{
   valor: string;
 }>;
 
-export type TextosDelCalendario = Readonly<{
+type TextosDelCalendario = Readonly<{
   titulo: string;
   habitacion: string;
   buscar: string;
