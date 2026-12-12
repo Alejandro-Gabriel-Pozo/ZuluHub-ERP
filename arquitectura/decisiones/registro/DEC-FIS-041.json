@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-041",
+  "fecha": "2026-12-12",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "La Factura A imprime el precio unitario sin IVA y el Importe de cada línea sigue con IVA incluido; la B, la C y el ticket no cambian.",
+  "que_cambia": "Lo que ve el cliente con Factura A: la columna Precio trae el neto y el Importe el valor final de la línea. Los totales y lo informado a ARCA no cambian. Revertir: no sellar la versión 6.",
+  "donde": "Dueño, 12/12/2026, respuestas a Q-PF-17 («Factura A necesita neto. En la factura, no en el ticket.») y Q-PF-18 (opción A: el Importe de la línea sigue con IVA incluido) vía Padre; PR-FIS-precio-en-factura-y-formato-configurable-DISENO.md; src/modulos/fiscal/dominio/precio-neto-impreso.ts"
+}

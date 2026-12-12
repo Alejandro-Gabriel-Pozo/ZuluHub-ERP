@@ -94,10 +94,11 @@ export type ComprobanteParaLaHoja = Readonly<{
   }>;
   asociado: Readonly<{ rotulo: string; letra: string; numero: string; fecha: string }> | null;
   /**
-   * Cómo se cargaron los precios (`ModeloImpreso.modoDePrecio`, versión 2 en adelante). Solo decide el encabezado de la columna de precio
-   * de la factura A: «Precio con IVA» si `IVA_INCLUIDO`, «Precio» si `IVA_DISCRIMINADO`. Chequeo: `test/web/impresion-modelo.test.ts`.
+   * Cómo se cargaron los precios (`ModeloImpreso.modoDePrecio`, versión 2 en adelante) y, desde la 6, si la A ya trae el precio neto.
+   * Solo deciden el encabezado de la A: «Precio» si `IVA_DISCRIMINADO` o `precioUnitarioSinIva`, «Precio con IVA» si no.
    */
   modoDePrecio?: "IVA_INCLUIDO" | "IVA_DISCRIMINADO";
+  precioUnitarioSinIva?: true;
   /** Las leyendas del modelo (`ModeloImpreso.leyendas`), tal cual: la fuente única es fiscal (`LEYENDA_DE_HOMOLOGACION`). */
   leyendas: readonly string[];
   /**
@@ -284,9 +285,9 @@ function columnasDe(d: DiccionarioResuelto, c: ComprobanteParaLaHoja): readonly 
       importe,
     ];
   }
-  // Solo la A puede cargarse sin IVA (la B y la C llevan el IVA incluido).
-  const claveDelPrecio =
-    c.fiscal.letra === "A" && c.modoDePrecio === "IVA_DISCRIMINADO"
+  const sinIva = c.precioUnitarioSinIva === true || c.modoDePrecio === "IVA_DISCRIMINADO";
+  const claveDelPrecio = // solo la A imprime el precio sin IVA
+    c.fiscal.letra === "A" && sinIva
       ? "fiscal.pantalla.emitir_precio"
       : "fiscal.pantalla.emitir_precio_con_iva";
   return [
