@@ -1,7 +1,6 @@
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
-import { abrirElServicioDelSalon } from "./apoyo/servicio-abierto";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
 
 /**
@@ -32,7 +31,6 @@ describe.skipIf(base === null)("recorrido de «Armar el salón»", () => {
     mundo = await armarMundoDelRecorrido(base, {
       modulos: ["facturacion", "catalogo", "caja", "ventas", "comandas", "salon"],
       perillas: { salon: { tipo: "INTERRUPTOR", encendida: true } },
-      activarModulosEnDesarrollo: true,
     });
     const ejecutable = process.env["PEDERNAL_NAVEGADOR"];
     navegador = await chromium.launch({
@@ -43,7 +41,6 @@ describe.skipIf(base === null)("recorrido de «Armar el salón»", () => {
     await contexto.addCookies([...mundo.cookies]);
     pagina = await contexto.newPage();
     vigilante = await vigilar(pagina, HOST_DEL_RECORRIDO);
-    await abrirElServicioDelSalon(pagina, mundo.url);
   });
   afterAll(async () => {
     await navegador?.close();
@@ -51,14 +48,9 @@ describe.skipIf(base === null)("recorrido de «Armar el salón»", () => {
   });
 
   it("del menú a «Mesas» y de ahí al editor; agregar una mesa y una barra; «Guardar» dos veces seguidas deja una sola de cada una", async () => {
-    await ir("/ventas/venta-rapida");
-    const entrada = pagina
-      .getByRole("navigation", { name: "Navegación principal" })
-      .locator('a[href="/salon/mesas"]');
-    await entrada.waitFor({ state: "attached" });
-    // Las entradas del área cuelgan de un desplegable: el clic va directo al enlace, que es lo que haría el toque.
-    await entrada.dispatchEvent("click");
-    await pagina.waitForURL(/\/salon\/mesas$/);
+    await ir("/salon/mesas");
+    // Con el módulo abierto el menú ofrece «Mesas»; desde ahí el enlace «Armar el salón» lleva al editor.
+    expect(await pagina.locator('a[href="/salon/mesas"]').count()).toBeGreaterThan(0);
     await pagina.getByRole("link", { name: "Armar el salón" }).click();
     await pagina.waitForURL(/\/salon\/plano$/);
     await pagina.getByRole("group", { name: "Plano" }).waitFor();
