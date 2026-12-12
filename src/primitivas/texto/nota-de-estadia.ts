@@ -6,11 +6,11 @@ import { textoDeUnaLineaDesdeTexto, type MotivoDeTextoInvalido } from "./texto-d
  * El largo lo repite la base (`estadia_nota_ck`, 0173) y lo compara `reservas-estadias-migracion.test.ts`.
  * Previene: un dato que se acepta al cargarlo y después no se puede imprimir o rompe un listado, y que cada pantalla fije su propio largo.
  */
-export const LARGO_MAXIMO_DE_LA_NOTA_DE_ESTADIA = 500;
+export const TOPE_DE_CARACTERES_DE_LA_NOTA_DE_ESTADIA = 500;
 
 export function notaDeEstadiaDesdeTexto(texto: string): Resultado<string, MotivoDeTextoInvalido> {
   return textoDeUnaLineaDesdeTexto(texto, {
-    maximo: LARGO_MAXIMO_DE_LA_NOTA_DE_ESTADIA,
+    maximo: TOPE_DE_CARACTERES_DE_LA_NOTA_DE_ESTADIA,
     exigirUnaLetra: false,
   });
 }

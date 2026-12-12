@@ -6,13 +6,13 @@ import { textoDeUnaLineaDesdeTexto, type MotivoDeTextoInvalido } from "./texto-d
  * El largo lo repite la base (`estadia_motivo_ck`, 0173) y lo compara `reservas-estadias-migracion.test.ts`.
  * Previene: un dato que se acepta al cargarlo y después no se puede imprimir o rompe un listado, y que cada pantalla fije su propio largo.
  */
-export const LARGO_MAXIMO_DEL_MOTIVO_DE_CANCELACION = 200;
+export const TOPE_DE_CARACTERES_DEL_MOTIVO_DE_CANCELACION = 200;
 
 export function motivoDeCancelacionDesdeTexto(
   texto: string,
 ): Resultado<string, MotivoDeTextoInvalido> {
   return textoDeUnaLineaDesdeTexto(texto, {
-    maximo: LARGO_MAXIMO_DEL_MOTIVO_DE_CANCELACION,
+    maximo: TOPE_DE_CARACTERES_DEL_MOTIVO_DE_CANCELACION,
     exigirUnaLetra: true,
   });
 }

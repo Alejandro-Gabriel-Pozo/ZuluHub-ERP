@@ -6,13 +6,13 @@ import { textoDeUnaLineaDesdeTexto, type MotivoDeTextoInvalido } from "./texto-d
  * El largo lo repite la base (`estadia_titular_ck`, 0173) y lo compara `reservas-estadias-migracion.test.ts`.
  * Previene: un dato que se acepta al cargarlo y después no se puede imprimir o rompe un listado, y que cada pantalla fije su propio largo.
  */
-export const LARGO_MAXIMO_DEL_TITULAR_DE_ESTADIA = 120;
+export const TOPE_DE_CARACTERES_DEL_TITULAR_DE_ESTADIA = 120;
 
 export function titularDeEstadiaDesdeTexto(
   texto: string,
 ): Resultado<string, MotivoDeTextoInvalido> {
   return textoDeUnaLineaDesdeTexto(texto, {
-    maximo: LARGO_MAXIMO_DEL_TITULAR_DE_ESTADIA,
+    maximo: TOPE_DE_CARACTERES_DEL_TITULAR_DE_ESTADIA,
     exigirUnaLetra: true,
   });
 }
