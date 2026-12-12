@@ -50,6 +50,7 @@ export function comprobanteParaLaHoja(m: Modelo): ComprobanteParaLaHoja {
         : { leyendaDeCondicion: m.receptor.leyendaDeCondicion }),
     },
     ...(m.modoDePrecio === undefined ? {} : { modoDePrecio: m.modoDePrecio }),
+    ...(m.precioUnitarioSinIva === true ? { precioUnitarioSinIva: true as const } : {}),
     renglones: m.renglones.map((r) => ({
       descripcion: r.descripcion,
       cantidad: r.cantidad,

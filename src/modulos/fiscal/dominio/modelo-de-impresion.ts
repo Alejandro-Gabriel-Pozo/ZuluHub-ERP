@@ -1,7 +1,6 @@
 import { cantidadATexto } from "../../../primitivas/cantidad/cantidad";
 import { porcentajeATexto } from "../../../primitivas/cantidad/porcentaje";
 import { importeATexto, type Importe } from "../../../primitivas/dinero/importe";
-import { precioUnitarioATexto } from "../../../primitivas/dinero/precio-unitario";
 import { cuitConGuiones, type Cuit } from "../../../primitivas/identificacion-fiscal/cuit";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
@@ -33,6 +32,7 @@ import {
 import { urlDelQr, type ErrorDeQr } from "./qr-de-arca";
 import type { CondicionIva } from "./emisor";
 import type { DocumentoDelReceptor, Receptor } from "./receptor";
+import { conNetoEnLaA, precioUnitarioImpreso } from "./precio-neto-impreso";
 import { servicioSegunLaVersion, type ServicioImpreso } from "./servicio-impreso";
 import { transparenciaFiscal, type TransparenciaFiscalImpresa } from "./transparencia-fiscal";
 import {
@@ -46,21 +46,18 @@ import {
 } from "./versiones-de-representacion";
 
 /**
- * Modelo de impresión de un comprobante autorizado (spec H7 facturación §B.7): un valor puro, sin
- * HTML ni PDF, que la vista imprimible (y más adelante un PDF) solo dibuja. El golden es de este
- * modelo, no del PDF.
+ * Modelo de impresión de un comprobante autorizado (spec H7 facturación §B.7): un valor puro, sin HTML ni PDF, que la
+ * vista imprimible solo dibuja. El golden es de este modelo, no del PDF.
  *
- * - Bloque `marca` (nombre de fantasía, logo, color): lo único que viene de la marca. Los rótulos
- *   del bloque `fiscal` (tipo, letra, código, número, CAE) salen de acá y NO se pueden editar: una
- *   marca blanca no puede cambiar «Factura A» ni el CAE.
- * - Totales según la letra: A discrimina neto e IVA por alícuota; B muestra el total y el IVA
- *   CONTENIDO por alícuota (decisión 9 del dueño); C muestra solo el total.
- * - `versionDeRepresentacion` la sella el comprobante al nacer: reimprimir da lo mismo aunque el
- *   formato cambie después. Las versiones que existen son `VERSIONES_SOPORTADAS`.
+ * - Bloque `marca` (nombre de fantasía, logo, color): lo único que viene de la marca. Los rótulos del bloque `fiscal`
+ *   (tipo, letra, código, número, CAE) salen de acá y NO se pueden editar: una marca blanca no cambia «Factura A» ni el CAE.
+ * - Totales según la letra: A discrimina neto e IVA por alícuota; B muestra el total y el IVA CONTENIDO por alícuota
+ *   (decisión 9 del dueño); C muestra solo el total.
+ * - `versionDeRepresentacion` la sella el comprobante al nacer: reimprimir da lo mismo aunque el formato cambie después
+ *   (`VERSIONES_SOPORTADAS`).
  * - Todo importe, cantidad y precio sale como texto decimal.
  *
- * NO VERIFICADO (preguntas C8 y C23 al contador): qué otras leyendas legales deben figurar. `leyendas`
- * trae la de homologación; el modelo admite más sin tocar la base.
+ * NO VERIFICADO (preguntas C8 y C23 al contador): qué otras leyendas legales deben figurar; `leyendas` trae la de homologación.
  */
 
 export { VERSION_DE_REPRESENTACION_ACTUAL } from "./versiones-de-representacion";
@@ -129,9 +126,8 @@ export type ComprobanteParaImprimir = Readonly<{
 }>;
 
 /**
- * Una referencia de contexto de un renglón: un código del vocabulario del módulo que facturó (`tipo`, por
- * ejemplo `RESERVA_FOLIO`) y su texto copiado (`valor`), spec H7 facturación §B.10. Fiscal solo las lleva, no
- * las interpreta. Las plantillas reservan la línea con ella.
+ * Una referencia de contexto de un renglón: un código del vocabulario del módulo que facturó (`tipo`, por ejemplo `RESERVA_FOLIO`)
+ * y su texto copiado (`valor`), spec H7 facturación §B.10. Fiscal solo las lleva; las plantillas reservan la línea.
  */
 export type ReferenciaImpresa = Readonly<{ tipo: string; valor: string }>;
 
@@ -197,10 +193,12 @@ export type ModeloImpreso = Readonly<{
     leyendaDeCondicion?: string;
   }>;
   /**
-   * Versión 2 en adelante: si los precios unitarios de los renglones llevan el IVA incluido o van sin IVA. Lo guardó el
-   * comprobante; la C siempre es `IVA_INCLUIDO`. Sin rótulos: el texto del encabezado lo elige la vista. Ausente en la versión 1.
+   * Versión 2 en adelante: si los precios unitarios llevan el IVA incluido o van sin IVA. Lo guardó el comprobante; la C siempre es
+   * `IVA_INCLUIDO`. Sin rótulos: el encabezado lo elige la vista. Ausente en la versión 1.
    */
   modoDePrecio?: ModoDePrecio;
+  /** Versión 6 en adelante, solo en la A cargada con IVA incluido: el `precioUnitario` ya es neto; el importe sigue con IVA. */
+  precioUnitarioSinIva?: true;
   renglones: readonly Readonly<{
     descripcion: string;
     cantidad: string;
@@ -325,6 +323,7 @@ export function modeloDeImpresion(
     comprobante.versionDeRepresentacion >= PRIMERA_VERSION_CON_SUCURSAL
       ? sucursalImpresa(comprobante.sucursalNombre)
       : null;
+  const conNeto = conNetoEnLaA(comprobante, letra);
   const conModoDePrecio = comprobante.versionDeRepresentacion >= PRIMERA_VERSION_CON_MODO_DE_PRECIO;
   const leyendaDeCredito = conTextosLegales
     ? leyendaDeCreditoFiscal(letra, comprobante.receptor.condicionIva)
@@ -369,11 +368,12 @@ export function modeloDeImpresion(
       ...(leyendaDeCondicion === null ? {} : { leyendaDeCondicion }),
     },
     ...(conModoDePrecio ? { modoDePrecio: comprobante.modoDePrecio } : {}),
+    ...(conNeto ? { precioUnitarioSinIva: true as const } : {}),
     renglones: comprobante.renglones.map((r) => ({
       descripcion: r.descripcion,
       cantidad: cantidadATexto(r.cantidad),
       ...unidadSegunLaVersion(comprobante.versionDeRepresentacion, r.unidad),
-      precioUnitario: precioUnitarioATexto(r.precioUnitario),
+      precioUnitario: precioUnitarioImpreso(r, conNeto),
       descuento: r.descuento === null ? null : porcentajeATexto(r.descuento),
       alicuota: r.alicuota,
       importe: importeATexto(r.importe),
