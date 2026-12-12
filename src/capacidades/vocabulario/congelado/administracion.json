@@ -2714,7 +2714,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-RES-035"
+      "decision": "DEC-RES-037"
     }
   },
   "roles.accion.estadias.crear": {
@@ -2727,7 +2727,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-RES-035"
+      "decision": "DEC-RES-037"
     }
   },
   "roles.accion.estadias.editar": {
@@ -2740,7 +2740,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-RES-035"
+      "decision": "DEC-RES-037"
     }
   },
   "roles.accion.estadias.reprogramar": {
@@ -2753,7 +2753,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-RES-035"
+      "decision": "DEC-RES-037"
     }
   },
   "roles.accion.estadias.registrar_entrada": {
@@ -2766,7 +2766,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-RES-035"
+      "decision": "DEC-RES-037"
     }
   },
   "roles.accion.estadias.cancelar": {
@@ -2779,7 +2779,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-RES-035"
+      "decision": "DEC-RES-037"
     }
   },
   "roles.accion.estadias.registrar_salida": {
@@ -2792,7 +2792,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-RES-035"
+      "decision": "DEC-RES-037"
     }
   },
   "roles.accion.estadias.marcar_no_show": {
@@ -2805,7 +2805,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-RES-035"
+      "decision": "DEC-RES-037"
     }
   },
   "roles.accion.rubros_de_gasto.administrar": {
