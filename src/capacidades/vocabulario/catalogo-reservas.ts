@@ -1,5 +1,4 @@
-import { TEXTOS_DE_CARGAR_RESERVA } from "./textos-de-cargar-reserva";
-import { TEXTOS_DEL_CALENDARIO } from "./textos-del-calendario";
+import { TEXTOS_DE_RESERVAS_POR_PANTALLA } from "./textos-de-reservas-por-pantalla";
 import type { FuenteDeTexto } from "./uso-y-fuente-de-texto";
 
 /**
@@ -397,6 +396,5 @@ export const TEXTOS_DE_RESERVAS = {
     usos: ["DE_FICHA"],
     fuente: DE_ARMADOS,
   },
-  ...TEXTOS_DEL_CALENDARIO,
-  ...TEXTOS_DE_CARGAR_RESERVA,
+  ...TEXTOS_DE_RESERVAS_POR_PANTALLA,
 } as const;

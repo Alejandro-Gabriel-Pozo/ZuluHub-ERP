@@ -15,9 +15,9 @@ import {
  *  - **Los números viajan como texto** (adultos, menores e importe): nunca como número de JavaScript.
  */
 
-export type CamaOfrecida = Readonly<{ id: string; etiqueta: string }>;
+type CamaOfrecida = Readonly<{ id: string; etiqueta: string }>;
 
-export type ProductoOfrecido = Readonly<{
+type ProductoOfrecido = Readonly<{
   /** El id del armado. */
   id: string;
   /** «Habitación Estándar Single». */
