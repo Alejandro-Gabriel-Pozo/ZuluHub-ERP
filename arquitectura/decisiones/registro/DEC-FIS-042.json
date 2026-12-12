@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-042",
+  "fecha": "2026-12-12",
+  "quien": "padre",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "El neto unitario se imprime con 4 decimales, redondeo mitad sube simétrico; si hay un centavo de diferencia manda el bloque de totales, que es lo informado a ARCA.",
+  "que_cambia": "El precio neto de una línea puede no multiplicar exacto contra el Importe por el redondeo a 4 decimales; el neto, el IVA y el total de la factura salen siempre del bloque de totales. Revertir: cambiar los decimales sella otra versión.",
+  "donde": "Padre, 12/12/2026, respuesta a Q-PF-19; PR-FIS-precio-en-factura-y-formato-configurable-DISENO.md; src/primitivas/dinero/precio-neto.ts"
+}

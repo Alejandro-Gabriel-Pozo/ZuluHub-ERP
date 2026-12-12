@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-043",
+  "fecha": "2026-12-12",
+  "quien": "padre",
+  "tipo": "DATOS",
+  "estado": "CONFIRMADA",
+  "decision": "El neto en la Factura A es la versión 6 propia del modelo de impresión; lo sellado con 1 a 5 reimprime igual y los datos de la estadía pasan a la versión 7.",
+  "que_cambia": "Los comprobantes nuevos sellan la versión 6; los ya emitidos conservan su precio final impreso (no se corrigen). Sin migración: la columna ya admite el número. Revertir: volver a sellar la versión 5.",
+  "donde": "Padre, 12/12/2026, respuesta a Q-PF-20; src/modulos/fiscal/dominio/versiones-de-representacion.ts; modelo-de-impresion-v6.test.ts"
+}

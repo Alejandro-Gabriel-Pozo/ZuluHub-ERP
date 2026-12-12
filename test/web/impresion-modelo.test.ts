@@ -159,8 +159,20 @@ describe("armarLaHoja: encabezado del precio de la A según el modo de precio", 
     return armarLaHoja({}, paraLaHoja(m), "A4").columnas.find((c) => c.clave === "precio")?.titulo;
   };
 
-  it("IVA incluido: «Precio con IVA»", () => {
-    expect(precio("IVA_INCLUIDO")).toBe("Precio con IVA");
+  it("IVA incluido, versión 6 en adelante: el precio ya viene neto y el encabezado es «Precio»", () => {
+    expect(precio("IVA_INCLUIDO")).toBe("Precio");
+  });
+
+  it("IVA incluido, versión 5 o anterior: «Precio con IVA» (lo sellado reimprime igual)", () => {
+    const m = modelo(
+      imprimibleDe(facturaArmada(receptorInscripto, renglones, { modoDePrecio: "IVA_INCLUIDO" }), {
+        contacto: SIN_CONTACTO,
+        versionDeRepresentacion: 5,
+      }),
+    );
+    expect(
+      armarLaHoja({}, paraLaHoja(m), "A4").columnas.find((c) => c.clave === "precio")?.titulo,
+    ).toBe("Precio con IVA");
   });
 
   it("IVA discriminado: «Precio» (y la columna de IVA se mantiene)", () => {
