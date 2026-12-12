@@ -15,6 +15,7 @@ describe("códigos públicos de Reservas", () => {
       RESERVAS_HABITACION_YA_EXISTE: "reservas.error.habitacion_ya_existe",
       RESERVAS_CAPACIDAD_INVALIDA: "reservas.error.capacidad",
       RESERVAS_YA_CARGADO: "reservas.error.ya_cargado",
+      RESERVAS_HABITACION_OCUPADA: "reservas.error.habitacion_ocupada",
     });
     const texto = (c: ClaveDeTexto) => CATALOGO_DE_TEXTOS[c].porDefecto;
     expect(texto("reservas.error.tipo_ya_existe")).toBe("Ya existe un tipo con ese nombre");
@@ -22,6 +23,9 @@ describe("códigos públicos de Reservas", () => {
       "Ya existe una habitación con ese nombre",
     );
     expect(texto("reservas.error.ya_cargado")).toBe("Ya hay un cambio cargado para ese día");
+    expect(texto("reservas.error.habitacion_ocupada")).toBe(
+      "La habitación ya está ocupada o bloqueada en esas noches",
+    );
   });
 
   it("todo código está en la tabla pública, como aviso, y su texto no lleva marcadores", () => {

@@ -4,6 +4,7 @@ import type {
   Capacidad,
   CasosDeUsoDeReservas,
   ConsultasDeReservas,
+  BloqueoParaLaLista,
   HabitacionParaLaLista,
   TipoParaLaLista,
 } from "../modulos/reservas/publico";
@@ -36,8 +37,13 @@ export type DependenciasDeReservasWeb = Readonly<{
     | "moverHabitacionDeTipo"
     | "darDeBajaHabitacion"
     | "reactivarHabitacion"
+    | "crearBloqueo"
+    | "levantarBloqueo"
   >;
-  consultas: () => Pick<ConsultasDeReservas, "listarTiposDeHabitacion" | "listarHabitaciones">;
+  consultas: () => Pick<
+    ConsultasDeReservas,
+    "listarTiposDeHabitacion" | "listarHabitaciones" | "listarBloqueos"
+  >;
   respuesta: DependenciasDeRespuesta;
 }>;
 
@@ -92,7 +98,7 @@ export type HabitacionesParaLaPantalla = Readonly<{
 }>;
 
 /** Una lectura rechazada: deja el motivo interno en el registro y sale traducida (el mismo camino que las acciones). */
-const conError = (error: unknown, d: DependenciasDeReservasWeb): Respuesta<never> =>
+export const conError = (error: unknown, d: DependenciasDeReservasWeb): Respuesta<never> =>
   aRespuesta(
     errDelRechazo(d.respuesta, "reservas", error, traducirErrorDeReservas),
     d.respuesta,
@@ -152,7 +158,7 @@ const aHabitacion = (
 };
 
 /** El día de negocio del pedido (el `ahora` del contexto, igual que el caso de uso). */
-function hoyDe(contexto: ContextoOperativo): Resultado<string, "FECHA_INVALIDA"> {
+export function hoyDe(contexto: ContextoOperativo): Resultado<string, "FECHA_INVALIDA"> {
   const hoy = hoyEnArgentina(contexto.ahora);
   return hoy.ok ? ok(String(hoy.valor)) : err("FECHA_INVALIDA");
 }
@@ -171,6 +177,15 @@ export async function habitacionesDeLaSucursal(
   sucursalId: string,
 ): Promise<Resultado<readonly HabitacionParaLaLista[], unknown>> {
   return d.consultas().listarHabitaciones(contexto, { sucursalId, incluirDadasDeBaja: true });
+}
+
+/** Los bloqueos de la sucursal: los vigentes y los levantados (la pantalla muestra u oculta estos últimos). */
+export async function bloqueosDeLaSucursal(
+  d: DependenciasDeReservasWeb,
+  contexto: ContextoOperativo,
+  sucursalId: string,
+): Promise<Resultado<readonly BloqueoParaLaLista[], unknown>> {
+  return d.consultas().listarBloqueos(contexto, { sucursalId, incluirLevantados: true });
 }
 
 /** Todos los tipos de la sucursal (activos y desactivados), por nombre. Es una LECTURA: no escribe ni audita. Sin sucursal, el genérico. */

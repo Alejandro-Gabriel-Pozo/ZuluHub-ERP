@@ -10,7 +10,7 @@ import {
 const GENERICO = { codigo: "CATALOGO_ACCION_NO_PERMITIDA" };
 
 describe("traducirErrorDeReservas", () => {
-  it("solo cuatro textos propios: tipo y habitación repetidos, la capacidad y «ya cargado» (capacidad o tipo del mismo día)", () => {
+  it("solo cinco textos propios: tipo y habitación repetidos, la capacidad, «ya cargado» (capacidad o tipo del mismo día) y la habitación ocupada esas noches", () => {
     expect(traducirErrorDeReservas("TIPO_YA_EXISTE")).toEqual({
       codigo: "RESERVAS_TIPO_YA_EXISTE",
     });
@@ -24,6 +24,9 @@ describe("traducirErrorDeReservas", () => {
       codigo: "RESERVAS_YA_CARGADO",
     });
     expect(traducirErrorDeReservas("TIPO_YA_ASIGNADO")).toEqual({ codigo: "RESERVAS_YA_CARGADO" });
+    expect(traducirErrorDeReservas("RECURSO_OCUPADO")).toEqual({
+      codigo: "RESERVAS_HABITACION_OCUPADA",
+    });
   });
 
   it("lo demás es el genérico; los motivos del guard y el defecto de la base pasan sin cambios", () => {

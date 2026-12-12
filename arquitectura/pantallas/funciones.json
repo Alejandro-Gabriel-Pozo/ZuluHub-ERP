@@ -2604,10 +2604,8 @@
       "vence": "2027-03-10"
     },
     "reservas.crearBloqueo": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Bloqueos de habitación (12/12/2026): el servidor nace primero; la pantalla «Bloqueos» y el botón del calendario (maqueta v6/v7 del dueño) se construyen cuando «Tipos de habitación» y «Habitaciones» (#880) estén en main.",
-      "tramo": "Pantalla «Bloqueos» de Reservas (maqueta v7 del dueño, 12/12/2026).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/bloqueos"
     },
     "reservas.crearHabitacion": {
       "estado": "CON_PANTALLA",
@@ -2634,16 +2632,12 @@
       "ruta": "web:/s/app/reservas/tipos-de-habitacion"
     },
     "reservas.levantarBloqueo": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Bloqueos de habitación (12/12/2026): el servidor nace primero; la pantalla «Bloqueos» y el botón del calendario (maqueta v6/v7 del dueño) se construyen cuando «Tipos de habitación» y «Habitaciones» (#880) estén en main.",
-      "tramo": "Pantalla «Bloqueos» de Reservas (maqueta v7 del dueño, 12/12/2026).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/bloqueos"
     },
     "reservas.listarBloqueos": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Bloqueos de habitación (12/12/2026): el servidor nace primero; la pantalla «Bloqueos» y el botón del calendario (maqueta v6/v7 del dueño) se construyen cuando «Tipos de habitación» y «Habitaciones» (#880) estén en main.",
-      "tramo": "Pantalla «Bloqueos» de Reservas (maqueta v7 del dueño, 12/12/2026).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/bloqueos"
     },
     "reservas.listarHabitaciones": {
       "estado": "CON_PANTALLA",
