@@ -114,7 +114,7 @@ export function TarjetaDeHabitacion({
           valor={tarjeta.camaId}
           alCambiar={(v) => alCambiar("camaId", v)}
           opciones={camas.map((c) => ({ valor: c.id, etiqueta: c.etiqueta }))}
-          {...(camas.length > 1 ? { textoDeElegir: textos.sinElegir } : {})}
+          textoDeElegir={camas.length > 1 ? textos.sinElegir : undefined}
           deshabilitado={camas.length <= 1}
         />
       </div>

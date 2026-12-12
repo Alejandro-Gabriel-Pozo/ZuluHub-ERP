@@ -97,7 +97,7 @@ export const FRAGMENTOS_DEL_REGISTRO = {
   productos: DATOS_DE_PRODUCTOS,
   recetas: DATOS_DE_RECETAS,
   reservas: DATOS_DE_RESERVAS,
-  "reservas-cargar-reserva": DATOS_DE_CARGAR_RESERVA,
+  "cargar-reserva": DATOS_DE_CARGAR_RESERVA,
   salon: DATOS_DE_SALON,
   "stock-conteo": DATOS_DE_STOCK_CONTEO,
   "stock-lotes": DATOS_DE_STOCK_LOTES,
