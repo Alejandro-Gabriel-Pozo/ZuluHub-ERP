@@ -321,6 +321,15 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "comandas.texto.cocina_comandas",
       ],
       [
+        "calendario",
+        "ventas",
+        "reservas",
+        "reservas",
+        "habitaciones.ver",
+        "/reservas/calendario",
+        "reservas.calendario.titulo",
+      ],
+      [
         "habitaciones",
         "ventas",
         "reservas",
@@ -858,6 +867,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
     "mesas",
     "impresoras",
     "comandas",
+    "calendario",
     "habitaciones",
     "tipos-de-habitacion",
     "bloqueos",
