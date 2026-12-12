@@ -11,6 +11,14 @@ import { armarElPortal, type PortalDeLaPantalla } from "./modelo-de-portal";
  * «Portal» en Chromium (maqueta `portal-de-la-empresa.html`): la variante, línea y título, los tres colores, el logo («Quitar» y «Volver a mostrar» en un solo interruptor) y, con la B, la imagen; lo que viaja
  * al tocar «Guardar» (colores y logo ya resueltos), el doble toque (un solo envío), el error debajo, sin permiso, axe, tamaños y sin desborde en 390 y 1280 px.
  */
+/** Una imagen de 4:3 que carga de verdad (la ruta real de la aplicación no existe en la prueba): sin ella la vista previa vuelve a su proporción de 16/9 apenas falla y las cajas dejan de ser botones. */
+const IMAGEN_PROPIA =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300'%3E%3C/svg%3E";
+const imagenCargada = () =>
+  vi.waitFor(() => {
+    const imagen = document.querySelector("img");
+    expect(imagen !== null && imagen.complete && imagen.naturalWidth > 0).toBe(true);
+  });
 const PORTAL: PortalDeLaPantalla = {
   id: "p-1",
   version: 3,
@@ -22,7 +30,7 @@ const PORTAL: PortalDeLaPantalla = {
   colorDetras: null,
   logoVisible: true,
   imagen: "https://res.cloudinary.com/demo/image/upload/v1700000000/portal/fondo.jpg",
-  rutaDeLaImagen: "/catalogo/portal/imagen/1700000000.webp",
+  rutaDeLaImagen: IMAGEN_PROPIA,
   logo: null,
   direccion: "https://marca.test/portal/CODIGO",
   qrSvg: "<svg></svg>",
@@ -150,7 +158,9 @@ describe("PantallaDePortal", () => {
       return { error: null };
     });
     await render(pantalla(PORTAL, { guardar: true }, envio));
-    await userEvent.click(page.getByRole("button", { name: "Quitar" }).first());
+    await userEvent.click(
+      page.getByRole("group", { name: "Logo" }).getByRole("button", { name: "Quitar" }),
+    );
     const boton = page.getByRole("button", { name: "Guardar" });
     tocar(boton);
     await expect.element(boton).toHaveAttribute("aria-busy", "true");
@@ -241,6 +251,7 @@ describe("PantallaDePortal", () => {
         ] as const) {
           await page.viewport(ancho, alto);
           const { unmount } = await render(pantalla({ ...CON_SUCURSALES, variante }));
+          if (variante === "B") await imagenCargada();
           expect(await violacionesDeAccesibilidad()).toEqual([]);
           legibleYTocable();
           await unmount();
@@ -290,65 +301,175 @@ describe("PantallaDePortal", () => {
       expect(tarjetas[0]?.orden).toBeLessThan(tarjetas[1]?.orden ?? 0);
     });
 
-    it("con la B: la zona de cada sucursal en % con coma, dibujada en la vista previa, y viaja con punto", async () => {
+    /** Lo que se guardó de una zona en `S1` y `S2` con las mismas coordenadas (el caso del hotel). */
+    const zonaGuardada = (id: string, sucursalId: string) => ({
+      id,
+      sucursalId,
+      x: "0",
+      y: "0",
+      ancho: "100",
+      alto: "40",
+      visible: true,
+    });
+    const zonasEnviadas = (datos: FormData | undefined) =>
+      JSON.parse(lista(datos, "zonas")) as Record<string, unknown>[];
+    const guardarYJuntar = () => {
       const envios: FormData[] = [];
       const guardar: AccionDeFormulario = (_p, datos) => {
         envios.push(datos);
         return Promise.resolve({ error: null });
       };
+      return { envios, guardar };
+    };
+
+    it("con la B: cada sucursal es una fila corta (sin campos de porcentaje) y la zona nueva nace con su caja por defecto en la vista previa", async () => {
+      const { envios, guardar } = guardarYJuntar();
       await render(pantalla({ ...CON_SUCURSALES, variante: "B" }, { guardar: true }, guardar));
-      await userEvent.fill(page.getByLabelText("Izquierda").first(), "10,5");
-      await userEvent.fill(page.getByLabelText("Arriba").first(), "20");
-      await userEvent.fill(page.getByLabelText("Ancho").first(), "30");
-      await userEvent.fill(page.getByLabelText("Alto").first(), "40,25");
+      await imagenCargada();
+      for (const antes of ["Izquierda", "Arriba", "Ancho", "Alto"])
+        expect(document.body.textContent).not.toContain(antes);
+      await expect.element(page.getByRole("button", { name: "Ocultar" }).first()).toBeVisible();
       const vista = page.getByRole("region", { name: "Vista previa" });
       await expect.element(vista.getByText("Centro")).toBeVisible();
+      await expect.element(vista.getByText("Costa")).toBeVisible();
+      const cajas = [...document.querySelectorAll("[data-pisada]")];
+      expect(cajas.map((c) => c.getAttribute("data-pisada"))).toEqual(["no", "no"]);
       await userEvent.click(page.getByRole("button", { name: "Guardar" }));
       await vi.waitFor(() => expect(envios).toHaveLength(1));
-      const zonas = JSON.parse(lista(envios[0], "zonas")) as Record<string, unknown>[];
-      expect(zonas).toHaveLength(1);
-      expect(zonas[0]).toMatchObject({
-        sucursalId: S1,
-        x: "10.5",
-        y: "20",
-        ancho: "30",
-        alto: "40.25",
-        visible: true,
-      });
-      expect(String(zonas[0]?.["id"])).toMatch(/^[0-9a-f-]{36}$/);
+      const zonas = zonasEnviadas(envios[0]);
+      expect(zonas).toHaveLength(2);
+      expect(zonas[0]).toMatchObject({ sucursalId: S1, x: "3", y: "3", ancho: "30", alto: "22" });
+      expect(zonas[1]).toMatchObject({ sucursalId: S2, x: "34", y: "3", ancho: "30", alto: "22" });
+      for (const z of zonas) expect(String(z["id"])).toMatch(/^[0-9a-f-]{36}$/);
     });
 
-    it("con la B sin imagen: el lienzo tiene proporción 16/9, y dos zonas con las mismas coordenadas se marcan como pisadas sin impedir guardar", async () => {
+    it("con la B, lo ya guardado manda sobre la caja por defecto: la sucursal nueva se acomoda sin pisarlo", async () => {
+      const { envios, guardar } = guardarYJuntar();
+      const portal: PortalDeLaPantalla = {
+        ...CON_SUCURSALES,
+        variante: "B",
+        zonas: [
+          {
+            id: "z-1",
+            sucursalId: S1,
+            x: "3.00",
+            y: "3.00",
+            ancho: "30.00",
+            alto: "22.00",
+            visible: true,
+          },
+        ],
+      };
+      await render(pantalla(portal, { guardar: true }, guardar));
+      await userEvent.click(page.getByRole("button", { name: "Guardar" }));
+      await vi.waitFor(() => expect(envios).toHaveLength(1));
+      const zonas = zonasEnviadas(envios[0]);
+      expect(zonas.find((z) => z["sucursalId"] === S1)).toMatchObject({ id: "z-1", x: "3.00" });
+      expect(zonas.find((z) => z["sucursalId"] === S2)).toMatchObject({ x: "34", y: "3" });
+    });
+
+    it("con la A no se crea ninguna zona al guardar; al pasar a la B y guardar, sí", async () => {
+      const { envios, guardar } = guardarYJuntar();
+      await render(pantalla(CON_SUCURSALES, { guardar: true }, guardar));
+      await userEvent.click(page.getByRole("button", { name: "Guardar" }));
+      await vi.waitFor(() => expect(envios).toHaveLength(1));
+      expect(zonasEnviadas(envios[0])).toEqual([]);
+      await userEvent.click(page.getByLabelText("B · Imagen con tarjetas"));
+      await userEvent.click(page.getByRole("button", { name: "Guardar" }));
+      await vi.waitFor(() => expect(envios).toHaveLength(2));
+      expect(zonasEnviadas(envios[1])).toHaveLength(2);
+    });
+
+    it("«Guardar» dos veces seguidas con la B es un solo envío, y reenviar manda las mismas claves de zona", async () => {
       const envios: FormData[] = [];
+      let liberar: () => void = () => undefined;
       const guardar: AccionDeFormulario = (_p, datos) => {
         envios.push(datos);
-        return Promise.resolve({ error: null });
+        return new Promise((resolver) => {
+          liberar = () => {
+            resolver({ error: null });
+          };
+        });
       };
-      await render(
-        pantalla({ ...CON_SUCURSALES, variante: "B", imagen: null }, { guardar: true }, guardar),
+      await render(pantalla({ ...CON_SUCURSALES, variante: "B" }, { guardar: true }, guardar));
+      const boton = page.getByRole("button", { name: "Guardar" });
+      tocar(boton);
+      await expect.element(boton).toHaveAttribute("aria-busy", "true");
+      tocar(boton);
+      tocar(boton);
+      await vi.waitFor(() => expect(envios).toHaveLength(1));
+      liberar();
+      await expect.element(boton).not.toHaveAttribute("aria-busy", "true");
+      expect(envios).toHaveLength(1);
+      // Un reintento (corte de red) lleva las mismas claves: el servidor lo trata como el mismo guardado.
+      await userEvent.click(boton);
+      await vi.waitFor(() => expect(envios).toHaveLength(2));
+      liberar();
+      expect(zonasEnviadas(envios[1]).map((z) => z["id"])).toEqual(
+        zonasEnviadas(envios[0]).map((z) => z["id"]),
       );
-      for (const i of [0, 1]) {
-        await userEvent.fill(page.getByLabelText("Izquierda").nth(i), "0");
-        await userEvent.fill(page.getByLabelText("Arriba").nth(i), "0");
-        await userEvent.fill(page.getByLabelText("Ancho").nth(i), "100");
-        await userEvent.fill(page.getByLabelText("Alto").nth(i), "40");
-      }
+    });
+
+    it("con la B, «Ocultar» saca la caja de la vista previa (la sucursal vuelve como tarjeta debajo), dice «Oculto» y viaja sin visibilidad", async () => {
+      const { envios, guardar } = guardarYJuntar();
+      await render(pantalla({ ...CON_SUCURSALES, variante: "B" }, { guardar: true }, guardar));
+      await imagenCargada();
+      const vista = page.getByRole("region", { name: "Vista previa" });
+      await userEvent.click(page.getByRole("button", { name: "Ocultar" }).first());
+      await expect.element(page.getByText("Oculto")).toBeVisible();
+      expect(document.querySelectorAll("[data-pisada]")).toHaveLength(1);
+      await expect.element(vista.getByRole("listitem")).toHaveTextContent("El Centro299111");
+      await userEvent.click(page.getByRole("button", { name: "Guardar" }));
+      await vi.waitFor(() => expect(envios).toHaveLength(1));
+      const zonas = zonasEnviadas(envios[0]);
+      expect(zonas.find((z) => z["sucursalId"] === S1)).toMatchObject({ visible: false });
+      expect(zonas.find((z) => z["sucursalId"] === S2)).toMatchObject({ visible: true });
+      // Las cajas que nadie tocó no saltaron de lugar al ocultar la primera.
+      expect(zonas.find((z) => z["sucursalId"] === S2)).toMatchObject({ x: "34", y: "3" });
+    });
+
+    it("con la B sin imagen: el lienzo tiene proporción 16/9, las cajas se ven pero no se agarran, y dos zonas guardadas con las mismas coordenadas se marcan como pisadas sin impedir guardar", async () => {
+      const { envios, guardar } = guardarYJuntar();
+      await render(
+        pantalla(
+          {
+            ...CON_SUCURSALES,
+            variante: "B",
+            imagen: null,
+            rutaDeLaImagen: null,
+            zonas: [zonaGuardada("z-1", S1), zonaGuardada("z-2", S2)],
+          },
+          { guardar: true },
+          guardar,
+        ),
+      );
       const vista = page.getByRole("region", { name: "Vista previa" });
       await expect.element(vista.getByText("Costa")).toBeVisible();
       const zonas = document.querySelectorAll("[data-pisada]");
       expect([...zonas].map((z) => z.getAttribute("data-pisada"))).toEqual(["si", "si"]);
+      expect([...zonas].map((z) => z.tagName)).toEqual(["DIV", "DIV"]);
       const lienzo = zonas[0]?.parentElement;
       const caja = lienzo?.getBoundingClientRect();
       expect(lienzo !== null && getComputedStyle(lienzo as Element).aspectRatio).toBe("16 / 9");
       expect(Math.abs((caja?.width ?? 0) / (caja?.height ?? 1) - 16 / 9)).toBeLessThan(0.02);
       expect(vista.getByRole("listitem").elements()).toHaveLength(0);
-      // Sin zona la sucursal vuelve como tarjeta debajo de la imagen (como en el portal público).
-      await userEvent.clear(page.getByLabelText("Ancho").nth(1));
-      await expect.element(vista.getByRole("listitem")).toHaveTextContent("Costa");
-      await userEvent.fill(page.getByLabelText("Ancho").nth(1), "100");
       await userEvent.click(page.getByRole("button", { name: "Guardar" }));
       await vi.waitFor(() => expect(envios).toHaveLength(1));
-      expect(JSON.parse(lista(envios[0], "zonas")) as unknown[]).toHaveLength(2);
+      expect(zonasEnviadas(envios[0])).toHaveLength(2);
+    });
+
+    it("con la imagen guardada a la vista las cajas se agarran: arrastrar una la escribe y, con ella, las demás cajas por defecto", async () => {
+      const { envios, guardar } = guardarYJuntar();
+      await render(pantalla({ ...CON_SUCURSALES, variante: "B" }, { guardar: true }, guardar));
+      await imagenCargada();
+      const caja = page.getByRole("button", { name: "Centro" });
+      caja.element().focus();
+      await userEvent.keyboard("{ArrowRight}");
+      await userEvent.click(page.getByRole("button", { name: "Guardar" }));
+      await vi.waitFor(() => expect(envios).toHaveLength(1));
+      const zonas = zonasEnviadas(envios[0]);
+      expect(zonas.find((z) => z["sucursalId"] === S1)).toMatchObject({ x: "4", y: "3" });
+      expect(zonas.find((z) => z["sucursalId"] === S2)).toMatchObject({ x: "34", y: "3" });
     });
 
     it("sin permiso las sucursales también salen apagadas", async () => {

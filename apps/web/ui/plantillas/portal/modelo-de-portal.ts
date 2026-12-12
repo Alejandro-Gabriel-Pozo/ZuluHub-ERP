@@ -109,10 +109,6 @@ export type PortalArmado = Readonly<{
       nombre: string;
       telefono: string;
       foto: string;
-      izquierda: string;
-      arriba: string;
-      ancho: string;
-      alto: string;
       ocultar: string;
       oculto: string;
       volverAMostrar: string;
@@ -237,10 +233,6 @@ export function armarElPortal(
         nombre: texto(d, "catalogo.dato.nombre"),
         telefono: texto(d, "sucursal.telefono"),
         foto: texto(d, "catalogo.carta.direccion_de_la_imagen"),
-        izquierda: texto(d, "portal.izquierda"),
-        arriba: texto(d, "portal.arriba"),
-        ancho: texto(d, "portal.ancho"),
-        alto: texto(d, "portal.alto"),
         ocultar: texto(d, "catalogo.ocultar.ocultar"),
         oculto: texto(d, "catalogo.carta.oculto"),
         volverAMostrar: texto(d, "portal.mostrar"),
