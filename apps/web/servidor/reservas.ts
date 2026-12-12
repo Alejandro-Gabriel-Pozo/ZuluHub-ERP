@@ -14,6 +14,11 @@ import {
   type BloqueosParaLaPantalla,
 } from "../../../src/composicion/bloqueos-web";
 import {
+  verElCalendario,
+  type CalendarioParaLaPantalla,
+} from "../../../src/composicion/calendario-web";
+import type { PedidoDelCalendario } from "../../../src/composicion/rango-del-calendario";
+import {
   cambiarElEstadoDelTipo as cambiarElEstadoDelTipoWeb,
   cambiarLaCapacidad,
   crearElTipo,
@@ -86,6 +91,15 @@ export async function cargarLosBloqueos(
 ): Promise<Respuesta<BloqueosParaLaPantalla>> {
   const sucursal = await sucursalDeTrabajo(contexto);
   return sucursal.ok ? verLosBloqueos(dependencias, contexto, sucursal.dato) : sucursal;
+}
+
+/** El calendario de la sucursal de trabajo para el rango del pedido (la semana o el mes; sin pedido, el de hoy). Del pedido solo se toman la vista y el día: el rango lo fija la composición. */
+export async function cargarElCalendario(
+  contexto: ContextoOperativo,
+  pedido: PedidoDelCalendario,
+): Promise<Respuesta<CalendarioParaLaPantalla>> {
+  const sucursal = await sucursalDeTrabajo(contexto);
+  return sucursal.ok ? verElCalendario(dependencias, contexto, sucursal.dato, pedido) : sucursal;
 }
 
 /** Los armados del catálogo y los que admite cada habitación de la sucursal de trabajo (para el botón «Armados» de «Habitaciones»). */

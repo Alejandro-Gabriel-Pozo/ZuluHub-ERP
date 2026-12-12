@@ -2600,10 +2600,8 @@
       "vence": "2027-03-10"
     },
     "reservas.listarEstadias": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Estadías de Reservas (12/12/2026): el servidor nace primero (R2 y R3); las pantallas de estadías (cargar, ficha, ciclo) se construyen en el tramo siguiente, con su ficha y su recorrido.",
-      "tramo": "Pantallas de estadías de Reservas (tras R2 y R3).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/calendario"
     },
     "reservas.verEstadia": {
       "estado": "SOLO_SERVIDOR",
@@ -2632,10 +2630,8 @@
       "ruta": "web:/s/app/reservas/tipos-de-habitacion"
     },
     "reservas.disponibilidad": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Disponibilidad de habitaciones por noche y por tipo (12/12/2026, R4-lite): el servidor nace primero (solo lectura); la pantalla «Qué hay libre» sale de una maqueta que el dueño aprueba antes de construirla.",
-      "tramo": "Pantalla «Qué hay libre» de Reservas (maqueta first, 12/12/2026).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/calendario"
     },
     "reservas.editarHabitacion": {
       "estado": "CON_PANTALLA",

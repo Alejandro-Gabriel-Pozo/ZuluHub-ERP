@@ -4,7 +4,7 @@ import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } fr
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
 
 /**
- * PR-RES-1, «Bloqueos», «Armados» y «Camas»: «Habitaciones», «Tipos de habitación», «Bloqueos», «Armados» y «Camas» de punta a punta, con la app REAL construida, un navegador real y una base real. El módulo `reservas` sigue «en desarrollo» en el catálogo:
+ * PR-RES-1, «Bloqueos», «Armados», «Camas» y «Calendario»: «Habitaciones», «Tipos de habitación», «Bloqueos», «Armados», «Camas» y «Calendario» de punta a punta, con la app REAL construida, un navegador real y una base real. El módulo `reservas` sigue «en desarrollo» en el catálogo:
  * acá se lee como disponible SOLO en el proceso de esta app (`activarModulosEnDesarrollo`). El gerente entra a «Habitaciones» sin ningún tipo y la pantalla lo manda a «Tipos de habitación»;
  * agrega «Doble» con un DOBLE toque en «Guardar» (queda UN tipo), vuelve, agrega la habitación «101» (queda con el tipo y las horas de siempre) y la da de baja desde mañana. Lo que esta prueba
  * ve y las de componentes no: la página en el servidor (permisos, módulo, sucursal), las acciones de servidor, la revalidación y las cabeceras de la app. Lo escrito lo comprueba contra la base.
@@ -241,6 +241,78 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     await pagina.goto(`${mundo.url}/reservas/armados`);
     await pagina.waitForLoadState("networkidle");
     await pagina.getByText("2 plazas · Twin · 1 habitación lo admite").waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("el calendario muestra la semana de hoy con el bloqueo cargado en «Bloqueos»; abre el resumen del día y la ventana del bloqueo y navega por semana y por mes", async () => {
+    // Un bloqueo vigente (hoy y dos noches más) cargado desde la pantalla «Bloqueos».
+    const dia = (desplazamiento: number): string =>
+      new Date(Date.now() - 3 * 3_600_000 + desplazamiento * 86_400_000).toISOString().slice(0, 10);
+    await pagina.goto(`${mundo.url}/reservas/bloqueos`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("button", { name: "Bloquear habitación" }).click();
+    const alta = pagina.getByRole("dialog");
+    await alta.getByLabel("Desde", { exact: true }).fill(dia(0));
+    await alta.getByLabel("Hasta", { exact: true }).fill(dia(2));
+    await alta.getByLabel("Motivo", { exact: true }).fill("Arreglo");
+    const guardado = pagina.waitForResponse((r) => r.request().method() === "POST");
+    await alta.getByRole("button", { name: "Guardar" }).click();
+    await guardado;
+    await pagina.getByText("Arreglo", { exact: true }).waitFor();
+
+    const r = await pagina.goto(`${mundo.url}/reservas/calendario`);
+    await pagina.waitForLoadState("networkidle");
+    expect(r?.status()).toBe(200);
+    const principal = pagina.getByRole("main");
+    const grilla = principal.getByRole("region", { name: "Calendario" });
+    await grilla.getByText("Doble", { exact: true }).first().waitFor();
+    expect(await grilla.locator("b", { hasText: /^101$/ }).count()).toBe(1);
+    // Los cuadros de hoy no traen «Opciones abiertas» y el único que no filtra es el de la ocupación.
+    expect(await principal.getByRole("button", { name: /^Ocupación de hoy/ }).count()).toBe(1);
+    expect(await principal.getByText("Opciones abiertas").count()).toBe(0);
+    expect(await principal.getByRole("button", { name: "Nueva reserva" }).count()).toBe(0);
+    // El bloqueo se dibuja en la «101» y su ventana lleva el motivo y el enlace a «Bloqueos», sin acciones.
+    await grilla.getByRole("button", { name: /^Bloqueo.*Arreglo.*101/ }).click();
+    const bloqueo = pagina.getByRole("dialog", { name: "Bloqueo · 101" });
+    await bloqueo.getByText("Arreglo", { exact: true }).waitFor();
+    expect(await bloqueo.getByRole("link", { name: "Bloqueos" }).getAttribute("href")).toBe(
+      "/reservas/bloqueos",
+    );
+    expect(await bloqueo.getByRole("button", { name: "Levantar" }).count()).toBe(0);
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await bloqueo.getByRole("button", { name: "Cerrar" }).click();
+    await bloqueo.waitFor({ state: "hidden" });
+    // Tocar un día abre el resumen: todo el hotel y cada tipo.
+    await grilla
+      .getByRole("button", { name: /Resumen del día · / })
+      .first()
+      .click();
+    const resumen = pagina.getByRole("dialog", { name: /^Resumen del día · / });
+    await resumen.getByText("Todo el hotel", { exact: true }).waitFor();
+    await resumen.getByText("Doble", { exact: true }).waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await resumen.getByRole("button", { name: "Cerrar" }).click();
+    await resumen.waitFor({ state: "hidden" });
+    // La búsqueda y los tipos filtran en pantalla, sin pedir nada al servidor.
+    await principal.getByLabel("Buscar huésped o habitación").fill("zzz");
+    await principal.getByRole("button", { name: "Doble", exact: true }).click();
+    expect(
+      await principal
+        .getByRole("button", { name: "Doble", exact: true })
+        .getAttribute("aria-pressed"),
+    ).toBe("true");
+
+    // Navegar es pedir otra semana o el mes: por enlace, con la vista y el día en la dirección.
+    await principal.getByRole("link", { name: "Semana siguiente" }).click();
+    await pagina.waitForURL(/\/reservas\/calendario\?vista=semana&desde=\d{4}-\d{2}-\d{2}$/);
+    await principal.getByRole("link", { name: "Mes", exact: true }).click();
+    await pagina.waitForURL(/vista=mes/);
+    await principal.getByRole("link", { name: "Hoy", exact: true }).click();
+    await pagina.waitForURL(/\/reservas\/calendario\?vista=mes$/);
+    // «Bloquear una habitación» es un enlace a la pantalla «Bloqueos».
+    await principal.getByRole("link", { name: "Bloquear una habitación" }).click();
+    await pagina.waitForURL("**/reservas/bloqueos");
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     expect(vigilante.tomar()).toEqual([]);
   });
