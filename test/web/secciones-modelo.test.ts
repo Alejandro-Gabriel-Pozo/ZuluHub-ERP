@@ -2,10 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   CAMPO_DE_AGREGAR,
   CAMPO_DE_BAJAR,
-  CAMPO_DE_NO_OFRECER,
   CAMPO_DE_QUITAR,
   CAMPO_DE_SUBIR,
-  CAMPO_DE_VOLVER_A_OFRECER,
   RUTA_DE_LA_SECCION_NUEVA,
   RUTA_DE_SECCIONES,
   armarElFormularioDeSeccion,
@@ -381,26 +379,22 @@ describe("sePuedeGuardarElNombre", () => {
 describe("«No ofrecer hoy» de una fila (0174)", () => {
   const PUEDE = { productoIds: new Set<string>(), hayLocal: true, puede: true };
 
-  it("un producto que se ofrece: sin aviso, «No ofrecer hoy», y viaja con el nombre `no_ofrecer`", () => {
+  it("un producto que se ofrece: sin aviso y «No ofrecer hoy»", () => {
     expect(armarLaOfertaDeLaFila("p1", PUEDE)).toEqual({
       fuera: false,
       aviso: null,
       boton: "No ofrecer hoy",
-      campo: "no_ofrecer",
       apagado: false,
     });
-    expect(CAMPO_DE_NO_OFRECER).toBe("no_ofrecer");
   });
 
-  it("un producto fuera de la carta: «No se ofrece hoy», «Volver a ofrecer», y viaja con el nombre `volver_a_ofrecer`", () => {
+  it("un producto fuera de la carta: «No se ofrece hoy», «Volver a ofrecer»", () => {
     expect(armarLaOfertaDeLaFila("p1", { ...PUEDE, productoIds: new Set(["p1"]) })).toEqual({
       fuera: true,
       aviso: "No se ofrece hoy",
       boton: "Volver a ofrecer",
-      campo: "volver_a_ofrecer",
       apagado: false,
     });
-    expect(CAMPO_DE_VOLVER_A_OFRECER).toBe("volver_a_ofrecer");
   });
 
   it("solo el producto tocado está fuera: los demás se ofrecen", () => {
