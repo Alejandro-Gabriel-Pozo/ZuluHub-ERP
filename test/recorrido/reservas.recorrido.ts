@@ -179,7 +179,8 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     const activa = pagina.getByLabel("Activa", { exact: true });
     expect(await activa.isChecked()).toBe(true);
     const cambio = pagina.waitForResponse((r) => r.request().method() === "POST");
-    await activa.uncheck();
+    // El interruptor sigue mostrando lo que dice el servidor: cambia cuando vuelve la lista, no al tocarlo.
+    await activa.click();
     await cambio;
     await expect.poll(() => activa.isChecked()).toBe(false);
     expect(await contar(`${camas} and not activa`, [mundo.empresa])).toBe(1);
@@ -191,7 +192,7 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     await pagina.goto(`${mundo.url}/reservas/camas`);
     await pagina.waitForLoadState("networkidle");
     const cambio = pagina.waitForResponse((r) => r.request().method() === "POST");
-    await pagina.getByLabel("Activa", { exact: true }).check();
+    await pagina.getByLabel("Activa", { exact: true }).click();
     await cambio;
     await expect.poll(() => pagina.getByLabel("Activa", { exact: true }).isChecked()).toBe(true);
 
