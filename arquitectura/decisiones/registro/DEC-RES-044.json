@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-044",
+  "fecha": "2026-12-12",
+  "quien": "sesión",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "El Calendario ofrece el enlace «Nueva reserva» a Cargar reserva, solo a quien puede crear estadías; el texto es el del botón de la maqueta v8.",
+  "que_cambia": "Se activa el botón que DEC-RES-041 dejaba afuera (recorte) hasta que existiera Cargar reserva. Solo pantalla: sin dato, permiso ni migración nuevos.",
+  "donde": "Maqueta Calendario de habitaciones v8 (artifact YC8t9Nnvc1spQSR1Yfs3e4), aceptada el 12/12/2026 (DEC-RES-041); la pantalla a la que lleva es DEC-RES-043."
+}

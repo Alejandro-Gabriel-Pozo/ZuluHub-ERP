@@ -3,7 +3,7 @@ import type { FichaDePantalla } from "./tipos-de-ficha-de-reservas";
 /**
  * LA FICHA DE «CALENDARIO» (Reservas; maqueta v8 del dueño, 12/12/2026; DEC-RES-041; DDD:174: toda pantalla nueva nace con ficha). Mismo formato que las de `ficha-de-reservas.ts` y `ficha-de-armados.ts`.
  * La comprueba `test/web/ficha-de-reservas.test.ts` contra el catálogo de textos, el de módulos y la tabla del menú. No crea acciones ni permisos: solo lee, y sus botones son enlaces. Recortes
- * aceptados (R1 a R5): sin tarifa por día, sin «Opciones abiertas», la ventana de una reserva solo muestra datos y «Nueva reserva» no se ofrece hasta que exista esa pantalla; el texto de cada estado
+ * aceptados (R1 a R5): sin tarifa por día, sin «Opciones abiertas», la ventana de una reserva solo muestra datos y «Nueva reserva» se ofrece desde que existe Cargar reserva (DEC-RES-044); el texto de cada estado
  * que no se dibuja (cancelada, no se presentó) no se declara. Previene: un botón o un texto que nadie aprobó, y una ruta o una fila de menú que se mueve sin que la ficha lo note.
  */
 
