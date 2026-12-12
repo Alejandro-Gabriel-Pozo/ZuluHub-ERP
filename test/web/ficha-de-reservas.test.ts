@@ -1,0 +1,62 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { FILAS_DEL_MENU } from "../../apps/web/ui/navegacion/menu";
+import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
+import {
+  FICHA_DE_HABITACIONES,
+  FICHA_DE_TIPOS_DE_HABITACION,
+} from "../../src/capacidades/pantallas/ficha-de-reservas";
+import { CATALOGO_DE_TEXTOS } from "../../src/capacidades/vocabulario/catalogo";
+import { TEXTOS_DE_RESERVAS } from "../../src/capacidades/vocabulario/catalogo-reservas";
+
+/**
+ * Las fichas de «Tipos de habitación» y «Habitaciones» no se desfasan de la realidad: sus archivos existen, sus textos están en el catálogo con usos y fuente del dueño, sus acciones están
+ * declaradas en el módulo `reservas` y la fila del menú coincide (acceso, rótulo y ruta). Además, toda clave `reservas.` del catálogo la cita alguna de las dos fichas (su uso es `DE_FICHA`).
+ * Previene: un botón con una acción que no existe, un texto sin fuente o sin consumidor, o una ruta que se mueve sin que la ficha lo note.
+ */
+const FICHAS = [
+  ["tipos-de-habitacion", FICHA_DE_TIPOS_DE_HABITACION],
+  ["habitaciones", FICHA_DE_HABITACIONES],
+] as const;
+
+describe.each(FICHAS)("ficha de la pantalla «%s»", (claveDeFila, ficha) => {
+  it("sus archivos existen", () => {
+    for (const archivo of ficha.archivos) expect(() => readFileSync(archivo)).not.toThrow();
+  });
+
+  it("todo texto que usa está declarado con usos y fuente del dueño, y cada clave existe", () => {
+    const claves = [ficha.titulo, ...ficha.botones.map((b) => b.texto)];
+    for (const clave of claves) expect(Object.keys(ficha.textos)).toContain(clave);
+    const entradas: readonly (readonly [
+      string,
+      Readonly<{ usos: readonly string[]; fuente: Readonly<{ decidio: string; donde: string }> }>,
+    ])[] = Object.entries(ficha.textos);
+    for (const [clave, t] of entradas) {
+      expect(Object.keys(CATALOGO_DE_TEXTOS)).toContain(clave);
+      expect(t.usos.length).toBeGreaterThan(0);
+      expect(t.fuente.decidio).toMatch(/dueño/);
+      expect(t.fuente.decidio).not.toMatch(/orquestador/i);
+      expect(t.fuente.donde).toMatch(/Pedernal-docs/);
+    }
+  });
+
+  it("sus acciones existen en el módulo reservas y el acceso es el de la fila del menú", () => {
+    const acciones = Object.keys(CATALOGO_DE_MODULOS.reservas.acciones);
+    expect(acciones).toContain(ficha.acceso);
+    for (const b of ficha.botones) if ("envia" in b.hace) expect(acciones).toContain(b.hace.envia);
+    const fila = FILAS_DEL_MENU.find((f) => f.tipo === "pantalla" && f.clave === claveDeFila);
+    expect(fila).toMatchObject({
+      accion: ficha.acceso,
+      etiqueta: ficha.titulo,
+      href: ficha.rutas[0],
+      modulo: "reservas",
+    });
+  });
+});
+
+describe("textos de Reservas", () => {
+  it("toda clave reservas. del catálogo la cita alguna de las dos fichas", () => {
+    const citadas = new Set(FICHAS.flatMap(([, f]) => Object.keys(f.textos)));
+    expect(Object.keys(TEXTOS_DE_RESERVAS).filter((c) => !citadas.has(c))).toEqual([]);
+  });
+});

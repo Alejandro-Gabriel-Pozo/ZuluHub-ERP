@@ -1,0 +1,80 @@
+import {
+  CODIGOS_PUBLICOS,
+  errorDeCodigo,
+  type Respuesta,
+} from "../capacidades/experiencia/respuesta";
+import type { CodigoDeReservas } from "../capacidades/experiencia/respuesta-de-reservas";
+import type { Resultado } from "../primitivas/resultado/resultado";
+import {
+  aRespuesta,
+  aRespuestaDeExcepcion,
+  errDelRechazo,
+  type DependenciasDeRespuesta,
+} from "./a-respuesta";
+
+/**
+ * De un error de Reservas al código público que sale a las pantallas «Habitaciones» y «Tipos de habitación» (ADR-016; PR-RES-1). Lista de permitidos: solo cuatro situaciones tienen texto
+ * propio, las que redacta la maqueta aprobada (DEC-RES-030): el nombre repetido de un tipo, el de una habitación, la capacidad que no cierra y el día que ya tiene un cambio cargado (de
+ * capacidad o de tipo). Cualquier OTRO error de negocio del módulo (versión vieja, tipo inactivo, fecha pasada, nombre u hora inválidos, sucursal fuera de alcance, lo que no es de la
+ * sucursal) sale como el genérico «Esta acción no está permitida» (dueño, 30/10/2026, interfaz sobria). Pasan SIN CAMBIOS: los motivos del guard, la empresa que no opera y los demás
+ * códigos públicos, y los errores de la base (`tipo`), que son un defecto y salen como inesperados, con referencia.
+ * Previene: que un error de Reservas salga como un fallo inesperado, o que un defecto de la base se disfrace de «no permitido». Chequeo: `errores-de-reservas.test.ts`.
+ */
+
+const CON_TEXTO_PROPIO: Readonly<Record<string, CodigoDeReservas>> = {
+  TIPO_YA_EXISTE: "RESERVAS_TIPO_YA_EXISTE",
+  HABITACION_YA_EXISTE: "RESERVAS_HABITACION_YA_EXISTE",
+  CAPACIDAD_INVALIDA: "RESERVAS_CAPACIDAD_INVALIDA",
+  CAPACIDAD_YA_CARGADA: "RESERVAS_YA_CARGADO",
+  TIPO_YA_ASIGNADO: "RESERVAS_YA_CARGADO",
+};
+
+const GENERICO = { codigo: "CATALOGO_ACCION_NO_PERMITIDA" } as const;
+
+export function traducirErrorDeReservas(error: unknown): unknown {
+  if (typeof error === "string") {
+    if (Object.hasOwn(CON_TEXTO_PROPIO, error)) return { codigo: CON_TEXTO_PROPIO[error] };
+    if (Object.hasOwn(CODIGOS_PUBLICOS, error)) return error;
+    return GENERICO;
+  }
+  return error;
+}
+
+/** El genérico ya como respuesta: un pedido sin la forma pedida, sin sucursal con la que trabajar, o de un tipo o una habitación que no es de esa sucursal. */
+export const respuestaGenericaDeReservas = (): Respuesta<never> => ({
+  ok: false,
+  error: errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA"),
+});
+
+/**
+ * Lo común a las acciones web de Reservas: sin sucursal de trabajo (`""`) cierra (nunca «todas»), un pedido sin la forma pedida sale con lo que diga `rechazoDelPedido` (el genérico, o
+ * el código de la capacidad), `hacer` corre el caso de uso (o devuelve `null` si lo pedido no es de la sucursal: el genérico, igual que si no existiera) y el resultado se traduce con
+ * `traducirErrorDeReservas`. Una excepción sale sin detalle y con referencia.
+ */
+export async function accionDeReservas<E, S, D>(
+  respuesta: DependenciasDeRespuesta,
+  sucursalId: string,
+  crudo: unknown,
+  leerElPedido: (crudo: unknown) => Resultado<E, unknown>,
+  hacer: (pedido: E) => Promise<Resultado<S, unknown> | null>,
+  presentar: (salida: S) => D,
+): Promise<Respuesta<D>> {
+  if (sucursalId === "") return respuestaGenericaDeReservas();
+  const pedido = leerElPedido(crudo);
+  if (!pedido.ok) {
+    return pedido.error === "CAPACIDAD_INVALIDA"
+      ? { ok: false, error: errorDeCodigo("RESERVAS_CAPACIDAD_INVALIDA") }
+      : respuestaGenericaDeReservas();
+  }
+  try {
+    const hecho = await hacer(pedido.valor);
+    if (hecho === null) return respuestaGenericaDeReservas();
+    return aRespuesta(
+      hecho.ok ? hecho : errDelRechazo(respuesta, "reservas", hecho.error, traducirErrorDeReservas),
+      respuesta,
+      presentar,
+    );
+  } catch (excepcion) {
+    return aRespuestaDeExcepcion(excepcion, respuesta);
+  }
+}

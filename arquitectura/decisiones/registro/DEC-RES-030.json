@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-030",
+  "fecha": "2026-12-11",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Aprobación de la maqueta de «Habitaciones» y «Tipos de habitación» (PR-RES-1), sin el aviso de desactivar con habitaciones y con los textos de su inventario.",
+  "que_cambia": "Dos pantallas nuevas bajo «Reservas» en el menú de Ventas, con sus ventanas para agregar, editar, cambiar la capacidad, cambiar de tipo, dar de baja y reactivar, y las claves reservas.* del vocabulario. Revertir: sacar las páginas, las filas del menú y las claves (sin datos que migrar).",
+  "donde": "Canal «pedernal» de Claude, 11/12/2026 08:50 (hora Argentina): Alejandro, «Sí a las dos» sobre la maqueta maqueta-pr-res-1.html (habitaciones y tipos, «Cómo se vende»); la versión aprobada no lleva el aviso de desactivar un tipo con habitaciones (DEC-RES-019)."
+}

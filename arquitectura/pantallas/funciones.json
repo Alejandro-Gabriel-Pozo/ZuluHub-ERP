@@ -2546,76 +2546,52 @@
       "vence": "2027-03-05"
     },
     "reservas.cambiarCapacidadDelTipo": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "PR-RES-1 (11/12/2026): tipos de habitación y habitaciones nacen solo de servidor; las pantallas son el último tramo de Reservas y las aprueba el dueño antes de construirlas.",
-      "tramo": "Pantallas de Reservas: tipos de habitación y habitaciones (maqueta a aprobar por el dueño).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tipos-de-habitacion"
     },
     "reservas.crearHabitacion": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "PR-RES-1 (11/12/2026): tipos de habitación y habitaciones nacen solo de servidor; las pantallas son el último tramo de Reservas y las aprueba el dueño antes de construirlas.",
-      "tramo": "Pantallas de Reservas: tipos de habitación y habitaciones (maqueta a aprobar por el dueño).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/habitaciones"
     },
     "reservas.crearTipoDeHabitacion": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "PR-RES-1 (11/12/2026): tipos de habitación y habitaciones nacen solo de servidor; las pantallas son el último tramo de Reservas y las aprueba el dueño antes de construirlas.",
-      "tramo": "Pantallas de Reservas: tipos de habitación y habitaciones (maqueta a aprobar por el dueño).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tipos-de-habitacion"
     },
     "reservas.darDeBajaHabitacion": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "PR-RES-1 (11/12/2026): tipos de habitación y habitaciones nacen solo de servidor; las pantallas son el último tramo de Reservas y las aprueba el dueño antes de construirlas.",
-      "tramo": "Pantallas de Reservas: tipos de habitación y habitaciones (maqueta a aprobar por el dueño).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/habitaciones"
     },
     "reservas.desactivarTipoDeHabitacion": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "PR-RES-1 (11/12/2026): tipos de habitación y habitaciones nacen solo de servidor; las pantallas son el último tramo de Reservas y las aprueba el dueño antes de construirlas.",
-      "tramo": "Pantallas de Reservas: tipos de habitación y habitaciones (maqueta a aprobar por el dueño).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tipos-de-habitacion"
     },
     "reservas.editarHabitacion": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "PR-RES-1 (11/12/2026): tipos de habitación y habitaciones nacen solo de servidor; las pantallas son el último tramo de Reservas y las aprueba el dueño antes de construirlas.",
-      "tramo": "Pantallas de Reservas: tipos de habitación y habitaciones (maqueta a aprobar por el dueño).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/habitaciones"
     },
     "reservas.editarTipoDeHabitacion": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "PR-RES-1 (11/12/2026): tipos de habitación y habitaciones nacen solo de servidor; las pantallas son el último tramo de Reservas y las aprueba el dueño antes de construirlas.",
-      "tramo": "Pantallas de Reservas: tipos de habitación y habitaciones (maqueta a aprobar por el dueño).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tipos-de-habitacion"
     },
     "reservas.listarHabitaciones": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "PR-RES-1 (11/12/2026): tipos de habitación y habitaciones nacen solo de servidor; las pantallas son el último tramo de Reservas y las aprueba el dueño antes de construirlas.",
-      "tramo": "Pantallas de Reservas: tipos de habitación y habitaciones (maqueta a aprobar por el dueño).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/habitaciones"
     },
     "reservas.listarTiposDeHabitacion": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "PR-RES-1 (11/12/2026): tipos de habitación y habitaciones nacen solo de servidor; las pantallas son el último tramo de Reservas y las aprueba el dueño antes de construirlas.",
-      "tramo": "Pantallas de Reservas: tipos de habitación y habitaciones (maqueta a aprobar por el dueño).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tipos-de-habitacion"
     },
     "reservas.moverHabitacionDeTipo": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "PR-RES-1 (11/12/2026): tipos de habitación y habitaciones nacen solo de servidor; las pantallas son el último tramo de Reservas y las aprueba el dueño antes de construirlas.",
-      "tramo": "Pantallas de Reservas: tipos de habitación y habitaciones (maqueta a aprobar por el dueño).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/habitaciones"
     },
     "reservas.reactivarHabitacion": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "PR-RES-1 (11/12/2026): tipos de habitación y habitaciones nacen solo de servidor; las pantallas son el último tramo de Reservas y las aprueba el dueño antes de construirlas.",
-      "tramo": "Pantallas de Reservas: tipos de habitación y habitaciones (maqueta a aprobar por el dueño).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/habitaciones"
     },
     "reservas.reactivarTipoDeHabitacion": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "PR-RES-1 (11/12/2026): tipos de habitación y habitaciones nacen solo de servidor; las pantallas son el último tramo de Reservas y las aprueba el dueño antes de construirlas.",
-      "tramo": "Pantallas de Reservas: tipos de habitación y habitaciones (maqueta a aprobar por el dueño).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tipos-de-habitacion"
     }
   }
 }

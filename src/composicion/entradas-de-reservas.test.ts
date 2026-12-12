@@ -1,0 +1,195 @@
+import { describe, expect, it } from "vitest";
+import {
+  leerElPedidoDeCambiarCapacidad,
+  leerElPedidoDeCrearHabitacion,
+  leerElPedidoDeCrearTipo,
+  leerElPedidoDeDarDeBaja,
+  leerElPedidoDeEditarHabitacion,
+  leerElPedidoDeEditarTipo,
+  leerElPedidoDeMoverHabitacion,
+  leerElPedidoDeUnaHabitacion,
+  leerElPedidoDeUnTipo,
+} from "./entradas-de-reservas";
+
+const UNO = "11111111-1111-4111-8111-111111111111";
+const DOS = "22222222-2222-4222-8222-222222222222";
+const CAPACIDAD = {
+  maximoAdultos: "2",
+  maximoMenores: "1",
+  plazas: "2",
+  plazasEnCamaCompartida: "2",
+  maximoCamasExtra: "0",
+  maximoCunas: "1",
+};
+const CAPACIDAD_LEIDA = {
+  maximoAdultos: 2,
+  maximoMenores: 1,
+  plazas: 2,
+  plazasEnCamaCompartida: 2,
+  maximoCamasExtra: 0,
+  maximoCunas: 1,
+};
+
+describe("entradas de reservas", () => {
+  it("crear un tipo: lee solo lo declarado y la capacidad como números; la sucursal o la empresa del pedido se descartan", () => {
+    const r = leerElPedidoDeCrearTipo({
+      claveDeCreacion: UNO,
+      nombre: "Doble",
+      encuadre: "HOSPEDAJE",
+      ...CAPACIDAD,
+      sucursalId: DOS,
+      empresaId: DOS,
+    });
+    expect(r).toEqual({
+      ok: true,
+      valor: {
+        claveDeCreacion: UNO,
+        nombre: "Doble",
+        encuadre: "HOSPEDAJE",
+        capacidad: CAPACIDAD_LEIDA,
+      },
+    });
+  });
+
+  it("una capacidad sin forma de número es CAPACIDAD_INVALIDA; lo demás sin forma, el pedido inválido", () => {
+    for (const malo of ["", "a", "123", "-1", "1.5", " 1", undefined]) {
+      expect(
+        leerElPedidoDeCrearTipo({
+          claveDeCreacion: UNO,
+          nombre: "Doble",
+          encuadre: "HOSPEDAJE",
+          ...CAPACIDAD,
+          plazas: malo,
+        }),
+      ).toEqual({ ok: false, error: "CAPACIDAD_INVALIDA" });
+    }
+    expect(
+      leerElPedidoDeCrearTipo({
+        claveDeCreacion: "no",
+        nombre: "Doble",
+        encuadre: "HOSPEDAJE",
+        ...CAPACIDAD,
+      }),
+    ).toEqual({ ok: false, error: "PEDIDO_INVALIDO" });
+    expect(
+      leerElPedidoDeCrearTipo({
+        claveDeCreacion: UNO,
+        nombre: "Doble",
+        encuadre: "hospedaje",
+        ...CAPACIDAD,
+      }),
+    ).toEqual({ ok: false, error: "PEDIDO_INVALIDO" });
+    expect(leerElPedidoDeCrearTipo(null)).toEqual({ ok: false, error: "PEDIDO_INVALIDO" });
+  });
+
+  it("editar, desactivar y reactivar un tipo llevan la versión vista", () => {
+    expect(
+      leerElPedidoDeEditarTipo({
+        tipoId: UNO,
+        versionEsperada: 3,
+        nombre: "Suite",
+        encuadre: "LOCACION",
+      }),
+    ).toEqual({
+      ok: true,
+      valor: { tipoId: UNO, versionEsperada: 3, nombre: "Suite", encuadre: "LOCACION" },
+    });
+    expect(leerElPedidoDeUnTipo({ tipoId: UNO, versionEsperada: 2, activa: true })).toEqual({
+      ok: true,
+      valor: { tipoId: UNO, versionEsperada: 2 },
+    });
+    expect(leerElPedidoDeUnTipo({ tipoId: UNO })).toEqual({ ok: false, error: "PEDIDO_INVALIDO" });
+  });
+
+  it("cambiar la capacidad: la fecha aaaa-mm-dd y los seis números", () => {
+    expect(
+      leerElPedidoDeCambiarCapacidad({
+        claveDeCreacion: UNO,
+        tipoId: DOS,
+        vigenteDesde: "2026-12-20",
+        ...CAPACIDAD,
+      }),
+    ).toEqual({
+      ok: true,
+      valor: {
+        claveDeCreacion: UNO,
+        tipoId: DOS,
+        vigenteDesde: "2026-12-20",
+        capacidad: CAPACIDAD_LEIDA,
+      },
+    });
+    expect(
+      leerElPedidoDeCambiarCapacidad({
+        claveDeCreacion: UNO,
+        tipoId: DOS,
+        vigenteDesde: "20/12/2026",
+        ...CAPACIDAD,
+      }),
+    ).toEqual({ ok: false, error: "PEDIDO_INVALIDO" });
+  });
+
+  it("habitaciones: crear con horas HH:MM, editar, cambiar de tipo, dar de baja y reactivar", () => {
+    expect(
+      leerElPedidoDeCrearHabitacion({
+        claveDeCreacion: UNO,
+        nombre: "101",
+        tipoId: DOS,
+        horaEntrada: "14:00",
+        horaSalida: "10:00",
+        sucursalId: DOS,
+      }),
+    ).toEqual({
+      ok: true,
+      valor: {
+        claveDeCreacion: UNO,
+        nombre: "101",
+        tipoId: DOS,
+        horaEntrada: "14:00",
+        horaSalida: "10:00",
+      },
+    });
+    expect(
+      leerElPedidoDeCrearHabitacion({
+        claveDeCreacion: UNO,
+        nombre: "101",
+        tipoId: DOS,
+        horaEntrada: "14",
+        horaSalida: "10:00",
+      }),
+    ).toEqual({ ok: false, error: "PEDIDO_INVALIDO" });
+    expect(
+      leerElPedidoDeEditarHabitacion({
+        habitacionId: UNO,
+        versionEsperada: 1,
+        nombre: "102",
+        horaEntrada: "13:00",
+        horaSalida: "09:00",
+      }),
+    ).toMatchObject({ ok: true, valor: { habitacionId: UNO, versionEsperada: 1, nombre: "102" } });
+    expect(
+      leerElPedidoDeMoverHabitacion({
+        claveDeCreacion: UNO,
+        habitacionId: DOS,
+        tipoId: UNO,
+        vigenteDesde: "2026-12-20",
+      }),
+    ).toEqual({
+      ok: true,
+      valor: { claveDeCreacion: UNO, habitacionId: DOS, tipoId: UNO, vigenteDesde: "2026-12-20" },
+    });
+    expect(
+      leerElPedidoDeDarDeBaja({ habitacionId: UNO, versionEsperada: 4, desde: "2026-12-31" }),
+    ).toEqual({
+      ok: true,
+      valor: { habitacionId: UNO, versionEsperada: 4, desde: "2026-12-31" },
+    });
+    expect(leerElPedidoDeDarDeBaja({ habitacionId: UNO, versionEsperada: 4 })).toEqual({
+      ok: false,
+      error: "PEDIDO_INVALIDO",
+    });
+    expect(leerElPedidoDeUnaHabitacion({ habitacionId: UNO, versionEsperada: 4 })).toEqual({
+      ok: true,
+      valor: { habitacionId: UNO, versionEsperada: 4 },
+    });
+  });
+});

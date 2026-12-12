@@ -13,6 +13,7 @@ import { CLAVES_DE_ERRORES_DE_CIERRE } from "./respuesta-de-cierre";
 import { CLAVES_DE_ERRORES_DE_CLIENTES } from "./respuesta-de-clientes";
 import { CLAVES_DE_ERRORES_DE_USUARIOS } from "./respuesta-de-usuarios";
 import { CLAVES_DE_ERRORES_DE_COMPRAS } from "./respuesta-de-compras";
+import { CLAVES_DE_ERRORES_DE_RESERVAS } from "./respuesta-de-reservas";
 import { CLAVES_DE_ERRORES_DE_SALON } from "./respuesta-de-salon";
 import { CLAVES_DE_ERRORES_DE_VENTAS } from "./respuesta-de-ventas";
 import {
@@ -57,7 +58,7 @@ describe("CODIGOS_PUBLICOS: contrato exhaustivo", () => {
   it("los errores de negocio usan `error.<código>` en minúsculas; los inesperados, el texto genérico", () => {
     for (const codigo of codigos) {
       const { clave, presentacion } = CODIGOS_PUBLICOS[codigo];
-      // Los códigos de caja, de catálogo, de ventas, de stock, de compras y de clientes viven en el archivo de textos de su módulo, que exige su prefijo a toda clave (`catalogo.test.ts`): `caja.error.<…>`, `catalogo.error.<…>`, `ventas.error.<…>`, `cierre.error.<…>`, `stock.error.<…>`, `compras.error.<…>` y `clientes.error.<…>`; y los de recetas, `receta.error.<…>`; los de usuarios, `usuarios.error.<…>`.
+      // Los códigos de caja, de catálogo, de ventas, de stock, de compras y de clientes viven en el archivo de textos de su módulo, que exige su prefijo a toda clave (`catalogo.test.ts`): `caja.error.<…>`, `catalogo.error.<…>`, `ventas.error.<…>`, `cierre.error.<…>`, `stock.error.<…>`, `compras.error.<…>` y `clientes.error.<…>`; y los de recetas, `receta.error.<…>`; los de usuarios, `usuarios.error.<…>`; los de reservas, `reservas.error.<…>`.
       // El de producción reutiliza el texto ya aprobado de lotes (`lotes.error.sin_permiso`: «Esta acción no está permitida»), sin texto nuevo.
       if (
         presentacion === "AVISO" &&
@@ -69,6 +70,7 @@ describe("CODIGOS_PUBLICOS: contrato exhaustivo", () => {
         !Object.hasOwn(CLAVES_DE_ERRORES_DE_CLIENTES, codigo) &&
         !Object.hasOwn(CLAVES_DE_ERRORES_DE_USUARIOS, codigo) &&
         !Object.hasOwn(CLAVES_DE_ERRORES_DE_SALON, codigo) &&
+        !Object.hasOwn(CLAVES_DE_ERRORES_DE_RESERVAS, codigo) &&
         !Object.hasOwn(CLAVES_DE_ERRORES_DE_VENTAS, codigo) &&
         !Object.hasOwn(CLAVES_DE_ERRORES_DE_STOCK, codigo) &&
         !Object.hasOwn(CLAVES_DE_ERRORES_DE_RECETAS, codigo) &&
