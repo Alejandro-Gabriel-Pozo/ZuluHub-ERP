@@ -266,6 +266,8 @@ const TABLAS_DE_NEGOCIO = [
   "capacidad_de_categoria", // 0168
   "recurso", // 0168
   "categoria_del_recurso", // 0168
+  "bloqueo", // 0172
+  "ocupacion_de_agenda", // 0172
   "figura_de_salon", // 0171
   "figura_celda", // 0171
   "vinculo_de_diferencia",
@@ -628,6 +630,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "capacidad_de_categoria:SELECT", // 0168
           "recurso:SELECT", // 0168
           "categoria_del_recurso:SELECT", // 0168
+          "bloqueo:SELECT", // 0172
+          "ocupacion_de_agenda:SELECT", // 0172
           "figura_de_salon:SELECT", // 0171
           "figura_celda:SELECT", // 0171
           "vinculo_de_cobro_de_venta_cargada:SELECT", // 0157
@@ -884,6 +888,13 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["nombre", "encuadre", "activa"].map((c) => `pedernal_app:categoria_de_recurso.${c}`),
           ...["nombre", "hora_entrada", "hora_salida", "inactivo_desde"].map(
             (c) => `pedernal_app:recurso.${c}`,
+          ),
+          // 0172: Reservas (bloqueos); el bloqueo solo se levanta y su ocupación solo se libera (el resto no se cambia)
+          ...["levantado_desde", "levantado_por", "levantado_en"].map(
+            (c) => `pedernal_app:bloqueo.${c}`,
+          ),
+          ...["vigente", "liberada_en", "motivo_de_liberacion"].map(
+            (c) => `pedernal_app:ocupacion_de_agenda.${c}`,
           ),
           // 0171: figuras del salón; la figura cambia de lugar, de tamaño y de estado (nunca de tipo ni de sucursal); su casilla solo se activa o se desactiva
           ...["columna", "fila", "ancho", "alto", "activa"].map(
@@ -2176,6 +2187,27 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "asignada_en",
             "asignada_por",
           ].map((c) => `categoria_del_recurso.${c}`),
+          // 0172: Reservas (bloqueos y su ocupación de agenda)
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "recurso_id",
+            "desde",
+            "hasta",
+            "motivo",
+            "creado_por",
+            "dado_de_alta_en",
+          ].map((c) => `bloqueo.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "recurso_id",
+            "noches",
+            "bloqueo_id",
+            "creada_en",
+          ].map((c) => `ocupacion_de_agenda.${c}`),
           ...[
             "id",
             "empresa_id",
