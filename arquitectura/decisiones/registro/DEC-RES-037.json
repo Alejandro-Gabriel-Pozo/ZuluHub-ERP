@@ -1,10 +1,10 @@
 {
   "id": "DEC-RES-037",
   "fecha": "2026-12-12",
-  "quien": "sesion",
+  "quien": "sesión",
   "tipo": "PERMISOS",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "Estadías de Reservas (R2 y R3): ocho permisos (ver, crear, editar, reprogramar, registrar entrada, cancelar, registrar salida y marcar que no se presentaron); los tres roles los tienen todos y son delegables, sin piso de solo gerente.",
+  "decision": "Estadías de Reservas: ocho permisos (ver, crear, editar, reprogramar, entrada, cancelar, salida y no se presentó); los tres roles los tienen todos y son delegables, sin piso de gerente.",
   "que_cambia": "Acciones nuevas estadias.* en el módulo reservas y sus nombres en la pantalla Roles (claves roles.accion.estadias.*); tabla estadia (migración 0173). Revertir: sacar las ocho acciones y la migración (sin datos mientras el módulo esté en desarrollo).",
-  "donde": "Fuente del importe pactado (F3, decisión del dueño del 12/10/2026, reservas-y-agenda.md §F). Supuestos fijados por el orquestador el 12/12/2026 (Q5: el operador crea estadías, hace check-in y check-out, marca no se presentó y cancela; todo delegable). SUPUESTO de la sesión, a confirmar: el operador también edita y reprograma. Los nombres son rótulos (fila 173). src/capacidades/permisos/permisos-de-reservas.ts y src/capacidades/vocabulario/textos-de-acciones-de-roles.ts"
+  "donde": "Importe pactado: F3 del dueño (12/10/2026, reservas-y-agenda.md §F). Operador (Q5) fijado por el orquestador el 12/12/2026; editar y reprogramar para el operador es SUPUESTO. Nombres: fila 173."
 }
