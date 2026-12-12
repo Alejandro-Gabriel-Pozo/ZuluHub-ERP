@@ -13,7 +13,7 @@ const de = (porDefecto: string) =>
 export const TEXTOS_DEL_CALENDARIO = {
   "reservas.calendario.titulo": de("Calendario"),
   "reservas.calendario.habitacion": de("Habitación"),
-  "reservas.calendario.buscar": de("Buscar huésped, reserva o habitación"),
+  "reservas.calendario.buscar": de("Buscar huésped o habitación"),
   "reservas.calendario.semana_anterior": de("Semana anterior"),
   "reservas.calendario.semana_siguiente": de("Semana siguiente"),
   "reservas.calendario.mes_anterior": de("Mes anterior"),

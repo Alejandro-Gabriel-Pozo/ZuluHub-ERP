@@ -131,7 +131,7 @@ describe("CalendarioDeHabitaciones", () => {
 
   it("la búsqueda es en pantalla, sin tildes ni mayúsculas, y apaga lo que no coincide", async () => {
     await render(calendario());
-    await userEvent.fill(page.getByLabelText("Buscar huésped, reserva o habitación"), "PEREZ");
+    await userEvent.fill(page.getByLabelText("Buscar huésped o habitación"), "PEREZ");
     expect(
       barra(/^Pérez/)
         .element()

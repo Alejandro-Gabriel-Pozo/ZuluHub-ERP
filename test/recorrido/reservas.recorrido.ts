@@ -295,7 +295,7 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     await resumen.getByRole("button", { name: "Cerrar" }).click();
     await resumen.waitFor({ state: "hidden" });
     // La búsqueda y los tipos filtran en pantalla, sin pedir nada al servidor.
-    await principal.getByLabel("Buscar huésped, reserva o habitación").fill("zzz");
+    await principal.getByLabel("Buscar huésped o habitación").fill("zzz");
     await principal.getByRole("button", { name: "Doble", exact: true }).click();
     expect(
       await principal
