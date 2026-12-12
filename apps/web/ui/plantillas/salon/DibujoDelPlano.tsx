@@ -119,10 +119,20 @@ function Barra({ w, h }: Readonly<{ w: number; h: number }>) {
 
 /** Lo que dibuja cada figura (la forma de cada una, como en la maqueta). La puerta lleva su hoja abierta y su arco de giro; la cocina, rayas. */
 export function CuerpoDeLaFigura({ e, idDeRayas }: Readonly<{ e: Elemento; idDeRayas: string }>) {
-  const w = e.ancho * UNIDAD;
-  const h = e.alto * UNIDAD;
-  if (e.clase === "MESA") return <Mesa e={e} w={w} h={h} />;
-  switch (e.tipo) {
+  if (e.clase === "MESA") return <Mesa e={e} w={e.ancho * UNIDAD} h={e.alto * UNIDAD} />;
+  return <CuerpoDeUnaFigura tipo={e.tipo} ancho={e.ancho} alto={e.alto} idDeRayas={idDeRayas} />;
+}
+
+/** El dibujo de una figura que no es mesa (sola, sin el resto del elemento): lo usa el editor y el plano del mozo. */
+export function CuerpoDeUnaFigura({
+  tipo,
+  ancho,
+  alto,
+  idDeRayas,
+}: Readonly<{ tipo: string; ancho: number; alto: number; idDeRayas: string }>) {
+  const w = ancho * UNIDAD;
+  const h = alto * UNIDAD;
+  switch (tipo) {
     case "BARRA":
       return <Barra w={w} h={h} />;
     case "PARED":

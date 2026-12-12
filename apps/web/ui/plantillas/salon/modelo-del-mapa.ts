@@ -6,6 +6,7 @@ import { formatearImporte } from "../../patrones/formato-fiscal";
 import { GIROS, type Giro } from "./modelo-de-orientacion";
 import {
   rectangulo,
+  type FiguraDelPlano,
   type MedidasDelSalon,
   type MesaDelPlano,
   type PlanoArmado,
@@ -206,17 +207,68 @@ function mesaDelPlano(
   };
 }
 
+/** Los tipos de figura que el plano dibuja (los de `TIPOS_DE_FIGURA` del dominio; la UI no importa los módulos y una prueba los compara). */
+const TIPOS_DE_FIGURA_DIBUJABLES = [
+  "BARRA",
+  "PARED",
+  "PUERTA",
+  "COLUMNA",
+  "COCINA",
+  "FUERA_DEL_SALON",
+] as const;
+
+/** Una figura guardada del salón, tal como la entrega el servidor (el plano de la pantalla «Salón» la dibuja; no se toca). */
+export type FiguraParaElMapa = Readonly<{
+  id: string;
+  tipo: string;
+  columna: number;
+  fila: number;
+  ancho: number;
+  alto: number;
+}>;
+
+/** Las figuras que se dibujan: de un tipo conocido y dentro de la cuadrícula (cierra ante la duda: lo que no se puede ubicar no se dibuja). */
+function figurasDelMapa(
+  medidas: MedidasDelSalon,
+  figuras: readonly FiguraParaElMapa[],
+): FiguraDelPlano[] {
+  return figuras.flatMap((f): FiguraDelPlano[] => {
+    const dentro =
+      Number.isInteger(f.columna) &&
+      Number.isInteger(f.fila) &&
+      Number.isInteger(f.ancho) &&
+      Number.isInteger(f.alto) &&
+      f.columna >= 1 &&
+      f.fila >= 1 &&
+      f.ancho >= 1 &&
+      f.alto >= 1 &&
+      f.columna + f.ancho - 1 <= medidas.columnas &&
+      f.fila + f.alto - 1 <= medidas.filas;
+    if (!dentro || !(TIPOS_DE_FIGURA_DIBUJABLES as readonly string[]).includes(f.tipo)) return [];
+    return [
+      {
+        clave: f.id,
+        tipo: f.tipo,
+        casilla: { columna: f.columna, fila: f.fila, ancho: f.ancho, alto: f.alto },
+      },
+    ];
+  });
+}
+
 function armarElPlanoDelSalon(
   d: DiccionarioResuelto,
   medidas: MedidasDelSalon,
   mesas: readonly MesaDelMapaDeLaPantalla[],
   filas: readonly FilaDelMapa[],
+  figuras: readonly FiguraParaElMapa[],
 ): PlanoDelSalonArmado {
+  const dibujables = figurasDelMapa(medidas, figuras);
   return {
     plano: {
       etiqueta: texto(d, "salon.texto.admin_plano"),
       columnas: medidas.columnas,
       filas: medidas.filas,
+      ...(dibujables.length === 0 ? {} : { figuras: dibujables }),
       mesas: mesas.flatMap((m, i) => {
         const fila = filas[i];
         const dibujada = fila === undefined ? null : mesaDelPlano(medidas, m, fila);
@@ -242,10 +294,11 @@ export function armarElMapa(
   mesas: readonly MesaDelMapaDeLaPantalla[],
   filtro: FiltroOfrecido | null,
   medidas?: MedidasDelSalon,
+  figuras: readonly FiguraParaElMapa[] = [],
 ): MapaArmado {
   const filas = mesas.map((m) => armarLaFila(d, m));
   return {
-    plano: medidas === undefined ? null : armarElPlanoDelSalon(d, medidas, mesas, filas),
+    plano: medidas === undefined ? null : armarElPlanoDelSalon(d, medidas, mesas, filas, figuras),
     etiqueta: texto(d, "salon.texto.estado_mesas"),
     filtros: FILTROS_DEL_MAPA.map((f) => ({
       valor: f.valor,

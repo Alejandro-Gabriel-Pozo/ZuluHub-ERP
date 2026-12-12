@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { MEDIDAS_DE_PRUEBA } from "../../apps/web/ui/pruebas/ayudas-de-mesas";
+import { TIPOS_DE_FIGURA } from "../../src/modulos/salon/dominio/figuras";
 import {
   FILTROS_DEL_MAPA,
   armarElMapa,
@@ -143,5 +145,48 @@ describe("armarElMapa", () => {
       "/salon/cuenta/00000000-0000-4000-8000-000000000009",
       "/salon/cuenta/..%2Fmesas%2F1",
     ]);
+  });
+});
+
+describe("las figuras del plano del mozo", () => {
+  const figura = (tipo: string, extra: Partial<Record<string, number>> = {}) => ({
+    id: `f-${tipo}-${JSON.stringify(extra)}`,
+    tipo,
+    columna: 1,
+    fila: 1,
+    ancho: 1,
+    alto: 1,
+    ...extra,
+  });
+  const dibujadas = (figuras: ReturnType<typeof figura>[]) =>
+    armarElMapa({}, [], null, MEDIDAS_DE_PRUEBA, figuras).plano?.plano.figuras ?? [];
+
+  it("dibuja todos los tipos que el dominio declara (la lista de la pantalla no se desfasa)", () => {
+    expect(dibujadas(TIPOS_DE_FIGURA.map((t) => figura(t))).map((f) => f.tipo)).toEqual([
+      ...TIPOS_DE_FIGURA,
+    ]);
+  });
+
+  it("no dibuja lo que no puede ubicar: tipo desconocido, medidas que no son enteros positivos o que se salen de la cuadrícula", () => {
+    const { columnas, filas } = MEDIDAS_DE_PRUEBA;
+    expect(
+      dibujadas([
+        figura("TOBOGAN"),
+        figura("BARRA", { columna: 0 }),
+        figura("BARRA", { fila: -1 }),
+        figura("BARRA", { ancho: 0 }),
+        figura("BARRA", { alto: 1.5 }),
+        figura("BARRA", { columna: columnas, ancho: 2 }),
+        figura("BARRA", { fila: filas, alto: 2 }),
+        figura("BARRA", { ancho: Number.NaN }),
+      ]),
+    ).toEqual([]);
+    // Justo en el borde sí entra.
+    expect(dibujadas([figura("BARRA", { columna: columnas - 1, ancho: 2 })])).toHaveLength(1);
+  });
+
+  it("sin figuras el plano no lleva el campo y sin medidas no hay plano", () => {
+    expect(armarElMapa({}, [], null, MEDIDAS_DE_PRUEBA).plano?.plano).not.toHaveProperty("figuras");
+    expect(armarElMapa({}, [], null, undefined, [figura("BARRA")]).plano).toBeNull();
   });
 });

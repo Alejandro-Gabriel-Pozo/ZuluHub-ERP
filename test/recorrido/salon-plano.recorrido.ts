@@ -128,6 +128,8 @@ describe.skipIf(base === null)("recorrido de «Armar el salón»", () => {
       .getByRole("list", { name: "Plano", includeHidden: true })
       .getByRole("link", { name: "Mesa 1, Libre", includeHidden: true })
       .waitFor();
+    // La barra guardada se dibuja detrás de las mesas en el plano del mozo (una figura: la barra).
+    expect(await pagina.locator("li[aria-hidden='true'] > svg > g > g").count()).toBe(1);
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     expect(vigilante.tomar()).toEqual([]);
   });

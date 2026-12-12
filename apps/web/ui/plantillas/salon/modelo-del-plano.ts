@@ -70,12 +70,23 @@ export type MesaDelPlano = Readonly<{
   desactivada: boolean;
 }>;
 
+/** Una figura del salón que se dibuja en el plano (la barra, una pared, la puerta…), en su casilla SIN girar: el giro lo aplica el dibujo. */
+export type FiguraDelPlano = Readonly<{
+  clave: string;
+  tipo: string;
+  casilla: Readonly<{ columna: number; fila: number; ancho: number; alto: number }>;
+}>;
+
 export type PlanoArmado = Readonly<{
   /** «Plano». */
   etiqueta: string;
   columnas: number;
   filas: number;
   mesas: readonly MesaDelPlano[];
+  /** Las figuras, en las casillas del plano SIN girar (`columnas` y `filas` de abajo son las del plano girado); sin figuras, el plano de administración de siempre. */
+  figuras?: readonly FiguraDelPlano[];
+  /** Cuánto se giró el plano (0 si no se giró): las figuras se giran al dibujarlas con él. */
+  giro?: Giro;
 }>;
 
 /** Un entero de una o dos cifras, sin ceros a la izquierda; todo lo demás (vacío, signo, decimales, letras) es `null`. */
@@ -184,5 +195,5 @@ export function girarElPlano(plano: PlanoArmado, giro: Giro): PlanoArmado {
     const girada = girarLaCasilla(m.casilla, plano.columnas, plano.filas, giro);
     return { ...m, ...enPorcentaje(girada, columnas, filas), casilla: girada };
   });
-  return { ...plano, columnas, filas, mesas };
+  return { ...plano, columnas, filas, mesas, giro };
 }
