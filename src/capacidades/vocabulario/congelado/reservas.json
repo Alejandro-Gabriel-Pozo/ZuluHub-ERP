@@ -426,6 +426,14 @@
       "decision": "DEC-RES-040"
     }
   },
+  "reservas.armados.resumen_una": {
+    "porDefecto": "{plazas} · {camas} · 1 habitación lo admite",
+    "marcadores": ["plazas", "camas"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-040"
+    }
+  },
   "reservas.armados.ventana.titulo": {
     "porDefecto": "Armado",
     "usos": ["DE_FICHA"],

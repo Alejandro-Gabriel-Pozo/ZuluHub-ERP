@@ -129,6 +129,7 @@ export const FICHA_DE_ARMADOS = {
       fuente: MAQUETA_V3,
     },
     "reservas.armados.resumen": { usos: [USO_DEL_MODELO_DE_ARMADOS], fuente: MAQUETA_V3 },
+    "reservas.armados.resumen_una": { usos: [USO_DEL_MODELO_DE_ARMADOS], fuente: MAQUETA_V3 },
     "reservas.armados.ventana.titulo": {
       usos: [USO_DEL_MODELO_DE_ARMADOS, "título de las ventanas de alta y de edición"],
       fuente: MAQUETA_V3,

@@ -91,20 +91,25 @@ export const plazasDe = (n: number, d: DiccionarioResuelto): string =>
     : texto(d, "reservas.capacidad.resumen.plazas", { n: String(n) });
 
 const habitacionesDe = (n: number, d: DiccionarioResuelto): string =>
-  n === 1
-    ? texto(d, "reservas.tipos.habitacion")
-    : texto(d, "reservas.tipos.habitaciones", { n: String(n) });
+  texto(d, "reservas.tipos.habitaciones", { n: String(n) });
 
 /** «2 plazas · Doble twin, Cuna · 3 habitaciones lo admiten»; sin camas, sin ese tramo («2 plazas · 3 habitaciones lo admiten»). */
 export function resumenDelArmado(
   armado: DatosDeLosArmados["armados"][number],
   d: DiccionarioResuelto = {},
 ): string {
-  const completo = texto(d, "reservas.armados.resumen", {
+  const partes = {
     plazas: plazasDe(armado.plazas, d),
     camas: armado.camas.map((c) => c.nombre).join(", "),
-    habitaciones: habitacionesDe(armado.habitaciones, d),
-  });
+  };
+  // Con una sola habitación el verbo va en singular («1 habitación lo admite»).
+  const completo =
+    armado.habitaciones === 1
+      ? texto(d, "reservas.armados.resumen_una", partes)
+      : texto(d, "reservas.armados.resumen", {
+          ...partes,
+          habitaciones: habitacionesDe(armado.habitaciones, d),
+        });
   return armado.camas.length === 0 ? completo.replace(" ·  · ", " · ") : completo;
 }
 

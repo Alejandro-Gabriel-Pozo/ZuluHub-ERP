@@ -314,6 +314,12 @@ export const TEXTOS_DE_RESERVAS = {
     usos: ["DE_FICHA"],
     fuente: DE_ARMADOS,
   },
+  "reservas.armados.resumen_una": {
+    porDefecto: "{plazas} · {camas} · 1 habitación lo admite",
+    marcadores: ["plazas", "camas"],
+    usos: ["DE_FICHA"],
+    fuente: DE_ARMADOS,
+  },
   "reservas.armados.ventana.titulo": {
     porDefecto: "Armado",
     usos: ["DE_FICHA"],

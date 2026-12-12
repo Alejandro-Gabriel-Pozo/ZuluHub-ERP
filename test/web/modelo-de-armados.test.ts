@@ -71,7 +71,7 @@ describe("lista de armados", () => {
     const lista = armarLosArmados(DATOS, TODAS);
     expect(lista.filas.map((f) => f.resumen)).toEqual([
       "2 plazas · Twin · 3 habitaciones lo admiten",
-      "1 plaza · 1 habitación lo admiten",
+      "1 plaza · 1 habitación lo admite",
     ]);
     expect(lista.filas.map((f) => f.nombre)).toEqual(["Doble twin", "Single"]);
   });
