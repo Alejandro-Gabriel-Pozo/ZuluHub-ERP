@@ -15,10 +15,8 @@
  * errores nuevos de este módulo que puede ver una empresa o la puerta de entrada. Cada módulo suma las suyas en el tramo que lo construye, con el prefijo del módulo dueño
  * (`reservas.estadia.singular`).
  *
- * Reglas de las claves y de los textos (las repite la base como defensa en profundidad, sin conocer el
- * catálogo):
- *  - clave: `^[a-z][a-z0-9_]*(\.[a-z0-9_]+){1,5}$`, minúsculas. Un código de motivo o de error entra en
- *    minúsculas (`motivo.sin_permiso`): el tipo lo verifica (`Lowercase<MotivoDeRechazo>`).
+ * Reglas de las claves y de los textos (las repite la base como defensa en profundidad, sin conocer el catálogo):
+ *  - clave: `^[a-z][a-z0-9_]*(\.[a-z0-9_]+){1,5}$`, minúsculas. Un código de motivo o de error entra en minúsculas (`motivo.sin_permiso`): el tipo lo verifica (`Lowercase<MotivoDeRechazo>`).
  *  - texto: es-AR, frases enteras (no se componen artículos ni género), sin `<` ni `>`, sin
  *    caracteres de control; los marcadores van entre llaves (`{limite}`) y se insertan como texto.
  */
@@ -38,6 +36,7 @@ import { TEXTOS_DE_FISCAL_PANTALLAS } from "./catalogo-fiscal-pantallas";
 import { TEXTOS_DE_LOTES } from "./catalogo-lotes";
 import { TEXTOS_DE_CUENTA_CORRIENTE } from "./catalogo-cuenta_corriente";
 import { TEXTOS_DE_PRODUCCION } from "./catalogo-produccion";
+import { TEXTOS_DE_RESERVAS } from "./catalogo-reservas";
 import { TEXTOS_DE_SALON } from "./catalogo-salon";
 import { TEXTOS_DE_STOCK } from "./catalogo-stock";
 import { TEXTOS_DE_ADMINISTRACION } from "./catalogo-administracion";
@@ -86,6 +85,7 @@ export const CATALOGO_DE_TEXTOS = {
   ...TEXTOS_DE_CUENTA_CORRIENTE,
   ...TEXTOS_DE_LOTES,
   ...TEXTOS_DE_SALON,
+  ...TEXTOS_DE_RESERVAS,
   ...TEXTOS_DE_COMANDAS,
   ...TEXTOS_DE_CLIENTES,
   ...TEXTOS_DE_COMPRAS,

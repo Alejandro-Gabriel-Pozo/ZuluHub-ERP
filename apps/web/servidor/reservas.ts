@@ -1,0 +1,220 @@
+import "server-only";
+import { revalidatePath } from "next/cache";
+import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
+import type { ContextoOperativo } from "../../../src/contexto/contexto";
+import {
+  cambiarElEstadoDelTipo as cambiarElEstadoDelTipoWeb,
+  cambiarLaCapacidad,
+  crearElTipo,
+  crearLaHabitacion,
+  darDeBajaLaHabitacion,
+  editarElTipo,
+  editarLaHabitacion,
+  moverLaHabitacionDeTipo,
+  reactivarLaHabitacion,
+  verLasHabitaciones,
+  verLosTiposDeHabitacion,
+  type DependenciasDeReservasWeb,
+  type HabitacionesParaLaPantalla,
+  type TiposParaLaPantalla,
+} from "../../../src/composicion/reservas-web";
+import {
+  RUTA_DE_HABITACIONES,
+  RUTA_DE_TIPOS_DE_HABITACION,
+} from "../ui/plantillas/reservas/rutas-de-reservas";
+import type { ResultadoDeAccion } from "./acciones";
+import { web } from "./composicion";
+import { conLaEmpresa } from "./con-la-empresa";
+import { textoDe } from "./formularios-de-caja";
+import { dependenciasDeSesion } from "./sesion";
+import { sucursalDelPedido } from "./sucursal-elegida";
+
+/**
+ * El servidor de las pantallas «Tipos de habitación» y «Habitaciones» de Reservas (PR-RES-1). La empresa y la persona las pone `conLaEmpresa`; la sucursal, `sucursalDelPedido` (la
+ * efectiva del dispositivo, `""` si ninguna: la composición cierra con el genérico, nunca «todas»). Del formulario solo se leen los campos de cada acción, por nombre: la sucursal, la
+ * empresa o la versión que mande el navegador no se miran (la versión y la clave de creación las liga la página con `.bind`). Con éxito, la lista se vuelve a pedir (`revalidatePath`) y
+ * el formulario queda sin error: la pantalla cierra su panel y muestra lo nuevo. Chequeo: `test/web/servidor-reservas.test.ts` (la regla) y `test/integracion/reservas-web.test.ts` (con la base real).
+ */
+
+const dependencias: DependenciasDeReservasWeb = {
+  casosDeUso: web.casosDeUsoDeReservas,
+  consultas: web.consultasDeReservas,
+  respuesta: dependenciasDeSesion.respuesta,
+};
+
+/** La clave de creación de UN intento (alta de tipo o de habitación, cambio de capacidad o de tipo): la fija la página al abrirse. Previene: que un doble toque o un reintento por red cortada creen dos. */
+export const nuevaClaveDeReservas = (): string => crypto.randomUUID();
+
+/** La sucursal con la que se trabaja: la que el servidor resuelve, `""` si ninguna (nunca «todas»). */
+async function sucursalDeTrabajo(contexto: ContextoOperativo): Promise<Respuesta<string>> {
+  const sucursal = await sucursalDelPedido(contexto);
+  return sucursal.ok ? { ok: true, dato: sucursal.dato.efectiva } : sucursal;
+}
+
+/** Los tipos de habitación de la sucursal de trabajo (activos y desactivados), con el contexto que ya resolvió la página. */
+export async function cargarLosTiposDeHabitacion(
+  contexto: ContextoOperativo,
+): Promise<Respuesta<TiposParaLaPantalla>> {
+  const sucursal = await sucursalDeTrabajo(contexto);
+  return sucursal.ok ? verLosTiposDeHabitacion(dependencias, contexto, sucursal.dato) : sucursal;
+}
+
+/** Las habitaciones de la sucursal de trabajo (también las dadas de baja), con los tipos para elegir. */
+export async function cargarLasHabitaciones(
+  contexto: ContextoOperativo,
+): Promise<Respuesta<HabitacionesParaLaPantalla>> {
+  const sucursal = await sucursalDeTrabajo(contexto);
+  return sucursal.ok ? verLasHabitaciones(dependencias, contexto, sucursal.dato) : sucursal;
+}
+
+const CAMPOS_DE_LA_CAPACIDAD = [
+  "maximoAdultos",
+  "maximoMenores",
+  "plazas",
+  "plazasEnCamaCompartida",
+  "maximoCamasExtra",
+  "maximoCunas",
+] as const;
+
+/** Solo los campos nombrados, como texto (lo que falta queda vacío y lo rechaza la composición). */
+const campos = (datos: FormData | undefined, nombres: readonly string[]): Record<string, string> =>
+  Object.fromEntries(
+    nombres.map((nombre) => [nombre, datos === undefined ? "" : textoDe(datos, nombre)]),
+  );
+
+/**
+ * Corre la acción en la sucursal de trabajo; con éxito vuelve a pedir LAS DOS pantallas (la de tipos cuenta las habitaciones de cada tipo y la de habitaciones muestra los tipos) y deja el
+ * formulario sin error.
+ */
+async function enLaSucursal(
+  hacer: (contexto: ContextoOperativo, sucursalId: string) => Promise<Respuesta<unknown>>,
+): Promise<ResultadoDeAccion> {
+  const respuesta = await conLaEmpresa(async (contexto) => {
+    const sucursal = await sucursalDeTrabajo(contexto);
+    return sucursal.ok ? hacer(contexto, sucursal.dato) : sucursal;
+  });
+  if (!respuesta.ok) return { error: respuesta.error };
+  revalidatePath(RUTA_DE_TIPOS_DE_HABITACION);
+  revalidatePath(RUTA_DE_HABITACIONES);
+  return { error: null };
+}
+
+export function darDeAltaElTipo(
+  claveDeCreacion: string,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  return enLaSucursal((contexto, sucursalId) =>
+    crearElTipo(dependencias, contexto, sucursalId, {
+      claveDeCreacion,
+      ...campos(datos, ["nombre", "encuadre", ...CAMPOS_DE_LA_CAPACIDAD]),
+    }),
+  );
+}
+
+export function guardarElTipo(
+  tipoId: string,
+  versionEsperada: number,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  return enLaSucursal((contexto, sucursalId) =>
+    editarElTipo(dependencias, contexto, sucursalId, {
+      tipoId,
+      versionEsperada,
+      ...campos(datos, ["nombre", "encuadre"]),
+    }),
+  );
+}
+
+export function cambiarLaCapacidadDelTipo(
+  claveDeCreacion: string,
+  tipoId: string,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  return enLaSucursal((contexto, sucursalId) =>
+    cambiarLaCapacidad(dependencias, contexto, sucursalId, {
+      claveDeCreacion,
+      tipoId,
+      ...campos(datos, ["vigenteDesde", ...CAMPOS_DE_LA_CAPACIDAD]),
+    }),
+  );
+}
+
+/** Desactiva (`activo: false`) o reactiva (`activo: true`) el tipo. */
+export function cambiarElEstadoDelTipo(
+  tipoId: string,
+  versionEsperada: number,
+  activo: boolean,
+): Promise<ResultadoDeAccion> {
+  return enLaSucursal((contexto, sucursalId) =>
+    cambiarElEstadoDelTipoWeb(
+      dependencias,
+      contexto,
+      sucursalId,
+      { tipoId, versionEsperada },
+      activo,
+    ),
+  );
+}
+
+export function darDeAltaLaHabitacion(
+  claveDeCreacion: string,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  return enLaSucursal((contexto, sucursalId) =>
+    crearLaHabitacion(dependencias, contexto, sucursalId, {
+      claveDeCreacion,
+      ...campos(datos, ["nombre", "tipoId", "horaEntrada", "horaSalida"]),
+    }),
+  );
+}
+
+export function guardarLaHabitacion(
+  habitacionId: string,
+  versionEsperada: number,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  return enLaSucursal((contexto, sucursalId) =>
+    editarLaHabitacion(dependencias, contexto, sucursalId, {
+      habitacionId,
+      versionEsperada,
+      ...campos(datos, ["nombre", "horaEntrada", "horaSalida"]),
+    }),
+  );
+}
+
+export function cambiarElTipoDeLaHabitacion(
+  claveDeCreacion: string,
+  habitacionId: string,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  return enLaSucursal((contexto, sucursalId) =>
+    moverLaHabitacionDeTipo(dependencias, contexto, sucursalId, {
+      claveDeCreacion,
+      habitacionId,
+      ...campos(datos, ["tipoId", "vigenteDesde"]),
+    }),
+  );
+}
+
+export function darDeBajaLaHabitacionDeReservas(
+  habitacionId: string,
+  versionEsperada: number,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  return enLaSucursal((contexto, sucursalId) =>
+    darDeBajaLaHabitacion(dependencias, contexto, sucursalId, {
+      habitacionId,
+      versionEsperada,
+      ...campos(datos, ["desde"]),
+    }),
+  );
+}
+
+export function reactivarLaHabitacionDeReservas(
+  habitacionId: string,
+  versionEsperada: number,
+): Promise<ResultadoDeAccion> {
+  return enLaSucursal((contexto, sucursalId) =>
+    reactivarLaHabitacion(dependencias, contexto, sucursalId, { habitacionId, versionEsperada }),
+  );
+}

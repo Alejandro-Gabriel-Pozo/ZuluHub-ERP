@@ -1,0 +1,36 @@
+import { describe, expect, it } from "vitest";
+import { CATALOGO_DE_TEXTOS, type ClaveDeTexto } from "../vocabulario/catalogo";
+import { marcadoresDe } from "../vocabulario/vocabulario";
+import { CODIGOS_PUBLICOS } from "./respuesta";
+import { CLAVES_DE_ERRORES_DE_RESERVAS } from "./respuesta-de-reservas";
+
+/**
+ * Los códigos de las pantallas de Reservas: cada uno con SU texto aprobado (maqueta del 11/12/2026, DEC-RES-030) y mostrado como un aviso, sin marcadores. Previene: un código de Reservas
+ * con el texto de otro, sin texto, o con un marcador que nadie reemplaza.
+ */
+describe("códigos públicos de Reservas", () => {
+  it("son exactamente estos, con su texto exacto", () => {
+    expect(CLAVES_DE_ERRORES_DE_RESERVAS).toEqual({
+      RESERVAS_TIPO_YA_EXISTE: "reservas.error.tipo_ya_existe",
+      RESERVAS_HABITACION_YA_EXISTE: "reservas.error.habitacion_ya_existe",
+      RESERVAS_CAPACIDAD_INVALIDA: "reservas.error.capacidad",
+      RESERVAS_YA_CARGADO: "reservas.error.ya_cargado",
+    });
+    const texto = (c: ClaveDeTexto) => CATALOGO_DE_TEXTOS[c].porDefecto;
+    expect(texto("reservas.error.tipo_ya_existe")).toBe("Ya existe un tipo con ese nombre");
+    expect(texto("reservas.error.habitacion_ya_existe")).toBe(
+      "Ya existe una habitación con ese nombre",
+    );
+    expect(texto("reservas.error.ya_cargado")).toBe("Ya hay un cambio cargado para ese día");
+  });
+
+  it("todo código está en la tabla pública, como aviso, y su texto no lleva marcadores", () => {
+    for (const [codigo, clave] of Object.entries(CLAVES_DE_ERRORES_DE_RESERVAS)) {
+      expect(CODIGOS_PUBLICOS[codigo as keyof typeof CODIGOS_PUBLICOS]).toMatchObject({
+        clave,
+        presentacion: "AVISO",
+      });
+      expect([...marcadoresDe(CATALOGO_DE_TEXTOS[clave].porDefecto)]).toEqual([]);
+    }
+  });
+});

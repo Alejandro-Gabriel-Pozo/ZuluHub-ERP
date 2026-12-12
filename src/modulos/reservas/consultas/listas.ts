@@ -1,10 +1,12 @@
+import { exigirSucursal } from "../../../capacidades/permisos/alcance";
 import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { comprobarQueOpera } from "../../../contexto/estados";
+import { sucursalId as aSucursalId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
-import { hoyDelPedido } from "../casos-de-uso/comun";
+import { ES_UUID, hoyDelPedido } from "../casos-de-uso/comun";
 import type { DependenciasDeReservas, TxDeReservas } from "../casos-de-uso/contrato";
 import type { ErrorDeReservas } from "../casos-de-uso/errores";
 import type { Habitacion, TipoDeLaHabitacion } from "../persistencia/repositorio-de-habitaciones";
@@ -34,10 +36,26 @@ export type HabitacionParaLaLista = Readonly<{
   proximoTipo: TipoDeLaHabitacion | null;
 }>;
 
-export type EntradaDeLaListaDeTipos = Readonly<{ incluirInactivos?: boolean | undefined }>;
+/**
+ * `sucursalId`: solo esa sucursal (la sucursal de trabajo de la pantalla). Tiene que tener forma de id y estar en el alcance de quien mira; sin él, todas las del alcance.
+ * Previene: que la pantalla de una sucursal muestre los tipos o las habitaciones de otra de la misma empresa.
+ */
+export type EntradaDeLaListaDeTipos = Readonly<{
+  incluirInactivos?: boolean | undefined;
+  sucursalId?: string | undefined;
+}>;
 export type EntradaDeLaListaDeHabitaciones = Readonly<{
   incluirDadasDeBaja?: boolean | undefined;
+  sucursalId?: string | undefined;
 }>;
+
+/** El filtro de sucursal: nada (todas las del alcance) o un id con forma de id; cualquier otra cosa se rechaza. */
+function sucursalPedida(valor: unknown): Resultado<string | null, "IDENTIFICADOR_INVALIDO"> {
+  if (valor === undefined) return ok(null);
+  return typeof valor === "string" && ES_UUID.test(valor)
+    ? ok(valor)
+    : err("IDENTIFICADOR_INVALIDO");
+}
 
 /** Un filtro de la lista: solo un booleano (o nada); cualquier otra cosa se rechaza. */
 function booleano(valor: unknown): Resultado<boolean, "FILTRO_INVALIDO"> {
@@ -45,12 +63,16 @@ function booleano(valor: unknown): Resultado<boolean, "FILTRO_INVALIDO"> {
   return typeof valor === "boolean" ? ok(valor) : err("FILTRO_INVALIDO");
 }
 
-/** Lo previo de una lectura: el guard con la acción de la consulta, que la empresa opere y el alcance de sucursales de quien mira (`null` = todas). Cierra por defecto. */
+/**
+ * Lo previo de una lectura: el guard con la acción de la consulta, que la empresa opere y el alcance de sucursales de quien mira (`null` = todas). Con una sucursal pedida, esa sola,
+ * si está en el alcance (si no, `SUCURSAL_FUERA_DE_ALCANCE`). Cierra por defecto.
+ */
 async function entrar(
   tx: TxDeReservas,
   contexto: ContextoOperativo,
   dependencias: DependenciasDeReservas,
   accion: "tipos_de_habitacion.ver" | "habitaciones.ver",
+  sucursal: string | null,
 ): Promise<R<readonly string[] | null>> {
   const permiso = await exigirAccion(dependencias.reglas, accion, () =>
     tx.autorizacion.delActor(contexto),
@@ -62,6 +84,10 @@ async function entrar(
   );
   if (!opera.ok) return opera;
   const alcance = await tx.autorizacion.sucursalesDelActor(contexto);
+  if (sucursal !== null) {
+    const enAlcance = exigirSucursal(alcance, aSucursalId(sucursal));
+    return enAlcance.ok ? ok([sucursal]) : enAlcance;
+  }
   return ok(alcance === "TODAS" ? null : alcance.map(String));
 }
 
@@ -88,10 +114,18 @@ export function crearConsultasDeReservas(dependencias: DependenciasDeReservas) {
     ): Promise<R<readonly TipoParaLaLista[]>> => {
       const inactivos = booleano(entrada.incluirInactivos);
       if (!inactivos.ok) return inactivos;
+      const sucursal = sucursalPedida(entrada.sucursalId);
+      if (!sucursal.ok) return sucursal;
       const hoy = hoyDelPedido(contexto);
       if (!hoy.ok) return hoy;
       return dependencias.transacciones.ejecutar({ contexto, ...LECTURA }, async (tx) => {
-        const alcance = await entrar(tx, contexto, dependencias, D.listarTiposDeHabitacion.accion);
+        const alcance = await entrar(
+          tx,
+          contexto,
+          dependencias,
+          D.listarTiposDeHabitacion.accion,
+          sucursal.valor,
+        );
         if (!alcance.ok) return alcance;
         const { empresaId } = contexto;
         const tipos = await tx.tiposDeHabitacion.listar(empresaId, alcance.valor, inactivos.valor);
@@ -140,10 +174,18 @@ export function crearConsultasDeReservas(dependencias: DependenciasDeReservas) {
     ): Promise<R<readonly HabitacionParaLaLista[]>> => {
       const dadasDeBaja = booleano(entrada.incluirDadasDeBaja);
       if (!dadasDeBaja.ok) return dadasDeBaja;
+      const sucursal = sucursalPedida(entrada.sucursalId);
+      if (!sucursal.ok) return sucursal;
       const hoy = hoyDelPedido(contexto);
       if (!hoy.ok) return hoy;
       return dependencias.transacciones.ejecutar({ contexto, ...LECTURA }, async (tx) => {
-        const alcance = await entrar(tx, contexto, dependencias, D.listarHabitaciones.accion);
+        const alcance = await entrar(
+          tx,
+          contexto,
+          dependencias,
+          D.listarHabitaciones.accion,
+          sucursal.valor,
+        );
         if (!alcance.ok) return alcance;
         const { empresaId } = contexto;
         const habitaciones = await tx.habitaciones.listar(

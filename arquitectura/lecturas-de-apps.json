@@ -99,6 +99,10 @@
     "apps/web/servidor/libro-iva.ts",
     "apps/web/ui/plantillas/compras/libro-iva/*"
   ],
+  "test/web/ficha-de-reservas.test.ts": [
+    "apps/web/app/s/app/(operacion)/reservas/**",
+    "apps/web/ui/plantillas/reservas/*"
+  ],
   "test/web/ficha-de-rubros-de-gasto.test.ts": [
     "apps/web/app/s/app/(operacion)/compras/rubros-de-gasto/**",
     "apps/web/app/s/app/acciones-de-rubros-de-gasto.ts",

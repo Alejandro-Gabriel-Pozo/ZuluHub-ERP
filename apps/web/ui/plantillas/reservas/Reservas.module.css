@@ -1,0 +1,104 @@
+.raiz {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+  min-width: 0;
+}
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fila {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  padding: var(--espacio-3);
+  border: var(--borde-grosor) solid var(--color-borde);
+  border-radius: var(--radio-base);
+  background: var(--color-superficie-elevada);
+  color: var(--color-texto);
+}
+
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-3);
+  font-weight: var(--tipo-peso-fuerte);
+}
+
+.detalle {
+  margin: 0;
+  color: var(--color-texto-suave);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--espacio-3);
+}
+
+.grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  min-width: 0;
+  margin: 0;
+  padding: var(--espacio-3);
+  border: var(--borde-grosor) solid var(--color-borde);
+  border-radius: var(--radio-base);
+}
+
+.leyenda {
+  padding: 0 var(--espacio-1);
+  font-weight: var(--tipo-peso-fuerte);
+}
+
+.dos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espacio-3);
+}
+
+@media (min-width: 40rem) {
+  .dos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.pestanas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: var(--borde-grosor) solid var(--color-borde);
+}
+
+.pestana {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--objetivo-minimo);
+  padding: var(--espacio-2) var(--espacio-4);
+  border-bottom: var(--borde-grosor-fuerte) solid transparent;
+  color: var(--color-texto-suave);
+  text-decoration: none;
+}
+
+.pestana:hover {
+  color: var(--color-texto);
+}
+
+.pestana[aria-current="page"] {
+  border-bottom-color: var(--accion-primaria-fondo);
+  color: var(--color-texto);
+  font-weight: var(--tipo-peso-fuerte);
+}

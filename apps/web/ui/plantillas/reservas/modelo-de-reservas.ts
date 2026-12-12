@@ -1,0 +1,313 @@
+import {
+  texto,
+  type DiccionarioResuelto,
+} from "../../../../../src/capacidades/vocabulario/vocabulario";
+import {
+  fechaCivilDesdeTexto,
+  sumarDiasCiviles,
+} from "../../../../../src/primitivas/tiempo/fecha-civil";
+import { fechaParaMostrar } from "../../../../../src/primitivas/tiempo/fecha-para-mostrar";
+import { RUTA_DE_HABITACIONES, RUTA_DE_TIPOS_DE_HABITACION } from "./rutas-de-reservas";
+
+/**
+ * El modelo de vista de «Tipos de habitación» y «Habitaciones» (PR-RES-1; maqueta aprobada el 11/12/2026, DEC-RES-030): de lo que entrega la composición, lo que se ve en cada tarjeta y en
+ * cada ventana, y NADA más. Puro: sin React ni servidor. Los textos salen del catálogo (`reservas.*` y los ya aprobados que la maqueta reusa); no se arma ningún texto nuevo.
+ *
+ * Reglas (cada una con su prueba en `test/web/reservas-modelo.test.ts`):
+ *  - **Cada botón sale solo con su oferta** (la del permiso de esa acción; solo una ayuda: el guard decide). Sin ofertas, las listas se ven sin ningún botón (el operador, maqueta).
+ *    Todo lo que no sea exactamente `true` cierra.
+ *  - **Sin tipos activos no se agrega una habitación**: en su lugar sale el enlace a «Tipos de habitación», sin texto de más (interfaz sobria, maqueta «Sin tipos cargados»).
+ *  - **Las fechas se ofrecen desde el día que el servidor acepta**: la capacidad nueva y la baja, desde mañana; el cambio de tipo, desde hoy (DEC-RES-017). Es una ayuda del selector:
+ *    la regla la vuelve a decidir el servidor.
+ *  - **Las fechas se muestran dd/mm/aaaa** con el formateador único (`fechaParaMostrar`); una fecha que no lo es falla cerrada.
+ */
+
+export type CapacidadDeLaLista = Readonly<{
+  maximoAdultos: number;
+  maximoMenores: number;
+  plazas: number;
+  plazasEnCamaCompartida: number;
+  maximoCamasExtra: number;
+  maximoCunas: number;
+}>;
+
+/** Un tipo como lo entrega la composición (la UI no importa los módulos). */
+export type TipoDeLaLista = Readonly<{
+  id: string;
+  nombre: string;
+  encuadre: "HOSPEDAJE" | "LOCACION";
+  activo: boolean;
+  version: number;
+  capacidad: CapacidadDeLaLista | null;
+  proximaCapacidad: Readonly<{ vigenteDesde: string; capacidad: CapacidadDeLaLista }> | null;
+  habitaciones: number;
+}>;
+
+/** Una habitación como la entrega la composición. */
+export type HabitacionDeLaLista = Readonly<{
+  id: string;
+  nombre: string;
+  horaEntrada: string;
+  horaSalida: string;
+  version: number;
+  dadaDeBaja: boolean;
+  bajaProgramada: string | null;
+  tipo: Readonly<{ id: string; nombre: string }> | null;
+  proximoTipo: Readonly<{ id: string; nombre: string; vigenteDesde: string }> | null;
+}>;
+
+/** Qué acciones se le ofrecen a la persona (las calcula el servidor con el permiso de cada una). */
+export type OfertasDeLaPantalla = Readonly<{
+  crearTipo: boolean;
+  editarTipo: boolean;
+  desactivarTipo: boolean;
+  reactivarTipo: boolean;
+  crearHabitacion: boolean;
+  editarHabitacion: boolean;
+  darDeBajaHabitacion: boolean;
+  reactivarHabitacion: boolean;
+}>;
+
+/** Los campos de la capacidad, en el orden de la maqueta: el nombre con el que viajan en el formulario y su texto. */
+export const CAMPOS_DE_LA_CAPACIDAD = [
+  { nombre: "maximoAdultos", clave: "reservas.capacidad.adultos" },
+  { nombre: "maximoMenores", clave: "reservas.capacidad.menores" },
+  { nombre: "plazas", clave: "reservas.capacidad.plazas" },
+  {
+    nombre: "plazasEnCamaCompartida",
+    clave: "reservas.capacidad.compartida",
+  },
+  { nombre: "maximoCamasExtra", clave: "reservas.capacidad.extra" },
+  { nombre: "maximoCunas", clave: "reservas.capacidad.cunas" },
+] as const;
+
+export type NombreDeCampoDeCapacidad = (typeof CAMPOS_DE_LA_CAPACIDAD)[number]["nombre"];
+export type ValoresDeCapacidad = Readonly<Record<NombreDeCampoDeCapacidad, string>>;
+
+/** Los textos de las ventanas, ya resueltos una vez. */
+export type TextosDeLasVentanas = Readonly<{
+  nombre: string;
+  tipo: string;
+  encuadre: string;
+  hospedaje: string;
+  locacion: string;
+  capacidad: string;
+  camposDeCapacidad: Readonly<Record<NombreDeCampoDeCapacidad, string>>;
+  vigenteDesde: string;
+  horaEntrada: string;
+  horaSalida: string;
+  desdeElDia: string;
+  guardar: string;
+  cancelar: string;
+  cerrar: string;
+  desactivar: string;
+  reactivar: string;
+  darDeBaja: string;
+}>;
+
+export const puede = (valor: boolean | undefined): boolean => valor === true;
+
+/** «11/12/2026» desde `aaaa-mm-dd`. Una fecha que no lo es lanza: nunca se muestra cruda. */
+export function fechaDeReservas(fecha: string): string {
+  const civil = fechaCivilDesdeTexto(fecha);
+  if (!civil.ok) throw new RangeError("reservas: no es una fecha civil");
+  return fechaParaMostrar(civil.valor);
+}
+
+/** El día siguiente a `hoy` (`aaaa-mm-dd`): la primera fecha que se ofrece para una capacidad nueva o una baja. */
+export function diaSiguiente(hoy: string): string {
+  const civil = fechaCivilDesdeTexto(hoy);
+  const siguiente = civil.ok ? sumarDiasCiviles(civil.valor, 1) : civil;
+  if (!siguiente.ok) throw new RangeError("reservas: no es una fecha civil");
+  return siguiente.valor;
+}
+
+export function textosDeLasVentanas(d: DiccionarioResuelto = {}): TextosDeLasVentanas {
+  return {
+    nombre: texto(d, "catalogo.dato.nombre"),
+    tipo: texto(d, "caja.campo.tipo"),
+    encuadre: texto(d, "reservas.tipos.encuadre"),
+    hospedaje: texto(d, "reservas.tipos.encuadre.hospedaje"),
+    locacion: texto(d, "reservas.tipos.encuadre.locacion"),
+    capacidad: texto(d, "reservas.capacidad.titulo"),
+    camposDeCapacidad: Object.fromEntries(
+      CAMPOS_DE_LA_CAPACIDAD.map((c) => [c.nombre, texto(d, c.clave)]),
+    ) as Record<NombreDeCampoDeCapacidad, string>,
+    vigenteDesde: texto(d, "catalogo.precio.vigente_desde"),
+    horaEntrada: texto(d, "reservas.habitaciones.hora_entrada"),
+    horaSalida: texto(d, "reservas.habitaciones.hora_salida"),
+    desdeElDia: texto(d, "reservas.habitaciones.desde_el_dia"),
+    guardar: texto(d, "catalogo.accion.guardar"),
+    cancelar: texto(d, "catalogo.accion.cancelar"),
+    cerrar: texto(d, "salon.texto.escritorio_cerrar"),
+    desactivar: texto(d, "catalogo.accion.desactivar"),
+    reactivar: texto(d, "salon.texto.admin_reactivar"),
+    darDeBaja: texto(d, "reservas.habitaciones.dar_de_baja"),
+  };
+}
+
+const parte = (
+  n: number,
+  uno:
+    | "reservas.capacidad.resumen.adulto"
+    | "reservas.capacidad.resumen.menor"
+    | "reservas.capacidad.resumen.plaza",
+  varios:
+    | "reservas.capacidad.resumen.adultos"
+    | "reservas.capacidad.resumen.menores"
+    | "reservas.capacidad.resumen.plazas",
+  d: DiccionarioResuelto,
+): string => (n === 1 ? texto(d, uno) : texto(d, varios, { n: String(n) }));
+
+/** «2 adultos · 1 menor · 2 plazas». */
+export function resumenDeCapacidad(c: CapacidadDeLaLista, d: DiccionarioResuelto = {}): string {
+  return [
+    parte(
+      c.maximoAdultos,
+      "reservas.capacidad.resumen.adulto",
+      "reservas.capacidad.resumen.adultos",
+      d,
+    ),
+    parte(
+      c.maximoMenores,
+      "reservas.capacidad.resumen.menor",
+      "reservas.capacidad.resumen.menores",
+      d,
+    ),
+    parte(c.plazas, "reservas.capacidad.resumen.plaza", "reservas.capacidad.resumen.plazas", d),
+  ].join(" · ");
+}
+
+const valoresDe = (c: CapacidadDeLaLista | null): ValoresDeCapacidad =>
+  Object.fromEntries(
+    CAMPOS_DE_LA_CAPACIDAD.map((campo) => [
+      campo.nombre,
+      c === null ? "" : String(c[campo.nombre]),
+    ]),
+  ) as Record<NombreDeCampoDeCapacidad, string>;
+
+type FilaDeTipo = Readonly<{
+  id: string;
+  version: number;
+  nombre: string;
+  /** «Desactivado»; `null` si está activo. */
+  marca: string | null;
+  /** «Hospedaje · 2 adultos · 1 menor · 2 plazas · 3 habitaciones». */
+  detalle: string;
+  /** «Desde el 01/03/2027: 5 adultos · 3 menores · 5 plazas»; `null` sin cambio cargado. */
+  proxima: string | null;
+  /** «Editar tipo» con lo que tiene hoy; `null` sin la oferta. */
+  editar: Readonly<{ texto: string; titulo: string; nombre: string; encuadre: string }> | null;
+  /** «Cambiar la capacidad · Familiar», con la capacidad de hoy; `null` sin la oferta. */
+  capacidad: Readonly<{ texto: string; titulo: string; valores: ValoresDeCapacidad }> | null;
+  /** «Desactivar» o «Reactivar»; `null` sin la oferta de esa acción. */
+  estado: Readonly<{ texto: string; reactivar: boolean }> | null;
+}>;
+
+/** Las pestañas de Reservas: el rótulo de la barra y las pantallas a las que se puede ir (la actual siempre figura). */
+export type PestanasArmadas = Readonly<{
+  etiqueta: string;
+  items: readonly Readonly<{ href: string; texto: string; actual: boolean }>[];
+}>;
+
+/**
+ * Las pestañas «Tipos de habitación» y «Habitaciones» que se ven en las dos pantallas de Reservas. Cada una sale solo si la persona puede ver esa pantalla (`puedeVer`, la ayuda del servidor:
+ * decide el guard de la página); la actual siempre. Con una sola pestaña no se dibuja nada (`null`: no hay adónde cambiar). Los textos son los ya aprobados de los títulos y del grupo del menú.
+ */
+export function armarLasPestanas(
+  actual: "tipos" | "habitaciones",
+  puedeVer: Readonly<{ tipos: boolean; habitaciones: boolean }>,
+  d: DiccionarioResuelto = {},
+): PestanasArmadas | null {
+  const items = [
+    {
+      href: RUTA_DE_TIPOS_DE_HABITACION,
+      texto: texto(d, "reservas.tipos.titulo"),
+      actual: actual === "tipos",
+      visible: actual === "tipos" || puedeVer.tipos === true,
+    },
+    {
+      href: RUTA_DE_HABITACIONES,
+      texto: texto(d, "reservas.habitaciones.titulo"),
+      actual: actual === "habitaciones",
+      visible: actual === "habitaciones" || puedeVer.habitaciones === true,
+    },
+  ]
+    .filter((i) => i.visible)
+    .map(({ href, texto: rotulo, actual: esActual }) => ({
+      href,
+      texto: rotulo,
+      actual: esActual,
+    }));
+  return items.length < 2 ? null : { etiqueta: texto(d, "reservas.menu.area"), items };
+}
+
+export type ListaDeTiposArmada = Readonly<{
+  /** «Agregar tipo de habitación»; `null` sin la oferta. */
+  agregar: Readonly<{ texto: string; valores: ValoresDeCapacidad }> | null;
+  /** La primera fecha que se ofrece para una capacidad nueva (mañana). */
+  minimoDeCapacidad: string;
+  filas: readonly FilaDeTipo[];
+  textos: TextosDeLasVentanas;
+}>;
+
+const encuadreDe = (encuadre: string, d: DiccionarioResuelto): string =>
+  encuadre === "LOCACION"
+    ? texto(d, "reservas.tipos.encuadre.locacion")
+    : texto(d, "reservas.tipos.encuadre.hospedaje");
+
+const cuantasHabitaciones = (n: number, d: DiccionarioResuelto): string =>
+  n === 1
+    ? texto(d, "reservas.tipos.habitacion")
+    : texto(d, "reservas.tipos.habitaciones", { n: String(n) });
+
+export function armarLosTipos(
+  datos: Readonly<{ hoy: string; tipos: readonly TipoDeLaLista[] }>,
+  ofertas: Partial<OfertasDeLaPantalla>,
+  d: DiccionarioResuelto = {},
+): ListaDeTiposArmada {
+  const textoEditar = texto(d, "reservas.tipos.editar");
+  const textoCapacidad = texto(d, "reservas.tipos.cambiar_capacidad");
+  return {
+    agregar: puede(ofertas.crearTipo)
+      ? { texto: texto(d, "reservas.tipos.agregar"), valores: valoresDe(null) }
+      : null,
+    minimoDeCapacidad: diaSiguiente(datos.hoy),
+    textos: textosDeLasVentanas(d),
+    filas: datos.tipos.map((t) => ({
+      id: t.id,
+      version: t.version,
+      nombre: t.nombre,
+      marca: t.activo ? null : texto(d, "catalogo.estado.desactivado"),
+      detalle: [
+        encuadreDe(t.encuadre, d),
+        ...(t.capacidad === null ? [] : [resumenDeCapacidad(t.capacidad, d)]),
+        cuantasHabitaciones(t.habitaciones, d),
+      ].join(" · "),
+      proxima:
+        t.proximaCapacidad === null
+          ? null
+          : texto(d, "reservas.capacidad.proxima", {
+              fecha: fechaDeReservas(t.proximaCapacidad.vigenteDesde),
+              resumen: resumenDeCapacidad(t.proximaCapacidad.capacidad, d),
+            }),
+      editar: puede(ofertas.editarTipo)
+        ? { texto: textoEditar, titulo: textoEditar, nombre: t.nombre, encuadre: t.encuadre }
+        : null,
+      capacidad: puede(ofertas.editarTipo)
+        ? {
+            texto: textoCapacidad,
+            titulo: `${textoCapacidad} · ${t.nombre}`,
+            valores: valoresDe(t.capacidad),
+          }
+        : null,
+      estado: t.activo
+        ? puede(ofertas.desactivarTipo)
+          ? { texto: texto(d, "catalogo.accion.desactivar"), reactivar: false }
+          : null
+        : puede(ofertas.reactivarTipo)
+          ? { texto: texto(d, "salon.texto.admin_reactivar"), reactivar: true }
+          : null,
+    })),
+  };
+}

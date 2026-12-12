@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-031",
+  "fecha": "2026-12-11",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Los resúmenes de capacidad usan el singular cuando el número es uno: «1 adulto» y «1 plaza», igual que «1 menor» y «1 habitación» de la maqueta aprobada.",
+  "que_cambia": "Dos claves nuevas, reservas.capacidad.resumen.adulto y reservas.capacidad.resumen.plaza. Sin ellas la tarjeta diría «1 adultos». Revertir: sacar las dos claves y usar siempre el plural.",
+  "donde": "Ficha de las pantallas de Reservas (src/capacidades/pantallas/ficha-de-reservas.ts); completa el inventario de DEC-RES-030; aceptado por delegación (fila 173 de decisiones-del-dueno-2026-11.md)."
+}
