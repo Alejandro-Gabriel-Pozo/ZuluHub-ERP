@@ -266,12 +266,11 @@ describe.skipIf(base === null)("bloqueos de la web", () => {
       GENERICO,
     );
     expect(
-      (
-        await dueno.query("select levantado_desde from bloqueo where id = any($1)", [
-          [bloqueoId, deNorte],
-        ])
-      ).rows.every((f) => f.levantado_desde === null),
-    ).toBe(true);
+      await contar(
+        "select count(*) as n from bloqueo where id = any($1) and levantado_desde is not null",
+        [[bloqueoId, deNorte]],
+      ),
+    ).toBe(0);
   });
 
   it("PERMISOS: el operador ve la lista y bloquea, pero no levanta; con permiso solo de ver, ni bloquea", async () => {
