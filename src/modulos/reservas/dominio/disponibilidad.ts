@@ -7,7 +7,7 @@ import { fechaDelModulo } from "./habitaciones";
  * Las reglas puras de la disponibilidad de Reservas («qué habitaciones hay libres por noche y por tipo»). Una NOCHE es un día civil: la de la fecha de entrada cuenta y la de la fecha de
  * salida no (`[desde, hasta)`, igual que las ocupaciones y los bloqueos). Nada de horas ni de zona: las fechas son días del hotel (Argentina) y acá nunca pasan por `Date` con zona.
  * Una habitación se ofrece una noche si ya empezó (`activoDesde`) y todavía no se dio de baja (`inactivoDesde` es el primer día que ya no); en cada noche cuenta para el tipo que le rige esa noche
- * (el último cambio de tipo que ya empezó). Una ocupación sin bloqueo es una estadía; con bloqueo, un bloqueo (SUPUESTO DEC-RES-034: cuando las estadías escriban en la agenda, lo harán sin bloqueo).
+ * (el último cambio de tipo que ya empezó). Una ocupación de bloqueo es no habilitada y una de estadía, reservada (SUPUESTO DEC-RES-036: hasta que la 0173 agregue la estadía a la agenda, sin bloqueo se toma como estadía; R2 lo ajusta en un solo lugar).
  * Sin reloj, sin azar y sin I/O.
  */
 
