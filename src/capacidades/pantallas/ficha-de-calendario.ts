@@ -131,6 +131,7 @@ export const FICHA_DE_CALENDARIO = {
     "reservas.tipos.habitaciones": de(USO_DEL_MODELO, "subtítulo de la franja del tipo"),
     "reservas.bloqueos.titulo": de(USO_DEL_MODELO, "enlace de la ventana de un bloqueo"),
     "fiscal.pantalla.listado_periodo_hoy": de("enlace «Hoy» de la barra de navegación"),
+    "fiscal.pantalla.rotulo_fecha": de("etiqueta del campo para saltar a una fecha"),
     "salon.texto.estado_libres": de(
       USO_DEL_MODELO,
       "cifra de la ventana del día",

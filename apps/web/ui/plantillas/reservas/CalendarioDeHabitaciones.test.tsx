@@ -1,8 +1,10 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import { violacionesDeAccesibilidad } from "../../pruebas/ayudas";
+const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn(), replace: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
 import { CalendarioDeHabitaciones } from "./CalendarioDeHabitaciones.cliente";
 import { armarElCalendario, type DatosDelCalendario } from "./modelo-del-calendario";
 
@@ -129,6 +131,18 @@ describe("CalendarioDeHabitaciones", () => {
     expect(apagada(/^Pérez/)).toBe("si");
     await userEvent.click(page.getByRole("button", { name: /^En la casa/ }));
     expect(apagada(/^Pérez/)).toBe("no");
+  });
+
+  it("elegir un día en «Fecha» lleva a la semana o al mes de ese día, una sola vez por elección", async () => {
+    router.push.mockClear();
+    await render(calendario());
+    const campo = page.getByLabelText("Fecha");
+    expect((campo.element() as HTMLInputElement).value).toBe("2026-12-10");
+    await userEvent.fill(campo, "2027-01-20");
+    expect(router.push).toHaveBeenCalledTimes(1);
+    expect(router.push).toHaveBeenCalledWith("/reservas/calendario?vista=semana&desde=2027-01-20");
+    await userEvent.fill(campo, "");
+    expect(router.push).toHaveBeenCalledTimes(1);
   });
 
   it("la búsqueda es en pantalla, sin tildes ni mayúsculas, y apaga lo que no coincide", async () => {

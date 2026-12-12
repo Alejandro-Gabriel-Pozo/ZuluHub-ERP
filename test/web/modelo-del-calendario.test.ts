@@ -246,6 +246,12 @@ describe("el calendario armado", () => {
       href: "/reservas/calendario?vista=semana&desde=2026-12-14",
     });
     expect(c.hoy).toEqual({ texto: "Hoy", href: "/reservas/calendario?vista=semana" });
+    // El campo de fecha arranca en hoy y salta a la vista y al día elegidos; el servidor valida el día.
+    expect(c.irAFecha).toEqual({
+      valor: "2026-12-12",
+      base: "/reservas/calendario?vista=semana&desde=",
+    });
+    expect(c.textos.fecha).toBe("Fecha");
     // Con hoy a la vista, cambiar de vista vuelve a hoy.
     expect(c.semana.href).toBe("/reservas/calendario?vista=semana");
     expect(c.mes.href).toBe("/reservas/calendario?vista=mes");
