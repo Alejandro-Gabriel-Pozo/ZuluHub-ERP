@@ -45,7 +45,7 @@ type Pedida = Readonly<{
 }>;
 
 /**
- * Cargar una reserva con varias habitaciones (guard `estadias.crear`; la sucursal de las habitaciones en el alcance; SUPUESTO: no hay permiso aparte, cargar una reserva es cargar sus estadías):
+ * Cargar una reserva con varias habitaciones (guard `estadias.crear`; la sucursal de las habitaciones en el alcance; SUPUESTO (DEC-RES-039): no hay permiso aparte, cargar una reserva es cargar sus estadías):
  * una cabecera con UN número legible por sucursal sin huecos y una estadía por habitación, TODO O NADA. Orden de escrituras: se bloquean las habitaciones por id ascendente (y se resuelven
  * armado y cama), recién después se toma el número (`UPDATE` del contador de la sucursal, que lo retiene hasta el COMMIT), se inserta la reserva y por último cada estadía con su ocupación; si
  * una habitación está ocupada la base rechaza y no queda nada (ni número). Todas las habitaciones son de la misma sucursal. Repetición (`CLAVE_DE_IDEMPOTENCIA`, el id de la reserva): el MISMO

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-039",
+  "fecha": "2026-12-12",
+  "quien": "sesión",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Cargar una reserva con varias habitaciones exige el permiso de cargar estadías (sin permiso nuevo); una reserva lleva hasta 20 habitaciones, de una sola sucursal.",
+  "que_cambia": "Si se quiere un permiso aparte para reservas o otro tope, se agrega la acción o se cambia una constante (el tope es de la aplicación, sin migración).",
+  "donde": "SUPUESTO de la sesión, planteado a la orquestadora el 12/12/2026. src/modulos/reservas/casos-de-uso/reservas.ts y src/modulos/reservas/dominio/reservas.ts"
+}
