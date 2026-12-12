@@ -178,11 +178,9 @@ describe.skipIf(base === null)("recorrido del portal de la empresa", () => {
         if (/Applying inline style violates/.test(m.text())) estilosBloqueados.push(m.text());
       });
       await pagina.reload();
-      await pagina.getByRole("group", { name: nombreDeLaSucursal }).waitFor();
-      await pagina.getByLabel("Izquierda").fill("10,5");
-      await pagina.getByLabel("Arriba").fill("20");
-      await pagina.getByLabel("Ancho").fill("30");
-      await pagina.getByLabel("Alto").fill("40,25");
+      // Con la B cada sucursal es una fila corta, sin campos de porcentaje: su zona nace con la caja por defecto (3 %, 3 %, 30 % × 22 %).
+      await pagina.getByRole("listitem").filter({ hasText: nombreDeLaSucursal }).first().waitFor();
+      expect(await pagina.getByLabel("Izquierda", { exact: true }).count()).toBe(0);
       const zonaDeLaVista = pagina
         .getByRole("region", { name: "Vista previa" })
         .locator("[data-pisada]");
@@ -191,7 +189,7 @@ describe.skipIf(base === null)("recorrido del portal de la empresa", () => {
       const cajaDelLienzo = await zonaDeLaVista.locator("xpath=..").boundingBox();
       expect(cajaDeLaZona && cajaDelLienzo).toBeTruthy();
       if (cajaDeLaZona !== null && cajaDelLienzo !== null) {
-        expect((cajaDeLaZona.x - cajaDelLienzo.x) / cajaDelLienzo.width).toBeCloseTo(0.105, 2);
+        expect((cajaDeLaZona.x - cajaDelLienzo.x) / cajaDelLienzo.width).toBeCloseTo(0.03, 2);
         expect(cajaDeLaZona.width / cajaDelLienzo.width).toBeCloseTo(0.3, 2);
       }
       expect(estilosBloqueados).toEqual([]);
@@ -201,7 +199,7 @@ describe.skipIf(base === null)("recorrido del portal de la empresa", () => {
           async () =>
             (
               await dueno.query(
-                "select 1 from portal_zona where empresa_id = $1 and sucursal_id = $2 and x = 10.50 and alto = 40.25",
+                "select 1 from portal_zona where empresa_id = $1 and sucursal_id = $2 and x = 3.00 and y = 3.00 and ancho = 30.00 and alto = 22.00",
                 [mundo.empresa, sucursalId],
               )
             ).rowCount,

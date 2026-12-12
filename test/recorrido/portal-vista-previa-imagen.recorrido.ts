@@ -1,4 +1,4 @@
-import { chromium, type Browser, type Page } from "playwright";
+import { chromium, type Browser, type Locator, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { cartaDeBase, cuentaDeImagenDeBase } from "../integracion/carta-publica-apoyo";
 import { armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
@@ -191,14 +191,15 @@ describe.skipIf(base === null)("recorrido de la vista previa del portal con la C
     return c;
   };
   const zona = (i: number) => vista().locator("[data-pisada]").nth(i);
-  const campo = (etiqueta: string, i: number) =>
-    pagina.getByLabel(etiqueta, { exact: true }).nth(i);
-  const valores = async (i: number) =>
-    (
-      await Promise.all(
-        ["Izquierda", "Arriba", "Ancho", "Alto"].map((e) => campo(e, i).inputValue()),
-      )
-    ).join("|");
+  /** Donde está la zona `i`: lo que dibuja la vista previa (izquierda, arriba, ancho y alto en % de la imagen, de su posición por CSSOM). */
+  const enPorcentajes = (z: Locator): Promise<string> =>
+    z.evaluate((e) => {
+      const estilo = (e as unknown as { style: { getPropertyValue: (k: string) => string } }).style;
+      return ["left", "top", "width", "height"]
+        .map((k) => estilo.getPropertyValue(k).replace("%", ""))
+        .join("|");
+    });
+  const valores = (i: number) => enPorcentajes(zona(i));
   const abrirConLaImagen = async () => {
     // La imagen de ejemplo es cuadrada y el lienzo ocupa todo el ancho: una pantalla alta para que las zonas queden a la vista del mouse.
     await pagina.setViewportSize({ width: 1920, height: 4600 });
@@ -207,7 +208,7 @@ describe.skipIf(base === null)("recorrido de la vista previa del portal con la C
     await zona(0).waitFor();
   };
 
-  it("arrastrar con el mouse mueve la zona y los campos dicen lo mismo; sin salir de la imagen; Esc cancela el arrastre", async () => {
+  it("arrastrar con el mouse mueve la zona y la vista previa dice lo mismo; sin salir de la imagen; Esc cancela el arrastre", async () => {
     await abrirConLaImagen();
     expect((await valores(0)).split("|").map((n) => Number(n.replace(",", ".")))).toEqual([
       10, 10, 20, 15,
@@ -229,7 +230,7 @@ describe.skipIf(base === null)("recorrido de la vista previa del portal con la C
     expect(y).toBeCloseTo(30, 0);
     expect(ancho).toBe(20);
     expect(alto).toBe(15);
-    // En pantalla la zona está donde dicen los campos.
+    // En pantalla la zona está donde dice su posición.
     const movida = await zona(0).boundingBox();
     expect(((movida?.x ?? 0) - l.x) / l.width).toBeCloseTo((x ?? 0) / 100, 2);
     // Muy afuera: no sale de la imagen (100 − ancho y 100 − alto como máximo).
@@ -330,8 +331,10 @@ describe.skipIf(base === null)("recorrido de la vista previa del portal con la C
         y: inicio.y + (l.height * 0.1 * i) / 6,
       });
     await toque("touchEnd", null);
-    const izquierda = await tactil.getByLabel("Izquierda", { exact: true }).first().inputValue();
-    expect(Number(izquierda.replace(",", "."))).toBeCloseTo(25, 0);
+    const izquierda = (await enPorcentajes(vistaTactil.locator("[data-pisada]").first())).split(
+      "|",
+    )[0];
+    expect(Number(izquierda)).toBeCloseTo(25, 0);
     expect(await tactil.evaluate("window.scrollY")).toBe(desplazamientoAntes);
     await contexto.close();
   });
@@ -354,7 +357,7 @@ describe.skipIf(base === null)("recorrido de la vista previa del portal con la C
     expect(await vista().getByRole("button").count()).toBe(3);
   });
 
-  it("lo arrastrado se guarda con «Guardar» como cualquier zona: queda en la base lo que dicen los campos", async () => {
+  it("lo arrastrado se guarda con «Guardar» como cualquier zona: queda en la base donde quedó la zona", async () => {
     await abrirConLaImagen();
     const z = await zona(0).boundingBox();
     const l = await lienzo();
@@ -363,7 +366,7 @@ describe.skipIf(base === null)("recorrido de la vista previa del portal con la C
     await pagina.mouse.down();
     await pagina.mouse.move(z.x + z.width / 2 + l.width * 0.1, z.y + z.height / 2, { steps: 5 });
     await pagina.mouse.up();
-    const escrito = (await campo("Izquierda", 0).inputValue()).replace(",", ".");
+    const escrito = (await valores(0)).split("|")[0] ?? "";
     await pagina.getByRole("button", { name: "Guardar" }).click();
     const dueno = mundo.mundo.dueno;
     await expect

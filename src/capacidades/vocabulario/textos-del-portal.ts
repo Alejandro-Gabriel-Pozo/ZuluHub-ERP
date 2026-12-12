@@ -44,26 +44,6 @@ export const TEXTOS_DEL_PORTAL = {
     fuente: FUENTE,
   },
   "portal.mostrar": { porDefecto: "Volver a mostrar", usos: ["DE_FICHA"], fuente: FUENTE },
-  "portal.izquierda": {
-    porDefecto: "Izquierda",
-    usos: [{ como: "DATO", dato: "izquierda-de-la-zona-del-portal" }],
-    fuente: FUENTE,
-  },
-  "portal.arriba": {
-    porDefecto: "Arriba",
-    usos: [{ como: "DATO", dato: "arriba-de-la-zona-del-portal" }],
-    fuente: FUENTE,
-  },
-  "portal.ancho": {
-    porDefecto: "Ancho",
-    usos: [{ como: "DATO", dato: "ancho-de-la-zona-del-portal" }],
-    fuente: FUENTE,
-  },
-  "portal.alto": {
-    porDefecto: "Alto",
-    usos: [{ como: "DATO", dato: "alto-de-la-zona-del-portal" }],
-    fuente: FUENTE,
-  },
   "portal.logo_direccion": {
     porDefecto: "Dirección del logo",
     usos: [{ como: "DATO", dato: "logo-del-portal" }],

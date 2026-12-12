@@ -10,7 +10,7 @@ import type { FichaDePantalla } from "./ficha-de-mesas";
  *
  * SUPUESTOS (DEC-CAT-008; el orquestador los acepta por delegación; se revierten cambiando lo dicho):
  *  1. La ruta es propia, hermana de «Carta en línea», CON entrada en el menú (la regla de pantalla exige fila o enlace): grupo «Carta», módulo `vidriera` y perilla `vidriera_por_qr`, la que gobierna si el portal se sirve (0083).
- *  2. La pantalla trae el aspecto (variante, nombre de la empresa, texto debajo del nombre, colores, logo con su dirección, imagen) y, por sucursal con carta en línea, la tarjeta (variante A: nombre, teléfono, foto, orden con «Subir» y «Bajar», ocultar) o la zona (variante B: izquierda, arriba, ancho y alto en %, con coma decimal), con su vista previa. Una sucursal sin carta en línea dice «Fuera de línea». Los porcentajes se escriben, no se arrastran.
+ *  2. La pantalla trae el aspecto (variante, nombre de la empresa, texto debajo del nombre, colores, logo con su dirección, imagen) y, por sucursal con carta en línea, la tarjeta (variante A: nombre, teléfono, foto, orden con «Subir» y «Bajar», ocultar) o, con la B, una fila corta (nombre y ocultar o mostrar) cuya zona se acomoda en la vista previa, a la derecha y fija en pantalla ancha y antes de las sucursales en celular. Una sucursal sin carta en línea dice «Fuera de línea». La zona de una sucursal nueva nace con una caja por defecto (30 % × 22 % en el primer lugar libre de una grilla de 3 × 4, solo con la B elegida; dueño, 12/12/2026, maqueta aprobada) y no se escribe en porcentajes: se arrastra y redimensiona, o se mueve con el teclado, solo con la imagen guardada a la vista.
  *  3. Las pestañas «Colores» y «Modelo» de la maqueta se muestran como grupos del mismo formulario (sin navegación interna).
  *  4. Guardar manda SIEMPRE las dos listas completas (tarjetas y zonas): cambiar de variante no pierde lo cargado en la otra; lo de una sucursal que acá no se edita (sin carta en línea o fuera de tu alcance) se manda tal cual para no perderlo. Una tarjeta se crea por cada sucursal con carta en línea al guardar. Revertir: no mandar tarjetas sin cargar.
  *  5. E-4: con el portal creado, debajo del formulario se ve su dirección pública (`/portal/<código>` en el host PÚBLICO de la carta: el dominio propio activo de la empresa o, si no, el host canónico de CARTA de su marca; nunca el de la aplicación, donde el portal no se sirve; sin ninguno, solo el camino y sin QR) con «Copiar» y su QR descargable en SVG (los textos y el componente de la carta en línea). El QR lleva en el centro el logo de la empresa (a lo sumo el 20 % del lado, sobre un respaldo blanco, nivel «H»; traído con el traedor seguro del logo) solo si el logo está cargado, visible y de una cuenta activa; si no, sale sin logo y se lee igual. Sin portal creado no hay QR. Revertir: quitar el logo del QR o la sección.
@@ -107,10 +107,6 @@ export const FICHA_DEL_PORTAL = {
     "portal.enc": { usos: [USO], fuente: DE_LA_MAQUETA },
     "portal.pag": { usos: [USO], fuente: DE_LA_MAQUETA },
     "portal.detras": { usos: [USO], fuente: DE_LA_MAQUETA },
-    "portal.izquierda": { usos: [USO_EDITOR], fuente: DE_LA_MAQUETA },
-    "portal.arriba": { usos: [USO_EDITOR], fuente: DE_LA_MAQUETA },
-    "portal.ancho": { usos: [USO_EDITOR], fuente: DE_LA_MAQUETA },
-    "portal.alto": { usos: [USO_EDITOR], fuente: DE_LA_MAQUETA },
     "portal.logo_direccion": { usos: [USO], fuente: DE_LA_MAQUETA },
     "portal.vista_previa": { usos: ["título de la vista previa"], fuente: DE_LA_MAQUETA },
     "usuarios.campo.sucursales": { usos: ["leyenda de las sucursales"], fuente: YA_APROBADO },
