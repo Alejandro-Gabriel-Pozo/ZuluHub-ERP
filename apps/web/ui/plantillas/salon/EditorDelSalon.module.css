@@ -147,8 +147,8 @@
 }
 
 .figura[data-elegida="si"] .marco {
-  fill: color-mix(in srgb, var(--brand-primary) 10%, transparent);
-  stroke: var(--brand-primary);
+  fill: color-mix(in srgb, var(--accion-primaria-fondo) 10%, transparent);
+  stroke: var(--accion-primaria-fondo);
   stroke-width: 3;
 }
 
@@ -186,7 +186,7 @@
 }
 
 .mesa[data-estado="OCUPADA"] {
-  fill: var(--brand-primary);
+  fill: var(--accion-primaria-fondo);
   stroke: var(--color-texto);
 }
 
@@ -205,7 +205,7 @@
 }
 
 .numero[data-sobre="si"] {
-  fill: var(--brand-on-primary);
+  fill: var(--accion-primaria-texto);
 }
 
 .rotulo {
