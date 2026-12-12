@@ -267,6 +267,39 @@ describe.skipIf(base === null)(
       });
     });
 
+    it("B6: tocar solo la ocupación (liberarla o sumar otra) sin tocar el bloqueo tampoco se confirma: la habitación no queda libre con el bloqueo vigente", async () => {
+      await conAppDe(b(), m, async (s) => {
+        const hab = await habitacion(s);
+        const bloqueo = await bloqueoCompleto(s, hab);
+        acepta(await diferidos(s));
+        acepta(await s.intentar("set constraints all deferred"));
+        acepta(
+          await s.intentar(
+            "update ocupacion_de_agenda set vigente = false, liberada_en = $2, motivo_de_liberacion = 'BLOQUEO_LEVANTADO' where bloqueo_id = $1",
+            [bloqueo, AHORA],
+          ),
+        );
+        const r = await diferidos(s);
+        expect(!r.ok && r.restriccion).toBe("ocupacion_con_bloqueo");
+      });
+      await conAppDe(b(), m, async (s) => {
+        const hab = await habitacion(s);
+        const bloqueo = await bloqueoCompleto(s, hab, "2026-12-20", "2026-12-23");
+        acepta(await diferidos(s));
+        acepta(await s.intentar("set constraints all deferred"));
+        // Una ocupación de más dentro del bloqueo, ya cubierto por la vigente: la exclusión la frena en el acto, así que se libera la vigente y se la reemplaza por una más corta.
+        acepta(
+          await s.intentar(
+            "update ocupacion_de_agenda set vigente = false, liberada_en = $2, motivo_de_liberacion = 'BLOQUEO_LEVANTADO' where bloqueo_id = $1",
+            [bloqueo, AHORA],
+          ),
+        );
+        acepta(await ocupar(s, bloqueo, hab, "2026-12-20", "2026-12-22"));
+        const r = await diferidos(s);
+        expect(!r.ok && r.restriccion).toBe("ocupacion_con_bloqueo");
+      });
+    });
+
     it("B3: la ocupación nace vigente y pasa UNA sola vez a liberada, con motivo de la lista; nada más cambia", async () => {
       await conAppDe(b(), m, async (s) => {
         const hab = await habitacion(s);

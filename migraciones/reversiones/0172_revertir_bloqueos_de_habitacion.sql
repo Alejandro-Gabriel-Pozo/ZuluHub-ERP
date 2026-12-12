@@ -29,9 +29,11 @@ END
 $$;
 
 -- De la hoja a la raíz (la ocupación apunta al bloqueo); antes, los disparadores que frenan DELETE y TRUNCATE aun al dueño. Después, sus funciones.
+DROP TRIGGER IF EXISTS ocupacion_con_bloqueo ON public.ocupacion_de_agenda;
 DROP TRIGGER IF EXISTS ocupacion_sin_borrado ON public.ocupacion_de_agenda;
 DROP TRIGGER IF EXISTS ocupacion_sin_truncate ON public.ocupacion_de_agenda;
 DROP TABLE public.ocupacion_de_agenda;
+DROP TRIGGER IF EXISTS bloqueo_con_ocupacion ON public.bloqueo;
 DROP TRIGGER IF EXISTS bloqueo_sin_borrado ON public.bloqueo;
 DROP TRIGGER IF EXISTS bloqueo_sin_truncate ON public.bloqueo;
 DROP TABLE public.bloqueo;

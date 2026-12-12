@@ -23,7 +23,7 @@
 --      Argentina del pedido; la base no lee el reloj).
 --  B5. «Levantar» fija `levantado_desde` = el mayor entre hoy y `desde` (lo calcula el caso de uso): las noches ya pasadas quedan bloqueadas. Es una sola vez (`bloqueo_ya_levantado`);
 --      levantar de nuevo no cambia nada (lo resuelve el caso de uso por estado).
---  B6. `bloqueo_con_ocupacion` (diferido al COMMIT): las ocupaciones vigentes de un bloqueo son exactamente sus noches efectivas `[desde, levantado_desde o hasta)`. Levantar libera la ocupación
+--  B6. `bloqueo_con_ocupacion` y `ocupacion_con_bloqueo` (diferidos al COMMIT, uno por tabla): las ocupaciones vigentes de un bloqueo son exactamente sus noches efectivas `[desde, levantado_desde o hasta)`. Levantar libera la ocupación
 --      entera y, si ya habían pasado noches, crea otra con esas noches pasadas, en la misma transacción.
 
 DO $$
@@ -204,24 +204,31 @@ BEGIN
 END
 $$;
 
--- B6 (diferido al COMMIT): las ocupaciones vigentes de un bloqueo son exactamente sus noches efectivas.
+-- B6 (diferido al COMMIT): las ocupaciones vigentes de un bloqueo son exactamente sus noches efectivas. Se verifica desde las DOS tablas (defensa en profundidad): quien libera o inserta una
+-- ocupación sin tocar el bloqueo, aunque tenga el permiso de columna, no puede dejar la habitación libre con el bloqueo vigente. Lleva el nombre del disparador que lo detecta.
 CREATE FUNCTION bloqueo_verificar_ocupacion() RETURNS trigger LANGUAGE plpgsql
   SET search_path = pg_catalog, public, pg_temp AS
 $$
 DECLARE
+  v_bloqueo uuid;
   v_actual public.bloqueo%ROWTYPE;
   v_efectivas datemultirange;
   v_ocupadas datemultirange;
 BEGIN
+  IF TG_TABLE_NAME = 'bloqueo' THEN
+    v_bloqueo := NEW.id;
+  ELSE
+    v_bloqueo := NEW.bloqueo_id;
+  END IF;
   -- Se lee el bloqueo de ahora, no la fila del evento: un disparador diferido recibe la imagen de cuando se encoló (el alta ya no es lo vigente si después se levantó).
-  SELECT * INTO v_actual FROM public.bloqueo WHERE id = NEW.id AND empresa_id = NEW.empresa_id;
+  SELECT * INTO v_actual FROM public.bloqueo WHERE id = v_bloqueo AND empresa_id = NEW.empresa_id;
   v_efectivas := datemultirange(daterange(v_actual.desde, COALESCE(v_actual.levantado_desde, v_actual.hasta), '[)'));
   SELECT COALESCE(range_agg(o.noches), '{}'::datemultirange) INTO v_ocupadas
     FROM public.ocupacion_de_agenda o
-   WHERE o.bloqueo_id = NEW.id AND o.empresa_id = NEW.empresa_id AND o.vigente;
+   WHERE o.bloqueo_id = v_bloqueo AND o.empresa_id = NEW.empresa_id AND o.vigente;
   IF v_ocupadas IS DISTINCT FROM v_efectivas THEN
     RAISE EXCEPTION 'las noches ocupadas de un bloqueo son sus noches efectivas'
-      USING ERRCODE = '23514', CONSTRAINT = 'bloqueo_con_ocupacion';
+      USING ERRCODE = '23514', CONSTRAINT = TG_NAME;
   END IF;
   RETURN NULL;
 END
@@ -235,6 +242,8 @@ CREATE TRIGGER bloqueo_sin_truncate BEFORE TRUNCATE ON bloqueo FOR EACH STATEMEN
 CREATE CONSTRAINT TRIGGER bloqueo_con_ocupacion AFTER INSERT OR UPDATE ON bloqueo
   DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION bloqueo_verificar_ocupacion();
 
+CREATE CONSTRAINT TRIGGER ocupacion_con_bloqueo AFTER INSERT OR UPDATE ON ocupacion_de_agenda
+  DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION bloqueo_verificar_ocupacion();
 CREATE TRIGGER ocupacion_alta BEFORE INSERT ON ocupacion_de_agenda FOR EACH ROW EXECUTE FUNCTION ocupacion_validar_alta();
 CREATE TRIGGER ocupacion_cambio BEFORE UPDATE ON ocupacion_de_agenda FOR EACH ROW EXECUTE FUNCTION ocupacion_validar_cambio();
 CREATE TRIGGER ocupacion_sin_borrado BEFORE DELETE ON ocupacion_de_agenda FOR EACH ROW EXECUTE FUNCTION sin_borrado();

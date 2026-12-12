@@ -87,4 +87,5 @@ export const ERRORES_DE_RESERVAS_POR_RESTRICCION: Readonly<Record<string, string
   categoria_con_capacidad: "NO_TRADUCIDA",
   recurso_con_tipo: "NO_TRADUCIDA",
   bloqueo_con_ocupacion: "NO_TRADUCIDA",
+  ocupacion_con_bloqueo: "NO_TRADUCIDA",
 };
