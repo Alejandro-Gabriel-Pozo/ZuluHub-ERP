@@ -296,7 +296,7 @@ describe("la página de una sección", () => {
           atributos: m[1] ?? "",
           texto: m[2],
           campo: /name="([^"]*)"/.exec(m[1] ?? "")?.[1],
-          valor: /value="([^"]*)"/.exec(m[1] ?? "")?.[1],
+          producto: /id="oferta-de-producto-([^"]*)"/.exec(m[1] ?? "")?.[1],
           apagado: /\bdisabled\b/.test(m[1] ?? ""),
         }),
       );
@@ -305,7 +305,7 @@ describe("la página de una sección", () => {
       conVidriera(["productos.ver", "vidrieras.marcar_disponibilidad"]);
       responde("fuera", { ok: true, dato: { hayLocal: true, productoIds: new Set<string>() } });
       const botones = ofrecer(await html(RUTA, PROPS_DE_UNA()));
-      expect(botones.map((b) => [b.texto, b.valor, b.apagado])).toEqual([
+      expect(botones.map((b) => [b.texto, b.producto, b.apagado])).toEqual([
         ["No ofrecer hoy", "p1", false],
         ["No ofrecer hoy", "p2", false],
       ]);
@@ -315,7 +315,7 @@ describe("la página de una sección", () => {
       conVidriera(["productos.ver", "vidrieras.marcar_disponibilidad"]);
       responde("fuera", { ok: true, dato: { hayLocal: true, productoIds: new Set(["p2"]) } });
       const marcado = await html(RUTA, PROPS_DE_UNA());
-      expect(ofrecer(marcado).map((b) => [b.texto, b.valor])).toEqual([
+      expect(ofrecer(marcado).map((b) => [b.texto, b.producto])).toEqual([
         ["No ofrecer hoy", "p1"],
         ["Volver a ofrecer", "p2"],
       ]);

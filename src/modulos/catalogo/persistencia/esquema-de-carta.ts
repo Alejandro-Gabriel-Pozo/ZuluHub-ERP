@@ -111,10 +111,11 @@ export const COLUMNAS_DE_CARTA = {
     "producto_id",
     "sucursal_id",
     "oculto",
-    "fuera_de_carta",
     "actualizado_por",
     "actualizado_en",
     "version",
+    // 0174: la columna nueva va al final (un `ADD COLUMN` agrega al final de la tabla).
+    "fuera_de_carta",
   ],
 } as const;
 

@@ -462,6 +462,7 @@ describe.skipIf(base === null)("migración 0043: carta pública y botón «Ocult
         "carta_publica.rubro:SELECT",
         "carta_publica.sucursal_id:SELECT",
         "disponibilidad_de_producto.empresa_id:SELECT",
+        "disponibilidad_de_producto.fuera_de_carta:SELECT", // 0174
         "disponibilidad_de_producto.oculto:SELECT",
         "disponibilidad_de_producto.producto_id:SELECT",
         "disponibilidad_de_producto.sucursal_id:SELECT",
