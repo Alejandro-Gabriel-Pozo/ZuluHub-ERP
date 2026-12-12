@@ -1,10 +1,10 @@
 {
   "id": "DEC-RES-043",
   "fecha": "2026-12-12",
-  "quien": "sesión",
+  "quien": "padre",
   "tipo": "CLIENTE",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "Pantalla Cargar reserva con los textos y campos de la maqueta v1 aprobada: huésped una vez, una tarjeta por habitación, aviso de ocupantes que no bloquea; sin tarifa, seña ni cobro.",
   "que_cambia": "Cuando existan tarifas se sugiere el importe, y cuando el calendario lo pida se abre con habitación y día ya elegidos. Es solo de pantalla; sin dato ni migración.",
-  "donde": "Maqueta Cargar reserva v1 (artifact Wi4Dsgjag47refHGmcjtHg), aceptada por la orquestadora el 12/12/2026 (filas 173/174 del DDD). El documento queda solo del titular (DEC-RES-042)."
+  "donde": "Maqueta Cargar reserva v1 (artifact Wi4Dsgjag47refHGmcjtHg), aceptada por la orquestadora el 12/12/2026 (filas 173/174 del DDD) y confirmada en el PR tras revisión de código. El documento queda solo del titular (DEC-RES-042)."
 }
