@@ -10,5 +10,9 @@ export const DECLARACIONES_DE_CONSULTAS_DE_RESERVAS = {
   listarBloqueos: { accion: "bloqueos.ver" },
   listarEstadias: { accion: "estadias.ver" },
   verEstadia: { accion: "estadias.ver" },
+  verReserva: { accion: "estadias.ver" },
+  listarArmados: { accion: "armados.ver" },
+  listarCamas: { accion: "camas.ver" },
+  armadosDeLasHabitaciones: { accion: "habitaciones.ver" },
   disponibilidad: { accion: "habitaciones.ver" },
 } as const satisfies Record<string, DeclaracionDeCaso>;

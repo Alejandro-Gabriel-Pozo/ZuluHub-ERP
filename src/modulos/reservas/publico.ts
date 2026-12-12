@@ -41,6 +41,13 @@ export {
 } from "./dominio/disponibilidad";
 export type { Bloqueo, BloqueoDeLaLista } from "./persistencia/repositorio-de-bloqueos";
 export type {
+  Armado,
+  ArmadoDeLaHabitacion,
+  Cama,
+  CamaDelArmado,
+} from "./persistencia/repositorio-de-armados";
+export type { ArmadoParaLaLista, EntradaDeLaListaDeArmados } from "./consultas/armados";
+export type {
   Estadia,
   EstadiaDeLaLista,
   OcupacionDeEstadia,

@@ -1,7 +1,7 @@
 import type { Generated } from "kysely";
 
 /**
- * Las tablas de los tipos de habitación y las habitaciones (Reservas, PR-1; migración 0168), de los bloqueos con su ocupación de agenda (migración 0172) y de las estadías (migración 0173). En la base se llaman por su forma general (`categoria_de_recurso`, `recurso`) porque
+ * Las tablas de los tipos de habitación y las habitaciones (Reservas, PR-1; migración 0168), de los bloqueos con su ocupación de agenda (migración 0172) de las estadías (migración 0173) y de los armados y las camas (migración 0175). En la base se llaman por su forma general (`categoria_de_recurso`, `recurso`) porque
  * la reserva de otros recursos (una cabaña, una sala) va a reusarlas; acá el módulo las nombra como las ve el hotel. Las fechas (`date`) y las horas (`time`) se leen como texto
  * (`::text`): la conexión no tiene intérprete para esos tipos y una fecha civil nunca pasa por `Date`. La versión, la hora de cambio y la identidad las cuidan los disparadores.
  */
@@ -111,6 +111,10 @@ export type ReservasDb = {
     importe_pactado: string | null;
     moneda: Generated<string>;
     nota: string | null;
+    armado_id: string | null;
+    cama_id: string | null;
+    /** La reserva (cabecera) a la que pertenece; nula en una estadía suelta. Se fija solo al insertar. */
+    reserva_id: string | null;
     estado: Generated<string>;
     creada_por: string;
     dado_de_alta_en: Date;
@@ -126,5 +130,72 @@ export type ReservasDb = {
     creado_en: Generated<Date>;
     actualizado_en: Generated<Date>;
     version: Generated<number>;
+  };
+  armado: {
+    id: string;
+    empresa_id: string;
+    nombre: string;
+    plazas: number;
+    orden: Generated<number>;
+    activo: Generated<boolean>;
+    creado_por: string;
+    dado_de_alta_en: Date;
+    creado_en: Generated<Date>;
+    actualizado_en: Generated<Date>;
+    version: Generated<number>;
+  };
+  cama: {
+    id: string;
+    empresa_id: string;
+    nombre: string;
+    descripcion: string;
+    orden: Generated<number>;
+    activa: Generated<boolean>;
+    creada_por: string;
+    dada_de_alta_en: Date;
+    creado_en: Generated<Date>;
+    actualizado_en: Generated<Date>;
+    version: Generated<number>;
+  };
+  armado_cama: {
+    id: Generated<string>;
+    empresa_id: string;
+    armado_id: string;
+    cama_id: string;
+    orden: Generated<number>;
+    activa: Generated<boolean>;
+    creada_por: string;
+    dada_de_alta_en: Date;
+    creado_en: Generated<Date>;
+    actualizado_en: Generated<Date>;
+    version: Generated<number>;
+  };
+  habitacion_armado: {
+    id: Generated<string>;
+    empresa_id: string;
+    sucursal_id: string;
+    recurso_id: string;
+    armado_id: string;
+    activa: Generated<boolean>;
+    creada_por: string;
+    dada_de_alta_en: Date;
+    creado_en: Generated<Date>;
+    actualizado_en: Generated<Date>;
+    version: Generated<number>;
+  };
+  reserva: {
+    id: string;
+    empresa_id: string;
+    sucursal_id: string;
+    numero: number;
+    nota: string | null;
+    creada_por: string;
+    dada_de_alta_en: Date;
+    creado_en: Generated<Date>;
+  };
+  contador_de_reserva: {
+    empresa_id: string;
+    sucursal_id: string;
+    ultimo: number;
   };
 };

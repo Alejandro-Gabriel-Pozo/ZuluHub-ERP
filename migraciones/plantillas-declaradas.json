@@ -1,6 +1,11 @@
 {
   "formato": 1,
   "acciones": {
+    "armados.crear": ["ADMINISTRADOR", "GERENTE"],
+    "armados.desactivar": ["ADMINISTRADOR", "GERENTE"],
+    "armados.editar": ["ADMINISTRADOR", "GERENTE"],
+    "armados.reactivar": ["ADMINISTRADOR", "GERENTE"],
+    "armados.ver": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "articulos.controlar": ["ADMINISTRADOR", "GERENTE"],
     "articulos.dejar_de_controlar": ["ADMINISTRADOR", "GERENTE"],
     "bloqueos.crear": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
@@ -11,6 +16,11 @@
     "cajas.editar": ["ADMINISTRADOR", "GERENTE"],
     "cajas.reactivar": ["GERENTE"],
     "cajas.ver": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
+    "camas.crear": ["ADMINISTRADOR", "GERENTE"],
+    "camas.desactivar": ["ADMINISTRADOR", "GERENTE"],
+    "camas.editar": ["ADMINISTRADOR", "GERENTE"],
+    "camas.reactivar": ["ADMINISTRADOR", "GERENTE"],
+    "camas.ver": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "certificados.gestionar": ["GERENTE"],
     "cobros.corregir_medio": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "comandas.enviar": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],

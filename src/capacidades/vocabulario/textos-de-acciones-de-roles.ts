@@ -1,4 +1,5 @@
 import { nombreDeAccionDeRol } from "./nombre-de-accion-de-rol";
+import { TEXTOS_DE_ACCIONES_DE_ARMADOS } from "./textos-de-acciones-de-armados";
 import { TEXTOS_DE_ACCIONES_DE_ESTADIAS } from "./textos-de-acciones-de-estadias";
 import type { FuenteDeTexto } from "./uso-y-fuente-de-texto";
 
@@ -29,6 +30,7 @@ const nombre = (porDefecto: string, largoMaximo?: number, fuente: FuenteDeTexto 
 
 export const TEXTOS_DE_ACCIONES_DE_ROLES = {
   ...TEXTOS_DE_ACCIONES_DE_ESTADIAS,
+  ...TEXTOS_DE_ACCIONES_DE_ARMADOS,
   "roles.accion.usuarios.invitar": nombre("Invitar usuarios"),
   "roles.accion.usuarios.reenviar_invitacion": nombre("Reenviar una invitación"),
   "roles.accion.usuarios.apagar": nombre("Dar de baja a un usuario"),

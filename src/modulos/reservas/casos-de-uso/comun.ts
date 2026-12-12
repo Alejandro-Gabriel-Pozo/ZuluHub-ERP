@@ -60,7 +60,8 @@ export function hoyDelPedido(contexto: ContextoOperativo): Resultado<FechaCivil,
 
 type Constancia = Readonly<{
   accion: string;
-  entidad: "tipo_de_habitacion" | "habitacion" | "bloqueo" | "estadia";
+  entidad:
+    "tipo_de_habitacion" | "habitacion" | "bloqueo" | "estadia" | "armado" | "cama" | "reserva";
   entidadId: string;
   antes?: Readonly<Record<string, Dato>>;
   despues?: Readonly<Record<string, Dato>>;

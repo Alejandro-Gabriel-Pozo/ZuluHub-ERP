@@ -11,6 +11,7 @@ import {
   salidaAcortada,
 } from "../dominio/estadias";
 import type { Estadia } from "../persistencia/repositorio-de-estadias";
+import { exigirQueLaHabitacionAdmita } from "./armado-de-la-estadia";
 import { dejarConstancia, ES_UUID, hoyDelPedido, prepararCaso } from "./comun";
 import type { DependenciasDeReservas } from "./contrato";
 import type { ErrorDeReservas } from "./errores";
@@ -328,12 +329,13 @@ export function armarReprogramarEstadia(dependencias: DependenciasDeReservas) {
             return ok({ estadia: e, yaEstaba: true });
           }
           if (e.version !== entrada.versionEsperada) return err("VERSION_DESACTUALIZADA");
-          // Con el huésped adentro la salida tiene que seguir después de hoy: salir antes es registrar la salida.
-          if (enCasa && pedido.salida <= hoy.valor) return err("RANGO_DE_NOCHES_INVALIDO");
+          if (enCasa && pedido.salida <= hoy.valor) return err("RANGO_DE_NOCHES_INVALIDO"); // salir antes es registrar la salida
           const habitacion = await habitacionBloqueada(tx, contexto, entrada.habitacionId);
           if (!habitacion.ok) return habitacion;
           const h = habitacion.valor;
           if (h.sucursalId !== e.sucursalId) return err("HABITACION_DE_OTRA_SUCURSAL");
+          const admite = await exigirQueLaHabitacionAdmita(tx, contexto, h.id, e.armadoId);
+          if (!admite.ok) return admite; // con armado, la habitación nueva tiene que admitirlo
           // Desde cuándo rige la habitación nueva: con el huésped adentro, desde hoy; si no, desde la entrada.
           const desdeCuando = enCasa ? hoy.valor : pedido.entrada;
           if (desdeCuando < h.activoDesde) return err("HABITACION_AUN_NO_ACTIVA");
@@ -391,6 +393,7 @@ export function armarReprogramarEstadia(dependencias: DependenciasDeReservas) {
         "RANGO_DE_NOCHES_INVALIDO",
         "ESTADIA_CERRADA",
         "ENTRADA_YA_REGISTRADA",
+        "HABITACION_NO_ADMITE_ARMADO",
       ],
     );
   };

@@ -22,6 +22,11 @@ export type Estadia = Readonly<{
   /** Texto decimal con punto (ADR-006), en pesos; `null` si no se pactó. */
   importePactado: string | null;
   nota: string | null;
+  /** El armado y la cama elegidos (opcionales: sin especificar). */
+  armadoId: string | null;
+  camaId: string | null;
+  /** La reserva (cabecera) de la que forma parte; `null` en una estadía suelta. */
+  reservaId: string | null;
   estado: EstadoDeEstadia;
   creadaPor: string;
   motivoDeCancelacion: string | null;
@@ -35,6 +40,10 @@ export type AltaDeEstadia = Readonly<{
   entrada: string;
   salida: string;
   datos: DatosDeLaEstadia;
+  armadoId: string | null;
+  camaId: string | null;
+  /** Solo al dar de alta: la reserva ya existe (su número ya es definitivo). */
+  reservaId?: string | null;
   creadaPor: string;
   dadaDeAltaEn: Date;
 }>;
@@ -98,6 +107,8 @@ export interface RepositorioDeEstadias {
   /** Las noches de la ocupación, `[desde, hasta)`. Una superposición con otra ocupación vigente de la habitación sale como `Superposicion`. */
   ocupar(empresa: EmpresaId, ocupacion: AltaDeOcupacionDeEstadia): Promise<void>;
   porId(empresa: EmpresaId, id: string): Promise<Estadia | null>;
+  /** Las estadías de una reserva, por id ascendente. */
+  delaReserva(empresa: EmpresaId, reservaId: string): Promise<readonly Estadia[]>;
   /** La estadía tomada `FOR UPDATE`: dos cambios a la vez sobre ella se serializan. */
   bloquear(empresa: EmpresaId, id: string): Promise<Estadia | null>;
   /** Los tramos vigentes de la estadía, por noche. */
@@ -125,6 +136,13 @@ export interface RepositorioDeEstadias {
     id: string,
     versionEsperada: number,
     cambio: Readonly<{ habitacionId: string; entrada: string; salida: string }>,
+  ): Promise<Estadia | null>;
+  /** Cambia el armado y la cama de una estadía abierta (`null` = sin especificar). `null` si la versión ya no es la esperada o ya no está abierta. */
+  cambiarArmadoYCama(
+    empresa: EmpresaId,
+    id: string,
+    versionEsperada: number,
+    cambio: Readonly<{ armadoId: string | null; camaId: string | null }>,
   ): Promise<Estadia | null>;
   /** CONFIRMADA → EN_CASA. `null` si ya no estaba confirmada. */
   registrarEntrada(
