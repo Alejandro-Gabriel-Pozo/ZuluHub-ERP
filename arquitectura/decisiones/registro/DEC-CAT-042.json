@@ -5,6 +5,6 @@
   "tipo": "CLIENTE",
   "estado": "PENDIENTE_DE_OK",
   "decision": "En «Portal», con la B se van los campos Izquierda, Arriba, Ancho y Alto: la zona nace con una caja por defecto y se acomoda arrastrándola en la vista previa, que sube.",
-  "que_cambia": "Cada sucursal en la B es una fila corta. La caja mide 30 % × 22 % y ocupa el primer lugar libre de una grilla de 3 × 4. Sin imagen guardada las cajas no se arrastran. Servidor y base no cambian.",
+  "que_cambia": "Cada sucursal en la B es una fila corta. La caja mide 30 % por 22 % y ocupa el primer lugar libre de una grilla de 3 por 4. Sin imagen guardada las cajas no se arrastran. Servidor y base no cambian.",
   "donde": "src/capacidades/vocabulario/textos-del-portal.ts (se van portal.izquierda, arriba, ancho y alto); maqueta aprobada el 12/12/2026 vía Padre"
 }
