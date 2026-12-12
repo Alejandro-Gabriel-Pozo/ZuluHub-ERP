@@ -11,7 +11,11 @@ import {
 } from "../dominio/figuras";
 import type { FiguraDeSalon } from "../persistencia/repositorio-de-figuras";
 import { celdasDeMesa, type CasillaDeMesa } from "../dominio/celdas";
-import { validarMesasDelPlano, type CambioDeMesaDelPlano } from "./mesas-en-el-plano";
+import {
+  SILLAS_DE_UNA_MESA_NUEVA_DEL_PLANO,
+  validarMesasDelPlano,
+  type CambioDeMesaDelPlano,
+} from "./mesas-en-el-plano";
 import { exigirAlcance, exigirUuid, prepararComando, traducir } from "./comun";
 import type { DependenciasDeSalon, TxDeSalon } from "./contrato";
 import type { ErrorDeSalon } from "./errores";
@@ -99,7 +103,8 @@ async function guardar(
     return err("PLANO_PEDIDO_INVALIDO");
   }
   const cambiosDeMesas = todos.filter(
-    (c): c is CambioDeMesaDelPlano => c.accion === "MOVER_MESA" || c.accion === "QUITAR_MESA",
+    (c): c is CambioDeMesaDelPlano =>
+      c.accion === "CREAR_MESA" || c.accion === "CAMBIAR_MESA" || c.accion === "QUITAR_MESA",
   );
   const cambios = todos.filter((c): c is CambioDelPlano => !cambiosDeMesas.includes(c as never));
   const idsDelPedido = [...cambios.map((c) => c.figuraId), ...cambiosDeMesas.map((c) => c.mesaId)];
@@ -227,11 +232,14 @@ async function guardar(
     }
   }
   const salidaDeMesas = (trabajosEscritos: boolean) => [
-    ...deMesas.valor.trabajos.map((t) => ({
-      mesaId: t.mesa.id,
-      version: trabajosEscritos ? t.mesa.version + 1 : t.mesa.version,
-      yaExistia: false,
-    })),
+    ...deMesas.valor.trabajos.map((t) => {
+      if (t.tipo === "CREAR") return { mesaId: t.id, version: 1, yaExistia: false };
+      return {
+        mesaId: t.mesa.id,
+        version: trabajosEscritos ? t.mesa.version + 1 : t.mesa.version,
+        yaExistia: false,
+      };
+    }),
     ...[...deMesas.valor.yaEstaban.values()].map((m) => ({
       mesaId: m.id,
       version: m.version,
@@ -267,7 +275,9 @@ async function guardar(
   }
   for (const t of deMesas.valor.trabajos) {
     if (t.tipo === "QUITAR") casillasDeMesas.delete(t.mesa.id);
-    else casillasDeMesas.set(t.mesa.id, { numero: t.mesa.numero, casillas: t.casillas });
+    else if (t.tipo === "CREAR") {
+      casillasDeMesas.set(t.id, { numero: t.numero, casillas: t.casillas });
+    } else casillasDeMesas.set(t.mesa.id, { numero: t.numero, casillas: t.casillas });
   }
   const clave = (c: CasillaDeMesa) => `${String(c.columna)},${String(c.fila)}`;
   for (const t of trabajos) {
@@ -284,9 +294,10 @@ async function guardar(
   }
   for (const t of deMesas.valor.trabajos) {
     if (t.tipo === "QUITAR") continue;
+    const idDeLaMesa = t.tipo === "CREAR" ? t.id : t.mesa.id;
     const propias = new Set(t.casillas.map(clave));
     const otras = [...casillasDeMesas.entries()]
-      .filter(([id, m]) => id !== t.mesa.id && m.casillas.some((c) => propias.has(clave(c))))
+      .filter(([id, m]) => id !== idDeLaMesa && m.casillas.some((c) => propias.has(clave(c))))
       .map(([, m]) => m.numero)
       .sort((a, b) => a - b);
     if (otras.length > 0) return err({ error: "MESA_SUPERPUESTA", numeros: otras });
@@ -297,6 +308,7 @@ async function guardar(
 
   // 4. Se escribe: primero se libera lo que se quita o se mueve, después se ocupa lo nuevo.
   for (const t of deMesas.valor.trabajos) {
+    if (t.tipo === "CREAR") continue;
     const hecho =
       t.tipo === "QUITAR"
         ? await tx.mesas.fijarActiva(empresaId, t.mesa.id, false, t.mesa.version)
@@ -304,7 +316,7 @@ async function guardar(
             empresaId,
             t.mesa.id,
             {
-              numero: t.mesa.numero,
+              numero: t.numero,
               forma: t.mesa.forma,
               tamano: t.mesa.tamano,
               columna: t.columna,
@@ -385,6 +397,38 @@ async function guardar(
         antes: { activa: true },
         despues: { activa: false },
       });
+    } else if (t.tipo === "CREAR") {
+      const insertada = await tx.mesas.insertar(empresaId, {
+        id: t.id,
+        sucursalId: sucursal,
+        numero: t.numero,
+        forma: t.forma,
+        tamano: t.tamano,
+        columna: t.columna,
+        fila: t.fila,
+        creadaPor: persona,
+        creadaEn: contexto.ahora,
+        sillas: SILLAS_DE_UNA_MESA_NUEVA_DEL_PLANO,
+      });
+      // Sin insertar y sin existir en esta empresa: el id es de otra. No se toca nada y no se revela que existe.
+      if (!insertada) return err("PLANO_PEDIDO_INVALIDO");
+      await tx.mesas.ocuparCasillas(empresaId, sucursal, t.id, t.casillas);
+      await tx.auditoria.registrar({
+        empresaId,
+        actorPersonaId: persona,
+        accion: "MESA_CREADA",
+        entidad: "mesa",
+        entidadId: t.id,
+        despues: {
+          sucursalId: sucursal,
+          numero: t.numero,
+          forma: t.forma,
+          tamano: t.tamano,
+          columna: t.columna,
+          fila: t.fila,
+          sillas: SILLAS_DE_UNA_MESA_NUEVA_DEL_PLANO,
+        },
+      });
     } else {
       await tx.mesas.ocuparCasillas(empresaId, sucursal, t.mesa.id, t.casillas);
       await tx.auditoria.registrar({
@@ -393,8 +437,8 @@ async function guardar(
         accion: "MESA_EDITADA",
         entidad: "mesa",
         entidadId: t.mesa.id,
-        antes: { columna: t.mesa.columna, fila: t.mesa.fila },
-        despues: { columna: t.columna, fila: t.fila },
+        antes: { numero: t.mesa.numero, columna: t.mesa.columna, fila: t.mesa.fila },
+        despues: { numero: t.numero, columna: t.columna, fila: t.fila },
       });
     }
   }
