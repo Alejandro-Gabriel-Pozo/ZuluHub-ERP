@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-040",
+  "fecha": "2026-12-12",
+  "quien": "sesión",
+  "tipo": "DATOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: se omite solo la línea con período y precio unitario exactamente cero, y un ticket sin período no se toca; el comprobante no guarda el renglón omitido.",
+  "que_cambia": "Una línea de precio mínimo cuyo importe redondea a cero sí se manda, para no cambiar el total exacto. La cortesía de un restaurante sigue como hoy. Revertir: ampliar a todos los tickets o dejar de omitir, en una línea.",
+  "donde": "PR-FIS-precio-en-factura-y-formato-configurable-DISENO.md §3.5 y §4.3 (perfil alojamiento); src/modulos/ventas/dominio/renglones-de-la-factura.ts"
+}
