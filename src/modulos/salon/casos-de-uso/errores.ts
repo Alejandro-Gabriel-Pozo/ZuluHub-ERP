@@ -53,6 +53,7 @@ export type ErrorDeSalon =
   | "FIGURA_NO_ENCONTRADA"
   | "FIGURA_INACTIVA"
   | "FIGURA_SUPERPUESTA"
+  | "MESA_PISA_UNA_FIGURA"
   | Readonly<{ error: "FIGURA_PISA_UNA_MESA"; numeros: readonly number[] }>
   | "PLANO_PEDIDO_INVALIDO"
   /** Dos guardados a la vez pidieron la misma casilla: la única de la base dejó pasar a uno. */

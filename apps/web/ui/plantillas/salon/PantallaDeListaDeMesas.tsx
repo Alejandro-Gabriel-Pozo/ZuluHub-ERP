@@ -12,6 +12,8 @@ export type PropsDePantallaDeListaDeMesas = Readonly<{
   lista: ListaDeMesasArmada | null;
   /** La acción de «Desactivar» o «Reactivar» de cada mesa, ya ligada a ella. */
   accionDeEstado: (mesaId: string, reactivar: boolean) => AccionDeFormulario;
+  /** «Armar el salón»: el enlace al editor del plano, solo para quien puede administrar las mesas; `null` si no. */
+  enlaceAlEditor?: Readonly<{ href: string; texto: string }> | null;
   /** El error ya pintado (la página lo arma con el catálogo y la referencia). */
   error?: ReactNode;
 }>;
@@ -24,6 +26,7 @@ export type PropsDePantallaDeListaDeMesas = Readonly<{
 export function PantallaDeListaDeMesas({
   lista,
   accionDeEstado,
+  enlaceAlEditor = null,
   error,
 }: PropsDePantallaDeListaDeMesas) {
   return (
@@ -34,6 +37,11 @@ export function PantallaDeListaDeMesas({
           {lista.nueva === null ? null : (
             <div>
               <EnlaceDeAccion href={lista.nueva.href}>{lista.nueva.texto}</EnlaceDeAccion>
+            </div>
+          )}
+          {enlaceAlEditor === null ? null : (
+            <div>
+              <EnlaceDeAccion href={enlaceAlEditor.href}>{enlaceAlEditor.texto}</EnlaceDeAccion>
             </div>
           )}
           {lista.capacidad === null ? null : (

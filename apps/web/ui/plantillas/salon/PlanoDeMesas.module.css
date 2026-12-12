@@ -146,3 +146,16 @@ a.contenido:focus-visible {
   fill: var(--color-info-suave);
   stroke-dasharray: 2 4;
 }
+
+/* Las figuras del salón van detrás de las mesas y ocupan todo el marco; no reciben toques. */
+.figuras {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.figuras svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

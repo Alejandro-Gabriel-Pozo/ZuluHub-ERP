@@ -520,4 +520,262 @@ describe.skipIf(base === null)("salón: figuras del plano", () => {
       ok: false,
     });
   });
+
+  describe("mesas dentro del guardado del plano (PR 3)", () => {
+    const numeroDe = new Map<string, number>();
+    const mesa = (e2: EscenarioDeVentas, numero: number, columna: number, fila: number) => {
+      const id = nuevoId();
+      numeroDe.set(id, numero);
+      return m.salon
+        .crearMesa(e2.gerente, {
+          mesaId: id,
+          sucursalId: e2.sucursal,
+          numero,
+          forma: "CUADRADA",
+          tamano: "CHICA",
+          sillas: 4,
+          columna,
+          fila,
+        })
+        .then((r) => {
+          valorDe(r);
+          return id;
+        });
+    };
+    const pedir = (e2: EscenarioDeVentas, cambios: readonly object[], contexto = e2.gerente) =>
+      m.salon.guardarElPlano(contexto, { sucursalId: e2.sucursal, cambios: cambios as never });
+    const mover = (mesaId: string, versionEsperada: number, columna: number, fila: number) =>
+      ({
+        accion: "CAMBIAR_MESA",
+        mesaId,
+        versionEsperada,
+        numero: numeroDe.get(mesaId) ?? 1,
+        columna,
+        fila,
+      }) as const;
+
+    it("mover una mesa libre y crear una figura en su lugar anterior, en el mismo guardado: se guarda todo, con auditoría", async () => {
+      const e2 = await m.escenario();
+      const id = await mesa(e2, 1, 1, 1);
+      const figura = nuevoId();
+      const r = valorDe(await pedir(e2, [mover(id, 1, 6, 6), alta(figura, "BARRA", 1, 1, 2, 2)]));
+      expect(r.mesas).toEqual([{ mesaId: id, version: 2, yaExistia: false }]);
+      expect(
+        await m.contar(
+          "select count(*) as n from mesa_celda where mesa_id = $1 and activa and columna in (6,7) and fila in (6,7)",
+          [id],
+        ),
+      ).toBe(4);
+      expect(
+        await m.contar("select count(*) as n from mesa_celda where mesa_id = $1 and activa", [id]),
+      ).toBe(4);
+      expect(
+        (await m.auditoria(e2.empresa, "MESA_EDITADA")).filter((a) => a["entidad_id"] === id),
+      ).toHaveLength(1);
+      // Repetir el mismo guardado no duplica nada.
+      const otra = valorDe(
+        await pedir(e2, [mover(id, 1, 6, 6), alta(figura, "BARRA", 1, 1, 2, 2)]),
+      );
+      expect(otra.mesas).toEqual([{ mesaId: id, version: 2, yaExistia: true }]);
+      expect(otra.figuras).toEqual([{ figuraId: figura, version: 1, yaExistia: true }]);
+    });
+
+    it("NO se mueve ni se quita una mesa con cuenta abierta (MESA_CON_CUENTA) y no se guarda nada del pedido", async () => {
+      const e2 = await m.escenario();
+      const id = await mesa(e2, 2, 1, 1);
+      valorDe(
+        await m.casos.abrirCuenta(e2.gerente, {
+          cuentaId: nuevoId(),
+          sucursalId: e2.sucursal,
+          ancla: { tipo: "salon.mesa", id },
+        }),
+      );
+      const figura = nuevoId();
+      expect(await pedir(e2, [alta(figura, "BARRA", 8, 8, 2, 1), mover(id, 1, 6, 6)])).toEqual({
+        ok: false,
+        error: "MESA_CON_CUENTA",
+      });
+      expect(await pedir(e2, [{ accion: "QUITAR_MESA", mesaId: id, versionEsperada: 1 }])).toEqual({
+        ok: false,
+        error: "MESA_CON_CUENTA",
+      });
+      expect(
+        await m.contar("select count(*) as n from figura_de_salon where id = $1", [figura]),
+      ).toBe(0);
+      expect(
+        await m.contar(
+          "select count(*) as n from mesa where id = $1 and columna = 1 and fila = 1 and activa",
+          [id],
+        ),
+      ).toBe(1);
+    });
+
+    it("quitar una mesa libre la desactiva y libera su lugar; una mesa ya quitada no se vuelve a quitar ni audita", async () => {
+      const e2 = await m.escenario();
+      const id = await mesa(e2, 3, 4, 4);
+      const quitar = { accion: "QUITAR_MESA", mesaId: id, versionEsperada: 1 };
+      expect(valorDe(await pedir(e2, [quitar])).mesas).toEqual([
+        { mesaId: id, version: 2, yaExistia: false },
+      ]);
+      expect(
+        await m.contar("select count(*) as n from mesa_celda where mesa_id = $1 and activa", [id]),
+      ).toBe(0);
+      const antes = (await m.auditoria(e2.empresa, "MESA_DESACTIVADA")).length;
+      expect(valorDe(await pedir(e2, [quitar])).mesas).toEqual([
+        { mesaId: id, version: 2, yaExistia: true },
+      ]);
+      expect((await m.auditoria(e2.empresa, "MESA_DESACTIVADA")).length).toBe(antes);
+      valorDe(await pedir(e2, [alta(nuevoId(), "BARRA", 4, 4, 2, 1)]));
+    });
+
+    it("una mesa no se mueve sobre una figura ni sobre otra mesa, ni fuera del salón; con la versión vieja, VERSION_DESACTUALIZADA; el operador no guarda", async () => {
+      const e2 = await m.escenario();
+      const a = await mesa(e2, 4, 1, 1);
+      await mesa(e2, 5, 5, 5);
+      valorDe(await pedir(e2, [alta(nuevoId(), "PARED", 9, 1, 1, 3)]));
+      expect(await pedir(e2, [mover(a, 1, 8, 1)])).toEqual({
+        ok: false,
+        error: "MESA_PISA_UNA_FIGURA",
+      });
+      expect(await pedir(e2, [mover(a, 1, 6, 6)])).toEqual({
+        ok: false,
+        error: { error: "MESA_SUPERPUESTA", numeros: [5] },
+      });
+      expect(await pedir(e2, [mover(a, 1, 14, 9)])).toEqual({
+        ok: false,
+        error: "MESA_FUERA_DEL_SALON",
+      });
+      valorDe(await pedir(e2, [mover(a, 1, 11, 6)]));
+      expect(await pedir(e2, [mover(a, 1, 11, 7)])).toEqual({
+        ok: false,
+        error: "VERSION_DESACTUALIZADA",
+      });
+      expect(await pedir(e2, [mover(a, 2, 11, 7)], e2.operador)).toMatchObject({
+        ok: false,
+        error: "SIN_PERMISO",
+      });
+      // Una mesa de otra sucursal o empresa es inexistente.
+      const otra = await m.escenario();
+      expect(await pedir(otra, [mover(a, 2, 11, 7)])).toEqual({
+        ok: false,
+        error: "MESA_NO_ENCONTRADA",
+      });
+    });
+
+    it("crear mesas desde el plano: idempotente por id, con 4 sillas, número único también entre las desactivadas y con la forma y el tamaño de la lista", async () => {
+      const e2 = await m.escenario();
+      const id = nuevoId();
+      const crear = (
+        mesaId: string,
+        numero: number,
+        columna: number,
+        fila: number,
+        forma = "REDONDA",
+        tamano = "CHICA",
+      ) => ({ accion: "CREAR_MESA", mesaId, numero, forma, tamano, columna, fila }) as const;
+      expect(valorDe(await pedir(e2, [crear(id, 11, 3, 3)])).mesas).toEqual([
+        { mesaId: id, version: 1, yaExistia: false },
+      ]);
+      expect(await m.contar("select sillas as n from mesa where id = $1", [id])).toBe(4);
+      expect(
+        await m.contar("select count(*) as n from mesa_celda where mesa_id = $1 and activa", [id]),
+      ).toBe(4);
+      // Repetir el mismo guardado: una sola mesa y una sola auditoría.
+      expect(valorDe(await pedir(e2, [crear(id, 11, 3, 3)])).mesas).toEqual([
+        { mesaId: id, version: 1, yaExistia: true },
+      ]);
+      expect(await m.contar("select count(*) as n from mesa where id = $1", [id])).toBe(1);
+      expect(
+        (await m.auditoria(e2.empresa, "MESA_CREADA")).filter((a) => a["entidad_id"] === id),
+      ).toHaveLength(1);
+      // Mismo id con otros datos, número repetido, forma desconocida, fuera del salón o sobre otra mesa.
+      expect(await pedir(e2, [crear(id, 11, 8, 8)])).toEqual({
+        ok: false,
+        error: "MESA_ID_EN_USO",
+      });
+      expect(await pedir(e2, [crear(nuevoId(), 11, 8, 8)])).toEqual({
+        ok: false,
+        error: "NUMERO_DE_MESA_EN_USO",
+      });
+      expect(await pedir(e2, [crear(nuevoId(), 12, 8, 8, "OVAL")])).toEqual({
+        ok: false,
+        error: "FORMA_INVALIDA",
+      });
+      expect(await pedir(e2, [crear(nuevoId(), 12, 14, 9)])).toEqual({
+        ok: false,
+        error: "MESA_FUERA_DEL_SALON",
+      });
+      expect(await pedir(e2, [crear(nuevoId(), 100, 8, 8)])).toEqual({
+        ok: false,
+        error: "NUMERO_DE_MESA_INVALIDO",
+      });
+      expect(await pedir(e2, [crear(nuevoId(), 12, 4, 4)])).toEqual({
+        ok: false,
+        error: { error: "MESA_SUPERPUESTA", numeros: [11] },
+      });
+      // El número de una mesa quitada sigue reservado.
+      valorDe(await pedir(e2, [{ accion: "QUITAR_MESA", mesaId: id, versionEsperada: 1 }]));
+      expect(await pedir(e2, [crear(nuevoId(), 11, 8, 8)])).toEqual({
+        ok: false,
+        error: "NUMERO_DE_MESA_EN_USO",
+      });
+      // Todo o nada: una mesa buena y otra repetida no dejan ninguna.
+      const buena = nuevoId();
+      expect(await pedir(e2, [crear(buena, 13, 8, 8), crear(nuevoId(), 11, 11, 8)])).toEqual({
+        ok: false,
+        error: "NUMERO_DE_MESA_EN_USO",
+      });
+      expect(await m.contar("select count(*) as n from mesa where id = $1", [buena])).toBe(0);
+    });
+
+    it("cambiar el número de una mesa libre; dos mesas con el mismo número no se guardan; con cuenta abierta se rechaza", async () => {
+      const e2 = await m.escenario();
+      const a = await mesa(e2, 20, 1, 1);
+      await mesa(e2, 21, 5, 1);
+      const renumerar = (
+        id: string,
+        version: number,
+        numero: number,
+        columna: number,
+        fila: number,
+      ) =>
+        ({
+          accion: "CAMBIAR_MESA",
+          mesaId: id,
+          versionEsperada: version,
+          numero,
+          columna,
+          fila,
+        }) as const;
+      expect(await pedir(e2, [renumerar(a, 1, 21, 1, 1)])).toEqual({
+        ok: false,
+        error: "NUMERO_DE_MESA_EN_USO",
+      });
+      valorDe(await pedir(e2, [renumerar(a, 1, 22, 1, 1)]));
+      expect(await m.contar("select numero as n from mesa where id = $1", [a])).toBe(22);
+      valorDe(
+        await m.casos.abrirCuenta(e2.gerente, {
+          cuentaId: nuevoId(),
+          sucursalId: e2.sucursal,
+          ancla: { tipo: "salon.mesa", id: a },
+        }),
+      );
+      expect(await pedir(e2, [renumerar(a, 2, 23, 1, 1)])).toEqual({
+        ok: false,
+        error: "MESA_CON_CUENTA",
+      });
+    });
+
+    it("dos mesas intercambian su lugar en un mismo guardado", async () => {
+      const e2 = await m.escenario();
+      const a = await mesa(e2, 6, 1, 1);
+      const b = await mesa(e2, 7, 5, 1);
+      valorDe(await pedir(e2, [mover(a, 1, 5, 1), mover(b, 1, 1, 1)]));
+      const filas = await m.dueno.query(
+        "select id, columna from mesa where empresa_id = $1 order by columna",
+        [e2.empresa],
+      );
+      expect(filas.rows.map((f: { id: string }) => f.id)).toEqual([b, a]);
+    });
+  });
 });

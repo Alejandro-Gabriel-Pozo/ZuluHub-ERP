@@ -202,4 +202,47 @@ describe("PlanoDelSalon", () => {
       await unmount();
     }
   });
+
+  describe("con figuras del salón", () => {
+    const FIGURAS = [
+      { id: "f1", tipo: "BARRA", columna: 5, fila: 1, ancho: 5, alto: 2 },
+      { id: "f2", tipo: "PUERTA", columna: 14, fila: 9, ancho: 1, alto: 1 },
+      { id: "f3", tipo: "INVENTADA", columna: 1, fila: 1, ancho: 1, alto: 1 },
+      { id: "f4", tipo: "PARED", columna: 14, fila: 1, ancho: 3, alto: 1 },
+    ];
+    const conFiguras = () => {
+      const plano = armarElMapa({}, MESAS, null, MEDIDAS_DE_PRUEBA, FIGURAS).plano;
+      if (plano === null) throw new Error("plano");
+      return plano;
+    };
+    const dibujo = () => document.querySelector("li[aria-hidden='true'] > svg") as SVGSVGElement;
+
+    it("dibuja solo las figuras de un tipo conocido y dentro del salón, detrás de las mesas, sin sumar enlaces ni texto para el lector, y pasa axe", async () => {
+      await page.viewport(390, 900);
+      await render(<PlanoDelSalon vivo={conFiguras()} />);
+      // La barra y la puerta se dibujan; la de tipo desconocido y la pared que se sale de la cuadrícula, no.
+      expect(dibujo().querySelectorAll(":scope > g > g")).toHaveLength(2);
+      expect(page.getByRole("link").elements()).toHaveLength(0);
+      expect(dibujo().textContent).toBe("");
+      expect(await violacionesDeAccesibilidad()).toEqual([]);
+    });
+
+    it("las figuras giran con el plano: al mirar desde otro lado el dibujo cambia de proporción y vuelve al volver", async () => {
+      await render(<PlanoDelSalon vivo={conFiguras()} />);
+      const [vw0, vh0] = (dibujo().getAttribute("viewBox") ?? "").split(" ").slice(2).map(Number);
+      await userEvent.click(page.getByRole("button", { name: "Desde la izquierda" }));
+      const [vw1, vh1] = (dibujo().getAttribute("viewBox") ?? "").split(" ").slice(2).map(Number);
+      expect([vw1, vh1]).toEqual([vh0, vw0]);
+      expect(dibujo().querySelector(":scope > g")?.getAttribute("transform")).toContain(
+        "rotate(90)",
+      );
+      await userEvent.click(page.getByRole("button", { name: "Desde abajo" }));
+      expect(dibujo().getAttribute("viewBox")).toBe(`0 0 ${String(vw0)} ${String(vh0)}`);
+    });
+
+    it("sin figuras el plano es el de siempre: no hay capa de dibujo", async () => {
+      await render(<PlanoDelSalon vivo={vivo()} />);
+      expect(document.querySelector("li[aria-hidden='true'] > svg")).toBeNull();
+    });
+  });
 });

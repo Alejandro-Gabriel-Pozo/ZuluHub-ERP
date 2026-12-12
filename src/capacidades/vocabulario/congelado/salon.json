@@ -32,6 +32,67 @@
   "salon.texto.plano_orientacion_derecha": {
     "porDefecto": "Desde la derecha"
   },
+  "salon.texto.plano_editor_titulo": {
+    "porDefecto": "Armar el salón"
+  },
+  "salon.texto.plano_figura_mesa_redonda": {
+    "porDefecto": "Mesa redonda"
+  },
+  "salon.texto.plano_figura_mesa_cuadrada": {
+    "porDefecto": "Mesa cuadrada"
+  },
+  "salon.texto.plano_figura_mesa_larga": {
+    "porDefecto": "Mesa larga"
+  },
+  "salon.texto.plano_figura_barra": {
+    "porDefecto": "Barra"
+  },
+  "salon.texto.plano_figura_pared": {
+    "porDefecto": "Pared"
+  },
+  "salon.texto.plano_figura_puerta": {
+    "porDefecto": "Puerta"
+  },
+  "salon.texto.plano_figura_columna": {
+    "porDefecto": "Columna"
+  },
+  "salon.texto.plano_figura_cocina": {
+    "porDefecto": "Cocina"
+  },
+  "salon.texto.plano_editor_girar": {
+    "porDefecto": "Girar"
+  },
+  "salon.texto.plano_editor_mas_largo": {
+    "porDefecto": "Más largo"
+  },
+  "salon.texto.plano_editor_mas_corto": {
+    "porDefecto": "Más corto"
+  },
+  "salon.texto.plano_editor_quitar": {
+    "porDefecto": "Quitar"
+  },
+  "salon.texto.plano_editor_descartar": {
+    "porDefecto": "Descartar"
+  },
+  "salon.texto.plano_editor_mozo": {
+    "porDefecto": "Así lo ve el mozo"
+  },
+  "salon.texto.plano_editor_aviso_superpuestas": {
+    "porDefecto": "Hay figuras superpuestas."
+  },
+  "salon.texto.plano_editor_aviso_numeros": {
+    "porDefecto": "Hay dos mesas con el mismo número."
+  },
+  "salon.texto.plano_editor_aviso_sin_guardar": {
+    "porDefecto": "Hay cambios sin guardar"
+  },
+  "salon.texto.plano_editor_guardado": {
+    "porDefecto": "Guardado"
+  },
+  "salon.texto.plano_editor_aviso_cuenta_abierta": {
+    "porDefecto": "La mesa {numero} tiene una cuenta abierta: no se puede mover ni quitar.",
+    "marcadores": ["numero"]
+  },
   "salon.texto.mesa_tomar_pedido": {
     "porDefecto": "Tomar pedido"
   },

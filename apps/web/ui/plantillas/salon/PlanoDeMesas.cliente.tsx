@@ -3,6 +3,7 @@
 import { useId } from "react";
 import { SoloLector } from "../../primitivas/SoloLector";
 import { aplicarEstilos } from "../../primitivas/aplicar-estilos";
+import { CuerpoDeUnaFigura, PatronDeRayas, UNIDAD } from "./DibujoDelPlano";
 import estilos from "./PlanoDeMesas.module.css";
 import type { MesaDelPlano, PlanoArmado } from "./modelo-del-plano";
 
@@ -11,6 +12,51 @@ export type PropsDePlanoDeMesas = Readonly<{
   /** El plano es una ayuda visual que repite una lista que ya está en la pantalla (el salón): se oculta para el lector de pantalla y sus enlaces quedan fuera del orden del teclado (la lista los ofrece). */
   soloVisual?: boolean;
 }>;
+
+/**
+ * Las figuras del salón (barra, paredes, puerta, cocina, columnas) detrás de las mesas: un dibujo del plano visto desde arriba, solo visual (sin texto ni enlaces). Se dibujan en las casillas SIN girar y el grupo gira con el plano
+ * (`giro`), así la puerta y la barra miran para donde mira el mozo; el dibujo ocupa todo el marco y la mesa queda encima.
+ */
+function Figuras({ plano }: Readonly<{ plano: PlanoArmado }>) {
+  const idDeRayas = `rayas-${useId().replaceAll(":", "")}`;
+  const giro = plano.giro ?? 0;
+  const alLado = giro === 90 || giro === 270;
+  const columnas = alLado ? plano.filas : plano.columnas;
+  const filas = alLado ? plano.columnas : plano.filas;
+  const ancho = columnas * UNIDAD;
+  const alto = filas * UNIDAD;
+  const vw = alLado ? alto : ancho;
+  const vh = alLado ? ancho : alto;
+  return (
+    <li className={estilos["figuras"]} aria-hidden="true">
+      <svg
+        viewBox={`0 0 ${String(vw)} ${String(vh)}`}
+        preserveAspectRatio="none"
+        focusable="false"
+        aria-hidden="true"
+      >
+        <PatronDeRayas id={idDeRayas} />
+        <g
+          transform={`translate(${String(vw / 2)} ${String(vh / 2)}) rotate(${String(giro)}) translate(${String(-ancho / 2)} ${String(-alto / 2)})`}
+        >
+          {(plano.figuras ?? []).map((f) => (
+            <g
+              key={f.clave}
+              transform={`translate(${String((f.casilla.columna - 1) * UNIDAD)} ${String((f.casilla.fila - 1) * UNIDAD)})`}
+            >
+              <CuerpoDeUnaFigura
+                tipo={f.tipo}
+                ancho={f.casilla.ancho}
+                alto={f.casilla.alto}
+                idDeRayas={idDeRayas}
+              />
+            </g>
+          ))}
+        </g>
+      </svg>
+    </li>
+  );
+}
 
 const porcentaje = (n: number): string => `${String(n)}%`;
 
@@ -84,6 +130,7 @@ export function PlanoDeMesas({ plano, soloVisual = false }: PropsDePlanoDeMesas)
           });
         }}
       >
+        {plano.figuras !== undefined && plano.figuras.length > 0 ? <Figuras plano={plano} /> : null}
         {plano.mesas.map((mesa) => (
           <Mesa key={mesa.clave} mesa={mesa} soloVisual={soloVisual} />
         ))}
