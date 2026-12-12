@@ -3,7 +3,9 @@ import type { DeclaracionDeCasoDeUso } from "../../../capacidades/permisos/decla
 const DE_LOS_TIPOS = "test/integracion/reservas-tipos-de-habitacion.test.ts";
 const DE_LAS_HABITACIONES = "test/integracion/reservas-habitaciones.test.ts";
 const DE_LOS_BLOQUEOS = "test/integracion/reservas-bloqueos.test.ts";
+const DE_LAS_RESERVAS = "test/integracion/reservas-reservas.test.ts";
 const DE_LAS_ESTADIAS = "test/integracion/reservas-estadias.test.ts";
+const DE_LOS_ARMADOS = "test/integracion/reservas-armados.test.ts";
 
 /**
  * Los casos de uso de los tipos de habitación, las habitaciones (Reservas, PR-1), los bloqueos y las estadías y la acción que cada uno exige al guard (cruce X1 de ADR-003), con cómo se repite sin duplicar
@@ -141,6 +143,16 @@ export const DECLARACIONES = {
       },
     },
   },
+  crearReserva: {
+    accion: "estadias.crear",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: DE_LAS_RESERVAS,
+        it: "crear una reserva dos veces con el mismo id deja una sola, una por habitación y una auditoría y devuelve yaExistia; con otro contenido, CLAVE_REUTILIZADA",
+      },
+    },
+  },
   editarEstadia: {
     accion: "estadias.editar",
     repeticion: {
@@ -198,6 +210,116 @@ export const DECLARACIONES = {
       prueba: {
         archivo: DE_LAS_ESTADIAS,
         it: "«no se presentó» recién desde el día de la entrada; libera todas las noches; repetirlo es yaEstaba",
+      },
+    },
+  },
+  crearArmado: {
+    accion: "armados.crear",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: DE_LOS_ARMADOS,
+        it: "crear un armado dos veces con el mismo id deja uno solo y una auditoría y devuelve yaExistia; con otro contenido, CLAVE_REUTILIZADA",
+      },
+    },
+  },
+  editarArmado: {
+    accion: "armados.editar",
+    repeticion: {
+      regla: "SIN_CAMBIOS",
+      prueba: {
+        archivo: DE_LOS_ARMADOS,
+        it: "editar un armado con el nombre que ya tiene devuelve yaEstaba sin escribir ni auditar, aunque la versión sea vieja",
+      },
+    },
+  },
+  desactivarArmado: {
+    accion: "armados.desactivar",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: DE_LOS_ARMADOS,
+        it: "desactivar un armado dos veces: la segunda devuelve yaEstaba y no escribe ni audita",
+      },
+    },
+  },
+  reactivarArmado: {
+    accion: "armados.reactivar",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: DE_LOS_ARMADOS,
+        it: "reactivar un armado dos veces: la segunda devuelve yaEstaba y no escribe ni audita",
+      },
+    },
+  },
+  crearCama: {
+    accion: "camas.crear",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: DE_LOS_ARMADOS,
+        it: "crear una cama dos veces con el mismo id deja una sola y una auditoría y devuelve yaExistia; con otro contenido, CLAVE_REUTILIZADA",
+      },
+    },
+  },
+  editarCama: {
+    accion: "camas.editar",
+    repeticion: {
+      regla: "SIN_CAMBIOS",
+      prueba: {
+        archivo: DE_LOS_ARMADOS,
+        it: "editar una cama con lo que ya tiene devuelve yaEstaba sin escribir ni auditar, aunque la versión sea vieja",
+      },
+    },
+  },
+  desactivarCama: {
+    accion: "camas.desactivar",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: DE_LOS_ARMADOS,
+        it: "desactivar una cama dos veces: la segunda devuelve yaEstaba y no escribe ni audita",
+      },
+    },
+  },
+  reactivarCama: {
+    accion: "camas.reactivar",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: DE_LOS_ARMADOS,
+        it: "reactivar una cama dos veces: la segunda devuelve yaEstaba y no escribe ni audita",
+      },
+    },
+  },
+  definirCamasDelArmado: {
+    accion: "armados.editar",
+    repeticion: {
+      regla: "SIN_CAMBIOS",
+      prueba: {
+        archivo: DE_LOS_ARMADOS,
+        it: "definir las camas de un armado con las que ya ofrece devuelve yaEstaba sin escribir ni auditar",
+      },
+    },
+  },
+  definirArmadosDeLaHabitacion: {
+    accion: "habitaciones.editar",
+    repeticion: {
+      regla: "SIN_CAMBIOS",
+      prueba: {
+        archivo: DE_LOS_ARMADOS,
+        it: "definir los armados de una habitación con los que ya admite devuelve yaEstaba sin escribir ni auditar",
+      },
+    },
+  },
+  cambiarArmadoDeLaEstadia: {
+    accion: "estadias.editar",
+    repeticion: {
+      regla: "SIN_CAMBIOS",
+      prueba: {
+        archivo: DE_LOS_ARMADOS,
+        it: "cambiar el armado y la cama de una estadía a lo que ya tiene devuelve yaEstaba sin escribir ni auditar, aunque la versión sea vieja",
       },
     },
   },

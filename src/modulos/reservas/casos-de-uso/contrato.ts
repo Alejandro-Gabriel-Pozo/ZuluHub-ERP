@@ -4,6 +4,8 @@ import type { CargaDeAutorizacion } from "../../../puertos/autorizacion";
 import type { Transacciones } from "../../../puertos/transacciones";
 import type { LecturaDeEstados } from "../../empresas/publico";
 import type { RepositorioDeBloqueos } from "../persistencia/repositorio-de-bloqueos";
+import type { RepositorioDeArmados } from "../persistencia/repositorio-de-armados";
+import type { RepositorioDeReservas } from "../persistencia/repositorio-de-reservas";
 import type { RepositorioDeEstadias } from "../persistencia/repositorio-de-estadias";
 import type { RepositorioDeDisponibilidad } from "../persistencia/repositorio-de-disponibilidad";
 import type { RepositorioDeHabitaciones } from "../persistencia/repositorio-de-habitaciones";
@@ -19,6 +21,8 @@ export type TxDeReservas = LecturaDeEstados &
     habitaciones: RepositorioDeHabitaciones;
     bloqueos: RepositorioDeBloqueos;
     estadias: RepositorioDeEstadias;
+    armados: RepositorioDeArmados;
+    reservas: RepositorioDeReservas;
     disponibilidad: RepositorioDeDisponibilidad;
     auditoria: Auditoria;
     /** Quién es el actor y qué módulos tiene la empresa, leído dentro de la transacción (sin caché). */

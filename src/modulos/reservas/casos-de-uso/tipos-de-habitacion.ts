@@ -291,7 +291,7 @@ export function armarCambiarCapacidadDelTipo(dependencias: DependenciasDeReserva
           return ok({ capacidad: cargada, yaExistia: false });
         },
       ),
-      ["CAPACIDAD_YA_CARGADA"],
+      ["CAPACIDAD_YA_CARGADA", "CAPACIDAD_BAJO_ARMADOS"],
     );
   };
 }
