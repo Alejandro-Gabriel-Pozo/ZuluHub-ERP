@@ -14,6 +14,11 @@ import {
   type BloqueosParaLaPantalla,
 } from "../../../src/composicion/bloqueos-web";
 import {
+  crearLaReserva,
+  verLaCargaDeReserva,
+  type CargaDeReservaParaLaPantalla,
+} from "../../../src/composicion/cargar-reserva-web";
+import {
   verElCalendario,
   type CalendarioParaLaPantalla,
 } from "../../../src/composicion/calendario-web";
@@ -37,12 +42,14 @@ import {
 import {
   RUTA_DE_ARMADOS,
   RUTA_DE_BLOQUEOS,
+  RUTA_DE_CALENDARIO,
   RUTA_DE_HABITACIONES,
   RUTA_DE_TIPOS_DE_HABITACION,
 } from "../ui/plantillas/reservas/rutas-de-reservas";
 import type { ResultadoDeAccion } from "./acciones";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
+import { pedidoDeLaReserva } from "./pedido-de-reserva";
 import { textoDe, textosDe } from "./formularios-de-caja";
 import { dependenciasDeSesion } from "./sesion";
 import { sucursalDelPedido } from "./sucursal-elegida";
@@ -110,6 +117,14 @@ export async function cargarLosArmadosDeLasHabitaciones(
   return sucursal.ok
     ? verLosArmadosDeLasHabitaciones(dependencias, contexto, sucursal.dato)
     : sucursal;
+}
+
+/** Lo que «Cargar reserva» ofrece en la sucursal de trabajo: las habitaciones con los armados que admiten y las camas de cada armado. */
+export async function cargarLaCargaDeReserva(
+  contexto: ContextoOperativo,
+): Promise<Respuesta<CargaDeReservaParaLaPantalla>> {
+  const sucursal = await sucursalDeTrabajo(contexto);
+  return sucursal.ok ? verLaCargaDeReserva(dependencias, contexto, sucursal.dato) : sucursal;
 }
 
 const CAMPOS_DE_LA_CAPACIDAD = [
@@ -299,5 +314,26 @@ export function definirLosArmadosDeLaHabitacionDeReservas(
         armadoIds: textosDe(datos, "armadoIds"),
       }),
     [RUTA_DE_HABITACIONES, RUTA_DE_ARMADOS],
+  );
+}
+
+/**
+ * Crea la reserva con las habitaciones del formulario. El id de la reserva y el de cada estadía los fija la página (ligados con `.bind`): un doble clic o un reintento son UNA reserva. Con éxito
+ * vuelve a pedir el Calendario (`revalidatePath`) y la pantalla navega a él: la acción no redirige.
+ */
+export function crearLaReservaDeReservas(
+  reservaId: string,
+  estadiaIds: readonly string[],
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  return enLaSucursal(
+    (contexto, sucursalId) =>
+      crearLaReserva(
+        dependencias,
+        contexto,
+        sucursalId,
+        pedidoDeLaReserva(reservaId, estadiaIds, datos),
+      ),
+    [RUTA_DE_CALENDARIO],
   );
 }

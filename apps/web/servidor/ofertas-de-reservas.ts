@@ -1,6 +1,6 @@
 import "server-only";
 /**
- * Las ofertas de botones de Reservas: «Tipos de habitación», «Habitaciones», «Bloqueos», «Armados» y «Camas».
+ * Las ofertas de botones de Reservas: «Tipos de habitación», «Habitaciones», «Bloqueos», «Armados», «Camas» y «Cargar reserva».
  */
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import { ofertaDe, permisosDeLaPersona } from "./permisos-de-la-persona";
@@ -33,6 +33,8 @@ export type OfertasDeReservas = Readonly<{
   editarCama: boolean;
   desactivarCama: boolean;
   reactivarCama: boolean;
+  /** «Cargar reserva»: el permiso de crear estadías (DEC-RES-039: cargar una reserva es cargar sus estadías). */
+  crearReserva: boolean;
 }>;
 
 const NINGUNA: OfertasDeReservas = {
@@ -54,6 +56,7 @@ const NINGUNA: OfertasDeReservas = {
   editarCama: false,
   desactivarCama: false,
   reactivarCama: false,
+  crearReserva: false,
 };
 
 /**
@@ -82,6 +85,7 @@ export async function ofertasDeReservas(contexto: ContextoOperativo): Promise<Of
     editarCama: ofertaDe("camas.editar", permisos).permitida,
     desactivarCama: ofertaDe("camas.desactivar", permisos).permitida,
     reactivarCama: ofertaDe("camas.reactivar", permisos).permitida,
+    crearReserva: ofertaDe("estadias.crear", permisos).permitida,
   };
 }
 
