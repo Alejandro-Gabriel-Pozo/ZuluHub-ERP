@@ -343,6 +343,10 @@ export function armarElCalendario(
       direccion(datos.vista, datos.siguiente),
     ),
     hoy: enlace("fiscal.pantalla.listado_periodo_hoy", direccion(datos.vista, null)),
+    irAFecha: {
+      valor: hoyVisible ? datos.hoy : datos.desde,
+      base: `${RUTA_DE_CALENDARIO}?vista=${datos.vista}&desde=`,
+    },
     semana: enlace("reservas.calendario.semana", direccion("semana", ancla)),
     mes: enlace("reservas.calendario.mes", direccion("mes", ancla)),
     bloquear: puede(ofertas.crearBloqueo)
@@ -382,6 +386,7 @@ export function armarElCalendario(
       titulo: texto(d, "reservas.calendario.titulo"),
       habitacion: texto(d, "reservas.calendario.habitacion"),
       buscar: texto(d, "reservas.calendario.buscar"),
+      fecha: texto(d, "fiscal.pantalla.rotulo_fecha"),
       referencias: texto(d, "reservas.calendario.referencias"),
       cerrar: texto(d, "salon.texto.escritorio_cerrar"),
       bloqueo: texto(d, "reservas.calendario.bloqueo"),

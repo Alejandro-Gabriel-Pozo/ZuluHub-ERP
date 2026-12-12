@@ -69,6 +69,17 @@ export const DATOS_DE_RESERVAS = {
     ponerPor: ["habitaciones.ver"],
     requiere: REQUIERE_RESERVAS,
   },
+  "fecha-del-calendario": {
+    ficha: "apps/web/ui/plantillas/reservas/vista-del-calendario.ts",
+    propositos: [
+      DEL_CALENDARIO(
+        "Día al que se salta: el calendario muestra la semana o el mes que lo contiene, y el servidor valida que sea una fecha admitida.",
+      ),
+    ],
+    consumidores: [CALENDARIO_DE_HABITACIONES],
+    ponerPor: ["habitaciones.ver"],
+    requiere: REQUIERE_RESERVAS,
+  },
   "nombre-de-tipo-de-habitacion": {
     ficha: "src/primitivas/texto/nombre-de-tipo-de-habitacion.ts",
     propositos: [

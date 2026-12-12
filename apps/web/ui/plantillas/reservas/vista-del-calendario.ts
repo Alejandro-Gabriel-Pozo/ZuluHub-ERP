@@ -117,6 +117,8 @@ type TextosDelCalendario = Readonly<{
   titulo: string;
   habitacion: string;
   buscar: string;
+  /** Rótulo del campo para saltar a una fecha. */
+  fecha: string;
   referencias: string;
   cerrar: string;
   bloqueo: string;
@@ -131,6 +133,8 @@ export type CalendarioArmado = Readonly<{
   anterior: EnlaceDelCalendario;
   siguiente: EnlaceDelCalendario;
   hoy: EnlaceDelCalendario;
+  /** El día elegido en el campo de fecha («2026-12-12») y la dirección a la que se agrega para ver su semana o su mes. */
+  irAFecha: Readonly<{ valor: string; base: string }>;
   semana: EnlaceDelCalendario;
   mes: EnlaceDelCalendario;
   /** «Bloquear una habitación» hacia «Bloqueos»; `null` sin permiso de bloquear. */

@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Boton } from "../../componentes/Boton.cliente";
 import { Campo } from "../../componentes/Campo";
@@ -118,6 +119,13 @@ export function CalendarioDeHabitaciones({
 }: Readonly<{ calendario: CalendarioArmado }>) {
   const [filtro, setFiltro] = useState<FiltroDeLosCuadros>(null);
   const [consulta, setConsulta] = useState("");
+  const [fecha, setFecha] = useState(c.irAFecha.valor);
+  const router = useRouter();
+  /** Elegir un día lleva a su semana o su mes; el servidor valida el día y, si no es una fecha admitida, muestra el período de hoy. */
+  const irA = (valor: string) => {
+    setFecha(valor);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(valor)) router.push(`${c.irAFecha.base}${valor}`);
+  };
   const [elegidos, setElegidos] = useState<ReadonlySet<string>>(new Set());
   const [plegados, setPlegados] = useState<ReadonlySet<string>>(new Set());
   const [ventana, setVentana] = useState<Ventana | null>(null);
@@ -227,6 +235,15 @@ export function CalendarioDeHabitaciones({
           >
             {c.mes.texto}
           </a>
+        </span>
+        <span className={estilos["fecha"]}>
+          <Campo
+            dato="fecha-del-calendario"
+            etiqueta={c.textos.fecha}
+            tipo="date"
+            valor={fecha}
+            alCambiar={irA}
+          />
         </span>
         <span className={estilos["espacio"]} />
         {c.bloquear === null ? null : (

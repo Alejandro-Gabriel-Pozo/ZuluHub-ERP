@@ -304,6 +304,8 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     ).toBe("true");
 
     // Navegar es pedir otra semana o el mes: por enlace, con la vista y el día en la dirección.
+    await principal.getByLabel("Fecha", { exact: true }).fill("2027-01-20");
+    await pagina.waitForURL(/\/reservas\/calendario\?vista=semana&desde=2027-01-20$/);
     await principal.getByRole("link", { name: "Semana siguiente" }).click();
     await pagina.waitForURL(/\/reservas\/calendario\?vista=semana&desde=\d{4}-\d{2}-\d{2}$/);
     await principal.getByRole("link", { name: "Mes", exact: true }).click();
