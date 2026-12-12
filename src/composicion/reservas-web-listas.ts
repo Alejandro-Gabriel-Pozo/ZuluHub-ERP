@@ -58,6 +58,8 @@ export type DependenciasDeReservasWeb = Readonly<{
     | "listarArmados"
     | "listarCamas"
     | "armadosDeLasHabitaciones"
+    | "disponibilidad"
+    | "listarEstadias"
   >;
   respuesta: DependenciasDeRespuesta;
 }>;
