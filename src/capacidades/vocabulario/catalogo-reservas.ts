@@ -7,6 +7,8 @@ import type { FuenteDeTexto } from "./uso-y-fuente-de-texto";
  */
 const DE_LA_MAQUETA: FuenteDeTexto = { decision: "DEC-RES-030" };
 const SINGULARES: FuenteDeTexto = { decision: "DEC-RES-031" };
+/** Los textos de la pantalla «Bloqueos» (maqueta v6/v7 del dueño, 12/12/2026): DEC-RES-034, por aceptar por el orquestador (fila 173). */
+const DE_BLOQUEOS: FuenteDeTexto = { decision: "DEC-RES-034" };
 
 export const TEXTOS_DE_RESERVAS = {
   "reservas.menu.area": { porDefecto: "Reservas", usos: ["DE_FICHA"], fuente: DE_LA_MAQUETA },
@@ -209,5 +211,79 @@ export const TEXTOS_DE_RESERVAS = {
     porDefecto: "Ya hay un cambio cargado para ese día",
     usos: ["DE_FICHA"],
     fuente: DE_LA_MAQUETA,
+  },
+  "reservas.bloqueos.titulo": {
+    porDefecto: "Bloqueos",
+    usos: ["DE_FICHA"],
+    fuente: DE_BLOQUEOS,
+  },
+  "reservas.bloqueos.habitacion": {
+    porDefecto: "Habitación",
+    usos: ["DE_FICHA"],
+    fuente: DE_BLOQUEOS,
+  },
+  "reservas.bloqueos.bloquear": {
+    porDefecto: "Bloquear habitación",
+    usos: ["DE_FICHA"],
+    fuente: DE_BLOQUEOS,
+  },
+  "reservas.bloqueos.levantar": {
+    porDefecto: "Levantar",
+    usos: ["DE_FICHA"],
+    fuente: DE_BLOQUEOS,
+  },
+  "reservas.bloqueos.ver_levantados": {
+    porDefecto: "Ver también los levantados",
+    usos: ["DE_FICHA"],
+    fuente: DE_BLOQUEOS,
+  },
+  "reservas.bloqueos.fechas": {
+    porDefecto: "Del {desde} al {hasta} · {n} noches",
+    marcadores: ["desde", "hasta", "n"],
+    usos: ["DE_FICHA"],
+    fuente: DE_BLOQUEOS,
+  },
+  "reservas.bloqueos.fechas_una": {
+    porDefecto: "Del {desde} al {hasta} · 1 noche",
+    marcadores: ["desde", "hasta"],
+    usos: ["DE_FICHA"],
+    fuente: DE_BLOQUEOS,
+  },
+  "reservas.bloqueos.levantado_desde": {
+    porDefecto: "Levantado desde el {fecha}",
+    marcadores: ["fecha"],
+    usos: ["DE_FICHA"],
+    fuente: DE_BLOQUEOS,
+  },
+  "reservas.bloqueos.vacio": {
+    porDefecto: "No hay bloqueos vigentes.",
+    usos: ["DE_FICHA"],
+    fuente: DE_BLOQUEOS,
+  },
+  "reservas.bloqueos.noches": {
+    porDefecto: "{n} noches. La habitación vuelve a estar libre el {fecha}.",
+    marcadores: ["n", "fecha"],
+    largoMaximo: 120,
+    usos: ["DE_FICHA"],
+    fuente: DE_BLOQUEOS,
+  },
+  "reservas.bloqueos.noche": {
+    porDefecto: "1 noche. La habitación vuelve a estar libre el {fecha}.",
+    marcadores: ["fecha"],
+    largoMaximo: 120,
+    usos: ["DE_FICHA"],
+    fuente: DE_BLOQUEOS,
+  },
+  "reservas.bloqueos.en_curso": {
+    porDefecto: "El bloqueo está en curso: se levanta desde hoy.",
+    largoMaximo: 120,
+    usos: ["DE_FICHA"],
+    fuente: DE_BLOQUEOS,
+  },
+  "reservas.error.habitacion_ocupada": {
+    porDefecto: "La habitación ya está ocupada o bloqueada en esas noches",
+    largoMaximo: 120,
+    usos: ["DE_FICHA"],
+    fuente: DE_BLOQUEOS,
   },
 } as const;

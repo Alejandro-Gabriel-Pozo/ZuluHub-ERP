@@ -7,6 +7,7 @@ import { RUTA_DE_IMPRESORAS } from "../plantillas/salon/modelo-de-impresoras";
 import { RUTA_DE_LA_COCINA } from "../plantillas/salon/modelo-de-la-cocina";
 import { RUTA_DE_MESAS } from "../plantillas/salon/modelo-de-mesas";
 import {
+  RUTA_DE_BLOQUEOS,
   RUTA_DE_HABITACIONES,
   RUTA_DE_TIPOS_DE_HABITACION,
 } from "../plantillas/reservas/rutas-de-reservas";
@@ -213,6 +214,19 @@ export const FILAS_DE_VENTAS = [
     perilla: null,
     href: RUTA_DE_TIPOS_DE_HABITACION,
     etiqueta: "reservas.tipos.titulo",
+    departamento: null,
+  },
+  // «Bloqueos» (maqueta v6/v7 del dueño, 12/12/2026; DEC-RES-032): misma área y grupo que las otras dos; la acción de lectura de su lista.
+  {
+    tipo: "pantalla",
+    clave: "bloqueos",
+    area: "ventas",
+    grupo: "reservas",
+    modulo: "reservas",
+    accion: "bloqueos.ver",
+    perilla: null,
+    href: RUTA_DE_BLOQUEOS,
+    etiqueta: "reservas.bloqueos.titulo",
     departamento: null,
   },
   {

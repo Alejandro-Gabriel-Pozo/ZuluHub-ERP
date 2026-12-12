@@ -44,6 +44,8 @@ const NINGUNA = {
   editarHabitacion: false,
   darDeBajaHabitacion: false,
   reactivarHabitacion: false,
+  crearBloqueo: false,
+  levantarBloqueo: false,
 };
 beforeEach(() => {
   mundo.fallan = false;
@@ -63,6 +65,9 @@ describe("ofertasDeReservas", () => {
       "habitaciones.editar",
       "habitaciones.dar_de_baja",
       "habitaciones.reactivar",
+      "bloqueos.ver",
+      "bloqueos.crear",
+      "bloqueos.levantar",
     ]);
     expect(await ofertas()).toEqual({
       crearTipo: true,
@@ -73,6 +78,8 @@ describe("ofertasDeReservas", () => {
       editarHabitacion: true,
       darDeBajaHabitacion: true,
       reactivarHabitacion: true,
+      crearBloqueo: true,
+      levantarBloqueo: true,
     });
   });
 

@@ -66,6 +66,8 @@ export type OfertasDeLaPantalla = Readonly<{
   editarHabitacion: boolean;
   darDeBajaHabitacion: boolean;
   reactivarHabitacion: boolean;
+  crearBloqueo: boolean;
+  levantarBloqueo: boolean;
 }>;
 
 /** Los campos de la capacidad, en el orden de la maqueta: el nombre con el que viajan en el formulario y su texto. */

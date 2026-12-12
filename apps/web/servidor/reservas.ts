@@ -3,6 +3,12 @@ import { revalidatePath } from "next/cache";
 import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import {
+  bloquearLaHabitacion,
+  levantarElBloqueo,
+  verLosBloqueos,
+  type BloqueosParaLaPantalla,
+} from "../../../src/composicion/bloqueos-web";
+import {
   cambiarElEstadoDelTipo as cambiarElEstadoDelTipoWeb,
   cambiarLaCapacidad,
   crearElTipo,
@@ -19,6 +25,7 @@ import {
   type TiposParaLaPantalla,
 } from "../../../src/composicion/reservas-web";
 import {
+  RUTA_DE_BLOQUEOS,
   RUTA_DE_HABITACIONES,
   RUTA_DE_TIPOS_DE_HABITACION,
 } from "../ui/plantillas/reservas/rutas-de-reservas";
@@ -67,6 +74,14 @@ export async function cargarLasHabitaciones(
   return sucursal.ok ? verLasHabitaciones(dependencias, contexto, sucursal.dato) : sucursal;
 }
 
+/** Los bloqueos de la sucursal de trabajo (vigentes y levantados) y las habitaciones que se ofrecen para bloquear. */
+export async function cargarLosBloqueos(
+  contexto: ContextoOperativo,
+): Promise<Respuesta<BloqueosParaLaPantalla>> {
+  const sucursal = await sucursalDeTrabajo(contexto);
+  return sucursal.ok ? verLosBloqueos(dependencias, contexto, sucursal.dato) : sucursal;
+}
+
 const CAMPOS_DE_LA_CAPACIDAD = [
   "maximoAdultos",
   "maximoMenores",
@@ -88,14 +103,14 @@ const campos = (datos: FormData | undefined, nombres: readonly string[]): Record
  */
 async function enLaSucursal(
   hacer: (contexto: ContextoOperativo, sucursalId: string) => Promise<Respuesta<unknown>>,
+  rutas: readonly string[] = [RUTA_DE_TIPOS_DE_HABITACION, RUTA_DE_HABITACIONES],
 ): Promise<ResultadoDeAccion> {
   const respuesta = await conLaEmpresa(async (contexto) => {
     const sucursal = await sucursalDeTrabajo(contexto);
     return sucursal.ok ? hacer(contexto, sucursal.dato) : sucursal;
   });
   if (!respuesta.ok) return { error: respuesta.error };
-  revalidatePath(RUTA_DE_TIPOS_DE_HABITACION);
-  revalidatePath(RUTA_DE_HABITACIONES);
+  for (const ruta of rutas) revalidatePath(ruta);
   return { error: null };
 }
 
@@ -216,5 +231,28 @@ export function reactivarLaHabitacionDeReservas(
 ): Promise<ResultadoDeAccion> {
   return enLaSucursal((contexto, sucursalId) =>
     reactivarLaHabitacion(dependencias, contexto, sucursalId, { habitacionId, versionEsperada }),
+  );
+}
+
+/** Bloquea una habitación de la sucursal por noches; la clave de creación la fija la página. */
+export function bloquearLaHabitacionDeReservas(
+  claveDeCreacion: string,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  return enLaSucursal(
+    (contexto, sucursalId) =>
+      bloquearLaHabitacion(dependencias, contexto, sucursalId, {
+        claveDeCreacion,
+        ...campos(datos, ["habitacionId", "desde", "hasta", "motivo"]),
+      }),
+    [RUTA_DE_BLOQUEOS],
+  );
+}
+
+/** Levanta el bloqueo desde hoy; repetirlo es éxito sin escribir. */
+export function levantarElBloqueoDeReservas(bloqueoId: string): Promise<ResultadoDeAccion> {
+  return enLaSucursal(
+    (contexto, sucursalId) => levantarElBloqueo(dependencias, contexto, sucursalId, { bloqueoId }),
+    [RUTA_DE_BLOQUEOS],
   );
 }

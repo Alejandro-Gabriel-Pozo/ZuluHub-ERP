@@ -13,9 +13,9 @@ import {
 } from "./a-respuesta";
 
 /**
- * De un error de Reservas al código público que sale a las pantallas «Habitaciones» y «Tipos de habitación» (ADR-016; PR-RES-1). Lista de permitidos: solo cuatro situaciones tienen texto
- * propio, las que redacta la maqueta aprobada (DEC-RES-030): el nombre repetido de un tipo, el de una habitación, la capacidad que no cierra y el día que ya tiene un cambio cargado (de
- * capacidad o de tipo). Cualquier OTRO error de negocio del módulo (versión vieja, tipo inactivo, fecha pasada, nombre u hora inválidos, sucursal fuera de alcance, lo que no es de la
+ * De un error de Reservas al código público que sale a las pantallas «Habitaciones» y «Tipos de habitación» (ADR-016; PR-RES-1). Lista de permitidos: solo cinco situaciones tienen texto
+ * propio: las cuatro que redacta la maqueta aprobada (DEC-RES-030: el nombre repetido de un tipo, el de una habitación, la capacidad que no cierra y el día que ya tiene un cambio cargado, de
+ * capacidad o de tipo) y la habitación ya ocupada esas noches al bloquear (DEC-RES-034). Cualquier OTRO error de negocio del módulo (versión vieja, tipo inactivo, fecha pasada, nombre u hora inválidos, sucursal fuera de alcance, lo que no es de la
  * sucursal) sale como el genérico «Esta acción no está permitida» (dueño, 30/10/2026, interfaz sobria). Pasan SIN CAMBIOS: los motivos del guard, la empresa que no opera y los demás
  * códigos públicos, y los errores de la base (`tipo`), que son un defecto y salen como inesperados, con referencia.
  * Previene: que un error de Reservas salga como un fallo inesperado, o que un defecto de la base se disfrace de «no permitido». Chequeo: `errores-de-reservas.test.ts`.
@@ -27,6 +27,7 @@ const CON_TEXTO_PROPIO: Readonly<Record<string, CodigoDeReservas>> = {
   CAPACIDAD_INVALIDA: "RESERVAS_CAPACIDAD_INVALIDA",
   CAPACIDAD_YA_CARGADA: "RESERVAS_YA_CARGADO",
   TIPO_YA_ASIGNADO: "RESERVAS_YA_CARGADO",
+  RECURSO_OCUPADO: "RESERVAS_HABITACION_OCUPADA",
 };
 
 const GENERICO = { codigo: "CATALOGO_ACCION_NO_PERMITIDA" } as const;
