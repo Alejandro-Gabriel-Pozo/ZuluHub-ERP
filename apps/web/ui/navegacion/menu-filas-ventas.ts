@@ -7,7 +7,9 @@ import { RUTA_DE_IMPRESORAS } from "../plantillas/salon/modelo-de-impresoras";
 import { RUTA_DE_LA_COCINA } from "../plantillas/salon/modelo-de-la-cocina";
 import { RUTA_DE_MESAS } from "../plantillas/salon/modelo-de-mesas";
 import {
+  RUTA_DE_ARMADOS,
   RUTA_DE_BLOQUEOS,
+  RUTA_DE_CAMAS,
   RUTA_DE_HABITACIONES,
   RUTA_DE_TIPOS_DE_HABITACION,
 } from "../plantillas/reservas/rutas-de-reservas";
@@ -227,6 +229,31 @@ export const FILAS_DE_VENTAS = [
     perilla: null,
     href: RUTA_DE_BLOQUEOS,
     etiqueta: "reservas.bloqueos.titulo",
+    departamento: null,
+  },
+  // «Armados» y «Camas» (maqueta v3 del dueño, 12/12/2026; DEC-RES-040): misma área y grupo; la acción de lectura de su lista.
+  {
+    tipo: "pantalla",
+    clave: "armados",
+    area: "ventas",
+    grupo: "reservas",
+    modulo: "reservas",
+    accion: "armados.ver",
+    perilla: null,
+    href: RUTA_DE_ARMADOS,
+    etiqueta: "reservas.armados.titulo",
+    departamento: null,
+  },
+  {
+    tipo: "pantalla",
+    clave: "camas",
+    area: "ventas",
+    grupo: "reservas",
+    modulo: "reservas",
+    accion: "camas.ver",
+    perilla: null,
+    href: RUTA_DE_CAMAS,
+    etiqueta: "reservas.camas.titulo",
     departamento: null,
   },
   {

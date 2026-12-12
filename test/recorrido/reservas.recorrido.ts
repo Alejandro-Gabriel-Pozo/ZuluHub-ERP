@@ -4,7 +4,7 @@ import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } fr
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
 
 /**
- * PR-RES-1 y «Bloqueos»: «Habitaciones», «Tipos de habitación» y «Bloqueos» de punta a punta, con la app REAL construida, un navegador real y una base real. El módulo `reservas` sigue «en desarrollo» en el catálogo:
+ * PR-RES-1, «Bloqueos», «Armados» y «Camas»: «Habitaciones», «Tipos de habitación», «Bloqueos», «Armados» y «Camas» de punta a punta, con la app REAL construida, un navegador real y una base real. El módulo `reservas` sigue «en desarrollo» en el catálogo:
  * acá se lee como disponible SOLO en el proceso de esta app (`activarModulosEnDesarrollo`). El gerente entra a «Habitaciones» sin ningún tipo y la pantalla lo manda a «Tipos de habitación»;
  * agrega «Doble» con un DOBLE toque en «Guardar» (queda UN tipo), vuelve, agrega la habitación «101» (queda con el tipo y las horas de siempre) y la da de baja desde mañana. Lo que esta prueba
  * ve y las de componentes no: la página en el servidor (permisos, módulo, sucursal), las acciones de servidor, la revalidación y las cabeceras de la app. Lo escrito lo comprueba contra la base.
@@ -157,6 +157,89 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
         [mundo.empresa],
       ),
     ).toBe(1);
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("agrega la cama «Twin» con DOBLE toque en «Guardar»: queda UNA; después la desactiva con el interruptor «Activa»", async () => {
+    await pagina.goto(`${mundo.url}/reservas/camas`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("button", { name: "Agregar cama" }).click();
+    const alta = pagina.getByRole("dialog");
+    await alta.getByLabel("Nombre", { exact: true }).fill("Twin");
+    await alta.getByLabel("Descripción", { exact: true }).fill("2 camas individuales");
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    const respuesta = pagina.waitForResponse((r) => r.request().method() === "POST");
+    await alta.getByRole("button", { name: "Guardar" }).dblclick();
+    await respuesta;
+    await pagina.getByText("2 camas individuales", { exact: true }).waitFor();
+    const camas = `select count(*)::text as n from cama where empresa_id = $1 and nombre = 'Twin'`;
+    expect(await contar(camas, [mundo.empresa])).toBe(1);
+
+    const activa = pagina.getByLabel("Activa", { exact: true });
+    expect(await activa.isChecked()).toBe(true);
+    const cambio = pagina.waitForResponse((r) => r.request().method() === "POST");
+    await activa.uncheck();
+    await cambio;
+    await expect.poll(() => activa.isChecked()).toBe(false);
+    expect(await contar(`${camas} and not activa`, [mundo.empresa])).toBe(1);
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("reactiva la cama, agrega el armado «Doble twin» con esa cama y lo admite en la «101» desde «Habitaciones»", async () => {
+    await pagina.goto(`${mundo.url}/reservas/camas`);
+    await pagina.waitForLoadState("networkidle");
+    const cambio = pagina.waitForResponse((r) => r.request().method() === "POST");
+    await pagina.getByLabel("Activa", { exact: true }).check();
+    await cambio;
+    await expect.poll(() => pagina.getByLabel("Activa", { exact: true }).isChecked()).toBe(true);
+
+    await pagina.goto(`${mundo.url}/reservas/armados`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("button", { name: "Agregar armado" }).click();
+    const alta = pagina.getByRole("dialog");
+    await alta.getByLabel("Nombre", { exact: true }).fill("Doble twin");
+    await alta.getByLabel("Plazas", { exact: true }).fill("2");
+    await alta.getByLabel("Twin · 2 camas individuales").check();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    const respuesta = pagina.waitForResponse((r) => r.request().method() === "POST");
+    await alta.getByRole("button", { name: "Guardar" }).dblclick();
+    await respuesta;
+    await pagina.getByText("2 plazas · Twin · 0 habitaciones lo admiten").waitFor();
+    expect(
+      await contar(
+        "select count(*)::text as n from armado where empresa_id = $1 and nombre = 'Doble twin'",
+        [mundo.empresa],
+      ),
+    ).toBe(1);
+    expect(
+      await contar("select count(*)::text as n from armado_cama where empresa_id = $1 and activa", [
+        mundo.empresa,
+      ]),
+    ).toBe(1);
+
+    await pagina.goto(`${mundo.url}/reservas/habitaciones`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByText("Sin armados", { exact: true }).waitFor();
+    await pagina.getByRole("button", { name: "Armados" }).click();
+    const ventana = pagina.getByRole("dialog");
+    await ventana.getByLabel("Doble twin · 2 plazas").check();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    const guardado = pagina.waitForResponse((r) => r.request().method() === "POST");
+    await ventana.getByRole("button", { name: "Guardar" }).click();
+    await guardado;
+    await pagina.getByText("Doble twin", { exact: true }).waitFor();
+    expect(
+      await contar(
+        "select count(*)::text as n from habitacion_armado where empresa_id = $1 and activa",
+        [mundo.empresa],
+      ),
+    ).toBe(1);
+
+    await pagina.goto(`${mundo.url}/reservas/armados`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByText("2 plazas · Twin · 1 habitación lo admiten").waitFor();
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     expect(vigilante.tomar()).toEqual([]);
   });

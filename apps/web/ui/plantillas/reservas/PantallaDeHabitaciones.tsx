@@ -7,6 +7,7 @@ import type { PestanasArmadas } from "./modelo-de-reservas";
 import { PestanasDeReservas } from "./PestanasDeReservas";
 import estilos from "./Reservas.module.css";
 import { RUTA_DE_TIPOS_DE_HABITACION } from "./rutas-de-reservas";
+import { VentanaDeArmadosDeLaHabitacion } from "./VentanaDeArmadosDeLaHabitacion.cliente";
 import {
   VentanaDeBaja,
   VentanaDeCambioDeTipo,
@@ -20,6 +21,7 @@ type AccionesDeHabitaciones = Readonly<{
   cambiarTipo: (clave: string, habitacionId: string) => AccionDeFormulario;
   darDeBaja: (habitacionId: string, version: number) => AccionDeFormulario;
   reactivar: (habitacionId: string, version: number) => AccionDeFormulario;
+  definirArmados: (habitacionId: string) => AccionDeFormulario;
 }>;
 
 export type PropsDePantallaDeHabitaciones = Readonly<{
@@ -33,7 +35,7 @@ export type PropsDePantallaDeHabitaciones = Readonly<{
 
 /**
  * «Habitaciones» (PR-RES-1; maqueta aprobada, DEC-RES-030): todas las habitaciones de la sucursal, también las dadas de baja, con su tipo de hoy y sus horas; debajo, un cambio de tipo o una
- * baja cargados para más adelante. Sin tipos activos, en lugar de «Agregar habitación» va el enlace a «Tipos de habitación». Cada botón sale solo con su acción. Sin textos propios.
+ * baja cargados para más adelante. Sin tipos activos, en lugar de «Agregar habitación» va el enlace a «Tipos de habitación». Cada botón sale solo con su acción. Con los armados a la vista, cada habitación dice cuáles admite y, con la acción de editar, lleva el botón «Armados» (DEC-RES-040). Sin textos propios.
  */
 export function PantallaDeHabitaciones({
   lista,
@@ -82,6 +84,7 @@ export function PantallaDeHabitaciones({
           const conAcciones =
             fila.editar !== null ||
             fila.cambiarTipo !== null ||
+            fila.armados !== null ||
             fila.darDeBaja !== null ||
             fila.reactivar !== null;
           return (
@@ -96,6 +99,9 @@ export function PantallaDeHabitaciones({
               )}
               {fila.bajaProgramada === null ? null : (
                 <p className={estilos["detalle"]}>{fila.bajaProgramada}</p>
+              )}
+              {fila.armadosAdmitidos === null ? null : (
+                <p className={estilos["detalle"]}>{fila.armadosAdmitidos}</p>
               )}
               {conAcciones ? (
                 <div className={estilos["acciones"]}>
@@ -121,6 +127,18 @@ export function PantallaDeHabitaciones({
                       textos={textos}
                       tipos={fila.cambiarTipo.opciones}
                       minimo={lista.hoy}
+                    />
+                  )}
+                  {fila.armados === null ? null : (
+                    <VentanaDeArmadosDeLaHabitacion
+                      key={`armados-${fila.armados.elegidos.join(",")}`}
+                      abrir={fila.armados.texto}
+                      titulo={fila.armados.titulo}
+                      grupo={fila.armados.grupo}
+                      accion={acciones.definirArmados(fila.id)}
+                      textos={textos}
+                      opciones={fila.armados.opciones}
+                      elegidos={fila.armados.elegidos}
                     />
                   )}
                   {fila.darDeBaja === null ? null : (

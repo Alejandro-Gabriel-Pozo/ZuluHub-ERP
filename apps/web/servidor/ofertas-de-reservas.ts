@@ -1,12 +1,17 @@
 import "server-only";
 /**
- * Las ofertas de botones de Reservas: «Tipos de habitación» y «Habitaciones» (PR-RES-1).
+ * Las ofertas de botones de Reservas: «Tipos de habitación», «Habitaciones», «Bloqueos», «Armados» y «Camas».
  */
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import { ofertaDe, permisosDeLaPersona } from "./permisos-de-la-persona";
 
 /** Qué pantallas de Reservas puede ver la persona (para las pestañas). */
-export type PantallasVisiblesDeReservas = Readonly<{ tipos: boolean; habitaciones: boolean }>;
+export type PantallasVisiblesDeReservas = Readonly<{
+  tipos: boolean;
+  habitaciones: boolean;
+  armados: boolean;
+  camas: boolean;
+}>;
 
 /** Qué botones de las pantallas de Reservas se ofrecen. Cambiar la capacidad cuelga de editar el tipo y cambiar de tipo, de editar la habitación (las mismas acciones que exige el caso de uso). */
 export type OfertasDeReservas = Readonly<{
@@ -20,6 +25,14 @@ export type OfertasDeReservas = Readonly<{
   reactivarHabitacion: boolean;
   crearBloqueo: boolean;
   levantarBloqueo: boolean;
+  crearArmado: boolean;
+  editarArmado: boolean;
+  desactivarArmado: boolean;
+  reactivarArmado: boolean;
+  crearCama: boolean;
+  editarCama: boolean;
+  desactivarCama: boolean;
+  reactivarCama: boolean;
 }>;
 
 const NINGUNA: OfertasDeReservas = {
@@ -33,6 +46,14 @@ const NINGUNA: OfertasDeReservas = {
   reactivarHabitacion: false,
   crearBloqueo: false,
   levantarBloqueo: false,
+  crearArmado: false,
+  editarArmado: false,
+  desactivarArmado: false,
+  reactivarArmado: false,
+  crearCama: false,
+  editarCama: false,
+  desactivarCama: false,
+  reactivarCama: false,
 };
 
 /**
@@ -53,6 +74,14 @@ export async function ofertasDeReservas(contexto: ContextoOperativo): Promise<Of
     reactivarHabitacion: ofertaDe("habitaciones.reactivar", permisos).permitida,
     crearBloqueo: ofertaDe("bloqueos.crear", permisos).permitida,
     levantarBloqueo: ofertaDe("bloqueos.levantar", permisos).permitida,
+    crearArmado: ofertaDe("armados.crear", permisos).permitida,
+    editarArmado: ofertaDe("armados.editar", permisos).permitida,
+    desactivarArmado: ofertaDe("armados.desactivar", permisos).permitida,
+    reactivarArmado: ofertaDe("armados.reactivar", permisos).permitida,
+    crearCama: ofertaDe("camas.crear", permisos).permitida,
+    editarCama: ofertaDe("camas.editar", permisos).permitida,
+    desactivarCama: ofertaDe("camas.desactivar", permisos).permitida,
+    reactivarCama: ofertaDe("camas.reactivar", permisos).permitida,
   };
 }
 
@@ -64,9 +93,11 @@ export async function pantallasVisiblesDeReservas(
   contexto: ContextoOperativo,
 ): Promise<PantallasVisiblesDeReservas> {
   const permisos = await permisosDeLaPersona(contexto);
-  if (permisos === null) return { tipos: false, habitaciones: false };
+  if (permisos === null) return { tipos: false, habitaciones: false, armados: false, camas: false };
   return {
     tipos: ofertaDe("tipos_de_habitacion.ver", permisos).permitida,
     habitaciones: ofertaDe("habitaciones.ver", permisos).permitida,
+    armados: ofertaDe("armados.ver", permisos).permitida,
+    camas: ofertaDe("camas.ver", permisos).permitida,
   };
 }

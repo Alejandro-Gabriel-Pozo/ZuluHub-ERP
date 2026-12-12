@@ -3,6 +3,11 @@ import { revalidatePath } from "next/cache";
 import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import {
+  definirLosArmadosDeLaHabitacion,
+  verLosArmadosDeLasHabitaciones,
+  type ArmadosDeLasHabitacionesParaLaPantalla,
+} from "../../../src/composicion/armados-web";
+import {
   bloquearLaHabitacion,
   levantarElBloqueo,
   verLosBloqueos,
@@ -25,6 +30,7 @@ import {
   type TiposParaLaPantalla,
 } from "../../../src/composicion/reservas-web";
 import {
+  RUTA_DE_ARMADOS,
   RUTA_DE_BLOQUEOS,
   RUTA_DE_HABITACIONES,
   RUTA_DE_TIPOS_DE_HABITACION,
@@ -32,7 +38,7 @@ import {
 import type { ResultadoDeAccion } from "./acciones";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
-import { textoDe } from "./formularios-de-caja";
+import { textoDe, textosDe } from "./formularios-de-caja";
 import { dependenciasDeSesion } from "./sesion";
 import { sucursalDelPedido } from "./sucursal-elegida";
 
@@ -43,7 +49,7 @@ import { sucursalDelPedido } from "./sucursal-elegida";
  * el formulario queda sin error: la pantalla cierra su panel y muestra lo nuevo. Chequeo: `test/web/servidor-reservas.test.ts` (la regla) y `test/integracion/reservas-web.test.ts` (con la base real).
  */
 
-const dependencias: DependenciasDeReservasWeb = {
+export const dependencias: DependenciasDeReservasWeb = {
   casosDeUso: web.casosDeUsoDeReservas,
   consultas: web.consultasDeReservas,
   respuesta: dependenciasDeSesion.respuesta,
@@ -80,6 +86,16 @@ export async function cargarLosBloqueos(
 ): Promise<Respuesta<BloqueosParaLaPantalla>> {
   const sucursal = await sucursalDeTrabajo(contexto);
   return sucursal.ok ? verLosBloqueos(dependencias, contexto, sucursal.dato) : sucursal;
+}
+
+/** Los armados del catálogo y los que admite cada habitación de la sucursal de trabajo (para el botón «Armados» de «Habitaciones»). */
+export async function cargarLosArmadosDeLasHabitaciones(
+  contexto: ContextoOperativo,
+): Promise<Respuesta<ArmadosDeLasHabitacionesParaLaPantalla>> {
+  const sucursal = await sucursalDeTrabajo(contexto);
+  return sucursal.ok
+    ? verLosArmadosDeLasHabitaciones(dependencias, contexto, sucursal.dato)
+    : sucursal;
 }
 
 const CAMPOS_DE_LA_CAPACIDAD = [
@@ -254,5 +270,20 @@ export function levantarElBloqueoDeReservas(bloqueoId: string): Promise<Resultad
   return enLaSucursal(
     (contexto, sucursalId) => levantarElBloqueo(dependencias, contexto, sucursalId, { bloqueoId }),
     [RUTA_DE_BLOQUEOS],
+  );
+}
+
+/** Define los armados que admite la habitación (el conjunto final que mandó la ventana); con éxito vuelve a pedir «Habitaciones» y «Armados» (cuenta las habitaciones de cada armado). */
+export function definirLosArmadosDeLaHabitacionDeReservas(
+  habitacionId: string,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  return enLaSucursal(
+    (contexto, sucursalId) =>
+      definirLosArmadosDeLaHabitacion(dependencias, contexto, sucursalId, {
+        habitacionId,
+        armadoIds: textosDe(datos, "armadoIds"),
+      }),
+    [RUTA_DE_HABITACIONES, RUTA_DE_ARMADOS],
   );
 }

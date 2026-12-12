@@ -2,6 +2,14 @@
 
 import type { ResultadoDeAccion } from "../../../servidor/acciones";
 import {
+  cambiarElEstadoDeLaCama,
+  cambiarElEstadoDelArmado,
+  darDeAltaElArmado,
+  darDeAltaLaCama,
+  guardarElArmado,
+  guardarLaCama,
+} from "../../../servidor/armados-de-reservas";
+import {
   bloquearLaHabitacionDeReservas,
   cambiarElEstadoDelTipo,
   cambiarElTipoDeLaHabitacion,
@@ -9,14 +17,15 @@ import {
   darDeAltaElTipo,
   darDeAltaLaHabitacion,
   darDeBajaLaHabitacionDeReservas,
+  definirLosArmadosDeLaHabitacionDeReservas,
   guardarElTipo,
   guardarLaHabitacion,
   levantarElBloqueoDeReservas,
   reactivarLaHabitacionDeReservas,
 } from "../../../servidor/reservas";
 
-// Las acciones de servidor de «Tipos de habitación», «Habitaciones» y «Bloqueos» (Reservas), expuestas a Next. Finas a propósito (ADR-015, punto 2): la directiva `"use server"` tiene que ser lo primero
-// de este archivo, así que lo que hacen vive en `servidor/reservas.ts`. Reciben el estado anterior que pasa `useActionState`. La clave de creación, el tipo o la habitación y la versión que se vio se
+// Las acciones de servidor de «Tipos de habitación», «Habitaciones», «Bloqueos», «Armados» y «Camas» (Reservas), expuestas a Next. Finas a propósito (ADR-015, punto 2): la directiva `"use server"` tiene que ser lo primero
+// de este archivo, así que lo que hacen vive en `servidor/reservas.ts` y `servidor/armados-de-reservas.ts`. Reciben el estado anterior que pasa `useActionState`. La clave de creación, el tipo o la habitación y la versión que se vio se
 // ligan con `.bind` al armar la página: Next los cifra, no viajan en un campo. La empresa, la persona y la sucursal no viajan: las decide el servidor.
 
 export async function crearTipoAccion(
@@ -129,4 +138,73 @@ export async function levantarBloqueoAccion(
 ): Promise<ResultadoDeAccion> {
   void previo;
   return levantarElBloqueoDeReservas(bloqueoId);
+}
+
+export async function crearArmadoAccion(
+  claveDeCreacion: string,
+  previo: ResultadoDeAccion,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  void previo;
+  return darDeAltaElArmado(claveDeCreacion, datos);
+}
+
+export async function editarArmadoAccion(
+  armadoId: string,
+  versionEsperada: number,
+  previo: ResultadoDeAccion,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  void previo;
+  return guardarElArmado(armadoId, versionEsperada, datos);
+}
+
+/** `activo` es el estado que se quiere (lo liga la página según lo que vio), no un alternar: repetir es inocuo. */
+export async function cambiarEstadoDelArmadoAccion(
+  armadoId: string,
+  versionEsperada: number,
+  activo: boolean,
+  previo: ResultadoDeAccion,
+): Promise<ResultadoDeAccion> {
+  void previo;
+  return cambiarElEstadoDelArmado(armadoId, versionEsperada, activo);
+}
+
+export async function crearCamaAccion(
+  claveDeCreacion: string,
+  previo: ResultadoDeAccion,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  void previo;
+  return darDeAltaLaCama(claveDeCreacion, datos);
+}
+
+export async function editarCamaAccion(
+  camaId: string,
+  versionEsperada: number,
+  previo: ResultadoDeAccion,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  void previo;
+  return guardarLaCama(camaId, versionEsperada, datos);
+}
+
+/** `activa` es el estado que se quiere, no un alternar. */
+export async function cambiarEstadoDeLaCamaAccion(
+  camaId: string,
+  versionEsperada: number,
+  activa: boolean,
+  previo: ResultadoDeAccion,
+): Promise<ResultadoDeAccion> {
+  void previo;
+  return cambiarElEstadoDeLaCama(camaId, versionEsperada, activa);
+}
+
+export async function definirArmadosDeLaHabitacionAccion(
+  habitacionId: string,
+  previo: ResultadoDeAccion,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  void previo;
+  return definirLosArmadosDeLaHabitacionDeReservas(habitacionId, datos);
 }

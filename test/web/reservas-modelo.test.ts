@@ -35,6 +35,14 @@ const TODAS: OfertasDeLaPantalla = {
   reactivarHabitacion: true,
   crearBloqueo: true,
   levantarBloqueo: true,
+  crearArmado: true,
+  editarArmado: true,
+  desactivarArmado: true,
+  reactivarArmado: true,
+  crearCama: true,
+  editarCama: true,
+  desactivarCama: true,
+  reactivarCama: true,
 };
 const DOBLE: CapacidadDeLaLista = {
   maximoAdultos: 2,
@@ -248,30 +256,53 @@ describe("«Habitaciones»", () => {
 });
 
 describe("pestañas de Reservas", () => {
-  const AMBAS = { tipos: true, habitaciones: true };
+  const TODAS_LAS_PANTALLAS = { tipos: true, habitaciones: true, armados: true, camas: true };
+  const SOLO = (...claves: ("tipos" | "habitaciones" | "armados" | "camas")[]) => ({
+    tipos: claves.includes("tipos"),
+    habitaciones: claves.includes("habitaciones"),
+    armados: claves.includes("armados"),
+    camas: claves.includes("camas"),
+  });
 
-  it("con las dos pantallas a la vista: las dos pestañas, con la actual marcada", () => {
-    const desdeTipos = armarLasPestanas("tipos", AMBAS);
+  it("con las cuatro pantallas a la vista: las cuatro pestañas, con la actual marcada", () => {
+    const desdeTipos = armarLasPestanas("tipos", TODAS_LAS_PANTALLAS);
     expect(desdeTipos).toEqual({
       etiqueta: "Reservas",
       items: [
         { href: "/reservas/tipos-de-habitacion", texto: "Tipos de habitación", actual: true },
         { href: "/reservas/habitaciones", texto: "Habitaciones", actual: false },
+        { href: "/reservas/armados", texto: "Armados", actual: false },
+        { href: "/reservas/camas", texto: "Camas", actual: false },
       ],
     });
-    expect(armarLasPestanas("habitaciones", AMBAS)?.items.map((i) => i.actual)).toEqual([
-      false,
-      true,
+    for (const [actual, posicion] of [
+      ["habitaciones", 1],
+      ["armados", 2],
+      ["camas", 3],
+    ] as const) {
+      expect(armarLasPestanas(actual, TODAS_LAS_PANTALLAS)?.items.map((i) => i.actual)).toEqual(
+        [0, 1, 2, 3].map((i) => i === posicion),
+      );
+    }
+  });
+
+  it("cada pestaña sale solo si la persona puede ver esa pantalla", () => {
+    const desdeArmados = armarLasPestanas("armados", SOLO("habitaciones"));
+    expect(desdeArmados?.items.map((i) => i.texto)).toEqual(["Habitaciones", "Armados"]);
+    expect(armarLasPestanas("camas", SOLO("armados"))?.items.map((i) => i.texto)).toEqual([
+      "Armados",
+      "Camas",
     ]);
   });
 
-  it("sin acceso a la otra pantalla no hay adónde cambiar: no se dibuja nada", () => {
-    expect(armarLasPestanas("tipos", { tipos: true, habitaciones: false })).toBeNull();
-    expect(armarLasPestanas("habitaciones", { tipos: false, habitaciones: true })).toBeNull();
-    expect(armarLasPestanas("tipos", { tipos: false, habitaciones: false })).toBeNull();
+  it("sin acceso a las otras pantallas no hay adónde cambiar: no se dibuja nada", () => {
+    expect(armarLasPestanas("tipos", SOLO("tipos"))).toBeNull();
+    expect(armarLasPestanas("habitaciones", SOLO("habitaciones"))).toBeNull();
+    expect(armarLasPestanas("armados", SOLO("armados"))).toBeNull();
+    expect(armarLasPestanas("camas", SOLO())).toBeNull();
   });
 
   it("la pantalla actual figura aunque el permiso de verla no llegue (la página ya pasó por su guard)", () => {
-    expect(armarLasPestanas("tipos", { tipos: false, habitaciones: true })?.items).toHaveLength(2);
+    expect(armarLasPestanas("tipos", SOLO("habitaciones"))?.items).toHaveLength(2);
   });
 });

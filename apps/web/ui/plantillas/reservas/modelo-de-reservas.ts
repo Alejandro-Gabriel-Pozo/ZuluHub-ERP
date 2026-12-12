@@ -7,7 +7,12 @@ import {
   sumarDiasCiviles,
 } from "../../../../../src/primitivas/tiempo/fecha-civil";
 import { fechaParaMostrar } from "../../../../../src/primitivas/tiempo/fecha-para-mostrar";
-import { RUTA_DE_HABITACIONES, RUTA_DE_TIPOS_DE_HABITACION } from "./rutas-de-reservas";
+import {
+  RUTA_DE_ARMADOS,
+  RUTA_DE_CAMAS,
+  RUTA_DE_HABITACIONES,
+  RUTA_DE_TIPOS_DE_HABITACION,
+} from "./rutas-de-reservas";
 
 /**
  * El modelo de vista de «Tipos de habitación» y «Habitaciones» (PR-RES-1; maqueta aprobada el 11/12/2026, DEC-RES-030): de lo que entrega la composición, lo que se ve en cada tarjeta y en
@@ -68,6 +73,14 @@ export type OfertasDeLaPantalla = Readonly<{
   reactivarHabitacion: boolean;
   crearBloqueo: boolean;
   levantarBloqueo: boolean;
+  crearArmado: boolean;
+  editarArmado: boolean;
+  desactivarArmado: boolean;
+  reactivarArmado: boolean;
+  crearCama: boolean;
+  editarCama: boolean;
+  desactivarCama: boolean;
+  reactivarCama: boolean;
 }>;
 
 /** Los campos de la capacidad, en el orden de la maqueta: el nombre con el que viajan en el formulario y su texto. */
@@ -213,12 +226,12 @@ export type PestanasArmadas = Readonly<{
 }>;
 
 /**
- * Las pestañas «Tipos de habitación» y «Habitaciones» que se ven en las dos pantallas de Reservas. Cada una sale solo si la persona puede ver esa pantalla (`puedeVer`, la ayuda del servidor:
+ * Las pestañas «Tipos de habitación», «Habitaciones», «Armados» y «Camas» que se ven en las pantallas de Reservas. Cada una sale solo si la persona puede ver esa pantalla (`puedeVer`, la ayuda del servidor:
  * decide el guard de la página); la actual siempre. Con una sola pestaña no se dibuja nada (`null`: no hay adónde cambiar). Los textos son los ya aprobados de los títulos y del grupo del menú.
  */
 export function armarLasPestanas(
-  actual: "tipos" | "habitaciones",
-  puedeVer: Readonly<{ tipos: boolean; habitaciones: boolean }>,
+  actual: "tipos" | "habitaciones" | "armados" | "camas",
+  puedeVer: Readonly<{ tipos: boolean; habitaciones: boolean; armados: boolean; camas: boolean }>,
   d: DiccionarioResuelto = {},
 ): PestanasArmadas | null {
   const items = [
@@ -233,6 +246,18 @@ export function armarLasPestanas(
       texto: texto(d, "reservas.habitaciones.titulo"),
       actual: actual === "habitaciones",
       visible: actual === "habitaciones" || puedeVer.habitaciones === true,
+    },
+    {
+      href: RUTA_DE_ARMADOS,
+      texto: texto(d, "reservas.armados.titulo"),
+      actual: actual === "armados",
+      visible: actual === "armados" || puedeVer.armados === true,
+    },
+    {
+      href: RUTA_DE_CAMAS,
+      texto: texto(d, "reservas.camas.titulo"),
+      actual: actual === "camas",
+      visible: actual === "camas" || puedeVer.camas === true,
     },
   ]
     .filter((i) => i.visible)
