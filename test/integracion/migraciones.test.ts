@@ -176,6 +176,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0174_producto_fuera_de_la_carta.sql",
         "0175_armados_y_camas.sql",
         "0176_reserva_cabecera.sql",
+        "0177_estadia_para_huesped_recurrente.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
       expect(segunda).toEqual({
@@ -333,6 +334,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0174_producto_fuera_de_la_carta.sql",
           "0175_armados_y_camas.sql",
           "0176_reserva_cabecera.sql",
+          "0177_estadia_para_huesped_recurrente.sql",
         ],
       });
     } finally {
@@ -597,6 +599,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0174_producto_fuera_de_la_carta.sql",
         "0175_armados_y_camas.sql",
         "0176_reserva_cabecera.sql",
+        "0177_estadia_para_huesped_recurrente.sql",
       ]);
     } finally {
       await aparte.destruir();
