@@ -293,6 +293,16 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "estadias.cancelar"
       | "estadias.registrar_salida"
       | "estadias.marcar_no_show"
+      | "armados.ver"
+      | "camas.ver"
+      | "armados.crear"
+      | "armados.editar"
+      | "armados.desactivar"
+      | "armados.reactivar"
+      | "camas.crear"
+      | "camas.editar"
+      | "camas.desactivar"
+      | "camas.reactivar"
     >();
     // Hoy ninguna acción exige una capacidad de sucursal.
     expectTypeOf<ClaveCapacidad>().toEqualTypeOf<never>();

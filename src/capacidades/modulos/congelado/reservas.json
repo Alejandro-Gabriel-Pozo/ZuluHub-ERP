@@ -89,6 +89,46 @@
     "estadias.marcar_no_show": {
       "capacidad": null,
       "efecto": "COMPLETA_CIERRA"
+    },
+    "armados.ver": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
+    "camas.ver": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
+    "armados.crear": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "armados.editar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "armados.desactivar": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "armados.reactivar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "camas.crear": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "camas.editar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "camas.desactivar": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "camas.reactivar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
     }
   }
 }

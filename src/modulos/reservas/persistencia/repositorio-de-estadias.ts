@@ -34,6 +34,9 @@ const COLUMNAS = [
   "menores",
   sql<string | null>`importe_pactado::text`.as("importe_pactado"),
   "nota",
+  "armado_id",
+  "cama_id",
+  "reserva_id",
   "estado",
   "creada_por",
   "motivo_de_cancelacion",
@@ -55,6 +58,9 @@ type Fila = {
   menores: number;
   importe_pactado: string | null;
   nota: string | null;
+  armado_id: string | null;
+  cama_id: string | null;
+  reserva_id: string | null;
   estado: string;
   creada_por: string;
   motivo_de_cancelacion: string | null;
@@ -79,6 +85,9 @@ const aEstadia = (f: Fila): Estadia => {
     menores: f.menores,
     importePactado: f.importe_pactado,
     nota: f.nota,
+    armadoId: f.armado_id,
+    camaId: f.cama_id,
+    reservaId: f.reserva_id,
     estado: f.estado,
     creadaPor: f.creada_por,
     motivoDeCancelacion: f.motivo_de_cancelacion,
@@ -116,6 +125,9 @@ export function crearRepositorioDeEstadias(db: Kysely<ReservasDb>): RepositorioD
         "e.menores as menores",
         sql<string | null>`e.importe_pactado::text`.as("importe_pactado"),
         "e.nota as nota",
+        "e.armado_id as armado_id",
+        "e.cama_id as cama_id",
+        "e.reserva_id as reserva_id",
         "e.estado as estado",
         "e.creada_por as creada_por",
         "e.motivo_de_cancelacion as motivo_de_cancelacion",
@@ -161,6 +173,9 @@ export function crearRepositorioDeEstadias(db: Kysely<ReservasDb>): RepositorioD
           menores: alta.datos.menores,
           importe_pactado: alta.datos.importePactado,
           nota: alta.datos.nota,
+          armado_id: alta.armadoId,
+          cama_id: alta.camaId,
+          reserva_id: alta.reservaId ?? null,
           creada_por: alta.creadaPor,
           dado_de_alta_en: alta.dadaDeAltaEn,
         })
@@ -182,6 +197,11 @@ export function crearRepositorioDeEstadias(db: Kysely<ReservasDb>): RepositorioD
           creada_en: o.creadaEn,
         })
         .execute();
+    },
+    async delaReserva(empresa, reservaId) {
+      if (!ES_UUID.test(reservaId)) return [];
+      const filas = await base(empresa).where("reserva_id", "=", reservaId).orderBy("id").execute();
+      return filas.map(aEstadia);
     },
     async porId(empresa, id) {
       if (!ES_UUID.test(id)) return null;
@@ -245,6 +265,18 @@ export function crearRepositorioDeEstadias(db: Kysely<ReservasDb>): RepositorioD
       const fila = await db
         .updateTable("estadia")
         .set({ recurso_id: c.habitacionId, entrada: c.entrada, salida: c.salida })
+        .where("empresa_id", "=", empresa)
+        .where("id", "=", id)
+        .where("version", "=", versionEsperada)
+        .where("estado", "in", ["CONFIRMADA", "EN_CASA"])
+        .returning(COLUMNAS)
+        .executeTakeFirst();
+      return fila === undefined ? null : aEstadia(fila);
+    },
+    async cambiarArmadoYCama(empresa, id, versionEsperada, c) {
+      const fila = await db
+        .updateTable("estadia")
+        .set({ armado_id: c.armadoId, cama_id: c.camaId })
         .where("empresa_id", "=", empresa)
         .where("id", "=", id)
         .where("version", "=", versionEsperada)

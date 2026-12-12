@@ -12,6 +12,12 @@ import {
   personasDeLaEstadia,
 } from "../dominio/estadias";
 import type { DatosDeLaEstadia, Estadia } from "../persistencia/repositorio-de-estadias";
+import {
+  exigirQueLaHabitacionAdmita,
+  formaDelPedidoDeArmado,
+  resolverArmadoYCama,
+  type PedidoDeArmado,
+} from "./armado-de-la-estadia";
 import { dejarConstancia, ES_UUID, exigirLaSucursal, prepararCaso } from "./comun";
 import type { DependenciasDeReservas, TxDeReservas } from "./contrato";
 import type { ErrorDeReservas } from "./errores";
@@ -124,6 +130,8 @@ export function resumenParaLaConstancia(e: Estadia) {
     adultos: e.adultos,
     menores: e.menores,
     importePactado: e.importePactado,
+    armadoId: e.armadoId,
+    camaId: e.camaId,
   };
 }
 
@@ -140,6 +148,28 @@ export async function estadiaBloqueada(
   return ok(estadia);
 }
 
+/** ¿La estadía ya cargada es EXACTAMENTE lo que pide este alta? (habitación, noches, armado, cama si se pidió y datos): lo usan la estadía suelta y la reserva con lista. */
+export function esElMismoPedidoDeEstadia(
+  e: Estadia,
+  pedido: Readonly<{
+    habitacionId: string;
+    entrada: string;
+    salida: string;
+    armadoId?: string | null | undefined;
+    camaId?: string | null | undefined;
+  }>,
+  datos: DatosDeLaEstadia,
+): boolean {
+  return (
+    e.habitacionId === pedido.habitacionId &&
+    e.entrada === pedido.entrada &&
+    e.salida === pedido.salida &&
+    e.armadoId === (pedido.armadoId ?? null) &&
+    (pedido.camaId == null || e.camaId === pedido.camaId) &&
+    mismosDatos(datosDe(e), datos)
+  );
+}
+
 export type EntradaDeCrearEstadia = DatosDeEntradaDeLaEstadia &
   Readonly<{
     /** Lo genera la pantalla por intento: es el id de la estadía y la clave de idempotencia del alta. */
@@ -149,7 +179,8 @@ export type EntradaDeCrearEstadia = DatosDeEntradaDeLaEstadia &
     entrada: string;
     /** El primer día libre otra vez (`AAAA-MM-DD`): la noche de ese día NO se ocupa. */
     salida: string;
-  }>;
+  }> &
+  PedidoDeArmado;
 export type SalidaDeCrearEstadia = Readonly<{ estadia: Estadia; yaExistia: boolean }>;
 
 /**
@@ -171,16 +202,15 @@ export function armarCrearEstadia(dependencias: DependenciasDeReservas) {
     if (!noches.ok) return noches;
     const datos = leerLosDatosDeLaEstadia(entrada);
     if (!datos.ok) return datos;
+    const forma = formaDelPedidoDeArmado(entrada);
+    if (!forma.ok) return forma;
     const pedido = {
       habitacionId: entrada.habitacionId,
       entrada: noches.valor.entrada,
       salida: noches.valor.salida,
     };
     const mismoPedido = (e: Estadia): boolean =>
-      e.habitacionId === pedido.habitacionId &&
-      e.entrada === pedido.entrada &&
-      e.salida === pedido.salida &&
-      mismosDatos(datosDe(e), datos.valor);
+      esElMismoPedidoDeEstadia(e, { ...pedido, ...entrada }, datos.valor);
     return traducirErrores(
       await dependencias.transacciones.ejecutar(
         { contexto },
@@ -204,6 +234,16 @@ export function armarCrearEstadia(dependencias: DependenciasDeReservas) {
           if (h.inactivoDesde !== null && h.inactivoDesde < pedido.salida) {
             return err("HABITACION_DADA_DE_BAJA");
           }
+          // El armado y la cama (opcionales) se resuelven con el catálogo; la habitación, tomada FOR UPDATE, tiene que admitir el armado.
+          const elegido = await resolverArmadoYCama(tx, contexto, entrada);
+          if (!elegido.ok) return elegido;
+          const admite = await exigirQueLaHabitacionAdmita(
+            tx,
+            contexto,
+            pedido.habitacionId,
+            elegido.valor.armadoId,
+          );
+          if (!admite.ok) return admite;
           const creada = await tx.estadias.insertar(empresaId, {
             id: entrada.id,
             sucursalId: h.sucursalId,
@@ -211,6 +251,8 @@ export function armarCrearEstadia(dependencias: DependenciasDeReservas) {
             entrada: pedido.entrada,
             salida: pedido.salida,
             datos: datos.valor,
+            armadoId: elegido.valor.armadoId,
+            camaId: elegido.valor.camaId,
             creadaPor: previo.valor.persona,
             dadaDeAltaEn: contexto.ahora,
           });
@@ -244,6 +286,9 @@ export function armarCrearEstadia(dependencias: DependenciasDeReservas) {
         "DOCUMENTO_INVALIDO",
         "PERSONAS_INVALIDAS",
         "IMPORTE_INVALIDO",
+        "ARMADO_NO_ENCONTRADO",
+        "CAMA_NO_OFRECIDA",
+        "HABITACION_NO_ADMITE_ARMADO",
       ],
     );
   };

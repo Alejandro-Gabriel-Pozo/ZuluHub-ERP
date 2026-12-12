@@ -1,0 +1,65 @@
+import { exigirSucursal } from "../../../capacidades/permisos/alcance";
+import { exigirAccion } from "../../../capacidades/permisos/exigir";
+import type { ContextoOperativo } from "../../../contexto/contexto";
+import { comprobarQueOpera } from "../../../contexto/estados";
+import { sucursalId as aSucursalId } from "../../../primitivas/identificadores/marca";
+import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
+import type { ErrorDePersistencia } from "../../../puertos/transacciones";
+import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
+import { ES_UUID } from "../casos-de-uso/comun";
+import type { DependenciasDeReservas } from "../casos-de-uso/contrato";
+import type { ErrorDeReservas } from "../casos-de-uso/errores";
+import type { EstadiaDeLaLista } from "../persistencia/repositorio-de-estadias";
+import type { Reserva } from "../persistencia/repositorio-de-reservas";
+import { DECLARACIONES_DE_CONSULTAS_DE_RESERVAS as D } from "./declaraciones";
+
+type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;
+
+const LECTURA = { aislamiento: "read committed", soloLectura: true } as const;
+
+export type EntradaDeLaFichaDeReserva = Readonly<{ reservaId: string }>;
+export type FichaDeReserva = Readonly<{
+  reserva: Reserva;
+  /** Sus habitaciones (una estadía cada una), por id. El estado, las personas y el total de la reserva se derivan de ellas: no se guardan. */
+  habitaciones: readonly EstadiaDeLaLista[];
+}>;
+
+/** La ficha de una reserva con todas sus habitaciones (guard `estadias.ver`; la sucursal de la reserva en el alcance de quien mira). Solo lee. */
+export function crearConsultasDeLaReserva(dependencias: DependenciasDeReservas) {
+  return {
+    verReserva: async (
+      contexto: ContextoOperativo,
+      entrada: EntradaDeLaFichaDeReserva,
+    ): Promise<R<FichaDeReserva>> => {
+      if (typeof entrada.reservaId !== "string" || !ES_UUID.test(entrada.reservaId)) {
+        return err("IDENTIFICADOR_INVALIDO");
+      }
+      return dependencias.transacciones.ejecutar(
+        { contexto, ...LECTURA },
+        async (tx): Promise<R<FichaDeReserva>> => {
+          const permiso = await exigirAccion(dependencias.reglas, D.verReserva.accion, () =>
+            tx.autorizacion.delActor(contexto),
+          );
+          if (!permiso.ok) return permiso;
+          const opera = comprobarQueOpera(
+            contexto.empresaId,
+            await cargarEstadosDeLaEmpresa(tx, contexto.empresaId),
+          );
+          if (!opera.ok) return opera;
+          const reserva = await tx.reservas.porId(contexto.empresaId, entrada.reservaId);
+          if (reserva === null) return err("RESERVA_NO_ENCONTRADA");
+          const alcance = await tx.autorizacion.sucursalesDelActor(contexto);
+          const enAlcance = exigirSucursal(alcance, aSucursalId(reserva.sucursalId));
+          if (!enAlcance.ok) return enAlcance;
+          const estadias = await tx.estadias.delaReserva(contexto.empresaId, reserva.id);
+          const habitaciones: EstadiaDeLaLista[] = [];
+          for (const e of estadias) {
+            const fila = await tx.estadias.deLaListaPorId(contexto.empresaId, e.id);
+            if (fila !== null) habitaciones.push(fila);
+          }
+          return ok({ reserva, habitaciones });
+        },
+      );
+    },
+  };
+}

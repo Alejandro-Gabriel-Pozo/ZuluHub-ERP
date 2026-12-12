@@ -11,8 +11,10 @@ import type { DependenciasDeReservas, TxDeReservas } from "../casos-de-uso/contr
 import type { ErrorDeReservas } from "../casos-de-uso/errores";
 import type { Habitacion, TipoDeLaHabitacion } from "../persistencia/repositorio-de-habitaciones";
 import type { CapacidadVigente, TipoDeHabitacion } from "../persistencia/repositorio-de-tipos";
+import { crearConsultasDeArmados } from "./armados";
 import { crearConsultasDeBloqueos } from "./bloqueos";
 import { crearConsultasDeEstadias } from "./estadias";
+import { crearConsultasDeLaReserva } from "./reservas";
 import { crearConsultasDeDisponibilidad } from "./disponibilidad";
 import { DECLARACIONES_DE_CONSULTAS_DE_RESERVAS as D } from "./declaraciones";
 import { vigenteYProxima } from "../dominio/vigencia";
@@ -217,6 +219,8 @@ export function crearConsultasDeReservas(dependencias: DependenciasDeReservas) {
     },
     ...crearConsultasDeBloqueos(dependencias),
     ...crearConsultasDeEstadias(dependencias),
+    ...crearConsultasDeArmados(dependencias),
+    ...crearConsultasDeLaReserva(dependencias),
     ...crearConsultasDeDisponibilidad(dependencias),
   } satisfies Record<keyof typeof D, unknown>;
 }

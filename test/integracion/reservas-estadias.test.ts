@@ -229,6 +229,8 @@ describe.skipIf(base === null)("reservas: estadías", () => {
       expect(Object.keys(constancia ?? {}).sort()).toEqual(
         [
           "adultos",
+          "armadoId",
+          "camaId",
           "entrada",
           "estado",
           "habitacionId",

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-038",
+  "fecha": "2026-12-12",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "Armados y camas de Reservas: diez permisos (ver, crear, editar, desactivar, reactivar); los tres roles ven; gerente y administrador crean y cambian; cada hotel puede quitarle el permiso a un rol.",
+  "que_cambia": "Acciones armados.* y camas.* y sus nombres en Roles; tablas armado, cama, armado_cama, habitacion_armado (0175), que además suma disparadores a capacidad_de_categoria y categoria_del_recurso (0168). Revertir: sacar acciones y migración.",
+  "donde": "Dueño, 12/12/2026, «Sí», mismo reparto que tipos de habitación; cada hotel puede quitar el permiso a un rol. Nombres: fila 173. Tipo vigente = el más reciente cargado, aun a futuro: SUPUESTO. Deadlock posible: error, reintento seguro."
+}

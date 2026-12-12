@@ -6,7 +6,20 @@ import {
   armarRegistrarSalida,
   armarReprogramarEstadia,
 } from "./estadias-ciclo";
+import {
+  armarDefinirArmadosDeLaHabitacion,
+  armarDefinirCamasDelArmado,
+} from "./armados-de-la-habitacion";
+import {
+  armarCrearArmado,
+  armarDesactivarArmado,
+  armarEditarArmado,
+  armarReactivarArmado,
+} from "./armados";
+import { armarCrearCama, armarDesactivarCama, armarEditarCama, armarReactivarCama } from "./camas";
 import { armarCrearEstadia, armarEditarEstadia } from "./estadias";
+import { armarCambiarArmadoDeLaEstadia } from "./estadias-armado";
+import { armarCrearReserva } from "./reservas";
 import type { DependenciasDeReservas } from "./contrato";
 import type { DECLARACIONES } from "./declaraciones";
 import { armarCrearHabitacion, armarEditarHabitacion } from "./habitaciones";
@@ -47,6 +60,18 @@ export function crearCasosDeUsoDeReservas(dependencias: DependenciasDeReservas) 
     registrarSalida: armarRegistrarSalida(dependencias),
     cancelarEstadia: armarCancelarEstadia(dependencias),
     marcarNoShow: armarMarcarNoShow(dependencias),
+    crearReserva: armarCrearReserva(dependencias),
+    crearArmado: armarCrearArmado(dependencias),
+    editarArmado: armarEditarArmado(dependencias),
+    desactivarArmado: armarDesactivarArmado(dependencias),
+    reactivarArmado: armarReactivarArmado(dependencias),
+    crearCama: armarCrearCama(dependencias),
+    editarCama: armarEditarCama(dependencias),
+    desactivarCama: armarDesactivarCama(dependencias),
+    reactivarCama: armarReactivarCama(dependencias),
+    definirCamasDelArmado: armarDefinirCamasDelArmado(dependencias),
+    definirArmadosDeLaHabitacion: armarDefinirArmadosDeLaHabitacion(dependencias),
+    cambiarArmadoDeLaEstadia: armarCambiarArmadoDeLaEstadia(dependencias),
   } satisfies Record<keyof typeof DECLARACIONES, unknown>;
 }
 
