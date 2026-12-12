@@ -48,7 +48,7 @@ describe("el escritor de CSV", () => {
     "un texto que empieza con %j lleva la comilla antepuesta (sin fórmulas)",
     async (peligroso) => {
       const salida = await texto([hoja([[null, { tipo: "texto", valor: peligroso }, null]])]);
-      expect(salida).toBe(`${BOM}Fecha,Cliente,Importe\r\n,'${peligroso},\r\n`);
+      expect(salida).toBe(`${BOM}Fecha,Cliente,Importe\r\n,"'${peligroso}",\r\n`);
     },
   );
 
@@ -59,7 +59,7 @@ describe("el escritor de CSV", () => {
 
   it("un encabezado peligroso también se neutraliza", async () => {
     const salida = await texto([{ nombre: "H", encabezados: ["=1+1"], filas: [] }]);
-    expect(salida).toBe(`${BOM}'=1+1\r\n`);
+    expect(salida).toBe(`${BOM}"'=1+1"\r\n`);
   });
 
   it("entrecomilla lo que tiene coma, comillas o salto de línea y duplica las comillas", async () => {
@@ -77,7 +77,7 @@ describe("el escritor de CSV", () => {
     const salida = await texto([
       hoja([[null, null, { tipo: "decimal", valor: "=1", decimales: 2 }]]),
     ]);
-    expect(salida).toContain(",,'=1\r\n");
+    expect(salida).toContain(',,"\'=1"\r\n');
   });
 
   it("escribe exactamente una hoja", async () => {

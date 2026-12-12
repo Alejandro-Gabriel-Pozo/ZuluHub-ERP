@@ -13,10 +13,11 @@ import { FORMA_DE_UN_DECIMAL, textoInofensivo } from "../xlsx/celdas-de-xlsx";
  */
 
 const MARCA_DE_ORDEN = "﻿";
-const NECESITA_COMILLAS = /[",\r\n]/;
+/** Lo que se PERMITE sin comillas: letras, dígitos, espacio y unos pocos signos. Todo lo demás (coma, comillas, saltos de línea…) va entre comillas, que siempre es CSV válido. */
+const VA_SIN_COMILLAS = /^[\p{L}\p{N} ._:/()'-]*$/u;
 
 const campo = (texto: string): string =>
-  NECESITA_COMILLAS.test(texto) ? `"${texto.replaceAll('"', '""')}"` : texto;
+  VA_SIN_COMILLAS.test(texto) ? texto : `"${texto.replaceAll('"', '""')}"`;
 
 function textoDeLaCelda(celda: Celda): string {
   if (celda === null) return "";
