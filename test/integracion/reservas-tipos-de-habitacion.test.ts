@@ -638,8 +638,19 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       "capacidad_de_categoria",
       "recurso",
       "categoria_del_recurso",
+      "bloqueo",
+      "ocupacion_de_agenda",
     ];
     const DE_LOS_DISPARADORES = [
+      // Los de los bloqueos y su ocupación (0172).
+      "bloqueo_persona_del_contexto",
+      "bloqueo_nace_vigente",
+      "bloqueo_inmutable",
+      "bloqueo_ya_levantado",
+      "ocupacion_nace_vigente",
+      "ocupacion_del_bloqueo",
+      "ocupacion_inmutable",
+      "ocupacion_una_sola_liberacion",
       "categoria_persona_del_contexto",
       "categoria_nace_activa",
       "capacidad_persona_del_contexto",
@@ -651,7 +662,7 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       "recurso_inmutable",
     ];
 
-    it("el mapa tiene exactamente las restricciones, índices únicos y nombres de los disparadores de las cuatro tablas", async () => {
+    it("el mapa tiene exactamente las restricciones, índices únicos y nombres de los disparadores de las seis tablas", async () => {
       const restricciones = (
         await filas<{ conname: string }>(
           `select conname from pg_constraint where conrelid = any($1::regclass[]) and contype <> 'n'`,

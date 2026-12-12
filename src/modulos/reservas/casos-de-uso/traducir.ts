@@ -12,7 +12,12 @@ function esErrorDePersistencia(error: unknown): error is ErrorDePersistencia {
 }
 
 function errorDeNegocioDeRestriccion(error: ErrorDePersistencia): string | null {
-  if (error.tipo !== "Unicidad" && error.tipo !== "Referencia" && error.tipo !== "Check") {
+  if (
+    error.tipo !== "Unicidad" &&
+    error.tipo !== "Referencia" &&
+    error.tipo !== "Check" &&
+    error.tipo !== "Superposicion"
+  ) {
     return null;
   }
   if (error.restriccion === null) return null;

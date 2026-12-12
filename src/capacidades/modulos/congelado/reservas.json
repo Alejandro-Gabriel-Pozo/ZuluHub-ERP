@@ -45,6 +45,18 @@
     "habitaciones.reactivar": {
       "capacidad": null,
       "efecto": "CREA_AMPLIA"
+    },
+    "bloqueos.ver": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
+    "bloqueos.crear": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "bloqueos.levantar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
     }
   }
 }

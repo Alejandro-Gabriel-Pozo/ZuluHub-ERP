@@ -1,3 +1,4 @@
+import { armarCrearBloqueo, armarLevantarBloqueo } from "./bloqueos";
 import type { DependenciasDeReservas } from "./contrato";
 import type { DECLARACIONES } from "./declaraciones";
 import { armarCrearHabitacion, armarEditarHabitacion } from "./habitaciones";
@@ -29,6 +30,8 @@ export function crearCasosDeUsoDeReservas(dependencias: DependenciasDeReservas) 
     moverHabitacionDeTipo: armarMoverHabitacionDeTipo(dependencias),
     darDeBajaHabitacion: armarDarDeBajaHabitacion(dependencias),
     reactivarHabitacion: armarReactivarHabitacion(dependencias),
+    crearBloqueo: armarCrearBloqueo(dependencias),
+    levantarBloqueo: armarLevantarBloqueo(dependencias),
   } satisfies Record<keyof typeof DECLARACIONES, unknown>;
 }
 
