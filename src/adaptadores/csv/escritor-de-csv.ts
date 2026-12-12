@@ -33,18 +33,26 @@ function textoDeLaCelda(celda: Celda): string {
   }
 }
 
+function armar(hojas: readonly HojaDePlanilla[]): Uint8Array {
+  const hoja = hojas[0];
+  if (hoja === undefined || hojas.length !== 1) {
+    throw new RangeError("csv: se escribe exactamente una hoja");
+  }
+  const lineas = [
+    hoja.encabezados.map((e) => campo(textoInofensivo(e))).join(","),
+    ...hoja.filas.map((fila) => fila.map((c) => campo(textoDeLaCelda(c))).join(",")),
+  ];
+  return new TextEncoder().encode(`${MARCA_DE_ORDEN}${lineas.join("\r\n")}\r\n`);
+}
+
 export function crearEscritorDeCsv(): EscritorDePlanilla {
   return {
-    async escribir(hojas: readonly HojaDePlanilla[]): Promise<Uint8Array> {
-      const hoja = hojas[0];
-      if (hoja === undefined || hojas.length !== 1) {
-        throw new RangeError("csv: se escribe exactamente una hoja");
+    escribir(hojas: readonly HojaDePlanilla[]): Promise<Uint8Array> {
+      try {
+        return Promise.resolve(armar(hojas));
+      } catch (error) {
+        return Promise.reject(error instanceof Error ? error : new Error(String(error)));
       }
-      const lineas = [
-        hoja.encabezados.map((e) => campo(textoInofensivo(e))).join(","),
-        ...hoja.filas.map((fila) => fila.map((c) => campo(textoDeLaCelda(c))).join(",")),
-      ];
-      return new TextEncoder().encode(`${MARCA_DE_ORDEN}${lineas.join("\r\n")}\r\n`);
     },
   };
 }

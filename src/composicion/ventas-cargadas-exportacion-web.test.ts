@@ -73,12 +73,13 @@ const dependencias = (resultado: unknown): DependenciasDeLaExportacionDeComproba
   respuesta: { registrar: (x) => registrados.push(x), azar: () => new Uint8Array(4) },
 });
 const CONTEXTO = {} as never;
-const SALIDA = ok({
+const DATOS_DE_SALIDA = {
   sucursal: { id: "s1", nombre: "Centro", activa: true },
   desde: "2026-12-01",
   hasta: "2026-12-31",
   filas: [FILA, NOTA, ANULADA],
-});
+};
+const SALIDA = ok(DATOS_DE_SALIDA);
 const PEDIDO = { desde: "2026-12-01", hasta: "2026-12-31" };
 
 describe("la exportación de los comprobantes cargados por la composición web", () => {
@@ -146,7 +147,7 @@ describe("la exportación de los comprobantes cargados por la composición web",
   });
 
   it("un período sin comprobantes genera igual el archivo con el encabezado", async () => {
-    const vacio = ok({ ...SALIDA.valor, filas: [] });
+    const vacio = ok({ ...DATOS_DE_SALIDA, filas: [] });
     const r = await exportarLosComprobantesCargados(dependencias(vacio), CONTEXTO, {
       ...PEDIDO,
       formato: "csv",
