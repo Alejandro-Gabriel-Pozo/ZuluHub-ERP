@@ -28,6 +28,17 @@ export type {
   HabitacionParaLaLista,
   TipoParaLaLista,
 } from "./consultas/listas";
+export type {
+  DisponibilidadParaLaPantalla,
+  EntradaDeLaDisponibilidad,
+  HabitacionDelTipo,
+  TipoConCupo,
+} from "./consultas/disponibilidad";
+export {
+  MAXIMO_DE_NOCHES_DE_LA_DISPONIBILIDAD,
+  type CupoDeLaNoche,
+  type EstadoDeLaNoche,
+} from "./dominio/disponibilidad";
 export type { Bloqueo, BloqueoDeLaLista } from "./persistencia/repositorio-de-bloqueos";
 export type {
   Estadia,

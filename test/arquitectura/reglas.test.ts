@@ -1819,6 +1819,21 @@ describe("facturación F6: las consultas del facturador (spec H7 facturación §
     }
   });
 
+  it("una consulta de reservas importa la disponibilidad (R4-lite), pero ningún otro archivo del dominio", async () => {
+    const permitido = await violacionesDe({
+      "src/modulos/reservas/dominio/disponibilidad.ts": exporta,
+      "src/modulos/reservas/consultas/c.ts": importa("../dominio/disponibilidad"),
+    });
+    expect(permitido).not.toContain("consultas-sin-dominio");
+    for (const otro of ["disponibilidad-de-otra-cosa", "bloqueos", "habitaciones"]) {
+      const prohibido = await violacionesDe({
+        [`src/modulos/reservas/dominio/${otro}.ts`]: exporta,
+        "src/modulos/reservas/consultas/c.ts": importa(`../dominio/${otro}`),
+      });
+      expect(prohibido, otro).toContain("consultas-sin-dominio");
+    }
+  });
+
   it("una consulta de caja importa la anulación (e3 §3.10), pero ningún otro archivo del dominio ni la anulación de otro módulo", async () => {
     const permitido = await violacionesDe({
       "src/modulos/caja/dominio/anulacion.ts": exporta,
