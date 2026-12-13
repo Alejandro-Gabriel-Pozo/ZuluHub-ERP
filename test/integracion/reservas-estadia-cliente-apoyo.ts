@@ -8,7 +8,7 @@ import { cuitUnico, nombreUnico } from "./unicos";
  * Montaje de las pruebas de la migración 0178: una estadía completa (con la habitación, su ocupación y datos personales) y un cliente (`parte`) de una empresa, por SQL directo con el rol de la
  * aplicación. Una sola fuente para los dos archivos de prueba de 0178.
  */
-export const AHORA = "2026-12-11T12:00:00Z";
+const AHORA = "2026-12-11T12:00:00Z";
 const ALTA = "2026-12-01";
 
 export const fallo = (r: Intento): string => (r.ok ? "ok" : (r.restriccion ?? r.codigo));
