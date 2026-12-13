@@ -21,15 +21,17 @@ import type { ProductoParaPrecios } from "../capacidades/experiencia/vidriera/pr
  * `direccionDeProducto`, §3.3).
  */
 
-/** Una foto que se puede mostrar. La dirección es SIEMPRE una ruta del host de la carta (§5.7.3). */
-export type FotoPublicada = Readonly<{
-  direccion: string;
+/**
+ * La foto cargada de un producto (DEC-CAT-044), SIN resolver: como el logo y la portada de la carta, viaja en PARTES (nunca como dirección de afuera); la vista arma la dirección final
+ * (ruta del host de la carta, §5.7.3) y decide si se muestra. `null` si el producto no tiene foto, o si la cuenta de su foto ya no está declarada por la empresa (`armarVidrieraPublicada`
+ * la anula con la misma regla que el logo).
+ */
+export type FotoDeProducto = Readonly<{
+  partes: PartesDeDireccion;
   /** Texto alternativo del comerciante; `null` si no cargó (la pantalla arma «Foto de {nombre}»). */
   alt: string | null;
-  ancho: number;
-  alto: number;
-  /** Solo `VISIBLE` se emite (C-10): una oculta o rota no deja ni la dirección en el HTML. */
-  estado: "VISIBLE" | "OCULTA" | "ROTA";
+  /** El estado visible/oculta PROPIO de la foto (aparte del «Ocultar» del producto, que ya decide si el producto entero sale). */
+  visible: boolean;
 }>;
 
 export type ProductoPublicado = Readonly<{
@@ -38,7 +40,7 @@ export type ProductoPublicado = Readonly<{
   /** Descripción propia, 0 a 300 caracteres de texto plano; `null` si no tiene. */
   descripcion: string | null;
   agotado: boolean;
-  foto: FotoPublicada | null;
+  foto: FotoDeProducto | null;
 }> &
   ProductoParaPrecios;
 

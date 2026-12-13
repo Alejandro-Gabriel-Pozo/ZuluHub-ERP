@@ -305,16 +305,16 @@ describe("armarVistaDeVidriera: la cafetería", () => {
 describe("armarVistaDeVidriera: fotos", () => {
   const v = vista(PANADERIA);
 
-  it("solo las fotos VISIBLES salen, con el texto alternativo o «Foto de {nombre}»", () => {
+  it("solo las fotos visibles salen, con el texto alternativo o «Foto de {nombre}», en la ruta propia de la carta", () => {
     const origen = PANADERIA.secciones.flatMap((s) => s.productos);
     for (const o of origen) {
       const p = producto(v, o.nombre);
-      if (o.foto?.estado === "VISIBLE") {
+      if (o.foto !== null && o.foto.visible) {
         expect(p.foto).toEqual({
-          direccion: o.foto.direccion,
+          direccion: `/${PANADERIA.codigo}/foto/${p.segmento}/${o.foto.partes.version}.webp`,
           alt: o.foto.alt ?? `Foto de ${o.nombre}`,
-          ancho: o.foto.ancho,
-          alto: o.foto.alto,
+          ancho: 480,
+          alto: 360,
         });
       } else {
         expect(p.foto, o.nombre).toBeNull();
@@ -322,11 +322,12 @@ describe("armarVistaDeVidriera: fotos", () => {
     }
   });
 
-  it("una foto oculta o rota no deja ni su dirección en la vista", () => {
+  it("una foto oculta no deja ni su dirección en la vista", () => {
     const json = JSON.stringify(v);
     for (const o of PANADERIA.secciones.flatMap((s) => s.productos)) {
-      if (o.foto !== null && o.foto.estado !== "VISIBLE") {
-        expect(json).not.toContain(o.foto.direccion);
+      if (o.foto !== null && !o.foto.visible) {
+        const segmento = producto(v, o.nombre).segmento;
+        expect(json).not.toContain(`/foto/${segmento}/`);
       }
     }
   });

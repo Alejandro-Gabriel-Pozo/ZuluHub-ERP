@@ -10,7 +10,13 @@ import type {
   ProductoLeido,
 } from "../dominio/carta-publicada";
 import { productoId } from "../dominio/identificadores";
-import { caraDeCarta, logoDeCarta, modeloDeCarta, portadaDeCarta } from "./filas-de-carta";
+import {
+  caraDeCarta,
+  imagenDeCarta,
+  logoDeCarta,
+  modeloDeCarta,
+  portadaDeCarta,
+} from "./filas-de-carta";
 import { FORMA_DE_UUID } from "./filas";
 import type { CatalogoDb } from "./esquema";
 import { leerLasFamiliasDeLaCarta } from "./lector-publico-de-familias";
@@ -199,6 +205,14 @@ export function crearLecturaPublicaDeCartas(db: {
       const productosFilas = await k
         .selectFrom("producto")
         .select(["id", "nombre", "descripcion_en_carta", "seccion_de_carta_id", "activo"])
+        .select([
+          "foto_proveedor",
+          "foto_cuenta",
+          "foto_id_publico",
+          "foto_version",
+          "foto_extension",
+          "foto_visible",
+        ])
         .where("empresa_id", "=", empresa)
         .orderBy("nombre_clave")
         .orderBy("id")
@@ -333,6 +347,17 @@ export function crearLecturaPublicaDeCartas(db: {
           // Con tamaños el precio vive en cada tamaño: el del producto sin opción no se pregunta.
           precioBase: conTamanos ? null : await precioDe(p.id, null),
           grupos,
+          foto: imagenDeCarta(
+            {
+              proveedor: p.foto_proveedor,
+              cuenta: p.foto_cuenta,
+              idPublico: p.foto_id_publico,
+              version: p.foto_version,
+              extension: p.foto_extension,
+            },
+            "foto",
+          ),
+          fotoVisible: p.foto_visible,
         });
       }
       return {

@@ -26,6 +26,7 @@ import { DATOS_DE_PRESENTACIONES } from "./registro-de-presentaciones";
 import { DATOS_DE_PRODUCCION } from "./registro-de-produccion";
 import { DATOS_DE_PLATAFORMA } from "./registro-de-plataforma";
 import { DATOS_DE_PRODUCTOS } from "./registro-de-productos";
+import { DATOS_DE_PRODUCTOS_FOTO } from "./registro-de-productos-foto";
 import { DATOS_DE_RECETAS } from "./registro-de-recetas";
 import { DATOS_DE_RESERVAS } from "./registro-de-reservas";
 import { DATOS_DE_SALON } from "./registro-de-salon";
@@ -95,6 +96,7 @@ export const FRAGMENTOS_DEL_REGISTRO = {
   plataforma: DATOS_DE_PLATAFORMA,
   presentaciones: DATOS_DE_PRESENTACIONES,
   productos: DATOS_DE_PRODUCTOS,
+  "productos-foto": DATOS_DE_PRODUCTOS_FOTO,
   recetas: DATOS_DE_RECETAS,
   reservas: DATOS_DE_RESERVAS,
   "cargar-reserva": DATOS_DE_CARGAR_RESERVA,
@@ -137,6 +139,7 @@ export const REGISTRO_DE_DATOS = {
   ...DATOS_DE_PLATAFORMA,
   ...DATOS_DE_PRESENTACIONES,
   ...DATOS_DE_PRODUCTOS,
+  ...DATOS_DE_PRODUCTOS_FOTO,
   ...DATOS_DE_RECETAS,
   ...DATOS_DE_RESERVAS,
   ...DATOS_DE_CARGAR_RESERVA,

@@ -24,6 +24,12 @@ export const LADO_MAXIMO_DE_IMAGEN_DEL_PORTAL = 1600;
 export const VARIANTES_DE_FOTO = [480, 1200] as const;
 export type VarianteDeFoto = (typeof VARIANTES_DE_FOTO)[number];
 
+/**
+ * El ancho que se pide al proveedor para la foto de una tarjeta (4:3, así que el alto es 3/4 de esto): la foto de la tarjeta de una sucursal del portal (E-3) y la foto de un producto de la
+ * carta (DEC-CAT-044) piden la misma variante. Una sola vez: los dos módulos la reusan (ADR-014).
+ */
+export const ANCHO_DE_LA_FOTO_DE_TARJETA: VarianteDeFoto = 480;
+
 export interface DefinicionDeProveedor {
   /** Host exacto, en minúsculas, sin puerto ni punto final. Lo único que se pide. */
   readonly host: string;

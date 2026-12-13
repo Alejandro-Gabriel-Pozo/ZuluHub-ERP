@@ -30,6 +30,8 @@ const GUARDADO: ProductoParaEditar = {
   codigoDeBarras: "12345678",
   alicuota: "21",
   seccionDeCartaId: SECCION as ProductoParaEditar["seccionDeCartaId"],
+  foto: null,
+  fotoVisible: true,
 };
 const con = (cambios: Partial<ProductoParaEditar>): ProductoParaEditar => ({
   ...GUARDADO,

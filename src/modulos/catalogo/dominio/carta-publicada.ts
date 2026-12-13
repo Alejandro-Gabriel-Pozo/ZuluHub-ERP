@@ -13,10 +13,12 @@ import type {
 } from "../../../puertos/vidriera-publica";
 import type { AlcanceDelHost } from "../../../capacidades/experiencia/puerta";
 import {
+  armarDestino,
   armarDestinoDeImagenDelPortal,
   armarDestinoDeLogo,
   type PartesDeDireccion,
 } from "../../../capacidades/activos/direccion-externa";
+import { ANCHO_DE_LA_FOTO_DE_TARJETA } from "../../../capacidades/activos/proveedores-de-imagen";
 import type { CaraDeVidriera } from "../../../capacidades/experiencia/vidriera/caras";
 import type { ModeloDeVidriera } from "../../../capacidades/experiencia/vidriera/modelos";
 import {
@@ -74,6 +76,9 @@ export type ProductoLeido = Readonly<{
   precioBase: PrecioLeido | null;
   /** Los grupos ACTIVOS que SE MUESTRAN en la carta, en su orden. */
   grupos: readonly GrupoLeido[];
+  /** La foto de la carta en línea (DEC-CAT-044), por sus partes (`null` si no tiene), y si se muestra (aparte del «Ocultar» del producto). */
+  foto: PartesDeDireccion | null;
+  fotoVisible: boolean;
 }>;
 
 /**
@@ -191,7 +196,17 @@ function gruposConRecargos(
  * precio, el producto no sale. Sin tamaños, sale con su precio base. Los grupos obligatorios (la guarnición incluida y los adicionales obligatorios) y los opcionales
  * van aparte; un grupo sin opciones activas se omite.
  */
-function productoPublicado(p: ProductoLeido): ProductoPublicado | null {
+/** Una foto de una cuenta no declarada (o retirada) NO se muestra: la misma regla del logo (`armarDestino`, defensa en profundidad). */
+function fotoPublicada(
+  p: ProductoLeido,
+  cuentasDeImagen: readonly string[],
+): ProductoPublicado["foto"] {
+  if (p.foto === null) return null;
+  if (!armarDestino(p.foto, ANCHO_DE_LA_FOTO_DE_TARJETA, cuentasDeImagen).ok) return null;
+  return { partes: p.foto, alt: null, visible: p.fotoVisible };
+}
+
+function productoPublicado(p: ProductoLeido, cuentas: readonly string[]): ProductoPublicado | null {
   const variante = p.grupos.find((g) => g.clase === "VARIANTE");
   let precioBase: string;
   let tamanos: readonly OpcionConRecargo[] = [];
@@ -210,7 +225,7 @@ function productoPublicado(p: ProductoLeido): ProductoPublicado | null {
     nombre: p.nombre,
     descripcion: p.descripcion,
     agotado: false,
-    foto: null,
+    foto: fotoPublicada(p, cuentas),
     precioBase,
     tamanos,
     obligatorios: gruposConRecargos(p.grupos, (g) => g.clase !== "VARIANTE" && g.esObligatorio),
@@ -330,7 +345,7 @@ export function armarVidrieraPublicada(
         if (!p.activo || p.seccionId !== seccion.id) return [];
         const filas = leida.disponibilidad.filter((d) => d.productoId === p.id);
         if (fueraDeLaCartaPor(filas, leida.carta.sucursalId) !== null) return [];
-        const publicado = productoPublicado(p);
+        const publicado = productoPublicado(p, leida.cuentasDeImagen);
         return publicado === null ? [] : [publicado];
       });
       if (productos.length === 0) return [];

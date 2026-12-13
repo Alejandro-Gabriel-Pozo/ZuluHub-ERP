@@ -64,6 +64,12 @@ export const TEXTOS_DE_CARTA_PUBLICA = {
     usos: [{ como: "DATO", dato: "cuenta-de-foto" }],
     fuente: { decision: "DEC-CAT-001" },
   },
+  // Foto por plato (DEC-CAT-044): checkbox junto al campo de la foto, aparte del «Ocultar» del producto entero.
+  "catalogo.producto.foto_visible_en_la_carta": {
+    porDefecto: "Mostrar en la carta",
+    usos: [{ como: "DATO", dato: "foto-visible-de-producto" }],
+    fuente: { decision: "DEC-CAT-044" },
+  },
   // Capa Libro (L1+L2a): inventario aceptado por el orquestador, ver DEC-CAT-003.
   "vidriera.libro.desliza": {
     porDefecto: "Desliza para ver el menú",

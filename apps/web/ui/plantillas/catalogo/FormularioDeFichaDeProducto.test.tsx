@@ -39,6 +39,8 @@ const FICHA: FichaDeLaPantalla = {
     { id: SECCION, nombre: "Minutas" },
     { id: "otra", nombre: "Bebidas" },
   ],
+  foto: null,
+  fotoVisible: true,
 };
 const ok: AccionDeFormulario = () => Promise.resolve({ error: null });
 

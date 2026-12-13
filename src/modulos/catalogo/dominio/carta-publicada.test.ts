@@ -34,6 +34,8 @@ const producto = (
   activo: true,
   precioBase: empresa("1000"),
   grupos: [],
+  foto: null,
+  fotoVisible: true,
   ...extra,
 });
 

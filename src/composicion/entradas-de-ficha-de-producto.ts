@@ -1,10 +1,14 @@
 import { z } from "zod";
 import {
+  leerDireccionPegada,
+  type PartesDeDireccion,
+} from "../capacidades/activos/direccion-externa";
+import {
   vendeLaClase,
   type EntradaDeEditarProducto,
   type Producto,
 } from "../modulos/catalogo/publico";
-import { err, type Resultado } from "../primitivas/resultado/resultado";
+import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import { entero, identificador, leer, texto } from "./entradas-de-facturacion";
 
 /**
@@ -33,17 +37,39 @@ const FORMA_DEL_PEDIDO = z.object({
   codigoDeBarras: opcional,
   alicuota: opcional,
   seccionDeCartaId: opcional,
+  // La foto de la carta en línea (DEC-CAT-044): como el logo y la portada de la carta, viaja pegada y se lee con `leerDireccionPegada` (en PARTES, nunca como dirección).
+  foto: opcional,
+  // `true`/`false` ya resueltos por el servidor (el formulario no manda un checkbox: ver `apps/web/servidor/ficha-de-producto.ts`); ausente conserva lo guardado.
+  fotoVisible: z.boolean().optional(),
 });
 
-/** Lo que pide la pantalla al guardar; un campo `undefined` es «no vino» (conserva lo guardado) y `""` es «vacío» (lo borra). */
-export type PedidoDeLaFicha = z.output<typeof FORMA_DEL_PEDIDO>;
+type FormaDelPedido = z.output<typeof FORMA_DEL_PEDIDO>;
+
+/** Lo que pide la pantalla al guardar; un campo `undefined` es «no vino» (conserva lo guardado) y `""` (o `null` en la foto) es «vacío» (lo borra). */
+export type PedidoDeLaFicha = Readonly<
+  Omit<FormaDelPedido, "foto"> & { foto?: PartesDeDireccion | null }
+>;
+
+/** La foto pegada: ausente conserva (`undefined`), vacía la quita (`null`), y si trae algo se lee con `leerDireccionPegada` y viaja en PARTES, nunca como dirección (igual que el logo y la portada de la carta). */
+function fotoPegada(
+  pegada: string | undefined,
+): Resultado<PartesDeDireccion | null | undefined, "PEDIDO_INVALIDO"> {
+  if (pegada === undefined) return ok(undefined);
+  if (pegada.trim() === "") return ok(null);
+  const leida = leerDireccionPegada(pegada);
+  return leida.ok ? ok(leida.valor.partes) : err("PEDIDO_INVALIDO");
+}
 
 /** El pedido, o `"PEDIDO_INVALIDO"` si no tiene la forma pedida (sin decir cuál campo ni el valor recibido). */
 export function leerElPedidoDeLaFicha(
   crudo: unknown,
 ): Resultado<PedidoDeLaFicha, "PEDIDO_INVALIDO"> {
   const forma = leer(FORMA_DEL_PEDIDO, crudo);
-  return forma.ok ? forma : err("PEDIDO_INVALIDO");
+  if (!forma.ok) return err("PEDIDO_INVALIDO");
+  const { foto, ...resto } = forma.valor;
+  const laFoto = fotoPegada(foto);
+  if (!laFoto.ok) return laFoto;
+  return ok({ ...resto, ...(laFoto.valor === undefined ? {} : { foto: laFoto.valor }) });
 }
 
 /** Lo que de un producto hace falta para armar el pedido al caso de uso. */
@@ -57,6 +83,8 @@ export type ProductoParaEditar = Pick<
   | "codigoDeBarras"
   | "alicuota"
   | "seccionDeCartaId"
+  | "foto"
+  | "fotoVisible"
 >;
 
 /** El pedido a `editarProducto`: ver arriba las dos reglas. El nombre siempre viene del pedido (es el dato obligatorio de la pantalla). */
@@ -75,5 +103,7 @@ export function entradaDeEditarProducto(
     codigoDeBarras: pedido.codigoDeBarras ?? actual.codigoDeBarras,
     alicuota: vende ? (pedido.alicuota ?? actual.alicuota) : null,
     seccionDeCartaId: vende ? (pedido.seccionDeCartaId ?? actual.seccionDeCartaId) : null,
+    foto: vende ? (pedido.foto ?? actual.foto) : null,
+    fotoVisible: pedido.fotoVisible ?? actual.fotoVisible,
   };
 }

@@ -1,3 +1,4 @@
+import { direccionCanonica } from "../capacidades/activos/direccion-externa";
 import { errorDeCodigo, type Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import {
@@ -77,6 +78,9 @@ export type FichaParaLaPantalla = Readonly<{
   /** Las alícuotas que ofrece el producto, en el orden en que se muestran (una sola fuente: el módulo fiscal). */
   alicuotas: readonly string[];
   secciones: readonly Readonly<{ id: string; nombre: string }>[];
+  /** La foto de la carta en línea (DEC-CAT-044), como la dirección canónica guardada (igual que el logo y la portada de la carta); `null` si no tiene. */
+  foto: string | null;
+  fotoVisible: boolean;
 }>;
 
 const GENERICO = errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA");
@@ -131,6 +135,8 @@ export async function verLaFichaDeProducto(
               },
         alicuotas: ALICUOTAS_DEL_PRODUCTO,
         secciones: secciones.valor.map((s) => ({ id: s.id, nombre: s.nombre })),
+        foto: p.foto === null ? null : direccionCanonica(p.foto),
+        fotoVisible: p.fotoVisible,
       },
     };
   } catch (excepcion) {

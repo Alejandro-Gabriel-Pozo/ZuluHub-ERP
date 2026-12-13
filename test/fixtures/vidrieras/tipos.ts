@@ -1,16 +1,17 @@
+import type { PartesDeDireccion } from "../../../src/capacidades/activos/direccion-externa";
 import type { ModeloDeVidriera } from "../../../src/capacidades/experiencia/vidriera/modelos";
 import type { ProductoParaPrecios } from "../../../src/capacidades/experiencia/vidriera/precios";
 
-/** Foto de un producto tal como la lee la carta pública. La dirección es de nuestro host, nunca la del proveedor. */
+/**
+ * Foto de un producto tal como la lee la carta pública (DEC-CAT-044): SIN resolver, como el logo y la portada (viaja en partes; la vista arma la
+ * dirección final, propia del host de la carta, y decide si se muestra).
+ */
 export type FotoDeEjemplo = Readonly<{
-  /** Ruta propia del host de la carta (§5.7.3); en los ejemplos no apunta a un archivo real. */
-  direccion: string;
+  partes: PartesDeDireccion;
   /** Texto alternativo que cargó el comerciante; `null` si no cargó (la pantalla arma «Foto de {nombre}»). */
   alt: string | null;
-  ancho: number;
-  alto: number;
-  /** Solo `VISIBLE` se muestra y cuenta para el modelo efectivo (§5.7, C-10). */
-  estado: "VISIBLE" | "OCULTA" | "ROTA";
+  /** Si se muestra en la carta (aparte del «Ocultar» del producto, que decide si el producto entero sale). */
+  visible: boolean;
 }>;
 
 /** Un producto de la carta: lo que lee la puerta pública, más los grupos con sus recargos como texto decimal. */

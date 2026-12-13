@@ -37,7 +37,6 @@ const FICHA_PROPOSITO = (para: string): Proposito => ({
   fuente:
     "Pedernal-docs/11-especificaciones/fichas-de-modulo/a1-productos-y-precios.md §5 (datos del producto y sus primitivas) y la maqueta aprobada el 12/11/2026 (`productos.html`, solapa «Datos», carpeta de prototipos de Pedernal-docs 10-ux-ui)",
 });
-
 const HOJAS_DE_CLASIFICACION = "apps/web/ui/plantillas/catalogo/HojasDeClasificacion.cliente.tsx";
 const CLASIFICACION_DEL_PRODUCTO =
   "apps/web/ui/plantillas/catalogo/ClasificacionDelProducto.cliente.tsx";
