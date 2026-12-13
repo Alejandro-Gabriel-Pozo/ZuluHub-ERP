@@ -6,10 +6,11 @@ import type { BarridoDeAutenticacion } from "../puertos/autenticacion";
 import { autorizadoPorElCron } from "./autorizacion-de-cron";
 
 /**
- * Las dos rutas de sistema de la web (web-armazon §5.2, §5.5 y §8.1 W6): `/api/trabajos/cron` y `/api/salud`.
- * Viven acá, y no en la carpeta de la ruta, para probarse sin levantar Next: la ruta solo les pasa el pedido y
- * las dependencias. La puerta (`proxy.ts`) las deja pasar en CUALQUIER host (lista cerrada,
- * `RUTAS_DE_SISTEMA`), así que cada una se defiende sola.
+ * Las rutas de sistema de la web (web-armazon §5.2, §5.5 y §8.1 W6): `/api/trabajos/cron`, `/api/salud` y, desde
+ * que la CSP declara `report-to`/`report-uri`, el reporte de violaciones de la CSP. Viven acá, y no en la
+ * carpeta de la ruta, para probarse sin levantar Next: la ruta solo les pasa el pedido y las dependencias. La
+ * puerta (`proxy.ts`) las deja pasar en CUALQUIER host (lista cerrada, `RUTAS_DE_SISTEMA`), así que cada una se
+ * defiende sola.
  *
  * Toda respuesta: `Cache-Control: private, no-store`, `X-Robots-Tag: noindex` y ninguna cookie. Ningún error
  * interno sale con detalle (ADR-016): el detalle va al registro del servidor; quien llamó recibe un código y
@@ -164,4 +165,97 @@ export async function atenderSalud(dependencias: DependenciasDeLaSalud): Promise
     status: ok ? 200 : 503,
     headers: JSON_SIN_CACHE,
   });
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// Reporte de violaciones de la CSP
+// ---------------------------------------------------------------------------------------------------------
+
+/** Un reporte de violación de la CSP, ya normalizado (las claves que de verdad importan para diagnosticar). */
+export type ReporteCsp = Readonly<{
+  documentUri: string | null;
+  violatedDirective: string | null;
+  effectiveDirective: string | null;
+  blockedUri: string | null;
+}>;
+
+const comoTexto = (valor: unknown): string | null =>
+  typeof valor === "string" && valor.length > 0 ? valor : null;
+
+const comoObjeto = (valor: unknown): Record<string, unknown> | null =>
+  typeof valor === "object" && valor !== null ? (valor as Record<string, unknown>) : null;
+
+/** El formato viejo de `report-uri`: `{ "csp-report": { "document-uri": ..., ... } }`. */
+function reporteLegado(valor: unknown): ReporteCsp | null {
+  const reporte = comoObjeto(valor);
+  if (reporte === null) return null;
+  return {
+    documentUri: comoTexto(reporte["document-uri"]),
+    violatedDirective: comoTexto(reporte["violated-directive"]),
+    effectiveDirective: comoTexto(reporte["effective-directive"]),
+    blockedUri: comoTexto(reporte["blocked-uri"]),
+  };
+}
+
+/** Un elemento de la Reporting API (`report-to`): `{ type: "csp-violation", body: { documentURL, ... } }`. */
+function reporteDeLaApiDeReportes(valor: unknown): ReporteCsp | null {
+  const elemento = comoObjeto(valor);
+  if (elemento === null || elemento["type"] !== "csp-violation") return null;
+  const cuerpo = comoObjeto(elemento["body"]);
+  if (cuerpo === null) return null;
+  return {
+    documentUri: comoTexto(cuerpo["documentURL"]),
+    violatedDirective: null,
+    effectiveDirective: comoTexto(cuerpo["effectiveDirective"]),
+    blockedUri: comoTexto(cuerpo["blockedURL"]),
+  };
+}
+
+/**
+ * Los reportes de violación de la CSP que trae un cuerpo (puro: nada de red ni de registro). Acepta las dos formas
+ * que manda un navegador real: un arreglo de la Reporting API (`report-to`, puede traer otros tipos de reporte
+ * mezclados; se queda solo con `csp-violation`) o el objeto único de `report-uri` (`{ "csp-report": {...} }`). Lo
+ * que no tiene esa forma mínima no es un reporte: se descarta sin lanzar (nace cerrado).
+ */
+export function reportesCspDe(cuerpo: unknown): readonly ReporteCsp[] {
+  if (Array.isArray(cuerpo)) {
+    return cuerpo
+      .map(reporteDeLaApiDeReportes)
+      .filter((reporte): reporte is ReporteCsp => reporte !== null);
+  }
+  const objeto = comoObjeto(cuerpo);
+  if (objeto === null || !("csp-report" in objeto)) return [];
+  const reporte = reporteLegado(objeto["csp-report"]);
+  return reporte === null ? [] : [reporte];
+}
+
+export type DependenciasDelReporteDeCsp = Readonly<{
+  /** Un registro por violación, nivel warning: nunca una respuesta, nunca cookies ni datos de otro pedido. */
+  registrar: (detalle: string) => void;
+}>;
+
+/**
+ * El endpoint público de `report-to`/`report-uri` (lista cerrada `RUTAS_DE_SISTEMA`: responde en cualquier host,
+ * sin sesión). Siempre 204 sin cuerpo, como pide el estándar: un cuerpo mal formado, vacío o de otro tipo de
+ * reporte no rompe nada, simplemente no deja nada en el registro. Nunca lanza: ni un cuerpo que no es JSON, ni
+ * un registro que falla, le cambian la respuesta al navegador.
+ */
+export async function atenderReporteDeCsp(
+  pedido: Request,
+  dependencias: DependenciasDelReporteDeCsp,
+): Promise<Response> {
+  let cuerpo: unknown;
+  try {
+    cuerpo = JSON.parse(await pedido.text());
+  } catch {
+    cuerpo = null;
+  }
+  for (const reporte of reportesCspDe(cuerpo)) {
+    try {
+      dependencias.registrar(`[reporte-csp] ${JSON.stringify(reporte)}`);
+    } catch {
+      // Un registro que falla no puede tapar la respuesta.
+    }
+  }
+  return new Response(null, { status: 204, headers: SIN_CACHE });
 }
