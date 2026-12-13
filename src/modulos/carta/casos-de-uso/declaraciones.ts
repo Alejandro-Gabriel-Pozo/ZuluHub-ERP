@@ -104,7 +104,7 @@ export const DECLARACIONES = {
   },
   /**
    * Nuevo (separación de la carta): a qué sección de la carta pertenece un producto. Antes lo absorbía `editarProducto` (catálogo) como un campo más de la ficha;
-   * ahora lo llama un caso de uso propio de la carta, con el mismo permiso que tenía (`productos.editar`: SUPUESTO (DEC-CAT-044), no se crea un permiso nuevo para esto en
+   * ahora lo llama un caso de uso propio de la carta, con el mismo permiso que tenía (`productos.editar`: SUPUESTO (DEC-CAT-046), no se crea un permiso nuevo para esto en
    * esta tarea — ver el registro de decisiones). Usan este caso de uso tanto la ficha del producto («Guardar», en dos escrituras atómicas) como «Agregar»/«Quitar»
    * de la pantalla de secciones.
    */

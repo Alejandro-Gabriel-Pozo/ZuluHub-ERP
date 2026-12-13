@@ -43,7 +43,7 @@ import type { Web } from "./web";
  *  - **Guardar es DOS escrituras atómicas, cada una con su transacción** (separación de la carta, decisión del dueño): `editarProducto` (catálogo: nombre, código,
  *    alícuota…) y, si sale bien, `editarSeccionDeCartaDeProducto` (carta), con la versión que dejó la primera. Si la segunda falla, lo primero YA QUEDÓ guardado
  *    (no hay rollback entre las dos: son dos acciones de negocio distintas bajo un mismo botón, mismo riesgo temporal que ya se asumió con la foto); el error que
- *    sale es el de la segunda escritura, traducido igual que cualquier otro (sin texto especial para «a medias»: SUPUESTO (DEC-CAT-044) a confirmar, ver el informe).
+ *    sale es el de la segunda escritura, traducido igual que cualquier otro (sin texto especial para «a medias»: SUPUESTO (DEC-CAT-046) a confirmar, ver el informe).
  */
 
 export type DependenciasDeFichaDeProductoWeb = Readonly<{

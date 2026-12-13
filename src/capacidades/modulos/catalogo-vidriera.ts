@@ -1,6 +1,6 @@
 /**
  * La carta: una vista publicada del catálogo, que es otro módulo comercial pero lo implementa el
- * código de `modulos/catalogo` y, desde la separación de la carta (DEC-CAT-044), también el de
+ * código de `modulos/catalogo` y, desde la separación de la carta (DEC-CAT-046), también el de
  * `modulos/carta` (ocultar-producto, la carta pública, secciones y orden de renglones: las acciones
  * `vidrieras.*` que exigen). Sola, sin stock ni ventas, es la vidriera (§F8). La publicación
  * en línea (QR) es un extra de pago: lo decide la perilla `vidriera_por_qr`; las tres acciones

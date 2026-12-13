@@ -321,7 +321,7 @@ describe("P6: el catálogo REAL cumple los cruces", () => {
       DECLARACIONES_DE_CATALOGO,
       DECLARACIONES_DE_CONSULTAS_DE_CATALOGO,
     ),
-    // Separación de la carta (DEC-CAT-044): ocultar-producto, la carta pública y las secciones se mudaron a su propio módulo.
+    // Separación de la carta (DEC-CAT-046): ocultar-producto, la carta pública y las secciones se mudaron a su propio módulo.
     "modulos/carta": accionesDe(DECLARACIONES_DE_CARTA),
     "modulos/caja": accionesDe(DECLARACIONES_DE_CAJA, DECLARACIONES_DE_CONSULTAS_DE_CAJA),
     "modulos/cierre": accionesDe(DECLARACIONES_DE_CIERRE, DECLARACIONES_DE_CONSULTAS_DE_CIERRE),

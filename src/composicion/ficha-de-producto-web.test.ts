@@ -338,7 +338,7 @@ describe("guardarLaFichaDeProducto", () => {
     ]);
   });
 
-  it("si editar sale bien pero editarSeccionDeCartaDeProducto falla, el error que sale es el genérico de la segunda (lo primero YA quedó guardado: SUPUESTO (DEC-CAT-044) sin texto especial de «a medias»)", async () => {
+  it("si editar sale bien pero editarSeccionDeCartaDeProducto falla, el error que sale es el genérico de la segunda (lo primero YA quedó guardado: SUPUESTO (DEC-CAT-046) sin texto especial de «a medias»)", async () => {
     const { m, d } = montar({ editarSeccion: () => err("SECCION_NO_ENCONTRADA") });
     const r = await guardarLaFichaDeProducto(d, contexto, PEDIDO);
     expect(!r.ok && r.error.codigo).toBe("CATALOGO_ACCION_NO_PERMITIDA");

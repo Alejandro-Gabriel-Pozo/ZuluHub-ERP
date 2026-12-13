@@ -424,7 +424,7 @@ describe("el catálogo comercial de módulos", () => {
     });
   });
 
-  it("catalogo y carta (el módulo comercial «vidriera») comparten LAS MISMAS dos carpetas (separación de la carta, DEC-CAT-044: código propio, sin Tx propia) y stock tiene la suya sola", () => {
+  it("catalogo y carta (el módulo comercial «vidriera») comparten LAS MISMAS dos carpetas (separación de la carta, DEC-CAT-046: código propio, sin Tx propia) y stock tiene la suya sola", () => {
     const carpetas = ["catalogo", "vidriera", "stock"].map(
       (m) => CATALOGO_DE_MODULOS[m as "catalogo" | "vidriera" | "stock"].implementadoPor,
     );
