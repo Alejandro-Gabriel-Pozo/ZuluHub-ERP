@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-046",
+  "fecha": "2026-12-13",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Pantalla Reserva con la maqueta v1 aprobada: huésped y una tarjeta por habitación; entrada, salida, no se presentó y cancelar con motivo por habitación; sin dinero.",
+  "que_cambia": "Se llega desde «Ver reserva» en la ventana del Calendario. Cancelar es por habitación (toda la reserva junta, editar y reprogramar quedan afuera). Solo pantalla: usa los casos de uso y los permisos que ya existen.",
+  "donde": "Maqueta Reserva v1 (artifact BsLjgELmycG9VnkWYrcLXc), aprobada por el dueño vía la orquestadora el 13/12/2026 (filas 173 y 174 del DDD); el aviso «Este huésped ya se alojó antes» va aparte."
+}

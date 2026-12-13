@@ -27,6 +27,10 @@ const SIN: OfertasDeLaPantalla = {
   desactivarCama: false,
   reactivarCama: false,
   crearReserva: false,
+  registrarEntrada: false,
+  registrarSalida: false,
+  noSePresento: false,
+  cancelarEstadia: false,
 };
 const DATOS = {
   camas: [
