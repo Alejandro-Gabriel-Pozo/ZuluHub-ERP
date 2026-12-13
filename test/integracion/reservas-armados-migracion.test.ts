@@ -573,6 +573,20 @@ describe.skipIf(base === null)("migración 0175: armados y camas (SQL directo)",
         const completaCon = await fotoCompleta(c);
         const reversion = await readFile(join(CARPETA_DE_MIGRACIONES, REVERSION), "utf8");
         const migracion = await readFile(join(CARPETA_DE_MIGRACIONES, MIGRACION), "utf8");
+        // 0178 redefine la función de cambio de la estadía y 0175 no la guarda: se revierte 0178 antes y se vuelve a aplicar después (si no, re-aplicar 0175 deja la función de 0175)
+        const de0178 = await readFile(
+          join(CARPETA_DE_MIGRACIONES, "0178_estadia_cliente_y_anonimizacion.sql"),
+          "utf8",
+        );
+        await c.query(
+          await readFile(
+            join(
+              CARPETA_DE_MIGRACIONES,
+              "reversiones/0178_revertir_estadia_cliente_y_anonimizacion.sql",
+            ),
+            "utf8",
+          ),
+        );
         await c.query(reversion);
         const sin = JSON.parse(await foto(c)) as unknown[][];
         expect(sin[0]).toEqual([]);
@@ -600,6 +614,7 @@ describe.skipIf(base === null)("migración 0175: armados y camas (SQL directo)",
           (error: unknown) => expect((error as { code?: string }).code).toBe("55000"),
         );
         await c.query(migracion);
+        await c.query(de0178);
         expect(await foto(c)).toBe(con);
         expect(await fotoCompleta(c)).toBe(completaCon);
       } finally {
