@@ -6,6 +6,8 @@ import {
   verLaFichaDeProducto,
   type DependenciasDeFichaDeProductoWeb,
 } from "../../src/composicion/ficha-de-producto-web";
+import { editarProductoEnTx } from "../../src/modulos/catalogo/publico";
+import { editarSeccionDeCartaDeProductoEnTx } from "../../src/modulos/carta/publico";
 import {
   montarCatalogo,
   nombreAlAzarDeProducto,
@@ -51,9 +53,10 @@ describe.skipIf(base === null)("ficha de datos de un producto de la web", () => 
     e = await c.escenario();
     registrados = [];
     d = {
-      casosDeUso: () => c.casos,
-      // Separación de la carta: `c.casos` ya trae las dos fábricas fundidas (ver `catalogo-apoyo.ts`), así que `editarSeccionDeCartaDeProducto` sale de ahí también.
-      casosDeUsoDeCarta: () => c.casos,
+      transacciones: c.entorno,
+      reglas: c.reglas,
+      editarProductoEnTx,
+      editarSeccionDeCartaDeProductoEnTx,
       consultas: () => c.consultas,
       respuesta: { registrar: (detalle) => registrados.push(detalle) },
     };
@@ -299,15 +302,15 @@ describe.skipIf(base === null)("ficha de datos de un producto de la web", () => 
   });
 
   it(
-    "una sección inexistente también sale como el genérico, pero es la SEGUNDA escritura (separación de la carta): lo demás del " +
-      "«Guardar» (el nombre) YA QUEDÓ guardado — riesgo temporal aceptado a sabiendas, documentado en entradaDeEditarSeccionDeCartaDeProducto",
+    "una sección inexistente también sale como el genérico; «Guardar» son dos escrituras en UNA sola transacción " +
+      "(corregido tras la revisión de #924): si la de la sección falla, la del nombre NO queda guardada, nada a medias",
     async () => {
       const id = await nuevoProducto();
+      const antes = await fila(id);
       const r = await guardar(id, 1, { nombre: "Nombre nuevo", seccionDeCartaId: nuevoId() });
       expect(codigoDe(r)).toBe(GENERICO);
-      expect(await version(id)).toBe(2);
-      expect((await fila(id))?.["nombre"]).toBe("Nombre nuevo");
-      expect((await fila(id))?.["seccion_de_carta_id"]).toBeNull();
+      expect(await version(id)).toBe(1);
+      expect(await fila(id)).toEqual(antes);
     },
   );
 
@@ -456,7 +459,8 @@ describe.skipIf(base === null)("ficha de datos de un producto de la web", () => 
     const id = await productoDeBase(cerrado.dueno, x.empresa, { nombre: "Cerrado" });
     const dependencias: DependenciasDeFichaDeProductoWeb = {
       ...d,
-      casosDeUso: () => cerrado.casos,
+      transacciones: cerrado.entorno,
+      reglas: cerrado.reglas,
       consultas: () => cerrado.consultas,
     };
     for (const contexto of [x.gerente, x.administrador, x.operador]) {

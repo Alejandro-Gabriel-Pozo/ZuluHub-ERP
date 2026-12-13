@@ -49,19 +49,21 @@ const mundo = vi.hoisted(
 );
 vi.mock("../../apps/web/servidor/composicion", () => ({
   web: {
-    casosDeUsoDeCatalogo: () => ({
-      editarProducto: (contexto: unknown, entrada: unknown) => {
-        mundo.contextos.push(contexto);
-        mundo.ediciones.push(entrada);
-        return Promise.resolve(mundo.resultado);
-      },
+    // Transacción falsa: corre el trabajo con un `tx` de mentira (las dos escrituras de abajo lo ignoran, igual que `ficha-de-producto-web.test.ts`).
+    transaccionesDeCatalogo: () => ({
+      ejecutar: (_opciones: unknown, trabajo: (tx: unknown) => unknown) =>
+        Promise.resolve(trabajo({})),
     }),
-    casosDeUsoDeCarta: () => ({
-      editarSeccionDeCartaDeProducto: (_contexto: unknown, entrada: unknown) => {
-        mundo.seccionesEditadas.push(entrada);
-        return Promise.resolve(mundo.resultadoSeccion);
-      },
-    }),
+    reglasDeCatalogo: () => ({}),
+    editarProductoEnTx: (_tx: unknown, contexto: unknown, entrada: unknown) => {
+      mundo.contextos.push(contexto);
+      mundo.ediciones.push(entrada);
+      return Promise.resolve(mundo.resultado);
+    },
+    editarSeccionDeCartaDeProductoEnTx: (_tx: unknown, _contexto: unknown, entrada: unknown) => {
+      mundo.seccionesEditadas.push(entrada);
+      return Promise.resolve(mundo.resultadoSeccion);
+    },
     consultasDeCatalogo: () => ({
       verProducto: () =>
         Promise.resolve(

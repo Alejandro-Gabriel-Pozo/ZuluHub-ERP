@@ -37,9 +37,15 @@ const PRODUCTO = {
   version: 4,
 };
 
+/** El `tx` de mentira que recibe el trabajo de la transacción falsa: las dos escrituras tienen que recibir el MISMO objeto. */
+const TX_DE_MENTIRA = Object.freeze({ txDeMentira: true });
+
 type Montaje = {
   llamadas: { que: string; entrada: unknown }[];
   registrados: string[];
+  /** Los `tx` que vio cada escritura (`editarProductoEnTx`/`editarSeccionDeCartaDeProductoEnTx`): tienen que ser el mismo objeto. */
+  txsDeEscritura: unknown[];
+  transacciones: number;
   ver: () => unknown;
   secciones: () => unknown;
   editar: () => unknown;
@@ -49,6 +55,8 @@ const montar = (cambios: Partial<Montaje> = {}) => {
   const m: Montaje = {
     llamadas: [],
     registrados: [],
+    txsDeEscritura: [],
+    transacciones: 0,
     ver: () =>
       ok({
         producto: PRODUCTO,
@@ -59,23 +67,29 @@ const montar = (cambios: Partial<Montaje> = {}) => {
       }),
     secciones: () => ok([{ id: SECCION, nombre: "Minutas", orden: 1, activa: true, version: 1 }]),
     editar: () => ok({ version: 5 }),
-    // Separación de la carta: segunda escritura, después de `editar`, con la versión que esa dejó.
+    // Separación de la carta: segunda escritura, con la MISMA transacción que la de arriba, y con la versión que esa dejó.
     editarSeccion: () => ok({ yaEstaba: false, version: 6 }),
     ...cambios,
   };
   const d = {
-    casosDeUso: () => ({
-      editarProducto: (_c: unknown, entrada: unknown) => {
-        m.llamadas.push({ que: "editar", entrada });
-        return Promise.resolve(m.editar());
+    // Transacción falsa: una sola, que corre el trabajo con el MISMO `tx` (la prueba de que «Guardar» es una sola transacción).
+    transacciones: {
+      ejecutar: (_opciones: unknown, trabajo: (tx: unknown) => unknown) => {
+        m.transacciones += 1;
+        return Promise.resolve(trabajo(TX_DE_MENTIRA));
       },
-    }),
-    casosDeUsoDeCarta: () => ({
-      editarSeccionDeCartaDeProducto: (_c: unknown, entrada: unknown) => {
-        m.llamadas.push({ que: "editarSeccion", entrada });
-        return Promise.resolve(m.editarSeccion());
-      },
-    }),
+    },
+    reglas: {},
+    editarProductoEnTx: (tx: unknown, _c: unknown, entrada: unknown) => {
+      m.llamadas.push({ que: "editar", entrada });
+      m.txsDeEscritura.push(tx);
+      return Promise.resolve(m.editar());
+    },
+    editarSeccionDeCartaDeProductoEnTx: (tx: unknown, _c: unknown, entrada: unknown) => {
+      m.llamadas.push({ que: "editarSeccion", entrada });
+      m.txsDeEscritura.push(tx);
+      return Promise.resolve(m.editarSeccion());
+    },
     consultas: () => ({
       verProducto: (_c: unknown, entrada: unknown) => {
         m.llamadas.push({ que: "ver", entrada });
@@ -311,7 +325,7 @@ describe("verLaFichaDeProducto", () => {
 });
 
 describe("guardarLaFichaDeProducto", () => {
-  it("lee el producto, pide a editarProducto el pedido completo y, con esa versión, la sección a editarSeccionDeCartaDeProducto (carta)", async () => {
+  it("lee el producto, pide a editarProducto el pedido completo y, con esa versión, la sección a editarSeccionDeCartaDeProducto (carta); las dos, en LA MISMA transacción", async () => {
     const { m, d } = montar();
     const r = await guardarLaFichaDeProducto(d, contexto, { ...PEDIDO, alicuota: "10.5" });
     expect(r).toEqual({ ok: true, dato: { productoId: ID, version: 6 } });
@@ -336,13 +350,18 @@ describe("guardarLaFichaDeProducto", () => {
         entrada: { productoId: ID, versionEsperada: 5, seccionDeCartaId: SECCION },
       },
     ]);
+    // Una sola transacción abierta, y las dos escrituras corren con el MISMO `tx` (corregido tras la revisión de #924).
+    expect(m.transacciones).toBe(1);
+    expect(m.txsDeEscritura).toEqual([TX_DE_MENTIRA, TX_DE_MENTIRA]);
   });
 
-  it("si editar sale bien pero editarSeccionDeCartaDeProducto falla, el error que sale es el genérico de la segunda (lo primero YA quedó guardado: SUPUESTO (DEC-CAT-046) sin texto especial de «a medias»)", async () => {
+  it("si editar sale bien pero editarSeccionDeCartaDeProducto falla, el error que sale es el genérico de la segunda, con la MISMA transacción que la primera (corregido tras la revisión de #924: ya no es «lo primero queda guardado», ver `test/integracion/ficha-de-producto-web.test.ts`)", async () => {
     const { m, d } = montar({ editarSeccion: () => err("SECCION_NO_ENCONTRADA") });
     const r = await guardarLaFichaDeProducto(d, contexto, PEDIDO);
     expect(!r.ok && r.error.codigo).toBe("CATALOGO_ACCION_NO_PERMITIDA");
     expect(m.llamadas.map((l) => l.que)).toEqual(["ver", "editar", "editarSeccion"]);
+    expect(m.transacciones).toBe(1);
+    expect(m.txsDeEscritura).toEqual([TX_DE_MENTIRA, TX_DE_MENTIRA]);
   });
 
   it("un pedido sin la forma pedida es el genérico y no toca el módulo", async () => {

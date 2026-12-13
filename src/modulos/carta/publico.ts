@@ -32,6 +32,7 @@ export type {
   SalidaDeDestacarRenglon,
   SalidaDeOrdenarRenglones,
 } from "./casos-de-uso/orden-de-carta";
+export { editarSeccionDeCartaDeProductoEnTx } from "./casos-de-uso/seccion-de-carta-de-producto";
 export type {
   EntradaDeEditarSeccionDeCartaDeProducto,
   SalidaDeEditarSeccionDeCartaDeProducto,

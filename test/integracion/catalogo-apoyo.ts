@@ -399,6 +399,8 @@ export async function montarCatalogo(
     },
     casos,
     consultas,
+    /** Para quien compone un `…EnTx` de catálogo o carta a mano (hoy: `ficha-de-producto-web.ts`, con la base real). */
+    reglas,
     escenario,
     filas,
     contar,

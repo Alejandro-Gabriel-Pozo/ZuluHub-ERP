@@ -19,6 +19,12 @@ export type {
   ProductoDeLista,
 } from "./consultas/consultas";
 export { comoPrefijo } from "./persistencia/como-prefijo";
+/**
+ * La traducción de una restricción de la base a un error de negocio del catálogo (ADR-004), para quien compone un `…EnTx` de este módulo con
+ * el de otro en una misma transacción (como `editarProductoEnTx` con `editarSeccionDeCartaDeProductoEnTx` de carta, en `ficha-de-producto-web.ts`):
+ * cada `armarX` ya la aplica sola al salir de SU transacción; esto es para cuando la transacción la abre la composición.
+ */
+export { traducir as traducirErroresDeCatalogo } from "./casos-de-uso/comun";
 export {
   cotizarParaVender,
   tienePrecioParaLaCartaEnSucursal,
@@ -45,6 +51,7 @@ export type {
   EntradaDeCrearProductoRapido,
   SalidaDeCrearProducto,
 } from "./casos-de-uso/crear-producto";
+export { editarProductoEnTx } from "./casos-de-uso/editar-producto";
 export type {
   EntradaDeEditarProducto,
   SalidaDeEditarProducto,
