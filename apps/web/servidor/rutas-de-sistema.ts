@@ -1,12 +1,17 @@
 import "server-only";
 
-import { atenderCron, atenderSalud } from "../../../src/composicion/rutas-de-sistema";
+import {
+  atenderCron,
+  atenderReporteDeCsp,
+  atenderSalud,
+} from "../../../src/composicion/rutas-de-sistema";
 import { sistema, trabajos, web } from "./composicion";
 
 /**
- * Las rutas de sistema vistas desde la aplicación (web-armazon §8.1 W6): `app/api/trabajos/cron` y
- * `app/api/salud` solo llaman a estas dos funciones, que juntan las dependencias reales. Lo que deciden
- * está en `src/composicion/rutas-de-sistema.ts` y se prueba sin levantar Next.
+ * Las rutas de sistema vistas desde la aplicación (web-armazon §8.1 W6): `app/api/trabajos/cron`,
+ * `app/api/salud` y `app/api/seguridad/reporte-csp` solo llaman a estas funciones, que juntan las
+ * dependencias reales. Lo que deciden está en `src/composicion/rutas-de-sistema.ts` y se prueba sin levantar
+ * Next.
  */
 
 /**
@@ -31,4 +36,17 @@ export function atenderElCron(pedido: Request): Promise<Response> {
 /** La salud: `SELECT 1` con el rol de la aplicación; solo «ok» o «no ok». */
 export function atenderLaSalud(): Promise<Response> {
   return atenderSalud({ baseResponde: () => sistema.baseResponde()() });
+}
+
+/**
+ * El reporte de violaciones de la CSP (`report-to`/`report-uri`, ver `cabeceras.ts`): lo manda el navegador de
+ * cualquier visitante, sin sesión. Nivel warning: no es un fallo del servidor, es un aviso de lo que el
+ * navegador de alguien bloqueó.
+ */
+export function atenderElReporteDeCsp(pedido: Request): Promise<Response> {
+  return atenderReporteDeCsp(pedido, {
+    registrar: (detalle) => {
+      console.warn(detalle);
+    },
+  });
 }
