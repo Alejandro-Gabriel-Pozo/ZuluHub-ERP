@@ -1,11 +1,11 @@
 /**
- * Entrada pública del módulo de vidriera (cómo se presenta el catálogo al público: la carta pública por sucursal, sus secciones y el orden de sus renglones, y el
+ * Entrada pública del módulo de carta (cómo se presenta el catálogo al público: la carta pública por sucursal, sus secciones y el orden de sus renglones, y el
  * botón «Ocultar»). Separado de `catalogo` por decisión del dueño (registro de decisiones, familia CAT): hoy sigue operando sobre las MISMAS tablas del catálogo, por
  * el contrato público de ese módulo (`catalogo/publico.ts`) — esta separación es de código (casos de uso propios, con su propio permiso y su propia auditoría, ya
- * declarados), no de esquema. Los demás módulos (pantallas, composición) solo importan de acá lo que es de la vidriera.
+ * declarados), no de esquema. Los demás módulos (pantallas, composición) solo importan de acá lo que es de la carta.
  */
-export { DECLARACIONES as DECLARACIONES_DE_VIDRIERA } from "./casos-de-uso/declaraciones";
-export { crearCasosDeUsoDeVidriera, type CasosDeUsoDeVidriera } from "./casos-de-uso/casos-de-uso";
+export { DECLARACIONES as DECLARACIONES_DE_CARTA } from "./casos-de-uso/declaraciones";
+export { crearCasosDeUsoDeCarta, type CasosDeUsoDeCarta } from "./casos-de-uso/casos-de-uso";
 
 export type {
   AlcanceDeOcultamiento,

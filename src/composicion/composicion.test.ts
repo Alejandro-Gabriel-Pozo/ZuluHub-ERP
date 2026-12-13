@@ -14,7 +14,7 @@ import {
   DECLARACIONES_DE_CONSULTAS_DE_PORTAL,
   DECLARACIONES_DE_PORTAL,
 } from "../modulos/portal/publico";
-import { DECLARACIONES_DE_VIDRIERA } from "../modulos/vidriera/publico";
+import { DECLARACIONES_DE_CARTA } from "../modulos/carta/publico";
 import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -662,7 +662,7 @@ function incumplimientosDeLaWeb(
 /** Una entrada nueva de `armarWeb` no compila hasta que se la decide acá. */
 const DECISIONES_DE_WEB: Record<keyof ReturnType<typeof armarWeb>, Decision> = {
   casosDeUsoDeCatalogo: { conGuard: DECLARACIONES_DE_CATALOGO },
-  casosDeUsoDeVidriera: { conGuard: DECLARACIONES_DE_VIDRIERA },
+  casosDeUsoDeCarta: { conGuard: DECLARACIONES_DE_CARTA },
   consultasDeCatalogo: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_CATALOGO },
   casosDeUsoDePortal: { conGuard: DECLARACIONES_DE_PORTAL },
   consultasDePortal: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_PORTAL },

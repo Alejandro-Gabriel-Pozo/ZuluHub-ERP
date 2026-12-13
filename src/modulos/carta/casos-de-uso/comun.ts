@@ -21,8 +21,8 @@ import {
 
 /**
  * Lo mismo que `comun.ts` del catálogo (ADR-015 §4: cada módulo repite este wrapper fino contra su propio tipo de transacción, como ya hace `portal/casos-de-uso/comun.ts`):
- * la vidriera opera sobre las MISMAS tablas y la MISMA transacción del catálogo (`TxDeCatalogo`, por `catalogo/publico.ts`; no hay migración ni Tx propia en esta separación),
- * así que el guard, el alcance y la traducción de errores son los de catálogo, solo que vidriera los pide por SU contrato público, nunca por el interior de `modulos/catalogo`.
+ * la carta opera sobre las MISMAS tablas y la MISMA transacción del catálogo (`TxDeCatalogo`, por `catalogo/publico.ts`; no hay migración ni Tx propia en esta separación),
+ * así que el guard, el alcance y la traducción de errores son los de catálogo, solo que carta los pide por SU contrato público, nunca por el interior de `modulos/catalogo`.
  */
 async function cargarEstados(tx: LecturaDeEstados, id: EmpresaId): Promise<EstadosDeEmpresa> {
   const empresa = await tx.empresas.obtener(id);

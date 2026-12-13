@@ -35,7 +35,7 @@ export type SalidaDeEditarSeccionDeCartaDeProducto = Readonly<{
 }>;
 
 /**
- * A qué sección de la carta pertenece un producto (separación de la vidriera, decisión del dueño: ver el registro de decisiones, familia CAT). Antes era un campo más
+ * A qué sección de la carta pertenece un producto (separación de la carta, decisión del dueño: ver el registro de decisiones, familia CAT). Antes era un campo más
  * de `editarProducto` (catálogo); ahora es su propio caso de uso, con el mismo permiso que tenía (`productos.editar`: SUPUESTO (DEC-CAT-044), no se crea un permiso nuevo para esto en
  * esta tarea). Lo llaman tanto la ficha del producto («Guardar», en una segunda escritura atómica después de `editarProducto`) como «Agregar»/«Quitar» de la pantalla de
  * secciones: ninguna de las dos reimplementa la regla, las dos llaman a este caso de uso.

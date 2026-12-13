@@ -9,7 +9,7 @@ import {
 } from "./entradas-de-ficha-de-producto";
 
 /**
- * La entrada de la ficha de datos de un producto (A1, T2a): lo que manda el formulario contra lo que acepta `editarProducto` y, aparte (separación de la vidriera, decisión
+ * La entrada de la ficha de datos de un producto (A1, T2a): lo que manda el formulario contra lo que acepta `editarProducto` y, aparte (separación de la carta, decisión
  * del dueño), contra `editarSeccionDeCartaDeProducto`. Cada regla con su prueba: el pedido solo lee las claves declaradas, lo que no vino conserva lo guardado, lo que vino
  * vacío lo borra y lo que la clase no admite no se manda.
  */
@@ -226,7 +226,7 @@ describe("según la clase (la pregunta es la del módulo: `vendeLaClase`)", () =
   });
 });
 
-describe("entradaDeEditarSeccionDeCartaDeProducto (separación de la vidriera)", () => {
+describe("entradaDeEditarSeccionDeCartaDeProducto (separación de la carta)", () => {
   it("una clase que se vende lleva la sección del pedido, con la versión que dejó editarProducto (no la del pedido)", () => {
     expect(
       entradaDeEditarSeccionDeCartaDeProducto(

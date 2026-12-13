@@ -33,7 +33,7 @@ import { textoDe } from "./formularios-de-caja";
  */
 
 const dependencias: DependenciasDeCartaEnLineaWeb = {
-  casosDeUso: web.casosDeUsoDeVidriera,
+  casosDeUso: web.casosDeUsoDeCarta,
   consultas: web.consultasDeCatalogo,
   hostPublicoDeLaCarta: web.hostPublicoDeLaCarta,
   traedorDeLogo: web.imagenesExternas,

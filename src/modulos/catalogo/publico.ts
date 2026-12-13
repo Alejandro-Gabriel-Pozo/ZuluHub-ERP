@@ -25,7 +25,7 @@ export {
   type CotizacionParaVender,
   type EntradaDeCotizarParaVender,
 } from "./casos-de-uso/cotizar-para-vender";
-// Cuántos productos saldrían en la carta de una sucursal: es del catálogo (lee sus repositorios) y lo usan tanto su propia consulta como `guardarCartaPublica` de la vidriera.
+// Cuántos productos saldrían en la carta de una sucursal: es del catálogo (lee sus repositorios) y lo usan tanto su propia consulta como `guardarCartaPublica`, del módulo carta.
 export {
   visibilidadDeLaCarta,
   type VisibilidadDeLaCarta,
@@ -145,7 +145,7 @@ export type {
   GrupoDeEleccionesId,
   CopiaDeOpcionesId,
 } from "./dominio/identificadores";
-// Para la vidriera (ocultar-producto, secciones y orden de carta: T2 y T-vidriera): el id y la validación de forma son del catálogo, el resto de la regla no.
+// Para la carta (ocultar-producto, secciones y orden de carta: T2 y T-carta): el id y la validación de forma son del catálogo, el resto de la regla no.
 export { esUuid, seccionDeCartaId, cartaPublicaId } from "./dominio/identificadores";
 export {
   renglonesDeSeccion,

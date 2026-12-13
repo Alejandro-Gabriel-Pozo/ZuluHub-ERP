@@ -66,7 +66,7 @@ describe("apps/web/servidor/composicion.ts", () => {
       "casosDeUsoDeStock",
       "casosDeUsoDeVentaSinEmision",
       "casosDeUsoDeVentas",
-      "casosDeUsoDeVidriera",
+      "casosDeUsoDeCarta",
       "cobroACuenta",
       "configuracionPublicaDeHost",
       "consultasDeCaja",

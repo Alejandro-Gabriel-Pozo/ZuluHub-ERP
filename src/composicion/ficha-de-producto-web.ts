@@ -40,16 +40,16 @@ import type { Web } from "./web";
  *  - **Lo que esta pantalla no edita no se pierde.** La descripción y todo campo que el pedido no trae se toman de lo guardado, leído por el servidor (`entradas-de-ficha-de-producto.ts`).
  *  - **Nada de más sale.** Lista blanca campo por campo: no salen la versión de las opciones, el estado, el precio ni la descripción.
  *  - **Todo resultado sale por el camino común** (`aRespuesta`, ADR-016, con `traducirErrorDeCatalogo`): un fallo inesperado sale sin detalle y con referencia.
- *  - **Guardar es DOS escrituras atómicas, cada una con su transacción** (separación de la vidriera, decisión del dueño): `editarProducto` (catálogo: nombre, código,
- *    alícuota…) y, si sale bien, `editarSeccionDeCartaDeProducto` (vidriera), con la versión que dejó la primera. Si la segunda falla, lo primero YA QUEDÓ guardado
+ *  - **Guardar es DOS escrituras atómicas, cada una con su transacción** (separación de la carta, decisión del dueño): `editarProducto` (catálogo: nombre, código,
+ *    alícuota…) y, si sale bien, `editarSeccionDeCartaDeProducto` (carta), con la versión que dejó la primera. Si la segunda falla, lo primero YA QUEDÓ guardado
  *    (no hay rollback entre las dos: son dos acciones de negocio distintas bajo un mismo botón, mismo riesgo temporal que ya se asumió con la foto); el error que
  *    sale es el de la segunda escritura, traducido igual que cualquier otro (sin texto especial para «a medias»: SUPUESTO (DEC-CAT-044) a confirmar, ver el informe).
  */
 
 export type DependenciasDeFichaDeProductoWeb = Readonly<{
   casosDeUso: () => Pick<ReturnType<Web["casosDeUsoDeCatalogo"]>, "editarProducto">;
-  casosDeUsoDeVidriera: () => Pick<
-    ReturnType<Web["casosDeUsoDeVidriera"]>,
+  casosDeUsoDeCarta: () => Pick<
+    ReturnType<Web["casosDeUsoDeCarta"]>,
     "editarSeccionDeCartaDeProducto"
   >;
   consultas: () => Pick<
@@ -176,9 +176,9 @@ export async function guardarLaFichaDeProducto(
       .casosDeUso()
       .editarProducto(contexto, entradaDeEditarProducto(pedido.valor, producto));
     if (!editado.ok) return conError(traducirErrorDeCatalogo(editado.error), d);
-    // Segunda escritura, atómica y propia (vidriera): la sección de la carta, con la versión que dejó la de arriba. Si el producto no cambió de sección, es
+    // Segunda escritura, atómica y propia (carta): la sección de la carta, con la versión que dejó la de arriba. Si el producto no cambió de sección, es
     // `yaEstaba` y no escribe ni audita de nuevo (doble clic en «Guardar» sin tocar nada es, igual que antes, una sola escritura real).
-    const conSeccion = await d.casosDeUsoDeVidriera().editarSeccionDeCartaDeProducto(contexto, {
+    const conSeccion = await d.casosDeUsoDeCarta().editarSeccionDeCartaDeProducto(contexto, {
       ...entradaDeEditarSeccionDeCartaDeProducto(pedido.valor, producto, editado.valor.version),
     });
     return aRespuesta(

@@ -5,7 +5,7 @@ import {
 } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import type { ConsultasDeCatalogo } from "../modulos/catalogo/publico";
-import type { CasosDeUsoDeVidriera } from "../modulos/vidriera/publico";
+import type { CasosDeUsoDeCarta } from "../modulos/carta/publico";
 import { err } from "../primitivas/resultado/resultado";
 import {
   aRespuesta,
@@ -33,7 +33,7 @@ import { traducirErrorDeCatalogo } from "./errores-de-catalogo";
  */
 
 export type DependenciasDeOcultarWeb = Readonly<{
-  casosDeUso: () => Pick<CasosDeUsoDeVidriera, "ocultarProducto">;
+  casosDeUso: () => Pick<CasosDeUsoDeCarta, "ocultarProducto">;
   consultas: () => Pick<ConsultasDeCatalogo, "productosOcultos">;
   respuesta: DependenciasDeRespuesta;
 }>;

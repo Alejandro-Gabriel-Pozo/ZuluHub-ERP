@@ -27,7 +27,7 @@ import { sucursalDelPedido } from "./sucursal-elegida";
  */
 
 const dependencias: DependenciasDeOcultarWeb = {
-  casosDeUso: web.casosDeUsoDeVidriera,
+  casosDeUso: web.casosDeUsoDeCarta,
   consultas: web.consultasDeCatalogo,
   respuesta: dependenciasDeSesion.respuesta,
 };

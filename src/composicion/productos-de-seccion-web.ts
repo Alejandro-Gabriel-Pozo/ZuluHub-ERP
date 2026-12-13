@@ -1,7 +1,7 @@
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import type { ConsultasDeCatalogo } from "../modulos/catalogo/publico";
-import type { CasosDeUsoDeVidriera } from "../modulos/vidriera/publico";
+import type { CasosDeUsoDeCarta } from "../modulos/carta/publico";
 import { aRespuestaDeExcepcion, errorAPublico, type DependenciasDeRespuesta } from "./a-respuesta";
 import { traducirErrorDeCatalogo } from "./errores-de-catalogo";
 import { codificarLaPagina, leerLaPagina } from "./entradas-de-productos";
@@ -18,7 +18,7 @@ import { GENERICO, buscarLaSeccion, conError, type SeccionParaLaPantalla } from 
  * `test/integracion/secciones-web.test.ts`.
  *
  * Reglas que cumple (cada una con su prueba):
- *  - **Agregar y quitar son `editarSeccionDeCartaDeProducto` con la versión que la persona vio** (parte 2; vidriera, no catálogo: separación del módulo, decisión del dueño). Con una
+ *  - **Agregar y quitar son `editarSeccionDeCartaDeProducto` con la versión que la persona vio** (parte 2; carta, no catálogo: separación del módulo, decisión del dueño). Con una
  *    versión vieja el caso de uso rechaza sin escribir (el genérico) y la pantalla recarga; repetir lo ya aplicado (agregar a la misma sección, quitar lo ya quitado) es éxito sin escribir.
  *    Lo que sale de un error es SIEMPRE el genérico o el motivo del guard: los textos propios de la ficha del producto no tienen campo en esta pantalla.
  *  - **Los candidatos son lo que se vende** (clases VENDIBLE y REVENTA, activos; los insumos no aparecen, maqueta línea 490), sin los que ya están en la sección, con su sección actual al lado. Uno
@@ -26,7 +26,7 @@ import { GENERICO, buscarLaSeccion, conError, type SeccionParaLaPantalla } from 
  */
 
 export type DependenciasDeProductosDeSeccionWeb = Readonly<{
-  casosDeUso: () => Pick<CasosDeUsoDeVidriera, "editarSeccionDeCartaDeProducto">;
+  casosDeUso: () => Pick<CasosDeUsoDeCarta, "editarSeccionDeCartaDeProducto">;
   consultas: () => Pick<ConsultasDeCatalogo, "listarSeccionesParaGestionar" | "listarProductos">;
   respuesta: DependenciasDeRespuesta;
 }>;

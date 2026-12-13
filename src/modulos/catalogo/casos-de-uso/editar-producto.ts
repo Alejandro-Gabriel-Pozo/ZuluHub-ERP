@@ -14,7 +14,7 @@ type R<S> = Resultado<S, ErrorDeCatalogo>;
  * (`undefined`) NO se toca y conserva lo guardado; `null` o un texto vacío lo BORRA (el nombre, que es obligatorio, no se puede borrar: ausente lo conserva). Previene que una pantalla que
  * olvide mandar un campo guardado lo borre en silencio.
  *
- * `seccionDeCartaId` NO se edita acá (separación de la vidriera, decisión del dueño: ver el registro de decisiones, familia CAT): es de `editarSeccionDeCartaDeProducto`,
+ * `seccionDeCartaId` NO se edita acá (separación de la carta, decisión del dueño: ver el registro de decisiones, familia CAT): es de `editarSeccionDeCartaDeProducto`,
  * un caso de uso propio de ese módulo, igual que ya pasa con «Ocultar». Esta edición sigue sin tocar la sección guardada.
  */
 export type EntradaDeEditarProducto = Readonly<
@@ -39,7 +39,7 @@ const FICHA = (p: Producto): Omit<FichaValida, "nombreClave"> => ({
 
 /**
  * La ficha que se valida: lo pedido, y de lo ausente (`undefined`), lo guardado. `null` y vacío pasan tal cual (borran). La sección de la carta siempre es la
- * guardada: esta edición no la toca (ver `editarSeccionDeCartaDeProducto`, de la vidriera).
+ * guardada: esta edición no la toca (ver `editarSeccionDeCartaDeProducto`, de la carta).
  */
 function fusionarConLoGuardado(actual: Producto, e: EntradaDeEditarProducto): EntradaDeFicha {
   const base = FICHA(actual);

@@ -2699,49 +2699,49 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/reserva"
     },
-    "vidriera.ocultarProducto": {
+    "carta.ocultarProducto": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos"
     },
-    "vidriera.guardarCartaPublica": {
+    "carta.guardarCartaPublica": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/carta-en-linea"
     },
-    "vidriera.crearSeccionDeCarta": {
+    "carta.crearSeccionDeCarta": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/secciones"
     },
-    "vidriera.editarSeccionDeCarta": {
+    "carta.editarSeccionDeCarta": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/secciones"
     },
-    "vidriera.desactivarSeccionDeCarta": {
+    "carta.desactivarSeccionDeCarta": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/secciones"
     },
-    "vidriera.reactivarSeccionDeCarta": {
+    "carta.reactivarSeccionDeCarta": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/secciones"
     },
-    "vidriera.reordenarSeccionesDeCarta": {
+    "carta.reordenarSeccionesDeCarta": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/secciones"
     },
-    "vidriera.ordenarRenglonesDeSeccion": {
+    "carta.ordenarRenglonesDeSeccion": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
       "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
       "vence": "2027-02-26",
       "legada": true
     },
-    "vidriera.destacarRenglon": {
+    "carta.destacarRenglon": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
       "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
       "vence": "2027-02-26",
       "legada": true
     },
-    "vidriera.editarSeccionDeCartaDeProducto": {
+    "carta.editarSeccionDeCartaDeProducto": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos/[id]"
     }

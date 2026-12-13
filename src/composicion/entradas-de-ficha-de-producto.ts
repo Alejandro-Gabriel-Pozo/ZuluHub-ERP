@@ -61,7 +61,7 @@ export type ProductoParaEditar = Pick<
 
 /**
  * El pedido a `editarProducto`: ver arriba las dos reglas. El nombre siempre viene del pedido (es el dato obligatorio de la pantalla). La sección de la carta NO
- * va acá (separación de la vidriera, decisión del dueño): la edita su propio caso de uso, `editarSeccionDeCartaDeProducto`, en una segunda escritura
+ * va acá (separación de la carta, decisión del dueño): la edita su propio caso de uso, `editarSeccionDeCartaDeProducto`, en una segunda escritura
  * (`entradaDeEditarSeccionDeCartaDeProducto`, debajo), con la versión que devuelve esta primera.
  */
 export function entradaDeEditarProducto(

@@ -4,7 +4,7 @@ import type {
   ConsultasDeCatalogo,
   GrupoPedido,
 } from "../src/modulos/catalogo/publico";
-import type { CasosDeUsoDeVidriera } from "../src/modulos/vidriera/publico";
+import type { CasosDeUsoDeCarta } from "../src/modulos/carta/publico";
 import { precioDeVentaDesdeTexto } from "../src/primitivas/dinero/precio-de-venta";
 import { precioUnitarioATexto } from "../src/primitivas/dinero/precio-unitario";
 import { claveDeNombre } from "../src/primitivas/texto/nombre-de-producto";
@@ -45,8 +45,8 @@ export type CasosDeLaCarga = Pick<
   | "vincularFichaDeOpcion"
   | "marcarGrupoEnLaGuia"
 > &
-  // Separación de la vidriera (decisión del dueño): `crearSeccionDeCarta` y `editarSeccionDeCartaDeProducto` se armaron aparte.
-  Pick<CasosDeUsoDeVidriera, "crearSeccionDeCarta" | "editarSeccionDeCartaDeProducto">;
+  // Separación de la carta (decisión del dueño): `crearSeccionDeCarta` y `editarSeccionDeCartaDeProducto` se armaron aparte.
+  Pick<CasosDeUsoDeCarta, "crearSeccionDeCarta" | "editarSeccionDeCartaDeProducto">;
 export type ConsultasDeLaCarga = Pick<
   ConsultasDeCatalogo,
   | "listarProductos"

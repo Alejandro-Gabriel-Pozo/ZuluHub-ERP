@@ -52,8 +52,8 @@ describe.skipIf(base === null)("ficha de datos de un producto de la web", () => 
     registrados = [];
     d = {
       casosDeUso: () => c.casos,
-      // Separación de la vidriera: `c.casos` ya trae las dos fábricas fundidas (ver `catalogo-apoyo.ts`), así que `editarSeccionDeCartaDeProducto` sale de ahí también.
-      casosDeUsoDeVidriera: () => c.casos,
+      // Separación de la carta: `c.casos` ya trae las dos fábricas fundidas (ver `catalogo-apoyo.ts`), así que `editarSeccionDeCartaDeProducto` sale de ahí también.
+      casosDeUsoDeCarta: () => c.casos,
       consultas: () => c.consultas,
       respuesta: { registrar: (detalle) => registrados.push(detalle) },
     };
@@ -299,7 +299,7 @@ describe.skipIf(base === null)("ficha de datos de un producto de la web", () => 
   });
 
   it(
-    "una sección inexistente también sale como el genérico, pero es la SEGUNDA escritura (separación de la vidriera): lo demás del " +
+    "una sección inexistente también sale como el genérico, pero es la SEGUNDA escritura (separación de la carta): lo demás del " +
       "«Guardar» (el nombre) YA QUEDÓ guardado — riesgo temporal aceptado a sabiendas, documentado en entradaDeEditarSeccionDeCartaDeProducto",
     async () => {
       const id = await nuevoProducto();

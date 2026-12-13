@@ -704,7 +704,7 @@ describe.skipIf(base === null)("secciones de la carta de la web", () => {
     const b = await nueva(nombre("Postres"), x);
     const p = await productoDe(x, a);
     const vistaVieja = await visto(p);
-    // Otra persona lo pasa a «Postres» (sube la versión; separación de la vidriera: editarSeccionDeCartaDeProducto, no editarProducto).
+    // Otra persona lo pasa a «Postres» (sube la versión; separación de la carta: editarSeccionDeCartaDeProducto, no editarProducto).
     valorDe(
       await c.casos.editarSeccionDeCartaDeProducto(x.gerente, {
         productoId: p,

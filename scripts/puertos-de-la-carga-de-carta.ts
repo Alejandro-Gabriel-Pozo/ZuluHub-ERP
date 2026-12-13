@@ -29,9 +29,9 @@ export function puertosReales(registrar: (detalle: string) => void): PuertosDeLa
       });
       const web = armarWeb(conexiones);
       return {
-        // Separación de la vidriera (decisión del dueño): `crearSeccionDeCarta` y el resto de la carta pública/secciones se armaron aparte; esta carga los sigue
+        // Separación de la carta (decisión del dueño): `crearSeccionDeCarta` y el resto de la carta pública/secciones se armaron aparte; esta carga los sigue
         // usando como un solo `casos`, por las MISMAS dependencias (no hay Tx propia todavía).
-        casos: { ...web.casosDeUsoDeCatalogo(), ...web.casosDeUsoDeVidriera() },
+        casos: { ...web.casosDeUsoDeCatalogo(), ...web.casosDeUsoDeCarta() },
         consultas: web.consultasDeCatalogo(),
         cerrar: () => conexiones.transaccionesDeApp().cerrar(),
       };

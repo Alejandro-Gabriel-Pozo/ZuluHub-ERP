@@ -9,7 +9,7 @@ import type {
   VistaDeCartaPublica,
 } from "../modulos/catalogo/publico";
 import type { ConsultasDePortal } from "../modulos/portal/publico";
-import type { CasosDeUsoDeVidriera } from "../modulos/vidriera/publico";
+import type { CasosDeUsoDeCarta } from "../modulos/carta/publico";
 import { err } from "../primitivas/resultado/resultado";
 import type { ImagenesExternas } from "../puertos/imagenes-externas";
 import {
@@ -43,7 +43,7 @@ import {
  */
 
 export type DependenciasDeCartaEnLineaWeb = Readonly<{
-  casosDeUso: () => Pick<CasosDeUsoDeVidriera, "guardarCartaPublica">;
+  casosDeUso: () => Pick<CasosDeUsoDeCarta, "guardarCartaPublica">;
   consultas: () => Pick<ConsultasDeCatalogo, "verCartaPublica">;
   /** La dirección propia activa de la carta de la empresa, o `null` si no tiene (entonces vale la de la marca). */
   hostPublicoDeLaCarta: () => (contexto: ContextoOperativo) => Promise<string | null>;

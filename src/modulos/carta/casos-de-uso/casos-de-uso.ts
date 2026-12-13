@@ -13,11 +13,12 @@ import {
 } from "./secciones";
 
 /**
- * Los casos de uso de la vidriera (cómo se presenta el catálogo al público), listos para que la composición los ofrezca. Operan sobre la MISMA transacción del
- * catálogo (`DependenciasDeCatalogo`, por `catalogo/publico.ts`: esta separación es de código, no de esquema, así que no hace falta una transacción propia).
- * El `satisfies` exige que sean EXACTAMENTE los que declara `DECLARACIONES`: uno nuevo sin declarar, o una declaración sin caso de uso, no compila.
+ * Los casos de uso de la carta (cómo se presenta el catálogo al público: la carta pública, sus secciones y el botón «Ocultar»), listos para que la composición
+ * los ofrezca. Operan sobre la MISMA transacción del catálogo (`DependenciasDeCatalogo`, por `catalogo/publico.ts`: esta separación es de código, no de esquema,
+ * así que no hace falta una transacción propia). El `satisfies` exige que sean EXACTAMENTE los que declara `DECLARACIONES`: uno nuevo sin declarar, o una
+ * declaración sin caso de uso, no compila.
  */
-export function crearCasosDeUsoDeVidriera(dependencias: DependenciasDeCatalogo) {
+export function crearCasosDeUsoDeCarta(dependencias: DependenciasDeCatalogo) {
   return {
     ocultarProducto: armarOcultarProducto(dependencias),
     guardarCartaPublica: armarGuardarCartaPublica(dependencias),
@@ -32,4 +33,4 @@ export function crearCasosDeUsoDeVidriera(dependencias: DependenciasDeCatalogo) 
   } satisfies Record<keyof typeof DECLARACIONES, unknown>;
 }
 
-export type CasosDeUsoDeVidriera = ReturnType<typeof crearCasosDeUsoDeVidriera>;
+export type CasosDeUsoDeCarta = ReturnType<typeof crearCasosDeUsoDeCarta>;

@@ -379,8 +379,8 @@ describe.skipIf(base === null)(
           valor: { version: v2 },
         });
         expect(await cambiosEn(p)).toBe(auditorias2);
-        // `null` y vacío borran; lo que no se manda se conserva. La sección NO se toca acá (separación de la vidriera, decisión del dueño): su propio caso de uso,
-        // `editarSeccionDeCartaDeProducto`, tiene su prueba en `secciones-web.test.ts` y en la familia de pruebas de la vidriera.
+        // `null` y vacío borran; lo que no se manda se conserva. La sección NO se toca acá (separación de la carta, decisión del dueño): su propio caso de uso,
+        // `editarSeccionDeCartaDeProducto`, tiene su prueba en `secciones-web.test.ts` y en la familia de pruebas de la carta.
         valorDe(
           await c.casos.editarProducto(e.gerente, {
             productoId: p,
@@ -606,7 +606,7 @@ describe.skipIf(base === null)(
         const sin = await nuevoProducto({ nombre: nombreAlAzarDeProducto("SinSeccion") });
         const todos = valorDe(await c.consultas.listarProductos(e.operador, {}));
         expect(todos.productos.find((x) => x.id === sin)?.seccion).toBeNull();
-        // Guardar solo el nombre nuevo (editarProducto ya NO toca la sección: separación de la vidriera, decisión del dueño): la sección apagada sigue intacta.
+        // Guardar solo el nombre nuevo (editarProducto ya NO toca la sección: separación de la carta, decisión del dueño): la sección apagada sigue intacta.
         const nuevoNombre = nombreAlAzarDeProducto("Renombrado");
         const editado = await c.casos.editarProducto(e.gerente, {
           productoId: p,
@@ -630,7 +630,7 @@ describe.skipIf(base === null)(
             seccionDeCartaId: seccionId,
           }),
         ).toEqual({ ok: true, valor: { yaEstaba: true, version: await version(p) } });
-        // Pasar a una sección apagada que el producto NO tenía sí se rechaza (editarSeccionDeCartaDeProducto, vidriera).
+        // Pasar a una sección apagada que el producto NO tenía sí se rechaza (editarSeccionDeCartaDeProducto, carta).
         expect(
           await c.casos.editarSeccionDeCartaDeProducto(e.gerente, {
             productoId: sin,

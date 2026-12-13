@@ -5,7 +5,7 @@ import { CATALOGO_DE_MODULOS } from "../capacidades/modulos/catalogo";
 import { CATALOGO_DE_PERILLAS } from "../capacidades/planes/perillas";
 import type { ContextoOperativo } from "../contexto/contexto";
 import { crearCasosDeUsoDeCatalogo, crearConsultasDeCatalogo } from "../modulos/catalogo/publico";
-import { crearCasosDeUsoDeVidriera } from "../modulos/vidriera/publico";
+import { crearCasosDeUsoDeCarta } from "../modulos/carta/publico";
 import { crearExistenciasDeCatalogo, generarCodigoDeCarta } from "./existencias-de-catalogo";
 import { ok } from "../primitivas/resultado/resultado";
 import { armarPortalEnLaWeb } from "./portal-en-la-web";
@@ -99,12 +99,12 @@ export function armarWebDeCatalogo({ conexiones, reglas, reloj }: BaseDeWeb) {
       }),
     ),
     /**
-     * La vidriera (cómo se presenta el catálogo al público): la carta pública, sus secciones, el orden de sus renglones y el botón «Ocultar». Separada del
+     * La carta (cómo se presenta el catálogo al público): la carta pública, sus secciones, el orden de sus renglones y el botón «Ocultar». Separada del
      * catálogo por decisión del dueño (familia CAT del registro de decisiones), pero sobre la MISMA transacción y las MISMAS dependencias (no hay esquema propio
      * todavía): por eso arma las suyas igual que las de arriba, en vez de compartir la instancia perezosa (cada una es su propio caché, y ambas son sin estado).
      */
-    casosDeUsoDeVidriera: perezoso(() =>
-      crearCasosDeUsoDeVidriera({
+    casosDeUsoDeCarta: perezoso(() =>
+      crearCasosDeUsoDeCarta({
         transacciones: conexiones.transaccionesDeApp(),
         reglas,
         existencias: crearExistenciasDeCatalogo(),

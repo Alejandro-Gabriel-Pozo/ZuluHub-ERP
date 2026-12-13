@@ -10,7 +10,7 @@ import {
   crearConsultasDeCatalogo,
   type DependenciasDeCatalogo,
 } from "../../src/modulos/catalogo/publico";
-import { crearCasosDeUsoDeVidriera } from "../../src/modulos/vidriera/publico";
+import { crearCasosDeUsoDeCarta } from "../../src/modulos/carta/publico";
 import {
   empresaId,
   personaId,
@@ -321,11 +321,11 @@ export async function montarCatalogo(
     existencias: opciones.existencias ?? stockFalso,
     generarCodigoDeCarta: opciones.generarCodigoDeCarta ?? codigoAlAzar,
   } as DependenciasDeCatalogo;
-  // Separación de la vidriera: las pruebas de este archivo de apoyo ejercitan ambos módulos como un solo `casos`, igual que antes de la separación
+  // Separación de la carta: las pruebas de este archivo de apoyo ejercitan ambos módulos como un solo `casos`, igual que antes de la separación
   // (son pruebas de comportamiento, no de ubicación de archivo; las dos fábricas toman la MISMA `dependencias`, no hay Tx propia todavía).
   const casos = {
     ...crearCasosDeUsoDeCatalogo(dependencias),
-    ...crearCasosDeUsoDeVidriera(dependencias),
+    ...crearCasosDeUsoDeCarta(dependencias),
   };
   const consultas = crearConsultasDeCatalogo({ transacciones: entorno, reglas });
 

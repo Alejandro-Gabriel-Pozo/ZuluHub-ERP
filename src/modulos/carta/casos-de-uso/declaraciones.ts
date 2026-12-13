@@ -6,9 +6,9 @@ const ARCHIVO_DE_ORDEN = "test/integracion/familias-orden.test.ts";
 const ARCHIVO_DE_SECCION_DEL_PRODUCTO = "test/integracion/secciones-web.test.ts";
 
 /**
- * Los casos de uso de la vidriera (cómo se presenta el catálogo al público: la carta pública, sus secciones, el orden de sus renglones y el botón «Ocultar») y la acción
+ * Los casos de uso de la carta (cómo se presenta el catálogo al público: la carta pública, sus secciones, el orden de sus renglones y el botón «Ocultar») y la acción
  * que cada uno exige al guard (cruce X1 de ADR-003), con cómo se repite sin duplicar (ADR-015 §4) y la prueba que lo fija. Mudados de `catalogo` (decisión del dueño,
- * separar la vidriera en su propio módulo: ver el registro de decisiones, familia CAT); operan sobre las MISMAS tablas del catálogo, por su contrato público
+ * separar la carta en su propio módulo: ver el registro de decisiones, familia CAT); operan sobre las MISMAS tablas del catálogo, por su contrato público
  * (`catalogo/publico.ts`), así que la acción de cada uno es la que ya tenían ahí.
  */
 export const DECLARACIONES = {
@@ -103,8 +103,8 @@ export const DECLARACIONES = {
     },
   },
   /**
-   * Nuevo (separación de la vidriera): a qué sección de la carta pertenece un producto. Antes lo absorbía `editarProducto` (catálogo) como un campo más de la ficha;
-   * ahora lo llama un caso de uso propio de la vidriera, con el mismo permiso que tenía (`productos.editar`: SUPUESTO (DEC-CAT-044), no se crea un permiso nuevo para esto en
+   * Nuevo (separación de la carta): a qué sección de la carta pertenece un producto. Antes lo absorbía `editarProducto` (catálogo) como un campo más de la ficha;
+   * ahora lo llama un caso de uso propio de la carta, con el mismo permiso que tenía (`productos.editar`: SUPUESTO (DEC-CAT-044), no se crea un permiso nuevo para esto en
    * esta tarea — ver el registro de decisiones). Usan este caso de uso tanto la ficha del producto («Guardar», en dos escrituras atómicas) como «Agregar»/«Quitar»
    * de la pantalla de secciones.
    */

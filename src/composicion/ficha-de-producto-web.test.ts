@@ -59,7 +59,7 @@ const montar = (cambios: Partial<Montaje> = {}) => {
       }),
     secciones: () => ok([{ id: SECCION, nombre: "Minutas", orden: 1, activa: true, version: 1 }]),
     editar: () => ok({ version: 5 }),
-    // Separación de la vidriera: segunda escritura, después de `editar`, con la versión que esa dejó.
+    // Separación de la carta: segunda escritura, después de `editar`, con la versión que esa dejó.
     editarSeccion: () => ok({ yaEstaba: false, version: 6 }),
     ...cambios,
   };
@@ -70,7 +70,7 @@ const montar = (cambios: Partial<Montaje> = {}) => {
         return Promise.resolve(m.editar());
       },
     }),
-    casosDeUsoDeVidriera: () => ({
+    casosDeUsoDeCarta: () => ({
       editarSeccionDeCartaDeProducto: (_c: unknown, entrada: unknown) => {
         m.llamadas.push({ que: "editarSeccion", entrada });
         return Promise.resolve(m.editarSeccion());
@@ -311,7 +311,7 @@ describe("verLaFichaDeProducto", () => {
 });
 
 describe("guardarLaFichaDeProducto", () => {
-  it("lee el producto, pide a editarProducto el pedido completo y, con esa versión, la sección a editarSeccionDeCartaDeProducto (vidriera)", async () => {
+  it("lee el producto, pide a editarProducto el pedido completo y, con esa versión, la sección a editarSeccionDeCartaDeProducto (carta)", async () => {
     const { m, d } = montar();
     const r = await guardarLaFichaDeProducto(d, contexto, { ...PEDIDO, alicuota: "10.5" });
     expect(r).toEqual({ ok: true, dato: { productoId: ID, version: 6 } });

@@ -27,7 +27,7 @@ type Montaje = {
   registrados: string[];
   lista: () => unknown;
   productos: () => unknown;
-  editarProducto: () => unknown;
+  editarSeccionDeCartaDeProducto: () => unknown;
 };
 const montar = (cambios: Partial<Montaje> = {}) => {
   const m: Montaje = {
@@ -35,7 +35,7 @@ const montar = (cambios: Partial<Montaje> = {}) => {
     registrados: [],
     lista: () => ok(SECCIONES),
     productos: () => ok({ productos: [], siguiente: null }),
-    editarProducto: () => ok({ version: 8 }),
+    editarSeccionDeCartaDeProducto: () => ok({ yaEstaba: false, version: 8 }),
     ...cambios,
   };
   const registrar = (que: string, entrada: unknown, resultado: () => unknown) => {
@@ -43,8 +43,10 @@ const montar = (cambios: Partial<Montaje> = {}) => {
     return Promise.resolve(resultado());
   };
   const d = {
+    // Separación de la carta: agregar y quitar llaman a `editarSeccionDeCartaDeProducto` (carta), no a `editarProducto` (catálogo).
     casosDeUso: () => ({
-      editarProducto: (_c: unknown, e: unknown) => registrar("producto", e, m.editarProducto),
+      editarSeccionDeCartaDeProducto: (_c: unknown, e: unknown) =>
+        registrar("producto", e, m.editarSeccionDeCartaDeProducto),
     }),
     consultas: () => ({
       listarSeccionesParaGestionar: () => registrar("lista", null, m.lista),
@@ -238,7 +240,7 @@ describe.each([
   ])(
     "el error %s sale como el genérico (sin campo: esta pantalla no tiene esos campos)",
     async (error) => {
-      const { d } = montar({ editarProducto: () => err(error) });
+      const { d } = montar({ editarSeccionDeCartaDeProducto: () => err(error) });
       expect(await funcion(d, contexto, PEDIDO)).toEqual(GENERICO);
     },
   );
@@ -246,7 +248,7 @@ describe.each([
   it.each([null, { tipo: "desconocido" }, { error: "OTRO", campo: "x" }])(
     "un error que no es un texto (%j) es el genérico: cierra ante la duda",
     async (error) => {
-      const { d } = montar({ editarProducto: () => err(error) });
+      const { d } = montar({ editarSeccionDeCartaDeProducto: () => err(error) });
       expect(await funcion(d, contexto, PEDIDO)).toEqual(GENERICO);
     },
   );
@@ -254,7 +256,7 @@ describe.each([
   it.each(["SIN_PERMISO", "MODULO_EN_DESARROLLO"])(
     "el motivo del guard %s sale tal cual",
     async (motivo) => {
-      const { d } = montar({ editarProducto: () => err(motivo) });
+      const { d } = montar({ editarSeccionDeCartaDeProducto: () => err(motivo) });
       const r = await funcion(d, contexto, PEDIDO);
       expect(!r.ok && r.error.codigo).toBe(motivo);
     },
@@ -262,7 +264,7 @@ describe.each([
 
   it("una excepción sale sin detalle y con referencia; el detalle va al registro", async () => {
     const { m, d } = montar({
-      editarProducto: () => {
+      editarSeccionDeCartaDeProducto: () => {
         throw new Error("password authentication failed");
       },
     });
