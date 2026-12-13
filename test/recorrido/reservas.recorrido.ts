@@ -4,7 +4,7 @@ import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } fr
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
 
 /**
- * PR-RES-1, «Bloqueos», «Armados», «Camas», «Calendario» y «Cargar reserva»: «Habitaciones», «Tipos de habitación», «Bloqueos», «Armados», «Camas», «Calendario» y «Cargar reserva» de punta a punta, con la app REAL construida, un navegador real y una base real. El módulo `reservas` sigue «en desarrollo» en el catálogo:
+ * PR-RES-1, «Bloqueos», «Armados», «Camas», «Calendario», «Cargar reserva» y «Reserva» (desde «Ver reserva» del Calendario: entrada, salida y cancelar con motivo): «Habitaciones», «Tipos de habitación», «Bloqueos», «Armados», «Camas», «Calendario» y «Cargar reserva» de punta a punta, con la app REAL construida, un navegador real y una base real. El módulo `reservas` sigue «en desarrollo» en el catálogo:
  * acá se lee como disponible SOLO en el proceso de esta app (`activarModulosEnDesarrollo`). El gerente entra a «Habitaciones» sin ningún tipo y la pantalla lo manda a «Tipos de habitación»;
  * agrega «Doble» con un DOBLE toque en «Guardar» (queda UN tipo), vuelve, agrega la habitación «101» (queda con el tipo y las horas de siempre) y la da de baja desde mañana. Lo que esta prueba
  * ve y las de componentes no: la página en el servidor (permisos, módulo, sucursal), las acciones de servidor, la revalidación y las cabeceras de la app. Lo escrito lo comprueba contra la base.
@@ -422,6 +422,96 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     ).toBe(1);
     expect(pagina.url()).toBe(`${mundo.url}/reservas/cargar-reserva`);
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("desde el Calendario, «Ver reserva» abre la reserva: entrada y salida de la «102» (queda Finalizada) y «Cancelar» la «103» con su motivo (queda Cancelada); un id que no existe sale como el genérico", async () => {
+    await pagina.goto(`${mundo.url}/reservas/calendario`);
+    await pagina.waitForLoadState("networkidle");
+    const grilla = pagina.getByRole("main").getByRole("region", { name: "Calendario" });
+    await grilla
+      .getByRole("button", { name: /^Pérez, Ana/ })
+      .first()
+      .click();
+    const ventana = pagina.getByRole("dialog", { name: "Pérez, Ana" });
+    await ventana.getByRole("link", { name: "Ver reserva" }).click();
+    await pagina.waitForURL(/\/reservas\/reserva\?id=[0-9a-f-]{36}$/);
+    await pagina.waitForLoadState("networkidle");
+    const principal = pagina.getByRole("main");
+    expect(
+      await pagina.getByRole("heading", { level: 1, name: /^Reserva N\.º \d+$/ }).count(),
+    ).toBe(1);
+    // El huésped (sin dinero) y una tarjeta por habitación, las dos confirmadas.
+    const huesped = principal.getByRole("region", { name: "Huésped" });
+    await huesped.getByText("Pérez, Ana", { exact: true }).waitFor();
+    await huesped.getByText("DNI 12345678", { exact: true }).waitFor();
+    await huesped.getByText("Llega tarde", { exact: true }).waitFor();
+    expect(await principal.getByText(/150\.?000/).count()).toBe(0);
+    const tarjeta = (nombre: string) =>
+      principal.getByRole("listitem").filter({ hasText: `Habitación ${nombre}` });
+    const h102 = tarjeta("102");
+    const h103 = tarjeta("103");
+    await h102.getByText("Confirmada", { exact: true }).waitFor();
+    await h103.getByText("Confirmada", { exact: true }).waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    const enEstado = async (nombre: string, valor: string) =>
+      contar(
+        `select count(*)::text as n from estadia e join recurso r on r.id = e.recurso_id
+          where e.empresa_id = $1 and r.nombre = $2 and e.estado = $3`,
+        [mundo.empresa, nombre, valor],
+      );
+
+    // «102»: «Registrar entrada» con DOBLE toque (el servidor devuelve lo ya hecho) y después «Registrar salida».
+    const entrada = pagina.waitForResponse((r) => r.request().method() === "POST");
+    await h102.getByRole("button", { name: "Registrar entrada" }).dblclick();
+    await entrada;
+    await h102.getByText("En la casa", { exact: true }).waitFor();
+    expect(await enEstado("102", "EN_CASA")).toBe(1);
+    expect(
+      await contar(
+        "select count(*)::text as n from auditoria_empresa where empresa_id = $1 and accion = 'ESTADIA_ENTRADA_REGISTRADA'",
+        [mundo.empresa],
+      ),
+    ).toBe(1);
+    expect(await h102.getByRole("button", { name: "Registrar entrada" }).count()).toBe(0);
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    const salida = pagina.waitForResponse((r) => r.request().method() === "POST");
+    await h102.getByRole("button", { name: "Registrar salida" }).click();
+    await salida;
+    await h102.getByText("Finalizada", { exact: true }).waitFor();
+    expect(await enEstado("102", "FINALIZADA")).toBe(1);
+    expect(await h102.getByRole("button").count()).toBe(0);
+
+    // «103»: «Cancelar» pide el motivo; sin motivo no se ofrece confirmar.
+    await h103.getByRole("button", { name: "Cancelar" }).click();
+    const cancelar = pagina.getByRole("dialog", { name: "Cancelar · Habitación 103" });
+    const confirmar = cancelar.getByRole("button", { name: "Cancelar", exact: true });
+    expect(await confirmar.isDisabled()).toBe(true);
+    await cancelar.getByLabel("Motivo", { exact: true }).fill("El huésped avisó que no viaja");
+    expect(await confirmar.isDisabled()).toBe(false);
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    const cancelada = pagina.waitForResponse((r) => r.request().method() === "POST");
+    await confirmar.click();
+    await cancelada;
+    await h103.getByText("Cancelada", { exact: true }).waitFor();
+    await h103.getByText("Motivo: El huésped avisó que no viaja", { exact: true }).waitFor();
+    expect(await enEstado("103", "CANCELADA")).toBe(1);
+    expect(
+      await contar(
+        "select count(*)::text as n from ocupacion_de_agenda where empresa_id = $1 and vigente and estadia_id is not null",
+        [mundo.empresa],
+      ),
+    ).toBe(0);
+    expect(await h103.getByRole("button").count()).toBe(0);
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+
+    // Un id que no existe, o mal escrito, sale como el genérico y sin datos.
+    for (const id of ["00000000-0000-4000-8000-000000000000", "no-es-un-id"]) {
+      await pagina.goto(`${mundo.url}/reservas/reserva?id=${id}`);
+      await pagina.waitForLoadState("networkidle");
+      expect(await pagina.getByRole("main").getByText("Pérez, Ana").count()).toBe(0);
+      expect(await pagina.getByRole("main").getByText("Habitación 102").count()).toBe(0);
+    }
     expect(vigilante.tomar()).toEqual([]);
   });
 });

@@ -1,0 +1,190 @@
+import type { Respuesta } from "../capacidades/experiencia/respuesta";
+import type { ContextoOperativo } from "../contexto/contexto";
+import type { EstadoDeEstadia } from "../modulos/reservas/publico";
+import { aRespuestaDeExcepcion } from "./a-respuesta";
+import { parte } from "./calendario-web";
+import {
+  leerElPedidoDeCancelarUnaEstadia,
+  leerElPedidoDeUnaEstadia,
+} from "./entradas-de-la-reserva";
+import { accionDeReservas, respuestaGenericaDeReservas } from "./errores-de-reservas";
+import {
+  conError,
+  habitacionesDeLaSucursal,
+  tiposDeLaSucursal,
+  type DependenciasDeReservasWeb,
+} from "./reservas-web-listas";
+import { esEstadiaDeLaSucursal, siEsDeLaSucursal } from "./reservas-web-pertenencia";
+
+/**
+ * La pantalla «Reserva» de Reservas (maqueta v1, DEC-RES-046): la reserva con el huésped y UNA tarjeta por habitación, y las cuatro acciones de recepción por habitación (registrar la entrada, la
+ * salida, que no se presentó y cancelar con su motivo). Vive acá, y no en `apps/web`, para probarse con la base real sin levantar Next (igual que `bloqueos-web.ts`). No agrega casos de uso ni
+ * consultas: lee con `verReserva` y la ayuda de nombres de siempre (tipos, habitaciones, armados y camas, cada una con SU permiso) y escribe con los casos de uso que ya existen.
+ *
+ * Reglas que cumple (cada una con su prueba en `test/integracion/reserva-web.test.ts`):
+ *  - **El permiso es del caso de uso y de la consulta** (`estadias.ver`, `estadias.registrar_entrada`, `estadias.registrar_salida`, `estadias.cancelar`, `estadias.marcar_no_show`). Acá no se decide
+ *    ninguno: con el módulo en desarrollo, sin el permiso o sin el módulo sale el motivo del guard, sin dato alguno.
+ *  - **La sucursal la pone el servidor** (`sucursalId` llega ya resuelta, nunca del pedido): vacía cierra con el genérico, nunca se asume «todas». Una reserva o una estadía de otra sucursal o de otra
+ *    empresa, un id mal formado o uno que no existe son indistinguibles: el genérico.
+ *  - **Repetir no duplica.** Cada caso de uso ya es idempotente por estado (`yaEstaba`, sin escribir ni auditar) y toma la estadía `FOR UPDATE`: dos acciones a la vez sobre la misma estadía se serializan y
+ *    la segunda ve lo hecho por la primera. La clave es la estadía misma: la que liga la página con `.bind`.
+ *  - **Nada de más sale.** Lista blanca campo por campo; SIN dinero (ni el importe pactado). El documento es solo del titular (DEC-RES-042). Lo que no se pudo leer (tipo, armado o cama sin permiso
+ *    para verlos) no se inventa: no sale.
+ */
+
+export type HabitacionDeLaReserva = Readonly<{
+  /** El id de la estadía (una por habitación). */
+  id: string;
+  /** El nombre de la habitación de hoy. */
+  habitacion: string;
+  estado: EstadoDeEstadia;
+  /** El tipo de habitación, el armado y la cama elegidos; `null` si no se eligió o no se pudo leer. */
+  tipo: string | null;
+  armado: string | null;
+  cama: string | null;
+  /** La primera noche y el primer día libre otra vez (`aaaa-mm-dd`). */
+  entrada: string;
+  salida: string;
+  noches: number;
+  adultos: number;
+  menores: number;
+  /** El motivo guardado de una cancelada; `null` en las demás. */
+  motivoDeCancelacion: string | null;
+}>;
+
+export type ReservaParaLaPantalla = Readonly<{
+  id: string;
+  numero: number;
+  huesped: Readonly<{
+    titular: string;
+    documentoTipo: string | null;
+    documentoNumero: string | null;
+    telefono: string | null;
+    email: string | null;
+    nota: string | null;
+  }>;
+  habitaciones: readonly HabitacionDeLaReserva[];
+}>;
+
+const porNombre = (a: HabitacionDeLaReserva, b: HabitacionDeLaReserva): number =>
+  a.habitacion.localeCompare(b.habitacion, "es", { numeric: true });
+
+/** La reserva con todas sus habitaciones. Es una LECTURA: no escribe ni audita. Sin sucursal, un id mal formado, uno inexistente o de otra sucursal: el genérico. */
+export async function verLaReserva(
+  d: DependenciasDeReservasWeb,
+  contexto: ContextoOperativo,
+  sucursalId: string,
+  reservaId: string,
+): Promise<Respuesta<ReservaParaLaPantalla>> {
+  if (sucursalId === "") return respuestaGenericaDeReservas();
+  try {
+    const ficha = await d.consultas().verReserva(contexto, { reservaId });
+    if (!ficha.ok) return conError(ficha.error, d);
+    const { reserva, habitaciones } = ficha.valor;
+    const primera = habitaciones[0];
+    if (reserva.sucursalId !== sucursalId || primera === undefined) {
+      return respuestaGenericaDeReservas();
+    }
+    const [armados, camas, tipos, deLaSucursal] = [
+      await parte(d, () => d.consultas().listarArmados(contexto, { incluirInactivos: true })),
+      await parte(d, () => d.consultas().listarCamas(contexto, { incluirInactivos: true })),
+      await parte(d, () => tiposDeLaSucursal(d, contexto, sucursalId)),
+      await parte(d, () => habitacionesDeLaSucursal(d, contexto, sucursalId)),
+    ];
+    const nombreDelArmado = new Map((armados ?? []).map((a) => [a.armado.id, a.armado.nombre]));
+    const nombreDeLaCama = new Map((camas ?? []).map((c) => [c.id, c.nombre]));
+    const nombreDelTipo = new Map((tipos ?? []).map((t) => [t.tipo.id, t.tipo.nombre]));
+    const tipoDeLaHabitacion = new Map(
+      (deLaSucursal ?? []).map((h) => [h.habitacion.id, h.tipo?.tipoId ?? null]),
+    );
+    const tipoDe = (habitacionId: string): string | null => {
+      const tipoId = tipoDeLaHabitacion.get(habitacionId) ?? null;
+      return tipoId === null ? null : (nombreDelTipo.get(tipoId) ?? null);
+    };
+    return {
+      ok: true,
+      dato: {
+        id: reserva.id,
+        numero: reserva.numero,
+        huesped: {
+          titular: primera.titular,
+          documentoTipo: primera.documentoTipo,
+          documentoNumero: primera.documentoNumero,
+          telefono: primera.telefono,
+          email: primera.email,
+          nota: reserva.nota,
+        },
+        habitaciones: habitaciones
+          .map((e): HabitacionDeLaReserva => ({
+            id: e.id,
+            habitacion: e.habitacion,
+            estado: e.estado,
+            tipo: tipoDe(e.habitacionId),
+            armado: e.armadoId === null ? null : (nombreDelArmado.get(e.armadoId) ?? null),
+            cama: e.camaId === null ? null : (nombreDeLaCama.get(e.camaId) ?? null),
+            entrada: e.entrada,
+            salida: e.salida,
+            noches: e.noches,
+            adultos: e.adultos,
+            menores: e.menores,
+            motivoDeCancelacion: e.estado === "CANCELADA" ? e.motivoDeCancelacion : null,
+          }))
+          .sort(porNombre),
+      },
+    };
+  } catch (excepcion) {
+    return aRespuestaDeExcepcion(excepcion, d.respuesta);
+  }
+}
+
+/** Lo que dice cada acción de recepción: el id de la estadía y si ya estaba así (repetirla es éxito sin escribir). */
+export type ResultadoDeUnaAccionDeLaReserva = Readonly<{ estadiaId: string; yaEstaba: boolean }>;
+
+type CasoDeUnaEstadia = "registrarEntrada" | "registrarSalida" | "marcarNoShow";
+
+function cambiarElEstado(caso: CasoDeUnaEstadia) {
+  return (
+    d: DependenciasDeReservasWeb,
+    contexto: ContextoOperativo,
+    sucursalId: string,
+    crudo: unknown,
+  ): Promise<Respuesta<ResultadoDeUnaAccionDeLaReserva>> =>
+    accionDeReservas(
+      d.respuesta,
+      sucursalId,
+      crudo,
+      leerElPedidoDeUnaEstadia,
+      (p) =>
+        siEsDeLaSucursal([() => esEstadiaDeLaSucursal(d, contexto, sucursalId, p.estadiaId)], () =>
+          d.casosDeUso()[caso](contexto, { estadiaId: p.estadiaId }),
+        ),
+      (s) => ({ estadiaId: s.estadia.id, yaEstaba: s.yaEstaba }),
+    );
+}
+
+/** Registra la entrada de una habitación confirmada (desde el día de entrada); repetirla es éxito sin escribir. */
+export const registrarLaEntrada = cambiarElEstado("registrarEntrada");
+/** Registra la salida de una habitación en la casa (si es antes de lo previsto, el servidor acorta la estadía y libera las noches); repetirla es éxito sin escribir. */
+export const registrarLaSalida = cambiarElEstado("registrarSalida");
+/** Marca que el huésped no se presentó (desde el día de entrada); repetirla es éxito sin escribir. */
+export const marcarQueNoSePresento = cambiarElEstado("marcarNoShow");
+
+/** Cancela una habitación confirmada con su motivo (obligatorio): libera todas sus noches con su constancia; repetirla es éxito sin escribir y conserva el primer motivo. */
+export function cancelarLaHabitacion(
+  d: DependenciasDeReservasWeb,
+  contexto: ContextoOperativo,
+  sucursalId: string,
+  crudo: unknown,
+): Promise<Respuesta<ResultadoDeUnaAccionDeLaReserva>> {
+  return accionDeReservas(
+    d.respuesta,
+    sucursalId,
+    crudo,
+    leerElPedidoDeCancelarUnaEstadia,
+    (p) =>
+      siEsDeLaSucursal([() => esEstadiaDeLaSucursal(d, contexto, sucursalId, p.estadiaId)], () =>
+        d.casosDeUso().cancelarEstadia(contexto, { estadiaId: p.estadiaId, motivo: p.motivo }),
+      ),
+    (s) => ({ estadiaId: s.estadia.id, yaEstaba: s.yaEstaba }),
+  );
+}

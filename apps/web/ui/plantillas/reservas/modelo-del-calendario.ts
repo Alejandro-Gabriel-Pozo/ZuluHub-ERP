@@ -17,7 +17,12 @@ import {
   posicionDeLaBarra,
 } from "./fechas-del-calendario";
 import { puede, type OfertasDeLaPantalla } from "./modelo-de-reservas";
-import { RUTA_DE_BLOQUEOS, RUTA_DE_CALENDARIO, RUTA_DE_CARGAR_RESERVA } from "./rutas-de-reservas";
+import {
+  RUTA_DE_BLOQUEOS,
+  RUTA_DE_CALENDARIO,
+  RUTA_DE_CARGAR_RESERVA,
+  rutaDeLaReserva,
+} from "./rutas-de-reservas";
 import {
   paraBuscar,
   type BarraDelCalendario,
@@ -42,6 +47,7 @@ import {
  *    fila de la habitación no los nombra. Nunca se completa nada.
  *  - **Una barra por estadía, en la habitación de hoy**, de la tarde de la entrada a la mañana de la salida (`posicionDeLaBarra`). Una estadía que no cae adentro de la vista, o de una habitación
  *    que no figura, no se dibuja. Una reserva con más de una estadía en la vista se marca como grupo.
+ *  - **«Ver reserva» en la ventana de una reserva** (DEC-RES-046): solo si la estadía es de una reserva; las barras solo existen si la persona puede ver estadías, que es el permiso de esa pantalla.
  *  - **«Bloquear una habitación» solo con la oferta de bloquear** (una ayuda: la pantalla de bloqueos vuelve a exigir el permiso). El enlace de un bloqueo a «Bloqueos» solo si se pudieron leer.
  *  - **La dirección lleva solo la vista y el día**; el rango lo fija el servidor. «Hoy» no lleva día.
  */
@@ -206,6 +212,10 @@ function barraDeEstadia(
       habitacion: `${texto(d, "reservas.calendario.habitacion")} ${nombreDeLaHabitacion}`,
       armadoYCama: armadoYCama.length === 0 ? null : armadoYCama.join(" · "),
       fechas: `${fechas} · ${noches}`,
+      enlace:
+        e.reservaId === null
+          ? null
+          : { href: rutaDeLaReserva(e.reservaId), texto: texto(d, "reservas.reserva.ver_reserva") },
     },
   };
 }
