@@ -13,6 +13,8 @@ const VENTANAS_DE_ARMADOS = "apps/web/ui/plantillas/reservas/VentanasDeArmados.c
 const VENTANAS_DE_CAMAS = "apps/web/ui/plantillas/reservas/VentanasDeCamas.cliente.tsx";
 const VENTANA_DE_ARMADOS_DE_LA_HABITACION =
   "apps/web/ui/plantillas/reservas/VentanaDeArmadosDeLaHabitacion.cliente.tsx";
+const VENTANA_DE_CANCELAR_ESTADIA =
+  "apps/web/ui/plantillas/reservas/VentanaDeCancelarEstadia.cliente.tsx";
 const CALENDARIO_DE_HABITACIONES =
   "apps/web/ui/plantillas/reservas/CalendarioDeHabitaciones.cliente.tsx";
 const DOMINIO = "src/modulos/reservas/dominio/habitaciones.ts";
@@ -42,6 +44,12 @@ const DE_ARMADOS = (para: string): Proposito => ({
 });
 const PONER_ARMADOS = ["armados.crear", "armados.editar"] as const;
 const PONER_CAMAS = ["camas.crear", "camas.editar"] as const;
+
+const DE_LA_RESERVA = (para: string): Proposito => ({
+  para,
+  fuente:
+    "Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-12.md (decisiones de Reservas del 12 y 13/12/2026), la maqueta «Reserva v1» (DEC-RES-046); quién: Gerente, Administrador y Operador (o el rol al que el gerente delegue)",
+});
 
 const DEL_CALENDARIO = (para: string): Proposito => ({
   para,
@@ -257,6 +265,17 @@ export const DATOS_DE_RESERVAS = {
     ],
     consumidores: [VENTANA_DE_ARMADOS_DE_LA_HABITACION],
     ponerPor: ["habitaciones.editar"],
+    requiere: REQUIERE_RESERVAS,
+  },
+  "motivo-de-cancelacion-de-la-estadia": {
+    ficha: "src/primitivas/texto/motivo-de-cancelacion-de-estadia.ts",
+    propositos: [
+      DE_LA_RESERVA(
+        "Por qué se cancela una habitación de la reserva: obligatorio, de 1 a 200 caracteres.",
+      ),
+    ],
+    consumidores: [VENTANA_DE_CANCELAR_ESTADIA],
+    ponerPor: ["estadias.cancelar"],
     requiere: REQUIERE_RESERVAS,
   },
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;
