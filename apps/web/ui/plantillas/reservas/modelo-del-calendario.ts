@@ -18,6 +18,13 @@ import {
 } from "./fechas-del-calendario";
 import { puede, type OfertasDeLaPantalla } from "./modelo-de-reservas";
 import {
+  porcentaje,
+  resumenDelDia,
+  type CupoDeLaNocheDelCalendario,
+} from "./resumen-del-calendario";
+
+export type { CupoDeLaNocheDelCalendario };
+import {
   RUTA_DE_BLOQUEOS,
   RUTA_DE_CALENDARIO,
   RUTA_DE_CARGAR_RESERVA,
@@ -51,16 +58,6 @@ import {
  *  - **«Bloquear una habitación» solo con la oferta de bloquear** (una ayuda: la pantalla de bloqueos vuelve a exigir el permiso). El enlace de un bloqueo a «Bloqueos» solo si se pudieron leer.
  *  - **La dirección lleva solo la vista y el día**; el rango lo fija el servidor. «Hoy» no lleva día.
  */
-
-/** Lo que entrega la composición (`src/composicion/calendario-web.ts`, que la interfaz no importa). */
-export type CupoDeLaNocheDelCalendario = Readonly<{
-  habitaciones: number;
-  bloqueadas: number;
-  habilitadas: number;
-  ocupadas: number;
-  libres: number;
-  ocupacionPorcentaje: number;
-}>;
 
 export type DatosDelCalendario = Readonly<{
   hoy: string;
@@ -125,46 +122,11 @@ const ESTADOS: Readonly<Record<Estadia["estado"], EstadoDeLaBarra>> = {
 const direccion = (vista: string, desde: string | null): string =>
   `${RUTA_DE_CALENDARIO}?vista=${vista}${desde === null ? "" : `&desde=${desde}`}`;
 
-const porcentaje = (n: number): string => `${String(n)} %`;
-
 function periodoDe(datos: DatosDelCalendario): string {
   if (datos.vista === "mes") return mesYAnio(datos.desde);
   const ultimo = diaAnterior(datos.hasta);
   return `${diaYMesCortos(datos.desde)} – ${diaYMesCortos(ultimo)} ${anioDe(ultimo)}`;
 }
-
-function tarjeta(
-  nombre: string,
-  c: CupoDeLaNocheDelCalendario,
-  d: DiccionarioResuelto,
-): TarjetaDeCifras {
-  return {
-    nombre,
-    porcentaje: porcentaje(c.ocupacionPorcentaje),
-    cifras: [
-      { rotulo: texto(d, "reservas.habitaciones.titulo"), valor: c.habitaciones },
-      { rotulo: texto(d, "reservas.calendario.no_habilitadas"), valor: c.bloqueadas },
-      { rotulo: texto(d, "reservas.calendario.reservadas"), valor: c.ocupadas },
-      { rotulo: texto(d, "salon.texto.estado_libres"), valor: c.libres },
-    ],
-  };
-}
-
-function resumenDelDia(
-  fecha: string,
-  todo: CupoDeLaNocheDelCalendario,
-  tipos: readonly Readonly<{ nombre: string; cupo: CupoDeLaNocheDelCalendario }>[],
-  d: DiccionarioResuelto,
-): ResumenDelDia {
-  return {
-    titulo: tituloDelResumen(fecha, d),
-    todo: tarjeta(texto(d, "reservas.calendario.todo_el_hotel"), todo, d),
-    tipos: tipos.map((t) => tarjeta(t.nombre, t.cupo, d)),
-  };
-}
-
-const tituloDelResumen = (fecha: string, d: DiccionarioResuelto): string =>
-  `${texto(d, "reservas.calendario.resumen_del_dia")} · ${nombreDelDia(fecha)} ${diaYMesNumericos(fecha)}`;
 
 const cuantasNoches = (n: number, d: DiccionarioResuelto): string =>
   n === 1
