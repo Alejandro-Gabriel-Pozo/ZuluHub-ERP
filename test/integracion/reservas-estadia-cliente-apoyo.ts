@@ -106,3 +106,7 @@ export async function cerrarEstadia(
 /** La sentencia de anonimización completa (la única admitida). */
 export const ANONIMIZAR =
   "update estadia set titular = 'Anonimizado', telefono = null, email = null, documento_tipo = null, documento_numero = null, nota = null, anonimizada_en = now() where id = $1";
+
+/** Anonimiza una parte creada por `crearParte` con el dueño de la base (lo que hace el caso de uso de Clientes: vacía los datos y pasa a ANONIMIZADA; la fecha la fija la base). */
+export const ANONIMIZAR_PARTE =
+  "update parte set estado = 'ANONIMIZADA', nombre = null, documento_tipo = null, documento_numero = null where id = $1";
