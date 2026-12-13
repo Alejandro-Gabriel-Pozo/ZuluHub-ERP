@@ -39,8 +39,6 @@ import {
   type EnlaceDelCalendario,
   type EstadoDeLaBarra,
   type FilaDeHabitacion,
-  type ResumenDelDia,
-  type TarjetaDeCifras,
   type TipoDelCalendarioArmado,
 } from "./vista-del-calendario";
 
