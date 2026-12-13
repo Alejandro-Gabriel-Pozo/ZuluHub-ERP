@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-045",
+  "fecha": "2026-12-13",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Texto nuevo «catalogo.error.foto_no_se_guardo»: «Guardamos los demás datos, pero no la foto. Volvé a intentar.»",
+  "que_cambia": "Se usa cuando editarFotoDeProducto falla DESPUÉS de que editarProducto ya guardó (dos escrituras atómicas bajo un mismo «Guardar», DEC-CAT-044): evita el genérico «Esta acción no está permitida», que sugería que no se guardó nada.",
+  "donde": "Padre aceptó por delegación (fila 173, 13/12/2026): texto catalogo.error.foto_no_se_guardo para el caso en que editarFotoDeProducto falla después de que editarProducto ya guardó."
+}

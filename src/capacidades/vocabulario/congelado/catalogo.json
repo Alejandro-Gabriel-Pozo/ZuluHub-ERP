@@ -883,6 +883,10 @@
       {
         "como": "DATO",
         "dato": "portada-de-la-carta"
+      },
+      {
+        "como": "DATO",
+        "dato": "foto-de-producto"
       }
     ],
     "fuente": {
@@ -899,6 +903,10 @@
       {
         "como": "DATO",
         "dato": "portada-de-la-carta"
+      },
+      {
+        "como": "DATO",
+        "dato": "foto-de-producto"
       }
     ],
     "fuente": {
@@ -915,6 +923,10 @@
       {
         "como": "DATO",
         "dato": "portada-de-la-carta"
+      },
+      {
+        "como": "DATO",
+        "dato": "foto-de-producto"
       }
     ],
     "fuente": {

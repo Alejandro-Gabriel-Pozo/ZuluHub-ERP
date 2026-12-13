@@ -10,13 +10,7 @@ import {
   vendeLaClase,
 } from "../modulos/catalogo/publico";
 import { ALICUOTAS_DEL_PRODUCTO } from "../modulos/fiscal/publico";
-import { err } from "../primitivas/resultado/resultado";
-import {
-  aRespuesta,
-  aRespuestaDeExcepcion,
-  errorAPublico,
-  type DependenciasDeRespuesta,
-} from "./a-respuesta";
+import { aRespuestaDeExcepcion, errorAPublico, type DependenciasDeRespuesta } from "./a-respuesta";
 import { identificador } from "./entradas-de-facturacion";
 import {
   entradaDeEditarProducto,
@@ -189,11 +183,14 @@ export async function guardarLaFichaDeProducto(
       versionEsperada: editado.valor.version,
       ...pedidoDeLaFoto.valor,
     });
-    return aRespuesta(
-      editadaLaFoto.ok ? editadaLaFoto : err(traducirErrorDeCatalogo(editadaLaFoto.error)),
-      d.respuesta,
-      (salida) => ({ productoId: producto.id, version: salida.version }),
-    );
+    // La ficha YA guardó (arriba): este error no es el genérico de siempre (que sugeriría que no se guardó nada), sea cual sea el motivo (DEC-CAT-045).
+    if (!editadaLaFoto.ok) {
+      return {
+        ok: false,
+        error: errorAPublico({ codigo: "CATALOGO_FOTO_NO_SE_GUARDO", campo: "foto" }, d.respuesta),
+      };
+    }
+    return { ok: true, dato: { productoId: producto.id, version: editadaLaFoto.valor.version } };
   } catch (excepcion) {
     return aRespuestaDeExcepcion(excepcion, d.respuesta);
   }

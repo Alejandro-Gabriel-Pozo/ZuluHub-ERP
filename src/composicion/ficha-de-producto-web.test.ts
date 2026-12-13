@@ -339,12 +339,18 @@ describe("guardarLaFichaDeProducto", () => {
     ]);
   });
 
-  it("si editarProducto pasa pero editarFotoDeProducto falla, el error de la foto es el que sale: la ficha ya quedó guardada, cada paso es atómico en sí mismo", async () => {
-    const { m, d } = montar({ editarFoto: () => err("VERSION_DESACTUALIZADA") });
-    const r = await guardarLaFichaDeProducto(d, contexto, PEDIDO);
-    expect(!r.ok && r.error.codigo).toBe("CATALOGO_ACCION_NO_PERMITIDA");
-    expect(m.llamadas.map((l) => l.que)).toEqual(["ver", "editar", "editarFoto"]);
-  });
+  it.each(["VERSION_DESACTUALIZADA", "CUENTA_DE_IMAGEN_RETIRADA", "FOTO_DE_PRODUCTO_INVALIDA"])(
+    "si editarProducto pasa pero editarFotoDeProducto falla con %s, sale el texto propio «no se guardó la foto» (no el genérico: la ficha ya quedó guardada, cada paso es atómico en sí mismo)",
+    async (errorDeLaFoto) => {
+      const { m, d } = montar({ editarFoto: () => err(errorDeLaFoto) });
+      const r = await guardarLaFichaDeProducto(d, contexto, PEDIDO);
+      expect(!r.ok && [r.error.codigo, r.error.campo]).toEqual([
+        "CATALOGO_FOTO_NO_SE_GUARDO",
+        "foto",
+      ]);
+      expect(m.llamadas.map((l) => l.que)).toEqual(["ver", "editar", "editarFoto"]);
+    },
+  );
 
   it("un pedido sin la forma pedida es el genérico y no toca el módulo", async () => {
     const { m, d } = montar();

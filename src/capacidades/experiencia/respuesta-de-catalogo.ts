@@ -36,6 +36,8 @@ export const CLAVES_DE_ERRORES_DE_CATALOGO = {
   CATALOGO_DESCRIPCION_LARGA: "catalogo.error.descripcion_larga",
   CATALOGO_OPCIONES_DESACTUALIZADAS: "catalogo.error.otra_persona_cambio_las_opciones",
   CATALOGO_ACCION_NO_PERMITIDA: "catalogo.error.accion_no_permitida",
+  // La foto es un caso de uso aparte de la ficha (DEC-CAT-044): si falla DESPUÉS de que la ficha ya guardó, no es el genérico de arriba (que sugiere que no se guardó nada); texto aceptado por delegación (DEC-CAT-045).
+  CATALOGO_FOTO_NO_SE_GUARDO: "catalogo.error.foto_no_se_guardo",
   // Ocultar (A15): los dos bloqueos con texto propio, aprobados por el dueño el 12/11/2026 (`productos.html:318`). Valen igual para desactivar.
   CATALOGO_PRODUCTO_CON_EXISTENCIA: "catalogo.error.primero_existencia_en_cero",
   CATALOGO_PRODUCTO_CON_CONTEO_ABIERTO: "catalogo.error.conteo_abierto_con_el_producto",
