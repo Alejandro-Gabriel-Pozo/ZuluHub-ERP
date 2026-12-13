@@ -62,6 +62,8 @@ export type TextosDeCargarReserva = Readonly<{
   nota: string;
   guardar: string;
   cancelar: string;
+  /** El aviso de huésped recurrente (DEC-RES-045). */
+  huespedYaSeAlojo: string;
   /** La opción vacía del tipo de documento y de la cama. */
   sinElegir: string;
 }>;
@@ -109,6 +111,7 @@ function textosDeCargarReserva(d: DiccionarioResuelto): TextosDeCargarReserva {
     nota: texto(d, "clientes.formulario.nota"),
     guardar: texto(d, "catalogo.accion.guardar"),
     cancelar: texto(d, "catalogo.accion.cancelar"),
+    huespedYaSeAlojo: texto(d, "reservas.cargar_reserva.huesped_ya_se_alojo"),
     sinElegir: texto(d, "fiscal.pantalla.listado_sin_documento"),
   };
 }
