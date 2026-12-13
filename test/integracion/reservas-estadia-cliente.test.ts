@@ -9,7 +9,7 @@ import { crearPersonaDeBase } from "./fixtures-identidad";
 import { comoEmpresa } from "./entorno";
 import { personaId } from "../../src/primitivas/identificadores/marca";
 import { ahoraDeLaCorrida, hoyDeNegocio } from "./reloj-de-la-corrida";
-import { crearParte } from "./reservas-estadia-cliente-apoyo";
+import { ANONIMIZAR_PARTE, crearParte } from "./reservas-estadia-cliente-apoyo";
 import {
   armarCasosDeReservas,
   crearEntornoDeReservas,
@@ -206,6 +206,15 @@ describe.skipIf(base === null)("reservas: cliente de la estadía", () => {
     const ajena = await crearParte(dueno, otra);
     expect(error(await vincular(e.id, ajena))).toBe("PARTE_NO_ENCONTRADA");
     expect(error(await vincular(e.id, id()))).toBe("PARTE_NO_ENCONTRADA");
+    expect(await parteDe(e.id)).toBeNull();
+    expect(await auditorias(e.id)).toBe(0);
+  });
+
+  it("una parte ya anonimizada es PARTE_NO_ENCONTRADA: la estadía no se ata a un cliente sin datos (la carrera con la anonimización la cierra la base)", async () => {
+    const e = await estadia();
+    const anonimizada = await crearParte(dueno, m);
+    await dueno.query(ANONIMIZAR_PARTE, [anonimizada]);
+    expect(error(await vincular(e.id, anonimizada))).toBe("PARTE_NO_ENCONTRADA");
     expect(await parteDe(e.id)).toBeNull();
     expect(await auditorias(e.id)).toBe(0);
   });

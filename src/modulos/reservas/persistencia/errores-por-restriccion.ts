@@ -137,6 +137,7 @@ export const ERRORES_DE_RESERVAS_POR_RESTRICCION: Readonly<Record<string, string
   estadia_estado_columnas_ck: "NO_TRADUCIDA",
   // El cliente de la estadía y su anonimización (0178): la parte de otra empresa o inexistente no se distingue.
   estadia_parte_fkey: "PARTE_NO_ENCONTRADA",
+  estadia_cliente_anonimizado: "PARTE_NO_ENCONTRADA",
   estadia_anonimizada_ck: "NO_TRADUCIDA",
   estadia_cliente_fijo: "ESTADIA_CON_OTRO_CLIENTE",
   estadia_anonimizacion_acotada: "NO_TRADUCIDA",
