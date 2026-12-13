@@ -45,6 +45,7 @@ type Montaje = {
   ver: () => unknown;
   secciones: () => unknown;
   editar: () => unknown;
+  editarFoto: () => unknown;
 };
 const montar = (cambios: Partial<Montaje> = {}) => {
   const m: Montaje = {
@@ -60,6 +61,7 @@ const montar = (cambios: Partial<Montaje> = {}) => {
       }),
     secciones: () => ok([{ id: SECCION, nombre: "Minutas", orden: 1, activa: true, version: 1 }]),
     editar: () => ok({ version: 5 }),
+    editarFoto: () => ok({ version: 5 }),
     ...cambios,
   };
   const d = {
@@ -67,6 +69,10 @@ const montar = (cambios: Partial<Montaje> = {}) => {
       editarProducto: (_c: unknown, entrada: unknown) => {
         m.llamadas.push({ que: "editar", entrada });
         return Promise.resolve(m.editar());
+      },
+      editarFotoDeProducto: (_c: unknown, entrada: unknown) => {
+        m.llamadas.push({ que: "editarFoto", entrada });
+        return Promise.resolve(m.editarFoto());
       },
     }),
     consultas: () => ({
@@ -306,7 +312,7 @@ describe("verLaFichaDeProducto", () => {
 });
 
 describe("guardarLaFichaDeProducto", () => {
-  it("lee el producto, pide a editarProducto el pedido completo y devuelve el id y la versión nueva", async () => {
+  it("lee el producto, pide a editarProducto el pedido completo y, con la versión que deja, a editarFotoDeProducto; devuelve el id y la versión final", async () => {
     const { m, d } = montar();
     const r = await guardarLaFichaDeProducto(d, contexto, { ...PEDIDO, alicuota: "10.5" });
     expect(r).toEqual({ ok: true, dato: { productoId: ID, version: 5 } });
@@ -324,11 +330,20 @@ describe("guardarLaFichaDeProducto", () => {
           codigoDeBarras: null,
           alicuota: "10.5",
           seccionDeCartaId: SECCION,
-          foto: null,
-          fotoVisible: true,
         },
       },
+      {
+        que: "editarFoto",
+        entrada: { productoId: ID, versionEsperada: 5, fotoVisible: undefined },
+      },
     ]);
+  });
+
+  it("si editarProducto pasa pero editarFotoDeProducto falla, el error de la foto es el que sale: la ficha ya quedó guardada, cada paso es atómico en sí mismo", async () => {
+    const { m, d } = montar({ editarFoto: () => err("VERSION_DESACTUALIZADA") });
+    const r = await guardarLaFichaDeProducto(d, contexto, PEDIDO);
+    expect(!r.ok && r.error.codigo).toBe("CATALOGO_ACCION_NO_PERMITIDA");
+    expect(m.llamadas.map((l) => l.que)).toEqual(["ver", "editar", "editarFoto"]);
   });
 
   it("un pedido sin la forma pedida es el genérico y no toca el módulo", async () => {

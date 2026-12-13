@@ -15,6 +15,7 @@ import { armarCopiarOpciones } from "./copiar-opciones";
 import { armarCrearProducto, armarCrearProductoRapido } from "./crear-producto";
 import type { DECLARACIONES } from "./declaraciones";
 import { armarEditarOpciones } from "./editar-opciones";
+import { armarEditarFotoDeProducto } from "./editar-foto-de-producto";
 import {
   armarDesactivarProducto,
   armarEditarProducto,
@@ -58,6 +59,7 @@ export function crearCasosDeUsoDeCatalogo(dependencias: DependenciasDeCatalogo) 
     crearProducto: armarCrearProducto(dependencias),
     crearProductoRapido: armarCrearProductoRapido(dependencias),
     editarProducto: armarEditarProducto(dependencias),
+    editarFotoDeProducto: armarEditarFotoDeProducto(dependencias),
     desactivarProducto: armarDesactivarProducto(dependencias),
     reactivarProducto: armarReactivarProducto(dependencias),
     cambiarClaseDeProducto: armarCambiarClaseDeProducto(dependencias),

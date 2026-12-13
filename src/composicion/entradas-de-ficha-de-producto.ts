@@ -37,28 +37,10 @@ const FORMA_DEL_PEDIDO = z.object({
   codigoDeBarras: opcional,
   alicuota: opcional,
   seccionDeCartaId: opcional,
-  // La foto de la carta en línea (DEC-CAT-044): como el logo y la portada de la carta, viaja pegada y se lee con `leerDireccionPegada` (en PARTES, nunca como dirección).
-  foto: opcional,
-  // `true`/`false` ya resueltos por el servidor (el formulario no manda un checkbox: ver `apps/web/servidor/ficha-de-producto.ts`); ausente conserva lo guardado.
-  fotoVisible: z.boolean().optional(),
 });
 
-type FormaDelPedido = z.output<typeof FORMA_DEL_PEDIDO>;
-
-/** Lo que pide la pantalla al guardar; un campo `undefined` es «no vino» (conserva lo guardado) y `""` (o `null` en la foto) es «vacío» (lo borra). */
-export type PedidoDeLaFicha = Readonly<
-  Omit<FormaDelPedido, "foto"> & { foto?: PartesDeDireccion | null }
->;
-
-/** La foto pegada: ausente conserva (`undefined`), vacía la quita (`null`), y si trae algo se lee con `leerDireccionPegada` y viaja en PARTES, nunca como dirección (igual que el logo y la portada de la carta). */
-function fotoPegada(
-  pegada: string | undefined,
-): Resultado<PartesDeDireccion | null | undefined, "PEDIDO_INVALIDO"> {
-  if (pegada === undefined) return ok(undefined);
-  if (pegada.trim() === "") return ok(null);
-  const leida = leerDireccionPegada(pegada);
-  return leida.ok ? ok(leida.valor.partes) : err("PEDIDO_INVALIDO");
-}
+/** Lo que pide la pantalla al guardar; un campo `undefined` es «no vino» (conserva lo guardado) y `""` es «vacío» (lo borra). */
+export type PedidoDeLaFicha = z.output<typeof FORMA_DEL_PEDIDO>;
 
 /** El pedido, o `"PEDIDO_INVALIDO"` si no tiene la forma pedida (sin decir cuál campo ni el valor recibido). */
 export function leerElPedidoDeLaFicha(
@@ -66,10 +48,7 @@ export function leerElPedidoDeLaFicha(
 ): Resultado<PedidoDeLaFicha, "PEDIDO_INVALIDO"> {
   const forma = leer(FORMA_DEL_PEDIDO, crudo);
   if (!forma.ok) return err("PEDIDO_INVALIDO");
-  const { foto, ...resto } = forma.valor;
-  const laFoto = fotoPegada(foto);
-  if (!laFoto.ok) return laFoto;
-  return ok({ ...resto, ...(laFoto.valor === undefined ? {} : { foto: laFoto.valor }) });
+  return ok(forma.valor);
 }
 
 /** Lo que de un producto hace falta para armar el pedido al caso de uso. */
@@ -83,8 +62,6 @@ export type ProductoParaEditar = Pick<
   | "codigoDeBarras"
   | "alicuota"
   | "seccionDeCartaId"
-  | "foto"
-  | "fotoVisible"
 >;
 
 /** El pedido a `editarProducto`: ver arriba las dos reglas. El nombre siempre viene del pedido (es el dato obligatorio de la pantalla). */
@@ -103,7 +80,39 @@ export function entradaDeEditarProducto(
     codigoDeBarras: pedido.codigoDeBarras ?? actual.codigoDeBarras,
     alicuota: vende ? (pedido.alicuota ?? actual.alicuota) : null,
     seccionDeCartaId: vende ? (pedido.seccionDeCartaId ?? actual.seccionDeCartaId) : null,
-    foto: vende ? (pedido.foto ?? actual.foto) : null,
-    fotoVisible: pedido.fotoVisible ?? actual.fotoVisible,
   };
+}
+
+/**
+ * La foto de un producto en la carta en línea (DEC-CAT-044): caso de uso APARTE (`editarFotoDeProducto`, no `editarProducto`; dueño, 13/12/2026).
+ * Vive hoy en la misma pantalla que la ficha (la reubicación a «Carta en línea» está pendiente de diseño), así que se parsea del mismo crudo, con
+ * su propio esquema chico.
+ */
+const FORMA_DE_LA_FOTO = z.object({ foto: opcional, fotoVisible: z.boolean().optional() });
+
+/** La foto pegada: ausente conserva (`undefined`), vacía la quita (`null`), y si trae algo se lee con `leerDireccionPegada` y viaja en PARTES, nunca como dirección (igual que el logo y la portada de la carta). */
+function fotoPegada(
+  pegada: string | undefined,
+): Resultado<PartesDeDireccion | null | undefined, "PEDIDO_INVALIDO"> {
+  if (pegada === undefined) return ok(undefined);
+  if (pegada.trim() === "") return ok(null);
+  const leida = leerDireccionPegada(pegada);
+  return leida.ok ? ok(leida.valor.partes) : err("PEDIDO_INVALIDO");
+}
+
+/** Lo que pide la pantalla al guardar la foto; ver `fotoPegada` (ausente conserva, vacía la quita). */
+export type PedidoDeLaFoto = Readonly<{
+  foto?: PartesDeDireccion | null | undefined;
+  fotoVisible?: boolean | undefined;
+}>;
+
+export function leerElPedidoDeLaFoto(crudo: unknown): Resultado<PedidoDeLaFoto, "PEDIDO_INVALIDO"> {
+  const forma = leer(FORMA_DE_LA_FOTO, crudo);
+  if (!forma.ok) return err("PEDIDO_INVALIDO");
+  const laFoto = fotoPegada(forma.valor.foto);
+  if (!laFoto.ok) return laFoto;
+  return ok({
+    ...(laFoto.valor === undefined ? {} : { foto: laFoto.valor }),
+    fotoVisible: forma.valor.fotoVisible,
+  });
 }

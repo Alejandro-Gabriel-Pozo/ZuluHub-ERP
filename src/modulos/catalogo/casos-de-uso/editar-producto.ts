@@ -1,4 +1,3 @@
-import type { PartesDeDireccion } from "../../../capacidades/activos/direccion-externa";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { Dato } from "../../../puertos/sin-secretos";
@@ -7,7 +6,6 @@ import type { Producto } from "../dominio/modelo";
 import { validarFicha, type EntradaDeFicha, type FichaValida } from "../dominio/producto";
 import { autorizar, exigirAlcanceTotal, traducir } from "./comun";
 import type { DependenciasDeCatalogo } from "./contrato";
-import { exigirCuentaDelLogo, mismoLogo } from "./cuenta-del-logo";
 import type { ErrorDeCatalogo } from "./errores";
 
 type R<S> = Resultado<S, ErrorDeCatalogo>;
@@ -35,21 +33,7 @@ const FICHA = (p: Producto): Omit<FichaValida, "nombreClave"> => ({
   codigoDeBarras: p.codigoDeBarras,
   alicuota: p.alicuota,
   seccionDeCartaId: p.seccionDeCartaId,
-  foto: p.foto,
-  fotoVisible: p.fotoVisible,
 });
-
-/** Las partes de una foto, para la auditoría (nunca la dirección pegada; igual que el logo y la portada de la carta). */
-const partesParaAuditoria = (p: PartesDeDireccion | null): Dato =>
-  p === null
-    ? null
-    : {
-        proveedor: p.proveedor,
-        cuenta: p.cuenta,
-        idPublico: p.idPublico,
-        version: p.version,
-        extension: p.extension,
-      };
 
 /** La ficha que se valida: lo pedido, y de lo ausente (`undefined`), lo guardado. `null` y vacío pasan tal cual (borran). */
 function fusionarConLoGuardado(actual: Producto, e: EntradaDeEditarProducto): EntradaDeFicha {
@@ -63,12 +47,10 @@ function fusionarConLoGuardado(actual: Producto, e: EntradaDeEditarProducto): En
     codigoDeBarras: e.codigoDeBarras === undefined ? base.codigoDeBarras : e.codigoDeBarras,
     alicuota: e.alicuota === undefined ? base.alicuota : e.alicuota,
     seccionDeCartaId: e.seccionDeCartaId === undefined ? base.seccionDeCartaId : e.seccionDeCartaId,
-    foto: e.foto === undefined ? base.foto : e.foto,
-    fotoVisible: e.fotoVisible === undefined ? base.fotoVisible : e.fotoVisible,
   };
 }
 
-/** Los campos de texto de la ficha (todo lo que no es la foto): se comparan por igualdad simple. */
+/** Los campos de la ficha: se comparan por igualdad simple. */
 const CAMPOS_DE_TEXTO = [
   "nombre",
   "nombreDeCocina",
@@ -79,10 +61,7 @@ const CAMPOS_DE_TEXTO = [
   "seccionDeCartaId",
 ] as const satisfies ReadonlyArray<keyof Omit<FichaValida, "nombreClave">>;
 
-/**
- * Solo lo que cambia, antes y después (la auditoría no guarda lo que no se tocó). La foto se compara por sus PARTES (`mismoLogo`, igual que el logo y la portada de la carta), nunca por
- * referencia: dos partes iguales son el mismo valor aunque sean objetos distintos (si no, repetir el mismo guardado nunca daría «sin cambios»).
- */
+/** Solo lo que cambia, antes y después (la auditoría no guarda lo que no se tocó). */
 function diferencias(
   antes: Omit<FichaValida, "nombreClave">,
   despues: Omit<FichaValida, "nombreClave">,
@@ -94,14 +73,6 @@ function diferencias(
       a[campo] = antes[campo];
       d[campo] = despues[campo];
     }
-  }
-  if (!mismoLogo(antes.foto, despues.foto)) {
-    a["foto"] = partesParaAuditoria(antes.foto);
-    d["foto"] = partesParaAuditoria(despues.foto);
-  }
-  if (antes.fotoVisible !== despues.fotoVisible) {
-    a["fotoVisible"] = antes.fotoVisible;
-    d["fotoVisible"] = despues.fotoVisible;
   }
   return { antes: a, despues: d };
 }
@@ -139,14 +110,6 @@ export function armarEditarProducto(dependencias: DependenciasDeCatalogo) {
         if (Object.keys(despues).length === 0 && !actual.faltaCompletar)
           return ok({ version: actual.version });
         if (entrada.versionEsperada !== actual.version) return err("VERSION_DESACTUALIZADA");
-        // Una foto NUEVA o CAMBIADA anota su cuenta sola si todavía no figura (misma regla del logo de la carta, DEC-CAT-044); una que no cambia no se vuelve a pedir.
-        const cuentaDeLaFoto = await exigirCuentaDelLogo(
-          tx,
-          contexto,
-          ficha.valor.foto,
-          actual.foto,
-        );
-        if (!cuentaDeLaFoto.ok) return cuentaDeLaFoto;
         const editado = await tx.productos.actualizarFicha(
           empresaId,
           actual.id,

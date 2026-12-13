@@ -49,6 +49,16 @@ export const DECLARACIONES = {
       },
     },
   },
+  editarFotoDeProducto: {
+    accion: "productos.editar",
+    repeticion: {
+      regla: "SIN_CAMBIOS",
+      prueba: {
+        archivo: ARCHIVO_DE_CUENTAS_DE_IMAGEN,
+        it: "repetir el mismo editarFotoDeProducto ya aplicado es SIN_CAMBIOS: no reescribe la foto ni audita de nuevo (idempotencia; doble clic)",
+      },
+    },
+  },
   desactivarProducto: {
     accion: "productos.desactivar",
     repeticion: {

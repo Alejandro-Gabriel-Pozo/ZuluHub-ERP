@@ -468,7 +468,7 @@ describe.skipIf(base === null)("catálogo: concurrencia de los casos de uso", ()
     }
   });
 
-  it("C9: dos personas editan la ficha del mismo producto a la vez (una le pone la foto) con la misma versión: una gana, la otra VERSION_DESACTUALIZADA, y la versión sube UNA vez", async () => {
+  it("C9: dos personas editan la foto del mismo producto a la vez (editarFotoDeProducto, DEC-CAT-044) con la misma versión: una gana, la otra VERSION_DESACTUALIZADA", async () => {
     await c.casos.declararCuentaDeImagen(e.gerente, {
       claveDeIdempotencia: nuevoId(),
       proveedor: "CLOUDINARY",
@@ -476,35 +476,30 @@ describe.skipIf(base === null)("catálogo: concurrencia de los casos de uso", ()
     });
     for (let ronda = 0; ronda < RONDAS; ronda += 1) {
       const id = await crear();
-      const nombre = String(
-        (await c.filas("select nombre as v from producto where id = $1", [id]))[0]?.["v"],
-      );
-      const foto = {
-        proveedor: "CLOUDINARY",
-        cuenta: "mi-cafe",
-        idPublico: "carta/plato",
-        version: "1712345680",
-        extension: "jpg",
-      } as const;
+      const fotoDe = (idPublico: string) =>
+        ({
+          proveedor: "CLOUDINARY",
+          cuenta: "mi-cafe",
+          idPublico,
+          version: "1712345680",
+          extension: "jpg",
+        }) as const;
       const [a, b] = await aLaVez(
         [
           () =>
             firme(() =>
-              c.casos.editarProducto(e.gerente, {
+              c.casos.editarFotoDeProducto(e.gerente, {
                 productoId: id,
                 versionEsperada: 1,
-                nombre,
-                alicuota: "21",
-                foto,
+                foto: fotoDe("carta/plato-a"),
               }),
             ),
           () =>
             firme(() =>
-              c.casos.editarProducto(e.gerente, {
+              c.casos.editarFotoDeProducto(e.gerente, {
                 productoId: id,
                 versionEsperada: 1,
-                nombre,
-                alicuota: "27",
+                foto: fotoDe("carta/plato-b"),
               }),
             ),
         ],

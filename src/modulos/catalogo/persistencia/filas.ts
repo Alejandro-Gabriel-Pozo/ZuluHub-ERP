@@ -83,12 +83,6 @@ export function columnasDeFicha(f: FichaValida) {
     codigo_de_barras: f.codigoDeBarras,
     alicuota_iva: f.alicuota,
     seccion_de_carta_id: f.seccionDeCartaId,
-    foto_proveedor: f.foto?.proveedor ?? null,
-    foto_cuenta: f.foto?.cuenta ?? null,
-    foto_id_publico: f.foto?.idPublico ?? null,
-    foto_version: f.foto?.version ?? null,
-    foto_extension: f.foto?.extension ?? null,
-    foto_visible: f.fotoVisible,
   };
 }
 

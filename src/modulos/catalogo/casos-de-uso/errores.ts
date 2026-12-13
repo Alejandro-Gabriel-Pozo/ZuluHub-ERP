@@ -5,7 +5,7 @@ import type { ErrorDeAlcance } from "../../../capacidades/permisos/alcance";
 import type { EmpresaNoOpera } from "../../../contexto/estados";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import type { ErrorDeCotizacion } from "../dominio/cotizar";
-import type { ErrorDeFicha } from "../dominio/producto";
+import type { ErrorDeFicha, ErrorDeFotoDeProducto } from "../dominio/producto";
 import type { ErrorDeFichaDeOpcion } from "../dominio/ficha-de-opcion";
 import type { ErrorDeFormaDeVenta } from "../dominio/forma-de-venta";
 import type { ErrorDeOpciones } from "../dominio/opciones";
@@ -17,6 +17,7 @@ import type { MotivoDeRechazoDeClasificacion } from "../../../primitivas/clasifi
  */
 export type ErrorDeCatalogo =
   | ErrorDeFicha
+  | ErrorDeFotoDeProducto
   | ErrorDeFormaDeVenta
   | ErrorDeOpciones
   | ErrorDeFichaDeOpcion

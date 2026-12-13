@@ -30,8 +30,6 @@ const GUARDADO: ProductoParaEditar = {
   codigoDeBarras: "12345678",
   alicuota: "21",
   seccionDeCartaId: SECCION as ProductoParaEditar["seccionDeCartaId"],
-  foto: null,
-  fotoVisible: true,
 };
 const con = (cambios: Partial<ProductoParaEditar>): ProductoParaEditar => ({
   ...GUARDADO,
@@ -132,8 +130,6 @@ describe("entradaDeEditarProducto", () => {
       codigoDeBarras: "87654321",
       alicuota: "10.5",
       seccionDeCartaId: SECCION,
-      foto: null,
-      fotoVisible: true,
     });
   });
 
@@ -148,8 +144,6 @@ describe("entradaDeEditarProducto", () => {
       codigoDeBarras: "12345678",
       alicuota: "21",
       seccionDeCartaId: SECCION,
-      foto: null,
-      fotoVisible: true,
     });
   });
 
@@ -222,8 +216,6 @@ describe("entradaDeEditarProducto", () => {
         codigoDeBarras: "12345678",
         alicuota: null,
         seccionDeCartaId: null,
-        foto: null,
-        fotoVisible: true,
       });
     },
   );

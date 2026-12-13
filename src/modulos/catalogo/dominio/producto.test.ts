@@ -7,7 +7,7 @@ import {
   type ClaseDeUso,
 } from "./clases";
 import type { PartesDeDireccion } from "../../../capacidades/activos/direccion-externa";
-import { validarFicha, type EntradaDeFicha } from "./producto";
+import { validarFicha, validarFotoDeProducto, type EntradaDeFicha } from "./producto";
 
 const SECCION = "11111111-1111-4111-8111-111111111111";
 const base: EntradaDeFicha = { nombre: "Milanesa" };
@@ -88,8 +88,6 @@ describe("validarFicha: forma de cada dato", () => {
         codigoDeBarras: null,
         alicuota: "10.5",
         seccionDeCartaId: null,
-        foto: null,
-        fotoVisible: true,
       },
     });
   });
@@ -139,47 +137,35 @@ describe("validarFicha: forma de cada dato", () => {
   });
 });
 
-describe("validarFicha: foto (DEC-CAT-044)", () => {
-  it("ausente conserva: sale en null, igual que la clase que no vende sin foto", () => {
-    expect(validarFicha("VENDIBLE", base, false)).toMatchObject({
-      ok: true,
-      valor: { foto: null, fotoVisible: true },
-    });
-    expect(validarFicha("INSUMO", base, false)).toMatchObject({
-      ok: true,
-      valor: { foto: null, fotoVisible: true },
-    });
+describe("validarFotoDeProducto (DEC-CAT-044): caso de uso APARTE de la ficha (editarFotoDeProducto, no editarProducto)", () => {
+  it("null pasa en cualquier clase (quitar la foto siempre se puede)", () => {
+    expect(validarFotoDeProducto("VENDIBLE", null)).toEqual({ ok: true, valor: null });
+    expect(validarFotoDeProducto("INSUMO", null)).toEqual({ ok: true, valor: null });
   });
 
-  it("fotoVisible ausente se tilda por defecto; en falso se respeta", () => {
-    expect(validarFicha("VENDIBLE", { ...base, foto: FOTO, alicuota: "21" }, true)).toMatchObject({
-      ok: true,
-      valor: { foto: FOTO, fotoVisible: true },
-    });
-    expect(
-      validarFicha("VENDIBLE", { ...base, foto: FOTO, fotoVisible: false, alicuota: "21" }, true),
-    ).toMatchObject({ ok: true, valor: { foto: FOTO, fotoVisible: false } });
+  it("unas partes válidas pasan en una clase que vende", () => {
+    expect(validarFotoDeProducto("VENDIBLE", FOTO)).toEqual({ ok: true, valor: FOTO });
+    expect(validarFotoDeProducto("REVENTA", FOTO)).toEqual({ ok: true, valor: FOTO });
   });
 
   it("una clase que no vende no admite foto, nombrándola (igual que la descripción y la sección)", () => {
-    expect(validarFicha("INSUMO", { ...base, foto: FOTO }, false)).toEqual({
+    expect(validarFotoDeProducto("INSUMO", FOTO)).toEqual({
       ok: false,
       error: { error: "CAMPO_NO_ADMITIDO_POR_LA_CLASE", campo: "foto" },
     });
+    for (const clase of ["MATERIA_PRIMA", "ELABORADO"] as const) {
+      expect(validarFotoDeProducto(clase, FOTO)).toEqual({
+        ok: false,
+        error: { error: "CAMPO_NO_ADMITIDO_POR_LA_CLASE", campo: "foto" },
+      });
+    }
   });
 
   it("unas partes mal formadas son FOTO_DE_PRODUCTO_INVALIDA, solo en lo que vende", () => {
     const mal = { ...FOTO, proveedor: "" } as unknown as PartesDeDireccion;
-    expect(validarFicha("VENDIBLE", { ...base, foto: mal, alicuota: "21" }, true)).toEqual({
+    expect(validarFotoDeProducto("VENDIBLE", mal)).toEqual({
       ok: false,
       error: "FOTO_DE_PRODUCTO_INVALIDA",
-    });
-  });
-
-  it("null la quita explícitamente (no se confunde con «ausente conserva»: eso lo decide la composición, no el dominio)", () => {
-    expect(validarFicha("VENDIBLE", { ...base, foto: null, alicuota: "21" }, true)).toMatchObject({
-      ok: true,
-      valor: { foto: null },
     });
   });
 });

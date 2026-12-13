@@ -26,10 +26,6 @@ export type EntradaDeFicha = Readonly<{
   codigoDeBarras?: string | null | undefined;
   alicuota?: string | null | undefined;
   seccionDeCartaId?: string | null | undefined;
-  /** La foto de la carta en línea (DEC-CAT-044), ya en PARTES (nunca como dirección pegada: eso lo lee `leerDireccionPegada`, afuera del dominio). Ausente conserva; `null` la quita. */
-  foto?: PartesDeDireccion | null | undefined;
-  /** Si la foto se muestra en la carta; aparte del «Ocultar» del producto (DEC-CAT-044). Ausente conserva lo guardado. */
-  fotoVisible?: boolean | undefined;
 }>;
 
 /** La ficha ya validada y en su forma canónica, lista para guardar. */
@@ -42,12 +38,10 @@ export type FichaValida = Readonly<{
   codigoDeBarras: string | null;
   alicuota: string | null;
   seccionDeCartaId: SeccionDeCartaId | null;
-  foto: PartesDeDireccion | null;
-  fotoVisible: boolean;
 }>;
 
 export type CampoDeFicha =
-  "nombreDeCocina" | "descripcionEnCarta" | "alicuota" | "seccionDeCartaId" | "foto";
+  "nombreDeCocina" | "descripcionEnCarta" | "alicuota" | "seccionDeCartaId";
 
 export type ErrorDeFicha =
   | "NOMBRE_DE_PRODUCTO_INVALIDO"
@@ -58,7 +52,6 @@ export type ErrorDeFicha =
   | "ALICUOTA_INVALIDA"
   | "ALICUOTA_REQUERIDA"
   | "SECCION_NO_ENCONTRADA"
-  | "FOTO_DE_PRODUCTO_INVALIDA"
   | Readonly<{ error: "CAMPO_NO_ADMITIDO_POR_LA_CLASE"; campo: CampoDeFicha }>;
 
 /** Vacío o ausente → `null`; un texto con blancos solamente también. */
@@ -88,7 +81,6 @@ export function validarFicha(
   const descripcion = opcional(entrada.descripcionEnCarta);
   const alicuota = opcional(entrada.alicuota);
   const seccion = opcional(entrada.seccionDeCartaId);
-  const foto = entrada.foto === undefined ? null : entrada.foto;
   if (!vende) {
     const ajenos: ReadonlyArray<[CampoDeFicha, string | null]> = [
       ["alicuota", alicuota],
@@ -100,10 +92,7 @@ export function validarFicha(
     if (presente !== undefined) {
       return err({ error: "CAMPO_NO_ADMITIDO_POR_LA_CLASE", campo: presente[0] });
     }
-    // La foto solo tiene sentido en lo que se muestra en la carta (§3.3, DEC-CAT-044): igual que la descripción y la sección.
-    if (foto !== null) return err({ error: "CAMPO_NO_ADMITIDO_POR_LA_CLASE", campo: "foto" });
   }
-  if (foto !== null && !sonPartesValidas(foto)) return err("FOTO_DE_PRODUCTO_INVALIDA");
 
   let nombreDeCocina: string | null = null;
   if (cocina !== null) {
@@ -144,7 +133,26 @@ export function validarFicha(
     codigoDeBarras,
     alicuota,
     seccionDeCartaId: seccion === null ? null : seccionDeCartaId(seccion),
-    foto,
-    fotoVisible: entrada.fotoVisible ?? true,
   });
+}
+
+export type ErrorDeFotoDeProducto =
+  | "FOTO_DE_PRODUCTO_INVALIDA"
+  | Readonly<{ error: "CAMPO_NO_ADMITIDO_POR_LA_CLASE"; campo: "foto" }>;
+
+/**
+ * La foto de un producto en la carta en línea (DEC-CAT-044): caso de uso APARTE de la ficha (`editarFotoDeProducto`, no `editarProducto`), igual que
+ * «Ocultar» (`ocultarProducto`) — es presentación de la carta, no un dato del producto (dueño, 13/12/2026). Solo tiene sentido en lo que se muestra en
+ * la carta, igual que la descripción y la sección.
+ */
+export function validarFotoDeProducto(
+  clase: ClaseDeUso,
+  foto: PartesDeDireccion | null,
+): Resultado<PartesDeDireccion | null, ErrorDeFotoDeProducto> {
+  if (!vendeLaClase(clase)) {
+    if (foto !== null) return err({ error: "CAMPO_NO_ADMITIDO_POR_LA_CLASE", campo: "foto" });
+    return ok(null);
+  }
+  if (foto !== null && !sonPartesValidas(foto)) return err("FOTO_DE_PRODUCTO_INVALIDA");
+  return ok(foto);
 }

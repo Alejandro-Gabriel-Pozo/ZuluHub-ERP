@@ -1,4 +1,5 @@
 import { sql, type Kysely } from "kysely";
+import type { PartesDeDireccion } from "../../../capacidades/activos/direccion-externa";
 import type { EmpresaId, PersonaId } from "../../../primitivas/identificadores/marca";
 import { CLASES_DE_USO, seConsumeLaClase, type ClaseDeUso } from "../dominio/clases";
 import type { ProductoId, SeccionDeCartaId } from "../dominio/identificadores";
@@ -8,6 +9,7 @@ import { nombreContiene } from "./como-prefijo";
 import type { CatalogoDb } from "./esquema";
 import { aProducto, columnasDeFicha, FORMA_DE_UUID } from "./filas";
 import { insertarIdempotente } from "./insertar-idempotente";
+import { actualizarFotoDeProducto } from "./repositorio-de-productos-foto";
 
 export type SeccionDeCarta = Readonly<{
   id: SeccionDeCartaId;
@@ -63,6 +65,12 @@ export interface RepositorioDeProductos {
     id: ProductoId,
     versionEsperada: number,
     ficha: FichaValida,
+  ): Promise<Producto | null>;
+  actualizarFoto(
+    empresa: EmpresaId,
+    id: ProductoId,
+    versionEsperada: number,
+    cambios: Readonly<{ foto: PartesDeDireccion | null; fotoVisible: boolean }>,
   ): Promise<Producto | null>;
   cambiarActivo(empresa: EmpresaId, id: ProductoId, activo: boolean): Promise<Producto | null>;
   /**
@@ -195,6 +203,8 @@ export function crearRepositorioDeProductos(db: Kysely<CatalogoDb>): Repositorio
         .executeTakeFirst();
       return fila === undefined ? null : aProducto(fila);
     },
+    actualizarFoto: (empresa, id, versionEsperada, cambios) =>
+      actualizarFotoDeProducto(db, empresa, id, versionEsperada, cambios),
     async cambiarActivo(empresa, id, activo) {
       const fila = await db
         .updateTable("producto")

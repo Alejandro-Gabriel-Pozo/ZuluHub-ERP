@@ -18,7 +18,11 @@ import {
   type DependenciasDeRespuesta,
 } from "./a-respuesta";
 import { identificador } from "./entradas-de-facturacion";
-import { entradaDeEditarProducto, leerElPedidoDeLaFicha } from "./entradas-de-ficha-de-producto";
+import {
+  entradaDeEditarProducto,
+  leerElPedidoDeLaFicha,
+  leerElPedidoDeLaFoto,
+} from "./entradas-de-ficha-de-producto";
 import { traducirErrorDeCatalogo } from "./errores-de-catalogo";
 import type { Web } from "./web";
 
@@ -40,7 +44,10 @@ import type { Web } from "./web";
  */
 
 export type DependenciasDeFichaDeProductoWeb = Readonly<{
-  casosDeUso: () => Pick<ReturnType<Web["casosDeUsoDeCatalogo"]>, "editarProducto">;
+  casosDeUso: () => Pick<
+    ReturnType<Web["casosDeUsoDeCatalogo"]>,
+    "editarProducto" | "editarFotoDeProducto"
+  >;
   consultas: () => Pick<
     ReturnType<Web["consultasDeCatalogo"]>,
     "verProducto" | "listarSeccionesDeCarta"
@@ -144,7 +151,12 @@ export async function verLaFichaDeProducto(
   }
 }
 
-/** Guarda los datos de un producto; devuelve su id y la versión vigente. Ver las reglas arriba. */
+/**
+ * Guarda los datos de un producto; devuelve su id y la versión vigente. Ver las reglas arriba. La foto (DEC-CAT-044) es un CASO DE USO APARTE
+ * (`editarFotoDeProducto`, no `editarProducto`; dueño, 13/12/2026), que se guarda a continuación con la versión que dejó el paso anterior: hoy un solo
+ * botón «Guardar» dispara dos escrituras, cada una atómica en sí misma, mientras la foto siga viviendo en esta misma pantalla (reubicación a «Carta en
+ * línea» pendiente de diseño).
+ */
 export async function guardarLaFichaDeProducto(
   d: DependenciasDeFichaDeProductoWeb,
   contexto: ContextoOperativo,
@@ -159,6 +171,8 @@ export async function guardarLaFichaDeProducto(
       error: errorAPublico({ codigo: "CATALOGO_FALTA_EL_NOMBRE", campo: "nombre" }, d.respuesta),
     };
   }
+  const pedidoDeLaFoto = leerElPedidoDeLaFoto(crudo);
+  if (!pedidoDeLaFoto.ok) return { ok: false, error: GENERICO };
   try {
     const leida = await d
       .consultas()
@@ -169,8 +183,14 @@ export async function guardarLaFichaDeProducto(
     const editado = await d
       .casosDeUso()
       .editarProducto(contexto, entradaDeEditarProducto(pedido.valor, producto));
+    if (!editado.ok) return conError(editado.error, d);
+    const editadaLaFoto = await d.casosDeUso().editarFotoDeProducto(contexto, {
+      productoId: producto.id,
+      versionEsperada: editado.valor.version,
+      ...pedidoDeLaFoto.valor,
+    });
     return aRespuesta(
-      editado.ok ? editado : err(traducirErrorDeCatalogo(editado.error)),
+      editadaLaFoto.ok ? editadaLaFoto : err(traducirErrorDeCatalogo(editadaLaFoto.error)),
       d.respuesta,
       (salida) => ({ productoId: producto.id, version: salida.version }),
     );

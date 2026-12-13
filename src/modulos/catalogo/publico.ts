@@ -44,6 +44,10 @@ export type {
   SalidaDeEditarProducto,
   SalidaDeCambiarActivo,
 } from "./casos-de-uso/editar-producto";
+export type {
+  EntradaDeEditarFotoDeProducto,
+  SalidaDeEditarFotoDeProducto,
+} from "./casos-de-uso/editar-foto-de-producto";
 export type { EntradaDeCambiarPrecio, SalidaDeCambiarPrecio } from "./casos-de-uso/cambiar-precio";
 export type {
   EntradaDeCambiarClaseDeProducto,
