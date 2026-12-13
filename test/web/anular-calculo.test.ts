@@ -201,6 +201,7 @@ describe("la factura que viaja al navegador", () => {
     const conDemas = { ...factura, cae: "123", emisor: { cuit: "20" } } as typeof factura;
     expect(Object.keys(aFacturaParaAnular(conDemas)).sort()).toEqual(
       [
+        "acreditacion",
         "acreditado",
         "alicuotas",
         "concepto",
