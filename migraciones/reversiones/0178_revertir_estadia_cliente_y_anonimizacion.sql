@@ -84,6 +84,8 @@ BEGIN
 END
 $$;
 
+DROP TRIGGER IF EXISTS estadia_cliente_vivo ON estadia;
+DROP FUNCTION IF EXISTS estadia_verificar_cliente_vivo();
 DROP INDEX IF EXISTS estadia_parte_idx;
 ALTER TABLE estadia DROP CONSTRAINT IF EXISTS estadia_anonimizada_ck;
 ALTER TABLE estadia DROP CONSTRAINT IF EXISTS estadia_parte_fkey;

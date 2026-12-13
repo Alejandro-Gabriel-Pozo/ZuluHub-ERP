@@ -9,6 +9,8 @@
 --  V1. El vínculo: `parte_id` apunta a la parte de la MISMA empresa (clave foránea compuesta). Se fija en cualquier estado de la estadía y cambia solo esa columna.
 --  V2. La anonimización: solo una estadía vinculada (`parte_id` no nulo) se anonimiza, en cualquier estado, y cambia solo `anonimizada_en` y los datos personales (titular -> «Anonimizado»; teléfono, correo,
 --      documento y nota -> nulos). Lo exige también una restricción de la fila (`estadia_anonimizada_ck`): una estadía con `anonimizada_en` no puede tener esos datos.
+--  V4. Un cliente anonimizado no se vincula: al vincular, la base bloquea la fila de la parte (FOR SHARE) y rechaza si no existe o está ANONIMIZADA. Anonimizar una parte ya toma esa fila FOR UPDATE: si el vínculo va primero, la
+--      anonimización lo ve y vacía la estadía; si la anonimización va primero, el vínculo espera y se rechaza. Así ninguna estadía queda atada a una parte anonimizada con sus datos personales vivos.
 --  V3. El rastro de la estadía (estado, fechas, habitación, armado, cama, personas, quién y cuándo) NO cambia. La auditoría de la empresa no se toca desde acá.
 ALTER TABLE estadia ADD COLUMN parte_id uuid;
 ALTER TABLE estadia ADD COLUMN anonimizada_en timestamptz;
@@ -102,3 +104,22 @@ BEGIN
   RETURN NEW;
 END
 $$;
+
+-- V4: un cliente anonimizado no se vincula (ver arriba). Solo mira al vincular (NULL -> valor); desvincular ya lo impide el camino V1.
+CREATE FUNCTION estadia_verificar_cliente_vivo() RETURNS trigger LANGUAGE plpgsql
+  SET search_path = pg_catalog, public, pg_temp AS
+$$
+DECLARE
+  v_estado text;
+BEGIN
+  SELECT p.estado INTO v_estado FROM public.parte p WHERE p.id = NEW.parte_id AND p.empresa_id = NEW.empresa_id FOR SHARE;
+  IF v_estado IS NULL OR v_estado = 'ANONIMIZADA' THEN
+    RAISE EXCEPTION 'una estadía no se vincula con un cliente anonimizado'
+      USING ERRCODE = '23514', CONSTRAINT = 'estadia_cliente_anonimizado';
+  END IF;
+  RETURN NEW;
+END
+$$;
+CREATE TRIGGER estadia_cliente_vivo BEFORE UPDATE OF parte_id ON estadia FOR EACH ROW
+  WHEN (NEW.parte_id IS NOT NULL AND NEW.parte_id IS DISTINCT FROM OLD.parte_id)
+  EXECUTE FUNCTION estadia_verificar_cliente_vivo();

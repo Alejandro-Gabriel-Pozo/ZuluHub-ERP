@@ -1,9 +1,11 @@
+import { randomUUID } from "node:crypto";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { crearBaseAparte } from "./entorno";
 import { acepta, conAppDe, crearMundo, type Mundo } from "./fiscal-apoyo";
 import {
   ANONIMIZAR,
+  ANONIMIZAR_PARTE,
   type Cierre,
   cerrarEstadia,
   crearEstadia,
@@ -109,13 +111,31 @@ describe.skipIf(base === null)("migración 0178: cliente y anonimización de la 
     });
   });
 
-  it("V1: aislamiento: un cliente de otra empresa se rechaza por la clave foránea compuesta", async () => {
+  it("V1: aislamiento: un cliente de otra empresa o inexistente se rechaza sin distinguir cuál (el disparador de V4 mira solo la empresa de la estadía)", async () => {
     await conAppDe(b(), m, async (s) => {
       const id = await crearEstadia(s, m);
       const ajena = await crearParte(dueno, otra);
-      const r = await poner(s, id, "parte_id = $2", [ajena]);
+      for (const parte of [ajena, randomUUID()]) {
+        const r = await poner(s, id, "parte_id = $2", [parte]);
+        expect(r.ok).toBe(false);
+        if (!r.ok)
+          expect([r.codigo, r.restriccion]).toEqual(["23514", "estadia_cliente_anonimizado"]);
+      }
+    });
+  });
+
+  it("V4: un cliente anonimizado no se vincula; uno inactivo sí", async () => {
+    const anonimizada = await crearParte(dueno, m);
+    await dueno.query(ANONIMIZAR_PARTE, [anonimizada]);
+    const inactiva = await crearParte(dueno, m);
+    await dueno.query("update parte set estado = 'INACTIVA' where id = $1", [inactiva]);
+    await conAppDe(b(), m, async (s) => {
+      const id = await crearEstadia(s, m);
+      const r = await poner(s, id, "parte_id = $2", [anonimizada]);
       expect(r.ok).toBe(false);
-      if (!r.ok) expect([r.codigo, r.restriccion]).toEqual(["23503", "estadia_parte_fkey"]);
+      if (!r.ok)
+        expect([r.codigo, r.restriccion]).toEqual(["23514", "estadia_cliente_anonimizado"]);
+      acepta(await poner(s, id, "parte_id = $2", [inactiva]));
     });
   });
 

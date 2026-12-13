@@ -7,6 +7,7 @@ import { comoEmpresa, crearBaseAparte } from "./entorno";
 import { acepta, conAppDe, crearMundo } from "./fiscal-apoyo";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
 import {
+  ANONIMIZAR_PARTE,
   ANONIMIZAR,
   cerrarEstadia,
   crearEstadia,
@@ -153,6 +154,65 @@ describe.skipIf(base === null)("migración 0178: reversión y concurrencia", () 
         ).toBe("estadia_cliente_fijo");
       });
     } finally {
+      await c.end();
+      await aparte.destruir();
+    }
+  });
+  it("carrera vincular vs anonimizar: si el vínculo va primero, la anonimización espera y lo ve; si la anonimización va primero, el vínculo espera y se rechaza", async () => {
+    const { aparte, c, mundo } = await montar(false);
+    const c2 = new pg.Client({ connectionString: aparte.base.dueno });
+    await c2.connect();
+    try {
+      const abierta = await conAppDe(aparte.base, mundo, async (s) => {
+        const nueva = await crearEstadia(s, mundo);
+        acepta(await s.intentar("set constraints all immediate"));
+        expect((await s.confirmar()).ok).toBe(true);
+        return nueva;
+      });
+      const otraAbierta = await conAppDe(aparte.base, mundo, async (s) => {
+        const nueva = await crearEstadia(s, mundo);
+        acepta(await s.intentar("set constraints all immediate"));
+        expect((await s.confirmar()).ok).toBe(true);
+        return nueva;
+      });
+      const ctx = comoEmpresa(empresaId(mundo.empresa), personaId(mundo.persona));
+      const vincular = "update estadia set parte_id = $2 where id = $1";
+
+      // 1) El vínculo va primero: la anonimización (que bloquea la parte) espera a que termine y la parte queda anonimizada con la estadía YA vinculada (el paso de Reservas la vacía).
+      const primera = await crearParte(c, mundo);
+      const s1 = await SesionDePrueba.abrir(aparte.base, "pedernal_app", ctx);
+      try {
+        acepta(await s1.intentar(vincular, [abierta, primera]));
+        await c.query("begin");
+        const pid = Number((await c.query("select pg_backend_pid() as pid")).rows[0]?.pid);
+        const anonimiza = c.query(ANONIMIZAR_PARTE, [primera]);
+        expect(await esperarBloqueo(c2, pid)).toBe(true);
+        expect((await s1.confirmar()).ok).toBe(true);
+        await anonimiza;
+        await c.query("commit");
+      } finally {
+        await s1.cerrar();
+      }
+      const a = await c.query("select parte_id from estadia where id = $1", [abierta]);
+      expect(a.rows[0]?.parte_id).toBe(primera);
+
+      // 2) La anonimización va primero: el vínculo espera, ve la parte anonimizada y se rechaza.
+      const segunda = await crearParte(c, mundo);
+      const s2 = await SesionDePrueba.abrir(aparte.base, "pedernal_app", ctx);
+      try {
+        await c.query("begin");
+        await c.query(ANONIMIZAR_PARTE, [segunda]);
+        const enlace = s2.directo(vincular, [otraAbierta, segunda]);
+        expect(await esperarBloqueo(c2, s2.pid)).toBe(true);
+        await c.query("commit");
+        expect(fallo(await enlace)).toBe("estadia_cliente_anonimizado");
+      } finally {
+        await s2.cerrar();
+      }
+      const b = await c.query("select parte_id from estadia where id = $1", [otraAbierta]);
+      expect(b.rows[0]?.parte_id).toBeNull();
+    } finally {
+      await c2.end();
       await c.end();
       await aparte.destruir();
     }
