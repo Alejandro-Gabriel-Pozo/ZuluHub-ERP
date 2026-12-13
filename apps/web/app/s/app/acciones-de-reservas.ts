@@ -30,6 +30,7 @@ import {
   marcarElNoShowDeLaEstadia,
   registrarLaEntradaDeLaEstadia,
   registrarLaSalidaDeLaEstadia,
+  vincularLaReservaConElClienteDeReservas,
 } from "../../../servidor/reserva-de-reservas";
 
 // Las acciones de servidor de «Tipos de habitación», «Habitaciones», «Bloqueos», «Armados», «Camas», «Cargar reserva» y «Reserva» (Reservas), expuestas a Next. Finas a propósito (ADR-015, punto 2): la directiva `"use server"` tiene que ser lo primero
@@ -276,4 +277,12 @@ export async function cancelarEstadiaAccion(
 ): Promise<ResultadoDeAccion> {
   void previo;
   return cancelarLaEstadia(estadiaId, datos);
+}
+
+/** Vincula la reserva con el cliente que se acaba de crear (la página de vuelta de Clientes): los dos ids llegan ligados por la página con `.bind`; repetirla es inocuo. */
+export async function vincularReservaConClienteAccion(
+  reservaId: string,
+  parteId: string,
+): Promise<ResultadoDeAccion> {
+  return vincularLaReservaConElClienteDeReservas(reservaId, parteId);
 }

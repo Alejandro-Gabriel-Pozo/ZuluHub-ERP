@@ -198,16 +198,18 @@ describe("servidor del directorio: guardar", () => {
     expect(await guardarLaParteDelFormulario(null, null, formulario())).toEqual({
       error: null,
       guardada: false,
+      parteId: null,
       duplicados,
     });
   });
 
-  it("guardada: guardada true y sin duplicados", async () => {
-    mundo.respuesta = { ok: true, dato: { estado: "GUARDADA" } };
+  it("guardada: guardada true, con el id de la parte creada y sin duplicados", async () => {
+    mundo.respuesta = { ok: true, dato: { estado: "GUARDADA", parteId: PARTE } };
     const { guardarLaParteDelFormulario } = await cargar();
     expect(await guardarLaParteDelFormulario(null, null, formulario())).toEqual({
       error: null,
       guardada: true,
+      parteId: PARTE,
       duplicados: [],
     });
   });
@@ -218,6 +220,7 @@ describe("servidor del directorio: guardar", () => {
     expect(await guardarLaParteDelFormulario(null, null, formulario())).toEqual({
       error: ERROR,
       guardada: false,
+      parteId: null,
       duplicados: [],
     });
   });

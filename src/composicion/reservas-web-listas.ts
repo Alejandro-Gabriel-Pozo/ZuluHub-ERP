@@ -54,6 +54,7 @@ export type DependenciasDeReservasWeb = Readonly<{
     | "registrarSalida"
     | "cancelarEstadia"
     | "marcarNoShow"
+    | "vincularReservaConCliente"
   >;
   consultas: () => Pick<
     ConsultasDeReservas,

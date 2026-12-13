@@ -48,6 +48,8 @@ const TODAS: OfertasDeLaPantalla = {
   registrarSalida: true,
   noSePresento: true,
   cancelarEstadia: true,
+  editarEstadia: true,
+  crearCliente: true,
 };
 const DOBLE: CapacidadDeLaLista = {
   maximoAdultos: 2,

@@ -245,6 +245,7 @@ describe.skipIf(base === null)("reserva de la web", () => {
       telefono: "+5492994123456",
       email: "ana.perez@correo.com",
       nota: "Llegan tarde",
+      yaSeAlojo: false,
     });
     expect(v.habitaciones.map((h) => h.id).sort()).toEqual([...r.estadiaIds].sort());
     const h = v.habitaciones[0];
@@ -252,6 +253,7 @@ describe.skipIf(base === null)("reserva de la web", () => {
       "adultos",
       "armado",
       "cama",
+      "conCliente",
       "entrada",
       "estado",
       "habitacion",
@@ -270,6 +272,7 @@ describe.skipIf(base === null)("reserva de la web", () => {
       adultos: 2,
       menores: 1,
       motivoDeCancelacion: null,
+      conCliente: false,
     });
     expect(h?.tipo).toMatch(/^Tipo/);
     expect(h?.armado).toMatch(/^Armado/);

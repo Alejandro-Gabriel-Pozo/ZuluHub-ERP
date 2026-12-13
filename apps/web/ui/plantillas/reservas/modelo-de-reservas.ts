@@ -86,6 +86,9 @@ export type OfertasDeLaPantalla = Readonly<{
   registrarSalida: boolean;
   noSePresento: boolean;
   cancelarEstadia: boolean;
+  /** «Reserva»: editar la estadía (vincularla con un cliente) y, de Clientes, crear un cliente: las dos hacen falta para ofrecer «Crear cliente a partir de este huésped». */
+  editarEstadia: boolean;
+  crearCliente: boolean;
 }>;
 
 /** Los campos de la capacidad, en el orden de la maqueta: el nombre con el que viajan en el formulario y su texto. */

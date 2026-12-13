@@ -4,7 +4,12 @@ import {
   type DatosDeLaReserva,
 } from "../../apps/web/ui/plantillas/reservas/modelo-de-la-reserva";
 import type { OfertasDeLaPantalla } from "../../apps/web/ui/plantillas/reservas/modelo-de-reservas";
-import { rutaDeLaReserva } from "../../apps/web/ui/plantillas/reservas/rutas-de-reservas";
+import {
+  RUTA_DE_VINCULAR_CLIENTE,
+  rutaDeLaReserva,
+} from "../../apps/web/ui/plantillas/reservas/rutas-de-reservas";
+import { leerLaPrecarga } from "../../apps/web/ui/plantillas/clientes/precarga-de-parte";
+import { rutaDeVueltaValida } from "../../apps/web/ui/navegacion/ruta-de-vuelta";
 
 /**
  * El modelo de vista de «Reserva» (DEC-RES-046): el título con el número, los datos del huésped que existen, una tarjeta por habitación con su estado y qué botones lleva según el estado Y el permiso de
@@ -16,6 +21,8 @@ const TODAS: Partial<OfertasDeLaPantalla> = {
   registrarSalida: true,
   noSePresento: true,
   cancelarEstadia: true,
+  editarEstadia: true,
+  crearCliente: true,
 };
 const habitacion = (h: Partial<DatosDeLaReserva["habitaciones"][number]>) => ({
   id: "e1",
@@ -30,6 +37,7 @@ const habitacion = (h: Partial<DatosDeLaReserva["habitaciones"][number]>) => ({
   adultos: 2,
   menores: 0,
   motivoDeCancelacion: null,
+  conCliente: false,
   ...h,
 });
 const DATOS: DatosDeLaReserva = {
@@ -42,6 +50,7 @@ const DATOS: DatosDeLaReserva = {
     telefono: "+54 9 299 412-3456",
     email: "ana.perez@correo.com",
     nota: "Llegan tarde, después de las 22.",
+    yaSeAlojo: false,
   },
   habitaciones: [
     habitacion({}),
@@ -87,6 +96,7 @@ describe("armarLaReserva", () => {
           telefono: null,
           email: null,
           nota: null,
+          yaSeAlojo: false,
         },
       },
       TODAS,
@@ -196,5 +206,97 @@ describe("armarLaReserva", () => {
   it("la dirección de la reserva lleva solo su id", () => {
     expect(rutaDeLaReserva(DATOS.id)).toBe(`/reservas/reserva?id=${DATOS.id}`);
     expect(rutaDeLaReserva("a b&c")).toBe("/reservas/reserva?id=a%20b%26c");
+  });
+});
+
+describe("el aviso «Este huésped ya se alojó antes» y «Crear cliente a partir de este huésped» (DEC-RES-048)", () => {
+  const RECURRENTE: DatosDeLaReserva = { ...DATOS, huesped: { ...DATOS.huesped, yaSeAlojo: true } };
+  const aviso = (datos: DatosDeLaReserva, ofertas: Partial<OfertasDeLaPantalla>) =>
+    armarLaReserva(datos, ofertas).aviso;
+  const dirigido = (href: string) => new URL(href, "https://pedernal.test");
+
+  it("sin que el huésped haya estado antes no hay aviso ni botón, con todos los permisos", () => {
+    expect(aviso(DATOS, TODAS)).toBeNull();
+  });
+
+  it("con el huésped recurrente sale el aviso con su texto aprobado y el botón con el texto nuevo", () => {
+    expect(aviso(RECURRENTE, TODAS)).toMatchObject({
+      texto: "Este huésped ya se alojó antes",
+      crearCliente: { texto: "Crear cliente a partir de este huésped" },
+    });
+  });
+
+  it("el botón lleva a Clientes precargado con el titular ENTERO en «Nombre» (sin partir por coma), el documento, el teléfono y el correo, y vuelve a la página de vincular", () => {
+    const href = aviso(RECURRENTE, TODAS)?.crearCliente?.href ?? "";
+    const url = dirigido(href);
+    expect(url.pathname).toBe("/clientes/nuevo");
+    expect(Object.fromEntries(url.searchParams.entries())).toEqual({
+      volver: `${RUTA_DE_VINCULAR_CLIENTE}?reservaId=${DATOS.id}`,
+      nombre: "Pérez, Ana",
+      documentoTipo: "DNI",
+      documentoNumero: "30123456",
+      telefono: "+54 9 299 412-3456",
+      email: "ana.perez@correo.com",
+    });
+    // Lo que Clientes lee de esa dirección: lo mismo, validado; y la ruta de vuelta es una de las que acepta.
+    const leido = leerLaPrecarga(Object.fromEntries(url.searchParams.entries()));
+    expect(leido).toEqual({
+      nombre: "Pérez, Ana",
+      documentoTipo: "DNI",
+      documentoNumero: "30123456",
+      telefono: "+54 9 299 412-3456",
+      email: "ana.perez@correo.com",
+    });
+    expect(rutaDeVueltaValida(url.searchParams.get("volver"))).toBe(
+      `${RUTA_DE_VINCULAR_CLIENTE}?reservaId=${DATOS.id}`,
+    );
+  });
+
+  it("el documento, el teléfono y el correo van solo si la estadía los tiene", () => {
+    const datos: DatosDeLaReserva = {
+      ...RECURRENTE,
+      huesped: {
+        ...RECURRENTE.huesped,
+        documentoTipo: "DNI",
+        documentoNumero: null,
+        telefono: null,
+        email: null,
+      },
+    };
+    const url = dirigido(aviso(datos, TODAS)?.crearCliente?.href ?? "");
+    expect([...url.searchParams.keys()].sort()).toEqual(["nombre", "volver"]);
+  });
+
+  it.each([
+    ["sin editar la estadía", { editarEstadia: false }],
+    ["sin permiso de Clientes para crear", { crearCliente: false }],
+    ["sin ninguno de los dos", { editarEstadia: false, crearCliente: false }],
+    ["sin que el servidor haya mandado las ofertas", {}],
+  ] as const)("%s: el aviso queda y el botón NO se dibuja (sin texto nuevo)", (_caso, cambio) => {
+    const ofertas =
+      cambio === undefined || Object.keys(cambio).length === 0 ? {} : { ...TODAS, ...cambio };
+    expect(aviso(RECURRENTE, ofertas)).toEqual({
+      texto: "Este huésped ya se alojó antes",
+      crearCliente: null,
+    });
+  });
+
+  it("si todas las habitaciones ya tienen cliente, el botón no se ofrece (el aviso sí)", () => {
+    const vinculada: DatosDeLaReserva = {
+      ...RECURRENTE,
+      habitaciones: RECURRENTE.habitaciones.map((h) => ({ ...h, conCliente: true })),
+    };
+    expect(aviso(vinculada, TODAS)?.crearCliente).toBeNull();
+    expect(aviso(vinculada, TODAS)?.texto).toBe("Este huésped ya se alojó antes");
+  });
+
+  it("alcanza con que UNA habitación no tenga cliente para ofrecerlo", () => {
+    const parcial: DatosDeLaReserva = {
+      ...RECURRENTE,
+      habitaciones: RECURRENTE.habitaciones.map((h, i) => ({ ...h, conCliente: i !== 2 })),
+    };
+    expect(aviso(parcial, TODAS)?.crearCliente?.texto).toBe(
+      "Crear cliente a partir de este huésped",
+    );
   });
 });

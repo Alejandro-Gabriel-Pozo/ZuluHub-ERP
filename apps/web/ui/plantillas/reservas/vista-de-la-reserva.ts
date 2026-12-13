@@ -39,11 +39,19 @@ export type TextosDeLaVentanaDeCancelar = Readonly<{
   motivo: string;
 }>;
 
+/** El aviso «Este huésped ya se alojó antes» de la ficha, con la acción de crear el cliente solo si se ofrece (permisos y vínculos); `href` ya lleva el formulario precargado y la ruta de vuelta. */
+export type AvisoDelHuesped = Readonly<{
+  texto: string;
+  crearCliente: Readonly<{ texto: string; href: string }> | null;
+}>;
+
 export type ReservaArmada = Readonly<{
   /** «Reserva N.º 17». */
   titulo: string;
   /** «Huésped» y sus datos (solo los que existen). */
   huesped: Readonly<{ titulo: string; datos: readonly DatoDelHuesped[] }>;
+  /** `null` si el huésped no se alojó antes (o no se pudo saber). */
+  aviso: AvisoDelHuesped | null;
   /** «Habitaciones» y una tarjeta por habitación. */
   habitaciones: Readonly<{ titulo: string; tarjetas: readonly TarjetaDeLaReserva[] }>;
   ventana: TextosDeLaVentanaDeCancelar;

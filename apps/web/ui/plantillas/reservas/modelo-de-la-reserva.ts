@@ -4,9 +4,12 @@ import {
   type DiccionarioResuelto,
 } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { fechaParaMostrar } from "../../../../../src/primitivas/tiempo/fecha-para-mostrar";
+import { rutaDeLaParteNuevaPrecargada } from "../clientes/precarga-de-parte";
 import { civil } from "./fechas-del-calendario";
 import { puede, type OfertasDeLaPantalla } from "./modelo-de-reservas";
+import { rutaParaVolverDeClientes } from "./rutas-de-reservas";
 import type {
+  AvisoDelHuesped,
   BotonDeLaHabitacion,
   DatoDelHuesped,
   EstadoDeLaTarjeta,
@@ -37,6 +40,7 @@ export type DatosDeLaReserva = Readonly<{
     telefono: string | null;
     email: string | null;
     nota: string | null;
+    yaSeAlojo: boolean;
   }>;
   habitaciones: readonly Readonly<{
     id: string;
@@ -51,6 +55,7 @@ export type DatosDeLaReserva = Readonly<{
     adultos: number;
     menores: number;
     motivoDeCancelacion: string | null;
+    conCliente: boolean;
   }>[];
 }>;
 
@@ -153,6 +158,44 @@ function tarjetaDe(
   };
 }
 
+/**
+ * El aviso del huésped que ya se alojó antes (DEC-RES-045) y, dentro, «Crear cliente a partir de este huésped» (DEC-RES-048). El botón se ofrece SOLO si alguna habitación todavía no tiene cliente y
+ * la persona puede editar la estadía Y crear un cliente (una ayuda: el servidor decide al ejecutar); sin alguno de los dos, no se dibuja y no se explica por qué. El formulario de Clientes sale
+ * precargado con TODO el titular en «Nombre» (sin partir por coma) y el documento, el teléfono y el correo solo si la estadía los tiene.
+ */
+function avisoDelHuesped(
+  datos: DatosDeLaReserva,
+  ofertas: Partial<OfertasDeLaPantalla>,
+  d: DiccionarioResuelto,
+): AvisoDelHuesped | null {
+  const h = datos.huesped;
+  if (!h.yaSeAlojo) return null;
+  const ofrecer =
+    puede(ofertas.editarEstadia) &&
+    puede(ofertas.crearCliente) &&
+    datos.habitaciones.some((e) => !e.conCliente);
+  const conDocumento = h.documentoTipo !== null && h.documentoNumero !== null;
+  return {
+    texto: texto(d, "reservas.cargar_reserva.huesped_ya_se_alojo"),
+    crearCliente: ofrecer
+      ? {
+          texto: texto(d, "reservas.reserva.crear_cliente"),
+          href: rutaDeLaParteNuevaPrecargada(
+            {
+              nombre: h.titular,
+              ...(conDocumento
+                ? { documentoTipo: h.documentoTipo ?? "", documentoNumero: h.documentoNumero ?? "" }
+                : {}),
+              telefono: h.telefono ?? "",
+              email: h.email ?? "",
+            },
+            rutaParaVolverDeClientes(datos.id),
+          ),
+        }
+      : null,
+  };
+}
+
 export function armarLaReserva(
   datos: DatosDeLaReserva,
   ofertas: Partial<OfertasDeLaPantalla>,
@@ -174,6 +217,7 @@ export function armarLaReserva(
         ...conValor(texto(d, "clientes.formulario.nota"), h.nota),
       ],
     },
+    aviso: avisoDelHuesped(datos, ofertas, d),
     habitaciones: {
       titulo: texto(d, "reservas.habitaciones.titulo"),
       tarjetas: datos.habitaciones.map((e) => tarjetaDe(e, ofertas, d)),
