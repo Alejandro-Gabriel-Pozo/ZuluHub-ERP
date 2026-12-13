@@ -209,6 +209,7 @@ const comoCampoAcotado = (valor: unknown): string | null => {
  */
 const comoUrlSegura = (valor: unknown): string | null => {
   const texto = comoTexto(valor);
+  // Stryker disable next-line ConditionalExpression: mutante equivalente: sin la guarda, `null` llega a `new URL` como el texto «null» (lanza igual) y de ahí a la forma de palabra clave, que «null» también cumple (minúsculas, sin guion): los dos caminos del `catch` de abajo devuelven `null` igual.
   if (texto === null) return null;
   try {
     const url = new URL(texto);
@@ -218,8 +219,11 @@ const comoUrlSegura = (valor: unknown): string | null => {
   }
 };
 
-const comoObjeto = (valor: unknown): Record<string, unknown> | null =>
-  typeof valor === "object" && valor !== null ? (valor as Record<string, unknown>) : null;
+function comoObjeto(valor: unknown): Record<string, unknown> | null {
+  // Stryker disable next-line ConditionalExpression: mutante equivalente: `typeof null` ya es «object»; sin la guarda `!== null`, el `null` que llega se devuelve él mismo, que es el mismo valor que el `null` explícito de abajo.
+  if (typeof valor === "object" && valor !== null) return valor as Record<string, unknown>;
+  return null;
+}
 
 /** El formato viejo de `report-uri`: `{ "csp-report": { "document-uri": ..., ... } }`. */
 function reporteLegado(valor: unknown): ReporteCsp | null {
@@ -284,6 +288,7 @@ async function textoDelCuerpoAcotado(pedido: Request, tope: number): Promise<str
   const declarado = Number(pedido.headers.get("content-length"));
   if (Number.isFinite(declarado) && declarado > tope) return null;
   const cuerpo = pedido.body;
+  // Stryker disable next-line ConditionalExpression,StringLiteral: mutante equivalente, de las dos formas: sin la guarda, `null.getReader()` lanza; cambiado el texto que devuelve, `JSON.parse` de ese texto lanza (no es JSON válido). Las dos las atrapa el `catch` de `atenderReporteDeCsp`, que deja el mismo 204 sin registro.
   if (cuerpo === null) return "";
   // El tipo de `ReadableStreamDefaultReader` del lib de Node no lleva el genérico: se lo fija a mano.
   const lector: ReadableStreamDefaultReader<Uint8Array> = cuerpo.getReader();
@@ -328,7 +333,9 @@ export async function atenderReporteDeCsp(
   let cuerpo: unknown;
   try {
     const texto = await textoDelCuerpoAcotado(pedido, TOPE_DE_BYTES_DEL_CUERPO);
+    // Stryker disable next-line ConditionalExpression: mutante equivalente: `JSON.parse(null)` da `null` (coerce a la cadena «null», JSON válido), así que forzar siempre el `else` da el mismo resultado que la rama de arriba cuando `texto` es `null`.
     cuerpo = texto === null ? null : JSON.parse(texto);
+    // Stryker disable next-line BlockStatement: mutante equivalente: sin esta asignación, `cuerpo` queda `undefined` (nunca se le asignó nada); `reportesCspDe(undefined)` da `[]`, igual que con `null` (ninguno de los dos es un arreglo ni un objeto con `csp-report`).
   } catch {
     cuerpo = null;
   }

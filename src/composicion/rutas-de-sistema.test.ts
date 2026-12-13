@@ -494,6 +494,15 @@ describe("reportesCspDe: lo que trae cada formato de reporte, puro", () => {
     ]);
   });
 
+  it("un texto vacío en un campo de directiva (no pasa por la URL) da null, no la cadena vacía", () => {
+    const cuerpo = {
+      "csp-report": { "violated-directive": "", "effective-directive": "" },
+    };
+    expect(reportesCspDe(cuerpo)).toEqual([
+      { documentUri: null, violatedDirective: null, effectiveDirective: null, blockedUri: null },
+    ]);
+  });
+
   describe("document-uri y blocked-uri: nunca la query ni el fragmento (ahí viaja un token)", () => {
     it("una URL con query (un link de invitación o de restablecer clave) queda sin ella", () => {
       const cuerpo = {
@@ -666,6 +675,91 @@ describe("atenderReporteDeCsp: el endpoint público de report-to/report-uri", ()
       const r = await atenderReporteDeCsp(pedido, { registrar: (d) => registrados.push(d) });
       expect(r.status).toBe(204);
       expect(registrados).toHaveLength(1);
+    });
+
+    /** Un cuerpo de EXACTAMENTE `bytesObjetivo` bytes (ASCII, así 1 byte = 1 carácter), con forma de reporte válido. */
+    const cuerpoDeExactamente = (bytesObjetivo: number): string => {
+      const sinRelleno = JSON.stringify({ "csp-report": { "document-uri": "https://a.test/" } });
+      const relleno = "x".repeat(bytesObjetivo - Buffer.byteLength(sinRelleno));
+      const cuerpo = JSON.stringify({
+        "csp-report": { "document-uri": `https://a.test/${relleno}` },
+      });
+      expect(Buffer.byteLength(cuerpo)).toBe(bytesObjetivo);
+      return cuerpo;
+    };
+
+    it("un `Content-Length` de EXACTAMENTE el tope (no más) se lee y se registra igual", async () => {
+      const registrados: string[] = [];
+      const cuerpo = cuerpoDeExactamente(64 * 1024);
+      const pedido = new Request("https://app.marca-a.test/api/seguridad/reporte-csp", {
+        method: "POST",
+        headers: { "content-length": String(64 * 1024) },
+        body: cuerpo,
+      });
+      const r = await atenderReporteDeCsp(pedido, { registrar: (d) => registrados.push(d) });
+      expect(r.status).toBe(204);
+      expect(registrados).toHaveLength(1);
+    });
+
+    it("un cuerpo de EXACTAMENTE 64 KiB de verdad (sin `Content-Length`) se lee y se registra igual", async () => {
+      const registrados: string[] = [];
+      const cuerpo = cuerpoDeExactamente(64 * 1024);
+      const pedido = new Request("https://app.marca-a.test/api/seguridad/reporte-csp", {
+        method: "POST",
+        body: cuerpo,
+      });
+      const r = await atenderReporteDeCsp(pedido, { registrar: (d) => registrados.push(d) });
+      expect(r.status).toBe(204);
+      expect(registrados).toHaveLength(1);
+    });
+
+    it("un cuerpo que llega en varios trozos, dentro del tope, se arma bien y se registra", async () => {
+      const registrados: string[] = [];
+      const cuerpo = JSON.stringify({
+        "csp-report": { "document-uri": "https://a.test/varios-trozos" },
+      });
+      const bytes = new TextEncoder().encode(cuerpo);
+      const mitad = Math.floor(bytes.length / 2);
+      const pedido = new Request("https://app.marca-a.test/api/seguridad/reporte-csp", {
+        method: "POST",
+        body: new ReadableStream<Uint8Array>({
+          start(controlador) {
+            // Tres trozos, no uno: si se arman mal (offsets corridos), el JSON decodificado queda roto.
+            controlador.enqueue(bytes.slice(0, mitad));
+            controlador.enqueue(bytes.slice(mitad, mitad + 1));
+            controlador.enqueue(bytes.slice(mitad + 1));
+            controlador.close();
+          },
+        }),
+        duplex: "half",
+      });
+      const r = await atenderReporteDeCsp(pedido, { registrar: (d) => registrados.push(d) });
+      expect(r.status).toBe(204);
+      expect(registrados).toHaveLength(1);
+      expect(registrados[0]).toContain("https://a.test/varios-trozos");
+    });
+
+    it("si el cuerpo se pasa del tope mientras todavía está llegando, cancela el stream (no lo deja colgado)", async () => {
+      let cancelado = false;
+      const registrados: string[] = [];
+      const pedido = new Request("https://app.marca-a.test/api/seguridad/reporte-csp", {
+        method: "POST",
+        body: new ReadableStream<Uint8Array>({
+          start(controlador) {
+            controlador.enqueue(new TextEncoder().encode("x".repeat(70 * 1024)));
+            // A propósito, sin `close()`: simula una conexión real que todavía está mandando datos cuando
+            // el tope ya se pasó.
+          },
+          cancel() {
+            cancelado = true;
+          },
+        }),
+        duplex: "half",
+      });
+      const r = await atenderReporteDeCsp(pedido, { registrar: (d) => registrados.push(d) });
+      expect(r.status).toBe(204);
+      expect(registrados).toEqual([]);
+      expect(cancelado).toBe(true);
     });
   });
 
