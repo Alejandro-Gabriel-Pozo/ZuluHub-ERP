@@ -2731,6 +2731,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/cargar-reserva"
     },
+    "reservas.huespedYaSeAlojo": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/cargar-reserva"
+    },
     "reservas.verReserva": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "Reserva con varias habitaciones (12/12/2026): la pantalla «Cargar reserva» ya existe; la ficha de la reserva se construye en el tramo siguiente, con su ficha y su recorrido.",

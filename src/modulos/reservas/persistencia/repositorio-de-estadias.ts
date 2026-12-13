@@ -1,6 +1,7 @@
 import { sql, type Kysely, type UpdateObject } from "kysely";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import { esEstadoDeEstadia, type EstadoDeEstadia } from "../dominio/estadias";
+import { hayAlgunaSenal } from "../dominio/huesped-recurrente";
 import type { ReservasDb } from "./esquema";
 import type { Estadia, RepositorioDeEstadias } from "./tipos-de-estadias";
 
@@ -317,6 +318,43 @@ export function crearRepositorioDeEstadias(db: Kysely<ReservasDb>): RepositorioD
       return f === undefined
         ? null
         : { ...aEstadia(f), habitacion: f.habitacion, noches: f.noches };
+    },
+    async huespedYaSeAlojo(empresa, senales, excluirEstadiaId) {
+      if (!hayAlgunaSenal(senales)) return false;
+      if (excluirEstadiaId !== undefined && !ES_UUID.test(excluirEstadiaId)) return false;
+      // Cada condición usa su índice parcial de la migración 0177; el teléfono, EXACTAMENTE la expresión indexada.
+      let busqueda = db
+        .selectFrom("estadia")
+        .select(sql<number>`1`.as("uno"))
+        .where("empresa_id", "=", empresa)
+        .where("estado", "in", ["EN_CASA", "FINALIZADA"])
+        .where((eb) =>
+          eb.or([
+            ...(senales.documento === null
+              ? []
+              : [
+                  eb.and([
+                    eb("documento_tipo", "=", senales.documento.tipo),
+                    eb("documento_numero", "=", senales.documento.numero),
+                  ]),
+                ]),
+            ...(senales.telefono === null
+              ? []
+              : [
+                  eb.and([
+                    eb("telefono", "is not", null),
+                    eb(
+                      sql<string>`right(regexp_replace(telefono, '\\D', '', 'g'), 10)`,
+                      "=",
+                      senales.telefono,
+                    ),
+                  ]),
+                ]),
+            ...(senales.email === null ? [] : [eb("email", "=", senales.email)]),
+          ]),
+        );
+      if (excluirEstadiaId !== undefined) busqueda = busqueda.where("id", "<>", excluirEstadiaId);
+      return (await busqueda.limit(1).executeTakeFirst()) !== undefined;
     },
     async listar(empresa, sucursales, filtro) {
       if (sucursales !== null && sucursales.length === 0) return [];
