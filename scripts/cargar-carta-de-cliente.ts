@@ -4,6 +4,7 @@ import type {
   ConsultasDeCatalogo,
   GrupoPedido,
 } from "../src/modulos/catalogo/publico";
+import type { CasosDeUsoDeVidriera } from "../src/modulos/vidriera/publico";
 import { precioDeVentaDesdeTexto } from "../src/primitivas/dinero/precio-de-venta";
 import { precioUnitarioATexto } from "../src/primitivas/dinero/precio-unitario";
 import { claveDeNombre } from "../src/primitivas/texto/nombre-de-producto";
@@ -33,7 +34,6 @@ import {
 
 export type CasosDeLaCarga = Pick<
   CasosDeUsoDeCatalogo,
-  | "crearSeccionDeCarta"
   | "crearProducto"
   | "editarProducto"
   | "editarOpciones"
@@ -44,7 +44,9 @@ export type CasosDeLaCarga = Pick<
   | "crearFichaDeOpcion"
   | "vincularFichaDeOpcion"
   | "marcarGrupoEnLaGuia"
->;
+> &
+  // Separación de la vidriera (decisión del dueño): `crearSeccionDeCarta` y `editarSeccionDeCartaDeProducto` se armaron aparte.
+  Pick<CasosDeUsoDeVidriera, "crearSeccionDeCarta" | "editarSeccionDeCartaDeProducto">;
 export type ConsultasDeLaCarga = Pick<
   ConsultasDeCatalogo,
   | "listarProductos"
@@ -712,7 +714,7 @@ async function planificarYCargar(entrada: EntradaDeCargarCarta): Promise<Informe
       exigir(
         "asignar-seccion",
         p.clave,
-        await casos.editarProducto(contexto, {
+        await casos.editarSeccionDeCartaDeProducto(contexto, {
           productoId: id,
           versionEsperada: hoy.version,
           seccionDeCartaId: seccionId,

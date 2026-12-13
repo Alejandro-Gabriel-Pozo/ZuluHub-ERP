@@ -52,6 +52,8 @@ describe.skipIf(base === null)("ficha de datos de un producto de la web", () => 
     registrados = [];
     d = {
       casosDeUso: () => c.casos,
+      // Separación de la vidriera: `c.casos` ya trae las dos fábricas fundidas (ver `catalogo-apoyo.ts`), así que `editarSeccionDeCartaDeProducto` sale de ahí también.
+      casosDeUsoDeVidriera: () => c.casos,
       consultas: () => c.consultas,
       respuesta: { registrar: (detalle) => registrados.push(detalle) },
     };
@@ -288,14 +290,26 @@ describe.skipIf(base === null)("ficha de datos de un producto de la web", () => 
     },
   );
 
-  it("un nombre con signos no permitidos y un nombre de cocina inválido salen como el genérico", async () => {
+  it("un nombre con signos no permitidos, un nombre de cocina inválido o una alícuota que no existe salen como el genérico, sin escribir nada", async () => {
     const id = await nuevoProducto();
     expect(codigoDe(await guardar(id, 1, { nombre: "<b>negrita</b>" }))).toBe(GENERICO);
     expect(codigoDe(await guardar(id, 1, { nombreDeCocina: "<x>" }))).toBe(GENERICO);
     expect(codigoDe(await guardar(id, 1, { alicuota: "33" }))).toBe(GENERICO);
-    expect(codigoDe(await guardar(id, 1, { seccionDeCartaId: nuevoId() }))).toBe(GENERICO);
     expect(await version(id)).toBe(1);
   });
+
+  it(
+    "una sección inexistente también sale como el genérico, pero es la SEGUNDA escritura (separación de la vidriera): lo demás del " +
+      "«Guardar» (el nombre) YA QUEDÓ guardado — riesgo temporal aceptado a sabiendas, documentado en entradaDeEditarSeccionDeCartaDeProducto",
+    async () => {
+      const id = await nuevoProducto();
+      const r = await guardar(id, 1, { nombre: "Nombre nuevo", seccionDeCartaId: nuevoId() });
+      expect(codigoDe(r)).toBe(GENERICO);
+      expect(await version(id)).toBe(2);
+      expect((await fila(id))?.["nombre"]).toBe("Nombre nuevo");
+      expect((await fila(id))?.["seccion_de_carta_id"]).toBeNull();
+    },
+  );
 
   it("una alícuota que el producto no ofrece (Exento, No gravado) se rechaza al crear y al editar, sin tocar lo guardado", async () => {
     for (const alicuota of ["EXENTO", "NO_GRAVADO"]) {

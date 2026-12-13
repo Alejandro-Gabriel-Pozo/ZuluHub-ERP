@@ -1,0 +1,35 @@
+import type { DependenciasDeCatalogo } from "../../catalogo/publico";
+import type { DECLARACIONES } from "./declaraciones";
+import { armarGuardarCartaPublica } from "./guardar-carta-publica";
+import { armarOcultarProducto } from "./ocultar-producto";
+import { armarDestacarRenglon, armarOrdenarRenglonesDeSeccion } from "./orden-de-carta";
+import { armarReordenarSeccionesDeCarta } from "./reordenar-secciones";
+import { armarEditarSeccionDeCartaDeProducto } from "./seccion-de-carta-de-producto";
+import {
+  armarCrearSeccionDeCarta,
+  armarDesactivarSeccionDeCarta,
+  armarEditarSeccionDeCarta,
+  armarReactivarSeccionDeCarta,
+} from "./secciones";
+
+/**
+ * Los casos de uso de la vidriera (cómo se presenta el catálogo al público), listos para que la composición los ofrezca. Operan sobre la MISMA transacción del
+ * catálogo (`DependenciasDeCatalogo`, por `catalogo/publico.ts`: esta separación es de código, no de esquema, así que no hace falta una transacción propia).
+ * El `satisfies` exige que sean EXACTAMENTE los que declara `DECLARACIONES`: uno nuevo sin declarar, o una declaración sin caso de uso, no compila.
+ */
+export function crearCasosDeUsoDeVidriera(dependencias: DependenciasDeCatalogo) {
+  return {
+    ocultarProducto: armarOcultarProducto(dependencias),
+    guardarCartaPublica: armarGuardarCartaPublica(dependencias),
+    crearSeccionDeCarta: armarCrearSeccionDeCarta(dependencias),
+    editarSeccionDeCarta: armarEditarSeccionDeCarta(dependencias),
+    desactivarSeccionDeCarta: armarDesactivarSeccionDeCarta(dependencias),
+    reactivarSeccionDeCarta: armarReactivarSeccionDeCarta(dependencias),
+    reordenarSeccionesDeCarta: armarReordenarSeccionesDeCarta(dependencias),
+    ordenarRenglonesDeSeccion: armarOrdenarRenglonesDeSeccion(dependencias),
+    destacarRenglon: armarDestacarRenglon(dependencias),
+    editarSeccionDeCartaDeProducto: armarEditarSeccionDeCartaDeProducto(dependencias),
+  } satisfies Record<keyof typeof DECLARACIONES, unknown>;
+}
+
+export type CasosDeUsoDeVidriera = ReturnType<typeof crearCasosDeUsoDeVidriera>;

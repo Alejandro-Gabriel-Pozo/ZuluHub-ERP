@@ -21,9 +21,13 @@ import {
 } from "../../../primitivas/texto/datos-de-carta-publica";
 import { nombreDeDireccionDesdeTexto } from "../../../primitivas/texto/nombre-de-direccion-de-carta";
 import { redDeCartaDesdeTexto, type RedDeCarta } from "../../../primitivas/texto/redes-de-carta";
-import type { CartaPublica, EstadoDeCarta, RedesDeCarta } from "../dominio/carta-publica";
+import type {
+  CartaPublica,
+  ErrorDeCatalogo,
+  EstadoDeCarta,
+  RedesDeCarta,
+} from "../../catalogo/publico";
 import { mismoLogo } from "./cuenta-del-logo";
-import type { ErrorDeCatalogo } from "./errores";
 
 /**
  * Lo que `guardarCartaPublica` recibe y cómo se valida (una sola vez): cada dato con su regla de lista de permitidos, la comparación con lo guardado (idempotencia) y la forma que va a la auditoría. Vive aparte

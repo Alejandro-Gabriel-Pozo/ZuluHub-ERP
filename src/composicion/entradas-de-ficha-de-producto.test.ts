@@ -2,14 +2,16 @@ import { describe, expect, it } from "vitest";
 import { CLASES_DE_USO } from "../modulos/catalogo/publico";
 import {
   entradaDeEditarProducto,
+  entradaDeEditarSeccionDeCartaDeProducto,
   leerElPedidoDeLaFicha,
   type PedidoDeLaFicha,
   type ProductoParaEditar,
 } from "./entradas-de-ficha-de-producto";
 
 /**
- * La entrada de la ficha de datos de un producto (A1, T2a): lo que manda el formulario contra lo que acepta `editarProducto`. Cada regla con su prueba: el pedido solo lee las
- * claves declaradas, lo que no vino conserva lo guardado, lo que vino vacío lo borra y lo que la clase no admite no se manda.
+ * La entrada de la ficha de datos de un producto (A1, T2a): lo que manda el formulario contra lo que acepta `editarProducto` y, aparte (separación de la vidriera, decisión
+ * del dueño), contra `editarSeccionDeCartaDeProducto`. Cada regla con su prueba: el pedido solo lee las claves declaradas, lo que no vino conserva lo guardado, lo que vino
+ * vacío lo borra y lo que la clase no admite no se manda.
  */
 const ID = "0b9f6a1e-2c3d-4e5f-8a7b-9c0d1e2f3a4b";
 const SECCION = "5c1d2e3f-4a5b-4c6d-8e7f-0a1b2c3d4e5f";
@@ -106,7 +108,7 @@ describe("leerElPedidoDeLaFicha", () => {
 });
 
 describe("entradaDeEditarProducto", () => {
-  it("una clase que se vende lleva todo lo del pedido", () => {
+  it("una clase que se vende lleva todo lo del pedido (la sección NO: es de entradaDeEditarSeccionDeCartaDeProducto, aparte)", () => {
     expect(
       entradaDeEditarProducto(
         leido(
@@ -129,11 +131,10 @@ describe("entradaDeEditarProducto", () => {
       codigo: "MIL-2",
       codigoDeBarras: "87654321",
       alicuota: "10.5",
-      seccionDeCartaId: SECCION,
     });
   });
 
-  it("lo que el pedido no trae conserva lo guardado (la alícuota y la sección apagadas, la descripción)", () => {
+  it("lo que el pedido no trae conserva lo guardado (la alícuota, la descripción)", () => {
     expect(entradaDeEditarProducto(leido(pedido()), GUARDADO)).toEqual({
       productoId: ID,
       versionEsperada: 3,
@@ -143,7 +144,6 @@ describe("entradaDeEditarProducto", () => {
       codigo: "MIL-1",
       codigoDeBarras: "12345678",
       alicuota: "21",
-      seccionDeCartaId: SECCION,
     });
   });
 
@@ -155,18 +155,11 @@ describe("entradaDeEditarProducto", () => {
           codigo: "",
           codigoDeBarras: "",
           alicuota: "",
-          seccionDeCartaId: "",
         }),
       ),
       GUARDADO,
     );
-    expect([e.nombreDeCocina, e.codigo, e.codigoDeBarras, e.alicuota, e.seccionDeCartaId]).toEqual([
-      "",
-      "",
-      "",
-      "",
-      "",
-    ]);
+    expect([e.nombreDeCocina, e.codigo, e.codigoDeBarras, e.alicuota]).toEqual(["", "", "", ""]);
   });
 
   it("la descripción nunca sale del pedido: es siempre la guardada", () => {
@@ -186,25 +179,18 @@ describe("entradaDeEditarProducto", () => {
   });
 
   it.each(["MATERIA_PRIMA", "INSUMO", "ELABORADO"] as const)(
-    "la clase %s (no se vende) no manda nombre de cocina, descripción, alícuota ni sección, aunque el pedido los traiga",
+    "la clase %s (no se vende) no manda nombre de cocina, descripción ni alícuota, aunque el pedido los traiga",
     (claseDeUso) => {
       const e = entradaDeEditarProducto(
         leido(
           pedido({
             nombreDeCocina: "X",
             alicuota: "21",
-            seccionDeCartaId: SECCION,
             codigo: "H-1",
             codigoDeBarras: "12345678",
           }),
         ),
-        con({
-          claseDeUso,
-          nombreDeCocina: null,
-          descripcionEnCarta: null,
-          alicuota: null,
-          seccionDeCartaId: null,
-        }),
+        con({ claseDeUso, nombreDeCocina: null, descripcionEnCarta: null, alicuota: null }),
       );
       expect(e).toEqual({
         productoId: ID,
@@ -215,19 +201,13 @@ describe("entradaDeEditarProducto", () => {
         codigo: "H-1",
         codigoDeBarras: "12345678",
         alicuota: null,
-        seccionDeCartaId: null,
       });
     },
   );
 
   it("una clase que no se vende tampoco lleva lo que tuviera guardado (la base no lo permite: se manda vacío, no se arrastra)", () => {
     const e = entradaDeEditarProducto(leido(pedido()), con({ claseDeUso: "INSUMO" }));
-    expect([e.nombreDeCocina, e.descripcionEnCarta, e.alicuota, e.seccionDeCartaId]).toEqual([
-      null,
-      null,
-      null,
-      null,
-    ]);
+    expect([e.nombreDeCocina, e.descripcionEnCarta, e.alicuota]).toEqual([null, null, null]);
   });
 
   it("el código y el código de barras se conservan también en una clase que no se vende", () => {
@@ -237,13 +217,65 @@ describe("entradaDeEditarProducto", () => {
 });
 
 describe("según la clase (la pregunta es la del módulo: `vendeLaClase`)", () => {
-  it("solo la reventa y el producto vendible mandan nombre de cocina, descripción, alícuota y sección; las otras tres, vacíos", () => {
+  it("solo la reventa y el producto vendible mandan nombre de cocina, descripción y alícuota; las otras tres, vacíos", () => {
     const mandan = CLASES_DE_USO.filter((claseDeUso) => {
       const e = entradaDeEditarProducto(leido(pedido()), con({ claseDeUso }));
-      return [e.nombreDeCocina, e.descripcionEnCarta, e.alicuota, e.seccionDeCartaId].every(
-        (v) => v !== null,
-      );
+      return [e.nombreDeCocina, e.descripcionEnCarta, e.alicuota].every((v) => v !== null);
     });
+    expect(mandan).toEqual(["REVENTA", "VENDIBLE"]);
+  });
+});
+
+describe("entradaDeEditarSeccionDeCartaDeProducto (separación de la vidriera)", () => {
+  it("una clase que se vende lleva la sección del pedido, con la versión que dejó editarProducto (no la del pedido)", () => {
+    expect(
+      entradaDeEditarSeccionDeCartaDeProducto(leido(pedido({ seccionDeCartaId: SECCION })), GUARDADO, 4),
+    ).toEqual({ productoId: ID, versionEsperada: 4, seccionDeCartaId: SECCION });
+  });
+
+  it("lo que el pedido no trae conserva la sección guardada", () => {
+    expect(
+      entradaDeEditarSeccionDeCartaDeProducto(leido(pedido()), GUARDADO, 4).seccionDeCartaId,
+    ).toBe(SECCION);
+  });
+
+  it("lo que llega vacío borra la sección a propósito", () => {
+    expect(
+      entradaDeEditarSeccionDeCartaDeProducto(
+        leido(pedido({ seccionDeCartaId: "" })),
+        GUARDADO,
+        4,
+      ).seccionDeCartaId,
+    ).toBe("");
+  });
+
+  it.each(["MATERIA_PRIMA", "INSUMO", "ELABORADO"] as const)(
+    "la clase %s (no se vende) no manda la sección aunque el pedido la traiga",
+    (claseDeUso) => {
+      const seccion = entradaDeEditarSeccionDeCartaDeProducto(
+        leido(pedido({ seccionDeCartaId: SECCION })),
+        con({ claseDeUso, seccionDeCartaId: null }),
+        4,
+      ).seccionDeCartaId;
+      expect(seccion).toBeNull();
+    },
+  );
+
+  it("una clase que no se vende tampoco lleva la sección que tuviera guardada", () => {
+    const seccion = entradaDeEditarSeccionDeCartaDeProducto(
+      leido(pedido()),
+      con({ claseDeUso: "INSUMO" }),
+      4,
+    ).seccionDeCartaId;
+    expect(seccion).toBeNull();
+  });
+
+  it("solo la reventa y el producto vendible mandan la sección", () => {
+    const mandan = CLASES_DE_USO.filter(
+      (claseDeUso) =>
+        entradaDeEditarSeccionDeCartaDeProducto(leido(pedido()), con({ claseDeUso }), 4)
+          .seccionDeCartaId !== null,
+    );
     expect(mandan).toEqual(["REVENTA", "VENDIBLE"]);
   });
 });

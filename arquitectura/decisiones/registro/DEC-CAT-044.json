@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-044",
+  "fecha": "2026-12-13",
+  "quien": "dueño",
+  "tipo": "INFRAESTRUCTURA",
+  "estado": "CONFIRMADA",
+  "decision": "Separar vidriera en su propio módulo ya, aunque el patrón hoy tenga un solo caso real — decisión del dueño, 13/12/2026, a sabiendas de ADR-014.",
+  "que_cambia": "src/modulos/vidriera nuevo: ocultar-producto, carta pública, secciones y orden de renglones salen de catálogo (misma Tx, sin migración). Nombre vidriera, no carta: coincide con el módulo comercial DEC-0826. Nuevo caso de uso editarSeccionDeCartaDeProducto: editarProducto deja de aceptar la sección.",
+  "donde": "Pedido del dueño a Padre, 13/12/2026, relayado a esta sesión; nombre confirmado por el dueño tras hallar DEC-0826 (no «carta», como se había relayado antes)."
+}

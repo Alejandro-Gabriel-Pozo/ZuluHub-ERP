@@ -1,0 +1,38 @@
+/**
+ * Entrada pública del módulo de vidriera (cómo se presenta el catálogo al público: la carta pública por sucursal, sus secciones y el orden de sus renglones, y el
+ * botón «Ocultar»). Separado de `catalogo` por decisión del dueño (registro de decisiones, familia CAT): hoy sigue operando sobre las MISMAS tablas del catálogo, por
+ * el contrato público de ese módulo (`catalogo/publico.ts`) — esta separación es de código (casos de uso propios, con su propio permiso y su propia auditoría, ya
+ * declarados), no de esquema. Los demás módulos (pantallas, composición) solo importan de acá lo que es de la vidriera.
+ */
+export { DECLARACIONES as DECLARACIONES_DE_VIDRIERA } from "./casos-de-uso/declaraciones";
+export { crearCasosDeUsoDeVidriera, type CasosDeUsoDeVidriera } from "./casos-de-uso/casos-de-uso";
+
+export type {
+  AlcanceDeOcultamiento,
+  EntradaDeOcultarProducto,
+  SalidaDeOcultarProducto,
+} from "./casos-de-uso/ocultar-producto";
+export type {
+  EntradaDeGuardarCartaPublica,
+  SalidaDeGuardarCartaPublica,
+} from "./casos-de-uso/guardar-carta-publica";
+export type {
+  EntradaDeCrearSeccion,
+  EntradaDeEditarSeccion,
+  SalidaDeCrearSeccion,
+  SalidaDeEditarSeccion,
+} from "./casos-de-uso/secciones";
+export type {
+  EntradaDeReordenarSecciones,
+  SalidaDeReordenarSecciones,
+} from "./casos-de-uso/reordenar-secciones";
+export type {
+  EntradaDeDestacarRenglon,
+  EntradaDeOrdenarRenglones,
+  SalidaDeDestacarRenglon,
+  SalidaDeOrdenarRenglones,
+} from "./casos-de-uso/orden-de-carta";
+export type {
+  EntradaDeEditarSeccionDeCartaDeProducto,
+  SalidaDeEditarSeccionDeCartaDeProducto,
+} from "./casos-de-uso/seccion-de-carta-de-producto";

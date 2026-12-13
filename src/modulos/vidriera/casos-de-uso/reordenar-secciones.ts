@@ -1,9 +1,11 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
-import { esUuid } from "../dominio/identificadores";
+import {
+  esUuid,
+  type DependenciasDeCatalogo,
+  type ErrorDeCatalogo,
+} from "../../catalogo/publico";
 import { autorizar, exigirAlcanceTotal, traducir } from "./comun";
-import type { DependenciasDeCatalogo } from "./contrato";
-import type { ErrorDeCatalogo } from "./errores";
 
 type R<S> = Resultado<S, ErrorDeCatalogo>;
 

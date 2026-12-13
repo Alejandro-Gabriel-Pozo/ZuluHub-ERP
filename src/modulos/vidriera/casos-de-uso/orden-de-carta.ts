@@ -1,16 +1,16 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
-import { vendeLaClase } from "../dominio/clases";
-import { esUuid } from "../dominio/identificadores";
 import {
+  esUuid,
   renglonesDeSeccion,
   validarOrdenPedido,
+  vendeLaClase,
+  type DependenciasDeCatalogo,
+  type ErrorDeCatalogo,
+  type ModoDeOrden,
   type TipoDeRenglon,
-} from "../dominio/renglones-de-seccion";
-import type { ModoDeOrden } from "../persistencia/repositorio-de-orden-de-carta";
+} from "../../catalogo/publico";
 import { autorizar, exigirAlcanceTotal, traducir } from "./comun";
-import type { DependenciasDeCatalogo } from "./contrato";
-import type { ErrorDeCatalogo } from "./errores";
 
 type R<S> = Resultado<S, ErrorDeCatalogo>;
 

@@ -43,6 +43,7 @@ type Montaje = {
   ver: () => unknown;
   secciones: () => unknown;
   editar: () => unknown;
+  editarSeccion: () => unknown;
 };
 const montar = (cambios: Partial<Montaje> = {}) => {
   const m: Montaje = {
@@ -58,6 +59,8 @@ const montar = (cambios: Partial<Montaje> = {}) => {
       }),
     secciones: () => ok([{ id: SECCION, nombre: "Minutas", orden: 1, activa: true, version: 1 }]),
     editar: () => ok({ version: 5 }),
+    // Separación de la vidriera: segunda escritura, después de `editar`, con la versión que esa dejó.
+    editarSeccion: () => ok({ yaEstaba: false, version: 6 }),
     ...cambios,
   };
   const d = {
@@ -65,6 +68,12 @@ const montar = (cambios: Partial<Montaje> = {}) => {
       editarProducto: (_c: unknown, entrada: unknown) => {
         m.llamadas.push({ que: "editar", entrada });
         return Promise.resolve(m.editar());
+      },
+    }),
+    casosDeUsoDeVidriera: () => ({
+      editarSeccionDeCartaDeProducto: (_c: unknown, entrada: unknown) => {
+        m.llamadas.push({ que: "editarSeccion", entrada });
+        return Promise.resolve(m.editarSeccion());
       },
     }),
     consultas: () => ({
@@ -302,10 +311,10 @@ describe("verLaFichaDeProducto", () => {
 });
 
 describe("guardarLaFichaDeProducto", () => {
-  it("lee el producto, pide a editarProducto el pedido completo y devuelve el id y la versión nueva", async () => {
+  it("lee el producto, pide a editarProducto el pedido completo y, con esa versión, la sección a editarSeccionDeCartaDeProducto (vidriera)", async () => {
     const { m, d } = montar();
     const r = await guardarLaFichaDeProducto(d, contexto, { ...PEDIDO, alicuota: "10.5" });
-    expect(r).toEqual({ ok: true, dato: { productoId: ID, version: 5 } });
+    expect(r).toEqual({ ok: true, dato: { productoId: ID, version: 6 } });
     expect(m.llamadas).toEqual([
       { que: "ver", entrada: { productoId: ID } },
       {
@@ -319,10 +328,21 @@ describe("guardarLaFichaDeProducto", () => {
           codigo: "MIL-1",
           codigoDeBarras: null,
           alicuota: "10.5",
-          seccionDeCartaId: SECCION,
         },
       },
+      {
+        que: "editarSeccion",
+        // Con la versión que dejó `editar` (5), no la que vio la pantalla (4): es la SEGUNDA escritura de la misma acción «Guardar».
+        entrada: { productoId: ID, versionEsperada: 5, seccionDeCartaId: SECCION },
+      },
     ]);
+  });
+
+  it("si editar sale bien pero editarSeccionDeCartaDeProducto falla, el error que sale es el genérico de la segunda (lo primero YA quedó guardado: SUPUESTO (DEC-CAT-044) sin texto especial de «a medias»)", async () => {
+    const { m, d } = montar({ editarSeccion: () => err("SECCION_NO_ENCONTRADA") });
+    const r = await guardarLaFichaDeProducto(d, contexto, PEDIDO);
+    expect(!r.ok && r.error.codigo).toBe("CATALOGO_ACCION_NO_PERMITIDA");
+    expect(m.llamadas.map((l) => l.que)).toEqual(["ver", "editar", "editarSeccion"]);
   });
 
   it("un pedido sin la forma pedida es el genérico y no toca el módulo", async () => {
@@ -444,10 +464,11 @@ describe("guardarLaFichaDeProducto", () => {
     });
     await guardarLaFichaDeProducto(d, contexto, { ...PEDIDO, alicuota: "21", nombreDeCocina: "X" });
     const editar = m.llamadas.find((l) => l.que === "editar")?.entrada as Record<string, unknown>;
-    expect([editar["nombreDeCocina"], editar["alicuota"], editar["seccionDeCartaId"]]).toEqual([
-      null,
-      null,
-      null,
-    ]);
+    expect([editar["nombreDeCocina"], editar["alicuota"]]).toEqual([null, null]);
+    const editarSeccion = m.llamadas.find((l) => l.que === "editarSeccion")?.entrada as Record<
+      string,
+      unknown
+    >;
+    expect(editarSeccion["seccionDeCartaId"]).toBeNull();
   });
 });

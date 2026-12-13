@@ -52,7 +52,7 @@ import { dependenciasDeSesion } from "./sesion";
  */
 
 const dependencias: DependenciasDeSeccionesWeb & DependenciasDeProductosDeSeccionWeb = {
-  casosDeUso: web.casosDeUsoDeCatalogo,
+  casosDeUso: web.casosDeUsoDeVidriera,
   consultas: web.consultasDeCatalogo,
   respuesta: dependenciasDeSesion.respuesta,
 };

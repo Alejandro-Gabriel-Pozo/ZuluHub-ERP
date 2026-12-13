@@ -178,6 +178,13 @@ plataforma tuvo en el menú «Dominios» y «Soporte» sin pantalla aprobada.
 - **Negocio vs aplicación (dueño, 2026-11-25).** Antes de preguntar al dueño, clasificá: ¿es del NEGOCIO (política de operación que se ve en el momento: cómo se salda un saldo a favor, qué impresora usa, cuándo cambia el emisor fiscal, cuántos mozos) o de la APLICACIÓN (qué se construye, modelo de datos, dinero que la app impone, permisos, textos al cliente)? Solo se pregunta lo segundo; lo primero se DISEÑA FLEXIBLE (soporta las variantes razonables, manual con registro o configurable) y se documenta. Previene: frenar al dueño con preguntas de negocio y construir políticas rígidas que el negocio no pidió. Sin chequeo mecánico: es regla de proceso (caso real: 25/11/2026, nota de crédito después del pago y emisor fiscal).
 - **Alcance cerrado.** Se hace solo lo pedido. Lo que no está en la lista no se hace: si ves algo más (mejora, riesgo, deuda), anotalo
   en «Hallazgos aparte» sin tocarlo. Entre quedarse corto y agrandar, quedarse corto.
+- **No absorber la responsabilidad de otro módulo.** Antes de agregar un campo o una responsabilidad a un caso de uso de edición,
+  preguntate si pertenece a una regla que el módulo correspondiente ya tiene (o debería tener) su propio caso de uso — y llamalo en vez
+  de absorberlo. Previene que un caso de uso de edición termine mezclando reglas de negocio de otro módulo, con su propio permiso,
+  idempotencia y auditoría enterrados adentro de uno que no es el suyo. Caso real: `editar-producto.ts` (catálogo) absorbió
+  `seccionDeCartaId` y, antes, `foto`/`fotoVisible`, campos de la vidriera/carta pública, en vez de llamar a un caso de uso propio de ese
+  módulo (como sí hace `ocultar-producto.ts`). Sin chequeo mecánico (un chequeo automático no puede distinguir «campo propio» de «campo
+  prestado» sin entender el negocio): es regla de proceso.
 - **Una regla, un lugar.** Antes de crear una función, una regla o una constante, buscá si ya tiene dueño (registro de contratos,
   `primitivas/`, el `publico.ts` del módulo). Un mismo límite o cálculo no se escribe en dos lugares. El largo máximo y el conjunto permitido de un dato viven una
   vez, en su primitiva; dominio, esquemas, pantallas y PDF los importan, y la base solo los copia con una prueba que falla si difieren (caso real: la

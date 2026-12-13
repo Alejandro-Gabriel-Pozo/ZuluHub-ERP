@@ -1,6 +1,7 @@
 import { errorDeCodigo, type Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
-import type { CasosDeUsoDeCatalogo, ConsultasDeCatalogo } from "../modulos/catalogo/publico";
+import type { ConsultasDeCatalogo } from "../modulos/catalogo/publico";
+import type { CasosDeUsoDeVidriera } from "../modulos/vidriera/publico";
 import { err } from "../primitivas/resultado/resultado";
 import {
   aRespuesta,
@@ -37,7 +38,7 @@ import {
 
 export type DependenciasDeSeccionesWeb = Readonly<{
   casosDeUso: () => Pick<
-    CasosDeUsoDeCatalogo,
+    CasosDeUsoDeVidriera,
     | "crearSeccionDeCarta"
     | "editarSeccionDeCarta"
     | "desactivarSeccionDeCarta"

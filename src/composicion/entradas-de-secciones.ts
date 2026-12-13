@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { EntradaDeReordenarSecciones } from "../modulos/catalogo/publico";
+import type { EntradaDeReordenarSecciones } from "../modulos/vidriera/publico";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import { textoDeBusquedaDeProductoDesdeTexto } from "../primitivas/texto/termino-de-busqueda-de-producto";
 import { entero, identificador, leer, texto } from "./entradas-de-facturacion";

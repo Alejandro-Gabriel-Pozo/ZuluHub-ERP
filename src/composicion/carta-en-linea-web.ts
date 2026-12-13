@@ -4,12 +4,12 @@ import type { MemoriaDeLogos } from "../capacidades/activos/memoria-de-logos";
 import { errorDeCodigo, type Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import type {
-  CasosDeUsoDeCatalogo,
   ConsultasDeCatalogo,
   RedesDeCarta,
   VistaDeCartaPublica,
 } from "../modulos/catalogo/publico";
 import type { ConsultasDePortal } from "../modulos/portal/publico";
+import type { CasosDeUsoDeVidriera } from "../modulos/vidriera/publico";
 import { err } from "../primitivas/resultado/resultado";
 import type { ImagenesExternas } from "../puertos/imagenes-externas";
 import {
@@ -43,7 +43,7 @@ import {
  */
 
 export type DependenciasDeCartaEnLineaWeb = Readonly<{
-  casosDeUso: () => Pick<CasosDeUsoDeCatalogo, "guardarCartaPublica">;
+  casosDeUso: () => Pick<CasosDeUsoDeVidriera, "guardarCartaPublica">;
   consultas: () => Pick<ConsultasDeCatalogo, "verCartaPublica">;
   /** La dirección propia activa de la carta de la empresa, o `null` si no tiene (entonces vale la de la marca). */
   hostPublicoDeLaCarta: () => (contexto: ContextoOperativo) => Promise<string | null>;
