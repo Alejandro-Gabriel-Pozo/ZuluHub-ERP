@@ -35,6 +35,7 @@ const SIN: OfertasDeLaPantalla = {
   editarCama: false,
   desactivarCama: false,
   reactivarCama: false,
+  crearReserva: false,
 };
 const TODAS = Object.fromEntries(Object.keys(SIN).map((k) => [k, true])) as OfertasDeLaPantalla;
 

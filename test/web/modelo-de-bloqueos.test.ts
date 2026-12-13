@@ -30,6 +30,7 @@ const SIN: OfertasDeLaPantalla = {
   editarCama: false,
   desactivarCama: false,
   reactivarCama: false,
+  crearReserva: false,
 };
 const BLOQUEAR_Y_LEVANTAR = { ...SIN, crearBloqueo: true, levantarBloqueo: true };
 
