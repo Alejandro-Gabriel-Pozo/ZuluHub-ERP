@@ -2,8 +2,11 @@
   "caja": {
     "legadas": 8
   },
+  "carta": {
+    "legadas": 2
+  },
   "catalogo": {
-    "legadas": 4
+    "legadas": 2
   },
   "clientes": {
     "legadas": 2

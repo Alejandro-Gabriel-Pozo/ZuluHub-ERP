@@ -4,7 +4,7 @@
   "requiere": ["catalogo"],
   "usaSiExiste": [],
   "datosRequeridos": [],
-  "implementadoPor": ["modulos/catalogo"],
+  "implementadoPor": ["modulos/catalogo", "modulos/carta"],
   "acciones": {
     "vidrieras.ver": {
       "capacidad": null,
