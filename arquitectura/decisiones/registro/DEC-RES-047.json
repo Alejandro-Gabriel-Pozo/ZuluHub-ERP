@@ -1,9 +1,9 @@
 {
   "id": "DEC-RES-047",
   "fecha": "2026-12-13",
-  "quien": "sesión",
+  "quien": "padre",
   "tipo": "DATOS",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "Al anonimizar un cliente, Reservas vacía los datos personales de sus estadías vinculadas; la nota de la reserva no se vacía.",
   "que_cambia": "La tabla reserva es de solo inserción y su nota queda como está: el hueco se documenta. Si hay un pedido real de derecho al olvido que lo necesite, se agrega un cambio acotado después. Las estadías sin vínculo no se anonimizan.",
   "donde": "Respuesta del dueño, transmitida por la orquestadora el 13/12/2026: dejar la nota de la reserva afuera de la anonimización por ahora. Migración 0178 (estadia.parte_id y anonimizada_en)."
