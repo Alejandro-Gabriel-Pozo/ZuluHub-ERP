@@ -5,6 +5,7 @@ import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import { FICHA_DE_ARMADOS, FICHA_DE_CAMAS } from "../../src/capacidades/pantallas/ficha-de-armados";
 import { FICHA_DE_CALENDARIO } from "../../src/capacidades/pantallas/ficha-de-calendario";
 import { FICHA_DE_CARGAR_RESERVA } from "../../src/capacidades/pantallas/ficha-de-cargar-reserva";
+import { FICHA_DE_RESERVA } from "../../src/capacidades/pantallas/ficha-de-reserva";
 import {
   FICHA_DE_BLOQUEOS,
   FICHA_DE_HABITACIONES,
@@ -63,9 +64,51 @@ describe.each(FICHAS)("ficha de la pantalla «%s»", (claveDeFila, ficha) => {
   });
 });
 
+// «Reserva» no tiene fila de menú: se llega desde «Ver reserva» en la ventana del Calendario (DEC-RES-046). Se comprueba todo lo demás igual.
+describe("ficha de la pantalla «reserva»", () => {
+  const ficha = FICHA_DE_RESERVA;
+
+  it("sus archivos existen", () => {
+    for (const archivo of ficha.archivos) expect(() => readFileSync(archivo)).not.toThrow();
+  });
+
+  it("todo texto que usa está declarado con usos y fuente del dueño, y cada clave existe", () => {
+    const claves = [ficha.titulo, ...ficha.botones.map((b) => b.texto)];
+    for (const clave of claves) expect(Object.keys(ficha.textos)).toContain(clave);
+    const entradas: readonly (readonly [
+      string,
+      Readonly<{ usos: readonly string[]; fuente: Readonly<{ decidio: string; donde: string }> }>,
+    ])[] = Object.entries(ficha.textos);
+    for (const [clave, t] of entradas) {
+      expect(Object.keys(CATALOGO_DE_TEXTOS)).toContain(clave);
+      expect(t.usos.length).toBeGreaterThan(0);
+      expect(t.fuente.decidio).toMatch(/dueño/);
+      expect(t.fuente.decidio).not.toMatch(/orquestador/i);
+      expect(t.fuente.donde).toMatch(/Pedernal-docs/);
+    }
+  });
+
+  it("sus acciones existen en el módulo reservas, cada botón envía la acción de su permiso y no hay fila de menú", () => {
+    const acciones = Object.keys(CATALOGO_DE_MODULOS.reservas.acciones);
+    expect(acciones).toContain(ficha.acceso);
+    for (const b of ficha.botones) if ("envia" in b.hace) expect(acciones).toContain(b.hace.envia);
+    expect(ficha.botones.map((b) => ("envia" in b.hace ? b.hace.envia : null)).sort()).toEqual([
+      "estadias.cancelar",
+      "estadias.editar",
+      "estadias.marcar_no_show",
+      "estadias.registrar_entrada",
+      "estadias.registrar_salida",
+    ]);
+    const hrefs: string[] = FILAS_DEL_MENU.flatMap((f) => (f.tipo === "pantalla" ? [f.href] : []));
+    expect(hrefs).not.toContain(ficha.rutas[0]);
+  });
+});
+
 describe("textos de Reservas", () => {
   it("toda clave reservas. del catálogo la cita alguna de las fichas", () => {
-    const citadas = new Set(FICHAS.flatMap(([, f]) => Object.keys(f.textos)));
+    const citadas = new Set(
+      [...FICHAS.map(([, f]) => f), FICHA_DE_RESERVA].flatMap((f) => Object.keys(f.textos)),
+    );
     expect(Object.keys(TEXTOS_DE_RESERVAS).filter((c) => !citadas.has(c))).toEqual([]);
   });
 });

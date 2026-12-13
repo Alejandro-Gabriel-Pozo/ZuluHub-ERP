@@ -1,6 +1,6 @@
 import "server-only";
 /**
- * Las ofertas de botones de Reservas: «Tipos de habitación», «Habitaciones», «Bloqueos», «Armados», «Camas» y «Cargar reserva».
+ * Las ofertas de botones de Reservas: «Tipos de habitación», «Habitaciones», «Bloqueos», «Armados», «Camas», «Cargar reserva» y «Reserva».
  */
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import { ofertaDe, permisosDeLaPersona } from "./permisos-de-la-persona";
@@ -35,6 +35,14 @@ export type OfertasDeReservas = Readonly<{
   reactivarCama: boolean;
   /** «Cargar reserva»: el permiso de crear estadías (DEC-RES-039: cargar una reserva es cargar sus estadías). */
   crearReserva: boolean;
+  /** «Reserva»: una oferta por acción de recepción (cada una con SU permiso). */
+  registrarEntrada: boolean;
+  registrarSalida: boolean;
+  noSePresento: boolean;
+  cancelarEstadia: boolean;
+  /** «Reserva»: «Crear cliente a partir de este huésped» pide editar la estadía (vincularla) Y crear un cliente (permiso de Clientes). */
+  editarEstadia: boolean;
+  crearCliente: boolean;
 }>;
 
 const NINGUNA: OfertasDeReservas = {
@@ -57,6 +65,12 @@ const NINGUNA: OfertasDeReservas = {
   desactivarCama: false,
   reactivarCama: false,
   crearReserva: false,
+  registrarEntrada: false,
+  registrarSalida: false,
+  noSePresento: false,
+  cancelarEstadia: false,
+  editarEstadia: false,
+  crearCliente: false,
 };
 
 /**
@@ -86,6 +100,12 @@ export async function ofertasDeReservas(contexto: ContextoOperativo): Promise<Of
     desactivarCama: ofertaDe("camas.desactivar", permisos).permitida,
     reactivarCama: ofertaDe("camas.reactivar", permisos).permitida,
     crearReserva: ofertaDe("estadias.crear", permisos).permitida,
+    registrarEntrada: ofertaDe("estadias.registrar_entrada", permisos).permitida,
+    registrarSalida: ofertaDe("estadias.registrar_salida", permisos).permitida,
+    noSePresento: ofertaDe("estadias.marcar_no_show", permisos).permitida,
+    cancelarEstadia: ofertaDe("estadias.cancelar", permisos).permitida,
+    editarEstadia: ofertaDe("estadias.editar", permisos).permitida,
+    crearCliente: ofertaDe("partes.crear", permisos).permitida,
   };
 }
 

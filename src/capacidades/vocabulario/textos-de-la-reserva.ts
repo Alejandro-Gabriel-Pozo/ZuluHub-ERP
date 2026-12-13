@@ -1,0 +1,28 @@
+import type { FuenteDeTexto } from "./uso-y-fuente-de-texto";
+
+/**
+ * Los textos de la pantalla «Reserva» de Reservas (prefijo `reservas.reserva.`): salen de la maqueta v1 que el dueño aprobó (artifact BsLjgELmycG9VnkWYrcLXc), con el inventario que quedó asentado en
+ * DEC-RES-046 (por confirmar). Lo que la maqueta repite de otras pantallas se reusa de su clave («Huésped», «Titular», «Teléfono», «Email», «Tipo de documento», «Número de documento», «Nota»,
+ * «Habitación», «Entrada», «Salida», «Producto», «Cama», «Adultos», «Menores», «Confirmada», «En la casa», «Finalizada», «Cancelar», «Motivo», «Volver», «1 noche» y «{n} noches»): acá solo está
+ * lo propio. «Registrar salida» ya existe en Caja (`caja.salida.registrar`, de otra pantalla y otro módulo): se crea la de Reservas con el mismo texto. Quién los consume lo declara la ficha
+ * (`ficha-de-reserva.ts`): `usos: ["DE_FICHA"]`.
+ */
+const DE_LA_MAQUETA_V1: FuenteDeTexto = { decision: "DEC-RES-046" };
+/** «Crear cliente a partir de este huésped»: el único texto nuevo de DEC-RES-048 (pedido del dueño, transmitido por la orquestadora el 13/12/2026; fila 173 aceptada por ella). */
+const DE_CREAR_CLIENTE: FuenteDeTexto = { decision: "DEC-RES-048" };
+const de = (porDefecto: string) =>
+  ({ porDefecto, usos: ["DE_FICHA"], fuente: DE_LA_MAQUETA_V1 }) as const;
+
+export const TEXTOS_DE_LA_RESERVA = {
+  "reservas.reserva.titulo": { ...de("Reserva N.º {numero}"), marcadores: ["numero"] },
+  "reservas.reserva.ver_reserva": de("Ver reserva"),
+  "reservas.reserva.registrar_entrada": de("Registrar entrada"),
+  "reservas.reserva.registrar_salida": de("Registrar salida"),
+  "reservas.reserva.no_se_presento": de("No se presentó"),
+  "reservas.reserva.cancelada": de("Cancelada"),
+  "reservas.reserva.crear_cliente": {
+    porDefecto: "Crear cliente a partir de este huésped",
+    usos: ["DE_FICHA"],
+    fuente: DE_CREAR_CLIENTE,
+  },
+} as const;

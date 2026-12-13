@@ -1,0 +1,503 @@
+import { randomUUID } from "node:crypto";
+import pg from "pg";
+import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import type { Respuesta } from "../../src/capacidades/experiencia/respuesta";
+import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
+import { PERMISOS_DE_EMPRESA } from "../../src/capacidades/permisos/empresa";
+import {
+  crearElArmado,
+  crearLaCama,
+  definirLosArmadosDeLaHabitacion,
+} from "../../src/composicion/armados-web";
+import { crearLaReserva } from "../../src/composicion/cargar-reserva-web";
+import {
+  cancelarLaHabitacion,
+  marcarQueNoSePresento,
+  registrarLaEntrada,
+  registrarLaSalida,
+  verLaReserva,
+  type ReservaParaLaPantalla,
+} from "../../src/composicion/reserva-web";
+import {
+  crearElTipo,
+  crearLaHabitacion,
+  type DependenciasDeReservasWeb,
+} from "../../src/composicion/reservas-web";
+import type { ContextoOperativo } from "../../src/contexto/contexto";
+import { sumarDiasCiviles } from "../../src/primitivas/tiempo/fecha-civil";
+import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
+import { ahoraDeLaCorrida, hoyDeNegocio } from "./reloj-de-la-corrida";
+import {
+  armarCasosDeReservas,
+  armarConsultasDeReservas,
+  crearEntornoDeReservas,
+  crearMundoDeReservas,
+  sumarPersonaDeReservas,
+  type MundoDeReservas,
+} from "./reservas-apoyo";
+import { personaConRolPropio } from "./roles-propios-apoyo";
+import { nombreUnico } from "./unicos";
+
+/**
+ * La pantalla «Reserva» de la web (`reserva-web.ts`, maqueta v1; DEC-RES-046) contra una base real y los roles reales: ver la reserva con sus habitaciones (sin dinero), que un id mal formado, inexistente, de
+ * otra empresa o de otra sucursal sale como el genérico y sin datos, la entrada y la salida, cancelar con su motivo obligatorio, «no se presentó», que REPETIR cada acción no duplica ni cambia el resultado, que
+ * DOS acciones a la vez sobre la misma estadía dejan un estado válido y una sola constancia por cambio, y los permisos (cada acción con el suyo; con el módulo en desarrollo no sale nada).
+ */
+
+const base = inject("baseDePruebas");
+vi.setConfig({ testTimeout: 60_000 });
+
+const GENERICO = "CATALOGO_ACCION_NO_PERMITIDA";
+const DOBLE = {
+  maximoAdultos: "2",
+  maximoMenores: "1",
+  plazas: "2",
+  plazasEnCamaCompartida: "2",
+  maximoCamasExtra: "1",
+  maximoCunas: "1",
+};
+
+describe.skipIf(base === null)("reserva de la web", () => {
+  let propia: Awaited<ReturnType<typeof crearBaseAparte>>;
+  let entornoBase: ReturnType<typeof crearEntornoDePrueba>;
+  let entorno: ReturnType<typeof crearEntornoDeReservas>;
+  let dueno: pg.Client;
+  let d: DependenciasDeReservasWeb;
+  let a: MundoDeReservas;
+  let b: MundoDeReservas;
+  let norte: string;
+
+  beforeAll(async () => {
+    if (base === null) return;
+    propia = await crearBaseAparte(base);
+    entornoBase = crearEntornoDePrueba(propia.base, 4);
+    entorno = crearEntornoDeReservas(propia.base, 6);
+    const casos = armarCasosDeReservas(entorno);
+    const consultas = armarConsultasDeReservas(entorno);
+    d = {
+      casosDeUso: () => casos,
+      consultas: () => consultas,
+      respuesta: { registrar: () => undefined },
+    };
+    dueno = new pg.Client({ connectionString: propia.base.dueno });
+    await dueno.connect();
+    a = await crearMundoDeReservas(entornoBase, dueno);
+    b = await crearMundoDeReservas(entornoBase, dueno);
+    norte = (
+      await dueno.query<{ id: string }>(
+        "insert into sucursal (empresa_id, nombre) values ($1, 'Norte') returning id",
+        [a.empresa],
+      )
+    ).rows[0]?.id as string;
+  });
+  afterAll(async () => {
+    await dueno.end();
+    await entorno.cerrar();
+    await entornoBase.cerrar();
+    await propia.destruir();
+  });
+
+  const dia = (desplazamiento: number): string => {
+    const r = sumarDiasCiviles(hoyDeNegocio(), desplazamiento);
+    if (!r.ok) throw new Error(r.error);
+    return r.valor;
+  };
+  const codigo = (r: Respuesta<unknown>) => (r.ok ? null : r.error.codigo);
+  const dato = <T>(r: Respuesta<T>): T => {
+    if (!r.ok) throw new Error(`se esperaba ok y fue ${r.error.codigo}`);
+    return r.dato;
+  };
+  const sinDatos = (r: Respuesta<unknown>) => {
+    expect(r.ok).toBe(false);
+    expect(Object.keys(r)).toEqual(["ok", "error"]);
+  };
+  const contar = async (texto: string, parametros: unknown[]) =>
+    Number((await dueno.query<{ n: string }>(texto, parametros)).rows[0]?.n);
+  const auditadas = (entidadId: string, accion: string) =>
+    contar("select count(*) as n from auditoria_empresa where entidad_id = $1 and accion = $2", [
+      entidadId,
+      accion,
+    ]);
+  const constancias = (entidadId: string) =>
+    contar("select count(*) as n from auditoria_empresa where entidad_id = $1", [entidadId]);
+  const estadoDe = async (estadiaId: string) =>
+    (await dueno.query<{ estado: string }>("select estado from estadia where id = $1", [estadiaId]))
+      .rows[0]?.estado;
+  const vigentes = (estadiaId: string) =>
+    contar(
+      "select count(*) as n from ocupacion_de_agenda where estadia_id = $1 and liberada_en is null",
+      [estadiaId],
+    );
+
+  /** Una habitación que admite un armado con UNA cama (se completa sola). */
+  const nuevaHabitacion = async (
+    mundo: MundoDeReservas,
+    sucursal: string,
+    armadoId: string,
+  ): Promise<string> => {
+    const tipoId = dato(
+      await crearElTipo(d, mundo.ctx(), sucursal, {
+        claveDeCreacion: randomUUID(),
+        nombre: nombreUnico("Tipo"),
+        encuadre: "HOSPEDAJE",
+        ...DOBLE,
+      }),
+    ).tipoId;
+    const habitacionId = dato(
+      await crearLaHabitacion(d, mundo.ctx(), sucursal, {
+        claveDeCreacion: randomUUID(),
+        nombre: nombreUnico("Hab"),
+        tipoId,
+        horaEntrada: "14:00",
+        horaSalida: "10:00",
+      }),
+    ).habitacionId;
+    dato(
+      await definirLosArmadosDeLaHabitacion(d, mundo.ctx(), sucursal, {
+        habitacionId,
+        armadoIds: [armadoId],
+      }),
+    );
+    return habitacionId;
+  };
+  const armadoDe = async (mundo: MundoDeReservas) => {
+    const camaId = dato(
+      await crearLaCama(d, mundo.ctx(), {
+        claveDeCreacion: randomUUID(),
+        nombre: nombreUnico("Cama"),
+        descripcion: "2 camas individuales",
+      }),
+    ).camaId;
+    const armadoId = dato(
+      await crearElArmado(d, mundo.ctx(), {
+        claveDeCreacion: randomUUID(),
+        nombre: nombreUnico("Armado"),
+        plazas: "2",
+        camaIds: [camaId],
+      }),
+    ).armadoId;
+    return { camaId, armadoId };
+  };
+
+  /** Una reserva con `cantidad` habitaciones nuevas que entra hoy (la entrada y el «no se presentó» rigen desde hoy) y sale en dos noches. */
+  const reservar = async (
+    cantidad: number,
+    mundo: MundoDeReservas = a,
+    sucursal: string = mundo.sucursal,
+    entrada: string = dia(0),
+  ) => {
+    const { armadoId } = await armadoDe(mundo);
+    const estadiaIds: string[] = [];
+    const habitaciones: Record<string, unknown>[] = [];
+    for (let i = 0; i < cantidad; i += 1) {
+      const id = randomUUID();
+      estadiaIds.push(id);
+      habitaciones.push({
+        id,
+        habitacionId: await nuevaHabitacion(mundo, sucursal, armadoId),
+        entrada,
+        salida: entrada === dia(0) ? dia(2) : dia(32),
+        armadoId,
+        adultos: "2",
+        menores: "1",
+        importePactado: "150000",
+      });
+    }
+    const creada = dato(
+      await crearLaReserva(d, mundo.ctx(), sucursal, {
+        claveDeCreacion: randomUUID(),
+        titular: "Pérez, Ana",
+        telefono: "+5492994123456",
+        email: "ana.perez@correo.com",
+        documentoTipo: "DNI",
+        documentoNumero: "30123456",
+        nota: "Llegan tarde",
+        habitaciones,
+      }),
+    );
+    return { reservaId: creada.reservaId, numero: creada.numero, estadiaIds, armadoId };
+  };
+  const ver = (
+    reservaId: string,
+    ctx: ContextoOperativo = a.ctx(),
+    sucursal: string = a.sucursal,
+    dependencias: DependenciasDeReservasWeb = d,
+  ) => verLaReserva(dependencias, ctx, sucursal, reservaId);
+  const entrada = (estadiaId: string, ctx = a.ctx(), sucursal = a.sucursal) =>
+    registrarLaEntrada(d, ctx, sucursal, { estadiaId });
+  const salida = (estadiaId: string, ctx = a.ctx(), sucursal = a.sucursal) =>
+    registrarLaSalida(d, ctx, sucursal, { estadiaId });
+  const noSePresento = (estadiaId: string, ctx = a.ctx(), sucursal = a.sucursal) =>
+    marcarQueNoSePresento(d, ctx, sucursal, { estadiaId });
+  const cancelar = (estadiaId: string, motivo: string, ctx = a.ctx(), sucursal = a.sucursal) =>
+    cancelarLaHabitacion(d, ctx, sucursal, { estadiaId, motivo });
+
+  it("LECTURA: la reserva con el huésped y una tarjeta por habitación (tipo, armado, noches, personas); sin dinero ni nada de más", async () => {
+    const r = await reservar(2);
+    const v: ReservaParaLaPantalla = dato(await ver(r.reservaId));
+    expect(Object.keys(v).sort()).toEqual(["habitaciones", "huesped", "id", "numero"]);
+    expect(v.id).toBe(r.reservaId);
+    expect(v.numero).toBe(r.numero);
+    expect(v.huesped).toEqual({
+      titular: "Pérez, Ana",
+      documentoTipo: "DNI",
+      documentoNumero: "30123456",
+      telefono: "+5492994123456",
+      email: "ana.perez@correo.com",
+      nota: "Llegan tarde",
+      yaSeAlojo: false,
+    });
+    expect(v.habitaciones.map((h) => h.id).sort()).toEqual([...r.estadiaIds].sort());
+    const h = v.habitaciones[0];
+    expect(Object.keys(h ?? {}).sort()).toEqual([
+      "adultos",
+      "armado",
+      "cama",
+      "conCliente",
+      "entrada",
+      "estado",
+      "habitacion",
+      "id",
+      "menores",
+      "motivoDeCancelacion",
+      "noches",
+      "salida",
+      "tipo",
+    ]);
+    expect(h).toMatchObject({
+      estado: "CONFIRMADA",
+      entrada: dia(0),
+      salida: dia(2),
+      noches: 2,
+      adultos: 2,
+      menores: 1,
+      motivoDeCancelacion: null,
+      conCliente: false,
+    });
+    expect(h?.tipo).toMatch(/^Tipo/);
+    expect(h?.armado).toMatch(/^Armado/);
+    expect(h?.cama).toMatch(/^Cama/);
+    expect(h?.habitacion).toMatch(/^Hab/);
+    expect(Object.values(h ?? {})).not.toContain("150000");
+    expect(Object.values(v.huesped)).not.toContain("150000");
+    expect(JSON.stringify(Object.keys(h ?? {}))).not.toContain("importe");
+  });
+
+  it("AISLAMIENTO: un id mal formado, inexistente, de otra empresa o de otra sucursal es el genérico, sin datos", async () => {
+    const r = await reservar(1);
+    const deNorte = await reservar(1, a, norte);
+    const ajena = await reservar(1, b);
+    for (const id of ["", "no-es-un-id", "../../x", randomUUID()]) {
+      const v = await ver(id);
+      sinDatos(v);
+      expect(codigo(v), id).toBe(GENERICO);
+    }
+    // La de otra empresa, mirada desde la empresa «a» y desde la «b» con la sucursal de «a».
+    sinDatos(await ver(ajena.reservaId));
+    expect(codigo(await ver(ajena.reservaId))).toBe(GENERICO);
+    sinDatos(await ver(r.reservaId, b.ctx(), b.sucursal));
+    // La de otra sucursal de la misma empresa: no es de la sucursal de trabajo.
+    const otra = await ver(deNorte.reservaId);
+    sinDatos(otra);
+    expect(codigo(otra)).toBe(GENERICO);
+    expect(dato(await ver(deNorte.reservaId, a.ctx(), norte)).id).toBe(deNorte.reservaId);
+    // Sin sucursal de trabajo no se asume «todas».
+    const sin = await ver(r.reservaId, a.ctx(), "");
+    sinDatos(sin);
+    expect(codigo(sin)).toBe(GENERICO);
+  });
+
+  it("ACCIONES: lo que no es de la sucursal o de la empresa es el genérico y no cambia nada", async () => {
+    const deNorte = await reservar(1, a, norte);
+    const ajena = await reservar(1, b);
+    const [en, ajenaEn] = [deNorte.estadiaIds[0] as string, ajena.estadiaIds[0] as string];
+    for (const r of [
+      await entrada(en),
+      await entrada(ajenaEn),
+      await noSePresento(en),
+      await cancelar(en, "No viaja"),
+      await cancelar(ajenaEn, "No viaja"),
+      await salida(ajenaEn),
+      await entrada(en, a.ctx(), ""),
+      await entrada("no-es-un-id"),
+    ]) {
+      expect(r.ok).toBe(false);
+      expect(codigo(r)).toBe(GENERICO);
+    }
+    expect(await estadoDe(en)).toBe("CONFIRMADA");
+    expect(await estadoDe(ajenaEn)).toBe("CONFIRMADA");
+    expect(await constancias(en)).toBe(1);
+    expect(await constancias(ajenaEn)).toBe(1);
+    // En su sucursal sí.
+    expect(dato(await entrada(en, a.ctx(), norte)).yaEstaba).toBe(false);
+  });
+
+  it("ENTRADA y SALIDA: confirmada → en la casa → finalizada, y repetir cada una devuelve lo ya hecho sin escribir ni auditar de nuevo", async () => {
+    const r = await reservar(2);
+    const [uno, otro] = r.estadiaIds as [string, string];
+    expect(dato(await entrada(uno))).toEqual({ estadiaId: uno, yaEstaba: false });
+    expect(await estadoDe(uno)).toBe("EN_CASA");
+    expect(dato(await entrada(uno))).toEqual({ estadiaId: uno, yaEstaba: true });
+    expect(await auditadas(uno, "ESTADIA_ENTRADA_REGISTRADA")).toBe(1);
+    // La otra habitación no cambió: cada una tiene su propio estado.
+    expect(await estadoDe(otro)).toBe("CONFIRMADA");
+    const mitad = dato(await ver(r.reservaId)).habitaciones;
+    expect(mitad.find((h) => h.id === uno)?.estado).toBe("EN_CASA");
+    expect(mitad.find((h) => h.id === otro)?.estado).toBe("CONFIRMADA");
+
+    expect(dato(await salida(uno))).toEqual({ estadiaId: uno, yaEstaba: false });
+    expect(await estadoDe(uno)).toBe("FINALIZADA");
+    expect(dato(await salida(uno))).toEqual({ estadiaId: uno, yaEstaba: true });
+    expect(await auditadas(uno, "ESTADIA_SALIDA_REGISTRADA")).toBe(1);
+    // Salir antes de lo previsto libera las noches que sobran: no queda ocupación vigente de más.
+    expect(await vigentes(uno)).toBe(1);
+    // Desde un estado que no corresponde, el genérico y nada cambia.
+    expect(codigo(await entrada(uno))).toBe(GENERICO);
+    expect(codigo(await cancelar(uno, "Ya salió"))).toBe(GENERICO);
+    expect(codigo(await salida(otro))).toBe(GENERICO);
+    expect(await estadoDe(uno)).toBe("FINALIZADA");
+    expect(await estadoDe(otro)).toBe("CONFIRMADA");
+    expect(await constancias(uno)).toBe(3);
+  });
+
+  it("CANCELAR: exige el motivo; cancela UNA habitación y libera sus noches; el motivo queda y repetir (aun con otro motivo) no cambia nada", async () => {
+    const r = await reservar(2);
+    const [uno, otro] = r.estadiaIds as [string, string];
+    for (const vacio of ["", "   ", "123"]) {
+      const rechazo = await cancelar(uno, vacio);
+      expect(rechazo.ok, vacio).toBe(false);
+      expect(codigo(rechazo)).toBe(GENERICO);
+    }
+    expect(codigo(await cancelar(uno, "x".repeat(201)))).toBe(GENERICO);
+    expect(await estadoDe(uno)).toBe("CONFIRMADA");
+    expect(await vigentes(uno)).toBe(1);
+
+    expect(dato(await cancelar(uno, "El huésped avisó que no viaja"))).toEqual({
+      estadiaId: uno,
+      yaEstaba: false,
+    });
+    expect(await estadoDe(uno)).toBe("CANCELADA");
+    expect(await vigentes(uno)).toBe(0);
+    expect(await estadoDe(otro)).toBe("CONFIRMADA");
+    expect(await vigentes(otro)).toBe(1);
+    expect(dato(await cancelar(uno, "Otro motivo distinto")).yaEstaba).toBe(true);
+    expect(await auditadas(uno, "ESTADIA_CANCELADA")).toBe(1);
+    const h = dato(await ver(r.reservaId)).habitaciones.find((x) => x.id === uno);
+    expect(h).toMatchObject({
+      estado: "CANCELADA",
+      motivoDeCancelacion: "El huésped avisó que no viaja",
+    });
+    // Una cancelada no se registra como entrada ni como no presentada.
+    expect(codigo(await entrada(uno))).toBe(GENERICO);
+    expect(codigo(await noSePresento(uno))).toBe(GENERICO);
+    // Tampoco se cancela una que ya está en la casa.
+    expect(dato(await entrada(otro)).yaEstaba).toBe(false);
+    expect(codigo(await cancelar(otro, "Se quedó"))).toBe(GENERICO);
+    expect(await estadoDe(otro)).toBe("EN_CASA");
+  });
+
+  it("NO SE PRESENTÓ: desde el día de la entrada libera las noches; antes no; repetir no duplica", async () => {
+    const r = await reservar(1);
+    const [uno] = r.estadiaIds as [string];
+    expect(dato(await noSePresento(uno))).toEqual({ estadiaId: uno, yaEstaba: false });
+    expect(await estadoDe(uno)).toBe("NO_SHOW");
+    expect(await vigentes(uno)).toBe(0);
+    expect(dato(await noSePresento(uno)).yaEstaba).toBe(true);
+    expect(await auditadas(uno, "ESTADIA_NO_SHOW")).toBe(1);
+    expect(
+      dato(await ver(r.reservaId)).habitaciones.find((x) => x.id === uno)?.motivoDeCancelacion,
+    ).toBeNull();
+    // Una que entra más adelante todavía no se puede marcar (ni registrar la entrada).
+    const futura = await reservar(1, a, a.sucursal, dia(30));
+    const [f] = futura.estadiaIds as [string];
+    expect(codigo(await noSePresento(f))).toBe(GENERICO);
+    expect(codigo(await entrada(f))).toBe(GENERICO);
+    expect(await estadoDe(f)).toBe("CONFIRMADA");
+  });
+
+  it("CONCURRENCIA: la misma acción dos veces a la vez es un cambio y una constancia; cancelar y registrar la entrada a la vez dejan un estado válido y una sola constancia de cambio", async () => {
+    const r = await reservar(3);
+    const [uno, dos, tres] = r.estadiaIds as [string, string, string];
+    const dobles = await Promise.all([entrada(uno), entrada(uno)]);
+    expect(dobles.every((x) => x.ok)).toBe(true);
+    expect(dobles.map((x) => (x.ok ? x.dato.yaEstaba : null)).sort()).toEqual([false, true]);
+    expect(await estadoDe(uno)).toBe("EN_CASA");
+    expect(await auditadas(uno, "ESTADIA_ENTRADA_REGISTRADA")).toBe(1);
+
+    const cancelaciones = await Promise.all([
+      cancelar(dos, "Primera cancelación"),
+      cancelar(dos, "Segunda cancelación"),
+    ]);
+    expect(cancelaciones.every((x) => x.ok)).toBe(true);
+    expect(cancelaciones.map((x) => (x.ok ? x.dato.yaEstaba : null)).sort()).toEqual([false, true]);
+    expect(await auditadas(dos, "ESTADIA_CANCELADA")).toBe(1);
+    expect(await vigentes(dos)).toBe(0);
+
+    const cruzadas = await Promise.all([cancelar(tres, "Se cancela"), entrada(tres)]);
+    const estado = await estadoDe(tres);
+    expect(["CANCELADA", "EN_CASA"]).toContain(estado);
+    // Una gana y la otra ve lo hecho y se rechaza: nunca las dos.
+    expect(cruzadas.filter((x) => x.ok)).toHaveLength(1);
+    expect(cruzadas.filter((x) => !x.ok)).toHaveLength(1);
+    expect(
+      (await auditadas(tres, "ESTADIA_CANCELADA")) +
+        (await auditadas(tres, "ESTADIA_ENTRADA_REGISTRADA")),
+    ).toBe(1);
+    expect(await vigentes(tres)).toBe(estado === "CANCELADA" ? 0 : 1);
+    expect(await constancias(tres)).toBe(2);
+  });
+
+  it("PERMISOS: cada acción exige la suya; sin «ver estadías» no sale ningún dato; el operador de la sucursal puede", async () => {
+    const r = await reservar(1);
+    const [uno] = r.estadiaIds as [string];
+    const conAcciones = (acciones: string[]) =>
+      personaConRolPropio(dueno, {
+        empresa: a.empresa,
+        sucursal: a.sucursal,
+        acciones,
+        ahora: ahoraDeLaCorrida(),
+      });
+    const soloVer = await conAcciones(["estadias.ver"]);
+    expect(dato(await ver(r.reservaId, soloVer)).id).toBe(r.reservaId);
+    for (const intento of [
+      await entrada(uno, soloVer),
+      await salida(uno, soloVer),
+      await noSePresento(uno, soloVer),
+      await cancelar(uno, "No viaja", soloVer),
+    ]) {
+      expect(intento.ok).toBe(false);
+    }
+    expect(await estadoDe(uno)).toBe("CONFIRMADA");
+    expect(await constancias(uno)).toBe(1);
+    // Sin «ver estadías» ni siquiera la lectura.
+    const sinVer = await conAcciones(["estadias.registrar_entrada"]);
+    sinDatos(await ver(r.reservaId, sinVer));
+    // Cada acción con SU permiso (y la estadía, visible con «ver»).
+    const cancela = await conAcciones(["estadias.ver", "estadias.cancelar"]);
+    expect((await entrada(uno, cancela)).ok).toBe(false);
+    expect(dato(await cancelar(uno, "No viaja", cancela)).yaEstaba).toBe(false);
+    const operador = await sumarPersonaDeReservas(dueno, a, "OPERADOR");
+    const otra = await reservar(1);
+    const [dos] = otra.estadiaIds as [string];
+    expect(dato(await entrada(dos, operador())).yaEstaba).toBe(false);
+    expect(dato(await salida(dos, operador())).yaEstaba).toBe(false);
+  });
+
+  it("PERMISOS: con el módulo en desarrollo (el catálogo real de hoy) no sale ningún dato y no cambia nada", async () => {
+    const r = await reservar(1);
+    const [uno] = r.estadiaIds as [string];
+    const reales = { catalogo: CATALOGO_DE_MODULOS, permisos: PERMISOS_DE_EMPRESA };
+    const consultas = armarConsultasDeReservas(entorno, reales);
+    const casos = armarCasosDeReservas(entorno, reales);
+    const cerrado: DependenciasDeReservasWeb = {
+      casosDeUso: () => casos,
+      consultas: () => consultas,
+      respuesta: d.respuesta,
+    };
+    sinDatos(await ver(r.reservaId, a.ctx(), a.sucursal, cerrado));
+    const intento = await registrarLaEntrada(cerrado, a.ctx(), a.sucursal, { estadiaId: uno });
+    expect(intento.ok).toBe(false);
+    expect(await estadoDe(uno)).toBe("CONFIRMADA");
+    expect(await constancias(uno)).toBe(1);
+  });
+});

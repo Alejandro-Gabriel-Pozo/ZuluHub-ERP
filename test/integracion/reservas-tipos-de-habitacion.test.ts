@@ -693,6 +693,10 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       "reserva_persona_del_contexto",
       "reserva_numero_correlativo",
       "ocupacion_de_la_estadia",
+      // El cliente de la estadía y su anonimización (0178).
+      "estadia_cliente_fijo",
+      "estadia_anonimizacion_acotada",
+      "estadia_cliente_anonimizado",
       "categoria_persona_del_contexto",
       "categoria_nace_activa",
       "capacidad_persona_del_contexto",

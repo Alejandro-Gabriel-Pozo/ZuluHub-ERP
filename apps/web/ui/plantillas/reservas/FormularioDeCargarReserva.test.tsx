@@ -6,6 +6,7 @@ import { violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import { FormularioDeCargarReserva } from "./FormularioDeCargarReserva.cliente";
 import { armarElFormularioDeReserva, type DatosDeCargarReserva } from "./modelo-de-cargar-reserva";
+import type { PedidoDelAviso } from "./modelo-del-aviso-de-huesped";
 
 /**
  * «Cargar reserva» en Chromium real (maqueta v1, DEC-RES-043): «Guardar» se ofrece solo con el titular y cada tarjeta completa, cada tarjeta lista los productos de SU habitación y las camas de SU producto
@@ -62,14 +63,23 @@ const DATOS: DatosDeCargarReserva = {
 };
 const GENERICO = errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA");
 
+const sinAviso = () =>
+  vi.fn<(pedido: PedidoDelAviso) => Promise<boolean>>(() => Promise.resolve(false));
 const formulario = (
   accion: Mock<AccionDeFormulario> = vi.fn<AccionDeFormulario>(() =>
     Promise.resolve({ error: null }),
   ),
+  avisar: Mock<(pedido: PedidoDelAviso) => Promise<boolean>> = sinAviso(),
 ) => {
   const armado = armarElFormularioDeReserva(DATOS, { crearReserva: true });
   if (armado === null) throw new Error("el formulario tenía que salir");
-  return { accion, vista: <FormularioDeCargarReserva formulario={armado} accion={accion} /> };
+  return {
+    accion,
+    avisar,
+    vista: (
+      <FormularioDeCargarReserva formulario={armado} accion={accion} avisarSiYaSeAlojo={avisar} />
+    ),
+  };
 };
 const tarjeta = (n: number) => page.getByRole("group", { name: `Habitación ${n}` });
 const guardar = () => page.getByRole("button", { name: "Guardar" });
@@ -244,6 +254,88 @@ describe("FormularioDeCargarReserva", () => {
     await userEvent.click(page.getByRole("button", { name: "Cancelar" }));
     expect(router.push).toHaveBeenCalledWith("/reservas/calendario");
     expect(accion).not.toHaveBeenCalled();
+  });
+
+  it("al salir del teléfono se consulta UNA vez; volver a salir sin cambiar lo escrito no consulta de nuevo, y cambiarlo sí (a demanda: nada por tecla)", async () => {
+    const { avisar, vista } = formulario(undefined, sinAviso());
+    await render(vista);
+    const telefono = page.getByLabelText("Teléfono");
+    await userEvent.type(telefono, "299 4001234");
+    expect(avisar).not.toHaveBeenCalled();
+    await userEvent.tab();
+    await vi.waitFor(() => expect(avisar).toHaveBeenCalledTimes(1));
+    expect(avisar).toHaveBeenLastCalledWith({
+      documentoTipo: "",
+      documentoNumero: "",
+      telefono: "299 4001234",
+      email: "",
+    });
+    await userEvent.click(telefono);
+    await userEvent.tab();
+    expect(avisar).toHaveBeenCalledTimes(1);
+    await userEvent.fill(telefono, "299 4001235");
+    await userEvent.tab();
+    await vi.waitFor(() => expect(avisar).toHaveBeenCalledTimes(2));
+  });
+
+  it("el documento solo se consulta con tipo y número; el correo se consulta al salir de él", async () => {
+    const { avisar, vista } = formulario(undefined, sinAviso());
+    await render(vista);
+    await userEvent.type(page.getByLabelText("Número de documento"), "12345678");
+    await userEvent.tab();
+    expect(avisar).not.toHaveBeenCalled();
+    await userEvent.selectOptions(page.getByLabelText("Tipo de documento"), "DNI");
+    await userEvent.click(page.getByLabelText("Número de documento"));
+    await userEvent.tab();
+    await vi.waitFor(() => expect(avisar).toHaveBeenCalledTimes(1));
+    expect(avisar).toHaveBeenLastCalledWith({
+      documentoTipo: "DNI",
+      documentoNumero: "12345678",
+      telefono: "",
+      email: "",
+    });
+    await userEvent.fill(page.getByLabelText("Email"), " Ana@Ejemplo.com ");
+    await userEvent.tab();
+    await vi.waitFor(() => expect(avisar).toHaveBeenCalledTimes(2));
+    expect(avisar).toHaveBeenLastCalledWith({
+      documentoTipo: "DNI",
+      documentoNumero: "12345678",
+      telefono: "",
+      email: "Ana@Ejemplo.com",
+    });
+  });
+
+  it("el aviso aparece si la consulta da que sí, no impide guardar y desaparece al vaciar los campos", async () => {
+    const avisar = vi.fn<(pedido: PedidoDelAviso) => Promise<boolean>>(() => Promise.resolve(true));
+    await render(formulario(undefined, avisar).vista);
+    await completarElTitular();
+    const aviso = page.getByText("Este huésped ya se alojó antes");
+    expect(aviso.query()).toBeNull();
+    await userEvent.fill(page.getByLabelText("Teléfono"), "299 4001234");
+    await userEvent.tab();
+    await expect.element(aviso).toBeVisible();
+    expect(guardar().element().hasAttribute("disabled")).toBe(false);
+    await userEvent.fill(page.getByLabelText("Teléfono"), "");
+    await userEvent.tab();
+    await vi.waitFor(() => expect(aviso.query()).toBeNull());
+    expect(avisar).toHaveBeenCalledTimes(1);
+  });
+
+  it("si la consulta no da que sí no hay aviso; si falla se ignora en silencio: sin error y se puede guardar", async () => {
+    const avisar = vi.fn<(pedido: PedidoDelAviso) => Promise<boolean>>(() =>
+      Promise.reject(new Error("sin red")),
+    );
+    await render(formulario(undefined, avisar).vista);
+    await completarElTitular();
+    await userEvent.fill(page.getByLabelText("Teléfono"), "299 4001234");
+    await userEvent.tab();
+    await vi.waitFor(() => expect(avisar).toHaveBeenCalledTimes(1));
+    expect(page.getByText("Este huésped ya se alojó antes").query()).toBeNull();
+    expect(page.getByRole("alert").query()).toBeNull();
+    expect(guardar().element().hasAttribute("disabled")).toBe(false);
+    // Tras un fallo, salir de un campo del huésped (acá, del correo) vuelve a preguntar: es a demanda, no un reintento automático.
+    await userEvent.click(page.getByLabelText("Teléfono"));
+    await vi.waitFor(() => expect(avisar).toHaveBeenCalledTimes(2));
   });
 
   it("pasa axe con varias tarjetas, con el aviso de ocupantes y con el error", async () => {

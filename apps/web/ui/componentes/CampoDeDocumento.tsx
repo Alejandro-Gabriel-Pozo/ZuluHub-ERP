@@ -21,6 +21,8 @@ export type PropsDeCampoDeDocumento = Readonly<{
   /** El nombre con el que viaja en un formulario. Viaja el texto visible (con los guiones o los puntos): el servidor lo normaliza. */
   nombre?: string | undefined;
   error?: string | undefined;
+  /** Se llama al salir del campo, después de dejar el valor canónico (para pedir algo a demanda sin un botón). */
+  alSalir?: (() => void) | undefined;
   deshabilitado?: boolean;
 }>;
 
@@ -37,6 +39,7 @@ export function CampoDeDocumento({
   alCambiar,
   nombre,
   error,
+  alSalir: alSalirDelCampo,
   deshabilitado = false,
 }: PropsDeCampoDeDocumento) {
   const { entrada, visible, alEscribir, alPegar, alSalir } = useCampoFormateado(valor, alCambiar, {
@@ -69,7 +72,10 @@ export function CampoDeDocumento({
           spellCheck={false}
           value={visible}
           disabled={deshabilitado}
-          onBlur={alSalir}
+          onBlur={() => {
+            alSalir();
+            alSalirDelCampo?.();
+          }}
           onPaste={alPegar}
           onChange={alEscribir}
         />

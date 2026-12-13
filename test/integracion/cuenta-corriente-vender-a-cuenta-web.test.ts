@@ -217,7 +217,12 @@ describe.skipIf(base === null)(
         dato(await verElClienteParaVender(d, e.operador, e.sucursal, { clienteId: c }));
         const filas = await m.auditoria(e.empresa, "CUENTA_CORRIENTE_CONSULTADA_AL_VENDER");
         expect(filas.length).toBe(antes + 2);
-        expect(JSON.stringify(filas[filas.length - 1]?.despues)).not.toMatch(/monto|5000/);
+        // Las claves, no un regex contra el JSON: "despues" lleva un parteId y una sucursalId al azar
+        // que por pura coincidencia pueden contener la secuencia "5000" (regla "Pruebas sin azar", #909/#681).
+        expect(Object.keys(filas[filas.length - 1]?.despues ?? {}).sort()).toEqual([
+          "parteId",
+          "sucursalId",
+        ]);
       });
     });
   },

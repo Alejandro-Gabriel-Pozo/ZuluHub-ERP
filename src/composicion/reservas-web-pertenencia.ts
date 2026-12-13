@@ -70,3 +70,25 @@ export async function sonHabitacionesDeLaSucursal(
   const propias = new Set(habitaciones.valor.map((h) => h.habitacion.id));
   return ok(habitacionIds.every((id) => propias.has(id)));
 }
+
+/** ¿La estadía es de la sucursal de trabajo? Una de otra sucursal o de otra empresa es indistinguible de una que no existe (el error de la lectura sale como el genérico). Si no se puede leer, sale el error de la lectura. */
+export async function esEstadiaDeLaSucursal(
+  d: DependenciasDeReservasWeb,
+  contexto: ContextoOperativo,
+  sucursalId: string,
+  estadiaId: string,
+): Promise<Resultado<boolean, unknown>> {
+  const ficha = await d.consultas().verEstadia(contexto, { estadiaId });
+  return ficha.ok ? ok(ficha.valor.estadia.sucursalId === sucursalId) : ficha;
+}
+
+/** ¿La reserva es de la sucursal de trabajo? Una de otra sucursal o de otra empresa es indistinguible de una que no existe. Si no se puede leer, sale el error de la lectura. */
+export async function esReservaDeLaSucursal(
+  d: DependenciasDeReservasWeb,
+  contexto: ContextoOperativo,
+  sucursalId: string,
+  reservaId: string,
+): Promise<Resultado<boolean, unknown>> {
+  const ficha = await d.consultas().verReserva(contexto, { reservaId });
+  return ficha.ok ? ok(ficha.valor.reserva.sucursalId === sucursalId) : ficha;
+}

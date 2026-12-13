@@ -18,6 +18,7 @@ import {
   verLaCargaDeReserva,
   type CargaDeReservaParaLaPantalla,
 } from "../../../src/composicion/cargar-reserva-web";
+import { huespedYaSeAlojo } from "../../../src/composicion/huesped-recurrente-web";
 import {
   verElCalendario,
   type CalendarioParaLaPantalla,
@@ -71,7 +72,7 @@ export const dependencias: DependenciasDeReservasWeb = {
 export const nuevaClaveDeReservas = (): string => crypto.randomUUID();
 
 /** La sucursal con la que se trabaja: la que el servidor resuelve, `""` si ninguna (nunca «todas»). */
-async function sucursalDeTrabajo(contexto: ContextoOperativo): Promise<Respuesta<string>> {
+export async function sucursalDeTrabajo(contexto: ContextoOperativo): Promise<Respuesta<string>> {
   const sucursal = await sucursalDelPedido(contexto);
   return sucursal.ok ? { ok: true, dato: sucursal.dato.efectiva } : sucursal;
 }
@@ -146,7 +147,7 @@ const campos = (datos: FormData | undefined, nombres: readonly string[]): Record
  * Corre la acción en la sucursal de trabajo; con éxito vuelve a pedir LAS DOS pantallas (la de tipos cuenta las habitaciones de cada tipo y la de habitaciones muestra los tipos) y deja el
  * formulario sin error.
  */
-async function enLaSucursal(
+export async function enLaSucursal(
   hacer: (contexto: ContextoOperativo, sucursalId: string) => Promise<Respuesta<unknown>>,
   rutas: readonly string[] = [RUTA_DE_TIPOS_DE_HABITACION, RUTA_DE_HABITACIONES],
 ): Promise<ResultadoDeAccion> {
@@ -336,4 +337,28 @@ export function crearLaReservaDeReservas(
       ),
     [RUTA_DE_CALENDARIO],
   );
+}
+
+/**
+ * El aviso «Este huésped ya se alojó antes» de «Cargar reserva» (DEC-RES-045): un sí o un no, en la sucursal de trabajo y para la empresa de la persona (la pone `conLaEmpresa`). Solo lee: sin
+ * `revalidatePath`. Es una ayuda: cualquier fallo (sin sesión, sin permiso, sin sucursal, error) sale como «no», sin detalle.
+ */
+export async function avisarSiElHuespedYaSeAlojo(datos: {
+  documentoTipo: string;
+  documentoNumero: string;
+  telefono: string;
+  email: string;
+}): Promise<boolean> {
+  const respuesta = await conLaEmpresa(async (contexto) => {
+    const sucursal = await sucursalDeTrabajo(contexto);
+    return sucursal.ok
+      ? huespedYaSeAlojo(dependencias, contexto, sucursal.dato, {
+          ...(datos.documentoTipo === "" ? {} : { documentoTipo: datos.documentoTipo }),
+          ...(datos.documentoNumero === "" ? {} : { documentoNumero: datos.documentoNumero }),
+          ...(datos.telefono === "" ? {} : { telefono: datos.telefono }),
+          ...(datos.email === "" ? {} : { email: datos.email }),
+        })
+      : sucursal;
+  });
+  return respuesta.ok && respuesta.dato.yaSeAlojo;
 }

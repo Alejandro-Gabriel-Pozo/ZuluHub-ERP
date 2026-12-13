@@ -45,6 +45,7 @@ export const factura: FacturaParaAnular = {
     },
   ],
   acreditado: "75000.00",
+  acreditacion: "PARCIAL",
 };
 export const facturaC: FacturaParaAnular = {
   ...factura,
@@ -55,6 +56,7 @@ export const facturaC: FacturaParaAnular = {
   receptor: { nombre: "Marta Gómez", documento: { tipo: "DNI", numero: "23456789" } },
   notasQueLoCitan: [],
   acreditado: "0.00",
+  acreditacion: "NINGUNA",
 };
 
 export const listo: Respuesta<{ comprobanteId: string }> = {

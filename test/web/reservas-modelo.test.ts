@@ -44,6 +44,12 @@ const TODAS: OfertasDeLaPantalla = {
   desactivarCama: true,
   reactivarCama: true,
   crearReserva: true,
+  registrarEntrada: true,
+  registrarSalida: true,
+  noSePresento: true,
+  cancelarEstadia: true,
+  editarEstadia: true,
+  crearCliente: true,
 };
 const DOBLE: CapacidadDeLaLista = {
   maximoAdultos: 2,

@@ -21,11 +21,15 @@ import estilos from "./PantallasDelDirectorio.module.css";
 import { RUTA_DE_CLIENTES } from "./modelo-de-directorio";
 import type { FormularioDeParteArmado } from "./modelo-de-formulario-de-parte";
 import { sinReiniciar } from "../../patrones/sin-reinicio";
+import { irA } from "../../navegacion/ir-a";
+import { rutaDeVueltaValida, volverCon } from "../../navegacion/ruta-de-vuelta";
 
 /** Lo que vuelve de guardar (la misma forma que `ResultadoDeGuardarLaParte` de `servidor/directorio.ts`): el error ya traducido, si quedó guardada y las partes parecidas. */
 export type ResultadoDelFormularioDeParte = Readonly<{
   error: ErrorPublico | null;
   guardada: boolean;
+  /** La parte guardada cuando `guardada`; `null` si no. */
+  parteId: string | null;
   duplicados: readonly Readonly<{ parteId: string; nombre: string }>[];
 }>;
 
@@ -38,12 +42,19 @@ export type PropsDeFormularioDeParte = Readonly<{
   ) => Promise<ResultadoDelFormularioDeParte>;
   /** «Desactivar» o «Reactivar» ligada a la parte (solo al editar); `null` en el alta. */
   accionDeEstado: AccionDeFormulario | null;
+  /** Adónde vuelve la pantalla al guardar el alta (ya validada con `rutaDeVueltaValida`; se le suma `parteId`); `null` o ausente: a la lista de siempre. */
+  rutaDeVuelta?: string | null;
 }>;
 
 /** Los campos a los que un error puede apuntarse (los que muestran su propio error). */
 const CAMPOS = ["nombre", "documentoNumero", "email", "telefono"];
 
-const INICIAL: ResultadoDelFormularioDeParte = { error: null, guardada: false, duplicados: [] };
+const INICIAL: ResultadoDelFormularioDeParte = {
+  error: null,
+  guardada: false,
+  parteId: null,
+  duplicados: [],
+};
 
 const esTipoConFormato = (tipo: string): tipo is TipoDeDocumentoDeIdentidad =>
   ["CUIT", "CUIL", "CDI", "DNI", "PASAPORTE"].includes(tipo);
@@ -59,6 +70,7 @@ export function FormularioDeParte({
   formulario,
   accion,
   accionDeEstado,
+  rutaDeVuelta = null,
 }: PropsDeFormularioDeParte) {
   const [resultado, enviar, enviando] = useActionState(accion, INICIAL);
   const [naturaleza, setNaturaleza] = useState<string>(formulario.naturaleza.valorInicial);
@@ -81,8 +93,15 @@ export function FormularioDeParte({
   const [nota, setNota] = useState(formulario.nota.valorInicial);
 
   useEffect(() => {
-    if (resultado.guardada) window.location.assign(RUTA_DE_CLIENTES);
-  }, [resultado.guardada]);
+    if (!resultado.guardada) return;
+    // Con una ruta de vuelta válida y la parte guardada se vuelve a quien mandó a crearla, con su id; si no, a la lista.
+    const vuelta = rutaDeVueltaValida(rutaDeVuelta);
+    irA(
+      vuelta !== null && resultado.parteId !== null
+        ? volverCon(vuelta, "parteId", resultado.parteId)
+        : RUTA_DE_CLIENTES,
+    );
+  }, [resultado.guardada, resultado.parteId, rutaDeVuelta]);
 
   const esPersona = naturaleza === "HUMANA";
   const opcionesDeTipo = formulario.documentoTipo.opciones[esPersona ? "HUMANA" : "JURIDICA"];
