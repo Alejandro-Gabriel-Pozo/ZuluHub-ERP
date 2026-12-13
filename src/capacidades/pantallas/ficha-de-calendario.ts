@@ -88,6 +88,12 @@ export const FICHA_DE_CALENDARIO = {
       hace: { navega: "/reservas/cargar-reserva" },
       sinPermiso: "AUSENTE",
     },
+    {
+      id: "ver_reserva",
+      texto: "reservas.reserva.ver_reserva",
+      hace: { navega: "/reservas/reserva" },
+      sinPermiso: "AUSENTE",
+    },
   ],
   estados: { ERROR: "GENERICO", SIN_PERMISO: "GENERICO" },
   textos: {
@@ -105,6 +111,16 @@ export const FICHA_DE_CALENDARIO = {
     "reservas.calendario.mes": de("enlace de la vista"),
     "reservas.calendario.bloquear": de("enlace a la pantalla «Bloqueos»"),
     "reservas.calendario.nueva_reserva": de("enlace a la pantalla «Cargar reserva»"),
+    // «Ver reserva» (DEC-RES-046): lo agregó la pantalla «Reserva» y su fuente es la de esa maqueta.
+    "reservas.reserva.ver_reserva": {
+      usos: ["enlace de la ventana de una reserva (VentanasDelCalendario.tsx)"],
+      fuente: {
+        decidio:
+          "el dueño, 13/12/2026: la maqueta «Reserva» v1 de Reservas y sus textos (DEC-RES-046)",
+        donde:
+          "Pedernal-docs: maqueta «Reserva v1» (13/12/2026, artifact BsLjgELmycG9VnkWYrcLXc) y arquitectura/decisiones/registro/DEC-RES-046.json del repositorio de código",
+      },
+    },
     "reservas.calendario.ocupacion_de_hoy": de(USO_DEL_MODELO, "cuadro de arriba"),
     "reservas.calendario.llegadas_hoy": de(USO_DEL_MODELO, "cuadro de arriba"),
     "reservas.calendario.salidas_hoy": de(USO_DEL_MODELO, "cuadro de arriba"),

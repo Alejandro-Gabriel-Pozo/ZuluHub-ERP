@@ -6,8 +6,7 @@ import type {
 import estilos from "./Calendario.module.css";
 
 /**
- * Lo que muestra cada ventana del «Calendario» (maqueta v8; DEC-RES-041): el resumen del día, una reserva y un bloqueo. SOLO MUESTRAN datos: ninguna lleva botones de acción (las pantallas de
- * la reserva, el cobro y la entrada todavía no existen); el bloqueo lleva el enlace a «Bloqueos», que sí existe. Sin textos propios: todos llegan resueltos.
+ * Lo que muestra cada ventana del «Calendario» (maqueta v8; DEC-RES-041): el resumen del día, una reserva y un bloqueo. SOLO MUESTRAN datos: ninguna lleva botones de acción; la reserva lleva el enlace «Ver reserva» (DEC-RES-046) y el bloqueo, el enlace a «Bloqueos». Sin textos propios: todos llegan resueltos.
  */
 
 export function CuerpoDelResumen({ resumen }: Readonly<{ resumen: ResumenDelDia }>) {
@@ -46,6 +45,13 @@ export function CuerpoDeLaReserva({ barra }: Readonly<{ barra: BarraDelCalendari
       <p>{v.habitacion}</p>
       {v.armadoYCama === null ? null : <p>{v.armadoYCama}</p>}
       <p>{v.fechas}</p>
+      {v.enlace === null ? null : (
+        <p>
+          <a className={estilos["enlace"]} href={v.enlace.href}>
+            {v.enlace.texto}
+          </a>
+        </p>
+      )}
     </div>
   );
 }

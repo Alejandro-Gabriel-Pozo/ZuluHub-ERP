@@ -1,0 +1,218 @@
+import { errorDeCodigo } from "../../../../../src/capacidades/experiencia/respuesta";
+import { TOPE_DE_CARACTERES_DEL_MOTIVO_DE_CANCELACION } from "../../../../../src/primitivas/texto/motivo-de-cancelacion-de-estadia";
+import { describe, expect, it, vi, type Mock } from "vitest";
+import { render } from "vitest-browser-react";
+import { page, userEvent } from "vitest/browser";
+import { violacionesDeAccesibilidad } from "../../pruebas/ayudas";
+import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
+import type { AccionesLigadas } from "./AccionesDeLaHabitacion.cliente";
+import { armarLaReserva, type DatosDeLaReserva } from "./modelo-de-la-reserva";
+import type { OfertasDeLaPantalla } from "./modelo-de-reservas";
+import { PantallaDeLaReserva } from "./PantallaDeLaReserva";
+
+/**
+ * «Reserva» en Chromium real (maqueta v1, DEC-RES-046): el huésped y una tarjeta por habitación; cada estado muestra SUS botones y solo con el permiso de cada acción; «Registrar entrada», «No se
+ * presentó» y «Registrar salida» mandan su acción al tocarlas (un doble toque manda una), «Cancelar» abre una ventana que exige el motivo (el botón que envía sale apagado sin él), respeta el tope de la
+ * primitiva y manda el motivo; «Volver» cierra sin enviar; un rechazo del servidor sale con el mensaje general y deja la pantalla como estaba; y todo pasa axe.
+ * Previene: un botón que el estado no permite, una cancelación sin motivo, un motivo más largo que el tope y una acción mandada dos veces por un doble toque.
+ */
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
+
+const TODAS: Partial<OfertasDeLaPantalla> = {
+  registrarEntrada: true,
+  registrarSalida: true,
+  noSePresento: true,
+  cancelarEstadia: true,
+};
+const habitacion = (h: Partial<DatosDeLaReserva["habitaciones"][number]>) => ({
+  id: "e1",
+  habitacion: "101",
+  estado: "CONFIRMADA" as const,
+  tipo: "Estándar Doble",
+  armado: "Doble matrimonial",
+  cama: null,
+  entrada: "2026-12-12",
+  salida: "2026-12-15",
+  noches: 3,
+  adultos: 2,
+  menores: 0,
+  motivoDeCancelacion: null,
+  ...h,
+});
+const DATOS: DatosDeLaReserva = {
+  id: "r1",
+  numero: 17,
+  huesped: {
+    titular: "Pérez, Ana",
+    documentoTipo: "DNI",
+    documentoNumero: "30123456",
+    telefono: "+54 9 299 412-3456",
+    email: "ana.perez@correo.com",
+    nota: "Llegan tarde, después de las 22.",
+  },
+  habitaciones: [
+    habitacion({}),
+    habitacion({ id: "e2", habitacion: "102", estado: "EN_CASA" }),
+    habitacion({ id: "e3", habitacion: "103", estado: "FINALIZADA" }),
+    habitacion({
+      id: "e4",
+      habitacion: "201",
+      estado: "CANCELADA",
+      motivoDeCancelacion: "El huésped avisó que no viaja.",
+    }),
+    habitacion({ id: "e5", habitacion: "202", estado: "NO_SHOW" }),
+  ],
+};
+const GENERICO = errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA");
+
+type Acciones = Record<"entrada" | "salida" | "no_show" | "cancelar", Mock<AccionDeFormulario>>;
+const acciones = (
+  resultado: Awaited<ReturnType<AccionDeFormulario>> = { error: null },
+): Acciones => ({
+  entrada: vi.fn<AccionDeFormulario>(() => Promise.resolve(resultado)),
+  salida: vi.fn<AccionDeFormulario>(() => Promise.resolve(resultado)),
+  no_show: vi.fn<AccionDeFormulario>(() => Promise.resolve(resultado)),
+  cancelar: vi.fn<AccionDeFormulario>(() => Promise.resolve(resultado)),
+});
+const pantalla = (
+  ofertas: Partial<OfertasDeLaPantalla>,
+  a: Acciones,
+  datos: DatosDeLaReserva = DATOS,
+) => {
+  const reserva = armarLaReserva(datos, ofertas);
+  const ligadas: Record<string, AccionesLigadas> = {};
+  for (const t of reserva.habitaciones.tarjetas) {
+    ligadas[t.id] = Object.fromEntries(t.botones.map((b) => [b.accion, a[b.accion]]));
+  }
+  return <PantallaDeLaReserva reserva={reserva} acciones={ligadas} />;
+};
+const tarjeta = (nombre: string) =>
+  page.getByRole("listitem").filter({ hasText: `Habitación ${nombre}` });
+
+describe("PantallaDeLaReserva", () => {
+  it("muestra el huésped y una tarjeta por habitación con su estado, producto, fechas y personas; en la cancelada, el motivo; sin dinero", async () => {
+    await render(pantalla(TODAS, acciones()));
+    await expect.element(page.getByRole("heading", { name: "Huésped" })).toBeVisible();
+    await expect.element(page.getByText("DNI 30123456")).toBeVisible();
+    await expect.element(page.getByText("Llegan tarde, después de las 22.")).toBeVisible();
+    await expect
+      .element(tarjeta("101").getByText("Estándar Doble · Doble matrimonial"))
+      .toBeVisible();
+    await expect
+      .element(
+        tarjeta("101").getByText(
+          "Entrada 12/12/2026 · Salida 15/12/2026 · 3 noches · Adultos 2 · Menores 0",
+        ),
+      )
+      .toBeVisible();
+    await expect.element(tarjeta("101").getByText("Confirmada")).toBeVisible();
+    await expect.element(tarjeta("102").getByText("En la casa")).toBeVisible();
+    await expect.element(tarjeta("103").getByText("Finalizada")).toBeVisible();
+    await expect.element(tarjeta("201").getByText("Cancelada")).toBeVisible();
+    await expect
+      .element(tarjeta("201").getByText("Motivo: El huésped avisó que no viaja."))
+      .toBeVisible();
+    await expect.element(tarjeta("202").getByText("No se presentó")).toBeVisible();
+    expect(document.body.textContent).not.toContain("$");
+  });
+
+  it("cada estado ofrece SUS botones: confirmada, tres; en la casa, uno; las demás solo se miran", async () => {
+    await render(pantalla(TODAS, acciones()));
+    const nombres = (n: string) =>
+      tarjeta(n)
+        .getByRole("button")
+        .elements()
+        .map((b) => b.textContent);
+    expect(nombres("101")).toEqual(["Registrar entrada", "No se presentó", "Cancelar"]);
+    expect(nombres("102")).toEqual(["Registrar salida"]);
+    for (const n of ["103", "201", "202"]) expect(nombres(n)).toEqual([]);
+  });
+
+  it("sin permisos no hay ningún botón, y con solo uno sale solo ese", async () => {
+    const sin = await render(pantalla({}, acciones()));
+    expect(page.getByRole("button").elements()).toEqual([]);
+    await sin.unmount();
+    await render(pantalla({ noSePresento: true }, acciones()));
+    expect(
+      page
+        .getByRole("button")
+        .elements()
+        .map((b) => b.textContent),
+    ).toEqual(["No se presentó"]);
+  });
+
+  it("«Registrar entrada», «No se presentó» y «Registrar salida» mandan su acción; un doble toque manda una", async () => {
+    const a = acciones();
+    await render(pantalla(TODAS, a));
+    await userEvent.dblClick(tarjeta("101").getByRole("button", { name: "Registrar entrada" }));
+    await vi.waitFor(() => expect(a.entrada).toHaveBeenCalledTimes(1));
+    await userEvent.click(tarjeta("101").getByRole("button", { name: "No se presentó" }));
+    await vi.waitFor(() => expect(a.no_show).toHaveBeenCalledTimes(1));
+    await userEvent.click(tarjeta("102").getByRole("button", { name: "Registrar salida" }));
+    await vi.waitFor(() => expect(a.salida).toHaveBeenCalledTimes(1));
+    expect(a.cancelar).not.toHaveBeenCalled();
+  });
+
+  it("un rechazo del servidor sale con el mensaje general y deja la tarjeta como estaba", async () => {
+    const a = acciones({ error: GENERICO });
+    await render(pantalla(TODAS, a));
+    await userEvent.click(tarjeta("101").getByRole("button", { name: "Registrar entrada" }));
+    await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
+    await expect.element(tarjeta("101").getByText("Confirmada")).toBeVisible();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("«Cancelar» abre la ventana con el motivo: sin motivo no se puede confirmar, el campo respeta el tope y se manda el motivo", async () => {
+    const a = acciones();
+    await render(pantalla(TODAS, a));
+    await userEvent.click(tarjeta("101").getByRole("button", { name: "Cancelar" }));
+    const ventana = page.getByRole("dialog", { name: "Cancelar · Habitación 101" });
+    await expect.element(ventana).toBeVisible();
+    const confirmar = ventana.getByRole("button", { name: "Cancelar", exact: true });
+    const motivo = ventana.getByLabelText("Motivo");
+    expect(confirmar.element().hasAttribute("disabled")).toBe(true);
+    expect(motivo.element().getAttribute("maxlength")).toBe(
+      String(TOPE_DE_CARACTERES_DEL_MOTIVO_DE_CANCELACION),
+    );
+    await userEvent.fill(motivo, "   ");
+    expect(confirmar.element().hasAttribute("disabled")).toBe(true);
+    await userEvent.fill(motivo, "El huésped avisó que no viaja");
+    expect(confirmar.element().hasAttribute("disabled")).toBe(false);
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    await userEvent.click(confirmar);
+    await vi.waitFor(() => expect(a.cancelar).toHaveBeenCalledTimes(1));
+    const datos = a.cancelar.mock.calls[0]?.[1];
+    expect(datos?.get("motivo")).toBe("El huésped avisó que no viaja");
+    await expect.element(ventana).not.toBeInTheDocument();
+  });
+
+  it("«Volver» cierra la ventana sin mandar nada; un rechazo deja la ventana abierta con el error y lo escrito", async () => {
+    const a = acciones();
+    await render(pantalla(TODAS, a));
+    await userEvent.click(tarjeta("101").getByRole("button", { name: "Cancelar" }));
+    const ventana = page.getByRole("dialog", { name: "Cancelar · Habitación 101" });
+    await userEvent.fill(ventana.getByLabelText("Motivo"), "No viaja");
+    await userEvent.click(ventana.getByRole("button", { name: "Volver" }));
+    await expect.element(ventana).not.toBeInTheDocument();
+    expect(a.cancelar).not.toHaveBeenCalled();
+  });
+
+  it("si el servidor rechaza la cancelación, la ventana sigue abierta con el mensaje general y lo escrito", async () => {
+    const a = acciones({ error: GENERICO });
+    await render(pantalla(TODAS, a));
+    await userEvent.click(tarjeta("101").getByRole("button", { name: "Cancelar" }));
+    const ventana = page.getByRole("dialog", { name: "Cancelar · Habitación 101" });
+    await userEvent.fill(ventana.getByLabelText("Motivo"), "No viaja");
+    await userEvent.click(ventana.getByRole("button", { name: "Cancelar", exact: true }));
+    await expect.element(ventana.getByText("Esta acción no está permitida")).toBeVisible();
+    expect((ventana.getByLabelText("Motivo").element() as HTMLInputElement).value).toBe("No viaja");
+  });
+
+  it("pasa axe con todos los botones, y con la ventana abierta", async () => {
+    await render(pantalla(TODAS, acciones()));
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    await userEvent.click(tarjeta("101").getByRole("button", { name: "Cancelar" }));
+    await expect.element(page.getByRole("dialog")).toBeVisible();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+});

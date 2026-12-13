@@ -772,5 +772,48 @@
       "decision": "DEC-RES-043"
     },
     "marcadores": ["n", "m"]
+  },
+  "reservas.reserva.titulo": {
+    "porDefecto": "Reserva N.º {numero}",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-046"
+    },
+    "marcadores": ["numero"]
+  },
+  "reservas.reserva.ver_reserva": {
+    "porDefecto": "Ver reserva",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-046"
+    }
+  },
+  "reservas.reserva.registrar_entrada": {
+    "porDefecto": "Registrar entrada",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-046"
+    }
+  },
+  "reservas.reserva.registrar_salida": {
+    "porDefecto": "Registrar salida",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-046"
+    }
+  },
+  "reservas.reserva.no_se_presento": {
+    "porDefecto": "No se presentó",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-046"
+    }
+  },
+  "reservas.reserva.cancelada": {
+    "porDefecto": "Cancelada",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-046"
+    }
   }
 }
