@@ -184,7 +184,9 @@ describe.skipIf(base === null)("migración 0178: reversión y concurrencia", () 
       try {
         acepta(await s1.intentar(vincular, [abierta, primera]));
         await c.query("begin");
-        const pid = Number((await c.query("select pg_backend_pid() as pid")).rows[0]?.pid);
+        const pid = Number(
+          (await c.query<{ pid: number }>("select pg_backend_pid() as pid")).rows[0]?.pid,
+        );
         const anonimiza = c.query(ANONIMIZAR_PARTE, [primera]);
         expect(await esperarBloqueo(c2, pid)).toBe(true);
         expect((await s1.confirmar()).ok).toBe(true);
@@ -193,7 +195,10 @@ describe.skipIf(base === null)("migración 0178: reversión y concurrencia", () 
       } finally {
         await s1.cerrar();
       }
-      const a = await c.query("select parte_id from estadia where id = $1", [abierta]);
+      const a = await c.query<{ parte_id: string | null }>(
+        "select parte_id from estadia where id = $1",
+        [abierta],
+      );
       expect(a.rows[0]?.parte_id).toBe(primera);
 
       // 2) La anonimización va primero: el vínculo espera, ve la parte anonimizada y se rechaza.
@@ -209,7 +214,10 @@ describe.skipIf(base === null)("migración 0178: reversión y concurrencia", () 
       } finally {
         await s2.cerrar();
       }
-      const b = await c.query("select parte_id from estadia where id = $1", [otraAbierta]);
+      const b = await c.query<{ parte_id: string | null }>(
+        "select parte_id from estadia where id = $1",
+        [otraAbierta],
+      );
       expect(b.rows[0]?.parte_id).toBeNull();
     } finally {
       await c2.end();
