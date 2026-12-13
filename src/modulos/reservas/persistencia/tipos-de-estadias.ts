@@ -101,6 +101,9 @@ export type EstadiaDeLaLista = Estadia &
  * una habitación se superpongan (exclusión) y que una estadía quede sin sus noches o con otras (control diferido al confirmar): quien inserta una ocupación sobre noches ocupadas recibe esa
  * violación, no una lectura previa. Cada cambio de estado es un `UPDATE` condicionado al estado de partida (0 filas = ya no estaba así, nunca un éxito); no se borra nada.
  */
+/** Qué pasó al vincular una estadía con un cliente (0178). */
+export type ResultadoDeVincularEstadia = "VINCULADA" | "YA_ESTABA" | "OTRA_PARTE" | "NO_EXISTE";
+
 export interface RepositorioDeEstadias {
   /** `undefined` si ya había una estadía con ese id. */
   insertar(empresa: EmpresaId, alta: AltaDeEstadia): Promise<Estadia | undefined>;
@@ -111,6 +114,20 @@ export interface RepositorioDeEstadias {
   delaReserva(empresa: EmpresaId, reservaId: string): Promise<readonly Estadia[]>;
   /** La estadía tomada `FOR UPDATE`: dos cambios a la vez sobre ella se serializan. */
   bloquear(empresa: EmpresaId, id: string): Promise<Estadia | null>;
+  /**
+   * Fija el cliente de la estadía (0178), en cualquier estado: `VINCULADA` si no tenía, `YA_ESTABA` si ya era esa misma parte, `OTRA_PARTE` si ya tenía otra (la base no deja pisarla),
+   * `NO_EXISTE` si no hay estadía de esa empresa. Lee la estadía `FOR UPDATE` antes de decidir. Una parte de otra empresa o inexistente la rechaza la base (`estadia_parte_fkey`).
+   */
+  vincularConCliente(
+    empresa: EmpresaId,
+    id: string,
+    parteId: string,
+  ): Promise<ResultadoDeVincularEstadia>;
+  /**
+   * Vacía los datos personales (titular, teléfono, correo, documento y nota) de TODAS las estadías vinculadas a la parte que todavía no se vaciaron, de cualquier estado, y deja
+   * `anonimizada_en`. Devuelve cuántas; repetirlo no toca nada (0).
+   */
+  anonimizarDeLaParte(empresa: EmpresaId, parteId: string, ahora: Date): Promise<number>;
   /** Los tramos vigentes de la estadía, por noche. */
   ocupacionesVigentes(
     empresa: EmpresaId,

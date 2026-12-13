@@ -11,6 +11,7 @@ import {
   type RepositorioDeSesiones,
 } from "../modulos/caja/publico";
 import { crearRepositoriosDeCompras, type RepositoriosDeCompras } from "../modulos/compras/publico";
+import { crearPasoDeAnonimizacionDeReservas } from "../modulos/reservas/publico";
 import {
   crearRepositorioDeCuentasDeClientes,
   type CuentaDelClienteDb,
@@ -253,8 +254,8 @@ export type PasoDeCopiaDeParte = (
 
 /**
  * Las copias de la parte que se vacían en la misma transacción: los pasos de los módulos que las guardan, en orden; el primero que falla corta y la
- * transacción entera se revierte. Hoy no hay ninguno: compras y fiscal conservan la copia impresa de sus comprobantes por obligación fiscal, ventas no guarda datos
- * personales por su cuenta y `reservas` todavía no existe (cuando exista suma su paso `anonimizarCopiasDeParteEnTx` acá).
+ * transacción entera se revierte. Hoy hay uno: el de `reservas` (las estadías vinculadas a la parte; migración 0178). Compras y fiscal conservan la copia impresa de sus
+ * comprobantes por obligación fiscal y ventas no guarda datos personales por su cuenta: no suman paso.
  */
 export function crearCopiasDePartes(pasos: readonly PasoDeCopiaDeParte[] = []): CopiasDePartes {
   return {
@@ -291,7 +292,7 @@ export function armarAnonimizacionDePartesEnTx(
       impedimentos: crearImpedimentosDeAnonimizacion(
         fuentesDeLaTransaccion(db, REGISTRO_DE_FUENTES),
       ),
-      copias: crearCopiasDePartes(),
+      copias: crearCopiasDePartes([crearPasoDeAnonimizacionDeReservas(db)]),
     },
   };
 }

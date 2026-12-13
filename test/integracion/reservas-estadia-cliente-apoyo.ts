@@ -18,7 +18,10 @@ const idDe = (r: Intento): string => {
 };
 
 /** Un cliente de la empresa del mundo, confirmado con el dueño de la base (el rol de la aplicación no da de alta partes: eso lo hace el módulo de clientes). */
-export async function crearParte(dueno: pg.Client, mundo: Mundo): Promise<string> {
+export async function crearParte(
+  dueno: pg.Client,
+  mundo: Pick<Mundo, "empresa" | "persona">,
+): Promise<string> {
   const id = randomUUID();
   await dueno.query(
     `insert into parte (id, empresa_id, idempotencia_alta, naturaleza, nombre, documento_tipo, documento_numero, creado_por)

@@ -8,6 +8,10 @@ export {
   type RepositoriosDeReservas,
 } from "./persistencia/repositorios-de-reservas";
 export { ERRORES_DE_RESERVAS_POR_RESTRICCION } from "./persistencia/errores-por-restriccion";
+export {
+  crearPasoDeAnonimizacionDeReservas,
+  type PasoDeAnonimizacionDeReservas,
+} from "./persistencia/paso-de-anonimizacion";
 export type { ReservasDb } from "./persistencia/esquema";
 export type { DependenciasDeReservas, TxDeReservas } from "./casos-de-uso/contrato";
 export type { ErrorDeReservas } from "./casos-de-uso/errores";

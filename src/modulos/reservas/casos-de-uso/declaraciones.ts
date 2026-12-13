@@ -6,6 +6,7 @@ const DE_LOS_BLOQUEOS = "test/integracion/reservas-bloqueos.test.ts";
 const DE_LAS_RESERVAS = "test/integracion/reservas-reservas.test.ts";
 const DE_LAS_ESTADIAS = "test/integracion/reservas-estadias.test.ts";
 const DE_LOS_ARMADOS = "test/integracion/reservas-armados.test.ts";
+const DEL_CLIENTE_DE_LA_ESTADIA = "test/integracion/reservas-estadia-cliente.test.ts";
 
 /**
  * Los casos de uso de los tipos de habitación, las habitaciones (Reservas, PR-1), los bloqueos y las estadías y la acción que cada uno exige al guard (cruce X1 de ADR-003), con cómo se repite sin duplicar
@@ -320,6 +321,16 @@ export const DECLARACIONES = {
       prueba: {
         archivo: DE_LOS_ARMADOS,
         it: "cambiar el armado y la cama de una estadía a lo que ya tiene devuelve yaEstaba sin escribir ni auditar, aunque la versión sea vieja",
+      },
+    },
+  },
+  vincularEstadiaConCliente: {
+    accion: "estadias.editar",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: DEL_CLIENTE_DE_LA_ESTADIA,
+        it: "repetir el mismo vínculo devuelve yaEstaba sin escribir ni auditar de nuevo",
       },
     },
   },

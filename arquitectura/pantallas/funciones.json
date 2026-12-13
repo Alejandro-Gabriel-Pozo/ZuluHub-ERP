@@ -2709,6 +2709,12 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/habitaciones"
     },
+    "reservas.vincularEstadiaConCliente": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Cliente de la estadía (13/12/2026): el servidor nace primero (migración 0178 y su caso de uso); la elección del cliente en la ficha de la estadía se construye en el tramo siguiente, con su ficha y su recorrido.",
+      "tramo": "Pantallas de estadías de Reservas: cliente de la estadía (tras 0178).",
+      "vence": "2027-03-10"
+    },
     "reservas.cambiarArmadoDeLaEstadia": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "Armados y camas de Reservas (12/12/2026): el servidor nace primero (migración 0175); las pantallas de armados, camas y su elección al cargar la reserva se construyen en el tramo siguiente, con su ficha y su recorrido.",
