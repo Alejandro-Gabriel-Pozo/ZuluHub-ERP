@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nonceDe, politicaDeContenido } from "./cabeceras";
+import { nonceDe, politicaDeContenido, RUTA_DEL_REPORTE_DE_CSP } from "./cabeceras";
 import {
   ENCABEZADO_DE_NONCE,
   HOST_DESCONOCIDO,
@@ -382,10 +382,10 @@ describe("decidirPuerta: /api solo en un host APP", () => {
   );
 });
 
-describe("rutas de sistema: el cron y la salud responden en cualquier host", () => {
-  const DE_SISTEMA = ["/api/trabajos/cron", "/api/salud"];
+describe("rutas de sistema: el cron, la salud y el reporte de CSP responden en cualquier host", () => {
+  const DE_SISTEMA = ["/api/trabajos/cron", "/api/salud", RUTA_DEL_REPORTE_DE_CSP];
 
-  it("la lista es cerrada y exacta: exactamente estas dos, congelada", () => {
+  it("la lista es cerrada y exacta: exactamente estas tres, congelada", () => {
     expect([...RUTAS_DE_SISTEMA]).toEqual(DE_SISTEMA);
     expect(Object.isFrozen(RUTAS_DE_SISTEMA)).toBe(true);
   });
@@ -407,6 +407,11 @@ describe("rutas de sistema: el cron y la salud responden en cualquier host", () 
     "/api/salud%2f",
     "/api/salud ",
     " /api/salud",
+    "/api/seguridad",
+    "/api/seguridad/reporte-csp/",
+    "/api/seguridad/reporte-csp/x",
+    "/api/seguridad/reporte-cspx",
+    "/API/seguridad/reporte-csp",
     "/",
     "",
   ])("esRutaDeSistema(%j)", (ruta) => {
