@@ -94,6 +94,7 @@ describe("ficha de la pantalla «reserva»", () => {
     for (const b of ficha.botones) if ("envia" in b.hace) expect(acciones).toContain(b.hace.envia);
     expect(ficha.botones.map((b) => ("envia" in b.hace ? b.hace.envia : null)).sort()).toEqual([
       "estadias.cancelar",
+      "estadias.editar",
       "estadias.marcar_no_show",
       "estadias.registrar_entrada",
       "estadias.registrar_salida",

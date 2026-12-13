@@ -9,6 +9,7 @@ import {
   verLaReserva,
   type ReservaParaLaPantalla,
 } from "../../../src/composicion/reserva-web";
+import { vincularLaReservaConElCliente } from "../../../src/composicion/reserva-cliente-web";
 import { RUTA_DE_CALENDARIO, RUTA_DE_RESERVA } from "../ui/plantillas/reservas/rutas-de-reservas";
 import type { ResultadoDeAccion } from "./acciones";
 import { dependencias, enLaSucursal, sucursalDeTrabajo } from "./reservas";
@@ -62,6 +63,21 @@ export function cancelarLaEstadia(estadiaId: string, datos: FormData): Promise<R
         estadiaId,
         motivo: textoDe(datos, "motivo"),
       }),
+    POR_UNA_ESTADIA,
+  );
+}
+
+/**
+ * Vincula con el cliente (el que se acaba de crear en Clientes) todas las habitaciones de la reserva que aún no tienen uno (DEC-RES-048). Nada viene del navegador más que los dos ids: la
+ * composición los valida como identificadores y el caso de uso decide el permiso, la empresa y la sucursal. Repetirla es inocuo (`yaEstaba`). Con éxito, la reserva y el Calendario se vuelven a pedir.
+ */
+export function vincularLaReservaConElClienteDeReservas(
+  reservaId: string,
+  parteId: string,
+): Promise<ResultadoDeAccion> {
+  return enLaSucursal(
+    (contexto, sucursalId) =>
+      vincularLaReservaConElCliente(dependencias, contexto, sucursalId, { reservaId, parteId }),
     POR_UNA_ESTADIA,
   );
 }

@@ -8,6 +8,7 @@ import {
 } from "../../../../../src/primitivas/identificacion-fiscal/documento";
 import { PROVINCIAS } from "../../../../../src/primitivas/domicilio/provincias";
 import { CLAVE_DE_CONDICION, CLAVE_DE_DOCUMENTO } from "../facturacion/modelo-de-emision";
+import { SIN_PRECARGA, type PrecargaDeParte } from "./precarga-de-parte";
 import {
   RUTA_DE_CLIENTES,
   puede,
@@ -95,13 +96,15 @@ export function nombreDeLaFicha(ficha: FichaDeParte): string {
 
 /**
  * El formulario: para una parte nueva, en blanco con la naturaleza «Persona» y el tipo CUIT (el primero de la maqueta); con `rolInicial`, la casilla de ese rol nace tildada (se llega desde
- * el filtro de proveedores o de clientes). Para editar, con los datos de la ficha.
+ * el filtro de proveedores o de clientes) y con la `precarga` de la dirección (nombre completo, documento, teléfono y correo, ya validados; DEC-RES-048). Para editar, con los datos de la ficha
+ * (la precarga no se mira).
  */
 export function armarElFormularioDeParte(
   ficha: FichaDeParte | null,
   puedeEnLaPantalla: AccionesParaLaPantalla,
   rolInicial: "" | RolDelFiltro = "",
   d: DiccionarioResuelto = {},
+  precarga: PrecargaDeParte = SIN_PRECARGA,
 ): FormularioDeParteArmado {
   const naturaleza: Naturaleza = ficha?.naturaleza ?? "HUMANA";
   const opcionesDeDocumento = (n: Naturaleza): readonly Opcion[] =>
@@ -129,7 +132,7 @@ export function armarElFormularioDeParte(
     nombre: {
       etiquetaDePersona: texto(d, "catalogo.dato.nombre"),
       etiquetaDeEmpresa: texto(d, "clientes.lista.razon_social"),
-      valorInicial: ficha?.nombre ?? "",
+      valorInicial: ficha === null ? precarga.nombre : (ficha.nombre ?? ""),
     },
     apellido: {
       etiqueta: opcional(texto(d, "clientes.formulario.apellido"), d),
@@ -141,7 +144,16 @@ export function armarElFormularioDeParte(
     },
     documentoTipo: {
       etiqueta: texto(d, "clientes.formulario.tipo_de_documento"),
-      valorInicial: tipoGuardado === null ? "CUIT" : tipoOfrecido ? tipoGuardado : "",
+      valorInicial:
+        ficha === null
+          ? precarga.documentoTipo === ""
+            ? "CUIT"
+            : precarga.documentoTipo
+          : tipoGuardado === null
+            ? "CUIT"
+            : tipoOfrecido
+              ? tipoGuardado
+              : "",
       opciones: {
         HUMANA: opcionesDeDocumento("HUMANA"),
         JURIDICA: opcionesDeDocumento("JURIDICA"),
@@ -150,7 +162,7 @@ export function armarElFormularioDeParte(
     },
     documentoNumero: {
       etiqueta: opcional(texto(d, "salon.texto.admin_numero"), d),
-      valorInicial: ficha?.documento?.numero ?? "",
+      valorInicial: ficha === null ? precarga.documentoNumero : (ficha.documento?.numero ?? ""),
     },
     documentoPais: {
       etiqueta: texto(d, "clientes.formulario.pais"),
@@ -163,11 +175,11 @@ export function armarElFormularioDeParte(
     },
     email: {
       etiqueta: opcional(texto(d, "clientes.formulario.email"), d),
-      valorInicial: ficha?.email ?? "",
+      valorInicial: ficha === null ? precarga.email : (ficha.email ?? ""),
     },
     telefono: {
       etiqueta: opcional(texto(d, "sucursal.telefono"), d),
-      valorInicial: ficha?.telefono ?? "",
+      valorInicial: ficha === null ? precarga.telefono : (ficha.telefono ?? ""),
     },
     domicilio: texto(d, "fiscal.pantalla.config_df_domicilio_fiscal"),
     calle: {

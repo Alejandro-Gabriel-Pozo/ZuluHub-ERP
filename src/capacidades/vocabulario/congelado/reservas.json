@@ -822,5 +822,12 @@
     "fuente": {
       "decision": "DEC-RES-046"
     }
+  },
+  "reservas.reserva.crear_cliente": {
+    "porDefecto": "Crear cliente a partir de este huésped",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-048"
+    }
   }
 }

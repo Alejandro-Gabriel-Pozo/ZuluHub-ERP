@@ -1,10 +1,10 @@
-import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
+import { chromium, type Browser, type BrowserContext, type Locator, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
 
 /**
- * PR-RES-1, «Bloqueos», «Armados», «Camas», «Calendario», «Cargar reserva» y «Reserva» (desde «Ver reserva» del Calendario: entrada, salida y cancelar con motivo): «Habitaciones», «Tipos de habitación», «Bloqueos», «Armados», «Camas», «Calendario» y «Cargar reserva» de punta a punta, con la app REAL construida, un navegador real y una base real. El módulo `reservas` sigue «en desarrollo» en el catálogo:
+ * PR-RES-1, «Bloqueos», «Armados», «Camas», «Calendario», «Cargar reserva» y «Reserva» (desde «Ver reserva» del Calendario: entrada, salida y cancelar con motivo; y, para el huésped que ya se alojó, el aviso y «Crear cliente a partir de este huésped», que pasa por Clientes y vuelve con las habitaciones vinculadas, DEC-RES-048): «Habitaciones», «Tipos de habitación», «Bloqueos», «Armados», «Camas», «Calendario» y «Cargar reserva» de punta a punta, con la app REAL construida, un navegador real y una base real. El módulo `reservas` sigue «en desarrollo» en el catálogo:
  * acá se lee como disponible SOLO en el proceso de esta app (`activarModulosEnDesarrollo`). El gerente entra a «Habitaciones» sin ningún tipo y la pantalla lo manda a «Tipos de habitación»;
  * agrega «Doble» con un DOBLE toque en «Guardar» (queda UN tipo), vuelve, agrega la habitación «101» (queda con el tipo y las horas de siempre) y la da de baja desde mañana. Lo que esta prueba
  * ve y las de componentes no: la página en el servidor (permisos, módulo, sucursal), las acciones de servidor, la revalidación y las cabeceras de la app. Lo escrito lo comprueba contra la base.
@@ -34,7 +34,7 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
   beforeAll(async () => {
     if (base === null) return;
     mundo = await armarMundoDelRecorrido(base, {
-      modulos: ["facturacion", "reservas"],
+      modulos: ["facturacion", "reservas", "clientes"],
       activarModulosEnDesarrollo: true,
     });
     const ejecutable = process.env["PEDERNAL_NAVEGADOR"];
@@ -513,6 +513,166 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
       expect(await pagina.getByRole("main").getByText("Pérez, Ana").count()).toBe(0);
       expect(await pagina.getByRole("main").getByText("Habitación 102").count()).toBe(0);
     }
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("«Reserva»: el huésped que ya se alojó ve el aviso y «Crear cliente a partir de este huésped» abre Clientes precargado; al guardar vuelve a la reserva con TODAS sus habitaciones vinculadas; las habitaciones de una misma reserva no se avisan entre sí", async () => {
+    const telefono = "+54 9 299 412-3456";
+    const deLaReserva = async (habitacion: string): Promise<string> =>
+      String(
+        (
+          await mundo.mundo.dueno.query<{ id: string }>(
+            `select e.reserva_id as id from estadia e join recurso r on r.id = e.recurso_id
+              where e.empresa_id = $1 and r.nombre = $2`,
+            [mundo.empresa, habitacion],
+          )
+        ).rows[0]?.id,
+      );
+    const sinCliente = async (reservaId: string) =>
+      contar(
+        "select count(*)::text as n from estadia where empresa_id = $1 and reserva_id = $2 and parte_id is null",
+        [mundo.empresa, reservaId],
+      );
+    const agregarHabitacion = async (nombre: string) => {
+      await pagina.goto(`${mundo.url}/reservas/habitaciones`);
+      await pagina.waitForLoadState("networkidle");
+      await pagina.getByRole("button", { name: "Agregar habitación" }).click();
+      const alta = pagina.getByRole("dialog");
+      await alta.getByLabel("Nombre", { exact: true }).fill(nombre);
+      await alta.getByRole("button", { name: "Guardar" }).click();
+      await pagina.getByText(nombre, { exact: true }).waitFor();
+      await pagina
+        .getByRole("listitem")
+        .filter({ hasText: nombre })
+        .getByRole("button", { name: "Armados" })
+        .click();
+      const armados = pagina.getByRole("dialog");
+      await armados.getByLabel("Doble twin · 2 plazas").check();
+      const admitido = pagina.waitForResponse((r) => r.request().method() === "POST");
+      await armados.getByRole("button", { name: "Guardar" }).click();
+      await admitido;
+      await armados.waitFor({ state: "hidden" });
+    };
+    const cargarReserva = async (titular: string, tel: string, habitaciones: string[]) => {
+      await pagina.goto(`${mundo.url}/reservas/cargar-reserva`);
+      await pagina.waitForLoadState("networkidle");
+      const principal = pagina.getByRole("main");
+      await principal.getByLabel("Titular", { exact: true }).fill(titular);
+      await principal.getByLabel("Teléfono", { exact: true }).fill(tel);
+      for (const [i, nombre] of habitaciones.entries()) {
+        if (i > 0) await principal.getByRole("button", { name: "Agregar habitación" }).click();
+        const grupo = principal.getByRole("group", { name: `Habitación ${i + 1}` });
+        await grupo
+          .getByLabel("Habitación", { exact: true })
+          .selectOption({ label: `${nombre} · Doble` });
+        await grupo.getByText("2 noches").waitFor();
+      }
+      const respuesta = pagina.waitForResponse((r) => r.request().method() === "POST");
+      await principal.getByRole("button", { name: "Guardar" }).click();
+      await respuesta;
+      await pagina.waitForURL("**/reservas/calendario");
+    };
+    const abrir = async (reservaId: string) => {
+      await pagina.goto(`${mundo.url}/reservas/reserva?id=${reservaId}`);
+      await pagina.waitForLoadState("networkidle");
+      return pagina.getByRole("main");
+    };
+    const aviso = (principal: Locator) =>
+      principal.getByRole("status").filter({ hasText: "Este huésped ya se alojó antes" });
+    const crear = (principal: Locator) =>
+      principal.getByRole("link", { name: "Crear cliente a partir de este huésped" });
+
+    for (const nombre of ["104", "105", "106", "107"]) await agregarHabitacion(nombre);
+
+    // «Pérez, Ana» se aloja en la «104» (con su teléfono): ya se alojó antes.
+    await cargarReserva("Pérez, Ana", telefono, ["104"]);
+    const alojada = await deLaReserva("104");
+    let principal = await abrir(alojada);
+    const registrar = pagina.waitForResponse((r) => r.request().method() === "POST");
+    await principal.getByRole("button", { name: "Registrar entrada" }).click();
+    await registrar;
+    await principal.getByText("En la casa", { exact: true }).waitFor();
+
+    // Otra reserva con el MISMO teléfono (la «105»): ve el aviso y la acción.
+    await cargarReserva("Pérez, Ana", telefono, ["105"]);
+    const nueva = await deLaReserva("105");
+    principal = await abrir(nueva);
+    await aviso(principal).waitFor();
+    await crear(principal).waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    // La que ya está en la casa no se avisa a sí misma: lo único que coincide con ella es la otra, que todavía no se alojó.
+    principal = await abrir(alojada);
+    expect(await aviso(principal).count()).toBe(0);
+
+    // Una reserva de DOS habitaciones con la primera en la casa: lo único que coincide es SU otra habitación, así que no hay aviso ni acción.
+    await cargarReserva("Gómez, Luis", "+54 9 299 555-0000", ["106", "107"]);
+    const dosHabitaciones = await deLaReserva("106");
+    principal = await abrir(dosHabitaciones);
+    const entrada = pagina.waitForResponse((r) => r.request().method() === "POST");
+    await principal
+      .getByRole("listitem")
+      .filter({ hasText: "Habitación 106" })
+      .getByRole("button", { name: "Registrar entrada" })
+      .click();
+    await entrada;
+    await principal.getByText("En la casa", { exact: true }).waitFor();
+    principal = await abrir(dosHabitaciones);
+    expect(await aviso(principal).count()).toBe(0);
+    expect(await crear(principal).count()).toBe(0);
+
+    // «Crear cliente a partir de este huésped»: Clientes viene precargado (el titular entero en «Nombre», «Persona», el teléfono) y no guarda nada hasta que la persona toca «Guardar».
+    principal = await abrir(nueva);
+    expect(await sinCliente(nueva)).toBe(1);
+    await crear(principal).click();
+    await pagina.waitForURL(/\/clientes\/nuevo\?/);
+    await pagina.waitForLoadState("networkidle");
+    const formulario = pagina.getByRole("main");
+    expect(await formulario.getByLabel("Nombre", { exact: true }).inputValue()).toBe("Pérez, Ana");
+    expect(await formulario.getByLabel("Teléfono (opcional)").inputValue()).toBe(telefono);
+    expect(await formulario.getByLabel("Persona / Empresa").inputValue()).toBe("HUMANA");
+    expect(await formulario.getByLabel("Apellido (opcional)").inputValue()).toBe("");
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    expect(await sinCliente(nueva)).toBe(1);
+    const guardado = pagina.waitForResponse((r) => r.request().method() === "POST");
+    await formulario.getByRole("button", { name: "Guardar", exact: true }).click();
+    await guardado;
+
+    // Al guardar vuelve a la reserva (pasando por la página que vincula): todas sus habitaciones quedan con el cliente creado.
+    await pagina.waitForURL(`${mundo.url}/reservas/reserva?id=${nueva}`);
+    await pagina.waitForLoadState("networkidle");
+    expect(await sinCliente(nueva)).toBe(0);
+    expect(
+      await contar(
+        `select count(*)::text as n from estadia e join parte p on p.id = e.parte_id
+          where e.empresa_id = $1 and e.reserva_id = $2 and p.nombre = 'Pérez, Ana'`,
+        [mundo.empresa, nueva],
+      ),
+    ).toBe(1);
+    expect(
+      await contar(
+        "select count(*)::text as n from parte where empresa_id = $1 and nombre = 'Pérez, Ana'",
+        [mundo.empresa],
+      ),
+    ).toBe(1);
+    expect(
+      await contar(
+        `select count(*)::text as n from auditoria_empresa a join estadia e on e.id::text = a.entidad_id
+          where a.empresa_id = $1 and e.reserva_id = $2 and a.accion = 'ESTADIA_VINCULADA_CON_CLIENTE'`,
+        [mundo.empresa, nueva],
+      ),
+    ).toBe(1);
+    // Ya vinculada, el aviso queda y la acción no se ofrece más.
+    principal = pagina.getByRole("main");
+    await aviso(principal).waitFor();
+    expect(await crear(principal).count()).toBe(0);
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+
+    // La página de vuelta con identificadores que no sirven termina en la ficha con el mensaje general y no vincula nada.
+    await pagina.goto(
+      `${mundo.url}/reservas/vincular-cliente?reservaId=${dosHabitaciones}&parteId=00000000-0000-4000-8000-000000000000`,
+    );
+    await pagina.getByText("Esta acción no está permitida").waitFor();
+    expect(await sinCliente(dosHabitaciones)).toBe(2);
     expect(vigilante.tomar()).toEqual([]);
   });
 });

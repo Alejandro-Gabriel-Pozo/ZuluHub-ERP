@@ -1,6 +1,12 @@
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import type { EstadoDeEstadia } from "../dominio/estadias";
-import type { DatosParaReconocerAlHuesped } from "../dominio/huesped-recurrente";
+import type { RepositorioDeEstadiasCliente } from "./tipos-de-estadias-cliente";
+
+export type {
+  RepositorioDeEstadiasCliente,
+  ResultadoDeVincularEstadia,
+  ResultadoDeVincularLasDeLaReserva,
+} from "./tipos-de-estadias-cliente";
 
 /** Los tipos y el contrato del repositorio de estadías (0173); la implementación con Kysely está en `repositorio-de-estadias.ts`. */
 
@@ -28,6 +34,8 @@ export type Estadia = Readonly<{
   camaId: string | null;
   /** La reserva (cabecera) de la que forma parte; `null` en una estadía suelta. */
   reservaId: string | null;
+  /** El cliente (`parte`) de la estadía, fijado una vez (0178); `null` si aún no se vinculó. */
+  parteId: string | null;
   estado: EstadoDeEstadia;
   creadaPor: string;
   motivoDeCancelacion: string | null;
@@ -102,10 +110,7 @@ export type EstadiaDeLaLista = Estadia &
  * una habitación se superpongan (exclusión) y que una estadía quede sin sus noches o con otras (control diferido al confirmar): quien inserta una ocupación sobre noches ocupadas recibe esa
  * violación, no una lectura previa. Cada cambio de estado es un `UPDATE` condicionado al estado de partida (0 filas = ya no estaba así, nunca un éxito); no se borra nada.
  */
-/** Qué pasó al vincular una estadía con un cliente (0178). */
-export type ResultadoDeVincularEstadia = "VINCULADA" | "YA_ESTABA" | "OTRA_PARTE" | "NO_EXISTE";
-
-export interface RepositorioDeEstadias {
+export interface RepositorioDeEstadias extends RepositorioDeEstadiasCliente {
   /** `undefined` si ya había una estadía con ese id. */
   insertar(empresa: EmpresaId, alta: AltaDeEstadia): Promise<Estadia | undefined>;
   /** Las noches de la ocupación, `[desde, hasta)`. Una superposición con otra ocupación vigente de la habitación sale como `Superposicion`. */
@@ -115,20 +120,6 @@ export interface RepositorioDeEstadias {
   delaReserva(empresa: EmpresaId, reservaId: string): Promise<readonly Estadia[]>;
   /** La estadía tomada `FOR UPDATE`: dos cambios a la vez sobre ella se serializan. */
   bloquear(empresa: EmpresaId, id: string): Promise<Estadia | null>;
-  /**
-   * Fija el cliente de la estadía (0178), en cualquier estado: `VINCULADA` si no tenía, `YA_ESTABA` si ya era esa misma parte, `OTRA_PARTE` si ya tenía otra (la base no deja pisarla),
-   * `NO_EXISTE` si no hay estadía de esa empresa. Lee la estadía `FOR UPDATE` antes de decidir. Una parte de otra empresa o inexistente la rechaza la base (`estadia_parte_fkey`).
-   */
-  vincularConCliente(
-    empresa: EmpresaId,
-    id: string,
-    parteId: string,
-  ): Promise<ResultadoDeVincularEstadia>;
-  /**
-   * Vacía los datos personales (titular, teléfono, correo, documento y nota) de TODAS las estadías vinculadas a la parte que todavía no se vaciaron, de cualquier estado, y deja
-   * `anonimizada_en`. Devuelve cuántas; repetirlo no toca nada (0).
-   */
-  anonimizarDeLaParte(empresa: EmpresaId, parteId: string, ahora: Date): Promise<number>;
   /** Los tramos vigentes de la estadía, por noche. */
   ocupacionesVigentes(
     empresa: EmpresaId,
@@ -194,13 +185,4 @@ export interface RepositorioDeEstadias {
     sucursales: readonly string[] | null,
     filtro: FiltroDeEstadias,
   ): Promise<readonly EstadiaDeLaLista[]>;
-  /**
-   * Si la empresa tiene una estadía EN_CASA o FINALIZADA que coincida en ALGUNA de las señales válidas de lo escrito (`datos`; una señal inválida no cuenta) (documento tipo y número, teléfono por sus últimos 10 dígitos, correo exacto; DEC-RES-045),
-   * salvo `excluirEstadiaId`. Solo lee y no devuelve nada de la estadía encontrada. Sin señales, `false`.
-   */
-  huespedYaSeAlojo(
-    empresa: EmpresaId,
-    datos: DatosParaReconocerAlHuesped,
-    excluirEstadiaId?: string,
-  ): Promise<boolean>;
 }
