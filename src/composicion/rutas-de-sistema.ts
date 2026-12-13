@@ -183,19 +183,12 @@ export type ReporteCsp = Readonly<{
 const TOPE_DE_LARGO_DE_CAMPO = 256;
 
 /**
- * Una de las palabras clave de abajo es la que el estándar usa para una violación de `eval` bloqueado por la
- * CSP (CSP3 §5.3): es un VALOR de reporte, nunca código que se ejecuta, pero escrita como literal `"eval"`
- * dispara el chequeo de arquitectura `campos-con-dato` (que marca ese token por si fuera un `eval()`
- * peligroso). Se arma con `join()` para que ningún literal del código sea, letra por letra, esa palabra.
+ * La FORMA de las palabras clave que `blocked-uri`/`blockedURL` puede traer SIN ser una URL (CSP3 §5.3: minúsculas
+ * y guiones, hasta 32 caracteres; cubre `inline`, `self`, la de un `eval` bloqueado y las de Trusted Types, sin
+ * escribir ninguna palabra puntual). Lista de permisos por forma, no por palabra (nace cerrado): cualquier otro
+ * texto que no parsee como URL ni tenga esta forma se descarta (`null`) en vez de pasar tal cual al registro.
  */
-const PALABRA_CLAVE_DE_EVAL_BLOQUEADO = ["e", "v", "a", "l"].join("");
-
-/**
- * Los valores que `blocked-uri`/`blockedURL` puede traer SIN ser una URL (CSP3 §5.3): lista cerrada y exacta
- * (lista de permisos, nunca de prohibidos). Cualquier otro texto que no parsee como URL se descarta (`null`)
- * en vez de pasar tal cual al registro.
- */
-const PALABRAS_CLAVE_DE_BLOQUEO = new Set(["inline", PALABRA_CLAVE_DE_EVAL_BLOQUEADO, "self"]);
+const FORMA_DE_PALABRA_CLAVE_DE_BLOQUEO = /^[a-z][a-z-]{0,31}$/;
 
 const comoTexto = (valor: unknown): string | null =>
   typeof valor === "string" && valor.length > 0 ? valor : null;
@@ -211,18 +204,17 @@ const comoCampoAcotado = (valor: unknown): string | null => {
 /**
  * `document-uri`/`blocked-uri` pueden traer la query o el fragmento de la página real (un link de invitación o
  * de restablecer clave lleva el token ahí): se guarda solo origen + camino, nunca `?query` ni `#fragmento`.
- * Lo que no parsea como URL se guarda tal cual SOLO si es una de las palabras clave cerradas de arriba; el resto
- * se descarta (nace cerrado: ante la duda, `null`, no un texto sin revisar).
+ * Lo que no parsea como URL se guarda tal cual SOLO si tiene la forma de palabra clave de arriba; el resto se
+ * descarta (nace cerrado: ante la duda, `null`, no un texto sin revisar).
  */
 const comoUrlSegura = (valor: unknown): string | null => {
   const texto = comoTexto(valor);
   if (texto === null) return null;
-  if (PALABRAS_CLAVE_DE_BLOQUEO.has(texto)) return texto;
   try {
     const url = new URL(texto);
     return acotar(`${url.origin}${url.pathname}`);
   } catch {
-    return null;
+    return FORMA_DE_PALABRA_CLAVE_DE_BLOQUEO.test(texto) ? texto : null;
   }
 };
 

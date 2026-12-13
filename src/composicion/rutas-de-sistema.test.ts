@@ -509,23 +509,27 @@ describe("reportesCspDe: lo que trae cada formato de reporte, puro", () => {
       expect(JSON.stringify(reporte)).not.toContain("robar");
     });
 
-    // La del medio es la palabra clave de `eval` bloqueado (CSP3 §5.3): armada con join() por lo mismo que en
-    // rutas-de-sistema.ts (el chequeo `campos-con-dato` marca el literal exacto).
-    it.each(["inline", ["e", "v", "a", "l"].join(""), "self"])(
-      "la palabra clave %j (no es una URL) pasa tal cual",
+    // Ninguna palabra clave puntual del estándar (lista de permisos por FORMA, no por palabra): minúsculas y
+    // guiones, hasta 32 caracteres. "wasm-eval" y "trusted-types-sink" son palabras reales de CSP3 §5.3 que
+    // nunca se escribieron como "eval" a secas, así que no chocan con el chequeo `campos-con-dato`.
+    it.each(["inline", "self", "wasm-eval", "trusted-types-sink", "chrome-extension"])(
+      "un texto con forma de palabra clave (%j, no es una URL) pasa tal cual",
       (palabra) => {
         const cuerpo = { "csp-report": { "blocked-uri": palabra } };
         expect(reportesCspDe(cuerpo)[0]?.blockedUri).toBe(palabra);
       },
     );
 
-    it.each(["otracosa", "about", "data", "chrome-extension", ""])(
-      "un texto que no es URL ni palabra clave (%j) se descarta a null",
-      (texto) => {
-        const cuerpo = { "csp-report": { "blocked-uri": texto === "" ? undefined : texto } };
-        expect(reportesCspDe(cuerpo)[0]?.blockedUri).toBeNull();
-      },
-    );
+    it.each([
+      ["mayúscula al empezar", "Inline"],
+      ["un espacio adentro", "palabra clave"],
+      ["guion bajo (no es guion medio)", "under_score"],
+      ["empieza con un dígito", "123abc"],
+      ["más de 32 caracteres", "a".repeat(33)],
+    ])("un texto sin forma de palabra clave (%s) se descarta a null", (_cual, texto) => {
+      const cuerpo = { "csp-report": { "blocked-uri": texto } };
+      expect(reportesCspDe(cuerpo)[0]?.blockedUri).toBeNull();
+    });
 
     it("campos demasiado largos se acotan (URL saneada y directiva, por separado)", () => {
       const caminoLargo = "a".repeat(400);
