@@ -89,7 +89,9 @@ const DATOS: DatosDelCalendario = {
   ],
 };
 const calendario = () => (
-  <CalendarioDeHabitaciones calendario={armarElCalendario(DATOS, { crearBloqueo: true })} />
+  <CalendarioDeHabitaciones
+    calendario={armarElCalendario(DATOS, { crearBloqueo: true, crearReserva: true })}
+  />
 );
 const barra = (nombre: RegExp) => page.getByRole("button", { name: nombre });
 
@@ -208,6 +210,9 @@ describe("CalendarioDeHabitaciones", () => {
     expect(
       page.getByRole("link", { name: "Bloquear una habitación" }).element().getAttribute("href"),
     ).toBe("/reservas/bloqueos");
+    expect(page.getByRole("link", { name: "Nueva reserva" }).element().getAttribute("href")).toBe(
+      "/reservas/cargar-reserva",
+    );
     expect(
       page.getByRole("link", { name: "Mes", exact: true }).element().getAttribute("href"),
     ).toBe("/reservas/calendario?vista=mes");

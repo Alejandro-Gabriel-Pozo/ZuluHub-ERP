@@ -139,6 +139,8 @@ export type CalendarioArmado = Readonly<{
   mes: EnlaceDelCalendario;
   /** «Bloquear una habitación» hacia «Bloqueos»; `null` sin permiso de bloquear. */
   bloquear: EnlaceDelCalendario | null;
+  /** «Nueva reserva» hacia «Cargar reserva»; `null` sin permiso de cargar reservas. */
+  nuevaReserva: EnlaceDelCalendario | null;
   cuadros: readonly CuadroDelCalendario[];
   dias: readonly DiaDelCalendario[];
   /** El resumen de cada día visible (mismo orden que `dias`) y el de hoy. */
