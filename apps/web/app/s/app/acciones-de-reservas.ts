@@ -10,6 +10,7 @@ import {
   guardarLaCama,
 } from "../../../servidor/armados-de-reservas";
 import {
+  avisarSiElHuespedYaSeAlojo,
   bloquearLaHabitacionDeReservas,
   cambiarElEstadoDelTipo,
   cambiarElTipoDeLaHabitacion,
@@ -225,6 +226,21 @@ export async function crearReservaAccion(
 ): Promise<ResultadoDeAccion> {
   void previo;
   return crearLaReservaDeReservas(reservaId, estadiaIds, datos);
+}
+
+/** El aviso de «Cargar reserva» (DEC-RES-045): lo que el operador escribió en el documento, el teléfono y el correo; un sí o un no. La empresa y la sucursal no viajan: las decide el servidor. */
+export async function huespedYaSeAlojoAccion(datos: {
+  documentoTipo: string;
+  documentoNumero: string;
+  telefono: string;
+  email: string;
+}): Promise<boolean> {
+  return avisarSiElHuespedYaSeAlojo({
+    documentoTipo: String(datos.documentoTipo),
+    documentoNumero: String(datos.documentoNumero),
+    telefono: String(datos.telefono),
+    email: String(datos.email),
+  });
 }
 
 /** Las cuatro acciones de cada habitación de «Reserva»: la estadía la liga la página con `.bind`, así que repetirlas es inocuo (el caso de uso devuelve lo ya hecho). */

@@ -149,6 +149,20 @@ del ingeniero. Las decisiones están en el repositorio de documentos (ADR 001 a 
   acción que el servidor rechazará: mientras valide bien, devuelve el motivo al intentarla, sin replicar reglas del backend ni trabajo por cada
   combinación de estado, sucursal y permiso; solo se toca ante confusión importante, acción peligrosa o mejora explícita de la entrega. Mensaje genérico
   («esta acción no está permitida», «algo ocurrió») antes que uno por acción; lo específico solo si importa.
+- **UUID v7 en tablas nuevas, nunca retroactivo (dueño, 13/12/2026, «Si vamos con esas dos cosas, uuidv7 y lo del object.keys»).** Desde la migración 0180
+  (incluida), un `CREATE TABLE` que agrega una columna `id uuid` usa `DEFAULT uuidv7()` en vez de `DEFAULT gen_random_uuid()`; las migraciones anteriores a
+  0180 no se tocan. «Nunca retroactivo» es sobre el VALOR de un id ya emitido: reescribir el id de una fila que ya existe rompe toda referencia hacia ella y
+  es un cambio destructivo que nadie pidió, así que no se hace, nunca. Esta regla no toca ni opina sobre el `DEFAULT` de una columna de una tabla YA
+  existente (cambiar el default de una columna es metadata de catálogo, no reescribe ninguna fila ni valor ya asignado): si en algún momento se decide un
+  barrido de ese tipo, es una decisión y un chequeo aparte, con su propia cita del dueño, no una lectura implícita de esta regla. Motivo real (no es por la
+  prueba sin azar del punto 2, que es una regla distinta en esta misma fecha): v7 ordena por tiempo, lo que mejora la localidad del índice en una tabla que
+  crece mucho (reservas, caja) y evita reacomodos de página; Postgres 18 (el que ya usamos) trae `uuidv7()` nativo, sin extensión. Hoy ningún caso de uso en
+  TypeScript genera el id de una tabla nueva con `crypto.randomUUID()` antes de insertar (se verificó buscando el uso en `src/`: solo aparece en pruebas de
+  reloj/azar, no en un caso de uso real) — la base en SQL sigue siendo la única fuente del id de alta; si en el futuro un caso de uso TS generara el id de
+  una tabla nueva en código antes de insertar, tendría que usar un generador v7 ahí también, pero esta regla no tiene hoy nada que comprobar de ese lado.
+  Previene: colar una tabla nueva con el id al azar de siempre justo cuando se decidió dejar de hacerlo, con el reacomodo de página que eso trae en una
+  tabla que crece mucho. Chequeo: `test/arquitectura/uuid-v7-tablas-nuevas.test.ts`, con una violación inyectada (una migración 0180 con `CREATE TABLE` en
+  `gen_random_uuid()` tiene que romper el test) y los no-casos (una migración anterior al corte, un `ALTER TABLE`, una columna que no es `id`).
 
 ## Cómo trabajan los agentes: no suponer y alcance cerrado
 

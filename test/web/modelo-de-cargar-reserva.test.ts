@@ -123,6 +123,7 @@ describe("armarElFormularioDeReserva", () => {
       nota: "Nota",
       guardar: "Guardar",
       cancelar: "Cancelar",
+      huespedYaSeAlojo: "Este huésped ya se alojó antes",
       sinElegir: "—",
     });
   });

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import { FormularioDeCargarReserva } from "./FormularioDeCargarReserva.cliente";
 import type { FormularioDeReservaArmado } from "./modelo-de-cargar-reserva";
+import type { PedidoDelAviso } from "./modelo-del-aviso-de-huesped";
 import estilos from "./Reservas.module.css";
 
 /**
@@ -12,17 +13,23 @@ import estilos from "./Reservas.module.css";
 export function PantallaDeCargarReserva({
   formulario,
   accion,
+  avisarSiYaSeAlojo,
   error,
 }: Readonly<{
   formulario: FormularioDeReservaArmado | null;
   accion: AccionDeFormulario;
+  avisarSiYaSeAlojo: (pedido: PedidoDelAviso) => Promise<boolean>;
   error?: ReactNode;
 }>) {
   return (
     <div className={estilos["raiz"]}>
       {error ?? null}
       {formulario === null ? null : (
-        <FormularioDeCargarReserva formulario={formulario} accion={accion} />
+        <FormularioDeCargarReserva
+          formulario={formulario}
+          accion={accion}
+          avisarSiYaSeAlojo={avisarSiYaSeAlojo}
+        />
       )}
     </div>
   );

@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState } from "react";
+import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
 import { Campo } from "../../componentes/Campo";
 import { CampoDeDocumento } from "../../componentes/CampoDeDocumento";
@@ -14,6 +15,7 @@ import { sinReiniciar } from "../../patrones/sin-reinicio";
 import { Pila } from "../../primitivas/Pila";
 import estilos from "./CargarReserva.module.css";
 import type { FormularioDeReservaArmado } from "./modelo-de-cargar-reserva";
+import { decidirElAviso, type PedidoDelAviso } from "./modelo-del-aviso-de-huesped";
 import reservas from "./Reservas.module.css";
 import {
   cambiarCampo,
@@ -38,7 +40,13 @@ const tipoParaElFormato = (tipo: string): "DNI" | "CUIT" | "PASAPORTE" =>
 export function FormularioDeCargarReserva({
   formulario,
   accion,
-}: Readonly<{ formulario: FormularioDeReservaArmado; accion: AccionDeFormulario }>) {
+  avisarSiYaSeAlojo,
+}: Readonly<{
+  formulario: FormularioDeReservaArmado;
+  accion: AccionDeFormulario;
+  /** La consulta del aviso «ya se alojó antes» (DEC-RES-045): un sí o un no; el servidor decide con la empresa de la sesión. */
+  avisarSiYaSeAlojo: (pedido: PedidoDelAviso) => Promise<boolean>;
+}>) {
   const { textos, habitaciones, hoy, maximoDeHabitaciones } = formulario;
   const router = useRouter();
   const [resultado, enviar, enviando] = useActionState(accion, SIN_ERROR);
@@ -53,6 +61,10 @@ export function FormularioDeCargarReserva({
     tarjetaNueva(1, hoy, habitaciones),
   ]);
   const [pedirFoco, setPedirFoco] = useState(0);
+  const [yaSeAlojo, setYaSeAlojo] = useState(false);
+  // Lo último que se consultó y cuál consulta es la vigente (una respuesta vieja no pisa a una más nueva).
+  const ultimaClave = useRef("");
+  const consultaVigente = useRef(0);
   const agregar = useRef<HTMLDivElement>(null);
 
   // La acción devuelve un resultado nuevo en cada envío: uno distinto del inicial y sin error es que quedó guardada.
@@ -68,6 +80,36 @@ export function FormularioDeCargarReserva({
   const cambiar = (clave: number, campo: CampoDeLaTarjeta, valor: string): void => {
     setTarjetas((previas) =>
       previas.map((t) => (t.clave === clave ? cambiarCampo(t, campo, valor, habitaciones) : t)),
+    );
+  };
+  // El aviso es una ayuda a demanda: se consulta al salir del documento, del teléfono o del correo, y solo si lo escrito cambió desde la última consulta. Un fallo se ignora en silencio.
+  const alSalirDeUnCampoDelHuesped = (): void => {
+    const decision = decidirElAviso(
+      {
+        documentoTipo: tipoDeDocumento,
+        documentoNumero: numeroDeDocumento,
+        telefono,
+        email,
+      },
+      ultimaClave.current,
+    );
+    if (decision.accion === "NADA") return;
+    const mia = ++consultaVigente.current;
+    if (decision.accion === "OCULTAR") {
+      ultimaClave.current = "";
+      setYaSeAlojo(false);
+      return;
+    }
+    ultimaClave.current = decision.clave;
+    avisarSiYaSeAlojo(decision.pedido).then(
+      (respuesta) => {
+        if (mia === consultaVigente.current) setYaSeAlojo(respuesta);
+      },
+      () => {
+        if (mia !== consultaVigente.current) return;
+        ultimaClave.current = "";
+        setYaSeAlojo(false);
+      },
     );
   };
   const completo = sePuedeGuardar(titular, tarjetas, habitaciones, maximoDeHabitaciones);
@@ -96,6 +138,7 @@ export function FormularioDeCargarReserva({
                 autoComplete="off"
                 valor={telefono}
                 alCambiar={setTelefono}
+                alSalir={alSalirDeUnCampoDelHuesped}
               />
               <Campo
                 dato="email-de-la-estadia"
@@ -105,6 +148,7 @@ export function FormularioDeCargarReserva({
                 autoComplete="off"
                 valor={email}
                 alCambiar={setEmail}
+                alSalir={alSalirDeUnCampoDelHuesped}
               />
             </div>
             <div className={reservas["dos"]}>
@@ -124,8 +168,10 @@ export function FormularioDeCargarReserva({
                 tipo={tipoParaElFormato(tipoDeDocumento)}
                 valor={numeroDeDocumento}
                 alCambiar={setNumeroDeDocumento}
+                alSalir={alSalirDeUnCampoDelHuesped}
               />
             </div>
+            {yaSeAlojo ? <Aviso tono="aviso">{textos.huespedYaSeAlojo}</Aviso> : null}
           </fieldset>
           <fieldset className={reservas["grupo"]}>
             <legend className={reservas["leyenda"]}>{textos.habitaciones}</legend>
