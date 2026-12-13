@@ -1,8 +1,12 @@
 import { sql, type Kysely, type UpdateObject } from "kysely";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
-import { esEstadoDeEstadia, type EstadoDeEstadia } from "../dominio/estadias";
-import { hayAlgunaSenal, senalesDelHuesped } from "../dominio/huesped-recurrente";
+import {
+  ESTADIA_ANONIMIZADA_TEXTO,
+  esEstadoDeEstadia,
+  type EstadoDeEstadia,
+} from "../dominio/estadias";
 import type { ReservasDb } from "./esquema";
+import { crearBusquedaDelHuesped } from "./busqueda-del-huesped";
 import type { Estadia, RepositorioDeEstadias } from "./tipos-de-estadias";
 
 export type {
@@ -15,6 +19,7 @@ export type {
   MotivoDeLiberacionDeEstadia,
   OcupacionDeEstadia,
   RepositorioDeEstadias,
+  ResultadoDeVincularEstadia,
 } from "./tipos-de-estadias";
 
 /** El conjunto de estados de una estadía, para quien filtra sin importar el dominio (las consultas no lo importan). */
@@ -155,6 +160,7 @@ export function crearRepositorioDeEstadias(db: Kysely<ReservasDb>): RepositorioD
     return fila === undefined ? null : aEstadia(fila);
   };
   return {
+    ...crearBusquedaDelHuesped(db),
     async insertar(empresa, alta) {
       const fila = await db
         .insertInto("estadia")
@@ -213,6 +219,49 @@ export function crearRepositorioDeEstadias(db: Kysely<ReservasDb>): RepositorioD
       if (!ES_UUID.test(id)) return null;
       const fila = await base(empresa).where("id", "=", id).forUpdate().executeTakeFirst();
       return fila === undefined ? null : aEstadia(fila);
+    },
+    async vincularConCliente(empresa, id, parteId) {
+      if (!ES_UUID.test(id)) return "NO_EXISTE";
+      const actual = await db
+        .selectFrom("estadia")
+        .select("parte_id")
+        .where("empresa_id", "=", empresa)
+        .where("id", "=", id)
+        .forUpdate()
+        .executeTakeFirst();
+      if (actual === undefined) return "NO_EXISTE";
+      if (actual.parte_id === parteId) return "YA_ESTABA";
+      if (actual.parte_id !== null) return "OTRA_PARTE";
+      const filas = await db
+        .updateTable("estadia")
+        .set({ parte_id: parteId })
+        .where("empresa_id", "=", empresa)
+        .where("id", "=", id)
+        .where("parte_id", "is", null)
+        .returning("id")
+        .execute();
+      // La fila está bloqueada por esta transacción: que no cambie es una base inconsistente, no una carrera.
+      if (filas.length !== 1) throw new Error("reservas: la estadía bloqueada no se pudo vincular");
+      return "VINCULADA";
+    },
+    async anonimizarDeLaParte(empresa, parteId, ahora) {
+      const filas = await db
+        .updateTable("estadia")
+        .set({
+          titular: ESTADIA_ANONIMIZADA_TEXTO,
+          telefono: null,
+          email: null,
+          documento_tipo: null,
+          documento_numero: null,
+          nota: null,
+          anonimizada_en: ahora,
+        })
+        .where("empresa_id", "=", empresa)
+        .where("parte_id", "=", parteId)
+        .where("anonimizada_en", "is", null)
+        .returning("id")
+        .execute();
+      return filas.length;
     },
     async ocupacionesVigentes(empresa, estadiaId) {
       const filas = await db
@@ -318,44 +367,6 @@ export function crearRepositorioDeEstadias(db: Kysely<ReservasDb>): RepositorioD
       return f === undefined
         ? null
         : { ...aEstadia(f), habitacion: f.habitacion, noches: f.noches };
-    },
-    async huespedYaSeAlojo(empresa, datos, excluirEstadiaId) {
-      const senales = senalesDelHuesped(datos);
-      if (!hayAlgunaSenal(senales)) return false;
-      if (excluirEstadiaId !== undefined && !ES_UUID.test(excluirEstadiaId)) return false;
-      // Cada condición usa su índice parcial de la migración 0177; el teléfono, EXACTAMENTE la expresión indexada.
-      let busqueda = db
-        .selectFrom("estadia")
-        .select(sql<number>`1`.as("uno"))
-        .where("empresa_id", "=", empresa)
-        .where("estado", "in", ["EN_CASA", "FINALIZADA"])
-        .where((eb) =>
-          eb.or([
-            ...(senales.documento === null
-              ? []
-              : [
-                  eb.and([
-                    eb("documento_tipo", "=", senales.documento.tipo),
-                    eb("documento_numero", "=", senales.documento.numero),
-                  ]),
-                ]),
-            ...(senales.telefono === null
-              ? []
-              : [
-                  eb.and([
-                    eb("telefono", "is not", null),
-                    eb(
-                      sql<string>`right(regexp_replace(telefono, '\\D', '', 'g'), 10)`,
-                      "=",
-                      senales.telefono,
-                    ),
-                  ]),
-                ]),
-            ...(senales.email === null ? [] : [eb("email", "=", senales.email)]),
-          ]),
-        );
-      if (excluirEstadiaId !== undefined) busqueda = busqueda.where("id", "<>", excluirEstadiaId);
-      return (await busqueda.limit(1).executeTakeFirst()) !== undefined;
     },
     async listar(empresa, sucursales, filtro) {
       if (sucursales !== null && sucursales.length === 0) return [];

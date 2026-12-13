@@ -18,6 +18,12 @@ import { fechaDelModulo } from "./habitaciones";
 /** Cuántas noches seguidas puede cubrir una estadía (el mismo tope de `estadia_fechas_ck`). */
 export const MAXIMO_DE_NOCHES_DE_UNA_ESTADIA = 366;
 
+/**
+ * El titular de una estadía cuyo cliente se anonimizó (0178). Vive acá una vez: el paso de anonimización lo escribe y la base lo repite en `estadia_anonimizada_ck`;
+ * `reservas-estadia-cliente-anonimizar.test.ts` compara los dos lados.
+ */
+export const ESTADIA_ANONIMIZADA_TEXTO = "Anonimizado";
+
 export const ESTADOS_DE_ESTADIA = [
   "CONFIRMADA",
   "EN_CASA",

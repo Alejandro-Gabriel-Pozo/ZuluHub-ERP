@@ -111,6 +111,10 @@ export type ReservasDb = {
     importe_pactado: string | null;
     moneda: Generated<string>;
     nota: string | null;
+    /** El cliente (`parte`) de la estadía (0178): se fija una sola vez, nunca se cambia ni se quita. */
+    parte_id: string | null;
+    /** Cuándo se vaciaron los datos personales de la estadía porque su cliente se anonimizó (0178); una sola vez. */
+    anonimizada_en: Date | null;
     armado_id: string | null;
     cama_id: string | null;
     /** La reserva (cabecera) a la que pertenece; nula en una estadía suelta. Se fija solo al insertar. */
