@@ -286,7 +286,7 @@ export const DATOS_DE_RESERVAS = {
       {
         para: "El cliente (uno ya cargado en Clientes) de UNA habitación de la reserva; se fija una sola vez y no se cambia ni se quita.",
         fuente:
-          "Maqueta «Modificar una habitación» (DEC-RES-049, aprobada por el dueño el 13/12/2026); quién: quien tenga la acción de editar estadías",
+          "Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-12.md (13/12/2026, «Aprobadas las dos maquetas»: maqueta «Modificar una habitación», DEC-RES-049); quién: quien tenga la acción de editar o de reprogramar estadías",
       },
     ],
     consumidores: [VENTANAS_DE_MODIFICAR],

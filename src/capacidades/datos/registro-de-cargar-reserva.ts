@@ -25,7 +25,7 @@ const DE_LA_RESERVA = (para: string): Proposito => ({
 const AL_MODIFICAR = (para: string): Proposito => ({
   para,
   fuente:
-    "Maqueta «Modificar una habitación» (DEC-RES-049, aprobada por el dueño el 13/12/2026); quién: quien tenga la acción de editar o de reprogramar estadías",
+    "Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-12.md (13/12/2026, «Aprobadas las dos maquetas»: maqueta «Modificar una habitación», DEC-RES-049); quién: quien tenga la acción de editar o de reprogramar estadías",
 });
 
 const delHuesped = (ficha: string, para: string): DefinicionDeDato => ({
