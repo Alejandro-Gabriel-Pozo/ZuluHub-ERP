@@ -16,7 +16,7 @@ export type DatoDelHuesped = Readonly<{ rotulo: string; valor: string }>;
 type Opcion = Readonly<{ valor: string; etiqueta: string }>;
 
 /** Un producto que ESA habitación admite, con sus camas (las mismas etiquetas que «Cargar reserva»). */
-export type ProductoDeLaHabitacion = Readonly<{
+type ProductoDeLaHabitacion = Readonly<{
   id: string;
   etiqueta: string;
   camas: readonly Readonly<{ id: string; etiqueta: string }>[];

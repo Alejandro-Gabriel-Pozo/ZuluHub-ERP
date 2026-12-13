@@ -19,9 +19,9 @@ import {
 export const tipoParaElFormato = (tipo: string): "DNI" | "CUIT" | "PASAPORTE" =>
   tipo === "CUIT" || tipo === "PASAPORTE" ? tipo : "DNI";
 
-export type CamaOfrecida = Readonly<{ id: string; etiqueta: string }>;
+type CamaOfrecida = Readonly<{ id: string; etiqueta: string }>;
 
-export type ProductoOfrecido = Readonly<{
+type ProductoOfrecido = Readonly<{
   /** El id del armado. */
   id: string;
   /** «Habitación Estándar Single». */

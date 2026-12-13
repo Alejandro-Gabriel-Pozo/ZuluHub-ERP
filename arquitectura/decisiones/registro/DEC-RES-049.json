@@ -5,6 +5,6 @@
   "tipo": "CLIENTE",
   "estado": "CONFIRMADA",
   "decision": "En la ficha de la reserva, cada habitación abierta ofrece «Editar», «Reprogramar», «Cambiar producto» y «Vincular cliente», cada uno en su ventana y con el permiso de su acción.",
-  "que_cambia": "Reprogramar cambia solo las fechas, en la misma habitación; con el huésped en la casa la entrada no se mueve. Editar no toca el importe pactado ni la nota. Vincular cliente elige uno existente y pide confirmar porque no se deshace. Una versión vieja muestra «Los datos cambiaron mientras los mirabas…». Textos nuevos: Reprogramar, Cambiar producto, Vincular cliente y la confirmación.",
+  "que_cambia": "Reprogramar mueve solo fechas, en la misma habitación (en casa, la entrada no se mueve). Editar no toca importe ni nota. Vincular elige un cliente existente y pide confirmar. Versión vieja: aviso de datos cambiados. Textos nuevos: tres botones y la confirmación.",
   "donde": "Maqueta RikdBum13PRv2GZw6bks5x aprobada por el dueño el 13/12/2026 («Aprobadas las dos maquetas»); los ajustes de confirmar el vínculo y el aviso de versión vieja, por la orquestadora por delegación (fila 173 del DDD)."
 }
