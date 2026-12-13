@@ -2723,6 +2723,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/cargar-reserva"
     },
+    "reservas.huespedYaSeAlojo": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/cargar-reserva"
+    },
     "reservas.verReserva": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/reserva"

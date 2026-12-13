@@ -10,6 +10,8 @@ import type { FuenteDeTexto } from "./uso-y-fuente-de-texto";
 const DE_LA_MAQUETA_V1: FuenteDeTexto = { decision: "DEC-RES-043" };
 const de = (porDefecto: string) =>
   ({ porDefecto, usos: ["DE_FICHA"], fuente: DE_LA_MAQUETA_V1 }) as const;
+/** El aviso de huésped recurrente: pedido del dueño del 12/12/2026 (DEC-RES-045, por confirmar); el texto es el único nuevo. */
+const DEL_AVISO_DE_HUESPED: FuenteDeTexto = { decision: "DEC-RES-045" };
 
 export const TEXTOS_DE_CARGAR_RESERVA = {
   "reservas.cargar_reserva.titulo": de("Cargar reserva"),
@@ -20,5 +22,10 @@ export const TEXTOS_DE_CARGAR_RESERVA = {
   "reservas.cargar_reserva.ocupantes": {
     ...de("Ocupantes: {n}. Plazas: {m}."),
     marcadores: ["n", "m"],
+  },
+  "reservas.cargar_reserva.huesped_ya_se_alojo": {
+    porDefecto: "Este huésped ya se alojó antes",
+    usos: ["DE_FICHA"],
+    fuente: DEL_AVISO_DE_HUESPED,
   },
 } as const;

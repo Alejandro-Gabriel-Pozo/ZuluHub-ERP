@@ -15,6 +15,10 @@ export { crearCasosDeUsoDeReservas, type CasosDeUsoDeReservas } from "./casos-de
 export { DECLARACIONES as DECLARACIONES_DE_RESERVAS } from "./casos-de-uso/declaraciones";
 export { crearConsultasDeReservas, type ConsultasDeReservas } from "./consultas/listas";
 export { DECLARACIONES_DE_CONSULTAS_DE_RESERVAS } from "./consultas/declaraciones";
+export type {
+  EntradaDelHuespedRecurrente,
+  HuespedRecurrente,
+} from "./consultas/huesped-recurrente";
 export type { BloqueoParaLaLista, EntradaDeLaListaDeBloqueos } from "./consultas/bloqueos";
 export type {
   EntradaDeLaFichaDeEstadia,
