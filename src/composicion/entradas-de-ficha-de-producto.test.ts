@@ -229,7 +229,11 @@ describe("según la clase (la pregunta es la del módulo: `vendeLaClase`)", () =
 describe("entradaDeEditarSeccionDeCartaDeProducto (separación de la vidriera)", () => {
   it("una clase que se vende lleva la sección del pedido, con la versión que dejó editarProducto (no la del pedido)", () => {
     expect(
-      entradaDeEditarSeccionDeCartaDeProducto(leido(pedido({ seccionDeCartaId: SECCION })), GUARDADO, 4),
+      entradaDeEditarSeccionDeCartaDeProducto(
+        leido(pedido({ seccionDeCartaId: SECCION })),
+        GUARDADO,
+        4,
+      ),
     ).toEqual({ productoId: ID, versionEsperada: 4, seccionDeCartaId: SECCION });
   });
 
@@ -241,11 +245,8 @@ describe("entradaDeEditarSeccionDeCartaDeProducto (separación de la vidriera)",
 
   it("lo que llega vacío borra la sección a propósito", () => {
     expect(
-      entradaDeEditarSeccionDeCartaDeProducto(
-        leido(pedido({ seccionDeCartaId: "" })),
-        GUARDADO,
-        4,
-      ).seccionDeCartaId,
+      entradaDeEditarSeccionDeCartaDeProducto(leido(pedido({ seccionDeCartaId: "" })), GUARDADO, 4)
+        .seccionDeCartaId,
     ).toBe("");
   });
 
