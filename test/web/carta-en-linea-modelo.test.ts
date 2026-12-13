@@ -37,6 +37,12 @@ describe("armarLaCartaEnLinea", () => {
       estadoPedido: "EN_LINEA",
       texto: "Poner en línea",
       apagado: false,
+      confirmacion: {
+        titulo: "¿Poner la carta en línea?",
+        aviso: null,
+        cancelar: "Cancelar",
+        cerrar: "Cerrar",
+      },
     });
     expect(m.direccion).toMatchObject({
       titulo: "Dirección pública",
@@ -57,6 +63,12 @@ describe("armarLaCartaEnLinea", () => {
       estadoPedido: "FUERA_DE_LINEA",
       texto: "Sacar de línea",
       apagado: false,
+      confirmacion: {
+        titulo: "¿Sacar la carta de línea?",
+        aviso: "Quien escanee el QR no la va a ver.",
+        cancelar: "Cancelar",
+        cerrar: "Cerrar",
+      },
     });
     expect(m.direccion?.noDisponible).toBeNull();
   });
