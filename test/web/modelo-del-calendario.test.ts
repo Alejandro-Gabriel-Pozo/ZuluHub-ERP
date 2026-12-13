@@ -411,7 +411,20 @@ describe("el calendario armado", () => {
       habitacion: "Habitación 101",
       armadoYCama: "Doble matrimonial · Matrimonial",
       fechas: "10/12/2026 – 13/12/2026 · 3 noches",
+      enlace: null,
     });
+  });
+
+  it("«Ver reserva» lleva a la reserva con su id, solo en una estadía que es de una reserva (DEC-RES-046)", () => {
+    const c = armar();
+    expect(filaDe(c, "h102")?.barras[0]?.ventana.enlace).toEqual({
+      href: "/reservas/reserva?id=R1",
+      texto: "Ver reserva",
+    });
+    expect(filaDe(c, "h101")?.barras[0]?.ventana.enlace).toBeNull();
+    // Sin estadías leídas (sin `estadias.ver`) no hay barras: tampoco enlaces.
+    const sin = armar({ estadias: null });
+    expect(sin.tipos.flatMap((t) => t.filas.flatMap((f) => f.barras))).toEqual([]);
   });
 
   it("un bloqueo se dibuja en su habitación con su motivo y el enlace a «Bloqueos»; sin bloqueos leídos, ninguno", () => {

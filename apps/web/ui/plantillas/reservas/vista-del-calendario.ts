@@ -20,6 +20,8 @@ type VentanaDeUnaBarra = Readonly<{
   armadoYCama: string | null;
   /** «12/12/2026 – 15/12/2026 · 3 noches». */
   fechas: string;
+  /** «Ver reserva» hacia la pantalla de la reserva; `null` en una estadía suelta (sin reserva). Solo hay barras si la persona puede ver estadías, que es lo que esa pantalla exige. */
+  enlace: EnlaceDelCalendario | null;
 }>;
 
 export type BarraDelCalendario = Readonly<{

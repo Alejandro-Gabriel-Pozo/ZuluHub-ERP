@@ -71,7 +71,7 @@ export const dependencias: DependenciasDeReservasWeb = {
 export const nuevaClaveDeReservas = (): string => crypto.randomUUID();
 
 /** La sucursal con la que se trabaja: la que el servidor resuelve, `""` si ninguna (nunca «todas»). */
-async function sucursalDeTrabajo(contexto: ContextoOperativo): Promise<Respuesta<string>> {
+export async function sucursalDeTrabajo(contexto: ContextoOperativo): Promise<Respuesta<string>> {
   const sucursal = await sucursalDelPedido(contexto);
   return sucursal.ok ? { ok: true, dato: sucursal.dato.efectiva } : sucursal;
 }
@@ -146,7 +146,7 @@ const campos = (datos: FormData | undefined, nombres: readonly string[]): Record
  * Corre la acción en la sucursal de trabajo; con éxito vuelve a pedir LAS DOS pantallas (la de tipos cuenta las habitaciones de cada tipo y la de habitaciones muestra los tipos) y deja el
  * formulario sin error.
  */
-async function enLaSucursal(
+export async function enLaSucursal(
   hacer: (contexto: ContextoOperativo, sucursalId: string) => Promise<Respuesta<unknown>>,
   rutas: readonly string[] = [RUTA_DE_TIPOS_DE_HABITACION, RUTA_DE_HABITACIONES],
 ): Promise<ResultadoDeAccion> {

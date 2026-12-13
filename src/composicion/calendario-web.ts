@@ -156,7 +156,7 @@ const totalesPorNoche = (tipos: readonly TipoDelCalendario[], cantidad: number) 
   );
 
 /** Una lectura de una parte opcional: con éxito, su valor; rechazada, `null` (el motivo queda en el registro) y nada se inventa. */
-async function parte<T>(
+export async function parte<T>(
   d: DependenciasDeReservasWeb,
   leer: () => Promise<Resultado<T, unknown>>,
 ): Promise<T | null> {
