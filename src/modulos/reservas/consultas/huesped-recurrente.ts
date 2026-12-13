@@ -17,7 +17,8 @@ const LECTURA = { aislamiento: "read committed", soloLectura: true } as const;
 
 /**
  * `sucursalId`: la sucursal de trabajo de la pantalla (en el alcance de quien mira); la búsqueda NO se limita a ella, es de toda la empresa. `excluirEstadiaId`: una estadía que no cuenta
- * (para cuando se mire desde la ficha de una estadía; la pantalla de carga no lo usa todavía).
+ * (para cuando se mire desde la ficha de una estadía; la pantalla de carga no lo usa). `excluirReservaId`: una reserva cuyas estadías no cuentan (la ficha de la reserva: sus habitaciones comparten
+ * los datos del titular y se reconocerían entre sí).
  */
 export type EntradaDelHuespedRecurrente = Readonly<{
   documentoTipo?: unknown;
@@ -26,6 +27,7 @@ export type EntradaDelHuespedRecurrente = Readonly<{
   email?: unknown;
   sucursalId: string;
   excluirEstadiaId?: string | undefined;
+  excluirReservaId?: string | undefined;
 }>;
 
 /** Solo un sí o un no: nada de la estadía encontrada sale de acá. */
@@ -44,9 +46,10 @@ export function crearConsultaDelHuespedRecurrente(dependencias: DependenciasDeRe
       if (typeof entrada.sucursalId !== "string" || !ES_UUID.test(entrada.sucursalId)) {
         return err("IDENTIFICADOR_INVALIDO");
       }
-      const excluir = entrada.excluirEstadiaId;
-      if (excluir !== undefined && (typeof excluir !== "string" || !ES_UUID.test(excluir))) {
-        return err("IDENTIFICADOR_INVALIDO");
+      for (const excluir of [entrada.excluirEstadiaId, entrada.excluirReservaId]) {
+        if (excluir !== undefined && (typeof excluir !== "string" || !ES_UUID.test(excluir))) {
+          return err("IDENTIFICADOR_INVALIDO");
+        }
       }
       return dependencias.transacciones.ejecutar(
         { contexto, ...LECTURA },
@@ -71,7 +74,8 @@ export function crearConsultaDelHuespedRecurrente(dependencias: DependenciasDeRe
               telefono: entrada.telefono,
               email: entrada.email,
             },
-            excluir,
+            entrada.excluirEstadiaId,
+            entrada.excluirReservaId,
           );
           return ok({ yaSeAlojo });
         },

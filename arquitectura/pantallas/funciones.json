@@ -2701,9 +2701,13 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/habitaciones"
     },
+    "reservas.vincularReservaConCliente": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/vincular-cliente"
+    },
     "reservas.vincularEstadiaConCliente": {
       "estado": "SOLO_SERVIDOR",
-      "motivo": "Cliente de la estadía (13/12/2026): el servidor nace primero (migración 0178 y su caso de uso); la elección del cliente en la ficha de la estadía se construye en el tramo siguiente, con su ficha y su recorrido.",
+      "motivo": "Cliente de la estadía (13/12/2026): la ficha de la reserva vincula todas sus habitaciones juntas con `vincularReservaConCliente` (DEC-RES-048); vincular UNA estadía suelta, desde una pantalla propia de la estadía, se construye en el tramo siguiente, con su ficha y su recorrido.",
       "tramo": "Pantallas de estadías de Reservas: cliente de la estadía (tras 0178).",
       "vence": "2027-03-10"
     },

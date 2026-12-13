@@ -59,6 +59,8 @@ const NINGUNA = {
   registrarSalida: false,
   noSePresento: false,
   cancelarEstadia: false,
+  editarEstadia: false,
+  crearCliente: false,
 };
 beforeEach(() => {
   mundo.fallan = false;
@@ -96,6 +98,8 @@ describe("ofertasDeReservas", () => {
       "estadias.registrar_salida",
       "estadias.marcar_no_show",
       "estadias.cancelar",
+      "estadias.editar",
+      "partes.crear",
     ]);
     expect(await ofertas()).toEqual({
       crearTipo: true,
@@ -121,6 +125,8 @@ describe("ofertasDeReservas", () => {
       registrarSalida: true,
       noSePresento: true,
       cancelarEstadia: true,
+      editarEstadia: true,
+      crearCliente: true,
     });
   });
 
@@ -141,6 +147,17 @@ describe("ofertasDeReservas", () => {
     expect(await ofertas()).toEqual({ ...NINGUNA, noSePresento: true });
     conPermisos(["estadias.cancelar"]);
     expect(await ofertas()).toEqual({ ...NINGUNA, cancelarEstadia: true });
+    conPermisos(["estadias.editar"]);
+    expect(await ofertas()).toEqual({ ...NINGUNA, editarEstadia: true });
+  });
+
+  it("«crear cliente» cuelga del permiso de Clientes (`partes.crear`) con su módulo activo, no del de Reservas (DEC-RES-048)", async () => {
+    conPermisos(["partes.crear"], ["reservas", "clientes"]);
+    expect(await ofertas()).toEqual({ ...NINGUNA, crearCliente: true });
+    conPermisos(["estadias.editar", "partes.crear"], ["reservas", "clientes"]);
+    expect(await ofertas()).toEqual({ ...NINGUNA, editarEstadia: true, crearCliente: true });
+    conPermisos(["estadias.editar"], ["reservas", "clientes"]);
+    expect(await ofertas()).toEqual({ ...NINGUNA, editarEstadia: true });
   });
 
   it("solo con ver (un operador), con el módulo en desarrollo o sin permisos leídos: ninguno", async () => {

@@ -14,10 +14,20 @@ import { identificador, leer, texto } from "./entradas-de-facturacion";
 type Pedido<T> = Resultado<T, "PEDIDO_INVALIDO">;
 
 const FORMA_DE_UNA_ESTADIA = z.object({ estadiaId: identificador });
+const FORMA_DE_VINCULAR = z.object({ reservaId: identificador, parteId: identificador });
 const FORMA_DE_CANCELAR = z.object({ estadiaId: identificador, motivo: texto });
 
 export type PedidoDeUnaEstadia = Readonly<{ estadiaId: string }>;
 export type PedidoDeCancelarUnaEstadia = Readonly<{ estadiaId: string; motivo: string }>;
+
+export type PedidoDeVincularLaReserva = Readonly<{ reservaId: string; parteId: string }>;
+
+export function leerElPedidoDeVincularLaReserva(crudo: unknown): Pedido<PedidoDeVincularLaReserva> {
+  const forma = leer(FORMA_DE_VINCULAR, crudo);
+  return forma.ok
+    ? ok({ reservaId: forma.valor.reservaId, parteId: forma.valor.parteId })
+    : err("PEDIDO_INVALIDO");
+}
 
 export function leerElPedidoDeUnaEstadia(crudo: unknown): Pedido<PedidoDeUnaEstadia> {
   const forma = leer(FORMA_DE_UNA_ESTADIA, crudo);

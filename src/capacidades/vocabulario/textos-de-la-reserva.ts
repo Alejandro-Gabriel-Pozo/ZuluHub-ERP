@@ -8,6 +8,8 @@ import type { FuenteDeTexto } from "./uso-y-fuente-de-texto";
  * (`ficha-de-reserva.ts`): `usos: ["DE_FICHA"]`.
  */
 const DE_LA_MAQUETA_V1: FuenteDeTexto = { decision: "DEC-RES-046" };
+/** «Crear cliente a partir de este huésped»: el único texto nuevo de DEC-RES-048 (pedido del dueño, transmitido por la orquestadora el 13/12/2026; fila 173 aceptada por ella). */
+const DE_CREAR_CLIENTE: FuenteDeTexto = { decision: "DEC-RES-048" };
 const de = (porDefecto: string) =>
   ({ porDefecto, usos: ["DE_FICHA"], fuente: DE_LA_MAQUETA_V1 }) as const;
 
@@ -18,4 +20,9 @@ export const TEXTOS_DE_LA_RESERVA = {
   "reservas.reserva.registrar_salida": de("Registrar salida"),
   "reservas.reserva.no_se_presento": de("No se presentó"),
   "reservas.reserva.cancelada": de("Cancelada"),
+  "reservas.reserva.crear_cliente": {
+    porDefecto: "Crear cliente a partir de este huésped",
+    usos: ["DE_FICHA"],
+    fuente: DE_CREAR_CLIENTE,
+  },
 } as const;

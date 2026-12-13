@@ -81,3 +81,14 @@ export async function esEstadiaDeLaSucursal(
   const ficha = await d.consultas().verEstadia(contexto, { estadiaId });
   return ficha.ok ? ok(ficha.valor.estadia.sucursalId === sucursalId) : ficha;
 }
+
+/** ¿La reserva es de la sucursal de trabajo? Una de otra sucursal o de otra empresa es indistinguible de una que no existe. Si no se puede leer, sale el error de la lectura. */
+export async function esReservaDeLaSucursal(
+  d: DependenciasDeReservasWeb,
+  contexto: ContextoOperativo,
+  sucursalId: string,
+  reservaId: string,
+): Promise<Resultado<boolean, unknown>> {
+  const ficha = await d.consultas().verReserva(contexto, { reservaId });
+  return ficha.ok ? ok(ficha.valor.reserva.sucursalId === sucursalId) : ficha;
+}

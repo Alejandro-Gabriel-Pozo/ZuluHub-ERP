@@ -1,12 +1,8 @@
 import { sql, type Kysely, type UpdateObject } from "kysely";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
-import {
-  ESTADIA_ANONIMIZADA_TEXTO,
-  esEstadoDeEstadia,
-  type EstadoDeEstadia,
-} from "../dominio/estadias";
+import { esEstadoDeEstadia, type EstadoDeEstadia } from "../dominio/estadias";
 import type { ReservasDb } from "./esquema";
-import { crearBusquedaDelHuesped } from "./busqueda-del-huesped";
+import { crearRepositorioDeEstadiasCliente } from "./repositorio-de-estadias-cliente";
 import type { Estadia, RepositorioDeEstadias } from "./tipos-de-estadias";
 
 export type {
@@ -20,6 +16,7 @@ export type {
   OcupacionDeEstadia,
   RepositorioDeEstadias,
   ResultadoDeVincularEstadia,
+  ResultadoDeVincularLasDeLaReserva,
 } from "./tipos-de-estadias";
 
 /** El conjunto de estados de una estadía, para quien filtra sin importar el dominio (las consultas no lo importan). */
@@ -43,6 +40,7 @@ const COLUMNAS = [
   "armado_id",
   "cama_id",
   "reserva_id",
+  "parte_id",
   "estado",
   "creada_por",
   "motivo_de_cancelacion",
@@ -67,6 +65,7 @@ type Fila = {
   armado_id: string | null;
   cama_id: string | null;
   reserva_id: string | null;
+  parte_id: string | null;
   estado: string;
   creada_por: string;
   motivo_de_cancelacion: string | null;
@@ -94,6 +93,7 @@ const aEstadia = (f: Fila): Estadia => {
     armadoId: f.armado_id,
     camaId: f.cama_id,
     reservaId: f.reserva_id,
+    parteId: f.parte_id,
     estado: f.estado,
     creadaPor: f.creada_por,
     motivoDeCancelacion: f.motivo_de_cancelacion,
@@ -134,6 +134,7 @@ export function crearRepositorioDeEstadias(db: Kysely<ReservasDb>): RepositorioD
         "e.armado_id as armado_id",
         "e.cama_id as cama_id",
         "e.reserva_id as reserva_id",
+        "e.parte_id as parte_id",
         "e.estado as estado",
         "e.creada_por as creada_por",
         "e.motivo_de_cancelacion as motivo_de_cancelacion",
@@ -160,7 +161,7 @@ export function crearRepositorioDeEstadias(db: Kysely<ReservasDb>): RepositorioD
     return fila === undefined ? null : aEstadia(fila);
   };
   return {
-    ...crearBusquedaDelHuesped(db),
+    ...crearRepositorioDeEstadiasCliente(db),
     async insertar(empresa, alta) {
       const fila = await db
         .insertInto("estadia")
@@ -219,49 +220,6 @@ export function crearRepositorioDeEstadias(db: Kysely<ReservasDb>): RepositorioD
       if (!ES_UUID.test(id)) return null;
       const fila = await base(empresa).where("id", "=", id).forUpdate().executeTakeFirst();
       return fila === undefined ? null : aEstadia(fila);
-    },
-    async vincularConCliente(empresa, id, parteId) {
-      if (!ES_UUID.test(id)) return "NO_EXISTE";
-      const actual = await db
-        .selectFrom("estadia")
-        .select("parte_id")
-        .where("empresa_id", "=", empresa)
-        .where("id", "=", id)
-        .forUpdate()
-        .executeTakeFirst();
-      if (actual === undefined) return "NO_EXISTE";
-      if (actual.parte_id === parteId) return "YA_ESTABA";
-      if (actual.parte_id !== null) return "OTRA_PARTE";
-      const filas = await db
-        .updateTable("estadia")
-        .set({ parte_id: parteId })
-        .where("empresa_id", "=", empresa)
-        .where("id", "=", id)
-        .where("parte_id", "is", null)
-        .returning("id")
-        .execute();
-      // La fila está bloqueada por esta transacción: que no cambie es una base inconsistente, no una carrera.
-      if (filas.length !== 1) throw new Error("reservas: la estadía bloqueada no se pudo vincular");
-      return "VINCULADA";
-    },
-    async anonimizarDeLaParte(empresa, parteId, ahora) {
-      const filas = await db
-        .updateTable("estadia")
-        .set({
-          titular: ESTADIA_ANONIMIZADA_TEXTO,
-          telefono: null,
-          email: null,
-          documento_tipo: null,
-          documento_numero: null,
-          nota: null,
-          anonimizada_en: ahora,
-        })
-        .where("empresa_id", "=", empresa)
-        .where("parte_id", "=", parteId)
-        .where("anonimizada_en", "is", null)
-        .returning("id")
-        .execute();
-      return filas.length;
     },
     async ocupacionesVigentes(empresa, estadiaId) {
       const filas = await db
