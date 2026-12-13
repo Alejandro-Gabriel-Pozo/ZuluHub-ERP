@@ -96,6 +96,8 @@ describe.skipIf(base === null)("catálogo: concurrencia de los casos de uso", ()
         "v"
       ],
     );
+  const version = async (id: string) =>
+    Number((await c.filas("select version as v from producto where id = $1", [id]))[0]?.["v"]);
   const grupoAdicional = (nombre = nombreAlAzarDeProducto("Extras")) => ({
     id: nuevoId(),
     clase: "ADICIONAL",
@@ -463,6 +465,57 @@ describe.skipIf(base === null)("catálogo: concurrencia de los casos de uso", ()
         ]),
       ).toBe(1);
       expect(await versionDeOpciones(destino)).toBe(1);
+    }
+  });
+
+  it("C9: dos personas editan la ficha del mismo producto a la vez (una le pone la foto) con la misma versión: una gana, la otra VERSION_DESACTUALIZADA, y la versión sube UNA vez", async () => {
+    await c.casos.declararCuentaDeImagen(e.gerente, {
+      claveDeIdempotencia: nuevoId(),
+      proveedor: "CLOUDINARY",
+      cuenta: "mi-cafe",
+    });
+    for (let ronda = 0; ronda < RONDAS; ronda += 1) {
+      const id = await crear();
+      const nombre = String(
+        (await c.filas("select nombre as v from producto where id = $1", [id]))[0]?.["v"],
+      );
+      const foto = {
+        proveedor: "CLOUDINARY",
+        cuenta: "mi-cafe",
+        idPublico: "carta/plato",
+        version: "1712345680",
+        extension: "jpg",
+      } as const;
+      const [a, b] = await aLaVez(
+        [
+          () =>
+            firme(() =>
+              c.casos.editarProducto(e.gerente, {
+                productoId: id,
+                versionEsperada: 1,
+                nombre,
+                alicuota: "21",
+                foto,
+              }),
+            ),
+          () =>
+            firme(() =>
+              c.casos.editarProducto(e.gerente, {
+                productoId: id,
+                versionEsperada: 1,
+                nombre,
+                alicuota: "27",
+              }),
+            ),
+        ],
+        ronda,
+      );
+      expect(
+        [a, b].filter((r) => r.ok),
+        `ronda ${ronda}`,
+      ).toHaveLength(1);
+      expect([a, b].find((r) => !r.ok)).toEqual({ ok: false, error: "VERSION_DESACTUALIZADA" });
+      expect(await version(id)).toBe(2);
     }
   });
 

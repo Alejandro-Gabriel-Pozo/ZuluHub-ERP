@@ -132,6 +132,8 @@ describe("entradaDeEditarProducto", () => {
       codigoDeBarras: "87654321",
       alicuota: "10.5",
       seccionDeCartaId: SECCION,
+      foto: null,
+      fotoVisible: true,
     });
   });
 
@@ -146,6 +148,8 @@ describe("entradaDeEditarProducto", () => {
       codigoDeBarras: "12345678",
       alicuota: "21",
       seccionDeCartaId: SECCION,
+      foto: null,
+      fotoVisible: true,
     });
   });
 
@@ -218,6 +222,8 @@ describe("entradaDeEditarProducto", () => {
         codigoDeBarras: "12345678",
         alicuota: null,
         seccionDeCartaId: null,
+        foto: null,
+        fotoVisible: true,
       });
     },
   );

@@ -35,6 +35,8 @@ const PRODUCTO = {
   activo: true,
   versionDeOpciones: 1,
   version: 4,
+  foto: null,
+  fotoVisible: true,
 };
 
 type Montaje = {
@@ -109,6 +111,8 @@ describe("verLaFichaDeProducto", () => {
         seccion: { id: SECCION, nombre: "Minutas", activa: true },
         alicuotas: ["21", "10.5", "27", "5", "2.5", "0"],
         secciones: [{ id: SECCION, nombre: "Minutas" }],
+        foto: null,
+        fotoVisible: true,
       },
     });
   });
@@ -320,6 +324,8 @@ describe("guardarLaFichaDeProducto", () => {
           codigoDeBarras: null,
           alicuota: "10.5",
           seccionDeCartaId: SECCION,
+          foto: null,
+          fotoVisible: true,
         },
       },
     ]);

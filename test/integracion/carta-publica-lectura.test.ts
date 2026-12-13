@@ -366,6 +366,12 @@ describe.skipIf(base === null)("lectura pública de la carta (0044) con el rol r
           "clase_de_uso",
           "descripcion_en_carta",
           "empresa_id",
+          "foto_cuenta", // DEC-CAT-044
+          "foto_extension",
+          "foto_id_publico",
+          "foto_proveedor",
+          "foto_version",
+          "foto_visible",
           "id",
           "nombre",
           "nombre_clave",
