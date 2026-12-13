@@ -38,13 +38,13 @@ const hacer = (que: string) => (contexto: unknown, entrada: unknown) => {
 };
 vi.mock("../../apps/web/servidor/composicion", () => ({
   web: {
-    casosDeUsoDeCatalogo: () => ({
+    casosDeUsoDeCarta: () => ({
       crearSeccionDeCarta: hacer("crear"),
       editarSeccionDeCarta: hacer("editar"),
       desactivarSeccionDeCarta: hacer("desactivar"),
       reactivarSeccionDeCarta: hacer("reactivar"),
       reordenarSeccionesDeCarta: hacer("reordenar"),
-      editarProducto: hacer("producto"),
+      editarSeccionDeCartaDeProducto: hacer("producto"),
     }),
     consultasDeCatalogo: () => ({
       listarSeccionesParaGestionar: hacer("lista"),

@@ -83,7 +83,7 @@ describe("el catálogo comercial de módulos", () => {
         requiere: ["administracion"],
         usaSiExiste: [],
         datosRequeridos: [],
-        implementadoPor: ["modulos/catalogo"],
+        implementadoPor: ["modulos/catalogo", "modulos/carta"],
         acciones: {
           "productos.ver": { capacidad: null, efecto: "LECTURA" },
           "productos.crear": { capacidad: null, efecto: "CREA_AMPLIA" },
@@ -101,7 +101,7 @@ describe("el catálogo comercial de módulos", () => {
         requiere: ["catalogo"],
         usaSiExiste: [],
         datosRequeridos: [],
-        implementadoPor: ["modulos/catalogo"],
+        implementadoPor: ["modulos/catalogo", "modulos/carta"],
         acciones: {
           "vidrieras.ver": { capacidad: null, efecto: "LECTURA" },
           "vidrieras.marcar_disponibilidad": { capacidad: null, efecto: "CREA_AMPLIA" },
@@ -424,11 +424,15 @@ describe("el catálogo comercial de módulos", () => {
     });
   });
 
-  it("catalogo y carta los implementa la misma carpeta y stock otra: dos carpetas para tres módulos", () => {
+  it("catalogo y carta (el módulo comercial «vidriera») comparten LAS MISMAS dos carpetas (separación de la carta, DEC-CAT-044: código propio, sin Tx propia) y stock tiene la suya sola", () => {
     const carpetas = ["catalogo", "vidriera", "stock"].map(
       (m) => CATALOGO_DE_MODULOS[m as "catalogo" | "vidriera" | "stock"].implementadoPor,
     );
-    expect(carpetas).toEqual([["modulos/catalogo"], ["modulos/catalogo"], ["modulos/stock"]]);
+    expect(carpetas).toEqual([
+      ["modulos/catalogo", "modulos/carta"],
+      ["modulos/catalogo", "modulos/carta"],
+      ["modulos/stock"],
+    ]);
   });
 
   it("el catálogo tiene 45 acciones de catálogo, carta y stock (8 + 12 + 25), 41 de caja, cierre y ventas (26 + 4 + 11) y 51 de clientes y compras (9 + 42), sin repetir ninguna", () => {
