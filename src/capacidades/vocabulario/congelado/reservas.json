@@ -609,6 +609,13 @@
       "decision": "DEC-RES-041"
     }
   },
+  "reservas.calendario.nueva_reserva": {
+    "porDefecto": "Nueva reserva",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-041"
+    }
+  },
   "reservas.calendario.ocupacion_de_hoy": {
     "porDefecto": "Ocupación de hoy",
     "usos": ["DE_FICHA"],
