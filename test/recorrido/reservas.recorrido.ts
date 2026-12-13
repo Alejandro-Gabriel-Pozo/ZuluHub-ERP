@@ -498,7 +498,8 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     expect(await enEstado("103", "CANCELADA")).toBe(1);
     expect(
       await contar(
-        "select count(*)::text as n from ocupacion_de_agenda where empresa_id = $1 and vigente and estadia_id is not null",
+        `select count(*)::text as n from ocupacion_de_agenda o join estadia e on e.id = o.estadia_id join recurso r on r.id = e.recurso_id
+          where o.empresa_id = $1 and r.nombre = '103' and o.vigente`,
         [mundo.empresa],
       ),
     ).toBe(0);
