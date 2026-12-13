@@ -514,8 +514,9 @@ describe.skipIf(base === null)("calendario de la web", () => {
       await bloquearLaHabitacion(d, mundo.ctx(), mundo.sucursal, {
         claveDeCreacion: randomUUID(),
         habitacionId: h4,
-        desde: dia(1),
-        hasta: dia(3),
+        // Desde hoy: así cae dentro de la semana que se ve cualquier día de la semana (desde mañana, un domingo, ya sería la semana siguiente).
+        desde: dia(0),
+        hasta: dia(2),
         motivo: "Pintura",
       }),
     );
