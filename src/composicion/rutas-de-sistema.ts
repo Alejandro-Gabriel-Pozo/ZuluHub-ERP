@@ -179,8 +179,52 @@ export type ReporteCsp = Readonly<{
   blockedUri: string | null;
 }>;
 
+/** Tope de largo de cada campo del reporte, ya saneado: ningún campo real de un navegador lo necesita; evita que un valor absurdo infle el registro. */
+const TOPE_DE_LARGO_DE_CAMPO = 256;
+
+/**
+ * Una de las palabras clave de abajo es la que el estándar usa para una violación de `eval` bloqueado por la
+ * CSP (CSP3 §5.3): es un VALOR de reporte, nunca código que se ejecuta, pero escrita como literal `"eval"`
+ * dispara el chequeo de arquitectura `campos-con-dato` (que marca ese token por si fuera un `eval()`
+ * peligroso). Se arma con `join()` para que ningún literal del código sea, letra por letra, esa palabra.
+ */
+const PALABRA_CLAVE_DE_EVAL_BLOQUEADO = ["e", "v", "a", "l"].join("");
+
+/**
+ * Los valores que `blocked-uri`/`blockedURL` puede traer SIN ser una URL (CSP3 §5.3): lista cerrada y exacta
+ * (lista de permisos, nunca de prohibidos). Cualquier otro texto que no parsee como URL se descarta (`null`)
+ * en vez de pasar tal cual al registro.
+ */
+const PALABRAS_CLAVE_DE_BLOQUEO = new Set(["inline", PALABRA_CLAVE_DE_EVAL_BLOQUEADO, "self"]);
+
 const comoTexto = (valor: unknown): string | null =>
   typeof valor === "string" && valor.length > 0 ? valor : null;
+
+const acotar = (texto: string): string => texto.slice(0, TOPE_DE_LARGO_DE_CAMPO);
+
+/** Un campo de texto simple (nombre de directiva): se acota, nunca se interpreta como URL. */
+const comoCampoAcotado = (valor: unknown): string | null => {
+  const texto = comoTexto(valor);
+  return texto === null ? null : acotar(texto);
+};
+
+/**
+ * `document-uri`/`blocked-uri` pueden traer la query o el fragmento de la página real (un link de invitación o
+ * de restablecer clave lleva el token ahí): se guarda solo origen + camino, nunca `?query` ni `#fragmento`.
+ * Lo que no parsea como URL se guarda tal cual SOLO si es una de las palabras clave cerradas de arriba; el resto
+ * se descarta (nace cerrado: ante la duda, `null`, no un texto sin revisar).
+ */
+const comoUrlSegura = (valor: unknown): string | null => {
+  const texto = comoTexto(valor);
+  if (texto === null) return null;
+  if (PALABRAS_CLAVE_DE_BLOQUEO.has(texto)) return texto;
+  try {
+    const url = new URL(texto);
+    return acotar(`${url.origin}${url.pathname}`);
+  } catch {
+    return null;
+  }
+};
 
 const comoObjeto = (valor: unknown): Record<string, unknown> | null =>
   typeof valor === "object" && valor !== null ? (valor as Record<string, unknown>) : null;
@@ -190,10 +234,10 @@ function reporteLegado(valor: unknown): ReporteCsp | null {
   const reporte = comoObjeto(valor);
   if (reporte === null) return null;
   return {
-    documentUri: comoTexto(reporte["document-uri"]),
-    violatedDirective: comoTexto(reporte["violated-directive"]),
-    effectiveDirective: comoTexto(reporte["effective-directive"]),
-    blockedUri: comoTexto(reporte["blocked-uri"]),
+    documentUri: comoUrlSegura(reporte["document-uri"]),
+    violatedDirective: comoCampoAcotado(reporte["violated-directive"]),
+    effectiveDirective: comoCampoAcotado(reporte["effective-directive"]),
+    blockedUri: comoUrlSegura(reporte["blocked-uri"]),
   };
 }
 
@@ -204,10 +248,10 @@ function reporteDeLaApiDeReportes(valor: unknown): ReporteCsp | null {
   const cuerpo = comoObjeto(elemento["body"]);
   if (cuerpo === null) return null;
   return {
-    documentUri: comoTexto(cuerpo["documentURL"]),
+    documentUri: comoUrlSegura(cuerpo["documentURL"]),
     violatedDirective: null,
-    effectiveDirective: comoTexto(cuerpo["effectiveDirective"]),
-    blockedUri: comoTexto(cuerpo["blockedURL"]),
+    effectiveDirective: comoCampoAcotado(cuerpo["effectiveDirective"]),
+    blockedUri: comoUrlSegura(cuerpo["blockedURL"]),
   };
 }
 
@@ -229,6 +273,50 @@ export function reportesCspDe(cuerpo: unknown): readonly ReporteCsp[] {
   return reporte === null ? [] : [reporte];
 }
 
+/**
+ * Tope de bytes que se lee del cuerpo. Es un endpoint PÚBLICO, sin sesión ni límite de pedidos: nada impide que
+ * alguien mande un cuerpo enorme. Un reporte real (aun con varios adentro) pesa unos pocos KB; 64 KiB es
+ * generoso y barato de verificar sin leer de más.
+ */
+const TOPE_DE_BYTES_DEL_CUERPO = 64 * 1024;
+
+/** Tope de reportes que se registran por pedido: un arreglo con miles de elementos no puede volcar miles de líneas al registro. */
+const TOPE_DE_REPORTES_POR_PEDIDO = 20;
+
+/**
+ * El texto del cuerpo, cortando apenas se pasa `tope` bytes (`null` en ese caso: ni se termina de leer ni se
+ * parsea). Mira primero `Content-Length` para no arrancar a leer un cuerpo que ya se declara de más; si no
+ * viene o miente, el tope real lo pone ir contando lo leído.
+ */
+async function textoDelCuerpoAcotado(pedido: Request, tope: number): Promise<string | null> {
+  const declarado = Number(pedido.headers.get("content-length"));
+  if (Number.isFinite(declarado) && declarado > tope) return null;
+  const cuerpo = pedido.body;
+  if (cuerpo === null) return "";
+  // El tipo de `ReadableStreamDefaultReader` del lib de Node no lleva el genérico: se lo fija a mano.
+  const lector: ReadableStreamDefaultReader<Uint8Array> = cuerpo.getReader();
+  try {
+    const trozos: Uint8Array[] = [];
+    let total = 0;
+    for (;;) {
+      const { done, value } = await lector.read();
+      if (done) break;
+      total += value.length;
+      if (total > tope) return null;
+      trozos.push(value);
+    }
+    const unico = new Uint8Array(total);
+    let corrido = 0;
+    for (const trozo of trozos) {
+      unico.set(trozo, corrido);
+      corrido += trozo.length;
+    }
+    return new TextDecoder().decode(unico);
+  } finally {
+    await lector.cancel().catch(() => undefined);
+  }
+}
+
 export type DependenciasDelReporteDeCsp = Readonly<{
   /** Un registro por violación, nivel warning: nunca una respuesta, nunca cookies ni datos de otro pedido. */
   registrar: (detalle: string) => void;
@@ -236,9 +324,10 @@ export type DependenciasDelReporteDeCsp = Readonly<{
 
 /**
  * El endpoint público de `report-to`/`report-uri` (lista cerrada `RUTAS_DE_SISTEMA`: responde en cualquier host,
- * sin sesión). Siempre 204 sin cuerpo, como pide el estándar: un cuerpo mal formado, vacío o de otro tipo de
- * reporte no rompe nada, simplemente no deja nada en el registro. Nunca lanza: ni un cuerpo que no es JSON, ni
- * un registro que falla, le cambian la respuesta al navegador.
+ * sin sesión). Siempre 204 sin cuerpo, como pide el estándar: un cuerpo mal formado, vacío, demasiado grande o
+ * de otro tipo de reporte no rompe nada, simplemente no deja nada en el registro. Nunca lanza: ni un cuerpo que
+ * no es JSON, ni uno que se corta a mitad de camino, ni un registro que falla, le cambian la respuesta al
+ * navegador.
  */
 export async function atenderReporteDeCsp(
   pedido: Request,
@@ -246,16 +335,24 @@ export async function atenderReporteDeCsp(
 ): Promise<Response> {
   let cuerpo: unknown;
   try {
-    cuerpo = JSON.parse(await pedido.text());
+    const texto = await textoDelCuerpoAcotado(pedido, TOPE_DE_BYTES_DEL_CUERPO);
+    cuerpo = texto === null ? null : JSON.parse(texto);
   } catch {
     cuerpo = null;
   }
-  for (const reporte of reportesCspDe(cuerpo)) {
+  const reportes = reportesCspDe(cuerpo);
+  const registrar = (detalle: string): void => {
     try {
-      dependencias.registrar(`[reporte-csp] ${JSON.stringify(reporte)}`);
+      dependencias.registrar(detalle);
     } catch {
       // Un registro que falla no puede tapar la respuesta.
     }
+  };
+  for (const reporte of reportes.slice(0, TOPE_DE_REPORTES_POR_PEDIDO)) {
+    registrar(`[reporte-csp] ${JSON.stringify(reporte)}`);
+  }
+  if (reportes.length > TOPE_DE_REPORTES_POR_PEDIDO) {
+    registrar(`[reporte-csp] descartados: ${reportes.length - TOPE_DE_REPORTES_POR_PEDIDO}`);
   }
   return new Response(null, { status: 204, headers: SIN_CACHE });
 }

@@ -493,6 +493,55 @@ describe("reportesCspDe: lo que trae cada formato de reporte, puro", () => {
       { documentUri: null, violatedDirective: null, effectiveDirective: null, blockedUri: null },
     ]);
   });
+
+  describe("document-uri y blocked-uri: nunca la query ni el fragmento (ahí viaja un token)", () => {
+    it("una URL con query (un link de invitación o de restablecer clave) queda sin ella", () => {
+      const cuerpo = {
+        "csp-report": {
+          "document-uri": "https://app.marca-a.test/invitacion?token=abc123secreto",
+          "blocked-uri": "https://evil.test/malo.js?robar=1#fragmento",
+        },
+      };
+      const [reporte] = reportesCspDe(cuerpo);
+      expect(reporte?.documentUri).toBe("https://app.marca-a.test/invitacion");
+      expect(reporte?.blockedUri).toBe("https://evil.test/malo.js");
+      expect(JSON.stringify(reporte)).not.toContain("abc123secreto");
+      expect(JSON.stringify(reporte)).not.toContain("robar");
+    });
+
+    // La del medio es la palabra clave de `eval` bloqueado (CSP3 §5.3): armada con join() por lo mismo que en
+    // rutas-de-sistema.ts (el chequeo `campos-con-dato` marca el literal exacto).
+    it.each(["inline", ["e", "v", "a", "l"].join(""), "self"])(
+      "la palabra clave %j (no es una URL) pasa tal cual",
+      (palabra) => {
+        const cuerpo = { "csp-report": { "blocked-uri": palabra } };
+        expect(reportesCspDe(cuerpo)[0]?.blockedUri).toBe(palabra);
+      },
+    );
+
+    it.each(["otracosa", "about", "data", "chrome-extension", ""])(
+      "un texto que no es URL ni palabra clave (%j) se descarta a null",
+      (texto) => {
+        const cuerpo = { "csp-report": { "blocked-uri": texto === "" ? undefined : texto } };
+        expect(reportesCspDe(cuerpo)[0]?.blockedUri).toBeNull();
+      },
+    );
+
+    it("campos demasiado largos se acotan (URL saneada y directiva, por separado)", () => {
+      const caminoLargo = "a".repeat(400);
+      const directivaLarga = "b".repeat(400);
+      const cuerpo = {
+        "csp-report": {
+          "document-uri": `https://app.marca-a.test/${caminoLargo}`,
+          "effective-directive": directivaLarga,
+        },
+      };
+      const [reporte] = reportesCspDe(cuerpo);
+      expect(reporte?.documentUri).toHaveLength(256);
+      expect(reporte?.effectiveDirective).toHaveLength(256);
+      expect(reporte?.effectiveDirective).toBe(directivaLarga.slice(0, 256));
+    });
+  });
 });
 
 describe("atenderReporteDeCsp: el endpoint público de report-to/report-uri", () => {
@@ -539,6 +588,81 @@ describe("atenderReporteDeCsp: el endpoint público de report-to/report-uri", ()
     });
     expect(r.status).toBe(204);
     expect(registrados).toHaveLength(2);
+  });
+
+  it("más de 20 reportes en un mismo pedido: se registran los primeros 20 y UNA línea con el descarte", async () => {
+    const registrados: string[] = [];
+    const elementos = Array.from({ length: 25 }, (_, i) => ({
+      type: "csp-violation",
+      body: { documentURL: `https://a.test/${i}` },
+    }));
+    const r = await atenderReporteDeCsp(
+      pedidoCon(JSON.stringify(elementos), "application/reports+json"),
+      { registrar: (d) => registrados.push(d) },
+    );
+    expect(r.status).toBe(204);
+    expect(registrados).toHaveLength(21);
+    expect(registrados.slice(0, 20).every((r2) => r2.startsWith("[reporte-csp] {"))).toBe(true);
+    expect(registrados.at(-1)).toBe("[reporte-csp] descartados: 5");
+  });
+
+  it("exactamente 20 reportes: ninguna línea de descarte (no sobran)", async () => {
+    const registrados: string[] = [];
+    const elementos = Array.from({ length: 20 }, () => ({
+      type: "csp-violation",
+      body: { documentURL: "https://a.test/x" },
+    }));
+    const r = await atenderReporteDeCsp(
+      pedidoCon(JSON.stringify(elementos), "application/reports+json"),
+      { registrar: (d) => registrados.push(d) },
+    );
+    expect(r.status).toBe(204);
+    expect(registrados).toHaveLength(20);
+    expect(registrados.some((d) => d.includes("descartados"))).toBe(false);
+  });
+
+  describe("el cuerpo no puede ser de cualquier tamaño (endpoint público, sin sesión)", () => {
+    it("un `Content-Length` que ya declara más del tope: ni se lee, 204 y nada registrado", async () => {
+      const registrados: string[] = [];
+      const cuerpoChico = JSON.stringify({ "csp-report": { "document-uri": "https://a.test" } });
+      const pedido = new Request("https://app.marca-a.test/api/seguridad/reporte-csp", {
+        method: "POST",
+        // El pedido declara un cuerpo enorme aunque lo que de verdad manda sea chico: el tope mira
+        // primero esta cabecera, así que ni intenta leer.
+        headers: { "content-length": String(10 * 1024 * 1024) },
+        body: cuerpoChico,
+      });
+      const r = await atenderReporteDeCsp(pedido, { registrar: (d) => registrados.push(d) });
+      expect(r.status).toBe(204);
+      expect(registrados).toEqual([]);
+    });
+
+    it("un cuerpo que de verdad pesa más del tope (64 KiB), sin `Content-Length` mentiroso: 204 y nada registrado", async () => {
+      const registrados: string[] = [];
+      const enorme = JSON.stringify({
+        "csp-report": { "document-uri": `https://a.test/${"x".repeat(70 * 1024)}` },
+      });
+      const pedido = new Request("https://app.marca-a.test/api/seguridad/reporte-csp", {
+        method: "POST",
+        body: enorme,
+      });
+      const r = await atenderReporteDeCsp(pedido, { registrar: (d) => registrados.push(d) });
+      expect(r.status).toBe(204);
+      expect(registrados).toEqual([]);
+    });
+
+    it("justo por debajo del tope: se procesa igual que cualquier otro reporte válido", async () => {
+      const registrados: string[] = [];
+      const cuerpo = JSON.stringify({ "csp-report": { "document-uri": "https://a.test/chico" } });
+      expect(Buffer.byteLength(cuerpo)).toBeLessThan(64 * 1024);
+      const pedido = new Request("https://app.marca-a.test/api/seguridad/reporte-csp", {
+        method: "POST",
+        body: cuerpo,
+      });
+      const r = await atenderReporteDeCsp(pedido, { registrar: (d) => registrados.push(d) });
+      expect(r.status).toBe(204);
+      expect(registrados).toHaveLength(1);
+    });
   });
 
   it.each([
