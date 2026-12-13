@@ -2576,28 +2576,20 @@
       "vence": "2027-03-10"
     },
     "reservas.registrarEntrada": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Estadías de Reservas (12/12/2026): el servidor nace primero (R2 y R3); las pantallas de estadías (cargar, ficha, ciclo) se construyen en el tramo siguiente, con su ficha y su recorrido.",
-      "tramo": "Pantallas de estadías de Reservas (tras R2 y R3).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
     },
     "reservas.registrarSalida": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Estadías de Reservas (12/12/2026): el servidor nace primero (R2 y R3); las pantallas de estadías (cargar, ficha, ciclo) se construyen en el tramo siguiente, con su ficha y su recorrido.",
-      "tramo": "Pantallas de estadías de Reservas (tras R2 y R3).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
     },
     "reservas.cancelarEstadia": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Estadías de Reservas (12/12/2026): el servidor nace primero (R2 y R3); las pantallas de estadías (cargar, ficha, ciclo) se construyen en el tramo siguiente, con su ficha y su recorrido.",
-      "tramo": "Pantallas de estadías de Reservas (tras R2 y R3).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
     },
     "reservas.marcarNoShow": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Estadías de Reservas (12/12/2026): el servidor nace primero (R2 y R3); las pantallas de estadías (cargar, ficha, ciclo) se construyen en el tramo siguiente, con su ficha y su recorrido.",
-      "tramo": "Pantallas de estadías de Reservas (tras R2 y R3).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
     },
     "reservas.listarEstadias": {
       "estado": "CON_PANTALLA",
@@ -2736,10 +2728,8 @@
       "ruta": "web:/s/app/reservas/cargar-reserva"
     },
     "reservas.verReserva": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Reserva con varias habitaciones (12/12/2026): la pantalla «Cargar reserva» ya existe; la ficha de la reserva se construye en el tramo siguiente, con su ficha y su recorrido.",
-      "tramo": "Ficha de la reserva (tras «Cargar reserva»).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
     }
   }
 }

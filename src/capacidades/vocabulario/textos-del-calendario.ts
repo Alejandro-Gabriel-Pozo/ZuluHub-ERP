@@ -21,6 +21,7 @@ export const TEXTOS_DEL_CALENDARIO = {
   "reservas.calendario.semana": de("Semana"),
   "reservas.calendario.mes": de("Mes"),
   "reservas.calendario.bloquear": de("Bloquear una habitación"),
+  "reservas.calendario.nueva_reserva": de("Nueva reserva"),
   "reservas.calendario.ocupacion_de_hoy": de("Ocupación de hoy"),
   "reservas.calendario.llegadas_hoy": de("Llegadas hoy"),
   "reservas.calendario.salidas_hoy": de("Salidas hoy"),

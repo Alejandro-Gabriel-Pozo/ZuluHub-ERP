@@ -73,7 +73,7 @@ const DATOS: DatosDelCalendario = {
     },
     {
       id: "e2",
-      reservaId: null,
+      reservaId: "r-17",
       habitacionId: "h102",
       huesped: "Pérez, Julián",
       estado: "CONFIRMADA",
@@ -89,7 +89,9 @@ const DATOS: DatosDelCalendario = {
   ],
 };
 const calendario = () => (
-  <CalendarioDeHabitaciones calendario={armarElCalendario(DATOS, { crearBloqueo: true })} />
+  <CalendarioDeHabitaciones
+    calendario={armarElCalendario(DATOS, { crearBloqueo: true, crearReserva: true })}
+  />
 );
 const barra = (nombre: RegExp) => page.getByRole("button", { name: nombre });
 
@@ -186,6 +188,15 @@ describe("CalendarioDeHabitaciones", () => {
     expect(ventana.element().textContent).toContain("Single");
     expect(ventana.element().textContent).toContain("08/12/2026 – 11/12/2026 · 3 noches");
     expect(ventana.element().querySelectorAll("button:not([aria-label])").length).toBe(0);
+    // Una estadía suelta (sin reserva) no lleva «Ver reserva».
+    expect(ventana.element().querySelector("a")).toBeNull();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(barra(/^Pérez/));
+    const deReserva = page.getByRole("dialog", { name: "Pérez, Julián" });
+    await expect.element(deReserva).toBeVisible();
+    const ver = deReserva.getByRole("link", { name: "Ver reserva" });
+    expect(ver.element().getAttribute("href")).toBe("/reservas/reserva?id=r-17");
     expect(await violacionesDeAccesibilidad()).toEqual([]);
     await userEvent.keyboard("{Escape}");
     await userEvent.click(page.getByRole("button", { name: /Resumen del día · 09\/12/ }));
@@ -208,6 +219,9 @@ describe("CalendarioDeHabitaciones", () => {
     expect(
       page.getByRole("link", { name: "Bloquear una habitación" }).element().getAttribute("href"),
     ).toBe("/reservas/bloqueos");
+    expect(page.getByRole("link", { name: "Nueva reserva" }).element().getAttribute("href")).toBe(
+      "/reservas/cargar-reserva",
+    );
     expect(
       page.getByRole("link", { name: "Mes", exact: true }).element().getAttribute("href"),
     ).toBe("/reservas/calendario?vista=mes");

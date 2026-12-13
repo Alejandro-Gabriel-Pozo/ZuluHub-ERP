@@ -1,0 +1,76 @@
+"use client";
+
+import { Boton } from "../../componentes/Boton.cliente";
+import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
+import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
+import type {
+  AccionDeLaHabitacion,
+  BotonDeLaHabitacion,
+  TextosDeLaVentanaDeCancelar,
+} from "./vista-de-la-reserva";
+import { useCambioDeEstado } from "./useCambioDeEstado";
+import { VentanaDeCancelarEstadia } from "./VentanaDeCancelarEstadia.cliente";
+import estilos from "./Reserva.module.css";
+
+/** Las acciones de servidor de una habitación, ya ligadas por la página con su estadía (repetirlas es inocuo: el caso de uso devuelve lo ya hecho). Solo vienen las que la persona puede hacer. */
+export type AccionesLigadas = Readonly<Partial<Record<AccionDeLaHabitacion, AccionDeFormulario>>>;
+
+/** Un botón que manda su acción en cuanto se lo toca, no se vuelve a mandar mientras corre y muestra el rechazo del servidor debajo (con el mensaje general de siempre). */
+function BotonDeUnaAccion({
+  boton,
+  accion,
+}: Readonly<{ boton: BotonDeLaHabitacion; accion: AccionDeFormulario }>) {
+  const { error, enCurso, cambiar } = useCambioDeEstado(accion);
+  return (
+    <>
+      <Boton
+        variante={boton.accion === "no_show" ? "secundaria" : "primaria"}
+        alTocar={cambiar}
+        enviando={enCurso}
+      >
+        {boton.texto}
+      </Boton>
+      {error === null ? null : (
+        <div className={estilos["error"]}>
+          <ErrorDeRespuesta error={error} />
+        </div>
+      )}
+    </>
+  );
+}
+
+/**
+ * Los botones de una habitación (maqueta v1 del dueño; DEC-RES-046): «Registrar entrada», «No se presentó», «Cancelar» (que abre su ventana con el motivo) y «Registrar salida». El modelo ya dejó
+ * solo los que el estado y el permiso permiten; un botón sin su acción ligada no se dibuja (cierra, no abre). Tras ejecutar, el servidor vuelve a pedir la pantalla y la tarjeta cambia de estado.
+ */
+export function AccionesDeLaHabitacion({
+  titulo,
+  botones,
+  acciones,
+  ventana,
+}: Readonly<{
+  /** «Habitación 101»: el título de la ventana de cancelar lo lleva. */
+  titulo: string;
+  botones: readonly BotonDeLaHabitacion[];
+  acciones: AccionesLigadas;
+  ventana: TextosDeLaVentanaDeCancelar;
+}>) {
+  return (
+    <div className={estilos["acciones"]}>
+      {botones.map((boton) => {
+        const accion = acciones[boton.accion];
+        if (accion === undefined) return null;
+        return boton.accion === "cancelar" ? (
+          <VentanaDeCancelarEstadia
+            key={boton.accion}
+            titulo={`${boton.texto} · ${titulo}`}
+            accion={accion}
+            textos={ventana}
+          />
+        ) : (
+          <BotonDeUnaAccion key={boton.accion} boton={boton} accion={accion} />
+        );
+      })}
+    </div>
+  );
+}

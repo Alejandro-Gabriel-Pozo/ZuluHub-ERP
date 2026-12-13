@@ -20,6 +20,8 @@ type VentanaDeUnaBarra = Readonly<{
   armadoYCama: string | null;
   /** «12/12/2026 – 15/12/2026 · 3 noches». */
   fechas: string;
+  /** «Ver reserva» hacia la pantalla de la reserva; `null` en una estadía suelta (sin reserva). Solo hay barras si la persona puede ver estadías, que es lo que esa pantalla exige. */
+  enlace: EnlaceDelCalendario | null;
 }>;
 
 export type BarraDelCalendario = Readonly<{
@@ -139,6 +141,8 @@ export type CalendarioArmado = Readonly<{
   mes: EnlaceDelCalendario;
   /** «Bloquear una habitación» hacia «Bloqueos»; `null` sin permiso de bloquear. */
   bloquear: EnlaceDelCalendario | null;
+  /** «Nueva reserva» hacia «Cargar reserva»; `null` sin permiso de cargar reservas. */
+  nuevaReserva: EnlaceDelCalendario | null;
   cuadros: readonly CuadroDelCalendario[];
   dias: readonly DiaDelCalendario[];
   /** El resumen de cada día visible (mismo orden que `dias`) y el de hoy. */

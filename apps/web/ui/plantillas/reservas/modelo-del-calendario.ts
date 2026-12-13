@@ -17,7 +17,19 @@ import {
   posicionDeLaBarra,
 } from "./fechas-del-calendario";
 import { puede, type OfertasDeLaPantalla } from "./modelo-de-reservas";
-import { RUTA_DE_BLOQUEOS, RUTA_DE_CALENDARIO } from "./rutas-de-reservas";
+import {
+  porcentaje,
+  resumenDelDia,
+  type CupoDeLaNocheDelCalendario,
+} from "./resumen-del-calendario";
+
+export type { CupoDeLaNocheDelCalendario };
+import {
+  RUTA_DE_BLOQUEOS,
+  RUTA_DE_CALENDARIO,
+  RUTA_DE_CARGAR_RESERVA,
+  rutaDeLaReserva,
+} from "./rutas-de-reservas";
 import {
   paraBuscar,
   type BarraDelCalendario,
@@ -27,8 +39,6 @@ import {
   type EnlaceDelCalendario,
   type EstadoDeLaBarra,
   type FilaDeHabitacion,
-  type ResumenDelDia,
-  type TarjetaDeCifras,
   type TipoDelCalendarioArmado,
 } from "./vista-del-calendario";
 
@@ -42,19 +52,10 @@ import {
  *    fila de la habitación no los nombra. Nunca se completa nada.
  *  - **Una barra por estadía, en la habitación de hoy**, de la tarde de la entrada a la mañana de la salida (`posicionDeLaBarra`). Una estadía que no cae adentro de la vista, o de una habitación
  *    que no figura, no se dibuja. Una reserva con más de una estadía en la vista se marca como grupo.
+ *  - **«Ver reserva» en la ventana de una reserva** (DEC-RES-046): solo si la estadía es de una reserva; las barras solo existen si la persona puede ver estadías, que es el permiso de esa pantalla.
  *  - **«Bloquear una habitación» solo con la oferta de bloquear** (una ayuda: la pantalla de bloqueos vuelve a exigir el permiso). El enlace de un bloqueo a «Bloqueos» solo si se pudieron leer.
  *  - **La dirección lleva solo la vista y el día**; el rango lo fija el servidor. «Hoy» no lleva día.
  */
-
-/** Lo que entrega la composición (`src/composicion/calendario-web.ts`, que la interfaz no importa). */
-export type CupoDeLaNocheDelCalendario = Readonly<{
-  habitaciones: number;
-  bloqueadas: number;
-  habilitadas: number;
-  ocupadas: number;
-  libres: number;
-  ocupacionPorcentaje: number;
-}>;
 
 export type DatosDelCalendario = Readonly<{
   hoy: string;
@@ -119,46 +120,11 @@ const ESTADOS: Readonly<Record<Estadia["estado"], EstadoDeLaBarra>> = {
 const direccion = (vista: string, desde: string | null): string =>
   `${RUTA_DE_CALENDARIO}?vista=${vista}${desde === null ? "" : `&desde=${desde}`}`;
 
-const porcentaje = (n: number): string => `${String(n)} %`;
-
 function periodoDe(datos: DatosDelCalendario): string {
   if (datos.vista === "mes") return mesYAnio(datos.desde);
   const ultimo = diaAnterior(datos.hasta);
   return `${diaYMesCortos(datos.desde)} – ${diaYMesCortos(ultimo)} ${anioDe(ultimo)}`;
 }
-
-function tarjeta(
-  nombre: string,
-  c: CupoDeLaNocheDelCalendario,
-  d: DiccionarioResuelto,
-): TarjetaDeCifras {
-  return {
-    nombre,
-    porcentaje: porcentaje(c.ocupacionPorcentaje),
-    cifras: [
-      { rotulo: texto(d, "reservas.habitaciones.titulo"), valor: c.habitaciones },
-      { rotulo: texto(d, "reservas.calendario.no_habilitadas"), valor: c.bloqueadas },
-      { rotulo: texto(d, "reservas.calendario.reservadas"), valor: c.ocupadas },
-      { rotulo: texto(d, "salon.texto.estado_libres"), valor: c.libres },
-    ],
-  };
-}
-
-function resumenDelDia(
-  fecha: string,
-  todo: CupoDeLaNocheDelCalendario,
-  tipos: readonly Readonly<{ nombre: string; cupo: CupoDeLaNocheDelCalendario }>[],
-  d: DiccionarioResuelto,
-): ResumenDelDia {
-  return {
-    titulo: tituloDelResumen(fecha, d),
-    todo: tarjeta(texto(d, "reservas.calendario.todo_el_hotel"), todo, d),
-    tipos: tipos.map((t) => tarjeta(t.nombre, t.cupo, d)),
-  };
-}
-
-const tituloDelResumen = (fecha: string, d: DiccionarioResuelto): string =>
-  `${texto(d, "reservas.calendario.resumen_del_dia")} · ${nombreDelDia(fecha)} ${diaYMesNumericos(fecha)}`;
 
 const cuantasNoches = (n: number, d: DiccionarioResuelto): string =>
   n === 1
@@ -206,6 +172,10 @@ function barraDeEstadia(
       habitacion: `${texto(d, "reservas.calendario.habitacion")} ${nombreDeLaHabitacion}`,
       armadoYCama: armadoYCama.length === 0 ? null : armadoYCama.join(" · "),
       fechas: `${fechas} · ${noches}`,
+      enlace:
+        e.reservaId === null
+          ? null
+          : { href: rutaDeLaReserva(e.reservaId), texto: texto(d, "reservas.reserva.ver_reserva") },
     },
   };
 }
@@ -351,6 +321,9 @@ export function armarElCalendario(
     mes: enlace("reservas.calendario.mes", direccion("mes", ancla)),
     bloquear: puede(ofertas.crearBloqueo)
       ? enlace("reservas.calendario.bloquear", RUTA_DE_BLOQUEOS)
+      : null,
+    nuevaReserva: puede(ofertas.crearReserva)
+      ? enlace("reservas.calendario.nueva_reserva", RUTA_DE_CARGAR_RESERVA)
       : null,
     cuadros: cuadrosDeHoy(datos, d),
     dias: datos.noches.map((fecha, i) => {

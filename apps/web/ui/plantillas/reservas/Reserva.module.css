@@ -1,0 +1,121 @@
+.raiz {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+  min-width: 0;
+}
+
+.seccion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  min-width: 0;
+}
+
+.subtitulo {
+  margin: 0;
+  font-size: var(--tipo-tamano-grande);
+  font-weight: var(--tipo-peso-fuerte);
+}
+
+.datos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espacio-2) var(--espacio-4);
+  margin: 0;
+}
+
+@media (min-width: 40rem) {
+  .datos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.datos dt {
+  font-weight: var(--tipo-peso-fuerte);
+}
+
+.datos dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  min-width: 0;
+  padding: var(--espacio-3);
+  border: var(--borde-grosor) solid var(--color-borde);
+  border-radius: var(--radio-base);
+  background: var(--color-superficie-elevada);
+  color: var(--color-texto);
+}
+
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+}
+
+.estado {
+  padding: var(--espacio-1) var(--espacio-3);
+  border-radius: var(--radio-base);
+  font-weight: var(--tipo-peso-fuerte);
+}
+
+.estado[data-estado="confirmada"] {
+  background: var(--color-estadia-confirmada);
+  color: var(--color-sobre-estadia-confirmada);
+}
+
+.estado[data-estado="en_casa"] {
+  background: var(--color-estadia-en-casa);
+  color: var(--color-sobre-estadia-en-casa);
+}
+
+.estado[data-estado="finalizada"] {
+  background: var(--color-estadia-finalizada);
+  color: var(--color-sobre-estadia-finalizada);
+}
+
+.estado[data-estado="cancelada"] {
+  background: var(--color-peligro-suave);
+  color: var(--color-peligro);
+}
+
+.estado[data-estado="no_show"] {
+  background: var(--color-aviso-suave);
+  color: var(--color-aviso);
+}
+
+.linea,
+.suave {
+  margin: 0;
+}
+
+.suave {
+  color: var(--color-texto-suave);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--espacio-3);
+}
+
+.error {
+  flex-basis: 100%;
+}
