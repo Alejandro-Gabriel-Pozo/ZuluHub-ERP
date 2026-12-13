@@ -9,7 +9,6 @@ import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
 import { ES_UUID } from "../casos-de-uso/comun";
 import type { DependenciasDeReservas } from "../casos-de-uso/contrato";
 import type { ErrorDeReservas } from "../casos-de-uso/errores";
-import { senalesDelHuesped, type DatosParaReconocerAlHuesped } from "../dominio/huesped-recurrente";
 import { DECLARACIONES_DE_CONSULTAS_DE_RESERVAS as D } from "./declaraciones";
 
 type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;
@@ -20,8 +19,14 @@ const LECTURA = { aislamiento: "read committed", soloLectura: true } as const;
  * `sucursalId`: la sucursal de trabajo de la pantalla (en el alcance de quien mira); la búsqueda NO se limita a ella, es de toda la empresa. `excluirEstadiaId`: una estadía que no cuenta
  * (para cuando se mire desde la ficha de una estadía; la pantalla de carga no lo usa todavía).
  */
-export type EntradaDelHuespedRecurrente = DatosParaReconocerAlHuesped &
-  Readonly<{ sucursalId: string; excluirEstadiaId?: string | undefined }>;
+export type EntradaDelHuespedRecurrente = Readonly<{
+  documentoTipo?: unknown;
+  documentoNumero?: unknown;
+  telefono?: unknown;
+  email?: unknown;
+  sucursalId: string;
+  excluirEstadiaId?: string | undefined;
+}>;
 
 /** Solo un sí o un no: nada de la estadía encontrada sale de acá. */
 export type HuespedRecurrente = Readonly<{ yaSeAlojo: boolean }>;
@@ -43,7 +48,6 @@ export function crearConsultaDelHuespedRecurrente(dependencias: DependenciasDeRe
       if (excluir !== undefined && (typeof excluir !== "string" || !ES_UUID.test(excluir))) {
         return err("IDENTIFICADOR_INVALIDO");
       }
-      const senales = senalesDelHuesped(entrada);
       return dependencias.transacciones.ejecutar(
         { contexto, ...LECTURA },
         async (tx): Promise<R<HuespedRecurrente>> => {
@@ -61,7 +65,12 @@ export function crearConsultaDelHuespedRecurrente(dependencias: DependenciasDeRe
           if (!enAlcance.ok) return enAlcance;
           const yaSeAlojo = await tx.estadias.huespedYaSeAlojo(
             contexto.empresaId,
-            senales,
+            {
+              documentoTipo: entrada.documentoTipo,
+              documentoNumero: entrada.documentoNumero,
+              telefono: entrada.telefono,
+              email: entrada.email,
+            },
             excluir,
           );
           return ok({ yaSeAlojo });

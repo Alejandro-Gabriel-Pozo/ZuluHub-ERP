@@ -1,7 +1,7 @@
 import { sql, type Kysely, type UpdateObject } from "kysely";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import { esEstadoDeEstadia, type EstadoDeEstadia } from "../dominio/estadias";
-import { hayAlgunaSenal } from "../dominio/huesped-recurrente";
+import { hayAlgunaSenal, senalesDelHuesped } from "../dominio/huesped-recurrente";
 import type { ReservasDb } from "./esquema";
 import type { Estadia, RepositorioDeEstadias } from "./tipos-de-estadias";
 
@@ -319,7 +319,8 @@ export function crearRepositorioDeEstadias(db: Kysely<ReservasDb>): RepositorioD
         ? null
         : { ...aEstadia(f), habitacion: f.habitacion, noches: f.noches };
     },
-    async huespedYaSeAlojo(empresa, senales, excluirEstadiaId) {
+    async huespedYaSeAlojo(empresa, datos, excluirEstadiaId) {
+      const senales = senalesDelHuesped(datos);
       if (!hayAlgunaSenal(senales)) return false;
       if (excluirEstadiaId !== undefined && !ES_UUID.test(excluirEstadiaId)) return false;
       // Cada condición usa su índice parcial de la migración 0177; el teléfono, EXACTAMENTE la expresión indexada.

@@ -1,6 +1,6 @@
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import type { EstadoDeEstadia } from "../dominio/estadias";
-import type { SenalesDelHuesped } from "../dominio/huesped-recurrente";
+import type { DatosParaReconocerAlHuesped } from "../dominio/huesped-recurrente";
 
 /** Los tipos y el contrato del repositorio de estadías (0173); la implementación con Kysely está en `repositorio-de-estadias.ts`. */
 
@@ -178,12 +178,12 @@ export interface RepositorioDeEstadias {
     filtro: FiltroDeEstadias,
   ): Promise<readonly EstadiaDeLaLista[]>;
   /**
-   * Si la empresa tiene una estadía EN_CASA o FINALIZADA que coincida en ALGUNA de las señales dadas (documento tipo y número, teléfono por sus últimos 10 dígitos, correo exacto; DEC-RES-045),
+   * Si la empresa tiene una estadía EN_CASA o FINALIZADA que coincida en ALGUNA de las señales válidas de lo escrito (`datos`; una señal inválida no cuenta) (documento tipo y número, teléfono por sus últimos 10 dígitos, correo exacto; DEC-RES-045),
    * salvo `excluirEstadiaId`. Solo lee y no devuelve nada de la estadía encontrada. Sin señales, `false`.
    */
   huespedYaSeAlojo(
     empresa: EmpresaId,
-    senales: SenalesDelHuesped,
+    datos: DatosParaReconocerAlHuesped,
     excluirEstadiaId?: string,
   ): Promise<boolean>;
 }
