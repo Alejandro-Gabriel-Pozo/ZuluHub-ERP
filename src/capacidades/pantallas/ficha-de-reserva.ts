@@ -39,7 +39,7 @@ const CREAR_CLIENTE = {
 } as const;
 const MODIFICAR = {
   decidio:
-    "el dueño, 13/12/2026 (tramo aprobado; maqueta aceptada por delegación, filas 173 y 174 del DDD): modificar una habitación desde la ficha, con la misma habitación al reprogramar, un cliente existente, confirmar el vínculo y el aviso de versión vieja (DEC-RES-049)",
+    "el dueño, 13/12/2026 («Aprobadas las dos maquetas»; los ajustes de confirmar y de versión vieja, por delegación, fila 173 del DDD): modificar una habitación desde la ficha, con la misma habitación al reprogramar, un cliente existente, confirmar el vínculo y el aviso de versión vieja (DEC-RES-049)",
   donde:
     "Pedernal-docs: maqueta «Modificar una habitación» (13/12/2026, artifact RikdBum13PRv2GZw6bks5x) y arquitectura/decisiones/registro/DEC-RES-049.json del repositorio de código",
 } as const;
