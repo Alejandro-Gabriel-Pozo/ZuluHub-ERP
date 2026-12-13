@@ -30,9 +30,35 @@ const {
 } = require("./previo-ejecucion.cjs");
 
 const RAIZ = join(__dirname, "..");
-const RAMA_BASE = "integracion/modulos-v2";
-/** Orden de la base: la variable de entorno, la rama de integración y, si no está, `main`. */
-const CANDIDATAS_DE_BASE = [`origin/${RAMA_BASE}`, "origin/main"];
+/**
+ * Orden de la base: la variable de entorno y, si no está, `main`. `origin/main` va siempre primero (y hoy es la única
+ * candidata fija): la rama de integración (`integracion/modulos-v2`) se RETIRÓ el 27/11/2026 (CLAUDE.md, «CI liviano
+ * RETIRADO»; PR final #641) y ya no es una base válida, aunque su ref viejo siga congelado en el remoto sin que nadie
+ * lo haya borrado. Si vuelve a aparecer una candidata antes que `origin/main`, o una rama de integración retirada en
+ * esta lista, `test/arquitectura/previo.test.ts` lo detecta (con violación inyectada).
+ */
+const CANDIDATAS_DE_BASE = ["origin/main"];
+
+/**
+ * Reglas sobre `CANDIDATAS_DE_BASE`: `origin/main` siempre primero, y ninguna rama de integración (retirada) puede
+ * figurar en la lista. Sin esto, un ref viejo que nadie borró en el remoto (como `integracion/modulos-v2`) le gana a
+ * `main` en `referenciaDeBase`, que usa la primera candidata que exista: el diff contra la base sale comparado con dos
+ * semanas de commits ajenos al PR en vez de con lo que de verdad hay que revisar. Función pura.
+ */
+function problemasDeCandidatasDeBase(candidatas) {
+  const problemas = [];
+  if (candidatas[0] !== "origin/main") {
+    problemas.push("`origin/main` tiene que ser la primera candidata de base.");
+  }
+  for (const candidata of candidatas) {
+    if (candidata !== "origin/main" && /integracion/.test(candidata)) {
+      problemas.push(
+        `«${candidata}» es una rama de integración retirada (CLAUDE.md, «CI liviano RETIRADO»): no puede ser candidata de base.`,
+      );
+    }
+  }
+  return problemas;
+}
 
 /** Los pasos fijos, en orden. El nombre (`id`) es lo que fija `test/arquitectura/previo.test.ts`. */
 const PASOS_FIJOS = [
@@ -72,10 +98,7 @@ function planDeLasPruebas({ archivos, modulo, modulosExistentes }) {
   if (archivos === null) {
     return {
       tipo: "no-inferible",
-      motivo:
-        "No pude calcular el diff contra la base (sin `origin/" +
-        `${RAMA_BASE}` +
-        "` ni `origin/main` en el clon local).",
+      motivo: "No pude calcular el diff contra la base (sin `origin/main` en el clon local).",
     };
   }
   const codigo = archivos.filter(
@@ -160,9 +183,8 @@ function conLaBase() {
   const referencia = referenciaDeBase();
   if (referencia === null) {
     salidaDeError(
-      "previo: sin rama base en el clon local (`origin/" +
-        `${RAMA_BASE}` +
-        "`): no se pudo comparar contra ella. Hacé `git fetch origin` y repetí; el CI sí la compara.",
+      "previo: sin rama base en el clon local (`origin/main`): no se pudo comparar contra ella. " +
+        "Hacé `git fetch origin main` y repetí; el CI sí la compara.",
     );
     return 1;
   }
@@ -210,7 +232,7 @@ async function main(argv) {
     .sort();
 
   // Best effort: sin red, o sin `origin`, se sigue con lo que haya en el clon.
-  spawnSync("git", ["fetch", "--quiet", "origin", RAMA_BASE], { cwd: RAIZ, stdio: "ignore" });
+  spawnSync("git", ["fetch", "--quiet", "origin", "main"], { cwd: RAIZ, stdio: "ignore" });
   const referencia = referenciaDeBase();
   const plan = planDeLasPruebas({
     archivos: modulo === undefined ? archivosDelDiff(referencia) : null,
@@ -247,6 +269,8 @@ async function main(argv) {
 
 module.exports = {
   PASOS_FIJOS,
+  CANDIDATAS_DE_BASE,
+  problemasDeCandidatasDeBase,
   planDeLasPruebas,
   comandosDelPlan,
   pasosDeLaCorrida,
