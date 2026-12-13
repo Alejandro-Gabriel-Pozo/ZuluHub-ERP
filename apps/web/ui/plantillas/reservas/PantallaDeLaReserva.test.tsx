@@ -40,10 +40,21 @@ const habitacion = (h: Partial<DatosDeLaReserva["habitaciones"][number]>) => ({
   menores: 0,
   motivoDeCancelacion: null,
   conCliente: false,
+  version: 1,
+  habitacionId: "h101",
+  titular: "Pérez, Ana",
+  telefono: null,
+  email: null,
+  documentoTipo: "DNI",
+  documentoNumero: "30123456",
+  armadoId: null,
+  camaId: null,
+  parteId: null,
   ...h,
 });
 const DATOS: DatosDeLaReserva = {
   id: "r1",
+  hoy: "2026-12-12",
   numero: 17,
   huesped: {
     titular: "Pérez, Ana",

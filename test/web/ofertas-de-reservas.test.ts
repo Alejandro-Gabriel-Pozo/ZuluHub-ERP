@@ -61,6 +61,7 @@ const NINGUNA = {
   cancelarEstadia: false,
   editarEstadia: false,
   crearCliente: false,
+  reprogramarEstadia: false,
 };
 beforeEach(() => {
   mundo.fallan = false;
@@ -99,6 +100,7 @@ describe("ofertasDeReservas", () => {
       "estadias.marcar_no_show",
       "estadias.cancelar",
       "estadias.editar",
+      "estadias.reprogramar",
       "partes.crear",
     ]);
     expect(await ofertas()).toEqual({
@@ -127,7 +129,15 @@ describe("ofertasDeReservas", () => {
       cancelarEstadia: true,
       editarEstadia: true,
       crearCliente: true,
+      reprogramarEstadia: true,
     });
+  });
+
+  it("«Reprogramar» cuelga de SU acción (`estadias.reprogramar`), no de editar (DEC-RES-049)", async () => {
+    conPermisos(["estadias.reprogramar"]);
+    expect(await ofertas()).toEqual({ ...NINGUNA, reprogramarEstadia: true });
+    conPermisos(["estadias.editar"]);
+    expect(await ofertas()).toEqual({ ...NINGUNA, editarEstadia: true });
   });
 
   it("cada botón cuelga de SU acción", async () => {

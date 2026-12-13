@@ -43,6 +43,8 @@ export type OfertasDeReservas = Readonly<{
   /** «Reserva»: «Crear cliente a partir de este huésped» pide editar la estadía (vincularla) Y crear un cliente (permiso de Clientes). */
   editarEstadia: boolean;
   crearCliente: boolean;
+  /** «Reserva»: «Reprogramar» una habitación (DEC-RES-049). */
+  reprogramarEstadia: boolean;
 }>;
 
 const NINGUNA: OfertasDeReservas = {
@@ -71,6 +73,7 @@ const NINGUNA: OfertasDeReservas = {
   cancelarEstadia: false,
   editarEstadia: false,
   crearCliente: false,
+  reprogramarEstadia: false,
 };
 
 /**
@@ -106,6 +109,7 @@ export async function ofertasDeReservas(contexto: ContextoOperativo): Promise<Of
     cancelarEstadia: ofertaDe("estadias.cancelar", permisos).permitida,
     editarEstadia: ofertaDe("estadias.editar", permisos).permitida,
     crearCliente: ofertaDe("partes.crear", permisos).permitida,
+    reprogramarEstadia: ofertaDe("estadias.reprogramar", permisos).permitida,
   };
 }
 
