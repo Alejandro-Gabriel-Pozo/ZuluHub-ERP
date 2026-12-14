@@ -16,6 +16,9 @@ const MARCA = "00000e01-0000-4000-8000-0000000000aa";
 const EMPRESA_A = "00000e01-0000-4000-8000-0000000000bb";
 const HOST_DE_A = "carta.cliente-a.test";
 const HOST_COMPARTIDO = "carta.plataforma.test";
+/** El dominio propio que el alta del cliente dedicado registró a nombre de su MARCA (como HDN), con una sola empresa (DEC-CAT-051). */
+const HOST_DE_MARCA_DE_A = "carta.marca-de-a.test";
+const MARCA_DE_A = "00000e01-0000-4000-8000-0000000000dd";
 const HOST_DE_APP = "app.cliente-a.test";
 const HOST_DE_LANDING = "www.plataforma.test";
 
@@ -41,6 +44,11 @@ vi.mock("../../apps/web/servidor/fuente-de-puertas", async () => {
         if (host === HOST_DE_A && superficie === "CARTA") {
           return Promise.resolve(
             bien({ marcaId: MARCA, duenio: { tipo: "EMPRESA", empresaId: EMPRESA_A } }),
+          );
+        }
+        if (host === HOST_DE_MARCA_DE_A && superficie === "CARTA") {
+          return Promise.resolve(
+            bien({ marcaId: MARCA_DE_A, duenio: { tipo: "MARCA", empresaUnica: EMPRESA_A } }),
           );
         }
         if (host === HOST_COMPARTIDO && superficie === "CARTA") {
@@ -147,6 +155,38 @@ describe("robots.txt por host", () => {
     expect(await (await pedir(HOST_DE_LANDING, "landing/robots.txt")).text()).toBe(
       "User-agent: *\nAllow: /\n",
     );
+  });
+});
+
+describe("DEC-CAT-051: el dominio de una marca de cliente con una sola empresa", () => {
+  it("robots.txt con Allow y Sitemap de su propio host", async () => {
+    expect(await (await pedir(HOST_DE_MARCA_DE_A, "carta/robots.txt")).text()).toBe(
+      `User-agent: *\nAllow: /\nSitemap: https://${HOST_DE_MARCA_DE_A}/sitemap.xml\n`,
+    );
+  });
+
+  it("el mapa lista las cartas de SU única empresa, pedidas con la marca del host y esa empresa", async () => {
+    estado.portalDeLaMarca = null;
+    const xml = await (await pedir(HOST_DE_MARCA_DE_A, "carta/sitemap.xml")).text();
+    const direcciones = [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
+    expect(direcciones).toEqual([
+      `https://${HOST_DE_MARCA_DE_A}/${CODIGO_A1}`,
+      `https://${HOST_DE_MARCA_DE_A}/${CODIGO_A2}`,
+    ]);
+    expect(xml).not.toContain(CODIGO_B);
+    // El portal se pide con la puerta tal cual (marca del host); las cartas, acotadas a la única empresa dentro de ESA marca.
+    expect(estado.pedidos.map((a) => ({ marcaId: a.marcaId, duenio: a.duenio }))).toEqual([
+      { marcaId: MARCA_DE_A, duenio: { tipo: "MARCA", empresaUnica: EMPRESA_A } },
+      { marcaId: MARCA_DE_A, duenio: { tipo: "EMPRESA", empresaId: EMPRESA_A } },
+    ]);
+  });
+
+  it("violación inyectada: fuera de producción sigue cerrado", async () => {
+    vi.stubEnv("VERCEL_ENV", "preview");
+    expect(await (await pedir(HOST_DE_MARCA_DE_A, "carta/robots.txt")).text()).toBe(
+      "User-agent: *\nDisallow: /\n",
+    );
+    expect((await pedir(HOST_DE_MARCA_DE_A, "carta/sitemap.xml")).status).toBe(404);
   });
 });
 

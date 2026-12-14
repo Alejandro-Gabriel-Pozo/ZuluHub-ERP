@@ -22,6 +22,7 @@ import {
   politicaDeContenido,
   RUTA_DEL_REPORTE_DE_CSP,
   type SuperficieDeRespuesta,
+  type TipoDeDuenioDeHost,
 } from "./cabeceras";
 import { caminoDeRutaPropia } from "./ruta-propia";
 
@@ -79,7 +80,26 @@ export type MarcaPublica = Readonly<{
  * una empresa pueda acotarlos a la del host (H-DOM-1: un host dedicado a la empresa A servía la carta de la B, de la misma marca).
  */
 export type DuenioDeLaPuerta =
-  Readonly<{ tipo: "MARCA" }> | Readonly<{ tipo: "EMPRESA"; empresaId: string }>;
+  | Readonly<{
+      tipo: "MARCA";
+      /**
+       * La única empresa de una marca de CLIENTE, si el host es de carta y la marca tiene exactamente una (DEC-CAT-051: el dominio propio que el alta registró a nombre de la marca del cliente).
+       * Ausente = no se sabe o no es así: se cierra. Solo lo mira la regla de indexación; lo que el host sirve sigue acotado por la marca.
+       */
+      empresaUnica?: string;
+    }>
+  | Readonly<{ tipo: "EMPRESA"; empresaId: string }>;
+
+/**
+ * Cómo ve la regla de indexación al dueño del host (`CARTA_INDEXABLE_SEGUN_DUENIO`): la empresa; la marca de cliente con una sola empresa; o la marca (host compartido). UN lugar: lo usan la
+ * cabecera `X-Robots-Tag` (acá) y la página, `robots.txt` y `sitemap.xml` (`pedido.ts`).
+ */
+export const duenioParaIndexar = (duenio: DuenioDeLaPuerta): TipoDeDuenioDeHost =>
+  duenio.tipo === "EMPRESA"
+    ? "EMPRESA"
+    : duenio.empresaUnica === undefined
+      ? "MARCA"
+      : "MARCA_DE_UNA_EMPRESA";
 
 /** Lo que de un host sirve para acotar datos de una empresa: la marca por cuya puerta se entra y el dueño del host. */
 export type AlcanceDelHost = Readonly<{ marcaId: string; duenio: DuenioDeLaPuerta }>;
@@ -189,7 +209,7 @@ export function decidirPuerta(entrada: EntradaDePuerta): DecisionDePuerta {
       encabezadosDePedido,
       encabezadosDeRespuesta: cabecerasDe(superficie, nonce, {
         produccion,
-        duenio: puerta?.duenio.tipo ?? null,
+        duenio: puerta === null ? null : duenioParaIndexar(puerta.duenio),
         ruta,
         cacheDelLogo,
       }),

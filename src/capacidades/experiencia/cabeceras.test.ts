@@ -119,7 +119,7 @@ describe("politicaDeContenido", () => {
 });
 
 describe("esIndexable", () => {
-  const DUENIOS = ["MARCA", "EMPRESA", null] as const;
+  const DUENIOS = ["MARCA", "MARCA_DE_UNA_EMPRESA", "EMPRESA", null] as const;
 
   it("la landing solo en producción; la app, la neutra y el sistema nunca", () => {
     for (const s of SUPERFICIES.filter((x) => x !== "CARTA")) {
@@ -144,17 +144,26 @@ describe("esIndexable", () => {
     expect(esIndexable("CARTA", false, "EMPRESA")).toBe(false);
   });
 
+  it("la carta del dominio de una marca de cliente con UNA sola empresa se indexa solo en producción (DEC-CAT-051)", () => {
+    expect(esIndexable("CARTA", true, "MARCA_DE_UNA_EMPRESA")).toBe(true);
+    expect(esIndexable("CARTA", false, "MARCA_DE_UNA_EMPRESA")).toBe(false);
+  });
+
   it("la carta sin dueño conocido se cierra", () => {
     expect(esIndexable("CARTA", true, null)).toBe(false);
   });
 });
 
 describe("esIndexable: la regla con la tabla como dato", () => {
-  const ABIERTA = { MARCA: true, EMPRESA: true } as const;
-  const SOLO_EMPRESA = { MARCA: false, EMPRESA: true } as const;
+  const ABIERTA = { MARCA: true, MARCA_DE_UNA_EMPRESA: true, EMPRESA: true } as const;
+  const SOLO_EMPRESA = { MARCA: false, MARCA_DE_UNA_EMPRESA: false, EMPRESA: true } as const;
 
   it("la tabla de producción es exactamente esta: el host compartido cerrado, el dominio propio abierto, y no se puede cambiar en caliente", () => {
-    expect(CARTA_INDEXABLE_SEGUN_DUENIO).toEqual({ MARCA: false, EMPRESA: true });
+    expect(CARTA_INDEXABLE_SEGUN_DUENIO).toEqual({
+      MARCA: false,
+      MARCA_DE_UNA_EMPRESA: true,
+      EMPRESA: true,
+    });
     expect(Object.isFrozen(CARTA_INDEXABLE_SEGUN_DUENIO)).toBe(true);
   });
 
@@ -168,14 +177,14 @@ describe("esIndexable: la regla con la tabla como dato", () => {
   it("con la tabla abierta, sin dueño conocido sigue cerrada, y la app, la neutra y el sistema no se abren por eso", () => {
     expect(esIndexable("CARTA", true, null, ABIERTA)).toBe(false);
     for (const s of ["APP", "NEUTRA", "SISTEMA"] as const) {
-      for (const duenio of ["MARCA", "EMPRESA", null] as const) {
+      for (const duenio of ["MARCA", "MARCA_DE_UNA_EMPRESA", "EMPRESA", null] as const) {
         expect(esIndexable(s, true, duenio, ABIERTA), `${s} ${String(duenio)}`).toBe(false);
       }
     }
   });
 
   it("sin dueño conocido no se consulta la tabla: ni una tabla con una entrada «null» abre la carta", () => {
-    const rara = { MARCA: true, EMPRESA: true, null: true } as unknown as typeof ABIERTA;
+    const rara = { ...ABIERTA, null: true } as unknown as typeof ABIERTA;
     expect(esIndexable("CARTA", true, null, rara)).toBe(false);
   });
 

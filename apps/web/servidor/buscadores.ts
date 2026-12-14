@@ -7,7 +7,10 @@ import {
   xmlDelMapa,
 } from "../../../src/capacidades/experiencia/buscadores";
 import { direccionCanonica } from "../../../src/capacidades/experiencia/metadatos";
-import type { SuperficieServible } from "../../../src/capacidades/experiencia/puerta";
+import type {
+  AlcanceDelHost,
+  SuperficieServible,
+} from "../../../src/capacidades/experiencia/puerta";
 import { puertaEsIndexable, puertaOpcional } from "./pedido";
 import { codigoDelPortalDeLaRaiz, rutaPublicaDelPortal } from "./portal-publico";
 import { cartasDeLaRaiz, rutaPublicaDe } from "./vidriera";
@@ -36,6 +39,17 @@ export async function respuestaDeRobots(superficie: SuperficieServible): Promise
 }
 
 /**
+ * El alcance con el que el mapa lista las cartas: el de la puerta, salvo en el dominio de una marca de cliente con UNA sola empresa (DEC-CAT-051), donde se acota a ESA empresa dentro de la MISMA marca.
+ * Nunca es más ancho que la puerta: la marca sigue siendo la del host y cada carta se confirma con `porCodigo` (que exige marca y empresa). El host compartido de una marca no lista nada (como siempre).
+ */
+export function alcanceDeLasCartasDelMapa(puerta: AlcanceDelHost): AlcanceDelHost {
+  const { duenio } = puerta;
+  return duenio.tipo === "MARCA" && duenio.empresaUnica !== undefined
+    ? { marcaId: puerta.marcaId, duenio: { tipo: "EMPRESA", empresaId: duenio.empresaUnica } }
+    : puerta;
+}
+
+/**
  * El `sitemap.xml` de un host de carta que se indexa: el portal que muestra su raíz y las cartas en línea de la empresa DUEÑA de ese host, cada una con su dirección canónica (`/portal/<código>` y
  * `/<código>`), sin productos. Las dos lecturas son las de la raíz del host, acotadas por la puerta entera (marca y dueño, H-DOM-1): el host compartido no lista cartas y un host dedicado solo las de
  * su empresa. Un host que no se indexa no tiene mapa: el mismo 404 neutro que cualquier ruta que no existe.
@@ -47,7 +61,7 @@ export async function respuestaDelMapa(): Promise<Response> {
   }
   const [portal, cartas] = await Promise.all([
     codigoDelPortalDeLaRaiz(puerta),
-    cartasDeLaRaiz(puerta),
+    cartasDeLaRaiz(alcanceDeLasCartasDelMapa(puerta)),
   ]);
   const direcciones = [
     ...(portal === null ? [] : [direccionCanonica(puerta.host, rutaPublicaDelPortal(portal))]),

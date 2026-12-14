@@ -10,6 +10,7 @@ import {
   RUTAS_DE_SISTEMA,
   SUPERFICIES_SERVIBLES,
   decidirPuerta,
+  duenioParaIndexar,
   esRutaDeSistema,
   esRutaDelLogoDeLaCarta,
   hostDelPedido,
@@ -566,6 +567,34 @@ describe("decidirPuerta: cabeceras de respuesta por superficie", () => {
     expect(robots("/CODIGOdeVEINTIDOSletras", "EMPRESA", true)).toBeUndefined();
     expect(robots("/los-miches", "EMPRESA", true)).toBeUndefined();
     expect(robots("/portal/CODIGOdelPORTAL", "EMPRESA", true)).toBeUndefined();
+  });
+
+  const deMarcaDeUnaEmpresa: EstadoDeLaResolucion = {
+    tipo: "RESUELTA",
+    puerta: {
+      host: "carta.cliente.test",
+      superficie: "CARTA",
+      marcaId: "m1",
+      duenio: { tipo: "MARCA", empresaUnica: "e1" },
+      marca: { nombre: "Marca", tema: {}, hostDeApp: null },
+    },
+  };
+
+  it("DEC-CAT-051: el dominio de una marca de cliente con una sola empresa, en producción, deja la carta y el portal sin noindex", () => {
+    const robotsDe = (ruta: string, produccion: boolean) =>
+      decidir(ruta, deMarcaDeUnaEmpresa, {}, produccion).encabezadosDeRespuesta["X-Robots-Tag"];
+    expect(robotsDe("/CODIGOdeVEINTIDOSletras", true)).toBeUndefined();
+    expect(robotsDe("/portal/CODIGOdelPORTAL", true)).toBeUndefined();
+    // Violaciones inyectadas: fuera de producción, el producto y la raíz siguen cerrados.
+    expect(robotsDe("/CODIGOdeVEINTIDOSletras", false)).toBe("noindex");
+    expect(robotsDe("/CODIGOdeVEINTIDOSletras/milanesa-1a2b3c4d", true)).toBe("noindex");
+    expect(robotsDe("/", true)).toBe("noindex");
+  });
+
+  it("duenioParaIndexar: la empresa, la marca de una empresa y la marca (sin dato, cerrada)", () => {
+    expect(duenioParaIndexar({ tipo: "EMPRESA", empresaId: "e1" })).toBe("EMPRESA");
+    expect(duenioParaIndexar({ tipo: "MARCA", empresaUnica: "e1" })).toBe("MARCA_DE_UNA_EMPRESA");
+    expect(duenioParaIndexar({ tipo: "MARCA" })).toBe("MARCA");
   });
 
   it("violación inyectada: el host compartido, fuera de producción y el producto siguen con noindex", () => {

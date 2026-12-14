@@ -86,10 +86,17 @@ describe.skipIf(base === null)("resolución de host por la puerta pública", () 
           superficie: "APP",
           duenio: { tipo: "MARCA", marcaId: marcaComercialId(m.marca) },
           marcaId: marcaComercialId(m.marca),
+          empresaUnicaDeLaMarca: null,
         },
       });
       if (!r.ok || r.valor === null) throw new Error("tenía que resolver");
-      expect(Object.keys(r.valor).sort()).toEqual(["duenio", "host", "marcaId", "superficie"]);
+      expect(Object.keys(r.valor).sort()).toEqual([
+        "duenio",
+        "empresaUnicaDeLaMarca",
+        "host",
+        "marcaId",
+        "superficie",
+      ]);
     });
 
     it("el host se normaliza antes de buscar: mayúsculas, puerto y punto final resuelven el mismo dominio", async () => {
@@ -118,6 +125,7 @@ describe.skipIf(base === null)("resolución de host por la puerta pública", () 
           superficie: "CARTA",
           duenio: { tipo: "EMPRESA", empresaId: empresaId(mundo.empresa) },
           marcaId: marcaComercialId(marca),
+          empresaUnicaDeLaMarca: null,
         },
       });
     });
@@ -441,6 +449,111 @@ describe.skipIf(base === null)("resolución de host por la puerta pública", () 
       } finally {
         await entornoDeCasos.cerrar();
       }
+    });
+  });
+  // ===============================================================================================
+  describe("DEC-CAT-051: la única empresa de la marca dueña de un host de carta", () => {
+    const empresaUnica = async (host: string, superficie: SuperficieDeHost = "CARTA") => {
+      const r = await resolver(host, superficie);
+      if (!r.ok || r.valor === null) throw new Error("tenía que resolver");
+      return r.valor.empresaUnicaDeLaMarca;
+    };
+
+    /** Una marca de cliente (hija de la principal) servible, con su dominio de carta. */
+    async function marcaDeCliente() {
+      const marca = await crearMarca(dueno, { padre: principal });
+      await crearVersionDeMarcaConfirmada(dueno, marca, { nombreVisible: "Cliente" });
+      const dominio = await crearDominio(dueno, marca, { superficie: "CARTA" });
+      return { marca, host: dominio.host };
+    }
+
+    it("una marca de cliente con UNA empresa: el host de carta la trae (como HDN)", async () => {
+      const m = await marcaDeCliente();
+      const mundo = await crearMundoDeMarca(dueno, { marca: m.marca });
+      expect(await empresaUnica(m.host)).toBe(empresaId(mundo.empresa));
+    });
+
+    it("violación inyectada: con DOS empresas (en el mismo tenant o en otro) es el host compartido de siempre", async () => {
+      const mismoTenant = await marcaDeCliente();
+      const primera = await crearMundoDeMarca(dueno, { marca: mismoTenant.marca });
+      await crearMundoDeMarca(dueno, { marca: mismoTenant.marca, tenant: primera.tenant });
+      expect(await empresaUnica(mismoTenant.host)).toBeNull();
+      const otroTenant = await marcaDeCliente();
+      await crearMundoDeMarca(dueno, { marca: otroTenant.marca });
+      await crearMundoDeMarca(dueno, { marca: otroTenant.marca });
+      expect(await empresaUnica(otroTenant.host)).toBeNull();
+    });
+
+    it("una empresa suspendida también cuenta: no queda «una» mientras exista otra", async () => {
+      const m = await marcaDeCliente();
+      await crearMundoDeMarca(dueno, { marca: m.marca });
+      await crearMundoDeMarca(dueno, { marca: m.marca, estado: "SUSPENDED" });
+      expect(await empresaUnica(m.host)).toBeNull();
+    });
+
+    it("sin empresas, nada", async () => {
+      const m = await marcaDeCliente();
+      expect(await empresaUnica(m.host)).toBeNull();
+    });
+
+    it("solo la superficie CARTA pregunta: el host de la app de la misma marca no la trae", async () => {
+      const m = await marcaDeCliente();
+      await crearMundoDeMarca(dueno, { marca: m.marca });
+      const app = await crearDominio(dueno, m.marca, { superficie: "APP" });
+      expect(await empresaUnica(app.host, "APP")).toBeNull();
+    });
+
+    it("un host dedicado de empresa no la trae (ya es de la empresa)", async () => {
+      const m = await marcaDeCliente();
+      const mundo = await crearMundoDeMarca(dueno, { marca: m.marca });
+      const dedicado = await crearDominioDeEmpresa(dueno, mundo.empresa, { superficie: "CARTA" });
+      expect(await empresaUnica(dedicado.host)).toBeNull();
+    });
+
+    it("las empresas de OTRA marca no cuentan: cada marca ve solo las suyas", async () => {
+      const a = await marcaDeCliente();
+      const b = await marcaDeCliente();
+      const deA = await crearMundoDeMarca(dueno, { marca: a.marca });
+      const deB = await crearMundoDeMarca(dueno, { marca: b.marca });
+      expect(await empresaUnica(a.host)).toBe(empresaId(deA.empresa));
+      expect(await empresaUnica(b.host)).toBe(empresaId(deB.empresa));
+    });
+  });
+
+  describe("DEC-CAT-051: la marca PRINCIPAL nunca, aunque tenga una sola empresa (base aparte)", () => {
+    let soloPrincipal: Awaited<ReturnType<typeof crearBaseAparte>>;
+    let duenoDeEsta: pg.Client;
+    let entornoDeEsta: ReturnType<typeof crearEntornoPublico>;
+
+    beforeAll(async () => {
+      if (base === null) return;
+      soloPrincipal = await crearBaseAparte(base);
+      duenoDeEsta = new pg.Client({ connectionString: soloPrincipal.base.dueno });
+      await duenoDeEsta.connect();
+      entornoDeEsta = crearEntornoPublico(soloPrincipal.base);
+    });
+    afterAll(async () => {
+      await duenoDeEsta.end();
+      await entornoDeEsta.cerrar();
+      await soloPrincipal.destruir();
+    });
+
+    it("violación inyectada: la principal con exactamente una empresa sigue siendo el host compartido", async () => {
+      const laPrincipal = await marcaPrincipal(duenoDeEsta);
+      await crearVersionDeMarcaConfirmada(duenoDeEsta, laPrincipal, { nombreVisible: "Principal" });
+      const { host } = await crearDominio(duenoDeEsta, laPrincipal, { superficie: "CARTA" });
+      const empresas = await duenoDeEsta.query<{ n: string }>(
+        "select count(*) as n from empresa e join tenant t on t.id = e.tenant_id where t.marca_id = $1",
+        [laPrincipal],
+      );
+      if (empresas.rows[0]?.n === "0") await crearMundoDeMarca(duenoDeEsta, { marca: laPrincipal });
+      const cuenta = await duenoDeEsta.query<{ n: string }>(
+        "select count(*) as n from empresa e join tenant t on t.id = e.tenant_id where t.marca_id = $1",
+        [laPrincipal],
+      );
+      expect(cuenta.rows[0]?.n).toBe("1");
+      const r = await crearResolucionDeHost(entornoDeEsta).porHost(host, "CARTA");
+      expect(r.ok && r.valor?.empresaUnicaDeLaMarca).toBeNull();
     });
   });
 });
