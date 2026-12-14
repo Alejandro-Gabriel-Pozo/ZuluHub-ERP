@@ -246,6 +246,8 @@ export async function montarCatalogo(
     reglas?: ReglasDeEmpresa;
     /** Enciende de entrada la perilla `venta_por_fracciones_y_peso` del plan (extra de pago, apagada de base): la prueba de fracciones y peso la pide. */
     fraccionesYPeso?: boolean;
+    /** Enciende de entrada la perilla `conjuntos` del plan (combos, extra de pago, apagada de base). */
+    conjuntos?: boolean;
     conexiones?: number;
     /** El stock que contesta por existencias y conteos (por defecto, uno FALSO vacío: nada tiene existencia). */
     existencias?: DependenciasDeCatalogo["existencias"];
@@ -265,7 +267,11 @@ export async function montarCatalogo(
    */
   let barrera: () => Promise<void> = () => Promise.resolve();
   /** El plan de las pruebas no enciende extras: la perilla `vidriera_por_qr` (carta en línea) se muestra encendida salvo que la prueba la apague. */
-  const plan = { perillaDeCarta: true, fraccionesYPeso: opciones.fraccionesYPeso ?? false };
+  const plan = {
+    perillaDeCarta: true,
+    fraccionesYPeso: opciones.fraccionesYPeso ?? false,
+    conjuntos: opciones.conjuntos ?? false,
+  };
   const entorno = crearEntornoDePrueba(propia.base, opciones.conexiones ?? 12, (tx) => {
     let primera = true;
     return {
@@ -283,7 +289,9 @@ export async function montarCatalogo(
                   ? { ...valor, encendida: plan.perillaDeCarta }
                   : perilla === "venta_por_fracciones_y_peso" && valor.tipo === "INTERRUPTOR"
                     ? { ...valor, encendida: plan.fraccionesYPeso }
-                    : valor,
+                    : perilla === "conjuntos" && valor.tipo === "INTERRUPTOR"
+                      ? { ...valor, encendida: plan.conjuntos }
+                      : valor,
               ]),
             ),
           };
@@ -389,6 +397,10 @@ export async function montarCatalogo(
     /** Enciende o apaga la perilla `venta_por_fracciones_y_peso` del plan (extra de pago): apagada de entrada. */
     perillaDeFraccionesYPeso: (encendida: boolean) => {
       plan.fraccionesYPeso = encendida;
+    },
+    /** Enciende o apaga la perilla `conjuntos` del plan (combos, extra de pago): apagada de entrada. */
+    perillaDeConjuntos: (encendida: boolean) => {
+      plan.conjuntos = encendida;
     },
     dueno,
     alcances,

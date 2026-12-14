@@ -1,0 +1,624 @@
+import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import type { EntradaDeLugar } from "../../src/modulos/catalogo/casos-de-uso/conjuntos";
+import {
+  grupoDeBase,
+  montarCatalogo,
+  nombreAlAzarDeProducto,
+  nuevoId,
+  opcionDeBase,
+  precioDeBase,
+  productoDeBase,
+  valorDe,
+  type EscenarioDeCatalogo,
+} from "./catalogo-apoyo";
+
+/**
+ * Los casos de uso de los combos (E8, 0181) con la base real: crear, guardar el contenido, pausar y reactivar, el precio del combo, los permisos (sin acciones
+ * nuevas, DEC-CAT-055), la perilla `conjuntos`, el aislamiento entre empresas, la repetición (clic doble) y la concurrencia (dos administradores guardan a la vez).
+ * Previene: un combo duplicado por un reintento, dos versiones nuevas desde la misma versión vista, un combo cargado sin el extra del plan, un operador que carga
+ * combos, un combo con un plato de otra sección o de otra empresa, y que el combo aparezca o se edite por los caminos del producto común.
+ */
+const base = inject("baseDePruebas");
+vi.setConfig({ testTimeout: 180_000 });
+
+const AHORA = "2026-01-01T00:00:00Z";
+
+describe.skipIf(base === null)("combos: casos de uso del catálogo", () => {
+  let c: Awaited<ReturnType<typeof montarCatalogo>>;
+  let e: EscenarioDeCatalogo;
+  const p = {
+    bebidas: "",
+    platos: "",
+    hamburguesa: "",
+    gaseosa: "",
+    jugo: "",
+    cafe: "",
+    pechuga: "",
+    insumo: "",
+  };
+  const o = { naranja: "", mediano: "", fritas: "", huevo: "" };
+
+  const seccion = async (empresa: string, nombre: string): Promise<string> => {
+    const id = nuevoId();
+    await c.dueno.query(
+      "insert into seccion_de_carta (id, empresa_id, nombre, nombre_clave, orden) values ($1, $2, $3, $4, 0)",
+      [id, empresa, nombre, nombre.toLowerCase()],
+    );
+    return id;
+  };
+  const vendible = async (empresa: string, nombre: string, seccionId: string | null) => {
+    const id = await productoDeBase(c.dueno, empresa, { nombre: nombreAlAzarDeProducto(nombre) });
+    if (seccionId !== null) {
+      await c.dueno.query("update producto set seccion_de_carta_id = $2 where id = $1", [
+        id,
+        seccionId,
+      ]);
+    }
+    await precioDeBase(c.dueno, { empresa, producto: id, precio: "1000", desde: AHORA });
+    return id;
+  };
+
+  beforeAll(async () => {
+    if (base === null) return;
+    c = await montarCatalogo(base, { conjuntos: true, conexiones: 6 });
+    e = await c.escenario();
+    p.bebidas = await seccion(e.empresa, "Bebidas");
+    p.platos = await seccion(e.empresa, "Platos");
+    p.hamburguesa = await vendible(e.empresa, "Hamburguesa", null);
+    p.gaseosa = await vendible(e.empresa, "Gaseosa", p.bebidas);
+    p.jugo = await vendible(e.empresa, "Jugo", p.bebidas);
+    p.cafe = await productoDeBase(c.dueno, e.empresa, { nombre: nombreAlAzarDeProducto("Cafe") });
+    await c.dueno.query("update producto set seccion_de_carta_id = $2 where id = $1", [
+      p.cafe,
+      p.bebidas,
+    ]);
+    p.pechuga = await vendible(e.empresa, "Pechuga", p.platos);
+    p.insumo = await productoDeBase(c.dueno, e.empresa, {
+      nombre: nombreAlAzarDeProducto("Harina"),
+      clase: "INSUMO",
+    });
+    const sabor = await grupoDeBase(c.dueno, e.empresa, p.jugo, {
+      clase: "INCLUIDA",
+      esObligatorio: true,
+    });
+    o.naranja = (
+      await opcionDeBase(c.dueno, e.empresa, p.jugo, sabor, { nombre: "Naranja" })
+    ).opcion;
+    const medida = await grupoDeBase(c.dueno, e.empresa, p.cafe, {
+      clase: "VARIANTE",
+      esTamano: true,
+    });
+    o.mediano = (
+      await opcionDeBase(c.dueno, e.empresa, p.cafe, medida, { nombre: "Mediano" })
+    ).opcion;
+    const guarnicion = await grupoDeBase(c.dueno, e.empresa, p.pechuga, {
+      clase: "INCLUIDA",
+      esObligatorio: true,
+    });
+    o.fritas = (
+      await opcionDeBase(c.dueno, e.empresa, p.pechuga, guarnicion, { nombre: "Fritas" })
+    ).opcion;
+    const extras = await grupoDeBase(c.dueno, e.empresa, p.pechuga, { clase: "ADICIONAL" });
+    o.huevo = (
+      await opcionDeBase(c.dueno, e.empresa, p.pechuga, extras, { nombre: "Huevo", recargo: "500" })
+    ).opcion;
+  });
+  afterAll(async () => {
+    await c?.cerrar();
+  });
+
+  /** Hamburguesa fija + 2 bebidas a elegir de la lista (gaseosa, o jugo de naranja). */
+  const contenido = (): EntradaDeLugar[] => [
+    { tipo: "FIJO", cantidad: 1, productoId: p.hamburguesa },
+    {
+      tipo: "ELECCION_EN_SECCION",
+      cantidad: 2,
+      seccionDeCartaId: p.bebidas,
+      platos: [{ productoId: p.gaseosa }, { productoId: p.jugo, opcionIds: [o.naranja] }],
+    },
+  ];
+  const pedidoDeCrear = (cambios: Partial<Parameters<typeof c.casos.crearConjunto>[1]> = {}) => ({
+    id: nuevoId(),
+    precioId: nuevoId(),
+    versionId: nuevoId(),
+    nombre: nombreAlAzarDeProducto("Combo"),
+    precio: "5000",
+    componentes: contenido(),
+    ...cambios,
+  });
+  const crearCombo = async () => {
+    const pedido = pedidoDeCrear();
+    valorDe(await c.casos.crearConjunto(e.administrador, pedido));
+    return pedido.id;
+  };
+  const versiones = (combo: string) =>
+    c.contar("select count(*) as n from version_de_conjunto where producto_id = $1", [combo]);
+
+  it("crear un combo deja el producto CONJUNTO, su precio de la empresa, la versión 1 con su contenido y la auditoría", async () => {
+    const pedido = pedidoDeCrear();
+    expect(await c.casos.crearConjunto(e.administrador, pedido)).toEqual({
+      ok: true,
+      valor: { productoId: pedido.id, version: 1, yaExistia: false },
+    });
+    const [producto] = await c.filas(
+      "select clase_de_uso, alicuota_iva, se_vende, activo, unidad_base_id from producto where id = $1",
+      [pedido.id],
+    );
+    expect(producto).toEqual({
+      clase_de_uso: "CONJUNTO",
+      alicuota_iva: null,
+      se_vende: false,
+      activo: true,
+      unidad_base_id: "UNIDAD",
+    });
+    expect(
+      await c.contar(
+        "select count(*) as n from precio_de_venta where producto_id = $1 and precio = 5000",
+        [pedido.id],
+      ),
+    ).toBe(1);
+    expect(
+      await c.contar("select count(*) as n from componente_de_conjunto where version_id = $1", [
+        pedido.versionId,
+      ]),
+    ).toBe(2);
+    expect(
+      await c.contar("select count(*) as n from candidato_de_componente where version_id = $1", [
+        pedido.versionId,
+      ]),
+    ).toBe(2);
+    expect(
+      await c.contar(
+        "select count(*) as n from opcion_predefinida_de_candidato where version_id = $1",
+        [pedido.versionId],
+      ),
+    ).toBe(1);
+    const auditoria = await c.auditoria(e.empresa, "CONJUNTO_CREADO");
+    const fila = auditoria.find((a) => a["entidad_id"] === pedido.id);
+    expect(fila?.["entidad"]).toBe("producto");
+    expect(fila?.["despues"]).toMatchObject({ precio: "5000", version: 1 });
+  });
+
+  it("crear dos veces el mismo combo (mismo id y contenido) deja un producto, un precio y una versión y devuelve yaExistia; con otro contenido, ID_REUTILIZADO", async () => {
+    const pedido = pedidoDeCrear();
+    valorDe(await c.casos.crearConjunto(e.administrador, pedido));
+    expect(await c.casos.crearConjunto(e.administrador, pedido)).toEqual({
+      ok: true,
+      valor: { productoId: pedido.id, version: 1, yaExistia: true },
+    });
+    expect(await versiones(pedido.id)).toBe(1);
+    expect(
+      await c.contar("select count(*) as n from precio_de_venta where producto_id = $1", [
+        pedido.id,
+      ]),
+    ).toBe(1);
+    for (const otro of [
+      { precio: "5100" },
+      { nombre: nombreAlAzarDeProducto("Otro") },
+      { componentes: contenido().slice(0, 1) },
+    ]) {
+      expect(
+        await c.casos.crearConjunto(e.administrador, { ...pedido, ...otro }),
+        JSON.stringify(otro),
+      ).toEqual({
+        ok: false,
+        error: "ID_REUTILIZADO",
+      });
+    }
+    // El id de un producto común no se reusa para un combo.
+    expect(await c.casos.crearConjunto(e.administrador, pedidoDeCrear({ id: p.gaseosa }))).toEqual({
+      ok: false,
+      error: "ID_REUTILIZADO",
+    });
+  });
+
+  it("crear el mismo combo a la vez en dos pestañas (mismo id): un producto, una versión y las dos respuestas ok", async () => {
+    for (let ronda = 0; ronda < 5; ronda++) {
+      const pedido = pedidoDeCrear();
+      c.armarBarrera(2);
+      try {
+        const [a, b] = await Promise.all([
+          c.casos.crearConjunto(e.administrador, pedido),
+          c.casos.crearConjunto(e.gerente, pedido),
+        ]);
+        expect(a.ok && b.ok, JSON.stringify([a, b])).toBe(true);
+        expect([a, b].filter((r) => r.ok && !r.valor.yaExistia)).toHaveLength(1);
+      } finally {
+        c.soltarBarrera();
+      }
+      expect(await c.contar("select count(*) as n from producto where id = $1", [pedido.id])).toBe(
+        1,
+      );
+      expect(await versiones(pedido.id)).toBe(1);
+    }
+  });
+
+  it("un nombre ya usado por cualquier producto de la empresa es PRODUCTO_DUPLICADO", async () => {
+    const nombre = String(
+      (await c.filas("select nombre from producto where id = $1", [p.gaseosa]))[0]?.["nombre"],
+    );
+    expect(await c.casos.crearConjunto(e.administrador, pedidoDeCrear({ nombre }))).toEqual({
+      ok: false,
+      error: "PRODUCTO_DUPLICADO",
+    });
+  });
+
+  it("guardar el contenido crea la versión siguiente y audita antes y después; lo anterior queda como estaba", async () => {
+    const combo = await crearCombo();
+    const nuevo: EntradaDeLugar[] = [
+      { tipo: "FIJO", cantidad: 1, productoId: p.hamburguesa },
+      {
+        tipo: "ELECCION_EN_SECCION",
+        cantidad: 1,
+        seccionDeCartaId: p.bebidas,
+        platos: [{ productoId: p.cafe, varianteOpcionId: o.mediano }],
+      },
+    ];
+    expect(
+      await c.casos.guardarConjunto(e.gerente, {
+        productoId: combo,
+        versionId: nuevoId(),
+        versionEsperada: 1,
+        componentes: nuevo,
+      }),
+    ).toEqual({
+      ok: true,
+      valor: { version: 2, yaExistia: false },
+    });
+    expect(await versiones(combo)).toBe(2);
+    const guardado = await c.auditoria(e.empresa, "CONJUNTO_GUARDADO");
+    const fila = guardado.find((a) => a["entidad_id"] === combo);
+    expect(fila?.["antes"]).toMatchObject({ version: 1 });
+    expect(fila?.["despues"]).toMatchObject({ version: 2 });
+  });
+
+  it("guardar dos veces el mismo contenido no crea otra versión ni audita: yaExistia, aunque la versión esperada sea vieja", async () => {
+    const combo = await crearCombo();
+    const cuantas = async () =>
+      c.contar(
+        "select count(*) as n from auditoria_empresa where entidad_id = $1 and accion = 'CONJUNTO_GUARDADO'",
+        [combo],
+      );
+    const pedido = {
+      productoId: combo,
+      versionId: nuevoId(),
+      versionEsperada: 1,
+      componentes: contenido().slice(0, 1),
+    };
+    valorDe(await c.casos.guardarConjunto(e.gerente, pedido));
+    expect(await c.casos.guardarConjunto(e.gerente, { ...pedido, versionId: nuevoId() })).toEqual({
+      ok: true,
+      valor: { version: 2, yaExistia: true },
+    });
+    expect(await versiones(combo)).toBe(2);
+    expect(await cuantas()).toBe(1);
+  });
+
+  it("dos guardados a la vez del mismo combo con la misma versión esperada: uno gana y el otro CONJUNTO_DESACTUALIZADO; una sola versión nueva", async () => {
+    for (let ronda = 0; ronda < 5; ronda++) {
+      const combo = await crearCombo();
+      const a: EntradaDeLugar[] = [{ tipo: "FIJO", cantidad: 1, productoId: p.hamburguesa }];
+      const b: EntradaDeLugar[] = [{ tipo: "FIJO", cantidad: 2, productoId: p.hamburguesa }];
+      c.armarBarrera(2);
+      try {
+        const resultados = await Promise.all([
+          c.casos.guardarConjunto(e.gerente, {
+            productoId: combo,
+            versionId: nuevoId(),
+            versionEsperada: 1,
+            componentes: a,
+          }),
+          c.casos.guardarConjunto(e.administrador, {
+            productoId: combo,
+            versionId: nuevoId(),
+            versionEsperada: 1,
+            componentes: b,
+          }),
+        ]);
+        expect(resultados.filter((r) => r.ok)).toHaveLength(1);
+        for (const r of resultados) {
+          if (r.ok) continue;
+          // El que pierde ve la versión nueva (`CONJUNTO_DESACTUALIZADO`) o, si la repetición del adaptador se agota bajo SERIALIZABLE, no escribe nada.
+          const agotada =
+            typeof r.error === "object" &&
+            r.error !== null &&
+            "tipo" in r.error &&
+            r.error.tipo === "ConcurrenciaAgotada";
+          expect(r.error === "CONJUNTO_DESACTUALIZADO" || agotada, JSON.stringify(r.error)).toBe(
+            true,
+          );
+        }
+      } finally {
+        c.soltarBarrera();
+      }
+      expect(await versiones(combo)).toBe(2);
+    }
+  });
+
+  it("pausar y reactivar dos veces es yaEstaba la segunda, sin escribir ni auditar", async () => {
+    const combo = await crearCombo();
+    expect(await c.casos.pausarConjunto(e.gerente, { productoId: combo })).toEqual({
+      ok: true,
+      valor: { yaEstaba: false },
+    });
+    expect(await c.casos.pausarConjunto(e.gerente, { productoId: combo })).toEqual({
+      ok: true,
+      valor: { yaEstaba: true },
+    });
+    expect(
+      await c.contar(
+        "select count(*) as n from auditoria_empresa where entidad_id = $1 and accion = 'CONJUNTO_PAUSADO'",
+        [combo],
+      ),
+    ).toBe(1);
+    expect((await c.filas("select activo from producto where id = $1", [combo]))[0]).toEqual({
+      activo: false,
+    });
+    expect(await c.casos.reactivarConjunto(e.gerente, { productoId: combo })).toEqual({
+      ok: true,
+      valor: { yaEstaba: false },
+    });
+    expect(await c.casos.reactivarConjunto(e.gerente, { productoId: combo })).toEqual({
+      ok: true,
+      valor: { yaEstaba: true },
+    });
+    expect(
+      await c.contar(
+        "select count(*) as n from auditoria_empresa where entidad_id = $1 and accion = 'CONJUNTO_REACTIVADO'",
+        [combo],
+      ),
+    ).toBe(1);
+  });
+
+  it("el contenido se valida contra los productos de la empresa: cada causa de E8 §3.3 y §11.3, y nada se escribe", async () => {
+    const otra = await c.escenario();
+    const deOtra = await productoDeBase(c.dueno, otra.empresa, {
+      nombre: nombreAlAzarDeProducto("Ajeno"),
+    });
+    const combo = await crearCombo();
+    const casos: [EntradaDeLugar[], unknown][] = [
+      [[], { codigo: "CONJUNTO_SIN_COMPONENTES" }],
+      [
+        [{ tipo: "FIJO", cantidad: 10, productoId: p.hamburguesa }],
+        { codigo: "CANTIDAD_INVALIDA", posicion: 1 },
+      ],
+      [
+        [{ tipo: "FIJO", cantidad: 1, productoId: deOtra }],
+        { codigo: "COMPONENTE_INVALIDO", posicion: 1, causa: "NO_EXISTE" },
+      ],
+      [
+        [{ tipo: "FIJO", cantidad: 1, productoId: combo }],
+        { codigo: "COMPONENTE_INVALIDO", posicion: 1, causa: "ES_CONJUNTO" },
+      ],
+      [
+        [{ tipo: "FIJO", cantidad: 1, productoId: p.insumo }],
+        { codigo: "COMPONENTE_INVALIDO", posicion: 1, causa: "NO_SE_VENDE" },
+      ],
+      [
+        [{ tipo: "FIJO", cantidad: 1, productoId: p.cafe }],
+        { codigo: "COMPONENTE_INVALIDO", posicion: 1, causa: "TIENE_VARIANTE" },
+      ],
+      [
+        [{ tipo: "ELECCION_EN_SECCION", cantidad: 1, seccionDeCartaId: nuevoId() }],
+        { codigo: "COMPONENTE_INVALIDO", posicion: 1, causa: "SECCION_NO_EXISTE" },
+      ],
+      [
+        [
+          {
+            tipo: "ELECCION_EN_SECCION",
+            cantidad: 1,
+            seccionDeCartaId: p.bebidas,
+            platos: [{ productoId: p.pechuga }],
+          },
+        ],
+        {
+          codigo: "CANDIDATO_INVALIDO",
+          posicion: 1,
+          productoId: p.pechuga,
+          causa: "NO_ES_DE_LA_SECCION",
+        },
+      ],
+      [
+        [
+          {
+            tipo: "ELECCION_EN_SECCION",
+            cantidad: 1,
+            seccionDeCartaId: p.bebidas,
+            platos: [{ productoId: p.cafe }],
+          },
+        ],
+        {
+          codigo: "CANDIDATO_INVALIDO",
+          posicion: 1,
+          productoId: p.cafe,
+          causa: "MEDIDA_NO_FIJADA",
+        },
+      ],
+      [
+        [
+          {
+            tipo: "ELECCION_EN_SECCION",
+            cantidad: 1,
+            seccionDeCartaId: p.platos,
+            platos: [{ productoId: p.pechuga, opcionIds: [o.huevo] }],
+          },
+        ],
+        {
+          codigo: "OPCION_PREDEFINIDA_INVALIDA",
+          posicion: 1,
+          productoId: p.pechuga,
+          causa: "ES_ADICIONAL",
+        },
+      ],
+      [
+        [
+          {
+            tipo: "ELECCION_EN_SECCION",
+            cantidad: 1,
+            seccionDeCartaId: p.platos,
+            platos: [{ productoId: p.pechuga, opcionIds: [o.naranja] }],
+          },
+        ],
+        {
+          codigo: "OPCION_PREDEFINIDA_INVALIDA",
+          posicion: 1,
+          productoId: p.pechuga,
+          causa: "NO_ES_DEL_PRODUCTO",
+        },
+      ],
+      [[{ tipo: "FIJO", cantidad: 1, productoId: "no-es-un-uuid" }], "IDENTIFICADOR_INVALIDO"],
+    ];
+    for (const [componentes, error] of casos) {
+      expect(
+        await c.casos.crearConjunto(e.administrador, pedidoDeCrear({ componentes })),
+        JSON.stringify(componentes),
+      ).toEqual({ ok: false, error });
+      expect(
+        await c.casos.guardarConjunto(e.gerente, {
+          productoId: combo,
+          versionId: nuevoId(),
+          versionEsperada: 1,
+          componentes,
+        }),
+      ).toEqual({ ok: false, error });
+    }
+    expect(await versiones(combo)).toBe(1);
+    // Un plato de lista con su medida y su opción incluida, y uno pausado (se activa a mano: menú ejecutivo), sí se guardan.
+    await c.dueno.query("update producto set activo = false where id = $1", [p.jugo]);
+    expect(
+      await c.casos.guardarConjunto(e.gerente, {
+        productoId: combo,
+        versionId: nuevoId(),
+        versionEsperada: 1,
+        componentes: [
+          {
+            tipo: "ELECCION_EN_SECCION",
+            cantidad: 1,
+            seccionDeCartaId: p.bebidas,
+            platos: [{ productoId: p.cafe, varianteOpcionId: o.mediano }, { productoId: p.jugo }],
+          },
+          {
+            tipo: "ELECCION_EN_SECCION",
+            cantidad: 1,
+            seccionDeCartaId: p.platos,
+            platos: [{ productoId: p.pechuga, opcionIds: [o.fritas] }],
+          },
+        ],
+      }),
+    ).toEqual({ ok: true, valor: { version: 2, yaExistia: false } });
+    await c.dueno.query("update producto set activo = true where id = $1", [p.jugo]);
+  });
+
+  it("permisos sin acciones nuevas (DEC-CAT-055): el operador no carga, guarda, pausa ni reactiva combos", async () => {
+    const combo = await crearCombo();
+    expect(await c.casos.crearConjunto(e.operador, pedidoDeCrear())).toEqual({
+      ok: false,
+      error: "SIN_PERMISO",
+    });
+    expect(
+      await c.casos.guardarConjunto(e.operador, {
+        productoId: combo,
+        versionId: nuevoId(),
+        versionEsperada: 1,
+        componentes: contenido(),
+      }),
+    ).toEqual({ ok: false, error: "SIN_PERMISO" });
+    expect(await c.casos.pausarConjunto(e.operador, { productoId: combo })).toEqual({
+      ok: false,
+      error: "SIN_PERMISO",
+    });
+    expect(await c.casos.reactivarConjunto(e.operador, { productoId: combo })).toEqual({
+      ok: false,
+      error: "SIN_PERMISO",
+    });
+  });
+
+  it("sin la perilla `conjuntos`: crear y cambiar el contenido dan FUNCION_NO_INCLUIDA; pausar y reactivar lo ya cargado siguen andando", async () => {
+    const combo = await crearCombo();
+    c.perillaDeConjuntos(false);
+    try {
+      const sinExtra = {
+        ok: false,
+        error: { codigo: "FUNCION_NO_INCLUIDA", perilla: "conjuntos" },
+      };
+      expect(await c.casos.crearConjunto(e.administrador, pedidoDeCrear())).toEqual(sinExtra);
+      expect(
+        await c.casos.guardarConjunto(e.gerente, {
+          productoId: combo,
+          versionId: nuevoId(),
+          versionEsperada: 1,
+          componentes: contenido().slice(0, 1),
+        }),
+      ).toEqual(sinExtra);
+      expect(await c.casos.pausarConjunto(e.gerente, { productoId: combo })).toEqual({
+        ok: true,
+        valor: { yaEstaba: false },
+      });
+      expect(await c.casos.reactivarConjunto(e.gerente, { productoId: combo })).toEqual({
+        ok: true,
+        valor: { yaEstaba: false },
+      });
+    } finally {
+      c.perillaDeConjuntos(true);
+    }
+  });
+
+  it("aislamiento: otra empresa no guarda, pausa ni ve el combo de ésta (mismo error que si no existiera)", async () => {
+    const combo = await crearCombo();
+    const otra = await c.escenario();
+    expect(
+      await c.casos.guardarConjunto(otra.gerente, {
+        productoId: combo,
+        versionId: nuevoId(),
+        versionEsperada: 1,
+        componentes: contenido(),
+      }),
+    ).toEqual({ ok: false, error: "PRODUCTO_NO_ENCONTRADO" });
+    expect(await c.casos.pausarConjunto(otra.gerente, { productoId: combo })).toEqual({
+      ok: false,
+      error: "PRODUCTO_NO_ENCONTRADO",
+    });
+    expect(await versiones(combo)).toBe(1);
+  });
+
+  it("los caminos del producto común no ven un combo: ni ficha, ni lista, ni editar ni desactivar; su precio sí se cambia (empresa y sucursal)", async () => {
+    const combo = await crearCombo();
+    expect(valorDe(await c.consultas.verProducto(e.gerente, { productoId: combo }))).toBeNull();
+    expect(
+      valorDe(await c.consultas.listarProductos(e.gerente, {})).productos.some(
+        (x) => x.id === combo,
+      ),
+    ).toBe(false);
+    expect(await c.casos.desactivarProducto(e.gerente, { productoId: combo })).toEqual({
+      ok: false,
+      error: "PRODUCTO_NO_ENCONTRADO",
+    });
+    const vigente = String(
+      (await c.filas("select id from precio_de_venta where producto_id = $1", [combo]))[0]?.["id"],
+    );
+    const deEmpresa = nuevoId();
+    expect(
+      await c.casos.cambiarPrecio(e.gerente, {
+        precioId: deEmpresa,
+        productoId: combo,
+        opcionId: null,
+        sucursalId: null,
+        precioIdEsperado: vigente,
+        precio: "5500",
+      }),
+    ).toMatchObject({ ok: true, valor: { precioId: deEmpresa, yaExistia: false } });
+    expect(
+      await c.casos.cambiarPrecio(e.gerente, {
+        precioId: nuevoId(),
+        productoId: combo,
+        opcionId: null,
+        sucursalId: e.sucursal,
+        precioIdEsperado: null,
+        precio: "4800",
+      }),
+    ).toMatchObject({ ok: true, valor: { yaExistia: false } });
+    expect(
+      await c.contar("select count(*) as n from precio_de_venta where producto_id = $1", [combo]),
+    ).toBe(3);
+  });
+});
