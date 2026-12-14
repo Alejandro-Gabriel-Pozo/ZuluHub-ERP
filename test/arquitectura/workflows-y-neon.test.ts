@@ -37,7 +37,7 @@ const CON_CADENA_DEL_DUENO: readonly string[] = [
   // Cuarto flujo de un cliente con base propia (dueño, 01/12/2026, «Si»; sin NEON_API_KEY ni snapshot: los ajustes son solo inserción y reversibles): enciende las perillas del plan con el login temporal del rol de plataforma.
   "alta-de-cliente.yml",
   // Séptimo flujo de un cliente con base propia (copia de seguridad a demanda: ver CLAUDE.md); desde el 14/12/2026 (dueño, «Si lo apruebo y
-  // mergear...», DEC-CI-003) también respalda `produccion`, el ÚNICO de cliente que la acepta (ver `CLIENTE_QUE_ACEPTA_PRODUCCION`). De SOLO
+  // mergear...») también respalda `produccion`, el ÚNICO de cliente que la acepta (ver `CLIENTE_QUE_ACEPTA_PRODUCCION`). De SOLO
   // LECTURA, sin NEON_API_KEY ni snapshot de Neon (el manifiesto y el volcado van dentro de una foto exportada con `pg_export_snapshot`,
   // comparados contra una restauración de control en un postgres:18 descartable del runner, nada que ver con Neon).
   "respaldar-cliente.yml",

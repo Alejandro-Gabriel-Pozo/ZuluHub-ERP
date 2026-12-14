@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 /**
  * `respaldar-cliente.yml` (séptimo flujo de un cliente con base propia; excepción de `CLAUDE.md`): copia de seguridad de SOLO LECTURA de
- * la base de `cliente-hdn` y, desde el 14/12/2026 (dueño, «Si lo apruebo y mergear...», DEC-CI-003), de la de `produccion`. Candados de `PR-ARCH-copias-de-seguridad-DISENO.md` §2.3, una violación
+ * la base de `cliente-hdn` y, desde el 14/12/2026 (dueño, «Si lo apruebo y mergear...»), de la de `produccion`. Candados de `PR-ARCH-copias-de-seguridad-DISENO.md` §2.3, una violación
  * inyectada por cada uno. Lee el texto del archivo (no hay un lector de YAML entre las dependencias); `zizmor` (job «flujos» del CI) revisa
  * el resto. Previene: que este workflow, el único de un cliente que lee TODA la base con la cadena del dueño, se use alguna vez para migrar,
  * para hablar con la API de Neon, para escribir contra el origen, para correr solo (programado) o para imprimir un secreto.

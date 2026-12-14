@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 /**
  * `probar-restauracion-de-cliente.yml`: prueba de verdad de una copia de seguridad de `cliente-hdn` o, desde el 14/12/2026 (dueño, «Si lo
- * apruebo y mergear...», DEC-CI-003), de `produccion` (bajarla de R2, descifrarla, restaurarla
+ * apruebo y mergear...»), de `produccion` (bajarla de R2, descifrarla, restaurarla
  * en un `postgres:18` descartable del runner y comparar con su manifiesto). A diferencia de `respaldar-cliente.yml`, este workflow NO tiene
  * la cadena del dueño ni habla con Neon: por eso no necesita la excepción de `CLAUDE.md`. Previene: que una prueba de restauración termine
  * usando la cadena de Neon por error (dejaría de ser «sin tocar producción»), que se restaure sin comprobar el sha-256 primero, o que corra
