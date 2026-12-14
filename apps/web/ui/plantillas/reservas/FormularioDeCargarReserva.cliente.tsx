@@ -21,16 +21,13 @@ import {
   cambiarCampo,
   sePuedeGuardar,
   tarjetaNueva,
+  tipoParaElFormato,
   type CampoDeLaTarjeta,
   type Tarjeta,
 } from "./tarjetas-de-cargar-reserva";
 import { TarjetaDeHabitacion } from "./TarjetaDeHabitacion.cliente";
 
 const SIN_ERROR = { error: null } as const;
-
-/** El formato del número solo conoce tres tipos; sin tipo elegido, el del DNI. */
-const tipoParaElFormato = (tipo: string): "DNI" | "CUIT" | "PASAPORTE" =>
-  tipo === "CUIT" || tipo === "PASAPORTE" ? tipo : "DNI";
 
 /**
  * «Cargar reserva» (maqueta v1, DEC-RES-043): el huésped se escribe UNA vez, cada habitación es una tarjeta, «Agregar habitación» suma otra (hasta el tope que fija el servidor), y «Guardar» crea

@@ -8,6 +8,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 const redirige = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({ redirect: redirige }));
+const PARTE_GUARDADA = vi.hoisted(() => "3f2b6c1e-8a4d-4e55-9b0a-1c2d3e4f5a6b");
 const delegadas = vi.hoisted(() => ({
   guardar: [] as { parteId: string | null; version: number | null; datos: FormData }[],
   estado: [] as unknown[][],
@@ -20,7 +21,12 @@ vi.mock("../../apps/web/servidor/directorio", () => ({
     datos: FormData,
   ) => {
     delegadas.guardar.push({ parteId, version, datos });
-    return Promise.resolve({ error: null, guardada: true, duplicados: [] });
+    return Promise.resolve({
+      error: null,
+      guardada: true,
+      parteId: PARTE_GUARDADA,
+      duplicados: [],
+    });
   },
   desactivarLaParteDelDirectorio: (parteId: string) => {
     delegadas.estado.push(["desactivar", parteId]);
@@ -38,7 +44,7 @@ vi.mock("../../apps/web/servidor/directorio", () => ({
 
 import * as acciones from "../../apps/web/app/s/app/acciones-de-directorio";
 
-const PREVIO = { error: null, guardada: false, duplicados: [] };
+const PREVIO = { error: null, guardada: false, parteId: null, duplicados: [] };
 const formulario = (campos: Record<string, string> = {}): FormData => {
   const datos = new FormData();
   for (const [k, v] of Object.entries(campos)) datos.set(k, v);
@@ -70,7 +76,8 @@ describe("las acciones de servidor del directorio expuestas a Next", () => {
       PREVIO,
       formulario({ nombre: "Ana", idempotencia: "clave-del-navegador", parteId: "otra" }),
     );
-    expect(r).toEqual({ error: null, guardada: true, duplicados: [] });
+    // La acción devuelve también el id de la parte guardada: con él la pantalla vuelve a quien mandó a crearla (DEC-RES-048).
+    expect(r).toEqual({ error: null, guardada: true, parteId: PARTE_GUARDADA, duplicados: [] });
     expect(ultimo()).toMatchObject({ parteId: null, version: null });
     expect(ultimo().datos.get("idempotencia")).toBe("clave-de-la-pagina");
     expect(ultimo().datos.get("nombre")).toBe("Ana");

@@ -1,7 +1,10 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import {
   documentoDelTitular,
+  ESTADIA_ANONIMIZADA_TEXTO,
+  esEstadoDeEstadia,
   ESTADOS_DE_ESTADIA,
   estaAbierta,
   importePactadoDeLaEstadia,
@@ -65,11 +68,27 @@ describe("estados y transiciones", () => {
     ]);
     expect(ESTADOS_DE_ESTADIA.filter(estaAbierta)).toEqual(["CONFIRMADA", "EN_CASA"]);
   });
+  it("un estado es uno de los cinco, escrito igual; nada más", () => {
+    for (const estado of ESTADOS_DE_ESTADIA) expect(esEstadoDeEstadia(estado), estado).toBe(true);
+    for (const malo of ["confirmada", "", "ABIERTA", 1, null, undefined, ["CONFIRMADA"]]) {
+      expect(esEstadoDeEstadia(malo), String(malo)).toBe(false);
+    }
+  });
+});
+
+describe("titular anonimizado", () => {
+  it("es el mismo texto que exige la base (estadia_anonimizada_ck, 0178)", () => {
+    const sql = readFileSync("migraciones/0178_estadia_cliente_y_anonimizacion.sql", "utf8");
+    expect(sql).toContain(`titular = '${ESTADIA_ANONIMIZADA_TEXTO}'`);
+    expect(ESTADIA_ANONIMIZADA_TEXTO).not.toBe("");
+  });
 });
 
 describe("personas, documento e importe", () => {
   it("al menos un adulto, enteros y dentro de los límites", () => {
     expect(personasDeLaEstadia(2, 0)).toEqual({ ok: true, valor: { adultos: 2, menores: 0 } });
+    expect(personasDeLaEstadia(99, 99)).toEqual({ ok: true, valor: { adultos: 99, menores: 99 } });
+    expect(personasDeLaEstadia(1, 100)).toEqual({ ok: false, error: "PERSONAS_INVALIDAS" });
     for (const [a, m] of [
       [0, 0],
       [100, 0],
@@ -87,6 +106,10 @@ describe("personas, documento e importe", () => {
   it("el documento va completo o no va, y su número se valida según el tipo", () => {
     expect(documentoDelTitular(undefined, undefined)).toEqual({ ok: true, valor: null });
     expect(documentoDelTitular("DNI", "30.123.456")).toEqual({
+      ok: true,
+      valor: { tipo: "DNI", numero: "30123456" },
+    });
+    expect(documentoDelTitular("DNI", "  30123456 ")).toEqual({
       ok: true,
       valor: { tipo: "DNI", numero: "30123456" },
     });
@@ -110,6 +133,8 @@ describe("personas, documento e importe", () => {
     expect(importePactadoDeLaEstadia("240000.5")).toEqual({ ok: true, valor: "240000.50" });
     expect(importePactadoDeLaEstadia("0240000")).toEqual({ ok: true, valor: "240000.00" });
     expect(importePactadoDeLaEstadia("0")).toEqual({ ok: true, valor: "0.00" });
+    expect(importePactadoDeLaEstadia("00240000.5")).toEqual({ ok: true, valor: "240000.50" });
+    expect(importePactadoDeLaEstadia("000")).toEqual({ ok: true, valor: "0.00" });
     for (const malo of ["-1", "1,5", "1.234", "", " 1", 240000, "1e3", "9999999999"]) {
       expect(importePactadoDeLaEstadia(malo), String(malo)).toEqual({
         ok: false,

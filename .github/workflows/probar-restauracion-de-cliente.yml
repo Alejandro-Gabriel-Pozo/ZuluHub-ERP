@@ -1,0 +1,297 @@
+name: Probar la restauración de un cliente
+
+# Prueba de verdad de una copia de seguridad (hoy, `cliente-hdn` y, desde el 14/12/2026, `produccion`): la baja de Cloudflare R2, la descifra con la frase real, la restaura en
+# un `postgres:18` DESCARTABLE del runner (nada que ver con Neon) y comprueba que coincide con su manifiesto y que el repositorio puede
+# leerla. Actions → «Probar la restauración de un cliente» → Run workflow. Después de la primera copia (la declara válida), conviene
+# correrlo una vez por mes y cada vez que cambie la frase o el bucket. Diseño: `PR-ARCH-copias-de-seguridad-DISENO.md` (repositorio de
+# documentos), §4.2.
+#
+#  - NO usa la cadena del dueño ni habla con Neon: ni PEDERNAL_DB_DUENO_DIRECTA, ni NEON_API_KEY, ni NEON_PROJECT_ID. Solo lee de R2 (con
+#    credenciales de solo ese bucket) y usa la frase para descifrar. No necesita la excepción del CLAUDE.md que sí necesita
+#    `respaldar-cliente.yml`.
+#  - Mismas garantías que la restauración de control de `respaldar-cliente.yml`: roles y volcado en un contenedor descartable, manifiesto
+#    recalculado y comparado tabla por tabla contra el que bajó de R2. Cualquier diferencia corta la corrida.
+#  - Además corre `npm run migrar -- --ver` CONTRA LA BASE DESCARTABLE (nunca contra Neon) para confirmar que el repositorio puede leer
+#    el estado de migraciones de la copia sin error. SUPUESTO: no exige que diga «al día» (una copia vieja puede tener migraciones más
+#    nuevas pendientes si `main` avanzó después de tomarla: es normal, no es una copia incompleta); exige que el resultado sea uno de los
+#    dos conocidos («al día» o «faltan aplicar N»), igual que hace `migrar.yml` para decidir si hay algo pendiente.
+#  - Cada ambiente solo prueba copias de SU prefijo en R2 (`respaldos/hdn/`, `respaldos/produccion/`): una copia de otro ambiente, o un
+#    prefijo con otra forma, corta la corrida antes de bajar nada (comparten bucket sin mezclarse).
+#  - Secretos del Environment del cliente (nunca en el repositorio): PEDERNAL_RESPALDO_FRASE, PEDERNAL_R2_ACCESS_KEY_ID,
+#    PEDERNAL_R2_SECRET_ACCESS_KEY. Variables (no secretas): PEDERNAL_R2_CUENTA, PEDERNAL_R2_BUCKET. Ningún paso imprime un secreto.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ambiente:
+        description: "Qué cliente"
+        type: choice
+        required: true
+        options:
+          # Clientes con base propia (lista cerrada): `- cliente-<codigo>`, la misma de `migrar.yml`.
+          - cliente-hdn
+          # La base de producción de Pedernal (dueño, 14/12/2026): solo baja su copia de R2 y la restaura acá, nunca toca Neon.
+          - produccion
+      confirmacion:
+        description: "Escribir PROBAR RESTAURACION CLIENTE-HDN o PROBAR RESTAURACION PRODUCCION"
+        type: string
+        required: true
+      copia:
+        description: "«ultima» (la más reciente en R2) o el prefijo exacto, ej.: respaldos/hdn/2026/12/hdn_20261213-120000-ART_cabc123def456 (respaldos/produccion/… para producción)"
+        type: string
+        required: true
+        default: "ultima"
+
+permissions:
+  contents: read
+
+env:
+  # Mismo digest que `respaldar-cliente.yml` (`postgres:18`, leído de `registry-1.docker.io` el 13/12/2026).
+  POSTGRES_18_DIGEST: "sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328"
+
+jobs:
+  validar:
+    name: Validar la corrida
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    outputs:
+      ambiente: ${{ steps.validar.outputs.ambiente }}
+      codigo: ${{ steps.validar.outputs.codigo }}
+      copia: ${{ steps.validar.outputs.copia }}
+    steps:
+      - id: validar
+        shell: bash
+        run: |
+          set -eu
+          if [ "$REF" != "refs/heads/main" ]; then
+            echo "::error::Solo se prueba desde la rama main (esta corrida es de $REF). Volvé a correrlo eligiendo main en «Use workflow from»."
+            exit 1
+          fi
+          case "$AMBIENTE" in
+            # Un cliente con base propia (lista cerrada), con su frase y su prefijo en R2:
+            # `cliente-<codigo>) esperado="PROBAR RESTAURACION CLIENTE-<CODIGO>"; codigo="<codigo>" ;;`
+            cliente-hdn) esperado="PROBAR RESTAURACION CLIENTE-HDN"; codigo="hdn" ;;
+            produccion) esperado="PROBAR RESTAURACION PRODUCCION"; codigo="produccion" ;;
+            *) echo "::error::Ambiente no permitido."; exit 1 ;;
+          esac
+          if [ "$CONFIRMACION" != "$esperado" ]; then
+            echo "::error::Para probar $AMBIENTE hay que escribir exactamente «$esperado» en el campo de confirmación."
+            exit 1
+          fi
+          # La copia pedida: «ultima» o un prefijo de ESTE ambiente con la forma exacta que arma `respaldar-cliente.yml`
+          # (lista de permitidos: nunca la copia de otro ambiente, ni rutas con otra forma).
+          if [ "$COPIA" != "ultima" ] && ! [[ "$COPIA" =~ ^respaldos/${codigo}/[0-9]{4}/[0-9]{2}/${codigo}_[0-9]{8}-[0-9]{6}-ART_c[0-9a-f]{12}$ ]]; then
+            echo "::error::La copia tiene que ser «ultima» o un prefijo de respaldos/$codigo/ con la forma respaldos/$codigo/AAAA/MM/${codigo}_AAAAMMDD-HHMMSS-ART_c<12 hex>."
+            exit 1
+          fi
+          echo "ambiente=$AMBIENTE" >> "$GITHUB_OUTPUT"
+          echo "codigo=$codigo" >> "$GITHUB_OUTPUT"
+          echo "copia=$COPIA" >> "$GITHUB_OUTPUT"
+        env:
+          REF: ${{ github.ref }}
+          AMBIENTE: ${{ inputs.ambiente }}
+          CONFIRMACION: ${{ inputs.confirmacion }}
+          COPIA: ${{ inputs.copia }}
+
+  probar:
+    name: Probar la copia de ${{ needs.validar.outputs.ambiente }}
+    needs: validar
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Los revisores obligatorios (el dueño) aprueban ANTES de que arranque cualquier paso de este job.
+    environment: ${{ needs.validar.outputs.ambiente }}
+    permissions:
+      contents: read
+    steps:
+      - name: Comprobar que el Environment tiene todo lo necesario (solo se nombran las que faltan)
+        run: |
+          set -eu
+          faltan=""
+          [ -n "${PEDERNAL_RESPALDO_FRASE:-}" ] || faltan="$faltan PEDERNAL_RESPALDO_FRASE"
+          [ -n "${PEDERNAL_R2_ACCESS_KEY_ID:-}" ] || faltan="$faltan PEDERNAL_R2_ACCESS_KEY_ID"
+          [ -n "${PEDERNAL_R2_SECRET_ACCESS_KEY:-}" ] || faltan="$faltan PEDERNAL_R2_SECRET_ACCESS_KEY"
+          [ -n "${PEDERNAL_R2_CUENTA:-}" ] || faltan="$faltan PEDERNAL_R2_CUENTA"
+          [ -n "${PEDERNAL_R2_BUCKET:-}" ] || faltan="$faltan PEDERNAL_R2_BUCKET"
+          if [ -n "$faltan" ]; then
+            echo "::error::Faltan estos secretos o variables en el Environment del cliente (Settings → Environments → Secrets y Variables):$faltan"
+            exit 1
+          fi
+        env:
+          PEDERNAL_RESPALDO_FRASE: ${{ secrets.PEDERNAL_RESPALDO_FRASE }}
+          PEDERNAL_R2_ACCESS_KEY_ID: ${{ secrets.PEDERNAL_R2_ACCESS_KEY_ID }}
+          PEDERNAL_R2_SECRET_ACCESS_KEY: ${{ secrets.PEDERNAL_R2_SECRET_ACCESS_KEY }}
+          PEDERNAL_R2_CUENTA: ${{ vars.PEDERNAL_R2_CUENTA }}
+          PEDERNAL_R2_BUCKET: ${{ vars.PEDERNAL_R2_BUCKET }}
+
+      - name: Elegir la copia y bajarla de R2 (descifrar y comprobar el sha-256 antes de usarla)
+        id: bajar
+        shell: bash
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/restauracion"
+          cd "$RUNNER_TEMP/restauracion"
+          export AWS_ACCESS_KEY_ID="$PEDERNAL_R2_ACCESS_KEY_ID"
+          export AWS_SECRET_ACCESS_KEY="$PEDERNAL_R2_SECRET_ACCESS_KEY"
+          endpoint="https://$PEDERNAL_R2_CUENTA.r2.cloudflarestorage.com"
+
+          if [ "$COPIA" = "ultima" ]; then
+            aws s3api list-objects-v2 --endpoint-url "$endpoint" --region auto \
+              --bucket "$PEDERNAL_R2_BUCKET" --prefix "respaldos/$CODIGO/" \
+              --query 'Contents[].Key' --output json \
+              | jq -r '.[] | select(endswith(".manifiesto.json"))' | sort | tail -n 1 > clave_manifiesto.txt
+            prefijo="$(sed 's/\.manifiesto\.json$//' clave_manifiesto.txt)"
+          else
+            prefijo="$COPIA"
+          fi
+          if [ -z "$prefijo" ]; then
+            echo "::error::No hay ninguna copia en R2 bajo respaldos/$CODIGO/ (o no se encontró la pedida: «$COPIA»). No se prueba nada."
+            exit 1
+          fi
+          echo "prefijo=$prefijo" >> "$GITHUB_OUTPUT"
+          echo "Probando: $prefijo"
+
+          aws s3 cp "s3://$PEDERNAL_R2_BUCKET/$prefijo.manifiesto.json" manifiesto.json --endpoint-url "$endpoint" --region auto
+          aws s3 cp "s3://$PEDERNAL_R2_BUCKET/$prefijo.tar.gpg" archivo.tar.gpg --endpoint-url "$endpoint" --region auto
+
+          sha_esperado="$(jq -r '.sha256_del_archivo_cifrado // empty' manifiesto.json)"
+          sha_bajado="$(sha256sum archivo.tar.gpg | cut -d' ' -f1)"
+          if [ -z "$sha_esperado" ] || [ "$sha_esperado" != "$sha_bajado" ]; then
+            echo "::error::El sha-256 del archivo bajado ($sha_bajado) no coincide con el del manifiesto ($sha_esperado). No se restaura."
+            exit 1
+          fi
+
+          gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 \
+            --decrypt --output archivo.tar archivo.tar.gpg <<< "$PEDERNAL_RESPALDO_FRASE"
+          tar -xf archivo.tar base.dump roles.sql
+        env:
+          CODIGO: ${{ needs.validar.outputs.codigo }}
+          COPIA: ${{ needs.validar.outputs.copia }}
+          PEDERNAL_RESPALDO_FRASE: ${{ secrets.PEDERNAL_RESPALDO_FRASE }}
+          PEDERNAL_R2_ACCESS_KEY_ID: ${{ secrets.PEDERNAL_R2_ACCESS_KEY_ID }}
+          PEDERNAL_R2_SECRET_ACCESS_KEY: ${{ secrets.PEDERNAL_R2_SECRET_ACCESS_KEY }}
+          PEDERNAL_R2_CUENTA: ${{ vars.PEDERNAL_R2_CUENTA }}
+          PEDERNAL_R2_BUCKET: ${{ vars.PEDERNAL_R2_BUCKET }}
+
+      - name: Restaurar en un postgres:18 descartable y comparar con el manifiesto
+        id: restaurar
+        shell: bash
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP/restauracion"
+          # Contraseña fija: el contenedor solo se puede alcanzar por 127.0.0.1 dentro de ESTE runner
+          # (de un solo uso, se destruye al final del job) y queda atrás cuando termina este workflow.
+          # No es un secreto del Environment ni tiene valor fuera de esta corrida.
+          CONTROL_PW="pedernal_descartable"
+
+          docker run -d --name pedernal_restauracion_control -p 5543:5432 \
+            -e POSTGRES_PASSWORD="$CONTROL_PW" -e POSTGRES_DB=hdn_control \
+            "postgres@$POSTGRES_18_DIGEST" >/dev/null
+
+          listo=""
+          for _ in $(seq 1 30); do
+            if docker exec pedernal_restauracion_control pg_isready -U postgres >/dev/null 2>&1; then
+              listo=1
+              break
+            fi
+            sleep 2
+          done
+          if [ -z "$listo" ]; then
+            echo "::error::El postgres:18 descartable no arrancó a tiempo."
+            exit 1
+          fi
+
+          # El contenedor ya trae su propio rol «postgres»: se saca esa línea de `roles.sql` antes de
+          # aplicarlo (si no está, no cambia nada). Mismo criterio que `respaldar-cliente.yml`.
+          grep -v '^CREATE ROLE postgres;$' roles.sql > roles-sin-postgres.sql
+
+          docker run --rm --network container:pedernal_restauracion_control \
+            -e PGPASSWORD="$CONTROL_PW" -v "$RUNNER_TEMP/restauracion:/respaldo" \
+            "postgres@$POSTGRES_18_DIGEST" \
+            psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -f /respaldo/roles-sin-postgres.sql >/dev/null
+
+          docker run --rm --network container:pedernal_restauracion_control \
+            -e PGPASSWORD="$CONTROL_PW" -v "$RUNNER_TEMP/restauracion:/respaldo" \
+            "postgres@$POSTGRES_18_DIGEST" \
+            pg_restore -h 127.0.0.1 -U postgres -d hdn_control --no-owner /respaldo/base.dump
+
+          cat > manifiesto-restaurado.sql <<'SQL'
+          \set ON_ERROR_STOP on
+          \pset format unaligned
+          \pset tuples_only on
+          DO $do$
+          DECLARE
+            r record;
+            filas bigint;
+            huella numeric;
+            manifiesto jsonb := '{}'::jsonb;
+          BEGIN
+            FOR r IN
+              SELECT n.nspname, c.relname
+              FROM pg_class c
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+              WHERE n.nspname IN ('public', 'autenticacion')
+                AND c.relkind IN ('r', 'p')
+                AND NOT c.relispartition
+              ORDER BY n.nspname, c.relname
+            LOOP
+              EXECUTE format('SELECT count(*), COALESCE(sum(hashtextextended(t::text, 0)), 0) FROM %I.%I t', r.nspname, r.relname)
+                INTO filas, huella;
+              manifiesto := manifiesto || jsonb_build_object(
+                r.nspname || '.' || r.relname,
+                jsonb_build_object('filas', filas, 'huella', huella::text)
+              );
+            END LOOP;
+            PERFORM set_config('pedernal_respaldo.manifiesto_tablas', manifiesto::text, false);
+          END
+          $do$;
+          SELECT json_build_object(
+            'ultima_migracion', (
+              SELECT json_build_object('nombre', nombre, 'checksum', checksum)
+              FROM migracion ORDER BY nombre DESC LIMIT 1
+            ),
+            'tablas', current_setting('pedernal_respaldo.manifiesto_tablas')::jsonb
+          );
+          SQL
+
+          docker run --rm --network container:pedernal_restauracion_control \
+            -e PGOPTIONS='-c TimeZone=UTC -c DateStyle=ISO -c extra_float_digits=3' -e PGPASSWORD="$CONTROL_PW" \
+            -v "$RUNNER_TEMP/restauracion:/respaldo" \
+            "postgres@$POSTGRES_18_DIGEST" \
+            psql -q -h 127.0.0.1 -U postgres -d hdn_control -v ON_ERROR_STOP=1 -f /respaldo/manifiesto-restaurado.sql \
+            > canonical_restaurado.json
+
+          if ! jq -e -n --slurpfile a manifiesto.json --slurpfile b canonical_restaurado.json \
+            '$a[0].tablas == $b[0].tablas and $a[0].ultima_migracion == $b[0].ultima_migracion'; then
+            echo "::error::La restauración NO coincide con el manifiesto de la copia. Esta copia no sirve: avisar al dueño."
+            diff <(jq -S .tablas manifiesto.json) <(jq -S .tablas canonical_restaurado.json) || true
+            exit 1
+          fi
+          echo "La restauración coincide con el manifiesto: la copia es completa y consistente."
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      - name: Comprobar que el repositorio lee la copia (npm run migrar -- --ver, solo lectura, contra la base descartable)
+        shell: bash
+        run: |
+          set -eu
+          npm ci --omit=dev --ignore-scripts
+          npm run migrar -- --ver | tee "$RUNNER_TEMP/estado.txt"
+          if grep -q "la base está al día" "$RUNNER_TEMP/estado.txt" || grep -q "faltan aplicar" "$RUNNER_TEMP/estado.txt"; then
+            :
+          else
+            echo "::error::«migrar --ver» no dio ninguno de los dos resultados conocidos contra la copia restaurada. La prueba de restauración falla."
+            exit 1
+          fi
+        env:
+          # Contra el postgres:18 DESCARTABLE de este runner (puerto publicado en «Restaurar»), NUNCA contra Neon.
+          PEDERNAL_DB_MIGRACIONES: "postgresql://postgres:pedernal_descartable@127.0.0.1:5543/hdn_control"
+
+      - name: Limpiar el postgres:18 descartable (corre siempre, haya pasado o no la prueba)
+        if: always()
+        run: docker rm -f pedernal_restauracion_control >/dev/null 2>&1 || true

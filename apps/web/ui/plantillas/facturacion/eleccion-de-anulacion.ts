@@ -32,6 +32,8 @@ export type FacturaParaAnular = Readonly<{
   receptor: DetalleParaMostrar["receptor"];
   notasQueLoCitan: DetalleParaMostrar["notasQueLoCitan"];
   acreditado: string | null;
+  /** `TOTAL` si ya está acreditado al 100 % (o más) por otras notas de crédito (D-11, D-12, D-15, D-16): el paso 1 lo avisa, sin bloquear. */
+  acreditacion: DetalleParaMostrar["acreditacion"];
 }>;
 
 /** Copia SOLO lo que la pantalla usa: lo que se agregue a la consulta no llega al navegador sin decidirlo acá. */
@@ -67,6 +69,7 @@ export function aFacturaParaAnular(f: FacturaParaAnular): FacturaParaAnular {
       estado: n.estado,
     })),
     acreditado: f.acreditado,
+    acreditacion: f.acreditacion,
   };
 }
 

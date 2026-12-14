@@ -11,6 +11,7 @@ import { accionDeReservas, respuestaGenericaDeReservas } from "./errores-de-rese
 import {
   conError,
   habitacionesDeLaSucursal,
+  hoyDe,
   tiposDeLaSucursal,
   type DependenciasDeReservasWeb,
 } from "./reservas-web-listas";
@@ -28,6 +29,8 @@ import { esEstadiaDeLaSucursal, siEsDeLaSucursal } from "./reservas-web-pertenen
  *    empresa, un id mal formado o uno que no existe son indistinguibles: el genérico.
  *  - **Repetir no duplica.** Cada caso de uso ya es idempotente por estado (`yaEstaba`, sin escribir ni auditar) y toma la estadía `FOR UPDATE`: dos acciones a la vez sobre la misma estadía se serializan y
  *    la segunda ve lo hecho por la primera. La clave es la estadía misma: la que liga la página con `.bind`.
+ *  - **El aviso «Este huésped ya se alojó antes»** (DEC-RES-045) se calcula acá, en el servidor, con los datos de la primera habitación y SIN contar las de la misma reserva; es una ayuda: sin el permiso
+ *    de la consulta (`estadias.crear`) o ante cualquier fallo, no sale (nunca bloquea ni muestra error).
  *  - **Nada de más sale.** Lista blanca campo por campo; SIN dinero (ni el importe pactado). El documento es solo del titular (DEC-RES-042). Lo que no se pudo leer (tipo, armado o cama sin permiso
  *    para verlos) no se inventa: no sale.
  */
@@ -50,10 +53,25 @@ export type HabitacionDeLaReserva = Readonly<{
   menores: number;
   /** El motivo guardado de una cancelada; `null` en las demás. */
   motivoDeCancelacion: string | null;
+  /** ¿Ya tiene un cliente vinculado (0178)? */
+  conCliente: boolean;
+  /** Modificar la habitación (DEC-RES-049): la versión que se ve (viaja ligada con cada cambio), el titular y su contacto de ESTA habitación, el armado y la cama elegidos y el cliente vinculado. */
+  version: number;
+  habitacionId: string;
+  titular: string;
+  telefono: string | null;
+  email: string | null;
+  documentoTipo: string | null;
+  documentoNumero: string | null;
+  armadoId: string | null;
+  camaId: string | null;
+  parteId: string | null;
 }>;
 
 export type ReservaParaLaPantalla = Readonly<{
   id: string;
+  /** El día de negocio de Argentina (`aaaa-mm-dd`): desde cuándo se ofrecen las fechas al reprogramar. */
+  hoy: string;
   numero: number;
   huesped: Readonly<{
     titular: string;
@@ -62,9 +80,39 @@ export type ReservaParaLaPantalla = Readonly<{
     telefono: string | null;
     email: string | null;
     nota: string | null;
+    /** ¿Ya se alojó antes (documento, teléfono o correo del titular en otra estadía de la empresa que ya se alojó)? Las otras habitaciones de la MISMA reserva no cuentan. Cualquier fallo, sin permiso incluido: `false`. */
+    yaSeAlojo: boolean;
   }>;
   habitaciones: readonly HabitacionDeLaReserva[];
 }>;
+
+/** El aviso «ya se alojó antes» con los datos del titular de la primera habitación: una ayuda, nunca bloquea ni muestra error (sin permiso o ante cualquier fallo, `false`). */
+async function yaSeAlojoElTitular(
+  d: DependenciasDeReservasWeb,
+  contexto: ContextoOperativo,
+  sucursalId: string,
+  reservaId: string,
+  titular: Readonly<{
+    documentoTipo: string | null;
+    documentoNumero: string | null;
+    telefono: string | null;
+    email: string | null;
+  }>,
+): Promise<boolean> {
+  try {
+    const hecho = await d.consultas().huespedYaSeAlojo(contexto, {
+      ...(titular.documentoTipo === null ? {} : { documentoTipo: titular.documentoTipo }),
+      ...(titular.documentoNumero === null ? {} : { documentoNumero: titular.documentoNumero }),
+      ...(titular.telefono === null ? {} : { telefono: titular.telefono }),
+      ...(titular.email === null ? {} : { email: titular.email }),
+      sucursalId,
+      excluirReservaId: reservaId,
+    });
+    return hecho.ok && hecho.valor.yaSeAlojo;
+  } catch {
+    return false;
+  }
+}
 
 const porNombre = (a: HabitacionDeLaReserva, b: HabitacionDeLaReserva): number =>
   a.habitacion.localeCompare(b.habitacion, "es", { numeric: true });
@@ -77,6 +125,8 @@ export async function verLaReserva(
   reservaId: string,
 ): Promise<Respuesta<ReservaParaLaPantalla>> {
   if (sucursalId === "") return respuestaGenericaDeReservas();
+  const hoy = hoyDe(contexto);
+  if (!hoy.ok) return conError(hoy.error, d);
   try {
     const ficha = await d.consultas().verReserva(contexto, { reservaId });
     if (!ficha.ok) return conError(ficha.error, d);
@@ -105,6 +155,7 @@ export async function verLaReserva(
       ok: true,
       dato: {
         id: reserva.id,
+        hoy: hoy.valor,
         numero: reserva.numero,
         huesped: {
           titular: primera.titular,
@@ -113,6 +164,7 @@ export async function verLaReserva(
           telefono: primera.telefono,
           email: primera.email,
           nota: reserva.nota,
+          yaSeAlojo: await yaSeAlojoElTitular(d, contexto, sucursalId, reserva.id, primera),
         },
         habitaciones: habitaciones
           .map((e): HabitacionDeLaReserva => ({
@@ -128,6 +180,17 @@ export async function verLaReserva(
             adultos: e.adultos,
             menores: e.menores,
             motivoDeCancelacion: e.estado === "CANCELADA" ? e.motivoDeCancelacion : null,
+            conCliente: e.parteId !== null,
+            version: e.version,
+            habitacionId: e.habitacionId,
+            titular: e.titular,
+            telefono: e.telefono,
+            email: e.email,
+            documentoTipo: e.documentoTipo,
+            documentoNumero: e.documentoNumero,
+            armadoId: e.armadoId,
+            camaId: e.camaId,
+            parteId: e.parteId,
           }))
           .sort(porNombre),
       },

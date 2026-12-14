@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-048",
+  "fecha": "2026-12-13",
+  "quien": "sesión",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "En la ficha de la reserva, el aviso de huésped recurrente ofrece «Crear cliente a partir de este huésped»: abre Clientes precargado y, al guardar, vincula todas las habitaciones de la reserva.",
+  "que_cambia": "Texto nuevo «Crear cliente a partir de este huésped», solo con permiso de editar la estadía y de crear clientes. La precarga lleva el titular entero en «Nombre», sin partir, y viaja en la dirección. Límite: quien conozca los dos ids del enlace de vuelta podría hacer que un operador vincule.",
+  "donde": "Pedido del dueño transmitido por la orquestadora el 13/12/2026 (fila 173 aceptada por ella para el texto); datos personales en la dirección aceptados por el dueño."
+}

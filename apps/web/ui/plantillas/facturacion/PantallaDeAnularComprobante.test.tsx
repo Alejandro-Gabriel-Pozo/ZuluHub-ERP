@@ -135,6 +135,18 @@ describe("anular, paso 1: qué anular", () => {
     legibleYTocable();
   });
 
+  it("ya acreditado al 100 %: avisa sin bloquear «Siguiente» (dueño, 13/12/2026)", async () => {
+    await render(enArmazon({ factura: { ...factura, acreditacion: "TOTAL" } }));
+    await expect.element(page.getByText("Anulación total")).toBeVisible();
+    await expect.element(boton("Siguiente")).toBeEnabled();
+    expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
+  });
+
+  it("acreditado solo en parte (como el prototipo): sin el aviso de acreditado al 100 %", async () => {
+    await render(enArmazon());
+    expect(document.body.textContent).not.toContain("Anulación total");
+  });
+
   it("«Cancelar» es un enlace al detalle", async () => {
     await render(enArmazon());
     await expect

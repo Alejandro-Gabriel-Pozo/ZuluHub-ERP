@@ -23,6 +23,7 @@ export const factura: FacturaParaAnular = {
   receptor: { nombre: "Juan Pérez", documento: { tipo: "DNI", numero: "12345678" } },
   notasQueLoCitan: [],
   acreditado: "0.00",
+  acreditacion: "NINGUNA",
 };
 
 export const facturaC: FacturaParaAnular = {

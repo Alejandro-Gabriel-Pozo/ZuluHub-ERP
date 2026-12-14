@@ -4,7 +4,18 @@ import { crearMemoriaDeLogos } from "../capacidades/activos/memoria-de-logos";
 import { CATALOGO_DE_MODULOS } from "../capacidades/modulos/catalogo";
 import { CATALOGO_DE_PERILLAS } from "../capacidades/planes/perillas";
 import type { ContextoOperativo } from "../contexto/contexto";
-import { crearCasosDeUsoDeCatalogo, crearConsultasDeCatalogo } from "../modulos/catalogo/publico";
+import {
+  crearCasosDeUsoDeCatalogo,
+  crearConsultasDeCatalogo,
+  editarProductoEnTx,
+  type TxDeCatalogo,
+} from "../modulos/catalogo/publico";
+import {
+  crearCasosDeUsoDeCarta,
+  editarSeccionDeCartaDeProductoEnTx,
+} from "../modulos/carta/publico";
+import type { ReglasDeEmpresa } from "../capacidades/permisos/empresa";
+import type { Transacciones } from "../puertos/transacciones";
 import { crearExistenciasDeCatalogo, generarCodigoDeCarta } from "./existencias-de-catalogo";
 import { ok } from "../primitivas/resultado/resultado";
 import { armarPortalEnLaWeb } from "./portal-en-la-web";
@@ -97,8 +108,30 @@ export function armarWebDeCatalogo({ conexiones, reglas, reloj }: BaseDeWeb) {
         generarCodigoDeCarta,
       }),
     ),
+    /**
+     * La carta (cómo se presenta el catálogo al público): la carta pública, sus secciones, el orden de sus renglones y el botón «Ocultar». Separada del
+     * catálogo por decisión del dueño (familia CAT del registro de decisiones), pero sobre la MISMA transacción y las MISMAS dependencias (no hay esquema propio
+     * todavía): por eso arma las suyas igual que las de arriba, en vez de compartir la instancia perezosa (cada una es su propio caché, y ambas son sin estado).
+     */
+    casosDeUsoDeCarta: perezoso(() =>
+      crearCasosDeUsoDeCarta({
+        transacciones: conexiones.transaccionesDeApp(),
+        reglas,
+        existencias: crearExistenciasDeCatalogo(),
+        generarCodigoDeCarta,
+      }),
+    ),
     consultasDeCatalogo: perezoso(() =>
       crearConsultasDeCatalogo({ transacciones: conexiones.transaccionesDeApp(), reglas }),
     ),
+    /**
+     * Los cuerpos `…EnTx` de catálogo y de carta (sin transacción propia; mismo patrón que `emitirFacturaDeOrigenEnTx` de fiscal), más la
+     * transacción y las reglas con las que correrlos, para quien compone las dos escrituras de un mismo botón en UNA sola transacción (hoy:
+     * `ficha-de-producto-web.ts`, «Guardar» de la ficha del producto). Puros o ya armados (sin estado propio): no hace falta `perezoso`.
+     */
+    editarProductoEnTx,
+    editarSeccionDeCartaDeProductoEnTx,
+    transaccionesDeCatalogo: (): Transacciones<TxDeCatalogo> => conexiones.transaccionesDeApp(),
+    reglasDeCatalogo: (): ReglasDeEmpresa => reglas,
   };
 }

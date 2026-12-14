@@ -48,6 +48,7 @@ describe("apps/web/servidor/composicion.ts", () => {
       "autenticacion",
       "barridoDeAutenticacion",
       "casosDeUsoDeCaja",
+      "casosDeUsoDeCarta",
       "casosDeUsoDeCatalogo",
       "casosDeUsoDeCertificados",
       "casosDeUsoDeCierre",
@@ -88,6 +89,8 @@ describe("apps/web/servidor/composicion.ts", () => {
       "consultasDeVentaSinEmision",
       "consultasDeVentas",
       "cuentaDelProveedor",
+      "editarProductoEnTx",
+      "editarSeccionDeCartaDeProductoEnTx",
       "hostPublicoDeLaCarta",
       "imagenesExternas",
       "lecturasCompartidas",
@@ -95,7 +98,9 @@ describe("apps/web/servidor/composicion.ts", () => {
       "memoriaDeLogos",
       "portalPublico",
       "raizPublicaDelPortal",
+      "reglasDeCatalogo",
       "resolucionDeHost",
+      "transaccionesDeCatalogo",
       "vidrieraPublica",
     ]);
     expect(leidas).toEqual([]);

@@ -12,6 +12,7 @@ export const ENCUADRES_DE_TIPO = ["HOSPEDAJE", "LOCACION"] as const;
 export type EncuadreDeTipo = (typeof ENCUADRES_DE_TIPO)[number];
 
 export function esEncuadreDeTipo(valor: unknown): valor is EncuadreDeTipo {
+  // Stryker disable next-line ConditionalExpression: equivalente; `includes` sobre una lista de textos da falso para todo lo que no es texto.
   return typeof valor === "string" && (ENCUADRES_DE_TIPO as readonly string[]).includes(valor);
 }
 
@@ -62,6 +63,7 @@ export const LIMITES_DE_LA_CAPACIDAD = {
 } as const;
 
 const entero = (valor: unknown, minimo: number, maximo: number): valor is number =>
+  // Stryker disable next-line ConditionalExpression: equivalente; `Number.isInteger` da falso para todo lo que no es un número.
   typeof valor === "number" && Number.isInteger(valor) && valor >= minimo && valor <= maximo;
 
 /** Valida la capacidad completa: cada número en su rango (lista de lo PERMITIDO) y las dos relaciones entre ellos. Devuelve una copia con solo los campos conocidos. */

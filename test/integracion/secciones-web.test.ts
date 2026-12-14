@@ -599,7 +599,9 @@ describe.skipIf(base === null)("secciones de la carta de la web", () => {
     c
       .filas("select seccion_de_carta_id, version from producto where id = $1", [id])
       .then((f) => f[0] as { seccion_de_carta_id: string | null; version: number });
-  const auditoriasDelProducto = (id: string) => auditorias(id, "PRODUCTO_EDITADO");
+  // Separación de la carta: agregar/quitar/mover de sección auditan como `PRODUCTO_SECCION_DE_CARTA_CAMBIADA` (editarSeccionDeCartaDeProducto), no `PRODUCTO_EDITADO`.
+  const auditoriasDelProducto = (id: string) =>
+    auditorias(id, "PRODUCTO_SECCION_DE_CARTA_CAMBIADA");
   /** Lo que la pantalla de la sección o de «Agregar» liga a la acción: el producto como se vio, con su versión. */
   const visto = async (id: string) => [
     { productoId: id, versionEsperada: (await productoEnBase(id)).version },
@@ -704,9 +706,9 @@ describe.skipIf(base === null)("secciones de la carta de la web", () => {
     const b = await nueva(nombre("Postres"), x);
     const p = await productoDe(x, a);
     const vistaVieja = await visto(p);
-    // Otra persona lo pasa a «Postres» (sube la versión).
+    // Otra persona lo pasa a «Postres» (sube la versión; separación de la carta: editarSeccionDeCartaDeProducto, no editarProducto).
     valorDe(
-      await c.casos.editarProducto(x.gerente, {
+      await c.casos.editarSeccionDeCartaDeProducto(x.gerente, {
         productoId: p,
         versionEsperada: vistaVieja[0]?.versionEsperada as number,
         seccionDeCartaId: b,
@@ -717,6 +719,33 @@ describe.skipIf(base === null)("secciones de la carta de la web", () => {
     expect(codigoDe(await tocar(agregarElProducto, x, a, p, vistaVieja))).toBe(GENERICO);
     expect(await productoEnBase(p)).toEqual(antes);
     expect(await auditoriasDelProducto(p)).toBe(1);
+  });
+
+  it("editarSeccionDeCartaDeProducto: repetir la misma sección (o el mismo null) es yaEstaba, sin escribir ni auditar, aunque la versión esperada sea vieja", async () => {
+    const x = await c.escenario();
+    const a = await nueva(nombre("Cafés"), x);
+    const p = await productoDe(x, a);
+    const v1 = (await productoEnBase(p)).version;
+    // La misma sección que ya tiene, con una versión vieja (0): yaEstaba, no escribe ni audita.
+    expect(
+      await c.casos.editarSeccionDeCartaDeProducto(x.gerente, {
+        productoId: p,
+        versionEsperada: 0,
+        seccionDeCartaId: a,
+      }),
+    ).toEqual({ ok: true, valor: { yaEstaba: true, version: v1 } });
+    expect(await auditorias(p, "PRODUCTO_SECCION_DE_CARTA_CAMBIADA")).toBe(0);
+    // Un producto que ya no tiene sección, pedir `null` otra vez (con una versión vieja): también yaEstaba.
+    const sinSeccion = await productoDe(x, null);
+    const v2 = (await productoEnBase(sinSeccion)).version;
+    expect(
+      await c.casos.editarSeccionDeCartaDeProducto(x.gerente, {
+        productoId: sinSeccion,
+        versionEsperada: 0,
+        seccionDeCartaId: null,
+      }),
+    ).toEqual({ ok: true, valor: { yaEstaba: true, version: v2 } });
+    expect(await auditorias(sinSeccion, "PRODUCTO_SECCION_DE_CARTA_CAMBIADA")).toBe(0);
   });
 
   it("una versión que la persona no vio (el producto no está en lo ligado) no escribe: el genérico", async () => {

@@ -1,3 +1,4 @@
+import type { ReglasDeEmpresa } from "../capacidades/permisos/empresa";
 import { errorDeCodigo, type Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import {
@@ -6,10 +7,20 @@ import {
   esClaseDeUso,
   seControlaStockLaClase,
   seProduceLaClase,
+  traducirErroresDeCatalogo,
   vendeLaClase,
+  type EntradaDeEditarProducto,
+  type ErrorDeCatalogo,
+  type SalidaDeEditarProducto,
+  type TxDeCatalogo,
 } from "../modulos/catalogo/publico";
+import type {
+  EntradaDeEditarSeccionDeCartaDeProducto,
+  SalidaDeEditarSeccionDeCartaDeProducto,
+} from "../modulos/carta/publico";
 import { ALICUOTAS_DEL_PRODUCTO } from "../modulos/fiscal/publico";
-import { err } from "../primitivas/resultado/resultado";
+import { err, type Resultado } from "../primitivas/resultado/resultado";
+import type { Transacciones } from "../puertos/transacciones";
 import {
   aRespuesta,
   aRespuestaDeExcepcion,
@@ -17,9 +28,29 @@ import {
   type DependenciasDeRespuesta,
 } from "./a-respuesta";
 import { identificador } from "./entradas-de-facturacion";
-import { entradaDeEditarProducto, leerElPedidoDeLaFicha } from "./entradas-de-ficha-de-producto";
+import {
+  entradaDeEditarProducto,
+  entradaDeEditarSeccionDeCartaDeProducto,
+  leerElPedidoDeLaFicha,
+} from "./entradas-de-ficha-de-producto";
 import { traducirErrorDeCatalogo } from "./errores-de-catalogo";
 import type { Web } from "./web";
+
+/** El cuerpo `editarProductoEnTx` de catálogo, o uno falso en las pruebas sin base: igual forma, sin transacción propia (la abre quien llama). */
+type EditarProductoEnTx = (
+  tx: TxDeCatalogo,
+  contexto: ContextoOperativo,
+  entrada: EntradaDeEditarProducto,
+  reglas: ReglasDeEmpresa,
+) => Promise<Resultado<SalidaDeEditarProducto, ErrorDeCatalogo>>;
+
+/** El cuerpo `editarSeccionDeCartaDeProductoEnTx` de carta, o uno falso en las pruebas sin base. */
+type EditarSeccionDeCartaDeProductoEnTx = (
+  tx: TxDeCatalogo,
+  contexto: ContextoOperativo,
+  entrada: EntradaDeEditarSeccionDeCartaDeProducto,
+  reglas: ReglasDeEmpresa,
+) => Promise<Resultado<SalidaDeEditarSeccionDeCartaDeProducto, ErrorDeCatalogo>>;
 
 /**
  * La ficha de datos de un producto (A1, T2a; maqueta aprobada `productos.html`, solapa «Datos»): ver y guardar nombre, nombre de cocina, código, código de barras, alícuota de
@@ -36,10 +67,26 @@ import type { Web } from "./web";
  *  - **Lo que esta pantalla no edita no se pierde.** La descripción y todo campo que el pedido no trae se toman de lo guardado, leído por el servidor (`entradas-de-ficha-de-producto.ts`).
  *  - **Nada de más sale.** Lista blanca campo por campo: no salen la versión de las opciones, el estado, el precio ni la descripción.
  *  - **Todo resultado sale por el camino común** (`aRespuesta`, ADR-016, con `traducirErrorDeCatalogo`): un fallo inesperado sale sin detalle y con referencia.
+ *  - **Guardar es UNA sola transacción, aunque escriba en dos módulos** (separación de la carta, decisión del dueño; corregido tras la revisión de #924: la
+ *    primera versión abría DOS transacciones y dejaba un estado a medias si la segunda fallaba, contra la regla de atomicidad del repositorio). La composición
+ *    abre la transacción (`d.transacciones`, la misma `TxDeCatalogo` que ya comparten los dos módulos: no hay Tx propia de carta) y corre adentro, con la MISMA
+ *    `tx`, el cuerpo de `editarProducto` (catálogo: nombre, código, alícuota…) y, si sale bien, el de `editarSeccionDeCartaDeProducto` (carta), con la versión
+ *    que dejó el primero — mismo patrón que `emitirFacturaDeOrigenEnTx` de fiscal (los dos cuerpos, `…EnTx`, no abren su propia transacción ni traducen: eso lo
+ *    hace quien los compone, acá). Si cualquiera de los dos falla, SQL revierte los dos: no queda nada escrito. Un conflicto de versión entre dos guardados a la
+ *    vez lo decide la base (`FOR UPDATE` + versión esperada) dentro de esa misma transacción, como cualquier otro caso de uso.
  */
 
 export type DependenciasDeFichaDeProductoWeb = Readonly<{
-  casosDeUso: () => Pick<ReturnType<Web["casosDeUsoDeCatalogo"]>, "editarProducto">;
+  /**
+   * La transacción la abre esta composición (ver arriba): catálogo y carta escriben con la MISMA `tx`, así las dos escrituras son todo o
+   * nada. Perezosa (función, no valor): armar las dependencias no puede abrir ninguna conexión, o `next build` se rompe sin variables
+   * `PEDERNAL_*` (como las demás dependencias de este archivo; corregido tras la revisión de #924, run 49184996333).
+   */
+  transacciones: () => Transacciones<TxDeCatalogo>;
+  reglas: () => ReglasDeEmpresa;
+  /** Los cuerpos reales (`web.editarProductoEnTx`/`web.editarSeccionDeCartaDeProductoEnTx`); las pruebas sin base ponen uno falso. */
+  editarProductoEnTx: EditarProductoEnTx;
+  editarSeccionDeCartaDeProductoEnTx: EditarSeccionDeCartaDeProductoEnTx;
   consultas: () => Pick<
     ReturnType<Web["consultasDeCatalogo"]>,
     "verProducto" | "listarSeccionesDeCarta"
@@ -160,11 +207,34 @@ export async function guardarLaFichaDeProducto(
     if (!leida.ok) return conError(leida.error, d);
     if (leida.valor === null) return { ok: false, error: GENERICO };
     const producto = leida.valor.producto;
-    const editado = await d
-      .casosDeUso()
-      .editarProducto(contexto, entradaDeEditarProducto(pedido.valor, producto));
+    const reglas = d.reglas();
+    // Una sola transacción para las dos escrituras (ver el comentario de arriba): si la de la sección falla, SQL revierte también la del nombre/código/alícuota.
+    const resultado = await d
+      .transacciones()
+      .ejecutar(
+        { contexto },
+        async (tx): Promise<Resultado<Readonly<{ version: number }>, ErrorDeCatalogo>> => {
+          const editado = await d.editarProductoEnTx(
+            tx,
+            contexto,
+            entradaDeEditarProducto(pedido.valor, producto),
+            reglas,
+          );
+          if (!editado.ok) return editado;
+          // Si el producto no cambió de sección, es `yaEstaba` y no escribe ni audita de nuevo (doble clic en «Guardar» sin tocar nada sigue siendo una sola escritura real).
+          return d.editarSeccionDeCartaDeProductoEnTx(
+            tx,
+            contexto,
+            entradaDeEditarSeccionDeCartaDeProducto(pedido.valor, producto, editado.valor.version),
+            reglas,
+          );
+        },
+      );
+    // Dos traducciones, igual que antes de combinar las dos escrituras: primero la de persistencia a negocio (acá: la que cada `armarX`
+    // aplicaba sola al salir de SU transacción), después la de negocio a público (`traducirErrorDeCatalogo`, la de siempre).
+    const deNegocio = traducirErroresDeCatalogo(resultado);
     return aRespuesta(
-      editado.ok ? editado : err(traducirErrorDeCatalogo(editado.error)),
+      deNegocio.ok ? deNegocio : err(traducirErrorDeCatalogo(deNegocio.error)),
       d.respuesta,
       (salida) => ({ productoId: producto.id, version: salida.version }),
     );

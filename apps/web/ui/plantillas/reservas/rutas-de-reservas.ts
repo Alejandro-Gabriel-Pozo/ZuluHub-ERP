@@ -13,3 +13,10 @@ export const RUTA_DE_RESERVA = "/reservas/reserva";
 /** La dirección de la reserva con ese id: la usan el «Ver reserva» del Calendario y las pruebas. El id viaja como el navegador lo escribe: la página lo valida. */
 export const rutaDeLaReserva = (reservaId: string): string =>
   `${RUTA_DE_RESERVA}?id=${encodeURIComponent(reservaId)}`;
+
+/** A donde vuelve Clientes después de crear el cliente del huésped (DEC-RES-048): la página que lo vincula con la reserva y lleva a la ficha. */
+export const RUTA_DE_VINCULAR_CLIENTE = "/reservas/vincular-cliente";
+
+/** La ruta de vuelta que Reservas manda a Clientes (`volver`): Clientes le suma `&parteId=<id>`. */
+export const rutaParaVolverDeClientes = (reservaId: string): string =>
+  `${RUTA_DE_VINCULAR_CLIENTE}?reservaId=${encodeURIComponent(reservaId)}`;

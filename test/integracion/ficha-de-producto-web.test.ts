@@ -6,6 +6,8 @@ import {
   verLaFichaDeProducto,
   type DependenciasDeFichaDeProductoWeb,
 } from "../../src/composicion/ficha-de-producto-web";
+import { editarProductoEnTx } from "../../src/modulos/catalogo/publico";
+import { editarSeccionDeCartaDeProductoEnTx } from "../../src/modulos/carta/publico";
 import {
   montarCatalogo,
   nombreAlAzarDeProducto,
@@ -51,7 +53,10 @@ describe.skipIf(base === null)("ficha de datos de un producto de la web", () => 
     e = await c.escenario();
     registrados = [];
     d = {
-      casosDeUso: () => c.casos,
+      transacciones: () => c.entorno,
+      reglas: () => c.reglas,
+      editarProductoEnTx,
+      editarSeccionDeCartaDeProductoEnTx,
       consultas: () => c.consultas,
       respuesta: { registrar: (detalle) => registrados.push(detalle) },
     };
@@ -288,14 +293,26 @@ describe.skipIf(base === null)("ficha de datos de un producto de la web", () => 
     },
   );
 
-  it("un nombre con signos no permitidos y un nombre de cocina inválido salen como el genérico", async () => {
+  it("un nombre con signos no permitidos, un nombre de cocina inválido o una alícuota que no existe salen como el genérico, sin escribir nada", async () => {
     const id = await nuevoProducto();
     expect(codigoDe(await guardar(id, 1, { nombre: "<b>negrita</b>" }))).toBe(GENERICO);
     expect(codigoDe(await guardar(id, 1, { nombreDeCocina: "<x>" }))).toBe(GENERICO);
     expect(codigoDe(await guardar(id, 1, { alicuota: "33" }))).toBe(GENERICO);
-    expect(codigoDe(await guardar(id, 1, { seccionDeCartaId: nuevoId() }))).toBe(GENERICO);
     expect(await version(id)).toBe(1);
   });
+
+  it(
+    "una sección inexistente también sale como el genérico; «Guardar» son dos escrituras en UNA sola transacción " +
+      "(corregido tras la revisión de #924): si la de la sección falla, la del nombre NO queda guardada, nada a medias",
+    async () => {
+      const id = await nuevoProducto();
+      const antes = await fila(id);
+      const r = await guardar(id, 1, { nombre: "Nombre nuevo", seccionDeCartaId: nuevoId() });
+      expect(codigoDe(r)).toBe(GENERICO);
+      expect(await version(id)).toBe(1);
+      expect(await fila(id)).toEqual(antes);
+    },
+  );
 
   it("una alícuota que el producto no ofrece (Exento, No gravado) se rechaza al crear y al editar, sin tocar lo guardado", async () => {
     for (const alicuota of ["EXENTO", "NO_GRAVADO"]) {
@@ -442,7 +459,8 @@ describe.skipIf(base === null)("ficha de datos de un producto de la web", () => 
     const id = await productoDeBase(cerrado.dueno, x.empresa, { nombre: "Cerrado" });
     const dependencias: DependenciasDeFichaDeProductoWeb = {
       ...d,
-      casosDeUso: () => cerrado.casos,
+      transacciones: () => cerrado.entorno,
+      reglas: () => cerrado.reglas,
       consultas: () => cerrado.consultas,
     };
     for (const contexto of [x.gerente, x.administrador, x.operador]) {

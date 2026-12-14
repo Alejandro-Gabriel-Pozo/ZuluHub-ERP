@@ -32,6 +32,28 @@ describe("ficha de la pantalla «Carta en línea»", () => {
     }
   });
 
+  it("la confirmación de poner y sacar de línea (DEC-CAT-047): sus tres textos nuevos llevan la decisión como fuente y la ficha los declara", () => {
+    expect(CATALOGO_DE_TEXTOS["catalogo.carta.sacar_titulo"].porDefecto).toBe(
+      "¿Sacar la carta de línea?",
+    );
+    expect(CATALOGO_DE_TEXTOS["catalogo.carta.sacar_aviso"].porDefecto).toBe(
+      "Quien escanee el QR no la va a ver.",
+    );
+    expect(CATALOGO_DE_TEXTOS["catalogo.carta.poner_titulo"].porDefecto).toBe(
+      "¿Poner la carta en línea?",
+    );
+    for (const clave of [
+      "catalogo.carta.sacar_titulo",
+      "catalogo.carta.sacar_aviso",
+      "catalogo.carta.poner_titulo",
+    ] as const) {
+      expect(CATALOGO_DE_TEXTOS[clave], clave).toMatchObject({
+        fuente: { decision: "DEC-CAT-047" },
+      });
+      expect(Object.keys(ficha.textos), clave).toContain(clave);
+    }
+  });
+
   it("los textos nuevos de la identidad llevan su decisión como fuente y su dato como uso", () => {
     const nuevos = Object.entries(CATALOGO_DE_TEXTOS).filter(([clave]) =>
       /^catalogo\.carta\.(cara|colores|usar_empresa|paleta_|otro_color|contraste_aviso|color_invalido|logo|direccion_de_la_imagen|direccion_no_sirve|quitar)/.test(

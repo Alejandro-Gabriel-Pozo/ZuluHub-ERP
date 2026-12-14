@@ -2,10 +2,14 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { claveDeNombre } from "../../../primitivas/texto/nombre-de-producto";
 import { nombreDeEleccionDesdeTexto } from "../../../primitivas/texto/nombre-de-eleccion";
-import { esUuid, seccionDeCartaId, type SeccionDeCartaId } from "../dominio/identificadores";
+import {
+  esUuid,
+  seccionDeCartaId,
+  type DependenciasDeCatalogo,
+  type ErrorDeCatalogo,
+  type SeccionDeCartaId,
+} from "../../catalogo/publico";
 import { autorizar, exigirAlcanceTotal, traducir } from "./comun";
-import type { DependenciasDeCatalogo } from "./contrato";
-import type { ErrorDeCatalogo } from "./errores";
 
 type R<S> = Resultado<S, ErrorDeCatalogo>;
 

@@ -167,7 +167,7 @@ describe("la lista de fuentes de impedimentos y los pasos de copia", () => {
     );
   });
 
-  it("lo armado sobre la conexión lee el libro de saldos Y la ficha de cuenta corriente (las dos fuentes), y trae las copias (hoy ninguna: ok)", async () => {
+  it("lo armado sobre la conexión lee el libro de saldos Y la ficha de cuenta corriente (las dos fuentes), y trae las copias (el paso de reservas corre sobre la misma conexión: ok)", async () => {
     const tablasLeidas: string[] = [];
     const consulta: object = new Proxy(
       {},
@@ -180,9 +180,14 @@ describe("la lista de fuentes de impedimentos y los pasos de copia", () => {
               : () => consulta,
       },
     );
+    const tablasActualizadas: string[] = [];
     const tablas = {
       selectFrom: (tabla: string) => {
         tablasLeidas.push(tabla);
+        return consulta;
+      },
+      updateTable: (tabla: string) => {
+        tablasActualizadas.push(tabla);
         return consulta;
       },
     };
@@ -196,6 +201,8 @@ describe("la lista de fuentes de impedimentos y los pasos de copia", () => {
     expect(await anonimizacionDePartes.copias.anonimizarCopiasEnTx(EMPRESA, PARTE, AHORA)).toEqual(
       ok(null),
     );
+    // El paso de reservas vacía las estadías de la parte, sobre la misma conexión.
+    expect(tablasActualizadas).toEqual(["estadia"]);
   });
 });
 

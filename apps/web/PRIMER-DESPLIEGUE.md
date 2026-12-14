@@ -616,3 +616,34 @@ El alta (H.10) corre una sola vez y no cambia el plan después: un módulo que p
 - **Repetir es seguro.** Cada paso mira el estado antes de actuar; las claves de idempotencia salen del contenido del plan y de la versión del módulo en la empresa. Un borrador del plan distinto del que arma el flujo, o un cambio de plan programado que no sirve, **frena todo** sin pisar el trabajo de nadie.
 - **Volver atrás.** `desactivar` con la selección desactiva esos módulos (sin borrar nada: los datos del módulo quedan guardados) y NO toca el plan: una versión publicada queda congelada para siempre. Activar de nuevo después funciona.
 - **Sin snapshot ni rama de respaldo de Neon** (mismo criterio que H.12): no usa `NEON_API_KEY` ni migra. Si querés un respaldo antes de «aplicar», lo tomás a mano en la consola de Neon.
+
+### H.14 Copias de seguridad (`respaldar-cliente.yml` y `probar-restauracion-de-cliente.yml`)
+
+Copia de seguridad a demanda, gratis, de la base entera de un cliente (hoy, `cliente-hdn`): descarga a tu PC y, opcional, una copia cifrada en un bucket privado de Cloudflare R2 (se conservan las 12 más recientes, nunca menos de 3). Diseño completo:
+`PR-ARCH-copias-de-seguridad-DISENO.md` (repositorio de documentos). **Séptimo flujo de un cliente con la cadena del dueño** (excepción nueva del `CLAUDE.md`): es de SOLO LECTURA, nunca usa `NEON_API_KEY` y la copia se verifica en la misma corrida (una restauración de control en un `postgres:18` descartable del runner, nada que ver con Neon) antes de cifrarla o entregarla.
+
+**En Cloudflare (una vez):**
+
+1. Creá la cuenta gratuita de Cloudflare.
+2. **R2 → Create bucket**: un nombre para el bucket (por ejemplo `pedernal-respaldos`), **acceso privado** (no activar «Public access» ni dominio público).
+3. **R2 → Manage API tokens → Create API token**: permiso **«Object Read & Write»**, **solo para ese bucket**. Anotá el `Access Key ID`, el `Secret Access Key` (se muestran una sola vez) y el **ID de cuenta**.
+
+**En GitHub (una vez), en el Environment `cliente-hdn` (el mismo de H.2):**
+
+4. Settings → Environments → `cliente-hdn` → Secrets: cargá `PEDERNAL_RESPALDO_FRASE` (una frase larga, 6 o más palabras al azar; **guardala también fuera de GitHub**, en tu gestor de contraseñas y en papel: perderla es perder todas las copias), `PEDERNAL_R2_ACCESS_KEY_ID` y `PEDERNAL_R2_SECRET_ACCESS_KEY`. Variables: `PEDERNAL_R2_CUENTA` (el ID de cuenta de Cloudflare) y `PEDERNAL_R2_BUCKET` (el nombre del bucket). Nombres, nunca valores, en el repositorio.
+5. Instalá **Gpg4win** en tu PC (gratis) para poder descifrar una copia bajada a mano.
+
+**Cada vez que quieras una copia:**
+
+6. Actions → **«Respaldar un cliente»** → _Run workflow_ → ambiente `cliente-hdn`, frase `RESPALDAR CLIENTE-HDN` → **aprobá** la corrida (vos, como en las migraciones). Subir a R2 queda tildado por defecto.
+7. Al terminar: bajá el artefacto desde la pantalla de la corrida (dura 3 días) y/o mirá en R2 que apareció el archivo. La primera vez, descifrá el archivo bajado con Gpg4win usando tu frase, para confirmar que la tenés bien guardada.
+
+**La base de producción de Pedernal (`produccion`, dueño, 14/12/2026, DEC-CI-003):** los mismos dos workflows respaldan y prueban también la base de producción (Neon `frosty-pond-14815728`), en el Environment `produccion` (el mismo de `migrar.yml`, que ya tiene `PEDERNAL_DB_DUENO_DIRECTA`). Sigue siendo de SOLO LECTURA y no usa `NEON_API_KEY` ni `NEON_PROJECT_ID` aunque ese Environment los tenga. Puede usar el mismo bucket: cada ambiente guarda bajo su prefijo (`respaldos/hdn/`, `respaldos/produccion/`) y la limpieza de uno nunca toca lo del otro.
+
+8. Settings → Environments → `produccion` → Secrets: cargá `PEDERNAL_RESPALDO_FRASE` con una frase **distinta de la del hotel** (otra frase larga al azar, guardada fuera de GitHub igual que la otra: si se filtra una, la otra base sigue a salvo), `PEDERNAL_R2_ACCESS_KEY_ID` y `PEDERNAL_R2_SECRET_ACCESS_KEY`. Variables: `PEDERNAL_R2_CUENTA` y `PEDERNAL_R2_BUCKET` (pueden ser los mismos valores que en `cliente-hdn`).
+9. Respaldar: Actions → **«Respaldar un cliente»** → ambiente `produccion`, frase `RESPALDAR PRODUCCION` → aprobá la corrida.
+10. Probar la copia: Actions → **«Probar la restauración de un cliente»** → ambiente `produccion`, frase `PROBAR RESTAURACION PRODUCCION`, copia `ultima` (o un prefijo exacto que empiece con `respaldos/produccion/`) → aprobá la corrida.
+
+**Para confiar en una copia (no solo que existe: que se puede usar):** Actions → **«Probar la restauración de un cliente»** → _Run workflow_ → ambiente `cliente-hdn`, frase `PROBAR RESTAURACION CLIENTE-HDN`, copia `ultima` (o el prefijo exacto de otra) → aprobá la corrida. Baja la copia de R2, la descifra, la restaura en un `postgres:18` descartable del runner (no toca Neon) y compara. Conviene correrlo después de la primera copia, una vez por mes, y cada vez que cambies la frase o el bucket.
+
+**Si hay que restaurar de verdad (a mano, el dueño decide):** dentro de las 6 horas, restaurás en la consola de Neon (a un instante). Si pasó más tiempo o se perdió el proyecto: creás un proyecto nuevo y vacío en Neon, una sesión de Ingeniería baja y descifra la copia y la carga ahí (nunca en la rama `production` de uno existente) y recién después cambiás en Vercel las cadenas hacia el proyecto nuevo.
