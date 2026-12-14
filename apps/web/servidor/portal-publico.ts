@@ -27,7 +27,8 @@ import { metadatosDeLaCarta } from "./metadatos-de-carta";
  * lleva la marca y el dueño del host, y un host dedicado a una empresa solo sirve el portal de ella. Sin vocabulario de marca todavía: los textos son los del catálogo.
  */
 
-export type PortalParaElComensal = Readonly<{ vista: VistaDelPortal }>;
+/** `tituloDePagina`: el de `<title>` y de compartir («Cartas de {sitio}», DEC-CAT-055); el que se ve en la página es `vista.titulo`, que no cambia. */
+export type PortalParaElComensal = Readonly<{ vista: VistaDelPortal; tituloDePagina: string }>;
 
 /**
  * La lectura del portal, una vez por pedido: la página y su `generateMetadata` (y la raíz del host, que muestra el portal en `/`) piden lo mismo. `cache` de React no cruza pedidos; la clave es la
@@ -64,7 +65,7 @@ function rutasDeImagenDe(portal: PortalPublicado): RutasDeImagenDelPortal {
 
 /** El portal listo para pintar, o `null` si no se sirve (código inexistente, de otra marca o de otra empresa en un host dedicado, plan que no lo deja, empresa que no opera: la misma respuesta para todo). */
 export async function portalParaLaPantalla(
-  puerta: AlcanceDelHost,
+  puerta: PuertaResuelta,
   codigo: string,
 ): Promise<PortalParaElComensal | null> {
   const portal = await portalDelPedido(puerta, codigo);
@@ -80,6 +81,8 @@ export async function portalParaLaPantalla(
       },
       rutasDeImagenDe(portal),
     ),
+    // El sitio es el mismo nombre de marca que `metadatosDeLaCarta` pone como nombre del sitio: una sola fuente, la puerta del host.
+    tituloDePagina: texto({}, "portal.titulo_de_pagina", { sitio: puerta.marca.nombre }),
   };
 }
 
@@ -109,7 +112,7 @@ export function metadatosDelPortal(
     puerta,
     {
       tipo: "PORTAL",
-      titulo: vista.titulo,
+      tituloDePagina: portal.tituloDePagina,
       linea: vista.lineaSuperior,
       lugares: (vista.tarjetas.length > 0 ? vista.tarjetas : vista.zonas).map((l) => l.nombre),
     },

@@ -180,17 +180,24 @@ describe("una lectura de la base por pedido en las páginas públicas", () => {
 
   it("la memoria nunca cruza hosts: el mismo código pedido en otro host es otra lectura, con la puerta de ESE host", async () => {
     const props = () => ({ params: Promise.resolve({ codigo: CODIGO }) });
-    const { generateMetadata } = await cargar("portal/[codigo]/page");
+    const { default: Pagina } = await cargar("portal/[codigo]/page");
+    /** El título que se VE (el h1 del portal): sale de la lectura de ESE pedido. */
+    const tituloVisible = async (): Promise<string> => {
+      const pagina = (await Pagina(props())) as {
+        props: { children: readonly { props: { vista?: { titulo: string } } }[] };
+      };
+      const pantalla = pagina.props.children.find((h) => h.props.vista !== undefined);
+      return pantalla?.props.vista?.titulo ?? "";
+    };
     nuevoPedido(HOST_A);
-    const deA = (await generateMetadata(props())) as { title?: unknown };
+    const deA = await tituloVisible();
     nuevoPedido(HOST_B);
-    const deB = (await generateMetadata(props())) as { title?: unknown };
+    const deB = await tituloVisible();
     expect(lecturas.portal.map(([alcance]) => alcance.duenio)).toEqual([
       { tipo: "EMPRESA", empresaId: EMPRESA_A },
       { tipo: "EMPRESA", empresaId: EMPRESA_B },
     ]);
-    expect(String(deA.title)).toContain("Portal de A");
-    expect(String(deB.title)).toContain("Portal de B");
-    expect(String(deB.title)).not.toContain("Portal de A");
+    expect(deA).toBe("Portal de A");
+    expect(deB).toBe("Portal de B");
   });
 });
