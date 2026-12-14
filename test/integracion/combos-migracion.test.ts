@@ -8,6 +8,13 @@ import { crearBaseAparte } from "./entorno";
 import { acepta, check, clave, conAppDe, crearMundo, referencia, type Mundo } from "./fiscal-apoyo";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
 import {
+  CANTIDAD_MAXIMA_DE_COMPONENTE,
+  CANTIDAD_MINIMA_DE_COMPONENTE,
+  MAXIMO_DE_LUGARES,
+  MAXIMO_DE_OPCIONES_PREDEFINIDAS,
+  MAXIMO_DE_PLATOS_POR_LISTA,
+} from "../../src/modulos/catalogo/dominio/conjuntos";
+import {
   ALICUOTAS_DEL_PRODUCTO,
   CODIGOS_DE_ALICUOTA,
 } from "../../src/modulos/fiscal/dominio/alicuota";
@@ -413,6 +420,27 @@ describe.skipIf(base === null)("migración 0181: combos (SQL directo)", () => {
     ).rejects.toMatchObject({
       constraint: "grupo_de_producto_no_vendible",
     });
+  });
+
+  it("los topes de la base son los del dominio (`conjuntos.ts`, DEC-CAT-054): una prueba falla si difieren", async () => {
+    const def = async (nombre: string): Promise<string> =>
+      (
+        await dueno.query<{ d: string }>(
+          "select pg_get_constraintdef(oid) as d from pg_constraint where conname = $1 and connamespace = 'public'::regnamespace",
+          [nombre],
+        )
+      ).rows[0]?.d ?? "";
+    expect(await def("version_de_conjunto_componentes_ck")).toContain(`<= ${MAXIMO_DE_LUGARES})`);
+    expect(await def("componente_posicion_ck")).toContain(`<= ${MAXIMO_DE_LUGARES})`);
+    const cantidad = await def("componente_cantidad_ck");
+    expect(cantidad).toContain(`>= ${CANTIDAD_MINIMA_DE_COMPONENTE})`);
+    expect(cantidad).toContain(`<= ${CANTIDAD_MAXIMA_DE_COMPONENTE})`);
+    expect(await def("linea_componente_unidad_ck")).toContain(
+      `<= ${CANTIDAD_MAXIMA_DE_COMPONENTE})`,
+    );
+    expect(await def("componente_candidatos_ck")).toContain(`<= ${MAXIMO_DE_PLATOS_POR_LISTA})`);
+    expect(await def("candidato_orden_ck")).toContain(`<= ${MAXIMO_DE_PLATOS_POR_LISTA})`);
+    expect(await def("candidato_opciones_ck")).toContain(`<= ${MAXIMO_DE_OPCIONES_PREDEFINIDAS})`);
   });
 
   // ---- contenido ----------------------------------------------------------------------------------------------------------------
