@@ -4,7 +4,7 @@
   "quien": "dueño",
   "tipo": "CLIENTE",
   "estado": "CONFIRMADA",
-  "decision": "«Carta en línea» se divide en chips que funcionan como pestañas: «Portada» primero (datos del local, dirección pública, QR, productos que salen y, al final, poner o sacar de línea) y después un chip por sección con sus platos; «Ver», arriba a la derecha y desde cualquier chip, abre la carta pública en otra pestaña.",
-  "que_cambia": "Dos claves nuevas: «Ver» y «Portada». Los demás textos ya estaban aprobados. Ordenar los platos de una sección usa el caso de uso que ya existía (ordenarRenglonesDeSeccion); la base no cambia.",
-  "donde": "Maqueta «Carta en línea con secciones» v2, aprobada por el dueño el 13/12/2026 vía Padre: «Aprobadas las dos maquetas»; pedido de construirla, dueño, 14/12/2026: «Segunda parte»."
+  "decision": "«Carta en línea» por chips que son pestañas: «Portada» y uno por sección con sus platos; «Ver», arriba a la derecha, abre la carta pública en otra pestaña.",
+  "que_cambia": "Dos claves nuevas: «Ver» y «Portada»; los demás textos ya estaban aprobados. Ordenar platos usa ordenarRenglonesDeSeccion, que ya existía; la base no cambia.",
+  "donde": "Maqueta «Carta en línea con secciones» v2, aprobada por el dueño el 13/12/2026 vía Padre («Aprobadas las dos maquetas»); pedido del dueño del 14/12/2026: «Segunda parte»."
 }

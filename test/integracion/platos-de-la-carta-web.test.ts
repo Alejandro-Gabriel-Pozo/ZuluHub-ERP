@@ -39,9 +39,9 @@ describe.skipIf(base === null)("platos de la carta en línea", () => {
       consultas: () => c.consultas,
       respuesta: { registrar: () => undefined },
       traedorDeImagen: () => ({
-        traerImagenDelPortal: () => Promise.resolve({ ok: false, error: "NO_DISPONIBLE" }),
+        traerImagenDelPortal: () => Promise.resolve({ ok: false, error: "OCUPADO" as const }),
       }),
-      memoriaDeImagenes: () => crearMemoriaDeLogos(),
+      memoriaDeImagenes: () => crearMemoriaDeLogos(() => Date.now()),
     };
   });
   afterAll(async () => {

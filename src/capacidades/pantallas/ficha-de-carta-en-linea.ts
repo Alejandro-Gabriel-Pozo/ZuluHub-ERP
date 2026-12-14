@@ -13,6 +13,13 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
  * Diferencia con la maqueta v2: los botones de la hoja van uno debajo del otro, «Cancelar» primero, como toda hoja de confirmación de la app (`HojaDeDejarDeUsar`); la maqueta los pone en fila con el
  * verbo primero. Revertirlo cuesta cambiar el orden en `FormularioDeEstadoDeCarta.cliente.tsx`.
  *
+ * Por partes (DEC-CAT-048 y DEC-CAT-049, maqueta v2): chips que son pestañas (`?seccion=`): «Portada» (todo lo anterior) y uno por sección activa con su cantidad de renglones, «Sin sección» si hay
+ * alguno y «Nueva sección» (lleva a `/catalogo/secciones/nueva`). «Ver», arriba a la derecha desde cualquier chip, abre la carta pública en otra pestaña (sin dirección completa no sale). En una sección:
+ * cada renglón con su miniatura, nombre, precio («Sin precio») y «Oculto»; ↑/↓ (sin confirmación; los sin sección no se ordenan) y «Agregar producto» (lleva a la pantalla de la sección). Un modal:
+ * la hoja del plato (tocar un plato; una familia no abre nada) con la foto grande, «Dirección de la imagen», «Quitar», «Mostrar en la carta», «Guardar», «Ocultar» / «Volver a mostrar» (en este local,
+ * sin confirmación) y «Cancelar». Sin `productos.ver` no hay chips. Diferencias con la maqueta: «Guardar» va debajo de la foto y antes de «Ocultar» (dos formularios distintos); «Nueva sección» y
+ * «Agregar producto» no son altas en línea (SUPUESTO de Padre, DEC-CAT-049; revertirlo cuesta un formulario de alta en esta pantalla).
+ *
  * DIFERENCIAS CON LA MAQUETA (la maqueta manda: cada desvío lleva su fundamento y lo decide el dueño):
  *  1. La maqueta de la identidad (`carta.html`) es de la EMPRESA con herencia por sucursal («Usar lo de la empresa» / «Propio»); acá cada sucursal elige su cara, su color y su logo propios (plan P4 del 16/11:
  *     «campos dentro de Carta en línea»). «Usar lo de la empresa» es la opción vacía del color y el logo vacío. Revertirlo cuesta una pantalla de empresa (otro tramo).
@@ -28,8 +35,11 @@ type BotonDeFicha = Readonly<{
   id: string;
   texto: ClaveDeTexto;
   hace: Readonly<{ envia: ClaveAccion }>;
-  /** Sin permiso el botón sale apagado; no se esconde. */
-  sinPermiso: "APAGADO";
+  /**
+   * Sin permiso: `APAGADO`, el botón sale apagado (no se esconde); `LO_RECHAZA_EL_SERVIDOR`, se ve igual y el servidor devuelve el genérico al intentarlo (regla «Interfaz sobria»: no se replica la
+   * regla del backend; los platos, DEC-CAT-049).
+   */
+  sinPermiso: "APAGADO" | "LO_RECHAZA_EL_SERVIDOR";
 }>;
 
 export type FichaDeCartaEnLinea = Readonly<{
@@ -67,6 +77,12 @@ const DE_LA_CONFIRMACION: FuenteDeTexto = {
   donde:
     "maqueta «Carta en línea con secciones» v2 (tabla de textos: los dos títulos y la frase del QR), artefacto aprobado vía Padre y todavía sin copia en Pedernal-docs; arquitectura/decisiones/registro/DEC-CAT-047.json",
 };
+const DE_LAS_PARTES: FuenteDeTexto = {
+  decidio:
+    "el dueño, 13/12/2026 (aprobó la maqueta «Carta en línea con secciones» v2) y 14/12/2026 («Segunda parte»), DEC-CAT-048; los demás textos ya estaban aprobados; Padre por delegación (fila 174), DEC-CAT-049",
+  donde:
+    "maqueta «Carta en línea con secciones» v2 (tabla de textos: «Ver» y «Portada» nuevos; el resto, ya aprobados), artefacto aprobado vía Padre y todavía sin copia en Pedernal-docs; arquitectura/decisiones/registro/DEC-CAT-048.json y DEC-CAT-049.json",
+};
 const USO = "apps/web/ui/plantillas/carta/";
 
 export const FICHA_DE_CARTA_EN_LINEA = {
@@ -79,6 +95,12 @@ export const FICHA_DE_CARTA_EN_LINEA = {
     `${USO}FormularioDeEstadoDeCarta.cliente.tsx`,
     `${USO}DireccionDeLaCarta.cliente.tsx`,
     `${USO}modelo-de-carta-en-linea.ts`,
+    "apps/web/app/s/app/acciones-de-platos-de-la-carta.ts",
+    "apps/web/servidor/platos-de-la-carta.ts",
+    "apps/web/app/s/app/(operacion)/catalogo/carta-en-linea/foto/[producto]/[version]/route.ts",
+    `${USO}ListaDePlatos.cliente.tsx`,
+    `${USO}HojaDelPlato.cliente.tsx`,
+    `${USO}modelo-de-platos-de-la-carta.ts`,
   ],
   rutas: ["/catalogo/carta-en-linea"],
   botones: [
@@ -112,6 +134,42 @@ export const FICHA_DE_CARTA_EN_LINEA = {
       hace: { envia: "vidrieras.editar" },
       sinPermiso: "APAGADO",
     },
+    {
+      id: "subir-un-plato",
+      texto: "catalogo.seccion.subir",
+      hace: { envia: "productos.editar" },
+      sinPermiso: "LO_RECHAZA_EL_SERVIDOR",
+    },
+    {
+      id: "bajar-un-plato",
+      texto: "catalogo.seccion.bajar",
+      hace: { envia: "productos.editar" },
+      sinPermiso: "LO_RECHAZA_EL_SERVIDOR",
+    },
+    {
+      id: "guardar-la-foto-del-plato",
+      texto: "catalogo.accion.guardar",
+      hace: { envia: "productos.editar" },
+      sinPermiso: "LO_RECHAZA_EL_SERVIDOR",
+    },
+    {
+      id: "quitar-la-foto-del-plato",
+      texto: "catalogo.carta.quitar",
+      hace: { envia: "productos.editar" },
+      sinPermiso: "LO_RECHAZA_EL_SERVIDOR",
+    },
+    {
+      id: "ocultar-el-plato",
+      texto: "catalogo.ocultar.ocultar",
+      hace: { envia: "vidrieras.marcar_disponibilidad" },
+      sinPermiso: "LO_RECHAZA_EL_SERVIDOR",
+    },
+    {
+      id: "volver-a-mostrar-el-plato",
+      texto: "catalogo.ocultar.volver_a_mostrar",
+      hace: { envia: "vidrieras.marcar_disponibilidad" },
+      sinPermiso: "LO_RECHAZA_EL_SERVIDOR",
+    },
   ],
   rotulos: {
     nombre: "catalogo.dato.nombre",
@@ -123,6 +181,8 @@ export const FICHA_DE_CARTA_EN_LINEA = {
     logo: "catalogo.carta.direccion_de_la_imagen",
     nombreDeDireccion: "catalogo.carta.nombre_de_direccion",
     portada: "catalogo.carta.direccion_de_la_imagen",
+    fotoDelPlato: "catalogo.carta.direccion_de_la_imagen",
+    fotoVisibleDelPlato: "catalogo.producto.foto_visible_en_la_carta",
     instagram: "vidriera.libro.red_instagram",
     whatsapp: "vidriera.libro.red_whatsapp",
     ubicacion: "vidriera.libro.red_ubicacion",
@@ -132,6 +192,33 @@ export const FICHA_DE_CARTA_EN_LINEA = {
   estados: { ERROR: "catalogo.error.accion_no_permitida" },
   textos: {
     "catalogo.carta.titulo": { usos: ["título de la pantalla"], fuente: DE_LA_CARTA },
+    "catalogo.carta.ver": {
+      usos: ["enlace arriba a la derecha que abre la carta pública en otra pestaña"],
+      fuente: DE_LAS_PARTES,
+    },
+    "catalogo.carta.parte_portada": { usos: ["primer chip"], fuente: DE_LAS_PARTES },
+    "catalogo.seccion.nueva": { usos: ["último chip"], fuente: DE_LAS_PARTES },
+    "catalogo.seccion.agregar_producto": {
+      usos: ["enlace al final de la lista de una sección"],
+      fuente: DE_LAS_PARTES,
+    },
+    "catalogo.seccion.subir": {
+      usos: ["nombre accesible de ↑ de un plato"],
+      fuente: DE_LAS_PARTES,
+    },
+    "catalogo.seccion.bajar": {
+      usos: ["nombre accesible de ↓ de un plato"],
+      fuente: DE_LAS_PARTES,
+    },
+    "catalogo.ocultar.ocultar": { usos: ["botón de la hoja del plato"], fuente: DE_LAS_PARTES },
+    "catalogo.ocultar.volver_a_mostrar": {
+      usos: ["botón de la hoja de un plato oculto"],
+      fuente: DE_LAS_PARTES,
+    },
+    "catalogo.producto.foto_visible_en_la_carta": {
+      usos: ["casilla de la hoja del plato"],
+      fuente: DE_LAS_PARTES,
+    },
     "catalogo.dato.nombre": { usos: ["rótulo del campo"], fuente: DE_LA_CARTA },
     "catalogo.carta.rubro": { usos: ["rótulo del campo"], fuente: DE_LA_CARTA },
     "catalogo.carta.lugar": { usos: ["rótulo del campo"], fuente: DE_LA_CARTA },
@@ -177,18 +264,21 @@ export const FICHA_DE_CARTA_EN_LINEA = {
     "catalogo.carta.salen": { usos: ["contador de productos que salen"], fuente: DE_LA_CARTA },
     "catalogo.carta.sale_uno": { usos: ["contador, un solo producto"], fuente: DE_LA_CARTA },
     "catalogo.precio.sin_precio": {
-      usos: ["motivo de un producto que no sale"],
+      usos: ["motivo de un producto que no sale", "precio de un plato sin precio en la lista"],
       fuente: DE_LA_CARTA,
     },
     "catalogo.carta.sin_seccion": {
-      usos: ["motivo de un producto que no sale"],
+      usos: ["motivo de un producto que no sale", "chip de los platos sin sección"],
       fuente: DE_LA_CARTA,
     },
     "catalogo.estado.desactivado": {
       usos: ["motivo de un producto que no sale"],
       fuente: DE_LA_CARTA,
     },
-    "catalogo.carta.oculto": { usos: ["motivo de un producto que no sale"], fuente: DE_LA_CARTA },
+    "catalogo.carta.oculto": {
+      usos: ["motivo de un producto que no sale", "marca de un plato oculto en la lista"],
+      fuente: DE_LA_CARTA,
+    },
     "catalogo.carta.cara": { usos: ["leyenda del grupo de caras"], fuente: DE_LA_IDENTIDAD },
     "catalogo.carta.cara_dia": { usos: ["opción de cara"], fuente: DE_LA_IDENTIDAD },
     "catalogo.carta.cara_boliche": { usos: ["opción de cara"], fuente: DE_LA_IDENTIDAD },
