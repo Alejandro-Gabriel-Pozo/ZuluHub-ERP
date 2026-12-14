@@ -16,4 +16,17 @@ describe("vigente y próxima", () => {
     expect(vigenteYProxima(filas, "2026-11-30")).toEqual({ vigente: null, proxima: filas[1] });
     expect(vigenteYProxima([], "2026-11-30")).toEqual({ vigente: null, proxima: null });
   });
+
+  it("no depende del orden de las filas: una vigente más vieja que llega después no pisa a la más nueva", () => {
+    const nueva = { vigenteDesde: "2026-12-11", n: 2 };
+    const vieja = { vigenteDesde: "2026-12-01", n: 1 };
+    expect(vigenteYProxima([nueva, vieja], "2026-12-15")).toEqual({
+      vigente: nueva,
+      proxima: null,
+    });
+    expect(vigenteYProxima([vieja, nueva], "2026-12-15")).toEqual({
+      vigente: nueva,
+      proxima: null,
+    });
+  });
 });

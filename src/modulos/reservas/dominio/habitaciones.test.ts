@@ -56,8 +56,11 @@ describe("capacidad de un tipo de habitación", () => {
       { ...BASE, plazas: "2" },
       { ...BASE, maximoCunas: undefined },
       { ...BASE, maximoAdultos: Number.NaN },
+      { ...BASE, maximoCunas: 1.5 },
+      { ...BASE, maximoCamasExtra: 0.5 },
       null,
       "2",
+      Object.assign(() => null, BASE),
     ]) {
       expect(capacidadValida(malo)).toEqual({ ok: false, error: "CAPACIDAD_INVALIDA" });
     }
@@ -103,7 +106,15 @@ describe("encuadre, fechas y horas", () => {
   it("las fechas van del 2000-01-01 al 2200-12-31 y deben existir", () => {
     expect(fechaDelModulo("2000-01-01")).toEqual({ ok: true, valor: "2000-01-01" });
     expect(fechaDelModulo("2200-12-31")).toEqual({ ok: true, valor: "2200-12-31" });
-    for (const mala of ["1999-12-31", "2201-01-01", "2026-02-30", "2026-1-1", 20260101, null]) {
+    for (const mala of [
+      "1999-12-31",
+      "2201-01-01",
+      "2026-02-30",
+      "2026-1-1",
+      20260101,
+      null,
+      { toString: () => "2026-12-20" },
+    ]) {
       expect(fechaDelModulo(mala)).toEqual({ ok: false, error: "FECHA_INVALIDA" });
     }
   });
@@ -111,7 +122,7 @@ describe("encuadre, fechas y horas", () => {
   it("las horas son HH:MM de 00:00 a 23:59", () => {
     expect(horaDelModulo("00:00")).toEqual({ ok: true, valor: "00:00" });
     expect(horaDelModulo("23:59")).toEqual({ ok: true, valor: "23:59" });
-    for (const mala of ["24:00", "14:00:00", "9:00", "", 14]) {
+    for (const mala of ["24:00", "14:00:00", "9:00", "", 14, { toString: () => "14:00" }]) {
       expect(horaDelModulo(mala)).toEqual({ ok: false, error: "HORA_INVALIDA" });
     }
   });

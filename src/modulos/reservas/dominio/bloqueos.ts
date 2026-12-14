@@ -56,6 +56,7 @@ export function levantadoDesdeDe(
   hasta: FechaCivil,
 ): FechaCivil | null {
   if (hasta <= hoy) return null;
+  // Stryker disable next-line EqualityOperator: equivalente; con `hoy` igual a `desde` las dos ramas dan la misma fecha.
   return hoy > desde ? hoy : desde;
 }
 

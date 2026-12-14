@@ -1,0 +1,7 @@
+{
+  "grupo": "reservas (dominio: estadías e importe pactado)",
+  "archivos": "src/modulos/reservas/dominio/estadias.ts",
+  "minutos": 2,
+  "pruebas": "src/modulos/reservas/dominio/estadias.test.ts",
+  "nivel": "CRITICO"
+}
