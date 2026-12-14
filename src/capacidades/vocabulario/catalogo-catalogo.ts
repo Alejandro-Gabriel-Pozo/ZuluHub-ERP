@@ -2,6 +2,7 @@ import { USOS_DE_LA_IMAGEN_DE_CARTA } from "./usos-de-la-imagen-de-carta";
 import { TEXTOS_DE_FAMILIAS } from "./textos-de-familias";
 import { TEXTOS_DE_OPCIONES } from "./textos-de-opciones";
 import { TEXTOS_DE_CONFIRMACION_DE_LA_CARTA } from "./textos-de-confirmacion-de-la-carta";
+import { TEXTOS_DE_PARTES_DE_LA_CARTA } from "./textos-de-partes-de-la-carta";
 
 /**
  * Los textos del módulo `catalogo` (prefijo `catalogo.`). Nace vacío (E0-T4): cada etapa que construye el módulo suma acá los suyos, cada uno con su fuente verificable, sin tocar `catalogo.ts` (que ya lo incluye). Existe aparte para que E2, E3 y E4 no editen el mismo archivo.
@@ -16,6 +17,7 @@ export const TEXTOS_DE_CATALOGO = {
   ...TEXTOS_DE_FAMILIAS,
   ...TEXTOS_DE_OPCIONES,
   ...TEXTOS_DE_CONFIRMACION_DE_LA_CARTA,
+  ...TEXTOS_DE_PARTES_DE_LA_CARTA,
   // productos.html, «Textos nuevos», fila «Lista y ficha».
   "catalogo.lista.titulo": { porDefecto: "Productos" },
   "catalogo.lista.nuevo": { porDefecto: "Nuevo producto" },

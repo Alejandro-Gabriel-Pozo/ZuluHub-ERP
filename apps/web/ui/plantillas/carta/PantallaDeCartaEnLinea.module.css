@@ -5,6 +5,18 @@
   min-width: 0;
 }
 
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-3);
+}
+
+/* «Ver», arriba a la derecha (DEC-CAT-048). */
+.ver {
+  margin-left: auto;
+}
+
 .subtitulo {
   margin: 0;
   color: var(--color-texto);
