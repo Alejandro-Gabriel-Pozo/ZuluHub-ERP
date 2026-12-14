@@ -1073,7 +1073,8 @@ describe("R-W0: el comando de arquitectura alcanza a apps y scripts", () => {
 /**
  * R-W9: sin metadatos estáticos globales en `apps/<app>/app/` ni en `apps/<app>/public/`. Previene que todas
  * las marcas compartan el mismo ícono, `robots.txt` o manifiesto (el plan de marca los resuelve por
- * host con la API de metadatos dinámica: `icon.tsx`, `robots.ts`, `manifest.ts`, que sí se permiten).
+ * host con la API de metadatos dinámica: `icon.tsx`, `robots.ts`, `manifest.ts`, que sí se permiten). Solo cuentan los ARCHIVOS: una
+ * carpeta con ese nombre es una ruta dinámica por host (`s/carta/robots.txt/route.ts`, DEC-CAT-048), que es lo que la regla pide.
  * Chequeo: la función se prueba con archivos de verdad en un árbol temporal y se aplica al repo real.
  */
 const METADATO_ESTATICO =
@@ -1089,7 +1090,9 @@ function metadatosEstaticosGlobales(raiz: string): string[] {
       if (!existsSync(base)) continue;
       for (const f of readdirSync(base, { recursive: true, encoding: "utf8" })) {
         const nombre = f.split(/[\\/]/).pop() ?? "";
-        if (METADATO_ESTATICO.test(nombre)) encontrados.push(`apps/${app.name}/${carpeta}/${f}`);
+        if (METADATO_ESTATICO.test(nombre) && statSync(join(base, f)).isFile()) {
+          encontrados.push(`apps/${app.name}/${carpeta}/${f}`);
+        }
       }
     }
   }
@@ -1140,8 +1143,20 @@ describe("R-W9: sin metadatos estáticos globales en apps", () => {
       "apps/web/app/s/neutra/page.tsx",
       "apps/web/public/logo.png",
       "apps/web/package.json",
+      "apps/web/app/s/carta/robots.txt/route.ts",
+      "apps/web/app/s/carta/sitemap.xml/route.ts",
     ]);
     expect(metadatosEstaticosGlobales(base)).toEqual([]);
+  });
+
+  it("violación inyectada: un archivo estático junto a la ruta dinámica con el mismo nombre sí cuenta", () => {
+    const base = arbol([
+      "apps/web/app/s/carta/robots.txt/route.ts",
+      "apps/web/app/s/carta/robots.txt/robots.txt",
+    ]);
+    expect(metadatosEstaticosGlobales(base)).toEqual([
+      "apps/web/app/s/carta/robots.txt/robots.txt",
+    ]);
   });
 });
 
