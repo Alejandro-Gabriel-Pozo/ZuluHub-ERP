@@ -266,6 +266,11 @@ const TABLAS_DE_NEGOCIO = [
   "capacidad_de_categoria", // 0168
   "recurso", // 0168
   "categoria_del_recurso", // 0168
+  "tarifa", // 0183
+  "periodo_de_tarifa", // 0183
+  "valor_de_tarifa", // 0183
+  "regla_de_tarifa", // 0183
+  "feriado", // 0183
   "bloqueo", // 0172
   "ocupacion_de_agenda", // 0172
   "estadia", // 0173
@@ -637,6 +642,11 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "capacidad_de_categoria:SELECT", // 0168
           "recurso:SELECT", // 0168
           "categoria_del_recurso:SELECT", // 0168
+          "tarifa:SELECT", // 0183
+          "periodo_de_tarifa:SELECT", // 0183
+          "valor_de_tarifa:SELECT", // 0183
+          "regla_de_tarifa:SELECT", // 0183
+          "feriado:SELECT", // 0183
           "bloqueo:SELECT", // 0172
           "ocupacion_de_agenda:SELECT", // 0172
           "estadia:SELECT", // 0173
@@ -908,6 +918,14 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["nombre", "encuadre", "activa"].map((c) => `pedernal_app:categoria_de_recurso.${c}`),
           ...["nombre", "hora_entrada", "hora_salida", "inactivo_desde"].map(
             (c) => `pedernal_app:recurso.${c}`,
+          ),
+          // 0183: tarifas; la tarifa cambia de nombre, redondeo y estado (nunca de unidad); el período y el feriado solo se dan de baja; valores y reglas, solo inserción
+          ...["nombre", "redondeo", "estado"].map((c) => `pedernal_app:tarifa.${c}`),
+          ...["vigente", "dado_de_baja_en", "dado_de_baja_por"].map(
+            (c) => `pedernal_app:periodo_de_tarifa.${c}`,
+          ),
+          ...["vigente", "dado_de_baja_en", "dado_de_baja_por"].map(
+            (c) => `pedernal_app:feriado.${c}`,
           ),
           // 0172: Reservas (bloqueos); el bloqueo solo se levanta y su ocupación solo se libera (el resto no se cambia)
           ...["levantado_desde", "levantado_por", "levantado_en"].map(
@@ -2248,6 +2266,64 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "asignada_en",
             "asignada_por",
           ].map((c) => `categoria_del_recurso.${c}`),
+          // 0183: tarifas (vigente_desde de valores y reglas lo pone la base: no está)
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "nombre",
+            "unidad_de_cobro",
+            "redondeo",
+            "creada_en",
+            "creada_por",
+          ].map((c) => `tarifa.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "tarifa_id",
+            "noches",
+            "cargado_en",
+            "cargado_por",
+          ].map((c) => `periodo_de_tarifa.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "tarifa_id",
+            "periodo_id",
+            "categoria_id",
+            "producto_id",
+            "clave_de_ocupacion",
+            "adultos",
+            "importe",
+            "cargado_por",
+          ].map((c) => `valor_de_tarifa.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "tarifa_id",
+            "periodo_id",
+            "cuando",
+            "dia_de_semana",
+            "producto_id",
+            "categoria_id",
+            "clave_de_ocupacion",
+            "adultos",
+            "tipo_de_regla",
+            "valor",
+            "cargada_por",
+          ].map((c) => `regla_de_tarifa.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "fecha",
+            "nombre",
+            "cargado_en",
+            "cargado_por",
+          ].map((c) => `feriado.${c}`),
           // 0172: Reservas (bloqueos y su ocupación de agenda)
           ...[
             "id",
