@@ -21,3 +21,8 @@ export type {
   ErrorAlAnularIngresoDeDinero,
   SalidaDeAnularIngresoDeDinero,
 } from "../casos-de-uso/anular-ingreso-de-dinero";
+export type {
+  EntradaDeDevolverIngresoDeDinero,
+  ErrorAlDevolverIngresoDeDinero,
+  SalidaDeDevolverIngresoDeDinero,
+} from "../casos-de-uso/devolver-ingreso-de-dinero";

@@ -27,7 +27,7 @@ import {
  * Cómo queda en el libro (origen `compras.pago_a_proveedor`, el id del pago; el orden distingue cada asiento):
  *  · orden 1: `PAGO_A_PROVEEDOR` por lo transferido que se imputó (en un anticipo, `CREDITO_A_FAVOR` por todo lo transferido, sin imputar);
  *  · orden 2: `CREDITO_A_FAVOR` por el excedente de lo transferido (lo que no se imputó), sin imputar;
- *  · orden 10 + n: `RETENCION_PRACTICADA` de la retención n, imputada contra las facturas después de lo transferido; lo que no se pueda imputar queda abierto.
+ *  · orden 10 + n: `RETENCION_PRACTICADA` de la retención n, repartida proporcional a lo imputado a cada factura (`reparto-del-pago-a-cuenta.ts`, DEC-COM-176); lo que no se pueda imputar queda abierto.
  * Cancelado = transferido + Σ retenciones = Σ imputado + excedente.
  */
 export const ORIGEN_DEL_PAGO_A_CUENTA = "compras.pago_a_proveedor";
@@ -281,90 +281,4 @@ export function huellaDelPagoACuenta(
       ...(extra.porcentajes ?? []).map((p) => ["porcentaje", p.sucursalId, p.porcentaje]),
     ],
   );
-}
-
-// =============================================================================================
-// El reparto: cuánto de lo cancelado va a cada factura y cuánto queda a favor
-// =============================================================================================
-export type CargoParaElReparto = Readonly<{
-  comprobanteId: string;
-  /** Lo pendiente del cargo leído bajo bloqueo (centavos); cero si ya está saldado o anulado. */
-  pendiente: bigint;
-  /** Lo que se pidió imputar a esta factura (centavos, mayor que cero). */
-  pedido: bigint;
-}>;
-export type AsignacionDelPago = Readonly<{
-  /** El orden del asiento que paga (1 = lo transferido; 10 + n = la retención n). */
-  orden: number;
-  comprobanteId: string;
-  importe: bigint;
-}>;
-export type RepartoDelPago = Readonly<{
-  /** Lo imputado a cada factura (después de topar con lo pendiente), en el orden pedido; sin las que quedaron en cero. */
-  imputado: readonly Readonly<{ comprobanteId: string; importe: bigint }>[];
-  /** Lo transferido que se imputa (asiento orden 1; cero si no hay). */
-  delPago: bigint;
-  /** El excedente de lo transferido que queda a favor (asiento orden 2; cero si no hay). */
-  excedente: bigint;
-  /** Lo que queda sin imputar de las retenciones (cero salvo que las retenciones superen lo imputable). */
-  retencionAbierta: bigint;
-  /** De qué asiento sale cada importe imputado a cada factura. */
-  asignaciones: readonly AsignacionDelPago[];
-}>;
-export type ErrorDeReparto = "IMPUTACIONES_EXCEDEN_LO_CANCELADO";
-
-/**
- * Reparte lo cancelado entre las facturas. Cada factura se imputa hasta lo pendiente (lo que pide, topado con lo pendiente: el resto va a saldo a favor); lo imputado no puede pasar de lo cancelado (transferido + retenciones). El
- * excedente se descuenta primero de lo transferido: un cobro de más del proveedor es plata que se le pagó, no una retención. Las asignaciones consumen los asientos en orden: primero lo transferido, después cada retención, y cada
- * factura se llena de a una, en el orden dado. Si se pide una cosa que no suma (imputar más de lo que se cancela), error: ese pedido está mal y no se completa solo.
- */
-export function repartirElPagoACuenta(
-  entrada: Readonly<{
-    transferido: bigint;
-    retenciones: readonly bigint[];
-    cargos: readonly CargoParaElReparto[];
-  }>,
-): Resultado<RepartoDelPago, ErrorDeReparto> {
-  const totalRetenido = entrada.retenciones.reduce((a, r) => a + r, 0n);
-  const cancelado = entrada.transferido + totalRetenido;
-  const pedidoTotal = entrada.cargos.reduce((a, c) => a + c.pedido, 0n);
-  if (pedidoTotal > cancelado) return err("IMPUTACIONES_EXCEDEN_LO_CANCELADO");
-  const imputado = entrada.cargos
-    .map((c) => ({
-      comprobanteId: c.comprobanteId,
-      importe: c.pedido < c.pendiente ? c.pedido : c.pendiente,
-    }))
-    .filter((c) => c.importe > 0n);
-  const totalImputado = imputado.reduce((a, c) => a + c.importe, 0n);
-  const sobra = cancelado - totalImputado;
-  const excedente = sobra < entrada.transferido ? sobra : entrada.transferido;
-  const delPago = entrada.transferido - excedente;
-  const retencionAbierta = sobra - excedente;
-  // Los asientos que pagan, en orden, con lo que pueden imputar; las facturas se llenan de a una.
-  const fuentes: { orden: number; resta: bigint }[] = [
-    { orden: ORDEN_DEL_PAGO_A_CUENTA, resta: delPago },
-    ...entrada.retenciones.map((importe, i) => ({
-      orden: ordenDeLaRetencion(i + 1),
-      resta: importe,
-    })),
-  ].filter((f) => f.resta > 0n);
-  const asignaciones: AsignacionDelPago[] = [];
-  let f = 0;
-  for (const factura of imputado) {
-    let falta = factura.importe;
-    while (falta > 0n) {
-      const fuente = fuentes[f];
-      if (fuente === undefined) throw new Error("el reparto del pago a cuenta no cierra");
-      const toma = fuente.resta < falta ? fuente.resta : falta;
-      asignaciones.push({
-        orden: fuente.orden,
-        comprobanteId: factura.comprobanteId,
-        importe: toma,
-      });
-      fuente.resta -= toma;
-      falta -= toma;
-      if (fuente.resta === 0n) f += 1;
-    }
-  }
-  return ok({ imputado, delPago, excedente, retencionAbierta, asignaciones });
 }

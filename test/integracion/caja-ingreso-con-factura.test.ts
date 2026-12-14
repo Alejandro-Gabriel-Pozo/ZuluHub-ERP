@@ -128,6 +128,29 @@ describe.skipIf(base === null)(
       expect(await vigentes(cobro as string)).toBe(0);
     });
 
+    it("DEVOLVER (T1a, DEC-CVC-029): un ingreso con un cobro vinculado no se devuelve y no escribe nada; desvinculado, sí", async () => {
+      const w = await mundo();
+      const acto = await ingresar(w, ["500.00"]);
+      const [cobro] = await cobrosDe(acto);
+      const c = await comprobante(w);
+      valor(await vincular(w, c.id, cobro as string, "500.00"));
+      const devolver = () =>
+        casos().devolverIngresoDeDinero(ctxEn(w.m, 10), {
+          claveDeIdempotencia: claveNueva(),
+          cajaId: w.m.cajaId,
+          ingresoId: acto,
+          medioDePagoId: w.m.medios.TRANSFERENCIA,
+          cuentaDeCobroId: w.m.cuentas.banco,
+          importe: pesos("500.00"),
+          motivo: "Se cancela la reserva",
+        });
+      const antes = await foto(w);
+      expect(await devolver()).toEqual({ ok: false, error: "COBRO_CON_FACTURA_VINCULADA" });
+      expect(await foto(w)).toBe(antes);
+      valor(await desvincular(w, c.id, cobro as string));
+      expect((await devolver()).ok).toBe(true);
+    });
+
     it("TODO O NADA: un ingreso en dos medios con UN solo cobro vinculado no se anula en ninguno", async () => {
       const w = await mundo();
       const acto = await ingresar(w, ["500.00", "700.00"]);
