@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-051",
+  "fecha": "2026-12-14",
+  "quien": "sesión",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "El precio de la noche se carga por tipo de habitación y cantidad de adultos (precio total de la habitación, D-11) y, aparte, un precio por menor y noche con su propio producto (puede ser $ 0); una estadía con menores sin ese valor no se cotiza (SIN_VALOR).",
+  "que_cambia": "valor_de_tarifa con clave ADULTOS (cantidad) o MENOR; cotizar multiplica el valor por menor por la cantidad de menores y nunca inventa un precio. SUPUESTO de la recomendación P1 mientras el dueño responde.",
+  "donde": "Paso 0 de T2 (tarifas, PR-R8) aceptado por Padre el 14/12/2026; plan v3 00-cadena-del-dinero-v3.md (rama plan-pantallas/reservas-v3-dinero del repositorio de documentos). Pregunta P1 llevada al dueño por Padre."
+}

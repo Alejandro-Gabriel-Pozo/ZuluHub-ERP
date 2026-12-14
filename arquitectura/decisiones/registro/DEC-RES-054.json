@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-054",
+  "fecha": "2026-12-14",
+  "quien": "sesión",
+  "tipo": "DATOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Los feriados se cargan a mano por sucursal dentro de las tarifas (fecha y nombre), sin una lista nacional automática; uno vigente por fecha y sucursal.",
+  "que_cambia": "Tabla feriado (0183); se extrae a un lugar común cuando otro módulo los necesite (ADR-014).",
+  "donde": "Paso 0 de T2 (tarifas, PR-R8) aceptado por Padre el 14/12/2026; plan v3 00-cadena-del-dinero-v3.md (rama plan-pantallas/reservas-v3-dinero del repositorio de documentos)."
+}

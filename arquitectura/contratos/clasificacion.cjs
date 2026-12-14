@@ -102,6 +102,7 @@ const MODULOS_DE_NEGOCIO = [
   "saldos_de_partes",
   "salon",
   "stock",
+  "tarifas",
   "tenants",
   "venta_sin_emision",
   "ventas",

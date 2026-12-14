@@ -2938,6 +2938,71 @@
       "decision": "DEC-RES-033"
     }
   },
+  "roles.accion.tarifas.ver": {
+    "porDefecto": "Ver las tarifas",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-055"
+    }
+  },
+  "roles.accion.tarifas.crear": {
+    "porDefecto": "Crear tarifas",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-055"
+    }
+  },
+  "roles.accion.tarifas.editar": {
+    "porDefecto": "Editar tarifas",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-055"
+    }
+  },
+  "roles.accion.tarifas.pausar": {
+    "porDefecto": "Pausar tarifas",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-055"
+    }
+  },
+  "roles.accion.tarifas.reactivar": {
+    "porDefecto": "Reactivar tarifas",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-055"
+    }
+  },
   "roles.accion.rubros_de_gasto.administrar": {
     "porDefecto": "Administrar los rubros de gasto",
     "usos": [

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-056",
+  "fecha": "2026-12-14",
+  "quien": "sesión",
+  "tipo": "DATOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Las tarifas no tienen tabla de franjas de huésped: usan los adultos y menores que ya guarda la estadía (0173). Lo vigente de un valor o una regla es su fila más reciente (vigente desde la hora que pone la base), retirar es una fila sin importe y las ediciones de una tarifa se serializan por su versión.",
+  "que_cambia": "Cierra la pregunta P1 de PR-RES-3 y PR-R8 §8.1 (dónde vive la franja); `vigente_desde` sin privilegio de escritura para la aplicación (pedido de Padre al revisar el SQL).",
+  "donde": "Paso 0 de T2 (tarifas, PR-R8) aceptado por Padre el 14/12/2026; plan v3 00-cadena-del-dinero-v3.md (rama plan-pantallas/reservas-v3-dinero del repositorio de documentos)."
+}

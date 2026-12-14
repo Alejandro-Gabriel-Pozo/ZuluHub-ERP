@@ -7,6 +7,10 @@ import {
   DECLARACIONES_DE_RESERVAS,
 } from "../modulos/reservas/publico";
 import {
+  DECLARACIONES_DE_CONSULTAS_DE_TARIFAS,
+  DECLARACIONES_DE_TARIFAS,
+} from "../modulos/tarifas/publico";
+import {
   DECLARACIONES_DE_CATALOGO,
   DECLARACIONES_DE_CONSULTAS_DE_CATALOGO,
 } from "../modulos/catalogo/publico";
@@ -700,6 +704,9 @@ const DECISIONES_DE_WEB: Record<keyof ReturnType<typeof armarWeb>, Decision> = {
   // PR-RES-1: tipos de habitación y habitaciones; cada caso y consulta exige su acción de `reservas` dentro de su transacción.
   casosDeUsoDeReservas: { conGuard: DECLARACIONES_DE_RESERVAS },
   consultasDeReservas: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_RESERVAS },
+  // T2 de Reservas: las tarifas; cada caso y consulta exige su acción de `reservas` (módulo interno, D-32) dentro de su transacción.
+  casosDeUsoDeTarifas: { conGuard: DECLARACIONES_DE_TARIFAS },
+  consultasDeTarifas: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_TARIFAS },
   cobroACuenta: { conGuard: DECLARACIONES_DE_COBRO_A_CUENTA },
   cuentaDelProveedor: { conGuard: DECLARACIONES_DE_CUENTA_DEL_PROVEEDOR },
   casosDeUsoDeIdentidad: {
