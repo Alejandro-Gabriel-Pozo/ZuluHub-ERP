@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAT-047",
+  "fecha": "2026-12-13",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "En «Carta en línea», «Sacar de línea» y «Poner en línea» piden confirmación antes de enviar, y el botón pasa al final de la pantalla; la insignia del estado queda arriba.",
+  "que_cambia": "Tres claves nuevas: «¿Sacar la carta de línea?», «Quien escanee el QR no la va a ver.» y «¿Poner la carta en línea?». Cancelar no envía nada. Servidor, permisos y base no cambian.",
+  "donde": "Maqueta «Carta en línea con secciones» v2, aprobada por el dueño el 13/12/2026 vía Padre: «Aprobadas las dos maquetas». Solo la confirmación y el lugar del botón; chips, secciones y fotos van aparte."
+}
